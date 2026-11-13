@@ -33,6 +33,13 @@ def main():
               ex.record({"id": "r1", "task": "架构与测试评审",
                          "status": "done", "final": "重复"}) is False,
               "same id must not append twice")
+        _rows = ex.recent(10)
+        check("experience.quality",
+              bool(_rows) and all(float(r.get("quality") or 0) > 0 for r in _rows),
+              [(r.get("id"), r.get("quality")) for r in _rows])
+        _st = ex.stats()
+        check("experience.stats", _st.get("total") == 2
+              and float(_st.get("avg_quality") or 0) > 0, _st)
         hits = ex.recall("架构测试评审", 3)
         check("experience.recall", bool(hits)
               and hits[0].get("id") == "r1", hits[:1])

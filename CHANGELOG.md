@@ -12,6 +12,15 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.185（2026-11-14，PATCH · 经验记忆质量评分与查询API）】· 引擎 V2.4.1
+【主题】经验记忆缺少质量评估与可观测API。
+【修改】
+  - 记录quality评分；
+  - 召回按质量加权；
+  - 新增stats与experience查询API；
+  - experience_api加入门禁30套。
+【验证】73条经验 avg_quality=0.797 high=64；单元/API全PASS。
+
 【App 2.11.184（2026-11-14，PATCH · 提案待审统计口径修正）】· 引擎 V2.4.1
 【主题】54条closed observation被误报为pending。
 【修改】

@@ -24,6 +24,17 @@ def _terms(text: str) -> set:
     return {t.lower() for t in _TERM_RE.findall(str(text or ""))}
 
 
+def _quality(rec: dict) -> float:
+    q = 0.0
+    status = str((rec or {}).get("status") or "")
+    final = str((rec or {}).get("final") or "")
+    q += 0.5 if status == "done" else 0.1
+    q += 0.2 if final.strip() else 0.0
+    q += 0.2 if len(final) >= 80 else 0.0
+    q += 0.1 if not str((rec or {}).get("error") or "") else 0.0
+    return round(min(1.0, q), 3)
+
+
 def record(run: dict) -> bool:
     if not isinstance(run, dict):
         return False
@@ -35,7 +46,9 @@ def record(run: dict) -> bool:
     rec = {"ts": round(time.time(), 3), "id": rid, "task": task[:600],
            "status": status, "kind": str(run.get("kind") or ""),
            "route": str(run.get("route") or ""),
-           "final": str(run.get("final") or "")[:600]}
+           "final": str(run.get("final") or "")[:600],
+           "error": str(run.get("error") or "")[:200]}
+    rec["quality"] = _quality(rec)
     with _LOCK:
         try:
             seen = set()
@@ -83,9 +96,23 @@ def recall(task: str, limit: int = 3) -> list:
             continue
         score = len(want & have)
         if score > 0:
-            scored.append((score, rec))
+            _q = float(rec.get("quality") or _quality(rec))
+            scored.append((score * (0.5 + _q), rec))
     scored.sort(key=lambda x: (-x[0], -float(x[1].get("ts") or 0)))
     return [r for _, r in scored[:max(1, int(limit))]]
+
+
+def stats(limit: int = 500) -> dict:
+    rows = recent(limit)
+    if not rows:
+        return {"ok": True, "total": 0, "done": 0, "error": 0,
+                "avg_quality": 0.0, "high_quality": 0}
+    qs = [float(r.get("quality") or _quality(r)) for r in rows]
+    return {"ok": True, "total": len(rows),
+            "done": sum(1 for r in rows if str(r.get("status")) == "done"),
+            "error": sum(1 for r in rows if str(r.get("status")) != "done"),
+            "avg_quality": round(sum(qs) / len(qs), 3),
+            "high_quality": sum(1 for q in qs if q >= 0.8)}
 
 
 def prompt_block(task: str) -> str:

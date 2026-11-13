@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.182"
+APP_VERSION = "2.11.185"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -19461,6 +19461,19 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_pf:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_pf)}, 500)
+        if p == "/api/super_agent/experience":
+            try:
+                from dgtf_app import experience as _exp
+                _q_exp = str((q.get("q") or [""])[0] or "").strip()
+                _lim_exp = max(1, min(50, int((q.get("limit") or ["20"])[0])))
+                _items_exp = (_exp.recall(_q_exp, _lim_exp) if _q_exp
+                              else _exp.recent(_lim_exp))
+                return self._json({"ok": True, "query": _q_exp,
+                                   "stats": _exp.stats(),
+                                   "items": _items_exp})
+            except Exception as _exc_exp:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_exp)}, 500)
         if p == "/api/super_agent/outbox/credentials":
             try:
                 return self._json(_outbox_credentials_state())

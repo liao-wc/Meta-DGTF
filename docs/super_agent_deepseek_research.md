@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+97. 经验记忆质量评分与API：
+   - 记录增加 quality：done/final长度/error综合；
+   - 召回按 词项重叠 × (0.5+quality) 加权；
+   - 新增 stats（total/done/error/avg_quality/high_quality）；
+   - 新增 GET /api/super_agent/experience?q=&limit=；
+   - 实测 73 条经验，avg_quality=0.797，high_quality=64；
+   - 新增 experience_api 验收，门禁扩为30套。
+
 96. 提案待审统计口径修正：
    - review_pending_proposals 纳入 human_confirmation_required；
    - pending 只统计 pending/human_confirmation_required；

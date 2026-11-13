@@ -40,6 +40,7 @@ SCRIPTS = [
     ("experience", "super_agent_experience_check.py", 120),
     ("outbox_configure", "super_agent_outbox_configure_check.py", 120),
     ("async_recovery", "super_agent_async_recovery_check.py", 120),
+    ("experience_api", "super_agent_experience_api_check.py", 120),
 ]
 
 
