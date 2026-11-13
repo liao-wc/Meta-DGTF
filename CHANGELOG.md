@@ -12,6 +12,14 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.170（2026-11-14，PATCH · 异步提交去除同步watchdog阻塞，APP UI验收稳定通过）】· 引擎 V2.4.1
+【主题】async提交仍被同步watchdog拖慢。
+【修改】
+  - async请求跳过同步watchdog；
+  - 立即queued返回，后台执行；
+  - 保留90s超时与独立状态。
+【验证】提交6.48s；APP实机单轮UI全部PASS，截图67631B；两轮高负载仍超时。
+
 【App 2.11.169（2026-11-14，PATCH · 异步运行独立状态与APP实机UI验收通过）】· 引擎 V2.4.1
 【主题】异步run受共享latest/control锁影响，UI不显示最终结果。
 【修改】

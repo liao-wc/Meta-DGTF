@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.169"
+APP_VERSION = "2.11.170"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -20646,7 +20646,8 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/super_agent/unified/run":
             try:
                 _payload_ur = self._read_json() or {}
-                _super_agent_watchdog_ensure()
+                if not bool(_payload_ur.get("async")):
+                    _super_agent_watchdog_ensure()
                 if bool(_payload_ur.get("async")):
                     import threading as _th_ur
                     import time as _t_ur
