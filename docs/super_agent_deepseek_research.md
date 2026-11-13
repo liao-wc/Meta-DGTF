@@ -373,7 +373,10 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
      避免 hook/锁超时和验证竞态；
    - worktree 验收读取 isolation.json 的最终 result，并等待最长180s；
    - local_run 首任务改为“只回复：本地验收通过”，降低长任务抖动；
-   - 后台全量 15/15 已通过；16 套待最终复跑。
+   - 后台全量 16/16 PASS：
+     ui_contract / router / coordinator / llm_key / runtime / browser /
+     local_run / worktree / v2 / team / team_unify / team_aggregation /
+     source_webhook / outbox_webhook / github_outbound / feishu_outbound。
 
 37. 团队线上综合验收：
    - scripts/super_agent_team_aggregation_check.py；
@@ -406,16 +409,17 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 60s 冷却，无活跃任务才调整；
    - 陈旧团队行自动 recover_stale，不计入 busy；
    - GET/POST /api/super_agent/coordinator/config 可调 auto_tune/min/max；
-   - coordinator/ui/runtime 专项 PASS；全量 14 套因执行窗口超时未完整跑完，
-     13 套此前已全 PASS。
+   - coordinator/ui/runtime 专项 PASS；
+   - 全量 16 套后台完整运行 16/16 PASS。
 
 34. 全量验收稳定化：
    - 每套验收前等待 App /api/health 就绪；
    - 连接重置、端口拒绝、空输出等瞬时故障自动重试最多两次；
-   - 实测全量 14/14 PASS（新增 coordinator）：
+   - 实测全量 16/16 PASS（新增 coordinator/team_unify/team_aggregation）：
      ui_contract / router / coordinator / llm_key / runtime /
-     browser / local_run / worktree / v2 / team / source_webhook /
-     outbox_webhook / github_outbound / feishu_outbound。
+     browser / local_run / worktree / v2 / team / team_unify /
+     team_aggregation / source_webhook / outbox_webhook /
+     github_outbound / feishu_outbound。
    - team_unify 单元验收单独 PASS：
      精确回复保留；
      不同子答案输出全部子结果 + 综合结论；
