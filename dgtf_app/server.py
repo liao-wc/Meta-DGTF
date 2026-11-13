@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.173"
+APP_VERSION = "2.11.175"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -7489,6 +7489,41 @@ def _outbox_channels_state() -> dict:
     return {"ok": True, "config": str(_outbox_channels_path()),
             "channels": channels, "delivery_file": file_info}
 
+
+
+
+def _outbox_credentials_state() -> dict:
+    """Report external-channel credential readiness without revealing secrets."""
+    import os as _os
+    rows = []
+    for c in _outbox_channels():
+        if not isinstance(c, dict):
+            continue
+        typ = str(c.get("type") or "file")
+        if typ not in ("github", "feishu"):
+            continue
+        token_env = str(c.get("token_env") or "")
+        token = str(c.get("token") or "")
+        if not token and token_env:
+            token = str(_os.getenv(token_env) or "")
+        rec = {"name": str(c.get("name") or typ), "type": typ,
+               "configured": bool(token),
+               "token_env": token_env or None,
+               "source": ("inline" if str(c.get("token") or "")
+                          else ("env" if token_env and token else "none"))}
+        if typ == "github":
+            rec["repo"] = str(c.get("repo") or "")
+        if typ == "feishu":
+            rec["webhook_env"] = str(c.get("webhook_env") or "")
+        rows.append(rec)
+    return {"ok": True,
+            "github_configured": any(r["type"] == "github" and r["configured"]
+                                     for r in rows),
+            "feishu_configured": any(r["type"] == "feishu" and r["configured"]
+                                     for r in rows),
+            "channels": rows,
+            "note": "configure external credentials via outbox_channels.json "
+                    "token_env / webhook_env, never commit secrets"}
 
 
 def _outbox_preflight() -> dict:
@@ -19326,6 +19361,12 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_pf:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_pf)}, 500)
+        if p == "/api/super_agent/outbox/credentials":
+            try:
+                return self._json(_outbox_credentials_state())
+            except Exception as _exc_oc:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_oc)}, 500)
         if p == "/api/super_agent/outbox/channels":
             try:
                 return self._json(_outbox_channels_state())

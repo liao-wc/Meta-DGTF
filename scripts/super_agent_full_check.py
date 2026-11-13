@@ -36,6 +36,7 @@ SCRIPTS = [
     ("outbox_preflight", "super_agent_outbox_preflight_check.py", 180),
     ("github_outbound", "super_agent_github_outbound_check.py", 240),
     ("feishu_outbound", "super_agent_feishu_outbound_check.py", 240),
+    ("outbox_credentials", "super_agent_outbox_credentials_check.py", 120),
 ]
 
 

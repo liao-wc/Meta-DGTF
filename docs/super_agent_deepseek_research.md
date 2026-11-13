@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+87. 外部凭证就绪端点：
+   - 新增 GET /api/super_agent/outbox/credentials；
+   - 返回 github_configured / feishu_configured，不返回token值；
+   - 支持 token_env / webhook_env 方式；
+   - 实测通道均为 false，说明真实外部凭证尚未配置；
+   - 新增 outbox_credentials 验收，全量门禁扩为 26 套。
+
 86. 全量 25 套 25/25 PASS（2.11.173）：
    - ui_contract 40.1s
    - router 51.9s
