@@ -1,3 +1,11 @@
+【App 2.11.50（2026-11-13，PATCH · 首屏统一视图聚合）】· 引擎 V2.4.1
+【主题】首屏选择 Super Agent 后，DSH 单会话实时视图会把统一聚合内容覆盖成“主会话（实时）”单会话界面。
+【修改】
+  - startUnifiedSaHome 设置统一激活标志并停止 DSH embed/transcript 轮询；
+  - 首屏新增汇聚时间线，1.5s 轮询 /api/super_agent/unified/timeline；
+  - 时间线渲染支持指定容器；任务结束后停止轮询。
+【验证】node --check PASS；时间线接口覆盖既有验收。
+
 【App 2.11.49（2026-11-13，PATCH · 并发槽位泄漏自愈）】· 引擎 V2.4.1
 【主题】取消任务后 worker 可能卡在 DSH RPC 未归还槽位，后续重试长期 waiting_slot。
 【修改】watchdog 检测 waiting_slot >8s 且 active < 并发上限时释放泄漏槽位并记录 action。

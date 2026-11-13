@@ -5552,6 +5552,15 @@ function saStripRoute(text) {
 async function startUnifiedSaHome(question) {
   const task = String(question || "").trim();
   if (!task) return;
+  /* 统一视图：本页只展示聚合时间线，不再让 DSH 单会话实时视图覆盖。 */
+  window.__saUnifiedActive = true;
+  try { if (typeof stopSaDshEmbed === "function") stopSaDshEmbed(); } catch (_) {}
+  try { if (typeof stopDshViewPoll === "function") stopDshViewPoll(); } catch (_) {}
+  try { if (typeof dshCurrent !== "undefined") dshCurrent = null; } catch (_) {}
+  if (window.__saHomeTimelineTimer) {
+    clearInterval(window.__saHomeTimelineTimer);
+    window.__saHomeTimelineTimer = null;
+  }
   const body = document.getElementById("runlog-body");
   if (!body) return;
   document.body.classList.remove("stage-empty");
@@ -5563,6 +5572,9 @@ async function startUnifiedSaHome(question) {
   lane.id = "sa-home-unified";
   lane.innerHTML = '<div class="rl-lane-head">统一 Super Agent · 调度会话</div>'
     + '<div class="rl-line"><span class="rl-txt" id="sa-home-status">提交中…</span></div>'
+    + '<div class="sa-unified-label">汇聚过程 · 所有会话的思考 / 工具 / 命令 / 输出</div>'
+    + '<div class="sa-unified-summary" id="sa-home-events-summary">—</div>'
+    + '<div class="sa-unified-timeline" id="sa-home-events"></div>'
     + '<div id="sa-home-steps"></div><div id="sa-home-final"></div>';
   body.appendChild(lane);
   body.scrollTop = body.scrollHeight;
@@ -5571,6 +5583,14 @@ async function startUnifiedSaHome(question) {
   const finalEl = document.getElementById("sa-home-final");
   const badge = document.getElementById("rl-badge");
   if (badge) { badge.className = "badge"; badge.textContent = "运行中"; }
+  const _pollHomeEvents = async function () {
+    try {
+      const t = await api("/api/super_agent/unified/timeline");
+      _saRenderTimeline(t && t.events, "sa-home-events", "sa-home-events-summary");
+    } catch (_) {}
+  };
+  _pollHomeEvents();
+  window.__saHomeTimelineTimer = setInterval(_pollHomeEvents, 1500);
   const _render = function (run, note) {
     if (!run) return;
     const p = run.progress || {};
@@ -5641,6 +5661,11 @@ async function startUnifiedSaHome(question) {
   } catch (e) {
     if (stEl) stEl.textContent = "统一调度失败：" + String(e.message || e).slice(0, 160);
     if (badge) { badge.className = "badge bad"; badge.textContent = "失败"; }
+  }
+  try { await _pollHomeEvents(); } catch (_) {}
+  if (window.__saHomeTimelineTimer) {
+    clearInterval(window.__saHomeTimelineTimer);
+    window.__saHomeTimelineTimer = null;
   }
   body.scrollTop = body.scrollHeight;
 }
@@ -15900,10 +15925,10 @@ function _saControlRender(run) {
 const _SA_TL_SOURCE = {unified: "统一", local: "本地", dsh: "DSH", dsh_child: "子会话", team: "团队", four_loop: "四闭环", scheduler: "调度", app: "App"};
 let _saTimelineEvents = [];
 const _SA_TL_TYPE = {task: "任务", thinking: "思考", tool: "工具", command: "命令", result: "结果", output: "输出", status: "状态", session: "会话", scheduler: "调度", step: "步骤"};
-function _saRenderTimeline(events) {
-  const tl = document.getElementById("sa-unified-timeline");
-  const sum = document.getElementById("sa-unified-summary");
-  const filterEl = document.getElementById("sa-unified-filter");
+function _saRenderTimeline(events, targetId, summaryId) {
+  const tl = document.getElementById(targetId || "sa-unified-timeline");
+  const sum = document.getElementById(summaryId || "sa-unified-summary");
+  const filterEl = targetId ? null : document.getElementById("sa-unified-filter");
   if (!tl) return;
   if (Array.isArray(events)) _saTimelineEvents = events;
   const all = Array.isArray(_saTimelineEvents) ? _saTimelineEvents : [];
