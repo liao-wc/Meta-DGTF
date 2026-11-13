@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.37"
+APP_VERSION = "2.11.38"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4742,6 +4742,19 @@ def _super_agent_unified_run(payload: dict) -> dict:
     mode = str((payload or {}).get("mode") or "auto").strip().lower()
     if mode not in ("auto", "local", "dsh", "team", "v2"):
         mode = "auto"
+    # 防重复派发：同一任务在运行/排队中，15 秒内重复提交直接复用 run。
+    try:
+        _prev = (_unified_control_load() or {}).get("latest") or {}
+        if (not bool((payload or {}).get("force"))
+                and str(_prev.get("task") or "") == text
+                and str(_prev.get("mode") or "") in (mode, "auto", "local")
+                and str(_prev.get("status") or "") in ("running", "queued")
+                and _time.time() - float(_prev.get("created") or 0) < 15.0):
+            _prev = dict(_prev)
+            _prev["deduped"] = True
+            return {"ok": True, "run": _prev, "deduped": True}
+    except Exception:
+        pass
     action = _super_agent_app_action(text)
     run = {"id": "sa-" + _uuid.uuid4().hex[:10], "task": text,
            "mode": mode, "created": _time.time()}
@@ -5307,15 +5320,29 @@ def _super_agent_unified_timeline() -> dict:
         return cached
     events = []
     sources = {}
+    seen = set()
 
     def _add(source, typ, title="", detail="", status="", session="",
              ts=0.0):
+        _t = str(typ or "step")
+        _title = str(title or "")[:400]
+        _detail = str(detail or "")[:1600]
+        _session = str(session or "")
+        _ts = float(ts or now)
+        # 统一运行与本地历史会对同一任务/输出重复登记；跨来源去重。
+        if _t in ("task", "output"):
+            _key = (_t, _title[:120], _detail[:120], round(_ts, 1))
+        else:
+            _key = (_t, _title[:120], _detail[:120], _session, round(_ts, 1))
+        if _key in seen:
+            return
+        seen.add(_key)
         events.append({
-            "source": str(source), "type": str(typ),
-            "title": str(title or "")[:400],
-            "detail": str(detail or "")[:1600],
-            "status": str(status or ""), "session": str(session or ""),
-            "ts": float(ts or now)})
+            "id": str(source) + "-" + str(len(events)),
+            "source": str(source), "type": _t,
+            "title": _title, "detail": _detail,
+            "status": str(status or ""), "session": _session,
+            "ts": _ts})
         sources[source] = int(sources.get(source) or 0) + 1
 
     # 1) 统一运行记录与步骤
@@ -5511,6 +5538,17 @@ def _super_agent_unified_timeline() -> dict:
                  + " · learning=" + str(bool((_fl.get("learning") or {}).get("recorded"))),
                  "done" if _acc.get("four_party") else "running",
                  str(_fl.get("run_id") or ""), float(now))
+            _dsh_out = str((_fl.get("dsh") or {}).get("output") or "")
+            if _dsh_out:
+                _add("team", "output", "DSH 子会话统一输出",
+                     _dsh_out[:1600], "done",
+                     str((_fl.get("dsh") or {}).get("session_id") or ""),
+                     float(now))
+            _fa = str(_fl.get("final_answer") or "")
+            if _fa:
+                _add("four_loop", "output", "四闭环最终输出",
+                     _fa[:1600], "done", str(_fl.get("run_id") or ""),
+                     float(now))
     except Exception:
         pass
 
