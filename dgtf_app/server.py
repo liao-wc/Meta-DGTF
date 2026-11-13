@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.45"
+APP_VERSION = "2.11.46"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -5777,6 +5777,9 @@ def _super_agent_unified_timeline_build() -> dict:
                             if str(x.get("status") or "") == "running")
         _local_queued = sum(1 for x in _jobs
                            if str(x.get("status") or "") == "queued")
+        _run_preview = [str(x.get("task") or "")[:24]
+                        for x in _jobs
+                        if str(x.get("status") or "") == "running"][:3]
         _qpreview = []
         for _qsid, _qlist in _queues.items():
             for _qi in (_qlist or [])[:2]:
@@ -5798,6 +5801,8 @@ def _super_agent_unified_timeline_build() -> dict:
         _sched_detail = (
             "local running=%d queued=%d · team pending=%d · unified running=%d"
             % (_local_running, _local_queued, _team_pending, _unified_running))
+        if _run_preview:
+            _sched_detail += " · 运行：" + " / ".join(_run_preview)
         if _qpreview:
             _sched_detail += " · 队列：" + " / ".join(_qpreview[:3])
         _add("scheduler", "scheduler", "调度队列",

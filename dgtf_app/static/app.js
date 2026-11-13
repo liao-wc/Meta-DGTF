@@ -15898,27 +15898,39 @@ function _saControlRender(run) {
   }
 }
 const _SA_TL_SOURCE = {unified: "统一", local: "本地", dsh: "DSH", dsh_child: "子会话", team: "团队", four_loop: "四闭环", scheduler: "调度", app: "App"};
+let _saTimelineEvents = [];
 const _SA_TL_TYPE = {task: "任务", thinking: "思考", tool: "工具", command: "命令", result: "结果", output: "输出", status: "状态", session: "会话", scheduler: "调度", step: "步骤"};
 function _saRenderTimeline(events) {
   const tl = document.getElementById("sa-unified-timeline");
   const sum = document.getElementById("sa-unified-summary");
+  const filterEl = document.getElementById("sa-unified-filter");
   if (!tl) return;
-  if (sum && Array.isArray(events) && events.length) {
+  if (Array.isArray(events)) _saTimelineEvents = events;
+  const all = Array.isArray(_saTimelineEvents) ? _saTimelineEvents : [];
+  const filter = String((filterEl && filterEl.value) || "all");
+  const shown = filter === "all" ? all : all.filter(function (e) {
+    return String(e.source || "") === filter;
+  });
+  if (sum && all.length) {
     const bySrc = {};
-    events.forEach(function (e) {
+    all.forEach(function (e) {
       const k = _SA_TL_SOURCE[e.source] || e.source || "?";
       bySrc[k] = (bySrc[k] || 0) + 1;
     });
-    sum.textContent = "共 " + events.length + " 条 · "
-      + Object.keys(bySrc).map(function (k) { return k + " " + bySrc[k]; }).join(" · ");
+    sum.textContent = "共 " + all.length + " 条 · 显示 " + shown.length
+      + " · " + Object.keys(bySrc).map(function (k) {
+        return k + " " + bySrc[k];
+      }).join(" · ");
   } else if (sum) {
     sum.textContent = "—";
   }
-  if (!Array.isArray(events) || !events.length) {
-    tl.innerHTML = '<div class="sa-unified-step">暂无汇聚过程；提交任务后会显示所有会话的思考、工具、命令和输出。</div>';
+  if (!shown.length) {
+    tl.innerHTML = '<div class="sa-unified-step">'
+      + (all.length ? "当前来源暂无事件。" : "暂无汇聚过程；提交任务后会显示所有会话的思考、工具、命令和输出。")
+      + "</div>";
     return;
   }
-  tl.innerHTML = events.map(function (e) {
+  tl.innerHTML = shown.map(function (e) {
     const src = _SA_TL_SOURCE[e.source] || e.source || "?";
     const typ = _SA_TL_TYPE[e.type] || e.type || "step";
     const head = '<span class="sa-tl-src">' + esc(src) + "</span>"
@@ -16099,6 +16111,13 @@ function initSuperAgentUnified() {
       } catch (e) {
         if (msg) msg.textContent = "重试失败：" + String(e.message || e).slice(0, 100);
       }
+    });
+  }
+  const _ucFilter = document.getElementById("sa-unified-filter");
+  if (_ucFilter && !_ucFilter.dataset.bound) {
+    _ucFilter.dataset.bound = "1";
+    _ucFilter.addEventListener("change", function () {
+      _saRenderTimeline();
     });
   }
   const _ucSend = document.getElementById("sa-unified-send");
