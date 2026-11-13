@@ -7637,7 +7637,10 @@ async function startRun() {
     if (_saq) { _saq.value = ''; _saq.style.height = ''; }
     /* 首屏发送：先执行“完成/新对话”留下的待进入选择，再进入会话。 */
     if (document.body.classList.contains('stage-empty')) {
-      const _pending = await resolvePendingEntryServer();
+      const _pending = await Promise.race([
+        resolvePendingEntryServer(),
+        new Promise(function (res) { setTimeout(function () { res(null); }, 3000); })
+      ]);
       window.__saHomeIntent = null;
       window.__saPreferMain = false;
       if (_pending) {

@@ -12,6 +12,13 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.171（2026-11-14，PATCH · 首屏pending入口3秒超时）】· 引擎 V2.4.1
+【主题】首屏入口调用长时间不返回，首次发送卡死。
+【修改】
+  - resolvePendingEntryServer与3s超时竞速；
+  - 超时继续发送。
+【验证】实机单轮UI全PASS，截图67990B；两轮高负载仍超时。
+
 【App 2.11.170（2026-11-14，PATCH · 异步提交去除同步watchdog阻塞，APP UI验收稳定通过）】· 引擎 V2.4.1
 【主题】async提交仍被同步watchdog拖慢。
 【修改】

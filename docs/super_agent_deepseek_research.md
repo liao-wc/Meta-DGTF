@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+83. 首屏 pending 入口最多等待3秒：
+   - startRun 首屏 resolvePendingEntryServer 加3s超时竞速；
+   - 防止 App 入口阻塞把首次发送卡死；
+   - APP实机单轮UI验收再次PASS（截图67990B）；
+   - 两轮验收在共享高负载下仍会首轮超时，待稳定窗口复验。
+
 82. 异步提交去同步watchdog阻塞：
    - async=true 时不再在请求线程调用 _super_agent_watchdog_ensure；
    - 提交实测 6.48s（此前会被watchdog锁拖到60s+）；
