@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.99"
+APP_VERSION = "2.11.100"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4284,9 +4284,11 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id=""):
         _start_hist = _load_local(local_sid)
         for _e in reversed(_start_hist):
             if (str(_e.get("status") or "") == "queued"
-                    and str(_e.get("task") or "") == text):
+                    and _entry_match(_e)):
                 _e["status"] = "running"
                 _e["ts"] = _time.time()
+                if ticket_id:
+                    _e["ticket_id"] = ticket_id
                 _save_local(local_sid, _start_hist)
                 break
     except Exception:
@@ -4301,6 +4303,13 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id=""):
         with _LOCAL_CHAT_JOBS_LOCK:
             return local_sid in _LOCAL_CHAT_JOBS
 
+    def _entry_match(_e):
+        if not isinstance(_e, dict):
+            return False
+        if ticket_id:
+            return str(_e.get("ticket_id") or "") == ticket_id
+        return str(_e.get("task") or "") == text
+
     try:
         slot_acquired = _LOCAL_CHAT_SLOTS.acquire(blocking=False)
         if not slot_acquired:
@@ -4308,7 +4317,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id=""):
                 _wait_hist = _load_local(local_sid)
                 for _we in reversed(_wait_hist):
                     if (str(_we.get("status") or "") == "running"
-                            and str(_we.get("task") or "") == text):
+                            and _entry_match(_we)):
                         _we["progress"] = {"waiting_slot": True, "messages": 0}
                         _save_local(local_sid, _wait_hist)
                         break
@@ -4369,7 +4378,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id=""):
                 _hist = _load_local(local_sid)
                 for _e in reversed(_hist):
                     if (str(_e.get("status") or "") == "running"
-                            and str(_e.get("task") or "") == text):
+                            and _entry_match(_e)):
                         _e["progress"] = {
                             "elapsed_s": round(_time.time() - started, 1),
                             "messages": len(msg.get("messages") or []),
@@ -4406,7 +4415,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id=""):
         target = None
         for entry in reversed(hist):
             if (str(entry.get("status") or "") == "running"
-                    and str(entry.get("task") or "") == text):
+                    and _entry_match(entry)):
                 target = entry
                 break
         if target is not None:
@@ -4418,6 +4427,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id=""):
             hist.append({"task": text, "final": final, "ts": _time.time(),
                          "session_id": local_sid, "executor": "dsh",
                          "dsh_session_id": dsh_sid, "steps": steps,
+                         "ticket_id": ticket_id,
                          "status": status})
         _save_local(local_sid, hist)
         _bridge.update_seq(local_sid, last)
@@ -4472,6 +4482,7 @@ def _agent_local_chat_async(payload: dict) -> dict:
             _h.append({"task": text, "final": "", "ts": _time.time(),
                        "session_id": local_sid, "executor": "dsh",
                        "dsh_session_id": dsh_sid, "steps": [],
+                       "ticket_id": _ticket_id,
                        "status": "queued", "queue_position": _queued_pos,
                        "priority": _priority})
             _save_local(local_sid, _h)
@@ -4487,6 +4498,7 @@ def _agent_local_chat_async(payload: dict) -> dict:
         hist.append({"task": text, "final": "", "ts": _time.time(),
                      "session_id": local_sid, "executor": "dsh",
                      "dsh_session_id": dsh_sid, "steps": [],
+                     "ticket_id": _ticket_id,
                      "status": "running"})
         _save_local(local_sid, hist)
         __import__("threading").Thread(
@@ -5685,7 +5697,9 @@ def _super_agent_unified_recover(payload: dict = None) -> dict:
         _deadline = _time.time() + 90
         while _time.time() < _deadline:
             _time.sleep(2.0)
-            _ls = _agent_local_chat_status(local_sid)
+            _ls = _agent_local_chat_status(
+                local_sid, ticket_id=str(latest.get("id") or ""),
+                task=str(latest.get("task") or ""))
             _entry = _ls.get("entry") or {}
             _st = str(_ls.get("status") or "")
             if _entry.get("final") and _st in ("done", "error", "timeout", "interrupted", "canceled"):
@@ -7041,7 +7055,10 @@ def _super_agent_unified_status() -> dict:
             out["final"] = out.get("final") or ("团队状态读取失败：" + str(_exc_t)[:120])
     if out.get("kind") == "local":
         try:
-            _ls = _agent_local_chat_status(str(out.get("local_session_id") or ""))
+            _ls = _agent_local_chat_status(
+                str(out.get("local_session_id") or ""),
+                ticket_id=str(out.get("id") or ""),
+                task=str(out.get("task") or ""))
             entry = _ls.get("entry") or {}
             out["entry"] = entry
             out["progress"] = entry.get("progress") or {}
@@ -7156,14 +7173,37 @@ def _agent_local_jobs() -> dict:
             "max_concurrent": _LOCAL_CHAT_MAX_CONCURRENT}
 
 
-def _agent_local_chat_status(local_session_id: str) -> dict:
+def _agent_local_chat_status(local_session_id: str,
+                             ticket_id: str = "",
+                             task: str = "") -> dict:
     from agent_console import load_session as _load_local
     from agent_console import save_session as _save_local
     sid = str(local_session_id or "").strip()
     if not sid:
         return {"ok": False, "error": "local_session_id_required"}
     hist = _load_local(sid)
-    entry = hist[-1] if hist else {}
+    tid = str(ticket_id or "").strip()
+    task = str(task or "").strip()
+    entry = None
+    entry_idx = -1
+    if tid:
+        for i in range(len(hist) - 1, -1, -1):
+            e = hist[i]
+            if isinstance(e, dict) and str(e.get("ticket_id") or "") == tid:
+                entry = e
+                entry_idx = i
+                break
+    if entry is None and task:
+        for i in range(len(hist) - 1, -1, -1):
+            e = hist[i]
+            if isinstance(e, dict) and str(e.get("task") or "") == task:
+                entry = e
+                entry_idx = i
+                break
+    if entry is None and hist:
+        entry = hist[-1]
+        entry_idx = len(hist) - 1
+    entry = dict(entry or {})
     status = str(entry.get("status") or ("done" if entry.get("final") else "idle"))
     if status == "queued":
         return {"ok": True, "local_session_id": sid, "status": "running",
@@ -7175,8 +7215,9 @@ def _agent_local_chat_status(local_session_id: str) -> dict:
             entry["status"] = "interrupted"
             entry["final"] = "执行中断：后台任务已不在运行。"
             try:
-                hist[-1] = entry
-                _save_local(sid, hist)
+                if 0 <= entry_idx < len(hist):
+                    hist[entry_idx] = entry
+                    _save_local(sid, hist)
             except Exception:
                 pass
             status = "interrupted"

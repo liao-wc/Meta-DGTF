@@ -77,6 +77,41 @@ def main():
         check("run.outbox_sent", bool(row) and row.get("status") == "sent",
               {k: (row or {}).get(k) for k in (
                   "status", "attempts", "delivery_result")})
+
+        # 第二个本地任务：验证 latest 与历史条目按 ticket 隔离，不互相覆盖。
+        run2 = req("/api/super_agent/unified/run", method="POST",
+                   data={"task": "请执行命令：Write-Output 'multi-task-ok'，并返回输出。",
+                         "mode": "local", "force": True})
+        r2 = run2.get("run") or {}
+        rid2 = str(r2.get("id") or "")
+        latest2 = r2
+        for _ in range(40):
+            time.sleep(3)
+            st2 = req("/api/super_agent/unified/status").get("latest") or {}
+            if str(st2.get("id") or "") != rid2:
+                continue
+            latest2 = st2
+            if str(st2.get("status") or "") not in ("running", "queued"):
+                break
+        check("multi_task.second_done",
+              str(latest2.get("status") or "") == "done"
+              and "multi-task-ok" in str(latest2.get("final") or ""),
+              {"id": rid2, "status": latest2.get("status"),
+               "final": str(latest2.get("final") or "")[:240]})
+        latest_after = req("/api/super_agent/unified/status").get("latest") or {}
+        check("multi_task.latest_isolated",
+              str(latest_after.get("id") or "") == rid2,
+              {"latest": latest_after.get("id"), "expected": rid2})
+        tickets = req("/api/super_agent/tickets?limit=30").get("tickets") or []
+        t1 = next((x for x in tickets if x.get("ticket_id") == rid), None)
+        t2 = next((x for x in tickets if x.get("ticket_id") == rid2), None)
+        check("multi_task.ticket_isolation",
+              bool(t1) and bool(t2)
+              and str(t1.get("status") or "") == "done"
+              and str(t2.get("status") or "") == "done"
+              and str(t1.get("final") or "") != str(t2.get("final") or ""),
+              {"first": {k: (t1 or {}).get(k) for k in ("status", "stage")},
+               "second": {k: (t2 or {}).get(k) for k in ("status", "stage")}})
         out["ok"] = all(c["ok"] for c in out["checks"])
     except Exception as exc:  # noqa: BLE001
         out["error"] = type(exc).__name__ + ": " + str(exc)[:400]

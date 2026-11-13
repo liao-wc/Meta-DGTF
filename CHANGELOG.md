@@ -1,3 +1,12 @@
+【App 2.11.100（2026-11-13，PATCH · 多本地任务Ticket隔离修复）】· 引擎 V2.4.1
+【主题】多本地任务共享 session，状态取最后一条历史，导致 final/latest 串扰。
+【修改】
+  - history 增加 ticket_id；
+  - _agent_local_chat_status 支持 ticket/task 精确匹配；
+  - unified status/recover 按 latest ticket 取 entry；
+  - local run 验收扩展为双任务隔离检查。
+【验证】A/B 均 done，latest 归属 B，final 不互相覆盖；worker/outbox 正常；runtime/UI contract 全 PASS。
+
 【App 2.11.99（2026-11-13，PATCH · 真实本地DSH执行端到端）】· 引擎 V2.4.1
 【主题】状态轮询显示 done，但 ticket/outbox 停留 running。
 【修改】
