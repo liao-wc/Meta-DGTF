@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+45. GUI/旧客户端默认插话：
+   - /api/dsh/governed、/api/dsh/direct、/api/dsh/current、
+     /api/dsh/sessions/prompt 未传 mode 时默认 now；
+   - not just前端，服务端默认保证 GUI 会话直接 steer；
+   - dry-run 实测：
+     governed 默认 delivery=now / effective=steer；
+     direct 默认 delivery=now / effective=steer。
+
 44. 主会话消息直接插话：
    - 新增 mode=now：主会话消息无论忙闲先走 steer；
    - steer 在空闲被拒时内部回退 queue（立即开始，不等待）；

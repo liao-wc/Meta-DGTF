@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.130"
+APP_VERSION = "2.11.131"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -18372,7 +18372,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 _v = _dsh_current_rpc("session/prompt", {"request": {
                     "requestId": "dgtf-" + secrets.token_hex(12),
-                    "sessionId": sid, "mode": str(data.get("mode") or "queue"),
+                    "sessionId": sid, "mode": str(data.get("mode") or "now"),
                     "content": [{"type": "text", "text": task}],
                     "clientTimeZone": "Asia/Shanghai"}})
                 return self._json({"ok": True, "session_id": sid,
@@ -21778,7 +21778,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 _v = _dsh_current_rpc("session/prompt", {"request": {
                     "requestId": "dgtf-" + secrets.token_hex(12),
-                    "sessionId": sid, "mode": str(data.get("mode") or "queue"),
+                    "sessionId": sid, "mode": str(data.get("mode") or "now"),
                     "content": [{"type": "text", "text": task}],
                     "clientTimeZone": "Asia/Shanghai"}})
                 return self._json({"ok": True, "session_id": sid,
@@ -21960,7 +21960,7 @@ class Handler(BaseHTTPRequestHandler):
                 _out = _dsh_current_prompt(
                     _prompt,
                     dry_run=bool(data.get("dry_run")),
-                    mode=str(data.get("mode") or "queue"),
+                    mode=str(data.get("mode") or "now"),
                     simple=bool(data.get("simple")))
                 _out["governance"] = "super-agent-v2"
                 _out["governance_meta"] = _meta
@@ -22057,7 +22057,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 return self._json(_dsh_current_prompt(
                     task, dry_run=bool(data.get("dry_run")),
-                    mode=str(data.get("mode") or "queue")))
+                    mode=str(data.get("mode") or "now")))
             except ValueError as exc:
                 return self._json({"ok": False, "error": str(exc)}, 400)
             except Exception as exc:  # noqa: BLE001
@@ -22081,7 +22081,7 @@ class Handler(BaseHTTPRequestHandler):
                     pass
                 _out = _dsh_current_prompt(
                     _prompt, dry_run=bool(data.get("dry_run")),
-                    mode=str(data.get("mode") or "queue"))
+                    mode=str(data.get("mode") or "now"))
                 _out["governance"] = "super-agent-v2"
                 _out["governance_meta"] = _meta
                 _out["compat"] = "forwarded-to-dsh"

@@ -45,6 +45,23 @@ def main():
         check("main_no_queue.effective_steer",
               r.get("effective_mode") == "steer",
               r.get("effective_mode"))
+        # GUI/旧客户端不传 mode 时，服务端默认也必须是 now。
+        r2 = post("/api/dsh/governed", {
+            "task": "GUI默认插话验收 dry-run", "dry_run": True})
+        check("main_no_queue.gui_default_now",
+              r2.get("delivery") == "now"
+              and r2.get("requested_mode") == "now"
+              and r2.get("effective_mode") == "steer",
+              {"delivery": r2.get("delivery"),
+               "requested_mode": r2.get("requested_mode"),
+               "effective_mode": r2.get("effective_mode")})
+        r3 = post("/api/dsh/direct", {
+            "task": "direct默认插话验收 dry-run", "dry_run": True})
+        check("main_no_queue.direct_default_now",
+              r3.get("delivery") == "now"
+              and r3.get("effective_mode") == "steer",
+              {"delivery": r3.get("delivery"),
+               "effective_mode": r3.get("effective_mode")})
         out["ok"] = all(c["ok"] for c in out["checks"])
     except Exception as exc:  # noqa: BLE001
         out["error"] = type(exc).__name__ + ": " + str(exc)[:400]
