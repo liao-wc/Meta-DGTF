@@ -12,6 +12,14 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.145（2026-11-14，PATCH · DSH恢复时活跃团队任务不再误杀）】· 引擎 V2.4.1
+【主题】DSH短暂恢复把正在执行的团队任务置failed。
+【修改】
+  - 活跃submitting（心跳180s内）→pending重排；
+  - 陈旧任务→failed；
+  - 最多重试2次。
+【验证】dsh_recovery PASS；team_recovered=2/requeued=2/failed=0。
+
 【App 2.11.144（2026-11-14，PATCH · 共享访问口令自愈）】· 引擎 V2.4.1
 【主题】并发重启覆盖token文件，运行中server旧token导致401。
 【修改】

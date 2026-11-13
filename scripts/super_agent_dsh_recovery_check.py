@@ -58,13 +58,18 @@ def main():
             qp.write_text(json.dumps({"rows": [
                 {"id": "q1", "status": "submitting"},
                 {"id": "q2", "status": "done"},
+                {"id": "q3", "status": "submitting",
+                 "started_at": __import__("time").time(),
+                 "heartbeat_at": __import__("time").time()},
             ]}, ensure_ascii=False), encoding="utf-8")
             b = dr.recover_team_queue("test", path=qp)
             q = json.loads(qp.read_text(encoding="utf-8"))
             check("recovery.team",
-                  b.get("recovered") == 1
+                  b.get("recovered") == 2 and b.get("requeued") == 1
+                  and b.get("failed") == 1
                   and q["rows"][0]["status"] == "failed"
-                  and q["rows"][1]["status"] == "done", b)
+                  and q["rows"][1]["status"] == "done"
+                  and q["rows"][2]["status"] == "pending", b)
             qp2 = Path(td) / "queue_degraded.json"
             qp2.write_text(json.dumps({"rows": [
                 {"id": "d1", "status": "done", "degraded_dsh": True,

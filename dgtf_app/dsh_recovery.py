@@ -78,20 +78,39 @@ def recover_team_queue(reason: str = "dsh_process_restart",
         return {"ok": False, "error": str(exc)[:200]}
     rows = data.get("rows") if isinstance(data, dict) else data
     recovered = 0
+    requeued = 0
+    failed = 0
     now = time.time()
     for row in rows or []:
         if not isinstance(row, dict):
             continue
         if str(row.get("status") or "") != "submitting":
             continue
-        row["status"] = "failed"
-        row["error"] = str(reason or "dsh_process_restart")
-        row["recovery_reason"] = str(reason or "dsh_process_restart")
-        row["finished_at"] = now
+        started = float(row.get("started_at") or 0)
+        hb = float(row.get("heartbeat_at") or 0)
+        last = max(started, hb)
+        age = now - last if last else 9999
+        attempts = int(row.get("retry_count") or row.get("attempts") or 0)
+        if age <= 180 and attempts < 2:
+            row["status"] = "pending"
+            row["retry_count"] = attempts + 1
+            row["requeued_after_dsh_recovery"] = True
+            row["recovery_reason"] = str(reason or "dsh_process_restart")
+            row["started_at"] = 0
+            row["error"] = None
+            row["finished_at"] = None
+            requeued += 1
+        else:
+            row["status"] = "failed"
+            row["error"] = str(reason or "dsh_process_restart")
+            row["recovery_reason"] = str(reason or "dsh_process_restart")
+            row["finished_at"] = now
+            failed += 1
         recovered += 1
     if recovered:
         _write_json(path, data)
-    return {"ok": True, "recovered": recovered, "path": str(path)}
+    return {"ok": True, "recovered": recovered, "requeued": requeued,
+            "failed": failed, "path": str(path)}
 
 
 def requeue_degraded_team(path: Path = QUEUE, max_retry: int = 2) -> dict:

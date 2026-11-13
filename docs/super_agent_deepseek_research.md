@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+57. DSH恢复时活跃团队任务重排：
+   - recover_team_queue 不再一律 failed；
+   - 心跳/开始时间在180s内的活跃任务 → pending + retry_count+1；
+   - 无心跳/陈旧任务 → failed；
+   - 避免 DSH 短暂恢复把正在执行的团队任务误杀（dsh_recovered）；
+   - 实测 active row：requeued=1；陈旧 row：failed=1；
+   - recovery 接口实测 team_recovered=2/requeued=2/failed=0。
+
 56. 共享口令自愈：
    - 并发重启时 .access_token 可能被覆盖而运行中 server 仍持旧 token，导致 401；
    - _granted/_cookies 改为以共享 .access_token 文件为有效口令；
