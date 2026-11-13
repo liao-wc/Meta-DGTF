@@ -142,7 +142,9 @@ def main(argv=None) -> int:
             continue
         _st = str(rec.get("status") or "")
         _origin0 = str(rec.get("origin") or "")
-        if _st != "pending" and not (_st == "closed" and _origin0 == "agent_daemon_knowledge"):
+        if (_st not in ("pending", "human_confirmation_required")
+                and not (_st == "closed"
+                         and _origin0 == "agent_daemon_knowledge")):
             continue
         origin = _origin0
         row = know.get(str(rec.get("knowledge_key") or ""))
@@ -170,13 +172,21 @@ def main(argv=None) -> int:
     risks = Counter(x.get("risk") for x in props)
     auto = [x for x in props if x.get("auto_fix")]
     high = [x for x in props if x.get("risk") in ("high", "medium")]
+    _human_statuses = {"pending", "human_confirmation_required"}
+    _active = [x for x in props
+               if str(x.get("status") or "") in _human_statuses]
+    _closed_obs = [x for x in props
+                   if str(x.get("status") or "") == "closed"]
     summary = {
         "ok": True, "ts": time.time(),
-        "pending": len(props),
+        "pending": len(_active),
+        "reviewed_total": len(props),
+        "closed_observations": len(_closed_obs),
+        "human_confirmation_required": len(_active),
         "statuses": dict(Counter(x.get("status") for x in props)),
         "verdicts": dict(counts), "risks": dict(risks),
         "auto_fix_candidates": len(auto),
-        "need_human": sum(1 for x in props if not x.get("auto_fix")),
+        "need_human": len(_active),
         "items": props,
     }
     out = Path(a.json_out)
@@ -225,7 +235,11 @@ def main(argv=None) -> int:
               ""]
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text(chr(10).join(lines), encoding="utf-8")
-    print(json.dumps({"ok": True, "pending": len(props),
+    print(json.dumps({"ok": True, "pending": summary["pending"],
+                      "human_confirmation_required":
+                          summary["human_confirmation_required"],
+                      "reviewed_total": summary["reviewed_total"],
+                      "closed_observations": summary["closed_observations"],
                       "auto_fix_candidates": len(auto),
                       "need_human": summary["need_human"],
                       "verdicts": dict(counts), "risks": dict(risks),

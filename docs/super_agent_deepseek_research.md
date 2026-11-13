@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+96. 提案待审统计口径修正：
+   - review_pending_proposals 纳入 human_confirmation_required；
+   - pending 只统计 pending/human_confirmation_required；
+   - closed knowledge observation 单独计数；
+   - 真实结果：pending=2（人工确认），closed_observations=54，
+     reviewed_total=56，auto_fix=0；
+   - 修正此前“54条pending”的误报。
+
 95. 全量 29 套 29/29 PASS（2.11.182）：
    - browser 14.6s PASS（真实两轮 UI 验收）；
    - local_run 113.6s、worktree 37.9s、team 44.3s、team_aggregation 231.7s；
