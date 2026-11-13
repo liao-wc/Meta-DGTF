@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = [
     ("ui_contract", "super_agent_ui_contract_check.py", 120),
     ("router", "super_agent_router_check.py", 120),
+    ("coordinator", "super_agent_coordinator_check.py", 120),
     ("llm_key", "super_agent_llm_key_check.py", 120),
     ("runtime", "super_agent_runtime_check.py", 180),
     ("browser", "super_agent_browser_check.py", 180),

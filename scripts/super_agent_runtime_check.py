@@ -117,6 +117,14 @@ def main():
           {"config": route_cfg.get("config"),
            "api_key_available": route_cfg.get("api_key_available"),
            "api_key_env": route_cfg.get("api_key_env")})
+    coord = req("/api/super_agent/coordinator")
+    check("coordinator.snapshot", coord.get("ok") is True
+          and "recommended_max" in coord and "current_max" in coord,
+          {"current_max": coord.get("current_max"),
+           "recommended_max": coord.get("recommended_max"),
+           "local": coord.get("local"),
+           "dsh": coord.get("dsh"),
+           "metrics": coord.get("metrics")})
     creds = req("/api/super_agent/llm_credentials")
     check("llm.credentials", creds.get("ok") is True
           and creds.get("policy") == "super_agent_key_only"

@@ -367,6 +367,19 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+35. 动态协调器：
+   - GET /api/super_agent/coordinator 返回：
+     current/recommended max、local active/queued、running_by_kind、
+     stale_running、team_pending/team_stale、DSH running、ticket leases、
+     p50/p95/success_rate；
+   - watchdog 在本地空闲时按 DSH 运行数自动调节本地并发槽：
+     DSH>=5 → 1，DSH>=3 → 2，否则 min(max,3)；
+   - 60s 冷却，无活跃任务才调整；
+   - 陈旧团队行自动 recover_stale，不计入 busy；
+   - GET/POST /api/super_agent/coordinator/config 可调 auto_tune/min/max；
+   - coordinator/ui/runtime 专项 PASS；全量 14 套因执行窗口超时未完整跑完，
+     13 套此前已全 PASS。
+
 34. 全量验收稳定化：
    - 每套验收前等待 App /api/health 就绪；
    - 连接重置、端口拒绝、空输出等瞬时故障自动重试最多两次；

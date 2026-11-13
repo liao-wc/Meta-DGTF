@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.116"
+APP_VERSION = "2.11.119"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -6816,6 +6816,14 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
     except Exception as _exc_slot2:  # noqa: BLE001
         problems.append("local_slots_reset:" + str(_exc_slot2)[:120])
     try:
+        _coord_tune = _sa_coordinator_tune()
+        if _coord_tune.get("tuned"):
+            actions.append("coordinator_tune:%s"
+                           % _coord_tune.get("result", {}).get(
+                               "max_concurrent", ""))
+    except Exception as _exc_coord:  # noqa: BLE001
+        problems.append("coordinator:" + str(_exc_coord)[:120])
+    try:
         from dgtf_app.dsh_stream import snapshot as _ds_snap
         stream = _ds_snap() or {}
     except Exception:
@@ -8000,6 +8008,193 @@ def _agent_local_config(payload: dict = None) -> dict:
     return {"ok": True, "max_concurrent": value}
 
 
+
+_SA_COORDINATOR_PATH = (Path(__file__).resolve().parent.parent
+                        / "dgtf_memory" / "agent_console"
+                        / "coordinator.json")
+
+
+def _sa_coordinator_default() -> dict:
+    return {"auto_tune": True, "min": 1, "max": 3, "last_tune": 0}
+
+
+def _sa_coordinator_load() -> dict:
+    import json as _json
+    data = _sa_coordinator_default()
+    try:
+        if _SA_COORDINATOR_PATH.is_file():
+            saved = _json.loads(_SA_COORDINATOR_PATH.read_text(
+                encoding="utf-8")) or {}
+            if isinstance(saved, dict):
+                if "auto_tune" in saved:
+                    data["auto_tune"] = bool(saved.get("auto_tune"))
+                for k in ("min", "max", "last_tune"):
+                    if saved.get(k) is not None:
+                        data[k] = saved[k]
+    except Exception:
+        pass
+    try:
+        data["min"] = max(1, min(8, int(data.get("min") or 1)))
+        data["max"] = max(data["min"], min(8, int(data.get("max") or 3)))
+        data["last_tune"] = float(data.get("last_tune") or 0)
+    except Exception:
+        data = _sa_coordinator_default()
+    return data
+
+
+def _sa_coordinator_save(payload: dict = None) -> dict:
+    import json as _json
+    import os as _os
+    data = _sa_coordinator_load()
+    payload = payload or {}
+    if "auto_tune" in payload:
+        data["auto_tune"] = bool(payload.get("auto_tune"))
+    try:
+        if payload.get("min") is not None:
+            data["min"] = max(1, min(8, int(payload.get("min"))))
+        if payload.get("max") is not None:
+            data["max"] = max(data["min"], min(8, int(payload.get("max"))))
+        if payload.get("last_tune") is not None:
+            data["last_tune"] = float(payload.get("last_tune"))
+    except (TypeError, ValueError):
+        return {"ok": False, "error": "invalid_bounds"}
+    try:
+        p = _SA_COORDINATOR_PATH
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(p.suffix + ".tmp")
+        tmp.write_text(_json.dumps(data, ensure_ascii=False, indent=1),
+                       encoding="utf-8")
+        _os.replace(tmp, p)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:200]}
+    return {"ok": True, "config": data}
+
+
+def _sa_coordinator_snapshot() -> dict:
+    import time as _t
+    data = _unified_control_load()
+    rows = list(data.get("runs") or [])
+    if isinstance(data.get("latest"), dict):
+        rows.append(data["latest"])
+    running = [r for r in rows if isinstance(r, dict)
+               and str(r.get("status") or "") in ("running", "queued")]
+    with _LOCAL_CHAT_JOBS_LOCK:
+        local_active = len(_LOCAL_CHAT_JOBS)
+        local_queued = sum(len(v or []) for v in _LOCAL_CHAT_QUEUE.values())
+    by_kind = {}
+    stale_running = 0
+    _now_c = __import__("time").time()
+    for r in running:
+        k = str(r.get("kind") or "unknown")
+        try:
+            _age = _now_c - float(r.get("created") or 0)
+        except (TypeError, ValueError):
+            _age = 0.0
+        if k == "local" and local_active == 0:
+            stale_running += 1
+            continue
+        if k == "team":
+            # team rows are counted via team_pending below
+            continue
+        if _age > 1800:
+            stale_running += 1
+            continue
+        by_kind[k] = int(by_kind.get(k) or 0) + 1
+    _lease_snap = _ticket_lease_snapshot()
+    leases = list(_lease_snap.get("leases") or [])
+    dsh_running = 0
+    dsh_ok = False
+    try:
+        _dj = _dsh_jobs_snapshot(20)
+        dsh_running = int(_dj.get("running_count") or 0)
+        dsh_ok = bool(_dj.get("ok"))
+    except Exception:
+        pass
+    team_pending = 0
+    team_stale = 0
+    try:
+        _now_team = __import__("time").time()
+        for _tr in _closed_loop_queue_read():
+            if not isinstance(_tr, dict):
+                continue
+            if str(_tr.get("status") or "") not in ("pending", "submitting"):
+                continue
+            _tstart = float(_tr.get("started_at")
+                            or _tr.get("created") or 0)
+            if _tstart and _now_team - _tstart > 600:
+                team_stale += 1
+                continue
+            team_pending += 1
+    except Exception:
+        pass
+    metrics = {}
+    try:
+        from dgtf_app import total_store as _ts_c
+        metrics = _ts_c.ticket_metrics(7)
+    except Exception:
+        pass
+    cfg = _sa_coordinator_load()
+    rec = 2
+    if dsh_running >= 5:
+        rec = 1
+    elif dsh_running >= 3:
+        rec = 2
+    else:
+        rec = min(int(cfg.get("max") or 3),
+                  max(int(cfg.get("min") or 1), 3))
+    rec = max(int(cfg.get("min") or 1), min(int(cfg.get("max") or 3), rec))
+    return {"ok": True, "at": _t.time(),
+            "config": cfg,
+            "current_max": _LOCAL_CHAT_MAX_CONCURRENT,
+            "recommended_max": rec,
+            "auto_tune": bool(cfg.get("auto_tune")),
+            "local": {"active": local_active, "queued": local_queued},
+            "running_by_kind": by_kind,
+            "stale_running": stale_running,
+            "ticket_leases": len(leases),
+            "dsh": {"ok": dsh_ok, "running": dsh_running},
+            "team_pending": team_pending,
+            "team_stale": team_stale,
+            "metrics": {k: metrics.get(k) for k in (
+                "total", "completed", "success_rate", "p50_s", "p95_s",
+                "avg_s") if k in metrics},
+            "busy": bool(local_active or local_queued or team_pending
+                         or by_kind.get("v2"))}
+
+
+def _sa_coordinator_tune(force: bool = False) -> dict:
+    import time as _t
+    try:
+        _closed_loop_queue_recover_stale()
+    except Exception:
+        pass
+    cfg = _sa_coordinator_load()
+    if not force and not cfg.get("auto_tune"):
+        return {"ok": True, "tuned": False, "reason": "auto_tune_off"}
+    if _t.time() - float(cfg.get("last_tune") or 0) < 60 and not force:
+        return {"ok": True, "tuned": False, "reason": "cooldown"}
+    snap = _sa_coordinator_snapshot()
+    if snap.get("busy"):
+        return {"ok": True, "tuned": False, "reason": "busy",
+                "snapshot": snap}
+    rec = int(snap.get("recommended_max") or 2)
+    if rec == int(snap.get("current_max") or 0):
+        cfg["last_tune"] = _t.time()
+        _sa_coordinator_save({"auto_tune": cfg.get("auto_tune"),
+                              "min": cfg.get("min"), "max": cfg.get("max"),
+                              "last_tune": cfg["last_tune"]})
+        return {"ok": True, "tuned": False, "reason": "already_optimal",
+                "snapshot": snap}
+    res = _agent_local_config({"max_concurrent": rec})
+    if res.get("ok"):
+        cfg["last_tune"] = _t.time()
+        _sa_coordinator_save({"auto_tune": cfg.get("auto_tune"),
+                              "min": cfg.get("min"), "max": cfg.get("max"),
+                              "last_tune": cfg["last_tune"]})
+    return {"ok": bool(res.get("ok")), "tuned": bool(res.get("ok")),
+            "reason": "applied", "result": res, "snapshot": snap}
+
+
 def _agent_local_jobs() -> dict:
     from agent_console import load_session as _load_local
     from dgtf_app import session_bridge as _bridge
@@ -8084,7 +8279,8 @@ def _agent_local_chat_status(local_session_id: str,
                               for v in _LOCAL_CHAT_JOB_LOCAL.values()))
         if not _active:
             # 宽限窗口：worker 刚注册/刚切换时可能短暂不在 _LOCAL_CHAT_JOBS 里，
-            # 直接判中断会把正常任务误标。超过 120s 才认定真的丢失。
+            # 直接判中断会把正常任务误标。与任务预算对齐（max_wall_seconds=300s），
+            # 超过 300s 才认定真的丢失。
             _started = 0.0
             try:
                 from agent_console import _entry_ts_resolve  # noqa: F401
@@ -8093,7 +8289,7 @@ def _agent_local_chat_status(local_session_id: str,
             try:
                 import time as _t_grace
                 _started = float(entry.get("ts") or 0)
-                if _started and (_t_grace.time() - _started) < 120:
+                if _started and (_t_grace.time() - _started) < 300:
                     return {"ok": True, "local_session_id": sid,
                             "status": "running", "entry": entry,
                             "pending": True, "grace": True}
@@ -18140,6 +18336,12 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_ob:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_ob)}, 500)
+        if p == "/api/super_agent/coordinator":
+            try:
+                return self._json(_sa_coordinator_snapshot())
+            except Exception as _exc_co:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_co)}, 500)
         if p == "/api/super_agent/llm_credentials":
             try:
                 from dgtf_app import llm_credentials as _lc
@@ -19058,6 +19260,27 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_ad:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_ad)}, 500)
+        if p == "/api/super_agent/coordinator/tune":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                _ct = self._read_json() or {}
+                return self._json(_sa_coordinator_tune(
+                    force=bool(_ct.get("force", True))))
+            except Exception as _exc_ct:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_ct)}, 500)
+        if p == "/api/super_agent/coordinator/config":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                return self._json(_sa_coordinator_save(
+                    self._read_json() or {}))
+            except Exception as _exc_cc:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_cc)}, 500)
         if p == "/api/super_agent/route/preview":
             if not self._guard(mutate=False):
                 return

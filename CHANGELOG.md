@@ -1,3 +1,16 @@
+【App 2.11.118（2026-11-13，PATCH · 宽限窗口对齐任务预算）】· 引擎 V2.4.1
+【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
+【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
+【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.119（2026-11-13，PATCH · Super Agent动态协调器）】· 引擎 V2.4.1
+【主题】运行期缺少全局并发/健康协调，忙闲不透明。
+【修改】
+  - 新增coordinator快照与tune/config接口；
+  - watchdog按DSH运行数调节本地并发；
+  - 陈旧团队行自动recover；
+  - 新增coordinator验收。
+【验证】coordinator/ui/runtime PASS；全量14套执行窗口超时未汇总，此前13/13 PASS。
+
 【App 2.11.117（2026-11-13，PATCH · 全量13套验收稳定通过）】· 引擎 V2.4.1
 【主题】并发重启/瞬时连接故障导致全量验收12/13。
 【修改】
