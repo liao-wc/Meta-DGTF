@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = [
     ("ui_contract", "super_agent_ui_contract_check.py", 120),
+    ("router", "super_agent_router_check.py", 120),
     ("runtime", "super_agent_runtime_check.py", 180),
     ("local_run", "super_agent_local_run_check.py", 240),
     ("worktree", "super_agent_worktree_check.py", 300),

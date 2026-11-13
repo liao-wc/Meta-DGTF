@@ -256,14 +256,41 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
      - stdout 含 cwd-replay-ok；
      - 命令超时被终止，status=timeout，exit_code=1。
 27. 全量验收脚本：
-   - scripts/super_agent_full_check.py 顺序运行 9 套验收；
-   - ui_contract / runtime / local_run / worktree / source_webhook /
+   - scripts/super_agent_full_check.py 顺序运行 10 套验收；
+   - ui_contract / router / runtime / local_run / worktree / source_webhook /
      outbox_webhook / github_outbound / feishu_outbound / browser；
-   - 结果：9/9 PASS；
-   - 覆盖 UI 契约、统一调度、真实本地任务、多任务隔离、worktree 隔离、
-     Source 安全、Outbox file/webhook、GitHub/Feishu 出站、真实浏览器点击；
+   - 结果：10/10 PASS；
+   - 覆盖 UI 契约、统一路由、统一调度、真实本地任务、多任务隔离、
+     worktree 隔离、Source 安全、Outbox file/webhook、GitHub/Feishu 出站、
+     真实浏览器点击；
    - 可作为每次发布前的总门禁。
-28. 全部本地任务 worktree 隔离：
+28. 统一路由决策器（融合 quick_answer / app_action / team / v2 / local）：
+   - 所有任务先经过 _super_agent_route_unified 生成唯一 route_decision；
+   - 决策字段：intent / executor / source / reason / confidence /
+     api_key_used / api_key_available / llm_error；
+   - 确定性快路径：
+     - 寒暄 → executor=answer
+     - App 操作 → executor=app_action
+     - 显式 mode → executor=local/team/v2
+   - 非确定性 auto：
+     - 先用既有 heuristic/local-model 路由；
+     - 长任务再调用 Super Agent 自己的 API key 做 LLM 语义路由；
+   - API key 来源优先级：
+     Super_Agent_API_KEY → DGTF_API_KEY → DEEPSEEK_API_KEY；
+   - key 不落 route_decision，只返回 available/masked/env；
+   - 路由结果写入 run.route_decision，Ticket/Outbox 可审计；
+   - LLM 决策缓存 60 秒，失败自动回退 heuristic；
+   - 新增接口：
+     - POST /api/super_agent/route/preview
+     - GET/POST /api/super_agent/route/config
+   - 实测：
+     - 寒暄 → answer/deterministic
+     - 打开工作台 → app_action
+     - 显式 local/team → explicit
+     - 长任务 → source=llm、api_key_used=true
+     - 全量验收 10/10 PASS。
+
+29. 全部本地任务 worktree 隔离：
    - 默认配置 enabled=true / mode=worktree / merge_mode=patch / cleanup=true；
    - 每个本地 Ticket：
      - 在 super_agent_workers/<ticket>/worktree 创建 detached git worktree（HEAD）；

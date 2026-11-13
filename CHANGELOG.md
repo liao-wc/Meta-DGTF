@@ -1,3 +1,14 @@
+【App 2.11.105（2026-11-13，PATCH · Super Agent统一路由决策器）】· 引擎 V2.4.1
+【主题】quick_answer/app_action/team/v2/local 各自旁路判断，缺少统一路由。
+【修改】
+  - 所有任务先经 _super_agent_route_unified；
+  - 统一 route_decision 写入 Ticket；
+  - 显式mode/确定性快路径/LLM语义路由融合；
+  - 使用 Super_Agent_API_KEY 做长任务路由；
+  - 新增 route/preview、route/config；
+  - 新增 router 验收，全量10套。
+【验证】寒暄/action/explicit/LLM长任务路由正确；Ticket决策可审计；全量10/10 PASS。
+
 【App 2.11.104（2026-11-13，PATCH · 全部本地任务worktree隔离）】· 引擎 V2.4.1
 【主题】本地任务都在项目根执行，无法隔离变更与清理。
 【修改】

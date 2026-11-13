@@ -111,6 +111,12 @@ def main():
     check("worker.isolation_api", iso.get("ok") is True
           and bool((iso.get("config") or {}).get("mode")),
           {"config": iso.get("config"), "active": iso.get("active")})
+    route_cfg = req("/api/super_agent/route/config")
+    check("router.config", route_cfg.get("ok") is True
+          and bool((route_cfg.get("config") or {}).get("model")),
+          {"config": route_cfg.get("config"),
+           "api_key_available": route_cfg.get("api_key_available"),
+           "api_key_env": route_cfg.get("api_key_env")})
     mandate = r.get("mandate") or {}
     check("mandate.attached", bool(mandate.get("mandate_id"))
           and mandate.get("source") == "app" and mandate.get("scope") == "workspace",

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.104"
+APP_VERSION = "2.11.105"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4946,6 +4946,249 @@ def _sa_quick_answer(text: str) -> str:
     return ""
 
 
+
+_SA_ROUTE_CONFIG_PATH = (Path(__file__).resolve().parent.parent
+                         / "dgtf_memory" / "agent_console"
+                         / "route_config.json")
+_SA_ROUTE_CACHE = {}
+
+
+def _sa_route_config_default() -> dict:
+    base = (_sa_route_env_value("Super_Agent_BASE_URL")
+            or _sa_route_env_value("DGTF_BASE_URL")
+            or "https://api.deepseek.com/v1")
+    return {"llm_enabled": True, "model": "deepseek-chat",
+            "base_url": base, "timeout_s": 6.0}
+
+
+def _sa_route_config_load() -> dict:
+    import json as _json
+    data = _sa_route_config_default()
+    try:
+        if _SA_ROUTE_CONFIG_PATH.is_file():
+            saved = _json.loads(_SA_ROUTE_CONFIG_PATH.read_text(
+                encoding="utf-8")) or {}
+            if isinstance(saved, dict):
+                if "llm_enabled" in saved:
+                    data["llm_enabled"] = bool(saved.get("llm_enabled"))
+                if str(saved.get("model") or "").strip():
+                    data["model"] = str(saved.get("model")).strip()
+                if str(saved.get("base_url") or "").strip():
+                    data["base_url"] = str(saved.get("base_url")).strip()
+                try:
+                    data["timeout_s"] = max(
+                        1.0, min(20.0, float(saved.get("timeout_s") or 6.0)))
+                except (TypeError, ValueError):
+                    pass
+    except Exception:  # noqa: BLE001
+        pass
+    return data
+
+
+def _sa_route_config_save(payload: dict) -> dict:
+    import json as _json
+    import os as _os
+    cur = _sa_route_config_load()
+    payload = payload or {}
+    if "llm_enabled" in payload:
+        cur["llm_enabled"] = bool(payload.get("llm_enabled"))
+    if payload.get("model") is not None:
+        model = str(payload.get("model") or "").strip()
+        if not model:
+            return {"ok": False, "error": "model_required"}
+        cur["model"] = model[:80]
+    if payload.get("base_url") is not None:
+        base = str(payload.get("base_url") or "").strip().rstrip("/")
+        if not (base.startswith("http://") or base.startswith("https://")):
+            return {"ok": False, "error": "base_url_invalid"}
+        cur["base_url"] = base[:300]
+    if payload.get("timeout_s") is not None:
+        try:
+            cur["timeout_s"] = max(1.0, min(20.0, float(payload.get("timeout_s"))))
+        except (TypeError, ValueError):
+            return {"ok": False, "error": "timeout_invalid"}
+    try:
+        p = _SA_ROUTE_CONFIG_PATH
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(p.suffix + ".tmp")
+        tmp.write_text(_json.dumps(cur, ensure_ascii=False, indent=1),
+                       encoding="utf-8")
+        _os.replace(tmp, p)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:200]}
+    return _sa_route_config_public()
+
+
+def _sa_route_env_value(name: str) -> str:
+    import os as _os
+    val = str(_os.getenv(name) or "").strip()
+    if val:
+        return val
+    try:
+        root = Path(__file__).resolve().parent.parent
+        for line in (root / ".env").read_text(
+                encoding="utf-8", errors="replace").splitlines():
+            s = line.strip()
+            if not s or s.startswith("#") or "=" not in s:
+                continue
+            k, v = s.split("=", 1)
+            if k.strip() == name:
+                return v.strip().strip('"').strip("'")
+    except Exception:  # noqa: BLE001
+        pass
+    return ""
+
+
+def _sa_route_api_key() -> tuple:
+    for name in ("Super_Agent_API_KEY", "DGTF_API_KEY",
+                 "DEEPSEEK_API_KEY"):
+        v = _sa_route_env_value(name)
+        if v:
+            return v, name
+    return "", ""
+
+
+def _sa_route_config_public() -> dict:
+    cfg = _sa_route_config_load()
+    key, key_name = _sa_route_api_key()
+    return {"ok": True, "config": cfg,
+            "api_key_available": bool(key),
+            "api_key_env": key_name,
+            "api_key_masked": ("***" + key[-4:]) if key else ""}
+
+
+def _sa_route_llm(text: str) -> dict:
+    import json as _json
+    import urllib.request as _url
+    cfg = _sa_route_config_load()
+    key, key_name = _sa_route_api_key()
+    if not cfg.get("llm_enabled"):
+        return {"ok": False, "error": "llm_disabled", "key_env": key_name}
+    if not key:
+        return {"ok": False, "error": "api_key_missing", "key_env": ""}
+    base = str(cfg.get("base_url") or "").rstrip("/")
+    prompt = (
+        "You are the Super Agent intent router. Return ONLY JSON with keys "
+        "intent, executor, confidence, reason. executor must be one of "
+        "answer, app_action, local, team, v2. Rules: answer for greetings/"
+        "smalltalk; app_action for app navigation/refresh/goal controls; "
+        "v2 for workspace/file/code/deep multi-step analysis; team for broad "
+        "parallel research or multiple independent perspectives; local for "
+        "ordinary conversation or a single DSH execution task.")
+    body = _json.dumps({
+        "model": str(cfg.get("model") or "deepseek-chat"),
+        "messages": [{"role": "system", "content": prompt},
+                     {"role": "user", "content": str(text or "")[:2000]}],
+        "temperature": 0, "max_tokens": 120,
+        "response_format": {"type": "json_object"},
+    }).encode("utf-8")
+    req = _url.Request(
+        base + "/chat/completions", data=body,
+        headers={"Content-Type": "application/json",
+                 "Authorization": "Bearer " + key}, method="POST")
+    try:
+        with _url.urlopen(req, timeout=float(cfg.get("timeout_s") or 6.0)) as resp:
+            data = _json.loads(resp.read().decode("utf-8", "replace"))
+        content = str(((((data.get("choices") or [{}])[0]
+                        .get("message") or {}).get("content")) or "")).strip()
+        start = content.find("{")
+        end = content.rfind("}")
+        if start >= 0 and end > start:
+            content = content[start:end + 1]
+        parsed = _json.loads(content or "{}")
+        executor = str(parsed.get("executor") or "").strip().lower()
+        if executor == "dsh":
+            executor = "local"
+        if executor not in ("answer", "app_action", "local", "team", "v2"):
+            return {"ok": False, "error": "invalid_executor",
+                    "executor": executor, "key_env": key_name}
+        try:
+            confidence = float(parsed.get("confidence"))
+        except (TypeError, ValueError):
+            confidence = 0.6
+        return {"ok": True, "executor": executor,
+                "intent": str(parsed.get("intent") or "general")[:80],
+                "confidence": max(0.0, min(1.0, confidence)),
+                "reason": str(parsed.get("reason") or "")[:240],
+                "key_env": key_name}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:200], "key_env": key_name}
+
+
+def _super_agent_route_unified(text: str, payload: dict = None,
+                               requested_mode: str = "auto") -> dict:
+    """One route decision for every Super Agent task.
+
+    Deterministic intents stay deterministic; ambiguous auto tasks may use the
+    Super Agent LLM key. All executors consume this single decision object.
+    """
+    q = str(text or "").strip()
+    req_mode = str(requested_mode or "auto").strip().lower()
+    if req_mode == "dsh":
+        req_mode = "local"
+    if req_mode not in ("auto", "local", "team", "v2"):
+        req_mode = "auto"
+    action = _super_agent_app_action(q)
+    quick = _sa_quick_answer(q)
+    if action:
+        return {"ok": True, "intent": "app_control", "executor": "app_action",
+                "mode": "app_action", "action": action, "quick_answer": "",
+                "source": "deterministic", "reason": "app_action",
+                "confidence": 0.99, "api_key_used": False,
+                "api_key_available": bool(_sa_route_api_key()[0]),
+                "route_plan": {}}
+    if quick:
+        return {"ok": True, "intent": "smalltalk", "executor": "answer",
+                "mode": "answer", "action": None, "quick_answer": quick,
+                "source": "deterministic", "reason": "quick_answer",
+                "confidence": 0.99, "api_key_used": False,
+                "api_key_available": bool(_sa_route_api_key()[0]),
+                "route_plan": {}}
+    if req_mode in ("local", "team", "v2"):
+        return {"ok": True, "intent": "explicit_mode",
+                "executor": req_mode, "mode": req_mode, "action": None,
+                "quick_answer": "", "source": "explicit",
+                "reason": "requested_mode:" + req_mode,
+                "confidence": 1.0, "api_key_used": False,
+                "api_key_available": bool(_sa_route_api_key()[0]),
+                "route_plan": {"mode": req_mode, "source": "explicit",
+                               "reason": "requested_mode"}}
+    plan = _unified_route_plan(q) or {}
+    mode = str(plan.get("mode") or "local")
+    source = str(plan.get("source") or "heuristic")
+    reason = str(plan.get("reason") or "")
+    llm = {}
+    cfg = _sa_route_config_load()
+    key, _key_name = _sa_route_api_key()
+    if cfg.get("llm_enabled") and key and len(q) > 8:
+        import time as _t
+        import hashlib as _hash
+        ck = _hash.sha256((q[:2000] + "|" + req_mode).encode(
+            "utf-8", "replace")).hexdigest()
+        cached = _SA_ROUTE_CACHE.get(ck)
+        if cached and _t.time() - float(cached.get("at") or 0) < 60:
+            llm = dict(cached.get("val") or {})
+        else:
+            llm = _sa_route_llm(q)
+            _SA_ROUTE_CACHE[ck] = {"at": _t.time(), "val": llm}
+        if llm.get("ok") and str(llm.get("executor") or "") in (
+                "local", "team", "v2"):
+            mode = str(llm.get("executor"))
+            source = "llm"
+            reason = "llm:" + str(llm.get("reason") or "")[:160]
+    return {"ok": True, "intent": str(llm.get("intent") or "general"),
+            "executor": mode, "mode": mode, "action": None,
+            "quick_answer": "",
+            "source": source, "reason": reason,
+            "confidence": float(llm.get("confidence") or 0.6),
+            "api_key_used": bool(llm.get("ok")),
+            "api_key_available": bool(key),
+            "llm_error": ("" if llm.get("ok") or not llm else
+                          str(llm.get("error") or "")[:160]),
+            "route_plan": {"mode": mode, "source": source,
+                           "reason": reason}}
+
+
 def _sa_handle_source_webhook(handler, q) -> dict:
     """Handle POST /api/super_agent/sources/webhook for one configured source."""
     import json as _json
@@ -5637,7 +5880,6 @@ def _super_agent_unified_run(payload: dict) -> dict:
             return {"ok": True, "run": _prev, "deduped": True}
     except Exception:
         pass
-    action = _super_agent_app_action(text)
     run = {"id": "sa-" + _uuid.uuid4().hex[:10], "task": text,
            "mode": mode, "created": _time.time(),
            "attempt": 1, "max_attempts": 2,
@@ -5664,34 +5906,53 @@ def _super_agent_unified_run(payload: dict) -> dict:
         _ts_m.mandate_create(_mandate)
     except Exception:
         pass
-    if action:
+    try:
+        _decision = _super_agent_route_unified(text, payload or {}, mode)
+    except Exception as _exc_route:  # noqa: BLE001
+        _decision = {"ok": False, "error": str(_exc_route)[:200],
+                     "executor": "local", "mode": "local",
+                     "source": "fallback", "reason": "router_exception",
+                     "route_plan": {"mode": "local", "source": "fallback",
+                                    "reason": "router_exception"}}
+    run["route_decision"] = {
+        "intent": str(_decision.get("intent") or ""),
+        "executor": str(_decision.get("executor") or ""),
+        "source": str(_decision.get("source") or ""),
+        "reason": str(_decision.get("reason") or ""),
+        "confidence": _decision.get("confidence"),
+        "api_key_used": bool(_decision.get("api_key_used")),
+        "api_key_available": bool(_decision.get("api_key_available")),
+        "llm_error": str(_decision.get("llm_error") or "")}
+    run["route_source"] = str(_decision.get("source") or "")
+    run["route_reason"] = str(_decision.get("reason") or "")
+    action = _decision.get("action")
+    if str(_decision.get("executor") or "") == "app_action" and action:
         run.update({"kind": "app_action", "status": "done",
-                    "action": action,
+                    "action": action, "ticket_stage": "done",
                     "final": "已接管 App：" + str(action.get("label") or "")})
         _unified_control_save({"latest": run})
         return {"ok": True, "run": run}
-    # DSH 当前会话繁忙时，寒暄/短问答走本地快速答复，避免 DSH 回合互相等待。
-    try:
-        _qa = _sa_quick_answer(text)
+    if str(_decision.get("executor") or "") == "answer":
+        _qa = str(_decision.get("quick_answer") or "")
         if _qa:
             run.update({"kind": "answer", "status": "done",
                         "ticket_stage": "done", "owner": "answer",
                         "route_reason": "quick_answer", "final": _qa})
             _unified_control_save({"latest": run})
             return {"ok": True, "run": run}
-    except Exception:
-        pass
-    route_plan = None
-    if mode == "auto":
-        route_plan = _unified_route_plan(text)
+    route_plan = _decision.get("route_plan") or None
+    mode = str(_decision.get("mode") or _decision.get("executor")
+               or mode)
+    if mode == "app_action":
+        mode = "local"
+    if mode not in ("local", "team", "v2"):
+        mode = "local"
+    run["mode"] = mode
+    if route_plan:
         run["route"] = route_plan
         run["route_source"] = route_plan.get("source")
         run["route_reason"] = route_plan.get("reason")
-        mode = str(route_plan.get("mode") or "local")
-        run["mode"] = mode
-    complex_hint = (len(text) > 90 or any(k in text for k in (
-        "并行", "多步", "复杂", "全面", "调研", "架构", "分阶段",
-        "多个", "同时", "团队", "接管")))
+    complex_hint = False
     if mode == "v2":
         # 简单工作区任务走 workspace 链；复杂总结/分析任务走完整 V2 LLM 链。
         _v2_mode = "llm" if (len(text) > 50 or any(k in text for k in (
@@ -5712,8 +5973,7 @@ def _super_agent_unified_run(payload: dict) -> dict:
         return {"ok": True, "run": run}
     goal_state = _ensure_goal_active()
     exec_text = _dsh_goal_resume_prompt(text)
-    if mode == "team" or (mode in ("auto", "dsh") and complex_hint
-                          and route_plan is None):
+    if mode == "team":
         from dgtf_super_agent.src.closed_loop import queue_dsh_execution as _q
         # 团队子会话只执行分配的子任务；目标续跑上下文只注入统一会话，
         # 避免每个子会话各自重跑整个目标（并发失控）。
@@ -17669,6 +17929,12 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_ob:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_ob)}, 500)
+        if p == "/api/super_agent/route/config":
+            try:
+                return self._json(_sa_route_config_public())
+            except Exception as _exc_rc:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_rc)}, 500)
         if p == "/api/super_agent/worker_isolation":
             try:
                 return self._json(_worker_isolation_public())
@@ -18573,6 +18839,28 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_ad:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_ad)}, 500)
+        if p == "/api/super_agent/route/preview":
+            if not self._guard(mutate=False):
+                return
+            try:
+                self._post_body_read = False
+                _rp = self._read_json() or {}
+                return self._json(_super_agent_route_unified(
+                    str(_rp.get("task") or ""),
+                    _rp, str(_rp.get("mode") or "auto")))
+            except Exception as _exc_rpv:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_rpv)}, 500)
+        if p == "/api/super_agent/route/config":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                return self._json(_sa_route_config_save(
+                    self._read_json() or {}))
+            except Exception as _exc_rcs:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_rcs)}, 500)
         if p == "/api/super_agent/worker_isolation/apply":
             if not self._guard(mutate=True):
                 return
