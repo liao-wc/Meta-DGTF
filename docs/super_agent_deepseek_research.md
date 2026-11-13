@@ -157,8 +157,15 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - watchdog 对 overdue job 优先 job/kill，失败再用 session/cancel；
    - health 暴露 dsh_jobs 摘要；
    - 验收新增 dsh_jobs.snapshot、dsh_jobs.default_main、dsh_jobs.explicit_session。
+18. Outbox 通道配置与 Webhook 端到端：
+   - POST /api/super_agent/outbox/channels 校验并保存 file/webhook 通道；
+   - scripts/super_agent_outbox_webhook_check.py 启动本地 mock HTTP receiver；
+   - 验证 webhook 实际收到 result；
+   - verified ticket_id/kind/channel；
+   - 验证 outbox status=sent 且 delivery_result 包含 file+mock；
+   - 当前全部 PASS。
 
 ## 四、仍缺的能力
 
-- 飞书/GitHub 特定 Source 的出站 API（当前是入站 webhook + 通用 Outbox）；
+- 飞书/GitHub 特定 Source 的出站 API（当前是通用 file/webhook 通道）；
 - Worker 目录隔离与命令沙箱的细粒度策略。

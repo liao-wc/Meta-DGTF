@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.91"
+APP_VERSION = "2.11.92"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -6003,6 +6003,52 @@ def _outbox_channels_state() -> dict:
                          "bytes": p.stat().st_size if p.is_file() else 0}
     return {"ok": True, "config": str(_outbox_channels_path()),
             "channels": channels, "delivery_file": file_info}
+
+
+def _outbox_channels_save(payload: dict) -> dict:
+    """Replace the Outbox channel configuration with validated channels."""
+    import json as _json
+    import os as _os
+    payload = payload or {}
+    channels = payload.get("channels")
+    if not isinstance(channels, list):
+        return {"ok": False, "error": "channels_required"}
+    if len(channels) > 10:
+        return {"ok": False, "error": "too_many_channels"}
+    clean = []
+    names = set()
+    for c in channels:
+        if not isinstance(c, dict):
+            continue
+        typ = str(c.get("type") or "file").strip().lower()
+        if typ not in ("file", "webhook"):
+            return {"ok": False, "error": "unsupported_channel_type",
+                    "type": typ}
+        name = str(c.get("name") or typ).strip() or typ
+        if name in names:
+            return {"ok": False, "error": "duplicate_channel_name",
+                    "name": name}
+        names.add(name)
+        item = {"name": name, "type": typ,
+                "enabled": bool(c.get("enabled", True))}
+        if typ == "file":
+            path = str(c.get("path") or "").strip()
+            if not path:
+                return {"ok": False, "error": "file_path_required"}
+            item["path"] = path
+        else:
+            url = str(c.get("url") or "").strip()
+            if not (url.startswith("http://") or url.startswith("https://")):
+                return {"ok": False, "error": "webhook_url_invalid"}
+            item["url"] = url
+        clean.append(item)
+    p = _outbox_channels_path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix(p.suffix + ".tmp")
+    tmp.write_text(_json.dumps({"channels": clean}, ensure_ascii=False,
+                               indent=1), encoding="utf-8")
+    _os.replace(tmp, p)
+    return _outbox_channels_state()
 
 
 def _outbox_deliver_external(item: dict) -> dict:
@@ -17480,6 +17526,16 @@ class Handler(BaseHTTPRequestHandler):
         global _LAST_CANCEL_TS
         u = urlparse(self.path)
         p = u.path
+        if p == "/api/super_agent/outbox/channels":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                return self._json(
+                    _outbox_channels_save(self._read_json() or {}))
+            except Exception as _exc_oc:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_oc)}, 500)
         if p == "/api/super_agent/dsh_jobs/kill":
             if not self._guard(mutate=True):
                 return
@@ -17735,6 +17791,7 @@ class Handler(BaseHTTPRequestHandler):
                                    "error": str(_exc_urp)}, 502)
         if p == "/api/super_agent/unified/run":
             try:
+                _super_agent_watchdog_ensure()
                 return self._json(_super_agent_unified_run(self._read_json() or {}))
             except Exception as _exc_ur:  # noqa: BLE001
                 return self._json({"ok": False,

@@ -1,3 +1,12 @@
+【App 2.11.92（2026-11-13，PATCH · Outbox Webhook通道端到端）】· 引擎 V2.4.1
+【主题】Webhook 通道只能改文件配置，缺少配置接口与端到端验证。
+【修改】
+  - POST /api/super_agent/outbox/channels 校验并保存；
+  - unified/run 启动后台调度线程；
+  - 新增本地 mock webhook 验收脚本；
+  - 验证 result 实际送达并标记 sent。
+【验证】webhook check 全 PASS；received=2；ticket/kind/channel 正确；outbox sent delivery_result file+mock；runtime 全 PASS。
+
 【App 2.11.91（2026-11-13，PATCH · DSH Job默认读取主会话）】· 引擎 V2.4.1
 【主题】App pin 子会话时，dsh_jobs/health/watchdog 看不到主 DSH 会话后台 Job。
 【修改】
