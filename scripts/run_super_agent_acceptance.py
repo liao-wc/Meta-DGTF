@@ -109,8 +109,10 @@ def main():
                     help="额外运行浏览器 UI 套件（可能占用浏览器/调试端口）")
     ap.add_argument("--only", default="",
                     help="只运行逗号分隔的套件名")
+    ap.add_argument("--lock-wait", type=float, default=300.0,
+                    help="等待验收单飞锁的秒数（0=立即返回 busy）")
     args = ap.parse_args()
-    _lock = _gate.acquire(wait_s=300.0, tag="run_super_agent_acceptance")
+    _lock = _gate.acquire(wait_s=float(args.lock_wait), tag="run_super_agent_acceptance")
     if not _lock.get("ok"):
         _gate.skip_exit("acceptance_busy")
     _gate.acquire_ready_or_exit(180)
