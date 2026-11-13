@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.100"
+APP_VERSION = "2.11.101"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -18074,12 +18074,33 @@ class Handler(BaseHTTPRequestHandler):
                 _who = str(_ab.get("decided_by") or "app-operator")
                 _rec = _ts.approval_decide(_aid2, _approve, _who)
                 _until = 0.0
+                _replay_run = None
+                _replay_err = ""
                 if _rec and str(_rec.get("status") or "") == "approved" \
                         and str(_rec.get("kind") or "") == "command":
+                    _cmd = str(_rec.get("command") or "")
                     _until = __import__("time").time() + 600.0
-                    _SA_APPROVED_COMMANDS[str(_rec.get("command") or "")] = _until
+                    _SA_APPROVED_COMMANDS[_cmd] = _until
+                    _want_replay = _ab.get("replay")
+                    if _want_replay is not False:
+                        _still_blocked = _dsh_command_policy_match("pwsh", _cmd)
+                        if _still_blocked:
+                            _replay_err = ("policy_still_blocks:" + _still_blocked)
+                        else:
+                            try:
+                                _ro = _super_agent_unified_run({
+                                    "task": "人工已批准命令，请执行并返回输出：\n" + _cmd,
+                                    "mode": "local", "source": "app",
+                                    "actor": _who,
+                                    "reason": "approval_replay:" + _aid2,
+                                    "force": True})
+                                _replay_run = (_ro.get("run") or {})
+                            except Exception as _exc_rp:  # noqa: BLE001
+                                _replay_err = str(_exc_rp)[:200]
                 return self._json({"ok": bool(_rec), "approval": _rec,
-                                   "approved_until": _until})
+                                   "approved_until": _until,
+                                   "replay_run": _replay_run,
+                                   "replay_error": _replay_err})
             except Exception as _exc_ad:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_ad)}, 500)

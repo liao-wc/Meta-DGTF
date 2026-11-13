@@ -211,7 +211,7 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
      - ping -n 60 ... 不在 allow_patterns -> not_allowlisted，被 kill；
      - Start-Sleep -Seconds 60 在 allow_patterns -> 保持运行；
    - 测试后恢复 blocklist。
-24. 命令审批流：
+24. 命令审批流与自动重放：
    - 策略拦截 job 时自动创建 approval 记录；
    - approvals 持久化到 total_store；
    - GET /api/super_agent/approvals?status=pending；
@@ -219,9 +219,15 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - approve 后命令加入 600 秒临时允许列表；
    - command_policy 返回 approved_commands；
    - health/total_store 暴露 approvals 计数；
+   - approve 默认自动创建 replay ticket：
+     任务文本“人工已批准命令，请执行并返回输出：...”，
+     走统一 local 执行，受命令策略约束；
+   - decide 支持 replay=false 只批准不重放；
    - 实机验证：
-     - allowlist 模式 ping 被拦截并生成 pending approval；
-     - approve 后 status=approved，approved_until 已写入。
+     - allowlist 拦截 Write-Output approved-replay-ok + Sleep 20 生成 approval；
+     - approve（replay=true）返回 replay_run=sa-d96ac5b6bd；
+     - replay ticket 完成，final 含 approved-replay-ok；
+     - 执行约 20 秒，exit code 0。
 25. 真实本地 DSH 执行与多任务隔离验收：
    - scripts/super_agent_local_run_check.py；
    - 提交“读取 README 并一句话总结项目用途”；
@@ -240,5 +246,4 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
 
 ## 四、仍缺的能力
 
-- 审批通过后自动重放被拦截命令（当前只批准并加入临时允许，需要重新发起）；
 - Worker 执行 cwd 真正切换为独立目录（当前隔离的是每 Ticket 产物/日志目录，DSH 执行 cwd 仍为项目根）。

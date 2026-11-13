@@ -1,3 +1,12 @@
+【App 2.11.101（2026-11-13，PATCH · 命令审批自动重放）】· 引擎 V2.4.1
+【主题】审批通过后只能临时允许，需要人工重新发起命令。
+【修改】
+  - decide 支持 replay 控制；
+  - approve 后自动创建 local 重放 Ticket；
+  - 返回 replay_run；
+  - 重放受命令策略/生命周期约束。
+【验证】拦截命令生成approval；approve replay=true 创建 sa-d96ac5b6bd；重放done，final含approved-replay-ok；exit0约20s；runtime/UI contract 全 PASS。
+
 【App 2.11.100（2026-11-13，PATCH · 多本地任务Ticket隔离修复）】· 引擎 V2.4.1
 【主题】多本地任务共享 session，状态取最后一条历史，导致 final/latest 串扰。
 【修改】
