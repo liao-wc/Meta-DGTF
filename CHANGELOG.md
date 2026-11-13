@@ -12,6 +12,15 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.160（2026-11-14，PATCH · 团队视图字段纯函数化与来源验收）】· 引擎 V2.4.1
+【主题】团队来源合并逻辑难以独立验收。
+【修改】
+  - team_sources.apply_team_view纯函数；
+  - unified状态统一调用；
+  - 新增team_sources单元验收；
+  - 全量门禁扩为25套。
+【验证】children/sources/preview/elapsed/final全部PASS。
+
 【App 2.11.159（2026-11-14，PATCH · 对话时间显示）】· 引擎 V2.4.1
 【主题】对话缺少发送/完成时间。
 【修改】

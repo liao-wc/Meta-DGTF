@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.158"
+APP_VERSION = "2.11.160"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -8425,10 +8425,8 @@ def _super_agent_unified_status(run_id: str = "") -> dict:
                                        else ("error" if _st == "failed" else _st)))
                 out["final"] = str(_row.get("answer") or _row.get("error")
                                    or out.get("final") or "")
-                out["children"] = _row.get("children") or []
-                out["sources"] = _row.get("sources") or []
-                out["children_done"] = _row.get("children_done")
-                out["elapsed_s"] = _row.get("elapsed_s")
+                from dgtf_app.team_sources import apply_team_view as _team_view
+                out = _team_view(out, _row)
         except Exception as _exc_t:  # noqa: BLE001
             out["final"] = out.get("final") or ("团队状态读取失败：" + str(_exc_t)[:120])
     if out.get("kind") == "local":

@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+72. 团队视图字段纯函数与验收：
+   - 新增 dgtf_app/team_sources.py apply_team_view；
+   - unified 团队状态统一调用该纯函数；
+   - 新增 team_sources 单元验收（children/sources/preview/elapsed/final）；
+   - 全量门禁扩为 25 套；
+   - 单元验收 sources=0 PASS。
+
 71. 对话时间显示：
    - 用户气泡右下角显示 HH:MM；
    - 最终回复元信息显示完成时间；

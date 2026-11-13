@@ -29,6 +29,7 @@ SCRIPTS = [
     ("v2", "super_agent_v2_check.py", 420),
     ("team", "super_agent_team_check.py", 600),
     ("team_unify", "super_agent_team_unify_check.py", 120),
+    ("team_sources", "super_agent_team_sources_check.py", 120),
     ("team_aggregation", "super_agent_team_aggregation_check.py", 900),
     ("source_webhook", "super_agent_source_check.py", 120),
     ("outbox_webhook", "super_agent_outbox_webhook_check.py", 180),
