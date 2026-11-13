@@ -34,7 +34,7 @@
 
 ## 量化补充（2026-11-13）
 
-- MMLU 抽样评测：50 题（57 学科 dev 集抽样）→ 42/50，accuracy 0.84，38.9s（docs/super_agent_mmlu_eval_latest.json）。
+- MMLU 抽样评测：100 题（57 学科 dev 集跨学科抽样）→ 85/100，accuracy 0.85，85.2s（docs/super_agent_mmlu_eval_latest.json）。
 - 通用任务评测：5/5，accuracy 1.0（math/code/file_tool/planning/writing，统一 Super-Agent KEY）。
 - unified_control 单套件 PASS（946.9s）：App 接管、本地执行、团队并行、heal、stream_recovery、未完成任务恢复。
 

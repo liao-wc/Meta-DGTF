@@ -45,7 +45,7 @@ def _llm(prompt, timeout=60):
 def _load_cases(limit):
     files = sorted(DEV.glob("*_dev.csv"))
     cases = []
-    per = max(1, limit // max(1, len(files)))
+    per = max(1, (limit + max(1, len(files)) - 1) // max(1, len(files)))
     for f in files:
         if len(cases) >= limit:
             break
