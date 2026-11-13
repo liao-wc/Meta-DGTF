@@ -243,7 +243,19 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
      latest 归属第二个 ticket；
      两个 ticket 均 done 且 final 不同；
    - 实测第一任务 10.9s 完成，第二任务正常，隔离检查全部 PASS。
+26. 审批命令 cwd 隔离重放：
+   - worker meta/result/run 增加 worker_cwd；
+   - approvals/decide 支持 replay_mode=cwd；
+   - cwd 模式在 dgtf_memory/super_agent_workers/approval-<id>/ 中执行 PowerShell；
+   - 捕获 stdout/stderr/exit_code/elapsed，写 replay.json；
+   - 超时 8 秒并 taskkill /T 清理进程树；
+   - 实机验证：
+     - 拦截命令 Write-Output cwd-replay-ok; Get-Location; Sleep 30；
+     - approve replay_mode=cwd；
+     - replay_cwd.worker_cwd 指向 approval 隔离目录；
+     - stdout 含 cwd-replay-ok；
+     - 命令超时被终止，status=timeout，exit_code=1。
 
 ## 四、仍缺的能力
 
-- Worker 执行 cwd 真正切换为独立目录（当前隔离的是每 Ticket 产物/日志目录，DSH 执行 cwd 仍为项目根）。
+- 普通本地任务执行 cwd 仍为项目根（当前 cwd 隔离只覆盖审批重放）；要覆盖全部本地任务需改为每 Ticket DSH 会话/worktree。

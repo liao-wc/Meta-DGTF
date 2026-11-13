@@ -1,3 +1,13 @@
+【App 2.11.102（2026-11-13，PATCH · 审批命令cwd隔离重放）】· 引擎 V2.4.1
+【主题】普通审批重放走 DSH 项目 cwd，缺少隔离目录执行。
+【修改】
+  - run/meta/result/API 增加 worker_cwd；
+  - decide 支持 replay_mode=cwd；
+  - cwd 模式在 approval 隔离目录执行 PowerShell；
+  - 捕获输出/退出码，超时 taskkill；
+  - 验收增加 worker_cwd/cwd_exists。
+【验证】cwd重放 stdout 含 cwd-replay-ok，worker_cwd=approval隔离目录，timeout按预期终止；runtime/UI contract 全 PASS。
+
 【App 2.11.101（2026-11-13，PATCH · 命令审批自动重放）】· 引擎 V2.4.1
 【主题】审批通过后只能临时允许，需要人工重新发起命令。
 【修改】

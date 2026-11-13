@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.101"
+APP_VERSION = "2.11.102"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -5122,7 +5122,8 @@ def _worker_workspace(ticket_id: str, run: dict = None) -> str:
                     "task": str(run.get("task") or "")[:1000],
                     "mode": str(run.get("mode") or ""),
                     "created": float(run.get("created") or 0),
-                    "status": str(run.get("status") or "")}
+                    "status": str(run.get("status") or ""),
+                    "worker_cwd": str((wd).resolve())}
             tmp = wd / "meta.json.tmp"
             tmp.write_text(_json.dumps(meta, ensure_ascii=False, indent=1),
                            encoding="utf-8")
@@ -5148,6 +5149,7 @@ def _worker_workspace_update(run: dict) -> bool:
                    "ticket_stage": str(run.get("ticket_stage") or ""),
                    "attempt": int(run.get("attempt") or 1),
                    "worker_dir": str(run.get("worker_dir") or ""),
+                   "worker_cwd": str(run.get("worker_cwd") or ""),
                    "final": str(run.get("final") or ""),
                    "updated": __import__("time").time()}
         tmp = wd / "result.json.tmp"
@@ -5157,6 +5159,71 @@ def _worker_workspace_update(run: dict) -> bool:
         return True
     except Exception:  # noqa: BLE001
         return False
+
+
+def _super_agent_replay_command_cwd(approval: dict) -> dict:
+    """Execute an approved command inside its isolated worker cwd."""
+    import json as _json
+    import shutil as _shutil
+    import subprocess as _sp
+    import time as _t
+    rec = approval or {}
+    cmd = str(rec.get("command") or "")
+    if not cmd:
+        return {"ok": False, "error": "command_required"}
+    if _dsh_command_policy_match("pwsh", cmd):
+        return {"ok": False, "error": "policy_still_blocks"}
+    wid = "approval-" + _sa_worker_safe_id(rec.get("approval_id") or "")
+    wrel = _worker_workspace(wid, {"id": wid, "task": cmd,
+                                   "mode": "approval_replay"})
+    base = Path(__file__).resolve().parent.parent
+    wd = (base / wrel) if wrel else (base / "dgtf_memory" /
+                                     "super_agent_workers" / wid)
+    wd.mkdir(parents=True, exist_ok=True)
+    shell = _shutil.which("pwsh") or _shutil.which("powershell") or "powershell"
+    args = [shell, "-NoProfile", "-Command", cmd]
+    flags = getattr(_sp, "CREATE_NEW_PROCESS_GROUP", 0)
+    started = _t.time()
+    status = "done"
+    out = ""
+    err = ""
+    code = None
+    proc = None
+    try:
+        proc = _sp.Popen(args, cwd=str(wd), stdout=_sp.PIPE,
+                         stderr=_sp.PIPE, text=True, errors="replace",
+                         creationflags=flags)
+        try:
+            out, err = proc.communicate(timeout=8)
+            code = proc.returncode
+        except _sp.TimeoutExpired:
+            status = "timeout"
+            try:
+                _sp.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                        capture_output=True, timeout=5)
+            except Exception:
+                pass
+            try:
+                out, err = proc.communicate(timeout=3)
+            except Exception:
+                out, err = "", ""
+            code = proc.returncode
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+    payload = {"approval_id": str(rec.get("approval_id") or ""),
+               "command": cmd, "status": status,
+               "exit_code": code, "stdout": str(out or "")[:8000],
+               "stderr": str(err or "")[:4000],
+               "worker_dir": wrel, "worker_cwd": str(wd.resolve()),
+               "elapsed_s": round(_t.time() - started, 2)}
+    try:
+        (wd / "replay.json").write_text(
+            _json.dumps(payload, ensure_ascii=False, indent=1),
+            encoding="utf-8")
+    except Exception:
+        pass
+    payload["ok"] = True
+    return payload
 
 
 def _worker_workspaces_list(limit: int = 20) -> list:
@@ -5186,6 +5253,7 @@ def _worker_workspaces_list(limit: int = 20) -> list:
             rows.append({"ticket_id": p.name,
                          "worker_dir": str(p.relative_to(
                              Path(__file__).resolve().parent.parent)),
+                         "worker_cwd": str(p.resolve()),
                          "updated": p.stat().st_mtime,
                          "task": str(meta.get("task") or "")[:200],
                          "status": str(result.get("status")
@@ -5234,6 +5302,8 @@ def _super_agent_unified_run(payload: dict) -> dict:
         _wdir = _worker_workspace(str(run.get("id") or ""), run)
         if _wdir:
             run["worker_dir"] = _wdir
+            run["worker_cwd"] = str(
+                (Path(__file__).resolve().parent.parent / _wdir).resolve())
     except Exception:
         pass
     try:
@@ -18075,6 +18145,7 @@ class Handler(BaseHTTPRequestHandler):
                 _rec = _ts.approval_decide(_aid2, _approve, _who)
                 _until = 0.0
                 _replay_run = None
+                _replay_cwd = None
                 _replay_err = ""
                 if _rec and str(_rec.get("status") or "") == "approved" \
                         and str(_rec.get("kind") or "") == "command":
@@ -18086,6 +18157,11 @@ class Handler(BaseHTTPRequestHandler):
                         _still_blocked = _dsh_command_policy_match("pwsh", _cmd)
                         if _still_blocked:
                             _replay_err = ("policy_still_blocks:" + _still_blocked)
+                        elif str(_ab.get("replay_mode") or "dsh") == "cwd":
+                            try:
+                                _replay_cwd = _super_agent_replay_command_cwd(_rec)
+                            except Exception as _exc_rc:  # noqa: BLE001
+                                _replay_err = str(_exc_rc)[:200]
                         else:
                             try:
                                 _ro = _super_agent_unified_run({
@@ -18100,6 +18176,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": bool(_rec), "approval": _rec,
                                    "approved_until": _until,
                                    "replay_run": _replay_run,
+                                   "replay_cwd": _replay_cwd,
                                    "replay_error": _replay_err})
             except Exception as _exc_ad:  # noqa: BLE001
                 return self._json({"ok": False,
