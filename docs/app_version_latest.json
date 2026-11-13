@@ -1,54 +1,54 @@
 {
  "ok": true,
- "version": "2.11.152",
+ "version": "2.11.153",
  "cache_tags": [
-  "2.11.152-view-fold"
+  "2.11.153-team-real-gate"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.11.152"
+   "detail": "2.11.153"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.11.152-view-fold']"
+   "detail": "['2.11.153-team-real-gate']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.11.152"
+   "detail": "2.11.153"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.11.152"
+   "detail": "2.11.153"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.11.152"
+   "detail": "2.11.153"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.11.152"
+   "detail": "2.11.153"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.11.152"
+   "detail": "2.11.153"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.11.152"
+   "detail": "2.11.153"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.11.152"
+   "detail": "2.11.153"
   }
  ]
 }
