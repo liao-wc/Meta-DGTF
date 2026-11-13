@@ -10,6 +10,14 @@ from __future__ import annotations
 import argparse, json, subprocess, sys, time
 from pathlib import Path
 
+# ★ Windows 控制台默认 GBK：检查输出含不可编码字符时 print 会抛 UnicodeEncodeError，
+#   而证据落盘在 print 之后 —— 会让「门禁跑了但没证据」。这里统一按 UTF-8 输出。
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:  # noqa: BLE001
+        pass
+
 ROOT = Path(__file__).resolve().parent.parent
 PY = sys.executable
 

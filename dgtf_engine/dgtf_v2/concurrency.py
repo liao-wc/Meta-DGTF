@@ -4,6 +4,40 @@ import hashlib, json, os, shutil, time
 from pathlib import Path
 
 
+def _pid_alive(pid) -> bool:
+    """跨平台 PID 存活判定。
+
+    ★ Windows 上绝不能用 os.kill(pid, 0)：Python 里 CTRL_C_EVENT 的值就是 0，
+      os.kill(pid, 0) 会被当作「向控制台进程组发送 Ctrl+C」，把父进程一起打断
+      （实测 fidelity_gate 调 test_concurrency 时父进程收到 KeyboardInterrupt）。
+      这里改用 OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION) 判句柄。
+    """
+    try:
+        _p = int(pid)
+    except (TypeError, ValueError):
+        return False
+    if _p <= 0:
+        return False
+    if os.name == "nt":
+        try:
+            import ctypes
+            _h = ctypes.windll.kernel32.OpenProcess(0x1000, False, _p)
+            if not _h:
+                return False
+            try:
+                ctypes.windll.kernel32.CloseHandle(_h)
+            except Exception:  # noqa: BLE001
+                pass
+            return True
+        except Exception:  # noqa: BLE001
+            return False
+    try:
+        os.kill(_p, 0)
+        return True
+    except OSError:
+        return False
+
+
 class QuestionLock:
     def __init__(self, root, question, timeout=0):
         self.root = Path(root)
@@ -29,6 +63,16 @@ class QuestionLock:
                 except Exception:  # noqa: BLE001
                     owner = {}
                 age = time.time() - self.path.stat().st_mtime
+                # 死锁恢复：owner 进程已退出则立即清理，不再等 6 小时。
+                _pid = 0
+                try:
+                    _pid = int(owner.get("pid") or 0)
+                except (TypeError, ValueError):
+                    _pid = 0
+                _alive = _pid_alive(_pid)
+                if _pid > 0 and not _alive:
+                    shutil.rmtree(self.path, ignore_errors=True)
+                    continue
                 if age > 6 * 3600:
                     shutil.rmtree(self.path, ignore_errors=True)
                     continue
