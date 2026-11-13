@@ -97,7 +97,27 @@ def _pack_after(t0: float) -> tuple:
             continue
         if best is None or m > best[0]:
             best = (m, f)
-    return best[1] if best else ""
+    if best:
+        return best[1]
+    # 引擎可能把产物先写 outputs/_staging/<run>/，批跑结束后需要提升到
+    # outputs/ 根目录，否则质量门离线复算看不到新跑次。
+    staged = []
+    for f in glob.glob(str(OUTPUTS / "_staging" / "*" / "*.packed.json")):
+        try:
+            m = os.path.getmtime(f)
+        except OSError:
+            continue
+        if m >= t0:
+            staged.append((m, f))
+    if staged:
+        m, f = max(staged)
+        dst = OUTPUTS / Path(f).name
+        try:
+            shutil.copy2(f, dst)
+            return str(dst)
+        except Exception:
+            return f
+    return ""
 
 
 def main() -> int:
@@ -150,17 +170,37 @@ def main() -> int:
         try:
             # ★ 必须显式 DEVNULL：引擎跑完会走 _ask_continue() 的 input()，
             #   非交互调用若继承了不关闭的 stdin 会永久阻塞（实测后台任务卡死）。
-            p = subprocess.run(cmd, cwd=str(ROOT), capture_output=True,
-                               text=True, encoding="utf-8", errors="replace",
-                               stdin=subprocess.DEVNULL,
-                               timeout=float(args.timeout))
-            rec.update({"exit": p.returncode,
-                        "tail": ((p.stdout or "") + (p.stderr or ""))[-600:]})
-            rec["ok"] = (p.returncode == 0)
-        except subprocess.TimeoutExpired as exc:
-            rec.update({"ok": False, "exit": "timeout",
-                        "error": "timeout %ss" % args.timeout,
-                        "tail": str(exc)[:300]})
+            # ★ 用 Popen + communicate(timeout) + taskkill /T：subprocess.run 超时只杀
+            #   直接子进程，若孙进程持有管道会二次阻塞（实测 900s 超时后仍挂着）。
+            proc = subprocess.Popen(cmd, cwd=str(ROOT), stdin=subprocess.DEVNULL,
+                                    stdout=subprocess.PIPE,
+                                    stderr=subprocess.STDOUT,
+                                    text=True, encoding="utf-8",
+                                    errors="replace")
+            try:
+                out, _ = proc.communicate(timeout=float(args.timeout))
+                rec.update({"exit": proc.returncode,
+                            "tail": (out or "")[-600:]})
+                rec["ok"] = (proc.returncode == 0)
+            except subprocess.TimeoutExpired:
+                try:
+                    subprocess.run(["taskkill", "/F", "/T", "/PID",
+                                    str(proc.pid)], capture_output=True,
+                                   timeout=30)
+                except Exception:  # noqa: BLE001
+                    try:
+                        proc.kill()
+                    except Exception:  # noqa: BLE001
+                        pass
+                try:
+                    proc.communicate(timeout=10)
+                except Exception:  # noqa: BLE001
+                    pass
+                rec.update({"ok": False, "exit": "timeout",
+                            "error": "timeout %ss（已杀进程树）" % args.timeout})
+        except Exception as exc:  # noqa: BLE001
+            rec.update({"ok": False, "exit": "error",
+                        "error": "%s: %s" % (type(exc).__name__, exc)})
         except Exception as exc:  # noqa: BLE001
             rec.update({"ok": False, "exit": "error",
                         "error": "%s: %s" % (type(exc).__name__, exc)})
