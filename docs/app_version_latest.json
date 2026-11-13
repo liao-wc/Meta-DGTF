@@ -1,54 +1,54 @@
 {
  "ok": true,
- "version": "2.11.150",
+ "version": "2.11.151",
  "cache_tags": [
-  "2.11.150-send-idem"
+  "2.11.151-retry-meta"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.11.150"
+   "detail": "2.11.151"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.11.150-send-idem']"
+   "detail": "['2.11.151-retry-meta']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.11.150"
+   "detail": "2.11.151"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.11.150"
+   "detail": "2.11.151"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.11.150"
+   "detail": "2.11.151"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.11.150"
+   "detail": "2.11.151"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.11.150"
+   "detail": "2.11.151"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.11.150"
+   "detail": "2.11.151"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.11.150"
+   "detail": "2.11.151"
   }
  ]
 }

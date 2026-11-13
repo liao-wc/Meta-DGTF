@@ -2114,6 +2114,7 @@ async function openRunningUnifiedConversation(run) {
           if (String(cur.status || "") === "done") _metaBits.push("完成");
           if (_src.length) _metaBits.push(_src.length + " 个子会话");
           if (cur.elapsed_s != null) _metaBits.push(String(cur.elapsed_s) + "s");
+          if (cur.id) _metaBits.push("任务 " + String(cur.id));
           var _metaLine = _metaBits.length
             ? '<div class="sa-main-meta">' + esc(_metaBits.join(" · ")) + "</div>" : "";
           finalEl.innerHTML = '<div class="sa-main-reply"><div class="sa-main-body">'
@@ -2122,6 +2123,8 @@ async function openRunningUnifiedConversation(run) {
             + (_srcTxt ? '<div class="sa-main-sources">汇总来源：' + esc(_srcTxt) + "</div>" : "")
             + '<div class="sa-main-actions">'
             + '<button class="pill sa-copy">复制回复</button>'
+            + (String(cur.status || "") !== "done"
+               ? '<button class="pill sa-retry">重试本次</button>' : "")
             + '<button class="pill sa-toggle-process">查看执行过程</button>'
             + "</div></div>";
           var _copy = finalEl.querySelector(".sa-copy");
@@ -2130,6 +2133,11 @@ async function openRunningUnifiedConversation(run) {
               navigator.clipboard.writeText(String(cur.final));
               _copy.textContent = "已复制";
             } catch (_) {}
+          };
+          var _retryBtn = finalEl.querySelector(".sa-retry");
+          if (_retryBtn) _retryBtn.onclick = function () {
+            if (window.__saSendingTask) return;
+            try { startUnifiedSaHome(String(run.task || "")); } catch (_) {}
           };
           var _procBtn = finalEl.querySelector(".sa-toggle-process");
           if (_procBtn) _procBtn.onclick = function () {
