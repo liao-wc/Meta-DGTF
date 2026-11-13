@@ -2080,6 +2080,16 @@ async function openRunningUnifiedConversation(run) {
   lane.innerHTML = '<div class="sa-dsh-process" id="' + procId + '"></div>'
     + '<div id="' + finalId + '"></div>';
   body.appendChild(lane);
+  // 单入口视图：新轮次出现时自动收起旧轮次的执行过程，只保留历史答案。
+  try {
+    body.querySelectorAll(".sa-home-turn").forEach(function (prev) {
+      if (prev === lane) return;
+      var _pp = prev.querySelector(".sa-dsh-process");
+      if (_pp) _pp.style.display = "none";
+      var _pb = prev.querySelector(".sa-toggle-process");
+      if (_pb) _pb.textContent = "查看执行过程";
+    });
+  } catch (_) {}
   const finalEl = document.getElementById(finalId);
   const _q = document.getElementById("rl-question");
   const _meta = document.getElementById("rl-meta");
@@ -2117,6 +2127,8 @@ async function openRunningUnifiedConversation(run) {
           if (cur.id) _metaBits.push("任务 " + String(cur.id));
           var _metaLine = _metaBits.length
             ? '<div class="sa-main-meta">' + esc(_metaBits.join(" · ")) + "</div>" : "";
+          var _nearBottom = (body.scrollHeight - body.scrollTop
+                             - body.clientHeight) < 180;
           finalEl.innerHTML = '<div class="sa-main-reply"><div class="sa-main-body">'
             + saRenderAnswer(String(cur.final)) + "</div>"
             + _metaLine
@@ -2139,6 +2151,9 @@ async function openRunningUnifiedConversation(run) {
             if (window.__saSendingTask) return;
             try { startUnifiedSaHome(String(run.task || "")); } catch (_) {}
           };
+          if (_nearBottom) {
+            try { body.scrollTop = body.scrollHeight; } catch (_) {}
+          }
           var _procBtn = finalEl.querySelector(".sa-toggle-process");
           if (_procBtn) _procBtn.onclick = function () {
             var _p = document.getElementById(procId);
