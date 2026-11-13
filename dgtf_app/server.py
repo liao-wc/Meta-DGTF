@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.85"
+APP_VERSION = "2.11.88"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4133,6 +4133,11 @@ try:
 except Exception:
     _LOCAL_CHAT_MAX_WALL_SECONDS = 1800.0
 _LOCAL_CHAT_STALL_SECONDS = 120.0
+try:
+    _DSH_STREAM_MAX_WALL_SECONDS = max(
+        60.0, float(os.getenv("DGTF_DSH_STREAM_MAX_WALL_SECONDS", "1800")))
+except Exception:
+    _DSH_STREAM_MAX_WALL_SECONDS = 1800.0
 _TICKET_LEASES = {}
 _TICKET_LEASES_LOCK = __import__("threading").Lock()
 _TICKET_QUOTA_PER_TICKET = 1
@@ -5796,6 +5801,30 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
         stream = _ds_snap() or {}
     except Exception:
         stream = {}
+    try:
+        if stream.get("active"):
+            _starts = [float(x.get("started_at") or 0)
+                       for x in (stream.get("steps") or [])
+                       if isinstance(x, dict) and x.get("started_at")]
+            _oldest = min(_starts) if _starts else float(
+                stream.get("updated") or 0)
+            _last_timeout = float(_SA_WATCHDOG.get("dsh_stream_timeout_at") or 0)
+            if (_oldest and now - _oldest > _DSH_STREAM_MAX_WALL_SECONDS
+                    and now - _last_timeout > 120):
+                _sid_dsh = str(stream.get("target") or "")
+                if _sid_dsh:
+                    try:
+                        _dsh_current_rpc(
+                            "session/cancel",
+                            {"request": {"sessionId": _sid_dsh}},
+                            timeout=20)
+                        actions.append("dsh_stream_timeout")
+                        problems.append("dsh_stream_wall_limit:" + _sid_dsh)
+                    except Exception as _exc_dst:  # noqa: BLE001
+                        problems.append("dsh_stream_timeout:" + str(_exc_dst)[:120])
+                _SA_WATCHDOG["dsh_stream_timeout_at"] = now
+    except Exception as _exc_dsm:  # noqa: BLE001
+        problems.append("dsh_stream_monitor:" + str(_exc_dsm)[:120])
     err = str(stream.get("error") or "")
     if err:
         problems.append("dsh_stream:" + err[:160])
@@ -16502,6 +16531,9 @@ class Handler(BaseHTTPRequestHandler):
                         "max_wall_s": _LOCAL_CHAT_MAX_WALL_SECONDS,
                         "stall_s": _LOCAL_CHAT_STALL_SECONDS,
                         "max_concurrent": _LOCAL_CHAT_MAX_CONCURRENT,
+                    },
+                    "dsh_stream_limits": {
+                        "max_wall_s": _DSH_STREAM_MAX_WALL_SECONDS,
                     },
                     "ticket_stages": _stages,
                     "total_store": _ts,

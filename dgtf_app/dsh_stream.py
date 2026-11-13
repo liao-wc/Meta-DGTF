@@ -42,9 +42,11 @@ def _start_step_locked(turn, step):
     key = "%s:%s" % (turn, step)
     # 新步骤开始：上一段流式内容结束，由 durable 事件接管。
     _STEPS.clear()
+    now = time.time()
     entry = {"key": key, "turn": turn, "step": step,
              "reasoning": "", "text": "", "tool": "",
-             "tool_args": "", "active": True}
+             "tool_args": "", "active": True,
+             "started_at": now, "updated_at": now}
     _STEPS.append(entry)
     return entry
 
@@ -101,6 +103,7 @@ def _handle_frame(frame):
                 _start_step_locked(_STATE.get("turn") or 0,
                                    _STATE.get("step") or 0)
             entry = _STEPS[-1]
+            entry["updated_at"] = time.time()
             if ctype == "text-delta":
                 entry["text"] = (entry["text"] + str(chunk.get("text") or ""))[-_MAX_TEXT:]
                 _STATE["text"] = entry["text"]

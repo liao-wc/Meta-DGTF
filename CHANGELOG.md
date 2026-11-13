@@ -1,3 +1,12 @@
+【App 2.11.88（2026-11-13，PATCH · DSH流生命周期保护）】· 引擎 V2.4.1
+【主题】DSH active 流可能无限挂起，缺少流级超时。
+【修改】
+  - dsh_stream step 增加 started_at/updated_at；
+  - watchdog 超过1800s取消DSH会话，120s冷却；
+  - health 暴露 dsh_stream_limits；
+  - 验收增加 health.dsh_stream_lifecycle。
+【验证】runtime check 全 PASS。
+
 【App 2.11.87（2026-11-13，PATCH · Super Agent真实浏览器回归）】· 引擎 V2.4.1
 【主题】缺少真实浏览器点击回归，UI 回退只能靠静态契约发现。
 【修改】

@@ -51,6 +51,9 @@ def main():
     check("health.lifecycle", float(limits.get("max_wall_s") or 0) >= 1800
           and float(limits.get("stall_s") or 0) > 0,
           limits)
+    dsh_limits = health.get("dsh_stream_limits") or {}
+    check("health.dsh_stream_lifecycle",
+          float(dsh_limits.get("max_wall_s") or 0) >= 1800, dsh_limits)
 
     run = req("/api/super_agent/unified/run", method="POST",
               data={"task": "你好", "mode": "auto", "force": True})

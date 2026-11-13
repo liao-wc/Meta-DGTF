@@ -138,9 +138,16 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 验证连续两条“你好”保留两个 turn 与两个回复；
    - 自动保存截图 outputs/super_agent_browser_check.png；
    - 当前全部 PASS。
+16. DSH 流生命周期保护：
+   - dsh_stream 步骤记录 started_at/updated_at；
+   - watchdog 监控 active 流的最早 step 起始时间；
+   - 超过默认 1800 秒（DGTF_DSH_STREAM_MAX_WALL_SECONDS）取消 DSH 会话；
+   - 120 秒冷却避免重复取消；
+   - health 暴露 dsh_stream_limits；
+   - 验收新增 health.dsh_stream_lifecycle。
 
 ## 四、仍缺的能力
 
 - 飞书/GitHub 特定 Source 的出站 API（当前是入站 webhook + 通用 Outbox）；
-- DSH 会话内部 shell/subagent 后台任务的独立 30 分钟生命周期（当前限制在本地 worker 层）；
+- DSH 会话内部 shell/subagent 后台任务仍无法按 job 粒度追踪（当前只能限制 active stream 的总时长）；
 - Worker 目录隔离与命令沙箱的细粒度策略。
