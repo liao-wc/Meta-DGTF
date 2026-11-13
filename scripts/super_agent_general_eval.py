@@ -77,10 +77,26 @@ def req(path, data=None, timeout=30, retries=3):
 
 
 def run_case(category, task, expects, timeout_s):
+    # App 并发重启会打断在途任务（标记 interrupted）；中断用例重试一次，避免误判能力不达标。
+    row = {}
+    for attempt in range(2):
+        row = _run_case_once(category, task, expects, timeout_s, attempt + 1)
+        if row.get("ok") or str(row.get("status") or "") not in (
+                "interrupted", "error", ""):
+            break
+        if row.get("error") and "401" not in str(row.get("error")):
+            pass
+        time.sleep(2.0)
+        _health_ok(60)
+    return row
+
+
+def _run_case_once(category, task, expects, timeout_s, attempt=1):
     t0 = time.time()
     row = {"category": category, "task": task, "ok": False,
            "expects": expects, "kind": "", "mode": "",
-           "status": "", "elapsed_s": 0.0, "final_head": ""}
+           "status": "", "elapsed_s": 0.0, "final_head": "",
+           "attempt": attempt}
     try:
         run = (req("/api/super_agent/unified/run",
                    {"task": task, "mode": "auto"}) or {}).get("run") or {}
@@ -89,14 +105,38 @@ def run_case(category, task, expects, timeout_s):
         row["kind"] = str(run.get("kind") or "")
         deadline = time.time() + max(30, int(timeout_s))
         latest = {}
-        while time.time() < deadline:
-            time.sleep(2.0)
-            latest = (req("/api/super_agent/unified/status") or {}).get("latest") or {}
-            # 只认自己这次 run：并发会话会覆盖全局 latest，不能张冠李戴。
+        _lsid = str(run.get("local_session_id") or "")
+        if row["kind"] == "local" and _lsid:
+            # 本地任务按会话轮询，避免并发覆盖全局 latest 造成张冠李戴。
+            while time.time() < deadline:
+                time.sleep(2.0)
+                st = req("/api/agent/local/chat/status?local_session_id=" + _lsid)
+                entry = st.get("entry") or {}
+                status = str(st.get("status") or "")
+                if entry.get("final") and status in ("done", "error", "timeout",
+                                                     "interrupted", "canceled"):
+                    latest = {"status": status, "final": entry.get("final"),
+                              "mode": "local"}
+                    break
+                if status not in ("running", "queued"):
+                    latest = {"status": status or "timeout",
+                              "final": entry.get("final") or "",
+                              "mode": "local"}
+                    break
+            if not latest:
+                latest = {"status": "timeout", "final": ""}
+        else:
+            while time.time() < deadline:
+                time.sleep(2.0)
+                latest = (req("/api/super_agent/unified/status") or {}).get("latest") or {}
+                # 只认自己这次 run：并发会话会覆盖全局 latest，不能张冠李戴。
+                if run_id and str(latest.get("id") or "") != run_id:
+                    continue
+                if str(latest.get("status") or "") not in ("running", "queued"):
+                    break
+            # 超时窗口内 latest 仍不是本 run（被并发覆盖）时，按超时处理。
             if run_id and str(latest.get("id") or "") != run_id:
-                continue
-            if str(latest.get("status") or "") not in ("running", "queued"):
-                break
+                latest = {"status": "timeout", "final": ""}
         final = str(latest.get("final") or "")
         row["status"] = str(latest.get("status") or "")
         row["mode"] = str(latest.get("mode") or "")
