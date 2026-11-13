@@ -392,7 +392,17 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
 34. 全量验收稳定化：
    - 每套验收前等待 App /api/health 就绪；
    - 连接重置、端口拒绝、空输出等瞬时故障自动重试最多两次；
-   - 实测全量 13/13 PASS：
+   - 实测全量 14/14 PASS（新增 coordinator）：
+     ui_contract / router / coordinator / llm_key / runtime /
+     browser / local_run / worktree / v2 / team / source_webhook /
+     outbox_webhook / github_outbound / feishu_outbound。
+   - team_unify 单元验收单独 PASS：
+     精确回复保留；
+     不同子答案输出全部子结果 + 综合结论；
+     governance.aggregation=multi_result；
+     source_count=3。
+
+   - 以下为旧 13 套记录：
      local_run / worktree / v2 / team / browser / router /
      llm_key / runtime / source / outbox / github / feishu / ui_contract。
 

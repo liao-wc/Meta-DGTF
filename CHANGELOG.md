@@ -2,6 +2,15 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.121（2026-11-13，PATCH · 团队多结果综合验收与全量14/14）】· 引擎 V2.4.1
+【主题】团队不同答案综合路径缺少专项验收。
+【修改】
+  - 新增team_unify单元验收；
+  - 全量验收加入该单元；
+  - 全量实测14/14 PASS。
+【验证】ui/router/coordinator/llm_key/runtime/browser/local/worktree/v2/team/source/outbox/GitHub/飞书全PASS；
+团队精确回复保留；多结果输出全部子结果+综合结论。
+
 【App 2.11.120（2026-11-13，PATCH · 团队多结果综合）】· 引擎 V2.4.1
 【主题】团队统一输出只取最长子结果，远程综合未接统一KEY。
 【修改】
