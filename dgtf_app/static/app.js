@@ -2130,6 +2130,8 @@ async function openRunningUnifiedConversation(run) {
           if (_src.length) _metaBits.push(_src.length + " 个子会话");
           if (cur.elapsed_s != null) _metaBits.push(String(cur.elapsed_s) + "s");
           if (cur.id) _metaBits.push("任务 " + String(cur.id));
+          var _mt = saTimeText(cur.finished_at || cur.created || 0);
+          if (_mt) _metaBits.push(_mt);
           var _metaLine = _metaBits.length
             ? '<div class="sa-main-meta">' + esc(_metaBits.join(" · ")) + "</div>" : "";
           var _nearBottom = (body.scrollHeight - body.scrollTop
@@ -5556,6 +5558,15 @@ function enterDgtfAgentConversation() {
 }
 
 
+
+function saTimeText(ts) {
+  try {
+    var d = new Date(Number(ts) * 1000);
+    if (isNaN(d.getTime())) return "";
+    var h = d.getHours(), m = d.getMinutes();
+    return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+  } catch (_) { return ""; }
+}
 function saRenderAnswer(text) {
   var s = esc(String(text || ""));
   var parts = s.split("```");
@@ -5582,7 +5593,9 @@ function insertSaUserBubble(text) {
   _saOptimisticText = _txt;
   body.insertAdjacentHTML("beforeend",
     '<div class="sa-msg sa-user" data-text="' + esc(_txt)
-    + '" data-ts="' + _now + '"><div class="sa-bubble">' + esc(_txt) + '</div></div>');
+    + '" data-ts="' + _now + '"><div class="sa-bubble">' + esc(_txt)
+    + '<span class="sa-bubble-time">' + esc(saTimeText(_now / 1000))
+    + '</span></div></div>');
   const rows = body.querySelectorAll('.sa-msg.sa-user');
   const bubble = rows.length ? rows[rows.length - 1] : null;
   window.__saLastInsertedBubble = bubble;
