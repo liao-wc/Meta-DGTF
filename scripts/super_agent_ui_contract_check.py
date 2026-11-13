@@ -47,6 +47,7 @@ API_PATHS = [
     "/api/super_agent/command_policy",
     "/api/super_agent/approvals",
     "/api/super_agent/worker_workspaces",
+    "/api/super_agent/worker_isolation",
 ]
 
 

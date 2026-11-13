@@ -107,6 +107,10 @@ def main():
     worker_slots = health.get("worker_workspaces") or {}
     check("worker.workspaces_api", bool(worker_slots.get("count")),
           worker_slots)
+    iso = req("/api/super_agent/worker_isolation")
+    check("worker.isolation_api", iso.get("ok") is True
+          and bool((iso.get("config") or {}).get("mode")),
+          {"config": iso.get("config"), "active": iso.get("active")})
     mandate = r.get("mandate") or {}
     check("mandate.attached", bool(mandate.get("mandate_id"))
           and mandate.get("source") == "app" and mandate.get("scope") == "workspace",

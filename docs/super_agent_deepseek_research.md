@@ -256,15 +256,38 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
      - stdout 含 cwd-replay-ok；
      - 命令超时被终止，status=timeout，exit_code=1。
 27. 全量验收脚本：
-   - scripts/super_agent_full_check.py 顺序运行 8 套验收；
-   - ui_contract / runtime / local_run / source_webhook /
+   - scripts/super_agent_full_check.py 顺序运行 9 套验收；
+   - ui_contract / runtime / local_run / worktree / source_webhook /
      outbox_webhook / github_outbound / feishu_outbound / browser；
-   - 结果：8/8 PASS；
-   - 覆盖 UI 契约、统一调度、真实本地任务、多任务隔离、
+   - 结果：9/9 PASS；
+   - 覆盖 UI 契约、统一调度、真实本地任务、多任务隔离、worktree 隔离、
      Source 安全、Outbox file/webhook、GitHub/Feishu 出站、真实浏览器点击；
    - 可作为每次发布前的总门禁。
+28. 全部本地任务 worktree 隔离：
+   - 默认配置 enabled=true / mode=worktree / merge_mode=patch / cleanup=true；
+   - 每个本地 Ticket：
+     - 在 super_agent_workers/<ticket>/worktree 创建 detached git worktree（HEAD）；
+     - 创建 cwd=worktree 的独立 DSH 会话；
+     - prompt 注入 worktree 约定与最近对话上下文；
+     - 执行结束后采集 staged diff → changes.patch；
+     - 可选 commit（--no-verify）；
+     - merge_mode=patch：不自动改主工作树；
+     - merge_mode=apply：仅主工作树 clean 时 git apply，否则保留 patch；
+     - POST /api/super_agent/worker_isolation/apply 手动应用 patch；
+     - cleanup=true 时 git worktree remove --force + prune；
+     - 保留 worker_dir 下 changes.patch/merge.json/isolation.json 供审计；
+   - API：
+     - GET/POST /api/super_agent/worker_isolation
+     - POST /api/super_agent/worker_isolation/apply
+   - 验收：
+     - super_agent_worktree_check.py 通过；
+     - 创建文件任务产生 patch（226 bytes）；
+     - worktree 已清理、主工作树未被修改；
+     - apply 后主工作树出现文件，测试后删除；
+     - 全量 9/9 PASS。
 
 ## 四、仍缺的能力（非阻塞，后续硬化）
 
-- 普通本地任务执行 cwd 仍为项目根；cwd 隔离只覆盖审批重放。彻底隔离需每 Ticket DSH 会话/git worktree。
-- 可继续扩展：Ticket worktree 自动合并、审批 UI、更多 Source 适配器。
+- worktree 基于 HEAD 创建，不含主工作树未提交改动；如需包含需额外补丁/快照策略。
+- DSH 每 Ticket 会话执行后已 cancel，但删除 API 尚未打通，会话在 DSH GUI 中保留供审计，需要时可手动清理。
+- 可继续扩展：审批 UI、更多 Source 适配器、worktree 并发配额与自动清理定时器。

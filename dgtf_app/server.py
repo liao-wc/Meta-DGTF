@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.102"
+APP_VERSION = "2.11.104"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4241,7 +4241,8 @@ def _local_chat_chain_or_remove(local_sid):
         __import__("threading").Thread(
             target=_agent_local_chat_async_worker,
             args=(local_sid, nxt[0], nxt[1],
-                  str(nxt[3]) if len(nxt) > 3 else ""), daemon=True,
+                  str(nxt[3]) if len(nxt) > 3 else "",
+                  nxt[4] if len(nxt) > 4 else {}), daemon=True,
             name="dgtf-local-chat-next").start()
 
 
@@ -4275,7 +4276,8 @@ def _local_chat_jobs_remove(sid):
 
 
 
-def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id=""):
+def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
+                                   isolation: dict = None):
     import time as _time
     from agent_console import load_session as _load_local
     from agent_console import save_session as _save_local
@@ -4434,6 +4436,11 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id=""):
     except Exception:
         pass
     finally:
+        try:
+            _worker_isolation_finalize(
+                ticket_id, isolation or {}, status=status, final=final)
+        except Exception:
+            pass
         if slot_acquired:
             try:
                 _LOCAL_CHAT_SLOTS.release()
@@ -4451,7 +4458,14 @@ def _agent_local_chat_async(payload: dict) -> dict:
     if not text:
         return {"ok": False, "error": "text_required"}
     local_sid = str((payload or {}).get("local_session_id") or "").strip()
-    bound = _agent_local_bind({"local_session_id": local_sid})
+    _explicit_dsh = str((payload or {}).get("dsh_session_id") or "").strip()
+    _isolation = (payload or {}).get("isolation") or {}
+    if _explicit_dsh:
+        bound = {"ok": True, "local_session_id": local_sid,
+                 "dsh_session_id": _explicit_dsh, "created": False,
+                 "auto_executor": "worktree"}
+    else:
+        bound = _agent_local_bind({"local_session_id": local_sid})
     local_sid = str(bound.get("local_session_id") or local_sid)
     dsh_sid = str(bound.get("dsh_session_id") or "")
     try:
@@ -4469,7 +4483,7 @@ def _agent_local_chat_async(payload: dict) -> dict:
     with _LOCAL_CHAT_JOBS_LOCK:
         if local_sid in _LOCAL_CHAT_JOBS:
             _q = _LOCAL_CHAT_QUEUE.setdefault(local_sid, [])
-            _item = (dsh_sid, text, _priority, _ticket_id)
+            _item = (dsh_sid, text, _priority, _ticket_id, _isolation)
             _q.append(_item)
             _q.sort(key=lambda x: int(x[2]) if len(x) > 2 else 5)
             _queued_pos = _q.index(_item) + 1
@@ -4483,6 +4497,7 @@ def _agent_local_chat_async(payload: dict) -> dict:
                        "session_id": local_sid, "executor": "dsh",
                        "dsh_session_id": dsh_sid, "steps": [],
                        "ticket_id": _ticket_id,
+                       "isolation": _isolation,
                        "status": "queued", "queue_position": _queued_pos,
                        "priority": _priority})
             _save_local(local_sid, _h)
@@ -4499,12 +4514,13 @@ def _agent_local_chat_async(payload: dict) -> dict:
                      "session_id": local_sid, "executor": "dsh",
                      "dsh_session_id": dsh_sid, "steps": [],
                      "ticket_id": _ticket_id,
+                     "isolation": _isolation,
                      "status": "running"})
         _save_local(local_sid, hist)
         __import__("threading").Thread(
             target=_agent_local_chat_async_worker,
-            args=(local_sid, dsh_sid, text, _ticket_id), daemon=True,
-            name="dgtf-local-chat").start()
+            args=(local_sid, dsh_sid, text, _ticket_id, _isolation),
+            daemon=True, name="dgtf-local-chat").start()
     except Exception:
         with _LOCAL_CHAT_JOBS_LOCK:
             _LOCAL_CHAT_JOBS.pop(local_sid, None)
@@ -5264,6 +5280,334 @@ def _worker_workspaces_list(limit: int = 20) -> list:
     return rows
 
 
+
+_SA_WORKER_ISOLATION_PATH = (Path(__file__).resolve().parent.parent
+                             / "dgtf_memory" / "agent_console"
+                             / "worker_isolation.json")
+_SA_WORKER_ISOLATIONS = {}
+
+
+def _worker_isolation_default() -> dict:
+    return {"enabled": True, "mode": "worktree",
+            "merge_mode": "patch", "cleanup": True}
+
+
+def _worker_isolation_load() -> dict:
+    import json as _json
+    data = _worker_isolation_default()
+    try:
+        if _SA_WORKER_ISOLATION_PATH.is_file():
+            saved = _json.loads(_SA_WORKER_ISOLATION_PATH.read_text(
+                encoding="utf-8")) or {}
+            if isinstance(saved, dict):
+                if "enabled" in saved:
+                    data["enabled"] = bool(saved.get("enabled"))
+                if str(saved.get("mode") or "") in ("worktree",):
+                    data["mode"] = str(saved.get("mode"))
+                if str(saved.get("merge_mode") or "") in ("patch", "apply"):
+                    data["merge_mode"] = str(saved.get("merge_mode"))
+                if "cleanup" in saved:
+                    data["cleanup"] = bool(saved.get("cleanup"))
+    except Exception:  # noqa: BLE001
+        pass
+    return data
+
+
+def _worker_isolation_save(payload: dict) -> dict:
+    import json as _json
+    import os as _os
+    cur = _worker_isolation_load()
+    payload = payload or {}
+    if "enabled" in payload:
+        cur["enabled"] = bool(payload.get("enabled"))
+    if payload.get("mode") is not None:
+        mode = str(payload.get("mode") or "")
+        if mode not in ("worktree",):
+            return {"ok": False, "error": "invalid_mode"}
+        cur["mode"] = mode
+    if payload.get("merge_mode") is not None:
+        mm = str(payload.get("merge_mode") or "")
+        if mm not in ("patch", "apply"):
+            return {"ok": False, "error": "invalid_merge_mode"}
+        cur["merge_mode"] = mm
+    if "cleanup" in payload:
+        cur["cleanup"] = bool(payload.get("cleanup"))
+    try:
+        p = _SA_WORKER_ISOLATION_PATH
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(p.suffix + ".tmp")
+        tmp.write_text(_json.dumps(cur, ensure_ascii=False, indent=1),
+                       encoding="utf-8")
+        _os.replace(tmp, p)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:200]}
+    return _worker_isolation_public()
+
+
+def _worker_isolation_public() -> dict:
+    data = _worker_isolation_load()
+    return {"ok": True, "config": data,
+            "active": len(_SA_WORKER_ISOLATIONS),
+            "active_tickets": list(_SA_WORKER_ISOLATIONS.keys())[:20]}
+
+
+def _worker_isolation_git(args, cwd=None, timeout=60) -> dict:
+    import subprocess as _sp
+    root = Path(__file__).resolve().parent.parent
+    try:
+        p = _sp.run(["git"] + [str(a) for a in args],
+                    cwd=str(cwd or root), capture_output=True, text=True,
+                    encoding="utf-8", errors="replace", timeout=timeout)
+        return {"ok": p.returncode == 0, "code": p.returncode,
+                "stdout": (p.stdout or "").strip(),
+                "stderr": (p.stderr or "").strip()}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "code": -1, "stdout": "",
+                "stderr": str(exc)[:300]}
+
+
+def _worker_isolation_cleanup_worktree(path: str) -> dict:
+    import shutil as _sh
+    root = Path(__file__).resolve().parent.parent
+    wt = Path(str(path or ""))
+    if not str(wt):
+        return {"ok": True, "removed": False}
+    removed = False
+    try:
+        _worker_isolation_git(["worktree", "remove", "--force", str(wt)])
+        removed = True
+    except Exception:
+        pass
+    if wt.exists():
+        try:
+            _sh.rmtree(wt, ignore_errors=True)
+        except Exception:
+            pass
+    try:
+        _worker_isolation_git(["worktree", "prune"])
+    except Exception:
+        pass
+    return {"ok": not wt.exists(), "removed": removed,
+            "path": str(wt)}
+
+
+def _worker_isolation_prepare(ticket_id: str, task: str = "") -> dict:
+    import time as _t
+    cfg = _worker_isolation_load()
+    if not cfg.get("enabled"):
+        return {"enabled": False, "config": cfg}
+    wid = _sa_worker_safe_id(ticket_id)
+    base = Path(__file__).resolve().parent.parent
+    worker_dir = _SA_WORKER_ROOT / wid
+    wt = worker_dir / "worktree"
+    try:
+        worker_dir.mkdir(parents=True, exist_ok=True)
+        if wt.exists():
+            _worker_isolation_cleanup_worktree(str(wt))
+        add = _worker_isolation_git(
+            ["worktree", "add", "--detach", str(wt), "HEAD"], timeout=120)
+        if not add.get("ok"):
+            return {"enabled": True, "error": "worktree_add_failed",
+                    "detail": str(add.get("stderr") or "")[:300],
+                    "worker_dir": str(worker_dir.relative_to(base))}
+        rev = _worker_isolation_git(["rev-parse", "HEAD"], cwd=str(wt))
+        try:
+            created = _dsh_current_rpc(
+                "session/create",
+                {"request": {"cwd": str(wt)}}, timeout=30)
+            session_id = str(created.get("sessionId") or "")
+        except Exception as exc:  # noqa: BLE001
+            try:
+                _dsh_current_rpc("session/cancel", {"request": {
+                    "sessionId": ""}}, timeout=10)
+            except Exception:
+                pass
+            _worker_isolation_cleanup_worktree(str(wt))
+            return {"enabled": True, "error": "session_create_failed",
+                    "detail": str(exc)[:300]}
+        if not session_id:
+            _worker_isolation_cleanup_worktree(str(wt))
+            return {"enabled": True, "error": "session_create_empty"}
+        try:
+            _dsh_make_session_full_access(session_id)
+        except Exception:
+            pass
+        info = {"enabled": True,
+                "ticket_id": wid,
+                "worker_dir": str(worker_dir.relative_to(base)),
+                "worktree": str(wt),
+                "worktree_rel": str(wt.relative_to(base)),
+                "base_commit": str(rev.get("stdout") or ""),
+                "dsh_session_id": session_id,
+                "started": _t.time(),
+                "cleanup": bool(cfg.get("cleanup")),
+                "merge_mode": str(cfg.get("merge_mode") or "patch")}
+        _SA_WORKER_ISOLATIONS[wid] = info
+        return info
+    except Exception as exc:  # noqa: BLE001
+        try:
+            _worker_isolation_cleanup_worktree(str(wt))
+        except Exception:
+            pass
+        return {"enabled": True, "error": "prepare_failed",
+                "detail": str(exc)[:300]}
+
+
+def _worker_isolation_prompt(text: str, iso: dict,
+                             local_sid: str = "") -> str:
+    if not isinstance(iso, dict) or not iso.get("enabled"):
+        return text
+    base = Path(__file__).resolve().parent.parent
+    wt = str(iso.get("worktree_rel") or "")
+    prefix = ("【Worker 隔离执行】\n"
+              "当前 Ticket 在独立 git worktree 中执行。\n"
+              "工作目录：" + wt + "\n"
+              "只在该目录内创建/修改文件；完成后系统会采集 patch。\n"
+              "如需读取项目其他内容，可在 worktree 内查找；不要写到工作目录外。\n")
+    context = ""
+    try:
+        from agent_console import load_session as _load_local
+        hist = _load_local(local_sid) if local_sid else []
+        rows = []
+        for e in hist[-4:]:
+            if not isinstance(e, dict):
+                continue
+            rows.append("用户：" + str(e.get("task") or "")[:180] +
+                        "\n助手：" + str(e.get("final") or "")[:220])
+        if rows:
+            context = "\n【最近对话上下文】\n" + "\n---\n".join(rows) + "\n"
+    except Exception:
+        context = ""
+    return prefix + context + "\n【当前任务】\n" + text
+
+
+def _worker_isolation_finalize(ticket_id: str, iso: dict,
+                               status: str = "", final: str = "") -> dict:
+    import json as _json
+    import time as _t
+    if not isinstance(iso, dict) or not iso.get("enabled"):
+        return {"ok": True, "skipped": True}
+    wid = _sa_worker_safe_id(ticket_id)
+    info = _SA_WORKER_ISOLATIONS.pop(wid, None) or iso
+    base = Path(__file__).resolve().parent.parent
+    worker_dir = base / str(info.get("worker_dir") or "")
+    wt = Path(str(info.get("worktree") or ""))
+    worktree_rel = str(info.get("worktree_rel") or "")
+    merge = {"ticket_id": wid, "worktree": worktree_rel,
+             "base_commit": str(info.get("base_commit") or ""),
+             "status": status, "merge_mode": str(info.get("merge_mode")
+                                                or "patch"),
+             "finished": _t.time(), "changed": False,
+             "commit": "", "patch": "", "applied": False,
+             "main_clean": False, "cleanup": False, "error": ""}
+    try:
+        if not wt.is_dir():
+            merge["error"] = "worktree_missing"
+        else:
+            st = _worker_isolation_git(["status", "--porcelain"], cwd=str(wt))
+            dirty = bool(str(st.get("stdout") or "").strip())
+            merge["changed"] = dirty
+            if dirty:
+                add_res = _worker_isolation_git(["add", "-A"], cwd=str(wt))
+                if not add_res.get("ok"):
+                    merge["error"] = ("add_failed:"
+                                      + str(add_res.get("stderr") or "")[:160])
+                staged = _worker_isolation_git(
+                    ["diff", "--cached", "--binary"], cwd=str(wt))
+                patch_text = str(staged.get("stdout") or "")
+                if patch_text:
+                    pd = worker_dir / "changes.patch"
+                    pd.parent.mkdir(parents=True, exist_ok=True)
+                    pd.write_text(patch_text, encoding="utf-8")
+                    merge["patch"] = str(pd.relative_to(base))
+                else:
+                    merge["error"] = "staged_diff_empty"
+                commit = _worker_isolation_git(
+                    ["-c", "user.name=SuperAgent Worker",
+                     "-c", "user.email=worker@local",
+                     "commit", "--no-verify", "-m",
+                     "worker " + wid + ": " + str(ticket_id)], cwd=str(wt))
+                if commit.get("ok"):
+                    rev = _worker_isolation_git(["rev-parse", "--short", "HEAD"],
+                                                cwd=str(wt))
+                    merge["commit"] = str(rev.get("stdout") or "")[:40]
+                else:
+                    merge["commit_error"] = str(
+                        commit.get("stderr") or "")[:160]
+                main_st = _worker_isolation_git(["status", "--porcelain"])
+                merge["main_clean"] = not bool(
+                    str(main_st.get("stdout") or "").strip())
+                if merge.get("merge_mode") == "apply" and merge["main_clean"]:
+                    chk = _worker_isolation_git(
+                        ["apply", "--check", str(worker_dir / "changes.patch")])
+                    if chk.get("ok"):
+                        app = _worker_isolation_git(
+                            ["apply", str(worker_dir / "changes.patch")])
+                        merge["applied"] = bool(app.get("ok"))
+                        if not app.get("ok"):
+                            merge["error"] = ("apply_failed:"
+                                              + str(app.get("stderr") or "")[:160])
+                    else:
+                        merge["error"] = ("apply_check_failed:"
+                                          + str(chk.get("stderr") or "")[:160])
+            try:
+                pd = worker_dir / "merge.json"
+                pd.write_text(_json.dumps(merge, ensure_ascii=False, indent=1),
+                              encoding="utf-8")
+            except Exception:
+                pass
+    except Exception as exc:  # noqa: BLE001
+        merge["error"] = str(exc)[:300]
+    sid = str(info.get("dsh_session_id") or "")
+    if sid:
+        try:
+            _dsh_current_rpc("session/cancel",
+                             {"request": {"sessionId": sid}}, timeout=20)
+        except Exception:
+            pass
+    if bool(info.get("cleanup", True)):
+        merge["cleanup"] = bool(_worker_isolation_cleanup_worktree(
+            str(wt)).get("ok"))
+    try:
+        (worker_dir / "merge.json").write_text(
+            _json.dumps(merge, ensure_ascii=False, indent=1),
+            encoding="utf-8")
+    except Exception:
+        pass
+    try:
+        meta = {"state": "finished", "result": merge,
+                "worker_dir": str(info.get("worker_dir") or ""),
+                "worktree": worktree_rel, "dsh_session_id": sid,
+                "session_cleanup": "canceled; DSH session retained for audit"}
+        (worker_dir / "isolation.json").write_text(
+            _json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
+    except Exception:
+        pass
+    return merge
+
+
+def _worker_isolation_apply(ticket_id: str) -> dict:
+    """Apply a captured worker patch to the main working tree after review."""
+    base = Path(__file__).resolve().parent.parent
+    wid = _sa_worker_safe_id(ticket_id)
+    wd = _SA_WORKER_ROOT / wid
+    patch = wd / "changes.patch"
+    if not patch.is_file():
+        return {"ok": False, "error": "patch_missing",
+                "worker_dir": str(wd.relative_to(base))}
+    chk = _worker_isolation_git(["apply", "--check", str(patch)])
+    if not chk.get("ok"):
+        return {"ok": False, "error": "apply_check_failed",
+                "detail": str(chk.get("stderr") or "")[:400]}
+    app = _worker_isolation_git(["apply", str(patch)])
+    if not app.get("ok"):
+        return {"ok": False, "error": "apply_failed",
+                "detail": str(app.get("stderr") or "")[:400]}
+    return {"ok": True, "ticket_id": wid,
+            "patch": str(patch.relative_to(base)),
+            "worker_dir": str(wd.relative_to(base))}
+
+
 def _super_agent_unified_run(payload: dict) -> dict:
     import time as _time
     import uuid as _uuid
@@ -5388,23 +5732,57 @@ def _super_agent_unified_run(payload: dict) -> dict:
         bind = _bridge.get(local_sid) or {}
     except Exception:
         pass
-    _exec_sid = str(bind.get("dsh_session_id") or "")
+    _iso = {}
+    _iso_error = ""
+    try:
+        _iso = _worker_isolation_prepare(str(run.get("id") or ""), text)
+        if _iso.get("error"):
+            _iso_error = str(_iso.get("error") or "") + ":" + str(
+                _iso.get("detail") or "")
+            _iso = {"enabled": bool(_iso.get("enabled")),
+                    "error": _iso_error}
+    except Exception as exc:  # noqa: BLE001
+        _iso = {"enabled": True, "error": "prepare_exception"}
+        _iso_error = str(exc)[:200]
+    _iso_sid = str(_iso.get("dsh_session_id") or "")
+    _exec_sid = _iso_sid or str(bind.get("dsh_session_id") or "")
     exec_text = _dsh_goal_resume_prompt(text, _exec_sid)
+    if _iso_sid:
+        exec_text = _worker_isolation_prompt(
+            exec_text, _iso, local_sid)
     start = _agent_local_chat_async({
         "local_session_id": local_sid, "text": exec_text,
+        "dsh_session_id": _iso_sid,
+        "isolation": _iso if _iso_sid else {},
         "priority": (payload or {}).get("priority", 5),
         "ticket_id": str(run.get("id") or "")})
     if not (start or {}).get("ok"):
+        try:
+            _worker_isolation_finalize(
+                str(run.get("id") or ""), _iso, status="error",
+                final="start_failed")
+        except Exception:
+            pass
         return {"ok": False, "error": (start or {}).get("error") or "start_failed"}
     run.update({"kind": "local", "status": "running",
                 "ticket_stage": "working", "owner": "worker",
                 "local_session_id": local_sid,
                 "dsh_session_id": str((start or {}).get("dsh_session_id")
+                                      or _iso_sid
                                       or bind.get("dsh_session_id") or ""),
                 "queued": bool((start or {}).get("queued")),
                 "position": int((start or {}).get("position") or 0),
                 "goal_resume": goal_state,
                 "final": ""})
+    if _iso_sid:
+        run["isolation"] = {
+            "enabled": True, "mode": "worktree",
+            "worktree": str(_iso.get("worktree_rel") or ""),
+            "merge_mode": str(_iso.get("merge_mode") or "patch"),
+            "base_commit": str(_iso.get("base_commit") or ""),
+            "dsh_session_id": _iso_sid}
+    elif _iso_error:
+        run["isolation_error"] = _iso_error
     _unified_control_save({"latest": run})
     return {"ok": True, "run": run}
 
@@ -17291,6 +17669,12 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_ob:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_ob)}, 500)
+        if p == "/api/super_agent/worker_isolation":
+            try:
+                return self._json(_worker_isolation_public())
+            except Exception as _exc_wi:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_wi)}, 500)
         if p == "/api/super_agent/worker_workspaces":
             try:
                 try:
@@ -17410,6 +17794,14 @@ class Handler(BaseHTTPRequestHandler):
                         "count": (len([p for p in _SA_WORKER_ROOT.iterdir()
                                        if p.is_dir()])
                                   if _SA_WORKER_ROOT.is_dir() else 0),
+                    },
+                    "worker_isolation": {
+                        "enabled": bool(_worker_isolation_load().get("enabled")),
+                        "mode": str(_worker_isolation_load().get("mode")
+                                    or "worktree"),
+                        "merge_mode": str(_worker_isolation_load().get(
+                            "merge_mode") or "patch"),
+                        "active": len(_SA_WORKER_ISOLATIONS),
                     },
                     "ticket_stages": _stages,
                     "total_store": _ts,
@@ -18181,6 +18573,27 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_ad:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_ad)}, 500)
+        if p == "/api/super_agent/worker_isolation/apply":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                _wa = self._read_json() or {}
+                return self._json(_worker_isolation_apply(
+                    str(_wa.get("ticket_id") or "")))
+            except Exception as _exc_wa:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_wa)}, 500)
+        if p == "/api/super_agent/worker_isolation":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                return self._json(_worker_isolation_save(
+                    self._read_json() or {}))
+            except Exception as _exc_wis:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_wis)}, 500)
         if p == "/api/super_agent/command_policy":
             if not self._guard(mutate=True):
                 return

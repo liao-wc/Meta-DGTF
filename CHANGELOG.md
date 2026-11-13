@@ -1,3 +1,13 @@
+【App 2.11.104（2026-11-13，PATCH · 全部本地任务worktree隔离）】· 引擎 V2.4.1
+【主题】本地任务都在项目根执行，无法隔离变更与清理。
+【修改】
+  - 每Ticket独立git worktree + cwd隔离DSH会话；
+  - 采集changes.patch/merge.json/isolation.json；
+  - merge_mode patch/apply；
+  - worktree清理与手动apply接口；
+  - 新增worktree验收，全量9套。
+【验证】worktree写入生成patch；worktree清理；主树未改；apply成功；全量9/9 PASS。
+
 【App 2.11.103（2026-11-13，PATCH · Super Agent全量验收门禁）】· 引擎 V2.4.1
 【主题】缺少一条命令覆盖 UI/本地执行/Source/Outbox/浏览器 的总验收。
 【修改】
