@@ -34,7 +34,11 @@ def main():
         return bool(cond)
 
     try:
-        task = "请只读检查并只回复：团队生产验收通过"
+        probe_name = "team_full_access_probe_%d.txt" % int(time.time())
+        probe = ROOT / probe_name
+        task = ("请在当前工作区创建文件 " + probe_name
+                + "，内容为 team-full-access-ok；确认写入成功后只回复："
+                + "团队生产验收通过。不要只检查，必须实际写入。")
         run = req("/api/super_agent/unified/run", method="POST",
                   data={"task": task, "mode": "team", "force": True})
         r = run.get("run") or {}
@@ -62,6 +66,23 @@ def main():
               and ("团队生产验收通过" in answer),
               {"answer": answer[:500],
                "children_done": row.get("children_done")})
+        wrote = False
+        try:
+            scored = probe.read_text(encoding="utf-8", errors="replace")
+            wrote = "team-full-access-ok" in scored
+        except Exception:
+            wrote = False
+        check("team.real_children",
+              int(row.get("children_done") or 0) >= 2
+              and not row.get("fallback"), {
+                  "children_done": row.get("children_done"),
+                  "fallback": row.get("fallback")})
+        check("team.full_access_write", wrote, {"probe": str(probe)})
+        try:
+            if probe.is_file():
+                probe.unlink()
+        except Exception:
+            pass
         out["ok"] = all(c["ok"] for c in out["checks"])
     except Exception as exc:  # noqa: BLE001
         out["error"] = type(exc).__name__ + ": " + str(exc)[:400]

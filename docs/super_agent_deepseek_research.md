@@ -367,6 +367,17 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+43. 暂停目标平台侧自动恢复：
+   - 模型工具策略禁止子会话/非 owner 自行 update_goal resume（防循环/防越权）；
+   - 平台侧新增 _sa_goal_resume_all_sessions()：
+     对 main/children/current 逐会话执行 /goal resume；
+   - POST /api/super_agent/goal/resume_all；
+   - watchdog 发现主目标 paused 时自动调用（60s 冷却）；
+   - 实测：子3 /goal pause 后调用 resume_all，resumed=1，子3恢复 active/armed；
+   - 团队验收改为真实写文件，验证完全访问：
+     创建 team_full_access_probe_*.txt，内容 team-full-access-ok；
+     团队派发前对每个子会话显式应用 danger-full-access。
+
 42. 子会话目标作用域修复：
    - 原因：_dsh_entry_wrapped 未传 session_id，_dsh_goal_context_block 无法识别子会话，
      导致子会话也收到【当前目标】并要求 resume；

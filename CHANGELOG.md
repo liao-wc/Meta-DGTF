@@ -2,6 +2,15 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.129（2026-11-13，PATCH · 团队真实写入验收与暂停目标自动恢复）】· 引擎 V2.4.1
+【主题】团队验收只读不真实；暂停目标缺少平台侧自动恢复。
+【修改】
+  - 团队验收改为真实写文件并验证full access；
+  - 派发前子会话显式danger-full-access；
+  - 新增goal/resume_all，逐会话/goal resume；
+  - watchdog自动恢复paused目标。
+【验证】团队真实写PASS；子3 pause后resume_all resumed=1恢复active/armed；两个探针文件已创建。
+
 【App 2.11.128（2026-11-13，PATCH · 子会话目标作用域与主会话不排队）】· 引擎 V2.4.1
 【主题】子会话误带目标却无法恢复；主会话消息仍排队。
 【修改】

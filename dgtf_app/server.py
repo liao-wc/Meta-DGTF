@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.128"
+APP_VERSION = "2.11.129"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -5141,6 +5141,71 @@ def _super_agent_v2_worker(run_id: str, text: str, v2_mode: str = "auto"):
         pass
 
 
+
+_SA_GOAL_RESUME_ALL_LAST = {"t": 0.0, "resumed": 0}
+
+
+def _sa_goal_resume_all_sessions() -> dict:
+    """Platform-side recovery: send /goal resume to every App session.
+
+    The model/tool policy deliberately forbids a child or non-owner from
+    resuming a paused goal; this helper is the platform recovery path.
+    """
+    import time as _t_gr
+    ids = []
+    try:
+        st = _app_state_ensure() or {}
+        main = str(st.get("main_session_id") or "")
+        if main:
+            ids.append(("main", main))
+        for c in (st.get("children") or []):
+            csid = str((c or {}).get("session_id") or "")
+            if csid and csid not in [x[1] for x in ids]:
+                ids.append((str((c or {}).get("name") or "child"), csid))
+    except Exception:
+        pass
+    try:
+        cur = str(_dsh_current_session_id() or "")
+        if cur and cur not in [x[1] for x in ids]:
+            ids.append(("current", cur))
+    except Exception:
+        pass
+    rows = []
+    for name, sid in ids:
+        try:
+            out = _dsh_current_rpc("commands/execute", {
+                "agentId": sid, "line": "/goal resume",
+                "submittedAttachments": []}, timeout=30)
+            res = (out or {}).get("result") or {}
+            text = str(res.get("text") or "")
+            rows.append({"name": name, "session_id": sid,
+                         "kind": str(res.get("kind") or ""),
+                         "text": text[:240],
+                         "resumed": "Goal resumed" in text})
+        except Exception as exc:  # noqa: BLE001
+            rows.append({"name": name, "session_id": sid,
+                         "error": str(exc)[:200], "resumed": False})
+    resumed = len([r for r in rows if r.get("resumed")])
+    _SA_GOAL_RESUME_ALL_LAST.update({"t": _t_gr.time(),
+                                     "resumed": resumed})
+    return {"ok": True, "sessions": len(rows), "resumed": resumed,
+            "rows": rows, "policy": "platform_side_resume_all"}
+
+
+def _sa_goal_resume_all_if_paused() -> dict:
+    import time as _t_gp
+    if _t_gp.time() - float(_SA_GOAL_RESUME_ALL_LAST.get("t") or 0) < 60:
+        return {"ok": True, "skipped": "cooldown"}
+    try:
+        goal = _dsh_current_goal_state() or {}
+    except Exception:
+        goal = {}
+    phase = str(goal.get("phase") or "")
+    if not goal.get("objective") or phase == "active":
+        return {"ok": True, "skipped": "not_paused", "phase": phase}
+    return _sa_goal_resume_all_sessions()
+
+
 def _ensure_goal_active() -> dict:
     """Actively resume a paused/blocked DSH goal before dispatching a task."""
     try:
@@ -6830,6 +6895,10 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
     now = _t.time()
     try:
         _sa_full_access_bootstrap()
+    except Exception:
+        pass
+    try:
+        _sa_goal_resume_all_if_paused()
     except Exception:
         pass
     try:
@@ -13306,6 +13375,11 @@ def _closed_loop_queue_worker_loop():
                         raise RuntimeError("dispatch_deadline")
                     sid = str(child.get("session_id") or "")
                     cname = str(child.get("name") or "")
+                    # 团队任务也必须是完全访问；已有子会话可能早于全权限策略创建。
+                    try:
+                        _sa_apply_full_access(sid, "team_dispatch")
+                    except Exception:
+                        pass
                     try:
                         _dc._post("/api/dsh/app_state/action", {
                             "action": "select", "session_id": sid}, timeout=20)
@@ -19682,6 +19756,14 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_spa:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_spa)}, 500)
+        if p == "/api/super_agent/goal/resume_all":
+            if not self._guard(mutate=True):
+                return
+            try:
+                return self._json(_sa_goal_resume_all_sessions())
+            except Exception as _exc_gra:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_gra)}, 500)
         if p == "/api/super_agent/coordinator/tune":
             if not self._guard(mutate=True):
                 return

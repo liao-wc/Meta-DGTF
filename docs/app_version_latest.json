@@ -1,54 +1,54 @@
 {
  "ok": true,
- "version": "2.11.128",
+ "version": "2.11.129",
  "cache_tags": [
-  "2.11.128-goal-scope-main-noqueue"
+  "2.11.129-team-real-write-goal-autoresume"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.11.128"
+   "detail": "2.11.129"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.11.128-goal-scope-main-noqueue']"
+   "detail": "['2.11.129-team-real-write-goal-autoresume']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.11.128"
+   "detail": "2.11.129"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.11.128"
+   "detail": "2.11.129"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.11.128"
+   "detail": "2.11.129"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.11.128"
+   "detail": "2.11.129"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.11.128"
+   "detail": "2.11.129"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.11.128"
+   "detail": "2.11.129"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.11.128"
+   "detail": "2.11.129"
   }
  ]
 }
