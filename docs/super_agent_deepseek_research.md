@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+89. 团队子会话等待放宽：
+   - _row_deadline 600→900s；
+   - DGTF_TEAM_CHILD_TIMEOUT 默认 300→600s；
+   - 解决高负载下只有1个子会话返回、real_children/sources失败；
+   - 复测 children_done=3，三角度覆盖，fallback=null，sources=3。
+
 88. 长期经验记忆：
    - 新增 dgtf_app/experience.py；
    - 完成/失败 run 写入 experience_journal.jsonl，按 run_id 去重；

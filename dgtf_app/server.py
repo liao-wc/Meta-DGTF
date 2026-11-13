@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.176"
+APP_VERSION = "2.11.177"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -13864,7 +13864,7 @@ def _closed_loop_queue_worker_loop():
                     raise RuntimeError("no_idle_child_session")
                 task_key = task.strip()[:80]
                 # 单行派发硬截止：避免个别 DSH 调用拖住整个队列。
-                _row_deadline = _t.time() + 600
+                _row_deadline = _t.time() + 900
                 pending = []
                 # 服务状态机：先登记所有子会话任务，再并行轮询，避免串行等待。
                 # 自适应扇出：简单任务只派 1 个子会话（降低 DSH 负载与派发延迟），
@@ -13962,9 +13962,9 @@ def _closed_loop_queue_worker_loop():
                         pass
                 try:
                     _child_to = max(60, int(__import__("os").getenv(
-                        "DGTF_TEAM_CHILD_TIMEOUT", "300") or 300))
+                        "DGTF_TEAM_CHILD_TIMEOUT", "600") or 600))
                 except (TypeError, ValueError):
-                    _child_to = 300
+                    _child_to = 600
                 deadline = _t.time() + _child_to
                 while pending and _t.time() < deadline:
                     if _t.time() > _row_deadline:
