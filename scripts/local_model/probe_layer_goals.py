@@ -612,8 +612,10 @@ def main(argv=None) -> int:
     ap.add_argument("--only", default="",
                     help="只跑指定 case（逗号分隔：0,1,both,all）")
     ap.add_argument("--rounds", type=int, default=2, help="每层圈数（默认 2）")
-    ap.add_argument("--timeout", type=float, default=900.0,
-                    help="单个 case 的超时秒数（默认 900）")
+    # ★ 默认 1800s：both/all 两个 case 在并发负载下实测 900-1200s，
+    #   900s 会把跑得慢的合法 case 记成 not_run（实跑 case both：引擎退出码 None=超时）。
+    ap.add_argument("--timeout", type=float, default=1800.0,
+                    help="单个 case 的超时秒数（默认 1800）")
     ap.add_argument("--question", default=None,
                     help="覆盖所有 case 的题面（显式给出时含 case1 专属题面）；"
                          "默认沿用各 case 设计")
