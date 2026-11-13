@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 import run_super_agent_acceptance as base  # noqa: E402
+import _acceptance_gate as gate  # noqa: E402
 
 OUT_DIR = ROOT / "docs"
 
@@ -42,6 +43,15 @@ def _run_one(name, shard_dir, retries=3, retry_wait=10):
         except Exception:
             pass
     for attempt in range(1, retries + 1):
+        # App 重启窗口内先等健康，避免子脚本直接 ABORT（rc=2）。
+        _gate_wait = time.time() + 180
+        while time.time() < _gate_wait:
+            try:
+                if gate.health_once():
+                    break
+            except Exception:
+                pass
+            time.sleep(5)
         p = subprocess.run([sys.executable, "-u", str(SCRIPTS / "run_super_agent_acceptance.py"),
                             "--only", name, "--out", str(out),
                             "--lock-wait", "20"],
