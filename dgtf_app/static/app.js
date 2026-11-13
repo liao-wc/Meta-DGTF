@@ -2105,7 +2105,25 @@ async function openRunningUnifiedConversation(run) {
           finalEl.innerHTML = '<div class="sa-main-reply"><div class="sa-main-body">'
             + esc(String(cur.final)) + "</div>"
             + (_srcTxt ? '<div class="sa-main-sources">汇总来源：' + esc(_srcTxt) + "</div>" : "")
-            + "</div>";
+            + '<div class="sa-main-actions">'
+            + '<button class="pill sa-copy">复制回复</button>'
+            + '<button class="pill sa-toggle-process">查看执行过程</button>'
+            + "</div></div>";
+          var _copy = finalEl.querySelector(".sa-copy");
+          if (_copy) _copy.onclick = function () {
+            try {
+              navigator.clipboard.writeText(String(cur.final));
+              _copy.textContent = "已复制";
+            } catch (_) {}
+          };
+          var _procBtn = finalEl.querySelector(".sa-toggle-process");
+          if (_procBtn) _procBtn.onclick = function () {
+            var _p = document.getElementById(procId);
+            if (!_p) return;
+            _p.style.display = (_p.style.display === "none") ? "" : "none";
+            _procBtn.textContent = (_p.style.display === "none")
+              ? "查看执行过程" : "收起执行过程";
+          };
         }
         if (["done", "error", "timeout", "interrupted", "canceled"].indexOf(String(cur.status || "")) >= 0) {
           if (badge) {
@@ -5512,7 +5530,12 @@ async function startUnifiedSaChat(question) {
   try { if (typeof stopSaDshEmbed === 'function') stopSaDshEmbed(); } catch (_) {}
   try { if (typeof dshCurrent !== 'undefined') dshCurrent = null; } catch (_) {}
   const show = function (html) {
-    if (body) body.innerHTML = html;
+    if (!body) return;
+    if (body.querySelector('.sa-msg.sa-user, .sa-home-turn')) {
+      body.insertAdjacentHTML('beforeend', html);
+    } else {
+      body.innerHTML = html;
+    }
   };
   show('<div class="rl-lane rl-boot"><div class="rl-lane-head">本地 Super Agent · DSH 执行</div>'
     + '<div class="rl-line"><span class="rl-txt">正在通过统一会话执行…</span></div></div>');

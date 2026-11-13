@@ -2919,7 +2919,12 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
 #runlog-body .sa-main-reply{margin:12px 0;padding:14px 16px;background:#fff;color:#000;
   border:1px solid rgba(0,0,0,.12);border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
 #runlog-body .sa-main-label{font-size:10.5px;letter-spacing:.1em;color:#6B7280;margin-bottom:6px}
-#runlog-body .sa-main-body{white-space:pre-wrap;line-height:1.7;font-size:14px;overflow-wrap:anywhere;text-align:center;color:#000}
+#runlog-body .sa-main-body{white-space:pre-wrap;line-height:1.7;font-size:14px;overflow-wrap:anywhere;text-align:left;color:#000}
+#runlog-body .sa-main-sources{margin-top:8px;padding-top:6px;border-top:1px dashed rgba(0,0,0,.12);
+  font-size:11px;color:#6B7280;text-align:left}
+#runlog-body .sa-main-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+#runlog-body .sa-main-actions .pill{font-size:11px;padding:3px 9px}
+#runlog-body .sa-copy{color:#374151}
 
 /* ★ 20261129：DSH 健康状态（App 2.11.29）
    以前 DSH 挂掉时界面上没有任何痕迹，用户只看到「一直转圈」。
