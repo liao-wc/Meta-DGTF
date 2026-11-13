@@ -2056,7 +2056,8 @@ async function openRunningUnifiedConversation(run) {
   try { setDgtfAgentMode(true); } catch (_) {}
   const body = document.getElementById("runlog-body");
   if (!body) return false;
-  body.innerHTML = "";
+  // 保留已有对话轮次：统一视图只追加，不再每次清空历史。
+  if (!body.querySelector(".sa-home-turn")) body.innerHTML = "";
   document.body.classList.remove("stage-empty");
   document.body.classList.add("stage-run");
   const rl = document.getElementById("runlog");
@@ -2097,8 +2098,14 @@ async function openRunningUnifiedConversation(run) {
       if (String(cur.id || "") === rid) {
         if (_meta) _meta.textContent = "统一调度 · " + String(cur.status || "running");
         if (finalEl && cur.final) {
+          var _src = Array.isArray(cur.sources) ? cur.sources : [];
+          var _srcTxt = _src.map(function (s) {
+            return String((s && (s.session_name || s.name || s.session_id)) || "");
+          }).filter(Boolean).slice(0, 6).join(" / ");
           finalEl.innerHTML = '<div class="sa-main-reply"><div class="sa-main-body">'
-            + esc(String(cur.final)) + "</div></div>";
+            + esc(String(cur.final)) + "</div>"
+            + (_srcTxt ? '<div class="sa-main-sources">汇总来源：' + esc(_srcTxt) + "</div>" : "")
+            + "</div>";
         }
         if (["done", "error", "timeout", "interrupted", "canceled"].indexOf(String(cur.status || "")) >= 0) {
           if (badge) {
@@ -12847,14 +12854,23 @@ async function resumeDshCurrentConversation(cid) {
 }
 
 async function submitDshCurrentTask(task, mode) {
-  if (dshConversation) { dshConversation = null; dshConversationId = null; }
-  stopDshConvPoll();
-  /* 单执行链：DSH 本对话与 Super Agent 入口都走治理层。 */
-  const r = await api('/api/dsh/governed', {method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({task: task, mode: mode === 'steer' ? 'steer' : 'now'})});
-  if (!r || !r.ok) throw new Error((r && r.error) || '提交失败');
-  return r;
+  /* 防止重复点击/重复回车把同一条消息提交两次。 */
+  if (window.__saSendingTask) {
+    return {ok: false, code: 'send_in_progress', error: '上一条消息仍在提交'};
+  }
+  window.__saSendingTask = true;
+  try {
+    if (dshConversation) { dshConversation = null; dshConversationId = null; }
+    stopDshConvPoll();
+    /* 单执行链：DSH 本对话与 Super Agent 入口都走治理层。 */
+    const r = await api('/api/dsh/governed', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({task: task, mode: mode === 'steer' ? 'steer' : 'now'})});
+    if (!r || !r.ok) throw new Error((r && r.error) || '提交失败');
+    return r;
+  } finally {
+    window.__saSendingTask = false;
+  }
 }
 
 async function dshDispatchAction(label, task) {

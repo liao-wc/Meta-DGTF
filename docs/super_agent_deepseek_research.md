@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+58. 对话发送与视图显示优化：
+   - 统一视图只追加轮次，不再每次清空 runlog-body；
+   - 主会话发送增加 __saSendingTask 防重复锁；
+   - 最终回复下方显示“汇总来源：子1/子2...”；
+   - 参考官方 Super-Agent：单一对话入口 + 子会话隐藏 + 结果回原对话；
+   - 浏览器验收：turn2.preserved turns=3/replies=2 PASS，screenshot PASS。
+
 57. DSH恢复时活跃团队任务重排：
    - recover_team_queue 不再一律 failed；
    - 心跳/开始时间在180s内的活跃任务 → pending + retry_count+1；
