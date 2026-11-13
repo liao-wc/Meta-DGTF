@@ -123,10 +123,16 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 来源 actor 可白名单限制；
    - webhook Source 生成 Ticket + Mandate，进入统一 Outbox；
    - 验收覆盖错误 secret(401)、actor 拒绝(403)、正常 Ticket。
+14. UI 契约自动化：
+   - scripts/super_agent_ui_contract_check.py；
+   - 校验关键 DOM id、重复 id、配置页执行控件已移除、配置视图隐藏；
+   - 校验 app.js 关键函数、CSS 关键类、头部恢复规则；
+   - 校验 health/status/tickets/mandates/metrics/outbox/channels/sources 接口；
+   - 当前全部 PASS。
 
 ## 四、仍缺的能力
 
 - 飞书/GitHub 特定 Source 的出站 API（当前是入站 webhook + 通用 Outbox）；
 - DSH 会话内部 shell/subagent 后台任务的独立 30 分钟生命周期（当前限制在本地 worker 层）；
 - Worker 目录隔离与命令沙箱的细粒度策略；
-- 浏览器端完整点击回归。
+- 真实浏览器点击回归（当前用静态 UI 契约 + API 验收替代）。

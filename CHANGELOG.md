@@ -1,3 +1,10 @@
+【App 2.11.86（2026-11-13，PATCH · Super Agent UI契约自动化）】· 引擎 V2.4.1
+【主题】缺少 UI 回归，关键 DOM/配置清理/接口契约容易回退。
+【修改】
+  - 新增 UI 契约脚本；
+  - 校验关键DOM/重复id/配置页控件/视图隐藏/JS/CSS/头部规则/8个API。
+【验证】ui contract 全 PASS；runtime/source 验收继续通过。
+
 【App 2.11.85（2026-11-13，PATCH · 外部Source webhook接入）】· 引擎 V2.4.1
 【主题】缺少外部 Source 入站与授权接入。
 【修改】
