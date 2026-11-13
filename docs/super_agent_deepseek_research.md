@@ -98,10 +98,16 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 120 秒无进展判定卡死，watchdog 取消并恢复；
    - 超过 1800 秒终止 DSH 会话并返回超时报告；
    - health 暴露 max_wall_s/stall_s/max_concurrent。
+10. 显式 Mandate/授权：
+   - 每个 Ticket 生成 mandate：actor/source/scope/reason/expires_at；
+   - 允许 source：app/ui/dsh_current/dsh/api，其他 source 拒绝；
+   - 危险动作（删除整个项目/格式化磁盘等）需 confirm_danger；
+   - mandates 持久化到 total_store，提供 /api/super_agent/mandates 与 /api/super_agent/policy；
+   - 运行验收覆盖 source 拒绝与危险动作拒绝。
 
 ## 四、仍缺的能力
 
-- 显式 Mandate/授权模型（谁能触发、允许做什么）；
 - 外部渠道投递（当前回执写入总存储，不接飞书/GitHub）；
 - DSH 会话内部 shell/subagent 后台任务的独立 30 分钟生命周期（当前限制在本地 worker 层）；
-- Worker 目录隔离与命令沙箱的细粒度策略。
+- Worker 目录隔离与命令沙箱的细粒度策略；
+- 浏览器端完整点击回归。

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.81"
+APP_VERSION = "2.11.82"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4911,12 +4911,55 @@ def _sa_quick_answer(text: str) -> str:
     return ""
 
 
+_SA_ALLOWED_SOURCES = {"app", "ui", "dsh_current", "dsh", "api"}
+_SA_DANGEROUS_PATTERNS = (
+    "删除整个项目", "格式化磁盘", "清空总存储", "删除所有会话",
+    "rm -rf /", "format c:", "drop database")
+
+
+def _super_agent_authorize(payload: dict, text: str) -> dict:
+    """Minimal Mandate gate: who may start work and what needs confirmation."""
+    import time as _t
+    import uuid as _uuid
+    payload = payload or {}
+    source = str(payload.get("source") or "app").strip().lower() or "app"
+    actor = str(payload.get("actor") or "app-operator").strip() or "app-operator"
+    if source not in _SA_ALLOWED_SOURCES:
+        return {"ok": False, "error": "unauthorized_source",
+                "denied": {"source": source, "actor": actor,
+                           "reason": "source_not_allowed"}}
+    dangerous = any(p in str(text or "") for p in _SA_DANGEROUS_PATTERNS)
+    if dangerous and not (payload.get("confirm_danger") is True
+                          or payload.get("allow_dangerous") is True):
+        return {"ok": False,
+                "error": "dangerous_action_requires_confirmation",
+                "denied": {"source": source, "actor": actor,
+                           "reason": "dangerous_action"}}
+    now = _t.time()
+    mandate = {
+        "mandate_id": "mandate-" + _uuid.uuid4().hex[:10],
+        "ticket_id": "",
+        "actor": actor,
+        "source": source,
+        "scope": "workspace",
+        "reason": str(payload.get("reason") or "user_request")[:200],
+        "created": now,
+        "expires_at": now + 3600.0,
+        "status": "active",
+        "dangerous": dangerous,
+    }
+    return {"ok": True, "mandate": mandate}
+
+
 def _super_agent_unified_run(payload: dict) -> dict:
     import time as _time
     import uuid as _uuid
     text = str((payload or {}).get("task") or "").strip()
     if not text:
         return {"ok": False, "error": "task_required"}
+    _auth = _super_agent_authorize(payload or {}, text)
+    if not _auth.get("ok"):
+        return _auth
     mode = str((payload or {}).get("mode") or "auto").strip().lower()
     if mode not in ("auto", "local", "dsh", "team", "v2"):
         mode = "auto"
@@ -4938,6 +4981,14 @@ def _super_agent_unified_run(payload: dict) -> dict:
            "mode": mode, "created": _time.time(),
            "attempt": 1, "max_attempts": 2,
            "ticket_stage": "routing", "owner": "router"}
+    try:
+        _mandate = dict(_auth.get("mandate") or {})
+        _mandate["ticket_id"] = str(run.get("id") or "")
+        run["mandate"] = _mandate
+        from dgtf_app import total_store as _ts_m
+        _ts_m.mandate_create(_mandate)
+    except Exception:
+        pass
     if action:
         run.update({"kind": "app_action", "status": "done",
                     "action": action,
@@ -16013,6 +16064,27 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_status:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_status)}, 500)
+        if p == "/api/super_agent/mandates":
+            try:
+                from dgtf_app import total_store as _ts
+                try:
+                    _mlim = int((q.get("limit") or ["20"])[0] or 20)
+                except (TypeError, ValueError):
+                    _mlim = 20
+                return self._json({"ok": True,
+                                   "mandates": _ts.mandates_list(_mlim)})
+            except Exception as _exc_md:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_md)}, 500)
+        if p == "/api/super_agent/policy":
+            return self._json({
+                "ok": True,
+                "allowed_sources": sorted(_SA_ALLOWED_SOURCES),
+                "dangerous_patterns": list(_SA_DANGEROUS_PATTERNS),
+                "dangerous_requires_confirmation": True,
+                "default_scope": "workspace",
+                "mandate_ttl_s": 3600,
+            })
         if p == "/api/super_agent/metrics":
             try:
                 from dgtf_app import total_store as _ts

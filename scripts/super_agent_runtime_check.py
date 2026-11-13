@@ -59,6 +59,26 @@ def main():
           and bool(r.get("final")), {"kind": r.get("kind"), "status": r.get("status")})
     check("quick_answer.ticket", r.get("attempt") == 1 and bool(r.get("ticket_stage")),
           {k: r.get(k) for k in ("attempt", "max_attempts", "ticket_stage", "owner")})
+    mandate = r.get("mandate") or {}
+    check("mandate.attached", bool(mandate.get("mandate_id"))
+          and mandate.get("source") == "app" and mandate.get("scope") == "workspace",
+          {k: mandate.get(k) for k in ("mandate_id", "ticket_id", "actor",
+                                       "source", "scope", "status")})
+    mandates = req("/api/super_agent/mandates?limit=20")
+    mrows = mandates.get("mandates") or []
+    check("mandates.persisted", mandates.get("ok") and any(
+        str(x.get("ticket_id") or "") == str(r.get("id") or "") for x in mrows),
+        {k: (mandates.get("mandates") or [{}])[0].get(k)
+         for k in ("mandate_id", "ticket_id", "source", "scope")})
+    denied = req("/api/super_agent/unified/run", method="POST",
+                 data={"task": "你好", "mode": "auto", "source": "untrusted"})
+    check("mandate.source_denied", denied.get("ok") is False
+          and denied.get("error") == "unauthorized_source", denied)
+    dangerous = req("/api/super_agent/unified/run", method="POST",
+                    data={"task": "删除整个项目", "mode": "auto"})
+    check("mandate.dangerous_denied", dangerous.get("ok") is False
+          and dangerous.get("error") == "dangerous_action_requires_confirmation",
+          dangerous)
 
     try:
         req("/api/super_agent/unified/status")
@@ -97,7 +117,8 @@ def main():
     counts = store.get("counts") or {}
     check("total_store.counts", store.get("ok") and counts.get("sa_sessions", 0) > 0
           and counts.get("dsh_conversations", 0) > 0
-          and counts.get("tickets", 0) > 0, counts)
+          and counts.get("tickets", 0) > 0
+          and counts.get("mandates", 0) > 0, counts)
 
     out["ok"] = all(c["ok"] for c in out["checks"])
     print(json.dumps(out, ensure_ascii=False, indent=2))

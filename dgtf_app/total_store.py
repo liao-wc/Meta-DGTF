@@ -49,6 +49,10 @@ def _db():
                  "created REAL, updated REAL, final TEXT, last_error TEXT, "
                  "started_at REAL, finished_at REAL, duration_s REAL, "
                  "data TEXT NOT NULL)")
+    conn.execute("CREATE TABLE IF NOT EXISTS mandates ("
+                 "mandate_id TEXT PRIMARY KEY, ticket_id TEXT, actor TEXT, "
+                 "source TEXT, scope TEXT, reason TEXT, created REAL, "
+                 "expires_at REAL, status TEXT, data TEXT NOT NULL)")
     conn.execute("CREATE TABLE IF NOT EXISTS outbox ("
                  "id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id TEXT, "
                  "kind TEXT, payload TEXT NOT NULL, status TEXT NOT NULL, "
@@ -159,6 +163,48 @@ def _sync_app(conn, now):
 
 
 _TERMINAL = ("done", "error", "timeout", "interrupted", "canceled")
+
+
+def mandate_create(mandate: dict) -> bool:
+    """Persist one authorization mandate for a ticket."""
+    if not isinstance(mandate, dict) or not mandate.get("mandate_id"):
+        return False
+    try:
+        conn = _db()
+        conn.execute(
+            "INSERT OR REPLACE INTO mandates("
+            "mandate_id, ticket_id, actor, source, scope, reason, created, "
+            "expires_at, status, data) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            (str(mandate.get("mandate_id") or ""),
+             str(mandate.get("ticket_id") or ""),
+             str(mandate.get("actor") or ""),
+             str(mandate.get("source") or ""),
+             str(mandate.get("scope") or ""),
+             str(mandate.get("reason") or ""),
+             float(mandate.get("created") or time.time()),
+             float(mandate.get("expires_at") or 0),
+             str(mandate.get("status") or "active"),
+             json.dumps(mandate, ensure_ascii=False)))
+        conn.commit()
+        conn.close()
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def mandates_list(limit: int = 20) -> list:
+    limit = max(1, min(200, int(limit or 20)))
+    conn = _db()
+    try:
+        rows = conn.execute(
+            "SELECT mandate_id, ticket_id, actor, source, scope, reason, "
+            "created, expires_at, status FROM mandates "
+            "ORDER BY created DESC LIMIT ?", (limit,)).fetchall()
+        keys = ("mandate_id", "ticket_id", "actor", "source", "scope",
+                "reason", "created", "expires_at", "status")
+        return [dict(zip(keys, r)) for r in rows]
+    finally:
+        conn.close()
 
 
 def ticket_upsert(run: dict) -> bool:
@@ -491,11 +537,11 @@ def status(auto: bool = True) -> dict:
             threading.Thread(target=_run, daemon=True).start()
     conn = None
     counts = {"sa_sessions": 0, "dsh_conversations": 0, "app_records": 0,
-              "tickets": 0, "outbox_pending": 0}
+              "tickets": 0, "mandates": 0, "outbox_pending": 0}
     try:
         conn = _db()
         for table in ("sa_sessions", "dsh_conversations", "app_records",
-                      "tickets"):
+                      "tickets", "mandates"):
             try:
                 counts[table] = int(conn.execute(
                     "SELECT COUNT(*) FROM " + table).fetchone()[0])

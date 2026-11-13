@@ -1,3 +1,13 @@
+【App 2.11.82（2026-11-13，PATCH · 显式Mandate授权模型）】· 引擎 V2.4.1
+【主题】缺少“谁能触发、允许做什么”的显式授权记录与门禁。
+【修改】
+  - Ticket 生成 mandate（actor/source/scope/reason/expires_at）；
+  - 非法 source 拒绝，危险动作需确认；
+  - mandates 持久化到 total_store；
+  - 新增 mandates/policy 接口；
+  - 验收覆盖 source 与危险动作拒绝。
+【验证】runtime check 全 PASS；mandate source=app scope=workspace；untrusted 拒绝；危险动作拒绝；mandates=1。
+
 【App 2.11.81（2026-11-13，PATCH · 本地任务30分钟生命周期）】· 引擎 V2.4.1
 【主题】本地执行没有统一30分钟生命周期与超时报告。
 【修改】
