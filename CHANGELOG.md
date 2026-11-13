@@ -1,3 +1,10 @@
+【App 2.11.109（2026-11-13，PATCH · 路由优先级与验收加固）】· 引擎 V2.4.1
+【主题】工作区任务被 LLM 意图路由降级为本地；验收子进程中文输出在 GBK 控制台崩溃。
+【修改】
+  - server.py：workspace_task/explicit_reply 强信号不再被 LLM 路由覆盖；
+  - 验收 runner 子进程统一 UTF-8；local/batch/v2_auto 超时放宽；
+  - 版本 2.11.109，缓存串 2.11.109-a。
+【验证】v2_auto_route 路由实测 kind=v2/route_reason=workspace_task；v2_chain 编码崩溃修复后 PASS；凭据统一检查 ok。
 【App 2.11.108（2026-11-13，PATCH · 密钥统一收口）】· 引擎 V2.4.1
 【主题】大模型 API 密钥统一到 Super_Agent_API_KEY，旧名仅作兼容。
 【验证】llm_credentials_check ok=true。

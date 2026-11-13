@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.108"
+APP_VERSION = "2.11.109"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -5200,8 +5200,14 @@ def _super_agent_route_unified(text: str, payload: dict = None,
         else:
             llm = _sa_route_llm(q)
             _SA_ROUTE_CACHE[ck] = {"at": _t.time(), "val": llm}
-        if llm.get("ok") and str(llm.get("executor") or "") in (
-                "local", "team", "v2"):
+        # 强确定性信号（工作区/显式“只回复”类）不被 LLM 意图路由覆盖，
+        # 否则「读取文件/统计」这类任务会被误降级到本地对话，v2 主链不执行。
+        _plan_src = str(plan.get("source") or "")
+        _plan_reason = str(plan.get("reason") or "")
+        _strong_signal = (_plan_src == "heuristic"
+                          and _plan_reason in ("workspace_task", "explicit_reply"))
+        if (llm.get("ok") and not _strong_signal
+                and str(llm.get("executor") or "") in ("local", "team", "v2")):
             mode = str(llm.get("executor"))
             source = "llm"
             reason = "llm:" + str(llm.get("reason") or "")[:160]

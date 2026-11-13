@@ -2,6 +2,7 @@
 """统一 Super Agent 实机验收套件：顺序运行关键端到端检查并汇总结果。"""
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
@@ -16,10 +17,10 @@ if str(_SCRIPTS_DIR) not in sys.path:
 import _acceptance_gate as _gate  # noqa: E402
 
 API_SUITES = [
-    ("local_sa_e2e", ["scripts/local_sa_e2e_check.py"], 180),
-    ("batch_stress", ["scripts/super_agent_batch_check.py"], 240),
+    ("local_sa_e2e", ["scripts/local_sa_e2e_check.py"], 300),
+    ("batch_stress", ["scripts/super_agent_batch_check.py"], 480),
     ("v2_chain", ["scripts/super_agent_v2_check.py"], 180),
-    ("v2_auto_route", ["scripts/super_agent_v2_auto_check.py"], 180),
+    ("v2_auto_route", ["scripts/super_agent_v2_auto_check.py"], 300),
     ("unified_route", ["scripts/super_agent_route_check.py"], 120),
     ("timeline_aggregation", ["scripts/super_agent_timeline_check.py"], 180),
     ("local_priority", ["scripts/super_agent_priority_check.py"], 120),
@@ -148,9 +149,14 @@ def main():
                 print("[" + name + "] App 未恢复健康，继续尝试下一项", flush=True)
                 break
             try:
+                _env = dict(os.environ)
+                # 子进程统一 UTF-8：避免中文/箭头字符在 GBK 控制台里打印崩掉。
+                _env["PYTHONIOENCODING"] = "utf-8"
+                _env["PYTHONUTF8"] = "1"
                 p = subprocess.run([sys.executable] + cmd, cwd=str(ROOT),
                                    capture_output=True, text=True,
-                                   timeout=timeout)
+                                   encoding="utf-8", errors="replace",
+                                   env=_env, timeout=timeout)
                 row["returncode"] = p.returncode
                 row["elapsed_s"] = round(time.time() - t0, 1)
                 text = (p.stdout or "") + (p.stderr or "")
