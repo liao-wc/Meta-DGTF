@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+PROGRESS = ROOT / "dgtf_memory" / "full_check_progress.jsonl"
 SCRIPTS = [
     ("ui_contract", "super_agent_ui_contract_check.py", 120),
     ("router", "super_agent_router_check.py", 120),
@@ -85,8 +86,19 @@ def _run_all():
                             "error": "missing_script", "elapsed_s": 0})
             continue
         try:
+            def _progress(evt, **extra):
+                try:
+                    import time as _pt
+                    rec = {"ts": _pt.time(), "suite": name, "event": evt,
+                           **extra}
+                    with PROGRESS.open("a", encoding="utf-8") as _pf:
+                        _pf.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                except Exception:
+                    pass
+            _progress("start")
             _app_ready(120)
             proc, tail, ok = _run_script(path, timeout)
+            _progress("end", ok=bool(ok), rc=proc.returncode)
             _transient = any(x in (proc.stdout or "") + (proc.stderr or "")
                              for x in ("ConnectionResetError", "10054",
                                        "10061", "URLError",
