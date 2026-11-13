@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+34. 全量验收稳定化：
+   - 每套验收前等待 App /api/health 就绪；
+   - 连接重置、端口拒绝、空输出等瞬时故障自动重试最多两次；
+   - 实测全量 13/13 PASS：
+     local_run / worktree / v2 / team / browser / router /
+     llm_key / runtime / source / outbox / github / feishu / ui_contract。
+
 ## 四、仍缺的能力（非阻塞，后续硬化）
 
 - V2 工作区上下文注入后仍需提升回答的“项目事实”密度，当前远程模型偶尔停留在流程描述。

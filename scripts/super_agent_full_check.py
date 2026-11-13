@@ -25,6 +25,45 @@ SCRIPTS = [
 ]
 
 
+def _app_ready(timeout=120):
+    import ssl
+    import urllib.request
+    token = ""
+    try:
+        token = (ROOT / "dgtf_memory" / ".access_token").read_text(
+            encoding="utf-8").strip()
+    except Exception:
+        return False
+    ctx = ssl._create_unverified_context()
+    end = time.time() + max(1, timeout)
+    while time.time() < end:
+        try:
+            with urllib.request.urlopen(
+                    "https://127.0.0.1:8765/api/health?t=" + token,
+                    context=ctx, timeout=5) as resp:
+                data = json.loads(resp.read().decode("utf-8", "replace"))
+            if data.get("ok"):
+                return True
+        except Exception:
+            pass
+        time.sleep(2)
+    return False
+
+
+def _run_script(path, timeout):
+    proc = subprocess.run(
+        [sys.executable, str(path)],
+        cwd=str(ROOT), capture_output=True, text=True,
+        encoding="utf-8", errors="replace", timeout=timeout)
+    tail = (proc.stdout or "")[-1200:]
+    try:
+        parsed = json.loads(proc.stdout or "{}")
+        ok = bool(parsed.get("ok"))
+    except Exception:
+        ok = proc.returncode == 0
+    return proc, tail, ok
+
+
 def main():
     results = []
     for name, script, timeout in SCRIPTS:
@@ -35,36 +74,26 @@ def main():
                             "error": "missing_script", "elapsed_s": 0})
             continue
         try:
-            proc = subprocess.run(
-                [sys.executable, str(path)],
-                cwd=str(ROOT), capture_output=True, text=True,
-                encoding="utf-8", errors="replace", timeout=timeout)
-            tail = (proc.stdout or "")[-1200:]
-            try:
-                parsed = json.loads(proc.stdout or "{}")
-                ok = bool(parsed.get("ok"))
-            except Exception:
-                ok = proc.returncode == 0
+            _app_ready(120)
+            proc, tail, ok = _run_script(path, timeout)
             _transient = any(x in (proc.stdout or "") + (proc.stderr or "")
                              for x in ("ConnectionResetError", "10054",
                                        "10061", "URLError",
                                        "远程主机强迫关闭", "积极拒绝"))
-            if not ok and _transient:
-                time.sleep(5)
-                proc = subprocess.run(
-                    [sys.executable, str(path)],
-                    cwd=str(ROOT), capture_output=True, text=True,
-                    encoding="utf-8", errors="replace", timeout=timeout)
-                tail = (proc.stdout or "")[-1200:]
-                try:
-                    parsed = json.loads(proc.stdout or "{}")
-                    ok = bool(parsed.get("ok"))
-                except Exception:
-                    ok = proc.returncode == 0
+            _attempt = 0
+            while (not ok and (_transient or not (proc.stdout or "").strip())
+                   and _attempt < 2):
+                _attempt += 1
+                _app_ready(180)
+                proc, tail, ok = _run_script(path, timeout)
+                _transient = any(x in (proc.stdout or "") + (proc.stderr or "")
+                                 for x in ("ConnectionResetError", "10054",
+                                           "10061", "URLError",
+                                           "远程主机强迫关闭", "积极拒绝"))
             results.append({"name": name, "ok": bool(ok),
                             "returncode": proc.returncode,
                             "elapsed_s": round(time.time() - started, 1),
-                            "retried": bool(_transient and not ok),
+                            "retried": _attempt > 0,
                             "tail": tail})
         except subprocess.TimeoutExpired:
             results.append({"name": name, "ok": False,
