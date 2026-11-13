@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.72"
+APP_VERSION = "2.11.73"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -15480,7 +15480,7 @@ class Handler(BaseHTTPRequestHandler):
                 _before = 0
             _ekey = ("dsh_events", _since, _evlim, bool(_full), _before)
             try:
-                _ttl = 0.2 if _full else 1.0
+                _ttl = 3.0 if _full else 1.0
                 _ev = dict(_perf_cached(
                     _ekey, _ttl,
                     lambda: (_dsh_current_events_full(_since, _evlim, _before)

@@ -128,7 +128,7 @@ async function api(path, opts) {
      会先撞前端超时，用户看到「读取超时」而不是真实原因）。 */
   const _timeoutMs = (opts && opts.timeout_ms) ? Number(opts.timeout_ms)
     : (_agentRun ? 300000
-      : ((_slowRead || _dashboardRead) ? 15000 : (_libraryRead ? 60000 : 30000)));
+      : ((_slowRead || _dashboardRead) ? 60000 : (_libraryRead ? 60000 : 30000)));
   const _ctrl = new AbortController();
   const _timer = setTimeout(function () { _ctrl.abort(); }, _timeoutMs);
   if (!opts.signal) opts = Object.assign({}, opts, { signal: _ctrl.signal });

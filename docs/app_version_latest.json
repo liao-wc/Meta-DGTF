@@ -1,54 +1,54 @@
 {
  "ok": true,
- "version": "2.11.72",
+ "version": "2.11.73",
  "cache_tags": [
-  "2.11.72-click-running"
+  "2.11.73-dsh-read"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.11.72"
+   "detail": "2.11.73"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.11.72-click-running']"
+   "detail": "['2.11.73-dsh-read']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.11.72"
+   "detail": "2.11.73"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.11.72"
+   "detail": "2.11.73"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.11.72"
+   "detail": "2.11.73"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.11.72"
+   "detail": "2.11.73"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.11.72"
+   "detail": "2.11.73"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.11.72"
+   "detail": "2.11.73"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.11.72"
+   "detail": "2.11.73"
   }
  ]
 }
