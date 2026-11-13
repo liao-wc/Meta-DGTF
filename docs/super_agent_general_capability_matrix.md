@@ -31,3 +31,10 @@
 
 - 作为“通用任务代理”，Super Agent 已具备：统一路由（执行类任务直达 V2 主链）、工具调用、复杂任务、团队并行、自愈恢复、App 接管，并有 11/11 验收矩阵与 10 套件验收证据。
 - 作为“通用 AGI”，**尚缺标准化评测集与长时任务证据**；建议把评测脚本与长时任务纳入下一阶段门禁，而不是只靠隔离矩阵的 11 个用例。
+
+## 量化补充（2026-11-13）
+
+- MMLU 抽样评测：50 题（57 学科 dev 集抽样）→ 42/50，accuracy 0.84，38.9s（docs/super_agent_mmlu_eval_latest.json）。
+- 通用任务评测：5/5，accuracy 1.0（math/code/file_tool/planning/writing，统一 Super-Agent KEY）。
+- unified_control 单套件 PASS（946.9s）：App 接管、本地执行、团队并行、heal、stream_recovery、未完成任务恢复。
+

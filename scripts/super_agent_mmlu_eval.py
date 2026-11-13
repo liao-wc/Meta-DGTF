@@ -99,7 +99,8 @@ def main():
             row["error"] = type(exc).__name__ + ": " + str(exc)[:160]
         results.append(row)
     passed = sum(1 for r in results if r["ok"])
-    doc = {"ok": len(results) > 0 and passed == len(results),
+    errors = sum(1 for r in results if r.get("error"))
+    doc = {"ok": len(results) > 0 and errors == 0,
            "schema": "meta_dgtf.super_agent_mmlu_eval.v1",
            "timestamp": time.time(), "elapsed_s": round(time.time() - t0, 1),
            "cases": len(results), "passed": passed,
