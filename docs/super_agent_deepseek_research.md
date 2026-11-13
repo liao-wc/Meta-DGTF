@@ -367,6 +367,16 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+68. 按 run_id 轮询 + 团队来源确认：
+   - 统一视图轮询 /unified/status?run_id=<当前轮>，不再被其他并发 run 覆盖；
+   - 团队来源任务验证：
+     children_done=1
+     sources=[子70/session-be3...]
+     fallback=null
+     answer=团队来源确认通过
+   - 前端“汇总来源/子会话数”现可读取真实数据；
+   - 浏览器验收 PASS。
+
 67. 团队来源进入统一视图：
    - 团队成功行保存 sources（子会话名/ID）；
    - unified/status 团队分支返回 sources / children_done；

@@ -2111,7 +2111,7 @@ async function openRunningUnifiedConversation(run) {
         return true;
       });
       _saRenderDshStyleTimeline(evs, procId);
-      const sr = await api("/api/super_agent/unified/status");
+      const sr = await api("/api/super_agent/unified/status?run_id=" + encodeURIComponent(rid));
       const cur = (sr && sr.latest) || {};
       if (String(cur.id || "") === rid) {
         if (_meta) _meta.textContent = "统一调度 · " + String(cur.status || "running");
