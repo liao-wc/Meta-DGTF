@@ -203,9 +203,10 @@ def credential_status() -> dict:
         base = _lc.base_url()
         source = _lc.key_source()
     except Exception:
-        key = env.get("DGTF_API_KEY", "")
+        key = env.get("Super_Agent_API_KEY") or env.get("DGTF_API_KEY", "")
         base = env.get("DGTF_BASE_URL", "https://api.deepseek.com/v1")
-        source = "DGTF_API_KEY" if key else ""
+        source = ("Super_Agent_API_KEY" if env.get("Super_Agent_API_KEY")
+                  else ("DGTF_API_KEY" if key else ""))
     return {
         "api_key": bool(key),
         "api_key_env": source,
@@ -232,7 +233,7 @@ def current_balance() -> float | None:
         key = _lc.api_key()
     except Exception:
         base = env.get("DGTF_BASE_URL", "https://api.deepseek.com/v1")
-        key = env.get("DGTF_API_KEY", "")
+        key = env.get("Super_Agent_API_KEY") or env.get("DGTF_API_KEY", "")
     base = str(base).rstrip("/")
     try:
         req = urllib.request.Request(

@@ -2,7 +2,7 @@
 """AI 双评自动消费：App 运行期间定期评审新产物，写入 App 外部验证库。
 
 密钥来自 .env / 环境变量：
-  DGTF_API_KEY + DGTF_BASE_URL -> DSH/DeepSeek
+  Super_Agent_API_KEY（旧名 DGTF_API_KEY 兼容）+ DGTF_BASE_URL -> DSH/DeepSeek
   Qwen_API_key / QWEN_API_KEY + QWEN_BASE_URL -> Qwen
 """
 from __future__ import annotations

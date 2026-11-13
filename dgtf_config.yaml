@@ -1197,7 +1197,7 @@ auto:
 #   ④ 代码 DEFAULT_CONFIG
 #
 # 【环境变量优先级（高于 api 段）】
-#   DGTF_API_KEY        > OPENAI_API_KEY    > api.key
+#   Super_Agent_API_KEY > DGTF_API_KEY      > OPENAI_API_KEY > api.key
 #   DGTF_BASE_URL       > api.base_url
 #   DGTF_MODEL          > api.default_model
 #   DGTF_REASONER_MODEL > api.reasoner_model
@@ -1270,10 +1270,11 @@ claim_gap:
 api:
   # 【建议】留空，用环境变量。
   #   避免 API Key 进版本库。
-  #   设置方法：export DGTF_API_KEY="sk-xxx"
+  #   设置方法：在 .env 或环境变量设置 Super_Agent_API_KEY="sk-xxx"
+#   （旧名 DGTF_API_KEY 仅作兼容读取，镜像由 dgtf_app/llm_credentials.py 统一处理）
   #           或写 .env 文件（代码会自动 load_dotenv）
   #
-  # 【优先级】DGTF_API_KEY > OPENAI_API_KEY > 本字段
+  # 【优先级】Super_Agent_API_KEY > DGTF_API_KEY > OPENAI_API_KEY > 本字段
   key: ""
 
   # 【建议】保持默认 DeepSeek。
@@ -2181,7 +2182,7 @@ web_search:
   # deepseek（默认；官方 /v1/tools/search 检索 + /v1/tools/fetch 抓取）
   # | tavily（可选旧后端）| snapshot（读快照，零调用）
   backend: "deepseek"
-  api_key_env: "DGTF_API_KEY"
+  api_key_env: "Super_Agent_API_KEY"
 
   # 【用途】单次请求超时（秒）/ 重试次数 / 线性退避基数（秒）。
   timeout_seconds: 30

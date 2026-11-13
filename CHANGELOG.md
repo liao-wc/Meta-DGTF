@@ -1,3 +1,7 @@
+【App 2.11.108（2026-11-13，PATCH · 密钥统一收口）】· 引擎 V2.4.1
+【主题】大模型 API 密钥统一到 Super_Agent_API_KEY，旧名仅作兼容。
+【验证】llm_credentials_check ok=true。
+
 【V2.4.1（2026-11-08，引擎 PATCH · 全设计链路）】· 生产入口 Meta-DGTF-V2.4.1.py
 【主题】LayerScheduler 全模式启用；traversal ascend/descend/dialectic executable；输出调度 hybrid；early_solve 与 min_rounds_judgeable 默认开启。
 【定位】完整发布段落见本文件「【V2.4.1（2026-11-08，引擎 PATCH · 全设计链路）】」原文；此处为发布门禁索引摘要，内容不重复计权。
