@@ -1,3 +1,7 @@
+【App 2.11.110（2026-11-13，PATCH · 执行类关键词直达 V2 主链）】· 引擎 V2.4.1
+【主题】执行类任务路由依赖本地模型分类，同一任务会在 local/v2 间漂移，V2 主链时跑时不跑。
+【修改】_unified_route_plan 增加执行类关键词直判 v2（检查/修复/运行/读取/文件/统计/分析/代码/项目/部署/测试/日志/配置/调研）；版本 2.11.110，缓存串 2.11.110-a。
+【验证】unified_route FAIL(default_local)→PASS(0.5s)；v2_chain、v2_auto_route PASS；路由实测 4 例符合预期。
 【App 2.11.109（2026-11-13，PATCH · 路由优先级与验收加固）】· 引擎 V2.4.1
 【主题】工作区任务被 LLM 意图路由降级为本地；验收子进程中文输出在 GBK 控制台崩溃。
 【修改】
@@ -13,6 +17,16 @@
 【主题】LayerScheduler 全模式启用；traversal ascend/descend/dialectic executable；输出调度 hybrid；early_solve 与 min_rounds_judgeable 默认开启。
 【定位】完整发布段落见本文件「【V2.4.1（2026-11-08，引擎 PATCH · 全设计链路）】」原文；此处为发布门禁索引摘要，内容不重复计权。
 【验证】fast_gate 31/31 PASS、文件完整性 bad=0、App 全检查 PASS。
+
+【App 2.11.111（2026-11-13，PATCH · V2证据型回答与浏览器/worktree稳定性）】· 引擎 V2.4.1
+【主题】V2答案缺少项目事实；浏览器验收受确认弹窗/历史对话影响；Windows patch CRLF损坏。
+【修改】
+  - V2未命中事实时走工作区证据+证据型重答；
+  - 新增v2.grounded验收；
+  - 浏览器自动接受真实运行确认弹窗，兼容已有对话；
+  - patch统一LF并兼容旧CRLF补丁；
+  - 全量脚本瞬时连接故障重试。
+【验证】key/v2/team/worktree/browser/source专项PASS；v2 llm_source=workspace_evidence；worktree apply PASS。
 
 【App 2.11.107（2026-11-13，PATCH · 统一Super Agent KEY与V2团队闭环）】· 引擎 V2.4.1
 【主题】大模型API服务多处各自读取旧KEY；V2/团队缺少真实执行验收。

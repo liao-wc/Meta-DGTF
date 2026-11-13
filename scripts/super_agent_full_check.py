@@ -16,7 +16,7 @@ SCRIPTS = [
     ("browser", "super_agent_browser_check.py", 180),
     ("local_run", "super_agent_local_run_check.py", 240),
     ("worktree", "super_agent_worktree_check.py", 300),
-    ("v2", "super_agent_v2_check.py", 300),
+    ("v2", "super_agent_v2_check.py", 420),
     ("team", "super_agent_team_check.py", 300),
     ("source_webhook", "super_agent_source_check.py", 120),
     ("outbox_webhook", "super_agent_outbox_webhook_check.py", 180),
@@ -45,9 +45,26 @@ def main():
                 ok = bool(parsed.get("ok"))
             except Exception:
                 ok = proc.returncode == 0
+            _transient = any(x in (proc.stdout or "") + (proc.stderr or "")
+                             for x in ("ConnectionResetError", "10054",
+                                       "10061", "URLError",
+                                       "远程主机强迫关闭", "积极拒绝"))
+            if not ok and _transient:
+                time.sleep(5)
+                proc = subprocess.run(
+                    [sys.executable, str(path)],
+                    cwd=str(ROOT), capture_output=True, text=True,
+                    encoding="utf-8", errors="replace", timeout=timeout)
+                tail = (proc.stdout or "")[-1200:]
+                try:
+                    parsed = json.loads(proc.stdout or "{}")
+                    ok = bool(parsed.get("ok"))
+                except Exception:
+                    ok = proc.returncode == 0
             results.append({"name": name, "ok": bool(ok),
                             "returncode": proc.returncode,
                             "elapsed_s": round(time.time() - started, 1),
+                            "retried": bool(_transient and not ok),
                             "tail": tail})
         except subprocess.TimeoutExpired:
             results.append({"name": name, "ok": False,

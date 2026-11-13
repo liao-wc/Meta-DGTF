@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.109"
+APP_VERSION = "2.11.111"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4669,6 +4669,12 @@ def _unified_route_plan(text: str) -> dict:
             "修复", "统计", "分析", "创建", "删除", "修改")):
         return {"mode": "local", "source": "heuristic",
                 "reason": "short_local"}
+    # 明确的执行类关键词优先走 V2 主链（本地模型分类只做兜底，避免同一任务路由漂移）。
+    if any(k in q for k in ("检查", "修复", "运行", "执行", "读取", "文件",
+                             "统计", "分析", "代码", "项目", "部署", "测试",
+                             "日志", "配置", "调研")):
+        return {"mode": "v2", "source": "heuristic",
+                "reason": "exec_keyword"}
     if len(q) > 12:
         _m = _unified_route_model(q)
         if _m:
@@ -5793,10 +5799,17 @@ def _worker_isolation_finalize(ticket_id: str, iso: dict,
                 staged = _worker_isolation_git(
                     ["diff", "--cached", "--binary"], cwd=str(wt))
                 patch_text = str(staged.get("stdout") or "")
+                # subprocess text mode on Windows can deliver CRLF; git patch
+                # files must stay LF or "git apply" reports a corrupt patch.
+                patch_text = patch_text.replace("\r\n", "\n").replace(
+                    "\r", "\n")
+                if patch_text and not patch_text.endswith("\n"):
+                    patch_text += "\n"
                 if patch_text:
                     pd = worker_dir / "changes.patch"
                     pd.parent.mkdir(parents=True, exist_ok=True)
-                    pd.write_text(patch_text, encoding="utf-8")
+                    pd.write_text(patch_text, encoding="utf-8",
+                                  newline="\n")
                     merge["patch"] = str(pd.relative_to(base))
                 else:
                     merge["error"] = "staged_diff_empty"
@@ -5873,11 +5886,20 @@ def _worker_isolation_apply(ticket_id: str) -> dict:
     if not patch.is_file():
         return {"ok": False, "error": "patch_missing",
                 "worker_dir": str(wd.relative_to(base))}
-    chk = _worker_isolation_git(["apply", "--check", str(patch)])
+    _patch_use = patch
+    try:
+        _raw = patch.read_text(encoding="utf-8", errors="replace")
+        _norm = _raw.replace("\r\n", "\n").replace("\r", "\n")
+        if _norm != _raw:
+            _patch_use = wd / "changes.normalized.patch"
+            _patch_use.write_text(_norm, encoding="utf-8", newline="\n")
+    except Exception:
+        _patch_use = patch
+    chk = _worker_isolation_git(["apply", "--check", str(_patch_use)])
     if not chk.get("ok"):
         return {"ok": False, "error": "apply_check_failed",
                 "detail": str(chk.get("stderr") or "")[:400]}
-    app = _worker_isolation_git(["apply", str(patch)])
+    app = _worker_isolation_git(["apply", str(_patch_use)])
     if not app.get("ok"):
         return {"ok": False, "error": "apply_failed",
                 "detail": str(app.get("stderr") or "")[:400]}

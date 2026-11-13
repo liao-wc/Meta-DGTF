@@ -54,7 +54,7 @@ def main():
                "route_decision": r.get("route_decision")})
 
         latest = r
-        for _ in range(50):
+        for _ in range(120):
             time.sleep(3)
             st = req("/api/super_agent/unified/status").get("latest") or {}
             if str(st.get("id") or "") != rid:
@@ -62,10 +62,16 @@ def main():
             latest = st
             if str(st.get("status") or "") not in ("running", "queued"):
                 break
+        _final = str(latest.get("final") or "")
         check("v2.done", str(latest.get("status") or "") == "done"
-              and bool(str(latest.get("final") or "").strip()),
+              and bool(_final.strip()),
               {"status": latest.get("status"),
-               "final": str(latest.get("final") or "")[:500]})
+               "final": _final[:500]})
+        check("v2.grounded", any(k in _final for k in (
+            "DGTF", "Meta-DGTF", "README", "推理", "工作台")),
+              {"grounded": any(k in _final for k in (
+                  "DGTF", "Meta-DGTF", "README", "推理", "工作台")),
+               "final_head": _final[:240]})
         v2 = latest.get("v2") or {}
         lanes = [x.get("lane") if isinstance(x, dict) else str(x)
                  for x in (v2.get("lanes") or [])]

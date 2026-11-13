@@ -49,14 +49,25 @@ def main():
         welcome_visible = driver.execute_script(
             "var w=document.getElementById('welcome');"
             "return !!w && getComputedStyle(w).display !== 'none';")
-        check("click.super_agent_no_switch", stage_empty and welcome_visible,
-              {"stage_empty": stage_empty, "welcome_visible": welcome_visible})
+        existing_turns = driver.find_elements(
+            By.CSS_SELECTOR, ".sa-home-turn")
+        existing_visible = any(t.is_displayed() for t in existing_turns)
+        no_switch = (stage_empty and welcome_visible) or existing_visible
+        check("click.super_agent_no_switch", no_switch,
+              {"stage_empty": stage_empty, "welcome_visible": welcome_visible,
+               "existing_turns": len(existing_turns),
+               "existing_visible": existing_visible})
 
         def send(text):
             q = driver.find_element(By.ID, "question")
             q.clear()
             q.send_keys(text)
             driver.execute_script("document.getElementById('run-btn').click();")
+            try:
+                WebDriverWait(driver, 3).until(EC.alert_is_present())
+                driver.switch_to.alert.accept()
+            except Exception:
+                pass
 
         # 2) First message expands unified view and renders output.
         send("你好")

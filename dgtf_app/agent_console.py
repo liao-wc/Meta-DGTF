@@ -1196,6 +1196,32 @@ def _v2main_workspace_context(task: str) -> str:
     return "\n\n".join(parts)[:9000]
 
 
+def _v2main_answer_grounded(answer: str) -> bool:
+    text = str(answer or "")
+    if not text.strip():
+        return False
+    return any(k in text for k in (
+        "Meta-DGTF", "DGTF", "Super Agent", "README", "dgtf_app",
+        "引擎", "V2.4", "工作台", "推理"))
+
+
+def _v2main_evidence_answer(task: str, context: str) -> str:
+    try:
+        from dgtf_app import llm_credentials as _lc_ev
+        _lc_ev.apply_env()
+        from dgtf_super_agent.src.llm import OpenAICompatibleClient as _LLM_EV
+        _client = _LLM_EV(base_url=_lc_ev.base_url(),
+                          model=_lc_ev.model(), timeout=60.0)
+        system = (
+            "你是 Super Agent 的证据型回答器。只依据用户提供的工作区证据作答，"
+            "不要声称未读取，不要编造。回答要先给结论，再列 2-4 条带文件出处的依据。")
+        user = ("【工作区证据】\n" + str(context or "")[:8000] +
+                "\n\n【用户问题】\n" + str(task or ""))
+        return str(_client.complete(system, user) or "").strip()
+    except Exception:
+        return ""
+
+
 def _v2main_llm_target(task: str = "") -> tuple[str, str, str]:
     import os as _os
     base = _os.getenv("DGTF_V2MAIN_LLM_BASE_URL") or ""
@@ -1356,8 +1382,9 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
             from dgtf_super_agent.src.v2_chain_runner import run_auto_chain
             _base, _model, _llm_source = _v2main_llm_target(q)
             _ctx = _v2main_workspace_context(q)
-            _llm_task = ((q + "\n\n【工作区只读上下文】\n" + _ctx)
-                         if _ctx else q)
+            _llm_task = (("【系统已读取的工作区证据，请直接作为事实引用，"
+                          "不要声称尚未读取】\n" + _ctx +
+                          "\n\n【用户任务】\n" + q) if _ctx else q)
             _budget = int(_os.getenv("DGTF_V2MAIN_BUDGET_TOKENS", "20000") or 0)
             _timeout = 30.0 if "127.0.0.1" in _base or "localhost" in _base else 60.0
             snap, path = run_auto_chain(_llm_task, ROOT, ROOT / "runs" / "v2main",
@@ -1376,8 +1403,9 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
             from dgtf_super_agent.src.v2_chain_runner import run_llm_chain
             _base, _model, _llm_source = _v2main_llm_target(q)
             _ctx = _v2main_workspace_context(q)
-            _llm_task = ((q + "\n\n【工作区只读上下文】\n" + _ctx)
-                         if _ctx else q)
+            _llm_task = (("【系统已读取的工作区证据，请直接作为事实引用，"
+                          "不要声称尚未读取】\n" + _ctx +
+                          "\n\n【用户任务】\n" + q) if _ctx else q)
             _timeout = 30.0 if "127.0.0.1" in _base or "localhost" in _base else 60.0
             _llm = OpenAICompatibleClient(base_url=_base, model=_model,
                                           timeout=_timeout)
@@ -1399,6 +1427,28 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
         else:
             from dgtf_super_agent.src.v2_chain_runner import run_workspace_chain
             snap, path = run_workspace_chain(q, ROOT, ROOT / "runs" / "v2main")
+        try:
+            _ctx_used = str(locals().get("_ctx") or "")
+            if (_ctx_used and mm in ("auto", "llm")
+                    and str(snap.get("answer") or "").strip()
+                    and not _v2main_answer_grounded(snap.get("answer") or "")):
+                from dgtf_super_agent.src.v2_chain_runner import (
+                    run_workspace_chain as _ws_chain)
+                _ws_snap, _ws_path = _ws_chain(q, ROOT, ROOT / "runs" / "v2main")
+                if _ws_snap.get("answer"):
+                    _ev_answer = _v2main_evidence_answer(q, _ctx_used)
+                    snap = _ws_snap
+                    path = _ws_path
+                    if _ev_answer:
+                        snap["answer"] = _ev_answer
+                        _llm_source = "workspace_evidence"
+                        snap["fallback_reason"] = "workspace_evidence"
+                    else:
+                        _llm_source = "workspace_grounded"
+                        snap["fallback_reason"] = "workspace_grounded"
+                    snap["workspace_context"] = True
+        except Exception:
+            pass
         if str(locals().get("_llm_source", "")).startswith("local") and _local_result_weak(snap):
             _retry = _v2main_local_retry(q)
             if _retry and _retry[0].get("status") == "done":
@@ -1439,7 +1489,8 @@ def v2main_run(task: str, mode: str = "auto") -> dict:
                 "quality": _v2main_quality(snap),
                 "schema": snap.get("schema"),
                 "mode": snap.get("mode") or mm,
-                "fallback_reason": snap.get("fallback_reason") or ""}
+                "fallback_reason": snap.get("fallback_reason") or "",
+                "workspace_context": bool(locals().get("_ctx"))}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 

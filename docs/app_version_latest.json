@@ -1,54 +1,54 @@
 {
  "ok": true,
- "version": "2.11.109",
+ "version": "2.11.111",
  "cache_tags": [
-  "2.11.109-a"
+  "2.11.111-v2-evidence"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.11.109"
+   "detail": "2.11.111"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.11.109-a']"
+   "detail": "['2.11.111-v2-evidence']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.11.109"
+   "detail": "2.11.111"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.11.109"
+   "detail": "2.11.111"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.11.109"
+   "detail": "2.11.111"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.11.109"
+   "detail": "2.11.111"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.11.109"
+   "detail": "2.11.111"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.11.109"
+   "detail": "2.11.111"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.11.109"
+   "detail": "2.11.111"
   }
  ]
 }
