@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.83"
+APP_VERSION = "2.11.84"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -5493,6 +5493,75 @@ def _restore_main_goal_session() -> dict:
         return {"restored": False, "error": str(exc)[:200]}
 
 
+def _super_agent_reconcile_orphan_local(latest: dict) -> dict:
+    """Detect a local ticket whose worker disappeared (e.g. App restart)."""
+    import time as _t
+    latest = dict(latest or {})
+    if str(latest.get("kind") or "") != "local":
+        return {"latest": latest, "action": "", "problem": ""}
+    if str(latest.get("status") or "") not in ("running", "queued", "recovering"):
+        return {"latest": latest, "action": "", "problem": ""}
+    sid = str(latest.get("local_session_id") or "")
+    if not sid:
+        return {"latest": latest, "action": "", "problem": ""}
+    try:
+        with _LOCAL_CHAT_JOBS_LOCK:
+            if sid in _LOCAL_CHAT_JOBS or sid in _LOCAL_CHAT_QUEUE:
+                return {"latest": latest, "action": "", "problem": ""}
+    except Exception:
+        pass
+    try:
+        from agent_console import load_session as _load_local
+        from agent_console import save_session as _save_local
+        hist = _load_local(sid) or []
+    except Exception:
+        hist = []
+    task = str(latest.get("task") or "")
+    entry = None
+    for e in reversed(hist):
+        if not isinstance(e, dict):
+            continue
+        if (not task or str(e.get("task") or "") == task):
+            entry = e
+            break
+    if entry is not None:
+        st = str(entry.get("status") or "")
+        if st == "done" and entry.get("final"):
+            latest.update({"status": "done",
+                           "final": str(entry.get("final") or ""),
+                           "ticket_stage": "done",
+                           "last_error": ""})
+            _unified_control_save({"latest": latest})
+            return {"latest": latest, "action": "orphan_reconcile_done",
+                    "problem": ""}
+        if st in ("error", "timeout", "interrupted", "canceled"):
+            latest.update({"status": st,
+                           "final": str(entry.get("final") or st),
+                           "ticket_stage": "failed",
+                           "last_error": "orphan_worker_" + st})
+            _unified_control_save({"latest": latest})
+            return {"latest": latest, "action": "orphan_reconcile_terminal",
+                    "problem": ""}
+    age = _t.time() - float(latest.get("updated") or latest.get("created") or 0)
+    if age < 10:
+        return {"latest": latest, "action": "", "problem": ""}
+    if entry is not None:
+        try:
+            entry["status"] = "interrupted"
+            entry["final"] = "执行中断：worker 丢失（服务重启或执行会话异常）"
+            entry["ts"] = _t.time()
+            _save_local(sid, hist)
+        except Exception:
+            pass
+    latest.update({"status": "interrupted", "needs_recovery": True,
+                   "ticket_stage": "interrupted",
+                   "last_error": "orphan_worker_missing",
+                   "final": "执行中断：worker 丢失，进入自动恢复"})
+    _unified_control_save({"latest": latest})
+    return {"latest": latest, "action": "orphan_reconcile_recover",
+            "problem": "orphan_local_ticket:" + sid}
+
+
 def _super_agent_watchdog_tick(force: bool = False) -> dict:
     """One watchdog pass: detect DSH/anomaly and repair + resume goal."""
     import time as _t
@@ -5504,6 +5573,15 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
     except Exception as exc:  # noqa: BLE001
         latest = {}
         problems.append("unified_status:" + str(exc)[:120])
+    try:
+        _rec = _super_agent_reconcile_orphan_local(latest)
+        latest = _rec.get("latest") or latest
+        if _rec.get("action"):
+            actions.append(_rec.get("action"))
+        if _rec.get("problem"):
+            problems.append(_rec.get("problem"))
+    except Exception as exc:  # noqa: BLE001
+        problems.append("orphan_reconcile:" + str(exc)[:120])
     if latest.get("needs_recovery") or str(latest.get("status") or "") in (
             "error", "timeout", "interrupted"):
         try:

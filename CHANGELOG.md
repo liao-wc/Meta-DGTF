@@ -1,3 +1,12 @@
+【App 2.11.84（2026-11-13，PATCH · 重启后孤儿Ticket自动恢复）】· 引擎 V2.4.1
+【主题】服务重启后 local running 无 worker，最新任务永久停在运行中。
+【修改】
+  - watchdog 协调孤儿 local Ticket；
+  - 历史done/终态回填；
+  - 历史running且10s无worker标记interrupted并自动recover；
+  - 避免永久运行中。
+【验证】孤儿单元 action=orphan_reconcile_recover status=interrupted needs_recovery=true；runtime check 全 PASS。
+
 【App 2.11.83（2026-11-13，PATCH · Outbox外部投递通道）】· 引擎 V2.4.1
 【主题】Outbox 只有总存储回执，缺少外部投递边界。
 【修改】

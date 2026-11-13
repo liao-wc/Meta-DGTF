@@ -110,6 +110,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - outbox 记录 channel/delivery_result；
    - 新增 /api/super_agent/outbox/channels；
    - 验收覆盖 channel_file 与 file_delivery。
+12. 重启后的孤儿 Ticket 恢复：
+   - watchdog 检测 local running/queued 但无对应 worker；
+   - 历史已完成则回填 done/final；
+   - 历史终态则回填失败/超时/取消；
+   - 历史 running 且超过 10 秒无 worker 则标记 interrupted，进入 unified_recover 自动重提；
+   - 启动/重启时不会永久停在“运行中”。
 
 ## 四、仍缺的能力
 
