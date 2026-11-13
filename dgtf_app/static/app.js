@@ -6375,11 +6375,8 @@ function setDgtfAgentMode(on) {
     const _saDshOn = !!(dgtfAgentCfg && dgtfAgentCfg.dsh_super_agent_takeover === true);
     window.__saUnifiedActive = true;
     if (!_onFirst) {
-      if (rlSa) rlSa.classList.remove('hidden');
-      document.body.classList.remove('stage-empty');
-      document.body.classList.add('stage-run');
+      // 点击 Super Agent 仅切换模式，不立即切换视图；发送消息时再展开统一会话。
       stopSaDshEmbed();
-      showUnifiedSaHomeView();
     } else {
       stopSaDshEmbed();
       if (rlSa) rlSa.classList.add('hidden');
@@ -7402,6 +7399,11 @@ async function startRun() {
         setTimeout(function () { loadSaDshTranscript(300).catch(function () {}); }, 150);
       }
     }
+    /* 发送时才展开统一会话；若之前是 DSH 单会话视图，先清理旧内容。 */
+    try {
+      const _rb = document.getElementById("runlog-body");
+      if (_rb && !document.getElementById("sa-home-unified")) _rb.innerHTML = "";
+    } catch (_) {}
     /* 发送即插话：先把用户气泡放进会话，再交给 DSH。 */
     enterDgtfAgentConversation();
     const _bubble = insertSaUserBubble(question);
@@ -13596,7 +13598,6 @@ initDgtfAgentConfig();
     saveModeView();
     if (dshMode) toggleDshMode(false, true);
     setDgtfAgentMode(true);
-    try { showUnifiedSaHomeView(); } catch (_) {}
   });
   const _dshNew = $('#dsh-new-session');
   if (_dshNew) _dshNew.addEventListener('click', () => {
