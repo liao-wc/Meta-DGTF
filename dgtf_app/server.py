@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.41"
+APP_VERSION = "2.11.42"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4691,6 +4691,8 @@ def _super_agent_v2_worker(run_id: str, text: str, v2_mode: str = "auto"):
         data = _unified_control_load()
         latest = dict(data.get("latest") or {})
         if str(latest.get("id") or "") == run_id:
+            if str(latest.get("status") or "") == "canceled":
+                return
             latest.update({"status": status, "final": final,
                            "v2": out, "activation": out.get("lanes") or [],
                            "elapsed_s": round(_t.time() - t0, 1)})
@@ -4990,6 +4992,57 @@ def _super_agent_unified_heal(payload: dict = None) -> dict:
     if _deep_ok and not comp.get("dsh"):
         comp["dsh"] = True
     return {"ok": True, "actions": actions, "components": comp}
+
+
+def _super_agent_unified_cancel(payload: dict = None) -> dict:
+    """取消当前统一运行（本地/团队/V2）并写回 canceled 状态。"""
+    import time as _t
+    req = payload or {}
+    data = _unified_control_load()
+    latest = dict(data.get("latest") or {})
+    if not latest:
+        return {"ok": False, "error": "no_unified_run"}
+    rid = str(req.get("run_id") or latest.get("id") or "")
+    if rid and rid != str(latest.get("id") or ""):
+        return {"ok": False, "error": "run_id_mismatch"}
+    if str(latest.get("status") or "") not in ("running", "queued"):
+        return {"ok": False, "error": "not_running",
+                "run": latest}
+    kind = str(latest.get("kind") or "")
+    detail = {}
+    if kind == "local":
+        sid = str(latest.get("local_session_id") or "super-agent-main")
+        try:
+            detail["local_cancel"] = _agent_local_chat_cancel(
+                {"local_session_id": sid})
+        except Exception as exc:  # noqa: BLE001
+            detail["local_cancel_error"] = str(exc)[:200]
+    elif kind == "team":
+        qid = str(latest.get("queue_id") or "")
+        try:
+            rows = _closed_loop_queue_read()
+            changed = 0
+            for row in rows:
+                if not isinstance(row, dict):
+                    continue
+                if qid and str(row.get("id") or "") != qid:
+                    continue
+                if str(row.get("status") or "") in ("pending", "submitting",
+                                                     "running"):
+                    row["status"] = "canceled"
+                    row["error"] = "unified_cancel"
+                    row["finished_at"] = _t.time()
+                    changed += 1
+            if changed:
+                _closed_loop_queue_write(rows)
+            detail["team_cancel"] = changed
+        except Exception as exc:  # noqa: BLE001
+            detail["team_cancel_error"] = str(exc)[:200]
+    latest.update({"status": "canceled",
+                   "final": "已取消：统一运行 " + str(latest.get("id") or ""),
+                   "canceled_at": _t.time()})
+    _unified_control_save({"latest": latest})
+    return {"ok": True, "run": latest, "detail": detail}
 
 
 def _super_agent_unified_recover(payload: dict = None) -> dict:
@@ -16411,6 +16464,13 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_urh:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_urh)}, 502)
+        if p == "/api/super_agent/unified/cancel":
+            try:
+                return self._json(_super_agent_unified_cancel(
+                    self._read_json() or {}))
+            except Exception as _exc_urc2:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_urc2)}, 502)
         if p == "/api/agent/closed_loop/queue":
             try:
                 _p = self._read_json() or {}

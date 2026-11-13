@@ -1,3 +1,11 @@
+【App 2.11.42（2026-11-13，PATCH · 统一任务取消与调度可观测）】· 引擎 V2.4.1
+【主题】统一运行缺少取消入口；调度队列只能在时间线摘要中看，无法直接终止。
+【修改】
+  - 新增 /api/super_agent/unified/cancel 与「取消当前」按钮；
+  - local 取消 DSH 并释放槽位，team 标记队列行 canceled，v2 标记取消且 worker 不覆盖；
+  - 新增 super_agent_cancel_check.py 并加入验收。
+【验证】取消验收 PASS：final_status=canceled，重复取消 not_running，本地 cancel accepted=true。
+
 【App 2.11.41（2026-11-13，PATCH · 全量子会话事件与调度摘要）】· 引擎 V2.4.1
 【主题】子会话事件只取最近 3 个；统一视图缺少调度队列总览。
 【修改】

@@ -23,6 +23,7 @@ API_SUITES = [
     ("unified_route", ["scripts/super_agent_route_check.py"], 120),
     ("timeline_aggregation", ["scripts/super_agent_timeline_check.py"], 180),
     ("unified_control", ["scripts/super_agent_unified_check.py"], 900),
+    ("unified_cancel", ["scripts/super_agent_cancel_check.py"], 120),
     ("restart_recovery", ["scripts/super_agent_restart_recovery_check.py"], 180),
     ("goal_control_sync", ["scripts/dsh_goal_control_check.py"], 120),
     ("goal_rearm", ["scripts/dsh_goal_rearm_check.py"], 120),

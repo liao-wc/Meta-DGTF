@@ -16063,6 +16063,24 @@ function initSuperAgentUnified() {
       }
     });
   }
+  const _ucCancel = document.getElementById("sa-unified-cancel");
+  if (_ucCancel && !_ucCancel.dataset.bound) {
+    _ucCancel.dataset.bound = "1";
+    _ucCancel.addEventListener("click", async function () {
+      const msg = document.getElementById("sa-unified-msg");
+      if (msg) msg.textContent = "取消中…";
+      try {
+        const r = await api("/api/super_agent/unified/cancel", {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({}), timeout_ms: 60000});
+        if (msg) msg.textContent = r && r.ok ? "已取消当前统一任务"
+          : ("取消失败：" + String((r && r.error) || ""));
+        pollSuperAgentControl();
+      } catch (e) {
+        if (msg) msg.textContent = "取消失败：" + String(e.message || e).slice(0, 100);
+      }
+    });
+  }
   const _ucSend = document.getElementById("sa-unified-send");
   const _ucInput = document.getElementById("sa-unified-input");
   if (_ucSend && _ucInput && !_ucSend.dataset.bound) {
