@@ -1,3 +1,14 @@
+【App 2.11.93（2026-11-13，PATCH · GitHub专用出站通道）】· 引擎 V2.4.1
+【主题】缺少 GitHub 专用出站，只能发通用 webhook。
+【修改】
+  - source_context 保存 repo/issue/comment/actor；
+  - Outbox 新增 github 通道；
+  - POST issues/{number}/comments，Bearer token；
+  - token 在 GET 脱敏；
+  - 新增本地 mock GitHub 端到端验收；
+  - 修复内部 run 不启动 dispatcher。
+【验证】github check 全 PASS；Github 201；Auth/Body 正确；outbox delivery_result 含 github 201；runtime 全 PASS。
+
 【App 2.11.92（2026-11-13，PATCH · Outbox Webhook通道端到端）】· 引擎 V2.4.1
 【主题】Webhook 通道只能改文件配置，缺少配置接口与端到端验证。
 【修改】

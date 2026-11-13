@@ -164,8 +164,18 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - verified ticket_id/kind/channel；
    - 验证 outbox status=sent 且 delivery_result 包含 file+mock；
    - 当前全部 PASS。
+19. GitHub 专用出站通道：
+   - source webhook 解析 repository/full_name、issue/pull_request number、comment id；
+   - source_context 写入统一 run 与 Outbox result；
+   - Outbox 新增 github channel：api_base/repo/token/token_env；
+   - 调用 POST /repos/{repo}/issues/{number}/comments；
+   - Authorization: Bearer token；
+   - channels GET 对 token 脱敏；
+   - scripts/super_agent_github_outbound_check.py 使用本地 mock GitHub API 端到端验证；
+   - 验证 path/Auth/Body 与 outbox delivery_result github 201；
+   - 当前全部 PASS。
 
 ## 四、仍缺的能力
 
-- 飞书/GitHub 特定 Source 的出站 API（当前是通用 file/webhook 通道）；
+- 飞书专用 Source 出站；
 - Worker 目录隔离与命令沙箱的细粒度策略。

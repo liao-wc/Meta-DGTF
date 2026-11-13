@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.92"
+APP_VERSION = "2.11.93"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4782,7 +4782,8 @@ def _total_store_sync_run(run):
                 {"ticket_id": str(run.get("id") or ""),
                  "status": str(run.get("status") or ""),
                  "final": str(run.get("final") or ""),
-                 "kind": str(run.get("kind") or "")})
+                 "kind": str(run.get("kind") or ""),
+                 "source_context": (run.get("source_context") or {})})
     except Exception:
         pass
 
@@ -4949,9 +4950,21 @@ def _sa_handle_source_webhook(handler, q) -> dict:
                     or "").strip()
     if not _task:
         return handler._json({"ok": False, "error": "task_required"}, 400)
+    _repo = payload.get("repository") or {}
+    _issue = payload.get("issue") or {}
+    _pr = payload.get("pull_request") or {}
+    _ctx = {
+        "source": _sname,
+        "type": str((_src or {}).get("type") or "webhook"),
+        "repo": str(_repo.get("full_name") or ""),
+        "issue_number": int(_issue.get("number") or _pr.get("number") or 0),
+        "comment_id": str((payload.get("comment") or {}).get("id") or ""),
+        "actor": _actor,
+    }
     _out = _super_agent_unified_run({
         "task": _task, "mode": "auto",
         "source": "webhook", "actor": _actor,
+        "source_context": _ctx,
         "reason": "source:" + _sname})
     _out["source"] = _sname
     return handler._json(_out)
@@ -5064,6 +5077,10 @@ def _super_agent_unified_run(payload: dict) -> dict:
     text = str((payload or {}).get("task") or "").strip()
     if not text:
         return {"ok": False, "error": "task_required"}
+    try:
+        _super_agent_watchdog_ensure()
+    except Exception:
+        pass
     _auth = _super_agent_authorize(payload or {}, text)
     if not _auth.get("ok"):
         return _auth
@@ -5088,6 +5105,12 @@ def _super_agent_unified_run(payload: dict) -> dict:
            "mode": mode, "created": _time.time(),
            "attempt": 1, "max_attempts": 2,
            "ticket_stage": "routing", "owner": "router"}
+    try:
+        _src_ctx = (payload or {}).get("source_context")
+        if isinstance(_src_ctx, dict) and _src_ctx:
+            run["source_context"] = _src_ctx
+    except Exception:
+        pass
     try:
         _mandate = dict(_auth.get("mandate") or {})
         _mandate["ticket_id"] = str(run.get("id") or "")
@@ -5991,8 +6014,18 @@ def _outbox_channels():
     return default
 
 
+def _outbox_public_channels() -> list:
+    rows = []
+    for c in _outbox_channels():
+        if not isinstance(c, dict):
+            continue
+        item = {k: v for k, v in c.items() if k != "token"}
+        rows.append(item)
+    return rows
+
+
 def _outbox_channels_state() -> dict:
-    channels = _outbox_channels()
+    channels = _outbox_public_channels()
     file_info = {}
     for c in channels:
         if str(c.get("type") or "") == "file":
@@ -6021,7 +6054,7 @@ def _outbox_channels_save(payload: dict) -> dict:
         if not isinstance(c, dict):
             continue
         typ = str(c.get("type") or "file").strip().lower()
-        if typ not in ("file", "webhook"):
+        if typ not in ("file", "webhook", "github"):
             return {"ok": False, "error": "unsupported_channel_type",
                     "type": typ}
         name = str(c.get("name") or typ).strip() or typ
@@ -6036,11 +6069,26 @@ def _outbox_channels_save(payload: dict) -> dict:
             if not path:
                 return {"ok": False, "error": "file_path_required"}
             item["path"] = path
-        else:
+        elif typ == "webhook":
             url = str(c.get("url") or "").strip()
             if not (url.startswith("http://") or url.startswith("https://")):
                 return {"ok": False, "error": "webhook_url_invalid"}
             item["url"] = url
+        else:
+            repo = str(c.get("repo") or "").strip()
+            api_base = str(c.get("api_base")
+                           or "https://api.github.com").strip().rstrip("/")
+            if not repo:
+                return {"ok": False, "error": "github_repo_required"}
+            if not (api_base.startswith("http://")
+                    or api_base.startswith("https://")):
+                return {"ok": False, "error": "github_api_base_invalid"}
+            item["repo"] = repo
+            item["api_base"] = api_base
+            if c.get("token"):
+                item["token"] = str(c.get("token"))
+            if c.get("token_env"):
+                item["token_env"] = str(c.get("token_env"))
         clean.append(item)
     p = _outbox_channels_path()
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -6088,6 +6136,44 @@ def _outbox_deliver_external(item: dict) -> dict:
                 with _url.urlopen(req, timeout=5) as resp:
                     results.append({"channel": name, "ok": True,
                                     "status": int(getattr(resp, "status", 0) or 0)})
+            elif typ == "github":
+                ctx = (item.get("payload") or {}).get("source_context") or {}
+                repo = str(c.get("repo") or ctx.get("repo") or "")
+                try:
+                    issue = int(ctx.get("issue_number") or 0)
+                except (TypeError, ValueError):
+                    issue = 0
+                if not repo or not issue:
+                    raise RuntimeError("github_repo_or_issue_missing")
+                api_base = str(c.get("api_base")
+                               or "https://api.github.com").rstrip("/")
+                token = str(c.get("token") or "")
+                if not token:
+                    env_name = str(c.get("token_env") or "")
+                    if env_name:
+                        token = str(__import__("os").getenv(env_name) or "")
+                payload = item.get("payload") or {}
+                body_text = str(payload.get("final") or "")
+                if not body_text:
+                    body_text = ("Super Agent 任务 " + str(payload.get("status")
+                                                          or "finished"))
+                url = (api_base + "/repos/" + repo + "/issues/"
+                       + str(issue) + "/comments")
+                headers = {"Content-Type": "application/json",
+                           "Accept": "application/vnd.github+json",
+                           "User-Agent": "Meta-DGTF-SuperAgent"}
+                if token:
+                    headers["Authorization"] = "Bearer " + token
+                req = _url.Request(
+                    url,
+                    data=_json.dumps({"body": body_text},
+                                     ensure_ascii=False).encode("utf-8"),
+                    headers=headers, method="POST")
+                with _url.urlopen(req, timeout=10) as resp:
+                    status = int(getattr(resp, "status", 0) or 0)
+                    results.append({"channel": name, "ok": True,
+                                    "status": status, "repo": repo,
+                                    "issue": issue})
             else:
                 raise RuntimeError("unknown_channel:" + typ)
         except Exception as exc:  # noqa: BLE001
