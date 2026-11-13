@@ -16291,10 +16291,12 @@ function initSuperAgentUnified() {
       var _openDefaultView = function () {
         _dvTries += 1;
         try {
-          var _active = document.querySelector("#sheet .sheet-page.active");
-          if (typeof openSheet === "function"
-              && (!_active || _active.id !== "view-agent-config")) {
-            openSheet("view-agent-config");
+          if (typeof setDgtfAgentMode === "function" && !dgtfAgentMode) {
+            setDgtfAgentMode(true);
+          }
+          if (typeof showUnifiedSaHomeView === "function") {
+            showUnifiedSaHomeView();
+            _dvTries = 12;
           }
         } catch (_) {}
         if (_dvTries < 12) setTimeout(_openDefaultView, 1000);
