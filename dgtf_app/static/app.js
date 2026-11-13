@@ -5600,10 +5600,10 @@ async function startUnifiedSaHome(question) {
   lane.id = "sa-home-unified";
   lane.innerHTML = '<div class="rl-lane-head">统一 Super Agent · 调度会话</div>'
     + '<div class="rl-line"><span class="rl-txt" id="sa-home-status">提交中…</span></div>'
-    + '<div class="sa-unified-label">汇聚过程 · 所有会话的思考 / 工具 / 命令 / 输出</div>'
-    + '<div class="sa-unified-summary" id="sa-home-events-summary">—</div>'
-    + '<div class="sa-unified-timeline" id="sa-home-events"></div>'
-    + '<div id="sa-home-steps"></div><div id="sa-home-final"></div>';
+    + '<div class="sa-process-head">执行过程 <span id="sa-home-events-summary">—</span></div>'
+    + '<div class="sa-process-wrap" id="sa-home-process"></div>'
+    + '<div class="sa-home-result-label">输出结果</div>'
+    + '<div id="sa-home-final"></div>';
   body.appendChild(lane);
   body.scrollTop = body.scrollHeight;
   const stEl = document.getElementById("sa-home-status");
@@ -5618,7 +5618,7 @@ async function startUnifiedSaHome(question) {
       const _evs = (t && Array.isArray(t.events) ? t.events : []).filter(function (e) {
         return Number(e.ts || 0) >= _homeStartTs - 2;
       });
-      _saRenderTimeline(_evs, "sa-home-events", "sa-home-events-summary");
+      _saRenderGroupedTimeline(_evs, "sa-home-process", "sa-home-events-summary");
     } catch (_) {}
   };
   _pollHomeEvents();
@@ -16004,6 +16004,54 @@ function _saRenderTimeline(events, targetId, summaryId) {
       + '<div class="sa-tl-head">' + head + "</div>" + title + detail + "</div>";
   }).join("");
 }
+function _saProcGroupOf(e) {
+  const t = String((e && e.type) || "");
+  if (t === "thinking") return "thinking";
+  if (t === "tool") return "tool";
+  if (t === "command") return "command";
+  return "runtime";
+}
+function _saProcEventHtml(e) {
+  const src = _SA_TL_SOURCE[e.source] || e.source || "?";
+  const typ = _SA_TL_TYPE[e.type] || e.type || "step";
+  const head = '<span class="sa-tl-src">' + esc(src) + "</span>"
+    + '<span class="sa-tl-type">' + esc(typ) + "</span>"
+    + (e.status ? '<span class="sa-tl-status">' + esc(e.status) + "</span>" : "")
+    + (e.session ? '<span class="sa-tl-session">' + esc(String(e.session).slice(0, 24)) + "</span>" : "");
+  const title = e.title ? '<div class="sa-tl-title">' + esc(e.title) + "</div>" : "";
+  const detail = e.detail ? '<div class="sa-tl-detail">' + esc(e.detail) + "</div>" : "";
+  return '<div class="sa-proc-ev"><div class="sa-tl-head">' + head + "</div>" + title + detail + "</div>";
+}
+function _saRenderGroupedTimeline(events, targetId, summaryId) {
+  const box = document.getElementById(targetId || "sa-home-process");
+  const sum = document.getElementById(summaryId || "sa-home-events-summary");
+  if (!box) return;
+  const all = Array.isArray(events) ? events : [];
+  const groups = {thinking: [], tool: [], command: [], runtime: []};
+  all.forEach(function (e) {
+    groups[_saProcGroupOf(e)].push(e);
+  });
+  const labels = {thinking: "思考过程", tool: "工具调用", command: "命令", runtime: "运行输出"};
+  const parts = [];
+  ["thinking", "tool", "command", "runtime"].forEach(function (k) {
+    const items = groups[k];
+    if (!items.length) return;
+    parts.push('<details class="sa-proc-group sa-proc-' + k + '">'
+      + '<summary><span class="sa-proc-title">' + labels[k] + "</span>"
+      + '<span class="sa-proc-count">' + items.length + " 条</span></summary>"
+      + '<div class="sa-proc-body">' + items.map(_saProcEventHtml).join("") + "</div>"
+      + "</details>");
+  });
+  box.innerHTML = parts.length ? parts.join("")
+    : '<div class="sa-proc-empty">' + (all.length
+      ? "暂无可分组过程。" : "等待执行过程…") + "</div>";
+  if (sum) {
+    const counts = ["thinking", "tool", "command", "runtime"]
+      .map(function (k) { return labels[k] + " " + groups[k].length; })
+      .join(" · ");
+    sum.textContent = "共 " + all.length + " 条 · " + counts;
+  }
+}
 function _saControlExecuteAction(run) {
   if (!run || run.kind !== "app_action" || !run.action) return;
   if (_saControlActionDone === String(run.id || "")) return;
@@ -16182,7 +16230,9 @@ function initSuperAgentUnified() {
     });
   }
   const _ucStatusEl = document.getElementById("sa-unified-status");
-  if (_ucStatusEl && !_ucStatusEl.dataset.bound) {
+  const _ucSec = document.getElementById("sa-unified-control-sec");
+  if (_ucStatusEl && !_ucStatusEl.dataset.bound
+      && !(_ucSec && _ucSec.classList.contains("sa-config-view-hidden"))) {
     _ucStatusEl.dataset.bound = "1";
     pollSuperAgentControl();
     setInterval(pollSuperAgentControl, 1500);

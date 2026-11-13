@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.53-after-send">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.53-after-send">
-<link rel="stylesheet" href="/static/style.css?v=2.11.53-after-send">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.54-dsh-style">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.54-dsh-style">
+<link rel="stylesheet" href="/static/style.css?v=2.11.54-dsh-style">
 </head>
 <body class="stage-empty">
-<script src="/static/theme-boot.js?v=2.11.53-after-send"></script>
+<script src="/static/theme-boot.js?v=2.11.54-dsh-style"></script>
 <div id="app-live-status" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:0 0 999px 999px;padding:4px 12px;pointer-events:auto;cursor:pointer;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -494,7 +494,7 @@
       </div>
       <div class="scroll" style="padding:12px 18px">
       <div class="sa-config" id="dgtf-agent-config-box">
-      <section class="sa-sec" id="sa-console-sec">
+      <section class="sa-sec sa-config-view-hidden" id="sa-console-sec">
         <div class="sa-sec-h">Super Agent 调度台</div>
         <div class="sa-console sa-console-flat" id="super-agent-unified-feed" role="status" aria-live="polite"
              data-tip="Super Agent 服务状态机：子会话并行执行，结果统一输出；每 1.5 秒刷新">
@@ -529,7 +529,7 @@
           <div class="sa-history" id="sa-task-history"><span class="muted">暂无任务</span></div>
         </div>
       </section>
-        <section class="sa-sec" id="sa-unified-control-sec">
+        <section class="sa-sec sa-config-view-hidden" id="sa-unified-control-sec">
           <div class="sa-sec-h">统一总控会话
             <span class="muted" id="sa-unified-mode-label">自动调度</span>
             <span class="muted" id="sa-unified-health"></span>
@@ -557,7 +557,7 @@
           </div>
           <div class="sa-unified-timeline" id="sa-unified-timeline"></div>
         </section>
-        <section class="sa-sec" id="sa-local-jobs-sec">
+        <section class="sa-sec sa-config-view-hidden" id="sa-local-jobs-sec">
           <div class="sa-sec-h">本地任务 <span class="muted" id="sa-jobs-limit"></span>
             <input id="sa-concurrency-input" type="number" min="1" max="8" value="2"
                    style="width:46px;font-size:10px;margin-left:6px;background:var(--s2);color:var(--t2);border:1px solid var(--hair);border-radius:5px;padding:1px 4px">
@@ -1058,6 +1058,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.53-after-send"></script>
+<script src="/static/app.js?v=2.11.54-dsh-style"></script>
 </body>
 </html>

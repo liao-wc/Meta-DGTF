@@ -2971,6 +2971,23 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
 .sa-unified-timeline{display:flex;flex-direction:column;gap:4px}
 .sa-unified-step{font-size:10px;color:var(--t3);padding:2px 6px;border-left:2px solid var(--hair)}
 .sa-unified-final{font-size:12px;color:var(--t1);padding:8px 10px;background:var(--s2);border:1px solid var(--hair);border-radius:8px;white-space:pre-wrap;line-height:1.6}
+.sa-config-view-hidden{display:none!important}
+.sa-process-head{font-size:10px;color:var(--t3);margin:8px 0 4px;display:flex;gap:8px;align-items:center}
+.sa-process-wrap{display:flex;flex-direction:column;gap:5px}
+.sa-proc-group{border:1px solid var(--hair);border-radius:7px;background:var(--s1);overflow:hidden}
+.sa-proc-group summary{cursor:pointer;padding:5px 8px;font-size:10px;color:var(--t2);display:flex;align-items:center;gap:8px;list-style:none}
+.sa-proc-group summary::-webkit-details-marker{display:none}
+.sa-proc-group summary:before{content:"▸";color:var(--t3);font-size:9px}
+.sa-proc-group[open] summary:before{content:"▾"}
+.sa-proc-title{font-weight:600}
+.sa-proc-count{color:var(--t3);font-size:9px}
+.sa-proc-body{padding:2px 8px 7px;display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--hair)}
+.sa-proc-ev{border-left:2px solid var(--hair);padding:3px 6px;background:var(--s2);border-radius:0 5px 5px 0}
+.sa-proc-thinking{border-left-color:var(--hair)}
+.sa-proc-tool{border-left-color:#e0a020}.sa-proc-command{border-left-color:#3a7bd5}
+.sa-proc-runtime{border-left-color:#3a9a5a}
+.sa-proc-empty{font-size:10px;color:var(--t3);padding:4px 6px}
+.sa-home-result-label{font-size:10px;color:var(--t3);margin:10px 0 4px;font-weight:600}
 .sa-home-greeting{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px;gap:10px;text-align:center;padding:20px}
 .sa-home-greeting-main{font-size:20px;color:var(--t1)}
 .sa-home-greeting-sub{font-size:11px;color:var(--t3);max-width:520px;line-height:1.6}
