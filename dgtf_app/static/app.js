@@ -2110,8 +2110,15 @@ async function openRunningUnifiedConversation(run) {
           var _srcTxt = _src.map(function (s) {
             return String((s && (s.session_name || s.name || s.session_id)) || "");
           }).filter(Boolean).slice(0, 6).join(" / ");
+          var _metaBits = [];
+          if (String(cur.status || "") === "done") _metaBits.push("完成");
+          if (_src.length) _metaBits.push(_src.length + " 个子会话");
+          if (cur.elapsed_s != null) _metaBits.push(String(cur.elapsed_s) + "s");
+          var _metaLine = _metaBits.length
+            ? '<div class="sa-main-meta">' + esc(_metaBits.join(" · ")) + "</div>" : "";
           finalEl.innerHTML = '<div class="sa-main-reply"><div class="sa-main-body">'
             + saRenderAnswer(String(cur.final)) + "</div>"
+            + _metaLine
             + (_srcTxt ? '<div class="sa-main-sources">汇总来源：' + esc(_srcTxt) + "</div>" : "")
             + '<div class="sa-main-actions">'
             + '<button class="pill sa-copy">复制回复</button>'
