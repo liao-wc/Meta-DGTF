@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.168"
+APP_VERSION = "2.11.169"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -8720,6 +8720,39 @@ def _sa_coordinator_snapshot() -> dict:
                          or by_kind.get("v2"))}
 
 
+
+
+
+_SA_ASYNC_DIR = Path(__file__).resolve().parent.parent / "dgtf_memory" / "agent_console" / "async_runs"
+
+
+def _sa_async_save(run: dict) -> bool:
+    try:
+        rid = str((run or {}).get("id") or "")
+        if not rid or any(c not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_" for c in rid):
+            return False
+        _SA_ASYNC_DIR.mkdir(parents=True, exist_ok=True)
+        p = _SA_ASYNC_DIR / (rid + ".json")
+        tmp = p.with_suffix(".tmp")
+        tmp.write_text(__import__("json").dumps(run, ensure_ascii=False, indent=1),
+                       encoding="utf-8")
+        __import__("os").replace(tmp, p)
+        return True
+    except Exception:
+        return False
+
+
+def _sa_async_load(rid: str):
+    try:
+        rid = str(rid or "")
+        if not rid or any(c not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_" for c in rid):
+            return None
+        p = _SA_ASYNC_DIR / (rid + ".json")
+        if not p.is_file():
+            return None
+        return __import__("json").loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return None
 
 
 _ASYNC_CACHE = {}
@@ -19512,6 +19545,11 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:
                     pass
                 _rid_q = str((q.get("run_id") or [""])[0] or "").strip()
+                if _rid_q:
+                    _ar_q = _sa_async_load(_rid_q)
+                    if isinstance(_ar_q, dict):
+                        return self._json({"ok": True, "latest": _ar_q,
+                                           "async": True})
                 _out = _super_agent_unified_status(run_id=_rid_q)
                 return self._json(_out)
             except Exception as _exc_uc:  # noqa: BLE001
@@ -20631,12 +20669,53 @@ class Handler(BaseHTTPRequestHandler):
 
                     def _run_bg(_p=_payload_ur, _q=_qrun_ur):
                         try:
+                            _sa_async_save(_q)
                             try:
                                 _unified_control_save({"latest": _q})
                             except Exception:
                                 pass
-                            _super_agent_unified_run(_p)
-                        except Exception:
+                            import queue as _queue_ur
+                            import threading as _thr_ur
+                            _box_ur = _queue_ur.Queue()
+
+                            def _call_ur(_pp=_p):
+                                try:
+                                    _box_ur.put(("ok", _super_agent_unified_run(_pp)))
+                                except Exception as _ee:
+                                    _box_ur.put(("err", _ee))
+                            _t_call = _thr_ur.Thread(target=_call_ur, daemon=True,
+                                                     name="sa-exec-" + _rid_ur[3:])
+                            _t_call.start()
+                            _t_call.join(90)
+                            if _t_call.is_alive():
+                                _q["status"] = "timeout"
+                                _q["error"] = "async_exec_timeout_90s"
+                                _q["final"] = ("任务超过 90 秒仍未完成，已标记 timeout；"
+                                               "可点重试本次重新提交。")
+                                _sa_async_save(_q)
+                                return
+                            _kind_ur, _res_ur = _box_ur.get()
+                            if _kind_ur == "err":
+                                raise _res_ur
+                            _rr_ur = None
+                            if isinstance(_res_ur, dict):
+                                _rr_ur = _res_ur.get("run")
+                            if isinstance(_rr_ur, dict) and _rr_ur.get("id"):
+                                _sa_async_save(_rr_ur)
+                            else:
+                                _q["status"] = ("done" if isinstance(_res_ur, dict)
+                                                and _res_ur.get("ok") else "error")
+                                _q["final"] = str(((_res_ur or {}).get("error")
+                                                   if isinstance(_res_ur, dict) else "")
+                                                  or _q.get("final") or "")
+                                _sa_async_save(_q)
+                        except Exception as _exc_bg:
+                            try:
+                                _q["status"] = "error"
+                                _q["error"] = str(_exc_bg)[:300]
+                                _sa_async_save(_q)
+                            except Exception:
+                                pass
                             try:
                                 import traceback as _tb_ur
                                 _log_ur = (Path(__file__).resolve().parent.parent

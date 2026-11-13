@@ -367,6 +367,15 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+81. 异步运行独立状态文件 + 90s执行超时：
+   - 异步 run 写入 dgtf_memory/agent_console/async_runs/<id>.json；
+   - 状态接口按 run_id 优先读该文件，不再受共享 latest/control 锁影响；
+   - 后台执行用独立线程 + 90s join；超时写 timeout 并返回提示；
+   - 实测异步提交 2.66s，最终 done：你好！我在，有什么可以帮你的吗？
+   - APP 实机 UI 单轮验收最终 PASS：
+     page/draft/click/turn1/header/no_runtime_group/screenshot 全 PASS；
+     截图 outputs/super_agent_browser_check.png 69838B。
+
 80. 异步运行可见性加固：
    - 异步线程先落盘 queued run，再执行；
    - 线程跳过重复 watchdog / bootstrap，避免二次全局锁阻塞；
