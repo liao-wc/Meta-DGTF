@@ -22640,6 +22640,13 @@ class MetaDGTF:
             _hist = {}
             self._goal_hist = _hist
         _h = _hist.setdefault(str(entry), [])
+        # ★ 新一次访问（round 回到 1）必须清空旧历史：同一层在同一 run 内可能被
+        #   多次访问（settle/复核/再入），跨访问累积会把 goal_trace 写成
+        #   9 行 = 3 次访问 × 3 圈，破坏「条数 = rounds_run、圈号 1..N」的读法，
+        #   也会让早停判据（_goal_stop_signal 取 _tr[-1]）读到跨访问旧值。
+        #   实测：route=0,1 的 layer 1 产物 rounds_run=3 而 goal_trace=9 行。
+        if int(_rec.get("round") or 0) <= 1 and _h:
+            _h.clear()
         _h.append(_rec)
         try:
             view.goal_trace = list(_h)

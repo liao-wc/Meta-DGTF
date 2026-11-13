@@ -345,10 +345,17 @@ def check_target_layer(case: str, L: str, d: dict, pack_path: Path,
                 _allow |= {max(int(want_rounds), _jt)}
     except (TypeError, ValueError, AttributeError):
         pass
-    add("P2g 目标层 rounds_run 在允许集合（请求 %d；all 允许多 %d 圈）"
-        % (want_rounds, _extra if L == "all" else 0),
-        int(view.get("rounds_run") or 0) in _allow,
-        "rounds_run=%s allow=%s" % (view.get("rounds_run"), sorted(_allow)))
+    # ★ 判据是「不许少跑」，不是「必须跑满上限」：开启 min_rounds_judgeable 时
+    #   允许集是上限（如 max(2,5)=5），引擎提前判到可判定即停（实跑 3 圈）也合法。
+    #   旧写法用「等于允许集」，会把合法的 3 圈判红（实跑 case1：rounds_run=3、
+    #   allow=[2,5] ⇒ 假红）。现改为区间：want_rounds ≤ rounds_run ≤ max(allow)。
+    _rr = int(view.get("rounds_run") or 0)
+    _lo = int(want_rounds)
+    _hi = max(_allow)
+    add("P2g 目标层 rounds_run 在 [请求 %d, 判据上限 %d]（不许少跑；all 允许多 %d 圈）"
+        % (want_rounds, _hi, _extra if L == "all" else 0),
+        _lo <= _rr <= _hi,
+        "rounds_run=%s allow_range=[%s,%s]" % (_rr, _lo, _hi))
     return info
 
 
