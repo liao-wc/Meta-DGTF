@@ -5568,7 +5568,6 @@ function showUnifiedSaHomeView() {
   const rl = document.getElementById("runlog");
   if (rl) rl.classList.remove("hidden");
   body.innerHTML = '<div class="rl-lane rl-boot rl-sa-home-view" id="sa-home-unified">'
-    + '<div class="rl-lane-head">统一 Super Agent</div>'
     + '<div class="sa-home-greeting">'
     + '<div class="sa-home-greeting-main">你好！有什么可以帮你的吗？</div>'
     + '<div class="sa-home-greeting-sub">在下方输入框发送任务；发送后显示统一调度过程与所有会话的汇聚结果。</div>'
@@ -5598,8 +5597,7 @@ async function startUnifiedSaHome(question) {
   const lane = document.createElement("div");
   lane.className = "rl-lane rl-boot rl-dsh-live";
   lane.id = "sa-home-unified";
-  lane.innerHTML = '<div class="rl-lane-head">统一 Super Agent · 所有会话汇聚</div>'
-    + '<div class="sa-dsh-process" id="sa-home-process"></div>'
+  lane.innerHTML = '<div class="sa-dsh-process" id="sa-home-process"></div>'
     + '<div class="sa-home-result-label">输出结果</div>'
     + '<div id="sa-home-final"></div>';
   body.appendChild(lane);
@@ -5618,7 +5616,7 @@ async function startUnifiedSaHome(question) {
   const _pollHomeEvents = async function () {
     try {
       const t = await api("/api/super_agent/unified/timeline?live=1&refresh=1");
-      const _types = {thinking: 1, tool: 1, command: 1, result: 1, output: 1};
+      const _types = {thinking: 1, tool: 1, command: 1, result: 1};
       const _srcs = {dsh: 1, dsh_child: 1, local: 1, unified: 1};
       const _evs = (t && Array.isArray(t.events) ? t.events : []).filter(function (e) {
         if (Number(e.ts || 0) < _homeStartTs - 2) return false;
@@ -6354,6 +6352,7 @@ function toggleTheme() {
 function setDgtfAgentMode(on) {
   const _was = dgtfAgentMode;
   dgtfAgentMode = !!on;
+  try { document.body.classList.toggle("sa-agent-mode", dgtfAgentMode); } catch (_) {}
   if (!dgtfAgentMode || !_was) dgtfAgentHasUI = false;
   const p = $('#pill-dgtf-agent');
   if (p) p.classList.toggle('on', dgtfAgentMode);
@@ -6402,6 +6401,7 @@ function toggleDshMode(on, silent) {
     try { window.__dshModeUserOverrideAt = Date.now(); } catch (_) {}
   }
   if (on) {
+    try { document.body.classList.remove("sa-agent-mode"); } catch (_) {}
     dgtfAgentViewActive = false;
     dgtfAgentMode = false;
     dgtfAgentHasUI = false;
@@ -16044,10 +16044,9 @@ function _saRenderDshStyleTimeline(events, targetId) {
     {key: "thinking", title: "思考过程", sub: "DSH 折叠卡"},
     {key: "tool", title: "工具调用", sub: "DSH 工具折叠卡"},
     {key: "command", title: "命令", sub: "DSH 工具卡"},
-    {key: "result", title: "工具结果", sub: "DSH 结果折叠卡"},
-    {key: "output", title: "运行输出", sub: "DSH 文本消息"}
+    {key: "result", title: "工具结果", sub: "DSH 结果折叠卡"}
   ];
-  const buckets = {thinking: [], tool: [], command: [], result: [], output: []};
+  const buckets = {thinking: [], tool: [], command: [], result: []};
   const others = [];
   all.forEach(function (e, i) {
     const typ = String(e.type || "");
@@ -16056,7 +16055,6 @@ function _saRenderDshStyleTimeline(events, targetId) {
     if (buckets[typ]) buckets[typ].push(e);
     else others.push(e);
   });
-  buckets.output = buckets.output.concat(others);
   const _meta = function (e) {
     const src = _SA_TL_SOURCE[e.source] || e.source || "?";
     return '<div class="sa-dsh-ev-meta">' + esc(src)
