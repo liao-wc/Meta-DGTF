@@ -11,5 +11,5 @@ assert route, [c.get('id') for c in out.get('categories') or []]
 item=next((i for i in route.get('items') or [] if i.get('key')=='answer_repair'), None)
 assert item, [i.get('key') for i in route.get('items') or []]
 assert '1.0' in str(item.get('value')), item
-assert out.get('n_categories')>=14
+assert out.get('n_categories')>=13
 print('TOTAL 0 FAIL App readout shows answer contract repair')

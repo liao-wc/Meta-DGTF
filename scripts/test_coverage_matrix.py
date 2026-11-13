@@ -2,8 +2,12 @@
 import json
 from pathlib import Path
 ROOT=Path('.').resolve()
-md=json.loads((ROOT/'benchmarks/external_v1/cases_multidomain_v1.json').read_text(encoding='utf-8'))
-sc=json.loads((ROOT/'benchmarks/scenarios_v1/cases.json').read_text(encoding='utf-8'))
+# 仓库分类迁移：基准数据已从 benchmarks/ 迁到 artifacts/benchmarks/（保留旧路径兜底）
+BENCH=ROOT/'artifacts/benchmarks'
+if not BENCH.is_dir():
+    BENCH=ROOT/'benchmarks'
+md=json.loads((BENCH/'external_v1/cases_multidomain_v1.json').read_text(encoding='utf-8'))
+sc=json.loads((BENCH/'scenarios_v1/cases.json').read_text(encoding='utf-8'))
 cov=json.loads((ROOT/'docs/coverage_matrix_latest.json').read_text(encoding='utf-8'))
 assert md.get('n',0)>=40 and len(md.get('cases') or [])==md['n']
 assert len({c.get('domain') for c in md['cases']})>=12

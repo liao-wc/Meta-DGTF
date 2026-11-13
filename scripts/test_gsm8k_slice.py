@@ -2,8 +2,11 @@
 import json
 from pathlib import Path
 ROOT=Path('.').resolve()
-base=json.loads((ROOT/'benchmarks/external_v1/cases.json').read_text(encoding='utf-8'))
-sl=json.loads((ROOT/'benchmarks/external_v1/cases_gsm8k_25.json').read_text(encoding='utf-8'))
+BENCH=ROOT/'artifacts/benchmarks'
+if not BENCH.is_dir():
+    BENCH=ROOT/'benchmarks'
+base=json.loads((BENCH/'external_v1/cases.json').read_text(encoding='utf-8'))
+sl=json.loads((BENCH/'external_v1/cases_gsm8k_25.json').read_text(encoding='utf-8'))
 assert base.get('n')==3 and len(base.get('cases') or [])==3, base.get('n')
 assert sl.get('n')==25 and len(sl.get('cases') or [])==25, sl.get('n')
 qs=[c.get('question') for c in sl['cases']]

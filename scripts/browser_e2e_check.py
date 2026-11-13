@@ -2,6 +2,14 @@
 """真实 Edge 浏览器 E2E：签署库/外部验证页点击链路。"""
 import argparse, json, os, sys, time
 from pathlib import Path
+
+# ★ Windows 控制台默认 GBK：最终 JSON print 含非 ASCII（≈/中文）会抛 UnicodeEncodeError，
+#   与本轮 fidelity_gate 同类问题。统一按 UTF-8 输出。
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:  # noqa: BLE001
+        pass
 from selenium import webdriver
 from selenium.webdriver.edge.options import Options
 from selenium.webdriver.common.by import By

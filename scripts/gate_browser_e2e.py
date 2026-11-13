@@ -3,6 +3,13 @@
 from __future__ import annotations
 import json, ssl, subprocess, sys, urllib.request
 from pathlib import Path
+
+# Windows 控制台默认 GBK：转发子进程 UTF-8 输出时必须先切 UTF-8，否则 print 崩。
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:  # noqa: BLE001
+        pass
 ROOT = Path(".").resolve()
 TOKEN = (ROOT / "dgtf_memory" / ".access_token").read_text(encoding="utf-8").strip()
 
@@ -23,7 +30,8 @@ def main() -> int:
         return 0
     p = subprocess.run([sys.executable, str(ROOT / "scripts" / "browser_e2e_check.py"),
                         "--headless"], cwd=str(ROOT), timeout=240,
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", stdin=subprocess.DEVNULL)
     print((p.stdout or "")[-2000:])
     if p.returncode != 0:
         print((p.stderr or "")[-2000:])

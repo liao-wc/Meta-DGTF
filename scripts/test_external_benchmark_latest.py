@@ -3,7 +3,10 @@ import json
 from pathlib import Path
 ROOT=Path('.').resolve()
 d=json.loads((ROOT/'docs/external_benchmark_latest.json').read_text(encoding='utf-8'))
-c=json.loads((ROOT/'benchmarks/external_v1/cases.json').read_text(encoding='utf-8'))
+BENCH=ROOT/'artifacts/benchmarks'
+if not BENCH.is_dir():
+    BENCH=ROOT/'benchmarks'
+c=json.loads((BENCH/'external_v1/cases.json').read_text(encoding='utf-8'))
 assert d.get('schema')=='dgtf.external_benchmark_run.v1', d
 assert 'grade-school-math' in (d.get('source') or ''), d.get('source')
 assert d.get('n')==3 and d.get('pass')==3, d

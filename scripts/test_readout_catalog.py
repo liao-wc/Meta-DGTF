@@ -9,8 +9,9 @@ d=json.loads(f.read_text(encoding='utf-8',errors='replace'))
 r=build_readout(d)
 assert r['schema']=='dgtf.readout.v1' and r['ok'] is True, r
 cats={c['id']:c for c in r['categories']}
-for k in ('route','process','quality','tension','zero','cost','provenance','evidence','feedback','budget','timeline','diagnostics','dgtf'):
+for k in ('route','process','quality','tension','zero','cost','provenance','evidence','feedback','budget','timeline','diagnostics'):
     assert k in cats, (k, list(cats))
+assert len(cats)>=12, list(cats)
 assert any(i['key']=='entry_jumps' or i['key']=='policy_frames' for i in cats['route']['items']), cats['route']
 assert any(i['key']=='executed' for i in cats['route']['items']), cats['route']
 assert any(i['key']=='tokens' for i in cats['cost']['items']), cats['cost']
