@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.129"
+APP_VERSION = "2.11.130"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -3623,14 +3623,21 @@ def _dsh_current_prompt(task: str, dry_run: bool = False, mode: str = "auto",
     _mode_raw = str(mode or "").strip()
     _requested_mode = _mode_raw or "auto"
     _auto_busy = False
-    if _mode_raw in ("auto", "now", "immediate"):
+    if _mode_raw in ("now", "immediate"):
+        # 主会话消息要求直接插话：无论忙闲都先走 steer。
+        _auto_busy = True
+        mode = "steer"
+    elif _mode_raw == "auto":
         import time as _t_auto
+        # 先失效 2s 缓存，避免刚开轮次时误判空闲而排队。
+        globals()["_DSH_ASOF_CACHE"] = {"t": 0.0, "val": None}
         _dc = globals().get("_DSH_ASOF_CACHE") or {}
         _dv = _dc.get("val") or {}
         _auto_busy = bool(_dv.get("running")) and (
             _t_auto.time() - float(_dc.get("t") or 0) < 5.0)
-        _mode_raw = "steer" if _auto_busy else "queue"
-    mode = "steer" if _mode_raw == "steer" else "queue"
+        mode = "steer" if _auto_busy else "queue"
+    else:
+        mode = "steer" if _mode_raw == "steer" else "queue"
     _busy = _auto_busy or (mode == "steer")
     sid = _dsh_current_session_id()
     if not sid:
@@ -3641,6 +3648,10 @@ def _dsh_current_prompt(task: str, dry_run: bool = False, mode: str = "auto",
                 "session_id": sid, "accepted": False,
                 "delivery": "now" if _immediate_dry else "steer",
                 "requested_mode": _requested_mode,
+                "effective_mode": ("steer"
+                                   if _requested_mode in
+                                   ("now", "immediate", "steer", "auto")
+                                   else "queue"),
                 "text": "已连接 DSH 本对话会话（dry-run，未发送）"}
     # ★ 入口任务先确保当前目标为 active；再携带目标上下文，避免 DSH 收到任务后看不到目标。
     try:
@@ -3656,6 +3667,22 @@ def _dsh_current_prompt(task: str, dry_run: bool = False, mode: str = "auto",
         "content": [{"type": "text", "text": wrapped}],
         "clientTimeZone": "Asia/Shanghai",
     }})
+    _steer_fallback = ""
+    if mode == "steer" and not bool(val.get("accepted", True)):
+        try:
+            val2 = _dsh_current_rpc("session/prompt", {"request": {
+                "requestId": "dgtf-" + secrets.token_hex(12),
+                "sessionId": sid,
+                "mode": "queue",
+                "content": [{"type": "text", "text": wrapped}],
+                "clientTimeZone": "Asia/Shanghai",
+            }})
+            if bool(val2.get("accepted", True)):
+                val = val2
+                mode = "queue"
+                _steer_fallback = "queue_when_idle"
+        except Exception:
+            pass
     try:
         _ensure_goal_active()
     except Exception:
@@ -3677,6 +3704,8 @@ def _dsh_current_prompt(task: str, dry_run: bool = False, mode: str = "auto",
     return {"ok": True, "mode": "current-session", "session_id": sid,
             "accepted": bool(val.get("accepted")), "delivery": _delivery,
             "requested_mode": _requested_mode,
+            "effective_mode": mode,
+            "steer_fallback": _steer_fallback,
             "busy": bool(_busy),
             "text": ("已立即插入当前 DSH 对话（插话）。" if mode == "steer"
                      else "已立即提交到 DSH 本对话会话 " + sid + "。")}

@@ -32,7 +32,7 @@ def main():
     try:
         r = post("/api/dsh/governed", {
             "task": "主会话不排队验收 dry-run",
-            "mode": "auto", "dry_run": True})
+            "mode": "now", "dry_run": True})
         check("main_no_queue.ok", r.get("ok") is True, r)
         check("main_no_queue.delivery_now",
               r.get("delivery") == "now", r.get("delivery"))
@@ -40,8 +40,11 @@ def main():
               "排队" not in str(r.get("text") or ""),
               {"text": r.get("text")})
         check("main_no_queue.requested_mode",
-              r.get("requested_mode") == "auto",
+              r.get("requested_mode") == "now",
               r.get("requested_mode"))
+        check("main_no_queue.effective_steer",
+              r.get("effective_mode") == "steer",
+              r.get("effective_mode"))
         out["ok"] = all(c["ok"] for c in out["checks"])
     except Exception as exc:  # noqa: BLE001
         out["error"] = type(exc).__name__ + ": " + str(exc)[:400]

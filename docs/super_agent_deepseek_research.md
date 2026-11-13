@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+44. 主会话消息直接插话：
+   - 新增 mode=now：主会话消息无论忙闲先走 steer；
+   - steer 在空闲被拒时内部回退 queue（立即开始，不等待）；
+   - 失效 2s asof 缓存，避免刚开轮次误判空闲；
+   - 前端主会话提交改为 now；
+   - dry-run 实测 delivery=now / requested_mode=now / effective_mode=steer；
+   - 界面不再显示“排队执行”。
+
 43. 暂停目标平台侧自动恢复：
    - 模型工具策略禁止子会话/非 owner 自行 update_goal resume（防循环/防越权）；
    - 平台侧新增 _sa_goal_resume_all_sessions()：
