@@ -1,3 +1,13 @@
+【App 2.11.80（2026-11-13，PATCH · 每Ticket worker租约与配额）】· 引擎 V2.4.1
+【主题】缺少 Ticket 级 worker 配额与租约生命周期。
+【修改】
+  - 每 Ticket 1 个租约，全局受并发上限；
+  - TTL 180s，最大年龄 1800s；
+  - 入队申请、worker 心跳、结束/取消释放；
+  - health/metrics 暴露 leases；
+  - 验收增加 worker_leases。
+【验证】runtime check 全 PASS；租约单元：first ok、second ticket_quota_exceeded、heartbeat ok、release active=0。
+
 【App 2.11.79（2026-11-13，PATCH · Ticket耗时指标与worker slot遥测）】· 引擎 V2.4.1
 【主题】缺少 Ticket 级耗时指标和 worker slot 可观测性。
 【修改】

@@ -86,11 +86,17 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - /api/super_agent/metrics 返回 p50_s/p95_s/success_rate/avg_attempts；
    - health 返回 worker_slots（max/in_use/active_local/queued/tickets）；
    - 本地 job 记录 ticket_id，支撑 Ticket 级观测。
+8. Ticket worker 租约与配额：
+   - 每 Ticket 最多 1 个本地执行租约（max_per_ticket=1）；
+   - 全局租约数受本地并发上限约束；
+   - 租约 TTL=180s（无心跳过期），最大年龄=1800s；
+   - worker 每 2s 心跳续租，结束时释放；
+   - 配额校验失败返回 ticket_quota_exceeded/global_worker_quota；
+   - health/metrics 暴露 leases。
 
 ## 四、仍缺的能力
 
 - 显式 Mandate/授权模型（谁能触发、允许做什么）；
 - 外部渠道投递（当前回执写入总存储，不接飞书/GitHub）；
-- 每 Ticket worker slot 配额（当前仅遥测与全局并发上限）；
-- 后台任务 30 分钟生命周期；
+- 后台 shell/subagent 任务真正的 30 分钟生命周期管理（当前只有本地 worker 租约最大年龄）；
 - Worker 目录隔离与命令沙箱的细粒度策略。

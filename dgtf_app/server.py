@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.79"
+APP_VERSION = "2.11.80"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -4127,6 +4127,91 @@ try:
 except Exception:
     _LOCAL_CHAT_MAX_CONCURRENT = 2
 _LOCAL_CHAT_SLOTS = __import__("threading").BoundedSemaphore(_LOCAL_CHAT_MAX_CONCURRENT)
+_TICKET_LEASES = {}
+_TICKET_LEASES_LOCK = __import__("threading").Lock()
+_TICKET_QUOTA_PER_TICKET = 1
+_TICKET_LEASE_TTL = 180.0
+_TICKET_LEASE_MAX_AGE = 1800.0
+
+
+def _ticket_lease_snapshot():
+    import time as _time
+    now = _time.time()
+    with _TICKET_LEASES_LOCK:
+        expired = [tid for tid, lease in _TICKET_LEASES.items()
+                   if (now - float(lease.get("heartbeat_at") or 0) > _TICKET_LEASE_TTL
+                       or now - float(lease.get("acquired_at") or 0) > _TICKET_LEASE_MAX_AGE)]
+        for tid in expired:
+            _TICKET_LEASES.pop(tid, None)
+        return {"max_per_ticket": _TICKET_QUOTA_PER_TICKET,
+                "ttl_s": _TICKET_LEASE_TTL,
+                "max_age_s": _TICKET_LEASE_MAX_AGE,
+                "active": len(_TICKET_LEASES),
+                "leases": list(_TICKET_LEASES.values())}
+
+
+def _ticket_lease_acquire(ticket_id: str) -> dict:
+    import time as _time
+    tid = str(ticket_id or "")
+    if not tid:
+        return {"ok": True, "lease": None}
+    now = _time.time()
+    with _TICKET_LEASES_LOCK:
+        for _tid, lease in list(_TICKET_LEASES.items()):
+            if (now - float(lease.get("heartbeat_at") or 0) > _TICKET_LEASE_TTL
+                    or now - float(lease.get("acquired_at") or 0) > _TICKET_LEASE_MAX_AGE):
+                _TICKET_LEASES.pop(_tid, None)
+        if tid in _TICKET_LEASES:
+            return {"ok": False, "error": "ticket_quota_exceeded",
+                    "lease": _TICKET_LEASES[tid]}
+        if len(_TICKET_LEASES) >= int(_LOCAL_CHAT_MAX_CONCURRENT):
+            return {"ok": False, "error": "global_worker_quota",
+                    "lease": None}
+        lease = {"ticket_id": tid, "slot": "local-dsh",
+                 "acquired_at": now, "heartbeat_at": now}
+        _TICKET_LEASES[tid] = lease
+        return {"ok": True, "lease": dict(lease)}
+
+
+def _ticket_lease_heartbeat(ticket_id: str) -> bool:
+    import time as _time
+    tid = str(ticket_id or "")
+    if not tid:
+        return False
+    with _TICKET_LEASES_LOCK:
+        lease = _TICKET_LEASES.get(tid)
+        if not lease:
+            return False
+        lease["heartbeat_at"] = _time.time()
+        return True
+
+
+def _ticket_lease_release(ticket_id: str) -> bool:
+    tid = str(ticket_id or "")
+    if not tid:
+        return False
+    with _TICKET_LEASES_LOCK:
+        return _TICKET_LEASES.pop(tid, None) is not None
+
+
+def _ticket_lease_reaper_ensure():
+    import threading as _th
+    if _SA_WATCHDOG.get("ticket_lease_thread") is not None:
+        return
+    t = _th.Thread(target=_ticket_lease_reaper_loop, daemon=True,
+                   name="sa-ticket-leases")
+    _SA_WATCHDOG["ticket_lease_thread"] = t
+    t.start()
+
+
+def _ticket_lease_reaper_loop():
+    import time as _t
+    while True:
+        try:
+            _ticket_lease_snapshot()
+        except Exception:  # noqa: BLE001
+            pass
+        _t.sleep(30)
 def _local_chat_chain_or_remove(local_sid):
     nxt = None
     with _LOCAL_CHAT_JOBS_LOCK:
@@ -4258,6 +4343,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id=""):
         started = _time.time()
         while _time.time() < deadline:
             _time.sleep(2.0)
+            _ticket_lease_heartbeat(ticket_id)
             if not _job_active():
                 return
             msg = _dsh_session_messages(dsh_sid, 100)
@@ -4321,6 +4407,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id=""):
                 _LOCAL_CHAT_SLOTS.release()
             except Exception:
                 pass
+        _ticket_lease_release(ticket_id)
         _local_chat_chain_or_remove(local_sid)
 
 
@@ -4340,6 +4427,12 @@ def _agent_local_chat_async(payload: dict) -> dict:
     except (TypeError, ValueError):
         _priority = 5
     _ticket_id = str((payload or {}).get("ticket_id") or "")
+    _lease = ({"ok": True, "lease": None} if not _ticket_id
+              else _ticket_lease_acquire(_ticket_id))
+    if not _lease.get("ok"):
+        return {"ok": False,
+                "error": str(_lease.get("error") or "worker_quota"),
+                "lease": _lease.get("lease")}
     _queued_pos = 0
     with _LOCAL_CHAT_JOBS_LOCK:
         if local_sid in _LOCAL_CHAT_JOBS:
@@ -4381,9 +4474,10 @@ def _agent_local_chat_async(payload: dict) -> dict:
     except Exception:
         with _LOCAL_CHAT_JOBS_LOCK:
             _LOCAL_CHAT_JOBS.pop(local_sid, None)
+        _ticket_lease_release(_ticket_id)
         raise
     return {"ok": True, "pending": True, "local_session_id": local_sid,
-            "dsh_session_id": dsh_sid}
+            "dsh_session_id": dsh_sid, "ticket_id": _ticket_id}
 
 
 def _agent_local_chat_cancel(payload: dict) -> dict:
@@ -4404,6 +4498,10 @@ def _agent_local_chat_cancel(payload: dict) -> dict:
             cancel_ok = True
         except Exception:
             cancel_ok = False
+    try:
+        _ticket_lease_release(_LOCAL_CHAT_TICKETS.get(local_sid, ""))
+    except Exception:
+        pass
     _local_chat_jobs_remove(local_sid)
     with _LOCAL_CHAT_JOBS_LOCK:
         _LOCAL_CHAT_QUEUE.pop(local_sid, None)
@@ -5541,6 +5639,7 @@ def _super_agent_watchdog_ensure():
     t.start()
     _total_store_sync_ensure()
     _outbox_ensure()
+    _ticket_lease_reaper_ensure()
 
 
 _OUTBOX_LOCK = __import__("threading").Lock()
@@ -15914,6 +16013,7 @@ class Handler(BaseHTTPRequestHandler):
                     "queued": sum(len(q) for q in
                                   (_LOCAL_CHAT_QUEUE or {}).values()),
                     "tickets": dict(_LOCAL_CHAT_TICKETS),
+                    "leases": _ticket_lease_snapshot(),
                 }
                 return self._json(_m)
             except Exception as _exc_met:  # noqa: BLE001
@@ -15980,6 +16080,7 @@ class Handler(BaseHTTPRequestHandler):
                         "queued": sum(len(q) for q in
                                       (_LOCAL_CHAT_QUEUE or {}).values()),
                         "tickets": dict(_LOCAL_CHAT_TICKETS),
+                        "leases": _ticket_lease_snapshot(),
                     },
                     "ticket_stages": _stages,
                     "total_store": _ts,

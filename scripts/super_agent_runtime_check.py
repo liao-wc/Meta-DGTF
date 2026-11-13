@@ -44,8 +44,9 @@ def main():
         time.sleep(2)
     check("health.ok", health.get("ok") is True,
           {"dsh_ok": (health.get("dsh_health") or {}).get("ok")})
-    check("health.worker_slots", bool(health.get("worker_slots")),
-          health.get("worker_slots"))
+    slots = health.get("worker_slots") or {}
+    check("health.worker_slots", bool(slots) and bool(slots.get("leases")),
+          {k: slots.get(k) for k in ("max", "in_use", "queued", "leases")})
 
     run = req("/api/super_agent/unified/run", method="POST",
               data={"task": "你好", "mode": "auto", "force": True})
@@ -72,6 +73,9 @@ def main():
           {k: metrics.get(k) for k in (
               "total", "completed", "success_rate", "p50_s", "p95_s",
               "avg_attempts")})
+    check("metrics.worker_leases", bool(
+        (metrics.get("worker_slots") or {}).get("leases")),
+        (metrics.get("worker_slots") or {}).get("leases"))
     ob = None
     for _ in range(12):
         outbox = req("/api/super_agent/outbox?limit=20")
