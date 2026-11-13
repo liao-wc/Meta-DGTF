@@ -1,0 +1,239 @@
+# -*- coding: utf-8 -*-
+"""总存储：把 Super Agent、DSH Agent 和 App 数据汇总到一个 SQLite。
+
+只做只读汇总/索引，不替换各子系统自己的持久化：
+- sa_sessions:  Super Agent 本地会话历史（来自 sessions_unified.sqlite3）
+- dsh_conversations: DSH 对话记录（来自 dgtf_memory/dsh_conversations/*.json）
+- app_records:  App 配置/会话状态/统一调度/绑定等（来自 agent_console 与 app_conversation_state.json）
+"""
+from __future__ import annotations
+
+import json
+import threading
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+STATE_DIR = ROOT / "dgtf_memory"
+DB_PATH = STATE_DIR / "total_store.sqlite3"
+SA_DB = STATE_DIR / "agent_console" / "sessions_unified.sqlite3"
+DSH_CONV_DIR = STATE_DIR / "dsh_conversations"
+AGENT_DIR = STATE_DIR / "agent_console"
+APP_STATE = STATE_DIR / "app_conversation_state.json"
+_LOCK = threading.RLock()
+_LAST_SYNC = 0.0
+_SYNCING = False
+
+
+def _db():
+    import sqlite3
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(DB_PATH), timeout=30)
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("CREATE TABLE IF NOT EXISTS meta ("
+                 "k TEXT PRIMARY KEY, v TEXT NOT NULL)")
+    conn.execute("CREATE TABLE IF NOT EXISTS sa_sessions ("
+                 "sid TEXT PRIMARY KEY, updated_at REAL, n INTEGER, "
+                 "history TEXT NOT NULL, synced_at REAL NOT NULL)")
+    conn.execute("CREATE TABLE IF NOT EXISTS dsh_conversations ("
+                 "cid TEXT PRIMARY KEY, session_id TEXT, title TEXT, "
+                 "running INTEGER, updated_at REAL, data TEXT NOT NULL, "
+                 "synced_at REAL NOT NULL)")
+    conn.execute("CREATE TABLE IF NOT EXISTS app_records ("
+                 "key TEXT PRIMARY KEY, updated_at REAL, data TEXT NOT NULL, "
+                 "synced_at REAL NOT NULL)")
+    conn.commit()
+    return conn
+
+
+def _read_json(path):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _sync_sa(conn, now):
+    count = 0
+    if not SA_DB.is_file():
+        return count
+    try:
+        import sqlite3
+        src = sqlite3.connect("file:" + str(SA_DB) + "?mode=ro", uri=True,
+                              timeout=15)
+        rows = src.execute(
+            "SELECT sid, updated_at, n, history FROM sessions").fetchall()
+        src.close()
+        for sid, updated_at, n, history in rows:
+            conn.execute(
+                "INSERT OR REPLACE INTO sa_sessions("
+                "sid, updated_at, n, history, synced_at) VALUES(?,?,?,?,?)",
+                (str(sid), float(updated_at or 0), int(n or 0),
+                 str(history or "[]"), now))
+            count += 1
+    except Exception:  # noqa: BLE001
+        pass
+    return count
+
+
+def _sync_dsh(conn, now):
+    count = 0
+    if not DSH_CONV_DIR.is_dir():
+        return count
+    for p in DSH_CONV_DIR.glob("*.json"):
+        try:
+            data = _read_json(p)
+            if not isinstance(data, dict):
+                continue
+            cid = str(data.get("id") or p.stem)
+            session_id = str(data.get("session_id") or "")
+            title = str(data.get("title") or data.get("name") or "")[:300]
+            conn.execute(
+                "INSERT OR REPLACE INTO dsh_conversations("
+                "cid, session_id, title, running, updated_at, data, synced_at) "
+                "VALUES(?,?,?,?,?,?,?)",
+                (cid, session_id, title,
+                 1 if data.get("running") else 0,
+                 float(data.get("updated_at") or p.stat().st_mtime),
+                 json.dumps(data, ensure_ascii=False), now))
+            count += 1
+        except Exception:  # noqa: BLE001
+            continue
+    return count
+
+
+def _sync_app(conn, now):
+    records = {
+        "app_conversation_state": APP_STATE,
+        "agent_console_config": AGENT_DIR / "config.json",
+        "agent_console_session_bindings": AGENT_DIR / "session_bindings.json",
+        "agent_console_unified_control": AGENT_DIR / "super_agent_unified_control.json",
+        "agent_console_unified_timeline_cache": AGENT_DIR / "unified_timeline_cache.json",
+    }
+    count = 0
+    for key, path in records.items():
+        p = Path(path)
+        if not p.is_file():
+            continue
+        try:
+            data = _read_json(p)
+            if data is None:
+                continue
+            conn.execute(
+                "INSERT OR REPLACE INTO app_records("
+                "key, updated_at, data, synced_at) VALUES(?,?,?,?)",
+                (key, float(p.stat().st_mtime),
+                 json.dumps(data, ensure_ascii=False), now))
+            count += 1
+        except Exception:  # noqa: BLE001
+            continue
+    return count
+
+
+def sync_all(force: bool = False) -> dict:
+    """同步三个来源到总存储；默认 120 秒内复用上次结果。"""
+    global _LAST_SYNC
+    now = time.time()
+    with _LOCK:
+        if not force and _LAST_SYNC and now - _LAST_SYNC < 120:
+            return status(auto=False)
+        conn = _db()
+        try:
+            n_sa = _sync_sa(conn, now)
+            n_dsh = _sync_dsh(conn, now)
+            n_app = _sync_app(conn, now)
+            conn.execute("INSERT OR REPLACE INTO meta(k,v) VALUES("
+                         "'last_sync', ?)", (str(now),))
+            conn.commit()
+            _LAST_SYNC = now
+            return {
+                "ok": True,
+                "db": str(DB_PATH),
+                "db_bytes": DB_PATH.stat().st_size if DB_PATH.exists() else 0,
+                "sa_sessions": n_sa,
+                "dsh_conversations": n_dsh,
+                "app_records": n_app,
+                "last_sync": now,
+            }
+        finally:
+            conn.close()
+
+
+def status(auto: bool = True) -> dict:
+    """返回总存储状态；首次/过期时后台触发同步，避免阻塞接口。"""
+    global _SYNCING
+    if auto and (not _LAST_SYNC or time.time() - _LAST_SYNC > 120):
+        if not _SYNCING:
+            _SYNCING = True
+            def _run():
+                global _SYNCING
+                try:
+                    sync_all(force=True)
+                finally:
+                    _SYNCING = False
+            threading.Thread(target=_run, daemon=True).start()
+    conn = None
+    counts = {"sa_sessions": 0, "dsh_conversations": 0, "app_records": 0}
+    try:
+        conn = _db()
+        for table in counts:
+            try:
+                counts[table] = int(conn.execute(
+                    "SELECT COUNT(*) FROM " + table).fetchone()[0])
+            except Exception:  # noqa: BLE001
+                pass
+        row = conn.execute(
+            "SELECT v FROM meta WHERE k='last_sync'").fetchone()
+        last = float(row[0]) if row else 0.0
+    except Exception:  # noqa: BLE001
+        last = 0.0
+    finally:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:  # noqa: BLE001
+                pass
+    return {
+        "ok": True,
+        "db": str(DB_PATH),
+        "db_bytes": DB_PATH.stat().st_size if DB_PATH.exists() else 0,
+        "syncing": bool(_SYNCING),
+        "last_sync": last,
+        "counts": counts,
+        "sources": {
+            "super_agent": str(SA_DB),
+            "dsh_agent": str(DSH_CONV_DIR),
+            "app": str(APP_STATE),
+        },
+    }
+
+
+def query(kind: str, limit: int = 20) -> dict:
+    """从总存储读取索引记录；kind=sa|dsh|app。"""
+    kind = str(kind or "").lower()
+    limit = max(1, min(200, int(limit or 20)))
+    conn = _db()
+    try:
+        if kind == "sa":
+            rows = conn.execute(
+                "SELECT sid, updated_at, n FROM sa_sessions "
+                "ORDER BY updated_at DESC LIMIT ?", (limit,)).fetchall()
+            return {"ok": True, "kind": "sa", "items": [
+                {"id": r[0], "updated_at": r[1], "n": r[2]} for r in rows]}
+        if kind == "dsh":
+            rows = conn.execute(
+                "SELECT cid, session_id, title, running, updated_at "
+                "FROM dsh_conversations ORDER BY updated_at DESC LIMIT ?",
+                (limit,)).fetchall()
+            return {"ok": True, "kind": "dsh", "items": [
+                {"id": r[0], "session_id": r[1], "title": r[2],
+                 "running": bool(r[3]), "updated_at": r[4]} for r in rows]}
+        if kind == "app":
+            rows = conn.execute(
+                "SELECT key, updated_at FROM app_records "
+                "ORDER BY updated_at DESC LIMIT ?", (limit,)).fetchall()
+            return {"ok": True, "kind": "app", "items": [
+                {"id": r[0], "updated_at": r[1]} for r in rows]}
+        return {"ok": False, "error": "unknown_kind"}
+    finally:
+        conn.close()

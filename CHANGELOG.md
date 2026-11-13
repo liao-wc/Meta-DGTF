@@ -1,3 +1,13 @@
+【App 2.11.75（2026-11-13，PATCH · 新增总存储汇总SA/DSH/App数据）】· 引擎 V2.4.1
+【主题】Super Agent、DSH Agent、App 数据分别存储，缺少一个总存储。
+【修改】
+  - 新增 total_store.sqlite3；
+  - sa_sessions/dsh_conversations/app_records 三表；
+  - total_store.py 同步/状态/查询；
+  - 每120s后台同步；
+  - 新增 status/sync/query 接口。
+【验证】首次同步0.53s；总库12.99MB；计数9513/282/5；接口实测通过；py_compile/node check PASS。
+
 【App 2.11.74（2026-11-13，PATCH · Super Agent 会话历史统一存储）】· 引擎 V2.4.1
 【主题】Super Agent 会话历史按会话分散 JSON 存储，不是统一缓存/统一会话存储。
 【修改】

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.74"
+APP_VERSION = "2.11.75"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -5462,6 +5462,29 @@ def _super_agent_watchdog_ensure():
                    name="sa-watchdog")
     _SA_WATCHDOG["thread"] = t
     t.start()
+    _total_store_sync_ensure()
+
+
+def _total_store_sync_ensure():
+    import threading as _th
+    if _SA_WATCHDOG.get("total_store_thread") is not None:
+        return
+    t = _th.Thread(target=_total_store_sync_loop, daemon=True,
+                   name="total-store-sync")
+    _SA_WATCHDOG["total_store_thread"] = t
+    t.start()
+
+
+def _total_store_sync_loop():
+    import time as _t
+    _t.sleep(3)
+    while True:
+        try:
+            from dgtf_app import total_store as _ts
+            _ts.sync_all(force=True)
+        except Exception:  # noqa: BLE001
+            pass
+        _t.sleep(120)
 
 
 _SA_TIMELINE_CACHE = {"t": 0.0, "val": {}}
@@ -15731,6 +15754,32 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_status:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_status)}, 500)
+        if p == "/api/total_store/status":
+            try:
+                from dgtf_app import total_store as _ts
+                return self._json(_ts.status(auto=True))
+            except Exception as _exc_ts:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_ts)}, 500)
+        if p == "/api/total_store/sync":
+            try:
+                from dgtf_app import total_store as _ts
+                return self._json(_ts.sync_all(force=True))
+            except Exception as _exc_ts2:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_ts2)}, 500)
+        if p == "/api/total_store/query":
+            try:
+                from dgtf_app import total_store as _ts
+                _kind = str((q.get("kind") or [""])[0] or "")
+                try:
+                    _lim = int((q.get("limit") or ["20"])[0] or 20)
+                except (TypeError, ValueError):
+                    _lim = 20
+                return self._json(_ts.query(_kind, _lim))
+            except Exception as _exc_ts3:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_ts3)}, 500)
         if p == "/api/super_agent/unified/status":
             try:
                 _super_agent_watchdog_ensure()
