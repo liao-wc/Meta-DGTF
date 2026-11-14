@@ -367,6 +367,15 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+199. 人工确认面板与本地宽限修复：
+   - App 2.11.231新增human_confirmations API与面板；
+   - API smoke：6项、POST changed=1、重置成功；浏览器回归PASS；
+   - App 2.11.232本地任务中断宽限300s→900s，修复重负载误判interrupted；
+   - 2.11.232验收循环ok=true，wall=318.3s；
+   - silent14 14/14（stamp 20261115_033634，305.8s）；local_run161.2s；
+   - gate缓存命中；secret_scan rc=0；
+   - full34待复验。
+
 198. 完整循环<4.5分钟（无缓存gate）：
    - 本轮gate未命中缓存，实跑29.3s；
    - silent14 14/14（stamp 20261115_025410，227.3s）；

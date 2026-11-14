@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.acceptance_cycle.v1",
-  "ts": 1794682420.9492297,
+  "ts": 1794684994.2522593,
   "steps": {
     "disk_guard": {
       "free_gb_before": 30.5,
@@ -8,13 +8,16 @@
     },
     "fast_gate": {
       "rc": 0,
-      "elapsed_s": 29.3,
-      "tail": "ENGINE D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py  (V2.4.1, source=glob)\nPASS file_integrity_fresh\nPASS facet\nPASS input_sanity\nPASS engine_discovery\nPASS engine_alignment\nPASS self_feedback\nPASS api_policy\nPASS vision\nPASS agent_bridge\nPASS agent_worker\nPASS agent_repair\nPASS compile_app\nPASS readme_numbers\nPASS llm_credentials\nPASS stability_guard\nPASS agent_daemon\nPASS outputs_consistency\nPASS v2_online_contract\nPASS v2_quality_consistency\nPASS flag_alignment\nPASS compile\nPASS evidence_naming\nPASS snapshot_numbers\nPASS evidence_health\nPASS engine_header_clean\nPASS structural_diversity\nPASS release_process_selftest\nPASS plan_pipeline_contract\nPASS dynamic_matrix\nPASS config_keys\nPASS audit70\nPASS acceptance_semantics\n\nFAST GATE PASS 32 / FAIL 0\n"
+      "cached": true,
+      "age_s": 25.1,
+      "passed": 32,
+      "total": 32,
+      "elapsed_s": 0.0
     },
     "silent14": {
       "rc": 0,
-      "elapsed_s": 227.3,
-      "tail": "wait_idle True\nPASS ui_contract 4.0s\nPASS router 2.5s\nPASS coordinator 0.5s\nPASS session_permissions 16.1s\nPASS llm_key 0.5s\nPASS runtime 6.0s\nPASS browser 14.6s\nPASS gui_auth 0.5s\nPASS local_run 127.2s\nPASS no_queue 13.5s\nPASS main_no_queue 0.5s\nPASS send_idempotency 0.5s\nPASS goal_scope 3.5s\nPASS worktree 37.1s\n{\"ok\": true, \"passed\": 14, \"total\": 14, \"stamp\": \"20261115_025410\", \"missing\": []}\n"
+      "elapsed_s": 305.8,
+      "tail": "wait_idle True\nPASS ui_contract 1.5s\nPASS router 2.5s\nPASS coordinator 0.5s\nPASS session_permissions 34.6s\nPASS llm_key 0.5s\nPASS runtime 17.5s\nPASS browser 14.1s\nPASS gui_auth 0.5s\nPASS local_run 161.2s\nPASS no_queue 28.5s\nPASS main_no_queue 0.5s\nPASS send_idempotency 0.5s\nPASS goal_scope 4.0s\nPASS worktree 39.1s\n{\"ok\": true, \"passed\": 14, \"total\": 14, \"stamp\": \"20261115_033634\", \"missing\": []}\n"
     },
     "answer_gates_ordering_regression": {
       "rc": 0,
@@ -23,7 +26,7 @@
     },
     "secret_scan": {
       "rc": 0,
-      "elapsed_s": 10.3,
+      "elapsed_s": 10.0,
       "tail": "tracked_secret_hits=0\n"
     }
   },
@@ -31,7 +34,7 @@
     "ok": true,
     "passed": 14,
     "total": 14,
-    "stamp": "20261115_025410",
+    "stamp": "20261115_033634",
     "suite_set": "silent14"
   },
   "fast_gate_summary": {
@@ -41,19 +44,19 @@
     "app": null,
     "engine": "D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py"
   },
-  "wall_s": 269.5,
+  "wall_s": 318.3,
   "slowest_suites": [
     {
       "name": "local_run",
-      "elapsed_s": 127.2
+      "elapsed_s": 161.2
     },
     {
       "name": "worktree",
-      "elapsed_s": 37.1
+      "elapsed_s": 39.1
     },
     {
       "name": "session_permissions",
-      "elapsed_s": 16.1
+      "elapsed_s": 34.6
     }
   ],
   "ok": true
