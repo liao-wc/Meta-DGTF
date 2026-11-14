@@ -52,23 +52,29 @@ def main():
     dup = {}
     try:
         dup = {}
-        for _attempt in range(2):
-            _task = "请只回复：时间线去重验收"
-            if _attempt:
-                _task += " #" + str(int(time.time() * 1000))
-            r1 = req("/api/super_agent/unified/run",
-                     {"task": _task, "mode": "local"})
-            r2 = req("/api/super_agent/unified/run",
-                     {"task": _task, "mode": "local"})
-            id1 = str((r1.get("run") or {}).get("id") or "")
-            id2 = str((r2.get("run") or {}).get("id") or "")
-            dup = {"id1": id1, "id2": id2,
-                   "deduped": bool(r2.get("deduped")),
-                   "same": bool(id1 and id1 == id2),
-                   "attempt": _attempt + 1}
-            if dup["deduped"] and dup["same"]:
-                break
-            time.sleep(2)
+        id1 = ""
+        for _attempt in range(3):
+            # App 重启窗口会 ConnectionReset：每次尝试单独兜底并退避重试。
+            try:
+                _task = "请只回复：时间线去重验收"
+                if _attempt:
+                    _task += " #" + str(int(time.time() * 1000))
+                r1 = req("/api/super_agent/unified/run",
+                         {"task": _task, "mode": "local"})
+                r2 = req("/api/super_agent/unified/run",
+                         {"task": _task, "mode": "local"})
+                id1 = str((r1.get("run") or {}).get("id") or "")
+                id2 = str((r2.get("run") or {}).get("id") or "")
+                dup = {"id1": id1, "id2": id2,
+                       "deduped": bool(r2.get("deduped")),
+                       "same": bool(id1 and id1 == id2),
+                       "attempt": _attempt + 1}
+                if dup["deduped"] and dup["same"]:
+                    break
+            except Exception as exc:  # noqa: BLE001
+                dup = {"error": type(exc).__name__ + ": " + str(exc)[:120],
+                       "attempt": _attempt + 1}
+            time.sleep(3)
         # 等待首个任务收尾
         for _ in range(60):
             st = req("/api/super_agent/unified/status").get("latest") or {}

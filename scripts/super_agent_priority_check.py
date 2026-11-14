@@ -27,15 +27,21 @@ def main():
     out = {"ok": False, "local_session_id": sid}
     try:
         a = req("/api/agent/local/chat/async", {
-            "local_session_id": sid, "text": "请只回复：优先级队列A"})
+            "local_session_id": sid,
+            "text": "请用不少于 300 字说明本地优先级队列的作用，然后结尾写：优先级队列A"})
         b = req("/api/agent/local/chat/async", {
             "local_session_id": sid, "text": "请只回复：优先级队列B",
             "priority": 9})
         c = req("/api/agent/local/chat/async", {
             "local_session_id": sid, "text": "请只回复：优先级队列C",
             "priority": 1})
-        time.sleep(1)
-        jobs = req("/api/agent/local/jobs")
+        # 首个任务较重，轮询捕捉尚未出队的 B/C（0.3s 粒度，最多 3s）
+        jobs = {}
+        for _ in range(10):
+            time.sleep(0.3)
+            jobs = req("/api/agent/local/jobs")
+            if (jobs.get("queues") or {}).get(sid):
+                break
         q = (jobs.get("queues") or {}).get(sid) or []
         out["queued"] = q
         out["positions"] = [x.get("task") for x in q]
