@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+129. 监督器单例加固：
+   - 观察到多个supervisor并存，busy_ticks互相重置，hung App长期不被kill；
+   - _acquire_lock增加127.0.0.1:8766独占监听作为进程级单例；
+   - 实测第二个supervisor输出"another supervisor is running"并退出；
+   - 现在仅1个supervisor、App 2.11.215 ping ok。
+
 128. 监督器误杀阈值放宽：
    - ping超时3→5s；
    - 连续失败6→12次（约2分钟）才kill App；

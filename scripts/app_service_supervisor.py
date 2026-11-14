@@ -32,8 +32,11 @@ LOCK_FILE = ROOT / "dgtf_memory" / "app_supervisor.lock"
 _LOCK_FH = None
 
 
+_LOCK_SOCK = None
+
+
 def _acquire_lock():
-    global _LOCK_FH
+    global _LOCK_FH, _LOCK_SOCK
     try:
         fh = LOCK_FILE.open("a+")
         if os.name == "nt":
@@ -43,9 +46,23 @@ def _acquire_lock():
             import fcntl
             fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         _LOCK_FH = fh
-        return True
     except Exception:
         return False
+    # 进程级单例：仅一个 supervisor 能绑定本机 8766。
+    try:
+        import socket as _sock
+        s = _sock.socket(_sock.AF_INET, _sock.SOCK_STREAM)
+        if os.name == "nt":
+            try:
+                s.setsockopt(_sock.SOL_SOCKET, _sock.SO_EXCLUSIVEADDRUSE, 1)
+            except Exception:
+                pass
+        s.bind(("127.0.0.1", 8766))
+        s.listen(1)
+        _LOCK_SOCK = s
+    except Exception:
+        return False
+    return True
 
 
 def _log(msg):
