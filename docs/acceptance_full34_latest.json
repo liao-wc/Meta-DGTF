@@ -1,0 +1,279 @@
+{
+  "ok": true,
+  "passed": 34,
+  "total": 34,
+  "results": [
+    {
+      "name": "ui_contract",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 1.2,
+      "retried": false,
+      "tail": "   \"flag\": true,\n          \"error\": null\n        },\n        \"/api/super_agent/dsh_jobs\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        },\n        \"/api/super_agent/command_policy\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        },\n        \"/api/super_agent/approvals\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        },\n        \"/api/super_agent/worker_workspaces\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        },\n        \"/api/super_agent/worker_isolation\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        },\n        \"/api/super_agent/route/config\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        },\n        \"/api/super_agent/llm_credentials\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        },\n        \"/api/super_agent/coordinator\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        },\n        \"/api/super_agent/session_permissions\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        }\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "router",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 2.7,
+      "retried": false,
+      "tail": "  \"name\": \"router.answer\",\n      \"ok\": true,\n      \"detail\": {\n        \"executor\": \"answer\",\n        \"source\": \"deterministic\",\n        \"quick_answer\": \"你好！我在，有什么可以帮你的吗？\"\n      }\n    },\n    {\n      \"name\": \"router.app_action\",\n      \"ok\": true,\n      \"detail\": {\n        \"executor\": \"app_action\",\n        \"action\": {\n          \"name\": \"open_sheet\",\n          \"target\": \"view-chat\",\n          \"label\": \"打开 App 视图\"\n        }\n      }\n    },\n    {\n      \"name\": \"router.explicit_local\",\n      \"ok\": true,\n      \"detail\": {\n        \"executor\": \"local\",\n        \"source\": \"explicit\"\n      }\n    },\n    {\n      \"name\": \"router.explicit_team\",\n      \"ok\": true,\n      \"detail\": {\n        \"executor\": \"team\",\n        \"source\": \"explicit\"\n      }\n    },\n    {\n      \"name\": \"router.ticket_decision\",\n      \"ok\": true,\n      \"detail\": {\n        \"kind\": \"answer\",\n        \"status\": \"done\",\n        \"route_decision\": {\n          \"intent\": \"smalltalk\",\n          \"executor\": \"answer\",\n          \"source\": \"deterministic\",\n          \"reason\": \"quick_answer\",\n          \"confidence\": 0.99,\n          \"api_key_used\": false,\n          \"api_key_available\": true,\n          \"llm_error\": \"\"\n        }\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "coordinator",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 2.1,
+      "retried": false,
+      "tail": "{\n  \"ok\": true,\n  \"checks\": [\n    {\n      \"name\": \"coordinator.ok\",\n      \"ok\": true,\n      \"detail\": {\n        \"auto_tune\": \"false\",\n        \"config\": {\n          \"auto_tune\": true,\n          \"min\": 2,\n          \"max\": 3,\n          \"last_tune\": 1794656658.3856099\n        }\n      }\n    },\n    {\n      \"name\": \"coordinator.bounds\",\n      \"ok\": true,\n      \"detail\": {\n        \"min\": 2,\n        \"max\": 3,\n        \"recommended\": 3,\n        \"current\": 3\n      }\n    },\n    {\n      \"name\": \"coordinator.signals\",\n      \"ok\": true,\n      \"detail\": {\n        \"local\": {},\n        \"dsh\": {},\n        \"running_by_kind\": {},\n        \"team_pending\": 0,\n        \"ticket_leases\": []\n      }\n    },\n    {\n      \"name\": \"coordinator.metrics\",\n      \"ok\": true,\n      \"detail\": {}\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "session_permissions",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 10.7,
+      "retried": false,
+      "tail": "      },\n          {\n            \"session_id\": \"session-d6ccd1ac-ebe9-42e9-8186-3ae0fcbaf572\",\n            \"title\": \"\",\n            \"origin\": \"\",\n            \"parent\": \"\",\n            \"managed\": true,\n            \"full_access_applied\": true,\n            \"applied_at\": 1794657334.675083\n          },\n          {\n            \"session_id\": \"session-b3d2fdef-8e53-4d73-b2a8-e3ef8f7c762f\",\n            \"title\": \"\",\n            \"origin\": \"\",\n            \"parent\": \"\",\n            \"managed\": true,\n            \"full_access_applied\": true,\n            \"applied_at\": 1794657334.6570845\n          },\n          {\n            \"session_id\": \"session-a3e16124-6859-4853-9f18-a25472fa313b\",\n            \"title\": \"\",\n            \"origin\": \"\",\n            \"parent\": \"\",\n            \"managed\": true,\n            \"full_access_applied\": true,\n            \"applied_at\": 1794657334.6388667\n          },\n          {\n            \"session_id\": \"session-932e07da-5f15-4b13-afb4-ecd513edb501\",\n            \"title\": \"\",\n            \"origin\": \"\",\n            \"parent\": \"\",\n            \"managed\": true,\n            \"full_access_applied\": true,\n            \"applied_at\": 1794657334.554947\n          }\n        ]\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "llm_key",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 3.6,
+      "retried": false,
+      "tail": ".key\",\n      \"ok\": true,\n      \"detail\": {\n        \"key_available\": true,\n        \"key_source\": \"Super_Agent_API_KEY\",\n        \"key_masked\": \"***e093\"\n      }\n    },\n    {\n      \"name\": \"credentials.aliases\",\n      \"ok\": true,\n      \"detail\": {\n        \"aliases\": [\n          \"DGTF_API_KEY\",\n          \"DEEPSEEK_API_KEY\",\n          \"OPENAI_API_KEY\"\n        ],\n        \"aliases_set\": true\n      }\n    },\n    {\n      \"name\": \"credentials.base\",\n      \"ok\": true,\n      \"detail\": {\n        \"base_url\": \"https://api.deepseek.com/v1\",\n        \"model\": \"deepseek-chat\"\n      }\n    },\n    {\n      \"name\": \"route.credentials\",\n      \"ok\": true,\n      \"detail\": {\n        \"route_policy\": \"super_agent_key_only\",\n        \"unified_policy\": \"super_agent_key_only\"\n      }\n    },\n    {\n      \"name\": \"v2.credentials\",\n      \"ok\": true,\n      \"detail\": {\n        \"api_key_env\": \"Super_Agent_API_KEY\",\n        \"policy\": \"super_agent_key_only\",\n        \"remote_api_enabled\": false,\n        \"base_url\": \"https://api.deepseek.com/v1\",\n        \"model\": \"deepseek-chat\"\n      }\n    },\n    {\n      \"name\": \"credentials.no_leak\",\n      \"ok\": true,\n      \"detail\": {\n        \"secret_in_response\": false\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "runtime",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 7.2,
+      "retried": false,
+      "tail": " null,\n        \"channel\": \"app\",\n        \"delivery_result\": \"{\\\"ok\\\": true, \\\"channels\\\": [{\\\"channel\\\": \\\"file\\\", \\\"ok\\\": true, \\\"path\\\": \\\"D:\\\\\\\\Meta-DGTF-道生三阶模型\\\\\\\\dgtf_memory\\\\\\\\agent_console\\\\\\\\outbox_delivery.jsonl\\\"}], \\\"partial\\\": false, \\\"errors\\\": []}\"\n      }\n    },\n    {\n      \"name\": \"outbox.channel_file\",\n      \"ok\": true,\n      \"detail\": {\n        \"channels\": [\n          {\n            \"name\": \"file\",\n            \"type\": \"file\",\n            \"enabled\": true,\n            \"path\": \"dgtf_memory/agent_console/outbox_delivery.jsonl\"\n          }\n        ],\n        \"path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\dgtf_memory\\\\agent_console\\\\outbox_delivery.jsonl\",\n        \"bytes\": 694516\n      }\n    },\n    {\n      \"name\": \"outbox.file_delivery\",\n      \"ok\": true,\n      \"detail\": {\n        \"path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\dgtf_memory\\\\agent_console\\\\outbox_delivery.jsonl\",\n        \"lines\": 1328\n      }\n    },\n    {\n      \"name\": \"total_store.counts\",\n      \"ok\": true,\n      \"detail\": {\n        \"sa_sessions\": 9662,\n        \"dsh_conversations\": 607,\n        \"app_records\": 1251,\n        \"tickets\": 1425,\n        \"mandates\": 1495,\n        \"approvals\": 5,\n        \"outbox_pending\": 0\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "browser",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 14.7,
+      "retried": false,
+      "tail": "\": \"view-agent\"\n    },\n    {\n      \"name\": \"sidebar.super_agent_label\",\n      \"ok\": true,\n      \"detail\": \"Super Agent\"\n    },\n    {\n      \"name\": \"sidebar.compact_head_footer\",\n      \"ok\": true,\n      \"detail\": {\n        \"head_h\": 42,\n        \"foot_h\": 42\n      }\n    },\n    {\n      \"name\": \"turn1.output\",\n      \"ok\": true,\n      \"detail\": \"你好\\n19:55\\n你好！我在，有什么可以帮你的吗？\"\n    },\n    {\n      \"name\": \"header.visible\",\n      \"ok\": true,\n      \"detail\": \"统一 Super Agent · 所有会话汇聚\"\n    },\n    {\n      \"name\": \"ext.status.visible\",\n      \"ok\": true,\n      \"detail\": \"GitHub 未配置 · 飞书 未配置 · 经验 496 条 · 质量 0.687\"\n    },\n    {\n      \"name\": \"content.no_runtime_group\",\n      \"ok\": true,\n      \"detail\": \"你好\\n19:55\\n你好！我在，有什么可以帮你的吗？\"\n    },\n    {\n      \"name\": \"turn2.preserved\",\n      \"ok\": true,\n      \"detail\": {\n        \"turns\": 2,\n        \"replies\": 2\n      }\n    },\n    {\n      \"name\": \"turn2.no_waiting\",\n      \"ok\": true,\n      \"detail\": \"你好\\n19:55\\n你好！我在，有什么可以帮你的吗？\\n你好\\n19:55\\n你好！我在，有什么可以帮你的吗？\"\n    },\n    {\n      \"name\": \"screenshot.saved\",\n      \"ok\": true,\n      \"detail\": {\n        \"path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\outputs\\\\super_agent_browser_check.png\",\n        \"bytes\": 89615\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "gui_auth",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 0.6,
+      "retried": false,
+      "tail": "{\n  \"ok\": true,\n  \"checks\": [\n    {\n      \"name\": \"gui_auth.loopback_page\",\n      \"ok\": true,\n      \"detail\": {\n        \"status\": 200,\n        \"bytes\": 200\n      }\n    },\n    {\n      \"name\": \"gui_auth.token_cookie\",\n      \"ok\": true,\n      \"detail\": [\n        \"dgtf_csrf\",\n        \"dgtf_token\"\n      ]\n    },\n    {\n      \"name\": \"gui_auth.api_ok\",\n      \"ok\": true,\n      \"detail\": {\n        \"ok\": true,\n        \"version\": \"2.11.227\"\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "dsh_recovery",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 0.8,
+      "retried": false,
+      "tail": "Meta-DGTF-道生三阶模型\\\\dgtf_memory\\\\closed_loop\\\\dsh_queue.json\"\n              }\n            }\n          ],\n          \"last_base\": \"http://127.0.0.1:56267\"\n        },\n        \"markers\": [\n          \"任务已停止dsh\",\n          \"任务已停止 dsh\",\n          \"dsH 进程\",\n          \"dsh 进程\",\n          \"本轮已中止\",\n          \"未完成的工具调用结果未知\",\n          \"dsh process\",\n          \"dsh_restarted\",\n          \"dsh_unavailable\",\n          \"not_dsh\"\n        ],\n        \"live\": {\n          \"base\": \"http://127.0.0.1:56267\",\n          \"ok\": true,\n          \"at\": 0.0\n        }\n      }\n    },\n    {\n      \"name\": \"recovery.endpoint_post\",\n      \"ok\": true,\n      \"detail\": {\n        \"ok\": true,\n        \"reason\": \"integration_check\",\n        \"at\": 1794657366.8974302,\n        \"unified_recovered\": 2,\n        \"team_recovered\": 0,\n        \"unified\": {\n          \"ok\": true,\n          \"recovered\": 2,\n          \"path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\dgtf_memory\\\\agent_console\\\\super_agent_unified_control.json\"\n        },\n        \"team\": {\n          \"ok\": true,\n          \"recovered\": 0,\n          \"requeued\": 0,\n          \"failed\": 0,\n          \"path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\dgtf_memory\\\\closed_loop\\\\dsh_queue.json\"\n        }\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "local_run",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 110.7,
+      "retried": false,
+      "tail": "\n      \"name\": \"run.workspace_result\",\n      \"ok\": true,\n      \"detail\": {\n        \"path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\dgtf_memory\\\\super_agent_workers\\\\sa-6d82025616\\\\result.json\"\n      }\n    },\n    {\n      \"name\": \"run.outbox_sent\",\n      \"ok\": true,\n      \"detail\": {\n        \"status\": \"sent\",\n        \"attempts\": 1,\n        \"delivery_result\": \"{\\\"ok\\\": true, \\\"channels\\\": [{\\\"channel\\\": \\\"file\\\", \\\"ok\\\": true, \\\"path\\\": \\\"D:\\\\\\\\Meta-DGTF-道生三阶模型\\\\\\\\dgtf_memory\\\\\\\\agent_console\\\\\\\\outbox_delivery.jsonl\\\"}], \\\"partial\\\": false, \\\"errors\\\": []}\"\n      }\n    },\n    {\n      \"name\": \"multi_task.second_done\",\n      \"ok\": true,\n      \"detail\": {\n        \"id\": \"sa-84863865ca\",\n        \"status\": \"done\",\n        \"final\": \"multi-task-ok\"\n      }\n    },\n    {\n      \"name\": \"multi_task.run_status_isolated\",\n      \"ok\": true,\n      \"detail\": {\n        \"selected\": \"sa-84863865ca\",\n        \"expected\": \"sa-84863865ca\"\n      }\n    },\n    {\n      \"name\": \"multi_task.ticket_isolation\",\n      \"ok\": true,\n      \"detail\": {\n        \"first\": {\n          \"status\": \"done\",\n          \"stage\": \"done\"\n        },\n        \"second\": {\n          \"status\": \"done\",\n          \"stage\": \"done\"\n        }\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "no_queue",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 10.6,
+      "retried": false,
+      "tail": "    \"ticket_id\": \"\",\n          \"job_key\": \"local-nq-check-1794657478029-msg-22861cdea51f\"\n        },\n        {\n          \"ok\": true,\n          \"pending\": true,\n          \"local_session_id\": \"local-nq-check-1794657478029\",\n          \"dsh_session_id\": \"session-fac6130a-2a63-487a-9f57-fd2e8d6480e9\",\n          \"ticket_id\": \"\",\n          \"job_key\": \"local-nq-check-1794657478029-msg-ad99b304d015\"\n        }\n      ]\n    },\n    {\n      \"name\": \"no_queue.not_queued\",\n      \"ok\": true,\n      \"detail\": [\n        {\n          \"queued\": null,\n          \"position\": null\n        },\n        {\n          \"queued\": null,\n          \"position\": null\n        }\n      ]\n    },\n    {\n      \"name\": \"no_queue.independent_jobs\",\n      \"ok\": true,\n      \"detail\": [\n        \"local-nq-check-1794657478029-msg-22861cdea51f\",\n        \"local-nq-check-1794657478029-msg-ad99b304d015\"\n      ]\n    },\n    {\n      \"name\": \"no_queue.finished\",\n      \"ok\": true,\n      \"detail\": {\n        \"pending\": false,\n        \"status\": \"done\",\n        \"task\": \"请只回复：B\"\n      }\n    },\n    {\n      \"name\": \"no_queue.all_jobs_settled\",\n      \"ok\": true,\n      \"detail\": {\n        \"session_id\": \"local-nq-check-1794657478029\"\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "main_no_queue",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 0.6,
+      "retried": false,
+      "tail": "ute\": \"问答型\",\n          \"memory_hits\": 0,\n          \"prompt_chars\": 507,\n          \"budget\": {\n            \"day\": \"\",\n            \"remote_calls\": 0,\n            \"total_calls\": 0,\n            \"remote_daily_limit\": 0,\n            \"llm_daily_limit\": 0,\n            \"source\": \"memory\"\n          },\n          \"dry_run\": true,\n          \"task\": \"主会话不排队验收 dry-run\"\n        }\n      }\n    },\n    {\n      \"name\": \"main_no_queue.delivery_now\",\n      \"ok\": true,\n      \"detail\": \"now\"\n    },\n    {\n      \"name\": \"main_no_queue.not_queued_text\",\n      \"ok\": true,\n      \"detail\": {\n        \"text\": \"已连接 DSH 本对话会话（dry-run，未发送）\"\n      }\n    },\n    {\n      \"name\": \"main_no_queue.requested_mode\",\n      \"ok\": true,\n      \"detail\": \"now\"\n    },\n    {\n      \"name\": \"main_no_queue.effective_steer\",\n      \"ok\": true,\n      \"detail\": \"steer\"\n    },\n    {\n      \"name\": \"main_no_queue.gui_default_now\",\n      \"ok\": true,\n      \"detail\": {\n        \"delivery\": \"now\",\n        \"requested_mode\": \"now\",\n        \"effective_mode\": \"steer\"\n      }\n    },\n    {\n      \"name\": \"main_no_queue.direct_default_now\",\n      \"ok\": true,\n      \"detail\": {\n        \"delivery\": \"now\",\n        \"effective_mode\": \"steer\"\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "send_idempotency",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 0.7,
+      "retried": false,
+      "tail": "ssion-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925\",\n        \"accepted\": false,\n        \"delivery\": \"now\",\n        \"requested_mode\": \"now\",\n        \"effective_mode\": \"steer\",\n        \"text\": \"已连接 DSH 本对话会话（dry-run，未发送）\",\n        \"governance\": \"super-agent-v2\",\n        \"governance_meta\": {\n          \"governance\": \"super-agent-v2\",\n          \"route\": \"问答型\",\n          \"memory_hits\": 0,\n          \"prompt_chars\": 503,\n          \"budget\": {\n            \"day\": \"\",\n            \"remote_calls\": 0,\n            \"total_calls\": 0,\n            \"remote_daily_limit\": 0,\n            \"llm_daily_limit\": 0,\n            \"source\": \"memory\"\n          }\n        },\n        \"governance_log\": {\n          \"ts\": 1794657489,\n          \"session_id\": \"session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925\",\n          \"goal\": \"super-agent-v2\",\n          \"route\": \"问答型\",\n          \"memory_hits\": 0,\n          \"prompt_chars\": 503,\n          \"budget\": {\n            \"day\": \"\",\n            \"remote_calls\": 0,\n            \"total_calls\": 0,\n            \"remote_daily_limit\": 0,\n            \"llm_daily_limit\": 0,\n            \"source\": \"memory\"\n          },\n          \"dry_run\": true,\n          \"task\": \"不同任务 dry-run\"\n        }\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "goal_scope",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 1.6,
+      "retried": false,
+      "tail": "{\n  \"ok\": true,\n  \"checks\": [\n    {\n      \"name\": \"goal_scope.main\",\n      \"ok\": true,\n      \"detail\": {\n        \"ok\": true,\n        \"main_session_id\": \"session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925\",\n        \"session_id\": \"session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925\",\n        \"is_main\": true,\n        \"goal_injected\": false,\n        \"goal_block_chars\": 0,\n        \"rule\": \"only_app_main_session_receives_goal_context\"\n      }\n    },\n    {\n      \"name\": \"goal_scope.child_not_injected\",\n      \"ok\": true,\n      \"detail\": {\n        \"ok\": true,\n        \"main_session_id\": \"session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925\",\n        \"session_id\": \"child-scope-check\",\n        \"is_main\": false,\n        \"goal_injected\": false,\n        \"goal_block_chars\": 0,\n        \"rule\": \"only_app_main_session_receives_goal_context\"\n      }\n    },\n    {\n      \"name\": \"goal_scope.rule\",\n      \"ok\": true,\n      \"detail\": \"only_app_main_session_receives_goal_context\"\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "worktree",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 32.1,
+      "retried": false,
+      "tail": "：`worktree-ok`（已回读校验，内容一致\"\n      }\n    },\n    {\n      \"name\": \"isolation.run\",\n      \"ok\": true,\n      \"detail\": {\n        \"id\": \"sa-6c884a27ed\",\n        \"isolation\": {},\n        \"isolation_file\": true,\n        \"isolation_error\": null\n      }\n    },\n    {\n      \"name\": \"isolation.patch\",\n      \"ok\": true,\n      \"detail\": {\n        \"changed\": true,\n        \"patch\": \"dgtf_memory\\\\super_agent_workers\\\\sa-6c884a27ed\\\\changes.patch\",\n        \"patch_bytes\": 260\n      }\n    },\n    {\n      \"name\": \"isolation.cleanup\",\n      \"ok\": true,\n      \"detail\": {\n        \"cleanup\": true,\n        \"worktree_exists\": false\n      }\n    },\n    {\n      \"name\": \"isolation.main_untouched\",\n      \"ok\": true,\n      \"detail\": {\n        \"path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\super_agent_worktree_probe_1794657491.txt\",\n        \"exists\": false\n      }\n    },\n    {\n      \"name\": \"isolation.apply\",\n      \"ok\": true,\n      \"detail\": {\n        \"apply\": {\n          \"ok\": true,\n          \"ticket_id\": \"sa-6c884a27ed\",\n          \"patch\": \"dgtf_memory\\\\super_agent_workers\\\\sa-6c884a27ed\\\\changes.patch\",\n          \"worker_dir\": \"dgtf_memory\\\\super_agent_workers\\\\sa-6c884a27ed\"\n        },\n        \"exists\": true\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "v2",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 12.6,
+      "retried": false,
+      "tail": "心目标是构建一个可审计、可回放、可融合的“四层螺旋推理引擎 + V2 三平面核心 + 本地 Web 工作台”，让修行、研究、对撞、元四层各自按目标收敛，并留下可验证的产物。**\\n\\n主要依据：\\n\\n1. **README 开篇即定义核心形态**：README 摘录写明“一个**单文件四层螺旋推理引擎** + **V2 三平面核心** + **本地 Web 工作台**：修行 / 研究 / 对撞 / 元，跑出可审计、可回放、可融合的产物。”——这是项目自我声明的核心目标。\\n\\n2. **四层各有明确目标与收敛形态**：README 的表格列出层 0 修行（用最少圈数挖尽，趋近无穷收敛）、层 1 研究（用最少圈数给出确定答案，趋近有限收敛）、both 对撞（无穷发散 ∩ 有限确定 ⇒ 融合生成新层面）、all 元（记忆结晶/决策/行动 + 回看全程，四件事留痕完整度），说明核心是“四层螺旋推进 + 三通道并行展开”。\\n\\n3. **V2 三平面是核心架构**：README 写明知识面 EML v2（双时态事件溯源、AGM/TMS、BM25+RRF+MMR）、控制面 Schedu\"\n      }\n    },\n    {\n      \"name\": \"v2.grounded\",\n      \"ok\": true,\n      \"detail\": {\n        \"grounded\": true,\n        \"final_head\": \"**结论：这个项目的核心目标是构建一个可审计、可回放、可融合的“四层螺旋推理引擎 + V2 三平面核心 + 本地 Web 工作台”，让修行、研究、对撞、元四层各自按目标收敛，并留下可验证的产物。**\\n\\n主要依据：\\n\\n1. **README 开篇即定义核心形态**：README 摘录写明“一个**单文件四层螺旋推理引擎** + **V2 三平面核心** + **本地 Web 工作台**：修行 / 研究 / 对撞 / 元，跑出可审计、可回放、可融合的产物。”——这是项目自我声明的\"\n      }\n    },\n    {\n      \"name\": \"v2.snapshot\",\n      \"ok\": true,\n      \"detail\": {\n        \"status\": \"done\",\n        \"lanes\": [\n          \"0\",\n          \"1\",\n          \"both\",\n          \"all\"\n        ],\n        \"llm_source\": \"workspace_evidence\",\n        \"answer_chars\": 929,\n        \"cost\": null\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "team",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 58.1,
+      "retried": false,
+      "tail": "{\n  \"ok\": true,\n  \"checks\": [\n    {\n      \"name\": \"team.ticket\",\n      \"ok\": true,\n      \"detail\": {\n        \"id\": \"sa-83318b5ee1\",\n        \"queue_id\": \"dshq-0028ad4cf7bf\",\n        \"kind\": \"team\",\n        \"status\": \"queued\"\n      }\n    },\n    {\n      \"name\": \"team.done\",\n      \"ok\": true,\n      \"detail\": {\n        \"status\": \"done\",\n        \"error\": null,\n        \"children_done\": 3,\n        \"elapsed_s\": 53.6\n      }\n    },\n    {\n      \"name\": \"team.output\",\n      \"ok\": true,\n      \"detail\": {\n        \"answer\": \"Super Agent 统一输出：\\n文件 team_full_access_probe_1794657536.txt 已创建并写入内容 team-full-access-ok，回读校验一致。\\n\\n团队生产验收通过。\",\n        \"children_done\": 3\n      }\n    },\n    {\n      \"name\": \"team.real_children\",\n      \"ok\": true,\n      \"detail\": {\n        \"children_done\": 3,\n        \"fallback\": null\n      }\n    },\n    {\n      \"name\": \"team.full_access_write\",\n      \"ok\": true,\n      \"detail\": {\n        \"probe\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\team_full_access_probe_1794657536.txt\"\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "team_unify",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 2.6,
+      "retried": false,
+      "tail": "rved\",\n      \"ok\": true,\n      \"detail\": {\n        \"answer\": \"Super Agent 统一输出：\\n通过\\n\\n（汇总来源：子1 / 子2）\",\n        \"governance\": {\n          \"mode\": \"local-super-agent-unified-output\",\n          \"backend\": \"dgtf_super_agent\",\n          \"dsh_required\": false,\n          \"model\": \"local\",\n          \"source_count\": 2,\n          \"llm_used\": false,\n          \"preserved_exact\": true\n        }\n      }\n    },\n    {\n      \"name\": \"unify.multi_result\",\n      \"ok\": true,\n      \"detail\": {\n        \"answer\": \"Super Agent 统一输出：\\n【架构】\\n架构结论：分层清晰。\\n\\n【测试】\\n测试结论：覆盖不足。\\n\\n【发布】\\n发布结论：门禁需加固。\\n\\n综合结论：\\n发布结论：门禁需加固。\",\n        \"source_count\": 3,\n        \"governance\": {\n          \"mode\": \"local-super-agent-unified-output\",\n          \"backend\": \"dgtf_super_agent\",\n          \"dsh_required\": false,\n          \"model\": \"local\",\n          \"source_count\": 3,\n          \"llm_used\": false,\n          \"llm_error\": \"<urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>\",\n          \"aggregation\": \"multi_result\"\n        }\n      }\n    },\n    {\n      \"name\": \"unify.multi_governance\",\n      \"ok\": true,\n      \"detail\": {\n        \"source_count\": 3,\n        \"aggregation\": \"multi_result\",\n        \"llm_used\": false\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "team_sources",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 0.6,
+      "retried": false,
+      "tail": "d\": \"s1\",\n        \"answer_preview\": \"子1摘要\"\n      }\n    },\n    {\n      \"name\": \"team_sources.elapsed\",\n      \"ok\": true,\n      \"detail\": {\n        \"status\": \"done\",\n        \"final\": \"答案\",\n        \"children\": [\n          {\n            \"name\": \"子1\"\n          }\n        ],\n        \"sources\": [\n          {\n            \"session_name\": \"子1\",\n            \"session_id\": \"s1\",\n            \"answer_preview\": \"子1摘要\"\n          },\n          {\n            \"session_name\": \"子2\",\n            \"session_id\": \"s2\",\n            \"answer_preview\": \"子2摘要\"\n          }\n        ],\n        \"children_done\": 3,\n        \"elapsed_s\": 42.5\n      }\n    },\n    {\n      \"name\": \"team_sources.keep_final\",\n      \"ok\": true,\n      \"detail\": {\n        \"status\": \"done\",\n        \"final\": \"答案\",\n        \"children\": [\n          {\n            \"name\": \"子1\"\n          }\n        ],\n        \"sources\": [\n          {\n            \"session_name\": \"子1\",\n            \"session_id\": \"s1\",\n            \"answer_preview\": \"子1摘要\"\n          },\n          {\n            \"session_name\": \"子2\",\n            \"session_id\": \"s2\",\n            \"answer_preview\": \"子2摘要\"\n          }\n        ],\n        \"children_done\": 3,\n        \"elapsed_s\": 42.5\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "team_aggregation",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 310.3,
+      "retried": false,
+      "tail": "p 之间没有稳定的接口契约，架构风险已从\\\"能力缺失\\\"转移到\\\"版本漂移与重复拷贝的维护成本\\\"。\\n\\n## 依据\\n\\n1. **内核不可分（模块边界只存在于文档里）**\\n   生产入口 `Meta-DGTF-V2.4.1.py` 是单文件 33,116 行 / 1.81 MB；[PROJECT_MAP.md](PROJECT_MAP.md) 所称的 EML / Scheduler / 四层契约并未落成模块——`dgtf_engine/dgtf_v2/` 下只有 `engine/` 与 `formal/`，而 `formal/` 仅含 `dgtf_core.py` 一个实现文件。分层在叙述上是四层，在代码上是\\\"一个脚本 + 一个附属模块\\\"。\\n\\n2. **版本管理靠全量拷贝**\\n   同一目录并列 **133 个** `Meta-DGTF-V2*.py` 完整副本，全部被 git 跟踪，目录合计 **217 MB**。\\\"当前生产版本\\\"由 [engine_runner.py](dgtf_app/engine_runner.py:83) 的 `find_engine()` 用正则抽版\",\n        \"governance\": {\n          \"mode\": \"local-super-agent-unified-output\",\n          \"backend\": \"dgtf_super_agent\",\n          \"dsh_required\": false,\n          \"model\": \"local\",\n          \"source_count\": 3,\n          \"llm_used\": true\n        }\n      }\n    },\n    {\n      \"name\": \"team_agg.angle_coverage\",\n      \"ok\": true,\n      \"detail\": {\n        \"架构\": true,\n        \"测试\": true,\n        \"发布\": true\n      }\n    },\n    {\n      \"name\": \"team_agg.real_children\",\n      \"ok\": true,\n      \"detail\": {\n        \"children_done\": 3,\n        \"fallback\": null\n      }\n    },\n    {\n      \"name\": \"team_agg.sources\",\n      \"ok\": true,\n      \"detail\": {\n        \"source_count\": 3\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "source_webhook",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 0.7,
+      "retried": false,
+      "tail": "{\n  \"ok\": true,\n  \"checks\": [\n    {\n      \"name\": \"sources.listed\",\n      \"ok\": true,\n      \"detail\": [\n        \"test-hook\"\n      ]\n    },\n    {\n      \"name\": \"source.ticket\",\n      \"ok\": true,\n      \"detail\": {\n        \"id\": \"sa-17c7422e4f\",\n        \"kind\": \"answer\",\n        \"status\": \"done\"\n      }\n    },\n    {\n      \"name\": \"source.mandate\",\n      \"ok\": true,\n      \"detail\": {\n        \"ticket_id\": \"sa-17c7422e4f\",\n        \"source\": \"webhook\",\n        \"actor\": \"tester\"\n      }\n    },\n    {\n      \"name\": \"source.bad_secret\",\n      \"ok\": true,\n      \"detail\": {\n        \"status\": 401\n      }\n    },\n    {\n      \"name\": \"source.actor_denied\",\n      \"ok\": true,\n      \"detail\": {\n        \"status\": 403\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "outbox_webhook",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 2.1,
+      "retried": false,
+      "tail": "     \"ok\": true,\n      \"detail\": [\n        {\n          \"name\": \"file\",\n          \"type\": \"file\",\n          \"enabled\": true,\n          \"path\": \"dgtf_memory/agent_console/outbox_delivery.jsonl\"\n        },\n        {\n          \"name\": \"mock\",\n          \"type\": \"webhook\",\n          \"enabled\": true,\n          \"url\": \"http://127.0.0.1:56937/outbox\"\n        }\n      ]\n    },\n    {\n      \"name\": \"run.done\",\n      \"ok\": true,\n      \"detail\": \"sa-854c4cb4a3\"\n    },\n    {\n      \"name\": \"webhook.received\",\n      \"ok\": true,\n      \"detail\": {\n        \"port\": 56937,\n        \"received\": 3\n      }\n    },\n    {\n      \"name\": \"webhook.payload\",\n      \"ok\": true,\n      \"detail\": {\n        \"ticket_id\": \"sa-854c4cb4a3\",\n        \"kind\": \"result\",\n        \"channel\": \"mock\"\n      }\n    },\n    {\n      \"name\": \"outbox.sent\",\n      \"ok\": true,\n      \"detail\": {\n        \"status\": \"sent\",\n        \"attempts\": 1,\n        \"delivery_result\": \"{\\\"ok\\\": true, \\\"channels\\\": [{\\\"channel\\\": \\\"file\\\", \\\"ok\\\": true, \\\"path\\\": \\\"D:\\\\\\\\Meta-DGTF-道生三阶模型\\\\\\\\dgtf_memory\\\\\\\\agent_console\\\\\\\\outbox_delivery.jsonl\\\"}, {\\\"channel\\\": \\\"mock\\\", \\\"ok\\\": true, \\\"status\\\": 200}], \\\"partial\\\": false, \\\"errors\\\": []}\"\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "outbox_preflight",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 0.7,
+      "retried": false,
+      "tail": "{\n  \"ok\": true,\n  \"checks\": [\n    {\n      \"name\": \"preflight.ok\",\n      \"ok\": true,\n      \"detail\": {\n        \"ok\": true,\n        \"checked_at\": 1794657910.9384582,\n        \"channels\": [\n          {\n            \"name\": \"file\",\n            \"type\": \"file\",\n            \"enabled\": true,\n            \"ok\": true,\n            \"detail\": \"writable_parent\",\n            \"path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\dgtf_memory\\\\agent_console\\\\outbox_delivery.jsonl\"\n          }\n        ],\n        \"count\": 1\n      }\n    },\n    {\n      \"name\": \"preflight.channels\",\n      \"ok\": true,\n      \"detail\": {\n        \"count\": 1\n      }\n    },\n    {\n      \"name\": \"preflight.file\",\n      \"ok\": true,\n      \"detail\": [\n        {\n          \"name\": \"file\",\n          \"type\": \"file\",\n          \"enabled\": true,\n          \"ok\": true,\n          \"detail\": \"writable_parent\",\n          \"path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\dgtf_memory\\\\agent_console\\\\outbox_delivery.jsonl\"\n        }\n      ]\n    },\n    {\n      \"name\": \"preflight.no_token_leak\",\n      \"ok\": true,\n      \"detail\": {\n        \"checked\": true\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "github_outbound",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 3.1,
+      "retried": false,
+      "tail": "  \"id\": \"sa-f658d5e491\",\n        \"kind\": \"answer\"\n      }\n    },\n    {\n      \"name\": \"source.context\",\n      \"ok\": true,\n      \"detail\": {\n        \"source\": \"gh-test\",\n        \"type\": \"github\",\n        \"repo\": \"test/repo\",\n        \"issue_number\": 42,\n        \"comment_id\": \"c1\",\n        \"chat_id\": \"\",\n        \"message_id\": \"\",\n        \"actor\": \"tester\"\n      }\n    },\n    {\n      \"name\": \"github.received\",\n      \"ok\": true,\n      \"detail\": {\n        \"port\": 56965,\n        \"received\": 1\n      }\n    },\n    {\n      \"name\": \"github.auth\",\n      \"ok\": true,\n      \"detail\": \"Bearer dummy-token\"\n    },\n    {\n      \"name\": \"github.body\",\n      \"ok\": true,\n      \"detail\": {\n        \"keys\": [\n          \"body\"\n        ]\n      }\n    },\n    {\n      \"name\": \"outbox.sent\",\n      \"ok\": true,\n      \"detail\": {\n        \"status\": \"sent\",\n        \"attempts\": 1,\n        \"delivery_result\": \"{\\\"ok\\\": true, \\\"channels\\\": [{\\\"channel\\\": \\\"file\\\", \\\"ok\\\": true, \\\"path\\\": \\\"D:\\\\\\\\Meta-DGTF-道生三阶模型\\\\\\\\dgtf_memory\\\\\\\\agent_console\\\\\\\\outbox_delivery.jsonl\\\"}, {\\\"channel\\\": \\\"github\\\", \\\"ok\\\": true, \\\"status\\\": 201, \\\"repo\\\": \\\"test/repo\\\", \\\"issue\\\": 42}], \\\"partial\\\": false, \\\"errors\\\": []}\"\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "feishu_outbound",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 2.1,
+      "retried": false,
+      "tail": "\": \"source.ticket\",\n      \"ok\": true,\n      \"detail\": {\n        \"id\": \"sa-c2dc5160ea\",\n        \"kind\": \"answer\"\n      }\n    },\n    {\n      \"name\": \"source.context\",\n      \"ok\": true,\n      \"detail\": {\n        \"source\": \"fs-test\",\n        \"type\": \"feishu\",\n        \"repo\": \"\",\n        \"issue_number\": 0,\n        \"comment_id\": \"\",\n        \"chat_id\": \"chat-1\",\n        \"message_id\": \"om-1\",\n        \"actor\": \"ou_tester\"\n      }\n    },\n    {\n      \"name\": \"feishu.received\",\n      \"ok\": true,\n      \"detail\": {\n        \"port\": 56991,\n        \"received\": 1\n      }\n    },\n    {\n      \"name\": \"feishu.payload\",\n      \"ok\": true,\n      \"detail\": {\n        \"msg_type\": \"text\",\n        \"content\": {\n          \"text\": \"你好！我在，有什么可以帮你的吗？\"\n        }\n      }\n    },\n    {\n      \"name\": \"outbox.sent\",\n      \"ok\": true,\n      \"detail\": {\n        \"status\": \"sent\",\n        \"attempts\": 1,\n        \"delivery_result\": \"{\\\"ok\\\": true, \\\"channels\\\": [{\\\"channel\\\": \\\"file\\\", \\\"ok\\\": true, \\\"path\\\": \\\"D:\\\\\\\\Meta-DGTF-道生三阶模型\\\\\\\\dgtf_memory\\\\\\\\agent_console\\\\\\\\outbox_delivery.jsonl\\\"}, {\\\"channel\\\": \\\"feishu\\\", \\\"ok\\\": true, \\\"status\\\": 200, \\\"feishu_code\\\": 0}], \\\"partial\\\": false, \\\"errors\\\": []}\"\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "outbox_credentials",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 0.6,
+      "retried": false,
+      "tail": "{\n  \"ok\": true,\n  \"checks\": [\n    {\n      \"name\": \"credentials.ok\",\n      \"ok\": true,\n      \"detail\": {\n        \"ok\": true,\n        \"github_configured\": false,\n        \"feishu_configured\": false,\n        \"channels\": [],\n        \"note\": \"configure external credentials via outbox_channels.json token_env / webhook_env, never commit secrets\"\n      }\n    },\n    {\n      \"name\": \"credentials.flags\",\n      \"ok\": true,\n      \"detail\": {\n        \"github_configured\": false,\n        \"feishu_configured\": false\n      }\n    },\n    {\n      \"name\": \"credentials.no_secret_fields\",\n      \"ok\": true,\n      \"detail\": \"secret field names must not appear\"\n    },\n    {\n      \"name\": \"credentials.channels\",\n      \"ok\": true,\n      \"detail\": {\n        \"count\": 0\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "experience",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 0.7,
+      "retried": false,
+      "tail": "      \"name\": \"experience.record_error\",\n      \"ok\": true,\n      \"detail\": {}\n    },\n    {\n      \"name\": \"experience.dedupe\",\n      \"ok\": true,\n      \"detail\": \"same id must not append twice\"\n    },\n    {\n      \"name\": \"experience.quality\",\n      \"ok\": true,\n      \"detail\": [\n        [\n          \"r2\",\n          0.4\n        ],\n        [\n          \"r1\",\n          0.8\n        ]\n      ]\n    },\n    {\n      \"name\": \"experience.stats\",\n      \"ok\": true,\n      \"detail\": {\n        \"ok\": true,\n        \"total\": 2,\n        \"done\": 1,\n        \"error\": 1,\n        \"avg_quality\": 0.6,\n        \"high_quality\": 1\n      }\n    },\n    {\n      \"name\": \"experience.recall\",\n      \"ok\": true,\n      \"detail\": [\n        {\n          \"ts\": 1794657917.444,\n          \"id\": \"r1\",\n          \"task\": \"架构与测试评审\",\n          \"status\": \"done\",\n          \"kind\": \"\",\n          \"route\": \"\",\n          \"final\": \"架构测试通过\",\n          \"error\": \"\",\n          \"quality\": 0.8\n        }\n      ]\n    },\n    {\n      \"name\": \"experience.prompt\",\n      \"ok\": true,\n      \"detail\": \"历史经验（仅作参考，不要照搬）：\\n- 类似任务：架构与测试评审\\n  上次结果(done)：架构测试通过\\n\\n\"\n    },\n    {\n      \"name\": \"experience.no_false_hit\",\n      \"ok\": true,\n      \"detail\": []\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "outbox_configure",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 0.6,
+      "retried": false,
+      "tail": "n\",\n        \"channels\": [\n          {\n            \"name\": \"github\",\n            \"type\": \"github\",\n            \"enabled\": true,\n            \"repo\": \"owner/repo\",\n            \"token_env\": \"GITHUB_TOKEN\",\n            \"api_base\": \"https://api.github.com\"\n          }\n        ]\n      }\n    },\n    {\n      \"name\": \"configure.no_raw_secret\",\n      \"ok\": true,\n      \"detail\": \"\"\n    },\n    {\n      \"name\": \"configure.feishu_dry_run\",\n      \"ok\": true,\n      \"detail\": {\n        \"ok\": true,\n        \"dry_run\": true,\n        \"config\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\dgtf_memory\\\\agent_console\\\\outbox_channels.json\",\n        \"channels\": [\n          {\n            \"name\": \"feishu\",\n            \"type\": \"feishu\",\n            \"enabled\": true,\n            \"webhook_env\": \"FEISHU_WEBHOOK_URL\"\n          }\n        ]\n      }\n    },\n    {\n      \"name\": \"configure.reject_inline_secret\",\n      \"ok\": true,\n      \"detail\": {\n        \"ok\": false,\n        \"error\": \"secrets_not_accepted\",\n        \"detail\": \"使用 token_env / webhook_env 引用环境变量，不要把密钥写进请求或配置文件\"\n      }\n    },\n    {\n      \"name\": \"configure.require_repo\",\n      \"ok\": true,\n      \"detail\": {\n        \"ok\": false,\n        \"error\": \"repo_required\"\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "async_recovery",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 0.6,
+      "retried": false,
+      "tail": "cks\": [\n    {\n      \"name\": \"async_recovery.scanned\",\n      \"ok\": true,\n      \"detail\": {\n        \"ok\": true,\n        \"scanned\": 3,\n        \"recovered\": 1,\n        \"recovered_ids\": [\n          \"sa-stale\"\n        ],\n        \"path\": \"C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Temp\\\\tmpddeiutnh\"\n      }\n    },\n    {\n      \"name\": \"async_recovery.stale_timeout\",\n      \"ok\": true,\n      \"detail\": {\n        \"id\": \"sa-stale\",\n        \"status\": \"timeout\",\n        \"error\": \"stale_async_run\",\n        \"final\": \"该异步任务超过 300 秒未完成，已标记 timeout；可重新提交。\",\n        \"recovered_at\": 1794657918.6101024\n      }\n    },\n    {\n      \"name\": \"async_recovery.fresh_untouched\",\n      \"ok\": true,\n      \"detail\": {\n        \"id\": \"sa-fresh\",\n        \"status\": \"queued\"\n      }\n    },\n    {\n      \"name\": \"async_recovery.done_untouched\",\n      \"ok\": true,\n      \"detail\": {\n        \"id\": \"sa-done\",\n        \"status\": \"done\"\n      }\n    },\n    {\n      \"name\": \"async_recovery.count\",\n      \"ok\": true,\n      \"detail\": {\n        \"ok\": true,\n        \"scanned\": 3,\n        \"recovered\": 1,\n        \"recovered_ids\": [\n          \"sa-stale\"\n        ],\n        \"path\": \"C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Temp\\\\tmpddeiutnh\"\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "experience_api",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 0.6,
+      "retried": false,
+      "tail": "\"\",\n            \"final\": \"你好！我在，有什么可以帮你的吗？\",\n            \"error\": \"\",\n            \"quality\": 0.8\n          },\n          {\n            \"ts\": 1794657911.687,\n            \"id\": \"sa-f658d5e491\",\n            \"task\": \"你好\",\n            \"status\": \"done\",\n            \"kind\": \"answer\",\n            \"route\": \"\",\n            \"final\": \"你好！我在，有什么可以帮你的吗？\",\n            \"error\": \"\",\n            \"quality\": 0.8\n          },\n          {\n            \"ts\": 1794657908.907,\n            \"id\": \"sa-854c4cb4a3\",\n            \"task\": \"你好\",\n            \"status\": \"done\",\n            \"kind\": \"answer\",\n            \"route\": \"\",\n            \"final\": \"你好！我在，有什么可以帮你的吗？\",\n            \"error\": \"\",\n            \"quality\": 0.8\n          }\n        ]\n      }\n    },\n    {\n      \"name\": \"experience_api.stats\",\n      \"ok\": true,\n      \"detail\": {\n        \"ok\": true,\n        \"total\": 500,\n        \"done\": 327,\n        \"error\": 173,\n        \"avg_quality\": 0.69,\n        \"high_quality\": 327\n      }\n    },\n    {\n      \"name\": \"experience_api.items\",\n      \"ok\": true,\n      \"detail\": {\n        \"count\": 3\n      }\n    },\n    {\n      \"name\": \"experience_api.query\",\n      \"ok\": true,\n      \"detail\": {\n        \"count\": 1\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "experience_feedback",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 0.6,
+      "retried": false,
+      "tail": "{\n  \"ok\": true,\n  \"checks\": [\n    {\n      \"name\": \"feedback.ok\",\n      \"ok\": true,\n      \"detail\": {\n        \"ok\": true,\n        \"id\": \"fb1\",\n        \"rating\": 5,\n        \"quality\": 0.88,\n        \"feedback_count\": 1\n      }\n    },\n    {\n      \"name\": \"feedback.quality_up\",\n      \"ok\": true,\n      \"detail\": {\n        \"before\": 0.8,\n        \"after\": 0.88\n      }\n    },\n    {\n      \"name\": \"feedback.count\",\n      \"ok\": true,\n      \"detail\": {\n        \"ok\": true,\n        \"id\": \"fb1\",\n        \"rating\": 5,\n        \"quality\": 0.88,\n        \"feedback_count\": 1\n      }\n    },\n    {\n      \"name\": \"feedback.clamp_rating\",\n      \"ok\": true,\n      \"detail\": {\n        \"ok\": true,\n        \"id\": \"fb1\",\n        \"rating\": 5,\n        \"quality\": 0.928,\n        \"feedback_count\": 2\n      }\n    },\n    {\n      \"name\": \"feedback.missing\",\n      \"ok\": true,\n      \"detail\": {\n        \"ok\": false,\n        \"error\": \"run_not_found\"\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "audit_retention",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 0.6,
+      "retried": false,
+      "tail": "{\n  \"ok\": true,\n  \"checks\": [\n    {\n      \"name\": \"audit_retention.ok\",\n      \"ok\": true,\n      \"detail\": {\n        \"ok\": true,\n        \"config\": {\n          \"enabled\": false,\n          \"days\": 30,\n          \"max_archives\": 5,\n          \"note\": \"默认不自动删除归档；需用户确认后再启用。审计临时文件先归档，再按保留期清理。\"\n        },\n        \"config_path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\dgtf_memory\\\\audit_retention.json\",\n        \"archives\": [\n          {\n            \"name\": \"audit_tmp_20261114_075503.zip\",\n            \"bytes\": 267189803,\n            \"mtime\": 1794614172.9257536\n          },\n          {\n            \"name\": \"audit_tmp_20261114_075403.zip\",\n            \"bytes\": 24328216,\n            \"mtime\": 1794614081.1204157\n          }\n        ],\n        \"archive_count\": 2,\n        \"archive_bytes\": 291518019\n      }\n    },\n    {\n      \"name\": \"audit_retention.config\",\n      \"ok\": true,\n      \"detail\": {\n        \"enabled\": false,\n        \"days\": 30,\n        \"max_archives\": 5,\n        \"note\": \"默认不自动删除归档；需用户确认后再启用。审计临时文件先归档，再按保留期清理。\"\n      }\n    },\n    {\n      \"name\": \"audit_retention.archives\",\n      \"ok\": true,\n      \"detail\": {\n        \"archive_count\": 2,\n        \"archive_bytes\": 291518019\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "cadf_pruning",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 0.6,
+      "retried": false,
+      "tail": "{\n  \"ok\": true,\n  \"checks\": [\n    {\n      \"name\": \"cadf.config_shape\",\n      \"ok\": true,\n      \"detail\": {\n        \"enabled\": false,\n        \"max_chars\": 4000,\n        \"note\": \"CADF pilot：默认关闭；开启前必须有30题A/B与人工盲评证据，保留baseline对照与回滚。\"\n      }\n    },\n    {\n      \"name\": \"cadf.default_off\",\n      \"ok\": true,\n      \"detail\": {\n        \"enabled\": false,\n        \"max_chars\": 4000,\n        \"note\": \"CADF pilot：默认关闭；开启前必须有30题A/B与人工盲评证据，保留baseline对照与回滚。\"\n      }\n    },\n    {\n      \"name\": \"cadf.retain_relevant\",\n      \"ok\": true,\n      \"detail\": \"无关背景 0：产业统计说明。\\n无关背景 1：产业统计说明。\\n无关背景 2：产业统计说明。\\n无关背景 3：产业统计说明。\\n无关背景 4：产业统计说明。\\n无关背景 5：产业统计说明。\\n无关背景 6：产业统计说明。\\n无关背景 7：产业统计说明。\\n无关背景 8：产业统计说明。\\n无关背景 9：产业统计说明。\\n无关背景 10：产业统计说明。\\n无关背景 11：产业统计说明。\\n无关背景 12：产业统计说明。\\n无关\"\n    },\n    {\n      \"name\": \"cadf.size_bound\",\n      \"ok\": true,\n      \"detail\": {\n        \"len\": 725\n      }\n    },\n    {\n      \"name\": \"cadf.passthrough\",\n      \"ok\": true,\n      \"detail\": \"短文本\"\n    },\n    {\n      \"name\": \"cadf.relevance_filtered\",\n      \"ok\": true,\n      \"detail\": {\n        \"text\": 837,\n        \"pruned\": 725\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "cadf_blind_ui",
+      "ok": true,
+      "returncode": 0,
+      "elapsed_s": 9.1,
+      "retried": false,
+      "tail": "{\n  \"ok\": true,\n  \"checks\": [\n    {\n      \"name\": \"cadf_blind.ui_visible\",\n      \"ok\": true,\n      \"detail\": \"What is the CPI year-over-year reported in REC-01?\\nA：0.7 percent\\nB：0.7 percent\\n平局\\n换一题\"\n    },\n    {\n      \"name\": \"cadf_blind.question\",\n      \"ok\": true,\n      \"detail\": \"What is the CPI year-over-year reported in REC-01?\"\n    },\n    {\n      \"name\": \"cadf_blind.options\",\n      \"ok\": true,\n      \"detail\": 2\n    },\n    {\n      \"name\": \"cadf_blind.vote_recorded\",\n      \"ok\": true,\n      \"detail\": {\n        \"before\": {\n          \"votes\": 0,\n          \"baseline_wins\": 0,\n          \"pruned_wins\": 0,\n          \"ties\": 0\n        },\n        \"after\": {\n          \"votes\": 1,\n          \"baseline_wins\": 1,\n          \"pruned_wins\": 0,\n          \"ties\": 0\n        }\n      }\n    },\n    {\n      \"name\": \"cadf_blind.screenshot\",\n      \"ok\": true,\n      \"detail\": {\n        \"path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\outputs\\\\cadf_blind_ui.png\",\n        \"bytes\": 131475\n      }\n    }\n  ]\n}\n"
+    }
+  ]
+}

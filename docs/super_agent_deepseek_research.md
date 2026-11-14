@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+142. 全量34/34 PASS（2026-11-14）：
+   - ok=true, passed=34, total=34；
+   - local_run 110.7s，team 58.1s，team_aggregation 310.3s，worktree 32.1s；
+   - cadf_blind_ui 9.1s PASS；
+   - 证据 docs/acceptance_full34_latest.json；
+   - 结合 silent14 14/14 与 FAST GATE 32/32，本轮门禁全绿。
+
 141. silent14 14/14 PASS（20261114_194419）：
    - 单分片，elapsed 279.5s（<5分钟）；
    - ui_contract/router/coordinator/session_permissions/llm_key/runtime/browser/gui_auth/local_run/no_queue/main_no_queue/send_idempotency/goal_scope/worktree全部PASS；
