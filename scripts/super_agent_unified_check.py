@@ -95,6 +95,30 @@ def wait_run(run_id, deadline=300):
     return latest
 
 
+def wait_queue(queue_id, deadline=900):
+    """按队列行等待团队任务（并发环境下比全局 latest 更可靠）。
+
+    只认本次提交的 queue_id：行状态 done/failed 即结束，超时返回 timeout。
+    """
+    end = time.time() + deadline
+    row = {}
+    qid = str(queue_id or "")
+    while time.time() < end:
+        time.sleep(3)
+        try:
+            q = get("/api/agent/closed_loop/queue") or {}
+        except Exception:  # noqa: BLE001
+            continue
+        row = next((x for x in (q.get("rows") or [])
+                    if str(x.get("id") or "") == qid), {})
+        st = str(row.get("status") or "")
+        if st in ("done", "failed"):
+            return {"status": st,
+                    "final": str(row.get("answer") or row.get("error") or ""),
+                    "row": row}
+    return {"status": "timeout", "final": "", "row": row}
+
+
 def main():
     result = {"ok": False}
     action = (post("/api/super_agent/unified/run", {
@@ -111,7 +135,9 @@ def main():
                        "local_session_id": local_done.get("local_session_id")}
     team = (post("/api/super_agent/unified/run", {
         "task": "请只读检查并只回复：统一团队验收通过", "mode": "team"}) or {}).get("run") or {}
-    team_done = wait_run(team.get("id"), 900)
+    team_done = (wait_queue(team.get("queue_id"), 1800)
+                 if str(team.get("queue_id") or "")
+                 else wait_run(team.get("id"), 1800))
     result["team"] = {"start_kind": team.get("kind"),
                       "queue_id": team.get("queue_id"),
                       "status": team_done.get("status"),

@@ -13,7 +13,9 @@ def main():
     result = {"ok": False}
     team = (base.post("/api/super_agent/unified/run", {
         "task": "请只读检查并只回复：统一团队验收通过", "mode": "team"}) or {}).get("run") or {}
-    done = base.wait_run(team.get("id"), 900)
+    done = (base.wait_queue(team.get("queue_id"), 1800)
+            if str(team.get("queue_id") or "")
+            else base.wait_run(team.get("id"), 1800))
     result["team"] = {"start_kind": team.get("kind"),
                       "status": done.get("status"),
                       "final": done.get("final"),
