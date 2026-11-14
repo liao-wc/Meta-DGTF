@@ -154,6 +154,18 @@ def _apply(result, text, source, contract):
             result["answer_ready"] = True
         # 让后续 route_answer_audit / solve_decision 读到停止点最终答案。
         q["answer_summary"] = dict(asum)
+        # ★ [Round 161] answer_gates 在 finalize 时可能因答案尚未生成而
+        #   relevance=empty；停止点答案落盘后必须重算，避免“有答案却判空”。
+        try:
+            from dgtf_v2.answer_gates import evaluate as _ag_eval
+            _ag = _ag_eval(str(result.get("question") or ""),
+                           str(asum.get("answer") or ""),
+                           q.get("tri_alpha"),
+                           str(asum.get("question_type") or ""))
+            q["answer_gates"] = _ag
+            q["answer_gates_recomputed_at"] = "answer_at_stop"
+        except Exception:
+            pass
     return True
 
 

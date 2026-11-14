@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+159. answer_gates顺序缺陷修复（native stop路径）：
+   - 根因：answer_at_stop._apply在finalize门控之后才写quality.answer_summary；
+   - 修复：写入后重算answer_gates，标记answer_gates_recomputed_at；
+   - 验证：health web新pack relevance=ok（数字锚'11'命中答案）；
+   - 新pack不再进入suspect；历史32包保留不改写；
+   - 提案prop-manual-06d58f242c已关闭；
+   - FAST GATE 32/32，outputs_consistency PASS。
+
 158. answer_gates顺序缺陷量化：
    - 新增 scripts/audit_answer_gates_ordering.py；
    - 扫描188个引擎pack，32个出现“gate relevance=empty但answer非空”；
