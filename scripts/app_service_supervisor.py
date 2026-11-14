@@ -61,7 +61,7 @@ def _log(msg):
 def _healthy():
     try:
         with urllib.request.urlopen(BASE + "/api/ping?t=" + _token(),
-                                    context=CTX, timeout=3) as r:
+                                    context=CTX, timeout=5) as r:
             return r.status == 200
     except Exception:
         return False
@@ -166,7 +166,7 @@ def tick():
         return {"ok": True, "action": "none", "reason": "healthy"}
     if _port_open():
         busy = int(st.get("busy_ticks") or 0) + 1
-        if busy >= 6:
+        if busy >= 12:
             _log("port open but ping failed for %d ticks; kill hung App" % busy)
             _kill_unhealthy_app()
             st.update({"busy_ticks": 0, "last_kill_at": now})
@@ -175,7 +175,7 @@ def tick():
                     "reason": "port_busy_unhealthy"}
         st["busy_ticks"] = busy
         _state_save(st)
-        _log("port 8765 open but ping failed; tick %d/6" % busy)
+        _log("port 8765 open but ping failed; tick %d/12" % busy)
         return {"ok": False, "action": "none", "reason": "port_busy_unhealthy"}
     if now < next_try:
         _log("backoff: skip start for %ds (fails=%s)"
