@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+124. 本地异步入口建会话限时：
+   - _agent_local_bind的session/create RPC增加timeout=15；
+   - full-access RPC增加timeout=10；
+   - 目的：新本地会话首条消息不再被DSH冷启动阻塞超过60s导致no_queue读超时；
+   - 失败自动回退主会话；
+   - no_queue专项复测5项全PASS（finished status=done，task B）。
+
 123. 陈旧本地任务键自愈：
    - 观察到 local_chat_jobs.json 残留2个no_queue任务键，active_jobs=2但jobs为空，槽位被占；
    - watchdog新增：无排队且历史无running时，清除陈旧job键并重建信号量；

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.212"
+APP_VERSION = "2.11.213"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -3888,13 +3888,13 @@ def _agent_local_unbind(payload: dict) -> dict:
             "unbound": bool(_bridge.unbind(local_sid))}
 
 
-def _dsh_make_session_full_access(sid: str) -> bool:
+def _dsh_make_session_full_access(sid: str, timeout: float = 30) -> bool:
     """Switch a freshly created Session to danger-full-access via the permission command."""
     try:
         _dsh_current_rpc("commands/execute", {
             "agentId": str(sid or ""),
             "line": "/permission danger-full-access",
-            "submittedAttachments": []}, timeout=30)
+            "submittedAttachments": []}, timeout=timeout)
         return True
     except Exception:
         return False
@@ -4114,12 +4114,14 @@ def _agent_local_bind(payload: dict) -> dict:
     # 创建失败时才回退到主会话。
     root = Path(__file__).resolve().parent.parent
     try:
+        # 冷启动时 DSH 建会话可能很慢；异步入口必须尽快返回，失败则回退主会话。
         created = _dsh_current_rpc(
             "session/create",
-            {"request": _dsh_session_create_request(str(root))[0]})
+            {"request": _dsh_session_create_request(str(root))[0]},
+            timeout=15)
         dsh_sid = str(created.get("sessionId") or "")
         if dsh_sid:
-            _full = _dsh_make_session_full_access(dsh_sid)
+            _full = _dsh_make_session_full_access(dsh_sid, timeout=10)
             rec = _bridge.bind(local_sid, dsh_sid, "dedicated")
             return {"ok": True, "local_session_id": local_sid,
                     "dsh_session_id": dsh_sid, "created": True,
