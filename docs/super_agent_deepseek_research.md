@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+175. 含回归的验收循环复跑：
+   - acceptance_cycle新增门控回归后整跑一次，600s工具超时被终止，未产生新分片；
+   - 不把该次计为通过；
+   - 分项验证：FAST GATE 32/32 PASS、early_solve回归PASS、file_integrity bad=0；
+   - README数字曾因失败gate证据漂移，已sync恢复32/32；
+   - 下次需在更安静窗口重跑整循环。
+
 174. SLO质量解剖：
    - production_slo_report新增quality_anatomy；
    - 统计answer_present/official_evidence/gates_relevance_ok/quality_verified/evidence_but_unverified；
