@@ -367,6 +367,16 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+201. 2.11.233 worktree等待至120s：
+   - full34首轮33/34失败项worktree=prepare_timeout；
+   - isolation prepare join 45s→120s；
+   - worktree专项PASS；
+   - 2.11.233验收循环ok=true，wall535.0s；
+   - silent14 14/14（stamp 20261115_042911，523.0s）；
+   - local_run174.2s、worktree110.6s、no_queue143.1s；
+   - gate缓存命中；secret_scan rc=0；
+   - full34待重跑确认34/34。
+
 200. 2.11.232与CADF UI复验：
    - 2.11.231人工确认面板上线（API smoke+浏览器PASS）；
    - 2.11.232本地任务中断宽限300s→900s；

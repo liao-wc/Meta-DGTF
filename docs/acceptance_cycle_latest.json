@@ -1,23 +1,23 @@
 {
   "schema": "dgtf.acceptance_cycle.v1",
-  "ts": 1794684994.2522593,
+  "ts": 1794688150.8305297,
   "steps": {
     "disk_guard": {
-      "free_gb_before": 30.5,
+      "free_gb_before": 29.5,
       "reclaimed": false
     },
     "fast_gate": {
       "rc": 0,
       "cached": true,
-      "age_s": 25.1,
+      "age_s": 26.2,
       "passed": 32,
       "total": 32,
       "elapsed_s": 0.0
     },
     "silent14": {
       "rc": 0,
-      "elapsed_s": 305.8,
-      "tail": "wait_idle True\nPASS ui_contract 1.5s\nPASS router 2.5s\nPASS coordinator 0.5s\nPASS session_permissions 34.6s\nPASS llm_key 0.5s\nPASS runtime 17.5s\nPASS browser 14.1s\nPASS gui_auth 0.5s\nPASS local_run 161.2s\nPASS no_queue 28.5s\nPASS main_no_queue 0.5s\nPASS send_idempotency 0.5s\nPASS goal_scope 4.0s\nPASS worktree 39.1s\n{\"ok\": true, \"passed\": 14, \"total\": 14, \"stamp\": \"20261115_033634\", \"missing\": []}\n"
+      "elapsed_s": 523.0,
+      "tail": "wait_idle True\nPASS ui_contract 1.0s\nPASS router 2.5s\nPASS coordinator 0.5s\nPASS session_permissions 34.1s\nPASS llm_key 0.5s\nPASS runtime 13.5s\nPASS browser 13.5s\nPASS gui_auth 0.5s\nPASS local_run 174.2s\nPASS no_queue 143.1s\nPASS main_no_queue 0.5s\nPASS send_idempotency 0.5s\nPASS goal_scope 27.6s\nPASS worktree 110.6s\n{\"ok\": true, \"passed\": 14, \"total\": 14, \"stamp\": \"20261115_042911\", \"missing\": []}\n"
     },
     "answer_gates_ordering_regression": {
       "rc": 0,
@@ -26,7 +26,7 @@
     },
     "secret_scan": {
       "rc": 0,
-      "elapsed_s": 10.0,
+      "elapsed_s": 9.6,
       "tail": "tracked_secret_hits=0\n"
     }
   },
@@ -34,7 +34,7 @@
     "ok": true,
     "passed": 14,
     "total": 14,
-    "stamp": "20261115_033634",
+    "stamp": "20261115_042911",
     "suite_set": "silent14"
   },
   "fast_gate_summary": {
@@ -44,19 +44,19 @@
     "app": null,
     "engine": "D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py"
   },
-  "wall_s": 318.3,
+  "wall_s": 535.0,
   "slowest_suites": [
     {
       "name": "local_run",
-      "elapsed_s": 161.2
+      "elapsed_s": 174.2
+    },
+    {
+      "name": "no_queue",
+      "elapsed_s": 143.1
     },
     {
       "name": "worktree",
-      "elapsed_s": 39.1
-    },
-    {
-      "name": "session_permissions",
-      "elapsed_s": 34.6
+      "elapsed_s": 110.6
     }
   ],
   "ok": true
