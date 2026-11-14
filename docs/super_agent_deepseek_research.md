@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+137. 本地任务隔离硬化：
+   - 本地对话绑定改为 allow_main=False，DSH建会话失败不再回退主会话；
+   - session/create 重试2次、timeout30s，full-access timeout15s；
+   - 目标：避免主会话goal/上下文污染本地任务（曾出现“本地验收未通过”回答）；
+   - 待复测worktree/local_run。
+
 136. silent14分片复跑结果（20261114_174841）：
    - 12/14 PASS，2片；
    - shard1 327s：ui/router/coordinator/session_permissions/llm_key/runtime/browser/gui_auth PASS，local_run FAIL；

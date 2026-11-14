@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.225"
+APP_VERSION = "2.11.226"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -4135,8 +4135,11 @@ def _agent_local_switch(payload: dict) -> dict:
             "created": True, "full_access": bool(_full)}
 
 
-def _agent_local_bind(payload: dict) -> dict:
-    """Ensure and return the DSH execution session bound to a local session."""
+def _agent_local_bind(payload: dict, allow_main: bool = True) -> dict:
+    """Ensure and return the DSH execution session bound to a local session.
+
+    allow_main=False 时禁止回退主会话，避免本地任务被主会话的 goal/上下文污染。
+    """
     import secrets as _sec
     from dgtf_app import session_bridge as _bridge
     data = payload or {}
@@ -4153,13 +4156,21 @@ def _agent_local_bind(payload: dict) -> dict:
     root = Path(__file__).resolve().parent.parent
     try:
         # 冷启动时 DSH 建会话可能很慢；异步入口必须尽快返回，失败则回退主会话。
-        created = _dsh_current_rpc(
-            "session/create",
-            {"request": _dsh_session_create_request(str(root))[0]},
-            timeout=15)
-        dsh_sid = str(created.get("sessionId") or "")
+        created = {}
+        for _attempt_bind in range(2):
+            try:
+                created = _dsh_current_rpc(
+                    "session/create",
+                    {"request": _dsh_session_create_request(str(root))[0]},
+                    timeout=30)
+            except Exception:
+                created = {}
+            dsh_sid = str((created or {}).get("sessionId") or "")
+            if dsh_sid:
+                break
+        dsh_sid = str((created or {}).get("sessionId") or "")
         if dsh_sid:
-            _full = _dsh_make_session_full_access(dsh_sid, timeout=10)
+            _full = _dsh_make_session_full_access(dsh_sid, timeout=15)
             rec = _bridge.bind(local_sid, dsh_sid, "dedicated")
             return {"ok": True, "local_session_id": local_sid,
                     "dsh_session_id": dsh_sid, "created": True,
@@ -4171,11 +4182,13 @@ def _agent_local_bind(payload: dict) -> dict:
         _main_sid = str(_dsh_current_session_id() or "")
     except Exception:
         _main_sid = ""
-    if _main_sid:
+    if _main_sid and allow_main:
         rec = _bridge.bind(local_sid, _main_sid, "main")
         return {"ok": True, "local_session_id": local_sid,
                 "dsh_session_id": _main_sid, "created": False,
                 "binding": rec, "auto_executor": "main"}
+    if not allow_main:
+        raise RuntimeError("dedicated_session_unavailable")
     raise RuntimeError("no_executable_dsh_session")
 
 def _dsh_goal_context_block(session_id: str = "") -> str:
@@ -4851,7 +4864,8 @@ def _agent_local_chat_async(payload: dict) -> dict:
                  "dsh_session_id": _explicit_dsh, "created": False,
                  "auto_executor": "worktree"}
     else:
-        bound = _agent_local_bind({"local_session_id": local_sid})
+        bound = _agent_local_bind({"local_session_id": local_sid},
+                                  allow_main=False)
     local_sid = str(bound.get("local_session_id") or local_sid)
     dsh_sid = str(bound.get("dsh_session_id") or "")
     try:
