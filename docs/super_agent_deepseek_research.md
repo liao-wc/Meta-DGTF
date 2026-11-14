@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+167. MMLU dev全集评测：
+   - 每学科dev仅5题，57学科共285题；
+   - limit=500实际运行285/285，即完整dev集；
+   - 239正确，accuracy=83.9%，elapsed=224.1s；
+   - 此前30/100/300为子样本；285为dev全量；
+   - 证据 docs/super_agent_mmlu_eval_500.json。
+
 166. SLO历史追踪：
    - production_slo_report.py每次生成追加docs/production_slo_history.jsonl；
    - 记录时间、App版本、三门口禁、tokens/cost中位、quality分布；
