@@ -67,7 +67,7 @@ def _healthy():
     for path in ("/api/health", "/api/ping"):
         try:
             with urllib.request.urlopen(BASE + path + "?t=" + _token(),
-                                        context=CTX, timeout=8) as r:
+                                        context=CTX, timeout=15) as r:
                 if r.status != 200:
                     continue
                 if path == "/api/health":
@@ -180,7 +180,7 @@ def tick():
         return {"ok": True, "action": "none", "reason": "healthy"}
     if _port_open():
         busy = int(st.get("busy_ticks") or 0) + 1
-        if busy >= 12:
+        if busy >= 18:
             _log("port open but ping failed for %d ticks; kill hung App" % busy)
             _kill_unhealthy_app()
             st.update({"busy_ticks": 0, "last_kill_at": now})
