@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+104. 外部通道配置CLI：
+   - scripts/configure_outbox_channel.py；
+   - 只传 env 引用，默认dry-run，--apply才写；
+   - github需repo+token_env；feishu需webhook_env；
+   - 实测github/feishu dry-run均ok，返回配置预览；
+   - 真实凭证仍需用户设置GITHUB_TOKEN/FEISHU_WEBHOOK_URL。
+
 103. 全量 31 套 31/31 PASS（2.11.190）：
    - browser 15.4s PASS，含 ext.status.visible；
    - session_permissions 31.3s、local_run 142.4s、worktree 60.3s；

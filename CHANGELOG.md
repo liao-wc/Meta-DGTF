@@ -12,6 +12,14 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.192（2026-11-14，PATCH · 外部通道配置CLI）】· 引擎 V2.4.1
+【主题】外部通道配置需要安全、可脚本化入口。
+【修改】
+  - 新增configure_outbox_channel.py；
+  - 默认dry-run，仅env引用；
+  - 复用credentials/configure端点。
+【验证】github/feishu dry-run均ok；真实凭证仍待用户配置。
+
 【App 2.11.191（2026-11-14，PATCH · 全量31套31/31 PASS含外部状态UI）】· 引擎 V2.4.1
 【主题】全量门禁闭环。
 【修改】无功能变更；记录31/31。
