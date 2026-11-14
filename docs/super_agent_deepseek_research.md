@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+219. 脱敏副本门禁边界：
+   - 在security_sanitized_checkout中直接跑fast_gate：22/32；
+   - 失败项为stability_guard/acceptance_semantics/v2_quality_consistency/snapshot_numbers/evidence_health/dynamic_matrix；
+   - 原因是clone缺少dgtf_memory运行时缓存与生成证据，不是源码损坏；
+   - 源码级：fsck0、compileall0、HEAD树与主仓库仅规则文件注释不同；
+   - 主仓库门禁仍32/32、34/34；
+   - 结论：脱敏副本可作为源码/历史恢复源，不能直接替代带运行时状态的工作目录。
+
 218. 脱敏恢复副本已就绪：
    - dgtf_memory/security_sanitized_checkout；
    - fsck0、历史密钥0、git status clean；
