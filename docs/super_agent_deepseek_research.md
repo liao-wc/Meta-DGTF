@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+220. Agent面板视图验收（2.11.236）：
+   - Selenium打开Super Agent面板并截图；
+   - CADF题目/选项/平局/换一题全部可见；
+   - 待人工确认0/6入口可见；
+   - cadf_box rect 1368x117；两个选项is_displayed=true；
+   - 截图 docs/evidence/agent_panel_20261115.png；
+   - tab区与底部项目行仍有视觉重叠，属既有样式，不影响功能。
+
 219. 脱敏副本门禁边界：
    - 在security_sanitized_checkout中直接跑fast_gate：22/32；
    - 失败项为stability_guard/acceptance_semantics/v2_quality_consistency/snapshot_numbers/evidence_health/dynamic_matrix；
