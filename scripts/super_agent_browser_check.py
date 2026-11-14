@@ -94,6 +94,16 @@ def main():
               body_text[:300])
         header = driver.find_element(By.ID, "rl-question")
         check("header.visible", header.is_displayed(), header.text)
+        try:
+            WebDriverWait(driver, 15).until(
+                lambda d: "GitHub" in d.find_element(
+                    By.ID, "sa-ext-status").text)
+            gov_text = driver.find_element(By.ID, "sa-ext-status").text
+            check("ext.status.visible",
+                  "GitHub" in gov_text and "经验" in gov_text, gov_text)
+        except Exception:
+            check("ext.status.visible", False,
+                  driver.find_element(By.ID, "sa-ext-status").text)
         check("content.no_runtime_group", "运行输出" not in body_text,
               body_text[:300])
         if str(__import__("os").getenv("DGTF_UI_ONE_TURN", "")).lower() in (

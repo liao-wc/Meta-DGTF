@@ -5567,6 +5567,29 @@ function saTimeText(ts) {
     return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
   } catch (_) { return ""; }
 }
+
+async function loadSaExtStatus() {
+  try {
+    const [cred, exp] = await Promise.all([
+      api("/api/super_agent/outbox/credentials").catch(function () { return null; }),
+      api("/api/super_agent/experience?limit=1").catch(function () { return null; })
+    ]);
+    const parts = [];
+    if (cred && cred.ok) {
+      parts.push("GitHub " + (cred.github_configured ? "已配置" : "未配置"));
+      parts.push("飞书 " + (cred.feishu_configured ? "已配置" : "未配置"));
+    }
+    const st = (exp && exp.stats) || {};
+    if (st.total) {
+      parts.push("经验 " + String(st.total) + " 条 · 质量 "
+                 + String(st.avg_quality || 0));
+    }
+    return parts.join(" · ");
+  } catch (_) {
+    return "";
+  }
+}
+
 function saRenderAnswer(text) {
   var s = esc(String(text || ""));
   var parts = s.split("```");
@@ -5857,6 +5880,22 @@ async function startUnifiedSaHome(question) {
   const badge = document.getElementById("rl-badge");
   const _homeQ = document.getElementById("rl-question");
   const _homeMeta = document.getElementById("rl-meta");
+  loadSaExtStatus().then(function (t) {
+    if (!t) return;
+    var el = document.getElementById("sa-ext-status");
+    if (!el) {
+      el = document.createElement("span");
+      el.id = "sa-ext-status";
+      el.className = "sa-ext-status";
+      var host = document.getElementById("rl-governance");
+      if (host && host.parentElement) {
+        host.parentElement.insertBefore(el, host.nextSibling);
+      } else {
+        document.body.appendChild(el);
+      }
+    }
+    el.textContent = t;
+  });
   const _homeEarlier = document.getElementById("rl-earlier");
   if (_homeQ) _homeQ.textContent = "统一 Super Agent · 所有会话汇聚";
   if (_homeEarlier) _homeEarlier.classList.add("hidden");

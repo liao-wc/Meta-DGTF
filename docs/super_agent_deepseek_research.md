@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+102. APP外部状态与经验可见：
+   - 统一视图头部新增 #sa-ext-status；
+   - 显示 GitHub/飞书是否配置、经验条数、平均质量；
+   - 数据来自 outbox/credentials 与 experience API；
+   - 完整两轮浏览器验收 PASS，状态文本：
+     GitHub 未配置 · 飞书 未配置 · 经验 103 条 · 质量 0.793；
+   - 截图 75477B。
+
 101. 全量 31 套 31/31 PASS（2.11.188）：
    - browser 15.7s PASS（真实两轮UI验收）；
    - local_run 119.1s、worktree 34.2s、team 43.9s、team_aggregation 196.2s；

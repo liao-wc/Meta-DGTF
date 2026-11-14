@@ -2929,6 +2929,7 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
   background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;color:#374151;
   font-size:12px;line-height:1.6;white-space:pre-wrap;text-align:left}
 #runlog-body .sa-main-meta{font-size:11px;color:#9ca3af;margin-top:6px;text-align:left}
+.sa-ext-status{font-size:10.5px;color:var(--t2);margin-left:8px;white-space:nowrap}
 #runlog-body .sa-main-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 #runlog-body .sa-main-actions .pill{font-size:11px;padding:3px 9px}
 #runlog-body .sa-copy{color:#374151}
