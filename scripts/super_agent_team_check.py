@@ -36,8 +36,8 @@ def main():
     try:
         probe_name = "team_full_access_probe_%d.txt" % int(time.time())
         probe = ROOT / probe_name
-        task = ("请在当前工作区创建文件 " + probe_name
-                + "，内容为 team-full-access-ok；确认写入成功后只回复："
+        task = ("请并行处理：在当前工作区创建文件 " + probe_name
+                + "，内容为 team-full-access-ok；确认写入成功后回答："
                 + "团队生产验收通过。不要只检查，必须实际写入。")
         run = req("/api/super_agent/unified/run", method="POST",
                   data={"task": task, "mode": "team", "force": True})

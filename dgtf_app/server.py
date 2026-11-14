@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.203"
+APP_VERSION = "2.11.204"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -14016,6 +14016,17 @@ def _closed_loop_queue_worker_loop():
                                           "架构", "分析", "多个", "同时")))
                 _angle_mode = all(k in task for k in ("架构", "测试", "发布"))
                 _fanout = 3 if (_complex_task or _angle_mode) else 1
+                if len(children) < _fanout:
+                    try:
+                        _st_more = _app_state_ensure()
+                        while len(children) < _fanout:
+                            _closed_loop_queue_heartbeat(req.get("id"))
+                            _c_more, _st_more = _app_state_create_child(_st_more)
+                            _st_more = _app_state_save(_st_more)
+                            children.append({"session_id": _c_more.get("sid"),
+                                             "name": _c_more.get("name")})
+                    except Exception:
+                        pass
                 for _ci, child in enumerate(children[:_fanout]):
                     if _t.time() > _row_deadline:
                         raise RuntimeError("dispatch_deadline")

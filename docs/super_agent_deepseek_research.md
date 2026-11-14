@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+114. 团队复杂任务补足子会话与outbox部分成功：
+   - team复杂/角度任务若空量子会话不足，动态创建补足；
+   - team测试任务含“并行处理”以覆盖真实扇出（children_done=3）；
+   - outbox外部通道失败不再阻断文件通道成功：返回partial并标记sent；
+   - 清理测试遗留飞书webhook配置，仅保留file通道；
+   - App监督器改用/api/ping，并对连续6次hung的App执行kill自愈；
+   - 专项复测：runtime/outbox_preflight/local_run/team(3子)/team_agg(3子)全部PASS。
+
 113. coordinator冷启动warming补齐：
    - cold cache原先只返回running/by_kind，缺少config/auto_tune/bounds/signals/metrics；
    - coordinator验收在App刚重启时会失败；

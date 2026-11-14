@@ -24,6 +24,15 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.204（2026-11-14，PATCH · 团队扇出/outbox部分成功/监督器ping自愈）】· 引擎 V2.4.1
+【主题】复杂团队只派1子会话；外部通道失败拖垮ticket；App hung不重启。
+【修改】
+  - 复杂任务动态补足子会话；
+  - outbox外部失败不阻断file成功；
+  - 监督器ping并kill hung App；
+  - 清理测试webhook。
+【验证】team/team_agg children=3 PASS；runtime/preflight/local_run专项PASS。
+
 【App 2.11.201（2026-11-14，PATCH · coordinator冷启动缓存补齐）】· 引擎 V2.4.1
 【主题】冷启动warming缺字段导致coordinator失败。
 【修改】

@@ -60,9 +60,25 @@ def _log(msg):
 
 def _healthy():
     try:
-        with urllib.request.urlopen(BASE + "/api/health?t=" + _token(),
-                                    context=CTX, timeout=5) as r:
+        with urllib.request.urlopen(BASE + "/api/ping?t=" + _token(),
+                                    context=CTX, timeout=3) as r:
             return r.status == 200
+    except Exception:
+        return False
+
+
+def _kill_unhealthy_app():
+    """Kill a hung App only when ping has failed for several ticks."""
+    if os.name != "nt":
+        return False
+    ps = ("Get-CimInstance Win32_Process | "
+          "Where-Object { $_.CommandLine -like '*dgtf_app\\server.py*' } | "
+          "ForEach-Object { Stop-Process -Id $_.ProcessId -Force }")
+    try:
+        subprocess.run(["powershell", "-NoProfile", "-NonInteractive",
+                        "-Command", ps], capture_output=True, timeout=20,
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        return True
     except Exception:
         return False
 
@@ -143,12 +159,23 @@ def tick():
     now = time.time()
     next_try = float(st.get("next_try_at") or 0)
     if _healthy():
-        if st.get("fails") or next_try:
-            st.update({"fails": 0, "next_try_at": 0, "healthy_at": now})
+        if st.get("fails") or next_try or st.get("busy_ticks"):
+            st.update({"fails": 0, "next_try_at": 0, "healthy_at": now,
+                       "busy_ticks": 0})
             _state_save(st)
         return {"ok": True, "action": "none", "reason": "healthy"}
     if _port_open():
-        _log("port 8765 open but health failed; refuse to start duplicate")
+        busy = int(st.get("busy_ticks") or 0) + 1
+        if busy >= 6:
+            _log("port open but ping failed for %d ticks; kill hung App" % busy)
+            _kill_unhealthy_app()
+            st.update({"busy_ticks": 0, "last_kill_at": now})
+            _state_save(st)
+            return {"ok": False, "action": "killed_unhealthy",
+                    "reason": "port_busy_unhealthy"}
+        st["busy_ticks"] = busy
+        _state_save(st)
+        _log("port 8765 open but ping failed; tick %d/6" % busy)
         return {"ok": False, "action": "none", "reason": "port_busy_unhealthy"}
     if now < next_try:
         _log("backoff: skip start for %ds (fails=%s)"
