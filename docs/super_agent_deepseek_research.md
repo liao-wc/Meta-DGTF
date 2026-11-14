@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+101. 全量 31 套 31/31 PASS（2.11.188）：
+   - browser 15.7s PASS（真实两轮UI验收）；
+   - local_run 119.1s、worktree 34.2s、team 43.9s、team_aggregation 196.2s；
+   - experience_feedback 1.2s、experience_api 1.5s、async_recovery 1.8s；
+   - 31套全部通过。
+
 100. 经验反馈闭环：
    - experience.feedback(run_id, rating 1-5, note)；
    - 质量按 0.6*old + 0.4*(rating/5) 更新；
