@@ -367,6 +367,15 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+136. silent14分片复跑结果（20261114_174841）：
+   - 12/14 PASS，2片；
+   - shard1 327s：ui/router/coordinator/session_permissions/llm_key/runtime/browser/gui_auth PASS，local_run FAIL；
+   - shard2 446s：no_queue/main_no_queue/send_idempotency/goal_scope PASS，worktree FAIL；
+   - local_run：first ticket running，second interrupted；
+   - worktree：probe在主工作区存在且patch_missing；
+   - 长套件使单片超过300s，5分钟内汇总需增加中途progress快照；
+   - 未获14/14，不虚报。
+
 135. 仲裁锁互斥确定性验证：
    - Windows PID存活检测改为 OpenProcess+GetExitCodeProcess，避免误删活锁；
    - 写入活PID锁文件后 version_arbitrate --lock-check 返回 busy rc=3；
