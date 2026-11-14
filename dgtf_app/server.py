@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.213"
+APP_VERSION = "2.11.214"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -17844,12 +17844,16 @@ class Handler(BaseHTTPRequestHandler):
 
     def _granted(self) -> bool:
         tok = self._effective_token()
-        if not tok:
+        _toks = {x for x in (tok, _TOKEN) if x}
+        if not _toks:
             return True
         q = parse_qs(urlparse(self.path).query)
-        if q.get("t", [""])[0] == tok:
+        if q.get("t", [""])[0] in _toks:
             return True
-        return ("dgtf_token=" + tok) in (self.headers.get("Cookie") or "")
+        _have = self.headers.get("Cookie") or ""
+        # 口令轮换后，已启动的进程同时接受旧口令，避免已打开页面/正在跑的
+        # 验收客户端突然 401；进程重启后只保留新口令。
+        return any(("dgtf_token=" + x) in _have for x in _toks)
 
     def _guard(self, mutate: bool = False) -> bool:
         """Host 白名单 + 口令 + Origin/Referer + CSRF。"""

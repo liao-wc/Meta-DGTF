@@ -40,6 +40,13 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.214（2026-11-14，PATCH · 口令轮换宽限）】· 引擎 V2.4.1
+【主题】口令轮换导致ui_contract大量401。
+【修改】
+  - 同时接受当前与启动时token；
+  - 重启后只保留新token。
+【验证】ui_contract PASS；coordinator PASS；router仍偶发读超时。
+
 【App 2.11.213（2026-11-14，PATCH · 本地异步入口建会话限时）】· 引擎 V2.4.1
 【主题】no_queue请求阶段读超时，DSH建会话同步阻塞。
 【修改】

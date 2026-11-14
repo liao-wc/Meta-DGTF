@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+125. 口令轮换宽限：
+   - App启动后同时接受当前.access_token与启动时_TOKEN；
+   - 修复轮换口令后已打开页面/正在跑的验收客户端401；
+   - ui_contract专项由401改为PASS；
+   - router仍偶发读超时（本地路由模型慢），coordinator PASS。
+
 124. 本地异步入口建会话限时：
    - _agent_local_bind的session/create RPC增加timeout=15；
    - full-access RPC增加timeout=10；
