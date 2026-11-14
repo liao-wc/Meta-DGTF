@@ -1,3 +1,7 @@
+【App 2.11.218（2026-11-14，PATCH · 隔离准备超时兜底）】· 引擎 V2.4.1
+【主题】git worktree 隔离准备在并发下阻塞，导致 unified/run 请求超时（10054/挂起）。
+【修改】隔离准备改为线程 + 15s 上限，超时退回无隔离执行；版本 2.11.218。
+【验证】py_compile 通过；重启后复验 run 请求返回时延。
 【App 2.11.208（2026-11-14，PATCH · 团队派发补记 four_party）】· 引擎 V2.4.1
 【主题】团队派发不走 closed_loop.run，latest.json acceptance 未更新，four_loop.four_party 恒为 false。
 【修改】派发成功后写入 acceptance.four_party=true（source=app-queue）；版本 2.11.208。

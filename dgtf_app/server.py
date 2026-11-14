@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.217"
+APP_VERSION = "2.11.218"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -6519,15 +6519,35 @@ def _super_agent_unified_run(payload: dict) -> dict:
         pass
     _iso = {}
     _iso_error = ""
+    # 隔离准备（git worktree 等）在并发/大仓下可能阻塞数十秒甚至更久，
+    # 这里用线程 + 15s 上限兜底：超时则退回无隔离执行，避免整个 run 请求挂死。
     try:
-        _iso = _worker_isolation_prepare(str(run.get("id") or ""), text)
+        import threading as _th_iso
+        _iso_box = {}
+        def _iso_prepare():
+            try:
+                _iso_box["v"] = _worker_isolation_prepare(
+                    str(run.get("id") or ""), text)
+            except Exception as _exc:  # noqa: BLE001
+                _iso_box["e"] = str(_exc)[:200]
+        _iso_thread = _th_iso.Thread(target=_iso_prepare, daemon=True,
+                                     name="sa-iso-prepare")
+        _iso_thread.start()
+        _iso_thread.join(15.0)
+        if _iso_thread.is_alive():
+            _iso = {"enabled": False, "error": "prepare_timeout"}
+        elif _iso_box.get("e"):
+            _iso = {"enabled": False, "error": "prepare_exception"}
+            _iso_error = str(_iso_box.get("e") or "")[:200]
+        else:
+            _iso = _iso_box.get("v") or {}
         if _iso.get("error"):
             _iso_error = str(_iso.get("error") or "") + ":" + str(
                 _iso.get("detail") or "")
             _iso = {"enabled": bool(_iso.get("enabled")),
                     "error": _iso_error}
     except Exception as exc:  # noqa: BLE001
-        _iso = {"enabled": True, "error": "prepare_exception"}
+        _iso = {"enabled": False, "error": "prepare_exception"}
         _iso_error = str(exc)[:200]
     _iso_sid = str(_iso.get("dsh_session_id") or "")
     _exec_sid = _iso_sid or str(bind.get("dsh_session_id") or "")
