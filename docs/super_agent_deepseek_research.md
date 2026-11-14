@@ -382,6 +382,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 快速验证：仅该步骤rc=0，cycle ok=true；
    - 每次验收都会验证模态框打开/勾选/保存/重置。
 
+212b. 历史清理规则文件：
+   - 新增scripts/security_history_replacements.txt；
+   - 仅正则模式，不含真实Key；
+   - 可直接传给filter-repo --replace-text；
+   - filter-repo尚未安装，实际重写仍需用户安装与授权。
+
 211. 人工确认面板E2E：
    - 新增scripts/super_agent_human_confirm_ui_check.py；
    - Selenium：打开模态框→勾选→保存→API done=true→重置；

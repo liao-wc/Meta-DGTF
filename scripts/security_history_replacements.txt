@@ -1,0 +1,6 @@
+# git filter-repo --replace-text replacement rules
+# Regex only; no secret values are stored here.
+regex:sk-[0-9a-fA-F]{32}==>REDACTED_SECRET
+regex:sk-[A-Za-z0-9]{24,}==>REDACTED_SECRET
+regex:ghp_[A-Za-z0-9]{30,}==>REDACTED_SECRET
+regex:webhook/[A-Za-z0-9]{20,}==>REDACTED_SECRET

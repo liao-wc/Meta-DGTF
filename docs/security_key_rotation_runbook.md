@@ -60,7 +60,15 @@ python scripts/app_version_check.py
 
 git filter-repo --replace-text replacements.txt --force
 
-replacements.txt 只写旧值到 REDACTED_SECRET 的替换规则，不得提交该文件。
+可以直接使用仓库内已提交的正则规则文件，避免落盘真实密钥：
+
+scripts/security_history_replacements.txt
+
+命令示例：
+
+git filter-repo --replace-text scripts/security_history_replacements.txt --force
+
+说明：filter-repo 当前未安装，需先由用户安装并授权。
 
 完成后：
 
