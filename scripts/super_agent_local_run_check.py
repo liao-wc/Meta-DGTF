@@ -35,6 +35,7 @@ def main():
 
     try:
         t0 = time.time()
+        _timings = {}
         # local_run 验收不需要 worktree 隔离；worktree 套件会全局打开它，
         # 若不关闭会因隔离准备耗时被误判为提交失败。
         try:
@@ -87,6 +88,7 @@ def main():
         check("run.workspace_result", bool(result_file and result_file.is_file()),
               {"path": str(result_file) if result_file else ""})
 
+        _timings["first_run"] = round(time.time() - t0, 1)
         row = None
         for _ in range(12):
             ob = req("/api/super_agent/outbox?limit=50")
@@ -99,6 +101,7 @@ def main():
               {k: (row or {}).get(k) for k in (
                   "status", "attempts", "delivery_result")})
 
+        _timings["outbox"] = round(time.time() - t0, 1)
         # 第二个本地任务：验证 latest 与历史条目按 ticket 隔离，不互相覆盖。
         run2 = req("/api/super_agent/unified/run", method="POST",
                    data={"task": "请执行命令：Write-Output 'multi-task-ok'，并返回输出。",
@@ -120,6 +123,7 @@ def main():
               and "multi-task-ok" in str(latest2.get("final") or ""),
               {"id": rid2, "status": latest2.get("status"),
                "final": str(latest2.get("final") or "")[:240]})
+        _timings["second_run"] = round(time.time() - t0, 1)
         selected = req("/api/super_agent/unified/status?run_id=" + rid2).get("latest") or {}
         check("multi_task.run_status_isolated",
               str(selected.get("id") or "") == rid2,
@@ -146,6 +150,8 @@ def main():
         out["ok"] = all(c["ok"] for c in out["checks"])
     except Exception as exc:  # noqa: BLE001
         out["error"] = type(exc).__name__ + ": " + str(exc)[:400]
+    out["timings"] = {**locals().get("_timings", {}),
+                       "total": round(time.time() - locals().get("t0", time.time()), 1)}
     print(json.dumps(out, ensure_ascii=False, indent=2))
     return 0 if out["ok"] else 1
 

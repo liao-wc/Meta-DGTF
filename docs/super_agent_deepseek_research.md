@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+183. local_run分段计时：
+   - 新增timings：first_run/outbox/second_run/total；
+   - 空载实测：first_run=83.5s，outbox=1.0s，second_run=13.7s，total=99.6s；
+   - 分片高负载时first_run会升到180-340s，差异来自App/DSH会话创建与排队；
+   - 下一杠杆：专用DSH会话预热/池化，而不是继续改测试轮询。
+
 182. local_run队列等待与分片提速：
    - local_run开始前轮询/api/agent/local/jobs直到队列清空(最多60s)；
    - 分片14套PASS，stamp 20261115_012923；
