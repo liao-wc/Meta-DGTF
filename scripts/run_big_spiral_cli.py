@@ -66,7 +66,7 @@ def estimate_cost(usage, model='', ts=None):
             'output_tokens': out, 'search_calls': search, 'fetch_calls': fetch}
 
 
-def run_engine(cand, question, dry=True, max_tokens=20000, max_minutes=3, resume_ckpt=''):
+def run_engine(cand, question, dry=True, max_tokens=20000, max_minutes=3, resume_ckpt='', web='off'):
     _rid = 'run_%s_%s_%s' % (time.strftime('%Y%m%d_%H%M%S'), os.getpid(),
                                 uuid.uuid4().hex[:8])
     env=dict(os.environ)
@@ -83,7 +83,7 @@ def run_engine(cand, question, dry=True, max_tokens=20000, max_minutes=3, resume
     log=ROOT/'_audit_tmp'/('big_spiral_'+cand['route']+'.out')
     cmd=[sys.executable,'-u',str(ROOT/'dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py'),
          question,'--config','dgtf_config.yaml','--route',cand['cli'],
-         '--rounds','1','--web','off','--max-tokens',str(max_tokens),'--max-minutes',str(max_minutes)]
+         '--rounds','1','--web',str(web or 'off'),'--max-tokens',str(max_tokens),'--max-minutes',str(max_minutes)]
     if resume_ckpt:
         cmd += ['--resume-ckpt',str(resume_ckpt)]
     with open(log,'w',encoding='utf-8',errors='replace') as f:
@@ -91,13 +91,16 @@ def run_engine(cand, question, dry=True, max_tokens=20000, max_minutes=3, resume
     # 按本次 DGTF_RUN_ID 找自己的包，避免并发抢 latest。
     packs=sorted((ROOT/'outputs').glob('*.packed.json'),key=lambda p:p.stat().st_mtime,reverse=True)
     pack={}
+    _fallback={}
     for _p in packs:
         try: _d=json.loads(_p.read_text(encoding='utf-8'))
         except Exception: continue
+        # 跳过外层包装产物（含 result 键），避免把上一次 CLI 包装误当引擎包。
+        if 'result' in _d: continue
+        if not _fallback: _fallback=_d
         if str(_d.get('id') or '')==_rid:
             pack=_d; break
-    if not pack and packs:
-        pack=json.loads(packs[0].read_text(encoding='utf-8'))
+    # 找不到本次 run_id 时不再回退到旧包：宁可缺用量，也不把别的跑次算到本跑次。
     if pack:
         try:
             from dgtf_v2.dgtf_oracle import DGTFOracle
@@ -122,6 +125,7 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--question',default='大螺旋外层零成本验证')
     ap.add_argument('--max-attempts',type=int,default=4)
+    ap.add_argument('--web',choices=['on','off'],default='off')
     ap.add_argument('--real',action='store_true')
     ap.add_argument('--max-tokens',type=int,default=0)
     ap.add_argument('--max-minutes',type=float,default=0)
@@ -149,7 +153,7 @@ def main():
             mt=max(_mt,int(a.resume_max_tokens or 0))
             mm=max(_mm,float(a.resume_max_minutes or 0))
         _pack=run_engine(cand,cand['question'],dry=dry,max_tokens=mt,max_minutes=mm,
-                          resume_ckpt=cand.get('resume_ckpt',''))['pack']
+                          resume_ckpt=cand.get('resume_ckpt',''),web=a.web)['pack']
         try:
             _ENGINE_PACKS.append(_pack)
         except Exception:
@@ -208,10 +212,12 @@ def main():
          'quality':_eq,
          'usage':_usage,
          'engine_pack_id':str((_ep or {}).get('id') or ''),
+         'engine_pack_found':bool(_ep),
          'decision_trace':{'answer_ready':_ready},
          'provenance':{'runner':'scripts/run_big_spiral_cli.py','dry':bool(dry),
                        'attempts':int(res.get('attempts') or 0),
                        'engine_pack_id':str((_ep or {}).get('id') or ''),
+                       'engine_pack_found':bool(_ep),
                        'ts':time.time()},
          'note':'外层换路；checkpoint 继续；solve/converged 停止'}
     _doc = a.out or ('big_spiral_cli_latest.json' if dry else 'big_spiral_real_latest.json')

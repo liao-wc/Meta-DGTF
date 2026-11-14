@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+154. Web真跑与pack归因修复：
+   - CLI新增--web on/off；
+   - web on对环境问题2次尝试405s未收敛，quality=unverified；
+   - 修复找不到本次run_id时回退旧包/包装包导致用量归零的归因错误；
+   - 新增engine_pack_found；dry sanity验证found=true,calls=1；
+   - 不再把其他跑次用量算到当前跑次。
+
 153. 真跑成本CNY口径：
    - 新增PBOC/CFETS 2026-11-13中间价6.7152快照；
    - cost_method=official_pricing_usd_pboc_fx；
