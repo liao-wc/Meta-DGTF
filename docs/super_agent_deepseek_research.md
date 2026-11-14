@@ -367,6 +367,15 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+222. CADF case_id=0 根因修复（2.11.238）：
+   - 后端 str(case_id or "") 吞掉整数0；
+   - 改为None才兜底空串；前端显式String；
+   - 数值0直接POST返回ok=true；
+   - cadf_blind_ui_check通过并在full34中PASS；
+   - 2.11.238 full34本轮33/34：session_permissions读取超时；
+   - 该套件定向重跑PASS，属瞬时网络/负载超时；
+   - full34待再跑确认34/34。
+
 221b. 人工确认E2E竞态修复：
    - 2.11.237先绑定后请求暴露点击过早竞态；
    - E2E等待统计文本"已确认"+保存按钮出现后再点击；
