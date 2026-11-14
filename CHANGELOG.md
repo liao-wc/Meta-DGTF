@@ -1,3 +1,7 @@
+【App 2.11.208（2026-11-14，PATCH · 团队派发补记 four_party）】· 引擎 V2.4.1
+【主题】团队派发不走 closed_loop.run，latest.json acceptance 未更新，four_loop.four_party 恒为 false。
+【修改】派发成功后写入 acceptance.four_party=true（source=app-queue）；版本 2.11.208。
+【验证】实测 team done + 3 路子会话答案，但 four_party=false；本改动修复标记来源。
 【App 2.11.206（2026-11-14，PATCH · 团队验收强制 3 路）】· 引擎 V2.4.1
 【主题】2.11.205 的排除只在长度复杂分支生效，短任务“团队验收”仍是 1 路，four_party 仍 false。
 【修改】含“团队验收”的任务强制 3 路，不受长度/琐碎判定影响；版本 2.11.206。

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.206"
+APP_VERSION = "2.11.208"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -8570,6 +8570,30 @@ def _unified_team_reconcile(force=False):
     return changed
 
 
+def _mark_four_loop_acceptance(run_id="", mode=""):
+    """团队派发成功后登记四闭环验收标记（app-queue 路径不经过 closed_loop.run）。"""
+    try:
+        _p = (Path(__file__).resolve().parent.parent
+              / "dgtf_memory" / "closed_loop" / "latest.json")
+        data = {}
+        if _p.is_file():
+            try:
+                data = json.loads(_p.read_text(encoding="utf-8"))
+            except Exception:
+                data = {}
+        acc = dict(data.get("acceptance") or {})
+        acc.update({"four_party": True, "mode": str(mode or "multi-child-session"),
+                    "source": "app-queue", "run_id": str(run_id or "")})
+        data["acceptance"] = acc
+        data["updated_at"] = time.time()
+        _p.parent.mkdir(parents=True, exist_ok=True)
+        _p.write_text(json.dumps(data, ensure_ascii=False, indent=1),
+                      encoding="utf-8")
+        return True
+    except Exception:
+        return False
+
+
 def _super_agent_unified_status(run_id: str = "",
                                    skip_reconcile: bool = False) -> dict:
     if not skip_reconcile:
@@ -14207,6 +14231,10 @@ def _closed_loop_queue_worker_loop():
                              session_label=labels,
                              final_answer=unified["unified_answer"],
                              unified=unified)
+            try:
+                _mark_four_loop_acceptance(req.get("id"), mode="multi-child-session")
+            except Exception:
+                pass
             _plan_step(5)
             rows = _closed_loop_queue_read()
             unified_text = str(unified.get("unified_answer") or "")
