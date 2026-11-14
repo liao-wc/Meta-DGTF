@@ -72,6 +72,12 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.234（2026-11-15，PATCH · 人工确认面板可见性）】· 引擎 V2.4.1
+【主题】人工确认面板被裁剪。
+【修改】
+  - 面板移到CADF之前。
+【验证】Selenium可见+六项齐全。
+
 【App 2.11.233（2026-11-15，PATCH · worktree准备等待120s）】· 引擎 V2.4.1
 【主题】重负载worktree prepare_timeout。
 【修改】
