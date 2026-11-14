@@ -72,6 +72,14 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.230（2026-11-15，PATCH · worktree隔离超时修复）】· 引擎 V2.4.1
+【主题】worktree prepare超时与并发会话串扰。
+【修改】
+  - isolation prepare 15s→45s；
+  - worktree测试独立local_session_id；
+  - acceptance_cycle预同步数字。
+【验证】worktree PASS，完整循环FAST32/32、silent14 14/14。
+
 【App 2.11.229（2026-11-14，PATCH · answer_gates顺序热修）】· 引擎 V2.4.1
 【主题】答案在门控后注入导致relevance=empty。
 【修改】

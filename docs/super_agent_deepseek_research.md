@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+180. worktree并发失败修复：
+   - isolation prepare等待15s→45s，避免worktree创建慢被误判超时；
+   - worktree测试使用独立local_session_id，避免主会话/并发run串扰；
+   - worktree专项PASS；完整循环worktree 43.1s通过；
+   - 完整循环全绿：FAST32/32、silent14 14/14、回归PASS；
+   - 但wall=1163s，local_run 1006s（2次尝试）仍是唯一瓶颈；
+   - App server改动待2.11.230发布。
+
 179. 验收循环二次调优与结果：
    - 预同步README/snapshot后再跑gate：fast_gate由62.7s降到32.9s；
    - local_run轮询0.5s实验反而使App变慢（cycle 931s），已回退到1s；

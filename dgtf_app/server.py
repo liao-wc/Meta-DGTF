@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.229"
+APP_VERSION = "2.11.230"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6694,7 +6694,7 @@ def _super_agent_unified_run(payload: dict) -> dict:
             _iso_thread = _th_iso.Thread(target=_iso_prepare, daemon=True,
                                          name="sa-iso-prepare")
             _iso_thread.start()
-            _iso_thread.join(15.0)
+            _iso_thread.join(45.0)
             if _iso_thread.is_alive():
                 _iso = {"enabled": False, "error": "prepare_timeout"}
             elif _iso_box.get("e"):

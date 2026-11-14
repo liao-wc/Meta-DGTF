@@ -1,54 +1,54 @@
 {
  "ok": true,
- "version": "2.11.229",
+ "version": "2.11.230",
  "cache_tags": [
-  "2.11.229-gatefix"
+  "2.11.230-worktree-timeout"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.11.229"
+   "detail": "2.11.230"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.11.229-gatefix']"
+   "detail": "['2.11.230-worktree-timeout']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.11.229"
+   "detail": "2.11.230"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.11.229"
+   "detail": "2.11.230"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.11.229"
+   "detail": "2.11.230"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.11.229"
+   "detail": "2.11.230"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.11.229"
+   "detail": "2.11.230"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.11.229"
+   "detail": "2.11.230"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.11.229"
+   "detail": "2.11.230"
   }
  ]
 }

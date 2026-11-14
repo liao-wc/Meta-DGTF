@@ -54,8 +54,10 @@ def main():
 
         task = ("请在工作目录创建文件 " + PROBE +
                 "，内容为 worktree-ok，然后返回完成信息。")
+        _wt_sid = "worktree-check-" + str(int(time.time() * 1000))
         run = req("/api/super_agent/unified/run", method="POST",
-                  data={"task": task, "mode": "local", "force": True})
+                  data={"task": task, "mode": "local", "force": True,
+                        "local_session_id": _wt_sid})
         r = run.get("run") or {}
         rid = str(r.get("id") or "")
         iso = r.get("isolation") or {}
