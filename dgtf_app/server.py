@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.201"
+APP_VERSION = "2.11.203"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -3040,7 +3040,7 @@ def _dsh_health_probe_once_impl():
     _ok, _ms, _err = False, 0, ""
     # DSH 单进程同时承载 GUI / App 探针 / 执行会话，负载下 RPC 实测可达 3~5s；
     # 固定 3s 超时会把「忙」误判为「不可用」，因此按次递增超时。
-    _timeouts = (3.0, 6.0, 10.0)
+    _timeouts = (5.0, 10.0, 20.0)
     for _attempt in range(3):
         _ok, _ms, _err = _dsh_probe_rpc_detail(base, timeout=_timeouts[_attempt])
         if _ok:
@@ -7789,6 +7789,7 @@ def _outbox_deliver_external(item: dict) -> dict:
     import time as _time
     import urllib.request as _url
     results = []
+    errors = []
     for c in _outbox_channels():
         typ = str(c.get("type") or "file")
         name = str(c.get("name") or typ)
@@ -7892,8 +7893,15 @@ def _outbox_deliver_external(item: dict) -> dict:
             else:
                 raise RuntimeError("unknown_channel:" + typ)
         except Exception as exc:  # noqa: BLE001
-            raise RuntimeError(name + ":" + str(exc)[:200])
-    return {"ok": True, "channels": results}
+            if errors is None:
+                errors = []
+            errors.append(name + ":" + str(exc)[:200])
+            continue
+    if results:
+        return {"ok": True, "channels": results,
+                "partial": bool(errors),
+                "errors": list(errors or [])}
+    raise RuntimeError("all_channels_failed:" + "; ".join(errors or []))
 
 
 def _outbox_deliver_item(item: dict) -> dict:
@@ -14001,7 +14009,9 @@ def _closed_loop_queue_worker_loop():
                 # 服务状态机：先登记所有子会话任务，再并行轮询，避免串行等待。
                 # 自适应扇出：简单任务只派 1 个子会话（降低 DSH 负载与派发延迟），
                 # 复杂/研究类任务保留最多 3 路并行。
-                _complex_task = (len(task) > 80 or any(
+                # 只回复/只读检查类任务即使很长也是简单任务：1 路即可，避免 3 路串行拖长派发。
+                _trivial_task = any(_k in task for _k in ("只回复", "仅回复", "只读检查并只回复"))
+                _complex_task = (not _trivial_task) and (len(task) > 80 or any(
                     _k in task for _k in ("并行", "多步", "复杂", "全面", "调研",
                                           "架构", "分析", "多个", "同时")))
                 _angle_mode = all(k in task for k in ("架构", "测试", "发布"))

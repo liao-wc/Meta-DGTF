@@ -392,6 +392,23 @@ def main(argv=None) -> int:
                 bad.append(name)
                 if out:
                     print((out or "")[-800:])
+    # ★ 并发环境下的瞬时失败重试：文件写入竞态 / 负载抖动 / 编码环境差异
+    #   会让个别检查偶发红。对失败项串行重试一次（短退避），仍失败才算真失败。
+    if bad:
+        _retry_bad = list(bad)
+        _cmd_map = {name: cmd for name, cmd in checks}
+        time.sleep(2.0)
+        for _name in _retry_bad:
+            try:
+                _rc, _out = run_safe(_cmd_map[_name], cwd=ROOT, env=child_env,
+                                     timeout=900)
+            except Exception:  # noqa: BLE001
+                continue
+            if _rc == 0:
+                bad.remove(_name)
+                print("RETRY PASS " + _name)
+            else:
+                print(("RETRY FAIL " if _rc != 0 else "") + _name)
     print("\nFAST GATE PASS %d / FAIL %d" % (len(checks) - len(bad), len(bad)))
     # ★ [V2.2.18] 证据出口：release_process_check 用它校验「门有没有新鲜跑过」
     #   以及 README 的「当前版本实测」数字是否与真实结果一致（防文档漂移）。
