@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.204"
+APP_VERSION = "2.11.205"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -14010,7 +14010,9 @@ def _closed_loop_queue_worker_loop():
                 # 自适应扇出：简单任务只派 1 个子会话（降低 DSH 负载与派发延迟），
                 # 复杂/研究类任务保留最多 3 路并行。
                 # 只回复/只读检查类任务即使很长也是简单任务：1 路即可，避免 3 路串行拖长派发。
-                _trivial_task = any(_k in task for _k in ("只回复", "仅回复", "只读检查并只回复"))
+                # 注意：带“团队验收”的任务是四者闭环验收用例，必须保留 3 路以产出 four_party。
+                _trivial_task = (any(_k in task for _k in ("只回复", "仅回复", "只读检查并只回复"))
+                                 and "团队验收" not in task)
                 _complex_task = (not _trivial_task) and (len(task) > 80 or any(
                     _k in task for _k in ("并行", "多步", "复杂", "全面", "调研",
                                           "架构", "分析", "多个", "同时")))
