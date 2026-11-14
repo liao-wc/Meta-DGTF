@@ -367,6 +367,16 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+134. 单写者静默窗口/分片验收/版本串行仲裁：
+   - 新增 scripts/super_agent_sharded_check.py：SILENT14核心套件；
+   - 独占锁 dgtf_memory/locks/super_agent_sharded_check.lock；
+   - 套件始终使用完整timeout，按检查点切分片（默认300s/片），
+     不把套件截断成超时失败；
+   - 每片写 docs/acceptance_shards/shard_*.json，汇总 latest.json；
+   - 新增 scripts/version_arbitrate.py：独占release_arbiter.lock，
+     校验版本单调递增，版本递增+git_commit_serialized串行提交；
+   - version_arbitrate --check 已验证当前2.11.224，旧版本自动建议patch+1。
+
 133. 启动CPU热点诊断与修复：
    - faulthandler栈显示启动时dashboard._packed_fingerprint反复rglob outputs；
    - _packed_fingerprint增加30s缓存；
