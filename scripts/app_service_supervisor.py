@@ -93,7 +93,7 @@ def _port_open():
 
 def _start_app():
     cmd = [sys.executable, "-u", str(ROOT / "dgtf_app" / "server.py"),
-           "--port", "8765", "--token=" + _token(),
+           "--port", "8765",
            "--no-agent-daemon", "--local-chain-watchdog", "off"]
     flags = 0
     detach_flags = 0
