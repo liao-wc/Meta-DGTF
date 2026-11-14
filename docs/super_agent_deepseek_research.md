@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+161. 引擎热修后全量回归：
+   - 在answer_at_stop/early_solve门控修复后跑full34；
+   - 结果ok=true, passed=34, total=34；
+   - 证据 docs/acceptance_full34_latest.json；
+   - 说明热修未破坏既有套件。
+
 160. early_solve路径answer_gates修复：
    - finalize后_apply_early_solve_payload才注入early答案，同样未重算门控；
    - 已在该函数写入后重算answer_gates并标记early_solve；
