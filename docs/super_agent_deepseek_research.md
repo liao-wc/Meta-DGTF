@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+182. local_run队列等待与分片提速：
+   - local_run开始前轮询/api/agent/local/jobs直到队列清空(最多60s)；
+   - 分片14套PASS，stamp 20261115_012923；
+   - shard1 318.5s，local_run 197.2s一次通过，worktree29.5s；
+   - 无重试；较此前357.9s/1006s明显下降；
+   - 证据 docs/acceptance_shards/latest.json。
+
 181. 分片失败尝试留痕：
    - 失败套件重试前，将本次输出保存为
      dgtf_memory/full_check_logs/retry_<suite>_<attempt>.out；

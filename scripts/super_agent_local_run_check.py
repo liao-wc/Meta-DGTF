@@ -43,6 +43,17 @@ def main():
                       "merge_mode": "patch", "cleanup": True})
         except Exception:
             pass
+        # 先等本地队列清空，避免排在前面的测试任务把本套件的首个任务拖慢。
+        try:
+            for _ in range(60):
+                _jobs = req("/api/agent/local/jobs").get("jobs") or []
+                _queues = req("/api/agent/local/jobs").get("queues") or {}
+                _active = len(_jobs) + sum(len(v or []) for v in _queues.values())
+                if _active == 0:
+                    break
+                time.sleep(1)
+        except Exception:
+            pass
         _run_sid = "local-run-check-" + str(int(time.time() * 1000))
         run = req("/api/super_agent/unified/run", method="POST",
                   data={"task": "请只读检查并只回复：本地验收通过",
