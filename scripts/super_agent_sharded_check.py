@@ -165,6 +165,13 @@ def main():
                         ok, err, tail = False, type(exc).__name__ + ": " + str(exc)[:200], ""
                     if ok or attempts > max(0, args.retries):
                         break
+                    try:
+                        _logdir = ROOT / "dgtf_memory" / "full_check_logs"
+                        _logdir.mkdir(parents=True, exist_ok=True)
+                        (_logdir / ("retry_%s_%d.out" % (name, attempts))
+                         ).write_text(tail or "", encoding="utf-8")
+                    except Exception:
+                        pass
                     print("RETRY " + name + " after: " + (err or "failed"))
                 row = {"name": name, "ok": bool(ok),
                        "attempts": attempts,

@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+181. 分片失败尝试留痕：
+   - 失败套件重试前，将本次输出保存为
+     dgtf_memory/full_check_logs/retry_<suite>_<attempt>.out；
+   - 之前重试会覆盖同名日志，丢失首次失败原因；
+   - 用于定位local_run/worktree等瞬时失败的真实状态；
+   - 脚本py_compile与file_integrity均通过。
+
 180. worktree并发失败修复：
    - isolation prepare等待15s→45s，避免worktree创建慢被误判超时；
    - worktree测试使用独立local_session_id，避免主会话/并发run串扰；
