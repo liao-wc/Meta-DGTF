@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+214. filter-repo历史清理合成验证：
+   - 已安装git-filter-repo2.47.0（pip --user）；
+   - 合成仓库含模拟sk-/ghp_/webhook三类；
+   - 关闭commit.gpgsign后filter-repo rc=0；
+   - 工作树与历史均替换为REDACTED_SECRET，grep无命中；
+   - 发现1Password签名会导致filter-repo写提交失败，Runbook已补充；
+   - 主仓库历史未改写，仍待用户授权。
+
 213. 含人工确认UI的完整循环：
    - human_confirm_ui步骤6.3s rc=0；
    - silent14 14/14（stamp 20261115_063441，503.0s）；

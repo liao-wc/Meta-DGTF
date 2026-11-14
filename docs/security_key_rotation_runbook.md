@@ -54,7 +54,13 @@ python scripts/app_version_check.py
 
 1. 所有并发会话停止写入；
 2. 备份仓库镜像；
-3. 确认新 Key 已生效且旧 Key 已吊销。
+3. 确认新 Key 已生效且旧 Key 已吊销；
+4. 安装 filter-repo（当前未在 PATH）：
+   python -m pip install --user git-filter-repo
+   可执行文件：C:\Users\<user>\AppData\Roaming\Python\Python313\Scripts\git-filter-repo.exe
+5. 必须关闭提交签名，否则 1Password 签名会阻断 filter-repo：
+   git config commit.gpgsign false
+   （或在命令环境设置 GIT_CONFIG_KEY_0=commit.gpgsign / VALUE_0=false）
 
 建议：
 
