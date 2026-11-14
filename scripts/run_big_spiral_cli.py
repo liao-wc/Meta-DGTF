@@ -119,8 +119,23 @@ def main():
         res=runner.run(a.question)
     finally:
         _lock.release()
+    import hashlib as _hashlib
+    _final = (res or {}).get('final') or {}
+    _sd = _final.get('solve_decision') or {}
+    _ready = bool(_sd.get('has_answer') and _sd.get('thesis_converged'))
     out={'schema':'dgtf.big_spiral_cli.v1','dry':dry,'result':res,
+         'question':str(a.question),
+         'question_hash':_hashlib.sha256(str(a.question).encode('utf-8')).hexdigest(),
          'wall_s':round(time.time()-started,3),
+         'quality':{'answer_quality':('contract_complete' if _ready else 'unverified'),
+                    'answer_ready':_ready,
+                    'answer_ready_reason':str(_sd.get('reason') or ''),
+                    'flags_normalized':{'stop_reason':str(res.get('reason') or ''),
+                                        'attempts':int(res.get('attempts') or 0)}},
+         'decision_trace':{'answer_ready':_ready},
+         'provenance':{'runner':'scripts/run_big_spiral_cli.py','dry':bool(dry),
+                       'attempts':int(res.get('attempts') or 0),
+                       'ts':time.time()},
          'note':'外层换路；checkpoint 继续；solve/converged 停止'}
     _doc = a.out or ('big_spiral_cli_latest.json' if dry else 'big_spiral_real_latest.json')
     _p = Path(_doc) if (os.path.isabs(_doc) or '/' in _doc or '\\' in _doc) else ROOT/'docs'/ _doc
