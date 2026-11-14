@@ -2,7 +2,7 @@
 
 ## 1. 版本与运行态
 
-- App：2.11.233
+- App：2.11.235
 - 引擎：V2.4.1
 - App /api/ping：ok
 - 统一大模型 KEY：Super_Agent_API_KEY
@@ -15,7 +15,7 @@
 | FAST GATE | 32/32 PASS | docs/fast_gate_latest.json |
 | silent14 | 14/14 PASS | docs/acceptance_shards/latest.json |
 | acceptance_cycle | ok=true；本轮535.0s（负载波动），门禁模式曾269.5s | docs/acceptance_cycle_latest.json |
-| full34 | 34/34 PASS（2.11.233） | docs/acceptance_full34_latest.json |
+| full34 | 34/34 PASS（2.11.235） | docs/acceptance_full34_latest.json |
 | app_full_check | rc=0 | docs/app_audit_latest.json |
 | system_check | fails=[] | docs/system_audit_latest.json |
 | outputs_consistency | PASS | docs/production_slo_latest.md |
@@ -65,6 +65,7 @@ MMLU dev 全集（57 学科 × 5 题 = 285）：
 - 浏览器回归：page.loaded、draft.restored、两轮消息保留、
   ext.status、screenshot.saved 均 PASS；
 - 截图：docs/evidence/super_agent_ui_20261115.png。
+- 人工确认为模态框：docs/evidence/human_confirm_modal_20261115.png。
 - 人工确认面板：6项可在 App 勾选保存。
 
 ## 6.1 安全事件
