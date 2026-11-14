@@ -1,54 +1,54 @@
 {
  "ok": true,
- "version": "2.11.232",
+ "version": "2.11.233",
  "cache_tags": [
-  "2.11.232-grace900"
+  "2.11.233-iso120"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.11.232"
+   "detail": "2.11.233"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.11.232-grace900']"
+   "detail": "['2.11.233-iso120']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.11.232"
+   "detail": "2.11.233"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.11.232"
+   "detail": "2.11.233"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.11.232"
+   "detail": "2.11.233"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.11.232"
+   "detail": "2.11.233"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.11.232"
+   "detail": "2.11.233"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.11.232"
+   "detail": "2.11.233"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.11.232"
+   "detail": "2.11.233"
   }
  ]
 }
