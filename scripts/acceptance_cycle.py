@@ -88,6 +88,7 @@ def main():
     ap.add_argument("--skip-gate", action="store_true")
     ap.add_argument("--skip-silent14", action="store_true")
     ap.add_argument("--skip-regression", action="store_true")
+    ap.add_argument("--skip-secret-scan", action="store_true")
     ap.add_argument("--gate-max-age", type=float, default=600.0)
     ap.add_argument("--out", default=str(OUT))
     args = ap.parse_args()
@@ -155,6 +156,10 @@ def main():
                         "scripts/test_answer_gates_early_solve.py"], 180)
             result["steps"]["answer_gates_ordering_regression"] = reg
             ok = ok and reg["rc"] == 0
+        if not args.skip_secret_scan:
+            sec = _run([sys.executable, "scripts/secret_scan.py"], 60)
+            result["steps"]["secret_scan"] = sec
+            ok = ok and sec["rc"] == 0
         try:
             sh = json.loads((ROOT / "docs" / "acceptance_shards" /
                              "latest.json").read_text(encoding="utf-8"))

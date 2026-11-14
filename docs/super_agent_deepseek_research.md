@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+191. 归档明文密钥安全处置：
+   - 扫描发现35个归档文件含明文密钥模式；
+   - 已脱敏工作树为REDACTED_SECRET，未输出任何值；
+   - 新增secret_scan并接入acceptance_cycle，当前hits=0；
+   - git历史仍含旧值，禁止agent强推，需人工轮换Key并授权重写历史；
+   - 事件记录 docs/security_incident_20261115_keys.md，提案prop-manual-85f057be49。
+
 190. 生产就绪评估归档：
    - docs/production_readiness_20261115.md；
    - 汇总版本/门禁/成本/MMLU/CADF/UI/人工确认项；
