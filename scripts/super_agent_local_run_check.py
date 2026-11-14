@@ -35,6 +35,14 @@ def main():
 
     try:
         t0 = time.time()
+        # local_run 验收不需要 worktree 隔离；worktree 套件会全局打开它，
+        # 若不关闭会因隔离准备耗时被误判为提交失败。
+        try:
+            req("/api/super_agent/worker_isolation", method="POST",
+                data={"enabled": False, "mode": "worktree",
+                      "merge_mode": "patch", "cleanup": True})
+        except Exception:
+            pass
         _run_sid = "local-run-check-" + str(int(time.time() * 1000))
         run = req("/api/super_agent/unified/run", method="POST",
                   data={"task": "请只读检查并只回复：本地验收通过",

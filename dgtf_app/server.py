@@ -6646,7 +6646,23 @@ def _super_agent_unified_run(payload: dict) -> dict:
                 "final": "已受理，准备执行"})
     _unified_control_save({"latest": run})
 
+    def _sub_log(_ev, **_kw):
+        try:
+            import json as _json_sl
+            from pathlib import Path as _Path_sl
+            with open(_Path_sl(__file__).resolve().parent.parent
+                      / "dgtf_memory" / "local_submit_trace.log",
+                      "a", encoding="utf-8") as _sl_fh:
+                _sl_fh.write(_json_sl.dumps({
+                    "ts": __import__("time").time(),
+                    "run": str(run.get("id") or ""),
+                    "event": _ev, **_kw}, ensure_ascii=False) + "\n")
+        except Exception:
+            pass
+
     def _local_submit_worker():
+        _sub_log("start", bind_mode=str(bind.get("mode") or ""),
+                 local_sid=local_sid)
         _iso = {}
         _iso_error = ""
         try:
@@ -6679,6 +6695,8 @@ def _super_agent_unified_run(payload: dict) -> dict:
             _iso_error = str(exc)[:200]
         _iso_sid = str(_iso.get("dsh_session_id") or "")
         _exec_sid = _iso_sid or str(bind.get("dsh_session_id") or "")
+        _sub_log("iso_done", iso_sid=_iso_sid, iso_error=_iso_error,
+                 iso_enabled=bool(_iso.get("enabled")))
         if _iso_error:
             # 请求了隔离但准备失败时必须 fail-closed，不能静默在主工作区执行。
             run.update({"status": "error", "ticket_stage": "failed",
@@ -6700,6 +6718,7 @@ def _super_agent_unified_run(payload: dict) -> dict:
             exec_text = _worker_isolation_prompt(
                 exec_text, _iso, local_sid)
         _job_key = "sa-job-" + str(run.get("id") or "")
+        _sub_log("before_async", exec_sid=_exec_sid, job_key=_job_key)
         start = _agent_local_chat_async({
             "local_session_id": local_sid, "text": exec_text,
             "dsh_session_id": _iso_sid,
@@ -6707,6 +6726,8 @@ def _super_agent_unified_run(payload: dict) -> dict:
             "job_key": _job_key,
             "priority": (payload or {}).get("priority", 5),
             "ticket_id": str(run.get("id") or "")})
+        _sub_log("after_async", ok=bool((start or {}).get("ok")),
+                 error=str((start or {}).get("error") or "")[:200])
         if not (start or {}).get("ok"):
             try:
                 _worker_isolation_finalize(
@@ -6739,8 +6760,24 @@ def _super_agent_unified_run(payload: dict) -> dict:
             run["isolation_error"] = _iso_error
         _unified_control_save({"latest": run})
 
+    def _local_submit_worker_safe():
+        try:
+            _local_submit_worker()
+            _sub_log("finish")
+        except Exception as _exc_sub:  # noqa: BLE001
+            import traceback as _tb_sub
+            _sub_log("exception", error=type(_exc_sub).__name__ + ": "
+                     + str(_exc_sub)[:300],
+                     trace="".join(_tb_sub.format_exc().splitlines()[-6:]))
+            try:
+                run.update({"status": "error", "ticket_stage": "failed",
+                            "final": "本地提交异常：" + str(_exc_sub)[:200]})
+                _unified_control_save({"latest": run})
+            except Exception:
+                pass
+
     import threading as _th_loc
-    _th_loc.Thread(target=_local_submit_worker, daemon=True,
+    _th_loc.Thread(target=_local_submit_worker_safe, daemon=True,
                    name="sa-local-submit").start()
     return {"ok": True, "run": run}
 

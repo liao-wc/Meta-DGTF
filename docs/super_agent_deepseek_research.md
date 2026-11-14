@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+139. local_run取消/idle根因修复：
+   - local_submit_trace显示_worker_isolation_prepare固定15s超时；
+   - 原因是worktree套件全局打开隔离且未恢复，local_run也走隔离准备→fail-closed；
+   - local_run验收开始前显式关闭worker_isolation；
+   - 修复后local_run专项PASS；
+   - submit worker增加阶段日志与异常兜底。
+
 138. 磁盘耗尽与worktree清理：
    - local_run出现"No space on disk"；D盘仅0.67GB可用；
    - super_agent_workers占用191GB/190万文件，单worktree约1.1GB；
