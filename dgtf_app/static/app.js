@@ -10612,7 +10612,10 @@ function openSheet(key) {
     p.classList.toggle('active', p.id === key);
   });
   if (key === 'view-agent' && typeof loadCadfBlind === 'function') {
-    setTimeout(function () { try { loadCadfBlind(); } catch (_) {} }, 80);
+    setTimeout(function () {
+      try { loadCadfBlind(); } catch (_) {}
+      try { loadHumanConfirmations(); } catch (_) {}
+    }, 80);
   }
   syncLayerLightsVisibility();
   const t = $('#sheet-title');
@@ -16867,6 +16870,82 @@ async function loadCadfBlind() {
     box.appendChild(actions);
   } catch (e) {
     box.textContent = '盲评加载失败：' + String(e && e.message || e).slice(0, 120);
+  }
+}
+
+async function loadHumanConfirmations() {
+  const box = document.querySelector('#sa-human-confirm-box');
+  const stats = document.querySelector('#sa-human-confirm-stats');
+  if (!box) return;
+  try {
+    const r = await api('/api/super_agent/human_confirmations');
+    if (!r || !r.ok) throw new Error((r && r.error) || 'load failed');
+    const items = r.items || {};
+    const keys = Object.keys(items);
+    box.textContent = '';
+    let doneN = 0;
+    keys.forEach(function (key) {
+      const it = items[key] || {};
+      const row = document.createElement('div');
+      row.className = 'sa-cadf-q';
+      row.style.margin = '4px 0';
+      const lab = document.createElement('label');
+      lab.style.display = 'flex';
+      lab.style.gap = '6px';
+      lab.style.alignItems = 'flex-start';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = !!it.done;
+      cb.dataset.hcKey = key;
+      const span = document.createElement('span');
+      span.textContent = (it.label || key) + ' — ' + (it.detail || '');
+      if (cb.checked) doneN += 1;
+      lab.appendChild(cb);
+      lab.appendChild(span);
+      row.appendChild(lab);
+      const note = document.createElement('input');
+      note.type = 'text';
+      note.placeholder = '备注（可选）';
+      note.value = it.note || '';
+      note.dataset.hcNote = key;
+      note.style.marginLeft = '22px';
+      note.style.width = 'calc(100% - 22px)';
+      note.style.marginTop = '3px';
+      row.appendChild(note);
+      box.appendChild(row);
+    });
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ghost';
+    btn.textContent = '保存确认状态';
+    btn.addEventListener('click', saveHumanConfirmations);
+    box.appendChild(btn);
+    if (stats) stats.textContent = doneN + '/' + keys.length + ' 已确认';
+  } catch (e) {
+    box.textContent = '确认项加载失败：' + String(e && e.message || e).slice(0, 120);
+  }
+}
+
+async function saveHumanConfirmations() {
+  const box = document.querySelector('#sa-human-confirm-box');
+  if (!box) return;
+  const items = {};
+  box.querySelectorAll('input[data-hc-key]').forEach(function (cb) {
+    const key = cb.dataset.hcKey;
+    const note = box.querySelector('input[data-hc-note="' + key + '"]');
+    items[key] = {done: !!cb.checked, note: note ? note.value : ''};
+  });
+  try {
+    const r = await api('/api/super_agent/human_confirmations', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({items: items})
+    });
+    if (!r || !r.ok) throw new Error((r && r.error) || 'save failed');
+    await loadHumanConfirmations();
+  } catch (e) {
+    const stats = document.querySelector('#sa-human-confirm-stats');
+    if (stats) stats.textContent = '保存失败：' + String(e && e.message || e).slice(0, 80);
   }
 }
 

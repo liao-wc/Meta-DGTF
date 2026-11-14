@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.230"
+APP_VERSION = "2.11.231"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -8011,6 +8011,72 @@ def _cadf_blind_stats(votes: list) -> dict:
         "pruned_wins": sum(1 for v in votes if v.get("winner") == "pruned"),
         "ties": sum(1 for v in votes if v.get("winner") == "tie"),
     }
+
+
+_HUMAN_CONFIRM_ITEMS = (
+    ("key_rotation", "旧 API Key 已轮换",
+     "DeepSeek/GitHub/飞书曾暴露的 Key 已在服务商侧吊销并更新"),
+    ("git_history", "git 历史已清理",
+     "已授权并按 2 提交/35 路径执行 filter-repo，所有会话重新 clone"),
+    ("cadf_votes", "CADF 人工盲评 >=10 票",
+     "在 App 完成至少 10 张盲评，再决定是否灰度"),
+    ("external_creds", "GitHub/飞书凭据已配置",
+     "GITHUB_TOKEN / FEISHU_WEBHOOK_URL 已注入并通过 preflight"),
+    ("audit_cleanup", "_audit_tmp 清理已授权",
+     "确认保留天数并授权 cleanup_audit_tmp --apply"),
+    ("billing_fx", "生产计费口径已确认",
+     "确认 PBOC 中间价快照、结算时点与汇率刷新"),
+)
+
+
+def _human_conf_path():
+    return Path(__file__).resolve().parent.parent / "dgtf_memory" / \
+        "human_confirmations.json"
+
+
+def _human_conf_load() -> dict:
+    out = {"ok": True, "updated_at": None, "items": {}}
+    try:
+        if _human_conf_path().is_file():
+            out.update(json.loads(_human_conf_path().read_text(
+                encoding="utf-8")))
+    except Exception:
+        pass
+    saved = out.get("items") or {}
+    items = {}
+    for key, label, detail in _HUMAN_CONFIRM_ITEMS:
+        rec = saved.get(key) if isinstance(saved.get(key), dict) else {}
+        items[key] = {"key": key, "label": label, "detail": detail,
+                      "done": bool(rec.get("done")), "note": str(rec.get("note") or "")[:300],
+                      "updated_at": rec.get("updated_at")}
+    out["items"] = items
+    out["ok"] = True
+    return out
+
+
+def _human_conf_save(payload: dict) -> dict:
+    data = _human_conf_load()
+    incoming = (payload or {}).get("items") or {}
+    changed = 0
+    for key, _, _ in _HUMAN_CONFIRM_ITEMS:
+        rec = incoming.get(key)
+        if not isinstance(rec, dict):
+            continue
+        data["items"][key]["done"] = bool(rec.get("done"))
+        if "note" in rec:
+            data["items"][key]["note"] = str(rec.get("note") or "")[:300]
+        data["items"][key]["updated_at"] = __import__("time").time()
+        changed += 1
+    data["updated_at"] = __import__("time").time()
+    p = _human_conf_path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix(p.suffix + ".tmp")
+    tmp.write_text(json.dumps({"updated_at": data["updated_at"],
+                               "items": data["items"]},
+                              ensure_ascii=False, indent=1), encoding="utf-8")
+    __import__("os").replace(tmp, p)
+    return {"ok": True, "changed": changed,
+            "updated_at": data["updated_at"], "items": data["items"]}
 
 
 def _cadf_blind_next() -> dict:
@@ -19989,6 +20055,12 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_cadf:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_cadf)}, 500)
+        if p == "/api/super_agent/human_confirmations":
+            try:
+                return self._json(_human_conf_load())
+            except Exception as _exc_hc:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_hc)[:200]}, 500)
         if p == "/api/super_agent/cadf/blind/next":
             try:
                 return self._json(_cadf_blind_next())
@@ -21184,6 +21256,14 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_oc:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_oc)}, 500)
+        if p == "/api/super_agent/human_confirmations":
+            if not self._guard(mutate=True):
+                return
+            try:
+                return self._json(_human_conf_save(self._read_json() or {}))
+            except Exception as _exc_hcs:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_hcs)[:200]}, 500)
         if p == "/api/super_agent/cadf/blind/vote":
             if not self._guard(mutate=True):
                 return
