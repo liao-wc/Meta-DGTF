@@ -98,10 +98,14 @@ def main():
                   "steps": {}}
         ok = True
         if not args.skip_gate:
+            # 先同步 README/snapshot 数字，避免把文档漂移浪费成一次失败 gate；
+            # 若 gate 仍失败，再同步重试一次兜底。
+            _run([sys.executable, "scripts/sync_readme_numbers.py",
+                  "--write"], 120)
+            _run([sys.executable, "scripts/sync_snapshot_numbers.py",
+                  "--write"], 120)
             g = _run([sys.executable, "fast_gate.py"], 900)
             if g["rc"] != 0:
-                # README/snapshot 数字可能被上一次失败 gate 证据带漂移；
-                # 先同步数字再跑一次，避免把文档漂移误判成代码回归。
                 result["steps"]["fast_gate_initial"] = g
                 _run([sys.executable, "scripts/sync_readme_numbers.py",
                       "--write"], 120)
