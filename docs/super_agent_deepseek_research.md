@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+144. 验收循环编排：
+   - 新增 scripts/acceptance_cycle.py；
+   - 单写者锁 + FAST GATE + silent14 一键串行；
+   - 结果写 docs/acceptance_cycle_latest.json；
+   - 实测：ok=true, FAST 32/32, silent14 14/14, stamp 20261114_200905。
+
 143. CADF独立模型盲评：
    - 新增 scripts/context_ab_independent_judge.py；
    - 判官模型 deepseek-reasoner（与答案生成模型不同）；

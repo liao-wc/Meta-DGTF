@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Production acceptance cycle: FAST GATE + single-writer silent14.
+
+Single-writer lock; writes one combined evidence file so a periodic patrol can
+verify both gates without re-reading scattered artifacts.
+"""
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LOCK = ROOT / "dgtf_memory" / "locks" / "acceptance_cycle.lock"
+OUT = ROOT / "docs" / "acceptance_cycle_latest.json"
+
+
+def _pid_alive(pid):
+    try:
+        pid = int(pid)
+    except Exception:
+        return False
+    if os.name == "nt":
+        try:
+            import ctypes
+            k = ctypes.windll.kernel32
+            h = k.OpenProcess(0x1000, False, pid)
+            if not h:
+                return False
+            try:
+                code = ctypes.c_ulong()
+                return bool(k.GetExitCodeProcess(h, ctypes.byref(code))) and code.value == 259
+            finally:
+                k.CloseHandle(h)
+        except Exception:
+            return False
+    try:
+        os.kill(pid, 0)
+        return True
+    except Exception:
+        return False
+
+
+def _acquire():
+    LOCK.parent.mkdir(parents=True, exist_ok=True)
+    for _ in range(30):
+        try:
+            fd = os.open(str(LOCK), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode())
+            os.close(fd)
+            return True
+        except FileExistsError:
+            try:
+                pid = int(LOCK.read_text().strip())
+            except Exception:
+                pid = 0
+            if pid and not _pid_alive(pid):
+                try:
+                    LOCK.unlink()
+                except OSError:
+                    pass
+                continue
+            return False
+        except OSError:
+            return False
+    return False
+
+
+def _run(args, timeout):
+    t = time.time()
+    try:
+        p = subprocess.run(args, cwd=str(ROOT), capture_output=True,
+                           text=True, encoding="utf-8", errors="replace",
+                           timeout=timeout)
+        return {"rc": p.returncode, "elapsed_s": round(time.time() - t, 1),
+                "tail": ((p.stdout or "") + (p.stderr or ""))[-1200:]}
+    except subprocess.TimeoutExpired:
+        return {"rc": -1, "timeout": True,
+                "elapsed_s": round(time.time() - t, 1), "tail": ""}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--skip-gate", action="store_true")
+    ap.add_argument("--skip-silent14", action="store_true")
+    args = ap.parse_args()
+    if not _acquire():
+        print("another acceptance cycle is running")
+        return 3
+    try:
+        result = {"schema": "dgtf.acceptance_cycle.v1", "ts": time.time(),
+                  "steps": {}}
+        ok = True
+        if not args.skip_gate:
+            g = _run([sys.executable, "fast_gate.py"], 900)
+            result["steps"]["fast_gate"] = g
+            ok = ok and g["rc"] == 0
+        if not args.skip_silent14:
+            s = _run([sys.executable, "scripts/super_agent_sharded_check.py",
+                      "--wait-idle", "--budget", "300"], 1800)
+            result["steps"]["silent14"] = s
+            ok = ok and s["rc"] == 0
+        try:
+            sh = json.loads((ROOT / "docs" / "acceptance_shards" /
+                             "latest.json").read_text(encoding="utf-8"))
+            result["silent14_summary"] = {k: sh.get(k) for k in (
+                "ok", "passed", "total", "stamp", "suite_set")}
+        except Exception:
+            result["silent14_summary"] = {}
+        try:
+            fg = json.loads((ROOT / "docs" / "fast_gate_latest.json")
+                            .read_text(encoding="utf-8"))
+            result["fast_gate_summary"] = {k: fg.get(k) for k in (
+                "ok", "passed", "total", "app", "engine")}
+        except Exception:
+            result["fast_gate_summary"] = {}
+        result["ok"] = bool(ok)
+        OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2),
+                       encoding="utf-8")
+        print(json.dumps({k: result[k] for k in (
+            "ok", "fast_gate_summary", "silent14_summary")},
+            ensure_ascii=False, indent=1))
+        return 0 if ok else 1
+    finally:
+        try:
+            LOCK.unlink()
+        except OSError:
+            pass
+
+
+if __name__ == "__main__":
+    sys.exit(main())
