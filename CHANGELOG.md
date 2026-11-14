@@ -40,6 +40,13 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.209（2026-11-14，PATCH · 验收子进程脱离控制台）】· 引擎 V2.4.1
+【主题】全量套件进程被0xC000013A终止。
+【修改】
+  - 子进程加DETACHED/新进程组/NO_WINDOW/BREAKAWAY；
+  - 专项仍PASS；完整33/33待干净窗口。
+【验证】team/team_agg/runtime/local_run/preflight专项PASS；未虚报33/33。
+
 【App 2.11.208（2026-11-14，PATCH · 高负载验收等待放宽）】· 引擎 V2.4.1
 【主题】no_queue/team_agg/goal_scope高负载超时。
 【修改】

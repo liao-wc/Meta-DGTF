@@ -90,6 +90,8 @@ def _run_script(path, timeout):
     _flags = 0
     if os.name == "nt":
         _flags = (getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                  | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+                  | getattr(subprocess, "DETACHED_PROCESS", 0)
                   | 0x01000000)  # CREATE_BREAKAWAY_FROM_JOB
     _kw = {}
     if _flags:
@@ -103,7 +105,8 @@ def _run_script(path, timeout):
         proc = subprocess.run(
             [sys.executable, str(path)],
             cwd=str(ROOT), capture_output=True, text=True,
-            encoding="utf-8", errors="replace", timeout=timeout)
+            encoding="utf-8", errors="replace", timeout=timeout,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     tail = (proc.stdout or "")[-1200:]
     try:
         parsed = json.loads(proc.stdout or "{}")

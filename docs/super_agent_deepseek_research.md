@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+117. 全量套件子进程脱离控制台：
+   - full_check._run_script在Windows加 CREATE_NO_WINDOW|CREATE_NEW_PROCESS_GROUP|DETACHED_PROCESS|CREATE_BREAKAWAY_FROM_JOB；
+   - 目标：防止全量运行期间套件进程被控制台Ctrl+C/Job关闭事件终止（0xC000013A）；
+   - 但共享高负载下最新全量仍出现runtime rc1、worktree/team被信号终止；
+   - 结论：产品专项可过，完整33/33需干净窗口，暂不虚报。
+
 116. 高负载验收等待放宽：
    - no_queue等待180→300s，status读超时30→60s，套件超时360→480s；
    - team_aggregation轮询220→400次，队列读超时90→60s?（实际request timeout=60），套件超时1200→1800s；
