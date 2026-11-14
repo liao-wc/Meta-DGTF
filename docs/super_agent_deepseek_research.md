@@ -367,6 +367,16 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+108. CADF A/B（Super Agent KEY 远端）：
+   - 使用统一 Super_Agent_API_KEY 的 deepseek-flash；
+   - 3个带编号事实，同模型、temperature0；
+   - baseline 全文 vs 仅相关片段；
+   - 正确率：baseline 3/3，pruned 3/3；
+   - token：3932 → 196，降幅95.0%；
+   - wall：约0.5-0.9s vs 0.6-0.7s；
+   - 结论 cadf_equivalent_correct（小样本pilot通过）；
+   - 仍建议扩大样本后再生产接入，避免3题过拟合。
+   
 107. CADF上下文裁剪受控A/B（首轮）：
    - 新增 scripts/context_ab_experiment.py；
    - 3个带编号事实、全长约1860 prompt tokens；

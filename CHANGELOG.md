@@ -12,6 +12,14 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.196（2026-11-14，PATCH · CADF A/B Super Agent KEY远端小样本通过）】· 引擎 V2.4.1
+【主题】CADF需受控质量证据，首轮本地模型无效。
+【修改】
+  - A/B支持统一KEY远端deepseek-flash；
+  - 3题baseline/pruned均3/3正确；
+  - token 3932→196（-95%）。
+【验证】结论cadf_equivalent_correct；小样本，需扩大后再灰度。
+
 【App 2.11.195（2026-11-14，PATCH · CADF上下文裁剪受控A/B首轮）】· 引擎 V2.4.1
 【主题】CADF提案需受控A/B，不能凭论文直接接入。
 【修改】

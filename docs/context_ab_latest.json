@@ -1,77 +1,108 @@
 {
   "schema": "dgtf.cadf_ab.v1",
-  "ts": 1794618301.3478398,
-  "model": "local",
+  "ts": 1794618375.662064,
+  "provider": "remote",
+  "model": "deepseek-chat",
   "context_chars": 7878,
   "cases": [
     {
       "id": "N-731",
       "question": "What is the 2026 October CPI year-over-year rate in record N-731?",
       "expected": "0.7",
-      "baseline_ok": false,
-      "pruned_ok": false,
-      "baseline_answer": "{\"suspicious_candidates\":[1,2],\"ing_rephrased\":false,\"unsaid_is_escape\":false}",
-      "pruned_answer": "{\"suspicious_candidates\":[],\"ing_rephrased\":false,\"unsaid_is_escape\":false}",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "0.7 percent",
+      "pruned_answer": "0.7 percent",
       "baseline_tokens": {
-        "prompt_tokens": 1863,
-        "completion_tokens": 26,
-        "total_tokens": 1889
+        "prompt_tokens": 1307,
+        "completion_tokens": 4,
+        "total_tokens": 1311,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 1307
       },
       "pruned_tokens": {
-        "prompt_tokens": 509,
-        "completion_tokens": 23,
-        "total_tokens": 532
+        "prompt_tokens": 61,
+        "completion_tokens": 4,
+        "total_tokens": 65,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 61
       },
-      "baseline_wall_s": 1.95,
-      "pruned_wall_s": 0.93
+      "baseline_wall_s": 0.96,
+      "pruned_wall_s": 0.72
     },
     {
       "id": "N-918",
       "question": "What is the 2026 October PPI year-over-year rate in record N-918?",
       "expected": "5.7",
-      "baseline_ok": false,
-      "pruned_ok": false,
-      "baseline_answer": "{\"suspicious_candidates\":[1,2],\"ing_rephrased\":false,\"unsaid_is_escape\":false}",
-      "pruned_answer": "{\"suspicious_candidates\":[],\"ing_rephrased\":false,\"unsaid_is_escape\":false}",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "5.7 percent",
+      "pruned_answer": "5.7 percent",
       "baseline_tokens": {
-        "prompt_tokens": 1864,
-        "completion_tokens": 26,
-        "total_tokens": 1890
+        "prompt_tokens": 1308,
+        "completion_tokens": 4,
+        "total_tokens": 1312,
+        "prompt_tokens_details": {
+          "cached_tokens": 1152
+        },
+        "prompt_cache_hit_tokens": 1152,
+        "prompt_cache_miss_tokens": 156
       },
       "pruned_tokens": {
-        "prompt_tokens": 511,
-        "completion_tokens": 23,
-        "total_tokens": 534
+        "prompt_tokens": 63,
+        "completion_tokens": 4,
+        "total_tokens": 67,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 63
       },
-      "baseline_wall_s": 1.78,
-      "pruned_wall_s": 1.02
+      "baseline_wall_s": 0.88,
+      "pruned_wall_s": 0.63
     },
     {
       "id": "N-245",
       "question": "What is the 2026 October goods export growth in record N-245?",
       "expected": "6.2",
-      "baseline_ok": false,
-      "pruned_ok": false,
-      "baseline_answer": "{\"suspicious_candidates\":[1,2],\"ing_rephrased\":false,\"unsaid_is_escape\":false}",
-      "pruned_answer": "{\"suspicious_candidates\":[],\"ing_rephrased\":false,\"unsaid_is_escape\":false}",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "6.2 percent",
+      "pruned_answer": "6.2 percent",
       "baseline_tokens": {
-        "prompt_tokens": 1861,
-        "completion_tokens": 26,
-        "total_tokens": 1887
+        "prompt_tokens": 1305,
+        "completion_tokens": 4,
+        "total_tokens": 1309,
+        "prompt_tokens_details": {
+          "cached_tokens": 1152
+        },
+        "prompt_cache_hit_tokens": 1152,
+        "prompt_cache_miss_tokens": 153
       },
       "pruned_tokens": {
-        "prompt_tokens": 508,
-        "completion_tokens": 23,
-        "total_tokens": 531
+        "prompt_tokens": 60,
+        "completion_tokens": 4,
+        "total_tokens": 64,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 60
       },
-      "baseline_wall_s": 1.77,
-      "pruned_wall_s": 0.96
+      "baseline_wall_s": 0.5,
+      "pruned_wall_s": 0.71
     }
   ],
-  "baseline_ok": 0,
-  "pruned_ok": 0,
-  "baseline_tokens": 5666,
-  "pruned_tokens": 1597,
-  "token_reduction_pct": 71.8,
-  "conclusion": "needs_review"
+  "baseline_ok": 3,
+  "pruned_ok": 3,
+  "baseline_tokens": 3932,
+  "pruned_tokens": 196,
+  "token_reduction_pct": 95.0,
+  "conclusion": "cadf_equivalent_correct"
 }

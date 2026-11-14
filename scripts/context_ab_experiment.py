@@ -9,14 +9,33 @@ Same model, same questions, temperature 0. Measures correctness and tokens.
 import argparse
 import json
 import re
+import sys
 import time
 import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 BASE = "http://127.0.0.1:8773/v1/chat/completions"
 MODEL = "local"
 NL = chr(10)
+PROVIDER = "local"
+REMOTE_BASE = ""
+REMOTE_KEY = ""
+REMOTE_MODEL = "deepseek-flash"
+
+
+def _remote_config():
+    global REMOTE_BASE, REMOTE_KEY, REMOTE_MODEL
+    try:
+        from dgtf_app import llm_credentials as lc
+        REMOTE_KEY = str(lc.api_key() or "")
+        base = str(lc.base_url() or "https://api.deepseek.com/v1").rstrip("/")
+        REMOTE_BASE = base + "/chat/completions"
+        REMOTE_MODEL = str(lc.model() or "deepseek-flash")
+    except Exception:
+        REMOTE_BASE = ""
+        REMOTE_KEY = ""
 
 
 def build_data():
@@ -40,16 +59,23 @@ def build_data():
 
 
 def ask(context, question):
-    body = {"model": MODEL, "temperature": 0, "max_tokens": 64,
+    if PROVIDER == "remote":
+        _remote_config()
+    endpoint = REMOTE_BASE if PROVIDER == "remote" else BASE
+    model = REMOTE_MODEL if PROVIDER == "remote" else MODEL
+    body = {"model": model, "temperature": 0, "max_tokens": 64,
             "messages": [
                 {"role": "system",
                  "content": "Answer only from the supplied context; say unknown if absent."},
                 {"role": "user",
                  "content": "Context:" + NL + context + NL + NL + "Question: " + question},
             ]}
+    headers = {"Content-Type": "application/json"}
+    if PROVIDER == "remote" and REMOTE_KEY:
+        headers["Authorization"] = "Bearer " + REMOTE_KEY
     req = urllib.request.Request(
-        BASE, data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
-        headers={"Content-Type": "application/json"}, method="POST")
+        endpoint, data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+        headers=headers, method="POST")
     t = time.time()
     with urllib.request.urlopen(req, timeout=120) as resp:
         data = json.loads(resp.read().decode("utf-8"))
@@ -61,7 +87,10 @@ def ask(context, question):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--json-out", default="docs/context_ab_latest.json")
+    ap.add_argument("--provider", default="remote", choices=["remote", "local"])
     a = ap.parse_args()
+    global PROVIDER
+    PROVIDER = a.provider
     full, needles = build_data()
     cases = [
         ("N-731", "What is the 2026 October CPI year-over-year rate in record N-731?", "0.7"),
@@ -91,7 +120,9 @@ def main():
     b_tok = sum(total(r, "baseline_tokens") for r in rows)
     p_tok = sum(total(r, "pruned_tokens") for r in rows)
     out = {
-        "schema": "dgtf.cadf_ab.v1", "ts": time.time(), "model": MODEL,
+        "schema": "dgtf.cadf_ab.v1", "ts": time.time(),
+        "provider": PROVIDER,
+        "model": (REMOTE_MODEL if PROVIDER == "remote" else MODEL),
         "context_chars": len(full), "cases": rows,
         "baseline_ok": sum(1 for r in rows if r["baseline_ok"]),
         "pruned_ok": sum(1 for r in rows if r["pruned_ok"]),
