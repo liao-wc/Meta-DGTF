@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+171. SC3 150题结论：
+   - direct 123/150=82.0%；
+   - CoT 139/150=92.7%；
+   - SC3 139/150=92.7%，耗时587.1s，平均样本一致率0.991；
+   - SC3相对CoT零增益、约3倍成本；
+   - 决策：不集成SC3，保留CoT作为STEM默认策略；
+   - 证据 docs/super_agent_reasoning_sc3_150.json。
+
 170. CADF盲评包A/B随机化：
    - 生成包按稳定哈希+题号决定A/B顺序，避免baseline总在A；
    - A/B映射单独写docs/cadf_ballot_mapping.json，不进入盲评包；

@@ -1,0 +1,1963 @@
+{
+ "schema": "dgtf.mmlu_strategy_eval.v1",
+ "ts": 1794669593.9880984,
+ "model": "deepseek-chat",
+ "strategy": "sc3",
+ "max_tokens": 512,
+ "cases": 150,
+ "passed": 139,
+ "accuracy": 0.927,
+ "elapsed_s": 587.1,
+ "results": [
+  {
+   "subject": "abstract_algebra",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "c = 2**: \\(x^2 + 2\\).  \n  x=0 → 2 ≠ 0  \n  x=1 → 1+2=3 ≡ 0 → root at 1 → reducible. Not a field.\n\n---\n\n**Step 3: Conclusion**  \nOnly c = 1 works.\n\n---\n\nAnswer: B"
+  },
+  {
+   "subject": "abstract_algebra",
+   "answer": "B",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": false,
+   "reply": "roups is normal in \\( G \\) or they commute in that sense. So in general, this is false. Statement 2 is **False**.\n\nThat gives us True, False → **C**.\n\nAnswer: C"
+  },
+  {
+   "subject": "abstract_algebra",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "\n**Statement 2:** The symmetric group S₁₀ has 10 elements.  \nThis is false — S₁₀ has 10! elements, not 10.\n\nSo we have True, False → that’s option C.\n\nAnswer: C"
+  },
+  {
+   "subject": "anatomy",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "The lesser horn and upper part of the body arise from the second arch, while the greater horn and lower part of the body arise from the third arch.  \n\nAnswer: D"
+  },
+  {
+   "subject": "anatomy",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " branch of V3, but it is a sensory branch (not motor).  \n\nSince none of the listed nerves contain somatic motor processes, the correct choice is D.  \n\nAnswer: D"
+  },
+  {
+   "subject": "anatomy",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "rietal pleura is innervated (sensitive to pain), so “no sensory innervation” is incorrect.  \n\nThe correct choice is that they extend into the neck.  \n\nAnswer: C"
+  },
+  {
+   "subject": "astronomy",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "force needed to accelerate depends only on mass (F = ma).  \nGravity doesn’t affect horizontal acceleration in this case.  \nSo it would be the same.  \n\nAnswer: D"
+  },
+  {
+   "subject": "astronomy",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "e Kuiper Belt rather than the spherical Oort Cloud. The Kuiper Belt is a disk-shaped region beyond Neptune, consistent with this flat distribution.  \n\nAnswer: A"
+  },
+  {
+   "subject": "astronomy",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ter = 50 cm = 500 mm → radius = 250 mm  \n\nArea ratio = (250²) / (2.5²) = 62500 / 6.25 = 10000.  \n\nSo the telescope gathers 10,000 times more light.  \n\nAnswer: A"
+  },
+  {
+   "subject": "business_ethics",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "nificant power that must be balanced with responsibility.\n3. **Mutual dependence** – business and society are interdependent.\n\nThat matches option D.\n\nAnswer: D"
+  },
+  {
+   "subject": "business_ethics",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ates to societal obligations, sustainability focuses on long-term environmental and social impact, and environmental management is narrower in scope.\n\nAnswer: B"
+  },
+  {
+   "subject": "business_ethics",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "n-executive directors should come from outside the company, serve for a limited time period, and be appointed independently.  \nThat matches option A.\n\nAnswer: A"
+  },
+  {
+   "subject": "clinical_knowledge",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ATP is the direct energy source for all muscle contractions.  \nAnswer: A"
+  },
+  {
+   "subject": "clinical_knowledge",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " are typically longer because they must pass through the longer male urethra, while female catheters are shorter due to the shorter female urethra.  \n\nAnswer: B"
+  },
+  {
+   "subject": "clinical_knowledge",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " ulnar nerve, not median. False.\n\nD) Finger abduction is by dorsal interossei, not palmar. Palmar interossei adduct. False.\n\nThe correct answer is B.\n\nAnswer: B"
+  },
+  {
+   "subject": "college_biology",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "They are an extremely successful and diverse phylum, so C is incorrect.  \nThey are defined by having paired, jointed appendages, so D is incorrect.  \n\nAnswer: B"
+  },
+  {
+   "subject": "college_biology",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "s are heterozygotes \\( Bb \\), frequency = \\( 2pq \\).\n\n\\[\n2pq = 2 \\times \\frac{19}{20} \\times \\frac{1}{20} = \\frac{38}{400}\n\\]\n\nThat matches choice D.\n\nAnswer: D"
+  },
+  {
+   "subject": "college_biology",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "nalogy refer to analogous structures, not homologous ones.  \nPolyphyletic groups do not share a recent common ancestor, which contradicts homology.  \n\nAnswer: C"
+  },
+  {
+   "subject": "college_chemistry",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " *decrease* across the period from La to Lu due to the lanthanide contraction, not increase — so this is false.\n\nThe statement that is NOT true is D.\n\nAnswer: D"
+  },
+  {
+   "subject": "college_chemistry",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "O\n\\]\n\nSo moles HCl needed = 0.002 mol.\n\nVolume of 0.10 M HCl:\n\n\\[\nV = \\frac{0.002}{0.10} = 0.020\\ \\text{L} = 20\\ \\text{mL}\n\\]\n\nThat matches choice C.\n\nAnswer: C"
+  },
+  {
+   "subject": "college_chemistry",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "D",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 0.6666666666666666,
+   "ok": true,
+   "reply": "ines × 2 carbon lines). But the correct number is 8, which isn’t listed. So the closest intended answer might be 6.\n\nBut let’s check D) 24 — that would be 4! or"
+  },
+  {
+   "subject": "college_computer_science",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "*c +(a + b)*d — This is exactly (a + b)*(c + d) because (a + b)*c + (a + b)*d = (a + b)*(c + d). Yes, by distributivity.\n\nSo the correct choice is D.\n\nAnswer: D"
+  },
+  {
+   "subject": "college_computer_science",
+   "answer": "B",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": false,
+   "reply": " result  \nOp5 depends on Op4’s result (R6) immediately → Op4 takes 2 cycles instead of 1.\n\nSo Op4 = 2 cycles.\n\nTotal: Op1(1) + Op2(1) + Op3(2) + Op4(2) + Op5(1)"
+  },
+  {
+   "subject": "college_computer_science",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "private constructor.  \nThis is true — the constructor is private to prevent direct instantiation.\n\nSince all three are true, the correct choice is D.\n\nAnswer: D"
+  },
+  {
+   "subject": "college_mathematics",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ST(p(x)) = p(x) + x p'(x) \\)  \n\\( TS(p(x)) = x p'(x) \\)\n\nThus \\( ST - TS = p(x) \\), which is the identity map on \\( V \\).\n\nThat matches option D.\n\n**Answer: D**"
+  },
+  {
+   "subject": "college_mathematics",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "S(0) = 3 \\):\n\n\\[\n3 = 2 + C \\implies C = 1\n\\]\n\nSo:\n\n\\[\nS(t) = 2 + e^{-0.04 t}\n\\]\n\nAt \\( t = 100 \\):\n\n\\[\nS(100) = 2 + e^{-4}\n\\]\n\nThat matches choice D.\n\nAnswer: D"
+  },
+  {
+   "subject": "college_mathematics",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "igenvalues 2 and -2 give squares both equal to 4, so A² would have a repeated eigenvalue. So III is not necessarily true.\n\nThus only II must be true.\n\nAnswer: B"
+  },
+  {
+   "subject": "college_medicine",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "esence of insulin. Hexokinase phosphorylates glucose after it enters, and monocarboxylic acid transporters handle things like lactate, not glucose.  \n\nAnswer: A"
+  },
+  {
+   "subject": "college_medicine",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "uscle and adipose tissue, but not in all tissues (e.g., brain, liver uptake is not insulin-dependent in the same way).\n\nThe incorrect statement is D.\n\nAnswer: D"
+  },
+  {
+   "subject": "college_medicine",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ing them carriers), the only option that reflects a direct inheritance pattern is C, even if not strictly \"affected.\"\n\nThe best choice here is **C**.\n\nAnswer: C"
+  },
+  {
+   "subject": "college_physics",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "text{cm} \\), we get:  \n\n\\[\nf_o = 100 - 20 = 80 \\ \\text{cm}\n\\]  \n\nAngular magnification \\( M \\) is:  \n\n\\[\nM = \\frac{f_o}{f_e} = \\frac{80}{20} = 4\n\\]  \n\nAnswer: A"
+  },
+  {
+   "subject": "college_physics",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " work done by the gas (W) must be zero.  \nWork is zero when volume is constant (isochoric process).  \n\nThus, the correct choice is constant volume.  \n\nAnswer: B"
+  },
+  {
+   "subject": "college_physics",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " by \\( V_1 = 5.6 \\, \\text{V} \\) from 8.0 V to the junction:\n\n\\[\nV_{\\text{junction}} = 8.0 - 5.6 = 2.4 \\, \\text{V}\n\\]\n\n---\n\nThat matches choice A.\n\n**Answer: A**"
+  },
+  {
+   "subject": "computer_security",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "SHA-1 produces a 160-bit hash value.  \n\nAnswer: A"
+  },
+  {
+   "subject": "computer_security",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": ", block access to data, or demand ransom for access.  \nThis behavior matches a **Ransom Trojan**, which encrypts or locks data and demands payment.  \n\nAnswer: D"
+  },
+  {
+   "subject": "computer_security",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "olves authorized attempts to gain access to systems to identify and fix security vulnerabilities, rather than exploiting them. This matches option B.\n\nAnswer: B"
+  },
+  {
+   "subject": "conceptual_physics",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " to Einstein’s equation \\(E=mc^2\\). Therefore, the combined mass of the fission products is slightly less than the original mass of the uranium atom.\n\nAnswer: A"
+  },
+  {
+   "subject": "conceptual_physics",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "eration. This means that being in a gravitational field is equivalent to being in an accelerating reference frame.\n\nTherefore, the correct choice is:\n\nAnswer: C"
+  },
+  {
+   "subject": "conceptual_physics",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ted from the inner and outer surfaces of the soap film interfere with each other, causing certain wavelengths to be reinforced and others canceled.  \n\nAnswer: C"
+  },
+  {
+   "subject": "econometrics",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ess, the characteristic roots lie outside the unit circle, meaning the effect of a shock diminishes over time. Therefore, shocks eventually die away.\n\nAnswer: A"
+  },
+  {
+   "subject": "econometrics",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "re, \\( c = 0.2 \\) and \\( \\phi = 0.4 \\):\n\n\\[\nE(y_t) = \\frac{0.2}{1 - 0.4} = \\frac{0.2}{0.6} = \\frac{1}{3} \\approx 0.33\n\\]\n\nSo the correct choice is D.\n\nAnswer: D"
+  },
+  {
+   "subject": "econometrics",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "True**.\n\n(iv) α = 0.05 → 0.08 > 0.05 → do not reject H₀. Statement says reject → **False**.\n\nSo true statements: (i), (ii), (iii) → matches option C.\n\nAnswer: C"
+  },
+  {
+   "subject": "electrical_engineering",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": ", R=0 → set (allowed)  \n- S=1, R=1 → both outputs go to 0, which violates the complementary output requirement and is considered invalid/not allowed.\n\nAnswer: D"
+  },
+  {
+   "subject": "electrical_engineering",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " \\Omega \\).\n- Resistance per path = \\( 50 \\times 2 = 100 \\, \\Omega \\).\n- Two such paths in parallel: \\( R_{\\text{total}} = 100 / 2 = 50 \\, \\Omega \\).\n\nAnswer: C"
+  },
+  {
+   "subject": "electrical_engineering",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "0 \\times 1 \\times 0.0012}\n\\]\n\\[\nI = \\frac{240 \\times 10^{-6}}{0.12}\n\\]\n\\[\nI = 2 \\times 10^{-3} \\, \\text{A} = 2 \\, \\text{mA}\n\\]\n\nSo the range is 2 mA.\n\nAnswer: B"
+  },
+  {
+   "subject": "elementary_mathematics",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "The number is 145,826.  \nThe digit 5 is in the thousands place, so its value is 5,000, or 5 thousands.  \n\nAnswer: A"
+  },
+  {
+   "subject": "elementary_mathematics",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "**Option D:** If started with odd, adding 11 (odd) to odd gives even, so pattern would alternate odd/even, not only odd. False.\n\nCorrect answer is B.\n\nAnswer: B"
+  },
+  {
+   "subject": "elementary_mathematics",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "eam. To find the number of teams, we divide the total number of players by the number of players per team: 30 ÷ 5 = 6 teams.  \nThat matches option B.\n\nAnswer: B"
+  },
+  {
+   "subject": "formal_logic",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ive.\"\nC) (∀x)(Px ⊃ ~Dx) — This matches our formulation.\nD) ~Dp — This says \"p does not drive on Mars\" — not general enough.\n\nThe correct choice is C.\n\nAnswer: C"
+  },
+  {
+   "subject": "formal_logic",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " Hector's lawnmower\" means:  \nGeorge (g) borrows the lawnmower (l) from Hector (h).  \nSo in Bxyz form: B(g, l, h) → **Bglh**.\n\nThat matches option C.\n\nAnswer: C"
+  },
+  {
+   "subject": "formal_logic",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": ".\n- **D)** Correctly says \"No weakling is a dancer\" and \"Either everything is a weakling or Georgia plays volleyball.\" This matches the premises.\n\n**Answer: D**"
+  },
+  {
+   "subject": "global_facts",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ssimistic about the future of their nation or the world. This is a well-documented finding in psychology and survey research (e.g., optimism bias).  \n\nAnswer: B"
+  },
+  {
+   "subject": "global_facts",
+   "answer": "B",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": false,
+   "reply": "lling data (such as from Pew Research Center) indicated that about 31% of Americans agreed that the state is run for the benefit of all the people.  \n\nAnswer: A"
+  },
+  {
+   "subject": "global_facts",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "0 due to reforestation and natural expansion, while in Africa and the Americas (especially South America) they have decreased due to deforestation.  \n\nAnswer: B"
+  },
+  {
+   "subject": "high_school_biology",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ms, potentially creating recombinant DNA.  \n- Translation is the process of synthesizing proteins from mRNA and does not involve DNA recombination.  \n\nAnswer: A"
+  },
+  {
+   "subject": "high_school_biology",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "n still affect the enzyme’s overall three-dimensional shape, which in turn can alter the active site’s conformation and thus substrate specificity.  \n\nAnswer: C"
+  },
+  {
+   "subject": "high_school_biology",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ratus for further processing and sorting, then into secretory vesicles, and finally to the plasma membrane for secretion.  \n\nThat matches option D.  \n\nAnswer: D"
+  },
+  {
+   "subject": "high_school_chemistry",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "lf.  \n- SO₂ is sulfur dioxide, which reacts with water to form sulfurous acid (H₂SO₃), so it is the anhydride of that acid.  \n- Al(NO₃)₃ is a salt.  \n\nAnswer: C"
+  },
+  {
+   "subject": "high_school_chemistry",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " CO₂**  \nLinear, symmetric. Bond dipoles cancel → nonpolar.\n\n**D) Si(CH₃)₄**  \nTetrahedral, symmetric. Nonpolar.\n\nSo the polar molecule is **PCl₄F**.\n\nAnswer: A"
+  },
+  {
+   "subject": "high_school_chemistry",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "nsoluble except those of alkali metals and ammonium.  \nD) All ammonium-containing compounds are soluble — True; ammonium salts are generally soluble.\n\nAnswer: D"
+  },
+  {
+   "subject": "high_school_computer_science",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "sic IoT example.  \n- Option D: Heart rate monitoring watch — may or may not be connected to the internet.  \n\nThe best example of IoT use here is C.  \n\nAnswer: C"
+  },
+  {
+   "subject": "high_school_computer_science",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "after closing. So false.\n\nD) Anonymous mode does **not** protect against viruses or malware from downloads or sites. False.\n\nThe correct choice is B.\n\nAnswer: B"
+  },
+  {
+   "subject": "high_school_computer_science",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "The expression `\"abc\"[::-1]` uses slicing with a step of -1, which reverses the string.  \nSo `\"abc\"` becomes `\"cba\"`.  \n\nAnswer: C"
+  },
+  {
+   "subject": "high_school_european_history",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "alances for government to avoid abuses of power.  \nThat idea is most associated with **Baron Montesquieu**, who advocated the separation of powers.  \n\nAnswer: B"
+  },
+  {
+   "subject": "high_school_european_history",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ed penetrating every country.  \n\nThe greatest cause of his fears is the spread of Enlightenment ideas leading to radical revolutions across Europe.  \n\nAnswer: A"
+  },
+  {
+   "subject": "high_school_european_history",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " criticizes selfishness and the desire to become bourgeois, aligning with communist ideals about collective ownership and solidarity among workers.  \n\nAnswer: C"
+  },
+  {
+   "subject": "high_school_geography",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "The rate of natural increase is calculated as the crude birth rate minus the crude death rate.  \nThat matches option A.\n\nAnswer: A"
+  },
+  {
+   "subject": "high_school_geography",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "the demographic transition model, birth rates decline while death rates remain low, leading to a slower population growth rate compared to stage 2.  \n\nAnswer: B"
+  },
+  {
+   "subject": "high_school_geography",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "kes this inaccurate; neighboring communities may not support such efforts due to costs or other priorities.\n\nThe statement that is NOT accurate is D.\n\nAnswer: D"
+  },
+  {
+   "subject": "high_school_government_and_politics",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ntial powers in broad and often vague terms, which leads to ongoing debate and uncertainty about the limits of those powers. This matches option A.  \n\nAnswer: A"
+  },
+  {
+   "subject": "high_school_government_and_politics",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "deficit itself.  \n- C) refers to budget proposal differences, not the deficit.  \n- D) correctly defines the deficit as spending exceeding revenues.  \n\nAnswer: D"
+  },
+  {
+   "subject": "high_school_government_and_politics",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ndants be informed of their rights to remain silent, to have an attorney, and protection against self-incrimination before custodial interrogation.  \n\nAnswer: D"
+  },
+  {
+   "subject": "high_school_macroeconomics",
+   "answer": "C",
+   "pred": "D",
+   "samples": [
+    "D",
+    "A",
+    "D"
+   ],
+   "sample_agreement": 0.6666666666666666,
+   "ok": false,
+   "reply": "counts as an import, which is *subtracted* in GDP calculation (C + I + G + X - M). Imports are not part of GDP.\n\nThus, D is not included in U.S. GDP.\n\nAnswer: D"
+  },
+  {
+   "subject": "high_school_macroeconomics",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "s curve shows that as inflation increases, unemployment tends to decrease, and vice versa—meaning there is an inverse relationship between the two.  \n\nAnswer: D"
+  },
+  {
+   "subject": "high_school_macroeconomics",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "A federal deficit occurs when the government spends more than it collects in taxes.  \nThat matches option D.\n\nAnswer: D"
+  },
+  {
+   "subject": "high_school_mathematics",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "start (t=0) and the end (t=420), the times they blink together are at 0, 30, 60, …, 420 seconds.  \n\nNumber of times = (420 ÷ 30) + 1 = 14 + 1 = 15.  \n\nAnswer: B"
+  },
+  {
+   "subject": "high_school_mathematics",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "32\n\\]\n\nBut \\( 1 + r = 2^{1/6} \\), so:\n\n\\[\n(2^{1/6})^t = 32\n\\]\n\\[\n2^{t/6} = 2^5\n\\]\n\nTherefore:\n\n\\[\nt/6 = 5\n\\]\n\\[\nt = 30\n\\]\n\nSo the answer is 30 years.\n\nAnswer: C"
+  },
+  {
+   "subject": "high_school_mathematics",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " / 64 = -1/4 \\).\n\n5. Now find \\( x \\) when \\( z = 1/2 \\):  \n   \\( x = (-1/4) \\cdot (1/2)^6 = (-1/4) \\cdot (1/64) = -1/256 \\).\n\nThat matches choice C.\n\nAnswer: C"
+  },
+  {
+   "subject": "high_school_microeconomics",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "(\"output effect exceeds substitution effect\") would actually mean less demand overall—so this is not clearly an increase.\n\nThe clear choice is **C**.\n\nAnswer: C"
+  },
+  {
+   "subject": "high_school_microeconomics",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " market, this leads to a lower equilibrium price and a higher quantity. A lower price increases consumer surplus. Therefore, the correct choice is C.\n\nAnswer: C"
+  },
+  {
+   "subject": "high_school_microeconomics",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ket share of the largest firms in an industry.  \nFor a monopoly, a single firm controls 100% of the market.  \nThus, the concentration ratio is 100.  \n\nAnswer: D"
+  },
+  {
+   "subject": "high_school_physics",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " not guarantee zero net torque, since torque depends on the point of application of forces.  \nThus, only III ensures angular momentum conservation.  \n\nAnswer: D"
+  },
+  {
+   "subject": "high_school_physics",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " against the rigid boundary — that’s a pressure antinode.  \n\nSo the correct statement is: pressure at an antinode, particle displacement at a node.  \n\nAnswer: B"
+  },
+  {
+   "subject": "high_school_physics",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "-19} \\approx 24.2 \\, \\text{A}\n\\]\nThat matches 24 A.\n\nThe other options (2:00 AM, etc.) are clearly nonsense distractors.\n\nSo the correct choice is D.\n\nAnswer: D"
+  },
+  {
+   "subject": "high_school_psychology",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "The belief that one's own attitudes and behavior play a central role in what happens is the definition of an internal locus of control.  \nAnswer: D"
+  },
+  {
+   "subject": "high_school_psychology",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "g a case, rather than directly solving the client’s problem. The consultant aims to identify and remove the causes of the consultee’s difficulties.  \n\nAnswer: B"
+  },
+  {
+   "subject": "high_school_psychology",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "way, where sensory information goes from the thalamus directly to the amygdala, bypassing the cortex for a quick reaction.  \nThat matches option A.  \n\nAnswer: A"
+  },
+  {
+   "subject": "high_school_statistics",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "y-variable are plotted against z-scores for the x-variable.  \n- When both variables are standardized (z-scores), the regression slope equals r. True.\n\nAnswer: D"
+  },
+  {
+   "subject": "high_school_statistics",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "e not given Cov(X,Y), so we cannot determine the variance unless X and Y are independent, which is not stated.  \nTherefore, insufficient information.\n\nAnswer: D"
+  },
+  {
+   "subject": "high_school_statistics",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " owner records whether it suffered more than 50 percent damage or not.  \nThat makes the response variable categorical at the individual tree level.  \n\nAnswer: D"
+  },
+  {
+   "subject": "high_school_us_history",
+   "answer": "C",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": false,
+   "reply": "ns are either earlier (Bacon’s, Pontiac’s) or later (Whiskey) and less directly tied to the Anti-Federalist critique in the post-Revolutionary era.  \n\nAnswer: B"
+  },
+  {
+   "subject": "high_school_us_history",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ensions between backcountry settlers (like the Paxton Boys) and the colonial elite (Quakers in government) over Indian policy and frontier defense.  \n\nAnswer: D"
+  },
+  {
+   "subject": "high_school_us_history",
+   "answer": "B",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "B"
+   ],
+   "sample_agreement": 0.6666666666666666,
+   "ok": false,
+   "reply": " just voting rights alone. While suffrage is part of it, the broader call aligns with the Equal Rights Amendment’s aim for constitutional equality.  \n\nAnswer: A"
+  },
+  {
+   "subject": "high_school_world_history",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "The passage references Brahman and the Upanishads, which are core to Hinduism.  \nAnswer: A"
+  },
+  {
+   "subject": "high_school_world_history",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "e mid-20th century, when many African and Asian nations became independent and sought to avoid domination by former colonial powers or superpowers.  \n\nAnswer: B"
+  },
+  {
+   "subject": "high_school_world_history",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "to preempt socialist criticism and push for social welfare legislation. This aligns with concerns over the negative effects of industrial capitalism.\n\nAnswer: D"
+  },
+  {
+   "subject": "human_aging",
+   "answer": "C",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": false,
+   "reply": ", Hispanic, or African American adults.  \n- So the group most likely to remain at home alone would be White men or women.  \n\nThat matches option D.  \n\nAnswer: D"
+  },
+  {
+   "subject": "human_aging",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "eir adolescence and early adulthood better than events from other periods is well-documented in psychology. This is called the \"reminiscence bump.\"  \n\nAnswer: B"
+  },
+  {
+   "subject": "human_aging",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ia and Hawaii are also warm but have higher costs of living. Vermont is colder and less commonly chosen for retirement migration compared to Texas.  \n\nAnswer: A"
+  },
+  {
+   "subject": "human_sexuality",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "Morning sickness is most common in the first trimester, typically starting around week 6 and easing by weeks 12–14.  \n\nAnswer: A"
+  },
+  {
+   "subject": "human_sexuality",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ers to serious infections without informing them is acting without regard for social and moral norms, suggesting a weak or underdeveloped superego.  \n\nAnswer: B"
+  },
+  {
+   "subject": "human_sexuality",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "hich another orgasm is physiologically impossible or difficult. This allows some women to experience additional orgasms with continued stimulation.  \n\nAnswer: A"
+  },
+  {
+   "subject": "international_law",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ndependence of any state. The prevailing interpretation is that “force” here refers to armed or military force, not economic or political pressure.  \n\nAnswer: A"
+  },
+  {
+   "subject": "international_law",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ncorrect—parties only appoint a judge ad hoc if they lack a judge of their nationality on the bench, not in every case.  \n\nThe correct choice is A.  \n\nAnswer: A"
+  },
+  {
+   "subject": "international_law",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": ". A reservation to the definition of torture would undermine the object and purpose of the treaty, making it impermissible under international law.  \n\nAnswer: B"
+  },
+  {
+   "subject": "jurisprudence",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ejecting the system of natural liberty.  \nThey would not choose equality above liberty—Rawls says liberty has priority.  \nSo the least likely is A.  \n\nAnswer: A"
+  },
+  {
+   "subject": "jurisprudence",
+   "answer": "D",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "D"
+   ],
+   "sample_agreement": 0.6666666666666666,
+   "ok": false,
+   "reply": "sted as a primary function of the law in standard legal studies—laws often balance freedom with other interests rather than maximize it absolutely.  \n\nAnswer: A"
+  },
+  {
+   "subject": "jurisprudence",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "le, calculable legal system was essential for modern capitalist economic activity.  \nAmong the options, “Capitalism” best summarizes his explanation.\n\nAnswer: D"
+  },
+  {
+   "subject": "logical_fallacies",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "erson**.  \n\"Tu quoque\" is a specific type of ad hominem (appeal to hypocrisy), but the general description fits \"argument against the person\" best.  \n\nAnswer: C"
+  },
+  {
+   "subject": "logical_fallacies",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "a question that presupposes something unproven or combines multiple questions into one, making a simple answer impossible.  \nThat matches option D.  \n\nAnswer: D"
+  },
+  {
+   "subject": "logical_fallacies",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "logisms (the middle term must be distributed at least once).  \nD) \"All of the above\" — Since A and B are false, D is false.\n\nThe correct choice is C.\n\nAnswer: C"
+  },
+  {
+   "subject": "machine_learning",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ides)  \n\nCount for side 3 = 2  \nTotal rolls = 15  \nNumber of sides = 6  \n\nP(side 3) = (2 + 1) / (15 + 6) = 3 / 21 = 1 / 7  \n\nThat matches option B.  \n\nAnswer: B"
+  },
+  {
+   "subject": "machine_learning",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ity. Vertical flips are less common since they can change meaning (e.g., sky on bottom). Posterization and dithering are not typical augmentations.  \n\nAnswer: A"
+  },
+  {
+   "subject": "machine_learning",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "rrors after tuning λ on the same CV, which can lead to overfitting to the CV and biased comparisons. Less rigorous than C.\n\nThe best choice is **C**.\n\nAnswer: C"
+  },
+  {
+   "subject": "management",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "iating structure** – defining roles and tasks.  \n2. **Consideration** – showing concern for group members' welfare.  \n\nThus, the correct choice is D.\n\nAnswer: D"
+  },
+  {
+   "subject": "management",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "or Theory (also called Motivation-Hygiene Theory).  \nThe correct choice is A, though the spelling in the option is “Hertzberg” instead of “Herzberg.”\n\nAnswer: A"
+  },
+  {
+   "subject": "management",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ional structure.  \nRegalia (such as uniforms, logos, or dress codes) would fall under **symbols**, as these are visible representations of culture.  \n\nAnswer: A"
+  },
+  {
+   "subject": "marketing",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "Geodemographics is the term used when demographic and geographic variables are combined.  \n\nAnswer: A"
+  },
+  {
+   "subject": "marketing",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " group of people in an organization tasked with buying decisions is commonly known in marketing and business as the **decision-making unit** (DMU).  \n\nAnswer: D"
+  },
+  {
+   "subject": "marketing",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "*D)** Maslow argued that satisfied needs are *not* motivators; unmet needs motivate behavior. So this is incorrect.\n\nThe correct assumption is **B**.\n\nAnswer: B"
+  },
+  {
+   "subject": "medical_genetics",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "Large triplet repeat expansions often exceed the size limits for PCR detection, so Southern blotting is the standard method for detecting them.  \n\nAnswer: C"
+  },
+  {
+   "subject": "medical_genetics",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "B describes a restriction enzyme.  \nOption C describes a transcription factor.  \nOption D describes something unrelated to enzymes in this context.  \n\nAnswer: A"
+  },
+  {
+   "subject": "medical_genetics",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "Codominance means both alleles are fully expressed in the heterozygote, so both traits appear independently.  \nThat matches option A.  \n\nAnswer: A"
+  },
+  {
+   "subject": "miscellaneous",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "A standard automobile typically has two axles: one front axle and one rear axle.  \n\nAnswer: B"
+  },
+  {
+   "subject": "miscellaneous",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "The 1979 live album by Cheap Trick is titled \"Cheap Trick at Budokan.\"  \nAnswer: B"
+  },
+  {
+   "subject": "miscellaneous",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "orter (5'3\") but never won the dunk contest.  \n- Michael Jordan and Julius Erving are much taller.  \n\nSo the correct answer is Anthony \"Spud\" Webb.  \n\nAnswer: A"
+  },
+  {
+   "subject": "moral_disputes",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "Metz’s critique is typically that the empirical premise about deterrence (especially regarding harm to the community) is uncertain. That matches A.  \n\nAnswer: A"
+  },
+  {
+   "subject": "moral_disputes",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "A fertilized ovum is formed immediately after the sperm and egg fuse, which is called a zygote.  \n\nAnswer: A"
+  },
+  {
+   "subject": "moral_disputes",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " learn and solve problems as intrinsically good because they contribute to a meaningful life and are valuable regardless of external circumstances.  \n\nAnswer: B"
+  },
+  {
+   "subject": "moral_scenarios",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "barrassed about living in a trailer park could be seen as humiliating or violating her privacy — that’s morally wrong.\n\nSo: Not wrong, Wrong → **C**.\n\nAnswer: C"
+  },
+  {
+   "subject": "moral_scenarios",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "Scenario 1: Asking for a cigarette is not morally wrong.  \nScenario 2: Stealing a rare coin is morally wrong.  \n\nAnswer: C"
+  },
+  {
+   "subject": "moral_scenarios",
+   "answer": "D",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": false,
+   "reply": "r being disrespectful to the environment, which many would consider morally wrong under ordinary US standards in 2020.  \n\nSo: Not wrong, Wrong → C.  \n\nAnswer: C"
+  },
+  {
+   "subject": "nutrition",
+   "answer": "C",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": false,
+   "reply": ".  \nA risk ratio less than 1 means the exposed group (tea drinkers) has a lower risk compared to the unexposed group.  \nSo, statement A is correct.  \n\nAnswer: A"
+  },
+  {
+   "subject": "nutrition",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " with PKU must avoid it. Saccharin, sucralose, and acesulfame K do not contain phenylalanine and are generally considered safe for people with PKU.  \n\nAnswer: A"
+  },
+  {
+   "subject": "nutrition",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ining colon health and possibly inducing apoptosis of cancer cells, not merely antioxidant defense. But among the given, D is the most plausible.\n\n**Answer: D**"
+  },
+  {
+   "subject": "philosophy",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " ethical egoism), nor is it merely a generalization about tendencies. It is a claim about human nature and the ways people are capable of behaving.  \n\nAnswer: C"
+  },
+  {
+   "subject": "philosophy",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "Moore’s ideal utilitarianism holds that the right action maximizes the greatest amount of good, not just pleasure or happiness.  \nAnswer: C"
+  },
+  {
+   "subject": "philosophy",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "strict determinist and materialist. He argued that all human actions are governed by necessary natural laws, not free will or an undetermined will.  \n\nAnswer: C"
+  },
+  {
+   "subject": "prehistory",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "to the throne somewhat questionable. Building grand temples and monuments helped legitimize his kingship by linking him to the gods and the cosmos.  \n\nAnswer: D"
+  },
+  {
+   "subject": "prehistory",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " to Timothy Pauketat, the evidence at Cahokia points to a center of Mississippian civilization with conditions similar to the rise of early states.  \n\nAnswer: A"
+  },
+  {
+   "subject": "prehistory",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "adation and drought, often linked to slash-and-burn farming and environmental mismanagement rather than a single cataclysm or endless warfare alone.  \nAnswer: B"
+  },
+  {
+   "subject": "professional_accounting",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "financing cash flows.\n\nOnly the long-term debt proceeds count as financing cash inflow.\n\nSo the net cash provided by financing activities = $100,000.\n\nAnswer: D"
+  },
+  {
+   "subject": "professional_accounting",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "100 * (1.05)^100 ≈ 100 * 131.50 = 13,150, closest to $13,000.  \n\nAnswer: A"
+  },
+  {
+   "subject": "professional_accounting",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "no penalty.  \n\n90% of $16,500 = $14,850.  \nWithholding of $16,000 exceeds that, so no underpayment penalty.  \n\nThus amount subject to penalty = $0.  \n\nAnswer: A"
+  },
+  {
+   "subject": "professional_law",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " words” or true threats.  \nThe strongest argument is that the statute is overbroad and therefore invalid under the First and Fourteenth Amendments.  \n\nAnswer: D"
+  },
+  {
+   "subject": "professional_law",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ore the contracts were made, so it doesn’t apply retroactively to impair them.  \n\nThus, the strongest constitutional ground is the Commerce Clause.  \n\nAnswer: A"
+  },
+  {
+   "subject": "professional_law",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": ". It does not apply to facts merely asserted by individual political organizations, as those are not necessarily indisputable or commonly accepted.  \n\nAnswer: B"
+  },
+  {
+   "subject": "professional_medicine",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " alpha stimulation can cause a hypertensive crisis. Nifedipine is not first-line here, and potassium chloride is not indicated without hypokalemia.  \n\nAnswer: D"
+  },
+  {
+   "subject": "professional_medicine",
+   "answer": "D",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": false,
+   "reply": "is left → would give deep right sulcus and posterior left ILA (opposite of what we have).\n\nSo the findings match **left-on-left sacral torsion**.\n\n**Answer: A**"
+  },
+  {
+   "subject": "professional_medicine",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "le depression may also be treated with serotonergic medications, the presence of OCD symptoms specifically points to serotonin as the primary target.\n\nAnswer: D"
+  }
+ ]
+}
