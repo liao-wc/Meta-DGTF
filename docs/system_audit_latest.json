@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1794662711.44621,
+ "ts": 1794668013.8442035,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -51,7 +51,7 @@
   {
    "name": "磁盘剩余 >= 2GB",
    "ok": true,
-   "detail": "free=24.5GB"
+   "detail": "free=24.4GB"
   },
   {
    "name": "outputs 可写",
@@ -86,33 +86,35 @@
   {
    "name": "_audit_tmp 大小 < 100MB",
    "ok": true,
-   "detail": "size=15396988B"
+   "detail": "size=15481863B"
   },
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=2114s"
+   "detail": "age=476s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
-   "ok": true,
-   "detail": "age=2113s"
+   "ok": false,
+   "detail": "age=7415s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=2s"
+   "detail": "age=5304s"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.11.228-cot"
+   "detail": "2.11.229-gatefix"
   }
  ],
  "fails": [],
- "warnings": [],
+ "warnings": [
+  "docs/outputs_audit_latest.json 新鲜(<2h): age=7415s"
+ ],
  "repairs": [],
- "free_gb": 24.5,
- "outputs_size_mb": 1416.1,
- "memory_size_mb": 176379.6
+ "free_gb": 24.4,
+ "outputs_size_mb": 1425.4,
+ "memory_size_mb": 176398.0
 }

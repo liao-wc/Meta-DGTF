@@ -1,34 +1,34 @@
 {
  "ok": true,
- "generated_at": 1794660598.8946147,
+ "generated_at": 1794668089.117417,
  "counts": {
-  "packed": 178,
-  "md": 1344,
+  "packed": 193,
+  "md": 1366,
   "run_json": 453,
   "verified": 48,
   "needs_evidence": 5,
-  "unverified": 125,
-  "answer_ready_false": 139,
+  "unverified": 140,
+  "answer_ready_false": 154,
   "missing_quality": 0,
   "stale_30d": 0
  },
  "qualities": {
   "verified": 48,
-  "unverified": 125,
+  "unverified": 140,
   "needs_evidence": 5
  },
  "top_flags": [
   [
    "duty_short",
-   100
+   112
+  ],
+  [
+   "all_closure_unavailable",
+   97
   ],
   [
    "core_audit_gaps",
    94
-  ],
-  [
-   "all_closure_unavailable",
-   82
   ],
   [
    "probe_no_target_covered",
@@ -39,24 +39,28 @@
    31
   ],
   [
+   "position_all_same_structural",
+   18
+  ],
+  [
    "action_incomplete",
    16
   ],
   [
-   "position_all_same_structural",
-   15
+   "lazy_empty",
+   14
   ],
   [
    "not_do_missing",
    14
   ],
   [
-   "lazy_empty",
-   11
+   "expand_imbalanced_benign",
+   12
   ],
   [
-   "expand_imbalanced_benign",
-   9
+   "no_amp_candidates",
+   7
   ],
   [
    "no_amp_at_all",
@@ -68,10 +72,6 @@
   ],
   [
    "unsaid_overused(4)",
-   4
-  ],
-  [
-   "no_amp_candidates",
    4
   ],
   [
@@ -105,8 +105,8 @@
   "1": 1,
   "0": 1,
   "0,1": 19,
-  "1,0": 46,
-  "0,1,0,both,all": 3,
+  "1,0": 56,
+  "0,1,0,both,all": 4,
   "1,0,1,both,all": 6
  },
  "run_status": {
@@ -117,17 +117,17 @@
   "?": 1,
   "paused": 3
  },
- "duplicate_questions": 4,
- "missing_md_n": 28,
- "missing_pack_n": 1194,
+ "duplicate_questions": 7,
+ "missing_md_n": 32,
+ "missing_pack_n": 1205,
  "issues": [],
  "warnings": [
-  "packed 无 md：28 条",
-  "md 无 packed：1194 条",
+  "packed 无 md：32 条",
+  "md 无 packed：1205 条",
   "异常 run 状态：error=11, interrupted=22",
-  "重复题目：4 组",
+  "重复题目：7 组",
   "needs_evidence：5",
-  "answer_ready=false：139"
+  "answer_ready=false：154"
  ],
  "recommendations": [
   "优先复核 needs_evidence：按官方源/联网策略补证，不要只改分类",

@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+163. 2.11.229发布后复验：
+   - app_full_check rc=0；
+   - acceptance_cycle ok=true：FAST 32/32 + silent14 14/14；
+   - system_audit fails=[]；
+   - outputs_audit刷新；
+   - App /api/ping=2.11.229；
+   - 证据 docs/acceptance_cycle_latest.json、docs/app_audit_latest.json。
+
 162. App 2.11.229发布对齐：
    - version_arbitrate串行发布2.11.229；
    - app_version_check rc=0；
