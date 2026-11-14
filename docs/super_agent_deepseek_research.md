@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+195. CI密钥扫描门禁：
+   - .github/workflows/ci.yml新增secret-scan job；
+   - checkout+setup-python+python scripts/secret_scan.py；
+   - YAML解析通过，jobs含secret-scan；
+   - 当前tracked_secret_hits=0；
+   - 阻止未来提交再次带入明文密钥。
+
 194. git历史密钥暴露范围量化：
    - 精确模式sk-32hex/ghp_：2个提交、35个路径；
    - 宽泛"sk-"：56提交、354路径（含代码示例，不等同真实密钥）；
