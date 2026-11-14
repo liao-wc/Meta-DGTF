@@ -34,7 +34,32 @@ CTX = ssl._create_unverified_context()
 
 def _pid_alive(pid):
     try:
-        os.kill(int(pid), 0)
+        pid = int(pid)
+    except Exception:
+        return False
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        try:
+            import ctypes
+            _k32 = ctypes.windll.kernel32
+            _PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+            _STILL_ACTIVE = 259
+            h = _k32.OpenProcess(_PROCESS_QUERY_LIMITED_INFORMATION,
+                                 False, pid)
+            if not h:
+                return False
+            try:
+                code = ctypes.c_ulong()
+                if not _k32.GetExitCodeProcess(h, ctypes.byref(code)):
+                    return False
+                return code.value == _STILL_ACTIVE
+            finally:
+                _k32.CloseHandle(h)
+        except Exception:
+            return False
+    try:
+        os.kill(pid, 0)
         return True
     except Exception:
         return False

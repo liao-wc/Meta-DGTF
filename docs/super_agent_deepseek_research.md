@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+135. 仲裁锁互斥确定性验证：
+   - Windows PID存活检测改为 OpenProcess+GetExitCodeProcess，避免误删活锁；
+   - 写入活PID锁文件后 version_arbitrate --lock-check 返回 busy rc=3；
+   - 移除锁文件后 --lock-check 正常 acquired rc=0；
+   - 说明 release_arbiter 单写者互斥有效。
+
 134. 单写者静默窗口/分片验收/版本串行仲裁：
    - 新增 scripts/super_agent_sharded_check.py：SILENT14核心套件；
    - 独占锁 dgtf_memory/locks/super_agent_sharded_check.lock；
