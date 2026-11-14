@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.223"
+APP_VERSION = "2.11.224"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -5200,6 +5200,22 @@ def _unified_control_load():
     return {}
 
 
+_UNIFIED_SLIM_DROP = ("recent_runs", "steps", "unified", "four_loop",
+                      "route_decision", "components", "mandate",
+                      "source_context", "worker_dir")
+
+
+def _unified_control_slim(run):
+    """压缩单条 run，避免控制文件膨胀（曾达 1GB，拖慢所有请求）。"""
+    if not isinstance(run, dict):
+        return run
+    out = {k: v for k, v in run.items() if k not in _UNIFIED_SLIM_DROP}
+    txt = str(out.get("final") or "")
+    if len(txt) > 1200:
+        out["final"] = txt[:1200] + "..."
+    return out
+
+
 def _unified_control_save(data):
     import json as _json
     try:
@@ -5225,8 +5241,8 @@ def _unified_control_save(data):
             if (not _old_id or rid == _old_id
                     or _new_created >= _old_created):
                 _effective_latest = latest
-        data["latest"] = _effective_latest
-        data["runs"] = runs[-50:]
+        data["latest"] = _unified_control_slim(_effective_latest)
+        data["runs"] = [_unified_control_slim(r) for r in runs[-50:]]
         p = _unified_control_file()
         p.parent.mkdir(parents=True, exist_ok=True)
         # [原子写] 直接 write_text 会让并发读者读到半截 JSON（实测状态接口
