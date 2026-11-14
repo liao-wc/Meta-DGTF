@@ -67,7 +67,9 @@ def main():
     final = {}
     end = time.time() + 240
     while time.time() < end:
-        st = req("/api/super_agent/unified/status").get("latest") or {}
+        # 按 run_id 精确读取：并发 watchdog 会把 latest 覆盖成旧的 canceled 记录。
+        st = (req("/api/super_agent/unified/status?run_id=" + new_id)
+              .get("latest") or {})
         if str(st.get("id") or "") == new_id:
             final = st
             if str(st.get("status") or "") not in ("running", "queued"):
