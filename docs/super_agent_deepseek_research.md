@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+192. 密钥轮换Runbook：
+   - docs/security_key_rotation_runbook.md；
+   - 明确先轮换后清历史、DeepSeek/GitHub/飞书步骤、验证命令、filter-repo前置与禁止项；
+   - 不包含任何真实Key值；
+   - 与提案prop-manual-85f057be49配套。
+
 191. 归档明文密钥安全处置：
    - 扫描发现35个归档文件含明文密钥模式；
    - 已脱敏工作树为REDACTED_SECRET，未输出任何值；
