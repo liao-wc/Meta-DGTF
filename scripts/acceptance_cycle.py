@@ -86,6 +86,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-gate", action="store_true")
     ap.add_argument("--skip-silent14", action="store_true")
+    ap.add_argument("--skip-regression", action="store_true")
+    ap.add_argument("--out", default=str(OUT))
     args = ap.parse_args()
     if not _acquire():
         print("another acceptance cycle is running")
@@ -103,6 +105,11 @@ def main():
                       "--wait-idle", "--budget", "300"], 1800)
             result["steps"]["silent14"] = s
             ok = ok and s["rc"] == 0
+        if not args.skip_regression:
+            reg = _run([sys.executable,
+                        "scripts/test_answer_gates_early_solve.py"], 180)
+            result["steps"]["answer_gates_ordering_regression"] = reg
+            ok = ok and reg["rc"] == 0
         try:
             sh = json.loads((ROOT / "docs" / "acceptance_shards" /
                              "latest.json").read_text(encoding="utf-8"))
@@ -118,8 +125,9 @@ def main():
         except Exception:
             result["fast_gate_summary"] = {}
         result["ok"] = bool(ok)
-        OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2),
-                       encoding="utf-8")
+        _out = Path(args.out)
+        _out.write_text(json.dumps(result, ensure_ascii=False, indent=2),
+                        encoding="utf-8")
         print(json.dumps({k: result[k] for k in (
             "ok", "fast_gate_summary", "silent14_summary")},
             ensure_ascii=False, indent=1))

@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+173. 验收循环加入门控回归：
+   - acceptance_cycle新增answer_gates_ordering_regression步骤；
+   - 支持--skip-regression与--out；
+   - 快速验证：仅回归步骤rc=0，ok=true；
+   - fast_gate保持32项，避免selftest计数破坏；
+   - 门控顺序修复进入每轮验收。
+
 172. App实机UI验收截图：
    - browser check：page.loaded、draft.restored、两轮对话保留、
      ext.status(GitHub/飞书未配置/经验500/质量0.694)、screenshot.saved全部PASS；
