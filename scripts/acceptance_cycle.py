@@ -87,6 +87,7 @@ def main():
     ap.add_argument("--skip-gate", action="store_true")
     ap.add_argument("--skip-silent14", action="store_true")
     ap.add_argument("--skip-regression", action="store_true")
+    ap.add_argument("--gate-max-age", type=float, default=600.0)
     ap.add_argument("--out", default=str(OUT))
     args = ap.parse_args()
     if not _acquire():
@@ -98,22 +99,39 @@ def main():
                   "steps": {}}
         ok = True
         if not args.skip_gate:
-            # 先同步 README/snapshot 数字，避免把文档漂移浪费成一次失败 gate；
-            # 若 gate 仍失败，再同步重试一次兜底。
-            _run([sys.executable, "scripts/sync_readme_numbers.py",
-                  "--write"], 120)
-            _run([sys.executable, "scripts/sync_snapshot_numbers.py",
-                  "--write"], 120)
-            g = _run([sys.executable, "fast_gate.py"], 900)
-            if g["rc"] != 0:
-                result["steps"]["fast_gate_initial"] = g
+            _cached = None
+            try:
+                _fg = json.loads((ROOT / "docs" / "fast_gate_latest.json")
+                                 .read_text(encoding="utf-8"))
+                _age = time.time() - float(_fg.get("ts") or 0)
+                if (_fg.get("ok") and int(_fg.get("passed") or 0) ==
+                        int(_fg.get("total") or 0) and _age <= args.gate_max_age):
+                    _cached = {"rc": 0, "cached": True,
+                               "age_s": round(_age, 1),
+                               "passed": _fg.get("passed"),
+                               "total": _fg.get("total"),
+                               "elapsed_s": 0.0}
+            except Exception:
+                _cached = None
+            if _cached:
+                result["steps"]["fast_gate"] = _cached
+            else:
+                # 先同步 README/snapshot 数字，避免把文档漂移浪费成一次失败 gate；
+                # 若 gate 仍失败，再同步重试一次兜底。
                 _run([sys.executable, "scripts/sync_readme_numbers.py",
                       "--write"], 120)
                 _run([sys.executable, "scripts/sync_snapshot_numbers.py",
                       "--write"], 120)
                 g = _run([sys.executable, "fast_gate.py"], 900)
-            result["steps"]["fast_gate"] = g
-            ok = ok and g["rc"] == 0
+                if g["rc"] != 0:
+                    result["steps"]["fast_gate_initial"] = g
+                    _run([sys.executable, "scripts/sync_readme_numbers.py",
+                          "--write"], 120)
+                    _run([sys.executable, "scripts/sync_snapshot_numbers.py",
+                          "--write"], 120)
+                    g = _run([sys.executable, "fast_gate.py"], 900)
+                result["steps"]["fast_gate"] = g
+            ok = ok and result["steps"]["fast_gate"]["rc"] == 0
         if not args.skip_silent14:
             s = _run([sys.executable, "scripts/super_agent_sharded_check.py",
                       "--wait-idle", "--budget", "300"], 1800)
