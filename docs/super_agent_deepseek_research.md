@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+185. 会话池回退后恢复验证：
+   - App重启后local_run专项ok，timings total=173.8s；
+   - 分片14套PASS，stamp 20261115_015944；
+   - shard1 elapsed=306.1s；local_run194.7s一次通过；worktree50.6s；
+   - 无重试；说明回退无残留、默认路径恢复稳定；
+   - 会话池若重启需全局DSH锁与清理策略。
+
 184. DSH会话池实验与回退：
    - 尝试spare dedicated session池以降低绑定耗时；
    - 背景session/create/full_access与主绑定争用DSH，before_async延迟达150s，local_run超时；
