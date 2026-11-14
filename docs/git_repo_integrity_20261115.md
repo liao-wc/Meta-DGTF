@@ -30,6 +30,18 @@ git fsck 报：
 - 未执行 filter-repo 主仓库；
 - 未 force push。
 
+## 已验证的修复路径（镜像内，本地不再缺对象）
+
+在 dgtf_memory/security_history_mirror2.git 上：
+
+1. git replace --graft 0220fc6b（将缺失 parent 截断为根）；
+2. filter-repo --replace-text 规则 --force；
+3. 结果：fsck rc=0；全历史密钥模式匹配0；HEAD 树与主仓库仅规则文件注释行不同；
+4. 主仓库未改写，镜像保留在 dgtf_memory（gitignored）。
+
+注意：filter-repo 会把 replace-text 文件中的 # 注释行也当作 literal 规则，
+正式执行前应先生成去掉 # 注释的临时规则文件。
+
 ## 修复方案（需人工选择）
 
 1. 从其他完整 clone / 备份 / 协作方仓库找回对象 4e744...；

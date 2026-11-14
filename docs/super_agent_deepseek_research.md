@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+217. 镜像graft修复验证成功：
+   - 对mirror2执行git replace --graft 0220 + filter-repo；
+   - 结果fsck rc=0，密钥历史匹配0，12分支保留；
+   - HEAD树与主仓库仅规则文件注释行不同（filter-repo把#注释当literal）；
+   - 主仓库未改写；
+   - Runbook改为先生成去注释临时规则文件；
+   - 后续主仓库修复需用户授权。
+
 216. 仓库完整性事件：
    - main历史commit 0220fc6b的parent 4e744839缺失；
    - origin按哈希fetch也未发送该对象；

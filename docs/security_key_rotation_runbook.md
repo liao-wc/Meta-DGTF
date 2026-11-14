@@ -75,11 +75,19 @@ git filter-repo --replace-text replacements.txt --force
 
 scripts/security_history_replacements.txt
 
-命令示例：
+命令示例（先去掉 # 注释，避免 filter-repo 把注释当 literal）：
 
-git filter-repo --replace-text scripts/security_history_replacements.txt --force
+Get-Content scripts/security_history_replacements.txt |
+  Where-Object { $_ -notmatch '^\s*#' -and $_.Trim() } |
+  Set-Content dgtf_memory/security_replacements_tmp.txt
 
-说明：filter-repo 当前未安装，需先由用户安装并授权。
+git filter-repo --replace-text dgtf_memory/security_replacements_tmp.txt --force
+
+若 main 历史缺失对象 4e744839，先按 docs/git_repo_integrity_20261115.md
+在镜像副本中做 graft + filter-repo 验证，主仓库操作需用户授权。
+
+说明：filter-repo 已安装但不在 PATH：
+C:\Users\<user>\AppData\Roaming\Python\Python313\Scripts\git-filter-repo.exe
 
 完成后：
 
