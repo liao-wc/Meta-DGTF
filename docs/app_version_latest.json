@@ -1,54 +1,54 @@
 {
  "ok": true,
- "version": "2.11.236",
+ "version": "2.11.237",
  "cache_tags": [
-  "2.11.236-orphan900"
+  "2.11.237-human-bind"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.11.236"
+   "detail": "2.11.237"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.11.236-orphan900']"
+   "detail": "['2.11.237-human-bind']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.11.236"
+   "detail": "2.11.237"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.11.236"
+   "detail": "2.11.237"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.11.236"
+   "detail": "2.11.237"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.11.236"
+   "detail": "2.11.237"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.11.236"
+   "detail": "2.11.237"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.11.236"
+   "detail": "2.11.237"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.11.236"
+   "detail": "2.11.237"
   }
  ]
 }

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.237"
+APP_VERSION = "2.11.238"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -21270,8 +21270,10 @@ class Handler(BaseHTTPRequestHandler):
             if not self._guard(mutate=True):
                 return
             _cb = self._read_json() or {}
+            _case_raw = _cb.get("case_id")
+            # case_id=0 是合法值；不能用 "0 or ''" 吞掉整数 0。
             return self._json(_cadf_blind_vote(
-                str(_cb.get("case_id") or ""),
+                str(_case_raw if _case_raw is not None else ""),
                 str(_cb.get("choice") or "")))
         if p == "/api/super_agent/experience/feedback":
             if not self._guard(mutate=True):

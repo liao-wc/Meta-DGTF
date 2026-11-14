@@ -16972,7 +16972,7 @@ async function cadfBlindVote(choice) {
     const r = await api('/api/super_agent/cadf/blind/vote', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({case_id: _cadfBlindCase, choice: choice})
+      body: JSON.stringify({case_id: String(_cadfBlindCase), choice: choice})
     });
     if (!r || !r.ok) throw new Error((r && r.error) || 'vote failed');
     await loadCadfBlind();
