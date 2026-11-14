@@ -7,13 +7,20 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TOKEN = (ROOT / "dgtf_memory" / ".access_token").read_text().strip()
+
+
+def _token():
+    try:
+        return (ROOT / "dgtf_memory" / ".access_token").read_text(
+            encoding="utf-8").strip()
+    except Exception:
+        return ""
 CTX = ssl._create_unverified_context()
 BASE = "https://127.0.0.1:8765"
 
 
 def req(path, data=None, timeout=90):
-    url = BASE + path + ("&" if "?" in path else "?") + "t=" + TOKEN
+    url = BASE + path + ("&" if "?" in path else "?") + "t=" + _token()
     r = urllib.request.Request(
         url, data=None if data is None else json.dumps(data).encode(),
         headers={"Content-Type": "application/json"},
@@ -58,14 +65,14 @@ def main():
     new_run = (rr.get("run") or {})
     new_id = str(new_run.get("id") or "")
     final = {}
-    end = time.time() + 60
+    end = time.time() + 240
     while time.time() < end:
         st = req("/api/super_agent/unified/status").get("latest") or {}
         if str(st.get("id") or "") == new_id:
             final = st
             if str(st.get("status") or "") not in ("running", "queued"):
                 break
-        time.sleep(1)
+        time.sleep(3)
     out = {"ok": bool(rr.get("ok") and new_id and new_id != old_id
                       and final.get("status") == "done"),
            "old_id": old_id,

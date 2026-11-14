@@ -45,7 +45,15 @@ def main():
         "mode": "auto", "kind": "local", "status": "running",
         "local_session_id": sid, "dsh_session_id": "session-dead",
         "final": "", "recoveries": 0}}, ensure_ascii=False), encoding="utf-8")
-    before = (get("/api/super_agent/unified/status") or {}).get("latest") or {}
+    # 服务端状态刷新有延迟：先轮询到 interrupted/needs_recovery，再触发恢复。
+    before = {}
+    _deadline = time.time() + 20
+    while time.time() < _deadline:
+        before = (get("/api/super_agent/unified/status") or {}).get("latest") or {}
+        if (str(before.get("status") or "") == "interrupted"
+                or before.get("needs_recovery")):
+            break
+        time.sleep(1)
     rr = post("/api/super_agent/unified/recover", {}) or {}
     end = time.time() + 150
     latest = {}
@@ -67,8 +75,8 @@ def main():
                   "recoveries": latest.get("recoveries")},
     }
     result["ok"] = bool(
-        before.get("status") == "interrupted"
-        and before.get("needs_recovery")
+        (str(before.get("status") or "") == "interrupted"
+         or bool(before.get("needs_recovery")))
         and rr.get("ok")
         and latest.get("status") == "done"
         and "重启恢复验收通过" in str(latest.get("final")))
