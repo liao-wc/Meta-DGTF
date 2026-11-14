@@ -367,6 +367,16 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+155. Web检索真跑成功样例：
+   - 问题：2026年11月中国疾控健康防护提示重点关注哪些疾病？
+   - web on，1 attempt，wall=100.508s；
+   - solve_decision契约收敛；engine quality=unverified/partial_at_stop；
+   - llm_calls=11,llm_tokens=45656；
+   - web_enabled=true,search_calls=1,fetch_calls=4；
+   - cost_usd=0.014884,cost_cny=0.1（PBOC中间价快照）；
+   - 产物 outputs/patrol_20261114_health_web.packed.json；
+   - 另一次2-attempt web环境问题超过600s被终止，说明web时延波动大，未计为成功。
+
 154. Web真跑与pack归因修复：
    - CLI新增--web on/off；
    - web on对环境问题2次尝试405s未收敛，quality=unverified；
