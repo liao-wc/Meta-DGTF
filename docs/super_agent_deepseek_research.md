@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+120. CADF盲评（30题，同模型盲判）：
+   - 新增 scripts/context_ab_blind_eval.py；
+   - 同一模型生成baseline/pruned答案，判官只看问题+参考答案+A/B顺序随机；
+   - 结果：baseline_avg=5.0, pruned_avg=5.0, ties=30, baseline_wins=0, pruned_wins=0；
+   - conclusion=cadf_blind_not_worse；
+   - 限制：判官仍是同一模型，不是人工盲评；人工盲评仍待用户/评审者完成。
+
 119. 全量33/33 PASS（2026-11-14）：
    - 全量结果：ok=true, passed=33, total=33；
    - 关键项：team 55.2s（3子会话）、team_aggregation 236.9s（3子会话/三角度）、
