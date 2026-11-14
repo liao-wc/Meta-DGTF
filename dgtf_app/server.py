@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.235"
+APP_VERSION = "2.11.236"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -7270,7 +7270,9 @@ def _super_agent_reconcile_orphan_local(latest: dict) -> dict:
     # 受理即返回后，“queued”阶段后台线程可能尚未提交本地任务；
     # 宽限必须覆盖启动窗口，否则会被误判为 worker 丢失并标记 interrupted。
     _st_now = str(latest.get("status") or "")
-    if age < 90 or (_st_now in ("queued", "running") and age < 300):
+    # 本地任务墙钟预算 1800s；orphan 宽限须与中断宽限一致为 900s，
+    # 否则长任务在 control.updated 未刷新时会被误判 worker 丢失。
+    if age < 90 or (_st_now in ("queued", "running") and age < 900):
         return {"latest": latest, "action": "", "problem": ""}
     if entry is not None:
         try:

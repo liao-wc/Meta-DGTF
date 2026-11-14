@@ -72,6 +72,12 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.236（2026-11-15，PATCH · orphan worker宽限900s）】· 引擎 V2.4.1
+【主题】长任务被误判worker丢失。
+【修改】
+  - orphan reconcile 300s→900s。
+【验证】local_run专项PASS。
+
 【App 2.11.235（2026-11-15，PATCH · 人工确认模态框）】· 引擎 V2.4.1
 【主题】人工确认与CADF布局冲突。
 【修改】
