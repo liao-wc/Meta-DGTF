@@ -34,7 +34,7 @@ def _wait_health(timeout=120):
     return False
 
 
-def req(path, data=None, timeout=90):
+def req(path, data=None, timeout=30):
     url = BASE + path + ("&" if "?" in path else "?") + "t=" + _token()
     r = urllib.request.Request(
         url, data=None if data is None else json.dumps(data).encode(),
@@ -68,7 +68,10 @@ def main():
     try:
         dup = {}
         id1 = ""
+        _dedupe_deadline = time.time() + 240
         for _attempt in range(6):
+            if time.time() > _dedupe_deadline:
+                break
             # App 重启窗口会 ConnectionReset：每次尝试单独兜底并退避重试。
             try:
                 _task = "请只回复：时间线去重验收"
@@ -90,10 +93,13 @@ def main():
                 dup = {"error": type(exc).__name__ + ": " + str(exc)[:120],
                        "attempt": _attempt + 1}
                 # 连接被拒/重置通常是 App 正在重启：先等健康再重试。
-                _wait_health(120)
+                _wait_health(60)
             time.sleep(5)
         # 等待首个任务收尾
+        _wait_end = time.time() + 45
         for _ in range(60):
+            if time.time() > _wait_end:
+                break
             st = req("/api/super_agent/unified/status").get("latest") or {}
             if str(st.get("id") or "") == id1 and str(st.get("status") or "") not in (
                     "running", "queued"):
