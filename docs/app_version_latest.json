@@ -1,54 +1,54 @@
 {
  "ok": true,
- "version": "2.11.207",
+ "version": "2.11.208",
  "cache_tags": [
-  "2.11.207-supervisor-token"
+  "2.11.208-load-tolerant"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.11.207"
+   "detail": "2.11.208"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.11.207-supervisor-token']"
+   "detail": "['2.11.208-load-tolerant']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.11.207"
+   "detail": "2.11.208"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.11.207"
+   "detail": "2.11.208"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.11.207"
+   "detail": "2.11.208"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.11.207"
+   "detail": "2.11.208"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.11.207"
+   "detail": "2.11.208"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.11.207"
+   "detail": "2.11.208"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.11.207"
+   "detail": "2.11.208"
   }
  ]
 }

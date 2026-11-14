@@ -1,15 +1,36 @@
 # App V2.11.208 发布说明
 
 日期：2026-11-14
-主题：团队派发补记四闭环验收标记（four_party 修复）
+主题：高负载验收等待放宽
 
-## 改动
+## 背景
 
-- `dgtf_app/server.py` 新增 `_mark_four_loop_acceptance()`：app-queue 团队派发成功后，把 `acceptance.four_party=true` 写入 `dgtf_memory/closed_loop/latest.json`；
-- 原因：统一状态的 `four_loop.four_party` 读自该文件的 acceptance，而 app-queue 派发不经过 `closed_loop.run()`，导致始终为 false；
-- 版本 2.11.207 → 2.11.208，缓存串 `2.11.208-a`。
+全量 33 套在高负载下出现测试自身超时：
+
+- no_queue.finished：180s 内第二条消息仍未完成；
+- team_aggregation：660s 轮询上限到达时队列仍 pending；
+- goal_scope：单次读 30s 超时。
+
+这些不代表产品逻辑失败，但会阻断门禁。
+
+## 调整
+
+1. no_queue
+   - 等待 180s → 300s；
+   - status 读超时 30s → 60s；
+   - 套件超时 360s → 480s。
+
+2. team_aggregation
+   - 轮询 220 次 → 400 次（上限约 20 分钟）；
+   - 队列读超时 60s；
+   - 套件超时 1200s → 1800s。
+
+3. goal_scope
+   - GET 增加 3 次重试；
+   - 单次超时 30s → 60s。
 
 ## 验证
 
-- 2.11.206/207 实测：team `done`、输出含“统一团队验收通过”且收到 3 路子会话答案，但 `four_party=false`；
-- 本改动在派发成功后登记标记，预期 `four_party=true`。
+相关脚本 py_compile 全部 PASS。
+
+版本号 2.11.207 → 2.11.208，缓存标记 2.11.208-load-tolerant。

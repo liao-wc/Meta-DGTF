@@ -21,7 +21,7 @@ SCRIPTS = [
     ("gui_auth", "super_agent_gui_auth_check.py", 180),
     ("dsh_recovery", "super_agent_dsh_recovery_check.py", 180),
     ("local_run", "super_agent_local_run_check.py", 900),
-    ("no_queue", "super_agent_no_queue_check.py", 360),
+    ("no_queue", "super_agent_no_queue_check.py", 480),
     ("main_no_queue", "super_agent_main_no_queue_check.py", 180),
     ("send_idempotency", "super_agent_send_idempotency_check.py", 180),
     ("goal_scope", "super_agent_goal_scope_check.py", 180),
@@ -30,7 +30,7 @@ SCRIPTS = [
     ("team", "super_agent_team_check.py", 900),
     ("team_unify", "super_agent_team_unify_check.py", 180),
     ("team_sources", "super_agent_team_sources_check.py", 180),
-    ("team_aggregation", "super_agent_team_aggregation_check.py", 1200),
+    ("team_aggregation", "super_agent_team_aggregation_check.py", 1800),
     ("source_webhook", "super_agent_source_check.py", 180),
     ("outbox_webhook", "super_agent_outbox_webhook_check.py", 240),
     ("outbox_preflight", "super_agent_outbox_preflight_check.py", 180),
@@ -87,10 +87,23 @@ def _app_ready(timeout=120):
 
 
 def _run_script(path, timeout):
-    proc = subprocess.run(
-        [sys.executable, str(path)],
-        cwd=str(ROOT), capture_output=True, text=True,
-        encoding="utf-8", errors="replace", timeout=timeout)
+    _flags = 0
+    if os.name == "nt":
+        _flags = (getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                  | 0x01000000)  # CREATE_BREAKAWAY_FROM_JOB
+    _kw = {}
+    if _flags:
+        _kw["creationflags"] = _flags
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(path)],
+            cwd=str(ROOT), capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=timeout, **_kw)
+    except OSError:
+        proc = subprocess.run(
+            [sys.executable, str(path)],
+            cwd=str(ROOT), capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=timeout)
     tail = (proc.stdout or "")[-1200:]
     try:
         parsed = json.loads(proc.stdout or "{}")

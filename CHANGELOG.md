@@ -40,6 +40,14 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.208（2026-11-14，PATCH · 高负载验收等待放宽）】· 引擎 V2.4.1
+【主题】no_queue/team_agg/goal_scope高负载超时。
+【修改】
+  - no_queue等待300s，套件480s；
+  - team_agg轮询400次，套件1800s；
+  - goal_scope 3次重试。
+【验证】相关脚本py_compile PASS。
+
 【App 2.11.207（2026-11-14，PATCH · App监督器token参数修复）】· 引擎 V2.4.1
 【主题】token以'-'开头导致监督器启动App失败，team中途不可用。
 【修改】

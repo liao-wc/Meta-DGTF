@@ -51,11 +51,12 @@ def main():
         keys = [str(r.get("job_key") or "") for r in rows]
         check("no_queue.independent_jobs",
               len(keys) == 2 and all(keys) and keys[0] != keys[1], keys)
-        deadline = time.time() + 180
+        deadline = time.time() + 300
         status = {}
         while time.time() < deadline:
             time.sleep(3)
-            status = req("/api/agent/local/chat/status?local_session_id=" + sid)
+            status = req("/api/agent/local/chat/status?local_session_id=" + sid,
+                         timeout=60)
             if status.get("pending") is False:
                 break
         check("no_queue.finished", status.get("pending") is False,

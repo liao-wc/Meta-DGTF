@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+116. 高负载验收等待放宽：
+   - no_queue等待180→300s，status读超时30→60s，套件超时360→480s；
+   - team_aggregation轮询220→400次，队列读超时90→60s?（实际request timeout=60），套件超时1200→1800s；
+   - goal_scope GET增加3次重试，默认超时30→60s；
+   - 目的：App/DSH高负载时避免测试自身先超时而不是产品失败。
+
 115. 监督器token参数修复：
    - 启动App时不再传 --token=<token> argv；
    - token 可能以 '-' 开头导致 argparse 误判，监督器反复启动失败；

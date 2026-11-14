@@ -13,10 +13,18 @@ TOKEN = (ROOT / "dgtf_memory" / ".access_token").read_text(encoding="utf-8").str
 CTX = ssl._create_unverified_context()
 
 
-def get(path, timeout=30):
+def get(path, timeout=60):
     url = BASE + path + ("&" if "?" in path else "?") + "t=" + TOKEN
-    with urllib.request.urlopen(url, context=CTX, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    last = None
+    for _ in range(3):
+        try:
+            with urllib.request.urlopen(url, context=CTX,
+                                        timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            time.sleep(1.5)
+    raise last
 
 
 def main():

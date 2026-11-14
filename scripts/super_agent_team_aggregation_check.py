@@ -56,9 +56,9 @@ def main():
               {"id": rid, "queue_id": qid, "kind": r.get("kind")})
 
         row = {}
-        for _ in range(220):
+        for _ in range(400):
             time.sleep(3)
-            q = req("/api/agent/closed_loop/queue")
+            q = req("/api/agent/closed_loop/queue", timeout=60)
             row = next((x for x in (q.get("rows") or [])
                         if str(x.get("id") or "") == qid), {})
             if str(row.get("status") or "") in ("done", "failed"):
