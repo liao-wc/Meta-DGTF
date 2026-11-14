@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+206. 人工确认模态框与CADF稳定性（2.11.235）：
+   - 2.11.234的独立区域仍挤占CADF高度；
+   - 2.11.235改为CADF头部按钮+固定模态框，CADF保持首屏可见；
+   - Selenium：CADF visible=true，modal display=flex，六项文本存在；
+   - cadf_blind_ui_check连续3次PASS，自动化票回滚为0；
+   - 修复CADF测试等待_cadfBlindCase就绪；
+   - full34在2.11.234曾33/34（cadf case未就绪），2.11.235待复验。
+
 205. 人工确认面板可见性修复（2.11.234）：
    - 面板移到CADF之前，避免被固定高度/滚动区域裁剪；
    - Selenium：displayed=true，rect1368x468；
