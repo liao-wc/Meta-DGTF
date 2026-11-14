@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+130. App高优先级：
+   - 全量负载下App ping/HTTPS可被拖到超时（负载停止后自行恢复，非永久hung）；
+   - 手动将App进程PriorityClass设为High；
+   - 监督器_start_app启动后也设置High；
+   - 降低高负载下健康检查/API超时概率；全量34仍需复跑。
+
 129. 监督器单例加固：
    - 观察到多个supervisor并存，busy_ticks互相重置，hung App长期不被kill；
    - _acquire_lock增加127.0.0.1:8766独占监听作为进程级单例；

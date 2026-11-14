@@ -146,6 +146,15 @@ def _start_app():
         # 某些 Job 禁止 breakaway：退化为普通隐藏启动。
         proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=out, stderr=err,
                                 creationflags=flags)
+    # 高负载下 App 需要优先响应健康检查/API，避免被验收/本地任务拖到超时。
+    try:
+        subprocess.run(
+            ["powershell", "-NoProfile", "-NonInteractive", "-Command",
+             "(Get-Process -Id %d).PriorityClass='High'" % proc.pid],
+            capture_output=True, timeout=10,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except Exception:
+        pass
     return proc.pid
 
 

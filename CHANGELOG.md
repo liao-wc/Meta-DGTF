@@ -40,6 +40,13 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.217（2026-11-14，PATCH · App高优先级）】· 引擎 V2.4.1
+【主题】全量负载拖慢App健康/API。
+【修改】
+  - 监督器启动后设PriorityClass=High；
+  - 手动验证High。
+【验证】PriorityClass=High；全量34待复跑。
+
 【App 2.11.216（2026-11-14，PATCH · 监督器单例加固）】· 引擎 V2.4.1
 【主题】多个supervisor并存导致hung App不被kill。
 【修改】
