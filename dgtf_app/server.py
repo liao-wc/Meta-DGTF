@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.231"
+APP_VERSION = "2.11.232"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -9630,7 +9630,7 @@ def _agent_local_chat_status(local_session_id: str,
         if not _active:
             # 宽限窗口：worker 刚注册/刚切换时可能短暂不在 _LOCAL_CHAT_JOBS 里，
             # 直接判中断会把正常任务误标。与任务预算对齐（max_wall_seconds=300s），
-            # 超过 300s 才认定真的丢失。
+            # 宽限 900s：本地任务墙钟预算 1800s，重负载下 300s 会误判中断。
             _started = 0.0
             try:
                 from agent_console import _entry_ts_resolve  # noqa: F401
@@ -9639,7 +9639,7 @@ def _agent_local_chat_status(local_session_id: str,
             try:
                 import time as _t_grace
                 _started = float(entry.get("ts") or 0)
-                if _started and (_t_grace.time() - _started) < 300:
+                if _started and (_t_grace.time() - _started) < 900:
                     return {"ok": True, "local_session_id": sid,
                             "status": "running", "entry": entry,
                             "pending": True, "grace": True}
