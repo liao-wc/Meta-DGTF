@@ -7453,24 +7453,9 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
         with _LOCAL_CHAT_JOBS_LOCK:
             _aj = len(_LOCAL_CHAT_JOBS)
             _aq = sum(len(v or []) for v in _LOCAL_CHAT_QUEUE.values())
-        _running_hist = [x for x in (_jobs or [])
-                         if str(x.get("status") or "") == "running"]
         _in_use = max(0, int(_LOCAL_CHAT_MAX_CONCURRENT) - int(
             getattr(_LOCAL_CHAT_SLOTS, "_value", _LOCAL_CHAT_MAX_CONCURRENT)))
-        if _aq == 0 and _aj > 0 and not _running_hist:
-            with _LOCAL_CHAT_JOBS_LOCK:
-                _cleared = len(_LOCAL_CHAT_JOBS)
-                _LOCAL_CHAT_JOBS.clear()
-                _LOCAL_CHAT_TICKETS.clear()
-                _LOCAL_CHAT_JOB_LOCAL.clear()
-                _LOCAL_CHAT_JOB_DSH.clear()
-                _LOCAL_CHAT_QUEUE.clear()
-            _local_chat_jobs_save()
-            _LOCAL_CHAT_SLOTS = __import__("threading").BoundedSemaphore(
-                _LOCAL_CHAT_MAX_CONCURRENT)
-            actions.append("local_stale_jobs_cleared:%d" % _cleared)
-            problems.append("local_stale_jobs")
-        elif _aj == 0 and _aq == 0 and _in_use > 0:
+        if _aj == 0 and _aq == 0 and _in_use > 0:
             _LOCAL_CHAT_SLOTS = __import__("threading").BoundedSemaphore(
                 _LOCAL_CHAT_MAX_CONCURRENT)
             actions.append("local_slots_reset:%d" % _in_use)

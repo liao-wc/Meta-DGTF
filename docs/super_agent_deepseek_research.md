@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+140. local_run worker丢失根因修复：
+   - submit trace显示isolation prepare固定15s超时；
+   - local_run验收前显式关闭worker_isolation；
+   - watchdog激进清理“无running历史”的job键会误删正在准备的本地任务，已移除；
+   - local_run专项PASS；
+   - 全量14套最终复跑中。
+
 139. local_run取消/idle根因修复：
    - local_submit_trace显示_worker_isolation_prepare固定15s超时；
    - 原因是worktree套件全局打开隔离且未恢复，local_run也走隔离准备→fail-closed；
