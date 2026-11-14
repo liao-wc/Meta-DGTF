@@ -124,6 +124,8 @@ def main():
     ap.add_argument("--wait-idle", action="store_true",
                     help="wait until App local jobs/queue are idle")
     ap.add_argument("--idle-limit", type=float, default=120.0)
+    ap.add_argument("--retries", type=int, default=1,
+                    help="retry a failed suite once (transient races)")
     args = ap.parse_args()
     if not _acquire():
         print("another sharded/full check owns the lock")
@@ -152,13 +154,20 @@ def main():
                 script, timeout = meta[name]
                 path = ROOT / "scripts" / script
                 t0 = time.time()
-                try:
-                    proc, tail, ok = fc._run_script(path, float(timeout))
-                    rc = int(getattr(proc, "returncode", -1))
-                    err = "" if ok else ("rc=%s" % rc)
-                except Exception as exc:  # noqa: BLE001
-                    ok, err, tail = False, type(exc).__name__ + ": " + str(exc)[:200], ""
+                attempts = 0
+                while True:
+                    attempts += 1
+                    try:
+                        proc, tail, ok = fc._run_script(path, float(timeout))
+                        rc = int(getattr(proc, "returncode", -1))
+                        err = "" if ok else ("rc=%s" % rc)
+                    except Exception as exc:  # noqa: BLE001
+                        ok, err, tail = False, type(exc).__name__ + ": " + str(exc)[:200], ""
+                    if ok or attempts > max(0, args.retries):
+                        break
+                    print("RETRY " + name + " after: " + (err or "failed"))
                 row = {"name": name, "ok": bool(ok),
+                       "attempts": attempts,
                        "elapsed_s": round(time.time() - t0, 1),
                        "error": err, "tail": (tail or "")[-500:]}
                 rows.append(row)

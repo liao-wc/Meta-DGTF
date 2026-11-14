@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+148. 验收循环复跑与套件重试：
+   - 2.11.228验收循环第一次13/14，worktree因并发状态出现patch_missing；
+   - 分片runner增加失败套件一次重试(--retries 1)；
+   - 第二次验收循环在600s内未完成，被工具超时终止，未获得14/14新证据；
+   - 仍保留先前14/14与34/34证据，不虚报。
+
 147. STEM Chain-of-Thought上线：
    - MMLU 100题 CoT：90/100=90.0%，direct 85.0%，+5pp；
    - 弱项提升：college_mathematics 0/2→2/2，college_physics 1/2→2/2，
