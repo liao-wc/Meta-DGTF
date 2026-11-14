@@ -1,0 +1,403 @@
+{
+ "schema": "dgtf.mmlu_strategy_eval.v1",
+ "ts": 1794668264.290166,
+ "model": "deepseek-chat",
+ "strategy": "sc3",
+ "max_tokens": 512,
+ "cases": 30,
+ "passed": 29,
+ "accuracy": 0.967,
+ "elapsed_s": 116.0,
+ "results": [
+  {
+   "subject": "abstract_algebra",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " = 2**: \\(x^2 + 2\\).  \n  x=0 → 2 ≠ 0  \n  x=1 → 1+2=3 ≡ 0 → root at x=1. Reducible. Not a field.\n\n---\n\n**Step 3: Conclusion**  \nOnly c = 1 works.\n\n---\n\nAnswer: B"
+  },
+  {
+   "subject": "anatomy",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "The lesser horn and upper part of the body arise from the second arch, while the greater horn and lower part of the body arise from the third arch.  \n\nAnswer: D"
+  },
+  {
+   "subject": "astronomy",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "elerate it depends only on mass (F = ma). Gravity differences on Mars affect weight, not mass, so acceleration from a given push would be the same.  \n\nAnswer: D"
+  },
+  {
+   "subject": "business_ethics",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "s possess significant power and therefore responsibility.\n3. **Mutual dependence** – business and society are interdependent.\n\nThat matches option D.\n\nAnswer: D"
+  },
+  {
+   "subject": "clinical_knowledge",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ATP is the direct energy source for all muscle contraction.  \nAnswer: A"
+  },
+  {
+   "subject": "college_biology",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " with a dorsal heart. They are extremely successful and diverse, and they do have paired, jointed appendages. Therefore, the accurate statement is B.\n\nAnswer: B"
+  },
+  {
+   "subject": "college_chemistry",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "the lanthanide contraction, not increase. This statement is false.\n\nThe question asks for the statement that is NOT true, so the correct choice is D.\n\nAnswer: D"
+  },
+  {
+   "subject": "college_computer_science",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " This is exactly (a + b)*(c + d) because it's union of strings ending in c or d after any a/b sequence. Yes, equivalent.\n\nSo the correct choice is D.\n\nAnswer: D"
+  },
+  {
+   "subject": "college_mathematics",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ST(p(x)) = p(x) + x p'(x) \\)  \n\\( TS(p(x)) = x p'(x) \\)\n\nThus \\( ST - TS = p(x) \\), which is the identity map on \\( V \\).\n\nThat matches option D.\n\n**Answer: D**"
+  },
+  {
+   "subject": "college_medicine",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "esence of insulin. Hexokinase phosphorylates glucose after it enters, and monocarboxylic acid transporters handle things like lactate, not glucose.  \n\nAnswer: A"
+  },
+  {
+   "subject": "college_physics",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "text{cm} \\), we get:  \n\n\\[\nf_o = 100 - 20 = 80 \\ \\text{cm}\n\\]  \n\nAngular magnification \\( M \\) is:  \n\n\\[\nM = \\frac{f_o}{f_e} = \\frac{80}{20} = 4\n\\]  \n\nAnswer: A"
+  },
+  {
+   "subject": "computer_security",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "SHA-1 produces a 160-bit hash value.  \nAnswer: A"
+  },
+  {
+   "subject": "conceptual_physics",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " to Einstein’s equation \\(E=mc^2\\). Therefore, the combined mass of the fission products is slightly less than the original mass of the uranium atom.\n\nAnswer: A"
+  },
+  {
+   "subject": "econometrics",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ess, the characteristic roots lie outside the unit circle, meaning the effect of a shock diminishes over time. Therefore, shocks eventually die away.\n\nAnswer: A"
+  },
+  {
+   "subject": "electrical_engineering",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": ", R=0 → set (allowed)  \n- S=1, R=1 → both outputs go to 0, which violates the complementary output requirement and is considered invalid/not allowed.\n\nAnswer: D"
+  },
+  {
+   "subject": "elementary_mathematics",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "The number is 145,826.  \nThe digit 5 is in the thousands place.  \nSo its value is 5 thousands.  \n\nAnswer: A"
+  },
+  {
+   "subject": "formal_logic",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "her a person or doesn't drive on Mars,\" which is too weak.\nC) (∀x)(Px ⊃ ~Dx) — Correct translation.\nD) ~Dp — Says a specific p doesn't drive on Mars.\n\nAnswer: C"
+  },
+  {
+   "subject": "global_facts",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ssimistic about the future of their nation or the world. This is a well-documented finding in psychology and survey research (e.g., optimism bias).  \n\nAnswer: B"
+  },
+  {
+   "subject": "high_school_biology",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ms, potentially creating recombinant DNA.  \n- Translation is the process of synthesizing proteins from mRNA and does not involve DNA recombination.  \n\nAnswer: A"
+  },
+  {
+   "subject": "high_school_chemistry",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "ous acid itself.  \n- SO₂ is sulfur dioxide, which dissolves in water to form sulfurous acid — it is the anhydride of H₂SO₃.  \n- Al(NO₃)₃ is a salt.  \n\nAnswer: C"
+  },
+  {
+   "subject": "high_school_computer_science",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "n and automation, a classic IoT example.  \n- Option D: Watch monitors heart rate — may not require internet connectivity.  \n\nThe best example is C.  \n\nAnswer: C"
+  },
+  {
+   "subject": "high_school_european_history",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "alances for government to avoid abuses of power.  \nThat idea is most associated with **Baron Montesquieu**, who advocated the separation of powers.  \n\nAnswer: B"
+  },
+  {
+   "subject": "high_school_geography",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "The rate of natural increase is calculated as the crude birth rate minus the crude death rate.  \nThat matches option A.\n\nAnswer: A"
+  },
+  {
+   "subject": "high_school_government_and_politics",
+   "answer": "A",
+   "pred": "A",
+   "samples": [
+    "A",
+    "A",
+    "A"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "rms, which leads to ongoing debate and uncertainty about their limits.  \nThe other options are either factually incorrect or not the primary cause.  \n\nAnswer: A"
+  },
+  {
+   "subject": "high_school_macroeconomics",
+   "answer": "C",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": false,
+   "reply": " service produced by a foreign country and consumed in the U.S., so it counts as an import, not part of U.S. GDP.\n\nThus, the one *not* included is D.\n\nAnswer: D"
+  },
+  {
+   "subject": "high_school_mathematics",
+   "answer": "B",
+   "pred": "B",
+   "samples": [
+    "B",
+    "B",
+    "B"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "nning (t=0) and the end (t=420), the times they blink together are at 0, 30, 60, …, 420 seconds.  \n\nNumber of times = (420 ÷ 30) + 1 = 14 + 1 = 15.  \n\nAnswer: B"
+  },
+  {
+   "subject": "high_school_microeconomics",
+   "answer": "C",
+   "pred": "C",
+   "samples": [
+    "C",
+    "C",
+    "C"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "(\"output effect exceeds substitution effect\") would actually mean less demand overall—so this is not clearly an increase.\n\nThe clear choice is **C**.\n\nAnswer: C"
+  },
+  {
+   "subject": "high_school_physics",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "al torque (e.g., a couple).  \nZero net external torque (III) is the direct condition for angular momentum conservation.  \n\nThus, only III is correct.\n\nAnswer: D"
+  },
+  {
+   "subject": "high_school_psychology",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": "The belief that one's own attitudes and behavior play a central role in what happens is the definition of an internal locus of control.  \nAnswer: D"
+  },
+  {
+   "subject": "high_school_statistics",
+   "answer": "D",
+   "pred": "D",
+   "samples": [
+    "D",
+    "D",
+    "D"
+   ],
+   "sample_agreement": 1.0,
+   "ok": true,
+   "reply": " line when z-scores for the y-variable are plotted against z-scores for the x-variable.  \n- Yes, in standardized variables, the slope equals r. True.\n\nAnswer: D"
+  }
+ ]
+}

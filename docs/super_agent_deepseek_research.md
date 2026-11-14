@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+165. STEM自洽SC3实验：
+   - 同一30题：direct 23/30=76.7%，CoT 28/30=93.3%，SC3 29/30=96.7%；
+   - SC3三样本平均一致率1.0，说明增益主要来自CoT，自洽边际+3.4pp；
+   - 耗时116s/30题，成本约3倍CoT；
+   - 暂不默认集成，列为高价值任务可选策略；
+   - 证据 docs/super_agent_reasoning_sc3_30.json。
+
 164. 生产SLO快照：
    - 新增scripts/production_slo_report.py；
    - 输出docs/production_slo_latest.md/json；
