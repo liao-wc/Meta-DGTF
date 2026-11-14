@@ -45,7 +45,8 @@ def main():
             latest = (req("/api/super_agent/unified/status?run_id=" + rid)
                       .get("latest") or {})
             if str(latest.get("id") or "") == rid:
-                if latest.get("status") not in ("running", "queued"):
+                if latest.get("status") not in ("running", "queued", "idle",
+                                                "starting", ""):
                     break
         return {"marker": marker, "id": rid,
                 "status": latest.get("status"),
