@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+138. 磁盘耗尽与worktree清理：
+   - local_run出现"No space on disk"；D盘仅0.67GB可用；
+   - super_agent_workers占用191GB/190万文件，单worktree约1.1GB；
+   - 新增 scripts/cleanup_old_worktrees.py，仅删除worker/worktree副本；
+   - 实测释放到35GB，清理42个旧worktree并git worktree prune；
+   - local_run仍出现“已受理，准备执行”后idle，worker未推进，待继续。
+
 137. 本地任务隔离硬化：
    - 本地对话绑定改为 allow_main=False，DSH建会话失败不再回退主会话；
    - session/create 重试2次、timeout30s，full-access timeout15s；

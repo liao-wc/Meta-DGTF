@@ -35,9 +35,11 @@ def main():
 
     try:
         t0 = time.time()
+        _run_sid = "local-run-check-" + str(int(time.time() * 1000))
         run = req("/api/super_agent/unified/run", method="POST",
                   data={"task": "请只读检查并只回复：本地验收通过",
-                        "mode": "local", "force": True})
+                        "mode": "local", "force": True,
+                        "local_session_id": _run_sid})
         r = run.get("run") or {}
         rid = str(r.get("id") or "")
         wdir = str(r.get("worker_dir") or "")
@@ -81,7 +83,8 @@ def main():
         # 第二个本地任务：验证 latest 与历史条目按 ticket 隔离，不互相覆盖。
         run2 = req("/api/super_agent/unified/run", method="POST",
                    data={"task": "请执行命令：Write-Output 'multi-task-ok'，并返回输出。",
-                         "mode": "local", "force": True})
+                         "mode": "local", "force": True,
+                         "local_session_id": _run_sid})
         r2 = run2.get("run") or {}
         rid2 = str(r2.get("id") or "")
         latest2 = r2
