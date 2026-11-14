@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+141. silent14 14/14 PASS（20261114_194419）：
+   - 单分片，elapsed 279.5s（<5分钟）；
+   - ui_contract/router/coordinator/session_permissions/llm_key/runtime/browser/gui_auth/local_run/no_queue/main_no_queue/send_idempotency/goal_scope/worktree全部PASS；
+   - local_run 197.2s；
+   - 证据 docs/acceptance_shards/latest.json；
+   - 根因修复：关闭陈旧worktree隔离、移除激进本地job清理、local status不再被idle覆盖。
+
 140. local_run worker丢失根因修复：
    - submit trace显示isolation prepare固定15s超时；
    - local_run验收前显式关闭worker_isolation；
