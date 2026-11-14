@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+168. MMLU dev全集CoT对比：
+   - direct：239/285=83.9%；
+   - CoT：260/285=91.2%，elapsed=377.4s；
+   - 全量dev集提升+7.3pp；
+   - 与App已集成的STEM自动CoT提示一致；
+   - 证据 docs/super_agent_reasoning_cot_285.json。
+
 167. MMLU dev全集评测：
    - 每学科dev仅5题，57学科共285题；
    - limit=500实际运行285/285，即完整dev集；
