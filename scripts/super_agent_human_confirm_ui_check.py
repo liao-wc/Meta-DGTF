@@ -67,9 +67,15 @@ def main():
         cb = WebDriverWait(d, 10).until(
             EC.presence_of_element_located(
                 (By.CSS_SELECTOR, "#sa-human-confirm-box input[data-hc-key]")))
+        # 等待整轮渲染结束（统计文本更新且保存按钮出现），避免点击后被重绘覆盖。
+        WebDriverWait(d, 10).until(lambda x: "已确认" in (
+            x.find_element(By.ID, "sa-human-confirm-stats").text or ""))
+        save = WebDriverWait(d, 10).until(
+            EC.presence_of_element_located(
+                (By.XPATH,
+                 "//div[@id='sa-human-confirm-box']//button"
+                 "[contains(text(),'保存')]")))
         d.execute_script("arguments[0].click()", cb)
-        save = next(b for b in box.find_elements(By.CSS_SELECTOR, "button")
-                    if "保存" in (b.text or ""))
         d.execute_script("arguments[0].click()", save)
         saved = False
         for _ in range(20):
