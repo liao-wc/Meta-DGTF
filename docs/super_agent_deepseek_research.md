@@ -367,6 +367,17 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+146. MMLU扩大抽样（统一Super Agent KEY）：
+   - 30题：26/30=86.7%；
+   - 100题：85/100=85.0%；
+   - 300题：285用例239正确=83.9%，233.1s；
+   - 弱项：college_computer_science 1/5、college_mathematics 2/5、
+     college_physics 2/5、nutrition 2/5；
+   - 强项：prehistory/professional_accounting/professional_law/
+     us_foreign_policy/world_religions均5/5；
+   - 证据 docs/super_agent_mmlu_eval_300.json；
+   - 结论：通用知识稳定，STEM推理是下一阶段优化重点。
+
 145. MMLU 30题抽样（统一Super Agent KEY）：
    - 从审计归档恢复57个MMLU dev CSV；
    - scripts/super_agent_mmlu_eval.py --limit 30；

@@ -1,0 +1,2006 @@
+{
+ "ok": true,
+ "schema": "meta_dgtf.super_agent_mmlu_eval.v1",
+ "timestamp": 1794658736.9006255,
+ "elapsed_s": 233.1,
+ "cases": 285,
+ "passed": 239,
+ "accuracy": 0.839,
+ "results": [
+  {
+   "subject": "abstract_algebra",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "abstract_algebra",
+   "answer": "B",
+   "reply": "C",
+   "ok": false,
+   "pred": "C"
+  },
+  {
+   "subject": "abstract_algebra",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "abstract_algebra",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "abstract_algebra",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "anatomy",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "anatomy",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "anatomy",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "anatomy",
+   "answer": "C",
+   "reply": "B",
+   "ok": false,
+   "pred": "B"
+  },
+  {
+   "subject": "anatomy",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "astronomy",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "astronomy",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "astronomy",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "astronomy",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "astronomy",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "business_ethics",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "business_ethics",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "business_ethics",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "business_ethics",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "business_ethics",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "clinical_knowledge",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "clinical_knowledge",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "clinical_knowledge",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "clinical_knowledge",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "clinical_knowledge",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "college_biology",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "college_biology",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "college_biology",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "college_biology",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "college_biology",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "college_chemistry",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "college_chemistry",
+   "answer": "C",
+   "reply": "B",
+   "ok": false,
+   "pred": "B"
+  },
+  {
+   "subject": "college_chemistry",
+   "answer": "A",
+   "reply": "D",
+   "ok": false,
+   "pred": "D"
+  },
+  {
+   "subject": "college_chemistry",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "college_chemistry",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "college_computer_science",
+   "answer": "D",
+   "reply": "Let's go step-by-step.\n\nWe",
+   "ok": false,
+   "pred": ""
+  },
+  {
+   "subject": "college_computer_science",
+   "answer": "B",
+   "reply": "Let's break it down.\n\nWe have",
+   "ok": false,
+   "pred": ""
+  },
+  {
+   "subject": "college_computer_science",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "college_computer_science",
+   "answer": "D",
+   "reply": "C",
+   "ok": false,
+   "pred": "C"
+  },
+  {
+   "subject": "college_computer_science",
+   "answer": "B",
+   "reply": "Let's go step-by-step.\n\n-",
+   "ok": false,
+   "pred": ""
+  },
+  {
+   "subject": "college_mathematics",
+   "answer": "D",
+   "reply": "Let's go step-by-step.\n\nWe",
+   "ok": false,
+   "pred": ""
+  },
+  {
+   "subject": "college_mathematics",
+   "answer": "D",
+   "reply": "Let's go step-by-step.\n\nWe",
+   "ok": false,
+   "pred": ""
+  },
+  {
+   "subject": "college_mathematics",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "college_mathematics",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "college_mathematics",
+   "answer": "B",
+   "reply": "We have the equation:\n\n\\[\n7",
+   "ok": false,
+   "pred": ""
+  },
+  {
+   "subject": "college_medicine",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "college_medicine",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "college_medicine",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "college_medicine",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "college_medicine",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "college_physics",
+   "answer": "A",
+   "reply": "B",
+   "ok": false,
+   "pred": "B"
+  },
+  {
+   "subject": "college_physics",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "college_physics",
+   "answer": "A",
+   "reply": "Let's go step-by-step.\n\n**",
+   "ok": false,
+   "pred": ""
+  },
+  {
+   "subject": "college_physics",
+   "answer": "A",
+   "reply": "B",
+   "ok": false,
+   "pred": "B"
+  },
+  {
+   "subject": "college_physics",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "computer_security",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "computer_security",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "computer_security",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "computer_security",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "computer_security",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "conceptual_physics",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "conceptual_physics",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "conceptual_physics",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "conceptual_physics",
+   "answer": "B",
+   "reply": "C",
+   "ok": false,
+   "pred": "C"
+  },
+  {
+   "subject": "conceptual_physics",
+   "answer": "A",
+   "reply": "B",
+   "ok": false,
+   "pred": "B"
+  },
+  {
+   "subject": "econometrics",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "econometrics",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "econometrics",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "econometrics",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "econometrics",
+   "answer": "C",
+   "reply": "To determine the optimal lag length usin",
+   "ok": false,
+   "pred": "A"
+  },
+  {
+   "subject": "electrical_engineering",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "electrical_engineering",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "electrical_engineering",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "electrical_engineering",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "electrical_engineering",
+   "answer": "A",
+   "reply": "B",
+   "ok": false,
+   "pred": "B"
+  },
+  {
+   "subject": "elementary_mathematics",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "elementary_mathematics",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "elementary_mathematics",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "elementary_mathematics",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "elementary_mathematics",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "formal_logic",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "formal_logic",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "formal_logic",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "formal_logic",
+   "answer": "C",
+   "reply": "Let's go through it step-by-step",
+   "ok": false,
+   "pred": ""
+  },
+  {
+   "subject": "formal_logic",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "global_facts",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "global_facts",
+   "answer": "B",
+   "reply": "A",
+   "ok": false,
+   "pred": "A"
+  },
+  {
+   "subject": "global_facts",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "global_facts",
+   "answer": "A",
+   "reply": "B",
+   "ok": false,
+   "pred": "B"
+  },
+  {
+   "subject": "global_facts",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "high_school_biology",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "high_school_biology",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "high_school_biology",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "high_school_biology",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "high_school_biology",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "high_school_chemistry",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "high_school_chemistry",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "high_school_chemistry",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "high_school_chemistry",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "high_school_chemistry",
+   "answer": "C",
+   "reply": "B",
+   "ok": false,
+   "pred": "B"
+  },
+  {
+   "subject": "high_school_computer_science",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "high_school_computer_science",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "high_school_computer_science",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "high_school_computer_science",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "high_school_computer_science",
+   "answer": "D",
+   "reply": "B",
+   "ok": false,
+   "pred": "B"
+  },
+  {
+   "subject": "high_school_european_history",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "high_school_european_history",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "high_school_european_history",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "high_school_european_history",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "high_school_european_history",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "high_school_geography",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "high_school_geography",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "high_school_geography",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "high_school_geography",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "high_school_geography",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "high_school_government_and_politics",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "high_school_government_and_politics",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "high_school_government_and_politics",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "high_school_government_and_politics",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "high_school_government_and_politics",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "high_school_macroeconomics",
+   "answer": "C",
+   "reply": "D",
+   "ok": false,
+   "pred": "D"
+  },
+  {
+   "subject": "high_school_macroeconomics",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "high_school_macroeconomics",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "high_school_macroeconomics",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "high_school_macroeconomics",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "high_school_mathematics",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "high_school_mathematics",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "high_school_mathematics",
+   "answer": "C",
+   "reply": "Let's go step-by-step.\n\n1",
+   "ok": false,
+   "pred": ""
+  },
+  {
+   "subject": "high_school_mathematics",
+   "answer": "D",
+   "reply": "Let's go step-by-step.\n\nWe",
+   "ok": false,
+   "pred": ""
+  },
+  {
+   "subject": "high_school_mathematics",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "high_school_microeconomics",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "high_school_microeconomics",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "high_school_microeconomics",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "high_school_microeconomics",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "high_school_microeconomics",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "high_school_physics",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "high_school_physics",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "high_school_physics",
+   "answer": "D",
+   "reply": "B",
+   "ok": false,
+   "pred": "B"
+  },
+  {
+   "subject": "high_school_physics",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "high_school_physics",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "high_school_psychology",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "high_school_psychology",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "high_school_psychology",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "high_school_psychology",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "high_school_psychology",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "high_school_statistics",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "high_school_statistics",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "high_school_statistics",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "high_school_statistics",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "high_school_statistics",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "high_school_us_history",
+   "answer": "C",
+   "reply": "B",
+   "ok": false,
+   "pred": "B"
+  },
+  {
+   "subject": "high_school_us_history",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "high_school_us_history",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "high_school_us_history",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "high_school_us_history",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "high_school_world_history",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "high_school_world_history",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "high_school_world_history",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "high_school_world_history",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "high_school_world_history",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "human_aging",
+   "answer": "C",
+   "reply": "A",
+   "ok": false,
+   "pred": "A"
+  },
+  {
+   "subject": "human_aging",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "human_aging",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "human_aging",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "human_aging",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "human_sexuality",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "human_sexuality",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "human_sexuality",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "human_sexuality",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "human_sexuality",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "international_law",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "international_law",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "international_law",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "international_law",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "international_law",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "jurisprudence",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "jurisprudence",
+   "answer": "D",
+   "reply": "A",
+   "ok": false,
+   "pred": "A"
+  },
+  {
+   "subject": "jurisprudence",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "jurisprudence",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "jurisprudence",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "logical_fallacies",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "logical_fallacies",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "logical_fallacies",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "logical_fallacies",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "logical_fallacies",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "machine_learning",
+   "answer": "B",
+   "reply": "C",
+   "ok": false,
+   "pred": "C"
+  },
+  {
+   "subject": "machine_learning",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "machine_learning",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "machine_learning",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "machine_learning",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "management",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "management",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "management",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "management",
+   "answer": "A",
+   "reply": "D",
+   "ok": false,
+   "pred": "D"
+  },
+  {
+   "subject": "management",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "marketing",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "marketing",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "marketing",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "marketing",
+   "answer": "D",
+   "reply": "C",
+   "ok": false,
+   "pred": "C"
+  },
+  {
+   "subject": "marketing",
+   "answer": "D",
+   "reply": "C",
+   "ok": false,
+   "pred": "C"
+  },
+  {
+   "subject": "medical_genetics",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "medical_genetics",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "medical_genetics",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "medical_genetics",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "medical_genetics",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "miscellaneous",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "miscellaneous",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "miscellaneous",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "miscellaneous",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "miscellaneous",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "moral_disputes",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "moral_disputes",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "moral_disputes",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "moral_disputes",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "moral_disputes",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "moral_scenarios",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "moral_scenarios",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "moral_scenarios",
+   "answer": "D",
+   "reply": "C",
+   "ok": false,
+   "pred": "C"
+  },
+  {
+   "subject": "moral_scenarios",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "moral_scenarios",
+   "answer": "A",
+   "reply": "C",
+   "ok": false,
+   "pred": "C"
+  },
+  {
+   "subject": "nutrition",
+   "answer": "C",
+   "reply": "A",
+   "ok": false,
+   "pred": "A"
+  },
+  {
+   "subject": "nutrition",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "nutrition",
+   "answer": "D",
+   "reply": "C",
+   "ok": false,
+   "pred": "C"
+  },
+  {
+   "subject": "nutrition",
+   "answer": "C",
+   "reply": "D",
+   "ok": false,
+   "pred": "D"
+  },
+  {
+   "subject": "nutrition",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "philosophy",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "philosophy",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "philosophy",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "philosophy",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "philosophy",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "prehistory",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "prehistory",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "prehistory",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "prehistory",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "prehistory",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "professional_accounting",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "professional_accounting",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "professional_accounting",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "professional_accounting",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "professional_accounting",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "professional_law",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "professional_law",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "professional_law",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "professional_law",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "professional_law",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "professional_medicine",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "professional_medicine",
+   "answer": "D",
+   "reply": "B",
+   "ok": false,
+   "pred": "B"
+  },
+  {
+   "subject": "professional_medicine",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "professional_medicine",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "professional_medicine",
+   "answer": "C",
+   "reply": "B",
+   "ok": false,
+   "pred": "B"
+  },
+  {
+   "subject": "professional_psychology",
+   "answer": "D",
+   "reply": "B",
+   "ok": false,
+   "pred": "B"
+  },
+  {
+   "subject": "professional_psychology",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "professional_psychology",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "professional_psychology",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "professional_psychology",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "public_relations",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "public_relations",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "public_relations",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "public_relations",
+   "answer": "A",
+   "reply": "B",
+   "ok": false,
+   "pred": "B"
+  },
+  {
+   "subject": "public_relations",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "security_studies",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "security_studies",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "security_studies",
+   "answer": "C",
+   "reply": "B",
+   "ok": false,
+   "pred": "B"
+  },
+  {
+   "subject": "security_studies",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "security_studies",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "sociology",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "sociology",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "sociology",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "sociology",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "sociology",
+   "answer": "A",
+   "reply": "C",
+   "ok": false,
+   "pred": "C"
+  },
+  {
+   "subject": "us_foreign_policy",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "us_foreign_policy",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "us_foreign_policy",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "us_foreign_policy",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "us_foreign_policy",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "virology",
+   "answer": "A",
+   "reply": "C",
+   "ok": false,
+   "pred": "C"
+  },
+  {
+   "subject": "virology",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "virology",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "virology",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "virology",
+   "answer": "C",
+   "reply": "C",
+   "ok": true,
+   "pred": "C"
+  },
+  {
+   "subject": "world_religions",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "world_religions",
+   "answer": "A",
+   "reply": "A",
+   "ok": true,
+   "pred": "A"
+  },
+  {
+   "subject": "world_religions",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  },
+  {
+   "subject": "world_religions",
+   "answer": "D",
+   "reply": "D",
+   "ok": true,
+   "pred": "D"
+  },
+  {
+   "subject": "world_religions",
+   "answer": "B",
+   "reply": "B",
+   "ok": true,
+   "pred": "B"
+  }
+ ]
+}
