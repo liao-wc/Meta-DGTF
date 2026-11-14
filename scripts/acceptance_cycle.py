@@ -93,7 +93,8 @@ def main():
         print("another acceptance cycle is running")
         return 3
     try:
-        result = {"schema": "dgtf.acceptance_cycle.v1", "ts": time.time(),
+        _cycle_t0 = time.time()
+        result = {"schema": "dgtf.acceptance_cycle.v1", "ts": _cycle_t0,
                   "steps": {}}
         ok = True
         if not args.skip_gate:
@@ -133,6 +134,20 @@ def main():
                 "ok", "passed", "total", "app", "engine")}
         except Exception:
             result["fast_gate_summary"] = {}
+        result["wall_s"] = round(time.time() - _cycle_t0, 1)
+        try:
+            _slow = []
+            _sh = json.loads((ROOT / "docs" / "acceptance_shards" /
+                              "latest.json").read_text(encoding="utf-8"))
+            for _s in _sh.get("shards") or []:
+                for _r in _s.get("rows") or []:
+                    _slow.append((float(_r.get("elapsed_s") or 0),
+                                  _r.get("name")))
+            result["slowest_suites"] = [
+                {"name": n, "elapsed_s": e}
+                for e, n in sorted(_slow, reverse=True)[:3]]
+        except Exception:
+            result["slowest_suites"] = []
         result["ok"] = bool(ok)
         _out = Path(args.out)
         _out.write_text(json.dumps(result, ensure_ascii=False, indent=2),
