@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+218. 脱敏恢复副本已就绪：
+   - dgtf_memory/security_sanitized_checkout；
+   - fsck0、历史密钥0、git status clean；
+   - compileall dgtf_app/dgtf_engine/scripts rc=0；
+   - 可作为主仓库修复的切换源，需用户授权；
+   - 主仓库仍未改写。
+
 217. 镜像graft修复验证成功：
    - 对mirror2执行git replace --graft 0220 + filter-repo；
    - 结果fsck rc=0，密钥历史匹配0，12分支保留；

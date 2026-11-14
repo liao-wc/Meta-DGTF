@@ -42,6 +42,26 @@ git fsck 报：
 注意：filter-repo 会把 replace-text 文件中的 # 注释行也当作 literal 规则，
 正式执行前应先生成去掉 # 注释的临时规则文件。
 
+## 已准备脱敏恢复副本
+
+路径（gitignored）：
+
+dgtf_memory/security_sanitized_checkout
+
+验证：
+
+- git fsck rc=0；
+- 无历史密钥模式命中；
+- git status clean；
+- python -m compileall dgtf_app dgtf_engine scripts rc=0。
+
+切换主仓库（需用户授权，勿由 agent 执行）：
+
+1. 备份当前 .git；
+2. 用该 checkout 的 .git 替换；
+3. 设置 origin 为 GitHub 并确认工作树；
+4. 历史已重写，推送需 force，仍由用户执行。
+
 ## 修复方案（需人工选择）
 
 1. 从其他完整 clone / 备份 / 协作方仓库找回对象 4e744...；
