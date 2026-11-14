@@ -89,6 +89,7 @@ def main():
     ap.add_argument("--skip-silent14", action="store_true")
     ap.add_argument("--skip-regression", action="store_true")
     ap.add_argument("--skip-secret-scan", action="store_true")
+    ap.add_argument("--skip-human-confirm-ui", action="store_true")
     ap.add_argument("--gate-max-age", type=float, default=600.0)
     ap.add_argument("--out", default=str(OUT))
     args = ap.parse_args()
@@ -160,6 +161,11 @@ def main():
             sec = _run([sys.executable, "scripts/secret_scan.py"], 60)
             result["steps"]["secret_scan"] = sec
             ok = ok and sec["rc"] == 0
+        if not args.skip_human_confirm_ui:
+            hc = _run([sys.executable,
+                       "scripts/super_agent_human_confirm_ui_check.py"], 180)
+            result["steps"]["human_confirm_ui"] = hc
+            ok = ok and hc["rc"] == 0
         try:
             sh = json.loads((ROOT / "docs" / "acceptance_shards" /
                              "latest.json").read_text(encoding="utf-8"))
