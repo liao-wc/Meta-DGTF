@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+176. 验收循环自修复完成整跑：
+   - acceptance_cycle新增fast_gate失败时自动sync README/snapshot再重试一次；
+   - 完整循环：fast_gate_initial=1→fast_gate=0；
+   - silent14 14/14（stamp 20261114_234249）；回归步骤rc=0；overall ok=true；
+   - wall约19.5min，local_run发生一次失败后重试，最终通过；
+   - 说明：数字漂移不再误判为代码回归，但耗时仍高，需继续压缩。
+
 175. 含回归的验收循环复跑：
    - acceptance_cycle新增门控回归后整跑一次，600s工具超时被终止，未产生新分片；
    - 不把该次计为通过；

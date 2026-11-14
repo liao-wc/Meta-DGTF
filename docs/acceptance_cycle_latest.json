@@ -1,23 +1,33 @@
 {
   "schema": "dgtf.acceptance_cycle.v1",
-  "ts": 1794667538.5201933,
+  "ts": 1794670903.3169124,
   "steps": {
+    "fast_gate_initial": {
+      "rc": 1,
+      "elapsed_s": 33.7,
+      "tail": " 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.264, 0.264, 0.264, 0.316, 0.37]}, \"all\": {\"n\": 62, \"mean\": 0.573, \"min\": 0.5, \"max\": 0.75, \"values\": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75]}}, \"pv_path\": \"docs/probe_variance_20261030.json\"}\nmismatch: [\"fast_gate 表格 31/32 -> 32/32\"]\n\nPASS llm_credentials\nPASS stability_guard\nPASS agent_daemon\nPASS outputs_consistency\nPASS v2_online_contract\nPASS v2_quality_consistency\nPASS flag_alignment\nPASS compile\nPASS evidence_naming\nPASS snapshot_numbers\nPASS evidence_health\nPASS engine_header_clean\nPASS structural_diversity\nPASS plan_pipeline_contract\nPASS release_process_selftest\nPASS dynamic_matrix\nPASS config_keys\nPASS audit70\nPASS acceptance_semantics\nRETRY FAIL readme_numbers\n\nFAST GATE PASS 31 / FAIL 1\n"
+    },
     "fast_gate": {
       "rc": 0,
-      "elapsed_s": 30.1,
-      "tail": "ENGINE D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py  (V2.4.1, source=glob)\nPASS facet\nPASS input_sanity\nPASS file_integrity_fresh\nPASS engine_discovery\nPASS engine_alignment\nPASS api_policy\nPASS self_feedback\nPASS vision\nPASS agent_bridge\nPASS agent_repair\nPASS agent_worker\nPASS compile_app\nPASS readme_numbers\nPASS llm_credentials\nPASS stability_guard\nPASS agent_daemon\nPASS outputs_consistency\nPASS v2_online_contract\nPASS v2_quality_consistency\nPASS flag_alignment\nPASS evidence_naming\nPASS compile\nPASS snapshot_numbers\nPASS structural_diversity\nPASS evidence_health\nPASS engine_header_clean\nPASS plan_pipeline_contract\nPASS release_process_selftest\nPASS dynamic_matrix\nPASS config_keys\nPASS audit70\nPASS acceptance_semantics\n\nFAST GATE PASS 32 / FAIL 0\n"
+      "elapsed_s": 32.0,
+      "tail": "ENGINE D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py  (V2.4.1, source=glob)\nPASS file_integrity_fresh\nPASS input_sanity\nPASS facet\nPASS engine_discovery\nPASS engine_alignment\nPASS self_feedback\nPASS api_policy\nPASS vision\nPASS agent_bridge\nPASS agent_repair\nPASS agent_worker\nPASS compile_app\nPASS readme_numbers\nPASS llm_credentials\nPASS stability_guard\nPASS agent_daemon\nPASS outputs_consistency\nPASS v2_online_contract\nPASS v2_quality_consistency\nPASS flag_alignment\nPASS compile\nPASS evidence_naming\nPASS structural_diversity\nPASS evidence_health\nPASS snapshot_numbers\nPASS engine_header_clean\nPASS plan_pipeline_contract\nPASS release_process_selftest\nPASS dynamic_matrix\nPASS config_keys\nPASS audit70\nPASS acceptance_semantics\n\nFAST GATE PASS 32 / FAIL 0\n"
     },
     "silent14": {
       "rc": 0,
-      "elapsed_s": 439.4,
-      "tail": "wait_idle True\nPASS ui_contract 1.5s\nPASS router 2.5s\nPASS coordinator 0.5s\nRETRY session_permissions after: rc=1\nPASS session_permissions 98.2s\nPASS llm_key 0.5s\nPASS runtime 4.5s\nPASS browser 14.5s\nPASS gui_auth 0.5s\nPASS local_run 243.2s\nPASS no_queue 37.6s\nPASS main_no_queue 0.5s\nPASS send_idempotency 0.5s\nPASS goal_scope 9.5s\nPASS worktree 25.0s\n{\"ok\": true, \"passed\": 14, \"total\": 14, \"stamp\": \"20261114_224608\", \"missing\": []}\n"
+      "elapsed_s": 1103.9,
+      "tail": "wait_idle True\nPASS ui_contract 3.0s\nPASS router 2.5s\nPASS coordinator 0.5s\nPASS session_permissions 26.6s\nPASS llm_key 0.5s\nPASS runtime 6.0s\nPASS browser 14.0s\nPASS gui_auth 0.5s\nRETRY local_run after: rc=1\nPASS local_run 999.4s\nPASS no_queue 13.5s\nPASS main_no_queue 0.5s\nPASS send_idempotency 0.5s\nPASS goal_scope 2.0s\nPASS worktree 34.0s\n{\"ok\": true, \"passed\": 14, \"total\": 14, \"stamp\": \"20261114_234249\", \"missing\": []}\n"
+    },
+    "answer_gates_ordering_regression": {
+      "rc": 0,
+      "elapsed_s": 2.1,
+      "tail": "{\"ok\": true, \"relevance\": \"ok\", \"recomputed\": \"early_solve\", \"answer_chars\": 54}\n"
     }
   },
   "silent14_summary": {
     "ok": true,
     "passed": 14,
     "total": 14,
-    "stamp": "20261114_224608",
+    "stamp": "20261114_234249",
     "suite_set": "silent14"
   },
   "fast_gate_summary": {
