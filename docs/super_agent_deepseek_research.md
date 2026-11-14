@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+110. CADF灰度裁剪模块：
+   - 新增 dgtf_app/context_pruning.py；
+   - 配置 dgtf_memory/cadf_config.json，默认 enabled=false；
+   - 团队综合只在 enabled=true 时裁剪子答案，默认无行为变化；
+   - 新增 GET /api/super_agent/cadf 状态；
+   - 新增 cadf_pruning 验收（config/default_off/retain/size/passthrough/filter）；
+   - 门禁扩为33套。
+
 109. CADF 30题扩展A/B：
    - 10事实×3问法=30题，同模型deepseek-chat，temperature0；
    - baseline/pruned正确率均30/30；

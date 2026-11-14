@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.193"
+APP_VERSION = "2.11.198"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -14140,7 +14140,18 @@ def _closed_loop_queue_worker_loop():
             from dgtf_super_agent.src.closed_loop import (
                 unify_super_agent as _loop_unify)
             _plan_step(4)
-            unified = _loop_unify(task, results)
+            _unify_results = results
+            try:
+                from dgtf_app import context_pruning as _cp
+                if _cp.enabled():
+                    _cp_cfg = _cp.config()
+                    _cp_lim = int(_cp_cfg.get("max_chars") or 4000)
+                    _unify_results = [dict(r, answer=_cp.prune_context(
+                        str(r.get("answer") or ""), task, _cp_lim))
+                        for r in results]
+            except Exception:
+                _unify_results = results
+            unified = _loop_unify(task, _unify_results)
             labels = "+".join(str(r.get("session_name") or "") for r in results)
             ids = ",".join(str(r.get("session_id") or "") for r in results)
             ev = _loop_record(task, "app-queue -> multi-child-session",
@@ -19487,6 +19498,14 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_pf:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_pf)}, 500)
+        if p == "/api/super_agent/cadf":
+            try:
+                from dgtf_app import context_pruning as _cp
+                return self._json({"ok": True, "config": _cp.config(),
+                                   "enabled": _cp.enabled()})
+            except Exception as _exc_cadf:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_cadf)}, 500)
         if p == "/api/super_agent/audit/retention":
             try:
                 return self._json(_audit_retention_state())

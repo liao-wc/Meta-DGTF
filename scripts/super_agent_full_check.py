@@ -43,6 +43,7 @@ SCRIPTS = [
     ("experience_api", "super_agent_experience_api_check.py", 120),
     ("experience_feedback", "super_agent_experience_feedback_check.py", 120),
     ("audit_retention", "super_agent_audit_retention_check.py", 120),
+    ("cadf_pruning", "super_agent_context_pruning_check.py", 120),
 ]
 
 
