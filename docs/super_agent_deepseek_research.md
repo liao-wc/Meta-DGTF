@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+203. 生产就绪文档更新：
+   - App2.11.233，full34 34/34；
+   - 补充人工确认面板、grace900s、worktree120s、secret_scan三层；
+   - 新增安全事件章节（35文件脱敏、历史2提交/35路径）；
+   - 最新UI截图 docs/evidence/super_agent_ui_20261115.png；
+   - 人工确认项增至6项，Key轮换最高优先。
+
 202. 2.11.233全量34通过：
    - worktree等待120s修复后重跑full34；
    - ok=true, passed=34, total=34；

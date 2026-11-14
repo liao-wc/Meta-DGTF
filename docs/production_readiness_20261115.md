@@ -2,11 +2,11 @@
 
 ## 1. 版本与运行态
 
-- App：2.11.230
+- App：2.11.233
 - 引擎：V2.4.1
 - App /api/ping：ok
 - 统一大模型 KEY：Super_Agent_API_KEY
-- D 盘可用：约 30.6 GB
+- D 盘可用：约 30.5 GB
 
 ## 2. 门禁证据
 
@@ -14,8 +14,8 @@
 |---|---|---|
 | FAST GATE | 32/32 PASS | docs/fast_gate_latest.json |
 | silent14 | 14/14 PASS | docs/acceptance_shards/latest.json |
-| acceptance_cycle | ok=true，239.5s（<5分钟） | docs/acceptance_cycle_latest.json |
-| full34 | 34/34 PASS | docs/acceptance_full34_latest.json |
+| acceptance_cycle | ok=true；本轮535.0s（负载波动），门禁模式曾269.5s | docs/acceptance_cycle_latest.json |
+| full34 | 34/34 PASS（2.11.233） | docs/acceptance_full34_latest.json |
 | app_full_check | rc=0 | docs/app_audit_latest.json |
 | system_check | fails=[] | docs/system_audit_latest.json |
 | outputs_consistency | PASS | docs/production_slo_latest.md |
@@ -23,7 +23,11 @@
 关键修复：
 
 - answer_gates 在答案注入后重算（answer_at_stop / early_solve）；
-- worktree isolation prepare 15s→45s，独立 local_session_id；
+- worktree isolation prepare 15s→45s→120s，独立 local_session_id；
+- 本地任务中断宽限 300s→900s；
+- App 人工确认面板与 human_confirmations API；
+- secret_scan 接入 CI/系统检查/验收循环。
+- CADF 盲评包与 App case_id/A-B 顺序对齐；
 - acceptance_cycle 预同步数字、fresh gate 缓存、磁盘守卫；
 - local_run 队列等待与分段计时。
 
@@ -54,13 +58,24 @@ MMLU dev 全集（57 学科 × 5 题 = 285）：
 - 自动 A/B：baseline/pruned 30/30，tokens 31773→1847（-94.2%）；
 - 独立 deepseek-reasoner 盲判：30/30 ties，5.0/5.0，not worse；
 - 人工盲评：0 票，CADF 保持 disabled；
-- 盲评包：docs/cadf_ballot_packet.md（A/B 已随机化）。
+- 盲评包：docs/cadf_ballot_packet.md（A/B 已与 App case_id 顺序对齐）。
 
 ## 6. App UI 验收
 
 - 浏览器回归：page.loaded、draft.restored、两轮消息保留、
   ext.status、screenshot.saved 均 PASS；
-- 截图：docs/evidence/super_agent_ui_20261114.png。
+- 截图：docs/evidence/super_agent_ui_20261115.png。
+- 人工确认面板：6项可在 App 勾选保存。
+
+## 6.1 安全事件
+
+- 35 个归档文件工作树已脱敏为 REDACTED_SECRET；
+- git 历史精确范围：2 个提交 / 35 个路径；
+- secret_scan 三层防护：CI、app_system_check、acceptance_cycle；
+- 当前 tracked_secret_hits=0；
+- 旧 Key 轮换与历史重写需人工执行。
+
+事件记录：docs/security_incident_20261115_keys.md
 
 ## 7. 待人工确认
 
@@ -69,6 +84,7 @@ MMLU dev 全集（57 学科 × 5 题 = 285）：
 3. _audit_tmp 归档清理保留期与授权。
 4. 生产计费是否采用 PBOC 中间价与结算时点。
 5. 工作区并发未提交修改的范围清理授权。
+6. 归档明文 Key 轮换与 git 历史清理授权（最高优先）。
 
 ## 8. 结论
 
