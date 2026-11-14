@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+174. SLO质量解剖：
+   - production_slo_report新增quality_anatomy；
+   - 统计answer_present/official_evidence/gates_relevance_ok/quality_verified/evidence_but_unverified；
+   - 当前最近30引擎包：answer_present13、official_evidence3、relevance_ok1、verified0、evidence_but_unverified1；
+   - 说明多数跑次仍缺答案或官方证据，unverified是诚实结果；
+   - 指标已写入docs/production_slo_latest.md/json与history。
+
 173. 验收循环加入门控回归：
    - acceptance_cycle新增answer_gates_ordering_regression步骤；
    - 支持--skip-regression与--out；

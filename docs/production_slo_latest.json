@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.production_slo.v1",
- "ts": 1794668300.123184,
+ "ts": 1794669830.9437726,
  "app_ping": {
   "ok": true,
   "version": "2.11.229"
@@ -41,6 +41,13 @@
   "cost_usd_median": 0.016867,
   "quality_counts": {
    "unverified": 30
+  },
+  "quality_anatomy": {
+   "answer_present": 13,
+   "official_evidence": 3,
+   "gates_relevance_ok": 1,
+   "quality_verified": 0,
+   "evidence_but_unverified": 1
   }
  },
  "free_gb": 24.4

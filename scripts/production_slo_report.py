@@ -110,9 +110,36 @@ def main():
         "free_gb": system.get("free_gb"),
     }
     counts = {}
+    anatomy = {"answer_present": 0, "official_evidence": 0,
+               "gates_relevance_ok": 0, "quality_verified": 0,
+               "evidence_but_unverified": 0}
     for r in runs:
         counts[str(r.get("quality"))] = counts.get(str(r.get("quality")), 0) + 1
+    for p in sorted((ROOT / "outputs").glob("run_*.packed.json"),
+                    key=lambda x: x.stat().st_mtime, reverse=True)[:30]:
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        q = d.get("quality") or {}
+        s = q.get("answer_summary") or {}
+        gates = q.get("answer_gates") or {}
+        ans = bool(str(s.get("answer") or "").strip())
+        off = bool(s.get("official_evidence_ids") or [])
+        rel_ok = (gates.get("relevance") or {}).get("verdict") == "ok"
+        verified = q.get("answer_quality") == "verified"
+        if ans:
+            anatomy["answer_present"] += 1
+        if off:
+            anatomy["official_evidence"] += 1
+        if rel_ok:
+            anatomy["gates_relevance_ok"] += 1
+        if verified:
+            anatomy["quality_verified"] += 1
+        elif ans and rel_ok:
+            anatomy["evidence_but_unverified"] += 1
     doc["recent_runs"]["quality_counts"] = counts
+    doc["recent_runs"]["quality_anatomy"] = anatomy
     OUT_JSON.write_text(json.dumps(doc, ensure_ascii=False, indent=1),
                         encoding="utf-8")
     lines = ["# Meta-DGTF 生产 SLO 快照", "",
@@ -139,6 +166,7 @@ def main():
               "- wall_s 中位: " + str(r["wall_s_median"]),
               "- cost_usd 中位: " + str(r["cost_usd_median"]),
               "- quality 分布: " + json.dumps(r["quality_counts"], ensure_ascii=False),
+              "- quality 解剖: " + json.dumps(r.get("quality_anatomy") or {}, ensure_ascii=False),
               "", "## 运行资源", "",
               "- D 盘可用: " + str(doc["free_gb"]) + " GB"]
     OUT_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")

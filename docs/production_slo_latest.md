@@ -1,6 +1,6 @@
 # Meta-DGTF 生产 SLO 快照
 
-- 生成时间: 2026-11-14 22:58:20
+- 生成时间: 2026-11-14 23:23:51
 - App: 2.11.229 / ping=True
 
 ## 门禁
@@ -17,6 +17,7 @@
 - wall_s 中位: None
 - cost_usd 中位: 0.016867
 - quality 分布: {"unverified": 30}
+- quality 解剖: {"answer_present": 13, "official_evidence": 3, "gates_relevance_ok": 1, "quality_verified": 0, "evidence_but_unverified": 1}
 
 ## 运行资源
 
