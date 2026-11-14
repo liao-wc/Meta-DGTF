@@ -1,0 +1,311 @@
+{
+ "schema": "dgtf.answer_gates_ordering_audit.v1",
+ "ts": 1794665928.7160604,
+ "scanned": 188,
+ "suspects": 32,
+ "rows": [
+  {
+   "file": "20261108_181812_2024年中国GDP总量是多少亿元.packed.json",
+   "id": "20261108_181737",
+   "answer_chars": 391,
+   "official_evidence_ids": [
+    "E1",
+    "E3",
+    "E4",
+    "E6",
+    "E7",
+    "E8",
+    "E13"
+   ],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "20261108_181935_长江的长度是多少千米.packed.json",
+   "id": "20261108_181843",
+   "answer_chars": 489,
+   "official_evidence_ids": [],
+   "answer_quality": "needs_evidence",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json",
+   "id": "20261108_182436",
+   "answer_chars": 1190,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "20261108_221201_如何理解创造与秩序的关系.packed.json",
+   "id": "20261108_221138",
+   "answer_chars": 660,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "20261108_221356_如何理解创造与秩序的关系.packed.json",
+   "id": "20261108_221337",
+   "answer_chars": 70,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "20261108_221507_如何理解创造与秩序的关系.packed.json",
+   "id": "20261108_221447",
+   "answer_chars": 221,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "20261108_221646_如何理解创造与秩序的关系.packed.json",
+   "id": "20261108_221626",
+   "answer_chars": 1793,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "20261108_221734_如何理解创造与秩序的关系.packed.json",
+   "id": "20261108_221714",
+   "answer_chars": 873,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "20261108_222440_如何理解创造与秩序的关系.packed.json",
+   "id": "20261108_222417",
+   "answer_chars": 667,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "20261108_222556_如何理解创造与秩序的关系.packed.json",
+   "id": "20261108_222533",
+   "answer_chars": 602,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "20261109_052802_B模式自检道是什么.packed.json",
+   "id": "20261109_051951",
+   "answer_chars": 2207,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "20261109_054803_V1生成链自检你好.packed.json",
+   "id": "20261109_054605",
+   "answer_chars": 381,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "20261109_173752_北京首次发现隋代长城遗存对长城史研究意.packed.json",
+   "id": "20261109_173628",
+   "answer_chars": 677,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "20261109_233837_截至10月末我国外汇储备34052亿美元.packed.json",
+   "id": "20261109_233714",
+   "answer_chars": 486,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "20261110_053559_前三季度全国地表水ⅠⅢ类水质861.packed.json",
+   "id": "20261110_053402",
+   "answer_chars": 646,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "20261110_114247_什么是心医融合请用一句话说明.packed.json",
+   "id": "20261110_114119",
+   "answer_chars": 292,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "20261111_002922_中国在希腊首个联合考古项目取得哪些阶段性.packed.json",
+   "id": "20261111_002808",
+   "answer_chars": 641,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "20261111_062906_北京团队自研Argus机器学习模型上.packed.json",
+   "id": "20261111_062802",
+   "answer_chars": 620,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "20261111_092852_深度分析SuperAgent如何集.packed.json",
+   "id": "20261111_092716",
+   "answer_chars": 1404,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "20261111_172748_我国天文学家提出磁制动刹车模型如何.packed.json",
+   "id": "20261111_172605",
+   "answer_chars": 934,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "20261113_212205_2026北京公众考古季闭幕式发布了哪些.packed.json",
+   "id": "20261113_211128",
+   "answer_chars": 569,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "run_20261113_203413_13576_30d8ef3e_2026北京公众考古季闭幕式发布了哪些.packed.json",
+   "id": "run_20261113_203413_13576_30d8ef3e",
+   "answer_chars": 418,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "run_20261114_210318_20256_59b78dc9_生态环境部在COP31中国角边会的主题是.packed.json",
+   "id": "run_20261114_210318_20256_59b78dc9",
+   "answer_chars": 327,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "run_20261114_212708_9152_ef5d2851_生态环境部在COP31中国角边会的主题是.packed.json",
+   "id": "run_20261114_212708_9152_ef5d2851",
+   "answer_chars": 372,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "run_20261114_213206_16588_089e0c6f_生态环境部在COP31中国角边会的主题是.packed.json",
+   "id": "run_20261114_213206_16588_089e0c6f",
+   "answer_chars": 319,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "run_20261114_213457_11800_31ab3fda_生态环境部在COP31中国角边会的主题是.packed.json",
+   "id": "run_20261114_213457_11800_31ab3fda",
+   "answer_chars": 535,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "run_20261114_214213_15072_a61359a5_生态环境部在COP31中国角边会的主题是.packed.json",
+   "id": "run_20261114_214213_15072_a61359a5",
+   "answer_chars": 428,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "run_20261114_214453_16916_72161f81_生态环境部在COP31中国角边会的主题是.packed.json",
+   "id": "run_20261114_214453_16916_72161f81",
+   "answer_chars": 553,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "run_20261114_215931_10128_9a9e8260_drysanity.packed.json",
+   "id": "run_20261114_215931_10128_9a9e8260",
+   "answer_chars": 537,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "run_20261114_220136_10128_184113be_drysanity.packed.json",
+   "id": "run_20261114_220136_10128_184113be",
+   "answer_chars": 496,
+   "official_evidence_ids": [],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "run_20261114_220400_22776_848c931b_2026年11月中国疾控健康防护提示重点.packed.json",
+   "id": "run_20261114_220400_22776_848c931b",
+   "answer_chars": 692,
+   "official_evidence_ids": [
+    "E1",
+    "E2"
+   ],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  },
+  {
+   "file": "run_20261114_221409_17240_76cb7cad_2026年11月中国疾控健康防护提示重点.packed.json",
+   "id": "run_20261114_221409_17240_76cb7cad",
+   "answer_chars": 623,
+   "official_evidence_ids": [
+    "E1",
+    "E2"
+   ],
+   "answer_quality": "unverified",
+   "answer_ready": false,
+   "gate_reason": "答案为空"
+  }
+ ],
+ "verdict": "ordering_defect_present"
+}

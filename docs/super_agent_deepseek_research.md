@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+158. answer_gates顺序缺陷量化：
+   - 新增 scripts/audit_answer_gates_ordering.py；
+   - 扫描188个引擎pack，32个出现“gate relevance=empty但answer非空”；
+   - 说明不是单例，而是系统性顺序问题；
+   - 证据 docs/answer_gates_ordering_latest.json；
+   - 修复仍走提案 prop-manual-06d58f242c，需受控改引擎+回归。
+
 157. Web质量unverified根因定位：
    - 健康web跑official_evidence_ids=[E1,E2]且answer非空；
    - 但quality.answer_gates.relevance=empty，reason=答案为空；
