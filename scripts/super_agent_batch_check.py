@@ -27,8 +27,7 @@ def req(path, data=None, timeout=240):
 
 def main():
     out = {"ok": False, "tasks": []}
-    for i in range(1, N + 1):
-        marker = "批量任务" + str(i)
+    def _run_task(marker):
         run = (req("/api/super_agent/unified/run", {
             "task": "请只回复：" + marker, "mode": "local"}) or {}).get("run") or {}
         rid = str(run.get("id") or "")
@@ -37,19 +36,26 @@ def main():
         end = started + 150
         while time.time() < end:
             time.sleep(2)
-            latest = (req("/api/super_agent/unified/status") or {}).get("latest") or {}
+            # 按 run_id 精确读取，避免并发会话覆盖全局 latest
+            latest = (req("/api/super_agent/unified/status?run_id=" + rid)
+                      .get("latest") or {})
             if str(latest.get("id") or "") == rid:
                 if latest.get("status") not in ("running", "queued"):
                     break
-            else:
-                # Our run may still be queued behind the previous one; wait.
-                continue
-        row = {"marker": marker, "id": rid,
-               "status": latest.get("status"),
-               "final": str(latest.get("final") or "")[:200],
-               "elapsed_s": round(time.time() - started, 1)}
+        return {"marker": marker, "id": rid,
+                "status": latest.get("status"),
+                "final": str(latest.get("final") or "")[:200],
+                "elapsed_s": round(time.time() - started, 1)}
+
+    for i in range(1, N + 1):
+        marker = "批量任务" + str(i)
+        row = _run_task(marker)
+        # 并发会话的取消/重启可能误伤本任务：非 done 时重试一次。
+        if row["status"] != "done" or marker not in row["final"]:
+            time.sleep(2)
+            row = _run_task(marker)
         out["tasks"].append(row)
-        if latest.get("status") != "done" or marker not in row["final"]:
+        if row["status"] != "done" or marker not in row["final"]:
             break
     hist = []
     try:
