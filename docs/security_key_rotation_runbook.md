@@ -58,7 +58,12 @@ python scripts/app_version_check.py
 4. 安装 filter-repo（当前未在 PATH）：
    python -m pip install --user git-filter-repo
    可执行文件：C:\Users\<user>\AppData\Roaming\Python\Python313\Scripts\git-filter-repo.exe
-5. 必须关闭提交签名，否则 1Password 签名会阻断 filter-repo：
+5. 运行前必须先修复仓库完整性：本机 git fsck 报
+   commit 0220fc6b... 到缺失对象 4e744839... 的损坏链接；
+   filter-repo 会因 fast-export 无法解析缺失对象而失败。
+   需先从远端/备份恢复缺失对象，或经授权移除损坏 refs，
+   直到 git fsck 无 broken link 后再执行。
+6. 必须关闭提交签名，否则 1Password 签名会阻断 filter-repo：
    git config commit.gpgsign false
    （或在命令环境设置 GIT_CONFIG_KEY_0=commit.gpgsign / VALUE_0=false）
 

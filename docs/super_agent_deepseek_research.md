@@ -367,6 +367,15 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+215. 主仓库历史清理预检失败（阻塞修复）：
+   - 对主仓库做镜像克隆并尝试filter-repo；
+   - fast-export报Could not read 4e744839...，unable to parse commit 0220fc6b...；
+   - 主仓库git fsck确认：commit 0220fc6b存在到缺失对象4e744839的损坏链接；
+   - 说明仓库历史本身存在缺失对象，filter-repo不能直接跑；
+   - 镜像已清理，主仓库未改写；
+   - 前置：先从远端/备份恢复缺失对象或授权移除损坏refs，待fsck干净后再清理密钥历史；
+   - 合成仓库验证仍有效，但主仓库清理暂不可执行。
+
 214. filter-repo历史清理合成验证：
    - 已安装git-filter-repo2.47.0（pip --user）；
    - 合成仓库含模拟sk-/ghp_/webhook三类；
