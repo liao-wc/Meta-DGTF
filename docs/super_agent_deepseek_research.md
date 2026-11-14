@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+169. CADF人工盲评包：
+   - 新增scripts/build_cadf_ballot_packet.py；
+   - 生成docs/cadf_ballot_packet.md，10题问题+A/B回答，不含expected；
+   - 投票入口App Super Agent面板CADF盲评；
+   - 当前人工票数仍为0，CADF保持disabled；
+   - 目的：降低人工操作成本，促成≥10票灰度决策。
+
 168. MMLU dev全集CoT对比：
    - direct：239/285=83.9%；
    - CoT：260/285=91.2%，elapsed=377.4s；
