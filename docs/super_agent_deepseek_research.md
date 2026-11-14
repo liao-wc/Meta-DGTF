@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+164. 生产SLO快照：
+   - 新增scripts/production_slo_report.py；
+   - 输出docs/production_slo_latest.md/json；
+   - App 2.11.229 ping ok；
+   - FAST32/32、silent14 14/14、full34 34/34、app_full/system均ok；
+   - 最近30真跑cost_usd中位0.016867；quality全部unverified（仍需外部验证/人工签署）；
+   - D盘24.4GB。
+
 163. 2.11.229发布后复验：
    - app_full_check rc=0；
    - acceptance_cycle ok=true：FAST 32/32 + silent14 14/14；
