@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+145. MMLU 30题抽样（统一Super Agent KEY）：
+   - 从审计归档恢复57个MMLU dev CSV；
+   - scripts/super_agent_mmlu_eval.py --limit 30；
+   - 26/30正确，accuracy=0.867，elapsed 24.6s；
+   - 证据 docs/super_agent_mmlu_eval_latest.json；
+   - 样本小，仅作通用能力趋势证据。
+
 144. 验收循环编排：
    - 新增 scripts/acceptance_cycle.py；
    - 单写者锁 + FAST GATE + silent14 一键串行；
