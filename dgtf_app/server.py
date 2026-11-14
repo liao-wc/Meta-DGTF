@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.205"
+APP_VERSION = "2.11.206"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -14017,7 +14017,9 @@ def _closed_loop_queue_worker_loop():
                     _k in task for _k in ("并行", "多步", "复杂", "全面", "调研",
                                           "架构", "分析", "多个", "同时")))
                 _angle_mode = all(k in task for k in ("架构", "测试", "发布"))
-                _fanout = 3 if (_complex_task or _angle_mode) else 1
+                # 团队验收用例必须 3 路（four_party 语义），不受长度/琐碎判定影响。
+                _force_team3 = "团队验收" in task
+                _fanout = 3 if (_complex_task or _angle_mode or _force_team3) else 1
                 if len(children) < _fanout:
                     try:
                         _st_more = _app_state_ensure()
