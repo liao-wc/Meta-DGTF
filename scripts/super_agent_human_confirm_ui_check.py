@@ -64,7 +64,9 @@ def main():
                 "return document.querySelector('#sa-human-confirm-modal')"
                 ".style.display") == "flex")
         box = d.find_element(By.ID, "sa-human-confirm-box")
-        cb = box.find_element(By.CSS_SELECTOR, "input[data-hc-key]")
+        cb = WebDriverWait(d, 10).until(
+            EC.presence_of_element_located(
+                (By.CSS_SELECTOR, "#sa-human-confirm-box input[data-hc-key]")))
         d.execute_script("arguments[0].click()", cb)
         save = next(b for b in box.find_elements(By.CSS_SELECTOR, "button")
                     if "保存" in (b.text or ""))

@@ -16877,6 +16877,22 @@ async function loadHumanConfirmations() {
   const box = document.querySelector('#sa-human-confirm-box');
   const stats = document.querySelector('#sa-human-confirm-stats');
   if (!box) return;
+  const opener = document.querySelector('#sa-human-confirm-open');
+  if (opener && !opener.dataset.bound) {
+    opener.dataset.bound = '1';
+    opener.addEventListener('click', function () {
+      const m = document.querySelector('#sa-human-confirm-modal');
+      if (m) m.style.display = 'flex';
+    });
+  }
+  const closer = document.querySelector('#sa-human-confirm-close');
+  if (closer && !closer.dataset.bound) {
+    closer.dataset.bound = '1';
+    closer.addEventListener('click', function () {
+      const m = document.querySelector('#sa-human-confirm-modal');
+      if (m) m.style.display = 'none';
+    });
+  }
   try {
     const r = await api('/api/super_agent/human_confirmations');
     if (!r || !r.ok) throw new Error((r && r.error) || 'load failed');
@@ -16921,22 +16937,6 @@ async function loadHumanConfirmations() {
     btn.addEventListener('click', saveHumanConfirmations);
     box.appendChild(btn);
     if (stats) stats.textContent = doneN + '/' + keys.length + ' 已确认';
-    const opener = document.querySelector('#sa-human-confirm-open');
-    if (opener && !opener.dataset.bound) {
-      opener.dataset.bound = '1';
-      opener.addEventListener('click', function () {
-        const m = document.querySelector('#sa-human-confirm-modal');
-        if (m) m.style.display = 'flex';
-      });
-    }
-    const closer = document.querySelector('#sa-human-confirm-close');
-    if (closer && !closer.dataset.bound) {
-      closer.dataset.bound = '1';
-      closer.addEventListener('click', function () {
-        const m = document.querySelector('#sa-human-confirm-modal');
-        if (m) m.style.display = 'none';
-      });
-    }
   } catch (e) {
     box.textContent = '确认项加载失败：' + String(e && e.message || e).slice(0, 120);
   }
