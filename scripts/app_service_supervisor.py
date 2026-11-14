@@ -59,12 +59,26 @@ def _log(msg):
 
 
 def _healthy():
-    try:
-        with urllib.request.urlopen(BASE + "/api/ping?t=" + _token(),
-                                    context=CTX, timeout=5) as r:
-            return r.status == 200
-    except Exception:
-        return False
+    """健康探测：优先 /api/health（快且稳定），失败再退回 /api/ping。
+
+    背景：/api/ping 在负载下可能长时间不返回，导致守护误判“挂死”并杀 App，
+    形成重启风暴——这就是 timeline 等验收反复被连接重置的根因。
+    """
+    for path in ("/api/health", "/api/ping"):
+        try:
+            with urllib.request.urlopen(BASE + path + "?t=" + _token(),
+                                        context=CTX, timeout=8) as r:
+                if r.status != 200:
+                    continue
+                if path == "/api/health":
+                    d = json.loads(r.read().decode("utf-8", "replace"))
+                    if d.get("ok"):
+                        return True
+                    continue
+                return True
+        except Exception:
+            continue
+    return False
 
 
 def _kill_unhealthy_app():
