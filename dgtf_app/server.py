@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.222"
+APP_VERSION = "2.11.223"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6569,80 +6569,93 @@ def _super_agent_unified_run(payload: dict) -> dict:
         bind = _bridge.get(local_sid) or {}
     except Exception:
         pass
-    _iso = {}
-    _iso_error = ""
-    # 隔离准备（git worktree 等）在并发/大仓下可能阻塞数十秒甚至更久，
-    # 这里用线程 + 15s 上限兜底：超时则退回无隔离执行，避免整个 run 请求挂死。
-    try:
-        import threading as _th_iso
-        _iso_box = {}
-        def _iso_prepare():
-            try:
-                _iso_box["v"] = _worker_isolation_prepare(
-                    str(run.get("id") or ""), text)
-            except Exception as _exc:  # noqa: BLE001
-                _iso_box["e"] = str(_exc)[:200]
-        _iso_thread = _th_iso.Thread(target=_iso_prepare, daemon=True,
-                                     name="sa-iso-prepare")
-        _iso_thread.start()
-        _iso_thread.join(15.0)
-        if _iso_thread.is_alive():
-            _iso = {"enabled": False, "error": "prepare_timeout"}
-        elif _iso_box.get("e"):
-            _iso = {"enabled": False, "error": "prepare_exception"}
-            _iso_error = str(_iso_box.get("e") or "")[:200]
-        else:
-            _iso = _iso_box.get("v") or {}
-        if _iso.get("error"):
-            _iso_error = str(_iso.get("error") or "") + ":" + str(
-                _iso.get("detail") or "")
-            _iso = {"enabled": bool(_iso.get("enabled")),
-                    "error": _iso_error}
-    except Exception as exc:  # noqa: BLE001
-        _iso = {"enabled": False, "error": "prepare_exception"}
-        _iso_error = str(exc)[:200]
-    _iso_sid = str(_iso.get("dsh_session_id") or "")
-    _exec_sid = _iso_sid or str(bind.get("dsh_session_id") or "")
-    exec_text = _dsh_goal_resume_prompt(text, _exec_sid)
-    if _iso_sid:
-        exec_text = _worker_isolation_prompt(
-            exec_text, _iso, local_sid)
-    _job_key = "sa-job-" + str(run.get("id") or "")
-    start = _agent_local_chat_async({
-        "local_session_id": local_sid, "text": exec_text,
-        "dsh_session_id": _iso_sid,
-        "isolation": _iso if _iso_sid else {},
-        "job_key": _job_key,
-        "priority": (payload or {}).get("priority", 5),
-        "ticket_id": str(run.get("id") or "")})
-    if not (start or {}).get("ok"):
-        try:
-            _worker_isolation_finalize(
-                str(run.get("id") or ""), _iso, status="error",
-                final="start_failed")
-        except Exception:
-            pass
-        return {"ok": False, "error": (start or {}).get("error") or "start_failed"}
-    run.update({"kind": "local", "status": "running",
-                "ticket_stage": "working", "owner": "worker",
+    # 本地运行的准备（isolation worktree / DSH 绑定 / 异步提交）可能耗时数十秒，
+    # 全部放到后台线程：请求立即受理返回，调用方按 status 轮询。
+    run.update({"kind": "local", "status": "queued",
                 "local_session_id": local_sid,
-                "dsh_session_id": str((start or {}).get("dsh_session_id")
-                                      or _iso_sid
-                                      or bind.get("dsh_session_id") or ""),
-                "queued": bool((start or {}).get("queued")),
-                "position": int((start or {}).get("position") or 0),
-                "goal_resume": goal_state,
-                "final": ""})
-    if _iso_sid:
-        run["isolation"] = {
-            "enabled": True, "mode": "worktree",
-            "worktree": str(_iso.get("worktree_rel") or ""),
-            "merge_mode": str(_iso.get("merge_mode") or "patch"),
-            "base_commit": str(_iso.get("base_commit") or ""),
-            "dsh_session_id": _iso_sid}
-    elif _iso_error:
-        run["isolation_error"] = _iso_error
+                "final": "已受理，准备执行"})
     _unified_control_save({"latest": run})
+
+    def _local_submit_worker():
+        _iso = {}
+        _iso_error = ""
+        try:
+            import threading as _th_iso
+            _iso_box = {}
+            def _iso_prepare():
+                try:
+                    _iso_box["v"] = _worker_isolation_prepare(
+                        str(run.get("id") or ""), text)
+                except Exception as _exc:  # noqa: BLE001
+                    _iso_box["e"] = str(_exc)[:200]
+            _iso_thread = _th_iso.Thread(target=_iso_prepare, daemon=True,
+                                         name="sa-iso-prepare")
+            _iso_thread.start()
+            _iso_thread.join(15.0)
+            if _iso_thread.is_alive():
+                _iso = {"enabled": False, "error": "prepare_timeout"}
+            elif _iso_box.get("e"):
+                _iso = {"enabled": False, "error": "prepare_exception"}
+                _iso_error = str(_iso_box.get("e") or "")[:200]
+            else:
+                _iso = _iso_box.get("v") or {}
+            if _iso.get("error"):
+                _iso_error = str(_iso.get("error") or "") + ":" + str(
+                    _iso.get("detail") or "")
+                _iso = {"enabled": bool(_iso.get("enabled")),
+                        "error": _iso_error}
+        except Exception as exc:  # noqa: BLE001
+            _iso = {"enabled": False, "error": "prepare_exception"}
+            _iso_error = str(exc)[:200]
+        _iso_sid = str(_iso.get("dsh_session_id") or "")
+        _exec_sid = _iso_sid or str(bind.get("dsh_session_id") or "")
+        exec_text = _dsh_goal_resume_prompt(text, _exec_sid)
+        if _iso_sid:
+            exec_text = _worker_isolation_prompt(
+                exec_text, _iso, local_sid)
+        _job_key = "sa-job-" + str(run.get("id") or "")
+        start = _agent_local_chat_async({
+            "local_session_id": local_sid, "text": exec_text,
+            "dsh_session_id": _iso_sid,
+            "isolation": _iso if _iso_sid else {},
+            "job_key": _job_key,
+            "priority": (payload or {}).get("priority", 5),
+            "ticket_id": str(run.get("id") or "")})
+        if not (start or {}).get("ok"):
+            try:
+                _worker_isolation_finalize(
+                    str(run.get("id") or ""), _iso, status="error",
+                    final="start_failed")
+            except Exception:
+                pass
+            run.update({"status": "error",
+                        "final": "本地提交失败：" + str((start or {}).get("error") or "")[:200]})
+            _unified_control_save({"latest": run})
+            return
+        run.update({"kind": "local", "status": "running",
+                    "ticket_stage": "working", "owner": "worker",
+                    "local_session_id": local_sid,
+                    "dsh_session_id": str((start or {}).get("dsh_session_id")
+                                          or _iso_sid
+                                          or bind.get("dsh_session_id") or ""),
+                    "queued": bool((start or {}).get("queued")),
+                    "position": int((start or {}).get("position") or 0),
+                    "goal_resume": goal_state,
+                    "final": ""})
+        if _iso_sid:
+            run["isolation"] = {
+                "enabled": True, "mode": "worktree",
+                "worktree": str(_iso.get("worktree_rel") or ""),
+                "merge_mode": str(_iso.get("merge_mode") or "patch"),
+                "base_commit": str(_iso.get("base_commit") or ""),
+                "dsh_session_id": _iso_sid}
+        elif _iso_error:
+            run["isolation_error"] = _iso_error
+        _unified_control_save({"latest": run})
+
+    import threading as _th_loc
+    _th_loc.Thread(target=_local_submit_worker, daemon=True,
+                   name="sa-local-submit").start()
     return {"ok": True, "run": run}
 
 
