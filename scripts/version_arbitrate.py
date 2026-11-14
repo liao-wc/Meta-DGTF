@@ -101,6 +101,9 @@ def main():
     ap.add_argument("--cache-tag", default="")
     ap.add_argument("--message", "-m", default="")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--lock-check", action="store_true",
+                    help="acquire/release the arbiter lock, then exit")
+    ap.add_argument("--hold", type=float, default=3.0)
     ap.add_argument("--strict", action="store_true")
     ap.add_argument("paths", nargs="*")
     args = ap.parse_args()
@@ -112,6 +115,17 @@ def main():
                           "would_bump_to": want if ok else _bump(cur)},
                          ensure_ascii=False))
         return 0 if ok else 1
+    if args.lock_check:
+        if not _acquire():
+            print(json.dumps({"ok": False, "lock": "busy"}))
+            return 3
+        try:
+            print(json.dumps({"ok": True, "lock": "acquired",
+                              "pid": os.getpid(), "current": cur}))
+            time.sleep(max(0.0, float(args.hold)))
+        finally:
+            _release()
+        return 0
     if not _acquire():
         print("another release arbiter is running", file=sys.stderr)
         return 3

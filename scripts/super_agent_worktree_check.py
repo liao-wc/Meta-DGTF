@@ -57,12 +57,6 @@ def main():
         r = run.get("run") or {}
         rid = str(r.get("id") or "")
         iso = r.get("isolation") or {}
-        check("isolation.run", bool(rid) and iso.get("enabled") is True
-              and bool(iso.get("dsh_session_id"))
-              and bool(iso.get("worktree")),
-              {"id": rid, "isolation": iso,
-               "isolation_error": r.get("isolation_error")})
-
         latest = r
         for _ in range(100):
             time.sleep(3)
@@ -81,6 +75,16 @@ def main():
             if iso_file.is_file():
                 break
             time.sleep(1)
+        # run 响应里的 isolation 可能晚于任务提交才落盘；以 worker 目录
+        # isolation.json 为准，避免把“异步落盘”误判为隔离失败。
+        check("isolation.run",
+              bool(rid) and (iso_file.is_file()
+                             or (iso.get("enabled") is True
+                                 and bool(iso.get("dsh_session_id"))
+                                 and bool(iso.get("worktree")))),
+              {"id": rid, "isolation": iso,
+               "isolation_file": iso_file.is_file(),
+               "isolation_error": r.get("isolation_error")})
         merge = {}
         if iso_file.is_file():
             try:

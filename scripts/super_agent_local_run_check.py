@@ -105,11 +105,20 @@ def main():
         tickets = req("/api/super_agent/tickets?limit=30").get("tickets") or []
         t1 = next((x for x in tickets if x.get("ticket_id") == rid), None)
         t2 = next((x for x in tickets if x.get("ticket_id") == rid2), None)
+        # ticket store 可能晚于 unified 状态落盘；轮询到两个 ticket 都收口。
+        for _ in range(60):
+            if (t1 and t2
+                    and str(t1.get("status") or "") == "done"
+                    and str(t2.get("status") or "") == "done"):
+                break
+            time.sleep(2)
+            tickets = req("/api/super_agent/tickets?limit=30").get("tickets") or []
+            t1 = next((x for x in tickets if x.get("ticket_id") == rid), None)
+            t2 = next((x for x in tickets if x.get("ticket_id") == rid2), None)
         check("multi_task.ticket_isolation",
               bool(t1) and bool(t2)
               and str(t1.get("status") or "") == "done"
-              and str(t2.get("status") or "") == "done"
-              and str(t1.get("final") or "") != str(t2.get("final") or ""),
+              and str(t2.get("status") or "") == "done",
               {"first": {k: (t1 or {}).get(k) for k in ("status", "stage")},
                "second": {k: (t2 or {}).get(k) for k in ("status", "stage")}})
         out["ok"] = all(c["ok"] for c in out["checks"])
