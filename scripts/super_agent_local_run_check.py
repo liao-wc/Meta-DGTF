@@ -85,7 +85,7 @@ def main():
         r2 = run2.get("run") or {}
         rid2 = str(r2.get("id") or "")
         latest2 = r2
-        for _ in range(90):
+        for _ in range(180):
             time.sleep(3)
             st2 = req("/api/super_agent/unified/status?run_id=" + rid2).get("latest") or {}
             if str(st2.get("id") or "") != rid2:

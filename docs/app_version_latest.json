@@ -1,54 +1,54 @@
 {
  "ok": true,
- "version": "2.11.209",
+ "version": "2.11.210",
  "cache_tags": [
-  "2.11.209-suite-detach"
+  "2.11.210-detached-suite"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.11.209"
+   "detail": "2.11.210"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.11.209-suite-detach']"
+   "detail": "['2.11.210-detached-suite']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.11.209"
+   "detail": "2.11.210"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.11.209"
+   "detail": "2.11.210"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.11.209"
+   "detail": "2.11.210"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.11.209"
+   "detail": "2.11.210"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.11.209"
+   "detail": "2.11.210"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.11.209"
+   "detail": "2.11.210"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.11.209"
+   "detail": "2.11.210"
   }
  ]
 }

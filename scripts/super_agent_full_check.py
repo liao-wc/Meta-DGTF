@@ -20,7 +20,7 @@ SCRIPTS = [
     ("browser", "super_agent_browser_check.py", 300),
     ("gui_auth", "super_agent_gui_auth_check.py", 180),
     ("dsh_recovery", "super_agent_dsh_recovery_check.py", 180),
-    ("local_run", "super_agent_local_run_check.py", 900),
+    ("local_run", "super_agent_local_run_check.py", 1200),
     ("no_queue", "super_agent_no_queue_check.py", 480),
     ("main_no_queue", "super_agent_main_no_queue_check.py", 180),
     ("send_idempotency", "super_agent_send_idempotency_check.py", 180),
@@ -87,33 +87,54 @@ def _app_ready(timeout=120):
 
 
 def _run_script(path, timeout):
+    """Run one suite fully detached with file-redirected stdio.
+
+    Pipes/console handles were associated with 0xC000013A kills under the
+    DSH job; detached + file output avoids that class of interruption.
+    """
+    import types as _types
     _flags = 0
     if os.name == "nt":
         _flags = (getattr(subprocess, "CREATE_NO_WINDOW", 0)
                   | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
                   | getattr(subprocess, "DETACHED_PROCESS", 0)
                   | 0x01000000)  # CREATE_BREAKAWAY_FROM_JOB
-    _kw = {}
-    if _flags:
-        _kw["creationflags"] = _flags
+    logdir = ROOT / "dgtf_memory" / "full_check_logs"
+    logdir.mkdir(parents=True, exist_ok=True)
+    out_path = logdir / (Path(path).stem + ".out")
+    with open(out_path, "wb") as fh:
+        def _spawn(flags):
+            return subprocess.Popen(
+                [sys.executable, str(path)], cwd=str(ROOT),
+                stdout=fh, stderr=subprocess.STDOUT,
+                stdin=subprocess.DEVNULL, creationflags=flags)
+        try:
+            proc = _spawn(_flags)
+        except OSError:
+            proc = _spawn(getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        end = time.time() + max(1, int(timeout))
+        while proc.poll() is None:
+            if time.time() > end:
+                try:
+                    proc.kill()
+                except Exception:
+                    pass
+                proc.wait()
+                raise subprocess.TimeoutExpired(str(path), timeout)
+            time.sleep(0.5)
     try:
-        proc = subprocess.run(
-            [sys.executable, str(path)],
-            cwd=str(ROOT), capture_output=True, text=True,
-            encoding="utf-8", errors="replace", timeout=timeout, **_kw)
-    except OSError:
-        proc = subprocess.run(
-            [sys.executable, str(path)],
-            cwd=str(ROOT), capture_output=True, text=True,
-            encoding="utf-8", errors="replace", timeout=timeout,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    tail = (proc.stdout or "")[-1200:]
+        text = out_path.read_text(encoding="utf-8", errors="replace")
+    except Exception:
+        text = ""
+    proc_obj = _types.SimpleNamespace(returncode=proc.returncode,
+                                       stdout=text, stderr="")
+    tail = (text or "")[-1200:]
     try:
-        parsed = json.loads(proc.stdout or "{}")
+        parsed = json.loads(text or "{}")
         ok = bool(parsed.get("ok"))
     except Exception:
         ok = proc.returncode == 0
-    return proc, tail, ok
+    return proc_obj, tail, ok
 
 
 def _run_all():

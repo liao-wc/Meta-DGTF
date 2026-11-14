@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+118. 全量套件文件重定向+local_run长等待：
+   - _run_script改为DETACHED_PROCESS+file重定向stdio，避免管道/控制台Job导致的0xC000013A；
+   - 修复runner返回tuple，避免cannot unpack SimpleNamespace；
+   - local_run多任务等待90→180次（约9分钟），套件超时900→1200s；
+   - 最新全量32/33，仅local_run的第二个本地任务未完成；
+   - 加长等待后local_run专项PASS；全量33需再复跑确认。
+
 117. 全量套件子进程脱离控制台：
    - full_check._run_script在Windows加 CREATE_NO_WINDOW|CREATE_NEW_PROCESS_GROUP|DETACHED_PROCESS|CREATE_BREAKAWAY_FROM_JOB；
    - 目标：防止全量运行期间套件进程被控制台Ctrl+C/Job关闭事件终止（0xC000013A）；
