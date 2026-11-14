@@ -53,7 +53,7 @@ def main():
     try:
         dup = {}
         id1 = ""
-        for _attempt in range(3):
+        for _attempt in range(2):
             # App 重启窗口会 ConnectionReset：每次尝试单独兜底并退避重试。
             try:
                 _task = "请只回复：时间线去重验收"
