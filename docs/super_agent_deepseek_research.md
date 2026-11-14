@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+211. 人工确认面板E2E：
+   - 新增scripts/super_agent_human_confirm_ui_check.py；
+   - Selenium：打开模态框→勾选→保存→API done=true→重置；
+   - 首轮失败原因是按钮handler异步未绑定，已加dataset.bound等待；
+   - 最终ok=true，ui.save_roundtrip=true，状态重置0/6；
+   - App2.11.236所有自动门禁保持全绿。
+
 210. 生产SLO 2.11.236全绿：
    - App2.11.236 ping ok；
    - FAST32/32、silent14 14/14、full34 34/34；
