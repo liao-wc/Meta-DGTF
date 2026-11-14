@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+196. 系统检查纳入密钥扫描：
+   - app_system_check新增tracked secret scan检查；
+   - 调用scripts/secret_scan.py，非0则fail；
+   - 实跑ok=true，fails=[]，secret detail=tracked_secret_hits=0；
+   - 与CI secret-scan、acceptance_cycle secret_scan形成三层防护。
+
 195. CI密钥扫描门禁：
    - .github/workflows/ci.yml新增secret-scan job；
    - checkout+setup-python+python scripts/secret_scan.py；

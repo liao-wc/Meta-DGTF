@@ -135,6 +135,15 @@ def main() -> int:
     except Exception:
         free_gb = 0.0
     ck("磁盘剩余 >= 2GB", free_gb >= 2.0, "free=%.1fGB" % free_gb)
+    try:
+        _sec = subprocess.run([sys.executable,
+                               str(ROOT / "scripts" / "secret_scan.py")],
+                              cwd=str(ROOT), capture_output=True,
+                              text=True, timeout=120)
+        ck("tracked secret scan", _sec.returncode == 0,
+           (_sec.stdout or _sec.stderr or "")[-200:])
+    except Exception as _sec_e:  # noqa: BLE001
+        ck("tracked secret scan", False, str(_sec_e)[:200], hard=False)
     ck("outputs 可写", os.access(ROOT / "outputs", os.W_OK), str(ROOT / "outputs"))
     ck("dgtf_memory 可写", os.access(ROOT / "dgtf_memory", os.W_OK), str(ROOT / "dgtf_memory"))
 

@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1794680907.8921943,
+ "ts": 1794682294.0388565,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -51,7 +51,12 @@
   {
    "name": "磁盘剩余 >= 2GB",
    "ok": true,
-   "detail": "free=30.6GB"
+   "detail": "free=30.5GB"
+  },
+  {
+   "name": "tracked secret scan",
+   "ok": true,
+   "detail": "tracked_secret_hits=0\n"
   },
   {
    "name": "outputs 可写",
@@ -71,7 +76,7 @@
   {
    "name": "提案 pending <= 20",
    "ok": true,
-   "detail": "pending=0"
+   "detail": "pending=1"
   },
   {
    "name": "_app_out_8765.log < 10MB",
@@ -86,22 +91,22 @@
   {
    "name": "_audit_tmp 大小 < 100MB",
    "ok": true,
-   "detail": "size=15488926B"
+   "detail": "size=15490648B"
   },
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=109s"
+   "detail": "age=1495s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": false,
-   "detail": "age=12819s"
+   "detail": "age=14205s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
-   "ok": false,
-   "detail": "age=18198s"
+   "ok": true,
+   "detail": "age=13s"
   },
   {
    "name": "静态缓存版本一致",
@@ -111,11 +116,10 @@
  ],
  "fails": [],
  "warnings": [
-  "docs/outputs_audit_latest.json 新鲜(<2h): age=12819s",
-  "docs/proposals_reassess_latest.json 新鲜(<2h): age=18198s"
+  "docs/outputs_audit_latest.json 新鲜(<2h): age=14205s"
  ],
  "repairs": [],
- "free_gb": 30.6,
- "outputs_size_mb": 1429.1,
- "memory_size_mb": 170142.1
+ "free_gb": 30.5,
+ "outputs_size_mb": 1429.2,
+ "memory_size_mb": 170150.9
 }
