@@ -1,3 +1,7 @@
+【App 2.11.225（2026-11-14，PATCH · 孤儿回收宽限期）】· 引擎 V2.4.1
+【主题】watchdog 10s 宽限短于后台提交启动窗口，任务被误标 interrupted（worker 丢失）。
+【修改】宽限 10→90s，queued/running 300s 内不判丢失；版本 2.11.225。
+【验证】py_compile 通过；重启后复跑 batch_stress。
 【App 2.11.224（2026-11-14，PATCH · 控制文件瘦身）】· 引擎 V2.4.1
 【主题】unified_control.json 膨胀到 1.06GB，所有请求读写 1GB JSON，延迟 40-70s、内存 12GB。
 【修改】保存时瘦身（丢弃大字段/截断 final）+ 一次性 prune 脚本（1058MB→0.1MB）；版本 2.11.224。
