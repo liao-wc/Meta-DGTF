@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+113. coordinator冷启动warming补齐：
+   - cold cache原先只返回running/by_kind，缺少config/auto_tune/bounds/signals/metrics；
+   - coordinator验收在App刚重启时会失败；
+   - warming现在返回config/min/max/recommended/current/local/dsh/running_by_kind/metrics；
+   - coordinator专项复测4项全PASS；
+   - 全量33其它失败为team进程被外部信号中断后的级联，非本次修复范围。
+
 112. 全命令无头策略：
    - browser_e2e_check 强制 --headless=new，不再提供可见模式；
    - live_browser_server/visible_app_live 增加 --headless=new；

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.198"
+APP_VERSION = "2.11.201"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -9038,11 +9038,21 @@ def _sa_coordinator_fast():
         return out
     # 首次请求不让 UI 等慢快照：立即返回 warming，后台线程算完整状态。
     _sa_coordinator_refresh_async()
-    return {"ok": True, "warming": True, "cache_age_s": 0.0,
+    _cfg_w = {}
+    try:
+        _cfg_w = _sa_coordinator_load() or {}
+    except Exception:
+        _cfg_w = {}
+    _lo_w = int(_cfg_w.get("min") or 1)
+    _hi_w = int(_cfg_w.get("max") or 3)
+    return {"ok": True, "warming": True, "auto_tune": "false",
+            "config": _cfg_w, "recommended_max": _hi_w,
+            "current_max": _hi_w, "local": {}, "dsh": {},
+            "running_by_kind": {}, "metrics": {}, "team_pending": 0,
+            "ticket_leases": [], "cache_age_s": 0.0,
             "stale": True, "running": 0, "queued": 0,
-            "by_kind": {}, "leases": [], "team_pending": 0,
-            "team_stale": 0, "stale_running": 0, "dsh_running": 0,
-            "dsh_ok": False}
+            "by_kind": {}, "leases": [], "team_stale": 0,
+            "stale_running": 0, "dsh_running": 0, "dsh_ok": False}
 
 
 def _sa_coordinator_tune(force: bool = False) -> dict:
@@ -12578,7 +12588,19 @@ def _app_state_load():
         return _app_state_module().empty_state()
 
 
+# 子会话登记上限：团队派发在无空闲子会话时会补建，长期并发下曾膨胀到 185 个，
+# 拖慢 App 视图与派发。统一在 save 处收敛（保留最近 N 个）。
+_MAX_CHILDREN = 6
+
+
 def _app_state_save(state):
+    try:
+        _kids = list((state or {}).get("children") or [])
+        if len(_kids) > _MAX_CHILDREN:
+            state = dict(state or {})
+            state["children"] = _kids[-_MAX_CHILDREN:]
+    except Exception:
+        pass
     try:
         saved = _app_state_module().save(state)
     except Exception:
