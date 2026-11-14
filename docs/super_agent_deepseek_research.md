@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+202. 2.11.233全量34通过：
+   - worktree等待120s修复后重跑full34；
+   - ok=true, passed=34, total=34；
+   - 证明prepare_timeout修复有效且无回归；
+   - 证据 docs/acceptance_full34_latest.json。
+
 201. 2.11.233 worktree等待至120s：
    - full34首轮33/34失败项worktree=prepare_timeout；
    - isolation prepare join 45s→120s；
