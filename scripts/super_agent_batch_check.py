@@ -27,9 +27,14 @@ def req(path, data=None, timeout=240):
 
 def main():
     out = {"ok": False, "tasks": []}
+    # 独立本地会话：避免被并发会话的 unified/cancel 连带取消。
+    sid = "sa-batch-%d" % int(time.time())
+    out["local_session_id"] = sid
+
     def _run_task(marker):
         run = (req("/api/super_agent/unified/run", {
-            "task": "请只回复：" + marker, "mode": "local"}) or {}).get("run") or {}
+            "task": "请只回复：" + marker, "mode": "local",
+            "local_session_id": sid}) or {}).get("run") or {}
         rid = str(run.get("id") or "")
         started = time.time()
         latest = {}
@@ -59,7 +64,7 @@ def main():
             break
     hist = []
     try:
-        hist = (req("/api/agent/sessions/super-agent-main") or {}).get("history") or []
+        hist = (req("/api/agent/sessions/" + sid) or {}).get("history") or []
     except Exception:
         pass
     done_markers = set()
