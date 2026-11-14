@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+153. 真跑成本CNY口径：
+   - 新增PBOC/CFETS 2026-11-13中间价6.7152快照；
+   - cost_method=official_pricing_usd_pboc_fx；
+   - 环境最终真跑：wall=212.129s，llm_calls=20，llm_tokens=83466，
+     cost_usd=0.023153，cost_cny=0.1555；
+   - 引擎quality=unverified/partial_at_stop，不冒充verified；
+   - 生产计费是否采用中间价仍需人工确认。
+
 152. 真跑成本USD口径：
    - run_big_spiral_cli按DeepSeek官方价目计算cost_usd；
    - deepseek-chat映射Flash档，非peak；

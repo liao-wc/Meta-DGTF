@@ -30,6 +30,9 @@ _PRICING = {
             'peak': {'cache_hit': 0.044, 'cache_miss': 1.32, 'output': 3.96}},
 }
 _PRICING_SOURCE = 'https://api-docs.deepseek.com/quick_start/pricing'
+# 官方中间价快照：PBOC 授权中国外汇交易中心 2026-11-13 公布 1 USD = 6.7152 CNY
+_FX_USD_CNY = {'rate': 6.7152, 'pair': 'USD/CNY', 'date': '2026-11-13',
+               'source': 'PBOC/CFETS 人民币汇率中间价'}
 
 
 def estimate_cost(usage, model='', ts=None):
@@ -50,11 +53,15 @@ def estimate_cost(usage, model='', ts=None):
     usd = (hit * p['cache_hit'] + miss * p['cache_miss']
            + out * p['output']) / 1_000_000.0
     usd += (search + fetch) * 0.75 / 1000.0
-    return {'cost_usd': round(usd, 6), 'cost_cny': None,
-            'cost_method': 'official_pricing_usd',
+    _fx = _FX_USD_CNY
+    return {'cost_usd': round(usd, 6),
+            'cost_cny': round(usd * float(_fx['rate']), 4),
+            'cost_method': 'official_pricing_usd_pboc_fx',
             'pricing_source': _PRICING_SOURCE, 'pricing_tier': tier,
             'peak': bool(peak), 'model': str(model or ''),
-            'fx_note': 'USD only; CNY requires an approved FX rate',
+            'fx_rate': _fx['rate'], 'fx_pair': _fx['pair'],
+            'fx_date': _fx['date'], 'fx_source': _fx['source'],
+            'fx_note': 'PBOC/CFETS central parity snapshot, not real-time trading rate',
             'cache_hit_tokens': hit, 'cache_miss_tokens': miss,
             'output_tokens': out, 'search_calls': search, 'fetch_calls': fetch}
 
