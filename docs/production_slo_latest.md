@@ -1,12 +1,12 @@
 # Meta-DGTF 生产 SLO 快照
 
-- 生成时间: 2026-11-15 04:54:41
-- App: 2.11.233 / ping=True
+- 生成时间: 2026-11-15 06:30:33
+- App: 2.11.236 / ping=True
 
 ## 门禁
 
 - FAST GATE: 32/32 ok=True
-- silent14: 14/14 ok=True (20261115_042911)
+- silent14: 14/14 ok=True (20261115_060842)
 - full34: 34/34 ok=True
 - app_full_check: ok=True fails=[]
 - system_check: ok=True fails=[]
@@ -26,4 +26,4 @@
 
 ## 运行资源
 
-- D 盘可用: 30.5 GB
+- D 盘可用: 29.4 GB

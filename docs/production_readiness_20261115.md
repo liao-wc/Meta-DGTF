@@ -2,7 +2,7 @@
 
 ## 1. 版本与运行态
 
-- App：2.11.235
+- App：2.11.236
 - 引擎：V2.4.1
 - App /api/ping：ok
 - 统一大模型 KEY：Super_Agent_API_KEY
@@ -14,8 +14,8 @@
 |---|---|---|
 | FAST GATE | 32/32 PASS | docs/fast_gate_latest.json |
 | silent14 | 14/14 PASS | docs/acceptance_shards/latest.json |
-| acceptance_cycle | ok=true；本轮535.0s（负载波动），门禁模式曾269.5s | docs/acceptance_cycle_latest.json |
-| full34 | 34/34 PASS（2.11.235） | docs/acceptance_full34_latest.json |
+| acceptance_cycle | ok=true，255.3s（<5分钟，2.11.236） | docs/acceptance_cycle_latest.json |
+| full34 | 34/34 PASS（2.11.236） | docs/acceptance_full34_latest.json |
 | app_full_check | rc=0 | docs/app_audit_latest.json |
 | system_check | fails=[] | docs/system_audit_latest.json |
 | outputs_consistency | PASS | docs/production_slo_latest.md |
@@ -24,7 +24,7 @@
 
 - answer_gates 在答案注入后重算（answer_at_stop / early_solve）；
 - worktree isolation prepare 15s→45s→120s，独立 local_session_id；
-- 本地任务中断宽限 300s→900s；
+- 本地任务中断宽限300s→900s；orphan worker宽限300s→900s；
 - App 人工确认面板与 human_confirmations API；
 - secret_scan 接入 CI/系统检查/验收循环。
 - CADF 盲评包与 App case_id/A-B 顺序对齐；

@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+210. 生产SLO 2.11.236全绿：
+   - App2.11.236 ping ok；
+   - FAST32/32、silent14 14/14、full34 34/34；
+   - app_full_check rc=0、system fails=[]；
+   - acceptance_cycle 255.3s（<5分钟）；
+   - 人工确认0/6，pending六项全部列出；
+   - readiness文档同步2.11.236。
+
 209. 2.11.236 orphan宽限修复与全绿：
    - orphan reconcile 300s→900s，与本地中断宽限一致；
    - 修复长任务被误判worker丢失、local_run重试；

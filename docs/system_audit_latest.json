@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1794682294.0388565,
+ "ts": 1794695361.5121303,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -51,7 +51,7 @@
   {
    "name": "磁盘剩余 >= 2GB",
    "ok": true,
-   "detail": "free=30.5GB"
+   "detail": "free=29.4GB"
   },
   {
    "name": "tracked secret scan",
@@ -96,30 +96,31 @@
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=1495s"
+   "detail": "age=12s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": false,
-   "detail": "age=14205s"
+   "detail": "age=27272s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
-   "ok": true,
-   "detail": "age=13s"
+   "ok": false,
+   "detail": "age=13080s"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.11.230-worktree-timeout"
+   "detail": "2.11.236-orphan900"
   }
  ],
  "fails": [],
  "warnings": [
-  "docs/outputs_audit_latest.json 新鲜(<2h): age=14205s"
+  "docs/outputs_audit_latest.json 新鲜(<2h): age=27272s",
+  "docs/proposals_reassess_latest.json 新鲜(<2h): age=13080s"
  ],
  "repairs": [],
- "free_gb": 30.5,
- "outputs_size_mb": 1429.2,
- "memory_size_mb": 170150.9
+ "free_gb": 29.4,
+ "outputs_size_mb": 1435.2,
+ "memory_size_mb": 171228.6
 }
