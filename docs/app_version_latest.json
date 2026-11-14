@@ -1,8 +1,8 @@
 {
- "ok": false,
- "version": "2.11.221",
+ "ok": true,
+ "version": "2.11.222",
  "cache_tags": [
-  "2.11.220-startup-cpu"
+  "2.11.221-startup-cpu"
  ],
  "checks": [
   {
@@ -12,22 +12,22 @@
   },
   {
    "name": "静态查询串同版本",
-   "ok": false,
-   "detail": "['2.11.220-startup-cpu']"
+   "ok": true,
+   "detail": "['2.11.221-startup-cpu']"
   },
   {
    "name": "根 README 当前版本",
-   "ok": false,
+   "ok": true,
    "detail": "2.11.221"
   },
   {
    "name": "App README 当前版本",
-   "ok": false,
+   "ok": true,
    "detail": "2.11.221"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
-   "ok": false,
+   "ok": true,
    "detail": "2.11.221"
   },
   {
@@ -42,14 +42,14 @@
   },
   {
    "name": "NAMING 当前 App 版本",
-   "ok": false,
+   "ok": true,
    "detail": "2.11.221"
   },
   {
    "name": "NAMING App 发布标签",
-   "ok": false,
+   "ok": true,
    "detail": "2.11.221"
   }
  ],
- "cache_tag": "2.11.221-a"
+ "cache_tag": "2.11.222-a"
 }

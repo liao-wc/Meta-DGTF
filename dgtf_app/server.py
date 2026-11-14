@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.221"
+APP_VERSION = "2.11.222"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6412,8 +6412,12 @@ def _super_agent_unified_run(payload: dict) -> dict:
         except Exception:
             pass
     if not bool((payload or {}).get("_skip_bootstrap")):
+        # 全量权限预热会逐个会话下发 /permission（DSH 慢时可累计数十秒），
+        # 必须后台化，不能让 /unified/run 请求线程等它。
         try:
-            _sa_full_access_bootstrap()
+            import threading as _th_boot
+            _th_boot.Thread(target=_sa_full_access_bootstrap, daemon=True,
+                            name="sa-fa-bootstrap").start()
         except Exception:
             pass
     _auth = _super_agent_authorize(payload or {}, text)
@@ -24705,6 +24709,30 @@ def main() -> int:
             pass
         print("  状态缓存：health / coordinator / session_permissions / unified 已后台预热")
     except Exception:  # noqa: BLE001
+        pass
+    # 预热首个 TLS 连接：OpenSSL 首次握手/会话初始化可能耗十几秒，
+    # 预先自连一次，避免真实客户端的第一个请求（/api/ping）被拖慢。
+    try:
+        import threading as _th_tls
+        import ssl as _ssl_tls
+        import urllib.request as _url_tls
+
+        def _warm_tls():
+            import time as _t_tls
+            _t_tls.sleep(2.0)
+            try:
+                _scheme = "https" if _APP_HTTPS else "http"
+                _ctx_tls = (_ssl_tls._create_unverified_context()
+                            if _scheme == "https" else None)
+                _u = ("%s://127.0.0.1:%d/api/ping?t=%s"
+                      % (_scheme, int(args.port), token))
+                _url_tls.urlopen(_u, context=_ctx_tls, timeout=30).read()
+            except Exception:
+                pass
+
+        _th_tls.Thread(target=_warm_tls, daemon=True,
+                       name="tls-warm").start()
+    except Exception:
         pass
     try:
         srv.serve_forever()
