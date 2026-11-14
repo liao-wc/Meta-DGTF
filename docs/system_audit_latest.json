@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1794660608.7863643,
+ "ts": 1794662711.44621,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -71,7 +71,7 @@
   {
    "name": "提案 pending <= 20",
    "ok": true,
-   "detail": "pending=3"
+   "detail": "pending=0"
   },
   {
    "name": "_app_out_8765.log < 10MB",
@@ -86,22 +86,22 @@
   {
    "name": "_audit_tmp 大小 < 100MB",
    "ok": true,
-   "detail": "size=15397449B"
+   "detail": "size=15396988B"
   },
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=12s"
+   "detail": "age=2114s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=10s"
+   "detail": "age=2113s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=5s"
+   "detail": "age=2s"
   },
   {
    "name": "静态缓存版本一致",
@@ -113,6 +113,6 @@
  "warnings": [],
  "repairs": [],
  "free_gb": 24.5,
- "outputs_size_mb": 1413.6,
- "memory_size_mb": 176377.1
+ "outputs_size_mb": 1416.1,
+ "memory_size_mb": 176379.6
 }

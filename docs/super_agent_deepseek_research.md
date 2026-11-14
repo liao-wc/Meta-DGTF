@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+150. 提案队列清理：
+   - 关闭3条无关知识观察提案（第三方PDF/支付指南，not_applicable）；
+   - pending 5→2；
+   - 剩余2条均为需人工确认：CADF灰度、_audit_tmp清理；
+   - reassess rc=0；system checks fails=[]。
+
 149. 2.11.228全量验收复跑：
    - acceptance_cycle：FAST GATE 32/32 + silent14 14/14 PASS；
    - full34：34/34 PASS（2.11.228）；
