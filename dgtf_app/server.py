@@ -5266,6 +5266,19 @@ def _unified_control_save(data):
                     if isinstance(data.get("runs"), list)
                     else (old.get("runs") or []))
         latest = data.get("latest")
+        try:
+            if (isinstance(latest, dict)
+                    and str(latest.get("kind") or "") == "local"
+                    and str(latest.get("status") or "") == "idle"):
+                import traceback as _tb_idle
+                with open(Path(__file__).resolve().parent.parent
+                          / "dgtf_memory" / "unified_idle_trace.log",
+                          "a", encoding="utf-8") as _it_fh:
+                    _it_fh.write("ID=" + str(latest.get("id")) + "\n")
+                    _it_fh.write("".join(_tb_idle.format_stack(limit=12)))
+                    _it_fh.write("\n---\n")
+        except Exception:
+            pass
         _old_latest = old.get("latest") or {}
         _effective_latest = _old_latest
         if isinstance(latest, dict) and latest.get("id"):
@@ -8982,7 +8995,13 @@ def _super_agent_unified_status(run_id: str = "",
             elif entry.get("final"):
                 out["status"] = "done"
             else:
-                out["status"] = _lst or out.get("status")
+                # 本地 history 尚未落盘时 _agent_local_chat_status 会返回
+                # idle；此时必须保持 control 里的 queued/running，不能把
+                # “准备中”误报成 idle 让调用方提前结束轮询。
+                if _lst and _lst != "idle":
+                    out["status"] = _lst
+                elif str(out.get("status") or "") not in ("queued", "running"):
+                    out["status"] = _lst or out.get("status")
         except Exception as exc:  # noqa: BLE001
             out["status"] = "error"
             out["final"] = "读取统一会话状态失败：" + str(exc)[:200]
