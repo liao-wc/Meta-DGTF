@@ -18,7 +18,7 @@ PORT = 9223
 
 opts = Options()
 opts.binary_location = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
-for a in ("--ignore-certificate-errors", "--no-sandbox",
+for a in ("--headless=new", "--ignore-certificate-errors", "--no-sandbox",
           "--window-size=1440,1000"):
     opts.add_argument(a)
 opts.accept_insecure_certs = True

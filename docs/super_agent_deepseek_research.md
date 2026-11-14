@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+112. 全命令无头策略：
+   - browser_e2e_check 强制 --headless=new，不再提供可见模式；
+   - live_browser_server/visible_app_live 增加 --headless=new；
+   - Selenium 统一无头，App 子进程统一 CREATE_NO_WINDOW；
+   - 验收命令不再弹浏览器/命令行窗口。
+
 111. 侧边栏与首屏交互调整：
    - 侧边栏“统一 Super Agent”改名“Super Agent”；
    - 点击进入 Super Agent 面板（view-agent），不再直接进配置页；

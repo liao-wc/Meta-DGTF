@@ -12,6 +12,14 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.200（2026-11-14，PATCH · 全命令无头）】· 引擎 V2.4.1
+【主题】验收脚本仍可能显示浏览器窗口。
+【修改】
+  - browser_e2e_check强制headless；
+  - live_browser_server/visible_app_live加headless；
+  - 保留CREATE_NO_WINDOW。
+【验证】py_compile通过；无头浏览器验收此前全PASS。
+
 【App 2.11.199（2026-11-14，PATCH · 侧边栏与首屏交互调整）】· 引擎 V2.4.1
 【主题】侧栏入口/自动切会话/头尾高度。
 【修改】

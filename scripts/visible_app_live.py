@@ -26,8 +26,8 @@ def mark(name, ok, detail=""):
 
 o = Options()
 o.binary_location = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
-for a in ("--ignore-certificate-errors", "--no-sandbox",
-          "--start-maximized", "--window-size=1440,1000"):
+for a in ("--headless=new", "--ignore-certificate-errors", "--no-sandbox",
+          "--window-size=1440,1000"):
     o.add_argument(a)
 o.accept_insecure_certs = True
 d = webdriver.Edge(options=o)

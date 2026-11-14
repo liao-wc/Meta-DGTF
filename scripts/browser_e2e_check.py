@@ -25,8 +25,8 @@ EDGE = os.environ.get('DGTF_EDGE') or r'C:\Program Files (x86)\Microsoft\Edge\Ap
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--headless', action='store_true', help='无头运行（CI 用；默认打开可见浏览器）')
-    ap.add_argument('--visible', action='store_true', help='兼容旧参数：显示浏览器（默认已显示）')
+    ap.add_argument('--headless', action='store_true', help='兼容参数：始终无头运行')
+    ap.add_argument('--visible', action='store_true', help='兼容旧参数：忽略，始终无头')
     ap.add_argument('--pause', type=float, default=1.2, help='可见模式下每步停留秒数')
     ap.add_argument('--hold', type=float, default=5.0, help='结束前保留浏览器窗口秒数')
     args, _ = ap.parse_known_args()
@@ -34,9 +34,8 @@ def main():
     token = TOKEN
     base_url = f'https://127.0.0.1:{port}'
     edge = EDGE
-    headless = bool(args.headless) or str(os.environ.get('DGTF_E2E_HEADLESS') or '0') == '1'
-    if args.visible:
-        headless = False
+    # 用户要求：所有命令无头，不再提供可见浏览器模式。
+    headless = True
     opts = Options()
     if edge and Path(edge).is_file():
         opts.binary_location = edge
