@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+207. 2.11.235全量34通过：
+   - CADF case就绪等待修复后重跑full34；
+   - ok=true, passed=34, total=34；
+   - CADF blind UI PASS，说明测试稳定性修复有效；
+   - 证据 docs/acceptance_full34_latest.json；
+   - App 2.11.235 / full34 34/34。
+
 206. 人工确认模态框与CADF稳定性（2.11.235）：
    - 2.11.234的独立区域仍挤占CADF高度；
    - 2.11.235改为CADF头部按钮+固定模态框，CADF保持首屏可见；
