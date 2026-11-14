@@ -1,21 +1,21 @@
 {
   "schema": "dgtf.acceptance_sharded.v1",
-  "stamp": "20261115_042911",
+  "stamp": "20261115_054246",
   "suite_set": "silent14",
   "missing": [],
   "shards": [
     {
       "schema": "dgtf.acceptance_shard.v1",
-      "stamp": "20261115_042911",
+      "stamp": "20261115_054246",
       "shard": 1,
       "budget_s": 300.0,
-      "elapsed_s": 383.6,
+      "elapsed_s": 1023.2,
       "rows": [
         {
           "name": "ui_contract",
           "ok": true,
           "attempts": 1,
-          "elapsed_s": 1.0,
+          "elapsed_s": 4.0,
           "error": "",
           "tail": "t/route/config\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        },\n        \"/api/super_agent/llm_credentials\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        },\n        \"/api/super_agent/coordinator\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        },\n        \"/api/super_agent/session_permissions\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        }\n      }\n    }\n  ]\n}\n"
         },
@@ -33,15 +33,15 @@
           "attempts": 1,
           "elapsed_s": 0.5,
           "error": "",
-          "tail": "   }\n    },\n    {\n      \"name\": \"coordinator.bounds\",\n      \"ok\": true,\n      \"detail\": {\n        \"min\": 2,\n        \"max\": 3,\n        \"recommended\": 3,\n        \"current\": 3\n      }\n    },\n    {\n      \"name\": \"coordinator.signals\",\n      \"ok\": true,\n      \"detail\": {\n        \"local\": {},\n        \"dsh\": {},\n        \"running_by_kind\": {},\n        \"team_pending\": 0,\n        \"ticket_leases\": []\n      }\n    },\n    {\n      \"name\": \"coordinator.metrics\",\n      \"ok\": true,\n      \"detail\": {}\n    }\n  ]\n}\n"
+          "tail": "        \"local\": {\n          \"active\": 0,\n          \"queued\": 0\n        },\n        \"dsh\": {\n          \"ok\": true,\n          \"running\": 1\n        },\n        \"running_by_kind\": {},\n        \"team_pending\": 0,\n        \"ticket_leases\": 0\n      }\n    },\n    {\n      \"name\": \"coordinator.metrics\",\n      \"ok\": true,\n      \"detail\": {\n        \"total\": 1732,\n        \"completed\": 1351,\n        \"success_rate\": 0.78,\n        \"p50_s\": 2.217,\n        \"p95_s\": 213.654,\n        \"avg_s\": 35.51\n      }\n    }\n  ]\n}\n"
         },
         {
           "name": "session_permissions",
           "ok": true,
           "attempts": 1,
-          "elapsed_s": 34.1,
+          "elapsed_s": 27.6,
           "error": "",
-          "tail": "            \"origin\": \"\",\n            \"parent\": \"\",\n            \"managed\": true,\n            \"full_access_applied\": true,\n            \"applied_at\": 1794688180.2081382\n          },\n          {\n            \"session_id\": \"session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925\",\n            \"title\": \"\",\n            \"origin\": \"\",\n            \"parent\": \"\",\n            \"managed\": true,\n            \"full_access_applied\": true,\n            \"applied_at\": 1794688180.0068781\n          }\n        ]\n      }\n    }\n  ]\n}\n"
+          "tail": "          \"origin\": \"\",\n            \"parent\": \"\",\n            \"managed\": false,\n            \"full_access_applied\": true,\n            \"applied_at\": 1794691617.7219355\n          },\n          {\n            \"session_id\": \"session-aa6c1f4d-8119-4bfe-bfb7-b3517a38a996\",\n            \"title\": \"\",\n            \"origin\": \"\",\n            \"parent\": \"\",\n            \"managed\": false,\n            \"full_access_applied\": true,\n            \"applied_at\": 1794691617.6977997\n          }\n        ]\n      }\n    }\n  ]\n}\n"
         },
         {
           "name": "llm_key",
@@ -55,17 +55,17 @@
           "name": "runtime",
           "ok": true,
           "attempts": 1,
-          "elapsed_s": 13.5,
+          "elapsed_s": 5.5,
           "error": "",
-          "tail": "   {\n      \"name\": \"outbox.file_delivery\",\n      \"ok\": true,\n      \"detail\": {\n        \"path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\dgtf_memory\\\\agent_console\\\\outbox_delivery.jsonl\",\n        \"lines\": 1595\n      }\n    },\n    {\n      \"name\": \"total_store.counts\",\n      \"ok\": true,\n      \"detail\": {\n        \"sa_sessions\": 9742,\n        \"dsh_conversations\": 643,\n        \"app_records\": 1518,\n        \"tickets\": 1694,\n        \"mandates\": 1764,\n        \"approvals\": 5,\n        \"outbox_pending\": 0\n      }\n    }\n  ]\n}\n"
+          "tail": "   {\n      \"name\": \"outbox.file_delivery\",\n      \"ok\": true,\n      \"detail\": {\n        \"path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\dgtf_memory\\\\agent_console\\\\outbox_delivery.jsonl\",\n        \"lines\": 1644\n      }\n    },\n    {\n      \"name\": \"total_store.counts\",\n      \"ok\": true,\n      \"detail\": {\n        \"sa_sessions\": 9754,\n        \"dsh_conversations\": 661,\n        \"app_records\": 1567,\n        \"tickets\": 1743,\n        \"mandates\": 1813,\n        \"approvals\": 5,\n        \"outbox_pending\": 0\n      }\n    }\n  ]\n}\n"
         },
         {
           "name": "browser",
           "ok": true,
           "attempts": 1,
-          "elapsed_s": 13.5,
+          "elapsed_s": 14.0,
           "error": "",
-          "tail": ":30\\n你好！我在，有什么可以帮你的吗？\"\n    },\n    {\n      \"name\": \"turn2.preserved\",\n      \"ok\": true,\n      \"detail\": {\n        \"turns\": 2,\n        \"replies\": 2\n      }\n    },\n    {\n      \"name\": \"turn2.no_waiting\",\n      \"ok\": true,\n      \"detail\": \"你好\\n04:30\\n你好！我在，有什么可以帮你的吗？\\n你好\\n04:30\\n你好！我在，有什么可以帮你的吗？\"\n    },\n    {\n      \"name\": \"screenshot.saved\",\n      \"ok\": true,\n      \"detail\": {\n        \"path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\outputs\\\\super_agent_browser_check.png\",\n        \"bytes\": 79318\n      }\n    }\n  ]\n}\n"
+          "tail": ":43\\n你好！我在，有什么可以帮你的吗？\"\n    },\n    {\n      \"name\": \"turn2.preserved\",\n      \"ok\": true,\n      \"detail\": {\n        \"turns\": 2,\n        \"replies\": 2\n      }\n    },\n    {\n      \"name\": \"turn2.no_waiting\",\n      \"ok\": true,\n      \"detail\": \"你好\\n05:43\\n你好！我在，有什么可以帮你的吗？\\n你好\\n05:43\\n你好！我在，有什么可以帮你的吗？\"\n    },\n    {\n      \"name\": \"screenshot.saved\",\n      \"ok\": true,\n      \"detail\": {\n        \"path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\outputs\\\\super_agent_browser_check.png\",\n        \"bytes\": 80359\n      }\n    }\n  ]\n}\n"
         },
         {
           "name": "gui_auth",
@@ -73,34 +73,34 @@
           "attempts": 1,
           "elapsed_s": 0.5,
           "error": "",
-          "tail": "{\n  \"ok\": true,\n  \"checks\": [\n    {\n      \"name\": \"gui_auth.loopback_page\",\n      \"ok\": true,\n      \"detail\": {\n        \"status\": 200,\n        \"bytes\": 200\n      }\n    },\n    {\n      \"name\": \"gui_auth.token_cookie\",\n      \"ok\": true,\n      \"detail\": [\n        \"dgtf_csrf\",\n        \"dgtf_token\"\n      ]\n    },\n    {\n      \"name\": \"gui_auth.api_ok\",\n      \"ok\": true,\n      \"detail\": {\n        \"ok\": true,\n        \"version\": \"2.11.233\"\n      }\n    }\n  ]\n}\n"
+          "tail": "{\n  \"ok\": true,\n  \"checks\": [\n    {\n      \"name\": \"gui_auth.loopback_page\",\n      \"ok\": true,\n      \"detail\": {\n        \"status\": 200,\n        \"bytes\": 200\n      }\n    },\n    {\n      \"name\": \"gui_auth.token_cookie\",\n      \"ok\": true,\n      \"detail\": [\n        \"dgtf_csrf\",\n        \"dgtf_token\"\n      ]\n    },\n    {\n      \"name\": \"gui_auth.api_ok\",\n      \"ok\": true,\n      \"detail\": {\n        \"ok\": true,\n        \"version\": \"2.11.235\"\n      }\n    }\n  ]\n}\n"
         },
         {
           "name": "local_run",
           "ok": true,
-          "attempts": 1,
-          "elapsed_s": 174.2,
+          "attempts": 2,
+          "elapsed_s": 968.0,
           "error": "",
-          "tail": "k\": true,\n      \"detail\": {\n        \"selected\": \"sa-3940284f41\",\n        \"expected\": \"sa-3940284f41\"\n      }\n    },\n    {\n      \"name\": \"multi_task.ticket_isolation\",\n      \"ok\": true,\n      \"detail\": {\n        \"first\": {\n          \"status\": \"done\",\n          \"stage\": \"done\"\n        },\n        \"second\": {\n          \"status\": \"done\",\n          \"stage\": \"done\"\n        }\n      }\n    }\n  ],\n  \"timings\": {\n    \"first_run\": 151.7,\n    \"outbox\": 152.8,\n    \"second_run\": 172.5,\n    \"total\": 173.5\n  }\n}\n"
-        },
-        {
-          "name": "no_queue",
-          "ok": true,
-          "attempts": 1,
-          "elapsed_s": 143.1,
-          "error": "",
-          "tail": "t_jobs\",\n      \"ok\": true,\n      \"detail\": [\n        \"local-nq-check-1794688391611-msg-c404cfa75ddb\",\n        \"local-nq-check-1794688391611-msg-19ae1c8263cf\"\n      ]\n    },\n    {\n      \"name\": \"no_queue.finished\",\n      \"ok\": true,\n      \"detail\": {\n        \"pending\": false,\n        \"status\": \"done\",\n        \"task\": \"请只回复：B\"\n      }\n    },\n    {\n      \"name\": \"no_queue.all_jobs_settled\",\n      \"ok\": true,\n      \"detail\": {\n        \"session_id\": \"local-nq-check-1794688391611\"\n      }\n    }\n  ]\n}\n"
+          "tail": "k\": true,\n      \"detail\": {\n        \"selected\": \"sa-ce15c080f4\",\n        \"expected\": \"sa-ce15c080f4\"\n      }\n    },\n    {\n      \"name\": \"multi_task.ticket_isolation\",\n      \"ok\": true,\n      \"detail\": {\n        \"first\": {\n          \"status\": \"done\",\n          \"stage\": \"done\"\n        },\n        \"second\": {\n          \"status\": \"done\",\n          \"stage\": \"done\"\n        }\n      }\n    }\n  ],\n  \"timings\": {\n    \"first_run\": 120.9,\n    \"outbox\": 122.0,\n    \"second_run\": 140.7,\n    \"total\": 141.9\n  }\n}\n"
         }
       ],
       "ok": true
     },
     {
       "schema": "dgtf.acceptance_shard.v1",
-      "stamp": "20261115_042911",
+      "stamp": "20261115_054246",
       "shard": 2,
       "budget_s": 300.0,
-      "elapsed_s": 139.2,
+      "elapsed_s": 72.7,
       "rows": [
+        {
+          "name": "no_queue",
+          "ok": true,
+          "attempts": 1,
+          "elapsed_s": 25.5,
+          "error": "",
+          "tail": "t_jobs\",\n      \"ok\": true,\n      \"detail\": [\n        \"local-nq-check-1794693589850-msg-06312a61e2cf\",\n        \"local-nq-check-1794693589850-msg-75f8f498add8\"\n      ]\n    },\n    {\n      \"name\": \"no_queue.finished\",\n      \"ok\": true,\n      \"detail\": {\n        \"pending\": false,\n        \"status\": \"done\",\n        \"task\": \"请只回复：B\"\n      }\n    },\n    {\n      \"name\": \"no_queue.all_jobs_settled\",\n      \"ok\": true,\n      \"detail\": {\n        \"session_id\": \"local-nq-check-1794693589850\"\n      }\n    }\n  ]\n}\n"
+        },
         {
           "name": "main_no_queue",
           "ok": true,
@@ -115,13 +115,13 @@
           "attempts": 1,
           "elapsed_s": 0.5,
           "error": "",
-          "tail": "      \"session_id\": \"session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925\",\n          \"goal\": \"super-agent-v2\",\n          \"route\": \"问答型\",\n          \"memory_hits\": 0,\n          \"prompt_chars\": 503,\n          \"budget\": {\n            \"day\": \"\",\n            \"remote_calls\": 0,\n            \"total_calls\": 0,\n            \"remote_daily_limit\": 0,\n            \"llm_daily_limit\": 0,\n            \"source\": \"memory\"\n          },\n          \"dry_run\": true,\n          \"task\": \"不同任务 dry-run\"\n        }\n      }\n    }\n  ]\n}\n"
+          "tail": "ion_id\": \"session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925\",\n          \"goal\": \"super-agent-v2\",\n          \"route\": \"问答型\",\n          \"memory_hits\": 0,\n          \"prompt_chars\": 503,\n          \"budget\": {\n            \"day\": \"2026-11-15\",\n            \"remote_calls\": 2,\n            \"total_calls\": 18,\n            \"remote_daily_limit\": 0,\n            \"llm_daily_limit\": 0,\n            \"source\": \"memory\"\n          },\n          \"dry_run\": true,\n          \"task\": \"不同任务 dry-run\"\n        }\n      }\n    }\n  ]\n}\n"
         },
         {
           "name": "goal_scope",
           "ok": true,
           "attempts": 1,
-          "elapsed_s": 27.6,
+          "elapsed_s": 3.5,
           "error": "",
           "tail": "l_scope.child_not_injected\",\n      \"ok\": true,\n      \"detail\": {\n        \"ok\": true,\n        \"main_session_id\": \"session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925\",\n        \"session_id\": \"child-scope-check\",\n        \"is_main\": false,\n        \"goal_injected\": false,\n        \"goal_block_chars\": 0,\n        \"rule\": \"only_app_main_session_receives_goal_context\"\n      }\n    },\n    {\n      \"name\": \"goal_scope.rule\",\n      \"ok\": true,\n      \"detail\": \"only_app_main_session_receives_goal_context\"\n    }\n  ]\n}\n"
         },
@@ -129,9 +129,9 @@
           "name": "worktree",
           "ok": true,
           "attempts": 1,
-          "elapsed_s": 110.6,
+          "elapsed_s": 42.6,
           "error": "",
-          "tail": "tail\": {\n        \"path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\super_agent_worktree_probe_1794688563.txt\",\n        \"exists\": false\n      }\n    },\n    {\n      \"name\": \"isolation.apply\",\n      \"ok\": true,\n      \"detail\": {\n        \"apply\": {\n          \"ok\": true,\n          \"ticket_id\": \"sa-b2468f8036\",\n          \"patch\": \"dgtf_memory\\\\super_agent_workers\\\\sa-b2468f8036\\\\changes.patch\",\n          \"worker_dir\": \"dgtf_memory\\\\super_agent_workers\\\\sa-b2468f8036\"\n        },\n        \"exists\": true\n      }\n    }\n  ]\n}\n"
+          "tail": "tail\": {\n        \"path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\super_agent_worktree_probe_1794693619.txt\",\n        \"exists\": false\n      }\n    },\n    {\n      \"name\": \"isolation.apply\",\n      \"ok\": true,\n      \"detail\": {\n        \"apply\": {\n          \"ok\": true,\n          \"ticket_id\": \"sa-d8bbcf24f5\",\n          \"patch\": \"dgtf_memory\\\\super_agent_workers\\\\sa-d8bbcf24f5\\\\changes.patch\",\n          \"worker_dir\": \"dgtf_memory\\\\super_agent_workers\\\\sa-d8bbcf24f5\"\n        },\n        \"exists\": true\n      }\n    }\n  ]\n}\n"
         }
       ],
       "ok": true
