@@ -367,6 +367,15 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+107. CADF上下文裁剪受控A/B（首轮）：
+   - 新增 scripts/context_ab_experiment.py；
+   - 3个带编号事实、全长约1860 prompt tokens；
+   - baseline vs 仅相关片段，同模型、temperature0；
+   - token: 5666 → 1597（-71.8%），wall 1.8s → 1.0s/题；
+   - 但本地模型返回 guard JSON（suspicious_candidates）而非答案，
+     两侧正确率均0/3，质量等价无法证明；
+   - 结论 needs_review，不据此接入CADF。
+
 106. 全量 32 套 32/32 PASS（2.11.193）：
    - browser 15.8s PASS（两轮UI+外部状态）；
    - team_aggregation 668.8s、team 83.7s、local_run 88.8s、worktree 63.8s；

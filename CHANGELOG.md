@@ -12,6 +12,14 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.195（2026-11-14，PATCH · CADF上下文裁剪受控A/B首轮）】· 引擎 V2.4.1
+【主题】CADF提案需受控A/B，不能凭论文直接接入。
+【修改】
+  - 新增context_ab_experiment.py；
+  - 同模型baseline vs pruned，3题；
+  - token降71.8%，但本地模型返回guard JSON，质量无法证明。
+【验证】token 5666→1597；正确率0/3两侧；结论needs_review。
+
 【App 2.11.194（2026-11-14，PATCH · 全量32套32/32 PASS）】· 引擎 V2.4.1
 【主题】全量门禁闭环。
 【修改】无功能变更；记录32/32。

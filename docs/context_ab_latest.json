@@ -1,0 +1,77 @@
+{
+  "schema": "dgtf.cadf_ab.v1",
+  "ts": 1794618301.3478398,
+  "model": "local",
+  "context_chars": 7878,
+  "cases": [
+    {
+      "id": "N-731",
+      "question": "What is the 2026 October CPI year-over-year rate in record N-731?",
+      "expected": "0.7",
+      "baseline_ok": false,
+      "pruned_ok": false,
+      "baseline_answer": "{\"suspicious_candidates\":[1,2],\"ing_rephrased\":false,\"unsaid_is_escape\":false}",
+      "pruned_answer": "{\"suspicious_candidates\":[],\"ing_rephrased\":false,\"unsaid_is_escape\":false}",
+      "baseline_tokens": {
+        "prompt_tokens": 1863,
+        "completion_tokens": 26,
+        "total_tokens": 1889
+      },
+      "pruned_tokens": {
+        "prompt_tokens": 509,
+        "completion_tokens": 23,
+        "total_tokens": 532
+      },
+      "baseline_wall_s": 1.95,
+      "pruned_wall_s": 0.93
+    },
+    {
+      "id": "N-918",
+      "question": "What is the 2026 October PPI year-over-year rate in record N-918?",
+      "expected": "5.7",
+      "baseline_ok": false,
+      "pruned_ok": false,
+      "baseline_answer": "{\"suspicious_candidates\":[1,2],\"ing_rephrased\":false,\"unsaid_is_escape\":false}",
+      "pruned_answer": "{\"suspicious_candidates\":[],\"ing_rephrased\":false,\"unsaid_is_escape\":false}",
+      "baseline_tokens": {
+        "prompt_tokens": 1864,
+        "completion_tokens": 26,
+        "total_tokens": 1890
+      },
+      "pruned_tokens": {
+        "prompt_tokens": 511,
+        "completion_tokens": 23,
+        "total_tokens": 534
+      },
+      "baseline_wall_s": 1.78,
+      "pruned_wall_s": 1.02
+    },
+    {
+      "id": "N-245",
+      "question": "What is the 2026 October goods export growth in record N-245?",
+      "expected": "6.2",
+      "baseline_ok": false,
+      "pruned_ok": false,
+      "baseline_answer": "{\"suspicious_candidates\":[1,2],\"ing_rephrased\":false,\"unsaid_is_escape\":false}",
+      "pruned_answer": "{\"suspicious_candidates\":[],\"ing_rephrased\":false,\"unsaid_is_escape\":false}",
+      "baseline_tokens": {
+        "prompt_tokens": 1861,
+        "completion_tokens": 26,
+        "total_tokens": 1887
+      },
+      "pruned_tokens": {
+        "prompt_tokens": 508,
+        "completion_tokens": 23,
+        "total_tokens": 531
+      },
+      "baseline_wall_s": 1.77,
+      "pruned_wall_s": 0.96
+    }
+  ],
+  "baseline_ok": 0,
+  "pruned_ok": 0,
+  "baseline_tokens": 5666,
+  "pruned_tokens": 1597,
+  "token_reduction_pct": 71.8,
+  "conclusion": "needs_review"
+}
