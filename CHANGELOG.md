@@ -72,6 +72,14 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.229（2026-11-14，PATCH · answer_gates顺序热修）】· 引擎 V2.4.1
+【主题】答案在门控后注入导致relevance=empty。
+【修改】
+  - answer_at_stop写入后重算门控；
+  - early_solve注入后重算门控；
+  - 新增回归测试。
+【验证】FAST 32/32，full34 34/34，silent14 14/14。
+
 【App 2.11.228（2026-11-14，PATCH · STEM Chain-of-Thought自动提示）】· 引擎 V2.4.1
 【主题】STEM推理弱项；CoT +5pp。
 【修改】
