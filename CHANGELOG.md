@@ -48,6 +48,14 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.220（2026-11-14，PATCH · 启动CPU热点诊断与修复）】· 引擎 V2.4.1
+【主题】启动时dashboard指纹反复扫outputs抢CPU。
+【修改】
+  - 指纹30s缓存；
+  - outputs/timeline预热延后；
+  - TLS监听5s超时。
+【验证】py_compile通过；栈热点减少；本地模型加载期仍慢。
+
 【App 2.11.219（2026-11-14，PATCH · status冷缓存快速占位）】· 引擎 V2.4.1
 【主题】status首次请求同步聚合读超时。
 【修改】

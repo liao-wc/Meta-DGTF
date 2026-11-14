@@ -367,6 +367,26 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+133. 启动CPU热点诊断与修复：
+   - faulthandler栈显示启动时dashboard._packed_fingerprint反复rglob outputs；
+   - _packed_fingerprint增加30s缓存；
+   - outputs/timeline预热延后30s/10s，启动先保API可响应；
+   - TLS监听socket设置5s超时，避免半开握手卡死accept主循环；
+   - 诊断开关faulthandler_on已关闭并清理日志；
+   - 仍观察到本地模型加载期App响应慢，需继续治理。
+
+132. unified/status冷缓存快速占位：
+   - 首次无缓存时status仍同步聚合导致ui_contract读超时；
+   - 改为立即返回latest占位(warming=true)，后台线程算一次后填2s缓存；
+   - 有run_id的status仍实时；
+   - 待重启App后ui_contract复测。
+
+131. 高频读接口短缓存：
+   - ui_contract超时的unified/status、tickets、metrics增加TTL缓存；
+   - status无run_id缓存2s，tickets缓存2s，metrics缓存5s；
+   - 目标：高负载下UI轮询不再堆叠重计算；
+   - 待重启App后专项复测ui_contract与全量34。
+
 130. App高优先级：
    - 全量负载下App ping/HTTPS可被拖到超时（负载停止后自行恢复，非永久hung）；
    - 手动将App进程PriorityClass设为High；

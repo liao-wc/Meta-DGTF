@@ -191,11 +191,18 @@ def _actual_quality(out_name: str) -> dict:
         return {}
 
 
+_FP_CACHE = {"t": 0.0, "val": (0, 0.0)}
+_FP_TTL = 30.0
+
+
 def _packed_fingerprint() -> tuple:
     """*.packed.json 集合的轻量指纹（数量 + 最大 mtime），用于缓存失效。
 
     成本实测 181ms —— 比 12.2s 便宜两个数量级，值得每次算。
     """
+    now = time.time()
+    if _FP_CACHE["t"] and now - _FP_CACHE["t"] < _FP_TTL:
+        return _FP_CACHE["val"]
     n = 0
     mx = 0.0
     try:
@@ -209,7 +216,9 @@ def _packed_fingerprint() -> tuple:
                 pass
     except OSError:
         pass
-    return (n, round(mx, 3))
+    val = (n, round(mx, 3))
+    _FP_CACHE.update({"t": now, "val": val})
+    return val
 
 
 def _quality_index(force: bool = False) -> dict:

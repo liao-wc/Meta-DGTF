@@ -71,11 +71,23 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.219"
+APP_VERSION = "2.11.220"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
 _LAST_CANCEL_TS = 0.0
+
+# 诊断用：存在 dgtf_memory/faulthandler_on 时，每 15s dump 所有线程栈。
+try:
+    _fh_root = __import__("pathlib").Path(__file__).resolve().parent.parent
+    _fh_marker = _fh_root / "dgtf_memory" / "faulthandler_on"
+    if _fh_marker.is_file():
+        import faulthandler as _faulthandler
+        _fh_diag = open(_fh_root / "dgtf_memory" / "faulthandler.log",
+                        "a", encoding="utf-8")
+        _faulthandler.dump_traceback_later(15, repeat=True, file=_fh_diag)
+except Exception:
+    pass
 
 # 项目初衷（App / DSH 守护入口共享；不得与补丁/变更日志混写）
 DGTF_CHARTER = """就如何理解宇宙的生成、文明的演化、创造的本质以及命运是否确定或是否可预测等跨学科的深层问题，来自于灵感自洽提出并命名为：
@@ -24402,6 +24414,8 @@ def main() -> int:
         try:
             _cert, _key = _ensure_tls_cert()
             srv.socket = _tls_context(_cert, _key).wrap_socket(srv.socket, server_side=True)
+            # 防止半开 TLS 客户端把 accept 主循环卡在 do_handshake。
+            srv.socket.settimeout(5.0)
             print("  HTTPS 已启用：自签名证书 " + str(_cert))
             print("  首次使用请运行 scripts/trust_https_cert.ps1 信任本机证书")
         except Exception as _e:
@@ -24582,6 +24596,8 @@ def main() -> int:
         import threading as _th_out
 
         def _warm_outputs():
+            import time as _t_warm_out
+            _t_warm_out.sleep(30.0)   # 启动先让 API/健康可响应，再后台扫 outputs
             try:
                 import outputs_index as _oi_warm
                 _oi_warm.scan()
@@ -24607,7 +24623,7 @@ def main() -> int:
 
         def _warm_timeline():
             import time as _t_warm
-            _t_warm.sleep(2.0)
+            _t_warm.sleep(10.0)   # 启动先让 API 可响应，再预热时间线
             try:
                 _super_agent_unified_timeline()
             except Exception:  # noqa: BLE001
