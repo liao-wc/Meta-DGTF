@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+127. 监督器自愈实测：
+   - App出现HTTPS握手超时（进程存活但无响应）；
+   - 手动重启App与监督器后恢复2.11.214；
+   - 再次kill App，监督器20s内自动拉起并ping ok；
+   - 说明hung/宕机自愈路径可用；
+   - 全量34仍待完整复跑。
+
 126. router验收改异步轮询：
    - sync unified/run“你好”在高负载下>90s超时；
    - router.ticket_decision改用async=true + status轮询（最多120s）；
