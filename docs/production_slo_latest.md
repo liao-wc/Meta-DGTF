@@ -1,15 +1,20 @@
 # Meta-DGTF 生产 SLO 快照
 
-- 生成时间: 2026-11-15 02:58:15
-- App: 2.11.230 / ping=True
+- 生成时间: 2026-11-15 04:54:41
+- App: 2.11.233 / ping=True
 
 ## 门禁
 
 - FAST GATE: 32/32 ok=True
-- silent14: 14/14 ok=True (20261115_025410)
+- silent14: 14/14 ok=True (20261115_042911)
 - full34: 34/34 ok=True
 - app_full_check: ok=True fails=[]
 - system_check: ok=True fails=[]
+
+## 人工确认
+
+- 已确认: 0/6
+- 待确认: 旧 API Key 已轮换; git 历史已清理; CADF 人工盲评 >=10 票; GitHub/飞书凭据已配置; _audit_tmp 清理已授权; 生产计费口径已确认
 
 ## 最近真跑（30）
 

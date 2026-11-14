@@ -1,9 +1,9 @@
 {
  "schema": "dgtf.production_slo.v1",
- "ts": 1794682695.54001,
+ "ts": 1794689681.4680636,
  "app_ping": {
   "ok": true,
-  "version": "2.11.230"
+  "version": "2.11.233"
  },
  "gates": {
   "fast_gate": {
@@ -15,7 +15,7 @@
    "ok": true,
    "passed": 14,
    "total": 14,
-   "stamp": "20261115_025410"
+   "stamp": "20261115_042911"
   },
   "full34": {
    "ok": true,
@@ -50,5 +50,17 @@
    "evidence_but_unverified": 1
   }
  },
- "free_gb": 30.5
+ "free_gb": 30.5,
+ "human_confirmations": {
+  "done": 0,
+  "total": 6,
+  "pending": [
+   "旧 API Key 已轮换",
+   "git 历史已清理",
+   "CADF 人工盲评 >=10 票",
+   "GitHub/飞书凭据已配置",
+   "_audit_tmp 清理已授权",
+   "生产计费口径已确认"
+  ]
+ }
 }

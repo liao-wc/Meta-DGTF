@@ -109,6 +109,22 @@ def main():
         },
         "free_gb": system.get("free_gb"),
     }
+    try:
+        _hc = json.loads((ROOT / "dgtf_memory" /
+                          "human_confirmations.json").read_text(
+                              encoding="utf-8"))
+        _items = _hc.get("items") or {}
+        _done = sum(1 for v in _items.values()
+                    if isinstance(v, dict) and v.get("done"))
+        _pending = [str((v or {}).get("label") or k)
+                    for k, v in _items.items()
+                    if not (isinstance(v, dict) and v.get("done"))]
+        doc["human_confirmations"] = {"done": _done,
+                                      "total": len(_items),
+                                      "pending": _pending}
+    except Exception:
+        doc["human_confirmations"] = {"done": 0, "total": 6,
+                                      "pending": ["human_confirmations_unreadable"]}
     counts = {}
     anatomy = {"answer_present": 0, "official_evidence": 0,
                "gates_relevance_ok": 0, "quality_verified": 0,
@@ -160,6 +176,11 @@ def main():
         g["app_full_check"].get("ok"), g["app_full_check"].get("fails")))
     lines.append("- system_check: ok=%s fails=%s" % (
         g["system_check"].get("ok"), g["system_check"].get("fails")))
+    _hc = doc.get("human_confirmations") or {}
+    lines += ["", "## 人工确认", "",
+              "- 已确认: %s/%s" % (_hc.get("done"), _hc.get("total")),
+              "- 待确认: " + ("; ".join(_hc.get("pending") or [])
+                              or "无")]
     r = doc["recent_runs"]
     lines += ["", "## 最近真跑（%d）" % r["n"], "",
               "- tokens 中位: " + str(r["tokens_median"]),
@@ -180,7 +201,9 @@ def main():
                 "full34": g["full34"].get("ok"),
                 "tokens_median": r["tokens_median"],
                 "cost_usd_median": r["cost_usd_median"],
-                "quality": r["quality_counts"]}, ensure_ascii=False) + "\n")
+                "quality": r["quality_counts"],
+                "human_confirmations": doc.get("human_confirmations")},
+               ensure_ascii=False) + "\n")
     except Exception:
         pass
     print(json.dumps({"app": ping, "gates": {k: v.get("ok") if isinstance(v, dict) else None

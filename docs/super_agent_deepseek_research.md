@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+204. SLO纳入人工确认进度：
+   - production_slo_report读取human_confirmations.json；
+   - 输出done/total与pending标签；
+   - 当前0/6，pending六项全部列出；
+   - 门禁仍全绿：FAST32/32、silent14 14/14、full34 34/34；
+   - SLO markdown与history新增human_confirmations字段。
+
 203. 生产就绪文档更新：
    - App2.11.233，full34 34/34；
    - 补充人工确认面板、grace900s、worktree120s、secret_scan三层；
