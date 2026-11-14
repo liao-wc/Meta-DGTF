@@ -6,6 +6,7 @@
 import argparse, json, os, subprocess, sys, time, uuid
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
+sys.path.insert(0,str(ROOT))
 sys.path.insert(0,str(ROOT/'dgtf_engine'))
 from dgtf_v2.big_spiral_runner import BigSpiralRunner
 from dgtf_v2.route_selector import (select_next_route, select_confident_portfolio,
@@ -20,6 +21,43 @@ CANDIDATES=[
  {'route':'dialectic_ascend','policy':'dialectic','entry':'ascend','cli':'0,1,0,both,all'},
 ]
 _ENGINE_PACKS=[]
+
+# DeepSeek 官方价目（2026-11-14 抓取）：USD / 1M tokens
+_PRICING = {
+    'flash': {'cache_hit': 0.003, 'cache_miss': 0.15, 'output': 0.6,
+              'peak': {'cache_hit': 0.006, 'cache_miss': 0.3, 'output': 1.2}},
+    'pro': {'cache_hit': 0.022, 'cache_miss': 0.66, 'output': 1.98,
+            'peak': {'cache_hit': 0.044, 'cache_miss': 1.32, 'output': 3.96}},
+}
+_PRICING_SOURCE = 'https://api-docs.deepseek.com/quick_start/pricing'
+
+
+def estimate_cost(usage, model='', ts=None):
+    """Return official-price USD estimate; CN holidays are not excluded."""
+    import time as _t
+    m = str(model or '').lower()
+    tier = 'pro' if ('v4-pro' in m or 'pro-' in m) else 'flash'
+    ts = float(ts or _t.time())
+    gm = _t.gmtime(ts)
+    peak = gm.tm_wday < 5 and ((1 <= gm.tm_hour < 4) or (6 <= gm.tm_hour < 10))
+    p = _PRICING[tier]['peak'] if peak else _PRICING[tier]
+    au = usage.get('api_usage') or {}
+    hit = int(au.get('prompt_cache_hit_tokens') or 0)
+    miss = int(au.get('prompt_cache_miss_tokens') or 0)
+    out = int(au.get('completion_tokens') or 0)
+    search = int(au.get('search_calls') or 0)
+    fetch = int(au.get('fetch_calls') or 0)
+    usd = (hit * p['cache_hit'] + miss * p['cache_miss']
+           + out * p['output']) / 1_000_000.0
+    usd += (search + fetch) * 0.75 / 1000.0
+    return {'cost_usd': round(usd, 6), 'cost_cny': None,
+            'cost_method': 'official_pricing_usd',
+            'pricing_source': _PRICING_SOURCE, 'pricing_tier': tier,
+            'peak': bool(peak), 'model': str(model or ''),
+            'fx_note': 'USD only; CNY requires an approved FX rate',
+            'cache_hit_tokens': hit, 'cache_miss_tokens': miss,
+            'output_tokens': out, 'search_calls': search, 'fetch_calls': fetch}
+
 
 def run_engine(cand, question, dry=True, max_tokens=20000, max_minutes=3, resume_ckpt=''):
     _rid = 'run_%s_%s_%s' % (time.strftime('%Y%m%d_%H%M%S'), os.getpid(),
@@ -140,6 +178,11 @@ def main():
                'answer_ready_reason':str(_sd.get('reason') or ''),
                'flags_normalized':{'stop_reason':str(res.get('reason') or ''),
                                    'attempts':int(res.get('attempts') or 0)}}
+    try:
+        from dgtf_app import llm_credentials as _lc
+        _model = _lc.model()
+    except Exception:
+        _model = ''
     _usage = {'llm_calls':int((_ep or {}).get('llm_calls') or 0),
               'llm_tokens':int((_ep or {}).get('llm_tokens') or 0),
               'llm_ops_calls':int((_ep or {}).get('llm_ops_calls') or 0),
@@ -149,8 +192,8 @@ def main():
               'api_usage':(_ep or {}).get('api_usage') or {},
               'budget':(_ep or {}).get('budget') or {},
               'cost_profile':str((_ep or {}).get('cost_profile') or ''),
-              'cost_cny':None,
-              'cost_method':('unavailable_pricing' if _ep else 'engine_pack_missing')}
+              **estimate_cost({'api_usage':(_ep or {}).get('api_usage') or {}},
+                              _model, started)}
     out={'schema':'dgtf.big_spiral_cli.v1','dry':dry,'result':res,
          'question':str(a.question),
          'question_hash':_hashlib.sha256(str(a.question).encode('utf-8')).hexdigest(),

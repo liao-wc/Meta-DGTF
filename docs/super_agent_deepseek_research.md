@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+152. 真跑成本USD口径：
+   - run_big_spiral_cli按DeepSeek官方价目计算cost_usd；
+   - deepseek-chat映射Flash档，非peak；
+   - 环境真跑：llm_calls=10，llm_tokens=45878，cost_usd=0.017784；
+   - cost_cny仍为None，需批准的汇率口径；
+   - 修复ROOT未入sys.path导致模型名为空；
+   - FAST GATE 32/32，outputs_consistency PASS。
+
 151. 真跑用量与质量透明化：
    - run_big_spiral_cli读取引擎pack，写入usage与engine_pack_id；
    - 环境真跑：wall=187.598s，llm_calls=9，llm_tokens=39339，budget_hit=true；
