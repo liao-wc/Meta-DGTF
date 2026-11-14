@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+187. 2.11.230全量34通过：
+   - 会话池回退并重启后跑full34；
+   - ok=true, passed=34, total=34；
+   - 说明worktree超时修复与回退无回归；
+   - 证据 docs/acceptance_full34_latest.json。
+
 186. 验收循环<5分钟达标：
    - acceptance_cycle新增--gate-max-age(默认600s)：10分钟内已有ok且32/32的gate证据则复用；
    - 本次fast_gate cached=true，elapsed=0；
