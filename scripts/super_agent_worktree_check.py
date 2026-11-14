@@ -37,9 +37,11 @@ def main():
         return bool(cond)
 
     probe_path = ROOT / PROBE
+    orig_conf = {}
     try:
         cfg = req("/api/super_agent/worker_isolation")
         conf = cfg.get("config") or {}
+        orig_conf = dict(conf)
         if not (conf.get("enabled") and conf.get("cleanup")
                 and conf.get("merge_mode") == "patch"):
             saved = req("/api/super_agent/worker_isolation", method="POST",
@@ -134,6 +136,17 @@ def main():
         try:
             if probe_path.exists():
                 probe_path.unlink()
+        except Exception:
+            pass
+        try:
+            # worktree 套件会全局打开隔离；结束后恢复原配置，避免污染
+            # local_run 等其他套件的本地任务。
+            if orig_conf:
+                req("/api/super_agent/worker_isolation", method="POST",
+                    data={"enabled": bool(orig_conf.get("enabled")),
+                          "mode": str(orig_conf.get("mode") or "worktree"),
+                          "merge_mode": str(orig_conf.get("merge_mode") or "patch"),
+                          "cleanup": bool(orig_conf.get("cleanup"))})
         except Exception:
             pass
     print(json.dumps(out, ensure_ascii=False, indent=2))

@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+147. STEM Chain-of-Thought上线：
+   - MMLU 100题 CoT：90/100=90.0%，direct 85.0%，+5pp；
+   - 弱项提升：college_mathematics 0/2→2/2，college_physics 1/2→2/2，
+     college_chemistry 1/2→2/2，college_computer_science 0/2→1/2；
+   - server新增_maybe_cot_prompt：STEM/推理任务自动加“先分步推理再给结论”；
+   - 实机验证：计算17*23返回分步推理与最终391；
+   - worktree测试结束时恢复原隔离配置，避免污染local_run。
+
 146. MMLU扩大抽样（统一Super Agent KEY）：
    - 30题：26/30=86.7%；
    - 100题：85/100=85.0%；
