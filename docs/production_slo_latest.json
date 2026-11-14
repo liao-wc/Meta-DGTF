@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.production_slo.v1",
- "ts": 1794668120.2388115,
+ "ts": 1794668300.123184,
  "app_ping": {
   "ok": true,
   "version": "2.11.229"

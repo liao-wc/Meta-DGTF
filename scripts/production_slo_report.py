@@ -142,6 +142,19 @@ def main():
               "", "## 运行资源", "",
               "- D 盘可用: " + str(doc["free_gb"]) + " GB"]
     OUT_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    try:
+        hist = DOCS / "production_slo_history.jsonl"
+        with hist.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps({
+                "ts": doc["ts"], "app": ping.get("version"),
+                "fast": g["fast_gate"].get("ok"),
+                "silent14": g["silent14"].get("ok"),
+                "full34": g["full34"].get("ok"),
+                "tokens_median": r["tokens_median"],
+                "cost_usd_median": r["cost_usd_median"],
+                "quality": r["quality_counts"]}, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
     print(json.dumps({"app": ping, "gates": {k: v.get("ok") if isinstance(v, dict) else None
                                              for k, v in g.items()},
                       "tokens_median": r["tokens_median"],

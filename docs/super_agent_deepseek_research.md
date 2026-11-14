@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+166. SLO历史追踪：
+   - production_slo_report.py每次生成追加docs/production_slo_history.jsonl；
+   - 记录时间、App版本、三门口禁、tokens/cost中位、quality分布；
+   - 为生产趋势/回归提供轻量历史；
+   - 当前首条：2.11.229，三门口禁true，cost_usd中位0.016867。
+
 165. STEM自洽SC3实验：
    - 同一30题：direct 23/30=76.7%，CoT 28/30=93.3%，SC3 29/30=96.7%；
    - SC3三样本平均一致率1.0，说明增益主要来自CoT，自洽边际+3.4pp；
