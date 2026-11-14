@@ -71,7 +71,8 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.220"
+APP_VERSION = "2.11.221"
+_APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -739,6 +740,29 @@ class _QuietThreadingHTTPServer(ThreadingHTTPServer):
 
     # Windows 默认 backlog 很小，并发流式会话一多会直接拒绝连接。
     request_queue_size = 256
+    tls_ctx = None
+
+    def get_request(self):
+        """Accept raw TCP here; defer TLS handshake to the worker thread.
+
+        Wrapping the listening socket made a half-open TLS client able to block
+        the single accept loop. Deferred handshake keeps /api/ping responsive.
+        """
+        sock, addr = self.socket.accept()
+        ctx = getattr(self, "tls_ctx", None)
+        if ctx is not None:
+            try:
+                sock.settimeout(30.0)
+                sock = ctx.wrap_socket(
+                    sock, server_side=True,
+                    do_handshake_on_connect=False)
+            except Exception:
+                try:
+                    sock.close()
+                except Exception:
+                    pass
+                raise
+        return sock, addr
 
     def handle_error(self, request, client_address):
         import sys as _sys
@@ -4030,6 +4054,8 @@ def _sa_perm_refresh_async():
 
     def _worker():
         import time as _t
+        if _t.time() - _APP_STARTUP_TS < 60:
+            _t.sleep(20)
         try:
             val = _sa_session_permissions_status()
         except Exception as exc:  # noqa: BLE001
@@ -7490,7 +7516,7 @@ def _super_agent_watchdog_loop():
             _super_agent_watchdog_tick(force=False)
         except Exception:
             pass
-        _t.sleep(12.0)
+        _t.sleep(30.0)
 
 
 def _super_agent_watchdog_ensure():
@@ -9195,6 +9221,8 @@ def _sa_coordinator_refresh_async():
 
     def _worker():
         import time as _t
+        if _t.time() - _APP_STARTUP_TS < 60:
+            _t.sleep(20)
         try:
             val = _sa_coordinator_snapshot()
         except Exception as exc:  # noqa: BLE001
@@ -13629,6 +13657,8 @@ def _app_health_refresh_async():
 
     def _worker():
         import time as _t
+        if _t.time() - _APP_STARTUP_TS < 60:
+            _t.sleep(20)
         try:
             val = _app_health()
         except Exception as exc:  # noqa: BLE001
@@ -16988,7 +17018,9 @@ def _super_agent_guard_loop():
             _super_guard_watch()
         except Exception:
             pass
-        _t.sleep(10)
+        # 并发会话下后台循环（guard/goal/sa_eml/DSH 巡检）会与请求线程抢 CPU，
+        # 10s 一轮实测拖慢 /api 响应到 19s；放宽到 30s 降低空转成本。
+        _t.sleep(30)
 
 
 def _start_super_agent_guard():
@@ -19702,8 +19734,23 @@ class Handler(BaseHTTPRequestHandler):
                         and _now_m - float(_SA_METRICS_CACHE.get("t") or 0) < 5):
                     _m = dict(_SA_METRICS_CACHE["val"])
                 else:
-                    _m = _ts.ticket_metrics(_days)
-                    _SA_METRICS_CACHE.update({"t": _now_m, "val": dict(_m)})
+                    if not _SA_METRICS_CACHE.get("val"):
+                        def _warm_metrics(_d=_days):
+                            try:
+                                _v = _ts.ticket_metrics(_d)
+                                _SA_METRICS_CACHE.update(
+                                    {"t": __import__("time").time(),
+                                     "val": dict(_v)})
+                            except Exception:
+                                pass
+                        __import__("threading").Thread(
+                            target=_warm_metrics, daemon=True,
+                            name="sa-metrics-warm").start()
+                        _m = {"ok": True, "warming": True}
+                    else:
+                        _m = _ts.ticket_metrics(_days)
+                        _SA_METRICS_CACHE.update({"t": _now_m,
+                                                  "val": dict(_m)})
                 _m["worker_slots"] = {
                     "max": int(_LOCAL_CHAT_MAX_CONCURRENT),
                     "in_use": max(0, int(_LOCAL_CHAT_MAX_CONCURRENT) - int(
@@ -19735,9 +19782,23 @@ class Handler(BaseHTTPRequestHandler):
                 if (_SA_TICKETS_CACHE.get("val")
                         and _now_tk - float(_SA_TICKETS_CACHE.get("t") or 0) < 2):
                     _tkv = list(_SA_TICKETS_CACHE["val"])
-                else:
-                    _tkv = _ts.tickets_list(_lim)
-                    _SA_TICKETS_CACHE.update({"t": _now_tk, "val": list(_tkv)})
+                    return self._json({"ok": True, "tickets": _tkv})
+                if not _SA_TICKETS_CACHE.get("val"):
+                    def _warm_tickets(_lim=_lim):
+                        try:
+                            _v = _ts.tickets_list(_lim)
+                            _SA_TICKETS_CACHE.update(
+                                {"t": __import__("time").time(),
+                                 "val": list(_v)})
+                        except Exception:
+                            pass
+                    __import__("threading").Thread(
+                        target=_warm_tickets, daemon=True,
+                        name="sa-tickets-warm").start()
+                    return self._json({"ok": True, "tickets": [],
+                                       "warming": True})
+                _tkv = _ts.tickets_list(_lim)
+                _SA_TICKETS_CACHE.update({"t": _now_tk, "val": list(_tkv)})
                 return self._json({"ok": True, "tickets": _tkv})
             except Exception as _exc_tk:  # noqa: BLE001
                 return self._json({"ok": False,
@@ -20072,13 +20133,8 @@ class Handler(BaseHTTPRequestHandler):
                             _SA_UNIFIED_STATUS_CACHE.get("t") or 0) < 2):
                     return self._json(_SA_UNIFIED_STATUS_CACHE["val"])
                 if not _rid_q and not _SA_UNIFIED_STATUS_CACHE.get("val"):
-                    # 冷缓存时秒回占位，避免首个轮询被全量聚合拖到超时；
+                    # 冷缓存时秒回占位，避免首个轮询被全量聚合/文件锁拖到超时；
                     # 后台线程计算一次后填缓存。
-                    try:
-                        _ctl_us = _unified_control_load() or {}
-                        _latest_us = _ctl_us.get("latest") or {}
-                    except Exception:
-                        _latest_us = {}
                     if not _SA_STATUS_WARMING.get("v"):
                         _SA_STATUS_WARMING["v"] = True
 
@@ -20097,7 +20153,7 @@ class Handler(BaseHTTPRequestHandler):
                         __import__("threading").Thread(
                             target=_warm_status_us, daemon=True,
                             name="sa-status-warm").start()
-                    return self._json({"ok": True, "latest": _latest_us,
+                    return self._json({"ok": True, "latest": {},
                                        "warming": True, "progress": {},
                                        "counts": {}, "runs": []})
                 _out = _super_agent_unified_status(
@@ -24413,9 +24469,8 @@ def main() -> int:
     if _APP_HTTPS:
         try:
             _cert, _key = _ensure_tls_cert()
-            srv.socket = _tls_context(_cert, _key).wrap_socket(srv.socket, server_side=True)
-            # 防止半开 TLS 客户端把 accept 主循环卡在 do_handshake。
-            srv.socket.settimeout(5.0)
+            # 不在监听 socket 上做 TLS 握手；由 get_request 延迟到 worker 线程。
+            srv.tls_ctx = _tls_context(_cert, _key)
             print("  HTTPS 已启用：自签名证书 " + str(_cert))
             print("  首次使用请运行 scripts/trust_https_cert.ps1 信任本机证书")
         except Exception as _e:
@@ -24583,11 +24638,7 @@ def main() -> int:
     except Exception as _e:  # noqa: BLE001
         print("  全局截图热键启动失败（忽略）：" + str(_e))
     print("  Ctrl+C 停止")
-    try:
-        print("  预热读数台 Live 读数…", flush=True)
-        _latest_readout_payload()
-    except Exception as _e:  # noqa: BLE001
-        print("  读数台预热失败（忽略）：%s" % _e, flush=True)
+    # 读数台/状态缓存统一延后预热，先让 HTTP/TLS 可响应。
     # ★ 20261112 性能：后台预热产物索引。
     #   outputs_index.scan() 首次要解析 outputs/ 下近 2 万个文件，实测 17.7s；
     #   不预热的话用户第一次打开「Super Agent 产物」标签就会干等十几秒。
