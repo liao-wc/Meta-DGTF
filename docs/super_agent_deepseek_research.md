@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+123. 陈旧本地任务键自愈：
+   - 观察到 local_chat_jobs.json 残留2个no_queue任务键，active_jobs=2但jobs为空，槽位被占；
+   - watchdog新增：无排队且历史无running时，清除陈旧job键并重建信号量；
+   - 根因：worker丢失后任务键未清理，拖慢后续no_queue/local_run；
+   - 重启后config应active_jobs=0；no_queue专项待复测。
+
 122. 盲评验收票不污染人工统计：
    - cadf_blind_ui_check在投票前记录votes行数，验收后截断回原行数；
    - 复测votes_lines=0，UI五项PASS；

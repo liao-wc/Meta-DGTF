@@ -40,6 +40,13 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.212（2026-11-14，PATCH · 陈旧本地任务键自愈）】· 引擎 V2.4.1
+【主题】残留job键占槽位，拖慢no_queue/local_run。
+【修改】
+  - watchdog清理无running的陈旧job键；
+  - 重建信号量。
+【验证】py_compile通过；重启active_jobs归零，no_queue待复测。
+
 【App 2.11.211（2026-11-14，PATCH · CADF人工盲评入口）】· 引擎 V2.4.1
 【主题】CADF需人工盲评，缺APP入口。
 【修改】
