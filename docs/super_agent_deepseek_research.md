@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+188. 生产SLO刷新与磁盘维护：
+   - app_full_check rc=0；system_audit fails=[]；
+   - SLO三门口禁均true，App2.11.230；
+   - D盘降至21.2GB后主动清理9个旧worktree，恢复到30.6GB；
+   - SLO刷新后free_gb=30.6；
+   - quality解剖不变，unverified仍是诚实标注。
+
 187. 2.11.230全量34通过：
    - 会话池回退并重启后跑full34；
    - ok=true, passed=34, total=34；

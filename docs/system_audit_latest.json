@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1794668013.8442035,
+ "ts": 1794680907.8921943,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -51,7 +51,7 @@
   {
    "name": "磁盘剩余 >= 2GB",
    "ok": true,
-   "detail": "free=24.4GB"
+   "detail": "free=30.6GB"
   },
   {
    "name": "outputs 可写",
@@ -86,35 +86,36 @@
   {
    "name": "_audit_tmp 大小 < 100MB",
    "ok": true,
-   "detail": "size=15481863B"
+   "detail": "size=15488926B"
   },
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=476s"
+   "detail": "age=109s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": false,
-   "detail": "age=7415s"
+   "detail": "age=12819s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
-   "ok": true,
-   "detail": "age=5304s"
+   "ok": false,
+   "detail": "age=18198s"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.11.229-gatefix"
+   "detail": "2.11.230-worktree-timeout"
   }
  ],
  "fails": [],
  "warnings": [
-  "docs/outputs_audit_latest.json 新鲜(<2h): age=7415s"
+  "docs/outputs_audit_latest.json 新鲜(<2h): age=12819s",
+  "docs/proposals_reassess_latest.json 新鲜(<2h): age=18198s"
  ],
  "repairs": [],
- "free_gb": 24.4,
- "outputs_size_mb": 1425.4,
- "memory_size_mb": 176398.0
+ "free_gb": 30.6,
+ "outputs_size_mb": 1429.1,
+ "memory_size_mb": 170142.1
 }
