@@ -28,15 +28,14 @@ def main():
     heavy = "请用不少于 300 字说明本地优先级队列的作用，然后结尾写："
     try:
         # 并发上限 3：先占满 3 个槽，再提交带优先级任务形成可观测队列。
-        for i in range(3):
-            req("/api/agent/local/chat/async", {
-                "local_session_id": sid, "text": heavy + "F%d" % i})
-        b = req("/api/agent/local/chat/async", {
-            "local_session_id": sid, "text": heavy + "B", "priority": 9})
-        c = req("/api/agent/local/chat/async", {
-            "local_session_id": sid, "text": heavy + "C", "priority": 1})
-        a = req("/api/agent/local/chat/async", {
-            "local_session_id": sid, "text": heavy + "A"})
+        # 显式 job_key 强制同队列（默认 per-message 立即执行，不会排队）。
+        _job = {"local_session_id": sid, "job_key": sid}
+        a = req("/api/agent/local/chat/async",
+                dict(_job, text=heavy + "A", priority=0))
+        b = req("/api/agent/local/chat/async",
+                dict(_job, text=heavy + "B", priority=9))
+        c = req("/api/agent/local/chat/async",
+                dict(_job, text=heavy + "C", priority=1))
         jobs = {}
         q = []
         for _ in range(12):
@@ -64,11 +63,11 @@ def main():
 
         pri = [_pri(t) for t in pos]
         asc = pri == sorted(pri)
-        desc = pri == sorted(pri, reverse=True)
-        out["priority_order"] = {"values": pri, "asc": asc, "desc": desc}
+        out["priority_order"] = {"values": pri, "asc": asc}
+        # 服务端队列按 priority 升序排列（数值小优先）。
         out["ok"] = bool(
             a.get("ok") and b.get("ok") and c.get("ok")
-            and len(q) >= 2 and (asc or desc))
+            and len(q) >= 2 and asc)
     finally:
         try:
             req("/api/agent/local/chat/cancel", {"local_session_id": sid})

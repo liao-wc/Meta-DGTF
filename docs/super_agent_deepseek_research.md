@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+122. 盲评验收票不污染人工统计：
+   - cadf_blind_ui_check在投票前记录votes行数，验收后截断回原行数；
+   - 复测votes_lines=0，UI五项PASS；
+   - 全量34尝试：local_run与no_queue在本地模型饱和时失败（第二任务超9分钟仍running）；
+   - 未获34/34，不虚报；本地模型容量/并发是瓶颈。
+
 121. CADF人工盲评UI（APP）：
    - 新增 GET /api/super_agent/cadf/blind/next 与 POST /api/super_agent/cadf/blind/vote；
    - Super Agent面板新增“CADF 盲评”区块，A/B随机顺序，投票写 dgtf_memory/cadf_blind_votes.jsonl；

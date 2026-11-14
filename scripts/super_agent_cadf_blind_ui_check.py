@@ -41,6 +41,12 @@ def main():
     opts.accept_insecure_certs = True
     d = webdriver.Edge(options=opts)
     try:
+        votes_path = ROOT / "dgtf_memory" / "cadf_blind_votes.jsonl"
+        try:
+            before_lines = (votes_path.read_text(encoding="utf-8").splitlines()
+                            if votes_path.is_file() else [])
+        except Exception:
+            before_lines = []
         before = api("/api/super_agent/cadf/blind/next").get("stats") or {}
         d.get(BASE + "/?t=" + TOKEN)
         WebDriverWait(d, 30).until(
@@ -70,6 +76,17 @@ def main():
         check("cadf_blind.vote_recorded",
               int(after.get("votes") or 0) == int(before.get("votes") or 0) + 1,
               {"before": before, "after": after})
+        # 自动化验收票不进入人工盲评统计。
+        try:
+            lines = (votes_path.read_text(encoding="utf-8").splitlines()
+                     if votes_path.is_file() else [])
+            if len(lines) > len(before_lines):
+                votes_path.write_text(
+                    "\n".join(lines[:len(before_lines)])
+                    + ("\n" if before_lines else ""),
+                    encoding="utf-8")
+        except Exception:
+            pass
         img = ROOT / "outputs" / "cadf_blind_ui.png"
         d.save_screenshot(str(img))
         check("cadf_blind.screenshot", img.is_file() and img.stat().st_size > 1000,
