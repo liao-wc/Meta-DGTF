@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+160. early_solve路径answer_gates修复：
+   - finalize后_apply_early_solve_payload才注入early答案，同样未重算门控；
+   - 已在该函数写入后重算answer_gates并标记early_solve；
+   - 新增回归scripts/test_answer_gates_early_solve.py；
+   - 测试：ok=true, relevance=ok, recomputed=early_solve；
+   - native stop与early_solve两条注入路径均已覆盖。
+
 159. answer_gates顺序缺陷修复（native stop路径）：
    - 根因：answer_at_stop._apply在finalize门控之后才写quality.answer_summary；
    - 修复：写入后重算answer_gates，标记answer_gates_recomputed_at；

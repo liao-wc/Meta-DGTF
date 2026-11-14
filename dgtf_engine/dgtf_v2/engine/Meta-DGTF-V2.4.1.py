@@ -28593,6 +28593,18 @@ class MetaDGTF:
             _q_es["answer_ready"] = False
             _q_es["answer_quality"] = "unverified"
             _q_es["answer_ready_reason"] = str(_as_es.get("answer_ready_reason") or "")
+            # ★ [Round 162] early_solve 答案同样在 finalize 门控之后注入；
+            #   写入后必须重算 answer_gates，避免 relevance=empty 的假空答案。
+            try:
+                from dgtf_v2.answer_gates import evaluate as _ag_es_eval
+                _ag_es = _ag_es_eval(str(packed.get("question") or ""),
+                                     str(_as_es.get("answer") or ""),
+                                     _q_es.get("tri_alpha"),
+                                     str(_as_es.get("question_type") or ""))
+                _q_es["answer_gates"] = _ag_es
+                _q_es["answer_gates_recomputed_at"] = "early_solve"
+            except Exception:
+                pass
         return packed
 
     def _v2_execution_enabled(self) -> bool:
