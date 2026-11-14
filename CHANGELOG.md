@@ -1,3 +1,7 @@
+【App 2.11.219（2026-11-14，PATCH · 显式模式免路由）】· 引擎 V2.4.1
+【主题】unified/run 每请求跑 LLM 意图路由，负载下 10-40s，导致请求超时。
+【修改】mode=local|team|v2 直接采用，跳过 LLM 路由（force_route 可强制）；版本 2.11.219。
+【验证】py_compile 通过；待重启复验返回时延。
 【App 2.11.218（2026-11-14，PATCH · 隔离准备超时兜底）】· 引擎 V2.4.1
 【主题】git worktree 隔离准备在并发下阻塞，导致 unified/run 请求超时（10054/挂起）。
 【修改】隔离准备改为线程 + 15s 上限，超时退回无隔离执行；版本 2.11.218。
@@ -44,6 +48,20 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.219（2026-11-14，PATCH · status冷缓存快速占位）】· 引擎 V2.4.1
+【主题】status首次请求同步聚合读超时。
+【修改】
+  - 冷缓存立即返回warming占位；
+  - 后台计算一次后填2s缓存。
+【验证】py_compile通过；ui_contract待复测。
+
+【App 2.11.218（2026-11-14，PATCH · 高频读接口短缓存）】· 引擎 V2.4.1
+【主题】ui_contract的status/tickets/metrics高负载读超时。
+【修改】
+  - status 2s、tickets 2s、metrics 5s缓存；
+  - 有run_id的status不缓存。
+【验证】py_compile通过；ui_contract待复测。
+
 【App 2.11.217（2026-11-14，PATCH · App高优先级）】· 引擎 V2.4.1
 【主题】全量负载拖慢App健康/API。
 【修改】

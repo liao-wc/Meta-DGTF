@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.218"
+APP_VERSION = "2.11.219"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -6426,7 +6426,17 @@ def _super_agent_unified_run(payload: dict) -> dict:
     except Exception:
         pass
     try:
-        _decision = _super_agent_route_unified(text, payload or {}, mode)
+        # 显式 mode（local/team/v2）不再跑 LLM 意图路由：省掉 10-40s 的模型调用，
+        # 让自动化/评测请求快速且确定地返回（路由仅在 auto 模式生效）。
+        if mode in ("local", "team", "v2") and not bool(
+                (payload or {}).get("force_route")):
+            _decision = {
+                "ok": True, "intent": "", "executor": mode, "mode": mode,
+                "source": "explicit", "reason": "requested_mode",
+                "route_plan": {"mode": mode, "source": "explicit",
+                               "reason": "requested_mode"}}
+        else:
+            _decision = _super_agent_route_unified(text, payload or {}, mode)
     except Exception as _exc_route:  # noqa: BLE001
         _decision = {"ok": False, "error": str(_exc_route)[:200],
                      "executor": "local", "mode": "local",
@@ -8116,6 +8126,10 @@ def _total_store_sync_loop():
 
 
 _SA_TIMELINE_CACHE = {"t": 0.0, "val": {}}
+_SA_TICKETS_CACHE = {"t": 0.0, "val": []}
+_SA_METRICS_CACHE = {"t": 0.0, "val": {}}
+_SA_UNIFIED_STATUS_CACHE = {"t": 0.0, "val": {}}
+_SA_STATUS_WARMING = {"v": False}
 _SA_TIMELINE_REFRESHING = {"v": False}
 _SA_LIVE_TIMELINE = {"v": False}
 _SA_DSH_EVENTS_CACHE = {"t": 0.0, "val": {}}
@@ -19671,7 +19685,13 @@ class Handler(BaseHTTPRequestHandler):
                     _days = int((q.get("days") or ["7"])[0] or 7)
                 except (TypeError, ValueError):
                     _days = 7
-                _m = _ts.ticket_metrics(_days)
+                _now_m = __import__("time").time()
+                if (_SA_METRICS_CACHE.get("val")
+                        and _now_m - float(_SA_METRICS_CACHE.get("t") or 0) < 5):
+                    _m = dict(_SA_METRICS_CACHE["val"])
+                else:
+                    _m = _ts.ticket_metrics(_days)
+                    _SA_METRICS_CACHE.update({"t": _now_m, "val": dict(_m)})
                 _m["worker_slots"] = {
                     "max": int(_LOCAL_CHAT_MAX_CONCURRENT),
                     "in_use": max(0, int(_LOCAL_CHAT_MAX_CONCURRENT) - int(
@@ -19699,8 +19719,14 @@ class Handler(BaseHTTPRequestHandler):
                     _lim = int((q.get("limit") or ["20"])[0] or 20)
                 except (TypeError, ValueError):
                     _lim = 20
-                return self._json({"ok": True,
-                                   "tickets": _ts.tickets_list(_lim)})
+                _now_tk = __import__("time").time()
+                if (_SA_TICKETS_CACHE.get("val")
+                        and _now_tk - float(_SA_TICKETS_CACHE.get("t") or 0) < 2):
+                    _tkv = list(_SA_TICKETS_CACHE["val"])
+                else:
+                    _tkv = _ts.tickets_list(_lim)
+                    _SA_TICKETS_CACHE.update({"t": _now_tk, "val": list(_tkv)})
+                return self._json({"ok": True, "tickets": _tkv})
             except Exception as _exc_tk:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_tk)}, 500)
@@ -20028,8 +20054,45 @@ class Handler(BaseHTTPRequestHandler):
                         name="sa-status-reconcile").start()
                 except Exception:
                     pass
+                _now_us = __import__("time").time()
+                if (not _rid_q and _SA_UNIFIED_STATUS_CACHE.get("val")
+                        and _now_us - float(
+                            _SA_UNIFIED_STATUS_CACHE.get("t") or 0) < 2):
+                    return self._json(_SA_UNIFIED_STATUS_CACHE["val"])
+                if not _rid_q and not _SA_UNIFIED_STATUS_CACHE.get("val"):
+                    # 冷缓存时秒回占位，避免首个轮询被全量聚合拖到超时；
+                    # 后台线程计算一次后填缓存。
+                    try:
+                        _ctl_us = _unified_control_load() or {}
+                        _latest_us = _ctl_us.get("latest") or {}
+                    except Exception:
+                        _latest_us = {}
+                    if not _SA_STATUS_WARMING.get("v"):
+                        _SA_STATUS_WARMING["v"] = True
+
+                        def _warm_status_us():
+                            try:
+                                _v = _super_agent_unified_status(
+                                    run_id="", skip_reconcile=True)
+                                if isinstance(_v, dict):
+                                    _SA_UNIFIED_STATUS_CACHE.update(
+                                        {"t": __import__("time").time(),
+                                         "val": _v})
+                            except Exception:
+                                pass
+                            finally:
+                                _SA_STATUS_WARMING["v"] = False
+                        __import__("threading").Thread(
+                            target=_warm_status_us, daemon=True,
+                            name="sa-status-warm").start()
+                    return self._json({"ok": True, "latest": _latest_us,
+                                       "warming": True, "progress": {},
+                                       "counts": {}, "runs": []})
                 _out = _super_agent_unified_status(
                     run_id=_rid_q, skip_reconcile=True)
+                if not _rid_q and isinstance(_out, dict):
+                    _SA_UNIFIED_STATUS_CACHE.update(
+                        {"t": _now_us, "val": _out})
                 return self._json(_out)
             except Exception as _exc_uc:  # noqa: BLE001
                 return self._json({"ok": False,
