@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.acceptance_cycle.v1",
-  "ts": 1794694122.5421412,
+  "ts": 1794695681.1173177,
   "steps": {
     "disk_guard": {
       "free_gb_before": 29.4,
@@ -9,15 +9,15 @@
     "fast_gate": {
       "rc": 0,
       "cached": true,
-      "age_s": 21.0,
+      "age_s": 509.1,
       "passed": 32,
       "total": 32,
       "elapsed_s": 0.0
     },
     "silent14": {
       "rc": 0,
-      "elapsed_s": 243.3,
-      "tail": "wait_idle True\nPASS ui_contract 1.5s\nPASS router 2.5s\nPASS coordinator 0.5s\nPASS session_permissions 46.1s\nPASS llm_key 0.5s\nPASS runtime 18.0s\nPASS browser 15.1s\nPASS gui_auth 0.5s\nPASS local_run 90.6s\nPASS no_queue 28.6s\nPASS main_no_queue 0.5s\nPASS send_idempotency 0.5s\nPASS goal_scope 2.0s\nPASS worktree 36.0s\n{\"ok\": true, \"passed\": 14, \"total\": 14, \"stamp\": \"20261115_060842\", \"missing\": []}\n"
+      "elapsed_s": 503.0,
+      "tail": "wait_idle True\nPASS ui_contract 3.0s\nPASS router 2.5s\nPASS coordinator 0.5s\nPASS session_permissions 11.5s\nPASS llm_key 0.5s\nPASS runtime 6.0s\nPASS browser 13.5s\nPASS gui_auth 0.5s\nPASS local_run 379.4s\nPASS no_queue 16.6s\nPASS main_no_queue 0.5s\nPASS send_idempotency 0.5s\nPASS goal_scope 1.5s\nPASS worktree 66.1s\n{\"ok\": true, \"passed\": 14, \"total\": 14, \"stamp\": \"20261115_063441\", \"missing\": []}\n"
     },
     "answer_gates_ordering_regression": {
       "rc": 0,
@@ -26,15 +26,20 @@
     },
     "secret_scan": {
       "rc": 0,
-      "elapsed_s": 9.6,
+      "elapsed_s": 9.7,
       "tail": "tracked_secret_hits=0\n"
+    },
+    "human_confirm_ui": {
+      "rc": 0,
+      "elapsed_s": 6.3,
+      "tail": "{\n  \"ok\": true,\n  \"checks\": [\n    {\n      \"name\": \"ui.save_roundtrip\",\n      \"ok\": true\n    }\n  ]\n}\n"
     }
   },
   "silent14_summary": {
     "ok": true,
     "passed": 14,
     "total": 14,
-    "stamp": "20261115_060842",
+    "stamp": "20261115_063441",
     "suite_set": "silent14"
   },
   "fast_gate_summary": {
@@ -44,19 +49,19 @@
     "app": null,
     "engine": "D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py"
   },
-  "wall_s": 255.3,
+  "wall_s": 521.4,
   "slowest_suites": [
     {
       "name": "local_run",
-      "elapsed_s": 90.6
-    },
-    {
-      "name": "session_permissions",
-      "elapsed_s": 46.1
+      "elapsed_s": 379.4
     },
     {
       "name": "worktree",
-      "elapsed_s": 36.0
+      "elapsed_s": 66.1
+    },
+    {
+      "name": "no_queue",
+      "elapsed_s": 16.6
     }
   ],
   "ok": true

@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+213. 含人工确认UI的完整循环：
+   - human_confirm_ui步骤6.3s rc=0；
+   - silent14 14/14（stamp 20261115_063441，503.0s）；
+   - FAST GATE cached 32/32；secret_scan 9.7s rc0；
+   - 门控回归2.3s；整体ok=true；
+   - wall=521.4s，local_run379.4s、worktree66.1s，负载波动仍大；
+   - 功能全绿，未宣称本轮<5分钟。
+
 212. 人工确认UI纳入验收循环：
    - acceptance_cycle新增human_confirm_ui步骤；
    - 调用super_agent_human_confirm_ui_check；
