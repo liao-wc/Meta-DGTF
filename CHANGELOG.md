@@ -40,6 +40,14 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.211（2026-11-14，PATCH · CADF人工盲评入口）】· 引擎 V2.4.1
+【主题】CADF需人工盲评，缺APP入口。
+【修改】
+  - 新增blind/next与blind/vote API；
+  - Super Agent面板A/B匿名投票；
+  - 新增cadf_blind_ui门禁。
+【验证】无头UI验收全PASS，votes 0→1，截图131820B。
+
 【App 2.11.210（2026-11-14，PATCH · 全量套件文件重定向/local_run长等待）】· 引擎 V2.4.1
 【主题】全量套件被0xC000013A中断；local_run第二任务等待不足。
 【修改】

@@ -10611,6 +10611,9 @@ function openSheet(key) {
   document.querySelectorAll('#sheet .sheet-page').forEach(p => {
     p.classList.toggle('active', p.id === key);
   });
+  if (key === 'view-agent' && typeof loadCadfBlind === 'function') {
+    setTimeout(function () { try { loadCadfBlind(); } catch (_) {} }, 80);
+  }
   syncLayerLightsVisibility();
   const t = $('#sheet-title');
   if (t) t.textContent = SHEET_TITLES[key] || key;
@@ -16808,4 +16811,81 @@ document.addEventListener("visibilitychange", function () {
 
 
 
+
+
+
+/* CADF 人工盲评：A/B 随机顺序，本地记录评审结果 */
+let _cadfBlindCase = null;
+let _cadfBlindBusy = false;
+async function loadCadfBlind() {
+  const box = document.querySelector('#sa-cadf-blind-box');
+  const stats = document.querySelector('#sa-cadf-blind-stats');
+  if (!box) return;
+  try {
+    const r = await api('/api/super_agent/cadf/blind/next');
+    if (!r || !r.ok) {
+      box.textContent = '暂无可盲评数据：' + ((r && r.error) || 'unknown');
+      return;
+    }
+    _cadfBlindCase = r.case_id;
+    if (stats) {
+      const s = r.stats || {};
+      stats.textContent = '已评 ' + (s.votes || 0)
+        + ' · baseline ' + (s.baseline_wins || 0)
+        + ' / pruned ' + (s.pruned_wins || 0)
+        + ' / tie ' + (s.ties || 0);
+    }
+    box.textContent = '';
+    const q = document.createElement('div');
+    q.className = 'sa-cadf-q';
+    q.textContent = r.question || '';
+    box.appendChild(q);
+    const opts = document.createElement('div');
+    opts.className = 'sa-cadf-opt';
+    [['A', r.option_a], ['B', r.option_b]].forEach(function (it) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = it[0] + '：' + (it[1] || '');
+      btn.addEventListener('click', function () { cadfBlindVote(it[0]); });
+      opts.appendChild(btn);
+    });
+    box.appendChild(opts);
+    const actions = document.createElement('div');
+    actions.className = 'sa-cadf-actions';
+    const tie = document.createElement('button');
+    tie.type = 'button';
+    tie.className = 'ghost';
+    tie.textContent = '平局';
+    tie.addEventListener('click', function () { cadfBlindVote('tie'); });
+    const skip = document.createElement('button');
+    skip.type = 'button';
+    skip.className = 'ghost';
+    skip.textContent = '换一题';
+    skip.addEventListener('click', loadCadfBlind);
+    actions.appendChild(tie);
+    actions.appendChild(skip);
+    box.appendChild(actions);
+  } catch (e) {
+    box.textContent = '盲评加载失败：' + String(e && e.message || e).slice(0, 120);
+  }
+}
+
+async function cadfBlindVote(choice) {
+  if (_cadfBlindBusy || _cadfBlindCase === null) return;
+  _cadfBlindBusy = true;
+  try {
+    const r = await api('/api/super_agent/cadf/blind/vote', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({case_id: _cadfBlindCase, choice: choice})
+    });
+    if (!r || !r.ok) throw new Error((r && r.error) || 'vote failed');
+    await loadCadfBlind();
+  } catch (e) {
+    const box = document.querySelector('#sa-cadf-blind-box');
+    if (box) box.textContent = '投票失败：' + String(e && e.message || e).slice(0, 120);
+  } finally {
+    _cadfBlindBusy = false;
+  }
+}
 

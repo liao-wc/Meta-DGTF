@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.201-a">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.201-a">
-<link rel="stylesheet" href="/static/style.css?v=2.11.201-a">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.211-cadf-human-review">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.211-cadf-human-review">
+<link rel="stylesheet" href="/static/style.css?v=2.11.211-cadf-human-review">
 </head>
 <body class="stage-empty">
-<script src="/static/theme-boot.js?v=2.11.201-a"></script>
+<script src="/static/theme-boot.js?v=2.11.211-cadf-human-review"></script>
 <div id="app-live-status" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:0 0 999px 999px;padding:4px 12px;pointer-events:auto;cursor:pointer;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -370,6 +370,14 @@
         <span class="agent-live-label">实时信息屏</span>
         <div id="agent-action-log-list"><span class="muted">最近动作：暂无</span></div>
         <span class="agent-live-asof" id="agent-asof">更新于 —</span>
+      </div>
+      <div class="agent-sec" id="sa-cadf-blind-sec">
+        <div class="agent-sec-h">CADF 盲评
+          <span class="muted" id="sa-cadf-blind-stats" style="font-size:10px">载入中…</span>
+        </div>
+        <div class="sa-cadf-blind" id="sa-cadf-blind-box">
+          <div class="muted" style="font-size:11px">加载盲评题目…</div>
+        </div>
       </div>
       <div class="searchbar tight dsh-agent-cfg hidden" id="dsh-config-box">
         <span class="muted">DSH 配置</span>
@@ -1058,6 +1066,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.201-a"></script>
+<script src="/static/app.js?v=2.11.211-cadf-human-review"></script>
 </body>
 </html>

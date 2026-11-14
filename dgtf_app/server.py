@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.208"
+APP_VERSION = "2.11.211"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -7715,6 +7715,101 @@ def _outbox_preflight() -> dict:
             "checked_at": _t.time(),
             "channels": rows,
             "count": len(rows)}
+
+
+_CADF_BLIND_LOCK = None
+
+
+def _cadf_blind_paths():
+    root = Path(__file__).resolve().parent.parent
+    return (root / "docs" / "context_ab_blind_latest.json",
+            root / "dgtf_memory" / "cadf_blind_votes.jsonl")
+
+
+def _cadf_blind_rows() -> list:
+    src, _ = _cadf_blind_paths()
+    try:
+        data = json.loads(src.read_text(encoding="utf-8"))
+        rows = data.get("rows") or []
+        return [r for r in rows if isinstance(r, dict)]
+    except Exception:
+        return []
+
+
+def _cadf_blind_votes() -> list:
+    _, path = _cadf_blind_paths()
+    out = []
+    try:
+        for ln in path.read_text(encoding="utf-8").splitlines():
+            try:
+                obj = json.loads(ln)
+                if isinstance(obj, dict):
+                    out.append(obj)
+            except Exception:
+                pass
+    except Exception:
+        pass
+    return out
+
+
+def _cadf_blind_stats(votes: list) -> dict:
+    return {
+        "votes": len(votes),
+        "baseline_wins": sum(1 for v in votes if v.get("winner") == "baseline"),
+        "pruned_wins": sum(1 for v in votes if v.get("winner") == "pruned"),
+        "ties": sum(1 for v in votes if v.get("winner") == "tie"),
+    }
+
+
+def _cadf_blind_next() -> dict:
+    rows = _cadf_blind_rows()
+    if not rows:
+        return {"ok": False, "error": "no_blind_dataset"}
+    votes = _cadf_blind_votes()
+    idx = len(votes) % len(rows)
+    row = rows[idx]
+    order = "ab" if idx % 2 == 0 else "ba"
+    base = str(row.get("baseline_answer") or "")
+    pruned = str(row.get("pruned_answer") or "")
+    return {"ok": True, "case_id": str(idx),
+            "question": str(row.get("question") or ""),
+            "option_a": base if order == "ab" else pruned,
+            "option_b": pruned if order == "ab" else base,
+            "stats": _cadf_blind_stats(votes)}
+
+
+def _cadf_blind_vote(case_id: str, choice: str) -> dict:
+    global _CADF_BLIND_LOCK
+    import threading as _threading
+    if _CADF_BLIND_LOCK is None:
+        _CADF_BLIND_LOCK = _threading.Lock()
+    rows = _cadf_blind_rows()
+    try:
+        idx = int(case_id)
+    except (TypeError, ValueError):
+        return {"ok": False, "error": "bad_case_id"}
+    if not rows or idx < 0 or idx >= len(rows):
+        return {"ok": False, "error": "case_not_found"}
+    choice = str(choice or "").strip().upper()
+    if choice not in ("A", "B", "TIE"):
+        return {"ok": False, "error": "bad_choice"}
+    order = "ab" if idx % 2 == 0 else "ba"
+    if choice == "TIE":
+        winner = "tie"
+    elif choice == "A":
+        winner = "baseline" if order == "ab" else "pruned"
+    else:
+        winner = "pruned" if order == "ab" else "baseline"
+    _, path = _cadf_blind_paths()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rec = {"ts": __import__("time").time(), "case_id": idx, "choice": choice,
+           "winner": winner}
+    with _CADF_BLIND_LOCK:
+        with path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    votes = _cadf_blind_votes()
+    return {"ok": True, "case_id": str(idx), "choice": choice,
+            "stats": _cadf_blind_stats(votes)}
 
 
 def _outbox_channels_save(payload: dict) -> dict:
@@ -19581,6 +19676,12 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_cadf:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_cadf)}, 500)
+        if p == "/api/super_agent/cadf/blind/next":
+            try:
+                return self._json(_cadf_blind_next())
+            except Exception as _exc_cb:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_cb)}, 500)
         if p == "/api/super_agent/audit/retention":
             try:
                 return self._json(_audit_retention_state())
@@ -20738,6 +20839,13 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_oc:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_oc)}, 500)
+        if p == "/api/super_agent/cadf/blind/vote":
+            if not self._guard(mutate=True):
+                return
+            _cb = self._read_json() or {}
+            return self._json(_cadf_blind_vote(
+                str(_cb.get("case_id") or ""),
+                str(_cb.get("choice") or "")))
         if p == "/api/super_agent/experience/feedback":
             if not self._guard(mutate=True):
                 return

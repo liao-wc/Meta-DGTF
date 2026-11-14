@@ -44,6 +44,7 @@ SCRIPTS = [
     ("experience_feedback", "super_agent_experience_feedback_check.py", 120),
     ("audit_retention", "super_agent_audit_retention_check.py", 120),
     ("cadf_pruning", "super_agent_context_pruning_check.py", 120),
+    ("cadf_blind_ui", "super_agent_cadf_blind_ui_check.py", 180),
 ]
 
 

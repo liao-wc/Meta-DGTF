@@ -3108,6 +3108,18 @@ body.stage-empty #home-sa-card{position:relative;top:var(--home-shift,0px)}
 /* 侧边栏头/尾再压缩：减少上下留白 */
 .drawer-head{padding:5px 14px}
 .drawer-foot{min-height:40px;padding:5px 14px 7px}
+
+/* CADF 盲评 */
+.sa-cadf-blind{display:flex;flex-direction:column;gap:8px;padding:10px 12px;
+  background:var(--s1);border:1px solid var(--hair);border-radius:10px}
+.sa-cadf-q{font-size:12px;line-height:1.6;color:var(--t1)}
+.sa-cadf-opt{display:flex;gap:8px}
+.sa-cadf-opt button{flex:1 1 0;text-align:left;background:var(--s2);
+  color:var(--t1);border:1px solid var(--hair);border-radius:8px;
+  padding:8px 10px;font-size:11.5px;line-height:1.5;cursor:pointer}
+.sa-cadf-opt button:hover{border-color:rgba(110,160,255,.55)}
+.sa-cadf-actions{display:flex;gap:8px;justify-content:flex-end}
+.sa-cadf-actions button{font-size:10.5px;padding:4px 10px}
 @media (max-width:760px){
   .sa-console{padding:8px 9px}
   .sa-console-head{flex-wrap:wrap;gap:5px}
