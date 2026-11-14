@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+193. 含密钥扫描的完整循环：
+   - acceptance_cycle已含secret_scan步骤；
+   - 本次ok=true，wall=508.5s；
+   - FAST GATE 32/32，silent14 14/14（stamp 20261115_023500）；
+   - secret_scan rc=0，tracked_secret_hits=0；
+   - local_run270.8s、worktree99.6s，耗时波动仍存在；
+   - gate本次未命中缓存（证据超10分钟），仍实跑通过。
+
 192. 密钥轮换Runbook：
    - docs/security_key_rotation_runbook.md；
    - 明确先轮换后清历史、DeepSeek/GitHub/飞书步骤、验证命令、filter-repo前置与禁止项；
