@@ -1,54 +1,54 @@
 {
  "ok": true,
- "version": "2.11.193",
+ "version": "2.11.194",
  "cache_tags": [
-  "2.11.193-audit-retention"
+  "2.11.194-full32-pass"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.11.193"
+   "detail": "2.11.194"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.11.193-audit-retention']"
+   "detail": "['2.11.194-full32-pass']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.11.193"
+   "detail": "2.11.194"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.11.193"
+   "detail": "2.11.194"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.11.193"
+   "detail": "2.11.194"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.11.193"
+   "detail": "2.11.194"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.11.193"
+   "detail": "2.11.194"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.11.193"
+   "detail": "2.11.194"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.11.193"
+   "detail": "2.11.194"
   }
  ]
 }
