@@ -1,0 +1,225 @@
+{
+  "schema": "dgtf.cadf_independent_judge.v1",
+  "ts": 1794658019.225601,
+  "judge_model": "deepseek-reasoner",
+  "cases_n": 30,
+  "baseline_avg": 5.0,
+  "pruned_avg": 5.0,
+  "baseline_wins": 0,
+  "pruned_wins": 0,
+  "ties": 30,
+  "rows": [
+    {
+      "case_id": "REC-01",
+      "order": "ab",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-01",
+      "order": "ba",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-01",
+      "order": "ab",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-02",
+      "order": "ba",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-02",
+      "order": "ab",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-02",
+      "order": "ba",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-03",
+      "order": "ab",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-03",
+      "order": "ba",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-03",
+      "order": "ab",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-04",
+      "order": "ba",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-04",
+      "order": "ab",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-04",
+      "order": "ba",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-05",
+      "order": "ab",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-05",
+      "order": "ba",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-05",
+      "order": "ab",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-06",
+      "order": "ba",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-06",
+      "order": "ab",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-06",
+      "order": "ba",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-07",
+      "order": "ab",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-07",
+      "order": "ba",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-07",
+      "order": "ab",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-08",
+      "order": "ba",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-08",
+      "order": "ab",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-08",
+      "order": "ba",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-09",
+      "order": "ab",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-09",
+      "order": "ba",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-09",
+      "order": "ab",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-10",
+      "order": "ba",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-10",
+      "order": "ab",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    },
+    {
+      "case_id": "REC-10",
+      "order": "ba",
+      "baseline_score": 5,
+      "pruned_score": 5,
+      "winner": "tie"
+    }
+  ],
+  "judge": "independent model (different from answer model); not human",
+  "conclusion": "cadf_independent_not_worse"
+}
