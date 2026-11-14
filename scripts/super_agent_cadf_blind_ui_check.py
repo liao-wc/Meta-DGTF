@@ -70,6 +70,16 @@ def main():
         check("cadf_blind.question", bool(q), q[:160])
         btns = box.find_elements(By.CSS_SELECTOR, ".sa-cadf-opt button")
         check("cadf_blind.options", len(btns) == 2, len(btns))
+        try:
+            WebDriverWait(d, 10).until(
+                lambda x: x.execute_script(
+                    "return (typeof _cadfBlindCase !== 'undefined'"
+                    " && _cadfBlindCase !== null)"))
+        except Exception:
+            pass
+        _case = d.execute_script(
+            "return (typeof _cadfBlindCase === 'undefined')"
+            " ? 'undefined' : String(_cadfBlindCase)")
         btns[0].click()
         # 投票是异步请求；高负载下 2s 可能还没落盘，轮询到 +1 或超时。
         after = {}
@@ -80,7 +90,7 @@ def main():
                 break
         check("cadf_blind.vote_recorded",
               int(after.get("votes") or 0) == int(before.get("votes") or 0) + 1,
-              {"before": before, "after": after})
+              {"before": before, "after": after, "case": _case})
         # 自动化验收票不进入人工盲评统计。
         try:
             lines = (votes_path.read_text(encoding="utf-8").splitlines()
