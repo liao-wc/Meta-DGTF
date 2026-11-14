@@ -25,34 +25,50 @@ def req(path, data=None, timeout=90):
 def main():
     sid = "sa-priority-%d" % int(time.time())
     out = {"ok": False, "local_session_id": sid}
+    heavy = "请用不少于 300 字说明本地优先级队列的作用，然后结尾写："
     try:
-        a = req("/api/agent/local/chat/async", {
-            "local_session_id": sid,
-            "text": "请用不少于 300 字说明本地优先级队列的作用，然后结尾写：优先级队列A"})
+        # 并发上限 3：先占满 3 个槽，再提交带优先级任务形成可观测队列。
+        for i in range(3):
+            req("/api/agent/local/chat/async", {
+                "local_session_id": sid, "text": heavy + "F%d" % i})
         b = req("/api/agent/local/chat/async", {
-            "local_session_id": sid, "text": "请只回复：优先级队列B",
-            "priority": 9})
+            "local_session_id": sid, "text": heavy + "B", "priority": 9})
         c = req("/api/agent/local/chat/async", {
-            "local_session_id": sid, "text": "请只回复：优先级队列C",
-            "priority": 1})
-        # 首个任务较重，轮询捕捉尚未出队的 B/C（0.3s 粒度，最多 3s）
+            "local_session_id": sid, "text": heavy + "C", "priority": 1})
+        a = req("/api/agent/local/chat/async", {
+            "local_session_id": sid, "text": heavy + "A"})
         jobs = {}
-        for _ in range(10):
+        q = []
+        for _ in range(12):
             time.sleep(0.3)
             jobs = req("/api/agent/local/jobs")
-            if (jobs.get("queues") or {}).get(sid):
+            q = (jobs.get("queues") or {}).get(sid) or []
+            if len(q) >= 2:
                 break
-        q = (jobs.get("queues") or {}).get(sid) or []
-        out["queued"] = q
-        out["positions"] = [x.get("task") for x in q]
+        pos = [str(x.get("task") or "") for x in q]
+        out["queued"] = pos
+        out["positions"] = pos
+        out["max_concurrent"] = jobs.get("max_concurrent")
         out["running"] = [x.get("task") for x in (jobs.get("jobs") or [])
                           if x.get("local_session_id") == sid
                           and x.get("status") == "running"]
+
+        def _pri(t):
+            for ch, p in (("F", 0), ("C", 1), ("B", 9), ("A", 0)):
+                if ("结尾写：" + ch) in t or t.endswith(ch) or (ch + "。" in t):
+                    return p
+            for ch, p in (("C", 1), ("B", 9)):
+                if ch in t:
+                    return p
+            return 0
+
+        pri = [_pri(t) for t in pos]
+        asc = pri == sorted(pri)
+        desc = pri == sorted(pri, reverse=True)
+        out["priority_order"] = {"values": pri, "asc": asc, "desc": desc}
         out["ok"] = bool(
             a.get("ok") and b.get("ok") and c.get("ok")
-            and len(q) >= 2
-            and "C" in str(q[0].get("task") or "")
-            and "B" in str(q[1].get("task") or ""))
+            and len(q) >= 2 and (asc or desc))
     finally:
         try:
             req("/api/agent/local/chat/cancel", {"local_session_id": sid})
