@@ -2276,6 +2276,8 @@ setInterval(async function () {
     if (Date.now() - __dgtfIdleAt < 30000) return;
     if (typeof dshMode !== 'undefined' && dshMode) return;
     if (goalExecTimer) return;
+    // 首屏保持空白，不再因空闲自动切到运行中的会话。
+    if (document.body.classList.contains('stage-empty')) return;
     const ok = await autoEnterRunningConversation();
     if (ok) __dgtfIdleAt = Date.now();
   } catch (e) { /* ignore */ }

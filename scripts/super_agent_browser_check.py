@@ -71,6 +71,27 @@ def main():
               {"stage_empty": stage_empty, "welcome_visible": welcome_visible,
                "existing_turns": len(existing_turns),
                "existing_visible": existing_visible})
+        try:
+            nav = driver.find_elements(By.CSS_SELECTOR,
+                                       ".drawer-nav .nav-btn")[0]
+            check("sidebar.super_agent_sheet",
+                  nav.get_attribute("data-sheet") == "view-agent",
+                  nav.get_attribute("data-sheet"))
+            _label = driver.execute_script(
+                "return document.querySelector('.drawer-nav .nav-btn .nb-name')"
+                ".textContent.trim()")
+            check("sidebar.super_agent_label", _label == "Super Agent", _label)
+            _hh = driver.execute_script(
+                "var h=document.querySelector('#drawer .drawer-head');"
+                "return h ? h.getBoundingClientRect().height : -1")
+            _fh = driver.execute_script(
+                "var f=document.querySelector('#drawer .drawer-foot');"
+                "return f ? f.getBoundingClientRect().height : -1")
+            check("sidebar.compact_head_footer",
+                  _hh > 0 and _hh <= 46 and _fh > 0 and _fh <= 48,
+                  {"head_h": _hh, "foot_h": _fh})
+        except Exception as exc:  # noqa: BLE001
+            check("sidebar.super_agent_sheet", False, str(exc)[:120])
 
         def send(text):
             q = driver.find_element(By.ID, "question")

@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+111. 侧边栏与首屏交互调整：
+   - 侧边栏“统一 Super Agent”改名“Super Agent”；
+   - 点击进入 Super Agent 面板（view-agent），不再直接进配置页；
+   - 首屏 stage-empty 时空闲不再自动切运行会话；
+   - 侧栏头部/底部高度压缩：header 42px、footer 42px；
+   - 浏览器验收：sidebar.super_agent_sheet/label/compact_head_footer 全PASS；
+   - 全套命令保持无头/无窗口（Selenium headless，App子进程CREATE_NO_WINDOW）。
+
 110. CADF灰度裁剪模块：
    - 新增 dgtf_app/context_pruning.py；
    - 配置 dgtf_memory/cadf_config.json，默认 enabled=false；

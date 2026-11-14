@@ -3104,6 +3104,10 @@ body.stage-empty #home-sa-card{position:relative;top:var(--home-shift,0px)}
 .sa-child.error{color:#ffb3b3;border-color:rgba(255,120,120,.35)}
 .sa-child-live{font-size:10.8px;color:var(--t2);line-height:1.45;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis;padding:1px 2px}
+
+/* 侧边栏头/尾再压缩：减少上下留白 */
+.drawer-head{padding:5px 14px}
+.drawer-foot{min-height:40px;padding:5px 14px 7px}
 @media (max-width:760px){
   .sa-console{padding:8px 9px}
   .sa-console-head{flex-wrap:wrap;gap:5px}
