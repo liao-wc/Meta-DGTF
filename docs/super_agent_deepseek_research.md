@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+197. CADF盲评包与App顺序对齐：
+   - App投票按case_id奇偶决定A/B顺序（偶数ab，奇数ba）；
+   - 原包使用哈希随机，与App不一致，人工票可能反向；
+   - 已改为严格按i%2生成，并映射key=case_id(0-9)；
+   - 本批10题，5题A=pruned，映射docs/cadf_ballot_mapping.json；
+   - 人工票仍0，CADF保持disabled。
+
 196. 系统检查纳入密钥扫描：
    - app_system_check新增tracked secret scan检查；
    - 调用scripts/secret_scan.py，非0则fail；

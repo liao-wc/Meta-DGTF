@@ -1,21 +1,55 @@
 {
  "schema": "dgtf.cadf_ballot_mapping.v1",
  "mapping": {
-  "REC-01": {
+  "0": {
+   "dataset_id": "REC-01",
    "A": "pruned",
    "B": "baseline"
   },
-  "REC-02": {
+  "1": {
+   "dataset_id": "REC-01",
    "A": "baseline",
    "B": "pruned"
   },
-  "REC-03": {
+  "2": {
+   "dataset_id": "REC-01",
    "A": "pruned",
    "B": "baseline"
   },
-  "REC-04": {
+  "3": {
+   "dataset_id": "REC-02",
+   "A": "baseline",
+   "B": "pruned"
+  },
+  "4": {
+   "dataset_id": "REC-02",
    "A": "pruned",
    "B": "baseline"
+  },
+  "5": {
+   "dataset_id": "REC-02",
+   "A": "baseline",
+   "B": "pruned"
+  },
+  "6": {
+   "dataset_id": "REC-03",
+   "A": "pruned",
+   "B": "baseline"
+  },
+  "7": {
+   "dataset_id": "REC-03",
+   "A": "baseline",
+   "B": "pruned"
+  },
+  "8": {
+   "dataset_id": "REC-03",
+   "A": "pruned",
+   "B": "baseline"
+  },
+  "9": {
+   "dataset_id": "REC-04",
+   "A": "baseline",
+   "B": "pruned"
   }
  }
 }

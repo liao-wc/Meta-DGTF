@@ -12,10 +12,13 @@ lines = ["# CADF 人工盲评包（10题，A/B随机）", "",
 mapping = {}
 for i, r in enumerate(rows[:10], 1):
     seed = hashlib.sha1(("cadf|" + str(r.get("id") or i)).encode()).hexdigest()
-    swapped = ((int(seed[:2], 16) + i) % 2 == 1)
+    # 与 App /api/super_agent/cadf/blind/vote 的 order 完全一致：
+    # idx 偶数=ab，idx 奇数=ba（case_id 从0开始，i从1开始）。
+    swapped = (i % 2 == 1)
     first = str(r.get("pruned_answer") if swapped else r.get("baseline_answer") or "")
     second = str(r.get("baseline_answer") if swapped else r.get("pruned_answer") or "")
-    mapping[str(r.get("id") or i)] = {
+    mapping[str(i - 1)] = {
+        "dataset_id": str(r.get("id") or ""),
         "A": "pruned" if swapped else "baseline",
         "B": "baseline" if swapped else "pruned"}
     lines += ["## 第 %d 题" % i, "",
