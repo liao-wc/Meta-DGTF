@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+172. App实机UI验收截图：
+   - browser check：page.loaded、draft.restored、两轮对话保留、
+     ext.status(GitHub/飞书未配置/经验500/质量0.694)、screenshot.saved全部PASS；
+   - 截图存档 docs/evidence/super_agent_ui_20261114.png；
+   - UI显示统一Super Agent、调度状态、两轮消息与发送框；
+   - 仍不替代人工签署，质量仍按unverified展示。
+
 171. SC3 150题结论：
    - direct 123/150=82.0%；
    - CoT 139/150=92.7%；
