@@ -8,6 +8,7 @@ verify both gates without re-reading scattered artifacts.
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -97,6 +98,18 @@ def main():
         _cycle_t0 = time.time()
         result = {"schema": "dgtf.acceptance_cycle.v1", "ts": _cycle_t0,
                   "steps": {}}
+        try:
+            _free_gb = shutil.disk_usage(ROOT).free / 1024 ** 3
+            _disk = {"free_gb_before": round(_free_gb, 1), "reclaimed": False}
+            if _free_gb < 15.0:
+                _cl = _run([sys.executable,
+                            "scripts/cleanup_old_worktrees.py", "--apply",
+                            "--target-free-gb", "30"], 300)
+                _disk["cleanup"] = _cl
+                _disk["reclaimed"] = _cl.get("rc") == 0
+            result["steps"]["disk_guard"] = _disk
+        except Exception as _dg_exc:  # noqa: BLE001
+            result["steps"]["disk_guard"] = {"error": str(_dg_exc)[:200]}
         ok = True
         if not args.skip_gate:
             _cached = None

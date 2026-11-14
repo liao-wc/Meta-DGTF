@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+189. 验收循环磁盘守卫：
+   - acceptance_cycle开始检查D盘可用空间；
+   - <15GB自动调用cleanup_old_worktrees --apply --target-free-gb 30；
+   - 结果写steps.disk_guard；
+   - 当前30.6GB，验证reclaimed=false、ok=true；
+   - 与手动清理脚本共用，不删除项目数据，仅旧worktree副本。
+
 188. 生产SLO刷新与磁盘维护：
    - app_full_check rc=0；system_audit fails=[]；
    - SLO三门口禁均true，App2.11.230；
