@@ -88,6 +88,22 @@ python scripts/cleanup_audit_tmp.py --days 30 --apply  # 授权后
 2. 哪些并发会话的改动需要保留；
 3. 是否指定单一提交负责人。
 
+## 6. 已暴露旧 API Key 轮换与 git 历史清理
+
+状态：35 个归档文件工作树已脱敏，但 git 历史仍保留旧值。
+
+需要用户：
+
+1. 轮换 DeepSeek / GitHub / 飞书所有暴露过的 Key；
+2. 授权后使用 git filter-repo 重写历史，并协调并发会话重新 clone；
+3. 禁止 agent 自行 force push / reset --hard。
+
+提案：prop-manual-85f057be49（high）。
+
+事件记录：
+
+docs/security_incident_20261115_keys.md
+
 ## 默认保持
 
 在人工确认前：
