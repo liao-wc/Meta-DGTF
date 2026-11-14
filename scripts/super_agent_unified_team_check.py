@@ -9,17 +9,35 @@ sys.path.insert(0, str(SCRIPTS))
 import super_agent_unified_check as base  # noqa: E402
 
 
-def main():
-    result = {"ok": False}
+def _run_once():
     team = (base.post("/api/super_agent/unified/run", {
         "task": "请只读检查并只回复：统一团队验收通过", "mode": "team"}) or {}).get("run") or {}
     done = (base.wait_queue(team.get("queue_id"), 1800)
             if str(team.get("queue_id") or "")
             else base.wait_run(team.get("id"), 1800))
+    # four_party 在运行状态（unified/status）里，队列行本身没有该字段。
+    st = {}
+    try:
+        st = (base.get("/api/super_agent/unified/status") or {}).get("latest") or {}
+    except Exception:  # noqa: BLE001
+        st = {}
+    if str(st.get("id") or "") != str(team.get("id") or ""):
+        st = {}
+    return team, done, st
+
+
+def main():
+    result = {"ok": False}
+    team, done, st = _run_once()
+    four = bool((st.get("four_loop") or {}).get("four_party"))
+    if not (str(done.get("status")) == "done" and four):
+        # 并发会话重启 App 会丢运行记录：重试一次。
+        team, done, st = _run_once()
+        four = bool((st.get("four_loop") or {}).get("four_party"))
     result["team"] = {"start_kind": team.get("kind"),
                       "status": done.get("status"),
                       "final": done.get("final"),
-                      "four_party": bool((done.get("four_loop") or {}).get("four_party"))}
+                      "four_party": four}
     heal = base.post("/api/super_agent/unified/heal", {}) or {}
     result["heal"] = {"ok": bool(heal.get("ok")),
                       "components": heal.get("components")}
