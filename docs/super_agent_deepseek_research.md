@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+205. 人工确认面板可见性修复（2.11.234）：
+   - 面板移到CADF之前，避免被固定高度/滚动区域裁剪；
+   - Selenium：displayed=true，rect1368x468；
+   - 六项全部存在，统计0/6；
+   - 截图 docs/evidence/human_confirm_panel_20261115.png；
+   - App版本2.11.234，fast gate32/32。
+
 204. SLO纳入人工确认进度：
    - production_slo_report读取human_confirmations.json；
    - 输出done/total与pending标签；
