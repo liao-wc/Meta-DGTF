@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.188"
+APP_VERSION = "2.11.193"
 
 import threading as _threading
 _SHUTDOWN_EVENT = _threading.Event()
@@ -7511,6 +7511,32 @@ def _outbox_channels_state() -> dict:
             "channels": channels, "delivery_file": file_info}
 
 
+
+
+
+def _audit_retention_state() -> dict:
+    p = (Path(__file__).resolve().parent.parent / "dgtf_memory"
+         / "audit_retention.json")
+    cfg = {"enabled": False, "days": 30, "max_archives": 5}
+    try:
+        if p.is_file():
+            cfg.update(__import__("json").loads(p.read_text(encoding="utf-8")) or {})
+    except Exception:
+        pass
+    ad = (Path(__file__).resolve().parent.parent / "dgtf_memory"
+          / "audit_archives")
+    archives = []
+    try:
+        for a in sorted(ad.glob("*.zip"), key=lambda x: x.stat().st_mtime,
+                        reverse=True):
+            archives.append({"name": a.name,
+                             "bytes": a.stat().st_size,
+                             "mtime": a.stat().st_mtime})
+    except Exception:
+        pass
+    return {"ok": True, "config": cfg, "config_path": str(p),
+            "archives": archives, "archive_count": len(archives),
+            "archive_bytes": sum(int(a.get("bytes") or 0) for a in archives)}
 
 
 def _outbox_credentials_state() -> dict:
@@ -19461,6 +19487,12 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_pf:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_pf)}, 500)
+        if p == "/api/super_agent/audit/retention":
+            try:
+                return self._json(_audit_retention_state())
+            except Exception as _exc_ar:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_ar)}, 500)
         if p == "/api/super_agent/experience":
             try:
                 from dgtf_app import experience as _exp

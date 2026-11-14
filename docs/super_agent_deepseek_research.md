@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+105. 审计归档保留策略：
+   - 新增 dgtf_memory/audit_retention.json，默认 enabled=false/days=30/max_archives=5；
+   - 默认不自动删除归档，需人工确认后再启用；
+   - 新增 GET /api/super_agent/audit/retention；
+   - 返回 config/archive_count/archive_bytes，不触发删除；
+   - 实测 archive_count=2，archive_bytes=291.5MB；
+   - 新增 audit_retention 验收，门禁扩为32套。
+
 104. 外部通道配置CLI：
    - scripts/configure_outbox_channel.py；
    - 只传 env 引用，默认dry-run，--apply才写；

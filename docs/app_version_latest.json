@@ -1,54 +1,54 @@
 {
  "ok": true,
- "version": "2.11.192",
+ "version": "2.11.193",
  "cache_tags": [
-  "2.11.192-channel-cli"
+  "2.11.193-audit-retention"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.11.192"
+   "detail": "2.11.193"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.11.192-channel-cli']"
+   "detail": "['2.11.193-audit-retention']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.11.192"
+   "detail": "2.11.193"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.11.192"
+   "detail": "2.11.193"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.11.192"
+   "detail": "2.11.193"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.11.192"
+   "detail": "2.11.193"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.11.192"
+   "detail": "2.11.193"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.11.192"
+   "detail": "2.11.193"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.11.192"
+   "detail": "2.11.193"
   }
  ]
 }

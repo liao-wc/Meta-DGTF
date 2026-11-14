@@ -12,6 +12,14 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.193（2026-11-14，PATCH · 审计归档保留策略可观测）】· 引擎 V2.4.1
+【主题】审计归档缺少保留策略与可观测状态。
+【修改】
+  - 新增audit_retention.json默认不自动删；
+  - 新增只读retention端点；
+  - audit_retention加入门禁32套。
+【验证】config/archives/bytes全部PASS；archive_count=2，291.5MB。
+
 【App 2.11.192（2026-11-14，PATCH · 外部通道配置CLI）】· 引擎 V2.4.1
 【主题】外部通道配置需要安全、可脚本化入口。
 【修改】
