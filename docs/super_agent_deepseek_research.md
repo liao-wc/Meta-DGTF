@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+221. 人工确认绑定顺序修复（2.11.237）：
+   - opener/closer绑定移到API请求之前；
+   - 首次加载失败时模态框仍可打开并显示错误；
+   - E2E等待input[data-hc-key]渲染后保存；
+   - 2.11.237 E2E PASS，状态重置0/6；
+   - App ping 2.11.237，fast gate32/32。
+
 220. Agent面板视图验收（2.11.236）：
    - Selenium打开Super Agent面板并截图；
    - CADF题目/选项/平局/换一题全部可见；
