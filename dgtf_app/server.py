@@ -4191,6 +4191,27 @@ def _agent_local_bind(payload: dict, allow_main: bool = True) -> dict:
         raise RuntimeError("dedicated_session_unavailable")
     raise RuntimeError("no_executable_dsh_session")
 
+def _new_dedicated_dsh_session() -> str:
+    """Create a fresh full-access DSH session for isolated local work."""
+    root = Path(__file__).resolve().parent.parent
+    for _ in range(2):
+        try:
+            created = _dsh_current_rpc(
+                "session/create",
+                {"request": _dsh_session_create_request(str(root))[0]},
+                timeout=30)
+        except Exception:
+            created = {}
+        sid = str((created or {}).get("sessionId") or "")
+        if sid:
+            try:
+                _dsh_make_session_full_access(sid, timeout=15)
+            except Exception:
+                pass
+            return sid
+    return ""
+
+
 def _dsh_goal_context_block(session_id: str = "") -> str:
     """Current goal block used by App entry tasks and recovery prompts.
 
@@ -4926,6 +4947,12 @@ def _agent_local_chat_async(payload: dict) -> dict:
                 "dsh_session_id": dsh_sid,
                 "position": _queued_pos}
     _local_chat_jobs_save()
+    try:
+        # 新任务启动时清掉同一 local_session 的 watchdog 进度状态，否则
+        # 旧任务的“消息数不变”会被误判为 stalled 并立即取消新任务。
+        _SA_WATCHDOG.setdefault("job_progress", {}).pop(local_sid, None)
+    except Exception:
+        pass
     try:
         _local_history_update(local_sid, append={
             "task": text, "final": "", "ts": _time.time(),
@@ -6639,6 +6666,22 @@ def _super_agent_unified_run(payload: dict) -> dict:
             _iso_error = str(exc)[:200]
         _iso_sid = str(_iso.get("dsh_session_id") or "")
         _exec_sid = _iso_sid or str(bind.get("dsh_session_id") or "")
+        if _iso_error:
+            # 请求了隔离但准备失败时必须 fail-closed，不能静默在主工作区执行。
+            run.update({"status": "error", "ticket_stage": "failed",
+                        "final": "隔离准备失败：" + str(_iso_error)[:200]})
+            _unified_control_save({"latest": run})
+            return
+        if (not _iso_sid
+                and str(bind.get("mode") or "") in ("", "main")):
+            # 本地任务禁止复用主会话，否则会被主会话 goal/上下文污染。
+            _ded_sid = _new_dedicated_dsh_session()
+            if not _ded_sid:
+                run.update({"status": "error", "ticket_stage": "failed",
+                            "final": "无法创建独立执行会话（dedicated_session_unavailable）"})
+                _unified_control_save({"latest": run})
+                return
+            _exec_sid = _ded_sid
         exec_text = _dsh_goal_resume_prompt(text, _exec_sid)
         if _iso_sid:
             exec_text = _worker_isolation_prompt(
@@ -7242,14 +7285,19 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
             _p = _j.get("progress") or {}
             if not _sid or str(_j.get("status") or "") != "running":
                 continue
+            _jkey = _sid + "|ticket:" + str(_j.get("ticket_id") or "")
             _msgs = int(_p.get("messages") or 0)
             _elapsed = float(_p.get("elapsed_s") or 0)
-            _prev = _jstate.get(_sid) or {}
+            _prev = _jstate.get(_jkey) or {}
             _prev_msgs = int(_prev.get("messages") or -1)
             _prev_at = float(_prev.get("at") or 0)
-            _stalled = (_prev_at > 0 and _msgs == _prev_msgs
+            # 新任务初始 messages=0，不能拿旧状态直接判 stalled；
+            # 只有观察到过至少一条消息后才允许“消息数不变”触发停滞。
+            _stalled = (_msgs > 0 and _prev_at > 0
+                        and _msgs == _prev_msgs
                         and _t.time() - _prev_at > _LOCAL_CHAT_STALL_SECONDS)
-            if _elapsed > _LOCAL_CHAT_MAX_WALL_SECONDS or _stalled:
+            if _msgs > 0 and (_elapsed > _LOCAL_CHAT_MAX_WALL_SECONDS
+                                or _stalled):
                 _latest_run = {}
                 try:
                     _latest_run = dict((_unified_control_load() or {}).get("latest") or {})
@@ -7260,6 +7308,19 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
                               and str(_latest_run.get("kind") or "") == "local"
                               and str(_latest_run.get("local_session_id") or "") == _sid
                               and _attempt < 2)
+                try:
+                    import json as _json_wd
+                    with open(Path(__file__).resolve().parent.parent
+                              / "dgtf_memory" / "watchdog_cancel.log",
+                              "a", encoding="utf-8") as _wd_fh:
+                        _wd_fh.write(_json_wd.dumps({
+                            "ts": _t.time(), "sid": _sid,
+                            "ticket": str(_j.get("ticket_id") or ""),
+                            "msgs": _msgs, "prev_msgs": _prev_msgs,
+                            "elapsed": _elapsed, "stalled": _stalled,
+                            "prev_at": _prev_at}, ensure_ascii=False) + "\n")
+                except Exception:
+                    pass
                 try:
                     _agent_local_chat_cancel({"local_session_id": _sid})
                     actions.append("stalled_task_cancel")
@@ -7308,7 +7369,9 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
                 _jstate.pop(_sid, None)
             else:
                 if _prev_msgs != _msgs:
-                    _jstate[_sid] = {"messages": _msgs, "at": _t.time()}
+                    # 进度状态按“本地会话+ticket”隔离，避免旧任务时间戳
+                    # 让新任务一启动就被判定为 stalled。
+                    _jstate[_jkey] = {"messages": _msgs, "at": _t.time()}
     except Exception as _exc_jobs:  # noqa: BLE001
         problems.append("local_jobs:" + str(_exc_jobs)[:120])
     # 并发槽位泄漏自愈：任务 waiting_slot 超过 8s 且活跃非等待任务不足并发上限时，
@@ -21172,7 +21235,23 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 self._post_body_read = False
-                return self._json(_agent_local_chat_cancel(self._read_json() or {}))
+                _cb = self._read_json() or {}
+                try:
+                    import json as _json_cb
+                    from pathlib import Path as _Path_cb
+                    with open(_Path_cb(__file__).resolve().parent.parent
+                              / "dgtf_memory" / "local_cancel_caller.log",
+                              "a", encoding="utf-8") as _cb_fh:
+                        _cb_fh.write(_json_cb.dumps({
+                            "ts": __import__("time").time(),
+                            "body": _cb,
+                            "ua": self.headers.get("User-Agent"),
+                            "referer": self.headers.get("Referer"),
+                            "origin": self.headers.get("Origin"),
+                            "client": str(self.client_address)}, ensure_ascii=False) + "\n")
+                except Exception:
+                    pass
+                return self._json(_agent_local_chat_cancel(_cb))
             except Exception as _exc_cancel:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_cancel)}, 502)
@@ -21467,6 +21546,21 @@ class Handler(BaseHTTPRequestHandler):
                                    "error": str(_exc_urh)}, 502)
         if p == "/api/super_agent/unified/cancel":
             try:
+                try:
+                    import json as _json_uc
+                    from pathlib import Path as _Path_uc
+                    with open(_Path_uc(__file__).resolve().parent.parent
+                              / "dgtf_memory" / "unified_cancel_caller.log",
+                              "a", encoding="utf-8") as _uc_fh:
+                        _uc_fh.write(_json_uc.dumps({
+                            "ts": __import__("time").time(),
+                            "ua": self.headers.get("User-Agent"),
+                            "referer": self.headers.get("Referer"),
+                            "origin": self.headers.get("Origin"),
+                            "client": str(self.client_address)},
+                            ensure_ascii=False) + "\n")
+                except Exception:
+                    pass
                 return self._json(_super_agent_unified_cancel(
                     self._read_json() or {}))
             except Exception as _exc_urc2:  # noqa: BLE001
