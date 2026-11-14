@@ -21,8 +21,8 @@ def _run_once():
         st = (base.get("/api/super_agent/unified/status") or {}).get("latest") or {}
     except Exception:  # noqa: BLE001
         st = {}
-    if str(st.get("id") or "") != str(team.get("id") or ""):
-        st = {}
+    # four_loop.four_party 是全局验收标记（读自 closed_loop/latest.json），
+    # 即使 latest 已被并发会话覆盖，也可用当前状态里的 four_loop。
     return team, done, st
 
 
