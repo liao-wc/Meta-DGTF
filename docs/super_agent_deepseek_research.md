@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+200. 2.11.232与CADF UI复验：
+   - 2.11.231人工确认面板上线（API smoke+浏览器PASS）；
+   - 2.11.232本地任务中断宽限300s→900s；
+   - 2.11.232验收循环ok=true，wall318.3s，silent14 14/14；
+   - 首轮full34 33/34：cadf_blind_ui投票2s内未落盘被判失败；
+   - 已把UI测试改为轮询最多15s，定向复测PASS且自动票回滚；
+   - full34待重跑确认34/34。
+
 199. 人工确认面板与本地宽限修复：
    - App 2.11.231新增human_confirmations API与面板；
    - API smoke：6项、POST changed=1、重置成功；浏览器回归PASS；

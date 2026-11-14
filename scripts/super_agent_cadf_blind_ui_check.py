@@ -71,8 +71,13 @@ def main():
         btns = box.find_elements(By.CSS_SELECTOR, ".sa-cadf-opt button")
         check("cadf_blind.options", len(btns) == 2, len(btns))
         btns[0].click()
-        time.sleep(2)
-        after = api("/api/super_agent/cadf/blind/next").get("stats") or {}
+        # 投票是异步请求；高负载下 2s 可能还没落盘，轮询到 +1 或超时。
+        after = {}
+        for _ in range(30):
+            time.sleep(0.5)
+            after = api("/api/super_agent/cadf/blind/next").get("stats") or {}
+            if int(after.get("votes") or 0) >= int(before.get("votes") or 0) + 1:
+                break
         check("cadf_blind.vote_recorded",
               int(after.get("votes") or 0) == int(before.get("votes") or 0) + 1,
               {"before": before, "after": after})
