@@ -367,6 +367,12 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+126. router验收改异步轮询：
+   - sync unified/run“你好”在高负载下>90s超时；
+   - router.ticket_decision改用async=true + status轮询（最多120s）；
+   - 专项5+1项全PASS（ticket status=done, route_decision deterministic answer）；
+   - 全量34复跑已启动PID 14264。
+
 125. 口令轮换宽限：
    - App启动后同时接受当前.access_token与启动时_TOKEN；
    - 修复轮换口令后已打开页面/正在跑的验收客户端401；

@@ -4,6 +4,7 @@
 import json
 import ssl
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -70,13 +71,22 @@ def main():
                "source": team.get("source")})
 
         run = req("/api/super_agent/unified/run", method="POST",
-                  data={"task": "你好", "force": True})
-        rd = ((run.get("run") or {}).get("route_decision") or {})
+                  data={"task": "你好", "force": True, "async": True})
+        rid = str((run.get("run") or {}).get("id") or "")
+        done = {}
+        for _ in range(60):
+            time.sleep(2)
+            st = req("/api/super_agent/unified/status?run_id=" + rid)
+            done = st.get("latest") or {}
+            if str(done.get("status") or "") in ("done", "error",
+                                                 "timeout", "failed"):
+                break
+        rd = (done.get("route_decision") or {})
         check("router.ticket_decision",
-              (run.get("run") or {}).get("kind") == "answer"
+              done.get("kind") == "answer"
               and rd.get("executor") == "answer"
               and rd.get("source") == "deterministic",
-              {"kind": (run.get("run") or {}).get("kind"),
+              {"kind": done.get("kind"), "status": done.get("status"),
                "route_decision": rd})
         out["ok"] = all(c["ok"] for c in out["checks"])
     except Exception as exc:  # noqa: BLE001
