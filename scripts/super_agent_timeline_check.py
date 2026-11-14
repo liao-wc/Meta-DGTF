@@ -19,6 +19,21 @@ def _token():
         return ""
 
 
+def _wait_health(timeout=120):
+    end = time.time() + timeout
+    while time.time() < end:
+        try:
+            with urllib.request.urlopen(
+                    BASE + "/api/health?t=" + _token(), context=CTX,
+                    timeout=5) as r:
+                if json.loads(r.read().decode("utf-8", "replace")).get("ok"):
+                    return True
+        except Exception:  # noqa: BLE001
+            pass
+        time.sleep(3)
+    return False
+
+
 def req(path, data=None, timeout=90):
     url = BASE + path + ("&" if "?" in path else "?") + "t=" + _token()
     r = urllib.request.Request(
@@ -74,6 +89,8 @@ def main():
             except Exception as exc:  # noqa: BLE001
                 dup = {"error": type(exc).__name__ + ": " + str(exc)[:120],
                        "attempt": _attempt + 1}
+                # 连接被拒/重置通常是 App 正在重启：先等健康再重试。
+                _wait_health(120)
             time.sleep(5)
         # 等待首个任务收尾
         for _ in range(60):
