@@ -367,6 +367,15 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+209. 2.11.236 orphan宽限修复与全绿：
+   - orphan reconcile 300s→900s，与本地中断宽限一致；
+   - 修复长任务被误判worker丢失、local_run重试；
+   - 2.11.236验收循环ok=true，wall=255.3s（<5分钟）；
+   - silent14 14/14（stamp 20261115_060842，243.3s）；
+   - local_run 90.6s无重试，worktree36.0s；
+   - full34 34/34 PASS；
+   - gate缓存命中，secret_scan rc=0。
+
 208. 2.11.235验收循环（高负载）：
    - ok=true；FAST GATE 32/32（28.5s）；
    - silent14 14/14（stamp 20261115_054246，1096.1s）；
