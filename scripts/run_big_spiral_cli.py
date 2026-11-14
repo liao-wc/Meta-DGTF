@@ -19,6 +19,7 @@ CANDIDATES=[
  {'route':'dialectic_descend','policy':'dialectic','entry':'descend','cli':'1,0,1,both,all'},
  {'route':'dialectic_ascend','policy':'dialectic','entry':'ascend','cli':'0,1,0,both,all'},
 ]
+_ENGINE_PACKS=[]
 
 def run_engine(cand, question, dry=True, max_tokens=20000, max_minutes=3, resume_ckpt=''):
     _rid = 'run_%s_%s_%s' % (time.strftime('%Y%m%d_%H%M%S'), os.getpid(),
@@ -102,8 +103,13 @@ def main():
         if cand.get('resume'):
             mt=max(_mt,int(a.resume_max_tokens or 0))
             mm=max(_mm,float(a.resume_max_minutes or 0))
-        return run_engine(cand,cand['question'],dry=dry,max_tokens=mt,max_minutes=mm,
+        _pack=run_engine(cand,cand['question'],dry=dry,max_tokens=mt,max_minutes=mm,
                           resume_ckpt=cand.get('resume_ckpt',''))['pack']
+        try:
+            _ENGINE_PACKS.append(_pack)
+        except Exception:
+            pass
+        return _pack
     def resume(cand):
         return call(cand)
     _sel = {'heuristic':select_next_route,'dgtf_oracle':select_dgtf_oracle,
@@ -123,18 +129,39 @@ def main():
     _final = (res or {}).get('final') or {}
     _sd = _final.get('solve_decision') or {}
     _ready = bool(_sd.get('has_answer') and _sd.get('thesis_converged'))
+    _ep = _ENGINE_PACKS[-1] if _ENGINE_PACKS else {}
+    _eq = dict(_ep.get('quality') or {}) if isinstance(_ep, dict) else {}
+    if _eq:
+        _eq.setdefault('flags_normalized', {'source': 'engine_pack'})
+        _ready = bool(_eq.get('answer_ready', _ready))
+    else:
+        _eq = {'answer_quality':('contract_complete' if _ready else 'unverified'),
+               'answer_ready':_ready,
+               'answer_ready_reason':str(_sd.get('reason') or ''),
+               'flags_normalized':{'stop_reason':str(res.get('reason') or ''),
+                                   'attempts':int(res.get('attempts') or 0)}}
+    _usage = {'llm_calls':int((_ep or {}).get('llm_calls') or 0),
+              'llm_tokens':int((_ep or {}).get('llm_tokens') or 0),
+              'llm_ops_calls':int((_ep or {}).get('llm_ops_calls') or 0),
+              'llm_ops_tokens':int((_ep or {}).get('llm_ops_tokens') or 0),
+              'llm_eval_calls':int((_ep or {}).get('llm_eval_calls') or 0),
+              'llm_eval_tokens':int((_ep or {}).get('llm_eval_tokens') or 0),
+              'api_usage':(_ep or {}).get('api_usage') or {},
+              'budget':(_ep or {}).get('budget') or {},
+              'cost_profile':str((_ep or {}).get('cost_profile') or ''),
+              'cost_cny':None,
+              'cost_method':('unavailable_pricing' if _ep else 'engine_pack_missing')}
     out={'schema':'dgtf.big_spiral_cli.v1','dry':dry,'result':res,
          'question':str(a.question),
          'question_hash':_hashlib.sha256(str(a.question).encode('utf-8')).hexdigest(),
          'wall_s':round(time.time()-started,3),
-         'quality':{'answer_quality':('contract_complete' if _ready else 'unverified'),
-                    'answer_ready':_ready,
-                    'answer_ready_reason':str(_sd.get('reason') or ''),
-                    'flags_normalized':{'stop_reason':str(res.get('reason') or ''),
-                                        'attempts':int(res.get('attempts') or 0)}},
+         'quality':_eq,
+         'usage':_usage,
+         'engine_pack_id':str((_ep or {}).get('id') or ''),
          'decision_trace':{'answer_ready':_ready},
          'provenance':{'runner':'scripts/run_big_spiral_cli.py','dry':bool(dry),
                        'attempts':int(res.get('attempts') or 0),
+                       'engine_pack_id':str((_ep or {}).get('id') or ''),
                        'ts':time.time()},
          'note':'外层换路；checkpoint 继续；solve/converged 停止'}
     _doc = a.out or ('big_spiral_cli_latest.json' if dry else 'big_spiral_real_latest.json')

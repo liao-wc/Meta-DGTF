@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+151. 真跑用量与质量透明化：
+   - run_big_spiral_cli读取引擎pack，写入usage与engine_pack_id；
+   - 环境真跑：wall=187.598s，llm_calls=9，llm_tokens=39339，budget_hit=true；
+   - 引擎quality=unverified/partial_at_stop，不再冒充contract_complete；
+   - cost_cny因缺价目映射仍为unavailable；
+   - outputs_consistency PASS，FAST GATE 32/32 PASS。
+
 150. 提案队列清理：
    - 关闭3条无关知识观察提案（第三方PDF/支付指南，not_applicable）；
    - pending 5→2；
