@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+157. Web质量unverified根因定位：
+   - 健康web跑official_evidence_ids=[E1,E2]且answer非空；
+   - 但quality.answer_gates.relevance=empty，reason=答案为空；
+   - 说明answer_gates在最终答案落盘前计算，后续未重算；
+   - 已创建提案 prop-manual-06d58f242c，要求finalize后重算并加回归；
+   - 未在本轮直接改引擎，避免高风险改动破坏已全绿门禁。
+
 156. 待人工确认清单落盘：
    - docs/human_confirmations_pending.md；
    - 5项：CADF人工盲评、GitHub/Feishu凭据、_audit_tmp清理、生产计费口径、工作区并发修改；
