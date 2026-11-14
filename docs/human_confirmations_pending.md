@@ -98,6 +98,8 @@ python scripts/cleanup_audit_tmp.py --days 30 --apply  # 授权后
 2. 授权后使用 git filter-repo 重写历史，并协调并发会话重新 clone；
 3. 禁止 agent 自行 force push / reset --hard。
 
+历史精确范围：2 个提交、35 个路径（宽泛 sk- 56 提交/354 路径含代码示例）。
+
 提案：prop-manual-85f057be49（high）。
 
 事件记录：

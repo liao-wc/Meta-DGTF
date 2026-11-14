@@ -1,0 +1,25 @@
+{
+ "schema": "dgtf.history_secret_scope.v1",
+ "ts": 1794681998.3600597,
+ "matching_commits": 2,
+ "matching_paths": 35,
+ "broad_sk_commits": 56,
+ "broad_sk_paths": 354,
+ "sample_commit_subjects": [
+  "security(sa): redact archived keys; add tracked secret scan",
+  "chore(app): track legacy v2 archive"
+ ],
+ "sample_paths": [
+  "archive/v1_history_20261023/元DGTF-V1/DGTF.0/DGTF1.py",
+  "archive/v1_history_20261023/元DGTF-V1/DGTF.0/DGTF10.py",
+  "archive/v1_history_20261023/元DGTF-V1/DGTF.0/DGTF11.py",
+  "archive/v1_history_20261023/元DGTF-V1/DGTF.0/DGTF12.py",
+  "archive/v1_history_20261023/元DGTF-V1/DGTF.0/DGTF13.py",
+  "archive/v1_history_20261023/元DGTF-V1/DGTF.0/DGTF14.py",
+  "archive/v1_history_20261023/元DGTF-V1/DGTF.0/DGTF15.py",
+  "archive/v1_history_20261023/元DGTF-V1/DGTF.0/DGTF16.py",
+  "archive/v1_history_20261023/元DGTF-V1/DGTF.0/DGTF17.py",
+  "archive/v1_history_20261023/元DGTF-V1/DGTF.0/DGTF18.py"
+ ],
+ "note": "paths/subjects only; no secret values in output; precise pattern sk-32hex/ghp"
+}

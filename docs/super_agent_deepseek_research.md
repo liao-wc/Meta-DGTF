@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+194. git历史密钥暴露范围量化：
+   - 精确模式sk-32hex/ghp_：2个提交、35个路径；
+   - 宽泛"sk-"：56提交、354路径（含代码示例，不等同真实密钥）；
+   - 证据docs/security_history_scope.json；
+   - 说明历史清理范围可控，但仍须先轮换Key再filter-repo；
+   - 未输出任何密钥值。
+
 193. 含密钥扫描的完整循环：
    - acceptance_cycle已含secret_scan步骤；
    - 本次ok=true，wall=508.5s；
