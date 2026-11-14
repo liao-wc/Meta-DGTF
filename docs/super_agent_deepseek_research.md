@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+198. 完整循环<4.5分钟（无缓存gate）：
+   - 本轮gate未命中缓存，实跑29.3s；
+   - silent14 14/14（stamp 20261115_025410，227.3s）；
+   - 门控回归2.4s，secret_scan10.3s rc=0；
+   - wall_s=269.5s（<5分钟）；
+   - local_run127.2s、worktree37.1s、session_permissions16.1s；
+   - 证明非缓存路径也达标。
+
 197. CADF盲评包与App顺序对齐：
    - App投票按case_id奇偶决定A/B顺序（偶数ab，奇数ba）；
    - 原包使用哈希随机，与App不一致，人工票可能反向；

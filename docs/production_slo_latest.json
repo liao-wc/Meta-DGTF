@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.production_slo.v1",
- "ts": 1794680974.9437919,
+ "ts": 1794682695.54001,
  "app_ping": {
   "ok": true,
   "version": "2.11.230"
@@ -15,7 +15,7 @@
    "ok": true,
    "passed": 14,
    "total": 14,
-   "stamp": "20261115_020626"
+   "stamp": "20261115_025410"
   },
   "full34": {
    "ok": true,
@@ -30,8 +30,7 @@
    "ok": true,
    "fails": [],
    "warnings": [
-    "docs/outputs_audit_latest.json 新鲜(<2h): age=12819s",
-    "docs/proposals_reassess_latest.json 新鲜(<2h): age=18198s"
+    "docs/outputs_audit_latest.json 新鲜(<2h): age=14205s"
    ]
   }
  },
@@ -51,5 +50,5 @@
    "evidence_but_unverified": 1
   }
  },
- "free_gb": 30.6
+ "free_gb": 30.5
 }
