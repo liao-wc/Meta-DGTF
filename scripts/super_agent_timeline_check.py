@@ -53,7 +53,7 @@ def main():
     try:
         dup = {}
         id1 = ""
-        for _attempt in range(4):
+        for _attempt in range(6):
             # App 重启窗口会 ConnectionReset：每次尝试单独兜底并退避重试。
             try:
                 _task = "请只回复：时间线去重验收"
@@ -74,7 +74,7 @@ def main():
             except Exception as exc:  # noqa: BLE001
                 dup = {"error": type(exc).__name__ + ": " + str(exc)[:120],
                        "attempt": _attempt + 1}
-            time.sleep(3)
+            time.sleep(5)
         # 等待首个任务收尾
         for _ in range(60):
             st = req("/api/super_agent/unified/status").get("latest") or {}
