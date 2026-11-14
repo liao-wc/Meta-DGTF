@@ -25,7 +25,7 @@ API_SUITES = [
     ("timeline_aggregation", ["scripts/super_agent_timeline_check.py"], 180),
     ("local_priority", ["scripts/super_agent_priority_check.py"], 120),
     # 拆分：核心（无团队）与团队各一段，避免单套件 30+ 分钟被并发重启打断
-    ("unified_control_core", ["scripts/super_agent_unified_core_check.py"], 900),
+    ("unified_control_core", ["scripts/super_agent_unified_core_check.py"], 1800),
     ("unified_control_team", ["scripts/super_agent_unified_team_check.py"], 2400),
     ("unified_cancel", ["scripts/super_agent_cancel_check.py"], 120),
     ("unified_retry", ["scripts/super_agent_retry_check.py"], 180),

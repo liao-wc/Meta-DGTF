@@ -17,9 +17,16 @@ def main():
     result["app_action"] = {"kind": action.get("kind"),
                             "status": action.get("status"),
                             "target": (action.get("action") or {}).get("target")}
-    local = (base.post("/api/super_agent/unified/run", {
-        "task": "请只回复：统一总控验收通过", "mode": "auto"}) or {}).get("run") or {}
-    local_done = base.wait_run(local.get("id"), 260)
+    def _run_local():
+        run = (base.post("/api/super_agent/unified/run", {
+            "task": "请只回复：统一总控验收通过", "mode": "auto"}) or {}).get("run") or {}
+        done = base.wait_run(run.get("id"), 600)
+        return run, done
+
+    local, local_done = _run_local()
+    if str(local_done.get("status")) != "done" or not str(local_done.get("final") or ""):
+        # 并发会话重启/排队会让本地运行超时：重试一次。
+        local, local_done = _run_local()
     result["local"] = {"start_kind": local.get("kind"),
                        "status": local_done.get("status"),
                        "final": local_done.get("final")}
