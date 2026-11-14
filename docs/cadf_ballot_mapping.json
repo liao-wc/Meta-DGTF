@@ -1,0 +1,21 @@
+{
+ "schema": "dgtf.cadf_ballot_mapping.v1",
+ "mapping": {
+  "REC-01": {
+   "A": "pruned",
+   "B": "baseline"
+  },
+  "REC-02": {
+   "A": "baseline",
+   "B": "pruned"
+  },
+  "REC-03": {
+   "A": "pruned",
+   "B": "baseline"
+  },
+  "REC-04": {
+   "A": "pruned",
+   "B": "baseline"
+  }
+ }
+}
