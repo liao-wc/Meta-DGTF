@@ -367,6 +367,13 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+119. 全量33/33 PASS（2026-11-14）：
+   - 全量结果：ok=true, passed=33, total=33；
+   - 关键项：team 55.2s（3子会话）、team_aggregation 236.9s（3子会话/三角度）、
+     local_run 208.9s、worktree 99.2s、browser 14.6s、runtime 5.6s；
+   - 之前 0xC000013A 已消失（DETACHED+文件stdio runner）；
+   - 目标 phase=active, activation=armed（revision 46），无需resume。
+
 118. 全量套件文件重定向+local_run长等待：
    - _run_script改为DETACHED_PROCESS+file重定向stdio，避免管道/控制台Job导致的0xC000013A；
    - 修复runner返回tuple，避免cannot unpack SimpleNamespace；
