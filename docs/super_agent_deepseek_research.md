@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+109. CADF 30题扩展A/B：
+   - 10事实×3问法=30题，同模型deepseek-chat，temperature0；
+   - baseline/pruned正确率均30/30；
+   - token 31773→1847，降幅94.2%；
+   - 自动精确匹配，非人工盲评；
+   - 结论 cadf_equivalent_correct_30（pilot通过）；
+   - 建议：先以配置开关灰度接入，保留回滚与对照监控。
+
 108. CADF A/B（Super Agent KEY 远端）：
    - 使用统一 Super_Agent_API_KEY 的 deepseek-flash；
    - 3个带编号事实，同模型、temperature0；

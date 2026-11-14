@@ -1,108 +1,347 @@
 {
-  "schema": "dgtf.cadf_ab.v1",
-  "ts": 1794618375.662064,
+  "schema": "dgtf.cadf_ab.v2",
+  "ts": 1794618472.7174778,
   "provider": "remote",
   "model": "deepseek-chat",
-  "context_chars": 7878,
+  "context_chars": 5704,
+  "cases_n": 30,
   "cases": [
     {
-      "id": "N-731",
-      "question": "What is the 2026 October CPI year-over-year rate in record N-731?",
-      "expected": "0.7",
+      "id": "REC-01",
+      "question": "What is the CPI year-over-year reported in REC-01?",
+      "expected": "0.7 percent",
       "baseline_ok": true,
       "pruned_ok": true,
       "baseline_answer": "0.7 percent",
       "pruned_answer": "0.7 percent",
-      "baseline_tokens": {
-        "prompt_tokens": 1307,
-        "completion_tokens": 4,
-        "total_tokens": 1311,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "prompt_cache_hit_tokens": 0,
-        "prompt_cache_miss_tokens": 1307
-      },
-      "pruned_tokens": {
-        "prompt_tokens": 61,
-        "completion_tokens": 4,
-        "total_tokens": 65,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "prompt_cache_hit_tokens": 0,
-        "prompt_cache_miss_tokens": 61
-      },
-      "baseline_wall_s": 0.96,
-      "pruned_wall_s": 0.72
+      "baseline_tokens": 1057,
+      "pruned_tokens": 60
     },
     {
-      "id": "N-918",
-      "question": "What is the 2026 October PPI year-over-year rate in record N-918?",
-      "expected": "5.7",
+      "id": "REC-01",
+      "question": "In record REC-01, what value is given for CPI year-over-year?",
+      "expected": "0.7 percent",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "0.7 percent",
+      "pruned_answer": "0.7 percent",
+      "baseline_tokens": 1060,
+      "pruned_tokens": 63
+    },
+    {
+      "id": "REC-01",
+      "question": "According to REC-01, what is the CPI year-over-year?",
+      "expected": "0.7 percent",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "0.7 percent",
+      "pruned_answer": "0.7 percent",
+      "baseline_tokens": 1058,
+      "pruned_tokens": 61
+    },
+    {
+      "id": "REC-02",
+      "question": "What is the PPI year-over-year reported in REC-02?",
+      "expected": "5.7 percent",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "The PPI year-over-year reported in REC-02 is 5.7 percent.",
+      "pruned_answer": "5.7 percent",
+      "baseline_tokens": 1072,
+      "pruned_tokens": 62
+    },
+    {
+      "id": "REC-02",
+      "question": "In record REC-02, what value is given for PPI year-over-year?",
+      "expected": "5.7 percent",
       "baseline_ok": true,
       "pruned_ok": true,
       "baseline_answer": "5.7 percent",
       "pruned_answer": "5.7 percent",
-      "baseline_tokens": {
-        "prompt_tokens": 1308,
-        "completion_tokens": 4,
-        "total_tokens": 1312,
-        "prompt_tokens_details": {
-          "cached_tokens": 1152
-        },
-        "prompt_cache_hit_tokens": 1152,
-        "prompt_cache_miss_tokens": 156
-      },
-      "pruned_tokens": {
-        "prompt_tokens": 63,
-        "completion_tokens": 4,
-        "total_tokens": 67,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "prompt_cache_hit_tokens": 0,
-        "prompt_cache_miss_tokens": 63
-      },
-      "baseline_wall_s": 0.88,
-      "pruned_wall_s": 0.63
+      "baseline_tokens": 1061,
+      "pruned_tokens": 65
     },
     {
-      "id": "N-245",
-      "question": "What is the 2026 October goods export growth in record N-245?",
-      "expected": "6.2",
+      "id": "REC-02",
+      "question": "According to REC-02, what is the PPI year-over-year?",
+      "expected": "5.7 percent",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "5.7 percent",
+      "pruned_answer": "5.7 percent",
+      "baseline_tokens": 1059,
+      "pruned_tokens": 63
+    },
+    {
+      "id": "REC-03",
+      "question": "What is the goods export growth reported in REC-03?",
+      "expected": "6.2 percent",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "The goods export growth reported in REC-03 was 6.2 percent.",
+      "pruned_answer": "6.2 percent",
+      "baseline_tokens": 1068,
+      "pruned_tokens": 58
+    },
+    {
+      "id": "REC-03",
+      "question": "In record REC-03, what value is given for goods export growth?",
+      "expected": "6.2 percent",
       "baseline_ok": true,
       "pruned_ok": true,
       "baseline_answer": "6.2 percent",
       "pruned_answer": "6.2 percent",
-      "baseline_tokens": {
-        "prompt_tokens": 1305,
-        "completion_tokens": 4,
-        "total_tokens": 1309,
-        "prompt_tokens_details": {
-          "cached_tokens": 1152
-        },
-        "prompt_cache_hit_tokens": 1152,
-        "prompt_cache_miss_tokens": 153
-      },
-      "pruned_tokens": {
-        "prompt_tokens": 60,
-        "completion_tokens": 4,
-        "total_tokens": 64,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "prompt_cache_hit_tokens": 0,
-        "prompt_cache_miss_tokens": 60
-      },
-      "baseline_wall_s": 0.5,
-      "pruned_wall_s": 0.71
+      "baseline_tokens": 1059,
+      "pruned_tokens": 61
+    },
+    {
+      "id": "REC-03",
+      "question": "According to REC-03, what is the goods export growth?",
+      "expected": "6.2 percent",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "6.2 percent",
+      "pruned_answer": "6.2 percent",
+      "baseline_tokens": 1057,
+      "pruned_tokens": 59
+    },
+    {
+      "id": "REC-04",
+      "question": "What is the retail sales growth reported in REC-04?",
+      "expected": "3.1 percent",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "3.1 percent",
+      "pruned_answer": "3.1 percent",
+      "baseline_tokens": 1056,
+      "pruned_tokens": 58
+    },
+    {
+      "id": "REC-04",
+      "question": "In record REC-04, what value is given for retail sales growth?",
+      "expected": "3.1 percent",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "3.1 percent",
+      "pruned_answer": "3.1 percent",
+      "baseline_tokens": 1059,
+      "pruned_tokens": 61
+    },
+    {
+      "id": "REC-04",
+      "question": "According to REC-04, what is the retail sales growth?",
+      "expected": "3.1 percent",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "3.1 percent",
+      "pruned_answer": "3.1 percent",
+      "baseline_tokens": 1057,
+      "pruned_tokens": 59
+    },
+    {
+      "id": "REC-05",
+      "question": "What is the fixed asset investment growth reported in REC-05?",
+      "expected": "2.4 percent",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "2.4 percent",
+      "pruned_answer": "2.4 percent",
+      "baseline_tokens": 1057,
+      "pruned_tokens": 60
+    },
+    {
+      "id": "REC-05",
+      "question": "In record REC-05, what value is given for fixed asset investment growth?",
+      "expected": "2.4 percent",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "2.4 percent",
+      "pruned_answer": "2.4 percent",
+      "baseline_tokens": 1060,
+      "pruned_tokens": 63
+    },
+    {
+      "id": "REC-05",
+      "question": "According to REC-05, what is the fixed asset investment growth?",
+      "expected": "2.4 percent",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "2.4 percent",
+      "pruned_answer": "2.4 percent",
+      "baseline_tokens": 1058,
+      "pruned_tokens": 61
+    },
+    {
+      "id": "REC-06",
+      "question": "What is the surveyed urban unemployment rate reported in REC-06?",
+      "expected": "5.1 percent",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "5.1 percent",
+      "pruned_answer": "5.1 percent",
+      "baseline_tokens": 1057,
+      "pruned_tokens": 60
+    },
+    {
+      "id": "REC-06",
+      "question": "In record REC-06, what value is given for surveyed urban unemployment rate?",
+      "expected": "5.1 percent",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "5.1 percent",
+      "pruned_answer": "5.1 percent",
+      "baseline_tokens": 1060,
+      "pruned_tokens": 63
+    },
+    {
+      "id": "REC-06",
+      "question": "According to REC-06, what is the surveyed urban unemployment rate?",
+      "expected": "5.1 percent",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "5.1 percent",
+      "pruned_answer": "5.1 percent",
+      "baseline_tokens": 1058,
+      "pruned_tokens": 61
+    },
+    {
+      "id": "REC-07",
+      "question": "What is the manufacturing PMI reported in REC-07?",
+      "expected": "49.8",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "49.8",
+      "pruned_answer": "49.8",
+      "baseline_tokens": 1055,
+      "pruned_tokens": 56
+    },
+    {
+      "id": "REC-07",
+      "question": "In record REC-07, what value is given for manufacturing PMI?",
+      "expected": "49.8",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "49.8",
+      "pruned_answer": "49.8",
+      "baseline_tokens": 1058,
+      "pruned_tokens": 59
+    },
+    {
+      "id": "REC-07",
+      "question": "According to REC-07, what is the manufacturing PMI?",
+      "expected": "49.8",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "49.8",
+      "pruned_answer": "According to REC-07, the manufacturing PMI is 49.8.",
+      "baseline_tokens": 1056,
+      "pruned_tokens": 70
+    },
+    {
+      "id": "REC-08",
+      "question": "What is the new energy vehicle output growth reported in REC-08?",
+      "expected": "21.5 percent",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "21.5 percent",
+      "pruned_answer": "21.5 percent",
+      "baseline_tokens": 1058,
+      "pruned_tokens": 62
+    },
+    {
+      "id": "REC-08",
+      "question": "In record REC-08, what value is given for new energy vehicle output growth?",
+      "expected": "21.5 percent",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "21.5 percent",
+      "pruned_answer": "21.5 percent",
+      "baseline_tokens": 1061,
+      "pruned_tokens": 65
+    },
+    {
+      "id": "REC-08",
+      "question": "According to REC-08, what is the new energy vehicle output growth?",
+      "expected": "21.5 percent",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "21.5 percent",
+      "pruned_answer": "21.5 percent",
+      "baseline_tokens": 1059,
+      "pruned_tokens": 63
+    },
+    {
+      "id": "REC-09",
+      "question": "What is the service sector production index growth reported in REC-09?",
+      "expected": "4.6 percent",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "4.6 percent",
+      "pruned_answer": "4.6 percent",
+      "baseline_tokens": 1058,
+      "pruned_tokens": 62
+    },
+    {
+      "id": "REC-09",
+      "question": "In record REC-09, what value is given for service sector production index growth?",
+      "expected": "4.6 percent",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "4.6 percent",
+      "pruned_answer": "4.6 percent",
+      "baseline_tokens": 1061,
+      "pruned_tokens": 65
+    },
+    {
+      "id": "REC-09",
+      "question": "According to REC-09, what is the service sector production index growth?",
+      "expected": "4.6 percent",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "4.6 percent",
+      "pruned_answer": "4.6 percent",
+      "baseline_tokens": 1059,
+      "pruned_tokens": 63
+    },
+    {
+      "id": "REC-10",
+      "question": "What is the industrial value-added growth reported in REC-10?",
+      "expected": "5.3 percent",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "5.3 percent",
+      "pruned_answer": "5.3 percent",
+      "baseline_tokens": 1057,
+      "pruned_tokens": 60
+    },
+    {
+      "id": "REC-10",
+      "question": "In record REC-10, what value is given for industrial value-added growth?",
+      "expected": "5.3 percent",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "5.3 percent",
+      "pruned_answer": "5.3 percent",
+      "baseline_tokens": 1060,
+      "pruned_tokens": 63
+    },
+    {
+      "id": "REC-10",
+      "question": "According to REC-10, what is the industrial value-added growth?",
+      "expected": "5.3 percent",
+      "baseline_ok": true,
+      "pruned_ok": true,
+      "baseline_answer": "5.3 percent",
+      "pruned_answer": "5.3 percent",
+      "baseline_tokens": 1058,
+      "pruned_tokens": 61
     }
   ],
-  "baseline_ok": 3,
-  "pruned_ok": 3,
-  "baseline_tokens": 3932,
-  "pruned_tokens": 196,
-  "token_reduction_pct": 95.0,
-  "conclusion": "cadf_equivalent_correct"
+  "baseline_ok": 30,
+  "pruned_ok": 30,
+  "baseline_tokens": 31773,
+  "pruned_tokens": 1847,
+  "token_reduction_pct": 94.2,
+  "scoring": "exact_match",
+  "conclusion": "cadf_equivalent_correct_30"
 }
