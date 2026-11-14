@@ -367,6 +367,14 @@ DeepSeek Harness 团队 2026-10-31 开源的研究原型 dsh-superagent：
    - 浏览器验收接受确认弹窗并兼容历史对话；
    - 全量验收连接故障自动重试，V2/团队超时覆盖长任务。
 
+216. 仓库完整性事件：
+   - main历史commit 0220fc6b的parent 4e744839缺失；
+   - origin按哈希fetch也未发送该对象；
+   - filter-repo无法执行，镜像已清理，main未改写；
+   - 已建docs/git_repo_integrity_20261115.md与高优提案prop-manual-6b6d5054a8；
+   - 修复前禁止历史清理与force push；
+   - 工作树/App门禁不受影响。
+
 215. 主仓库历史清理预检失败（阻塞修复）：
    - 对主仓库做镜像克隆并尝试filter-repo；
    - fast-export报Could not read 4e744839...，unable to parse commit 0220fc6b...；

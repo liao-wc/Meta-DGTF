@@ -100,6 +100,10 @@ python scripts/cleanup_audit_tmp.py --days 30 --apply  # 授权后
 
 历史精确范围：2 个提交、35 个路径（宽泛 sk- 56 提交/354 路径含代码示例）。
 
+**额外阻断**：main 历史 commit 0220fc6b 的 parent 4e744839 缺失，
+origin 也未发送该对象；需先从其他完整 clone/备份恢复，或授权 graft 截断。
+详见 docs/git_repo_integrity_20261115.md 与提案 prop-manual-6b6d5054a8。
+
 提案：prop-manual-85f057be49（high）。
 
 事件记录：

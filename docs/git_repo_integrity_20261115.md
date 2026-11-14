@@ -1,0 +1,44 @@
+# git 仓库完整性事件（2026-11-15）
+
+## 现象
+
+git fsck 报：
+
+- commit 0220fc6b6bd25f134bb74a292bc327da5f9f27ab 的 parent
+  4e744839387af873449f20b2fecfd26ee4038e8a 缺失；
+- 该 commit 位于 main 历史；
+- 另有大量悬空 tag/commit/tree（仅报告，未清理）。
+
+## 影响
+
+1. filter-repo 无法执行历史密钥清理：
+   fast-export: Could not read 4e744839...
+2. git log 在断点附近可能提前结束；
+3. 远端 origin 也未发送该对象：
+   git fetch origin 4e744... -> 未发送所有必需对象。
+
+## 已尝试
+
+- git fetch origin --tags --prune：获取了部分新分支，未恢复缺失对象；
+- 按哈希 fetch：失败；
+- 镜像克隆 + filter-repo：失败，镜像已清理；
+- 合成仓库验证 filter-repo 规则本身有效。
+
+## 未做
+
+- 未删除/改写 main 或任何历史 ref；
+- 未执行 filter-repo 主仓库；
+- 未 force push。
+
+## 修复方案（需人工选择）
+
+1. 从其他完整 clone / 备份 / 协作方仓库找回对象 4e744...；
+2. 若对象不可恢复，授权对 0220 做 graft/重写，将断点之前历史截断；
+3. 或由远端维护者修复后重新 fetch；
+4. 修复前不要执行 filter-repo 历史清理。
+
+## 验证
+
+- 工作树与当前 HEAD 正常；
+- App 2.11.236 门禁不受影响；
+- 但历史完整性未恢复。
