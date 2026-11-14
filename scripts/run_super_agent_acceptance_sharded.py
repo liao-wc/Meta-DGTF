@@ -52,6 +52,22 @@ def _run_one(name, shard_dir, retries=3, retry_wait=10):
             except Exception:
                 pass
             time.sleep(5)
+        # 要求连续 30s 健康，避开 App 重启风暴中的“刚起来又重启”窗口。
+        _stable_until = time.time() + 120
+        _ok_since = None
+        while time.time() < _stable_until:
+            try:
+                _h = gate.health_once()
+            except Exception:
+                _h = False
+            if _h:
+                if _ok_since is None:
+                    _ok_since = time.time()
+                elif time.time() - _ok_since >= 30:
+                    break
+            else:
+                _ok_since = None
+            time.sleep(3)
         p = subprocess.run([sys.executable, "-u", str(SCRIPTS / "run_super_agent_acceptance.py"),
                             "--only", name, "--out", str(out),
                             "--lock-wait", "20"],
@@ -71,6 +87,10 @@ def _run_one(name, shard_dir, retries=3, retry_wait=10):
             ok = bool(rows and rows[0].get("ok"))
         except Exception:
             pass
+        # 非锁竞争失败（rc=1/2，常见于 App 重启窗口）：在重试配额内再试一次。
+        if (not ok) and attempt < retries:
+            time.sleep(retry_wait)
+            continue
         return {"suite": name, "ok": ok, "returncode": p.returncode,
                 "attempts": attempt, "path": str(out), "tail": tail}
     return {"suite": name, "ok": False, "returncode": 3,
