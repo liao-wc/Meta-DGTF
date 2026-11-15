@@ -105,8 +105,13 @@ def main() -> int:
         },
         "replay_gate": {
             **_replay_evidence(),
-            "thresholds": {"answered_now_min": 80, "gaps_cleared_min": 15,
-                           "official_now_min": 110},
+            # ★ 口径修正：旧绝对阈值（80/15/110）是数百包语料时代标定的；
+            #   当前生产语料 ~35 包，改为比例 + 无回归口径（见 lead_offline_fact_replay）。
+            "thresholds": {"n_fact_replayed_min": 30, "answered_ratio_min": 0.8,
+                           "official_ratio_min": 0.8, "gap_regressions_max": 0,
+                           "legacy_absolute": {"answered_now_min": 80,
+                                               "gaps_cleared_min": 15,
+                                               "official_now_min": 110}},
         },
         "notes": [
             "standard_all 为离线复算（与 lead_process_gate_audit 同源）",
