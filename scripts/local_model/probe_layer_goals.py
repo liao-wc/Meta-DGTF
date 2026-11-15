@@ -897,11 +897,15 @@ def main(argv=None) -> int:
 
 
 #: App 任务配置覆盖（与 scripts/local_model/e2e_app_local.py 同一套本地档口径）。
+#: 允许切换模型后端（默认本地档；本地模型降速时可用云端 Super Agent KEY 跑同一批判据）
+_BASE_URL = str(os.environ.get("DGTF_PROBE_BASE_URL") or "http://127.0.0.1:8773/v1")
+_API_KEY = str(os.environ.get("DGTF_PROBE_API_KEY") or "local-shim")
+_MODEL = str(os.environ.get("DGTF_PROBE_MODEL") or "local")
 OVERRIDES = {
-    "api.base_url": "http://127.0.0.1:8773/v1",
-    "api.key": "local-shim",
-    "api.default_model": "local",
-    "api.reasoner_model": "local",
+    "api.base_url": _BASE_URL,
+    "api.key": _API_KEY,
+    "api.default_model": _MODEL,
+    "api.reasoner_model": _MODEL,
     "web_search.enabled": False,
     "api.circuit_breaker.enabled": True,
     "output.answer_gates.enabled": True,
