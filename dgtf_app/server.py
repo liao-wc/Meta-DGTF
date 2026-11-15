@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.240"
+APP_VERSION = "2.11.241"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -4888,6 +4888,18 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
         _local_chat_chain_or_remove(_job_key)
 
 
+def _acl_trace(ev, **kw):
+    try:
+        import json as _j, time as _t
+        p = (Path(__file__).resolve().parent.parent
+             / "dgtf_memory" / "local_submit_trace.log")
+        with open(p, "a", encoding="utf-8") as fh:
+            fh.write(_j.dumps({"ts": _t.time(), "acltrace": ev, **kw},
+                              ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+
+
 def _agent_local_chat_async(payload: dict) -> dict:
     import time as _time
     from agent_console import load_session as _load_local
@@ -4903,8 +4915,12 @@ def _agent_local_chat_async(payload: dict) -> dict:
                  "dsh_session_id": _explicit_dsh, "created": False,
                  "auto_executor": "worktree"}
     else:
+        _acl_trace("before_bind", sid=local_sid)
         bound = _agent_local_bind({"local_session_id": local_sid},
                                   allow_main=False)
+        _acl_trace("after_bind", sid=local_sid,
+                   dsh=str(bound.get("dsh_session_id") or ""),
+                   created=bool(bound.get("created")))
     local_sid = str(bound.get("local_session_id") or local_sid)
     dsh_sid = str(bound.get("dsh_session_id") or "")
     try:
@@ -4930,8 +4946,10 @@ def _agent_local_chat_async(payload: dict) -> dict:
         _LOCAL_CHAT_JOB_DSH[_job_key] = dsh_sid
     except Exception:
         pass
+    _acl_trace("before_lease", ticket=_ticket_id)
     _lease = ({"ok": True, "lease": None} if not _ticket_id
               else _ticket_lease_acquire(_ticket_id))
+    _acl_trace("after_lease", ok=bool(_lease.get("ok")))
     if not _lease.get("ok"):
         return {"ok": False,
                 "error": str(_lease.get("error") or "worker_quota"),

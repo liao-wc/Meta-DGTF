@@ -1,3 +1,7 @@
+【App 2.11.241（2026-11-15，PATCH · async 入口打点）】· 引擎 V2.4.1
+【主题】/api/agent/local/chat/async 在冷会话下 90s+ 超时，需定位具体阻塞点。
+【修改】入口增加 before_bind/after_bind/before_lease/after_lease 打点（写 local_submit_trace.log）；版本 2.11.241。
+【验证】py_compile 通过；重启后复现一次并读 trace 定位。
 【App 2.11.240（2026-11-15，PATCH · 建会话限时回退）】· 引擎 V2.4.1
 【主题】新本地会话建会话+权限下发耗时 60s+，async 入口超时。
 【修改】session/create 10s 单次、permission 5s，失败回退主会话；版本 2.11.240。
