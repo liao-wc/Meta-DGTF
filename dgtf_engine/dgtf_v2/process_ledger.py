@@ -83,9 +83,15 @@ def build_ledger(packed: dict) -> dict:
                             and str(_r.get("after")) != str(_r.get("before")))
             _unrepaired = max(0, int(_aud.get("bad") or 0) - _repaired)
             # [v1.30.1] n=0/empty 表示本轮没做审计，不能当成「标准失败」。
+            # ★ [Round 89] 与 Round 21 注释同义：审计的价值是把越权断言改正。
+            #   「所有 bad 行都已修复（after≠before）」时，status 仍可能是 unverified
+            #   （审计只做了降级/改写，没有外部核验），不能因此把已修复的层判成不达标。
+            _all_bad_repaired = (int(_aud.get("bad") or 0) > 0
+                                 and _repaired == int(_aud.get("bad") or 0))
             _aud_ok = ((not _aud) or (
                 _unrepaired == 0 and (
                     int(_aud.get("n") or 0) == 0
+                    or _all_bad_repaired
                     or _aud.get("status") in ("verified", "mixed"))))
             ok = bool(product) and bool(fc.get("ok", True)) and (
                 cites > 0 or not evs or bool(ev_ids)) and _aud_ok
