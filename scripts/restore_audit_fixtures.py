@@ -28,19 +28,21 @@ SRC_DIRS = [ROOT / "outputs" / "_e2e_local", ROOT / "outputs"]
 PICKS = {
     "ls_real_artifacts": [
         "20261108_171516_状态机是否在各模式生效请给出一句结论.packed.json",
-        "20261108_172353_显式ascend下B模式是否会真.packed.json",
+        "20261115_121717_状态机是否在各模式生效请给出一句结论.packed.json",
     ],
     "ls_descend_artifacts": [
-        "20261105_021125_如何理解创造与秩序的关系.packed.json",
+        # 路由 0,1,both,all 的 all_closure 缺失（旧产物）⇒ 放前面；
+        # 最后一份用 route=['1','0']（zero/one 契约齐全）作为"最新"夹具供逐层保真判据。
         "20261105_122941_路由矩阵验收-descend.packed.json",
+        "20261105_021125_如何理解创造与秩序的关系.packed.json",
     ],
     "ls_ascend_artifacts": [
         "20261105_123010_路由矩阵验收-ascend.packed.json",
         "20261106_073451_宇宙为什么存在.packed.json",
     ],
     "ls_dialectic_artifacts": [
+        "20261115_113445_如何理解创造与秩序的关系.packed.json",
         "20261105_122901_路由矩阵验收-dialectic_asc.packed.json",
-        "20261105_122941_路由矩阵验收-descend.packed.json",
     ],
 }
 
@@ -48,6 +50,10 @@ PICKS = {
 def find(name: str) -> Path | None:
     for d in SRC_DIRS:
         p = d / name
+        if p.is_file():
+            return p
+    # staging 里也可能有真实产物（审计通过但发布兜底旧版本未搬出）
+    for p in (ROOT / "outputs" / "_staging").glob("*/" + name):
         if p.is_file():
             return p
     return None
