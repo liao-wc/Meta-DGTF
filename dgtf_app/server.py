@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.242"
+APP_VERSION = "2.11.244"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -4716,6 +4716,11 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
     from agent_console import load_session as _load_local
     from agent_console import save_session as _save_local
     from dgtf_app import session_bridge as _bridge
+    try:
+        _acl_trace("worker_start", sid=local_sid, job=_job_key,
+                   dsh=str(dsh_sid or ""))
+    except Exception:
+        pass
     try:
         def _start_mut(_e):
             _e["status"] = "running"
@@ -21153,6 +21158,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         global _LAST_CANCEL_TS
+        # BaseHTTPRequestHandler 实例会服务同一 keep-alive 连接上的多个请求；
+        # 必须每个 POST 重置请求体缓存，否则首个 POST 可能读到上一请求的空/旧 body。
+        self._post_body_read = False
+        self._post_body = b""
         u = urlparse(self.path)
         p = u.path
         if p == "/api/super_agent/approvals/decide":

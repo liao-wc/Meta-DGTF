@@ -1,3 +1,7 @@
+【App 2.11.243（2026-11-15，PATCH · async worker 打点）】· 引擎 V2.4.1
+【主题】async 受理后任务未登记、状态长期 running，需确认 worker 是否启动。
+【修改】_agent_local_chat_async_worker 入口写 worker_start 打点；版本 2.11.243。
+【验证】py_compile 通过；重启后探针读 trace。
 【App 2.11.242（2026-11-15，PATCH · bind 12s 上限）】· 引擎 V2.4.1
 【主题】trace 证实 /api/agent/local/chat/async 卡在 _agent_local_bind（DSH RPC 被锁长时间占用，无超时）。
 【修改】bind 整体线程化 + 12s 上限，超时回退主会话（读 app_state，不打 DSH）；版本 2.11.242。
@@ -88,6 +92,12 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.244（2026-11-15，PATCH · POST请求体缓存）】· 引擎 V2.4.1
+【主题】keep-alive复用导致POST body串用。
+【修改】
+  - do_POST入口重置body缓存。
+【验证】CADF连续5次PASS。
+
 【App 2.11.238（2026-11-15，PATCH · CADF case_id=0）】· 引擎 V2.4.1
 【主题】CADF投票偶发bad_case_id。
 【修改】

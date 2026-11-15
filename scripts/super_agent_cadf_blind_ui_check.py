@@ -80,6 +80,14 @@ def main():
         _case = d.execute_script(
             "return (typeof _cadfBlindCase === 'undefined')"
             " ? 'undefined' : String(_cadfBlindCase)")
+        d.execute_script(
+            "window.__voteFetch=[];"
+            "const _of=window.fetch;"
+            "window.fetch=async function(...a){"
+            "  const res=await _of.apply(this,a);"
+            "  try{ if(String(a[0]).includes('/cadf/blind/vote'))"
+            "    window.__voteFetch.push({body:String(a[1]&&a[1].body)}); }catch(e){}"
+            "  return res;};")
         btns[0].click()
         # 投票是异步请求；高负载下 2s 可能还没落盘，轮询到 +1 或超时。
         after = {}
@@ -88,9 +96,17 @@ def main():
             after = api("/api/super_agent/cadf/blind/next").get("stats") or {}
             if int(after.get("votes") or 0) >= int(before.get("votes") or 0) + 1:
                 break
+        _box_after = ""
+        try:
+            _box_after = d.find_element(By.ID, "sa-cadf-blind-box").text[:200]
+        except Exception:
+            pass
         check("cadf_blind.vote_recorded",
               int(after.get("votes") or 0) == int(before.get("votes") or 0) + 1,
-              {"before": before, "after": after, "case": _case})
+              {"before": before, "after": after, "case": _case,
+               "box": _box_after,
+               "fetch": d.execute_script(
+                   "return (window.__voteFetch||[])")})
         # 自动化验收票不进入人工盲评统计。
         try:
             lines = (votes_path.read_text(encoding="utf-8").splitlines()
