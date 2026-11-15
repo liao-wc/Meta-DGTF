@@ -456,7 +456,8 @@ def run_case(case: dict, question: str, rounds: int, timeout: float,
         #   planned_skips 常含 both），case both 因此拿不到 both 层 view（实测
         #   NOT_RUN：case both 未跑出 both 层）。探针只测"读数能否在真跑里落盘"，
         #   所以对 both case 用 shadow 调度（off=记录 skip 但仍执行），其余 case 不变。
-        if str(case.get("id")) == "both":
+        if (str(case.get("id")) == "both"
+                or str(os.environ.get("DGTF_PROBE_SHADOW") or "") == "1"):
             _env["DGTF_LAYER_SCHEDULER"] = "off"
         proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True,
                               text=True, encoding="utf-8", errors="replace",
