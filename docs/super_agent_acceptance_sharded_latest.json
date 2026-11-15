@@ -1,0 +1,139 @@
+{
+ "ok": true,
+ "schema": "meta_dgtf.super_agent_acceptance_sharded.v1",
+ "timestamp": 1794710968.075532,
+ "shard_dir": "D:\\Meta-DGTF-道生三阶模型\\runs\\super_agent_acceptance_shards\\20261115_101844",
+ "total": 16,
+ "passed": 16,
+ "deferred": [],
+ "suites": [
+  {
+   "suite": "local_sa_e2e",
+   "ok": true,
+   "returncode": 0,
+   "attempts": 1,
+   "path": "D:\\Meta-DGTF-道生三阶模型\\runs\\super_agent_acceptance_shards\\20261115_101844\\local_sa_e2e.json",
+   "tail": "[PASS] local_sa_e2e �� 81.6s\n{\"ok\": true, \"elapsed_s\": 81.6}\nreport=D:\\Meta-DGTF-��������ģ��\\runs\\super_agent_acceptance_shards\\20261115_101844\\local_sa_e2e.json\n"
+  },
+  {
+   "suite": "batch_stress",
+   "ok": true,
+   "returncode": 0,
+   "attempts": 1,
+   "path": "D:\\Meta-DGTF-道生三阶模型\\runs\\super_agent_acceptance_shards\\20261115_101844\\batch_stress.json",
+   "tail": "[PASS] batch_stress �� 176.9s\n{\"ok\": true, \"elapsed_s\": 176.9}\nreport=D:\\Meta-DGTF-��������ģ��\\runs\\super_agent_acceptance_shards\\20261115_101844\\batch_stress.json\n"
+  },
+  {
+   "suite": "v2_chain",
+   "ok": true,
+   "returncode": 0,
+   "attempts": 1,
+   "path": "D:\\Meta-DGTF-道生三阶模型\\runs\\super_agent_acceptance_shards\\20261115_101844\\v2_chain.json",
+   "tail": "[PASS] v2_chain �� 18.4s\n{\"ok\": true, \"elapsed_s\": 18.5}\nreport=D:\\Meta-DGTF-��������ģ��\\runs\\super_agent_acceptance_shards\\20261115_101844\\v2_chain.json\n"
+  },
+  {
+   "suite": "v2_auto_route",
+   "ok": true,
+   "returncode": 0,
+   "attempts": 1,
+   "path": "D:\\Meta-DGTF-道生三阶模型\\runs\\super_agent_acceptance_shards\\20261115_101844\\v2_auto_route.json",
+   "tail": "[PASS] v2_auto_route �� 3.3s\n{\"ok\": true, \"elapsed_s\": 3.4}\nreport=D:\\Meta-DGTF-��������ģ��\\runs\\super_agent_acceptance_shards\\20261115_101844\\v2_auto_route.json\n"
+  },
+  {
+   "suite": "unified_route",
+   "ok": true,
+   "returncode": 0,
+   "attempts": 1,
+   "path": "D:\\Meta-DGTF-道生三阶模型\\runs\\super_agent_acceptance_shards\\20261115_101844\\unified_route.json",
+   "tail": "[PASS] unified_route �� 0.2s\n{\"ok\": true, \"elapsed_s\": 0.2}\nreport=D:\\Meta-DGTF-��������ģ��\\runs\\super_agent_acceptance_shards\\20261115_101844\\unified_route.json\n"
+  },
+  {
+   "suite": "timeline_aggregation",
+   "ok": true,
+   "returncode": 0,
+   "attempts": 1,
+   "path": "D:\\Meta-DGTF-道生三阶模型\\runs\\super_agent_acceptance_shards\\20261115_101844\\timeline_aggregation.json",
+   "tail": "[PASS] timeline_aggregation �� 52.0s\n{\"ok\": true, \"elapsed_s\": 52.1}\nreport=D:\\Meta-DGTF-��������ģ��\\runs\\super_agent_acceptance_shards\\20261115_101844\\timeline_aggregation.json\n"
+  },
+  {
+   "suite": "local_priority",
+   "ok": true,
+   "returncode": 0,
+   "attempts": 1,
+   "path": "D:\\Meta-DGTF-道生三阶模型\\runs\\super_agent_acceptance_shards\\20261115_101844\\local_priority.json",
+   "tail": "[PASS] local_priority �� 34.6s\n{\"ok\": true, \"elapsed_s\": 34.6}\nreport=D:\\Meta-DGTF-��������ģ��\\runs\\super_agent_acceptance_shards\\20261115_101844\\local_priority.json\n"
+  },
+  {
+   "suite": "unified_control_core",
+   "ok": true,
+   "returncode": 0,
+   "attempts": 1,
+   "path": "D:\\Meta-DGTF-道生三阶模型\\runs\\super_agent_acceptance_shards\\20261115_101844\\unified_control_core.json",
+   "tail": "[PASS] unified_control_core �� 50.6s\n{\"ok\": true, \"elapsed_s\": 50.7}\nreport=D:\\Meta-DGTF-��������ģ��\\runs\\super_agent_acceptance_shards\\20261115_101844\\unified_control_core.json\n"
+  },
+  {
+   "suite": "unified_control_team",
+   "ok": true,
+   "returncode": 0,
+   "attempts": 1,
+   "path": "D:\\Meta-DGTF-道生三阶模型\\runs\\super_agent_acceptance_shards\\20261115_101844\\unified_control_team.json",
+   "tail": "[PASS] unified_control_team �� 298.3s\n{\"ok\": true, \"elapsed_s\": 298.3}\nreport=D:\\Meta-DGTF-��������ģ��\\runs\\super_agent_acceptance_shards\\20261115_101844\\unified_control_team.json\n"
+  },
+  {
+   "suite": "unified_cancel",
+   "ok": true,
+   "returncode": 0,
+   "attempts": 1,
+   "path": "D:\\Meta-DGTF-道生三阶模型\\runs\\super_agent_acceptance_shards\\20261115_101844\\unified_cancel.json",
+   "tail": "[PASS] unified_cancel �� 12.4s\n{\"ok\": true, \"elapsed_s\": 12.5}\nreport=D:\\Meta-DGTF-��������ģ��\\runs\\super_agent_acceptance_shards\\20261115_101844\\unified_cancel.json\n"
+  },
+  {
+   "suite": "unified_retry",
+   "ok": true,
+   "returncode": 0,
+   "attempts": 1,
+   "path": "D:\\Meta-DGTF-道生三阶模型\\runs\\super_agent_acceptance_shards\\20261115_101844\\unified_retry.json",
+   "tail": "[PASS] unified_retry �� 66.2s\n{\"ok\": true, \"elapsed_s\": 66.2}\nreport=D:\\Meta-DGTF-��������ģ��\\runs\\super_agent_acceptance_shards\\20261115_101844\\unified_retry.json\n"
+  },
+  {
+   "suite": "restart_recovery",
+   "ok": true,
+   "returncode": 0,
+   "attempts": 1,
+   "path": "D:\\Meta-DGTF-道生三阶模型\\runs\\super_agent_acceptance_shards\\20261115_101844\\restart_recovery.json",
+   "tail": "[PASS] restart_recovery �� 74.2s\n{\"ok\": true, \"elapsed_s\": 74.2}\nreport=D:\\Meta-DGTF-��������ģ��\\runs\\super_agent_acceptance_shards\\20261115_101844\\restart_recovery.json\n"
+  },
+  {
+   "suite": "goal_control_sync",
+   "ok": true,
+   "returncode": 0,
+   "attempts": 2,
+   "path": "D:\\Meta-DGTF-道生三阶模型\\runs\\super_agent_acceptance_shards\\20261115_101844\\goal_control_sync.json",
+   "tail": "[PASS] goal_control_sync �� 99.4s\n{\"ok\": true, \"elapsed_s\": 99.4}\nreport=D:\\Meta-DGTF-��������ģ��\\runs\\super_agent_acceptance_shards\\20261115_101844\\goal_control_sync.json\n"
+  },
+  {
+   "suite": "goal_rearm",
+   "ok": true,
+   "returncode": 0,
+   "attempts": 1,
+   "path": "D:\\Meta-DGTF-道生三阶模型\\runs\\super_agent_acceptance_shards\\20261115_101844\\goal_rearm.json",
+   "tail": "[PASS] goal_rearm �� 76.4s\n{\"ok\": true, \"elapsed_s\": 76.5}\nreport=D:\\Meta-DGTF-��������ģ��\\runs\\super_agent_acceptance_shards\\20261115_101844\\goal_rearm.json\n"
+  },
+  {
+   "suite": "self_heal",
+   "ok": true,
+   "returncode": 0,
+   "attempts": 1,
+   "path": "D:\\Meta-DGTF-道生三阶模型\\runs\\super_agent_acceptance_shards\\20261115_101844\\self_heal.json",
+   "tail": "[PASS] self_heal �� 8.5s\n{\"ok\": true, \"elapsed_s\": 8.5}\nreport=D:\\Meta-DGTF-��������ģ��\\runs\\super_agent_acceptance_shards\\20261115_101844\\self_heal.json\n"
+  },
+  {
+   "suite": "general_eval",
+   "ok": true,
+   "returncode": 0,
+   "attempts": 1,
+   "path": "D:\\Meta-DGTF-道生三阶模型\\runs\\super_agent_acceptance_shards\\20261115_101844\\general_eval.json",
+   "tail": "[PASS] general_eval �� 10.5s\n{\"ok\": true, \"elapsed_s\": 10.6}\nreport=D:\\Meta-DGTF-��������ģ��\\runs\\super_agent_acceptance_shards\\20261115_101844\\general_eval.json\n"
+  }
+ ]
+}
