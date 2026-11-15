@@ -1,49 +1,49 @@
 {
  "schema": "dgtf.acceptance.v1",
- "ts": 1794449940.9230793,
- "iso": "2026-11-12T10:19:00",
+ "ts": 1794723448.4813883,
+ "iso": "2026-11-15T14:17:28",
  "with_service": false,
  "skip_service": true,
  "require_all": false,
- "passed": 19,
+ "passed": 22,
  "skipped": 8,
- "failed": 4,
+ "failed": 1,
  "steps": [
   {
    "name": "fast_gate",
-   "status": "FAIL",
-   "sec": 21.1,
-   "reason": "exit=1：FAST GATE PASS 28 / FAIL 3"
+   "status": "PASS",
+   "sec": 28.3,
+   "reason": ""
   },
   {
    "name": "guard_fix_selftest",
    "status": "PASS",
-   "sec": 1.2,
+   "sec": 1.3,
    "reason": ""
   },
   {
    "name": "fresh_selftest",
    "status": "PASS",
-   "sec": 1.2,
+   "sec": 0.6,
    "reason": ""
   },
   {
    "name": "v2_tests",
-   "status": "FAIL",
-   "sec": 251.5,
-   "reason": "exit=1：V2 TESTS FAILED: 2 / 79"
+   "status": "PASS",
+   "sec": 229.3,
+   "reason": ""
   },
   {
    "name": "replay_guard",
    "status": "FAIL",
-   "sec": 1.7,
+   "sec": 1.6,
    "reason": "exit=1：REPLAY GUARD FAILED: ['answered_now >= 80', 'gaps_cleared >= 15', 'official_now >= 110']"
   },
   {
    "name": "process_gate_guard",
-   "status": "FAIL",
+   "status": "PASS",
    "sec": 1.4,
-   "reason": "exit=1：PROCESS GATE GUARD FAILED: ['audit unrepaired == 0', 'standard_all ratio >= 0.75']"
+   "reason": ""
   },
   {
    "name": "app_plan_matrix",
@@ -54,19 +54,19 @@
   {
    "name": "app_dual_judge_guard",
    "status": "PASS",
-   "sec": 0.6,
+   "sec": 0.5,
    "reason": ""
   },
   {
    "name": "compare_eval_selftest",
    "status": "PASS",
-   "sec": 0.9,
+   "sec": 0.5,
    "reason": ""
   },
   {
    "name": "train_guard",
    "status": "PASS",
-   "sec": 26.6,
+   "sec": 49.2,
    "reason": ""
   },
   {
@@ -96,7 +96,7 @@
   {
    "name": "probe_cover_wide",
    "status": "PASS",
-   "sec": 3.5,
+   "sec": 3.4,
    "reason": ""
   },
   {
@@ -108,7 +108,7 @@
   {
    "name": "outputs_consistency",
    "status": "PASS",
-   "sec": 1.4,
+   "sec": 1.3,
    "reason": ""
   },
   {
@@ -120,13 +120,13 @@
   {
    "name": "scenario_matrix_guard",
    "status": "PASS",
-   "sec": 0.2,
+   "sec": 0.1,
    "reason": ""
   },
   {
    "name": "openai_shim",
    "status": "PASS",
-   "sec": 0.9,
+   "sec": 1.1,
    "reason": ""
   },
   {
@@ -138,13 +138,13 @@
   {
    "name": "json_force",
    "status": "PASS",
-   "sec": 0.2,
+   "sec": 0.1,
    "reason": ""
   },
   {
    "name": "mem_reclaim",
    "status": "PASS",
-   "sec": 12.3,
+   "sec": 12.2,
    "reason": ""
   },
   {
@@ -162,13 +162,13 @@
   {
    "name": "dynamic_opt",
    "status": "PASS",
-   "sec": 7.7,
+   "sec": 9.8,
    "reason": ""
   },
   {
    "name": "fused_optimal",
    "status": "PASS",
-   "sec": 3.8,
+   "sec": 2.7,
    "reason": ""
   },
   {
