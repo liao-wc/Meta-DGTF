@@ -451,9 +451,16 @@ def run_case(case: dict, question: str, rounds: int, timeout: float,
               for p in glob.glob(str(SAVE_DIR / "*.packed.json"))}
     t0 = time.time()
     try:
+        _env = dict(os.environ)
+        # ★ [Round 77] both 层在 ascend 终点=1 时会被调度计划 skip（自然产物里
+        #   planned_skips 常含 both），case both 因此拿不到 both 层 view（实测
+        #   NOT_RUN：case both 未跑出 both 层）。探针只测"读数能否在真跑里落盘"，
+        #   所以对 both case 用 shadow 调度（off=记录 skip 但仍执行），其余 case 不变。
+        if str(case.get("id")) == "both":
+            _env["DGTF_LAYER_SCHEDULER"] = "off"
         proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True,
                               text=True, encoding="utf-8", errors="replace",
-                              timeout=timeout)
+                              timeout=timeout, env=_env)
         rc = proc.returncode
         out = (proc.stdout or "") + (proc.stderr or "")
     except subprocess.TimeoutExpired:
