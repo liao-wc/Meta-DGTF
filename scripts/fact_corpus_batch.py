@@ -125,6 +125,12 @@ def main() -> int:
     ap.add_argument("--engine", default="")
     ap.add_argument("--config", default=str(ROOT / "dgtf_config.yaml"))
     ap.add_argument("--route", default="all")
+    # ★ 四层质量门（process_gate standard_all）要求 both/all 真的跑：
+    #   early_solve 的逐层 gate 与 enforce 调度会提前停层，导致 fact 题只跑 0/1。
+    #   批量生产质量包时用 --early-solve off --layer-scheduler off（shadow）。
+    ap.add_argument("--early-solve", default="on", choices=["on", "off"])
+    ap.add_argument("--layer-scheduler", default="on",
+                    choices=["on", "off", "shadow"])
     ap.add_argument("--rounds", default="1")
     ap.add_argument("--web", default="on")
     ap.add_argument("--timeout", type=float, default=900.0)
@@ -172,11 +178,16 @@ def main() -> int:
             #   非交互调用若继承了不关闭的 stdin 会永久阻塞（实测后台任务卡死）。
             # ★ 用 Popen + communicate(timeout) + taskkill /T：subprocess.run 超时只杀
             #   直接子进程，若孙进程持有管道会二次阻塞（实测 900s 超时后仍挂着）。
+            _env = dict(os.environ)
+            if str(args.early_solve) == "off":
+                _env["DGTF_EARLY_SOLVE"] = "off"
+            if str(args.layer_scheduler) in ("off", "shadow"):
+                _env["DGTF_LAYER_SCHEDULER"] = "off"
             proc = subprocess.Popen(cmd, cwd=str(ROOT), stdin=subprocess.DEVNULL,
                                     stdout=subprocess.PIPE,
                                     stderr=subprocess.STDOUT,
                                     text=True, encoding="utf-8",
-                                    errors="replace")
+                                    errors="replace", env=_env)
             try:
                 out, _ = proc.communicate(timeout=float(args.timeout))
                 rec.update({"exit": proc.returncode,
