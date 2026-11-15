@@ -34010,6 +34010,8 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
     # ★ 修复：原实现用相对 d 与 md.parent 直接比较、且异常静默 —— 一旦路径相对/绝对混用
     #   或 audit.json 带 BOM，兜底被跳过，产物永久留在 staging（实测 20261115_113545）。
     try:
+        if not isinstance(md, (str, bytes)) and not hasattr(md, "__fspath__"):
+            print("DEBUG save_result: md 类型异常 =", type(md).__name__, repr(md)[:160])
         _md_dir = Path(md).parent
         _audit_f = _md_dir / (Path(md).stem + ".audit.json")
         _audit_pass = False
@@ -34031,7 +34033,9 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                 shutil.copy2(str(_f), str(_dst))
             md = _final_dir / Path(md).name
     except Exception as _e:  # noqa: BLE001
+        import traceback as _tb_dbg
         print("⚠ 兜底发布失败：%s: %s" % (type(_e).__name__, _e))
+        _tb_dbg.print_exc()
     print(f"📁 已保存: {md}")
     return md
 
