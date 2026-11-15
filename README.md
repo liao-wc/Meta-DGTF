@@ -349,3 +349,6 @@ local_model\envs\dgtf_llm_env\Scripts\python.exe -m pip check
 
 
 - 截图快捷键：`Ctrl+Alt+A`（拖拽选区，复制到剪贴板）。
+## 版本与快照索引
+- 当前版本**：V2.4.1（引擎）
+- 状态快照：docs/项目状态快照_20261115.md

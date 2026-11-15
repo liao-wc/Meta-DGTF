@@ -1,6 +1,6 @@
 # docs 索引（2026-11-04 同步）
 
-> 本文件是 docs/ 的**当前入口**；历史轮次文档保留原样，数字以本索引、`docs/项目状态快照_20261104.md`、
+> 本文件是 docs/ 的**当前入口**；历史轮次文档保留原样，数字以本索引、`docs/项目状态快照_20261114.md`、
 > `CHANGELOG.md` 与 `docs/能力与证据矩阵_20261030.md` 为准；`known_boundaries_20261026.md` 为历史快照。
 
 ## 当前必读
@@ -49,7 +49,7 @@
 | `docs/ontology/relation_synthesis_20261105.md` | **关系综合候选**：tentative；不改 ready |
 | `docs/ontology/relation_focus_gate_20261105.md` | **关系聚焦门**：子问题清单不得 ready |
 | `docs/ontology/candidate_vs_answer_conflict_20261105.md` | **候选 vs 答案冲突**：A 类矛盾可识别 |
-| `docs/项目状态快照_20261113.md` | **当前状态快照**：版本、证据、blockers |
+| `docs/项目状态快照_20261114.md` | **当前状态快照**：版本、证据、blockers |
 | `docs/ontology/readout_catalog_20261105.md` | **App 统一读数台**：14 类读数（ontology 固定入列）、读数台「初衷保真」后 Live 区块、带来源 |
 | `docs/ontology/entry_switch_dry_20261105.md` | **入口切换零成本**：descend→ascend 重执行前缀 |
 | `docs/ontology/nested_policy_dry_20261105.md` | **嵌套 policy 零成本**：子帧逐层返回 |
@@ -100,9 +100,9 @@
 | `docs/ontology/traversal_engine_design_v1.md` | **traversal 引擎级调度设计**：pass 序列/依赖/重访/验收；执行未实现 |
 | `docs/ontology/README.md` | **DGTF 本体映射 v0.1**：宪章/符号→工程状态/负能力读数；traversal 与道审仍 pending |
 | `docs/灵魂完成度报告_20261104.md` | **机制完成度与未完成边界**：I0–I6/IntentBench/盲测/claims/门禁/外部盲评 pending |
-| `docs/项目状态快照_20261104.md` | **一页看全**：验收/运行态/成果/边界/复跑命令（最新 **V2.3.1 / App 2.3.4**） |
+| `docs/项目状态快照_20261114.md` | **一页看全**：验收/运行态/成果/边界/复跑命令（最新 **V2.3.1 / App 2.3.4**） |
 | `docs/App能力与功能设计_20261103.md` | **App 能力与功能设计同步**：任务/DSH/发送/读数台/配置边界 |
-| `docs/项目状态快照_20261029.md` | 历史：一页看全（V2.2.19） |
+| `docs/项目状态快照_20261114.md` | 历史：一页看全（V2.2.19） |
 | `docs/四层目标读数审计_20261028.md` | **四层目标逐层回答**：跑了没跑/读数有没有/够不够目标 + 真跑探针 81/81 + 缺陷清单 |
 | `docs/app_chain_20261028.md` | App 本地链路：两段守护/health 读数/本地档预设 |
 | `docs/acceptance_semantics_20261028.md` | 门禁三态语义（PASS/SKIP/FAIL）与历史口径对齐 |
@@ -142,4 +142,5 @@
 | `docs/动态配置总览_20261031.md` | 动态配置/依赖一页总览（层级、profile、预算、门禁） |
 
 
-- 当前状态快照：`docs/项目状态快照_20261108.md`
+- 当前状态快照：`docs/项目状态快照_20261114.md`
+- 状态快照：docs/项目状态快照_20261115.md
