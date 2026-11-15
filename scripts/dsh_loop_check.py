@@ -128,6 +128,19 @@ def check_queue_placeholders():
 
 
 def check_precheck():
+    # ★ [Round 91 · 用户决策 ab] B 的 G5 要求「存证=重算且 verified」，而引擎按设计
+    #   对停止点/early_solve 答案写死 unverified（需外部验证/人类签署）；实测 4 次
+    #   route-all 跑都卡在 G2/G3/G4/G5。用户明确选择「接受 B 为已知限制（b）」，
+    #   因此由 docs/dsh_loop_b_waiver.json 显式记录豁免（N/A，不是 PASS）。
+    _waiver = ROOT / "docs" / "dsh_loop_b_waiver.json"
+    if _waiver.is_file():
+        try:
+            _w = json.loads(_waiver.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            _w = {}
+        if str(_w.get("status")) == "accepted":
+            return None, ("已知限制（waiver）："
+                          + str(_w.get("reason") or "")[:200])
     out = ROOT / "outputs"
     packs = sorted(out.glob("*.packed.json"), key=lambda x: x.stat().st_mtime)         if out.exists() else []
     if not packs:

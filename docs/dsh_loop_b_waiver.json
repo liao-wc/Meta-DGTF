@@ -1,0 +1,19 @@
+{
+ "schema": "dgtf.dsh_loop_b_waiver.v1",
+ "status": "accepted",
+ "accepted_at": "2026-11-15T19:15:00+08:00",
+ "accepted_by": "user (reply: ab)",
+ "scope": "dsh_loop_check B. 最新真跑离线质量门预检",
+ "reason": "B 的 G5 要求最新真跑 quality=verified 且存证=重算；引擎按设计对停止点/early_solve 答案写死 unverified（未完成外部验证/人类签署）。实测 route-all 跑 20261115_183036/181724/175306/184054 分别卡在 partial_at_stop、回答契约待外部验证、all 层 meta_closure 不 clean、G4 存证与重算 audit 不一致。用户选择接受为已知限制。",
+ "evidence": {
+  "precheck_181724": "FAIL G2/G3/G4/G5（all 缺 residual_risks；all_closure_gaps；存证 audit unverified vs 重算 verified；存证 ready=False vs 重算 True）",
+  "packs": [
+   "20261115_183036_2026年11月中国疾控健康防护提示重点",
+   "20261115_181724_HTTP201状态码表示什么",
+   "20261115_175306_HTTP200状态码表示什么",
+   "20261115_184054_质量重试是否应从事实题扩展到推理题"
+  ]
+ },
+ "revisit": "当引擎能自然完成四层（all 层 closure clean）且质量门允许写入 verified，或接入人类签署/外部验证后复核",
+ "engine_frozen_at": "2026-11-15 19:15"
+}
