@@ -1,3 +1,7 @@
+【App 2.11.245（2026-11-15，PATCH · DSH 锁限时）】· 引擎 V2.4.1
+【主题】_ensure_dsh_web_base 用无超时锁，guard/watch 持锁时 bind/执行无限等待。
+【修改】改为 _TimedLock(5s)+缓存/持久化 base 兜底；版本 2.11.245。
+【验证】py_compile 通过；重启后 local_sa_e2e 应恢复。
 【App 2.11.243（2026-11-15，PATCH · async worker 打点）】· 引擎 V2.4.1
 【主题】async 受理后任务未登记、状态长期 running，需确认 worker 是否启动。
 【修改】_agent_local_chat_async_worker 入口写 worker_start 打点；版本 2.11.243。

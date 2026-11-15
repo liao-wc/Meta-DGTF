@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.244"
+APP_VERSION = "2.11.245"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -2820,6 +2820,30 @@ def _dsh_rediscover(limit_rows=40):
     return "", rows
 
 
+class _TimedLock:
+    """带超时的锁上下文：锁忙时立即返回 False，调用方用缓存兜底。"""
+
+    def __init__(self, lock, timeout=5.0):
+        self._lock = lock
+        self._timeout = timeout
+        self._got = False
+
+    def __enter__(self):
+        try:
+            self._got = self._lock.acquire(timeout=self._timeout)
+        except Exception:
+            self._got = False
+        return self._got
+
+    def __exit__(self, *exc):
+        if self._got:
+            try:
+                self._lock.release()
+            except Exception:
+                pass
+        return False
+
+
 def _ensure_dsh_web_base(auto_start=True):
     """发现当前 DSH Web；找不到时按需拉起 GUI，成功即持久化端口。"""
     import os as _os
@@ -2828,7 +2852,21 @@ def _ensure_dsh_web_base(auto_start=True):
     if _DSH_AUTO_LOCK is None:
         import threading as _th
         _DSH_AUTO_LOCK = _th.Lock()
-    with _DSH_AUTO_LOCK:
+    with _TimedLock(_DSH_AUTO_LOCK, 5.0) as _lock_ok:
+        if not _lock_ok:
+            # 锁被 guard/watch 等线程长时间占用：立即用缓存/持久化 base 服务，
+            # 绝不让 DSH 调用方（bind/执行派发）无限等待。
+            _cached = globals().get("_DSH_WEB_BASE_CACHE") or {}
+            if _cached.get("base"):
+                return str(_cached.get("base") or "")
+            try:
+                _url_p = (Path(__file__).resolve().parent.parent
+                          / "dgtf_memory" / "dsh_web_url.txt")
+                if _url_p.is_file():
+                    return _url_p.read_text(encoding="utf-8").strip()
+            except Exception:
+                pass
+            return ""
         _pc = globals().get("_DSH_PROBE_CACHE") or {}
         if _pc.get("t") and _time.time() - float(_pc["t"]) < 10.0:
             return str(_pc.get("base") or "")
