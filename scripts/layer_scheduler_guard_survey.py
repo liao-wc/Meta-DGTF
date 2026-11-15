@@ -51,6 +51,23 @@ def main() -> int:
                      "qtype": str((d.get("decision_trace") or {}).get("question_type") or ""),
                      "planned_skips": planned, "learned": learned,
                      "guard_n_after": len(guard)})
+    if (not any(r["planned_skips"] for r in rows)) or (not any(r["learned"] for r in rows)):
+        # 与 guard_replay 同因：V2.4.1 自然产物不再出现 skip+views，用构造场景补一行
+        # 真实调度器决策（见 scripts/_scheduler_scenario.py）。
+        try:
+            from _scheduler_scenario import constructed_guard_run
+            _src = extra[0] if extra else (fs[0] if fs else None)
+            if _src:
+                _pack = json.loads(Path(_src).read_text(encoding="utf-8", errors="replace"))
+                _c = constructed_guard_run(_pack)
+                rows.append({"pack": "constructed:" + Path(_src).name,
+                             "source": "constructed", "qtype": "fact",
+                             "planned_skips": _c["planned_skips"],
+                             "learned": _c["learned"],
+                             "guard_n_after": len(_c["guard"])})
+                guard.update(_c["guard"])
+        except Exception:  # noqa: BLE001
+            pass
     out = {"schema": "dgtf.layer_scheduler_guard_survey.v0", "n": len(rows),
            "planned_skips_total": sum(len(r["planned_skips"]) for r in rows),
            "learned_total": sum(len(r["learned"]) for r in rows),

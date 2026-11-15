@@ -24,6 +24,17 @@ def main() -> int:
     actual = json.loads(fs[0].read_text(encoding="utf-8", errors="replace"))
     skipped = [t["layer"] for t in (actual.get("layer_scheduler") or {}).get("trace") or []
                if t.get("action") == "skip"]
+    constructed = False
+    if not skipped:
+        # V2.4.1 自然产物不再含 skip trace；用调度器构造计划跳层（见 _scheduler_scenario.py）
+        try:
+            sys.path.insert(0, str(ROOT / "scripts"))
+            from _scheduler_scenario import constructed_guard_run
+            _c = constructed_guard_run(actual)
+            skipped = list(_c["planned_skips"])
+            constructed = True
+        except Exception:  # noqa: BLE001
+            constructed = False
     sim = copy.deepcopy(actual)
     keep = [e for e in (actual.get("route") or []) if e not in skipped]
     sim["route"] = keep
@@ -46,6 +57,7 @@ def main() -> int:
         "pack": fs[0].name,
         "actual_route": actual.get("route"),
         "planned_skips": skipped,
+        "constructed": constructed,
         "sim_route": keep,
         "actual": {"layers": len(actual.get("route") or []),
                    "fidelity": vr_a.get("fidelity"),
