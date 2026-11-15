@@ -33305,15 +33305,15 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                                 f"{r.get('reason','')}\n")
                 if v.get("deferrals"):
                     f.write("\n**延迟债务**（终态）：\n")
-                    for d in v["deferrals"]:
-                        f.write(f"- [{d.get('status','?')}] 子问题{d.get('sub_id')} "
-                                f"{d.get('sub_question','')}：{d.get('reason','')}\n"
-                                f"  回访条件：{d.get('revisit_condition','')}")
-                        if d.get("resolved_at") is not None:
-                            f.write(f"｜止于第 {d['resolved_at']} 层"
-                                    f"（{d.get('resolution_reason','')}）")
-                        if d.get("reopened_from"):
-                            f.write(f"｜← 重新挂账（接 {d['reopened_from']}）")
+                    for _df in v["deferrals"]:
+                        f.write(f"- [{_df.get('status','?')}] 子问题{_df.get('sub_id')} "
+                                f"{_df.get('sub_question','')}：{_df.get('reason','')}\n"
+                                f"  回访条件：{_df.get('revisit_condition','')}")
+                        if _df.get("resolved_at") is not None:
+                            f.write(f"｜止于第 {_df['resolved_at']} 层"
+                                    f"（{_df.get('resolution_reason','')}）")
+                        if _df.get("reopened_from"):
+                            f.write(f"｜← 重新挂账（接 {_df['reopened_from']}）")
                         f.write("\n")
                 if v.get("escalations"):
                     f.write("\n**迁向不可判定（本层提出的）**：\n")
@@ -33607,9 +33607,9 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
                     _sr_dist[_v] = _sr_dist.get(_v, 0) + 1
                 _sr_dist_s = "、".join(
                     f"{k}圈×{v}" for k, v in sorted(_sr_dist.items()))
-                _debt_sids = {d.get("sub_id")
-                              for d in (p.get("deferrals") or [])
-                              if d.get("status") == "deferred"}
+                _debt_sids = {_df.get("sub_id")
+                              for _df in (p.get("deferrals") or [])
+                              if _df.get("status") == "deferred"}
                 _n_with_debt = sum(1 for s2 in _sqs
                                    if s2.get("id") in _debt_sids)
                 _srm_vals = [int(s2.get("_starve_max_seen", 0) or 0)
@@ -33962,6 +33962,8 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
         pass
     # ★ 发布前审计 + 正式发布：staging 通过才出现正式产物
     try:
+        # ★ 防变量遮蔽：本函数内多处 for/解包会复用短名 d，发布前显式复位到 staging 目录
+        d = _stage_dir
         from dgtf_v2.publication import publish_stage_dir as _psd
         _pub = _psd(d, _final_dir, md)
         if _pub.get("published"):

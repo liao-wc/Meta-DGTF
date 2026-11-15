@@ -155,7 +155,9 @@ def check_app_live():
     def _get(path):
         q = "&" if "?" in path else "?"
         req = urllib.request.Request("https://127.0.0.1:8765" + path + q + "t=" + tok)
-        with urllib.request.urlopen(req, timeout=8, context=ctx) as resp:
+        # ★ full=1 是重端点（实测本机 ~17s：会话事件全量投影），8s 会把健康
+        #   的 App 误判为「读取超时」。放宽到 30s，只判存活/结构，不判延迟。
+        with urllib.request.urlopen(req, timeout=30, context=ctx) as resp:
             return json.loads(resp.read().decode("utf-8", "replace"))
 
     h = _get("/api/health")
