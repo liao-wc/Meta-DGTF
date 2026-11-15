@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.239"
+APP_VERSION = "2.11.240"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -4157,12 +4157,13 @@ def _agent_local_bind(payload: dict, allow_main: bool = True) -> dict:
     try:
         # 冷启动时 DSH 建会话可能很慢；异步入口必须尽快返回，失败则回退主会话。
         created = {}
-        for _attempt_bind in range(2):
+        # 异步入口必须尽快返回：建会话只给一次 10s 机会，失败就走主会话回退。
+        for _attempt_bind in range(1):
             try:
                 created = _dsh_current_rpc(
                     "session/create",
                     {"request": _dsh_session_create_request(str(root))[0]},
-                    timeout=30)
+                    timeout=10)
             except Exception:
                 created = {}
             dsh_sid = str((created or {}).get("sessionId") or "")
@@ -4170,7 +4171,7 @@ def _agent_local_bind(payload: dict, allow_main: bool = True) -> dict:
                 break
         dsh_sid = str((created or {}).get("sessionId") or "")
         if dsh_sid:
-            _full = _dsh_make_session_full_access(dsh_sid, timeout=15)
+            _full = _dsh_make_session_full_access(dsh_sid, timeout=5)
             rec = _bridge.bind(local_sid, dsh_sid, "dedicated")
             return {"ok": True, "local_session_id": local_sid,
                     "dsh_session_id": dsh_sid, "created": True,
