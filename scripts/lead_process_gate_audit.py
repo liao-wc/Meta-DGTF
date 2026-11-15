@@ -1,12 +1,17 @@
 # -*- coding: utf-8 -*-
-"""离线过程门审计（零 API）：用已存 pack 统计 process_ledger 阻断来源与豁免占比。
+"""离线过程门审计（零 API）：用已存 pack 统计 process_ledger 达标与审计修复。
 
-用途：
-  · 有多少 fact 跑次因元层张力被豁免（closure_waived）而放行；
-  · 未豁免时到底哪层不达标（layer/why）；
-  · 审计 repaired/unrepaired 分布；
-  · 为「短事实题探针纪律」提供数据依据。
-输出 docs/process_gate_audit_20261025.json。
+⚠ 口径（2026-11-15 修正）
+------------------------
+standard_all 是「四层（0/1/both/all）全部达标」的判据。fact 题按引擎调度通常只跑
+0/1（both/all 不执行），它们的 standard_all 必然为 False、且会产生 empty_product
+审计行——把它们计入四层分母会让批跑越多、比率越低（实测 0.49→0.43），
+也会把「没跑过的层」误记成 unrepaired。
+
+因此本审计按**路由作用域**统计：
+- 四层包（route 含 both/all）：standard_all 比率 + 审计 unrepaired 行；
+- fact-only 包（route 0/1）：用 0/1 层 fact_ok 统计（单独的 fact_ok 指标）。
+输出 docs/process_gate_audit_20261025.json（同时保留 legacy 全局字段供对照）。
 """
 from __future__ import annotations
 
@@ -44,57 +49,86 @@ def main() -> int:
             continue
         views = d.get("views") or {}
         aud = ((views.get("1") or {}).get("decidability_audit") or {})
+        route = [str(x) for x in (d.get("route") or [])]
+        layers = led.get("layers") or {}
+        fact_ok = bool((layers.get("0") or {}).get("fact_ok")
+                       and (layers.get("1") or {}).get("fact_ok"))
         rows.append({
             "file": os.path.basename(f),
             "qtype": dt.get("question_type"),
+            "route": route,
+            "four_layer": ("both" in route or "all" in route),
+            "fact_ok": fact_ok,
             "standard_all": led.get("standard_all"),
             "notes": led.get("notes") or {},
-            "layers_fail": [k for k, v in (led.get("layers") or {}).items()
+            "layers_fail": [k for k, v in layers.items()
                             if not v.get("standard_ok")],
             "audit_bad": int(aud.get("bad") or 0),
             "audit_repaired": sum(1 for r in (aud.get("rows") or [])
                                   if isinstance(r, dict) and r.get("issue")
                                   and str(r.get("after")) != str(r.get("before"))),
         })
-    fact = [r for r in rows if r.get("qtype") == "fact" and "error" not in r]
+
+    good = [r for r in rows if "error" not in r]
+    fact = [r for r in good if r.get("qtype") == "fact"]
+    four = [r for r in good if r.get("four_layer")]
+    fact_only = [r for r in fact if not r.get("four_layer")]
+
+    _four_true = sum(1 for r in four if r.get("standard_all") is True)
+    _fact_ok = sum(1 for r in fact_only if r.get("fact_ok"))
+    _audit_unrepaired = sum(
+        max(0, int(r.get("audit_bad") or 0) - int(r.get("audit_repaired") or 0))
+        for r in four)
+
     summary = {
         "n_packs_with_trace": len(rows),
         "n_fact": len(fact),
+        # —— 作用域内的正式指标（门禁使用）——
+        "n_four_layer": len(four),
+        "four_layer_standard_true": _four_true,
+        "four_layer_standard_ratio": round(_four_true / len(four), 3) if four else 0.0,
+        "four_layer_audit_unrepaired_rows": _audit_unrepaired,
+        "n_fact_only": len(fact_only),
+        "fact_only_ok": _fact_ok,
+        "fact_only_ok_ratio": round(_fact_ok / len(fact_only), 3) if fact_only else 0.0,
+        # —— legacy 全局字段（仅对照，不再作为门禁判据）——
         "all_standard_true": sum(1 for r in fact
                                  if r.get("standard_all") is True),
+        "audit_repaired_rows": sum(r.get("audit_repaired") or 0 for r in fact),
+        "audit_unrepaired_rows": sum(
+            max(0, int(r.get("audit_bad") or 0) - int(r.get("audit_repaired") or 0))
+            for r in fact),
         "waived_runs": sum(1 for r in fact
                            if (r.get("notes") or {}).get("closure_waived")),
-        "waived_unsettled": dict(Counter(
-            int((r.get("notes") or {}).get("closure_unsettled") or 0)
-            for r in fact if (r.get("notes") or {}).get("closure_waived"))),
         "fact_fail_layers": dict(Counter(
             l for r in fact if r.get("standard_all") is not True
             for l in (r.get("layers_fail") or []))),
-        "audit_repaired_rows": sum(r.get("audit_repaired") or 0 for r in fact),
-        "audit_unrepaired_rows": sum(max(0, int(r.get("audit_bad") or 0)
-                                         - int(r.get("audit_repaired") or 0))
-                                     for r in fact),
         "rows": rows,
     }
     OUT.write_text(json.dumps(summary, ensure_ascii=False, indent=1),
                    encoding="utf-8")
     print("packs with trace:", summary["n_packs_with_trace"],
           "| fact:", summary["n_fact"])
-    print("fact standard_all True:", summary["all_standard_true"],
-          "| waived runs:", summary["waived_runs"],
-          "| waived unsettled:", summary["waived_unsettled"])
-    print("fact fail layers:", summary["fact_fail_layers"])
-    print("audit repaired/unrepaired rows:",
-          summary["audit_repaired_rows"], "/",
-          summary["audit_unrepaired_rows"])
+    print("four-layer packs:", summary["n_four_layer"],
+          "standard_all True:", summary["four_layer_standard_true"],
+          "ratio:", summary["four_layer_standard_ratio"],
+          "| audit unrepaired:", summary["four_layer_audit_unrepaired_rows"])
+    print("fact-only packs:", summary["n_fact_only"],
+          "fact_ok:", summary["fact_only_ok"],
+          "ratio:", summary["fact_only_ok_ratio"])
+    print("legacy: all_standard_true", summary["all_standard_true"],
+          "audit_unrepaired", summary["audit_unrepaired_rows"])
     print("→", OUT)
-    # ★ [Round 70] 过程门护栏：未修复行必须为 0；standard 比例不降
-    _ratio = (summary["all_standard_true"] / summary["n_fact"]
-              if summary["n_fact"] else 0.0)
+    # ★ 过程门护栏（按路由作用域）：四层 standard 比率、四层审计未修复行、
+    #   fact-only 的 0/1 层 fact_ok 覆盖率、 waived 上限。
     _checks = [
         ("fact packs >= 80", summary["n_fact"] >= 80),
-        ("audit unrepaired == 0", summary["audit_unrepaired_rows"] == 0),
-        ("standard_all ratio >= 0.75", _ratio >= 0.75),
+        ("four-layer standard_all ratio >= 0.75",
+         summary["four_layer_standard_ratio"] >= 0.75),
+        ("four-layer audit unrepaired == 0",
+         summary["four_layer_audit_unrepaired_rows"] == 0),
+        ("fact-only fact_ok ratio >= 0.95",
+         summary["fact_only_ok_ratio"] >= 0.95),
         ("waived runs <= 12", int(summary["waived_runs"]) <= 12),
     ]
     for _n, _ok in _checks:
