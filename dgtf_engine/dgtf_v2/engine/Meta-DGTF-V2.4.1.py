@@ -34007,22 +34007,31 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
     except Exception:  # noqa: BLE001
         pass
     # 兜底发布：Windows 文件锁/旧进程会让 move 静默失败。
+    # ★ 修复：原实现用相对 d 与 md.parent 直接比较、且异常静默 —— 一旦路径相对/绝对混用
+    #   或 audit.json 带 BOM，兜底被跳过，产物永久留在 staging（实测 20261115_113545）。
     try:
-        _audit_f = d / (md.stem + ".audit.json")
-        _audit_pass = (_audit_f.is_file() and
-                       json.loads(_audit_f.read_text(encoding="utf-8")).get("status") == "pass")
-        if _audit_pass and md.parent == d:
+        _md_dir = Path(md).parent
+        _audit_f = _md_dir / (Path(md).stem + ".audit.json")
+        _audit_pass = False
+        if _audit_f.is_file():
+            try:
+                _audit_pass = (json.loads(_audit_f.read_text(encoding="utf-8-sig"))
+                               .get("status") == "pass")
+            except Exception:  # noqa: BLE001
+                _audit_pass = False
+        _in_stage = (Path(_md_dir).resolve() == Path(d).resolve())
+        if _audit_pass and _in_stage:
             _final_dir.mkdir(parents=True, exist_ok=True)
-            for _f in list(d.iterdir()):
+            for _f in list(Path(_md_dir).iterdir()):
                 if not _f.is_file():
                     continue
                 _dst = _final_dir / _f.name
                 if _dst.exists():
                     _dst = _final_dir / (_f.stem + ".dup" + _f.suffix)
                 shutil.copy2(str(_f), str(_dst))
-            md = _final_dir / md.name
-    except Exception:  # noqa: BLE001
-        pass
+            md = _final_dir / Path(md).name
+    except Exception as _e:  # noqa: BLE001
+        print("⚠ 兜底发布失败：%s: %s" % (type(_e).__name__, _e))
     print(f"📁 已保存: {md}")
     return md
 
