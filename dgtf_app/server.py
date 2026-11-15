@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.245"
+APP_VERSION = "2.11.246"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -7269,9 +7269,9 @@ def _super_agent_unified_recover(payload: dict = None) -> dict:
         _deadline = _time.time() + 90
         while _time.time() < _deadline:
             _time.sleep(2.0)
+            # 按 task 匹配（合成恢复记录没有 ticket_id，带 ticket 会永远匹配不到）。
             _ls = _agent_local_chat_status(
-                local_sid, ticket_id=str(latest.get("id") or ""),
-                task=str(latest.get("task") or ""))
+                local_sid, task=str(latest.get("task") or ""))
             _entry = _ls.get("entry") or {}
             _st = str(_ls.get("status") or "")
             if _entry.get("final") and _st in ("done", "error", "timeout", "interrupted", "canceled"):
