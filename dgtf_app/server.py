@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.241"
+APP_VERSION = "2.11.242"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -4916,11 +4916,42 @@ def _agent_local_chat_async(payload: dict) -> dict:
                  "auto_executor": "worktree"}
     else:
         _acl_trace("before_bind", sid=local_sid)
-        bound = _agent_local_bind({"local_session_id": local_sid},
-                                  allow_main=False)
+        # bind 内部会走 DSH RPC（可能被 _DSH_AUTO_LOCK 长时间占住，无超时），
+        # 这里整体加 12s 上限；超时则回退到主会话（读 app_state，不再打 DSH）。
+        import threading as _th_bind
+        _bind_box = {}
+
+        def _bind_worker():
+            try:
+                _bind_box["v"] = _agent_local_bind(
+                    {"local_session_id": local_sid}, allow_main=False)
+            except Exception as _exc_b:  # noqa: BLE001
+                _bind_box["e"] = str(_exc_b)[:120]
+
+        _bind_th = _th_bind.Thread(target=_bind_worker, daemon=True,
+                                   name="sa-bind")
+        _bind_th.start()
+        _bind_th.join(12.0)
+        if _bind_th.is_alive():
+            _main_sid_b = ""
+            try:
+                _st_b = _app_state_ensure() or {}
+                _main_sid_b = str(_st_b.get("main_session_id") or "")
+            except Exception:
+                _main_sid_b = ""
+            bound = ({"ok": True, "local_session_id": local_sid,
+                      "dsh_session_id": _main_sid_b, "created": False,
+                      "auto_executor": "main"}
+                     if _main_sid_b else
+                     {"ok": False, "error": "bind_timeout"})
+        elif _bind_box.get("e") and not _bind_box.get("v"):
+            bound = {"ok": False, "error": "bind_error"}
+        else:
+            bound = _bind_box.get("v") or {"ok": False, "error": "bind_empty"}
         _acl_trace("after_bind", sid=local_sid,
-                   dsh=str(bound.get("dsh_session_id") or ""),
-                   created=bool(bound.get("created")))
+                   dsh=str((bound or {}).get("dsh_session_id") or ""),
+                   created=bool((bound or {}).get("created")),
+                   error=str((bound or {}).get("error") or ""))
     local_sid = str(bound.get("local_session_id") or local_sid)
     dsh_sid = str(bound.get("dsh_session_id") or "")
     try:

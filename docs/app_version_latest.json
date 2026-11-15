@@ -1,55 +1,55 @@
 {
  "ok": true,
- "version": "2.11.241",
+ "version": "2.11.242",
  "cache_tags": [
-  "2.11.240-cadf0"
+  "2.11.241-cadf0"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.11.240"
+   "detail": "2.11.241"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.11.240-cadf0']"
+   "detail": "['2.11.241-cadf0']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.11.240"
+   "detail": "2.11.241"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.11.240"
+   "detail": "2.11.241"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.11.240"
+   "detail": "2.11.241"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.11.240"
+   "detail": "2.11.241"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.11.240"
+   "detail": "2.11.241"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.11.240"
+   "detail": "2.11.241"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.11.240"
+   "detail": "2.11.241"
   }
  ],
- "cache_tag": "2.11.241-a"
+ "cache_tag": "2.11.242-a"
 }

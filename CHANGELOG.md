@@ -1,3 +1,7 @@
+【App 2.11.242（2026-11-15，PATCH · bind 12s 上限）】· 引擎 V2.4.1
+【主题】trace 证实 /api/agent/local/chat/async 卡在 _agent_local_bind（DSH RPC 被锁长时间占用，无超时）。
+【修改】bind 整体线程化 + 12s 上限，超时回退主会话（读 app_state，不打 DSH）；版本 2.11.242。
+【验证】py_compile 通过；重启后 async 探针应 <15s 返回。
 【App 2.11.241（2026-11-15，PATCH · async 入口打点）】· 引擎 V2.4.1
 【主题】/api/agent/local/chat/async 在冷会话下 90s+ 超时，需定位具体阻塞点。
 【修改】入口增加 before_bind/after_bind/before_lease/after_lease 打点（写 local_submit_trace.log）；版本 2.11.241。
