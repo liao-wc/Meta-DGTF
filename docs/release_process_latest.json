@@ -1,14 +1,14 @@
 {
  "schema": "dgtf.release_process.v1",
- "ts": 1794132724.0332026,
- "iso": "2026-11-08T18:12:04",
+ "ts": 1794743989.4841826,
+ "iso": "2026-11-15T19:59:49",
  "engine": "dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py",
  "engine_version": "2.4.1",
- "app_version": "2.4.1",
+ "app_version": "2.11.247",
  "pre_tag": true,
  "post_tag": false,
- "passed": 24,
- "failed": 9,
+ "passed": 30,
+ "failed": 1,
  "na": 3,
  "checks": [
   {
@@ -79,47 +79,47 @@
   {
    "name": "状态快照含本版",
    "status": "PASS",
-   "detail": "项目状态快照_20261108.md"
+   "detail": "项目状态快照_20261115.md"
   },
   {
    "name": "App 版本一致性",
    "status": "PASS",
-   "detail": "App 2.4.1"
+   "detail": "App 2.11.247"
   },
   {
-   "name": "fast_gate 证据新鲜",
-   "status": "FAIL",
-   "detail": "过旧（93.6h > 24h）：docs/fast_gate_latest.json"
+   "name": "fast_gate 证据新鲜且全绿",
+   "status": "PASS",
+   "detail": "2026-11-15T19:52:59"
   },
   {
-   "name": "v2_tests 证据新鲜",
-   "status": "FAIL",
-   "detail": "过旧（97.8h > 24h）：docs/v2_tests_latest.json"
+   "name": "v2_tests 证据新鲜且全绿",
+   "status": "PASS",
+   "detail": "2026-11-15T19:58:44"
   },
   {
-   "name": "app_selftest 证据新鲜",
-   "status": "FAIL",
-   "detail": "过旧（78.8h > 24h）：docs/app_selftest_latest.json"
+   "name": "app_selftest 证据新鲜且全绿",
+   "status": "PASS",
+   "detail": "2026-11-15T19:50:14"
   },
   {
-   "name": "acceptance 证据新鲜",
-   "status": "FAIL",
-   "detail": "过旧（97.5h > 24h）：docs/acceptance_latest.json"
+   "name": "acceptance 证据新鲜且全绿",
+   "status": "PASS",
+   "detail": "2026-11-15T19:59:44"
   },
   {
    "name": "fast_gate 引擎版本",
-   "status": "FAIL",
-   "detail": "'2.3.1' != '2.4.1'"
+   "status": "PASS",
+   "detail": "2.4.1"
   },
   {
    "name": "证据时序（不早于当前引擎构件）",
    "status": "FAIL",
-   "detail": "V2:早 351775s；fast_gate:早 336504s；acceptance:早 350714s；app_selftest:早 283495s；probe:早 352609s"
+   "detail": "probe:早 10794s"
   },
   {
    "name": "四层初衷保真门禁证据",
    "status": "PASS",
-   "detail": "2026-11-08 18:09:50"
+   "detail": "2026-11-15 12:33:39"
   },
   {
    "name": "README ↔ v2_tests 数字",
@@ -143,13 +143,13 @@
   },
   {
    "name": "四层 probe 全绿且版本对齐",
-   "status": "FAIL",
-   "detail": "pass=82 fail=0 engine=V2.3.1"
+   "status": "PASS",
+   "detail": "pass=66 fail=0 engine=V2.4.1"
   },
   {
    "name": "git 标签可读",
    "status": "PASS",
-   "detail": "339 个标签"
+   "detail": "495 个标签"
   },
   {
    "name": "V2.4.1",
@@ -162,7 +162,7 @@
    "detail": "pre-tag 模式：尚未打（commit 后 --post-tag 复核）"
   },
   {
-   "name": "app-V2.4.1",
+   "name": "app-V2.11.247",
    "status": "N/A",
    "detail": "pre-tag 模式：App 标签待复核"
   },
@@ -179,17 +179,7 @@
   {
    "name": "dsh_loop_check PASS 项",
    "status": "PASS",
-   "detail": "4 项"
-  },
-  {
-   "name": "dsh_loop_check B.  最新真跑离线质量门预检  run_20261107_124",
-   "status": "FAIL",
-   "detail": "[FAIL] B.  最新真跑离线质量门预检  run_20261107_124712_24616_38b3968d_强追溯验证.packed.json ⇒   - G5 质量门 quality：answer_quality=unverified（要求 verified）"
-  },
-  {
-   "name": "dsh_loop_check E.  最新真跑联网/工具调用遥测  最新 run_2026110",
-   "status": "FAIL",
-   "detail": "[FAIL] E.  最新真跑联网/工具调用遥测  最新 run_20261107_124712_24616_38b3968d_强追溯验证.packed.json ⇒ web_enabled=False tools=0 search=0 fetch=0；窗口 8 份中有联网活动 0 份；flags=3 条"
+   "detail": "5 项"
   }
  ],
  "ok": false

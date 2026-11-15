@@ -32,6 +32,12 @@
    "ok": true
   },
   {
+   "file": "fact_corpus_report_latest.json",
+   "expected": "fact",
+   "actual": "fact",
+   "ok": true
+  },
+  {
    "file": "project_context_ab_20261029.json",
    "expected": "project",
    "actual": "project",
@@ -71,6 +77,6 @@
  "static_violations": [],
  "date_violations": [],
  "violations": [],
- "n": 11,
+ "n": 12,
  "n_bad": 0
 }

@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.acceptance.v1",
- "ts": 1794726991.1988847,
- "iso": "2026-11-15T15:16:31",
+ "ts": 1794743984.6578171,
+ "iso": "2026-11-15T19:59:44",
  "with_service": false,
  "skip_service": true,
  "require_all": false,
@@ -12,61 +12,61 @@
   {
    "name": "fast_gate",
    "status": "PASS",
-   "sec": 35.5,
+   "sec": 34.9,
    "reason": ""
   },
   {
    "name": "guard_fix_selftest",
    "status": "PASS",
-   "sec": 1.5,
+   "sec": 1.4,
    "reason": ""
   },
   {
    "name": "fresh_selftest",
    "status": "PASS",
-   "sec": 0.8,
+   "sec": 0.7,
    "reason": ""
   },
   {
    "name": "v2_tests",
    "status": "PASS",
-   "sec": 224.8,
+   "sec": 342.8,
    "reason": ""
   },
   {
    "name": "replay_guard",
    "status": "PASS",
-   "sec": 1.6,
+   "sec": 2.0,
    "reason": ""
   },
   {
    "name": "process_gate_guard",
    "status": "PASS",
-   "sec": 1.4,
+   "sec": 1.5,
    "reason": ""
   },
   {
    "name": "app_plan_matrix",
    "status": "PASS",
-   "sec": 0.5,
+   "sec": 0.6,
    "reason": ""
   },
   {
    "name": "app_dual_judge_guard",
    "status": "PASS",
-   "sec": 0.5,
+   "sec": 0.8,
    "reason": ""
   },
   {
    "name": "compare_eval_selftest",
    "status": "PASS",
-   "sec": 0.5,
+   "sec": 0.9,
    "reason": ""
   },
   {
    "name": "train_guard",
    "status": "PASS",
-   "sec": 24.1,
+   "sec": 23.1,
    "reason": ""
   },
   {
@@ -96,7 +96,7 @@
   {
    "name": "probe_cover_wide",
    "status": "PASS",
-   "sec": 2.9,
+   "sec": 3.0,
    "reason": ""
   },
   {
@@ -114,7 +114,7 @@
   {
    "name": "fx_anchor_replay",
    "status": "SKIP",
-   "sec": 0.2,
+   "sec": 0.1,
    "reason": "[SKIP 标记] SKIP: 找不到外汇题 packed（历史包缺失）"
   },
   {
@@ -126,7 +126,7 @@
   {
    "name": "openai_shim",
    "status": "PASS",
-   "sec": 1.4,
+   "sec": 1.0,
    "reason": ""
   },
   {
@@ -144,13 +144,13 @@
   {
    "name": "mem_reclaim",
    "status": "PASS",
-   "sec": 11.0,
+   "sec": 10.7,
    "reason": ""
   },
   {
    "name": "max_new_cap",
    "status": "PASS",
-   "sec": 1.4,
+   "sec": 1.5,
    "reason": ""
   },
   {
@@ -162,13 +162,13 @@
   {
    "name": "dynamic_opt",
    "status": "PASS",
-   "sec": 10.0,
+   "sec": 9.7,
    "reason": ""
   },
   {
    "name": "fused_optimal",
    "status": "PASS",
-   "sec": 2.8,
+   "sec": 2.6,
    "reason": ""
   },
   {

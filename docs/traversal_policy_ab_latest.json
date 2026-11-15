@@ -29,10 +29,10 @@
    "tension_kept": 0,
    "integration": "closure_candidate",
    "generativity": {
-    "new_probes": 1,
-    "new_threads": 0,
-    "meta_notes": 3,
-    "events_total": 4,
+    "new_probes": 6,
+    "new_threads": 12,
+    "meta_notes": 7,
+    "events_total": 25,
     "note": "只记生成事件数量，不声称“创造性分数”"
    },
    "falsifiability": false
@@ -65,9 +65,9 @@
    "integration": "closure_candidate",
    "generativity": {
     "new_probes": 5,
-    "new_threads": 0,
-    "meta_notes": 0,
-    "events_total": 5,
+    "new_threads": 5,
+    "meta_notes": 8,
+    "events_total": 18,
     "note": "只记生成事件数量，不声称“创造性分数”"
    },
    "falsifiability": false
@@ -101,15 +101,15 @@
     "unclassified_zero"
    ],
    "tension_kept": 0,
-   "integration": "reconstruction",
+   "integration": "closure_candidate",
    "generativity": {
-    "new_probes": 5,
-    "new_threads": 2,
-    "meta_notes": 4,
-    "events_total": 11,
+    "new_probes": 1,
+    "new_threads": 0,
+    "meta_notes": 0,
+    "events_total": 1,
     "note": "只记生成事件数量，不声称“创造性分数”"
    },
-   "falsifiability": true
+   "falsifiability": false
   }
  ],
  "note": "不同问题上的过程读数对比；不是同题质量 A/B，不能证明优劣"

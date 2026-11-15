@@ -1,14 +1,14 @@
 {
  "ok": true,
- "started": 1794575166.8577404,
- "elapsed_s": 946.9,
+ "started": 1794709024.4614022,
+ "elapsed_s": 94.5,
  "suites": [
   {
-   "name": "unified_control",
+   "name": "restart_recovery",
    "ok": true,
-   "elapsed_s": 946.9,
+   "elapsed_s": 94.4,
    "returncode": 0,
-   "tail": "{\n \"ok\": true,\n \"app_action\": {\n  \"kind\": \"app_action\",\n  \"status\": \"done\",\n  \"target\": \"view-agent-config\"\n },\n \"local\": {\n  \"start_kind\": \"local\",\n  \"status\": \"done\",\n  \"final\": \"统一总控验收通过\",\n  \"local_session_id\": \"super-agent-main\"\n },\n \"team\": {\n  \"start_kind\": \"team\",\n  \"queue_id\": \"dshq-71d340a2aa66\",\n  \"status\": \"done\",\n  \"final\": \"Super Agent 统一输出：\\n统一团队验收通过\\n\\n（汇总来源：子1 / 子2 / 子3）\",\n  \"components\": {\n   \"app\": true,\n   \"dsh\": true,\n   \"children\": 12,\n   \"local_model\": true,\n   \"dgtf\": true,\n   \"app_supervisor\": true\n  },\n  \"four_party\": true\n },\n \"heal\": {\n  \"ok\": true,\n  \"actions\": [\n   \"children_state\",\n   \"dsh\",\n   \"dsh_health\"\n  ],\n  \"components\": {\n   \"app\": true,\n   \"dsh\": true,\n   \"children\": 12,\n   \"local_model\": true,\n   \"dgtf\": true,\n   \"app_supervisor\": true\n  }\n },\n \"stream_recovery\": {\n  \"session_id\": \"session-338078ef-3ab0-417e-af45-ab9920ca2cc4\",\n  \"ok\": true,\n  \"accepted\": true\n },\n \"recovery\": {\n  \"needs_recovery_before\": true,\n  \"recover_ok\": true,\n  \"status\": \"done\",\n  \"final\": \"统一自愈验收通过\",\n  \"dsh_session_id\": \"session-24bdb19f-a83f-4fec-a0fe-14df5d7e3b39\",\n  \"recoveries\": 1\n }\n}\n",
+   "tail": "{\n \"ok\": true,\n \"before\": {\n  \"status\": \"running\",\n  \"needs_recovery\": null\n },\n \"recover\": {\n  \"ok\": true,\n  \"recovered\": \"local\",\n  \"error\": null\n },\n \"after\": {\n  \"status\": \"done\",\n  \"final\": \"重启恢复验收通过\",\n  \"dsh_session_id\": \"session-e6ced41b-015d-4030-bbd2-8328b148b2d3\",\n  \"recoveries\": 1\n }\n}\n",
    "attempts": 2
   }
  ]

@@ -4,13 +4,13 @@
  "today_gaps_cleared": 0,
  "today_numeric_before": 0,
  "today_numeric_after": 0,
- "n_fact_replayed": 35,
+ "n_fact_replayed": 40,
  "n_numeric": 6,
- "answered_now": 28,
+ "answered_now": 32,
  "gaps_cleared": 0,
  "numeric_answer_before": 3,
  "numeric_answer_after": 3,
- "official_now": 34,
+ "official_now": 39,
  "rows": [
   {
    "file": "20261027_061718_HTTP201状态码表示什么.packed.json",
@@ -1127,11 +1127,178 @@
    "stored_answer_numeric": false,
    "new_answer_numeric": false,
    "gaps_cleared": false
+  },
+  {
+   "file": "20261115_162913_HTTP200状态码表示什么.packed.json",
+   "question": "HTTP 200 状态码表示什么？",
+   "sparse": false,
+   "stored_status": "answered",
+   "stored_gaps": [],
+   "stored_official": [
+    "E1",
+    "E2",
+    "E3",
+    "E8",
+    "E9",
+    "E15",
+    "E25",
+    "E27"
+   ],
+   "stored_answer": "HTTP 响应状态码 ... 成功响应 - 200 OK 请求成功",
+   "new_status": "answered",
+   "new_gaps": [],
+   "new_official": [
+    "E1",
+    "E2",
+    "E3",
+    "E8",
+    "E9",
+    "E15",
+    "E25",
+    "E27"
+   ],
+   "new_answer": "HTTP 响应状态码 ... 成功响应 - 200 OK 请求成功",
+   "new_display": "HTTP 响应状态码 ... 成功响应 - 200 OK 请求成功",
+   "numeric_q": false,
+   "stored_answer_numeric": false,
+   "new_answer_numeric": false,
+   "gaps_cleared": false
+  },
+  {
+   "file": "20261115_171328_HTTP200状态码表示什么.packed.json",
+   "question": "HTTP 200 状态码表示什么？",
+   "sparse": false,
+   "stored_status": "answered",
+   "stored_gaps": [],
+   "stored_official": [
+    "E1",
+    "E2",
+    "E3",
+    "E8",
+    "E9",
+    "E15"
+   ],
+   "stored_answer": "HTTP 响应状态码 ... 成功响应 - 200 OK 请求成功",
+   "new_status": "answered",
+   "new_gaps": [],
+   "new_official": [
+    "E1",
+    "E2",
+    "E3",
+    "E8",
+    "E9",
+    "E15"
+   ],
+   "new_answer": "HTTP 响应状态码 ... 成功响应 - 200 OK 请求成功",
+   "new_display": "HTTP 响应状态码 ... 成功响应 - 200 OK 请求成功",
+   "numeric_q": false,
+   "stored_answer_numeric": false,
+   "new_answer_numeric": false,
+   "gaps_cleared": false
+  },
+  {
+   "file": "20261115_175306_HTTP200状态码表示什么.packed.json",
+   "question": "HTTP 200 状态码表示什么？",
+   "sparse": false,
+   "stored_status": "answered",
+   "stored_gaps": [],
+   "stored_official": [
+    "E1",
+    "E2",
+    "E3",
+    "E8",
+    "E9",
+    "E15",
+    "E41"
+   ],
+   "stored_answer": "HTTP 响应状态码 ... 成功响应 - 200 OK 请求成功",
+   "new_status": "answered",
+   "new_gaps": [],
+   "new_official": [
+    "E1",
+    "E2",
+    "E3",
+    "E8",
+    "E9",
+    "E15",
+    "E41"
+   ],
+   "new_answer": "HTTP 响应状态码 ... 成功响应 - 200 OK 请求成功",
+   "new_display": "HTTP 响应状态码 ... 成功响应 - 200 OK 请求成功",
+   "numeric_q": false,
+   "stored_answer_numeric": false,
+   "new_answer_numeric": false,
+   "gaps_cleared": false
+  },
+  {
+   "file": "20261115_181724_HTTP201状态码表示什么.packed.json",
+   "question": "HTTP 201 状态码表示什么？",
+   "sparse": false,
+   "stored_status": "answered",
+   "stored_gaps": [],
+   "stored_official": [
+    "E1",
+    "E2",
+    "E3",
+    "E10",
+    "E13",
+    "E23",
+    "E46"
+   ],
+   "stored_answer": "201 Created HTTP201 Created 成功回應狀態碼表示 HTTP 請求成功並導致資源的建立",
+   "new_status": "answered",
+   "new_gaps": [],
+   "new_official": [
+    "E1",
+    "E2",
+    "E3",
+    "E10",
+    "E13",
+    "E23",
+    "E46",
+    "E55"
+   ],
+   "new_answer": "201 Created HTTP201 Created 成功回應狀態碼表示 HTTP 請求成功並導致資源的建立",
+   "new_display": "201 Created HTTP201 Created 成功回應狀態碼表示 HTTP 請求成功並導致資源的建立",
+   "numeric_q": false,
+   "stored_answer_numeric": false,
+   "new_answer_numeric": false,
+   "gaps_cleared": false
+  },
+  {
+   "file": "20261115_183036_2026年11月中国疾控健康防护提示重点.packed.json",
+   "question": "2026年11月中国疾控健康防护提示重点关注哪些疾病？",
+   "sparse": false,
+   "stored_status": "unknown",
+   "stored_gaps": [
+    "uncovered:2026年11月中国疾控健康防护提示重点关注",
+    "insufficient_evidence"
+   ],
+   "stored_official": [
+    "E1",
+    "E2"
+   ],
+   "stored_answer": "",
+   "new_status": "unknown",
+   "new_gaps": [
+    "uncovered:2026年11月中国疾控健康防护提示重点关注",
+    "insufficient_evidence"
+   ],
+   "new_official": [
+    "E1",
+    "E2"
+   ],
+   "new_answer": "",
+   "new_display": "",
+   "numeric_q": false,
+   "stored_answer_numeric": false,
+   "new_answer_numeric": false,
+   "gaps_cleared": false
   }
  ],
  "answered_ratio": 0.8,
- "official_ratio": 0.971,
- "gap_bearing": 10,
+ "official_ratio": 0.975,
+ "gap_bearing": 11,
  "gap_regressions": [],
  "thresholds": {
   "n_fact_replayed_min": 30,

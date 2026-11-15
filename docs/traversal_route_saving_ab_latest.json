@@ -2,23 +2,23 @@
  "schema": "dgtf.traversal_route_saving_ab.v0",
  "question": "如何理解创造与秩序的关系？",
  "suggested_policy": "ascend",
- "suggested_tokens": 86830,
+ "suggested_tokens": 128145,
  "full_policy": "dialectic",
- "full_tokens": 216906,
- "token_saving_ratio": 0.6,
+ "full_tokens": 886529,
+ "token_saving_ratio": 0.855,
  "quality_comparable": false,
  "process_diff": {
   "integration": [
    "closure_candidate",
-   "reconstruction"
+   "closure_candidate"
   ],
   "generativity": [
-   7,
-   11
+   15,
+   21
   ],
   "falsifiability": [
    false,
-   true
+   false
   ]
  },
  "verdict": "省成本成立；质量不降未证；过程读数不同",

@@ -1,25 +1,38 @@
 {
  "schema": "dgtf.layer_scheduler_guard_replay.v0",
- "pack": "20261104_190523_水的沸点是多少.packed.json",
+ "pack": "20261115_121717_状态机是否在各模式生效请给出一句结论.packed.json",
+ "constructed": true,
  "before": {
   "planned_skips": [
-   "both"
+   "both",
+   "all"
   ],
   "learned": {
    "both": [
-    "threads=2",
-    "duel_suspensions=3",
-    "candidates=15",
-    "amps=1"
+    "threads=3",
+    "duel_suspensions=6",
+    "adjudications=2",
+    "candidates=44",
+    "amps=9"
+   ],
+   "all": [
+    "threads=5",
+    "actions=3",
+    "residual_risks=5",
+    "not_do=2",
+    "candidates=28",
+    "amps=5",
+    "decision"
    ]
   }
  },
  "after": {
   "planned_skips": [],
   "guard": {
-   "fact:both": "threads=2,duel_suspensions=3,candidates=15,amps=1"
+   "fact:both": "threads=3,duel_suspensions=6,adjudications=2,candidates=44,amps=9",
+   "fact:all": "threads=5,actions=3,residual_risks=5,not_do=2,candidates=28,amps=5,decision"
   }
  },
- "learned_n": 1,
+ "learned_n": 2,
  "note": "relaxed 是实验开关，不是生产默认"
 }

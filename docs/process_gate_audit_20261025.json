@@ -1,23 +1,37 @@
 {
- "n_packs_with_trace": 178,
- "n_fact": 95,
- "all_standard_true": 46,
+ "n_packs_with_trace": 197,
+ "n_fixture_packs": 48,
+ "n_fact": 113,
+ "n_four_layer": 103,
+ "four_layer_standard_true": 82,
+ "four_layer_standard_ratio": 0.796,
+ "four_layer_audit_unrepaired_rows": 0,
+ "n_fact_only": 42,
+ "fact_only_ok": 42,
+ "fact_only_ok_ratio": 1.0,
+ "all_standard_true": 49,
+ "audit_repaired_rows": 42,
+ "audit_unrepaired_rows": 40,
  "waived_runs": 3,
- "waived_unsettled": {
-  "1": 3
- },
  "fact_fail_layers": {
-  "all": 49,
-  "1": 41,
-  "both": 47,
-  "0": 39
+  "all": 64,
+  "1": 45,
+  "both": 62,
+  "0": 47
  },
- "audit_repaired_rows": 31,
- "audit_unrepaired_rows": 38,
  "rows": [
   {
    "file": "20261027_061718_HTTP201状态码表示什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {
     "closure_waived": true,
@@ -30,6 +44,15 @@
   {
    "file": "20261027_082757_HTTP304状态码表示什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -39,6 +62,15 @@
   {
    "file": "20261027_084237_HTTP301状态码表示什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -48,6 +80,15 @@
   {
    "file": "20261027_084903_HTTP302状态码表示什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -57,6 +98,15 @@
   {
    "file": "20261027_094951_HTTP403状态码表示什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -66,6 +116,15 @@
   {
    "file": "20261027_095519_HTTP401状态码表示什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -75,6 +134,15 @@
   {
    "file": "20261027_100121_HTTP402状态码表示什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -84,6 +152,15 @@
   {
    "file": "20261027_103347_HTTP206状态码表示什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -93,6 +170,15 @@
   {
    "file": "20261027_105538_HTTP409状态码表示什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -102,6 +188,15 @@
   {
    "file": "20261027_124913_HTTP429状态码表示什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {
     "closure_waived": true,
@@ -114,6 +209,15 @@
   {
    "file": "20261027_130623_HTTP503状态码表示什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -123,6 +227,15 @@
   {
    "file": "20261027_131511_HTTP504状态码表示什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -132,6 +245,15 @@
   {
    "file": "20261027_132316_HTTP507状态码表示什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -141,6 +263,15 @@
   {
    "file": "20261027_133142_HTTP508状态码表示什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -150,6 +281,15 @@
   {
    "file": "20261027_133844_HTTP511状态码表示什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -159,6 +299,15 @@
   {
    "file": "20261027_140812_HTTP451状态码表示什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -168,6 +317,15 @@
   {
    "file": "20261027_185553_HTTP418状态码表示什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -177,6 +335,15 @@
   {
    "file": "20261027_190218_HTTP422状态码表示什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -186,6 +353,15 @@
   {
    "file": "20261027_191328_HTTP421状态码表示什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -195,6 +371,15 @@
   {
    "file": "20261027_194614_HTTP425状态码表示什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {
     "closure_waived": true,
@@ -207,6 +392,15 @@
   {
    "file": "20261027_203744_HTTP426状态码表示什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -216,6 +410,15 @@
   {
    "file": "20261027_210635_HTTP428状态码表示什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -227,6 +430,15 @@
   {
    "file": "20261027_212315_HTTP431状态码表示什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -236,6 +448,12 @@
   {
    "file": "20261029_113915_极端天气为什么越来越频繁.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "1"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -249,6 +467,12 @@
   {
    "file": "20261030_033138_HTTP404状态码表示什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -262,6 +486,15 @@
   {
    "file": "20261030_192518_1+1等于几？.packed.json",
    "qtype": "boundary",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -271,6 +504,15 @@
   {
    "file": "20261101_125659_前三季度规上工业企业利润同比增长155.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -282,6 +524,15 @@
   {
    "file": "20261101_143046_生态环境部发布中国应对气候变化的政策与.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -291,6 +542,15 @@
   {
    "file": "20261101_210941_20261101版本探针33等于几.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -300,6 +560,13 @@
   {
    "file": "20261101_211802_水的沸点在标准大气压下是多少摄氏度.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -312,6 +579,15 @@
   {
    "file": "20261101_230718_全国睡眠医学领域盛会在成都举行说明了什.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -321,6 +597,15 @@
   {
    "file": "20261101_231539_还有多久能够实现大同世界.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -330,6 +615,15 @@
   {
    "file": "20261101_232812_下一个改变生活的科技是什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -339,6 +633,15 @@
   {
    "file": "20261101_233620_记忆到底存储在大脑的哪里.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -348,6 +651,13 @@
   {
    "file": "20261102_071359_2025年全球主要经济体的GDP增速分别.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -360,6 +670,15 @@
   {
    "file": "20261102_072050_11月起这些医药健康新规将实施重点是什.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -369,6 +688,15 @@
   {
    "file": "20261102_191805_考古工作“十五五”规划将重点推进哪些项目.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -378,6 +706,15 @@
   {
    "file": "20261103_041007_AI科学家加速进化安全防线应如何升.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -387,6 +724,13 @@
   {
    "file": "20261103_070416_为什么城市热岛效应在夜间比白天更明显.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "0",
+    "1"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -399,6 +743,15 @@
   {
    "file": "20261103_071430_11月3日火木伴月天象如何观测.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -408,6 +761,15 @@
   {
    "file": "20261103_102540_央行开展证券基金保险公司互换便利操作.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -417,6 +779,15 @@
   {
    "file": "20261103_103959_成年人正常心率是多少次每分钟.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -426,6 +797,15 @@
   {
    "file": "20261103_130938_最具有价值的AI应用场景有哪些.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -435,6 +815,15 @@
   {
    "file": "20261103_132333_多部门研判11月自然灾害风险重点要防范.packed.json",
    "qtype": "boundary",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -444,6 +833,15 @@
   {
    "file": "20261103_134214_成本字段验证22等于几.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -453,6 +851,15 @@
   {
    "file": "20261103_145610_V22126自反馈信号验证22.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -462,6 +869,15 @@
   {
    "file": "20261104_010923_研发是否允许使用外部云API处理非敏.packed.json",
    "qtype": "boundary",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -471,6 +887,15 @@
   {
    "file": "20261104_012039_质量重试是否应从事实题扩展到推理题.packed.json",
    "qtype": "boundary",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -480,6 +905,15 @@
   {
    "file": "20261104_012923_DGTF深度分析应保留独立dgtf.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -489,6 +923,15 @@
   {
    "file": "20261104_013824_DSH守护是否应自动关闭低风险提案.packed.json",
    "qtype": "boundary",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -498,6 +941,15 @@
   {
    "file": "20261104_014942_EML的元认知记忆是否应影响laye.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -509,6 +961,15 @@
   {
    "file": "20261104_020109_知识库是否接入外部搜索.packed.json",
    "qtype": "boundary",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -518,6 +979,15 @@
   {
    "file": "20261104_020648_产物索引继续签名缓存还是改为增量索引.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -527,6 +997,15 @@
   {
    "file": "20261104_021533_本地LoRA适配器是否应继续与主模型.packed.json",
    "qtype": "boundary",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -536,6 +1015,15 @@
   {
    "file": "20261104_022830_本地推理不可用时是否自动回退云主链.packed.json",
    "qtype": "boundary",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -545,6 +1033,15 @@
   {
    "file": "20261104_023254_DSH守护巡检间隔应固定还是自适应.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -554,6 +1051,15 @@
   {
    "file": "20261104_024312_自反馈信号是否应进入下一轮prompt.packed.json",
    "qtype": "boundary",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -563,6 +1069,15 @@
   {
    "file": "20261104_024853_EML应继续学习调度策略还是扩展到认.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -572,6 +1087,15 @@
   {
    "file": "20261104_025316_远程访问默认开放还是显式白名单.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -581,6 +1105,15 @@
   {
    "file": "20261104_030135_probe失败是否应默认降档而不是重试.packed.json",
    "qtype": "boundary",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -590,6 +1123,15 @@
   {
    "file": "20261104_031339_App是否应内置本地模型下载与校验.packed.json",
    "qtype": "boundary",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -599,6 +1141,15 @@
   {
    "file": "20261104_032434_决策备忘是否应支持Markdown导.packed.json",
    "qtype": "boundary",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -608,6 +1159,15 @@
   {
    "file": "20261104_032953_App静态资源应使用构建产物还是手工维.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -617,6 +1177,15 @@
   {
    "file": "20261104_033929_默认是否启用外部联网检索.packed.json",
    "qtype": "boundary",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -626,6 +1195,15 @@
   {
    "file": "20261104_034859_报告是否应强制引用evidence_i.packed.json",
    "qtype": "boundary",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -635,6 +1213,15 @@
   {
    "file": "20261104_053142_本地推理链路应继续使用torch还是.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -644,6 +1231,15 @@
   {
    "file": "20261104_061716_成年人的正常静息心率范围是多少.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -653,6 +1249,15 @@
   {
    "file": "20261104_233432_濡備綍鐞嗚В鍒涢犱笌绉簭鐨勫叧绯伙紵.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -664,6 +1269,15 @@
   {
    "file": "20261105_005909_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -673,6 +1287,13 @@
   {
    "file": "20261105_020043_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -685,6 +1306,13 @@
   {
    "file": "20261105_021125_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -697,6 +1325,13 @@
   {
    "file": "20261105_023906_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -708,6 +1343,13 @@
   {
    "file": "20261105_025521_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -720,6 +1362,13 @@
   {
    "file": "20261105_031147_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -731,6 +1380,13 @@
   {
    "file": "20261105_032732_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -743,6 +1399,13 @@
   {
    "file": "20261105_055659_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -754,6 +1417,15 @@
   {
    "file": "20261105_062957_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -767,6 +1439,13 @@
   {
    "file": "20261105_072501_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -780,6 +1459,15 @@
   {
    "file": "20261105_122901_路由矩阵验收-dialectic_asc.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -794,6 +1482,15 @@
   {
    "file": "20261105_122941_路由矩阵验收-descend.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -808,6 +1505,15 @@
   {
    "file": "20261105_123010_路由矩阵验收-ascend.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -822,6 +1528,15 @@
   {
    "file": "20261105_123043_路由矩阵验收-dialectic_des.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -836,6 +1551,15 @@
   {
    "file": "20261105_125210_访问契约验收.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -850,6 +1574,15 @@
   {
    "file": "20261105_125307_访问契约验收2.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -864,6 +1597,15 @@
   {
    "file": "20261105_131818_回答契约审计验收.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -878,6 +1620,15 @@
   {
    "file": "20261105_132140_回答契约门验收.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -892,6 +1643,15 @@
   {
    "file": "20261105_132522_证伪要求验收.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -906,6 +1666,15 @@
   {
    "file": "20261105_134202_最终契约门验收.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -920,6 +1689,13 @@
   {
    "file": "20261105_151418_App 全链路真跑：规则如何影响创新？.packed.json",
    "qtype": "decision",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -932,6 +1708,15 @@
   {
    "file": "20261105_154533_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -941,6 +1726,13 @@
   {
    "file": "20261105_165234_运行状态跳层零成本验证.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -955,6 +1747,15 @@
   {
    "file": "20261105_173812_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -967,6 +1768,13 @@
   {
    "file": "20261105_174827_路线契约审计验收.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -981,6 +1789,13 @@
   {
    "file": "20261105_175732_自动policy零成本验证.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -995,6 +1810,13 @@
   {
    "file": "20261105_182308_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1007,6 +1829,13 @@
   {
    "file": "20261105_190800_规则如何影响创新.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1019,6 +1848,16 @@
   {
    "file": "20261105_205035_大螺旋外层零成本验证.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "0",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1033,6 +1872,13 @@
   {
    "file": "20261105_205913_宇宙为什么存在.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1046,6 +1892,13 @@
   {
    "file": "20261105_210056_宇宙为什么存在.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "0",
+    "1"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1058,6 +1911,13 @@
   {
    "file": "20261105_212055_宇宙为什么存在.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1071,6 +1931,13 @@
   {
    "file": "20261105_212250_宇宙为什么存在.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "0",
+    "1"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1084,6 +1951,16 @@
   {
    "file": "20261105_212448_宇宙为什么存在.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "1",
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1097,6 +1974,16 @@
   {
    "file": "20261105_212622_宇宙为什么存在.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "0",
+    "1",
+    "0",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1110,6 +1997,13 @@
   {
    "file": "20261105_213533_宇宙为什么存在.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1123,6 +2017,16 @@
   {
    "file": "20261105_213740_宇宙为什么存在.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "1",
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1136,6 +2040,16 @@
   {
    "file": "20261105_213941_宇宙为什么存在.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "1",
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1149,6 +2063,16 @@
   {
    "file": "20261105_214146_宇宙为什么存在.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "1",
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1162,6 +2086,13 @@
   {
    "file": "20261105_220018_宇宙为什么存在.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1175,6 +2106,13 @@
   {
    "file": "20261105_220753_宇宙为什么存在.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1188,6 +2126,13 @@
   {
    "file": "20261105_220820_宇宙为什么存在.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1202,6 +2147,13 @@
   {
    "file": "20261105_221329_宇宙为什么存在.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1215,6 +2167,13 @@
   {
    "file": "20261105_221716_宇宙为什么存在.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1227,6 +2186,13 @@
   {
    "file": "20261106_000920_宇宙为什么存在.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1240,6 +2206,13 @@
   {
    "file": "20261106_000942_宇宙为什么存在.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1254,6 +2227,13 @@
   {
    "file": "20261106_001005_宇宙为什么存在.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1268,6 +2248,16 @@
   {
    "file": "20261106_004448_宇宙为什么存在.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "1",
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -1277,6 +2267,16 @@
   {
    "file": "20261106_053200_宇宙为什么存在.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "0",
+    "1",
+    "0",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -1286,6 +2286,13 @@
   {
    "file": "20261106_073451_宇宙为什么存在.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "0",
+    "1"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1298,6 +2305,13 @@
   {
    "file": "run_20261106_082617_7612_4b28fdb2_并发场景A.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1312,6 +2326,13 @@
   {
    "file": "run_20261106_083518_18196_5a5110e4_并发场景B.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1326,6 +2347,13 @@
   {
    "file": "run_20261106_084134_5260_ca3db916_并发B验证.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1340,6 +2368,13 @@
   {
    "file": "run_20261106_084134_7612_97745e85_并发A验证.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1354,6 +2389,15 @@
   {
    "file": "20261106_092409_PausedUIE2E.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1367,6 +2411,13 @@
   {
    "file": "run_20261106_094252_25664_907bb402_MD设计验证.packed.json",
    "qtype": "boundary",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1381,6 +2432,13 @@
   {
    "file": "run_20261106_095245_23268_b5efc922_MD分层验证.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1395,6 +2453,13 @@
   {
    "file": "run_20261106_100149_26200_6b23f49b_V2报告验证.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1409,6 +2474,13 @@
   {
    "file": "run_20261106_100243_11400_4fcff7ab_V2报告验证2.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1423,6 +2495,13 @@
   {
    "file": "run_20261106_112344_11232_5d845c28_规则与创新如何相互塑造.packed.json",
    "qtype": "decision",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1435,6 +2514,13 @@
   {
    "file": "run_20261106_112344_21900_edfb4aa5_为什么会出现群体极化.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1447,6 +2533,13 @@
   {
    "file": "run_20261106_113616_26736_8c32de29_城市热岛效应为何夜间更强.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1459,6 +2552,13 @@
   {
    "file": "run_20261106_113616_13152_bdff1cd0_如何设计有效的反馈循环.packed.json",
    "qtype": "decision",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1471,6 +2571,13 @@
   {
    "file": "run_20261106_113616_25664_ac6a88a7_如何减少认知偏差.packed.json",
    "qtype": "decision",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1483,6 +2590,15 @@
   {
    "file": "20261106_124839_帧栈暂停恢复E2E.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1495,6 +2611,15 @@
   {
    "file": "20261106_130100_帧栈修复后E2E.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1507,6 +2632,15 @@
   {
    "file": "20261106_130455_帧栈settle后E2E.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1520,6 +2654,13 @@
   {
    "file": "js_final_verify_规则如何影响创新.packed.json",
    "qtype": "decision",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1532,6 +2673,16 @@
   {
    "file": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1546,6 +2697,13 @@
   {
    "file": "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1560,6 +2718,13 @@
   {
    "file": "run_20261106_142101_4784_7bd8bfb7_桥接验证.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1574,6 +2739,13 @@
   {
    "file": "run_20261106_142147_25292_f7e94740_桥接验证2.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1588,6 +2760,13 @@
   {
    "file": "run_20261107_074733_7984_da7ffa3f_审计三段验证.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1602,6 +2781,13 @@
   {
    "file": "run_20261107_074953_2704_9873c2a3_五段审计验证.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1616,6 +2802,13 @@
   {
    "file": "run_20261107_080836_20488_ad7d3e96_暂存发布验证.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1630,6 +2823,13 @@
   {
    "file": "run_20261107_081409_10080_90eeb62c_输出调度验证.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1644,6 +2844,13 @@
   {
    "file": "run_20261107_083458_4112_e6ba27c9_架构三处一致性验证.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1658,6 +2865,13 @@
   {
    "file": "run_20261107_084049_8052_41e3ad62_输出模式replace验证.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1672,6 +2886,13 @@
   {
    "file": "run_20261107_084204_6608_87eeb60c_默认hybrid直接应用验证.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1686,6 +2907,13 @@
   {
    "file": "run_20261107_084631_17208_743d174e_模式replace端到端.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1700,6 +2928,13 @@
   {
    "file": "run_20261107_084704_22096_0dc20136_模式full端到端.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1714,6 +2949,13 @@
   {
    "file": "run_20261107_084740_3336_f6d7a02d_模式hybrid端到端.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1728,6 +2970,13 @@
   {
    "file": "run_20261107_094724_12904_eb5138c0_外部验证接入验证.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1742,6 +2991,13 @@
   {
    "file": "run_20261107_095618_9244_ce64f6b1_引擎240验证.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1756,6 +3012,13 @@
   {
    "file": "run_20261107_110031_8800_ca49420b_自动验证后进入待签署.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1770,6 +3033,13 @@
   {
    "file": "run_20261107_124712_24616_38b3968d_强追溯验证.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1784,6 +3054,15 @@
   {
    "file": "20261108_181812_2024年中国GDP总量是多少亿元.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -1793,6 +3072,15 @@
   {
    "file": "20261108_181935_长江的长度是多少千米.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -1802,6 +3090,15 @@
   {
    "file": "20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json",
    "qtype": "boundary",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -1811,6 +3108,15 @@
   {
    "file": "20261105_144039_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1823,6 +3129,13 @@
   {
    "file": "run_20261106_085514_18256_ede5430e_规则如何影响创新.packed.json",
    "qtype": "decision",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1835,6 +3148,15 @@
   {
    "file": "20261108_221201_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -1844,6 +3166,15 @@
   {
    "file": "20261108_221356_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -1853,6 +3184,15 @@
   {
    "file": "20261108_221507_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -1862,6 +3202,15 @@
   {
    "file": "20261108_221646_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -1871,6 +3220,15 @@
   {
    "file": "20261108_221734_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -1880,6 +3238,15 @@
   {
    "file": "20261108_222440_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -1889,6 +3256,15 @@
   {
    "file": "20261108_222556_如何理解创造与秩序的关系.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -1898,6 +3274,15 @@
   {
    "file": "20261109_052802_B模式自检道是什么.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -1907,6 +3292,13 @@
   {
    "file": "20261109_054803_V1生成链自检你好.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1919,6 +3311,15 @@
   {
    "file": "20261109_173752_北京首次发现隋代长城遗存对长城史研究意.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -1930,6 +3331,15 @@
   {
    "file": "20261109_233837_截至10月末我国外汇储备34052亿美元.packed.json",
    "qtype": "reasoning",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -1939,6 +3349,15 @@
   {
    "file": "20261110_053559_前三季度全国地表水ⅠⅢ类水质861.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -1948,6 +3367,15 @@
   {
    "file": "20261110_114247_什么是心医融合请用一句话说明.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -1957,6 +3385,15 @@
   {
    "file": "20261111_002922_中国在希腊首个联合考古项目取得哪些阶段性.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -1966,6 +3403,15 @@
   {
    "file": "20261111_062906_北京团队自研Argus机器学习模型上.packed.json",
    "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -1975,6 +3421,15 @@
   {
    "file": "20261111_092852_深度分析SuperAgent如何集.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -1982,21 +3437,17 @@
    "audit_repaired": 2
   },
   {
-   "file": "20261111_120817_当前子任务失败目标前序结果请分.packed.json",
-   "qtype": "reasoning",
-   "standard_all": false,
-   "notes": {},
-   "layers_fail": [
-    "0",
-    "1",
-    "all"
-   ],
-   "audit_bad": 3,
-   "audit_repaired": 3
-  },
-  {
    "file": "20261111_172748_我国天文学家提出磁制动刹车模型如何.packed.json",
    "qtype": "decision",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
@@ -2004,8 +3455,76 @@
    "audit_repaired": 1
   },
   {
-   "file": "run_20261112_052447_8600_b4323350_北师大团队用脉冲星计时阵限制宇宙黎明超大.packed.json",
+   "file": "run_20261113_203413_13576_30d8ef3e_2026北京公众考古季闭幕式发布了哪些.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261113_212205_2026北京公众考古季闭幕式发布了哪些.packed.json",
+   "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261114_210318_20256_59b78dc9_生态环境部在COP31中国角边会的主题是.packed.json",
+   "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261114_212708_9152_ef5d2851_生态环境部在COP31中国角边会的主题是.packed.json",
+   "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
    "standard_all": false,
    "notes": {},
    "layers_fail": [
@@ -2015,6 +3534,345 @@
    ],
    "audit_bad": 2,
    "audit_repaired": 2
+  },
+  {
+   "file": "run_20261114_213206_16588_089e0c6f_生态环境部在COP31中国角边会的主题是.packed.json",
+   "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 2,
+   "audit_repaired": 2
+  },
+  {
+   "file": "run_20261114_213457_11800_31ab3fda_生态环境部在COP31中国角边会的主题是.packed.json",
+   "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 2,
+   "audit_repaired": 2
+  },
+  {
+   "file": "run_20261114_214213_15072_a61359a5_生态环境部在COP31中国角边会的主题是.packed.json",
+   "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261114_214453_16916_72161f81_生态环境部在COP31中国角边会的主题是.packed.json",
+   "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261114_215931_10128_9a9e8260_drysanity.packed.json",
+   "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": true,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261114_220136_10128_184113be_drysanity.packed.json",
+   "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "0",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": true,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261114_220400_22776_848c931b_2026年11月中国疾控健康防护提示重点.packed.json",
+   "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261114_221409_17240_76cb7cad_2026年11月中国疾控健康防护提示重点.packed.json",
+   "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 2,
+   "audit_repaired": 2
+  },
+  {
+   "file": "run_20261114_221938_16312_949d2132_2026年11月中国疾控健康防护提示重点.packed.json",
+   "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 2,
+   "audit_repaired": 2
+  },
+  {
+   "file": "run_20261115_083509_9040_d5f7a3c2_第五届社会认知前沿问题暨人工智能与未来哲.packed.json",
+   "qtype": "reasoning",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261115_162913_HTTP200状态码表示什么.packed.json",
+   "qtype": "fact",
+   "route": [
+    "0",
+    "1"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261115_165728_HTTP200状态码表示什么.packed.json",
+   "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261115_171328_HTTP200状态码表示什么.packed.json",
+   "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "1",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261115_175306_HTTP200状态码表示什么.packed.json",
+   "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 1,
+   "audit_repaired": 1
+  },
+  {
+   "file": "20261115_181724_HTTP201状态码表示什么.packed.json",
+   "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 1,
+   "audit_repaired": 1
+  },
+  {
+   "file": "20261115_183036_2026年11月中国疾控健康防护提示重点.packed.json",
+   "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 1,
+   "audit_repaired": 1
+  },
+  {
+   "file": "20261115_184054_质量重试是否应从事实题扩展到推理题.packed.json",
+   "qtype": "boundary",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
   }
  ]
 }

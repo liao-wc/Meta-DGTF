@@ -1,6 +1,6 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-09 11:46:13",
+  "ts": "2026-11-15 12:35:13",
   "ok": true,
   "checks": [
     {
@@ -769,7 +769,7 @@
         "scripts/test_view_metadata.py"
       ],
       "rc": 0,
-      "stdout_tail": "TOTAL 0 FAIL decision_trace fill removes I5 from archived oracle pack\n",
+      "stdout_tail": "TOTAL 0 FAIL decision_trace fill removes I5 from real pack (constructed)\n",
       "stderr_tail": "",
       "ok": true
     },
@@ -939,7 +939,7 @@
         "scripts/test_concurrency.py"
       ],
       "rc": 0,
-      "stdout_tail": "TOTAL 0 FAIL concurrency lock mutual exclusion same-question, parallel different-question\n",
+      "stdout_tail": "PASS same_question_first_acquire\nPASS same_question_second_blocked\nPASS different_question_parallel\nPASS reacquire_after_release\nTOTAL 4 PASS 4 FAIL 0 concurrency lock mutual exclusion same-question, parallel different-question\n",
       "stderr_tail": "",
       "ok": true
     },
@@ -1249,7 +1249,7 @@
         "scripts/test_zero_cloud_e2e.py"
       ],
       "rc": 0,
-      "stdout_tail": ", \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.4.1\", \"live_name\": \"20261109_054803_V1生成链自检你好.md\", \"live_n_categories\": 15, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"hierarchy\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+      "stdout_tail": "rix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.11.247\", \"live_name\": \"20261115_113445_如何理解创造与秩序的关系.md\", \"live_n_categories\": 15, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"hierarchy\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
       "stderr_tail": "",
       "ok": true
     },
@@ -1350,7 +1350,7 @@
     "_visit_subgoal": true,
     "subgoal_why_jump": true,
     "dialectic_start_contract": true,
-    "app_version": "2.4.1",
+    "app_version": "2.11.247",
     "app_version_ok": true
   },
   "real_api": "not run (DeepSeek 402 insufficient balance)",
