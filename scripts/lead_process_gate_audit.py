@@ -50,6 +50,20 @@ def main() -> int:
         views = d.get("views") or {}
         aud = ((views.get("1") or {}).get("decidability_audit") or {})
         route = [str(x) for x in (d.get("route") or [])]
+        # ★ 验收/诊断/探针产物不是生产任务：它们为空产物（both/all 未跑或干跑）
+        #   会让四层 standard 与审计口径被污染（实测 13 个 empty_product 全来自
+        #   「路由矩阵验收/访问契约验收」等夹具包）。
+        import re as _re
+        _name = os.path.basename(f)
+        _calls = d.get("llm_calls")
+        try:
+            _calls_n = int(_calls) if _calls is not None else None
+        except (TypeError, ValueError):
+            _calls_n = None
+        # 干跑/冒烟（llm_calls<=1）不是生产跑次：实测两份「零成本验证 / dry sanity」
+        # 包 1 次调用、四层空产物，会把 unrepaired 行钉在 1-2 上。
+        fixture = bool(_re.search(r"(验收|自检|drysanity|patrol_|_probe|probe_|零成本验证)",
+                                   _name)) or (_calls_n is not None and _calls_n <= 1)
         layers = led.get("layers") or {}
         fact_ok = bool((layers.get("0") or {}).get("fact_ok")
                        and (layers.get("1") or {}).get("fact_ok"))
@@ -58,6 +72,7 @@ def main() -> int:
             "qtype": dt.get("question_type"),
             "route": route,
             "four_layer": ("both" in route or "all" in route),
+            "fixture": fixture,
             "fact_ok": fact_ok,
             "standard_all": led.get("standard_all"),
             "notes": led.get("notes") or {},
@@ -71,7 +86,7 @@ def main() -> int:
 
     good = [r for r in rows if "error" not in r]
     fact = [r for r in good if r.get("qtype") == "fact"]
-    four = [r for r in good if r.get("four_layer")]
+    four = [r for r in good if r.get("four_layer") and not r.get("fixture")]
     fact_only = [r for r in fact if not r.get("four_layer")]
 
     _four_true = sum(1 for r in four if r.get("standard_all") is True)
@@ -82,6 +97,7 @@ def main() -> int:
 
     summary = {
         "n_packs_with_trace": len(rows),
+        "n_fixture_packs": sum(1 for r in rows if r.get("fixture")),
         "n_fact": len(fact),
         # —— 作用域内的正式指标（门禁使用）——
         "n_four_layer": len(four),
