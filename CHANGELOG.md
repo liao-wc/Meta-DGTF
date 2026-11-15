@@ -1,3 +1,7 @@
+【App 2.11.247（2026-11-15，PATCH · 死会话不再阻止恢复）】· 引擎 V2.4.1
+【主题】恢复遇到 status=running 且 dsh_session_id 含 dead 时提前返回 already_running，任务永不重提。
+【修改】死会话判定后继续走换会话重提；版本 2.11.247。
+【验证】py_compile 通过；重启后单跑 restart_recovery。
 【App 2.11.246（2026-11-15，PATCH · 恢复状态匹配修复）】· 引擎 V2.4.1
 【主题】本地恢复后按 ticket_id 查询状态，但合成恢复记录无 ticket，导致永远匹配不到、状态卡 running。
 【修改】改为按 task 匹配；版本 2.11.246。

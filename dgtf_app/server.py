@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.246"
+APP_VERSION = "2.11.247"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -7241,9 +7241,13 @@ def _super_agent_unified_recover(payload: dict = None) -> dict:
         _unified_control_save({"latest": latest})
         return {"ok": True, "already_done": True, "run": latest}
     if st in ("running", "queued"):
-        latest["status"] = "running"
-        _unified_control_save({"latest": latest})
-        return {"ok": True, "already_running": True, "run": latest}
+        _dead_sid = ("dead" in str(entry.get("dsh_session_id") or "").lower()
+                     or "dead" in str(latest.get("dsh_session_id") or "").lower())
+        if not _dead_sid:
+            latest["status"] = "running"
+            _unified_control_save({"latest": latest})
+            return {"ok": True, "already_running": True, "run": latest}
+        # 执行会话已死：不能当作“仍在运行”，继续走换会话重提流程。
     # 恢复 DSH 服务，并换一个新的完整权限执行会话后重提任务。
     try:
         _ensure_dsh_web_base(auto_start=True)
