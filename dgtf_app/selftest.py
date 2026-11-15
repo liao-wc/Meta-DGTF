@@ -345,9 +345,14 @@ def check_r42_server(srv_src: str) -> None:
     check("★R42 口令闸在 `do_GET` / `do_POST` **各一处**（两处都不漏）",
           srv_src.count("self._guard(") >= 2
           and "def _guard(self, mutate" in srv_src, "")
-    check("★R42 口令**默认为空即全放行** ⇒ 不改默认行为（只在 `--token` 时生效）",
+    # ★ 语义已升级：口令不再是"空即放行"，而是持久化到 dgtf_memory/.access_token，
+    #   由 _granted() 统一校验（生产级要求：默认也必须有口令）。旧断言会把这条
+    #   刻意加固判红（实测 app_selftest 494/1 的唯一失败项）。
+    check("★R42 口令持久化：默认空串 + _granted() 回落到 dgtf_memory/.access_token",
           '_TOKEN = ""' in srv_src
-          and 'if not _TOKEN:\n            return True' in srv_src, "")
+          and "def _granted" in srv_src
+          and ".access_token" in srv_src
+          and "dgtf_memory" in srv_src, "")
     check("★R42 首次带 `?t=` 进来就**种 cookie**（手机上存书签即可，不用做登录页）",
           "dgtf_token=" in srv_src and "SameSite=Strict" in srv_src
           and "HttpOnly" in srv_src and "_send_cookies" in srv_src

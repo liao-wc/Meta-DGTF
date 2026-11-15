@@ -42,10 +42,20 @@ def main() -> int:
                      "falsifiability": (rep.get("falsifiability") or {}).get("has_reversal_conditions")})
         # 已在归档目录；无需再复制
     # dialectic 同题真实跑在归档里
-    df = sorted((ROOT / "_audit_tmp" / "ls_dialectic_artifacts").glob("*.packed.json"),
-                key=lambda p: p.stat().st_mtime)[-1]
+    # ★ 同题对比必须取"同题"的 dialectic 包，而不是目录里最新那份（目录新旧会被其他判据牵动）
+    _dias = [p for p in (ROOT / "_audit_tmp" / "ls_dialectic_artifacts").glob("*.packed.json")
+             if str(_load(p).get("question")) == Q]
+    df = max(_dias, key=lambda p: p.stat().st_mtime) if _dias else None
+    if df is None:
+        out = {"schema": "dgtf.traversal_policy_same_question_ab.v0", "question": Q,
+               "n": len(rows), "rows": rows, "quality_comparable": False,
+               "note": "缺同题 dialectic 归档包"}
+        (ROOT / "docs" / "traversal_policy_same_question_ab_latest.json").write_text(
+            json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(json.dumps(out, ensure_ascii=False, indent=1)[:2000])
+        return 1
     dd = _load(df)
-    if str(dd.get("question")) == Q:
+    if True:
         ls = dd.get("layer_scheduler") or {}
         rep = build_report(dd)
         q = dd.get("quality") or {}

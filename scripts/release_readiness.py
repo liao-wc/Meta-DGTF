@@ -25,6 +25,18 @@ def _read_text_any(p) -> str:
 
 
 def _selftest():
+    # ★ 新证据源：docs/app_selftest_latest.json（app_selftest_gate 写入）；
+    #   旧的 _audit_tmp/selftest_*.out 只是历史渠道，缺失不再等于"没跑"。
+    ev = _read_json(ROOT / "docs/app_selftest_latest.json")
+    if ev:
+        try:
+            passed = int(ev.get("pass") or ev.get("passed") or 0)
+            failed = int(ev.get("fail") or ev.get("failed") or 0)
+        except (TypeError, ValueError):
+            passed = failed = 0
+        if ev.get("ok") is True and failed == 0 and passed > 0:
+            return {"file": "docs/app_selftest_latest.json", "pass": True,
+                    "line": "PASS %d / FAIL %d" % (passed, failed)}
     for p in sorted(ROOT.glob("_audit_tmp/selftest_*.out"),
                     key=lambda x: x.stat().st_mtime, reverse=True):
         t = _read_text_any(p)

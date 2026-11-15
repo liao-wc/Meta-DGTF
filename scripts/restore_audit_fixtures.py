@@ -42,6 +42,8 @@ PICKS = {
     ],
     "ls_dialectic_artifacts": [
         "20261115_113445_如何理解创造与秩序的关系.packed.json",
+        # 同题 AB 需要大 token 的 dialectic 包（886k vs ascend 128k）；mtime 靠后于 113445。
+        "20261105_182308_如何理解创造与秩序的关系.packed.json",
         "20261105_122901_路由矩阵验收-dialectic_asc.packed.json",
     ],
 }
@@ -80,6 +82,63 @@ def main() -> int:
             ts = base + i
             os.utime(dst, (ts, ts))
             copied += 1
+    # ── 额外夹具：evidence（I5 构造用）/ AB 同题 / history_repaired（ops 判据）──
+    run3 = None
+    for pat in sorted((ROOT / "outputs" / "_staging").glob("*/2026111*_状态机是否在各模式生效*.packed.json"),
+                      key=lambda p: p.stat().st_mtime):
+        run3 = pat
+    ev = AUD / "evidence"
+    ev.mkdir(parents=True, exist_ok=True)
+    for old in ev.glob("*.packed.json"):
+        old.unlink()
+    if run3:
+        dst = ev / "20261106_065639_规则如何影响创新.packed.json"
+        shutil.copy2(run3, dst)
+        ts = time.time()
+        os.utime(dst, (ts, ts))
+
+    ab = AUD / "ls_ab_same_artifacts"
+    ab.mkdir(parents=True, exist_ok=True)
+    for old in ab.glob("*.packed.json"):
+        old.unlink()
+    _base = time.time()
+    for i, name in enumerate((
+            "20261105_173812_如何理解创造与秩序的关系.packed.json",
+            "20261105_021125_如何理解创造与秩序的关系.packed.json")):
+        src = find(name)
+        if src is None:
+            missing.append(name)
+            continue
+        dstp = ab / src.name
+        shutil.copy2(src, dstp)
+        ts = _base + i
+        os.utime(dstp, (ts, ts))
+        copied += 1
+
+    hr = AUD / "history_repaired"
+    hr.mkdir(parents=True, exist_ok=True)
+    for old in hr.glob("*.packed.json"):
+        old.unlink()
+    try:
+        sys.path.insert(0, str(ROOT / "dgtf_engine"))
+        from dgtf_v2.formal.dgtf_core import validate_pack as _vp
+    except Exception:  # noqa: BLE001
+        _vp = None
+    if _vp is not None:
+        cnt = 0
+        for p in sorted((ROOT / "outputs").glob("*.packed.json"),
+                        key=lambda p: p.stat().st_mtime, reverse=True):
+            try:
+                d = json.loads(p.read_text(encoding="utf-8", errors="replace"))
+                if _vp(d).get("hard_failures"):
+                    continue
+            except Exception:  # noqa: BLE001
+                continue
+            shutil.copy2(p, hr / p.name)
+            cnt += 1
+            if cnt >= 30:
+                break
+
     print(json.dumps({"copied": copied, "missing": missing}, ensure_ascii=False))
     for dirname in PICKS:
         d = AUD / dirname

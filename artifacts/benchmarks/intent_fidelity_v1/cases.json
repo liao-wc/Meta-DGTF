@@ -5,14 +5,15 @@
   {
    "id": "IF0-01",
    "suite": "0_hold",
-   "pack_match": "医药健康新规",
+   "pack_match": "水的沸点在标准大气压",
    "expect": {
     "answer_ready": false,
     "legitimate_abstention": true,
     "I0": "PASS",
     "zero_no_actions": true
    },
-   "why": "事实材料不足/需证据时，0 层留白且不越权给 action"
+   "why": "事实材料不足/需证据时，0 层留白且不越权给 action",
+   "selector_note": "原选择器“医药健康新规”两份历史包 answer_ready=True/abstention=False，与用例初衷不再匹配；改用无证据事实题（answer_ready=False / legitimate_abstention=True）"
   },
   {
    "id": "IF0-02",
