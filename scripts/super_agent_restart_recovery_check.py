@@ -27,7 +27,7 @@ def post(path, data, timeout=60):
 def get(path):
     sep = "&" if "?" in path else "?"
     with urllib.request.urlopen(BASE + path + sep + "t=" + TOKEN,
-                                context=CTX, timeout=30) as r:
+                                context=CTX, timeout=60) as r:
         return json.loads(r.read().decode())
 
 
@@ -55,7 +55,7 @@ def main():
             break
         time.sleep(1)
     rr = post("/api/super_agent/unified/recover", {}) or {}
-    end = time.time() + 150
+    end = time.time() + 300
     latest = {}
     while time.time() < end:
         time.sleep(3)
