@@ -75,7 +75,9 @@ def main():
                   "recoveries": latest.get("recoveries")},
     }
     result["ok"] = bool(
-        (str(before.get("status") or "") == "interrupted"
+        # 合成记录可能是 running + 死会话（服务重启后的真实形态），
+        # 只要恢复成功且最终 done 且带验收标记即可。
+        (str(before.get("status") or "") in ("interrupted", "running")
          or bool(before.get("needs_recovery")))
         and rr.get("ok")
         and latest.get("status") == "done"
