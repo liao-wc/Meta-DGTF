@@ -26,9 +26,27 @@ def post(path, data, timeout=60):
 
 def get(path):
     sep = "&" if "?" in path else "?"
-    with urllib.request.urlopen(BASE + path + sep + "t=" + TOKEN,
-                                context=CTX, timeout=60) as r:
-        return json.loads(r.read().decode())
+    last = None
+    for _i in range(3):
+        try:
+            with urllib.request.urlopen(BASE + path + sep + "t=" + TOKEN,
+                                        context=CTX, timeout=60) as r:
+                return json.loads(r.read().decode())
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            time.sleep(2)
+    raise last
+
+
+def post_retry(path, data):
+    last = None
+    for _i in range(3):
+        try:
+            return post(path, data)
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            time.sleep(2)
+    raise last
 
 
 def main():
@@ -54,7 +72,7 @@ def main():
                 or before.get("needs_recovery")):
             break
         time.sleep(1)
-    rr = post("/api/super_agent/unified/recover", {}) or {}
+    rr = post_retry("/api/super_agent/unified/recover", {}) or {}
     end = time.time() + 300
     latest = {}
     while time.time() < end:
