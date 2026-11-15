@@ -1,3 +1,7 @@
+【App 2.11.239（2026-11-15，PATCH · 目标提示词 5s 上限）】· 引擎 V2.4.1
+【主题】本地提交线程里 _dsh_goal_resume_prompt 读取 DSH 目标状态，实测阻塞 85-178s，导致 run 悬在 queued、验收超时。
+【修改】该调用线程化并加 5s 上限，超时用原文；版本 2.11.239。
+【验证】py_compile 通过；重启后本地 run 应秒级进入 running。
 【App 2.11.225（2026-11-14，PATCH · 孤儿回收宽限期）】· 引擎 V2.4.1
 【主题】watchdog 10s 宽限短于后台提交启动窗口，任务被误标 interrupted（worker 丢失）。
 【修改】宽限 10→90s，queued/running 300s 内不判丢失；版本 2.11.225。

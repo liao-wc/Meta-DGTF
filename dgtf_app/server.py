@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.238"
+APP_VERSION = "2.11.239"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6730,7 +6730,25 @@ def _super_agent_unified_run(payload: dict) -> dict:
                 _unified_control_save({"latest": run})
                 return
             _exec_sid = _ded_sid
-        exec_text = _dsh_goal_resume_prompt(text, _exec_sid)
+        # 目标续跑提示词会读取 DSH 会话/目标状态，高压下阻塞 85–178s（local_submit_trace 实测），
+        # 这里加 5s 上限：超时退回原始任务文本，绝不拖住本地提交。
+        try:
+            import threading as _th_goal
+            _goal_box = {}
+
+            def _goal_prompt():
+                try:
+                    _goal_box["t"] = _dsh_goal_resume_prompt(text, _exec_sid)
+                except Exception as _exc_g:  # noqa: BLE001
+                    _goal_box["e"] = str(_exc_g)[:120]
+
+            _goal_th = _th_goal.Thread(target=_goal_prompt, daemon=True,
+                                       name="sa-goal-prompt")
+            _goal_th.start()
+            _goal_th.join(5.0)
+            exec_text = _goal_box.get("t") or text
+        except Exception:
+            exec_text = text
         exec_text = _maybe_cot_prompt(exec_text)
         if _iso_sid:
             exec_text = _worker_isolation_prompt(
