@@ -21,7 +21,8 @@ class TestBackendImpls(unittest.TestCase):
         r = bi.build_registry()
         self.assertEqual(set(r.names()), {
             "actions", "deepseek_web", "dry", "dsh", "local",
-            "remote", "workbuddy_chat", "workbuddy_tools"})
+            "remote", "workbuddy_chat", "workbuddy_tools",
+            "planned_actions"})
         for name in r.names():
             b = r.get(name)
             self.assertIn(b.kind, bd.KINDS)

@@ -35,9 +35,11 @@ COST_PAID = 3       # 按 token 计费（远端 API）
 COSTS = (COST_FREE, COST_LOCAL, COST_EXTERNAL, COST_PAID)
 
 # 任务里出现这些词就认为"要动手"，不是纯对话
-TOOL_WORDS = ("写文件", "改文件", "删除", "创建", "执行", "跑一下", "运行",
-              "命令", "构建", "编译", "测试", "部署", "爬", "打开网页",
-              "write", "edit", "delete", "run ", "execute", "compile", "deploy")
+TOOL_WORDS = ("写文件", "写个文件", "写一份", "改文件", "删除", "创建",
+              "新建", "保存到", "生成文件", "做个", "执行", "跑一下",
+              "运行", "命令", "构建", "编译", "测试", "部署", "爬",
+              "打开网页", "write", "edit", "delete", "run ",
+              "execute", "compile", "deploy")
 
 
 @dataclass

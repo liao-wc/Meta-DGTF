@@ -1,3 +1,8 @@
+【App 2.11.275（2026-11-16，FIX · CLI 调用修复 + 规划后端默认关闭）】· 引擎 V2.4.1
+【主题】2.11.274 留下的两处问题：WorkBuddy 后端用 Python 直接执行无扩展名的 Node 脚本报 `[WinError 193]`（Bash 能跑是靠 shebang）；自然语言任务缺"从描述到动作"的规划闭环。
+【修改】`codebuddy_cmd()` 解析 node 解释器（环境变量 → PATH → WorkBuddy 内置版本），两后端统一走它；新增 `planned_actions` 后端：网页版规划 → JSON 动作 → **同一套白名单校验** → 确定性执行，模型只提建议不拥有权限；★ 实测网页版在长会话下 DOM 快照会截断回复（提示词只显示到"不要代"，回复根本不在快照里），40s 必败，因此**默认关闭**、仅 `allow_planning=true` 显式开启，避免每个自然语言任务白等 40s；扩充任务词表（"写个文件"/"新建"等）让工具任务正确选中能动手的后端。版本 2.11.275。
+【验证】SA 套件 **204/204**；规划判据 7/7（含"模型不能越白名单、不能跑危险命令"）；App 主链正例写出 `DISPATCH_TASK_OK`；WorkBuddy CLI 调用方式修复后拿到**真实**状态 `未登录`（不再是 WinError 193）；fast_gate 32/0。
+【边界】WorkBuddy CLI 真连仍需用户执行 `codebuddy /login`（TUI 内命令，非交互环境无法代劳）；网页版规划在**新会话**下可能可用，但当前已登录会话历史过长，实测不可行，保持默认关闭。
 【App 2.11.274（2026-11-16，FEAT · 统一后端调度层：DeepSeek 网页版 + WorkBuddy 双接入）】· 引擎 V2.4.1
 【主题】主输入框的 Super Agent 模式此前直连 DSH，不经任何调度层；后端选择散在 `autonomy.choose_executor()` 与 `executor_port.pick()` 两处 if/else，新增后端要改两处。同时 DSH 与远端 API 都余额不足，网页版与 WorkBuddy 没有接入路径。
 【修改】新增 `backend_dispatch.py`：**唯一注册表** + `BackendPort` 抽象 + 纯函数 `plan()`（能力匹配 / 零成本→本地→外部→付费排序 / 可用性过滤 / 显式后端独占）+ `dispatch()`（逐条试跑、失败降级、全程留痕）；新增 `backend_impls.py` 注册 8 个后端（dry/actions/deepseek_web/local/dsh/workbuddy_chat/workbuddy_tools/remote），`deepseek_web_backend.py` 通过 WorkBuddy browser-mcp 驱动**已登录 Edge**（browser_id 动态发现，不硬编码、不读被锁的 cookie 文件）；`workbuddy_chat/tools` 走 `codebuddy -p` 非交互，支持 MCP 配置与工具白名单，未登录时明确报错并降级；App 主入口加调度层前置分支，`dispatch=false` 可回退旧链；前端 Super Agent 模式默认 `dispatch:true`。版本 2.11.274。

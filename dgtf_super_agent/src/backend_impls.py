@@ -23,6 +23,25 @@ def codebuddy_exe() -> Path:
     return Path(os.getenv("DGTF_CODEBUDDY_EXE") or CODEBUDDY_REL)
 
 
+def codebuddy_cmd() -> list:
+    """codebuddy 是无扩展名的 Node 脚本，subprocess 不能直接执行（WinError 193）。
+
+    Bash 下能跑是因为 shebang；Python 必须显式带 node.exe。
+    """
+    import shutil
+    p = codebuddy_exe()
+    if p.suffix.lower() == ".exe":
+        return [str(p)] if p.is_file() else []
+    node = str(os.getenv("DGTF_NODE_EXE") or "") or (shutil.which("node") or "")
+    if not node:
+        for cand in sorted(Path.home().glob(
+                ".workbuddy/binaries/node/versions/*/node.exe"), reverse=True):
+            if cand.is_file():
+                node = str(cand)
+                break
+    return [node, str(p)] if node and p.is_file() else []
+
+
 def _decode(b) -> str:
     data = b or b""
     for enc in ("utf-8", "gbk"):
@@ -191,18 +210,19 @@ class WorkBuddyChatBackend(BackendPort):
         self.timeout_s = float(timeout_s or 120)
 
     def available(self, ctx):
-        if not codebuddy_exe().is_file():
-            return False, "codebuddy CLI 不存在"
+        if not codebuddy_cmd():
+            return False, "codebuddy CLI 或 node 解释器不存在"
         c = dict(ctx or {})
         if c.get("allow_workbuddy") is False:
             return False, "调用方禁用 WorkBuddy"
         return True, ""
 
     def _call(self, prompt: str, extra=None) -> tuple:
-        if not codebuddy_exe().is_file():
-            return False, "codebuddy CLI 不存在"
-        cmd = [str(codebuddy_exe()), "-p", "--output-format", "json",
-               "--model", self.model] + list(extra or []) + [str(prompt or "")]
+        cmd = codebuddy_cmd()
+        if not cmd:
+            return False, "codebuddy CLI 或 node 解释器不存在"
+        cmd = cmd + ["-p", "--output-format", "json",
+                     "--model", self.model] + list(extra or []) + [str(prompt or "")]
         try:
             p = subprocess.run(cmd, cwd=str(ROOT), capture_output=True,
                                timeout=self.timeout_s)
@@ -239,8 +259,8 @@ class WorkBuddyToolsBackend(BackendPort):
         self.timeout_s = float(timeout_s or 180)
 
     def available(self, ctx):
-        if not codebuddy_exe().is_file():
-            return False, "codebuddy CLI 不存在"
+        if not codebuddy_cmd():
+            return False, "codebuddy CLI 或 node 解释器不存在"
         c = dict(ctx or {})
         if c.get("allow_workbuddy") is False:
             return False, "调用方禁用 WorkBuddy"
@@ -264,9 +284,11 @@ def build_registry(ctx: dict = None) -> BackendRegistry:
     """构建唯一注册表。只注册，不做网络探测（探测留给 available/dispatch）。"""
     r = BackendRegistry()
     from .deepseek_web_backend import DeepSeekWebBackend, DEFAULT_WAIT_S
+    from .planned_actions_backend import PlannedActionsBackend
     _wait = float((ctx or {}).get("web_wait_s") or DEFAULT_WAIT_S)
     r.register(DryBackend())
     r.register(ActionsBackend())
+    r.register(PlannedActionsBackend(wait_s=_wait))
     r.register(DeepSeekWebBackend(wait_s=_wait))
     r.register(LocalBackend())
     r.register(WorkBuddyChatBackend())
