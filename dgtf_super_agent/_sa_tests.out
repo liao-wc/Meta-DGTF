@@ -1,0 +1,80 @@
+EEE.....................C:\Users\18432\AppData\Local\Programs\Python\Python313\Lib\unittest\case.py:606: ResourceWarning: unclosed file <_io.TextIOWrapper name=4 encoding='utf-8'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\18432\AppData\Local\Programs\Python\Python313\Lib\unittest\case.py:606: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='utf-8'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+........................s...F.F............................................
+======================================================================
+ERROR: test_app_conversation_state (unittest.loader._FailedTest.test_app_conversation_state)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_app_conversation_state
+Traceback (most recent call last):
+  File "C:\Users\18432\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\18432\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "D:\Meta-DGTF-道生三阶模型\dgtf_super_agent\tests\test_app_conversation_state.py", line 6, in <module>
+    from dgtf_app import app_conversation_state as acs
+ModuleNotFoundError: No module named 'dgtf_app'
+
+
+======================================================================
+ERROR: test_autolearn (unittest.loader._FailedTest.test_autolearn)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_autolearn
+Traceback (most recent call last):
+  File "C:\Users\18432\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\18432\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "D:\Meta-DGTF-道生三阶模型\dgtf_super_agent\tests\test_autolearn.py", line 7, in <module>
+    from dgtf_app import autolearn
+ModuleNotFoundError: No module named 'dgtf_app'
+
+
+======================================================================
+ERROR: test_autonomous (unittest.loader._FailedTest.test_autonomous)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_autonomous
+Traceback (most recent call last):
+  File "C:\Users\18432\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\18432\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "D:\Meta-DGTF-道生三阶模型\dgtf_super_agent\tests\test_autonomous.py", line 6, in <module>
+    from dgtf_super_agent.src.autonomous import WorkspaceTools, run_dry
+ModuleNotFoundError: No module named 'dgtf_super_agent'
+
+
+======================================================================
+FAIL: test_fixed_is_state_driven_subroute (test_route_kernel.TestRouteKernel.test_fixed_is_state_driven_subroute)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Meta-DGTF-道生三阶模型\dgtf_super_agent\tests\test_route_kernel.py", line 32, in test_fixed_is_state_driven_subroute
+    self.assertEqual(snap["answer"], "fixed answer")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '长期记忆： 固定四层' != 'fixed answer'
+- 长期记忆： 固定四层
++ fixed answer
+
+
+======================================================================
+FAIL: test_state_falls_back_to_fixed (test_route_kernel.TestRouteKernel.test_state_falls_back_to_fixed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Meta-DGTF-道生三阶模型\dgtf_super_agent\tests\test_route_kernel.py", line 54, in test_state_falls_back_to_fixed
+    self.assertEqual(snap["policy"], "fixed")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'answer' != 'fixed'
+- answer
++ fixed
+
+
+----------------------------------------------------------------------
+Ran 99 tests in 15.339s
+
+FAILED (failures=2, errors=3, skipped=1)
