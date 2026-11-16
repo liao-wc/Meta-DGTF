@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.247"
+APP_VERSION = "2.11.249"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -15892,10 +15892,20 @@ def _ensure_rag_embed():
     """确保本地 BGE 常驻服务在跑；失败不影响 app（RAG 自动回退 BM25）。"""
     global _RAG_EMBED_PROC
     import time as _t_wait
-    for _ in range(30):
+    # 只做短暂等待，避免 App 启动时被 30s 探测阻塞；随后立即拉起本地服务。
+    for _ in range(3):
         if _rag_embed_health():
             return {"ok": True, "started": False}
         _t_wait.sleep(1)
+    # 已有子进程仍在启动/运行：不要重复拉起（模型加载可能 >60s）。
+    _p_alive = _RAG_EMBED_PROC
+    if _p_alive is not None:
+        try:
+            if _p_alive.poll() is None:
+                return {"ok": True, "started": False, "starting": True,
+                        "pid": _p_alive.pid}
+        except Exception:
+            pass
     script = Path(__file__).resolve().parent / "rag_embed_service.py"
     if not Path(_LLM_PY).exists() or not script.exists():
         return {"ok": False, "error": "embedding python/script missing"}
@@ -15912,6 +15922,20 @@ def _ensure_rag_embed():
         return {"ok": True, "started": True, "pid": _RAG_EMBED_PROC.pid}
     except Exception as exc:
         return {"ok": False, "error": str(exc)}
+
+
+def _rag_embed_supervise():
+    """后台常驻守护 BGE 8771：随 App 启动，掉线后自动拉起。"""
+    import time as _t_sup
+    while True:
+        try:
+            _ensure_rag_embed()
+        except Exception:
+            pass
+        try:
+            _t_sup.sleep(60.0)
+        except Exception:
+            break
 
 
 def _stop_rag_embed():
@@ -24870,6 +24894,14 @@ def main() -> int:
         _conv_reconcile_on_start()
     except Exception as _e:
         print("  会话状态恢复异常（忽略）：%s" % _e)
+    # ★ BGE 本地嵌入服务随 App 常驻：后台线程首次拉起，之后掉线自愈。
+    try:
+        import threading as _thr_r
+        _thr_r.Thread(target=_rag_embed_supervise, daemon=True,
+                      name="rag-embed-supervise").start()
+        print("  BGE 8771：后台常驻守护已启动", flush=True)
+    except Exception as _e:
+        print("  BGE 8771 守护启动异常（忽略）：%s" % _e)
     srv = make_server(host, args.port, token=token, verbose=args.verbose)
     scheme = "https" if _APP_HTTPS else "http"
     if _APP_HTTPS:

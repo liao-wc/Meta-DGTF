@@ -125,23 +125,52 @@ class H(BaseHTTPRequestHandler):
             self._send(500, {'ok': False, 'error': str(exc)})
 
 
-if __name__ == '__main__':
-    # 单实例锁：避免 app 重复启动多个 embedding 服务抢 GPU/端口。
-    import msvcrt
-    lock_path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                             '..', 'dgtf_memory', 'rag_embed.lock')
-    lock_path = os.path.abspath(lock_path)
+def _acquire_single_instance():
+    """跨进程单实例：Windows 命名 Mutex，避免多 App/守护重复拉起抢 GPU。"""
+    if os.name == 'nt':
+        import ctypes
+        from ctypes import wintypes
+        _k32 = ctypes.windll.kernel32
+        _k32.CreateMutexW.restype = wintypes.HANDLE
+        _h = _k32.CreateMutexW(None, wintypes.BOOL(False),
+                               'Local\\DGTF_RAG_EMBED_8771')
+        if not _h:
+            return None
+        if _k32.GetLastError() == 183:  # ERROR_ALREADY_EXISTS
+            try:
+                _k32.CloseHandle(_h)
+            except Exception:
+                pass
+            return None
+        return _h
+    # 非 Windows 仍用文件锁
+    import fcntl
+    lock_path = os.path.abspath(os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), '..', 'dgtf_memory',
+        'rag_embed.lock'))
     os.makedirs(os.path.dirname(lock_path), exist_ok=True)
     _lf = open(lock_path, 'a+')
     try:
-        msvcrt.locking(_lf.fileno(), msvcrt.LK_NBLCK, 1)
+        fcntl.flock(_lf.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
+        return None
+    return _lf
+
+
+if __name__ == '__main__':
+    _inst = _acquire_single_instance()
+    if _inst is None:
         print('RAG_EMBED_ALREADY_RUNNING', PORT, flush=True)
         sys.exit(0)
-    _lf.seek(0)
-    _lf.truncate()
-    _lf.write(str(os.getpid()))
-    _lf.flush()
+    # 仅用于诊断；不依赖该文件做锁。
+    try:
+        _pidp = os.path.abspath(os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), '..', 'dgtf_memory',
+            'rag_embed.pid'))
+        with open(_pidp, 'w', encoding='utf-8') as _pf:
+            _pf.write(str(os.getpid()))
+    except Exception:
+        pass
     _load()
     srv = ThreadingHTTPServer(('127.0.0.1', PORT), H)
     print('RAG_EMBED_READY', PORT, MODEL, flush=True)
