@@ -1,3 +1,8 @@
+【App 2.11.287（2026-11-17，FIX · 完成徽章延迟 / 演练展开 / 矮屏输入框上移）】· 引擎 V2.4.1
+【主题】用户报「演练模式会自动展开视图」「点完成勋章延迟很高，久久不能回到首屏」「输入框挤到视图上边」。三处都是行为/布局问题，不改视觉设计。
+【根因】① `finishSaConversationHome()` 第一行 await `/api/dsh/app_state/action{action:complete}`，后端 complete 会对主会话 + 每个 child 各发一次 session/rename RPC（timeout 20s/次），UI 清理全排在慢 RPC 之后；② `pollTask()` 完成分支无条件 `renderTasks()` 展开日志，mock 任务也停在 stage-run；③ `@media (max-height:660px){body.stage-run .runlog{flex:0 0 auto;max-height:52vh}}` 让日志区不再伸展 —— 内容少时只有 103px，输入框被顶到 y=137、底部 464px 空白（用户截图即此态，视口经 DPR 缩放后 ≤660px）。
+【修改】① 清 UI（清 DOM / stage-empty / paintWelcome / centerHomeHero）原样提前同步执行，complete 请求改后台发起、响应只更新会话状态；函数加 skipServer 参数供演练复用；② 仅 `st.mock && st.status==='done'` 时延迟 600ms 调 `finishSaConversationHome(true)`（演练不是 SA 会话，不写 complete 状态机），真实任务保留展开供看产物；③ 矮屏规则改 `flex:1 1 auto;min-height:0;max-height:none`，靠 `.runlog{min-height:0;overflow:hidden}` + `.runlog-body{overflow:auto}` 自滚。paintWelcome 调用点仍在同一函数内（selftest R40 白名单不变）。
+【验证】静态判据 `_probe_20261117_home_delay.py` 11/11（含 3 个变异体有牙自检：删清 UI / 删 skipServer / 去 mock 条件都转红）；真机 CDP `_verify_20261117_home.mjs` 7/7（拦 complete 1500ms 后点徽章 5ms 回首屏、complete 后台落盘不阻塞、演练完成 659ms 自动回首屏且不写状态、真实任务行为不变）；布局真机 `_verify_20261117_layout.mjs` 9/9（矮屏 runlog 103→447px、输入框 y=137→481、底部空白 464→20px、长日志仍自滚 3706>393、正常屏行为不变）；fast_gate 32/0、selftest 495/0。
 【App 2.11.286（2026-11-17，FIX · 耗时改为真实后端耗时）】· 引擎 V2.4.1
 【修改】_normalize_sa_run 的 elapsed_s 优先取 attempts 的 ms 之和（真实后端耗时），不再用 created/finished 时间差兜底为 0；finished_at/elapsed_s 纳入文档契约与判据。
 【实机】APP 发「你好」→ elapsed_s=21.9（attempts ms=21859），非 0。
