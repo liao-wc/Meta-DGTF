@@ -116,6 +116,29 @@ class TestBackendImpls(unittest.TestCase):
                "需要数一下：X = 11? 数：X = ")
         self.assertEqual(DeepSeekWebBackend._extract(mid, "请只回复 X。"), "")
 
+    def test_ds_extract_normal_chat_no_guide(self):
+        """正常对话（"你好"）无引导句：完成取末段、中途空——防假超时盲区。"""
+        done = ("<div>你好 已思考（用时 1 秒）用户打招呼，回应问候即可。"
+                "你好！有什么可以帮您？ 深度思考智能搜索内容由 AI 生成，请仔细甄别</div>")
+        self.assertEqual(DeepSeekWebBackend._extract(done, "你好", done=True),
+                         "你好！有什么可以帮您？")
+        mid = "<div>你好 已思考（用时 1 秒）用户打招呼，回应问候即"
+        self.assertEqual(DeepSeekWebBackend._extract(mid, "你好", done=False), "")
+        # 短提问是回复前缀时，锚点不能落进回复中间（rfind 会吃掉答案开头）
+        plain = ("<div>你好 你好！很高兴见到你 "
+                 "深度思考智能搜索内容由 AI 生成，请仔细甄别</div>")
+        self.assertEqual(DeepSeekWebBackend._extract(plain, "你好", done=True),
+                         "你好！很高兴见到你")
+
+    def test_remote_chat_uses_api_not_autonomous(self):
+        """纯对话走 DeepSeek API 直返文本，任务才走 autonomous（抠 AST）。"""
+        import inspect
+        from dgtf_super_agent.src.backend_impls import RemoteBackend as R
+        src = inspect.getsource(R.run)
+        self.assertIn("complete", src, "对话必须直调 API 返回文本")
+        self.assertIn("needs_tools", src, "必须区分对话/任务")
+        self.assertIn("RemoteExecutor", src, "任务分支保留 autonomous")
+
     def test_ds_web_always_fresh_session(self):
         """抠 _find_or_open_tab 函数体：必须新建标签，不得复用用户标签。"""
         import inspect

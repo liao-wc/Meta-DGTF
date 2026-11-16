@@ -249,9 +249,30 @@ class RemoteBackend(BackendPort):
         return ok, "" if ok else "缺少远端密钥"
 
     def run(self, task, ctx=None, emit=None):
+        c = dict(ctx or {})
+        from .backend_dispatch import needs_tools as _needs_tools
+        # ★ 纯对话：底层直调 DeepSeek API 返回文本（零浏览器、零截图、秒回）。
+        #   不碰网页 DOM —— 那是 2.11.281 之前 deepseek_web 反复假超时的根源。
+        if not _needs_tools(task, c):
+            from .llm import OpenAICompatibleClient
+            try:
+                llm = OpenAICompatibleClient(
+                    base_url="https://api.deepseek.com/v1",
+                    model="deepseek-chat",
+                    api_key_env="Super_Agent_API_KEY", timeout=60.0)
+                ans = str(llm.complete(
+                    "你是一个简洁、友好、直接的 AI 助手，用中文回答。",
+                    str(task or "")) or "").strip()
+                if ans:
+                    return BackendResult(True, answer=ans, progress=True,
+                                         note="remote 对话（deepseek-chat）")
+                return BackendResult(False, note="remote 对话返回空")
+            except Exception as _exc:  # noqa: BLE001
+                return BackendResult(False, note="remote 对话失败：%s" % str(_exc)[:160])
+        # 任务/工具：autonomous function calling
         from .executor_port import RemoteExecutor
         r = RemoteExecutor().run({"goal": str(task or ""),
-                                  "root": str((ctx or {}).get("root") or ROOT),
+                                  "root": str(c.get("root") or ROOT),
                                   "permission": "workspace-write"}, timeout_s=120)
         return BackendResult(r.ok, answer=r.output or r.note,
                              progress=r.progress, note=r.note)

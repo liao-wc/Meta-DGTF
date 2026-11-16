@@ -100,7 +100,7 @@ class DeepSeekWebBackend(BackendPort):
         return int(r2.get("tab_id") or 0), True
 
     @staticmethod
-    def _extract(snapshot: str, sent: str) -> str:
+    def _extract(snapshot: str, sent: str, done: bool = False) -> str:
         """从可见 DOM 快照里取真正答案（跳过思考过程）。
 
         实机快照把"提问+已思考+思考过程+答案+UI 噪音"揉进同一个 div：
@@ -112,12 +112,22 @@ class DeepSeekWebBackend(BackendPort):
         # textarea 的 value 属性含刚发送的文本；不过滤会在模型没回复时假成功。
         lines = [ln for ln in str(snapshot or "").splitlines()
                  if "<textarea" not in ln]
-        text = chr(10).join(lines)
-        # 同一个问题可能之前问过：取**最后一个**消息气泡，别把历史当答案。
-        pos = text.rfind(sent)
+        # ★ 按 </div> 切块（实机一行一 div，判据快照可能一行多 div）。
+        #   完整回复气泡块必带 footer「内容由 AI 生成」；侧边栏标题块没有。
+        #   取最后一个这样的块 = 本轮回复，别把历史/标题当答案。
+        blocks = []
+        for ln in lines:
+            blocks.extend(ln.split("</div>"))
+        cand = [b for b in blocks if "内容由 AI 生成" in b] or blocks
+        if not cand:
+            return ""
+        block = cand[-1]
+        # ★ 块内 sent 用**第一次**出现（提问在块首）。rfind 会落进回复正文——
+        #   短提问（如"你好"）是回复前缀时，rfind 切进回复中间，答案开头被吃（实机踩过）。
+        pos = block.find(sent)
         if pos < 0:
             return ""
-        tail = text[pos + len(sent):].split("</div>")[0]
+        tail = block[pos + len(sent):]
         # 剥 UI 噪音（尾部固定文案）
         for u in UI_TAIL:
             idx = tail.find(u)
@@ -136,12 +146,20 @@ class DeepSeekWebBackend(BackendPort):
             seg = m.group(1).strip(" ：:\n\r\t。")
             if seg:
                 cands.append(seg)
-        if not cands:
-            return ""
-        # 最后一段引导句后的答案；按句号切取末段（答案常在末尾重复一次）
-        tail = cands[-1]
-        parts = [x.strip() for x in _re.split(r"[。\n]", tail) if x.strip()]
-        tail = parts[-1] if parts else tail
+        if cands:
+            # 最后一段引导句后的答案；按句号切取末段（答案常在末尾重复一次）
+            tail = cands[-1]
+            parts = [x.strip() for x in _re.split(r"[。\n]", tail) if x.strip()]
+            tail = parts[-1] if parts else tail
+        elif done and "已思考" in tail:
+            # ★ 生成完成、无引导句的正常对话（如"你好"）：取思考段之后的末段。
+            #   没有这个兜底，正常回复永远提取不到 ⇒ 全部假超时（实机踩过）。
+            parts = [x.strip() for x in _re.split(r"[。\n]", body) if x.strip()]
+            if not parts:
+                return ""
+            tail = parts[-1]
+        elif not done and "已思考" in tail:
+            return ""          # 还在思考中途：继续等
         # 去掉重复："X。X" / "X X" 只留一份
         tail = tail.strip(" ：:\n\r\t。")
         m = _re.match(r"^(.{1,200}?)(?:。\1|\s+\1)$", tail)
@@ -212,7 +230,12 @@ class DeepSeekWebBackend(BackendPort):
                                                 "scroll_x": 0, "scroll_y": -400})
                 cur = _unwrap(client.call_tool("dom_cua_get_visible_dom", {
                     "browser_id": browser_id, "tab_id": tab_id}))
-                answer = self._extract(str(cur.get("snapshot") or ""), sent)
+                snap_cur = str(cur.get("snapshot") or "")
+                # ★ 完成门控：回复气泡渲染完才带 footer「内容由 AI 生成」。
+                #   没生成完就提取会把流式半截答案当真（实机踩过）。
+                if "内容由 AI 生成" not in snap_cur:
+                    continue
+                answer = self._extract(snap_cur, sent, done=True)
                 if answer:
                     break
             if not answer:

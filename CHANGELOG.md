@@ -1,3 +1,7 @@
+【App 2.11.282（2026-11-17，FEAT · Super Agent 对话走 DeepSeek 官方 API 底层直返）】· 引擎 V2.4.1
+【修改】Super Agent 对话首选 backend 从 deepseek_web（网页 DOM）改为 remote（DeepSeek 官方 API api.deepseek.com，底层直返 JSON 文本，零浏览器/零截图/零 DOM）；RemoteBackend 对话分支直调 OpenAICompatibleClient.complete 秒回，任务分支仍走 autonomous function calling。
+【现状】remote 实机 402 余额不足、workbuddy_chat CLI 未登录——两条底层直返路径需用户充值/登录后即通；网页版仅作最后兜底。
+【验证】后端判据 18/18（新增 remote 对话直返 AST 判据）。
 【App 2.11.281（2026-11-16，FIX · Super Agent DeepSeek 网页后端新会话 + 正文可读）】· 引擎 V2.4.1
 【修改】DeepSeek 网页后端改为每次新建标签（全新会话，不复用被污染的用户标签）；轮询加滚动让可视区外回复进入 DOM；提取改为跳过已思考过程，只取最终/答案/输出引导句后的正文，思考中途片段返回空继续等——杜绝把思考片段当答案的假成功。
 【验证】后端判据 15/15（新增始终新会话轮询滚动AST 判据）；真实快照提取 ZG_5566 PASS、中途片段返回空 PASS。
