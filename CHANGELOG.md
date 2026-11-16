@@ -1,3 +1,7 @@
+【App 2.11.273（2026-11-16，FIX · 修 route_kernel 两条 false-red 判据）】· 引擎 V2.4.1
+【主题】内核后来新增 AnswerPolicy / AdvancedPolicy / ProductionPolicy 前置分支，而 `test_route_kernel` 两条老判据还按旧打桩点测 state 子路由与回退：调用在到 StatePolicy 之前就被 AnswerPolicy 截走，得到 `policy=answer`。是判据过时，不是能力回归 —— 实现里 state→fixed 的子路由/回退机制逐行还在。
+【修改】两条老判据加 `STATE_ROUTE_ONLY`（关掉 `answer_llm / advanced_auto / autonomy_enabled / production_engine / all_on_profile` 五个前置开关）把调用**隔离到被测路径**，断言一字未放宽；另加 `test_answer_policy_preempts_state_when_enabled` 把"前置分支会截走 state"这个新行为**显式登记**（打桩按真实返回结构，断言 AnswerPolicy 真被调用且其结果成为最终快照），避免只修旧判据却没人证明前置路由仍在工作。版本 2.11.273。
+【验证】`test_route_kernel` 4/4；SA 套件 **173/173**（此前 170/172）；**变异体 3/3 被杀**（去掉任一隔离 → 两条老判据红；把 `answer_llm=True` 改 False → 新判据红）；fast_gate 32/0。
 【App 2.11.272（2026-11-16，FIX · 自主任务归位配置页 / 重复导航 / logo 穿透）】· 引擎 V2.4.1
 【主题】用户报「队列任务和消费结果等标签不见了」「怎么又多了个调度面板」，随后要求自主任务也放进 Super Agent 配置面板、且不能动原有 UI 设计。
 【根因】① `#view-agent` 是 flex column + `overflow:hidden`，`.sa-mission` 为 `flex:0 0 auto` 不收缩，`.sa-mission-log` / `.sa-mission-list` 随日志与任务数无限长高（实测卡片 563px），把 `.agent-tabs` 顶到 y=757，窗口稍矮就被裁掉；② `c92d6071` 换导航项时旧的「调度面板」没删，两个 `data-sheet="view-agent"` 并存；③ `#sheet` 半透明底色让 `stage-empty` 下的 `#welcome` 大 logo 透上来压住内容（`#rl-bar` 早有 `panel-open` 下的 opacity:0，`#welcome` 漏了）。
