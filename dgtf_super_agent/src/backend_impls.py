@@ -164,6 +164,7 @@ class LocalBackend(BackendPort):
     kind = KIND_CHAT
     capabilities = ("chat",)
     cost = COST_LOCAL
+    quality = 1
 
     def available(self, ctx):
         c = dict(ctx or {})
@@ -191,6 +192,7 @@ class MissionBackend(BackendPort):
     # 档位设为 LOCAL 而非 FREE：它是会推进任务的本地路径，
     # 不该靠名字排序抢在 planned_actions / actions 前面当首选。
     cost = COST_LOCAL
+    quality = 2
 
     def available(self, ctx):
         try:
@@ -216,6 +218,7 @@ class DSHBackend(BackendPort):
     kind = KIND_HYBRID
     capabilities = ("chat", "tools", "external")
     cost = COST_EXTERNAL
+    quality = 2
 
     def available(self, ctx):
         try:
@@ -242,6 +245,7 @@ class RemoteBackend(BackendPort):
     kind = KIND_HYBRID
     capabilities = ("chat", "tools", "paid")
     cost = COST_PAID
+    quality = 4
 
     def available(self, ctx):
         from .executor_port import RemoteExecutor
@@ -288,6 +292,7 @@ class WorkBuddyChatBackend(BackendPort):
     kind = KIND_CHAT
     capabilities = ("chat", "connector")
     cost = COST_EXTERNAL
+    quality = 3
 
     def __init__(self, model: str = "fast-model", timeout_s: float = 120.0):
         self.model = str(model or "fast-model")
@@ -342,6 +347,7 @@ class WorkBuddyToolsBackend(BackendPort):
     kind = KIND_HYBRID
     capabilities = ("tools", "connector", "skill")
     cost = COST_EXTERNAL
+    quality = 3
 
     def __init__(self, timeout_s: float = 180.0):
         self.timeout_s = float(timeout_s or 180)

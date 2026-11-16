@@ -62,6 +62,7 @@ class DeepSeekWebBackend(BackendPort):
     kind = KIND_CHAT
     capabilities = ("chat", "browser")
     cost = COST_FREE
+    quality = 1
 
     def __init__(self, wait_s: float = DEFAULT_WAIT_S, poll_s: float = POLL_S):
         self.wait_s = float(wait_s or DEFAULT_WAIT_S)

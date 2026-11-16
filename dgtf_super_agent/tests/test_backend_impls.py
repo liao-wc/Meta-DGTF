@@ -230,6 +230,40 @@ class TestBackendImpls(unittest.TestCase):
             bi._WB_LOGIN.clear()
             bi._WB_LOGIN.update(old)
 
+    def test_remote_chat_mock_returns_text(self):
+        """remote 对话分支：mock complete 返回文本，run() 直返（不碰 autonomous）。"""
+        from dgtf_super_agent.src.backend_impls import RemoteBackend
+        with mock.patch("dgtf_super_agent.src.llm.OpenAICompatibleClient.complete",
+                        return_value="你好！很高兴见到你") as mc:
+            r = RemoteBackend().run("你好", {})
+        self.assertTrue(r.ok)
+        self.assertEqual(r.answer, "你好！很高兴见到你")
+        self.assertIn("remote 对话", r.note)
+        mc.assert_called_once()
+
+    def test_remote_task_uses_autonomous(self):
+        """remote 任务分支：needs_tools 命中时不走 complete，走 RemoteExecutor。"""
+        from dgtf_super_agent.src.backend_impls import RemoteBackend
+        with mock.patch("dgtf_super_agent.src.executor_port.RemoteExecutor") as ME:
+            ME.return_value.run.return_value = mock.Mock(
+                ok=True, output="done", progress=True, note="ok")
+            r = RemoteBackend().run("写个文件到 docs", {"needs_tools": True})
+        self.assertTrue(r.ok)
+        ME.return_value.run.assert_called_once()
+
+    def test_workbuddy_chat_mock_cli(self):
+        """workbuddy_chat：mock codebuddy 子进程返回 JSON，验证提取直返。"""
+        from dgtf_super_agent.src.backend_impls import WorkBuddyChatBackend
+        p = mock.Mock(returncode=0, stdout=b'{"result":"PONG"}', stderr=b"")
+        with mock.patch("dgtf_super_agent.src.backend_impls.subprocess.run",
+                        return_value=p) as sr, \
+             mock.patch("dgtf_super_agent.src.backend_impls.codebuddy_cmd",
+                        return_value=["codebuddy"]):
+            r = WorkBuddyChatBackend(timeout_s=30).run("测试", {})
+        self.assertTrue(r.ok)
+        self.assertEqual(r.answer, "PONG")
+        sr.assert_called_once()
+
     def test_cli_answer_extraction(self):
         self.assertEqual(bi._extract_cli_answer('{"result":"PONG"}'), "PONG")
         self.assertEqual(bi._extract_cli_answer('{"text":"  HI  "}'), "HI")

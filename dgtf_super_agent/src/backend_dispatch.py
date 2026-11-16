@@ -66,6 +66,9 @@ class BackendPort:
     kind = KIND_CHAT
     capabilities: tuple = ()
     cost = COST_FREE
+    # 质量/可靠档（越大越优先）：4=底层直返API 3=底层直返CLI 2=本地/外部文本
+    # 1=网页DOM(脆弱) 0=网页shadowDOM(读不到正文)。成本只在同 quality 内比。
+    quality = 0
 
     def available(self, ctx: dict) -> tuple:
         """返回 (是否可用, 原因)。原因必须可观测，不允许静默不可用。"""
@@ -160,7 +163,9 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     preferred = str(c.get("prefer_backend") or "").strip()
 
     def _order(b):
-        return (0 if b.name == preferred else 1, _cost(b), b.name)
+        # 首选后端最前；同层按 quality 降序（底层直返 > 网页版），再按成本、名字。
+        q = int(getattr(b, "quality", 0) or 0)
+        return (0 if b.name == preferred else 1, -q, _cost(b), b.name)
 
     primary = sorted([b for b in usable if b.kind in primary_kinds], key=_order)
     backup = sorted([b for b in usable if b.kind in backup_kinds], key=_order)

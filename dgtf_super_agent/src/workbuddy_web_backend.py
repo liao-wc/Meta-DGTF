@@ -92,6 +92,7 @@ class WorkBuddyWebBackend(BackendPort):
     kind = KIND_CHAT
     capabilities = ("chat", "browser", "workbuddy")
     cost = COST_FREE
+    quality = 0
 
     def __init__(self, wait_s: float = DEFAULT_WAIT_S, poll_s: float = POLL_S):
         # 兜底后端超时要短：正文 DOM 读不到，等再久也拿不到答案，
