@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.284"
+APP_VERSION = "2.11.285"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6656,6 +6656,16 @@ def _normalize_sa_run(run: dict) -> dict:
     r.setdefault("status", "done" if r["final"] else "idle")
     r.setdefault("ticket_stage", r["status"])
     r.setdefault("owner", "router")
+    # ★ 回复时间：前端对话视图在回复卡片上显示。done 但缺 finished_at 时
+    #   用 created 兜底，保证任何链都有可显示的时间戳。
+    import time as _t_norm
+    if r["final"] and str(r.get("status") or "") in ("done", "error"):
+        r.setdefault("finished_at", r.get("created") or _t_norm.time())
+        try:
+            r.setdefault("elapsed_s", round(float(r["finished_at"])
+                                            - float(r.get("created") or r["finished_at"]), 1))
+        except Exception:
+            r.setdefault("elapsed_s", 0.0)
     return r
 
 

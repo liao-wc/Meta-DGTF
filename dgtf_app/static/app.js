@@ -1455,7 +1455,15 @@ async function pollTask(id) {
 
     renderTasks();
     if (running) p.timer = setTimeout(() => pollTask(id), 1500);
-    else clearTimeout(p.timer);
+    else {
+      clearTimeout(p.timer);
+      /* ★ 20261117：演练（mock）跑完**自动回首屏**，不停在展开的日志视图。
+         真实任务保留展开视图，产物/运行日志按钮还在，可随时回溯。
+         skipServer=true：演练不是 Super Agent 会话，不写 complete 状态机。 */
+      if (st && st.mock && st.status === 'done') {
+        setTimeout(function () { finishSaConversationHome(true); }, 600);
+      }
+    }
   } catch (e) {
     if (taskData[id]) { taskData[id].status = 'error'; taskData[id].error = e.message; renderTasks(); }
   }
@@ -10161,16 +10169,13 @@ async function resolvePendingEntryServer() {
   }
 }
 
-async function finishSaConversationHome() {
-  try {
-    window.__saPendingPromise = api("/api/dsh/app_state/action", {method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({action:"complete"})}).then(function (_sd) {
-        applyServerAppState(_sd);
-        return _sd;
-      });
-    await window.__saPendingPromise;
-  } catch (_) {}
+async function finishSaConversationHome(skipServer) {
+  /* ★ 20261117：点「完成」徽章必须**立即**回首屏。
+     旧实现第一行就 await complete；后端 complete 会对主会话 + 每个 child
+     各发一次 session/rename RPC（timeout 20s/次），UI 清理排在全部慢 RPC 之后
+     —— 实测「点完勋章，展开视图久久不退」。现在 UI 清理原样提前同步执行，
+     complete 后台落盘，响应只更新会话状态，不再阻塞。
+     paintWelcome() 仍留在本函数内（selftest R40 白名单不变）。 */
   const sid = String(window.__saCurrentSid || "");
   if (sid && sid !== window.__mainSaSession) window.__childSaSession = sid;
   window.__saPreferMain = true;
@@ -10198,6 +10203,17 @@ async function finishSaConversationHome() {
   try { paintWelcome(); } catch (_) {}
   centerHomeHero();
   setTimeout(centerHomeHero, 80);
+  /* complete 后台落盘：首屏已就位，这里慢也不再挡 UI；失败静默。
+     skipServer=true 用于演练任务自动回首屏（演练不是 SA 会话，不写状态机）。 */
+  if (skipServer) return;
+  try {
+    window.__saPendingPromise = api("/api/dsh/app_state/action", {method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({action:"complete"})}).then(function (_sd) {
+        applyServerAppState(_sd);
+        return _sd;
+      }).catch(function () { return null; });
+  } catch (_) {}
 }
 async function newChat() {
   const wasDsh = dshMode;
@@ -13304,7 +13320,39 @@ function downloadDiag() {
   }
 }
 
+/* ★ 所有 Super Agent 回复卡片统一带时间：observer 注入，不依赖各渲染点。 */
+function saStampReplyEl(el) {
+  if (!el || el.querySelector('.sa-reply-time')) return;
+  var now = new Date();
+  var hh = String(now.getHours()).padStart(2, '0');
+  var mm = String(now.getMinutes()).padStart(2, '0');
+  var stamp = document.createElement('div');
+  stamp.className = 'sa-reply-time';
+  stamp.textContent = hh + ':' + mm;
+  el.appendChild(stamp);
+}
+function saInstallReplyTimeObserver() {
+  var body = document.getElementById('runlog-body');
+  if (!body || window.__saReplyTimeObserver) return;
+  try {
+    var ob = new MutationObserver(function (muts) {
+      muts.forEach(function (m) {
+        (m.addedNodes || []).forEach(function (n) {
+          if (!n || n.nodeType !== 1) return;
+          if (n.classList && n.classList.contains('sa-main-reply')) saStampReplyEl(n);
+          (n.querySelectorAll ? n.querySelectorAll('.sa-main-reply') : [])
+            .forEach(saStampReplyEl);
+        });
+      });
+    });
+    ob.observe(body, {childList: true, subtree: true});
+    window.__saReplyTimeObserver = ob;
+    body.querySelectorAll('.sa-main-reply').forEach(saStampReplyEl);
+  } catch (_) {}
+}
+
 function init() {
+  saInstallReplyTimeObserver();
   loadDshGuard();
   initDshConfig();
 initDgtfAgentConfig();

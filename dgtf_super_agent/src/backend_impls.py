@@ -355,8 +355,13 @@ class WorkBuddyChatBackend(BackendPort):
         cmd = codebuddy_cmd()
         if not cmd:
             return False, "codebuddy CLI 或 node 解释器不存在"
+        # ★ 以 Super Agent 身份回答：不让底层 CLI 自称 CodeBuddy Code，
+        #   否则用户在统一对话框里看到的是工具身份、体验割裂。
+        sa_sys = ("你是 Meta-DGTF 的 Super Agent，一个统一智能助手。"
+                  "直接回答问题，不要提及 CodeBuddy、CLI 或底层实现细节。")
         cmd = cmd + ["-p", "--output-format", "json",
-                     "--model", self.model] + list(extra or []) + [str(prompt or "")]
+                     "--model", self.model,
+                     "--append-system-prompt", sa_sys] + list(extra or []) + [str(prompt or "")]
         try:
             p = subprocess.run(cmd, cwd=str(ROOT), capture_output=True,
                                timeout=self.timeout_s, env=_wb_auth_env())

@@ -1,3 +1,6 @@
+【App 2.11.285（2026-11-17，FEAT · Super Agent 回复带时间 + 身份统一）】· 引擎 V2.4.1
+【修改】_normalize_sa_run 补 finished_at/elapsed_s；前端 MutationObserver 给所有回复卡片统一注入时间角标（任何渲染路径都带时间）；workbuddy_chat 加 --append-system-prompt 让助手以 Super Agent 身份回答，不再自称 CodeBuddy Code。
+【实机】浏览器真实发送→对话视图显示用户气泡 01:47 + 助手回复卡片 01:47；身份回答正确。
 【App 2.11.284（2026-11-17，FEAT · Super Agent 输出格式统一为架构文档契约）】· 引擎 V2.4.1
 【修改】新增 _normalize_sa_run 统一出口规范化；dispatch 链、旧链（wrapper 覆盖所有 return）、async queued/完成/status 全部规整成文档第五节 run 契约（14 字段）。无论哪条链输出格式一致，不漂移。
 【验证】实机两链均 缺=[]；契约判据 test_sa_run_contract 新增；后端 23/23；门禁 32/0。
