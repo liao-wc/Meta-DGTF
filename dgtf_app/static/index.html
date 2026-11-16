@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.257-release">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.257-release">
-<link rel="stylesheet" href="/static/style.css?v=2.11.257-release">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.258-release">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.258-release">
+<link rel="stylesheet" href="/static/style.css?v=2.11.258-release">
 </head>
 <body class="stage-empty">
-<script src="/static/theme-boot.js?v=2.11.257-release"></script>
+<script src="/static/theme-boot.js?v=2.11.258-release"></script>
 <div id="app-live-status" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:0 0 999px 999px;padding:4px 12px;pointer-events:auto;cursor:pointer;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -652,10 +652,8 @@
             <input id="dgtf-agent-goal-input" class="pill" style="flex:1 1 240px" placeholder="输入目标，点「开始执行目标」直接切进当前主对话">
           </div>
           <div id="dgtf-agent-goal-actions" style="display:flex;gap:6px;margin:-4px 0 10px;flex-wrap:wrap">
-            <button id="dgtf-agent-goal-run" class="ghost" style="font-size:11px;padding:3px 10px;background:rgba(94,106,210,.14);border-color:rgba(94,106,210,.45)">开始执行目标</button>
-            <button id="dgtf-agent-goal-pause" class="ghost" style="font-size:11px">暂停目标</button>
-            <button id="dgtf-agent-goal-resume" class="ghost" style="font-size:11px">恢复目标</button>
-            <button id="dgtf-agent-goal-toggle" class="ghost" style="font-size:11px">暂停目标</button>
+            <span class="muted" style="font-size:10.5px">执行入口已合并到 Agent 面板的「自主任务」</span>
+            <button id="dgtf-agent-goal-goto" class="ghost" style="font-size:11px">去自主任务 →</button>
             <button id="dgtf-agent-goal-edit" class="ghost" style="font-size:11px">编辑目标</button>
             <button id="dgtf-agent-goal-delete" class="ghost" style="font-size:11px">删除目标</button>
           </div>
@@ -833,12 +831,10 @@
           <div id="dgtf-agent-learning-list" style="max-height:150px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
         </section>
         <section class="sa-sec">
-          <div class="sa-sec-h">自主任务</div>
-          <div class="sa-row" style="gap:6px">
-            <input id="dgtf-agent-mission-goal" class="pill" style="flex:1 1 220px" placeholder="输入一个完整目标，Super Agent 自主执行">
-            <button id="dgtf-agent-mission-run" class="ghost">自主执行</button>
-            <button id="dgtf-agent-mission-refresh" class="ghost">刷新</button>
+          <div class="sa-sec-h">任务记录 <span class="muted" style="font-size:10px">只读</span>
+            <button id="dgtf-agent-mission-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新</button>
           </div>
+          <div class="muted" style="font-size:10.5px;margin:0 0 6px">执行入口已合并到 Agent 面板的「自主任务」；这里只看历史记录与执行器状态。</div>
           <div id="dgtf-agent-workers-status" style="font-size:11px;color:var(--t3);margin-top:4px">任务执行器：检查中…</div>
           <div id="dgtf-agent-mission-list" style="max-height:180px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
         </section>
@@ -1109,6 +1105,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.257-release"></script>
+<script src="/static/app.js?v=2.11.258-release"></script>
 </body>
 </html>

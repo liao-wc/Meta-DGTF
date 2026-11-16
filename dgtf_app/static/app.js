@@ -17165,3 +17165,11 @@ async function cadfBlindVote(choice) {
     boot();
   }
 })();
+
+  /* 合并后：配置页的"去自主任务"直接切到 Agent 面板 */
+  const _goalGoto = document.querySelector('#dgtf-agent-goal-goto');
+  if (_goalGoto) _goalGoto.addEventListener('click', () => {
+    if (typeof openSheet === 'function') openSheet('view-agent');
+    const card = document.querySelector('#sa-mission-sec');
+    if (card && card.scrollIntoView) card.scrollIntoView({block: 'nearest'});
+  });
