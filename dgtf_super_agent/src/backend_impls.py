@@ -249,7 +249,10 @@ class MissionBackend(BackendPort):
                                 "root": str(c.get("root") or ROOT)},
                                float(c.get("timeout_s") or 90)) or {}
         ok = bool(r.get("ok"))
-        return BackendResult(ok, answer=str(r.get("note") or ""),
+        # ★ 只有真拿到产出才算成功；否则交回调度层继续降级，
+        #   不能把 "mission xxx done" 这种状态串当答案。
+        ans = str(r.get("answer") or "").strip()
+        return BackendResult(ok and bool(ans), answer=ans,
                              progress=bool(r.get("progress")),
                              note=str(r.get("note") or ""))
 

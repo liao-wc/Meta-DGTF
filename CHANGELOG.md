@@ -1,3 +1,10 @@
+【App 2.11.289（2026-11-17，FEAT · 超级舰队：全后端动态调度，快准狠基线）】· 引擎 V2.4.1
+【重大】DeepSeek 余额充值后 remote 打通：对话 1.1s / 只读任务 12.7s / 写任务 14.5s（文件真落盘）。取消 App 硬设 prefer_backend，交给 plan() 按 quality 自动排序 → remote 自然居首。实测对话从 23s 降到 1.2s（19 倍）。
+【意图识别】TOOL_WORDS 拆成 WRITE/EXEC/READ 三类并扩充，补「读取/查看/列出/搜索/分析/统计」等只读词 + 工作区路径指代；新增 write_intent() 区分写与只读。8/8 分流正确。
+【修假成功】mission 原来只返回 "mission xxx done" 状态串当答案（真产出在 mission.result 被丢弃）→ 改取 result/error 真实产出，无产出则失败交给降级链。
+【判据】新增 scripts/test_sa_dispatch_policy.py（意图分流 + 质量优先 + 无假成功）、scripts/test_sa_process_view.py；均接入 final_acceptance STEPS。
+【文档】super_agent_architecture.md 补「超级舰队战力矩阵」+「动态调度策略」+ 实测基线。
+【验证】后端 23/23、dispatch 判据 PASS、process 判据 PASS、contract 判据 PASS、门禁 32/0。
 【App 2.11.288（2026-11-17，FEAT · 查看执行过程显示本次调度链）】· 引擎 V2.4.1
 【修改】_saRenderDshStyleTimeline 的 others 分组原来收集却不渲染 → 补通用步骤组（dispatch_plan/attempt 不再丢）；startUnifiedSaHome 的回复卡片补「查看执行过程」按钮 + 用本次 run.timeline 渲染过程区（原来依赖不存在的 #sa-home-steps，过程完全空白）；过程区加明确紧凑样式。
 【验证】浏览器实测按钮出现在回复卡片、onclick 切换文字；静态判据 test_sa_process_view；JS语法/后端23/23/门禁32/0。

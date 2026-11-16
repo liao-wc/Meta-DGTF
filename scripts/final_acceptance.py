@@ -123,6 +123,10 @@ STEPS = [
      POLICY_SERVICE),
     # ★ APP → 引擎 → 本地模型 端到端（零 API 成本；服务未起时退出码 2 = 没跑）
     ("e2e_app_local", ["scripts/local_model/e2e_app_local.py"], POLICY_SERVICE),
+    # [2.11.288] Super Agent 动态调度：意图分流 + 质量优先 + mission 无假成功
+    ("sa_dispatch_policy", ["scripts/test_sa_dispatch_policy.py"], POLICY_STRICT),
+    # [2.11.288] Super Agent 过程视图：others 渲染 + 本次 timeline + 过程按钮
+    ("sa_process_view", ["scripts/test_sa_process_view.py"], POLICY_STRICT),
 ]
 
 #: --with-service 时追加：服务在线性检查（服务不可达 ⇒ FAIL）

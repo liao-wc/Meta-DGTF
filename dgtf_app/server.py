@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.288"
+APP_VERSION = "2.11.289"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -22130,10 +22130,12 @@ class Handler(BaseHTTPRequestHandler):
                     _d_task = str(_payload_ur.get("task") or "").strip()
                     _d_ctx = {"root": str(Path(__file__).resolve().parent.parent),
                               "mode": str(_payload_ur.get("mode") or "auto")}
-                    # 对话默认首选 workbuddy_chat（CLI 底层直返文本，已登录可用）；
-                    # remote(DeepSeek API) 需余额，未配好时降级链自动跳过；
-                    # 再降级 deepseek_web → workbuddy_web 兜底。
-                    _d_ctx.setdefault("prefer_backend", "workbuddy_chat")
+                    # ★ 动态最优：不预设固定首选，交给 plan() 按「能力匹配 +
+                    #   quality 降序 + 成本」自动排序（remote 最高质最快，
+                    #   工具任务自动落到 tools/hybrid）。调用方显式传 backend
+                    #   时仍以显式为准（plan 里 backend 优先于一切）。
+                    if _payload_ur.get("prefer_backend"):
+                        _d_ctx["prefer_backend"] = str(_payload_ur["prefer_backend"])
                     for _k in ("backend", "actions", "dry_run", "needs_tools",
                                "allow_workbuddy", "allow_deepseek_web",
                                "mcp_config", "allowed_tools", "web_wait_s"):

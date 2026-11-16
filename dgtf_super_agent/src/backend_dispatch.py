@@ -35,11 +35,23 @@ COST_PAID = 3       # 按 token 计费（远端 API）
 COSTS = (COST_FREE, COST_LOCAL, COST_EXTERNAL, COST_PAID)
 
 # 任务里出现这些词就认为"要动手"，不是纯对话
-TOOL_WORDS = ("写文件", "写个文件", "写一份", "改文件", "删除", "创建",
-              "新建", "保存到", "生成文件", "做个", "执行", "跑一下",
-              "运行", "命令", "构建", "编译", "测试", "部署", "爬",
-              "打开网页", "write", "edit", "delete", "run ",
-              "execute", "compile", "deploy")
+# 【写操作】改/删/建
+WRITE_WORDS = ("写文件", "写个文件", "写一份", "改文件", "修改", "重构", "删除",
+               "创建", "新建", "保存到", "生成文件", "做个", "修复", "实现",
+               "write", "edit", "delete", "refactor", "fix", "implement")
+# 【执行】命令/构建/部署
+EXEC_WORDS = ("执行", "跑一下", "运行", "命令", "构建", "编译", "测试", "部署",
+              "启动", "安装", "爬", "run ", "execute", "compile", "deploy",
+              "build", "install", "npm ", "git ")
+# 【只读探查】读文件/查代码/搜仓库 —— 也算"要动手"（需真实访问本地）
+READ_WORDS = ("读取", "读一下", "查看", "看看", "找一下", "找出", "搜索", "检索",
+              "列出", "列举", "统计", "数一下", "分析", "检查", "审查", "诊断",
+              "这个文件", "这个目录", "项目里", "代码里", "文件里", "仓库",
+              "read ", "search", "find ", "list ", "grep", "analyze", "inspect")
+# 【工作区指代】提到本地路径即视为需访问文件系统
+PATH_HINTS = ("dgtf_app/", "dgtf_engine/", "dgtf_super_agent/", "scripts/",
+              "docs/", ".py", ".md", ".json", ".yaml", "/", "\\")
+TOOL_WORDS = WRITE_WORDS + EXEC_WORDS + READ_WORDS
 
 
 @dataclass
@@ -104,12 +116,28 @@ class BackendRegistry:
 
 
 def needs_tools(task: str, ctx: dict = None) -> bool:
-    """任务是否要动手。ctx 里的显式声明优先。"""
+    """任务是否要动手。ctx 里的显式声明优先。
+
+    判定顺序：显式声明 > 动作词 > 工作区路径指代。
+    ★ 只读探查（读取/查看/列出/分析）也算——它们必须真实访问本地文件，
+      交给纯对话模型会得到"我无法读取文件"的假成功（实测过）。
+    """
     c = dict(ctx or {})
     if "needs_tools" in c:
         return bool(c.get("needs_tools"))
     text = str(task or "").lower()
-    return any(w in text for w in TOOL_WORDS)
+    if any(w in text for w in TOOL_WORDS):
+        return True
+    return any(h in text for h in PATH_HINTS)
+
+
+def write_intent(task: str, ctx: dict = None) -> bool:
+    """是否含写/执行意图（比只读更危险，需要能持久化+可回滚的后端）。"""
+    c = dict(ctx or {})
+    if c.get("write_intent") is not None:
+        return bool(c.get("write_intent"))
+    text = str(task or "").lower()
+    return any(w in text for w in (WRITE_WORDS + EXEC_WORDS))
 
 
 def _cost(b) -> int:

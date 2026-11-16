@@ -154,7 +154,11 @@ def step_local_mission(state: dict, timeout_s: float = 90) -> dict:
             cur = {}
         st = str(cur.get("status") or "")
         if st in ("done", "failed", "error", "cancelled"):
+            # ★ mission 记录里 result 才是真实产出；note 只是状态串。
+            #   原来只回 note（"mission xxx done"）等于把答案丢掉，
+            #   下游会把占位符当答案交给用户（假成功）。
             return {"ok": st == "done", "progress": st != last,
+                    "answer": str(cur.get("result") or cur.get("error") or ""),
                     "note": "mission %s %s" % (mid, st)}
         last = st
         time.sleep(1.0)
