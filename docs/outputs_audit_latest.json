@@ -1,45 +1,49 @@
 {
  "ok": true,
- "generated_at": 1794702650.6317477,
+ "generated_at": 1794745889.4384608,
  "counts": {
-  "packed": 193,
-  "md": 1366,
+  "packed": 203,
+  "md": 1382,
   "run_json": 453,
   "verified": 48,
   "needs_evidence": 5,
-  "unverified": 140,
-  "answer_ready_false": 154,
+  "unverified": 150,
+  "answer_ready_false": 164,
   "missing_quality": 0,
   "stale_30d": 0
  },
  "qualities": {
   "verified": 48,
-  "unverified": 140,
+  "unverified": 150,
   "needs_evidence": 5
  },
  "top_flags": [
   [
    "duty_short",
-   112
+   115
   ],
   [
    "all_closure_unavailable",
-   97
+   101
   ],
   [
    "core_audit_gaps",
    94
   ],
   [
+   "all_closure_gaps",
+   35
+  ],
+  [
    "probe_no_target_covered",
    33
   ],
   [
-   "all_closure_gaps",
-   31
+   "position_all_same_structural",
+   22
   ],
   [
-   "position_all_same_structural",
+   "lazy_empty",
    18
   ],
   [
@@ -47,23 +51,23 @@
    16
   ],
   [
-   "lazy_empty",
-   14
+   "expand_imbalanced_benign",
+   15
   ],
   [
    "not_do_missing",
    14
   ],
   [
-   "expand_imbalanced_benign",
-   12
+   "no_amp_at_all",
+   9
   ],
   [
    "no_amp_candidates",
-   7
+   8
   ],
   [
-   "no_amp_at_all",
+   "expand_imbalanced",
    5
   ],
   [
@@ -83,29 +87,25 @@
    3
   ],
   [
+   "too_many_amp_candidates(100%)",
+   3
+  ],
+  [
    "too_many_amp_candidates(70%)",
    2
   ],
   [
    "ing_rephrased_direct(50%)",
    2
-  ],
-  [
-   "ing_rephrased_direct(52%)",
-   2
-  ],
-  [
-   "too_many_amp_candidates(67%)",
-   2
   ]
  ],
  "top_stops": [],
  "routes": {
-  "0,1,both,all": 102,
+  "0,1,both,all": 108,
   "1": 1,
   "0": 1,
-  "0,1": 19,
-  "1,0": 56,
+  "0,1": 20,
+  "1,0": 57,
   "0,1,0,both,all": 4,
   "1,0,1,both,all": 6
  },
@@ -117,17 +117,17 @@
   "?": 1,
   "paused": 3
  },
- "duplicate_questions": 7,
- "missing_md_n": 32,
- "missing_pack_n": 1205,
+ "duplicate_questions": 11,
+ "missing_md_n": 34,
+ "missing_pack_n": 1213,
  "issues": [],
  "warnings": [
-  "packed 无 md：32 条",
-  "md 无 packed：1205 条",
+  "packed 无 md：34 条",
+  "md 无 packed：1213 条",
   "异常 run 状态：error=11, interrupted=22",
-  "重复题目：7 组",
+  "重复题目：11 组",
   "needs_evidence：5",
-  "answer_ready=false：154"
+  "answer_ready=false：164"
  ],
  "recommendations": [
   "优先复核 needs_evidence：按官方源/联网策略补证，不要只改分类",

@@ -1,0 +1,480 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "run_20261112_052447_8600_b4323350",
+  "answer_sha": "7d8d02f39166e8ee",
+  "question": "北师大团队用脉冲星计时阵限制宇宙黎明超大质量双黑洞，关键证据是什么？",
+  "answer_excerpt": "就目前可确认的方法链条而言，这类工作的关键证据不是某一条单脉冲星的异常，而是脉冲星计时阵残差中的公共信号及其空间相关性：先对每颗毫秒脉冲星长期计时，扣除自转、轨道和色散等确定性模型后得到残差；再在残差中寻找多颗脉冲星共有的低频信号；随后用 Hellings-Downs 角相关检验——即不同脉冲星对之间的残差相关随两天区夹角变化是否呈现特征曲线——来判定该公共信号是否具有引力波背景所预期的空间相关结构。对“宇宙黎明超大质量双黑洞”的限制，则是在上述公共信号（或未显著探测时给出的振幅上限）基础上，把纳赫兹频段的背景振幅和谱指数换算为高红移双黑洞种群的数量密度、质量函数与红移演化的上限，从而说明宇宙黎明时期能贡献多少此类系统。需要强调的是：若信号幅度低于当前灵敏度，结论应表述为上限或排除，而非探测；具体到北师大团队某篇论文用的是哪套数据、HD 相关显著性几个 σ、谱指数取值及排除上限数值，此处无法核实，不能替其给出具体数字。\n\n保留的张力/未判定：无法确认所指的具体论文、数据集（FAST/CPTA 还是国际合并数据）以及关键统计量究竟是 HD 相关显著性、谱指数测量还是高红移源排除上限；这三者性质不同，不能混为一谈。\n残余风险：可能把“上限/排除”误述为“探测”；可能把合作组层面的 CPTA 结果误归为北师大团队的独立证据；模型先验（偏心率、环境耦合、质量函数）会改变对宇宙黎明种群的推断。\n证伪条件：若该团队论文显示其关键证据并非公共信号的空间相关性，而是单一脉冲星计时异常、或仅凭理论模型拟合而无 HD 相关检验；或所用数据与所述不符；或结论实为探测而非上限，则上述回答框架需修正。",
+  "answer_summary": {
+    "question_type": "fact",
+    "answer": "就目前可确认的方法链条而言，这类工作的关键证据不是某一条单脉冲星的异常，而是脉冲星计时阵残差中的公共信号及其空间相关性：先对每颗毫秒脉冲星长期计时，扣除自转、轨道和色散等确定性模型后得到残差；再在残差中寻找多颗脉冲星共有的低频信号；随后用 Hellings-Downs 角相关检验——即不同脉冲星对之间的残差相关随两天区夹角变化是否呈现特征曲线——来判定该公共信号是否具有引力波背景所预期的空间相关结构。对“宇宙黎明超大质量双黑洞”的限制，则是在上述公共信号（或未显著探测时给出的振幅上限）基础上，把纳赫兹频段的背景振幅和谱指数换算为高红移双黑洞种群的数量密度、质量函数与红移演化的上限，从而说明宇宙黎明时期能贡献多少此类系统。需要强调的是：若信号幅度低于当前灵敏度，结论应表述为上限或排除，而非探测；具体到北师大团队某篇论文用的是哪套数据、HD 相关显著性几个 σ、谱指数取值及排除上限数值，此处无法核实，不能替其给出具体数字。\n\n保留的张力/未判定：无法确认所指的具体论文、数据集（FAST/CPTA 还是国际合并数据）以及关键统计量究竟是 HD 相关显著性、谱指数测量还是高红移源排除上限；这三者性质不同，不能混为一谈。\n残余风险：可能把“上限/排除”误述为“探测”；可能把合作组层面的 CPTA 结果误归为北师大团队的独立证据；模型先验（偏心率、环境耦合、质量函数）会改变对宇宙黎明种群的推断。\n证伪条件：若该团队论文显示其关键证据并非公共信号的空间相关性，而是单一脉冲星计时异常、或仅凭理论模型拟合而无 HD 相关检验；或所用数据与所述不符；或结论实为探测而非上限，则上述回答框架需修正。",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": false,
+    "answer_quality": "unverified",
+    "stop_reason": "",
+    "depth": {
+      "structured_chars": 195,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 1,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_contract": {
+      "tension": "无法确认所指的具体论文、数据集（FAST/CPTA 还是国际合并数据）以及关键统计量究竟是 HD 相关显著性、谱指数测量还是高红移源排除上限；这三者性质不同，不能混为一谈。",
+      "residual_risk": "可能把“上限/排除”误述为“探测”；可能把合作组层面的 CPTA 结果误归为北师大团队的独立证据；模型先验（偏心率、环境耦合、质量函数）会改变对宇宙黎明种群的推断。",
+      "falsifier": "若该团队论文显示其关键证据并非公共信号的空间相关性，而是单一脉冲星计时异常、或仅凭理论模型拟合而无 HD 相关检验；或所用数据与所述不符；或结论实为探测而非上限，则上述回答框架需修正。"
+    },
+    "answer_generated_at": "2026-11-12T05:27:44"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "无法确认所指的具体论文、数据集（FAST/CPTA 还是国际合并数据）以及关键统计量究竟是 HD 相关显著性、谱指数测量还是高红移源排除上限；这三者性质不同，不能混为一谈。",
+    "residual_risk": "可能把“上限/排除”误述为“探测”；可能把合作组层面的 CPTA 结果误归为北师大团队的独立证据；模型先验（偏心率、环境耦合、质量函数）会改变对宇宙黎明种群的推断。",
+    "falsifier": "若该团队论文显示其关键证据并非公共信号的空间相关性，而是单一脉冲星计时异常、或仅凭理论模型拟合而无 HD 相关检验；或所用数据与所述不符；或结论实为探测而非上限，则上述回答框架需修正。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "",
+        "answer_sha": "e3b0c44298fc1c14",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "oracle跳转：元数据由已执行 trace 补全（非自然停）",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 15 · & 0 · 线头 0\n\n【锚点】当下要处理：北师大团队用脉冲星计时阵限制宇宙黎明超大质量双黑洞时，具体是哪一条观测或统计证据支撑其结论\n\n【候选】\n  [1×1] 脉冲星计时阵的做法：长期记录毫秒脉冲星的到达时间，扣掉自转与轨道模型后，看残差里有没有公共信号  属性◈阳展开\n  [1×1] 纳赫兹引力波波长以光年计，对应源是上亿到上百亿太阳质量的双黑洞，宇宙黎明时期的高红移双黑洞是候选种群之一  属性◈阳展开\n  [1×0] 中国脉冲星计时阵用 FAST 观测的数十颗脉冲星发表了纳赫兹引力波背景证据，北师大是合作组成员之一  ⚡& 属性◈阳展开\n  [1×0] 这类工作的核心统计量是 Hellings-Downs 角相关：脉冲星对之间的残差相关随夹角变化，呈一条特征曲线  ⚡& 属性◈阳展开\n  [1×0] 对宇宙黎明双黑洞的“限制”，通常是把背景振幅或谱指数换算成双黑洞数量密度、质量函数和红移演化的上限  ⚡& 属性◈阳展开\n  [1×1] 宇宙黎明指红移约 10 到 20、第一代恒星和黑洞种子形成的时期，那时的双黑洞能不能长到够大并进入 PTA 频段，本身是开放问题  属性◈阳展开\n  [1×1] 问题问的是“北师大团队”的具体证据，我无法确认指哪一篇论文、哪一套数据（此处无据）  属性◈阳展开\n  [1×1] 能确认的是方法链条：计时残差、公共信号、HD 相关、源参数限制；具体数值卡在哪一步，我没把握  属性◈阳展开\n  [0×1] 关键证据是 HD 相关的显著性（几个 σ），还是谱指数测量值，还是对高红移源给出的排除上限，三者性质不同，不确定该团队用哪一个  ⚡& 属性◈阴展开\n  [0×0] 若宇宙黎明双黑洞产生的背景幅度低于当前 PTA 灵敏度，所谓“限制”只是上限，不是探测；论文措辞容易把这两件事混在一起  属性◈阴展开\n  [0×1] 该团队用的是 FAST 的 CPTA 数据，还是国际脉冲星计时阵的合并数据，不确定；这直接影响结论的独立性  ⚡& 属性◈阴展开\n  [0×0] 双黑洞的引力波谱依赖轨道偏心率和环境耦合（气体、星团），模型先验会改变对宇宙黎明种群的推断  属性◈阴展开\n  [0×1] 该工作是否做了贝叶斯模型比较，还是只报振幅上限，不确定；这决定“关键证据”是统计证据还是排除曲线  ⚡& 属性◈阴展开\n  [0×0] 宇宙黎明时期（z>10）的双黑洞质量可能偏轻、轨道周期偏短，信号频率偏高，可能落在 PTA 最佳频段之外  属性◈阴展开\n  [0×1] 与 NANOGrav 15 年、EPTA DR2、PPTA 的结果相比，北师大团队的结论有没有独特性，我不掌握（此处无据）  ⚡& 属性◈阴展开\n\n【ing 对撞】\n一、结论：1 端和 0 端的支撑点落在同一批位置上，不是两个立场，是同一段结构的两面读数。\n依据：1 端那几条——扣掉自转与轨道模型看残差、nHz 波长对应上亿到上百亿太阳质量、z 约 10–20 的种子——说的是这条链怎么搭起来；0 端那几条——幅度低于灵敏度就只是上限、谱依赖偏心率与环境耦合、z>10 可能落在最佳频段外——否定的是同一批环节。它们互相咬在同一处。\n\n二、结论：各自推到极端，1 端会承认\"不需要探测到宇宙黎明源，链条本身就算数\"；0 端会承认\"这条结论的全部内容，就是把灵敏度翻译成坐标轴上的一个数\"。\n依据：1 端第一条讲的方法与源是谁无关；0 端最后一条说 z>10 的双黑洞可能压根不产生 PTA 能接住的信号——若如此，被限制的是一个几乎不发信号的种群，结论的信息量趋近零。两个极端都不自相矛盾，这才是麻烦。\n\n三、结论：反转点在\"上限\"这个词上——写出一条上限所需的假设比报一个探测更多，不是更少。\n依据：要把振幅上限换成\"对宇宙黎明双黑洞的限制\"，得先钉死谱形、红移演化、质量函数；池里那条 & 记的正是这一步（换算成数量密度、质量函数、红移演化的上限）。探测只需要信号在，上限需要一整套映射。0 端看着是\"没有\"，结构上比 1 端更沉。\n\n四、结论：这类结论的承重点不在观测，在换算那一段；能查的不是\"哪一条证据\"，是\"哪一段映射被固定、哪一段被放开\"。\n依据：观测只交出振",
+        "answer_sha": "9920713c8d4df98f",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 15,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 1 / 无线头 1 / 停滞 0",
+        "trace_id": "layer-1"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "1",
+        "0"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "就目前可确认的方法链条而言，这类工作的关键证据不是某一条单脉冲星的异常，而是脉冲星计时阵残差中的公共信号及其空间相关性：先对每颗毫秒脉冲星长期计时，扣除自转、轨道和色散等确定性模型后得到残差；再在残差中寻找多颗脉冲星共有的低频信号；随后用 Hellings-Downs 角相关检验——即不同脉冲星对之间的残差相关随两天区夹角变化是否呈现特征曲线——来判定该公共信号是否具有引力波背景所预期的空间相关结构。对“宇宙黎明超大质量双黑洞”的限制，则是在上述公共信号（或未显著探测时给出的振幅上限）基础上，把纳赫兹频段的背景振幅和谱指数换算为高红移双黑洞种群的数量密度、质量函数与红移演化的上限，从而说明宇宙黎明时期能贡献多少此类系统。需要强调的是：若信号幅度低于当前灵敏度，结论应表述为上限或排除，而非探测；具体到北师大团队某篇论文用的是哪套数据、HD 相关显著性几个 σ、谱指数取值及排除上限数值，此处无法核实，不能替其给出具体数字。\n\n保留的张力/未判定：无法确认所指的具体论文、数据集（FAST/CPTA 还是国际合并数据）以及关键统计量究竟是 HD 相关显著性、谱指数测量还是高红移源排除上限；这三者性质不同，不能混为一谈。\n残余风险：可能把“上限/排除”误述为“探测”；可能把合作组层面的 CPTA 结果误归为北师大团队的独立证据；模型先验（偏心率、环境耦合、质量函数）会改变对宇宙黎明种群的推断。\n证伪条件：若该团队论文显示其关键证据并非公共信号的空间相关性，而是单一脉冲星计时异常、或仅凭理论模型拟合而无 HD 相关检验；或所用数据与所述不符；或结论实为探测而非上限，则上述回答框架需修正。",
+      "answer_sha": "83546f2e959f1cee",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "北师大团队用脉冲星计时阵限制宇宙黎明超大质量双黑洞，关键证据是什么？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "profile": "direct_answer_with_boundary",
+        "groups": {
+          "直接回答": {
+            "ok": true,
+            "hit": "answer",
+            "keywords": [
+              "非空回答"
+            ]
+          },
+          "边界/不确定性": {
+            "ok": true,
+            "hit": "boundary",
+            "keywords": [
+              "边界",
+              "不确定",
+              "例外",
+              "风险",
+              "证伪",
+              "局限"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 699,
+        "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+      },
+      "completed_at": "2026-11-12T05:28:18",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {
+      "answer": "就目前可确认的方法链条而言，这类工作的关键证据不是某一条单脉冲星的异常，而是脉冲星计时阵残差中的公共信号及其空间相关性：先对每颗毫秒脉冲星长期计时，扣除自转、轨道和色散等确定性模型后得到残差；再在残差中寻找多颗脉冲星共有的低频信号；随后用 Hellings-Downs 角相关检验——即不同脉冲星对之间的残差相关随两天区夹角变化是否呈现特征曲线——来判定该公共信号是否具有引力波背景所预期的空间相关结构。对“宇宙黎明超大质量双黑洞”的限制，则是在上述公共信号（或未显著探测时给出的振幅上限）基础上，把纳赫兹频段的背景振幅和谱指数换算为高红移双黑洞种群的数量密度、质量函数与红移演化的上限，从而说明宇宙黎明时期能贡献多少此类系统。需要强调的是：若信号幅度低于当前灵敏度，结论应表述为上限或排除，而非探测；具体到北师大团队某篇论文用的是哪套数据、HD 相关显著性几个 σ、谱指数取值及排除上限数值，此处无法核实，不能替其给出具体数字。\n\n保留的张力/未判定：无法确认所指的具体论文、数据集（FAST/CPTA 还是国际合并数据）以及关键统计量究竟是 HD 相关显著性、谱指数测量还是高红移源排除上限；这三者性质不同，不能混为一谈。\n残余风险：可能把“上限/排除”误述为“探测”；可能把合作组层面的 CPTA 结果误归为北师大团队的独立证据；模型先验（偏心率、环境耦合、质量函数）会改变对宇宙黎明种群的推断。\n证伪条件：若该团队论文显示其关键证据并非公共信号的空间相关性，而是单一脉冲星计时异常、或仅凭理论模型拟合而无 HD 相关检验；或所用数据与所述不符；或结论实为探测而非上限，则上述回答框架需修正。",
+      "answer_sha": "83546f2e959f1cee",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": true,
+      "budget_hit": true,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "就目前可确认的方法链条而言，这类工作的关键证据不是某一条单脉冲星的异常，而是脉冲星计时阵残差中的公共信号及其空间相关性：先对每颗毫秒脉冲星长期计时，扣除自转、轨道和色散等确定性模型后得到残差；再在残差中寻找多颗脉冲星共有的低频信号；随后用 Hellings-Downs 角相关检验——即不同脉冲星对之间的残差相关随两天区夹角变化是否呈现特征曲线——来判定该公共信号是否具有引力波背景所预期的空间相关结构。对“宇宙黎明超大质量双黑洞”的限制，则是在上述公共信号（或未显著探测时给出的振幅上限）基础上，把纳赫兹频段的背景振幅和谱指数换算为高红移双黑洞种群的数量密度、质量函数与红移演化的上限，从而说明宇宙黎明时期能贡献多少此类系统。需要强调的是：若信号幅度低于当前灵敏度，结论应表述为上限或排除，而非探测；具体到北师大团队某篇论文用的是哪套数据、HD 相关显著性几个 σ、谱指数取值及排除上限数值，此处无法核实，不能替其给出具体数字。\n\n保留的张力/未判定：无法确认所指的具体论文、数据集（FAST/CPTA 还是国际合并数据）以及关键统计量究竟是 HD 相关显著性、谱指数测量还是高红移源排除上限；这三者性质不同，不能混为一谈。\n残余风险：可能把“上限/排除”误述为“探测”；可能把合作组层面的 CPTA 结果误归为北师大团队的独立证据；模型先验（偏心率、环境耦合、质量函数）会改变对宇宙黎明种群的推断。\n证伪条件：若该团队论文显示其关键证据并非公共信号的空间相关性，而是单一脉冲星计时异常、或仅凭理论模型拟合而无 HD 相关检验；或所用数据与所述不符；或结论实为探测而非上限，则上述回答框架需修正。",
+      "answer_sha": "83546f2e959f1cee",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-12T05:28:18",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-12T05:28:18",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-12T05:28:18",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-12T05:28:18",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 5,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-12T05:28:18",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-12T05:28:18",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-12T05:28:18",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 8,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-12T05:28:18",
+        "answer_sha": "e3b0c44298fc1c14",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 9,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-12T05:28:18",
+        "answer_sha": "9920713c8d4df98f",
+        "counts": {
+          "candidates": 15,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 10,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-12T05:28:18",
+        "route": [
+          "1",
+          "0"
+        ],
+        "answer_sha": "83546f2e959f1cee"
+      },
+      {
+        "seq": 11,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-12T05:28:18",
+        "source": "native_at_stop",
+        "answer_sha": "83546f2e959f1cee"
+      }
+    ],
+    "trace_n": 11,
+    "route": [
+      "1",
+      "0"
+    ],
+    "built_at": "2026-11-12T05:28:18"
+  },
+  "route": [
+    "1",
+    "0"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": true,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": true,
+    "action": "resume",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": false,
+    "has_answer": true,
+    "reason": "预算截断，路线尚未走完；应 resume 原路线",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 699,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "partial",
+        "reason": "答案正确解释了脉冲星计时阵公共信号与Hellings-Downs相关检验的一般证据链，但明确无法核实北师大团队具体论文、数据和统计量，未给出问题所问的关键证据。"
+      },
+      "qwen": {
+        "label": "partial",
+        "reason": "答案正确解释了脉冲星计时阵公共信号与Hellings-Downs相关检验的一般证据链，但明确无法核实北师大团队具体论文、数据集和关键统计量，未直接回答该团队的关键证据是什么。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "partial",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "partial",
+        "reason": "答案正确给出脉冲星计时阵公共信号与 Hellings-Downs 角相关的一般证据链，但明确无法核实北师大团队的具体论文、数据集和关键统计量，未落到问题所问的具体关键证据。",
+        "explicit": true
+      },
+      "reason": "规则验证因无证据引用（evidence_n=0）判 fail，AI 双评（dsh、qwen）一致判 partial，外部基准 GSM8K 与物理题不匹配、未提供独立佐证；三项均已执行且相互不矛盾，但证据链不完整，故整体判 partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-a406bfa5-be5a-4829-ae24-e2e6cb48395a",
+      "completed_at": "2026-11-12T14:08:29"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-12T14:08:29"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "run_20261112_052447_8600_b4323350",
+    "md": "20261112_140809_北师大团队用脉冲星计时阵限制宇宙黎明超大.md",
+    "md_sha256": "7d09610060191da6189ff22cddf2a7ea5f2a99f18a849fb4c285923f14f886f7",
+    "packed": "20261112_140809_北师大团队用脉冲星计时阵限制宇宙黎明超大.packed.json",
+    "packed_sha256": "70365b7a44fc86ba2d02642c3eb677041ddbbb9d55f9e4efa236ca7b7addb7fa",
+    "git_sha": "ecb0edb",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 699,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案正确解释了脉冲星计时阵公共信号与Hellings-Downs相关检验的一般证据链，但明确无法核实北师大团队具体论文、数据和统计量，未给出问题所问的关键证据。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案正确解释了脉冲星计时阵公共信号与Hellings-Downs相关检验的一般证据链，但明确无法核实北师大团队具体论文、数据集和关键统计量，未直接回答该团队的关键证据是什么。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "partial",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "partial",
+          "reason": "答案正确给出脉冲星计时阵公共信号与 Hellings-Downs 角相关的一般证据链，但明确无法核实北师大团队的具体论文、数据集和关键统计量，未落到问题所问的具体关键证据。",
+          "explicit": true
+        },
+        "reason": "规则验证因无证据引用（evidence_n=0）判 fail，AI 双评（dsh、qwen）一致判 partial，外部基准 GSM8K 与物理题不匹配、未提供独立佐证；三项均已执行且相互不矛盾，但证据链不完整，故整体判 partial。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-a406bfa5-be5a-4829-ae24-e2e6cb48395a",
+        "completed_at": "2026-11-12T14:08:29"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-12T14:08:29"
+    },
+    "ai": {
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案正确解释了脉冲星计时阵公共信号与Hellings-Downs相关检验的一般证据链，但明确无法核实北师大团队具体论文、数据和统计量，未给出问题所问的关键证据。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案正确解释了脉冲星计时阵公共信号与Hellings-Downs相关检验的一般证据链，但明确无法核实北师大团队具体论文、数据集和关键统计量，未直接回答该团队的关键证据是什么。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

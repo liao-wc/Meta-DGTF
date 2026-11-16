@@ -1,0 +1,570 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "run_20261114_215931_10128_9a9e8260",
+  "answer_sha": "6cd6ca7e9c206c93",
+  "question": "dry sanity",
+  "answer_excerpt": "“dry sanity”不是一个有公认定义的术语；在缺少上下文时，最稳妥的理解是：它指一种不依赖外部输入、不产生副作用、只做最小自检的“干跑”式合理性检查。具体可按三种常见用法处理：1) 软件/系统语境：指不连接真实依赖、不写数据、不发起网络请求的冒烟自检，只验证配置、路径、接口签名与基本逻辑是否自洽；2) 推理/决策语境：指在不引入新证据的前提下，对已有结论做一致性、边界条件和反例的快速复核；3) 写作/表达语境：指删去修饰后，检查论述是否仍然成立、是否自相矛盾。若你要的是某个特定领域（如测试、运维、AI 评估）中的定义，需要补充该术语出现的原文或场景，因为不同团队可能赋予它不同含义。当前可用的结论是：把它当作“无副作用的最小自检”来使用是安全且可操作的，但不应把它当作充分验证或质量认证。\n\n保留的张力/未判定：术语无公认定义：将其解释为“无副作用最小自检”是合理默认，但与特定团队/文档中的专有含义可能不一致，未判定。\n残余风险：若实际语境要求的是正式测试、安全审计或质量认证，按“干跑自检”处理会低估验证强度，可能遗漏真实缺陷。\n证伪条件：若在原始上下文中找到“dry sanity”的明确定义，且该定义与“无副作用最小自检”不符，则本回答的默认解释被证伪。",
+  "answer_summary": {
+    "question_type": "fact",
+    "answer": "“dry sanity”不是一个有公认定义的术语；在缺少上下文时，最稳妥的理解是：它指一种不依赖外部输入、不产生副作用、只做最小自检的“干跑”式合理性检查。具体可按三种常见用法处理：1) 软件/系统语境：指不连接真实依赖、不写数据、不发起网络请求的冒烟自检，只验证配置、路径、接口签名与基本逻辑是否自洽；2) 推理/决策语境：指在不引入新证据的前提下，对已有结论做一致性、边界条件和反例的快速复核；3) 写作/表达语境：指删去修饰后，检查论述是否仍然成立、是否自相矛盾。若你要的是某个特定领域（如测试、运维、AI 评估）中的定义，需要补充该术语出现的原文或场景，因为不同团队可能赋予它不同含义。当前可用的结论是：把它当作“无副作用的最小自检”来使用是安全且可操作的，但不应把它当作充分验证或质量认证。\n\n保留的张力/未判定：术语无公认定义：将其解释为“无副作用最小自检”是合理默认，但与特定团队/文档中的专有含义可能不一致，未判定。\n残余风险：若实际语境要求的是正式测试、安全审计或质量认证，按“干跑自检”处理会低估验证强度，可能遗漏真实缺陷。\n证伪条件：若在原始上下文中找到“dry sanity”的明确定义，且该定义与“无副作用最小自检”不符，则本回答的默认解释被证伪。",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": false,
+    "answer_quality": "unverified",
+    "stop_reason": "",
+    "depth": {
+      "structured_chars": 0,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 0,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_contract": {
+      "tension": "术语无公认定义：将其解释为“无副作用最小自检”是合理默认，但与特定团队/文档中的专有含义可能不一致，未判定。",
+      "residual_risk": "若实际语境要求的是正式测试、安全审计或质量认证，按“干跑自检”处理会低估验证强度，可能遗漏真实缺陷。",
+      "falsifier": "若在原始上下文中找到“dry sanity”的明确定义，且该定义与“无副作用最小自检”不符，则本回答的默认解释被证伪。"
+    },
+    "answer_generated_at": "2026-11-14T22:00:15"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "术语无公认定义：将其解释为“无副作用最小自检”是合理默认，但与特定团队/文档中的专有含义可能不一致，未判定。",
+    "residual_risk": "若实际语境要求的是正式测试、安全审计或质量认证，按“干跑自检”处理会低估验证强度，可能遗漏真实缺陷。",
+    "falsifier": "若在原始上下文中找到“dry sanity”的明确定义，且该定义与“无副作用最小自检”不符，则本回答的默认解释被证伪。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "",
+        "answer_sha": "e3b0c44298fc1c14",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "dry-layer",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "",
+        "answer_sha": "e3b0c44298fc1c14",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "dry-layer",
+        "trace_id": "layer-1"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "1",
+        "0"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "“dry sanity”不是一个有公认定义的术语；在缺少上下文时，最稳妥的理解是：它指一种不依赖外部输入、不产生副作用、只做最小自检的“干跑”式合理性检查。具体可按三种常见用法处理：1) 软件/系统语境：指不连接真实依赖、不写数据、不发起网络请求的冒烟自检，只验证配置、路径、接口签名与基本逻辑是否自洽；2) 推理/决策语境：指在不引入新证据的前提下，对已有结论做一致性、边界条件和反例的快速复核；3) 写作/表达语境：指删去修饰后，检查论述是否仍然成立、是否自相矛盾。若你要的是某个特定领域（如测试、运维、AI 评估）中的定义，需要补充该术语出现的原文或场景，因为不同团队可能赋予它不同含义。当前可用的结论是：把它当作“无副作用的最小自检”来使用是安全且可操作的，但不应把它当作充分验证或质量认证。\n\n保留的张力/未判定：术语无公认定义：将其解释为“无副作用最小自检”是合理默认，但与特定团队/文档中的专有含义可能不一致，未判定。\n残余风险：若实际语境要求的是正式测试、安全审计或质量认证，按“干跑自检”处理会低估验证强度，可能遗漏真实缺陷。\n证伪条件：若在原始上下文中找到“dry sanity”的明确定义，且该定义与“无副作用最小自检”不符，则本回答的默认解释被证伪。",
+      "answer_sha": "9cf4c79a5e361483",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "dry sanity",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "profile": "direct_answer_with_boundary",
+        "groups": {
+          "直接回答": {
+            "ok": true,
+            "hit": "answer",
+            "keywords": [
+              "非空回答"
+            ]
+          },
+          "边界/不确定性": {
+            "ok": true,
+            "hit": "boundary",
+            "keywords": [
+              "边界",
+              "不确定",
+              "例外",
+              "风险",
+              "证伪",
+              "局限"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 537,
+        "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+      },
+      "completed_at": "2026-11-14T22:01:35",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {
+      "answer": "“dry sanity”不是一个有公认定义的术语；在缺少上下文时，最稳妥的理解是：它指一种不依赖外部输入、不产生副作用、只做最小自检的“干跑”式合理性检查。具体可按三种常见用法处理：1) 软件/系统语境：指不连接真实依赖、不写数据、不发起网络请求的冒烟自检，只验证配置、路径、接口签名与基本逻辑是否自洽；2) 推理/决策语境：指在不引入新证据的前提下，对已有结论做一致性、边界条件和反例的快速复核；3) 写作/表达语境：指删去修饰后，检查论述是否仍然成立、是否自相矛盾。若你要的是某个特定领域（如测试、运维、AI 评估）中的定义，需要补充该术语出现的原文或场景，因为不同团队可能赋予它不同含义。当前可用的结论是：把它当作“无副作用的最小自检”来使用是安全且可操作的，但不应把它当作充分验证或质量认证。\n\n保留的张力/未判定：术语无公认定义：将其解释为“无副作用最小自检”是合理默认，但与特定团队/文档中的专有含义可能不一致，未判定。\n残余风险：若实际语境要求的是正式测试、安全审计或质量认证，按“干跑自检”处理会低估验证强度，可能遗漏真实缺陷。\n证伪条件：若在原始上下文中找到“dry sanity”的明确定义，且该定义与“无副作用最小自检”不符，则本回答的默认解释被证伪。",
+      "answer_sha": "9cf4c79a5e361483",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": false,
+      "budget_hit": false,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "“dry sanity”不是一个有公认定义的术语；在缺少上下文时，最稳妥的理解是：它指一种不依赖外部输入、不产生副作用、只做最小自检的“干跑”式合理性检查。具体可按三种常见用法处理：1) 软件/系统语境：指不连接真实依赖、不写数据、不发起网络请求的冒烟自检，只验证配置、路径、接口签名与基本逻辑是否自洽；2) 推理/决策语境：指在不引入新证据的前提下，对已有结论做一致性、边界条件和反例的快速复核；3) 写作/表达语境：指删去修饰后，检查论述是否仍然成立、是否自相矛盾。若你要的是某个特定领域（如测试、运维、AI 评估）中的定义，需要补充该术语出现的原文或场景，因为不同团队可能赋予它不同含义。当前可用的结论是：把它当作“无副作用的最小自检”来使用是安全且可操作的，但不应把它当作充分验证或质量认证。\n\n保留的张力/未判定：术语无公认定义：将其解释为“无副作用最小自检”是合理默认，但与特定团队/文档中的专有含义可能不一致，未判定。\n残余风险：若实际语境要求的是正式测试、安全审计或质量认证，按“干跑自检”处理会低估验证强度，可能遗漏真实缺陷。\n证伪条件：若在原始上下文中找到“dry sanity”的明确定义，且该定义与“无副作用最小自检”不符，则本回答的默认解释被证伪。",
+      "answer_sha": "9cf4c79a5e361483",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-14T22:01:35",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-14T22:01:35",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T22:01:35",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-14T22:01:35",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 5,
+        "layer": "0",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-14T22:01:35",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": "0",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-14T22:01:35",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 7,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T22:01:35",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 8,
+        "layer": "0",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-14T22:01:35",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 9,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-14T22:01:35",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 10,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-14T22:01:35",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 11,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T22:01:35",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 12,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-14T22:01:35",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 13,
+        "layer": null,
+        "action": "jump_policy",
+        "why": "dialectic：到达 0 后转 ascend 重建",
+        "at": "2026-11-14T22:01:35",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 14,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T22:01:35",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 15,
+        "layer": null,
+        "action": "jump_policy",
+        "why": "dialectic：到达 1 后转 descend 回看",
+        "at": "2026-11-14T22:01:35",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 16,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T22:01:35",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 17,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-14T22:01:35",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 18,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-14T22:01:35",
+        "answer_sha": "e3b0c44298fc1c14",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 19,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-14T22:01:35",
+        "answer_sha": "e3b0c44298fc1c14",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 20,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-14T22:01:35",
+        "route": [
+          "1",
+          "0"
+        ],
+        "answer_sha": "9cf4c79a5e361483"
+      },
+      {
+        "seq": 21,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-14T22:01:35",
+        "source": "native_at_stop",
+        "answer_sha": "9cf4c79a5e361483"
+      }
+    ],
+    "trace_n": 21,
+    "route": [
+      "1",
+      "0"
+    ],
+    "built_at": "2026-11-14T22:01:35"
+  },
+  "route": [
+    "1",
+    "0"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": false,
+    "action": "continue",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": false,
+    "has_answer": true,
+    "reason": "尚未到终点，继续",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 537,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案明确说明该术语无公认定义，并给出可操作的默认解释及适用边界，同时提示需补充上下文，已充分回应问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案明确说明该术语无公认定义，给出三种语境下的可操作解释，并指出需补充上下文，实质回应了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "fail",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案对无公认定义的术语给出了可操作的默认解释、适用边界和证伪条件，实质回应了问题。",
+        "explicit": true
+      },
+      "reason": "规则验证因 evidence_n=0 判 fail，AI 双评虽均为 solved 但 Qwen 回退 DSH 而不独立，外部基准 not_matched，三项验证链未完整闭合。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-2595ff97-9829-4073-b76c-7881213c1d71",
+      "completed_at": "2026-11-14T22:01:35"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-14T22:01:35"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "run_20261114_215931_10128_9a9e8260",
+    "md": "run_20261114_215931_10128_9a9e8260_drysanity.md",
+    "md_sha256": "f8830c56b7694c8766391718828446b9aecf2c84920d89418a071c0b0a477976",
+    "packed": "run_20261114_215931_10128_9a9e8260_drysanity.packed.json",
+    "packed_sha256": "8bf50e4781e5e9d0d74750cdd8e4cd17bce98637327cdfaddcb34878a6c0dc2e",
+    "git_sha": "266f7fc",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 537,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确说明该术语无公认定义，并给出可操作的默认解释及适用边界，同时提示需补充上下文，已充分回应问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确说明该术语无公认定义，给出三种语境下的可操作解释，并指出需补充上下文，实质回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "fail",
+        "self_eval": {
+          "label": "solved",
+          "reason": "答案对无公认定义的术语给出了可操作的默认解释、适用边界和证伪条件，实质回应了问题。",
+          "explicit": true
+        },
+        "reason": "规则验证因 evidence_n=0 判 fail，AI 双评虽均为 solved 但 Qwen 回退 DSH 而不独立，外部基准 not_matched，三项验证链未完整闭合。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-2595ff97-9829-4073-b76c-7881213c1d71",
+        "completed_at": "2026-11-14T22:01:35"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-14T22:01:35"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确说明该术语无公认定义，并给出可操作的默认解释及适用边界，同时提示需补充上下文，已充分回应问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确说明该术语无公认定义，给出三种语境下的可操作解释，并指出需补充上下文，实质回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

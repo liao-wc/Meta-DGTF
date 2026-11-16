@@ -1,0 +1,522 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "run_20261114_220136_10128_184113be",
+  "answer_sha": "6d1d92922941db4b",
+  "question": "dry sanity",
+  "answer_excerpt": "针对“dry sanity”这一输入，当前可用的整合结论是：它不是一个可独立判定的技术命题，而是一个含义未定的短语，可能指“干燥合理性检查/干式健全性校验”，也可能只是占位或测试性输入。在缺少上下文（领域、对象、期望输出）的情况下，不能给出具体操作结论；可用的处理方式是将其视为一次轻量的健全性检查请求：确认输入非空、可解析、无歧义字段，并返回“已接收、需补充上下文才能进一步判定”。若用于系统自检，建议的最小检查项为：输入存在性、编码可读性、是否含明确动作词、是否含可验证对象；本次仅“输入存在性/可读性”可判为通过，其余不可判。\n\n保留的张力/未判定：“dry sanity”究竟是一个待执行的检查规程，还是一个无实质语义的测试串，尚未判定；两种解释对应不同的后续动作，当前保留不合并。\n残余风险：若该短语在特定系统中有约定含义（如某流水线中的固定检查项），按通用语义处理可能偏离预期；反之若按测试串处理，可能漏掉真实检查需求。\n证伪条件：若提供上下文表明“dry sanity”是某既定流程中的具名检查项（含明确检查对象与通过标准），则当前“含义未定、仅做最小存在性检查”的结论被证伪。",
+  "answer_summary": {
+    "answer": "针对“dry sanity”这一输入，当前可用的整合结论是：它不是一个可独立判定的技术命题，而是一个含义未定的短语，可能指“干燥合理性检查/干式健全性校验”，也可能只是占位或测试性输入。在缺少上下文（领域、对象、期望输出）的情况下，不能给出具体操作结论；可用的处理方式是将其视为一次轻量的健全性检查请求：确认输入非空、可解析、无歧义字段，并返回“已接收、需补充上下文才能进一步判定”。若用于系统自检，建议的最小检查项为：输入存在性、编码可读性、是否含明确动作词、是否含可验证对象；本次仅“输入存在性/可读性”可判为通过，其余不可判。\n\n保留的张力/未判定：“dry sanity”究竟是一个待执行的检查规程，还是一个无实质语义的测试串，尚未判定；两种解释对应不同的后续动作，当前保留不合并。\n残余风险：若该短语在特定系统中有约定含义（如某流水线中的固定检查项），按通用语义处理可能偏离预期；反之若按测试串处理，可能漏掉真实检查需求。\n证伪条件：若提供上下文表明“dry sanity”是某既定流程中的具名检查项（含明确检查对象与通过标准），则当前“含义未定、仅做最小存在性检查”的结论被证伪。",
+    "answer_source": "early_solve",
+    "answer_status": "early_solved_unverified",
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "“dry sanity”究竟是一个待执行的检查规程，还是一个无实质语义的测试串，尚未判定；两种解释对应不同的后续动作，当前保留不合并。",
+      "residual_risk": "若该短语在特定系统中有约定含义（如某流水线中的固定检查项），按通用语义处理可能偏离预期；反之若按测试串处理，可能漏掉真实检查需求。",
+      "falsifier": "若提供上下文表明“dry sanity”是某既定流程中的具名检查项（含明确检查对象与通过标准），则当前“含义未定、仅做最小存在性检查”的结论被证伪。"
+    },
+    "answer_ready_reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+    "answer_generated_at": "2026-11-14T22:01:54"
+  },
+  "answer_source": "early_solve",
+  "answer_status": "early_solved_unverified",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "“dry sanity”究竟是一个待执行的检查规程，还是一个无实质语义的测试串，尚未判定；两种解释对应不同的后续动作，当前保留不合并。",
+    "residual_risk": "若该短语在特定系统中有约定含义（如某流水线中的固定检查项），按通用语义处理可能偏离预期；反之若按测试串处理，可能漏掉真实检查需求。",
+    "falsifier": "若提供上下文表明“dry sanity”是某既定流程中的具名检查项（含明确检查对象与通过标准），则当前“含义未定、仅做最小存在性检查”的结论被证伪。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "",
+        "answer_sha": "e3b0c44298fc1c14",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "dry-layer",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "",
+        "answer_sha": "e3b0c44298fc1c14",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "dry-layer",
+        "trace_id": "layer-1"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "0",
+        "both",
+        "all"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "针对“dry sanity”这一输入，当前可用的整合结论是：它不是一个可独立判定的技术命题，而是一个含义未定的短语，可能指“干燥合理性检查/干式健全性校验”，也可能只是占位或测试性输入。在缺少上下文（领域、对象、期望输出）的情况下，不能给出具体操作结论；可用的处理方式是将其视为一次轻量的健全性检查请求：确认输入非空、可解析、无歧义字段，并返回“已接收、需补充上下文才能进一步判定”。若用于系统自检，建议的最小检查项为：输入存在性、编码可读性、是否含明确动作词、是否含可验证对象；本次仅“输入存在性/可读性”可判为通过，其余不可判。\n\n保留的张力/未判定：“dry sanity”究竟是一个待执行的检查规程，还是一个无实质语义的测试串，尚未判定；两种解释对应不同的后续动作，当前保留不合并。\n残余风险：若该短语在特定系统中有约定含义（如某流水线中的固定检查项），按通用语义处理可能偏离预期；反之若按测试串处理，可能漏掉真实检查需求。\n证伪条件：若提供上下文表明“dry sanity”是某既定流程中的具名检查项（含明确检查对象与通过标准），则当前“含义未定、仅做最小存在性检查”的结论被证伪。",
+      "answer_sha": "2a8a35c68ebb5471",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "dry sanity",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "profile": "direct_answer_with_boundary",
+        "groups": {
+          "直接回答": {
+            "ok": true,
+            "hit": "answer",
+            "keywords": [
+              "非空回答"
+            ]
+          },
+          "边界/不确定性": {
+            "ok": true,
+            "hit": "boundary",
+            "keywords": [
+              "边界",
+              "不确定",
+              "例外",
+              "风险",
+              "证伪",
+              "局限"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 496,
+        "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+      },
+      "completed_at": "2026-11-14T22:03:05",
+      "trace_id": "route"
+    },
+    "convergence_answer": {
+      "answer": "针对“dry sanity”这一输入，当前可用的整合结论是：它不是一个可独立判定的技术命题，而是一个含义未定的短语，可能指“干燥合理性检查/干式健全性校验”，也可能只是占位或测试性输入。在缺少上下文（领域、对象、期望输出）的情况下，不能给出具体操作结论；可用的处理方式是将其视为一次轻量的健全性检查请求：确认输入非空、可解析、无歧义字段，并返回“已接收、需补充上下文才能进一步判定”。若用于系统自检，建议的最小检查项为：输入存在性、编码可读性、是否含明确动作词、是否含可验证对象；本次仅“输入存在性/可读性”可判为通过，其余不可判。\n\n保留的张力/未判定：“dry sanity”究竟是一个待执行的检查规程，还是一个无实质语义的测试串，尚未判定；两种解释对应不同的后续动作，当前保留不合并。\n残余风险：若该短语在特定系统中有约定含义（如某流水线中的固定检查项），按通用语义处理可能偏离预期；反之若按测试串处理，可能漏掉真实检查需求。\n证伪条件：若提供上下文表明“dry sanity”是某既定流程中的具名检查项（含明确检查对象与通过标准），则当前“含义未定、仅做最小存在性检查”的结论被证伪。",
+      "answer_sha": "2a8a35c68ebb5471",
+      "answer_source": "early_solve",
+      "status": "solved",
+      "solve_stop": true,
+      "converge_stop": true,
+      "thesis_converged": true,
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "问题已解决",
+      "completed_at": "2026-11-14T22:03:05",
+      "trace_id": "convergence"
+    },
+    "stop_answer": {},
+    "final": {
+      "answer": "针对“dry sanity”这一输入，当前可用的整合结论是：它不是一个可独立判定的技术命题，而是一个含义未定的短语，可能指“干燥合理性检查/干式健全性校验”，也可能只是占位或测试性输入。在缺少上下文（领域、对象、期望输出）的情况下，不能给出具体操作结论；可用的处理方式是将其视为一次轻量的健全性检查请求：确认输入非空、可解析、无歧义字段，并返回“已接收、需补充上下文才能进一步判定”。若用于系统自检，建议的最小检查项为：输入存在性、编码可读性、是否含明确动作词、是否含可验证对象；本次仅“输入存在性/可读性”可判为通过，其余不可判。\n\n保留的张力/未判定：“dry sanity”究竟是一个待执行的检查规程，还是一个无实质语义的测试串，尚未判定；两种解释对应不同的后续动作，当前保留不合并。\n残余风险：若该短语在特定系统中有约定含义（如某流水线中的固定检查项），按通用语义处理可能偏离预期；反之若按测试串处理，可能漏掉真实检查需求。\n证伪条件：若提供上下文表明“dry sanity”是某既定流程中的具名检查项（含明确检查对象与通过标准），则当前“含义未定、仅做最小存在性检查”的结论被证伪。",
+      "answer_sha": "2a8a35c68ebb5471",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "0",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-14T22:03:05",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "0",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-14T22:03:05",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T22:03:05",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "0",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-14T22:03:05",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 5,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-14T22:03:05",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-14T22:03:05",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 7,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T22:03:05",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 8,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "solved_at_layer",
+        "at": "2026-11-14T22:03:05",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 9,
+        "layer": "1",
+        "action": "early_solve_stop",
+        "why": "问题在层内已解决；立即停止，不再进入后续层/回跳",
+        "at": "2026-11-14T22:03:05",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 10,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T22:03:05",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 11,
+        "layer": null,
+        "action": "jump_policy",
+        "why": "dialectic：到达 1 后转 descend 回看",
+        "at": "2026-11-14T22:03:05",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 12,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T22:03:05",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 13,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-14T22:03:05",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 14,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-14T22:03:05",
+        "answer_sha": "e3b0c44298fc1c14",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 15,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-14T22:03:05",
+        "answer_sha": "e3b0c44298fc1c14",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 16,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-14T22:03:05",
+        "route": [
+          "0",
+          "1",
+          "0",
+          "both",
+          "all"
+        ],
+        "answer_sha": "2a8a35c68ebb5471"
+      },
+      {
+        "seq": 17,
+        "layer": null,
+        "action": "convergence_answer",
+        "why": "问题已解决",
+        "at": "2026-11-14T22:03:05",
+        "status": "solved",
+        "answer_sha": "2a8a35c68ebb5471"
+      }
+    ],
+    "trace_n": 17,
+    "route": [
+      "0",
+      "1",
+      "0",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-14T22:03:05"
+  },
+  "route": [
+    "0",
+    "1",
+    "0",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": true,
+    "solve_stop": true,
+    "converge_stop": true,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": false,
+    "action": "stop",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": true,
+    "has_answer": true,
+    "reason": "问题已解决",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 496,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "partial",
+        "reason": "答案承认输入含义未定并给出最小健全性检查框架，但未实际解决“dry sanity”的具体含义或执行结论，仅部分回应。"
+      },
+      "qwen": {
+        "label": "partial",
+        "reason": "答案承认该短语含义未定，仅给出通用处理方式和最小检查项，未针对具体含义给出确定结论，因此部分解决。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "partial",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "partial",
+        "reason": "答案正确指出“dry sanity”含义未定并给出最小健全性检查框架，但未给出可验证的具体结论，仅部分回应。",
+        "explicit": true
+      },
+      "reason": "三项验证齐全，但规则验证因证据数为0判fail，AI双评均为partial且彼此一致，外部基准未匹配，三者结论不完全一致，整体仅部分成立。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-51d00814-9183-4078-9369-267325289cd3",
+      "completed_at": "2026-11-14T22:03:05"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-14T22:03:05"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "run_20261114_220136_10128_184113be",
+    "md": "run_20261114_220136_10128_184113be_drysanity.md",
+    "md_sha256": "e44ec2ee2daaa6bcbc20daa9759f94023dbec3cc637e6fabe2e18a01a203f7a2",
+    "packed": "run_20261114_220136_10128_184113be_drysanity.packed.json",
+    "packed_sha256": "bf06a31a04ce930b18a42fa45843438b0dcd488e60c606343bc57d935c1c01db",
+    "git_sha": "266f7fc",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 496,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案承认输入含义未定并给出最小健全性检查框架，但未实际解决“dry sanity”的具体含义或执行结论，仅部分回应。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案承认该短语含义未定，仅给出通用处理方式和最小检查项，未针对具体含义给出确定结论，因此部分解决。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "partial",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "partial",
+          "reason": "答案正确指出“dry sanity”含义未定并给出最小健全性检查框架，但未给出可验证的具体结论，仅部分回应。",
+          "explicit": true
+        },
+        "reason": "三项验证齐全，但规则验证因证据数为0判fail，AI双评均为partial且彼此一致，外部基准未匹配，三者结论不完全一致，整体仅部分成立。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-51d00814-9183-4078-9369-267325289cd3",
+        "completed_at": "2026-11-14T22:03:05"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-14T22:03:05"
+    },
+    "ai": {
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案承认输入含义未定并给出最小健全性检查框架，但未实际解决“dry sanity”的具体含义或执行结论，仅部分回应。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案承认该短语含义未定，仅给出通用处理方式和最小检查项，未针对具体含义给出确定结论，因此部分解决。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

@@ -175,7 +175,7 @@ def main():
     m = re.search(r'APP_VERSION\s*=\s*"([^"]+)"', app_src)
     app_version = m.group(1) if m else ''
     static['app_version'] = app_version
-    static['app_version_ok'] = app_version >= '2.3.15'
+    static['app_version_ok'] = tuple(int(x) for x in re.findall(r'\d+', app_version)[:3]) >= (2, 3, 15)
     ok = all(r['ok'] for r in results) and all(v for k, v in static.items()
              if k not in ('app_version',))
     out = {

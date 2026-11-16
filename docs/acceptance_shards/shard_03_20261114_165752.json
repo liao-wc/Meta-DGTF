@@ -1,0 +1,38 @@
+{
+  "schema": "dgtf.acceptance_shard.v1",
+  "stamp": "20261114_165752",
+  "shard": 3,
+  "budget_s": 240.0,
+  "elapsed_s": 50.2,
+  "rows": [
+    {
+      "name": "main_no_queue",
+      "ok": true,
+      "elapsed_s": 0.5,
+      "error": "",
+      "tail": "    \"detail\": \"now\"\n    },\n    {\n      \"name\": \"main_no_queue.effective_steer\",\n      \"ok\": true,\n      \"detail\": \"steer\"\n    },\n    {\n      \"name\": \"main_no_queue.gui_default_now\",\n      \"ok\": true,\n      \"detail\": {\n        \"delivery\": \"now\",\n        \"requested_mode\": \"now\",\n        \"effective_mode\": \"steer\"\n      }\n    },\n    {\n      \"name\": \"main_no_queue.direct_default_now\",\n      \"ok\": true,\n      \"detail\": {\n        \"delivery\": \"now\",\n        \"effective_mode\": \"steer\"\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "send_idempotency",
+      "ok": true,
+      "elapsed_s": 0.5,
+      "error": "",
+      "tail": "      \"session_id\": \"session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925\",\n          \"goal\": \"super-agent-v2\",\n          \"route\": \"问答型\",\n          \"memory_hits\": 0,\n          \"prompt_chars\": 503,\n          \"budget\": {\n            \"day\": \"\",\n            \"remote_calls\": 0,\n            \"total_calls\": 0,\n            \"remote_daily_limit\": 0,\n            \"llm_daily_limit\": 0,\n            \"source\": \"memory\"\n          },\n          \"dry_run\": true,\n          \"task\": \"不同任务 dry-run\"\n        }\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "goal_scope",
+      "ok": false,
+      "elapsed_s": 46.6,
+      "error": "rc=1",
+      "tail": "{\n  \"ok\": false,\n  \"checks\": [],\n  \"error\": \"NameError: name 'time' is not defined\"\n}\n"
+    },
+    {
+      "name": "worktree",
+      "ok": false,
+      "elapsed_s": 2.5,
+      "error": "rc=1",
+      "tail": "{\n  \"ok\": false,\n  \"checks\": [],\n  \"error\": \"URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>\"\n}\n"
+    }
+  ],
+  "ok": false
+}

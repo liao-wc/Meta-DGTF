@@ -1,0 +1,473 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261115_164911",
+  "answer_sha": "074001a690d8bb30",
+  "question": "HTTP 200 状态码表示什么？",
+  "answer_excerpt": "HTTP 200 状态码表示请求已成功。服务器已接收、理解并处理了该请求，并在响应中返回所请求的资源或操作结果。它是 HTTP 中最常见的成功状态码，属于 2xx 成功类别；具体语义取决于请求方法：对 GET/HEAD 表示资源已返回，对 POST 表示操作已处理（响应体可携带结果），对 PUT/DELETE 表示操作已完成。注意：200 只说明协议层面的请求成功，不代表业务逻辑一定成功，业务错误可能仍以 200 返回并在响应体中说明。\n\n保留的张力/未判定：200 的协议成功语义与业务成功语义可能不一致，且不同方法下响应体含义不同，无法仅凭状态码判定业务结果。\n残余风险：若调用方仅依据 200 判断业务成功，可能漏判响应体中的业务错误；缓存与中间层也可能对 200 的可缓存性作不同处理。\n证伪条件：若出现服务器返回 200 但未实际处理请求（如仅返回占位响应），或规范将 200 重新定义为不保证请求被处理，则该描述被证伪。",
+  "answer_summary": {
+    "answer": "HTTP 200 状态码表示请求已成功。服务器已接收、理解并处理了该请求，并在响应中返回所请求的资源或操作结果。它是 HTTP 中最常见的成功状态码，属于 2xx 成功类别；具体语义取决于请求方法：对 GET/HEAD 表示资源已返回，对 POST 表示操作已处理（响应体可携带结果），对 PUT/DELETE 表示操作已完成。注意：200 只说明协议层面的请求成功，不代表业务逻辑一定成功，业务错误可能仍以 200 返回并在响应体中说明。\n\n保留的张力/未判定：200 的协议成功语义与业务成功语义可能不一致，且不同方法下响应体含义不同，无法仅凭状态码判定业务结果。\n残余风险：若调用方仅依据 200 判断业务成功，可能漏判响应体中的业务错误；缓存与中间层也可能对 200 的可缓存性作不同处理。\n证伪条件：若出现服务器返回 200 但未实际处理请求（如仅返回占位响应），或规范将 200 重新定义为不保证请求被处理，则该描述被证伪。",
+    "answer_source": "early_solve",
+    "answer_status": "early_solved_unverified",
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "200 的协议成功语义与业务成功语义可能不一致，且不同方法下响应体含义不同，无法仅凭状态码判定业务结果。",
+      "residual_risk": "若调用方仅依据 200 判断业务成功，可能漏判响应体中的业务错误；缓存与中间层也可能对 200 的可缓存性作不同处理。",
+      "falsifier": "若出现服务器返回 200 但未实际处理请求（如仅返回占位响应），或规范将 200 重新定义为不保证请求被处理，则该描述被证伪。"
+    },
+    "answer_ready_reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+    "answer_generated_at": "2026-11-15T16:57:19"
+  },
+  "answer_source": "early_solve",
+  "answer_status": "early_solved_unverified",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "200 的协议成功语义与业务成功语义可能不一致，且不同方法下响应体含义不同，无法仅凭状态码判定业务结果。",
+    "residual_risk": "若调用方仅依据 200 判断业务成功，可能漏判响应体中的业务错误；缓存与中间层也可能对 200 的可缓存性作不同处理。",
+    "falsifier": "若出现服务器返回 200 但未实际处理请求（如仅返回占位响应），或规范将 200 重新定义为不保证请求被处理，则该描述被证伪。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "",
+        "answer_sha": "e3b0c44298fc1c14",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "oracle跳转：元数据由已执行 trace 补全（非自然停）",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 12 · & 3 · 线头 1\n\n【锚点】当下要处理：HTTP 200 这个编号究竟被定义成什么，它是“请求成功”这个判据本身，还是一个只保留编号、判据已被派给别处的位置\n\n【候选】\n  [1×1] RFC 9110 §15.3.1 开篇就是断言句：200 表示请求已成功。判据写在编号的定义正文里，不是一个留给别处去填的空位  属性◈阳展开\n  [1×1] 200 和 204 同时存在，说明「成功」这一判据确实挂在 2xx 上：两者的差别只在有没有内容要返回，不在成没成  属性◈阳展开\n  [1×1] 三位编号的分工是首位定类别、后两位类内区分；「成功」绑在首位的 2 上，200 独有的信息只是「这一类里没有附加情况的那一个」  属性◈阳展开\n  [1×0] HTTP/0.9 的响应只有实体、没有状态行，状态码是 1.0 才加上的层。所以「编号携带判据」是后长出来的，不是协议起点  ⚡& 属性◈阳展开\n  [1×1] 本层复裁落 1：200 自身含「请求成功」这句断言，把它整个降级成空位置不成立；被派走的是成功的可观察形式，不是成败本身  属性◈阳展开\n  [1×1] 2xx 里 201 带 Location、202 带「尚未完成」、206 带范围，都挂条件；200 是唯一不挂条件的默认项，默认项才被当成基线  属性◈阳展开\n  [0×0] gRPC 走 HTTP/2 时要求响应带 200，RPC 的成败另写进 grpc-status 尾字段——这是把「200 不等于调用成功」明文写进规范的一处；具体条款措辞我没逐字核对  属性◈阴展开\n  [0×1] 「请求成功」的主语是请求，不是业务。下单失败但报文走通，返 200 并不违反这条定义；分界线卡在这里，不在编号上  ⚡& 属性◈阴展开\n  [0×0] 服务端拿 200 送业务错误、把错误码塞进响应体，是常见部署做法；这种用法与定义的偏差有没有规范明文禁止，我没核实  属性◈阴展开\n  [0×1] 204、206、201 把「成功」拆成带条件的分支，200 因此是信息量最低的默认分支——它的用处是让客户端不必再问「哪一种成功」  ⚡& 属性◈阴展开\n  [0×0] 代理或缓存转发出去的 200，客户端看到的是这一跳完成还是源站完成，RFC 9110 关于中间件的措辞我没逐字核对  属性◈阴展开\n  [0×0] 裁 0 还是 1，取决于问的是「文本断言了什么」还是「实现靠什么做判断」；这两个问法在本层一直混着用，混着就裁不掉  属性◈阴展开\n\n【ing 对撞】\n一、两端其实在争同一格装了多少，不是两个不同的对象。\nA 端的全部重量压在 RFC 9110 §15.3.1 那句断言上；B 端的全部重量压在 gRPC 要求响应带 200、成败另写进 grpc-status 尾字段这条上。两句描述的是同一格 200，所以这不是两个结构的对撞，是一个结构的两种读法在抢承重墙。\n\n二、A 推到极端，暴露的是覆盖面，不是句子真假。\n若 200 含“成功”全文，则服务端用 200 送业务错误仍然合规。极端下这句不是违规，是必然结论。A 的判据只到报文层，墙外的业务它管不着。\nB 推到极端就塌了：若 200 只是编号，§15.3.1 那句断言可删而无损实现。做不到。客户端按 2xx 分流“重试/不重试”“正常展示/报错展示”，断言一删，分流没有依据。\n\n三、反转点在 B 自己的动作里：gRPC 不是“随便填”，是“必须是 200”。\n一个真空的槽位不需要被强制校验取值。校验这个动作本身，证明格里有内容。B 用一条强制要求来论证“这里是空的”，这条要求反过来把它自己拆了。\n\n四、生成的东西：判据的持有者是首位那个 2，不是 200 这一格。\n200 持有的是“这一格没被附加条件改写”这条信息，而缺省是可读的。依据在同类里：201 挂 Location、202 挂“尚未完成”、206 挂范围，三条分支都带条件，只有 200 不带。不带条件不是没内容，是它相对同类的位置信息。\n\n另一条，结构层面的：HTTP 只给判据留了一格——状态行。业务判据没有第三个位置可放，所以要么挤进这一格（污染定义），要么出走响应体（协议外）。这",
+        "answer_sha": "bfa25501a927faec",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 37,
+          "amps": 10,
+          "threads": 6,
+          "suspensions": 0
+        },
+        "stop_reason": "体力耗尽（3 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 0 / 无线头 0 / 停滞 1",
+        "trace_id": "layer-1"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "HTTP 200 状态码表示请求已成功。服务器已接收、理解并处理了该请求，并在响应中返回所请求的资源或操作结果。它是 HTTP 中最常见的成功状态码，属于 2xx 成功类别；具体语义取决于请求方法：对 GET/HEAD 表示资源已返回，对 POST 表示操作已处理（响应体可携带结果），对 PUT/DELETE 表示操作已完成。注意：200 只说明协议层面的请求成功，不代表业务逻辑一定成功，业务错误可能仍以 200 返回并在响应体中说明。\n\n保留的张力/未判定：200 的协议成功语义与业务成功语义可能不一致，且不同方法下响应体含义不同，无法仅凭状态码判定业务结果。\n残余风险：若调用方仅依据 200 判断业务成功，可能漏判响应体中的业务错误；缓存与中间层也可能对 200 的可缓存性作不同处理。\n证伪条件：若出现服务器返回 200 但未实际处理请求（如仅返回占位响应），或规范将 200 重新定义为不保证请求被处理，则该描述被证伪。",
+      "answer_sha": "3f324dba012c7111",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "HTTP 200 状态码表示什么？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "profile": "direct_answer_with_boundary",
+        "groups": {
+          "直接回答": {
+            "ok": true,
+            "hit": "answer",
+            "keywords": [
+              "非空回答"
+            ]
+          },
+          "边界/不确定性": {
+            "ok": true,
+            "hit": "boundary",
+            "keywords": [
+              "边界",
+              "不确定",
+              "例外",
+              "风险",
+              "证伪",
+              "局限"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 418,
+        "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+      },
+      "completed_at": "2026-11-15T16:57:39",
+      "trace_id": "route"
+    },
+    "convergence_answer": {
+      "answer": "HTTP 200 状态码表示请求已成功。服务器已接收、理解并处理了该请求，并在响应中返回所请求的资源或操作结果。它是 HTTP 中最常见的成功状态码，属于 2xx 成功类别；具体语义取决于请求方法：对 GET/HEAD 表示资源已返回，对 POST 表示操作已处理（响应体可携带结果），对 PUT/DELETE 表示操作已完成。注意：200 只说明协议层面的请求成功，不代表业务逻辑一定成功，业务错误可能仍以 200 返回并在响应体中说明。\n\n保留的张力/未判定：200 的协议成功语义与业务成功语义可能不一致，且不同方法下响应体含义不同，无法仅凭状态码判定业务结果。\n残余风险：若调用方仅依据 200 判断业务成功，可能漏判响应体中的业务错误；缓存与中间层也可能对 200 的可缓存性作不同处理。\n证伪条件：若出现服务器返回 200 但未实际处理请求（如仅返回占位响应），或规范将 200 重新定义为不保证请求被处理，则该描述被证伪。",
+      "answer_sha": "3f324dba012c7111",
+      "answer_source": "early_solve",
+      "status": "solved",
+      "solve_stop": true,
+      "converge_stop": true,
+      "thesis_converged": true,
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "问题已解决",
+      "completed_at": "2026-11-15T16:57:39",
+      "trace_id": "convergence"
+    },
+    "stop_answer": {},
+    "final": {
+      "answer": "HTTP 200 状态码表示请求已成功。服务器已接收、理解并处理了该请求，并在响应中返回所请求的资源或操作结果。它是 HTTP 中最常见的成功状态码，属于 2xx 成功类别；具体语义取决于请求方法：对 GET/HEAD 表示资源已返回，对 POST 表示操作已处理（响应体可携带结果），对 PUT/DELETE 表示操作已完成。注意：200 只说明协议层面的请求成功，不代表业务逻辑一定成功，业务错误可能仍以 200 返回并在响应体中说明。\n\n保留的张力/未判定：200 的协议成功语义与业务成功语义可能不一致，且不同方法下响应体含义不同，无法仅凭状态码判定业务结果。\n残余风险：若调用方仅依据 200 判断业务成功，可能漏判响应体中的业务错误；缓存与中间层也可能对 200 的可缓存性作不同处理。\n证伪条件：若出现服务器返回 200 但未实际处理请求（如仅返回占位响应），或规范将 200 重新定义为不保证请求被处理，则该描述被证伪。",
+      "answer_sha": "3f324dba012c7111",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-15T16:57:39",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-15T16:57:39",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T16:57:39",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "solved_at_layer",
+        "at": "2026-11-15T16:57:39",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 5,
+        "layer": "1",
+        "action": "early_solve_stop",
+        "why": "问题在层内已解决；立即停止，不再进入后续层/回跳",
+        "at": "2026-11-15T16:57:39",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 6,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T16:57:39",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T16:57:39",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 8,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-15T16:57:39",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 9,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-15T16:57:39",
+        "answer_sha": "e3b0c44298fc1c14",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 10,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-15T16:57:39",
+        "answer_sha": "bfa25501a927faec",
+        "counts": {
+          "candidates": 37,
+          "amps": 10,
+          "threads": 6,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 11,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-15T16:57:39",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "3f324dba012c7111"
+      },
+      {
+        "seq": 12,
+        "layer": null,
+        "action": "convergence_answer",
+        "why": "问题已解决",
+        "at": "2026-11-15T16:57:39",
+        "status": "solved",
+        "answer_sha": "3f324dba012c7111"
+      }
+    ],
+    "trace_n": 12,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-15T16:57:39"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": true,
+    "solve_stop": true,
+    "converge_stop": true,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": false,
+    "action": "stop",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": true,
+    "has_answer": true,
+    "reason": "问题已解决",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 418,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案准确解释了HTTP 200表示请求成功，并补充了方法差异和业务语义的注意事项，完整回答了问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案准确解释了HTTP 200表示请求成功，并补充了方法差异、业务语义区别及风险，完整回答了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案准确完整地解释了 HTTP 200 的成功语义、方法差异与业务层面的局限，可以回答该问题",
+        "explicit": true
+      },
+      "reason": "AI 双评一致判定为 solved，但规则验证 status=fail（evidence_n=0）、外部基准 not_matched，三项验证未全部通过，因此整体一致性不成立，只能判定为 partial",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-44c71cab-ca4c-493a-afc1-692a1ff5e127",
+      "completed_at": "2026-11-15T16:57:39"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-15T16:57:39"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261115_164911",
+    "md": "20261115_165728_HTTP200状态码表示什么.md",
+    "md_sha256": "3a6eba578d3c2aa6c0f645009bcd8da101c9ce1ef077dff3cee05b7fa1343370",
+    "packed": "20261115_165728_HTTP200状态码表示什么.packed.json",
+    "packed_sha256": "a223cabadc096e9eabf4794da3080cc9fd64f1f17199f14998e408e16b45cbb0",
+    "git_sha": "1603a41e",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 418,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案准确解释了HTTP 200表示请求成功，并补充了方法差异和业务语义的注意事项，完整回答了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案准确解释了HTTP 200表示请求成功，并补充了方法差异、业务语义区别及风险，完整回答了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "solved",
+          "reason": "答案准确完整地解释了 HTTP 200 的成功语义、方法差异与业务层面的局限，可以回答该问题",
+          "explicit": true
+        },
+        "reason": "AI 双评一致判定为 solved，但规则验证 status=fail（evidence_n=0）、外部基准 not_matched，三项验证未全部通过，因此整体一致性不成立，只能判定为 partial",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-44c71cab-ca4c-493a-afc1-692a1ff5e127",
+        "completed_at": "2026-11-15T16:57:39"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-15T16:57:39"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案准确解释了HTTP 200表示请求成功，并补充了方法差异和业务语义的注意事项，完整回答了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案准确解释了HTTP 200表示请求成功，并补充了方法差异、业务语义区别及风险，完整回答了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

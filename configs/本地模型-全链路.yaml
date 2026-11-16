@@ -226,7 +226,7 @@ external_anchor:
 web_search:
   enabled: false
   backend: deepseek
-  api_key_env: DGTF_API_KEY
+  api_key_env: Super_Agent_API_KEY
   timeout_seconds: 30
   max_retries: 2
   backoff_seconds: 1.8

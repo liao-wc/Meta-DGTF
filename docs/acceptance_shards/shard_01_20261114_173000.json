@@ -1,0 +1,73 @@
+{
+  "schema": "dgtf.acceptance_shard.v1",
+  "stamp": "20261114_173000",
+  "shard": 1,
+  "budget_s": 300.0,
+  "elapsed_s": 573.9,
+  "rows": [
+    {
+      "name": "ui_contract",
+      "ok": true,
+      "elapsed_s": 5.0,
+      "error": "",
+      "tail": "t/route/config\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        },\n        \"/api/super_agent/llm_credentials\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        },\n        \"/api/super_agent/coordinator\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        },\n        \"/api/super_agent/session_permissions\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        }\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "router",
+      "ok": true,
+      "elapsed_s": 2.5,
+      "error": "",
+      "tail": "        \"source\": \"explicit\"\n      }\n    },\n    {\n      \"name\": \"router.ticket_decision\",\n      \"ok\": true,\n      \"detail\": {\n        \"kind\": \"answer\",\n        \"status\": \"done\",\n        \"route_decision\": {\n          \"intent\": \"smalltalk\",\n          \"executor\": \"answer\",\n          \"source\": \"deterministic\",\n          \"reason\": \"quick_answer\",\n          \"confidence\": 0.99,\n          \"api_key_used\": false,\n          \"api_key_available\": true,\n          \"llm_error\": \"\"\n        }\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "coordinator",
+      "ok": true,
+      "elapsed_s": 0.5,
+      "error": "",
+      "tail": "ve\": 0,\n          \"queued\": 0\n        },\n        \"dsh\": {\n          \"ok\": true,\n          \"running\": 2\n        },\n        \"running_by_kind\": {\n          \"unknown\": 1\n        },\n        \"team_pending\": 0,\n        \"ticket_leases\": 1\n      }\n    },\n    {\n      \"name\": \"coordinator.metrics\",\n      \"ok\": true,\n      \"detail\": {\n        \"total\": 1275,\n        \"completed\": 1019,\n        \"success_rate\": 0.7992,\n        \"p50_s\": 1.083,\n        \"p95_s\": 212.22,\n        \"avg_s\": 36.678\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "session_permissions",
+      "ok": true,
+      "elapsed_s": 19.0,
+      "error": "",
+      "tail": "            \"origin\": \"\",\n            \"parent\": \"\",\n            \"managed\": true,\n            \"full_access_applied\": true,\n            \"applied_at\": 1794648623.7595384\n          },\n          {\n            \"session_id\": \"session-320a4bf4-b684-4d48-8065-71cc5f02027d\",\n            \"title\": \"\",\n            \"origin\": \"\",\n            \"parent\": \"\",\n            \"managed\": true,\n            \"full_access_applied\": true,\n            \"applied_at\": 1794648623.7533288\n          }\n        ]\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "llm_key",
+      "ok": true,
+      "elapsed_s": 2.5,
+      "error": "",
+      "tail": "y\",\n        \"unified_policy\": \"super_agent_key_only\"\n      }\n    },\n    {\n      \"name\": \"v2.credentials\",\n      \"ok\": true,\n      \"detail\": {\n        \"api_key_env\": \"Super_Agent_API_KEY\",\n        \"policy\": \"super_agent_key_only\",\n        \"remote_api_enabled\": true,\n        \"base_url\": \"https://api.deepseek.com/v1\",\n        \"model\": \"deepseek-chat\"\n      }\n    },\n    {\n      \"name\": \"credentials.no_leak\",\n      \"ok\": true,\n      \"detail\": {\n        \"secret_in_response\": false\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "runtime",
+      "ok": true,
+      "elapsed_s": 7.0,
+      "error": "",
+      "tail": "   {\n      \"name\": \"outbox.file_delivery\",\n      \"ok\": true,\n      \"detail\": {\n        \"path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\dgtf_memory\\\\agent_console\\\\outbox_delivery.jsonl\",\n        \"lines\": 1186\n      }\n    },\n    {\n      \"name\": \"total_store.counts\",\n      \"ok\": true,\n      \"detail\": {\n        \"sa_sessions\": 9635,\n        \"dsh_conversations\": 604,\n        \"app_records\": 1109,\n        \"tickets\": 1277,\n        \"mandates\": 1346,\n        \"approvals\": 5,\n        \"outbox_pending\": 0\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "browser",
+      "ok": true,
+      "elapsed_s": 14.6,
+      "error": "",
+      "tail": ":30\\n你好！我在，有什么可以帮你的吗？\"\n    },\n    {\n      \"name\": \"turn2.preserved\",\n      \"ok\": true,\n      \"detail\": {\n        \"turns\": 2,\n        \"replies\": 2\n      }\n    },\n    {\n      \"name\": \"turn2.no_waiting\",\n      \"ok\": true,\n      \"detail\": \"你好\\n17:30\\n你好！我在，有什么可以帮你的吗？\\n你好\\n17:30\\n你好！我在，有什么可以帮你的吗？\"\n    },\n    {\n      \"name\": \"screenshot.saved\",\n      \"ok\": true,\n      \"detail\": {\n        \"path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\outputs\\\\super_agent_browser_check.png\",\n        \"bytes\": 89973\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "gui_auth",
+      "ok": true,
+      "elapsed_s": 0.5,
+      "error": "",
+      "tail": "{\n  \"ok\": true,\n  \"checks\": [\n    {\n      \"name\": \"gui_auth.loopback_page\",\n      \"ok\": true,\n      \"detail\": {\n        \"status\": 200,\n        \"bytes\": 200\n      }\n    },\n    {\n      \"name\": \"gui_auth.token_cookie\",\n      \"ok\": true,\n      \"detail\": [\n        \"dgtf_csrf\",\n        \"dgtf_token\"\n      ]\n    },\n    {\n      \"name\": \"gui_auth.api_ok\",\n      \"ok\": true,\n      \"detail\": {\n        \"ok\": true,\n        \"version\": \"2.11.224\"\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "local_run",
+      "ok": false,
+      "elapsed_s": 522.1,
+      "error": "rc=1",
+      "tail": "：后台任务已不在运行。\"\n      }\n    },\n    {\n      \"name\": \"multi_task.run_status_isolated\",\n      \"ok\": true,\n      \"detail\": {\n        \"selected\": \"sa-e9c4b3bf90\",\n        \"expected\": \"sa-e9c4b3bf90\"\n      }\n    },\n    {\n      \"name\": \"multi_task.ticket_isolation\",\n      \"ok\": false,\n      \"detail\": {\n        \"first\": {\n          \"status\": \"interrupted\",\n          \"stage\": \"failed\"\n        },\n        \"second\": {\n          \"status\": \"interrupted\",\n          \"stage\": \"failed\"\n        }\n      }\n    }\n  ]\n}\n"
+    }
+  ],
+  "ok": false
+}

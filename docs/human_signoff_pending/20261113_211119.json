@@ -1,0 +1,465 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261113_211119",
+  "answer_sha": "121685e301df5c90",
+  "question": "2025年全球主要经济体的GDP增速分别是多少？",
+  "answer_excerpt": "截至2025年，全球主要经济体的GDP增速尚无统一的最终官方数值，因为2025年全年数据需待各统计机构在2026年陆续发布和修订。可提供的参考框架如下：美国2025年实际GDP增速大致在2%左右（受消费韧性与投资波动影响）；欧元区整体约1%上下，其中德国偏弱、南欧相对较好；中国2025年增速目标设定在5%左右，实际运行受内需与外部需求共同影响；日本约1%左右；印度仍是主要经济体中增速最高者，约6%—7%区间；英国、加拿大、澳大利亚等约1%—2%。上述均为区间性判断，不同机构（IMF、OECD、世界银行）预测值存在差异，且2025年数据后续会被修订，因此不应视为最终定值。\n\n保留的张力/未判定：预测值与最终核算值之间的差异、各机构口径与修订时点不一致，导致无法给出单一确定数字。\n残余风险：若将区间判断误读为确定统计结果，可能在引用时产生偏差；部分经济体数据后续修订幅度可能较大。\n证伪条件：若2026年各统计机构发布的2025年最终核算数据与上述区间显著不符，或某一经济体增速落在区间之外，则本回答的参考框架被证伪。",
+  "answer_summary": {
+    "answer": "截至2025年，全球主要经济体的GDP增速尚无统一的最终官方数值，因为2025年全年数据需待各统计机构在2026年陆续发布和修订。可提供的参考框架如下：美国2025年实际GDP增速大致在2%左右（受消费韧性与投资波动影响）；欧元区整体约1%上下，其中德国偏弱、南欧相对较好；中国2025年增速目标设定在5%左右，实际运行受内需与外部需求共同影响；日本约1%左右；印度仍是主要经济体中增速最高者，约6%—7%区间；英国、加拿大、澳大利亚等约1%—2%。上述均为区间性判断，不同机构（IMF、OECD、世界银行）预测值存在差异，且2025年数据后续会被修订，因此不应视为最终定值。\n\n保留的张力/未判定：预测值与最终核算值之间的差异、各机构口径与修订时点不一致，导致无法给出单一确定数字。\n残余风险：若将区间判断误读为确定统计结果，可能在引用时产生偏差；部分经济体数据后续修订幅度可能较大。\n证伪条件：若2026年各统计机构发布的2025年最终核算数据与上述区间显著不符，或某一经济体增速落在区间之外，则本回答的参考框架被证伪。",
+    "answer_source": "early_solve",
+    "answer_status": "early_solved_unverified",
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "预测值与最终核算值之间的差异、各机构口径与修订时点不一致，导致无法给出单一确定数字。",
+      "residual_risk": "若将区间判断误读为确定统计结果，可能在引用时产生偏差；部分经济体数据后续修订幅度可能较大。",
+      "falsifier": "若2026年各统计机构发布的2025年最终核算数据与上述区间显著不符，或某一经济体增速落在区间之外，则本回答的参考框架被证伪。"
+    },
+    "answer_ready_reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+    "answer_generated_at": "2026-11-13T21:20:46"
+  },
+  "answer_source": "early_solve",
+  "answer_status": "early_solved_unverified",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "预测值与最终核算值之间的差异、各机构口径与修订时点不一致，导致无法给出单一确定数字。",
+    "residual_risk": "若将区间判断误读为确定统计结果，可能在引用时产生偏差；部分经济体数据后续修订幅度可能较大。",
+    "falsifier": "若2026年各统计机构发布的2025年最终核算数据与上述区间显著不符，或某一经济体增速落在区间之外，则本回答的参考框架被证伪。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "",
+        "answer_sha": "e3b0c44298fc1c14",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "oracle跳转：元数据由已执行 trace 补全（非自然停）",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】当前问题：量子位 | 公众号 QbitAI\n\n【候选】\n  [1×1] [concept/event/person/object] Quantum-centric Agent Innovation Initiative  属性◈阳展开\n\n【ing 对撞】\n【原始问题/处境】\n量子位 | 公众号 QbitAI\n\n### 梦瑶 发自 凹非寺\n量子位 | 公众号 QbitAI\n\nDeepSeek，又有新动作了！\n\n而且这回，官方直接把Personal Agent的底层架构思路公开了。\n\n要知道，此前不少人还在等DeepSeek推出传闻中的「dsh dot」，结果这次先；DeepS\n# DeepSeek 开源 Super-agent：Agent 不下班、不用你 @，任务完成时间直接砍半\n\n技术方舟\n\n发布于 2026-11-02 17:58:41\n\n#### 标准输出：\n\n```plaintext\n一、\n\n二、\n\n三、\n\n四、\n\n五、\n\n六、```\n\n---\n\n## 修改后的标准输出（具体到第六步）:\n\n```plaintext\n一、\n\n二、\n\n三、\n\n四、\n\n五、\n\n`& 第五行（反转点）`\n六、\n\n七、\n\n八、\n\n九、\n\n十、\n\n十一、\n\n十二、、\n\n十三、\n\n十四、\n\n十五、\n\n十六、\n\n十七、\n\n十八、\n\n十九、\n\n二十、\n\n二〇、\n\n二十一、\n\n二十二、\n\n二三十、\n\n二拾、\n\n二十一、\n\n二十二、\n\n二十三、\n\n二十四、\n\n二十五、\n\n二十六、\n\n二十七、\n\n二十八、\n\n二十九、\n\n叁零、\n\n叁壹、\n\n叁贰、\n\n叁叁、\n\n叁肆、\n\n叁伍、\n\n叁陆、\n\n叁柒、\n\n叁捌、\n\n叁玖、\n\n四十、\n\n五十、\n\n六十、\n\n七十、\n\n八十、\n\n九十、\n\n百、\n\n千、\n\n万、\n\n亿、\n\n兆、\n\n律、\n\n法、\n\n电、\n\n磁、\n\n光、\n\n气、\n\n地、\n\n天、\n\n空、\n\n火、\n\n水、\n\n星、\n\n鼎、\n\n棺、\n\n器、\n\n机、\n\n船、\n\n树、\n\n花、\n\n月、\n\n日、\n\n时、\n```\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n请提供需要查询的详细信息，以便我帮您回答。\n\n【质量线索】position_all_same_structural, expand_imbalanced, no_amp_candidates\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】确定性自省核：未发现可疑项\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=0.875、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · 候选产出率（candidate_yield）：ok（n=1、n_new=1、new_ratio=1.0、max_sim=0.0、collapsed=False）\n  · ing 语义密度（ing_density）：ok（value=0.7004、chars=716）\n  · 输出内复读率（output_repetition）：ok（value=0.1713、n=3）",
+        "answer_sha": "95e48f4e2bfd873c",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 3,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "体力耗尽（3 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 3 / 无线头 3 / 停滞 0",
+        "trace_id": "layer-1"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "截至2025年，全球主要经济体的GDP增速尚无统一的最终官方数值，因为2025年全年数据需待各统计机构在2026年陆续发布和修订。可提供的参考框架如下：美国2025年实际GDP增速大致在2%左右（受消费韧性与投资波动影响）；欧元区整体约1%上下，其中德国偏弱、南欧相对较好；中国2025年增速目标设定在5%左右，实际运行受内需与外部需求共同影响；日本约1%左右；印度仍是主要经济体中增速最高者，约6%—7%区间；英国、加拿大、澳大利亚等约1%—2%。上述均为区间性判断，不同机构（IMF、OECD、世界银行）预测值存在差异，且2025年数据后续会被修订，因此不应视为最终定值。\n\n保留的张力/未判定：预测值与最终核算值之间的差异、各机构口径与修订时点不一致，导致无法给出单一确定数字。\n残余风险：若将区间判断误读为确定统计结果，可能在引用时产生偏差；部分经济体数据后续修订幅度可能较大。\n证伪条件：若2026年各统计机构发布的2025年最终核算数据与上述区间显著不符，或某一经济体增速落在区间之外，则本回答的参考框架被证伪。",
+      "answer_sha": "995ab044f80cf9b5",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "2025年全球主要经济体的GDP增速分别是多少？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "profile": "direct_answer_with_boundary",
+        "groups": {
+          "直接回答": {
+            "ok": true,
+            "hit": "answer",
+            "keywords": [
+              "非空回答"
+            ]
+          },
+          "边界/不确定性": {
+            "ok": true,
+            "hit": "boundary",
+            "keywords": [
+              "边界",
+              "不确定",
+              "例外",
+              "风险",
+              "证伪",
+              "局限"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 462,
+        "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+      },
+      "completed_at": "2026-11-13T21:21:49",
+      "trace_id": "route"
+    },
+    "convergence_answer": {
+      "answer": "截至2025年，全球主要经济体的GDP增速尚无统一的最终官方数值，因为2025年全年数据需待各统计机构在2026年陆续发布和修订。可提供的参考框架如下：美国2025年实际GDP增速大致在2%左右（受消费韧性与投资波动影响）；欧元区整体约1%上下，其中德国偏弱、南欧相对较好；中国2025年增速目标设定在5%左右，实际运行受内需与外部需求共同影响；日本约1%左右；印度仍是主要经济体中增速最高者，约6%—7%区间；英国、加拿大、澳大利亚等约1%—2%。上述均为区间性判断，不同机构（IMF、OECD、世界银行）预测值存在差异，且2025年数据后续会被修订，因此不应视为最终定值。\n\n保留的张力/未判定：预测值与最终核算值之间的差异、各机构口径与修订时点不一致，导致无法给出单一确定数字。\n残余风险：若将区间判断误读为确定统计结果，可能在引用时产生偏差；部分经济体数据后续修订幅度可能较大。\n证伪条件：若2026年各统计机构发布的2025年最终核算数据与上述区间显著不符，或某一经济体增速落在区间之外，则本回答的参考框架被证伪。",
+      "answer_sha": "995ab044f80cf9b5",
+      "answer_source": "early_solve",
+      "status": "solved",
+      "solve_stop": true,
+      "converge_stop": true,
+      "thesis_converged": true,
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "问题已解决",
+      "completed_at": "2026-11-13T21:21:49",
+      "trace_id": "convergence"
+    },
+    "stop_answer": {},
+    "final": {
+      "answer": "截至2025年，全球主要经济体的GDP增速尚无统一的最终官方数值，因为2025年全年数据需待各统计机构在2026年陆续发布和修订。可提供的参考框架如下：美国2025年实际GDP增速大致在2%左右（受消费韧性与投资波动影响）；欧元区整体约1%上下，其中德国偏弱、南欧相对较好；中国2025年增速目标设定在5%左右，实际运行受内需与外部需求共同影响；日本约1%左右；印度仍是主要经济体中增速最高者，约6%—7%区间；英国、加拿大、澳大利亚等约1%—2%。上述均为区间性判断，不同机构（IMF、OECD、世界银行）预测值存在差异，且2025年数据后续会被修订，因此不应视为最终定值。\n\n保留的张力/未判定：预测值与最终核算值之间的差异、各机构口径与修订时点不一致，导致无法给出单一确定数字。\n残余风险：若将区间判断误读为确定统计结果，可能在引用时产生偏差；部分经济体数据后续修订幅度可能较大。\n证伪条件：若2026年各统计机构发布的2025年最终核算数据与上述区间显著不符，或某一经济体增速落在区间之外，则本回答的参考框架被证伪。",
+      "answer_sha": "995ab044f80cf9b5",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-13T21:21:49",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-13T21:21:49",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-13T21:21:49",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "solved_at_layer",
+        "at": "2026-11-13T21:21:49",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 5,
+        "layer": "1",
+        "action": "early_solve_stop",
+        "why": "问题在层内已解决；立即停止，不再进入后续层/回跳",
+        "at": "2026-11-13T21:21:49",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 6,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-13T21:21:49",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-13T21:21:49",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 8,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-13T21:21:49",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 9,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-13T21:21:49",
+        "answer_sha": "e3b0c44298fc1c14",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 10,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-13T21:21:49",
+        "answer_sha": "95e48f4e2bfd873c",
+        "counts": {
+          "candidates": 3,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 11,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-13T21:21:49",
+        "route": [
+          "0",
+          "1"
+        ],
+        "answer_sha": "995ab044f80cf9b5"
+      },
+      {
+        "seq": 12,
+        "layer": null,
+        "action": "convergence_answer",
+        "why": "问题已解决",
+        "at": "2026-11-13T21:21:49",
+        "status": "solved",
+        "answer_sha": "995ab044f80cf9b5"
+      }
+    ],
+    "trace_n": 12,
+    "route": [
+      "0",
+      "1"
+    ],
+    "built_at": "2026-11-13T21:21:49"
+  },
+  "route": [
+    "0",
+    "1"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": true,
+    "solve_stop": true,
+    "converge_stop": true,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": false,
+    "action": "stop",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": true,
+    "has_answer": true,
+    "reason": "问题已解决",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 462,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "partial",
+        "reason": "问题要求2025年各主要经济体的具体GDP增速，答案仅给出区间性预测并说明无最终数据，未提供确定数值，但覆盖了主要经济体并解释了不确定性。"
+      },
+      "qwen": {
+        "label": "partial",
+        "reason": "答案给出了主要经济体2025年GDP增速的区间性参考，但未提供确定数值，且明确说明数据尚未最终确定，因此部分解决了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "partial",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "partial",
+        "reason": "答案覆盖了主要经济体并给出区间与不确定性说明，但未提供用户要求的确定国别增速清单，只能算部分解决。",
+        "explicit": true
+      },
+      "reason": "规则验证因无证据判 fail，AI 双评均为 partial，且 qwen 侧回退同源模型、独立性不足，外部基准又未匹配，三项均未支持 solved 且不完整一致，故整体判 partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-e2bf8832-d642-44be-b750-c18708176565",
+      "completed_at": "2026-11-13T21:21:49"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-13T21:21:49"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261113_211119",
+    "md": "20261113_212122_2025年全球主要经济体的GDP增速分别.md",
+    "md_sha256": "107b0ebb632c8e681d024cb3dfc4c238a452ac4cd3ae9486e952ed75c9c85d09",
+    "packed": "20261113_212122_2025年全球主要经济体的GDP增速分别.packed.json",
+    "packed_sha256": "290385832178c4294e817409c79f5c22c1a8bea7b838d6b1ea3c1ca5d38ba417",
+    "git_sha": "2ba9c4e",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 462,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "问题要求2025年各主要经济体的具体GDP增速，答案仅给出区间性预测并说明无最终数据，未提供确定数值，但覆盖了主要经济体并解释了不确定性。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案给出了主要经济体2025年GDP增速的区间性参考，但未提供确定数值，且明确说明数据尚未最终确定，因此部分解决了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "partial",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "partial",
+          "reason": "答案覆盖了主要经济体并给出区间与不确定性说明，但未提供用户要求的确定国别增速清单，只能算部分解决。",
+          "explicit": true
+        },
+        "reason": "规则验证因无证据判 fail，AI 双评均为 partial，且 qwen 侧回退同源模型、独立性不足，外部基准又未匹配，三项均未支持 solved 且不完整一致，故整体判 partial。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-e2bf8832-d642-44be-b750-c18708176565",
+        "completed_at": "2026-11-13T21:21:49"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-13T21:21:49"
+    },
+    "ai": {
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "问题要求2025年各主要经济体的具体GDP增速，答案仅给出区间性预测并说明无最终数据，未提供确定数值，但覆盖了主要经济体并解释了不确定性。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案给出了主要经济体2025年GDP增速的区间性参考，但未提供确定数值，且明确说明数据尚未最终确定，因此部分解决了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

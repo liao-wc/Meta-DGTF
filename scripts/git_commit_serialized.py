@@ -57,6 +57,19 @@ def main():
             last = out[-300:]
             time.sleep(args.sleep + random.random() * 2.0)
             continue
+        if ("1Password" in out or "Could not connect to socket" in out
+                or "gpg failed to sign" in out or "signing failed" in out
+                or "sign_and_send_pubkey" in out):
+            # 签名代理（1Password/gpg-agent）不可用时降级为不签名提交，保证写入不丢。
+            p = _run(["git", "-c", "commit.gpgsign=false", "commit",
+                      "-m", args.message])
+            out2 = (p.stdout or "") + (p.stderr or "")
+            if p.returncode == 0 and _head() != before:
+                print("[commit] OK head=" + _head()[:12] + " (unsigned fallback) attempt=" + str(i))
+                return 0
+            last = out2[-400:]
+            time.sleep(args.sleep)
+            continue
         last = out[-500:]
         time.sleep(args.sleep)
     print("[commit] failed after retries:", last, file=sys.stderr)

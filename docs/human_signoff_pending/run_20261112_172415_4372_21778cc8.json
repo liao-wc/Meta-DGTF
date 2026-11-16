@@ -1,0 +1,480 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "run_20261112_172415_4372_21778cc8",
+  "answer_sha": "66345a4c25065484",
+  "question": "中国疾控 2026 年 11 月健康防护提示：流感、诺如与蚊媒传染病重点是什么？",
+  "answer_excerpt": "11 月这三类病的防护重点不在同一条链上，要分开抓。流感：以飞沫和手接触传播为主，重点是通风、口罩、咳嗽礼仪和手卫生；老人、孕妇、慢性病患者和婴幼儿属重症高风险，出现发热应尽早就医；疫苗要打，但接种后约两周才起抗体，11 月接种挡不住当月的抬头，真正的高峰通常在 12 月至次年 1 月，所以现在打仍然划算，只是不能把它当作当月保险。诺如：粪口和呕吐物气溶胶传播，重点是酒精无效——手要用肥皂加流动水搓洗，环境要用含氯消毒剂而非酒精；学校和托幼机构出现呕吐时，先疏散周围人，再用含氯消毒剂覆盖呕吐物、静置足够时间后清除，最后拖擦；患者症状消失后 48 小时再返校返岗，食品从业者更严。蚊媒：11 月风险按地域分，广东、广西、海南仍有媒介蚊虫活动和登革热本地传播风险，重点是防蚊灭蚊、清积水；北方此时蚊虫基本停止活动，不作为重点。三类病不要混写：通风口罩对流感有用，对诺如和蚊媒基本不构成防护重点。\n\n保留的张力/未判定：全国提示如何同时处理南北差异未定：11 月北方已入流感季、南方仍在防蚊，蚊媒是写成南方局部提醒还是笼统列一条，取决于原文行文口径；含氯消毒剂是否给出具体浓度（一般环境约 500mg/L、呕吐物污染面更高）也未定，只写“用含氯消毒剂”会导致一线自行配比。\n残余风险：上述重点是按三类病传播链和 11 月流行病学特征推得的可执行要点，并非对疾控 2026 年 11 月提示原文条目的复述；原文的具体条目归属、重点场所与重点人群分栏、蚊媒是否单列南方提醒、消毒剂浓度是否写入，均无法确认，实际以正式发布文本为准。\n证伪条件：若疾控 2026 年 11 月提示原文明确将蚊媒列为全国性重点、或未区分南北，或给出与上述不同的诺如呕吐物处置顺序与消毒浓度、或未提及 48 小时返校返岗，则本回答中相应条目被证伪。",
+  "answer_summary": {
+    "question_type": "fact",
+    "answer": "11 月这三类病的防护重点不在同一条链上，要分开抓。流感：以飞沫和手接触传播为主，重点是通风、口罩、咳嗽礼仪和手卫生；老人、孕妇、慢性病患者和婴幼儿属重症高风险，出现发热应尽早就医；疫苗要打，但接种后约两周才起抗体，11 月接种挡不住当月的抬头，真正的高峰通常在 12 月至次年 1 月，所以现在打仍然划算，只是不能把它当作当月保险。诺如：粪口和呕吐物气溶胶传播，重点是酒精无效——手要用肥皂加流动水搓洗，环境要用含氯消毒剂而非酒精；学校和托幼机构出现呕吐时，先疏散周围人，再用含氯消毒剂覆盖呕吐物、静置足够时间后清除，最后拖擦；患者症状消失后 48 小时再返校返岗，食品从业者更严。蚊媒：11 月风险按地域分，广东、广西、海南仍有媒介蚊虫活动和登革热本地传播风险，重点是防蚊灭蚊、清积水；北方此时蚊虫基本停止活动，不作为重点。三类病不要混写：通风口罩对流感有用，对诺如和蚊媒基本不构成防护重点。\n\n保留的张力/未判定：全国提示如何同时处理南北差异未定：11 月北方已入流感季、南方仍在防蚊，蚊媒是写成南方局部提醒还是笼统列一条，取决于原文行文口径；含氯消毒剂是否给出具体浓度（一般环境约 500mg/L、呕吐物污染面更高）也未定，只写“用含氯消毒剂”会导致一线自行配比。\n残余风险：上述重点是按三类病传播链和 11 月流行病学特征推得的可执行要点，并非对疾控 2026 年 11 月提示原文条目的复述；原文的具体条目归属、重点场所与重点人群分栏、蚊媒是否单列南方提醒、消毒剂浓度是否写入，均无法确认，实际以正式发布文本为准。\n证伪条件：若疾控 2026 年 11 月提示原文明确将蚊媒列为全国性重点、或未区分南北，或给出与上述不同的诺如呕吐物处置顺序与消毒浓度、或未提及 48 小时返校返岗，则本回答中相应条目被证伪。",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": false,
+    "answer_quality": "unverified",
+    "stop_reason": "",
+    "depth": {
+      "structured_chars": 300,
+      "citations": 6,
+      "layers": 4,
+      "layers_standard": 1,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_contract": {
+      "tension": "全国提示如何同时处理南北差异未定：11 月北方已入流感季、南方仍在防蚊，蚊媒是写成南方局部提醒还是笼统列一条，取决于原文行文口径；含氯消毒剂是否给出具体浓度（一般环境约 500mg/L、呕吐物污染面更高）也未定，只写“用含氯消毒剂”会导致一线自行配比。",
+      "residual_risk": "上述重点是按三类病传播链和 11 月流行病学特征推得的可执行要点，并非对疾控 2026 年 11 月提示原文条目的复述；原文的具体条目归属、重点场所与重点人群分栏、蚊媒是否单列南方提醒、消毒剂浓度是否写入，均无法确认，实际以正式发布文本为准。",
+      "falsifier": "若疾控 2026 年 11 月提示原文明确将蚊媒列为全国性重点、或未区分南北，或给出与上述不同的诺如呕吐物处置顺序与消毒浓度、或未提及 48 小时返校返岗，则本回答中相应条目被证伪。"
+    },
+    "answer_generated_at": "2026-11-12T17:26:45"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "全国提示如何同时处理南北差异未定：11 月北方已入流感季、南方仍在防蚊，蚊媒是写成南方局部提醒还是笼统列一条，取决于原文行文口径；含氯消毒剂是否给出具体浓度（一般环境约 500mg/L、呕吐物污染面更高）也未定，只写“用含氯消毒剂”会导致一线自行配比。",
+    "residual_risk": "上述重点是按三类病传播链和 11 月流行病学特征推得的可执行要点，并非对疾控 2026 年 11 月提示原文条目的复述；原文的具体条目归属、重点场所与重点人群分栏、蚊媒是否单列南方提醒、消毒剂浓度是否写入，均无法确认，实际以正式发布文本为准。",
+    "falsifier": "若疾控 2026 年 11 月提示原文明确将蚊媒列为全国性重点、或未区分南北，或给出与上述不同的诺如呕吐物处置顺序与消毒浓度、或未提及 48 小时返校返岗，则本回答中相应条目被证伪。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "",
+        "answer_sha": "e3b0c44298fc1c14",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "oracle跳转：元数据由已执行 trace 补全（非自然停）",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 14 · & 4 · 线头 3\n\n【锚点】当下要处理的是：11 月流感、诺如、蚊媒这三类病各自的防护重点是什么；疾控那份提示的原文不是重点。支点落在“重点”上，也就是要能实际执行的几条做法，而不是复述一份文件。\n\n【候选】\n  [1×1] 三类病走三条不同的传播链：流感靠飞沫和手接触，诺如靠粪口和呕吐物气溶胶，蚊媒靠伊蚊叮咬。防护重点因此不通用，一条做法套不到另一条上  属性◈阳展开\n  [1×0] 流感疫苗打下去要两周才起抗体，11 月才接种赶不上 11 月这波抬头；但高峰通常在 12 月到次年 1 月，此时打仍然划算，只是不能拿它当当月保险  ⚡& 属性◈阳展开\n  [1×1] 诺如的关键细节是酒精无效：免洗洗手液杀不动它，得用肥皂加流动水搓洗；环境消毒要用含氯消毒剂，不是喷酒精  属性◈阳展开\n  [1×1] 学校、托幼机构一旦出现呕吐，处置顺序决定扩散范围：先疏散周围人，再用含氯消毒剂覆盖呕吐物、静置足够时间后清除，最后才拖擦  属性◈阳展开\n  [1×0] 蚊媒传染病在 11 月的风险按地域分开：广东、广西、海南仍有媒介蚊虫活动和登革热本地传播风险；北方此时蚊虫基本停止活动，重点不在这里  ⚡& 属性◈阳展开\n  [1×0] 流感按人群分层：老人、孕妇、慢性病患者、婴幼儿是重症高风险，防护强度要高于健康成年人，出现发热应尽早就医而不是硬扛  ⚡& 属性◈阳展开\n  [1×1] 通风、口罩、咳嗽礼仪属于呼吸道传染病通用手段，对流感管用；这两条对诺如和蚊媒基本不构成防护重点，混着写会稀释真正的做法  属性◈阳展开\n  [0×0] 疾控这类月度提示通常按病种分条，再加重点场所和重点人群两栏；今年这份的实际条目归属看不到，所以“重点”究竟落在哪几条、给谁看，此处无据  属性◈阴展开\n  [0×0] 同一份全国提示要怎么处理南北差异：11 月北方已进流感季、南方还在防蚊，是把蚊媒写成南方局部提醒，还是笼统列一条，不清楚。这一点取决于提示的行文口径，我没法替它定  属性◈阴展开\n  [0×0] 诺如的执行层问题不在“勤洗手”，而在病后何时能返校返岗：常见口径是症状消失后 48 小时再复工复课，食品从业者更严。这属于实操重点，但是否进“个人防护提示”未定  属性◈阴展开\n  [0×0] 含氯消毒剂写不写浓度，直接决定能不能执行：一般环境用 500mg/L 左右，呕吐物污染面要高得多。提示若只写“用含氯消毒剂”，一线会各自拍脑袋配比  属性◈阴展开\n  [0×0] 11 月是流感抬头期，不是高峰。措辞若偏警示，容易被读成“11 月最危险”，实际重症压力在更晚；这个时间差值得在解读时点破  属性◈阴展开\n  [0×1] 蚊媒这块有两个层面容易混：防蚊灭蚊、清积水是个人和社区能做的；输入性病例监测、蚊媒密度监测是疾控侧动作。把两者写成一条，读者会不知道自己要干什么  ⚡& 属性◈阴展开\n  [0×1] 诺如的“清积水”和蚊媒的“清积水”不是一回事：前者指食品饮水卫生和污染面处理，后者指容器积水。字面重合容易串  ⚡& 属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n**1 说的是“动作找到了链条上的切断点”，0 说的是“切断点找到了，但执行者和归属没定”——这两者并不构成“有据/无据”的对立，它们只是同一件事的两半。**\n\n依据：在候选池里，四条 [1×1] 各自都落在某个具体的传播链节点上——飞沫与手接触、粪口与呕吐物气溶胶、伊蚊叮咬；四条 [0×0] 没有一条属于“不知道该做什么”，而全都属于“不知道该由谁做、按什么口径做”：条目归属、南北写法、浓度数字、返校时点。\n\n二、各推到极端\n\n**1 推到极端：只要盯住一条链，就能单独成立，于是就不需要排序——三条线同时都算重点。这一步自己就立不住了。** 护住一条链的前提是有人分配注意力；11 月里一个人能分给防护的注意力是固定的，三条并列就等于没有优先级。立不住的环节在“并列”，不在“对不对”。\n\n**0 推到极端：所有未定项都等原文口径确认之后再动手。结果就是行动被归属绑死。** 文件没写浓度就不配消毒液，文件没分南北就不做防蚊。立不住的环节在“把动作的生效条件交给文本”。\n\n三、找反转点\n",
+        "answer_sha": "5fd5be45a0203ce4",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 14,
+          "amps": 4,
+          "threads": 3,
+          "suspensions": 0
+        },
+        "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 0 / 无线头 0 / 停滞 1",
+        "trace_id": "layer-1"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "1",
+        "0"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "11 月这三类病的防护重点不在同一条链上，要分开抓。流感：以飞沫和手接触传播为主，重点是通风、口罩、咳嗽礼仪和手卫生；老人、孕妇、慢性病患者和婴幼儿属重症高风险，出现发热应尽早就医；疫苗要打，但接种后约两周才起抗体，11 月接种挡不住当月的抬头，真正的高峰通常在 12 月至次年 1 月，所以现在打仍然划算，只是不能把它当作当月保险。诺如：粪口和呕吐物气溶胶传播，重点是酒精无效——手要用肥皂加流动水搓洗，环境要用含氯消毒剂而非酒精；学校和托幼机构出现呕吐时，先疏散周围人，再用含氯消毒剂覆盖呕吐物、静置足够时间后清除，最后拖擦；患者症状消失后 48 小时再返校返岗，食品从业者更严。蚊媒：11 月风险按地域分，广东、广西、海南仍有媒介蚊虫活动和登革热本地传播风险，重点是防蚊灭蚊、清积水；北方此时蚊虫基本停止活动，不作为重点。三类病不要混写：通风口罩对流感有用，对诺如和蚊媒基本不构成防护重点。\n\n保留的张力/未判定：全国提示如何同时处理南北差异未定：11 月北方已入流感季、南方仍在防蚊，蚊媒是写成南方局部提醒还是笼统列一条，取决于原文行文口径；含氯消毒剂是否给出具体浓度（一般环境约 500mg/L、呕吐物污染面更高）也未定，只写“用含氯消毒剂”会导致一线自行配比。\n残余风险：上述重点是按三类病传播链和 11 月流行病学特征推得的可执行要点，并非对疾控 2026 年 11 月提示原文条目的复述；原文的具体条目归属、重点场所与重点人群分栏、蚊媒是否单列南方提醒、消毒剂浓度是否写入，均无法确认，实际以正式发布文本为准。\n证伪条件：若疾控 2026 年 11 月提示原文明确将蚊媒列为全国性重点、或未区分南北，或给出与上述不同的诺如呕吐物处置顺序与消毒浓度、或未提及 48 小时返校返岗，则本回答中相应条目被证伪。",
+      "answer_sha": "168a7f5a5a89994d",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "中国疾控 2026 年 11 月健康防护提示：流感、诺如与蚊媒传染病重点是什么？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "profile": "direct_answer_with_boundary",
+        "groups": {
+          "直接回答": {
+            "ok": true,
+            "hit": "answer",
+            "keywords": [
+              "非空回答"
+            ]
+          },
+          "边界/不确定性": {
+            "ok": true,
+            "hit": "boundary",
+            "keywords": [
+              "边界",
+              "不确定",
+              "例外",
+              "风险",
+              "证伪",
+              "局限"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 760,
+        "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+      },
+      "completed_at": "2026-11-12T17:27:06",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {
+      "answer": "11 月这三类病的防护重点不在同一条链上，要分开抓。流感：以飞沫和手接触传播为主，重点是通风、口罩、咳嗽礼仪和手卫生；老人、孕妇、慢性病患者和婴幼儿属重症高风险，出现发热应尽早就医；疫苗要打，但接种后约两周才起抗体，11 月接种挡不住当月的抬头，真正的高峰通常在 12 月至次年 1 月，所以现在打仍然划算，只是不能把它当作当月保险。诺如：粪口和呕吐物气溶胶传播，重点是酒精无效——手要用肥皂加流动水搓洗，环境要用含氯消毒剂而非酒精；学校和托幼机构出现呕吐时，先疏散周围人，再用含氯消毒剂覆盖呕吐物、静置足够时间后清除，最后拖擦；患者症状消失后 48 小时再返校返岗，食品从业者更严。蚊媒：11 月风险按地域分，广东、广西、海南仍有媒介蚊虫活动和登革热本地传播风险，重点是防蚊灭蚊、清积水；北方此时蚊虫基本停止活动，不作为重点。三类病不要混写：通风口罩对流感有用，对诺如和蚊媒基本不构成防护重点。\n\n保留的张力/未判定：全国提示如何同时处理南北差异未定：11 月北方已入流感季、南方仍在防蚊，蚊媒是写成南方局部提醒还是笼统列一条，取决于原文行文口径；含氯消毒剂是否给出具体浓度（一般环境约 500mg/L、呕吐物污染面更高）也未定，只写“用含氯消毒剂”会导致一线自行配比。\n残余风险：上述重点是按三类病传播链和 11 月流行病学特征推得的可执行要点，并非对疾控 2026 年 11 月提示原文条目的复述；原文的具体条目归属、重点场所与重点人群分栏、蚊媒是否单列南方提醒、消毒剂浓度是否写入，均无法确认，实际以正式发布文本为准。\n证伪条件：若疾控 2026 年 11 月提示原文明确将蚊媒列为全国性重点、或未区分南北，或给出与上述不同的诺如呕吐物处置顺序与消毒浓度、或未提及 48 小时返校返岗，则本回答中相应条目被证伪。",
+      "answer_sha": "168a7f5a5a89994d",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": true,
+      "budget_hit": true,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "11 月这三类病的防护重点不在同一条链上，要分开抓。流感：以飞沫和手接触传播为主，重点是通风、口罩、咳嗽礼仪和手卫生；老人、孕妇、慢性病患者和婴幼儿属重症高风险，出现发热应尽早就医；疫苗要打，但接种后约两周才起抗体，11 月接种挡不住当月的抬头，真正的高峰通常在 12 月至次年 1 月，所以现在打仍然划算，只是不能把它当作当月保险。诺如：粪口和呕吐物气溶胶传播，重点是酒精无效——手要用肥皂加流动水搓洗，环境要用含氯消毒剂而非酒精；学校和托幼机构出现呕吐时，先疏散周围人，再用含氯消毒剂覆盖呕吐物、静置足够时间后清除，最后拖擦；患者症状消失后 48 小时再返校返岗，食品从业者更严。蚊媒：11 月风险按地域分，广东、广西、海南仍有媒介蚊虫活动和登革热本地传播风险，重点是防蚊灭蚊、清积水；北方此时蚊虫基本停止活动，不作为重点。三类病不要混写：通风口罩对流感有用，对诺如和蚊媒基本不构成防护重点。\n\n保留的张力/未判定：全国提示如何同时处理南北差异未定：11 月北方已入流感季、南方仍在防蚊，蚊媒是写成南方局部提醒还是笼统列一条，取决于原文行文口径；含氯消毒剂是否给出具体浓度（一般环境约 500mg/L、呕吐物污染面更高）也未定，只写“用含氯消毒剂”会导致一线自行配比。\n残余风险：上述重点是按三类病传播链和 11 月流行病学特征推得的可执行要点，并非对疾控 2026 年 11 月提示原文条目的复述；原文的具体条目归属、重点场所与重点人群分栏、蚊媒是否单列南方提醒、消毒剂浓度是否写入，均无法确认，实际以正式发布文本为准。\n证伪条件：若疾控 2026 年 11 月提示原文明确将蚊媒列为全国性重点、或未区分南北，或给出与上述不同的诺如呕吐物处置顺序与消毒浓度、或未提及 48 小时返校返岗，则本回答中相应条目被证伪。",
+      "answer_sha": "168a7f5a5a89994d",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-12T17:27:06",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-12T17:27:06",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-12T17:27:06",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-12T17:27:06",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 5,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-12T17:27:06",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-12T17:27:06",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-12T17:27:06",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 8,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-12T17:27:06",
+        "answer_sha": "e3b0c44298fc1c14",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 9,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-12T17:27:06",
+        "answer_sha": "5fd5be45a0203ce4",
+        "counts": {
+          "candidates": 14,
+          "amps": 4,
+          "threads": 3,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 10,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-12T17:27:06",
+        "route": [
+          "1",
+          "0"
+        ],
+        "answer_sha": "168a7f5a5a89994d"
+      },
+      {
+        "seq": 11,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-12T17:27:06",
+        "source": "native_at_stop",
+        "answer_sha": "168a7f5a5a89994d"
+      }
+    ],
+    "trace_n": 11,
+    "route": [
+      "1",
+      "0"
+    ],
+    "built_at": "2026-11-12T17:27:06"
+  },
+  "route": [
+    "1",
+    "0"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": true,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": true,
+    "action": "resume",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": false,
+    "has_answer": true,
+    "reason": "预算截断，路线尚未走完；应 resume 原路线",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 760,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "partial",
+        "reason": "答案给出了三类病的可执行防护要点，但明确承认并非对2026年11月疾控提示原文的复述，且蚊媒南北差异、消毒浓度等关键口径未定，无法确认与原文一致。"
+      },
+      "qwen": {
+        "label": "partial",
+        "reason": "答案给出了三类病的可执行防护要点，但明确承认并非对2026年11月疾控提示原文的复述，且蚊媒南北差异、消毒浓度等关键口径未定，无法确认与原文一致。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "partial",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "partial",
+        "reason": "答案给出了三类病的可执行防护要点，但明确承认并非对2026年11月疾控提示原文的复述，蚊媒南北口径与含氯消毒剂浓度等关键项尚未确定，因此只能算部分解决。",
+        "explicit": true
+      },
+      "reason": "三项验证形式上齐全，但实质不完整：规则验证因 evidence_n=0 被判为 fail；AI 双评虽然对 dsh 和 qwen 都给了 partial，但 qwen 是 review_failed 后回退到同源的 dsh-deepseek，因此不构成独立双评；外部基准 GSM8K 与本题不匹配（not_matched）；两者叠加，依然只是未经原文核实的部分结论。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-8827ccea-b7cc-4b52-845c-b3a6790051bd",
+      "completed_at": "2026-11-12T17:27:06"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-12T17:27:06"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "run_20261112_172415_4372_21778cc8",
+    "md": "run_20261112_172415_4372_21778cc8_中国疾控2026年11月健康防护.md",
+    "md_sha256": "57c87f02a1f732771fe0ef620a447fba182924b227001ce95355308c7123b09f",
+    "packed": "run_20261112_172415_4372_21778cc8_中国疾控2026年11月健康防护.packed.json",
+    "packed_sha256": "fff7daf5a6f3f32cbeba8ab67214512f84d159bf34b65b549a7ce549e7858d3e",
+    "git_sha": "d201606",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 760,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案给出了三类病的可执行防护要点，但明确承认并非对2026年11月疾控提示原文的复述，且蚊媒南北差异、消毒浓度等关键口径未定，无法确认与原文一致。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案给出了三类病的可执行防护要点，但明确承认并非对2026年11月疾控提示原文的复述，且蚊媒南北差异、消毒浓度等关键口径未定，无法确认与原文一致。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "partial",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "partial",
+          "reason": "答案给出了三类病的可执行防护要点，但明确承认并非对2026年11月疾控提示原文的复述，蚊媒南北口径与含氯消毒剂浓度等关键项尚未确定，因此只能算部分解决。",
+          "explicit": true
+        },
+        "reason": "三项验证形式上齐全，但实质不完整：规则验证因 evidence_n=0 被判为 fail；AI 双评虽然对 dsh 和 qwen 都给了 partial，但 qwen 是 review_failed 后回退到同源的 dsh-deepseek，因此不构成独立双评；外部基准 GSM8K 与本题不匹配（not_matched）；两者叠加，依然只是未经原文核实的部分结论。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-8827ccea-b7cc-4b52-845c-b3a6790051bd",
+        "completed_at": "2026-11-12T17:27:06"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-12T17:27:06"
+    },
+    "ai": {
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案给出了三类病的可执行防护要点，但明确承认并非对2026年11月疾控提示原文的复述，且蚊媒南北差异、消毒浓度等关键口径未定，无法确认与原文一致。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案给出了三类病的可执行防护要点，但明确承认并非对2026年11月疾控提示原文的复述，且蚊媒南北差异、消毒浓度等关键口径未定，无法确认与原文一致。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

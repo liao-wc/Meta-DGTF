@@ -1,0 +1,502 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "run_20261113_052516_20188_fc2d8bd4",
+  "answer_sha": "fca70d5460cba675",
+  "question": "中国心理学会经济心理学专业委员会 2026 年学术年会关注哪些经济心理议题？",
+  "answer_excerpt": "截至当前，中国心理学会经济心理学专业委员会 2026 年学术年会的征稿通知与议程尚未公开，因此无法给出官方确认的议题清单。可据学科结构与往届惯例，将可能关注的经济心理议题划为以下几组：一、消费与营销心理（消费者决策、广告与品牌、直播/电商消费、绿色消费），通常投稿量最大、最可能设专题；二、金融与投资心理（风险偏好、储蓄与负债、保险与养老金融、金融素养与投资者保护）；三、判断与决策（启发式与偏差、跨期选择、不确定性决策，及眼动、脑电、fMRI 等神经生理机制研究）；四、收入、贫富感知与社会经济心态（主观阶层、相对剥夺、公平感、共同富裕相关心理机制）；五、劳动与就业心理（求职、职业倦怠、零工经济与平台劳动）；六、数字与智能技术对经济行为的影响（算法推荐、AI 助手对消费/储蓄/投保决策的改变，可能以专题或大会报告形式出现）；七、本土化议题（家庭储蓄偏好、人情消费、面子与礼物经济）。会议形式通常含大会报告、专题分论坛与硕博论坛，专题分论坛名称是最直接的议题落地形态。上述为基于学科惯性的推断，非官方发布。\n\n保留的张力/未判定：官方议题清单缺位与可推断范围之间的张力：消费决策、决策神经机制等板块出现概率高，但 AI 与算法议题、政策口径议题（提振消费、共同富裕、养老金融）、本土化专题是否单列，均无信号支撑，只能悬置。\n残余风险：2026 年是否单独召开年会、会期与承办地均未确认，存在合并召开或隔年办会可能；若会议主题被政策基调主导，实际议题结构可能与学科惯性推断明显偏离。\n证伪条件：一旦专委会发布 2026 年会征稿通知或议程，若其专题设置与上述推断板块显著不符（如未设消费决策或决策神经机制专题，或主题词完全由政策口径构成），即证伪本推断。",
+  "answer_summary": {
+    "question_type": "fact",
+    "answer": "截至当前，中国心理学会经济心理学专业委员会 2026 年学术年会的征稿通知与议程尚未公开，因此无法给出官方确认的议题清单。可据学科结构与往届惯例，将可能关注的经济心理议题划为以下几组：一、消费与营销心理（消费者决策、广告与品牌、直播/电商消费、绿色消费），通常投稿量最大、最可能设专题；二、金融与投资心理（风险偏好、储蓄与负债、保险与养老金融、金融素养与投资者保护）；三、判断与决策（启发式与偏差、跨期选择、不确定性决策，及眼动、脑电、fMRI 等神经生理机制研究）；四、收入、贫富感知与社会经济心态（主观阶层、相对剥夺、公平感、共同富裕相关心理机制）；五、劳动与就业心理（求职、职业倦怠、零工经济与平台劳动）；六、数字与智能技术对经济行为的影响（算法推荐、AI 助手对消费/储蓄/投保决策的改变，可能以专题或大会报告形式出现）；七、本土化议题（家庭储蓄偏好、人情消费、面子与礼物经济）。会议形式通常含大会报告、专题分论坛与硕博论坛，专题分论坛名称是最直接的议题落地形态。上述为基于学科惯性的推断，非官方发布。\n\n保留的张力/未判定：官方议题清单缺位与可推断范围之间的张力：消费决策、决策神经机制等板块出现概率高，但 AI 与算法议题、政策口径议题（提振消费、共同富裕、养老金融）、本土化专题是否单列，均无信号支撑，只能悬置。\n残余风险：2026 年是否单独召开年会、会期与承办地均未确认，存在合并召开或隔年办会可能；若会议主题被政策基调主导，实际议题结构可能与学科惯性推断明显偏离。\n证伪条件：一旦专委会发布 2026 年会征稿通知或议程，若其专题设置与上述推断板块显著不符（如未设消费决策或决策神经机制专题，或主题词完全由政策口径构成），即证伪本推断。",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": false,
+    "answer_quality": "unverified",
+    "stop_reason": "",
+    "depth": {
+      "structured_chars": 160,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 1,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_contract": {
+      "tension": "官方议题清单缺位与可推断范围之间的张力：消费决策、决策神经机制等板块出现概率高，但 AI 与算法议题、政策口径议题（提振消费、共同富裕、养老金融）、本土化专题是否单列，均无信号支撑，只能悬置。",
+      "residual_risk": "2026 年是否单独召开年会、会期与承办地均未确认，存在合并召开或隔年办会可能；若会议主题被政策基调主导，实际议题结构可能与学科惯性推断明显偏离。",
+      "falsifier": "一旦专委会发布 2026 年会征稿通知或议程，若其专题设置与上述推断板块显著不符（如未设消费决策或决策神经机制专题，或主题词完全由政策口径构成），即证伪本推断。"
+    },
+    "answer_generated_at": "2026-11-13T05:27:41"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "官方议题清单缺位与可推断范围之间的张力：消费决策、决策神经机制等板块出现概率高，但 AI 与算法议题、政策口径议题（提振消费、共同富裕、养老金融）、本土化专题是否单列，均无信号支撑，只能悬置。",
+    "residual_risk": "2026 年是否单独召开年会、会期与承办地均未确认，存在合并召开或隔年办会可能；若会议主题被政策基调主导，实际议题结构可能与学科惯性推断明显偏离。",
+    "falsifier": "一旦专委会发布 2026 年会征稿通知或议程，若其专题设置与上述推断板块显著不符（如未设消费决策或决策神经机制专题，或主题词完全由政策口径构成），即证伪本推断。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "",
+        "answer_sha": "e3b0c44298fc1c14",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "oracle跳转：元数据由已执行 trace 补全（非自然停）",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 14 · & 0 · 线头 0\n\n【锚点】当下要处理：在官方征稿或议程尚未公开时，怎样划定经济心理学专委会2026年会可能关注的经济心理议题范围\n\n【候选】\n  [1×1] 目前唯一确定的事：专委会 2026 年会的征稿通知和议程都没公开，议题范围只能靠学科结构和往届惯性推，这是锚点重述里已经写明的起点  属性◈阳展开\n  [1×1] \"经济心理\"名下的常规板块是消费与营销、金融投资心理、判断与决策、收入与贫富感知、劳动就业心理，这几块在同类年会上出现频率最高  属性◈阳展开\n  [1×0] 年会通常分三层：大会报告、专题分论坛、硕博论坛。专题分论坛的名字就是议题清单最直接的落地形态，盯它比盯会议主题词有用  ⚡& 属性◈阳展开\n  [1×0] 该专委会长期与行为经济学、实验经济学交叉，参会人不只来自心理学系，管理学院和经济学系的人占相当比例  ⚡& 属性◈阳展开\n  [1×0] 上一届年会的主题和分组是眼下最靠得住的参照，但具体是哪一届、主题叫什么，我说不准，需要核实  ⚡& 属性◈阳展开\n  [1×1] 消费者行为方向的投稿量在这类年会上通常最大，所以\"消费决策\"进专题的概率最高，这一条我判断得比较硬  属性◈阳展开\n  [1×1] 决策的神经与生理机制（眼动、脑电、fMRI）是近些年经济心理学会议的固定一角，缺席的可能性低  属性◈阳展开\n  [0×0] 承办单位、举办城市、会期这三样通常在议题之前公布，现在全部没显形，是最先能抓到的信号  属性◈阴展开\n  [0×0] 2026 年是否确实单独召开年会，我无法确认；专委会有合并召开或隔年办的可能，这一点没有任何材料支撑  属性◈阴展开\n  [0×1] \"算法推荐与 AI 助手如何改变消费、储蓄和投保决策\"会不会单列成专题，目前看不到信号，属于悬置  ⚡& 属性◈阴展开\n  [0×1] 政策口径议题（提振消费、共同富裕、养老金融）是否被写进主题词，取决于当年学会的整体基调，尚未显形  ⚡& 属性◈阴展开\n  [0×0] 青年学者场次、硕博论坛是否独立设置、有无优秀论文评选，这些都写在征稿细则里，现在无处可查  属性◈阴展开\n  [0×0] 投稿截止时间、评审流程、是否推荐给期刊发表——投稿人最关心的部分属于通知正文，不在议题层面  属性◈阴展开\n  [0×1] 本土化议题（家庭储蓄偏好、人情消费、面子与礼物经济）在国际文献里少见、在国内年会上常见，这条我判断成立，但强度中等，不敢说必设专题  ⚡& 属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n1 端：议题范围由学科共同体的构成决定，不由本届组织者决定，所以现在就能写。依据：消费与营销、金融投资心理、判断与决策、收入与贫富感知、劳动就业这几块之所以稳定，是因为参会人来自心理学系、管理学院、经济学系这三支，这一年里不会变。\n\n0 端：通知出来之前，任何议题清单都是把猜测当结论。依据：连 2026 是否单独召开都未确认，合并召开或隔年办的可能都存在；会期、城市、承办单位全是空的，没有下层支撑，谈不上推。\n\n二、各推到极端\n\n1 端推到极端：惯性既然这么稳，征稿通知就没有信息量，可以不看。这里塌了：通知公布时大家还是会去看。看的是“今年新设了哪个分论坛”“青年学者场是否独立”“有没有优秀论文评选”，这些由本届组委会拍板，学科构成推不出来。所以 1 端的承重墙在板块层，塌在当届安排层。\n\n0 端推到极端：前置条件不明，只能等，之前什么都不能写。这里也塌了：等有成本——组稿、约人、写摘要都要提前；而“是否单独召开”用很低成本就能消掉，上一届通知、学会年度计划里就有。把可低成本核实的东西当作不可知，这是把懒说成严谨。\n\n三、找反转点\n\n反转一：1 和 0 说的不是同一个变量的两端。1 谈板块层，0 谈当届安排层，两者不冲突，“谁对”这个问题本身就问错了。真正的分界线是：这个议题离“谁在决定它”有多远。\n\n反转二：不确定性最大的那一项不是“又一个未知”，而是前置条件，它一旦为否，其余全部作废。\n\n反转三：常规板块和单列专题拿到的不是同一样东西。投稿量最大的板块分到的是分论坛数量，不是专题位置；专题位置通常留给当年才出现的问题。\n\n四、让对撞生",
+        "answer_sha": "1270e8f12ebca90b",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 14,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 1 / 无线头 1 / 停滞 0",
+        "trace_id": "layer-1"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "1",
+        "0"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "截至当前，中国心理学会经济心理学专业委员会 2026 年学术年会的征稿通知与议程尚未公开，因此无法给出官方确认的议题清单。可据学科结构与往届惯例，将可能关注的经济心理议题划为以下几组：一、消费与营销心理（消费者决策、广告与品牌、直播/电商消费、绿色消费），通常投稿量最大、最可能设专题；二、金融与投资心理（风险偏好、储蓄与负债、保险与养老金融、金融素养与投资者保护）；三、判断与决策（启发式与偏差、跨期选择、不确定性决策，及眼动、脑电、fMRI 等神经生理机制研究）；四、收入、贫富感知与社会经济心态（主观阶层、相对剥夺、公平感、共同富裕相关心理机制）；五、劳动与就业心理（求职、职业倦怠、零工经济与平台劳动）；六、数字与智能技术对经济行为的影响（算法推荐、AI 助手对消费/储蓄/投保决策的改变，可能以专题或大会报告形式出现）；七、本土化议题（家庭储蓄偏好、人情消费、面子与礼物经济）。会议形式通常含大会报告、专题分论坛与硕博论坛，专题分论坛名称是最直接的议题落地形态。上述为基于学科惯性的推断，非官方发布。\n\n保留的张力/未判定：官方议题清单缺位与可推断范围之间的张力：消费决策、决策神经机制等板块出现概率高，但 AI 与算法议题、政策口径议题（提振消费、共同富裕、养老金融）、本土化专题是否单列，均无信号支撑，只能悬置。\n残余风险：2026 年是否单独召开年会、会期与承办地均未确认，存在合并召开或隔年办会可能；若会议主题被政策基调主导，实际议题结构可能与学科惯性推断明显偏离。\n证伪条件：一旦专委会发布 2026 年会征稿通知或议程，若其专题设置与上述推断板块显著不符（如未设消费决策或决策神经机制专题，或主题词完全由政策口径构成），即证伪本推断。",
+      "answer_sha": "6cb84f18f2552553",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "中国心理学会经济心理学专业委员会 2026 年学术年会关注哪些经济心理议题？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "profile": "direct_answer_with_boundary",
+        "groups": {
+          "直接回答": {
+            "ok": true,
+            "hit": "answer",
+            "keywords": [
+              "非空回答"
+            ]
+          },
+          "边界/不确定性": {
+            "ok": true,
+            "hit": "boundary",
+            "keywords": [
+              "边界",
+              "不确定",
+              "例外",
+              "风险",
+              "证伪",
+              "局限"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 728,
+        "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+      },
+      "completed_at": "2026-11-13T05:28:05",
+      "trace_id": "route"
+    },
+    "convergence_answer": {
+      "answer": "截至当前，中国心理学会经济心理学专业委员会 2026 年学术年会的征稿通知与议程尚未公开，因此无法给出官方确认的议题清单。可据学科结构与往届惯例，将可能关注的经济心理议题划为以下几组：一、消费与营销心理（消费者决策、广告与品牌、直播/电商消费、绿色消费），通常投稿量最大、最可能设专题；二、金融与投资心理（风险偏好、储蓄与负债、保险与养老金融、金融素养与投资者保护）；三、判断与决策（启发式与偏差、跨期选择、不确定性决策，及眼动、脑电、fMRI 等神经生理机制研究）；四、收入、贫富感知与社会经济心态（主观阶层、相对剥夺、公平感、共同富裕相关心理机制）；五、劳动与就业心理（求职、职业倦怠、零工经济与平台劳动）；六、数字与智能技术对经济行为的影响（算法推荐、AI 助手对消费/储蓄/投保决策的改变，可能以专题或大会报告形式出现）；七、本土化议题（家庭储蓄偏好、人情消费、面子与礼物经济）。会议形式通常含大会报告、专题分论坛与硕博论坛，专题分论坛名称是最直接的议题落地形态。上述为基于学科惯性的推断，非官方发布。\n\n保留的张力/未判定：官方议题清单缺位与可推断范围之间的张力：消费决策、决策神经机制等板块出现概率高，但 AI 与算法议题、政策口径议题（提振消费、共同富裕、养老金融）、本土化专题是否单列，均无信号支撑，只能悬置。\n残余风险：2026 年是否单独召开年会、会期与承办地均未确认，存在合并召开或隔年办会可能；若会议主题被政策基调主导，实际议题结构可能与学科惯性推断明显偏离。\n证伪条件：一旦专委会发布 2026 年会征稿通知或议程，若其专题设置与上述推断板块显著不符（如未设消费决策或决策神经机制专题，或主题词完全由政策口径构成），即证伪本推断。",
+      "answer_sha": "6cb84f18f2552553",
+      "answer_source": "native_at_stop",
+      "status": "converged",
+      "solve_stop": false,
+      "converge_stop": true,
+      "thesis_converged": true,
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "命题收敛且回答契约完整",
+      "completed_at": "2026-11-13T05:28:05",
+      "trace_id": "convergence"
+    },
+    "stop_answer": {
+      "answer": "截至当前，中国心理学会经济心理学专业委员会 2026 年学术年会的征稿通知与议程尚未公开，因此无法给出官方确认的议题清单。可据学科结构与往届惯例，将可能关注的经济心理议题划为以下几组：一、消费与营销心理（消费者决策、广告与品牌、直播/电商消费、绿色消费），通常投稿量最大、最可能设专题；二、金融与投资心理（风险偏好、储蓄与负债、保险与养老金融、金融素养与投资者保护）；三、判断与决策（启发式与偏差、跨期选择、不确定性决策，及眼动、脑电、fMRI 等神经生理机制研究）；四、收入、贫富感知与社会经济心态（主观阶层、相对剥夺、公平感、共同富裕相关心理机制）；五、劳动与就业心理（求职、职业倦怠、零工经济与平台劳动）；六、数字与智能技术对经济行为的影响（算法推荐、AI 助手对消费/储蓄/投保决策的改变，可能以专题或大会报告形式出现）；七、本土化议题（家庭储蓄偏好、人情消费、面子与礼物经济）。会议形式通常含大会报告、专题分论坛与硕博论坛，专题分论坛名称是最直接的议题落地形态。上述为基于学科惯性的推断，非官方发布。\n\n保留的张力/未判定：官方议题清单缺位与可推断范围之间的张力：消费决策、决策神经机制等板块出现概率高，但 AI 与算法议题、政策口径议题（提振消费、共同富裕、养老金融）、本土化专题是否单列，均无信号支撑，只能悬置。\n残余风险：2026 年是否单独召开年会、会期与承办地均未确认，存在合并召开或隔年办会可能；若会议主题被政策基调主导，实际议题结构可能与学科惯性推断明显偏离。\n证伪条件：一旦专委会发布 2026 年会征稿通知或议程，若其专题设置与上述推断板块显著不符（如未设消费决策或决策神经机制专题，或主题词完全由政策口径构成），即证伪本推断。",
+      "answer_sha": "6cb84f18f2552553",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": false,
+      "budget_hit": true,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "截至当前，中国心理学会经济心理学专业委员会 2026 年学术年会的征稿通知与议程尚未公开，因此无法给出官方确认的议题清单。可据学科结构与往届惯例，将可能关注的经济心理议题划为以下几组：一、消费与营销心理（消费者决策、广告与品牌、直播/电商消费、绿色消费），通常投稿量最大、最可能设专题；二、金融与投资心理（风险偏好、储蓄与负债、保险与养老金融、金融素养与投资者保护）；三、判断与决策（启发式与偏差、跨期选择、不确定性决策，及眼动、脑电、fMRI 等神经生理机制研究）；四、收入、贫富感知与社会经济心态（主观阶层、相对剥夺、公平感、共同富裕相关心理机制）；五、劳动与就业心理（求职、职业倦怠、零工经济与平台劳动）；六、数字与智能技术对经济行为的影响（算法推荐、AI 助手对消费/储蓄/投保决策的改变，可能以专题或大会报告形式出现）；七、本土化议题（家庭储蓄偏好、人情消费、面子与礼物经济）。会议形式通常含大会报告、专题分论坛与硕博论坛，专题分论坛名称是最直接的议题落地形态。上述为基于学科惯性的推断，非官方发布。\n\n保留的张力/未判定：官方议题清单缺位与可推断范围之间的张力：消费决策、决策神经机制等板块出现概率高，但 AI 与算法议题、政策口径议题（提振消费、共同富裕、养老金融）、本土化专题是否单列，均无信号支撑，只能悬置。\n残余风险：2026 年是否单独召开年会、会期与承办地均未确认，存在合并召开或隔年办会可能；若会议主题被政策基调主导，实际议题结构可能与学科惯性推断明显偏离。\n证伪条件：一旦专委会发布 2026 年会征稿通知或议程，若其专题设置与上述推断板块显著不符（如未设消费决策或决策神经机制专题，或主题词完全由政策口径构成），即证伪本推断。",
+      "answer_sha": "6cb84f18f2552553",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-13T05:28:05",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-13T05:28:05",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-13T05:28:05",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-13T05:28:05",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 5,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-13T05:28:05",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-13T05:28:05",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-13T05:28:05",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 8,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-13T05:28:05",
+        "answer_sha": "e3b0c44298fc1c14",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 9,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-13T05:28:05",
+        "answer_sha": "1270e8f12ebca90b",
+        "counts": {
+          "candidates": 14,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 10,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-13T05:28:05",
+        "route": [
+          "1",
+          "0"
+        ],
+        "answer_sha": "6cb84f18f2552553"
+      },
+      {
+        "seq": 11,
+        "layer": null,
+        "action": "convergence_answer",
+        "why": "命题收敛且回答契约完整",
+        "at": "2026-11-13T05:28:05",
+        "status": "converged",
+        "answer_sha": "6cb84f18f2552553"
+      },
+      {
+        "seq": 12,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-13T05:28:05",
+        "source": "native_at_stop",
+        "answer_sha": "6cb84f18f2552553"
+      }
+    ],
+    "trace_n": 12,
+    "route": [
+      "1",
+      "0"
+    ],
+    "built_at": "2026-11-13T05:28:05"
+  },
+  "route": [
+    "1",
+    "0"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": true,
+    "solve_stop": false,
+    "converge_stop": true,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": true,
+    "action": "stop",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": true,
+    "has_answer": true,
+    "reason": "命题收敛且回答契约完整",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 728,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "partial",
+        "reason": "答案明确说明官方议题未公开，仅基于学科惯例推断可能议题，未给出官方确认清单，因此部分回应了问题。"
+      },
+      "qwen": {
+        "label": "partial",
+        "reason": "答案明确说明官方议题未公开，仅基于学科惯例推断可能议题，未给出官方确认清单，因此部分解决。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "partial",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "partial",
+        "reason": "答案如实说明官方议题与议程尚未公开，仅基于学科惯例推断，属于部分回应，且未给出官方确认清单。",
+        "explicit": true
+      },
+      "reason": "规则验证因证据数为0而fail、AI双评均为partial、外部基准未匹配，三项不一致且缺少外部锚定，因此整体只能判为partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-0771a3b2-554a-4a5b-bff1-1718236bccde",
+      "completed_at": "2026-11-13T13:52:54"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-13T13:52:54"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "run_20261113_052516_20188_fc2d8bd4",
+    "md": "20261113_135240_中国心理学会经济心理学专业委员会202.md",
+    "md_sha256": "fe76145a8da591ca276f91936e76da5fc2f853bbfc3405d949f7e7e8c85df0ca",
+    "packed": "20261113_135240_中国心理学会经济心理学专业委员会202.packed.json",
+    "packed_sha256": "776dc6e5375c171c0291aa8869fc21394c836f12d81fb701f60600c4b4cf211c",
+    "git_sha": "a4271e4",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 728,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案明确说明官方议题未公开，仅基于学科惯例推断可能议题，未给出官方确认清单，因此部分回应了问题。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案明确说明官方议题未公开，仅基于学科惯例推断可能议题，未给出官方确认清单，因此部分解决。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "partial",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "partial",
+          "reason": "答案如实说明官方议题与议程尚未公开，仅基于学科惯例推断，属于部分回应，且未给出官方确认清单。",
+          "explicit": true
+        },
+        "reason": "规则验证因证据数为0而fail、AI双评均为partial、外部基准未匹配，三项不一致且缺少外部锚定，因此整体只能判为partial。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-0771a3b2-554a-4a5b-bff1-1718236bccde",
+        "completed_at": "2026-11-13T13:52:54"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-13T13:52:54"
+    },
+    "ai": {
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案明确说明官方议题未公开，仅基于学科惯例推断可能议题，未给出官方确认清单，因此部分回应了问题。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案明确说明官方议题未公开，仅基于学科惯例推断可能议题，未给出官方确认清单，因此部分解决。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

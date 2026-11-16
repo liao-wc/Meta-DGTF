@@ -1,0 +1,502 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "run_20261114_213457_11800_31ab3fda",
+  "answer_sha": "9110ebfb972db7a5",
+  "question": "生态环境部在COP31中国角边会的主题是什么？",
+  "answer_excerpt": "目前无法给出生态环境部在COP31中国角边会主题的确定文本。可确认的背景是：COP31为《联合国气候变化框架公约》第31次缔约方大会，2026年在土耳其安塔利亚举办，主席国为土耳其，谈判主席职责由澳大利亚承担；中国角是中国代表团在COP会场设立的边会空间，通常由生态环境部牵头组织系列主题边会。但“主题”存在三种口径——中国角年度总主题、单场边会主题、部长级发言标题，三者指向不同文本，现有信息不足以判定所指层级，也没有可逐字引用的官方发布文本。\n\n保留的张力/未判定：“主题”的层级未定（中国角整体主题／单场边会主题／部长发言标题），且COP31中国角是否照常设置、由哪个司局承办、中英文本是否同步定稿均无确定信息；这些未定项是串行关系而非并列缺口，任一处未落地都无法锁定最终主题文本。\n残余风险：可能将部长级新闻稿标题、会前吹风表述或二手报道误当作边会官方主题；也可能把往届COP中国角主题误植到COP31；英文表述与中文是否逐字对应无法核验。\n证伪条件：生态环境部（或其应对气候变化司）发布COP31中国角日程手册、会前通稿或官网专题页，其中明确写出中国角整体主题或具体边会主题的中英双语定稿文本；若该文本与上述判断所指层级一致，则本回答被证伪并可替换为逐字引用。",
+  "answer_summary": {
+    "question_type": "fact",
+    "answer": "目前无法给出生态环境部在COP31中国角边会主题的确定文本。可确认的背景是：COP31为《联合国气候变化框架公约》第31次缔约方大会，2026年在土耳其安塔利亚举办，主席国为土耳其，谈判主席职责由澳大利亚承担；中国角是中国代表团在COP会场设立的边会空间，通常由生态环境部牵头组织系列主题边会。但“主题”存在三种口径——中国角年度总主题、单场边会主题、部长级发言标题，三者指向不同文本，现有信息不足以判定所指层级，也没有可逐字引用的官方发布文本。\n\n保留的张力/未判定：“主题”的层级未定（中国角整体主题／单场边会主题／部长发言标题），且COP31中国角是否照常设置、由哪个司局承办、中英文本是否同步定稿均无确定信息；这些未定项是串行关系而非并列缺口，任一处未落地都无法锁定最终主题文本。\n残余风险：可能将部长级新闻稿标题、会前吹风表述或二手报道误当作边会官方主题；也可能把往届COP中国角主题误植到COP31；英文表述与中文是否逐字对应无法核验。\n证伪条件：生态环境部（或其应对气候变化司）发布COP31中国角日程手册、会前通稿或官网专题页，其中明确写出中国角整体主题或具体边会主题的中英双语定稿文本；若该文本与上述判断所指层级一致，则本回答被证伪并可替换为逐字引用。",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": false,
+    "answer_quality": "unverified",
+    "stop_reason": "",
+    "depth": {
+      "structured_chars": 195,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 1,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_contract": {
+      "tension": "“主题”的层级未定（中国角整体主题／单场边会主题／部长发言标题），且COP31中国角是否照常设置、由哪个司局承办、中英文本是否同步定稿均无确定信息；这些未定项是串行关系而非并列缺口，任一处未落地都无法锁定最终主题文本。",
+      "residual_risk": "可能将部长级新闻稿标题、会前吹风表述或二手报道误当作边会官方主题；也可能把往届COP中国角主题误植到COP31；英文表述与中文是否逐字对应无法核验。",
+      "falsifier": "生态环境部（或其应对气候变化司）发布COP31中国角日程手册、会前通稿或官网专题页，其中明确写出中国角整体主题或具体边会主题的中英双语定稿文本；若该文本与上述判断所指层级一致，则本回答被证伪并可替换为逐字引用。"
+    },
+    "answer_generated_at": "2026-11-14T21:37:53"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "“主题”的层级未定（中国角整体主题／单场边会主题／部长发言标题），且COP31中国角是否照常设置、由哪个司局承办、中英文本是否同步定稿均无确定信息；这些未定项是串行关系而非并列缺口，任一处未落地都无法锁定最终主题文本。",
+    "residual_risk": "可能将部长级新闻稿标题、会前吹风表述或二手报道误当作边会官方主题；也可能把往届COP中国角主题误植到COP31；英文表述与中文是否逐字对应无法核验。",
+    "falsifier": "生态环境部（或其应对气候变化司）发布COP31中国角日程手册、会前通稿或官网专题页，其中明确写出中国角整体主题或具体边会主题的中英双语定稿文本；若该文本与上述判断所指层级一致，则本回答被证伪并可替换为逐字引用。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "",
+        "answer_sha": "e3b0c44298fc1c14",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "oracle跳转：元数据由已执行 trace 补全（非自然停）",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 11 · & 0 · 线头 0\n\n【锚点】当下要处理：生态环境部在COP31中国角边会对外公布的主题文本是什么\n\n【候选】\n  [1×1] COP31 是《联合国气候变化框架公约》第31次缔约方大会，2026年在土耳其安塔利亚举办；主席国是土耳其，谈判主席职责由澳大利亚承担。这一点我有把握，但具体会期日期我不确定  属性◈阳展开\n  [1×1] 中国角是每届 COP 期间中国代表团在场馆里设的边会空间，由生态环境部牵头组织，会期里连着排一串主题边会  属性◈阳展开\n  [1×1] 要回答的是“生态环境部为 COP31 中国角边会定的那句主题”，得能直接引用出来才算数，转述和概括都不算  属性◈阳展开\n  [1×0] 手上的材料只有三块：收款人确认（CoP）问答、境外账户证件拍照指引、预约改期说明；三块都不涉及 COP31，也不涉及中国角。主题文本不在这批材料里  ⚡& 属性◈阳展开\n  [1×0] 先把“主题”到底指哪一层定下来：中国角整体主题，还是某一场边会的主题；这两者答案不是一回事  ⚡& 属性◈阳展开\n  [0×0] “主题”的范围没有定：中国角的年度总主题、单场边会的主题、部长发言的标题，三种口径指向不同文本  属性◈阴展开\n  [0×0] 这类主题通常最早出现在中国角日程手册或生态环境部应对气候变化司的会前通稿里，这两处现在都还没有线索  属性◈阴展开\n  [0×0] 中国角在 COP31 是否照常设置、设几场、由哪个司局或直属单位承办，目前都没有确定信息  属性◈阴展开\n  [0×0] 主题一般中英双语同时发布，英文表述是否为官方定稿、与中文是否逐字对应，这一点我不确定  属性◈阴展开\n  [0×0] COP31 的主办与谈判职责分属两国，中国角的位置和议题侧重可能因此调整，主题措辞是否随之改动，目前看不出来  属性◈阴展开\n  [0×0] 生态环境部在 COP 期间另发部长级新闻稿，其标题与边会主题常被混为一谈；回答时得把两者分开，否则容易答串  属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n**1 说的话**：我不是一句话，我是一份能被指到页码的文件。我的重量不在句子里面，在句子外面——发布主体、发布日期、发布渠道、中英对照。抽掉这四样，我和一句转述没有区别。\n\n**0 说的话**：我不是\"还不知道\"。我是三种未定卡在同一条链上，不是并排摆着三个洞。\n\n依据：候选里\"层次未定\"\"承办未定\"\"双语是否定稿未定\"各记了一条，但它们是串行关系——层次决定谁来定，谁定决定什么时候发，什么时候发决定文本有没有出口。三个是一个洞的三个截面。\n\n二、各推到极端\n\n**1 推到极端**：判定降到逐字，差一个字就不算。这样推下去，二手报道、会前吹风、\"据悉主题为……\"全部出局，因为它们的来源不是发布方本身。\n\n**0 推到极端**：所有非官方直取的文本归零。这样推下去，连\"中国角今年照常设\"这类背景判断也不能算进答案，它同样不是从发布链上取下来的。\n\n依据：候选里\"英文表述是否为官方定稿、与中文是否逐字对应\"这条已经说明，连\"是不是定稿\"都得由发布方确认，外部无法自证。\n\n三、找反转点\n\n反转点在这里：**1 越要求逐字，越依赖 0 那边的链子跑完。**逐字性不产生于文本内部，产生于发布链的完成度。\n\n依据：同一条链——谁定层次、谁承办、何时发——既决定 1 何时出现，也决定它出现之后能不能被认作 1。所以 0 不是 1 的对立面，0 是 1 的产地。链子没跑完，1 就没有出生地。\n\n四、让对撞生成新东西\n\n**生成一：这是两个问题，不是一个问题的两个难度。**\"这条文本是什么\"和\"这条发布链走到哪一步\"不同。后者此刻可答：链子停在会期未到、承办未定、日程手册未出。前者必须等链子跑完。把后者当后者答，是诚实；把后者当前者答，是伪造。\n\n**生成二：要分开三条标准——正确、可引、已发布。**一句转述可能对，但不可引；一份内部定稿可能对也可引，但没发布就不是答案。问题里\"对外公布\"四个字已经设了门槛。发布之后即便措辞再改，那一版仍是带时间戳的 1。这一点决定了：这个问题没有\"最终答案\"，只有\"某年某月某日发布的那一版\"。\n\n**生成三：",
+        "answer_sha": "d62e1bb91f953397",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 11,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 1 / 无线头 1 / 停滞 0",
+        "trace_id": "layer-1"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "1",
+        "0"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "目前无法给出生态环境部在COP31中国角边会主题的确定文本。可确认的背景是：COP31为《联合国气候变化框架公约》第31次缔约方大会，2026年在土耳其安塔利亚举办，主席国为土耳其，谈判主席职责由澳大利亚承担；中国角是中国代表团在COP会场设立的边会空间，通常由生态环境部牵头组织系列主题边会。但“主题”存在三种口径——中国角年度总主题、单场边会主题、部长级发言标题，三者指向不同文本，现有信息不足以判定所指层级，也没有可逐字引用的官方发布文本。\n\n保留的张力/未判定：“主题”的层级未定（中国角整体主题／单场边会主题／部长发言标题），且COP31中国角是否照常设置、由哪个司局承办、中英文本是否同步定稿均无确定信息；这些未定项是串行关系而非并列缺口，任一处未落地都无法锁定最终主题文本。\n残余风险：可能将部长级新闻稿标题、会前吹风表述或二手报道误当作边会官方主题；也可能把往届COP中国角主题误植到COP31；英文表述与中文是否逐字对应无法核验。\n证伪条件：生态环境部（或其应对气候变化司）发布COP31中国角日程手册、会前通稿或官网专题页，其中明确写出中国角整体主题或具体边会主题的中英双语定稿文本；若该文本与上述判断所指层级一致，则本回答被证伪并可替换为逐字引用。",
+      "answer_sha": "e08b19c8a007015c",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "生态环境部在COP31中国角边会的主题是什么？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "profile": "direct_answer_with_boundary",
+        "groups": {
+          "直接回答": {
+            "ok": true,
+            "hit": "answer",
+            "keywords": [
+              "非空回答"
+            ]
+          },
+          "边界/不确定性": {
+            "ok": true,
+            "hit": "boundary",
+            "keywords": [
+              "边界",
+              "不确定",
+              "例外",
+              "风险",
+              "证伪",
+              "局限"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 535,
+        "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+      },
+      "completed_at": "2026-11-14T21:38:11",
+      "trace_id": "route"
+    },
+    "convergence_answer": {
+      "answer": "目前无法给出生态环境部在COP31中国角边会主题的确定文本。可确认的背景是：COP31为《联合国气候变化框架公约》第31次缔约方大会，2026年在土耳其安塔利亚举办，主席国为土耳其，谈判主席职责由澳大利亚承担；中国角是中国代表团在COP会场设立的边会空间，通常由生态环境部牵头组织系列主题边会。但“主题”存在三种口径——中国角年度总主题、单场边会主题、部长级发言标题，三者指向不同文本，现有信息不足以判定所指层级，也没有可逐字引用的官方发布文本。\n\n保留的张力/未判定：“主题”的层级未定（中国角整体主题／单场边会主题／部长发言标题），且COP31中国角是否照常设置、由哪个司局承办、中英文本是否同步定稿均无确定信息；这些未定项是串行关系而非并列缺口，任一处未落地都无法锁定最终主题文本。\n残余风险：可能将部长级新闻稿标题、会前吹风表述或二手报道误当作边会官方主题；也可能把往届COP中国角主题误植到COP31；英文表述与中文是否逐字对应无法核验。\n证伪条件：生态环境部（或其应对气候变化司）发布COP31中国角日程手册、会前通稿或官网专题页，其中明确写出中国角整体主题或具体边会主题的中英双语定稿文本；若该文本与上述判断所指层级一致，则本回答被证伪并可替换为逐字引用。",
+      "answer_sha": "e08b19c8a007015c",
+      "answer_source": "native_at_stop",
+      "status": "converged",
+      "solve_stop": false,
+      "converge_stop": true,
+      "thesis_converged": true,
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "命题收敛且回答契约完整",
+      "completed_at": "2026-11-14T21:38:11",
+      "trace_id": "convergence"
+    },
+    "stop_answer": {
+      "answer": "目前无法给出生态环境部在COP31中国角边会主题的确定文本。可确认的背景是：COP31为《联合国气候变化框架公约》第31次缔约方大会，2026年在土耳其安塔利亚举办，主席国为土耳其，谈判主席职责由澳大利亚承担；中国角是中国代表团在COP会场设立的边会空间，通常由生态环境部牵头组织系列主题边会。但“主题”存在三种口径——中国角年度总主题、单场边会主题、部长级发言标题，三者指向不同文本，现有信息不足以判定所指层级，也没有可逐字引用的官方发布文本。\n\n保留的张力/未判定：“主题”的层级未定（中国角整体主题／单场边会主题／部长发言标题），且COP31中国角是否照常设置、由哪个司局承办、中英文本是否同步定稿均无确定信息；这些未定项是串行关系而非并列缺口，任一处未落地都无法锁定最终主题文本。\n残余风险：可能将部长级新闻稿标题、会前吹风表述或二手报道误当作边会官方主题；也可能把往届COP中国角主题误植到COP31；英文表述与中文是否逐字对应无法核验。\n证伪条件：生态环境部（或其应对气候变化司）发布COP31中国角日程手册、会前通稿或官网专题页，其中明确写出中国角整体主题或具体边会主题的中英双语定稿文本；若该文本与上述判断所指层级一致，则本回答被证伪并可替换为逐字引用。",
+      "answer_sha": "e08b19c8a007015c",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": false,
+      "budget_hit": true,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "目前无法给出生态环境部在COP31中国角边会主题的确定文本。可确认的背景是：COP31为《联合国气候变化框架公约》第31次缔约方大会，2026年在土耳其安塔利亚举办，主席国为土耳其，谈判主席职责由澳大利亚承担；中国角是中国代表团在COP会场设立的边会空间，通常由生态环境部牵头组织系列主题边会。但“主题”存在三种口径——中国角年度总主题、单场边会主题、部长级发言标题，三者指向不同文本，现有信息不足以判定所指层级，也没有可逐字引用的官方发布文本。\n\n保留的张力/未判定：“主题”的层级未定（中国角整体主题／单场边会主题／部长发言标题），且COP31中国角是否照常设置、由哪个司局承办、中英文本是否同步定稿均无确定信息；这些未定项是串行关系而非并列缺口，任一处未落地都无法锁定最终主题文本。\n残余风险：可能将部长级新闻稿标题、会前吹风表述或二手报道误当作边会官方主题；也可能把往届COP中国角主题误植到COP31；英文表述与中文是否逐字对应无法核验。\n证伪条件：生态环境部（或其应对气候变化司）发布COP31中国角日程手册、会前通稿或官网专题页，其中明确写出中国角整体主题或具体边会主题的中英双语定稿文本；若该文本与上述判断所指层级一致，则本回答被证伪并可替换为逐字引用。",
+      "answer_sha": "e08b19c8a007015c",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-14T21:38:11",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-14T21:38:11",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T21:38:11",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-14T21:38:11",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 5,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T21:38:11",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T21:38:11",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-14T21:38:11",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 8,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-14T21:38:11",
+        "answer_sha": "e3b0c44298fc1c14",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 9,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-14T21:38:11",
+        "answer_sha": "d62e1bb91f953397",
+        "counts": {
+          "candidates": 11,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 10,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-14T21:38:11",
+        "route": [
+          "1",
+          "0"
+        ],
+        "answer_sha": "e08b19c8a007015c"
+      },
+      {
+        "seq": 11,
+        "layer": null,
+        "action": "convergence_answer",
+        "why": "命题收敛且回答契约完整",
+        "at": "2026-11-14T21:38:11",
+        "status": "converged",
+        "answer_sha": "e08b19c8a007015c"
+      },
+      {
+        "seq": 12,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-14T21:38:11",
+        "source": "native_at_stop",
+        "answer_sha": "e08b19c8a007015c"
+      }
+    ],
+    "trace_n": 12,
+    "route": [
+      "1",
+      "0"
+    ],
+    "built_at": "2026-11-14T21:38:11"
+  },
+  "route": [
+    "1",
+    "0"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": true,
+    "solve_stop": false,
+    "converge_stop": true,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": true,
+    "action": "stop",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": true,
+    "has_answer": true,
+    "reason": "命题收敛且回答契约完整",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 535,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "unsolved",
+        "reason": "答案未给出COP31中国角边会的具体主题，仅说明信息不足和存在多种口径，未解决用户问题。"
+      },
+      "qwen": {
+        "label": "unsolved",
+        "reason": "答案未给出COP31中国角边会的具体主题，仅说明信息不足和存在多种口径，未解决用户问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "fail",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "fail",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案未给出主题，且其“信息不足”的判断已被官方发布证伪，生态环境部明确该边会主题为“生态文明与美丽中国实践”。",
+        "explicit": true
+      },
+      "reason": "三项验证（规则 fail、AI 双评一致 unsolved、基准未匹配）内部一致，但外部核查发现官方已发布主题文本，答案属于可证伪的未解决，故判 fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-d9613861-f2a2-4dcd-b7d8-c25fac39900c",
+      "completed_at": "2026-11-14T21:38:11"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-14T21:38:11"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "run_20261114_213457_11800_31ab3fda",
+    "md": "run_20261114_213457_11800_31ab3fda_生态环境部在COP31中国角边会的主题是.md",
+    "md_sha256": "ec542df79a7d0b264751b57473c12b71353d39d043db20aec34927713c7e4971",
+    "packed": "run_20261114_213457_11800_31ab3fda_生态环境部在COP31中国角边会的主题是.packed.json",
+    "packed_sha256": "5c6a3e98b7852b4f28eea926a96068fe9f009aa437036221fac1ac512d60c688",
+    "git_sha": "9a8fdf6",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 535,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案未给出COP31中国角边会的具体主题，仅说明信息不足和存在多种口径，未解决用户问题。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案未给出COP31中国角边会的具体主题，仅说明信息不足和存在多种口径，未解决用户问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "fail",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "fail",
+        "self_eval": {
+          "label": "unsolved",
+          "reason": "答案未给出主题，且其“信息不足”的判断已被官方发布证伪，生态环境部明确该边会主题为“生态文明与美丽中国实践”。",
+          "explicit": true
+        },
+        "reason": "三项验证（规则 fail、AI 双评一致 unsolved、基准未匹配）内部一致，但外部核查发现官方已发布主题文本，答案属于可证伪的未解决，故判 fail。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-d9613861-f2a2-4dcd-b7d8-c25fac39900c",
+        "completed_at": "2026-11-14T21:38:11"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-14T21:38:11"
+    },
+    "ai": {
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案未给出COP31中国角边会的具体主题，仅说明信息不足和存在多种口径，未解决用户问题。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案未给出COP31中国角边会的具体主题，仅说明信息不足和存在多种口径，未解决用户问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """零云端到端验收：三入口 dry 路由 → App 读数台 14 类，不调用任何 API。"""
 from __future__ import annotations
-import json, ssl, time, urllib.request
+import json, re, ssl, time, urllib.request
 from pathlib import Path
 
 ROOT = Path('.').resolve()
@@ -26,7 +26,8 @@ def main():
     assert len(matrix.get('cases') or []) == 4, matrix
 
     ver = _get('/api/app/version')
-    assert ver.get('ok') and str(ver.get('current')) >= '2.4.0', ver
+    _current = tuple(int(x) for x in re.findall(r"\d+", str(ver.get('current'))) [:3])
+    assert ver.get('ok') and _current >= (2, 4, 0), ver
 
     latest = _get('/api/readout/latest')
     assert latest.get('ok') is True, latest

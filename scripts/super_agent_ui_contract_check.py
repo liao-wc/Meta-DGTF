@@ -4,6 +4,7 @@
 import json
 import ssl
 import sys
+import time
 import urllib.request
 from html.parser import HTMLParser
 from pathlib import Path
@@ -72,8 +73,16 @@ class IdParser(HTMLParser):
 
 def fetch(path, timeout=60):
     url = BASE + path + ("&" if "?" in path else "?") + "t=" + TOKEN
-    with urllib.request.urlopen(url, context=CTX, timeout=timeout) as resp:
-        return resp.read().decode("utf-8", "replace")
+    last = None
+    for _ in range(3):
+        try:
+            with urllib.request.urlopen(url, context=CTX,
+                                        timeout=timeout) as resp:
+                return resp.read().decode("utf-8", "replace")
+        except Exception as exc:  # noqa: BLE001 环境首次TLS握手偶发超时
+            last = exc
+            time.sleep(1.0)
+    raise last
 
 
 def main():

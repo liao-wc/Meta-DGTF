@@ -185,7 +185,7 @@ def main():
     cfg_path = HERE.parents[1] / "dgtf_config.yaml"
     cfg_txt = cfg_path.read_text(encoding="utf-8", errors="replace")
     ck("主配置联网后端=deepseek", 'backend: "deepseek"' in cfg_txt)
-    ck("主配置联网 key=DGTF_API_KEY", 'api_key_env: "DGTF_API_KEY"' in cfg_txt)
+    ck("主配置联网 key=Super_Agent_API_KEY", 'api_key_env: "Super_Agent_API_KEY"' in cfg_txt)
 
     print()
     print("PASS %d / FAIL %d" % (len(P), len(F)))

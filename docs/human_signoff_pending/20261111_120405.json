@@ -1,0 +1,699 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261111_120405",
+  "answer_sha": "1c4776453de66ad3",
+  "question": "当前子任务：失败目标\n\n前序结果：\n请分析以下失败任务并给出 3 条可执行改进建议，不要修改代码 → 工作区文件：\nCHANGELOG.md\nCODE_OF_CONDUCT.md\nCONTRIBUTING.md\nLICENSE\nNOTICE\nPROJECT_LAYOUT.md\nPROJECT_MAP.md\nREADME.md\nSECURITY.md\nTHIRD_PARTY_NOTICES.md\n_run.err\n_run.out\ndgtf_config.yaml\nfast_gate.py\nrequirements-local-model.txt\nrequirements-ui.txt\nrequirements.txt\nsmoke_test.py\n_audit_tmp/_ab_review.py\n_audit_tmp/_ab_test_update.py\n\n文件 README.md 摘录：\n# Meta-DGTF-道生三阶模型\r\n\r\n> **仓库状态（2026-11-07）**：本仓库已转为私有，不再公开。App 停在 2.4.1，不再公开构建/发版/更新；未来如需公开，只公开独立的 engine-only 仓库和引擎 Release。公开 GitHub Pages / raw / Release 入口已关闭。\r\n\r\n一个**单文件四层螺旋推理引擎** + **V2 三平面核心** + **本地 Web 工作台**：\r\n修行 / 研究 / 对撞 / 元，跑出可审计、可回放、可融合的产物。\r\n\r\n- **当前版本**：V2.4.1（引擎 V2.4.1 / App 2.10.40；本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫）\r\n- **生产引擎**：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py\r\n- **发布说明**：docs/releases/V2.4.1.md\r\n- **状态快照**：docs/项目状态快照_20261108.md\r\n- **V2 核心**：dgtf_engine/dgtf_v2/\r\n- **人用界面**：dgtf_app/（App 2.10.40，DSH Web 端口自愈 + 发送提速 + 读数台 + 本地链路两段守护 + 道生专属模式 + DSH 本对话实时镜像 + 健康读数缓存）\r\n- **本地链路**：dgtf_local_llm/（8772 推理服务，fp32 底座 + CUDA graph 采样/复用）+ scripts/local_model/openai_shim.py（8773 OpenAI 适配层）\r\n- **融合实现**：单引擎内联（Meta-DGTF-V2.4.1.py）；V2.1 外部模块仅作回滚参考\r\n- **历史清单**：dgtf_engine/dgtf_v2/history_manifest.json",
+  "answer_excerpt": "针对该失败任务（“分析失败任务并给出 3 条可执行改进建议，且不修改代码”），可执行改进建议如下：\n\n1. 先固化失败证据链再谈改进：把 _run.err、_run.out 与 dgtf_config.yaml 的本次运行配置做时间戳对齐归档，并在 smoke_test.py 之外补一个只读的“失败复现清单”（记录命令、环境、输入、退出码、首末各 20 行日志），确保后续每条建议都能被同一份证据验证，避免在证据不全时反复试错。\n\n2. 把“不修改代码”的约束转化为可执行的诊断路径：优先用现有入口做分层定位——先跑 fast_gate.py 判断是门禁/配置层失败，再跑 smoke_test.py 判断是链路层失败，最后用 _audit_tmp/_ab_test_update.py 与 _ab_review.py 做 A/B 对照，把失败归因到“配置、依赖、本地链路、UI 端口”四类之一，并输出一页归因结论，而不是直接改实现。\n\n3. 针对本地链路与依赖做可回滚的收敛动作：依据 requirements.txt、requirements-local-model.txt、requirements-ui.txt 三份清单分别核对实际安装版本并生成差异报告；对 8772 推理服务与 8773 OpenAI 适配层做健康读数与端口自愈检查（README 所述本地链路守护与 health 读数），把“环境漂移”和“端口占用”这两类高频失败原因先排除，再决定是否需要动代码。\n\n补充建议（可作为第 4 条备选）：明确失败目标的验收口径——把“给出 3 条建议”定义为“每条建议都附带可观测的验证命令与预期输出”，否则该子任务会因缺少可判定完成标准而再次被判为失败。\n\n保留的张力/未判定：任务要求“不修改代码”，但仓库现状（README 声明已转私有、App 停在 2.4.1、公开入口关闭）与",
+  "answer_summary": {
+    "answer": "针对该失败任务（“分析失败任务并给出 3 条可执行改进建议，且不修改代码”），可执行改进建议如下：\n\n1. 先固化失败证据链再谈改进：把 _run.err、_run.out 与 dgtf_config.yaml 的本次运行配置做时间戳对齐归档，并在 smoke_test.py 之外补一个只读的“失败复现清单”（记录命令、环境、输入、退出码、首末各 20 行日志），确保后续每条建议都能被同一份证据验证，避免在证据不全时反复试错。\n\n2. 把“不修改代码”的约束转化为可执行的诊断路径：优先用现有入口做分层定位——先跑 fast_gate.py 判断是门禁/配置层失败，再跑 smoke_test.py 判断是链路层失败，最后用 _audit_tmp/_ab_test_update.py 与 _ab_review.py 做 A/B 对照，把失败归因到“配置、依赖、本地链路、UI 端口”四类之一，并输出一页归因结论，而不是直接改实现。\n\n3. 针对本地链路与依赖做可回滚的收敛动作：依据 requirements.txt、requirements-local-model.txt、requirements-ui.txt 三份清单分别核对实际安装版本并生成差异报告；对 8772 推理服务与 8773 OpenAI 适配层做健康读数与端口自愈检查（README 所述本地链路守护与 health 读数），把“环境漂移”和“端口占用”这两类高频失败原因先排除，再决定是否需要动代码。\n\n补充建议（可作为第 4 条备选）：明确失败目标的验收口径——把“给出 3 条建议”定义为“每条建议都附带可观测的验证命令与预期输出”，否则该子任务会因缺少可判定完成标准而再次被判为失败。\n\n保留的张力/未判定：任务要求“不修改代码”，但仓库现状（README 声明已转私有、App 停在 2.4.1、公开入口关闭）与失败日志所指向的真实故障点可能只能通过改代码修复；因此建议集中在诊断与证据固化，是否触及实现层修复留作未判定。\n残余风险：未读取 _run.err/_run.out 的实际内容，失败根因仍属推断；若真实失败是引擎内部逻辑缺陷而非配置/依赖/端口问题，上述三条建议只能缩小范围而不能直接消除失败。\n证伪条件：若按建议 1-3 执行后，fast_gate.py 与 smoke_test.py 均通过且 _run.err 不再复现同类错误，则说明失败根因在环境/配置层，本回答的归因成立；若在证据齐全、依赖一致、端口健康的情况下仍稳定复现同一错误，则本回答的改进方向被证伪，需转向引擎实现层排查。",
+    "answer_source": "early_solve",
+    "answer_status": "early_solved_unverified",
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "任务要求“不修改代码”，但仓库现状（README 声明已转私有、App 停在 2.4.1、公开入口关闭）与失败日志所指向的真实故障点可能只能通过改代码修复；因此建议集中在诊断与证据固化，是否触及实现层修复留作未判定。",
+      "residual_risk": "未读取 _run.err/_run.out 的实际内容，失败根因仍属推断；若真实失败是引擎内部逻辑缺陷而非配置/依赖/端口问题，上述三条建议只能缩小范围而不能直接消除失败。",
+      "falsifier": "若按建议 1-3 执行后，fast_gate.py 与 smoke_test.py 均通过且 _run.err 不再复现同类错误，则说明失败根因在环境/配置层，本回答的归因成立；若在证据齐全、依赖一致、端口健康的情况下仍稳定复现同一错误，则本回答的改进方向被证伪，需转向引擎实现层排查。"
+    },
+    "answer_ready_reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+    "answer_generated_at": "2026-11-11T12:08:00"
+  },
+  "answer_source": "early_solve",
+  "answer_status": "early_solved_unverified",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "任务要求“不修改代码”，但仓库现状（README 声明已转私有、App 停在 2.4.1、公开入口关闭）与失败日志所指向的真实故障点可能只能通过改代码修复；因此建议集中在诊断与证据固化，是否触及实现层修复留作未判定。",
+    "residual_risk": "未读取 _run.err/_run.out 的实际内容，失败根因仍属推断；若真实失败是引擎内部逻辑缺陷而非配置/依赖/端口问题，上述三条建议只能缩小范围而不能直接消除失败。",
+    "falsifier": "若按建议 1-3 执行后，fast_gate.py 与 smoke_test.py 均通过且 _run.err 不再复现同类错误，则说明失败根因在环境/配置层，本回答的归因成立；若在证据齐全、依赖一致、端口健康的情况下仍稳定复现同一错误，则本回答的改进方向被证伪，需转向引擎实现层排查。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "",
+        "answer_sha": "e3b0c44298fc1c14",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "oracle跳转：元数据由已执行 trace 补全（非自然停）",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "",
+        "answer_sha": "e3b0c44298fc1c14",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "oracle跳转：元数据由已执行 trace 补全（非自然停）",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 13 · & 0 · 线头 0\n\n【锚点】当下要处理：在失败任务本身和错误日志都没给到的情况下，怎么交出 3 条不碰代码、却真能执行的改进建议\n\n【候选】\n  [0×1] 任务写着\"没给日志\"，可文件清单里 _run.err 和 _run.out 就摆在根目录——到底是没给，还是没人去读，这两说法没对齐  ⚡& 属性◈阴展开\n  [0×both] \"不要修改代码\"这条边界没界定包不包括 dgtf_config.yaml；配置出错时建议要么越界，要么空转  属性◈阴展开\n  [0×1] smoke_test.py 和 fast_gate.py 都像复现入口，两边没分出主次，建议会分裂成两条互不相同的路径  ⚡& 属性◈阴展开\n  [0×1] 失败任务的\"成功\"长什么样没人写：没有预期输出，\"跑通\"只能证明进程退出，证明不了跑对  ⚡& 属性◈阴展开\n  [0×both] README 写明仓库已转私有、公开构建与发版入口关闭；失败链路若依赖公开构建，这条事实和任务前提是错位的  属性◈阴展开\n  [0×1] 要求交 3 条，可根因判定是 partial——三条建议里没有一条能碰到根因，交付数量和判定强度对不上  ⚡& 属性◈阴展开\n  [0×1] 读 _run.err 之后\"读到什么算定位成功\"没定，两边都停在\"去读\"，没停\"读到哪一行就算数\"  ⚡& 属性◈阴展开\n  [1×0] 两边一致认定根因当前定不了，所以三条建议只能落在流程层——读取、复现、验收，不落修因  ⚡& 属性◈阳展开\n  [1×1] 第一条动作已经成形：先看 _run.err 和 _run.out，这一条不需要知道失败任务是什么就能执行  属性◈阳展开\n  [1×1] 复现入口指向仓库里现成的 smoke_test.py / fast_gate.py，不写新脚本也不改代码，边界守得住  属性◈阳展开\n  [1×0] 两边共同悬置的是失败任务本身和环境、执行命令；这块不碰，是明确的不碰，不是漏掉  ⚡& 属性◈阳展开\n  [1×1] 第三条建议的落点也一致：把失败判据写死成退出码、日志关键字、预期输出三项，先有尺子再谈改进  属性◈阳展开\n  [1×0] 交付形态两边都认：就是三条，不许多给，也不许拿\"补充说明\"凑第四条  ⚡& 属性◈阳展开\n\n【ing 对撞】\n（未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 失败任务的原定义与预期结果（anchor）\n  💭 环境、执行命令与复现步骤（anchor）\n  💭 _run.err / _run.out 的实际报错内容（anchor）\n  💭 两边一致认定根因当前定不了，所以三条建议只能落在流程层——读取、复现、验收，不落修因（judge）\n  💭 两边共同悬置的是失败任务本身和环境、执行命令；这块不碰，是明确的不碰，不是漏掉（judge）\n  💭 交付形态两边都认：就是三条，不许多给，也不许拿\"补充说明\"凑第四条（judge）\n\n【view】\n## 一、两个 view 撞出了什么（第三者）\n\n第一件撞出来的东西，不是折中方案，而是**判据的归属空位**。任务书写“不要修改代码”“交 3 条”，把判据当成执行方该交的产物；现场那侧把“读到什么算定位成功”当成前提没给，因此停在“去读”。两边都以为判据在对方手里。于是三条建议全部建立在同一个未指定的量上——第一条要判据才知道读到哪一行算数，第三条才去写判据。判据同时是入口和出口，谁也没有明确它的归属。\n\n第二件：13 条候选里，带分歧的只有 7 条；剩下 6 条是两边本来就同向的落点。候选清单的并列写法让分歧看起来覆盖全部，实际上重合范围比分歧大。这个“写法本身”是第三者，它不属于任何一方。\n\n第三件：`_run.err` 和 `_run.out` 的存在，把“没给日志”从一个事实陈述降级为一句转述。降级之后，任务书里那句话不再是前提，而是待核项。\n\n## 二、哪些分歧已经被裁决（写极性 0/1/both 及其理由）\n\n极性约定：0 停在任务书/形式约束一侧，1 停在现场证据/可执行性一侧，b",
+        "answer_sha": "0816103919e2c3cd",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 13,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "逐层 solve gate 命中：both 层已解决",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "",
+        "answer_sha": "e3b0c44298fc1c14",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "oracle跳转：元数据由已执行 trace 补全（非自然停）",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "针对该失败任务（“分析失败任务并给出 3 条可执行改进建议，且不修改代码”），可执行改进建议如下：\n\n1. 先固化失败证据链再谈改进：把 _run.err、_run.out 与 dgtf_config.yaml 的本次运行配置做时间戳对齐归档，并在 smoke_test.py 之外补一个只读的“失败复现清单”（记录命令、环境、输入、退出码、首末各 20 行日志），确保后续每条建议都能被同一份证据验证，避免在证据不全时反复试错。\n\n2. 把“不修改代码”的约束转化为可执行的诊断路径：优先用现有入口做分层定位——先跑 fast_gate.py 判断是门禁/配置层失败，再跑 smoke_test.py 判断是链路层失败，最后用 _audit_tmp/_ab_test_update.py 与 _ab_review.py 做 A/B 对照，把失败归因到“配置、依赖、本地链路、UI 端口”四类之一，并输出一页归因结论，而不是直接改实现。\n\n3. 针对本地链路与依赖做可回滚的收敛动作：依据 requirements.txt、requirements-local-model.txt、requirements-ui.txt 三份清单分别核对实际安装版本并生成差异报告；对 8772 推理服务与 8773 OpenAI 适配层做健康读数与端口自愈检查（README 所述本地链路守护与 health 读数），把“环境漂移”和“端口占用”这两类高频失败原因先排除，再决定是否需要动代码。\n\n补充建议（可作为第 4 条备选）：明确失败目标的验收口径——把“给出 3 条建议”定义为“每条建议都附带可观测的验证命令与预期输出”，否则该子任务会因缺少可判定完成标准而再次被判为失败。\n\n保留的张力/未判定：任务要求“不修改代码”，但仓库现状（README 声明已转私有、App 停在 2.4.1、公开入口关闭）与失败日志所指向的真实故障点可能只能通过改代码修复；因此建议集中在诊断与证据固化，是否触及实现层修复留作未判定。\n残余风险：未读取 _run.err/_run.out 的实际内容，失败根因仍属推断；若真实失败是引擎内部逻辑缺陷而非配置/依赖/端口问题，上述三条建议只能缩小范围而不能直接消除失败。\n证伪条件：若按建议 1-3 执行后，fast_gate.py 与 smoke_test.py 均通过且 _run.err 不再复现同类错误，则说明失败根因在环境/配置层，本回答的归因成立；若在证据齐全、依赖一致、端口健康的情况下仍稳定复现同一错误，则本回答的改进方向被证伪，需转向引擎实现层排查。",
+      "answer_sha": "61c80e253f3e2c70",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "route_completed",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "当前子任务：失败目标\n\n前序结果：\n请分析以下失败任务并给出 3 条可执行改进建议，不要修改代码 → 工作区文件：\nCHANGELOG.md\nCODE_OF_CONDUCT.md\nCONTRIBUTING.md\nLICENSE\nNOTICE\nPROJECT_LAYOUT.md\nPROJECT_MAP.md\nREADME.md\nSECURITY.md\nTHIRD_PARTY_NOTICES.md\n_run.err\n_run.out\ndgtf_config.yaml\nfast_gate.py\nrequirements-local-model.txt\nrequirements-ui.txt\nrequirements.txt\nsmoke_test.py\n_audit_tmp/_ab_review.py\n_audit_tmp/_ab_test_update.py\n\n文件 README.md 摘录：\n# Meta-DGTF-道生三阶模型\r\n\r\n> **仓库状态（2026-11-07）**：本仓库已转为私有，不再公开。App 停在 2.4.1，不再公开构建/发版/更新；未来如需公开，只公开独立的 engine-only 仓库和引擎 Release。公开 GitHub Pages / raw / Release 入口已关闭。\r\n\r\n一个**单文件四层螺旋推理引擎** + **V2 三平面核心** + **本地 Web 工作台**：\r\n修行 / 研究 / 对撞 / 元，跑出可审计、可回放、可融合的产物。\r\n\r\n- **当前版本**：V2.4.1（引擎 V2.4.1 / App 2.10.40；本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫）\r\n- **生产引擎**：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py\r\n- **发布说明**：docs/releases/V2.4.1.md\r\n- **状态快照**：docs/项目状态快照_20261108.md\r\n- **V2 核心**：dgtf_engine/dgtf_v2/\r\n- **人用界面**：dgtf_app/（App 2.10.40，DSH Web 端口自愈 + 发送提速 + 读数台 + 本地链路两段守护 + 道生专属模式 + DSH 本对话实时镜像 + 健康读数缓存）\r\n- **本地链路**：dgtf_local_llm/（8772 推理服务，fp32 底座 + CUDA graph 采样/复用）+ scripts/local_model/openai_shim.py（8773 OpenAI 适配层）\r\n- **融合实现**：单引擎内联（Meta-DGTF-V2.4.1.py）；V2.1 外部模块仅作回滚参考\r\n- **历史清单**：dgtf_engine/dgtf_v2/history_manifest.json",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 0.75,
+        "missing": [
+          "整合后的回答"
+        ],
+        "checked_chars": 1096,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-11T12:08:32",
+      "trace_id": "route"
+    },
+    "convergence_answer": {
+      "answer": "针对该失败任务（“分析失败任务并给出 3 条可执行改进建议，且不修改代码”），可执行改进建议如下：\n\n1. 先固化失败证据链再谈改进：把 _run.err、_run.out 与 dgtf_config.yaml 的本次运行配置做时间戳对齐归档，并在 smoke_test.py 之外补一个只读的“失败复现清单”（记录命令、环境、输入、退出码、首末各 20 行日志），确保后续每条建议都能被同一份证据验证，避免在证据不全时反复试错。\n\n2. 把“不修改代码”的约束转化为可执行的诊断路径：优先用现有入口做分层定位——先跑 fast_gate.py 判断是门禁/配置层失败，再跑 smoke_test.py 判断是链路层失败，最后用 _audit_tmp/_ab_test_update.py 与 _ab_review.py 做 A/B 对照，把失败归因到“配置、依赖、本地链路、UI 端口”四类之一，并输出一页归因结论，而不是直接改实现。\n\n3. 针对本地链路与依赖做可回滚的收敛动作：依据 requirements.txt、requirements-local-model.txt、requirements-ui.txt 三份清单分别核对实际安装版本并生成差异报告；对 8772 推理服务与 8773 OpenAI 适配层做健康读数与端口自愈检查（README 所述本地链路守护与 health 读数），把“环境漂移”和“端口占用”这两类高频失败原因先排除，再决定是否需要动代码。\n\n补充建议（可作为第 4 条备选）：明确失败目标的验收口径——把“给出 3 条建议”定义为“每条建议都附带可观测的验证命令与预期输出”，否则该子任务会因缺少可判定完成标准而再次被判为失败。\n\n保留的张力/未判定：任务要求“不修改代码”，但仓库现状（README 声明已转私有、App 停在 2.4.1、公开入口关闭）与失败日志所指向的真实故障点可能只能通过改代码修复；因此建议集中在诊断与证据固化，是否触及实现层修复留作未判定。\n残余风险：未读取 _run.err/_run.out 的实际内容，失败根因仍属推断；若真实失败是引擎内部逻辑缺陷而非配置/依赖/端口问题，上述三条建议只能缩小范围而不能直接消除失败。\n证伪条件：若按建议 1-3 执行后，fast_gate.py 与 smoke_test.py 均通过且 _run.err 不再复现同类错误，则说明失败根因在环境/配置层，本回答的归因成立；若在证据齐全、依赖一致、端口健康的情况下仍稳定复现同一错误，则本回答的改进方向被证伪，需转向引擎实现层排查。",
+      "answer_sha": "61c80e253f3e2c70",
+      "answer_source": "early_solve",
+      "status": "solved",
+      "solve_stop": true,
+      "converge_stop": false,
+      "thesis_converged": true,
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "问题已解决",
+      "completed_at": "2026-11-11T12:08:32",
+      "trace_id": "convergence"
+    },
+    "stop_answer": {},
+    "final": {
+      "answer": "针对该失败任务（“分析失败任务并给出 3 条可执行改进建议，且不修改代码”），可执行改进建议如下：\n\n1. 先固化失败证据链再谈改进：把 _run.err、_run.out 与 dgtf_config.yaml 的本次运行配置做时间戳对齐归档，并在 smoke_test.py 之外补一个只读的“失败复现清单”（记录命令、环境、输入、退出码、首末各 20 行日志），确保后续每条建议都能被同一份证据验证，避免在证据不全时反复试错。\n\n2. 把“不修改代码”的约束转化为可执行的诊断路径：优先用现有入口做分层定位——先跑 fast_gate.py 判断是门禁/配置层失败，再跑 smoke_test.py 判断是链路层失败，最后用 _audit_tmp/_ab_test_update.py 与 _ab_review.py 做 A/B 对照，把失败归因到“配置、依赖、本地链路、UI 端口”四类之一，并输出一页归因结论，而不是直接改实现。\n\n3. 针对本地链路与依赖做可回滚的收敛动作：依据 requirements.txt、requirements-local-model.txt、requirements-ui.txt 三份清单分别核对实际安装版本并生成差异报告；对 8772 推理服务与 8773 OpenAI 适配层做健康读数与端口自愈检查（README 所述本地链路守护与 health 读数），把“环境漂移”和“端口占用”这两类高频失败原因先排除，再决定是否需要动代码。\n\n补充建议（可作为第 4 条备选）：明确失败目标的验收口径——把“给出 3 条建议”定义为“每条建议都附带可观测的验证命令与预期输出”，否则该子任务会因缺少可判定完成标准而再次被判为失败。\n\n保留的张力/未判定：任务要求“不修改代码”，但仓库现状（README 声明已转私有、App 停在 2.4.1、公开入口关闭）与失败日志所指向的真实故障点可能只能通过改代码修复；因此建议集中在诊断与证据固化，是否触及实现层修复留作未判定。\n残余风险：未读取 _run.err/_run.out 的实际内容，失败根因仍属推断；若真实失败是引擎内部逻辑缺陷而非配置/依赖/端口问题，上述三条建议只能缩小范围而不能直接消除失败。\n证伪条件：若按建议 1-3 执行后，fast_gate.py 与 smoke_test.py 均通过且 _run.err 不再复现同类错误，则说明失败根因在环境/配置层，本回答的归因成立；若在证据齐全、依赖一致、端口健康的情况下仍稳定复现同一错误，则本回答的改进方向被证伪，需转向引擎实现层排查。",
+      "answer_sha": "61c80e253f3e2c70",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "0",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-11T12:08:32",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-11T12:08:32",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 3,
+        "layer": "both",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-11T12:08:32",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-11T12:08:32",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 5,
+        "layer": "0",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-11T12:08:32",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 6,
+        "layer": "0",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-11T12:08:32",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-11T12:08:32",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 8,
+        "layer": "both",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-11T12:08:32",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 9,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-11T12:08:32",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 10,
+        "layer": "0",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-11T12:08:32",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 11,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-11T12:08:32",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 12,
+        "layer": "both",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-11T12:08:32",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 13,
+        "layer": "all",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-11T12:08:32",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 14,
+        "layer": "1",
+        "action": "jump_request",
+        "why": "0 后研究层无答案候选，回跳 1",
+        "at": "2026-11-11T12:08:32",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 15,
+        "layer": "1",
+        "action": "auto_reentry",
+        "why": "0 后研究层无答案候选，回跳 1",
+        "at": "2026-11-11T12:08:32",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 16,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-11T12:08:32",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 17,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-11T12:08:32",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 18,
+        "layer": "both",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-11T12:08:32",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 19,
+        "layer": "all",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-11T12:08:32",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 20,
+        "layer": "0",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-11T12:08:32",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 21,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-11T12:08:32",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 22,
+        "layer": "both",
+        "action": "early_solve_check",
+        "why": "solved_at_layer",
+        "at": "2026-11-11T12:08:32",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 23,
+        "layer": "both",
+        "action": "early_solve_stop",
+        "why": "问题在层内已解决；立即停止，不再进入后续层/回跳",
+        "at": "2026-11-11T12:08:32",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 24,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-11T12:08:32",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 25,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-11T12:08:32",
+        "answer_sha": "e3b0c44298fc1c14",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 26,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-11T12:08:32",
+        "answer_sha": "e3b0c44298fc1c14",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 27,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-11T12:08:32",
+        "answer_sha": "0816103919e2c3cd",
+        "counts": {
+          "candidates": 13,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 28,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-11T12:08:32",
+        "answer_sha": "e3b0c44298fc1c14",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 29,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-11T12:08:32",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "61c80e253f3e2c70"
+      },
+      {
+        "seq": 30,
+        "layer": null,
+        "action": "convergence_answer",
+        "why": "问题已解决",
+        "at": "2026-11-11T12:08:32",
+        "status": "solved",
+        "answer_sha": "61c80e253f3e2c70"
+      }
+    ],
+    "trace_n": 30,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-11T12:08:32"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": true,
+    "solve_stop": true,
+    "converge_stop": false,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": false,
+    "action": "stop",
+    "checkpoint_only": false,
+    "route_end_reached": true,
+    "answer_contract_coverage": 0.75,
+    "thesis_converged": true,
+    "has_answer": true,
+    "reason": "问题已解决",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 1096,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "回答给出了三条可执行且不修改代码的改进建议，并附验证口径与风险说明，满足子任务要求。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "回答给出了三条可执行且不修改代码的改进建议，并附验证口径与证伪条件，符合子任务要求。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "fail",
+      "self_eval": {
+        "label": "partial",
+        "reason": "三条建议可执行且承诺不改代码，但未读取 _run.err/_run.out，证据数为 0，失败根因仅靠推断，分析深度不足。",
+        "explicit": true
+      },
+      "reason": "规则验证 fail（evidence_n=0）与 AI 双评 solved 直接冲突，qwen 评审为 fallback 降级、独立性存疑，外部基准未匹配，三项验证不完整一致，不能通过。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-9e4a993c-a1a3-44f3-bc24-e4a5a89725fa",
+      "completed_at": "2026-11-11T12:08:32"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-11T12:08:32"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261111_120405",
+    "md": "20261111_120817_当前子任务失败目标前序结果请分.md",
+    "md_sha256": "5e6dee0e73519e11a54cfb79e61133280ea443a33837cc2e6b7618f5ec960f7a",
+    "packed": "20261111_120817_当前子任务失败目标前序结果请分.packed.json",
+    "packed_sha256": "e8225d0cbf551b879fa6d9211bfafc8706f689c74b51067de2bfd7abed4b4079",
+    "git_sha": "d7d1f68",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 1096,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "回答给出了三条可执行且不修改代码的改进建议，并附验证口径与风险说明，满足子任务要求。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "回答给出了三条可执行且不修改代码的改进建议，并附验证口径与证伪条件，符合子任务要求。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "fail",
+        "self_eval": {
+          "label": "partial",
+          "reason": "三条建议可执行且承诺不改代码，但未读取 _run.err/_run.out，证据数为 0，失败根因仅靠推断，分析深度不足。",
+          "explicit": true
+        },
+        "reason": "规则验证 fail（evidence_n=0）与 AI 双评 solved 直接冲突，qwen 评审为 fallback 降级、独立性存疑，外部基准未匹配，三项验证不完整一致，不能通过。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-9e4a993c-a1a3-44f3-bc24-e4a5a89725fa",
+        "completed_at": "2026-11-11T12:08:32"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-11T12:08:32"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "回答给出了三条可执行且不修改代码的改进建议，并附验证口径与风险说明，满足子任务要求。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "回答给出了三条可执行且不修改代码的改进建议，并附验证口径与证伪条件，符合子任务要求。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

@@ -2081,7 +2081,7 @@ web_search:
 
   # 【用途】检索后端（key 走环境变量，不落盘本文件）。
   backend: "deepseek"
-  api_key_env: "DGTF_API_KEY"
+  api_key_env: "Super_Agent_API_KEY"
 
   # 【用途】单次请求超时（秒）/ 重试次数 / 线性退避基数（秒）。
   timeout_seconds: 30

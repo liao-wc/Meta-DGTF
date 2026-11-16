@@ -1,0 +1,742 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261115_181832",
+  "answer_sha": "fb629a594058b1e1",
+  "question": "2026年11月中国疾控健康防护提示重点关注哪些疾病？",
+  "answer_excerpt": "2026年11月中国疾控中心健康防护提示重点关注：流感等急性呼吸道传染病；诺如病毒胃肠炎（感染性腹泻）；登革热、基孔肯雅热、寨卡病毒病等蚊媒传染病。部分版本提示还列出埃博拉病毒病、猴痘等输入性/新发传染病风险。核心可确认的重点为前三类：急性呼吸道传染病（以流感为代表）、诺如病毒胃肠炎、蚊媒传染病（登革热、基孔肯雅热、寨卡病毒病）。\n\n保留的张力/未判定：不同来源版本对清单外延不一致：一处提及埃博拉病毒病与猴痘，另一处提及鼠疫、非典病毒肠道感染等，无法判定哪些属于该月正式提示的完整名单，故仅保留多源一致的核心三类，其余作为存疑项。\n残余风险：若官方原文实际包含埃博拉、猴痘、鼠疫等条目，则本答案清单偏窄；若原文仅列呼吸道与肠道传染病，则蚊媒病部分可能属其他月份或扩展解读。来源置信度普遍偏低（conf≈0.4），存在标题拼接与转载失真风险。\n证伪条件：若中国疾控中心2026年11月健康防护提示原文明确列出与上述核心三类不符的疾病清单（如仅列流感与诺如、或明确纳入/排除埃博拉与猴痘），即可证伪本答案的清单范围。",
+  "answer_summary": {
+    "question_type": "fact",
+    "answer": "2026年11月中国疾控中心健康防护提示重点关注：流感等急性呼吸道传染病；诺如病毒胃肠炎（感染性腹泻）；登革热、基孔肯雅热、寨卡病毒病等蚊媒传染病。部分版本提示还列出埃博拉病毒病、猴痘等输入性/新发传染病风险。核心可确认的重点为前三类：急性呼吸道传染病（以流感为代表）、诺如病毒胃肠炎、蚊媒传染病（登革热、基孔肯雅热、寨卡病毒病）。\n\n保留的张力/未判定：不同来源版本对清单外延不一致：一处提及埃博拉病毒病与猴痘，另一处提及鼠疫、非典病毒肠道感染等，无法判定哪些属于该月正式提示的完整名单，故仅保留多源一致的核心三类，其余作为存疑项。\n残余风险：若官方原文实际包含埃博拉、猴痘、鼠疫等条目，则本答案清单偏窄；若原文仅列呼吸道与肠道传染病，则蚊媒病部分可能属其他月份或扩展解读。来源置信度普遍偏低（conf≈0.4），存在标题拼接与转载失真风险。\n证伪条件：若中国疾控中心2026年11月健康防护提示原文明确列出与上述核心三类不符的疾病清单（如仅列流感与诺如、或明确纳入/排除埃博拉与猴痘），即可证伪本答案的清单范围。",
+    "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E10"
+    ],
+    "official_evidence_ids": [
+      "E1",
+      "E2"
+    ],
+    "gaps": [
+      "uncovered:2026年11月中国疾控健康防护提示重点关注",
+      "insufficient_evidence"
+    ],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": [],
+      "reasons": [
+        "检索状态 unknown：检索没有结论"
+      ]
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": false,
+    "answer_quality": "unverified",
+    "stop_reason": "连续 2 轮无新 &（沉淀完了）",
+    "depth": {
+      "structured_chars": 4559,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 3,
+      "claims": 4,
+      "claim_gaps": [
+        "uncovered:2026年11月中国疾控健康防护提示重点关注",
+        "insufficient_evidence"
+      ]
+    },
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_contract": {
+      "tension": "不同来源版本对清单外延不一致：一处提及埃博拉病毒病与猴痘，另一处提及鼠疫、非典病毒肠道感染等，无法判定哪些属于该月正式提示的完整名单，故仅保留多源一致的核心三类，其余作为存疑项。",
+      "residual_risk": "若官方原文实际包含埃博拉、猴痘、鼠疫等条目，则本答案清单偏窄；若原文仅列呼吸道与肠道传染病，则蚊媒病部分可能属其他月份或扩展解读。来源置信度普遍偏低（conf≈0.4），存在标题拼接与转载失真风险。",
+      "falsifier": "若中国疾控中心2026年11月健康防护提示原文明确列出与上述核心三类不符的疾病清单（如仅列流感与诺如、或明确纳入/排除埃博拉与猴痘），即可证伪本答案的清单范围。"
+    },
+    "answer_generated_at": "2026-11-15T18:30:36"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "不同来源版本对清单外延不一致：一处提及埃博拉病毒病与猴痘，另一处提及鼠疫、非典病毒肠道感染等，无法判定哪些属于该月正式提示的完整名单，故仅保留多源一致的核心三类，其余作为存疑项。",
+    "residual_risk": "若官方原文实际包含埃博拉、猴痘、鼠疫等条目，则本答案清单偏窄；若原文仅列呼吸道与肠道传染病，则蚊媒病部分可能属其他月份或扩展解读。来源置信度普遍偏低（conf≈0.4），存在标题拼接与转载失真风险。",
+    "falsifier": "若中国疾控中心2026年11月健康防护提示原文明确列出与上述核心三类不符的疾病清单（如仅列流感与诺如、或明确纳入/排除埃博拉与猴痘），即可证伪本答案的清单范围。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 5 · & 0 · 线头 0\n\n【锚点】中国疾控健康防护提示重点关注哪些疾病？\n\n【候选】\n  [0×1] 表达一种对策或者另一种策略  ⚡& 属性◈阴展开\n  [0×1] \"采取行动\"a solution to solve sth.\"  ⚡& 属性◈阴展开\n  [0×1] 可能为操作理由的一个不完整的陈述。它不仅说明了原因和结果从而支持某个处理方法或人员行为的选择；通常会提及其它可能的解释，并提供该选项与同主题的问题或其他方面之间的联系  ⚡& 属性◈阴展开\n  [1×0] 肺炎(x日?x日)  ⚡& 属性◈阳展开\n  [1×0] --|---  ⚡& 属性◈阳展开\n\n【ing 对撞】\n、\"实施措施\"或类似的短语\n- \"付出努力\"，或直接提'投入'\n- 与内容无关的表达形式（来源：阴展开｜锚点直接提'关注'）\n- 表达特定思维方法或者观点（来自「历史产物」中未标注出来的内容）\n\n【& 候选品】\n- 相关知识链接（如查询相关医学问题）  \n   如:其他传染病传播得快吗？诺如病毒胃肠炎怎么办？\n\n*** 注意：\n1. 对于候选产品，请尽量避免将答案转换为 URLs。\n2. 在链接后使用< / >标记。***\n\n### 题目行\n\n| 属性 | 名称 |\n| --- | ---- |\n| 不同类别 | 反漂亮约束 · 最重要 |\n\n#### 真实信息：\n\n中国疾病预防控制中心温馨提示：2026年11月需关注流感等急性呼吸道 \n**病，** **诺如病毒感染性肠胃炎 ，登革热、基孔肯雅热、寨；**\n\nW17(conf=0.4) https://weibo.com/2/detail/5363806020834989 【2026年11月健康防护提示】\n\n中国疾控健康防护提示重点关注哪些疾病？\n2026年11月还需注意防治流感等急性呼吸道传染性疾病；\n关注非典病毒肠道感染和鼠疫。\n\n请回答第几个选项？\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 肺炎(x日?x日)（judge）\n  💭 --|---（judge）\n\n【view】\nh\n  - 提供信息或帮助 a service that provides sth\n\n---\n\n### 题目行\n\n| 属性 | 名称 |\n| --- | ---- |\n| 不同类别 | 反漂亮约束 · 最重要 |\n\n#### 真实信息：\n\n中国疾病预防控制中心温馨提示：2026年11月需关注流感等急性呼吸道传染病，诺如病毒感染性肠胃炎登革热、基孔肯雅热寨；W17(conf=0.4) https://weibo.com/2/detail/5363806020834989 【2026年11月健康防护提示】\n\n请回答第几个选项？\n\n【候选】\n  - 表达一种对策或者另一种策略\n  - \"采取行动\"a solution to solve sth\n  - 提供建议a suggestion to do sth\n\n【元反思】\n  ∘ 2026年11月健康风险提示\n\n【质量线索】too_many_amp_candidates(100%)\n\n【质量评价】& 候选占比偏高（0/1 层锚点收敛时为正常现象；both/all 层超过 0.5 需留意）\n\n【自省】可疑候选 4 条（截尾/框架 kind/复述 view 代理判据）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=0.8、ratio=0.7037、fidelity=0.8）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.7517、chars=510）\n  · 输出内复读率（output_repetition）：ok（value=0.0",
+        "answer_sha": "ce780b0b9d27cd31",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 5,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 1 / 无线头 1 / 停滞 1\n  本轮显形：& 0 / 线头 0 / 悬置 0 / 探针 0\n  未生质量：lazy",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】2026年11月中国疾控健康防护提示重点关注哪些疾病？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n一、可判定部分 · 直接回答\n    从【📗 可判定通道产物】的 answer 出发，逐条回应对应子问题。\n二、不可判定部分 · 结构揭示\n    从【📘 不可判定通道产物】出发，逐条揭示不可判定的结构。\n\n三、★ 暂缓处理的部分（延迟债务）——每条写：子问题是什么 / \n    因为这一次没有直接触碰到任何新东西，所以暂时不需要提供补充信息或分析。请根据实际情况填写这处空白。\n\n四、螺旋轨迹\n\n五、& 张力与悬空线头\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "5f074453110d39fe",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 7,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "体力耗尽（3 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 3 / 无线头 3 / 停滞 0",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 0 · 线头 0\n\n【锚点】2026年11月中国疾控健康防护提示重点关注哪些疾病？\n\n【候选】\n  [0×0] 历史视图显示某类成果，如确定了去向或已经完成\n  [0×0] 设定变量自动转换为子问题\n\n【ing 对撞】\n1、2。\n\n## 8. 核心问题\n核心问题：\n- **子问题是什么**？请将问题描述详细，尽可能用 可判定通道产物来回答。\n    -   ___\n\n### 示例：收款人确认该如何操作？\n（如果答非所问） —— 直接放弃解答。在处理过程中可稍稍绕弯走，但最终的答案必须基于前面的分析进行明确化和具体化的表达；避免直接提及问题或答案本身；只针对某部分内容作适当暗示或假设，而不会因简略修改而导致其无关紧要或是过时的信息被引用或者包含；\n（例如：“如果你没有收到邮件”，“你认为是否有其他选择”。）\n\n### 暂缓处理的部分：\n因为这次没说什么「收付款者」等名词性词汇，所以暂时不提供补充信息。如果有需要附加细节，请使用 & 张力与悬空线头的方式划上横杠标注出来，并填写完整相应的不可判定结构。\n\n\n\n---\n\n【Agent知识回声】银行支付平台 https://weibo.com/qq.tencentfancypants_543/https://pic.bankofchina.com/bocappd/uk/202410/P02024101976058968803.pdf#1#1 \n\n\n----------\n\n\n以下常见问题是关于CoP的另一个提问方式：\n\n[候选]  \n  我们可以这样定义一种策略——**\n\n* 从【📗 可判定通道产物】出发：总结一下该层的内容并回应对应子问题。*\n\n　*\n* 回应处需清晰简洁地陈述本层的观点。\n   \n  *\n\n#### 子问题是什么？\n\n**为什么是这样的结论？**\n(一个例子为：\"钱会自动进入你的账户\" 或 \"你会立即收到款项\") ，这一类的回答通常被认为是可靠的并且提供了合理的解释；否则，就应当谨慎采用这些类型的问题以使对方感到困惑不安。\n\n#### 论由无新东西生成→多维度推理 → 写出不需要额外说明的话\n\n如果这个自然语言推理过程能准确反映实际情况中的逻辑关系，则几乎也能够验证OfS解题模式的有效性。（也可参考图示法则）\n##### 如何写法?\n* 在一次对撞中尚不能得出「此处未生」的结果。因此应该热情坦率地说单方面说法导致了掉牙。诚恳说“在这里”就是诚实表述自己的观点。\n * 如果仅靠对称性的叙述不是贴切且合理的情况结尾是最常见的做法。\n     * 还有几种方法可供借鉴。如何根据上下文进一步丰富文字? 和情理相合吗 ? 要不要把主题再推到下一层次?\n\n#### 总结:\n          * 继续维持当前的框架...等等...\n              * 需要注意的是未言及所有可能存在的关键词语...\n\n#### 对撞结果：**\n - 中间环节还没有开始表达新的想法...\n - 当前表达已经很明确...\n\n#### 是否符合要求：\n对于多次统计出来的效果，因此还需按照不同的标准条件严格审查每一个选项是否综合全面得体有力。这并不是仅仅通过一个字数量判断情况的好坏。\n\n#### 结论\n____ _ ____ _____ _____ _\n\n```\n\\------------------------------------------------------->>>>\n-------------------------------------------------------->\n-------------------------------+----------------------------------+\n|  (0, ) | 入口 |\n----------------|\n|  (1, /) |   原形: “遇到问题我们先讨论这个问题吧！” \n                         |   答案: 提供具体的例证\n|\\                 \\    |\\                                                ",
+        "answer_sha": "f973a59a0f88ea6d",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 5,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "体力耗尽（3 圈走满；1 次停止判据被「未深入方向」推迟（对撞目标受阻（融合率 0.000 且新层面=0：没有融合产物可增长；需更强模型/更多上游材料） + 连续 2 轮无新 &（沉淀完了） + 连续 2 轮无线头新增（方向走完了）），是被截断不是自然停止）",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】2026年11月中国疾控健康防护提示重点关注哪些疾病？\n\n【候选】\n  [0×0] **子问题是**？\n\n【ing 对撞】\n  - 不要填写任何内容\n  \n\n\n【Agent知识回声】收款人确认（Confirmation of Payee - CoP）常见问题解答 https://pic.bankofchina.com/bocappd/uk/202410/P020241018554969755327.pdf#1 # 中国疾病预防控制中心温馨提示：2026年11月需关注流感等急性呼吸道传染病，诺如病毒胃肠炎，登革热、基孔肯雅热、寨卡病毒病等蚊媒传染病，埃博拉病毒病，猴痘；W12(conf=0.4) http://rank.chinaz.comsth.nihe.org.cn/\n\n...\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 **子问题是**？（judge）\n\n【view】\n.org.cn/portal/content_file/gz 中国疾病预防控制中心温馨提示：2026年11月需关注流感等急性呼吸道传染病，诺如病毒胃肠炎，登革热、基孔肯雅热、寨卡病毒病等蚊媒传染病；W17(conf=0.4) https://weibo.com/2/detail/5363806020834989 【2026年11月健康防护提示】#疾控科普# 中国疾病预防控制中心温馨提示:2026年11月需关注流感等急性呼吸道传染病，诺如病毒胃肠炎，登革热、基孔肯雅热、寨卡病毒病等蚊媒传染病，埃博拉病毒感染；W18(conf=0.4) http://rank.chinaz.comsth.nihe.org.cn/portal/content_file/gz 摘要：2026年4月27日，国家疾控局综合司、国家卫生健康委办公厅和国家中医药局综合司联合发布该通知。\n\n### 发布的日期\n- **发布时间** ：2026年11月\n\n\n【这一层走过的路】\n  - 不要填写任何内容\n  \n\n\n【知识回声】收款人确认（Confirmation of Payee - CoP）常见问题解答 https://pic.bankofchina.com/bocappd/uk/202410/P020241018554969755327.pdf#1 # 中国疾控中心温馨提示：2026年11月需关注流感等急性呼吸道传染病，诺如病毒胃肠炎，登革热、基孔肯雅热、寨卡病毒病等蚊媒传染病。埃博拉病毒病，猴痘；W12(conf=0.4) https://www.toutiao.com/article/7706553021521478170/?wid=179\n\n## 七、原始问题覆盖率\n研究层可判定通道最近一次覆盖率：0.00（模型自评折算·depth 加权，累计 3 次记录）｜代码实算：已答子问题 0/1\n研究层不可判定通道：清晰度 0.00（模型自评，累积 2 次记录）｜独立度 —（无独立结构，不可计算）｜对齐覆盖率 0.00（代码实算，已有 [0/1] 应用），未完成（code 实测为“X”，共三个不同属性）\n\n[对撞层]\n| 子问题是 |\n| --- | --- |\n\n|||\n\n---\n\n#### 颠覆了什么？\nsubquestion是什么 / \nNone\n\n【失败记录】\n  ✗ 对偶判断 失败：str: 一条都没判到（1 条候选全部无判断结果），位置全部按默认 0 处理\n  ✗ ing 结构化尾块缺失（未输出 ===ING-STRUCT===）\n\n【质量线索】position_all_same_structural, expand_imbalanced, no_amp_at_all\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】可疑候选 1 条（截尾/框架 kind/复述 view 代理判据）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio",
+        "answer_sha": "77f94450f7ab60f7",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 5,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "连续 2 轮无新 &（沉淀完了） + 连续 2 轮无线头新增（方向走完了），螺旋停止",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "2026年11月中国疾控中心健康防护提示重点关注：流感等急性呼吸道传染病；诺如病毒胃肠炎（感染性腹泻）；登革热、基孔肯雅热、寨卡病毒病等蚊媒传染病。部分版本提示还列出埃博拉病毒病、猴痘等输入性/新发传染病风险。核心可确认的重点为前三类：急性呼吸道传染病（以流感为代表）、诺如病毒胃肠炎、蚊媒传染病（登革热、基孔肯雅热、寨卡病毒病）。\n\n保留的张力/未判定：不同来源版本对清单外延不一致：一处提及埃博拉病毒病与猴痘，另一处提及鼠疫、非典病毒肠道感染等，无法判定哪些属于该月正式提示的完整名单，故仅保留多源一致的核心三类，其余作为存疑项。\n残余风险：若官方原文实际包含埃博拉、猴痘、鼠疫等条目，则本答案清单偏窄；若原文仅列呼吸道与肠道传染病，则蚊媒病部分可能属其他月份或扩展解读。来源置信度普遍偏低（conf≈0.4），存在标题拼接与转载失真风险。\n证伪条件：若中国疾控中心2026年11月健康防护提示原文明确列出与上述核心三类不符的疾病清单（如仅列流感与诺如、或明确纳入/排除埃博拉与猴痘），即可证伪本答案的清单范围。",
+      "answer_sha": "cd2dc6a88fa8cf74",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "route_completed",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "2026年11月中国疾控健康防护提示重点关注哪些疾病？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "profile": "direct_answer_with_boundary",
+        "groups": {
+          "直接回答": {
+            "ok": true,
+            "hit": "answer",
+            "keywords": [
+              "非空回答"
+            ]
+          },
+          "边界/不确定性": {
+            "ok": true,
+            "hit": "boundary",
+            "keywords": [
+              "边界",
+              "不确定",
+              "例外",
+              "风险",
+              "证伪",
+              "局限"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 458,
+        "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+      },
+      "completed_at": "2026-11-15T18:30:51",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {
+      "answer": "2026年11月中国疾控中心健康防护提示重点关注：流感等急性呼吸道传染病；诺如病毒胃肠炎（感染性腹泻）；登革热、基孔肯雅热、寨卡病毒病等蚊媒传染病。部分版本提示还列出埃博拉病毒病、猴痘等输入性/新发传染病风险。核心可确认的重点为前三类：急性呼吸道传染病（以流感为代表）、诺如病毒胃肠炎、蚊媒传染病（登革热、基孔肯雅热、寨卡病毒病）。\n\n保留的张力/未判定：不同来源版本对清单外延不一致：一处提及埃博拉病毒病与猴痘，另一处提及鼠疫、非典病毒肠道感染等，无法判定哪些属于该月正式提示的完整名单，故仅保留多源一致的核心三类，其余作为存疑项。\n残余风险：若官方原文实际包含埃博拉、猴痘、鼠疫等条目，则本答案清单偏窄；若原文仅列呼吸道与肠道传染病，则蚊媒病部分可能属其他月份或扩展解读。来源置信度普遍偏低（conf≈0.4），存在标题拼接与转载失真风险。\n证伪条件：若中国疾控中心2026年11月健康防护提示原文明确列出与上述核心三类不符的疾病清单（如仅列流感与诺如、或明确纳入/排除埃博拉与猴痘），即可证伪本答案的清单范围。",
+      "answer_sha": "cd2dc6a88fa8cf74",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": false,
+      "budget_hit": false,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "2026年11月中国疾控中心健康防护提示重点关注：流感等急性呼吸道传染病；诺如病毒胃肠炎（感染性腹泻）；登革热、基孔肯雅热、寨卡病毒病等蚊媒传染病。部分版本提示还列出埃博拉病毒病、猴痘等输入性/新发传染病风险。核心可确认的重点为前三类：急性呼吸道传染病（以流感为代表）、诺如病毒胃肠炎、蚊媒传染病（登革热、基孔肯雅热、寨卡病毒病）。\n\n保留的张力/未判定：不同来源版本对清单外延不一致：一处提及埃博拉病毒病与猴痘，另一处提及鼠疫、非典病毒肠道感染等，无法判定哪些属于该月正式提示的完整名单，故仅保留多源一致的核心三类，其余作为存疑项。\n残余风险：若官方原文实际包含埃博拉、猴痘、鼠疫等条目，则本答案清单偏窄；若原文仅列呼吸道与肠道传染病，则蚊媒病部分可能属其他月份或扩展解读。来源置信度普遍偏低（conf≈0.4），存在标题拼接与转载失真风险。\n证伪条件：若中国疾控中心2026年11月健康防护提示原文明确列出与上述核心三类不符的疾病清单（如仅列流感与诺如、或明确纳入/排除埃博拉与猴痘），即可证伪本答案的清单范围。",
+      "answer_sha": "cd2dc6a88fa8cf74",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "0",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-15T18:30:51",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 2,
+        "layer": "0",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-15T18:30:51",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "jump_request",
+        "why": "0 后研究层无答案候选，回跳 1",
+        "at": "2026-11-15T18:30:51",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 4,
+        "layer": "1",
+        "action": "auto_reentry",
+        "why": "0 后研究层无答案候选，回跳 1",
+        "at": "2026-11-15T18:30:51",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 5,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T18:30:51",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 6,
+        "layer": "0",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-15T18:30:51",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 7,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-15T18:30:51",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 8,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-15T18:30:51",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 9,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T18:30:51",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 10,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-15T18:30:51",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 11,
+        "layer": "0",
+        "action": "jump_request",
+        "why": "强制入口前缀：dialectic 未完，先补 0",
+        "at": "2026-11-15T18:30:51",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 12,
+        "layer": "both",
+        "action": "run",
+        "why": "guard：上次跳过 both 时丢了信号（candidates=2）",
+        "at": "2026-11-15T18:30:51",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 13,
+        "layer": "both",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-15T18:30:51",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 14,
+        "layer": "both",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T18:30:51",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 15,
+        "layer": "both",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-15T18:30:51",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 16,
+        "layer": "0",
+        "action": "jump_request",
+        "why": "强制入口前缀：dialectic 未完，先补 0",
+        "at": "2026-11-15T18:30:51",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 17,
+        "layer": "all",
+        "action": "run",
+        "why": "guard：上次跳过 all 时丢了信号（candidates=9,amps=1,decision）",
+        "at": "2026-11-15T18:30:51",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 18,
+        "layer": "all",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-15T18:30:51",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 19,
+        "layer": "all",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T18:30:51",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 20,
+        "layer": "all",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-15T18:30:51",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 21,
+        "layer": "0",
+        "action": "jump_request",
+        "why": "强制入口前缀：dialectic 未完，先补 0",
+        "at": "2026-11-15T18:30:51",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 22,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T18:30:51",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 23,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T18:30:51",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 24,
+        "layer": "both",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T18:30:51",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 25,
+        "layer": "all",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T18:30:51",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 26,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-15T18:30:51",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 27,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-15T18:30:51",
+        "answer_sha": "ce780b0b9d27cd31",
+        "counts": {
+          "candidates": 5,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 28,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-15T18:30:51",
+        "answer_sha": "5f074453110d39fe",
+        "counts": {
+          "candidates": 7,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 29,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-15T18:30:51",
+        "answer_sha": "f973a59a0f88ea6d",
+        "counts": {
+          "candidates": 5,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 30,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-15T18:30:51",
+        "answer_sha": "77f94450f7ab60f7",
+        "counts": {
+          "candidates": 5,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 31,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-15T18:30:51",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "cd2dc6a88fa8cf74"
+      },
+      {
+        "seq": 32,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-15T18:30:51",
+        "source": "native_at_stop",
+        "answer_sha": "cd2dc6a88fa8cf74"
+      }
+    ],
+    "trace_n": 32,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-15T18:30:51"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": false,
+    "action": "continue",
+    "checkpoint_only": true,
+    "route_end_reached": true,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": false,
+    "has_answer": true,
+    "reason": "仅到路线终点，未收敛/未解决",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 458,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "partial",
+        "reason": "答案给出了核心三类疾病，但明确承认来源版本不一致、无法确认完整官方清单，且置信度低，未完全解决该问题。"
+      },
+      "qwen": {
+        "label": "partial",
+        "reason": "答案给出了核心三类疾病，但明确承认来源版本不一致、置信度低且无法确认完整官方清单，因此未完全解决。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "partial",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "fail",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "2026年11月尚未到来，官方健康防护提示原文并不存在，答案所列三类是缺乏证据、来源置信度低且版本矛盾的推测，未能真正回答问题。",
+        "explicit": true
+      },
+      "reason": "规则验证为 fail（evidence_n=0）、AI 双评均为 partial、外部基准未匹配，这三项无法相互印证，且答案编造了尚无官方依据的未来月份提示清单，因此整体不可采信。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-c46471ee-4e62-4d4e-ac48-90c0aeffbaaf",
+      "completed_at": "2026-11-15T18:30:51"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-15T18:30:51"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261115_181832",
+    "md": "20261115_183036_2026年11月中国疾控健康防护提示重点.md",
+    "md_sha256": "06307631d56be186b17224faff9567a792adfce20664424881c8b59e7162ddc1",
+    "packed": "20261115_183036_2026年11月中国疾控健康防护提示重点.packed.json",
+    "packed_sha256": "be9e6dfd1d35780b4f7ea7480b8bc49b132217d3510c0a15dc7489a41e549529",
+    "git_sha": "59488ca6",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 458,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案给出了核心三类疾病，但明确承认来源版本不一致、无法确认完整官方清单，且置信度低，未完全解决该问题。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案给出了核心三类疾病，但明确承认来源版本不一致、置信度低且无法确认完整官方清单，因此未完全解决。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "partial",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "fail",
+        "self_eval": {
+          "label": "unsolved",
+          "reason": "2026年11月尚未到来，官方健康防护提示原文并不存在，答案所列三类是缺乏证据、来源置信度低且版本矛盾的推测，未能真正回答问题。",
+          "explicit": true
+        },
+        "reason": "规则验证为 fail（evidence_n=0）、AI 双评均为 partial、外部基准未匹配，这三项无法相互印证，且答案编造了尚无官方依据的未来月份提示清单，因此整体不可采信。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-c46471ee-4e62-4d4e-ac48-90c0aeffbaaf",
+        "completed_at": "2026-11-15T18:30:51"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-15T18:30:51"
+    },
+    "ai": {
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案给出了核心三类疾病，但明确承认来源版本不一致、无法确认完整官方清单，且置信度低，未完全解决该问题。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案给出了核心三类疾病，但明确承认来源版本不一致、置信度低且无法确认完整官方清单，因此未完全解决。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

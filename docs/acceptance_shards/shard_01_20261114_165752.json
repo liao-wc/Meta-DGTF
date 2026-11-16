@@ -1,0 +1,52 @@
+{
+  "schema": "dgtf.acceptance_shard.v1",
+  "stamp": "20261114_165752",
+  "shard": 1,
+  "budget_s": 240.0,
+  "elapsed_s": 257.6,
+  "rows": [
+    {
+      "name": "ui_contract",
+      "ok": true,
+      "elapsed_s": 38.1,
+      "error": "",
+      "tail": "t/route/config\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        },\n        \"/api/super_agent/llm_credentials\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        },\n        \"/api/super_agent/coordinator\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        },\n        \"/api/super_agent/session_permissions\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        }\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "router",
+      "ok": true,
+      "elapsed_s": 114.1,
+      "error": "",
+      "tail": "        \"source\": \"explicit\"\n      }\n    },\n    {\n      \"name\": \"router.ticket_decision\",\n      \"ok\": true,\n      \"detail\": {\n        \"kind\": \"answer\",\n        \"status\": \"done\",\n        \"route_decision\": {\n          \"intent\": \"smalltalk\",\n          \"executor\": \"answer\",\n          \"source\": \"deterministic\",\n          \"reason\": \"quick_answer\",\n          \"confidence\": 0.99,\n          \"api_key_used\": false,\n          \"api_key_available\": true,\n          \"llm_error\": \"\"\n        }\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "coordinator",
+      "ok": true,
+      "elapsed_s": 0.5,
+      "error": "",
+      "tail": "   }\n    },\n    {\n      \"name\": \"coordinator.bounds\",\n      \"ok\": true,\n      \"detail\": {\n        \"min\": 2,\n        \"max\": 3,\n        \"recommended\": 3,\n        \"current\": 3\n      }\n    },\n    {\n      \"name\": \"coordinator.signals\",\n      \"ok\": true,\n      \"detail\": {\n        \"local\": {},\n        \"dsh\": {},\n        \"running_by_kind\": {},\n        \"team_pending\": 0,\n        \"ticket_leases\": []\n      }\n    },\n    {\n      \"name\": \"coordinator.metrics\",\n      \"ok\": true,\n      \"detail\": {}\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "session_permissions",
+      "ok": true,
+      "elapsed_s": 83.2,
+      "error": "",
+      "tail": "            \"origin\": \"\",\n            \"parent\": \"\",\n            \"managed\": true,\n            \"full_access_applied\": true,\n            \"applied_at\": 1794646831.9360292\n          },\n          {\n            \"session_id\": \"session-320a4bf4-b684-4d48-8065-71cc5f02027d\",\n            \"title\": \"\",\n            \"origin\": \"\",\n            \"parent\": \"\",\n            \"managed\": true,\n            \"full_access_applied\": true,\n            \"applied_at\": 1794646831.8229022\n          }\n        ]\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "llm_key",
+      "ok": true,
+      "elapsed_s": 1.5,
+      "error": "",
+      "tail": "y\",\n        \"unified_policy\": \"super_agent_key_only\"\n      }\n    },\n    {\n      \"name\": \"v2.credentials\",\n      \"ok\": true,\n      \"detail\": {\n        \"api_key_env\": \"Super_Agent_API_KEY\",\n        \"policy\": \"super_agent_key_only\",\n        \"remote_api_enabled\": true,\n        \"base_url\": \"https://api.deepseek.com/v1\",\n        \"model\": \"deepseek-chat\"\n      }\n    },\n    {\n      \"name\": \"credentials.no_leak\",\n      \"ok\": true,\n      \"detail\": {\n        \"secret_in_response\": false\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "runtime",
+      "ok": false,
+      "elapsed_s": 20.1,
+      "error": "TimeoutExpired: Command 'D:\\Meta-DGTF-道生三阶模型\\scripts\\super_agent_runtime_check.py' timed out after 20.0 seconds",
+      "tail": ""
+    }
+  ],
+  "ok": false
+}

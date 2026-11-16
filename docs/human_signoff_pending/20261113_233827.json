@@ -1,0 +1,919 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261113_233827",
+  "answer_sha": "567285b19629fa03",
+  "question": "水的三态变化有哪些驱动因素",
+  "answer_excerpt": "水的三态变化（固态冰、液态水、气态水蒸气）由温度与压强两个核心热力学变量驱动，具体可拆为以下因素：\n\n1. 温度（热能输入/输出）：决定分子平均动能。升温使分子振动/平动加剧，冰→水→水蒸气；降温反之，水蒸气→水→冰。熔化、汽化吸热，凝固、液化放热。\n2. 压强：改变分子间距离与相平衡点。常压下0℃熔化、100℃沸腾；低压（如高原）沸点降低、更易汽化，甚至升华；高压抑制汽化、利于液化。\n3. 相变潜热与能量交换：熔化热、汽化热、升华热的吸收或释放是相变得以持续的能量条件。\n4. 分子间作用力（氢键）：水的强氢键使冰结构疏松（密度小于水）、沸点偏高，是三相行为异常的关键内因。\n5. 杂质与凝结核：溶解物改变冰点/沸点（如盐水冰点降低）；凝结核、尘埃促进水蒸气凝结或冰晶形成。\n6. 表面积与气流（动力学因素）：增大蒸发面积、加快空气流动会加速蒸发/升华，属速率驱动而非相平衡驱动。\n7. 时间与过冷/过热亚稳态：快速冷却可出现过冷水，说明相变还受成核动力学与时间尺度影响。\n\n概括：温度与压强是主控变量，潜热与氢键是能量与结构基础，杂质、凝结核、表面积、气流与成核动力学是调制因素。\n\n保留的张力/未判定：温度/压强作为平衡态主控变量，与表面积、气流、成核动力学等速率/亚稳态因素之间并非同一层级：前者决定相是否稳定，后者决定相变多快发生，二者未被统一到单一判据中。\n残余风险：可能把速率因素（蒸发快慢）与平衡因素（相变点）混为一谈，导致对'驱动因素'的层级划分不够严格；对极端压强或超临界状态未展开。\n证伪条件：若在恒温恒压下仅改变表面积或气流即可使水自发从液态整体转为固态/气态平衡相（而非仅改变速率），则上述'温度压强为主控、其余为调制'的划分被证伪。",
+  "answer_summary": {
+    "question_type": "fact",
+    "answer": "水的三态变化（固态冰、液态水、气态水蒸气）由温度与压强两个核心热力学变量驱动，具体可拆为以下因素：\n\n1. 温度（热能输入/输出）：决定分子平均动能。升温使分子振动/平动加剧，冰→水→水蒸气；降温反之，水蒸气→水→冰。熔化、汽化吸热，凝固、液化放热。\n2. 压强：改变分子间距离与相平衡点。常压下0℃熔化、100℃沸腾；低压（如高原）沸点降低、更易汽化，甚至升华；高压抑制汽化、利于液化。\n3. 相变潜热与能量交换：熔化热、汽化热、升华热的吸收或释放是相变得以持续的能量条件。\n4. 分子间作用力（氢键）：水的强氢键使冰结构疏松（密度小于水）、沸点偏高，是三相行为异常的关键内因。\n5. 杂质与凝结核：溶解物改变冰点/沸点（如盐水冰点降低）；凝结核、尘埃促进水蒸气凝结或冰晶形成。\n6. 表面积与气流（动力学因素）：增大蒸发面积、加快空气流动会加速蒸发/升华，属速率驱动而非相平衡驱动。\n7. 时间与过冷/过热亚稳态：快速冷却可出现过冷水，说明相变还受成核动力学与时间尺度影响。\n\n概括：温度与压强是主控变量，潜热与氢键是能量与结构基础，杂质、凝结核、表面积、气流与成核动力学是调制因素。\n\n保留的张力/未判定：温度/压强作为平衡态主控变量，与表面积、气流、成核动力学等速率/亚稳态因素之间并非同一层级：前者决定相是否稳定，后者决定相变多快发生，二者未被统一到单一判据中。\n残余风险：可能把速率因素（蒸发快慢）与平衡因素（相变点）混为一谈，导致对'驱动因素'的层级划分不够严格；对极端压强或超临界状态未展开。\n证伪条件：若在恒温恒压下仅改变表面积或气流即可使水自发从液态整体转为固态/气态平衡相（而非仅改变速率），则上述'温度压强为主控、其余为调制'的划分被证伪。",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": true,
+    "answer_quality": "unverified",
+    "stop_reason": "连续 3 轮无新 &（沉淀完了）",
+    "depth": {
+      "structured_chars": 6175,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 4,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_contract": {
+      "tension": "温度/压强作为平衡态主控变量，与表面积、气流、成核动力学等速率/亚稳态因素之间并非同一层级：前者决定相是否稳定，后者决定相变多快发生，二者未被统一到单一判据中。",
+      "residual_risk": "可能把速率因素（蒸发快慢）与平衡因素（相变点）混为一谈，导致对'驱动因素'的层级划分不够严格；对极端压强或超临界状态未展开。",
+      "falsifier": "若在恒温恒压下仅改变表面积或气流即可使水自发从液态整体转为固态/气态平衡相（而非仅改变速率），则上述'温度压强为主控、其余为调制'的划分被证伪。"
+    },
+    "answer_generated_at": "2026-11-14T00:03:55"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "温度/压强作为平衡态主控变量，与表面积、气流、成核动力学等速率/亚稳态因素之间并非同一层级：前者决定相是否稳定，后者决定相变多快发生，二者未被统一到单一判据中。",
+    "residual_risk": "可能把速率因素（蒸发快慢）与平衡因素（相变点）混为一谈，导致对'驱动因素'的层级划分不够严格；对极端压强或超临界状态未展开。",
+    "falsifier": "若在恒温恒压下仅改变表面积或气流即可使水自发从液态整体转为固态/气态平衡相（而非仅改变速率），则上述'温度压强为主控、其余为调制'的划分被证伪。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 5 · & 1 · 线头 3\n\n【锚点】当下要处理：如何让一觉睡得真正解乏\n\n【候选】\n  [0×0] **[否定]**\n  [0×0] 原因是：这些条目没有提供实验方法或可操作的信息，无法说明AI能否实现自主指挥任务的能力\n  [0×0] 应该解决“问题要求解释水的三态变化”这个问题\n  [0×0] 一、可判定部分\n  [0×0] 为什么推迟？\n\n【ing 对撞】\n### 一、让两端各自把话说完\n\n- **端 A**: \"DeepSeek 开源 Super-agent 原型，实现 AI 自主监听群聊并修复 Bug。\"\n\n- **端 B**: \"测试人应处于非工作状态或有紧急任务时慌或不上岗。”\n\n---\n\n### 二、各推到极端\n\n#### 可以直接推到：\n**[0×1]**\n这些问题是否真的需要解释水的三态变化？\n\n---\n\n### 三、找反转点\n\n#### 发挥「逆向思考」能力\n在理解问题的同时，寻找背景信息和可能的数据支撑。\n\n---\n\n### 四、让对撞生成新东西（不是折中）\n\n#### 想象与创造：如何通过AI自主指挥来解决当前的问题？\n例如，设计一个可以实时监控系统故障，并提出进一步改进建议的应用程序。\n这比单纯依靠外部资源更有效率且更具创新性。\n\n---\n\n#### 示例：\n\n```json\n/**\n * 脱敏处理:\n * - 遇到可疑代码 -> 查看文档： https://docs.example.com/\n * - 系统崩溃 -> 运行备份： https://backup.example.com/\n */\n```\n\n---\n\n五、标出撞不动的地方（用 '&' 标记） \n\n#### 不过这里不适用中间语句标记\n\n\n六、回到原始问题/处境\n\n#### 返回原序列中的第一条结论：\n\n现在要处理：如何让一觉睡得真正解乏\n\n【& 印记】\n  - [存在论] 0层侧面清单\n\n【悬空线头】\n  💭 发布新动作\n  💭 开源Agent原型实现自我监控和自检能力\n  💭 [否定]\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 卧室环境（anchor）\n  💭 睡前习惯（anchor）\n  💭 **[否定]**（judge）\n  💭 原因是：这些条目没有提供实验方法或可操作的信息，无法说明AI能否实现自主指挥任务的能力（judge）\n  💭 应该解决“问题要求解释水的三态变化”这个问题（judge）\n  💭 一、可判定部分（judge）\n  💭 为什么推迟？（judge）\n\n【view】\n### 一、让两端各自把话说完\n\n- **端 A**: \"DeepSeek 开源 Super-agent 原型，实现 AI 自主监听群聊并修复 Bug。\"\n\n- **端 B**: \"测试人应处于非工作状态或有紧急任务时慌或不上岗。”\n\n---\n\n### 四、从现状到未来方向的想象与创造\n\n#### 示例：\n\n```json\n/**\n * 脱敏处理:\n * - 遇到可疑代码 -> 查看文档： https://docs.example.com/\n * - 系统崩溃 -> 运行备份： https://backup.example.com/\n\n**假设在特定环境下AI能够独立执行自主监控和自检功能**\n\n1. 监听所有通信流量：\n   ```bash\n   nmap --script ping-metrics -p $PORTs -oA traffic-metric.log\n   ```\n\n2. 利用网络分析工具进行异常检测：\n   ```sh\n   tcpdump -i any -n -w test.pcap -c 64 -w output.pcap | grep '30' > /dev/null\n   ```\n   \n通过这些方法可以有效地识别潜在的安全漏洞，并及时采取措施保护系统的安全。\n```\n\n此段描述提供了一种基于现有技术及环境条件下如何设计和操作 AI 的步骤。\n\n【候选】\n  - **[否定]**\n  - 原因是：以上示例仅展示了一个非常基础的概念性架构，现实中需要更复杂的逻辑来确保准确性\n  - 更深入地解释为什么不需要完全依",
+        "answer_sha": "2cf7513a075f570a",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 8,
+          "amps": 3,
+          "threads": 4,
+          "suspensions": 1
+        },
+        "stop_reason": "体力耗尽（2 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 0 / 无线头 0 / 停滞 2\n  本轮显形：& 1 / 线头 3 / 悬置 0 / 探针 0\n  未生质量：lazy",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 0 · 线头 0\n\n【锚点】发布新动作：DeepSeek开源Super-agent原型，实现AI自主监听群聊并修复Bug\n\n【候选】\n  [0×0] 【无需声明可判定部分只是基于先前条件的推测和想象。—— 根据过往语境及现况，常见案例可以提供参考，并结合尚未明确的具体解释说明为什么这里不需要这么做\n  [0×0] 岁月流逝于不断开创性的创新场景中导致新事物涌现，依然充斥着巨大未知可能性\n\n【ing 对撞】\nSuper-agent原型；测试人应处于非工作状态或有紧急任务时慌或者上岗。\n\n### 四、可判定部分\n\n- **端 A**： \"DeepSeek开源Super-agent原型，实现AI自主监听群聊并修复Bug。\"\n\n- **端 B**：\"测试人该在上班还是待命？若身处办公环境需长时间保持专注且注意力集中，则处在\"等会话中不可见/不参与\"的状态下（消极）\"\n  - (1) 比较当前图示：\n    |   ![empty](https://qiita.com/qwen/items/a94b8e503d72f6a5c534)\n    |  |\n    |-|-|\n    | 图例显示：等待处理的任务和锁定了优先级的策略**\n\n[研究层] ### 可以进一步探索深度学习中的“内存”概念？\n\n#### 数据类型\n```json\n{\n        type: 'table',\n          columns: [\n            {\n                name: 'Endpoint Type',\n                title: 'endpoint-type'\n            },\n            { \n              name: 'Key Points ',\n               value: '关于数据结构及其存储方式等方面的技术细节如下:'\n           }\n         ],\n       data:\n      ``` json\n\n```\n   \n【原始问题/处境】  \n发布新动作：DeepSeek开源Super-Agent原型；\n测试人在上班或待命情况下焦虑不安恐慌。\n如果这个模型能自动生成代码 ，那么它就可以解决很多痛点——比如：\n\n  * 不要手动设置密码输入错误就立即弹窗提醒 —— 测试人员容易忽略要点而误操作\n  * 在无权限的情况下都必须登录才能访问 - 对于敏感的数据如数据库查询结果可能无法查看\n  * 所有的功能都需要点击确认按钮 -- 必须使用自己原创的功能才能使系统正常运行\n  \n【对撞层面】\n\n一、让两端各自把话说完\n\n二、各推到极端\n\n三、找反转点 \n\n四、标出撞不动的地方 （用 '&' 标记）\n\n五、回到原始问题/处境\n\n六、回到原始问题/处境\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 测试人应处于非工作状态或有紧急任务时慌或不上岗（anchor）\n  💭 【无需声明可判定部分只是基于先前条件的推测和想象。—— 根据过往语境及现况，常见案例可以提供参考，并结合尚未明确的具体解释说明为什么这里不需要这么做（judge）\n  💭 岁月流逝于不断开创性的创新场景中导致新事物涌现，依然充斥着巨大未知可能性（judge）\n\n【view】\n，不计入可判定部分】\n  - 【在设定的环境中容易产生冲突或矛盾的地方。这种可能来源于原有设计上的疏忽或者误解？（请用 \"因果\" 或者 \"因+果\" 分别填充）】\n\n【& 印记】  \n- [存在论]：0层侧面清单\n\n### 可以进一步探索深度学习中的“内存”概念？\n\n#### 数据类型\n```json\n{\n        type: 'table',\n          columns: [\n                name: 'Endpoint Type',\n                title: 'endpoint-type'\n            },\n              name: ",
+        "answer_sha": "168607d2d3ae5a40",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 6,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "体力耗尽（3 圈走满；1 次停止判据被「未深入方向」推迟（连续 2 轮无新 &（沉淀完了） + 连续 2 轮无线头新增（方向走完了）），是被截断不是自然停止）",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 0\n\n【锚点】水的三态变化有哪些驱动因素\n\n【候选】\n  [0×0] 根据还剩下391字以上\n  [0×0] **端 B**: “测试人此时处于非工作状态 或有紧急任务时慌上岗。”\n  [0×0] 对应产品网络\n\n【ing 对撞】\n人该慌还是该上？\n\n#### Demo\nhttps://www.qwen.ai/agent-dshdot/\n\n## 8、数据集和实现框架：\n- **版本：** DeepSeek开源Agent原型。\n  \n### 我们可以从中学习哪些东西？\n深寻问题根源吧！好的，你有什么想法吗？有兴趣的话试试以下两段代码：\n\n```python\n\nimport torch\nfrom agent_dshdot import AgentDSHDot, ModelConfig, train_agent\n\n\n# 定义模型配置文件\nmodel_config = {\n    \"encoder\": {\"type\": \"Transformer\", \"width\": 768},\n    # 预训练超参数\n}\n\ntrain_args = dict(\n    device=\"cuda\",\n    max_epochs=10,\n    batch_size=256,\n)\n\nconfig = {name: model_config[name] for name in config if isinstance(config[name], tuple)}\nall_configs = [dict(name=name) for name in sorted(model_config.keys())]\noptimizers = [(str(opt), optimizer_class(opt)) for opt in all_configs]\n\nif __name__ == \"__main__\":\n    with open(\"data/data.json\") as f:\n        data_dict = json.load(f)\n    \n    train_agent(data=data_dict[\"prior\"], configs=all_configs, optimizers=optimizers, \n                pairs=(\"user_input\", \"super_agent_output\"), num_workers=4)\n\n```\n\n领略深度学习中的“内存”概念（memory）是什么意思。假如 AI 的任务是人工智能的开发者，你会怎么使用它来优化自己的工作流程呢？让我们一起探讨一下。\n\n（注释从属于第十一轮补全）\n\n因此，我建议我将安全设置初始化为 True 来避免不必要的注册冲突并删除此值后重新运行你的代码以进行验证。如果无需任何修改，则直接跳过。\n\n请注意查看一致性的文化和语言规范，以免引起不必要的误解或冲突。如果您有任何疑问或其他需求，请随时告诉我。感谢您的聆听！\n\n请阅读我的回声！如果有任何疑问，请保持耐心等待回复，并在必要时提供更多信息以便更好地解答您的问题。\n\n它需要更新了！！！ https://developer.aliyun.com/article/1793895 \n\n##### 快速访问工具链\n\n* 智能推荐系统 & 巡检器 (AI 算法支持)   🛠️\n* 数据处理与分析库            📊\n* 跨平台基础架构             💻\n* 训练性能评估                  🔧\n* 培训部署服务                   👇\n\n【Science层】三、可判定部分 （示例）\n\n---\n\n[修行层] ### 二、让两端各自把话说完\n\n- **端 A**: \"DeepSeek 开源Super-agent原型实现了自我监控和故障自查功能\" \n\n- **端 B**: \"研发团队正在研究如何通过自动化手段保护用户隐私\"\n\n---\n\n### 四、新方向与替代方案\n  \n#### 示例：\n\n```json\n/**\n * 【候选】\n - 更多关于高级机器人的知识；解",
+        "answer_sha": "f5251e1eacd8a8b1",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 13,
+          "amps": 0,
+          "threads": 1,
+          "suspensions": 0
+        },
+        "stop_reason": "体力耗尽（3 圈走满；1 次停止判据被「未深入方向」推迟（对撞目标受阻（融合率 0.000 且新层面=0：没有融合产物可增长；需更强模型/更多上游材料） + 连续 2 轮无新 &（沉淀完了）），是被截断不是自然停止）",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 4 · & 0 · 线头 0\n\n【锚点】水的三态变化有哪些驱动因素\n\n【候选】\n  [0×0] 0层侧面清单\n  [0×0] 使用https://en.wikipedia.org/wiki/Application-layer_IPsec#Core_concepts中的 IPSEC的整个产业链（以及相关的协议与基石）\n  [0×0] 这系列内容无需解释，留给读者理解即可\n  [0×0] 1.0 ：抱歉，提及了两种以上的“新动作”，应该慎重考虑而表达歉意\n\n【ing 对撞】\n？\n```json\n  - [存在论] \n    • 支持：\n      - APIs: 这个系统只需要通过API调用就可以实现自我监控和故障诊断，不需要太多的后端服务。\n        **优点**：减少对I/O系统的依赖程度；\n          另外这也是为了提高系统的灵活性和可扩展性（只要有需求的话）；\n\n      - 自适应性 (Auto-Adaption): 系统能够根据环境变化及时调整策略。自动化的手段在数据传输的可靠性方面表现出了显著的优势，在应对各种恶意脚本时起到了关键作用。\n\n    • 引导:\n      + 考虑到内存技术的重要性，我建议从以下几个方向入手来解决这个问题：\n\n       • 实现更深层的数据结构存储，并且保证其稳定性与性能。（例如使用文件或数据库等）\n         初始阶段可以根据需要进行实验设计并逐步优化算法、模型及各部分间的交互关系以达到最佳效果。\n           -- 总结以上两点为参考点，进一步探讨如何在这两个维度上取得最大的成效。\n\n     ``` json ```\n   \"\"\"\n[修行层]\n\n### 假设问题的答案是什么？(1.5)\n\n#### 我的回答假设了以下几点：\n\n- 数据是一个元信息包，它包含了关于事件发生的背景信息以及相关的原始证据；\n  \n  在这个案例中，我们假设了一个PostgreSQL数据库作为我们的数据来源用于自动生成代码模型。\n\n- 需要一个预生成的代码模型来进行自我监测的功能测试。\n\n• 当前我的回答是基于一种较为粗略的方法提出的解释——场景分析法。这其实是一种非常基础的技术讲解方式，并不能代表整个解决方案的设计思路。\n\n如果有什么问题，请随时告诉我！\n\n## 结束语 ——铺垫新动作与后续行动计划\n\n好的！现在告诉你为什么它能在短时间内完成那个功能了！\n\n如果您有任何疑问，请随时告诉我~感谢您的聆听！\n\n\n希望这次分享会帮助您更好地了解 DeepSeek 的新进展及其背后的逻辑机制。接下来我们将讨论一些细节和技术层面的问题，以便给出更加详细的解答。\n\n\n\n最后再次向大家表示感谢！请记住所有的规则都是基于事实；引用任何非公开资料或理论都会违反诚信规范。\n是否同意？\n\n```\n{\n        \"answer\": \"\",\n        \"third\": \"\"\n}\n```\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 0层侧面清单（judge）\n  💭 使用https://en.wikipedia.org/wiki/Application-layer_IPsec#Core_concepts中的 IPSEC的整个产业链（以及相关的协议与基石）（judge）\n  💭 这系列内容无需解释，留给读者理解即可（judge）\n  💭 1.0 ：抱歉，提及了两种以上的“新动作”，应该慎重考虑而表达歉意（judge）\n\n【view】\n关的标签\n[](https://i.stack.imgur.com/4hH9m.png)\n### 主要特征:\n- 我们需要一个预先生成代码模型来实现自我监控。\n- 这个系统具有自适应性，能够根据环境变化调整策略。\n\n\n[研究层] 一、可判定部分\n\n从【一如既往】的回答中直接获取信息，并且在接下来的问题和答案之间展示一些回溯推理（比如“通过”、“例如”，等）。\n\n二、不可判定部分\n1. **发布新动作**：DeepSeek开源Super-agent原型。\n2.\n3.\n\n4.\n5.\n6. ,7.\n",
+        "answer_sha": "fa7a1b4e6faec039",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 13,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "连续 3 轮无新 &（沉淀完了） + 连续 3 轮无线头新增（方向走完了），螺旋停止",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "水的三态变化（固态冰、液态水、气态水蒸气）由温度与压强两个核心热力学变量驱动，具体可拆为以下因素：\n\n1. 温度（热能输入/输出）：决定分子平均动能。升温使分子振动/平动加剧，冰→水→水蒸气；降温反之，水蒸气→水→冰。熔化、汽化吸热，凝固、液化放热。\n2. 压强：改变分子间距离与相平衡点。常压下0℃熔化、100℃沸腾；低压（如高原）沸点降低、更易汽化，甚至升华；高压抑制汽化、利于液化。\n3. 相变潜热与能量交换：熔化热、汽化热、升华热的吸收或释放是相变得以持续的能量条件。\n4. 分子间作用力（氢键）：水的强氢键使冰结构疏松（密度小于水）、沸点偏高，是三相行为异常的关键内因。\n5. 杂质与凝结核：溶解物改变冰点/沸点（如盐水冰点降低）；凝结核、尘埃促进水蒸气凝结或冰晶形成。\n6. 表面积与气流（动力学因素）：增大蒸发面积、加快空气流动会加速蒸发/升华，属速率驱动而非相平衡驱动。\n7. 时间与过冷/过热亚稳态：快速冷却可出现过冷水，说明相变还受成核动力学与时间尺度影响。\n\n概括：温度与压强是主控变量，潜热与氢键是能量与结构基础，杂质、凝结核、表面积、气流与成核动力学是调制因素。\n\n保留的张力/未判定：温度/压强作为平衡态主控变量，与表面积、气流、成核动力学等速率/亚稳态因素之间并非同一层级：前者决定相是否稳定，后者决定相变多快发生，二者未被统一到单一判据中。\n残余风险：可能把速率因素（蒸发快慢）与平衡因素（相变点）混为一谈，导致对'驱动因素'的层级划分不够严格；对极端压强或超临界状态未展开。\n证伪条件：若在恒温恒压下仅改变表面积或气流即可使水自发从液态整体转为固态/气态平衡相（而非仅改变速率），则上述'温度压强为主控、其余为调制'的划分被证伪。",
+      "answer_sha": "29736071627032a4",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "route_completed",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "水的三态变化有哪些驱动因素",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "profile": "direct_answer_with_boundary",
+        "groups": {
+          "直接回答": {
+            "ok": true,
+            "hit": "answer",
+            "keywords": [
+              "非空回答"
+            ]
+          },
+          "边界/不确定性": {
+            "ok": true,
+            "hit": "boundary",
+            "keywords": [
+              "边界",
+              "不确定",
+              "例外",
+              "风险",
+              "证伪",
+              "局限"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 732,
+        "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+      },
+      "completed_at": "2026-11-14T00:04:13",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {
+      "answer": "水的三态变化（固态冰、液态水、气态水蒸气）由温度与压强两个核心热力学变量驱动，具体可拆为以下因素：\n\n1. 温度（热能输入/输出）：决定分子平均动能。升温使分子振动/平动加剧，冰→水→水蒸气；降温反之，水蒸气→水→冰。熔化、汽化吸热，凝固、液化放热。\n2. 压强：改变分子间距离与相平衡点。常压下0℃熔化、100℃沸腾；低压（如高原）沸点降低、更易汽化，甚至升华；高压抑制汽化、利于液化。\n3. 相变潜热与能量交换：熔化热、汽化热、升华热的吸收或释放是相变得以持续的能量条件。\n4. 分子间作用力（氢键）：水的强氢键使冰结构疏松（密度小于水）、沸点偏高，是三相行为异常的关键内因。\n5. 杂质与凝结核：溶解物改变冰点/沸点（如盐水冰点降低）；凝结核、尘埃促进水蒸气凝结或冰晶形成。\n6. 表面积与气流（动力学因素）：增大蒸发面积、加快空气流动会加速蒸发/升华，属速率驱动而非相平衡驱动。\n7. 时间与过冷/过热亚稳态：快速冷却可出现过冷水，说明相变还受成核动力学与时间尺度影响。\n\n概括：温度与压强是主控变量，潜热与氢键是能量与结构基础，杂质、凝结核、表面积、气流与成核动力学是调制因素。\n\n保留的张力/未判定：温度/压强作为平衡态主控变量，与表面积、气流、成核动力学等速率/亚稳态因素之间并非同一层级：前者决定相是否稳定，后者决定相变多快发生，二者未被统一到单一判据中。\n残余风险：可能把速率因素（蒸发快慢）与平衡因素（相变点）混为一谈，导致对'驱动因素'的层级划分不够严格；对极端压强或超临界状态未展开。\n证伪条件：若在恒温恒压下仅改变表面积或气流即可使水自发从液态整体转为固态/气态平衡相（而非仅改变速率），则上述'温度压强为主控、其余为调制'的划分被证伪。",
+      "answer_sha": "29736071627032a4",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": false,
+      "budget_hit": false,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "水的三态变化（固态冰、液态水、气态水蒸气）由温度与压强两个核心热力学变量驱动，具体可拆为以下因素：\n\n1. 温度（热能输入/输出）：决定分子平均动能。升温使分子振动/平动加剧，冰→水→水蒸气；降温反之，水蒸气→水→冰。熔化、汽化吸热，凝固、液化放热。\n2. 压强：改变分子间距离与相平衡点。常压下0℃熔化、100℃沸腾；低压（如高原）沸点降低、更易汽化，甚至升华；高压抑制汽化、利于液化。\n3. 相变潜热与能量交换：熔化热、汽化热、升华热的吸收或释放是相变得以持续的能量条件。\n4. 分子间作用力（氢键）：水的强氢键使冰结构疏松（密度小于水）、沸点偏高，是三相行为异常的关键内因。\n5. 杂质与凝结核：溶解物改变冰点/沸点（如盐水冰点降低）；凝结核、尘埃促进水蒸气凝结或冰晶形成。\n6. 表面积与气流（动力学因素）：增大蒸发面积、加快空气流动会加速蒸发/升华，属速率驱动而非相平衡驱动。\n7. 时间与过冷/过热亚稳态：快速冷却可出现过冷水，说明相变还受成核动力学与时间尺度影响。\n\n概括：温度与压强是主控变量，潜热与氢键是能量与结构基础，杂质、凝结核、表面积、气流与成核动力学是调制因素。\n\n保留的张力/未判定：温度/压强作为平衡态主控变量，与表面积、气流、成核动力学等速率/亚稳态因素之间并非同一层级：前者决定相是否稳定，后者决定相变多快发生，二者未被统一到单一判据中。\n残余风险：可能把速率因素（蒸发快慢）与平衡因素（相变点）混为一谈，导致对'驱动因素'的层级划分不够严格；对极端压强或超临界状态未展开。\n证伪条件：若在恒温恒压下仅改变表面积或气流即可使水自发从液态整体转为固态/气态平衡相（而非仅改变速率），则上述'温度压强为主控、其余为调制'的划分被证伪。",
+      "answer_sha": "29736071627032a4",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-14T00:04:13",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 5,
+        "layer": "0",
+        "action": "jump_request",
+        "why": "强制入口前缀：dialectic 未完，先补 0",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": "0",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": "0",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-14T00:04:13",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 8,
+        "layer": "both",
+        "action": "jump_request",
+        "why": "0 后对撞线为空，回跳 both 补张力",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 9,
+        "layer": "both",
+        "action": "auto_reentry",
+        "why": "0 后对撞线为空，回跳 both 补张力",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 10,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 11,
+        "layer": "0",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 12,
+        "layer": "both",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 13,
+        "layer": "both",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-14T00:04:13",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 14,
+        "layer": "both",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 15,
+        "layer": "both",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 16,
+        "layer": "1",
+        "action": "jump_request",
+        "why": "强制入口前缀：dialectic 未完，先补 1",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 17,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 18,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-14T00:04:13",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 19,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 20,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 21,
+        "layer": null,
+        "action": "policy_auto_request",
+        "why": "状态选 policy：已有答案候选 6 条 → ascend",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 22,
+        "layer": null,
+        "action": "policy_queued",
+        "why": "状态选 policy：已有答案候选 6 条 → ascend",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 23,
+        "layer": "all",
+        "action": "jump_request",
+        "why": "状态任意跳：1 信号选中 all",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 24,
+        "layer": null,
+        "action": "jump_policy",
+        "why": "状态选 policy：已有答案候选 6 条 → ascend",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 25,
+        "layer": null,
+        "action": "policy_frame_push",
+        "why": "",
+        "at": "2026-11-14T00:04:13",
+        "policy": "ascend",
+        "enforced": false
+      },
+      {
+        "seq": 26,
+        "layer": "0",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 27,
+        "layer": "0",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-14T00:04:13",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 28,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 29,
+        "layer": "0",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 30,
+        "layer": "all",
+        "action": "jump_request",
+        "why": "状态任意跳：0 信号选中 all",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 31,
+        "layer": "all",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 32,
+        "layer": "all",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-14T00:04:13",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 33,
+        "layer": "all",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 34,
+        "layer": "all",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 35,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 36,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-14T00:04:13",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 37,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 38,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 39,
+        "layer": null,
+        "action": "policy_frame_return",
+        "why": "",
+        "at": "2026-11-14T00:04:13",
+        "policy": "ascend",
+        "enforced": false
+      },
+      {
+        "seq": 40,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 41,
+        "layer": "all",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-14T00:04:13",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 42,
+        "layer": "all",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 43,
+        "layer": "all",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 44,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 45,
+        "layer": "both",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 46,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 47,
+        "layer": "all",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T00:04:13",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 48,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-14T00:04:13",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 49,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-14T00:04:13",
+        "answer_sha": "2cf7513a075f570a",
+        "counts": {
+          "candidates": 8,
+          "amps": 3,
+          "threads": 4,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 50,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-14T00:04:13",
+        "answer_sha": "168607d2d3ae5a40",
+        "counts": {
+          "candidates": 6,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 51,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-14T00:04:13",
+        "answer_sha": "f5251e1eacd8a8b1",
+        "counts": {
+          "candidates": 13,
+          "amps": 0,
+          "threads": 1,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 52,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-14T00:04:13",
+        "answer_sha": "fa7a1b4e6faec039",
+        "counts": {
+          "candidates": 13,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 53,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-14T00:04:13",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "29736071627032a4"
+      },
+      {
+        "seq": 54,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-14T00:04:13",
+        "source": "native_at_stop",
+        "answer_sha": "29736071627032a4"
+      }
+    ],
+    "trace_n": 54,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-14T00:04:13"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": false,
+    "action": "continue",
+    "checkpoint_only": true,
+    "route_end_reached": true,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": false,
+    "has_answer": true,
+    "reason": "仅到路线终点，未收敛/未解决",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 732,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案系统列出了温度、压强等热力学主控因素及潜热、氢键、杂质、动力学等调制因素，并明确区分平衡与速率层级，完整回应了驱动因素问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案系统列出了温度、压强等核心驱动因素，并区分平衡与速率因素，完整回应了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "solved",
+        "reason": "该答案完整覆盖了温度与压强这两个主控变量，以及潜热、氢键、杂质、凝结核、表面积与气流、成核动力学等调制因素，并明确区分平衡层级与速率层级，实质回答了驱动因素问题。",
+        "explicit": true
+      },
+      "reason": "答案实质解决且AI双评均为solved，但规则验证因evidence_n=0判fail、外部基准GSM8K题面未匹配、qwen评审走fallback，三项验证不完整一致，故为partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-b59b24f1-b641-4af5-8475-9fe3be5a1118",
+      "completed_at": "2026-11-14T00:04:13"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-14T00:04:13"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261113_233827",
+    "md": "20261114_000355_水的三态变化有哪些驱动因素.md",
+    "md_sha256": "134585c177f30ad2ae8f20d661b55ed659f1400c6dd31e434a43da38454b078a",
+    "packed": "20261114_000355_水的三态变化有哪些驱动因素.packed.json",
+    "packed_sha256": "7d2ee459d52ddb2238a18382c4726d579b71591e54a9963ec4e8cc5c23118626",
+    "git_sha": "0e7368d",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 732,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案系统列出了温度、压强等热力学主控因素及潜热、氢键、杂质、动力学等调制因素，并明确区分平衡与速率层级，完整回应了驱动因素问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案系统列出了温度、压强等核心驱动因素，并区分平衡与速率因素，完整回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "solved",
+          "reason": "该答案完整覆盖了温度与压强这两个主控变量，以及潜热、氢键、杂质、凝结核、表面积与气流、成核动力学等调制因素，并明确区分平衡层级与速率层级，实质回答了驱动因素问题。",
+          "explicit": true
+        },
+        "reason": "答案实质解决且AI双评均为solved，但规则验证因evidence_n=0判fail、外部基准GSM8K题面未匹配、qwen评审走fallback，三项验证不完整一致，故为partial。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-b59b24f1-b641-4af5-8475-9fe3be5a1118",
+        "completed_at": "2026-11-14T00:04:13"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-14T00:04:13"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案系统列出了温度、压强等热力学主控因素及潜热、氢键、杂质、动力学等调制因素，并明确区分平衡与速率层级，完整回应了驱动因素问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案系统列出了温度、压强等核心驱动因素，并区分平衡与速率因素，完整回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

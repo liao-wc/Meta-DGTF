@@ -47,7 +47,7 @@ def main() -> int:
     out["checks"].append({"name": "intent_holdout",
                           "result": _run([PY, "scripts/run_intent_fidelity.py",
                                           "--cases",
-                                          "benchmarks/intent_fidelity_v1/cases_holdout.json",
+                                          "artifacts/benchmarks/intent_fidelity_v1/cases_holdout.json",
                                           "--strict"])})
     out["checks"].append({"name": "claims_audit",
                           "result": _run([PY, "scripts/claims_audit.py",

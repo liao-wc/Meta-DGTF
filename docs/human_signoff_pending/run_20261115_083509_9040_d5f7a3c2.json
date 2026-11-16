@@ -1,0 +1,490 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "run_20261115_083509_9040_d5f7a3c2",
+  "answer_sha": "55e805a5e0aaea0f",
+  "question": "第五届社会认知前沿问题暨人工智能与未来哲学研讨会主题是什么？",
+  "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+  "answer_summary": {
+    "question_type": "reasoning",
+    "answer": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": false,
+    "process_ready": false,
+    "answer_quality": "unverified",
+    "stop_reason": "",
+    "depth": {
+      "structured_chars": 172,
+      "citations": 4,
+      "layers": 4,
+      "layers_standard": 1,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=reasoning",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    }
+  },
+  "answer_source": "",
+  "answer_status": "",
+  "answer_quality": "unverified",
+  "answer_contract": {},
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "",
+        "answer_sha": "e3b0c44298fc1c14",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "oracle跳转：元数据由已执行 trace 补全（非自然停）",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 10 · & 2 · 线头 2\n\n【锚点】当下要处理：第五届社会认知前沿问题暨人工智能与未来哲学研讨会的主题是什么——支点在「主题」这个词上，即要一个可核对的会议名称/议题表述\n\n【候选】\n  [1×1] 会议主题的准确名称需要拿到主办方发布的会议通知或议程才能核对，凭现有材料定不下来  属性◈阳展开\n  [1×1] 「社会认知前沿问题」与「人工智能与未来哲学」被并列写在同一会议名里，两者是同一场会的两个议题板块还是一个系列的两个分场，从标题看不出来  属性◈阳展开\n  [1×0] \"第五届\"说明有前四届可查，前几届的主题表述和主办单位能反推这一届的议题范围  ⚡& 属性◈阳展开\n  [1×1] 会议名里\"暨\"字表明这可能是两个会议合并召开，主题表述可能有两套而非一套  属性◈阳展开\n  [1×1] 需要区分\"会议主题\"和\"会议名称\"：问的是那句主题句，还是标题里的议题词，答案不是一个东西  属性◈阳展开\n  [0×0] 主办单位、承办高校、会期与地点都没露面，这些通常决定主题措辞由谁定，缺了它们主题只能靠猜  属性◈阴展开\n  [0×1] \"未来哲学\"是个不常见的提法，它指技术伦理方向还是哲学学科自身的未来形态，未显形，直接影响主题怎么读  ⚡& 属性◈阴展开\n  [0×0] 会议可能有征稿启事，征稿里的分议题列表往往比标题更接近实际主题，这条线索还没抓  属性◈阴展开\n  [0×1] 这一届是否设了特定聚焦词（如\"具身\"\"大模型\"\"人机共生\"），无法确认；不确定的是有无年度聚焦词，不是会议是否存在  ⚡& 属性◈阴展开\n  [0×0] 该系列会议若有官网或公众号历年记录，第五届主题应在其上，但我没有访问渠道，此处撞不动  属性◈阴展开\n\n【ing 对撞】\n一、“1”端站得住的部分，是那个字符串本身；“0”端站得住的部分，是“主题”这个词要求的可核对性，两边撑的不是同一根柱子。\n“1”端只主张一件事：会议名可以原样引用，不需要任何附件就成立。依据是候选[1×1]第二条点出的并列结构——那两个议题词确实被写在同一行标题里。“0”端只主张一件事：被问的是“主题”，而主题要能核对，就得有主办方的一句表述。依据是候选[0×0]第一条：主办、承办、会期、地点全没露面，而定措辞的正是这几方。\n\n二、推到极端：名称即主题，会把“暨”压平；没有通知就没有主题，会把会议本身也否掉，而这一步“0”端自己撑不住。\n“1”端推到极端，只能说“标题就是主题的最大公约数”，代价是必须选一边读——因为一个句子装不下两个不同类的项。依据是 & 第三条：有无年度聚焦词无法确认，一旦确认没有，标题就是唯一可引的东西。“0”端推到极端会撞上自己划的线：& 第二条写明“不确定的是有无年度聚焦词，不是会议是否存在”，所以“没有通知所以主题不可知”不能连会一起否掉。\n\n三、反转点：越彻底地宣布“定不下来”，越要依赖那个标题字符串当指认对象；越要用标题充当主题，越要依赖“没有别的表述可引”这个缺席。\n“0”端说“主题定不下来”，前提是有一个东西叫“这个会的主题”，那个东西现在只能靠标题来指。没有标题，“定不下来”这句话没有主语。“1”端说“标题即主题”，靠的是在场者唯一——不是它够格，是别的都没到场。两边互相供养，谁也不能单独站住。\n\n四、生成：这个问题的正确产物不是一句主题，是“名称 + 它是名称不是主题句 + 核对入口”三件套；另外，“暨”是接缝不是修辞。\n标题两侧不同类：一侧是问题域（社会认知前沿问题），一侧是学科方向加时间指向（人工智能与未来哲学）。同类项才合并，这里不同类，所以“暨”不是把两个会并成一个，是把一个问题域和一个学科方向钉在同一行里。后果是可推的：如果主办方只给一句主题句，那句必然偏向其中一侧，另一侧退成板块名。这一点直接改了回答的形态——不能只交一句话，得交“原文名称”加“此处是槽位”。\n\n五、撞不动的地方：\n& 本届是否设了年度聚焦词（如具身、大模型、人机共生），无法确认，而聚焦词通常就是主题句的核心。\n& 主办单位与承办高校未露面，措辞权归属不明，因此任何主题句都无法归因。\n& 征稿启事里的分议题列表往往比标题更贴近实际主题，这条线索没有渠道抓取。\n& 前四届的",
+        "answer_sha": "ffd44ae83226335c",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 10,
+          "amps": 2,
+          "threads": 2,
+          "suspensions": 0
+        },
+        "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 0 / 无线头 0 / 停滞 1",
+        "trace_id": "layer-1"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "1",
+        "0"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "answer_sha": "627d25a9e1da2270",
+      "answer_source": "legacy_native",
+      "answer_status": "unknown",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "第五届社会认知前沿问题暨人工智能与未来哲学研讨会主题是什么？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": true,
+            "hit": "整合",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 0.25,
+        "missing": [
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "checked_chars": 70,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-15T08:36:26",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {
+      "answer": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "answer_sha": "627d25a9e1da2270",
+      "answer_source": "",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=reasoning",
+      "paused": true,
+      "budget_hit": true,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "answer_sha": "627d25a9e1da2270",
+      "answer_source": "legacy_native",
+      "answer_status": "unknown",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-15T08:36:26",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-15T08:36:26",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T08:36:26",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-15T08:36:26",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 5,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T08:36:26",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T08:36:26",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-15T08:36:26",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 8,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-15T08:36:26",
+        "answer_sha": "e3b0c44298fc1c14",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 9,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-15T08:36:26",
+        "answer_sha": "ffd44ae83226335c",
+        "counts": {
+          "candidates": 10,
+          "amps": 2,
+          "threads": 2,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 10,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-15T08:36:26",
+        "route": [
+          "1",
+          "0"
+        ],
+        "answer_sha": "627d25a9e1da2270"
+      },
+      {
+        "seq": 11,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=reasoning",
+        "at": "2026-11-15T08:36:26",
+        "source": "",
+        "answer_sha": "627d25a9e1da2270"
+      }
+    ],
+    "trace_n": 11,
+    "route": [
+      "1",
+      "0"
+    ],
+    "built_at": "2026-11-15T08:36:26"
+  },
+  "route": [
+    "1",
+    "0"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": true,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": true,
+    "action": "resume",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 0.25,
+    "thesis_converged": false,
+    "has_answer": true,
+    "reason": "预算截断，路线尚未走完；应 resume 原路线",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 70,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "unsolved",
+        "reason": "答案文本仅含占位符，未提供研讨会主题。"
+      },
+      "qwen": {
+        "label": "unsolved",
+        "reason": "答案文本仅含占位符，未提供研讨会主题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "fail",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "fail",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案仅含 __BUDGET_STOP__ 占位符，未给出研讨会主题。",
+        "explicit": true
+      },
+      "reason": "答案缺失；规则验证失败，AI 双评均为 unsolved，外部基准未命中，三项验证结果一致表明该产物未解决。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-02e2ced7-23af-4a78-8ab5-636c1ea9e9ad",
+      "completed_at": "2026-11-15T15:14:35"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-15T15:14:35"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "run_20261115_083509_9040_d5f7a3c2",
+    "md": "20261115_151424_第五届社会认知前沿问题暨人工智能与未来哲.md",
+    "md_sha256": "58d43a618368d276d3690390446747aa8f0e2d8cb8f9954763f4179fa00b01ef",
+    "packed": "20261115_151424_第五届社会认知前沿问题暨人工智能与未来哲.packed.json",
+    "packed_sha256": "b793008312b5ac96360117680fe7ab0d6fc02743d6f14d96eab07f3e590a3bf9",
+    "git_sha": "f269c0a",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 70,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案文本仅含占位符，未提供研讨会主题。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案文本仅含占位符，未提供研讨会主题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "fail",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "fail",
+        "self_eval": {
+          "label": "unsolved",
+          "reason": "答案仅含 __BUDGET_STOP__ 占位符，未给出研讨会主题。",
+          "explicit": true
+        },
+        "reason": "答案缺失；规则验证失败，AI 双评均为 unsolved，外部基准未命中，三项验证结果一致表明该产物未解决。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-02e2ced7-23af-4a78-8ab5-636c1ea9e9ad",
+        "completed_at": "2026-11-15T15:14:35"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-15T15:14:35"
+    },
+    "ai": {
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案文本仅含占位符，未提供研讨会主题。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案文本仅含占位符，未提供研讨会主题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

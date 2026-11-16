@@ -1,0 +1,471 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261115_113211",
+  "answer_sha": "0927644d9dee7448",
+  "question": "如何理解创造与秩序的关系？",
+  "answer_excerpt": "创造与秩序不是先后或对立的两极，而是互为条件的生成结构。可从三层理解：其一，秩序为创造提供可辨识的约束与背景，没有规则、边界和可重复结构，新异之物无法被识别、保存和传播，创造会退化为噪声；其二，创造是对既有秩序的局部重写，它往往在秩序的边缘、缝隙或张力处发生，通过重组、越界和变异产生新可能，随后又被制度化、规范化，转化为下一轮秩序；其三，二者存在动态平衡：秩序过强趋于僵化，压制试错；创造过强趋于失序，难以积累。健康的关系是“有约束的开放”——秩序提供稳定预期与筛选机制，创造提供变异与适应能力，二者通过反馈循环共同演化。因此更准确的说法是：秩序是创造的条件与沉淀，创造是秩序的更新机制，关系本质上是生成性的而非静态并列。\n\n保留的张力/未判定：创造的自发性与秩序的规范性之间保留张力：过度强调秩序会低估断裂式创新的价值，过度强调创造会忽视秩序对可理解性和可积累性的构成作用；二者谁更优先取决于具体领域与时间尺度，未作单一判定。\n残余风险：该回答偏重结构主义与演化视角，可能低估权力、偶然性和不可通约的范式转换在创造中的作用；在制度设计层面，'有约束的开放'仍缺乏可操作的边界标准，易被误读为折中主义。\n证伪条件：若存在系统性能在完全无约束、无重复结构的条件下持续产生可识别、可积累且可传播的创造，或存在完全僵化、零试错空间的秩序仍能自发更新，则上述互为条件的框架被证伪。",
+  "answer_summary": {
+    "answer": "创造与秩序不是先后或对立的两极，而是互为条件的生成结构。可从三层理解：其一，秩序为创造提供可辨识的约束与背景，没有规则、边界和可重复结构，新异之物无法被识别、保存和传播，创造会退化为噪声；其二，创造是对既有秩序的局部重写，它往往在秩序的边缘、缝隙或张力处发生，通过重组、越界和变异产生新可能，随后又被制度化、规范化，转化为下一轮秩序；其三，二者存在动态平衡：秩序过强趋于僵化，压制试错；创造过强趋于失序，难以积累。健康的关系是“有约束的开放”——秩序提供稳定预期与筛选机制，创造提供变异与适应能力，二者通过反馈循环共同演化。因此更准确的说法是：秩序是创造的条件与沉淀，创造是秩序的更新机制，关系本质上是生成性的而非静态并列。\n\n保留的张力/未判定：创造的自发性与秩序的规范性之间保留张力：过度强调秩序会低估断裂式创新的价值，过度强调创造会忽视秩序对可理解性和可积累性的构成作用；二者谁更优先取决于具体领域与时间尺度，未作单一判定。\n残余风险：该回答偏重结构主义与演化视角，可能低估权力、偶然性和不可通约的范式转换在创造中的作用；在制度设计层面，'有约束的开放'仍缺乏可操作的边界标准，易被误读为折中主义。\n证伪条件：若存在系统性能在完全无约束、无重复结构的条件下持续产生可识别、可积累且可传播的创造，或存在完全僵化、零试错空间的秩序仍能自发更新，则上述互为条件的框架被证伪。",
+    "answer_source": "early_solve",
+    "answer_status": "early_solved_unverified",
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "创造的自发性与秩序的规范性之间保留张力：过度强调秩序会低估断裂式创新的价值，过度强调创造会忽视秩序对可理解性和可积累性的构成作用；二者谁更优先取决于具体领域与时间尺度，未作单一判定。",
+      "residual_risk": "该回答偏重结构主义与演化视角，可能低估权力、偶然性和不可通约的范式转换在创造中的作用；在制度设计层面，'有约束的开放'仍缺乏可操作的边界标准，易被误读为折中主义。",
+      "falsifier": "若存在系统性能在完全无约束、无重复结构的条件下持续产生可识别、可积累且可传播的创造，或存在完全僵化、零试错空间的秩序仍能自发更新，则上述互为条件的框架被证伪。"
+    },
+    "answer_ready_reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+    "answer_generated_at": "2026-11-15T11:34:28"
+  },
+  "answer_source": "early_solve",
+  "answer_status": "early_solved_unverified",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "创造的自发性与秩序的规范性之间保留张力：过度强调秩序会低估断裂式创新的价值，过度强调创造会忽视秩序对可理解性和可积累性的构成作用；二者谁更优先取决于具体领域与时间尺度，未作单一判定。",
+    "residual_risk": "该回答偏重结构主义与演化视角，可能低估权力、偶然性和不可通约的范式转换在创造中的作用；在制度设计层面，'有约束的开放'仍缺乏可操作的边界标准，易被误读为折中主义。",
+    "falsifier": "若存在系统性能在完全无约束、无重复结构的条件下持续产生可识别、可积累且可传播的创造，或存在完全僵化、零试错空间的秩序仍能自发更新，则上述互为条件的框架被证伪。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 12 · & 4 · 线头 3\n\n【锚点】当下要处理：创造与秩序之间那种既互相牵制又互相生成的关系，此刻还悬着，没被定成一个待答的题目\n\n【候选】\n  [0×0] 创造与秩序的关系里，被默认忽略的一侧是「秩序先于创造」：任何新东西都得先有可被打破的既定安排，否则无所谓新  属性◈阴展开\n  [0×0] 「创造」这个词本身带着浪漫化预设，好像它总是自发的；实际大量创造是在规则夹缝里被逼出来的，逼它的正是秩序  属性◈阴展开\n  [0×0] 锚点把这对关系悬置，未追问的是：谁在判某物算创造、某物算越轨？裁判者的位置没被摆出来  属性◈阴展开\n  [0×1] 秩序的自我维护会吞掉创造所需的余量：条理越密，可试错的空间越窄，这一步在锚点里没显形  ⚡& 属性◈阴展开\n  [0×1] 反过来，创造一旦落地就变成新秩序，随即开始压制下一轮创造——生成与牵制是同一件事的两段，不是两股力  ⚡& 属性◈阴展开\n  [0×1] 锚点说「此刻还悬着，没被定成一个待答的题目」，这本身是个信号：追问者可能还没决定要不要把这对关系当成对立来处理  ⚡& 属性◈阴展开\n  [1×0] 创造与秩序常被摆成对立的两端：一端是打破，一端是维持。这是这个问题最显形的框架  ⚡& 属性◈阳展开\n  [1×1] 秩序给创造提供条件这一面已经显形：语言、工具、惯例都是创造要借用的现成材料  属性◈阳展开\n  [1×1] 创造产生新秩序这一面也显形：作品、制度、发明一旦成立就进入被遵守的状态  属性◈阳展开\n  [1×1] 两者的关系被描述为「互相牵制又互相生成」，锚点已经把双向性说出来了  属性◈阳展开\n  [1×1] 锚点把问题定在「如何理解」上，也就是要一个说法，而不是要一个可操作的判断标准  属性◈阳展开\n  [1×0] 讨论可以从具体领域切入——科学、艺术、制度各有各的秩序形态，锚点没限定在哪一个  ⚡& 属性◈阳展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n**结论：0 和 1 都没说完，缺口不在论证里，在各自的起点上。**\n\n0 说到“秩序先于创造”，依据是 [0×0] 第一条——任何新东西得先有可被打破的既定安排，否则“新”没有参照物。它没说下去的是：那第一个安排从哪来。它用“裁判者位置没摆出来”收尾，依据是 [0×0] 第三条。\n\n1 说到“秩序给创造提供材料、创造落地成新秩序”，依据是 [1×1] 前两条。它没说下去的是：新秩序凭什么被认作秩序，而不是又一次越轨。它把问题定在“要一个说法”上，依据是 [1×1] 第四条。\n\n补这两个缺口，比补任何一条论证都难。\n\n二、各推到极端\n\n**结论：推到极端，两端各自都把对方吃掉，而且吃法对称。**\n\n0 的极端：创造只是既有秩序的重新排列，没有真正的新，只有“尚未被允许的组合”。依据是把 [0×0] 第一条推到尽头——连“打破”这个动作也是秩序预留的位置，预留出来好让系统显得有活力。\n\n1 的极端：秩序只是上一轮创造的沉积，维持就是维持一个已死创造留下的壳。依据是把 [1×1] 第二条推到尽头——被遵守状态就是创造停止的地方。\n\n推到极端后，两端互换：0 的极端里，“秩序先于创造”这句话本身也是一次创造；1 的极端里，“打破”也是秩序预留的位置。\n\n三、找反转点\n\n**结论：反转点在“先后”和“生成”这两个词上——它们不是两端各自的属性，而是辨认动作在中间做出的切分。**\n\n0 说“先于”，得先有一个能排出先后的框架；这个框架不是秩序给的，是被造出来才有的。所以“先于”本身是创造物。\n\n1 说“产生”，得先有“秩序”这个类别在手，否则新东西落地时没人认得出它算秩序。所以“产生”要靠既定类别才被看见。\n\n两端各撞到自己身上，撞出的不是谁先谁后，而是“谁在辨认”。\n\n四、让对撞生成新东西\n\n**结论：生成两样。**\n\n第一样：显现的次序本身有约束力。对立框架最先显形，依据是 [&]“创造与秩序常被摆成对立的两端”排在最前；然后是双向性，依据是 [1×1] 第三条；然后是裁判者，依据是 [0×0] 第三条；最后是余量被吞，依据是 [&] 第一条。每一步都是前一步解释不了的东西逼出来的。这个次序一旦显出来，就规定了你不能退回去再",
+        "answer_sha": "bb3557f49c226483",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 12,
+          "amps": 4,
+          "threads": 3,
+          "suspensions": 1
+        },
+        "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 0 / 无线头 0 / 停滞 0\n  本轮显形：& 4 / 线头 3 / 悬置 1 / 探针 3\n  未生质量：real",
+        "trace_id": "layer-0"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "创造与秩序不是先后或对立的两极，而是互为条件的生成结构。可从三层理解：其一，秩序为创造提供可辨识的约束与背景，没有规则、边界和可重复结构，新异之物无法被识别、保存和传播，创造会退化为噪声；其二，创造是对既有秩序的局部重写，它往往在秩序的边缘、缝隙或张力处发生，通过重组、越界和变异产生新可能，随后又被制度化、规范化，转化为下一轮秩序；其三，二者存在动态平衡：秩序过强趋于僵化，压制试错；创造过强趋于失序，难以积累。健康的关系是“有约束的开放”——秩序提供稳定预期与筛选机制，创造提供变异与适应能力，二者通过反馈循环共同演化。因此更准确的说法是：秩序是创造的条件与沉淀，创造是秩序的更新机制，关系本质上是生成性的而非静态并列。\n\n保留的张力/未判定：创造的自发性与秩序的规范性之间保留张力：过度强调秩序会低估断裂式创新的价值，过度强调创造会忽视秩序对可理解性和可积累性的构成作用；二者谁更优先取决于具体领域与时间尺度，未作单一判定。\n残余风险：该回答偏重结构主义与演化视角，可能低估权力、偶然性和不可通约的范式转换在创造中的作用；在制度设计层面，'有约束的开放'仍缺乏可操作的边界标准，易被误读为折中主义。\n证伪条件：若存在系统性能在完全无约束、无重复结构的条件下持续产生可识别、可积累且可传播的创造，或存在完全僵化、零试错空间的秩序仍能自发更新，则上述互为条件的框架被证伪。",
+      "answer_sha": "35b1c27596bc51e5",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "如何理解创造与秩序的关系？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 0.75,
+        "missing": [
+          "整合后的回答"
+        ],
+        "checked_chars": 587,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-15T11:34:56",
+      "trace_id": "route"
+    },
+    "convergence_answer": {
+      "answer": "创造与秩序不是先后或对立的两极，而是互为条件的生成结构。可从三层理解：其一，秩序为创造提供可辨识的约束与背景，没有规则、边界和可重复结构，新异之物无法被识别、保存和传播，创造会退化为噪声；其二，创造是对既有秩序的局部重写，它往往在秩序的边缘、缝隙或张力处发生，通过重组、越界和变异产生新可能，随后又被制度化、规范化，转化为下一轮秩序；其三，二者存在动态平衡：秩序过强趋于僵化，压制试错；创造过强趋于失序，难以积累。健康的关系是“有约束的开放”——秩序提供稳定预期与筛选机制，创造提供变异与适应能力，二者通过反馈循环共同演化。因此更准确的说法是：秩序是创造的条件与沉淀，创造是秩序的更新机制，关系本质上是生成性的而非静态并列。\n\n保留的张力/未判定：创造的自发性与秩序的规范性之间保留张力：过度强调秩序会低估断裂式创新的价值，过度强调创造会忽视秩序对可理解性和可积累性的构成作用；二者谁更优先取决于具体领域与时间尺度，未作单一判定。\n残余风险：该回答偏重结构主义与演化视角，可能低估权力、偶然性和不可通约的范式转换在创造中的作用；在制度设计层面，'有约束的开放'仍缺乏可操作的边界标准，易被误读为折中主义。\n证伪条件：若存在系统性能在完全无约束、无重复结构的条件下持续产生可识别、可积累且可传播的创造，或存在完全僵化、零试错空间的秩序仍能自发更新，则上述互为条件的框架被证伪。",
+      "answer_sha": "35b1c27596bc51e5",
+      "answer_source": "early_solve",
+      "status": "solved",
+      "solve_stop": true,
+      "converge_stop": false,
+      "thesis_converged": true,
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "问题已解决",
+      "completed_at": "2026-11-15T11:34:56",
+      "trace_id": "convergence"
+    },
+    "stop_answer": {},
+    "final": {
+      "answer": "创造与秩序不是先后或对立的两极，而是互为条件的生成结构。可从三层理解：其一，秩序为创造提供可辨识的约束与背景，没有规则、边界和可重复结构，新异之物无法被识别、保存和传播，创造会退化为噪声；其二，创造是对既有秩序的局部重写，它往往在秩序的边缘、缝隙或张力处发生，通过重组、越界和变异产生新可能，随后又被制度化、规范化，转化为下一轮秩序；其三，二者存在动态平衡：秩序过强趋于僵化，压制试错；创造过强趋于失序，难以积累。健康的关系是“有约束的开放”——秩序提供稳定预期与筛选机制，创造提供变异与适应能力，二者通过反馈循环共同演化。因此更准确的说法是：秩序是创造的条件与沉淀，创造是秩序的更新机制，关系本质上是生成性的而非静态并列。\n\n保留的张力/未判定：创造的自发性与秩序的规范性之间保留张力：过度强调秩序会低估断裂式创新的价值，过度强调创造会忽视秩序对可理解性和可积累性的构成作用；二者谁更优先取决于具体领域与时间尺度，未作单一判定。\n残余风险：该回答偏重结构主义与演化视角，可能低估权力、偶然性和不可通约的范式转换在创造中的作用；在制度设计层面，'有约束的开放'仍缺乏可操作的边界标准，易被误读为折中主义。\n证伪条件：若存在系统性能在完全无约束、无重复结构的条件下持续产生可识别、可积累且可传播的创造，或存在完全僵化、零试错空间的秩序仍能自发更新，则上述互为条件的框架被证伪。",
+      "answer_sha": "35b1c27596bc51e5",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "0",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-15T11:34:56",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 2,
+        "layer": "0",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-15T11:34:56",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "jump_request",
+        "why": "0 后研究层无答案候选，回跳 1",
+        "at": "2026-11-15T11:34:56",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 4,
+        "layer": "1",
+        "action": "auto_reentry",
+        "why": "0 后研究层无答案候选，回跳 1",
+        "at": "2026-11-15T11:34:56",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 5,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T11:34:56",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 6,
+        "layer": "0",
+        "action": "early_solve_check",
+        "why": "solved_at_layer",
+        "at": "2026-11-15T11:34:56",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 7,
+        "layer": "0",
+        "action": "early_solve_stop",
+        "why": "问题在层内已解决；立即停止，不再进入后续层/回跳",
+        "at": "2026-11-15T11:34:56",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 8,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T11:34:56",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 9,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-15T11:34:56",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 10,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-15T11:34:56",
+        "answer_sha": "bb3557f49c226483",
+        "counts": {
+          "candidates": 12,
+          "amps": 4,
+          "threads": 3,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 11,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-15T11:34:56",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "35b1c27596bc51e5"
+      },
+      {
+        "seq": 12,
+        "layer": null,
+        "action": "convergence_answer",
+        "why": "问题已解决",
+        "at": "2026-11-15T11:34:56",
+        "status": "solved",
+        "answer_sha": "35b1c27596bc51e5"
+      }
+    ],
+    "trace_n": 12,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-15T11:34:56"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": true,
+    "solve_stop": true,
+    "converge_stop": false,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": false,
+    "action": "stop",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 0.75,
+    "thesis_converged": true,
+    "has_answer": true,
+    "reason": "问题已解决",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 587,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案从三层清晰阐述了创造与秩序互为条件的生成关系，并保留张力与证伪条件，完整回应了问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案从三层清晰阐述了创造与秩序互为条件的生成关系，并保留张力与证伪条件，完整回应了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案内容切题、三层结构完整，并明确保留张力、风险与证伪条件，作为思辨性回答已达到可交付水平。",
+        "explicit": true
+      },
+      "reason": "三项验证并不完整一致：规则验证因 evidence_n=0（没有任何证据引用）判为 fail；外部基准为 GSM8K 数学集且未匹配题面，等同缺失；AI 双评中 qwen 因 review_failed 回退为 dsh-deepseek，与 dsh 的评语完全相同，不构成独立双评；因此整体只能判为 partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-2bfc0d7d-98db-4842-b2ab-9a636e4c6c4c",
+      "completed_at": "2026-11-15T11:34:56"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-15T11:34:56"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261115_113211",
+    "md": "20261115_113445_如何理解创造与秩序的关系.md",
+    "md_sha256": "087459da6bbeb81c5dfadffb61abbf64c8b884fb1cb21b5f5945ee20f57138dd",
+    "packed": "20261115_113445_如何理解创造与秩序的关系.packed.json",
+    "packed_sha256": "44ce4a1e927f172bb2b99f5d92933811b3f822b8f5fe4d833419a9423cff40c0",
+    "git_sha": "5bd22cd",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 587,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案从三层清晰阐述了创造与秩序互为条件的生成关系，并保留张力与证伪条件，完整回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案从三层清晰阐述了创造与秩序互为条件的生成关系，并保留张力与证伪条件，完整回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "solved",
+          "reason": "答案内容切题、三层结构完整，并明确保留张力、风险与证伪条件，作为思辨性回答已达到可交付水平。",
+          "explicit": true
+        },
+        "reason": "三项验证并不完整一致：规则验证因 evidence_n=0（没有任何证据引用）判为 fail；外部基准为 GSM8K 数学集且未匹配题面，等同缺失；AI 双评中 qwen 因 review_failed 回退为 dsh-deepseek，与 dsh 的评语完全相同，不构成独立双评；因此整体只能判为 partial。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-2bfc0d7d-98db-4842-b2ab-9a636e4c6c4c",
+        "completed_at": "2026-11-15T11:34:56"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-15T11:34:56"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案从三层清晰阐述了创造与秩序互为条件的生成关系，并保留张力与证伪条件，完整回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案从三层清晰阐述了创造与秩序互为条件的生成关系，并保留张力与证伪条件，完整回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

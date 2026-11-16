@@ -1,0 +1,38 @@
+{
+  "schema": "dgtf.acceptance_shard.v1",
+  "stamp": "20261114_165752",
+  "shard": 2,
+  "budget_s": 240.0,
+  "elapsed_s": 259.4,
+  "rows": [
+    {
+      "name": "browser",
+      "ok": false,
+      "elapsed_s": 127.7,
+      "error": "rc=1",
+      "tail": "eceiving message from renderer: 2.595\\n  (Session info: MicrosoftEdge=157.0.4341.46)\\nStacktrace:\\nSymbols not available. Dumping unresolved backtrace:\\n\\t(No symbol) [0x7ff796aae835]\\n\\t(No symbol) [0x7ff7969f5714]\\n\\t(No symbol) [0x7ff796e3e65f]\\n\\t(No symbol) [0x7ff79676779d]\\n\\t(No symbol) [0x7ff7967675f5]\\n\\t(No symbol) [0x7ff7967657a6]\\n\\t(No symbol) [0x7ff796765f9f]\\n\\t(No symbol) [0x7ff796770718]\\n\\t(No symbol) [0x7ff7967819a0]\\n\\t(No symbol) [0x7ff796787dba]\\n\\t(No symbol) [0x7ff796\"\n}\n"
+    },
+    {
+      "name": "gui_auth",
+      "ok": true,
+      "elapsed_s": 28.6,
+      "error": "",
+      "tail": "{\n  \"ok\": true,\n  \"checks\": [\n    {\n      \"name\": \"gui_auth.loopback_page\",\n      \"ok\": true,\n      \"detail\": {\n        \"status\": 200,\n        \"bytes\": 200\n      }\n    },\n    {\n      \"name\": \"gui_auth.token_cookie\",\n      \"ok\": true,\n      \"detail\": [\n        \"dgtf_csrf\",\n        \"dgtf_token\"\n      ]\n    },\n    {\n      \"name\": \"gui_auth.api_ok\",\n      \"ok\": true,\n      \"detail\": {\n        \"ok\": true,\n        \"version\": \"2.11.221\"\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "local_run",
+      "ok": false,
+      "elapsed_s": 83.1,
+      "error": "TimeoutExpired: Command 'D:\\Meta-DGTF-道生三阶模型\\scripts\\super_agent_local_run_check.py' timed out after 83.7492618560791 seconds",
+      "tail": ""
+    },
+    {
+      "name": "no_queue",
+      "ok": false,
+      "elapsed_s": 20.1,
+      "error": "TimeoutExpired: Command 'D:\\Meta-DGTF-道生三阶模型\\scripts\\super_agent_no_queue_check.py' timed out after 20.0 seconds",
+      "tail": ""
+    }
+  ],
+  "ok": false
+}

@@ -1,0 +1,30 @@
+{
+ "ok": true,
+ "steps": [
+  {
+   "name": "input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "send",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "final",
+   "ok": true,
+   "detail": "处理过程（已完成，点击展开）\n复制答案\n最终答案\n\n工作区文件：\n\nCHANGELOG.md\n\nCODE_OF_CONDUCT.md\n\nCONTRIBUTING.md\n\nLICENSE\n\nNOTICE\n\nPROJECT_LAYOUT.md\n\nPROJECT_MAP.md\n\nREADME.md\n\nSECURITY.md\n\nTHIRD_PARTY_NOTICES.md\n\n_acc.err\n\n_acc.out\n\n_fs.err\n\n_fs.out\n\n_live.err\n\n_live.out\n\n_op.err\n\n_op.out\n\n_run.err\n\n_run.out\n\n文件 README.md 摘录：\n"
+  },
+  {
+   "name": "process",
+   "ok": true,
+   "detail": "处理过程（已完成，点击展开）\n阶段\n阶段 0 · 观察与展开 …\n阶段 0 完成 · 工作区文件： CHANGELOG.md CODE_OF_CONDUCT.md CONTRIBUTING.md LICENSE NOTICE PROJECT_LAYOUT.md PROJECT_MAP.md README.md SECURITY.md THIRD_PARTY_NOTICES.md _acc.err _acc.out _fs.err _fs.out _live.err _live.out _op.err _op.out _run.err _run.out\n阶段 1 · 研究与取证 …\n阶段 1 完"
+  },
+  {
+   "name": "screenshot",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

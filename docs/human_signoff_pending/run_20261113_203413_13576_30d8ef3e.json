@@ -1,0 +1,502 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "run_20261113_203413_13576_30d8ef3e",
+  "answer_sha": "70d71ee821882466",
+  "question": "2026 北京公众考古季闭幕式发布了哪些考古新发现？",
+  "answer_excerpt": "目前无法确认2026年北京公众考古季闭幕式已经举行，也无法给出该闭幕式发布的考古新发现清单。现有可核查材料中没有该闭幕式的举行时间、地点、主办方信息，也没有任何一项被公布的考古新发现记录；因此对“发布了哪些考古新发现”这一问题，当前可用的答案是：未见公开报道，清单暂缺，不能以推测或往届情况替代。\n\n保留的张力/未判定：问题预设闭幕式已举行并发布了新发现，但现有材料只支持“闭幕式是否举行、是否发布成果均未确认”，这一预设与可核查事实之间的张力保留，不强行填成一份清单。\n残余风险：存在两种可能：闭幕式尚未举行，或已举行但公开报道未被现有材料覆盖；若后续出现报道，清单内容可能与本回答的“暂缺”判断不同。此外“考古新发现”的范围（北京本地、京津冀或全国配合基建）未界定，也会影响清单边界。\n证伪条件：若出现可核查的官方或权威媒体报道，明确记载2026年北京公众考古季闭幕式的举行时间、地点，并列出其发布的考古新发现项目，则本回答被证伪。",
+  "answer_summary": {
+    "question_type": "fact",
+    "answer": "目前无法确认2026年北京公众考古季闭幕式已经举行，也无法给出该闭幕式发布的考古新发现清单。现有可核查材料中没有该闭幕式的举行时间、地点、主办方信息，也没有任何一项被公布的考古新发现记录；因此对“发布了哪些考古新发现”这一问题，当前可用的答案是：未见公开报道，清单暂缺，不能以推测或往届情况替代。\n\n保留的张力/未判定：问题预设闭幕式已举行并发布了新发现，但现有材料只支持“闭幕式是否举行、是否发布成果均未确认”，这一预设与可核查事实之间的张力保留，不强行填成一份清单。\n残余风险：存在两种可能：闭幕式尚未举行，或已举行但公开报道未被现有材料覆盖；若后续出现报道，清单内容可能与本回答的“暂缺”判断不同。此外“考古新发现”的范围（北京本地、京津冀或全国配合基建）未界定，也会影响清单边界。\n证伪条件：若出现可核查的官方或权威媒体报道，明确记载2026年北京公众考古季闭幕式的举行时间、地点，并列出其发布的考古新发现项目，则本回答被证伪。",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": false,
+    "answer_quality": "unverified",
+    "stop_reason": "",
+    "depth": {
+      "structured_chars": 309,
+      "citations": 6,
+      "layers": 4,
+      "layers_standard": 1,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_contract": {
+      "tension": "问题预设闭幕式已举行并发布了新发现，但现有材料只支持“闭幕式是否举行、是否发布成果均未确认”，这一预设与可核查事实之间的张力保留，不强行填成一份清单。",
+      "residual_risk": "存在两种可能：闭幕式尚未举行，或已举行但公开报道未被现有材料覆盖；若后续出现报道，清单内容可能与本回答的“暂缺”判断不同。此外“考古新发现”的范围（北京本地、京津冀或全国配合基建）未界定，也会影响清单边界。",
+      "falsifier": "若出现可核查的官方或权威媒体报道，明确记载2026年北京公众考古季闭幕式的举行时间、地点，并列出其发布的考古新发现项目，则本回答被证伪。"
+    },
+    "answer_generated_at": "2026-11-13T20:36:36"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "问题预设闭幕式已举行并发布了新发现，但现有材料只支持“闭幕式是否举行、是否发布成果均未确认”，这一预设与可核查事实之间的张力保留，不强行填成一份清单。",
+    "residual_risk": "存在两种可能：闭幕式尚未举行，或已举行但公开报道未被现有材料覆盖；若后续出现报道，清单内容可能与本回答的“暂缺”判断不同。此外“考古新发现”的范围（北京本地、京津冀或全国配合基建）未界定，也会影响清单边界。",
+    "falsifier": "若出现可核查的官方或权威媒体报道，明确记载2026年北京公众考古季闭幕式的举行时间、地点，并列出其发布的考古新发现项目，则本回答被证伪。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "",
+        "answer_sha": "e3b0c44298fc1c14",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "oracle跳转：元数据由已执行 trace 补全（非自然停）",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 12 · & 3 · 线头 2\n\n【锚点】当下要处理：2026年北京公众考古季闭幕式究竟公布了哪几项考古新发现——先确认该闭幕式是否已举行、是否有公开成果，再列具体清单\n\n【候选】\n  [1×1] 这一问得拆两步：先确认2026年闭幕式办没办、有没有公开成果，再谈清单——重述里已把这一步定死，不能跳过去直接列  属性◈阳展开\n  [1×1] 北京公众考古季是年度性的公众考古活动，闭幕式是它的收尾环节；可判定性评估把它列为可判定方向的第一条  属性◈阳展开\n  [1×1] 截至现有材料，2026年闭幕式的举行日期、地点全是空白，没有任何一条材料给出时间地点  属性◈阳展开\n  [1×1] 可判定性评估里“闭幕式通常可能发布考古相关成果”与“具体发布了哪些”是两回事，前者可判，后者被判为不可判定  属性◈阳展开\n  [1×0] 手头三段材料都是DeepSeek开源Agent的报道，没有一句涉及考古或北京，这一问现有的基础材料是空的  ⚡& 属性◈阳展开\n  [0×0] 主办单位没显形。北京公众考古季一般由北京市文物局一类机构牵头，具体哪家、从哪一年办起，我不确定  属性◈阴展开\n  [0×0] 往届闭幕式发布过什么，是判断这次清单长什么样的参照，但2024、2025年的成果名单一条都没有  属性◈阴展开\n  [0×0] 2026年这一季什么时候开幕、持续多久、闭幕排在哪个月，全空，也就没法判断现在是否已经过了闭幕节点  属性◈阴展开\n  [0×0] 命名上会撞空：「公众考古季」「公众考古月」「考古季」几种叫法可能混用，关键词选偏就查不到  属性◈阴展开\n  [0×1] 最大的悬置：这一问的答案可能是“闭幕式尚未举行或未见公开报道”，而不是一份清单；这个可能得留着，不能被“列清单”的问法带跑  ⚡& 属性◈阴展开\n  [0×0] 现有材料里最近的日期是2026年11月初，但那是两篇Agent报道的发布日；没有一条说明11月之前考古季进行到哪一步  属性◈阴展开\n  [0×0] “考古新发现”的范围没定：只算北京本地当年发掘，还是含京津冀、含全国配合基建的发现，会直接改变清单边界，我不确定  属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n**1 侧的话是：这一问有两个动作，顺序不能倒。** 依据是候选第一条把“先确认办没办，再列清单”定死，可判定性评估又把“闭幕式是年度活动的收尾环节”列为可判定方向的第一条——可判定的部分到此为止。\n\n**0 侧的话是：六个侧面同时空，不是某一格空。** 时间侧面：开幕、持续、闭幕月份全无；主体侧面：主办单位未显形；参照侧面：2024、2025 的成果名单一条没有；命名侧面：公众考古季、公众考古月、考古季混用；范围侧面：只算北京本地还是含京津冀、含全国配合基建，没定；材料侧面：手头三段全是 DeepSeek 开源 Agent 的报道。六格同时空，才叫结构空。\n\n二、各推到极端\n\n**1 推到尽头，剩下的不是事实，是句法。** “公布哪几项”这个问句自带三个空位：一个发布主体、一次发布动作、一份清单。1 侧的全部支撑来自这三个空位存在——问句能问出来，不等于答案存在。\n\n**0 推到尽头，不是“还没查到”，是承载物不在这个问句里。** 六格全空意味着这一问目前只靠一句类属推断撑着：公众考古季是年度活动，年度活动有闭幕式，闭幕式会发布成果。三段全是推理，没有一段有 2026 年的落点。\n\n三、找反转点\n\n**反转一：1 侧站的地方是 0 侧的地基。** “闭幕式是收尾环节”的依据是类属，类属判断的前提是有一串往届实例；往届名单恰恰记在 0 侧的空白里。1 越强调“这是年度活动”，越依赖那批不存在于手头的材料。\n\n**反转二：范围那条空白被高估了。** 在“列清单”格式下，范围未定确实改变边界；但闭幕式公布了什么，边界由那场事件划定，不由“新发现”的定义划定。定义模糊只在跨年份比较时才咬人。\n\n**反转三：命名那条塌的是检索，不是事实。** 三种叫法若指向同一个活动，撞空只影响怎么查，不影响答案存不存在。\n\n四、让对撞生成新东西\n\n**生成一：这一问的正确格式是节点判定，不是清单。** 第一个要交的答案是二分的—",
+        "answer_sha": "67a2380baefedc02",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 12,
+          "amps": 3,
+          "threads": 2,
+          "suspensions": 0
+        },
+        "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 0 / 无线头 0 / 停滞 1",
+        "trace_id": "layer-1"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "1",
+        "0"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "目前无法确认2026年北京公众考古季闭幕式已经举行，也无法给出该闭幕式发布的考古新发现清单。现有可核查材料中没有该闭幕式的举行时间、地点、主办方信息，也没有任何一项被公布的考古新发现记录；因此对“发布了哪些考古新发现”这一问题，当前可用的答案是：未见公开报道，清单暂缺，不能以推测或往届情况替代。\n\n保留的张力/未判定：问题预设闭幕式已举行并发布了新发现，但现有材料只支持“闭幕式是否举行、是否发布成果均未确认”，这一预设与可核查事实之间的张力保留，不强行填成一份清单。\n残余风险：存在两种可能：闭幕式尚未举行，或已举行但公开报道未被现有材料覆盖；若后续出现报道，清单内容可能与本回答的“暂缺”判断不同。此外“考古新发现”的范围（北京本地、京津冀或全国配合基建）未界定，也会影响清单边界。\n证伪条件：若出现可核查的官方或权威媒体报道，明确记载2026年北京公众考古季闭幕式的举行时间、地点，并列出其发布的考古新发现项目，则本回答被证伪。",
+      "answer_sha": "e1cce72553d0f5e3",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "2026 北京公众考古季闭幕式发布了哪些考古新发现？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "profile": "direct_answer_with_boundary",
+        "groups": {
+          "直接回答": {
+            "ok": true,
+            "hit": "answer",
+            "keywords": [
+              "非空回答"
+            ]
+          },
+          "边界/不确定性": {
+            "ok": true,
+            "hit": "boundary",
+            "keywords": [
+              "边界",
+              "不确定",
+              "例外",
+              "风险",
+              "证伪",
+              "局限"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 418,
+        "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+      },
+      "completed_at": "2026-11-13T20:37:31",
+      "trace_id": "route"
+    },
+    "convergence_answer": {
+      "answer": "目前无法确认2026年北京公众考古季闭幕式已经举行，也无法给出该闭幕式发布的考古新发现清单。现有可核查材料中没有该闭幕式的举行时间、地点、主办方信息，也没有任何一项被公布的考古新发现记录；因此对“发布了哪些考古新发现”这一问题，当前可用的答案是：未见公开报道，清单暂缺，不能以推测或往届情况替代。\n\n保留的张力/未判定：问题预设闭幕式已举行并发布了新发现，但现有材料只支持“闭幕式是否举行、是否发布成果均未确认”，这一预设与可核查事实之间的张力保留，不强行填成一份清单。\n残余风险：存在两种可能：闭幕式尚未举行，或已举行但公开报道未被现有材料覆盖；若后续出现报道，清单内容可能与本回答的“暂缺”判断不同。此外“考古新发现”的范围（北京本地、京津冀或全国配合基建）未界定，也会影响清单边界。\n证伪条件：若出现可核查的官方或权威媒体报道，明确记载2026年北京公众考古季闭幕式的举行时间、地点，并列出其发布的考古新发现项目，则本回答被证伪。",
+      "answer_sha": "e1cce72553d0f5e3",
+      "answer_source": "native_at_stop",
+      "status": "converged",
+      "solve_stop": false,
+      "converge_stop": true,
+      "thesis_converged": true,
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "命题收敛且回答契约完整",
+      "completed_at": "2026-11-13T20:37:31",
+      "trace_id": "convergence"
+    },
+    "stop_answer": {
+      "answer": "目前无法确认2026年北京公众考古季闭幕式已经举行，也无法给出该闭幕式发布的考古新发现清单。现有可核查材料中没有该闭幕式的举行时间、地点、主办方信息，也没有任何一项被公布的考古新发现记录；因此对“发布了哪些考古新发现”这一问题，当前可用的答案是：未见公开报道，清单暂缺，不能以推测或往届情况替代。\n\n保留的张力/未判定：问题预设闭幕式已举行并发布了新发现，但现有材料只支持“闭幕式是否举行、是否发布成果均未确认”，这一预设与可核查事实之间的张力保留，不强行填成一份清单。\n残余风险：存在两种可能：闭幕式尚未举行，或已举行但公开报道未被现有材料覆盖；若后续出现报道，清单内容可能与本回答的“暂缺”判断不同。此外“考古新发现”的范围（北京本地、京津冀或全国配合基建）未界定，也会影响清单边界。\n证伪条件：若出现可核查的官方或权威媒体报道，明确记载2026年北京公众考古季闭幕式的举行时间、地点，并列出其发布的考古新发现项目，则本回答被证伪。",
+      "answer_sha": "e1cce72553d0f5e3",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": false,
+      "budget_hit": true,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "目前无法确认2026年北京公众考古季闭幕式已经举行，也无法给出该闭幕式发布的考古新发现清单。现有可核查材料中没有该闭幕式的举行时间、地点、主办方信息，也没有任何一项被公布的考古新发现记录；因此对“发布了哪些考古新发现”这一问题，当前可用的答案是：未见公开报道，清单暂缺，不能以推测或往届情况替代。\n\n保留的张力/未判定：问题预设闭幕式已举行并发布了新发现，但现有材料只支持“闭幕式是否举行、是否发布成果均未确认”，这一预设与可核查事实之间的张力保留，不强行填成一份清单。\n残余风险：存在两种可能：闭幕式尚未举行，或已举行但公开报道未被现有材料覆盖；若后续出现报道，清单内容可能与本回答的“暂缺”判断不同。此外“考古新发现”的范围（北京本地、京津冀或全国配合基建）未界定，也会影响清单边界。\n证伪条件：若出现可核查的官方或权威媒体报道，明确记载2026年北京公众考古季闭幕式的举行时间、地点，并列出其发布的考古新发现项目，则本回答被证伪。",
+      "answer_sha": "e1cce72553d0f5e3",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-13T20:37:31",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-13T20:37:31",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-13T20:37:31",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-13T20:37:31",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 5,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-13T20:37:31",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-13T20:37:31",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-13T20:37:31",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 8,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-13T20:37:31",
+        "answer_sha": "e3b0c44298fc1c14",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 9,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-13T20:37:31",
+        "answer_sha": "67a2380baefedc02",
+        "counts": {
+          "candidates": 12,
+          "amps": 3,
+          "threads": 2,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 10,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-13T20:37:31",
+        "route": [
+          "1",
+          "0"
+        ],
+        "answer_sha": "e1cce72553d0f5e3"
+      },
+      {
+        "seq": 11,
+        "layer": null,
+        "action": "convergence_answer",
+        "why": "命题收敛且回答契约完整",
+        "at": "2026-11-13T20:37:31",
+        "status": "converged",
+        "answer_sha": "e1cce72553d0f5e3"
+      },
+      {
+        "seq": 12,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-13T20:37:31",
+        "source": "native_at_stop",
+        "answer_sha": "e1cce72553d0f5e3"
+      }
+    ],
+    "trace_n": 12,
+    "route": [
+      "1",
+      "0"
+    ],
+    "built_at": "2026-11-13T20:37:31"
+  },
+  "route": [
+    "1",
+    "0"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": true,
+    "solve_stop": false,
+    "converge_stop": true,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": true,
+    "action": "stop",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": true,
+    "has_answer": true,
+    "reason": "命题收敛且回答契约完整",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 418,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "unsolved",
+        "reason": "答案未提供任何考古新发现清单，仅说明无法确认闭幕式举行及发布内容，未解决用户问题。"
+      },
+      "qwen": {
+        "label": "unsolved",
+        "reason": "答案未提供任何考古新发现清单，仅说明信息缺失，未解决用户问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "fail",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "fail",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案未提供任何考古新发现清单，仅声明无法确认闭幕式是否举行或发布内容，未回应用户的核心问题。",
+        "explicit": true
+      },
+      "reason": "规则验证为 fail（evidence_n=0）、AI 双评一致为 unsolved、外部基准为 not_matched，三项均不支持答案成立，因此整体判定为 fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-a749a0e9-cb71-458a-89a3-88a7d51b8831",
+      "completed_at": "2026-11-13T20:56:53"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-13T20:56:53"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "run_20261113_203413_13576_30d8ef3e",
+    "md": "20261113_205636_2026北京公众考古季闭幕式发布了哪些.md",
+    "md_sha256": "21bb9c37965cff3aaddcc278ad91d1ef38235c260cda0faf26a1518a2c6e9579",
+    "packed": "20261113_205636_2026北京公众考古季闭幕式发布了哪些.packed.json",
+    "packed_sha256": "b71a2271334b82ff505b94b9e1896d9e42cba4d921aff89c56badcb35099f15f",
+    "git_sha": "2a6de7d",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 418,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案未提供任何考古新发现清单，仅说明无法确认闭幕式举行及发布内容，未解决用户问题。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案未提供任何考古新发现清单，仅说明信息缺失，未解决用户问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "fail",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "fail",
+        "self_eval": {
+          "label": "unsolved",
+          "reason": "答案未提供任何考古新发现清单，仅声明无法确认闭幕式是否举行或发布内容，未回应用户的核心问题。",
+          "explicit": true
+        },
+        "reason": "规则验证为 fail（evidence_n=0）、AI 双评一致为 unsolved、外部基准为 not_matched，三项均不支持答案成立，因此整体判定为 fail。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-a749a0e9-cb71-458a-89a3-88a7d51b8831",
+        "completed_at": "2026-11-13T20:56:53"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-13T20:56:53"
+    },
+    "ai": {
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案未提供任何考古新发现清单，仅说明无法确认闭幕式举行及发布内容，未解决用户问题。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案未提供任何考古新发现清单，仅说明信息缺失，未解决用户问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

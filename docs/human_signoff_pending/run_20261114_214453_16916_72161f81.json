@@ -1,0 +1,498 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "run_20261114_214453_16916_72161f81",
+  "answer_sha": "b0f0de0140d46308",
+  "question": "生态环境部在COP31中国角边会的主题是什么？",
+  "answer_excerpt": "无法确认生态环境部在COP31中国角边会的主题。COP31定于2026年11月在土耳其安塔利亚举行，由土耳其主办、澳大利亚承担谈判主席；中国角按惯例由生态环境部（应对气候变化司）牵头、国家应对气候变化战略研究和国际合作中心执行承办。但截至现有材料，既未取得生态环境部或UNFCCC官方发布的COP31中国角边会主题表述，也无法证明该主题尚未公布——会期尚远，中国角日程与主题文本可能仍处于起草阶段。因此对该问题的准确回答是：目前没有可引用的官方主题，需以生态环境部官网、COP31中国角现场手册或会后通稿的正式表述为准。\n\n保留的张力/未判定：提问中的“主题”可能指中国角整体一句口号，也可能指各场次议题，二者对应不同文件；同时存在“尚未公布”与“尚未起草”两种未判定状态，且中文定稿与英文译名以何为准无规则可依。\n残余风险：若在2026年11月会期临近前官方发布主题，本回答即过期；若主题已在小范围文件或会场手册中发布而未上网，本回答会漏报；此外中国角场地与边会名额可能走安塔利亚会场另一套流程，与主题文本不同线，存在混淆风险。\n证伪条件：生态环境部官网、国家应对气候变化战略研究和国际合作中心或UNFCCC官方渠道发布COP31中国角边会主题的正式表述，且该表述与本回答“无可引用官方主题”的判断不符。",
+  "answer_summary": {
+    "question_type": "fact",
+    "answer": "无法确认生态环境部在COP31中国角边会的主题。COP31定于2026年11月在土耳其安塔利亚举行，由土耳其主办、澳大利亚承担谈判主席；中国角按惯例由生态环境部（应对气候变化司）牵头、国家应对气候变化战略研究和国际合作中心执行承办。但截至现有材料，既未取得生态环境部或UNFCCC官方发布的COP31中国角边会主题表述，也无法证明该主题尚未公布——会期尚远，中国角日程与主题文本可能仍处于起草阶段。因此对该问题的准确回答是：目前没有可引用的官方主题，需以生态环境部官网、COP31中国角现场手册或会后通稿的正式表述为准。\n\n保留的张力/未判定：提问中的“主题”可能指中国角整体一句口号，也可能指各场次议题，二者对应不同文件；同时存在“尚未公布”与“尚未起草”两种未判定状态，且中文定稿与英文译名以何为准无规则可依。\n残余风险：若在2026年11月会期临近前官方发布主题，本回答即过期；若主题已在小范围文件或会场手册中发布而未上网，本回答会漏报；此外中国角场地与边会名额可能走安塔利亚会场另一套流程，与主题文本不同线，存在混淆风险。\n证伪条件：生态环境部官网、国家应对气候变化战略研究和国际合作中心或UNFCCC官方渠道发布COP31中国角边会主题的正式表述，且该表述与本回答“无可引用官方主题”的判断不符。",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": false,
+    "answer_quality": "unverified",
+    "stop_reason": "",
+    "depth": {
+      "structured_chars": 15,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 1,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_contract": {
+      "tension": "提问中的“主题”可能指中国角整体一句口号，也可能指各场次议题，二者对应不同文件；同时存在“尚未公布”与“尚未起草”两种未判定状态，且中文定稿与英文译名以何为准无规则可依。",
+      "residual_risk": "若在2026年11月会期临近前官方发布主题，本回答即过期；若主题已在小范围文件或会场手册中发布而未上网，本回答会漏报；此外中国角场地与边会名额可能走安塔利亚会场另一套流程，与主题文本不同线，存在混淆风险。",
+      "falsifier": "生态环境部官网、国家应对气候变化战略研究和国际合作中心或UNFCCC官方渠道发布COP31中国角边会主题的正式表述，且该表述与本回答“无可引用官方主题”的判断不符。"
+    },
+    "answer_generated_at": "2026-11-14T21:48:15"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "提问中的“主题”可能指中国角整体一句口号，也可能指各场次议题，二者对应不同文件；同时存在“尚未公布”与“尚未起草”两种未判定状态，且中文定稿与英文译名以何为准无规则可依。",
+    "residual_risk": "若在2026年11月会期临近前官方发布主题，本回答即过期；若主题已在小范围文件或会场手册中发布而未上网，本回答会漏报；此外中国角场地与边会名额可能走安塔利亚会场另一套流程，与主题文本不同线，存在混淆风险。",
+    "falsifier": "生态环境部官网、国家应对气候变化战略研究和国际合作中心或UNFCCC官方渠道发布COP31中国角边会主题的正式表述，且该表述与本回答“无可引用官方主题”的判断不符。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 16 · & 0 · 线头 0\n\n【锚点】当下要处理：生态环境部在 COP31 中国角边会的主题——先定位它该挂在哪份日程或署名稿上，再谈那句话是什么\n\n【候选】\n  [0×0] 「主题」这个词在生态环境部的中国角文件里，指的是整体一句口号还是各场次议题，提问里没分开；两者对应两份不同文件\n  [0×0] 会期在2026年11月，离现在一年多，中国角日程可能还没起草。所以「没公布」可能只是「还没写」，跟「写了没放出来」是两回事\n  [0×0] 经办处室和签发领导都还没出现。署名层级决定对外用哪个版本，这一层现在完全空白\n  [0×0] 主题的英文译法由谁定、定稿以中文为准还是以英文为准，这条现在没有入口，也没有任何人在管\n  [0×0] 土耳其主办、澳大利亚承担谈判主席，这种分工不常见。中国角的场地和边会名额可能走安塔利亚会场的另一套流程，跟主题文本不是同一条线\n  [0×0] 提问者要的是能概括的一句话，还是必须原样照抄的官方表述，决定答案形态；现在两者混在一起问\n  [0×0] 这一轮撞上的三份材料，分别是银行收款人确认、证件拍照、预约改期，跟气候议题没有交集。问题出在取词就跑偏了，不在证据缺\n  [0×0] 部官网、现场手册、会后通稿三版措辞不一致时谁说了算，仍然没有规则。再加证据也加不出裁决者，缺的是权限\n  [0×0] 问题点明了四个要素：生态环境部、COP31、中国角边会、主题。它是一个定点问句，不是泛问气候大会\n  [0×0] COP31 是《联合国气候变化框架公约》第31次缔约方大会。这一条算定了，但复核凭据（UNFCCC 官方日历页）本轮没拿到\n  [0×0] 主办安排已经写出：土耳其主办、安塔利亚会场、澳大利亚承担谈判主席、2026年11月会期。状态是「答了、未复核」，不是「已核实」\n  [0×0] 中国角组织惯例已定：生态环境部（应对气候变化司）牵头，国家应对气候变化战略研究和国际合作中心执行承办，联合外交部、国家能源局、地方、机构、企业分场次\n  [0×0] 「未定位」和「未公布」已经分开：手上的材料与 UNFCCC 议程没有交集，既证不了已公布，也证不了未公布\n  [0×0] 三份带 URL 的材料被判定不能当依据：中国银行 CoP 问答、Amazon 证件拍照指南、Amazon 新加坡预约改期页。带链接不等于能当出处\n  [0×0] 1/0 标记的定义已经写明：1 是同域且在手上，0 是同域但未定位。它测可及性，不测真假\n  [0×0] 两条挂账已经登记：三处载体措辞不一致时谁有引用效力；本届是部本级主办还是直属单位承办。都还没解决\n\n【ing 对撞】\n__BUDGET_STOP__\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 本届边会的具体场次与日期（anchor）\n  💭 主题的署名单位是部本级还是直属单位（anchor）\n  💭 三处载体措辞不一致时由谁定夺（anchor）\n  💭 “主题已公布”与“本轮未定位到”之间的差别（anchor）\n  💭 「主题」这个词在生态环境部的中国角文件里，指的是整体一句口号还是各场次议题，提问里没分开；两者对应两份不同文件（judge）\n  💭 会期在2026年11月，离现在一年多，中国角日程可能还没起草。所以「没公布」可能只是「还没写」，跟「写了没放出来」是两回事（judge）\n  💭 经办处室和签发领导都还没出现。署名层级决定对外用哪个版本，这一层现在完全空白（judge）\n  💭 主题的英文译法由谁定、定稿以中文为准还是以英文为准，这条现在没有入口，也没有任何人在管（judge）\n  💭 土耳其主办、澳大利亚承担谈判主席，这种分工不常见。中国角的场地和边会名额可能走安塔利亚会场的另一套流程，跟主题文本不是同一条线（judge）\n  💭 提问者要的是能概括的一句话，还是必须原样照抄的官方表述，决定答案形态；现在两者混在一起问（judge）\n  💭 这一轮撞上的三份材料，分别是银行收款人确认、证件拍照、预约改期，跟气候议题没有交集。问题出在取词就跑偏了，不在证据缺（judge）\n  💭 部官网",
+        "answer_sha": "6c60d0096c4baf19",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 16,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 1 / 无线头 1 / 停滞 1\n  本轮显形：& 0 / 线头 0 / 悬置 0 / 探针 0\n  未生质量：lazy",
+        "trace_id": "layer-0"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "1",
+        "0"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "无法确认生态环境部在COP31中国角边会的主题。COP31定于2026年11月在土耳其安塔利亚举行，由土耳其主办、澳大利亚承担谈判主席；中国角按惯例由生态环境部（应对气候变化司）牵头、国家应对气候变化战略研究和国际合作中心执行承办。但截至现有材料，既未取得生态环境部或UNFCCC官方发布的COP31中国角边会主题表述，也无法证明该主题尚未公布——会期尚远，中国角日程与主题文本可能仍处于起草阶段。因此对该问题的准确回答是：目前没有可引用的官方主题，需以生态环境部官网、COP31中国角现场手册或会后通稿的正式表述为准。\n\n保留的张力/未判定：提问中的“主题”可能指中国角整体一句口号，也可能指各场次议题，二者对应不同文件；同时存在“尚未公布”与“尚未起草”两种未判定状态，且中文定稿与英文译名以何为准无规则可依。\n残余风险：若在2026年11月会期临近前官方发布主题，本回答即过期；若主题已在小范围文件或会场手册中发布而未上网，本回答会漏报；此外中国角场地与边会名额可能走安塔利亚会场另一套流程，与主题文本不同线，存在混淆风险。\n证伪条件：生态环境部官网、国家应对气候变化战略研究和国际合作中心或UNFCCC官方渠道发布COP31中国角边会主题的正式表述，且该表述与本回答“无可引用官方主题”的判断不符。",
+      "answer_sha": "52befa30a1df05c1",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "生态环境部在COP31中国角边会的主题是什么？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "profile": "direct_answer_with_boundary",
+        "groups": {
+          "直接回答": {
+            "ok": true,
+            "hit": "answer",
+            "keywords": [
+              "非空回答"
+            ]
+          },
+          "边界/不确定性": {
+            "ok": true,
+            "hit": "boundary",
+            "keywords": [
+              "边界",
+              "不确定",
+              "例外",
+              "风险",
+              "证伪",
+              "局限"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 553,
+        "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+      },
+      "completed_at": "2026-11-14T21:48:25",
+      "trace_id": "route"
+    },
+    "convergence_answer": {
+      "answer": "无法确认生态环境部在COP31中国角边会的主题。COP31定于2026年11月在土耳其安塔利亚举行，由土耳其主办、澳大利亚承担谈判主席；中国角按惯例由生态环境部（应对气候变化司）牵头、国家应对气候变化战略研究和国际合作中心执行承办。但截至现有材料，既未取得生态环境部或UNFCCC官方发布的COP31中国角边会主题表述，也无法证明该主题尚未公布——会期尚远，中国角日程与主题文本可能仍处于起草阶段。因此对该问题的准确回答是：目前没有可引用的官方主题，需以生态环境部官网、COP31中国角现场手册或会后通稿的正式表述为准。\n\n保留的张力/未判定：提问中的“主题”可能指中国角整体一句口号，也可能指各场次议题，二者对应不同文件；同时存在“尚未公布”与“尚未起草”两种未判定状态，且中文定稿与英文译名以何为准无规则可依。\n残余风险：若在2026年11月会期临近前官方发布主题，本回答即过期；若主题已在小范围文件或会场手册中发布而未上网，本回答会漏报；此外中国角场地与边会名额可能走安塔利亚会场另一套流程，与主题文本不同线，存在混淆风险。\n证伪条件：生态环境部官网、国家应对气候变化战略研究和国际合作中心或UNFCCC官方渠道发布COP31中国角边会主题的正式表述，且该表述与本回答“无可引用官方主题”的判断不符。",
+      "answer_sha": "52befa30a1df05c1",
+      "answer_source": "native_at_stop",
+      "status": "converged",
+      "solve_stop": false,
+      "converge_stop": true,
+      "thesis_converged": true,
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "命题收敛且回答契约完整",
+      "completed_at": "2026-11-14T21:48:25",
+      "trace_id": "convergence"
+    },
+    "stop_answer": {
+      "answer": "无法确认生态环境部在COP31中国角边会的主题。COP31定于2026年11月在土耳其安塔利亚举行，由土耳其主办、澳大利亚承担谈判主席；中国角按惯例由生态环境部（应对气候变化司）牵头、国家应对气候变化战略研究和国际合作中心执行承办。但截至现有材料，既未取得生态环境部或UNFCCC官方发布的COP31中国角边会主题表述，也无法证明该主题尚未公布——会期尚远，中国角日程与主题文本可能仍处于起草阶段。因此对该问题的准确回答是：目前没有可引用的官方主题，需以生态环境部官网、COP31中国角现场手册或会后通稿的正式表述为准。\n\n保留的张力/未判定：提问中的“主题”可能指中国角整体一句口号，也可能指各场次议题，二者对应不同文件；同时存在“尚未公布”与“尚未起草”两种未判定状态，且中文定稿与英文译名以何为准无规则可依。\n残余风险：若在2026年11月会期临近前官方发布主题，本回答即过期；若主题已在小范围文件或会场手册中发布而未上网，本回答会漏报；此外中国角场地与边会名额可能走安塔利亚会场另一套流程，与主题文本不同线，存在混淆风险。\n证伪条件：生态环境部官网、国家应对气候变化战略研究和国际合作中心或UNFCCC官方渠道发布COP31中国角边会主题的正式表述，且该表述与本回答“无可引用官方主题”的判断不符。",
+      "answer_sha": "52befa30a1df05c1",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": false,
+      "budget_hit": true,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "无法确认生态环境部在COP31中国角边会的主题。COP31定于2026年11月在土耳其安塔利亚举行，由土耳其主办、澳大利亚承担谈判主席；中国角按惯例由生态环境部（应对气候变化司）牵头、国家应对气候变化战略研究和国际合作中心执行承办。但截至现有材料，既未取得生态环境部或UNFCCC官方发布的COP31中国角边会主题表述，也无法证明该主题尚未公布——会期尚远，中国角日程与主题文本可能仍处于起草阶段。因此对该问题的准确回答是：目前没有可引用的官方主题，需以生态环境部官网、COP31中国角现场手册或会后通稿的正式表述为准。\n\n保留的张力/未判定：提问中的“主题”可能指中国角整体一句口号，也可能指各场次议题，二者对应不同文件；同时存在“尚未公布”与“尚未起草”两种未判定状态，且中文定稿与英文译名以何为准无规则可依。\n残余风险：若在2026年11月会期临近前官方发布主题，本回答即过期；若主题已在小范围文件或会场手册中发布而未上网，本回答会漏报；此外中国角场地与边会名额可能走安塔利亚会场另一套流程，与主题文本不同线，存在混淆风险。\n证伪条件：生态环境部官网、国家应对气候变化战略研究和国际合作中心或UNFCCC官方渠道发布COP31中国角边会主题的正式表述，且该表述与本回答“无可引用官方主题”的判断不符。",
+      "answer_sha": "52befa30a1df05c1",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-14T21:48:25",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-14T21:48:25",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T21:48:25",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-14T21:48:25",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 5,
+        "layer": "0",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-14T21:48:25",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": "0",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-14T21:48:25",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 7,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T21:48:25",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 8,
+        "layer": "0",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-14T21:48:25",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 9,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T21:48:25",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 10,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-14T21:48:25",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 11,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-14T21:48:25",
+        "answer_sha": "6c60d0096c4baf19",
+        "counts": {
+          "candidates": 16,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 12,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-14T21:48:25",
+        "route": [
+          "1",
+          "0"
+        ],
+        "answer_sha": "52befa30a1df05c1"
+      },
+      {
+        "seq": 13,
+        "layer": null,
+        "action": "convergence_answer",
+        "why": "命题收敛且回答契约完整",
+        "at": "2026-11-14T21:48:25",
+        "status": "converged",
+        "answer_sha": "52befa30a1df05c1"
+      },
+      {
+        "seq": 14,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-14T21:48:25",
+        "source": "native_at_stop",
+        "answer_sha": "52befa30a1df05c1"
+      }
+    ],
+    "trace_n": 14,
+    "route": [
+      "1",
+      "0"
+    ],
+    "built_at": "2026-11-14T21:48:25"
+  },
+  "route": [
+    "1",
+    "0"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": true,
+    "solve_stop": false,
+    "converge_stop": true,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": true,
+    "action": "stop",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": true,
+    "has_answer": true,
+    "reason": "命题收敛且回答契约完整",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 553,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "unsolved",
+        "reason": "答案未给出所问主题，仅说明无法确认，未解决用户问题。"
+      },
+      "qwen": {
+        "label": "unsolved",
+        "reason": "答案未给出所问主题，仅说明无法确认，未解决用户问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "fail",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "fail",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案只说明无法确认COP31中国角边会主题，未给出所问主题，也未提供任何可核验官方依据，问题实质未解决。",
+        "explicit": true
+      },
+      "reason": "规则验证fail（无证据、答案未覆盖问题）、AI双评均为unsolved、外部基准未匹配，三项均指向未解决，与自评一致，故判定fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-d3f3c953-e5a0-46a1-b55e-2e197927d9d8",
+      "completed_at": "2026-11-14T21:48:24"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-14T21:48:24"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "run_20261114_214453_16916_72161f81",
+    "md": "run_20261114_214453_16916_72161f81_生态环境部在COP31中国角边会的主题是.md",
+    "md_sha256": "f671d1f8fd782844a28275658a8add966cbd7a483ceb22d89fb90b2709d59891",
+    "packed": "run_20261114_214453_16916_72161f81_生态环境部在COP31中国角边会的主题是.packed.json",
+    "packed_sha256": "092c5a2d4d52f79910ac87390b8778ac67b15f81113f8b2447f69acf69ebc892",
+    "git_sha": "08e9fad",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 553,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案未给出所问主题，仅说明无法确认，未解决用户问题。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案未给出所问主题，仅说明无法确认，未解决用户问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "fail",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "fail",
+        "self_eval": {
+          "label": "unsolved",
+          "reason": "答案只说明无法确认COP31中国角边会主题，未给出所问主题，也未提供任何可核验官方依据，问题实质未解决。",
+          "explicit": true
+        },
+        "reason": "规则验证fail（无证据、答案未覆盖问题）、AI双评均为unsolved、外部基准未匹配，三项均指向未解决，与自评一致，故判定fail。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-d3f3c953-e5a0-46a1-b55e-2e197927d9d8",
+        "completed_at": "2026-11-14T21:48:24"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-14T21:48:24"
+    },
+    "ai": {
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案未给出所问主题，仅说明无法确认，未解决用户问题。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案未给出所问主题，仅说明无法确认，未解决用户问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

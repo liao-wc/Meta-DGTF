@@ -1,0 +1,24 @@
+{
+  "schema": "dgtf.acceptance_shard.v1",
+  "stamp": "20261114_171022",
+  "shard": 1,
+  "budget_s": 300.0,
+  "elapsed_s": 299.4,
+  "rows": [
+    {
+      "name": "ui_contract",
+      "ok": false,
+      "elapsed_s": 180.2,
+      "error": "rc=1",
+      "tail": "t/route/config\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        },\n        \"/api/super_agent/llm_credentials\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        },\n        \"/api/super_agent/coordinator\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        },\n        \"/api/super_agent/session_permissions\": {\n          \"ok\": true,\n          \"flag\": true,\n          \"error\": null\n        }\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "router",
+      "ok": false,
+      "elapsed_s": 119.2,
+      "error": "TimeoutExpired: Command 'D:\\Meta-DGTF-道生三阶模型\\scripts\\super_agent_router_check.py' timed out after 119.75295448303223 seconds",
+      "tail": ""
+    }
+  ],
+  "ok": false
+}

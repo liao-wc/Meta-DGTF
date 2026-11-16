@@ -1,0 +1,42 @@
+{
+  "schema": "dgtf.acceptance_shard.v1",
+  "stamp": "20261115_004734",
+  "shard": 2,
+  "budget_s": 300.0,
+  "elapsed_s": 32.6,
+  "rows": [
+    {
+      "name": "main_no_queue",
+      "ok": true,
+      "attempts": 1,
+      "elapsed_s": 0.5,
+      "error": "",
+      "tail": "    \"detail\": \"now\"\n    },\n    {\n      \"name\": \"main_no_queue.effective_steer\",\n      \"ok\": true,\n      \"detail\": \"steer\"\n    },\n    {\n      \"name\": \"main_no_queue.gui_default_now\",\n      \"ok\": true,\n      \"detail\": {\n        \"delivery\": \"now\",\n        \"requested_mode\": \"now\",\n        \"effective_mode\": \"steer\"\n      }\n    },\n    {\n      \"name\": \"main_no_queue.direct_default_now\",\n      \"ok\": true,\n      \"detail\": {\n        \"delivery\": \"now\",\n        \"effective_mode\": \"steer\"\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "send_idempotency",
+      "ok": true,
+      "attempts": 1,
+      "elapsed_s": 0.5,
+      "error": "",
+      "tail": "      \"session_id\": \"session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925\",\n          \"goal\": \"super-agent-v2\",\n          \"route\": \"问答型\",\n          \"memory_hits\": 0,\n          \"prompt_chars\": 503,\n          \"budget\": {\n            \"day\": \"\",\n            \"remote_calls\": 0,\n            \"total_calls\": 0,\n            \"remote_daily_limit\": 0,\n            \"llm_daily_limit\": 0,\n            \"source\": \"memory\"\n          },\n          \"dry_run\": true,\n          \"task\": \"不同任务 dry-run\"\n        }\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "goal_scope",
+      "ok": true,
+      "attempts": 1,
+      "elapsed_s": 2.5,
+      "error": "",
+      "tail": "l_scope.child_not_injected\",\n      \"ok\": true,\n      \"detail\": {\n        \"ok\": true,\n        \"main_session_id\": \"session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925\",\n        \"session_id\": \"child-scope-check\",\n        \"is_main\": false,\n        \"goal_injected\": false,\n        \"goal_block_chars\": 0,\n        \"rule\": \"only_app_main_session_receives_goal_context\"\n      }\n    },\n    {\n      \"name\": \"goal_scope.rule\",\n      \"ok\": true,\n      \"detail\": \"only_app_main_session_receives_goal_context\"\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "worktree",
+      "ok": true,
+      "attempts": 1,
+      "elapsed_s": 29.1,
+      "error": "",
+      "tail": "tail\": {\n        \"path\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\super_agent_worktree_probe_1794675201.txt\",\n        \"exists\": false\n      }\n    },\n    {\n      \"name\": \"isolation.apply\",\n      \"ok\": true,\n      \"detail\": {\n        \"apply\": {\n          \"ok\": true,\n          \"ticket_id\": \"sa-b79f3f818d\",\n          \"patch\": \"dgtf_memory\\\\super_agent_workers\\\\sa-b79f3f818d\\\\changes.patch\",\n          \"worker_dir\": \"dgtf_memory\\\\super_agent_workers\\\\sa-b79f3f818d\"\n        },\n        \"exists\": true\n      }\n    }\n  ]\n}\n"
+    }
+  ],
+  "ok": true
+}

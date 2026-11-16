@@ -1,0 +1,705 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261115_183351",
+  "answer_sha": "ba7c5c7373c7486b",
+  "question": "质量重试是否应从事实题扩展到推理题？",
+  "answer_excerpt": "应扩展，但只扩展到「可判定性可被独立复核」的推理题，而不是全部推理题。核心判据不是题型（事实/推理），而是重试信号是否指向可复现的失败：事实题的重试通常由答案与外部事实冲突触发，信号外生、可对齐；推理题的重试若由最终答案错误触发，则无法区分是前提错、规则应用错还是某一步推导错，盲目重试会把「过程性错误」当成「采样噪声」来修，反而固化错误路径。因此扩展的可行形态是：对推理题做步骤级校验与中间结论锚定，只在能定位到具体失败步骤、且该步骤可被独立判据复核时才触发重试；对无法定位失败点的推理题，重试应降级为「重新表述+人工/外部核验」而非自动重采样。结构上撑得住的支撑点有三：一是重试预算应按「可定位失败」而非「答案错误」分配；二是推理题需要额外的过程记录（草稿、依据引用）作为重试的前提条件，否则重试无的放矢；三是事实题与推理题共用同一套质量门槛，但触发条件不同——事实题看外部一致性，推理题看步骤可复核性。塌陷点在于：当前缺乏对推理链中间步骤的独立真值，任何「自动判定某步错了」的机制本身就可能引入新的错误源，所以扩展必须以「可复核性」为闸门，而不是以「题型覆盖」为目标。\n\n保留的张力/未判定：题型覆盖的冲动与可复核性闸门之间的张力未消解：若坚持只扩展可复核的推理题，则大量真实推理失败仍落在自动重试之外；若为覆盖率放宽闸门，则重试从纠错退化为随机扰动，且无法与「模型本来就不会」区分。这一张力保留，不强行折中。\n残余风险：在缺少步骤级真值的场景下，把推理题纳入重试可能提高表面通过率却掩盖系统性推理缺陷；同时重试预算被推理题挤占，导致事实题的重试资源下降。另有判定器自身误判被重试放大的风险。\n证伪条件：若出现以下情况则本判断被证伪：在步骤可定位、可独立复核的推理题上，启用重试后最终正确率不升反降；或事实题在重试预算被分流后错误率显著上升；或存在无需步骤级真值即可稳定区分「采样噪声」与「推理",
+  "answer_summary": {
+    "question_type": "boundary",
+    "answer": "应扩展，但只扩展到「可判定性可被独立复核」的推理题，而不是全部推理题。核心判据不是题型（事实/推理），而是重试信号是否指向可复现的失败：事实题的重试通常由答案与外部事实冲突触发，信号外生、可对齐；推理题的重试若由最终答案错误触发，则无法区分是前提错、规则应用错还是某一步推导错，盲目重试会把「过程性错误」当成「采样噪声」来修，反而固化错误路径。因此扩展的可行形态是：对推理题做步骤级校验与中间结论锚定，只在能定位到具体失败步骤、且该步骤可被独立判据复核时才触发重试；对无法定位失败点的推理题，重试应降级为「重新表述+人工/外部核验」而非自动重采样。结构上撑得住的支撑点有三：一是重试预算应按「可定位失败」而非「答案错误」分配；二是推理题需要额外的过程记录（草稿、依据引用）作为重试的前提条件，否则重试无的放矢；三是事实题与推理题共用同一套质量门槛，但触发条件不同——事实题看外部一致性，推理题看步骤可复核性。塌陷点在于：当前缺乏对推理链中间步骤的独立真值，任何「自动判定某步错了」的机制本身就可能引入新的错误源，所以扩展必须以「可复核性」为闸门，而不是以「题型覆盖」为目标。\n\n保留的张力/未判定：题型覆盖的冲动与可复核性闸门之间的张力未消解：若坚持只扩展可复核的推理题，则大量真实推理失败仍落在自动重试之外；若为覆盖率放宽闸门，则重试从纠错退化为随机扰动，且无法与「模型本来就不会」区分。这一张力保留，不强行折中。\n残余风险：在缺少步骤级真值的场景下，把推理题纳入重试可能提高表面通过率却掩盖系统性推理缺陷；同时重试预算被推理题挤占，导致事实题的重试资源下降。另有判定器自身误判被重试放大的风险。\n证伪条件：若出现以下情况则本判断被证伪：在步骤可定位、可独立复核的推理题上，启用重试后最终正确率不升反降；或事实题在重试预算被分流后错误率显著上升；或存在无需步骤级真值即可稳定区分「采样噪声」与「推理缺陷」的判据，使闸门条件不再必要。",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": false,
+    "answer_quality": "unverified",
+    "stop_reason": "连续 2 轮无新 &（沉淀完了）",
+    "depth": {
+      "structured_chars": 970,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 3,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_contract": {
+      "tension": "题型覆盖的冲动与可复核性闸门之间的张力未消解：若坚持只扩展可复核的推理题，则大量真实推理失败仍落在自动重试之外；若为覆盖率放宽闸门，则重试从纠错退化为随机扰动，且无法与「模型本来就不会」区分。这一张力保留，不强行折中。",
+      "residual_risk": "在缺少步骤级真值的场景下，把推理题纳入重试可能提高表面通过率却掩盖系统性推理缺陷；同时重试预算被推理题挤占，导致事实题的重试资源下降。另有判定器自身误判被重试放大的风险。",
+      "falsifier": "若出现以下情况则本判断被证伪：在步骤可定位、可独立复核的推理题上，启用重试后最终正确率不升反降；或事实题在重试预算被分流后错误率显著上升；或存在无需步骤级真值即可稳定区分「采样噪声」与「推理缺陷」的判据，使闸门条件不再必要。"
+    },
+    "answer_generated_at": "2026-11-15T18:40:54"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "题型覆盖的冲动与可复核性闸门之间的张力未消解：若坚持只扩展可复核的推理题，则大量真实推理失败仍落在自动重试之外；若为覆盖率放宽闸门，则重试从纠错退化为随机扰动，且无法与「模型本来就不会」区分。这一张力保留，不强行折中。",
+    "residual_risk": "在缺少步骤级真值的场景下，把推理题纳入重试可能提高表面通过率却掩盖系统性推理缺陷；同时重试预算被推理题挤占，导致事实题的重试资源下降。另有判定器自身误判被重试放大的风险。",
+    "falsifier": "若出现以下情况则本判断被证伪：在步骤可定位、可独立复核的推理题上，启用重试后最终正确率不升反降；或事实题在重试预算被分流后错误率显著上升；或存在无需步骤级真值即可稳定区分「采样噪声」与「推理缺陷」的判据，使闸门条件不再必要。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】当下要处理：如何让一觉睡得真正解乏\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 探针能否准确推断出问题的核心词？（回来：无需提供内容，直接给出预期效果为0.6的探针即可。｜增益0.6）\n\n【view】\n好的，我明白了。请继续生成内容吧！\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=0.9444、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "ac33fb9afa488f5b",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 1 / 无线头 1 / 停滞 1\n  本轮显形：& 0 / 线头 0 / 悬置 0 / 探针 1\n  未生质量：lazy",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 4 · & 0 · 线头 0\n\n【锚点】当下要处理：如何提高睡眠质量\n\n【候选】\n  [1×0] [concept/event/person/object/question]  ⚡& 属性◈阳展开\n  [1×0] 这是一条正在进行的，即上一轮的内容  ⚡& 属性◈阳展开\n  [0×0] [concept/event/person/object/startpoint/question/thread/other]  属性◈阴展开\n  [0×0] 当前阶段的输出信息，即将提交给下游环节进行决策  属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n二、各推到极端\n三、找反转点\n四、让对撞生成新东西（不是折中，是生成）\n五、标出撞不动的地方（用 '&' 标记）\n六、回到原始问题/处境\n\n【本层侧重】这次对撞更偏「结构对撞」：结构之间哪里撑住、哪里塌了。\n\n少说它是怎么出现的，多说它的支撑点在哪里。\n语气：清醒、克制，不煽情，不客服。\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 卧室环境（anchor）\n  💭 睡前习惯（anchor）\n  💭 [concept/event/person/object/question]（judge）\n  💭 这是一条正在进行的，即上一轮的内容（judge）\n  💭 [concept/event/person/object/startpoint/question/thread/other]（judge）\n  💭 当前阶段的输出信息，即将提交给下游环节进行决策（judge）\n\n【view】\n好的，我已经按照你的要求将内容整理好了。以下是本次对撞的总结：\n\n### 一、可判定部分\n#### 直接回答：\n从【📗 可判定通道产物】的 answer 出发，\n逐条回应对应子问题。\n\n### 二、不可判定部分\n#### 结构揭示：\n从【📘 不可判定通道产物】出发，\n逐条揭示不可判定的结构。\n\n### 三、★ 暂缓处理的部分（延迟债务）——每条写：子问题是什么 / \n为什么延迟 / 原本的回访条件 / 最终状态。\n语气：这是一笔账，不是一句遗憾。\n\n### 四、螺旋轨迹\n\n五、& 张力与悬空线头\n\n【质量线索】position_all_same_structural\n\n【质量评价】position 全同但 why_position 多样——结构性一致，非判断塌缩\n\n【自省】可疑候选 1 条（截尾/框架 kind/复述 view 代理判据）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.1429、ratio=0.7778、fidelity=0.1429）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · 候选产出率（candidate_yield）：ok（n=4、n_new=4、new_ratio=1.0、max_sim=0.1111、collapsed=False）\n  · ing 语义密度（ing_density）：ok（value=0.7361、chars=156）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+        "answer_sha": "0ac3d3722ea1ffed",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 7,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "体力耗尽（3 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 3 / 无线头 3 / 停滞 0",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 5 · & 1 · 线头 1\n\n【锚点】质量重试是否应从事实题扩展到推理题？\n\n【候选】\n  [0×0] 如何让一觉睡得真能够\n  [0×0] 如何提高我的效率\n  [0×0] 浮动窗未设置\n  [0×0] 脚本并未触发滚轮事件\n  [0×0] 切换到工具栏上的开关按钮时默认关闭了浮跳窗口；由于进入动画的后打动作限制\n\n【ing 对撞】\n一、让两端各自把话说完\n二、各推到极端\n三、找反转点\n四、让对撞生成新东西（不是折中，是生成）\n五、标出撞不动的地方（用 '&' 标记）\n六、回到原始问题/处境\n\n【本层侧重】这次对撞更偏「结构对撞」：结构之间哪里撑住、哪里塌了。\n\n少说它是怎么出现的，多说它的支撑点在哪里。\n语气：清醒、克制，不煽情，不客服。\n\n【& 印记】\n  - [存在论] 让两端各自把话说完\n\n【悬空线头】\n  💭 一、让两端各自把话说完\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 如何让一觉睡得真能够（judge）\n  💭 如何提高我的效率（judge）\n  💭 浮动窗未设置（judge）\n  💭 脚本并未触发滚轮事件（judge）\n  💭 切换到工具栏上的开关按钮时默认关闭了浮跳窗口；由于进入动画的后打动作限制（judge）\n\n【view】\n### 一、两个形状之间发生的事\n\n#### 第一个侧面：碰撞前的准备\n1. **明确目标**：\n   - 确定对撞的目标和方向。\n2. **收集信息**：\n   - 收集可能影响对撞的因素，如时间、地点等。\n\n#### 第二个侧面：碰撞后的分析与总结\n3. **识别分歧点**：\n   - 分析双方的观点差异，并找出关键矛盾或对立面。\n4. **评估张力**：\n   - 对比两者的立场及行为模式，判断哪一方更胜一筹。\n5. **确定悬置点**：\n   - 在碰撞中发现未被解决的问题或争议焦点。\n6. **绘制螺旋轨迹**：\n   - 利用图形工具展示碰撞过程中的变化趋势。\n7. **整理数据**：\n   - 记录所有讨论的内容及其关联性，为后续决策提供依据。\n\n#### 第三个侧面：处理冲突的方法论\n8. **制定策略**：\n   - 根据已知的信息选择最佳应对方案。\n9. **实施计划**：\n   - 明确行动计划的具体步骤和责任人。\n10. **监控进展**：\n    - 定期检查进度，确保各方达成共识并及时调整策略。\n\n【元反思】\n  ∘ [SC-local] 本地判定与确定性核不一致（rephrase_disagree）⇒ 升级 LLM\n\n【失败记录】\n  ✗ 对偶判断 失败：str: 一条都没判到（5 条候选全部无判断结果），位置全部按默认 0 处理\n  ✗ ing 结构化尾块缺失（未输出 ===ING-STRUCT===）\n\n【质量线索】ing_rephrased_direct(100%), position_all_same_structural, expand_imbalanced_benign, lazy_empty\n\n【质量评价】ing 复述（ing_rephrased_direct(100%)）\n\n【自省】可疑候选 2 条（截尾/框架 kind/复述 view 代理判据）；ing 复述比 100%（字符 2-gram Jaccard 口径）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · 候选产出率（candidate_yield）：ok（n=5、n_new=5、new_ratio=1.0、max_sim=0.0、collapsed=False）\n  · ing 语义密度（ing_density）：ok（value=0.7361",
+        "answer_sha": "af35e1a2ef4a8f5d",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 15,
+          "amps": 1,
+          "threads": 2,
+          "suspensions": 0
+        },
+        "stop_reason": "体力耗尽（3 圈走满；1 次停止判据被「未深入方向」推迟（对撞目标受阻（语义停滞率 1.00 >= 0.80，只剩复读上游，没融合出新的层面） + 连续 2 轮无新 &（沉淀完了）），是被截断不是自然停止）",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】质量重试是否应从事实题扩展到推理题？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n### 一、all 作为整体的形态——以及它与局部不可通约处。\n\n#### 二、整体与局部对撞里长出的新东西。\n- **三**：我决定不消解哪类张力，为什么。  \n- **四**：螺旋轨迹\n- **五**：& 张力与悬空线头\n\n---\n\n在这一层中，我们已经详细介绍了“所有”作为一个整体的概念及其特性，并且讨论了如何通过不同的视角来理解其存在和作用。接下来我们将继续探索这个概念的不同方面，包括它的应用范围、优势以及使用时需要注意的问题。\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "67ff3b931b24fd85",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 2,
+          "amps": 0,
+          "threads": 1,
+          "suspensions": 0
+        },
+        "stop_reason": "连续 2 轮无新 &（沉淀完了），螺旋停止",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "应扩展，但只扩展到「可判定性可被独立复核」的推理题，而不是全部推理题。核心判据不是题型（事实/推理），而是重试信号是否指向可复现的失败：事实题的重试通常由答案与外部事实冲突触发，信号外生、可对齐；推理题的重试若由最终答案错误触发，则无法区分是前提错、规则应用错还是某一步推导错，盲目重试会把「过程性错误」当成「采样噪声」来修，反而固化错误路径。因此扩展的可行形态是：对推理题做步骤级校验与中间结论锚定，只在能定位到具体失败步骤、且该步骤可被独立判据复核时才触发重试；对无法定位失败点的推理题，重试应降级为「重新表述+人工/外部核验」而非自动重采样。结构上撑得住的支撑点有三：一是重试预算应按「可定位失败」而非「答案错误」分配；二是推理题需要额外的过程记录（草稿、依据引用）作为重试的前提条件，否则重试无的放矢；三是事实题与推理题共用同一套质量门槛，但触发条件不同——事实题看外部一致性，推理题看步骤可复核性。塌陷点在于：当前缺乏对推理链中间步骤的独立真值，任何「自动判定某步错了」的机制本身就可能引入新的错误源，所以扩展必须以「可复核性」为闸门，而不是以「题型覆盖」为目标。\n\n保留的张力/未判定：题型覆盖的冲动与可复核性闸门之间的张力未消解：若坚持只扩展可复核的推理题，则大量真实推理失败仍落在自动重试之外；若为覆盖率放宽闸门，则重试从纠错退化为随机扰动，且无法与「模型本来就不会」区分。这一张力保留，不强行折中。\n残余风险：在缺少步骤级真值的场景下，把推理题纳入重试可能提高表面通过率却掩盖系统性推理缺陷；同时重试预算被推理题挤占，导致事实题的重试资源下降。另有判定器自身误判被重试放大的风险。\n证伪条件：若出现以下情况则本判断被证伪：在步骤可定位、可独立复核的推理题上，启用重试后最终正确率不升反降；或事实题在重试预算被分流后错误率显著上升；或存在无需步骤级真值即可稳定区分「采样噪声」与「推理缺陷」的判据，使闸门条件不再必要。",
+      "answer_sha": "635a742c96187829",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "route_completed",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "质量重试是否应从事实题扩展到推理题？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 0.75,
+        "missing": [
+          "整合后的回答"
+        ],
+        "checked_chars": 817,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-15T18:41:40",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {
+      "answer": "应扩展，但只扩展到「可判定性可被独立复核」的推理题，而不是全部推理题。核心判据不是题型（事实/推理），而是重试信号是否指向可复现的失败：事实题的重试通常由答案与外部事实冲突触发，信号外生、可对齐；推理题的重试若由最终答案错误触发，则无法区分是前提错、规则应用错还是某一步推导错，盲目重试会把「过程性错误」当成「采样噪声」来修，反而固化错误路径。因此扩展的可行形态是：对推理题做步骤级校验与中间结论锚定，只在能定位到具体失败步骤、且该步骤可被独立判据复核时才触发重试；对无法定位失败点的推理题，重试应降级为「重新表述+人工/外部核验」而非自动重采样。结构上撑得住的支撑点有三：一是重试预算应按「可定位失败」而非「答案错误」分配；二是推理题需要额外的过程记录（草稿、依据引用）作为重试的前提条件，否则重试无的放矢；三是事实题与推理题共用同一套质量门槛，但触发条件不同——事实题看外部一致性，推理题看步骤可复核性。塌陷点在于：当前缺乏对推理链中间步骤的独立真值，任何「自动判定某步错了」的机制本身就可能引入新的错误源，所以扩展必须以「可复核性」为闸门，而不是以「题型覆盖」为目标。\n\n保留的张力/未判定：题型覆盖的冲动与可复核性闸门之间的张力未消解：若坚持只扩展可复核的推理题，则大量真实推理失败仍落在自动重试之外；若为覆盖率放宽闸门，则重试从纠错退化为随机扰动，且无法与「模型本来就不会」区分。这一张力保留，不强行折中。\n残余风险：在缺少步骤级真值的场景下，把推理题纳入重试可能提高表面通过率却掩盖系统性推理缺陷；同时重试预算被推理题挤占，导致事实题的重试资源下降。另有判定器自身误判被重试放大的风险。\n证伪条件：若出现以下情况则本判断被证伪：在步骤可定位、可独立复核的推理题上，启用重试后最终正确率不升反降；或事实题在重试预算被分流后错误率显著上升；或存在无需步骤级真值即可稳定区分「采样噪声」与「推理缺陷」的判据，使闸门条件不再必要。",
+      "answer_sha": "635a742c96187829",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": false,
+      "budget_hit": false,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "应扩展，但只扩展到「可判定性可被独立复核」的推理题，而不是全部推理题。核心判据不是题型（事实/推理），而是重试信号是否指向可复现的失败：事实题的重试通常由答案与外部事实冲突触发，信号外生、可对齐；推理题的重试若由最终答案错误触发，则无法区分是前提错、规则应用错还是某一步推导错，盲目重试会把「过程性错误」当成「采样噪声」来修，反而固化错误路径。因此扩展的可行形态是：对推理题做步骤级校验与中间结论锚定，只在能定位到具体失败步骤、且该步骤可被独立判据复核时才触发重试；对无法定位失败点的推理题，重试应降级为「重新表述+人工/外部核验」而非自动重采样。结构上撑得住的支撑点有三：一是重试预算应按「可定位失败」而非「答案错误」分配；二是推理题需要额外的过程记录（草稿、依据引用）作为重试的前提条件，否则重试无的放矢；三是事实题与推理题共用同一套质量门槛，但触发条件不同——事实题看外部一致性，推理题看步骤可复核性。塌陷点在于：当前缺乏对推理链中间步骤的独立真值，任何「自动判定某步错了」的机制本身就可能引入新的错误源，所以扩展必须以「可复核性」为闸门，而不是以「题型覆盖」为目标。\n\n保留的张力/未判定：题型覆盖的冲动与可复核性闸门之间的张力未消解：若坚持只扩展可复核的推理题，则大量真实推理失败仍落在自动重试之外；若为覆盖率放宽闸门，则重试从纠错退化为随机扰动，且无法与「模型本来就不会」区分。这一张力保留，不强行折中。\n残余风险：在缺少步骤级真值的场景下，把推理题纳入重试可能提高表面通过率却掩盖系统性推理缺陷；同时重试预算被推理题挤占，导致事实题的重试资源下降。另有判定器自身误判被重试放大的风险。\n证伪条件：若出现以下情况则本判断被证伪：在步骤可定位、可独立复核的推理题上，启用重试后最终正确率不升反降；或事实题在重试预算被分流后错误率显著上升；或存在无需步骤级真值即可稳定区分「采样噪声」与「推理缺陷」的判据，使闸门条件不再必要。",
+      "answer_sha": "635a742c96187829",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "0",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-15T18:41:40",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 2,
+        "layer": "0",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-15T18:41:40",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "jump_request",
+        "why": "0 后研究层无答案候选，回跳 1",
+        "at": "2026-11-15T18:41:40",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 4,
+        "layer": "1",
+        "action": "auto_reentry",
+        "why": "0 后研究层无答案候选，回跳 1",
+        "at": "2026-11-15T18:41:40",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 5,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T18:41:40",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 6,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-15T18:41:40",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 7,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-15T18:41:40",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 8,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T18:41:40",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 9,
+        "layer": "0",
+        "action": "jump_request",
+        "why": "强制入口前缀：dialectic 未完，先补 0",
+        "at": "2026-11-15T18:41:40",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 10,
+        "layer": "both",
+        "action": "run",
+        "why": "guard：上次跳过 both 时丢了信号（candidates=2）",
+        "at": "2026-11-15T18:41:40",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 11,
+        "layer": "both",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-15T18:41:40",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 12,
+        "layer": "both",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T18:41:40",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 13,
+        "layer": "0",
+        "action": "jump_request",
+        "why": "强制入口前缀：dialectic 未完，先补 0",
+        "at": "2026-11-15T18:41:40",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 14,
+        "layer": "all",
+        "action": "run",
+        "why": "guard：上次跳过 all 时丢了信号（candidates=9,amps=1,decision）",
+        "at": "2026-11-15T18:41:40",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 15,
+        "layer": "all",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-15T18:41:40",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 16,
+        "layer": "all",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T18:41:40",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 17,
+        "layer": "0",
+        "action": "jump_request",
+        "why": "强制入口前缀：dialectic 未完，先补 0",
+        "at": "2026-11-15T18:41:40",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 18,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T18:41:40",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 19,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T18:41:40",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 20,
+        "layer": "both",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T18:41:40",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 21,
+        "layer": "all",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T18:41:40",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 22,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-15T18:41:40",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 23,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-15T18:41:40",
+        "answer_sha": "ac33fb9afa488f5b",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 24,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-15T18:41:40",
+        "answer_sha": "0ac3d3722ea1ffed",
+        "counts": {
+          "candidates": 7,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 25,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-15T18:41:40",
+        "answer_sha": "af35e1a2ef4a8f5d",
+        "counts": {
+          "candidates": 15,
+          "amps": 1,
+          "threads": 2,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 26,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-15T18:41:40",
+        "answer_sha": "67ff3b931b24fd85",
+        "counts": {
+          "candidates": 2,
+          "amps": 0,
+          "threads": 1,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 27,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-15T18:41:40",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "635a742c96187829"
+      },
+      {
+        "seq": 28,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-15T18:41:40",
+        "source": "native_at_stop",
+        "answer_sha": "635a742c96187829"
+      }
+    ],
+    "trace_n": 28,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-15T18:41:40"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": false,
+    "action": "continue",
+    "checkpoint_only": true,
+    "route_end_reached": true,
+    "answer_contract_coverage": 0.75,
+    "thesis_converged": false,
+    "has_answer": true,
+    "reason": "仅到路线终点，未收敛/未解决",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 817,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案明确给出扩展的条件、判据、支撑点、风险与证伪条件，完整回应了是否应扩展的问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案明确给出应扩展但限于可独立复核的推理题，并系统阐述判据、支撑点、张力与证伪条件，完整回应了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "solved",
+        "reason": "该答案说明了有条件扩展的判据、支撑点、张力、风险与证伪条件，逻辑连贯，也完整回应了问题。",
+        "explicit": true
+      },
+      "reason": "规则验证为 fail（evidence_n=0）、外部基准未匹配，且 qwen 评审发生回退，因此三项验证不完整也不一致，整体只能判 partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-6d2f9903-0b40-41be-988b-c50ed7222179",
+      "completed_at": "2026-11-15T19:57:47"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-15T19:57:47"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261115_183351",
+    "md": "20261115_195734_质量重试是否应从事实题扩展到推理题.md",
+    "md_sha256": "5ff4353cc6c6c1e95167da2cfc9b6c5ff5843a891dcaff9bd97a89cb807df313",
+    "packed": "20261115_195734_质量重试是否应从事实题扩展到推理题.packed.json",
+    "packed_sha256": "5cb1d57dfe0183f2d60c152fea3c66974cea2bcbe2ec43e4f12610f93560c537",
+    "git_sha": "eba2001a",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 817,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确给出扩展的条件、判据、支撑点、风险与证伪条件，完整回应了是否应扩展的问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确给出应扩展但限于可独立复核的推理题，并系统阐述判据、支撑点、张力与证伪条件，完整回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "solved",
+          "reason": "该答案说明了有条件扩展的判据、支撑点、张力、风险与证伪条件，逻辑连贯，也完整回应了问题。",
+          "explicit": true
+        },
+        "reason": "规则验证为 fail（evidence_n=0）、外部基准未匹配，且 qwen 评审发生回退，因此三项验证不完整也不一致，整体只能判 partial。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-6d2f9903-0b40-41be-988b-c50ed7222179",
+        "completed_at": "2026-11-15T19:57:47"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-15T19:57:47"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确给出扩展的条件、判据、支撑点、风险与证伪条件，完整回应了是否应扩展的问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确给出应扩展但限于可独立复核的推理题，并系统阐述判据、支撑点、张力与证伪条件，完整回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

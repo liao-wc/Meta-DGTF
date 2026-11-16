@@ -26,13 +26,21 @@ def main():
     if sys.platform == "win32":
         flags = (subprocess.DETACHED_PROCESS
                  | subprocess.CREATE_NEW_PROCESS_GROUP
-                 | subprocess.CREATE_NO_WINDOW)
+                 | subprocess.CREATE_NO_WINDOW
+                 | 0x01000000)  # CREATE_BREAKAWAY_FROM_JOB
     f_out = open(out, "w", encoding="utf-8")
     f_err = open(err, "w", encoding="utf-8")
-    proc = subprocess.Popen(
-        [sys.executable, str(ROOT / "scripts" / "super_agent_full_check.py")],
-        cwd=str(ROOT), stdout=f_out, stderr=f_err, stdin=subprocess.DEVNULL,
-        creationflags=flags, close_fds=True)
+    try:
+        proc = subprocess.Popen(
+            [sys.executable, str(ROOT / "scripts" / "super_agent_full_check.py")],
+            cwd=str(ROOT), stdout=f_out, stderr=f_err, stdin=subprocess.DEVNULL,
+            creationflags=flags, close_fds=True)
+    except OSError:
+        # Job 禁止 breakaway 时退化为普通 detached。
+        proc = subprocess.Popen(
+            [sys.executable, str(ROOT / "scripts" / "super_agent_full_check.py")],
+            cwd=str(ROOT), stdout=f_out, stderr=f_err, stdin=subprocess.DEVNULL,
+            creationflags=flags & ~0x01000000, close_fds=True)
     print(json.dumps({"ok": True, "pid": proc.pid,
                       "out": str(out), "err": str(err)},
                      ensure_ascii=False))

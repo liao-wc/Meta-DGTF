@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "dgtf_engine"))
 from dgtf_v2.formal.dgtf_core import validate_pack  # noqa: E402
 
-CASES = ROOT / "benchmarks/intent_fidelity_v1/cases.json"
+CASES = ROOT / "artifacts/benchmarks/intent_fidelity_v1/cases.json"
 
 
 def _packs():

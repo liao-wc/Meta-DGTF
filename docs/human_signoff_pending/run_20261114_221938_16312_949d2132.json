@@ -1,0 +1,523 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "run_20261114_221938_16312_949d2132",
+  "answer_sha": "f8d9411e5c784bf4",
+  "question": "2026年11月中国疾控健康防护提示重点关注哪些疾病？",
+  "answer_excerpt": "2026年11月中国疾控中心健康防护提示重点关注八类健康风险：①流感和其他急性呼吸道传染病（监测显示门急诊流感样病例呼吸道样本阳性率居前的是流感病毒和鼻病毒，鼻病毒阳性率上升、14岁以下病例组偏高；南方省份流感处中流行水平，北方省份处低流行水平）；②诺如病毒胃肠炎；③登革热、基孔肯雅热、寨卡病毒病等蚊媒传染病；④埃博拉病毒病；⑤猴痘；⑥人感染禽流感；⑦一氧化碳中毒。该提示于2026年11月7日发布，北京市政府网于11月10日转载。提示按病种分节给出建议，首节标题为“流感和其他急性呼吸道传染病”。\n\n保留的张力/未判定：病种清单来自导语汇总，无法据此判断各病种在正文中的排序与篇幅权重；埃博拉、猴痘、人感染禽流感是年度常规纳入还是当月有输入性病例触发，导语未说明；11月仍列三种蚊媒病，指向南方本地传播还是境外输入未明；全国大部分地区呼吸道传染病低水平与南方省份流感中流行是否冲突，取决于该句所指病原体范围，原文未交代。\n残余风险：抓取在第一节首段后截断，第二至第八节的具体防护措施条目未取得，“怎么防”层面不完整；诺如病毒胃肠炎是否提及学校、托幼机构聚集性疫情无法确认；当月是否有新发或突发传染病被临时补入提示，未能核实。\n证伪条件：若中国疾控中心2026年11月健康防护提示原文导语所列病种与上述八项不一致，或该提示实际未在2026年11月发布，则本答案被证伪。",
+  "answer_summary": {
+    "question_type": "fact",
+    "answer": "2026年11月中国疾控中心健康防护提示重点关注八类健康风险：①流感和其他急性呼吸道传染病（监测显示门急诊流感样病例呼吸道样本阳性率居前的是流感病毒和鼻病毒，鼻病毒阳性率上升、14岁以下病例组偏高；南方省份流感处中流行水平，北方省份处低流行水平）；②诺如病毒胃肠炎；③登革热、基孔肯雅热、寨卡病毒病等蚊媒传染病；④埃博拉病毒病；⑤猴痘；⑥人感染禽流感；⑦一氧化碳中毒。该提示于2026年11月7日发布，北京市政府网于11月10日转载。提示按病种分节给出建议，首节标题为“流感和其他急性呼吸道传染病”。\n\n保留的张力/未判定：病种清单来自导语汇总，无法据此判断各病种在正文中的排序与篇幅权重；埃博拉、猴痘、人感染禽流感是年度常规纳入还是当月有输入性病例触发，导语未说明；11月仍列三种蚊媒病，指向南方本地传播还是境外输入未明；全国大部分地区呼吸道传染病低水平与南方省份流感中流行是否冲突，取决于该句所指病原体范围，原文未交代。\n残余风险：抓取在第一节首段后截断，第二至第八节的具体防护措施条目未取得，“怎么防”层面不完整；诺如病毒胃肠炎是否提及学校、托幼机构聚集性疫情无法确认；当月是否有新发或突发传染病被临时补入提示，未能核实。\n证伪条件：若中国疾控中心2026年11月健康防护提示原文导语所列病种与上述八项不一致，或该提示实际未在2026年11月发布，则本答案被证伪。",
+    "evidence_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E10"
+    ],
+    "official_evidence_ids": [
+      "E1",
+      "E2"
+    ],
+    "gaps": [
+      "uncovered:2026年11月中国疾控健康防护提示重点关注",
+      "insufficient_evidence"
+    ],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": [],
+      "reasons": [
+        "检索状态 unknown：检索没有结论"
+      ]
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": false,
+    "answer_quality": "unverified",
+    "stop_reason": "",
+    "depth": {
+      "structured_chars": 222,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 2,
+      "claims": 4,
+      "claim_gaps": [
+        "uncovered:2026年11月中国疾控健康防护提示重点关注",
+        "insufficient_evidence"
+      ]
+    },
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_contract": {
+      "tension": "病种清单来自导语汇总，无法据此判断各病种在正文中的排序与篇幅权重；埃博拉、猴痘、人感染禽流感是年度常规纳入还是当月有输入性病例触发，导语未说明；11月仍列三种蚊媒病，指向南方本地传播还是境外输入未明；全国大部分地区呼吸道传染病低水平与南方省份流感中流行是否冲突，取决于该句所指病原体范围，原文未交代。",
+      "residual_risk": "抓取在第一节首段后截断，第二至第八节的具体防护措施条目未取得，“怎么防”层面不完整；诺如病毒胃肠炎是否提及学校、托幼机构聚集性疫情无法确认；当月是否有新发或突发传染病被临时补入提示，未能核实。",
+      "falsifier": "若中国疾控中心2026年11月健康防护提示原文导语所列病种与上述八项不一致，或该提示实际未在2026年11月发布，则本答案被证伪。"
+    },
+    "answer_generated_at": "2026-11-14T22:21:13"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "病种清单来自导语汇总，无法据此判断各病种在正文中的排序与篇幅权重；埃博拉、猴痘、人感染禽流感是年度常规纳入还是当月有输入性病例触发，导语未说明；11月仍列三种蚊媒病，指向南方本地传播还是境外输入未明；全国大部分地区呼吸道传染病低水平与南方省份流感中流行是否冲突，取决于该句所指病原体范围，原文未交代。",
+    "residual_risk": "抓取在第一节首段后截断，第二至第八节的具体防护措施条目未取得，“怎么防”层面不完整；诺如病毒胃肠炎是否提及学校、托幼机构聚集性疫情无法确认；当月是否有新发或突发传染病被临时补入提示，未能核实。",
+    "falsifier": "若中国疾控中心2026年11月健康防护提示原文导语所列病种与上述八项不一致，或该提示实际未在2026年11月发布，则本答案被证伪。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "",
+        "answer_sha": "e3b0c44298fc1c14",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "oracle跳转：元数据由已执行 trace 补全（非自然停）",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 16 · & 0 · 线头 0\n\n【锚点】当下要处理：2026年11月中国疾控健康防护提示尚未落地时，这道题能答到哪一步——是给出季节性可推测的病种方向，还是必须等官方文本才能列出具体疾病清单\n\n【候选】\n  [1×1] 中国疾控中心2026年11月7日已发布本月健康风险提示，导语把当月需关注的病种一次列全；这说明锚点设定的“提示尚未落地”前提不成立  属性◈阳展开\n  [1×1] 导语列了八项：流感等急性呼吸道传染病、诺如病毒胃肠炎、登革热与基孔肯雅热及寨卡等蚊媒传染病、埃博拉病毒病、猴痘、人感染禽流感、一氧化碳中毒  属性◈阳展开\n  [1×0] 急性呼吸道那部分给了具体监测标准：门急诊流感样病例呼吸道样本阳性率居前的是流感病毒和鼻病毒；南方省份流感处于中流行水平，北方省份处于低流行水平  ⚡& 属性◈阳展开\n  [1×0] 鼻病毒检测阳性率在上升，14岁以下病例组偏高。这是提示里少数明确按年龄分层的判断  ⚡& 属性◈阳展开\n  [1×0] 一氧化碳中毒与七类传染病并列出现在同一份月度提示里，说明它不只管传染病，还管季节性非传染性风险  ⚡& 属性◈阳展开\n  [1×1] 原文可引 chinacdc.cn/jkts/ydjkfxts/202611/t20261107_1842814.html；北京市政府网2026年11月10日转载了同一份，标题作“健康防护提示”  属性◈阳展开\n  [1×0] 文本结构按病种分节，第一节标题为“流感和其他急性呼吸道传染病”，是在分块给建议，没有笼统写一段  ⚡& 属性◈阳展开\n  [1×0] 提示把“全国大部分地区呼吸道传染病目前处于低水平”与南方省份中流行并列，这两种范围是否冲突，取决于该句指哪一类呼吸道病原体，此处没交代  ⚡& 属性◈阳展开\n  [0×0] 抓取在第一节首段后截断，第二到第八节的具体防护措施条目全没取到，“怎么防”这一层还答不出  属性◈阴展开\n  [0×1] 病种清单来自导语汇总，不等于提示内部的排序与篇幅权重；哪一节写得最重，从导语看不出来  ⚡& 属性◈阴展开\n  [0×0] 埃博拉、猴痘、人感染禽流感被写入的理由没显形：是年度常规纳入，还是当月有输入性病例触发，正文导语不说  属性◈阴展开\n  [0×0] 11月仍列登革热、基孔肯雅热、寨卡三种蚊媒病，指向南方省份本地传播还是境外输入，导语没有指向  属性◈阴展开\n  [0×0] 诺如病毒胃肠炎那一节是否提学校、托幼机构聚集性疫情，全文未取到，无法确认  属性◈阴展开\n  [0×1] 锚点把“官方文本尚未发布”当既定条件来限定答案范围，这个前提没被检验就用了；实际文本已在月初落地  ⚡& 属性◈阴展开\n  [0×1] 当月有没有新发或突发传染病被临时补进提示，光看导语判断不了，得比对10月版差异  ⚡& 属性◈阴展开\n  [0×0] 各省市疾控据此发的本地化版本与国家级这份的差异没显形，地方加码或删减都可能存在  属性◈阴展开\n\n【ing 对撞】\n__BUDGET_STOP__\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 该期提示的实际发布文本与病种清单（anchor）\n  💭 各病种在提示中的排序和表述（anchor）\n  💭 是否出现新发或突发传染病并被纳入（anchor）\n  💭 与往年同月清单的具体差异（anchor）\n  💭 急性呼吸道那部分给了具体监测标准：门急诊流感样病例呼吸道样本阳性率居前的是流感病毒和鼻病毒；南方省份流感处于中流行水平，北方省份处于低流行水平（judge）\n  💭 鼻病毒检测阳性率在上升，14岁以下病例组偏高。这是提示里少数明确按年龄分层的判断（judge）\n  💭 一氧化碳中毒与七类传染病并列出现在同一份月度提示里，说明它不只管传染病，还管季节性非传染性风险（judge）\n  💭 文本结构按病种分节，第一节标题为“流感和其他急性呼吸道传染病”，是在分块给建议，没有笼统写一段（judge）\n  💭 提示把“全国大部分地区呼吸道传染病目前处于低水平”与南方省份中流行并列，这两种范围是否冲突，取决于该句指哪一类呼吸道",
+        "answer_sha": "4cf49171b3ed5730",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 16,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 1 / 无线头 1 / 停滞 0",
+        "trace_id": "layer-1"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "1",
+        "0"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "2026年11月中国疾控中心健康防护提示重点关注八类健康风险：①流感和其他急性呼吸道传染病（监测显示门急诊流感样病例呼吸道样本阳性率居前的是流感病毒和鼻病毒，鼻病毒阳性率上升、14岁以下病例组偏高；南方省份流感处中流行水平，北方省份处低流行水平）；②诺如病毒胃肠炎；③登革热、基孔肯雅热、寨卡病毒病等蚊媒传染病；④埃博拉病毒病；⑤猴痘；⑥人感染禽流感；⑦一氧化碳中毒。该提示于2026年11月7日发布，北京市政府网于11月10日转载。提示按病种分节给出建议，首节标题为“流感和其他急性呼吸道传染病”。\n\n保留的张力/未判定：病种清单来自导语汇总，无法据此判断各病种在正文中的排序与篇幅权重；埃博拉、猴痘、人感染禽流感是年度常规纳入还是当月有输入性病例触发，导语未说明；11月仍列三种蚊媒病，指向南方本地传播还是境外输入未明；全国大部分地区呼吸道传染病低水平与南方省份流感中流行是否冲突，取决于该句所指病原体范围，原文未交代。\n残余风险：抓取在第一节首段后截断，第二至第八节的具体防护措施条目未取得，“怎么防”层面不完整；诺如病毒胃肠炎是否提及学校、托幼机构聚集性疫情无法确认；当月是否有新发或突发传染病被临时补入提示，未能核实。\n证伪条件：若中国疾控中心2026年11月健康防护提示原文导语所列病种与上述八项不一致，或该提示实际未在2026年11月发布，则本答案被证伪。",
+      "answer_sha": "7925d57a330bc219",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "2026年11月中国疾控健康防护提示重点关注哪些疾病？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "profile": "direct_answer_with_boundary",
+        "groups": {
+          "直接回答": {
+            "ok": true,
+            "hit": "answer",
+            "keywords": [
+              "非空回答"
+            ]
+          },
+          "边界/不确定性": {
+            "ok": true,
+            "hit": "boundary",
+            "keywords": [
+              "边界",
+              "不确定",
+              "例外",
+              "风险",
+              "证伪",
+              "局限"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 585,
+        "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+      },
+      "completed_at": "2026-11-14T22:21:26",
+      "trace_id": "route"
+    },
+    "convergence_answer": {
+      "answer": "2026年11月中国疾控中心健康防护提示重点关注八类健康风险：①流感和其他急性呼吸道传染病（监测显示门急诊流感样病例呼吸道样本阳性率居前的是流感病毒和鼻病毒，鼻病毒阳性率上升、14岁以下病例组偏高；南方省份流感处中流行水平，北方省份处低流行水平）；②诺如病毒胃肠炎；③登革热、基孔肯雅热、寨卡病毒病等蚊媒传染病；④埃博拉病毒病；⑤猴痘；⑥人感染禽流感；⑦一氧化碳中毒。该提示于2026年11月7日发布，北京市政府网于11月10日转载。提示按病种分节给出建议，首节标题为“流感和其他急性呼吸道传染病”。\n\n保留的张力/未判定：病种清单来自导语汇总，无法据此判断各病种在正文中的排序与篇幅权重；埃博拉、猴痘、人感染禽流感是年度常规纳入还是当月有输入性病例触发，导语未说明；11月仍列三种蚊媒病，指向南方本地传播还是境外输入未明；全国大部分地区呼吸道传染病低水平与南方省份流感中流行是否冲突，取决于该句所指病原体范围，原文未交代。\n残余风险：抓取在第一节首段后截断，第二至第八节的具体防护措施条目未取得，“怎么防”层面不完整；诺如病毒胃肠炎是否提及学校、托幼机构聚集性疫情无法确认；当月是否有新发或突发传染病被临时补入提示，未能核实。\n证伪条件：若中国疾控中心2026年11月健康防护提示原文导语所列病种与上述八项不一致，或该提示实际未在2026年11月发布，则本答案被证伪。",
+      "answer_sha": "7925d57a330bc219",
+      "answer_source": "native_at_stop",
+      "status": "converged",
+      "solve_stop": false,
+      "converge_stop": true,
+      "thesis_converged": true,
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "命题收敛且回答契约完整",
+      "completed_at": "2026-11-14T22:21:26",
+      "trace_id": "convergence"
+    },
+    "stop_answer": {
+      "answer": "2026年11月中国疾控中心健康防护提示重点关注八类健康风险：①流感和其他急性呼吸道传染病（监测显示门急诊流感样病例呼吸道样本阳性率居前的是流感病毒和鼻病毒，鼻病毒阳性率上升、14岁以下病例组偏高；南方省份流感处中流行水平，北方省份处低流行水平）；②诺如病毒胃肠炎；③登革热、基孔肯雅热、寨卡病毒病等蚊媒传染病；④埃博拉病毒病；⑤猴痘；⑥人感染禽流感；⑦一氧化碳中毒。该提示于2026年11月7日发布，北京市政府网于11月10日转载。提示按病种分节给出建议，首节标题为“流感和其他急性呼吸道传染病”。\n\n保留的张力/未判定：病种清单来自导语汇总，无法据此判断各病种在正文中的排序与篇幅权重；埃博拉、猴痘、人感染禽流感是年度常规纳入还是当月有输入性病例触发，导语未说明；11月仍列三种蚊媒病，指向南方本地传播还是境外输入未明；全国大部分地区呼吸道传染病低水平与南方省份流感中流行是否冲突，取决于该句所指病原体范围，原文未交代。\n残余风险：抓取在第一节首段后截断，第二至第八节的具体防护措施条目未取得，“怎么防”层面不完整；诺如病毒胃肠炎是否提及学校、托幼机构聚集性疫情无法确认；当月是否有新发或突发传染病被临时补入提示，未能核实。\n证伪条件：若中国疾控中心2026年11月健康防护提示原文导语所列病种与上述八项不一致，或该提示实际未在2026年11月发布，则本答案被证伪。",
+      "answer_sha": "7925d57a330bc219",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": false,
+      "budget_hit": true,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "2026年11月中国疾控中心健康防护提示重点关注八类健康风险：①流感和其他急性呼吸道传染病（监测显示门急诊流感样病例呼吸道样本阳性率居前的是流感病毒和鼻病毒，鼻病毒阳性率上升、14岁以下病例组偏高；南方省份流感处中流行水平，北方省份处低流行水平）；②诺如病毒胃肠炎；③登革热、基孔肯雅热、寨卡病毒病等蚊媒传染病；④埃博拉病毒病；⑤猴痘；⑥人感染禽流感；⑦一氧化碳中毒。该提示于2026年11月7日发布，北京市政府网于11月10日转载。提示按病种分节给出建议，首节标题为“流感和其他急性呼吸道传染病”。\n\n保留的张力/未判定：病种清单来自导语汇总，无法据此判断各病种在正文中的排序与篇幅权重；埃博拉、猴痘、人感染禽流感是年度常规纳入还是当月有输入性病例触发，导语未说明；11月仍列三种蚊媒病，指向南方本地传播还是境外输入未明；全国大部分地区呼吸道传染病低水平与南方省份流感中流行是否冲突，取决于该句所指病原体范围，原文未交代。\n残余风险：抓取在第一节首段后截断，第二至第八节的具体防护措施条目未取得，“怎么防”层面不完整；诺如病毒胃肠炎是否提及学校、托幼机构聚集性疫情无法确认；当月是否有新发或突发传染病被临时补入提示，未能核实。\n证伪条件：若中国疾控中心2026年11月健康防护提示原文导语所列病种与上述八项不一致，或该提示实际未在2026年11月发布，则本答案被证伪。",
+      "answer_sha": "7925d57a330bc219",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-14T22:21:26",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-14T22:21:26",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T22:21:26",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-14T22:21:26",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 5,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T22:21:26",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-14T22:21:26",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-14T22:21:26",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 8,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-14T22:21:26",
+        "answer_sha": "e3b0c44298fc1c14",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 9,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-14T22:21:26",
+        "answer_sha": "4cf49171b3ed5730",
+        "counts": {
+          "candidates": 16,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 10,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-14T22:21:26",
+        "route": [
+          "1",
+          "0"
+        ],
+        "answer_sha": "7925d57a330bc219"
+      },
+      {
+        "seq": 11,
+        "layer": null,
+        "action": "convergence_answer",
+        "why": "命题收敛且回答契约完整",
+        "at": "2026-11-14T22:21:26",
+        "status": "converged",
+        "answer_sha": "7925d57a330bc219"
+      },
+      {
+        "seq": 12,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-14T22:21:26",
+        "source": "native_at_stop",
+        "answer_sha": "7925d57a330bc219"
+      }
+    ],
+    "trace_n": 12,
+    "route": [
+      "1",
+      "0"
+    ],
+    "built_at": "2026-11-14T22:21:26"
+  },
+  "route": [
+    "1",
+    "0"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": true,
+    "solve_stop": false,
+    "converge_stop": true,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": true,
+    "action": "stop",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": true,
+    "has_answer": true,
+    "reason": "命题收敛且回答契约完整",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 585,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案明确列出了2026年11月中国疾控健康防护提示重点关注的八类疾病，并提供了发布信息，直接回应了问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案明确列出了2026年11月中国疾控健康防护提示重点关注的八类疾病，并提供了发布信息，直接回应了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "partial",
+        "reason": "列出的七项病种与官方2026年11月提示导语基本一致，但答案把七项说成“八类”、防护措施层面不完整，仅部分解决。",
+        "explicit": true
+      },
+      "reason": "规则验证为fail（evidence_n=0）、qwen评审因review_failed回退至同源dsh-deepseek不构成独立双评、外部基准not_matched，三项验证不完整且与AI双评solved不一致，故整体判partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-8f191903-eb05-4cdf-865b-6a21f6f6ea26",
+      "completed_at": "2026-11-15T04:20:02"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-15T04:20:02"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "run_20261114_221938_16312_949d2132",
+    "md": "20261115_041939_2026年11月中国疾控健康防护提示重点.md",
+    "md_sha256": "99eaf106c0cf54d93b5839f96de375a57dca4d97daa96477f31bb2caa7c9d528",
+    "packed": "20261115_041939_2026年11月中国疾控健康防护提示重点.packed.json",
+    "packed_sha256": "ed112712fa73a1ac64a83280884edb8a628c084e30ab43f2c5e9bc61d07ea788",
+    "git_sha": "ae28dee",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 585,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确列出了2026年11月中国疾控健康防护提示重点关注的八类疾病，并提供了发布信息，直接回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确列出了2026年11月中国疾控健康防护提示重点关注的八类疾病，并提供了发布信息，直接回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "partial",
+          "reason": "列出的七项病种与官方2026年11月提示导语基本一致，但答案把七项说成“八类”、防护措施层面不完整，仅部分解决。",
+          "explicit": true
+        },
+        "reason": "规则验证为fail（evidence_n=0）、qwen评审因review_failed回退至同源dsh-deepseek不构成独立双评、外部基准not_matched，三项验证不完整且与AI双评solved不一致，故整体判partial。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-8f191903-eb05-4cdf-865b-6a21f6f6ea26",
+        "completed_at": "2026-11-15T04:20:02"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-15T04:20:02"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确列出了2026年11月中国疾控健康防护提示重点关注的八类疾病，并提供了发布信息，直接回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确列出了2026年11月中国疾控健康防护提示重点关注的八类疾病，并提供了发布信息，直接回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

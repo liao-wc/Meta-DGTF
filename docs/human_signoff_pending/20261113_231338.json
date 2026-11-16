@@ -1,0 +1,473 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261113_231338",
+  "answer_sha": "ac90632858581c90",
+  "question": "水的三态变化有哪些驱动因素",
+  "answer_excerpt": "水的三态变化（固态冰、液态水、气态水蒸气之间的相互转化）由能量输入/输出与外部环境条件共同驱动，核心驱动因素包括：1）温度（热能）：决定分子平均动能，是熔化/凝固、汽化/液化、升华/凝华的方向性主导因素；2）压力：改变相变温度与相平衡点，如降低气压使沸点下降、冰直接升华更易发生（相图上的相界线）；3）能量传递方式：加热/冷却、蒸发吸热与凝结放热、潜热交换；4）水汽含量与饱和度：相对湿度、露点决定蒸发与凝结的净方向；5）界面与凝结核：蒸发/凝结/凝华需要表面或凝结核，影响相变速率与过冷/过饱和现象；6）气流与混合：风速、对流带走或补充水汽，改变局地饱和状态；7）溶质与杂质：盐分等改变活度与冰点（凝固点降低）；8）辐射与太阳辐照：间接通过温度与蒸发驱动。总体上，三态变化是温度—压力—水汽浓度梯度下，分子动能与分子间作用力竞争、并伴随潜热吸收/释放的相平衡移动过程。\n\n保留的张力/未判定：温度与压力何者为主因取决于尺度：日常常压下水温主导相变方向，而在高山、真空或密闭系统中压力对沸点/升华的调控可成为主导；蒸发与凝结常同时发生，净方向由饱和度而非单一温度决定。\n残余风险：对具体场景（如过冷水、云中冰晶、冻土退化）需补充动力学（成核率、过饱和度）而非仅热力学平衡判断，否则可能误判相变路径与速率。\n证伪条件：若在恒温恒压且水汽饱和度不变的封闭体系中观察到三态净转化持续单向发生而不伴随任何能量交换或界面/凝结核变化，则上述驱动因素框架被证伪。",
+  "answer_summary": {
+    "answer": "水的三态变化（固态冰、液态水、气态水蒸气之间的相互转化）由能量输入/输出与外部环境条件共同驱动，核心驱动因素包括：1）温度（热能）：决定分子平均动能，是熔化/凝固、汽化/液化、升华/凝华的方向性主导因素；2）压力：改变相变温度与相平衡点，如降低气压使沸点下降、冰直接升华更易发生（相图上的相界线）；3）能量传递方式：加热/冷却、蒸发吸热与凝结放热、潜热交换；4）水汽含量与饱和度：相对湿度、露点决定蒸发与凝结的净方向；5）界面与凝结核：蒸发/凝结/凝华需要表面或凝结核，影响相变速率与过冷/过饱和现象；6）气流与混合：风速、对流带走或补充水汽，改变局地饱和状态；7）溶质与杂质：盐分等改变活度与冰点（凝固点降低）；8）辐射与太阳辐照：间接通过温度与蒸发驱动。总体上，三态变化是温度—压力—水汽浓度梯度下，分子动能与分子间作用力竞争、并伴随潜热吸收/释放的相平衡移动过程。\n\n保留的张力/未判定：温度与压力何者为主因取决于尺度：日常常压下水温主导相变方向，而在高山、真空或密闭系统中压力对沸点/升华的调控可成为主导；蒸发与凝结常同时发生，净方向由饱和度而非单一温度决定。\n残余风险：对具体场景（如过冷水、云中冰晶、冻土退化）需补充动力学（成核率、过饱和度）而非仅热力学平衡判断，否则可能误判相变路径与速率。\n证伪条件：若在恒温恒压且水汽饱和度不变的封闭体系中观察到三态净转化持续单向发生而不伴随任何能量交换或界面/凝结核变化，则上述驱动因素框架被证伪。",
+    "answer_source": "early_solve",
+    "answer_status": "early_solved_unverified",
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "温度与压力何者为主因取决于尺度：日常常压下水温主导相变方向，而在高山、真空或密闭系统中压力对沸点/升华的调控可成为主导；蒸发与凝结常同时发生，净方向由饱和度而非单一温度决定。",
+      "residual_risk": "对具体场景（如过冷水、云中冰晶、冻土退化）需补充动力学（成核率、过饱和度）而非仅热力学平衡判断，否则可能误判相变路径与速率。",
+      "falsifier": "若在恒温恒压且水汽饱和度不变的封闭体系中观察到三态净转化持续单向发生而不伴随任何能量交换或界面/凝结核变化，则上述驱动因素框架被证伪。"
+    },
+    "answer_ready_reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+    "answer_generated_at": "2026-11-13T23:14:17"
+  },
+  "answer_source": "early_solve",
+  "answer_status": "early_solved_unverified",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "温度与压力何者为主因取决于尺度：日常常压下水温主导相变方向，而在高山、真空或密闭系统中压力对沸点/升华的调控可成为主导；蒸发与凝结常同时发生，净方向由饱和度而非单一温度决定。",
+    "residual_risk": "对具体场景（如过冷水、云中冰晶、冻土退化）需补充动力学（成核率、过饱和度）而非仅热力学平衡判断，否则可能误判相变路径与速率。",
+    "falsifier": "若在恒温恒压且水汽饱和度不变的封闭体系中观察到三态净转化持续单向发生而不伴随任何能量交换或界面/凝结核变化，则上述驱动因素框架被证伪。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "",
+        "answer_sha": "e3b0c44298fc1c14",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "oracle跳转：元数据由已执行 trace 补全（非自然停）",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】当下要处理：水的三态变化有哪些驱动因素\n\n【候选】\n  [0×1] [concept/event] Super-agent：实现AI自主修复Bug  ⚡& 属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n二、各推到极端\n三、找反转点\n\n四、让对撞生成新东西（不是折中，是生成）\n五、标出撞不动的地方（用 '&' 标记）\n\n六、回到原始问题/处境\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n一、可判定部分 · 直接回答\n\n### 可识破的\n1. 量子位 | 公众号 QbitAI \n\n**DeepSeek 放出 DSH，实现 AI 自己指挥 AI 指令**\n\n这回 DeepSeek 再次公开了 “dsh dot” 的消息。此前不少人期待的是“DSS”，但这次先来得更早。\n\n在之前的讨论中提到：\n\n- **深度求索全球**\n  - https://developer.aliyun.com/article/583745#/\n\n#### 总结与更新点：\n1. **技术方舟**: \n   - 新版本：业界首个开源 Agent 底座架构。\n   \n2. **Agent知识回声**: \n   - 刚刚发布：《Super-agent: 实现自主修复 Bug》的技术文档。\n\n这些新功能和能力值得重点关注。\n\n【质量线索】position_all_same_structural, expand_imbalanced, too_many_amp_candidates(100%)\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】确定性自省核：未发现可疑项\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.4615、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · 候选产出率（candidate_yield）：ok（n=1、n_new=1、new_ratio=1.0、max_sim=0.6667、collapsed=False）\n  · ing 语义密度（ing_density）：ok（value=0.7534、chars=82）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+        "answer_sha": "8eeeca1e98497398",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 5,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "体力耗尽（3 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 3 / 无线头 3 / 停滞 0",
+        "trace_id": "layer-1"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "水的三态变化（固态冰、液态水、气态水蒸气之间的相互转化）由能量输入/输出与外部环境条件共同驱动，核心驱动因素包括：1）温度（热能）：决定分子平均动能，是熔化/凝固、汽化/液化、升华/凝华的方向性主导因素；2）压力：改变相变温度与相平衡点，如降低气压使沸点下降、冰直接升华更易发生（相图上的相界线）；3）能量传递方式：加热/冷却、蒸发吸热与凝结放热、潜热交换；4）水汽含量与饱和度：相对湿度、露点决定蒸发与凝结的净方向；5）界面与凝结核：蒸发/凝结/凝华需要表面或凝结核，影响相变速率与过冷/过饱和现象；6）气流与混合：风速、对流带走或补充水汽，改变局地饱和状态；7）溶质与杂质：盐分等改变活度与冰点（凝固点降低）；8）辐射与太阳辐照：间接通过温度与蒸发驱动。总体上，三态变化是温度—压力—水汽浓度梯度下，分子动能与分子间作用力竞争、并伴随潜热吸收/释放的相平衡移动过程。\n\n保留的张力/未判定：温度与压力何者为主因取决于尺度：日常常压下水温主导相变方向，而在高山、真空或密闭系统中压力对沸点/升华的调控可成为主导；蒸发与凝结常同时发生，净方向由饱和度而非单一温度决定。\n残余风险：对具体场景（如过冷水、云中冰晶、冻土退化）需补充动力学（成核率、过饱和度）而非仅热力学平衡判断，否则可能误判相变路径与速率。\n证伪条件：若在恒温恒压且水汽饱和度不变的封闭体系中观察到三态净转化持续单向发生而不伴随任何能量交换或界面/凝结核变化，则上述驱动因素框架被证伪。",
+      "answer_sha": "8aa48836a5835b0e",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "水的三态变化有哪些驱动因素",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "profile": "direct_answer_with_boundary",
+        "groups": {
+          "直接回答": {
+            "ok": true,
+            "hit": "answer",
+            "keywords": [
+              "非空回答"
+            ]
+          },
+          "边界/不确定性": {
+            "ok": true,
+            "hit": "boundary",
+            "keywords": [
+              "边界",
+              "不确定",
+              "例外",
+              "风险",
+              "证伪",
+              "局限"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 625,
+        "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+      },
+      "completed_at": "2026-11-13T23:15:22",
+      "trace_id": "route"
+    },
+    "convergence_answer": {
+      "answer": "水的三态变化（固态冰、液态水、气态水蒸气之间的相互转化）由能量输入/输出与外部环境条件共同驱动，核心驱动因素包括：1）温度（热能）：决定分子平均动能，是熔化/凝固、汽化/液化、升华/凝华的方向性主导因素；2）压力：改变相变温度与相平衡点，如降低气压使沸点下降、冰直接升华更易发生（相图上的相界线）；3）能量传递方式：加热/冷却、蒸发吸热与凝结放热、潜热交换；4）水汽含量与饱和度：相对湿度、露点决定蒸发与凝结的净方向；5）界面与凝结核：蒸发/凝结/凝华需要表面或凝结核，影响相变速率与过冷/过饱和现象；6）气流与混合：风速、对流带走或补充水汽，改变局地饱和状态；7）溶质与杂质：盐分等改变活度与冰点（凝固点降低）；8）辐射与太阳辐照：间接通过温度与蒸发驱动。总体上，三态变化是温度—压力—水汽浓度梯度下，分子动能与分子间作用力竞争、并伴随潜热吸收/释放的相平衡移动过程。\n\n保留的张力/未判定：温度与压力何者为主因取决于尺度：日常常压下水温主导相变方向，而在高山、真空或密闭系统中压力对沸点/升华的调控可成为主导；蒸发与凝结常同时发生，净方向由饱和度而非单一温度决定。\n残余风险：对具体场景（如过冷水、云中冰晶、冻土退化）需补充动力学（成核率、过饱和度）而非仅热力学平衡判断，否则可能误判相变路径与速率。\n证伪条件：若在恒温恒压且水汽饱和度不变的封闭体系中观察到三态净转化持续单向发生而不伴随任何能量交换或界面/凝结核变化，则上述驱动因素框架被证伪。",
+      "answer_sha": "8aa48836a5835b0e",
+      "answer_source": "early_solve",
+      "status": "solved",
+      "solve_stop": true,
+      "converge_stop": true,
+      "thesis_converged": true,
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "问题已解决",
+      "completed_at": "2026-11-13T23:15:22",
+      "trace_id": "convergence"
+    },
+    "stop_answer": {},
+    "final": {
+      "answer": "水的三态变化（固态冰、液态水、气态水蒸气之间的相互转化）由能量输入/输出与外部环境条件共同驱动，核心驱动因素包括：1）温度（热能）：决定分子平均动能，是熔化/凝固、汽化/液化、升华/凝华的方向性主导因素；2）压力：改变相变温度与相平衡点，如降低气压使沸点下降、冰直接升华更易发生（相图上的相界线）；3）能量传递方式：加热/冷却、蒸发吸热与凝结放热、潜热交换；4）水汽含量与饱和度：相对湿度、露点决定蒸发与凝结的净方向；5）界面与凝结核：蒸发/凝结/凝华需要表面或凝结核，影响相变速率与过冷/过饱和现象；6）气流与混合：风速、对流带走或补充水汽，改变局地饱和状态；7）溶质与杂质：盐分等改变活度与冰点（凝固点降低）；8）辐射与太阳辐照：间接通过温度与蒸发驱动。总体上，三态变化是温度—压力—水汽浓度梯度下，分子动能与分子间作用力竞争、并伴随潜热吸收/释放的相平衡移动过程。\n\n保留的张力/未判定：温度与压力何者为主因取决于尺度：日常常压下水温主导相变方向，而在高山、真空或密闭系统中压力对沸点/升华的调控可成为主导；蒸发与凝结常同时发生，净方向由饱和度而非单一温度决定。\n残余风险：对具体场景（如过冷水、云中冰晶、冻土退化）需补充动力学（成核率、过饱和度）而非仅热力学平衡判断，否则可能误判相变路径与速率。\n证伪条件：若在恒温恒压且水汽饱和度不变的封闭体系中观察到三态净转化持续单向发生而不伴随任何能量交换或界面/凝结核变化，则上述驱动因素框架被证伪。",
+      "answer_sha": "8aa48836a5835b0e",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-13T23:15:22",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-13T23:15:22",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-13T23:15:22",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "solved_at_layer",
+        "at": "2026-11-13T23:15:22",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 5,
+        "layer": "1",
+        "action": "early_solve_stop",
+        "why": "问题在层内已解决；立即停止，不再进入后续层/回跳",
+        "at": "2026-11-13T23:15:22",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 6,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-13T23:15:22",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-13T23:15:22",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 8,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-13T23:15:22",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 9,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-13T23:15:22",
+        "answer_sha": "e3b0c44298fc1c14",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 10,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-13T23:15:22",
+        "answer_sha": "8eeeca1e98497398",
+        "counts": {
+          "candidates": 5,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 11,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-13T23:15:22",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "8aa48836a5835b0e"
+      },
+      {
+        "seq": 12,
+        "layer": null,
+        "action": "convergence_answer",
+        "why": "问题已解决",
+        "at": "2026-11-13T23:15:22",
+        "status": "solved",
+        "answer_sha": "8aa48836a5835b0e"
+      }
+    ],
+    "trace_n": 12,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-13T23:15:22"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": true,
+    "solve_stop": true,
+    "converge_stop": true,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": false,
+    "action": "stop",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": true,
+    "has_answer": true,
+    "reason": "问题已解决",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 625,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案系统列出了温度、压力、能量传递、水汽饱和度、凝结核、气流、溶质和辐射等驱动因素，并说明了主次条件与动力学限制，完整回应了问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案系统列出了温度、压力、能量传递、水汽饱和度、凝结核、气流、溶质和辐射等驱动因素，并解释了主导因素随尺度变化及动力学补充，完整回应了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案系统覆盖了温度、压力、能量传递、水汽饱和度、凝结核、气流、溶质与辐射等驱动因素，并说明了主次条件与动力学风险，实质回应了问题。",
+        "explicit": true
+      },
+      "reason": "规则验证因 evidence_n=0 被判为 fail，外部基准 GSM8K 题面未匹配，只有 AI 双评通过，因此三项验证不完整且彼此不一致，只能判为 partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-e064bf92-768a-405a-846a-fec1e2c80058",
+      "completed_at": "2026-11-13T23:15:22"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-13T23:15:22"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261113_231338",
+    "md": "20261113_231502_水的三态变化有哪些驱动因素.md",
+    "md_sha256": "09eed6c9d6f176474ab9b9814362bd9c7554b27fc490e37110bba4ee5f5f014f",
+    "packed": "20261113_231502_水的三态变化有哪些驱动因素.packed.json",
+    "packed_sha256": "b28372dfcb202dd98cd71187eed02691862d5f71843e77a02dc1f94e8b9ee87f",
+    "git_sha": "60a870f",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 625,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案系统列出了温度、压力、能量传递、水汽饱和度、凝结核、气流、溶质和辐射等驱动因素，并说明了主次条件与动力学限制，完整回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案系统列出了温度、压力、能量传递、水汽饱和度、凝结核、气流、溶质和辐射等驱动因素，并解释了主导因素随尺度变化及动力学补充，完整回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "solved",
+          "reason": "答案系统覆盖了温度、压力、能量传递、水汽饱和度、凝结核、气流、溶质与辐射等驱动因素，并说明了主次条件与动力学风险，实质回应了问题。",
+          "explicit": true
+        },
+        "reason": "规则验证因 evidence_n=0 被判为 fail，外部基准 GSM8K 题面未匹配，只有 AI 双评通过，因此三项验证不完整且彼此不一致，只能判为 partial。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-e064bf92-768a-405a-846a-fec1e2c80058",
+        "completed_at": "2026-11-13T23:15:22"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-13T23:15:22"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案系统列出了温度、压力、能量传递、水汽饱和度、凝结核、气流、溶质和辐射等驱动因素，并说明了主次条件与动力学限制，完整回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案系统列出了温度、压力、能量传递、水汽饱和度、凝结核、气流、溶质和辐射等驱动因素，并解释了主导因素随尺度变化及动力学补充，完整回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

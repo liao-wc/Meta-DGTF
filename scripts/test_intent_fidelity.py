@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "dgtf_engine"))
 from dgtf_v2.formal.dgtf_core import build_trace, validate_pack, validate_trace  # noqa: E402
 
-CASES = json.loads((ROOT / "benchmarks/intent_fidelity_v1/cases.json").read_text(encoding="utf-8"))
+CASES = json.loads((ROOT / "artifacts/benchmarks/intent_fidelity_v1/cases.json").read_text(encoding="utf-8"))
 packs = sorted((ROOT / "outputs").glob("*.packed.json"),
                key=lambda p: p.stat().st_mtime, reverse=True)
 

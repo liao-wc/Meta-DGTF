@@ -1,0 +1,17 @@
+{
+  "schema": "dgtf.acceptance_shard.v1",
+  "stamp": "20261114_164635",
+  "shard": 1,
+  "budget_s": 300.0,
+  "elapsed_s": 300.4,
+  "rows": [
+    {
+      "name": "ui_contract",
+      "ok": false,
+      "elapsed_s": 300.4,
+      "error": "TimeoutExpired: Command 'D:\\Meta-DGTF-道生三阶模型\\scripts\\super_agent_ui_contract_check.py' timed out after 300 seconds",
+      "tail": ""
+    }
+  ],
+  "ok": false
+}

@@ -1,0 +1,755 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261115_124959",
+  "answer_sha": "2acaeef2562d5830",
+  "question": "水的三态变化有哪些驱动因素",
+  "answer_excerpt": "水的三态变化（固态冰、液态水、气态水蒸气）的驱动因素可从能量、环境约束与物质本身三个层面理解。\n\n1. 温度（热能输入/输出）是最直接的驱动因素。升温使分子平均动能增大，冰的晶格被破坏而熔化、液态水分子挣脱液面束缚而汽化；降温则相反，水蒸气凝华或凝结、水凝固成冰。温度本质上通过改变分子动能分布来驱动相变。\n\n2. 压力（尤其水蒸气分压/外压）决定相变的平衡点。降低外压会使沸点下降、促进汽化；增大压力则抑制汽化、利于凝结。水的相图（温度—压力平面）把三态共存与转变的边界定量刻画出来，三相点与临界点是其关键节点。\n\n3. 能量传递方式（加热、冷却、蒸发吸热、凝结放热）是温度与压力变化的具体实现途径；潜热的吸收或释放是相变本身的能量标志。\n\n4. 杂质与凝结核影响相变的难易与路径：凝结核降低水蒸气凝结的势垒，杂质改变冰点/沸点（如盐降低冰点），属于动力学与溶液效应层面的驱动/调制因素。\n\n5. 其他调制因素：表面积（影响蒸发速率）、气流与湿度（影响净蒸发/凝结方向）、容器与扰动等，改变的是相变速率而非热力学平衡位置。\n\n概括而言：温度与压力是热力学层面的根本驱动因素，能量传递是机制，杂质/凝结核/表面积/湿度等是动力学调制因素；三者共同决定水在三态之间的转变方向与速率。\n\n保留的张力/未判定：热力学平衡驱动（温度、压力）与动力学调制因素（凝结核、杂质、表面积、气流）之间未作严格的因果分层判定：前者决定相变是否可能及平衡点，后者只改变速率与路径，但二者在实际情境中常交织，边界需按具体问题界定。\n残余风险：回答以经典热力学与定性动力学为主，未给出相图数值、潜热数据或具体条件下的定量判据；对过冷、过热等亚稳态现象仅隐含未展开，可能在需要精确计算或非平衡场景下不够充分。\n证伪条件：若发现在恒温恒压下无任何杂质或凝结核时水蒸气仍能显著凝结、或表面积与气流对相变平衡位置产生可测的热力学级影响",
+  "answer_summary": {
+    "question_type": "fact",
+    "answer": "水的三态变化（固态冰、液态水、气态水蒸气）的驱动因素可从能量、环境约束与物质本身三个层面理解。\n\n1. 温度（热能输入/输出）是最直接的驱动因素。升温使分子平均动能增大，冰的晶格被破坏而熔化、液态水分子挣脱液面束缚而汽化；降温则相反，水蒸气凝华或凝结、水凝固成冰。温度本质上通过改变分子动能分布来驱动相变。\n\n2. 压力（尤其水蒸气分压/外压）决定相变的平衡点。降低外压会使沸点下降、促进汽化；增大压力则抑制汽化、利于凝结。水的相图（温度—压力平面）把三态共存与转变的边界定量刻画出来，三相点与临界点是其关键节点。\n\n3. 能量传递方式（加热、冷却、蒸发吸热、凝结放热）是温度与压力变化的具体实现途径；潜热的吸收或释放是相变本身的能量标志。\n\n4. 杂质与凝结核影响相变的难易与路径：凝结核降低水蒸气凝结的势垒，杂质改变冰点/沸点（如盐降低冰点），属于动力学与溶液效应层面的驱动/调制因素。\n\n5. 其他调制因素：表面积（影响蒸发速率）、气流与湿度（影响净蒸发/凝结方向）、容器与扰动等，改变的是相变速率而非热力学平衡位置。\n\n概括而言：温度与压力是热力学层面的根本驱动因素，能量传递是机制，杂质/凝结核/表面积/湿度等是动力学调制因素；三者共同决定水在三态之间的转变方向与速率。\n\n保留的张力/未判定：热力学平衡驱动（温度、压力）与动力学调制因素（凝结核、杂质、表面积、气流）之间未作严格的因果分层判定：前者决定相变是否可能及平衡点，后者只改变速率与路径，但二者在实际情境中常交织，边界需按具体问题界定。\n残余风险：回答以经典热力学与定性动力学为主，未给出相图数值、潜热数据或具体条件下的定量判据；对过冷、过热等亚稳态现象仅隐含未展开，可能在需要精确计算或非平衡场景下不够充分。\n证伪条件：若发现在恒温恒压下无任何杂质或凝结核时水蒸气仍能显著凝结、或表面积与气流对相变平衡位置产生可测的热力学级影响，则本回答关于热力学驱动与动力学调制分层的表述需修正。",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": false,
+    "answer_quality": "unverified",
+    "stop_reason": "",
+    "depth": {
+      "structured_chars": 907,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 2,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_contract": {
+      "tension": "热力学平衡驱动（温度、压力）与动力学调制因素（凝结核、杂质、表面积、气流）之间未作严格的因果分层判定：前者决定相变是否可能及平衡点，后者只改变速率与路径，但二者在实际情境中常交织，边界需按具体问题界定。",
+      "residual_risk": "回答以经典热力学与定性动力学为主，未给出相图数值、潜热数据或具体条件下的定量判据；对过冷、过热等亚稳态现象仅隐含未展开，可能在需要精确计算或非平衡场景下不够充分。",
+      "falsifier": "若发现在恒温恒压下无任何杂质或凝结核时水蒸气仍能显著凝结、或表面积与气流对相变平衡位置产生可测的热力学级影响，则本回答关于热力学驱动与动力学调制分层的表述需修正。"
+    },
+    "answer_generated_at": "2026-11-15T12:58:50"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "热力学平衡驱动（温度、压力）与动力学调制因素（凝结核、杂质、表面积、气流）之间未作严格的因果分层判定：前者决定相变是否可能及平衡点，后者只改变速率与路径，但二者在实际情境中常交织，边界需按具体问题界定。",
+    "residual_risk": "回答以经典热力学与定性动力学为主，未给出相图数值、潜热数据或具体条件下的定量判据；对过冷、过热等亚稳态现象仅隐含未展开，可能在需要精确计算或非平衡场景下不够充分。",
+    "falsifier": "若发现在恒温恒压下无任何杂质或凝结核时水蒸气仍能显著凝结、或表面积与气流对相变平衡位置产生可测的热力学级影响，则本回答关于热力学驱动与动力学调制分层的表述需修正。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】当下要处理：水的三态变化有哪些驱动因素\n\n【候选】\n  [1×0] concept/定义 20 分析水的三态变化。激励因素、驱动力等是需要在上下文和基础理解上认真分析的内容  ⚡& 属性◈阳展开\n\n【ing 对撞】\n一、让两端各自把话说完\n二、各推到极端\n\n三、找反转点\n四、让对撞生成新东西（不是折中，是生成）\n\n五、标出撞不动的地方（用 '&' 标记）\n\n六、回到原始问题/处境\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 探针必须能把探索带回原始问题（回来：无｜增益0.6）\n\n【尚未触及的方面】\n  💭 concept/定义 20 分析水的三态变化。激励因素、驱动力等是需要在上下文和基础理解上认真分析的内容（judge）\n\n【view】\n好的，按照你的要求，我将这些内容整理并确保它们清晰地表达出来。我会尽量保持一致性，并避免重复和冗余的描述。\n\n---\n\n### 阶段一：这一路看到了什么（3-5 句）\n\n1. 这是一条路线，它在某个地方停了下来。\n2. 详细说明了这条所经过的情况：\n   - 是关于一个特定问题还是其他？\n   \n### 阶段二：哪些还没看清（只有两类）——悬空线头、印记\n\n**悬空线头**: 不知道下一步往哪走\n**印记**: 走到了但是撞不动\n\n### 结论可以是开放的——它停在哪里，就说到哪里：\n\n#### 关键区分：此题考查的是对\"没看见/没能碰见”的理解与处理方式，“未看清楚”是指不知道，而“撞不到点儿上去”，指的是过不去。第三段只讨论第二种情况。\n\n# 悬空线头 + 刚刚遇到 + 看到没有解决办法 > 没看到 / 没能碰到 (取决于后续的内容) > 无法行动或走过场\n\n这种情况下应采取何种态度？需要你继续探索未知吗？\n\n## 我决定不碰什么，为什么？\n\n通过分析新知识，你会发现该问题在于 **这个空白域** 并不是你能够立即了解的部分；有必要先静下心来思考如何才能更好地理解和解决问题。\n由于这个问题涉及到技术层面的知识或者某些概念性的问题，因此暂时不要进行新的操作。等你有了足够的信息后再来考虑是否应该再次尝试解决这个问题。\n\n## 与问题相处的姿态（一段话）\n\n观察团队成员的态度和支持程度是非常重要的。一个积极主动的人可能会更愿意提供帮助和指导，反之亦然。如果他们给予了一些建议或是关注效率的话，那么这会是一个正面的因素。\n\n如果你有任何疑问或者是想要进一步探讨某方面的细节，请随时告诉我！\n\n---\n\n以上是基于这段文字总结的一系列步骤及注意事项。希望对你有所帮助！如果有任何修改需求，请告知。\n\n【元反思】\n  ∘ ...\n\n【质量线索】position_all_same_structural, expand_imbalanced, too_many_amp_candidates(100%)\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】确定性自省核：未发现可疑项\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.4615、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · 候选产出率（candidate_yield）：ok（n=1、n_new=1、new_ratio=1.0、max_sim=0.0、collapsed=False）\n  · ing 语义密度（ing_density）：ok（value=0.7534、chars=83）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+        "answer_sha": "fcfa7419c1b2627f",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 2,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "连续 2 轮无线头新增（方向走完了），螺旋停止\n  本轮显形：& 0 / 线头 0 / 悬置 0 / 探针 1\n  未生质量：real",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】当下要处理：水的三态变化有哪些驱动因素\n\n【候选】\n  [0×1] **concept/event**：水的三态变化受到多种可驱动因素的影响。这些因素包括温度、压力和化学物质（回-->WATER'S TWISTED STATES}\\\"得到 1／0 分值  ⚡& 属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n二、各推到极端\n  \n三、找反转点\n\n四、让对撞生成新东西（不是折中，是生成）\n\n五、标出撞不动的地方（笑）（此处无据）\n六、回到原始问题/处境\n        \n【本层侧重】这次对撞更偏「结构对撞」：结构之间哪里撑住、哪里塌了。\n少说它是怎么出现的，多说它的支撑点在哪里。\n\n语气：\n清醒、克制，不煽情，不客服。\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n理解了，我会按照你的指示来写。请继续引导我吧。\n\n【质量线索】position_all_same_structural, expand_imbalanced, too_many_amp_candidates(100%)\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】确定性自省核：未发现可疑项\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.4615、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · 候选产出率（candidate_yield）：collapsed（n=1、n_new=0、new_ratio=0.0、max_sim=0.7333、collapsed=True）\n  · ing 语义密度（ing_density）：ok（value=0.7448、chars=170）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+        "answer_sha": "e2abc8ca653ed235",
+        "source": "layer_snapshot",
+        "status": "observed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 1,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "体力耗尽（3 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 3 / 无线头 3 / 停滞 0",
+        "trace_id": "layer-1"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "水的三态变化（固态冰、液态水、气态水蒸气）的驱动因素可从能量、环境约束与物质本身三个层面理解。\n\n1. 温度（热能输入/输出）是最直接的驱动因素。升温使分子平均动能增大，冰的晶格被破坏而熔化、液态水分子挣脱液面束缚而汽化；降温则相反，水蒸气凝华或凝结、水凝固成冰。温度本质上通过改变分子动能分布来驱动相变。\n\n2. 压力（尤其水蒸气分压/外压）决定相变的平衡点。降低外压会使沸点下降、促进汽化；增大压力则抑制汽化、利于凝结。水的相图（温度—压力平面）把三态共存与转变的边界定量刻画出来，三相点与临界点是其关键节点。\n\n3. 能量传递方式（加热、冷却、蒸发吸热、凝结放热）是温度与压力变化的具体实现途径；潜热的吸收或释放是相变本身的能量标志。\n\n4. 杂质与凝结核影响相变的难易与路径：凝结核降低水蒸气凝结的势垒，杂质改变冰点/沸点（如盐降低冰点），属于动力学与溶液效应层面的驱动/调制因素。\n\n5. 其他调制因素：表面积（影响蒸发速率）、气流与湿度（影响净蒸发/凝结方向）、容器与扰动等，改变的是相变速率而非热力学平衡位置。\n\n概括而言：温度与压力是热力学层面的根本驱动因素，能量传递是机制，杂质/凝结核/表面积/湿度等是动力学调制因素；三者共同决定水在三态之间的转变方向与速率。\n\n保留的张力/未判定：热力学平衡驱动（温度、压力）与动力学调制因素（凝结核、杂质、表面积、气流）之间未作严格的因果分层判定：前者决定相变是否可能及平衡点，后者只改变速率与路径，但二者在实际情境中常交织，边界需按具体问题界定。\n残余风险：回答以经典热力学与定性动力学为主，未给出相图数值、潜热数据或具体条件下的定量判据；对过冷、过热等亚稳态现象仅隐含未展开，可能在需要精确计算或非平衡场景下不够充分。\n证伪条件：若发现在恒温恒压下无任何杂质或凝结核时水蒸气仍能显著凝结、或表面积与气流对相变平衡位置产生可测的热力学级影响，则本回答关于热力学驱动与动力学调制分层的表述需修正。",
+      "answer_sha": "18f073a84e229d5e",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "route_completed",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "水的三态变化有哪些驱动因素",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "profile": "direct_answer_with_boundary",
+        "groups": {
+          "直接回答": {
+            "ok": true,
+            "hit": "answer",
+            "keywords": [
+              "非空回答"
+            ]
+          },
+          "边界/不确定性": {
+            "ok": true,
+            "hit": "boundary",
+            "keywords": [
+              "边界",
+              "不确定",
+              "例外",
+              "风险",
+              "证伪",
+              "局限"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 827,
+        "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+      },
+      "completed_at": "2026-11-15T12:59:43",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {
+      "answer": "水的三态变化（固态冰、液态水、气态水蒸气）的驱动因素可从能量、环境约束与物质本身三个层面理解。\n\n1. 温度（热能输入/输出）是最直接的驱动因素。升温使分子平均动能增大，冰的晶格被破坏而熔化、液态水分子挣脱液面束缚而汽化；降温则相反，水蒸气凝华或凝结、水凝固成冰。温度本质上通过改变分子动能分布来驱动相变。\n\n2. 压力（尤其水蒸气分压/外压）决定相变的平衡点。降低外压会使沸点下降、促进汽化；增大压力则抑制汽化、利于凝结。水的相图（温度—压力平面）把三态共存与转变的边界定量刻画出来，三相点与临界点是其关键节点。\n\n3. 能量传递方式（加热、冷却、蒸发吸热、凝结放热）是温度与压力变化的具体实现途径；潜热的吸收或释放是相变本身的能量标志。\n\n4. 杂质与凝结核影响相变的难易与路径：凝结核降低水蒸气凝结的势垒，杂质改变冰点/沸点（如盐降低冰点），属于动力学与溶液效应层面的驱动/调制因素。\n\n5. 其他调制因素：表面积（影响蒸发速率）、气流与湿度（影响净蒸发/凝结方向）、容器与扰动等，改变的是相变速率而非热力学平衡位置。\n\n概括而言：温度与压力是热力学层面的根本驱动因素，能量传递是机制，杂质/凝结核/表面积/湿度等是动力学调制因素；三者共同决定水在三态之间的转变方向与速率。\n\n保留的张力/未判定：热力学平衡驱动（温度、压力）与动力学调制因素（凝结核、杂质、表面积、气流）之间未作严格的因果分层判定：前者决定相变是否可能及平衡点，后者只改变速率与路径，但二者在实际情境中常交织，边界需按具体问题界定。\n残余风险：回答以经典热力学与定性动力学为主，未给出相图数值、潜热数据或具体条件下的定量判据；对过冷、过热等亚稳态现象仅隐含未展开，可能在需要精确计算或非平衡场景下不够充分。\n证伪条件：若发现在恒温恒压下无任何杂质或凝结核时水蒸气仍能显著凝结、或表面积与气流对相变平衡位置产生可测的热力学级影响，则本回答关于热力学驱动与动力学调制分层的表述需修正。",
+      "answer_sha": "18f073a84e229d5e",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": false,
+      "budget_hit": false,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "水的三态变化（固态冰、液态水、气态水蒸气）的驱动因素可从能量、环境约束与物质本身三个层面理解。\n\n1. 温度（热能输入/输出）是最直接的驱动因素。升温使分子平均动能增大，冰的晶格被破坏而熔化、液态水分子挣脱液面束缚而汽化；降温则相反，水蒸气凝华或凝结、水凝固成冰。温度本质上通过改变分子动能分布来驱动相变。\n\n2. 压力（尤其水蒸气分压/外压）决定相变的平衡点。降低外压会使沸点下降、促进汽化；增大压力则抑制汽化、利于凝结。水的相图（温度—压力平面）把三态共存与转变的边界定量刻画出来，三相点与临界点是其关键节点。\n\n3. 能量传递方式（加热、冷却、蒸发吸热、凝结放热）是温度与压力变化的具体实现途径；潜热的吸收或释放是相变本身的能量标志。\n\n4. 杂质与凝结核影响相变的难易与路径：凝结核降低水蒸气凝结的势垒，杂质改变冰点/沸点（如盐降低冰点），属于动力学与溶液效应层面的驱动/调制因素。\n\n5. 其他调制因素：表面积（影响蒸发速率）、气流与湿度（影响净蒸发/凝结方向）、容器与扰动等，改变的是相变速率而非热力学平衡位置。\n\n概括而言：温度与压力是热力学层面的根本驱动因素，能量传递是机制，杂质/凝结核/表面积/湿度等是动力学调制因素；三者共同决定水在三态之间的转变方向与速率。\n\n保留的张力/未判定：热力学平衡驱动（温度、压力）与动力学调制因素（凝结核、杂质、表面积、气流）之间未作严格的因果分层判定：前者决定相变是否可能及平衡点，后者只改变速率与路径，但二者在实际情境中常交织，边界需按具体问题界定。\n残余风险：回答以经典热力学与定性动力学为主，未给出相图数值、潜热数据或具体条件下的定量判据；对过冷、过热等亚稳态现象仅隐含未展开，可能在需要精确计算或非平衡场景下不够充分。\n证伪条件：若发现在恒温恒压下无任何杂质或凝结核时水蒸气仍能显著凝结、或表面积与气流对相变平衡位置产生可测的热力学级影响，则本回答关于热力学驱动与动力学调制分层的表述需修正。",
+      "answer_sha": "18f073a84e229d5e",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-15T12:59:43",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 5,
+        "layer": "0",
+        "action": "jump_request",
+        "why": "强制入口前缀：dialectic 未完，先补 0",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": "0",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": "0",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-15T12:59:43",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 8,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 9,
+        "layer": "0",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 10,
+        "layer": "1",
+        "action": "jump_request",
+        "why": "强制入口前缀：dialectic 未完，先补 1",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 11,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 12,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-15T12:59:43",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 13,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 14,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 15,
+        "layer": null,
+        "action": "policy_auto_request",
+        "why": "状态选 policy：已有答案候选 1 条 → ascend",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 16,
+        "layer": null,
+        "action": "policy_queued",
+        "why": "状态选 policy：已有答案候选 1 条 → ascend",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 17,
+        "layer": "all",
+        "action": "jump_request",
+        "why": "状态任意跳：1 信号选中 all",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 18,
+        "layer": null,
+        "action": "jump_policy",
+        "why": "状态选 policy：已有答案候选 1 条 → ascend",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 19,
+        "layer": null,
+        "action": "policy_frame_push",
+        "why": "",
+        "at": "2026-11-15T12:59:43",
+        "policy": "ascend",
+        "enforced": false
+      },
+      {
+        "seq": 20,
+        "layer": "0",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 21,
+        "layer": "0",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-15T12:59:43",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 22,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 23,
+        "layer": "0",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 24,
+        "layer": "all",
+        "action": "jump_request",
+        "why": "状态任意跳：0 信号选中 all",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 25,
+        "layer": "all",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 26,
+        "layer": "all",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-15T12:59:43",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 27,
+        "layer": "all",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 28,
+        "layer": "all",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 29,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 30,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-15T12:59:43",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 31,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 32,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 33,
+        "layer": null,
+        "action": "policy_frame_return",
+        "why": "",
+        "at": "2026-11-15T12:59:43",
+        "policy": "ascend",
+        "enforced": false
+      },
+      {
+        "seq": 34,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 35,
+        "layer": "0",
+        "action": "jump_request",
+        "why": "1 后仍有未判定/悬置 1 条，回跳 0",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 36,
+        "layer": "0",
+        "action": "auto_reentry",
+        "why": "1 后仍有未判定/悬置 1 条，回跳 0",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 37,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-15T12:59:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 38,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-15T12:59:43",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 39,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-15T12:59:43",
+        "answer_sha": "fcfa7419c1b2627f",
+        "counts": {
+          "candidates": 2,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 40,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-15T12:59:43",
+        "answer_sha": "e2abc8ca653ed235",
+        "counts": {
+          "candidates": 1,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 41,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-15T12:59:43",
+        "route": [
+          "0"
+        ],
+        "answer_sha": "18f073a84e229d5e"
+      },
+      {
+        "seq": 42,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-15T12:59:43",
+        "source": "native_at_stop",
+        "answer_sha": "18f073a84e229d5e"
+      }
+    ],
+    "trace_n": 42,
+    "route": [
+      "0"
+    ],
+    "built_at": "2026-11-15T12:59:43"
+  },
+  "route": [
+    "0"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": false,
+    "action": "continue",
+    "checkpoint_only": true,
+    "route_end_reached": true,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": false,
+    "has_answer": true,
+    "reason": "仅到路线终点，未收敛/未解决",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 827,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案系统列出了温度、压力、能量传递、杂质凝结核及表面积湿度等驱动与调制因素，并区分热力学与动力学层面，完整回应了问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案系统列出了温度、压力、能量传递、杂质凝结核及表面积湿度等驱动与调制因素，并区分热力学驱动与动力学调制，完整回应了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案系统覆盖了温度、压力、能量传递以及动力学调制因素，实质回应了水的三态变化驱动因素。",
+        "explicit": true
+      },
+      "reason": "AI双评虽均判solved，但规则验证因evidence_n=0判fail，qwen由同源dsh-deepseek回退而并非独立双评，外部基准not_matched，三项验证不完整且不一致，故整体为partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-910a6711-ebbe-4cbc-9768-79105ccd46a5",
+      "completed_at": "2026-11-15T12:59:43"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-15T12:59:43"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261115_124959",
+    "md": "20261115_125850_水的三态变化有哪些驱动因素.md",
+    "md_sha256": "e14b81baa3e7c47adcdd4461c7c6ed366d07f3cbac72d25b5e04485f47302faa",
+    "packed": "20261115_125850_水的三态变化有哪些驱动因素.packed.json",
+    "packed_sha256": "363230d343dde2293491f820ca6ab1355c4a21331fdbc2c191d03263647c220e",
+    "git_sha": "b357bba",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 827,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案系统列出了温度、压力、能量传递、杂质凝结核及表面积湿度等驱动与调制因素，并区分热力学与动力学层面，完整回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案系统列出了温度、压力、能量传递、杂质凝结核及表面积湿度等驱动与调制因素，并区分热力学驱动与动力学调制，完整回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "solved",
+          "reason": "答案系统覆盖了温度、压力、能量传递以及动力学调制因素，实质回应了水的三态变化驱动因素。",
+          "explicit": true
+        },
+        "reason": "AI双评虽均判solved，但规则验证因evidence_n=0判fail，qwen由同源dsh-deepseek回退而并非独立双评，外部基准not_matched，三项验证不完整且不一致，故整体为partial。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-910a6711-ebbe-4cbc-9768-79105ccd46a5",
+        "completed_at": "2026-11-15T12:59:43"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-15T12:59:43"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案系统列出了温度、压力、能量传递、杂质凝结核及表面积湿度等驱动与调制因素，并区分热力学与动力学层面，完整回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案系统列出了温度、压力、能量传递、杂质凝结核及表面积湿度等驱动与调制因素，并区分热力学驱动与动力学调制，完整回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}
