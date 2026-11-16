@@ -1,0 +1,48 @@
+# -*- coding: utf-8 -*-
+"""登录脚本判据：把"窗口秒退不等于登录成功"固化下来。
+
+只检查脚本内容与结构，不启动 CLI、不做账号认证。
+"""
+from __future__ import annotations
+
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+
+
+class TestWorkBuddyLoginScripts(unittest.TestCase):
+    def test_login_script_exists_and_has_guard(self):
+        p = ROOT / "login_workbuddy.cmd"
+        self.assertTrue(p.is_file(), "缺 login_workbuddy.cmd")
+        t = p.read_text(encoding="utf-8", errors="replace")
+        self.assertIn("/login", t)
+        self.assertIn("DGTF_CODEBUDDY_EXE", t)
+        self.assertIn("DGTF_NODE_EXE", t)
+        # ★ 关键判据：脚本必须在 TUI 退出后自检，不能"双击完就当成功"
+        self.assertIn("Verifying login state", t,
+                      "登录脚本必须在 TUI 退出后自检，否则秒退会被误当成功")
+        self.assertIn("Authentication required", t,
+                      "必须告诉用户看到该字样等于没登录")
+
+    def test_check_script_exists(self):
+        p = ROOT / "check_workbuddy_login.cmd"
+        self.assertTrue(p.is_file(), "缺 check_workbuddy_login.cmd")
+        t = p.read_text(encoding="utf-8", errors="replace")
+        self.assertIn("Authentication required", t)
+        self.assertIn("/login", t)
+        self.assertIn("reply OK", t)
+
+    def test_cli_probe_is_the_authority(self):
+        """脚本输出不能当判据，只有 CLI 最小调用的真结果算数。"""
+        from dgtf_super_agent.src.backend_impls import (WorkBuddyChatBackend,
+                                                        wb_login_state)
+        # 不真跑 CLI：只确认判据入口存在且返回结构与缓存一致
+        self.assertTrue(hasattr(WorkBuddyChatBackend, "_call"))
+        st = wb_login_state()
+        for k in ("at", "ok", "why", "busy"):
+            self.assertIn(k, st)
+
+
+if __name__ == "__main__":
+    unittest.main()

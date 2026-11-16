@@ -3,7 +3,7 @@ setlocal EnableExtensions
 title WorkBuddy CLI - login
 
 rem One-click entry for WorkBuddy CLI TUI.
-rem After the TUI opens, type:  /login
+rem After the TUI opens, type:  /login   then press ENTER.
 rem All text below is ASCII on purpose (cmd.exe encoding).
 
 set "CLI_JS=%DGTF_CODEBUDDY_EXE%"
@@ -29,10 +29,19 @@ if not defined NODE_EXE (
   exit /b 1
 )
 
-echo Starting WorkBuddy CLI TUI ...
+echo ============================================================
+echo  WorkBuddy CLI login
+echo ============================================================
 echo.
-echo   In the TUI, type:   /login
-echo   Finish the browser/account authorization, then type:  /exit
+echo  IMPORTANT: a window will open. In that window type:
+echo.
+echo      /login
+echo.
+echo  then press ENTER, follow the browser/account authorization,
+echo  and finally type /exit to leave.
+echo.
+echo  If the window closes immediately, do NOT assume login worked.
+echo  Come back and run:  check_workbuddy_login.cmd
 echo.
 echo Node : %NODE_EXE%
 echo CLI  : %CLI_JS%
@@ -41,6 +50,13 @@ echo.
 "%NODE_EXE%" "%CLI_JS%"
 
 echo.
-echo CLI exited. You can close this window.
+echo ------------------------------------------------------------
+echo  CLI window closed. Verifying login state now ...
+echo ------------------------------------------------------------
+"%NODE_EXE%" "%CLI_JS%" -p --output-format json --model fast-model "reply OK"
+echo.
+echo If you see "Authentication required" above, login did NOT complete.
+echo Run this file again and type /login in the window that opens.
+echo.
 pause
 exit /b 0
