@@ -5954,7 +5954,7 @@ async function startUnifiedSaHome(question) {
   try {
     const r = await api("/api/super_agent/unified/run", {
       method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({task: task, mode: "auto", async: true}), timeout_ms: 60000});
+      body: JSON.stringify({task: task, mode: "auto", async: true, dispatch: true}), timeout_ms: 60000});
     if (!r || !r.ok) throw new Error((r && r.error) || "统一调度失败");
     let run = r.run || {};
     _render(run, "已提交");

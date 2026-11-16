@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.273"
+APP_VERSION = "2.11.274"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -22032,6 +22032,57 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/super_agent/unified/run":
             try:
                 _payload_ur = self._read_json() or {}
+            except Exception:
+                _payload_ur = {}
+            # 2.11.274：Super Agent 模式统一走新后端调度层（对话与任务同一入口）。
+            # 同步返回已完成的 run 结构，前端现有轮询逻辑看到 status=done 即停。
+            # dispatch=false 可显式回退到旧 DSH 主链（兼容与排障用）。
+            if str(_payload_ur.get("dispatch") or "true").strip().lower() in (
+                    "1", "true", "yes", "on"):
+                try:
+                    import time as _d_time
+                    import uuid as _d_uuid
+                    from dgtf_super_agent.src import backend_dispatch as _bd
+                    from dgtf_super_agent.src.backend_impls import (
+                        build_registry as _build_reg)
+                    _d_task = str(_payload_ur.get("task") or "").strip()
+                    _d_ctx = {"root": str(Path(__file__).resolve().parent.parent),
+                              "mode": str(_payload_ur.get("mode") or "auto")}
+                    for _k in ("backend", "actions", "dry_run", "needs_tools",
+                               "allow_workbuddy", "allow_deepseek_web",
+                               "mcp_config", "allowed_tools", "web_wait_s"):
+                        if _k in _payload_ur:
+                            _d_ctx[_k] = _payload_ur.get(_k)
+                    _d_events = []
+                    _d_out = _bd.dispatch(_d_task, _d_ctx, _build_reg(_d_ctx),
+                                          emit=_d_events.append)
+                    _d_run = {
+                        "id": "sa-" + _d_uuid.uuid4().hex[:10],
+                        "task": _d_task, "mode": "dispatch",
+                        "created": _d_time.time(),
+                        "status": "done" if _d_out.get("ok") else "error",
+                        "ticket_stage": "done", "owner": "backend_dispatch",
+                        "final": str(_d_out.get("answer") or ""),
+                        "backend": str(_d_out.get("backend") or ""),
+                        "stop_reason": str(_d_out.get("stop_reason") or ""),
+                        "attempts": _d_out.get("attempts") or [],
+                        "plan": _d_out.get("plan") or {},
+                        "dispatch_events": _d_events[-40:]}
+                    try:
+                        _sa_async_save(_d_run)
+                        _unified_control_save({"latest": _d_run})
+                    except Exception:
+                        pass
+                    return self._json({
+                        "ok": bool(_d_out.get("ok")), "run": _d_run,
+                        "error": ("" if _d_out.get("ok") else
+                                  "所有后端均失败：" +
+                                  str(_d_out.get("stop_reason")))})
+                except Exception as _de:  # noqa: BLE001
+                    return self._json({
+                        "ok": False,
+                        "error": "调度层异常：%s" % str(_de)[:200]})
+            try:
                 if not bool(_payload_ur.get("async")):
                     _super_agent_watchdog_ensure()
                 if bool(_payload_ur.get("async")):

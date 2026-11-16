@@ -1,0 +1,11 @@
+feat(sa): 统一后端调度层——DeepSeek 网页版 + WorkBuddy 双接入 + App 主链（2.11.274）
+
+- 新增 backend_dispatch：唯一注册表 + BackendPort + 纯函数 plan()（能力匹配 /
+  成本排序 / 可用性过滤 / 显式后端独占）+ dispatch()（降级链 + 全程留痕）。
+- 新增 backend_impls 八个后端与 deepseek_web_backend：驱动已登录 Edge 网页版；
+  browser_id 动态发现，不读被锁的 cookie；rfind 修历史串味。
+- WorkBuddy 双接入：workbuddy_chat / workbuddy_tools（codebuddy -p + MCP 配置）。
+  当前 CLI 未登录，运行时明确报错并降级；真连待执行 codebuddy /login。
+- App 主输入框统一走调度层，dispatch=false 可回退旧 DSH 链；前端默认 dispatch:true。
+- 修两处假成功风险：dry 演练后端默认不可用；网页等待上限 45s 且可配。
+- 判据：SA 196/196、调度 14/14、后端 10/10、网页真连 2.8s、App 主链 7/7、fast_gate 32/0。

@@ -1,0 +1,111 @@
+# -*- coding: utf-8 -*-
+"""后端实现判据：注册表 / 演练隔离 / 动作后端 / 网页提取 / WorkBuddy 未登录留痕。
+
+全部零成本：不连网页、不调 CLI、不写真实工作区。
+"""
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from dgtf_super_agent.src import backend_dispatch as bd
+from dgtf_super_agent.src import backend_impls as bi
+from dgtf_super_agent.src.deepseek_web_backend import (DeepSeekWebBackend,
+                                                        _unwrap)
+
+
+class TestBackendImpls(unittest.TestCase):
+    def test_registry_has_all_backends(self):
+        r = bi.build_registry()
+        self.assertEqual(set(r.names()), {
+            "actions", "deepseek_web", "dry", "dsh", "local",
+            "remote", "workbuddy_chat", "workbuddy_tools"})
+        for name in r.names():
+            b = r.get(name)
+            self.assertIn(b.kind, bd.KINDS)
+            self.assertIn(b.cost, bd.COSTS)
+
+    def test_dry_disabled_by_default(self):
+        d = bi.DryBackend()
+        ok, why = d.available({})
+        self.assertFalse(ok)
+        self.assertIn("dry_run", why)
+        self.assertTrue(d.available({"dry_run": True})[0])
+
+    def test_actions_backend_runs_real_action(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        acts = [{"op": "mkdir", "path": "tmp/sub"},
+                {"op": "write_file", "path": "tmp/sub/a.txt", "content": "OK"}]
+        reg = bd.BackendRegistry()
+        reg.register(bi.ActionsBackend())
+        r = bd.dispatch("写个文件", {"actions": acts, "root": tmp.name}, reg)
+        self.assertTrue(r["ok"], r)
+        self.assertEqual(r["backend"], "actions")
+        self.assertEqual((Path(tmp.name) / "tmp" / "sub" / "a.txt").read_text(
+            encoding="utf-8"), "OK")
+
+    def test_actions_backend_rejects_bad_action(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        acts = [{"op": "write_file", "path": "../escape.txt", "content": "x"}]
+        reg = bd.BackendRegistry()
+        reg.register(bi.ActionsBackend())
+        r = bd.dispatch("写文件", {"actions": acts, "root": tmp.name}, reg)
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["stop_reason"], "all_failed")
+
+    def test_unwrap_handles_list_and_dict(self):
+        self.assertEqual(_unwrap({"output": '{"ok":true,"result":[{"browser_id":7}]}'}),
+                         {"items": [{"browser_id": 7}]})
+        self.assertEqual(_unwrap({"output": '{"ok":true,"result":{"tab_id":3}}'}),
+                         {"tab_id": 3})
+        self.assertEqual(_unwrap({"output": "not json"}), {"text": "not json"})
+
+    def test_web_answer_extraction(self):
+        snap = ("<div node_id=6>请只回复 PONG PONG "
+                "深度思考智能搜索内容由 AI 生成，请仔细甄别</div>")
+        got = DeepSeekWebBackend._extract(snap, "请只回复 PONG")
+        self.assertEqual(got, "PONG")
+        self.assertEqual(DeepSeekWebBackend._extract(snap, "不存在的话"), "")
+
+    def test_web_extract_uses_last_occurrence(self):
+        """同一问题问过两次时，不能把两次之间的历史当答案。"""
+        snap = ("<div>请只回复 PONG 旧答案</div>"
+                "<div>请只回复 PONG 新答案 深度思考智能搜索内容由 AI 生成，请仔细甄别</div>")
+        got = DeepSeekWebBackend._extract(snap, "请只回复 PONG")
+        self.assertEqual(got, "新答案")
+
+    def test_workbuddy_not_logged_in_fails_loudly(self):
+        b = bi.WorkBuddyChatBackend()
+        fake = mock.Mock(returncode=0, stdout=b"Authentication required. Please /login",
+                         stderr=b"")
+        with mock.patch.object(bi.subprocess, "run", return_value=fake):
+            ok, out = b._call("ping")
+        self.assertFalse(ok)
+        self.assertIn("未登录", out)
+        self.assertIn("/login", out)
+
+    def test_workbuddy_dispatches_away_on_auth_failure(self):
+        r = bi.build_registry()
+        ok_b = bi.DryBackend()
+        fake = mock.Mock(returncode=0, stdout=b"Authentication required", stderr=b"")
+        with mock.patch.object(bi.subprocess, "run", return_value=fake):
+            out = bd.dispatch("你好", {"backend": "workbuddy_chat"}, r)
+        self.assertFalse(out["ok"], "显式指定未登录后端时必须报错，不能偷换")
+        self.assertIn("未登录", out["attempts"][0]["note"])
+
+        out2 = bd.dispatch("你好", {"dry_run": True}, r)
+        self.assertTrue(out2["ok"])
+        self.assertEqual(out2["backend"], "dry", "未登录时自动调度应落到可用后端")
+
+    def test_cli_answer_extraction(self):
+        self.assertEqual(bi._extract_cli_answer('{"result":"PONG"}'), "PONG")
+        self.assertEqual(bi._extract_cli_answer('{"text":"  HI  "}'), "HI")
+        self.assertEqual(bi._extract_cli_answer("plain answer"), "plain answer")
+
+
+if __name__ == "__main__":
+    unittest.main()

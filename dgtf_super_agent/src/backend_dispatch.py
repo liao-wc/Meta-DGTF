@@ -1,0 +1,205 @@
+# -*- coding: utf-8 -*-
+"""统一后端调度层：一个注册表 + 一个纯函数决策 + 一条带留痕的降级执行链。
+
+为什么要有这一层
+----------------
+此前后端选择散在两处：`autonomy.choose_executor()` 的八种 executor 与
+`executor_port.pick()` 的六种实现，各有各的 if/else、各有各的优先级，
+新增一个后端要同时改两处，还很容易出现"上游选了 A、下游实际跑 B"。
+
+这一层把三件事分开：
+1. `BackendPort` —— 后端自己声明能力、成本、可用性，不参与决策；
+2. `BackendRegistry` —— 唯一的注册表，后端注册一次即可；
+3. `plan()` —— **纯函数**决策：按能力匹配 + 成本从低到高 + 可用性过滤，
+   产出一条 `chain`（首选 + 降级候选）与 `reasons`；不执行、不碰 IO；
+4. `dispatch()` —— 只负责按 chain 试跑、失败降级、全程留痕。
+
+成本不是"省钱优先"的拍脑袋排序，而是**零成本 → 本地 → 外部 → 付费**：
+在同能力后端里先试零成本的；付费后端永远排在最后，且失败会留痕。
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+# 能力：chat 只对话；tools 能动手；hybrid 两者都行
+KIND_CHAT = "chat"
+KIND_TOOLS = "tools"
+KIND_HYBRID = "hybrid"
+KINDS = (KIND_CHAT, KIND_TOOLS, KIND_HYBRID)
+
+# 成本档：数字只用于排序，不代表真实金额
+COST_FREE = 0       # 零 API 成本（演练 / 结构化动作 / 已登录网页）
+COST_LOCAL = 1      # 本机模型（电费）
+COST_EXTERNAL = 2   # 外部本地工具（DSH / WorkBuddy CLI）
+COST_PAID = 3       # 按 token 计费（远端 API）
+COSTS = (COST_FREE, COST_LOCAL, COST_EXTERNAL, COST_PAID)
+
+# 任务里出现这些词就认为"要动手"，不是纯对话
+TOOL_WORDS = ("写文件", "改文件", "删除", "创建", "执行", "跑一下", "运行",
+              "命令", "构建", "编译", "测试", "部署", "爬", "打开网页",
+              "write", "edit", "delete", "run ", "execute", "compile", "deploy")
+
+
+@dataclass
+class BackendResult:
+    ok: bool = False
+    answer: str = ""
+    progress: bool = False
+    note: str = ""
+    output: str = ""
+    cost: int = -1   # -1 = 后端未单独结算，用后端自己的档位
+    meta: dict = field(default_factory=dict)
+
+    def as_dict(self) -> dict:
+        return {"ok": bool(self.ok), "answer": str(self.answer)[:8000],
+                "progress": bool(self.progress), "note": str(self.note)[:500],
+                "output": str(self.output)[:4000],
+                "cost": (int(self.cost) if self.cost >= 0 else None),
+                "meta": dict(self.meta or {})}
+
+
+class BackendPort:
+    """一个后端。只描述自己，不做全局决策。"""
+    name = "base"
+    kind = KIND_CHAT
+    capabilities: tuple = ()
+    cost = COST_FREE
+
+    def available(self, ctx: dict) -> tuple:
+        """返回 (是否可用, 原因)。原因必须可观测，不允许静默不可用。"""
+        return True, ""
+
+    def run(self, task: str, ctx: dict, emit=None) -> BackendResult:
+        raise NotImplementedError
+
+
+class BackendRegistry:
+    """唯一注册表。同名注册会覆盖，用于测试注入与运行时替换。"""
+
+    def __init__(self):
+        self._items: dict = {}
+
+    def register(self, backend: BackendPort) -> BackendPort:
+        name = str(getattr(backend, "name", "") or "").strip()
+        if not name:
+            raise ValueError("backend name required")
+        if getattr(backend, "kind", KIND_CHAT) not in KINDS:
+            raise ValueError("bad backend kind: %s" % getattr(backend, "kind", ""))
+        self._items[name] = backend
+        return backend
+
+    def get(self, name: str):
+        return self._items.get(str(name or "").strip())
+
+    def names(self) -> list:
+        return sorted(self._items)
+
+    def all(self) -> list:
+        return [self._items[k] for k in self.names()]
+
+
+def needs_tools(task: str, ctx: dict = None) -> bool:
+    """任务是否要动手。ctx 里的显式声明优先。"""
+    c = dict(ctx or {})
+    if "needs_tools" in c:
+        return bool(c.get("needs_tools"))
+    text = str(task or "").lower()
+    return any(w in text for w in TOOL_WORDS)
+
+
+def _cost(b) -> int:
+    v = getattr(b, "cost", COST_FREE)
+    return int(v) if v in COSTS else COST_PAID
+
+
+def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
+    """纯函数：算出尝试链。不执行、不探测网络、不写文件。
+
+    返回 {chain:[name,...], reasons:[str,...], chosen:name, unavailable:[{name,why}]}
+    """
+    c = dict(ctx or {})
+    reasons = []
+    unavailable = []
+    usable = []
+    for b in registry.all():
+        ok, why = b.available(c)
+        if ok:
+            usable.append(b)
+        else:
+            unavailable.append({"name": b.name, "why": str(why or "不可用")})
+
+    # 显式指定：只跑它一个，不偷偷降级到别的（用户要确定性时不能换后端）
+    want = str(c.get("backend") or "").strip()
+    if want:
+        b = registry.get(want)
+        if b is None:
+            return {"chain": [], "reasons": ["显式后端不存在：" + want],
+                    "chosen": "", "unavailable": unavailable}
+        if not any(x.name == want for x in usable):
+            why = next((u["why"] for u in unavailable if u["name"] == want), "不可用")
+            return {"chain": [], "reasons": ["显式后端不可用：%s（%s）" % (want, why)],
+                    "chosen": "", "unavailable": unavailable}
+        reasons.append("显式指定：" + want)
+        return {"chain": [want], "reasons": reasons, "chosen": want,
+                "unavailable": unavailable}
+
+    if c.get("dry_run") and registry.get("dry") is not None:
+        reasons.append("演练模式：只跑 dry，不碰真实后端")
+        return {"chain": ["dry"], "reasons": reasons, "chosen": "dry",
+                "unavailable": unavailable}
+
+    want_tools = needs_tools(task, c)
+    reasons.append("任务类型：" + ("工具/任务" if want_tools else "对话"))
+    primary_kinds = (KIND_TOOLS, KIND_HYBRID) if want_tools else (KIND_CHAT, KIND_HYBRID)
+    backup_kinds = (KIND_CHAT, KIND_HYBRID) if want_tools else (KIND_TOOLS, KIND_HYBRID)
+
+    primary = sorted([b for b in usable if b.kind in primary_kinds], key=_cost)
+    backup = sorted([b for b in usable if b.kind in backup_kinds], key=_cost)
+    chain = []
+    for b in primary + backup:
+        if b.name not in chain:
+            chain.append(b.name)
+    if primary:
+        reasons.append("首选：" + ",".join(b.name for b in primary))
+    if backup:
+        reasons.append("降级候选：" + ",".join(b.name for b in backup))
+    if not chain:
+        reasons.append("没有可用后端")
+    return {"chain": chain, "reasons": reasons,
+            "chosen": chain[0] if chain else "", "unavailable": unavailable}
+
+
+def dispatch(task: str, ctx: dict = None, registry: BackendRegistry = None,
+              emit=None) -> dict:
+    """按 plan 的链逐个试跑；成功即止，失败降级；全程留痕。"""
+    emit = emit or (lambda ev: None)
+    reg = registry or BackendRegistry()
+    p = plan(task, ctx or {}, reg)
+    emit({"type": "dispatch_plan", "chain": p["chain"],
+          "reasons": p["reasons"], "unavailable": p["unavailable"]})
+    if not p["chain"]:
+        return {"ok": False, "answer": "", "backend": "",
+                "stop_reason": "no_backend", "plan": p, "attempts": []}
+    attempts = []
+    for name in p["chain"]:
+        b = reg.get(name)
+        t0 = __import__("time").time()
+        try:
+            r = b.run(task, ctx or {}, emit=emit) or BackendResult()
+            if not isinstance(r, BackendResult):
+                r = BackendResult(ok=bool(r.get("ok")),
+                                  answer=str(r.get("answer") or ""),
+                                  note=str(r.get("note") or ""))
+        except Exception as exc:  # noqa: BLE001
+            r = BackendResult(False, note="%s: %s" % (type(exc).__name__, str(exc)[:200]))
+        row = {"backend": name, "ok": bool(r.ok), "note": r.note,
+               "ms": int((__import__("time").time() - t0) * 1000),
+               "cost": (int(r.cost) if r.cost >= 0 else _cost(b))}
+        attempts.append(row)
+        emit({"type": "dispatch_attempt", **row})
+        if r.ok:
+            return {"ok": True, "answer": r.answer, "backend": name,
+                    "stop_reason": "ok", "plan": p, "attempts": attempts,
+                    "output": r.output, "meta": r.meta, "cost": row["cost"]}
+    return {"ok": False, "answer": "", "backend": "",
+            "stop_reason": "all_failed", "plan": p, "attempts": attempts}

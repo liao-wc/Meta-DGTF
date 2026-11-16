@@ -1,3 +1,8 @@
+【App 2.11.274（2026-11-16，FEAT · 统一后端调度层：DeepSeek 网页版 + WorkBuddy 双接入）】· 引擎 V2.4.1
+【主题】主输入框的 Super Agent 模式此前直连 DSH，不经任何调度层；后端选择散在 `autonomy.choose_executor()` 与 `executor_port.pick()` 两处 if/else，新增后端要改两处。同时 DSH 与远端 API 都余额不足，网页版与 WorkBuddy 没有接入路径。
+【修改】新增 `backend_dispatch.py`：**唯一注册表** + `BackendPort` 抽象 + 纯函数 `plan()`（能力匹配 / 零成本→本地→外部→付费排序 / 可用性过滤 / 显式后端独占）+ `dispatch()`（逐条试跑、失败降级、全程留痕）；新增 `backend_impls.py` 注册 8 个后端（dry/actions/deepseek_web/local/dsh/workbuddy_chat/workbuddy_tools/remote），`deepseek_web_backend.py` 通过 WorkBuddy browser-mcp 驱动**已登录 Edge**（browser_id 动态发现，不硬编码、不读被锁的 cookie 文件）；`workbuddy_chat/tools` 走 `codebuddy -p` 非交互，支持 MCP 配置与工具白名单，未登录时明确报错并降级；App 主入口加调度层前置分支，`dispatch=false` 可回退旧链；前端 Super Agent 模式默认 `dispatch:true`。版本 2.11.274。
+【验证】SA 套件 **196/196**；调度判据 14/14 + 后端判据 10/10；真连 DeepSeek 网页版 2.8s 回 `CLEAN_OK`（零 API）；App 主链界面侧 7/7（自动调度选中 deepseek_web、显式后端、演练隔离、危险命令拒绝留痕）；修复"同一问题问两次导致历史串味"（`find`→`rfind`）与"演练后端混进真实链造成假成功"两处；fast_gate 32/0。
+【边界】WorkBuddy CLI 当前**未登录**（`Authentication required`），双后端代码与判据已就位，真连需先执行 `codebuddy /login`；网页版依赖用户已登录会话与页面结构，改版会导致选择器失效（有留痕、会降级）。
 【App 2.11.273（2026-11-16，FIX · 修 route_kernel 两条 false-red 判据）】· 引擎 V2.4.1
 【主题】内核后来新增 AnswerPolicy / AdvancedPolicy / ProductionPolicy 前置分支，而 `test_route_kernel` 两条老判据还按旧打桩点测 state 子路由与回退：调用在到 StatePolicy 之前就被 AnswerPolicy 截走，得到 `policy=answer`。是判据过时，不是能力回归 —— 实现里 state→fixed 的子路由/回退机制逐行还在。
 【修改】两条老判据加 `STATE_ROUTE_ONLY`（关掉 `answer_llm / advanced_auto / autonomy_enabled / production_engine / all_on_profile` 五个前置开关）把调用**隔离到被测路径**，断言一字未放宽；另加 `test_answer_policy_preempts_state_when_enabled` 把"前置分支会截走 state"这个新行为**显式登记**（打桩按真实返回结构，断言 AnswerPolicy 真被调用且其结果成为最终快照），避免只修旧判据却没人证明前置路由仍在工作。版本 2.11.273。

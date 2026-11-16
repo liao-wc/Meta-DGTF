@@ -1,0 +1,276 @@
+# -*- coding: utf-8 -*-
+"""各后端实现 + 唯一注册表构建函数。
+
+后端自己只声明能力/成本/可用性并跑自己的活；选择谁由 backend_dispatch.plan 决定。
+新增后端 = 在这里加一个类 + 在 build_registry 注册一次，不用改两处 if/else。
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+from pathlib import Path
+
+from .backend_dispatch import (BackendPort, BackendResult, BackendRegistry,
+                               KIND_CHAT, KIND_TOOLS, KIND_HYBRID,
+                               COST_FREE, COST_LOCAL, COST_EXTERNAL, COST_PAID)
+
+CODEBUDDY_REL = "E:/workbuddy/resources/app.asar.unpacked/cli/bin/codebuddy"
+ROOT = Path(__file__).resolve().parent.parent.parent
+
+
+def codebuddy_exe() -> Path:
+    return Path(os.getenv("DGTF_CODEBUDDY_EXE") or CODEBUDDY_REL)
+
+
+def _decode(b) -> str:
+    data = b or b""
+    for enc in ("utf-8", "gbk"):
+        try:
+            return data.decode(enc)
+        except Exception:
+            continue
+    return data.decode("utf-8", errors="replace")
+
+
+def _extract_cli_answer(text: str) -> str:
+    """codebuddy --output-format json 的结构可能因版本不同，宽进宽出。"""
+    s = str(text or "").strip()
+    if not s:
+        return ""
+    try:
+        obj = json.loads(s)
+        if isinstance(obj, dict):
+            for key in ("result", "answer", "text", "output", "content"):
+                v = obj.get(key)
+                if isinstance(v, str) and v.strip():
+                    return v.strip()
+            for key in ("message", "choices"):
+                v = obj.get(key)
+                if isinstance(v, dict) and isinstance(v.get("content"), str):
+                    return v["content"].strip()
+    except Exception:  # noqa: BLE001
+        pass
+    return s[:8000]
+
+
+class DryBackend(BackendPort):
+    name = "dry"
+    kind = KIND_HYBRID
+    capabilities = ("dry-run",)
+    cost = COST_FREE
+
+    def available(self, ctx):
+        # 演练后端绝不能混进真实链：它只会回一句"演练：…"，
+        # 一旦被当降级候选选中，就是**假成功**（比失败更危险）。
+        ok = bool((ctx or {}).get("dry_run"))
+        return ok, "" if ok else "演练后端仅在 dry_run=true 时启用"
+
+    def run(self, task, ctx=None, emit=None):
+        return BackendResult(True, answer="演练：" + str(task or "")[:200],
+                             progress=True, note="dry-run 零成本")
+
+
+class ActionsBackend(BackendPort):
+    """结构化动作：人写/模板生成的确定性清单，零 API。"""
+    name = "actions"
+    kind = KIND_TOOLS
+    capabilities = ("write_file", "append_file", "mkdir", "edit_file",
+                    "copy_file", "delete_file", "run_cmd")
+    cost = COST_FREE
+
+    def available(self, ctx):
+        return bool((ctx or {}).get("actions")), "没有动作清单"
+
+    def run(self, task, ctx=None, emit=None):
+        from . import executor_port as ep
+        c = dict(ctx or {})
+        root = str(c.get("root") or ROOT)
+        acts = list(c.get("actions") or [])
+        notes = []
+        outputs = []
+        for a in acts:
+            det = {}
+            ok, note = ep.apply_action(root, a, detail=det)
+            notes.append(note)
+            if det.get("output"):
+                outputs.append(str(det["output"]))
+            emit({"type": "action", "op": str(a.get("op") or ""),
+                  "ok": bool(ok), "note": note})
+            if not ok:
+                return BackendResult(False, note=note, output="\n".join(outputs))
+        return BackendResult(True, answer="\n".join(notes), progress=bool(acts),
+                             note="%d 条动作全部完成" % len(acts),
+                             output="\n".join(outputs))
+
+
+class LocalBackend(BackendPort):
+    """本机 8773。注意：当前 8773 实为 QA 校验器，不是通用模型，默认关闭。"""
+    name = "local"
+    kind = KIND_CHAT
+    capabilities = ("chat",)
+    cost = COST_LOCAL
+
+    def available(self, ctx):
+        c = dict(ctx or {})
+        if c.get("allow_local_nonGeneral") is True:
+            return True, ""
+        return False, "本地 8773 不是通用模型（实测只回 QA 校验 JSON），默认关闭"
+
+    def run(self, task, ctx=None, emit=None):
+        from .llm import OpenAICompatibleClient
+        c = dict(ctx or {})
+        llm = OpenAICompatibleClient(
+            base_url=str(c.get("llm_base_url") or "http://127.0.0.1:8773/v1"),
+            model=str(c.get("llm_model") or "local"),
+            api_key_env="DGTF_LOCAL_KEY", timeout=60.0)
+        ans = str(llm.chat(str(task or "")) or "").strip()
+        return BackendResult(bool(ans), answer=ans, progress=bool(ans),
+                             note="local 模型")
+
+
+class DSHBackend(BackendPort):
+    name = "dsh"
+    kind = KIND_HYBRID
+    capabilities = ("chat", "tools", "external")
+    cost = COST_EXTERNAL
+
+    def available(self, ctx):
+        try:
+            from . import dsh_client
+            ok = bool(dsh_client.available(timeout=2))
+        except Exception:
+            ok = False
+        return ok, "" if ok else "DSH 未运行/余额不足"
+
+    def run(self, task, ctx=None, emit=None):
+        from . import dsh_client
+        try:
+            r = dsh_client.submit(str(task or ""), timeout=120) or {}
+        except Exception as exc:  # noqa: BLE001
+            return BackendResult(False, note="DSH 失败：%s" % str(exc)[:200])
+        ans = str(r.get("answer") or "")
+        return BackendResult(bool(r.get("ok")) and bool(ans), answer=ans,
+                             progress=bool(ans), note="dsh %s" % (r.get("mode") or "?"))
+
+
+class RemoteBackend(BackendPort):
+    """远端 OpenAI 兼容 API，按 token 计费。"""
+    name = "remote"
+    kind = KIND_HYBRID
+    capabilities = ("chat", "tools", "paid")
+    cost = COST_PAID
+
+    def available(self, ctx):
+        from .executor_port import RemoteExecutor
+        ok = bool(RemoteExecutor()._key())
+        return ok, "" if ok else "缺少远端密钥"
+
+    def run(self, task, ctx=None, emit=None):
+        from .executor_port import RemoteExecutor
+        r = RemoteExecutor().run({"goal": str(task or ""),
+                                  "root": str((ctx or {}).get("root") or ROOT),
+                                  "permission": "workspace-write"}, timeout_s=120)
+        return BackendResult(r.ok, answer=r.output or r.note,
+                             progress=r.progress, note=r.note)
+
+
+class WorkBuddyChatBackend(BackendPort):
+    """WorkBuddy 作为对话模型后端：codebuddy -p 非交互调用。
+
+    登录态由 WorkBuddy 桌面端管理；CLI 未登录时 run() 会明确报
+    "Authentication required"，调度层据此降级，绝不静默失败。
+    """
+    name = "workbuddy_chat"
+    kind = KIND_CHAT
+    capabilities = ("chat", "connector")
+    cost = COST_EXTERNAL
+
+    def __init__(self, model: str = "fast-model", timeout_s: float = 120.0):
+        self.model = str(model or "fast-model")
+        self.timeout_s = float(timeout_s or 120)
+
+    def available(self, ctx):
+        if not codebuddy_exe().is_file():
+            return False, "codebuddy CLI 不存在"
+        c = dict(ctx or {})
+        if c.get("allow_workbuddy") is False:
+            return False, "调用方禁用 WorkBuddy"
+        return True, ""
+
+    def _call(self, prompt: str, extra=None) -> tuple:
+        if not codebuddy_exe().is_file():
+            return False, "codebuddy CLI 不存在"
+        cmd = [str(codebuddy_exe()), "-p", "--output-format", "json",
+               "--model", self.model] + list(extra or []) + [str(prompt or "")]
+        try:
+            p = subprocess.run(cmd, cwd=str(ROOT), capture_output=True,
+                               timeout=self.timeout_s)
+        except subprocess.TimeoutExpired:
+            return False, "codebuddy 超时 %.0fs" % self.timeout_s
+        except Exception as exc:  # noqa: BLE001
+            return False, "%s: %s" % (type(exc).__name__, str(exc)[:160])
+        text = _decode(p.stdout) + ("\n" + _decode(p.stderr) if p.stderr else "")
+        if "Authentication required" in text or "/login" in text:
+            return False, "WorkBuddy CLI 未登录：请先执行 codebuddy /login"
+        if p.returncode != 0:
+            return False, "codebuddy rc=%d：%s" % (p.returncode, text[:160])
+        return True, _extract_cli_answer(text)
+
+    def run(self, task, ctx=None, emit=None):
+        ok, out = self._call(task)
+        return BackendResult(ok, answer=out if ok else "", progress=ok,
+                             note=out if not ok else "workbuddy_chat 完成")
+
+    @staticmethod
+    def probe_login() -> tuple:
+        """诊断用：真跑一次最小调用，确认登录态。"""
+        return WorkBuddyChatBackend(timeout_s=40)._call("只回复 OK")
+
+
+class WorkBuddyToolsBackend(BackendPort):
+    """WorkBuddy 作为工具池：带 MCP 配置与工具白名单的非交互调用。"""
+    name = "workbuddy_tools"
+    kind = KIND_HYBRID
+    capabilities = ("tools", "connector", "skill")
+    cost = COST_EXTERNAL
+
+    def __init__(self, timeout_s: float = 180.0):
+        self.timeout_s = float(timeout_s or 180)
+
+    def available(self, ctx):
+        if not codebuddy_exe().is_file():
+            return False, "codebuddy CLI 不存在"
+        c = dict(ctx or {})
+        if c.get("allow_workbuddy") is False:
+            return False, "调用方禁用 WorkBuddy"
+        return True, ""
+
+    def run(self, task, ctx=None, emit=None):
+        c = dict(ctx or {})
+        extra = []
+        if c.get("mcp_config"):
+            extra += ["--mcp-config", str(c["mcp_config"])]
+        if c.get("allowed_tools"):
+            extra += ["--allowedTools", str(c["allowed_tools"])]
+        if c.get("permission_mode"):
+            extra += ["--permission-mode", str(c["permission_mode"])]
+        ok, out = WorkBuddyChatBackend(timeout_s=self.timeout_s)._call(task, extra)
+        return BackendResult(ok, answer=out if ok else "", progress=ok,
+                             note=out if not ok else "workbuddy_tools 完成")
+
+
+def build_registry(ctx: dict = None) -> BackendRegistry:
+    """构建唯一注册表。只注册，不做网络探测（探测留给 available/dispatch）。"""
+    r = BackendRegistry()
+    from .deepseek_web_backend import DeepSeekWebBackend, DEFAULT_WAIT_S
+    _wait = float((ctx or {}).get("web_wait_s") or DEFAULT_WAIT_S)
+    r.register(DryBackend())
+    r.register(ActionsBackend())
+    r.register(DeepSeekWebBackend(wait_s=_wait))
+    r.register(LocalBackend())
+    r.register(WorkBuddyChatBackend())
+    r.register(WorkBuddyToolsBackend())
+    r.register(DSHBackend())
+    r.register(RemoteBackend())
+    return r
