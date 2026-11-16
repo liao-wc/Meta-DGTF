@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.255"
+APP_VERSION = "2.11.256"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -19295,6 +19295,33 @@ class Handler(BaseHTTPRequestHandler):
                                    "stats": FeedbackStore(_root).stats()})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/mission":
+            # 自主循环：一条任务在 App 进程内自己往下走（plan→act→observe→decide）。
+            # 内核是纯状态机 dgtf_super_agent/src/autonomy_loop.py，可用仿真台批量验证。
+            try:
+                from dgtf_super_agent.src import autonomy_driver as _drv
+                _d = {}
+                try:
+                    _d = self._read_json() or {}
+                except Exception:  # noqa: BLE001
+                    _d = {}
+                _act = str(_d.get("action") or "").strip().lower()
+                if _act == "start":
+                    return self._json(_drv.start(
+                        str(_d.get("goal") or "").strip(),
+                        max_steps=int(_d.get("max_steps") or 3),
+                        dry_run=bool(_d.get("dry_run")),
+                        tick_s=float(_d.get("tick_s") or 5.0),
+                        step_timeout_s=float(_d.get("step_timeout_s") or 90.0)))
+                if _act == "pause":
+                    return self._json(_drv.pause())
+                if _act == "resume":
+                    return self._json(_drv.resume())
+                if _act == "stop":
+                    return self._json(_drv.stop())
+                return self._json(_drv.status(limit=int(_d.get("limit") or 20)))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/models":
             try:
                 _models = [{"id": "local", "label": "local（当前 8773 服务）"}]
@@ -21366,6 +21393,30 @@ class Handler(BaseHTTPRequestHandler):
         self._post_body = b""
         u = urlparse(self.path)
         p = u.path
+        if p == "/api/agent/mission":
+            # 自主循环写操作：start / pause / resume / stop（GET 侧只读状态）。
+            if not self._guard(mutate=True):
+                return
+            try:
+                from dgtf_super_agent.src import autonomy_driver as _drv
+                _d = self._read_json() or {}
+                _act = str(_d.get("action") or "").strip().lower()
+                if _act == "start":
+                    return self._json(_drv.start(
+                        str(_d.get("goal") or "").strip(),
+                        max_steps=int(_d.get("max_steps") or 3),
+                        dry_run=bool(_d.get("dry_run")),
+                        tick_s=float(_d.get("tick_s") or 5.0),
+                        step_timeout_s=float(_d.get("step_timeout_s") or 90.0)))
+                if _act == "pause":
+                    return self._json(_drv.pause())
+                if _act == "resume":
+                    return self._json(_drv.resume())
+                if _act == "stop":
+                    return self._json(_drv.stop())
+                return self._json({"ok": False, "error": "unknown action: " + _act}, 400)
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/approvals/decide":
             if not self._guard(mutate=True):
                 return

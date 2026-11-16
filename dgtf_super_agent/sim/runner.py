@@ -14,6 +14,7 @@ import time
 from pathlib import Path
 
 from .scenario import (build_answer_matrix, build_routing_matrix, run_case)
+from .scenarios_autonomy import build_loop_matrix, run_loop_case
 from .trace import Trace
 
 
@@ -90,6 +91,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Super Agent 仿真台")
     ap.add_argument("--selftest", action="store_true", help="小样本自检 + 确定性复跑")
     ap.add_argument("--matrix", action="store_true", help="跑完整矩阵")
+    ap.add_argument("--loop", action="store_true", help="只跑自主循环状态机矩阵")
     ap.add_argument("--seeds", default="1,2,3,4", help="逗号分隔的种子")
     ap.add_argument("--json-out", default="", help="报告输出路径")
     ap.add_argument("--limit", type=int, default=0, help="只跑前 N 条（调试用）")
@@ -111,6 +113,17 @@ def main(argv=None):
         report["rounds"].append(s2)
         report["determinism"] = _determinism(routing[:40] + answer, rounds=2)
         report["mutation"] = _mutation_check(routing)
+
+    if a.loop:
+        loop_cases = build_loop_matrix()
+        t0 = time.perf_counter()
+        res = [run_loop_case(c) for c in loop_cases]
+        bad = [r for r in res if not r["ok"]]
+        report["rounds"].append({"label": "L-loop", "total": len(res),
+                                 "passed": len(res) - len(bad), "failed": len(bad),
+                                 "ms": round((time.perf_counter() - t0) * 1000.0, 1),
+                                 "failures": [{"cid": r["cid"], "why": r["detail"]["why"]}
+                                              for r in bad][:10]})
 
     if a.matrix:
         cases = routing + answer

@@ -70,6 +70,72 @@ class TestSimHarness(unittest.TestCase):
         self.assertIs(llm_mod.OpenAICompatibleClient, orig_llm, "退出后 LLM 端口没还原")
 
 
+class TestAutonomyLoop(unittest.TestCase):
+    def test_loop_matrix_all_green(self):
+        from .scenarios_autonomy import build_loop_matrix, run_loop_case
+        bad = [c.cid for c in build_loop_matrix() if not run_loop_case(c)["ok"]]
+        self.assertEqual(bad, [], "自主循环矩阵有红：%s" % bad)
+
+    def _driver(self):
+        from dgtf_super_agent.src import autonomy_driver as drv
+        import tempfile
+        from pathlib import Path
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        base = Path(tmp.name)
+        return drv, base
+
+    def test_tick_reaches_budget(self):
+        from unittest import mock
+        from dgtf_super_agent.src import autonomy_driver as drv
+        from dgtf_super_agent.src import autonomy_loop as loop
+        drv_tmp, base = self._driver()
+        st = loop.new_state("tick 测试", max_steps=2)
+        st["status"] = loop.STATUS_RUNNING
+        with mock.patch.object(drv, "STATE_PATH", base / "latest.json"), \
+                mock.patch.object(drv, "EVENTS_PATH", base / "events.jsonl"):
+            drv.save_state(st)
+            drv._tick_once(drv.step_fake, lambda: True, now=1.0)
+            drv._tick_once(drv.step_fake, lambda: True, now=2.0)
+            out = drv.load_state()
+        self.assertEqual(out["status"], loop.STATUS_DONE)
+        self.assertEqual(out["stop_reason"], "budget_steps")
+        self.assertEqual(out["step"], 2)
+        self.assertEqual(len(out["history"]), 2)
+
+    def test_tick_waits_when_env_down(self):
+        from unittest import mock
+        from dgtf_super_agent.src import autonomy_driver as drv
+        from dgtf_super_agent.src import autonomy_loop as loop
+        drv_tmp, base = self._driver()
+        st = loop.new_state("env 测试", max_steps=2)
+        st["status"] = loop.STATUS_RUNNING
+        with mock.patch.object(drv, "STATE_PATH", base / "latest.json"), \
+                mock.patch.object(drv, "EVENTS_PATH", base / "events.jsonl"):
+            drv.save_state(st)
+            drv._tick_once(drv.step_fake, lambda: False, now=1.0)
+            out = drv.load_state()
+        self.assertEqual(out["status"], loop.STATUS_WAITING)
+        self.assertEqual(out["step"], 0, "环境不可用时不该消耗步数")
+
+    def test_stop_keeps_terminal_state(self):
+        from unittest import mock
+        from dgtf_super_agent.src import autonomy_driver as drv
+        from dgtf_super_agent.src import autonomy_loop as loop
+        drv_tmp, base = self._driver()
+        st = loop.new_state("stop 测试", max_steps=1)
+        st["status"] = loop.STATUS_DONE
+        st["stop_reason"] = "budget_steps"
+        with mock.patch.object(drv, "STATE_PATH", base / "latest.json"), \
+                mock.patch.object(drv, "EVENTS_PATH", base / "events.jsonl"):
+            drv.save_state(st)
+            r = drv.stop()
+            out = drv.load_state()
+        self.assertEqual(out["status"], loop.STATUS_DONE, "stop 不得把已完成改写成 blocked")
+        self.assertEqual(out["stop_reason"], "budget_steps")
+        self.assertEqual(r.get("note"), "already_terminal")
+
+
 if __name__ == "__main__":
     reset_sa_caches()
     unittest.main()

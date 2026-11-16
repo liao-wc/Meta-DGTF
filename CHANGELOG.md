@@ -1,3 +1,7 @@
+【App 2.11.256（2026-11-16，FEAT · 自主循环接入）】· 引擎 V2.4.1
+【主题】Super Agent 只有"单次自主运行"（一次任务跑完就停），没有跨步自我推进；App 也没有启停/观测入口。
+【修改】新增 `dgtf_super_agent/src/autonomy_loop.py`（纯状态机：预算/连续失败/连续无进展/环境不可用/目标达成，五种停止原因有限枚举）与 `autonomy_driver.py`（线程 + 持久化 + 流水）；App 增加 GET/POST `/api/agent/mission`（start/pause/resume/stop/status）；仿真台新增 11 条状态轨迹与 5 条驱动判据；版本 2.11.256。
+【验证】仿真台 10/10、循环矩阵 11/11；API 实测 dry-run 两步到 done、pause/resume/stop 正常；真实本地 mission 一步 done（零 API）；fast_gate 32/0；SA 原 172 条不变（仍 2 条既有 false-red）。
 【App 2.11.255（2026-11-16，PATCH · 按需拉起真能用）】· 引擎 V2.4.1
 【主题】2.11.252 关掉端口守护后，DSH 未运行时提交并不触发按需拉起：web base 为空 → 拼出相对 URL → urllib 抛 ValueError("unknown url type") → 被当成参数错返回 400，kick 一次都没走（实测 kicks=0，DSH 进程 0 个）。「按需拉起」名存实亡。
 【修改】`_dsh_current_prompt` 入口在非 dry-run 时先探 base，为空则 `_dsh_kick_autostart("submit_no_base")` 并按 dsh_unreachable 报错；`_dsh_classify_exc` 认 dsh_unreachable 关键词；版本 2.11.255。
