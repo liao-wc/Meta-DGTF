@@ -1,3 +1,7 @@
+【App 2.11.255（2026-11-16，PATCH · 按需拉起真能用）】· 引擎 V2.4.1
+【主题】2.11.252 关掉端口守护后，DSH 未运行时提交并不触发按需拉起：web base 为空 → 拼出相对 URL → urllib 抛 ValueError("unknown url type") → 被当成参数错返回 400，kick 一次都没走（实测 kicks=0，DSH 进程 0 个）。「按需拉起」名存实亡。
+【修改】`_dsh_current_prompt` 入口在非 dry-run 时先探 base，为空则 `_dsh_kick_autostart("submit_no_base")` 并按 dsh_unreachable 报错；`_dsh_classify_exc` 认 dsh_unreachable 关键词；版本 2.11.255。
+【验证】py_compile 通过；非 dry-run 提交实测返回 dsh_unreachable + autostart.kicked=true，DSH 随后被拉起；dry-run 行为不变；fast_gate 32/0；app_version_check 通过。
 【App 2.11.254（2026-11-16，PATCH · 守护随 App 常开）】· 引擎 V2.4.1
 【主题】2.11.252 把 DSH 改成按需后，DSH 守护仍按间隔到点派发；DSH 没在跑时每轮必失败并写 error —— 守护名义上开着，实际空转。
 【修改】守护循环检测到 DSH 不在（session/list 失败）时，先 _dsh_kick_autostart("guard_due") 按需拉起，最多等 30s 再派发；仍失败沿用原逻辑记 last_error。enabled 与 43200s 间隔均不改，守护继续随 App 在线常开；版本 2.11.254。

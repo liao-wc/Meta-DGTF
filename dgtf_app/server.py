@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.254"
+APP_VERSION = "2.11.255"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -3620,7 +3620,8 @@ def _dsh_classify_exc(exc):
     if ("winerror 10061" in low or "connection refused" in low
             or "urlerror" in low or "timed out" in low
             or "name or service not known" in low
-            or "unknown url type" in low):
+            or "unknown url type" in low
+            or "dsh_unreachable" in low):
         return "dsh_unreachable", True
     if "当前会话 id 为空" in s or "没有可用会话" in s:
         return "dsh_no_session", True
@@ -3704,6 +3705,21 @@ def _dsh_current_prompt(task: str, dry_run: bool = False, mode: str = "auto",
     task = str(task or "").strip()
     if not task:
         raise ValueError("task 不能为空")
+    # ★ 2026-11-16（2.11.255）：DSH 没起来时 web base 为空，后续拼出的是相对 URL，
+    #   urllib 抛 ValueError("unknown url type: '/api/session/prompt'") —— 既不像「不可达」，
+    #   也走不到 kick，用户只看到一句怪错误、DSH 也不会被拉起。这里显式按「不可达 + 按需拉起」处理。
+    try:
+        if not dry_run and not _dsh_current_web_base():
+            try:
+                _dsh_kick_autostart("submit_no_base")
+            except Exception:  # noqa: BLE001
+                pass
+            raise RuntimeError(
+                "dsh_unreachable: DSH 未运行（Web 端口解析为空），已按需拉起；请稍后重试提交")
+    except RuntimeError:
+        raise
+    except Exception:  # noqa: BLE001
+        pass
     _mode_raw = str(mode or "").strip()
     _requested_mode = _mode_raw or "auto"
     _auto_busy = False
