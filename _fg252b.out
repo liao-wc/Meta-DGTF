@@ -1,0 +1,61 @@
+ENGINE D:\Meta-DGTF-道生三阶模型\dgtf_engine\dgtf_v2\engine\Meta-DGTF-V2.4.1.py  (V2.4.1, source=glob)
+PASS file_integrity_fresh
+PASS facet
+PASS input_sanity
+PASS engine_discovery
+PASS engine_alignment
+PASS self_feedback
+PASS vision
+PASS api_policy
+PASS agent_bridge
+PASS compile_app
+PASS agent_repair
+PASS agent_worker
+FAIL readme_numbers
+0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.264, 0.264, 0.264, 0.316, 0.37]}, "all": {"n": 62, "mean": 0.573, "min": 0.5, "max": 0.75, "values": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75]}}, "pv_path": "docs/probe_variance_20261030.json"}
+mismatch: ["fast_gate 表格 31/32 -> 26/32"]
+
+PASS llm_credentials
+PASS stability_guard
+PASS agent_daemon
+PASS outputs_consistency
+PASS v2_online_contract
+PASS v2_quality_consistency
+PASS flag_alignment
+PASS compile
+PASS evidence_naming
+PASS structural_diversity
+FAIL snapshot_numbers
+ engine_version: V2.4.1
+PASS readme_current_version: V2.4.1
+PASS changelog_top_version: V2.4.1
+PASS config_header_version: V2.4.1
+FAIL app_version_in_snapshot: 2.11.252
+PASS readme_engine_path: V2.4.1
+PASS readme_snapshot_ref: 项目状态快照_20261116.md
+PASS readme_release_notes_latest: docs/releases/V2.4.1.md
+PASS matrix_current_version: V2.4.1
+FAIL matrix_app_version: 2.11.252
+PASS overview_current_version: V2.4.1
+FAIL overview_app_version: 2.11.252
+PASS app_readme_engine_version: V2.4.1
+PASS app_readme_release_notes: docs/releases/V2.4.1.md
+PASS project_map_engine_version: V2.4.1
+PASS project_layout_engine_version: V2.4.1
+PASS no_historical_authority: known_boundaries 不作权威
+PASS docs_readme_current_snapshot: 项目状态快照_20261116.md
+PASS known_boundaries_marked_historical: historical
+checks=23 fail=3
+
+PASS evidence_health
+PASS engine_header_clean
+PASS plan_pipeline_contract
+PASS release_process_selftest
+PASS dynamic_matrix
+PASS config_keys
+PASS audit70
+PASS acceptance_semantics
+RETRY FAIL readme_numbers
+RETRY FAIL snapshot_numbers
+
+FAST GATE PASS 30 / FAIL 2

@@ -1,15 +1,15 @@
 {
  "ok": true,
  "request": {
-  "id": "dshq-f1fb7f7a051f",
-  "task": "请并行处理：在当前工作区创建文件 team_full_access_probe_1794790270.txt，内容为 team-full-access-ok；确认写入成功后回答：团队生产验收通过。不要只检查，必须实际写入。",
+  "id": "dshq-11e9c28421d0",
+  "task": "请分别从架构、测试、发布三个角度回答，每个角度各给一句不同结论，然后统一输出。不要只说一个角度。",
   "status": "submitting",
-  "created": 1794790270.3842082,
+  "created": 1794790615.8418205,
   "priority": 5,
   "sessions": [
    "all"
   ],
-  "started_at": 1794790270.4660676,
+  "started_at": 1794790617.7411635,
   "plan": {
    "schema": "meta_dgtf.super_agent.orchestration.v1",
    "steps": [
@@ -23,22 +23,22 @@
    "step_index": 5,
    "children": [
     {
-     "name": "子410",
-     "session_id": "session-2ca764fd-8843-40f1-9f98-fb197668f5aa"
+     "name": "子413",
+     "session_id": "session-cf9c9c2e-904c-4d0f-aa16-e639b1e11eff"
     },
     {
-     "name": "子411",
-     "session_id": "session-350bfc2c-21e8-4316-bc12-8c28247dfe7b"
+     "name": "子414",
+     "session_id": "session-c7a20b33-6d11-48ac-a173-e212825a174f"
     },
     {
-     "name": "子412",
-     "session_id": "session-94a8eb3e-170e-4bd5-87a2-3da80fee8028"
+     "name": "子415",
+     "session_id": "session-2c4dec54-7029-43d3-ad11-c729eb266df7"
     }
    ],
    "parallel": true
   }
  },
- "run_id": "closed-20261116_085648-ea696449",
+ "run_id": "closed-20261116_090846-d1f8f7f8",
  "plan": {
   "schema": "meta_dgtf.super_agent.orchestration.v1",
   "steps": [
@@ -52,55 +52,55 @@
   "step_index": 5,
   "children": [
    {
-    "name": "子410",
-    "session_id": "session-2ca764fd-8843-40f1-9f98-fb197668f5aa"
+    "name": "子413",
+    "session_id": "session-cf9c9c2e-904c-4d0f-aa16-e639b1e11eff"
    },
    {
-    "name": "子411",
-    "session_id": "session-350bfc2c-21e8-4316-bc12-8c28247dfe7b"
+    "name": "子414",
+    "session_id": "session-c7a20b33-6d11-48ac-a173-e212825a174f"
    },
    {
-    "name": "子412",
-    "session_id": "session-94a8eb3e-170e-4bd5-87a2-3da80fee8028"
+    "name": "子415",
+    "session_id": "session-2c4dec54-7029-43d3-ad11-c729eb266df7"
    }
   ],
   "parallel": true
  },
- "answer": "Super Agent 统一输出：\n文件已实际写入并完成回读校验：\n\n- 路径：`D:\\Meta-DGTF-道生三阶模型\\team_full_access_probe_1794790270.txt`\n- 内容：`team-full-access-ok`（19 字节，无换行）\n- 校验：回读内容与目标完全一致，磁盘复核文件存在、大小与哈希一致\n\n团队生产验收通过。",
+ "answer": "【角度覆盖】架构 | 测试 | 发布\n\nSuper Agent 统一输出：\n“未发现”**\n\n| 测试层 | 结果 | 证据时间 | 依据 |\n|---|---|---|---|\n| 三处缺口 | 33/34 | 11-15 19:59 | [v2_tests_latest.json](docs/v\n\n【架构角度】\n**口径说明**：你这条消息前一句要求“架构/测试/发布三角度”，最后一句又限定“本轮只负责架构”。我按最后一句执行：**本轮只交架构结论与依据**；测试、发布两句不代写，留到对应轮次或汇总时再拼。\n\n## 架构结论（一句）\n\n> **设计态是三平面，运行态是“执行面骨架 + 知识面双写 + 控制面影子”：按单机单用户交付够用，按服务化/多人协作不成立。**\n\n## 依据\n\n**1. 三平面是设计边界，不是运行时边界。**\n`dgtf_v2` 确有 132 个非测试模块，四层组装器也真的在生产引擎里被调用：[Meta-DGTF-V2.4.1.py:25342](dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py#L25342) 的 `assemble_closure`、[25360](dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py#L25360) 的 `assemble_answer_set`、[25372](dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py#L25372) 的 `assemble_both_package`。\n但控制面没有接管：`Scheduler` 只出现在 [shadow.py:19](dgtf_engine/dgtf_v2/shadow.py#L19)、orchestrator 和测试里，生产引擎实际走 [21369](dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py#L21369) 的 `LayerScheduler`（`layer_state_machine`）+ [20451](dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py#L20451) 的 `mode_fusion`，Scheduler v2 经 [26900](dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py#L26900) 的 `V2Shadow` 以影子方式接入；知识面经 [25810](dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py#L25810) 的 `UnifiedMemory` 接入，是双写路线，不是唯一事实源。\n项目自己在 [dgtf_v2/README.md](dgtf_engine/dgtf_v2/README.md) 写的是“Phase 1 影子（只记录建议，不改执行）”。所以这是**受控偏移，不是未接线**；但“三平面”只能当设计口径讲，不能当运行口径讲。\n\n**2. 单体是实测的。**\n生产引擎 35,623 行 / 1.81 MB / 21 个类 / 756 个函数定义，118 条 `dgtf_v2` import 拉进 69 个模块；宿主 [server.py](dgtf_app/server.py) 25,194 行 / 1.16 MB / 331 个 `/api` 路径 / 单进程 `ThreadingHTTPServer`。\nApp 与引擎唯一的硬边界是 subprocess CLI（[engine_runner.py:946](dgtf_app/engine_runner.py#L946)）——**进程边界成立，模块边界没有成立**。\n\n**3. 版本即文件，部署=落盘。**\n`engine/` 下 133 个整文件、\n\n【发布角度】\n## 发布角度（本轮唯一输出）\n\n**结论：NO-GO —— 本轮不执行任何发布动作，只保留“内部候选快照”；按现行策略与当前证据，2.11.250 既不该发、也发不出去。**\n\n依据（四条，均可在仓库内复核）：\n\n1. **发布渠道本身已关闭，不再是待判事项。** [RELEASE_POLICY.md](docs/RELEASE_POLICY.md) 明确：自 App 2.4.1 起仓库私有、App 不再发版、更新检查默认关闭（[update_config.json](docs/update_config.json) 的 `manifest_url` 为空串），未来如需公开只走 engine-only Release。因此 2.11.248–250 属于内部迭代，出现“App 发布”动作本身就是越界。\n\n2. **放行判据被写死为“否”，且今日改动与它反向。** [release_readiness.py](scripts/release_readiness.py):108-110 无条件追加三条 blocker，导致 [release_readiness_latest.json](docs/release_readiness_latest.json) 与 [release_admission_decision_latest.json](docs/release_admission_decision_latest.json) 的 `release_allowed` 恒为 `false`（后者停留在 2026-11-08，此后未再更新）。而 2.11.250 的改动（[app-V2.11.250.md](docs/releases/app-V2.11.250.md)）正是移除 CADF 人工盲评入口——与 blocker `no external human blind review on record` 方向相反：门禁是被删掉，不是被满足。\n\n3. **绿色的门禁记录只覆盖旧版本。** [release_process_latest.json](docs/release_process_latest.json) 记 `2026-11-16T02:02:46`、`app_version=2.11.247`、**31 PASS / 0 FAIL / 3 N/A**（3 条 N/A 为 pre-tag 未打标签），但 [server.py](dgtf_app/server.py) 现在是 `APP_VERSION = \"2.11.250\"`，而 2.11.249 / 2.11.250 的提交时间为 08:05 / 08:16——比这份绿晚约 6 小时。**2.11.250 没有任何发布流程门禁记录。**\n\n4. **发布件当前不可复现。** 最新 tag 仍是 `app-V2.11.247`，248/249/250 三个版本零标签；工作树有 13 个已跟踪证据文件处于 `M`、31 个未跟踪件（含 [human_signoff_pending 请求](docs/human_signoff_pending/run_20261116_084102_18088_43df5ea0.json)）；今日 08:28 完成历史重写并 force push（`9bafbb95`），实测 496 个 tag 中 **145 个指向已不在 main 历史上的提交**（V0.x 开源期与 `engine-v1.30.4`）。tag→提交的可追溯链已断，发布件无法从仓库原样",
  "sources": [
   {
-   "session": "子410",
-   "session_id": "session-2ca764fd-8843-40f1-9f98-fb197668f5aa",
-   "answer": "写入与回读校验都已完成：\n\n- 实际写入：`D:\\Meta-DGTF-道生三阶模型\\team_full_access_probe_1794790270.txt`（操作为 create，即新建文件）\n- 回读内容：`team-full-access-ok`（完全一致，共 1 行）\n- 回读路径与目标路径完全一致，说明文件确实写入了当前工作区\n\n文件：[team_full_access_probe_1794790270.txt](D:\\Meta-DGTF-道生三阶模型\\team_full_access_probe_1794790270.txt)\n\n团队生产验收通过。"
+   "session": "子415",
+   "session_id": "session-2c4dec54-7029-43d3-ad11-c729eb266df7",
+   "answer": "## 发布角度（本轮唯一输出）\n\n**结论：NO-GO —— 本轮不执行任何发布动作，只保留“内部候选快照”；按现行策略与当前证据，2.11.250 既不该发、也发不出去。**\n\n依据（四条，均可在仓库内复核）：\n\n1. **发布渠道本身已关闭，不再是待判事项。** [RELEASE_POLICY.md](docs/RELEASE_POLICY.md) 明确：自 App 2.4.1 起仓库私有、App 不再发版、更新检查默认关闭（[update_config.json](docs/update_config.json) 的 `manifest_url` 为空串），未来如需公开只走 engine-only Release。因此 2.11.248–250 属于内部迭代，出现“App 发布”动作本身就是越界。\n\n2. **放行判据被写死为“否”，且今日改动与它反向。** [release_readiness.py](scripts/release_readiness.py):108-110 无条件追加三条 blocker，导致 [release_readiness_latest.json](docs/release_readiness_latest.json) 与 [release_admission_decision_latest.json](docs/release_admission_decision_latest.json) 的 `release_allowed` 恒为 `false`（后者停留在 2026-11-08，此后未再更新）。而 2.11.250 的改动（[app-V2.11.250.md](docs/releases/app-V2.11.250.md)）正是移除 CADF 人工盲评入口——与 blocker `no external human blind review on record` 方向相反：门禁是被删掉，不是被满足。\n\n3. **绿色的门禁记录只覆盖旧版本。** [release_process_latest.json](docs/release_process_latest.json) 记 `2026-11-16T02:02:46`、`app_version=2.11.247`、**31 PASS / 0 FAIL / 3 N/A**（3 条 N/A 为 pre-tag 未打标签），但 [server.py](dgtf_app/server.py) 现在是 `APP_VERSION = \"2.11.250\"`，而 2.11.249 / 2.11.250 的提交时间为 08:05 / 08:16——比这份绿晚约 6 小时。**2.11.250 没有任何发布流程门禁记录。**\n\n4. **发布件当前不可复现。** 最新 tag 仍是 `app-V2.11.247`，248/249/250 三个版本零标签；工作树有 13 个已跟踪证据文件处于 `M`、31 个未跟踪件（含 [human_signoff_pending 请求](docs/human_signoff_pending/run_20261116_084102_18088_43df5ea0.json)）；今日 08:28 完成历史重写并 force push（`9bafbb95`），实测 496 个 tag 中 **145 个指向已不在 main 历史上的提交**（V0.x 开源期与 `engine-v1.30.4`）。tag→提交的可追溯链已断，发布件无法从仓库原样重建。\n\n解除条件（发布角度，缺一不可）：\n\n- 用 2.11.250 重跑 `release_process_check` 并落盘新的 `release_process_latest.json`，同时补 2.11.248–250 的 tag 或显式“不发”豁免；\n- 提交 13 个证据文件、处置 31 个未跟踪件，让绿色证据进入可复现的提交；\n- 对 readiness 的三条无条件 blocker 做显式决策（满足或书面豁免），否则 `release_allowed` 永远是 `false`，该记录不具备判别力。\n\n注：你前后要求不一致（先说三角度各一句、后限定只出发布角度），按最后一条执行——架构与测试两个角度本轮不外发。"
   },
   {
-   "session": "子411",
-   "session_id": "session-350bfc2c-21e8-4316-bc12-8c28247dfe7b",
-   "answer": "写入已完成，并经过两路核验（工具回读 + PowerShell 独立读取磁盘），两次读取的内容完全一致。\n\n| 项目 | 结果 |\n|---|---|\n| 文件 | [team_full_access_probe_1794790270.txt](team_full_access_probe_1794790270.txt) |\n| 绝对路径 | `D:\\Meta-DGTF-道生三阶模型\\team_full_access_probe_1794790270.txt` |\n| 内容 | `team-full-access-ok`（无换行，19 字节） |\n| SHA-256 | `EF348C1BE05AD522AE55B5BD5AB5E20F486C2FEE5ADFB3710EC731D747C5C0DF` |\n| 写入时间 | 2026-11-16 08:54:56 |\n\n说明：本次为单文件写入加回读，两步有先后依赖（必须先写入，才能校验），因此按顺序执行；它与并行执行在结果上等价，不影响验收结论。\n\n**团队生产验收通过。**"
+   "session": "子414",
+   "session_id": "session-c7a20b33-6d11-48ac-a173-e212825a174f",
+   "answer": "按本轮约束：以下只输出**测试角度**的一句结论与依据；架构、发布两句留给对应轮次，这里不展开。\n\n**结论（测试角度）：有条件通过**——门禁与回归证据全绿、未发现回归，但 2.11.250 的行为改动没有对应断言、App 回归套件没在这个版本上重跑、8 条服务/端到端用例本轮未执行、另有 1 项质量门是用户豁免的 N/A，所以这是“未发现回归”级别的通过，不是“覆盖完备”级别的通过（置信度：中高）。\n\n---\n\n**依据一：绿的部分真实且可复现**\n\n| 测试层 | 结果 | 证据时间 | 依据 |\n|---|---|---|---|\n| 冒烟/契约 32 项 | 32 PASS / 0 FAIL（引擎 V2.4.1） | 11-16 08:29 | [fast_gate_latest.json](docs/fast_gate_latest.json) |\n| 引擎单测 | 79 文件 / 1248 断言 / 0 失败 | 11-15 19:58 | [v2_tests_latest.json](docs/v2_tests_latest.json) |\n| App 自测 | 495 PASS / 0 FAIL | 11-15 19:52 | [app_selftest_latest.json](docs/app_selftest_latest.json) |\n| 一键验收 | 23 PASS / 8 SKIP / 0 FAIL | 11-15 19:59 | [acceptance_latest.json](docs/acceptance_latest.json) |\n| 四层探针 | 64/64 PASS（V2.4.1） | 11-16 02:03 | [release_process_latest.json](docs/release_process_latest.json) |\n| 保真/一致性门 | 395 PASS / 0 FAIL | 11-15 12:33 | [fidelity_gate_latest.json](docs/fidelity_gate_latest.json) |\n| 完整性/巡检 | 6/6 哈希一致；fails=[] | 11-16 08:44 / 08:39 | [file_integrity_latest.json](docs/file_integrity_latest.json)、[system_audit_latest.json](docs/system_audit_latest.json) |\n\n**依据二：三处缺口把“通过”降为“有条件”**\n\n1. **时效缺口。** App 自测 495/0 跑在 11-15 19:52，而 `server.py` 在 08:05（2.11.249）、08:16（2.11.250）两次改动，这之后没有任何 App 自测证据；最后一次 `fast_gate` 在 08:29，4 分钟后 ee0e047b 又把 17 个代码文件（含 `index.html`、`tests_patch_release.py`、多个 eval 脚本）入仓，此后无新门禁证据。也就是说，当前树的全绿是“由 08:29 那次间接推断”，不是“对当前树直接实测”。引擎侧不受影响（V2.4.1 自 19:15 冻结后无实质改动）。\n2. **覆盖缺口。** 2.11.250 删掉了 `cadf_votes` 这条人工确认项（[server.py:8133–8145](dgtf_app/server.py#L8133-L8145)），但 [fast_gate.py](fast_gate.py) 与 [selftest.py](dgtf_app/selftest.py) 里 `human_confirm`/`cadf` grep 命中为 0——该改动只被 `py_compile` 覆盖；仓库里那条 UI 检查也不在本轮 31 步验收内。验收 8 条 SKIP 中，`e2e_app_local`、`fused_full_chain`、`auto_mode_local` 等 7 条是 `--skip-service` 显式跳过（`app_selftest` 已单独补跑），`fx_anchor_replay` 则因历史包缺失跳过——端到端链路本轮实际没测。\n3. **判据强度缺口。** 门禁绿证明的是“内部一致、没有坏”，不是“答案质量已验证”：395/395 的保真门自身记录 `external_review: pending (no scores.csv)`、`speculative: 5`；`dsh_loop` B 的 G5 质量门以用户豁免记 N/A（[dsh_loop_b_waiver.json](docs/dsh_loop_b_waiver.json)），而它正是“quality=verified”的唯一自动判据。此外 `fast_gate` 对失败项会自动重试一次（[fast_gate.py:395–411](fast_gate.py#L395-L411)），但重试结果不写入证据字段，偶发红可被“绿”掩盖。\n\n**补证最小集与翻转条件**\n\n- 在 2.11.250 当前树上重跑 `app_selftest`（495）与 `acceptance --with-service`，把 8 条 SKIP 转成 PASS 或带原因 SKIP；\n- 补一条 `human_confirmations` 断言（项数、无 `cadf_votes`、API 返回一致），挂进 fast_gate 或 selftest；\n- 把 fast_gate 的重试次数/重试通过项写进证据字段，避免“重试遮红”。\n- **翻转条件**：以上重跑全绿 → 测试侧改判“无条件通过”；任一失败 → 改判阻断。\n\n需要的话，我可以现在就在 2.11.250 树上重跑这两项，并把结果补进证据链。"
   },
   {
-   "session": "子412",
-   "session_id": "session-94a8eb3e-170e-4bd5-87a2-3da80fee8028",
-   "answer": "文件已实际写入，并已通过独立核验。\n\n**操作与验证**\n- 写入路径：[team_full_access_probe_1794790270.txt](team_full_access_probe_1794790270.txt)（`D:\\Meta-DGTF-道生三阶模型\\team_full_access_probe_1794790270.txt`）\n- 写入内容：`team-full-access-ok`（19 字节，无换行）\n- 回读校验：内容逐字符一致（`-ceq` 精确匹配 = True）\n- 磁盘复核：文件存在，Length = 19，LastWriteTime = 2026-11-16T08:55:27，SHA256 = `EF348C1B…C0DF`\n- 执行环境：DSH 文件策略为 danger-full-access，未触发任何沙箱拒绝\n\n注：写入时返回 `operation: update`，说明该文件此前已存在，本次为覆盖写入并已确认最终内容正确。\n\n**团队生产验收通过**"
+   "session": "子413",
+   "session_id": "session-cf9c9c2e-904c-4d0f-aa16-e639b1e11eff",
+   "answer": "**口径说明**：你这条消息前一句要求“架构/测试/发布三角度”，最后一句又限定“本轮只负责架构”。我按最后一句执行：**本轮只交架构结论与依据**；测试、发布两句不代写，留到对应轮次或汇总时再拼。\n\n## 架构结论（一句）\n\n> **设计态是三平面，运行态是“执行面骨架 + 知识面双写 + 控制面影子”：按单机单用户交付够用，按服务化/多人协作不成立。**\n\n## 依据\n\n**1. 三平面是设计边界，不是运行时边界。**\n`dgtf_v2` 确有 132 个非测试模块，四层组装器也真的在生产引擎里被调用：[Meta-DGTF-V2.4.1.py:25342](dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py#L25342) 的 `assemble_closure`、[25360](dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py#L25360) 的 `assemble_answer_set`、[25372](dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py#L25372) 的 `assemble_both_package`。\n但控制面没有接管：`Scheduler` 只出现在 [shadow.py:19](dgtf_engine/dgtf_v2/shadow.py#L19)、orchestrator 和测试里，生产引擎实际走 [21369](dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py#L21369) 的 `LayerScheduler`（`layer_state_machine`）+ [20451](dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py#L20451) 的 `mode_fusion`，Scheduler v2 经 [26900](dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py#L26900) 的 `V2Shadow` 以影子方式接入；知识面经 [25810](dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py#L25810) 的 `UnifiedMemory` 接入，是双写路线，不是唯一事实源。\n项目自己在 [dgtf_v2/README.md](dgtf_engine/dgtf_v2/README.md) 写的是“Phase 1 影子（只记录建议，不改执行）”。所以这是**受控偏移，不是未接线**；但“三平面”只能当设计口径讲，不能当运行口径讲。\n\n**2. 单体是实测的。**\n生产引擎 35,623 行 / 1.81 MB / 21 个类 / 756 个函数定义，118 条 `dgtf_v2` import 拉进 69 个模块；宿主 [server.py](dgtf_app/server.py) 25,194 行 / 1.16 MB / 331 个 `/api` 路径 / 单进程 `ThreadingHTTPServer`。\nApp 与引擎唯一的硬边界是 subprocess CLI（[engine_runner.py:946](dgtf_app/engine_runner.py#L946)）——**进程边界成立，模块边界没有成立**。\n\n**3. 版本即文件，部署=落盘。**\n`engine/` 下 133 个整文件、217.3 MB；`.git` 约 638 MB。生产入口由 [find_engine():83–101](dgtf_app/engine_runner.py#L83-L101) 按文件名 semver 取最大，更高版本文件落盘即成为生产入口（`DGTF_APP_ENGINE` 可覆盖）。\n可复现、可回滚是真的；代价是每次补丁新增一份 1.8 MB 全量副本，架构演进由文件系统而不是构建产物决定。\n\n**4. 边界靠约定，不靠结构。**\nCI 只做 `py_compile`、版本/完整性/secret 扫描、`fast_gate`、V2 判据、仓库分类（[ci.yml:37](.github/workflows/ci.yml#L37)）。根目录到二级目录没有 `pyproject.toml` / `ruff` / `mypy` / `import-linter`；[fast_gate.py:257–352](fast_gate.py#L257-L352) 的 30+ 项检查都是行为/契约/数字一致性，**没有依赖方向检查**。\n\n**5. 架构文档落后于生产。**\n唯一整体架构图仍是 V1.25.0（`元DGTF-V1.25.0.py`，28,327 行）的静态快照（[docs/架构图/README.md](docs/架构图/README.md)）；V2 只有一张三平面示意（[.mmd](docs/架构图/Meta-DGTF-道生三阶模型-V2-三平面架构.mmd)）。生产已是 V2.4.1 / 35,623 行。\n结果：架构的单一事实源在代码和门禁脚本里，不在文档里。\n\n## 适用边界\n\n- **够用**：单机、单用户、本地，目标是可复现实验/可审计产物——单体 + 影子控制面是合理取舍，架构不拖后腿。\n- **不够**：多用户、服务化、团队协作、对外承诺——331 个入口的单文件宿主、133 份引擎副本、无静态边界，会先于功能成为硬约束。\n\n## 汇总用句（架构行）\n\n> **架构：可交付、可审计、可回滚，但只能按单机单用户交付；“三平面已接管/可服务化”不成立。**"
   }
  ],
  "unified": {
-  "unified_answer": "Super Agent 统一输出：\n文件已实际写入并完成回读校验：\n\n- 路径：`D:\\Meta-DGTF-道生三阶模型\\team_full_access_probe_1794790270.txt`\n- 内容：`team-full-access-ok`（19 字节，无换行）\n- 校验：回读内容与目标完全一致，磁盘复核文件存在、大小与哈希一致\n\n团队生产验收通过。",
+  "unified_answer": "Super Agent 统一输出：\n“未发现”**\n\n| 测试层 | 结果 | 证据时间 | 依据 |\n|---|---|---|---|\n| 三处缺口 | 33/34 | 11-15 19:59 | [v2_tests_latest.json](docs/v",
   "sources": [
    {
-    "session": "子410",
-    "session_id": "session-2ca764fd-8843-40f1-9f98-fb197668f5aa",
-    "answer": "写入与回读校验都已完成：\n\n- 实际写入：`D:\\Meta-DGTF-道生三阶模型\\team_full_access_probe_1794790270.txt`（操作为 create，即新建文件）\n- 回读内容：`team-full-access-ok`（完全一致，共 1 行）\n- 回读路径与目标路径完全一致，说明文件确实写入了当前工作区\n\n文件：[team_full_access_probe_1794790270.txt](D:\\Meta-DGTF-道生三阶模型\\team_full_access_probe_1794790270.txt)\n\n团队生产验收通过。"
+    "session": "子415",
+    "session_id": "session-2c4dec54-7029-43d3-ad11-c729eb266df7",
+    "answer": "## 发布角度（本轮唯一输出）\n\n**结论：NO-GO —— 本轮不执行任何发布动作，只保留“内部候选快照”；按现行策略与当前证据，2.11.250 既不该发、也发不出去。**\n\n依据（四条，均可在仓库内复核）：\n\n1. **发布渠道本身已关闭，不再是待判事项。** [RELEASE_POLICY.md](docs/RELEASE_POLICY.md) 明确：自 App 2.4.1 起仓库私有、App 不再发版、更新检查默认关闭（[update_config.json](docs/update_config.json) 的 `manifest_url` 为空串），未来如需公开只走 engine-only Release。因此 2.11.248–250 属于内部迭代，出现“App 发布”动作本身就是越界。\n\n2. **放行判据被写死为“否”，且今日改动与它反向。** [release_readiness.py](scripts/release_readiness.py):108-110 无条件追加三条 blocker，导致 [release_readiness_latest.json](docs/release_readiness_latest.json) 与 [release_admission_decision_latest.json](docs/release_admission_decision_latest.json) 的 `release_allowed` 恒为 `false`（后者停留在 2026-11-08，此后未再更新）。而 2.11.250 的改动（[app-V2.11.250.md](docs/releases/app-V2.11.250.md)）正是移除 CADF 人工盲评入口——与 blocker `no external human blind review on record` 方向相反：门禁是被删掉，不是被满足。\n\n3. **绿色的门禁记录只覆盖旧版本。** [release_process_latest.json](docs/release_process_latest.json) 记 `2026-11-16T02:02:46`、`app_version=2.11.247`、**31 PASS / 0 FAIL / 3 N/A**（3 条 N/A 为 pre-tag 未打标签），但 [server.py](dgtf_app/server.py) 现在是 `APP_VERSION = \"2.11.250\"`，而 2.11.249 / 2.11.250 的提交时间为 08:05 / 08:16——比这份绿晚约 6 小时。**2.11.250 没有任何发布流程门禁记录。**\n\n4. **发布件当前不可复现。** 最新 tag 仍是 `app-V2.11.247`，248/249/250 三个版本零标签；工作树有 13 个已跟踪证据文件处于 `M`、31 个未跟踪件（含 [human_signoff_pending 请求](docs/human_signoff_pending/run_20261116_084102_18088_43df5ea0.json)）；今日 08:28 完成历史重写并 force push（`9bafbb95`），实测 496 个 tag 中 **145 个指向已不在 main 历史上的提交**（V0.x 开源期与 `engine-v1.30.4`）。tag→提交的可追溯链已断，发布件无法从仓库原样重建。\n\n解除条件（发布角度，缺一不可）：\n\n- 用 2.11.250 重跑 `release_process_check` 并落盘新的 `release_process_latest.json`，同时补 2.11.248–250 的 tag 或显式“不发”豁免；\n- 提交 13 个证据文件、处置 31 个未跟踪件，让绿色证据进入可复现的提交；\n- 对 readiness 的三条无条件 blocker 做显式决策（满足或书面豁免），否则 `release_allowed` 永远是 `false`，该记录不具备判别力。\n\n注：你前后要求不一致（先说三角度各一句、后限定只出发布角度），按最后一条执行——架构与测试两个角度本轮不外发。"
    },
    {
-    "session": "子411",
-    "session_id": "session-350bfc2c-21e8-4316-bc12-8c28247dfe7b",
-    "answer": "写入已完成，并经过两路核验（工具回读 + PowerShell 独立读取磁盘），两次读取的内容完全一致。\n\n| 项目 | 结果 |\n|---|---|\n| 文件 | [team_full_access_probe_1794790270.txt](team_full_access_probe_1794790270.txt) |\n| 绝对路径 | `D:\\Meta-DGTF-道生三阶模型\\team_full_access_probe_1794790270.txt` |\n| 内容 | `team-full-access-ok`（无换行，19 字节） |\n| SHA-256 | `EF348C1BE05AD522AE55B5BD5AB5E20F486C2FEE5ADFB3710EC731D747C5C0DF` |\n| 写入时间 | 2026-11-16 08:54:56 |\n\n说明：本次为单文件写入加回读，两步有先后依赖（必须先写入，才能校验），因此按顺序执行；它与并行执行在结果上等价，不影响验收结论。\n\n**团队生产验收通过。**"
+    "session": "子414",
+    "session_id": "session-c7a20b33-6d11-48ac-a173-e212825a174f",
+    "answer": "按本轮约束：以下只输出**测试角度**的一句结论与依据；架构、发布两句留给对应轮次，这里不展开。\n\n**结论（测试角度）：有条件通过**——门禁与回归证据全绿、未发现回归，但 2.11.250 的行为改动没有对应断言、App 回归套件没在这个版本上重跑、8 条服务/端到端用例本轮未执行、另有 1 项质量门是用户豁免的 N/A，所以这是“未发现回归”级别的通过，不是“覆盖完备”级别的通过（置信度：中高）。\n\n---\n\n**依据一：绿的部分真实且可复现**\n\n| 测试层 | 结果 | 证据时间 | 依据 |\n|---|---|---|---|\n| 冒烟/契约 32 项 | 32 PASS / 0 FAIL（引擎 V2.4.1） | 11-16 08:29 | [fast_gate_latest.json](docs/fast_gate_latest.json) |\n| 引擎单测 | 79 文件 / 1248 断言 / 0 失败 | 11-15 19:58 | [v2_tests_latest.json](docs/v2_tests_latest.json) |\n| App 自测 | 495 PASS / 0 FAIL | 11-15 19:52 | [app_selftest_latest.json](docs/app_selftest_latest.json) |\n| 一键验收 | 23 PASS / 8 SKIP / 0 FAIL | 11-15 19:59 | [acceptance_latest.json](docs/acceptance_latest.json) |\n| 四层探针 | 64/64 PASS（V2.4.1） | 11-16 02:03 | [release_process_latest.json](docs/release_process_latest.json) |\n| 保真/一致性门 | 395 PASS / 0 FAIL | 11-15 12:33 | [fidelity_gate_latest.json](docs/fidelity_gate_latest.json) |\n| 完整性/巡检 | 6/6 哈希一致；fails=[] | 11-16 08:44 / 08:39 | [file_integrity_latest.json](docs/file_integrity_latest.json)、[system_audit_latest.json](docs/system_audit_latest.json) |\n\n**依据二：三处缺口把“通过”降为“有条件”**\n\n1. **时效缺口。** App 自测 495/0 跑在 11-15 19:52，而 `server.py` 在 08:05（2.11.249）、08:16（2.11.250）两次改动，这之后没有任何 App 自测证据；最后一次 `fast_gate` 在 08:29，4 分钟后 ee0e047b 又把 17 个代码文件（含 `index.html`、`tests_patch_release.py`、多个 eval 脚本）入仓，此后无新门禁证据。也就是说，当前树的全绿是“由 08:29 那次间接推断”，不是“对当前树直接实测”。引擎侧不受影响（V2.4.1 自 19:15 冻结后无实质改动）。\n2. **覆盖缺口。** 2.11.250 删掉了 `cadf_votes` 这条人工确认项（[server.py:8133–8145](dgtf_app/server.py#L8133-L8145)），但 [fast_gate.py](fast_gate.py) 与 [selftest.py](dgtf_app/selftest.py) 里 `human_confirm`/`cadf` grep 命中为 0——该改动只被 `py_compile` 覆盖；仓库里那条 UI 检查也不在本轮 31 步验收内。验收 8 条 SKIP 中，`e2e_app_local`、`fused_full_chain`、`auto_mode_local` 等 7 条是 `--skip-service` 显式跳过（`app_selftest` 已单独补跑），`fx_anchor_replay` 则因历史包缺失跳过——端到端链路本轮实际没测。\n3. **判据强度缺口。** 门禁绿证明的是“内部一致、没有坏”，不是“答案质量已验证”：395/395 的保真门自身记录 `external_review: pending (no scores.csv)`、`speculative: 5`；`dsh_loop` B 的 G5 质量门以用户豁免记 N/A（[dsh_loop_b_waiver.json](docs/dsh_loop_b_waiver.json)），而它正是“quality=verified”的唯一自动判据。此外 `fast_gate` 对失败项会自动重试一次（[fast_gate.py:395–411](fast_gate.py#L395-L411)），但重试结果不写入证据字段，偶发红可被“绿”掩盖。\n\n**补证最小集与翻转条件**\n\n- 在 2.11.250 当前树上重跑 `app_selftest`（495）与 `acceptance --with-service`，把 8 条 SKIP 转成 PASS 或带原因 SKIP；\n- 补一条 `human_confirmations` 断言（项数、无 `cadf_votes`、API 返回一致），挂进 fast_gate 或 selftest；\n- 把 fast_gate 的重试次数/重试通过项写进证据字段，避免“重试遮红”。\n- **翻转条件**：以上重跑全绿 → 测试侧改判“无条件通过”；任一失败 → 改判阻断。\n\n需要的话，我可以现在就在 2.11.250 树上重跑这两项，并把结果补进证据链。"
    },
    {
-    "session": "子412",
-    "session_id": "session-94a8eb3e-170e-4bd5-87a2-3da80fee8028",
-    "answer": "文件已实际写入，并已通过独立核验。\n\n**操作与验证**\n- 写入路径：[team_full_access_probe_1794790270.txt](team_full_access_probe_1794790270.txt)（`D:\\Meta-DGTF-道生三阶模型\\team_full_access_probe_1794790270.txt`）\n- 写入内容：`team-full-access-ok`（19 字节，无换行）\n- 回读校验：内容逐字符一致（`-ceq` 精确匹配 = True）\n- 磁盘复核：文件存在，Length = 19，LastWriteTime = 2026-11-16T08:55:27，SHA256 = `EF348C1B…C0DF`\n- 执行环境：DSH 文件策略为 danger-full-access，未触发任何沙箱拒绝\n\n注：写入时返回 `operation: update`，说明该文件此前已存在，本次为覆盖写入并已确认最终内容正确。\n\n**团队生产验收通过**"
+    "session": "子413",
+    "session_id": "session-cf9c9c2e-904c-4d0f-aa16-e639b1e11eff",
+    "answer": "**口径说明**：你这条消息前一句要求“架构/测试/发布三角度”，最后一句又限定“本轮只负责架构”。我按最后一句执行：**本轮只交架构结论与依据**；测试、发布两句不代写，留到对应轮次或汇总时再拼。\n\n## 架构结论（一句）\n\n> **设计态是三平面，运行态是“执行面骨架 + 知识面双写 + 控制面影子”：按单机单用户交付够用，按服务化/多人协作不成立。**\n\n## 依据\n\n**1. 三平面是设计边界，不是运行时边界。**\n`dgtf_v2` 确有 132 个非测试模块，四层组装器也真的在生产引擎里被调用：[Meta-DGTF-V2.4.1.py:25342](dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py#L25342) 的 `assemble_closure`、[25360](dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py#L25360) 的 `assemble_answer_set`、[25372](dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py#L25372) 的 `assemble_both_package`。\n但控制面没有接管：`Scheduler` 只出现在 [shadow.py:19](dgtf_engine/dgtf_v2/shadow.py#L19)、orchestrator 和测试里，生产引擎实际走 [21369](dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py#L21369) 的 `LayerScheduler`（`layer_state_machine`）+ [20451](dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py#L20451) 的 `mode_fusion`，Scheduler v2 经 [26900](dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py#L26900) 的 `V2Shadow` 以影子方式接入；知识面经 [25810](dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py#L25810) 的 `UnifiedMemory` 接入，是双写路线，不是唯一事实源。\n项目自己在 [dgtf_v2/README.md](dgtf_engine/dgtf_v2/README.md) 写的是“Phase 1 影子（只记录建议，不改执行）”。所以这是**受控偏移，不是未接线**；但“三平面”只能当设计口径讲，不能当运行口径讲。\n\n**2. 单体是实测的。**\n生产引擎 35,623 行 / 1.81 MB / 21 个类 / 756 个函数定义，118 条 `dgtf_v2` import 拉进 69 个模块；宿主 [server.py](dgtf_app/server.py) 25,194 行 / 1.16 MB / 331 个 `/api` 路径 / 单进程 `ThreadingHTTPServer`。\nApp 与引擎唯一的硬边界是 subprocess CLI（[engine_runner.py:946](dgtf_app/engine_runner.py#L946)）——**进程边界成立，模块边界没有成立**。\n\n**3. 版本即文件，部署=落盘。**\n`engine/` 下 133 个整文件、217.3 MB；`.git` 约 638 MB。生产入口由 [find_engine():83–101](dgtf_app/engine_runner.py#L83-L101) 按文件名 semver 取最大，更高版本文件落盘即成为生产入口（`DGTF_APP_ENGINE` 可覆盖）。\n可复现、可回滚是真的；代价是每次补丁新增一份 1.8 MB 全量副本，架构演进由文件系统而不是构建产物决定。\n\n**4. 边界靠约定，不靠结构。**\nCI 只做 `py_compile`、版本/完整性/secret 扫描、`fast_gate`、V2 判据、仓库分类（[ci.yml:37](.github/workflows/ci.yml#L37)）。根目录到二级目录没有 `pyproject.toml` / `ruff` / `mypy` / `import-linter`；[fast_gate.py:257–352](fast_gate.py#L257-L352) 的 30+ 项检查都是行为/契约/数字一致性，**没有依赖方向检查**。\n\n**5. 架构文档落后于生产。**\n唯一整体架构图仍是 V1.25.0（`元DGTF-V1.25.0.py`，28,327 行）的静态快照（[docs/架构图/README.md](docs/架构图/README.md)）；V2 只有一张三平面示意（[.mmd](docs/架构图/Meta-DGTF-道生三阶模型-V2-三平面架构.mmd)）。生产已是 V2.4.1 / 35,623 行。\n结果：架构的单一事实源在代码和门禁脚本里，不在文档里。\n\n## 适用边界\n\n- **够用**：单机、单用户、本地，目标是可复现实验/可审计产物——单体 + 影子控制面是合理取舍，架构不拖后腿。\n- **不够**：多用户、服务化、团队协作、对外承诺——331 个入口的单文件宿主、133 份引擎副本、无静态边界，会先于功能成为硬约束。\n\n## 汇总用句（架构行）\n\n> **架构：可交付、可审计、可回滚，但只能按单机单用户交付；“三平面已接管/可服务化”不成立。**"
    }
   ],
   "source_count": 3,
@@ -110,9 +110,7 @@
    "dsh_required": false,
    "model": "local",
    "source_count": 3,
-   "llm_used": true,
-   "llm_rejected": "{\"suspicious_candidates\":[],\"ing_rephrased\":false,\"unsaid_is_escape\":false}",
-   "llm_source": "super_agent_key"
+   "llm_used": true
   }
  },
  "dsh": {
@@ -120,10 +118,10 @@
   "selected": true,
   "executed": true,
   "mode": "multi-child-session",
-  "session_id": "session-2ca764fd-8843-40f1-9f98-fb197668f5aa,session-350bfc2c-21e8-4316-bc12-8c28247dfe7b,session-94a8eb3e-170e-4bd5-87a2-3da80fee8028",
-  "session_label": "子410+子411+子412",
+  "session_id": "session-2c4dec54-7029-43d3-ad11-c729eb266df7,session-c7a20b33-6d11-48ac-a173-e212825a174f,session-cf9c9c2e-904c-4d0f-aa16-e639b1e11eff",
+  "session_label": "子415+子414+子413",
   "command": "app-queue -> multi-child-session",
-  "output": "Super Agent 统一输出：\n文件已实际写入并完成回读校验：\n\n- 路径：`D:\\Meta-DGTF-道生三阶模型\\team_full_access_probe_1794790270.txt`\n- 内容：`team-full-access-ok`（19 字节，无换行）\n- 校验：回读内容与目标完全一致，磁盘复核文件存在、大小与哈希一致\n\n团队生产验收通过。",
+  "output": "Super Agent 统一输出：\n“未发现”**\n\n| 测试层 | 结果 | 证据时间 | 依据 |\n|---|---|---|---|\n| 三处缺口 | 33/34 | 11-15 19:59 | [v2_tests_latest.json](docs/v",
   "exit_code": 0,
   "note": "由当前 DSH 活跃会话执行只读工具动作；不是子会话调度。"
  },
@@ -135,5 +133,5 @@
   "dsh_executed": true,
   "dsh_mode": "multi-child-session"
  },
- "checked_at": 1794790608.7002606
+ "checked_at": 1794791346.232167
 }

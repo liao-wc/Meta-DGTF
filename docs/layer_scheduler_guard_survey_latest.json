@@ -1,21 +1,126 @@
 {
  "schema": "dgtf.layer_scheduler_guard_survey.v0",
- "n": 22,
- "planned_skips_total": 14,
- "learned_total": 2,
+ "n": 21,
+ "planned_skips_total": 8,
+ "learned_total": 3,
  "guard": {
-  "fact:both": "threads=3,duel_suspensions=6,adjudications=2,candidates=44,amps=9",
-  "fact:all": "threads=5,actions=3,residual_risks=5,not_do=2,candidates=28,amps=5,decision"
+  "boundary:both": "threads=2,duel_suspensions=2,candidates=15,amps=1",
+  "fact:both": "candidates=5",
+  "fact:all": "candidates=5,decision"
  },
- "guard_n": 2,
+ "guard_n": 3,
  "rows": [
   {
-   "pack": "20261115_113445_如何理解创造与秩序的关系.packed.json",
+   "pack": "patrol_20261116_ai.packed.json",
    "source": "outputs",
-   "qtype": "decision",
+   "qtype": "",
    "planned_skips": [],
    "learned": {},
    "guard_n_after": 0
+  },
+  {
+   "pack": "run_20261116_084102_18088_43df5ea0_2026年11月我国人工智能行动重点拓.packed.json",
+   "source": "outputs",
+   "qtype": "fact",
+   "planned_skips": [
+    "0"
+   ],
+   "learned": {},
+   "guard_n_after": 0
+  },
+  {
+   "pack": "patrol_20261115_future.packed.json",
+   "source": "outputs",
+   "qtype": "",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 0
+  },
+  {
+   "pack": "run_20261115_203712_4708_ec70270d_十五五时期保障和改善民生有哪些重点举措.packed.json",
+   "source": "outputs",
+   "qtype": "fact",
+   "planned_skips": [
+    "0"
+   ],
+   "learned": {},
+   "guard_n_after": 0
+  },
+  {
+   "pack": "20261115_184054_质量重试是否应从事实题扩展到推理题.packed.json",
+   "source": "outputs",
+   "qtype": "boundary",
+   "planned_skips": [
+    "both"
+   ],
+   "learned": {
+    "both": [
+     "threads=2",
+     "duel_suspensions=2",
+     "candidates=15",
+     "amps=1"
+    ]
+   },
+   "guard_n_after": 1
+  },
+  {
+   "pack": "20261115_183036_2026年11月中国疾控健康防护提示重点.packed.json",
+   "source": "outputs",
+   "qtype": "fact",
+   "planned_skips": [
+    "both",
+    "all"
+   ],
+   "learned": {
+    "both": [
+     "candidates=5"
+    ],
+    "all": [
+     "candidates=5",
+     "decision"
+    ]
+   },
+   "guard_n_after": 3
+  },
+  {
+   "pack": "20261115_181724_HTTP201状态码表示什么.packed.json",
+   "source": "outputs",
+   "qtype": "fact",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 3
+  },
+  {
+   "pack": "20261115_175306_HTTP200状态码表示什么.packed.json",
+   "source": "outputs",
+   "qtype": "fact",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 3
+  },
+  {
+   "pack": "20261115_171328_HTTP200状态码表示什么.packed.json",
+   "source": "outputs",
+   "qtype": "fact",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 3
+  },
+  {
+   "pack": "20261115_165728_HTTP200状态码表示什么.packed.json",
+   "source": "outputs",
+   "qtype": "fact",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 3
+  },
+  {
+   "pack": "20261115_162913_HTTP200状态码表示什么.packed.json",
+   "source": "outputs",
+   "qtype": "fact",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 3
   },
   {
    "pack": "patrol_20261115_philosophy2.packed.json",
@@ -23,7 +128,7 @@
    "qtype": "",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 0
+   "guard_n_after": 3
   },
   {
    "pack": "run_20261115_083509_9040_d5f7a3c2_第五届社会认知前沿问题暨人工智能与未来哲.packed.json",
@@ -31,7 +136,7 @@
    "qtype": "reasoning",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 0
+   "guard_n_after": 3
   },
   {
    "pack": "patrol_20261115_philosophy.packed.json",
@@ -39,7 +144,7 @@
    "qtype": "",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 0
+   "guard_n_after": 3
   },
   {
    "pack": "patrol_20261114_health_web2.packed.json",
@@ -47,7 +152,7 @@
    "qtype": "",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 0
+   "guard_n_after": 3
   },
   {
    "pack": "run_20261114_221938_16312_949d2132_2026年11月中国疾控健康防护提示重点.packed.json",
@@ -57,7 +162,7 @@
     "0"
    ],
    "learned": {},
-   "guard_n_after": 0
+   "guard_n_after": 3
   },
   {
    "pack": "patrol_20261114_health_web.packed.json",
@@ -65,7 +170,7 @@
    "qtype": "",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 0
+   "guard_n_after": 3
   },
   {
    "pack": "run_20261114_221409_17240_76cb7cad_2026年11月中国疾控健康防护提示重点.packed.json",
@@ -75,7 +180,7 @@
     "0"
    ],
    "learned": {},
-   "guard_n_after": 0
+   "guard_n_after": 3
   },
   {
    "pack": "run_20261114_220400_22776_848c931b_2026年11月中国疾控健康防护提示重点.packed.json",
@@ -85,111 +190,15 @@
     "0"
    ],
    "learned": {},
-   "guard_n_after": 0
+   "guard_n_after": 3
   },
   {
    "pack": "run_20261114_220136_10128_184113be_drysanity.packed.json",
    "source": "outputs",
    "qtype": "fact",
-   "planned_skips": [
-    "both",
-    "all"
-   ],
-   "learned": {},
-   "guard_n_after": 0
-  },
-  {
-   "pack": "run_20261114_215931_10128_9a9e8260_drysanity.packed.json",
-   "source": "outputs",
-   "qtype": "fact",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 0
-  },
-  {
-   "pack": "patrol_20261114_env_web.packed.json",
-   "source": "outputs",
-   "qtype": "",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 0
-  },
-  {
-   "pack": "patrol_20261114_env.packed.json",
-   "source": "outputs",
-   "qtype": "",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 0
-  },
-  {
-   "pack": "run_20261114_214453_16916_72161f81_生态环境部在COP31中国角边会的主题是.packed.json",
-   "source": "outputs",
-   "qtype": "fact",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 0
-  },
-  {
-   "pack": "run_20261114_214213_15072_a61359a5_生态环境部在COP31中国角边会的主题是.packed.json",
-   "source": "outputs",
-   "qtype": "fact",
-   "planned_skips": [
-    "0"
-   ],
-   "learned": {},
-   "guard_n_after": 0
-  },
-  {
-   "pack": "run_20261114_213457_11800_31ab3fda_生态环境部在COP31中国角边会的主题是.packed.json",
-   "source": "outputs",
-   "qtype": "fact",
-   "planned_skips": [
-    "0"
-   ],
-   "learned": {},
-   "guard_n_after": 0
-  },
-  {
-   "pack": "run_20261114_213206_16588_089e0c6f_生态环境部在COP31中国角边会的主题是.packed.json",
-   "source": "outputs",
-   "qtype": "fact",
-   "planned_skips": [
-    "0"
-   ],
-   "learned": {},
-   "guard_n_after": 0
-  },
-  {
-   "pack": "run_20261114_212708_9152_ef5d2851_生态环境部在COP31中国角边会的主题是.packed.json",
-   "source": "outputs",
-   "qtype": "fact",
-   "planned_skips": [
-    "0"
-   ],
-   "learned": {},
-   "guard_n_after": 0
-  },
-  {
-   "pack": "run_20261114_210318_20256_59b78dc9_生态环境部在COP31中国角边会的主题是.packed.json",
-   "source": "outputs",
-   "qtype": "fact",
-   "planned_skips": [
-    "0"
-   ],
-   "learned": {},
-   "guard_n_after": 0
-  },
-  {
-   "pack": "20261113_212205_2026北京公众考古季闭幕式发布了哪些.packed.json",
-   "source": "outputs",
-   "qtype": "fact",
-   "planned_skips": [
-    "both",
-    "all"
-   ],
-   "learned": {},
-   "guard_n_after": 0
+   "guard_n_after": 3
   },
   {
    "pack": "20261115_121717_状态机是否在各模式生效请给出一句结论.packed.json",
@@ -197,35 +206,7 @@
    "qtype": "boundary",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 0
-  },
-  {
-   "pack": "constructed:20261115_121717_状态机是否在各模式生效请给出一句结论.packed.json",
-   "source": "constructed",
-   "qtype": "fact",
-   "planned_skips": [
-    "both",
-    "all"
-   ],
-   "learned": {
-    "both": [
-     "threads=3",
-     "duel_suspensions=6",
-     "adjudications=2",
-     "candidates=44",
-     "amps=9"
-    ],
-    "all": [
-     "threads=5",
-     "actions=3",
-     "residual_risks=5",
-     "not_do=2",
-     "candidates=28",
-     "amps=5",
-     "decision"
-    ]
-   },
-   "guard_n_after": 2
+   "guard_n_after": 3
   }
  ],
  "note": "relaxed 实验；生产默认关闭；guard 为空表示无需保护"

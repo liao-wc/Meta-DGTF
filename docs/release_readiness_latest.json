@@ -1,10 +1,10 @@
 {
  "schema": "dgtf.release_readiness.v1",
- "app_version": "2.11.247",
+ "app_version": "2.11.252",
  "engine_version": "V2.4.1",
  "gate": {
-  "pass": 393,
-  "fail": 2
+  "pass": 395,
+  "fail": 0
  },
  "claims": {
   "ok": true,
@@ -24,16 +24,15 @@
  },
  "cloud_endpoints_ok": true,
  "cloud_dialectic_start_ok": true,
- "tags_count": 495,
+ "tags_count": 496,
  "latest_tags": [
+  "engine-V2.3.1",
   "engine-V2.4.1",
   "engine-v1.30.4",
   "phase1-20261108_2205",
-  "phase1-restored-20261109",
-  "v2.4.1"
+  "phase1-restored-20261109"
  ],
  "blockers": [
-  "fidelity_gate fail",
   "newest policy blind overall <4 (A=3/B=2)",
   "external synthesis blind overall <4 (C=3)",
   "no external human blind review on record",

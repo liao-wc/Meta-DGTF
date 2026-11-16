@@ -1,54 +1,54 @@
 {
  "ok": true,
- "version": "2.11.250",
+ "version": "2.11.253",
  "cache_tags": [
-  "2.11.250-cadf-remove-billing"
+  "2.11.253-release"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.11.250"
+   "detail": "2.11.253"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.11.250-cadf-remove-billing']"
+   "detail": "['2.11.253-release']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.11.250"
+   "detail": "2.11.253"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.11.250"
+   "detail": "2.11.253"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.11.250"
+   "detail": "2.11.253"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.11.250"
+   "detail": "2.11.253"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.11.250"
+   "detail": "2.11.253"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.11.250"
+   "detail": "2.11.253"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.11.250"
+   "detail": "2.11.253"
   }
  ]
 }

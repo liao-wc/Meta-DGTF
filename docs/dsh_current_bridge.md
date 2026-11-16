@@ -251,3 +251,15 @@
 - 滚动回归：向上滚动后新事件到达时 scrollTop 保持 0，不再自动滚到底部。
 - 新对话回归：点击原 #newchat-btn 后 stage-empty、runlog 隐藏、DSH 模式关闭、输入框清空。
 - 静态版本 v1.5.11；fast_gate 12/0；selftest 371/0；依赖审计 78/0；API 全部 200。
+
+## DSH 拉起策略改为按需（2026-11-16，App 2.11.252）
+
+- 现象：DSH 关掉后 30 秒内自动回来。定位：`_dsh_port_watchdog`（server.py:2929）每 30s 调 `_ensure_dsh_web_base(auto_start=True)`，探测不到 RPC 且无 GUI 进程就 Popen `DeepSeek Harness.exe`（2898-2914）；实测该实例父进程即 app 的 `pythonw ... server.py --port 8765`。
+- 改动：`DGTF_DSH_PORT_WATCH` 默认 `"1"` → `"0"`，端口守护默认不启动；启动日志改印「关闭（DSH 只在 App 内实际用到时按需拉起）」。
+- 保留：`DGTF_DSH_AUTO_START`（按需拉起）与 `_dsh_kick_autostart`（提交失败踢一脚）不变——用户在 App 里提交、点 DSH 动作时才起。
+- 后台线程不会唤醒 DSH：DSH 守护巡检只走 `_dsh_current_prompt`，失败只记 `last_error`；闭环队列 worker 同样不调 `_ensure_dsh_web_base`；`_super_agent_unified_heal` 仅由 HTTP 接口触发。
+- 回退：`setx DGTF_DSH_PORT_WATCH 1`（或启动前 `$env:DGTF_DSH_PORT_WATCH="1"`）后重启 App。
+- 生效条件：重启 App——线程在启动阶段创建，运行中改环境变量无效。
+- 验证：py_compile / app_version_check 通过，file_integrity bad=0，fast_gate 32/0（系统 Python）。
+- 行为实测：15:17:16 杀掉 DSH 主进程，15:18:35（78 秒）复查为 0 个进程，未被拉起；改前同一机制在 30 秒内拉回（15:14:06 实例父进程为旧 app pid 1324）。
+- 按需路径未实测（会触发一次真实 DSH 任务，产生 API 成本），代码路径未改动。

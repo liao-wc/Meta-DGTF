@@ -1,12 +1,12 @@
 {
   "schema": "dgtf.data_hygiene.v1",
-  "generated_at": "2026-11-15T12:34:06",
+  "generated_at": "2026-11-16T15:43:59",
   "note": "只读盘点；不删除、不改写历史产物/已签记录。建议动作需人工确认。",
   "outputs": {
-    "packed": 197,
-    "md": 1370,
-    "pack_only_n": 34,
-    "md_only_n": 1207,
+    "packed": 207,
+    "md": 1386,
+    "pack_only_n": 36,
+    "md_only_n": 1215,
     "pack_only_sample": [
       "20261027_061718_HTTP201状态码表示什么",
       "20261027_082757_HTTP304状态码表示什么",
@@ -21,18 +21,18 @@
       "20260928_225014_PPN",
       "20260928_231908_PNP"
     ],
-    "duplicate_groups_n": 8,
-    "duplicate_extra_files_n": 58,
+    "duplicate_groups_n": 13,
+    "duplicate_extra_files_n": 65,
     "duplicate_groups_sample": [
       {
         "question": "如何理解创造与秩序的关系？",
-        "n": 22,
-        "canonical": "20261115_113445_如何理解创造与秩序的关系.packed.json",
+        "n": 21,
+        "canonical": "20261108_222556_如何理解创造与秩序的关系.packed.json",
         "duplicates": [
-          "20261108_222556_如何理解创造与秩序的关系.packed.json",
           "20261108_222440_如何理解创造与秩序的关系.packed.json",
           "20261108_221734_如何理解创造与秩序的关系.packed.json",
-          "20261108_221646_如何理解创造与秩序的关系.packed.json"
+          "20261108_221646_如何理解创造与秩序的关系.packed.json",
+          "20261108_221507_如何理解创造与秩序的关系.packed.json"
         ]
       },
       {
@@ -59,26 +59,27 @@
       },
       {
         "question": "2026年11月中国疾控健康防护提示重点关注哪些疾病？",
-        "n": 5,
-        "canonical": "patrol_20261114_health_web2.packed.json",
+        "n": 6,
+        "canonical": "20261115_183036_2026年11月中国疾控健康防护提示重点.packed.json",
         "duplicates": [
+          "patrol_20261114_health_web2.packed.json",
           "run_20261114_221938_16312_949d2132_2026年11月中国疾控健康防护提示重点.packed.json",
           "patrol_20261114_health_web.packed.json",
-          "run_20261114_221409_17240_76cb7cad_2026年11月中国疾控健康防护提示重点.packed.json",
-          "run_20261114_220400_22776_848c931b_2026年11月中国疾控健康防护提示重点.packed.json"
+          "run_20261114_221409_17240_76cb7cad_2026年11月中国疾控健康防护提示重点.packed.json"
         ]
       },
       {
-        "question": "规则如何影响创新？",
-        "n": 3,
-        "canonical": "run_20261106_085514_18256_ede5430e_规则如何影响创新.packed.json",
+        "question": "HTTP 200 状态码表示什么？",
+        "n": 4,
+        "canonical": "20261115_175306_HTTP200状态码表示什么.packed.json",
         "duplicates": [
-          "js_final_verify_规则如何影响创新.packed.json",
-          "20261105_190800_规则如何影响创新.packed.json"
+          "20261115_171328_HTTP200状态码表示什么.packed.json",
+          "20261115_165728_HTTP200状态码表示什么.packed.json",
+          "20261115_162913_HTTP200状态码表示什么.packed.json"
         ]
       }
     ],
-    "answer_ready_false_n": 158,
+    "answer_ready_false_n": 168,
     "answer_ready_false_reasons": [
       {
         "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
@@ -86,18 +87,18 @@
       },
       {
         "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
-        "n": 18
+        "n": 23
       },
       {
         "reason": "回答契约已补齐；内容仍需外部验证",
-        "n": 15
-      },
-      {
-        "reason": "答案未针对本题（答案为空）",
-        "n": 10
+        "n": 16
       },
       {
         "reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+        "n": 13
+      },
+      {
+        "reason": "答案未针对本题（答案为空）",
         "n": 10
       },
       {
@@ -174,7 +175,7 @@
     "note": "历史签署记录只读注解；不改签名/账本。"
   },
   "audit_tmp": {
-    "bytes": 33810505
+    "bytes": 30713364
   },
   "duplicate_archive": {
     "schema": "dgtf.output_duplicates_archive.v1",

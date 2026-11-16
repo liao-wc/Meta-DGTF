@@ -8,9 +8,59 @@
  },
  "rows": [
   {
-   "pack": "20261115_113445_如何理解创造与秩序的关系.packed.json",
+   "pack": "patrol_20261116_ai.packed.json",
    "policy": "ascend",
-   "why": "新领域/构造",
+   "why": "默认保守",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": []
+  },
+  {
+   "pack": "run_20261116_084102_18088_43df5ea0_2026年11月我国人工智能行动重点拓.packed.json",
+   "policy": "ascend",
+   "why": "默认保守",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "1",
+    "0"
+   ]
+  },
+  {
+   "pack": "patrol_20261115_future.packed.json",
+   "policy": "ascend",
+   "why": "默认保守",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": []
+  },
+  {
+   "pack": "run_20261115_203712_4708_ec70270d_十五五时期保障和改善民生有哪些重点举措.packed.json",
+   "policy": "ascend",
+   "why": "默认保守",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "1",
+    "0"
+   ]
+  },
+  {
+   "pack": "20261115_184054_质量重试是否应从事实题扩展到推理题.packed.json",
+   "policy": "ascend",
+   "why": "默认保守",
    "suggested_layers": [
     "0",
     "1"
@@ -21,6 +71,100 @@
     "1",
     "both",
     "all"
+   ]
+  },
+  {
+   "pack": "20261115_183036_2026年11月中国疾控健康防护提示重点.packed.json",
+   "policy": "ascend",
+   "why": "默认保守",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ]
+  },
+  {
+   "pack": "20261115_181724_HTTP201状态码表示什么.packed.json",
+   "policy": "ascend",
+   "why": "默认保守",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ]
+  },
+  {
+   "pack": "20261115_175306_HTTP200状态码表示什么.packed.json",
+   "policy": "ascend",
+   "why": "默认保守",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ]
+  },
+  {
+   "pack": "20261115_171328_HTTP200状态码表示什么.packed.json",
+   "policy": "ascend",
+   "why": "默认保守",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ]
+  },
+  {
+   "pack": "20261115_165728_HTTP200状态码表示什么.packed.json",
+   "policy": "ascend",
+   "why": "默认保守",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ]
+  },
+  {
+   "pack": "20261115_162913_HTTP200状态码表示什么.packed.json",
+   "policy": "ascend",
+   "why": "默认保守",
+   "suggested_layers": [
+    "0",
+    "1"
+   ],
+   "cost_ref": 86830,
+   "actual_route": [
+    "0",
+    "1"
    ]
   },
   {
@@ -136,142 +280,6 @@
     "0",
     "1",
     "0",
-    "both",
-    "all"
-   ]
-  },
-  {
-   "pack": "run_20261114_215931_10128_9a9e8260_drysanity.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": [
-    "1",
-    "0"
-   ]
-  },
-  {
-   "pack": "patrol_20261114_env_web.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": []
-  },
-  {
-   "pack": "patrol_20261114_env.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": []
-  },
-  {
-   "pack": "run_20261114_214453_16916_72161f81_生态环境部在COP31中国角边会的主题是.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": [
-    "1",
-    "0"
-   ]
-  },
-  {
-   "pack": "run_20261114_214213_15072_a61359a5_生态环境部在COP31中国角边会的主题是.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": [
-    "1",
-    "0"
-   ]
-  },
-  {
-   "pack": "run_20261114_213457_11800_31ab3fda_生态环境部在COP31中国角边会的主题是.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": [
-    "1",
-    "0"
-   ]
-  },
-  {
-   "pack": "run_20261114_213206_16588_089e0c6f_生态环境部在COP31中国角边会的主题是.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": [
-    "1",
-    "0"
-   ]
-  },
-  {
-   "pack": "run_20261114_212708_9152_ef5d2851_生态环境部在COP31中国角边会的主题是.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": [
-    "1",
-    "0"
-   ]
-  },
-  {
-   "pack": "run_20261114_210318_20256_59b78dc9_生态环境部在COP31中国角边会的主题是.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": [
-    "1",
-    "0"
-   ]
-  },
-  {
-   "pack": "20261113_212205_2026北京公众考古季闭幕式发布了哪些.packed.json",
-   "policy": "ascend",
-   "why": "默认保守",
-   "suggested_layers": [
-    "0",
-    "1"
-   ],
-   "cost_ref": 86830,
-   "actual_route": [
-    "0",
-    "1",
     "both",
     "all"
    ]

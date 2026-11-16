@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.250"
+APP_VERSION = "2.11.253"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -14320,8 +14320,39 @@ def _sidebar_status_cached():
 
 _CLOSED_LOOP_QUEUE_LOCK = None
 _CLOSED_LOOP_QUEUE_THREAD = None
+_CLOSED_LOOP_QUEUE_GUARD = None
 _CLOSED_LOOP_DISPATCH_ACTIVE = False
 _SA_STATE_LIVE_CACHE = {"t": 0.0, "key": "", "val": []}
+
+
+def _closed_loop_queue_diag():
+    """只读诊断：worker 线程是否存活、卡在何处、pending 积压。"""
+    import sys as _sys
+    import time as _t
+    import traceback as _tb
+    t = _CLOSED_LOOP_QUEUE_THREAD
+    rows = _closed_loop_queue_read()
+    pending = [r for r in rows if str(r.get("status") or "") == "pending"]
+    submitting = [r for r in rows if str(r.get("status") or "") == "submitting"]
+    now = _t.time()
+    oldest = min((float(r.get("created") or now) for r in pending), default=0.0)
+    stack = []
+    try:
+        if t is not None and t.ident:
+            frame = _sys._current_frames().get(t.ident)
+            if frame is not None:
+                stack = _tb.format_stack(frame, limit=25)
+    except Exception:
+        stack = []
+    return {"ok": True,
+            "thread_alive": bool(t is not None and t.is_alive()),
+            "thread_name": getattr(t, "name", ""),
+            "dispatch_active": bool(_CLOSED_LOOP_DISPATCH_ACTIVE),
+            "rows": len(rows),
+            "pending": len(pending),
+            "submitting": len(submitting),
+            "oldest_pending_age_s": round(now - oldest, 1) if oldest else None,
+            "stack": stack}
 
 
 def _closed_loop_queue_state_path():
@@ -14570,7 +14601,7 @@ def _closed_loop_queue_worker_loop():
                     raise RuntimeError("no_idle_child_session")
                 task_key = task.strip()[:80]
                 # 单行派发硬截止：避免个别 DSH 调用拖住整个队列。
-                _row_deadline = _t.time() + 900
+                _row_deadline = _t.time() + 420
                 pending = []
                 # 服务状态机：先登记所有子会话任务，再并行轮询，避免串行等待。
                 # 自适应扇出：简单任务只派 1 个子会话（降低 DSH 负载与派发延迟），
@@ -14586,6 +14617,9 @@ def _closed_loop_queue_worker_loop():
                 # 团队验收用例必须 3 路（four_party 语义），不受长度/琐碎判定影响。
                 _force_team3 = "团队验收" in task
                 _fanout = 3 if (_complex_task or _angle_mode or _force_team3) else 1
+                # 快速法定人数：团队任务不等待最慢子会话；≥2 个子结果即可统一，
+                # 避免一个卡住的 DSH 子会话把整条发送链路拖到 10 分钟。
+                _quorum = max(1, min(2, int(_fanout)))
                 if len(children) < _fanout:
                     try:
                         _st_more = _app_state_ensure()
@@ -14687,7 +14721,7 @@ def _closed_loop_queue_worker_loop():
                     _child_to = max(60, int(__import__("os").getenv(
                         "DGTF_TEAM_CHILD_TIMEOUT", "600") or 600))
                 except (TypeError, ValueError):
-                    _child_to = 600
+                    _child_to = 240
                 deadline = _t.time() + _child_to
                 while pending and _t.time() < deadline:
                     if _t.time() > _row_deadline:
@@ -14728,6 +14762,8 @@ def _closed_loop_queue_worker_loop():
                                             "attempts": 1,
                                             "parallel": True})
                             pending.remove(item)
+                            if len(results) >= _quorum:
+                                break
                 for item in pending:
                     try:
                         _loop_turn_err(task, "child_timeout", stage="child",
@@ -14864,6 +14900,43 @@ def _closed_loop_queue_worker_loop():
         _t.sleep(1.0)
 
 
+def _closed_loop_queue_guard_loop():
+    """独立看护：worker 线程死亡时自动重启；pending 长期不派发时写诊断。"""
+    import time as _t
+    last_stall_log = 0.0
+    while True:
+        try:
+            t = _CLOSED_LOOP_QUEUE_THREAD
+            if t is None or not t.is_alive():
+                _closed_loop_queue_ensure()
+            else:
+                rows = _closed_loop_queue_read()
+                pending = [r for r in rows
+                           if str(r.get("status") or "") == "pending"]
+                submitting = [r for r in rows
+                              if str(r.get("status") or "") == "submitting"]
+                if pending and not submitting and _t.time() - last_stall_log > 60:
+                    last_stall_log = _t.time()
+                    try:
+                        d = _closed_loop_queue_diag()
+                        p = (Path(__file__).resolve().parent.parent / "dgtf_memory"
+                             / "closed_loop" / "queue_worker_stalls.log")
+                        p.parent.mkdir(parents=True, exist_ok=True)
+                        with p.open("a", encoding="utf-8") as fh:
+                            fh.write(json.dumps({
+                                "ts": _t.time(),
+                                "alive": d.get("thread_alive"),
+                                "dispatch_active": d.get("dispatch_active"),
+                                "pending": d.get("pending"),
+                                "oldest_pending_age_s": d.get("oldest_pending_age_s"),
+                                "stack": d.get("stack")}, ensure_ascii=False) + "\n")
+                    except Exception:
+                        pass
+        except Exception:
+            pass
+        _t.sleep(15.0)
+
+
 def _closed_loop_queue_reaper_loop():
     """独立回收线程：派发 worker 被卡住时仍能回收 submitting 遗留行。"""
     import time as _t
@@ -14875,8 +14948,29 @@ def _closed_loop_queue_reaper_loop():
         _t.sleep(60.0)
 
 
+def _closed_loop_queue_worker_entry():
+    """worker 外层自愈：单次迭代异常也不能让队列线程永久死亡。"""
+    import time as _t
+    while True:
+        try:
+            _closed_loop_queue_worker_loop()
+            return
+        except BaseException as exc:  # noqa: BLE001
+            try:
+                p = (Path(__file__).resolve().parent.parent / "dgtf_memory"
+                     / "closed_loop" / "queue_worker_errors.log")
+                p.parent.mkdir(parents=True, exist_ok=True)
+                with p.open("a", encoding="utf-8") as fh:
+                    fh.write(_t.strftime("%Y-%m-%d %H:%M:%S") + " "
+                             + type(exc).__name__ + ": " + str(exc)[:500] + "\n")
+            except Exception:
+                pass
+            _t.sleep(2.0)
+
+
 def _closed_loop_queue_ensure():
     global _CLOSED_LOOP_QUEUE_LOCK, _CLOSED_LOOP_QUEUE_THREAD
+    global _CLOSED_LOOP_QUEUE_GUARD
     if _CLOSED_LOOP_QUEUE_THREAD is not None and _CLOSED_LOOP_QUEUE_THREAD.is_alive():
         return True
     import threading as _th
@@ -14886,11 +14980,16 @@ def _closed_loop_queue_ensure():
         if _CLOSED_LOOP_QUEUE_THREAD is not None and _CLOSED_LOOP_QUEUE_THREAD.is_alive():
             return True
         _CLOSED_LOOP_QUEUE_THREAD = _th.Thread(
-            target=_closed_loop_queue_worker_loop, daemon=True,
+            target=_closed_loop_queue_worker_entry, daemon=True,
             name="closed-loop-queue")
         _CLOSED_LOOP_QUEUE_THREAD.start()
         _th.Thread(target=_closed_loop_queue_reaper_loop, daemon=True,
                    name="closed-loop-reaper").start()
+        if _CLOSED_LOOP_QUEUE_GUARD is None or not _CLOSED_LOOP_QUEUE_GUARD.is_alive():
+            _CLOSED_LOOP_QUEUE_GUARD = _th.Thread(
+                target=_closed_loop_queue_guard_loop, daemon=True,
+                name="closed-loop-guard")
+            _CLOSED_LOOP_QUEUE_GUARD.start()
     return True
 
 
@@ -18688,6 +18787,11 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 from agent_console import list_agent_skills as _agent_skills
                 return self._json({"ok": True, "skills": _agent_skills()})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/closed_loop/queue/diag":
+            try:
+                return self._json(_closed_loop_queue_diag())
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/closed_loop/queue":
@@ -25039,13 +25143,20 @@ def main() -> int:
         print("  DSH profile 体检失败（忽略）：%s" % _e_prof, flush=True)
 
     # DSH Web 端口守护：发现/拉起 GUI 并更新 dgtf_memory/dsh_web_url.txt。
+    # ★ 2026-11-16（2.11.252）：默认关闭。原默认开启时每 30s 探测一轮，探不到 DSH 就
+    #   Popen 拉起 —— 用户关掉 DSH 后 30s 内又被拉回来，观感就是「自动启动」。
+    #   现改为按需：只有用户在 App 里真正提交/点击 DSH 动作时才经
+    #   _dsh_kick_autostart（23803）或 _ensure_dsh_web_base(auto_start=True) 拉起。
+    #   恢复旧行为：setx DGTF_DSH_PORT_WATCH 1 后重启 App。
     try:
         import threading as _th_dsh
-        if str(os.getenv("DGTF_DSH_PORT_WATCH", "1")).lower() not in (
+        if str(os.getenv("DGTF_DSH_PORT_WATCH", "0")).lower() not in (
                 "0", "false", "off", "no"):
             _th_dsh.Thread(target=_dsh_port_watchdog, daemon=True,
                            name="dsh-port-watchdog").start()
             print("  DSH 端口守护：已启动（30s 探测/按需拉起）")
+        else:
+            print("  DSH 端口守护：关闭（DSH 只在 App 内实际用到时按需拉起）")
     except Exception as _e:  # noqa: BLE001
         print("  DSH 端口守护启动失败（忽略）：" + str(_e))
 

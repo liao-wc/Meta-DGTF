@@ -1,19 +1,19 @@
 {
  "ok": true,
- "run_id": "closed-20261116_085648-ea696449",
+ "run_id": "closed-20261116_090846-d1f8f7f8",
  "dsh": {
   "available": true,
   "selected": true,
   "executed": true,
   "mode": "multi-child-session",
-  "session_id": "session-2ca764fd-8843-40f1-9f98-fb197668f5aa,session-350bfc2c-21e8-4316-bc12-8c28247dfe7b,session-94a8eb3e-170e-4bd5-87a2-3da80fee8028",
-  "session_label": "子410+子411+子412",
+  "session_id": "session-2c4dec54-7029-43d3-ad11-c729eb266df7,session-c7a20b33-6d11-48ac-a173-e212825a174f,session-cf9c9c2e-904c-4d0f-aa16-e639b1e11eff",
+  "session_label": "子415+子414+子413",
   "command": "app-queue -> multi-child-session",
-  "output": "Super Agent 统一输出：\n文件已实际写入并完成回读校验：\n\n- 路径：`D:\\Meta-DGTF-道生三阶模型\\team_full_access_probe_1794790270.txt`\n- 内容：`team-full-access-ok`（19 字节，无换行）\n- 校验：回读内容与目标完全一致，磁盘复核文件存在、大小与哈希一致\n\n团队生产验收通过。",
+  "output": "Super Agent 统一输出：\n“未发现”**\n\n| 测试层 | 结果 | 证据时间 | 依据 |\n|---|---|---|---|\n| 三处缺口 | 33/34 | 11-15 19:59 | [v2_tests_latest.json](docs/v",
   "exit_code": 0,
   "note": "由当前 DSH 活跃会话执行只读工具动作；不是子会话调度。"
  },
- "final_answer": "Super Agent 统一输出：\n文件已实际写入并完成回读校验：\n\n- 路径：`D:\\Meta-DGTF-道生三阶模型\\team_full_access_probe_1794790270.txt`\n- 内容：`team-full-access-ok`（19 字节，无换行）\n- 校验：回读内容与目标完全一致，磁盘复核文件存在、大小与哈希一致\n\n团队生产验收通过。",
+ "final_answer": "Super Agent 统一输出：\n“未发现”**\n\n| 测试层 | 结果 | 证据时间 | 依据 |\n|---|---|---|---|\n| 三处缺口 | 33/34 | 11-15 19:59 | [v2_tests_latest.json](docs/v",
  "acceptance": {
   "four_party": true,
   "engine": true,
@@ -22,5 +22,5 @@
   "dsh_executed": true,
   "dsh_mode": "multi-child-session"
  },
- "checked_at": 1794790608.6136198
+ "checked_at": 1794791346.1499057
 }

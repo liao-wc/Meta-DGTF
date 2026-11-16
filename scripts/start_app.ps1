@@ -200,9 +200,23 @@ function Wait-AppHealth([string]$Scheme, [string]$Token, $Process) {
   $last = $null
   while ((Get-Date) -lt $deadline) {
     if ($Process) {
-      try { if ($Process.HasExited) { return @{ Ok = $false; Message = ("进程提前退出（exitCode=" + $Process.ExitCode + "）") } } } catch { }
+      try {
+        if ($Process.HasExited) {
+          # ★ 2026-11-16：单实例锁 + supervisor 同时存在时，启动器起的进程可能刚起就退出，
+          #   而端口上另有健康实例在服务。先探一次，探通就算成功。
+          $snapTok = Read-AppToken
+          if (-not $snapTok) { $snapTok = $Token }
+          $snap = Get-HealthStatus $Scheme $snapTok
+          if ($snap.Ok) { return $snap }
+          return @{ Ok = $false; Message = ("进程提前退出（exitCode=" + $Process.ExitCode + "）") }
+        }
+      } catch { }
     }
-    $last = Get-HealthStatus $Scheme $Token
+    # ★ 2026-11-16：每轮重读口令文件 —— App 启动时会重写 .access_token，
+    #   用启动前捕获的旧值探测会一路 401，看着像启动失败。
+    $probeTok = Read-AppToken
+    if (-not $probeTok) { $probeTok = $Token }
+    $last = Get-HealthStatus $Scheme $probeTok
     if ($last.Ok) { return $last }
     Start-Sleep -Milliseconds 700
   }
@@ -428,7 +442,25 @@ Write-Host ("启动: " + $pyw + " " + ($serverArgs -join " "))
 try {
   $p = Start-Process -FilePath $pyw -ArgumentList $serverArgs -WorkingDirectory $Root -WindowStyle Hidden -PassThru -RedirectStandardOutput $Log -RedirectStandardError $ErrLog
 } catch {
-  Fail ("无法启动 python 进程：" + $_.Exception.Message)
+  # ★ 2026-11-16：Windows PowerShell 5.1 的 Start-Process 在 -RedirectStandardOutput 下会拷贝
+  #   当前进程的原始环境块；若块里同时有 Path / PATH（大小写重复，被工具注入过环境的父进程
+  #   常见），会抛「已添加项。字典中的关键字:"Path"所添加的关键字:"PATH"」。
+  #   App 本身没问题，症状却是「启动失败」。命中就转交 launcher.py（走 os.environ，天然去重），
+  #   再按命令行定位 pid，后面的健康检查逻辑不变。
+  if ($_.Exception.Message -match '已添加项|already been added|PATH') {
+    Write-Host "Start-Process 受环境块 Path/PATH 重复影响，改走 launcher.py 兜底" -ForegroundColor Yellow
+    & $pyw (Join-Path $Root "dgtf_app\launcher.py") --start --no-browser --keep-token
+    $p = $null
+    for ($i = 0; $i -lt 40; $i++) {
+      $hit = @(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*dgtf_app*server.py*' } | Select-Object -First 1)
+      if ($hit.Count -gt 0) { $p = Get-Process -Id $hit[0].ProcessId -ErrorAction SilentlyContinue }
+      if ($p) { break }
+      Start-Sleep -Milliseconds 250
+    }
+    if (-not $p) { Fail ("launcher 兜底启动后仍找不到 app 进程，见 " + $Log) }
+  } else {
+    Fail ("无法启动 python 进程：" + $_.Exception.Message)
+  }
 }
 
 $health = Wait-AppHealth $PreferredScheme $token $p

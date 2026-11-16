@@ -1,3 +1,12 @@
+【App 2.11.253（2026-11-16，PATCH · 启动器三处修复）】· 引擎 V2.4.1
+【主题】start_app.ps1 在「进程环境块里 Path/PATH 大小写重复」时被 PS 5.1 的 Start-Process 缺陷击穿（字典重复键），app 被停掉却起不来；另外启动器起的进程抢不到单实例锁就退出时，健康检查直接判失败，把「别的实例正在服务」误报成启动失败。
+【修改】捕获该异常后转交 launcher.py 兜底并回定位 pid；进程提前退出时先探一次健康再判失败；健康探针每轮重读 .access_token（App 启动会重写该文件，拿旧值探测会 120s 全 401）；版本 2.11.253。
+【验证】PSParser 无语法错误；污染环境实测兜底分支被触发、App 正常起来；401 修复未复测（重复重启会与 supervisor 争锁留下游离实例）；fast_gate 32/0、app_version_check 通过。
+【App 2.11.252（2026-11-16，PATCH · DSH 改为按需拉起）】· 引擎 V2.4.1
+【主题】DSH 关掉后 30s 内自己回来：`_dsh_port_watchdog` 每 30s 探测一轮，探不到 DSH RPC 且无 GUI 进程就 Popen `DeepSeek Harness.exe`；实测该实例父进程即 app 的 pythonw（server.py --port 8765）。
+【修改】`DGTF_DSH_PORT_WATCH` 默认 "1"→"0"，端口守护默认不启动；`DGTF_DSH_AUTO_START` 与提交失败 kick 保留（用户操作时仍按需拉起）；启动日志区分「已启动/关闭」；版本 2.11.252。
+【验证】py_compile / app_version_check 通过，file_integrity bad=0，fast_gate 32/0（系统 Python）；行为实测：15:17:16 杀掉 DSH，15:18:35（78s）仍无进程，未再被拉起；改前同一路径 30s 内拉回（15:14:06 实证）。
+
 【App 2.11.247（2026-11-15，PATCH · 死会话不再阻止恢复）】· 引擎 V2.4.1
 【主题】恢复遇到 status=running 且 dsh_session_id 含 dead 时提前返回 already_running，任务永不重提。
 【修改】死会话判定后继续走换会话重提；版本 2.11.247。
@@ -104,6 +113,10 @@
 【主题】宽限窗口 120s 短于慢任务耗时，代码类任务完成前被误判“执行中断”。
 【修改】_agent_local_chat_status 宽限窗口 120s→300s（对齐 max_wall_seconds）；版本 2.11.118，缓存串 2.11.118-a。
 【验证】修复前 code 用例 143.5s 被误判 interrupted；通用评测目标 5/5。
+【App 2.11.251（2026-11-16，PATCH · 团队发送队列）】· 引擎 V2.4.1
+【修改】quorum、超时收敛、worker自愈、队列诊断。
+【验证】待复跑团队聚合。
+
 【App 2.11.250（2026-11-16，PATCH · CADF盲评移除/计费口径）】· 引擎 V2.4.1
 【修改】人工确认5项；PBOC计费口径确认。
 【验证】billing_fx done，面板5项。

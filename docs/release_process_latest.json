@@ -1,15 +1,15 @@
 {
  "schema": "dgtf.release_process.v1",
- "ts": 1794765804.210109,
- "iso": "2026-11-16T02:03:24",
+ "ts": 1794813924.233383,
+ "iso": "2026-11-16T15:25:24",
  "engine": "dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py",
  "engine_version": "2.4.1",
- "app_version": "2.11.247",
+ "app_version": "2.11.252",
  "pre_tag": true,
  "post_tag": false,
- "passed": 32,
- "failed": 0,
- "na": 2,
+ "passed": 30,
+ "failed": 1,
+ "na": 5,
  "checks": [
   {
    "name": "引擎动态发现",
@@ -84,12 +84,12 @@
   {
    "name": "App 版本一致性",
    "status": "PASS",
-   "detail": "App 2.11.247"
+   "detail": "App 2.11.252"
   },
   {
    "name": "fast_gate 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-11-16T02:02:46"
+   "detail": "2026-11-16T15:19:33"
   },
   {
    "name": "v2_tests 证据新鲜且全绿",
@@ -118,8 +118,8 @@
   },
   {
    "name": "四层初衷保真门禁证据",
-   "status": "PASS",
-   "detail": "2026-11-15 12:33:39"
+   "status": "FAIL",
+   "detail": "过旧（26.8h > 24h）：docs/fidelity_gate_latest.json"
   },
   {
    "name": "README ↔ v2_tests 数字",
@@ -162,9 +162,9 @@
    "detail": "pre-tag 模式：尚未打（commit 后 --post-tag 复核）"
   },
   {
-   "name": "app-V2.11.247",
-   "status": "PASS",
-   "detail": "App 未变版时标签指向其发布提交，不移动"
+   "name": "app-V2.11.252",
+   "status": "N/A",
+   "detail": "pre-tag 模式：App 标签待复核"
   },
   {
    "name": "file_integrity",
@@ -179,8 +179,18 @@
   {
    "name": "dsh_loop_check PASS 项",
    "status": "PASS",
-   "detail": "5 项"
+   "detail": "4 项"
+  },
+  {
+   "name": "dsh_loop_check C.  App 运行态 + DSH 本对话 full=1 视图  ",
+   "status": "N/A",
+   "detail": "用户 App 实例不可达/超时（8765 为人工实例，非发版门）"
+  },
+  {
+   "name": "dsh_loop_check 退出码",
+   "status": "N/A",
+   "detail": "FAIL 项全部归为证据/环境边界（见上），退出码 1"
   }
  ],
- "ok": true
+ "ok": false
 }

@@ -1,13 +1,13 @@
 {
  "schema": "dgtf.fullchain.v1",
  "ok": true,
- "wall_s": 0.415,
- "pack": "20261111_172748_我国天文学家提出磁制动刹车模型如何.packed.json",
+ "wall_s": 0.555,
+ "pack": "20261115_184054_质量重试是否应从事实题扩展到推理题.packed.json",
  "stages": [
   {
    "stage": "find_pack",
    "ok": true,
-   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261111_172748_我国天文学家提出磁制动刹车模型如何.packed.json"
+   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261115_184054_质量重试是否应从事实题扩展到推理题.packed.json"
   },
   {
    "stage": "local_service",
@@ -36,7 +36,7 @@
   {
    "stage": "app_sidecar",
    "ok": true,
-   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261111_172748_我国天文学家提出磁制动刹车模型如何.ontology.json"
+   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261115_184054_质量重试是否应从事实题扩展到推理题.ontology.json"
   },
   {
    "stage": "dgtf_trace",
