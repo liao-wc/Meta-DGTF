@@ -1,3 +1,8 @@
+【App 2.11.290（2026-11-17，FIX · async 超时 90s→300s，复杂任务不再误杀）】· 引擎 V2.4.1
+【问题】async 执行硬超时 join(90)，复杂任务（多文件重构/全仓分析）被误判 timeout，用户看不到结果。
+【修改】放宽到 300s，支持 payload.async_timeout_s 覆盖；提示文案带实际秒数。
+【实机】「检查 dgtf_super_agent/src 下所有 .py 语法」→ remote 28.1s 完成，递归 73 个文件、ast.parse + compileall 双路交叉验证、0 错误。
+【验证】后端 23/23、三套 SA 判据 PASS、门禁 32/0。
 【App 2.11.289（2026-11-17，FEAT · 超级舰队：全后端动态调度，快准狠基线）】· 引擎 V2.4.1
 【重大】DeepSeek 余额充值后 remote 打通：对话 1.1s / 只读任务 12.7s / 写任务 14.5s（文件真落盘）。取消 App 硬设 prefer_backend，交给 plan() 按 quality 自动排序 → remote 自然居首。实测对话从 23s 降到 1.2s（19 倍）。
 【意图识别】TOOL_WORDS 拆成 WRITE/EXEC/READ 三类并扩充，补「读取/查看/列出/搜索/分析/统计」等只读词 + 工作区路径指代；新增 write_intent() 区分写与只读。8/8 分流正确。

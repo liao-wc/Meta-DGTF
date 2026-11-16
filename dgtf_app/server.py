@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.289"
+APP_VERSION = "2.11.290"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -22214,12 +22214,19 @@ class Handler(BaseHTTPRequestHandler):
                             _t_call = _thr_ur.Thread(target=_call_ur, daemon=True,
                                                      name="sa-exec-" + _rid_ur[3:])
                             _t_call.start()
-                            _t_call.join(90)
+                            # ★ 复杂任务（多文件重构/全仓分析）远超 90s：
+                            #   原来 join(90) 会误杀，标记 timeout 后用户看不到结果。
+                            #   放宽到 300s（可用 payload.async_timeout_s 覆盖）。
+                            try:
+                                _sa_to = float(_payload_ur.get("async_timeout_s") or 300)
+                            except Exception:
+                                _sa_to = 300.0
+                            _t_call.join(_sa_to)
                             if _t_call.is_alive():
                                 _q["status"] = "timeout"
-                                _q["error"] = "async_exec_timeout_90s"
-                                _q["final"] = ("任务超过 90 秒仍未完成，已标记 timeout；"
-                                               "可点重试本次重新提交。")
+                                _q["error"] = "async_exec_timeout_%.0fs" % _sa_to
+                                _q["final"] = ("任务超过 %.0f 秒仍未完成，已标记 timeout；"
+                                               "可点重试本次重新提交。" % _sa_to)
                                 _sa_async_save(_normalize_sa_run(_q))
                                 return
                             _kind_ur, _res_ur = _box_ur.get()
