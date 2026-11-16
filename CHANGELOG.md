@@ -1,3 +1,6 @@
+【App 2.11.284（2026-11-17，FEAT · Super Agent 输出格式统一为架构文档契约）】· 引擎 V2.4.1
+【修改】新增 _normalize_sa_run 统一出口规范化；dispatch 链、旧链（wrapper 覆盖所有 return）、async queued/完成/status 全部规整成文档第五节 run 契约（14 字段）。无论哪条链输出格式一致，不漂移。
+【验证】实机两链均 缺=[]；契约判据 test_sa_run_contract 新增；后端 23/23；门禁 32/0。
 【App 2.11.283（2026-11-17，FEAT · Super Agent 端到端打通：workbuddy_chat CLI 底层直返）】· 引擎 V2.4.1
 【突破】用户 CLI /login 后，从 %LOCALAPPDATA%/CodeBuddyExtension/Data/Public/auth/Tencent-Cloud.coding-copilot.info 读明文 JWT 注入 CODEBUDDY_AUTH_TOKEN，CLI -p 非交互进程即可直返（绕过 auth domain/端点不匹配）。
 【修改】workbuddy_chat 后端 _wb_auth_env() 自动注入 JWT；_extract_cli_answer 支持 v2.184 JSON 数组流（末尾 type=result 的 result 字段）；App prefer_backend 改为 workbuddy_chat。

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.283"
+APP_VERSION = "2.11.284"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6629,6 +6629,37 @@ def _worker_isolation_apply(ticket_id: str) -> dict:
 
 
 def _super_agent_unified_run(payload: dict) -> dict:
+    """旧链统一入口：包装 impl，所有返回都过视图契约规范化。"""
+    out = _super_agent_unified_run_impl(payload)
+    if isinstance(out, dict) and isinstance(out.get("run"), dict):
+        out = dict(out)
+        out["run"] = _normalize_sa_run(out["run"])
+    return out
+
+
+def _normalize_sa_run(run: dict) -> dict:
+    """把 run 规整成 Super Agent 统一视图契约（文档第五节）。只补缺字段。
+
+    ★ 统一出口：dispatch 链已带全字段；旧链（dispatch=false）缺后端留痕字段，
+      在此补安全默认，保证前端无论走哪条链都看到同一结构，不漂移。
+    """
+    r = dict(run or {})
+    r.setdefault("final", "")
+    r["final"] = str(r.get("final") or "")
+    r.setdefault("backend", str(r.get("kind") or r.get("owner") or ""))
+    r.setdefault("stop_reason", ("ok" if str(r.get("status") or "") == "done"
+                                 else (str(r.get("error") or "unknown")[:80])))
+    r.setdefault("attempts", [])
+    r.setdefault("plan", {})
+    r.setdefault("timeline", [])
+    r.setdefault("dispatch_events", [])
+    r.setdefault("status", "done" if r["final"] else "idle")
+    r.setdefault("ticket_stage", r["status"])
+    r.setdefault("owner", "router")
+    return r
+
+
+def _super_agent_unified_run_impl(payload: dict) -> dict:
     import time as _time
     import uuid as _uuid
     text = str((payload or {}).get("task") or "").strip()
@@ -20794,7 +20825,8 @@ class Handler(BaseHTTPRequestHandler):
                 if _rid_q:
                     _ar_q = _sa_async_load(_rid_q)
                     if isinstance(_ar_q, dict):
-                        return self._json({"ok": True, "latest": _ar_q,
+                        return self._json({"ok": True,
+                                           "latest": _normalize_sa_run(_ar_q),
                                            "async": True})
                 try:
                     __import__("threading").Thread(
@@ -22100,6 +22132,7 @@ class Handler(BaseHTTPRequestHandler):
                         "plan": _d_out.get("plan") or {},
                         "timeline": _bd.timeline(_d_events),
                         "dispatch_events": _d_events[-40:]}
+                    _d_run = _normalize_sa_run(_d_run)
                     try:
                         _sa_async_save(_d_run)
                         _unified_control_save({"latest": _d_run})
@@ -22162,7 +22195,7 @@ class Handler(BaseHTTPRequestHandler):
                                 _q["error"] = "async_exec_timeout_90s"
                                 _q["final"] = ("任务超过 90 秒仍未完成，已标记 timeout；"
                                                "可点重试本次重新提交。")
-                                _sa_async_save(_q)
+                                _sa_async_save(_normalize_sa_run(_q))
                                 return
                             _kind_ur, _res_ur = _box_ur.get()
                             if _kind_ur == "err":
@@ -22171,14 +22204,14 @@ class Handler(BaseHTTPRequestHandler):
                             if isinstance(_res_ur, dict):
                                 _rr_ur = _res_ur.get("run")
                             if isinstance(_rr_ur, dict) and _rr_ur.get("id"):
-                                _sa_async_save(_rr_ur)
+                                _sa_async_save(_normalize_sa_run(_rr_ur))
                             else:
                                 _q["status"] = ("done" if isinstance(_res_ur, dict)
                                                 and _res_ur.get("ok") else "error")
                                 _q["final"] = str(((_res_ur or {}).get("error")
                                                    if isinstance(_res_ur, dict) else "")
                                                   or _q.get("final") or "")
-                                _sa_async_save(_q)
+                                _sa_async_save(_normalize_sa_run(_q))
                         except Exception as _exc_bg:
                             try:
                                 _q["status"] = "error"
@@ -22203,10 +22236,12 @@ class Handler(BaseHTTPRequestHandler):
                     _mode_ur = str(_payload_ur.get("mode") or "auto")
                     return self._json({
                         "ok": True, "async": True,
-                        "run": {"id": _rid_ur, "task": _task_ur,
-                                "mode": _mode_ur, "status": "queued",
-                                "created": _t_ur.time()}})
-                return self._json(_super_agent_unified_run(_payload_ur))
+                        "run": _normalize_sa_run({
+                            "id": _rid_ur, "task": _task_ur,
+                            "mode": _mode_ur, "status": "queued",
+                            "created": _t_ur.time()})})
+                return self._json(_normalize_sa_run(
+                    _super_agent_unified_run(_payload_ur)))
             except Exception as _exc_ur:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_ur)}, 502)
