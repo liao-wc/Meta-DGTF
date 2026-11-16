@@ -129,7 +129,8 @@ class AutonomousExecutor(ExecutorPort):
 
 ALLOW_ROOTS = ("tmp/", "dgtf_memory/")
 MAX_CONTENT = 65536
-ACTION_OPS = ("write_file", "append_file", "mkdir")
+ACTION_OPS = ("write_file", "append_file", "mkdir", "edit_file",
+              "copy_file", "delete_file")
 
 
 def validate_action(action: dict, allow_roots=ALLOW_ROOTS) -> tuple:
@@ -154,6 +155,22 @@ def validate_action(action: dict, allow_roots=ALLOW_ROOTS) -> tuple:
             return False, "content 必须是字符串"
         if len(content.encode("utf-8")) > MAX_CONTENT:
             return False, "content 超过 %d 字节" % MAX_CONTENT
+    if op == "edit_file":
+        old = action.get("old")
+        new = action.get("new")
+        if not isinstance(old, str) or not old:
+            return False, "edit_file 需要非空 old"
+        if not isinstance(new, str):
+            return False, "edit_file 需要字符串 new"
+        if len(new.encode("utf-8")) > MAX_CONTENT:
+            return False, "new 超过 %d 字节" % MAX_CONTENT
+    if op == "copy_file":
+        src = str(action.get("src") or "").strip().replace("\\", "/")
+        if not src:
+            return False, "copy_file 需要 src"
+        ok_src, why_src = validate_action({"op": "mkdir", "path": src}, allow_roots)
+        if not ok_src:
+            return False, "src " + why_src
     return True, ""
 
 
@@ -179,6 +196,35 @@ def apply_action(root, action: dict) -> tuple:
             target.write_text(str(action["content"]), encoding="utf-8")
             return True, "write %s (%d B)" % (action["path"],
                                               len(str(action["content"]).encode("utf-8")))
+        if op == "edit_file":
+            if not target.is_file():
+                return False, "edit_file 目标不存在"
+            old = str(action["old"])
+            text = target.read_text(encoding="utf-8", errors="replace")
+            cnt = text.count(old)
+            if cnt != 1:
+                return False, "old 命中 %d 次（必须恰好 1 次）" % cnt
+            target.write_text(text.replace(old, str(action["new"])), encoding="utf-8")
+            return True, "edit %s（1 处）" % action["path"]
+        if op == "copy_file":
+            src = (base / str(action["src"]).replace("\\", "/")).resolve()
+            try:
+                src.relative_to(base)
+            except Exception:
+                return False, "src 越出工作区"
+            if not src.is_file():
+                return False, "src 不存在"
+            target.write_bytes(src.read_bytes())
+            return True, "copy %s -> %s" % (action["src"], action["path"])
+        if op == "delete_file":
+            # 不硬删：移到 dgtf_memory/trash/，保留可追溯
+            if not target.exists():
+                return False, "目标不存在"
+            trash = (base / "dgtf_memory" / "trash").resolve()
+            trash.mkdir(parents=True, exist_ok=True)
+            dest = trash / ("%d_%s" % (int(__import__("time").time()), target.name))
+            target.replace(dest)
+            return True, "trash %s -> %s" % (action["path"], dest.relative_to(base))
         with target.open("a", encoding="utf-8") as f:
             f.write(str(action["content"]))
         return True, "append %s" % action["path"]

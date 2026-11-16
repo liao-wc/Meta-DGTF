@@ -1,3 +1,7 @@
+【App 2.11.267（2026-11-16，FEAT · 动作集扩到六件套：能改、能复制、能软删）】· 引擎 V2.4.1
+【主题】零成本动作执行器只会写新文件，改不动已有内容、也删不掉 —— 实际用不起来。
+【修改】`ACTION_OPS` 增加 `edit_file`（`old` 必须**恰好命中 1 次**，否则拒绝并报命中数）、`copy_file`（`src` 同样过白名单，不允许把范围外文件复制进来）、`delete_file`（**软删除**：移入 `dgtf_memory/trash/<时间戳>_<原名>`，不硬删）；`/api/agent/mission` 动作校验与执行同步；版本 2.11.267。
+【验证】单测 22/22（新增：命中 0 次/2 次都拒、copy 内容一致、delete 后原件消失且 trash 有副本）；真机验收：`SIM_WRITE_OK → SIM_WRITE_OK_V2`、删除后文件消失并落到 `dgtf_memory/trash/1794824245_sim_write_probe.txt`；fast_gate 32/0。
 【App 2.11.266（2026-11-16，FEAT · 结构化动作执行器：零成本写路径通了）】· 引擎 V2.4.1
 【主题】DSH 与远端 API 同时余额不足（402），两条付费写路径都不可用；写能力不该被余额绑死。
 【修改】新增 `ActionExecutor`：任务可携带 `actions`（write_file / append_file / mkdir），执行前校验 op 白名单、路径白名单（tmp/ 与 dgtf_memory/）、content ≤64KB、禁 `..` 与绝对路径，执行后再做一次 `relative_to` 越界检查；`pick()` 优先级改为 actions > 显式 executor > 权限；有 actions 的写任务不再要求 DSH 在跑；`/api/agent/mission` 透传 actions；版本 2.11.266。

@@ -246,6 +246,46 @@ class TestActionExecutor(unittest.TestCase):
             ok, why = ep.validate_action(a)
             self.assertTrue(ok, "应允许：%s（%s）" % (a, why))
 
+    def test_edit_requires_unique_match(self):
+        from dgtf_super_agent.src import executor_port as ep
+        import tempfile
+        from pathlib import Path as P
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        f = P(tmp.name) / "tmp"
+        f.mkdir()
+        (f / "a.txt").write_text("A A", encoding="utf-8")
+        ok, note = ep.apply_action(tmp.name, {"op": "edit_file", "path": "tmp/a.txt",
+                                             "old": "A", "new": "B"})
+        self.assertFalse(ok, "命中两次必须拒绝")
+        self.assertIn("2", note)
+        ok2, _ = ep.apply_action(tmp.name, {"op": "edit_file", "path": "tmp/a.txt",
+                                            "old": "AA", "new": "B"})
+        self.assertFalse(ok2, "命中零次必须拒绝")
+        (f / "b.txt").write_text("UNIQUE", encoding="utf-8")
+        ok3, _ = ep.apply_action(tmp.name, {"op": "edit_file", "path": "tmp/b.txt",
+                                            "old": "UNIQUE", "new": "DONE"})
+        self.assertTrue(ok3)
+        self.assertEqual((f / "b.txt").read_text(encoding="utf-8"), "DONE")
+
+    def test_copy_and_soft_delete(self):
+        from dgtf_super_agent.src import executor_port as ep
+        import tempfile
+        from pathlib import Path as P
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        (P(tmp.name) / "tmp").mkdir()
+        (P(tmp.name) / "tmp" / "a.txt").write_text("X", encoding="utf-8")
+        ok, _ = ep.apply_action(tmp.name, {"op": "copy_file", "src": "tmp/a.txt",
+                                           "path": "tmp/b.txt"})
+        self.assertTrue(ok)
+        self.assertEqual((P(tmp.name) / "tmp" / "b.txt").read_text(encoding="utf-8"), "X")
+        ok2, note = ep.apply_action(tmp.name, {"op": "delete_file", "path": "tmp/a.txt"})
+        self.assertTrue(ok2, note)
+        self.assertFalse((P(tmp.name) / "tmp" / "a.txt").exists())
+        trash = list((P(tmp.name) / "dgtf_memory" / "trash").glob("*a.txt"))
+        self.assertTrue(trash, "应移入 trash 而不是硬删")
+
     def test_run_step_writes_file(self):
         from dgtf_super_agent.src import executor_port as ep
         import tempfile
