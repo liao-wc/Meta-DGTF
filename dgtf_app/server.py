@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.282"
+APP_VERSION = "2.11.283"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -22075,9 +22075,10 @@ class Handler(BaseHTTPRequestHandler):
                     _d_task = str(_payload_ur.get("task") or "").strip()
                     _d_ctx = {"root": str(Path(__file__).resolve().parent.parent),
                               "mode": str(_payload_ur.get("mode") or "auto")}
-                    # 对话默认首选 DeepSeek 官方 API（remote：底层直返文本，零浏览器）；
-                    # 降级链：workbuddy_chat(CLI) → deepseek_web → workbuddy_web 兜底。
-                    _d_ctx.setdefault("prefer_backend", "remote")
+                    # 对话默认首选 workbuddy_chat（CLI 底层直返文本，已登录可用）；
+                    # remote(DeepSeek API) 需余额，未配好时降级链自动跳过；
+                    # 再降级 deepseek_web → workbuddy_web 兜底。
+                    _d_ctx.setdefault("prefer_backend", "workbuddy_chat")
                     for _k in ("backend", "actions", "dry_run", "needs_tools",
                                "allow_workbuddy", "allow_deepseek_web",
                                "mcp_config", "allowed_tools", "web_wait_s"):

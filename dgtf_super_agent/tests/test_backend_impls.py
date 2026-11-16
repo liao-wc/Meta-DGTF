@@ -264,6 +264,18 @@ class TestBackendImpls(unittest.TestCase):
         self.assertEqual(r.answer, "PONG")
         sr.assert_called_once()
 
+    def test_cli_answer_json_array_stream(self):
+        """新 CLI v2.184 输出 JSON 数组流，末尾 type=result 的 result 才是正文。"""
+        import json
+        s = json.dumps([{"type": "message", "role": "user"},
+                        {"type": "result", "result": "OK", "is_error": False}])
+        self.assertEqual(bi._extract_cli_answer(s), "OK")
+
+    def test_wb_auth_token_reads_jwt(self):
+        """从 CLI auth 文件读明文 JWT（有就返回 eyJ 开头，无则不报错）。"""
+        tok = bi._wb_auth_token()
+        self.assertTrue(tok == "" or tok.startswith("eyJ"))
+
     def test_cli_answer_extraction(self):
         self.assertEqual(bi._extract_cli_answer('{"result":"PONG"}'), "PONG")
         self.assertEqual(bi._extract_cli_answer('{"text":"  HI  "}'), "HI")

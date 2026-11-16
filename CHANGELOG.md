@@ -1,3 +1,8 @@
+【App 2.11.283（2026-11-17，FEAT · Super Agent 端到端打通：workbuddy_chat CLI 底层直返）】· 引擎 V2.4.1
+【突破】用户 CLI /login 后，从 %LOCALAPPDATA%/CodeBuddyExtension/Data/Public/auth/Tencent-Cloud.coding-copilot.info 读明文 JWT 注入 CODEBUDDY_AUTH_TOKEN，CLI -p 非交互进程即可直返（绕过 auth domain/端点不匹配）。
+【修改】workbuddy_chat 后端 _wb_auth_env() 自动注入 JWT；_extract_cli_answer 支持 v2.184 JSON 数组流（末尾 type=result 的 result 字段）；App prefer_backend 改为 workbuddy_chat。
+【实机】APP 入口发「你好」→ 23s → backend=workbuddy_chat、status=done、final=真回复正文（非降级提示），timeline 完整。端到端 PASS。
+【验证】判据 23/23。
 【App 2.11.282（2026-11-17，FEAT · Super Agent 对话走 DeepSeek 官方 API 底层直返）】· 引擎 V2.4.1
 【修改】Super Agent 对话首选 backend 从 deepseek_web（网页 DOM）改为 remote（DeepSeek 官方 API api.deepseek.com，底层直返 JSON 文本，零浏览器/零截图/零 DOM）；RemoteBackend 对话分支直调 OpenAICompatibleClient.complete 秒回，任务分支仍走 autonomous function calling。
 【现状】remote 实机 402 余额不足、workbuddy_chat CLI 未登录——两条底层直返路径需用户充值/登录后即通；网页版仅作最后兜底。

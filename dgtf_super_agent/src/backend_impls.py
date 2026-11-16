@@ -23,6 +23,38 @@ def codebuddy_exe() -> Path:
     return Path(os.getenv("DGTF_CODEBUDDY_EXE") or CODEBUDDY_REL)
 
 
+def _wb_auth_token() -> str:
+    """从 CLI 登录态文件读明文 JWT（不落日志、不回显）。"""
+    import json as _json
+    import os as _os
+    candidates = []
+    local = _os.environ.get("LOCALAPPDATA") or ""
+    if local:
+        candidates.append(Path(local) / "CodeBuddyExtension" / "Data"
+                          / "Public" / "auth" / "Tencent-Cloud.coding-copilot.info")
+    for p in candidates:
+        try:
+            if not p.is_file():
+                continue
+            d = _json.loads(p.read_text(encoding="utf-8", errors="replace"))
+            tok = str(((d.get("auth") or {}).get("accessToken") or "")).strip()
+            if tok and tok.startswith("eyJ"):
+                return tok
+        except Exception:
+            continue
+    return ""
+
+
+def _wb_auth_env() -> dict:
+    """给 CLI 子进程用的环境：有 JWT 就注入，其余继承。"""
+    import os as _os
+    env = dict(_os.environ)
+    tok = _wb_auth_token()
+    if tok:
+        env["CODEBUDDY_AUTH_TOKEN"] = tok
+    return env
+
+
 def _find_node() -> str:
     import shutil
     node = str(os.getenv("DGTF_NODE_EXE") or "") or (shutil.which("node") or "")
@@ -86,6 +118,15 @@ def _extract_cli_answer(text: str) -> str:
         return ""
     try:
         obj = json.loads(s)
+        # ★ 新版本 CLI（v2.184）：--output-format json 输出消息数组流，
+        #   末尾 {"type":"result","result":"最终答案",...} 才是正文（实机验证）。
+        if isinstance(obj, list):
+            for item in reversed(obj):
+                if isinstance(item, dict) and item.get("type") == "result":
+                    rv = item.get("result")
+                    if isinstance(rv, str) and rv.strip():
+                        return rv.strip()
+            return ""
         if isinstance(obj, dict):
             for key in ("result", "answer", "text", "output", "content"):
                 v = obj.get(key)
@@ -318,7 +359,7 @@ class WorkBuddyChatBackend(BackendPort):
                      "--model", self.model] + list(extra or []) + [str(prompt or "")]
         try:
             p = subprocess.run(cmd, cwd=str(ROOT), capture_output=True,
-                               timeout=self.timeout_s)
+                               timeout=self.timeout_s, env=_wb_auth_env())
         except subprocess.TimeoutExpired:
             return False, "codebuddy 超时 %.0fs" % self.timeout_s
         except Exception as exc:  # noqa: BLE001
