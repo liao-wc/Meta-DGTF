@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.278"
+APP_VERSION = "2.11.279"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -19413,6 +19413,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_drv.status(limit=int(_d.get("limit") or 20)))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/backends/refresh":
+            try:
+                from dgtf_super_agent.src.backend_impls import probe_wb_login
+                return self._json({"ok": True,
+                                   "workbuddy_login": probe_wb_login(
+                                       force=True, timeout_s=45)})
+            except Exception as _exc_rb:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_rb)[:200]}, 500)
         if p == "/api/agent/backends":
             try:
                 from dgtf_super_agent.src import backend_dispatch as _bd_bg
@@ -25511,6 +25520,11 @@ def main() -> int:
             try:
                 from dgtf_super_agent.src.backend_impls import probe_wb_login
                 probe_wb_login(timeout_s=45)
+                # 登录是人工动作，事后才知道；每 5 分钟重探一次，
+                # 一旦登录成功，两个 WorkBuddy 后端自动进入候选，无需重启 App。
+                while True:
+                    _t_wb.sleep(300.0)
+                    probe_wb_login(force=True, timeout_s=45)
             except Exception:  # noqa: BLE001
                 pass
 

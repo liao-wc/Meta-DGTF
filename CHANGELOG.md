@@ -1,3 +1,8 @@
+【App 2.11.279（2026-11-16，FEAT · WorkBuddy 登录后自动生效）】· 引擎 V2.4.1
+【主题】2.11.278 只在 App 启动时探测一次 WorkBuddy 登录态；而登录是用户事后双击脚本完成的人工动作，App 不会知道，必须重启才认。
+【修改】启动预热线程改为常驻：每 5 分钟 `force` 重探一次，一旦登录成功两个 WorkBuddy 后端自动进入调度候选，无需重启；新增 `GET /api/agent/backends/refresh` 供界面手动立即重探；配置面板状态行拆出文本 span 并加「刷新后端」按钮，前端每 60s 自动刷新显示。版本 2.11.279。
+【修改·补】手动「刷新后端」遇到后台正在探测时，原实现立刻返回旧缓存（点了像没反应）；改为强制刷新会等待正在进行的探测结束，最多 45s。另外按用户要求**删掉首屏输入框的 DSH Agent 模式按钮**（`#pill-dsh`），首屏只保留 Super Agent 模式；JS 的 `toggleDshMode()` 保留给历史会话恢复等内部路径，且有空值容错。
+【验证】SA 套件 **209/209**；`fast_gate` 32/0；`node --check` 通过；实机点击验收：浏览器输入框输入任务 → Super Agent 模式发送 → 调度选中 `deepseek_web` → timeline 4 条 → `done`。
 【App 2.11.278（2026-11-16，FEAT · WorkBuddy 一键登录 + 启动自动识别授权态）】· 引擎 V2.4.1
 【主题】WorkBuddy CLI 的安装路径不在工作区也不在 PATH，且 `/login` 是 TUI 内命令，用户每次都要记一长串路径；同时 App 侧对未登录后端仍会浪费 120s 超时才知道失败。
 【修改】项目根新增 `login_workbuddy.cmd`：双击进 TUI，自动探测 node 与 CLI 路径（支持 `DGTF_NODE_EXE` / `DGTF_CODEBUDDY_EXE` 覆盖），用户只需输 `/login`。后端侧新增 `wb_login_state()/probe_wb_login()`：App 启动后台 3s 后跑一次最小调用探测，结果缓存 5 分钟；已登录则两个 WorkBuddy 后端自动进入调度候选，未登录则**自动跳过并给原因**，不再选它再超时；`plan()` 只读缓存，不会同步等 12 秒。新增 `GET /api/agent/backends` 暴露 10 个后端的可用性与登录态；配置面板显示"可用 N/10 · WorkBuddy 已登录/未登录"。版本 2.11.278。

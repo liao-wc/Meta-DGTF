@@ -1,0 +1,8 @@
+feat(wb): 登录后自动生效 + 首屏只留 Super Agent（2.11.279）
+
+- 启动预热改常驻：每 5 分钟重探登录态，登录后 WorkBuddy 后端自动进候选，
+  无需重启；新增 /api/agent/backends/refresh 与面板刷新按钮。
+- 手动刷新遇后台探测时等待其结束，不再"点了没反应"；判据 +1。
+- 删除首屏 DSH Agent 模式按钮；JS toggleDshMode 保留给内部路径且有空值容错。
+- 实机点击验收：输入框 → Super Agent → deepseek_web → timeline 4 条 → done。
+- 判据：SA 209/209、fast_gate 32/0、版本账全绿。

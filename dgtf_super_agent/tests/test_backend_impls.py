@@ -128,6 +128,29 @@ class TestBackendImpls(unittest.TestCase):
             bi._WB_LOGIN.clear()
             bi._WB_LOGIN.update(old)
 
+    def test_force_refresh_waits_for_busy_probe(self):
+        """后台探测中时强制刷新不能立刻返回旧缓存。"""
+        import threading
+        import time as _t
+        old = dict(bi._WB_LOGIN)
+        try:
+            bi._WB_LOGIN.clear()
+            bi._WB_LOGIN.update({"at": 0.0, "ok": False, "why": "未探测",
+                                 "busy": True})
+
+            def finish():
+                _t.sleep(0.6)
+                bi._WB_LOGIN.update({"at": float(_t.time()), "ok": True,
+                                     "why": "已登录", "busy": False})
+
+            threading.Thread(target=finish, daemon=True).start()
+            st = bi.probe_wb_login(force=True, timeout_s=5)
+            self.assertTrue(st["ok"], "应等到后台探测完成后的新状态")
+            self.assertGreater(st["at"], 0)
+        finally:
+            bi._WB_LOGIN.clear()
+            bi._WB_LOGIN.update(old)
+
     def test_cli_answer_extraction(self):
         self.assertEqual(bi._extract_cli_answer('{"result":"PONG"}'), "PONG")
         self.assertEqual(bi._extract_cli_answer('{"text":"  HI  "}'), "HI")

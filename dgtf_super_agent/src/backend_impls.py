@@ -344,7 +344,16 @@ def probe_wb_login(force: bool = False, timeout_s: float = 45.0) -> dict:
     if (not force) and _WB_LOGIN["at"] and now - float(_WB_LOGIN["at"]) < _WB_TTL:
         return wb_login_state()
     if _WB_LOGIN["busy"]:
-        return wb_login_state()
+        if not force:
+            return wb_login_state()
+        # 手动刷新遇到后台正在探测时不能立刻返回旧值（点了像没反应）；
+        # 等它结束再决定要不要自己重跑。
+        import time as _tw
+        deadline = float(_tw.time()) + timeout_s
+        while _WB_LOGIN["busy"] and float(_tw.time()) < deadline:
+            _tw.sleep(0.3)
+        if _WB_LOGIN["at"] and float(_tw.time()) - float(_WB_LOGIN["at"]) < _WB_TTL:
+            return wb_login_state()
     _WB_LOGIN["busy"] = True
     try:
         ok, out = WorkBuddyChatBackend(timeout_s=timeout_s)._call("只回复 OK")

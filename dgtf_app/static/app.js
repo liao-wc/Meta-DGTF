@@ -17249,20 +17249,31 @@ async function saveHumanConfirmations() {
 
   // 后端状态：App 启动时已后台探测 WorkBuddy 登录态，这里只读取展示。
   function initBackendStates() {
-    const el = document.getElementById("sa-backend-state");
+    const el = document.getElementById("sa-backend-state-text");
     if (!el) return;
-    try {
-      api("/api/agent/backends").then(function (r) {
-        if (!r || !r.ok) { el.textContent = "后端状态：读取失败"; return; }
-        const all = r.backends || [];
-        const n = all.filter(function (b) { return b && b.available; }).length;
-        const w = r.workbuddy_login || {};
-        const ws = !w.at ? "未探测"
-          : (w.ok ? "已登录" : "未登录（" + String(w.why || "").slice(0, 48) + "）");
-        el.textContent = "后端状态：可用 " + n + "/" + all.length
-          + " · WorkBuddy " + ws;
-      }).catch(function () { el.textContent = "后端状态：读取失败"; });
-    } catch (_) { el.textContent = "后端状态：读取失败"; }
+    const load = function () {
+      try {
+        api("/api/agent/backends").then(function (r) {
+          if (!r || !r.ok) { el.textContent = "后端状态：读取失败"; return; }
+          const all = r.backends || [];
+          const n = all.filter(function (b) { return b && b.available; }).length;
+          const w = r.workbuddy_login || {};
+          const ws = !w.at ? "未探测"
+            : (w.ok ? "已登录" : "未登录（" + String(w.why || "").slice(0, 48) + "）");
+          el.textContent = "后端状态：可用 " + n + "/" + all.length
+            + " · WorkBuddy " + ws;
+        }).catch(function () { el.textContent = "后端状态：读取失败"; });
+      } catch (_) { el.textContent = "后端状态：读取失败"; }
+    };
+    const btn = document.getElementById("sa-backend-refresh");
+    if (btn) btn.addEventListener("click", function () {
+      el.textContent = "后端状态：正在重新探测 WorkBuddy 登录态…";
+      try {
+        api("/api/agent/backends/refresh").then(load).catch(load);
+      } catch (_) { load(); }
+    });
+    load();
+    window.setInterval(load, 60000);
   }
   document.addEventListener("DOMContentLoaded", initBackendStates);
   } else {
