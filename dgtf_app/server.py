@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.268"
+APP_VERSION = "2.11.269"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -19366,6 +19366,16 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:  # noqa: BLE001
                     _d = {}
                 _act = str(_d.get("action") or "").strip().lower()
+                if _act == "templates":
+                    return self._json(_drv.templates())
+                if _act == "save_template":
+                    return self._json(_drv.save_template(
+                        str(_d.get("name") or ""), _d))
+                if _act == "delete_template":
+                    return self._json(_drv.delete_template(str(_d.get("name") or "")))
+                if _act == "preview_template":
+                    return self._json(_drv.preview_template(
+                        str(_d.get("name") or ""), str(_d.get("goal") or "")))
                 if _act == "preview":
                     return self._json(_drv.preview(list(_d.get("actions") or [])))
                 if _act == "start":
@@ -19391,7 +19401,8 @@ class Handler(BaseHTTPRequestHandler):
                         permission=str(_d.get("permission") or "read-only"),
                         allow_write=bool(_d.get("allow_write")),
                         executor=str(_d.get("executor") or ""),
-                        actions=list(_d.get("actions") or [])))
+                        actions=list(_d.get("actions") or []),
+                        template=str(_d.get("template") or "")))
                 _mid = str(_d.get("mission_id") or _d.get("id") or "")
                 if _act == "pause":
                     return self._json(_drv.pause(_mid))
@@ -21490,6 +21501,16 @@ class Handler(BaseHTTPRequestHandler):
                 from dgtf_super_agent.src import autonomy_driver as _drv
                 _d = self._read_json() or {}
                 _act = str(_d.get("action") or "").strip().lower()
+                if _act == "templates":
+                    return self._json(_drv.templates())
+                if _act == "save_template":
+                    return self._json(_drv.save_template(
+                        str(_d.get("name") or ""), _d))
+                if _act == "delete_template":
+                    return self._json(_drv.delete_template(str(_d.get("name") or "")))
+                if _act == "preview_template":
+                    return self._json(_drv.preview_template(
+                        str(_d.get("name") or ""), str(_d.get("goal") or "")))
                 if _act == "preview":
                     return self._json(_drv.preview(list(_d.get("actions") or [])))
                 if _act == "start":
@@ -21515,7 +21536,8 @@ class Handler(BaseHTTPRequestHandler):
                         permission=str(_d.get("permission") or "read-only"),
                         allow_write=bool(_d.get("allow_write")),
                         executor=str(_d.get("executor") or ""),
-                        actions=list(_d.get("actions") or [])))
+                        actions=list(_d.get("actions") or []),
+                        template=str(_d.get("template") or "")))
                 _mid = str(_d.get("mission_id") or _d.get("id") or "")
                 if _act == "pause":
                     return self._json(_drv.pause(_mid))

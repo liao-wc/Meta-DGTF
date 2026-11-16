@@ -221,6 +221,60 @@ class TestExecutorPort(unittest.TestCase):
         self.assertTrue(r.ok and r.progress)
 
 
+class TestActionTemplates(unittest.TestCase):
+    def _tmp(self):
+        import tempfile
+        from pathlib import Path as P
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        return P(tmp.name)
+
+    def test_builtin_present(self):
+        from dgtf_super_agent.src import autonomy_templates as tp
+        root = self._tmp()
+        names = [x["name"] for x in tp.list_all(root)]
+        self.assertIn("tmp_probe", names)
+        self.assertTrue(all(x["builtin"] for x in tp.list_all(root)))
+
+    def test_save_list_delete_roundtrip(self):
+        from dgtf_super_agent.src import autonomy_templates as tp
+        root = self._tmp()
+        r = tp.save(root, "mine", {"actions": [{"op": "mkdir", "path": "tmp"}],
+                                   "permission": "workspace-write", "allow_write": True,
+                                   "title": "我的模板"})
+        self.assertTrue(r["ok"])
+        row = tp.get(root, "mine")
+        self.assertEqual(row["title"], "我的模板")
+        self.assertFalse([x for x in tp.list_all(root) if x["name"] == "mine"][0]["builtin"])
+        d = tp.delete(root, "mine")
+        self.assertTrue(d["ok"])
+        self.assertEqual(tp.get(root, "mine"), {})
+
+    def test_builtin_cannot_delete(self):
+        from dgtf_super_agent.src import autonomy_templates as tp
+        root = self._tmp()
+        r = tp.delete(root, "tmp_probe")
+        self.assertFalse(r["ok"])
+        self.assertIn("内置", r["error"])
+
+    def test_expand_placeholders(self):
+        from dgtf_super_agent.src import autonomy_templates as tp
+        acts = tp.expand([{"op": "append_file", "path": "dgtf_memory/notes/a.md",
+                           "content": "{{date}} {{goal}}"}], {"goal": "目标X"})
+        self.assertIn("目标X", acts[0]["content"])
+        self.assertNotIn("{{date}}", acts[0]["content"])
+
+    def test_template_preview_passes_validation(self):
+        from dgtf_super_agent.src import autonomy_templates as tp
+        from dgtf_super_agent.src import executor_port as ep
+        root = self._tmp()
+        row = tp.get(root, "tmp_probe")
+        acts = tp.expand(row["actions"], {})
+        for a in acts:
+            ok, why = ep.validate_action(a)
+            self.assertTrue(ok, "%s 被拒：%s" % (a, why))
+
+
 class TestActionExecutor(unittest.TestCase):
     def test_validate_rejects_danger(self):
         from dgtf_super_agent.src import executor_port as ep

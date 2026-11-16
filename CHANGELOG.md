@@ -1,3 +1,7 @@
+【App 2.11.269（2026-11-16，FEAT · 动作模板库）】· 引擎 V2.4.1
+【主题】动作清单每次手写 JSON，重复且易错；常用序列（写探针、追加备忘、清 tmp）应可复用。
+【修改】新增 `src/autonomy_templates.py`：内置 tmp_probe / note_append / tmp_cleanup 三个模板，自定义存 `dgtf_memory/autonomy/templates.json`（可覆盖同名内置，内置不可删）；支持 `{{now}}/{{date}}/{{mission_id}}/{{goal}}` 占位；`/api/agent/mission` 增 `templates / save_template / delete_template / preview_template`，`start` 支持 `template` 展开；UI 加模板下拉、载入、存为模板；版本 2.11.269。
+【验证】单测 30/30（内置存在、自定义存取删、内置拒删、占位替换、模板展开后全部通过动作校验）；真机：`template=tmp_probe` 生成 `SIM_WRITE_OK 2026-11-16 18:28:39`，`template=tmp_cleanup` 移到 trash；fast_gate 32/0。
 【App 2.11.268（2026-11-16，FEAT · 动作预览 + trash 保留策略）】· 引擎 V2.4.1
 【主题】动作清单一执行就落盘，改之前没法先看会改什么；trash 只进不出会无限增长。
 【修改】新增 `preview_actions()`：在**临时目录里串行模拟**整份动作清单再报告结果（单文件 stage 上限 2MB），解决"先写再改"链式动作被误判的问题，真实工作区零改动；`POST /api/agent/mission` 增 `action=preview`；UI 加动作清单输入框与「预览」按钮；`delete_file` 后自动 `cleanup_trash()`（保留 14 天、最多 200 个）；版本 2.11.268。

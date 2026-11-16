@@ -17056,6 +17056,59 @@ async function saveHumanConfirmations() {
       const el = document.querySelector(sel);
       if (el) el.addEventListener('click', () => missionAction(act));
     };
+    const _tplSel = document.querySelector('#sa-mission-tpl');
+    const _tplCache = {items: []};
+    async function loadTemplates() {
+      try {
+        const r = await api('/api/agent/mission', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({action: 'templates'})});
+        _tplCache.items = (r && r.items) || [];
+        if (!_tplSel) return;
+        const cur = _tplSel.value;
+        _tplSel.innerHTML = '<option value="">模板…</option>' + _tplCache.items.map((t2) =>
+          '<option value="' + escM(t2.name) + '">' + escM((t2.title || t2.name))
+          + (t2.builtin ? '' : ' *') + '</option>').join('');
+        _tplSel.value = cur;
+      } catch (e) { /* 模板列表失败不影响主流程 */ }
+    }
+    if (_tplSel) loadTemplates();
+    const _tplLoad = document.querySelector('#sa-mission-tpl-load');
+    if (_tplLoad) _tplLoad.addEventListener('click', () => {
+      const name = _tplSel ? _tplSel.value : '';
+      const row = _tplCache.items.find((x) => x.name === name);
+      if (!row) return;
+      const ta = document.querySelector('#sa-mission-actions');
+      if (ta) ta.value = JSON.stringify(row.actions || [], null, 2);
+      const permSel = document.querySelector('#sa-mission-perm');
+      if (permSel && row.permission) permSel.value = row.permission;
+      const aw = document.querySelector('#sa-mission-allow-write');
+      if (aw && row.allow_write) aw.checked = true;
+      const gi = document.querySelector('#sa-mission-goal');
+      if (gi && !String(gi.value || '').trim() && row.title) gi.value = row.title;
+      const out = document.querySelector('#sa-mission-preview-out');
+      if (out) out.textContent = '已载入模板「' + (row.title || row.name) + '」，点「预览」看会改什么';
+    });
+    const _tplSave = document.querySelector('#sa-mission-tpl-save');
+    if (_tplSave) _tplSave.addEventListener('click', async () => {
+      const out = document.querySelector('#sa-mission-preview-out');
+      const name = ((document.querySelector('#sa-mission-tpl-name') || {}).value || '').trim();
+      let acts = [];
+      try {
+        acts = JSON.parse(((document.querySelector('#sa-mission-actions') || {}).value || '[]').trim() || '[]');
+      } catch (e) { if (out) out.textContent = 'JSON 解析失败'; return; }
+      if (!name) { if (out) out.textContent = '先填模板名'; return; }
+      try {
+        const r = await api('/api/agent/mission', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({action: 'save_template', name: name,
+            actions: acts,
+            permission: ((document.querySelector('#sa-mission-perm') || {}).value) || 'read-only',
+            allow_write: !!(document.querySelector('#sa-mission-allow-write') || {}).checked})});
+        if (out) out.textContent = (r && r.ok) ? '已保存模板「' + name + '」' : ('保存失败：' + ((r && r.error) || ''));
+        await loadTemplates();
+      } catch (e) { if (out) out.textContent = '保存失败：' + String(e.message || e).slice(0, 80); }
+    });
     const pv = document.querySelector('#sa-mission-preview');
     if (pv) pv.addEventListener('click', async () => {
       const out = document.querySelector('#sa-mission-preview-out');

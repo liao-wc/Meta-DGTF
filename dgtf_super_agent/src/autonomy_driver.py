@@ -24,6 +24,7 @@ from pathlib import Path
 
 from . import autonomy_loop as loop
 from . import executor_port
+from . import autonomy_templates as tpl
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 STATE_DIR = ROOT / "dgtf_memory" / "autonomy"
@@ -276,9 +277,18 @@ def start(goal: str, max_steps: int = 3, dry_run: bool = False,
           daily_cap: int = 0,
           permission: str = executor_port.READ_ONLY,
           allow_write: bool = False, executor: str = "",
-          actions: list = None) -> dict:
+          actions: list = None, template: str = "") -> dict:
     global _THREAD
     goal = str(goal or "").strip()
+    if template:
+        _t = tpl.get(ROOT, template)
+        if not _t:
+            return {"ok": False, "error": "模板不存在：%s" % template}
+        actions = tpl.expand(_t.get("actions"), {"goal": goal})
+        permission = str(_t.get("permission") or permission)
+        allow_write = bool(_t.get("allow_write") or allow_write)
+        if not goal:
+            goal = str(_t.get("title") or template)
     if not goal:
         return {"ok": False, "error": "goal 不能为空"}
     _acts = list(actions or [])
@@ -362,6 +372,25 @@ def stop(mid: str = "") -> dict:
         st["updated_at"] = time.time()
         save_state(st)
         return {"ok": True, "state": _summ(st), "missions": list_missions()}
+
+
+def templates() -> dict:
+    return {"ok": True, "items": tpl.list_all(ROOT)}
+
+
+def save_template(name: str, payload: dict) -> dict:
+    return tpl.save(ROOT, name, payload or {})
+
+
+def delete_template(name: str) -> dict:
+    return tpl.delete(ROOT, name)
+
+
+def preview_template(name: str, goal: str = "") -> dict:
+    row = tpl.get(ROOT, name)
+    if not row:
+        return {"ok": False, "error": "模板不存在"}
+    return preview(tpl.expand(row.get("actions"), {"goal": goal}))
 
 
 def preview(actions) -> dict:
