@@ -1,10 +1,10 @@
 {
  "schema": "dgtf.release_process.v1",
- "ts": 1794813924.233383,
- "iso": "2026-11-16T15:25:24",
+ "ts": 1794815421.0977154,
+ "iso": "2026-11-16T15:50:21",
  "engine": "dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py",
  "engine_version": "2.4.1",
- "app_version": "2.11.252",
+ "app_version": "2.11.253",
  "pre_tag": true,
  "post_tag": false,
  "passed": 30,
@@ -84,12 +84,12 @@
   {
    "name": "App 版本一致性",
    "status": "PASS",
-   "detail": "App 2.11.252"
+   "detail": "App 2.11.253"
   },
   {
    "name": "fast_gate 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-11-16T15:19:33"
+   "detail": "2026-11-16T15:48:50"
   },
   {
    "name": "v2_tests 证据新鲜且全绿",
@@ -119,7 +119,7 @@
   {
    "name": "四层初衷保真门禁证据",
    "status": "FAIL",
-   "detail": "过旧（26.8h > 24h）：docs/fidelity_gate_latest.json"
+   "detail": "过旧（27.3h > 24h）：docs/fidelity_gate_latest.json"
   },
   {
    "name": "README ↔ v2_tests 数字",
@@ -162,7 +162,7 @@
    "detail": "pre-tag 模式：尚未打（commit 后 --post-tag 复核）"
   },
   {
-   "name": "app-V2.11.252",
+   "name": "app-V2.11.253",
    "status": "N/A",
    "detail": "pre-tag 模式：App 标签待复核"
   },

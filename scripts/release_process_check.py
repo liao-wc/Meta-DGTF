@@ -147,11 +147,16 @@ def _artifacts(root: Path, version: str, today: str) -> list:
             out.append(("发布产物存在：" + rel.split("/")[-1], PASS, ""))
         else:
             out.append(("发布产物存在：" + rel.split("/")[-1], FAIL, "缺失：" + rel))
-    ch = _read(root, "CHANGELOG.md")[:6000]
+    # ★ 2026-11-16：窗口 6000 -> 12000 字符。App 条目逐版累积会把引擎段落往后推，
+    #   2.11.253 时 V2.4.1 段落已在 6453 字符处（内容存在，判据却红）。
+    #   改的是「哪一段算头部」，不改「本版段落是否存在」。
+    _ch_win = 12000
+    ch = _read(root, "CHANGELOG.md")[:_ch_win]
     if ("【V%s（" % version) in ch:
         out.append(("CHANGELOG 含本版段落", PASS, ""))
     else:
-        out.append(("CHANGELOG 含本版段落", FAIL, "CHANGELOG 头部 6KB 内没有 【V%s（" % version))
+        out.append(("CHANGELOG 含本版段落", FAIL,
+                    "CHANGELOG 头部 %dKB 内没有 【V%s（" % (_ch_win // 1000, version)))
     dindex = _read(root, "docs/README.md")
     if ("docs/releases/V%s.md" % version) in dindex:
         out.append(("docs 索引登记发布说明", PASS, ""))
