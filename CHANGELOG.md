@@ -1,3 +1,13 @@
+【App 2.11.260（2026-11-16，FEAT · 执行器端口）】· 引擎 V2.4.1
+【主题】自主循环只会投只读 mission，不能写工作区；执行方式硬编码在驱动里，加一种执行方式就得改驱动。
+【修改】新增 `dgtf_super_agent/src/executor_port.py`：DryRun / Mission(只读) / Autonomous(读写，走 run_autonomous + 工具层) 三种实现，按任务权限选择；写权限必须 `allow_write=true` 显式确认，模型不可用时退回只读并留痕（不静默降级）；驱动改为调用端口；`/api/agent/mission` 透传 permission/allow_write；UI 增「权限 / 确认写」；版本 2.11.260。
+【验证】仿真台 17/17（新增 5 条：按权限选执行器、写权限拒绝、降级留痕、dry-run 步）；node --check / py_compile 通过；fast_gate 32/0。
+【App 2.11.260（2026-11-16，FIX · 标签错位与盲评废题）】· 引擎 V2.4.1
+【主题】(a) Agent 面板「任务队列 / 消费者结果」点开是空白；(b) CADF 盲评出的 A/B 两个选项一字不差，评了零信息量。
+【根因】(a) 点击用 `#view-agent .agent-sec` 取全部 section，但 tab 组之外还挂着 `#sa-mission-sec`（自主任务）与 `#sa-cadf-blind-sec`（CADF 盲评）两个 .agent-sec，索引整体前移 2 位 ⇒ tab0 显示「自主任务」、tab1 显示「CADF 盲评」，真正的队列/结果被 hide；初始化那行同样错位。(b) `docs/context_ab_blind_latest.json` 30 行里 28 行 baseline_answer == pruned_answer（裁剪上下文没改变答案），`_cadf_blind_next()` 无条件轮转出题。
+【修改】tab 选择器收窄到 `#view-agent .agent-grid .agent-sec`（两处）；新增 `_cadf_answers_same()`（空白折叠 + 大小写归一 + 去包裹引号，只判等不改语义），`_cadf_blind_next()` 只在可区分池里取题，**case_id 仍返回 rows 原始下标**（投票端靠 `idx % 2` 还原 ab/ba，换索引会张冠李戴）；池空返回 `no_discriminative_cases` 而不是硬出一张废题；返回体新增 `pool`/`rows`，前端统计行显示「可评 N/M 题」；版本 2.11.260。
+【验证】`_probe_20261116_cadf_tab.py` 19/19：DOM 侧证明 grid 内恰好 10 个 section、grid 外恰好 2 个（sa-mission / sa-cadf-blind）、旧选择器 idx0 确为「自主任务」；后端侧 4 个变异体（全同答案 ⇒ 拒出题、唯一可评题 ⇒ 只出它、空数据集 ⇒ no_blind_dataset、真实集 2/30 ⇒ case_id=3 且 ab/ba 顺序正确）；沙箱隔离，真实数据集字节未变。`node --check` / `py_compile` 通过。
+【遗留】数据集 28/30 不可评是**上下文裁剪对答案零影响**的证据，不是 UI bug：可评池只剩 2 道，盲评在当前产物上基本无法产出 A/B 结论。要么重造剪枝臂，要么承认 A/B 无差异。
 【App 2.11.259（2026-11-16，FEAT · 多任务与长期模式）】· 引擎 V2.4.1
 【主题】自主循环一次只能跑一条（第二条被拒）；goal 仍是独立推进器、与循环同构；队列还有第二个写入入口。
 【修改】驱动改成任务表（`dgtf_memory/autonomy/missions.json`，最多 2 条并行，每条独立预算/停止原因/history）；新增长期模式（recurring + interval_s + daily_cap，一轮走完重新武装为 waiting，达上限收口 daily_cap）；`/api/agent/mission` 支持 mission_id 与长期参数并返回 missions 列表；UI 增「长期 / 间隔 / 每日上限」与任务列表（逐条暂停·恢复·停止），队列写入入口收为只读；旧接口 goal/missions/queue 加调用计数并新增 `/api/agent/legacy_usage`；版本 2.11.259。

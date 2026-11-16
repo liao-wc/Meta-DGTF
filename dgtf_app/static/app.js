@@ -17098,12 +17098,19 @@ async function cadfBlindVote(choice) {
         if (log) log.textContent = '先写目标：一句话说清要它自己做完什么。';
         return;
       }
+      const perm = ((document.querySelector('#sa-mission-perm') || {}).value) || 'read-only';
+      const allowW = !!(document.querySelector('#sa-mission-allow-write') || {}).checked;
+      if (perm === 'workspace-write' && !allowW) {
+        const log0 = document.querySelector('#sa-mission-log');
+        if (log0) log0.textContent = '写权限需要先勾选「确认写」——它会真的改工作区。';
+        return;
+      }
       const rec = !!(document.querySelector('#sa-mission-recurring') || {}).checked;
       const intervalMin = parseInt((document.querySelector('#sa-mission-interval') || {}).value || '30', 10);
       const cap = parseInt((document.querySelector('#sa-mission-cap') || {}).value || '0', 10);
       missionAction('start', {goal: goal.trim(), max_steps: steps, dry_run: dry,
         recurring: rec, interval_s: rec ? intervalMin * 60 : 0,
-        daily_cap: rec ? cap : 0});
+        daily_cap: rec ? cap : 0, permission: perm, allow_write: allowW});
     });
     const bind = (sel, act) => {
       const el = document.querySelector(sel);

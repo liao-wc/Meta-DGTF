@@ -1,0 +1,35 @@
+ENGINE D:\Meta-DGTF-道生三阶模型\dgtf_engine\dgtf_v2\engine\Meta-DGTF-V2.4.1.py  (V2.4.1, source=glob)
+PASS file_integrity_fresh
+PASS engine_discovery
+PASS input_sanity
+PASS facet
+PASS engine_alignment
+PASS api_policy
+PASS self_feedback
+PASS compile_app
+PASS vision
+PASS agent_bridge
+PASS agent_repair
+PASS agent_worker
+PASS readme_numbers
+PASS llm_credentials
+PASS stability_guard
+PASS outputs_consistency
+PASS agent_daemon
+PASS compile
+PASS v2_online_contract
+PASS flag_alignment
+PASS evidence_naming
+PASS v2_quality_consistency
+PASS snapshot_numbers
+PASS evidence_health
+PASS engine_header_clean
+PASS plan_pipeline_contract
+PASS dynamic_matrix
+PASS structural_diversity
+PASS release_process_selftest
+PASS config_keys
+PASS audit70
+PASS acceptance_semantics
+
+FAST GATE PASS 32 / FAIL 0

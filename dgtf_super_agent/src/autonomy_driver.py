@@ -3,7 +3,7 @@
 三层分工不变：
 - 内核 `autonomy_loop` 只决定下一步；
 - 驱动负责：读任务表 → 取环境观察 → 调执行器 → 落状态 → 写流水；
-- 执行器可替换：默认投只读本地 mission（零 API），dry_run 走假步。
+- 执行器可替换：`executor_port` 按权限选实现（演练 / 只读 mission / 读写 autonomous）。
 
 存储：
     dgtf_memory/autonomy/missions.json   任务表 {missions: {id: state}, order: [...]}
@@ -23,6 +23,7 @@ import time
 from pathlib import Path
 
 from . import autonomy_loop as loop
+from . import executor_port
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 STATE_DIR = ROOT / "dgtf_memory" / "autonomy"
@@ -272,11 +273,16 @@ def _loop(stop_event, step_fn, env_probe, tick_s):
 def start(goal: str, max_steps: int = 3, dry_run: bool = False,
           tick_s: float = 5.0, step_timeout_s: float = 90.0,
           recurring: bool = False, interval_s: float = 0.0,
-          daily_cap: int = 0) -> dict:
+          daily_cap: int = 0,
+          permission: str = executor_port.READ_ONLY,
+          allow_write: bool = False) -> dict:
     global _THREAD
     goal = str(goal or "").strip()
     if not goal:
         return {"ok": False, "error": "goal 不能为空"}
+    if str(permission) == executor_port.WORKSPACE_WRITE and not allow_write:
+        # 写权限必须显式确认，避免"顺手点一下"就把工作区改了。
+        return {"ok": False, "error": "写权限需要 allow_write=true（显式确认）"}
     with _LOCK:
         st = loop.new_state(goal, max_steps=max(1, int(max_steps or 3)))
         st["mission_id"] = "%s-%d" % (st["mission_id"], int(time.time() * 1000) % 100000)
@@ -289,11 +295,14 @@ def start(goal: str, max_steps: int = 3, dry_run: bool = False,
         st["daily_cap"] = max(0, int(daily_cap or 0))
         st["rounds_today"] = 0
         st["rounds_day"] = _today()
+        st["permission"] = str(permission)
+        st["root"] = str(ROOT)
         save_state(st)
         _log({"at": st["created_at"], "event": "start", "mission_id": st["mission_id"],
               "goal": goal, "max_steps": st["budget"]["max_steps"],
               "dry_run": bool(dry_run), "recurring": bool(recurring)})
-        step_fn = step_fake if dry_run else (lambda s: step_local_mission(s, step_timeout_s))
+        # 执行器由端口按任务属性选择（dry_run / 只读 mission / 读写 autonomous）
+        step_fn = (lambda s: executor_port.run_step(s, step_timeout_s).as_dict())
         probe = (lambda: True) if dry_run else env_probe_default
         if _THREAD is None or not _THREAD.is_alive():
             _STOP.clear()

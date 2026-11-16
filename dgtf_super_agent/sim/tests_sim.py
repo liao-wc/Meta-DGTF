@@ -175,6 +175,52 @@ class TestAutonomyLoop(unittest.TestCase):
                                      if h.get("action") == "continue"]), 2)
 
 
+class TestExecutorPort(unittest.TestCase):
+    def test_pick_by_permission(self):
+        from dgtf_super_agent.src import executor_port as ep
+        self.assertEqual(ep.pick({"dry_run": True}).name, "dry_run")
+        self.assertEqual(ep.pick({"permission": ep.READ_ONLY}).name, "mission")
+        self.assertEqual(ep.pick({}).name, "mission", "缺省必须是最小权限")
+
+    def test_workspace_write_falls_back_when_model_down(self):
+        from unittest import mock
+        from dgtf_super_agent.src import executor_port as ep
+        with mock.patch.object(ep, "probe_local_model", create=True) as _p:
+            pass
+        with mock.patch("dgtf_super_agent.src.autonomy_driver.probe_local_model",
+                        return_value=False):
+            ex = ep.pick({"permission": ep.WORKSPACE_WRITE})
+        self.assertEqual(ex.name, "mission", "模型不可用时应退回只读")
+        self.assertTrue(getattr(ex, "_fallback_note", ""), "降级必须留痕")
+
+    def test_workspace_write_picks_autonomous_when_model_up(self):
+        from unittest import mock
+        from dgtf_super_agent.src import executor_port as ep
+        with mock.patch("dgtf_super_agent.src.autonomy_driver.probe_local_model",
+                        return_value=True):
+            ex = ep.pick({"permission": ep.WORKSPACE_WRITE})
+        self.assertEqual(ex.name, "autonomous")
+
+    def test_start_refuses_write_without_allow(self):
+        from unittest import mock
+        from dgtf_super_agent.src import autonomy_driver as drv
+        from dgtf_super_agent.src import executor_port as ep
+        import tempfile
+        from pathlib import Path
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        base = Path(tmp.name)
+        with mock.patch.object(drv, "STORE_PATH", base / "m.json"),                 mock.patch.object(drv, "EVENTS_PATH", base / "e.jsonl"),                 mock.patch.object(drv, "LEGACY_PATH", base / "l.json"):
+            r = drv.start("写权限测试", permission=ep.WORKSPACE_WRITE)
+        self.assertFalse(r.get("ok"))
+        self.assertIn("allow_write", str(r.get("error")))
+
+    def test_dry_run_step_ok(self):
+        from dgtf_super_agent.src import executor_port as ep
+        r = ep.run_step({"dry_run": True})
+        self.assertTrue(r.ok and r.progress)
+
+
 if __name__ == "__main__":
     reset_sa_caches()
     unittest.main()

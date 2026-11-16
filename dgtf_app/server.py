@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.259"
+APP_VERSION = "2.11.260"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -19371,7 +19371,9 @@ class Handler(BaseHTTPRequestHandler):
                         step_timeout_s=float(_d.get("step_timeout_s") or 90.0),
                         recurring=bool(_d.get("recurring")),
                         interval_s=float(_d.get("interval_s") or 0),
-                        daily_cap=int(_d.get("daily_cap") or 0)))
+                        daily_cap=int(_d.get("daily_cap") or 0),
+                        permission=str(_d.get("permission") or "read-only"),
+                        allow_write=bool(_d.get("allow_write"))))
                 _mid = str(_d.get("mission_id") or _d.get("id") or "")
                 if _act == "pause":
                     return self._json(_drv.pause(_mid))
@@ -21479,7 +21481,9 @@ class Handler(BaseHTTPRequestHandler):
                         step_timeout_s=float(_d.get("step_timeout_s") or 90.0),
                         recurring=bool(_d.get("recurring")),
                         interval_s=float(_d.get("interval_s") or 0),
-                        daily_cap=int(_d.get("daily_cap") or 0)))
+                        daily_cap=int(_d.get("daily_cap") or 0),
+                        permission=str(_d.get("permission") or "read-only"),
+                        allow_write=bool(_d.get("allow_write"))))
                 _mid = str(_d.get("mission_id") or _d.get("id") or "")
                 if _act == "pause":
                     return self._json(_drv.pause(_mid))
