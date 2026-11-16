@@ -1,3 +1,7 @@
+【App 2.11.264（2026-11-16，FEAT · 删掉 CADF 盲评卡片）】· 引擎 V2.4.1
+【主题】CADF 盲评卡片 30 道题里 28 道 A/B 完全同答案，占着 Agent 面板首屏却不产出任何判断，用户要求整块去掉。
+【修改】删 `#sa-cadf-blind-sec` 整块 + 前端 `loadCadfBlind`/`cadfBlindVote`/`_cadfBlind*` 状态 + 仅该块使用的 3 条 CSS（`.sa-cadf-blind`/`.sa-cadf-opt`/`.sa-cadf-actions`；`.sa-cadf-q` 因弹窗沿用而保留）；★「待人工确认」按钮原嵌在卡片头部，删卡片会连带丢掉 5 项安全确认的入口 ⇒ 迁到 Agent 工具栏（`#sa-human-confirm-open` 位于「库去重」之后、`#agent-msg` 之前），弹窗与 `loadHumanConfirmations`/`saveHumanConfirmations` 全部保留；后端 `/api/super_agent/cadf/blind/next|vote` 保留（外部脚本可用）并接 `_legacy_touch` 计数，出题仍走可区分性过滤（A==B 不出题）；版本 2.11.264。
+【验证】`_probe_20261116_cadf_tab.py` 43/43（DOM 11 个 section / grid 内 10 / 组外只剩自主任务；卡片 3 个 id 与 5 个前端符号删净；`.sa-cadf-q` 与弹窗、5 项清单、入口唯一性都在）；无头 Edge + CDP 真入口：`#sa-cadf-blind-sec` 不存在、页面文本无「CADF 盲评」、点「待人工确认」弹窗 display=flex、清单 5 项、统计 3/5、队列 130；接口实测 pool/rows=2/30、A≠B、api_usage.json 记 `cadf_blind_next:1`。
 【App 2.11.263（2026-11-16，FEAT · 写路径接 DSH / 远端）】· 引擎 V2.4.1
 【主题】2.11.261 证明本地模型写不了文件；写路径缺"会调工具的脑子"，而 DSH 与远端 API 都具备。
 【修改】`executor_port` 增 `DSHExecutor`（submit 到 DSH，DSH 自身权限是真正闸门）与 `RemoteExecutor`（OpenAI 兼容远端，需 Super_Agent_API_KEY/DEEPSEEK_API_KEY）；写权限选择顺序改为 DSH → 远端 → 本地（本地会失败但留痕）；服务端在启动写任务前 `_ensure_dsh_web_base(auto_start=True)` 兜底拉起 DSH，失败直接拒绝；版本 2.11.263。
