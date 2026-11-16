@@ -1,3 +1,7 @@
+【App 2.11.261（2026-11-16，FIX · 写路径实证失败，改为诚实报错）】· 引擎 V2.4.1
+【主题】2.11.260 的执行器端口只验了闸门，没验真跑。实证结果：写任务没写任何文件，却显示 `done`。
+【修改】`AutonomousExecutor` 改为从 `out.total` 读 status/answer（`run_autonomous` 顶层没有这两个字段），识别「模型只回 JSON、未产生工具动作」并判失败；状态机在「预算耗尽但存在失败步」时收口为 `blocked / budget_steps_failed`，不再标 `done`；仿真矩阵补 1 条（12 条），单测 17 条；版本 2.11.261。
+【验证】真机写任务 → `blocked / budget_steps_failed`，note=「模型只回了 JSON，未产生工具动作」，工作区无新增文件；fast_gate 32/0。
 【App 2.11.260（2026-11-16，FEAT · 执行器端口）】· 引擎 V2.4.1
 【主题】自主循环只会投只读 mission，不能写工作区；执行方式硬编码在驱动里，加一种执行方式就得改驱动。
 【修改】新增 `dgtf_super_agent/src/executor_port.py`：DryRun / Mission(只读) / Autonomous(读写，走 run_autonomous + 工具层) 三种实现，按任务权限选择；写权限必须 `allow_write=true` 显式确认，模型不可用时退回只读并留痕（不静默降级）；驱动改为调用端口；`/api/agent/mission` 透传 permission/allow_write；UI 增「权限 / 确认写」；版本 2.11.260。

@@ -115,10 +115,16 @@ class AutonomousExecutor(ExecutorPort):
                 model=self.llm_model)
         except Exception as exc:  # noqa: BLE001
             return StepResult(False, False, "执行异常：%s" % str(exc)[:160])
-        status = str((res or {}).get("status") or "")
-        answer = str((res or {}).get("final") or (res or {}).get("answer") or "")
+        total = (res or {}).get("total") or {}
+        status = str(total.get("status") or (res or {}).get("status") or "")
+        answer = str(total.get("answer") or (res or {}).get("answer") or "")
+        if not status:
+            return StepResult(False, False, "执行器未返回状态（out.total 缺失）", "")
+        if answer.strip().startswith("{"):
+            # 本地模型常见：把内部 JSON 当答案吐回来，说明它没走工具，也就没有真实动作。
+            return StepResult(False, False, "模型只回了 JSON，未产生工具动作", answer)
         return StepResult(status == "done", bool(answer.strip()),
-                          "autonomous %s" % (status or "?"), answer)
+                          "autonomous %s" % status, answer)
 
 
 _REGISTRY = {DryRunExecutor.name: DryRunExecutor,

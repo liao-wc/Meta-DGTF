@@ -61,6 +61,8 @@ def build_loop_matrix():
         LoopCase("L-progress-resets", [_ok(False), _ok(True), _ok(False), _ok(False)],
                  {"no_progress_limit": 2, "max_steps": 4},
                  want_status=loop.STATUS_DONE, want_reason="budget_steps"),
+        LoopCase("L-budget-with-failures", [_fail()], {"max_steps": 1},
+                 want_status=loop.STATUS_BLOCKED, want_reason="budget_steps_failed"),
         LoopCase("L-not-fake-done", [_ok()], {"max_steps": 4},
                  want_status=loop.STATUS_RUNNING, want_reason=""),
         LoopCase("L-fail-single-not-blocked", [_fail()], {"max_failures": 2, "max_steps": 4},

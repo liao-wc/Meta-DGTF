@@ -123,6 +123,10 @@ def apply(state: dict, action: dict, result: dict = None, now: float = 0.0) -> d
         if int(s["step"]) >= int(b["max_steps"]):
             s["status"] = STATUS_DONE
             s["stop_reason"] = "budget_steps"
+            if int(s.get("failures") or 0) > 0:
+                # 步数是花完了，但最后是失败收场 —— 不许标成"完成"。
+                s["status"] = STATUS_BLOCKED
+                s["stop_reason"] = "budget_steps_failed"
     elif act == ACTION_WAIT:
         s["status"] = STATUS_WAITING
         s["wait_s"] = float(s.get("wait_s") or 0.0) + float(b["wait_backoff_s"])
