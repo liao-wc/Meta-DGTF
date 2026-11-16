@@ -1,3 +1,11 @@
+【App 2.11.266（2026-11-16，FEAT · 结构化动作执行器：零成本写路径通了）】· 引擎 V2.4.1
+【主题】DSH 与远端 API 同时余额不足（402），两条付费写路径都不可用；写能力不该被余额绑死。
+【修改】新增 `ActionExecutor`：任务可携带 `actions`（write_file / append_file / mkdir），执行前校验 op 白名单、路径白名单（tmp/ 与 dgtf_memory/）、content ≤64KB、禁 `..` 与绝对路径，执行后再做一次 `relative_to` 越界检查；`pick()` 优先级改为 actions > 显式 executor > 权限；有 actions 的写任务不再要求 DSH 在跑；`/api/agent/mission` 透传 actions；版本 2.11.266。
+【验证】单测 20/20（6 条非法动作全被拒：../、绝对路径、盘符、docs/、rm_rf、70KB）；真机动作任务 `done/budget_steps step=2`，生成 `tmp/sim_write_probe.txt`，内容 `SIM_WRITE_OK`；fast_gate 32/0。
+【App 2.11.265（2026-11-16，FIX · 远端密钥与执行器选择；写路径仍被 402 阻断）】· 引擎 V2.4.1
+【主题】远端执行器读不到 `.env` 里的密钥；且无法在 DSH 与远端之间显式二选一，DSH 卡住时不能绕开。
+【修改】`RemoteExecutor` 支持从项目根 `.env` 读取 `Super_Agent_API_KEY`/`DEEPSEEK_API_KEY`/`DGTF_API_KEY`（不打印）；`pick()` 支持 `executor=dsh|remote|local|mission` 显式选择；驱动与 `/api/agent/mission` 透传该字段；版本 2.11.265。
+【验证】`RemoteExecutor.available()=True`（key_len=35，来自 .env）；真机写任务 → `blocked`；直连诊断显示四个 phase 全部 `HTTP 402 Payment Required` —— **账户余额不足，远端与 DSH 同时不可用**，写路径端到端仍不通。
 【App 2.11.264（2026-11-16，FEAT · 删掉 CADF 盲评卡片）】· 引擎 V2.4.1
 【主题】CADF 盲评卡片 30 道题里 28 道 A/B 完全同答案，占着 Agent 面板首屏却不产出任何判断，用户要求整块去掉。
 【修改】删 `#sa-cadf-blind-sec` 整块 + 前端 `loadCadfBlind`/`cadfBlindVote`/`_cadfBlind*` 状态 + 仅该块使用的 3 条 CSS（`.sa-cadf-blind`/`.sa-cadf-opt`/`.sa-cadf-actions`；`.sa-cadf-q` 因弹窗沿用而保留）；★「待人工确认」按钮原嵌在卡片头部，删卡片会连带丢掉 5 项安全确认的入口 ⇒ 迁到 Agent 工具栏（`#sa-human-confirm-open` 位于「库去重」之后、`#agent-msg` 之前），弹窗与 `loadHumanConfirmations`/`saveHumanConfirmations` 全部保留；后端 `/api/super_agent/cadf/blind/next|vote` 保留（外部脚本可用）并接 `_legacy_touch` 计数，出题仍走可区分性过滤（A==B 不出题）；版本 2.11.264。

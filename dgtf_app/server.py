@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.264"
+APP_VERSION = "2.11.266"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -19367,7 +19367,8 @@ class Handler(BaseHTTPRequestHandler):
                     _d = {}
                 _act = str(_d.get("action") or "").strip().lower()
                 if _act == "start":
-                    if str(_d.get("permission") or "") == "workspace-write":
+                    if (str(_d.get("permission") or "") == "workspace-write"
+                            and not (_d.get("actions") or [])):
                         # 写路径靠 DSH 工具链；没起来就先拉起（受 DGTF_DSH_AUTO_START 约束）
                         try:
                             _wb = _ensure_dsh_web_base(auto_start=True)
@@ -19386,7 +19387,9 @@ class Handler(BaseHTTPRequestHandler):
                         interval_s=float(_d.get("interval_s") or 0),
                         daily_cap=int(_d.get("daily_cap") or 0),
                         permission=str(_d.get("permission") or "read-only"),
-                        allow_write=bool(_d.get("allow_write"))))
+                        allow_write=bool(_d.get("allow_write")),
+                        executor=str(_d.get("executor") or ""),
+                        actions=list(_d.get("actions") or [])))
                 _mid = str(_d.get("mission_id") or _d.get("id") or "")
                 if _act == "pause":
                     return self._json(_drv.pause(_mid))
@@ -21486,7 +21489,8 @@ class Handler(BaseHTTPRequestHandler):
                 _d = self._read_json() or {}
                 _act = str(_d.get("action") or "").strip().lower()
                 if _act == "start":
-                    if str(_d.get("permission") or "") == "workspace-write":
+                    if (str(_d.get("permission") or "") == "workspace-write"
+                            and not (_d.get("actions") or [])):
                         # 写路径靠 DSH 工具链；没起来就先拉起（受 DGTF_DSH_AUTO_START 约束）
                         try:
                             _wb = _ensure_dsh_web_base(auto_start=True)
@@ -21505,7 +21509,9 @@ class Handler(BaseHTTPRequestHandler):
                         interval_s=float(_d.get("interval_s") or 0),
                         daily_cap=int(_d.get("daily_cap") or 0),
                         permission=str(_d.get("permission") or "read-only"),
-                        allow_write=bool(_d.get("allow_write"))))
+                        allow_write=bool(_d.get("allow_write")),
+                        executor=str(_d.get("executor") or ""),
+                        actions=list(_d.get("actions") or [])))
                 _mid = str(_d.get("mission_id") or _d.get("id") or "")
                 if _act == "pause":
                     return self._json(_drv.pause(_mid))

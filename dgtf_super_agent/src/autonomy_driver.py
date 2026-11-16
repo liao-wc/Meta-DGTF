@@ -275,16 +275,23 @@ def start(goal: str, max_steps: int = 3, dry_run: bool = False,
           recurring: bool = False, interval_s: float = 0.0,
           daily_cap: int = 0,
           permission: str = executor_port.READ_ONLY,
-          allow_write: bool = False) -> dict:
+          allow_write: bool = False, executor: str = "",
+          actions: list = None) -> dict:
     global _THREAD
     goal = str(goal or "").strip()
     if not goal:
         return {"ok": False, "error": "goal 不能为空"}
+    _acts = list(actions or [])
+    for _a in _acts:
+        _ok, _why = executor_port.validate_action(_a)
+        if not _ok:
+            return {"ok": False, "error": "动作校验失败：%s" % _why, "action": _a}
     if str(permission) == executor_port.WORKSPACE_WRITE and not allow_write:
         # 写权限必须显式确认，避免"顺手点一下"就把工作区改了。
         return {"ok": False, "error": "写权限需要 allow_write=true（显式确认）"}
     with _LOCK:
-        st = loop.new_state(goal, max_steps=max(1, int(max_steps or 3)))
+        _steps = len(_acts) if _acts else max(1, int(max_steps or 3))
+        st = loop.new_state(goal, max_steps=max(1, int(_steps)))
         st["mission_id"] = "%s-%d" % (st["mission_id"], int(time.time() * 1000) % 100000)
         st["status"] = loop.STATUS_RUNNING
         st["created_at"] = time.time()
@@ -296,6 +303,9 @@ def start(goal: str, max_steps: int = 3, dry_run: bool = False,
         st["rounds_today"] = 0
         st["rounds_day"] = _today()
         st["permission"] = str(permission)
+        st["executor"] = str(executor or "")
+        if _acts:
+            st["actions"] = _acts
         st["root"] = str(ROOT)
         save_state(st)
         _log({"at": st["created_at"], "event": "start", "mission_id": st["mission_id"],

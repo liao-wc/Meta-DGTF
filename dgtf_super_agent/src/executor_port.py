@@ -127,6 +127,83 @@ class AutonomousExecutor(ExecutorPort):
                           "autonomous %s" % status, answer)
 
 
+ALLOW_ROOTS = ("tmp/", "dgtf_memory/")
+MAX_CONTENT = 65536
+ACTION_OPS = ("write_file", "append_file", "mkdir")
+
+
+def validate_action(action: dict, allow_roots=ALLOW_ROOTS) -> tuple:
+    """校验一条结构化动作。返回 (ok, reason)。零成本、纯函数、可单测。"""
+    if not isinstance(action, dict):
+        return False, "动作必须是对象"
+    op = str(action.get("op") or "").strip()
+    if op not in ACTION_OPS:
+        return False, "op 不在白名单：%s" % (op or "(空)")
+    path = str(action.get("path") or "").strip().replace("\\", "/")
+    if not path:
+        return False, "path 为空"
+    if path.startswith("/") or ":" in path:
+        return False, "必须是仓库内相对路径"
+    if ".." in path.split("/"):
+        return False, "不允许 .. 越界"
+    if not any(path == r.rstrip("/") or path.startswith(r) for r in allow_roots):
+        return False, "路径不在允许范围（%s）" % ", ".join(allow_roots)
+    if op in ("write_file", "append_file"):
+        content = action.get("content")
+        if not isinstance(content, str):
+            return False, "content 必须是字符串"
+        if len(content.encode("utf-8")) > MAX_CONTENT:
+            return False, "content 超过 %d 字节" % MAX_CONTENT
+    return True, ""
+
+
+def apply_action(root, action: dict) -> tuple:
+    """执行一条已校验的动作。返回 (ok, note)。"""
+    from pathlib import Path as _P
+    ok, why = validate_action(action)
+    if not ok:
+        return False, why
+    base = _P(root).resolve()
+    target = (base / str(action["path"]).replace("\\", "/")).resolve()
+    try:
+        target.relative_to(base)
+    except Exception:
+        return False, "解析后越出工作区"
+    op = str(action["op"])
+    try:
+        if op == "mkdir":
+            target.mkdir(parents=True, exist_ok=True)
+            return True, "mkdir %s" % action["path"]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if op == "write_file":
+            target.write_text(str(action["content"]), encoding="utf-8")
+            return True, "write %s (%d B)" % (action["path"],
+                                              len(str(action["content"]).encode("utf-8")))
+        with target.open("a", encoding="utf-8") as f:
+            f.write(str(action["content"]))
+        return True, "append %s" % action["path"]
+    except Exception as exc:  # noqa: BLE001
+        return False, "%s 失败：%s" % (op, str(exc)[:120])
+
+
+class ActionExecutor(ExecutorPort):
+    """结构化动作：按任务里声明的动作序列逐条执行，不调模型、不花钱。
+
+    动作来源可以是人写的、模板生成的、或从别处"录"下来复用的；
+    校验（op 白名单 + 路径白名单 + 大小上限）在执行前完成，所以它是确定性的。
+    """
+    name = "actions"
+
+    def run(self, state: dict, timeout_s: float = 90.0) -> StepResult:
+        acts = list(state.get("actions") or [])
+        i = int(state.get("step") or 0)
+        if i >= len(acts):
+            return StepResult(True, True, "没有更多动作")
+        a = acts[i]
+        ok, note = apply_action(str(state.get("root") or "."), a)
+        return StepResult(ok, ok, note)
+
+
 class DSHExecutor(ExecutorPort):
     """读写：交给 DSH（它有工具链）。DSH 自己的权限设置是真正的闸门。"""
     name = "dsh"
@@ -164,17 +241,38 @@ class RemoteExecutor(ExecutorPort):
         self.max_steps = int(max_steps or 3)
         self.max_tool_steps = int(max_tool_steps or 3)
 
-    def available(self, state: dict) -> bool:
+    def _key(self) -> str:
+        """密钥来源：进程环境 → 项目根 .env（只读，不打印）。"""
         import os
-        return bool(os.getenv(self.key_env) or os.getenv("DEEPSEEK_API_KEY")
-                    or os.getenv("DGTF_API_KEY"))
+        for name in (self.key_env, "DEEPSEEK_API_KEY", "DGTF_API_KEY"):
+            v = str(os.getenv(name) or "").strip()
+            if v:
+                return v
+        try:
+            from pathlib import Path as _P
+            env = _P(__file__).resolve().parents[2] / ".env"
+            if env.is_file():
+                for line in env.read_text(encoding="utf-8", errors="replace").splitlines():
+                    s = line.strip()
+                    if not s or s.startswith("#") or "=" not in s:
+                        continue
+                    k, v = s.split("=", 1)
+                    k = k.strip().replace("export ", "")
+                    v = v.strip().strip('"').strip("'")
+                    if k in (self.key_env, "DEEPSEEK_API_KEY", "DGTF_API_KEY") and v:
+                        os.environ[self.key_env] = v   # 供 OpenAICompatibleClient 读取
+                        return v
+        except Exception:
+            pass
+        return ""
+
+    def available(self, state: dict) -> bool:
+        return bool(self._key())
 
     def run(self, state: dict, timeout_s: float = 90.0) -> StepResult:
-        import os
         from .autonomous import run_autonomous
         from .llm import OpenAICompatibleClient
-        key = (os.getenv(self.key_env) or os.getenv("DEEPSEEK_API_KEY")
-               or os.getenv("DGTF_API_KEY") or "")
+        key = self._key()
         if not key:
             return StepResult(False, False, "缺少远端密钥（%s）" % self.key_env)
         llm = OpenAICompatibleClient(base_url=self.base_url, model=self.model,
@@ -197,7 +295,7 @@ class RemoteExecutor(ExecutorPort):
                           "remote %s" % (status or "?"), answer)
 
 
-_REGISTRY = {DryRunExecutor.name: DryRunExecutor,
+_REGISTRY = {DryRunExecutor.name: DryRunExecutor, ActionExecutor.name: ActionExecutor,
              MissionExecutor.name: MissionExecutor,
              AutonomousExecutor.name: AutonomousExecutor}
 
@@ -206,6 +304,19 @@ def pick(state: dict) -> ExecutorPort:
     """按任务属性选执行器（纯函数，可单测）。"""
     if state.get("dry_run"):
         return DryRunExecutor()
+    if state.get("actions"):
+        return ActionExecutor()
+    want = str(state.get("executor") or "").strip().lower()
+    if want in ("dsh", "remote", "mission", "local"):
+        if want == "dsh":
+            return DSHExecutor()
+        if want == "remote":
+            return RemoteExecutor(max_steps=int(state.get("step_max_steps") or 3),
+                                  max_tool_steps=int(state.get("step_max_tools") or 3))
+        if want == "local":
+            return AutonomousExecutor(max_steps=int(state.get("step_max_steps") or 3),
+                                      max_tool_steps=int(state.get("step_max_tools") or 3))
+        return MissionExecutor()
     perm = str(state.get("permission") or READ_ONLY)
     if perm == WORKSPACE_WRITE:
         # 写路径优先 DSH（工具链现成、本机）；DSH 不在再试远端 API；都不行才退回本地（会失败但留痕）

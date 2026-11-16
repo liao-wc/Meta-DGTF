@@ -221,6 +221,53 @@ class TestExecutorPort(unittest.TestCase):
         self.assertTrue(r.ok and r.progress)
 
 
+class TestActionExecutor(unittest.TestCase):
+    def test_validate_rejects_danger(self):
+        from dgtf_super_agent.src import executor_port as ep
+        bad = [
+            {"op": "write_file", "path": "../escape.txt", "content": "x"},
+            {"op": "write_file", "path": "/abs.txt", "content": "x"},
+            {"op": "write_file", "path": "C:/win.txt", "content": "x"},
+            {"op": "write_file", "path": "docs/a.txt", "content": "x"},
+            {"op": "rm_rf", "path": "tmp/a", "content": ""},
+            {"op": "write_file", "path": "tmp/big.txt", "content": "x" * 70000},
+        ]
+        for a in bad:
+            ok, why = ep.validate_action(a)
+            self.assertFalse(ok, "应拒绝：%s" % a)
+            self.assertTrue(why)
+
+    def test_validate_accepts_whitelisted(self):
+        from dgtf_super_agent.src import executor_port as ep
+        for a in ({"op": "write_file", "path": "tmp/a.txt", "content": "hi"},
+                  {"op": "append_file", "path": "tmp/a.txt", "content": "more"},
+                  {"op": "mkdir", "path": "tmp/sub"},
+                  {"op": "write_file", "path": "dgtf_memory/probe.json", "content": "{}"}):
+            ok, why = ep.validate_action(a)
+            self.assertTrue(ok, "应允许：%s（%s）" % (a, why))
+
+    def test_run_step_writes_file(self):
+        from dgtf_super_agent.src import executor_port as ep
+        import tempfile
+        from pathlib import Path as P
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        st = {"actions": [{"op": "mkdir", "path": "tmp/x"},
+                          {"op": "write_file", "path": "tmp/x/a.txt", "content": "HELLO"}],
+              "step": 0, "root": tmp.name, "permission": "workspace-write"}
+        r1 = ep.run_step(st)
+        self.assertTrue(r1.ok, r1.note)
+        st["step"] = 1
+        r2 = ep.run_step(st)
+        self.assertTrue(r2.ok, r2.note)
+        f = P(tmp.name) / "tmp" / "x" / "a.txt"
+        self.assertTrue(f.is_file())
+        self.assertEqual(f.read_text(encoding="utf-8"), "HELLO")
+        st["step"] = 2
+        r3 = ep.run_step(st)
+        self.assertTrue(r3.ok, "动作跑完后应报无更多动作")
+
+
 if __name__ == "__main__":
     reset_sa_caches()
     unittest.main()
