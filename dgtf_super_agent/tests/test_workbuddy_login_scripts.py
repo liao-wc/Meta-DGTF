@@ -55,6 +55,28 @@ class TestWorkBuddyLoginScripts(unittest.TestCase):
         for k in ("at", "ok", "why", "busy"):
             self.assertIn(k, st)
 
+    def test_desktop_login_does_not_imply_cli_login(self):
+        """桌面端已登录 ≠ CLI 可用。
+
+        实测（2026-11-16）：CLI 日志显示 hasSession=true、认到当前账号，
+        但 FileAuthenticationStorage 报 credential-fields missing-key
+        role=cbc、hasAccessToken=false、AuthRefresh 401 后清空 user。
+        因此桌面端能对话不代表 workbuddy_chat/tools 可用，调度层必须按
+        CLI 自己的探测结果判断，不能凭"桌面端已登录"放行。
+        """
+        import dgtf_super_agent.src.backend_impls as bi
+        old = dict(bi._WB_LOGIN)
+        try:
+            bi._WB_LOGIN.update({"at": 1.0, "ok": False,
+                                 "why": "CLI token 过期（桌面端登录不算）"})
+            for b in (bi.WorkBuddyChatBackend(), bi.WorkBuddyToolsBackend()):
+                ok, why = b.available({})
+                self.assertFalse(ok)
+                self.assertIn("CLI", why)
+        finally:
+            bi._WB_LOGIN.clear()
+            bi._WB_LOGIN.update(old)
+
 
 if __name__ == "__main__":
     unittest.main()

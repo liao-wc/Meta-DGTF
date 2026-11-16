@@ -1,3 +1,7 @@
+【App 2.11.280（2026-11-16，FEAT · WorkBuddy 网页版兜底后端）】· 引擎 V2.4.1
+【修改】新增 workbuddy_web 后端：复用用户已登录的 WorkBuddy 网页版，模型锁定 Hy4 flash（0.00x 最低积分）；调度默认 DeepSeek 先跑、WorkBuddy 兜底（prefer_backend）；dispatch 新增答案不可读时接力下一后端机制。
+【现状】WorkBuddy 网页发送成功但回复正文在 shadow DOM，可见 DOM 读不到——后端返回明确提示不假失败；DeepSeek 主链负责给正文。
+【验证】SA 222/222、fast_gate 32/0。
 【App 2.11.279（2026-11-16，FIX · CLI 入口 dist 缺失回退）】· 引擎 V2.4.1
 【主题】用户双击登录脚本报 `Cannot find module '../dist/codebuddy'`：WorkBuddy 更新后 `cli/dist/` 只剩 `codebuddy-lite-wb.mjs`，而 `bin/codebuddy` 仍 require 标准版 dist，导致 CLI 根本没启动，登录无从谈起。
 【修改】`codebuddy_entry()` 按依赖是否存在选入口：标准入口的 dist 目标缺失时自动回退到 lite mjs（实测 `--help` 完整、`-p` 能走到认证检查）；`login_workbuddy.cmd` 与 `check_workbuddy_login.cmd` 同步这套回退。新增判据锁死入口必须存在且可用。版本 2.11.279（补丁）。

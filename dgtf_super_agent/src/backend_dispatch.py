@@ -155,8 +155,17 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     primary_kinds = (KIND_TOOLS, KIND_HYBRID) if want_tools else (KIND_CHAT, KIND_HYBRID)
     backup_kinds = (KIND_CHAT, KIND_HYBRID) if want_tools else (KIND_TOOLS, KIND_HYBRID)
 
-    primary = sorted([b for b in usable if b.kind in primary_kinds], key=_cost)
-    backup = sorted([b for b in usable if b.kind in backup_kinds], key=_cost)
+    # 调用方可声明首选后端（同成本档下按字母序会埋没"用户明确要用的"后端）。
+    # 这里只把首选提到链首，不改变能力匹配与降级语义。
+    preferred = str(c.get("prefer_backend") or "").strip()
+
+    def _order(b):
+        return (0 if b.name == preferred else 1, _cost(b), b.name)
+
+    primary = sorted([b for b in usable if b.kind in primary_kinds], key=_order)
+    backup = sorted([b for b in usable if b.kind in backup_kinds], key=_order)
+    if preferred:
+        reasons.append("首选后端：" + preferred)
     chain = []
     for b in primary + backup:
         if b.name not in chain:
@@ -204,9 +213,10 @@ def timeline(events) -> list:
         elif t == "plan_reject":
             text = "规划动作被拒：" + str(e.get("why") or "")[:160]
             ok = False
-        elif t == "deepseek_web":
+        elif t in ("deepseek_web", "workbuddy_web"):
             stage = str(e.get("stage") or "")
-            text = "网页版：" + stage + \
+            label = "DeepSeek" if t == "deepseek_web" else "WorkBuddy"
+            text = label + " 网页版：" + stage + \
                    ("（%s 字符）" % e.get("chars") if e.get("chars") else "")
             ok = True
         else:
@@ -245,6 +255,30 @@ def dispatch(task: str, ctx: dict = None, registry: BackendRegistry = None,
         attempts.append(row)
         emit({"type": "dispatch_attempt", **row})
         if r.ok:
+            # ★ 兜底接力：某后端"发送成功但答案正文不可读"（如 WorkBuddy
+            #   网页版 shadow DOM），则用链里下一个可用 chat 后端取真实答案。
+            #   两者都留痕，不能把提示语当真答案静默交付。
+            if (ctx or {}).get("allow_relay", True) and \
+                    (r.meta or {}).get("reply_unreadable"):
+                emit({"type": "dispatch_relay",
+                      "from": name, "why": "答案正文不可读，转下一个后端"})
+                for nxt in p["chain"][p["chain"].index(name) + 1:]:
+                    nb = reg.get(nxt)
+                    if nb is None or nb.kind != KIND_CHAT:
+                        continue
+                    try:
+                        nr = nb.run(task, ctx or {}, emit=emit)
+                    except Exception:  # noqa: BLE001
+                        continue
+                    if nr and getattr(nr, "ok", False) and str(nr.answer or "").strip():
+                        emit({"type": "dispatch_relay_done",
+                              "from": name, "backend": nxt})
+                        return {"ok": True, "answer": nr.answer,
+                                "backend": nxt, "stop_reason": "relay",
+                                "plan": p, "attempts": attempts,
+                                "output": nr.output, "meta": {"relayed_from": name,
+                                                              **(nr.meta or {})},
+                                "cost": row["cost"]}
             return {"ok": True, "answer": r.answer, "backend": name,
                     "stop_reason": "ok", "plan": p, "attempts": attempts,
                     "output": r.output, "meta": r.meta, "cost": row["cost"]}

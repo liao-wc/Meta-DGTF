@@ -396,6 +396,7 @@ def build_registry(ctx: dict = None) -> BackendRegistry:
     r = BackendRegistry()
     from .deepseek_web_backend import DeepSeekWebBackend, DEFAULT_WAIT_S
     from .planned_actions_backend import PlannedActionsBackend
+    from .workbuddy_web_backend import WorkBuddyWebBackend
     _wait = float((ctx or {}).get("web_wait_s") or DEFAULT_WAIT_S)
     r.register(DryBackend())
     r.register(ActionsBackend())
@@ -405,6 +406,7 @@ def build_registry(ctx: dict = None) -> BackendRegistry:
     r.register(LocalBackend())
     r.register(WorkBuddyChatBackend())
     r.register(WorkBuddyToolsBackend())
+    r.register(WorkBuddyWebBackend(wait_s=_wait))
     r.register(DSHBackend())
     r.register(RemoteBackend())
     return r

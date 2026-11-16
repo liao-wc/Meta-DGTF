@@ -22075,6 +22075,9 @@ class Handler(BaseHTTPRequestHandler):
                     _d_task = str(_payload_ur.get("task") or "").strip()
                     _d_ctx = {"root": str(Path(__file__).resolve().parent.parent),
                               "mode": str(_payload_ur.get("mode") or "auto")}
+                    # 对话默认首选 DeepSeek 网页版（回复正文可读）；
+                    # WorkBuddy 网页版作为兜底（已登录、Hy4 flash 0.00x 最低积分）。
+                    _d_ctx.setdefault("prefer_backend", "deepseek_web")
                     for _k in ("backend", "actions", "dry_run", "needs_tools",
                                "allow_workbuddy", "allow_deepseek_web",
                                "mcp_config", "allowed_tools", "web_wait_s"):
