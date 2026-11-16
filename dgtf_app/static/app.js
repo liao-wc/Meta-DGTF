@@ -10611,7 +10611,7 @@ function openSheet(key) {
   document.querySelectorAll('#sheet .sheet-page').forEach(p => {
     p.classList.toggle('active', p.id === key);
   });
-  if (key === 'view-agent' && typeof loadHumanConfirmations === 'function') {
+  if (key === 'view-agent-config' && typeof loadHumanConfirmations === 'function') {
     setTimeout(function () {
       try { loadHumanConfirmations(); } catch (_) {}
     }, 80);

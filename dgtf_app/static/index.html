@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.269-release">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.269-release">
-<link rel="stylesheet" href="/static/style.css?v=2.11.269-release">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.270-release">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.270-release">
+<link rel="stylesheet" href="/static/style.css?v=2.11.270-release">
 </head>
 <body class="stage-empty">
-<script src="/static/theme-boot.js?v=2.11.269-release"></script>
+<script src="/static/theme-boot.js?v=2.11.270-release"></script>
 <div id="app-live-status" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:0 0 999px 999px;padding:4px 12px;pointer-events:auto;cursor:pointer;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -362,7 +362,6 @@
         </span>
         <button id="agent-kn-search" class="ghost" data-tip="按输入框自由查询高质量知识（走同一 DSH 知识检索会话）">查询</button>
         <button id="agent-kn-dedupe" class="ghost" data-tip="清理技术知识库中的重复条目（保留最新一条）">库去重</button>
-        <button id="sa-human-confirm-open" class="ghost" data-tip="发布前必做的 5 项人工确认（密钥轮换 / git 历史 / 凭据 / 注入审计清理 / 计费口径）">待人工确认（<span id="sa-human-confirm-stats">0/5</span>）</button>
         <span class="muted" id="agent-msg"></span>
       </div>
       <div class="agent-live" id="agent-action-log" role="status" aria-live="polite"
@@ -435,15 +434,6 @@
         <div class="sa-mission-list" id="sa-mission-list"></div>
         <div class="sa-mission-log" id="sa-mission-log">等待开始。目标 → 开始后由 Super Agent 自己往下走，每步结果与停止原因都在这里。</div>
       </div>
-      <div id="sa-human-confirm-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;align-items:center;justify-content:center">
-  <div style="background:#111827;color:#e5e7eb;max-width:760px;width:92%;max-height:82vh;overflow:auto;padding:16px;border-radius:8px;border:1px solid #374151">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <strong>待人工确认</strong>
-      <button type="button" class="ghost" id="sa-human-confirm-close">关闭</button>
-    </div>
-    <div id="sa-human-confirm-box"><div class="muted">加载确认项…</div></div>
-  </div>
-</div>
       <div class="searchbar tight dsh-agent-cfg hidden" id="dsh-config-box">
         <span class="muted">DSH 配置</span>
         <span class="chip">模式：PTC</span>
@@ -560,12 +550,22 @@
       <div class="searchbar tight" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
         <span class="muted" style="font-weight:600">Super Agent 配置</span>
         <div class="sa-inline" style="justify-content:flex-end">
+          <button id="sa-human-confirm-open" class="ghost" data-tip="发布前必做的 5 项人工确认（密钥轮换 / git 历史 / 凭据 / 注入审计清理 / 计费口径）">待人工确认（<span id="sa-human-confirm-stats">0/5</span>）</button>
           <span class="muted" id="dgtf-agent-config-msg"></span>
           <button id="dgtf-agent-config-save" class="ghost primary">保存配置</button>
           <button id="dgtf-agent-config-back" class="ghost" data-tip="返回 Super Agent 面板">返回 Super Agent →</button>
         </div>
       </div>
       <div class="scroll" style="padding:12px 18px">
+      <div id="sa-human-confirm-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;align-items:center;justify-content:center">
+  <div style="background:#111827;color:#e5e7eb;max-width:760px;width:92%;max-height:82vh;overflow:auto;padding:16px;border-radius:8px;border:1px solid #374151">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <strong>待人工确认</strong>
+      <button type="button" class="ghost" id="sa-human-confirm-close">关闭</button>
+    </div>
+    <div id="sa-human-confirm-box"><div class="muted">加载确认项…</div></div>
+  </div>
+</div>
       <div class="sa-summary" id="sa-config-summary" data-tip="页面当前填写的值，点「保存配置」才生效">
         <span class="sa-chip" id="sa-sum-mode">载入中</span>
         <span id="sa-sum-text">读取当前配置…</span>
@@ -1133,6 +1133,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.269-release"></script>
+<script src="/static/app.js?v=2.11.270-release"></script>
 </body>
 </html>

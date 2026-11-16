@@ -1,54 +1,54 @@
 {
  "ok": true,
- "version": "2.11.264",
+ "version": "2.11.270",
  "cache_tags": [
-  "2.11.264-release"
+  "2.11.270-release"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.11.264"
+   "detail": "2.11.270"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.11.264-release']"
+   "detail": "['2.11.270-release']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.11.264"
+   "detail": "2.11.270"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.11.264"
+   "detail": "2.11.270"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.11.264"
+   "detail": "2.11.270"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.11.264"
+   "detail": "2.11.270"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.11.264"
+   "detail": "2.11.270"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.11.264"
+   "detail": "2.11.270"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.11.264"
+   "detail": "2.11.270"
   }
  ]
 }

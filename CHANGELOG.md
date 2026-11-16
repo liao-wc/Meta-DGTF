@@ -1,3 +1,7 @@
+【App 2.11.270（2026-11-16，FIX · 人工确认入口归位配置页）】· 引擎 V2.4.1
+【主题】2.11.264 删 CADF 卡片时，我把卡片头部的「待人工确认」按钮塞进了 Agent 面板工具栏 —— 那是改用户主界面，不是挪一个入口，越界了。
+【修改】Agent 面板工具栏恢复原样（「库去重」后直接是 `#agent-msg`，无多余按钮）；入口迁到 `#view-agent-config`（Super Agent 配置）工具栏首位；★ 弹窗 `#sa-human-confirm-modal` 必须一并搬 —— 它虽然 `position:fixed`，但祖先是 `display:none` 的 sheet-page 时同样不显示，只搬按钮会点出空白；`openSheet` 触发点从 `view-agent` 改到 `view-agent-config`；版本 2.11.270。
+【验证】`_probe_20261116_cadf_tab.py` 44/44（入口与弹窗都落在配置页区间 agent@18911 < cfg@31258 < open@31578，modal@32096；Agent 工具栏区间无 `sa-human-confirm`；两个 trigger 一个有一个没有）；无头 Edge + CDP 真入口：Agent 面板 `agentToolbarClean=true`、配置页 `btnInConfig=true`/`modalInConfig=true`、点开后 `display=flex`、清单 5 项、统计 3/5、四个 tab 仍各自正确、队列 130。
 【App 2.11.269（2026-11-16，FEAT · 动作模板库）】· 引擎 V2.4.1
 【主题】动作清单每次手写 JSON，重复且易错；常用序列（写探针、追加备忘、清 tmp）应可复用。
 【修改】新增 `src/autonomy_templates.py`：内置 tmp_probe / note_append / tmp_cleanup 三个模板，自定义存 `dgtf_memory/autonomy/templates.json`（可覆盖同名内置，内置不可删）；支持 `{{now}}/{{date}}/{{mission_id}}/{{goal}}` 占位；`/api/agent/mission` 增 `templates / save_template / delete_template / preview_template`，`start` 支持 `template` 展开；UI 加模板下拉、载入、存为模板；版本 2.11.269。
