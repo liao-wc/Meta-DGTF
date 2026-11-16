@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.249"
+APP_VERSION = "2.11.250"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -8135,14 +8135,12 @@ _HUMAN_CONFIRM_ITEMS = (
      "DeepSeek/GitHub/飞书曾暴露的 Key 已在服务商侧吊销并更新"),
     ("git_history", "git 历史已清理",
      "已授权并按 2 提交/35 路径执行 filter-repo，所有会话重新 clone"),
-    ("cadf_votes", "CADF 人工盲评 >=10 票",
-     "在 App 完成至少 10 张盲评，再决定是否灰度"),
     ("external_creds", "GitHub/飞书凭据已配置",
      "GITHUB_TOKEN / FEISHU_WEBHOOK_URL 已注入并通过 preflight"),
     ("audit_cleanup", "_audit_tmp 清理已授权",
      "确认保留天数并授权 cleanup_audit_tmp --apply"),
     ("billing_fx", "生产计费口径已确认",
-     "确认 PBOC 中间价快照、结算时点与汇率刷新"),
+     "USD 官方价×PBOC/CFETS 结算日中间价快照；非实时交易价，fx_date 随账记录"),
 )
 
 
