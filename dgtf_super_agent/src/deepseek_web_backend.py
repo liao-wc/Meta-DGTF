@@ -119,7 +119,11 @@ class DeepSeekWebBackend(BackendPort):
         blocks = []
         for ln in lines:
             blocks.extend(ln.split("</div>"))
-        cand = [b for b in blocks if "内容由 AI 生成" in b] or blocks
+        # 优先含 footer 的块（完整回复）；否则含 sent 的块（截断回复也能定位）。
+        # 不要 fallback 到 blocks 的末块——无 footer 时常是空串/无关节点。
+        cand = [b for b in blocks if "内容由 AI 生成" in b]
+        if not cand:
+            cand = [b for b in blocks if sent in b]
         if not cand:
             return ""
         block = cand[-1]
@@ -221,6 +225,8 @@ class DeepSeekWebBackend(BackendPort):
 
             deadline = time.time() + self.wait_s
             answer = ""
+            last = ""
+            stable = 0
             while time.time() < deadline:
                 time.sleep(self.poll_s)
                 # ★ 实机根因：回复区在可视区外时，可见 DOM 快照里没有回复正文，
@@ -232,12 +238,16 @@ class DeepSeekWebBackend(BackendPort):
                 cur = _unwrap(client.call_tool("dom_cua_get_visible_dom", {
                     "browser_id": browser_id, "tab_id": tab_id}))
                 snap_cur = str(cur.get("snapshot") or "")
-                # ★ 完成门控：回复气泡渲染完才带 footer「内容由 AI 生成」。
-                #   没生成完就提取会把流式半截答案当真（实机踩过）。
-                if "内容由 AI 生成" not in snap_cur:
-                    continue
-                answer = self._extract(snap_cur, sent, done=True)
-                if answer:
+                cand = self._extract(snap_cur, sent, done=True)
+                # ★ 完成信号：答案连续 4 次相同（约 6s，挡思考停顿）。
+                #   footer 门控对长思考回复失效（footer 被截断读不到），已弃用。
+                if cand and cand == last:
+                    stable += 1
+                else:
+                    stable = 0
+                last = cand
+                if cand and stable >= 4:
+                    answer = cand
                     break
             if not answer:
                 return BackendResult(False, note="等待 %.0fs 未见回复" % self.wait_s)
