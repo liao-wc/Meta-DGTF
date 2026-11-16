@@ -188,7 +188,7 @@ class TestExecutorPort(unittest.TestCase):
         with mock.patch.object(ep, "probe_local_model", create=True) as _p:
             pass
         with mock.patch("dgtf_super_agent.src.autonomy_driver.probe_local_model",
-                        return_value=False):
+                        return_value=False),                 mock.patch.object(ep.DSHExecutor, "available", return_value=False),                 mock.patch.object(ep.RemoteExecutor, "available", return_value=False):
             ex = ep.pick({"permission": ep.WORKSPACE_WRITE})
         self.assertEqual(ex.name, "mission", "模型不可用时应退回只读")
         self.assertTrue(getattr(ex, "_fallback_note", ""), "降级必须留痕")
@@ -197,7 +197,7 @@ class TestExecutorPort(unittest.TestCase):
         from unittest import mock
         from dgtf_super_agent.src import executor_port as ep
         with mock.patch("dgtf_super_agent.src.autonomy_driver.probe_local_model",
-                        return_value=True):
+                        return_value=True),                 mock.patch.object(ep.DSHExecutor, "available", return_value=False),                 mock.patch.object(ep.RemoteExecutor, "available", return_value=False):
             ex = ep.pick({"permission": ep.WORKSPACE_WRITE})
         self.assertEqual(ex.name, "autonomous")
 

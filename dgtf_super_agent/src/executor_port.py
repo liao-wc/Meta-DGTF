@@ -127,6 +127,76 @@ class AutonomousExecutor(ExecutorPort):
                           "autonomous %s" % status, answer)
 
 
+class DSHExecutor(ExecutorPort):
+    """读写：交给 DSH（它有工具链）。DSH 自己的权限设置是真正的闸门。"""
+    name = "dsh"
+
+    def available(self, state: dict) -> bool:
+        try:
+            from . import dsh_client
+            return bool(dsh_client.available(timeout=2))
+        except Exception:
+            return False
+
+    def run(self, state: dict, timeout_s: float = 90.0) -> StepResult:
+        from . import dsh_client
+        goal = str(state.get("goal") or "")
+        try:
+            r = dsh_client.submit(goal, timeout=float(timeout_s or 90))
+        except Exception as exc:  # noqa: BLE001
+            return StepResult(False, False, "DSH 执行失败：%s" % str(exc)[:160])
+        answer = str((r or {}).get("answer") or "")
+        return StepResult(bool(r.get("ok")), bool(answer.strip()),
+                          "dsh %s" % ((r or {}).get("mode") or "?"), answer)
+
+
+class RemoteExecutor(ExecutorPort):
+    """读写：远程 OpenAI 兼容 API（DeepSeek 支持 function calling）。要花钱。"""
+    name = "remote"
+
+    def __init__(self, base_url: str = "https://api.deepseek.com/v1",
+                 model: str = "deepseek-chat",
+                 key_env: str = "Super_Agent_API_KEY",
+                 max_steps: int = 3, max_tool_steps: int = 3):
+        self.base_url = base_url
+        self.model = model
+        self.key_env = key_env
+        self.max_steps = int(max_steps or 3)
+        self.max_tool_steps = int(max_tool_steps or 3)
+
+    def available(self, state: dict) -> bool:
+        import os
+        return bool(os.getenv(self.key_env) or os.getenv("DEEPSEEK_API_KEY")
+                    or os.getenv("DGTF_API_KEY"))
+
+    def run(self, state: dict, timeout_s: float = 90.0) -> StepResult:
+        import os
+        from .autonomous import run_autonomous
+        from .llm import OpenAICompatibleClient
+        key = (os.getenv(self.key_env) or os.getenv("DEEPSEEK_API_KEY")
+               or os.getenv("DGTF_API_KEY") or "")
+        if not key:
+            return StepResult(False, False, "缺少远端密钥（%s）" % self.key_env)
+        llm = OpenAICompatibleClient(base_url=self.base_url, model=self.model,
+                                     api_key_env=self.key_env, timeout=120.0)
+        events = []
+        try:
+            res = run_autonomous(str(state.get("goal") or ""), llm,
+                                 str(state.get("root") or "."), events.append,
+                                 permission=WORKSPACE_WRITE,
+                                 max_steps=self.max_steps,
+                                 max_tool_steps=self.max_tool_steps,
+                                 max_wall_seconds=float(timeout_s or 90),
+                                 self_review=False, model=self.model)
+        except Exception as exc:  # noqa: BLE001
+            return StepResult(False, False, "远程执行异常：%s" % str(exc)[:160])
+        total = (res or {}).get("total") or {}
+        status = str(total.get("status") or "")
+        answer = str(total.get("answer") or "")
+        return StepResult(status == "done", bool(answer.strip()),
+                          "remote %s" % (status or "?"), answer)
+
+
 _REGISTRY = {DryRunExecutor.name: DryRunExecutor,
              MissionExecutor.name: MissionExecutor,
              AutonomousExecutor.name: AutonomousExecutor}
@@ -138,6 +208,12 @@ def pick(state: dict) -> ExecutorPort:
         return DryRunExecutor()
     perm = str(state.get("permission") or READ_ONLY)
     if perm == WORKSPACE_WRITE:
+        # 写路径优先 DSH（工具链现成、本机）；DSH 不在再试远端 API；都不行才退回本地（会失败但留痕）
+        for cand in (DSHExecutor(),
+                     RemoteExecutor(max_steps=int(state.get("step_max_steps") or 3),
+                                    max_tool_steps=int(state.get("step_max_tools") or 3))):
+            if cand.available(state):
+                return cand
         ex = AutonomousExecutor(max_steps=int(state.get("step_max_steps") or 3),
                                 max_tool_steps=int(state.get("step_max_tools") or 3))
         if ex.available(state):

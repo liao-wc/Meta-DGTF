@@ -1,3 +1,7 @@
+【App 2.11.263（2026-11-16，FEAT · 写路径接 DSH / 远端）】· 引擎 V2.4.1
+【主题】2.11.261 证明本地模型写不了文件；写路径缺"会调工具的脑子"，而 DSH 与远端 API 都具备。
+【修改】`executor_port` 增 `DSHExecutor`（submit 到 DSH，DSH 自身权限是真正闸门）与 `RemoteExecutor`（OpenAI 兼容远端，需 Super_Agent_API_KEY/DEEPSEEK_API_KEY）；写权限选择顺序改为 DSH → 远端 → 本地（本地会失败但留痕）；服务端在启动写任务前 `_ensure_dsh_web_base(auto_start=True)` 兜底拉起 DSH，失败直接拒绝；版本 2.11.263。
+【验证】单测 17/17；DSH 进程可被拉起（5 进程），但其 HTTP 端口需授权（401），App 侧 discovery 返回 base=""，**写路径端到端仍未打通**，未覆盖既有证据。
 【App 2.11.262（2026-11-16，FIX · 标签错位与盲评废题）】· 引擎 V2.4.1
 【主题】(a) Agent 面板「任务队列 / 消费者结果」点开是空白；(b) CADF 盲评出的 A/B 两个选项一字不差，评了零信息量。
 【根因】(a) 点击用 `#view-agent .agent-sec` 取全部 section，但 tab 组之外还挂着 `#sa-mission-sec`（自主任务）与 `#sa-cadf-blind-sec`（CADF 盲评）两个 .agent-sec，索引整体前移 2 位 ⇒ tab0 显示「自主任务」、tab1 显示「CADF 盲评」，真正的队列/结果被 hide；初始化那行同样错位。(b) `docs/context_ab_blind_latest.json` 30 行里 28 行 baseline_answer == pruned_answer（裁剪上下文没改变答案），`_cadf_blind_next()` 无条件轮转出题。

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.262"
+APP_VERSION = "2.11.263"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -8256,6 +8256,9 @@ def _cadf_answers_same(base, pruned) -> bool:
 
 
 def _cadf_blind_next() -> dict:
+    # ★ UI 卡片已删（2.11.263）：接口留给外部脚本，调用即计数，
+    #   将来按 dgtf_memory/api_usage.json 的证据决定删留。
+    _legacy_touch("cadf_blind_next")
     rows = _cadf_blind_rows()
     if not rows:
         return {"ok": False, "error": "no_blind_dataset"}
@@ -8283,6 +8286,7 @@ def _cadf_blind_next() -> dict:
 
 def _cadf_blind_vote(case_id: str, choice: str) -> dict:
     global _CADF_BLIND_LOCK
+    _legacy_touch("cadf_blind_vote")
     import threading as _threading
     if _CADF_BLIND_LOCK is None:
         _CADF_BLIND_LOCK = _threading.Lock()
@@ -19363,6 +19367,15 @@ class Handler(BaseHTTPRequestHandler):
                     _d = {}
                 _act = str(_d.get("action") or "").strip().lower()
                 if _act == "start":
+                    if str(_d.get("permission") or "") == "workspace-write":
+                        # 写路径靠 DSH 工具链；没起来就先拉起（受 DGTF_DSH_AUTO_START 约束）
+                        try:
+                            _wb = _ensure_dsh_web_base(auto_start=True)
+                        except Exception:  # noqa: BLE001
+                            _wb = ""
+                        if not _wb:
+                            return self._json({"ok": False,
+                                               "error": "DSH 未运行且拉起失败：写任务需要 DSH 工具链"}, 200)
                     return self._json(_drv.start(
                         str(_d.get("goal") or "").strip(),
                         max_steps=int(_d.get("max_steps") or 3),
@@ -21473,6 +21486,15 @@ class Handler(BaseHTTPRequestHandler):
                 _d = self._read_json() or {}
                 _act = str(_d.get("action") or "").strip().lower()
                 if _act == "start":
+                    if str(_d.get("permission") or "") == "workspace-write":
+                        # 写路径靠 DSH 工具链；没起来就先拉起（受 DGTF_DSH_AUTO_START 约束）
+                        try:
+                            _wb = _ensure_dsh_web_base(auto_start=True)
+                        except Exception:  # noqa: BLE001
+                            _wb = ""
+                        if not _wb:
+                            return self._json({"ok": False,
+                                               "error": "DSH 未运行且拉起失败：写任务需要 DSH 工具链"}, 200)
                     return self._json(_drv.start(
                         str(_d.get("goal") or "").strip(),
                         max_steps=int(_d.get("max_steps") or 3),
