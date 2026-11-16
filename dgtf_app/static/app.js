@@ -2122,6 +2122,15 @@ async function openRunningUnifiedConversation(run) {
       const sr = await api("/api/super_agent/unified/status?run_id=" + encodeURIComponent(rid));
       const cur = (sr && sr.latest) || {};
       if (String(cur.id || "") === rid) {
+        // ★ dispatch 链：本次过程在 cur.timeline，优先渲染（全局 timeline 抓不到）。
+        var _ownTl = Array.isArray(cur.timeline) ? cur.timeline : [];
+        if (_ownTl.length) {
+          _saRenderDshStyleTimeline(_ownTl.map(function (x, i) {
+            return {type: String((x && x.type) || "step"),
+                    title: String((x && x.text) || ""), ok: x && x.ok,
+                    source: "unified", ts: i};
+          }), procId);
+        }
         if (_meta) _meta.textContent = "统一调度 · " + String(cur.status || "running");
         if (finalEl && cur.final) {
           var _src = Array.isArray(cur.sources) ? cur.sources : [];
@@ -5969,8 +5978,30 @@ async function startUnifiedSaHome(question) {
       }
     }
     if (finalEl && run.final) {
+      // ★ 过程区（本次 run.timeline）：dispatch 事件不进全局 timeline，
+      //   必须直接渲染 cur.timeline，否则「查看执行过程」是空的。
+      const _ownTl = Array.isArray(run.timeline) ? run.timeline : [];
+      const _procInner = _ownTl.length ? _ownTl.map(function (x, i) {
+        const mark = x && x.ok === false ? "✗" : (x && x.ok === true ? "✓" : "·");
+        return '<div class="rl-summary">' + esc(mark + " "
+          + String((x && x.type) || "step") + " · "
+          + String((x && x.text) || "")) + "</div>";
+      }).join("") : "";
       finalEl.innerHTML = '<div class="sa-main-reply"><div class="sa-main-body">'
-        + esc(String(run.final)) + "</div></div>";
+        + esc(String(run.final)) + "</div>"
+        + (_procInner ? ('<div class="sa-local-process" id="' + _procId
+            + '" style="display:none">' + _procInner + "</div>") : "")
+        + '<div class="sa-main-actions">'
+        + (_procInner ? '<button class="pill sa-toggle-process">查看执行过程</button>' : "")
+        + "</div></div>";
+      const _pb = finalEl.querySelector(".sa-toggle-process");
+      if (_pb) _pb.onclick = function () {
+        const _p = document.getElementById(_procId);
+        if (!_p) return;
+        const _show = _p.style.display === "none";
+        _p.style.display = _show ? "" : "none";
+        _pb.textContent = _show ? "收起执行过程" : "查看执行过程";
+      };
       const _rl = document.getElementById("sa-home-result-label");
       if (_rl) _rl.classList.remove("hidden");
     }
@@ -16502,6 +16533,20 @@ function _saRenderDshStyleTimeline(events, targetId) {
       + '<div class="sa-proc-body">' + items.map(_card).join("") + "</div>"
       + "</details>");
   });
+  // ★ 通用步骤组：dispatch_plan/dispatch_attempt 等非 DSH 事件原来落进 others
+  //   却从不渲染 ⇒ 过程区空白。这里统一渲染，保证 Super Agent 调度过程可见。
+  if (others.length) {
+    parts.push('<details class="sa-proc-group sa-dsh-group sa-grp-step" open>'
+      + '<summary><span class="sa-proc-title">调度过程</span>'
+      + '<span class="sa-dsh-group-sub">统一调度步骤</span>'
+      + '<span class="sa-proc-count">' + others.length + " 条</span></summary>"
+      + '<div class="sa-proc-body">' + others.map(function (e, i) {
+          var typ = String(e.type || "step");
+          var mark = e.ok === false ? "✗" : (e.ok === true ? "✓" : "·");
+          return '<div class="rl-summary">' + esc(mark + " " + typ + " · "
+                 + String(e.title || e.detail || "")) + "</div>";
+        }).join("") + "</div></details>");
+  }
 
   box.innerHTML = parts.length ? parts.join("") : "";
 }

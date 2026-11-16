@@ -1,3 +1,6 @@
+【App 2.11.288（2026-11-17，FEAT · 查看执行过程显示本次调度链）】· 引擎 V2.4.1
+【修改】_saRenderDshStyleTimeline 的 others 分组原来收集却不渲染 → 补通用步骤组（dispatch_plan/attempt 不再丢）；startUnifiedSaHome 的回复卡片补「查看执行过程」按钮 + 用本次 run.timeline 渲染过程区（原来依赖不存在的 #sa-home-steps，过程完全空白）；过程区加明确紧凑样式。
+【验证】浏览器实测按钮出现在回复卡片、onclick 切换文字；静态判据 test_sa_process_view；JS语法/后端23/23/门禁32/0。
 【App 2.11.287（2026-11-17，FIX · 完成徽章延迟 / 演练展开 / 矮屏输入框上移）】· 引擎 V2.4.1
 【主题】用户报「演练模式会自动展开视图」「点完成勋章延迟很高，久久不能回到首屏」「输入框挤到视图上边」。三处都是行为/布局问题，不改视觉设计。
 【根因】① `finishSaConversationHome()` 第一行 await `/api/dsh/app_state/action{action:complete}`，后端 complete 会对主会话 + 每个 child 各发一次 session/rename RPC（timeout 20s/次），UI 清理全排在慢 RPC 之后；② `pollTask()` 完成分支无条件 `renderTasks()` 展开日志，mock 任务也停在 stage-run；③ `@media (max-height:660px){body.stage-run .runlog{flex:0 0 auto;max-height:52vh}}` 让日志区不再伸展 —— 内容少时只有 103px，输入框被顶到 y=137、底部 464px 空白（用户截图即此态，视口经 DPR 缩放后 ≤660px）。
