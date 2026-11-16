@@ -1,0 +1,5 @@
+test(sa): 补 run_cmd 界面侧实测脚本与工作记录（重启 App 后 7/7 全绿）
+
+- 重启 App（pid 25700，health 200，单实例）；App 进程确认加载 run_cmd 新代码。
+- HTTP 层 7/7：危险命令被拒、预览只校验、start → done/budget_steps、history 可见 rc=0 读数。
+- 无头 Edge dump-dom 确认界面元素与 JS 渲染正常。
