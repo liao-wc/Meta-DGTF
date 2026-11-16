@@ -64,6 +64,36 @@
 
 `dispatch()` 的 `emit` 事件（`dispatch_plan` / `claim` / `sent` / `dispatch_attempt` / `dispatch_relay`）经 `timeline()` 规范化后写入 run 的 `timeline` 字段，App 前端在 `runlog` 区渲染「题目 + 过程时间线 + 最终答案（final）」。过程与结果同源渲染，不漂移。
 
+### 视图输出格式（`/api/super_agent/unified/run` 返回的 `run` 对象）
+
+实机已验证的完整结构（端到端：APP 输入 → dispatch → 后端 → 视图）：
+
+```json
+{
+  "id": "sa-xxxxxxxxxx",
+  "task": "你好",
+  "mode": "dispatch",
+  "created": 1731780000.0,
+  "status": "done",              // done | error | running
+  "ticket_stage": "done",
+  "owner": "backend_dispatch",
+  "final": "mission xxx done",   // ★ 最终回复正文（对话视图显示）
+  "backend": "mission",          // ★ 实际响应的后端名
+  "stop_reason": "ok",           // ok | all_failed | ...
+  "attempts": [                  // ★ 每个后端的尝试记录
+    {"backend": "mission", "ok": true, "note": "...", "ms": 1234}
+  ],
+  "plan": {"chain": [...], "reasons": [...]},
+  "timeline": [                  // ★ 过程时间线（对话视图过程区渲染）
+    {"type": "dispatch_plan",  "text": "调度链：...", "ok": true},
+    {"type": "dispatch_attempt","text": "尝试 mission ✓：...", "ok": true}
+  ],
+  "dispatch_events": [...]       // emit 原始事件（后 40 条）
+}
+```
+
+前端渲染契约：`final`（最终答案）+ `timeline`（过程）+ `attempts`（各后端留痕）+ `backend/status/stop_reason`（状态徽章）。四者同源，不漂移。
+
 ## 六、离线判据（资源未就位也先行）
 
 - `remote` 对话分支：AST 判据锁定「对话走 `complete`、任务走 `RemoteExecutor`」；mock `complete` 验证返回文本。
