@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.285"
+APP_VERSION = "2.11.286"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6661,11 +6661,24 @@ def _normalize_sa_run(run: dict) -> dict:
     import time as _t_norm
     if r["final"] and str(r.get("status") or "") in ("done", "error"):
         r.setdefault("finished_at", r.get("created") or _t_norm.time())
-        try:
-            r.setdefault("elapsed_s", round(float(r["finished_at"])
-                                            - float(r.get("created") or r["finished_at"]), 1))
-        except Exception:
-            r.setdefault("elapsed_s", 0.0)
+        # ★ 耗时优先取 attempts 的 ms 之和（真实后端耗时），
+        #   没有才退回时间差（created 常与 finished 同刻兜底，会失真为 0）。
+        if "elapsed_s" not in r:
+            _ms = 0
+            for _a in (r.get("attempts") or []):
+                if isinstance(_a, dict):
+                    try:
+                        _ms += int(_a.get("ms") or 0)
+                    except Exception:
+                        pass
+            if _ms > 0:
+                r["elapsed_s"] = round(_ms / 1000.0, 1)
+            else:
+                try:
+                    r["elapsed_s"] = round(float(r["finished_at"])
+                                           - float(r.get("created") or r["finished_at"]), 1)
+                except Exception:
+                    r["elapsed_s"] = 0.0
     return r
 
 

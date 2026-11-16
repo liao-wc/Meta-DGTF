@@ -1,3 +1,7 @@
+【App 2.11.286（2026-11-17，FIX · 耗时改为真实后端耗时）】· 引擎 V2.4.1
+【修改】_normalize_sa_run 的 elapsed_s 优先取 attempts 的 ms 之和（真实后端耗时），不再用 created/finished 时间差兜底为 0；finished_at/elapsed_s 纳入文档契约与判据。
+【实机】APP 发「你好」→ elapsed_s=21.9（attempts ms=21859），非 0。
+【验证】判据 23/23、契约判据 PASS、门禁 32/0。
 【App 2.11.285（2026-11-17，FEAT · Super Agent 回复带时间 + 身份统一）】· 引擎 V2.4.1
 【修改】_normalize_sa_run 补 finished_at/elapsed_s；前端 MutationObserver 给所有回复卡片统一注入时间角标（任何渲染路径都带时间）；workbuddy_chat 加 --append-system-prompt 让助手以 Super Agent 身份回答，不再自称 CodeBuddy Code。
 【实机】浏览器真实发送→对话视图显示用户气泡 01:47 + 助手回复卡片 01:47；身份回答正确。

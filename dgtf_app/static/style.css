@@ -1482,9 +1482,11 @@ select:focus{border-color:var(--accent)}
   body.stage-empty .composer{max-width:100%}
   .welcome{font-size:19px}
 }
-/* 矮屏：日志一长就会把输入框挤出可视区 ⇒ 日志区限高、自己滚 */
+/* 矮屏：日志正文区（.runlog .runlog-body）本就是 overflow:auto + min-height:0，
+   会自己滚；容器必须继续 flex 伸展，否则内容少时日志缩成一行、输入框被顶到中间、
+   底部一大片空白（用户报「输入框挤到视图上边」）。只保留 min-height 约束。 */
 @media (max-height:660px){
-  body.stage-run .runlog{flex:0 0 auto;max-height:52vh}
+  body.stage-run .runlog{flex:1 1 auto;min-height:0;max-height:none}
 }
 @media (max-width:720px){
   .detail{padding:3vh 3vw}

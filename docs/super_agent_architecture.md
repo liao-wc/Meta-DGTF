@@ -88,7 +88,9 @@
     {"type": "dispatch_plan",  "text": "调度链：...", "ok": true},
     {"type": "dispatch_attempt","text": "尝试 mission ✓：...", "ok": true}
   ],
-  "dispatch_events": [...]       // emit 原始事件（后 40 条）
+  "dispatch_events": [...],      // emit 原始事件（后 40 条）
+  "finished_at": 1731780020.0,   // 回复完成时刻（前端卡片时间角标）
+  "elapsed_s": 21.9              // 真实耗时（attempts ms 之和，非时间差）
 }
 ```
 
