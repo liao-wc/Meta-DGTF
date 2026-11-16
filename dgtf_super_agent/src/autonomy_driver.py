@@ -1,13 +1,18 @@
-"""自主循环驱动：把 `autonomy_loop` 的纯状态机接到真实执行器上。
+"""自主循环驱动（多任务 + 长期模式）。
 
-分工：
-- 内核（autonomy_loop）只决定"下一步干什么"，不碰 IO；
-- 驱动负责：读状态 → 取环境观察 → 调执行器 → 落状态 → 写 trace；
-- 执行器可替换：默认是本地 mission 队列（零 API 成本），也支持 dry-run 假步。
+三层分工不变：
+- 内核 `autonomy_loop` 只决定下一步；
+- 驱动负责：读任务表 → 取环境观察 → 调执行器 → 落状态 → 写流水；
+- 执行器可替换：默认投只读本地 mission（零 API），dry_run 走假步。
 
-持久化：
-    dgtf_memory/autonomy/latest.json     当前任务状态（原子写）
-    dgtf_memory/autonomy/events.jsonl    每次决策/一步一行的流水
+存储：
+    dgtf_memory/autonomy/missions.json   任务表 {missions: {id: state}, order: [...]}
+    dgtf_memory/autonomy/events.jsonl    流水
+
+长期模式（recurring）：
+- 一轮走完（预算步数用尽）后不判终态，而是重新武装：status=waiting，next_run_at=now+interval；
+- 每日轮次受 daily_cap 限制，跨日自动清零；
+- 停止原因里用 `recurring_rearm` / `daily_cap` 区分，便于观测。
 """
 from __future__ import annotations
 
@@ -21,30 +26,81 @@ from . import autonomy_loop as loop
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 STATE_DIR = ROOT / "dgtf_memory" / "autonomy"
-STATE_PATH = STATE_DIR / "latest.json"
+STORE_PATH = STATE_DIR / "missions.json"
 EVENTS_PATH = STATE_DIR / "events.jsonl"
+LEGACY_PATH = STATE_DIR / "latest.json"   # 2.11.258 前的单任务文件，首次启动时迁移
 
 _LOCK = threading.RLock()
 _THREAD = None
 _STOP = threading.Event()
+_LATEST_ID = {"id": ""}
+_MAX_CONCURRENT_RUNNING = 2
 
 
-def _atomic_json(path: Path, data: dict):
+# ── 存储 ────────────────────────────────────────────────────────────
+def _atomic_json(path: Path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     os.replace(str(tmp), str(path))
 
 
-def load_state() -> dict:
-    try:
-        return json.loads(STATE_PATH.read_text(encoding="utf-8"))
-    except Exception:
-        return {}
+def _load_store() -> dict:
+    for p in (STORE_PATH, LEGACY_PATH):
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if isinstance(data, dict) and isinstance(data.get("missions"), dict):
+            return data
+        if isinstance(data, dict) and data.get("mission_id"):
+            mid = str(data["mission_id"])
+            return {"missions": {mid: data}, "order": [mid]}
+    return {"missions": {}, "order": []}
+
+
+def _save_store(store: dict):
+    _atomic_json(STORE_PATH, store)
+
+
+def _summ(st: dict) -> dict:
+    return loop.summary(st)
+
+
+def load_state(mid: str = "") -> dict:
+    store = _load_store()
+    if mid:
+        return dict(store["missions"].get(mid) or {})
+    order = store.get("order") or []
+    if _LATEST_ID["id"] and _LATEST_ID["id"] in store["missions"]:
+        return dict(store["missions"][_LATEST_ID["id"]])
+    if order:
+        return dict(store["missions"].get(order[-1]) or {})
+    return {}
 
 
 def save_state(state: dict):
-    _atomic_json(STATE_PATH, state)
+    if not state or not state.get("mission_id"):
+        return
+    store = _load_store()
+    mid = str(state["mission_id"])
+    store["missions"][mid] = state
+    order = [x for x in (store.get("order") or []) if x != mid]
+    order.append(mid)
+    store["order"] = order[-200:]
+    _save_store(store)
+    _LATEST_ID["id"] = mid
+
+
+def list_missions(limit: int = 30) -> list:
+    store = _load_store()
+    order = list(reversed(store.get("order") or []))
+    out = []
+    for mid in order[:max(1, int(limit or 30))]:
+        st = store["missions"].get(mid)
+        if st:
+            out.append(_summ(st))
+    return out
 
 
 def _log(event: dict):
@@ -56,10 +112,9 @@ def _log(event: dict):
         pass
 
 
-# ── 执行器 ──────────────────────────────────────────────────────────
+# ── 环境与执行器 ────────────────────────────────────────────────────
 def probe_local_model(url: str = "http://127.0.0.1:8773/v1/models",
                       timeout: float = 1.5) -> bool:
-    """本地 OpenAI 兼容服务是否在听。零成本、不触发推理。"""
     import urllib.request
     try:
         with urllib.request.urlopen(url, timeout=float(timeout)) as r:
@@ -69,11 +124,6 @@ def probe_local_model(url: str = "http://127.0.0.1:8773/v1/models",
 
 
 def env_probe_default() -> bool:
-    """自主循环的环境判据：本地模型可用，或 DSH 在跑。
-
-    不用 agent_console.local_autonomy_status() —— 它当前因
-    `No module named 'local_chain'` 恒返回 ok=false，会把循环卡在 waiting。
-    """
     if probe_local_model():
         return True
     try:
@@ -84,7 +134,6 @@ def env_probe_default() -> bool:
 
 
 def step_local_mission(state: dict, timeout_s: float = 90) -> dict:
-    """跑一步：投一条只读 mission，等它终态。零 API 成本（走本地模型）。"""
     try:
         from dgtf_app.agent_console import local_autonomy_mission
     except Exception as exc:  # noqa: BLE001
@@ -111,117 +160,198 @@ def step_local_mission(state: dict, timeout_s: float = 90) -> dict:
 
 
 def step_fake(state: dict, timeout_s: float = 1.0) -> dict:
-    """dry-run 假步：只验证循环链路，不碰模型。"""
     time.sleep(0.05)
     return {"ok": True, "progress": True, "note": "dry-run 步"}
 
 
-# ── 驱动 ────────────────────────────────────────────────────────────
-def _tick_once(step_fn, env_probe, now=None) -> dict:
-    with _LOCK:
-        st = load_state()
-        if str(st.get("status") or "") != loop.STATUS_RUNNING:
-            return st
-        obs = {"env_available": bool(env_probe()), "goal_done": False}
-        act = loop.decide(st, obs)
-        res = {}
-        if act["action"] == loop.ACTION_CONTINUE:
-            try:
-                res = step_fn(st) or {}
-            except Exception as exc:  # noqa: BLE001
-                res = {"ok": False, "progress": False,
-                       "note": "执行器异常：%s" % str(exc)[:160]}
-        st = loop.apply(st, act, res, now=now or time.time())
-        save_state(st)
-        _log({"at": time.time(), "mission_id": st.get("mission_id"),
-              "action": act["action"], "reason": act["reason"],
-              "result": {k: res.get(k) for k in ("ok", "progress", "note")}})
+# ── 长期模式 ────────────────────────────────────────────────────────
+def _today() -> str:
+    return time.strftime("%Y-%m-%d")
+
+
+def _rearm_if_recurring(st: dict, now: float) -> dict:
+    """一轮走完后：长期任务重新武装，否则保持终态。"""
+    if not st.get("recurring"):
         return st
+    if _today() != str(st.get("rounds_day") or ""):
+        st["rounds_day"] = _today()
+        st["rounds_today"] = 0
+    if str(st.get("status") or "") in (loop.STATUS_DONE,):
+        rounds = int(st.get("rounds_today") or 0) + 1
+        st["rounds_today"] = rounds
+        cap = int(st.get("daily_cap") or 0)
+        if cap and rounds >= cap:
+            st["status"] = loop.STATUS_DONE
+            st["stop_reason"] = "daily_cap"
+            return st
+        st["status"] = loop.STATUS_WAITING
+        st["next_run_at"] = float(now) + float(st.get("interval_s") or 0)
+        st["step"] = 0
+        st["no_progress"] = 0
+        st["failures"] = 0
+        st["wait_s"] = 0.0
+        st["stop_reason"] = "recurring_rearm"
+        st["last_action"] = "rearm"
+    return st
+
+
+# ── 调度 ────────────────────────────────────────────────────────────
+def _tick_one(st: dict, step_fn, env_probe, now: float) -> dict:
+    status = str(st.get("status") or "")
+    if status == loop.STATUS_WAITING:
+        if float(st.get("next_run_at") or 0) <= float(now):
+            st["status"] = loop.STATUS_RUNNING
+            st["stop_reason"] = ""
+        else:
+            return st
+    if str(st.get("status") or "") != loop.STATUS_RUNNING:
+        return st
+    obs = {"env_available": bool(env_probe()), "goal_done": False}
+    act = loop.decide(st, obs)
+    res = {}
+    if act["action"] == loop.ACTION_CONTINUE:
+        try:
+            res = step_fn(st) or {}
+        except Exception as exc:  # noqa: BLE001
+            res = {"ok": False, "progress": False,
+                   "note": "执行器异常：%s" % str(exc)[:160]}
+    st = loop.apply(st, act, res, now=now)
+    st = _rearm_if_recurring(st, now)
+    _log({"at": now, "mission_id": st.get("mission_id"), "action": act["action"],
+          "reason": act["reason"], "status": st.get("status"),
+          "result": {k: res.get(k) for k in ("ok", "progress", "note")}})
+    return st
+
+
+def _tick_once(step_fn, env_probe, now=None, mid: str = "") -> dict:
+    """推进一个任务（默认最近那个）。保留给判据与调试用。"""
+    now = float(now or time.time())
+    st = load_state(mid)
+    if not st:
+        return {}
+    st = _tick_one(st, step_fn, env_probe, now)
+    save_state(st)
+    return st
+
+
+def _tick_all(step_fn, env_probe, now=None) -> list:
+    now = float(now or time.time())
+    store = _load_store()
+    order = store.get("order") or []
+    running = 0
+    out = []
+    for mid in order:
+        st = dict(store["missions"].get(mid) or {})
+        if not st:
+            continue
+        stt = str(st.get("status") or "")
+        if stt not in (loop.STATUS_RUNNING, loop.STATUS_WAITING):
+            out.append(st)
+            continue
+        if stt == loop.STATUS_RUNNING and running >= _MAX_CONCURRENT_RUNNING:
+            out.append(st)
+            continue
+        before = stt
+        st = _tick_one(st, step_fn, env_probe, now)
+        if before == loop.STATUS_RUNNING or str(st.get("status")) == loop.STATUS_RUNNING:
+            running += 1
+        save_state(st)
+        out.append(st)
+    return out
 
 
 def _loop(stop_event, step_fn, env_probe, tick_s):
     while not stop_event.wait(max(1.0, float(tick_s))):
         try:
-            _tick_once(step_fn, env_probe)
+            _tick_all(step_fn, env_probe)
         except Exception as exc:  # noqa: BLE001
             _log({"at": time.time(), "error": "%s: %s" % (type(exc).__name__, exc)})
 
 
+# ── 对外 API ────────────────────────────────────────────────────────
 def start(goal: str, max_steps: int = 3, dry_run: bool = False,
-          tick_s: float = 5.0, step_timeout_s: float = 90.0) -> dict:
-    """开始一条自主任务。已存在未终结任务时拒绝，避免叠跑。"""
+          tick_s: float = 5.0, step_timeout_s: float = 90.0,
+          recurring: bool = False, interval_s: float = 0.0,
+          daily_cap: int = 0) -> dict:
     global _THREAD
+    goal = str(goal or "").strip()
+    if not goal:
+        return {"ok": False, "error": "goal 不能为空"}
     with _LOCK:
-        cur = load_state()
-        _alive = bool(_THREAD and _THREAD.is_alive())
-        if str(cur.get("status") or "") in (loop.STATUS_RUNNING, loop.STATUS_WAITING,
-                                            loop.STATUS_PAUSED) and _alive:
-            return {"ok": False, "error": "已有未结束任务", "state": loop.summary(cur)}
-        if cur and str(cur.get("status") or "") in (loop.STATUS_RUNNING, loop.STATUS_WAITING):
-            # 线程已死但状态还挂着：判为陈旧，接管并留痕，别让下一次 start 永远被拒。
-            cur["status"] = loop.STATUS_BLOCKED
-            cur["stop_reason"] = "stale_restart"
-            save_state(cur)
-            _log({"at": time.time(), "event": "stale_takeover",
-                  "mission_id": cur.get("mission_id")})
         st = loop.new_state(goal, max_steps=max(1, int(max_steps or 3)))
+        st["mission_id"] = "%s-%d" % (st["mission_id"], int(time.time() * 1000) % 100000)
         st["status"] = loop.STATUS_RUNNING
         st["created_at"] = time.time()
         st["updated_at"] = st["created_at"]
         st["dry_run"] = bool(dry_run)
+        st["recurring"] = bool(recurring)
+        st["interval_s"] = max(0.0, float(interval_s or 0))
+        st["daily_cap"] = max(0, int(daily_cap or 0))
+        st["rounds_today"] = 0
+        st["rounds_day"] = _today()
         save_state(st)
-        _log({"at": st["created_at"], "event": "start", "goal": goal,
-              "max_steps": st["budget"]["max_steps"], "dry_run": bool(dry_run)})
-        step_fn = step_fake if dry_run else (
-            lambda s: step_local_mission(s, step_timeout_s))
+        _log({"at": st["created_at"], "event": "start", "mission_id": st["mission_id"],
+              "goal": goal, "max_steps": st["budget"]["max_steps"],
+              "dry_run": bool(dry_run), "recurring": bool(recurring)})
+        step_fn = step_fake if dry_run else (lambda s: step_local_mission(s, step_timeout_s))
         probe = (lambda: True) if dry_run else env_probe_default
-        _STOP.clear()
-        _THREAD = threading.Thread(target=_loop, args=(_STOP, step_fn, probe, tick_s),
-                                   daemon=True, name="sa-autonomy")
-        _THREAD.start()
-        return {"ok": True, "state": loop.summary(st)}
+        if _THREAD is None or not _THREAD.is_alive():
+            _STOP.clear()
+            _THREAD = threading.Thread(target=_loop, args=(_STOP, step_fn, probe, tick_s),
+                                       daemon=True, name="sa-autonomy")
+            _THREAD.start()
+        return {"ok": True, "state": _summ(st), "missions": list_missions()}
 
 
-def pause(reason: str = "manual") -> dict:
+def _pick(action: str, mid: str = "") -> dict:
+    st = load_state(mid)
+    if not st:
+        return {"ok": False, "error": "找不到任务"}
+    return st
+
+
+def pause(mid: str = "") -> dict:
     with _LOCK:
-        st = load_state()
-        if not st:
-            return {"ok": False, "error": "无任务"}
+        st = _pick("pause", mid)
+        if not st.get("mission_id"):
+            return st
         st = loop.pause(st, now=time.time())
         save_state(st)
-        return {"ok": True, "state": loop.summary(st)}
+        return {"ok": True, "state": _summ(st), "missions": list_missions()}
 
 
-def resume() -> dict:
+def resume(mid: str = "") -> dict:
     with _LOCK:
-        st = load_state()
-        if not st:
-            return {"ok": False, "error": "无任务"}
+        st = _pick("resume", mid)
+        if not st.get("mission_id"):
+            return st
         st = loop.resume(st, now=time.time())
         save_state(st)
-        return {"ok": True, "state": loop.summary(st)}
+        return {"ok": True, "state": _summ(st), "missions": list_missions()}
 
 
-def stop() -> dict:
-    global _THREAD
+def stop(mid: str = "") -> dict:
     with _LOCK:
-        st = load_state()
-        if not st:
-            return {"ok": False, "error": "无任务"}
+        st = _pick("stop", mid)
+        if not st.get("mission_id"):
+            return st
         if str(st.get("status") or "") in loop.TERMINAL:
-            # 已经收口的任务不许被 stop 改写成 blocked —— 那会把"跑完了"变成"被打断"。
-            _STOP.set()
-            return {"ok": True, "state": loop.summary(st), "note": "already_terminal"}
+            return {"ok": True, "state": _summ(st), "missions": list_missions(),
+                    "note": "already_terminal"}
         st["status"] = loop.STATUS_BLOCKED
         st["stop_reason"] = "manual_stop"
         st["updated_at"] = time.time()
         save_state(st)
-        _STOP.set()
-        return {"ok": True, "state": loop.summary(st)}
+        return {"ok": True, "state": _summ(st), "missions": list_missions()}
 
 
-def status(limit: int = 20) -> dict:
-    st = load_state()
+def status(mid: str = "", limit: int = 20) -> dict:
+    st = load_state(mid)
     hist = (st.get("history") or [])[-int(limit or 20):]
-    return {"ok": True, "state": loop.summary(st) if st else {"status": loop.STATUS_IDLE},
-            "history": hist, "thread_alive": bool(_THREAD and _THREAD.is_alive())}
+    return {"ok": True,
+            "state": _summ(st) if st else {"status": loop.STATUS_IDLE},
+            "history": hist,
+            "missions": list_missions(),
+            "running": len([m for m in list_missions(50)
+                            if str(m.get("status")) == loop.STATUS_RUNNING]),
+            "thread_alive": bool(_THREAD and _THREAD.is_alive())}

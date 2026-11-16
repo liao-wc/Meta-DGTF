@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.258"
+APP_VERSION = "2.11.259"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -3595,6 +3595,38 @@ def _dsh_res_clear(reason=""):
     rec["last_ok_at"] = _t.time()
     _dsh_res_save(rec)
     return rec
+
+
+_LEGACY_USAGE_LOCK = None
+
+
+def _legacy_touch(name: str) -> None:
+    """旧任务接口调用计数（为「按证据删接口」积累数据；失败一律忽略）。"""
+    global _LEGACY_USAGE_LOCK
+    try:
+        if _LEGACY_USAGE_LOCK is None:
+            import threading as _th_u
+            _LEGACY_USAGE_LOCK = _th_u.Lock()
+        import json as _j_u
+        import time as _t_u
+        p = Path(__file__).resolve().parent.parent / "dgtf_memory" / "api_usage.json"
+        with _LEGACY_USAGE_LOCK:
+            try:
+                data = _j_u.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
+            except Exception:  # noqa: BLE001
+                data = {}
+            if not isinstance(data, dict):
+                data = {}
+            row = data.get(name) if isinstance(data.get(name), dict) else {}
+            row["count"] = int(row.get("count") or 0) + 1
+            row["last_at"] = _t_u.time()
+            data[name] = row
+            tmp = p.with_suffix(".tmp")
+            p.parent.mkdir(parents=True, exist_ok=True)
+            tmp.write_text(_j_u.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+            os.replace(str(tmp), str(p))
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def _dsh_err(code, msg, retryable=None, **extra):
@@ -8210,13 +8242,34 @@ def _human_conf_save(payload: dict) -> dict:
             "updated_at": data["updated_at"], "items": data["items"]}
 
 
+def _cadf_answers_same(base, pruned) -> bool:
+    """★ 盲评题可区分性判据：两侧答案归一化后相同 ⇒ 该题零信息量，不出题。
+
+    归一化只做「空白折叠 + 大小写归一 + 去包裹引号」，不改内容语义；
+    宁可多判可区分，也不要把真差异吞掉。
+    """
+    def _norm(s):
+        t = " ".join(str(s or "").split()).strip()
+        t = t.strip("\"'`\u300c\u300d\u300e\u300f").strip()
+        return t.casefold()
+    return _norm(base) == _norm(pruned)
+
+
 def _cadf_blind_next() -> dict:
     rows = _cadf_blind_rows()
     if not rows:
         return {"ok": False, "error": "no_blind_dataset"}
     votes = _cadf_blind_votes()
-    idx = len(votes) % len(rows)
-    row = rows[idx]
+    # ★ 只在「两侧答案不同」的题里出题。case_id 保留 rows 的原始下标 ——
+    #   _cadf_blind_vote 靠 idx % 2 还原 ab/ba 顺序，换索引会张冠李戴。
+    pool = [(i, r) for i, r in enumerate(rows)
+            if not _cadf_answers_same(r.get("baseline_answer"),
+                                      r.get("pruned_answer"))]
+    if not pool:
+        return {"ok": False, "error": "no_discriminative_cases",
+                "pool": 0, "rows": len(rows),
+                "stats": _cadf_blind_stats(votes)}
+    idx, row = pool[len(votes) % len(pool)]
     order = "ab" if idx % 2 == 0 else "ba"
     base = str(row.get("baseline_answer") or "")
     pruned = str(row.get("pruned_answer") or "")
@@ -8224,6 +8277,7 @@ def _cadf_blind_next() -> dict:
             "question": str(row.get("question") or ""),
             "option_a": base if order == "ab" else pruned,
             "option_b": pruned if order == "ab" else base,
+            "pool": len(pool), "rows": len(rows),
             "stats": _cadf_blind_stats(votes)}
 
 
@@ -19172,6 +19226,7 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/goal":
+            _legacy_touch("goal")
             if self.command == "GET":
                 _g0 = _sa_goal_load()
                 _g0["binding_status"] = _sa_goal_binding_status()
@@ -19261,6 +19316,7 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/missions":
+            _legacy_touch("missions")
             try:
                 from dgtf_super_agent.src.mission import list_missions as _m_list
                 _ms = _m_list(Path(__file__).resolve().parent.parent)
@@ -19312,14 +19368,26 @@ class Handler(BaseHTTPRequestHandler):
                         max_steps=int(_d.get("max_steps") or 3),
                         dry_run=bool(_d.get("dry_run")),
                         tick_s=float(_d.get("tick_s") or 5.0),
-                        step_timeout_s=float(_d.get("step_timeout_s") or 90.0)))
+                        step_timeout_s=float(_d.get("step_timeout_s") or 90.0),
+                        recurring=bool(_d.get("recurring")),
+                        interval_s=float(_d.get("interval_s") or 0),
+                        daily_cap=int(_d.get("daily_cap") or 0)))
+                _mid = str(_d.get("mission_id") or _d.get("id") or "")
                 if _act == "pause":
-                    return self._json(_drv.pause())
+                    return self._json(_drv.pause(_mid))
                 if _act == "resume":
-                    return self._json(_drv.resume())
+                    return self._json(_drv.resume(_mid))
                 if _act == "stop":
-                    return self._json(_drv.stop())
+                    return self._json(_drv.stop(_mid))
                 return self._json(_drv.status(limit=int(_d.get("limit") or 20)))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/legacy_usage":
+            try:
+                import json as _j_l
+                _p = Path(__file__).resolve().parent.parent / "dgtf_memory" / "api_usage.json"
+                _d_l = _j_l.loads(_p.read_text(encoding="utf-8")) if _p.is_file() else {}
+                return self._json({"ok": True, "usage": _d_l if isinstance(_d_l, dict) else {}})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/models":
@@ -19334,6 +19402,7 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/queue":
+            _legacy_touch("queue")
             try:
                 from dgtf_super_agent.src.task_queue import TaskQueue
                 _q = TaskQueue(Path(__file__).resolve().parent.parent
@@ -21407,13 +21476,17 @@ class Handler(BaseHTTPRequestHandler):
                         max_steps=int(_d.get("max_steps") or 3),
                         dry_run=bool(_d.get("dry_run")),
                         tick_s=float(_d.get("tick_s") or 5.0),
-                        step_timeout_s=float(_d.get("step_timeout_s") or 90.0)))
+                        step_timeout_s=float(_d.get("step_timeout_s") or 90.0),
+                        recurring=bool(_d.get("recurring")),
+                        interval_s=float(_d.get("interval_s") or 0),
+                        daily_cap=int(_d.get("daily_cap") or 0)))
+                _mid = str(_d.get("mission_id") or _d.get("id") or "")
                 if _act == "pause":
-                    return self._json(_drv.pause())
+                    return self._json(_drv.pause(_mid))
                 if _act == "resume":
-                    return self._json(_drv.resume())
+                    return self._json(_drv.resume(_mid))
                 if _act == "stop":
-                    return self._json(_drv.stop())
+                    return self._json(_drv.stop(_mid))
                 return self._json({"ok": False, "error": "unknown action: " + _act}, 400)
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)

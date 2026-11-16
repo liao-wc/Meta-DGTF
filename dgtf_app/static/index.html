@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.258-release">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.258-release">
-<link rel="stylesheet" href="/static/style.css?v=2.11.258-release">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.259-release">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.259-release">
+<link rel="stylesheet" href="/static/style.css?v=2.11.259-release">
 </head>
 <body class="stage-empty">
-<script src="/static/theme-boot.js?v=2.11.258-release"></script>
+<script src="/static/theme-boot.js?v=2.11.259-release"></script>
 <div id="app-live-status" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:0 0 999px 999px;padding:4px 12px;pointer-events:auto;cursor:pointer;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -394,6 +394,17 @@
           <button id="sa-mission-resume" class="ghost">恢复</button>
           <button id="sa-mission-stop" class="ghost">停止</button>
         </div>
+        <div class="sa-mission-row">
+          <label class="muted" style="font-size:10.5px;display:flex;align-items:center;gap:3px">
+            <input type="checkbox" id="sa-mission-recurring"> 长期
+          </label>
+          <label class="muted" style="font-size:10.5px">间隔</label>
+          <input id="sa-mission-interval" type="number" min="0" max="1440" value="30" class="pill" style="width:70px;flex:0 0 auto">
+          <span class="muted" style="font-size:10.5px">分钟 · 每日上限</span>
+          <input id="sa-mission-cap" type="number" min="0" max="999" value="0" class="pill" style="width:70px;flex:0 0 auto">
+          <span class="muted" style="font-size:10.5px">0=不限</span>
+        </div>
+        <div class="sa-mission-list" id="sa-mission-list"></div>
         <div class="sa-mission-log" id="sa-mission-log">等待开始。目标 → 开始后由 Super Agent 自己往下走，每步结果与停止原因都在这里。</div>
       </div>
       <div class="agent-sec" id="sa-cadf-blind-sec">
@@ -878,10 +889,8 @@
         </section>
         <section class="sa-sec">
           <div class="sa-sec-h">任务队列</div>
+          <div class="muted" style="font-size:10.5px;margin:0 0 6px">入队入口已合并到 Agent 面板的「自主任务」；这里只读观测与恢复卡住任务。</div>
           <div class="sa-row" style="gap:6px;flex-wrap:wrap">
-            <input id="dgtf-agent-queue-task" class="pill" style="flex:1 1 240px" placeholder="输入要入队的任务">
-            <input id="dgtf-agent-queue-priority" class="pill" type="number" min="0" max="9" value="1" style="width:64px" title="优先级">
-            <button id="dgtf-agent-queue-add" class="ghost">入队</button>
             <button id="dgtf-agent-queue-refresh" class="ghost">刷新</button>
             <button id="dgtf-agent-queue-recover" class="ghost">恢复卡住任务</button>
           </div>
@@ -1105,6 +1114,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.258-release"></script>
+<script src="/static/app.js?v=2.11.259-release"></script>
 </body>
 </html>

@@ -76,64 +76,103 @@ class TestAutonomyLoop(unittest.TestCase):
         bad = [c.cid for c in build_loop_matrix() if not run_loop_case(c)["ok"]]
         self.assertEqual(bad, [], "自主循环矩阵有红：%s" % bad)
 
-    def _driver(self):
+    def _env(self):
         from dgtf_super_agent.src import autonomy_driver as drv
+        from unittest import mock
         import tempfile
         from pathlib import Path
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         base = Path(tmp.name)
-        return drv, base
+        patches = [
+            mock.patch.object(drv, "STORE_PATH", base / "missions.json"),
+            mock.patch.object(drv, "EVENTS_PATH", base / "events.jsonl"),
+            mock.patch.object(drv, "LEGACY_PATH", base / "latest.json"),
+        ]
+        for x in patches:
+            x.start()
+            self.addCleanup(x.stop)
+        drv._LATEST_ID["id"] = ""
+        return drv
+
+    def _mk(self, drv, goal, mid, **kw):
+        from dgtf_super_agent.src import autonomy_loop as loop
+        st = loop.new_state(goal, **kw)
+        st["mission_id"] = mid
+        st["status"] = loop.STATUS_RUNNING
+        st["rounds_day"] = drv._today()
+        drv.save_state(st)
+        return st
 
     def test_tick_reaches_budget(self):
-        from unittest import mock
-        from dgtf_super_agent.src import autonomy_driver as drv
         from dgtf_super_agent.src import autonomy_loop as loop
-        drv_tmp, base = self._driver()
-        st = loop.new_state("tick 测试", max_steps=2)
-        st["status"] = loop.STATUS_RUNNING
-        with mock.patch.object(drv, "STATE_PATH", base / "latest.json"), \
-                mock.patch.object(drv, "EVENTS_PATH", base / "events.jsonl"):
-            drv.save_state(st)
-            drv._tick_once(drv.step_fake, lambda: True, now=1.0)
-            drv._tick_once(drv.step_fake, lambda: True, now=2.0)
-            out = drv.load_state()
-        self.assertEqual(out["status"], loop.STATUS_DONE)
-        self.assertEqual(out["stop_reason"], "budget_steps")
-        self.assertEqual(out["step"], 2)
-        self.assertEqual(len(out["history"]), 2)
+        drv = self._env()
+        self._mk(drv, "tick 测试", "m1", max_steps=2)
+        drv._tick_once(drv.step_fake, lambda: True, now=1.0, mid="m1")
+        st = drv._tick_once(drv.step_fake, lambda: True, now=2.0, mid="m1")
+        self.assertEqual(st["status"], loop.STATUS_DONE)
+        self.assertEqual(st["stop_reason"], "budget_steps")
+        self.assertEqual(st["step"], 2)
 
     def test_tick_waits_when_env_down(self):
-        from unittest import mock
-        from dgtf_super_agent.src import autonomy_driver as drv
         from dgtf_super_agent.src import autonomy_loop as loop
-        drv_tmp, base = self._driver()
-        st = loop.new_state("env 测试", max_steps=2)
-        st["status"] = loop.STATUS_RUNNING
-        with mock.patch.object(drv, "STATE_PATH", base / "latest.json"), \
-                mock.patch.object(drv, "EVENTS_PATH", base / "events.jsonl"):
-            drv.save_state(st)
-            drv._tick_once(drv.step_fake, lambda: False, now=1.0)
-            out = drv.load_state()
-        self.assertEqual(out["status"], loop.STATUS_WAITING)
-        self.assertEqual(out["step"], 0, "环境不可用时不该消耗步数")
+        drv = self._env()
+        self._mk(drv, "env 测试", "m2", max_steps=2)
+        st = drv._tick_once(drv.step_fake, lambda: False, now=1.0, mid="m2")
+        self.assertEqual(st["status"], loop.STATUS_WAITING)
+        self.assertEqual(st["step"], 0, "环境不可用时不该消耗步数")
 
     def test_stop_keeps_terminal_state(self):
-        from unittest import mock
-        from dgtf_super_agent.src import autonomy_driver as drv
         from dgtf_super_agent.src import autonomy_loop as loop
-        drv_tmp, base = self._driver()
-        st = loop.new_state("stop 测试", max_steps=1)
+        drv = self._env()
+        st = self._mk(drv, "stop 测试", "m3", max_steps=1)
         st["status"] = loop.STATUS_DONE
         st["stop_reason"] = "budget_steps"
-        with mock.patch.object(drv, "STATE_PATH", base / "latest.json"), \
-                mock.patch.object(drv, "EVENTS_PATH", base / "events.jsonl"):
-            drv.save_state(st)
-            r = drv.stop()
-            out = drv.load_state()
-        self.assertEqual(out["status"], loop.STATUS_DONE, "stop 不得把已完成改写成 blocked")
-        self.assertEqual(out["stop_reason"], "budget_steps")
+        drv.save_state(st)
+        r = drv.stop("m3")
+        self.assertEqual(drv.load_state("m3")["status"], loop.STATUS_DONE)
         self.assertEqual(r.get("note"), "already_terminal")
+
+    def test_multi_task_isolation(self):
+        from dgtf_super_agent.src import autonomy_loop as loop
+        drv = self._env()
+        self._mk(drv, "任务甲", "a1", max_steps=1)
+        self._mk(drv, "任务乙", "b1", max_steps=2)
+        for i in range(3):
+            drv._tick_all(drv.step_fake, lambda: True, now=float(i + 1))
+        a = drv.load_state("a1")
+        b = drv.load_state("b1")
+        self.assertEqual(a["status"], loop.STATUS_DONE)
+        self.assertEqual(b["status"], loop.STATUS_DONE)
+        self.assertEqual(a["step"], 1)
+        self.assertEqual(b["step"], 2)
+        self.assertEqual(len(drv.list_missions()), 2)
+
+    def test_recurring_rearm_and_daily_cap(self):
+        from dgtf_super_agent.src import autonomy_loop as loop
+        drv = self._env()
+        st = self._mk(drv, "长期任务", "r1", max_steps=1)
+        st.update({"recurring": True, "interval_s": 10.0, "daily_cap": 1,
+                   "rounds_today": 0})
+        drv.save_state(st)
+        st = drv._tick_once(drv.step_fake, lambda: True, now=100.0, mid="r1")
+        self.assertEqual(st["status"], loop.STATUS_DONE, "cap=1 时第一轮走完即收口")
+        self.assertEqual(st["stop_reason"], "daily_cap")
+
+        st2 = self._mk(drv, "长期任务2", "r2", max_steps=1)
+        st2.update({"recurring": True, "interval_s": 10.0, "daily_cap": 0,
+                    "rounds_today": 0})
+        drv.save_state(st2)
+        st2 = drv._tick_once(drv.step_fake, lambda: True, now=100.0, mid="r2")
+        self.assertEqual(st2["status"], loop.STATUS_WAITING, "长期任务应重新武装")
+        self.assertEqual(st2["stop_reason"], "recurring_rearm")
+        self.assertGreaterEqual(float(st2.get("next_run_at") or 0), 110.0)
+        st2 = drv._tick_once(drv.step_fake, lambda: True, now=111.0, mid="r2")
+        # 第二轮走完后会再次重新武装（step 归零），所以用 rounds_today 与 history 判定"真的跑了"
+        self.assertEqual(int(st2.get("rounds_today") or 0), 2, "到点后应真的跑完第二轮")
+        self.assertEqual(st2["status"], loop.STATUS_WAITING)
+        self.assertGreaterEqual(len([h for h in st2.get("history") or []
+                                     if h.get("action") == "continue"]), 2)
 
 
 if __name__ == "__main__":

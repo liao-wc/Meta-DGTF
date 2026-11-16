@@ -13952,7 +13952,7 @@ initDgtfAgentConfig();
     b.addEventListener('click', function () {
       const idx = Number(b.dataset.agentTab || 0);
       document.querySelectorAll('[data-agent-tab]').forEach(function (x) { x.classList.toggle('on', x === b); });
-      const secs = document.querySelectorAll('#view-agent .agent-sec');
+      const secs = document.querySelectorAll('#view-agent .agent-grid .agent-sec');
       secs.forEach(function (s, i) { s.classList.toggle('agent-tab-hidden', i !== idx); });
       if (idx === 7) refreshV2Panel();
       /* 懒加载补位：该标签页需要的组如果还没被拉过，就补一次。
@@ -13966,7 +13966,7 @@ initDgtfAgentConfig();
     });
   });
   (function () {
-    const secs = document.querySelectorAll('#view-agent .agent-sec');
+    const secs = document.querySelectorAll('#view-agent .agent-grid .agent-sec');
     secs.forEach(function (s, i) { s.classList.toggle('agent-tab-hidden', i !== 0); });
   })();
   const _propFilter = $('#prop-filter');
@@ -16836,7 +16836,10 @@ async function loadCadfBlind() {
       stats.textContent = '已评 ' + (s.votes || 0)
         + ' · baseline ' + (s.baseline_wins || 0)
         + ' / pruned ' + (s.pruned_wins || 0)
-        + ' / tie ' + (s.ties || 0);
+        + ' / tie ' + (s.ties || 0)
+        + (r.pool != null
+          ? (' · 可评 ' + (r.pool || 0) + '/' + (r.rows || 0) + ' 题')
+          : '');
     }
     box.textContent = '';
     const q = document.createElement('div');
@@ -17023,10 +17026,43 @@ async function cadfBlindVote(choice) {
     }
   }
 
+  const escM = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => (
+    {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+
+  function renderMissionList(missions) {
+    const box = document.querySelector('#sa-mission-list');
+    if (!box) return;
+    const rows = (missions || []).slice(0, 6);
+    if (!rows.length) { box.innerHTML = ''; return; }
+    box.innerHTML = rows.map((m) => {
+      const st = String(m.status || '');
+      const cls = (st === 'running' || st === 'waiting') ? 'running'
+        : st === 'done' ? 'done' : st === 'blocked' ? 'blocked'
+        : st === 'paused' ? 'paused' : 'idle';
+      const acts = [];
+      if (st === 'running' || st === 'waiting') acts.push('<button class="ghost" data-act="pause">暂停</button>');
+      if (st === 'paused') acts.push('<button class="ghost" data-act="resume">恢复</button>');
+      if (st !== 'done' && st !== 'blocked') acts.push('<button class="ghost" data-act="stop">停止</button>');
+      return '<div class="sa-mission-item" data-mid="' + escM(m.mission_id) + '">'
+        + '<span class="sa-chip ' + cls + '">' + escM(STATUS_CN[st] || st) + '</span>'
+        + '<span class="sa-mission-goal">' + escM(m.goal || '') + '</span>'
+        + '<span class="muted">' + (m.step || 0) + '/' + (m.budget_steps || 0) + '</span>'
+        + acts.join('') + '</div>';
+    }).join('');
+    box.querySelectorAll('button[data-act]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('.sa-mission-item');
+        missionAction(btn.getAttribute('data-act'),
+          {mission_id: item ? item.getAttribute('data-mid') : ''});
+      });
+    });
+  }
+
   async function missionFetch() {
     try {
       const r = await api('/api/agent/mission');
       if (r && r.state) fmtMission(r.state);
+      if (r && r.missions) renderMissionList(r.missions);
       return r;
     } catch (e) { return null; }
   }
@@ -17062,7 +17098,12 @@ async function cadfBlindVote(choice) {
         if (log) log.textContent = '先写目标：一句话说清要它自己做完什么。';
         return;
       }
-      missionAction('start', {goal: goal.trim(), max_steps: steps, dry_run: dry});
+      const rec = !!(document.querySelector('#sa-mission-recurring') || {}).checked;
+      const intervalMin = parseInt((document.querySelector('#sa-mission-interval') || {}).value || '30', 10);
+      const cap = parseInt((document.querySelector('#sa-mission-cap') || {}).value || '0', 10);
+      missionAction('start', {goal: goal.trim(), max_steps: steps, dry_run: dry,
+        recurring: rec, interval_s: rec ? intervalMin * 60 : 0,
+        daily_cap: rec ? cap : 0});
     });
     const bind = (sel, act) => {
       const el = document.querySelector(sel);

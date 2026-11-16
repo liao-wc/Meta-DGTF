@@ -1,3 +1,7 @@
+【App 2.11.259（2026-11-16，FEAT · 多任务与长期模式）】· 引擎 V2.4.1
+【主题】自主循环一次只能跑一条（第二条被拒）；goal 仍是独立推进器、与循环同构；队列还有第二个写入入口。
+【修改】驱动改成任务表（`dgtf_memory/autonomy/missions.json`，最多 2 条并行，每条独立预算/停止原因/history）；新增长期模式（recurring + interval_s + daily_cap，一轮走完重新武装为 waiting，达上限收口 daily_cap）；`/api/agent/mission` 支持 mission_id 与长期参数并返回 missions 列表；UI 增「长期 / 间隔 / 每日上限」与任务列表（逐条暂停·恢复·停止），队列写入入口收为只读；旧接口 goal/missions/queue 加调用计数并新增 `/api/agent/legacy_usage`；版本 2.11.259。
+【验证】仿真台 12/12（含多任务隔离、长期重新武装、每日上限）；node --check 通过；fast_gate 32/0。
 【App 2.11.258（2026-11-16，CHORE · 任务入口合并）】· 引擎 V2.4.1
 【主题】App 里同时存在 5 套任务/自主概念（goal / mission / task_queue / closed_loop / autonomous-stream），入口分散；新加的自主循环与「目标」的 4 个执行按钮、配置页「自主任务」输入框语义重复。
 【修改】删掉配置页「目标」段的开始/暂停/恢复/切换四按钮与「自主任务」输入框+执行按钮，改为一处提示 + 跳转；该段更名为「任务记录（只读）」。goal/mission/queue 的 API 与预算设置全部保留（先收入口不动接口）。审计与后续步骤写入 docs/super_agent_task_consolidation.md；版本 2.11.258。

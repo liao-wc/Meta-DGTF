@@ -3142,3 +3142,10 @@ body.stage-empty #home-sa-card{position:relative;top:var(--home-shift,0px)}
 .sa-summary.danger{border-color:rgba(230,90,90,.45);background:rgba(230,90,90,.08)}
 .sa-summary .ghost{font-size:10.5px;padding:2px 9px}
 .sa-summary-spacer{margin-left:auto}
+
+/* 多任务列表 + 长期模式（2.11.259） */
+.sa-mission-list{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.sa-mission-item{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--t2);
+  background:var(--s1);border:1px solid var(--hair);border-radius:8px;padding:4px 8px}
+.sa-mission-goal{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sa-mission-item .ghost{font-size:10px;padding:1px 6px}
