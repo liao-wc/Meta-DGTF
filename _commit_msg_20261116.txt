@@ -1,0 +1,16 @@
+feat(sa): run_cmd 受控跑命令——白名单/超时杀进程/8KB截断/固定工作目录（2.11.271）
+
+本批次（run_cmd）：
+- executor_port 新增 run_cmd：CMD_RULES 程序+子命令双白名单，DENY_PROGS /
+  DENY_FLAGS / shell 元字符三重兜底；超时默认 30s、上限 120s，taskkill /F /T
+  杀进程树；stdout/stderr 各截 8KB 并保留头尾；cwd 固定仓库根 + ENV_KEEP
+  最小环境，密钥类变量不透传。
+- check_paths 补参数路径越界（白名单挡程序挡不住 ../ 参数）；apply_action
+  的 detail 为纯增量出口，带出 rc/stdout/stderr；preview_actions 对命令只校验
+  不执行；模板库加 git_check / py_compile；UI 动作提示补 run_cmd。
+- 判据：tests_sim 42/42（新增 12 条）、变异体 7/7、任务入口端到端 5/5、
+  fast_gate 32/0（系统 python）、app_version_check 0。
+
+工作区并发改动（2.11.272，非本批次；版本账已交织，一并提交以免拆散）：
+- 自主任务归位配置页 / 侧边栏重复入口 / 首屏 logo 穿透修复，含 CHANGELOG、
+  发布说明与 UI 验证证据。

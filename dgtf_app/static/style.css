@@ -109,6 +109,8 @@ a{color:var(--accent)}
    用来压过 `.on`；`pointer-events:none` 保证收掉时也点不到）。 */
 body.stage-empty #rl-bar,
 body.panel-open #rl-bar{opacity:0 !important;pointer-events:none !important}
+/* 首屏 logo/标语同理：面板是半透明底，不藏起来就会透上来压在内容上 */
+body.panel-open #welcome{opacity:0 !important;pointer-events:none !important}
 /* ★ 20261112：首屏 / 全屏面板下**日志区整体**也不可见。
    上面那条只钉住了顶部小条，日志区本身靠 JS 加 `.hidden` —— 漏一次就露出来：
    演练模式跑完点「新对话」，`restoreSnapshot` 会 `remove('hidden')`，

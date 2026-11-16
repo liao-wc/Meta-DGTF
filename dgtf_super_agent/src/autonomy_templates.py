@@ -33,6 +33,24 @@ BUILTIN = {
              "content": "- [{{now}}] {{goal}}\n"},
         ],
     },
+    "git_check": {
+        "title": "查工作区状态（只读）",
+        "desc": "跑 git status --short；零成本、只读、不碰模型。",
+        "permission": "read-only",
+        "allow_write": False,
+        "actions": [
+            {"op": "run_cmd", "cmd": "git status --short"},
+        ],
+    },
+    "py_compile": {
+        "title": "语法编译检查（只读校验）",
+        "desc": "对 dgtf_app/server.py 做一次 py_compile；只写 __pycache__。",
+        "permission": "read-only",
+        "allow_write": False,
+        "actions": [
+            {"op": "run_cmd", "cmd": "python -m py_compile dgtf_app/server.py"},
+        ],
+    },
     "tmp_cleanup": {
         "title": "清掉 tmp/ 下的探针",
         "desc": "把探针文件软删到 trash（可追溯，不是硬删）。",

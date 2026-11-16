@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.270-release">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.270-release">
-<link rel="stylesheet" href="/static/style.css?v=2.11.270-release">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.272-release">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.272-release">
+<link rel="stylesheet" href="/static/style.css?v=2.11.272-release">
 </head>
 <body class="stage-empty">
-<script src="/static/theme-boot.js?v=2.11.270-release"></script>
+<script src="/static/theme-boot.js?v=2.11.272-release"></script>
 <div id="app-live-status" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:0 0 999px 999px;padding:4px 12px;pointer-events:auto;cursor:pointer;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -88,12 +88,6 @@
     </svg>
     <span class="nb-name">Super Agent</span>
   </button>
-      <button class="nav-btn" data-sheet="view-agent" data-tip="Super Agent 调度面板：队列/知识/会话/提案与实时信息屏">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M4 6h16M4 12h10M4 18h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-        </svg>
-        <span class="nb-name">调度面板</span>
-      </button>
       <button class="nav-btn" data-sheet="adv-panel" data-tip="模型 / 档位 / 开关，留空 = auto">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
@@ -371,69 +365,6 @@
         <div id="agent-action-log-list"><span class="muted">最近动作：暂无</span></div>
         <span class="agent-live-asof" id="agent-asof">更新于 —</span>
       </div>
-      <div class="agent-sec sa-mission" id="sa-mission-sec">
-        <div class="sa-sec-h sa-mission-head">自主任务
-          <span class="sa-chip idle" id="sa-mission-chip">空闲</span>
-          <span class="muted" id="sa-mission-meta">未开始</span>
-          <button id="sa-mission-refresh" class="ghost" style="font-size:10px;padding:1px 6px;margin-left:auto">刷新</button>
-        </div>
-        <div class="sa-mission-row">
-          <input id="sa-mission-goal" class="pill" placeholder="目标：一句话说清要它自己做完什么" autocomplete="off">
-          <label class="muted" style="font-size:10.5px">步数</label>
-          <select id="sa-mission-steps" class="pill" style="width:66px;flex:0 0 auto">
-            <option value="1">1</option>
-            <option value="3" selected>3</option>
-            <option value="5">5</option>
-            <option value="8">8</option>
-          </select>
-          <label class="muted" style="font-size:10.5px;display:flex;align-items:center;gap:3px">
-            <input type="checkbox" id="sa-mission-dry"> 演练
-          </label>
-          <button id="sa-mission-start" class="ghost primary">开始</button>
-          <button id="sa-mission-pause" class="ghost">暂停</button>
-          <button id="sa-mission-resume" class="ghost">恢复</button>
-          <button id="sa-mission-stop" class="ghost">停止</button>
-        </div>
-        <div class="sa-mission-row">
-          <label class="muted" style="font-size:10.5px;display:flex;align-items:center;gap:3px">
-            <input type="checkbox" id="sa-mission-recurring"> 长期
-          </label>
-          <label class="muted" style="font-size:10.5px">间隔</label>
-          <input id="sa-mission-interval" type="number" min="0" max="1440" value="30" class="pill" style="width:70px;flex:0 0 auto">
-          <span class="muted" style="font-size:10.5px">分钟 · 每日上限</span>
-          <input id="sa-mission-cap" type="number" min="0" max="999" value="0" class="pill" style="width:70px;flex:0 0 auto">
-          <span class="muted" style="font-size:10.5px">0=不限</span>
-        </div>
-        <div class="sa-mission-row">
-          <label class="muted" style="font-size:10.5px">权限</label>
-          <select id="sa-mission-perm" class="pill" style="width:132px;flex:0 0 auto" data-tip="只读=投本地只读任务；读写=走工具层改工作区，需勾选确认">
-            <option value="read-only" selected>只读</option>
-            <option value="workspace-write">读写工作区</option>
-          </select>
-          <label class="muted" style="font-size:10.5px;display:flex;align-items:center;gap:3px">
-            <input type="checkbox" id="sa-mission-allow-write"> 确认写
-          </label>
-        </div>
-        <div class="sa-mission-row">
-          <select id="sa-mission-tpl" class="pill" style="width:180px;flex:0 0 auto" data-tip="动作模板：载入后可先预览再执行">
-            <option value="">模板…</option>
-          </select>
-          <button id="sa-mission-tpl-load" class="ghost">载入</button>
-          <input id="sa-mission-tpl-name" class="pill" style="width:130px;flex:0 0 auto" placeholder="模板名">
-          <button id="sa-mission-tpl-save" class="ghost">存为模板</button>
-        </div>
-        <div class="sa-mission-actions">
-          <textarea id="sa-mission-actions" class="pill" rows="3"
-            placeholder='动作清单（JSON，可留空）：[{"op":"write_file","path":"tmp/a.txt","content":"hi"}]'
-            data-tip="结构化动作：write_file / append_file / mkdir / edit_file / copy_file / delete_file。留空则按目标走只读任务。"></textarea>
-          <div class="sa-mission-row">
-            <button id="sa-mission-preview" class="ghost">预览</button>
-            <span class="muted" id="sa-mission-preview-out" style="font-size:10.5px"></span>
-          </div>
-        </div>
-        <div class="sa-mission-list" id="sa-mission-list"></div>
-        <div class="sa-mission-log" id="sa-mission-log">等待开始。目标 → 开始后由 Super Agent 自己往下走，每步结果与停止原因都在这里。</div>
-      </div>
       <div class="searchbar tight dsh-agent-cfg hidden" id="dsh-config-box">
         <span class="muted">DSH 配置</span>
         <span class="chip">模式：PTC</span>
@@ -566,6 +497,69 @@
     <div id="sa-human-confirm-box"><div class="muted">加载确认项…</div></div>
   </div>
 </div>
+      <div class="agent-sec sa-mission" id="sa-mission-sec">
+        <div class="sa-sec-h sa-mission-head">自主任务
+          <span class="sa-chip idle" id="sa-mission-chip">空闲</span>
+          <span class="muted" id="sa-mission-meta">未开始</span>
+          <button id="sa-mission-refresh" class="ghost" style="font-size:10px;padding:1px 6px;margin-left:auto">刷新</button>
+        </div>
+        <div class="sa-mission-row">
+          <input id="sa-mission-goal" class="pill" placeholder="目标：一句话说清要它自己做完什么" autocomplete="off">
+          <label class="muted" style="font-size:10.5px">步数</label>
+          <select id="sa-mission-steps" class="pill" style="width:66px;flex:0 0 auto">
+            <option value="1">1</option>
+            <option value="3" selected>3</option>
+            <option value="5">5</option>
+            <option value="8">8</option>
+          </select>
+          <label class="muted" style="font-size:10.5px;display:flex;align-items:center;gap:3px">
+            <input type="checkbox" id="sa-mission-dry"> 演练
+          </label>
+          <button id="sa-mission-start" class="ghost primary">开始</button>
+          <button id="sa-mission-pause" class="ghost">暂停</button>
+          <button id="sa-mission-resume" class="ghost">恢复</button>
+          <button id="sa-mission-stop" class="ghost">停止</button>
+        </div>
+        <div class="sa-mission-row">
+          <label class="muted" style="font-size:10.5px;display:flex;align-items:center;gap:3px">
+            <input type="checkbox" id="sa-mission-recurring"> 长期
+          </label>
+          <label class="muted" style="font-size:10.5px">间隔</label>
+          <input id="sa-mission-interval" type="number" min="0" max="1440" value="30" class="pill" style="width:70px;flex:0 0 auto">
+          <span class="muted" style="font-size:10.5px">分钟 · 每日上限</span>
+          <input id="sa-mission-cap" type="number" min="0" max="999" value="0" class="pill" style="width:70px;flex:0 0 auto">
+          <span class="muted" style="font-size:10.5px">0=不限</span>
+        </div>
+        <div class="sa-mission-row">
+          <label class="muted" style="font-size:10.5px">权限</label>
+          <select id="sa-mission-perm" class="pill" style="width:132px;flex:0 0 auto" data-tip="只读=投本地只读任务；读写=走工具层改工作区，需勾选确认">
+            <option value="read-only" selected>只读</option>
+            <option value="workspace-write">读写工作区</option>
+          </select>
+          <label class="muted" style="font-size:10.5px;display:flex;align-items:center;gap:3px">
+            <input type="checkbox" id="sa-mission-allow-write"> 确认写
+          </label>
+        </div>
+        <div class="sa-mission-row">
+          <select id="sa-mission-tpl" class="pill" style="width:180px;flex:0 0 auto" data-tip="动作模板：载入后可先预览再执行">
+            <option value="">模板…</option>
+          </select>
+          <button id="sa-mission-tpl-load" class="ghost">载入</button>
+          <input id="sa-mission-tpl-name" class="pill" style="width:130px;flex:0 0 auto" placeholder="模板名">
+          <button id="sa-mission-tpl-save" class="ghost">存为模板</button>
+        </div>
+        <div class="sa-mission-actions">
+          <textarea id="sa-mission-actions" class="pill" rows="3"
+            placeholder='动作清单（JSON，可留空）：[{"op":"write_file","path":"tmp/a.txt","content":"hi"}]'
+            data-tip="结构化动作：write_file / append_file / mkdir / edit_file / copy_file / delete_file / run_cmd。run_cmd 只放行验证类命令（py_compile、只读 git、node --check 等），默认 30s 超时、输出截 8KB、工作目录固定在仓库根。留空则按目标走只读任务。"></textarea>
+          <div class="sa-mission-row">
+            <button id="sa-mission-preview" class="ghost">预览</button>
+            <span class="muted" id="sa-mission-preview-out" style="font-size:10.5px"></span>
+          </div>
+        </div>
+        <div class="sa-mission-list" id="sa-mission-list"></div>
+        <div class="sa-mission-log" id="sa-mission-log">等待开始。目标 → 开始后由 Super Agent 自己往下走，每步结果与停止原因都在这里。</div>
+      </div>
       <div class="sa-summary" id="sa-config-summary" data-tip="页面当前填写的值，点「保存配置」才生效">
         <span class="sa-chip" id="sa-sum-mode">载入中</span>
         <span id="sa-sum-text">读取当前配置…</span>
@@ -1133,6 +1127,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.270-release"></script>
+<script src="/static/app.js?v=2.11.272-release"></script>
 </body>
 </html>

@@ -13,6 +13,10 @@
 
 为什么要有这一层：驱动只该知道"这一步成功/失败/有没有进展"，不该知道
 是本地模型、mission 队列还是 DSH 在干活。加一种执行方式 = 加一个实现，不改驱动。
+
+动作型任务（state.actions）走 `ActionExecutor`：不调模型，逐条执行确定性动作。
+`run_cmd` 也在其中，但它受**四重硬约束**（命令白名单 / 超时杀进程 / 输出截断 /
+固定工作目录 + 最小环境），见 `CMD_RULES` 与 `resolve_cmd`。
 """
 from __future__ import annotations
 
@@ -130,7 +134,275 @@ class AutonomousExecutor(ExecutorPort):
 ALLOW_ROOTS = ("tmp/", "dgtf_memory/")
 MAX_CONTENT = 65536
 ACTION_OPS = ("write_file", "append_file", "mkdir", "edit_file",
-              "copy_file", "delete_file")
+              "copy_file", "delete_file", "run_cmd")
+
+
+# ── 跑命令（run_cmd）────────────────────────────────────────────────
+# 四条硬约束，缺一不可：
+#   1. 命令白名单：只放"验证类"命令（编译检查 / 只读 git / 语法检查），程序+子命令双匹配；
+#   2. 超时：默认 30s，超时连进程树一起杀（不留孤儿）；
+#   3. 输出截断：stdout/stderr 各自 ≤8KB，保留头尾（头有第一个错，尾有最后结论）；
+#   4. 固定工作目录 + 最小环境：cwd 永远是工作区根；环境变量走白名单，密钥类一律不透传。
+# 不经过 shell（shell=False），管道/重定向/通配符一概不可用 —— 这是故意的。
+CMD_TIMEOUT_DEFAULT = 30.0
+CMD_TIMEOUT_MAX = 120.0
+CMD_OUT_LIMIT = 8192
+CMD_TAIL_KEEP = 1536
+CMD_MAX_LEN = 512
+CMD_MAX_ARGS = 32
+
+CMD_RULES = (
+    ("python", ("-m", "py_compile"), "语法编译检查"),
+    ("python", ("-m", "compileall"), "批量编译检查"),
+    ("python", ("-m", "json.tool"), "JSON 校验（只读）"),
+    ("python", ("--version",), "查版本"),
+    ("py", ("-m", "py_compile"), "语法编译检查"),
+    ("py", ("-m", "compileall"), "批量编译检查"),
+    ("py", ("--version",), "查版本"),
+    ("git", ("status",), "工作区状态（只读）"),
+    ("git", ("rev-parse",), "取引用/根目录（只读）"),
+    ("git", ("ls-files",), "列已跟踪文件（只读）"),
+    ("git", ("log",), "提交历史（只读）"),
+    ("git", ("show",), "查看对象（只读）"),
+    ("git", ("diff", "--stat"), "改动统计（只读）"),
+    ("git", ("diff", "--name-only"), "改动文件列表（只读）"),
+    ("node", ("--check",), "JS 语法检查"),
+    ("node", ("--version",), "查版本"),
+)
+
+# 就算某天有人往 CMD_RULES 里加规则，这些程序也永不放行
+CMD_DENY_PROGS = ("rm", "del", "erase", "rd", "rmdir", "format", "mkfs", "dd",
+                  "shutdown", "reboot", "taskkill", "kill", "pkill", "reg",
+                  "schtasks", "certutil", "bitsadmin", "chmod", "chown", "sudo",
+                  "cmd", "powershell", "pwsh", "bash", "sh", "zsh", "cscript",
+                  "wscript", "mshta", "rundll32", "curl", "wget", "nc", "ssh",
+                  "scp", "pip", "pip3", "npm", "npx", "yarn", "pnpm")
+
+# 会写文件 / 会去执行别的程序的参数：落在白名单子命令里也要拒
+CMD_DENY_FLAGS = ("--output", "--exec", "--upload-pack", "--receive-pack",
+                  "--open-files-in-pager", "--config", "--config-env",
+                  "--ext-diff", "--textconv", "--no-index", "-O")
+
+# 命令串里出现这些字符一律拒绝：没有 shell，它们不会生效，但不该给人错觉
+CMD_META = (";", "|", "&", ">", "<", "`", "$", "\n", "\r")
+
+# 只带够程序跑起来的最小环境；密钥类变量因为按白名单挑，天然被挡在外面
+ENV_KEEP = ("PATH", "PATHEXT", "SYSTEMROOT", "WINDIR", "COMSPEC", "TEMP", "TMP",
+            "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "LANG", "LC_ALL",
+            "PROCESSOR_ARCHITECTURE", "NUMBER_OF_PROCESSORS")
+
+
+def build_env() -> dict:
+    """最小环境：按白名单挑变量 + 关掉分页/交互/颜色。"""
+    import os
+    env = {}
+    for k in ENV_KEEP:
+        v = os.environ.get(k)
+        if v:
+            env[k] = v
+    env.update({"PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8",
+                "GIT_PAGER": "cat", "PAGER": "cat",
+                "GIT_TERMINAL_PROMPT": "0", "NO_COLOR": "1"})
+    return env
+
+
+def _split_cmd(text) -> list:
+    """按空白/引号切参数。posix=False 保留反斜杠，Windows 路径不会被打碎。"""
+    import shlex
+    try:
+        toks = shlex.split(str(text or ""), posix=False)
+    except Exception:
+        return []
+    out = []
+    for t in toks:
+        if len(t) >= 2 and t[0] == t[-1] and t[0] in ("'", '"'):
+            t = t[1:-1]
+        out.append(t)
+    return out
+
+
+def resolve_cmd(action: dict) -> tuple:
+    """把 run_cmd 动作解析成 argv 并过白名单。返回 (ok, reason, argv)。
+
+    纯函数、不执行；validate / preview / apply 三处共用这一份判定，
+    避免"校验放行、执行时另有一套规则"的两处定义。
+    """
+    if not isinstance(action, dict):
+        return False, "动作必须是对象", []
+    argv = action.get("argv")
+    if isinstance(argv, (list, tuple)):
+        argv = [str(x) for x in argv]
+    else:
+        raw = str(action.get("cmd") or "").strip()
+        if not raw:
+            return False, "run_cmd 需要 cmd 或 argv", []
+        for ch in CMD_META:
+            if ch in raw:
+                return False, "不支持 shell 语法（发现 %r）" % ch, []
+        argv = _split_cmd(raw)
+    if not argv:
+        return False, "命令解析为空（引号是否配对？）", []
+    if len(argv) > CMD_MAX_ARGS:
+        return False, "参数过多（%d > %d）" % (len(argv), CMD_MAX_ARGS), []
+    if len(" ".join(argv)) > CMD_MAX_LEN:
+        return False, "命令过长（>%d 字符）" % CMD_MAX_LEN, []
+    prog = argv[0].replace("\\", "/").split("/")[-1].lower()
+    if prog.endswith(".exe"):
+        prog = prog[:-4]
+    if prog in CMD_DENY_PROGS:
+        return False, "程序被禁止：%s" % prog, []
+    hit = False
+    for name, prefix, _desc in CMD_RULES:
+        if prog == name and tuple(argv[1:1 + len(prefix)]) == prefix:
+            hit = True
+            break
+    if not hit:
+        return False, "不在命令白名单：%s %s" % (prog, " ".join(argv[1:3])), []
+    for tok in argv[1:]:
+        low = tok.lower()
+        for bad in CMD_DENY_FLAGS:
+            if low == bad or low.startswith(bad + "="):
+                return False, "参数被禁止：%s" % tok, []
+            if bad.startswith("-") and not bad.startswith("--") and low.startswith(bad.lower()):
+                return False, "参数被禁止：%s" % tok, []
+    return True, "", argv
+
+
+def check_paths(root, argv) -> tuple:
+    """命令参数里出现的路径必须落在工作区内。返回 (ok, reason)。
+
+    白名单只挡"程序 + 子命令"，挡不住 `py_compile ../outside.py` 这类**参数越界**
+    —— 那会把 __pycache__ 写到工作区外面。所以执行侧再按 root 校一遍。
+    """
+    from pathlib import Path as _P
+    base = _P(root).resolve()
+    for tok in list(argv or [])[1:]:
+        t = str(tok)
+        if not t or t == "-" or t.startswith("-"):
+            continue
+        norm = t.replace("\\", "/")
+        if norm.startswith("/") or (len(norm) > 1 and norm[1] == ":" and norm[0].isalpha()):
+            return False, "参数里有绝对路径：%s" % t
+        if ".." in norm.split("/"):
+            return False, "参数里有 .. 越界：%s" % t
+        try:
+            (base / norm).resolve().relative_to(base)
+        except Exception:
+            return False, "参数路径越出工作区：%s" % t
+    return True, ""
+
+
+def _decode(b) -> str:
+    """UTF-8 优先，其次 GBK（Windows 原生工具），都不行就替换式解码。"""
+    data = b or b""
+    for enc in ("utf-8", "gbk"):
+        try:
+            return data.decode(enc)
+        except Exception:
+            continue
+    return data.decode("utf-8", errors="replace")
+
+
+def _truncate(text, limit: int = CMD_OUT_LIMIT) -> tuple:
+    """超长输出保留头尾。返回 (text, dropped_chars)。"""
+    s = str(text or "")
+    limit = int(limit)
+    if len(s) <= limit:
+        return s, 0
+    # limit 很小时尾部不能把整份额度吃掉（否则"截断"反而变长）
+    tail_n = min(CMD_TAIL_KEEP, max(0, limit // 3))
+    head = max(0, limit - tail_n)
+    dropped = len(s) - head - tail_n
+    return s[:head] + "\n…（已省略 %d 字符）…\n" % dropped + s[-tail_n:], dropped
+
+
+def _kill_tree(proc) -> None:
+    """杀进程；Windows 上连子进程一起杀（不赌命令不派生）。"""
+    import os
+    import subprocess
+    if os.name == "nt":
+        try:
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                           timeout=5, creationflags=0x08000000)
+            return
+        except Exception:
+            pass
+    try:
+        proc.kill()
+    except Exception:
+        pass
+
+
+def run_argv(root, argv, timeout_s: float = CMD_TIMEOUT_DEFAULT) -> dict:
+    """真跑一条命令。**调用方必须先过 resolve_cmd**（本函数不做白名单判定）。
+
+    返回 dict：ok / rc / timed_out / timeout_s / stdout / stderr / output / dropped / ms。
+    """
+    import os
+    import subprocess
+    import time as _t
+    from pathlib import Path as _P
+    base = _P(root).resolve()
+    # 下限 0.2s：再小就没法观察了；但别再往上抬 —— 悄悄放大用户给的超时是隐患
+    t = max(0.2, min(float(timeout_s or CMD_TIMEOUT_DEFAULT), CMD_TIMEOUT_MAX))
+    flags = 0x08000000 if os.name == "nt" else 0   # CREATE_NO_WINDOW：App 无窗口，别弹控制台
+    t0 = _t.time()
+    try:
+        proc = subprocess.Popen([str(x) for x in argv], cwd=str(base), env=build_env(),
+                                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, shell=False, creationflags=flags)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "rc": -1, "timed_out": False, "timeout_s": t,
+                "stdout": "", "stderr": "", "output": "启动失败：%s" % str(exc)[:200],
+                "dropped": 0, "ms": int((_t.time() - t0) * 1000)}
+    timed_out = False
+    try:
+        out_b, err_b = proc.communicate(timeout=t)
+    except subprocess.TimeoutExpired:
+        timed_out = True
+        _kill_tree(proc)
+        try:
+            out_b, err_b = proc.communicate(timeout=3)
+        except Exception:
+            out_b, err_b = b"", b""
+    out_s, drop_o = _truncate(_decode(out_b))
+    err_s, drop_e = _truncate(_decode(err_b))
+    combined = out_s
+    if err_s.strip():
+        combined = (out_s + "\n[stderr]\n" + err_s).strip()
+    ms = int((_t.time() - t0) * 1000)
+    rc = -1 if timed_out else int(proc.returncode if proc.returncode is not None else -1)
+    return {"ok": (not timed_out) and rc == 0, "rc": rc, "timed_out": timed_out,
+            "timeout_s": t, "stdout": out_s, "stderr": err_s,
+            "output": _truncate(combined)[0], "dropped": drop_o + drop_e, "ms": ms}
+
+
+def run_cmd(root, action: dict, detail: dict = None) -> tuple:
+    """执行一条 run_cmd 动作。返回 (ok, note)；detail 可选，带出完整读数。"""
+    ok, why, argv = resolve_cmd(action)
+    if not ok:
+        return False, why
+    try:
+        t = float(action.get("timeout_s") if action.get("timeout_s") is not None
+                  else CMD_TIMEOUT_DEFAULT)
+    except Exception:
+        return False, "timeout_s 必须是数字"
+    okp, whyp = check_paths(root, argv)
+    if not okp:
+        return False, whyp
+    r = run_argv(root, argv, t)
+    if detail is not None:
+        detail.update(r)
+    cmd_s = " ".join(argv)
+    extra = ("，截断 %d 字符" % r["dropped"]) if r["dropped"] else ""
+    if r["timed_out"]:
+        return False, "命令超时（%.0fs）已杀：%s" % (r["timeout_s"], cmd_s[:160])
+    if r["rc"] != 0:
+        head = (r["output"] or "").replace("\n", " ")[:200]
+        return False, "%s 退出码 %d（%dms%s）：%s" % (cmd_s[:160], r["rc"], r["ms"], extra, head)
+    return True, "%s rc=0（%dms，输出 %d 字符%s）" % (cmd_s[:160], r["ms"],
+                                                 len(r["output"]), extra)
 
 
 def validate_action(action: dict, allow_roots=ALLOW_ROOTS) -> tuple:
@@ -140,6 +412,10 @@ def validate_action(action: dict, allow_roots=ALLOW_ROOTS) -> tuple:
     op = str(action.get("op") or "").strip()
     if op not in ACTION_OPS:
         return False, "op 不在白名单：%s" % (op or "(空)")
+    if op == "run_cmd":
+        # 命令没有 path，规则完全不同：白名单 + 超时，不做路径检查
+        okc, whyc, _argv = resolve_cmd(action)
+        return (True, "") if okc else (False, whyc)
     path = str(action.get("path") or "").strip().replace("\\", "/")
     if not path:
         return False, "path 为空"
@@ -174,12 +450,18 @@ def validate_action(action: dict, allow_roots=ALLOW_ROOTS) -> tuple:
     return True, ""
 
 
-def apply_action(root, action: dict) -> tuple:
-    """执行一条已校验的动作。返回 (ok, note)。"""
+def apply_action(root, action: dict, detail: dict = None) -> tuple:
+    """执行一条已校验的动作。返回 (ok, note)。
+
+    `detail` 是**纯增量**出口：run_cmd 把 rc/stdout/stderr 等读数填进去，
+    其它动作不碰它 —— 老调用点一个都不用改。
+    """
     from pathlib import Path as _P
     ok, why = validate_action(action)
     if not ok:
         return False, why
+    if str(action.get("op") or "") == "run_cmd":
+        return run_cmd(root, action, detail=detail)
     base = _P(root).resolve()
     target = (base / str(action["path"]).replace("\\", "/")).resolve()
     try:
@@ -304,6 +586,15 @@ def preview_actions(root, actions, max_stage_bytes: int = 2 * 1024 * 1024) -> li
         for a, (ok0, why0) in zip(acts, ok_flags):
             item = {"op": str(a.get("op") or ""), "path": str(a.get("path") or ""),
                     "ok": True, "why": "", "effect": ""}
+            if str(a.get("op") or "") == "run_cmd":
+                # 预览绝不执行命令：命令仍可能有副作用（写 __pycache__、动索引）
+                _argv = resolve_cmd(a)[2]
+                item["effect"] = "将执行：%s（预览不执行）" % " ".join(_argv)
+                _okp, _whyp = check_paths(root, _argv)
+                if not _okp:
+                    item["ok"], item["why"] = False, _whyp
+                out.append(item)
+                continue
             existed = (sim / str(a.get("path") or "")).exists()
             ok, note = apply_action(sim, a)
             item["ok"], item["effect"] = bool(ok), note
@@ -329,8 +620,9 @@ class ActionExecutor(ExecutorPort):
         if i >= len(acts):
             return StepResult(True, True, "没有更多动作")
         a = acts[i]
-        ok, note = apply_action(str(state.get("root") or "."), a)
-        return StepResult(ok, ok, note)
+        det = {}
+        ok, note = apply_action(str(state.get("root") or "."), a, detail=det)
+        return StepResult(ok, ok, note, str(det.get("output") or ""))
 
 
 class DSHExecutor(ExecutorPort):

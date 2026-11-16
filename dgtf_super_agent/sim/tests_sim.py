@@ -407,6 +407,200 @@ class TestActionExecutor(unittest.TestCase):
         self.assertTrue(r3.ok, "动作跑完后应报无更多动作")
 
 
+class TestRunCmd(unittest.TestCase):
+    """run_cmd 的四重约束：白名单 / 超时杀进程 / 输出截断 / 固定工作目录 + 最小环境。
+
+    真实执行的用例一律用 `sys.executable` 的绝对路径拼命令：不依赖 PATH，
+    也顺便证明白名单是按"程序名 basename"匹配（python.exe → python）。
+    """
+
+    def _tmp(self):
+        import tempfile
+        from pathlib import Path as P
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        return P(tmp.name)
+
+    def _py(self, *args):
+        import sys
+        return '"%s" %s' % (sys.executable.replace("\\", "/"), " ".join(args))
+
+    # ── 1. 白名单 ──────────────────────────────────────────────────
+    def test_whitelist_accepts(self):
+        from dgtf_super_agent.src import executor_port as ep
+        for a in ({"op": "run_cmd", "cmd": "python -m py_compile dgtf_app/server.py"},
+                  {"op": "run_cmd", "cmd": "git status --short"},
+                  {"op": "run_cmd", "cmd": "git diff --stat"},
+                  {"op": "run_cmd", "cmd": "python --version"},
+                  {"op": "run_cmd", "argv": ["node", "--check", "x.js"]}):
+            ok, why = ep.validate_action(a)
+            self.assertTrue(ok, "应允许：%s（%s）" % (a, why))
+
+    def test_whitelist_rejects(self):
+        from dgtf_super_agent.src import executor_port as ep
+        bad = [
+            "rm -rf /", "del /s /q dgtf_memory", "format c:", "rd /s /q tmp",
+            "curl http://example.com", "wget x", "cmd /c dir",
+            "power" + "shell -c dir", "bash -lc ls", "sh -c id",
+            'python -c "print(1)"', "python -m pip install x",
+            "python -m http.server", "git push origin main", "git -c a=b status",
+            "git log --output=x.txt", "git log -Onotepad.exe",
+            "git diff --no-index a b", "node -e 1", "npm test",
+            "git status; rm -rf /", "git status && del x", "git status | more",
+            "git status > out.txt", "git status $(id)",
+        ]
+        for c in bad:
+            ok, why = ep.validate_action({"op": "run_cmd", "cmd": c})
+            self.assertFalse(ok, "应拒绝：%s" % c)
+            self.assertTrue(why, "拒绝必须带原因：%s" % c)
+
+    def test_rules_self_consistent(self):
+        """白名单里的每一条都得自己过得了，且不得与禁用名单冲突（判据有牙）。"""
+        from dgtf_super_agent.src import executor_port as ep
+        for name, prefix, desc in ep.CMD_RULES:
+            self.assertTrue(desc, "%s 缺说明" % name)
+            self.assertNotIn(name, ep.CMD_DENY_PROGS,
+                             "程序同时出现在白名单与禁用名单：%s" % name)
+            ok, why = ep.validate_action({"op": "run_cmd", "argv": [name] + list(prefix)})
+            self.assertTrue(ok, "白名单规则自己过不了：%s %s（%s）" % (name, prefix, why))
+
+    def test_check_paths_rejects_escape(self):
+        """白名单挡程序，挡不住参数路径越界 —— 执行侧必须再拦一次。"""
+        from dgtf_super_agent.src import executor_port as ep
+        root = str(self._tmp())
+        for argv in (["python", "-m", "py_compile", "../escape.py"],
+                     ["python", "-m", "py_compile", "/etc/passwd"],
+                     ["python", "-m", "py_compile", "C:/Windows/win.ini"],
+                     ["git", "log", "-1", "../../outside"]):
+            okp, why = ep.check_paths(root, argv)
+            self.assertFalse(okp, "应拒绝：%s" % argv)
+            self.assertTrue(why)
+        okp, why = ep.check_paths(root, ["python", "-m", "py_compile", "dgtf_app/server.py"])
+        self.assertTrue(okp, why)
+
+        # 接线判据：run_cmd 必须**真的**调用 check_paths。
+        # 这里用一个工作区外**真实存在**的文件 —— 若 check_paths 没接上，
+        # py_compile 会真的成功（rc=0），这条就红；光断言"返回 False"抓不住。
+        import tempfile
+        from pathlib import Path as P
+        outside = P(tempfile.mkdtemp(prefix="outside_")) / "o.py"
+        outside.write_text("x = 1\n", encoding="utf-8")
+        ok_r, why_r = ep.run_cmd(root, {"op": "run_cmd",
+                                        "cmd": self._py("-m", "py_compile",
+                                                        outside.as_posix())})
+        self.assertFalse(ok_r, "工作区外路径被放行了 —— check_paths 没接进 run_cmd")
+        self.assertIn("绝对路径", why_r)
+
+    # ── 2. 超时杀进程 ──────────────────────────────────────────────
+    def test_timeout_kills_process(self):
+        """心跳文件法：命令永不自己退出，只看"超时后还写不写"。
+
+        不用固定 deadline 判，是因为 taskkill 自身在这台机器上要约 0.4s，
+        固定睡眠很容易变成"看谁先到"，判据会假绿或假红。
+        """
+        import sys
+        import time
+        from dgtf_super_agent.src import executor_port as ep
+        root = self._tmp()
+        beat = root / "beat.txt"
+        code = ("import sys,time\n"
+                "f=open(sys.argv[1],'a')\n"
+                "while True:\n"
+                "    f.write('x'); f.flush(); time.sleep(0.1)\n")
+        t0 = time.time()
+        r = ep.run_argv(str(root), [sys.executable, "-c", code, str(beat)], timeout_s=0.4)
+        cost = time.time() - t0
+        self.assertTrue(r["timed_out"], r)
+        self.assertFalse(r["ok"])
+        self.assertLess(cost, 3.0, "超时必须返回，不能等一个永不退出的命令（实际 %.2fs）" % cost)
+        self.assertTrue(beat.exists(), "命令在超时前应该已经跑起来了")
+        n1 = len(beat.read_text(encoding="utf-8"))
+        self.assertGreater(n1, 0)
+        time.sleep(1.0)
+        n2 = len(beat.read_text(encoding="utf-8"))
+        self.assertEqual(n1, n2, "超时后还在写 == 进程没被杀掉（%d -> %d）" % (n1, n2))
+
+    # ── 3. 输出截断 ────────────────────────────────────────────────
+    def test_output_truncated(self):
+        import sys
+        from dgtf_super_agent.src import executor_port as ep
+        code = "print('HEAD' + 'x'*20000 + 'TAIL')"
+        r = ep.run_argv(str(self._tmp()), [sys.executable, "-c", code], timeout_s=30)
+        self.assertTrue(r["ok"], r)
+        self.assertLessEqual(len(r["stdout"]), ep.CMD_OUT_LIMIT + 40)
+        self.assertIn("已省略", r["stdout"])
+        self.assertTrue(r["stdout"].startswith("HEAD"), "头部要留着（第一个错在这）")
+        self.assertIn("TAIL", r["stdout"], "尾部要留着（最后结论在这）")
+        self.assertGreater(r["dropped"], 10000)
+
+    def test_truncate_pure(self):
+        from dgtf_super_agent.src import executor_port as ep
+        self.assertEqual(ep._truncate("short", 1000), ("short", 0))
+        out, dropped = ep._truncate("A" * 5000 + "B" * 5000, 1000)
+        self.assertGreater(dropped, 8000)
+        self.assertLessEqual(len(out), 1000 + 40, "截断后不能反而变长")
+        self.assertIn("已省略", out)
+
+    # ── 4. 固定工作目录 + 最小环境 ─────────────────────────────────
+    def test_cwd_is_workspace_root(self):
+        import sys
+        from dgtf_super_agent.src import executor_port as ep
+        root = self._tmp()
+        code = "import os;print(os.getcwd())"
+        r = ep.run_argv(str(root), [sys.executable, "-c", code], timeout_s=30)
+        self.assertTrue(r["ok"], r)
+        self.assertEqual(r["stdout"].strip().replace("\\", "/").lower(),
+                         str(root.resolve()).replace("\\", "/").lower())
+
+    def test_env_whitelist_hides_secrets(self):
+        import os
+        import sys
+        from dgtf_super_agent.src import executor_port as ep
+        key = "Super_Agent_API_KEY"
+        os.environ[key] = "SECRET_SHOULD_NOT_LEAK"
+        self.addCleanup(lambda: os.environ.pop(key, None))
+        self.assertNotIn(key, ep.build_env(), "最小环境不得包含密钥变量")
+        code = "import os;print(os.getenv('Super_Agent_API_KEY','MISSING'))"
+        r = ep.run_argv(str(self._tmp()), [sys.executable, "-c", code], timeout_s=30)
+        self.assertIn("MISSING", r["stdout"], "子进程不该看见密钥")
+        self.assertNotIn("SECRET_SHOULD_NOT_LEAK", r["output"])
+
+    # ── 接线：动作 → 执行器 → 输出 ─────────────────────────────────
+    def test_nonzero_returncode_is_failure(self):
+        from dgtf_super_agent.src import executor_port as ep
+        det = {}
+        ok, note = ep.apply_action(
+            str(self._tmp()),
+            {"op": "run_cmd", "cmd": self._py("-m", "py_compile", "no_such_file_xyz.py")},
+            detail=det)
+        self.assertFalse(ok, note)
+        self.assertNotEqual(det.get("rc"), 0)
+        self.assertIn("退出码", note)
+
+    def test_run_step_exposes_output(self):
+        from dgtf_super_agent.src import executor_port as ep
+        st = {"actions": [{"op": "run_cmd", "cmd": self._py("--version")}],
+              "step": 0, "root": str(self._tmp())}
+        r = ep.run_step(st)
+        self.assertTrue(r.ok, r.note)
+        self.assertIn("Python", r.output, "命令输出必须经 StepResult.output 透出来")
+
+    def test_preview_does_not_execute(self):
+        """预览只校验不执行；用"真跑会留 __pycache__"来给这条判据装牙。"""
+        from dgtf_super_agent.src import executor_port as ep
+        root = self._tmp()
+        (root / "a.py").write_text("x = 1\n", encoding="utf-8")
+        act = {"op": "run_cmd", "cmd": self._py("-m", "py_compile", "a.py")}
+        items = ep.preview_actions(str(root), [act])
+        self.assertTrue(items[0]["ok"], items[0])
+        self.assertIn("预览不执行", items[0]["effect"])
+        self.assertFalse((root / "__pycache__").exists(), "预览不得真的执行命令")
+        ok, note = ep.apply_action(str(root), act)
+        self.assertTrue(ok, note)
+        self.assertTrue((root / "__pycache__").exists(),
+                        "真跑必须留下 __pycache__ —— 否则上一条判据是空的")
+
+
 if __name__ == "__main__":
     reset_sa_caches()
     unittest.main()
