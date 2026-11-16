@@ -112,6 +112,22 @@ class TestBackendImpls(unittest.TestCase):
         self.assertTrue(out2["ok"])
         self.assertEqual(out2["backend"], "dry", "未登录时自动调度应落到可用后端")
 
+    def test_workbuddy_login_state_auto_skip(self):
+        """探测过未登录后两后端自动退出候选；已登录则恢复。"""
+        old = dict(bi._WB_LOGIN)
+        try:
+            bi._WB_LOGIN.update({"at": 1.0, "ok": False,
+                                 "why": "WorkBuddy CLI 未登录：请先执行 codebuddy /login"})
+            for b in (bi.WorkBuddyChatBackend(), bi.WorkBuddyToolsBackend()):
+                ok, why = b.available({})
+                self.assertFalse(ok)
+                self.assertEqual(why.count("未登录"), 1, "原因不能重复前缀")
+            bi._WB_LOGIN.update({"at": 1.0, "ok": True, "why": "已登录"})
+            self.assertTrue(bi.WorkBuddyChatBackend().available({})[0])
+        finally:
+            bi._WB_LOGIN.clear()
+            bi._WB_LOGIN.update(old)
+
     def test_cli_answer_extraction(self):
         self.assertEqual(bi._extract_cli_answer('{"result":"PONG"}'), "PONG")
         self.assertEqual(bi._extract_cli_answer('{"text":"  HI  "}'), "HI")

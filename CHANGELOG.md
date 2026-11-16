@@ -1,3 +1,8 @@
+【App 2.11.278（2026-11-16，FEAT · WorkBuddy 一键登录 + 启动自动识别授权态）】· 引擎 V2.4.1
+【主题】WorkBuddy CLI 的安装路径不在工作区也不在 PATH，且 `/login` 是 TUI 内命令，用户每次都要记一长串路径；同时 App 侧对未登录后端仍会浪费 120s 超时才知道失败。
+【修改】项目根新增 `login_workbuddy.cmd`：双击进 TUI，自动探测 node 与 CLI 路径（支持 `DGTF_NODE_EXE` / `DGTF_CODEBUDDY_EXE` 覆盖），用户只需输 `/login`。后端侧新增 `wb_login_state()/probe_wb_login()`：App 启动后台 3s 后跑一次最小调用探测，结果缓存 5 分钟；已登录则两个 WorkBuddy 后端自动进入调度候选，未登录则**自动跳过并给原因**，不再选它再超时；`plan()` 只读缓存，不会同步等 12 秒。新增 `GET /api/agent/backends` 暴露 10 个后端的可用性与登录态；配置面板显示"可用 N/10 · WorkBuddy 已登录/未登录"。版本 2.11.278。
+【验证】一键脚本路径解析实测正确；启动后后台探测完成，`workbuddy_chat/tools` 均 `available=false` 且原因唯一（已去掉重复前缀）；接口返回 10 个后端；SA 套件 **208/208**；`fast_gate` 32/0。
+【边界】CLI 登录是**人工账号认证**，无法免输——"自动"指 App 自动识别并启用/跳过，不是自动完成授权。用户登录后需重启 App（或等缓存 5 分钟过期）才会重新探测。
 【App 2.11.277（2026-11-16，FEAT · 执行入口统一调度层 + 会话视图时间线输出层）】· 引擎 V2.4.1
 【主题】`autonomy_driver` 的任务执行仍走旧的 `executor_port.pick()`——这是最后一套没并进新调度层的重复决策；同时 dispatch 的 emit 事件只在后端留痕，会话视图看不到"从输入到结果"的中间链路。
 【修改】`executor_port.run_step()` 改为纯适配层：`state → ctx → backend_dispatch.dispatch → StepResult`，旧 `pick()` 与六种 ExecutorPort 保留给外部调用/判据；补 `MissionBackend` 对齐旧只读路径。★ 两个语义坑当场踩到并修掉：① driver 是"每步一条动作"，`ActionsBackend` 必须支持 `ctx.step` 只跑指定一条，否则第一步就跑完全部、后续步骤重复做；② 有显式 actions 时必须 `backend=actions` 照单执行，不能让调度层按空 goal 当对话任务送去网页版再降级（实测一次白等 8.2s，修后 0.2s）。另修 `StepResult.output` 取错字段——命令真输出在 `dispatch.output` 而非 `answer`。输出层：`backend_dispatch.timeline()` 把 emit 事件规范化为 `{type,text,ok}`，run 带 `timeline`，前端 `_render` 优先渲染时间线并保留旧 `steps` 兼容。版本 2.11.277。

@@ -251,6 +251,10 @@ class WorkBuddyChatBackend(BackendPort):
         c = dict(ctx or {})
         if c.get("allow_workbuddy") is False:
             return False, "调用方禁用 WorkBuddy"
+        st = wb_login_state()
+        if st.get("at") and not st.get("ok"):
+            # probe_wb_login 的 why 已含完整原因，别再套一层前缀
+            return False, str(st.get("why") or "WorkBuddy CLI 未登录")[:100]
         return True, ""
 
     def _call(self, prompt: str, extra=None) -> tuple:
@@ -300,6 +304,10 @@ class WorkBuddyToolsBackend(BackendPort):
         c = dict(ctx or {})
         if c.get("allow_workbuddy") is False:
             return False, "调用方禁用 WorkBuddy"
+        st = wb_login_state()
+        if st.get("at") and not st.get("ok"):
+            # probe_wb_login 的 why 已含完整原因，别再套一层前缀
+            return False, str(st.get("why") or "WorkBuddy CLI 未登录")[:100]
         return True, ""
 
     def run(self, task, ctx=None, emit=None):
@@ -314,6 +322,37 @@ class WorkBuddyToolsBackend(BackendPort):
         ok, out = WorkBuddyChatBackend(timeout_s=self.timeout_s)._call(task, extra)
         return BackendResult(ok, answer=out if ok else "", progress=ok,
                              note=out if not ok else "workbuddy_tools 完成")
+
+
+_WB_LOGIN = {"at": 0.0, "ok": False, "why": "未探测", "busy": False}
+_WB_TTL = 300.0
+
+
+def wb_login_state() -> dict:
+    """当前缓存的登录态（纯读，不触发探测）。"""
+    return dict(_WB_LOGIN)
+
+
+def probe_wb_login(force: bool = False, timeout_s: float = 45.0) -> dict:
+    """真跑一次最小调用探测登录态，结果缓存 5 分钟。
+
+    供 App 启动后台预热与 /api/agent/backends 使用；调度层只读缓存，
+    不会在 plan() 里同步等 12 秒。
+    """
+    import time as _t
+    now = float(_t.time())
+    if (not force) and _WB_LOGIN["at"] and now - float(_WB_LOGIN["at"]) < _WB_TTL:
+        return wb_login_state()
+    if _WB_LOGIN["busy"]:
+        return wb_login_state()
+    _WB_LOGIN["busy"] = True
+    try:
+        ok, out = WorkBuddyChatBackend(timeout_s=timeout_s)._call("只回复 OK")
+        _WB_LOGIN.update({"at": float(_t.time()), "ok": bool(ok),
+                          "why": "已登录" if ok else str(out)[:200]})
+    finally:
+        _WB_LOGIN["busy"] = False
+    return wb_login_state()
 
 
 def build_registry(ctx: dict = None) -> BackendRegistry:

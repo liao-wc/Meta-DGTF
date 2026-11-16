@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.277"
+APP_VERSION = "2.11.278"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -19413,6 +19413,24 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_drv.status(limit=int(_d.get("limit") or 20)))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/agent/backends":
+            try:
+                from dgtf_super_agent.src import backend_dispatch as _bd_bg
+                from dgtf_super_agent.src import backend_impls as _bi_bg
+                _st_bg = _bi_bg.wb_login_state()
+                _reg_bg = _bi_bg.build_registry({})
+                _ctx_bg = {"root": str(Path(__file__).resolve().parent.parent)}
+                _rows_bg = []
+                for _b_bg in _reg_bg.all():
+                    _ok_bg, _why_bg = _b_bg.available(_ctx_bg)
+                    _rows_bg.append({"name": _b_bg.name, "kind": _b_bg.kind,
+                                     "cost": _b_bg.cost, "available": bool(_ok_bg),
+                                     "why": str(_why_bg or "")})
+                return self._json({"ok": True, "backends": _rows_bg,
+                                   "workbuddy_login": _st_bg})
+            except Exception as _exc_bg:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_bg)[:200]}, 500)
         if p == "/api/agent/legacy_usage":
             try:
                 import json as _j_l
@@ -25481,6 +25499,23 @@ def main() -> int:
 
         _th_out.Thread(target=_warm_outputs, daemon=True,
                        name="outputs-warm").start()
+    except Exception:  # noqa: BLE001
+        pass
+    # WorkBuddy 登录态预热：App 启动即自动识别，已登录后端自动可用。
+    try:
+        import threading as _th_wb
+
+        def _warm_workbuddy_login():
+            import time as _t_wb
+            _t_wb.sleep(3.0)
+            try:
+                from dgtf_super_agent.src.backend_impls import probe_wb_login
+                probe_wb_login(timeout_s=45)
+            except Exception:  # noqa: BLE001
+                pass
+
+        _th_wb.Thread(target=_warm_workbuddy_login, daemon=True,
+                      name="wb-login-warm").start()
     except Exception:  # noqa: BLE001
         pass
     # 统一会话时间线预热：首次读取 DSH/子会话事件需要数秒，后台先填缓存。
