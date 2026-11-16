@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.253"
+APP_VERSION = "2.11.254"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -10860,6 +10860,7 @@ def _dsh_guard_loop(stop_event):
         except Exception:
             pass
         busy = False
+        dsh_down = False
         try:
             items = _dsh_current_rpc("session/list", {"_request": {}}).get("items") or []
             sid = _dsh_current_session_id()
@@ -10871,6 +10872,7 @@ def _dsh_guard_loop(stop_event):
                 busy = True
         except Exception:
             busy = True
+            dsh_down = True
         now = _t.time()
         rec["last_tick"] = now
         rec["last_session_id"] = _dsh_current_session_id() if not busy else rec.get("last_session_id", "")
@@ -11001,6 +11003,22 @@ def _dsh_guard_loop(stop_event):
                     task = task + chr(10) + chr(10) + _ghint
             except Exception:
                 pass
+            # ★ 2026-11-16（2.11.254）：守护随 App 在线常开。到点时若 DSH 没在跑（按需模式），
+            #   先把它按需拉起来再派发 —— 否则「开着」只是空转，每轮必然提交失败并写 error。
+            #   拉起走 _dsh_kick_autostart（受 DGTF_DSH_KICK / AUTO_START 开关约束，120s 节流）。
+            if dsh_down:
+                try:
+                    _dsh_kick_autostart("guard_due")
+                    for _w in range(15):
+                        _t.sleep(2.0)
+                        try:
+                            _dsh_current_rpc("session/list", {"_request": {}}, timeout=8)
+                            dsh_down = False
+                            break
+                        except Exception:
+                            continue
+                except Exception:
+                    pass
             try:
                 res = _dsh_current_prompt(task)
                 rec["last_result"] = "已派发 " + dispatch_id + ("（排队执行）" if busy else "") + "，等待完成回执"
