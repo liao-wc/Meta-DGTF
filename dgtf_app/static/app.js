@@ -5927,6 +5927,12 @@ async function startUnifiedSaHome(question) {
     if (run.local_session_id) txt += "\n本地会话：" + run.local_session_id;
     if (run.dsh_session_id) txt += " · DSH：" + String(run.dsh_session_id).slice(0, 18);
     if (run.kind === "team" && run.queue_id) txt += "\n团队任务：" + run.queue_id;
+    if (run.backend) txt += "\n后端：" + String(run.backend);
+    if (Array.isArray(run.attempts) && run.attempts.length > 1) {
+      txt += " · 降级链：" + run.attempts.map(function (a) {
+        return String((a && a.backend) || "?") + ((a && a.ok) ? "✓" : "✗");
+      }).join("→");
+    }
     if (run.status === "queued") txt += "\n排队位置：" + String(run.position || 1);
     else if (p.elapsed_s != null) txt += "\n已运行 " + String(p.elapsed_s) + "s · 消息 " + String(p.messages || 0) + " 条";
     if (stEl) stEl.textContent = txt;
@@ -5952,9 +5958,13 @@ async function startUnifiedSaHome(question) {
     }
   };
   try {
+    const _saBackendEl = document.getElementById("sa-dispatch-backend");
+    const _saBackend = _saBackendEl ? String(_saBackendEl.value || "").trim() : "";
+    const _saBody = {task: task, mode: "auto", async: true, dispatch: true};
+    if (_saBackend) _saBody.backend = _saBackend;
     const r = await api("/api/super_agent/unified/run", {
       method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({task: task, mode: "auto", async: true, dispatch: true}), timeout_ms: 60000});
+      body: JSON.stringify(_saBody), timeout_ms: 60000});
     if (!r || !r.ok) throw new Error((r && r.error) || "统一调度失败");
     let run = r.run || {};
     _render(run, "已提交");

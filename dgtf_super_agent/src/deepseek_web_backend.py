@@ -101,7 +101,10 @@ class DeepSeekWebBackend(BackendPort):
     @staticmethod
     def _extract(snapshot: str, sent: str) -> str:
         """从可见 DOM 快照里取"发送文本之后"的新增回复。"""
-        text = str(snapshot or "")
+        # textarea 的 value 属性会写入刚发送的文本；若不过滤，会在模型还没
+        # 回复时把属性片段当成答案（假成功）。消息气泡只在 div 里。
+        text = chr(10).join(line for line in str(snapshot or "").splitlines()
+                          if "<textarea" not in line)
         # 同一个问题可能之前问过：必须取**最后一次**，否则会把整段历史当答案。
         pos = text.rfind(sent)
         if pos < 0:

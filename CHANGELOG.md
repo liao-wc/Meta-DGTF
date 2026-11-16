@@ -1,3 +1,7 @@
+【App 2.11.276（2026-11-16，FEAT · 调度可观测可控 + 修网页回复假成功）】· 引擎 V2.4.1
+【主题】调度层已能选后端、留降级痕迹，但界面上看不到用了谁、为什么降级，也无法手动指定；同时网页回复提取存在**假成功**风险。
+【修改】配置面板新增「调度后端」下拉（9 项：auto / deepseek_web / planned_actions / workbuddy_chat / workbuddy_tools / dsh / remote / actions / dry），独立于旧的 `dgtf-agent-backend` 下拉以免语义混淆；`startUnifiedSaHome` 透传 `backend`；结果区显示"后端：xxx"与降级链（`a✓→b✗→c✓`）。★ 修 `DeepSeekWebBackend._extract`：模型还没回复时 textarea 的 `value` 已含发送文本，`rfind` 会命中属性片段并把 `disabled="false"…` 当答案 —— 现在过滤掉 `<textarea>` 行，只从消息 div 提取。版本 2.11.276。
+【验证】SA 套件 **205/205**；UI 验收 7/7（静态结构、无头渲染出下拉与选项、backend 透传、自动调度仍选网页版）；新增判据锁死"textarea value 不能当答案"与"无消息气泡时必须返回空"；网页短问答复验 2.0s 回 `SA_WEB_OK`；fast_gate 32/0。
 【App 2.11.275（2026-11-16，FIX · CLI 调用修复 + 规划后端默认关闭）】· 引擎 V2.4.1
 【主题】2.11.274 留下的两处问题：WorkBuddy 后端用 Python 直接执行无扩展名的 Node 脚本报 `[WinError 193]`（Bash 能跑是靠 shebang）；自然语言任务缺"从描述到动作"的规划闭环。
 【修改】`codebuddy_cmd()` 解析 node 解释器（环境变量 → PATH → WorkBuddy 内置版本），两后端统一走它；新增 `planned_actions` 后端：网页版规划 → JSON 动作 → **同一套白名单校验** → 确定性执行，模型只提建议不拥有权限；★ 实测网页版在长会话下 DOM 快照会截断回复（提示词只显示到"不要代"，回复根本不在快照里），40s 必败，因此**默认关闭**、仅 `allow_planning=true` 显式开启，避免每个自然语言任务白等 40s；扩充任务词表（"写个文件"/"新建"等）让工具任务正确选中能动手的后端。版本 2.11.275。
