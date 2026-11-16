@@ -16,6 +16,28 @@ from dgtf_super_agent.src.deepseek_web_backend import (DeepSeekWebBackend,
                                                         _unwrap)
 
 
+def calls_in(src_text: str, func_name: str):
+    """抠出具名函数体内的所有调用名（走 AST，不抠源码字符串）。"""
+    import ast, textwrap
+    tree = ast.parse(textwrap.dedent(src_text))
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == func_name:
+            out = []
+            for sub in ast.walk(node):
+                if isinstance(sub, ast.Call):
+                    f = sub.func
+                    if isinstance(f, ast.Attribute):
+                        out.append(f.attr)
+                    elif isinstance(f, ast.Name):
+                        out.append(f.id)
+                    # call_tool tool name is the first string arg
+                    if (sub.args and isinstance(sub.args[0], ast.Constant)
+                            and isinstance(sub.args[0].value, str)):
+                        out.append(sub.args[0].value)
+            return out
+    raise AssertionError("找不到函数 " + func_name)
+
+
 class TestBackendImpls(unittest.TestCase):
     def test_registry_has_all_backends(self):
         r = bi.build_registry()
@@ -81,6 +103,26 @@ class TestBackendImpls(unittest.TestCase):
         # 只有 textarea、没有消息气泡时，必须是空（不能假成功）
         only = '<textarea name="search" value="请回复 PONG" />'
         self.assertEqual(DeepSeekWebBackend._extract(only, "请回复 PONG"), "")
+
+    def test_ds_web_always_fresh_session(self):
+        """抠 _find_or_open_tab 函数体：必须新建标签，不得复用用户标签。"""
+        import inspect
+        from dgtf_super_agent.src.deepseek_web_backend import DeepSeekWebBackend as D
+        src = inspect.getsource(D._find_or_open_tab)
+        names = calls_in(src, "_find_or_open_tab")
+        self.assertIn("tabs_new", names, "必须新建标签（每次全新会话）")
+        self.assertNotIn("user_open_tabs", names, "不得复用用户标签（历史会污染锚点）")
+
+    def test_ds_web_poll_scrolls_to_reveal_answer(self):
+        """抠 run 函数体：轮询必须滚动，否则回复区在可视区外永远抓空。"""
+        import inspect
+        from dgtf_super_agent.src.deepseek_web_backend import DeepSeekWebBackend as D
+        src = inspect.getsource(D.run)
+        names = calls_in(src, "run")
+        self.assertIn("cua_scroll", names, "轮询必须滚动让回复正文进入可见 DOM")
+        # 滚动必须发生在取 DOM 之前（顺序也是判据的一部分）
+        self.assertLess(src.index("cua_scroll"), src.index("dom_cua_get_visible_dom",
+                                                                 src.index("cua_scroll")))
 
     def test_web_extract_uses_last_occurrence(self):
         """同一问题问过两次时，不能把两次之间的历史当答案。"""

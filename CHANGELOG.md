@@ -1,3 +1,6 @@
+【App 2.11.281（2026-11-16，FIX · Super Agent DeepSeek 网页后端新会话 + 正文可读）】· 引擎 V2.4.1
+【修改】DeepSeek 网页后端改为每次新建标签（全新会话，不复用被污染的用户标签）；轮询加滚动让可视区外回复进入 DOM；提取改为跳过已思考过程，只取最终/答案/输出引导句后的正文，思考中途片段返回空继续等——杜绝把思考片段当答案的假成功。
+【验证】后端判据 15/15（新增始终新会话轮询滚动AST 判据）；真实快照提取 ZG_5566 PASS、中途片段返回空 PASS。
 【App 2.11.280（2026-11-16，FEAT · WorkBuddy 网页版兜底后端）】· 引擎 V2.4.1
 【修改】新增 workbuddy_web 后端：复用用户已登录的 WorkBuddy 网页版，模型锁定 Hy4 flash（0.00x 最低积分）；调度默认 DeepSeek 先跑、WorkBuddy 兜底（prefer_backend）；dispatch 新增答案不可读时接力下一后端机制。
 【现状】WorkBuddy 网页发送成功但回复正文在 shadow DOM，可见 DOM 读不到——后端返回明确提示不假失败；DeepSeek 主链负责给正文。

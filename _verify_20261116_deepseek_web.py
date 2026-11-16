@@ -19,7 +19,7 @@ def main() -> int:
     print("available:", b.available({}))
     events = []
     t0 = time.time()
-    out = bd.dispatch("请只回复 SA_WEB_OK 这七个字符，不要其他内容。",
+    out = bd.dispatch("请只回复 OK_2244 这九个字符，不要其他内容。",
                       {"backend": "deepseek_web"}, reg, emit=events.append)
     print("elapsed: %.1fs" % (time.time() - t0))
     print("ok=%s backend=%s stop=%s" % (out["ok"], out["backend"], out["stop_reason"]))
@@ -29,7 +29,7 @@ def main() -> int:
     for e in events:
         if e.get("type") == "deepseek_web":
             print("event:", {k: v for k, v in e.items() if k != "raw"})
-    hit = "SA_WEB_OK" in str(out.get("answer") or "")
+    hit = "OK_2244" in str(out.get("answer") or "")
     print("\n[结果] %s" % ("PASS" if out["ok"] and hit else "FAIL"))
     return 0 if out["ok"] and hit else 1
 

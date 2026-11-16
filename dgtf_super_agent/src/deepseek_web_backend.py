@@ -89,34 +89,63 @@ class DeepSeekWebBackend(BackendPort):
 
     @staticmethod
     def _find_or_open_tab(client, browser_id: int) -> tuple:
-        r = _unwrap(client.call_tool("user_open_tabs", {"browser_id": browser_id}))
-        rows = r.get("items") or r.get("tabs") or []
-        for t in rows:
-            if "chat.deepseek.com" in str(t.get("url") or ""):
-                return int(t.get("tab_id") or 0), False
+        """始终新建专用标签 = 每次都是全新会话。
+
+        复用用户标签有两个实测坑：① 历史消息把 DOM 快照撑满，回复锚点
+        rfind 命中的是旧对话；② 用户正在看的标签会被滚动/finalize 干扰。
+        新建标签登录态来自同一 Edge profile，天然已登录且是全新会话。
+        """
         r2 = _unwrap(client.call_tool("tabs_new", {
             "browser_id": browser_id, "url": DEEPSEEK_URL}))
         return int(r2.get("tab_id") or 0), True
 
     @staticmethod
     def _extract(snapshot: str, sent: str) -> str:
-        """从可见 DOM 快照里取"发送文本之后"的新增回复。"""
-        # textarea 的 value 属性会写入刚发送的文本；若不过滤，会在模型还没
-        # 回复时把属性片段当成答案（假成功）。消息气泡只在 div 里。
-        text = chr(10).join(line for line in str(snapshot or "").splitlines()
-                          if "<textarea" not in line)
-        # 同一个问题可能之前问过：必须取**最后一次**，否则会把整段历史当答案。
+        """从可见 DOM 快照里取真正答案（跳过思考过程）。
+
+        实机快照把"提问+已思考+思考过程+答案+UI 噪音"揉进同一个 div：
+          <提问>已思考（用时 1 秒）<思考>最终只输出 X。X 深度思考...甄别
+        老实现用 rfind(sent) 切，tail 是整段思考 → 假成功。改为：先在消息气泡
+        内定位"已思考"，取其后文本；思考过程里出现"最终/答案/输出"等引导句时，
+        答案通常紧跟其后（可能重复一次），取最后一段有效文本。
+        """
+        # textarea 的 value 属性含刚发送的文本；不过滤会在模型没回复时假成功。
+        lines = [ln for ln in str(snapshot or "").splitlines()
+                 if "<textarea" not in ln]
+        text = chr(10).join(lines)
+        # 同一个问题可能之前问过：取**最后一个**消息气泡，别把历史当答案。
         pos = text.rfind(sent)
         if pos < 0:
             return ""
-        tail = text[pos + len(sent):]
-        # 快照是 "<div node_id=N>…</div>" 多行；只取同一行到 </div>
-        tail = tail.split("</div>")[0]
+        tail = text[pos + len(sent):].split("</div>")[0]
+        # 剥 UI 噪音（尾部固定文案）
         for u in UI_TAIL:
             idx = tail.find(u)
             if idx > 0:
                 tail = tail[:idx]
-        return tail.strip(" ：:\n\r\t")
+        # ★ 有"已思考"段：跳过思考过程，只取"最终/答案/输出"引导句后的答案。
+        #   没有引导句 = 还在思考中途（如"需要数一下...= 11?"），必须返回空继续等，
+        #   否则把思考片段当答案 → 假成功（实机踩过）。
+        if "已思考" in tail:
+            body = tail.split("已思考", 1)[1]
+            import re as _re
+            cands = []
+            for m in _re.finditer(
+                    r"(?:最终(?:只)?(?:输出|答案(?:是)?)|答案(?:是)?|所以(?:答案是)?|因此|结论)[:：]?\s*(.+)",
+                    body):
+                cands.append(m.group(1).strip())
+            if not cands:
+                return ""
+            tail = cands[-1]
+            # 引导句后可能是"X。X 深度思考..."或"X 深度思考..."；取首段答案
+            tail = _re.split(r"[。\n]", tail, maxsplit=1)[0].strip()
+        # 去掉重复："X。X" / "X X" 只留一份
+        import re as _re2
+        tail = tail.strip(" ：:\n\r\t。")
+        m = _re2.match(r"^(.{1,200}?)(?:。\1|\s+\1)$", tail)
+        if m:
+            tail = m.group(1)
+        return tail[:2000]
 
     def run(self, task: str, ctx: dict = None, emit=None) -> BackendResult:
         emit = emit or (lambda ev: None)
@@ -143,6 +172,9 @@ class DeepSeekWebBackend(BackendPort):
             emit({"type": "deepseek_web", "stage": "claim",
                   "browser_id": browser_id, "tab_id": tab_id,
                   "raw": str(claimed)[:200]})
+            # ★ 新建标签要等页面加载出输入框；复用标签则不需要。
+            if created:
+                time.sleep(3.0)
 
             snap = _unwrap(client.call_tool("dom_cua_get_visible_dom", {
                 "browser_id": browser_id, "tab_id": tab_id}))
@@ -170,6 +202,12 @@ class DeepSeekWebBackend(BackendPort):
             answer = ""
             while time.time() < deadline:
                 time.sleep(self.poll_s)
+                # ★ 实机根因：回复区在可视区外时，可见 DOM 快照里没有回复正文，
+                #   只有侧边栏被改写的标题（"只回复FINAL_OK"），锚点对不上 ⇒ 等空
+                #   到 45s 超时。轻滚一下让对话区进入可见 DOM（wb 后端已验证有效）。
+                client.call_tool("cua_scroll", {"browser_id": browser_id,
+                                                "tab_id": tab_id, "x": 900, "y": 400,
+                                                "scroll_x": 0, "scroll_y": -400})
                 cur = _unwrap(client.call_tool("dom_cua_get_visible_dom", {
                     "browser_id": browser_id, "tab_id": tab_id}))
                 answer = self._extract(str(cur.get("snapshot") or ""), sent)
