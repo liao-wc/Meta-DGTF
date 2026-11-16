@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.267"
+APP_VERSION = "2.11.268"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -19366,6 +19366,8 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:  # noqa: BLE001
                     _d = {}
                 _act = str(_d.get("action") or "").strip().lower()
+                if _act == "preview":
+                    return self._json(_drv.preview(list(_d.get("actions") or [])))
                 if _act == "start":
                     if (str(_d.get("permission") or "") == "workspace-write"
                             and not (_d.get("actions") or [])):
@@ -21488,6 +21490,8 @@ class Handler(BaseHTTPRequestHandler):
                 from dgtf_super_agent.src import autonomy_driver as _drv
                 _d = self._read_json() or {}
                 _act = str(_d.get("action") or "").strip().lower()
+                if _act == "preview":
+                    return self._json(_drv.preview(list(_d.get("actions") or [])))
                 if _act == "start":
                     if (str(_d.get("permission") or "") == "workspace-write"
                             and not (_d.get("actions") or [])):

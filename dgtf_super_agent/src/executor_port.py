@@ -224,12 +224,95 @@ def apply_action(root, action: dict) -> tuple:
             trash.mkdir(parents=True, exist_ok=True)
             dest = trash / ("%d_%s" % (int(__import__("time").time()), target.name))
             target.replace(dest)
+            try:
+                cleanup_trash(base)
+            except Exception:
+                pass
             return True, "trash %s -> %s" % (action["path"], dest.relative_to(base))
         with target.open("a", encoding="utf-8") as f:
             f.write(str(action["content"]))
         return True, "append %s" % action["path"]
     except Exception as exc:  # noqa: BLE001
         return False, "%s 失败：%s" % (op, str(exc)[:120])
+
+
+TRASH_KEEP_DAYS = 14
+TRASH_MAX_FILES = 200
+
+
+def cleanup_trash(root, keep_days: int = TRASH_KEEP_DAYS,
+                  max_files: int = TRASH_MAX_FILES) -> int:
+    """清理 trash：超过保留天数或超出数量上限的旧文件删掉。返回删除数。"""
+    import time as _t
+    from pathlib import Path as _P
+    base = _P(root).resolve() / "dgtf_memory" / "trash"
+    if not base.is_dir():
+        return 0
+    files = sorted([f for f in base.iterdir() if f.is_file()],
+                   key=lambda f: f.stat().st_mtime, reverse=True)
+    removed = 0
+    cutoff = _t.time() - max(1, int(keep_days)) * 86400
+    for i, f in enumerate(files):
+        try:
+            if i >= int(max_files) or f.stat().st_mtime < cutoff:
+                f.unlink()
+                removed += 1
+        except Exception:
+            continue
+    return removed
+
+
+def preview_actions(root, actions, max_stage_bytes: int = 2 * 1024 * 1024) -> list:
+    """预览：在临时目录里**串行模拟**整份动作清单，不碰真实工作区。
+
+    为什么要模拟：按当前磁盘逐条判断时，"先写再改"的链式动作会被误判成失败。
+    做法：把动作涉及的现存文件复制进临时根（单文件上限 2MB），在临时根上真跑一遍，
+    这样既能看到链式结果，又不会改动真实文件。
+    """
+    import shutil
+    import tempfile
+    from pathlib import Path as _P
+    acts = list(actions or [])
+    base = _P(root).resolve()
+
+    ok_flags = []
+    for a in acts:
+        ok, why = validate_action(a)
+        ok_flags.append((ok, why))
+    if not all(ok for ok, _ in ok_flags):
+        return [{"op": str((a or {}).get("op") or ""), "path": str((a or {}).get("path") or ""),
+                 "ok": ok, "why": why, "effect": ""}
+                for a, (ok, why) in zip(acts, ok_flags)]
+
+    out = []
+    with tempfile.TemporaryDirectory(prefix="sa_preview_") as tmp:
+        sim = _P(tmp)
+        for a in acts:
+            for key in ("path", "src"):
+                rel = str(a.get(key) or "").strip().replace("\\", "/")
+                if not rel:
+                    continue
+                src_f = (base / rel)
+                dst_f = (sim / rel)
+                try:
+                    if src_f.is_file() and not dst_f.exists():
+                        if src_f.stat().st_size <= max_stage_bytes:
+                            dst_f.parent.mkdir(parents=True, exist_ok=True)
+                            shutil.copy2(src_f, dst_f)
+                except Exception:
+                    pass
+        for a, (ok0, why0) in zip(acts, ok_flags):
+            item = {"op": str(a.get("op") or ""), "path": str(a.get("path") or ""),
+                    "ok": True, "why": "", "effect": ""}
+            existed = (sim / str(a.get("path") or "")).exists()
+            ok, note = apply_action(sim, a)
+            item["ok"], item["effect"] = bool(ok), note
+            if not ok:
+                item["why"] = note
+            elif a.get("op") in ("write_file", "append_file", "edit_file", "copy_file"):
+                item["effect"] = note + ("（覆盖已有）" if existed and a.get("op") == "write_file" else "")
+            out.append(item)
+    return out
 
 
 class ActionExecutor(ExecutorPort):

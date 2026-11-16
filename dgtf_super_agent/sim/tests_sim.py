@@ -286,6 +286,51 @@ class TestActionExecutor(unittest.TestCase):
         trash = list((P(tmp.name) / "dgtf_memory" / "trash").glob("*a.txt"))
         self.assertTrue(trash, "应移入 trash 而不是硬删")
 
+    def test_preview_reports_without_writing(self):
+        from dgtf_super_agent.src import executor_port as ep
+        import tempfile
+        from pathlib import Path as P
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        items = ep.preview_actions(tmp.name, [
+            {"op": "write_file", "path": "tmp/new.txt", "content": "abc"},
+            {"op": "edit_file", "path": "tmp/new.txt", "old": "a", "new": "b"}])
+        self.assertTrue(items[0]["ok"], items[0])
+        self.assertTrue(items[1]["ok"], "链式动作在模拟里应判为可行：%s" % items[1])
+        self.assertFalse((P(tmp.name) / "tmp" / "new.txt").exists(), "预览不得落盘")
+
+    def test_preview_edit_hit_count(self):
+        from dgtf_super_agent.src import executor_port as ep
+        import tempfile
+        from pathlib import Path as P
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        (P(tmp.name) / "tmp").mkdir()
+        (P(tmp.name) / "tmp" / "a.txt").write_text("X X", encoding="utf-8")
+        items = ep.preview_actions(tmp.name, [{"op": "edit_file", "path": "tmp/a.txt",
+                                               "old": "X", "new": "Y"}])
+        self.assertFalse(items[0]["ok"])
+        self.assertIn("命中 2 次", items[0]["effect"])
+
+    def test_trash_cleanup_by_age(self):
+        from dgtf_super_agent.src import executor_port as ep
+        import tempfile, os, time
+        from pathlib import Path as P
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        trash = P(tmp.name) / "dgtf_memory" / "trash"
+        trash.mkdir(parents=True)
+        old = trash / "old.txt"
+        old.write_text("x", encoding="utf-8")
+        past = time.time() - 40 * 86400
+        os.utime(old, (past, past))
+        new = trash / "new.txt"
+        new.write_text("y", encoding="utf-8")
+        removed = ep.cleanup_trash(tmp.name, keep_days=14)
+        self.assertEqual(removed, 1)
+        self.assertFalse(old.exists())
+        self.assertTrue(new.exists())
+
     def test_run_step_writes_file(self):
         from dgtf_super_agent.src import executor_port as ep
         import tempfile

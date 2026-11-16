@@ -17020,6 +17020,23 @@ async function saveHumanConfirmations() {
         if (log) log.textContent = '先写目标：一句话说清要它自己做完什么。';
         return;
       }
+      const actionsRaw = ((document.querySelector('#sa-mission-actions') || {}).value || '').trim();
+      let actions = [];
+      if (actionsRaw) {
+        try {
+          actions = JSON.parse(actionsRaw);
+          if (!Array.isArray(actions)) throw new Error('必须是数组');
+        } catch (e) {
+          const logE = document.querySelector('#sa-mission-log');
+          if (logE) logE.textContent = '动作清单不是合法 JSON 数组：' + String(e.message || e).slice(0, 120);
+          return;
+        }
+        if (!goal.trim()) {
+          const logG = document.querySelector('#sa-mission-log');
+          if (logG) logG.textContent = '动作清单需要一个目标名（随便写一句也行）。';
+          return;
+        }
+      }
       const perm = ((document.querySelector('#sa-mission-perm') || {}).value) || 'read-only';
       const allowW = !!(document.querySelector('#sa-mission-allow-write') || {}).checked;
       if (perm === 'workspace-write' && !allowW) {
@@ -17032,12 +17049,37 @@ async function saveHumanConfirmations() {
       const cap = parseInt((document.querySelector('#sa-mission-cap') || {}).value || '0', 10);
       missionAction('start', {goal: goal.trim(), max_steps: steps, dry_run: dry,
         recurring: rec, interval_s: rec ? intervalMin * 60 : 0,
-        daily_cap: rec ? cap : 0, permission: perm, allow_write: allowW});
+        daily_cap: rec ? cap : 0, permission: perm, allow_write: allowW,
+        actions: actions});
     });
     const bind = (sel, act) => {
       const el = document.querySelector(sel);
       if (el) el.addEventListener('click', () => missionAction(act));
     };
+    const pv = document.querySelector('#sa-mission-preview');
+    if (pv) pv.addEventListener('click', async () => {
+      const out = document.querySelector('#sa-mission-preview-out');
+      let acts = [];
+      try {
+        acts = JSON.parse(((document.querySelector('#sa-mission-actions') || {}).value || '[]').trim() || '[]');
+      } catch (e) {
+        if (out) out.textContent = 'JSON 解析失败：' + String(e.message || e).slice(0, 80);
+        return;
+      }
+      try {
+        const r = await api('/api/agent/mission', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({action: 'preview', actions: acts})});
+        const items = (r && r.items) || [];
+        if (out) {
+          out.textContent = items.length
+            ? (r.ok ? '可执行：' : '有问题：') + items.map((x) => x.op + ' ' + x.path + ' → ' + (x.ok ? x.effect : x.why)).join('；')
+            : '没有动作';
+        }
+      } catch (e) {
+        if (out) out.textContent = '预览失败：' + String(e.message || e).slice(0, 100);
+      }
+    });
     bind('#sa-mission-pause', 'pause');
     bind('#sa-mission-resume', 'resume');
     bind('#sa-mission-stop', 'stop');

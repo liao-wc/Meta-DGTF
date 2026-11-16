@@ -364,6 +364,17 @@ def stop(mid: str = "") -> dict:
         return {"ok": True, "state": _summ(st), "missions": list_missions()}
 
 
+def preview(actions) -> dict:
+    """预览动作清单会改什么（只读，不落盘）。"""
+    acts = list(actions or [])
+    try:
+        items = executor_port.preview_actions(ROOT, acts)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+    return {"ok": all(i.get("ok") for i in items) if items else False,
+            "count": len(items), "items": items}
+
+
 def status(mid: str = "", limit: int = 20) -> dict:
     st = load_state(mid)
     hist = (st.get("history") or [])[-int(limit or 20):]

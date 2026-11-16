@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.267-release">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.267-release">
-<link rel="stylesheet" href="/static/style.css?v=2.11.267-release">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.268-release">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.268-release">
+<link rel="stylesheet" href="/static/style.css?v=2.11.268-release">
 </head>
 <body class="stage-empty">
-<script src="/static/theme-boot.js?v=2.11.267-release"></script>
+<script src="/static/theme-boot.js?v=2.11.268-release"></script>
 <div id="app-live-status" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:0 0 999px 999px;padding:4px 12px;pointer-events:auto;cursor:pointer;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -414,6 +414,15 @@
           <label class="muted" style="font-size:10.5px;display:flex;align-items:center;gap:3px">
             <input type="checkbox" id="sa-mission-allow-write"> 确认写
           </label>
+        </div>
+        <div class="sa-mission-actions">
+          <textarea id="sa-mission-actions" class="pill" rows="3"
+            placeholder='动作清单（JSON，可留空）：[{"op":"write_file","path":"tmp/a.txt","content":"hi"}]'
+            data-tip="结构化动作：write_file / append_file / mkdir / edit_file / copy_file / delete_file。留空则按目标走只读任务。"></textarea>
+          <div class="sa-mission-row">
+            <button id="sa-mission-preview" class="ghost">预览</button>
+            <span class="muted" id="sa-mission-preview-out" style="font-size:10.5px"></span>
+          </div>
         </div>
         <div class="sa-mission-list" id="sa-mission-list"></div>
         <div class="sa-mission-log" id="sa-mission-log">等待开始。目标 → 开始后由 Super Agent 自己往下走，每步结果与停止原因都在这里。</div>
@@ -1116,6 +1125,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.267-release"></script>
+<script src="/static/app.js?v=2.11.268-release"></script>
 </body>
 </html>
