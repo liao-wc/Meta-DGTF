@@ -1,3 +1,5 @@
+> 历史修复完成（2026-11-16）：已 graft+filter-repo 重写并 force push；详见 docs/security_history_cleanup_20261116.md。旧 Key 轮换仍需人工。
+
 # 安全事件记录：归档明文密钥（2026-11-15）
 
 ## 发现

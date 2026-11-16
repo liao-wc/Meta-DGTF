@@ -72,13 +72,13 @@ python scripts/cleanup_audit_tmp.py --days 30 --apply  # 授权后
 
 ## 6. 已暴露旧 API Key 轮换与 git 历史清理
 
-状态：35 个归档文件工作树已脱敏，但 git 历史仍保留旧值。
+状态：2026-11-16 已完成 graft+filter-repo 历史重写，并 force push main/tags/branches；fsck=0，历史密钥模式命中0。详见 docs/security_history_cleanup_20261116.md。
 
 需要用户：
 
 1. 轮换 DeepSeek / GitHub / 飞书所有暴露过的 Key；
-2. 授权后使用 git filter-repo 重写历史，并协调并发会话重新 clone；
-3. 禁止 agent 自行 force push / reset --hard。
+2. 已完成历史重写与 force push；并发会话需重新 clone；
+3. 旧 Key 轮换仍需人工执行；GitHub 服务端旧对象 GC 时间由平台决定。
 
 历史精确范围：2 个提交、35 个路径（宽泛 sk- 56 提交/354 路径含代码示例）。
 

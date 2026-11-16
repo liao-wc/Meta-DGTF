@@ -1,3 +1,5 @@
+> 已修复（2026-11-16）：graft+filter-repo 重写历史并 force push；当前 fsck=0。记录见 docs/security_history_cleanup_20261116.md。
+
 # git 仓库完整性事件（2026-11-15）
 
 ## 现象

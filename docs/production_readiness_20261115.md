@@ -74,7 +74,7 @@ MMLU dev 全集（57 学科 × 5 题 = 285）：
 - git 历史精确范围：2 个提交 / 35 个路径；
 - secret_scan 三层防护：CI、app_system_check、acceptance_cycle；
 - 当前 tracked_secret_hits=0；
-- 旧 Key 轮换与历史重写需人工执行。
+- 历史重写已完成并 force push（2026-11-16，fsck=0）；旧 Key 轮换仍需人工执行。
 
 事件记录：docs/security_incident_20261115_keys.md
 
