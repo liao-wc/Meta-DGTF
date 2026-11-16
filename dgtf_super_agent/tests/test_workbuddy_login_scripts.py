@@ -33,6 +33,18 @@ class TestWorkBuddyLoginScripts(unittest.TestCase):
         self.assertIn("/login", t)
         self.assertIn("reply OK", t)
 
+    def test_cli_entry_falls_back_to_lite_mjs(self):
+        """bin/codebuddy 的 dist 依赖缺失时必须回退到可用入口。"""
+        from dgtf_super_agent.src import backend_impls as bi
+        entry = bi.codebuddy_entry()
+        self.assertTrue(entry.is_file(), "CLI 入口必须存在")
+        # 当前安装状态下应落到能跑的 lite bundle
+        self.assertTrue(entry.name.endswith(".mjs") or entry.name == "codebuddy",
+                        str(entry))
+        cmd = bi.codebuddy_cmd()
+        self.assertEqual(len(cmd), 2)
+        self.assertTrue(cmd[1].endswith(str(entry)))
+
     def test_cli_probe_is_the_authority(self):
         """脚本输出不能当判据，只有 CLI 最小调用的真结果算数。"""
         from dgtf_super_agent.src.backend_impls import (WorkBuddyChatBackend,

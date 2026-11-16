@@ -1,3 +1,7 @@
+【App 2.11.279（2026-11-16，FIX · CLI 入口 dist 缺失回退）】· 引擎 V2.4.1
+【主题】用户双击登录脚本报 `Cannot find module '../dist/codebuddy'`：WorkBuddy 更新后 `cli/dist/` 只剩 `codebuddy-lite-wb.mjs`，而 `bin/codebuddy` 仍 require 标准版 dist，导致 CLI 根本没启动，登录无从谈起。
+【修改】`codebuddy_entry()` 按依赖是否存在选入口：标准入口的 dist 目标缺失时自动回退到 lite mjs（实测 `--help` 完整、`-p` 能走到认证检查）；`login_workbuddy.cmd` 与 `check_workbuddy_login.cmd` 同步这套回退。新增判据锁死入口必须存在且可用。版本 2.11.279（补丁）。
+【验证】SA 套件 **213/213**；`fast_gate` 32/0；实机跑 `check_workbuddy_login.cmd` 不再出现 `MODULE_NOT_FOUND`，稳定报真实的 `Authentication required`。
 【App 2.11.279（2026-11-16，FEAT · WorkBuddy 登录后自动生效）】· 引擎 V2.4.1
 【主题】2.11.278 只在 App 启动时探测一次 WorkBuddy 登录态；而登录是用户事后双击脚本完成的人工动作，App 不会知道，必须重启才认。
 【修改】启动预热线程改为常驻：每 5 分钟 `force` 重探一次，一旦登录成功两个 WorkBuddy 后端自动进入调度候选，无需重启；新增 `GET /api/agent/backends/refresh` 供界面手动立即重探；配置面板状态行拆出文本 span 并加「刷新后端」按钮，前端每 60s 自动刷新显示。版本 2.11.279。

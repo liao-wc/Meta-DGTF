@@ -1,0 +1,8 @@
+fix(wb): CLI 入口 dist 缺失时回退到 lite bundle
+
+- 用户双击登录脚本报 Cannot find module '../dist/codebuddy'：
+  WorkBuddy 更新后 cli/dist/ 只剩 codebuddy-lite-wb.mjs，
+  而 bin/codebuddy 仍 require 标准版 dist，CLI 根本没启动。
+- codebuddy_entry() 按依赖存在性选入口，自动回退到能跑的 lite mjs；
+  两个 cmd 脚本同步该回退。实测 --help 完整、-p 走到认证检查。
+- 判据：SA 213/213、fast_gate 32/0；check 脚本不再报 MODULE_NOT_FOUND。

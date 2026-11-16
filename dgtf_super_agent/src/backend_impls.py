@@ -23,15 +23,8 @@ def codebuddy_exe() -> Path:
     return Path(os.getenv("DGTF_CODEBUDDY_EXE") or CODEBUDDY_REL)
 
 
-def codebuddy_cmd() -> list:
-    """codebuddy 是无扩展名的 Node 脚本，subprocess 不能直接执行（WinError 193）。
-
-    Bash 下能跑是因为 shebang；Python 必须显式带 node.exe。
-    """
+def _find_node() -> str:
     import shutil
-    p = codebuddy_exe()
-    if p.suffix.lower() == ".exe":
-        return [str(p)] if p.is_file() else []
     node = str(os.getenv("DGTF_NODE_EXE") or "") or (shutil.which("node") or "")
     if not node:
         for cand in sorted(Path.home().glob(
@@ -39,6 +32,40 @@ def codebuddy_cmd() -> list:
             if cand.is_file():
                 node = str(cand)
                 break
+    return node
+
+
+def codebuddy_entry() -> Path:
+    """找**真正能跑**的 CLI 入口。
+
+    `bin/codebuddy` 会 require ../dist/codebuddy*；WorkBuddy 更新后 dist/
+    可能只剩 codebuddy-lite-wb.mjs，入口就成了坏的。此时回退到那个 mjs
+    （实测 --help 完整、-p 能走到认证检查）。
+    """
+    env = str(os.getenv("DGTF_CODEBUDDY_EXE") or "").strip()
+    if env and Path(env).is_file():
+        return Path(env)
+    default = Path(CODEBUDDY_REL)
+    dist = default.parent.parent / "dist"
+    # 标准入口只有在它依赖的 dist 文件齐备时才认
+    deps = ("codebuddy", "codebuddy.js", "codebuddy-headless",
+            "codebuddy-headless.js")
+    if default.is_file() and (not dist.is_dir() or
+                              any((dist / d).is_file() for d in deps)):
+        return default
+    for cand in sorted(dist.glob("codebuddy*.mjs")) if dist.is_dir() else []:
+        if cand.is_file():
+            return cand
+    return default
+
+
+def codebuddy_cmd() -> list:
+    """codebuddy 是无扩展名的 Node 脚本，subprocess 不能直接执行（WinError 193）。
+
+    Bash 下能跑是因为 shebang；Python 必须显式带 node.exe。
+    """
+    node = _find_node()
+    p = codebuddy_entry()
     return [node, str(p)] if node and p.is_file() else []
 
 

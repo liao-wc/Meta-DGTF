@@ -7,6 +7,14 @@ rem WorkBuddy CLI is actually authenticated. No files are changed.
 
 set "CLI_JS=%DGTF_CODEBUDDY_EXE%"
 if not defined CLI_JS set "CLI_JS=E:\workbuddy\resources\app.asar.unpacked\cli\bin\codebuddy"
+rem WorkBuddy updates may leave bin/codebuddy without its dist/ target.
+rem The lite bundle in dist/ is the working entry in that case.
+set "CLI_DIST=E:\workbuddy\resources\app.asar.unpacked\cli\dist"
+if not defined DGTF_CODEBUDDY_EXE (
+  if not exist "%CLI_DIST%\codebuddy" if not exist "%CLI_DIST%\codebuddy.js" (
+    if exist "%CLI_DIST%\codebuddy-lite-wb.mjs" set "CLI_JS=%CLI_DIST%\codebuddy-lite-wb.mjs"
+  )
+)
 
 set "NODE_EXE=%DGTF_NODE_EXE%"
 if not defined NODE_EXE (
