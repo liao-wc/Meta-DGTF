@@ -20335,5 +20335,3258 @@
       "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
       "value": "MFuF13OKPtHjvB3ySotrG5/RlRqkwm3U9rjKUA5NB98/f2V4oK/1vicrqtYNEAjNHQtKetJjRPSJkTWTsBVEDw=="
     }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "run_20261116_084102_18088_43df5ea0",
+    "answer_sha": "e62cadbc6eb86239",
+    "answer_excerpt": "截至当前可核验的政策文本，2026年11月我国“人工智能+”行动的应用场景拓展，应以国务院《关于深入实施“人工智能+”行动的意见》确立的六大重点方向为基本框架，即：科学技术、产业发展、消费提质、民生福祉、治理能力、全球合作。这六个方向是任何时点讨论“人工智能+”重点场景都绕不开的政策底座。\n\n在此基础上，可作如下分层判断：\n\n第一，六大方向中，民生福祉与治理能力两类场景最可能在地方和部委层面率先形成新的拓展点，主要涉及医疗健康、教育、政务服务、城市治理等，因为这些场景不依赖长周期产业链投入，落地速度快于科学技术和产业发展方向。\n\n第二，产业发展与消费提质方向的拓展，更多体现为智能终端、智能体、行业大模型在制造、商贸、文旅等领域的规模化渗透，其节奏受算力供给、数据要素政策和行业模型成熟度制约。\n\n第三，科学技术与全球合作方向更偏向能力建设和开放合作，短期内以平台、项目、机制形式出现，而非直接面向公众的应用场景。\n\n需要说明的是，六大方向之下具体哪些场景被列为“重点拓展”，取决于相关部委在临近时点发布的年度专项行动方案，此类方案通常提前一至两个月出台，目前尚不存在可核验的2026年11月专属清单。因此，上述回答给出的是方向性框架和优先级判断，而非逐项场景名录。\n\n保留的张力/未判定：“重点拓展”一词并非政策文本原话，政策用的是“重点方向”“深度融合”；提问者自带的“拓展”框架与政策登记口径之间存在错位，且“拓展”与“深化”的边界未定——已有场景从试点走向规模算不算拓展，还是只有首次出现的场景类型才算，这一点直接决定答案的空间大小。\n残余风险：2026年11月的实际部署还会受当年算力供给、数据要素政策、行业大模型落地进度等变量影响，这些变量当前不可预判；同时发布主体尚未显形（工信部、发改委、网信办、数据局各自牵头范围不同），可能导致“重点”是六方向并列还是有先后次序的判断出现偏差",
+    "answer_summary": {
+      "question_type": "fact",
+      "answer": "截至当前可核验的政策文本，2026年11月我国“人工智能+”行动的应用场景拓展，应以国务院《关于深入实施“人工智能+”行动的意见》确立的六大重点方向为基本框架，即：科学技术、产业发展、消费提质、民生福祉、治理能力、全球合作。这六个方向是任何时点讨论“人工智能+”重点场景都绕不开的政策底座。\n\n在此基础上，可作如下分层判断：\n\n第一，六大方向中，民生福祉与治理能力两类场景最可能在地方和部委层面率先形成新的拓展点，主要涉及医疗健康、教育、政务服务、城市治理等，因为这些场景不依赖长周期产业链投入，落地速度快于科学技术和产业发展方向。\n\n第二，产业发展与消费提质方向的拓展，更多体现为智能终端、智能体、行业大模型在制造、商贸、文旅等领域的规模化渗透，其节奏受算力供给、数据要素政策和行业模型成熟度制约。\n\n第三，科学技术与全球合作方向更偏向能力建设和开放合作，短期内以平台、项目、机制形式出现，而非直接面向公众的应用场景。\n\n需要说明的是，六大方向之下具体哪些场景被列为“重点拓展”，取决于相关部委在临近时点发布的年度专项行动方案，此类方案通常提前一至两个月出台，目前尚不存在可核验的2026年11月专属清单。因此，上述回答给出的是方向性框架和优先级判断，而非逐项场景名录。\n\n保留的张力/未判定：“重点拓展”一词并非政策文本原话，政策用的是“重点方向”“深度融合”；提问者自带的“拓展”框架与政策登记口径之间存在错位，且“拓展”与“深化”的边界未定——已有场景从试点走向规模算不算拓展，还是只有首次出现的场景类型才算，这一点直接决定答案的空间大小。\n残余风险：2026年11月的实际部署还会受当年算力供给、数据要素政策、行业大模型落地进度等变量影响，这些变量当前不可预判；同时发布主体尚未显形（工信部、发改委、网信办、数据局各自牵头范围不同），可能导致“重点”是六方向并列还是有先后次序的判断出现偏差；此外六大方向与“互联网+”“数字化转型”既有清单存在重叠区，重叠部分若被计入“新增拓展”会造成重复计数。\n证伪条件：若在2026年11月前后，相关部委发布的年度专项行动方案中列出的重点场景明显超出六大方向框架，或明确将“拓展”限定为首次出现的场景类型而非规模化深化，则本回答的方向性框架和优先级判断需要相应修正。",
+      "evidence_ids": [],
+      "official_evidence_ids": [],
+      "gaps": [],
+      "consistency": {
+        "status": "not_comp",
+        "retrieval_dates": [],
+        "reasoning_dates": []
+      },
+      "answer_ready": false,
+      "raw_answer_ready": true,
+      "process_ready": false,
+      "answer_quality": "unverified",
+      "stop_reason": "",
+      "depth": {
+        "structured_chars": 246,
+        "citations": 6,
+        "layers": 4,
+        "layers_standard": 1,
+        "claims": 4,
+        "claim_gaps": []
+      },
+      "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "verification": {
+        "answer_correctness_verified": false,
+        "process_contract_verified": false,
+        "choice_contract_verified": false,
+        "evidence_basis": "none",
+        "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+      },
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_contract": {
+        "tension": "“重点拓展”一词并非政策文本原话，政策用的是“重点方向”“深度融合”；提问者自带的“拓展”框架与政策登记口径之间存在错位，且“拓展”与“深化”的边界未定——已有场景从试点走向规模算不算拓展，还是只有首次出现的场景类型才算，这一点直接决定答案的空间大小。",
+        "residual_risk": "2026年11月的实际部署还会受当年算力供给、数据要素政策、行业大模型落地进度等变量影响，这些变量当前不可预判；同时发布主体尚未显形（工信部、发改委、网信办、数据局各自牵头范围不同），可能导致“重点”是六方向并列还是有先后次序的判断出现偏差；此外六大方向与“互联网+”“数字化转型”既有清单存在重叠区，重叠部分若被计入“新增拓展”会造成重复计数。",
+        "falsifier": "若在2026年11月前后，相关部委发布的年度专项行动方案中列出的重点场景明显超出六大方向框架，或明确将“拓展”限定为首次出现的场景类型而非规模化深化，则本回答的方向性框架和优先级判断需要相应修正。"
+      },
+      "answer_generated_at": "2026-11-16T08:43:32"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "“重点拓展”一词并非政策文本原话，政策用的是“重点方向”“深度融合”；提问者自带的“拓展”框架与政策登记口径之间存在错位，且“拓展”与“深化”的边界未定——已有场景从试点走向规模算不算拓展，还是只有首次出现的场景类型才算，这一点直接决定答案的空间大小。",
+      "residual_risk": "2026年11月的实际部署还会受当年算力供给、数据要素政策、行业大模型落地进度等变量影响，这些变量当前不可预判；同时发布主体尚未显形（工信部、发改委、网信办、数据局各自牵头范围不同），可能导致“重点”是六方向并列还是有先后次序的判断出现偏差；此外六大方向与“互联网+”“数字化转型”既有清单存在重叠区，重叠部分若被计入“新增拓展”会造成重复计数。",
+      "falsifier": "若在2026年11月前后，相关部委发布的年度专项行动方案中列出的重点场景明显超出六大方向框架，或明确将“拓展”限定为首次出现的场景类型而非规模化深化，则本回答的方向性框架和优先级判断需要相应修正。"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "",
+          "answer_sha": "e3b0c44298fc1c14",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 1
+          },
+          "stop_reason": "oracle跳转：元数据由已执行 trace 补全（非自然停）",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 11 · & 4 · 线头 3\n\n【锚点】它到底在问：现有政策已列出的“人工智能+”重点方向，能不能直接当作2026年11月的重点拓展场景清单\n\n【候选】\n  [1×1] 已显形的是政策骨架：国务院《关于深入实施\"人工智能+\"行动的意见》把重点摊成六大方向——科学技术、产业发展、消费提质、民生福祉、治理能力、全球合作，这是2026年11月绕不开的底座  属性◈阳展开\n  [1×0] 意见给的是三阶段时间表：2027年智能终端与智能体普及率超70%，2030年超90%，2035年进入智能经济与智能社会。2026年11月夹在2027节点之前，不是任何一个考核年  ⚡& 属性◈阳展开\n  [1×1] 问句里\"重点拓展\"四个字没有权威出处，政策文本用的是\"重点方向\"\"深度融合\"，把\"拓展\"当成政策动词是提问者自带的框架  属性◈阳展开\n  [1×1] 六大方向之下，哪一类具体场景算\"拓展\"，取决于后续部委的年度专项行动方案，而这类方案通常提前一两个月才发，2026年11月的那份现在不存在  属性◈阳展开\n  [1×0] 民生福祉与治理能力这两个方向最容易在地方层面先长出新场景（医疗、教育、政务），因为它们不依赖产业链长周期投入，落地比科技、产业方向快  ⚡& 属性◈阳展开\n  [0×1] 2026年11月这个时点是谁选的，未显形。若来自某份规划的中期评估安排，需要先找出那份文件；若只是随手取的时间，整道题其实在问\"现在能查到什么\"  ⚡& 属性◈阴展开\n  [0×1] \"拓展\"与\"深化\"的边界没定。已有场景从试点铺到规模算不算拓展，还是只有首次出现的场景类型才算，这一点直接决定答案的空间大小，目前无处可依  ⚡& 属性◈阴展开\n  [0×0] 发布主体未显形：是工信部牵头，还是发改委、网信办、数据局各发一摊，决定了\"重点\"是六方向并列还是有先后次序  属性◈阴展开\n  [0×0] 六大方向与国家此前推的\"互联网+\"\"数字化转型\"清单存在重叠区，重叠部分算不算\"+\"行动新增，未显形，容易被当成新场景重复计数  属性◈阴展开\n  [0×0] 提问者可能在为写材料、做招商或立项找依据，这个用途未显形；用途不同，\"重点场景\"该给宽口径还是窄口径的答案就不同  属性◈阴展开\n  [0×0] 2026年11月的实际部署还会受当年算力供给、数据要素政策、行业大模型落地进度影响，这些变量现在不可预判，任何具体清单都只能算推测（此处无据）  属性◈阴展开\n\n【ing 对撞】\n一、两端不在同一本登记簿上。\n1 端手里是六行领域名（科学技术、产业发展、消费提质、民生福祉、治理能力、全球合作），登记的是\"这件事属于哪一块\"；0 端要的是一份能排先后、能指到落地主体的场景表，登记的是\"谁在什么时候做什么\"。同一本簿子上，一行写\"民生福祉\"，另一行得写到\"县域影像辅助诊断铺到多少家\"这种颗粒——后者现在没有任何权威文本写过。所以这不是\"有\"和\"没有\"的对撞，是两种登记对象的对撞。\n\n二、两端各推到极端，都会把自己撑塌。\n1 端推到极端：六行字能吞下任何东西——送药、巡田、写公文，都能归进某一方向。一个什么都能装的清单，区分力是零，拿它排优先级等于没排。\n0 端推到极端：只要当年专项行动方案没发，答案就永远是\"还不存在\"。这句话在任何时点都成立，也就等于不提供信息，把问题本身取消了。\n依据：前者是覆盖面与区分力的结构冲突；后者由 & 里\"拓展与深化边界未定\"和\"时点来源未显形\"两条同时顶着。\n\n三、反转点不在内容，在角色。\n结论：六方向不能当清单用，能当校验字段用；它管的不是\"有哪些场景\"，而是\"某个场景算不算在'人工智能+'名下\"。\n依据：CoP 的机制是拿输入的姓名去比对账户上注册的姓名，返回一致、近似、不一致几种状态之一；即便返回一致，也不保证这笔钱付对了人——它校的是名字那一栏，不是这笔交易本身。六方向就是\"名字那一栏\"：挂不上，就不在这个行动名下；挂上了，也只说明归得进去，不说明该排前面。https://pic.bankofchina.com/bocappd/uk/202410/P020241018554969755327.pdf#1#1#1\n\n四、撞出来的是一副骨架，不是",
+          "answer_sha": "4aa715130871c4a3",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 11,
+            "amps": 4,
+            "threads": 3,
+            "suspensions": 0
+          },
+          "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 0 / 无线头 0 / 停滞 1",
+          "trace_id": "layer-1"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "1",
+          "0"
+        ],
+        "policy": "dialectic",
+        "route_goal": "",
+        "answer": "截至当前可核验的政策文本，2026年11月我国“人工智能+”行动的应用场景拓展，应以国务院《关于深入实施“人工智能+”行动的意见》确立的六大重点方向为基本框架，即：科学技术、产业发展、消费提质、民生福祉、治理能力、全球合作。这六个方向是任何时点讨论“人工智能+”重点场景都绕不开的政策底座。\n\n在此基础上，可作如下分层判断：\n\n第一，六大方向中，民生福祉与治理能力两类场景最可能在地方和部委层面率先形成新的拓展点，主要涉及医疗健康、教育、政务服务、城市治理等，因为这些场景不依赖长周期产业链投入，落地速度快于科学技术和产业发展方向。\n\n第二，产业发展与消费提质方向的拓展，更多体现为智能终端、智能体、行业大模型在制造、商贸、文旅等领域的规模化渗透，其节奏受算力供给、数据要素政策和行业模型成熟度制约。\n\n第三，科学技术与全球合作方向更偏向能力建设和开放合作，短期内以平台、项目、机制形式出现，而非直接面向公众的应用场景。\n\n需要说明的是，六大方向之下具体哪些场景被列为“重点拓展”，取决于相关部委在临近时点发布的年度专项行动方案，此类方案通常提前一至两个月出台，目前尚不存在可核验的2026年11月专属清单。因此，上述回答给出的是方向性框架和优先级判断，而非逐项场景名录。\n\n保留的张力/未判定：“重点拓展”一词并非政策文本原话，政策用的是“重点方向”“深度融合”；提问者自带的“拓展”框架与政策登记口径之间存在错位，且“拓展”与“深化”的边界未定——已有场景从试点走向规模算不算拓展，还是只有首次出现的场景类型才算，这一点直接决定答案的空间大小。\n残余风险：2026年11月的实际部署还会受当年算力供给、数据要素政策、行业大模型落地进度等变量影响，这些变量当前不可预判；同时发布主体尚未显形（工信部、发改委、网信办、数据局各自牵头范围不同），可能导致“重点”是六方向并列还是有先后次序的判断出现偏差；此外六大方向与“互联网+”“数字化转型”既有清单存在重叠区，重叠部分若被计入“新增拓展”会造成重复计数。\n证伪条件：若在2026年11月前后，相关部委发布的年度专项行动方案中列出的重点场景明显超出六大方向框架，或明确将“拓展”限定为首次出现的场景类型而非规模化深化，则本回答的方向性框架和优先级判断需要相应修正。",
+        "answer_sha": "46786003e19c2866",
+        "answer_source": "native_at_stop",
+        "answer_status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "status": "partial_route",
+        "contract": {
+          "schema": "dgtf.route_answer_contract.v1",
+          "user_question": "2026年11月我国人工智能+行动重点拓展哪些应用场景？",
+          "route_policy": "dialectic",
+          "route_start": "descend|ascend",
+          "route_end": "all",
+          "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+          "answer_must_include": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "must_not": [
+            "不得只报告流程已完成",
+            "不得把质量分/门禁当作用户问题已解决",
+            "不得隐藏未判定与残余风险"
+          ],
+          "falsifier_required": true,
+          "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+          "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+        },
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "profile": "direct_answer_with_boundary",
+          "groups": {
+            "直接回答": {
+              "ok": true,
+              "hit": "answer",
+              "keywords": [
+                "非空回答"
+              ]
+            },
+            "边界/不确定性": {
+              "ok": true,
+              "hit": "boundary",
+              "keywords": [
+                "边界",
+                "不确定",
+                "例外",
+                "风险",
+                "证伪",
+                "局限"
+              ]
+            }
+          },
+          "coverage": 1.0,
+          "missing": [],
+          "checked_chars": 957,
+          "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+        },
+        "completed_at": "2026-11-16T08:43:55",
+        "trace_id": "route"
+      },
+      "convergence_answer": {
+        "answer": "截至当前可核验的政策文本，2026年11月我国“人工智能+”行动的应用场景拓展，应以国务院《关于深入实施“人工智能+”行动的意见》确立的六大重点方向为基本框架，即：科学技术、产业发展、消费提质、民生福祉、治理能力、全球合作。这六个方向是任何时点讨论“人工智能+”重点场景都绕不开的政策底座。\n\n在此基础上，可作如下分层判断：\n\n第一，六大方向中，民生福祉与治理能力两类场景最可能在地方和部委层面率先形成新的拓展点，主要涉及医疗健康、教育、政务服务、城市治理等，因为这些场景不依赖长周期产业链投入，落地速度快于科学技术和产业发展方向。\n\n第二，产业发展与消费提质方向的拓展，更多体现为智能终端、智能体、行业大模型在制造、商贸、文旅等领域的规模化渗透，其节奏受算力供给、数据要素政策和行业模型成熟度制约。\n\n第三，科学技术与全球合作方向更偏向能力建设和开放合作，短期内以平台、项目、机制形式出现，而非直接面向公众的应用场景。\n\n需要说明的是，六大方向之下具体哪些场景被列为“重点拓展”，取决于相关部委在临近时点发布的年度专项行动方案，此类方案通常提前一至两个月出台，目前尚不存在可核验的2026年11月专属清单。因此，上述回答给出的是方向性框架和优先级判断，而非逐项场景名录。\n\n保留的张力/未判定：“重点拓展”一词并非政策文本原话，政策用的是“重点方向”“深度融合”；提问者自带的“拓展”框架与政策登记口径之间存在错位，且“拓展”与“深化”的边界未定——已有场景从试点走向规模算不算拓展，还是只有首次出现的场景类型才算，这一点直接决定答案的空间大小。\n残余风险：2026年11月的实际部署还会受当年算力供给、数据要素政策、行业大模型落地进度等变量影响，这些变量当前不可预判；同时发布主体尚未显形（工信部、发改委、网信办、数据局各自牵头范围不同），可能导致“重点”是六方向并列还是有先后次序的判断出现偏差；此外六大方向与“互联网+”“数字化转型”既有清单存在重叠区，重叠部分若被计入“新增拓展”会造成重复计数。\n证伪条件：若在2026年11月前后，相关部委发布的年度专项行动方案中列出的重点场景明显超出六大方向框架，或明确将“拓展”限定为首次出现的场景类型而非规模化深化，则本回答的方向性框架和优先级判断需要相应修正。",
+        "answer_sha": "46786003e19c2866",
+        "answer_source": "native_at_stop",
+        "status": "converged",
+        "solve_stop": false,
+        "converge_stop": true,
+        "thesis_converged": true,
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "reason": "命题收敛且回答契约完整",
+        "completed_at": "2026-11-16T08:43:55",
+        "trace_id": "convergence"
+      },
+      "stop_answer": {
+        "answer": "截至当前可核验的政策文本，2026年11月我国“人工智能+”行动的应用场景拓展，应以国务院《关于深入实施“人工智能+”行动的意见》确立的六大重点方向为基本框架，即：科学技术、产业发展、消费提质、民生福祉、治理能力、全球合作。这六个方向是任何时点讨论“人工智能+”重点场景都绕不开的政策底座。\n\n在此基础上，可作如下分层判断：\n\n第一，六大方向中，民生福祉与治理能力两类场景最可能在地方和部委层面率先形成新的拓展点，主要涉及医疗健康、教育、政务服务、城市治理等，因为这些场景不依赖长周期产业链投入，落地速度快于科学技术和产业发展方向。\n\n第二，产业发展与消费提质方向的拓展，更多体现为智能终端、智能体、行业大模型在制造、商贸、文旅等领域的规模化渗透，其节奏受算力供给、数据要素政策和行业模型成熟度制约。\n\n第三，科学技术与全球合作方向更偏向能力建设和开放合作，短期内以平台、项目、机制形式出现，而非直接面向公众的应用场景。\n\n需要说明的是，六大方向之下具体哪些场景被列为“重点拓展”，取决于相关部委在临近时点发布的年度专项行动方案，此类方案通常提前一至两个月出台，目前尚不存在可核验的2026年11月专属清单。因此，上述回答给出的是方向性框架和优先级判断，而非逐项场景名录。\n\n保留的张力/未判定：“重点拓展”一词并非政策文本原话，政策用的是“重点方向”“深度融合”；提问者自带的“拓展”框架与政策登记口径之间存在错位，且“拓展”与“深化”的边界未定——已有场景从试点走向规模算不算拓展，还是只有首次出现的场景类型才算，这一点直接决定答案的空间大小。\n残余风险：2026年11月的实际部署还会受当年算力供给、数据要素政策、行业大模型落地进度等变量影响，这些变量当前不可预判；同时发布主体尚未显形（工信部、发改委、网信办、数据局各自牵头范围不同），可能导致“重点”是六方向并列还是有先后次序的判断出现偏差；此外六大方向与“互联网+”“数字化转型”既有清单存在重叠区，重叠部分若被计入“新增拓展”会造成重复计数。\n证伪条件：若在2026年11月前后，相关部委发布的年度专项行动方案中列出的重点场景明显超出六大方向框架，或明确将“拓展”限定为首次出现的场景类型而非规模化深化，则本回答的方向性框架和优先级判断需要相应修正。",
+        "answer_sha": "46786003e19c2866",
+        "answer_source": "native_at_stop",
+        "status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "paused": false,
+        "budget_hit": true,
+        "trace_id": "stop"
+      },
+      "final": {
+        "answer": "截至当前可核验的政策文本，2026年11月我国“人工智能+”行动的应用场景拓展，应以国务院《关于深入实施“人工智能+”行动的意见》确立的六大重点方向为基本框架，即：科学技术、产业发展、消费提质、民生福祉、治理能力、全球合作。这六个方向是任何时点讨论“人工智能+”重点场景都绕不开的政策底座。\n\n在此基础上，可作如下分层判断：\n\n第一，六大方向中，民生福祉与治理能力两类场景最可能在地方和部委层面率先形成新的拓展点，主要涉及医疗健康、教育、政务服务、城市治理等，因为这些场景不依赖长周期产业链投入，落地速度快于科学技术和产业发展方向。\n\n第二，产业发展与消费提质方向的拓展，更多体现为智能终端、智能体、行业大模型在制造、商贸、文旅等领域的规模化渗透，其节奏受算力供给、数据要素政策和行业模型成熟度制约。\n\n第三，科学技术与全球合作方向更偏向能力建设和开放合作，短期内以平台、项目、机制形式出现，而非直接面向公众的应用场景。\n\n需要说明的是，六大方向之下具体哪些场景被列为“重点拓展”，取决于相关部委在临近时点发布的年度专项行动方案，此类方案通常提前一至两个月出台，目前尚不存在可核验的2026年11月专属清单。因此，上述回答给出的是方向性框架和优先级判断，而非逐项场景名录。\n\n保留的张力/未判定：“重点拓展”一词并非政策文本原话，政策用的是“重点方向”“深度融合”；提问者自带的“拓展”框架与政策登记口径之间存在错位，且“拓展”与“深化”的边界未定——已有场景从试点走向规模算不算拓展，还是只有首次出现的场景类型才算，这一点直接决定答案的空间大小。\n残余风险：2026年11月的实际部署还会受当年算力供给、数据要素政策、行业大模型落地进度等变量影响，这些变量当前不可预判；同时发布主体尚未显形（工信部、发改委、网信办、数据局各自牵头范围不同），可能导致“重点”是六方向并列还是有先后次序的判断出现偏差；此外六大方向与“互联网+”“数字化转型”既有清单存在重叠区，重叠部分若被计入“新增拓展”会造成重复计数。\n证伪条件：若在2026年11月前后，相关部委发布的年度专项行动方案中列出的重点场景明显超出六大方向框架，或明确将“拓展”限定为首次出现的场景类型而非规模化深化，则本回答的方向性框架和优先级判断需要相应修正。",
+        "answer_sha": "46786003e19c2866",
+        "answer_source": "native_at_stop",
+        "answer_status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": "1",
+          "action": "run",
+          "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+          "at": "2026-11-16T08:43:55",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 2,
+          "layer": "1",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-16T08:43:55",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T08:43:55",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 4,
+          "layer": "1",
+          "action": "early_solve_check",
+          "why": "not_solved_yet",
+          "at": "2026-11-16T08:43:55",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 5,
+          "layer": "1",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T08:43:55",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 6,
+          "layer": "0",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T08:43:55",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 7,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-16T08:43:55",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 8,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-16T08:43:55",
+          "answer_sha": "e3b0c44298fc1c14",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 1
+          }
+        },
+        {
+          "seq": 9,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-16T08:43:55",
+          "answer_sha": "4aa715130871c4a3",
+          "counts": {
+            "candidates": 11,
+            "amps": 4,
+            "threads": 3,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 10,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-16T08:43:55",
+          "route": [
+            "1",
+            "0"
+          ],
+          "answer_sha": "46786003e19c2866"
+        },
+        {
+          "seq": 11,
+          "layer": null,
+          "action": "convergence_answer",
+          "why": "命题收敛且回答契约完整",
+          "at": "2026-11-16T08:43:55",
+          "status": "converged",
+          "answer_sha": "46786003e19c2866"
+        },
+        {
+          "seq": 12,
+          "layer": null,
+          "action": "stop_answer",
+          "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+          "at": "2026-11-16T08:43:55",
+          "source": "native_at_stop",
+          "answer_sha": "46786003e19c2866"
+        }
+      ],
+      "trace_n": 12,
+      "route": [
+        "1",
+        "0"
+      ],
+      "built_at": "2026-11-16T08:43:55"
+    },
+    "route": [
+      "1",
+      "0"
+    ],
+    "solve_decision": {
+      "schema": "dgtf.solve_decision.v1",
+      "stop": true,
+      "solve_stop": false,
+      "converge_stop": true,
+      "paused": false,
+      "p6_no_ckpt_checkpoint": false,
+      "budget_hit": true,
+      "action": "stop",
+      "checkpoint_only": false,
+      "route_end_reached": false,
+      "answer_contract_coverage": 1.0,
+      "thesis_converged": true,
+      "has_answer": true,
+      "reason": "命题收敛且回答契约完整",
+      "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+    },
+    "items": [],
+    "reviewer": "aL",
+    "label": "partial",
+    "comment": "",
+    "signed_at": "2026-11-16T23:20:09",
+    "artifact_trace": {
+      "schema": "dgtf.artifact_trace.v1",
+      "run_id": "run_20261116_084102_18088_43df5ea0",
+      "md": "run_20261116_084102_18088_43df5ea0_2026年11月我国人工智能行动重点拓.md",
+      "md_sha256": "20e33e3c7ebf89043bd7af2ad332e09c0d66db601c7efc7db14151f5e29a831d",
+      "packed": "run_20261116_084102_18088_43df5ea0_2026年11月我国人工智能行动重点拓.packed.json",
+      "packed_sha256": "4e88668f2a24ce6779a63d15651127eef95b73cbebdb02a63a3a52400f7773df",
+      "git_sha": "ee0e047b",
+      "engine_version": "V2.4.1"
+    },
+    "final_acceptance_packet_sha": "",
+    "final_acceptance_status": "",
+    "human_quality": "human_partial",
+    "human_ready": false,
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "fb0a187f6bd977454d0bba91dea6fa0be74f3de12e91324b1b1531e333c94a80",
+    "record_hash": "07b29b6a59d0b733fc0273bf2df463043794aa5592b15807213da7b206beb0ef",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "07b29b6a59d0b733fc0273bf2df463043794aa5592b15807213da7b206beb0ef",
+      "timestamp_utc": "2026-11-16T15:20:14+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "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"
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "mctxinmzOkhOelgctjHVzzvHhw84EZhI/7+94L8EMCrgLx3fIBhWg9M9vJ7EqbAS4m0LxTVJbXuSPe8bItTyCg=="
+    }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "run_20261116_084102_18088_43df5ea0",
+    "answer_sha": "e62cadbc6eb86239",
+    "answer_excerpt": "截至当前可核验的政策文本，2026年11月我国“人工智能+”行动的应用场景拓展，应以国务院《关于深入实施“人工智能+”行动的意见》确立的六大重点方向为基本框架，即：科学技术、产业发展、消费提质、民生福祉、治理能力、全球合作。这六个方向是任何时点讨论“人工智能+”重点场景都绕不开的政策底座。\n\n在此基础上，可作如下分层判断：\n\n第一，六大方向中，民生福祉与治理能力两类场景最可能在地方和部委层面率先形成新的拓展点，主要涉及医疗健康、教育、政务服务、城市治理等，因为这些场景不依赖长周期产业链投入，落地速度快于科学技术和产业发展方向。\n\n第二，产业发展与消费提质方向的拓展，更多体现为智能终端、智能体、行业大模型在制造、商贸、文旅等领域的规模化渗透，其节奏受算力供给、数据要素政策和行业模型成熟度制约。\n\n第三，科学技术与全球合作方向更偏向能力建设和开放合作，短期内以平台、项目、机制形式出现，而非直接面向公众的应用场景。\n\n需要说明的是，六大方向之下具体哪些场景被列为“重点拓展”，取决于相关部委在临近时点发布的年度专项行动方案，此类方案通常提前一至两个月出台，目前尚不存在可核验的2026年11月专属清单。因此，上述回答给出的是方向性框架和优先级判断，而非逐项场景名录。\n\n保留的张力/未判定：“重点拓展”一词并非政策文本原话，政策用的是“重点方向”“深度融合”；提问者自带的“拓展”框架与政策登记口径之间存在错位，且“拓展”与“深化”的边界未定——已有场景从试点走向规模算不算拓展，还是只有首次出现的场景类型才算，这一点直接决定答案的空间大小。\n残余风险：2026年11月的实际部署还会受当年算力供给、数据要素政策、行业大模型落地进度等变量影响，这些变量当前不可预判；同时发布主体尚未显形（工信部、发改委、网信办、数据局各自牵头范围不同），可能导致“重点”是六方向并列还是有先后次序的判断出现偏差",
+    "answer_summary": {
+      "question_type": "fact",
+      "answer": "截至当前可核验的政策文本，2026年11月我国“人工智能+”行动的应用场景拓展，应以国务院《关于深入实施“人工智能+”行动的意见》确立的六大重点方向为基本框架，即：科学技术、产业发展、消费提质、民生福祉、治理能力、全球合作。这六个方向是任何时点讨论“人工智能+”重点场景都绕不开的政策底座。\n\n在此基础上，可作如下分层判断：\n\n第一，六大方向中，民生福祉与治理能力两类场景最可能在地方和部委层面率先形成新的拓展点，主要涉及医疗健康、教育、政务服务、城市治理等，因为这些场景不依赖长周期产业链投入，落地速度快于科学技术和产业发展方向。\n\n第二，产业发展与消费提质方向的拓展，更多体现为智能终端、智能体、行业大模型在制造、商贸、文旅等领域的规模化渗透，其节奏受算力供给、数据要素政策和行业模型成熟度制约。\n\n第三，科学技术与全球合作方向更偏向能力建设和开放合作，短期内以平台、项目、机制形式出现，而非直接面向公众的应用场景。\n\n需要说明的是，六大方向之下具体哪些场景被列为“重点拓展”，取决于相关部委在临近时点发布的年度专项行动方案，此类方案通常提前一至两个月出台，目前尚不存在可核验的2026年11月专属清单。因此，上述回答给出的是方向性框架和优先级判断，而非逐项场景名录。\n\n保留的张力/未判定：“重点拓展”一词并非政策文本原话，政策用的是“重点方向”“深度融合”；提问者自带的“拓展”框架与政策登记口径之间存在错位，且“拓展”与“深化”的边界未定——已有场景从试点走向规模算不算拓展，还是只有首次出现的场景类型才算，这一点直接决定答案的空间大小。\n残余风险：2026年11月的实际部署还会受当年算力供给、数据要素政策、行业大模型落地进度等变量影响，这些变量当前不可预判；同时发布主体尚未显形（工信部、发改委、网信办、数据局各自牵头范围不同），可能导致“重点”是六方向并列还是有先后次序的判断出现偏差；此外六大方向与“互联网+”“数字化转型”既有清单存在重叠区，重叠部分若被计入“新增拓展”会造成重复计数。\n证伪条件：若在2026年11月前后，相关部委发布的年度专项行动方案中列出的重点场景明显超出六大方向框架，或明确将“拓展”限定为首次出现的场景类型而非规模化深化，则本回答的方向性框架和优先级判断需要相应修正。",
+      "evidence_ids": [],
+      "official_evidence_ids": [],
+      "gaps": [],
+      "consistency": {
+        "status": "not_comp",
+        "retrieval_dates": [],
+        "reasoning_dates": []
+      },
+      "answer_ready": false,
+      "raw_answer_ready": true,
+      "process_ready": false,
+      "answer_quality": "unverified",
+      "stop_reason": "",
+      "depth": {
+        "structured_chars": 246,
+        "citations": 6,
+        "layers": 4,
+        "layers_standard": 1,
+        "claims": 4,
+        "claim_gaps": []
+      },
+      "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "verification": {
+        "answer_correctness_verified": false,
+        "process_contract_verified": false,
+        "choice_contract_verified": false,
+        "evidence_basis": "none",
+        "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+      },
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_contract": {
+        "tension": "“重点拓展”一词并非政策文本原话，政策用的是“重点方向”“深度融合”；提问者自带的“拓展”框架与政策登记口径之间存在错位，且“拓展”与“深化”的边界未定——已有场景从试点走向规模算不算拓展，还是只有首次出现的场景类型才算，这一点直接决定答案的空间大小。",
+        "residual_risk": "2026年11月的实际部署还会受当年算力供给、数据要素政策、行业大模型落地进度等变量影响，这些变量当前不可预判；同时发布主体尚未显形（工信部、发改委、网信办、数据局各自牵头范围不同），可能导致“重点”是六方向并列还是有先后次序的判断出现偏差；此外六大方向与“互联网+”“数字化转型”既有清单存在重叠区，重叠部分若被计入“新增拓展”会造成重复计数。",
+        "falsifier": "若在2026年11月前后，相关部委发布的年度专项行动方案中列出的重点场景明显超出六大方向框架，或明确将“拓展”限定为首次出现的场景类型而非规模化深化，则本回答的方向性框架和优先级判断需要相应修正。"
+      },
+      "answer_generated_at": "2026-11-16T08:43:32"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "“重点拓展”一词并非政策文本原话，政策用的是“重点方向”“深度融合”；提问者自带的“拓展”框架与政策登记口径之间存在错位，且“拓展”与“深化”的边界未定——已有场景从试点走向规模算不算拓展，还是只有首次出现的场景类型才算，这一点直接决定答案的空间大小。",
+      "residual_risk": "2026年11月的实际部署还会受当年算力供给、数据要素政策、行业大模型落地进度等变量影响，这些变量当前不可预判；同时发布主体尚未显形（工信部、发改委、网信办、数据局各自牵头范围不同），可能导致“重点”是六方向并列还是有先后次序的判断出现偏差；此外六大方向与“互联网+”“数字化转型”既有清单存在重叠区，重叠部分若被计入“新增拓展”会造成重复计数。",
+      "falsifier": "若在2026年11月前后，相关部委发布的年度专项行动方案中列出的重点场景明显超出六大方向框架，或明确将“拓展”限定为首次出现的场景类型而非规模化深化，则本回答的方向性框架和优先级判断需要相应修正。"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "",
+          "answer_sha": "e3b0c44298fc1c14",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 1
+          },
+          "stop_reason": "oracle跳转：元数据由已执行 trace 补全（非自然停）",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 11 · & 4 · 线头 3\n\n【锚点】它到底在问：现有政策已列出的“人工智能+”重点方向，能不能直接当作2026年11月的重点拓展场景清单\n\n【候选】\n  [1×1] 已显形的是政策骨架：国务院《关于深入实施\"人工智能+\"行动的意见》把重点摊成六大方向——科学技术、产业发展、消费提质、民生福祉、治理能力、全球合作，这是2026年11月绕不开的底座  属性◈阳展开\n  [1×0] 意见给的是三阶段时间表：2027年智能终端与智能体普及率超70%，2030年超90%，2035年进入智能经济与智能社会。2026年11月夹在2027节点之前，不是任何一个考核年  ⚡& 属性◈阳展开\n  [1×1] 问句里\"重点拓展\"四个字没有权威出处，政策文本用的是\"重点方向\"\"深度融合\"，把\"拓展\"当成政策动词是提问者自带的框架  属性◈阳展开\n  [1×1] 六大方向之下，哪一类具体场景算\"拓展\"，取决于后续部委的年度专项行动方案，而这类方案通常提前一两个月才发，2026年11月的那份现在不存在  属性◈阳展开\n  [1×0] 民生福祉与治理能力这两个方向最容易在地方层面先长出新场景（医疗、教育、政务），因为它们不依赖产业链长周期投入，落地比科技、产业方向快  ⚡& 属性◈阳展开\n  [0×1] 2026年11月这个时点是谁选的，未显形。若来自某份规划的中期评估安排，需要先找出那份文件；若只是随手取的时间，整道题其实在问\"现在能查到什么\"  ⚡& 属性◈阴展开\n  [0×1] \"拓展\"与\"深化\"的边界没定。已有场景从试点铺到规模算不算拓展，还是只有首次出现的场景类型才算，这一点直接决定答案的空间大小，目前无处可依  ⚡& 属性◈阴展开\n  [0×0] 发布主体未显形：是工信部牵头，还是发改委、网信办、数据局各发一摊，决定了\"重点\"是六方向并列还是有先后次序  属性◈阴展开\n  [0×0] 六大方向与国家此前推的\"互联网+\"\"数字化转型\"清单存在重叠区，重叠部分算不算\"+\"行动新增，未显形，容易被当成新场景重复计数  属性◈阴展开\n  [0×0] 提问者可能在为写材料、做招商或立项找依据，这个用途未显形；用途不同，\"重点场景\"该给宽口径还是窄口径的答案就不同  属性◈阴展开\n  [0×0] 2026年11月的实际部署还会受当年算力供给、数据要素政策、行业大模型落地进度影响，这些变量现在不可预判，任何具体清单都只能算推测（此处无据）  属性◈阴展开\n\n【ing 对撞】\n一、两端不在同一本登记簿上。\n1 端手里是六行领域名（科学技术、产业发展、消费提质、民生福祉、治理能力、全球合作），登记的是\"这件事属于哪一块\"；0 端要的是一份能排先后、能指到落地主体的场景表，登记的是\"谁在什么时候做什么\"。同一本簿子上，一行写\"民生福祉\"，另一行得写到\"县域影像辅助诊断铺到多少家\"这种颗粒——后者现在没有任何权威文本写过。所以这不是\"有\"和\"没有\"的对撞，是两种登记对象的对撞。\n\n二、两端各推到极端，都会把自己撑塌。\n1 端推到极端：六行字能吞下任何东西——送药、巡田、写公文，都能归进某一方向。一个什么都能装的清单，区分力是零，拿它排优先级等于没排。\n0 端推到极端：只要当年专项行动方案没发，答案就永远是\"还不存在\"。这句话在任何时点都成立，也就等于不提供信息，把问题本身取消了。\n依据：前者是覆盖面与区分力的结构冲突；后者由 & 里\"拓展与深化边界未定\"和\"时点来源未显形\"两条同时顶着。\n\n三、反转点不在内容，在角色。\n结论：六方向不能当清单用，能当校验字段用；它管的不是\"有哪些场景\"，而是\"某个场景算不算在'人工智能+'名下\"。\n依据：CoP 的机制是拿输入的姓名去比对账户上注册的姓名，返回一致、近似、不一致几种状态之一；即便返回一致，也不保证这笔钱付对了人——它校的是名字那一栏，不是这笔交易本身。六方向就是\"名字那一栏\"：挂不上，就不在这个行动名下；挂上了，也只说明归得进去，不说明该排前面。https://pic.bankofchina.com/bocappd/uk/202410/P020241018554969755327.pdf#1#1#1\n\n四、撞出来的是一副骨架，不是",
+          "answer_sha": "4aa715130871c4a3",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 11,
+            "amps": 4,
+            "threads": 3,
+            "suspensions": 0
+          },
+          "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 0 / 无线头 0 / 停滞 1",
+          "trace_id": "layer-1"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "1",
+          "0"
+        ],
+        "policy": "dialectic",
+        "route_goal": "",
+        "answer": "截至当前可核验的政策文本，2026年11月我国“人工智能+”行动的应用场景拓展，应以国务院《关于深入实施“人工智能+”行动的意见》确立的六大重点方向为基本框架，即：科学技术、产业发展、消费提质、民生福祉、治理能力、全球合作。这六个方向是任何时点讨论“人工智能+”重点场景都绕不开的政策底座。\n\n在此基础上，可作如下分层判断：\n\n第一，六大方向中，民生福祉与治理能力两类场景最可能在地方和部委层面率先形成新的拓展点，主要涉及医疗健康、教育、政务服务、城市治理等，因为这些场景不依赖长周期产业链投入，落地速度快于科学技术和产业发展方向。\n\n第二，产业发展与消费提质方向的拓展，更多体现为智能终端、智能体、行业大模型在制造、商贸、文旅等领域的规模化渗透，其节奏受算力供给、数据要素政策和行业模型成熟度制约。\n\n第三，科学技术与全球合作方向更偏向能力建设和开放合作，短期内以平台、项目、机制形式出现，而非直接面向公众的应用场景。\n\n需要说明的是，六大方向之下具体哪些场景被列为“重点拓展”，取决于相关部委在临近时点发布的年度专项行动方案，此类方案通常提前一至两个月出台，目前尚不存在可核验的2026年11月专属清单。因此，上述回答给出的是方向性框架和优先级判断，而非逐项场景名录。\n\n保留的张力/未判定：“重点拓展”一词并非政策文本原话，政策用的是“重点方向”“深度融合”；提问者自带的“拓展”框架与政策登记口径之间存在错位，且“拓展”与“深化”的边界未定——已有场景从试点走向规模算不算拓展，还是只有首次出现的场景类型才算，这一点直接决定答案的空间大小。\n残余风险：2026年11月的实际部署还会受当年算力供给、数据要素政策、行业大模型落地进度等变量影响，这些变量当前不可预判；同时发布主体尚未显形（工信部、发改委、网信办、数据局各自牵头范围不同），可能导致“重点”是六方向并列还是有先后次序的判断出现偏差；此外六大方向与“互联网+”“数字化转型”既有清单存在重叠区，重叠部分若被计入“新增拓展”会造成重复计数。\n证伪条件：若在2026年11月前后，相关部委发布的年度专项行动方案中列出的重点场景明显超出六大方向框架，或明确将“拓展”限定为首次出现的场景类型而非规模化深化，则本回答的方向性框架和优先级判断需要相应修正。",
+        "answer_sha": "46786003e19c2866",
+        "answer_source": "native_at_stop",
+        "answer_status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "status": "partial_route",
+        "contract": {
+          "schema": "dgtf.route_answer_contract.v1",
+          "user_question": "2026年11月我国人工智能+行动重点拓展哪些应用场景？",
+          "route_policy": "dialectic",
+          "route_start": "descend|ascend",
+          "route_end": "all",
+          "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+          "answer_must_include": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "must_not": [
+            "不得只报告流程已完成",
+            "不得把质量分/门禁当作用户问题已解决",
+            "不得隐藏未判定与残余风险"
+          ],
+          "falsifier_required": true,
+          "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+          "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+        },
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "profile": "direct_answer_with_boundary",
+          "groups": {
+            "直接回答": {
+              "ok": true,
+              "hit": "answer",
+              "keywords": [
+                "非空回答"
+              ]
+            },
+            "边界/不确定性": {
+              "ok": true,
+              "hit": "boundary",
+              "keywords": [
+                "边界",
+                "不确定",
+                "例外",
+                "风险",
+                "证伪",
+                "局限"
+              ]
+            }
+          },
+          "coverage": 1.0,
+          "missing": [],
+          "checked_chars": 957,
+          "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+        },
+        "completed_at": "2026-11-16T08:43:55",
+        "trace_id": "route"
+      },
+      "convergence_answer": {
+        "answer": "截至当前可核验的政策文本，2026年11月我国“人工智能+”行动的应用场景拓展，应以国务院《关于深入实施“人工智能+”行动的意见》确立的六大重点方向为基本框架，即：科学技术、产业发展、消费提质、民生福祉、治理能力、全球合作。这六个方向是任何时点讨论“人工智能+”重点场景都绕不开的政策底座。\n\n在此基础上，可作如下分层判断：\n\n第一，六大方向中，民生福祉与治理能力两类场景最可能在地方和部委层面率先形成新的拓展点，主要涉及医疗健康、教育、政务服务、城市治理等，因为这些场景不依赖长周期产业链投入，落地速度快于科学技术和产业发展方向。\n\n第二，产业发展与消费提质方向的拓展，更多体现为智能终端、智能体、行业大模型在制造、商贸、文旅等领域的规模化渗透，其节奏受算力供给、数据要素政策和行业模型成熟度制约。\n\n第三，科学技术与全球合作方向更偏向能力建设和开放合作，短期内以平台、项目、机制形式出现，而非直接面向公众的应用场景。\n\n需要说明的是，六大方向之下具体哪些场景被列为“重点拓展”，取决于相关部委在临近时点发布的年度专项行动方案，此类方案通常提前一至两个月出台，目前尚不存在可核验的2026年11月专属清单。因此，上述回答给出的是方向性框架和优先级判断，而非逐项场景名录。\n\n保留的张力/未判定：“重点拓展”一词并非政策文本原话，政策用的是“重点方向”“深度融合”；提问者自带的“拓展”框架与政策登记口径之间存在错位，且“拓展”与“深化”的边界未定——已有场景从试点走向规模算不算拓展，还是只有首次出现的场景类型才算，这一点直接决定答案的空间大小。\n残余风险：2026年11月的实际部署还会受当年算力供给、数据要素政策、行业大模型落地进度等变量影响，这些变量当前不可预判；同时发布主体尚未显形（工信部、发改委、网信办、数据局各自牵头范围不同），可能导致“重点”是六方向并列还是有先后次序的判断出现偏差；此外六大方向与“互联网+”“数字化转型”既有清单存在重叠区，重叠部分若被计入“新增拓展”会造成重复计数。\n证伪条件：若在2026年11月前后，相关部委发布的年度专项行动方案中列出的重点场景明显超出六大方向框架，或明确将“拓展”限定为首次出现的场景类型而非规模化深化，则本回答的方向性框架和优先级判断需要相应修正。",
+        "answer_sha": "46786003e19c2866",
+        "answer_source": "native_at_stop",
+        "status": "converged",
+        "solve_stop": false,
+        "converge_stop": true,
+        "thesis_converged": true,
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "reason": "命题收敛且回答契约完整",
+        "completed_at": "2026-11-16T08:43:55",
+        "trace_id": "convergence"
+      },
+      "stop_answer": {
+        "answer": "截至当前可核验的政策文本，2026年11月我国“人工智能+”行动的应用场景拓展，应以国务院《关于深入实施“人工智能+”行动的意见》确立的六大重点方向为基本框架，即：科学技术、产业发展、消费提质、民生福祉、治理能力、全球合作。这六个方向是任何时点讨论“人工智能+”重点场景都绕不开的政策底座。\n\n在此基础上，可作如下分层判断：\n\n第一，六大方向中，民生福祉与治理能力两类场景最可能在地方和部委层面率先形成新的拓展点，主要涉及医疗健康、教育、政务服务、城市治理等，因为这些场景不依赖长周期产业链投入，落地速度快于科学技术和产业发展方向。\n\n第二，产业发展与消费提质方向的拓展，更多体现为智能终端、智能体、行业大模型在制造、商贸、文旅等领域的规模化渗透，其节奏受算力供给、数据要素政策和行业模型成熟度制约。\n\n第三，科学技术与全球合作方向更偏向能力建设和开放合作，短期内以平台、项目、机制形式出现，而非直接面向公众的应用场景。\n\n需要说明的是，六大方向之下具体哪些场景被列为“重点拓展”，取决于相关部委在临近时点发布的年度专项行动方案，此类方案通常提前一至两个月出台，目前尚不存在可核验的2026年11月专属清单。因此，上述回答给出的是方向性框架和优先级判断，而非逐项场景名录。\n\n保留的张力/未判定：“重点拓展”一词并非政策文本原话，政策用的是“重点方向”“深度融合”；提问者自带的“拓展”框架与政策登记口径之间存在错位，且“拓展”与“深化”的边界未定——已有场景从试点走向规模算不算拓展，还是只有首次出现的场景类型才算，这一点直接决定答案的空间大小。\n残余风险：2026年11月的实际部署还会受当年算力供给、数据要素政策、行业大模型落地进度等变量影响，这些变量当前不可预判；同时发布主体尚未显形（工信部、发改委、网信办、数据局各自牵头范围不同），可能导致“重点”是六方向并列还是有先后次序的判断出现偏差；此外六大方向与“互联网+”“数字化转型”既有清单存在重叠区，重叠部分若被计入“新增拓展”会造成重复计数。\n证伪条件：若在2026年11月前后，相关部委发布的年度专项行动方案中列出的重点场景明显超出六大方向框架，或明确将“拓展”限定为首次出现的场景类型而非规模化深化，则本回答的方向性框架和优先级判断需要相应修正。",
+        "answer_sha": "46786003e19c2866",
+        "answer_source": "native_at_stop",
+        "status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "paused": false,
+        "budget_hit": true,
+        "trace_id": "stop"
+      },
+      "final": {
+        "answer": "截至当前可核验的政策文本，2026年11月我国“人工智能+”行动的应用场景拓展，应以国务院《关于深入实施“人工智能+”行动的意见》确立的六大重点方向为基本框架，即：科学技术、产业发展、消费提质、民生福祉、治理能力、全球合作。这六个方向是任何时点讨论“人工智能+”重点场景都绕不开的政策底座。\n\n在此基础上，可作如下分层判断：\n\n第一，六大方向中，民生福祉与治理能力两类场景最可能在地方和部委层面率先形成新的拓展点，主要涉及医疗健康、教育、政务服务、城市治理等，因为这些场景不依赖长周期产业链投入，落地速度快于科学技术和产业发展方向。\n\n第二，产业发展与消费提质方向的拓展，更多体现为智能终端、智能体、行业大模型在制造、商贸、文旅等领域的规模化渗透，其节奏受算力供给、数据要素政策和行业模型成熟度制约。\n\n第三，科学技术与全球合作方向更偏向能力建设和开放合作，短期内以平台、项目、机制形式出现，而非直接面向公众的应用场景。\n\n需要说明的是，六大方向之下具体哪些场景被列为“重点拓展”，取决于相关部委在临近时点发布的年度专项行动方案，此类方案通常提前一至两个月出台，目前尚不存在可核验的2026年11月专属清单。因此，上述回答给出的是方向性框架和优先级判断，而非逐项场景名录。\n\n保留的张力/未判定：“重点拓展”一词并非政策文本原话，政策用的是“重点方向”“深度融合”；提问者自带的“拓展”框架与政策登记口径之间存在错位，且“拓展”与“深化”的边界未定——已有场景从试点走向规模算不算拓展，还是只有首次出现的场景类型才算，这一点直接决定答案的空间大小。\n残余风险：2026年11月的实际部署还会受当年算力供给、数据要素政策、行业大模型落地进度等变量影响，这些变量当前不可预判；同时发布主体尚未显形（工信部、发改委、网信办、数据局各自牵头范围不同），可能导致“重点”是六方向并列还是有先后次序的判断出现偏差；此外六大方向与“互联网+”“数字化转型”既有清单存在重叠区，重叠部分若被计入“新增拓展”会造成重复计数。\n证伪条件：若在2026年11月前后，相关部委发布的年度专项行动方案中列出的重点场景明显超出六大方向框架，或明确将“拓展”限定为首次出现的场景类型而非规模化深化，则本回答的方向性框架和优先级判断需要相应修正。",
+        "answer_sha": "46786003e19c2866",
+        "answer_source": "native_at_stop",
+        "answer_status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": "1",
+          "action": "run",
+          "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+          "at": "2026-11-16T08:43:55",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 2,
+          "layer": "1",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-16T08:43:55",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T08:43:55",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 4,
+          "layer": "1",
+          "action": "early_solve_check",
+          "why": "not_solved_yet",
+          "at": "2026-11-16T08:43:55",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 5,
+          "layer": "1",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T08:43:55",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 6,
+          "layer": "0",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T08:43:55",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 7,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-16T08:43:55",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 8,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-16T08:43:55",
+          "answer_sha": "e3b0c44298fc1c14",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 1
+          }
+        },
+        {
+          "seq": 9,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-16T08:43:55",
+          "answer_sha": "4aa715130871c4a3",
+          "counts": {
+            "candidates": 11,
+            "amps": 4,
+            "threads": 3,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 10,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-16T08:43:55",
+          "route": [
+            "1",
+            "0"
+          ],
+          "answer_sha": "46786003e19c2866"
+        },
+        {
+          "seq": 11,
+          "layer": null,
+          "action": "convergence_answer",
+          "why": "命题收敛且回答契约完整",
+          "at": "2026-11-16T08:43:55",
+          "status": "converged",
+          "answer_sha": "46786003e19c2866"
+        },
+        {
+          "seq": 12,
+          "layer": null,
+          "action": "stop_answer",
+          "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+          "at": "2026-11-16T08:43:55",
+          "source": "native_at_stop",
+          "answer_sha": "46786003e19c2866"
+        }
+      ],
+      "trace_n": 12,
+      "route": [
+        "1",
+        "0"
+      ],
+      "built_at": "2026-11-16T08:43:55"
+    },
+    "route": [
+      "1",
+      "0"
+    ],
+    "solve_decision": {
+      "schema": "dgtf.solve_decision.v1",
+      "stop": true,
+      "solve_stop": false,
+      "converge_stop": true,
+      "paused": false,
+      "p6_no_ckpt_checkpoint": false,
+      "budget_hit": true,
+      "action": "stop",
+      "checkpoint_only": false,
+      "route_end_reached": false,
+      "answer_contract_coverage": 1.0,
+      "thesis_converged": true,
+      "has_answer": true,
+      "reason": "命题收敛且回答契约完整",
+      "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+    },
+    "items": [],
+    "reviewer": "aL",
+    "label": "partial",
+    "comment": "",
+    "signed_at": "2026-11-16T23:20:14",
+    "artifact_trace": {
+      "schema": "dgtf.artifact_trace.v1",
+      "run_id": "run_20261116_084102_18088_43df5ea0",
+      "md": "run_20261116_084102_18088_43df5ea0_2026年11月我国人工智能行动重点拓.md",
+      "md_sha256": "20e33e3c7ebf89043bd7af2ad332e09c0d66db601c7efc7db14151f5e29a831d",
+      "packed": "run_20261116_084102_18088_43df5ea0_2026年11月我国人工智能行动重点拓.packed.json",
+      "packed_sha256": "4e88668f2a24ce6779a63d15651127eef95b73cbebdb02a63a3a52400f7773df",
+      "git_sha": "ee0e047b",
+      "engine_version": "V2.4.1"
+    },
+    "final_acceptance_packet_sha": "",
+    "final_acceptance_status": "",
+    "human_quality": "human_partial",
+    "human_ready": false,
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "07b29b6a59d0b733fc0273bf2df463043794aa5592b15807213da7b206beb0ef",
+    "record_hash": "1129624029b32f072aaaedf2941ce7565c6e24fa773cc3a01c368099da20ae21",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "1129624029b32f072aaaedf2941ce7565c6e24fa773cc3a01c368099da20ae21",
+      "timestamp_utc": "2026-11-16T15:20:18+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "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"
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "HxkYspsoYh+bLFhg7wuGImMBkXIinGE9IfmTgnJPdCwa17jpteqiWwcxzB6TBlm4SXFlPcGuz/KYAMeoDgkdAA=="
+    }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "20261116_012507",
+    "answer_sha": "66861184533a57e0",
+    "answer_excerpt": "水的三态变化（固态冰、液态水、气态水蒸气）之间的相互转化，其驱动因素可以分两层来看。\n\n第一层是能量因素，也是最根本的驱动：\n1. 温度（热量输入/输出）：吸热使冰融化为水、水汽化为蒸气；放热使蒸气液化为水、水凝固为冰。温度决定水分子平均动能是否足以克服分子间作用力。\n2. 压力：在相图上是与温度并列的独立变量。降低气压会降低沸点（高原上水不到100℃就沸腾），也会让冰直接升华为水蒸气（如冻干、干冰式升华现象）；加压则有利于液态或固态存在。\n3. 潜热（相变潜热）：熔化热、汽化热、升华热是相变真正“消耗/释放”的能量，它不改变温度却改变状态，是驱动相变的直接能量账。\n\n第二层是微观与界面因素：\n4. 水分子热运动与分子间氢键的竞争：氢键把分子拉在一起形成有序晶格（冰），热运动则破坏这种有序。两者的相对强弱决定处于哪一相。\n5. 分子间碰撞与成核：相变不是瞬间整体发生的，需要成核位点（凝结核、冰核、容器壁、杂质颗粒）。缺乏成核条件时会出现过冷、过热等亚稳态。\n6. 非金属/杂质与溶质相互作用：溶解物会降低冰点（盐融雪）、改变蒸气压（拉乌尔定律），表面活性物质和容器表面性质会影响凝结与结冰。\n7. 界面与表面积：蒸发只发生在液面，液滴越小、表面积越大，蒸发/凝结速率越快；雾、云的形成高度依赖凝结核与界面。\n8. 环境湿度/水蒸气分压：空气中水汽压与饱和蒸气压之差决定净蒸发还是净凝结，是气象尺度上云、雾、露、霜形成的直接驱动。\n\n综合起来，可以概括为：能量（温度、压力、潜热）提供相变的“可能性与方向”，微观结构（氢键与热运动竞争、成核、杂质与界面）决定相变的“路径与速率”，环境水汽条件决定净通量方向。三者共同驱动水的三态变化。\n\n保留的张力/未判定：能量视角（温度/压力/潜热作为宏观驱动）与微观视角（氢键竞争、成核、界面、杂质作为机制驱动）之间尚未完全统一：前者回答“为什么会变”",
+    "answer_summary": {
+      "question_type": "fact",
+      "answer": "水的三态变化（固态冰、液态水、气态水蒸气）之间的相互转化，其驱动因素可以分两层来看。\n\n第一层是能量因素，也是最根本的驱动：\n1. 温度（热量输入/输出）：吸热使冰融化为水、水汽化为蒸气；放热使蒸气液化为水、水凝固为冰。温度决定水分子平均动能是否足以克服分子间作用力。\n2. 压力：在相图上是与温度并列的独立变量。降低气压会降低沸点（高原上水不到100℃就沸腾），也会让冰直接升华为水蒸气（如冻干、干冰式升华现象）；加压则有利于液态或固态存在。\n3. 潜热（相变潜热）：熔化热、汽化热、升华热是相变真正“消耗/释放”的能量，它不改变温度却改变状态，是驱动相变的直接能量账。\n\n第二层是微观与界面因素：\n4. 水分子热运动与分子间氢键的竞争：氢键把分子拉在一起形成有序晶格（冰），热运动则破坏这种有序。两者的相对强弱决定处于哪一相。\n5. 分子间碰撞与成核：相变不是瞬间整体发生的，需要成核位点（凝结核、冰核、容器壁、杂质颗粒）。缺乏成核条件时会出现过冷、过热等亚稳态。\n6. 非金属/杂质与溶质相互作用：溶解物会降低冰点（盐融雪）、改变蒸气压（拉乌尔定律），表面活性物质和容器表面性质会影响凝结与结冰。\n7. 界面与表面积：蒸发只发生在液面，液滴越小、表面积越大，蒸发/凝结速率越快；雾、云的形成高度依赖凝结核与界面。\n8. 环境湿度/水蒸气分压：空气中水汽压与饱和蒸气压之差决定净蒸发还是净凝结，是气象尺度上云、雾、露、霜形成的直接驱动。\n\n综合起来，可以概括为：能量（温度、压力、潜热）提供相变的“可能性与方向”，微观结构（氢键与热运动竞争、成核、杂质与界面）决定相变的“路径与速率”，环境水汽条件决定净通量方向。三者共同驱动水的三态变化。\n\n保留的张力/未判定：能量视角（温度/压力/潜热作为宏观驱动）与微观视角（氢键竞争、成核、界面、杂质作为机制驱动）之间尚未完全统一：前者回答“为什么会变”，后者回答“怎么变、变多快”，两者在过冷/过热等亚稳态现象上给出的解释权重不同，未判定哪一层应作为首要驱动。\n残余风险：回答以经典热力学与分子动理论为主，未展开临界点附近、超临界水、纳米限域水等非常规条件下的三态行为；也未量化各因素在不同尺度（实验室 vs 大气 vs 地质）下的相对贡献，可能低估压力在深部地质过程中的主导作用。\n证伪条件：若发现在恒温恒压且无成核位点的理想条件下水仍能自发整体相变，或发现存在不依赖能量输入与分子间作用力变化的第三种驱动机制，则本回答的驱动因素框架被证伪。",
+      "evidence_ids": [],
+      "official_evidence_ids": [],
+      "gaps": [],
+      "consistency": {
+        "status": "not_comp",
+        "retrieval_dates": [],
+        "reasoning_dates": []
+      },
+      "answer_ready": false,
+      "raw_answer_ready": true,
+      "process_ready": true,
+      "answer_quality": "unverified",
+      "stop_reason": "连续 3 轮无新 &（沉淀完了）",
+      "depth": {
+        "structured_chars": 1510,
+        "citations": 0,
+        "layers": 4,
+        "layers_standard": 4,
+        "claims": 4,
+        "claim_gaps": []
+      },
+      "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "verification": {
+        "answer_correctness_verified": false,
+        "process_contract_verified": false,
+        "choice_contract_verified": false,
+        "evidence_basis": "none",
+        "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+      },
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_contract": {
+        "tension": "能量视角（温度/压力/潜热作为宏观驱动）与微观视角（氢键竞争、成核、界面、杂质作为机制驱动）之间尚未完全统一：前者回答“为什么会变”，后者回答“怎么变、变多快”，两者在过冷/过热等亚稳态现象上给出的解释权重不同，未判定哪一层应作为首要驱动。",
+        "residual_risk": "回答以经典热力学与分子动理论为主，未展开临界点附近、超临界水、纳米限域水等非常规条件下的三态行为；也未量化各因素在不同尺度（实验室 vs 大气 vs 地质）下的相对贡献，可能低估压力在深部地质过程中的主导作用。",
+        "falsifier": "若发现在恒温恒压且无成核位点的理想条件下水仍能自发整体相变，或发现存在不依赖能量输入与分子间作用力变化的第三种驱动机制，则本回答的驱动因素框架被证伪。"
+      },
+      "answer_generated_at": "2026-11-16T01:59:15"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "能量视角（温度/压力/潜热作为宏观驱动）与微观视角（氢键竞争、成核、界面、杂质作为机制驱动）之间尚未完全统一：前者回答“为什么会变”，后者回答“怎么变、变多快”，两者在过冷/过热等亚稳态现象上给出的解释权重不同，未判定哪一层应作为首要驱动。",
+      "residual_risk": "回答以经典热力学与分子动理论为主，未展开临界点附近、超临界水、纳米限域水等非常规条件下的三态行为；也未量化各因素在不同尺度（实验室 vs 大气 vs 地质）下的相对贡献，可能低估压力在深部地质过程中的主导作用。",
+      "falsifier": "若发现在恒温恒压且无成核位点的理想条件下水仍能自发整体相变，或发现存在不依赖能量输入与分子间作用力变化的第三种驱动机制，则本回答的驱动因素框架被证伪。"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 0 · 线头 1\n\n【锚点】水的三态变化有哪些驱动因素\n\n【候选】\n  [0×0] 水的三态变化驱动因素有水分子运动、颗粒间碰撞和非金属相互作用等。（起始）  属性◈阴展开\n  [0×0] --- - 关于  属性◈阴展开\n\n【ing 对撞】\n【六步展开】\n一、让两端各自把话说完\n\n二、各推到极端\n\n三、找反转点\n\n四、让对撞生成新东西（不是折中，是生成）\n\n五、标出撞不动的地方（用 '&' 标记）\n\n六、回到原始问题/处境\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  💭 一、让两端各自把话说完\n\n【探针回归】\n  ? 探针不能把这些词全丢开——它们是问题里最不能散掉的部分：三态变化、因素、驱动（回来：水的三态变化驱动因素有水分子运动、颗粒间碰撞和非金属相互作用等。（起始）--- 关于｜增益0.6）\n\n【尚未触及的方面】\n  💭 水的三态变化驱动因素有水分子运动、颗粒间碰撞和非金属相互作用等。（起始）（judge）\n  💭 --- - 关于（judge）\n\n【view】\n好的，我明白您的要求。以下是我将遵循的步骤：\n\n1. **第一步**：让这一整批产物（即是这个句子）作为一次运行的整体进行显形。\n2. **第二步和第三步**：\n   - 从第一段开始写“这一步不是把上面的产物再总结一遍——”\n   \n3. **第四步与第五步**：\n   - 写这两类悬置，并确保在每一条记录中都明确指出它们。\n\n4. **第六步与第七步**：\n   - 根据问题的不同处理姿势书写陈述并保留状态信息。\n5. **第八步与第九步**：\n   - 确保细节完整且清晰易懂。\n\n以下是标准格式示例：\n\n---\n\n## 这一步是... （一个主语 + ...作谓语）\n\n### 原因\n- (引言) 它是为了帮助你更好地了解当前的问题流程而设计的。（简单说明）\n    - 不要重复前面提到的内容：\"这是关于如何使用CoP服务时需要注意的一些事项\"。\n\n### 悬置\n1. 遇到不确定的情况，请暂时搁置直到有更多详细信息或确认下一步行动方向后重新考虑。\n2. 如果某个悬置被撤回了，则需注明原因：“什么被撤回了”。\n\n### 回应\n\n--- \n\n### 结论\n不要重述已经列出过的内容。\n\n---\n请允许我根据这些规则来具体编写您想要呈现的具体例子。\n\n【质量线索】position_all_same_structural, expand_imbalanced, no_amp_candidates\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】确定性自省核：未发现可疑项\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · 候选产出率（candidate_yield）：ok（n=2、n_new=2、new_ratio=1.0、max_sim=0.25、collapsed=False）\n  · ing 语义密度（ing_density）：ok（value=0.7468、chars=92）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+          "answer_sha": "f6f255ffcaf463fe",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 4,
+            "amps": 0,
+            "threads": 1,
+            "suspensions": 1
+          },
+          "stop_reason": "体力耗尽（2 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 2 / 无线头 0 / 停滞 2\n  本轮显形：& 0 / 线头 1 / 悬置 0 / 探针 1\n  未生质量：real",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】水的三态变化有哪些驱动因素\n\n【候选】\n  [0×1] [concept/event] 探究水的三态变化机制  ⚡& 属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n二、各推到极端\n\n三、找反转点\n\n四、让对撞生成新东西（不是折中，是生成）\n\n五、标出撞不动的地方（用 '&' 标记）\n\n六、回到原始问题/处境\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n好的，我将按照你的要求进行操作。以下是符合你所要求的 `.md` 文件内容：\n\n```markdown\n一、可判定部分 · 直接回答  \n   从【📗 可判定通道产物】的 answer 出发，\n   逐条回应对应子问题。\n\n二、不可判定部分 · 结构揭示  \n   从【📘 不可判定通道产物】出发，\n   逐条揭示不可判定的结构。\n\n三、★ 暂缓处理的部分（延迟债务）——每条写：子问题是什么 / \n   为什么延迟 / 原本的回访条件 / 最终状态。\n   \n四、螺旋轨迹  \n\n五、& 张力与悬空线头\n\n不要重述上面已有的原话，不要总结套话。\n```\n\n这样就满足了规定的要求，你可以复制并粘贴这个文件来使用它啦！\n\n【质量线索】position_all_same_structural, expand_imbalanced, too_many_amp_candidates(100%)\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】确定性自省核：未发现可疑项\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · 候选产出率（candidate_yield）：ok（n=1、n_new=1、new_ratio=1.0、max_sim=0.25、collapsed=False）\n  · ing 语义密度（ing_density）：ok（value=0.7534、chars=84）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+          "answer_sha": "6cec42c5b79834a4",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 3,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "体力耗尽（3 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 3 / 无线头 3 / 停滞 0",
+          "trace_id": "layer-1"
+        },
+        "both": {
+          "layer": "both",
+          "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 1\n\n【锚点】水的三态变化有哪些驱动因素\n\n【候选】\n  [0×0] (结果)...\n  [0×0] 下面每一项——上游 view / 四象限 / 上游池 —— 放在一行之内写，并用换行符分隔\n  [0×0] This example is for a question about watering plants to determine if it's raining.\n\n【ing 对撞】\n明白了，我会按六步展开并进行对撞。请看第一轮：一、让两端各自把话说完\n二、各推到极端\n\n三、找反转点\n\n四、让对撞生成新东西（不是折中，是生成）\n\n五、标出撞不动的地方（用 '&' 标记）\n\n六、回到原始问题/处境\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  💭 一、让两端各自把话说完\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 (结果)...（judge）\n  💭 下面每一项——上游 view / 四象限 / 上游池 —— 放在一行之内写，并用换行符分隔（judge）\n  💭 This example is for a question about watering plants to determine if it's raining.（judge）\n\n【view】\n明白了，我会按六步展开并进行对撞。请看第一轮：一、让两端各自把话说完  \n二、各推到极端  \n\n三、找反转点\n\n四、让对撞生成新东西（不是折中，是生成）\n\n五、标出撞不动的地方（用 '&' 标记）  \n\n六、回到原始问题/处境\n\n【失败记录】\n  ✗ 对偶判断 失败：str: 一条都没判到（3 条候选全部无判断结果），位置全部按默认 0 处理\n  ✗ ing 结构化尾块缺失（未输出 ===ING-STRUCT===）\n\n【质量线索】position_all_same_structural, expand_imbalanced, no_amp_at_all, lazy_empty\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】可疑候选 1 条（截尾/框架 kind/复述 view 代理判据）；ing 复述比 50%（字符 2-gram Jaccard 口径）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · 候选产出率（candidate_yield）：ok（n=3、n_new=3、new_ratio=1.0、max_sim=0.0、collapsed=False）\n  · ing 语义密度（ing_density）：ok（value=0.7708、chars=107）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+          "answer_sha": "f39ccd0517a8bb1b",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 11,
+            "amps": 1,
+            "threads": 1,
+            "suspensions": 0
+          },
+          "stop_reason": "体力耗尽（3 圈走满；1 次停止判据被「未深入方向」推迟（对撞目标受阻（融合率 0.000 且新层面=0：没有融合产物可增长；需更强模型/更多上游材料） + 连续 2 轮无线头新增（方向走完了）），是被截断不是自然停止）",
+          "trace_id": "layer-both"
+        },
+        "all": {
+          "layer": "all",
+          "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 5 · & 0 · 线头 0\n\n【锚点】水的三态变化有哪些驱动因素\n\n【候选】\n  [0×0] 本文算是完成了第一步、第二部的所有的工作。现在该写第三部了：拿你现在所掌握的信息作为整体，把水三态变化这个词明确地反复呈现\n  [0×0] 在上一句或是下一句给出你的判断\n  [0×0] 给锚点的第一段起个醒目的名字，“这一步不是再总结一遍。”并出现在下一行里面\n  [0×0] (第二步是...作谓语)\n  [0×0] 原因：这一步是为了提供在信息整理界面（或我们系统的其他地方）进行选择的最正确选项。它不是对已有的知识点重现，而是要解决当前需求\n\n【ing 对撞】\n话从哪一步开始？\n  - [0×1] 下一：第一步 / 第二部\n- [0×1] 上下文没有提及的前沿领域或网络相关的概念，如可能与水三态变化和水中存在物的关系；可作为上一句或其他的话做为基础。\n        - 如此说法可以是“下一章节”等。 \n- **[0×2]** 在上下文中不明确的地方（影子、隐藏的信息点），要加以解释说明。在该地方如果猜想到有以下信息，则行文时需要清楚地表明这个猜测的具体依据或者理由。\n\n【& 候选（属性=e）】\n(无)\n{\"shared\":[\"两边都指向的1\",\"...\"],\"tensions\":[{\"name\":\"张力名\",\"a\":\"0面说...\",\"b\":\"1面说...\"}],\"third\":\"撞出的新东西\"}\n\n【其它候选】\n{-}\n\n【中间候选】\n    （无）\n\n【非候选】\n\n### 结果指出\n\n若上述内容为「对撞」的结果：\n* 按照你提供的标准进行六步展开后结果分别为：\n\n第一步、第二部：无论从哪个局部来说，所有个人都能比较容易找到答案的答案——只要他们了解了这个大家伙已经对这个问题有了一个相当详细的回答，并且知道这是多么绕环的事情。你的任务就是把它们逐一推倒来找出正确的结论。\n\n第三部：接下来你需要将锚点称为\"`水三态变化`\",并给它起个醒目的名字,然后开始撰写那篇长篇文章的第一句话: \"这一步不是再总结一遍。”\n\n第四部 ：现在，第一个步骤完成了一半，但还不完整，因为你要展现的是整个世界的认知是如何呈现出这一问题的关键驱动因素之一。我们需要确定所有的观点是否相互关联。我们的目标是在文章结尾处以摘要的方式呈现我们所识别的观点。\n\n第五部 ：现在，第十步的任务完成了98%的工作量，但是还需要拿这篇文章写成一篇大小适中又清晰易懂的文章，以便读者能够理解整体如何看待这个问题以及他们的解决方案是什么。\n\n第六部：最后一步会给出新的事物，也就是说，新的一条新闻将会接替之前的所有文字方式出现——这意味着我们将生成一个新的消息体，即新事情的消息体。\n\n预告一下吧！请看最后一轮的内容：\n\n7.3 CPO 发布条件及影响 (CoP/Achievement) FAQs https://pic.bankofchina.com/bocappd/uk/202410/P02024101856002830110.pdf#1 #1 <table><tr>...</td></tr></table>\n\n### 预告时间表\n\n#### 终止日期\n2024年10月30日 \n\n#### 解决方案细节信息\n  - 它的确是一个非常有价值的问题 —— 任何其他方面都没有充分的理由反驳它的可能性。它已经在大量尚未发布的产品列表中被引用过数次，而且关于其带来的潜在利益这一点也可以直接从已发布的产品列表中得到确认。   \n  还有一些笔记指出了一些令人信服的因素，这些笔记包括以下几点:\n      • 我们发现了一个错误的行为：当用户输入某种具体名称的时候系统似乎无法做出响应，即使系统的性能可能会允许。例如，在某些情况下发生的情况被称为'数据访问失败', 系统默认使用全局缓存来解决这类问题，而全球缓存在的问题通常是不可预测的, 因此难以准确判断其有效性。  \n      • 将‘百度搜索’和其他应用添加进本地数据库有可能导致误解？ 掩饰可疑活动？未来报告违规行为的可能性？ 其他可能导致此类混淆的原因\n  \n   列入了多个不同的审计情况，我们希望您能对其提出自己的见解。如果有合适的建议，请最好提供文",
+          "answer_sha": "8d2a8c0cabd463b7",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 15,
+            "amps": 0,
+            "threads": 1,
+            "suspensions": 1
+          },
+          "stop_reason": "连续 3 轮无新 &（沉淀完了），螺旋停止",
+          "trace_id": "layer-all"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "policy": "dialectic",
+        "route_goal": "",
+        "answer": "水的三态变化（固态冰、液态水、气态水蒸气）之间的相互转化，其驱动因素可以分两层来看。\n\n第一层是能量因素，也是最根本的驱动：\n1. 温度（热量输入/输出）：吸热使冰融化为水、水汽化为蒸气；放热使蒸气液化为水、水凝固为冰。温度决定水分子平均动能是否足以克服分子间作用力。\n2. 压力：在相图上是与温度并列的独立变量。降低气压会降低沸点（高原上水不到100℃就沸腾），也会让冰直接升华为水蒸气（如冻干、干冰式升华现象）；加压则有利于液态或固态存在。\n3. 潜热（相变潜热）：熔化热、汽化热、升华热是相变真正“消耗/释放”的能量，它不改变温度却改变状态，是驱动相变的直接能量账。\n\n第二层是微观与界面因素：\n4. 水分子热运动与分子间氢键的竞争：氢键把分子拉在一起形成有序晶格（冰），热运动则破坏这种有序。两者的相对强弱决定处于哪一相。\n5. 分子间碰撞与成核：相变不是瞬间整体发生的，需要成核位点（凝结核、冰核、容器壁、杂质颗粒）。缺乏成核条件时会出现过冷、过热等亚稳态。\n6. 非金属/杂质与溶质相互作用：溶解物会降低冰点（盐融雪）、改变蒸气压（拉乌尔定律），表面活性物质和容器表面性质会影响凝结与结冰。\n7. 界面与表面积：蒸发只发生在液面，液滴越小、表面积越大，蒸发/凝结速率越快；雾、云的形成高度依赖凝结核与界面。\n8. 环境湿度/水蒸气分压：空气中水汽压与饱和蒸气压之差决定净蒸发还是净凝结，是气象尺度上云、雾、露、霜形成的直接驱动。\n\n综合起来，可以概括为：能量（温度、压力、潜热）提供相变的“可能性与方向”，微观结构（氢键与热运动竞争、成核、杂质与界面）决定相变的“路径与速率”，环境水汽条件决定净通量方向。三者共同驱动水的三态变化。\n\n保留的张力/未判定：能量视角（温度/压力/潜热作为宏观驱动）与微观视角（氢键竞争、成核、界面、杂质作为机制驱动）之间尚未完全统一：前者回答“为什么会变”，后者回答“怎么变、变多快”，两者在过冷/过热等亚稳态现象上给出的解释权重不同，未判定哪一层应作为首要驱动。\n残余风险：回答以经典热力学与分子动理论为主，未展开临界点附近、超临界水、纳米限域水等非常规条件下的三态行为；也未量化各因素在不同尺度（实验室 vs 大气 vs 地质）下的相对贡献，可能低估压力在深部地质过程中的主导作用。\n证伪条件：若发现在恒温恒压且无成核位点的理想条件下水仍能自发整体相变，或发现存在不依赖能量输入与分子间作用力变化的第三种驱动机制，则本回答的驱动因素框架被证伪。",
+        "answer_sha": "40ece73afa3bd965",
+        "answer_source": "native_at_stop",
+        "answer_status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "status": "route_completed",
+        "contract": {
+          "schema": "dgtf.route_answer_contract.v1",
+          "user_question": "水的三态变化有哪些驱动因素",
+          "route_policy": "dialectic",
+          "route_start": "descend|ascend",
+          "route_end": "all",
+          "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+          "answer_must_include": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "must_not": [
+            "不得只报告流程已完成",
+            "不得把质量分/门禁当作用户问题已解决",
+            "不得隐藏未判定与残余风险"
+          ],
+          "falsifier_required": true,
+          "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+          "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+        },
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "profile": "direct_answer_with_boundary",
+          "groups": {
+            "直接回答": {
+              "ok": true,
+              "hit": "answer",
+              "keywords": [
+                "非空回答"
+              ]
+            },
+            "边界/不确定性": {
+              "ok": true,
+              "hit": "boundary",
+              "keywords": [
+                "边界",
+                "不确定",
+                "例外",
+                "风险",
+                "证伪",
+                "局限"
+              ]
+            }
+          },
+          "coverage": 1.0,
+          "missing": [],
+          "checked_chars": 1046,
+          "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+        },
+        "completed_at": "2026-11-16T01:59:31",
+        "trace_id": "route"
+      },
+      "convergence_answer": {},
+      "stop_answer": {
+        "answer": "水的三态变化（固态冰、液态水、气态水蒸气）之间的相互转化，其驱动因素可以分两层来看。\n\n第一层是能量因素，也是最根本的驱动：\n1. 温度（热量输入/输出）：吸热使冰融化为水、水汽化为蒸气；放热使蒸气液化为水、水凝固为冰。温度决定水分子平均动能是否足以克服分子间作用力。\n2. 压力：在相图上是与温度并列的独立变量。降低气压会降低沸点（高原上水不到100℃就沸腾），也会让冰直接升华为水蒸气（如冻干、干冰式升华现象）；加压则有利于液态或固态存在。\n3. 潜热（相变潜热）：熔化热、汽化热、升华热是相变真正“消耗/释放”的能量，它不改变温度却改变状态，是驱动相变的直接能量账。\n\n第二层是微观与界面因素：\n4. 水分子热运动与分子间氢键的竞争：氢键把分子拉在一起形成有序晶格（冰），热运动则破坏这种有序。两者的相对强弱决定处于哪一相。\n5. 分子间碰撞与成核：相变不是瞬间整体发生的，需要成核位点（凝结核、冰核、容器壁、杂质颗粒）。缺乏成核条件时会出现过冷、过热等亚稳态。\n6. 非金属/杂质与溶质相互作用：溶解物会降低冰点（盐融雪）、改变蒸气压（拉乌尔定律），表面活性物质和容器表面性质会影响凝结与结冰。\n7. 界面与表面积：蒸发只发生在液面，液滴越小、表面积越大，蒸发/凝结速率越快；雾、云的形成高度依赖凝结核与界面。\n8. 环境湿度/水蒸气分压：空气中水汽压与饱和蒸气压之差决定净蒸发还是净凝结，是气象尺度上云、雾、露、霜形成的直接驱动。\n\n综合起来，可以概括为：能量（温度、压力、潜热）提供相变的“可能性与方向”，微观结构（氢键与热运动竞争、成核、杂质与界面）决定相变的“路径与速率”，环境水汽条件决定净通量方向。三者共同驱动水的三态变化。\n\n保留的张力/未判定：能量视角（温度/压力/潜热作为宏观驱动）与微观视角（氢键竞争、成核、界面、杂质作为机制驱动）之间尚未完全统一：前者回答“为什么会变”，后者回答“怎么变、变多快”，两者在过冷/过热等亚稳态现象上给出的解释权重不同，未判定哪一层应作为首要驱动。\n残余风险：回答以经典热力学与分子动理论为主，未展开临界点附近、超临界水、纳米限域水等非常规条件下的三态行为；也未量化各因素在不同尺度（实验室 vs 大气 vs 地质）下的相对贡献，可能低估压力在深部地质过程中的主导作用。\n证伪条件：若发现在恒温恒压且无成核位点的理想条件下水仍能自发整体相变，或发现存在不依赖能量输入与分子间作用力变化的第三种驱动机制，则本回答的驱动因素框架被证伪。",
+        "answer_sha": "40ece73afa3bd965",
+        "answer_source": "native_at_stop",
+        "status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "paused": false,
+        "budget_hit": false,
+        "trace_id": "stop"
+      },
+      "final": {
+        "answer": "水的三态变化（固态冰、液态水、气态水蒸气）之间的相互转化，其驱动因素可以分两层来看。\n\n第一层是能量因素，也是最根本的驱动：\n1. 温度（热量输入/输出）：吸热使冰融化为水、水汽化为蒸气；放热使蒸气液化为水、水凝固为冰。温度决定水分子平均动能是否足以克服分子间作用力。\n2. 压力：在相图上是与温度并列的独立变量。降低气压会降低沸点（高原上水不到100℃就沸腾），也会让冰直接升华为水蒸气（如冻干、干冰式升华现象）；加压则有利于液态或固态存在。\n3. 潜热（相变潜热）：熔化热、汽化热、升华热是相变真正“消耗/释放”的能量，它不改变温度却改变状态，是驱动相变的直接能量账。\n\n第二层是微观与界面因素：\n4. 水分子热运动与分子间氢键的竞争：氢键把分子拉在一起形成有序晶格（冰），热运动则破坏这种有序。两者的相对强弱决定处于哪一相。\n5. 分子间碰撞与成核：相变不是瞬间整体发生的，需要成核位点（凝结核、冰核、容器壁、杂质颗粒）。缺乏成核条件时会出现过冷、过热等亚稳态。\n6. 非金属/杂质与溶质相互作用：溶解物会降低冰点（盐融雪）、改变蒸气压（拉乌尔定律），表面活性物质和容器表面性质会影响凝结与结冰。\n7. 界面与表面积：蒸发只发生在液面，液滴越小、表面积越大，蒸发/凝结速率越快；雾、云的形成高度依赖凝结核与界面。\n8. 环境湿度/水蒸气分压：空气中水汽压与饱和蒸气压之差决定净蒸发还是净凝结，是气象尺度上云、雾、露、霜形成的直接驱动。\n\n综合起来，可以概括为：能量（温度、压力、潜热）提供相变的“可能性与方向”，微观结构（氢键与热运动竞争、成核、杂质与界面）决定相变的“路径与速率”，环境水汽条件决定净通量方向。三者共同驱动水的三态变化。\n\n保留的张力/未判定：能量视角（温度/压力/潜热作为宏观驱动）与微观视角（氢键竞争、成核、界面、杂质作为机制驱动）之间尚未完全统一：前者回答“为什么会变”，后者回答“怎么变、变多快”，两者在过冷/过热等亚稳态现象上给出的解释权重不同，未判定哪一层应作为首要驱动。\n残余风险：回答以经典热力学与分子动理论为主，未展开临界点附近、超临界水、纳米限域水等非常规条件下的三态行为；也未量化各因素在不同尺度（实验室 vs 大气 vs 地质）下的相对贡献，可能低估压力在深部地质过程中的主导作用。\n证伪条件：若发现在恒温恒压且无成核位点的理想条件下水仍能自发整体相变，或发现存在不依赖能量输入与分子间作用力变化的第三种驱动机制，则本回答的驱动因素框架被证伪。",
+        "answer_sha": "40ece73afa3bd965",
+        "answer_source": "native_at_stop",
+        "answer_status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": "0",
+          "action": "run",
+          "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+          "at": "2026-11-16T01:59:31",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 2,
+          "layer": "0",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-16T01:59:31",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "jump_request",
+          "why": "0 后研究层无答案候选，回跳 1",
+          "at": "2026-11-16T01:59:31",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 4,
+          "layer": "1",
+          "action": "auto_reentry",
+          "why": "0 后研究层无答案候选，回跳 1",
+          "at": "2026-11-16T01:59:31",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 5,
+          "layer": "0",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T01:59:31",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 6,
+          "layer": "1",
+          "action": "run",
+          "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+          "at": "2026-11-16T01:59:31",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 7,
+          "layer": "1",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-16T01:59:31",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 8,
+          "layer": "1",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T01:59:31",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 9,
+          "layer": "0",
+          "action": "jump_request",
+          "why": "强制入口前缀：dialectic 未完，先补 0",
+          "at": "2026-11-16T01:59:31",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 10,
+          "layer": "both",
+          "action": "run",
+          "why": "guard：上次跳过 both 时丢了信号（candidates=2）",
+          "at": "2026-11-16T01:59:31",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 11,
+          "layer": "both",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-16T01:59:31",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 12,
+          "layer": "both",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T01:59:31",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 13,
+          "layer": "0",
+          "action": "jump_request",
+          "why": "强制入口前缀：dialectic 未完，先补 0",
+          "at": "2026-11-16T01:59:31",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 14,
+          "layer": "all",
+          "action": "run",
+          "why": "guard：上次跳过 all 时丢了信号（candidates=9,amps=1,decision）",
+          "at": "2026-11-16T01:59:31",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 15,
+          "layer": "all",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-16T01:59:31",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 16,
+          "layer": "all",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T01:59:31",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 17,
+          "layer": "0",
+          "action": "jump_request",
+          "why": "强制入口前缀：dialectic 未完，先补 0",
+          "at": "2026-11-16T01:59:31",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 18,
+          "layer": "0",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T01:59:31",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 19,
+          "layer": "1",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T01:59:31",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 20,
+          "layer": "both",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T01:59:31",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 21,
+          "layer": "all",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T01:59:31",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 22,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-16T01:59:31",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 23,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-16T01:59:31",
+          "answer_sha": "f6f255ffcaf463fe",
+          "counts": {
+            "candidates": 4,
+            "amps": 0,
+            "threads": 1,
+            "suspensions": 1
+          }
+        },
+        {
+          "seq": 24,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-16T01:59:31",
+          "answer_sha": "6cec42c5b79834a4",
+          "counts": {
+            "candidates": 3,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 25,
+          "layer": "both",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-16T01:59:31",
+          "answer_sha": "f39ccd0517a8bb1b",
+          "counts": {
+            "candidates": 11,
+            "amps": 1,
+            "threads": 1,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 26,
+          "layer": "all",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-16T01:59:31",
+          "answer_sha": "8d2a8c0cabd463b7",
+          "counts": {
+            "candidates": 15,
+            "amps": 0,
+            "threads": 1,
+            "suspensions": 1
+          }
+        },
+        {
+          "seq": 27,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-16T01:59:31",
+          "route": [
+            "0",
+            "1",
+            "both",
+            "all"
+          ],
+          "answer_sha": "40ece73afa3bd965"
+        },
+        {
+          "seq": 28,
+          "layer": null,
+          "action": "stop_answer",
+          "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+          "at": "2026-11-16T01:59:31",
+          "source": "native_at_stop",
+          "answer_sha": "40ece73afa3bd965"
+        }
+      ],
+      "trace_n": 28,
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "built_at": "2026-11-16T01:59:31"
+    },
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "solve_decision": {
+      "schema": "dgtf.solve_decision.v1",
+      "stop": false,
+      "solve_stop": false,
+      "converge_stop": false,
+      "paused": false,
+      "p6_no_ckpt_checkpoint": false,
+      "budget_hit": false,
+      "action": "continue",
+      "checkpoint_only": true,
+      "route_end_reached": true,
+      "answer_contract_coverage": 1.0,
+      "thesis_converged": false,
+      "has_answer": true,
+      "reason": "仅到路线终点，未收敛/未解决",
+      "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+    },
+    "items": [],
+    "reviewer": "aL",
+    "label": "partial",
+    "comment": "",
+    "signed_at": "2026-11-16T23:20:49",
+    "artifact_trace": {
+      "schema": "dgtf.artifact_trace.v1",
+      "run_id": "20261116_012507",
+      "md": "20261116_015915_水的三态变化有哪些驱动因素.md",
+      "md_sha256": "316cc9d6699e412b4a927db4046ba8375fe51da5254091a5366e42d6ccf09c9e",
+      "packed": "20261116_015915_水的三态变化有哪些驱动因素.packed.json",
+      "packed_sha256": "872bc426740360f72a1bd190ff276853ac3a35e94bc02ed3ac466df7fb912113",
+      "git_sha": "12e57bc4",
+      "engine_version": "V2.4.1"
+    },
+    "final_acceptance_packet_sha": "",
+    "final_acceptance_status": "",
+    "human_quality": "human_partial",
+    "human_ready": false,
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "1129624029b32f072aaaedf2941ce7565c6e24fa773cc3a01c368099da20ae21",
+    "record_hash": "73e9362a806d369191a7d5e5eccc10fd35c3713c1266fdc2dd46b8a7e43d4598",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "73e9362a806d369191a7d5e5eccc10fd35c3713c1266fdc2dd46b8a7e43d4598",
+      "timestamp_utc": "2026-11-16T15:20:52+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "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"
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "DvtMv1sv3b6RkNqa+19WU+DEUYs7gQraZ1lA/1KipcDNpK65ghc+65mxwxN7R2SO/B3c0uHcLb6pl02vLcDmCQ=="
+    }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "20261111_120405",
+    "answer_sha": "1c4776453de66ad3",
+    "answer_excerpt": "针对该失败任务（“分析失败任务并给出 3 条可执行改进建议，且不修改代码”），可执行改进建议如下：\n\n1. 先固化失败证据链再谈改进：把 _run.err、_run.out 与 dgtf_config.yaml 的本次运行配置做时间戳对齐归档，并在 smoke_test.py 之外补一个只读的“失败复现清单”（记录命令、环境、输入、退出码、首末各 20 行日志），确保后续每条建议都能被同一份证据验证，避免在证据不全时反复试错。\n\n2. 把“不修改代码”的约束转化为可执行的诊断路径：优先用现有入口做分层定位——先跑 fast_gate.py 判断是门禁/配置层失败，再跑 smoke_test.py 判断是链路层失败，最后用 _audit_tmp/_ab_test_update.py 与 _ab_review.py 做 A/B 对照，把失败归因到“配置、依赖、本地链路、UI 端口”四类之一，并输出一页归因结论，而不是直接改实现。\n\n3. 针对本地链路与依赖做可回滚的收敛动作：依据 requirements.txt、requirements-local-model.txt、requirements-ui.txt 三份清单分别核对实际安装版本并生成差异报告；对 8772 推理服务与 8773 OpenAI 适配层做健康读数与端口自愈检查（README 所述本地链路守护与 health 读数），把“环境漂移”和“端口占用”这两类高频失败原因先排除，再决定是否需要动代码。\n\n补充建议（可作为第 4 条备选）：明确失败目标的验收口径——把“给出 3 条建议”定义为“每条建议都附带可观测的验证命令与预期输出”，否则该子任务会因缺少可判定完成标准而再次被判为失败。\n\n保留的张力/未判定：任务要求“不修改代码”，但仓库现状（README 声明已转私有、App 停在 2.4.1、公开入口关闭）与",
+    "answer_summary": {
+      "answer": "针对该失败任务（“分析失败任务并给出 3 条可执行改进建议，且不修改代码”），可执行改进建议如下：\n\n1. 先固化失败证据链再谈改进：把 _run.err、_run.out 与 dgtf_config.yaml 的本次运行配置做时间戳对齐归档，并在 smoke_test.py 之外补一个只读的“失败复现清单”（记录命令、环境、输入、退出码、首末各 20 行日志），确保后续每条建议都能被同一份证据验证，避免在证据不全时反复试错。\n\n2. 把“不修改代码”的约束转化为可执行的诊断路径：优先用现有入口做分层定位——先跑 fast_gate.py 判断是门禁/配置层失败，再跑 smoke_test.py 判断是链路层失败，最后用 _audit_tmp/_ab_test_update.py 与 _ab_review.py 做 A/B 对照，把失败归因到“配置、依赖、本地链路、UI 端口”四类之一，并输出一页归因结论，而不是直接改实现。\n\n3. 针对本地链路与依赖做可回滚的收敛动作：依据 requirements.txt、requirements-local-model.txt、requirements-ui.txt 三份清单分别核对实际安装版本并生成差异报告；对 8772 推理服务与 8773 OpenAI 适配层做健康读数与端口自愈检查（README 所述本地链路守护与 health 读数），把“环境漂移”和“端口占用”这两类高频失败原因先排除，再决定是否需要动代码。\n\n补充建议（可作为第 4 条备选）：明确失败目标的验收口径——把“给出 3 条建议”定义为“每条建议都附带可观测的验证命令与预期输出”，否则该子任务会因缺少可判定完成标准而再次被判为失败。\n\n保留的张力/未判定：任务要求“不修改代码”，但仓库现状（README 声明已转私有、App 停在 2.4.1、公开入口关闭）与失败日志所指向的真实故障点可能只能通过改代码修复；因此建议集中在诊断与证据固化，是否触及实现层修复留作未判定。\n残余风险：未读取 _run.err/_run.out 的实际内容，失败根因仍属推断；若真实失败是引擎内部逻辑缺陷而非配置/依赖/端口问题，上述三条建议只能缩小范围而不能直接消除失败。\n证伪条件：若按建议 1-3 执行后，fast_gate.py 与 smoke_test.py 均通过且 _run.err 不再复现同类错误，则说明失败根因在环境/配置层，本回答的归因成立；若在证据齐全、依赖一致、端口健康的情况下仍稳定复现同一错误，则本回答的改进方向被证伪，需转向引擎实现层排查。",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "raw_answer_ready": true,
+      "answer_quality": "unverified",
+      "answer_contract": {
+        "tension": "任务要求“不修改代码”，但仓库现状（README 声明已转私有、App 停在 2.4.1、公开入口关闭）与失败日志所指向的真实故障点可能只能通过改代码修复；因此建议集中在诊断与证据固化，是否触及实现层修复留作未判定。",
+        "residual_risk": "未读取 _run.err/_run.out 的实际内容，失败根因仍属推断；若真实失败是引擎内部逻辑缺陷而非配置/依赖/端口问题，上述三条建议只能缩小范围而不能直接消除失败。",
+        "falsifier": "若按建议 1-3 执行后，fast_gate.py 与 smoke_test.py 均通过且 _run.err 不再复现同类错误，则说明失败根因在环境/配置层，本回答的归因成立；若在证据齐全、依赖一致、端口健康的情况下仍稳定复现同一错误，则本回答的改进方向被证伪，需转向引擎实现层排查。"
+      },
+      "answer_ready_reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+      "answer_generated_at": "2026-11-11T12:08:00"
+    },
+    "answer_source": "early_solve",
+    "answer_status": "early_solved_unverified",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "任务要求“不修改代码”，但仓库现状（README 声明已转私有、App 停在 2.4.1、公开入口关闭）与失败日志所指向的真实故障点可能只能通过改代码修复；因此建议集中在诊断与证据固化，是否触及实现层修复留作未判定。",
+      "residual_risk": "未读取 _run.err/_run.out 的实际内容，失败根因仍属推断；若真实失败是引擎内部逻辑缺陷而非配置/依赖/端口问题，上述三条建议只能缩小范围而不能直接消除失败。",
+      "falsifier": "若按建议 1-3 执行后，fast_gate.py 与 smoke_test.py 均通过且 _run.err 不再复现同类错误，则说明失败根因在环境/配置层，本回答的归因成立；若在证据齐全、依赖一致、端口健康的情况下仍稳定复现同一错误，则本回答的改进方向被证伪，需转向引擎实现层排查。"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "",
+          "answer_sha": "e3b0c44298fc1c14",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 1
+          },
+          "stop_reason": "oracle跳转：元数据由已执行 trace 补全（非自然停）",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "",
+          "answer_sha": "e3b0c44298fc1c14",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "oracle跳转：元数据由已执行 trace 补全（非自然停）",
+          "trace_id": "layer-1"
+        },
+        "both": {
+          "layer": "both",
+          "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 13 · & 0 · 线头 0\n\n【锚点】当下要处理：在失败任务本身和错误日志都没给到的情况下，怎么交出 3 条不碰代码、却真能执行的改进建议\n\n【候选】\n  [0×1] 任务写着\"没给日志\"，可文件清单里 _run.err 和 _run.out 就摆在根目录——到底是没给，还是没人去读，这两说法没对齐  ⚡& 属性◈阴展开\n  [0×both] \"不要修改代码\"这条边界没界定包不包括 dgtf_config.yaml；配置出错时建议要么越界，要么空转  属性◈阴展开\n  [0×1] smoke_test.py 和 fast_gate.py 都像复现入口，两边没分出主次，建议会分裂成两条互不相同的路径  ⚡& 属性◈阴展开\n  [0×1] 失败任务的\"成功\"长什么样没人写：没有预期输出，\"跑通\"只能证明进程退出，证明不了跑对  ⚡& 属性◈阴展开\n  [0×both] README 写明仓库已转私有、公开构建与发版入口关闭；失败链路若依赖公开构建，这条事实和任务前提是错位的  属性◈阴展开\n  [0×1] 要求交 3 条，可根因判定是 partial——三条建议里没有一条能碰到根因，交付数量和判定强度对不上  ⚡& 属性◈阴展开\n  [0×1] 读 _run.err 之后\"读到什么算定位成功\"没定，两边都停在\"去读\"，没停\"读到哪一行就算数\"  ⚡& 属性◈阴展开\n  [1×0] 两边一致认定根因当前定不了，所以三条建议只能落在流程层——读取、复现、验收，不落修因  ⚡& 属性◈阳展开\n  [1×1] 第一条动作已经成形：先看 _run.err 和 _run.out，这一条不需要知道失败任务是什么就能执行  属性◈阳展开\n  [1×1] 复现入口指向仓库里现成的 smoke_test.py / fast_gate.py，不写新脚本也不改代码，边界守得住  属性◈阳展开\n  [1×0] 两边共同悬置的是失败任务本身和环境、执行命令；这块不碰，是明确的不碰，不是漏掉  ⚡& 属性◈阳展开\n  [1×1] 第三条建议的落点也一致：把失败判据写死成退出码、日志关键字、预期输出三项，先有尺子再谈改进  属性◈阳展开\n  [1×0] 交付形态两边都认：就是三条，不许多给，也不许拿\"补充说明\"凑第四条  ⚡& 属性◈阳展开\n\n【ing 对撞】\n（未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 失败任务的原定义与预期结果（anchor）\n  💭 环境、执行命令与复现步骤（anchor）\n  💭 _run.err / _run.out 的实际报错内容（anchor）\n  💭 两边一致认定根因当前定不了，所以三条建议只能落在流程层——读取、复现、验收，不落修因（judge）\n  💭 两边共同悬置的是失败任务本身和环境、执行命令；这块不碰，是明确的不碰，不是漏掉（judge）\n  💭 交付形态两边都认：就是三条，不许多给，也不许拿\"补充说明\"凑第四条（judge）\n\n【view】\n## 一、两个 view 撞出了什么（第三者）\n\n第一件撞出来的东西，不是折中方案，而是**判据的归属空位**。任务书写“不要修改代码”“交 3 条”，把判据当成执行方该交的产物；现场那侧把“读到什么算定位成功”当成前提没给，因此停在“去读”。两边都以为判据在对方手里。于是三条建议全部建立在同一个未指定的量上——第一条要判据才知道读到哪一行算数，第三条才去写判据。判据同时是入口和出口，谁也没有明确它的归属。\n\n第二件：13 条候选里，带分歧的只有 7 条；剩下 6 条是两边本来就同向的落点。候选清单的并列写法让分歧看起来覆盖全部，实际上重合范围比分歧大。这个“写法本身”是第三者，它不属于任何一方。\n\n第三件：`_run.err` 和 `_run.out` 的存在，把“没给日志”从一个事实陈述降级为一句转述。降级之后，任务书里那句话不再是前提，而是待核项。\n\n## 二、哪些分歧已经被裁决（写极性 0/1/both 及其理由）\n\n极性约定：0 停在任务书/形式约束一侧，1 停在现场证据/可执行性一侧，b",
+          "answer_sha": "0816103919e2c3cd",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 13,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "逐层 solve gate 命中：both 层已解决",
+          "trace_id": "layer-both"
+        },
+        "all": {
+          "layer": "all",
+          "answer": "",
+          "answer_sha": "e3b0c44298fc1c14",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "oracle跳转：元数据由已执行 trace 补全（非自然停）",
+          "trace_id": "layer-all"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "policy": "dialectic",
+        "route_goal": "",
+        "answer": "针对该失败任务（“分析失败任务并给出 3 条可执行改进建议，且不修改代码”），可执行改进建议如下：\n\n1. 先固化失败证据链再谈改进：把 _run.err、_run.out 与 dgtf_config.yaml 的本次运行配置做时间戳对齐归档，并在 smoke_test.py 之外补一个只读的“失败复现清单”（记录命令、环境、输入、退出码、首末各 20 行日志），确保后续每条建议都能被同一份证据验证，避免在证据不全时反复试错。\n\n2. 把“不修改代码”的约束转化为可执行的诊断路径：优先用现有入口做分层定位——先跑 fast_gate.py 判断是门禁/配置层失败，再跑 smoke_test.py 判断是链路层失败，最后用 _audit_tmp/_ab_test_update.py 与 _ab_review.py 做 A/B 对照，把失败归因到“配置、依赖、本地链路、UI 端口”四类之一，并输出一页归因结论，而不是直接改实现。\n\n3. 针对本地链路与依赖做可回滚的收敛动作：依据 requirements.txt、requirements-local-model.txt、requirements-ui.txt 三份清单分别核对实际安装版本并生成差异报告；对 8772 推理服务与 8773 OpenAI 适配层做健康读数与端口自愈检查（README 所述本地链路守护与 health 读数），把“环境漂移”和“端口占用”这两类高频失败原因先排除，再决定是否需要动代码。\n\n补充建议（可作为第 4 条备选）：明确失败目标的验收口径——把“给出 3 条建议”定义为“每条建议都附带可观测的验证命令与预期输出”，否则该子任务会因缺少可判定完成标准而再次被判为失败。\n\n保留的张力/未判定：任务要求“不修改代码”，但仓库现状（README 声明已转私有、App 停在 2.4.1、公开入口关闭）与失败日志所指向的真实故障点可能只能通过改代码修复；因此建议集中在诊断与证据固化，是否触及实现层修复留作未判定。\n残余风险：未读取 _run.err/_run.out 的实际内容，失败根因仍属推断；若真实失败是引擎内部逻辑缺陷而非配置/依赖/端口问题，上述三条建议只能缩小范围而不能直接消除失败。\n证伪条件：若按建议 1-3 执行后，fast_gate.py 与 smoke_test.py 均通过且 _run.err 不再复现同类错误，则说明失败根因在环境/配置层，本回答的归因成立；若在证据齐全、依赖一致、端口健康的情况下仍稳定复现同一错误，则本回答的改进方向被证伪，需转向引擎实现层排查。",
+        "answer_sha": "61c80e253f3e2c70",
+        "answer_source": "early_solve",
+        "answer_status": "early_solved_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "status": "route_completed",
+        "contract": {
+          "schema": "dgtf.route_answer_contract.v1",
+          "user_question": "当前子任务：失败目标\n\n前序结果：\n请分析以下失败任务并给出 3 条可执行改进建议，不要修改代码 → 工作区文件：\nCHANGELOG.md\nCODE_OF_CONDUCT.md\nCONTRIBUTING.md\nLICENSE\nNOTICE\nPROJECT_LAYOUT.md\nPROJECT_MAP.md\nREADME.md\nSECURITY.md\nTHIRD_PARTY_NOTICES.md\n_run.err\n_run.out\ndgtf_config.yaml\nfast_gate.py\nrequirements-local-model.txt\nrequirements-ui.txt\nrequirements.txt\nsmoke_test.py\n_audit_tmp/_ab_review.py\n_audit_tmp/_ab_test_update.py\n\n文件 README.md 摘录：\n# Meta-DGTF-道生三阶模型\r\n\r\n> **仓库状态（2026-11-07）**：本仓库已转为私有，不再公开。App 停在 2.4.1，不再公开构建/发版/更新；未来如需公开，只公开独立的 engine-only 仓库和引擎 Release。公开 GitHub Pages / raw / Release 入口已关闭。\r\n\r\n一个**单文件四层螺旋推理引擎** + **V2 三平面核心** + **本地 Web 工作台**：\r\n修行 / 研究 / 对撞 / 元，跑出可审计、可回放、可融合的产物。\r\n\r\n- **当前版本**：V2.4.1（引擎 V2.4.1 / App 2.10.40；本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫）\r\n- **生产引擎**：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py\r\n- **发布说明**：docs/releases/V2.4.1.md\r\n- **状态快照**：docs/项目状态快照_20261108.md\r\n- **V2 核心**：dgtf_engine/dgtf_v2/\r\n- **人用界面**：dgtf_app/（App 2.10.40，DSH Web 端口自愈 + 发送提速 + 读数台 + 本地链路两段守护 + 道生专属模式 + DSH 本对话实时镜像 + 健康读数缓存）\r\n- **本地链路**：dgtf_local_llm/（8772 推理服务，fp32 底座 + CUDA graph 采样/复用）+ scripts/local_model/openai_shim.py（8773 OpenAI 适配层）\r\n- **融合实现**：单引擎内联（Meta-DGTF-V2.4.1.py）；V2.1 外部模块仅作回滚参考\r\n- **历史清单**：dgtf_engine/dgtf_v2/history_manifest.json",
+          "route_policy": "dialectic",
+          "route_start": "descend|ascend",
+          "route_end": "all",
+          "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+          "answer_must_include": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "must_not": [
+            "不得只报告流程已完成",
+            "不得把质量分/门禁当作用户问题已解决",
+            "不得隐藏未判定与残余风险"
+          ],
+          "falsifier_required": true,
+          "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+          "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+        },
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "groups": {
+            "整合后的回答": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "整合",
+                "整体",
+                "收束",
+                "归纳"
+              ]
+            },
+            "保留的张力/未判定": {
+              "ok": true,
+              "hit": "张力",
+              "keywords": [
+                "张力",
+                "悬置",
+                "未判定",
+                "未知"
+              ]
+            },
+            "残余风险": {
+              "ok": true,
+              "hit": "残余",
+              "keywords": [
+                "残余",
+                "风险",
+                "未交代"
+              ]
+            },
+            "证伪条件": {
+              "ok": true,
+              "hit": "证伪",
+              "keywords": [
+                "证伪",
+                "反例",
+                "推翻"
+              ]
+            }
+          },
+          "coverage": 0.75,
+          "missing": [
+            "整合后的回答"
+          ],
+          "checked_chars": 1096,
+          "note": "契约覆盖审计；不证明答案真实/正确"
+        },
+        "completed_at": "2026-11-11T12:08:32",
+        "trace_id": "route"
+      },
+      "convergence_answer": {
+        "answer": "针对该失败任务（“分析失败任务并给出 3 条可执行改进建议，且不修改代码”），可执行改进建议如下：\n\n1. 先固化失败证据链再谈改进：把 _run.err、_run.out 与 dgtf_config.yaml 的本次运行配置做时间戳对齐归档，并在 smoke_test.py 之外补一个只读的“失败复现清单”（记录命令、环境、输入、退出码、首末各 20 行日志），确保后续每条建议都能被同一份证据验证，避免在证据不全时反复试错。\n\n2. 把“不修改代码”的约束转化为可执行的诊断路径：优先用现有入口做分层定位——先跑 fast_gate.py 判断是门禁/配置层失败，再跑 smoke_test.py 判断是链路层失败，最后用 _audit_tmp/_ab_test_update.py 与 _ab_review.py 做 A/B 对照，把失败归因到“配置、依赖、本地链路、UI 端口”四类之一，并输出一页归因结论，而不是直接改实现。\n\n3. 针对本地链路与依赖做可回滚的收敛动作：依据 requirements.txt、requirements-local-model.txt、requirements-ui.txt 三份清单分别核对实际安装版本并生成差异报告；对 8772 推理服务与 8773 OpenAI 适配层做健康读数与端口自愈检查（README 所述本地链路守护与 health 读数），把“环境漂移”和“端口占用”这两类高频失败原因先排除，再决定是否需要动代码。\n\n补充建议（可作为第 4 条备选）：明确失败目标的验收口径——把“给出 3 条建议”定义为“每条建议都附带可观测的验证命令与预期输出”，否则该子任务会因缺少可判定完成标准而再次被判为失败。\n\n保留的张力/未判定：任务要求“不修改代码”，但仓库现状（README 声明已转私有、App 停在 2.4.1、公开入口关闭）与失败日志所指向的真实故障点可能只能通过改代码修复；因此建议集中在诊断与证据固化，是否触及实现层修复留作未判定。\n残余风险：未读取 _run.err/_run.out 的实际内容，失败根因仍属推断；若真实失败是引擎内部逻辑缺陷而非配置/依赖/端口问题，上述三条建议只能缩小范围而不能直接消除失败。\n证伪条件：若按建议 1-3 执行后，fast_gate.py 与 smoke_test.py 均通过且 _run.err 不再复现同类错误，则说明失败根因在环境/配置层，本回答的归因成立；若在证据齐全、依赖一致、端口健康的情况下仍稳定复现同一错误，则本回答的改进方向被证伪，需转向引擎实现层排查。",
+        "answer_sha": "61c80e253f3e2c70",
+        "answer_source": "early_solve",
+        "status": "solved",
+        "solve_stop": true,
+        "converge_stop": false,
+        "thesis_converged": true,
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "reason": "问题已解决",
+        "completed_at": "2026-11-11T12:08:32",
+        "trace_id": "convergence"
+      },
+      "stop_answer": {},
+      "final": {
+        "answer": "针对该失败任务（“分析失败任务并给出 3 条可执行改进建议，且不修改代码”），可执行改进建议如下：\n\n1. 先固化失败证据链再谈改进：把 _run.err、_run.out 与 dgtf_config.yaml 的本次运行配置做时间戳对齐归档，并在 smoke_test.py 之外补一个只读的“失败复现清单”（记录命令、环境、输入、退出码、首末各 20 行日志），确保后续每条建议都能被同一份证据验证，避免在证据不全时反复试错。\n\n2. 把“不修改代码”的约束转化为可执行的诊断路径：优先用现有入口做分层定位——先跑 fast_gate.py 判断是门禁/配置层失败，再跑 smoke_test.py 判断是链路层失败，最后用 _audit_tmp/_ab_test_update.py 与 _ab_review.py 做 A/B 对照，把失败归因到“配置、依赖、本地链路、UI 端口”四类之一，并输出一页归因结论，而不是直接改实现。\n\n3. 针对本地链路与依赖做可回滚的收敛动作：依据 requirements.txt、requirements-local-model.txt、requirements-ui.txt 三份清单分别核对实际安装版本并生成差异报告；对 8772 推理服务与 8773 OpenAI 适配层做健康读数与端口自愈检查（README 所述本地链路守护与 health 读数），把“环境漂移”和“端口占用”这两类高频失败原因先排除，再决定是否需要动代码。\n\n补充建议（可作为第 4 条备选）：明确失败目标的验收口径——把“给出 3 条建议”定义为“每条建议都附带可观测的验证命令与预期输出”，否则该子任务会因缺少可判定完成标准而再次被判为失败。\n\n保留的张力/未判定：任务要求“不修改代码”，但仓库现状（README 声明已转私有、App 停在 2.4.1、公开入口关闭）与失败日志所指向的真实故障点可能只能通过改代码修复；因此建议集中在诊断与证据固化，是否触及实现层修复留作未判定。\n残余风险：未读取 _run.err/_run.out 的实际内容，失败根因仍属推断；若真实失败是引擎内部逻辑缺陷而非配置/依赖/端口问题，上述三条建议只能缩小范围而不能直接消除失败。\n证伪条件：若按建议 1-3 执行后，fast_gate.py 与 smoke_test.py 均通过且 _run.err 不再复现同类错误，则说明失败根因在环境/配置层，本回答的归因成立；若在证据齐全、依赖一致、端口健康的情况下仍稳定复现同一错误，则本回答的改进方向被证伪，需转向引擎实现层排查。",
+        "answer_sha": "61c80e253f3e2c70",
+        "answer_source": "early_solve",
+        "answer_status": "early_solved_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": "0",
+          "action": "run",
+          "why": "",
+          "at": "2026-11-11T12:08:32",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 2,
+          "layer": "1",
+          "action": "run",
+          "why": "",
+          "at": "2026-11-11T12:08:32",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 3,
+          "layer": "both",
+          "action": "run",
+          "why": "",
+          "at": "2026-11-11T12:08:32",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 4,
+          "layer": "all",
+          "action": "run",
+          "why": "",
+          "at": "2026-11-11T12:08:32",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 5,
+          "layer": "0",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-11T12:08:32",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 6,
+          "layer": "0",
+          "action": "run",
+          "why": "",
+          "at": "2026-11-11T12:08:32",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 7,
+          "layer": "1",
+          "action": "run",
+          "why": "",
+          "at": "2026-11-11T12:08:32",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 8,
+          "layer": "both",
+          "action": "run",
+          "why": "",
+          "at": "2026-11-11T12:08:32",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 9,
+          "layer": "all",
+          "action": "run",
+          "why": "",
+          "at": "2026-11-11T12:08:32",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 10,
+          "layer": "0",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-11T12:08:32",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 11,
+          "layer": "1",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-11T12:08:32",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 12,
+          "layer": "both",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-11T12:08:32",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 13,
+          "layer": "all",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-11T12:08:32",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 14,
+          "layer": "1",
+          "action": "jump_request",
+          "why": "0 后研究层无答案候选，回跳 1",
+          "at": "2026-11-11T12:08:32",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 15,
+          "layer": "1",
+          "action": "auto_reentry",
+          "why": "0 后研究层无答案候选，回跳 1",
+          "at": "2026-11-11T12:08:32",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 16,
+          "layer": "0",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-11T12:08:32",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 17,
+          "layer": "1",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-11T12:08:32",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 18,
+          "layer": "both",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-11T12:08:32",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 19,
+          "layer": "all",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-11T12:08:32",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 20,
+          "layer": "0",
+          "action": "early_solve_check",
+          "why": "not_solved_yet",
+          "at": "2026-11-11T12:08:32",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 21,
+          "layer": "1",
+          "action": "early_solve_check",
+          "why": "not_solved_yet",
+          "at": "2026-11-11T12:08:32",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 22,
+          "layer": "both",
+          "action": "early_solve_check",
+          "why": "solved_at_layer",
+          "at": "2026-11-11T12:08:32",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 23,
+          "layer": "both",
+          "action": "early_solve_stop",
+          "why": "问题在层内已解决；立即停止，不再进入后续层/回跳",
+          "at": "2026-11-11T12:08:32",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 24,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-11T12:08:32",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 25,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-11T12:08:32",
+          "answer_sha": "e3b0c44298fc1c14",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 1
+          }
+        },
+        {
+          "seq": 26,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-11T12:08:32",
+          "answer_sha": "e3b0c44298fc1c14",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 27,
+          "layer": "both",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-11T12:08:32",
+          "answer_sha": "0816103919e2c3cd",
+          "counts": {
+            "candidates": 13,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 28,
+          "layer": "all",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-11T12:08:32",
+          "answer_sha": "e3b0c44298fc1c14",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 29,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-11T12:08:32",
+          "route": [
+            "0",
+            "1",
+            "both",
+            "all"
+          ],
+          "answer_sha": "61c80e253f3e2c70"
+        },
+        {
+          "seq": 30,
+          "layer": null,
+          "action": "convergence_answer",
+          "why": "问题已解决",
+          "at": "2026-11-11T12:08:32",
+          "status": "solved",
+          "answer_sha": "61c80e253f3e2c70"
+        }
+      ],
+      "trace_n": 30,
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "built_at": "2026-11-11T12:08:32"
+    },
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "solve_decision": {
+      "schema": "dgtf.solve_decision.v1",
+      "stop": true,
+      "solve_stop": true,
+      "converge_stop": false,
+      "paused": false,
+      "p6_no_ckpt_checkpoint": false,
+      "budget_hit": false,
+      "action": "stop",
+      "checkpoint_only": false,
+      "route_end_reached": true,
+      "answer_contract_coverage": 0.75,
+      "thesis_converged": true,
+      "has_answer": true,
+      "reason": "问题已解决",
+      "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+    },
+    "items": [],
+    "reviewer": "aL",
+    "label": "partial",
+    "comment": "",
+    "signed_at": "2026-11-16T23:21:19",
+    "artifact_trace": {
+      "schema": "dgtf.artifact_trace.v1",
+      "run_id": "20261111_120405",
+      "md": "20261111_120817_当前子任务失败目标前序结果请分.md",
+      "md_sha256": "5e6dee0e73519e11a54cfb79e61133280ea443a33837cc2e6b7618f5ec960f7a",
+      "packed": "20261111_120817_当前子任务失败目标前序结果请分.packed.json",
+      "packed_sha256": "e8225d0cbf551b879fa6d9211bfafc8706f689c74b51067de2bfd7abed4b4079",
+      "git_sha": "d7d1f68",
+      "engine_version": "V2.4.1"
+    },
+    "final_acceptance_packet_sha": "",
+    "final_acceptance_status": "",
+    "human_quality": "human_partial",
+    "human_ready": false,
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "73e9362a806d369191a7d5e5eccc10fd35c3713c1266fdc2dd46b8a7e43d4598",
+    "record_hash": "ab6b4fd3405e82c6167c36a230eb3ad1157ad1e5ef22f396faa4e1b932d34a22",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "ab6b4fd3405e82c6167c36a230eb3ad1157ad1e5ef22f396faa4e1b932d34a22",
+      "timestamp_utc": "2026-11-16T15:21:22+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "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"
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "T7IM2SbpBsxK/fT5I0BGK0w1FrSJBjTmxsNJYCd9yPDbMHkzyP1T7+2WyJMorr6Eh6yNnKlfnOvSLVXu8R2xBA=="
+    }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "20261116_005737",
+    "answer_sha": "f902e7d4b10bea27",
+    "answer_excerpt": "水的三态变化（固态冰、液态水、气态水蒸气）由温度与压强共同决定，并受能量交换与杂质/成核条件影响。主要驱动因素包括：1）温度：决定分子平均动能，升温使冰→水→水蒸气（熔化、汽化、升华），降温反之（凝结、凝固、凝华）。2）压强：改变相变温度与相平衡，如低压下沸点降低、冰直接升华更易发生；高压可抑制汽化或促使冰的多种晶型转变。3）能量输入/输出（潜热）：熔化热、汽化热、升华热的吸收或释放驱动相变方向与速率。4）环境水汽压/相对湿度：决定蒸发与凝结的净方向，是云、雾、露、霜形成的直接控制量。5）成核条件与杂质：凝结核、冰核、容器表面影响过冷、过饱和与相变启动，可造成亚稳态。6）动力学因素：加热/冷却速率、风速、扩散与对流影响相变速率与是否达到平衡。总体上，温度与压强是热力学主控因素，能量与水汽通量是过程驱动，成核与动力学决定实际路径与滞后。\n\n保留的张力/未判定：热力学平衡态（由温度、压强唯一确定相）与实际大气/实验中的亚稳态（过冷水、过饱和蒸汽）之间的张力未完全判定：前者给出相图判据，后者依赖成核动力学与时间尺度。\n残余风险：在快速冷却、缺乏凝结核或强对流条件下，仅用温度-压强相图预测相变可能失效，出现过冷、过饱和或滞后现象，导致对实际三态变化的判断偏差。\n证伪条件：若在受控实验中，固定温度与压强并排除杂质与成核影响后，仍观察到与相图预测不符的相变方向或相变温度显著偏移，且无法用动力学滞后解释，则上述因素框架需修正。",
+    "answer_summary": {
+      "answer": "水的三态变化（固态冰、液态水、气态水蒸气）由温度与压强共同决定，并受能量交换与杂质/成核条件影响。主要驱动因素包括：1）温度：决定分子平均动能，升温使冰→水→水蒸气（熔化、汽化、升华），降温反之（凝结、凝固、凝华）。2）压强：改变相变温度与相平衡，如低压下沸点降低、冰直接升华更易发生；高压可抑制汽化或促使冰的多种晶型转变。3）能量输入/输出（潜热）：熔化热、汽化热、升华热的吸收或释放驱动相变方向与速率。4）环境水汽压/相对湿度：决定蒸发与凝结的净方向，是云、雾、露、霜形成的直接控制量。5）成核条件与杂质：凝结核、冰核、容器表面影响过冷、过饱和与相变启动，可造成亚稳态。6）动力学因素：加热/冷却速率、风速、扩散与对流影响相变速率与是否达到平衡。总体上，温度与压强是热力学主控因素，能量与水汽通量是过程驱动，成核与动力学决定实际路径与滞后。\n\n保留的张力/未判定：热力学平衡态（由温度、压强唯一确定相）与实际大气/实验中的亚稳态（过冷水、过饱和蒸汽）之间的张力未完全判定：前者给出相图判据，后者依赖成核动力学与时间尺度。\n残余风险：在快速冷却、缺乏凝结核或强对流条件下，仅用温度-压强相图预测相变可能失效，出现过冷、过饱和或滞后现象，导致对实际三态变化的判断偏差。\n证伪条件：若在受控实验中，固定温度与压强并排除杂质与成核影响后，仍观察到与相图预测不符的相变方向或相变温度显著偏移，且无法用动力学滞后解释，则上述因素框架需修正。",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "raw_answer_ready": true,
+      "answer_quality": "unverified",
+      "answer_contract": {
+        "tension": "热力学平衡态（由温度、压强唯一确定相）与实际大气/实验中的亚稳态（过冷水、过饱和蒸汽）之间的张力未完全判定：前者给出相图判据，后者依赖成核动力学与时间尺度。",
+        "residual_risk": "在快速冷却、缺乏凝结核或强对流条件下，仅用温度-压强相图预测相变可能失效，出现过冷、过饱和或滞后现象，导致对实际三态变化的判断偏差。",
+        "falsifier": "若在受控实验中，固定温度与压强并排除杂质与成核影响后，仍观察到与相图预测不符的相变方向或相变温度显著偏移，且无法用动力学滞后解释，则上述因素框架需修正。"
+      },
+      "answer_ready_reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+      "answer_generated_at": "2026-11-16T01:15:37"
+    },
+    "answer_source": "early_solve",
+    "answer_status": "early_solved_unverified",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "热力学平衡态（由温度、压强唯一确定相）与实际大气/实验中的亚稳态（过冷水、过饱和蒸汽）之间的张力未完全判定：前者给出相图判据，后者依赖成核动力学与时间尺度。",
+      "residual_risk": "在快速冷却、缺乏凝结核或强对流条件下，仅用温度-压强相图预测相变可能失效，出现过冷、过饱和或滞后现象，导致对实际三态变化的判断偏差。",
+      "falsifier": "若在受控实验中，固定温度与压强并排除杂质与成核影响后，仍观察到与相图预测不符的相变方向或相变温度显著偏移，且无法用动力学滞后解释，则上述因素框架需修正。"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 0 · 线头 1\n\n【锚点】水的三态变化有哪些驱动因素\n\n【候选】\n  [0×0] 水的三态变化驱动因素有水分子运动、颗粒间碰撞和非金属相互作用等。（起始）  属性◈阴展开\n  [0×0] --- - 关于  属性◈阴展开\n\n【ing 对撞】\n【六步展开】\n一、让两端各自把话说完\n\n二、各推到极端\n\n三、找反转点\n\n四、让对撞生成新东西（不是折中，是生成）\n\n五、标出撞不动的地方（用 '&' 标记）\n\n六、回到原始问题/处境\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  💭 一、让两端各自把话说完\n\n【探针回归】\n  ? 探针不能把这些词全丢开——它们是问题里最不能散掉的部分：三态变化、因素、驱动（回来：水的三态变化驱动因素有水分子运动、颗粒间碰撞和非金属相互作用等。（起始）--- 关于｜增益0.6）\n\n【尚未触及的方面】\n  💭 水的三态变化驱动因素有水分子运动、颗粒间碰撞和非金属相互作用等。（起始）（judge）\n  💭 --- - 关于（judge）\n\n【view】\n好的，我明白您的要求。以下是我将遵循的步骤：\n\n1. **第一步**：让这一整批产物（即是这个句子）作为一次运行的整体进行显形。\n2. **第二步和第三步**：\n   - 从第一段开始写“这一步不是把上面的产物再总结一遍——”\n   \n3. **第四步与第五步**：\n   - 写这两类悬置，并确保在每一条记录中都明确指出它们。\n\n4. **第六步与第七步**：\n   - 根据问题的不同处理姿势书写陈述并保留状态信息。\n5. **第八步与第九步**：\n   - 确保细节完整且清晰易懂。\n\n以下是标准格式示例：\n\n---\n\n## 这一步是... （一个主语 + ...作谓语）\n\n### 原因\n- (引言) 它是为了帮助你更好地了解当前的问题流程而设计的。（简单说明）\n    - 不要重复前面提到的内容：\"这是关于如何使用CoP服务时需要注意的一些事项\"。\n\n### 悬置\n1. 遇到不确定的情况，请暂时搁置直到有更多详细信息或确认下一步行动方向后重新考虑。\n2. 如果某个悬置被撤回了，则需注明原因：“什么被撤回了”。\n\n### 回应\n\n--- \n\n### 结论\n不要重述已经列出过的内容。\n\n---\n请允许我根据这些规则来具体编写您想要呈现的具体例子。\n\n【质量线索】position_all_same_structural, expand_imbalanced, no_amp_candidates\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】确定性自省核：未发现可疑项\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · 候选产出率（candidate_yield）：ok（n=2、n_new=2、new_ratio=1.0、max_sim=0.25、collapsed=False）\n  · ing 语义密度（ing_density）：ok（value=0.7468、chars=92）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+          "answer_sha": "f6f255ffcaf463fe",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 4,
+            "amps": 0,
+            "threads": 1,
+            "suspensions": 1
+          },
+          "stop_reason": "体力耗尽（2 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 2 / 无线头 0 / 停滞 2\n  本轮显形：& 0 / 线头 1 / 悬置 0 / 探针 1\n  未生质量：real",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】水的三态变化有哪些驱动因素\n\n【候选】\n  [0×1] [concept/event] 探究水的三态变化机制  ⚡& 属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n二、各推到极端\n\n三、找反转点\n\n四、让对撞生成新东西（不是折中，是生成）\n\n五、标出撞不动的地方（用 '&' 标记）\n\n六、回到原始问题/处境\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n好的，我将按照你的要求进行操作。以下是符合你所要求的 `.md` 文件内容：\n\n```markdown\n一、可判定部分 · 直接回答  \n   从【📗 可判定通道产物】的 answer 出发，\n   逐条回应对应子问题。\n\n二、不可判定部分 · 结构揭示  \n   从【📘 不可判定通道产物】出发，\n   逐条揭示不可判定的结构。\n\n三、★ 暂缓处理的部分（延迟债务）——每条写：子问题是什么 / \n   为什么延迟 / 原本的回访条件 / 最终状态。\n   \n四、螺旋轨迹  \n\n五、& 张力与悬空线头\n\n不要重述上面已有的原话，不要总结套话。\n```\n\n这样就满足了规定的要求，你可以复制并粘贴这个文件来使用它啦！\n\n【质量线索】position_all_same_structural, expand_imbalanced, too_many_amp_candidates(100%)\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】确定性自省核：未发现可疑项\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · 候选产出率（candidate_yield）：ok（n=1、n_new=1、new_ratio=1.0、max_sim=0.25、collapsed=False）\n  · ing 语义密度（ing_density）：ok（value=0.7534、chars=84）\n  · 输出内复读率（output_repetition）：ok（value=0.0、n=3）",
+          "answer_sha": "6cec42c5b79834a4",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 3,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "体力耗尽（3 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 3 / 无线头 3 / 停滞 0",
+          "trace_id": "layer-1"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "policy": "dialectic",
+        "route_goal": "",
+        "answer": "水的三态变化（固态冰、液态水、气态水蒸气）由温度与压强共同决定，并受能量交换与杂质/成核条件影响。主要驱动因素包括：1）温度：决定分子平均动能，升温使冰→水→水蒸气（熔化、汽化、升华），降温反之（凝结、凝固、凝华）。2）压强：改变相变温度与相平衡，如低压下沸点降低、冰直接升华更易发生；高压可抑制汽化或促使冰的多种晶型转变。3）能量输入/输出（潜热）：熔化热、汽化热、升华热的吸收或释放驱动相变方向与速率。4）环境水汽压/相对湿度：决定蒸发与凝结的净方向，是云、雾、露、霜形成的直接控制量。5）成核条件与杂质：凝结核、冰核、容器表面影响过冷、过饱和与相变启动，可造成亚稳态。6）动力学因素：加热/冷却速率、风速、扩散与对流影响相变速率与是否达到平衡。总体上，温度与压强是热力学主控因素，能量与水汽通量是过程驱动，成核与动力学决定实际路径与滞后。\n\n保留的张力/未判定：热力学平衡态（由温度、压强唯一确定相）与实际大气/实验中的亚稳态（过冷水、过饱和蒸汽）之间的张力未完全判定：前者给出相图判据，后者依赖成核动力学与时间尺度。\n残余风险：在快速冷却、缺乏凝结核或强对流条件下，仅用温度-压强相图预测相变可能失效，出现过冷、过饱和或滞后现象，导致对实际三态变化的判断偏差。\n证伪条件：若在受控实验中，固定温度与压强并排除杂质与成核影响后，仍观察到与相图预测不符的相变方向或相变温度显著偏移，且无法用动力学滞后解释，则上述因素框架需修正。",
+        "answer_sha": "0c2cd2d8bcd34b7f",
+        "answer_source": "early_solve",
+        "answer_status": "early_solved_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "status": "partial_route",
+        "contract": {
+          "schema": "dgtf.route_answer_contract.v1",
+          "user_question": "水的三态变化有哪些驱动因素",
+          "route_policy": "dialectic",
+          "route_start": "descend|ascend",
+          "route_end": "all",
+          "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+          "answer_must_include": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "must_not": [
+            "不得只报告流程已完成",
+            "不得把质量分/门禁当作用户问题已解决",
+            "不得隐藏未判定与残余风险"
+          ],
+          "falsifier_required": true,
+          "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+          "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+        },
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "profile": "direct_answer_with_boundary",
+          "groups": {
+            "直接回答": {
+              "ok": true,
+              "hit": "answer",
+              "keywords": [
+                "非空回答"
+              ]
+            },
+            "边界/不确定性": {
+              "ok": true,
+              "hit": "boundary",
+              "keywords": [
+                "边界",
+                "不确定",
+                "例外",
+                "风险",
+                "证伪",
+                "局限"
+              ]
+            }
+          },
+          "coverage": 1.0,
+          "missing": [],
+          "checked_chars": 616,
+          "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+        },
+        "completed_at": "2026-11-16T01:16:45",
+        "trace_id": "route"
+      },
+      "convergence_answer": {
+        "answer": "水的三态变化（固态冰、液态水、气态水蒸气）由温度与压强共同决定，并受能量交换与杂质/成核条件影响。主要驱动因素包括：1）温度：决定分子平均动能，升温使冰→水→水蒸气（熔化、汽化、升华），降温反之（凝结、凝固、凝华）。2）压强：改变相变温度与相平衡，如低压下沸点降低、冰直接升华更易发生；高压可抑制汽化或促使冰的多种晶型转变。3）能量输入/输出（潜热）：熔化热、汽化热、升华热的吸收或释放驱动相变方向与速率。4）环境水汽压/相对湿度：决定蒸发与凝结的净方向，是云、雾、露、霜形成的直接控制量。5）成核条件与杂质：凝结核、冰核、容器表面影响过冷、过饱和与相变启动，可造成亚稳态。6）动力学因素：加热/冷却速率、风速、扩散与对流影响相变速率与是否达到平衡。总体上，温度与压强是热力学主控因素，能量与水汽通量是过程驱动，成核与动力学决定实际路径与滞后。\n\n保留的张力/未判定：热力学平衡态（由温度、压强唯一确定相）与实际大气/实验中的亚稳态（过冷水、过饱和蒸汽）之间的张力未完全判定：前者给出相图判据，后者依赖成核动力学与时间尺度。\n残余风险：在快速冷却、缺乏凝结核或强对流条件下，仅用温度-压强相图预测相变可能失效，出现过冷、过饱和或滞后现象，导致对实际三态变化的判断偏差。\n证伪条件：若在受控实验中，固定温度与压强并排除杂质与成核影响后，仍观察到与相图预测不符的相变方向或相变温度显著偏移，且无法用动力学滞后解释，则上述因素框架需修正。",
+        "answer_sha": "0c2cd2d8bcd34b7f",
+        "answer_source": "early_solve",
+        "status": "solved",
+        "solve_stop": true,
+        "converge_stop": true,
+        "thesis_converged": true,
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "reason": "问题已解决",
+        "completed_at": "2026-11-16T01:16:45",
+        "trace_id": "convergence"
+      },
+      "stop_answer": {},
+      "final": {
+        "answer": "水的三态变化（固态冰、液态水、气态水蒸气）由温度与压强共同决定，并受能量交换与杂质/成核条件影响。主要驱动因素包括：1）温度：决定分子平均动能，升温使冰→水→水蒸气（熔化、汽化、升华），降温反之（凝结、凝固、凝华）。2）压强：改变相变温度与相平衡，如低压下沸点降低、冰直接升华更易发生；高压可抑制汽化或促使冰的多种晶型转变。3）能量输入/输出（潜热）：熔化热、汽化热、升华热的吸收或释放驱动相变方向与速率。4）环境水汽压/相对湿度：决定蒸发与凝结的净方向，是云、雾、露、霜形成的直接控制量。5）成核条件与杂质：凝结核、冰核、容器表面影响过冷、过饱和与相变启动，可造成亚稳态。6）动力学因素：加热/冷却速率、风速、扩散与对流影响相变速率与是否达到平衡。总体上，温度与压强是热力学主控因素，能量与水汽通量是过程驱动，成核与动力学决定实际路径与滞后。\n\n保留的张力/未判定：热力学平衡态（由温度、压强唯一确定相）与实际大气/实验中的亚稳态（过冷水、过饱和蒸汽）之间的张力未完全判定：前者给出相图判据，后者依赖成核动力学与时间尺度。\n残余风险：在快速冷却、缺乏凝结核或强对流条件下，仅用温度-压强相图预测相变可能失效，出现过冷、过饱和或滞后现象，导致对实际三态变化的判断偏差。\n证伪条件：若在受控实验中，固定温度与压强并排除杂质与成核影响后，仍观察到与相图预测不符的相变方向或相变温度显著偏移，且无法用动力学滞后解释，则上述因素框架需修正。",
+        "answer_sha": "0c2cd2d8bcd34b7f",
+        "answer_source": "early_solve",
+        "answer_status": "early_solved_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": "0",
+          "action": "run",
+          "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+          "at": "2026-11-16T01:16:45",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 2,
+          "layer": "0",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-16T01:16:45",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "jump_request",
+          "why": "0 后研究层无答案候选，回跳 1",
+          "at": "2026-11-16T01:16:45",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 4,
+          "layer": "1",
+          "action": "auto_reentry",
+          "why": "0 后研究层无答案候选，回跳 1",
+          "at": "2026-11-16T01:16:45",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 5,
+          "layer": "0",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T01:16:45",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 6,
+          "layer": "0",
+          "action": "early_solve_check",
+          "why": "not_solved_yet",
+          "at": "2026-11-16T01:16:45",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 7,
+          "layer": "1",
+          "action": "run",
+          "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+          "at": "2026-11-16T01:16:45",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 8,
+          "layer": "1",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-16T01:16:45",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 9,
+          "layer": "1",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T01:16:45",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 10,
+          "layer": "1",
+          "action": "early_solve_check",
+          "why": "solved_at_layer",
+          "at": "2026-11-16T01:16:45",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 11,
+          "layer": "1",
+          "action": "early_solve_stop",
+          "why": "问题在层内已解决；立即停止，不再进入后续层/回跳",
+          "at": "2026-11-16T01:16:45",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 12,
+          "layer": "0",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T01:16:45",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 13,
+          "layer": "1",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T01:16:45",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 14,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-16T01:16:45",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 15,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-16T01:16:45",
+          "answer_sha": "f6f255ffcaf463fe",
+          "counts": {
+            "candidates": 4,
+            "amps": 0,
+            "threads": 1,
+            "suspensions": 1
+          }
+        },
+        {
+          "seq": 16,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-16T01:16:45",
+          "answer_sha": "6cec42c5b79834a4",
+          "counts": {
+            "candidates": 3,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 17,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-16T01:16:45",
+          "route": [
+            "0",
+            "1",
+            "both",
+            "all"
+          ],
+          "answer_sha": "0c2cd2d8bcd34b7f"
+        },
+        {
+          "seq": 18,
+          "layer": null,
+          "action": "convergence_answer",
+          "why": "问题已解决",
+          "at": "2026-11-16T01:16:45",
+          "status": "solved",
+          "answer_sha": "0c2cd2d8bcd34b7f"
+        }
+      ],
+      "trace_n": 18,
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "built_at": "2026-11-16T01:16:45"
+    },
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "solve_decision": {
+      "schema": "dgtf.solve_decision.v1",
+      "stop": true,
+      "solve_stop": true,
+      "converge_stop": true,
+      "paused": false,
+      "p6_no_ckpt_checkpoint": false,
+      "budget_hit": false,
+      "action": "stop",
+      "checkpoint_only": false,
+      "route_end_reached": false,
+      "answer_contract_coverage": 1.0,
+      "thesis_converged": true,
+      "has_answer": true,
+      "reason": "问题已解决",
+      "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+    },
+    "items": [],
+    "reviewer": "aL",
+    "label": "partial",
+    "comment": "",
+    "signed_at": "2026-11-16T23:21:44",
+    "artifact_trace": {
+      "schema": "dgtf.artifact_trace.v1",
+      "run_id": "20261116_005737",
+      "md": "20261116_011602_水的三态变化有哪些驱动因素.md",
+      "md_sha256": "b0b8141c012a0aabfd6c8b4f89bccddfac206a9078e2c13bf484d083f51c104b",
+      "packed": "20261116_011602_水的三态变化有哪些驱动因素.packed.json",
+      "packed_sha256": "8ccf49b0ce0a0af92f0bda7d32cf24c9210efc517112900e1c7cd4537c4b3092",
+      "git_sha": "12e57bc4",
+      "engine_version": "V2.4.1"
+    },
+    "final_acceptance_packet_sha": "",
+    "final_acceptance_status": "",
+    "human_quality": "human_partial",
+    "human_ready": false,
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "ab6b4fd3405e82c6167c36a230eb3ad1157ad1e5ef22f396faa4e1b932d34a22",
+    "record_hash": "03aff87d180ef7fd6eb93fdb73eaa0718602039e4df88d13b24c9eb5d5cd08c8",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "03aff87d180ef7fd6eb93fdb73eaa0718602039e4df88d13b24c9eb5d5cd08c8",
+      "timestamp_utc": "2026-11-16T15:21:47+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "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"
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "6hoiTphymzIuEibamROLuEPviXe76taNcE1jThNpi2skzOkTnEakKcyo8BAIhNS4FzsEcwT8LOeJz87MFZDDCg=="
+    }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "20261116_003913",
+    "answer_sha": "24d1f399eada9fa9",
+    "answer_excerpt": "截至当前可核验口径，2025年全球主要经济体的GDP增速尚不能给出一套完整、统一、终值的官方数字：2025年多数经济体全年数据仍在发布或修订过程中，且不同来源在统计口径（实际/名义、日历/季节调整、年均/同比）和预测/初值/终值之间差异明显。可用的框架是：美国2025年实际GDP增速大致处于1.5%—2.5%区间的讨论范围；欧元区大致在0.8%—1.5%；中国官方目标与实现值围绕5%左右；日本大致在0.5%—1.5%；印度在主要经济体中偏高，大致6%—7%；英国大致1%—1.5%。上述均为区间性、待终值确认的判断，不应视为已定稿的各国全年增速清单。\n\n保留的张力/未判定：用户要求的是逐经济体确定的2025年全年增速，而当前可核验信息只能支持区间与口径说明；预测值与初值、终值之间的差异未被消解。\n残余风险：若把区间中值当作确定答案引用，可能与后续官方终值或修订值不一致；不同机构对同一经济体的口径差异也会造成误读。\n证伪条件：若任一主要经济体官方统计机构发布2025年全年实际GDP终值，且该终值落在上述区间之外，或明确显示区间判断有误，则本回答的区间框架被证伪。",
+    "answer_summary": {
+      "answer": "截至当前可核验口径，2025年全球主要经济体的GDP增速尚不能给出一套完整、统一、终值的官方数字：2025年多数经济体全年数据仍在发布或修订过程中，且不同来源在统计口径（实际/名义、日历/季节调整、年均/同比）和预测/初值/终值之间差异明显。可用的框架是：美国2025年实际GDP增速大致处于1.5%—2.5%区间的讨论范围；欧元区大致在0.8%—1.5%；中国官方目标与实现值围绕5%左右；日本大致在0.5%—1.5%；印度在主要经济体中偏高，大致6%—7%；英国大致1%—1.5%。上述均为区间性、待终值确认的判断，不应视为已定稿的各国全年增速清单。\n\n保留的张力/未判定：用户要求的是逐经济体确定的2025年全年增速，而当前可核验信息只能支持区间与口径说明；预测值与初值、终值之间的差异未被消解。\n残余风险：若把区间中值当作确定答案引用，可能与后续官方终值或修订值不一致；不同机构对同一经济体的口径差异也会造成误读。\n证伪条件：若任一主要经济体官方统计机构发布2025年全年实际GDP终值，且该终值落在上述区间之外，或明确显示区间判断有误，则本回答的区间框架被证伪。",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "raw_answer_ready": true,
+      "answer_quality": "unverified",
+      "answer_contract": {
+        "tension": "用户要求的是逐经济体确定的2025年全年增速，而当前可核验信息只能支持区间与口径说明；预测值与初值、终值之间的差异未被消解。",
+        "residual_risk": "若把区间中值当作确定答案引用，可能与后续官方终值或修订值不一致；不同机构对同一经济体的口径差异也会造成误读。",
+        "falsifier": "若任一主要经济体官方统计机构发布2025年全年实际GDP终值，且该终值落在上述区间之外，或明确显示区间判断有误，则本回答的区间框架被证伪。"
+      },
+      "answer_ready_reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+      "answer_generated_at": "2026-11-16T00:50:37"
+    },
+    "answer_source": "early_solve",
+    "answer_status": "early_solved_unverified",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "用户要求的是逐经济体确定的2025年全年增速，而当前可核验信息只能支持区间与口径说明；预测值与初值、终值之间的差异未被消解。",
+      "residual_risk": "若把区间中值当作确定答案引用，可能与后续官方终值或修订值不一致；不同机构对同一经济体的口径差异也会造成误读。",
+      "falsifier": "若任一主要经济体官方统计机构发布2025年全年实际GDP终值，且该终值落在上述区间之外，或明确显示区间判断有误，则本回答的区间框架被证伪。"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】当下要处理：全球主要经济体的GDP增速是多少\n\n【候选】\n  [0×1] [concept/event/person/object] 当前的问题  ⚡& 属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n---\n二、各推到极端  \n===\n三、找反转点  \n====\n四、让对撞生成新东西（不是折中，是生成）\n====\n\n五、标出撞不动的地方（用 '&' 标记）  \n=====\n\n六、回到原始问题/处境  \n=====\n---\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 经济指标分析（anchor）\n\n【view】\n好的，我明白了。请继续让我根据您的指导进行处理和阐明。\n\n【元反思】\n  ∘ 没有新的不可通约处\n\n【质量线索】position_all_same_structural, expand_imbalanced, too_many_amp_candidates(100%)\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】确定性自省核：未发现可疑项\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=0.75、ratio=0.9167、fidelity=0.75）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：thin（value=0.55、chars=124）\n  · 输出内复读率（output_repetition）：ok（value=0.1224、n=3）",
+          "answer_sha": "7060f4c6c572889e",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 1,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 1
+          },
+          "stop_reason": "连续 2 轮有新增但无推进（修行层无新增或无推进） + 连续 2 轮无线头新增（方向走完了），螺旋停止\n  本轮显形：& 0 / 线头 0 / 悬置 0 / 探针 0\n  未生质量：lazy",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】当下要处理：全球主要经济体的GDP增速分别是多少？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n明白了，我将按照您的要求进行总结和呈现。以下是本次总结的主要内容：\n\n### 一、可判定部分\n\n#### 直接回答\n从【📗 可判定通道产物】的 answer 出发，\n\n1. **答案**：我们已经确认了收款人信息。\n2. **表现形式**：\n   - 示例回复：“对于该客户的信息进行了验证。”\n\n#### 结构揭示\n- **历史了解**\n  - 验证过的收款人的基本信息。\n\n- **今日提供的数据**\n  - 用户支付的具体交易记录（例如订单号、付款金额等）。\n\n---\n\n请继续讨论当前的问题或需要进一步澄清的内容。\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=0.875、ratio=1.0417、fidelity=0.875）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "b46bb64ddde8f835",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 2,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "体力耗尽（3 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 3 / 无线头 3 / 停滞 0",
+          "trace_id": "layer-1"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "0",
+          "1"
+        ],
+        "policy": "dialectic",
+        "route_goal": "",
+        "answer": "截至当前可核验口径，2025年全球主要经济体的GDP增速尚不能给出一套完整、统一、终值的官方数字：2025年多数经济体全年数据仍在发布或修订过程中，且不同来源在统计口径（实际/名义、日历/季节调整、年均/同比）和预测/初值/终值之间差异明显。可用的框架是：美国2025年实际GDP增速大致处于1.5%—2.5%区间的讨论范围；欧元区大致在0.8%—1.5%；中国官方目标与实现值围绕5%左右；日本大致在0.5%—1.5%；印度在主要经济体中偏高，大致6%—7%；英国大致1%—1.5%。上述均为区间性、待终值确认的判断，不应视为已定稿的各国全年增速清单。\n\n保留的张力/未判定：用户要求的是逐经济体确定的2025年全年增速，而当前可核验信息只能支持区间与口径说明；预测值与初值、终值之间的差异未被消解。\n残余风险：若把区间中值当作确定答案引用，可能与后续官方终值或修订值不一致；不同机构对同一经济体的口径差异也会造成误读。\n证伪条件：若任一主要经济体官方统计机构发布2025年全年实际GDP终值，且该终值落在上述区间之外，或明确显示区间判断有误，则本回答的区间框架被证伪。",
+        "answer_sha": "758fc2d284feb190",
+        "answer_source": "early_solve",
+        "answer_status": "early_solved_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "status": "partial_route",
+        "contract": {
+          "schema": "dgtf.route_answer_contract.v1",
+          "user_question": "2025年全球主要经济体的GDP增速分别是多少？",
+          "route_policy": "dialectic",
+          "route_start": "descend|ascend",
+          "route_end": "all",
+          "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+          "answer_must_include": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "must_not": [
+            "不得只报告流程已完成",
+            "不得把质量分/门禁当作用户问题已解决",
+            "不得隐藏未判定与残余风险"
+          ],
+          "falsifier_required": true,
+          "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+          "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+        },
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "profile": "direct_answer_with_boundary",
+          "groups": {
+            "直接回答": {
+              "ok": true,
+              "hit": "answer",
+              "keywords": [
+                "非空回答"
+              ]
+            },
+            "边界/不确定性": {
+              "ok": true,
+              "hit": "boundary",
+              "keywords": [
+                "边界",
+                "不确定",
+                "例外",
+                "风险",
+                "证伪",
+                "局限"
+              ]
+            }
+          },
+          "coverage": 1.0,
+          "missing": [],
+          "checked_chars": 486,
+          "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+        },
+        "completed_at": "2026-11-16T00:51:39",
+        "trace_id": "route"
+      },
+      "convergence_answer": {
+        "answer": "截至当前可核验口径，2025年全球主要经济体的GDP增速尚不能给出一套完整、统一、终值的官方数字：2025年多数经济体全年数据仍在发布或修订过程中，且不同来源在统计口径（实际/名义、日历/季节调整、年均/同比）和预测/初值/终值之间差异明显。可用的框架是：美国2025年实际GDP增速大致处于1.5%—2.5%区间的讨论范围；欧元区大致在0.8%—1.5%；中国官方目标与实现值围绕5%左右；日本大致在0.5%—1.5%；印度在主要经济体中偏高，大致6%—7%；英国大致1%—1.5%。上述均为区间性、待终值确认的判断，不应视为已定稿的各国全年增速清单。\n\n保留的张力/未判定：用户要求的是逐经济体确定的2025年全年增速，而当前可核验信息只能支持区间与口径说明；预测值与初值、终值之间的差异未被消解。\n残余风险：若把区间中值当作确定答案引用，可能与后续官方终值或修订值不一致；不同机构对同一经济体的口径差异也会造成误读。\n证伪条件：若任一主要经济体官方统计机构发布2025年全年实际GDP终值，且该终值落在上述区间之外，或明确显示区间判断有误，则本回答的区间框架被证伪。",
+        "answer_sha": "758fc2d284feb190",
+        "answer_source": "early_solve",
+        "status": "solved",
+        "solve_stop": true,
+        "converge_stop": true,
+        "thesis_converged": true,
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "reason": "问题已解决",
+        "completed_at": "2026-11-16T00:51:39",
+        "trace_id": "convergence"
+      },
+      "stop_answer": {},
+      "final": {
+        "answer": "截至当前可核验口径，2025年全球主要经济体的GDP增速尚不能给出一套完整、统一、终值的官方数字：2025年多数经济体全年数据仍在发布或修订过程中，且不同来源在统计口径（实际/名义、日历/季节调整、年均/同比）和预测/初值/终值之间差异明显。可用的框架是：美国2025年实际GDP增速大致处于1.5%—2.5%区间的讨论范围；欧元区大致在0.8%—1.5%；中国官方目标与实现值围绕5%左右；日本大致在0.5%—1.5%；印度在主要经济体中偏高，大致6%—7%；英国大致1%—1.5%。上述均为区间性、待终值确认的判断，不应视为已定稿的各国全年增速清单。\n\n保留的张力/未判定：用户要求的是逐经济体确定的2025年全年增速，而当前可核验信息只能支持区间与口径说明；预测值与初值、终值之间的差异未被消解。\n残余风险：若把区间中值当作确定答案引用，可能与后续官方终值或修订值不一致；不同机构对同一经济体的口径差异也会造成误读。\n证伪条件：若任一主要经济体官方统计机构发布2025年全年实际GDP终值，且该终值落在上述区间之外，或明确显示区间判断有误，则本回答的区间框架被证伪。",
+        "answer_sha": "758fc2d284feb190",
+        "answer_source": "early_solve",
+        "answer_status": "early_solved_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": "0",
+          "action": "run",
+          "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+          "at": "2026-11-16T00:51:39",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 2,
+          "layer": "0",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-16T00:51:39",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "jump_request",
+          "why": "0 后研究层无答案候选，回跳 1",
+          "at": "2026-11-16T00:51:39",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 4,
+          "layer": "1",
+          "action": "auto_reentry",
+          "why": "0 后研究层无答案候选，回跳 1",
+          "at": "2026-11-16T00:51:39",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 5,
+          "layer": "0",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T00:51:39",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 6,
+          "layer": "0",
+          "action": "early_solve_check",
+          "why": "not_solved_yet",
+          "at": "2026-11-16T00:51:39",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 7,
+          "layer": "1",
+          "action": "run",
+          "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+          "at": "2026-11-16T00:51:39",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 8,
+          "layer": "1",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-16T00:51:39",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 9,
+          "layer": "1",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T00:51:39",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 10,
+          "layer": "1",
+          "action": "early_solve_check",
+          "why": "solved_at_layer",
+          "at": "2026-11-16T00:51:39",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 11,
+          "layer": "1",
+          "action": "early_solve_stop",
+          "why": "问题在层内已解决；立即停止，不再进入后续层/回跳",
+          "at": "2026-11-16T00:51:39",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 12,
+          "layer": "0",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T00:51:39",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 13,
+          "layer": "1",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T00:51:39",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 14,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-16T00:51:39",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 15,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-16T00:51:39",
+          "answer_sha": "7060f4c6c572889e",
+          "counts": {
+            "candidates": 1,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 1
+          }
+        },
+        {
+          "seq": 16,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-16T00:51:39",
+          "answer_sha": "b46bb64ddde8f835",
+          "counts": {
+            "candidates": 2,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 17,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-16T00:51:39",
+          "route": [
+            "0",
+            "1"
+          ],
+          "answer_sha": "758fc2d284feb190"
+        },
+        {
+          "seq": 18,
+          "layer": null,
+          "action": "convergence_answer",
+          "why": "问题已解决",
+          "at": "2026-11-16T00:51:39",
+          "status": "solved",
+          "answer_sha": "758fc2d284feb190"
+        }
+      ],
+      "trace_n": 18,
+      "route": [
+        "0",
+        "1"
+      ],
+      "built_at": "2026-11-16T00:51:39"
+    },
+    "route": [
+      "0",
+      "1"
+    ],
+    "solve_decision": {
+      "schema": "dgtf.solve_decision.v1",
+      "stop": true,
+      "solve_stop": true,
+      "converge_stop": true,
+      "paused": false,
+      "p6_no_ckpt_checkpoint": false,
+      "budget_hit": false,
+      "action": "stop",
+      "checkpoint_only": false,
+      "route_end_reached": false,
+      "answer_contract_coverage": 1.0,
+      "thesis_converged": true,
+      "has_answer": true,
+      "reason": "问题已解决",
+      "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+    },
+    "items": [],
+    "reviewer": "aL",
+    "label": "partial",
+    "comment": "",
+    "signed_at": "2026-11-16T23:22:06",
+    "artifact_trace": {
+      "schema": "dgtf.artifact_trace.v1",
+      "run_id": "20261116_003913",
+      "md": "20261116_005120_2025年全球主要经济体的GDP增速分别.md",
+      "md_sha256": "050358c84c054f886668ce0f44ab7971c429456b6e9289759aeebb1588c71c25",
+      "packed": "20261116_005120_2025年全球主要经济体的GDP增速分别.packed.json",
+      "packed_sha256": "c8ff512a2be900005af4dab19fb54058c7d17848abf55f8fedcbb6a1bbc5da60",
+      "git_sha": "12e57bc4",
+      "engine_version": "V2.4.1"
+    },
+    "final_acceptance_packet_sha": "",
+    "final_acceptance_status": "",
+    "human_quality": "human_partial",
+    "human_ready": false,
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "03aff87d180ef7fd6eb93fdb73eaa0718602039e4df88d13b24c9eb5d5cd08c8",
+    "record_hash": "0d4c8317591940c0f69a8016687a9e9875f50c872d34f29fead3c93b3489c733",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "0d4c8317591940c0f69a8016687a9e9875f50c872d34f29fead3c93b3489c733",
+      "timestamp_utc": "2026-11-16T15:22:10+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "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"
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "sodnkKoHWAkUxoeCe3M8VFPOyfnuM5q8O1MCw4rQor2/l+GgoqV1qXJDaaT6B9kdtT0qIpgRozi5f5F3S12uAw=="
+    }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "20261116_003913",
+    "answer_sha": "24d1f399eada9fa9",
+    "answer_excerpt": "截至当前可核验口径，2025年全球主要经济体的GDP增速尚不能给出一套完整、统一、终值的官方数字：2025年多数经济体全年数据仍在发布或修订过程中，且不同来源在统计口径（实际/名义、日历/季节调整、年均/同比）和预测/初值/终值之间差异明显。可用的框架是：美国2025年实际GDP增速大致处于1.5%—2.5%区间的讨论范围；欧元区大致在0.8%—1.5%；中国官方目标与实现值围绕5%左右；日本大致在0.5%—1.5%；印度在主要经济体中偏高，大致6%—7%；英国大致1%—1.5%。上述均为区间性、待终值确认的判断，不应视为已定稿的各国全年增速清单。\n\n保留的张力/未判定：用户要求的是逐经济体确定的2025年全年增速，而当前可核验信息只能支持区间与口径说明；预测值与初值、终值之间的差异未被消解。\n残余风险：若把区间中值当作确定答案引用，可能与后续官方终值或修订值不一致；不同机构对同一经济体的口径差异也会造成误读。\n证伪条件：若任一主要经济体官方统计机构发布2025年全年实际GDP终值，且该终值落在上述区间之外，或明确显示区间判断有误，则本回答的区间框架被证伪。",
+    "answer_summary": {
+      "answer": "截至当前可核验口径，2025年全球主要经济体的GDP增速尚不能给出一套完整、统一、终值的官方数字：2025年多数经济体全年数据仍在发布或修订过程中，且不同来源在统计口径（实际/名义、日历/季节调整、年均/同比）和预测/初值/终值之间差异明显。可用的框架是：美国2025年实际GDP增速大致处于1.5%—2.5%区间的讨论范围；欧元区大致在0.8%—1.5%；中国官方目标与实现值围绕5%左右；日本大致在0.5%—1.5%；印度在主要经济体中偏高，大致6%—7%；英国大致1%—1.5%。上述均为区间性、待终值确认的判断，不应视为已定稿的各国全年增速清单。\n\n保留的张力/未判定：用户要求的是逐经济体确定的2025年全年增速，而当前可核验信息只能支持区间与口径说明；预测值与初值、终值之间的差异未被消解。\n残余风险：若把区间中值当作确定答案引用，可能与后续官方终值或修订值不一致；不同机构对同一经济体的口径差异也会造成误读。\n证伪条件：若任一主要经济体官方统计机构发布2025年全年实际GDP终值，且该终值落在上述区间之外，或明确显示区间判断有误，则本回答的区间框架被证伪。",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "raw_answer_ready": true,
+      "answer_quality": "unverified",
+      "answer_contract": {
+        "tension": "用户要求的是逐经济体确定的2025年全年增速，而当前可核验信息只能支持区间与口径说明；预测值与初值、终值之间的差异未被消解。",
+        "residual_risk": "若把区间中值当作确定答案引用，可能与后续官方终值或修订值不一致；不同机构对同一经济体的口径差异也会造成误读。",
+        "falsifier": "若任一主要经济体官方统计机构发布2025年全年实际GDP终值，且该终值落在上述区间之外，或明确显示区间判断有误，则本回答的区间框架被证伪。"
+      },
+      "answer_ready_reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+      "answer_generated_at": "2026-11-16T00:50:37"
+    },
+    "answer_source": "early_solve",
+    "answer_status": "early_solved_unverified",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "用户要求的是逐经济体确定的2025年全年增速，而当前可核验信息只能支持区间与口径说明；预测值与初值、终值之间的差异未被消解。",
+      "residual_risk": "若把区间中值当作确定答案引用，可能与后续官方终值或修订值不一致；不同机构对同一经济体的口径差异也会造成误读。",
+      "falsifier": "若任一主要经济体官方统计机构发布2025年全年实际GDP终值，且该终值落在上述区间之外，或明确显示区间判断有误，则本回答的区间框架被证伪。"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】当下要处理：全球主要经济体的GDP增速是多少\n\n【候选】\n  [0×1] [concept/event/person/object] 当前的问题  ⚡& 属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n---\n二、各推到极端  \n===\n三、找反转点  \n====\n四、让对撞生成新东西（不是折中，是生成）\n====\n\n五、标出撞不动的地方（用 '&' 标记）  \n=====\n\n六、回到原始问题/处境  \n=====\n---\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 经济指标分析（anchor）\n\n【view】\n好的，我明白了。请继续让我根据您的指导进行处理和阐明。\n\n【元反思】\n  ∘ 没有新的不可通约处\n\n【质量线索】position_all_same_structural, expand_imbalanced, too_many_amp_candidates(100%)\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【自省】确定性自省核：未发现可疑项\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=0.75、ratio=0.9167、fidelity=0.75）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：thin（value=0.55、chars=124）\n  · 输出内复读率（output_repetition）：ok（value=0.1224、n=3）",
+          "answer_sha": "7060f4c6c572889e",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 1,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 1
+          },
+          "stop_reason": "连续 2 轮有新增但无推进（修行层无新增或无推进） + 连续 2 轮无线头新增（方向走完了），螺旋停止\n  本轮显形：& 0 / 线头 0 / 悬置 0 / 探针 0\n  未生质量：lazy",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】当下要处理：全球主要经济体的GDP增速分别是多少？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n明白了，我将按照您的要求进行总结和呈现。以下是本次总结的主要内容：\n\n### 一、可判定部分\n\n#### 直接回答\n从【📗 可判定通道产物】的 answer 出发，\n\n1. **答案**：我们已经确认了收款人信息。\n2. **表现形式**：\n   - 示例回复：“对于该客户的信息进行了验证。”\n\n#### 结构揭示\n- **历史了解**\n  - 验证过的收款人的基本信息。\n\n- **今日提供的数据**\n  - 用户支付的具体交易记录（例如订单号、付款金额等）。\n\n---\n\n请继续讨论当前的问题或需要进一步澄清的内容。\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=0.875、ratio=1.0417、fidelity=0.875）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+          "answer_sha": "b46bb64ddde8f835",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 2,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          },
+          "stop_reason": "体力耗尽（3 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 3 / 无线头 3 / 停滞 0",
+          "trace_id": "layer-1"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "0",
+          "1"
+        ],
+        "policy": "dialectic",
+        "route_goal": "",
+        "answer": "截至当前可核验口径，2025年全球主要经济体的GDP增速尚不能给出一套完整、统一、终值的官方数字：2025年多数经济体全年数据仍在发布或修订过程中，且不同来源在统计口径（实际/名义、日历/季节调整、年均/同比）和预测/初值/终值之间差异明显。可用的框架是：美国2025年实际GDP增速大致处于1.5%—2.5%区间的讨论范围；欧元区大致在0.8%—1.5%；中国官方目标与实现值围绕5%左右；日本大致在0.5%—1.5%；印度在主要经济体中偏高，大致6%—7%；英国大致1%—1.5%。上述均为区间性、待终值确认的判断，不应视为已定稿的各国全年增速清单。\n\n保留的张力/未判定：用户要求的是逐经济体确定的2025年全年增速，而当前可核验信息只能支持区间与口径说明；预测值与初值、终值之间的差异未被消解。\n残余风险：若把区间中值当作确定答案引用，可能与后续官方终值或修订值不一致；不同机构对同一经济体的口径差异也会造成误读。\n证伪条件：若任一主要经济体官方统计机构发布2025年全年实际GDP终值，且该终值落在上述区间之外，或明确显示区间判断有误，则本回答的区间框架被证伪。",
+        "answer_sha": "758fc2d284feb190",
+        "answer_source": "early_solve",
+        "answer_status": "early_solved_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "status": "partial_route",
+        "contract": {
+          "schema": "dgtf.route_answer_contract.v1",
+          "user_question": "2025年全球主要经济体的GDP增速分别是多少？",
+          "route_policy": "dialectic",
+          "route_start": "descend|ascend",
+          "route_end": "all",
+          "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+          "answer_must_include": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "must_not": [
+            "不得只报告流程已完成",
+            "不得把质量分/门禁当作用户问题已解决",
+            "不得隐藏未判定与残余风险"
+          ],
+          "falsifier_required": true,
+          "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+          "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+        },
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "profile": "direct_answer_with_boundary",
+          "groups": {
+            "直接回答": {
+              "ok": true,
+              "hit": "answer",
+              "keywords": [
+                "非空回答"
+              ]
+            },
+            "边界/不确定性": {
+              "ok": true,
+              "hit": "boundary",
+              "keywords": [
+                "边界",
+                "不确定",
+                "例外",
+                "风险",
+                "证伪",
+                "局限"
+              ]
+            }
+          },
+          "coverage": 1.0,
+          "missing": [],
+          "checked_chars": 486,
+          "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+        },
+        "completed_at": "2026-11-16T00:51:39",
+        "trace_id": "route"
+      },
+      "convergence_answer": {
+        "answer": "截至当前可核验口径，2025年全球主要经济体的GDP增速尚不能给出一套完整、统一、终值的官方数字：2025年多数经济体全年数据仍在发布或修订过程中，且不同来源在统计口径（实际/名义、日历/季节调整、年均/同比）和预测/初值/终值之间差异明显。可用的框架是：美国2025年实际GDP增速大致处于1.5%—2.5%区间的讨论范围；欧元区大致在0.8%—1.5%；中国官方目标与实现值围绕5%左右；日本大致在0.5%—1.5%；印度在主要经济体中偏高，大致6%—7%；英国大致1%—1.5%。上述均为区间性、待终值确认的判断，不应视为已定稿的各国全年增速清单。\n\n保留的张力/未判定：用户要求的是逐经济体确定的2025年全年增速，而当前可核验信息只能支持区间与口径说明；预测值与初值、终值之间的差异未被消解。\n残余风险：若把区间中值当作确定答案引用，可能与后续官方终值或修订值不一致；不同机构对同一经济体的口径差异也会造成误读。\n证伪条件：若任一主要经济体官方统计机构发布2025年全年实际GDP终值，且该终值落在上述区间之外，或明确显示区间判断有误，则本回答的区间框架被证伪。",
+        "answer_sha": "758fc2d284feb190",
+        "answer_source": "early_solve",
+        "status": "solved",
+        "solve_stop": true,
+        "converge_stop": true,
+        "thesis_converged": true,
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "reason": "问题已解决",
+        "completed_at": "2026-11-16T00:51:39",
+        "trace_id": "convergence"
+      },
+      "stop_answer": {},
+      "final": {
+        "answer": "截至当前可核验口径，2025年全球主要经济体的GDP增速尚不能给出一套完整、统一、终值的官方数字：2025年多数经济体全年数据仍在发布或修订过程中，且不同来源在统计口径（实际/名义、日历/季节调整、年均/同比）和预测/初值/终值之间差异明显。可用的框架是：美国2025年实际GDP增速大致处于1.5%—2.5%区间的讨论范围；欧元区大致在0.8%—1.5%；中国官方目标与实现值围绕5%左右；日本大致在0.5%—1.5%；印度在主要经济体中偏高，大致6%—7%；英国大致1%—1.5%。上述均为区间性、待终值确认的判断，不应视为已定稿的各国全年增速清单。\n\n保留的张力/未判定：用户要求的是逐经济体确定的2025年全年增速，而当前可核验信息只能支持区间与口径说明；预测值与初值、终值之间的差异未被消解。\n残余风险：若把区间中值当作确定答案引用，可能与后续官方终值或修订值不一致；不同机构对同一经济体的口径差异也会造成误读。\n证伪条件：若任一主要经济体官方统计机构发布2025年全年实际GDP终值，且该终值落在上述区间之外，或明确显示区间判断有误，则本回答的区间框架被证伪。",
+        "answer_sha": "758fc2d284feb190",
+        "answer_source": "early_solve",
+        "answer_status": "early_solved_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": "0",
+          "action": "run",
+          "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+          "at": "2026-11-16T00:51:39",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 2,
+          "layer": "0",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-16T00:51:39",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "jump_request",
+          "why": "0 后研究层无答案候选，回跳 1",
+          "at": "2026-11-16T00:51:39",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 4,
+          "layer": "1",
+          "action": "auto_reentry",
+          "why": "0 后研究层无答案候选，回跳 1",
+          "at": "2026-11-16T00:51:39",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 5,
+          "layer": "0",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T00:51:39",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 6,
+          "layer": "0",
+          "action": "early_solve_check",
+          "why": "not_solved_yet",
+          "at": "2026-11-16T00:51:39",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 7,
+          "layer": "1",
+          "action": "run",
+          "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+          "at": "2026-11-16T00:51:39",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 8,
+          "layer": "1",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-16T00:51:39",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 9,
+          "layer": "1",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T00:51:39",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 10,
+          "layer": "1",
+          "action": "early_solve_check",
+          "why": "solved_at_layer",
+          "at": "2026-11-16T00:51:39",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 11,
+          "layer": "1",
+          "action": "early_solve_stop",
+          "why": "问题在层内已解决；立即停止，不再进入后续层/回跳",
+          "at": "2026-11-16T00:51:39",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 12,
+          "layer": "0",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T00:51:39",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 13,
+          "layer": "1",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-16T00:51:39",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 14,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-16T00:51:39",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 15,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-16T00:51:39",
+          "answer_sha": "7060f4c6c572889e",
+          "counts": {
+            "candidates": 1,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 1
+          }
+        },
+        {
+          "seq": 16,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-16T00:51:39",
+          "answer_sha": "b46bb64ddde8f835",
+          "counts": {
+            "candidates": 2,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 17,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-16T00:51:39",
+          "route": [
+            "0",
+            "1"
+          ],
+          "answer_sha": "758fc2d284feb190"
+        },
+        {
+          "seq": 18,
+          "layer": null,
+          "action": "convergence_answer",
+          "why": "问题已解决",
+          "at": "2026-11-16T00:51:39",
+          "status": "solved",
+          "answer_sha": "758fc2d284feb190"
+        }
+      ],
+      "trace_n": 18,
+      "route": [
+        "0",
+        "1"
+      ],
+      "built_at": "2026-11-16T00:51:39"
+    },
+    "route": [
+      "0",
+      "1"
+    ],
+    "solve_decision": {
+      "schema": "dgtf.solve_decision.v1",
+      "stop": true,
+      "solve_stop": true,
+      "converge_stop": true,
+      "paused": false,
+      "p6_no_ckpt_checkpoint": false,
+      "budget_hit": false,
+      "action": "stop",
+      "checkpoint_only": false,
+      "route_end_reached": false,
+      "answer_contract_coverage": 1.0,
+      "thesis_converged": true,
+      "has_answer": true,
+      "reason": "问题已解决",
+      "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+    },
+    "items": [],
+    "reviewer": "aL",
+    "label": "partial",
+    "comment": "",
+    "signed_at": "2026-11-16T23:22:10",
+    "artifact_trace": {
+      "schema": "dgtf.artifact_trace.v1",
+      "run_id": "20261116_003913",
+      "md": "20261116_005120_2025年全球主要经济体的GDP增速分别.md",
+      "md_sha256": "050358c84c054f886668ce0f44ab7971c429456b6e9289759aeebb1588c71c25",
+      "packed": "20261116_005120_2025年全球主要经济体的GDP增速分别.packed.json",
+      "packed_sha256": "c8ff512a2be900005af4dab19fb54058c7d17848abf55f8fedcbb6a1bbc5da60",
+      "git_sha": "12e57bc4",
+      "engine_version": "V2.4.1"
+    },
+    "final_acceptance_packet_sha": "",
+    "final_acceptance_status": "",
+    "human_quality": "human_partial",
+    "human_ready": false,
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "0d4c8317591940c0f69a8016687a9e9875f50c872d34f29fead3c93b3489c733",
+    "record_hash": "6408f25efa627a2451c6c7bf4ec74fe844788536a1715c25c7c06af1d6af5702",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "6408f25efa627a2451c6c7bf4ec74fe844788536a1715c25c7c06af1d6af5702",
+      "timestamp_utc": "2026-11-16T15:22:14+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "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"
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "Ool/EjmvzD/N43YLtNp+BK06evhWA9idpVK+hrh/Ru5wXlleF7d5AMpjqlZBITBDxlsmBP3LfOntdW4MfLTDCA=="
+    }
   }
 ]

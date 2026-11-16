@@ -123,26 +123,28 @@ class DeepSeekWebBackend(BackendPort):
             idx = tail.find(u)
             if idx > 0:
                 tail = tail[:idx]
-        # ★ 有"已思考"段：跳过思考过程，只取"最终/答案/输出"引导句后的答案。
-        #   没有引导句 = 还在思考中途（如"需要数一下...= 11?"），必须返回空继续等，
-        #   否则把思考片段当答案 → 假成功（实机踩过）。
-        if "已思考" in tail:
-            body = tail.split("已思考", 1)[1]
-            import re as _re
-            cands = []
-            for m in _re.finditer(
-                    r"(?:最终(?:只)?(?:输出|答案(?:是)?)|答案(?:是)?|所以(?:答案是)?|因此|结论)[:：]?\s*(.+)",
-                    body):
-                cands.append(m.group(1).strip())
-            if not cands:
-                return ""
-            tail = cands[-1]
-            # 引导句后可能是"X。X 深度思考..."或"X 深度思考..."；取首段答案
-            tail = _re.split(r"[。\n]", tail, maxsplit=1)[0].strip()
+        # ★ 无条件从整段找"最终/输出/答案/结论"引导句后紧跟的答案。
+        #   不依赖"已思考"——实机提问文本被 DOM 改写时，rfind(sent) 后的
+        #   tail 里没有"已思考"，旧实现整段思考被当答案（假成功）。
+        #   无引导句 = 还在思考中途，返回空让轮询继续等。
+        import re as _re
+        body = tail.split("已思考", 1)[1] if "已思考" in tail else tail
+        cands = []
+        for m in _re.finditer(
+                r"(?:最终(?:只)?输出|最终(?:只)?答案|最终(?:只)?|只?输出|答案是|所以答案是|因此|结论)[:：。\s]*((?:[^\n。]|。(?=[0-9A-Za-z]))+)",
+                body):
+            seg = m.group(1).strip(" ：:\n\r\t。")
+            if seg:
+                cands.append(seg)
+        if not cands:
+            return ""
+        # 最后一段引导句后的答案；按句号切取末段（答案常在末尾重复一次）
+        tail = cands[-1]
+        parts = [x.strip() for x in _re.split(r"[。\n]", tail) if x.strip()]
+        tail = parts[-1] if parts else tail
         # 去掉重复："X。X" / "X X" 只留一份
-        import re as _re2
         tail = tail.strip(" ：:\n\r\t。")
-        m = _re2.match(r"^(.{1,200}?)(?:。\1|\s+\1)$", tail)
+        m = _re.match(r"^(.{1,200}?)(?:。\1|\s+\1)$", tail)
         if m:
             tail = m.group(1)
         return tail[:2000]

@@ -1,147 +1,24 @@
 {
-  "ok": true,
+  "ok": false,
   "question": "成年人正常心率是多少次每分钟",
-  "wall_sec": 508.6,
-  "exit": 0,
-  "packed": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261104_164049_成年人正常心率是多少次每分钟.packed.json",
-  "quality_keys": [
-    "alert",
-    "answer_gates",
-    "answer_quality",
-    "answer_ready",
-    "answer_ready_reason",
-    "answer_summary",
-    "answerable_total",
-    "answered",
-    "coverage",
-    "coverage_basis",
-    "decision_actions",
-    "depth",
-    "flags",
-    "flags_info",
-    "flags_normalized",
-    "layers",
-    "not_do",
-    "process_flags",
-    "process_ready",
-    "raw_answer_ready",
-    "tri_agreement",
-    "tri_agreement_raw",
-    "tri_alpha",
-    "tri_alpha_kind",
-    "tri_alpha_units",
-    "tri_alpha_verdict",
-    "tri_consistency",
-    "tri_distribution",
-    "tri_kappa",
-    "tri_quality",
-    "tri_ratio",
-    "tri_ratio_kind",
-    "tri_ratio_note",
-    "tri_reliable",
-    "tri_state",
-    "tri_test_retest_alpha",
-    "tri_test_retest_units",
-    "tri_unreliable",
-    "verification"
-  ],
-  "answer_gates": {
-    "schema": "dgtf.answer_gates.v1",
-    "verdict": "blocked",
-    "relevance": {
-      "verdict": "empty",
-      "reason": "答案为空",
-      "anchor": "",
-      "kind": "numeric"
-    },
-    "agreement": {
-      "verdict": "unknown",
-      "reason": "无 α 读数",
-      "alpha": null
-    },
-    "qtype": "fact"
-  },
-  "llm_by_stage": [
-    {
-      "stage": "he_amps",
-      "calls": 5,
-      "tokens": 10510,
-      "ms": 52448
-    },
-    {
-      "stage": "expand_pair_merged",
-      "calls": 5,
-      "tokens": 9303,
-      "ms": 30906
-    },
-    {
-      "stage": "ing",
-      "calls": 5,
-      "tokens": 8570,
-      "ms": 70397
-    },
-    {
-      "stage": "dual_judge",
-      "calls": 6,
-      "tokens": 7519,
-      "ms": 79719
-    },
-    {
-      "stage": "manifest",
-      "calls": 5,
-      "tokens": 7050,
-      "ms": 85277
-    },
-    {
-      "stage": "expand_pair_merged_fixup",
-      "calls": 4,
-      "tokens": 6931,
-      "ms": 17720
-    },
-    {
-      "stage": "re_anchor",
-      "calls": 5,
-      "tokens": 5590,
-      "ms": 3615
-    },
-    {
-      "stage": "self_check",
-      "calls": 5,
-      "tokens": 5176,
-      "ms": 27067
-    },
-    {
-      "stage": "adjudicate_sub_tristate_multi",
-      "calls": 3,
-      "tokens": 1529,
-      "ms": 32837
-    },
-    {
-      "stage": "json_repair",
-      "calls": 4,
-      "tokens": 731,
-      "ms": 0
-    },
-    {
-      "stage": "check_input_sanity",
-      "calls": 1,
-      "tokens": 671,
-      "ms": 21080
-    },
-    {
-      "stage": "assess_decidability",
-      "calls": 1,
-      "tokens": 599,
-      "ms": 6076
-    },
-    {
-      "stage": "decompose_koan",
-      "calls": 1,
-      "tokens": 403,
-      "ms": 6630
-    }
-  ],
-  "llm_calls": 50,
+  "wall_sec": 13.5,
+  "exit": 1,
+  "packed": "",
+  "quality_keys": [],
+  "answer_gates": {},
+  "llm_by_stage": [],
+  "llm_calls": null,
   "checks": 18,
-  "fails": []
+  "fails": [
+    "✗ E6 引擎跑完并正常退出（不是被超时杀掉） — exit=1",
+    "✗ E7 落了新产物（链路真的走到底，而不是中途断了） — 新产物 0 个",
+    "✗ E7b ★ e2e 产物落在独立目录（不污染生产质量统计） — []",
+    "✗ E8 ★ 真实入口产物里有 `quality.answer_gates`（此前只有静态接线判据） — quality 键 = []",
+    "✗ E9 answer_gates 的读数非空（有 relevance 与 agreement 两个维度） — []",
+    "✗ E10 relevance 给了分档结论（不是空壳） — None",
+    "✗ E10b ★ 真跑产物里 `quality.answer_ready_reason` 出口存在且非空（未就绪必须给原因，不能留空） — answer_ready=None reason=''",
+    "✗ E12 成本归因桶非空（本地模型确实被调用了） — 桶 = []",
+    "✗ E13 熔断留痕字段在产物里（llm_cb_opened / llm_cb_skipped） — 实际键 = []",
+    "✗ E14 调用计数 > 0（本地模型真的被调了，不是空跑） — llm_calls = None"
+  ]
 }

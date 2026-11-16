@@ -88,7 +88,8 @@ class TestBackendImpls(unittest.TestCase):
         self.assertEqual(_unwrap({"output": "not json"}), {"text": "not json"})
 
     def test_web_answer_extraction(self):
-        snap = ("<div node_id=6>请只回复 PONG PONG "
+        snap = ("<div node_id=6>请只回复 PONG 已思考（用时 1 秒）"
+                "思考中最终只输出 PONG。PONG "
                 "深度思考智能搜索内容由 AI 生成，请仔细甄别</div>")
         got = DeepSeekWebBackend._extract(snap, "请只回复 PONG")
         self.assertEqual(got, "PONG")
@@ -97,12 +98,23 @@ class TestBackendImpls(unittest.TestCase):
     def test_web_extract_ignores_textarea_value(self):
         """模型还没回复时 textarea 的 value 已含发送文本，不能当成答案。"""
         snap = ('<textarea name="search" value="请回复 PONG" />' + chr(10)
-                + '<div node_id=6>请回复 PONG PONG 深度思考智能搜索内容由 AI 生成，请仔细甄别</div>')
+                + '<div node_id=6>请回复 PONG 已思考（用时 1 秒）最终输出 PONG。PONG '
+                   '深度思考智能搜索内容由 AI 生成，请仔细甄别</div>')
         got = DeepSeekWebBackend._extract(snap, "请回复 PONG")
         self.assertEqual(got, "PONG")
         # 只有 textarea、没有消息气泡时，必须是空（不能假成功）
         only = '<textarea name="search" value="请回复 PONG" />'
         self.assertEqual(DeepSeekWebBackend._extract(only, "请回复 PONG"), "")
+
+    def test_ds_extract_guide_variants_and_thinking(self):
+        """实机变体："只输出X"/"最终。X"要抓到；纯思考中途返回空继续等。"""
+        done = ("<div node_id=6>请只回复 7788。已思考（用时 1 秒）"
+                "需要只回复7788。注意四个数字。只输出7788，无空格。"
+                "最终。7788 深度思考智能搜索内容由 AI 生成，请仔细甄别</div>")
+        self.assertEqual(DeepSeekWebBackend._extract(done, "请只回复 7788。"), "7788")
+        mid = ("<div node_id=6>请只回复 X。已思考（用时 1 秒）"
+               "需要数一下：X = 11? 数：X = ")
+        self.assertEqual(DeepSeekWebBackend._extract(mid, "请只回复 X。"), "")
 
     def test_ds_web_always_fresh_session(self):
         """抠 _find_or_open_tab 函数体：必须新建标签，不得复用用户标签。"""
@@ -126,8 +138,10 @@ class TestBackendImpls(unittest.TestCase):
 
     def test_web_extract_uses_last_occurrence(self):
         """同一问题问过两次时，不能把两次之间的历史当答案。"""
-        snap = ("<div>请只回复 PONG 旧答案</div>"
-                "<div>请只回复 PONG 新答案 深度思考智能搜索内容由 AI 生成，请仔细甄别</div>")
+        snap = ('<div>请只回复 PONG 已思考（用时 1 秒）旧答案 最终输出 旧答案。旧答案 '
+                '深度思考智能搜索内容由 AI 生成，请仔细甄别</div>'
+                '<div>请只回复 PONG 已思考（用时 1 秒）新答案 最终输出 新答案。新答案 '
+                '深度思考智能搜索内容由 AI 生成，请仔细甄别</div>')
         got = DeepSeekWebBackend._extract(snap, "请只回复 PONG")
         self.assertEqual(got, "新答案")
 
