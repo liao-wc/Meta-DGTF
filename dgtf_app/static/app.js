@@ -16983,4 +16983,185 @@ async function cadfBlindVote(choice) {
     _cadfBlindBusy = false;
   }
 }
+/* ── 自主任务（autonomy loop）与配置摘要 ───────────────────────────── */
+(() => {
+  const STATUS_CN = {
+    idle: '空闲', running: '运行中', waiting: '等待环境', paused: '已暂停',
+    done: '已完成', blocked: '已阻塞'
+  };
+  const REASON_CN = {
+    budget_steps: '步数预算用尽', goal_done: '目标达成', failures: '连续失败',
+    no_progress: '连续无进展', env_unavailable: '环境长期不可用',
+    manual_stop: '手动停止', manual: '手动暂停', stale_restart: '陈旧状态接管'
+  };
 
+  function fmtMission(s) {
+    s = s || {};
+    const st = String(s.status || 'idle');
+    const chip = document.querySelector('#sa-mission-chip');
+    if (chip) {
+      chip.textContent = STATUS_CN[st] || st;
+      chip.className = 'sa-chip ' + (st === 'running' || st === 'waiting' ? 'running'
+        : st === 'done' ? 'done' : st === 'blocked' ? 'blocked'
+        : st === 'paused' ? 'paused' : 'idle');
+    }
+    const meta = document.querySelector('#sa-mission-meta');
+    if (meta) {
+      const parts = [];
+      if (s.step !== undefined && s.budget_steps !== undefined) parts.push('步 ' + s.step + '/' + s.budget_steps);
+      if (s.stop_reason) parts.push(REASON_CN[s.stop_reason] || s.stop_reason);
+      if (s.failures) parts.push('失败 ' + s.failures);
+      meta.textContent = parts.join(' · ') || '未开始';
+    }
+    const log = document.querySelector('#sa-mission-log');
+    if (log && s.mission_id) {
+      const lines = [];
+      lines.push('任务 ' + s.mission_id + '：' + (s.goal || '(无目标)'));
+      lines.push('状态 ' + (STATUS_CN[st] || st) + '，已执行 ' + (s.step || 0) + ' 步');
+      if (s.last_note) lines.push('最近一步：' + s.last_note);
+      log.textContent = lines.join('\n');
+    }
+  }
+
+  async function missionFetch() {
+    try {
+      const r = await api('/api/agent/mission');
+      if (r && r.state) fmtMission(r.state);
+      return r;
+    } catch (e) { return null; }
+  }
+
+  async function missionAction(action, body) {
+    const log = document.querySelector('#sa-mission-log');
+    try {
+      const payload = Object.assign({action: action}, body || {});
+      const r = await api('/api/agent/mission', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      if (r && r.state) fmtMission(r.state);
+      if (r && r.ok === false && log) {
+        log.textContent = '操作失败：' + (r.error || r.note || '未知原因');
+      }
+      return r;
+    } catch (e) {
+      if (log) log.textContent = '操作失败：' + String(e && e.message || e).slice(0, 160);
+      return null;
+    }
+  }
+
+  function initMission() {
+    const start = document.querySelector('#sa-mission-start');
+    if (!start) return;
+    start.addEventListener('click', () => {
+      const goal = (document.querySelector('#sa-mission-goal') || {}).value || '';
+      const steps = parseInt((document.querySelector('#sa-mission-steps') || {}).value || '3', 10);
+      const dry = !!(document.querySelector('#sa-mission-dry') || {}).checked;
+      if (!goal.trim()) {
+        const log = document.querySelector('#sa-mission-log');
+        if (log) log.textContent = '先写目标：一句话说清要它自己做完什么。';
+        return;
+      }
+      missionAction('start', {goal: goal.trim(), max_steps: steps, dry_run: dry});
+    });
+    const bind = (sel, act) => {
+      const el = document.querySelector(sel);
+      if (el) el.addEventListener('click', () => missionAction(act));
+    };
+    bind('#sa-mission-pause', 'pause');
+    bind('#sa-mission-resume', 'resume');
+    bind('#sa-mission-stop', 'stop');
+    const rf = document.querySelector('#sa-mission-refresh');
+    if (rf) rf.addEventListener('click', missionFetch);
+    missionFetch();
+    setInterval(() => {
+      if (document.hidden) return;
+      missionFetch();
+    }, 3000);
+  }
+
+  /* ── 配置摘要 + 预设档位 ── */
+  const PRESETS = {
+    quick:    {steps: 3,  tools: 3,  tokens: 20000,  wall: 120, rounds: 1, outer: 0},
+    standard: {steps: 8,  tools: 6,  tokens: 80000,  wall: 300, rounds: 1, outer: 0},
+    deep:     {steps: 16, tools: 10, tokens: 200000, wall: 900, rounds: 3, outer: 2}
+  };
+
+  function setVal(sel, v) {
+    const el = document.querySelector(sel);
+    if (el) el.value = String(v);
+  }
+
+  function refreshConfigSummary() {
+    const bar = document.querySelector('#sa-config-summary');
+    if (!bar) return;
+    const val = (sel) => {
+      const el = document.querySelector(sel);
+      return el ? String(el.value || '').trim() : '';
+    };
+    const backend = val('#dgtf-agent-backend') || '—';
+    const perm = val('#dgtf-agent-permission') || '—';
+    const steps = val('#dgtf-agent-max-steps') || '—';
+    const tools = val('#dgtf-agent-tool-steps') || '—';
+    const tokens = parseInt(val('#dgtf-agent-max-tokens') || '0', 10);
+    const wall = val('#dgtf-agent-max-wall') || '—';
+    const model = val('#dgtf-agent-model') || '—';
+    const remoteEl = document.querySelector('#dgtf-agent-remote-enabled');
+    const remote = !!(remoteEl && remoteEl.checked);
+    const tokTxt = tokens >= 1000 ? Math.round(tokens / 1000) + 'k' : String(tokens);
+    const danger = (perm === 'danger-full-access') || remote;
+
+    const chip = document.querySelector('#sa-sum-mode');
+    if (chip) {
+      chip.textContent = danger ? '注意' : '当前';
+      chip.className = 'sa-chip ' + (danger ? 'blocked' : 'idle');
+    }
+    const txt = document.querySelector('#sa-sum-text');
+    if (txt) {
+      txt.textContent = backend + ' · 权限 ' + perm + ' · 步数 ' + steps + '+' + tools
+        + ' · token ' + tokTxt + ' · 墙钟 ' + wall + 's · 模型 ' + model
+        + ' · 远程 ' + (remote ? '开' : '关')
+        + (danger ? '（危险：完全访问或远程已开）' : '');
+    }
+    bar.classList.toggle('danger', danger);
+  }
+
+  function initConfigSummary() {
+    const bar = document.querySelector('#sa-config-summary');
+    if (!bar) return;
+    ['#dgtf-agent-backend', '#dgtf-agent-permission', '#dgtf-agent-max-steps',
+     '#dgtf-agent-tool-steps', '#dgtf-agent-max-tokens', '#dgtf-agent-max-wall',
+     '#dgtf-agent-model', '#dgtf-agent-remote-enabled'].forEach((sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return;
+      el.addEventListener('change', refreshConfigSummary);
+      el.addEventListener('input', refreshConfigSummary);
+    });
+    bar.querySelectorAll('[data-sa-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = PRESETS[btn.getAttribute('data-sa-preset')];
+        if (!p) return;
+        setVal('#dgtf-agent-max-steps', p.steps);
+        setVal('#dgtf-agent-tool-steps', p.tools);
+        setVal('#dgtf-agent-max-tokens', p.tokens);
+        setVal('#dgtf-agent-max-wall', p.wall);
+        setVal('#dgtf-agent-rounds', p.rounds);
+        setVal('#dgtf-agent-outer-rounds', p.outer);
+        refreshConfigSummary();
+        const msg = document.querySelector('#dgtf-agent-config-msg');
+        if (msg) msg.textContent = '已套用「' + btn.textContent.trim() + '」档，点「保存配置」生效';
+      });
+    });
+    refreshConfigSummary();
+  }
+
+  function boot() {
+    initMission();
+    initConfigSummary();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();

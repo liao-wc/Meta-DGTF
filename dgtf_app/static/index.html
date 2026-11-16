@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.256-release">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.256-release">
-<link rel="stylesheet" href="/static/style.css?v=2.11.256-release">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.257-release">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.257-release">
+<link rel="stylesheet" href="/static/style.css?v=2.11.257-release">
 </head>
 <body class="stage-empty">
-<script src="/static/theme-boot.js?v=2.11.256-release"></script>
+<script src="/static/theme-boot.js?v=2.11.257-release"></script>
 <div id="app-live-status" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:0 0 999px 999px;padding:4px 12px;pointer-events:auto;cursor:pointer;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -371,6 +371,31 @@
         <div id="agent-action-log-list"><span class="muted">最近动作：暂无</span></div>
         <span class="agent-live-asof" id="agent-asof">更新于 —</span>
       </div>
+      <div class="agent-sec sa-mission" id="sa-mission-sec">
+        <div class="sa-sec-h sa-mission-head">自主任务
+          <span class="sa-chip idle" id="sa-mission-chip">空闲</span>
+          <span class="muted" id="sa-mission-meta">未开始</span>
+          <button id="sa-mission-refresh" class="ghost" style="font-size:10px;padding:1px 6px;margin-left:auto">刷新</button>
+        </div>
+        <div class="sa-mission-row">
+          <input id="sa-mission-goal" class="pill" placeholder="目标：一句话说清要它自己做完什么" autocomplete="off">
+          <label class="muted" style="font-size:10.5px">步数</label>
+          <select id="sa-mission-steps" class="pill" style="width:66px;flex:0 0 auto">
+            <option value="1">1</option>
+            <option value="3" selected>3</option>
+            <option value="5">5</option>
+            <option value="8">8</option>
+          </select>
+          <label class="muted" style="font-size:10.5px;display:flex;align-items:center;gap:3px">
+            <input type="checkbox" id="sa-mission-dry"> 演练
+          </label>
+          <button id="sa-mission-start" class="ghost primary">开始</button>
+          <button id="sa-mission-pause" class="ghost">暂停</button>
+          <button id="sa-mission-resume" class="ghost">恢复</button>
+          <button id="sa-mission-stop" class="ghost">停止</button>
+        </div>
+        <div class="sa-mission-log" id="sa-mission-log">等待开始。目标 → 开始后由 Super Agent 自己往下走，每步结果与停止原因都在这里。</div>
+      </div>
       <div class="agent-sec" id="sa-cadf-blind-sec">
         <div class="agent-sec-h">CADF 盲评
           <span class="muted" id="sa-cadf-blind-stats" style="font-size:10px">载入中…</span>
@@ -511,6 +536,14 @@
         </div>
       </div>
       <div class="scroll" style="padding:12px 18px">
+      <div class="sa-summary" id="sa-config-summary" data-tip="页面当前填写的值，点「保存配置」才生效">
+        <span class="sa-chip" id="sa-sum-mode">载入中</span>
+        <span id="sa-sum-text">读取当前配置…</span>
+        <span class="sa-summary-spacer"></span>
+        <button class="ghost" data-sa-preset="quick" data-tip="少步数、低 token，适合只问答或快速验证">快速</button>
+        <button class="ghost" data-sa-preset="standard" data-tip="默认档：8 步 / 6 工具步 / 80k token / 300s">标准</button>
+        <button class="ghost" data-sa-preset="deep" data-tip="多轮深挖：16 步 / 10 工具步 / 200k token / 900s">深度</button>
+      </div>
       <div class="sa-config" id="dgtf-agent-config-box">
       <section class="sa-sec sa-config-view-hidden" id="sa-console-sec">
         <div class="sa-sec-h">Super Agent 调度台</div>
@@ -1076,6 +1109,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.256-release"></script>
+<script src="/static/app.js?v=2.11.257-release"></script>
 </body>
 </html>

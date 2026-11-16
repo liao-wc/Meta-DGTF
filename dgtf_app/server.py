@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.256"
+APP_VERSION = "2.11.257"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
