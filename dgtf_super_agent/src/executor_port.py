@@ -757,11 +757,48 @@ def pick(state: dict) -> ExecutorPort:
     return MissionExecutor()
 
 
+def _state_to_ctx(state: dict, timeout_s: float) -> dict:
+    """把 driver 的 state 适配成调度层 ctx（纯函数）。"""
+    s = dict(state or {})
+    ctx = {"root": str(s.get("root") or "."), "timeout_s": float(timeout_s or 90)}
+    if s.get("dry_run"):
+        ctx["dry_run"] = True
+    if s.get("actions"):
+        ctx["actions"] = list(s.get("actions") or [])
+        # ★ 分步语义：driver 每一步只跑一条动作
+        ctx["step"] = int(s.get("step") or 0)
+        # ★ 显式动作必须照单执行：不能让调度层把它当对话任务送去网页版，
+        #   也不能失败后降级到别的后端（那会把同一步重复做一遍）。
+        ctx["backend"] = "actions"
+    want = str(s.get("executor") or "").strip().lower()
+    if want in ("dry", "actions", "mission", "dsh", "remote", "local"):
+        ctx["backend"] = want
+    return ctx
+
+
 def run_step(state: dict, timeout_s: float = 90.0) -> StepResult:
-    """驱动默认入口：选执行器并跑一步。"""
-    ex = pick(state)
-    res = ex.run(state, timeout_s)
-    note = getattr(ex, "_fallback_note", "")
-    if note:
-        res.note = (note + "；" + res.note)[:200]
-    return res
+    """驱动默认入口：**统一走 backend_dispatch**。
+
+    旧的 `pick()` 与六种 ExecutorPort 保留给外部调用与判据，但驱动不再
+    自己维护第二套决策——新增后端只需在 backend_impls 注册一次。
+    """
+    from . import backend_dispatch as bd
+    from .backend_impls import build_registry
+    ctx = _state_to_ctx(state, timeout_s)
+    try:
+        out = bd.dispatch(str((state or {}).get("goal") or ""), ctx,
+                          build_registry(ctx))
+    except Exception as exc:  # noqa: BLE001
+        return StepResult(False, False, "调度层异常：%s" % str(exc)[:200])
+    backend = str(out.get("backend") or "")
+    note = backend + (":" + str(out.get("stop_reason") or "")
+                      if not out.get("ok") else ":ok")
+    if not out.get("ok"):
+        failed = [a for a in (out.get("attempts") or []) if not a.get("ok")]
+        if failed:
+            note += "；" + str(failed[-1].get("note") or "")[:160]
+        return StepResult(False, False, note[:300])
+    # 命令类动作的真输出在 dispatch.output，answer 只是执行摘要
+    payload = out.get("output") or out.get("answer") or ""
+    return StepResult(True, bool(str(out.get("answer") or "").strip()),
+                      note[:300], str(payload))

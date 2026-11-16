@@ -153,6 +153,36 @@ class TestBackendDispatch(unittest.TestCase):
         self.assertTrue(out["ok"])
         self.assertEqual(out["backend"], "dry")
 
+    def test_timeline_normalizes_events(self):
+        events = [
+            {"type": "dispatch_plan", "chain": ["actions", "dsh"],
+             "reasons": ["任务类型：工具/任务"]},
+            {"type": "dispatch_attempt", "backend": "actions", "ok": False,
+             "note": "动作被拒"},
+            {"type": "dispatch_attempt", "backend": "dsh", "ok": True,
+             "note": "done"},
+            {"type": "action", "op": "mkdir", "ok": True, "note": "mkdir tmp/x"},
+            {"type": "unknown_event", "note": "原样保留"},
+        ]
+        rows = bd.timeline(events)
+        self.assertEqual(len(rows), 5)
+        self.assertEqual(rows[0]["type"], "dispatch_plan")
+        self.assertIn("actions → dsh", rows[0]["text"])
+        self.assertIn("✗", rows[1]["text"])
+        self.assertFalse(rows[1]["ok"])
+        self.assertTrue(rows[2]["ok"])
+        self.assertIn("mkdir", rows[3]["text"])
+        self.assertIn("原样保留", rows[4]["text"])
+
+    def test_state_ctx_forces_actions_and_step(self):
+        from dgtf_super_agent.src import executor_port as ep
+        ctx = ep._state_to_ctx({
+            "goal": "", "actions": [{"op": "mkdir", "path": "tmp/x"}],
+            "step": 2, "root": "/tmp"}, 90)
+        self.assertEqual(ctx["backend"], "actions",
+                         "显式动作必须照单执行，不能被调度层当对话任务")
+        self.assertEqual(ctx["step"], 2, "driver 每步一条的语义不能丢")
+
     def test_backend_result_dict_is_bounded(self):
         x = bd.BackendResult(True, "a" * 20000, output="b" * 20000)
         d = x.as_dict()

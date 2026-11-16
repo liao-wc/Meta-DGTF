@@ -1,3 +1,7 @@
+【App 2.11.277（2026-11-16，FEAT · 执行入口统一调度层 + 会话视图时间线输出层）】· 引擎 V2.4.1
+【主题】`autonomy_driver` 的任务执行仍走旧的 `executor_port.pick()`——这是最后一套没并进新调度层的重复决策；同时 dispatch 的 emit 事件只在后端留痕，会话视图看不到"从输入到结果"的中间链路。
+【修改】`executor_port.run_step()` 改为纯适配层：`state → ctx → backend_dispatch.dispatch → StepResult`，旧 `pick()` 与六种 ExecutorPort 保留给外部调用/判据；补 `MissionBackend` 对齐旧只读路径。★ 两个语义坑当场踩到并修掉：① driver 是"每步一条动作"，`ActionsBackend` 必须支持 `ctx.step` 只跑指定一条，否则第一步就跑完全部、后续步骤重复做；② 有显式 actions 时必须 `backend=actions` 照单执行，不能让调度层按空 goal 当对话任务送去网页版再降级（实测一次白等 8.2s，修后 0.2s）。另修 `StepResult.output` 取错字段——命令真输出在 `dispatch.output` 而非 `answer`。输出层：`backend_dispatch.timeline()` 把 emit 事件规范化为 `{type,text,ok}`，run 带 `timeline`，前端 `_render` 优先渲染时间线并保留旧 `steps` 兼容。版本 2.11.277。
+【验证】SA 套件 **207/207**、sim 42/42；时间线端到端 8/8（`dispatch_plan → action×2 → dispatch_attempt`，任务真写出 `TIMELINE_OK`）；`fast_gate` 32/0。
 【App 2.11.276（2026-11-16，FEAT · 调度可观测可控 + 修网页回复假成功）】· 引擎 V2.4.1
 【主题】调度层已能选后端、留降级痕迹，但界面上看不到用了谁、为什么降级，也无法手动指定；同时网页回复提取存在**假成功**风险。
 【修改】配置面板新增「调度后端」下拉（9 项：auto / deepseek_web / planned_actions / workbuddy_chat / workbuddy_tools / dsh / remote / actions / dry），独立于旧的 `dgtf-agent-backend` 下拉以免语义混淆；`startUnifiedSaHome` 透传 `backend`；结果区显示"后端：xxx"与降级链（`a✓→b✗→c✓`）。★ 修 `DeepSeekWebBackend._extract`：模型还没回复时 textarea 的 `value` 已含发送文本，`rfind` 会命中属性片段并把 `disabled="false"…` 当答案 —— 现在过滤掉 `<textarea>` 行，只从消息 div 提取。版本 2.11.276。

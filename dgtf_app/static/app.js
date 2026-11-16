@@ -5942,13 +5942,23 @@ async function startUnifiedSaHome(question) {
         + (p.messages != null ? (" · 消息 " + String(p.messages)) : "");
     }
     if (stepEl) {
-      const steps = Array.isArray(run.steps) ? run.steps : [];
-      stepEl.innerHTML = steps.map(function (s) {
-        const t = String((s && s.type) || "step");
-        const d = t === "tool" ? ("工具：" + String((s && s.name) || "?"))
-          : (t === "result" ? ("结果：" + (s.ok ? "成功" : "失败")) : t);
-        return '<div class="rl-line"><span class="rl-txt">#' + esc(String((s && s.seq) || "")) + " · " + esc(d) + "</span></div>";
-      }).join("");
+      const tl = Array.isArray(run.timeline) ? run.timeline : null;
+      if (tl && tl.length) {
+        stepEl.innerHTML = tl.map(function (x) {
+          const mark = x.ok === false ? "✗" : (x.ok === true ? "✓" : "·");
+          return '<div class="rl-line"><span class="rl-txt">'
+            + esc(String((x && x.type) || "step")) + " " + mark + " · "
+            + esc(String((x && x.text) || "")) + "</span></div>";
+        }).join("");
+      } else {
+        const steps = Array.isArray(run.steps) ? run.steps : [];
+        stepEl.innerHTML = steps.map(function (s) {
+          const t = String((s && s.type) || "step");
+          const d = t === "tool" ? ("工具：" + String((s && s.name) || "?"))
+            : (t === "result" ? ("结果：" + (s.ok ? "成功" : "失败")) : t);
+          return '<div class="rl-line"><span class="rl-txt">#' + esc(String((s && s.seq) || "")) + " · " + esc(d) + "</span></div>";
+        }).join("");
+      }
     }
     if (finalEl && run.final) {
       finalEl.innerHTML = '<div class="sa-main-reply"><div class="sa-main-body">'

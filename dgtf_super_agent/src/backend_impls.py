@@ -106,6 +106,14 @@ class ActionsBackend(BackendPort):
         c = dict(ctx or {})
         root = str(c.get("root") or ROOT)
         acts = list(c.get("actions") or [])
+        # driver 是"每步一条动作"语义：传了 step 就只跑那一条，
+        # 否则（API/模板直达）才跑整份清单。否则第一步就把后面几条重跑一遍。
+        if "step" in c:
+            _i = int(c.get("step") or 0)
+            if _i >= len(acts):
+                return BackendResult(True, answer="", progress=False,
+                                     note="没有更多动作")
+            acts = [acts[_i]]
         notes = []
         outputs = []
         for a in acts:
@@ -146,6 +154,34 @@ class LocalBackend(BackendPort):
         ans = str(llm.chat(str(task or "")) or "").strip()
         return BackendResult(bool(ans), answer=ans, progress=bool(ans),
                              note="local 模型")
+
+
+class MissionBackend(BackendPort):
+    """只读本地 mission：对齐旧的 MissionExecutor，零 API 成本。"""
+    name = "mission"
+    kind = KIND_HYBRID
+    capabilities = ("local", "deterministic")
+    # 档位设为 LOCAL 而非 FREE：它是会推进任务的本地路径，
+    # 不该靠名字排序抢在 planned_actions / actions 前面当首选。
+    cost = COST_LOCAL
+
+    def available(self, ctx):
+        try:
+            from dgtf_app.agent_console import local_autonomy_mission  # noqa: F401
+            return True, ""
+        except Exception as exc:  # noqa: BLE001
+            return False, "本地 mission 不可用：%s" % str(exc)[:120]
+
+    def run(self, task, ctx=None, emit=None):
+        from .autonomy_driver import step_local_mission
+        c = dict(ctx or {})
+        r = step_local_mission({"goal": str(task or ""),
+                                "root": str(c.get("root") or ROOT)},
+                               float(c.get("timeout_s") or 90)) or {}
+        ok = bool(r.get("ok"))
+        return BackendResult(ok, answer=str(r.get("note") or ""),
+                             progress=bool(r.get("progress")),
+                             note=str(r.get("note") or ""))
 
 
 class DSHBackend(BackendPort):
@@ -289,6 +325,7 @@ def build_registry(ctx: dict = None) -> BackendRegistry:
     r.register(DryBackend())
     r.register(ActionsBackend())
     r.register(PlannedActionsBackend(wait_s=_wait))
+    r.register(MissionBackend())
     r.register(DeepSeekWebBackend(wait_s=_wait))
     r.register(LocalBackend())
     r.register(WorkBuddyChatBackend())

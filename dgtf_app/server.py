@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.276"
+APP_VERSION = "2.11.277"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -22067,6 +22067,7 @@ class Handler(BaseHTTPRequestHandler):
                         "stop_reason": str(_d_out.get("stop_reason") or ""),
                         "attempts": _d_out.get("attempts") or [],
                         "plan": _d_out.get("plan") or {},
+                        "timeline": _bd.timeline(_d_events),
                         "dispatch_events": _d_events[-40:]}
                     try:
                         _sa_async_save(_d_run)

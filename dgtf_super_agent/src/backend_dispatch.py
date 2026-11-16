@@ -171,6 +171,51 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
             "chosen": chain[0] if chain else "", "unavailable": unavailable}
 
 
+def timeline(events) -> list:
+    """把 emit 事件规范化成会话视图可直接渲染的 [{type,text,ok}]。
+
+    这是"输出层"：后端内部事件名可能变，但前端只认这里的稳定结构。
+    不认识的事件按通用条目渲染，不丢信息。
+    """
+    out = []
+    for e in (events or []):
+        if not isinstance(e, dict):
+            continue
+        t = str(e.get("type") or "event")
+        ok = None if e.get("ok") is None else bool(e.get("ok"))
+        if t == "dispatch_plan":
+            chain = " → ".join(str(x) for x in (e.get("chain") or [])) or "(空)"
+            why = "；".join(str(x) for x in (e.get("reasons") or []))[:200]
+            text = "调度链：" + chain + ("（" + why + "）" if why else "")
+            ok = True
+        elif t == "dispatch_attempt":
+            note = str(e.get("note") or "")[:140]
+            text = "尝试 " + str(e.get("backend") or "?") +                    (" ✓" if ok else " ✗") + ("：" + note if note else "")
+        elif t in ("action", "plan_action"):
+            note = str(e.get("note") or "")[:140]
+            text = "动作 " + str(e.get("op") or
+                                (e.get("action") or {}).get("op") or "?") + \
+                   (" ✓" if ok else " ✗") + ("：" + note if note else "")
+        elif t == "plan":
+            ops = e.get("ops") or []
+            text = "规划产出 " + str(e.get("count") or 0) + " 条动作" + \
+                   ("：" + "、".join(str(x) for x in ops) if ops else "")
+            ok = True
+        elif t == "plan_reject":
+            text = "规划动作被拒：" + str(e.get("why") or "")[:160]
+            ok = False
+        elif t == "deepseek_web":
+            stage = str(e.get("stage") or "")
+            text = "网页版：" + stage + \
+                   ("（%s 字符）" % e.get("chars") if e.get("chars") else "")
+            ok = True
+        else:
+            text = str(e.get("text") or e.get("note") or t)[:160]
+        out.append({"type": t, "text": str(text)[:300],
+                    "ok": (None if ok is None else bool(ok))})
+    return out[-40:]
+
+
 def dispatch(task: str, ctx: dict = None, registry: BackendRegistry = None,
               emit=None) -> dict:
     """按 plan 的链逐个试跑；成功即止，失败降级；全程留痕。"""
