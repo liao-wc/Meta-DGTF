@@ -1,0 +1,74 @@
+{
+ "schema": "meta_dgtf.native.scenario_matrix.v1",
+ "created": "2026-11-18T04:51:01",
+ "rows": [
+  {
+   "name": "pure_chat",
+   "ok": true,
+   "detail": "answer/engine exact",
+   "answer": "固定答案"
+  },
+  {
+   "name": "write_not_native",
+   "ok": true,
+   "detail": "engine=backend_chain"
+  },
+  {
+   "name": "shadow_no_exec",
+   "ok": true,
+   "detail": "engine=backend_chain shadow=True"
+  },
+  {
+   "name": "auto_native",
+   "ok": true,
+   "detail": "engine=dgtf_native"
+  },
+  {
+   "name": "ambiguous_publish",
+   "ok": true,
+   "detail": "engine=dgtf_native audit=pass"
+  },
+  {
+   "name": "budget_blocked",
+   "ok": true,
+   "detail": "status=blocked error=budget_exhausted"
+  },
+  {
+   "name": "cache_hit",
+   "ok": true,
+   "detail": "cached=True"
+  },
+  {
+   "name": "breaker_fallback",
+   "ok": true,
+   "detail": "engine=kernel_engine"
+  },
+  {
+   "name": "explicit_engine_priority",
+   "ok": true,
+   "detail": "engine=backend_chain"
+  },
+  {
+   "name": "wall_budget",
+   "ok": true,
+   "detail": "status=blocked error=wall_budget_exhausted"
+  },
+  {
+   "name": "cost_budget",
+   "ok": true,
+   "detail": "status=blocked error=cost_budget_exhausted"
+  },
+  {
+   "name": "no_key_blocked",
+   "ok": true,
+   "detail": "status=blocked error=LayerExecutionError: no_llm_credential"
+  },
+  {
+   "name": "scheduler_v2",
+   "ok": true,
+   "detail": "status=done plane=scheduler_v2"
+  }
+ ],
+ "passed": 13,
+ "total": 13
+}

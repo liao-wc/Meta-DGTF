@@ -20,7 +20,19 @@ from dgtf_super_agent.src.dgtf_arch import engine as arch_engine  # noqa: E402
 from dgtf_super_agent.src.dgtf_arch.cache import clear as clear_cache  # noqa: E402
 from dgtf_super_agent.src.dgtf_native import policy as native_policy  # noqa: E402
 from dgtf_super_agent.src.dgtf_native import run_native  # noqa: E402
-from dgtf_super_agent.src.dgtf_native.executor import ReferenceExecutor  # noqa: E402
+from dgtf_super_agent.src.dgtf_native.executor import (  # noqa: E402
+    LLMLayerExecutor, ReferenceExecutor)
+from dgtf_super_agent.src.dgtf_native import executor as native_executor  # noqa: E402
+
+
+class SlowRef(ReferenceExecutor):
+    def execute(self, entry, context):
+        time.sleep(0.05)
+        return super().execute(entry, context)
+
+
+class CostRef(ReferenceExecutor):
+    cost_cny = 0.02
 
 
 class Fake(bd.BackendPort):
@@ -141,6 +153,53 @@ def main() -> int:
                 os.environ.pop("DGTF_SA_NATIVE_STATE", None)
             else:
                 os.environ["DGTF_SA_NATIVE_STATE"] = old
+
+        out = dgtf_arch.run("请做深度研究并给出完整报告",
+                            ctx={"run_id": "sc-explicit",
+                                 "native_policy": "auto",
+                                 "engine": "backend_chain",
+                                 "permission": "read-only",
+                                 "full_power": False},
+                            registry=reg(), root=root)
+        add("explicit_engine_priority",
+            ((out.get("arch") or {}).get("engine") or {}).get("name")
+            == "backend_chain",
+            "engine=%s" % ((out.get("arch") or {}).get("engine") or {}).get("name"))
+
+        wall = run_native("请分析该方案并给出最终决策",
+                          ctx={"route": ["0", "1", "both", "all"],
+                               "max_wall_s": 0.01, "run_id": "sc-wall"},
+                          executor=SlowRef(), root=root)
+        add("wall_budget", wall.get("status") == "blocked"
+            and "wall_budget" in (wall.get("error") or ""),
+            "status=%s error=%s" % (wall.get("status"), wall.get("error")))
+
+        cost = run_native("请分析该方案并给出最终决策",
+                          ctx={"route": ["0", "1", "both", "all"],
+                               "max_cost_cny": 0.01, "run_id": "sc-cost"},
+                          executor=CostRef(), root=root)
+        add("cost_budget", cost.get("status") == "blocked"
+            and "cost_budget" in (cost.get("error") or ""),
+            "status=%s error=%s" % (cost.get("status"), cost.get("error")))
+
+        with mock.patch.object(native_executor, "_llm_from_ctx",
+                               return_value=None):
+            nokey = run_native("请分析该方案并给出最终决策",
+                               ctx={"route": ["0", "1", "both", "all"],
+                                    "run_id": "sc-nokey"},
+                               executor=LLMLayerExecutor(), root=root)
+        add("no_key_blocked", nokey.get("status") == "blocked",
+            "status=%s error=%s" % (nokey.get("status"), nokey.get("error")))
+
+        sched = run_native("请分析该方案的优势与风险，并给出最终决策",
+                           ctx={"route": ["0", "1", "both", "all"],
+                                "control": "scheduler",
+                                "run_id": "sc-scheduler"},
+                           executor=ReferenceExecutor(), root=root)
+        add("scheduler_v2", sched.get("status") == "done"
+            and sched.get("control_plane") == "scheduler_v2",
+            "status=%s plane=%s" % (sched.get("status"),
+                                    sched.get("control_plane")))
     finally:
         shutil.rmtree(root, ignore_errors=True)
 
@@ -148,7 +207,7 @@ def main() -> int:
            "created": time.strftime("%Y-%m-%dT%H:%M:%S"),
            "rows": rows, "passed": sum(1 for r in rows if r["ok"]),
            "total": len(rows)}
-    p = ROOT / "docs" / "reports" / "scenario_matrix_r19.json"
+    p = ROOT / "docs" / "reports" / "scenario_matrix_r21.json"
     p.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     for r in rows:
         print(("PASS " if r["ok"] else "FAIL ") + r["name"] + ": " + r["detail"])

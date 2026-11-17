@@ -1,6 +1,6 @@
 {
  "schema": "meta_dgtf.native.scenario_matrix.v1",
- "created": "2026-11-18T04:44:12",
+ "created": "2026-11-18T04:50:51",
  "rows": [
   {
    "name": "pure_chat",
@@ -42,8 +42,33 @@
    "name": "breaker_fallback",
    "ok": true,
    "detail": "engine=kernel_engine"
+  },
+  {
+   "name": "explicit_engine_priority",
+   "ok": true,
+   "detail": "engine=backend_chain"
+  },
+  {
+   "name": "wall_budget",
+   "ok": true,
+   "detail": "status=blocked error=wall_budget_exhausted"
+  },
+  {
+   "name": "cost_budget",
+   "ok": true,
+   "detail": "status=blocked error=cost_budget_exhausted"
+  },
+  {
+   "name": "no_key_blocked",
+   "ok": true,
+   "detail": "status=blocked error=LayerExecutionError: no_llm_credential"
+  },
+  {
+   "name": "scheduler_v2",
+   "ok": true,
+   "detail": "status=done plane=scheduler_v2"
   }
  ],
- "passed": 8,
- "total": 8
+ "passed": 13,
+ "total": 13
 }

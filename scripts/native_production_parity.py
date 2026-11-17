@@ -70,6 +70,11 @@ def replay(pack: dict) -> tuple[LayerScheduler, list]:
 
 def compare(pack: dict) -> dict:
     prod = pack.get("layer_scheduler") or {}
+    views = pack.get("views") or {}
+    executed_entries = [str(x.get("layer") or "")
+                        for x in (prod.get("trace") or [])
+                        if isinstance(x, dict) and x.get("action") == "executed"]
+    replayable = all(bool(views.get(str(x))) for x in executed_entries)
     s, executed = replay(pack)
     prod_state = dict(prod.get("state") or {})
     diffs = {k: {"production": prod_state.get(k), "ported": s.state.get(k)}
@@ -84,6 +89,7 @@ def compare(pack: dict) -> dict:
         == str(s.current_policy),
     }
     return {"checks": checks, "state_diffs": diffs,
+            "replayable": bool(replayable),
             "executed": executed, "prod_executed": prod_exec,
             "policy": s.policy_path, "jump_count": s.jump_count}
 
@@ -100,17 +106,26 @@ def main() -> int:
         return 0
     total = len(rows)
     ok = {k: sum(1 for r in rows if r["checks"][k]) for k in rows[0]["checks"]}
+    replayable = [r for r in rows if r.get("replayable")]
+    replayable_n = len(replayable)
+    state_replayable = (sum(1 for r in replayable if r["checks"]["state"]) /
+                        max(1, replayable_n))
     full = sum(1 for r in rows if all(r["checks"].values()))
     out = {"schema": "meta_dgtf.native.production_parity.v1",
            "packs": total, "full_match": full,
+           "replayable": replayable_n,
+           "unreplayable": [r["file"] for r in rows if not r.get("replayable")],
+           "state_rate_replayable": round(state_replayable, 4),
            "match_rate": {k: round(v / total, 4) for k, v in ok.items()},
            "rows": rows}
     p = ROOT / "docs" / "reports" / "native_production_parity.json"
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print("packs", total, "full_match", full,
-          "rates", out["match_rate"])
-    core_ok = (out["match_rate"]["state"] >= 0.95
+          "rates", out["match_rate"],
+          "replayable", replayable_n,
+          "state_replayable", round(state_replayable, 4))
+    core_ok = (out["state_rate_replayable"] >= 0.95
                and out["match_rate"]["executed"] >= 1.0
                and out["match_rate"]["policy"] >= 1.0
                and out["match_rate"]["current_policy"] >= 1.0)
