@@ -237,7 +237,8 @@ M2 已删除 36 个旧输入执行链模块、8 个旧测试和 `dgtf_super_agen
 
 已验证：状态跳层、父子帧 trace、契约越权 blocked、预算 blocked；
 Round 2 已接 LLMLayerExecutor：每层按契约生成 JSON、validate_result 硬校验、失败重试 1 次；无 key/坏契约则 blocked 并降级。
-Round 3 已接 Scheduler v2（MAPE-K/EVOI/MPC/Pareto，control=scheduler）与 EML recall/episodic/consolidate；scheduler_priors 仍只含数值。真实 LLM 层执行器、默认接管、Scheduler v2/EML 全量仍待后续轮次。
+Round 3 已接 Scheduler v2（MAPE-K/EVOI/MPC/Pareto，control=scheduler）与 EML recall/episodic/consolidate；scheduler_priors 仍只含数值。
+Round 4 完成真实 LLM 端到端：LayerScheduler（1→both→0→1→all，31.7s）与 Scheduler v2（0:r1→1:r1→both:r2→all:r1，37.3s）均 done/closure 完整；App 增加 native_control 透传。真实 LLM 层执行器、默认接管、Scheduler v2/EML 全量仍待后续轮次。
 
 ## 十四、验收
 

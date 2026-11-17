@@ -1,0 +1,53 @@
+{
+ "status": "done",
+ "ok": true,
+ "control_plane": "scheduler_v2",
+ "steps": 4,
+ "results": [
+  "0",
+  "1",
+  "both",
+  "all"
+ ],
+ "answer": "有条件推进：以灰度双轨方式试点本地小模型承接日常问答，但将可回退性、分层质量评测、本地日志最小化与自建内容安全护栏设为前置门禁；未通过门禁前不整体替代远程大模型。理由：数据主权优势与运维责任转移为可判定项，成本、延迟净效果、能力收敛趋势、用户容忍阈值与能源净比较均不可判定，故不做全量替代的闭合。",
+ "closure_keys": [
+  "actions",
+  "confidence",
+  "decision",
+  "not_do",
+  "provenance",
+  "residual_risks"
+ ],
+ "elapsed_s": 37.3,
+ "memory": {
+  "events": 4,
+  "by_plane": {
+   "procedural": 4
+  },
+  "beliefs": 0,
+  "active_beliefs": 0,
+  "clock": 4.0
+ },
+ "schedule_trace": {
+  "stop_reason": "四层均已完成",
+  "quality": 0.575,
+  "decisions": [
+   [
+    "0:r1",
+    "novelty/方面覆盖不足"
+   ],
+   [
+    "1:r1",
+    "覆盖率缺口/债务；EVOI/成本"
+   ],
+   [
+    "both:r2",
+    "存在未裁决张力；EVOI/成本"
+   ],
+   [
+    "all:r1",
+    "前三层已可闭合；EVOI/成本"
+   ]
+  ]
+ }
+}
