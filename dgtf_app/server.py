@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.347"
+APP_VERSION = "2.11.348"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -9576,6 +9576,17 @@ def _sa_async_save(run: dict) -> bool:
         tmp.write_text(__import__("json").dumps(run, ensure_ascii=False, indent=1),
                        encoding="utf-8")
         __import__("os").replace(tmp, p)
+        # ★ 顺带回写会话的最近 run 状态（running/done/error）：
+        #   会话列表要靠它做「活跃在前」排序 —— 运行时查 DSH 得出的状态无法进 SQL。
+        #   `session_id` 为占位符 "current" 时跳过（那是 2.11.342 之前的旧数据）。
+        try:
+            _sid0 = str((run or {}).get("session_id") or "")
+            _st0 = str((run or {}).get("status") or "")
+            if _sid0 and _sid0 != "current" and _st0:
+                from dgtf_app import agent_console as _ac_r
+                _ac_r.set_run_status(_sid0, _st0)
+        except Exception:  # noqa: BLE001
+            pass
         return True
     except Exception:
         return False
@@ -20953,7 +20964,9 @@ class Handler(BaseHTTPRequestHandler):
                             str(_x).replace("session-", "")
                             .replace("dsh-current-session-", "") == _norm
                             for _x in _run_ids) if _norm else False
-                        _it["status"] = "running" if _hit else "done"
+                        _db_st = str(_it.get("status") or "")
+                        _it["status"] = ("running" if (_hit or _db_st == "running")
+                                         else (_db_st or "done"))
                 except Exception:  # noqa: BLE001
                     for _it in (_res.get("items") or []):
                         _it.setdefault("status", "done")
@@ -20992,7 +21005,10 @@ class Handler(BaseHTTPRequestHandler):
                                   "n": int(_x.get("n") or 0),
                                   "updated_at": float(_x.get("updated_at") or 0),
                                   "preview": str(_x.get("last_final") or "")[:160],
-                                  "status": ("running" if (_dn and _dn in _live_ids) else "done"),
+                                  "status": ("running"
+                                             if ((_dn and _dn in _live_ids)
+                                                 or str(_x.get("status") or "") == "running")
+                                             else (str(_x.get("status") or "") or "done")),
                                   "binding": _bind or None})
                 for _c in _conv_list_cached(50):
                     _cid = str(_c.get("id") or "")

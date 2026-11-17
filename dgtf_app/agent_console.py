@@ -535,6 +535,39 @@ def _ensure_sess_meta(conn) -> None:
         pass
 
 
+def _ensure_run_status_column(conn) -> None:
+    """幂等新增 `last_run_status` 列（running / done / error）。
+
+    为什么需要：会话列表原本想按"活跃在前"排序，但 running 是运行时向 DSH
+    查询得出的，**不是数据库字段**，SQL 层排不了 —— 只能保证已加载那一页内有序。
+    把状态落库后，排序和分页才真正一致。
+    """
+    try:
+        cols = [r[1] for r in conn.execute("PRAGMA table_info(sessions)").fetchall()]
+        if "last_run_status" not in cols:
+            conn.execute("ALTER TABLE sessions ADD COLUMN last_run_status TEXT")
+            conn.commit()
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def set_run_status(sid: str, status: str) -> bool:
+    """回写某会话最近一次 run 的状态。失败静默 —— 状态是辅助信息，
+    不能因为它写不进去就影响主链路。"""
+    sid = str(sid or "").strip()
+    if not sid:
+        return False
+    try:
+        conn = _session_db()
+        _ensure_run_status_column(conn)
+        conn.execute("UPDATE sessions SET last_run_status = ? WHERE sid = ?",
+                     (str(status or "")[:24], sid))
+        conn.commit()
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def list_sessions_paged(offset: int = 0, limit: int = 30, q: str = "") -> dict:
     """会话库分页列表：搜索 + 置顶优先 + 过滤软删除。"""
     limit = max(1, min(100, int(limit or 30)))
@@ -542,6 +575,7 @@ def list_sessions_paged(offset: int = 0, limit: int = 30, q: str = "") -> dict:
     q = str(q or "").strip()
     conn = _session_db()
     _ensure_sess_meta(conn)
+    _ensure_run_status_column(conn)
     where = ["s.n > 0", "COALESCE(m.deleted, 0) = 0"]
     args = []
     if q:
@@ -554,13 +588,16 @@ def list_sessions_paged(offset: int = 0, limit: int = 30, q: str = "") -> dict:
         total = conn.execute("SELECT COUNT(*) " + base, args).fetchone()[0]
         rows = conn.execute(
             "SELECT s.sid, s.updated_at, s.n, s.history, "
-            "COALESCE(m.title,''), COALESCE(m.pinned,0) " + base +
-            " ORDER BY COALESCE(m.pinned,0) DESC, s.updated_at DESC "
+            "COALESCE(m.title,''), COALESCE(m.pinned,0), "
+            "COALESCE(s.last_run_status,'') " + base +
+            # ★ 活跃在前：running 优先 → 置顶 → 最近更新
+            " ORDER BY (CASE WHEN s.last_run_status = 'running' THEN 1 ELSE 0 END) DESC, "
+            "COALESCE(m.pinned,0) DESC, s.updated_at DESC "
             "LIMIT ? OFFSET ?", args + [limit, offset]).fetchall()
     finally:
         conn.close()
     items = []
-    for sid, updated_at, n, raw, title, pinned in rows:
+    for sid, updated_at, n, raw, title, pinned, run_status in rows:
         last_task, preview = "", ""
         try:
             hist = json.loads(raw) if raw else []
@@ -573,7 +610,8 @@ def list_sessions_paged(offset: int = 0, limit: int = 30, q: str = "") -> dict:
                       "updated_at": float(updated_at or 0),
                       "title": title or last_task or sid,
                       "last_task": last_task, "preview": preview,
-                      "pinned": int(pinned or 0)})
+                      "pinned": int(pinned or 0),
+                      "status": str(run_status or "") or "done"})
     return {"items": items, "total": int(total or 0),
             "has_more": offset + len(items) < int(total or 0)}
 

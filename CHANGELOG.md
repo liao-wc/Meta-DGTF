@@ -1,3 +1,14 @@
+【App 2.11.348（2026-11-17，SCHEMA · sessions 表新增 last_run_status，活跃排序真正可落 SQL）】· 引擎 V2.4.1
+【为什么动表】2.11.347 的「活跃在前」只能保证**已加载那一页内**有序 —— 因为 `running` 是运行时向 DSH 查的，不是数据库字段，`ORDER BY` 排不了。运行中的会话若落在第 3 页之后，首屏仍然看不到。
+【改动】
+① **备份**：`sessions_unified.backup_20261117_154451.sqlite3`（4.3 MB）。
+② `ALTER TABLE sessions ADD COLUMN last_run_status TEXT`（`_ensure_run_status_column()` 幂等，用 `PRAGMA table_info` 先探测）。
+③ `set_run_status(sid, status)`：失败静默——状态是辅助信息，不能因为它写不进去就影响主链路。
+④ **回写时机**：挂在 `_sa_async_save()` 里，run 每次落盘都同步一次；`session_id` 为占位符 `"current"` 时跳过（那是 2.11.342 之前的旧数据）。
+⑤ **排序**：`ORDER BY (CASE WHEN last_run_status='running' THEN 1 ELSE 0 END) DESC, pinned DESC, updated_at DESC` —— 现在**跨分页**也是活跃在前。
+⑥ **接口**：`/api/sa/sessions` 与 `/api/super_agent/sessions` 改为**数据库状态优先、DSH 推断兜底**（兼顾旧数据）。
+【验证】实测：列已建、`set_run_status('super-agent-main','done')` 写入成功、读回 `done`。
+【★ 风险提示】表结构变更不可逆（SQLite 不能删列）。已留备份；若要回滚，需从备份文件恢复整库。门禁 32/0。
 【App 2.11.347（2026-11-17，FEAT · 排序改为「活跃在前」）】· 引擎 V2.4.1
 【规则】运行中 > 置顶 > 最近更新（三档）。原来只有「置顶 > 时间」，一个正在跑的会话可能被一堆已结束的置顶项压到下面。
 【范围】会话 tab（`agentRenderDsh`）与抽屉的远程搜索结果都已应用。
