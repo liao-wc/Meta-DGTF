@@ -7,7 +7,7 @@
       → 返回 file-api-xxx，对话里用 {"type":"file","file_id":...} 引用
   · OCR       POST /v1/tools/ocr (multipart)  ¥1.5/千页
       → {"pages":[{"index","text"}], "page_count", "usage"}
-  · 语音合成  POST /v1/audio/speech ；语音识别 POST /v1/audio/transcriptions
+  · 语音合成  POST /v1/tools/tts ；语音识别 POST /v1/tools/asr
       （无音频 UI，先提供后端能力，不接前端）
 
 约定：所有函数不抛异常，失败返回 (None/[], "error:...")。
@@ -196,14 +196,26 @@ def ocr_text(path: str, rich_layout: bool = False, max_chars: int = 60000):
 
 
 # ── 语音（后端能力，暂无前端 UI）──────────────────────────────────────
-def tts(text: str, voice: str = "alloy", out_path: str = ""):
-    """语音合成。返回 (audio_bytes, status)。官方 ¥1.5/万字符。"""
-    body = json.dumps({"model": "deepseek-tts", "input": str(text or "")[:4000],
-                       "voice": voice}).encode("utf-8")
+def tts(text: str, voice: str = "stella", out_path: str = "",
+        fmt: str = "wav"):
+    """语音合成。返回 (audio_bytes, status)。
+
+    官方 POST /v1/tools/tts（不是 /v1/audio/speech）：
+      text 必填（≤10000 计费字符，汉字算 2）；voice_id=stella(女)/tide(男)；
+      format=wav(默认)/pcm(24kHz 16bit 单声道)；filter_markdown 默认 true。
+      响应体是**二进制音频流**（audio/wav）。计费 ¥1.5/万计费字符（限时 5 折）。
+    """
+    _txt = str(text or "")
+    if not _txt.strip():
+        return b"", "error:empty_text"
+    body = json.dumps({"text": _txt[:10000], "voice_id": voice,
+                       "format": "pcm" if fmt == "pcm" else "wav",
+                       "filter_markdown": True},
+                      ensure_ascii=False).encode("utf-8")
     key = _key()
     if not key:
         return b"", "error:no_api_key"
-    req = urllib.request.Request(BASE + "/v1/audio/speech", data=body,
+    req = urllib.request.Request(BASE + "/v1/tools/tts", data=body,
                                  headers={"Authorization": "Bearer " + key,
                                           "Content-Type": "application/json"},
                                  method="POST")
@@ -221,12 +233,22 @@ def tts(text: str, voice: str = "alloy", out_path: str = ""):
 
 
 def asr(audio_path: str):
-    """语音识别。返回 (text, status)。官方 ¥0.39/小时。"""
+    """语音识别。返回 (text, status)。
+
+    官方 POST /v1/tools/asr（不是 /v1/audio/transcriptions）：
+      multipart 的 file 字段；仅支持 16 位 PCM WAV 或 Ogg Opus；
+      ≤8 MiB、≤120 秒；响应 {"text","duration_ms"}；¥0.39/小时（限时 5 折）。
+    """
     p = Path(str(audio_path or ""))
     if not p.is_file():
         return "", "error:not_file"
+    try:
+        if p.stat().st_size > 8 * 1024 * 1024:
+            return "", "error:too_large_8MiB"
+    except Exception:
+        pass
     body, ctype = _multipart({}, "file", p)
-    data, err = _post_raw("/v1/audio/transcriptions", body, ctype, 180.0)
+    data, err = _post_raw("/v1/tools/asr", body, ctype, 180.0)
     if err:
         return "", err
     return str((data or {}).get("text") or ""), ("ok" if data else "error:empty")

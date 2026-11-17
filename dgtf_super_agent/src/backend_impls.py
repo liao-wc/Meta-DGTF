@@ -376,13 +376,24 @@ class RemoteBackend(BackendPort):
                     api_key_env="Super_Agent_API_KEY", timeout=90.0)
                 sys_p = ("你是 Meta-DGTF 的 Super Agent，一个统一智能助手。"
                          "简洁、友好、直接，用中文回答；能结合上下文连续对话。")
-                # ★ 实时类问题先联网取事实，再让模型基于事实作答（RAG）。
-                #   干问「今天有什么新闻」时模型没有实时数据，会瞎猜/说不知道。
+                # ★ 实时类问题先联网取事实，再让模型基于事实作答。
+                #   两条路：优先官方 web_tools（模型自主多步搜索+读页，质量最高）；
+                #   不可用时退回手工 RAG（一次预检索 + 塞进 system prompt）。
                 _RT = ("今天", "今日", "最新", "现在", "当前", "新闻", "天气",
                        "股价", "汇率", "行情", "价格", "发布", "上市", "本周",
-                       "本月", "最近", "今年", "实时", "刚刚")
+                       "本月", "最近", "今年", "实时", "刚刚", "http")
                 _txt = str(task or "")
-                if c.get("allow_web", True) and any(w in _txt for w in _RT):
+                _need_web = bool(c.get("allow_web", True)) and any(
+                    w in _txt for w in _RT)
+                # 服务端联网工具：模型自己决定搜什么、搜几次、打开哪些页面
+                _web_tools_on = False
+                if _need_web and c.get("use_web_tools", True):
+                    _web_tools_on = True
+                    if emit:
+                        emit({"type": "tool_call", "phase": "web_tools",
+                              "tool": "deepseek_web_search",
+                              "args": {"query": _txt[:80]}})
+                if _need_web and not _web_tools_on:
                     try:
                         from . import web_search as _ws
                         if emit:
@@ -438,16 +449,57 @@ class RemoteBackend(BackendPort):
                 # 官方 effort 仅 low/high/max（medium 会被映射成 high）
                 if _effort not in ("low", "high", "max"):
                     _effort = "high"
-                _resp = llm.chat(msgs, temperature=0.2,
-                                 thinking=_think, reasoning_effort=_effort)
+                _kw = {"thinking": _think, "reasoning_effort": _effort}
+                if _web_tools_on:
+                    # ★ 开思考 + 联网 = 深度思考搜索（多步推理中搜索、开网页、页内查找）
+                    _kw["thinking"] = "enabled"
+                    _kw["tools"] = [{"type": "deepseek_web_search"},
+                                    {"type": "deepseek_read_url"}]
+                    _kw.pop("reasoning_effort", None)
+                _resp = llm.chat(msgs, temperature=0.2, **_kw)
                 ans = str(_resp.content or "").strip()
                 _reason = str(getattr(_resp, "reasoning_content", "") or "").strip()
                 if _reason and emit:
                     emit({"type": "text",
                           "text": "推理：" + _reason[:300].replace("\n", " ")})
+                # ★ 服务端工具返回的引用：拼成「来源」清单（官方不在正文加角标）
+                if _web_tools_on:
+                    try:
+                        _srcs, _seen = [], set()
+                        for _st in (getattr(_resp, "server_tool_calls", None) or []):
+                            for _call in (_st.get("calls") or []):
+                                for _s in (_call.get("sources") or []):
+                                    _u = str(_s.get("url") or "")
+                                    if _u and _u not in _seen:
+                                        _seen.add(_u)
+                                        _srcs.append("· %s（%s）"
+                                                     % (str(_s.get("title") or "")[:80], _u))
+                                _pg = _call.get("page") or {}
+                                _u2 = str(_pg.get("url") or "")
+                                if _u2 and _u2 not in _seen:
+                                    _seen.add(_u2)
+                                    _srcs.append("· %s（%s）"
+                                                 % (str(_pg.get("title") or "")[:80], _u2))
+                        for _an in (getattr(_resp, "annotations", None) or []):
+                            _uc = (_an or {}).get("url_citation") or {}
+                            _u3 = str(_uc.get("url") or "")
+                            if _u3 and _u3 not in _seen:
+                                _seen.add(_u3)
+                                _srcs.append("· %s（%s）"
+                                             % (str(_uc.get("title") or "")[:80], _u3))
+                        if _srcs and ans:
+                            ans = ans + "\n\n**来源**\n" + "\n".join(_srcs[:8])
+                        if emit:
+                            emit({"type": "tool_result", "phase": "web_tools",
+                                  "tool": "deepseek_web_search", "ok": True,
+                                  "result": "模型自主联网：%d 条来源" % len(_srcs)})
+                    except Exception:
+                        pass
                 if ans:
                     note = "remote 对话（deepseek-flash"
                     note += " · 思考" + ("开" if _think == "enabled" else "关")
+                    if _web_tools_on:
+                        note += " · 官方联网工具"
                     if isinstance(hist, list) and hist:
                         note += " · 上下文 %d 条" % len(hist[-12:])
                     note += "）"

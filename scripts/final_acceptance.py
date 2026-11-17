@@ -137,6 +137,8 @@ STEPS = [
     ("dsweb_flags", ["scripts/test_dsweb_flags.py"], POLICY_STRICT),
     # [2.11.296] 全能力：官方工具集（文件解析/OCR/语音/时段）+ 预算模式动态最优
     ("sa_all_capabilities", ["scripts/test_sa_all_capabilities.py"], POLICY_STRICT),
+    # [2.11.297] 语音(TTS/ASR)+web_tools+网页版双开关+DSH提速
+    ("sa_voice_webtools", ["scripts/test_sa_voice_webtools.py"], POLICY_STRICT),
 ]
 
 #: --with-service 时追加：服务在线性检查（服务不可达 ⇒ FAIL）

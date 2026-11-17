@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.296"
+APP_VERSION = "2.11.297"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -22102,6 +22102,54 @@ class Handler(BaseHTTPRequestHandler):
                                                _payload.get("mode") or "auto"))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        # ★ 语音：TTS 朗读 / ASR 录音转文字（官方 /v1/tools/tts|asr）
+        if p == "/api/sa/tts":
+            try:
+                _tp = self._read_json() or {}
+                _txt = str(_tp.get("text") or "").strip()
+                if not _txt:
+                    return self._json({"ok": False, "error": "text 不能为空"}, 400)
+                from dgtf_super_agent.src import official_tools as _ot
+                _voice = str(_tp.get("voice") or "stella")
+                if _voice not in ("stella", "tide"):
+                    _voice = "stella"
+                _raw, _st = _ot.tts(_txt[:4000], voice=_voice)
+                if not _raw:
+                    return self._json({"ok": False, "error": _st}, 502)
+                import base64 as _b64m
+                return self._json({"ok": True,
+                                   "b64": _b64m.b64encode(_raw).decode("ascii"),
+                                   "mime": "audio/wav", "bytes": len(_raw)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)[:200]}, 500)
+        if p == "/api/sa/asr":
+            try:
+                _ap = self._read_json() or {}
+                _b64s = str(_ap.get("b64") or "").strip()
+                if not _b64s:
+                    return self._json({"ok": False, "error": "b64 不能为空"}, 400)
+                import base64 as _b64a
+                import tempfile as _tf
+                _raw = _b64a.b64decode(_b64s.split(",")[-1])
+                if len(_raw) > 8 * 1024 * 1024:
+                    return self._json({"ok": False,
+                                       "error": "音频超过 8MiB（官方上限）"}, 413)
+                _fd, _tmp = _tf.mkstemp(suffix=".wav")
+                with __import__("os").fdopen(_fd, "wb") as _fh:
+                    _fh.write(_raw)
+                try:
+                    from dgtf_super_agent.src import official_tools as _ot2
+                    _text, _st2 = _ot2.asr(_tmp)
+                finally:
+                    try:
+                        __import__("os").unlink(_tmp)
+                    except Exception:
+                        pass
+                if _st2 != "ok":
+                    return self._json({"ok": False, "error": _st2}, 502)
+                return self._json({"ok": True, "text": _text})
+            except Exception as _exc2:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc2)[:200]}, 500)
         if p == "/api/super_agent/route":
             try:
                 _rp = self._read_json() or {}

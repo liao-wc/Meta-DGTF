@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.296-release">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.296-release">
-<link rel="stylesheet" href="/static/style.css?v=2.11.296-release">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.297-release">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.297-release">
+<link rel="stylesheet" href="/static/style.css?v=2.11.297-release">
 </head>
 <body class="stage-empty">
-<script src="/static/theme-boot.js?v=2.11.296-release"></script>
+<script src="/static/theme-boot.js?v=2.11.297-release"></script>
 <div id="app-live-status" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:0 0 999px 999px;padding:4px 12px;pointer-events:auto;cursor:pointer;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -1029,6 +1029,20 @@
              ★ ★ 这段说明刻意**不写出那个元素的标识符**：判据会读页面/脚本文本，
                注释里出现同样的 token 会把「已移除」判成「还在」（R47 踩过一次）。 -->
       </button>
+      <button type="button" id="sa-tts-btn" class="pill" data-tip="朗读上一条回复（官方 TTS）" aria-label="朗读回复">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 9v6h4l5 4V5L8 9H4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" stroke="currentColor"
+                stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <button type="button" id="sa-asr-btn" class="pill" data-tip="按住说话：录音转文字（官方 ASR）" aria-label="语音输入">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" stroke="currentColor"
+                stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </button>
       <button id="run-btn" class="send" data-tip="开始深究" aria-label="开始深究">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2"
@@ -1141,6 +1155,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.296-release"></script>
+<script src="/static/app.js?v=2.11.297-release"></script>
 </body>
 </html>

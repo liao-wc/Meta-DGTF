@@ -200,8 +200,15 @@ class OpenAICompatibleClient:
         if max_tokens:
             body["max_tokens"] = int(max_tokens)
         if kwargs.get("tools"):
-            body["tools"] = kwargs["tools"]
-            body["tool_choice"] = kwargs.get("tool_choice") or "auto"
+            _tl = list(kwargs["tools"])
+            body["tools"] = _tl
+            # ★ 服务端工具（deepseek_web_search / deepseek_read_url）不能设 tool_choice，
+            #   官方明确「tool_choice 不能指定这两个工具」，传了会 400。
+            _is_server_tool = any(
+                str((x or {}).get("type") or "").startswith("deepseek_")
+                for x in _tl if isinstance(x, dict))
+            if not _is_server_tool:
+                body["tool_choice"] = kwargs.get("tool_choice") or "auto"
         data = json.dumps(body, ensure_ascii=False).encode("utf-8")
         headers = {"Content-Type": "application/json"}
         if key:
@@ -236,7 +243,10 @@ class OpenAICompatibleClient:
                     arguments=fn.get("arguments") or "{}")))
         return SimpleNamespace(content=content, tool_calls=tools, usage=usage,
                                # 官方思考模式的推理内容（不混进正式答案）
-                               reasoning_content=str(message.get("reasoning_content") or ""))
+                               reasoning_content=str(message.get("reasoning_content") or ""),
+                               # 服务端联网工具的调用轨迹与引用（web_tools 用）
+                               server_tool_calls=message.get("server_tool_calls") or [],
+                               annotations=message.get("annotations") or [])
 
     # ── 官方图像理解（Vision）：deepseek-flash 支持 JPEG/PNG/GIF/WebP ──
     def vision(self, prompt: str, image_paths=None, image_urls=None,

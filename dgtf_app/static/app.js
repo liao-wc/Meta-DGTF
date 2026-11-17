@@ -8841,6 +8841,126 @@ async function saStageImages(files) {
   } catch (_) {}
 }
 
+/* ══ 语音：朗读（官方 TTS）/ 录音转文字（官方 ASR）════════════════════
+   官方 ASR 只收「16 位 PCM WAV 或 Ogg Opus」，浏览器 MediaRecorder 默认 webm
+   容器不被接受 ⇒ 这里用 AudioContext 采 PCM、自己写 WAV 头。 */
+var __saRec = null;
+
+function saLastAssistantText() {
+  try {
+    const rows = document.querySelectorAll('#runlog-body .sa-main-body, #runlog-body .rl-summary.sa-assistant');
+    if (!rows.length) return '';
+    const el = rows[rows.length - 1];
+    return String(el.innerText || el.textContent || '').trim();
+  } catch (_) { return ''; }
+}
+
+async function saSpeakLast() {
+  const btn = $('#sa-tts-btn');
+  const txt = saLastAssistantText();
+  if (!txt) { if (window.__saToast) window.__saToast('没有可朗读的回复'); return; }
+  try {
+    if (btn) btn.disabled = true;
+    const r = await api('/api/sa/tts', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: txt.slice(0, 3000), voice: 'stella' }),
+    });
+    if (!r || !r.ok || !r.b64) throw new Error((r && r.error) || 'tts_failed');
+    const audio = new Audio('data:' + (r.mime || 'audio/wav') + ';base64,' + r.b64);
+    audio.play();
+  } catch (e) {
+    if (window.__saToast) window.__saToast('朗读失败：' + String(e.message || e).slice(0, 60));
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+/* PCM Float32 → 16bit WAV（16kHz 单声道，符合官方 ASR 要求） */
+function saEncodeWav(samples, sampleRate) {
+  const buf = new ArrayBuffer(44 + samples.length * 2);
+  const v = new DataView(buf);
+  const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  ws(0, 'RIFF'); v.setUint32(4, 36 + samples.length * 2, true);
+  ws(8, 'WAVE'); ws(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sampleRate, true); v.setUint32(28, sampleRate * 2, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  ws(36, 'data'); v.setUint32(40, samples.length * 2, true);
+  let off = 44;
+  for (let i = 0; i < samples.length; i++, off += 2) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    v.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+  }
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
+function saBlobToB64(blob) {
+  return new Promise(function (res, rej) {
+    const fr = new FileReader();
+    fr.onload = function () { res(String(fr.result).split(',')[1] || ''); };
+    fr.onerror = rej;
+    fr.readAsDataURL(blob);
+  });
+}
+
+async function saToggleRecord() {
+  const btn = $('#sa-asr-btn');
+  const ta = $('#prompt');
+  if (__saRec) { __saRec.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+    const src = ctx.createMediaStreamSource(stream);
+    const proc = ctx.createScriptProcessor(4096, 1, 1);
+    const chunks = [];
+    proc.onaudioprocess = function (e) {
+      chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+    };
+    src.connect(proc); proc.connect(ctx.destination);
+    if (btn) { btn.classList.add('rec-on'); btn.setAttribute('data-tip', '录音中…再点结束'); }
+    if (window.__saToast) window.__saToast('录音中…再点一次结束');
+    __saRec = {
+      stop: async function () {
+        try { proc.disconnect(); src.disconnect(); } catch (_) {}
+        try { stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+        try { await ctx.close(); } catch (_) {}
+        __saRec = null;
+        if (btn) { btn.classList.remove('rec-on'); btn.setAttribute('data-tip', '按住说话：录音转文字（官方 ASR）'); }
+        let total = 0; chunks.forEach(c => total += c.length);
+        if (!total) { if (window.__saToast) window.__saToast('没录到声音'); return; }
+        const all = new Float32Array(total);
+        let off = 0; chunks.forEach(c => { all.set(c, off); off += c.length; });
+        const wav = saEncodeWav(all, ctx.sampleRate || 16000);
+        if (window.__saToast) window.__saToast('识别中…');
+        try {
+          const b64 = await saBlobToB64(wav);
+          const r = await api('/api/sa/asr', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ b64: b64 }),
+          });
+          if (!r || !r.ok) throw new Error((r && r.error) || 'asr_failed');
+          const txt = String(r.text || '').trim();
+          if (!txt) { if (window.__saToast) window.__saToast('没识别出文字'); return; }
+          if (ta) {
+            ta.value = (ta.value ? ta.value + ' ' : '') + txt;
+            ta.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          if (window.__saToast) window.__saToast('已填入：' + txt.slice(0, 30));
+        } catch (e) {
+          if (window.__saToast) window.__saToast('识别失败：' + String(e.message || e).slice(0, 60));
+        }
+      },
+    };
+  } catch (e) {
+    if (window.__saToast) window.__saToast('无法录音：' + String(e.message || e).slice(0, 60));
+  }
+}
+
+document.addEventListener('click', function (e) {
+  if (e.target.closest && e.target.closest('#sa-tts-btn')) { e.preventDefault(); saSpeakLast(); }
+  if (e.target.closest && e.target.closest('#sa-asr-btn')) { e.preventDefault(); saToggleRecord(); }
+}, true);
+
 async function attachAppPastedFiles(fileList) {
   const list = [...fileList].slice(0, LIB_MAX_FILES);
   if (!list.length) return;

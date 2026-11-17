@@ -134,7 +134,7 @@ def session_info():
         return {}
 
 
-def submit(task, timeout=240, poll=0.7):
+def submit(task, timeout=240, poll=0.4):
     """Send task to current DSH, poll messages, return final answer."""
     text = str(task or "").strip()
     if not text:
@@ -144,15 +144,18 @@ def submit(task, timeout=240, poll=0.7):
         before = int(_get("/api/dsh/current/messages?limit=1").get("as_of") or 0)
     except Exception:
         before = 0
+    _t_submit = time.time()
+    # ★ 用 now（立即插话）而不是 queue（排队）：DSH 空闲时等价，忙时不必干等。
     started = _post("/api/dsh/direct", {"task": text[:8000],
-                                         "mode": "queue"}, timeout=30)
+                                         "mode": "now"}, timeout=30)
     if not started.get("ok"):
         raise RuntimeError(str(started.get("error") or "dsh_submit_failed"))
     deadline = time.time() + max(10.0, float(timeout or 240))
     last = ""
     while time.time() < deadline:
         try:
-            now = _get("/api/dsh/current/messages?limit=300", timeout=30)
+            # limit 300→120：只关心最新一轮，payload 小一半、解析更快
+            now = _get("/api/dsh/current/messages?limit=120", timeout=20)
         except Exception:
             time.sleep(poll)
             continue
@@ -171,9 +174,12 @@ def submit(task, timeout=240, poll=0.7):
         time.sleep(max(0.2, float(poll or 0.7)))
     if not last:
         raise RuntimeError("dsh_timeout")
+    # ★ 耗时分解：submit_ms 是提交/排队，total_ms 是端到端；两者差 = DSH 执行耗时。
+    _elapsed = int((time.time() - _t_submit) * 1000)
     return {"ok": True, "answer": last,
             "session_id": (session_info().get("active") or {}).get("session_id"),
-            "mode": "current-session"}
+            "mode": "current-session",
+            "elapsed_ms": _elapsed, "poll_s": float(poll)}
 
 
 def cancel():

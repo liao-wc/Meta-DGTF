@@ -243,25 +243,20 @@ class DeepSeekWebBackend(BackendPort):
 
             # ★★ 思考/联网开关：点击是 toggle 而非单向开启——盲点会把原本开着的关掉
             #   （实测「9.11 和 9.8 哪个大」因此答错）。改为**结果驱动**：
-            #   只在状态记录显示"关"时才点；首轮不点，用回复里的「已思考」判定真实状态。
+            # ★★ 实测（2026-11-17 三次复现）：这两个开关**默认都是开的、且可同时开**，
+            #   点击是 **toggle** —— 盲点只会把开着的关掉（「9.11 vs 9.8」因此答成 9.11 大）。
+            #   所以默认**绝不点**，只在明确记录为「关」时才点一次。
+            #   深度思考有硬标志（回复里的「已思考（用时 N 秒）」）可验证；
+            #   智能搜索没有可靠标志，一律信用户默认，不主动改它。
             _flags = _flags_load()
-            # ★ 两开关**互斥**（实测：开智能搜索会把深度思考关掉，回答立刻退化）。
-            #   因此按任务意图二选一：默认 think（推理质量），需要实时信息时用 search。
-            _mode = str((ctx or {}).get("deepseek_web_mode") or "think").lower()
-            _pairs = ((("智能搜索", "smart_search"),) if _mode == "search"
-                      else (("深度思考", "deep_think"),))
-            for _label, _flag in _pairs:
-                if _flags.get(_flag) is True:
-                    continue          # 已知开启，绝不能点（一点就关）
-                if _flags.get(_flag) is None:
-                    continue          # 首轮未知：先发一次，用结果判定
+            if _flags.get("deep_think") is False:
                 try:
                     _snap2 = _unwrap(client.call_tool("dom_cua_get_visible_dom", {
                         "browser_id": browser_id, "tab_id": tab_id}))
                     _txt2 = str(_snap2.get("snapshot") or "")
                     _nid = ""
                     for _line in _txt2.splitlines():
-                        if _label in _line:
+                        if "深度思考" in _line:
                             import re as _re
                             _m = _re.search(r'node_id=(\d+)', _line)
                             if _m:
@@ -272,8 +267,7 @@ class DeepSeekWebBackend(BackendPort):
                             "browser_id": browser_id, "tab_id": tab_id,
                             "node_id": _nid})
                         emit({"type": "deepseek_web", "stage": "flag_on",
-                              "flag": _flag})
-                        # 点开关会触发重渲染，留足动画时间再取输入框
+                              "flag": "deep_think"})
                         time.sleep(1.4)
                 except Exception:
                     pass
@@ -340,10 +334,10 @@ class DeepSeekWebBackend(BackendPort):
                     _flags0["deep_think"] = True
                 elif _flags0.get("deep_think") is None:
                     _flags0["deep_think"] = False
-                if any(_k in _raw for _k in ("搜索结果", "来源", "网页", "引用")):
+                # 智能搜索**没有可靠标志**（回复里不一定出现"来源/网页"字样），
+                # 只在确实看到搜索痕迹时记 True，否则保持原值（未知≠关）。
+                if any(_k in _raw for _k in ("搜索结果", "已阅读", "来源网站")):
                     _flags0["smart_search"] = True
-                elif _flags0.get("smart_search") is None:
-                    _flags0["smart_search"] = False
                 _flags_save(_flags0)
                 emit({"type": "deepseek_web", "stage": "flags_verified",
                       "deep_think": _flags0.get("deep_think"),

@@ -1,3 +1,11 @@
+【App 2.11.297（2026-11-17，FEAT · 语音TTS/ASR + web_tools + 网页版双开关纠正 + DSH提速）】· 引擎 V2.4.1
+【★ 纠正误判】DeepSeek 网页版两个开关**默认都开、可同时开**，点击是 **toggle**（开=高亮）。之前误判为「互斥二选一」是错的——盲点只会把开着的关掉（「9.11 vs 9.8」因此答成 9.11 大）。改为：默认**绝不点**，只有明确记录为「关」才点一次；智能搜索无可靠标志，一律信用户默认。
+【web_tools】接入官方服务端联网工具（`{"type":"deepseek_web_search"}` / `deepseek_read_url`）：模型自主决定搜什么、搜几次、读哪些页，无需处理 tool_calls。开思考=深度思考搜索（多步推理中搜索+读页）。从 `server_tool_calls.sources/page` 与 `annotations.url_citation` 提取来源附在答案后。★ 服务端工具**不能设 tool_choice**（传了 400）。优先于手工 RAG，失败回退。
+【DSH 提速】轮询 0.7→0.4s、payload limit 300→120、`mode:queue`→`now`（立即插话不排队）、返回 `elapsed_ms` 做耗时分解。DSH 走 `/api/dsh/direct → _dsh_current_prompt` 完整会话（WorkBuddy 工具链齐全，非简化模式）。
+【TTS/ASR】官方端点纠正：`/v1/tools/tts`（voice_id=stella/tide、format=wav/pcm、10k 计费字符）与 `/v1/tools/asr`（16bit PCM WAV 或 Ogg Opus、≤8MiB/≤120s）。原写 `/v1/audio/speech|transcriptions` 是错的。实测 TTS→ASR 闭环：合成「你好，这是Super Agent的语音测试。」→ 准确识别回原文。
+【前端】输入框回形针右侧新增 🔊朗读(上一条回复) 与 🎤录音(转文字填输入框) 两个按钮；录音用 AudioContext 采 PCM 自写 WAV 头（MediaRecorder 的 webm 容器官方不收）；录音中红色脉冲提示。
+【判据】新增 scripts/test_sa_voice_webtools.py（9 项，含 TTS→ASR 真跑闭环）；两处过时判据随实现更新（互斥→可同时开、盲点→仅False才点）。
+【验证】后端 23/23、十套 SA 判据 PASS、门禁 32/0。
 【App 2.11.296（2026-11-17，FEAT · 全能力接入 + 调度动态最优）】· 引擎 V2.4.1
 【新增 official_tools.py】统一封装官方能力：upload_document（POST /files，purpose 三档 text_recognition/rich_layout_recognition/user_data）、ocr/ocr_text（POST /v1/tools/ocr，逐页 + 3 次退避重试）、tts/asr（后端就绪，无音频 UI）、is_offpeak/price_factor（周一至五 9-12/14-18 高峰，其余半价）。
 【OCR 统一】内置 ocr_image 改为**优先官方 OCR**（质量远高于本地脚本），失败才退本地；移除与内置重名的 ocr_file 外部工具——实测重名让 Agent 反复试错 14 次/131s，合并后 30.7s 且答案准确。

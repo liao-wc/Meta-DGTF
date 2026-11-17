@@ -15,19 +15,31 @@ SRC = (ROOT / "dgtf_super_agent" / "src" / "deepseek_web_backend.py").read_text(
 
 
 def test_no_blind_click():
-    """不得无条件点开关：必须先看状态记录。"""
+    """不得无条件点开关：必须先看状态记录。
+
+    [2.11.297] 实测纠正：两个开关默认**都开且可同时开**，点击是 toggle。
+    因此策略改为「只有明确记录为关（is False）才点一次」——
+    None（未知）与 True（已知开启）都绝不点。
+    """
     assert "_flags_load()" in SRC, "缺开关状态读取"
-    assert "if _flags.get(_flag) is True:" in SRC, "已知开启时未跳过（会点成关）"
-    assert "if _flags.get(_flag) is None:" in SRC, "未知状态未跳过（首轮应先用结果判定）"
+    assert 'if _flags.get("deep_think") is False:' in SRC, \
+        "未按「记录为关」才点（盲目点会把开着的关掉）"
+    # 不得出现无条件点击
+    assert "for _label, _flag in" not in SRC, "仍有遍历式盲点逻辑"
 
 
 def test_toggle_aware_mutex():
-    """两开关互斥：必须二选一，不得同时点。"""
-    assert "deepseek_web_mode" in SRC, "缺模式选择"
-    assert '_mode == "search"' in SRC, "未按模式切换目标开关"
-    # 只能点一个：pairs 是单元素元组
-    assert '((("智能搜索", "smart_search"),) if _mode == "search"' in SRC, \
-        "未实现互斥二选一"
+    """两开关**可同时开**（实测），点击是 toggle。
+
+    [2.11.297] 纠正：早期误判为互斥，实际默认双开、可同时开。
+    现在的正确约束是：只有深度思考有硬标志可验证，智能搜索一律信默认不主动改。
+    """
+    assert "可同时开" in SRC or "默认都是开的" in SRC, "未记录「可同时开」这一事实"
+    assert "toggle" in SRC, "未记录 toggle 语义"
+    assert "智能搜索没有可靠标志" in SRC or "一律信用户默认" in SRC, \
+        "未说明智能搜索不主动改"
+    # 不得再残留互斥二选一逻辑
+    assert 'if _mode == "search"' not in SRC, "仍残留互斥二选一"
 
 
 def test_verified_by_result():
