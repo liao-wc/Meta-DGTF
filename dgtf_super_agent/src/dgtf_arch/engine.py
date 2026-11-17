@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import copy
 import time
+from pathlib import Path
 
 from . import contracts, philosophy, symbolic
 
@@ -336,6 +337,77 @@ class KernelEngine:
             events=[], ms=int(r.get("ms") or _now_ms(t0)))
 
 
+
+
+class DGTFNativeEngine:
+    """原生三平面：LayerScheduler/JumpStack/EML/四层契约（1:1 参考执行面）。
+
+    当前执行面使用 ReferenceExecutor（确定性），用于架构验证；
+    真实 LLM 层执行器的接入不改变控制面/契约闸。
+    """
+    name = "dgtf_native"
+
+    def __init__(self, registry):
+        self.registry = registry
+
+    def run(self, exec_plan: dict, ctx: dict, emit=None) -> dict:
+        from ..dgtf_native import run_native
+        from ..dgtf_native.executor import ReferenceExecutor
+        t0 = time.time()
+        req = dict(exec_plan.get("request") or {})
+        task = str(req.get("task") or "")
+        c = dict(ctx or {})
+        executor = c.get("native_executor") or ReferenceExecutor()
+        try:
+            out = run_native(task, ctx=dict(c, run_id=str(c.get("run_id") or "")),
+                             executor=executor, root=Path(c.get("root")
+                                                          or contracts.default_root()),
+                             emit=emit)
+        except Exception as exc:  # noqa: BLE001
+            return engine_result(self.name, ok=False, stop_reason="exception",
+                                 attempts=[{"backend": "dgtf_native",
+                                            "ok": False,
+                                            "note": "%s: %s" % (type(exc).__name__,
+                                                               str(exc)[:200]),
+                                            "ms": _now_ms(t0)}],
+                                 ms=_now_ms(t0))
+        lanes = {}
+        for entry, row in dict(out.get("results") or {}).items():
+            art = dict((row or {}).get("artifacts") or {})
+            out_text = str(art.get("synthesis") or art.get("decision")
+                           or art.get("coverage") or "")[:4000]
+            lanes[str(entry)] = _lane(str(entry),
+                                      "done" if (row or {}).get("state", {}).get("status") == "done" else "error",
+                                      out_text,
+                                      summary="DGTF native " + str(entry))
+        trace = list((out.get("layer_scheduler") or {}).get("trace") or [])
+        frames = dict(out.get("frames") or {})
+        meta = {"native": {"schema": out.get("schema"),
+                           "status": out.get("status"),
+                           "layer_scheduler": out.get("layer_scheduler") or {},
+                           "frames": frames,
+                           "budget": out.get("budget") or {},
+                           "memory": out.get("memory") or {},
+                           "contracts": {k: bool((out.get("results") or {}).get(k))
+                                         for k in ("0", "1", "both", "all")}}}
+        return engine_result(
+            self.name, ok=bool(out.get("ok")), answer=str(out.get("answer") or ""),
+            backend="dgtf_native",
+            stop_reason=str(out.get("status") or ("ok" if out.get("ok") else "native_blocked")),
+            lanes=lanes,
+            attempts=[{"backend": "dgtf_native", "ok": bool(out.get("ok")),
+                       "note": "native steps=%s status=%s" % (
+                           out.get("steps"), out.get("status")),
+                       "ms": int(out.get("elapsed_s", 0) * 1000)}],
+            evidence=[], tools=0, plan=dict(exec_plan.get("dispatch_plan") or {}),
+            meta=meta, output=str(out.get("answer") or ""),
+            events=[{"type": "arch_layer", "layer": str(x.get("layer")),
+                     "status": "executed", "reason": str(x.get("action") or ""),
+                     "summary": str(x.get("why") or "")[:300]}
+                    for x in trace[-20:]],
+            ms=_now_ms(t0))
+
+
 class DryEngine:
     """演练：只证明链路通，不碰真实后端。"""
     name = "dry"
@@ -372,6 +444,7 @@ def _make(name: str, registry):
         "agent_loop": AgentLoopEngine,
         "dgtf_engine": DGTFEngine,
         "kernel_engine": KernelEngine,
+        "dgtf_native": DGTFNativeEngine,
         "dry": DryEngine,
     }.get(str(name), BackendChainEngine)(registry)
 

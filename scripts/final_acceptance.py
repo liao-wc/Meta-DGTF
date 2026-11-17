@@ -137,6 +137,8 @@ STEPS = [
     ("sa_engine_takeover", ["scripts/test_sa_engine_takeover.py"], POLICY_STRICT),
     # [M4] 性能门禁（相对 M0 基线；App 不在线时 app 项 SKIP）
     ("sa_perf", ["scripts/perf_sa_gate.py"], POLICY_STRICT),
+    # [DGTF native] 1:1 原版状态机/跳转栈/四层契约
+    ("dgtf_native", ["scripts/test_dgtf_native.py"], POLICY_STRICT),
     # [2.11.288] Super Agent 过程视图：others 渲染 + 本次 timeline + 过程按钮
     ("sa_process_view", ["scripts/test_sa_process_view.py"], POLICY_STRICT),
     # [2.11.291] Super Agent 满血：多轮上下文 + 实时过程 + 联网（外网不通时 SKIP）

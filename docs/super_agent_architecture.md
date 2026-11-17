@@ -225,7 +225,19 @@ M2 已删除 36 个旧输入执行链模块、8 个旧测试和 `dgtf_super_agen
 - 无 key 时复核降级为确定性规则；`kernel_engine` 分钟级/可能计费，是满血默认的明确代价。
 - 纯对话 golden 32/32 逐字仍是硬门；满血不改变纯对话答案。
 
-## 十三、验收
+## 十三、DGTF native 1:1 core（Round 1，2026-11-18）
+
+新增 dgtf_native 运行时，直接复用原版模块而不是重写：
+
+- 控制面：dgtf_v2_port.layer_state_machine.LayerScheduler（skip/jump/policy/frames）
+- 帧栈：dgtf_v2_port.jump_stack.JumpStack（根/层/policy 帧，执行完回父帧）
+- 执行面：dgtf_v2_port.contracts（LAYER_CONTRACTS + validate_result 硬闸）
+- 知识面：dgtf_v2_port.memory.MemoryLake（只记 outcome/数值先验）
+- 引擎：engine=dgtf_native（显式；当前 ReferenceExecutor 确定性参考执行面）
+
+已验证：状态跳层、父子帧 trace、契约越权 blocked、预算 blocked；真实 LLM 层执行器、默认接管、Scheduler v2/EML 全量仍待后续轮次。
+
+## 十四、验收
 
 ```bash
 python -m unittest discover -s dgtf_super_agent/tests -t dgtf_super_agent

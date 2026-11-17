@@ -284,6 +284,9 @@ def build_checks(engine=None) -> list:
         # M3：四层/真实审计接管：坏答案阻断，纯对话逐字
         ("sa_engine_takeover", [sys.executable,
          str(ROOT / "scripts" / "test_sa_engine_takeover.py")]),
+        # DGTF 1:1 native：原版 LayerScheduler/JumpStack/四层契约
+        ("dgtf_native", [sys.executable,
+         str(ROOT / "scripts" / "test_dgtf_native.py")]),
     ]
     if engine is not None:
         checks.append(("compile", [sys.executable, "-c",
