@@ -3216,3 +3216,8 @@ body #runlog.sa-chat .sa-bubble{
   border:0 !important;
   box-shadow:none !important;
 }
+/* ★ 配置页瘦身：纯只读观测区块（调度台/统一总控/本地任务）视觉降级，
+   让真正的「配置项」在页面里更突出。内容一字未删，只是弱化存在感。 */
+.sa-sec.is-observe{background:transparent;padding:8px 4px;opacity:.86}
+.sa-sec.is-observe .sa-sec-h{font-size:11.5px;font-weight:500;color:var(--t3);
+  margin-bottom:6px;letter-spacing:.02em}

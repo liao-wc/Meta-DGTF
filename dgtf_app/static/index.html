@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.309-release">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.309-release">
-<link rel="stylesheet" href="/static/style.css?v=2.11.309-release">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.310-release">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.310-release">
+<link rel="stylesheet" href="/static/style.css?v=2.11.310-release">
 </head>
 <body class="stage-empty">
-<script src="/static/theme-boot.js?v=2.11.309-release"></script>
+<script src="/static/theme-boot.js?v=2.11.310-release"></script>
 <div id="app-live-status" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:0 0 999px 999px;padding:4px 12px;pointer-events:auto;cursor:pointer;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -569,7 +569,7 @@
         <button class="ghost" data-sa-preset="deep" data-tip="多轮深挖：16 步 / 10 工具步 / 200k token / 900s">深度</button>
       </div>
       <div class="sa-config" id="dgtf-agent-config-box">
-      <section class="sa-sec sa-config-view-hidden" id="sa-console-sec">
+      <section class="sa-sec is-observe sa-config-view-hidden" id="sa-console-sec">
         <div class="sa-sec-h">Super Agent 调度台</div>
         <div class="sa-console sa-console-flat" id="super-agent-unified-feed" role="status" aria-live="polite"
              data-tip="Super Agent 服务状态机：子会话并行执行，结果统一输出；每 1.5 秒刷新">
@@ -604,7 +604,7 @@
           <div class="sa-history" id="sa-task-history"><span class="muted">暂无任务</span></div>
         </div>
       </section>
-        <section class="sa-sec sa-config-view-hidden" id="sa-unified-control-sec">
+        <section class="sa-sec is-observe sa-config-view-hidden" id="sa-unified-control-sec">
           <div class="sa-sec-h">统一总控会话
             <span class="muted" id="sa-unified-mode-label">自动调度</span>
             <span class="muted" id="sa-unified-health"></span>
@@ -632,7 +632,7 @@
           </div>
           <div class="sa-unified-timeline" id="sa-unified-timeline"></div>
         </section>
-        <section class="sa-sec sa-config-view-hidden" id="sa-local-jobs-sec">
+        <section class="sa-sec is-observe sa-config-view-hidden" id="sa-local-jobs-sec">
           <div class="sa-sec-h">本地任务 <span class="muted" id="sa-jobs-limit"></span>
             <input id="sa-concurrency-input" type="number" min="1" max="8" value="2"
                    style="width:46px;font-size:10px;margin-left:6px;background:var(--s2);color:var(--t2);border:1px solid var(--hair);border-radius:5px;padding:1px 4px">
@@ -720,7 +720,7 @@
 
         <section class="sa-sec">
           <div class="sa-sec-h">Super Agent 架构</div>
-          <div id="dgtf-agent-architecture" style="padding:7px 10px;border:1px dashed var(--hair);border-radius:9px;font-size:10.5px;line-height:1.65;color:var(--t3)">Super Agent 架构：控制面 → DSH 执行器 / 本地确定性执行器 / 代码门 / 记忆。载入中…</div>
+          <div id="dgtf-agent-architecture" class="sa-exec-state" style="padding:7px 10px;border:0;border-radius:9px;font-size:10.5px;line-height:1.65;color:var(--t3);background:rgba(0,0,0,.03)">当前执行器状态：载入中…</div>
         </section>
         <section class="sa-sec">
           <div class="sa-sec-h">后端与模型</div>
@@ -1155,6 +1155,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.309-release"></script>
+<script src="/static/app.js?v=2.11.310-release"></script>
 </body>
 </html>
