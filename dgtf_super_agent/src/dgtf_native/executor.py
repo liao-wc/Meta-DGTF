@@ -178,6 +178,10 @@ class LLMLayerExecutor:
         user = ("问题：\n" + str(context.get("question") or "")[:8000]
                 + "\n\n前序层产物：\n"
                 + __import__("json").dumps(prior, ensure_ascii=False)[:12000]
+                + "\n\nEML 检索先验（只作参考，不是答案）：\n"
+                + __import__("json").dumps(
+                    list(context.get("memory_recall") or [])[:8],
+                    ensure_ascii=False)[:6000]
                 + "\n\n本层契约：\n目标：" + contract.objective
                 + "\n必须输出：" + ", ".join(contract.outputs)
                 + "\n禁止输出：" + ", ".join(contract.forbidden)

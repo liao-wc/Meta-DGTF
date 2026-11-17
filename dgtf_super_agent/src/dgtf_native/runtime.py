@@ -17,6 +17,7 @@ from dgtf_super_agent.src.dgtf_v2_port.layer_state_machine import LayerScheduler
 from dgtf_super_agent.src.dgtf_v2_port.memory import MemoryLake
 
 from .executor import LayerExecutor, ReferenceExecutor, _view_from_result
+from .scheduler import run_scheduler_v2
 
 SCHEMA = "meta_dgtf.native.v1"
 
@@ -29,7 +30,7 @@ class DGTFNativeRuntime:
                  dialectic_entry: str = "descend",
                  max_tokens: int = 20000, max_calls: int = 12,
                  max_rounds: int = 12, max_steps: int = 12,
-                 run_id: str = ""):
+                 run_id: str = "", control: str = "layer_scheduler"):
         self.question = str(question or "")
         self.route = [str(x) for x in (route or ENTRY_ORDER)]
         self.executor = executor or ReferenceExecutor()
@@ -50,6 +51,11 @@ class DGTFNativeRuntime:
         self.steps = 0
         self.status = "running"
         self.error = ""
+        self.control = str(control or "layer_scheduler")
+        try:
+            self.recall = list(self.memory.retrieve(self.question, k=8))
+        except Exception:
+            self.recall = []
 
     def _next_layer(self) -> str:
         for _ in range(64):
@@ -112,6 +118,15 @@ class DGTFNativeRuntime:
         return max(0.0, min(1.0, 0.5 * coverage + 0.4 * closed))
 
     def run(self) -> dict:
+        if self.control in ("scheduler", "scheduler_v2"):
+            out = run_scheduler_v2(
+                self.question, self.executor, self.memory,
+                max_tokens=self.budget.max_tokens,
+                max_calls=self.budget.max_calls,
+                max_rounds=self.budget.max_rounds,
+                max_steps=self.max_steps, run_id=self.run_id)
+            out["memory_recall"] = list(self.recall)
+            return out
         t0 = time.time()
         while self.steps < self.max_steps:
             entry = self._next_layer()
@@ -132,7 +147,8 @@ class DGTFNativeRuntime:
                 break
             ctx = {"question": self.question, "entry": entry,
                    "rounds": dict(self.rounds), "results": dict(self.results),
-                   "views": dict(self.views), "run_id": self.run_id}
+                   "views": dict(self.views), "run_id": self.run_id,
+                   "memory_recall": list(self.recall)}
             try:
                 result = self.executor.execute(entry, ctx)
                 validate_result(LAYER_CONTRACTS[entry], result)
@@ -162,6 +178,17 @@ class DGTFNativeRuntime:
                 self.status = "blocked"
                 break
             try:
+                self.memory.append(
+                    run_id=self.run_id, plane="episodic", layer=entry,
+                    kind="layer_result", key="run:%s:%s" % (self.run_id, entry),
+                    payload={"entry": entry, "rounds": self.rounds[entry],
+                             "artifacts_keys": sorted(view.keys()),
+                             "flags": list(result.flags)},
+                    provenance=list(result.provenance)[:20],
+                    support=[], confidence=0.5)
+            except Exception:
+                pass
+            try:
                 self.memory.record_outcome(
                     run_id=self.run_id,
                     template="%s:r%d" % (entry, self.rounds[entry]),
@@ -175,6 +202,10 @@ class DGTFNativeRuntime:
                 break
             if self.ls.should_stop():
                 break
+        try:
+            self.memory.consolidate(self.run_id, min_support=2)
+        except Exception:
+            pass
         try:
             self.ls.settle_jump_stack(list(self.results))
         except Exception:
@@ -202,6 +233,7 @@ class DGTFNativeRuntime:
         ok = self.status == "done" and bool(answer.strip())
         snap = {
             "schema": SCHEMA,
+            "control_plane": "layer_scheduler",
             "run_id": self.run_id,
             "question": self.question,
             "route": list(self.route),
@@ -216,6 +248,7 @@ class DGTFNativeRuntime:
             "views": dict(self.views),
             "budget": self.budget.to_dict(),
             "memory": self.memory.stats(),
+            "memory_recall": list(self.recall),
             "layer_scheduler": self.ls.snapshot(),
             "frames": dict((self.ls.snapshot() or {}).get("jump_stack") or {}),
             "elapsed_s": round(time.time() - t0, 3),
@@ -246,7 +279,9 @@ def run_native(question: str, ctx: dict = None, *, executor=None,
         max_calls=int(c.get("max_calls") or 12),
         max_rounds=int(c.get("max_rounds") or 12),
         max_steps=int(c.get("max_steps") or 12),
-        run_id=str(c.get("run_id") or ""))
+        run_id=str(c.get("run_id") or ""),
+        control=str(c.get("control") or c.get("native_control")
+                     or "layer_scheduler"))
     out = rt.run()
     if emit:
         try:

@@ -13,6 +13,7 @@ from dgtf_super_agent.src.dgtf_arch import engine as arch_engine  # noqa: E402
 from dgtf_super_agent.src.dgtf_native import run_native  # noqa: E402
 from dgtf_super_agent.src.dgtf_native.executor import (  # noqa: E402
     LLMLayerExecutor, ReferenceExecutor)
+from dgtf_super_agent.src.dgtf_v2_port.memory import MemoryLake  # noqa: E402
 
 
 
@@ -88,13 +89,26 @@ def main() -> int:
         checks["llm_contract_run"] = (llm_out.get("status") == "done"
                                       and llm_out.get("closure", {}).get("decision")
                                       == "gate closure")
+        mem = MemoryLake()
+        mem.revise("belief:risk", {"claim": "历史风险：成本偏高"},
+                   run_id="seed", layer="1", provenance=["old"])
+        sched_out = run_native(q, ctx={"route": ["0", "1", "both", "all"],
+                                       "run_id": "native-gate-scheduler",
+                                       "control": "scheduler",
+                                       "memory_lake": mem},
+                               executor=ReferenceExecutor(), root=root)
+        checks["scheduler_v2"] = (sched_out.get("status") == "done"
+                                  and sched_out.get("control_plane") == "scheduler_v2"
+                                  and bool(sched_out.get("schedule_trace")))
+        checks["eml_recall"] = (len(sched_out.get("memory_recall") or []) >= 1
+                                and not bool(mem.scheduler_priors().get("contains_content")))
     finally:
         shutil.rmtree(root, ignore_errors=True)
     bad = [k for k, v in checks.items() if not v]
     if bad:
         print("DGTF NATIVE FAIL: " + ",".join(bad))
         return 1
-    print("DGTF NATIVE PASS (9 checks: state/jump/frames/contracts/engine/LLM)")
+    print("DGTF NATIVE PASS (11 checks: state/jump/frames/contracts/engine/LLM/scheduler/EML)")
     return 0
 
 

@@ -8,6 +8,7 @@ from dgtf_super_agent.src.dgtf_arch import engine as arch_engine
 from dgtf_super_agent.src.dgtf_native import run_native
 from dgtf_super_agent.src.dgtf_native.executor import (
     LLMLayerExecutor, ReferenceExecutor)
+from dgtf_super_agent.src.dgtf_v2_port.memory import MemoryLake
 from dgtf_super_agent.src.dgtf_v2_port.contracts import (
     LayerResult, LayerState)
 
@@ -127,6 +128,27 @@ class TestDGTFNative(unittest.TestCase):
         self.assertTrue(out["ok"])
         self.assertIn("native", out["meta"])
         self.assertTrue(out["meta"]["native"]["frames"].get("root_done"))
+
+    def test_scheduler_v2_control(self):
+        out = self._run("请分析该方案的优势与风险，并给出最终决策",
+                        executor=ReferenceExecutor(), control="scheduler")
+        self.assertEqual(out["status"], "done")
+        self.assertEqual(out["control_plane"], "scheduler_v2")
+        self.assertTrue(out.get("schedule_trace"))
+        self.assertGreaterEqual(len(out["schedule_trace"]["decisions"]), 4)
+        self.assertTrue(out["closure"].get("decision"))
+
+    def test_eml_recall_and_numeric_priors(self):
+        mem = MemoryLake()
+        mem.revise("belief:risk", {"claim": "历史风险：成本偏高"},
+                   run_id="seed", layer="1", provenance=["old"])
+        out = self._run("请分析该方案的优势与风险，并给出最终决策",
+                        executor=ReferenceExecutor(), memory_lake=mem)
+        self.assertGreaterEqual(len(out.get("memory_recall") or []), 1)
+        self.assertGreater(int(out.get("memory", {}).get("events") or 0), 0)
+        self.assertFalse(bool(mem.scheduler_priors().get("contains_content")))
+        self.assertTrue(any("成本偏高" in str(x.get("payload"))
+                            for x in out["memory_recall"]))
 
     def test_llm_executor_runs_contracts(self):
         llm = FakeLLM()
