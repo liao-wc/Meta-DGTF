@@ -352,12 +352,12 @@ class DGTFNativeEngine:
 
     def run(self, exec_plan: dict, ctx: dict, emit=None) -> dict:
         from ..dgtf_native import run_native
-        from ..dgtf_native.executor import ReferenceExecutor
+        from ..dgtf_native.executor import LLMLayerExecutor
         t0 = time.time()
         req = dict(exec_plan.get("request") or {})
         task = str(req.get("task") or "")
         c = dict(ctx or {})
-        executor = c.get("native_executor") or ReferenceExecutor()
+        executor = c.get("native_executor") or LLMLayerExecutor()
         try:
             out = run_native(task, ctx=dict(c, run_id=str(c.get("run_id") or "")),
                              executor=executor, root=Path(c.get("root")

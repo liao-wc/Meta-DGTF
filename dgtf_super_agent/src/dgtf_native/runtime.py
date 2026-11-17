@@ -44,6 +44,7 @@ class DGTFNativeRuntime:
         self.max_steps = max(1, int(max_steps))
         self.run_id = str(run_id or ("native-" + str(int(time.time()))))
         self.results: dict[str, LayerResult] = {}
+        self.history: list[LayerResult] = []
         self.views: dict[str, dict] = {}
         self.rounds: dict[str, int] = {}
         self.steps = 0
@@ -145,6 +146,7 @@ class DGTFNativeRuntime:
                 break
             self.budget.spend(result.calls, result.tokens, 1)
             self.results[entry] = result
+            self.history.append(result)
             view = _view_from_result(entry, result)
             self.views[entry] = view
             self.rounds[entry] = int(self.rounds.get(entry, 0)) + 1
@@ -210,6 +212,7 @@ class DGTFNativeRuntime:
             "closure": closure,
             "steps": self.steps,
             "results": {k: v.to_dict() for k, v in self.results.items()},
+            "history": [r.to_dict() for r in self.history],
             "views": dict(self.views),
             "budget": self.budget.to_dict(),
             "memory": self.memory.stats(),

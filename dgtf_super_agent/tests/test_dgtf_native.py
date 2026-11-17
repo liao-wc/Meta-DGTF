@@ -6,9 +6,47 @@ from pathlib import Path
 
 from dgtf_super_agent.src.dgtf_arch import engine as arch_engine
 from dgtf_super_agent.src.dgtf_native import run_native
-from dgtf_super_agent.src.dgtf_native.executor import ReferenceExecutor
+from dgtf_super_agent.src.dgtf_native.executor import (
+    LLMLayerExecutor, ReferenceExecutor)
 from dgtf_super_agent.src.dgtf_v2_port.contracts import (
     LayerResult, LayerState)
+
+
+class FakeLLM:
+    def __init__(self, invalid_first=False):
+        self.total_tokens = 0
+        self.calls = 0
+        self.invalid_first = bool(invalid_first)
+
+    def complete(self, system, user, json_mode=False):
+        import json
+        self.calls += 1
+        self.total_tokens += 10
+        if self.invalid_first and self.calls == 1:
+            return '{"bad": true}'
+        if "DGTF 0 层" in system:
+            return json.dumps({"aspect_map": [
+                {"id": "A1", "aspect": "方面1", "polarity": "阳",
+                 "novelty": 0.6, "evidence": "llm"}],
+                "suspensions": [], "probe_queue": [{"question": "反例？"}],
+                "novelty_curve": [0.6]})
+        if "DGTF 1 层" in system:
+            return json.dumps({"answer_set": [
+                {"id": "Q1", "question": "子问题", "label": "decidable",
+                 "answer": "LLM 答案", "citations": ["A1"],
+                 "confidence": 0.7}],
+                "abstentions": [], "coverage": 1.0,
+                "citations": ["A1"], "debt_set": []})
+        if "DGTF both 层" in system:
+            return json.dumps({"synthesis": "LLM 综合",
+                "argument_graph": {"claims": [], "attacks": [],
+                                   "defeated": [], "undecided": []},
+                "tension_set": [], "defeated_claims": []})
+        return json.dumps({"decision": "LLM 闭合",
+            "actions": [{"owner": "研究", "deadline": "T+1",
+                         "acceptance": "完成", "rollback": "回退"}],
+            "not_do": ["不编造"], "residual_risks": ["残余风险"],
+            "provenance": ["llm:0", "llm:1"], "confidence": 0.6})
 
 
 class BadLayerExecutor:
@@ -89,6 +127,30 @@ class TestDGTFNative(unittest.TestCase):
         self.assertTrue(out["ok"])
         self.assertIn("native", out["meta"])
         self.assertTrue(out["meta"]["native"]["frames"].get("root_done"))
+
+    def test_llm_executor_runs_contracts(self):
+        llm = FakeLLM()
+        out = self._run("请分析该方案的优势与风险，并给出最终决策",
+                        executor=LLMLayerExecutor(llm=llm))
+        self.assertEqual(out["status"], "done")
+        self.assertEqual(out["closure"].get("decision"), "LLM 闭合")
+        self.assertGreater(llm.calls, 0)
+
+    def test_llm_executor_retries_contract(self):
+        llm = FakeLLM(invalid_first=True)
+        out = self._run("请分析该方案的优势与风险，并给出最终决策",
+                        executor=LLMLayerExecutor(llm=llm))
+        self.assertEqual(out["status"], "done")
+        self.assertTrue(any("llm_retry" in (r.get("flags") or [])
+                            for r in out["history"]))
+
+    def test_llm_executor_without_key_blocks(self):
+        from unittest import mock
+        from dgtf_super_agent.src.dgtf_native import executor as ex
+        with mock.patch.object(ex, "_llm_from_ctx", return_value=None):
+            out = self._run("请分析该方案", executor=LLMLayerExecutor(llm=None))
+        self.assertEqual(out["status"], "blocked")
+        self.assertIn("no_llm", (out.get("error") or ""))
 
     def test_memory_priors_are_numeric_only(self):
         out = self._run("请分析该方案的优势与风险，并给出最终决策",
