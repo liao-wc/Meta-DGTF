@@ -8,6 +8,7 @@ from dgtf_super_agent.src.dgtf_v2_port.contracts import Budget
 from dgtf_super_agent.src.dgtf_v2_port.memory import MemoryLake
 from dgtf_super_agent.src.dgtf_v2_port.scheduler import Scheduler
 from .compose import compose_answer
+from .quality import score_native
 
 
 class SchedulerExecutor:
@@ -57,7 +58,7 @@ def run_scheduler_v2(question: str, executor, memory: MemoryLake,
             _synth = str((_r.artifacts or {}).get("synthesis") or "")
     answer = compose_answer(closure, (state.answers if state else []), _synth)
     ok = bool(answer.strip()) and bool(closure)
-    return {
+    out = {
         "schema": "meta_dgtf.native.scheduler.v1",
         "control_plane": "scheduler_v2",
         "run_id": str(run_id or "native-scheduler"),
@@ -78,3 +79,5 @@ def run_scheduler_v2(question: str, executor, memory: MemoryLake,
                    "frames": [], "note": "Scheduler v2 has no jump frames"},
         "elapsed_s": round(time.time() - t0, 3),
     }
+    out["quality"] = score_native(out)
+    return out

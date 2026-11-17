@@ -51,6 +51,13 @@ class FakeLLM:
             "provenance": ["llm:0", "llm:1"], "confidence": 0.6})
 
 
+class SlowExecutor(ReferenceExecutor):
+    def execute(self, entry, context):
+        import time
+        time.sleep(0.05)
+        return super().execute(entry, context)
+
+
 class BadLayerExecutor:
     def execute(self, entry, context):
         return LayerResult(entry, {}, LayerState(entry), calls=1, tokens=1)
@@ -137,6 +144,21 @@ class TestDGTFNative(unittest.TestCase):
         need = ("decision", "actions", "not_do", "residual_risks", "provenance")
         self.assertTrue(all((native.get("closure") or {}).get(k) for k in need))
         self.assertTrue(all((ref.get("closure") or {}).get(k) for k in need))
+
+    def test_quality_rubric_attached(self):
+        out = self._run("请分析该方案的优势与风险，并给出最终决策",
+                        executor=ReferenceExecutor())
+        q = dict(out.get("quality") or {})
+        self.assertIn("score", q)
+        self.assertGreaterEqual(q.get("score", 0), 50)
+        self.assertIn(q.get("grade"), ("A", "B", "C", "D"))
+        self.assertTrue((q.get("checks") or {}).get("closure_complete"))
+
+    def test_wall_budget_blocks(self):
+        out = self._run("请分析该方案并给出最终决策",
+                        executor=SlowExecutor(), max_wall_s=0.01)
+        self.assertEqual(out.get("status"), "blocked")
+        self.assertIn("wall_budget", out.get("error") or "")
 
     def test_scheduler_v2_control(self):
         out = self._run("请分析该方案的优势与风险，并给出最终决策",

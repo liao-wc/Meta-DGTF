@@ -18,6 +18,7 @@ from dgtf_super_agent.src.dgtf_v2_port.memory import MemoryLake
 
 from .executor import LayerExecutor, ReferenceExecutor, _view_from_result
 from .compose import compose_answer
+from .quality import score_native
 from .scheduler import run_scheduler_v2
 
 SCHEMA = "meta_dgtf.native.v1"
@@ -30,6 +31,7 @@ class DGTFNativeRuntime:
                  dialectic_entry: str = "descend",
                  max_tokens: int = 20000, max_calls: int = 12,
                  max_rounds: int = 12, max_steps: int = 12,
+                 max_wall_s: float = 180.0,
                  run_id: str = "", control: str = "layer_scheduler"):
         self.question = str(question or "")
         self.route = [str(x) for x in (route or ENTRY_ORDER)]
@@ -43,6 +45,7 @@ class DGTFNativeRuntime:
                              max_calls=int(max_calls),
                              max_rounds=int(max_rounds))
         self.max_steps = max(1, int(max_steps))
+        self.max_wall_s = max(0.0, float(max_wall_s or 0))
         self.run_id = str(run_id or ("native-" + str(int(time.time()))))
         self.results: dict[str, LayerResult] = {}
         self.history: list[LayerResult] = []
@@ -128,7 +131,12 @@ class DGTFNativeRuntime:
             out["memory_recall"] = list(self.recall)
             return out
         t0 = time.time()
+        _t_wall = time.time()
         while self.steps < self.max_steps:
+            if self.max_wall_s and (time.time() - _t_wall) > self.max_wall_s:
+                self.status = "blocked"
+                self.error = "wall_budget_exhausted"
+                break
             entry = self._next_layer()
             if not entry:
                 break
@@ -141,6 +149,10 @@ class DGTFNativeRuntime:
                 break
             if str(decision.get("action") or "") == "skip":
                 continue
+            if self.max_wall_s and (time.time() - _t_wall) > self.max_wall_s:
+                self.status = "blocked"
+                self.error = "wall_budget_exhausted"
+                break
             if not self.budget.can(1, 1, 1):
                 self.status = "blocked"
                 self.error = "budget_exhausted"
@@ -247,12 +259,14 @@ class DGTFNativeRuntime:
             "history": [r.to_dict() for r in self.history],
             "views": dict(self.views),
             "budget": self.budget.to_dict(),
+            "max_wall_s": self.max_wall_s,
             "memory": self.memory.stats(),
             "memory_recall": list(self.recall),
             "layer_scheduler": self.ls.snapshot(),
             "frames": dict((self.ls.snapshot() or {}).get("jump_stack") or {}),
             "elapsed_s": round(time.time() - t0, 3),
         }
+        snap["quality"] = score_native(snap)
         return snap
 
 
@@ -279,6 +293,7 @@ def run_native(question: str, ctx: dict = None, *, executor=None,
         max_calls=int(c.get("max_calls") or 12),
         max_rounds=int(c.get("max_rounds") or 12),
         max_steps=int(c.get("max_steps") or 12),
+        max_wall_s=float(c.get("max_wall_s") or c.get("native_max_wall_s") or 180.0),
         run_id=str(c.get("run_id") or ""),
         control=str(c.get("control") or c.get("native_control")
                      or "layer_scheduler"))

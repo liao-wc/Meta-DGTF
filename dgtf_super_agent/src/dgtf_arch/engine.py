@@ -398,6 +398,7 @@ class DGTFNativeEngine:
         frames = dict(out.get("frames") or {})
         meta = {"native": {"schema": out.get("schema"),
                            "status": out.get("status"),
+                           "quality": out.get("quality") or {},
                            "control_plane": out.get("control_plane"),
                            "schedule_trace": out.get("schedule_trace") or {},
                            "layer_scheduler": out.get("layer_scheduler") or {},

@@ -120,7 +120,7 @@ def main() -> int:
     if bad:
         print("DGTF NATIVE FAIL: " + ",".join(bad))
         return 1
-    print("DGTF NATIVE PASS (14 checks: state/jump/frames/contracts/engine/LLM/scheduler/EML/parity/policy)")
+    print("DGTF NATIVE PASS (15 checks: state/jump/frames/contracts/engine/LLM/scheduler/EML/parity/policy/quality)")
     return 0
 
 

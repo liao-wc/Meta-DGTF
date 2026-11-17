@@ -57,6 +57,7 @@ def main(argv=None) -> int:
     from dgtf_app import llm_credentials as lc
     lc.apply_env()
     from dgtf_super_agent.src.dgtf_native import run_native
+    from dgtf_super_agent.src.dgtf_native import quality as native_quality
     from dgtf_super_agent.src.dgtf_native.executor import LLMLayerExecutor
 
     samples = []
@@ -88,17 +89,21 @@ def main(argv=None) -> int:
                        "elapsed_s": round(time.time() - t0, 1),
                        "frames_root_done": bool((native.get("frames") or {}).get("root_done"))},
             "jacard_tokens": round(len(pt & nt) / max(1, len(pt | nt)), 4),
+            "quality": {"production": native_quality.score_pack(d),
+                        "native": native_quality.score_native(native)},
         })
     out = {"schema": "meta_dgtf.native.answer_ab.batch.v1",
            "samples": samples}
-    p = ROOT / "docs" / "reports" / "native_answer_ab_r8.json"
+    p = ROOT / "docs" / "reports" / "native_answer_ab_r9.json"
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     for s in samples:
         print(s["pack"][:60], "prod", s["production"]["chars"],
               "native", s["native"]["chars"],
               "closure", s["native"]["closure_complete"],
-              "jaccard", s["jacard_tokens"], "s", s["native"]["elapsed_s"])
+              "jaccard", s["jacard_tokens"], "s", s["native"]["elapsed_s"],
+              "quality", s["quality"]["production"]["score"],
+              s["quality"]["native"]["score"])
     return 0
 
 

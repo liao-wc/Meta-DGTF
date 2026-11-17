@@ -1,0 +1,115 @@
+{
+ "schema": "meta_dgtf.native.answer_ab.batch.v1",
+ "samples": [
+  {
+   "pack": "20261105_032732_如何理解创造与秩序的关系.packed.json",
+   "question": "如何理解创造与秩序的关系？",
+   "production": {
+    "chars": 288,
+    "answer_ready": true,
+    "answer": "子问题1：创造可操作化为‘在给定基线（如上一版本、既有方案库）上产生被评审/版本对比认定为新的产出’，秩序可操作化为‘约束产出空间的规则集密度与复用历史材料的比例’；互动测量用同一基准下的时间戳序列，比较规则变更事件与新颖产出认定事件的前后间隔。子问题2：可设计准实验——选取规则变更（如发布流程增删条款）作为干预，以变更前后同基准的版本发布记录为因变量，控制团队规模与任务类型；但需注意干预与产出可能同刻记录，因果方向需工具变量或断点回归辅助。子问题3：逻辑上不互斥；创造是产出被认定为新的关系属性，秩序是约束与材料的集合，二者可共存，但‘谁先’在无共同时间基准时不可判定。",
+    "usage": null
+   },
+   "native": {
+    "status": "done",
+    "ok": true,
+    "chars": 1123,
+    "answer": "研究结论：否。前序 1 层 q1 与 0 层 a1 同向收敛，both 层 t1 标记为 convergent 且已消解；对立二选一框架被否定，但被击败的是强对立预设，而非关系本身。；仅弱支持。semantic 层存在 support_n=2、surprise≈0.0345、retention≈0.997 的宏观模式，提示可能存在稳定结构；但样本仅两条前序事件，episodic 层为单轮记录且跨轮未比对（both 层 t2/t5 保留为 genuine/shared_gap），强因果版本已被 a7/q3/a8 削弱，弱结构描述保留为 contested。；不可判定。现有证据均为 confidence 0.5–0.6、trust=0.5 的中性先验，无对抗性检验或外部验证，无法支撑确定性结论。；弱支持但不可裁决。surprise≈0.0345 的宏观模式提示可能存在涌现结构，both 层 t3 将其与稳定模式并列为 genuine 未决；但支撑样本 n=2，无法确认涌现结构，故仅给出部分判定。\n\n辩证综合：创造与秩序的关系在现有证据下应被理解为非对立、弱结构、方向未定的并存关系：1 层已判定“对立二选一”框架为否（q1），但该否定仅由语义层高保留度计数支撑，缺乏对抗性检验；0 层则从方面侧补充了时序（a3）、层级尺度跃迁（a4）、因果方向（a6）、涌现（a9）与熵隐喻（a10）等未被 1 层覆盖的维度，其中 a9 的涌现视角与 q1 的非对立结论方向一致，可视为对 1 层答案的正面加强，而 a7 的可证伪性缺失与 q3 的不可判定相互印证，构成对任何确定性综合的持续削弱。综合而言：创造与秩序既非二选一的对立面，也尚不能被描述为具有可复现因果结构的统一体；可保留的最强主张是“秩序可作为创造的涌现属性而非其对立面”这一弱假设，其支撑仅为 support_n=2、surprise≈0.0345 的宏观信号，且 episodic 层单轮产物键（evt-000003/000005/000007/000009）未做跨轮比对，故该假设处于未决而非成立状态。规范性排序（a5/q4）作为价值判断被明确弃权，不进入论证胜负。\n\n最终决策：决策级闭合：将创造与秩序的关系判定为「非对立、弱结构性、涌现视角未决」的 contested 状态；不宣称确定性结论，不重写前层内容，仅闭合到可执行判定——采纳 q1（否定强对立预设）与 a1 消解，保留 q2/a2 弱结构描述为 contested，保留 q5/a9 涌现视角为未决，明确弃权 q4（规范排序）与 q6（时序因果），并将 q7/a4/a8 尺度跃迁与跨轮一致性合并为同一证据缺口。",
+    "closure_complete": true,
+    "steps": 5,
+    "elapsed_s": 27.8,
+    "frames_root_done": true
+   },
+   "jacard_tokens": 0.2054,
+   "quality": {
+    "production": {
+     "schema": "meta_dgtf.native.quality.pack.v1",
+     "score": 50,
+     "grade": "C",
+     "checks": {
+      "answer_present": true,
+      "answer_chars_80": true,
+      "answer_ready": true,
+      "closure_complete": false,
+      "layers_executed": 0,
+      "evidence_n": 0,
+      "answer_quality": "verified"
+     },
+     "note": "生产包确定性评分；answer_ready/closure/evidence 口径与 native 不同"
+    },
+    "native": {
+     "schema": "meta_dgtf.native.quality.v1",
+     "score": 100,
+     "grade": "A",
+     "checks": {
+      "answer_present": true,
+      "answer_chars_80": true,
+      "closure_complete": true,
+      "layers_present": true,
+      "contract_artifacts": 4,
+      "evidence_n": 6,
+      "not_process": true,
+      "frames_root_done": true,
+      "no_contract_error": true
+     },
+     "note": "确定性评分：只评出现/完整/契约/证据/诚实，不是真值"
+    }
+   }
+  },
+  {
+   "pack": "20261104_033929_默认是否启用外部联网检索.packed.json",
+   "question": "默认是否启用外部联网检索？",
+   "production": {
+    "chars": 271,
+    "answer_ready": true,
+    "answer": "当前材料无法给出产品界面与API参数上默认联网值的具体数值，因为问题未指名系统与版本，且材料中无发布说明原文。可判定的部分是：产品界面默认、API参数默认、客户端本地配置默认三者可以不一致，不能混谈；要读出厂值，唯一当场可做的动作是发一次空参请求，看响应里检索字段是空还是带来源和URL。本地记忆检索（如Chronos所述按时间检索事件）与外部网页检索是两条路，失败方式不同（网页失败是拿不到，本地历史失败是拿得到但已旧），不应捆绑在同一个“联网”开关下；当前系统是否捆绑，材料未显示，需查该版本发布说明或实测空参响应中两个字段是否同时出现。",
+    "usage": null
+   },
+   "native": {
+    "status": "done",
+    "ok": true,
+    "chars": 1144,
+    "answer": "研究结论：无法从现有证据判定。检索先验仅含运行轨迹与宏观统计（evt-000020、evt-000022、evt-000014、evt-000016），均为 episodic/semantic 运行元数据，无任何条目陈述系统默认配置或联网检索开关取值；evt-000020 的 flags 为空数组，语义不可区分（无特殊标志 vs 未采集）。\n\n辩证综合：1 层给出 undecidable（证据缺失，confidence 0.2），0 层给出八个方面，其中 a4、a7 为负向，指出证据平面错配与可观测性缺口。把两者放进同一论证场后可见：1 的 undecidable 并非被 0 的方面推翻，而是被 0 的方面加固——a7 明确现有先验全为 episodic/semantic 运行元数据，缺少 declarative 配置声明，问题本身可能超出该证据平面的可答域；a4 指出运行轨迹记录了 rounds/artifacts 却未记录检索开关取值，说明该配置不在当前埋点范围内。因此 1 的答案在'现有证据下不可判定'这一层成立，但其标签是否应升级为 out-of-scope 仍开放（amps 首条）。0 层提出的 a1（默认语义边界）、a2（开关粒度）、a5（AB 实验分组）、a8（默认值时效性）均为中性且未被任何证据击败，它们不构成对 1 的反驳，而是把'默认是否启用'这一问句拆解为多个必须先厘清的语义前提；在这些前提未定之前，任何是/否回答都是伪精确。a3（安全与隐私反向压力）与 a6（跨问题复用）提供间接旁证方向，但 evt-000020 的 residual_risks 未展开、跨问题批次仅共享运行前缀，均不足以支撑推断。综合结论：维持不可判定，但将其性质从'暂时缺证据'细化为'证据平面错配 + 语义前提未定'的双重未决；1 的 undecidable 标签保留，0 的负向方面作为其支撑理由进入论证图，中性方面作为未决张力保留，不删除任何一方。\n\n最终决策：维持前序 undecidable 判定，不做是/否闭合：现有证据仅含 episodic/semantic 运行元数据（evt-000020、evt-000022、evt-000014、evt-000016），无任何 declarative 配置声明可支撑'默认是否启用外部联网检索'的取值；且'默认'语义边界（a1）、开关粒度（a2）、native-ab-r8 是否为 A/B 实验变量（a5）三项前置消歧未完成，任何是/否回答均为伪精确。本层仅闭合处置方式：标记为待补证据的 undecidable，并登记消歧与取证行动，不升级为 out-of-scope（t1 未决，证据缺失与可答域外无法区分）。",
+    "closure_complete": true,
+    "steps": 5,
+    "elapsed_s": 28.6,
+    "frames_root_done": true
+   },
+   "jacard_tokens": 0.2216,
+   "quality": {
+    "production": {
+     "schema": "meta_dgtf.native.quality.pack.v1",
+     "score": 70,
+     "grade": "B",
+     "checks": {
+      "answer_present": true,
+      "answer_chars_80": true,
+      "answer_ready": true,
+      "closure_complete": true,
+      "layers_executed": 0,
+      "evidence_n": 0,
+      "answer_quality": "verified"
+     },
+     "note": "生产包确定性评分；answer_ready/closure/evidence 口径与 native 不同"
+    },
+    "native": {
+     "schema": "meta_dgtf.native.quality.v1",
+     "score": 100,
+     "grade": "A",
+     "checks": {
+      "answer_present": true,
+      "answer_chars_80": true,
+      "closure_complete": true,
+      "layers_present": true,
+      "contract_artifacts": 4,
+      "evidence_n": 11,
+      "not_process": true,
+      "frames_root_done": true,
+      "no_contract_error": true
+     },
+     "note": "确定性评分：只评出现/完整/契约/证据/诚实，不是真值"
+    }
+   }
+  }
+ ]
+}
