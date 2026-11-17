@@ -1,3 +1,31 @@
+【App 2.11.360（2026-11-17，ROUTE · frugal 改为纯成本排序 + 修链内重复）】· 引擎 V2.4.1
+【用户提醒「DeepSeek 网页版也是免费的」】`deepseek_web` 是 `COST_FREE`（0 档），但 `kind=CHAT` 会被归入 `backup`，而链恒定按 `primary + backup` 合并（工具任务优先 `KIND_TOOLS/HYBRID`）⇒ 它永远排在付费后端后面，**frugal 根本省不下钱**。
+【改法】`frugal` 下按**纯成本**重排 `primary + backup`：`deepseek_web → workbuddy_web → dsh → workbuddy_chat → workbuddy_tools → remote → mission`。
+【★ 顺带修掉一个重复项】`KIND_HYBRID` 会同时落进 primary 和 backup，列表推导产生 `dsh → dsh` 重复。改为去重循环，三个模式均已验证「重复=无」。
+【三模式终态】
+· frugal    `deepseek_web → workbuddy_web → dsh → workbuddy_chat → workbuddy_tools → remote → mission`
+· balanced  `remote → dsh → workbuddy_tools → workbuddy_chat → deepseek_web → workbuddy_web → mission`
+· premium   同 balanced
+【★ 本地模型：按用户指示不再展开】已只需保证两点：① `local` 默认关闭（8773 是固定 QA 校验器，实测只回 `{"suspicious_candidates":[...]}`）；② `mission` 在所有模式下垫底。两点的判据 `local_must_rank_last` 3×3 PASS。**换更大模型再重新评估**。
+【验证】门禁 32/0；三模式链无重复；本地垫底判据 PASS。
+【App 2.11.359（2026-11-17，ROUTE · 本地模型退出主回答链 + 步数改为模型自评）】· 引擎 V2.4.1
+【★ 用户要求「本地模型只作最后兜底，不参与主要决策」——查出一处关键默认值】
+`route_kernel.AnswerPolicy` 的 provider 选择：
+```
+if _force_remote:  _providers = ["remote", "local"]
+elif _remote_ok:   _providers = ["local", "remote"]   ← 只要配了 remote key，仍先试本地
+else:              _providers = ["local"]
+```
+改成 `["remote", "local"]`。**这意味着此前每个问答都先打本地 8773** —— 而它问什么都回 `{"suspicious_candidates":[...]}`（实测：「你好」和「说出三个水果」返回同一结构）。**本地一直在参与主回答链**，这是"数据看着通、答案却是垃圾"的来源之一。
+【步数改为模型自评】新增 `_probe_steps_remote()`：让模型自己说"这任务要几步"。
+· **不用本地**：本地 8773 做不了（固定 QA 校验器，只回固定 JSON）；
+· **用 remote**，`max_tokens=64`（**原给 8 时 content 返回空串** —— deepseek-flash 是推理模型，8 个 token 全被 reasoning 吃光，这一点实测过）；
+· **只解析 `content` 且要求 ≤24 字**：第一版连 `reasoning_content` 一起抓，结果稳定抓到提示词里的「1-8」→ 三次全是 1；宁可拿不到（返回 0 回退启发式）也不给错值；
+· 只对复杂任务探（深度词 / 长度 >120），`allow_step_probe=False` 可整体关闭；
+· 失败一律回退启发式（8,6 / 5,4 / 3,3 / 2,2 四档）。
+【实测】自评：「你好」→1（真实合理）；「帮你重构会话模块并跑测试」「审计整个项目…」→ 拿不到（模型只回 reasoning 无 content）→ 回退启发式 (8,6)。
+【★ 成本影响】主回答链改走后，**每次问答都会产生 DeepSeek 调用**。这是"不用垃圾答案"的必要代价，但预算需要重新评估。
+【验证】门禁 32/0。
 【App 2.11.358（2026-11-17，ROUTE · remote 回首位 + max_steps 按复杂度动态给）】· 引擎 V2.4.1
 【一、remote 回首位】用户明确要求「remote 还是首位」。`remote` quality 4 → **5**，高于 `dsh` / `workbuddy_*` 的 4。
 实测：`balanced` → `remote → dsh → workbuddy_tools → workbuddy_chat → …`；`premium` 同上。

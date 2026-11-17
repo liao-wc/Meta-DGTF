@@ -648,6 +648,69 @@ class DSHExecutor(ExecutorPort):
                           "dsh %s" % ((r or {}).get("mode") or "?"), answer)
 
 
+_STEP_PROBE_CACHE = {}
+
+
+def _probe_steps_remote(goal: str, timeout_s: float = 6.0) -> int:
+    """让模型自己说「这任务要几步」。返回 0 表示没拿到可用答案。
+
+    为什么不用本地模型：本机 8773 是**固定提示词的 QA 校验器**，
+    实测问「你好」和「说出三个水果」都回
+    `{"suspicious_candidates":[...]}` —— 它只做校验，不接任意 prompt。
+    所以只能问 remote（一次约 8 token，成本可忽略但要说明）。
+
+    成本控制：只对**复杂任务**调用（见 estimate_steps 的 gate），且结果缓存。
+    失败一律返回 0，由调用方回退启发式 —— 探针不能影响主流程。
+    """
+    g = str(goal or "").strip()
+    if not g:
+        return 0
+    key = g[:200]
+    if key in _STEP_PROBE_CACHE:
+        return _STEP_PROBE_CACHE[key]
+    try:
+        import json as _json
+        import urllib.request as _ur
+        from .executor_port import RemoteExecutor as _RE  # 同模块，取密钥
+        k = _RE()._key()
+        if not k:
+            return 0
+        prompt = (
+            "估算完成下面这个任务需要几轮「思考-行动」循环（1-8）。"
+            "只回一个阿拉伯数字，不要解释。任务：" + g[:300]
+        )
+        body = _json.dumps({
+            "model": "deepseek-flash",
+            "messages": [{"role": "user", "content": prompt}],
+            # ★ max_tokens 不能给 8：deepseek-flash 是**推理模型**，
+            #   8 个 token 全被 reasoning 吃光，content 返回空串（实测）。
+            #   给 64 留出思考空间，仍是很小的调用。
+            "max_tokens": 64, "temperature": 0,
+        }).encode("utf-8")
+        req = _ur.Request("https://api.deepseek.com/v1/chat/completions",
+                          data=body,
+                          headers={"Content-Type": "application/json",
+                                   "Authorization": "Bearer " + k},
+                          method="POST")
+        raw = _ur.urlopen(req, timeout=float(timeout_s or 6.0)).read().decode("utf-8", "replace")
+        _msg = ((_json.loads(raw).get("choices") or [{}])[0].get("message") or {})
+        # ★ 只认 `content`，且要求它很短 —— 推理模型的 `reasoning_content` 会
+        #   复述提示词（含「1-8」字样），从里面抓数字会稳定抓到 1（实测三次全是 1）。
+        #   宁可拿不到（返回 0 回退启发式）也不要给错值。
+        txt = str(_msg.get("content") or "").strip()
+        if not txt or len(txt) > 24:
+            return 0
+        import re as _re
+        m = _re.search(r"(?<![0-9])([1-8])(?![0-9])", txt)
+        if not m:
+            return 0
+        n = int(m.group(1))
+        _STEP_PROBE_CACHE[key] = n
+        return n
+    except Exception:  # noqa: BLE001
+        return 0
+
+
 def estimate_steps(goal: str, ctx: dict = None) -> tuple:
     """按任务复杂度估 (max_steps, max_tool_steps)。
 
@@ -671,6 +734,16 @@ def estimate_steps(goal: str, ctx: dict = None) -> tuple:
             pass
     g = str(goal or "")
     n = len(g)
+    # ★ 模型自评：只对**复杂任务**问（简单问题问一次不值得延迟与成本）。
+    #   allow_probe=False 可整体关闭（成本敏感场景）。
+    if c.get("allow_step_probe") is not False:
+        _deep_hint = any(k in g for k in (
+            "重构", "审计", "实现", "排查", "修复", "迁移", "全量", "所有",
+            "逐个", "端到端", "系统性", "完整", "梳理", "评估"))
+        if _deep_hint or n > 120:
+            _p = _probe_steps_remote(g)
+            if _p > 0:
+                return max(2, _p), max(2, _p - 2)
     deep = ("重构", "审计", "实现", "排查", "修复", "迁移", "全量", "所有",
             "逐个", "端到端", "系统性", "完整", "梳理", "评估")
     acts = ("读取", "运行", "执行", "检查", "测试", "构建", "跑", "写入",

@@ -1692,7 +1692,12 @@ def run_route_kernel(task, root=".", out_dir="runs/v2main", mode="state",
         if _remote_ok and (_force_remote or _prefer_remote(task)):
             _providers = ["remote", "local"]
         elif _remote_ok:
-            _providers = ["local", "remote"]
+            # ★ 2026-11-17 用户要求：「本地模型只作最后兜底，不参与主要决策」。
+            #   原来是 ["local", "remote"] —— 只要有 remote key 也先试本地 8773，
+            #   而本机 8773 是固定提示词的 QA 校验器（问什么都回
+            #   {"suspicious_candidates":[...]}），拿它答真实问题等于没答。
+            #   改为 remote 优先；本地只在 remote 不可用/失败时兜底。
+            _providers = ["remote", "local"]
         else:
             _providers = ["local"]
         _last = None

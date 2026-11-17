@@ -258,15 +258,32 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     #   合并后 mission(HYBRID→primary) 仍会排在 workbuddy_chat(CHAT→backup) 前面，
     #   而后者质量是 4、前者只有 2。这里把本地单独拎到最后追加。
     _LOW = ("mission", "local")
-    chain = []
-    for b in primary + backup:
-        if b.name in _LOW:
-            continue
-        if b.name not in chain:
+    # ★ 2026-11-17 用户提醒「DeepSeek 网页版也是免费的」：
+    #   frugal 是**省钱模式**，应该愿意接受"能力不完美但零成本"的后端。
+    #   原来 chain 恒按 primary + backup 合并（工具任务优先 KIND_TOOLS/HYBRID），
+    #   于是 `deepseek_web`（COST_FREE，但 kind=CHAT）永远排在付费后端后面，
+    #   frugal 也就省不下钱。这里在 frugal 下**按纯成本重排** primary+backup。
+    if _mode == "frugal":
+        # 注意：KIND_HYBRID 会同时落进 primary 和 backup，
+        # 直接用列表推导会产生重复项（实测 `dsh → dsh`），必须去重。
+        chain = []
+        for b in sorted(primary + backup, key=_order):
+            if b.name in _LOW or b.name in chain:
+                continue
             chain.append(b.name)
-    for b in primary + backup:
-        if b.name in _LOW and b.name not in chain:
-            chain.append(b.name)
+        for b in sorted(primary + backup, key=_order):
+            if b.name in _LOW and b.name not in chain:
+                chain.append(b.name)
+    else:
+        chain = []
+        for b in primary + backup:
+            if b.name in _LOW:
+                continue
+            if b.name not in chain:
+                chain.append(b.name)
+        for b in primary + backup:
+            if b.name in _LOW and b.name not in chain:
+                chain.append(b.name)
     if primary:
         reasons.append("首选：" + ",".join(b.name for b in primary))
     if backup:
