@@ -43,6 +43,25 @@ class TestFullPower(unittest.TestCase):
         self.assertEqual(d["engine"], "kernel_engine")
         self.assertEqual(d["need"], "deep")
 
+    def test_native_takeover_runs_through_arch(self):
+        from dgtf_super_agent.src.dgtf_native.executor import ReferenceExecutor
+        root = Path(tempfile.mkdtemp())
+        try:
+            out = dgtf_arch.run(
+                "请做深度研究并给出完整报告：DGTF 三平面架构分别是什么？",
+                ctx={"run_id": "sa-native-takeover", "native_policy": "takeover",
+                     "permission": "read-only", "full_power": False,
+                     "native_executor": ReferenceExecutor(),
+                     "native_cache": False},
+                registry=_reg("fallback"), root=root)
+            arch = out["arch"]
+            self.assertEqual((arch.get("engine") or {}).get("name"),
+                             "dgtf_native")
+            self.assertTrue((arch.get("native") or {}).get("frames"))
+            self.assertTrue(out["answer"])
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
     def test_chat_does_not_call_full_review(self):
         root = Path(tempfile.mkdtemp())
         try:
