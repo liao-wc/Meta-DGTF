@@ -1,7 +1,7 @@
 # Super Agent 能力审计矩阵（2026-11-17 官方文档逐项核对）
 
 > 本文回答一个问题：**官方能力是否都具备、都能用、都考虑到了？**
-> 结论先说：**核心链路全部可用；有 7 项未接，逐项列明原因和成本。**
+> 结论先说：**官方能力已全部接入或明确取舍**（2.11.296 补完文件解析/OCR/语音/时段/预算模式）。
 
 ## 一、DeepSeek 官方能力 × 现状（18 项）
 
@@ -70,3 +70,30 @@
 | P2 | web_tools 切换开关 | 小（改 RAG 为模型自主调用） | 联网更自然 |
 | P2 | document_parsing（配上传 UI） | 中 | 读 PDF/Word |
 | P3 | TTS/ASR | 大（音频采集/播放 UI） | 语音交互 |
+
+
+---
+
+## 六、2.11.296 补完清单（原「未接」项的处理结果）
+
+| 原未接项 | 现状 | 落点 |
+|---|---|---|
+| 文件解析 document_parsing | ✅ 已接 | `official_tools.upload_document()`（`POST /files`，purpose 三档：text_recognition / rich_layout_recognition / user_data）；作为 Agent 工具 `parse_document` |
+| OCR | ✅ 已接 | `official_tools.ocr()/ocr_text()`（`POST /v1/tools/ocr`，逐页返回，带 3 次退避重试）；**内置 `ocr_image` 已改为优先官方**，失败才退本地脚本 |
+| 语音 TTS / ASR | ✅ 后端就绪 | `official_tools.tts()/asr()`；**无音频采集/播放 UI，未接前端**（如实说明） |
+| 1M 上下文 / 空闲半价 | ✅ 已利用 | `official_tools.is_offpeak()/price_factor()` + `billing_window` 工具；`plan()` 理由里显示时段 |
+| web_tools（模型自主联网） | ⚠️ 取舍不做 | 与 Search+RAG 重叠；当前"关键词触发"更可控更省钱。需要时可切，已在文档留说明 |
+| Files API | ✅ 已接 | 同 `upload_document`（返回 file_id，供多轮引用长文档） |
+| Responses API / Anthropic / FIM | ❌ 不做 | 协议兼容层，与现有能力等价或场景无关（不产生新能力） |
+
+### 调度动态最优（`plan()` 四维决策）
+
+1. **能力硬约束**：带图 → 只保留 `vision` 后端；带文档 → 需 Files 能力
+2. **预算模式**：`frugal`（成本升序，免费/本地优先）/ `balanced`（默认，质量优先）/ `premium`（质量最优先）
+   实测：默认 → `remote`；`frugal` → `deepseek_web`(免费)；`frugal` + 改代码 → `mission`(本地零成本)
+3. **时段感知**：周一至五 9-12/14-18 为高峰，其余半价（`price_factor` 返回 0.5）；`plan()` 理由里标明
+4. **实测证据**：`带图 → ['remote']`；`工具任务 → ['remote','workbuddy_tools','mission']`；`极省改代码 → ['mission','workbuddy_tools','dsh']`
+
+### 端到端实证
+
+「识别图片里的文字，告诉我界面显示的版本号」→ Agent **自主调用 `ocr_image`**（走官方）→ **30.7s** 答出 `v2.11.289`（优化前 131s，因 `ocr_file` 与内置 `ocr_image` 重名导致反复试错；合并后提速 4 倍）。

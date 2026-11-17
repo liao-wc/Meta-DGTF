@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.295"
+APP_VERSION = "2.11.296"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -22141,7 +22141,10 @@ class Handler(BaseHTTPRequestHandler):
                                "mcp_config", "allowed_tools", "web_wait_s",
                                # ★ 多模态：前端回形针上传的图片（base64/path/url）
                                "images", "image_detail",
-                               "thinking", "reasoning_effort"):
+                               "thinking", "reasoning_effort",
+                               # ★ 动态最优：预算模式（frugal/balanced/premium）
+                               "budget_mode", "deepseek_web_mode",
+                               "task_timeout_s", "allow_web"):
                         if _k in _payload_ur:
                             _d_ctx[_k] = _payload_ur.get(_k)
                     # ★ 多轮上下文：默认 current 会话；payload.session_id 可隔离。

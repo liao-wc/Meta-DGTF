@@ -135,6 +135,8 @@ STEPS = [
     ("sa_vision_pipeline", ["scripts/test_sa_vision_pipeline.py"], POLICY_STRICT),
     # [2.11.295] deepseek_web 思考/联网开关：toggle 感知 + 互斥二选一 + 结果驱动自校正
     ("dsweb_flags", ["scripts/test_dsweb_flags.py"], POLICY_STRICT),
+    # [2.11.296] 全能力：官方工具集（文件解析/OCR/语音/时段）+ 预算模式动态最优
+    ("sa_all_capabilities", ["scripts/test_sa_all_capabilities.py"], POLICY_STRICT),
 ]
 
 #: --with-service 时追加：服务在线性检查（服务不可达 ⇒ FAIL）

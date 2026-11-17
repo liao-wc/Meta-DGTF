@@ -1,3 +1,10 @@
+【App 2.11.296（2026-11-17，FEAT · 全能力接入 + 调度动态最优）】· 引擎 V2.4.1
+【新增 official_tools.py】统一封装官方能力：upload_document（POST /files，purpose 三档 text_recognition/rich_layout_recognition/user_data）、ocr/ocr_text（POST /v1/tools/ocr，逐页 + 3 次退避重试）、tts/asr（后端就绪，无音频 UI）、is_offpeak/price_factor（周一至五 9-12/14-18 高峰，其余半价）。
+【OCR 统一】内置 ocr_image 改为**优先官方 OCR**（质量远高于本地脚本），失败才退本地；移除与内置重名的 ocr_file 外部工具——实测重名让 Agent 反复试错 14 次/131s，合并后 30.7s 且答案准确。
+【Agent 工具】新增 parse_document（长文档 file_id 供多轮引用）、billing_window（查询是否半价时段，便于批量择时）。
+【调度动态最优】plan() 四维决策：能力硬约束（带图只 vision）× 预算模式（frugal 成本升序 / balanced 质量优先 / premium 最强）× 时段感知 × 显式指定。实测：默认→remote；frugal→deepseek_web(免费)；frugal+改代码→mission(本地零成本)；带图→仅 remote。
+【判据】新增 scripts/test_sa_all_capabilities.py（9 项：契约/multipart 顺序/时段/工具注册/预算模式/视觉硬约束/理由含预算/内置 OCR 优先官方/OCR 真跑），接入 final_acceptance。
+【验证】后端 23/23、八套 SA 判据 PASS、门禁 32/0。
 【App 2.11.295（2026-11-17，FEAT · deepseek_web 开思考/联网：toggle 感知 + 互斥二选一 + 结果驱动自校正）】· 引擎 V2.4.1
 【问题】deepseek_web 原来只做「输入→回车→抓回复」，从没点过网页版的「深度思考」「智能搜索」开关，复杂问题质量差、无实时信息。
 【实测三条硬事实】① 点击是 **toggle**：盲点会把原本开着的关掉（「9.11 vs 9.8」因此答成 9.11 大）；② 两开关 **互斥**：开智能搜索会关掉深度思考；③ 回复里的「已思考（用时 N 秒）」是深度思考生效的硬标志（_extract 会当 UI 噪声剔除，故用原始快照判定）。

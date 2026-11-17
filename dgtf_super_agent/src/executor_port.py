@@ -648,6 +648,54 @@ class DSHExecutor(ExecutorPort):
                           "dsh %s" % ((r or {}).get("mode") or "?"), answer)
 
 
+def _official_tools() -> dict:
+    """把 DeepSeek 官方能力注册成 Agent 可调用的工具。
+
+    Agent 遇到「这份 PDF 讲了什么」「这张图里的表格数据」时，能自己选 OCR
+    还是文档解析，而不是只能 read_file 看到二进制。
+    """
+    def _parse_doc(args):
+        from . import official_tools as _ot
+        p = str((args or {}).get("path") or "").strip()
+        if not p:
+            return {"ok": False, "error": "path_required"}
+        fid, st = _ot.upload_document(p, rich_layout=bool((args or {}).get("rich_layout")))
+        if not fid:
+            return {"ok": False, "error": st}
+        return {"ok": True, "output": "file_id=%s（%s）" % (fid, st),
+                "file_id": fid}
+
+    def _peak(args):
+        from . import official_tools as _ot
+        return {"ok": True,
+                "output": "当前%s，价格系数 %.1f"
+                          % ("半价时段" if _ot.is_offpeak() else "高峰时段",
+                             _ot.price_factor())}
+
+    return {
+        "parse_document": {
+            "spec": {"type": "function", "function": {
+                "name": "parse_document",
+                "description": "用官方 Files API 解析文档并返回 file_id，供后续对话引用。"
+                               "适合需要反复追问的长文档。",
+                "parameters": {"type": "object", "properties": {
+                    "path": {"type": "string", "description": "本地文件路径"},
+                    "rich_layout": {"type": "boolean",
+                                    "description": "是否让模型看到文档里的图"}},
+                    "required": ["path"]}}},
+            "call": _parse_doc,
+        },
+        "billing_window": {
+            "spec": {"type": "function", "function": {
+                "name": "billing_window",
+                "description": "查询当前是否处于官方半价时段（周一至五 9-12/14-18 为高峰）。"
+                               "批量任务可据此择时。",
+                "parameters": {"type": "object", "properties": {}}}},
+            "call": _peak,
+        },
+    }
+
+
 class RemoteExecutor(ExecutorPort):
     """读写：远程 OpenAI 兼容 API（DeepSeek 支持 function calling）。要花钱。"""
     name = "remote"
@@ -726,6 +774,7 @@ class RemoteExecutor(ExecutorPort):
                                  max_tool_steps=self.max_tool_steps,
                                  max_wall_seconds=float(timeout_s or 90),
                                  search_fn=_search,
+                                 external_tools=_official_tools(),
                                  self_review=False, model=self.model)
         except Exception as exc:  # noqa: BLE001
             return StepResult(False, False, "远程执行异常：%s" % str(exc)[:160])

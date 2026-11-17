@@ -1830,6 +1830,17 @@ class WorkspaceTools:
         p = self._safe(args.get("path") or "")
         if not p.is_file():
             return {"ok": False, "error": "not_found"}
+        # ★ 优先 DeepSeek 官方 OCR（质量远高于本地 OCR，且支持 PDF/Word/PPT）；
+        #   官方不可用（无 key/无网/限流）才退回本地脚本 OCR。
+        try:
+            from . import official_tools as _ot
+            _txt, _st = _ot.ocr_text(str(p),
+                                     rich_layout=bool(args.get("rich_layout")))
+            if _st == "ok" and _txt.strip():
+                return {"ok": True, "output": _txt[:60000], "chars": len(_txt),
+                        "via": "deepseek_ocr"}
+        except Exception:
+            pass
         script = Path(__file__).resolve().parent / "ocr_image.ps1"
         if not script.is_file():
             return {"ok": False, "error": "ocr_script_missing"}

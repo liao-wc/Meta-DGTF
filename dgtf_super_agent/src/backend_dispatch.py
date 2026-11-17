@@ -203,14 +203,39 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     primary_kinds = (KIND_TOOLS, KIND_HYBRID) if want_tools else (KIND_CHAT, KIND_HYBRID)
     backup_kinds = (KIND_CHAT, KIND_HYBRID) if want_tools else (KIND_TOOLS, KIND_HYBRID)
 
+    # ★ 动态最优：预算模式 × 时段。
+    #   frugal  = 能用免费/本地就不花钱（成本优先）
+    #   balanced= 质量与成本平衡（默认，remote 居首）
+    #   premium = 质量优先（复杂/关键任务，可接受更贵）
+    _mode = str(c.get("budget_mode") or "").strip().lower()
+    if _mode not in ("frugal", "balanced", "premium"):
+        _mode = "balanced"
+    _offpeak = None
+    try:
+        from .official_tools import is_offpeak as _is_off
+        _offpeak = bool(_is_off())
+    except Exception:
+        _offpeak = None
+    reasons.append("预算模式：%s%s" % (
+        _mode, ("（半价时段）" if _offpeak else ("（高峰时段）" if _offpeak is False else ""))))
+
     # 调用方可声明首选后端（同成本档下按字母序会埋没"用户明确要用的"后端）。
     # 这里只把首选提到链首，不改变能力匹配与降级语义。
     preferred = str(c.get("prefer_backend") or "").strip()
 
     def _order(b):
-        # 首选后端最前；同层按 quality 降序（底层直返 > 网页版），再按成本、名字。
+        # 首选后端最前；其余按模式加权：frugal 重成本、premium 重质量。
         q = int(getattr(b, "quality", 0) or 0)
-        return (0 if b.name == preferred else 1, -q, _cost(b), b.name)
+        cost = _cost(b)
+        if _mode == "frugal":
+            # 成本升序优先，同成本再比质量
+            score = (0 if b.name == preferred else 1, cost, -q, b.name)
+        elif _mode == "premium":
+            # 质量降序优先，同质量再比成本
+            score = (0 if b.name == preferred else 1, -q, cost, b.name)
+        else:
+            score = (0 if b.name == preferred else 1, -q, cost, b.name)
+        return score
 
     primary = sorted([b for b in usable if b.kind in primary_kinds], key=_order)
     backup = sorted([b for b in usable if b.kind in backup_kinds], key=_order)
