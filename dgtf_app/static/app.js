@@ -11603,6 +11603,14 @@ function agentRenderRun() {
 function agentRenderDsh() {
   const box = document.querySelector('#agent-dsh');
   const n = document.querySelector('#agent-dsh-n');
+  // ★ 首次渲染后切到分页接口：旧接口只有 50 条且无 pinned 字段，
+  //   导致「置顶」按钮状态永远显示为未置顶。用标志位防重入。
+  if (!window.__saTabInited) {
+    window.__saTabInited = 1;
+    setTimeout(function () {
+      if (typeof _saTabLoad === "function") _saTabLoad(true);
+    }, 260);
+  }
   const rows = [];
   (agentSaSessions || []).forEach(function (x) {
     rows.push({ kind: 'sa', x: x,
@@ -11612,7 +11620,13 @@ function agentRenderDsh() {
     rows.push({ kind: 'dsh', x: x,
                 ts: Number(x.updated_at || x.created_at || 0) });
   });
-  rows.sort(function (a, b) { return b.ts - a.ts; });
+  // ★ 置顶项排最前，其余按更新时间倒序
+  rows.sort(function (a, b) {
+    const pa = (a.kind === 'sa' && a.x.pinned) ? 1 : 0;
+    const pb = (b.kind === 'sa' && b.x.pinned) ? 1 : 0;
+    if (pa !== pb) return pb - pa;
+    return b.ts - a.ts;
+  });
   if (n) n.textContent = String(rows.length);
   if (!box) return;
   if (!rows.length) { box.innerHTML = agentEmpty('还没有 Super Agent 会话。'); return; }
@@ -11620,10 +11634,18 @@ function agentRenderDsh() {
     const x = it.x || {};
     const when = fmtTs(it.ts || x.updated_at || x.created_at);
     if (it.kind === 'sa') {
-      return '<div class="agent-item agent-dsh-item" data-sa-session="' + esc(x.id || '') + '">'
+      return '<div class="agent-item agent-dsh-item' + (x.pinned ? ' is-pin' : '')
+        + '" data-sa-session="' + esc(x.id || '') + '">'
         + '<div class="agent-row"><span class="chip">Super Agent</span>'
         + '<span class="chip">历史会话</span>'
-        + '<span class="agent-t">' + esc(x.last_task || x.id) + '</span></div>'
+        + (x.pinned ? '<span class="chip">★ 置顶</span>' : '')
+        + '<span class="agent-t">' + esc(x.title || x.last_task || x.id) + '</span>'
+        + '<span class="agent-acts">'
+        + '<button type="button" data-sa-act="pin" data-sid="' + esc(x.id || '') + '">'
+        + (x.pinned ? '取消置顶' : '置顶') + '</button>'
+        + '<button type="button" data-sa-act="rename" data-sid="' + esc(x.id || '') + '">重命名</button>'
+        + '<button type="button" data-sa-act="del" data-sid="' + esc(x.id || '') + '">删除</button>'
+        + '</span></div>'
         + '<div class="agent-meta"><span>' + esc(x.id || '') + '</span>'
         + (when ? '<span>更新 ' + esc(when) + '</span>' : '<span>时间未知</span>')
         + '<span>' + esc(String(x.n || 0)) + ' 轮</span></div>'
