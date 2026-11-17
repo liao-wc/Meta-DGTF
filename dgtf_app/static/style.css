@@ -911,7 +911,7 @@ kbd{font-family:var(--f-mono);font-size:10.5px;line-height:1;color:var(--t2);
      现在共用一个变量，改一处即全齐。 */
   --rl-h1:clamp(14px,2vh,18px);
   --rl-h2:clamp(13.5px,1.9vh,17px);
-  border:1px solid transparent;border-radius:var(--r-md);
+  border:0;border-radius:var(--r-md);   /* ★ 用户要求：视图不要边框 */
   overflow:hidden;box-shadow:none;animation:rise .35s var(--ease) both;
   /* 发送动画「点亮」日志区靠这两个属性过渡（不用 animation，避免和 rise 打架） */
   transition:box-shadow .5s var(--ease),border-color .5s var(--ease)}
@@ -2386,7 +2386,7 @@ html[data-theme="light"] body{background:var(--canvas);color:var(--t1)}
 html[data-theme="light"] #app-live-status{background:rgba(255,255,255,.92);border-color:var(--hair);color:var(--t2)}
 html[data-theme="light"] .composer{background:#FFFFFF;border-color:var(--hair-2);box-shadow:0 8px 30px rgba(15,23,42,.08)}
 html[data-theme="light"] .composer textarea{color:var(--t1)}
-html[data-theme="light"] #runlog{background:#FFFFFF;border-color:var(--hair)}
+html[data-theme="light"] #runlog{background:#FFFFFF;border-color:transparent}
 html[data-theme="light"] .runlog-body{background:#FFFFFF;color:var(--t1)}
 html[data-theme="light"] .rl-lane,html[data-theme="light"] .rl-lane-head{color:var(--t2)}
 html[data-theme="light"] .rl-line,html[data-theme="light"] .rl-txt{color:var(--t1)}
@@ -2608,7 +2608,7 @@ html[data-theme="native"] body{background:var(--canvas);color:var(--t1)}
 /* 原生模式不套用 v2 亮/暗组件覆盖，回到基础样式 */
 html[data-theme="native"] .rl-fold{background:rgba(255,255,255,.03)}
 html[data-theme="native"] .composer{background:var(--s1);border-color:var(--hair)}
-html[data-theme="native"] #runlog{background:#0F0F10;border-color:var(--hair)}
+html[data-theme="native"] #runlog{background:#0F0F10;border-color:transparent}
 html[data-theme="native"] .runlog-body{background:#0F0F10;color:var(--t1)}
 
 /* 原生主题 = 最初 App：白色画布 + 深色输入卡/运行区 */
@@ -2616,7 +2616,7 @@ html[data-theme="native"]{--canvas:#FFFFFF}
 html[data-theme="native"] body{background:#FFFFFF;color:var(--t1)}
 
 /* 原生主题的对话视图 = 最初 App：白底深字，与深色输入卡分离 */
-html[data-theme="native"] #runlog{background:#FFFFFF;border-color:rgba(0,0,0,.10)}
+html[data-theme="native"] #runlog{background:#FFFFFF;border-color:transparent}
 html[data-theme="native"] .runlog-body{background:#FFFFFF;color:#1F2229}
 html[data-theme="native"] .runlog-head,
 html[data-theme="native"] #rl-question,
@@ -2922,8 +2922,9 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
 @keyframes fxTrail{0%{opacity:0}22%{opacity:1}100%{opacity:0}}
 
 /* 主要信息：思考/工具后面的正文卡片 */
+/* ★ 用户要求：气泡不要边框（也不带阴影），只留留白与底色区分 */
 #runlog-body .sa-main-reply{margin:12px 0;padding:14px 16px;background:#fff;color:#000;
-  border:1px solid rgba(0,0,0,.12);border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  border:0;border-radius:12px;box-shadow:none}
 #runlog-body .sa-main-label{font-size:10.5px;letter-spacing:.1em;color:#6B7280;margin-bottom:6px}
 #runlog-body .sa-main-body{white-space:pre-wrap;line-height:1.7;font-size:14px;overflow-wrap:anywhere;text-align:left;color:#000}
 #runlog-body .sa-main-sources{margin-top:8px;padding-top:6px;border-top:1px dashed rgba(0,0,0,.12);
@@ -2951,7 +2952,7 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
   border:0;border-radius:0 7px 0 7px;background:rgba(17,24,39,.72);color:#fff;
   font-size:12px;line-height:17px;cursor:pointer}
 .sa-img-x:hover{background:#dc2626}
-#runlog-body .sa-local-process{margin-top:10px;padding:8px 10px;background:#f8fafc;
+#runlog-body .sa-local-process{margin:2px 0 10px;padding:8px 10px;background:#f8fafc;
   border:1px solid #e5e7eb;border-radius:8px;text-align:left;color:#374151}
 #runlog-body .sa-local-process .rl-summary{font-size:12px;line-height:1.6;
   text-align:left;margin:2px 0;color:#374151;overflow-wrap:anywhere}

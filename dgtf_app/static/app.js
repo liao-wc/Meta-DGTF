@@ -5975,14 +5975,15 @@ async function startUnifiedSaHome(question) {
           + String((x && x.type) || "step") + " · "
           + String((x && x.text) || "")) + "</div>";
       }).join("") : "";
-      // ★ 按钮放**左上角**（用户要求）：作为回复气泡的第一行，而不是右下角
+      // ★ 布局（用户要求）：按钮在左上角；**展开的过程在结果上方**，结果正文在其下。
+      //   顺序：head(按钮) → process(过程) → body(结果)
       finalEl.innerHTML = '<div class="sa-main-reply">'
         + '<div class="sa-main-head">'
         + (_procInner ? '<button class="pill sa-toggle-process">查看执行过程</button>' : "")
         + "</div>"
-        + '<div class="sa-main-body">' + esc(String(run.final)) + "</div>"
         + (_procInner ? ('<div class="sa-local-process" id="' + _procId + '-local'
             + '" style="display:none">' + _procInner + "</div>") : "")
+        + '<div class="sa-main-body">' + esc(String(run.final)) + "</div>"
         + "</div>";
       const _pb = finalEl.querySelector(".sa-toggle-process");
       if (_pb) _pb.onclick = function () {

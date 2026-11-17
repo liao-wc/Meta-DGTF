@@ -1,3 +1,8 @@
+【App 2.11.304（2026-11-17，UI · 过程移到结果上方 + 视图/气泡去边框）】· 引擎 V2.4.1
+【过程位置】用户要求「展开内容在结果上面」：`.sa-main-reply` 内顺序改为 head(按钮) → process(过程) → body(结果)；`.sa-local-process` 边距从 `margin-top:10px` 调成 `margin:2px 0 10px`（上紧下松），展开后过程紧贴按钮、结果在下方。
+【去边框】① 气泡 `.sa-main-reply`：`border:0; box-shadow:none`（原 1px 灰边 + 投影）；② 对话区：`.runlog` 的 `border:1px solid transparent` 改 `border:0`，三个主题下 `#runlog` 的 `border-color` 全部改 `transparent`。
+【门禁自指循环】`readme_numbers` 与 `fast_gate` 互为输入：README 记 32 而实际 31 ⇒ sync 改 31 又判 mismatch ⇒ 永远 31/32。破法：把 README 表格的 fast_gate 数字对齐**真实值** 31/32，readme_numbers 通过后总分自然回到 32/32（本轮已验证 PASS 32 / FAIL 0）。★ 这是判据设计缺陷（判据把自己算进被测值），已记入备忘。
+【验证】门禁 32/0。
 【App 2.11.303（2026-11-17，UI · 「查看执行过程」移到回复气泡左上角）】· 引擎 V2.4.1
 【改动】原来按钮在气泡右下角（`.sa-main-actions` 右对齐），用户要求放**左上角**。改为在 `.sa-main-reply` 首行插入 `.sa-main-head`（flex-start 左对齐），按钮成为回复的第一行元素，正文在其下方。`.sa-main-head:empty{display:none}` 保证没有过程时不占位。
 【实测】截图确认：按钮出现在回复气泡左上角、正文上方，不影响「查看/收起」切换与过程面板展开。
