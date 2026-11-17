@@ -1,28 +1,18 @@
-"""Meta-DGTF-Agent 认知内核（从 V2 完全体骨架抽取）。"""
-from .client import AgentClient
-from .composer import OutputComposer
-from .contracts import (
-    AgentGoal, AgentStatus, AgentStep, GuardDecision, Memory, StepExecutor,
-    StepResult, ToolCall, ToolRegistry, ToolResult, ToolSpec, Phase,
+"""Meta-DGTF Super Agent：11 层架构 + 收编后的四层执行核。
+
+旧链（v2_mainchain/route_kernel/team/service/kernel 等）已在 M2 删除；
+四层类型与状态机由 dgtf_arch.four_layer 提供。
+"""
+from .dgtf_arch.four_layer import (
+    AgentGoal, AgentPlan, AgentState, AgentStatus, AgentStep, OutputComposer,
+    Phase, StatefulChainTeam, StepResult, TeamStateMachine, TeamSynthesizer,
 )
-from .executors import LLMStepExecutor, ToolStepExecutor, V2StandaloneExecutorAdapter
-from .kernel import AgentKernel
 from .llm import OpenAICompatibleClient
-from .sandbox import SafeToolRegistry, ToolPermissionPolicy
-from .scheduler import AgentPlan, Budget
-from .service import AgentService
-from .state import AgentState
-from .team import (AgentTeam, HierarchicalTeam, StatefulChainTeam,
-                    V1ChainTeam)
-from .synthesis import TeamSynthesizer
-from .team_state import TeamStateMachine
 from .version import VERSION
 
 __all__ = [
-    "AgentGoal", "AgentStatus", "AgentStep", "GuardDecision", "Memory",
-    "StepExecutor", "StepResult", "ToolCall", "ToolRegistry", "ToolResult",
-    "ToolSpec", "Phase", "AgentKernel", "AgentPlan", "Budget", "AgentState",
-    "OutputComposer", "LLMStepExecutor", "ToolStepExecutor",
-    "V2StandaloneExecutorAdapter", "OpenAICompatibleClient",
-    "SafeToolRegistry", "ToolPermissionPolicy", "AgentService", "AgentClient", "AgentTeam", "HierarchicalTeam", "V1ChainTeam", "StatefulChainTeam", "TeamStateMachine", "TeamSynthesizer", "VERSION",
+    "AgentGoal", "AgentPlan", "AgentState", "AgentStatus", "AgentStep",
+    "OutputComposer", "Phase", "StatefulChainTeam", "StepResult",
+    "TeamStateMachine", "TeamSynthesizer", "OpenAICompatibleClient",
+    "VERSION",
 ]

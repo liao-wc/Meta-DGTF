@@ -47,28 +47,6 @@ class TestCostOptimizer(unittest.TestCase):
         f3 = workspace_fingerprint(d)
         self.assertNotEqual(f2, f3)
 
-class TestRouteLocalFirst(unittest.TestCase):
-    def test_prefer_remote_is_cost_aware(self):
-        from dgtf_super_agent.src import route_kernel as rk
-        self.assertFalse(rk._prefer_remote("你好"))
-        self.assertTrue(rk._prefer_remote("请分析这份财报的风险"))
-        self.assertFalse(rk._prefer_remote("普通长文本" * 40))
-
-    def test_force_local_env(self):
-        from unittest import mock
-        from dgtf_super_agent.src import route_kernel as rk
-        with mock.patch.dict("os.environ", {"DGTF_FORCE_LOCAL": "1"}):
-            self.assertFalse(rk._prefer_remote("请分析这份财报的风险"))
-
-    def test_answer_cache_stats(self):
-        from dgtf_super_agent.src import route_kernel as rk
-        key = "test-provider|test-model|8|缓存命中测试"
-        before = rk.answer_cache_stats()["hit"]
-        rk._answer_cache_put(key, {"answer": "ok"})
-        got = rk._answer_cache_get(key)
-        self.assertEqual(got["answer"], "ok")
-        self.assertEqual(rk.answer_cache_stats()["hit"], before + 1)
-
 class TestRunCachePersistent(unittest.TestCase):
     def test_stats_redaction_and_clear(self):
         from dgtf_super_agent.src.cost_optimizer import RunCache
@@ -101,12 +79,6 @@ class TestCacheCorrectness(unittest.TestCase):
         (path / "global_memory.json").write_text('{"items": []}', encoding="utf-8")
         b = memory_fingerprint(root)
         self.assertNotEqual(a, b)
-
-    def test_time_sensitive_bypass(self):
-        from dgtf_super_agent.src import route_kernel as rk
-        self.assertTrue(rk._is_time_sensitive("今天最新价格是多少"))
-        self.assertFalse(rk._is_time_sensitive("解释一下这个概念"))
-        self.assertTrue(rk._ANSWER_PROMPT_VERSION.startswith("answer-v3"))
 
     def test_remote_daily_budget(self):
         import os
@@ -251,7 +223,6 @@ class TestSessionAttribution(unittest.TestCase):
         self.assertEqual(two["calls"], 1)
         self.assertEqual(two["current"]["calls"], 0)
         self.assertEqual(one["current_conversation_id"], "conv-test-1")
-
 
 
 

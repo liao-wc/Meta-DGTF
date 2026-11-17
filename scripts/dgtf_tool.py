@@ -48,13 +48,16 @@ def _engine(args):
         _emit({"ok": False, "error": "task_required"})
         return 2
     try:
-        from dgtf_super_agent.src.dgtf_engine_bridge import run_engine_bridge
-        report = run_engine_bridge(
-            task,
-            {"answer": {"lane": "answer", "status": "done", "output": answer}},
-            {}, answer, quality={"score": 80})
-        mods = report.get("modules") or {}
-        gates = mods.get("answer_gates") or {}
+        from dgtf_super_agent.src.dgtf_arch import kernel as _kern
+        _pack = _kern.pack(task, answer)
+        _audit = _kern.audit_pack(_pack)
+        gates = {"block": (not answer.strip()) or _audit.get("status") == "fail",
+                 "status": _audit.get("status"),
+                 "reports": _audit.get("reports") or {}}
+        mods = {"kernel": {"pack": _pack.get("schema"),
+                           "audit": _audit.get("status")}}
+        report = {"ok": True, "modules": mods, "repairs": [],
+                  "warnings": []}
         _emit({
             "ok": True,
             "tool": "dgtf_" + args.cmd,

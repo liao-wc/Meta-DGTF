@@ -1,7 +1,6 @@
 """One-call Super Agent system status for autonomous self-inspection."""
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 
@@ -15,7 +14,8 @@ def _safe(fn, default=None):
 def status(root="."):
     root = Path(root)
     out = {"ok": True, "version": "", "capabilities": [], "dsh": {},
-           "dgtf": {}, "queue": {}, "feedback": {}, "local_model": False}
+           "dgtf": {}, "queue": {}, "feedback": {}, "local_model": False,
+           "runstore": {}}
     try:
         p = root / "dgtf_app" / "server.py"
         if p.is_file():
@@ -26,35 +26,39 @@ def status(root="."):
     except Exception:
         pass
     out["capabilities"] = [
-        "direct", "workspace", "answer_local", "answer_remote",
-        "advanced", "agent_loop", "production", "dsh_current",
-        "dsh_task", "dsh_status", "dsh_cancel",
-        "dgtf_status", "dgtf_artifact", "queue",
+        "layers_11", "backend_chain", "agent_loop", "kernel_engine",
+        "team_engine", "dsh_current", "dsh_task", "dsh_status",
+        "dsh_cancel", "runstore", "audit", "kernel",
     ]
     try:
         from .dsh_client import status as _dsh_status
         out["dsh"] = _dsh_status()
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         out["dsh"] = {"ok": False, "error": str(exc)}
     try:
-        from .dgtf_tools import status as _dgtf_status
-        out["dgtf"] = _dgtf_status(root)
-    except Exception as exc:
+        from .dgtf_arch import kernel as _kern
+        out["dgtf"] = _kern.status(root)
+    except Exception as exc:  # noqa: BLE001
         out["dgtf"] = {"ok": False, "error": str(exc)}
     try:
         from .task_queue import TaskQueue
         q = TaskQueue(root / "dgtf_memory" / "super_agent_queue.json")
         out["queue"] = q.stats()
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         out["queue"] = {"error": str(exc)}
     try:
         from .feedback import FeedbackStore
         out["feedback"] = FeedbackStore(root).stats()
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         out["feedback"] = {"error": str(exc)}
     try:
-        from .autonomy import local_model_available
-        out["local_model"] = local_model_available()
+        from .dgtf_arch import runstore as _store
+        out["runstore"] = _store.stats(root)
+    except Exception as exc:  # noqa: BLE001
+        out["runstore"] = {"error": str(exc)}
+    try:
+        from .autonomy_driver import probe_local_model
+        out["local_model"] = bool(probe_local_model())
     except Exception:
         pass
     return out

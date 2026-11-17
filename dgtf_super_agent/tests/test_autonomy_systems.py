@@ -10,7 +10,6 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from dgtf_super_agent.src.autonomy import choose_executor, plan_for
 from dgtf_super_agent.src.retry import is_retryable, retry_call
 from dgtf_super_agent.src.task_queue import TaskQueue
 from dgtf_super_agent.src.llm import OpenAICompatibleClient
@@ -28,15 +27,6 @@ class _Resp:
 
 
 class TestAutonomySystems(unittest.TestCase):
-    def test_choices(self):
-        self.assertEqual(choose_executor("你是谁")["executor"], "direct")
-        self.assertEqual(choose_executor("检查工作区")["executor"], "workspace")
-        self.assertEqual(choose_executor("帮我完成一个多步任务")["executor"], "agent_loop")
-        self.assertEqual(choose_executor("请做完整研究并给深度分析")["executor"], "production")
-
-    def test_plan(self):
-        self.assertIn("拆分步骤", plan_for("agent_loop"))
-
     def test_retry(self):
         self.assertTrue(is_retryable("MALFORMED_RESPONSE"))
         state = {"n": 0}
@@ -71,13 +61,6 @@ class TestAutonomySystems(unittest.TestCase):
         q._save(tasks)
         self.assertEqual(len(q.recover_stale(60)), 1)
         self.assertEqual(q.get(row["id"])["status"], "queued")
-
-    def test_agent_loop_timeout(self):
-        import time
-        from dgtf_super_agent.src.route_kernel import _run_with_timeout
-        ok, val, timed = _run_with_timeout(lambda: time.sleep(2), 0.2)
-        self.assertFalse(ok)
-        self.assertTrue(timed)
 
 
 if __name__ == "__main__":

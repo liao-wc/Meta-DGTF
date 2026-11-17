@@ -383,14 +383,11 @@ def learn(session_id, events, root=None, state_path=None, log_path=None,
     blocked = False
     gates = {}
     try:
-        from dgtf_super_agent.src.dgtf_engine_bridge import run_engine_bridge
-        report = run_engine_bridge(
-            turn["task"],
-            {"answer": {"lane": "answer", "status": "done",
-                        "output": turn["answer"]}},
-            {}, turn["answer"], quality={"score": quality})
-        gates = ((report.get("modules") or {}).get("answer_gates") or {})
-        blocked = bool(gates.get("block"))
+        _ans = str(turn.get("answer") or "").strip()
+        blocked = ((not _ans) or _ans.startswith(("{", "["))
+                   or len(_ans) < 20)
+        gates = {"block": bool(blocked),
+                 "reason": ("empty_or_suspicious" if blocked else "ok")}
         if blocked:
             quality = 40
     except Exception:

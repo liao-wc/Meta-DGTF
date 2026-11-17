@@ -14,6 +14,7 @@ import time
 from pathlib import Path
 
 QUEUE_REL = Path("dgtf_memory") / "closed_loop" / "dsh_queue.json"
+EVIDENCE_REL = Path("dgtf_memory") / "closed_loop"
 POLICY = {
     "mode": "parallel",
     "max_children": 3,
@@ -169,3 +170,53 @@ def plan(task: str, children) -> dict:
             "parallel": True, "children": rows,
             "steps": ["govern", "dispatch_parallel", "collect", "unify",
                       "learn", "restore_main"]}
+
+def policy() -> dict:
+    return dict(POLICY)
+
+
+def _append_jsonl(root, name: str, row: dict) -> dict:
+    p = Path(root or ".") / EVIDENCE_REL / name
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with p.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+        return {"ok": True, "path": str(p)}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:200]}
+
+
+def record_turn_error(root, task: str, error, stage: str = "dsh",
+                      session: str = "", retry: bool = False) -> dict:
+    row = {"ts": time.time(), "task": str(task or "")[:1000],
+           "stage": str(stage or ""), "session": str(session or ""),
+           "retry": bool(retry),
+           "error": str(error)[:800]}
+    _append_jsonl(root, "turn_errors.jsonl", row)
+    return row
+
+
+def record_execution(root, task: str, command: str, output: str,
+                     exit_code: int = 0, session_id: str = "",
+                     mode: str = "", session_label: str = "",
+                     final_answer: str = "", unified=None) -> dict:
+    row = {"ts": time.time(), "task": str(task or "")[:1000],
+           "command": str(command or "")[:200],
+           "output": str(output or "")[:4000],
+           "exit_code": int(exit_code or 0),
+           "session_id": str(session_id or ""),
+           "session_label": str(session_label or ""),
+           "mode": str(mode or ""),
+           "final_answer": str(final_answer or "")[:4000],
+           "unified": dict(unified or {})}
+    _append_jsonl(root, "dsh_executions.jsonl", row)
+    return row
+
+
+def run_team(root, task: str, execute_dsh: bool = False) -> dict:
+    req = enqueue(root, task)
+    return {"schema": "meta_dgtf.super_agent.team_run.v1",
+            "task": str(task or ""), "status": "queued",
+            "request": req, "execute_dsh": bool(execute_dsh),
+            "policy": policy(),
+            "evidence_path": str(queue_path(root))}

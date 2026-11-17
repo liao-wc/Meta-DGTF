@@ -1,0 +1,48 @@
+# App V2.14.0（2026-11-17）· M2 大爆炸删除旧链 · SA V0.13.0
+
+## 一句话
+
+旧输入执行链（v2_mainchain / route_kernel / team / closed_loop / orchestration / 旧 kernel-service 等 36 个 SA 模块）已从代码库删除；统一入口、旧 V2/全链/闭环/引擎端点全部改由 11 层架构与新收编模块承载，纯对话 golden 保持不变。
+
+## 删除范围
+
+- 36 个 SA 旧链模块：`v2_mainchain`、`v2_chain_*`、`route_kernel`、`route_memory`、`team`、`team_state`、`synthesis`、`composer`、`service`、`kernel`、`scheduler`、`state`、`contracts`、`executors`、`layer_pools`、`closed_loop`、`orchestration`、`autonomy`、`autonomy_loop`、`autonomy_templates`、`dgtf_engine_bridge`、`dgtf_jobs`、`dgtf_job_runner`、`dgtf_tools`、`team_jobs`、`runtime`、旧 `server/cli/client/__main__`、`approvals`、`sandbox`、`guards`、`memory` 等
+- 旧测试/仿真：`test_executors`、`test_kernel`、`test_team`、`test_v2_mainchain`、`test_route_kernel`、`test_server`、`test_sandbox_service`、`test_orchestration`、`dgtf_super_agent/sim`
+- App：`_super_agent_unified_run_impl` 旧链分支、`mode=v2/team/local` 旧分支、`agent_console` 旧 v2main 主链实现
+
+## 替代
+
+| 旧能力 | 新实现 |
+|---|---|
+| 统一入口 | 永远走 `dgtf_arch.run`；`dispatch=false` 仅兼容别名 |
+| 四层/团队 | `dgtf_arch.four_layer` + `team_engine` |
+| 检索/复核/缓存 | `retrieval` / `review` / `cache` |
+| 运行历史/统计/健康/导出 | `runstore`（兼容旧 `runs/v2main`） |
+| App 控制意图 | `preflight.app_action` |
+| DGTF 引擎状态/任务 | 移植内核 `kernel.status` + App `engine_runner` |
+| 团队队列/多子会话 unify | `team_engine` |
+| 本地团队 dry/v2 | `four_layer` + 11 层 runner |
+
+## 兼容
+
+- 旧端点保留 URL：`/api/agent/v2main/*`、`/api/agent/fullchain/*`、`/api/agent/closed_loop/*`、`/api/agent/dgtf/*`、`/api/llm/cache_*`、`/api/agent/dsh/takeover`
+- `agent_console` 保留 `v2main_run/history/stats/health/cost/export/detail` 函数名，内部改走 11 层/runstore
+- 旧 run 产物仍可读；新 run 产物 schema 不变
+- `pre-old-chain-delete` tag 保留，可整提交回滚
+
+## 验证
+
+| 项 | 结果 |
+|---|---|
+| 纯对话 golden | **32 / 32 PASS（逐字）** |
+| SA 单测 | **233 / 233 PASS（skipped=1）** |
+| fast_gate | **35 / 35 PASS** |
+| App 自测 | **495 / 0 PASS** |
+| 架构 E2E | **PASS**：run `sa-62884284fe` |
+| 兼容端点 smoke | status/v2main history/dgtf status/closed_loop state/orchestration plan/cache stats 200 |
+
+## 边界
+
+- 删除的是“输入执行链”，mission/task_queue/proposals/guard/自学习/EML 控制面保留。
+- `kernel_engine` 仍显式 opt-in，分钟级/可能计费；默认日常路径仍是 `backend_chain` / `agent_loop`。
+- 回滚用 `git revert` 或 tag `pre-old-chain-delete`，不保留双轨运行开关。

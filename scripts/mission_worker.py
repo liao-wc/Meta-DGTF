@@ -160,6 +160,32 @@ def repair_answer(prompt):
         return ""
 
 
+
+def _run_arch(task, root=None, out_dir=None, emit=None, **kw):
+    """Run one mission step through the 11-layer pipeline."""
+    try:
+        from dgtf_super_agent.src import dgtf_arch
+        from dgtf_super_agent.src.backend_impls import build_registry
+        ctx = {"root": str(root or ROOT), "engine": "auto",
+               "session_id": "mission-worker",
+               "permission": str(kw.get("permission") or "read-only"),
+               "max_wall": float(kw.get("max_wall") or 180),
+               "hints": list(kw.get("hints") or []),
+               "preferred_executor": str(kw.get("preferred_executor") or "")}
+        out = dgtf_arch.run(str(task or ""), ctx=ctx,
+                            registry=build_registry(ctx),
+                            root=Path(root or ROOT), emit=emit)
+        arch = out.get("arch") or {}
+        route = [str(x.get("id") if isinstance(x, dict) else x)
+                 for x in (arch.get("layers") or [])]
+        return {"status": "done" if out.get("ok") else "error",
+                "answer": str(out.get("answer") or ""),
+                "route_path": route,
+                "error": "" if out.get("ok") else str(out.get("stop_reason") or "")}
+    except Exception as exc:  # noqa: BLE001
+        return {"status": "error", "answer": "", "route_path": [],
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--interval", type=float, default=2.0)
@@ -174,7 +200,6 @@ def main():
         pass
     from dgtf_super_agent.src.mission import (claim_next, add_step, update,
                                               finish, list_missions)
-    from dgtf_super_agent.src.route_kernel import run_route_kernel
 
     _slot = max(0, int(getattr(a, "slot", 0) or 0))
     _lock = _acquire_single_instance(_slot)
@@ -684,7 +709,7 @@ def main():
                 elif _hints:
                     _task = _step
                 _ev = []
-                _snap = run_route_kernel(
+                _snap = _run_arch(
                     _task, ROOT, out, mode="state",
                     emit=lambda ev: _ev.append(ev), fallback=True,
                     permission=row.get("permission") or "read-only",

@@ -1,6 +1,6 @@
 # Super Agent · DGTF 完整架构（11 层）
 
-> 版本：App 2.13.0（2026-11-17）· Super Agent V0.12.0 · 引擎 V2.4.1（内核已完整移植进 SA）
+> 版本：App 2.14.0（2026-11-17）· Super Agent V0.13.0 · 引擎 V2.4.1（内核已完整移植进 SA；旧输入执行链已删除）
 > 定位：Super Agent 的每一次运行都走完 DGTF 的 11 层：道/哲学 → 符号方法 → 交互 → 编排 → oracle → 引擎 → 输出调度 → 发布前五段审计 → 产物发布 → 发布后验收 → 外部验证。
 >
 > 旧的三层调度（路由/调度/执行）快照见 [docs/reports/super_agent_architecture_3layer_2.11.md](reports/super_agent_architecture_3layer_2.11.md)。

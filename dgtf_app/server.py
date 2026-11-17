@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.13.0"
+APP_VERSION = "2.14.0"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -5299,7 +5299,7 @@ def _unified_route_plan(text: str) -> dict:
 
 
 def _agent_route(payload: dict) -> dict:
-    from dgtf_super_agent.src.closed_loop import classify_executor
+    from dgtf_super_agent.src.dgtf_arch.preflight import classify_executor
     text = str((payload or {}).get("text") or "").strip()
     if not text:
         return {"ok": False, "error": "text_required"}
@@ -6699,334 +6699,126 @@ def _sa_arch_run(task, ctx, registry, emit=None):
 
 
 def _super_agent_unified_run_impl(payload: dict) -> dict:
+    """11-layer unified entry (legacy chain removed in M2).
+
+    dispatch=false is kept as a deprecated alias but always uses the new
+    pipeline.  App-control intents are handled deterministically before L1.
+    """
     import time as _time
     import uuid as _uuid
-    text = str((payload or {}).get("task") or "").strip()
+    payload = dict(payload or {})
+    text = str(payload.get("task") or "").strip()
     if not text:
         return {"ok": False, "error": "task_required"}
-    if not bool((payload or {}).get("_skip_watchdog")):
+    if not bool(payload.get("_skip_watchdog")):
         try:
             _super_agent_watchdog_ensure()
         except Exception:
             pass
-    if not bool((payload or {}).get("_skip_bootstrap")):
-        # 全量权限预热会逐个会话下发 /permission（DSH 慢时可累计数十秒），
-        # 必须后台化，不能让 /unified/run 请求线程等它。
-        try:
-            import threading as _th_boot
-            _th_boot.Thread(target=_sa_full_access_bootstrap, daemon=True,
-                            name="sa-fa-bootstrap").start()
-        except Exception:
-            pass
-    _auth = _super_agent_authorize(payload or {}, text)
-    if not _auth.get("ok"):
-        return _auth
-    mode = str((payload or {}).get("mode") or "auto").strip().lower()
-    if mode not in ("auto", "local", "dsh", "team", "v2"):
-        mode = "auto"
-    # 防重复派发：同一任务在运行/排队中，15 秒内重复提交直接复用 run。
+    # 1) deterministic App-control preflight
     try:
-        _prev = (_unified_control_load() or {}).get("latest") or {}
-        if (not bool((payload or {}).get("force"))
-                and str(_prev.get("task") or "") == text
-                and str(_prev.get("mode") or "") in (mode, "auto", "local")
-                and str(_prev.get("status") or "") in ("running", "queued")
-                and _time.time() - float(_prev.get("created") or 0) < 15.0):
-            _prev = dict(_prev)
-            _prev["deduped"] = True
-            return {"ok": True, "run": _prev, "deduped": True}
+        from dgtf_super_agent.src.dgtf_arch import preflight as _pre
+        _act = _pre.app_action(text)
     except Exception:
-        pass
-    run = {"id": str((payload or {}).get("_run_id") or
-                       ("sa-" + _uuid.uuid4().hex[:10])),
-           "task": text,
-           "mode": mode, "created": _time.time(),
-           "attempt": 1, "max_attempts": 2,
-           "ticket_stage": "routing", "owner": "router"}
+        _act = None
+    _root = Path(__file__).resolve().parent.parent
+    _rid = str(payload.get("_run_id") or ("sa-" + _uuid.uuid4().hex[:10]))
+    _now = _time.time()
+    if _act:
+        _run_a = {"id": _rid, "task": text, "mode": "app_action",
+                  "kind": "app_action", "created": _now, "status": "done",
+                  "ticket_stage": "done", "owner": "preflight",
+                  "final": "", "backend": "deterministic",
+                  "stop_reason": "app_action", "attempts": [], "plan": {},
+                  "timeline": [{"type": "action", "text": _act.get("label") or "",
+                                "ok": True}], "dispatch_events": [],
+                  "arch": {}, "action": _act}
+        if not bool(payload.get("_skip_save")):
+            try:
+                _sa_async_save(_normalize_sa_run(_run_a))
+            except Exception:
+                pass
+        return {"ok": True, "run": _run_a}
+    # 2) attachments -> task text (same caps as the old dispatch path)
+    _atts = payload.get("attachments") or []
+    if isinstance(_atts, list) and _atts:
+        _parts, _total = [], 0
+        for _a in _atts[:8]:
+            if not isinstance(_a, dict):
+                continue
+            _nm = str(_a.get("name") or "附件")[:80]
+            _tx = str(_a.get("text") or "")[:6000]
+            if not _tx.strip():
+                continue
+            if _total + len(_tx) > 24000:
+                break
+            _parts.append("【附件：%s】" % _nm + chr(10) + _tx)
+            _total += len(_tx)
+        if _parts:
+            text = ((chr(10) * 2).join(_parts) + (chr(10) * 2)
+                    + "---" + (chr(10) * 2) + text)
+    # 3) context + history
+    _ctx = {"root": str(_root), "mode": str(payload.get("mode") or "auto"),
+            "run_id": _rid}
+    for _k in ("backend", "engine", "route", "rounds", "use_kernel_engine",
+               "output_mode", "actions", "dry_run", "needs_tools",
+               "allow_workbuddy", "allow_deepseek_web", "mcp_config",
+               "allowed_tools", "web_wait_s", "images", "image_detail",
+               "thinking", "reasoning_effort", "budget_mode",
+               "deepseek_web_mode", "task_timeout_s", "allow_web"):
+        if _k in payload:
+            _ctx[_k] = payload.get(_k)
+    _sid = str(payload.get("session_id") or payload.get("local_session_id")
+               or payload.get("sessionId") or "current")
     try:
-        _wdir = _worker_workspace(str(run.get("id") or ""), run)
-        if _wdir:
-            run["worker_dir"] = _wdir
-            run["worker_cwd"] = str(
-                (Path(__file__).resolve().parent.parent / _wdir).resolve())
-    except Exception:
-        pass
-    try:
-        _src_ctx = (payload or {}).get("source_context")
-        if isinstance(_src_ctx, dict) and _src_ctx:
-            run["source_context"] = _src_ctx
-    except Exception:
-        pass
-    try:
-        _mandate = dict(_auth.get("mandate") or {})
-        _mandate["ticket_id"] = str(run.get("id") or "")
-        run["mandate"] = _mandate
-        from dgtf_app import total_store as _ts_m
-        _ts_m.mandate_create(_mandate)
-    except Exception:
-        pass
-    try:
-        # 显式 mode（local/team/v2）不再跑 LLM 意图路由：省掉 10-40s 的模型调用，
-        # 让自动化/评测请求快速且确定地返回（路由仅在 auto 模式生效）。
-        if mode in ("local", "team", "v2") and not bool(
-                (payload or {}).get("force_route")):
-            _decision = {
-                "ok": True, "intent": "", "executor": mode, "mode": mode,
-                "source": "explicit", "reason": "requested_mode",
-                "route_plan": {"mode": mode, "source": "explicit",
-                               "reason": "requested_mode"}}
+        from dgtf_super_agent.src import history as _sa_hist
+        if bool(payload.get("reset_history")):
+            _sa_hist.clear(_sid)
         else:
-            _decision = _super_agent_route_unified(text, payload or {}, mode)
-    except Exception as _exc_route:  # noqa: BLE001
-        _decision = {"ok": False, "error": str(_exc_route)[:200],
-                     "executor": "local", "mode": "local",
-                     "source": "fallback", "reason": "router_exception",
-                     "route_plan": {"mode": "local", "source": "fallback",
-                                    "reason": "router_exception"}}
-    run["route_decision"] = {
-        "intent": str(_decision.get("intent") or ""),
-        "executor": str(_decision.get("executor") or ""),
-        "source": str(_decision.get("source") or ""),
-        "reason": str(_decision.get("reason") or ""),
-        "confidence": _decision.get("confidence"),
-        "api_key_used": bool(_decision.get("api_key_used")),
-        "api_key_available": bool(_decision.get("api_key_available")),
-        "llm_error": str(_decision.get("llm_error") or "")}
-    run["route_source"] = str(_decision.get("source") or "")
-    run["route_reason"] = str(_decision.get("reason") or "")
-    action = _decision.get("action")
-    if str(_decision.get("executor") or "") == "app_action" and action:
-        run.update({"kind": "app_action", "status": "done",
-                    "action": action, "ticket_stage": "done",
-                    "final": "已接管 App：" + str(action.get("label") or "")})
-        _unified_control_save({"latest": run})
-        return {"ok": True, "run": run}
-    if str(_decision.get("executor") or "") == "answer":
-        _qa = str(_decision.get("quick_answer") or "")
-        if _qa:
-            run.update({"kind": "answer", "status": "done",
-                        "ticket_stage": "done", "owner": "answer",
-                        "route_reason": "quick_answer", "final": _qa})
-            _unified_control_save({"latest": run})
-            return {"ok": True, "run": run}
-    route_plan = _decision.get("route_plan") or None
-    mode = str(_decision.get("mode") or _decision.get("executor")
-               or mode)
-    if mode == "app_action":
-        mode = "local"
-    if mode not in ("local", "team", "v2"):
-        mode = "local"
-    run["mode"] = mode
-    if route_plan:
-        run["route"] = route_plan
-        run["route_source"] = route_plan.get("source")
-        run["route_reason"] = route_plan.get("reason")
-    complex_hint = False
-    if mode == "v2":
-        # 简单工作区任务走 workspace 链；复杂总结/分析任务走完整 V2 LLM 链。
-        _v2_mode = "llm" if (len(text) > 50 or any(k in text for k in (
-            "总结", "分析", "方案", "建议", "结论", "评估", "规划",
-            "对比", "设计", "实现"))) else "auto"
-        run.update({"kind": "v2", "status": "running", "final": "",
-                    "v2": {}, "v2_mode": _v2_mode})
-        _unified_control_save({"latest": run})
-        try:
-            import threading as _th
-            _th.Thread(target=_super_agent_v2_worker,
-                       args=(str(run.get("id") or ""), text, _v2_mode),
-                       daemon=True, name="sa-v2").start()
-        except Exception as exc:  # noqa: BLE001
-            run.update({"status": "error",
-                        "final": "V2 启动失败：" + str(exc)[:200]})
-            _unified_control_save({"latest": run})
-        return {"ok": True, "run": run}
-    goal_state = _ensure_goal_active()
-    exec_text = _dsh_goal_resume_prompt(text)
-    if mode == "team":
-        from dgtf_super_agent.src.closed_loop import queue_dsh_execution as _q
-        # 团队子会话只执行分配的子任务；目标续跑上下文只注入统一会话，
-        # 避免每个子会话各自重跑整个目标（并发失控）。
-        req = _q(text, priority=5)
-        qid = str((req or {}).get("id") or "")
-        try:
-            _closed_loop_queue_ensure()
-        except Exception:
-            pass
-        run.update({"kind": "team", "status": "queued",
-                    "queue_id": qid, "goal_resume": goal_state,
-                    "final": "已派发团队并行任务"})
-        _unified_control_save({"latest": run})
-        return {"ok": True, "run": run}
-    from agent_console import load_session as _load_local
-    # 允许调用方指定独立本地会话（评测/隔离任务），避免所有任务挤在 super-agent-main
-    # 共享会话里互相覆盖结果；缺省仍用生产统一会话。
-    local_sid = str((payload or {}).get("local_session_id") or "super-agent-main")
-    bind = {}
-    try:
-        from dgtf_app import session_bridge as _bridge
-        bind = _bridge.get(local_sid) or {}
+            _ctx["history"] = _sa_hist.history(session_id=_sid, limit=12)
     except Exception:
         pass
-    # 本地运行的准备（isolation worktree / DSH 绑定 / 异步提交）可能耗时数十秒，
-    # 全部放到后台线程：请求立即受理返回，调用方按 status 轮询。
-    run.update({"kind": "local", "status": "queued",
-                "local_session_id": local_sid,
-                "final": "已受理，准备执行"})
-    _unified_control_save({"latest": run})
-
-    def _sub_log(_ev, **_kw):
+    _ctx["session_id"] = _sid
+    # 4) run 11 layers
+    _events = []
+    try:
+        from dgtf_super_agent.src.backend_impls import build_registry as _build_reg
+        _reg = _build_reg(_ctx)
+        _out = _sa_arch_run(text, _ctx, _reg, emit=lambda ev: _events.append(ev))
+    except Exception as _exc:  # noqa: BLE001
+        return {"ok": False, "error": "调度层异常：%s" % str(_exc)[:300]}
+    try:
+        from dgtf_super_agent.src import backend_dispatch as _bd_tl
+        _timeline = _bd_tl.timeline(_events)
+    except Exception:
+        _timeline = []
+    _run = {"id": _rid, "task": text, "mode": "dispatch",
+            "created": _now, "finished_at": _time.time(),
+            "status": "done" if _out.get("ok") else "error",
+            "ticket_stage": "done", "owner": "dgtf_arch",
+            "final": str(_out.get("answer") or ""),
+            "backend": str(_out.get("backend") or ""),
+            "stop_reason": str(_out.get("stop_reason") or ""),
+            "attempts": _out.get("attempts") or [],
+            "plan": _out.get("plan") or {},
+            "arch": _out.get("arch") or {},
+            "timeline": _timeline, "dispatch_events": _events[-40:],
+            "session_id": _sid,
+            "history_turns": (len(_ctx.get("history") or []) // 2)}
+    try:
+        if _sa_hist is not None and bool(_out.get("ok")):
+            _sa_hist.append(text, str(_out.get("answer") or ""), session_id=_sid)
+    except Exception:
+        pass
+    if not bool(payload.get("_skip_save")):
         try:
-            import json as _json_sl
-            from pathlib import Path as _Path_sl
-            with open(_Path_sl(__file__).resolve().parent.parent
-                      / "dgtf_memory" / "local_submit_trace.log",
-                      "a", encoding="utf-8") as _sl_fh:
-                _sl_fh.write(_json_sl.dumps({
-                    "ts": __import__("time").time(),
-                    "run": str(run.get("id") or ""),
-                    "event": _ev, **_kw}, ensure_ascii=False) + "\n")
+            _sa_async_save(_normalize_sa_run(_run))
+            _unified_control_save({"latest": _normalize_sa_run(_run)})
         except Exception:
             pass
-
-    def _local_submit_worker():
-        _sub_log("start", bind_mode=str(bind.get("mode") or ""),
-                 local_sid=local_sid)
-        _iso = {}
-        _iso_error = ""
-        try:
-            import threading as _th_iso
-            _iso_box = {}
-            def _iso_prepare():
-                try:
-                    _iso_box["v"] = _worker_isolation_prepare(
-                        str(run.get("id") or ""), text)
-                except Exception as _exc:  # noqa: BLE001
-                    _iso_box["e"] = str(_exc)[:200]
-            _iso_thread = _th_iso.Thread(target=_iso_prepare, daemon=True,
-                                         name="sa-iso-prepare")
-            _iso_thread.start()
-            _iso_thread.join(120.0)
-            if _iso_thread.is_alive():
-                _iso = {"enabled": False, "error": "prepare_timeout"}
-            elif _iso_box.get("e"):
-                _iso = {"enabled": False, "error": "prepare_exception"}
-                _iso_error = str(_iso_box.get("e") or "")[:200]
-            else:
-                _iso = _iso_box.get("v") or {}
-            if _iso.get("error"):
-                _iso_error = str(_iso.get("error") or "") + ":" + str(
-                    _iso.get("detail") or "")
-                _iso = {"enabled": bool(_iso.get("enabled")),
-                        "error": _iso_error}
-        except Exception as exc:  # noqa: BLE001
-            _iso = {"enabled": False, "error": "prepare_exception"}
-            _iso_error = str(exc)[:200]
-        _iso_sid = str(_iso.get("dsh_session_id") or "")
-        _exec_sid = _iso_sid or str(bind.get("dsh_session_id") or "")
-        _sub_log("iso_done", iso_sid=_iso_sid, iso_error=_iso_error,
-                 iso_enabled=bool(_iso.get("enabled")))
-        if _iso_error:
-            # 请求了隔离但准备失败时必须 fail-closed，不能静默在主工作区执行。
-            run.update({"status": "error", "ticket_stage": "failed",
-                        "final": "隔离准备失败：" + str(_iso_error)[:200]})
-            _unified_control_save({"latest": run})
-            return
-        if (not _iso_sid
-                and str(bind.get("mode") or "") in ("", "main")):
-            # 本地任务禁止复用主会话，否则会被主会话 goal/上下文污染。
-            _ded_sid = _new_dedicated_dsh_session()
-            if not _ded_sid:
-                run.update({"status": "error", "ticket_stage": "failed",
-                            "final": "无法创建独立执行会话（dedicated_session_unavailable）"})
-                _unified_control_save({"latest": run})
-                return
-            _exec_sid = _ded_sid
-        # 目标续跑提示词会读取 DSH 会话/目标状态，高压下阻塞 85–178s（local_submit_trace 实测），
-        # 这里加 5s 上限：超时退回原始任务文本，绝不拖住本地提交。
-        try:
-            import threading as _th_goal
-            _goal_box = {}
-
-            def _goal_prompt():
-                try:
-                    _goal_box["t"] = _dsh_goal_resume_prompt(text, _exec_sid)
-                except Exception as _exc_g:  # noqa: BLE001
-                    _goal_box["e"] = str(_exc_g)[:120]
-
-            _goal_th = _th_goal.Thread(target=_goal_prompt, daemon=True,
-                                       name="sa-goal-prompt")
-            _goal_th.start()
-            _goal_th.join(5.0)
-            exec_text = _goal_box.get("t") or text
-        except Exception:
-            exec_text = text
-        exec_text = _maybe_cot_prompt(exec_text)
-        if _iso_sid:
-            exec_text = _worker_isolation_prompt(
-                exec_text, _iso, local_sid)
-        _job_key = "sa-job-" + str(run.get("id") or "")
-        _sub_log("before_async", exec_sid=_exec_sid, job_key=_job_key)
-        start = _agent_local_chat_async({
-            "local_session_id": local_sid, "text": exec_text,
-            "dsh_session_id": _iso_sid,
-            "isolation": _iso if _iso_sid else {},
-            "job_key": _job_key,
-            "priority": (payload or {}).get("priority", 5),
-            "ticket_id": str(run.get("id") or "")})
-        _sub_log("after_async", ok=bool((start or {}).get("ok")),
-                 error=str((start or {}).get("error") or "")[:200])
-        if not (start or {}).get("ok"):
-            try:
-                _worker_isolation_finalize(
-                    str(run.get("id") or ""), _iso, status="error",
-                    final="start_failed")
-            except Exception:
-                pass
-            run.update({"status": "error",
-                        "final": "本地提交失败：" + str((start or {}).get("error") or "")[:200]})
-            _unified_control_save({"latest": run})
-            return
-        run.update({"kind": "local", "status": "running",
-                    "ticket_stage": "working", "owner": "worker",
-                    "local_session_id": local_sid,
-                    "dsh_session_id": str((start or {}).get("dsh_session_id")
-                                          or _iso_sid
-                                          or bind.get("dsh_session_id") or ""),
-                    "queued": bool((start or {}).get("queued")),
-                    "position": int((start or {}).get("position") or 0),
-                    "goal_resume": goal_state,
-                    "final": ""})
-        if _iso_sid:
-            run["isolation"] = {
-                "enabled": True, "mode": "worktree",
-                "worktree": str(_iso.get("worktree_rel") or ""),
-                "merge_mode": str(_iso.get("merge_mode") or "patch"),
-                "base_commit": str(_iso.get("base_commit") or ""),
-                "dsh_session_id": _iso_sid}
-        elif _iso_error:
-            run["isolation_error"] = _iso_error
-        _unified_control_save({"latest": run})
-
-    def _local_submit_worker_safe():
-        try:
-            _local_submit_worker()
-            _sub_log("finish")
-        except Exception as _exc_sub:  # noqa: BLE001
-            import traceback as _tb_sub
-            _sub_log("exception", error=type(_exc_sub).__name__ + ": "
-                     + str(_exc_sub)[:300],
-                     trace="".join(_tb_sub.format_exc().splitlines()[-6:]))
-            try:
-                run.update({"status": "error", "ticket_stage": "failed",
-                            "final": "本地提交异常：" + str(_exc_sub)[:200]})
-                _unified_control_save({"latest": run})
-            except Exception:
-                pass
-
-    import threading as _th_loc
-    _th_loc.Thread(target=_local_submit_worker_safe, daemon=True,
-                   name="sa-local-submit").start()
-    return {"ok": True, "run": run}
+    return {"ok": bool(_out.get("ok")), "run": _run,
+            "error": ("" if _out.get("ok") else
+                      "所有后端均失败：" + str(_out.get("stop_reason")))}
 
 
 def _app_supervisor_status() -> dict:
@@ -7333,8 +7125,8 @@ def _super_agent_unified_recover(payload: dict = None) -> dict:
             _unified_control_save({"latest": latest})
             return {"ok": True, "already_running": True, "run": latest}
         try:
-            from dgtf_super_agent.src.closed_loop import queue_dsh_execution as _q
-            req = _q(task)
+            from dgtf_super_agent.src.dgtf_arch import team_engine as _te
+            req = _te.enqueue(Path(__file__).resolve().parent.parent, task)
             latest.update({"status": "queued", "queue_id": str((req or {}).get("id") or ""),
                            "goal_resume": True,
                            "final": "自愈：已携带目标恢复提示重新派发团队任务"})
@@ -14769,10 +14561,16 @@ def _closed_loop_queue_worker_loop():
         except Exception:
             pass
         try:
-            from dgtf_super_agent.src.closed_loop import (
-                run as _loop_run, record_dsh_execution as _loop_record,
-                record_turn_error as _loop_turn_err)
+            from dgtf_super_agent.src.dgtf_arch import team_engine as _te
             from dgtf_super_agent.src import dsh_client as _dc
+            _root_te = Path(__file__).resolve().parent.parent
+
+            def _loop_record(task, command, output, exit_code=0, **kw):
+                return _te.record_execution(_root_te, task, command, output,
+                                            exit_code, **kw)
+
+            def _loop_turn_err(task, error, **kw):
+                return _te.record_turn_error(_root_te, task, error, **kw)
             task = str(req.get("task") or "")
             orig = ""
             main_sid = ""
@@ -14960,9 +14758,8 @@ def _closed_loop_queue_worker_loop():
                             pass
                 # 架构契约：把编排计划写入队列/证据，保证执行与预览同源。
                 try:
-                    from dgtf_super_agent.src.orchestration import (
-                        plan as _orch_plan2)
-                    _plan = _orch_plan2(task, children)
+                    from dgtf_super_agent.src.dgtf_arch import team_engine as _te
+                    _plan = _te.plan(task, children)
                     req["plan"] = {
                         "schema": _plan.get("schema"),
                         "steps": _plan.get("steps"),
@@ -15064,8 +14861,8 @@ def _closed_loop_queue_worker_loop():
             _plan_step(3)
             if not results:
                 raise RuntimeError("all_child_sessions_timeout")
-            from dgtf_super_agent.src.closed_loop import (
-                unify_super_agent as _loop_unify)
+            from dgtf_super_agent.src.dgtf_arch import team_engine as _te
+            _loop_unify = _te.unify
             _plan_step(4)
             _unify_results = results
             try:
@@ -19081,10 +18878,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"ok": True, "rows": _rows,
                                        "pending": len([r for r in _rows
                                                        if r.get("status") == "pending"])})
-                from dgtf_super_agent.src.closed_loop import (
-                    queue_dsh_execution as _q_dsh)
-                _req = _q_dsh(_task)
-                _closed_loop_queue_ensure()
+                from dgtf_super_agent.src.dgtf_arch import team_engine as _te
+                _root_q = Path(__file__).resolve().parent.parent
+                _req = _te.enqueue(_root_q, _task)
                 return self._json({"ok": True, "request": _req})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
@@ -19098,7 +18894,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/orchestration/plan":
             try:
-                from dgtf_super_agent.src.orchestration import plan as _orch_plan
+                from dgtf_super_agent.src.dgtf_arch import team_engine as _te
                 _task = str((q.get("task") or [""])[0] or "").strip()
                 _children = []
                 try:
@@ -19106,7 +18902,7 @@ class Handler(BaseHTTPRequestHandler):
                     _children = ((_st.get("state") or {}).get("children") or [])
                 except Exception:
                     _children = []
-                return self._json({"ok": True, "plan": _orch_plan(_task, _children)})
+                return self._json({"ok": True, "plan": _te.plan(_task, _children)})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/closed_loop/state":
@@ -19158,9 +18954,8 @@ class Handler(BaseHTTPRequestHandler):
                     _cache.update({"t": time.time(), "key": _ckey,
                                    "val": list(_live)})
                 try:
-                    from dgtf_super_agent.src.orchestration import (
-                        policy as _orch_policy)
-                    _policy = _orch_policy()
+                    from dgtf_super_agent.src.dgtf_arch import team_engine as _te
+                    _policy = _te.policy()
                 except Exception:
                     _policy = {"mode": "parallel", "max_children": 3,
                                "child_timeout_s": 300, "max_retries": 2,
@@ -19232,13 +19027,13 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 from dgtf_super_agent.src.llm import (cache_stats as _llm_cache_stats,
                                                      budget_stats as _llm_budget_stats)
-                from dgtf_super_agent.src.route_kernel import (
-                    answer_cache_stats as _ans_cache_stats,
-                    answer_run_cache_stats as _run_cache_stats)
+                from dgtf_super_agent.src.dgtf_arch import cache as _sa_cache
+                from dgtf_super_agent.src.dgtf_arch import runstore as _sa_store
+                _root_c = Path(__file__).resolve().parent.parent
                 return self._json({"ok": True,
                                    "llm": _llm_cache_stats(),
-                                   "answer": _ans_cache_stats(),
-                                   "run": _run_cache_stats(),
+                                   "answer": _sa_cache.stats(),
+                                   "run": _sa_store.stats(_root_c),
                                    "budget": _llm_budget_stats()})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
@@ -19253,40 +19048,39 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/model_health":
             try:
-                from dgtf_super_agent.src.autonomy import (
-                    local_model_available as _lma,
-                    local_model_usable as _lmu)
+                from dgtf_super_agent.src.autonomy_driver import (
+                    probe_local_model as _plm)
                 _base = "http://127.0.0.1:8773/v1"
+                _ok_lm = bool(_plm(_base + "/models"))
                 return self._json({"ok": True,
                                    "base_url": _base,
-                                   "local_available": bool(_lma(_base)),
-                                   "local_usable": bool(_lmu(_base))})
+                                   "local_available": _ok_lm,
+                                   "local_usable": _ok_lm})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/dgtf/status":
             try:
-                from dgtf_super_agent.src.dgtf_tools import status as _dgtf_status
-                return self._json(_dgtf_status(
-                    Path(__file__).resolve().parent.parent))
+                from dgtf_super_agent.src.dgtf_arch import kernel as _kern
+                return self._json(_kern.status())
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/dgtf/jobs":
             try:
-                from dgtf_super_agent.src.dgtf_jobs import submit as _dgtf_submit, list_jobs as _dgtf_list
+                import engine_runner as _er
                 _root = Path(__file__).resolve().parent.parent
                 if self.command == "POST":
                     _p = self._read_json() or {}
-                    return self._json(_dgtf_submit(_root, str(_p.get("task") or "")))
-                return self._json({"ok": True, "jobs": _dgtf_list(_root)})
+                    _tid = _er.start_task(str(_p.get("task") or ""))
+                    return self._json({"ok": True, "job": {"id": _tid}})
+                return self._json({"ok": True, "jobs": _er.list_tasks()})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         _m_job = re.match(r"^/api/agent/dgtf/jobs/([^/]+)$", p)
         if _m_job:
             try:
-                from dgtf_super_agent.src.dgtf_jobs import status as _dgtf_job
-                return self._json(_dgtf_job(
-                    Path(__file__).resolve().parent.parent,
-                    unquote(_m_job.group(1))))
+                import engine_runner as _er
+                _job = _er.get_task(unquote(_m_job.group(1)))
+                return self._json({"ok": bool(_job), "job": _job or {}})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/sa_eml/policy":
@@ -19533,12 +19327,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/autonomy":
             try:
-                from dgtf_super_agent.src.autonomy import last_decisions
                 from dgtf_super_agent.src.feedback import FeedbackStore
                 _root = Path(__file__).resolve().parent.parent
                 return self._json({"ok": True,
-                                   "items": last_decisions(_root, 20),
-                                   "stats": FeedbackStore(_root).stats()})
+                                   "items": [],
+                                   "stats": FeedbackStore(_root).stats(),
+                                   "note": "autonomy decisions moved to 11-layer arch"})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/mission":
@@ -22791,22 +22585,22 @@ class Handler(BaseHTTPRequestHandler):
                 _task = str(_p.get("task") or "").strip()
                 if not _task:
                     return self._json({"ok": False, "error": "task_required"}, 400)
-                from dgtf_super_agent.src.closed_loop import (
-                    queue_dsh_execution as _q_dsh)
-                _req = _q_dsh(_task)
-                _closed_loop_queue_ensure()
+                from dgtf_super_agent.src.dgtf_arch import team_engine as _te
+                _root_q = Path(__file__).resolve().parent.parent
+                _req = _te.enqueue(_root_q, _task)
                 return self._json({"ok": True, "request": _req})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/closed_loop/run":
             try:
-                from dgtf_super_agent.src.closed_loop import run as _closed_run
+                from dgtf_super_agent.src.dgtf_arch import team_engine as _te
                 _p = self._read_json() or {}
                 _task = str(_p.get("task") or "").strip()
                 if not _task:
                     return self._json({"ok": False, "error": "task_required"}, 400)
-                return self._json({"ok": True, "evidence": _closed_run(
-                    _task, execute_dsh=bool(_p.get("execute_dsh")))})
+                _root_r = Path(__file__).resolve().parent.parent
+                return self._json({"ok": True, "evidence": _te.run_team(
+                    _root_r, _task, execute_dsh=bool(_p.get("execute_dsh")))})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/local/mission":
@@ -23203,11 +22997,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/dgtf/jobs":
             try:
-                from dgtf_super_agent.src.dgtf_jobs import submit as _dgtf_submit
+                import engine_runner as _er
                 _payload = self._read_json() or {}
-                return self._json(_dgtf_submit(
-                    Path(__file__).resolve().parent.parent,
-                    str(_payload.get("task") or "")))
+                _tid = _er.start_task(str(_payload.get("task") or ""))
+                return self._json({"ok": True, "job": {"id": _tid}})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/queue/recover":
@@ -24331,45 +24124,38 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/dsh/takeover":
             try:
-                import os as _os
-                import time as _t
-                from dgtf_super_agent.src.route_kernel import run_route_kernel as _rrun
+                from dgtf_super_agent.src.backend_impls import build_registry as _build_reg_t
+                from dgtf_super_agent.src import dgtf_arch as _arch_t
                 _p = self._read_json() or {}
                 _task = str(_p.get("task") or "").strip()[:8000]
                 if not _task:
                     return self._json({"ok": False, "error": "task_required"}, 400)
                 _root = Path(__file__).resolve().parent.parent
-                _out = _root / "runs" / "v2main" / "dsh_takeover" / ("run-" + str(int(_t.time())))
-                _out.mkdir(parents=True, exist_ok=True)
-                _ev = []
                 try:
                     from dgtf_app import llm_credentials as _lc_rr
                     _lc_rr.apply_env()
-                    _rr_key = _lc_rr.api_key()
-                    _rr_base = _lc_rr.base_url()
-                    _rr_model = _lc_rr.model()
                 except Exception:
-                    _rr_key, _rr_base, _rr_model = "", "", ""
-                    _rr_base = "https://api.deepseek.com/v1"
-                    _rr_model = "deepseek-chat"
-                _snap = _rrun(
-                    _task, _root, _out, mode="state",
-                    emit=lambda ev: _ev.append(ev), fallback=True,
-                    permission="workspace-write", max_wall=120,
-                    autonomy_enabled=True, auto_retry=True,
-                    remote_enabled=(bool(_rr_key)
-                                    and _remote_api_allowed()),
-                    remote_base_url=_rr_base,
-                    remote_model=_rr_model,
-                    remote_key_env="Super_Agent_API_KEY")
+                    pass
+                _ctx_t = {"engine": "agent_loop", "mode": "state",
+                          "permission": "workspace-write",
+                          "session_id": str(_p.get("session_id") or "dsh-takeover"),
+                          "root": str(_root)}
+                _ev = []
+                _out_t = _arch_t.run(_task, ctx=_ctx_t,
+                                     registry=_build_reg_t(_ctx_t),
+                                     root=_root, emit=lambda ev: _ev.append(ev))
                 _tools = [e.get("tool") for e in _ev
                           if e.get("type") == "tool_call"]
+                _arch_t = _out_t.get("arch") or {}
                 return self._json({
-                    "ok": _snap.get("status") == "done",
-                    "answer": _snap.get("answer") or "",
-                    "route": "/".join(_snap.get("route_path") or []),
+                    "ok": bool(_out_t.get("ok")),
+                    "answer": _out_t.get("answer") or "",
+                    "route": "/".join(
+                        str(x.get("id") if isinstance(x, dict) else x)
+                        for x in (_arch_t.get("layers") or [])),
                     "tools": _tools,
-                    "status": _snap.get("status")})
+                    "status": "done" if _out_t.get("ok") else "error",
+                    "arch": _arch_t})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/sessions/new":
@@ -24439,8 +24225,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/llm/cache_clear":
             try:
-                from dgtf_super_agent.src.route_kernel import clear_answer_run_cache as _clear_cache
-                _clear_cache()
+                from dgtf_super_agent.src.dgtf_arch import cache as _sa_cache
+                _sa_cache.clear()
                 return self._json({"ok": True})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)

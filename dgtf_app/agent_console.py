@@ -282,17 +282,17 @@ def health() -> dict:
 
 def _build_team(backend: str, rounds: int, max_tokens: int = 0,
                 max_wall_seconds: float = 0.0):
+    """Dry four-layer team for App local selftests (old chain deleted)."""
     _ensure_path()
-    from dgtf_super_agent.src.team import StatefulChainTeam
+    from dgtf_super_agent.src.dgtf_arch.four_layer import (
+        StatefulChainTeam, StepResult)
+
+    class _DryExec:
+        def execute(self, step, state):
+            return StepResult(step.step_id, True, "dry:" + step.step_id)
+
     backend = (backend or "dry").strip().lower()
-    if backend == "v2":
-        from dgtf_super_agent.src.runtime_factory import build_v2_step_executor
-        adapter, _llm = build_v2_step_executor(
-            project_root=ROOT, env_root=ROOT, use_v1_prompts=False)
-        execs = {p: adapter for p in ("0", "1", "both", "all")}
-    else:
-        from dgtf_super_agent.src.runtime import DryRunExecutor
-        execs = {p: DryRunExecutor() for p in ("0", "1", "both", "all")}
+    execs = {p: _DryExec() for p in ("0", "1", "both", "all")}
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     return StatefulChainTeam(
         execs,
@@ -304,40 +304,29 @@ def _build_team(backend: str, rounds: int, max_tokens: int = 0,
 
 
 def _run_v2_subprocess(question: str, rounds: int, max_tokens: int,
-                         max_wall_seconds: float) -> dict:
-    import json
-    import subprocess
-    import sys
-    runner = ROOT / "meta_dgtf_agent" / "v2_team_runner.py"
-    if not runner.is_file():
-        raise RuntimeError("agent_v2_runner_missing")
-    cmd = [sys.executable, str(runner),
-           "--question", question,
-           "--rounds", str(max(1, min(6, int(rounds or 1)))),
-           "--max-tokens", str(max(0, int(max_tokens or 0))),
-           "--max-wall", str(max(0.0, float(max_wall_seconds or 0)))]
-    env = dict(os.environ)
-    env["PYTHONUTF8"] = "1"
-    env["PYTHONIOENCODING"] = "utf-8"
-    env["DGTF_ELICIT_INTERACTIVE"] = "1"
-    try:
-        proc = subprocess.run(cmd, cwd=str(ROOT), env=env,
-                              capture_output=True, text=True,
-                              encoding="utf-8", errors="replace",
-                              timeout=max(120.0, float(max_wall_seconds or 0) + 180.0))
-    except subprocess.TimeoutExpired as exc:
-        raise RuntimeError("agent_v2_timeout") from exc
-    out = (proc.stdout or "").strip()
-    if proc.returncode != 0 or not out:
-        tail = (proc.stderr or proc.stdout or "")[-1200:]
-        raise RuntimeError("agent_v2_failed: " + tail.replace("\n", " | "))
-    try:
-        data = json.loads(out.splitlines()[-1])
-    except Exception as exc:  # noqa: BLE001
-        raise RuntimeError("agent_v2_bad_json: " + out[-500:]) from exc
-    if not data.get("ok"):
-        raise RuntimeError("agent_v2_failed: " + str(data.get("error") or ""))
-    return data
+                       max_wall_seconds: float) -> dict:
+    """Run the 11-layer agent loop in-process for local team backend=v2."""
+    from dgtf_super_agent.src import dgtf_arch
+    from dgtf_super_agent.src.backend_impls import build_registry
+    ctx = {"engine": "agent_loop", "root": str(ROOT),
+           "session_id": "agent-console-team",
+           "max_tokens": max(0, int(max_tokens or 0)),
+           "max_wall": max(0.0, float(max_wall_seconds or 0)),
+           "rounds": max(1, min(6, int(rounds or 1)))}
+    out = dgtf_arch.run(str(question or ""), ctx=ctx,
+                        registry=build_registry(ctx), root=ROOT)
+    arch = out.get("arch") or {}
+    team = {"schema": "meta_dgtf_app.agent_console.v2_compat.v1",
+            "question": str(question or ""),
+            "total": {"status": "done" if out.get("ok") else "error",
+                      "answer": str(out.get("answer") or ""),
+                      "stop_reason": str(out.get("stop_reason") or "")},
+            "answer": str(out.get("answer") or ""),
+            "arch": arch,
+            "summary": (arch.get("output") or {}).get("verification") or {}}
+    usage = {"calls": int(((arch.get("engine") or {}).get("calls") or 0)),
+             "tokens": int(((arch.get("engine") or {}).get("tokens") or 0))}
+    return {"team": team, "usage": usage}
 
 
 def _clean_session_id(sid: str) -> str:
@@ -1333,114 +1322,19 @@ def _is_workspace_task(task: str) -> bool:
 
 
 def _v2main_workspace_context(task: str) -> str:
-    """Small read-only workspace context so V2 LLM answers are grounded."""
-    q = str(task or "")
-    if not any(k in q for k in (
-            "项目", "工作区", "README", "代码", "架构", "目录", "文件",
-            "分析", "总结", "仓库", "模块", "实现", "入口")):
-        return ""
-    root = ROOT
-    parts = []
-    try:
-        top = sorted([p.name + ("/" if p.is_dir() else "")
-                      for p in root.iterdir()
-                      if not p.name.startswith(".") and p.name not in (
-                          "archive", "outputs", "runs", "dgtf_memory")])[:60]
-        if top:
-            parts.append("工作区顶层：" + "、".join(top))
-    except Exception:
-        pass
-    try:
-        readme = (root / "README.md")
-        if readme.is_file():
-            txt = readme.read_text(encoding="utf-8", errors="replace")
-            parts.append("README 摘录：\n" + txt[:5000])
-    except Exception:
-        pass
-    try:
-        layout = (root / "PROJECT_LAYOUT.md")
-        if layout.is_file():
-            txt = layout.read_text(encoding="utf-8", errors="replace")
-            parts.append("项目布局摘录：\n" + txt[:2200])
-    except Exception:
-        pass
-    return "\n\n".join(parts)[:9000]
+    from dgtf_super_agent.src.dgtf_arch import retrieval
+    return retrieval.workspace_context(task, ROOT)
 
 
 def _v2main_answer_grounded(answer: str) -> bool:
-    text = str(answer or "")
-    if not text.strip():
-        return False
-    return any(k in text for k in (
-        "Meta-DGTF", "DGTF", "Super Agent", "README", "dgtf_app",
-        "引擎", "V2.4", "工作台", "推理"))
-
-
-def _v2main_evidence_answer(task: str, context: str) -> str:
-    try:
-        from dgtf_app import llm_credentials as _lc_ev
-        _lc_ev.apply_env()
-        from dgtf_super_agent.src.llm import OpenAICompatibleClient as _LLM_EV
-        _client = _LLM_EV(base_url=_lc_ev.base_url(),
-                          model=_lc_ev.model(), timeout=60.0)
-        system = (
-            "你是 Super Agent 的证据型回答器。只依据用户提供的工作区证据作答，"
-            "不要声称未读取，不要编造。回答要先给结论，再列 2-4 条带文件出处的依据。")
-        user = ("【工作区证据】\n" + str(context or "")[:8000] +
-                "\n\n【用户问题】\n" + str(task or ""))
-        return str(_client.complete(system, user) or "").strip()
-    except Exception:
-        return ""
-
-
-def _v2main_llm_target(task: str = "") -> tuple[str, str, str]:
-    import os as _os
-    base = _os.getenv("DGTF_V2MAIN_LLM_BASE_URL") or ""
-    model = _os.getenv("DGTF_V2MAIN_LLM_MODEL") or ""
-    if base and model:
-        return base, model, "env"
-    try:
-        from dgtf_app import llm_credentials as _lc
-        _lc.apply_env()
-        _key = _lc.api_key()
-        _base = _lc.base_url()
-        _model = _lc.model()
-    except Exception:
-        _key, _base, _model = "", "", ""
-    _remote = bool(_key) and bool(_remote_allowed()) and bool(
-        load_config().get("remote_api_enabled"))
-    prefer_local = str(_os.getenv("DGTF_V2MAIN_LOCAL_FIRST", "1")) != "0"
-    if prefer_local and _local_llm_available() and not _needs_remote_llm(task):
-        return "http://127.0.0.1:8773/v1", "local", "local_simple"
-    if prefer_local and _local_llm_available() and _needs_remote_llm(task):
-        if _remote:
-            return _base, _model, "super_agent_remote"
-        return "http://127.0.0.1:8773/v1", "local", "local_complex"
-    if _remote:
-        return _base, _model, "super_agent_remote"
-    base = _os.getenv("DGTF_BASE_URL") or "https://api.deepseek.com/v1"
-    model = _model if _key else "local"
-    return base, model, "super_agent_remote" if _key else "fallback"
-
-
-def _v2main_local_retry(task: str):
-    if not _local_llm_available():
-        return None
-    try:
-        from dgtf_super_agent.src.llm import OpenAICompatibleClient as _LLM
-        from dgtf_super_agent.src.v2_chain_runner import run_auto_chain
-        snap, path = run_auto_chain(task, ROOT, ROOT / "runs" / "v2main",
-                                    llm=_LLM(base_url="http://127.0.0.1:8773/v1",
-                                             model="local", timeout=30.0))
-        return snap, path, "local_fallback"
-    except Exception:
-        return None
+    from dgtf_super_agent.src.dgtf_arch import retrieval
+    return retrieval.answer_grounded(answer)
 
 
 def _local_result_weak(snap: dict) -> bool:
     if not isinstance(snap, dict):
         return True
-    if snap.get("status") != "done":
+    if str(snap.get("status") or "") != "done":
         return True
     review = snap.get("review") or {}
     if isinstance(review, dict) and review.get("negative"):
@@ -1448,555 +1342,93 @@ def _local_result_weak(snap: dict) -> bool:
     return len(str(snap.get("answer") or "").strip()) < 20
 
 
-def _v2main_quality(snap: dict) -> int:
-    if not isinstance(snap, dict):
-        return 0
-    lanes = snap.get("lanes") or []
-    if lanes and str((lanes[0] or {}).get("lane") or "") in ("deterministic", "workspace_auto"):
-        return 100
-    score = 0
-    if snap.get("status") == "done":
-        score += 50
-    answer = str(snap.get("answer") or "").strip()
-    score += min(25, len(answer) // 40)
-    review = snap.get("review") or {}
-    if isinstance(review, dict) and not review.get("negative"):
-        score += 15
-    if len(snap.get("lanes") or []) >= 4:
-        score += 10
-    if not (snap.get("errors") or []):
-        score += 5
-    return min(100, score)
-
-
-def _quality_threshold() -> int:
-    import os as _os
-    raw = _os.getenv("DGTF_V2MAIN_QUALITY_THRESHOLD")
-    if raw:
-        try:
-            return max(0, min(100, int(raw)))
-        except Exception:
-            pass
-    try:
-        return max(0, min(100, int(load_config().get("quality_threshold") or 50)))
-    except Exception:
-        return 50
-
-
-def _v2main_remote_retry(task: str):
-    import os as _os
-    if not bool(load_config().get("remote_api_enabled")) or not _remote_allowed():
-        return None
-    try:
-        from dgtf_app import llm_credentials as _lc
-        _lc.apply_env()
-        _key = _lc.api_key()
-        _base = _lc.base_url()
-        _model = _lc.model()
-    except Exception:
-        _key, _base, _model = "", "", ""
-    if not _key:
-        return None
-    try:
-        from dgtf_super_agent.src.llm import OpenAICompatibleClient as _LLM
-        from dgtf_super_agent.src.v2_chain_runner import run_auto_chain
-        snap, path = run_auto_chain(task, ROOT, ROOT / "runs" / "v2main",
-                                    llm=_LLM(base_url=_base, model=_model,
-                                             timeout=60.0),
-                                    budget_tokens=int(_os.getenv("DGTF_V2MAIN_BUDGET_TOKENS", "20000") or 0))
-        return snap, path, "super_agent_quality"
-    except Exception:
-        return None
-
-
 def v2main_run(task: str, mode: str = "auto") -> dict:
-    """Run the standalone Super Agent V2 main chain on the workspace.
-
-    Uses only dgtf_super_agent.src (A). No DGTF-V2 production engine imports.
-    """
-    q = str(task or "").strip()
-    if not q:
-        return {"ok": False, "error": "task_required"}
+    """Compatibility facade over the 11-layer pipeline (old chain removed)."""
+    from dgtf_super_agent.src import dgtf_arch
+    from dgtf_super_agent.src.backend_impls import build_registry
+    task = str(task or "").strip()
+    ctx = {"engine": "auto", "mode": str(mode or "auto"),
+           "root": str(ROOT), "session_id": "v2main-compat"}
     try:
-        import sys
-        if str(ROOT) not in sys.path:
-            sys.path.insert(0, str(ROOT))
-        _load_v2main_env()
-        mm = str(mode or "auto")
-        _det = _deterministic_answer(q) if mm in ("auto", "llm") else ""
-        if _det:
-            import json as _json
-            import time as _time
-            import uuid as _uuid
-            rid = "det-" + _uuid.uuid4().hex[:10]
-            snap = {"schema": "meta_dgtf.super_agent.v2_mainchain.v1",
-                    "run_id": rid, "task": q, "status": "done",
-                    "lanes": [{"lane": "deterministic", "status": "done",
-                               "chars": len(_det), "output": _det}],
-                    "answer": _det, "review": {"negative": False,
-                                              "text": "确定性任务，零模型"},
-                    "errors": [], "cached": False,
-                    "cost": {"calls": 0, "hits": 0, "estimated_tokens": 0,
-                             "estimated_saved_tokens": 0}}
-            path = ROOT / "runs" / "v2main" / (rid + ".json")
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(_json.dumps(snap, ensure_ascii=False, indent=1),
-                            encoding="utf-8")
-            _llm_source = "deterministic"
-        elif mm == "auto" and _is_workspace_task(q):
-            from dgtf_super_agent.src.v2_chain_runner import run_workspace_chain
-            snap, path = run_workspace_chain(q, ROOT, ROOT / "runs" / "v2main")
-            _llm_source = "workspace_auto"
-        elif mm == "auto":
-            import os as _os
-            from dgtf_super_agent.src.llm import OpenAICompatibleClient as _LLM
-            from dgtf_super_agent.src.v2_chain_runner import run_auto_chain
-            _base, _model, _llm_source = _v2main_llm_target(q)
-            _ctx = _v2main_workspace_context(q)
-            _llm_task = (("【系统已读取的工作区证据，请直接作为事实引用，"
-                          "不要声称尚未读取】\n" + _ctx +
-                          "\n\n【用户任务】\n" + q) if _ctx else q)
-            _budget = int(_os.getenv("DGTF_V2MAIN_BUDGET_TOKENS", "20000") or 0)
-            _timeout = 30.0 if "127.0.0.1" in _base or "localhost" in _base else 60.0
-            snap, path = run_auto_chain(_llm_task, ROOT, ROOT / "runs" / "v2main",
-                                        llm=_LLM(base_url=_base, model=_model,
-                                                 timeout=_timeout),
-                                        budget_tokens=_budget)
-            snap["workspace_context"] = bool(_ctx)
-            if _llm_source in ("super_agent_remote", "deepseek_complex") and (snap.get("status") != "done"
-                                                       or snap.get("mode") == "workspace"):
-                _retry = _v2main_local_retry(q)
-                if _retry and _retry[0].get("status") == "done":
-                    snap, path, _llm_source = _retry
-        elif mm == "llm":
-            import os as _os
-            from dgtf_super_agent.src.llm import OpenAICompatibleClient
-            from dgtf_super_agent.src.v2_chain_runner import run_llm_chain
-            _base, _model, _llm_source = _v2main_llm_target(q)
-            _ctx = _v2main_workspace_context(q)
-            _llm_task = (("【系统已读取的工作区证据，请直接作为事实引用，"
-                          "不要声称尚未读取】\n" + _ctx +
-                          "\n\n【用户任务】\n" + q) if _ctx else q)
-            _timeout = 30.0 if "127.0.0.1" in _base or "localhost" in _base else 60.0
-            _llm = OpenAICompatibleClient(base_url=_base, model=_model,
-                                          timeout=_timeout)
-            _budget = int(_os.getenv("DGTF_V2MAIN_BUDGET_TOKENS", "20000") or 0)
-            try:
-                snap, path = run_llm_chain(_llm_task, ROOT, ROOT / "runs" / "v2main",
-                                           llm=_llm, max_tool_steps=2,
-                                           budget_tokens=_budget)
-                snap["workspace_context"] = bool(_ctx)
-            except Exception:
-                _retry = _v2main_local_retry(q)
-                if not _retry:
-                    raise
-                snap, path, _llm_source = _retry
-            if _llm_source not in ("local_simple", "local_complex", "local_fallback") and snap.get("status") != "done":
-                _retry = _v2main_local_retry(q)
-                if _retry and _retry[0].get("status") == "done":
-                    snap, path, _llm_source = _retry
-        else:
-            from dgtf_super_agent.src.v2_chain_runner import run_workspace_chain
-            snap, path = run_workspace_chain(q, ROOT, ROOT / "runs" / "v2main")
-        try:
-            _ctx_used = str(locals().get("_ctx") or "")
-            if (_ctx_used and mm in ("auto", "llm")
-                    and str(snap.get("answer") or "").strip()
-                    and not _v2main_answer_grounded(snap.get("answer") or "")):
-                from dgtf_super_agent.src.v2_chain_runner import (
-                    run_workspace_chain as _ws_chain)
-                _ws_snap, _ws_path = _ws_chain(q, ROOT, ROOT / "runs" / "v2main")
-                if _ws_snap.get("answer"):
-                    _ev_answer = _v2main_evidence_answer(q, _ctx_used)
-                    snap = _ws_snap
-                    path = _ws_path
-                    if _ev_answer:
-                        snap["answer"] = _ev_answer
-                        _llm_source = "workspace_evidence"
-                        snap["fallback_reason"] = "workspace_evidence"
-                    else:
-                        _llm_source = "workspace_grounded"
-                        snap["fallback_reason"] = "workspace_grounded"
-                    snap["workspace_context"] = True
-        except Exception:
-            pass
-        if str(locals().get("_llm_source", "")).startswith("local") and _local_result_weak(snap):
-            _retry = _v2main_local_retry(q)
-            if _retry and _retry[0].get("status") == "done":
-                snap, path, _llm_source = _retry
-                _llm_source = "local_retry"
-        if (str(locals().get("_llm_source", "")).startswith("local")
-                and _v2main_quality(snap) < _quality_threshold()):
-            _remote = _v2main_remote_retry(q)
-            if _remote and _v2main_quality(_remote[0]) > _v2main_quality(snap):
-                snap, path, _llm_source = _remote
-        try:
-            import json as _json
-            import time as _time
-            ledger = ROOT / "runs" / "v2main" / "cost_ledger.jsonl"
-            ledger.parent.mkdir(parents=True, exist_ok=True)
-            rec = {"ts": _time.time(), "run_id": snap.get("run_id"),
-                   "source": locals().get("_llm_source", "workspace"),
-                   "cached": bool(snap.get("cached")),
-                "quality": _v2main_quality(snap),
-                   "cost": snap.get("cost") or {}}
-            with ledger.open("a", encoding="utf-8") as f:
-                f.write(_json.dumps(rec, ensure_ascii=False) + "\n")
-        except Exception:
-            pass
-        errs = snap.get("errors") or []
-        err_text = "; ".join(str(x.get("error") or "") for x in errs if x.get("error"))
-        return {"ok": snap.get("status") == "done",
-                "run_id": snap.get("run_id"),
-                "status": snap.get("status"),
-                "lanes": [x.get("lane") for x in (snap.get("lanes") or [])],
-                "answer": str(snap.get("answer") or "")[:4000],
-                "review": snap.get("review") or {},
-                "errors": errs,
-                "error": err_text,
-                "saved": str(path),
-                "llm_source": locals().get("_llm_source", ""),
-                "cached": bool(snap.get("cached")),
-                "quality": _v2main_quality(snap),
-                "schema": snap.get("schema"),
-                "mode": snap.get("mode") or mm,
-                "fallback_reason": snap.get("fallback_reason") or "",
-                "workspace_context": bool(locals().get("_ctx"))}
+        out = dgtf_arch.run(task, ctx=ctx,
+                            registry=build_registry(ctx), root=ROOT)
     except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        return {"ok": False, "task": task, "mode": str(mode or "auto"),
+                "status": "error", "answer": "", "error": str(exc)[:300],
+                "schema": "meta_dgtf_app.v2main_compat.v1"}
+    arch = out.get("arch") or {}
+    lanes = [{"lane": x.get("id"), "status": x.get("status")}
+             for x in (arch.get("layers") or []) if isinstance(x, dict)]
+    return {"ok": bool(out.get("ok")), "task": task,
+            "mode": str(mode or "auto"),
+            "status": "done" if out.get("ok") else "error",
+            "answer": str(out.get("answer") or ""),
+            "run_id": str(out.get("run_id") or ""),
+            "schema": "meta_dgtf_app.v2main_compat.v1",
+            "lanes": lanes, "arch": arch,
+            "review": (arch.get("review") or {}),
+            "stop_reason": str(out.get("stop_reason") or "")}
 
 
 def v2main_history(limit: int = 30) -> dict:
-    """List standalone V2 main-chain run snapshots (no DGTF engine)."""
-    import json
-    rows = []
-    try:
-        root = ROOT / "runs" / "v2main"
-        files = sorted(root.glob("*.json"), key=lambda x: x.stat().st_mtime,
-                       reverse=True) if root.is_dir() else []
-        for f in files[:max(1, int(limit))]:
-            try:
-                d = json.loads(f.read_text(encoding="utf-8"))
-                rows.append({
-                    "run_id": d.get("run_id") or f.stem,
-                    "status": d.get("status") or "",
-                    "lanes": [x.get("lane") for x in (d.get("lanes") or [])],
-                    "answer_chars": len(str(d.get("answer") or "")),
-                    "mode": d.get("mode") or "",
-                    "fallback_reason": d.get("fallback_reason") or "",
-                    "review_repairs": int((d.get("review") or {}).get("review_repairs") or 0),
-                    "ts": f.stat().st_mtime})
-            except Exception:
-                continue
-    except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
-    return {"ok": True, "rows": rows}
+    from dgtf_super_agent.src.dgtf_arch import runstore
+    rows = runstore.list_runs(ROOT, limit=max(1, int(limit or 30)))
+    return {"ok": True, "runs": rows, "items": rows}
 
 
 def v2main_llm_status() -> dict:
-    """Report whether the standalone V2 chain can use a real LLM."""
-    import sys
-    _load_v2main_env()
-    if str(ROOT) not in sys.path:
-        sys.path.insert(0, str(ROOT))
     try:
         from dgtf_app import llm_credentials as _lc
         _lc.apply_env()
-        key = _lc.api_key()
-        key_source = _lc.key_source()
-        base = _lc.base_url()
-        model = _lc.model()
-    except Exception:
-        key, key_source, base, model = "", "", "", ""
-    local = ""
-    try:
-        import urllib.request as _u
-        with _u.urlopen("http://127.0.0.1:8773/v1/models", timeout=3) as _r:
-            local = "http://127.0.0.1:8773/v1" if _r.status == 200 else ""
-    except Exception:
-        local = ""
-    configured = bool(key) or bool(local)
-    return {"ok": True, "configured": configured,
-            "api_key_env": key_source or "Super_Agent_API_KEY",
-            "credential_policy": "super_agent_key_only",
-            "base_url": (base if key else (local or base)),
-            "model": (model if key else ("local" if local else model)),
-            "local_endpoint": local,
-            "remote_api_enabled": bool(load_config().get("remote_api_enabled")),
-            "hint": ("" if configured else
-                     "设置 Super_Agent_API_KEY 或启动 127.0.0.1:8773 本地模型")}
+        return {"ok": True, "base_url": _lc.base_url(), "model": _lc.model(),
+                "has_key": bool(_lc.api_key())}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:200]}
 
 
 def v2main_export(limit: int = 20) -> dict:
-    import json as _json
-    import time as _time
-    root = ROOT / "runs" / "v2main"
-    files = sorted(root.glob("*.json"), key=lambda x: x.stat().st_mtime,
-                   reverse=True)[:max(1, min(100, int(limit or 20)))] if root.is_dir() else []
-    runs = []
-    for f in files:
-        try:
-            runs.append(_json.loads(f.read_text(encoding="utf-8")))
-        except Exception:
-            continue
-    return {"ok": True, "generated_at": _time.strftime("%Y-%m-%dT%H:%M:%S%z"),
-            "runs": runs, "cost": v2main_cost()}
+    from dgtf_super_agent.src.dgtf_arch import runstore
+    rows = runstore.list_runs(ROOT, limit=max(1, int(limit or 20)))
+    return {"ok": True, "runs": rows, "cost": v2main_cost()}
 
 
 def v2main_cost_report() -> dict:
-    import json as _json
-    import time as _time
     d = v2main_cost()
-    d["report"] = True
-    d["generated_at"] = _time.strftime("%Y-%m-%dT%H:%M:%S%z")
-    d["app_version"] = VERSION if "VERSION" in globals() else ""
-    report_dir = ROOT / "runs" / "v2main" / "cost_reports"
-    report_dir.mkdir(parents=True, exist_ok=True)
-    files = sorted(report_dir.glob("*.json"), key=lambda x: x.stat().st_mtime)
-    previous = {}
+    out = ROOT / "runs" / "v2main" / "cost_reports"
     try:
-        previous = _json.loads(files[-1].read_text(encoding="utf-8")) if files else {}
-    except Exception:
-        previous = {}
-    keys = ("calls", "hits", "estimated_saved_tokens", "cache_entries",
-            "run_cache_entries", "remote_runs_24h", "remote_tokens_24h")
-    d["previous"] = {k: previous.get(k) for k in keys if k in previous}
-    d["delta"] = {k: int(d.get(k) or 0) - int(previous.get(k) or 0) for k in keys}
-    path = report_dir / (_time.strftime("%Y%m%d_%H%M%S") + ".json")
-    try:
-        path.write_text(_json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
-        d["saved_report"] = str(path)
-    except Exception:
-        pass
-    return d
+        out.mkdir(parents=True, exist_ok=True)
+        p = out / "latest.json"
+        p.write_text(__import__("json").dumps(d, ensure_ascii=False, indent=1),
+                     encoding="utf-8")
+        return {"ok": True, "path": str(p), "report": d}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:200], "report": d}
 
 
 def v2main_health() -> dict:
-    """Health for the standalone V2 main chain."""
-    s = v2main_stats()
-    if not s.get("ok"):
-        return s
-    total = int(s.get("total") or 0)
-    done = int(s.get("done") or 0)
-    errors = int(s.get("error") or 0)
-    avg = float(s.get("avg_chars") or 0)
-    done_rate = done / max(1, total)
-    score = int(round(done_rate * 70 + min(1.0, avg / 500.0) * 30))
-    alerts = []
-    if errors:
-        alerts.append("runs_error")
-    if total and done_rate < 0.8:
-        alerts.append("done_rate_low")
-    if total and avg < 40:
-        alerts.append("avg_answer_short")
-    grade = "good" if score >= 85 else ("warn" if score >= 60 else "bad")
-    return {"ok": True, "score": score, "grade": grade, "alerts": alerts,
-            "done_rate": round(done_rate, 3), "avg_chars": avg,
-            "total": total, "done": done, "error": errors}
-
-
-def _log_cost_alerts(alerts) -> int:
-    import json as _json
-    import time as _time
-    items = [str(x) for x in (alerts or []) if str(x)]
-    if not items:
-        return 0
-    path = ROOT / "runs" / "v2main" / "cost_alerts.jsonl"
-    key = ",".join(sorted(items))
-    try:
-        last = ""
-        if path.is_file():
-            lines = path.read_text(encoding="utf-8").splitlines()
-            if lines:
-                last = ",".join(sorted(_json.loads(lines[-1]).get("alerts") or []))
-        if key != last:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            with path.open("a", encoding="utf-8") as f:
-                f.write(_json.dumps({"ts": _time.time(), "alerts": items},
-                                    ensure_ascii=False) + "\n")
-    except Exception:
-        pass
-    try:
-        return sum(1 for _ in path.open(encoding="utf-8"))
-    except Exception:
-        return 0
-
-
-def _quality_from_record(rec: dict) -> int:
-    try:
-        q = int(rec.get("quality") or 0)
-    except Exception:
-        q = 0
-    if q > 0:
-        return q
-    rid = str(rec.get("run_id") or "")
-    if not rid:
-        return 0
-    path = ROOT / "runs" / "v2main" / (rid + ".json")
-    try:
-        snap = json.loads(path.read_text(encoding="utf-8"))
-        return _v2main_quality(snap)
-    except Exception:
-        return 0
+    from dgtf_super_agent.src.dgtf_arch import runstore
+    return {"ok": True, "store": runstore.health(ROOT),
+            "stats": runstore.stats(ROOT)}
 
 
 def v2main_cost() -> dict:
-    """Estimate API cost savings from the persistent LLM cache."""
-    import json
-    cache = ROOT / "runs" / "v2main" / "cache" / "llm_cache.json"
-    entries = {}
-    try:
-        entries = json.loads(cache.read_text(encoding="utf-8")) if cache.is_file() else {}
-    except Exception:
-        entries = {}
-    calls = hits = saved = 0
-    run_dir = ROOT / "runs" / "v2main"
-    for f in (sorted(run_dir.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True)[:200]
-              if run_dir.is_dir() else []):
-        try:
-            snap = json.loads(f.read_text(encoding="utf-8"))
-            c = snap.get("cost") or {}
-            calls += int(c.get("calls") or 0)
-            hits += int(c.get("hits") or 0)
-            saved += int(c.get("estimated_saved_tokens") or 0)
-        except Exception:
-            continue
-    total = calls + hits
-    ledger = ROOT / "runs" / "v2main" / "cost_ledger.jsonl"
-    by_source = {}
-    recent = []
-    qualities = []
-    quality_recent = []
-    cached_runs = 0
-    try:
-        for line in (ledger.read_text(encoding="utf-8").splitlines() if ledger.is_file() else []):
-            try:
-                rec = json.loads(line)
-            except Exception:
-                continue
-            src = str(rec.get("source") or "unknown")
-            c = rec.get("cost") or {}
-            slot = by_source.setdefault(src, {"runs": 0, "calls": 0, "hits": 0,
-                                              "saved_tokens": 0})
-            slot["runs"] += 1
-            if rec.get("cached"):
-                slot["cached"] = int(slot.get("cached") or 0) + 1
-                cached_runs += 1
-            slot["calls"] += int(c.get("calls") or 0)
-            slot["hits"] += int(c.get("hits") or 0)
-            slot["saved_tokens"] += int(c.get("estimated_saved_tokens") or 0)
-            recent.append({"source": src, "cached": bool(rec.get("cached")),
-                           "saved_tokens": int(c.get("estimated_saved_tokens") or 0)})
-            _q = _quality_from_record(rec)
-            qualities.append(_q)
-            quality_recent.append(_q)
-    except Exception:
-        pass
-    last_alert = {}
-    try:
-        alert_path = ROOT / "runs" / "v2main" / "cost_alerts.jsonl"
-        if alert_path.is_file():
-            lines = alert_path.read_text(encoding="utf-8").splitlines()
-            if lines:
-                last_alert = json.loads(lines[-1])
-    except Exception:
-        last_alert = {}
-    run_cache = ROOT / "runs" / "v2main" / "cache" / "run_results.json"
-    run_entries = {}
-    try:
-        run_entries = json.loads(run_cache.read_text(encoding="utf-8")) if run_cache.is_file() else {}
-    except Exception:
-        run_entries = {}
-    result = {"ok": True, "cache_entries": len(entries),
-            "cache_bytes": cache.stat().st_size if cache.is_file() else 0,
-            "run_cache_entries": len(run_entries),
-            "run_cache_bytes": run_cache.stat().st_size if run_cache.is_file() else 0,
-            "calls": calls, "hits": hits,
-            "hit_rate": round(hits / total, 4) if total else 0.0,
-            "estimated_saved_tokens": saved,
-            "local_available": _local_llm_available(),
-            "local_first": str(__import__("os").getenv("DGTF_V2MAIN_LOCAL_FIRST", "1")) != "0",
-            "remote_runs_1h": _remote_runs_1h(),
-            "remote_hourly_cap": _remote_hourly_cap(),
-            "remote_runs_24h": _remote_runs_24h(),
-            "remote_daily_cap": _remote_daily_cap(),
-            "remote_tokens_24h": _remote_tokens_24h(),
-            "remote_token_budget": _remote_token_budget(),
-            "remote_api_enabled": bool(load_config().get("remote_api_enabled")),
-            "remote_remaining": max(0, _remote_daily_cap() - _remote_runs_24h()) if _remote_daily_cap() else -1,
-            "avg_quality": round(sum(qualities) / len(qualities), 1) if qualities else 0.0,
-            "quality_recent": quality_recent[-10:],
-            "quality_distribution": {"low": sum(1 for q in qualities if q < 60),
-                                     "mid": sum(1 for q in qualities if 60 <= q < 80),
-                                     "high": sum(1 for q in qualities if q >= 80)},
-            "cached_runs": cached_runs,
-            "zero_model_runs": (int((by_source.get("workspace_auto") or {}).get("runs") or 0)
-                                + int((by_source.get("deterministic") or {}).get("runs") or 0)),
-            "zero_model_rate": round(((int((by_source.get("workspace_auto") or {}).get("runs") or 0)
-                                      + int((by_source.get("deterministic") or {}).get("runs") or 0))
-                                      / max(1, sum(int(v.get("runs") or 0) for v in by_source.values()))), 4),
-            "fallback_count": int((by_source.get("local_fallback") or {}).get("runs") or 0),
-            "retry_count": int((by_source.get("local_retry") or {}).get("runs") or 0),
-            "quality_threshold": _quality_threshold(),
-            "by_source": by_source,
-            "recent": recent[-10:],
-            "alerts": (["remote_disabled"] if not bool(load_config().get("remote_api_enabled")) else []) +
-                      (["remote_hourly_near_cap"] if _remote_hourly_cap() and _remote_runs_1h() >= max(1, _remote_hourly_cap() - 1) else []) +
-                      (["remote_daily_near_cap"] if _remote_daily_cap() and _remote_runs_24h() >= max(1, _remote_daily_cap() - 2) else []) +
-                      (["remote_token_near_budget"] if _remote_token_budget() and _remote_tokens_24h() >= int(_remote_token_budget() * 0.8) else []),
-            "cache_path": str(cache)}
-    result["alert_log_count"] = _log_cost_alerts(result.get("alerts") or [])
-    return result
+    from dgtf_super_agent.src.dgtf_arch import runstore
+    s = runstore.stats(ROOT)
+    return {"ok": True, "runs": s.get("total", 0),
+            "legacy": s.get("legacy", 0), "chars": s.get("avg_chars", 0),
+            "note": "cost ledger moved to runstore"}
 
 
 def v2main_stats() -> dict:
-    """Aggregate standalone V2 main-chain runs."""
-    import json
-    rows = []
-    try:
-        root = ROOT / "runs" / "v2main"
-        files = list(root.glob("*.json")) if root.is_dir() else []
-        for f in files:
-            try:
-                d = json.loads(f.read_text(encoding="utf-8"))
-            except Exception:
-                continue
-            rows.append({"status": d.get("status") or "",
-                         "mode": d.get("mode") or "",
-                         "chars": len(str(d.get("answer") or "")),
-                         "repairs": int((d.get("review") or {}).get("review_repairs") or 0),
-                         "fallback": d.get("fallback_reason") or ""})
-    except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
-    modes = {}
-    for r in rows:
-        modes[r["mode"] or "unknown"] = modes.get(r["mode"] or "unknown", 0) + 1
-    return {"ok": True, "total": len(rows),
-            "done": sum(1 for r in rows if r["status"] == "done"),
-            "error": sum(1 for r in rows if r["status"] == "error"),
-            "avg_chars": round(sum(r["chars"] for r in rows) / max(1, len(rows)), 1),
-            "review_repairs": sum(r["repairs"] for r in rows),
-            "modes": modes,
-            "fallbacks": sum(1 for r in rows if r["fallback"])}
+    from dgtf_super_agent.src.dgtf_arch import runstore
+    return {"ok": True, **runstore.stats(ROOT)}
 
 
 def v2main_detail(run_id: str) -> dict:
-    """Read one standalone V2 main-chain snapshot."""
-    import json
-    import re
-    rid = str(run_id or "").strip()
-    if not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", rid):
-        return {"ok": False, "error": "invalid_run_id"}
-    p = ROOT / "runs" / "v2main" / (rid + ".json")
-    if not p.is_file():
-        return {"ok": False, "error": "not_found"}
-    try:
-        snap = json.loads(p.read_text(encoding="utf-8"))
-        return {"ok": True, "run_id": rid, "snapshot": snap,
-                "answer_chars": len(str(snap.get("answer") or "")),
-                "trace": len(snap.get("trace") or [])}
-    except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+    from dgtf_super_agent.src.dgtf_arch import runstore
+    out = runstore.detail(ROOT, str(run_id or ""))
+    return {"ok": bool(out.get("ok")), "run": out.get("run") or {},
+            "error": out.get("error") or ""}
 
 
 def capabilities() -> dict:

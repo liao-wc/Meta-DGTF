@@ -1,7 +1,7 @@
 # 旧链收编矩阵与删除清单（M0/M1 前置）
 
 - 日期：2026-11-17
-- 基线：App 2.13.0 / SA V0.12.0 / 引擎 V2.4.1
+- M0 基线：App 2.13.0 / SA V0.12.0 / 引擎 V2.4.1；M2 完成：App 2.14.0 / SA V0.13.0
 - 目标：先把旧链里真正可复用的经验搬进 11 层，再在 M2 单提交删除旧执行链。
 - 原则：只删“输入执行链”，保留 mission/task_queue/proposals/guard/自学习/EML 等控制面；纯对话 golden 是硬门。
 
@@ -88,7 +88,15 @@ sandbox.py               guards.py             memory.py
 
 M1 不删旧模块、不把新模块放进默认路径；旧链仍存在，纯对话 golden 不变。
 
-## 六、非目标
+## 六、M2 删除结果（2026-11-17）
+
+- 已删除 36 个旧输入执行链模块（清单见第二节），8 个旧测试与 `dgtf_super_agent/sim`。
+- App 删除 `_super_agent_unified_run_impl` 旧链分支、`mode=v2/team/local` 分支、`agent_console` 旧 v2main 主链实现。
+- 统一入口永远走 `dgtf_arch.run`；旧 V2/全链/闭环/引擎/缓存端点保留 URL，内部换新。
+- 验证：纯对话 golden 32/32 逐字 PASS；SA 单测 233/233；fast_gate 35/35；App 自测 495/0；E2E `sa-62884284fe` PASS。
+- 回滚点：tag `pre-old-chain-delete`。
+
+## 七、非目标
 
 - 不删除 mission/task_queue/proposals/guard/自学习/EML 控制面。
 - 不删除 App 本地 chat 交互外壳；只替换执行链。
