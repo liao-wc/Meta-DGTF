@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.341"
+APP_VERSION = "2.11.342"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -22281,7 +22281,14 @@ class Handler(BaseHTTPRequestHandler):
                         if _k in _payload_ur:
                             _d_ctx[_k] = _payload_ur.get(_k)
                     # ★ 多轮上下文：默认 current 会话；payload.session_id 可隔离。
-                    _d_sid = str(_payload_ur.get("session_id") or "current")
+                    # ★ 2026-11-17：前端传的是 `local_session_id`，这里原来只读
+                    #   `session_id` ⇒ 永远落到占位符 "current"，导致每个 run 文件
+                    #   都无法关联到真实会话（会话库就查不出"哪个 run 属于我"）。
+                    #   三个键名都接受，最后才用 "current" 兜底。
+                    _d_sid = str(_payload_ur.get("session_id")
+                                 or _payload_ur.get("local_session_id")
+                                 or _payload_ur.get("sessionId")
+                                 or "current")
                     try:
                         from dgtf_super_agent.src import history as _sa_hist
                     except Exception:

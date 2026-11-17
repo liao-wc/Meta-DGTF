@@ -620,8 +620,12 @@ def list_sessions(limit: int = 20) -> list:
     try:
         conn = _session_db()
         for sid, updated_at, n, raw in conn.execute(
-                "SELECT sid, updated_at, n, history FROM sessions "
-                "WHERE n > 0 ORDER BY updated_at DESC LIMIT ?",
+                # ★ 与 list_sessions_paged 对齐：置顶优先，再按更新时间倒序。
+                #   原来只按时间排，导致「载入历史会话」里置顶项不在最前。
+                "SELECT s.sid, s.updated_at, s.n, s.history FROM sessions s "
+                "LEFT JOIN session_meta m ON s.sid = m.sid "
+                "WHERE s.n > 0 ORDER BY COALESCE(m.pinned,0) DESC, "
+                "s.updated_at DESC LIMIT ?",
                 (limit,)).fetchall():
             try:
                 hist = json.loads(raw) if raw else []

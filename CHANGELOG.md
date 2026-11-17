@@ -1,3 +1,12 @@
+【App 2.11.342（2026-11-17，FIX · run 与会话终于能关联 + 三处排序对齐）】· 引擎 V2.4.1
+【★ 数据链路断点（本轮最重要的发现）】
+① 前端调 `/api/super_agent/unified/run` **根本没传 session 字段**（只有 task/mode/priority）；
+② 后端 `_d_sid = str(_payload_ur.get("session_id") or "current")` —— 只读 `session_id`，而前端习惯用 `local_session_id`；
+⇒ 结果是**每个 run 的 `session_id` 全是占位符 `"current"`**（实测最新 4 个 run 文件均为 `sid=current`）。会话库因此**无法从 run 反查归属**，我之前只能退而用 DSH 的 running 态猜状态。
+【修法】前端两处调用（主发送 / 控制台提交）都补 `local_session_id: dgtfAgentSession`；后端接受 `session_id` / `local_session_id` / `sessionId` 三种键名，最后才用 `"current"` 兜底。**只修一边不修另一边都不成立**（只改后端→前端不传；只改前端→后端不读）。
+【排序对齐】`list_sessions`（给「载入历史会话」用）原来只有 `ORDER BY updated_at DESC`，**没有置顶优先**，所以置顶项在下拉里不在最前。改为与 `list_sessions_paged` 一致：`LEFT JOIN session_meta` + `ORDER BY COALESCE(m.pinned,0) DESC, s.updated_at DESC`。现在会话库 / 载入历史会话 / 会话 tab 三处排序规则统一。
+【产物库】排序沿用 `_agentTs` 时间倒序（本次未改）。
+【验证】门禁 32/0。
 【App 2.11.341（2026-11-17，FEAT · 会话运行状态：进行中 / 已完成）】· 引擎 V2.4.1
 【用户四问 · 核验结论】
 ① **新会话独立**：是。`sessions` 表以 `sid` 为主键，每会话一份独立 `history`；新会话由前端生成 sid 后经 `local_session_id` 传入。

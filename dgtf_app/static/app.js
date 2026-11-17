@@ -6069,6 +6069,10 @@ async function startUnifiedSaHome(question) {
       window.__saAttachments = [];
     }
     if (_saBackend) _saBody.backend = _saBackend;
+    // ★ 带上会话 id：否则后端只能记 "current"，run 与会话永远关联不上
+    if (!_saBody.local_session_id) {
+      _saBody.local_session_id = String(dgtfAgentSession || "");
+    }
     const r = await api("/api/super_agent/unified/run", {
       method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify(_saBody), timeout_ms: 60000});
@@ -17156,7 +17160,8 @@ async function startSuperAgentControl() {
       method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({task: task,
         mode: String((modeEl && modeEl.value) || "auto"),
-        priority: Number((priorityEl && priorityEl.value) || 5)}),
+        priority: Number((priorityEl && priorityEl.value) || 5),
+        local_session_id: String(dgtfAgentSession || "")}),
       timeout_ms: 60000});
     if (!r || !r.ok) throw new Error((r && r.error) || "统一调度失败");
     const run = r.run || {};
