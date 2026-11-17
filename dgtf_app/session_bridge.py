@@ -62,6 +62,60 @@ def bind(local_session_id, dsh_session_id, mode="dedicated"):
     return dict(rec)
 
 
+def sync_from_history(limit_sessions: int = 0) -> dict:
+    """从会话 history 回填绑定。
+
+    背景：绑定表只在「用户主动绑定」时写，而 history 每一轮都记了
+    `dsh_session_id`。长期运行后两者会脱节（实测 257 条绑定里大量指向
+    已消失的 DSH 会话，而活跃会话反而没绑定）。
+    本函数以 history 为准补齐：每个 SA 会话取**最后一次**使用的 DSH。幂等。
+    """
+    import re
+    import sqlite3
+    _norm = lambda s: re.sub(r"^session-", "",
+                             re.sub(r"^dsh-current-session-", "", str(s or "")))
+    root = Path(__file__).resolve().parent.parent
+    db = root / "dgtf_memory" / "agent_console" / "sessions_unified.sqlite3"
+    if not db.exists():
+        return {"ok": False, "error": "会话库不存在"}
+    try:
+        conn = sqlite3.connect("file:%s?mode=ro" % db, uri=True)
+        rows = conn.execute("SELECT sid, history FROM sessions WHERE n>0").fetchall()
+        conn.close()
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:160]}
+
+    data = _read()
+    added = updated = 0
+    now = time.time()
+    for sid, raw in (rows[:limit_sessions] if limit_sessions else rows):
+        try:
+            hist = json.loads(raw) if raw else []
+        except Exception:  # noqa: BLE001
+            continue
+        last = None
+        for h in hist:
+            if isinstance(h, dict) and h.get("dsh_session_id"):
+                last = h.get("dsh_session_id")
+        if not last:
+            continue
+        prev = data.get(sid) or {}
+        if not prev:
+            data[sid] = {"local_session_id": sid, "dsh_session_id": last,
+                         "mode": "backfilled", "updated_at": now,
+                         "created_at": now, "last_seq": 0}
+            added += 1
+        elif _norm(prev.get("dsh_session_id")) != _norm(last):
+            prev["dsh_session_id"] = last
+            prev["updated_at"] = now
+            data[sid] = prev
+            updated += 1
+    if added or updated:
+        with _LOCK:
+            _write(data)
+    return {"ok": True, "added": added, "updated": updated, "total": len(data)}
+
+
 def update_seq(local_session_id, seq):
     sid = str(local_session_id or "").strip()
     if not sid:

@@ -11633,6 +11633,14 @@ function agentRenderDsh() {
     const d = (r.x.binding || {}).dsh_session_id;
     if (d) _boundKey[r.x.id] = _normSid(d);
   });
+  // 统计每个 DSH 被执行会话被多少个 SA 绑定：>=3 视为**共享执行会话**，
+  // 不挂到任何单个 SA 下（否则会随机挂给"第一个匹配的"，误导用户）。
+  const _dshUse = {};
+  Object.keys(_boundKey).forEach(function (sid) {
+    const k = _boundKey[sid];
+    if (k) _dshUse[k] = (_dshUse[k] || 0) + 1;
+  });
+  const _SHARED_MIN = 3;
   const _usedDsh = {};
   const tree = [];
   saRows.sort(function (a, b) {
@@ -11644,6 +11652,7 @@ function agentRenderDsh() {
     tree.push({ kind: "sa", x: r.x, ts: r.ts, depth: 0 });
     const k = _boundKey[r.x.id];
     if (!k) return;
+    if ((_dshUse[k] || 0) >= _SHARED_MIN) return;  // 共享执行会话不挂在单个 SA 下
     dshRows.forEach(function (dr) {
       if (_usedDsh[dr.x.id]) return;
       if (_normSid(dr.x.id) === k) {
@@ -11654,7 +11663,13 @@ function agentRenderDsh() {
   });
   dshRows.sort(function (a, b) { return b.ts - a.ts; });
   dshRows.forEach(function (dr) {
-    if (!_usedDsh[dr.x.id]) tree.push({ kind: "dsh", x: dr.x, ts: dr.ts, depth: 0 });
+    // orphan = 没有任何 Super Agent 会话绑定它（数据现实，不是缺陷）
+    if (!_usedDsh[dr.x.id]) {
+      const _k = _normSid(dr.x.id);
+      const _shared = (_dshUse[_k] || 0) >= _SHARED_MIN;
+      tree.push({ kind: "dsh", x: dr.x, ts: dr.ts, depth: 0,
+                  orphan: !_shared, shared: _shared });
+    }
   });
   rows = tree;
   if (n) n.textContent = String(rows.length);
@@ -11688,6 +11703,8 @@ function agentRenderDsh() {
     return '<div class="agent-item agent-dsh-item' + (it.depth ? ' is-child' : '')
       + '" data-dsh-chat="' + esc(x.id || '') + '">'
       + '<div class="agent-row"><span class="chip">' + (x.external === 'dsh-current' ? '当前对话' : 'DSH') + '</span>'
+      + (it.orphan ? '<span class="chip chip-warn" title="没有任何 Super Agent 会话绑定它；在该会话执行一次任务会自动补上绑定">未关联</span>' : '')
+      + (it.shared ? '<span class="chip" title="多个 Super Agent 会话共用这个执行会话">共享执行</span>' : '')
       + (x.system ? '<span class="chip" title="系统任务：自动巡检/入口包装消息，不是用户自然对话">系统任务</span>' : '')
       + '<span class="chip' + (x.running ? ' gh-bad' : '') + '">' + esc(label) + '</span>'
       + '<span class="agent-t">' + esc(x.title || x.last_task || x.id) + '</span></div>'

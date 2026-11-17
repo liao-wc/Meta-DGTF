@@ -23588,5 +23588,395 @@
       "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
       "value": "Ool/EjmvzD/N43YLtNp+BK06evhWA9idpVK+hrh/Ru5wXlleF7d5AMpjqlZBITBDxlsmBP3LfOntdW4MfLTDCA=="
     }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "run_20261117_095434_23496_55628e51",
+    "answer_sha": "f35d86d41a6d1829",
+    "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+    "answer_summary": {
+      "question_type": "reasoning",
+      "answer": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "evidence_ids": [],
+      "official_evidence_ids": [],
+      "gaps": [],
+      "consistency": {
+        "status": "not_comp",
+        "retrieval_dates": [],
+        "reasoning_dates": []
+      },
+      "answer_ready": false,
+      "raw_answer_ready": false,
+      "process_ready": false,
+      "answer_quality": "unverified",
+      "stop_reason": "",
+      "depth": {
+        "structured_chars": 144,
+        "citations": 0,
+        "layers": 4,
+        "layers_standard": 1,
+        "claims": 4,
+        "claim_gaps": []
+      },
+      "answer_ready_reason": "答案未针对本题（缩写锚 'LAMOST' 未命中答案）",
+      "verification": {
+        "answer_correctness_verified": false,
+        "process_contract_verified": false,
+        "choice_contract_verified": false,
+        "evidence_basis": "none",
+        "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+      }
+    },
+    "answer_source": "",
+    "answer_status": "",
+    "answer_quality": "unverified",
+    "answer_contract": {},
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "",
+          "answer_sha": "e3b0c44298fc1c14",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 1
+          },
+          "stop_reason": "oracle跳转：元数据由已执行 trace 补全（非自然停）",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 15 · & 4 · 线头 3\n\n【锚点】当下要处理：LAMOST 等联合发现的这个超大质量中子星系统，其重要性到底落在哪一点上——是质量纪录本身，还是它对致密物质状态方程的约束\n\n【候选】\n  [1×1] 中子星的质量上限不是单一数字，它取决于状态方程；发现一个接近或超过两倍太阳质量的天体，直接压窄了“软”状态方程的生存空间（依据锚点重述里的“对致密物质状态方程的约束”）  属性◈阳展开\n  [1×1] 质量纪录本身的重要性有限：单个天体再重，也只是给出上限的一个下界，不能替代对状态方程的整体约束  属性◈阳展开\n  [1×0] LAMOST 在这里的角色是光谱观测，提供视向速度和质量测量；联合发现意味着射电计时、光学光谱等多手段数据拼在一起才定出质量  ⚡& 属性◈阳展开\n  [1×0] 需要分清“超大质量中子星”指脉冲星还是 X 射线双星中的中子星，两者质量测量的系统误差来源不同，这决定结论的硬度  ⚡& 属性◈阳展开\n  [1×0] 这个系统的质量是否落在 2.0–2.5 太阳质量这个当前争议区间，若落在区间之上，对夸克物质或超子成分的模型是直接压力  ⚡& 属性◈阳展开\n  [1×0] 中子星并合事件（如 GW170817）的引力波信号也约束状态方程，地面质量测量与引力波约束是两条独立证据链，互相校验才是重要性所在  ⚡& 属性◈阳展开\n  [1×0] 若该系统有伴星且轨道可解，可能提供第二个质量点，两个点连起来比单点更有约束力，但资料未给出具体参数，此处不确定  ⚡& 属性◈阳展开\n  [1×0] 质量上限还牵扯到黑洞形成的边界：中子星最重能到多少，直接决定双星演化中哪些系统最终塌成黑洞  ⚡& 属性◈阳展开\n  [0×0] 尚未显形的是测量误差：质量值的光谱解算依赖伴星质量假设和轨道倾角，倾角未知时质量可能被系统性低估或高估，这一点常被新闻稿略去  属性◈阴展开\n  [0×0] 若该系统是脉冲星，射电计时可独立给出质量；若没有脉冲信号，质量就只剩光学解，硬度差一个量级——锚点没说是哪一类，这是未定的关键  属性◈阴展开\n  [0×0] 状态方程约束的“重要性”需要量化：这个质量点把哪些具体模型排除了、排除了多少参数空间，资料未给出，此处无据  属性◈阴展开\n  [0×0] LAMOST 的贡献边界不清：它是发现源还是仅做后续光谱证认，两种情形下方法学价值不同，锚点未区分  属性◈阴展开\n  [0×0] 未显形的一层是样本量：单系统的重要性要放在已知中子星质量分布里看，缺少与已有质量测量的对比就无法说清它有多“超”  属性◈阴展开\n  [0×1] “超大质量”这个词本身没定义阈值，是超过 2 太阳质量还是接近理论上限，锚点未交代，导致重要性判断悬空  ⚡& 属性◈阴展开\n  [0×0] 此处未生：该系统与快速射电暴、奇异星等外围话题的关联，资料不足以支撑  属性◈阴展开\n\n【ing 对撞】\n这里先把 0 和 1 定清楚：1 是已显形的一侧——一个质量数值，加上“联合发现”这个事实；0 是未显形的一侧——误差条、系统类型、LAMOST 的角色、排除量、样本位置。两者恰好对应问题里的两个选项：纪录（1）与约束（0）。\n\n一、让两端各自把话说完\n1 端撑在“可记、可比”：一个数值能进入已知中子星质量分布，成为一个新坐标。它塌在“坐标不排除模型”——除非有分布和误差，单点说明不了任何模型的生死。0 端撑在“排除”：一个质量点能压窄软状态方程的生存空间（候选 [1×1] 第一条）。它塌在“排除量不可算”——压窄多少由误差条和样本位置决定，这两项锚点都没给（候选 [0×0] 的误差、样本量两条）。\n\n二、各推到极端\n1 推到极端：只认数字和排名。排名要求样本完整；样本不完整，排名就悬空。极端 1 塌在“总体不可知”。0 推到极端：只认约束功能，认为任何单点都能压窄模型。但压窄多少取决于误差，误差未定，“压窄”就无法计量。极端 0 塌在“排除量不可算”。\n\n三、找反转点\n0 端的约束力不来自“约束”这个概念，而来自 1 端的数值精度——误差条越窄，那个数值排除掉的模型越多。所以纪录和约束不是二选一，是纪录的精度决定约束的强度。再一层：约束是纪录的下",
+          "answer_sha": "d13138023db81fce",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 15,
+            "amps": 4,
+            "threads": 3,
+            "suspensions": 0
+          },
+          "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 0 / 无线头 0 / 停滞 0",
+          "trace_id": "layer-1"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "1",
+          "0"
+        ],
+        "policy": "dialectic",
+        "route_goal": "",
+        "answer": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+        "answer_sha": "627d25a9e1da2270",
+        "answer_source": "legacy_native",
+        "answer_status": "unknown",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "status": "partial_route",
+        "contract": {
+          "schema": "dgtf.route_answer_contract.v1",
+          "user_question": "LAMOST等联合发现超大质量中子星系统，为什么重要？",
+          "route_policy": "dialectic",
+          "route_start": "descend|ascend",
+          "route_end": "all",
+          "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+          "answer_must_include": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "must_not": [
+            "不得只报告流程已完成",
+            "不得把质量分/门禁当作用户问题已解决",
+            "不得隐藏未判定与残余风险"
+          ],
+          "falsifier_required": true,
+          "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+          "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+        },
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "groups": {
+            "整合后的回答": {
+              "ok": true,
+              "hit": "整合",
+              "keywords": [
+                "整合",
+                "整体",
+                "收束",
+                "归纳"
+              ]
+            },
+            "保留的张力/未判定": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "张力",
+                "悬置",
+                "未判定",
+                "未知"
+              ]
+            },
+            "残余风险": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "残余",
+                "风险",
+                "未交代"
+              ]
+            },
+            "证伪条件": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "证伪",
+                "反例",
+                "推翻"
+              ]
+            }
+          },
+          "coverage": 0.25,
+          "missing": [
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "checked_chars": 70,
+          "note": "契约覆盖审计；不证明答案真实/正确"
+        },
+        "completed_at": "2026-11-17T09:57:19",
+        "trace_id": "route"
+      },
+      "convergence_answer": {},
+      "stop_answer": {
+        "answer": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+        "answer_sha": "627d25a9e1da2270",
+        "answer_source": "",
+        "status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "reason": "答案未针对本题（缩写锚 'LAMOST' 未命中答案）",
+        "paused": true,
+        "budget_hit": true,
+        "trace_id": "stop"
+      },
+      "final": {
+        "answer": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+        "answer_sha": "627d25a9e1da2270",
+        "answer_source": "legacy_native",
+        "answer_status": "unknown",
+        "answer_ready": false,
+        "answer_quality": "unverified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": "1",
+          "action": "run",
+          "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+          "at": "2026-11-17T09:57:19",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 2,
+          "layer": "1",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-17T09:57:19",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-17T09:57:19",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 4,
+          "layer": "1",
+          "action": "early_solve_check",
+          "why": "not_solved_yet",
+          "at": "2026-11-17T09:57:19",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 5,
+          "layer": "1",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-17T09:57:19",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 6,
+          "layer": "0",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-17T09:57:19",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 7,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-17T09:57:19",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 8,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-17T09:57:19",
+          "answer_sha": "e3b0c44298fc1c14",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 1
+          }
+        },
+        {
+          "seq": 9,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-17T09:57:19",
+          "answer_sha": "d13138023db81fce",
+          "counts": {
+            "candidates": 15,
+            "amps": 4,
+            "threads": 3,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 10,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-17T09:57:19",
+          "route": [
+            "1",
+            "0"
+          ],
+          "answer_sha": "627d25a9e1da2270"
+        },
+        {
+          "seq": 11,
+          "layer": null,
+          "action": "stop_answer",
+          "why": "答案未针对本题（缩写锚 'LAMOST' 未命中答案）",
+          "at": "2026-11-17T09:57:19",
+          "source": "",
+          "answer_sha": "627d25a9e1da2270"
+        }
+      ],
+      "trace_n": 11,
+      "route": [
+        "1",
+        "0"
+      ],
+      "built_at": "2026-11-17T09:57:19"
+    },
+    "route": [
+      "1",
+      "0"
+    ],
+    "solve_decision": {
+      "schema": "dgtf.solve_decision.v1",
+      "stop": false,
+      "solve_stop": false,
+      "converge_stop": false,
+      "paused": true,
+      "p6_no_ckpt_checkpoint": false,
+      "budget_hit": true,
+      "action": "resume",
+      "checkpoint_only": false,
+      "route_end_reached": false,
+      "answer_contract_coverage": 0.25,
+      "thesis_converged": false,
+      "has_answer": true,
+      "reason": "预算截断，路线尚未走完；应 resume 原路线",
+      "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+    },
+    "items": [],
+    "reviewer": "aL",
+    "label": "unsolved",
+    "comment": "",
+    "signed_at": "2026-11-17T14:06:13",
+    "artifact_trace": {
+      "schema": "dgtf.artifact_trace.v1",
+      "run_id": "run_20261117_095434_23496_55628e51",
+      "md": "run_20261117_095434_23496_55628e51_LAMOST等联合发现超大质量中子星系统.md",
+      "md_sha256": "dc2f4b99e559089ee4911b1c2468f89d93240c74825ed0c632b576d2a9db4edf",
+      "packed": "run_20261117_095434_23496_55628e51_LAMOST等联合发现超大质量中子星系统.packed.json",
+      "packed_sha256": "67790fda34a0157275c410398b696c6ffa11dd1dbe5ffdb68fe33a79fa94ddd7",
+      "git_sha": "cf4f834a",
+      "engine_version": "V2.4.1"
+    },
+    "final_acceptance_packet_sha": "",
+    "final_acceptance_status": "",
+    "human_quality": "human_unsolved",
+    "human_ready": false,
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "6408f25efa627a2451c6c7bf4ec74fe844788536a1715c25c7c06af1d6af5702",
+    "record_hash": "c1be202a9c7fd47b1da3f8435c8a48faf5f6b106738e0b16a3a10b6552b65ba5",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "c1be202a9c7fd47b1da3f8435c8a48faf5f6b106738e0b16a3a10b6552b65ba5",
+      "timestamp_utc": "2026-11-17T06:06:16+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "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"
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "fljxZt1yIc7cgm6Xmeqk8ERHJdmuZJ5rpTgoCVu/FqWG3aU0KHjWrjoOjq5kKI8OQkjPh1r+S8J2ZP2q5Df3BA=="
+    }
   }
 ]

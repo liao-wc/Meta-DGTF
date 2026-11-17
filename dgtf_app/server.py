@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.326"
+APP_VERSION = "2.11.327"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -25458,6 +25458,16 @@ def _acquire_app_leader_lock(port: int):
 
 
 def main() -> int:
+    # ★ 启动时把绑定表与 history 对齐一次（幂等，约 1-2 秒）。
+    #   否则长期运行后「会话树」会大面积显示「未关联」。
+    try:
+        from dgtf_app import session_bridge as _sb0
+        _r0 = _sb0.sync_from_history()
+        if _r0.get("ok"):
+            print("[bindings] 同步完成：新增 %s / 更新 %s / 总 %s"
+                  % (_r0.get("added"), _r0.get("updated"), _r0.get("total")))
+    except Exception as _e0:  # noqa: BLE001
+        print("[bindings] 同步跳过：%s" % str(_e0)[:120])
     ap = argparse.ArgumentParser(description="Meta-DGTF 本地 Web 应用")
     ap.add_argument("--host", default="127.0.0.1",
                     help="监听地址（默认只监听本机回环）")
