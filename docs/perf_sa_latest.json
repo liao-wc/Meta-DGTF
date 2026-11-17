@@ -4,63 +4,63 @@
   {
    "name": "chat p95",
    "ok": true,
-   "detail": "34.0ms (baseline 45.6)"
+   "detail": "32.7ms (baseline 45.6)"
   },
   {
    "name": "plan p95",
    "ok": true,
-   "detail": "0.030ms"
+   "detail": "0.010ms"
   },
   {
    "name": "run.json size",
    "ok": true,
-   "detail": "25461B"
+   "detail": "25515B"
   },
   {
    "name": "artifact bytes",
    "ok": true,
-   "detail": "33361B"
+   "detail": "33415B"
   },
   {
    "name": "cold import",
    "ok": true,
-   "detail": "145ms"
+   "detail": "133ms"
   },
   {
    "name": "app dry p95",
    "ok": true,
-   "detail": "348.4ms (samples=[348.4])"
+   "detail": "347.4ms (samples=[347.4])"
   }
  ],
  "current": {
   "schema": "meta_dgtf.super_agent.perf_baseline.v1",
-  "created": "2026-11-18T02:41:53",
+  "created": "2026-11-18T05:00:52",
   "python": "3.13.15",
   "platform": "Windows-11-10.0.26300-SP0",
   "pipeline_chat_ms": {
    "n": 20,
-   "p50": 30.89,
-   "p95": 34.05,
-   "min": 26.48,
-   "max": 36.19,
-   "mean": 30.92
+   "p50": 28.51,
+   "p95": 32.67,
+   "min": 24.27,
+   "max": 67.83,
+   "mean": 30.27
   },
   "plan_ms": {
    "n": 100,
    "p50": 0.01,
-   "p95": 0.03,
+   "p95": 0.01,
    "min": 0.01,
-   "max": 0.03,
-   "mean": 0.02
+   "max": 0.02,
+   "mean": 0.01
   },
   "plan_per_call_ms": 0.014,
   "run_json_bytes": {
    "n": 20,
-   "p50": 25461.0,
-   "p95": 25461.0,
-   "min": 25460,
-   "max": 25461,
-   "mean": 25461.0
+   "p50": 25515.0,
+   "p95": 25515.0,
+   "min": 25512,
+   "max": 25515,
+   "mean": 25515.0
   },
   "artifact_files": {
    "n": 20,
@@ -72,22 +72,22 @@
   },
   "artifact_bytes": {
    "n": 20,
-   "p50": 33361.0,
-   "p95": 33361.0,
-   "min": 33360,
-   "max": 33361,
-   "mean": 33361.0
+   "p50": 33415.0,
+   "p95": 33415.0,
+   "min": 33412,
+   "max": 33415,
+   "mean": 33415.0
   },
-  "cold_import_dgtf_arch_ms": 145.34,
-  "cold_import_backend_impls_ms": 148.04,
+  "cold_import_dgtf_arch_ms": 132.65,
+  "cold_import_backend_impls_ms": 135.62,
   "app_dry_run_ms": {
    "ok": true,
    "n": 5,
-   "p50": 264.26,
-   "p95": 348.37,
-   "min": 125.36,
-   "max": 348.37,
-   "mean": 244.67
+   "p50": 227.27,
+   "p95": 347.38,
+   "min": 102.82,
+   "max": 347.38,
+   "mean": 230.3
   }
  },
  "baseline": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\sa_baseline_perf.json"

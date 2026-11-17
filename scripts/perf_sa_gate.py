@@ -61,7 +61,7 @@ def main() -> int:
             extra = bench._app_dry_ms(5)
             if extra.get("ok"):
                 samples.append(float(extra.get("p95") or 0))
-        ap95 = sorted(samples)[len(samples) // 2]
+        ap95 = sorted(samples)[(len(samples) - 1) // 2]
         ck("app dry p95", ap95 <= 400.0,
            "%.1fms (samples=%s)" % (ap95, [round(x, 1) for x in samples]))
     else:

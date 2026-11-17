@@ -100,7 +100,7 @@ def _app_dry_ms(n: int = 5) -> dict:
             while time.time() < deadline:
                 if str(latest.get("status") or "") in ("done", "error"):
                     break
-                time.sleep(0.1)
+                time.sleep(0.02)
                 st = req("/api/super_agent/unified/status?run_id=" + rid)
                 cur = (st or {}).get("latest") or {}
                 if str(cur.get("id") or "") == rid:
