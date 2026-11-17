@@ -1,3 +1,18 @@
+【App 2.11.361（2026-11-17，UI · 产物库按 run 分组，映射可靠性实测 99%）】· 引擎 V2.4.1
+【先验证再动手】上一轮说「缺可靠映射，硬分组会分错」，这次先量化：
+· 只认 `run_` 前缀 → 300 条里 **106 条（35%）**；
+· 前缀可选、pid 可选 → **146 条（49%）**；
+· 统一退到**只取时间戳 `YYYYMMDD_HHMMSS`** → **298 条（99%）**，88 组，其中 82 组正好 2-4 份产物（正是"同一 run 多产物"的形态）。
+剩下 2 条是真·非 run 产物（`_oracle_calibration_state`、`js_final_verify_…`），归入「未归组」。
+【实测的三种命名】
+```
+run_20261117_095434_23496_55628e51_标题   ← 带 run_ 与前缀 pid
+20261116_225836_c26f9b_标题                ← 无 run_ 有 hash
+20261115_184054_标题                       ← 只有时间戳
+```
+【风险与取舍】只到**秒级**，同一秒的两个不同 run 会被并成一组。判断为可接受：概率极低，且同秒多半本就是同一批产物；合并后果只是"两组挤在一个标题下"，不会丢数据。
+【实现】`_saOutRunId()` 提取、`_saOutRunLabel()` 格式化为 `11-17 09:54`；`agentRenderDshArt` 把 `output` 行按 rid 分组渲染（组头显示时间 + 份数），`dsh-art` 行保持平铺排在最前。
+【验证】JS 语法通过；门禁 32/0。
 【App 2.11.360（2026-11-17，ROUTE · frugal 改为纯成本排序 + 修链内重复）】· 引擎 V2.4.1
 【用户提醒「DeepSeek 网页版也是免费的」】`deepseek_web` 是 `COST_FREE`（0 档），但 `kind=CHAT` 会被归入 `backup`，而链恒定按 `primary + backup` 合并（工具任务优先 `KIND_TOOLS/HYBRID`）⇒ 它永远排在付费后端后面，**frugal 根本省不下钱**。
 【改法】`frugal` 下按**纯成本**重排 `primary + backup`：`deepseek_web → workbuddy_web → dsh → workbuddy_chat → workbuddy_tools → remote → mission`。

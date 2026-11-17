@@ -11789,6 +11789,25 @@ function _saOutTitle(x) {
   return s.trim() || String((x && x.name) || "");
 }
 
+/* 从产物名里提取 run 标识（时间戳）。
+   实测 300 条产物里 298 条带此格式（99%），三种写法：
+     run_20261117_095434_23496_55628e51_标题
+     20261116_225836_c26f9b_标题
+     20261115_184054_标题
+   统一退到「只取时间戳」—— 只到秒级，同秒不同 run 会被并成一组的概率极低且无害。 */
+function _saOutRunId(x) {
+  const s = String((x && (x.stamp || x.name || x.title || x.question)) || "");
+  const m = s.match(/(?:run_)?(\d{8}_\d{6})/);
+  return m ? m[1] : "";
+}
+
+function _saOutRunLabel(rid) {
+  if (!rid || rid === "_other") return "未归组";
+  const m = String(rid).match(/^(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})/);
+  if (!m) return rid;
+  return m[2] + "-" + m[3] + " " + m[4] + ":" + m[5];
+}
+
 function agentRenderDshArt() {
   const box = document.querySelector('#agent-dsh-art');
   const n = document.querySelector('#agent-dsh-art-n');
@@ -11803,7 +11822,22 @@ function agentRenderDshArt() {
   if (n) n.textContent = String(rows.length);
   if (!box) return;
   if (!rows.length) { box.innerHTML = agentEmpty('还没有 Super Agent 产物。'); return; }
-  box.innerHTML = rows.map(function (it) {
+  // 产物按 run 分组：同一 run 的多份产物（trace/md/json…）原先平铺在一起，
+  // 名字几乎一样，看不出是一批的。dsh-art 保持平铺排在最前。
+  const _outRows = rows.filter(function (it) { return it.kind === 'output'; });
+  const _artRows = rows.filter(function (it) { return it.kind !== 'output'; });
+  const _groups = {};
+  _outRows.forEach(function (it) {
+    const rid = _saOutRunId(it.x) || "_other";
+    (_groups[rid] = _groups[rid] || []).push(it);
+  });
+  const _groupKeys = Object.keys(_groups).sort(function (a, b) {
+    if (a === "_other") return 1;
+    if (b === "_other") return -1;
+    return a < b ? 1 : (a > b ? -1 : 0);
+  });
+
+  function _outRowHtml(it) {
     const x = it.x || {};
     if (it.kind === 'output') {
       const when = fmtTs(it.ts);
@@ -11830,7 +11864,16 @@ function agentRenderDshArt() {
       + '</div>'
       + ((x.task_title || x.session_title) ? '<div class="prop-actions"><button class="ghost" data-art-session="' + esc(x.id || '') + '">打开关联任务</button></div>' : '')
       + '</div>';
-  }).join('');
+  }
+
+  box.innerHTML = _artRows.map(_outRowHtml).join("")
+    + _groupKeys.map(function (rid) {
+      const items = _groups[rid];
+      const head = '<div class="sa-out-group">'
+        + '<span class="sa-out-group-t">' + esc(_saOutRunLabel(rid)) + "</span>"
+        + '<span class="sa-out-group-n">' + items.length + " 份</span></div>";
+      return head + items.map(_outRowHtml).join("");
+    }).join("");
 }
 
 function agentRenderProps() {
