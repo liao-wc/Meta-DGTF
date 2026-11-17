@@ -1,3 +1,30 @@
+【App 2.11.324（2026-11-17，FIX · 载入历史会话 50→200 + 头部不再挤爆）】· 引擎 V2.4.1
+【载入历史会话】`/api/super_agent/sessions` 里 `_sa_list_sessions(50)` → `(200)`：原来下拉最多只装 50 条，占 9821 个会话的 0.5%，找稍早一点的会话根本翻不到。200 条 + 时间倒序可覆盖最近若干天的日常使用。
+【头部布局】截图里标题行被塞成一行：「统一调度 · done 治理 · 问答型 · 记忆0 · 509字 · GitHub 未配置 · 飞书 未配置 · 经验500条 · 质量0.821」共 9 个信息点，把标题和右侧「载入历史会话」都顶住。改法：`.rl-head-c` 设 `min-width:0;flex:1 1 auto;overflow:hidden`；`#rl-question` 不收缩；`#rl-meta` / `#rl-governance` 允许**横向滚动**（隐藏滚动条）而不是挤压相邻元素；`.rl-head-r` 固定不收缩。
+【验证】门禁 32/0。
+【App 2.11.323（2026-11-17，FEAT · 就地改造面板两个 tab：会话 / 产物）】· 引擎 V2.4.1
+【方向修正】放弃新增的独立页面与侧滑面板（用户要求「在原来的基础上」「移除新加的」）。已撤除：`/sessions` 路由 + `_build_sessions_page`、输入框旁的「会话库」按钮、`.sa-sess-*` 全部样式与 JS。**后端分页/元数据 API 保留**（tab 直接复用）。
+【会话 tab 增强】标题行加「搜索标题或内容…」+「加载更多」两个控件；数据源从硬顶 50 条改为 `/api/sa/sessions` 分页（limit 50，覆盖全部 9821 条），按钮上显示「已加载/总数」；每条会话新增三个微操作（置顶 / 重命名 / 删除，复用 `/api/sa/sessions/meta`）；置顶项排最前并高亮。
+【产物 tab 增强】标题行加「搜索产物名…」，输入即本地过滤（不重新拉取）。
+【★ 两个坑】① `agentSaSessions` 是 `let` 声明，**不会挂到 `window`** —— 误写 `window.agentSaSessions=...` 造成"赋值成功但渲染没变"；② 用正则批量删代码把函数体结构删坏（`Unexpected token 'return'`），已从 `edit_backups` 恢复后改为**定点替换**。**结论：删代码永远不要用通配正则，按块精确切除。**
+【验证】门禁 32/0。
+【App 2.11.322（2026-11-17，FIX · CSP 禁内联脚本，会话库点击改为外部脚本绑定）】· 引擎 V2.4.1
+【真根因】页面 CSP 为 `default-src 'self'; script-src 'self'` —— **既禁内联 `onclick`，也禁 `javascript:` URL**。我上一版用的 `<a href="javascript:void(0)" onclick="location.href=...">` 两条都踩，所以点了完全没反应（连报错都没有，因为被 CSP 静默拦下）。
+【修法】元素改回 `<button type="button">`；跳转逻辑放到 **app.js 末尾的外部脚本**（`script-src 'self'` 允许），用捕获阶段监听 `#sa-sess-open`，`location.href='/sessions?t='+token`。
+【★ 教训】本项目的 CSP 是严格模式：**任何 inline 事件属性、`javascript:` 协议、eval 都会被拦**。前端交互一律走外部脚本 + `addEventListener`。
+【验证】门禁 32/0。
+【App 2.11.321（2026-11-17，FIX · 会话库改为同窗口跳转）】· 引擎 V2.4.1
+【现象】点「会话库」无反应（新标签页没弹出来）。
+【两个原因】① `<a href="/sessions">` 没带 token，直接跳会被认证拦；② `window.open(...,'_blank')` **被浏览器/IAB 弹窗策略拦截**（无真实用户手势）。
+【修法】改为 **同窗口跳转** + 动态取 token：`location.href='/sessions?t='+encodeURIComponent(location.search 里的 t)`。会话库页头加「← 返回」（`javascript:history.back()`，不依赖 token）。
+【★ 教训】内嵌浏览器里 `window.open` 不可靠；**同窗口 `location.href` 才是稳定路径**。跨页面传参要先确认认证方式（本应用是 URL token，没有 cookie）。
+【验证】门禁 32/0。
+【App 2.11.320（2026-11-17，FIX · 「会话库」点开是空白侧栏：旧监听器拦截了链接）】· 引擎 V2.4.1
+【现象】点「会话库」不跳新页面，而是弹出一个**空白侧滑面板**。
+【根因】2.11.319 把按钮从 `<button>` 改成 `<a href="/sessions" target="_blank">`，但 2.11.314 起挂着的**事件委托没删**：`if (tgt.closest("#sa-sess-open")) { e.preventDefault(); saSessOpen(true); }` —— `preventDefault()` 吃掉了链接跳转，转而去开那个已被证伪的前端面板（列表本来就是空的）。典型「改了一半、旧路径还在」。
+【修法】① 删除残留的 `#sa-sess-mask` / `#sa-sess-panel` 整段 HTML（已无入口）；② 删除拦截 `#sa-sess-open` 的那一行，恢复 `<a>` 默认跳转。面板相关的函数体保留（无调用点，不会执行），避免大范围删除引入新风险。
+【★ 教训】把某入口从一个实现切到另一个实现时，**必须同时摘掉旧实现的拦截器**；否则旧的会静默吃掉新路径的默认行为，表现为「点了没反应/打开错东西」。
+【验证】门禁 32/0。
 【App 2.11.319（2026-11-17，FEAT · 会话库改用服务端渲染页面，立即可用）】· 引擎 V2.4.1
 【决策】侧滑面板连续 4 版在前端渲染上失败（flex 高度塌陷 → 绝对定位 → 内联样式 → 仍空白且标题竖排），排查成本已远超功能价值。改用**服务端直出 HTML**：`GET /sessions`，零前端 JS 依赖，搜索与分页全部走 URL 参数。
 【能力】共 9821 个会话；置顶（★，`session_meta.pinned`）优先排序；每条显示标题 / 轮数 / 时间 / 最后回复预览 / sid；`?q=` 搜索（历史正文 + 重命名标题，LIKE）；`?offset=` 分页每页 40。

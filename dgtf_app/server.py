@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.319"
+APP_VERSION = "2.11.324"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -419,83 +419,6 @@ _TOKEN = ""
 _ALLOWED_HOSTS = {"127.0.0.1", "localhost", "::1"}
 _APP_HTTPS = False
 _APP_PORT = 8765
-def _build_sessions_page(q: str = "", offset: int = 0, limit: int = 40) -> str:
-    """服务端渲染会话库页面（零 JS 依赖）。"""
-    from urllib.parse import quote as _q
-    from dgtf_app import agent_console as _ac
-    try:
-        data = _ac.list_sessions_paged(offset, limit, q)
-    except Exception as _e:  # noqa: BLE001
-        return ("<html><body style=\"font-family:sans-serif;padding:24px\">"
-                "<h3>会话库读取失败</h3><pre>" + str(_e)[:400] + "</pre></body></html>")
-    items = data.get("items") or []
-    total = int(data.get("total") or 0)
-    has_more = bool(data.get("has_more"))
-
-    def esc(x):
-        return (str(x or "").replace("&", "&amp;").replace("<", "&lt;")
-                .replace(">", "&gt;").replace('"', "&quot;"))
-
-    import time as _t
-    rows = []
-    for it in items:
-        ts = float(it.get("updated_at") or 0)
-        ago = _t.strftime("%m-%d %H:%M", _t.localtime(ts)) if ts else "-"
-        pin = "★ " if it.get("pinned") else ""
-        rows.append(
-            '<div class="it"><div class="r1">' + pin
-            + '<span class="ti">' + esc(it.get("title") or it.get("sid")) + "</span>"
-            + '<span class="me">' + str(it.get("n") or 0) + " 轮 · " + ago + "</span></div>"
-            + ('<div class="pv">' + esc(it.get("preview")) + "</div>"
-               if it.get("preview") else "")
-            + '<div class="sid">' + esc(it.get("sid")) + "</div></div>")
-
-    nav = []
-    if offset > 0:
-        nav.append('<a href="?q=' + _q(q) + "&offset=" + str(max(0, offset - limit))
-                   + '">上一页</a>')
-    if has_more:
-        nav.append('<a href="?q=' + _q(q) + "&offset=" + str(offset + limit)
-                   + '">下一页</a>')
-
-    return ("<!DOCTYPE html><html lang=zh><head><meta charset=utf-8>"
-            "<meta name=viewport content='width=device-width,initial-scale=1'>"
-            "<title>会话库 · 元DGTF</title><style>"
-            "body{margin:0;background:#F6F7F9;font-family:-apple-system,'Segoe UI',"
-            "system-ui,sans-serif;color:#111827}"
-            ".wrap{max-width:820px;margin:0 auto;padding:22px 18px 60px}"
-            "h1{font-size:17px;font-weight:600;margin:0 0 4px}"
-            ".sub{font-size:12px;color:#6B7280;margin-bottom:14px}"
-            "form{display:flex;gap:8px;margin-bottom:14px}"
-            "input{flex:1;height:34px;border:0;background:#fff;border-radius:9px;"
-            "padding:0 12px;font-size:13px;outline:none;box-shadow:0 1px 3px rgba(0,0,0,.06)}"
-            "button{height:34px;padding:0 16px;border:0;border-radius:9px;background:#4F46E5;"
-            "color:#fff;font-size:13px;cursor:pointer}"
-            ".it{background:#fff;border-radius:10px;padding:11px 13px;margin-bottom:8px;"
-            "box-shadow:0 1px 3px rgba(0,0,0,.05)}"
-            ".r1{display:flex;align-items:baseline;gap:8px}"
-            ".ti{flex:1;font-size:13px;font-weight:500;overflow:hidden;"
-            "text-overflow:ellipsis;white-space:nowrap}"
-            ".me{font-size:11px;color:#9CA3AF;white-space:nowrap}"
-            ".pv{font-size:12px;color:#6B7280;margin-top:4px;line-height:1.55;"
-            "display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;"
-            "overflow:hidden}"
-            ".sid{font-size:10px;color:#C0C4CC;margin-top:5px;font-family:monospace}"
-            ".nav{display:flex;gap:10px;justify-content:center;margin-top:18px;font-size:13px}"
-            ".nav a{color:#4F46E5;text-decoration:none;padding:6px 14px;background:#fff;"
-            "border-radius:8px}"
-            "</style></head><body><div class=wrap>"
-            "<h1>会话库</h1><div class=sub>共 " + str(total) + " 个会话"
-            + ("（搜索：" + esc(q) + "）" if q else "") + "</div>"
-            "<form method=get><input name=q placeholder='搜索标题或对话内容…' value='"
-            + esc(q) + "'><button>搜索</button></form>"
-            + ("".join(rows) if rows else
-               "<div style='padding:30px;text-align:center;color:#9CA3AF;font-size:13px'>"
-               + ("没有匹配的会话" if q else "暂无会话") + "</div>")
-            + "<div class=nav>" + "".join(nav) + "</div>"
-            "</div></body></html>")
-
-
 def _load_csrf_token():
     """CSRF 令牌跨 app 重启保持稳定，避免旧标签页提交全部 403。"""
     p = Path(__file__).resolve().parent.parent / "dgtf_memory" / ".csrf_token"
@@ -20997,21 +20920,6 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_tl:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_tl)}, 500)
-        if p == "/sessions":
-            try:
-                _q0 = str((q.get("q") or [""])[0] or "")
-                _off = int((q.get("offset") or ["0"])[0] or 0)
-                _page = _build_sessions_page(_q0, _off)
-                _raw = _page.encode("utf-8")
-                self.send_response(200)
-                self.send_header("Content-Type", "text/html; charset=utf-8")
-                self.send_header("Content-Length", str(len(_raw)))
-                self.send_header("Cache-Control", "no-store")
-                self.end_headers()
-                self.wfile.write(_raw)
-                return
-            except Exception as _exc:  # noqa: BLE001
-                return self._json({"ok": False, "error": str(_exc)[:200]}, 500)
         if p == "/api/sa/sessions":
             try:
                 from dgtf_app import agent_console as _ac
@@ -21031,7 +20939,8 @@ class Handler(BaseHTTPRequestHandler):
                             and str(_b.get("dsh_session_id") or "")):
                         _bound_dsh.add(str(_b.get("dsh_session_id")))
                 _rows = []
-                for _x in _sa_list_sessions(50):
+                # ★ 下拉从 50 → 200：50 条覆盖不到 1% 的历史会话
+                for _x in _sa_list_sessions(200):
                     _sid = str(_x.get("id") or "")
                     _bind = _sb.get(_sid) or {}
                     _rows.append({"kind": "sa", "id": _sid,

@@ -3221,50 +3221,26 @@ body #runlog.sa-chat .sa-bubble{
 .sa-sec.is-observe{background:transparent;padding:8px 4px;opacity:.86}
 .sa-sec.is-observe .sa-sec-h{font-size:11.5px;font-weight:500;color:var(--t3);
   margin-bottom:6px;letter-spacing:.02em}
-/* ═══ 会话库面板（2026-11-17）═══ */
-.sa-sess-mask{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.22)}
-/* ★ 用固定浅色：var(--s1) 在本页上下文是深色，会和浅灰画布打架 */
-.sa-sess-panel{position:fixed;top:0;right:0;bottom:0;z-index:96;width:min(430px,94vw);
-  display:flex;flex-direction:column;background:#FFFFFF;color:#111827;
-  box-shadow:-10px 0 38px rgba(0,0,0,.16);border-left:0}
-.sa-sess-head{display:flex;align-items:center;gap:8px;
-  position:absolute;top:0;left:0;right:0;height:46px;padding:0 14px;
-  font-size:13.5px;color:#111827;box-sizing:border-box}
-.sa-sess-head .ghost{font-size:11px;padding:2px 9px}
-.sa-sess-search{position:absolute;top:46px;left:0;right:0;height:44px;
-  padding:0 14px;box-sizing:border-box}
-.sa-sess-search input{width:100%;height:34px;font-size:12.5px;border:0;
-  background:rgba(0,0,0,.04);border-radius:8px;padding:0 10px;color:#111827;
-  box-sizing:border-box}
-.sa-sess-search input:focus{outline:0;background:rgba(0,0,0,.06)}
-/* ★ 绝对定位而非 flex：flex 高度在嵌套容器里算不出来，导致列表区高度为 0 */
-.sa-sess-list{position:absolute;top:90px;bottom:52px;left:0;right:0;
-  overflow:auto;padding:0 10px 8px;box-sizing:border-box}
-.sa-sess-group{font-size:10.5px;color:#6B7280;letter-spacing:.06em;
-  padding:9px 6px 4px;position:sticky;top:0;background:#FFFFFF;z-index:1}
-.sa-sess-item{padding:8px 9px;border-radius:9px;margin-bottom:2px;cursor:default;
-  transition:background .13s}
-.sa-sess-item:hover{background:rgba(0,0,0,.035)}
-.sa-sess-item.is-pin{background:rgba(94,106,210,.06)}
-.sa-sess-row1{display:flex;align-items:baseline;gap:6px}
-.sa-sess-pin{font-size:10px;color:#BA7517;flex:0 0 auto}
-.sa-sess-title{flex:1 1 auto;min-width:0;font-size:12.5px;color:#111827;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sa-sess-meta{flex:0 0 auto;font-size:10.5px;color:#6B7280}
-.sa-sess-prev{font-size:11px;color:#6B7280;margin-top:3px;line-height:1.5;
-  overflow:hidden;text-overflow:ellipsis;display:-webkit-box;
-  -webkit-line-clamp:2;-webkit-box-orient:vertical}
-.sa-sess-acts{display:flex;gap:5px;margin-top:6px;opacity:0;transition:opacity .13s}
-.sa-sess-item:hover .sa-sess-acts{opacity:1}
-.sa-sess-acts button{font-size:10.5px;padding:1px 8px}
-.sa-sess-foot{position:absolute;bottom:0;left:0;right:0;height:52px;
-  padding:8px 14px;box-sizing:border-box;text-align:center}
-.sa-sess-foot button{width:100%;font-size:11.5px}
-/* ★ 面板内所有文字强制深色：背景是白，而 .muted / var(--t*) 在本页是浅色，
-   不改就会出现「白字白底 = 一片空白」。 */
-.sa-sess-panel, .sa-sess-panel *{color:#111827}
-.sa-sess-panel .muted, .sa-sess-panel .sa-sess-meta,
-.sa-sess-panel .sa-sess-prev, .sa-sess-panel .sa-sess-group{color:#6B7280}
-.sa-sess-panel .sa-sess-prev{color:#6B7280}
-.sa-sess-panel .ghost{color:#374151}
-.sa-sess-panel .sa-sess-title{color:#111827;font-weight:500}
+/* ═══ Super Agent 面板 · 会话/产物 tab 的增强控件 ═══ */
+.agent-sec-h .agent-tool{font-size:10.5px;height:24px;padding:0 8px;
+  margin-left:6px;vertical-align:middle}
+input.agent-tool{min-width:150px;max-width:220px;border:0;
+  background:rgba(0,0,0,.05);border-radius:7px;color:var(--t1)}
+input.agent-tool:focus{outline:0;background:rgba(0,0,0,.08)}
+button.agent-tool{cursor:pointer;border:0;background:rgba(0,0,0,.05);
+  border-radius:7px;color:var(--t2)}
+button.agent-tool:hover{background:rgba(0,0,0,.09)}
+.agent-acts{margin-left:auto;display:inline-flex;gap:4px;flex:0 0 auto}
+.agent-acts button{font-size:10px;padding:1px 7px;border:0;cursor:pointer;
+  background:rgba(0,0,0,.06);border-radius:6px;color:var(--t2);white-space:nowrap}
+.agent-acts button:hover{background:rgba(0,0,0,.12);color:var(--t1)}
+.agent-item.is-pin{background:rgba(94,106,210,.07);border-radius:9px}
+
+/* ★ 头部元信息：原本 9 个信息点挤在一行，把标题和「载入历史会话」都顶得没地方。
+   这里限制宽度并允许横向滚动，次要信息不抢主标题的位置。 */
+.rl-head-c{min-width:0;flex:1 1 auto;display:flex;align-items:center;gap:10px;overflow:hidden}
+.rl-head-c #rl-question{flex:0 0 auto;white-space:nowrap}
+.rl-head-c #rl-meta,.rl-head-c #rl-governance{flex:0 1 auto;min-width:0;
+  overflow-x:auto;white-space:nowrap;scrollbar-width:none;font-size:10.5px}
+.rl-head-c #rl-meta::-webkit-scrollbar,.rl-head-c #rl-governance::-webkit-scrollbar{height:0}
+.rl-head-r{flex:0 0 auto;margin-left:auto}

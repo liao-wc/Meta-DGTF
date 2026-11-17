@@ -1759,6 +1759,7 @@ async function loadSaHistoryOptions() {
 
 
 
+
 /* 点击下拉的第一次 mousedown 同步拉齐选项，避免原生下拉先打开、列表还是空。 */
 function loadSaHistoryOptionsSync() {
   if (saHistoryRows && saHistoryRows.length) { renderSaHistoryOptions(); return; }
@@ -17973,7 +17974,6 @@ async function saSessAct(sid, act) {
 document.addEventListener("click", function (e) {
   const tgt = e.target;
   if (!tgt || !tgt.closest) return;
-  if (tgt.closest("#sa-sess-open")) { e.preventDefault(); saSessOpen(true); return; }
   if (tgt.closest("#sa-sess-close") || tgt.closest("#sa-sess-mask")) {
     e.preventDefault(); saSessOpen(false); return;
   }
@@ -17997,4 +17997,101 @@ document.addEventListener("input", function (e) {
   const v = String(e.target.value || "");
   clearTimeout(__saSessTimer);
   __saSessTimer = setTimeout(function () { saSess.q = v.trim(); saSessLoad(true); }, 320);
+}, true);
+
+/* 会话库：跳转独立页面。★ 必须用外部脚本绑定 —— 页面 CSP 为 script-src 'self'，
+   内联 onclick / javascript: URL 都会被拦（这正是上一版点了没反应的原因）。 */
+document.addEventListener("click", function (e) {
+  const a = e.target && e.target.closest && e.target.closest("#sa-sess-open");
+  if (!a) return;
+  e.preventDefault();
+  const tk = new URLSearchParams(location.search).get("t") || "";
+  location.href = "/sessions" + (tk ? "?t=" + encodeURIComponent(tk) : "");
+}, true);
+
+/* ═══ Super Agent 面板 · 会话/产物 两个 tab 的增强（2026-11-17）═══
+   在原有 agentRenderDsh / agentRenderDshArt 基础上增量：
+   会话 tab 加 搜索 / 加载更多 / 置顶·重命名·删除；产物 tab 加 名称过滤。
+   数据源换成 /api/sa/sessions（分页，覆盖全部 9821 条），后端已就绪。 */
+const _saTab = { offset: 0, limit: 50, q: "", total: 0, hasMore: false, busy: false };
+
+async function _saTabLoad(reset) {
+  if (_saTab.busy) return;
+  _saTab.busy = true;
+  if (reset) { _saTab.offset = 0; }
+  try {
+    const r = await api("/api/sa/sessions?offset=" + _saTab.offset
+      + "&limit=" + _saTab.limit + "&q=" + encodeURIComponent(_saTab.q || ""));
+    const items = (r && r.items) || [];
+    _saTab.total = Number((r && r.total) || 0);
+    _saTab.hasMore = !!(r && r.has_more);
+    _saTab.offset = (reset ? 0 : _saTab.offset) + items.length;
+    const mapped = items.map(function (x) {
+      return { id: x.sid, last_task: x.last_task, title: x.title,
+               n: x.n, updated_at: x.updated_at, pinned: x.pinned };
+    });
+    agentSaSessions = reset ? mapped : (agentSaSessions || []).concat(mapped);
+    if (typeof agentRenderDsh === "function") agentRenderDsh();
+    const more = document.getElementById("agent-sess-more");
+    if (more) more.textContent = _saTab.hasMore
+      ? ("加载更多（" + (agentSaSessions || []).length + "/" + _saTab.total + "）")
+      : ("已全部 " + (agentSaSessions || []).length + " 条");
+  } catch (e) {
+    if (window.__saToast) window.__saToast("会话加载失败：" + String(e.message || e).slice(0, 60), "err");
+  } finally {
+    _saTab.busy = false;
+  }
+}
+
+async function _saTabAct(sid, act) {
+  try {
+    if (act === "rename") {
+      const cur = ((agentSaSessions || []).find(function (x) { return x.id === sid; }) || {}).title || "";
+      const nv = window.prompt("重命名会话", cur);
+      if (nv == null) return;
+      await api("/api/sa/sessions/meta", { method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sid: sid, action: "rename", title: nv }) });
+    } else if (act === "pin") {
+      const it = (agentSaSessions || []).find(function (x) { return x.id === sid; }) || {};
+      await api("/api/sa/sessions/meta", { method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sid: sid, action: "pin", pinned: it.pinned ? 0 : 1 }) });
+    } else if (act === "del") {
+      if (!window.confirm("删除这个会话？（软删除，可从数据库恢复）")) return;
+      await api("/api/sa/sessions/meta", { method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sid: sid, action: "delete" }) });
+    } else { return; }
+    _saTabLoad(true);
+  } catch (e) {
+    if (window.__saToast) window.__saToast("操作失败：" + String(e.message || e).slice(0, 70), "err");
+  }
+}
+
+let __saTabTimer = null;
+document.addEventListener("input", function (e) {
+  const el = e.target;
+  if (!el || !el.id) return;
+  if (el.id === "agent-sess-q") {
+    clearTimeout(__saTabTimer);
+    __saTabTimer = setTimeout(function () { _saTab.q = el.value.trim(); _saTabLoad(true); }, 320);
+  } else if (el.id === "agent-art-q") {
+    if (typeof agentRenderDshArt === "function") agentRenderDshArt();
+  }
+}, true);
+
+document.addEventListener("click", function (e) {
+  const el = e.target;
+  if (!el || !el.closest) return;
+  const more = el.closest("#agent-sess-more");
+  if (more) { e.preventDefault(); _saTabLoad(false); return; }
+  const b2 = el.closest("[data-sa-act]");
+  if (b2) {
+    e.preventDefault();
+    e.stopPropagation();
+    const sid = b2.getAttribute("data-sid");
+    const act = b2.getAttribute("data-sa-act");
+    if (sid && act) _saTabAct(sid, act);
+  }
 }, true);
