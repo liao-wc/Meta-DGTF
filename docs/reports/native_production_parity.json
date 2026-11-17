@@ -1,0 +1,1173 @@
+{
+ "schema": "meta_dgtf.native.production_parity.v1",
+ "packs": 40,
+ "full_match": 34,
+ "match_rate": {
+  "state": 0.975,
+  "executed": 1.0,
+  "policy": 1.0,
+  "jump_count": 0.85,
+  "current_policy": 1.0
+ },
+ "rows": [
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 0,
+   "file": "run_20261117_095434_23496_55628e51_LAMOST等联合发现超大质量中子星系统.packed.json",
+   "question": "LAMOST等联合发现超大质量中子星系统，为什么重要？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 0,
+   "file": "run_20261116_084102_18088_43df5ea0_2026年11月我国人工智能行动重点拓.packed.json",
+   "question": "2026年11月我国人工智能+行动重点拓展哪些应用场景？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 0,
+   "file": "run_20261115_203712_4708_ec70270d_十五五时期保障和改善民生有哪些重点举措.packed.json",
+   "question": "十五五时期保障和改善民生有哪些重点举措？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": false,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "0",
+    "1",
+    "both",
+    "all",
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "prod_executed": [
+    "0",
+    "1",
+    "both",
+    "all",
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 1,
+   "file": "20261115_184054_质量重试是否应从事实题扩展到推理题.packed.json",
+   "question": "质量重试是否应从事实题扩展到推理题？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": false,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "0",
+    "1",
+    "both",
+    "all",
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "prod_executed": [
+    "0",
+    "1",
+    "both",
+    "all",
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 1,
+   "file": "20261115_183036_2026年11月中国疾控健康防护提示重点.packed.json",
+   "question": "2026年11月中国疾控健康防护提示重点关注哪些疾病？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": false,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "0",
+    "1",
+    "both",
+    "all",
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "prod_executed": [
+    "0",
+    "1",
+    "both",
+    "all",
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 1,
+   "file": "20261115_181724_HTTP201状态码表示什么.packed.json",
+   "question": "HTTP 201 状态码表示什么？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "0",
+    "1",
+    "both",
+    "all",
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "prod_executed": [
+    "0",
+    "1",
+    "both",
+    "all",
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "policy": [
+    "ascend"
+   ],
+   "jump_count": 1,
+   "file": "20261115_175306_HTTP200状态码表示什么.packed.json",
+   "question": "HTTP 200 状态码表示什么？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "0",
+    "0"
+   ],
+   "prod_executed": [
+    "0",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 1,
+   "file": "20261115_171328_HTTP200状态码表示什么.packed.json",
+   "question": "HTTP 200 状态码表示什么？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 0,
+   "file": "20261115_165728_HTTP200状态码表示什么.packed.json",
+   "question": "HTTP 200 状态码表示什么？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 0,
+   "file": "20261115_162913_HTTP200状态码表示什么.packed.json",
+   "question": "HTTP 200 状态码表示什么？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 0,
+   "file": "run_20261115_083509_9040_d5f7a3c2_第五届社会认知前沿问题暨人工智能与未来哲.packed.json",
+   "question": "第五届社会认知前沿问题暨人工智能与未来哲学研讨会主题是什么？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 0,
+   "file": "run_20261114_221938_16312_949d2132_2026年11月中国疾控健康防护提示重点.packed.json",
+   "question": "2026年11月中国疾控健康防护提示重点关注哪些疾病？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 0,
+   "file": "run_20261114_221409_17240_76cb7cad_2026年11月中国疾控健康防护提示重点.packed.json",
+   "question": "2026年11月中国疾控健康防护提示重点关注哪些疾病？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 0,
+   "file": "run_20261114_220400_22776_848c931b_2026年11月中国疾控健康防护提示重点.packed.json",
+   "question": "2026年11月中国疾控健康防护提示重点关注哪些疾病？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": false,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "0",
+    "1",
+    "0",
+    "1"
+   ],
+   "prod_executed": [
+    "0",
+    "1",
+    "0",
+    "1"
+   ],
+   "policy": [
+    "dialectic",
+    "ascend",
+    "descend"
+   ],
+   "jump_count": 1,
+   "file": "run_20261114_220136_10128_184113be_drysanity.packed.json",
+   "question": "dry sanity"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": false,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "0",
+    "1",
+    "0",
+    "1"
+   ],
+   "prod_executed": [
+    "1",
+    "0",
+    "1",
+    "0",
+    "1"
+   ],
+   "policy": [
+    "dialectic",
+    "descend",
+    "ascend",
+    "descend"
+   ],
+   "jump_count": 1,
+   "file": "run_20261114_215931_10128_9a9e8260_drysanity.packed.json",
+   "question": "dry sanity"
+  },
+  {
+   "checks": {
+    "state": false,
+    "executed": true,
+    "policy": true,
+    "jump_count": false,
+    "current_policy": true
+   },
+   "state_diffs": {
+    "answers1": {
+     "production": 13,
+     "ported": 0
+    }
+   },
+   "executed": [
+    "1",
+    "0",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "0",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 1,
+   "file": "run_20261114_214453_16916_72161f81_生态环境部在COP31中国角边会的主题是.packed.json",
+   "question": "生态环境部在COP31中国角边会的主题是什么？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 0,
+   "file": "run_20261114_214213_15072_a61359a5_生态环境部在COP31中国角边会的主题是.packed.json",
+   "question": "生态环境部在COP31中国角边会的主题是什么？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 0,
+   "file": "run_20261114_213457_11800_31ab3fda_生态环境部在COP31中国角边会的主题是.packed.json",
+   "question": "生态环境部在COP31中国角边会的主题是什么？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 0,
+   "file": "run_20261114_213206_16588_089e0c6f_生态环境部在COP31中国角边会的主题是.packed.json",
+   "question": "生态环境部在COP31中国角边会的主题是什么？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 0,
+   "file": "run_20261114_212708_9152_ef5d2851_生态环境部在COP31中国角边会的主题是.packed.json",
+   "question": "生态环境部在COP31中国角边会的主题是什么？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 0,
+   "file": "run_20261114_210318_20256_59b78dc9_生态环境部在COP31中国角边会的主题是.packed.json",
+   "question": "生态环境部在COP31中国角边会的主题是什么？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 0,
+   "file": "20261113_212205_2026北京公众考古季闭幕式发布了哪些.packed.json",
+   "question": "2026 北京公众考古季闭幕式发布了哪些考古新发现？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "1",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 0,
+   "file": "run_20261113_203413_13576_30d8ef3e_2026北京公众考古季闭幕式发布了哪些.packed.json",
+   "question": "2026 北京公众考古季闭幕式发布了哪些考古新发现？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "both",
+    "all",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "both",
+    "all",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 1,
+   "file": "20261111_172748_我国天文学家提出磁制动刹车模型如何.packed.json",
+   "question": "我国天文学家提出磁制动“刹车模型”，如何解释低质量X射线双星演化？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "both",
+    "all",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "both",
+    "all",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 1,
+   "file": "20261111_092852_深度分析SuperAgent如何集.packed.json",
+   "question": "深度分析：Super Agent 如何集成 DSH 与 DGTF 引擎"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "both",
+    "all",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "both",
+    "all",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 1,
+   "file": "20261111_062906_北京团队自研Argus机器学习模型上.packed.json",
+   "question": "北京团队自研 Argus 机器学习模型上线，释放了哪些信号？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "both",
+    "all",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "both",
+    "all",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 1,
+   "file": "20261111_002922_中国在希腊首个联合考古项目取得哪些阶段性.packed.json",
+   "question": "中国在希腊首个联合考古项目取得哪些阶段性进展？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "both",
+    "all",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "both",
+    "all",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 1,
+   "file": "20261110_114247_什么是心医融合请用一句话说明.packed.json",
+   "question": "什么是心医融合？请用一句话说明"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "both",
+    "all",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "both",
+    "all",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 1,
+   "file": "20261110_053559_前三季度全国地表水ⅠⅢ类水质861.packed.json",
+   "question": "前三季度全国地表水Ⅰ—Ⅲ类水质86.1%，改善来自哪里？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "both",
+    "all",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "both",
+    "all",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 1,
+   "file": "20261109_233837_截至10月末我国外汇储备34052亿美元.packed.json",
+   "question": "截至10月末我国外汇储备34052亿美元，说明了什么？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "both",
+    "all",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "both",
+    "all",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 1,
+   "file": "20261109_173752_北京首次发现隋代长城遗存对长城史研究意.packed.json",
+   "question": "北京首次发现隋代长城遗存，对长城史研究意味着什么？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 1,
+   "file": "20261109_054803_V1生成链自检你好.packed.json",
+   "question": "V1生成链自检：你好"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "0",
+    "both",
+    "all"
+   ],
+   "prod_executed": [
+    "1",
+    "0",
+    "both",
+    "all"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 1,
+   "file": "20261109_052802_B模式自检道是什么.packed.json",
+   "question": "B模式自检：道是什么？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "both",
+    "all",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "both",
+    "all",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 1,
+   "file": "20261108_222556_如何理解创造与秩序的关系.packed.json",
+   "question": "如何理解创造与秩序的关系？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "both",
+    "all",
+    "0"
+   ],
+   "prod_executed": [
+    "1",
+    "both",
+    "all",
+    "0"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 1,
+   "file": "20261108_222440_如何理解创造与秩序的关系.packed.json",
+   "question": "如何理解创造与秩序的关系？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "0",
+    "both",
+    "all"
+   ],
+   "prod_executed": [
+    "1",
+    "0",
+    "both",
+    "all"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 1,
+   "file": "20261108_221734_如何理解创造与秩序的关系.packed.json",
+   "question": "如何理解创造与秩序的关系？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "0",
+    "both",
+    "all"
+   ],
+   "prod_executed": [
+    "1",
+    "0",
+    "both",
+    "all"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 1,
+   "file": "20261108_221646_如何理解创造与秩序的关系.packed.json",
+   "question": "如何理解创造与秩序的关系？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "0",
+    "both",
+    "all"
+   ],
+   "prod_executed": [
+    "1",
+    "0",
+    "both",
+    "all"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 1,
+   "file": "20261108_221507_如何理解创造与秩序的关系.packed.json",
+   "question": "如何理解创造与秩序的关系？"
+  },
+  {
+   "checks": {
+    "state": true,
+    "executed": true,
+    "policy": true,
+    "jump_count": true,
+    "current_policy": true
+   },
+   "state_diffs": {},
+   "executed": [
+    "1",
+    "0",
+    "both",
+    "all"
+   ],
+   "prod_executed": [
+    "1",
+    "0",
+    "both",
+    "all"
+   ],
+   "policy": [
+    "dialectic",
+    "descend"
+   ],
+   "jump_count": 1,
+   "file": "20261108_221356_如何理解创造与秩序的关系.packed.json",
+   "question": "如何理解创造与秩序的关系？"
+  }
+ ]
+}

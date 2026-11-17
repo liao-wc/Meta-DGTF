@@ -6766,7 +6766,8 @@ def _super_agent_unified_run_impl(payload: dict) -> dict:
                "allowed_tools", "web_wait_s", "images", "image_detail",
                "thinking", "reasoning_effort", "budget_mode",
                "deepseek_web_mode", "task_timeout_s", "allow_web",
-               "full_power", "review_repairs", "native_control"):
+               "full_power", "review_repairs", "native_control",
+               "native_policy"):
         if _k in payload:
             _ctx[_k] = payload.get(_k)
     _sid = str(payload.get("session_id") or payload.get("local_session_id")
@@ -22263,7 +22264,7 @@ class Handler(BaseHTTPRequestHandler):
                                "images", "image_detail",
                                "thinking", "reasoning_effort",
                                "full_power", "review_repairs",
-                               "native_control",
+                               "native_control", "native_policy",
                                # ★ 动态最优：预算模式（frugal/balanced/premium）
                                "budget_mode", "deepseek_web_mode",
                                "task_timeout_s", "allow_web"):

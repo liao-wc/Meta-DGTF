@@ -83,6 +83,15 @@ def decide(request: dict, registry, feedback=None) -> dict:
     elif prefer in ("kernel", "kernel_engine") or bool(ctx.get("use_kernel_engine")):
         engine = "kernel_engine"
         why.append("显式要求移植内核：kernel_engine")
+    elif (str(ctx.get("native_policy") or os.getenv("DGTF_SA_NATIVE_POLICY", "off"))
+          .strip().lower() in ("takeover", "on", "true")
+          and not write_intent and not images and not ctx.get("dry_run") and prefer != "engine"
+          and (any(w in low for w in _DEEP_WORDS)
+               or (want_tools
+                   and str((request or {}).get("permission") or "")
+                   == "read-only"))):
+        engine = "dgtf_native"
+        why.append("native_policy=takeover：只读/研究任务走 DGTF native")
     elif prefer == "engine" or any(w in low for w in _DEEP_WORDS):
         engine = "kernel_engine"
         why.append("深度研究/满血引擎：kernel_engine（移植 V2.4.1）")
@@ -112,7 +121,7 @@ def decide(request: dict, registry, feedback=None) -> dict:
         route = symbolic.normalize_route(explicit_route,
                                          symbolic.ROUTE_PRESETS["chat"])
         why.append("显式路线：" + ",".join(route))
-    elif engine in ("dgtf_engine", "kernel_engine"):
+    elif engine in ("dgtf_engine", "kernel_engine", "dgtf_native"):
         route = symbolic.ROUTE_PRESETS["research"]
     elif engine == "agent_loop":
         route = symbolic.ROUTE_PRESETS["tools"]
@@ -123,6 +132,8 @@ def decide(request: dict, registry, feedback=None) -> dict:
 
     if engine in ("dgtf_engine", "kernel_engine"):
         need, family = "deep", "deep"
+    elif engine == "dgtf_native":
+        need, family = ("deep", "deep") if any(w in low for w in _DEEP_WORDS) else ("research", "research")
     elif engine == "agent_loop" or write_intent:
         need, family = "execute", "execute"
     elif want_tools:

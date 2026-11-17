@@ -71,6 +71,21 @@ class TestOracle(unittest.TestCase):
         self.assertEqual(d["route"], ["0", "1", "both", "all"])
         self.assertTrue(d["write_intent"])
 
+    def test_native_takeover_for_readonly_research(self):
+        d = oracle.decide(req("请做深度研究并给出完整报告",
+                              native_policy="takeover"),
+                          reg(Stub("remote", kind=bd.KIND_HYBRID,
+                                   caps=("tools",))))
+        self.assertEqual(d["engine"], "dgtf_native")
+        self.assertEqual(d["need"], "deep")
+
+    def test_native_takeover_does_not_hijack_write(self):
+        d = oracle.decide(req("修改文件并运行测试",
+                              native_policy="takeover"),
+                          reg(Stub("remote", kind=bd.KIND_HYBRID,
+                                   caps=("tools",))))
+        self.assertNotEqual(d["engine"], "dgtf_native")
+
     def test_explicit_route_is_honored(self):
         d = oracle.decide(req("研究一下", route="0,1"), reg(Stub("remote")))
         self.assertEqual(d["route"], ["0", "1"])
