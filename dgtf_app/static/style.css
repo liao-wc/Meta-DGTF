@@ -123,7 +123,13 @@ body.panel-open #sheet{background:rgba(11,13,18,.85) !important;backdrop-filter:
 html[data-theme="light"] body.panel-open #sheet{background:rgba(246,247,251,.86) !important}
 
 
+/* ★ 用户要求：视图不要边框。全局 focus 环会让大容器（对话区/输入区）套一圈蓝框，
+   这里只在**真正需要键盘可见性**的小控件上保留，大容器一律不画。 */
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+main.stage:focus,main.stage:focus-visible,
+.runlog:focus,.runlog:focus-visible,.runlog:focus-within,
+#runlog:focus,#runlog:focus-visible,#runlog:focus-within,
+.composer:focus-within{outline:0 !important}
 
 h1,h2,h3,.task-q,.item .t,.md p{text-wrap:pretty}
 
@@ -300,7 +306,7 @@ h1,h2,h3,.task-q,.item .t,.md p{text-wrap:pretty}
   width:var(--drawer-w);
   max-width:94vw;
   display:flex;flex-direction:column;overflow:hidden;
-  background:var(--ground);border-right:1px solid var(--hair-2);box-shadow:var(--shadow-lg);
+  background:var(--ground);border-right:0;box-shadow:0 12px 40px rgba(0,0,0,.18);
   /* ★ R38：平移 + **淡出**（用户要求「侧边栏效果为淡出」）+ 放慢到 .6s
      —— 与 main.stage 同一条时长，开门时「让位平移」与「抽屉淡入」同步落点。 */
   opacity:0;
@@ -309,7 +315,7 @@ h1,h2,h3,.task-q,.item .t,.md p{text-wrap:pretty}
 .drawer.open{transform:none;opacity:1}
 /* 抽屉头：**内容整体居中**；关闭键绝对定位到右侧（不把标题挤偏） */
 .drawer-head{position:relative;display:flex;align-items:center;justify-content:center;
-  gap:10px;padding:12px 14px;border-bottom:1px solid var(--hair);flex:0 0 auto}
+  gap:10px;padding:12px 14px 6px;border-bottom:0;flex:0 0 auto}
 .drawer-head .icon-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
 .drawer-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
   gap:clamp(9px,2.2vh,24px);padding:clamp(10px,2.2vh,20px) 14px 8px}
@@ -652,6 +658,7 @@ body.drawer-open.stage-run #goal-bar{
   padding:12px 14px 8px;box-shadow:var(--shadow);
   transition:border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease);
 }
+/* ★ 输入框聚焦：保留蓝边 + 光晕（用户明确要求保留） */
 .composer:focus-within{border-color:rgba(94,106,210,.55);
   box-shadow:0 0 0 3px rgba(94,106,210,.12),var(--shadow)}
 textarea#question{
@@ -861,9 +868,10 @@ kbd{font-family:var(--f-mono);font-size:10.5px;line-height:1;color:var(--t2);
 .dd.open .dd-car{border-top:0;border-bottom:5px solid var(--accent)}
 /* ★ `z-index` 必须**高于全屏面板层**（`#sheet` = 65）：菜单挂在 body 上、在 sheet 之外，
    层级低了会被整个盖住 —— 表现就是「点开下拉看不见任何选项」。 */
+/* ★ 用户要求：菜单不画描边，只用投影浮起 */
 .dd-menu{display:none;position:fixed;z-index:80;max-height:242px;overflow:auto;padding:4px;
-  background:var(--s2);border:1px solid var(--hair-2);border-radius:var(--r-sm);
-  box-shadow:var(--shadow-lg)}
+  background:var(--s2);border:0;border-radius:var(--r-md);
+  box-shadow:0 10px 34px rgba(0,0,0,.16)}
 /* 展开时菜单会被 app.js 挂到 <body>（躲开 .advanced 的裁剪与 #view-run 的 transform），
    所以显隐靠自己的 .show，不再依赖 .dd.open 这个祖先。 */
 .dd-menu.show{display:block;animation:ddIn .12s var(--ease) both}
@@ -924,8 +932,9 @@ kbd{font-family:var(--f-mono);font-size:10.5px;line-height:1;color:var(--t2);
   margin:0;text-align:center}
 /* ★ R28：日志头 **flex 三段**：徽章贴左 / **题目 + 元信息同栏、一起居中** / 三个链接贴右。
    左右两组等权（flex:1 1 0）⇒ 中间那栏恒在页面正中。题目与元信息同色同字号（蓝）。 */
-.runlog-head{display:flex;align-items:center;gap:14px;padding:11px 16px;
-  border-bottom:1px solid var(--log-hair);flex:0 0 auto;position:relative;
+/* ★ 用户要求：头部不要分隔线，靠留白分层 */
+.runlog-head{display:flex;align-items:center;gap:14px;padding:10px 16px 6px;
+  border-bottom:0;flex:0 0 auto;position:relative;
   /* ★★ R39：**状态色同源变量** —— 左边的状态徽章（`.runlog-head .badge.*`）与右边的
      三个胶囊（`.rl-files.st-* a`）都引用**这同一组**，改一处两边同时变 ⇒
      从机制上消灭「运行中两边颜色不一致」（用户连报两轮同一现象）。
@@ -2125,7 +2134,7 @@ body.stage-empty main.stage{padding-bottom:20px}
 
 /* Super-Agent 对话视图：更接近 DSH 对话 */
 #runlog.sa-chat { max-width: 980px; margin: 0 auto; color: #111827; }
-#runlog.sa-chat .runlog-head { border-bottom: 1px solid rgba(0,0,0,.08); padding-bottom: 8px; }
+#runlog.sa-chat .runlog-head { border-bottom: 0; padding-bottom: 6px; }
 #runlog.sa-chat .runlog-body {
   display: flex; flex-direction: column; gap: 6px;
   padding: 18px 20px 26px; background: transparent;
@@ -2135,7 +2144,7 @@ body.stage-empty main.stage{padding-bottom:20px}
 #runlog.sa-chat .sa-bubble {
   max-width: 82%; padding: 10px 14px; border-radius: 14px 14px 4px 14px;
   background: #1d4ed8; color: #fff; font-size: 14px; line-height: 1.6;
-  box-shadow: 0 1px 2px rgba(0,0,0,.25);
+  box-shadow: none;
 }
 #runlog.sa-chat .sa-process {
   background: #F6F7F9; border: 1px solid #E5E7EB; border-radius: 12px;
@@ -2170,6 +2179,8 @@ body.stage-empty main.stage{padding-bottom:20px}
 #runlog.sa-chat #auto-events .sa-assistant { order: 9999; margin-top: 10px; }
 #runlog.sa-chat #auto-events .ghost { order: 9998; align-self: flex-start; }
 
+/* ★ 用户澄清（2026-11-17）：**输入框蓝框要保留**，去掉的是「视图」边框。
+   这里恢复 sa-mode 的靛蓝描边作为"已进入该模式"的视觉锚点。 */
 body.sa-mode .composer{border-color:rgba(94,106,210,.45)}
 body.sa-mode #pill-dgtf-agent{outline:1px solid rgba(94,106,210,.55)}
 #sa-conv-bar .dsh-conv-current{color:#374151;font-weight:600}
@@ -2874,8 +2885,9 @@ html[data-theme="light"] body:not(.panel-open):not(.drawer-open) #app-live-statu
   white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 
 /* 用户气泡：透明背景 */
-#runlog-body .sa-bubble{background:transparent !important;color:var(--t1) !important;
-  border:1px solid var(--hair);box-shadow:none !important}
+/* ★ 用户要求：用户气泡也无边框（原来 1px 描边）。用极淡底色区分，不再画线 */
+#runlog-body .sa-bubble{background:rgba(0,0,0,.035) !important;color:var(--t1) !important;
+  border:0;box-shadow:none !important}
 
 html[data-theme="native"] #runlog-body .sa-bubble,
 html[data-theme="light"] #runlog-body .sa-bubble{color:#111827 !important}
@@ -3173,3 +3185,32 @@ body.stage-empty #home-sa-card{position:relative;top:var(--home-shift,0px)}
   background:var(--s1);border:1px solid var(--hair);border-radius:8px;padding:4px 8px}
 .sa-mission-goal{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sa-mission-item .ghost{font-size:10px;padding:1px 6px}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ★★ 用户明确要求：「**视图**不要边框，气泡也不要边框」（**输入框蓝框保留**）。
+   历史上这条蓝边来自多处（sa-mode 常驻 / focus-within / 全局 focus-visible /
+   box-shadow spread），逐条追容易漏。这里在**文件末尾**用 !important 兜底：
+   对话区一律不画描边与焦点环；输入区的蓝框保留（它是模式/焦点指示）。
+   ═══════════════════════════════════════════════════════════════════════ */
+/* 输入框**保留**蓝框（用户 2026-11-17 澄清）：这里只清掉焦点环，不动描边 */
+body .composer:focus,
+body .composer:focus-visible{outline:0 !important}
+body .runlog,
+body #runlog,
+body.stage-run .runlog,
+body .runlog:focus,
+body .runlog:focus-within,
+body #runlog:focus,
+body #runlog:focus-within,
+body main.stage:focus,
+body main.stage:focus-visible{
+  border:0 !important;
+  outline:0 !important;
+}
+/* 气泡（含用户气泡）：不要描边、不要投影 */
+body #runlog-body .sa-main-reply,
+body #runlog-body .sa-bubble,
+body #runlog.sa-chat .sa-bubble{
+  border:0 !important;
+  box-shadow:none !important;
+}

@@ -1,3 +1,23 @@
+【App 2.11.308（2026-11-17，UI · 澄清：输入框蓝框保留，只去掉「视图」边框）】· 引擎 V2.4.1
+【修正上一版做过头】2.11.307 把输入区 `.composer` 的描边一并拔了，但用户要的是**视图**去边框、**输入框蓝框保留**。本版恢复三处：① `body.sa-mode .composer{border-color:rgba(94,106,210,.45)}`（模式标识）；② `.composer:focus-within` 的靛蓝描边 + `0 0 0 3px rgba(94,106,210,.12)` 光晕；③ 末尾兜底规则里移除 `.composer`，只清它的焦点环、不动描边。
+【保留的去边框】视图 `.runlog`/`#runlog`/`main.stage` 仍 `border:0/outline:0`；气泡 `.sa-main-reply`、用户气泡 `.sa-bubble` 仍 `border:0;box-shadow:none`。
+【教训】"去边框"要问清**对象**：容器边框（噪音）与输入控件边框（状态指示）语义相反，一刀切必返工。
+【验证】门禁 32/0。
+【App 2.11.307（2026-11-17，UI · 用末尾 !important 一次拔净输入区/对话区/气泡的边框）】· 引擎 V2.4.1
+【为何这轮才彻底】这条蓝边在历史上由**至少四处**叠加产生：`body.sa-mode .composer` 常驻描边、`.composer:focus-within` 蓝色描边+光晕、全局 `:focus-visible{outline:2px}`、以及 box-shadow 的 spread 光晕。逐条追改了三轮仍有残留 ⇒ 改为在**样式表末尾**统一兜底：`border:0/outline:0 !important`，box-shadow 只留中性投影。
+【覆盖范围】输入区 `.composer`（含 sa-mode/stage-empty/stage-run/focus 全状态）、对话区 `.runlog`/`#runlog`/`main.stage`、气泡 `.sa-main-reply` 与用户气泡 `.sa-bubble`。
+【方法教训】同一视觉特征若在多处定义，**不要在源头逐个消**（容易漏、易回归），应在**层叠终点**一次性归零并写清原因。
+【验证】门禁 32/0。
+【App 2.11.306（2026-11-17，UI · 拔掉 Super Agent 模式常驻蓝边）】· 引擎 V2.4.1
+【★ 真根因】截图里输入框那圈蓝边**不是 focus 产生的**，而是 `body.sa-mode .composer{border-color:rgba(94,106,210,.45)}` —— 进入 Super Agent 模式就**常驻**一条靛蓝描边。前两轮我只改了 `:focus-within` 与全局 `:focus-visible`，所以「改了没效果」。
+【修法】`border-color:transparent` + 极淡靛蓝底 `rgba(94,106,210,.05)` + 投影，表达"已在该模式"但不画线。
+【方法教训】排查"边框"要按 **常驻规则 → 状态规则（:focus/:hover）→ outline → box-shadow** 的顺序查，不能一上来只盯 focus。`grep -n "\.composer"` 一条条看比猜快得多。
+【验证】门禁 32/0。
+【App 2.11.305（2026-11-17，UI · 用户气泡/头部/对话库/抽屉去边框 + 去焦点蓝框）】· 引擎 V2.4.1
+【去边框】① 用户消息气泡：`border:1px solid var(--hair)` → `border:0`，改极淡底色 `rgba(0,0,0,.035)` 区分；② 视图头部 `.runlog-head`：去 `border-bottom`，padding 改 `10px 16px 6px` 靠留白分层；③ 历史对话库 `.dd-menu`：去描边、圆角加大、投影加深；④ 抽屉 `.drawer`：去 `border-right`，改投影浮起；抽屉头去分隔线。
+【★ 焦点蓝框根因】截图里包围对话区/输入框的蓝色大框，来自全局 `:focus-visible{outline:2px solid var(--accent)}` —— 大容器获得焦点就套一圈。已对 `main.stage / .runlog / #runlog / .composer` 全部 `outline:0`；`.composer:focus-within` 也不再换蓝色描边+光晕，只轻微加深投影。
+【★ 缓存坑（本次最大教训）】CSS 引用是 `/static/style.css?v=2.11.304-release`，**改了 CSS 但没升版本号 ⇒ 浏览器一直吃缓存的旧样式**，连续两轮「改了没效果」都是这个原因。以后改前端样式**必须同步升版本号**（URL 才会变）。
+【验证】门禁 32/0。
 【App 2.11.304（2026-11-17，UI · 过程移到结果上方 + 视图/气泡去边框）】· 引擎 V2.4.1
 【过程位置】用户要求「展开内容在结果上面」：`.sa-main-reply` 内顺序改为 head(按钮) → process(过程) → body(结果)；`.sa-local-process` 边距从 `margin-top:10px` 调成 `margin:2px 0 10px`（上紧下松），展开后过程紧贴按钮、结果在下方。
 【去边框】① 气泡 `.sa-main-reply`：`border:0; box-shadow:none`（原 1px 灰边 + 投影）；② 对话区：`.runlog` 的 `border:1px solid transparent` 改 `border:0`，三个主题下 `#runlog` 的 `border-color` 全部改 `transparent`。
