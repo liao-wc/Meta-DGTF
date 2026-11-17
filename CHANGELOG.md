@@ -1,3 +1,12 @@
+【App 2.11.355（2026-11-17，OPS · 收口失败留痕：不再静默吞掉）】· 引擎 V2.4.1
+【问题】2.11.354 的 `_sa_finalize_run()` 里所有异常都 `except: pass`。理由是"辅助动作不能打断主链路"——但代价是：**「收口坏了」和「正常跳过」在外部完全无法区分**。今天所有数据丢失问题都是这么静默发生的（`/unified/run` 从不调 save_session，跑了十几个小时没人发现）。
+【改动】
+① `_sa_finalize_warn(run, err)`：失败时往 `dgtf_memory/agent_console/finalize_warnings.jsonl` 追加一行（ts / run_id / session_id / status / error），**不抛、不打断**；
+② `_sa_finalize_run` 的 except 分支改为先留痕再返回 False；
+③ 新增 `GET /api/sa/finalize/warnings?limit=50` 供排查。
+【★ 关键区分】正常跳过（sid 无效 / 占位符 current / 已收口幂等）**不写告警**；只有**异常**才写。否则幂等命中会天天刷假警 —— 这和 2.11.344 反向审计的教训一致：**告警要少而准，多了就没人看**。
+【实测】`_sa_finalize_warn({'id':'test-warn-1',...}, RuntimeError('模拟收口异常'))` → 写入成功，`_sa_finalize_warnings(5)` 读回 `total=1`，内容含 run_id 与错误信息。
+【验证】门禁 32/0。
 【App 2.11.354（2026-11-17，REFACTOR · run 生命周期统一收口：一处写库，处处生效）】· 引擎 V2.4.1
 【问题（架构级）】四个落盘点分散在四个函数里、互不校验：
 · `save_session()` —— 只在**本地执行链**调用；

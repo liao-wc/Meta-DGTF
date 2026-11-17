@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.354"
+APP_VERSION = "2.11.355"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -9565,6 +9565,30 @@ def _sa_coordinator_snapshot() -> dict:
 _SA_ASYNC_DIR = Path(__file__).resolve().parent.parent / "dgtf_memory" / "agent_console" / "async_runs"
 
 
+def _sa_finalize_warn(run: dict, err) -> None:
+    """收口失败时留痕（不抛）。
+
+    为什么需要：`_sa_finalize_run` 里所有异常都被 `except: pass` 吃掉，
+    于是"收口坏了"和"收口正常跳过"在外部完全无法区分 ——
+    今天所有数据丢失问题都是这么静默发生的。
+    这里只追加一行 JSONL，不打断主链路；出问题时能查到「哪一轮没写进去、为什么」。
+    """
+    try:
+        d = _SA_ASYNC_DIR.parent
+        d.mkdir(parents=True, exist_ok=True)
+        rec = {
+            "ts": __import__("time").time(),
+            "run_id": str((run or {}).get("id") or ""),
+            "session_id": str((run or {}).get("session_id") or ""),
+            "status": str((run or {}).get("status") or ""),
+            "error": str(err)[:300],
+        }
+        with (d / "finalize_warnings.jsonl").open("a", encoding="utf-8") as f:
+            f.write(__import__("json").dumps(rec, ensure_ascii=False) + chr(10))
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _sa_finalize_run(run: dict) -> bool:
     """一次 run 结束的统一收口：会话历史 / 会话状态 / 执行过程。
 
@@ -9611,8 +9635,28 @@ def _sa_finalize_run(run: dict) -> bool:
         except Exception:  # noqa: BLE001
             pass
         return True
-    except Exception:  # noqa: BLE001
+    except Exception as _e_fin:  # noqa: BLE001
+        # ★ 留痕但不打断：调用方仍拿到 False，主链路不受影响。
+        _sa_finalize_warn(run, _e_fin)
         return False
+
+
+def _sa_finalize_warnings(limit: int = 50) -> dict:
+    """读最近的收口告警（供面板/排查用）。"""
+    try:
+        fp = _SA_ASYNC_DIR.parent / "finalize_warnings.jsonl"
+        if not fp.is_file():
+            return {"ok": True, "items": [], "total": 0}
+        lines = fp.read_text(encoding="utf-8", errors="replace").strip().split(chr(10))
+        items = []
+        for ln in lines[-max(1, int(limit)):]:
+            try:
+                items.append(__import__("json").loads(ln))
+            except Exception:  # noqa: BLE001
+                continue
+        return {"ok": True, "items": items, "total": len(lines)}
+    except Exception as _e:  # noqa: BLE001
+        return {"ok": False, "error": str(_e)[:200], "items": [], "total": 0}
 
 
 def _sa_async_save(run: dict) -> bool:
@@ -20982,6 +21026,12 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_tl:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_tl)}, 500)
+        if p == "/api/sa/finalize/warnings":
+            try:
+                _lim = int((q.get("limit") or ["50"])[0] or 50)
+                return self._json(_sa_finalize_warnings(_lim))
+            except Exception as _exc_fw:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_fw)[:200]}, 500)
         if p == "/api/sa/sessions":
             try:
                 from dgtf_app import agent_console as _ac
