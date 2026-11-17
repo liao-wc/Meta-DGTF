@@ -228,13 +228,25 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
         q = int(getattr(b, "quality", 0) or 0)
         cost = _cost(b)
         if _mode == "frugal":
-            # 成本升序优先，同成本再比质量
-            score = (0 if b.name == preferred else 1, cost, -q, b.name)
+            # ★ 2026-11-17 用户要求：**本地降为兜底**。
+            #   原来 frugal 只看成本，会把 quality<=2 的本地路径（mission / local）
+            #   顶到链首 —— 但本机只有 Qwen2.5-0.5B，它只能做自检/路由这类判断，
+            #   拿去答真实任务会给出「看起来完成了其实是垃圾」的答案，
+            #   比不答更糟。这里让质量档先于成本：quality>2 的优先，
+            #   本地只在前者全部不可用时才被选中。
+            # 按**名字**判本地（不能按 quality：mission 与 dsh 同为 2，
+            # 只比 quality 会让 mission 靠成本优势排到 dsh 前面）。
+            _low = 1 if b.name in ("mission", "local") else 0
+            score = (_low, 0 if b.name == preferred else 1, cost, -q, b.name)
         elif _mode == "premium":
-            # 质量降序优先，同质量再比成本
-            score = (0 if b.name == preferred else 1, -q, cost, b.name)
+            # 质量降序优先，同质量再比成本；本地同样垫底
+            _low = 1 if b.name in ("mission", "local") else 0
+            score = (_low, 0 if b.name == preferred else 1, -q, cost, b.name)
         else:
-            score = (0 if b.name == preferred else 1, -q, cost, b.name)
+            # balanced：本地垫底 —— 本机只有 0.5B，任何模式下都不该抢在
+            # 能真正执行的执行器前面。
+            _low = 1 if b.name in ("mission", "local") else 0
+            score = (_low, 0 if b.name == preferred else 1, -q, cost, b.name)
         return score
 
     primary = sorted([b for b in usable if b.kind in primary_kinds], key=_order)

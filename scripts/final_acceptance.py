@@ -82,6 +82,8 @@ STEPS = [
     ("app_plan_matrix", ["scripts/app_plan_matrix_check.py"], POLICY_STRICT),
     ("app_dual_judge_guard", ["scripts/app_dual_judge_guard_check.py"], POLICY_STRICT),
     ("compare_eval_selftest", ["scripts/local_model/test_compare_eval.py"], POLICY_STRICT),
+    # 本地后端必须垫底（用户要求「本地模型降为兜底」，2026-11-17）
+    ("local_ranks_last", ["scripts/test_local_ranks_last.py"], POLICY_STRICT),
     ("train_guard", ["scripts/local_model/test_train_guard.py"], POLICY_STRICT),
     ("app_cache_bypass", ["scripts/local_model/test_app_cache_bypass.py"], POLICY_STRICT),
     # ★ 依赖 8772：服务不可达时脚本 exit 0 + `SKIP: 服务不可达`（旧版被当 PASS = 假绿）。

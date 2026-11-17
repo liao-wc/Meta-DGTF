@@ -1,3 +1,15 @@
+【App 2.11.356（2026-11-17，ROUTE · 本地模型降为兜底：任何预算模式都不抢链首）】· 引擎 V2.4.1
+【为什么改】实测本机加载的是 **Qwen2.5-0.5B-Instruct**（5 亿参数），只挂了 4 个轻适配器（self_check / self_check_min / dual_judge / route）。它**能判断、不能执行**：拿去做真实任务会产出"看起来完成了、其实是垃圾"的答案，比不答更糟。
+【原状态】`frugal`（省钱）模式只看成本 ⇒ 免费的本地路径被顶到链首；`balanced`/`premium` 下 `mission`（quality=2）与 `dsh` 同级，再凭成本优势排到前面。
+【改法】`_order()` 三个分支统一加本地垫底位：`_low = 1 if b.name in ("mission","local") else 0`。
+**按名字判，不按 quality 判** —— mission 与 dsh 同为 quality=2，只比 quality 分不开（第一次就是这么改错的，验证时 mission 仍排第一）。
+【实测三模式排序】
+· frugal    → workbuddy_tools → dsh → remote → **mission**
+· balanced  → remote → workbuddy_tools → dsh → **mission**
+· premium   → remote → workbuddy_tools → dsh → **mission**
+【判据】新增 `scripts/test_local_ranks_last.py`：3 任务 × 3 模式，断言 `chain[0]` 不属于 `{mission, local}`。已接进 `final_acceptance.py` 的 STEPS（POLICY_STRICT）。它盯的是**排序结果**而非实现 —— 以后重写 `_order()` 也管用。
+【★ 说明】`local`（8773）本来就默认关闭（注释写明它是 QA 校验器、不是通用模型）；真正在跑本地的是 `mission`（只读本地 mission，零 API 成本）。两者一起垫底。
+【验证】判据 PASS（3×3）；门禁 32/0。
 【App 2.11.355（2026-11-17，OPS · 收口失败留痕：不再静默吞掉）】· 引擎 V2.4.1
 【问题】2.11.354 的 `_sa_finalize_run()` 里所有异常都 `except: pass`。理由是"辅助动作不能打断主链路"——但代价是：**「收口坏了」和「正常跳过」在外部完全无法区分**。今天所有数据丢失问题都是这么静默发生的（`/unified/run` 从不调 save_session，跑了十几个小时没人发现）。
 【改动】
