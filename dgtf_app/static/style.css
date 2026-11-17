@@ -3282,7 +3282,7 @@ body:not(.sa-agent-mode) #rl-governance{display:none !important}
    ⚠ 原生 <select> 的宽度由**最长 option** 决定，无法做到"宽度刚好等于
      当前显示的文字"；这里只保证高度与留白贴合，宽度仍随选项内容变化。
    ═════════════════════════════════════════════════════════════════════ */
-#sa-history-select.history-badge{
+#sa-hist-btn.history-badge{
   height:18px !important;line-height:18px !important;
   font-size:10px !important;padding:0 6px 0 14px !important;
   border-radius:9px !important;
@@ -3297,5 +3297,33 @@ body:not(.sa-agent-mode) #rl-governance{display:none !important}
   50%{box-shadow:0 0 0 2px rgba(34,197,94,.18)}
 }
 @media (prefers-reduced-motion: reduce){
-  #sa-history-select.history-badge{animation:none}
+  #sa-hist-btn.history-badge{animation:none}
 }
+
+/* ═══ 会话下拉浮层（2026-11-17）═══
+   原生 select 宽度由最长 option 决定，永远比按钮文字宽；这里换成
+   自定义浮层：可搜索、长标题省略、点外关闭。 */
+#sa-history-wrap{position:relative;display:inline-flex;align-items:center}
+#sa-hist-btn.history-badge{cursor:pointer;display:inline-flex;align-items:center;
+  justify-content:center;font-family:inherit}
+#sa-hist-btn.history-badge.on{background:rgba(35,47,158,.16) !important;
+  border-color:rgba(35,47,158,.42) !important}
+.sa-hist-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:130;
+  width:330px;max-width:86vw;background:#FFFFFF;border-radius:12px;
+  box-shadow:0 12px 36px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.05);
+  padding:8px;display:flex;flex-direction:column;gap:6px}
+.sa-hist-q{height:28px;border:0;background:#F3F4F6;border-radius:8px;
+  padding:0 10px;font-size:11.5px;outline:none;color:#111827;
+  font-family:inherit;box-sizing:border-box;width:100%}
+.sa-hist-q:focus{background:#EDEFF3}
+.sa-hist-list{max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:1px}
+.sa-hist-item{display:flex;align-items:center;gap:7px;padding:6px 8px;
+  border-radius:8px;cursor:pointer}
+.sa-hist-item:hover{background:rgba(0,0,0,.05)}
+.sa-hist-kind{font-size:9px;padding:1px 5px;border-radius:5px;flex:0 0 auto;
+  background:rgba(94,106,210,.14);color:#3F3FA0;white-space:nowrap}
+.sa-hist-kind.k-dsh{background:rgba(15,110,86,.14);color:#0F6E56}
+.sa-hist-t{flex:1 1 auto;min-width:0;font-size:11.5px;color:#111827;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sa-hist-n{font-size:10px;color:#9CA3AF;flex:0 0 auto;white-space:nowrap}
+.sa-hist-empty{padding:18px;text-align:center;font-size:11.5px;color:#9CA3AF}

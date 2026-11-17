@@ -1680,6 +1680,30 @@ async function saveDgtfAgentConfig() {
 
 let saHistoryRows = null;
 
+function _saHistPick(v) {
+  v = String(v || '');
+  if (!v) return;
+  if (v === '__live__') { returnToLiveSa(); return; }
+  if (v === '__main_live__') {
+    switchSaSessionLive(window.__mainSaSession, 'main', '主会话（实时）');
+    return;
+  }
+  if (v === '__child_live__') {
+    switchSaSessionLive(window.__childSaSession, 'child',
+    saSessionHeaderLabel('child', window.__childSaSession));
+    return;
+  }
+  if (v.indexOf('__child_live__:') === 0) {
+    const _csid = v.slice('__child_live__:'.length);
+    switchSaSessionLive(_csid, 'child', saSessionHeaderLabel('child', _csid));
+    return;
+  }
+  const kind = v.indexOf('dsh:') === 0 ? 'dsh' : 'sa';
+  const id = v.slice(kind === 'dsh' ? 4 : 3);
+  if (kind === 'dsh') { resumeDshChat(id).catch(function () {}); }
+  else { loadSaHistory(id); }
+}
+
 function renderSaHistoryOptions() {
   const sel = $('#sa-history-select');
   if (!sel) return;
@@ -1707,32 +1731,10 @@ function renderSaHistoryOptions() {
       + ' · ' + (x.n || x.turns || 0) + ' 轮';
     sel.appendChild(opt);
   });
-  sel.onchange = function () {
-    const v = String(sel.value || '');
-    if (!v) return;
-    if (v === '__live__') { returnToLiveSa(); return; }
-    if (v === '__main_live__') {
-      switchSaSessionLive(window.__mainSaSession, 'main', '主会话（实时）');
-      return;
-    }
-    if (v === '__child_live__') {
-      switchSaSessionLive(window.__childSaSession, 'child',
-        saSessionHeaderLabel('child', window.__childSaSession));
-      return;
-    }
-    if (v.indexOf('__child_live__:') === 0) {
-      const _csid = v.slice('__child_live__:'.length);
-      switchSaSessionLive(_csid, 'child', saSessionHeaderLabel('child', _csid));
-      return;
-    }
-    const kind = v.indexOf('dsh:') === 0 ? 'dsh' : 'sa';
-    const id = v.slice(kind === 'dsh' ? 4 : 3);
-    if (kind === 'dsh') { resumeDshChat(id).catch(function () {}); }
-    else { loadSaHistory(id); }
-  };
-  sel.onmousedown = function () {
+  sel.onchange = function () { _saHistPick(String(sel.value || '')); };  sel.onmousedown = function () {
     if (!saHistoryRows) loadSaHistoryOptionsSync();
   };
+  try { _saHistRenderList(); } catch (_) {}
   sel.onfocus = function () {
     if (!saHistoryRows) loadSaHistoryOptions();
   };
@@ -18202,4 +18204,86 @@ document.addEventListener("click", function (e) {
     const act = b2.getAttribute("data-sa-act");
     if (sid && act) _saTabAct(sid, act);
   }
+}, true);
+
+/* ═══ 会话下拉浮层（2026-11-17）═══
+   原生 <select> 的宽度由最长 option 决定，永远比"载入历史会话"这几个字宽，
+   而且长标题看不全。这里改成 button + 可搜索浮层；select 保留为隐藏的值容器。 */
+function _saHistRenderList() {
+  const box = document.getElementById("sa-hist-list");
+  if (!box) return;
+  const qEl = document.getElementById("sa-hist-q");
+  const q = String((qEl && qEl.value) || "").trim().toLowerCase();
+  const rows = (saHistoryRows || []).filter(function (x) {
+    if (!q) return true;
+    const s = String((x.title || x.last_task || x.id || "")).toLowerCase();
+    return s.indexOf(q) >= 0;
+  });
+  if (!rows.length) {
+    box.innerHTML = '<div class="sa-hist-empty">'
+      + (q ? "没有匹配的会话" : "暂无历史会话") + "</div>";
+    return;
+  }
+  box.innerHTML = rows.map(function (x) {
+    const kind = x.kind === "dsh" ? "dsh" : "sa";
+    const val = kind + ":" + String(x.id || "");
+    const title = String(x.title || x.last_task || x.id || "");
+    const n = Number(x.n || x.turns || 0);
+    return '<div class="sa-hist-item" data-v="' + esc(val) + '">'
+      + '<span class="sa-hist-kind k-' + kind + '">' + (kind === "dsh" ? "DSH" : "SA") + "</span>"
+      + '<span class="sa-hist-t">' + esc(title) + "</span>"
+      + '<span class="sa-hist-n">' + (n ? n + " 轮" : "") + "</span></div>";
+  }).join("");
+}
+
+function _saHistOpen(open) {
+  const pop = document.getElementById("sa-hist-pop");
+  const btn = document.getElementById("sa-hist-btn");
+  if (!pop) return;
+  if (open) {
+    pop.classList.remove("hidden");
+    if (!saHistoryRows || !saHistoryRows.length) {
+      try { loadSaHistoryOptions(); } catch (_) {}
+    }
+    _saHistRenderList();
+    const qEl = document.getElementById("sa-hist-q");
+    if (qEl) { qEl.value = ""; setTimeout(function () { qEl.focus(); }, 30); }
+    if (btn) btn.classList.add("on");
+  } else {
+    pop.classList.add("hidden");
+    if (btn) btn.classList.remove("on");
+  }
+}
+
+document.addEventListener("click", function (e) {
+  const el = e.target;
+  if (!el || !el.closest) return;
+  if (el.closest("#sa-hist-btn")) {
+    e.preventDefault();
+    const pop = document.getElementById("sa-hist-pop");
+    _saHistOpen(!!(pop && pop.classList.contains("hidden")));
+    return;
+  }
+  const item = el.closest(".sa-hist-item");
+  if (item) {
+    e.preventDefault();
+    const v = item.getAttribute("data-v") || "";
+    _saHistOpen(false);
+    try {
+      const sel = document.getElementById("sa-history-select");
+      if (sel) sel.value = v;
+      _saHistPick(v);
+    } catch (_) {}
+    return;
+  }
+  // 点空白处收起
+  if (!el.closest("#sa-hist-pop")) _saHistOpen(false);
+}, true);
+
+document.addEventListener("input", function (e) {
+  if (e.target && e.target.id === "sa-hist-q") _saHistRenderList();
+}, true);
+
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") _saHistOpen(false);
 }, true);

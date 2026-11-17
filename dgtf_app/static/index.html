@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.336-release">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.336-release">
-<link rel="stylesheet" href="/static/style.css?v=2.11.336-release">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.337-release">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.337-release">
+<link rel="stylesheet" href="/static/style.css?v=2.11.337-release">
 </head>
 <body class="stage-empty">
-<script src="/static/theme-boot.js?v=2.11.336-release"></script>
+<script src="/static/theme-boot.js?v=2.11.337-release"></script>
 <div id="app-live-status" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:0 0 999px 999px;padding:4px 12px;pointer-events:auto;cursor:pointer;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -942,7 +942,12 @@
       <span class="rl-head-r">
         <span id="dsh-elapsed" class="dsh-elapsed hidden"></span><span id="rl-files" class="rl-files"></span>
         <span id="sa-history-wrap" class="hidden">
-          <select id="sa-history-select" class="pill dsh-sel history-badge" data-tip="选择即载入 Super Agent 历史会话">
+          <button type="button" id="sa-hist-btn" class="history-badge" data-tip="打开会话列表（可搜索），选中即载入">载入历史会话</button>
+          <div id="sa-hist-pop" class="sa-hist-pop hidden">
+            <input id="sa-hist-q" class="sa-hist-q" placeholder="搜索会话标题或内容…">
+            <div id="sa-hist-list" class="sa-hist-list"></div>
+          </div>
+          <select id="sa-history-select" class="hidden" aria-hidden="true" tabindex="-1">
             <option value="">载入历史会话</option>
           </select>
           <button id="sa-history-back" class="ghost history-back hidden" data-tip="返回载入历史前正在进行的对话">返回当前对话</button>
@@ -1120,6 +1125,6 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.11.336-release"></script>
+<script src="/static/app.js?v=2.11.337-release"></script>
 </body>
 </html>
