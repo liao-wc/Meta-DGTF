@@ -4,12 +4,12 @@
   {
    "name": "chat p95",
    "ok": true,
-   "detail": "32.7ms (baseline 45.6)"
+   "detail": "34.1ms (baseline 45.6)"
   },
   {
    "name": "plan p95",
    "ok": true,
-   "detail": "0.010ms"
+   "detail": "0.020ms"
   },
   {
    "name": "run.json size",
@@ -24,43 +24,43 @@
   {
    "name": "cold import",
    "ok": true,
-   "detail": "133ms"
+   "detail": "128ms"
   },
   {
    "name": "app dry p95",
    "ok": true,
-   "detail": "347.4ms (samples=[347.4])"
+   "detail": "267.2ms (samples=[267.2])"
   }
  ],
  "current": {
   "schema": "meta_dgtf.super_agent.perf_baseline.v1",
-  "created": "2026-11-18T05:00:52",
+  "created": "2026-11-18T05:02:51",
   "python": "3.13.15",
   "platform": "Windows-11-10.0.26300-SP0",
   "pipeline_chat_ms": {
    "n": 20,
-   "p50": 28.51,
-   "p95": 32.67,
-   "min": 24.27,
-   "max": 67.83,
-   "mean": 30.27
+   "p50": 29.39,
+   "p95": 34.06,
+   "min": 24.3,
+   "max": 58.17,
+   "mean": 30.65
   },
   "plan_ms": {
    "n": 100,
    "p50": 0.01,
-   "p95": 0.01,
+   "p95": 0.02,
    "min": 0.01,
-   "max": 0.02,
+   "max": 0.03,
    "mean": 0.01
   },
   "plan_per_call_ms": 0.014,
   "run_json_bytes": {
    "n": 20,
-   "p50": 25515.0,
+   "p50": 25514.0,
    "p95": 25515.0,
-   "min": 25512,
+   "min": 25513,
    "max": 25515,
-   "mean": 25515.0
+   "mean": 25514.0
   },
   "artifact_files": {
    "n": 20,
@@ -72,22 +72,22 @@
   },
   "artifact_bytes": {
    "n": 20,
-   "p50": 33415.0,
+   "p50": 33414.0,
    "p95": 33415.0,
-   "min": 33412,
+   "min": 33413,
    "max": 33415,
-   "mean": 33415.0
+   "mean": 33414.0
   },
-  "cold_import_dgtf_arch_ms": 132.65,
-  "cold_import_backend_impls_ms": 135.62,
+  "cold_import_dgtf_arch_ms": 128.03,
+  "cold_import_backend_impls_ms": 138.37,
   "app_dry_run_ms": {
    "ok": true,
    "n": 5,
-   "p50": 227.27,
-   "p95": 347.38,
-   "min": 102.82,
-   "max": 347.38,
-   "mean": 230.3
+   "p50": 226.8,
+   "p95": 267.25,
+   "min": 131.24,
+   "max": 267.25,
+   "mean": 210.3
   }
  },
  "baseline": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\sa_baseline_perf.json"

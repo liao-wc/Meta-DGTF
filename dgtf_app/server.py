@@ -22294,6 +22294,9 @@ class Handler(BaseHTTPRequestHandler):
                     _d_events = []
                     _d_reg = _build_reg(_d_ctx)
 
+                    # ★ dry_run 是健康检查/压测路径，直接同步返回，省掉后台线程与轮询。
+                    if bool(_payload_ur.get("dry_run")):
+                        _payload_ur["async"] = False
                     # ★ 实时过程：async 时后台跑，emit 每步刷新 run（前端轮询可见）。
                     if bool(_payload_ur.get("async")):
                         import threading as _th_da
