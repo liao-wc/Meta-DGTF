@@ -1,3 +1,9 @@
+【App 2.11.330（2026-11-17，REVERT · 还原非 Super Agent 的样式改动）】· 引擎 V2.4.1
+【按用户要求】只保留 Super Agent 相关改动，其余样式改动全部还原。
+【已还原】① 2.11.329 的 `#sa-ext-status{display:none}`（头部配置类信息重新显示）；② 2.11.328 的焦点环四态兜底（含 `main.stage` / `#runlog` 的 `:focus/-visible/-within/:active` 清理）与 `#rl-meta{display:none}`；③ 2.11.324 的 `.rl-head-c{min-width:0;flex:1 1 auto;overflow:hidden}` 及 `#rl-question`/`#rl-meta`/`#rl-governance`/`.rl-head-r` 的限宽规则。
+【保留（Super Agent 功能）】面板两 tab 的搜索/加载更多/置顶·重命名·删除；会话树形渲染（DSH 挂 SA 下，含共享/未关联标记）；`session_meta` 表与 `/api/sa/sessions*` 接口；`session_bridge.sync_from_history()` 与启动同步；下拉 50→200。样式侧保留 `.agent-tool` / `.agent-acts` / `.is-child` / `.chip-warn`。
+【保留（更早的用户要求）】`.runlog` / `#runlog` / `main.stage` 的 `border:0`（2.11.308 明确要求「视图去边框」）与输入框蓝框 `body.sa-mode .composer`。这两项**不属于本轮改动**，未动。
+【验证】门禁 32/0。
 【App 2.11.329（2026-11-17，FIX · 头部元信息真正收口：改错了元素三轮）】· 引擎 V2.4.1
 【★ 三轮没效果的真因】我一直在隐藏 `#rl-meta`，但那段「GitHub 未配置 · 飞书 未配置 · 经验 500 条 · 质量 0.821」实际挂在 **`#sa-ext-status`** 上 —— 它由 `loadSaExtStatus()` **动态创建**并 `insertBefore` 到 `#rl-governance` 之后。`#rl-meta` 本来就是空的，隐藏一个空元素当然"没变化"。
 【修法】`#sa-ext-status{display:none !important}`。配置类信息（GitHub/飞书状态、经验条数、质量分）属于"去配置页才看"的内容，不该常驻会话头部；面板里已有对应 tab。
