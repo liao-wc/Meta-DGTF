@@ -76,6 +76,16 @@ def decide(request: dict, registry, feedback=None) -> dict:
     explicit_engine = str(ctx.get("engine") or ctx.get("arch_engine") or "").strip()
     low = task.lower()
 
+    _native_policy = str(ctx.get("native_policy")
+                        or os.getenv("DGTF_SA_NATIVE_POLICY", "off"))
+    _native_policy = _native_policy.strip().lower()
+    _native_eligible = (not write_intent and not images
+                        and not ctx.get("dry_run")
+                        and prefer != "engine"
+                        and (any(w in low for w in _DEEP_WORDS)
+                             or (want_tools
+                                 and str((request or {}).get("permission") or "")
+                                 == "read-only")))
     engine = "backend_chain"
     if explicit_engine in contracts.ENGINE_NAMES:
         engine = explicit_engine
@@ -83,13 +93,7 @@ def decide(request: dict, registry, feedback=None) -> dict:
     elif prefer in ("kernel", "kernel_engine") or bool(ctx.get("use_kernel_engine")):
         engine = "kernel_engine"
         why.append("显式要求移植内核：kernel_engine")
-    elif (str(ctx.get("native_policy") or os.getenv("DGTF_SA_NATIVE_POLICY", "off"))
-          .strip().lower() in ("takeover", "on", "true")
-          and not write_intent and not images and not ctx.get("dry_run") and prefer != "engine"
-          and (any(w in low for w in _DEEP_WORDS)
-               or (want_tools
-                   and str((request or {}).get("permission") or "")
-                   == "read-only"))):
+    elif _native_policy in ("takeover", "on", "true") and _native_eligible:
         engine = "dgtf_native"
         why.append("native_policy=takeover：只读/研究任务走 DGTF native")
     elif prefer == "engine" or any(w in low for w in _DEEP_WORDS):
@@ -159,6 +163,14 @@ def decide(request: dict, registry, feedback=None) -> dict:
         action="decide", plan={"chain": chain, "chosen": p.get("chosen") or "",
                                "reasons": list(p.get("reasons") or []),
                                "unavailable": list(p.get("unavailable") or [])})
+    if _native_policy == "shadow" and _native_eligible:
+        rec["native_shadow"] = {
+            "eligible": True,
+            "would_engine": "dgtf_native",
+            "would_route": list(symbolic.ROUTE_PRESETS["research"]),
+            "actual_engine": engine,
+            "active": False}
+        rec["why"].append("native_policy=shadow：记录不含执行的 native 候选")
     rec["write_intent"] = bool(write_intent)
     rec["needs_tools"] = bool(want_tools)
     rec["feedback"] = dict(feedback or {})

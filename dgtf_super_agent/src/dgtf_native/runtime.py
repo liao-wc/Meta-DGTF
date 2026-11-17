@@ -17,10 +17,10 @@ from dgtf_super_agent.src.dgtf_v2_port.layer_state_machine import LayerScheduler
 from dgtf_super_agent.src.dgtf_v2_port.memory import MemoryLake
 
 from .executor import LayerExecutor, ReferenceExecutor, _view_from_result
+from .compose import compose_answer
 from .scheduler import run_scheduler_v2
 
 SCHEMA = "meta_dgtf.native.v1"
-
 
 class DGTFNativeRuntime:
     def __init__(self, question: str, *, route=None,
@@ -224,12 +224,11 @@ class DGTFNativeRuntime:
                                      and not self.error) else "partial"
         closure = dict((self.results.get("all").artifacts
                         if "all" in self.results else {}) or {})
-        answer = str(closure.get("decision") or "")
-        if not answer:
-            for x in (self.views.get("1", {}).get("candidates") or []):
-                if isinstance(x, dict) and x.get("answer"):
-                    answer = str(x["answer"])
-                    break
+        _answers = list(self.views.get("1", {}).get("candidates") or [])
+        _synthesis = ""
+        if "both" in self.results:
+            _synthesis = str((self.results["both"].artifacts or {}).get("synthesis") or "")
+        answer = compose_answer(closure, _answers, _synthesis)
         ok = self.status == "done" and bool(answer.strip())
         snap = {
             "schema": SCHEMA,
@@ -241,6 +240,7 @@ class DGTFNativeRuntime:
             "ok": ok,
             "error": self.error,
             "answer": answer,
+            "answer_sections": {"answers_n": len(_answers), "synthesis": bool(_synthesis), "decision": bool(closure.get("decision"))},
             "closure": closure,
             "steps": self.steps,
             "results": {k: v.to_dict() for k, v in self.results.items()},

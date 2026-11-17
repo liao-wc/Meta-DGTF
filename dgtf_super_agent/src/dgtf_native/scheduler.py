@@ -7,6 +7,7 @@ import time
 from dgtf_super_agent.src.dgtf_v2_port.contracts import Budget
 from dgtf_super_agent.src.dgtf_v2_port.memory import MemoryLake
 from dgtf_super_agent.src.dgtf_v2_port.scheduler import Scheduler
+from .compose import compose_answer
 
 
 class SchedulerExecutor:
@@ -50,12 +51,11 @@ def run_scheduler_v2(question: str, executor, memory: MemoryLake,
                                   run_id=str(run_id or "native-scheduler"))
     state = trace.final_state
     closure = dict(state.closure or {}) if state else {}
-    answer = str(closure.get("decision") or "")
-    if not answer and state:
-        for a in state.answers:
-            if isinstance(a, dict) and a.get("answer"):
-                answer = str(a["answer"])
-                break
+    _synth = ""
+    for _r in (state.results if state else []):
+        if str(getattr(_r, "entry", "")) == "both":
+            _synth = str((_r.artifacts or {}).get("synthesis") or "")
+    answer = compose_answer(closure, (state.answers if state else []), _synth)
     ok = bool(answer.strip()) and bool(closure)
     return {
         "schema": "meta_dgtf.native.scheduler.v1",

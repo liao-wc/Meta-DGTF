@@ -79,6 +79,16 @@ class TestOracle(unittest.TestCase):
         self.assertEqual(d["engine"], "dgtf_native")
         self.assertEqual(d["need"], "deep")
 
+    def test_native_shadow_records_without_takeover(self):
+        d = oracle.decide(req("请做深度研究并给出完整报告",
+                              native_policy="shadow"),
+                          reg(Stub("remote", kind=bd.KIND_HYBRID,
+                                   caps=("tools",))))
+        self.assertEqual(d["engine"], "kernel_engine")
+        self.assertEqual((d.get("native_shadow") or {}).get("would_engine"),
+                         "dgtf_native")
+        self.assertFalse((d.get("native_shadow") or {}).get("active"))
+
     def test_native_takeover_does_not_hijack_write(self):
         d = oracle.decide(req("修改文件并运行测试",
                               native_policy="takeover"),
