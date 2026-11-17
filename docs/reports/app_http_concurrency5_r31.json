@@ -1,0 +1,114 @@
+{
+ "wall_s": 36.6,
+ "n": 5,
+ "rows": [
+  {
+   "key": "c5-rec",
+   "status": "done",
+   "engine": "dgtf_native",
+   "fallback_from": "",
+   "answer_chars": 992,
+   "elapsed_s": 36.6,
+   "quality": 100,
+   "audit": "pass",
+   "published": true,
+   "native_gate": {
+    "max_concurrent": 3,
+    "timeout_s": 120.0,
+    "active": 2,
+    "peak": 3,
+    "total": 6,
+    "acquired": 6,
+    "waited": 0,
+    "rejected": 0
+   }
+  },
+  {
+   "key": "c5-http",
+   "status": "done",
+   "engine": "dgtf_native",
+   "fallback_from": "",
+   "answer_chars": 1643,
+   "elapsed_s": 36.5,
+   "quality": 100,
+   "audit": "pass",
+   "published": true,
+   "native_gate": {
+    "max_concurrent": 3,
+    "timeout_s": 120.0,
+    "active": 2,
+    "peak": 3,
+    "total": 7,
+    "acquired": 7,
+    "waited": 1,
+    "rejected": 0
+   }
+  },
+  {
+   "key": "c5-hash",
+   "status": "done",
+   "engine": "dgtf_native",
+   "fallback_from": "",
+   "answer_chars": 1889,
+   "elapsed_s": 36.5,
+   "quality": 100,
+   "audit": "pass",
+   "published": true,
+   "native_gate": {
+    "max_concurrent": 3,
+    "timeout_s": 120.0,
+    "active": 2,
+    "peak": 3,
+    "total": 8,
+    "acquired": 8,
+    "waited": 2,
+    "rejected": 0
+   }
+  },
+  {
+   "key": "c5-bsearch",
+   "status": "done",
+   "engine": "dgtf_native",
+   "fallback_from": "",
+   "answer_chars": 1806,
+   "elapsed_s": 36.5,
+   "quality": 100,
+   "audit": "pass",
+   "published": true,
+   "native_gate": {
+    "max_concurrent": 3,
+    "timeout_s": 120.0,
+    "active": 0,
+    "peak": 3,
+    "total": 8,
+    "acquired": 8,
+    "waited": 2,
+    "rejected": 0
+   }
+  },
+  {
+   "key": "c5-sql",
+   "status": "done",
+   "engine": "dgtf_native",
+   "fallback_from": "",
+   "answer_chars": 1785,
+   "elapsed_s": 36.5,
+   "quality": 100,
+   "audit": "pass",
+   "published": true,
+   "native_gate": {
+    "max_concurrent": 3,
+    "timeout_s": 120.0,
+    "active": 1,
+    "peak": 3,
+    "total": 8,
+    "acquired": 8,
+    "waited": 2,
+    "rejected": 0
+   }
+  }
+ ],
+ "native_n": 5,
+ "all_done": true,
+ "all_published": true
+}

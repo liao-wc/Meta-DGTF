@@ -28,6 +28,8 @@ SAMPLES = [
     ("real_app_chat", "docs/reports/app_chat_r29.json", "native_live"),
     ("real_app_concurrency", "docs/reports/app_http_concurrency_r29.json",
      "concurrency"),
+    ("real_app_concurrency5", "docs/reports/app_http_concurrency5_r31.json",
+     "concurrency"),
     ("real_layering_r4", "docs/reports/native_live_r4.json", "native_live"),
     ("known_failure_audit_blocked",
      "docs/reports/app_native_takeover_audit_fail_r16.json", "known_negative"),
@@ -78,7 +80,7 @@ def main() -> int:
                               "total": offline.get("total")},
            "note": ("真实运行证据聚合，不新增 API 调用；known_negative "
                     "表示预期的审计阻断，ok=true 表示按预期失败。")}
-    p = ROOT / "docs/reports/real_scenario_matrix_r29.json"
+    p = ROOT / "docs/reports/real_scenario_matrix_r31.json"
     p.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     for r in rows:
         print(("PASS " if r["ok"] else "FAIL ") + r["name"]
