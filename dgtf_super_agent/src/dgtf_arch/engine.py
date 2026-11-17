@@ -469,8 +469,9 @@ class DGTFNativeEngine:
             stop_reason=str(out.get("status") or ("ok" if out.get("ok") else "native_blocked")),
             lanes=lanes,
             attempts=[{"backend": "dgtf_native", "ok": bool(out.get("ok")),
-                       "note": "native steps=%s status=%s" % (
-                           out.get("steps"), out.get("status")),
+                       "note": "native steps=%s status=%s error=%s" % (
+                           out.get("steps"), out.get("status"),
+                           str(out.get("error") or "")[:200]),
                        "ms": int(out.get("elapsed_s", 0) * 1000)}],
             evidence=[], tools=0, plan=dict(exec_plan.get("dispatch_plan") or {}),
             meta=meta, output=str(out.get("answer") or ""),

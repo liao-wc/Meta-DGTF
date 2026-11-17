@@ -54,14 +54,27 @@ def _llm_from_ctx(ctx: dict):
             if _os.getenv(k):
                 key_env = k
                 break
+    _base = str(_os.getenv("DGTF_NATIVE_BASE_URL")
+                or _os.getenv("DGTF_BASE_URL") or "")
+    _model = str(_os.getenv("DGTF_NATIVE_MODEL") or "")
+    if not _model or not _base:
+        try:
+            from dgtf_app import llm_credentials as _lc
+            _base = _base or str(_lc.base_url() or "")
+            _model = _model or str(_lc.model() or "deepseek-chat")
+        except Exception:
+            pass
     if not _os.getenv(key_env):
-        return None
+        try:
+            from dgtf_app import llm_credentials as _lc
+            if not str(_lc.api_key() or "").strip():
+                return None
+        except Exception:
+            return None
     from ..llm import OpenAICompatibleClient
     return OpenAICompatibleClient(
-        base_url=str(_os.getenv("DGTF_NATIVE_BASE_URL")
-                     or _os.getenv("DGTF_BASE_URL")
-                     or "https://api.deepseek.com/v1"),
-        model=str(_os.getenv("DGTF_NATIVE_MODEL") or "deepseek-chat"),
+        base_url=_base or "https://api.deepseek.com/v1",
+        model=_model or "deepseek-chat",
         api_key_env=key_env, timeout=120.0)
 
 

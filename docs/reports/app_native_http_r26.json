@@ -1,0 +1,18 @@
+{
+ "ok": false,
+ "status": "running",
+ "run_id": "sa-58da03993a",
+ "engine": null,
+ "backend": "",
+ "answer_chars": 17,
+ "elapsed_s": 90.1,
+ "native": {
+  "control_plane": null,
+  "quality": null,
+  "frames_root_done": null
+ },
+ "review_native_aware": false,
+ "audit": null,
+ "published": false,
+ "decision_why": null
+}
