@@ -38,6 +38,32 @@ def mcp_exe() -> Path:
     return Path(os.path.expanduser(MCP_REL))
 
 
+_FLAG_PATH = Path(__file__).resolve().parents[2] / "dgtf_memory" / "deepseek_web_flags.json"
+
+
+def _flags_load() -> dict:
+    """读开关状态。空/损坏一律返回 {}（= 未知，首轮不点）。"""
+    try:
+        import json as _j
+        d = _j.loads(_FLAG_PATH.read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def _flags_save(d: dict) -> None:
+    try:
+        import json as _j
+        import time as _t
+        d = dict(d or {})
+        d["verified_at"] = round(_t.time(), 1)
+        _FLAG_PATH.parent.mkdir(parents=True, exist_ok=True)
+        _FLAG_PATH.write_text(_j.dumps(d, ensure_ascii=False, indent=1),
+                              encoding="utf-8")
+    except Exception:
+        pass
+
+
 def _unwrap(raw: dict) -> dict:
     """MCPClient.call_tool 的 output 是 JSON 文本，解开 result。"""
     if not isinstance(raw, dict):
@@ -215,6 +241,59 @@ class DeepSeekWebBackend(BackendPort):
             if not node:
                 return BackendResult(False, note="页面上找不到 DeepSeek 输入框（可能未登录或改版）")
 
+            # ★★ 思考/联网开关：点击是 toggle 而非单向开启——盲点会把原本开着的关掉
+            #   （实测「9.11 和 9.8 哪个大」因此答错）。改为**结果驱动**：
+            #   只在状态记录显示"关"时才点；首轮不点，用回复里的「已思考」判定真实状态。
+            _flags = _flags_load()
+            # ★ 两开关**互斥**（实测：开智能搜索会把深度思考关掉，回答立刻退化）。
+            #   因此按任务意图二选一：默认 think（推理质量），需要实时信息时用 search。
+            _mode = str((ctx or {}).get("deepseek_web_mode") or "think").lower()
+            _pairs = ((("智能搜索", "smart_search"),) if _mode == "search"
+                      else (("深度思考", "deep_think"),))
+            for _label, _flag in _pairs:
+                if _flags.get(_flag) is True:
+                    continue          # 已知开启，绝不能点（一点就关）
+                if _flags.get(_flag) is None:
+                    continue          # 首轮未知：先发一次，用结果判定
+                try:
+                    _snap2 = _unwrap(client.call_tool("dom_cua_get_visible_dom", {
+                        "browser_id": browser_id, "tab_id": tab_id}))
+                    _txt2 = str(_snap2.get("snapshot") or "")
+                    _nid = ""
+                    for _line in _txt2.splitlines():
+                        if _label in _line:
+                            import re as _re
+                            _m = _re.search(r'node_id=(\d+)', _line)
+                            if _m:
+                                _nid = _m.group(1)
+                                break
+                    if _nid:
+                        client.call_tool("dom_cua_click", {
+                            "browser_id": browser_id, "tab_id": tab_id,
+                            "node_id": _nid})
+                        emit({"type": "deepseek_web", "stage": "flag_on",
+                              "flag": _flag})
+                        # 点开关会触发重渲染，留足动画时间再取输入框
+                        time.sleep(1.4)
+                except Exception:
+                    pass
+
+            # ★ 点开关会让页面重渲染，之前抓到的输入框 node_id 会 stale
+            #   （实测第二轮因此 61s 等空）。这里**重新取快照**再定位输入框。
+            try:
+                _snap3 = _unwrap(client.call_tool("dom_cua_get_visible_dom", {
+                    "browser_id": browser_id, "tab_id": tab_id}))
+                _txt3 = str(_snap3.get("snapshot") or "")
+                import re as _re3
+                for _line in _txt3.splitlines():
+                    if "textarea" in _line and "search" in _line:
+                        _m3 = _re3.search(r'node_id=(\d+)', _line)
+                        if _m3:
+                            node = _m3.group(1)
+                            break
+            except Exception:
+                pass
+
             client.call_tool("dom_cua_click", {
                 "browser_id": browser_id, "tab_id": tab_id, "node_id": node})
             client.call_tool("dom_cua_type", {
@@ -222,6 +301,7 @@ class DeepSeekWebBackend(BackendPort):
             client.call_tool("cua_keypress", {
                 "browser_id": browser_id, "tab_id": tab_id, "keys": "Enter"})
             emit({"type": "deepseek_web", "stage": "sent", "chars": len(sent)})
+            _flags0 = _flags_load()
 
             deadline = time.time() + self.wait_s
             answer = ""
@@ -251,8 +331,31 @@ class DeepSeekWebBackend(BackendPort):
                     break
             if not answer:
                 return BackendResult(False, note="等待 %.0fs 未见回复" % self.wait_s)
+            # ★ 结果驱动：回复里「已思考（用时 N 秒）」是深度思考**确实生效**的硬标志
+            #   （_extract 会把它当 UI 噪声剔除，所以这里用原始快照判定）。
+            #   联网同理：出现来源卡片/引用标记说明智能搜索生效。
+            try:
+                _raw = snap_cur if isinstance(snap_cur, str) else ""
+                if "已思考" in _raw or "思考中" in _raw:
+                    _flags0["deep_think"] = True
+                elif _flags0.get("deep_think") is None:
+                    _flags0["deep_think"] = False
+                if any(_k in _raw for _k in ("搜索结果", "来源", "网页", "引用")):
+                    _flags0["smart_search"] = True
+                elif _flags0.get("smart_search") is None:
+                    _flags0["smart_search"] = False
+                _flags_save(_flags0)
+                emit({"type": "deepseek_web", "stage": "flags_verified",
+                      "deep_think": _flags0.get("deep_think"),
+                      "smart_search": _flags0.get("smart_search")})
+            except Exception:
+                pass
+            _dt = _flags0.get("deep_think")
             return BackendResult(True, answer=answer, progress=True,
-                                 note="deepseek_web 已回复 %d 字符" % len(answer),
+                                 note=("deepseek_web 已回复 %d 字符 · 思考%s"
+                                       % (len(answer),
+                                          "开" if _dt is True else
+                                          ("关" if _dt is False else "未知"))),
                                  meta={"browser_id": browser_id, "tab_id": tab_id,
                                        "created_tab": created})
         except Exception as exc:  # noqa: BLE001

@@ -1,3 +1,10 @@
+【App 2.11.295（2026-11-17，FEAT · deepseek_web 开思考/联网：toggle 感知 + 互斥二选一 + 结果驱动自校正）】· 引擎 V2.4.1
+【问题】deepseek_web 原来只做「输入→回车→抓回复」，从没点过网页版的「深度思考」「智能搜索」开关，复杂问题质量差、无实时信息。
+【实测三条硬事实】① 点击是 **toggle**：盲点会把原本开着的关掉（「9.11 vs 9.8」因此答成 9.11 大）；② 两开关 **互斥**：开智能搜索会关掉深度思考；③ 回复里的「已思考（用时 N 秒）」是深度思考生效的硬标志（_extract 会当 UI 噪声剔除，故用原始快照判定）。
+【实现】结果驱动自校正：首轮不点、用回复判定真实状态并落盘（dgtf_memory/deepseek_web_flags.json）；记录为「关」才点一次；记录为「开」绝不点。按 ctx["deepseek_web_mode"] 二选一（默认 think，需要实时用 search）。点开关后重取输入框 node（页面重渲染会让旧 node stale，实测曾因此 61s 等空）+ 1.4s 动画等待。
+【实测闭环】起始 deep_think=false → 自动点开 → 答案正确「9.8 大」→ 状态落为 true（次轮不再点，零震荡）。
+【判据】新增 scripts/test_dsweb_flags.py（6 项：禁盲点/互斥二选一/结果判定/DOM 重取/状态文件/DSH 仍在链），接入 final_acceptance。
+【验证】后端 23/23、七套 SA 判据 PASS、门禁 32/0。
 【App 2.11.294（2026-11-17，FEAT · 回形针图片接官方 Vision，按类型动态调度）】· 引擎 V2.4.1
 【问题】回形针原来把图片也送进 RAG 库（只存不"看"），模型根本看不到图。
 【前端分流】attachAppPastedFiles 按 MIME 分流：图片 → Vision 待发送队列（canvas 压缩到 1568px/边、缩略图可单张移除）；文档 → 原 RAG 入库。run 时带 images 且 needs_tools=false（看图属对话），发送后清空防重发。
