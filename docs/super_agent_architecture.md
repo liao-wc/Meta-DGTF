@@ -269,7 +269,8 @@ Round 32 NativeGate 自适应限流（limit 1–3，EWMA/error 驱动；默认45
 Round 33 audit 失败反馈接入 NativeGate：审计 fail→limit-1；5路并发带反馈复测76.3s/5全过/quality100/limit3/audit_fail0。
 Round 34 native 不再劫持只读工具任务（仅 deep 或 native_tools）；App permission 透传；真实只读工具走 agent_loop（17 tools/1164字/audit warn/published/53.1s）；真实样本14/14。
 Round 35 NativeGate FIFO 公平队列 + queue_depth；5路并发真实触发 audit fail（SQL quality90），audit_fail_n=1、limit 3→2，4/5 published；真实样本15/15（含1负样本）。
-Round 36 并发质量调优：默认 max_concurrent 3→2（max3 75.6s/4发布+1 audit fail；max2 95.5s/5发布/quality100），真实样本15/15。真实 LLM 层执行器、默认接管、Scheduler v2/EML 全量仍待后续轮次。
+Round 36 并发质量调优：默认 max_concurrent 3→2（max3 75.6s/4发布+1 audit fail；max2 95.5s/5发布/quality100），真实样本15/15。
+Round 37 并发爬坡实验（max3/initial2）失败：5路110.7s、4/5发布、1 fallback+1 audit fail；回退默认 max2。真实 LLM 层执行器、默认接管、Scheduler v2/EML 全量仍待后续轮次。
 
 ## 十四、验收
 

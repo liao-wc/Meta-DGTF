@@ -17,10 +17,13 @@ def _envf(name: str, default: float) -> float:
 class NativeGate:
     def __init__(self, max_concurrent: int = 0, timeout_s: float = 0.0,
                  min_concurrent: int = 0, high_ms: float = 0.0,
-                 low_ms: float = 0.0):
+                 low_ms: float = 0.0, initial_concurrent: int = 0):
         self.max_concurrent = max(1, int(max_concurrent or
                                           os.getenv("DGTF_NATIVE_MAX_CONCURRENT",
                                                     "2") or 2))
+        _initial = int(initial_concurrent or
+                            os.getenv("DGTF_NATIVE_INITIAL_CONCURRENT", "2") or 2)
+        self.initial_concurrent = max(1, min(self.max_concurrent, _initial))
         self.min_concurrent = max(1, min(self.max_concurrent,
                                          int(min_concurrent or
                                              os.getenv("DGTF_NATIVE_MIN_CONCURRENT",
@@ -29,7 +32,7 @@ class NativeGate:
                                os.getenv("DGTF_NATIVE_GATE_TIMEOUT", "120") or 120)
         self.high_ms = float(high_ms or _envf("DGTF_NATIVE_GATE_HIGH_MS", 45000))
         self.low_ms = float(low_ms or _envf("DGTF_NATIVE_GATE_LOW_MS", 25000))
-        self.limit = self.max_concurrent
+        self.limit = self.initial_concurrent
         self.active = 0
         self.peak = 0
         self.total = 0
@@ -69,7 +72,16 @@ class NativeGate:
     def release(self) -> None:
         with self._cond:
             self.active = max(0, self.active - 1)
-            self._cond.notify()
+            # 有排队 + 近期质量健康时，逐步把初始 2 提升到 max 3。
+            if (self.limit < self.max_concurrent
+                    and self.active >= self.limit
+                    and self._next_ticket > self._serving
+                    and self.ok_n > 0
+                    and self.err_n == 0
+                    and self.audit_fail_n == 0
+                    and (self.ewma_ms <= 0 or self.ewma_ms < self.high_ms)):
+                self.limit += 1
+            self._cond.notify_all()
 
     def record_result(self, ok: bool, elapsed_ms: float = 0) -> dict:
         """Adaptive limit: slow/failed -> shrink; fast/healthy -> grow."""
@@ -104,7 +116,8 @@ class NativeGate:
         total = self.ok_n + self.err_n
         return {"max_concurrent": self.max_concurrent,
                 "min_concurrent": self.min_concurrent,
-                "limit": self.limit, "timeout_s": self.timeout_s,
+                "limit": self.limit,
+                "initial_concurrent": self.initial_concurrent, "timeout_s": self.timeout_s,
                 "active": self.active, "peak": self.peak,
                 "total": self.total, "acquired": self.acquired,
                 "waited": self.waited, "rejected": self.rejected,
