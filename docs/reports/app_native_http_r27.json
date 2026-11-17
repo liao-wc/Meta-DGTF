@@ -1,0 +1,14 @@
+{
+ "ok": true,
+ "run_id": "sa-b602a9c25b",
+ "engine": "dgtf_native",
+ "fallback_from": "",
+ "answer_chars": 1022,
+ "elapsed_s": 27.2,
+ "audit": "pass",
+ "published": true,
+ "native_quality": 100,
+ "native_cost_cny": 0.036139,
+ "frames_root_done": true,
+ "note": "App HTTP full_power=false; budget floor fix"
+}

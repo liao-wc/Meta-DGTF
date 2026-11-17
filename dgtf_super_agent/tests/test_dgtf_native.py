@@ -154,6 +154,21 @@ class TestDGTFNative(unittest.TestCase):
         self.assertEqual(out.get("status"), "done")
         self.assertEqual(int(getattr(fake, "max_tokens", 0)), 1600)
 
+    def test_native_engine_budget_floor(self):
+        plan = {"engine": "dgtf_native",
+                "request": {"task": "请分析该方案的优势与风险，并给出最终决策"},
+                "route": ["0", "1", "both", "all"],
+                "dispatch_plan": {}, "budget": {}}
+        out = arch_engine.run_engine(
+            plan, None,
+            {"route": ["0", "1", "both", "all"],
+             "native_executor": ReferenceExecutor(),
+             "max_tokens": 1, "max_calls": 1,
+             "native_cache": False, "run_id": "native-budget-floor"},
+            emit=None)
+        self.assertEqual(out["name"], "dgtf_native")
+        self.assertTrue(out["ok"])
+
     def test_native_engine_cache_hit(self):
         clear_arch_cache()
         plan = {"engine": "dgtf_native",

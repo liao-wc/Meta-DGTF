@@ -81,7 +81,7 @@ class TestFullPower(unittest.TestCase):
             with mock.patch.object(review, "_review_client", return_value=FakeClient()):
                 out = dgtf_arch.run("分析一下这份资料", ctx={
                     "run_id": "sa-fp-repair", "permission": "read-only",
-                    "layer_retrieval": "off"},
+                    "layer_retrieval": "off", "native_policy": "off"},
                     registry=_reg("坏答案"), root=root)
             arch = out["arch"]
             self.assertEqual(out["answer"], "修复后的完整答案")

@@ -405,8 +405,25 @@ class DGTFNativeEngine:
             except Exception:
                 _evidence = []
         if out is None:
+            # App 的全局预算常小于 native 五层所需 token；native 使用独立
+            # 最小预算，避免跑到一半 budget_insufficient 后回退 backend_chain。
+            _native_ctx = dict(c)
             try:
-                out = run_native(task, ctx=dict(c, run_id=str(c.get("run_id") or ""),
+                _min_tokens = int(__import__("os").getenv(
+                    "DGTF_NATIVE_MIN_TOKENS", "30000") or 30000)
+                _min_calls = int(__import__("os").getenv(
+                    "DGTF_NATIVE_MIN_CALLS", "10") or 10)
+                _native_ctx["max_tokens"] = max(
+                    _min_tokens, int(_native_ctx.get("native_max_tokens")
+                                     or _native_ctx.get("max_tokens") or 0))
+                _native_ctx["max_calls"] = max(
+                    _min_calls, int(_native_ctx.get("native_max_calls")
+                                    or _native_ctx.get("max_calls") or 0))
+            except Exception:
+                pass
+            try:
+                out = run_native(task, ctx=dict(_native_ctx,
+                                                run_id=str(c.get("run_id") or ""),
                                                 native_evidence=_evidence),
                                  executor=executor, root=_root_native,
                                  emit=emit)

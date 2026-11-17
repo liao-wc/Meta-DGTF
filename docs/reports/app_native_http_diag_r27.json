@@ -1,0 +1,641 @@
+{
+ "status": "done",
+ "run_id": "sa-b602a9c25b",
+ "engine": "dgtf_native",
+ "fallback_from": "",
+ "attempts": [
+  {
+   "backend": "dgtf_native",
+   "ok": true,
+   "note": "native steps=5 status=done error=",
+   "ms": 25968
+  }
+ ],
+ "answer_chars": 1022,
+ "elapsed_s": 27.2,
+ "audit": "pass",
+ "published": true,
+ "review": {
+  "answer": "研究结论：递归是一种定义或求解方法：把一个问题化归为与原问题同型、但按某个良基度量严格更小的子问题，并让函数或定义直接或间接地调用自身。一次合法的递归由两部分组成：递归步（把当前情形化归为更小的同类情形）与终止情形（不再调用自身、可直接给出结果的基本情形）。执行时，递归调用在调用栈上逐层展开，直到命中终止情形，再逐层返回并把子问题的结果组合成原问题的结果；只有当规模度量确实递减、且终止情形在有限步内可达时，递归才会终止。；以阶乘为例：fact(n) 定义为 n≤1 时返回 1，否则返回 n×fact(n−1)；其中 n≤1 就是边界条件（终止情形）。需要说明的是，它只有在输入为自然数、且每步 n 严格递减这一前提下，才保证递归在有限步内停止；若输入为负数或非整数，该终止情形不可达，递归不会终止。\n\n辩证综合：把 1 的答案与 0 的方面放进同一论证场后，可得到一个更稳健的综合表述：递归是一种把问题化归为同型但按某个良基度量严格变小的子问题、并直接或间接调用自身的定义/求解方式；它由递归步与终止情形两部分构成，执行时调用栈逐层展开至终止情形再逐层回溯组合结果。关键修正是：0 的 a3 有效击败了 1 中“边界条件保证有限步停止”的过强表述——边界条件只是终止的必要条件而非充分条件，必须同时要求规模度量严格递减且终止情形在有限步内可达（如阶乘中 n 为非负整数且每步 n−1 递减，n≤1 才真正可达）。0 的 a6 进一步表明终止情形不唯一（n≤1 与 n==0/n==1 等价），a2 指出栈深度与边界可达性相关，a5 提示递归定义须与循环定义区分（依赖良基性而非任意自指）。a4（三句话约束的取舍）与 a7（跨域语义漂移）作为开放张力保留：三句话必然牺牲完备性，跨域统一表述是否可行未决。a8 的证据可靠性问题未闭合：前序引用均为未核验的通用知识条目，外部检索为空，故综合结论在内容上成立但在引用层面仍待核验。\n\n最终决策：采纳前序 q1/q2 作为递归解释与边界条件的主答案，但以 both 层裁决为约束做决策级闭合：q2 中“n≤1 保证递归在有限步内停止”的表述降级为“在输入为自然数且每步严格递减的前提下成立”，不重写前层文本，仅以本层 decision 标注该限定；a3（必要性 vs 充分性）、a4（三句话约束）、a7（跨域语义漂移）维持 open，a8（引用未核验）维持 unresolved，均不作闭合判定。",
+  "reviews": [
+   {
+    "attempt": 0,
+    "review": "复核通过",
+    "negative": false
+   }
+  ],
+  "repairs": [],
+  "review_repairs": 0,
+  "repair_deltas": [],
+  "negative": false
+ },
+ "native": {
+  "schema": "meta_dgtf.native.v1",
+  "status": "done",
+  "quality": {
+   "schema": "meta_dgtf.native.quality.v1",
+   "score": 100,
+   "grade": "A",
+   "checks": {
+    "answer_present": true,
+    "answer_chars_80": true,
+    "closure_complete": true,
+    "layers_present": true,
+    "contract_artifacts": 4,
+    "evidence_n": 23,
+    "not_process": true,
+    "frames_root_done": true,
+    "no_contract_error": true
+   },
+   "note": "确定性评分：只评出现/完整/契约/证据/诚实，不是真值"
+  },
+  "cost_cny": 0.036139,
+  "closure": {
+   "decision": "采纳前序 q1/q2 作为递归解释与边界条件的主答案，但以 both 层裁决为约束做决策级闭合：q2 中“n≤1 保证递归在有限步内停止”的表述降级为“在输入为自然数且每步严格递减的前提下成立”，不重写前层文本，仅以本层 decision 标注该限定；a3（必要性 vs 充分性）、a4（三句话约束）、a7（跨域语义漂移）维持 open，a8（引用未核验）维持 unresolved，均不作闭合判定。",
+   "actions": [
+    {
+     "owner": "answer-integrator",
+     "deadline": "本层输出后 1 个工作日内",
+     "acceptance": "在最终答复中保留 q1 三句解释与 q2 阶乘边界条件，并显式附加限定语：终止情形仅在输入为自然数且规模度量严格递减时保证有限步终止；不得删除或改写前序原文。",
+     "rollback": "若限定语被误写为对前序答案的替换或改写，回退到仅引用前序 q1/q2 原文并附本层 decision 标注的版本。"
+    },
+    {
+     "owner": "evidence-verifier",
+     "deadline": "下一轮检索通道可用时（不晚于 3 个工作日）",
+     "acceptance": "对 c1/c2/c3 逐条给出可访问 URL 与访问日期，或明确标注“未核验”；核验结果写入 provenance，不修改前序 provenance 条目。",
+     "rollback": "若检索通道仍返回空，保持 a8 为 unresolved，并在 provenance 中记录“核验未完成”，不得以通用知识冒充已核验证据。"
+    },
+    {
+     "owner": "scope-adjudicator",
+     "deadline": "下一轮迭代",
+     "acceptance": "对 a3/a4/a7 各给出一条可判定的收敛条件（例如 a3 需给出良基序形式化论证来源），未满足则继续挂起，不得强行闭合。",
+     "rollback": "若无法给出可判定收敛条件，将三项维持 open 并记入 residual_risks，不产出结论性表述。"
+    }
+   ],
+   "not_do": [
+    "不重写 q1/q2 的文本，不新增第四句解释或替换边界条件示例。",
+    "不对 a3（边界条件是否充分保证终止）作“是/否”判定，不把“存在终止情形”等同于“必然终止”。",
+    "不将 c1/c2/c3 标注为已核验证据，不编造 URL、日期或检索结果。",
+    "不尝试统一递归在数学、编程、语言学、认知语境下的定义（a7 维持 open）。",
+    "不删除前序 abstentions 或将其改写为已决结论。"
+   ],
+   "residual_risks": [
+    "q2 的“保证”表述若脱离“自然数且严格递减”前提被单独引用，可能误导为边界条件充分保证终止（a3 open）。",
+    "c1/c2/c3 均为未核验通用知识条目，外部检索为空，引用可靠性未闭合（a8 unresolved）。",
+    "三句话约束可能迫使省略良基性/递减度量说明，影响解释完备性（a4 open）。",
+    "递归跨域语义漂移未处理，答案偏计算机科学语境，迁移到其他领域时可能被误读（a7 open）。",
+    "终止情形选取不唯一（n≤1 与 n==0 加 n==1 等价），前序仅给一种写法，未说明等价性（a6 未闭合）。"
+   ],
+   "provenance": [
+    "ref:1:q1",
+    "ref:1:q2",
+    "ref:1:provenance:c1",
+    "ref:1:provenance:c2",
+    "ref:1:provenance:c3",
+    "ref:1:abstentions:a3",
+    "ref:1:abstentions:a4",
+    "ref:1:abstentions:a7",
+    "ref:1:abstentions:a8",
+    "ref:0:a3",
+    "ref:0:a4",
+    "ref:0:a6",
+    "ref:0:a7",
+    "ref:0:a8",
+    "ref:both:adjudications:0",
+    "ref:both:adjudications:1",
+    "ref:both:threads",
+    "evt-002326",
+    "evt-002221",
+    "evt-002315"
+   ],
+   "confidence": 0.72
+  },
+  "cached": false,
+  "cache": {
+   "ttl_s": 1800.0,
+   "max_items": 300,
+   "size": 1,
+   "stats": {
+    "hit": 0,
+    "miss": 1,
+    "put": 1,
+    "evict": 0
+   }
+  },
+  "control_plane": "layer_scheduler",
+  "schedule_trace": {},
+  "layer_scheduler": {
+   "schema": "dgtf.layer_scheduler.v0",
+   "goal": {
+    "policy": "dialectic",
+    "start": "1",
+    "start_layers": [
+     "1",
+     "0",
+     "1"
+    ],
+    "start_policies": [
+     "descend",
+     "ascend"
+    ],
+    "start_completed": true,
+    "end": "all",
+    "started": true,
+    "reached_end": true,
+    "traversed": [
+     "1",
+     "0",
+     "both",
+     "all"
+    ],
+    "can_stop": true
+   },
+   "policy_source": "explicit",
+   "current_policy": "descend",
+   "policy_path": [
+    "dialectic",
+    "descend"
+   ],
+   "entry_policy": "dialectic",
+   "dialectic_entry": "descend",
+   "qtype": "boundary",
+   "allow_relaxed": false,
+   "entry_route": [
+    "1",
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "enforce": true,
+   "shadow": false,
+   "state": {
+    "unknown_n": 4,
+    "candidates0": 8,
+    "amps0": 4,
+    "answers1": 2,
+    "citations1": 3,
+    "threads_both": 5,
+    "adjudications": 2,
+    "actions_all": 3,
+    "residual_all": 5,
+    "tension_seen": true,
+    "decision_goal": false,
+    "fact_goal": false
+   },
+   "guard": {
+    "boundary:both": "threads=2,duel_suspensions=2,candidates=15,amps=1",
+    "fact:both": "candidates=5",
+    "fact:all": "candidates=5,decision"
+   },
+   "review": {},
+   "added": [],
+   "max_added": 2,
+   "jump_count": 5,
+   "pending_jumps": [],
+   "pending_policy_jumps": [],
+   "pending_entry_jumps": [],
+   "executed_layers": [
+    "1",
+    "0",
+    "both",
+    "1",
+    "all"
+   ],
+   "trace": [
+    {
+     "layer": "1",
+     "action": "run",
+     "why": "",
+     "entry_policy": "dialectic",
+     "enforced": true,
+     "shadow": false
+    },
+    {
+     "layer": "1",
+     "action": "executed",
+     "rounds": 1,
+     "entry_policy": "dialectic",
+     "enforced": true,
+     "shadow": false
+    },
+    {
+     "layer": "0",
+     "action": "jump_request",
+     "why": "强制入口前缀：dialectic 未完，先补 0",
+     "entry_policy": "dialectic",
+     "enforced": true,
+     "shadow": false
+    },
+    {
+     "layer": "0",
+     "action": "run",
+     "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+     "entry_policy": "dialectic",
+     "enforced": true,
+     "shadow": false
+    },
+    {
+     "layer": "0",
+     "action": "executed",
+     "rounds": 1,
+     "entry_policy": "dialectic",
+     "enforced": true,
+     "shadow": false
+    },
+    {
+     "layer": "both",
+     "action": "jump_request",
+     "why": "0 后对撞线为空，回跳 both 补张力",
+     "entry_policy": "dialectic",
+     "enforced": true,
+     "shadow": false
+    },
+    {
+     "layer": "both",
+     "action": "auto_reentry",
+     "why": "0 后对撞线为空，回跳 both 补张力",
+     "entry_policy": "dialectic",
+     "enforced": true,
+     "shadow": false
+    },
+    {
+     "layer": "both",
+     "action": "run",
+     "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+     "entry_policy": "dialectic",
+     "enforced": true,
+     "shadow": false
+    },
+    {
+     "layer": "both",
+     "action": "executed",
+     "rounds": 1,
+     "entry_policy": "dialectic",
+     "enforced": true,
+     "shadow": false
+    },
+    {
+     "layer": "1",
+     "action": "jump_request",
+     "why": "强制入口前缀：dialectic 未完，先补 1",
+     "entry_policy": "dialectic",
+     "enforced": true,
+     "shadow": false
+    },
+    {
+     "layer": "1",
+     "action": "run",
+     "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+     "entry_policy": "dialectic",
+     "enforced": true,
+     "shadow": false
+    },
+    {
+     "layer": "1",
+     "action": "executed",
+     "rounds": 2,
+     "entry_policy": "dialectic",
+     "enforced": true,
+     "shadow": false
+    },
+    {
+     "layer": "all",
+     "action": "jump_request",
+     "why": "状态任意跳：1 信号选中 all",
+     "entry_policy": "dialectic",
+     "enforced": true,
+     "shadow": false
+    },
+    {
+     "layer": null,
+     "action": "policy_auto_request",
+     "from": "descend",
+     "to": "ascend",
+     "why": "状态选 policy：已有答案候选 2 条 → ascend",
+     "entry_policy": "dialectic",
+     "enforced": true,
+     "shadow": false
+    },
+    {
+     "layer": null,
+     "action": "policy_queued",
+     "to": "ascend",
+     "why": "状态选 policy：已有答案候选 2 条 → ascend",
+     "entry_policy": "dialectic",
+     "enforced": true,
+     "shadow": false
+    },
+    {
+     "layer": "all",
+     "action": "run",
+     "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+     "entry_policy": "dialectic",
+     "enforced": true,
+     "shadow": false
+    },
+    {
+     "layer": "all",
+     "action": "executed",
+     "rounds": 1,
+     "entry_policy": "dialectic",
+     "enforced": true,
+     "shadow": false
+    },
+    {
+     "layer": "0",
+     "action": "jump_request",
+     "why": "状态任意跳：all 信号选中 0",
+     "entry_policy": "dialectic",
+     "enforced": true,
+     "shadow": false
+    }
+   ],
+   "jump_stack": {
+    "depth": 1,
+    "root_done": true,
+    "current": {
+     "id": 1,
+     "kind": "policy",
+     "layer": null,
+     "policy": "dialectic"
+    },
+    "frames": [
+     {
+      "id": 1,
+      "kind": "policy",
+      "layer": null,
+      "policy": "dialectic",
+      "endpoint": "all",
+      "entry_variant": "descend",
+      "order": [
+       "1",
+       "0",
+       "1",
+       "both",
+       "all"
+      ],
+      "index": 1,
+      "executed": [
+       "1",
+       "all"
+      ],
+      "done": true
+     }
+    ],
+    "trace": [
+     {
+      "action": "executed",
+      "layer": "1",
+      "depth": 1
+     },
+     {
+      "action": "jump_layer",
+      "to": "0",
+      "depth": 2,
+      "why": "强制入口前缀：dialectic 未完，先补 0"
+     },
+     {
+      "action": "executed",
+      "layer": "0",
+      "depth": 2
+     },
+     {
+      "action": "return_layer",
+      "depth": 1
+     },
+     {
+      "action": "jump_layer",
+      "to": "both",
+      "depth": 2,
+      "why": "0 后对撞线为空，回跳 both 补张力"
+     },
+     {
+      "action": "executed",
+      "layer": "both",
+      "depth": 2
+     },
+     {
+      "action": "return_layer",
+      "depth": 1
+     },
+     {
+      "action": "jump_layer",
+      "to": "1",
+      "depth": 2,
+      "why": "强制入口前缀：dialectic 未完，先补 1"
+     },
+     {
+      "action": "executed",
+      "layer": "1",
+      "depth": 2
+     },
+     {
+      "action": "return_layer",
+      "depth": 1
+     },
+     {
+      "action": "jump_layer",
+      "to": "all",
+      "depth": 2,
+      "why": "状态任意跳：1 信号选中 all"
+     },
+     {
+      "action": "executed",
+      "layer": "all",
+      "depth": 2
+     },
+     {
+      "action": "return_layer",
+      "depth": 1
+     },
+     {
+      "action": "jump_layer",
+      "to": "0",
+      "depth": 2,
+      "why": "状态任意跳：all 信号选中 0"
+     },
+     {
+      "action": "executed",
+      "layer": "0",
+      "depth": 2
+     },
+     {
+      "action": "return_layer",
+      "depth": 1
+     },
+     {
+      "action": "executed",
+      "layer": "all",
+      "depth": 1
+     },
+     {
+      "action": "root_done",
+      "policy": "dialectic"
+     }
+    ]
+   },
+   "note": "三公式是默认入口路线；状态机只在运行中动态选层；skip guard 自学习"
+  },
+  "frames": {
+   "depth": 1,
+   "root_done": true,
+   "current": {
+    "id": 1,
+    "kind": "policy",
+    "layer": null,
+    "policy": "dialectic"
+   },
+   "frames": [
+    {
+     "id": 1,
+     "kind": "policy",
+     "layer": null,
+     "policy": "dialectic",
+     "endpoint": "all",
+     "entry_variant": "descend",
+     "order": [
+      "1",
+      "0",
+      "1",
+      "both",
+      "all"
+     ],
+     "index": 1,
+     "executed": [
+      "1",
+      "all"
+     ],
+     "done": true
+    }
+   ],
+   "trace": [
+    {
+     "action": "executed",
+     "layer": "1",
+     "depth": 1
+    },
+    {
+     "action": "jump_layer",
+     "to": "0",
+     "depth": 2,
+     "why": "强制入口前缀：dialectic 未完，先补 0"
+    },
+    {
+     "action": "executed",
+     "layer": "0",
+     "depth": 2
+    },
+    {
+     "action": "return_layer",
+     "depth": 1
+    },
+    {
+     "action": "jump_layer",
+     "to": "both",
+     "depth": 2,
+     "why": "0 后对撞线为空，回跳 both 补张力"
+    },
+    {
+     "action": "executed",
+     "layer": "both",
+     "depth": 2
+    },
+    {
+     "action": "return_layer",
+     "depth": 1
+    },
+    {
+     "action": "jump_layer",
+     "to": "1",
+     "depth": 2,
+     "why": "强制入口前缀：dialectic 未完，先补 1"
+    },
+    {
+     "action": "executed",
+     "layer": "1",
+     "depth": 2
+    },
+    {
+     "action": "return_layer",
+     "depth": 1
+    },
+    {
+     "action": "jump_layer",
+     "to": "all",
+     "depth": 2,
+     "why": "状态任意跳：1 信号选中 all"
+    },
+    {
+     "action": "executed",
+     "layer": "all",
+     "depth": 2
+    },
+    {
+     "action": "return_layer",
+     "depth": 1
+    },
+    {
+     "action": "jump_layer",
+     "to": "0",
+     "depth": 2,
+     "why": "状态任意跳：all 信号选中 0"
+    },
+    {
+     "action": "executed",
+     "layer": "0",
+     "depth": 2
+    },
+    {
+     "action": "return_layer",
+     "depth": 1
+    },
+    {
+     "action": "executed",
+     "layer": "all",
+     "depth": 1
+    },
+    {
+     "action": "root_done",
+     "policy": "dialectic"
+    }
+   ]
+  },
+  "budget": {
+   "max_tokens": 30000,
+   "max_calls": 10,
+   "max_rounds": 12,
+   "spent_tokens": 21922,
+   "spent_calls": 5,
+   "spent_rounds": 5,
+   "remaining": {
+    "calls": 5,
+    "tokens": 8078,
+    "rounds": 7
+   }
+  },
+  "memory": {
+   "events": 2339,
+   "by_plane": {
+    "procedural": 941,
+    "episodic": 808,
+    "semantic": 590
+   },
+   "beliefs": 42,
+   "active_beliefs": 42,
+   "clock": 2339.0
+  },
+  "contracts": {
+   "0": true,
+   "1": true,
+   "both": true,
+   "all": true
+  }
+ }
+}
