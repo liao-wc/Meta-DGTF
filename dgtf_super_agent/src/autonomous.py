@@ -2763,11 +2763,28 @@ class WorkspaceTools:
         if not re.match(r"^https?://", url, re.I):
             return {"ok": False, "error": "only_http_s"}
         n = max(500, min(30000, int(args.get("max_chars") or 10000)))
-        req = urllib.request.Request(url, headers={"User-Agent": "MetaDGTF-Agent/0.2"})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            raw = r.read(n + 2048)
-        text = raw.decode("utf-8", "replace")
-        return {"ok": True, "output": text[:n], "truncated": len(text) > n}
+        # ★ 爬取走 DeepSeek 官方 Fetch API（返回干净 Markdown，自动去导航/广告）。
+        #   urllib 直抓拿到的是整页 HTML，噪声大且易被站点策略拦。
+        try:
+            from . import web_search as _ws
+            text, st = _ws.fetch(url)
+            if st == "ok" and text:
+                return {"ok": True, "output": text[:n], "truncated": len(text) > n,
+                        "via": "deepseek_fetch"}
+            _why = st or "empty"
+        except Exception as exc:  # noqa: BLE001
+            _why = "%s" % type(exc).__name__
+        # 官方失败才退回直抓（离线/官方不可用时仍可用）
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "MetaDGTF-Agent/0.2"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                raw = r.read(n + 2048)
+            text = raw.decode("utf-8", "replace")
+            return {"ok": True, "output": text[:n], "truncated": len(text) > n,
+                    "via": "urllib_fallback", "official_error": _why}
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "fetch_failed:%s (official:%s)"
+                    % (type(exc).__name__, _why)}
 
 
 def _msg_field(obj, key, default=None):

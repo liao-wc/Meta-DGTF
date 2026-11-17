@@ -107,21 +107,50 @@ def test_timeline_renders_executor_events():
 
 
 def test_web_search_module():
-    """联网搜索真跑；外网不通时 SKIP（不谎报通过）。"""
+    """联网搜索真跑（DeepSeek 官方 Search）；无 key/外网不通时 SKIP。"""
     from dgtf_super_agent.src import web_search as ws
     rows, st = ws.search("Python 编程语言", max_results=3)
     if st.startswith("error:"):
-        print("SKIP: 外网不可达（%s）" % st)
+        print("SKIP: 官方搜索不可用（%s）" % st)
         return
     assert st in ("ok", "no_result"), "异常状态：%s" % st
     if st == "ok":
         assert rows and rows[0].get("title"), "搜索结果缺标题"
+        assert rows[0].get("url", "").startswith("http"), "搜索结果缺 URL"
+
+
+def test_web_fetch_module():
+    """官方 Fetch 真跑：返回 Markdown 正文。无 key/网络不通时 SKIP。"""
+    from dgtf_super_agent.src import web_search as ws
+    rows, st = ws.search("example.com", max_results=1)
+    if st.startswith("error:") or not rows:
+        print("SKIP: 无可用 URL（%s）" % st)
+        return
+    txt, fs = ws.fetch(rows[0]["url"])
+    if fs.startswith("error:"):
+        print("SKIP: Fetch 不可用（%s）" % fs)
+        return
+    assert fs == "ok" and len(txt) > 100, "Fetch 正文过短：%d" % len(txt)
+
+
+def test_only_official_api_no_html_scraping():
+    """联网/爬取必须走官方 API，不得残留 HTML 抓取实现。"""
+    src = (ROOT / "dgtf_super_agent" / "src" / "web_search.py").read_text(encoding="utf-8")
+    assert "/v1/tools/search" in src, "未用官方 Search API"
+    assert "/v1/tools/fetch" in src, "未用官方 Fetch API"
+    assert "b_algo" not in src and "cn.bing.com" not in src, "仍残留 Bing HTML 抓取"
+    # 任务内爬取也必须优先官方
+    au = (ROOT / "dgtf_super_agent" / "src" / "autonomous.py").read_text(encoding="utf-8")
+    assert "_ws.fetch(url)" in au, "autonomous._fetch 未接官方 Fetch"
+    assert 'via": "deepseek_fetch' in au or '"via": "deepseek_fetch"' in au, \
+        "任务爬取未标明走官方"
 
 
 if __name__ == "__main__":
     for fn in (test_history_roundtrip, test_history_rejects_empty,
                test_history_bounded, test_history_bad_file_safe,
                test_app_emit_real_time, test_executor_forwards_emit_and_search,
-               test_timeline_renders_executor_events, test_web_search_module):
+               test_timeline_renders_executor_events, test_web_search_module,
+               test_web_fetch_module, test_only_official_api_no_html_scraping):
         fn()
     print("SA full-power: PASS")

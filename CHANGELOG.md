@@ -1,3 +1,12 @@
+【App 2.11.292（2026-11-17，FEAT · 联网/爬取换 DeepSeek 官方 Search/Fetch API）】· 引擎 V2.4.1
+【动机】2.11.291 用 Bing HTML 抓取（非官方、易被反爬、只有标题+短摘要）。用户要求改官方。
+【官方能力】DeepSeek 2026-10-17 上线 POST /v1/tools/search 与 /v1/tools/fetch，Bearer 同模型 key，¥5/千次成功请求，QPS 100/25。
+【Search】返回 summary(600-800字给模型读)/snippet/authority(0-4 权威度)/rerank_score/date；支持 site:/lang:/after: 等语法；自动过滤 SEO 垃圾。
+【Fetch】返回干净 Markdown 正文（去导航广告）；错误码语义化（403 安全策略/404 抓不到/429 限速）。
+【接线】web_search.py 重写为官方实现（search + fetch，自带 .env key 兜底，解决直跑脚本取不到 key）；autonomous._fetch 优先官方 Fetch，失败才退 urllib 并标注 via；对话 RAG 优先采用 authority≥3 的权威结果。
+【实测】「最近 DeepSeek 官方发布了什么新东西？」→ 精确给出 V4-Flash 公测(2026-07-31)、V4.1-Flash-1017(10月17日)、Toolathlon 70.3、Search/Fetch 定价，带时间线（旧 Bing 抓取只能给"新闻网站列表"）。
+【判据】test_sa_full_power 扩为 10 项：新增 fetch 真跑 + 「必须用官方 API、不得残留 Bing HTML 抓取」结构性断言。
+【验证】后端 23/23、四套 SA 判据 PASS、门禁 32/0。
 【App 2.11.291（2026-11-17，FEAT · ★满血版：多轮上下文 + 实时过程 + 联网）】· 引擎 V2.4.1
 【多轮】新增 dgtf_super_agent/src/history.py（有界 12 轮、损坏降级、空值不污染）；App dispatch 前后读写 ctx["history"]；remote 改用 llm.chat(messages) 支持完整多轮；workbuddy_chat 把历史压成对话记录前置。实测：先问「统计 src 下 py 文件」→75；再问「刚才那个数字里有多少个在 adapters」→准确答 12 并解释 75 的构成。
 【实时】dispatch 支持 async：POST 立即返回（实测 0.05s），后台线程跑，emit 每步（≥0.7s 节流）刷新 run.timeline；RemoteExecutor 原来把执行事件收进本地列表从不外传 → 加 emit 透传；timeline 补齐 start/phase/tool_call/tool_result/text/error/retry/delegate 可读映射。实测浏览器「运行中」即显示「思考：我先列出目录结构…」。

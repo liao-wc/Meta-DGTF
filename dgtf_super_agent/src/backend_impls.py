@@ -322,12 +322,18 @@ class RemoteBackend(BackendPort):
                         if emit:
                             emit({"type": "tool_call", "phase": "web",
                                   "tool": "web_search", "args": {"query": _txt[:80]}})
-                        _rows, _st = _ws.search(_txt, max_results=5)
+                        _rows, _st = _ws.search(_txt, max_results=5,
+                                                ori_question=_txt)
                         if _rows:
+                            # 官方自带权威度：优先用权威 ≥3 的结果，避免低质站点
+                            _good = [r for r in _rows
+                                     if isinstance(r, dict)
+                                     and (r.get("authority") or 0) >= 3]
+                            _use = _good or _rows
                             _ctx_txt = "\n".join(
                                 "- %s（%s）%s" % (r.get("title"), r.get("url"),
                                                  ("：" + r.get("claim")) if r.get("claim") else "")
-                                for r in _rows[:5])
+                                for r in _use[:5])
                             sys_p += ("\n\n以下是刚刚联网检索到的资料，请优先依据它们回答，"
                                       "并在末尾标注来源链接；资料不足就直说：\n" + _ctx_txt)
                             if emit:

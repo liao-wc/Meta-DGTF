@@ -151,13 +151,28 @@
 
 ### 3. 联网能力（`dgtf_super_agent/src/web_search.py`）
 
-- Bing HTML 抓取，免费无 key（实测本网络 DDG/SearX 不通）。
-- **任务侧**：注入 `search_fn`，Agent 可自主调用 `web_search` 工具。
+**用 DeepSeek 官方 Search / Fetch API**（2026-10-17 上线）：
+
+| 接口 | Endpoint | 计费 | QPS |
+|---|---|---|---|
+| Search | `POST https://api.deepseek.com/v1/tools/search` | ¥5/千次成功请求 | 100 |
+| Fetch | `POST https://api.deepseek.com/v1/tools/fetch` | ¥5/千次成功请求 | 25 |
+
+- 鉴权与模型同一个 key（Bearer），账单同源，不额外配置。
+- **Search 特性**：官方自研搜索引擎，返回 `summary`(600-800 字给模型读)、
+  `snippet`、`authority`(0-4 权威度)、`rerank_score`、`date`；
+  支持搜索语法 `site:` / `-site:` / `"精确短语"` / `lang:` / `after:` / `before:`。
+- **Fetch 特性**：返回干净 Markdown 正文（自动去导航/广告），失败码有语义
+  （403 安全策略 / 404 抓不到 / 429 限速）。
+- **任务侧**：注入 `search_fn`，Agent 可自主调 `web_search` 工具；
+  `_fetch` 工具优先官方 Fetch，失败才退回 urllib 直抓（标注 `via`）。
 - **对话侧**：实时词（今天/最新/新闻/天气/股价/汇率/发布…）触发 RAG 预检索，
-  资料拼进 system prompt 并要求标注来源；检索失败则如实说明。
+  **优先采用 authority ≥ 3 的权威结果**，资料拼进 system prompt 并要求标注来源。
 - `allow_web=false` 可关闭（离线/隐私场景）。
-- **实测**：「今天有什么科技新闻」→ 给出央视网/澎湃/Hacker News 等来源，
-  并诚实说明「没有明确标注今天的实时新闻列表」。
+- **实测**：「最近 DeepSeek 官方发布了什么新东西？」
+  → 给出 V4-Flash 公测(2026-07-31)、V4.1-Flash-1017(10月17日)、
+  Toolathlon 70.3、Search/Fetch 定价等精确事实，带时间线结构。
+  对比旧 Bing HTML 抓取只能给"新闻网站列表"——质量差一个量级。
 
 ### 三道闸（满血不等于失控）
 
