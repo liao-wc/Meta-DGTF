@@ -18233,7 +18233,12 @@ function _saHistRenderList() {
   if (!box) return;
   const qEl = document.getElementById("sa-hist-q");
   const q = String((qEl && qEl.value) || "").trim().toLowerCase();
-  const rows = (saHistoryRows || []).filter(function (x) {
+  const showTestEl = document.getElementById("sa-hist-showtest");
+  const showTest = !!(showTestEl && showTestEl.checked);
+  let rows = (saHistoryRows || []);
+  // 默认隐藏自检/测试会话（约 14%），否则真实对话会被淹没
+  if (!showTest) rows = rows.filter(function (x) { return !x.is_test; });
+  rows = rows.filter(function (x) {
     if (!q) return true;
     const s = String((x.title || x.last_task || x.id || "")).toLowerCase();
     return s.indexOf(q) >= 0;
@@ -18253,6 +18258,7 @@ function _saHistRenderList() {
       + '<span class="sa-hist-dot' + (running ? " run" : "") + '" title="'
       + (running ? "进行中" : "已完成") + '"></span>'
       + '<span class="sa-hist-kind k-' + kind + '">' + (kind === "dsh" ? "DSH" : "SA") + "</span>"
+      + (x.is_test ? '<span class="sa-hist-test">测试</span>' : "")
       + '<span class="sa-hist-t">' + esc(title) + "</span>"
       + '<span class="sa-hist-n">' + (n ? n + " 轮" : "") + "</span></div>";
   }).join("");
@@ -18304,7 +18310,9 @@ document.addEventListener("click", function (e) {
 }, true);
 
 document.addEventListener("input", function (e) {
-  if (e.target && e.target.id === "sa-hist-q") _saHistRenderList();
+  if (e.target && (e.target.id === "sa-hist-q" || e.target.id === "sa-hist-showtest")) {
+    _saHistRenderList();
+  }
 }, true);
 
 document.addEventListener("keydown", function (e) {

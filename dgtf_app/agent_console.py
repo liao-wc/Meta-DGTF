@@ -578,6 +578,26 @@ def list_sessions_paged(offset: int = 0, limit: int = 30, q: str = "") -> dict:
             "has_more": offset + len(items) < int(total or 0)}
 
 
+_TEST_SID_PREFIXES = (
+    "local-", "auto-", "sa-batch-", "sa-priority-", "worktree-check-",
+    "local-fulltest", "probe-", "cot-probe", "sa-eval-", "dgtf-test",
+    "recover-", "restart-",
+)
+
+
+def is_test_sid(sid: str) -> bool:
+    """判断会话是否为自检/压测产生。
+
+    会话库现有 9821 个会话，其中约 14% 是 `local-*` / `auto-*` / `probe-*`
+    这类自检与压测留下的。它们混在真实对话里，是"会话库看起来乱"的主因。
+    这里只做**标记**，不删除、不隐藏数据本身。
+    """
+    s = str(sid or "").strip()
+    if not s:
+        return False
+    return any(s.startswith(p) for p in _TEST_SID_PREFIXES)
+
+
 def set_session_meta(sid: str, title=None, pinned=None, deleted=None) -> dict:
     """更新会话元数据（重命名 / 置顶 / 软删除）。None = 不改该字段。"""
     sid = str(sid or "").strip()

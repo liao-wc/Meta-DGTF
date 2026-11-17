@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.344"
+APP_VERSION = "2.11.345"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20942,6 +20942,10 @@ class Handler(BaseHTTPRequestHandler):
                         if _c.get("running"):
                             _run_ids.add(str(_c.get("id") or ""))
                     for _it in (_res.get("items") or []):
+                        try:
+                            _it["is_test"] = _ac.is_test_sid(str(_it.get("sid") or ""))
+                        except Exception:  # noqa: BLE001
+                            _it["is_test"] = False
                         _b = _sb2.get(str(_it.get("sid") or "")) or {}
                         _dsh = str(_b.get("dsh_session_id") or "")
                         _norm = _dsh.replace("session-", "").replace("dsh-current-session-", "")
@@ -20959,6 +20963,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/super_agent/sessions":
             try:
                 from agent_console import list_sessions as _sa_list_sessions
+                from dgtf_app import agent_console as _ac0
                 from dgtf_app import session_bridge as _sb
                 _bound_dsh = set()
                 for _b in _sb.list_bindings():
@@ -20982,6 +20987,7 @@ class Handler(BaseHTTPRequestHandler):
                     _bind = _sb.get(_sid) or {}
                     _dn = str((_bind or {}).get("dsh_session_id") or "")                         .replace("session-", "").replace("dsh-current-session-", "")
                     _rows.append({"kind": "sa", "id": _sid,
+                                  "is_test": bool(_ac0.is_test_sid(_sid)),
                                   "title": str(_x.get("last_task") or _sid),
                                   "n": int(_x.get("n") or 0),
                                   "updated_at": float(_x.get("updated_at") or 0),
