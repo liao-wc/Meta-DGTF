@@ -1,3 +1,10 @@
+【App 2.11.293（2026-11-17，FEAT · 官方能力审计：思考模式 + Vision + 模型名合规）】· 引擎 V2.4.1
+【审计】逐项核对 DeepSeek 官方 18 项能力，产出 docs/super_agent_capability_audit.md：7 项已用、3 项可选未充分利用、8 项未接（逐项列原因与成本）。
+【模型名】deepseek-chat（旧别名，服务端已路由到 flash）→ 官方推荐名 deepseek-flash（对话 + 执行器两处）。
+【思考模式】llm.chat 支持 thinking + reasoning_effort（官方枚举 low/high/max；思考模式不支持 temperature 已显式剔除）；返回 reasoning_content。remote 对话按难度自适应：寒暄/事实直答关闭（0.9s），推理/多步/代码开 high（11.3s，答案含 overlay2/写时复制等细节）；推理内容透出「执行过程」。
+【Vision】llm.vision() 支持本地图片 base64 + 公网 URL + detail 档位。实测 8.3s：「这张截图是什么界面」→ 准确识别顶部状态栏/中部输出区/底部输入区 + 成本看板 + 版本号。前端上传 UI 待接。
+【判据】新增 scripts/test_sa_official_capability.py（模型名合规 + thinking 接线 + effort 枚举 + temperature 剔除顺序 + Vision 接线），带变异体自检（改回 deepseek-chat 必红）；接入 final_acceptance。
+【验证】后端 23/23、五套 SA 判据 PASS、门禁 32/0。
 【App 2.11.292（2026-11-17，FEAT · 联网/爬取换 DeepSeek 官方 Search/Fetch API）】· 引擎 V2.4.1
 【动机】2.11.291 用 Bing HTML 抓取（非官方、易被反爬、只有标题+短摘要）。用户要求改官方。
 【官方能力】DeepSeek 2026-10-17 上线 POST /v1/tools/search 与 /v1/tools/fetch，Bearer 同模型 key，¥5/千次成功请求，QPS 100/25。

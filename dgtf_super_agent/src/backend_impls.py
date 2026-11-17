@@ -306,8 +306,8 @@ class RemoteBackend(BackendPort):
             try:
                 llm = OpenAICompatibleClient(
                     base_url="https://api.deepseek.com/v1",
-                    model="deepseek-chat",
-                    api_key_env="Super_Agent_API_KEY", timeout=60.0)
+                    model="deepseek-flash",   # 官方推荐名（deepseek-chat 是旧别名）
+                    api_key_env="Super_Agent_API_KEY", timeout=90.0)
                 sys_p = ("你是 Meta-DGTF 的 Super Agent，一个统一智能助手。"
                          "简洁、友好、直接，用中文回答；能结合上下文连续对话。")
                 # ★ 实时类问题先联网取事实，再让模型基于事实作答（RAG）。
@@ -358,11 +358,33 @@ class RemoteBackend(BackendPort):
                         if r in ("user", "assistant") and ct:
                             msgs.append({"role": r, "content": ct[:4000]})
                 msgs.append({"role": "user", "content": str(task or "")})
-                ans = str(llm.chat(msgs, temperature=0.2).content or "").strip()
+                # ★ 思考档位随难度自适应：寒暄/事实直答关思考（快）；
+                #   推理/多步/代码类开思考（准）。ctx 可显式覆盖。
+                _q = str(task or "")
+                _hard = any(w in _q for w in (
+                    "为什么", "如何", "证明", "推导", "比较", "分析", "设计",
+                    "架构", "优化", "算法", "实现", "重构", "调试", "报错",
+                    "计算", "多少", "方案", "权衡", "评估", "解释"))
+                _think = str(c.get("thinking") or "").strip()
+                if _think not in ("enabled", "disabled"):
+                    _think = "enabled" if (_hard or len(_q) > 60) else "disabled"
+                _effort = str(c.get("reasoning_effort") or "").strip()
+                # 官方 effort 仅 low/high/max（medium 会被映射成 high）
+                if _effort not in ("low", "high", "max"):
+                    _effort = "high"
+                _resp = llm.chat(msgs, temperature=0.2,
+                                 thinking=_think, reasoning_effort=_effort)
+                ans = str(_resp.content or "").strip()
+                _reason = str(getattr(_resp, "reasoning_content", "") or "").strip()
+                if _reason and emit:
+                    emit({"type": "text",
+                          "text": "推理：" + _reason[:300].replace("\n", " ")})
                 if ans:
-                    note = "remote 对话（deepseek-chat）"
+                    note = "remote 对话（deepseek-flash"
+                    note += " · 思考" + ("开" if _think == "enabled" else "关")
                     if isinstance(hist, list) and hist:
                         note += " · 上下文 %d 条" % len(hist[-12:])
+                    note += "）"
                     return BackendResult(True, answer=ans, progress=True, note=note)
                 return BackendResult(False, note="remote 对话返回空")
             except Exception as _exc:  # noqa: BLE001

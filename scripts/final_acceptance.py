@@ -129,6 +129,8 @@ STEPS = [
     ("sa_process_view", ["scripts/test_sa_process_view.py"], POLICY_STRICT),
     # [2.11.291] Super Agent 满血：多轮上下文 + 实时过程 + 联网（外网不通时 SKIP）
     ("sa_full_power", ["scripts/test_sa_full_power.py"], POLICY_STRICT),
+    # [2.11.293] 官方能力合规：模型名 deepseek-flash + 思考模式 + Vision
+    ("sa_official_capability", ["scripts/test_sa_official_capability.py"], POLICY_STRICT),
 ]
 
 #: --with-service 时追加：服务在线性检查（服务不可达 ⇒ FAIL）

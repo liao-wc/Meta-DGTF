@@ -653,7 +653,7 @@ class RemoteExecutor(ExecutorPort):
     name = "remote"
 
     def __init__(self, base_url: str = "https://api.deepseek.com/v1",
-                 model: str = "deepseek-chat",
+                 model: str = "deepseek-flash",
                  key_env: str = "Super_Agent_API_KEY",
                  max_steps: int = 3, max_tool_steps: int = 3):
         self.base_url = base_url

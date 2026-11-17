@@ -186,6 +186,17 @@ class OpenAICompatibleClient:
             raise RuntimeError("LLM API key missing: " + self.api_key_env)
         body = {"model": self.model, "messages": list(messages or []),
                 "temperature": float(temperature)}
+        # ★ DeepSeek 官方思考模式：thinking + reasoning_effort。
+        #   官方默认开启思考；显式传 disabled 可关（简单问答/省 token）。
+        _thinking = kwargs.get("thinking")
+        if _thinking in ("enabled", "disabled"):
+            body["thinking"] = {"type": _thinking}
+        _effort = str(kwargs.get("reasoning_effort") or "").strip()
+        if _effort in ("low", "high", "max"):
+            body["reasoning_effort"] = _effort
+        # 思考模式不支持 temperature（官方：设置不报错但不生效）→ 显式移除更干净
+        if body.get("thinking", {}).get("type") == "enabled":
+            body.pop("temperature", None)
         if max_tokens:
             body["max_tokens"] = int(max_tokens)
         if kwargs.get("tools"):
@@ -223,7 +234,43 @@ class OpenAICompatibleClient:
                 function=SimpleNamespace(
                     name=str(fn.get("name") or ""),
                     arguments=fn.get("arguments") or "{}")))
-        return SimpleNamespace(content=content, tool_calls=tools, usage=usage)
+        return SimpleNamespace(content=content, tool_calls=tools, usage=usage,
+                               # 官方思考模式的推理内容（不混进正式答案）
+                               reasoning_content=str(message.get("reasoning_content") or ""))
+
+    # ── 官方图像理解（Vision）：deepseek-flash 支持 JPEG/PNG/GIF/WebP ──
+    def vision(self, prompt: str, image_paths=None, image_urls=None,
+               detail: str = "auto", thinking: str = "", reasoning_effort: str = "") -> str:
+        """图文问答。image_paths=本地文件列表（转 base64），image_urls=公网链接。
+
+        官方限制：单图 ≤32MiB（base64/URL）、请求体 ≤48MiB、单边 ≤8192px、
+        单请求最多 600 图。返回最终回答文本（不含 reasoning_content）。
+        """
+        import base64
+        import mimetypes
+        blocks = [{"type": "text", "text": str(prompt or "")}]
+        for p in (image_paths or []):
+            try:
+                raw = open(p, "rb").read()
+                mime = mimetypes.guess_type(str(p))[0] or "image/jpeg"
+                b64 = base64.b64encode(raw).decode("ascii")
+                blocks.append({"type": "image_url",
+                               "image_url": {"url": "data:%s;base64,%s" % (mime, b64),
+                                             "detail": detail}})
+            except Exception:
+                continue
+        for u in (image_urls or []):
+            u = str(u or "").strip()
+            if u:
+                blocks.append({"type": "image_url",
+                               "image_url": {"url": u, "detail": detail}})
+        kw = {}
+        if thinking in ("enabled", "disabled"):
+            kw["thinking"] = thinking
+        if reasoning_effort in ("low", "high", "max"):
+            kw["reasoning_effort"] = reasoning_effort
+        r = self.chat([{"role": "user", "content": blocks}], **kw)
+        return str(getattr(r, "content", "") or "").strip()
 
     def complete(self, system: str, user: str, json_mode: bool = False) -> str:
         _budget_reserve(not self._is_local())
