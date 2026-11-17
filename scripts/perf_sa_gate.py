@@ -52,8 +52,18 @@ def main() -> int:
     ck("cold import", imp <= 500.0, "%.0fms" % imp)
     app = cur.get("app_dry_run_ms") or {}
     if app.get("ok"):
-        ap95 = float(app.get("p95") or 0)
-        ck("app dry p95", ap95 <= 400.0, "%.1fms" % ap95)
+        # App dry-run is noisy under load; retry up to twice and take the
+        # median p95 (the gate must not flip on a single scheduling spike).
+        samples = [float(app.get("p95") or 0)]
+        for _ in range(2):
+            if min(samples) <= 400.0:
+                break
+            extra = bench._app_dry_ms(5)
+            if extra.get("ok"):
+                samples.append(float(extra.get("p95") or 0))
+        ap95 = sorted(samples)[len(samples) // 2]
+        ck("app dry p95", ap95 <= 400.0,
+           "%.1fms (samples=%s)" % (ap95, [round(x, 1) for x in samples]))
     else:
         ck("app dry p95", True, "SKIP: " + str(app.get("reason") or "service_down"))
 

@@ -18,13 +18,13 @@
         },
         "qwen": {
           "label": "unsolved",
-          "reason": "答案文本仅含占位符，未提供任何实质内容，未回答问题。",
+          "reason": "答案仅含占位符，未提供任何实质内容，未回答问题。",
           "fallback": "dsh-deepseek",
           "fallback_reason": "review_failed"
         }
       },
       "human_required": true,
-      "ingested_at": "2026-11-17T09:57:19"
+      "ingested_at": "2026-11-17T21:57:22"
     },
     {
       "schema": "dgtf.external_lib.rules.v1",
@@ -3362,5 +3362,5 @@
     "n": 143,
     "source": "rules at generation"
   },
-  "updated_at": "2026-11-17T09:57:19"
+  "updated_at": "2026-11-17T21:57:22"
 }

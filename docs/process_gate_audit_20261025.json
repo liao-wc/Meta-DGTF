@@ -1,5 +1,5 @@
 {
- "n_packs_with_trace": 199,
+ "n_packs_with_trace": 200,
  "n_fixture_packs": 48,
  "n_fact": 115,
  "n_four_layer": 103,
@@ -3897,6 +3897,26 @@
   {
    "file": "run_20261116_084102_18088_43df5ea0_2026年11月我国人工智能行动重点拓.packed.json",
    "qtype": "fact",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261117_095434_23496_55628e51_LAMOST等联合发现超大质量中子星系统.packed.json",
+   "qtype": "reasoning",
    "route": [
     "1",
     "0"

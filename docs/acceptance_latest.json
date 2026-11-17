@@ -1,18 +1,18 @@
 {
  "schema": "dgtf.acceptance.v1",
- "ts": 1794915238.1705375,
- "iso": "2026-11-17T19:33:58",
+ "ts": 1794923985.646219,
+ "iso": "2026-11-17T21:59:45",
  "with_service": false,
  "skip_service": true,
  "require_all": false,
- "passed": 31,
+ "passed": 35,
  "skipped": 9,
  "failed": 2,
  "steps": [
   {
    "name": "fast_gate",
    "status": "PASS",
-   "sec": 39.4,
+   "sec": 35.7,
    "reason": ""
   },
   {
@@ -24,43 +24,43 @@
   {
    "name": "fresh_selftest",
    "status": "FAIL",
-   "sec": 0.1,
+   "sec": 0.0,
    "reason": "exit=2：C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe: can't open file 'D:\\\\Meta-DGTF-道生三阶模型\\\\_mk_fresh_selftest.py': [Errno 2] No such file or dire"
   },
   {
    "name": "v2_tests",
    "status": "PASS",
-   "sec": 271.5,
+   "sec": 228.8,
    "reason": ""
   },
   {
    "name": "replay_guard",
    "status": "PASS",
-   "sec": 2.3,
+   "sec": 1.9,
    "reason": ""
   },
   {
    "name": "process_gate_guard",
    "status": "PASS",
-   "sec": 2.6,
+   "sec": 1.6,
    "reason": ""
   },
   {
    "name": "app_plan_matrix",
    "status": "PASS",
-   "sec": 0.7,
+   "sec": 0.5,
    "reason": ""
   },
   {
    "name": "app_dual_judge_guard",
    "status": "PASS",
-   "sec": 0.7,
+   "sec": 0.5,
    "reason": ""
   },
   {
    "name": "compare_eval_selftest",
    "status": "PASS",
-   "sec": 1.1,
+   "sec": 0.6,
    "reason": ""
   },
   {
@@ -72,13 +72,13 @@
   {
    "name": "train_guard",
    "status": "PASS",
-   "sec": 29.4,
+   "sec": 25.4,
    "reason": ""
   },
   {
    "name": "app_cache_bypass",
    "status": "PASS",
-   "sec": 0.3,
+   "sec": 0.2,
    "reason": ""
   },
   {
@@ -102,19 +102,19 @@
   {
    "name": "probe_cover_wide",
    "status": "PASS",
-   "sec": 4.1,
+   "sec": 3.1,
    "reason": ""
   },
   {
    "name": "ab_repeat_guard",
    "status": "PASS",
-   "sec": 0.2,
+   "sec": 0.1,
    "reason": ""
   },
   {
    "name": "outputs_consistency",
    "status": "PASS",
-   "sec": 1.8,
+   "sec": 1.9,
    "reason": ""
   },
   {
@@ -132,7 +132,7 @@
   {
    "name": "openai_shim",
    "status": "PASS",
-   "sec": 1.1,
+   "sec": 1.0,
    "reason": ""
   },
   {
@@ -150,13 +150,13 @@
   {
    "name": "mem_reclaim",
    "status": "PASS",
-   "sec": 12.5,
+   "sec": 11.6,
    "reason": ""
   },
   {
    "name": "max_new_cap",
    "status": "PASS",
-   "sec": 1.5,
+   "sec": 1.4,
    "reason": ""
   },
   {
@@ -168,13 +168,13 @@
   {
    "name": "dynamic_opt",
    "status": "PASS",
-   "sec": 6.1,
+   "sec": 5.7,
    "reason": ""
   },
   {
    "name": "fused_optimal",
    "status": "PASS",
-   "sec": 5.0,
+   "sec": 3.1,
    "reason": ""
   },
   {
@@ -186,7 +186,7 @@
   {
    "name": "daosheng_unified",
    "status": "PASS",
-   "sec": 0.6,
+   "sec": 0.5,
    "reason": ""
   },
   {
@@ -214,6 +214,30 @@
    "reason": ""
   },
   {
+   "name": "sa_kernel_port",
+   "status": "PASS",
+   "sec": 6.5,
+   "reason": ""
+  },
+  {
+   "name": "sa_chat_parity",
+   "status": "PASS",
+   "sec": 1.4,
+   "reason": ""
+  },
+  {
+   "name": "sa_engine_takeover",
+   "status": "PASS",
+   "sec": 0.3,
+   "reason": ""
+  },
+  {
+   "name": "sa_perf",
+   "status": "PASS",
+   "sec": 2.6,
+   "reason": ""
+  },
+  {
    "name": "sa_process_view",
    "status": "PASS",
    "sec": 0.1,
@@ -222,7 +246,7 @@
   {
    "name": "sa_full_power",
    "status": "PASS",
-   "sec": 1.9,
+   "sec": 1.8,
    "reason": ""
   },
   {
@@ -234,7 +258,7 @@
   {
    "name": "sa_vision_pipeline",
    "status": "PASS",
-   "sec": 2.6,
+   "sec": 2.0,
    "reason": ""
   },
   {
@@ -246,13 +270,13 @@
   {
    "name": "sa_all_capabilities",
    "status": "PASS",
-   "sec": 3.1,
+   "sec": 3.2,
    "reason": ""
   },
   {
    "name": "sa_voice_webtools",
    "status": "PASS",
-   "sec": 2.6,
+   "sec": 2.4,
    "reason": ""
   },
   {
