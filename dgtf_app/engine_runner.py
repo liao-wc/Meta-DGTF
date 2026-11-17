@@ -820,6 +820,9 @@ def start_task(question: str, opts: dict | None = None,
     task = {
         "id": tid,
         "question": question,
+        # ★ 2026-11-17：SA 触发引擎时通过 opts 传会话 id，
+        #   落盘后由 _finalize 写成旁路文件，产物就能反查归属。
+        "session_id": str(opts.get("session_id") or ""),
         "opts": opts,
         # ★ T3：模式/计划回显（POST 响应 + GET 单任务 + 重试/resume 都不丢）
         "mode": dict(mode_info) if isinstance(mode_info, dict) else {},
@@ -1066,6 +1069,34 @@ def _run(tid: str) -> None:
         pass
 
 
+def _write_sa_link(task: dict) -> None:
+    """产物旁路：把「这条产物属于哪个 SA 会话」写成一个独立小文件。
+
+    为什么不写进 .packed.json：那是**引擎自己**写的，App 层只读；
+    改核心引擎风险高，且引擎并不该知道 SA 的存在。
+    SA 与引擎保持两条线 —— 归属关系放在旁路文件里，谁需要谁来读。
+    """
+    try:
+        sid = str((task or {}).get("session_id") or "")
+        out = str((task or {}).get("output_name") or "")
+        if not sid or not out:
+            return
+        import json as _json
+        import os as _os
+        from pathlib import Path as _P
+        base = _P(out)
+        p = (base.parent / (base.name.replace(".md", "") + ".sa_link.json"))
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(_json.dumps({
+            "session_id": sid,
+            "task_id": str((task or {}).get("id") or ""),
+            "question": str((task or {}).get("question") or "")[:400],
+            "ts": float((task or {}).get("ended_at") or 0) or __import__("time").time(),
+        }, ensure_ascii=False, indent=1), encoding="utf-8")
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _finalize(task: dict, final: str) -> None:
     """收尾：先落最终归档，**再**对外宣布跑完，最后收掉「活痕迹」。
 
@@ -1078,6 +1109,8 @@ def _finalize(task: dict, final: str) -> None:
     """
     sync_live_log(task)
     _archive(task, final)
+    # ★ 归档之后再写旁路（归档会确定 output_name）
+    _write_sa_link(task)
     task["status"] = final
     _clear_live_run(task)
     _clear_cli_after_run(task)

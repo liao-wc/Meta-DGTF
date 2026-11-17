@@ -225,6 +225,74 @@ class LocalBackend(BackendPort):
                              note="local 模型")
 
 
+class EngineBackend(BackendPort):
+    """DGTF 引擎：跑研究型任务（修行 / 研究 / 对撞 / 元 四层）。
+
+    与 SA 的关系：**两条线，但有归属**。
+    · 引擎产物落在 `outputs/`，格式与含义由引擎决定，SA 不改它；
+    · SA 触发时通过 `opts.session_id` 传入会话 id，引擎收尾写一个
+      `.sa_link.json` 旁路文件 ⇒ 产物能反查「是谁触发的」；
+    · 读不到旁路文件就是"无归属"，**不猜**。
+
+    为什么不用 `mission`：mission 是只读本地流程，不跑引擎的四层推理。
+    """
+    name = "engine"
+    kind = KIND_TOOLS
+    capabilities = ("tools", "research")
+    cost = COST_LOCAL
+    quality = 3
+
+    def available(self, ctx):
+        try:
+            from dgtf_app import engine_runner  # noqa: F401
+            return True, ""
+        except Exception as exc:  # noqa: BLE001
+            return False, "引擎不可用：%s" % str(exc)[:100]
+
+    def run(self, task, ctx=None, emit=None):
+        c = dict(ctx or {})
+        import time as _t
+        try:
+            from dgtf_app import engine_runner as er
+        except Exception as exc:  # noqa: BLE001
+            return BackendResult(False, note="引擎导入失败：%s" % str(exc)[:120])
+        try:
+            tid = er.start_task(
+                str(task or ""),
+                {"session_id": str(c.get("session_id") or "")})
+        except Exception as exc:  # noqa: BLE001
+            return BackendResult(False, note="引擎启动失败：%s" % str(exc)[:120])
+        if emit:
+            emit({"type": "tool_call", "phase": "engine", "tool": "engine_start",
+                  "args": {"task_id": tid}})
+        # 轮询等待（引擎本身是队列式，必须等）
+        import os as _os
+        wait_s = float(c.get("task_timeout_s") or 0) or float(
+            _os.getenv("DGTF_ENGINE_WAIT_S", "300") or 300)
+        t0 = _t.time()
+        last = ""
+        while _t.time() - t0 < wait_s:
+            row = er.get_task(tid) or {}
+            st = str(row.get("status") or "")
+            if st and st != last:
+                last = st
+                if emit:
+                    emit({"type": "progress", "phase": "engine", "status": st})
+            if st in ("done", "error", "cancelled", "paused"):
+                ans = ""
+                try:
+                    ans = str((row.get("answer") or row.get("summary")
+                               or row.get("question") or ""))[:4000]
+                except Exception:  # noqa: BLE001
+                    ans = ""
+                if st == "done":
+                    return BackendResult(True, answer=ans or "引擎已完成",
+                                         note="engine:%s" % tid)
+                return BackendResult(False, note="引擎%s:%s" % (st, tid))
+            _t.sleep(2.0)
+        return BackendResult(False, note="引擎超时未完成:%s" % tid)
+
+
 class MissionBackend(BackendPort):
     """只读本地 mission：对齐旧的 MissionExecutor，零 API 成本。"""
     name = "mission"
@@ -711,6 +779,9 @@ def build_registry(ctx: dict = None) -> BackendRegistry:
     r.register(ActionsBackend())
     r.register(PlannedActionsBackend(wait_s=_wait))
     r.register(MissionBackend())
+    # ★ 2026-11-17：引擎后端。SA 终于能触发 DGTF 引擎（研究/对撞/元），
+    #   产物落 outputs/ 并带 .sa_link.json 旁路 ⇒ 可反查触发它的会话。
+    r.register(EngineBackend())
     r.register(DeepSeekWebBackend(wait_s=_wait))
     r.register(LocalBackend())
     r.register(WorkBuddyChatBackend())

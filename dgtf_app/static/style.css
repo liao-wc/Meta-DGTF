@@ -3390,3 +3390,5 @@ body:not(.sa-agent-mode) #rl-governance{display:none !important}
 .sa-out-group-t{font-size:11px;font-weight:500;color:var(--ink-2)}
 .sa-out-group-n{font-size:10px;color:var(--ink-3);padding:0 6px;
   border-radius:5px;background:rgba(0,0,0,.05)}
+
+.sa-out-owner{color:#0F6E56}

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.361"
+APP_VERSION = "2.11.362"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -21532,6 +21532,26 @@ class Handler(BaseHTTPRequestHandler):
             if (q.get("packed") or [""])[0] == "1":
                 filters["has_packed"] = True
             recs = oi.search((q.get("q") or [""])[0], with_body=body, filters=filters)
+            # ★ 2026-11-17：附上「这条产物由哪个 SA 会话触发」（旁路文件 .sa_link.json）。
+            #   引擎与 SA 保持两条线：关系不写进引擎产物，只放旁路，读不到就是没有。
+            try:
+                from pathlib import Path as _P
+                import json as _J
+                _od = Path(oi.OUTPUTS_DIR) if not isinstance(oi.OUTPUTS_DIR, _P) else oi.OUTPUTS_DIR
+                for _r in recs:
+                    try:
+                        _stamp = str(_r.get("stamp") or "")
+                        if not _stamp:
+                            continue
+                        _lp = _od / (_stamp.replace(".md", "") + ".sa_link.json")
+                        if _lp.is_file():
+                            _ld = _J.loads(_lp.read_text(encoding="utf-8"))
+                            _r["session_id"] = str(_ld.get("session_id") or "")
+                            _r["session_task"] = str(_ld.get("question") or "")[:120]
+                    except Exception:  # noqa: BLE001
+                        continue
+            except Exception:  # noqa: BLE001
+                pass
             return self._json({"count": len(recs), "items": recs})
 
         if p == "/api/outputs/facets":

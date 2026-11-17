@@ -1,3 +1,18 @@
+【App 2.11.362（2026-11-17，ARCH · SA 能触发引擎 + 产物可反查会话，两条线并行）】· 引擎 V2.4.1
+【三层同时成立（用户确认：三个问题可以同时存在）】
+① **SA 会话 ↔ SA 产物**：靠旁路文件建立归属；
+② **SA 能触发 DGTF 引擎**：新增 `EngineBackend`（已注册）；
+③ **SA 与引擎保持两条线**：引擎产物格式不动，归属关系只写旁路，读不到就不显示。
+【为什么不能直接改 packed.json】`packed.json` 是**引擎自己写的**，App 层只读。改核心引擎风险高，且引擎本不该知道 SA 的存在。⇒ 归属写成独立旁路 `<产物名>.sa_link.json`：`{session_id, task_id, question, ts}`。
+【实现链路】
+· `engine_runner.start_task(question, opts)` 的 `opts.session_id` → `task["session_id"]`；
+· `_finalize()` 归档后调用 `_write_sa_link()` 写旁路；
+· `/api/outputs` 读取同目录旁路，给每条产物补 `session_id` / `session_task`；
+· 前端产物行显示「来自会话 xxx」（**有旁路才显示**）。
+【新增后端】`EngineBackend`：`name="engine"` / `kind=KIND_TOOLS` / `cost=COST_LOCAL` / `quality=3`。轮询 `engine_runner.get_task()` 直到 done/error/cancelled/paused，默认等 `DGTF_ENGINE_WAIT_S=300` 秒。
+**为什么排在后段**：引擎是分钟级任务，不该吃日常问答；研究型任务用 `prefer_backend="engine"` 显式指定。
+【★ 诚实边界】① 历史产物**没有** `.sa_link.json` ⇒ 全显示"无归属"，不补猜；② SA 触发引擎的**实际跑通**还没实测（本轮只验证了后端注册与 plan 链）；③ 引擎单次可能数分钟，会占住 SA 的 run。
+【验证】`engine` 可用=True；balanced 链末段出现 `engine → mission`；门禁 32/0。
 【App 2.11.361（2026-11-17，UI · 产物库按 run 分组，映射可靠性实测 99%）】· 引擎 V2.4.1
 【先验证再动手】上一轮说「缺可靠映射，硬分组会分错」，这次先量化：
 · 只认 `run_` 前缀 → 300 条里 **106 条（35%）**；

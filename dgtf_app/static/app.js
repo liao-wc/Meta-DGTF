@@ -11849,6 +11849,10 @@ function agentRenderDshArt() {
         + (when ? '<span>生成 ' + esc(when) + '</span>' : '')
         + '<span>' + esc(String(x.size || 0)) + ' B</span>'
         + (x.layer ? '<span>层 ' + esc(x.layer) + '</span>' : '')
+        // ★ 2026-11-17：有旁路文件（.sa_link.json）才显示归属，
+        //   读不到就不显示 —— 引擎与 SA 两条线，不猜关系。
+        + (x.session_id ? '<span class="sa-out-owner">来自会话 '
+            + esc(String(x.session_id).slice(0, 26)) + '</span>' : '')
         + '</div></div>';
     }
     const when = fmtTs(x.ts);
