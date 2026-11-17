@@ -1,0 +1,44 @@
+# -*- coding: utf-8 -*-
+import threading
+import time
+import unittest
+
+from dgtf_super_agent.src.dgtf_native.gate import NativeGate
+
+
+class TestNativeGate(unittest.TestCase):
+    def test_bounded_concurrency(self):
+        gate = NativeGate(max_concurrent=2, timeout_s=5.0)
+        active = [0]
+        peak = [0]
+        lock = threading.Lock()
+
+        def work():
+            self.assertTrue(gate.acquire())
+            with lock:
+                active[0] += 1
+                peak[0] = max(peak[0], active[0])
+            time.sleep(0.05)
+            with lock:
+                active[0] -= 1
+            gate.release()
+
+        threads = [threading.Thread(target=work) for _ in range(5)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertLessEqual(peak[0], 2)
+        self.assertEqual(gate.snapshot()["total"], 5)
+        self.assertEqual(gate.snapshot()["active"], 0)
+
+    def test_timeout_rejected(self):
+        gate = NativeGate(max_concurrent=1, timeout_s=0.2)
+        self.assertTrue(gate.acquire())
+        self.assertFalse(gate.acquire())
+        gate.release()
+        self.assertEqual(gate.snapshot()["rejected"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

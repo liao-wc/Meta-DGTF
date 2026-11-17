@@ -1,0 +1,75 @@
+{
+ "wall_s": 39.6,
+ "n": 3,
+ "rows": [
+  {
+   "key": "conc-rec",
+   "status": "done",
+   "engine": "dgtf_native",
+   "fallback_from": "",
+   "audio": null,
+   "answer_chars": 992,
+   "elapsed_s": 39.6,
+   "quality": 100,
+   "audit": "pass",
+   "published": true,
+   "native_gate": {
+    "max_concurrent": 3,
+    "timeout_s": 120.0,
+    "active": 2,
+    "peak": 3,
+    "total": 3,
+    "acquired": 3,
+    "waited": 0,
+    "rejected": 0
+   }
+  },
+  {
+   "key": "conc-http",
+   "status": "done",
+   "engine": "dgtf_native",
+   "fallback_from": "",
+   "audio": null,
+   "answer_chars": 1643,
+   "elapsed_s": 39.6,
+   "quality": 100,
+   "audit": "pass",
+   "published": true,
+   "native_gate": {
+    "max_concurrent": 3,
+    "timeout_s": 120.0,
+    "active": 1,
+    "peak": 3,
+    "total": 3,
+    "acquired": 3,
+    "waited": 0,
+    "rejected": 0
+   }
+  },
+  {
+   "key": "conc-hash",
+   "status": "done",
+   "engine": "dgtf_native",
+   "fallback_from": "",
+   "audio": null,
+   "answer_chars": 1889,
+   "elapsed_s": 39.5,
+   "quality": 100,
+   "audit": "pass",
+   "published": true,
+   "native_gate": {
+    "max_concurrent": 3,
+    "timeout_s": 120.0,
+    "active": 0,
+    "peak": 3,
+    "total": 3,
+    "acquired": 3,
+    "waited": 0,
+    "rejected": 0
+   }
+  }
+ ],
+ "native_n": 3,
+ "all_done": true,
+ "all_published": true
+}

@@ -546,7 +546,31 @@ def run_engine(exec_plan: dict, registry, ctx: dict, emit=None) -> dict:
     if name not in contracts.ENGINE_NAMES:
         name = "backend_chain"
     primary = _make(name, registry)
-    res = primary.run(exec_plan, dict(ctx or {}), emit=emit)
+    _gate = None
+    if name == "dgtf_native":
+        try:
+            from ..dgtf_native.gate import gate as _native_gate
+            _gate = _native_gate()
+        except Exception:
+            _gate = None
+    if _gate is not None and not _gate.acquire():
+        res = engine_result(name, ok=False,
+                            stop_reason="native_gate_timeout",
+                            attempts=[{"backend": "dgtf_native", "ok": False,
+                                       "note": "native concurrency gate timeout",
+                                       "ms": 0}],
+                            meta={"native_gate": _gate.snapshot()}, ms=0)
+    else:
+        try:
+            res = primary.run(exec_plan, dict(ctx or {}), emit=emit)
+        finally:
+            if _gate is not None:
+                _gate.release()
+        if _gate is not None:
+            try:
+                res.setdefault("meta", {})["native_gate"] = _gate.snapshot()
+            except Exception:
+                pass
     if res.get("ok") or name == "backend_chain":
         return res
     chain = list((exec_plan.get("dispatch_plan") or {}).get("chain") or [])

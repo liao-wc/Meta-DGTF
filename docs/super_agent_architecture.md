@@ -262,7 +262,8 @@ Round 25 native 输出 token 上限（2000）：中位 28.6s/¥0.032（费用目
 Round 26 native 凭据回退到 dgtf_app.llm_credentials：无 shell env 直接链路 25.2s/690 字/quality 100；App HTTP native 仍有 blocked→backend_chain 待定位。
 Round 27 修复 App HTTP native：根因全局预算不足；native 最小预算 30000 tokens/10 calls；真实 HTTP 样本 1022 字/quality 100/audit pass/published/27.2s。
 Round 28 App HTTP 默认 full_power 样本成功：native 731 字/quality 100/review native_aware/audit pass/published/27.8s；真实场景 10/10、离线 13/13。
-Round 29 App 3 路并发 native：墙钟 41.0s、3/3 published、quality 100（单任务 40.9s，约 1.8x 吞吐）；真实场景 12/12、离线 13/13。真实 LLM 层执行器、默认接管、Scheduler v2/EML 全量仍待后续轮次。
+Round 29 App 3 路并发 native：墙钟 41.0s、3/3 published、quality 100（单任务 40.9s，约 1.8x 吞吐）；真实场景 12/12、离线 13/13。
+Round 30 NativeGate 并发闸（默认3/120s）：3 路 App 并发墙钟39.6s、peak=3、waited/rejected=0、3/3 published/quality100。真实 LLM 层执行器、默认接管、Scheduler v2/EML 全量仍待后续轮次。
 
 ## 十四、验收
 
