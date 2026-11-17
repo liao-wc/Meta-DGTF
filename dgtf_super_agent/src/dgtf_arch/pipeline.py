@@ -353,22 +353,39 @@ def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
     mode = str((ctx or {}).get("output_mode") or os.getenv(
         "DGTF_SA_OUTPUT_MODE", "hybrid"))
     out_res = output.schedule(engine_result, mode=mode)
-    # L6 后置：确定性复核；负数进 pre_output 审计，阻断发布
+    # L6 后置：纯对话确定性复核；任务/深任务满血 LLM 复核+修复。
     try:
-        def _review_fn(_ans):
-            _t = str(_ans or "")
-            if not _t.strip():
-                return "复核未通过：答案为空"
-            if output.looks_process(_t):
-                return "复核未通过：答案仍是过程性文本"
-            if output.looks_placeholder(_t):
-                return "复核未通过：占位答案"
-            if str(engine_result.get("name") or "") == "agent_loop"                     and not engine_result.get("ok"):
-                return "复核未通过：四层引擎未完成"
-            return "复核通过"
-        _review = review.review_and_repair(
-            str(out_res.get("final") or ""), _review_fn, None,
-            max_repairs=int((ctx or {}).get("review_repairs") or 0))
+        _full_power = bool((ctx or {}).get("full_power", True)) and \
+            str(os.getenv("DGTF_SA_FULL_POWER", "1")).strip().lower() not in (
+                "0", "false", "off", "no")
+        _rv_need = str((exec_plan.get("decision") or {}).get("need") or "")
+        _rv_engine = str(engine_result.get("name") or "")
+        _is_chat = (_rv_engine in ("backend_chain", "dry")
+                    and _rv_need not in ("execute", "research", "deep"))
+        if _full_power and not _is_chat:
+            _review = review.full_power_review_and_repair(
+                req["task"], str(out_res.get("final") or ""),
+                max_repairs=int((ctx or {}).get("review_repairs") or 1))
+            if str(_review.get("answer") or "") != str(out_res.get("final") or ""):
+                out_res["final"] = str(_review.get("answer") or "")
+                out_res.setdefault("stages", {})["review"] = {
+                    "mode": "full_power_repair",
+                    "chars": len(out_res["final"])}
+        else:
+            def _review_fn(_ans):
+                _t = str(_ans or "")
+                if not _t.strip():
+                    return "复核未通过：答案为空"
+                if output.looks_process(_t):
+                    return "复核未通过：答案仍是过程性文本"
+                if output.looks_placeholder(_t):
+                    return "复核未通过：占位答案"
+                if _rv_engine == "agent_loop" and not engine_result.get("ok"):
+                    return "复核未通过：四层引擎未完成"
+                return "复核通过"
+            _review = review.review_and_repair(
+                str(out_res.get("final") or ""), _review_fn, None,
+                max_repairs=int((ctx or {}).get("review_repairs") or 0))
         out_res["review"] = _review
     except Exception as exc:  # noqa: BLE001
         out_res["review"] = {"negative": False, "review_repairs": 0,

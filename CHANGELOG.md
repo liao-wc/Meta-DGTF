@@ -1,3 +1,10 @@
+【App 2.15.0（2026-11-18，FULL · 满血默认：真引擎 + LLM 复核修复 + SA V0.14.0）】· 引擎 V2.4.1
+【默认】深/研究任务默认 kernel_engine（SA 内移植 V2.4.1 引擎）；工具/写任务走 agent_loop；非对话任务启用 LLM 复核 + 有界修复（默认 1 次）；纯对话仍 backend_chain 直答，答案逐字不变。
+【复核】非对话 negative → LLM 修复（review_repairs=1）→ 仍 negative 则 pre.review fail、阻断发布；无 key 自动降级确定性规则；纯对话不调用 LLM 改写。
+【开关】ctx.full_power=false 或 DGTF_SA_FULL_POWER=0 关闭满血；review_repairs 可调；显式 engine/prefer_backend 仍优先；dgtf_engine 适配器保留。
+【代价】kernel_engine 分钟级/可能计费；LLM 复核/修复增加一次远程调用；这是满血默认的明确代价。
+【验证】纯对话 golden 32/32 逐字 PASS；新增 test_dgtf_arch_full_power（深任务→kernel_engine、纯对话不触发 LLM 复核、任务坏答案→修复后发布）；SA 单测 241/241；fast_gate 36/36。
+【边界】控制面（mission/task_queue/proposals/guard/自学习/EML）不变；回滚 DGTF_SA_FULL_POWER=0 / 显式 backend_chain / git revert。
 【App 2.14.0（2026-11-17，M2 · 大爆炸删除旧链 + SA V0.13.0）】· 引擎 V2.4.1
 【范围】删除 36 个旧输入执行链模块：v2_mainchain/v2_chain_*/route_kernel/route_memory/team/team_state/synthesis/composer/service/kernel/scheduler/state/contracts/executors/layer_pools/closed_loop/orchestration/autonomy_loop/autonomy_templates/dgtf_engine_bridge/dgtf_jobs/dgtf_job_runner/dgtf_tools/team_jobs/runtime/旧 server-cli-client-__main__/approvals/sandbox/guards/memory；删除旧测试 8 个与 dgtf_super_agent/sim。
 【替代】统一入口永远走 dgtf_arch.run；四层/团队用 four_layer + team_engine；检索/复核/缓存用 retrieval/review/cache；运行历史用 runstore（兼容旧 runs/v2main）；App 控制意图用 preflight；DGTF 状态/任务用 kernel.status + engine_runner；本地团队用 four_layer + 11 层 runner。

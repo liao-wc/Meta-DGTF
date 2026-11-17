@@ -1,10 +1,10 @@
-# DGTF Super-Agent（V0.13.0）
+# DGTF Super-Agent（V0.14.0）
 
 独立 Super-Agent 子项目；App 统一入口（`/api/super_agent/unified/run`）通过 `dgtf_super_agent.src.dgtf_arch` 调用。
 
 ## 当前架构
 
-App 2.14.0 / SA V0.13.0 起：
+App 2.15.0 / SA V0.14.0 起：
 
 ```text
 哲学 → 符号方法 → 交互 → 编排 → oracle → 引擎

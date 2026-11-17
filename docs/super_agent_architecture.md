@@ -1,6 +1,6 @@
 # Super Agent · DGTF 完整架构（11 层）
 
-> 版本：App 2.14.0（2026-11-17）· Super Agent V0.13.0 · 引擎 V2.4.1（内核已完整移植进 SA；旧输入执行链已删除）
+> 版本：App 2.15.0（2026-11-18）· Super Agent V0.14.0 · 引擎 V2.4.1（内核已完整移植进 SA；旧输入执行链已删除）
 > 定位：Super Agent 的每一次运行都走完 DGTF 的 11 层：道/哲学 → 符号方法 → 交互 → 编排 → oracle → 引擎 → 输出调度 → 发布前五段审计 → 产物发布 → 发布后验收 → 外部验证。
 >
 > 旧的三层调度（路由/调度/执行）快照见 [docs/reports/super_agent_architecture_3layer_2.11.md](reports/super_agent_architecture_3layer_2.11.md)。
@@ -212,7 +212,20 @@ M2 已删除 36 个旧输入执行链模块、8 个旧测试和 `dgtf_super_agen
 6. 内核移植是**代码级完整移植 + 关键函数保真比对**，不等于把 DGTF 引擎的所有外部依赖/历史版本都塞进 SA；历史 engine 快照明确排除，当前 V2.4.1 已包含。
 7. `kernel_engine` 会真实调用引擎与 API（分钟级/计费），只在显式选择时使用；日常路径仍走 backend_chain/agent_loop。
 
-## 十二、验收
+## 十二、满血默认（App 2.15.0 / SA V0.14.0）
+
+| 场景 | 默认路径 | 复核 |
+|---|---|---|
+| 纯对话 | `backend_chain` 直答 | 确定性；不调用 LLM 改写；答案逐字不变 |
+| 工具/写任务 | `agent_loop`（remote 可用、非只读） | 非对话 LLM 复核 + 最多 1 次修复 |
+| 深度研究 | `kernel_engine`（移植 V2.4.1） | LLM 复核 + 修复；fail 阻断发布 |
+| 显式 engine/backend | 按显式值 | 同上（是否 chat 按 need 判定） |
+
+- 关闭：`ctx.full_power=false` 或 `DGTF_SA_FULL_POWER=0`；`review_repairs` 可调。
+- 无 key 时复核降级为确定性规则；`kernel_engine` 分钟级/可能计费，是满血默认的明确代价。
+- 纯对话 golden 32/32 逐字仍是硬门；满血不改变纯对话答案。
+
+## 十三、验收
 
 ```bash
 python -m unittest discover -s dgtf_super_agent/tests -t dgtf_super_agent

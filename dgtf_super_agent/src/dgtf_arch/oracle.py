@@ -84,8 +84,8 @@ def decide(request: dict, registry, feedback=None) -> dict:
         engine = "kernel_engine"
         why.append("显式要求移植内核：kernel_engine")
     elif prefer == "engine" or any(w in low for w in _DEEP_WORDS):
-        engine = "dgtf_engine"
-        why.append("深度研究/显式引擎：dgtf_engine")
+        engine = "kernel_engine"
+        why.append("深度研究/满血引擎：kernel_engine（移植 V2.4.1）")
     elif ctx.get("dry_run"):
         engine = "dry"
         why.append("演练：dry")
@@ -112,7 +112,7 @@ def decide(request: dict, registry, feedback=None) -> dict:
         route = symbolic.normalize_route(explicit_route,
                                          symbolic.ROUTE_PRESETS["chat"])
         why.append("显式路线：" + ",".join(route))
-    elif engine == "dgtf_engine":
+    elif engine in ("dgtf_engine", "kernel_engine"):
         route = symbolic.ROUTE_PRESETS["research"]
     elif engine == "agent_loop":
         route = symbolic.ROUTE_PRESETS["tools"]
@@ -121,7 +121,7 @@ def decide(request: dict, registry, feedback=None) -> dict:
     else:
         route = symbolic.ROUTE_PRESETS["chat"]
 
-    if engine == "dgtf_engine":
+    if engine in ("dgtf_engine", "kernel_engine"):
         need, family = "deep", "deep"
     elif engine == "agent_loop" or write_intent:
         need, family = "execute", "execute"
@@ -152,7 +152,7 @@ def decide(request: dict, registry, feedback=None) -> dict:
     rec["needs_tools"] = bool(want_tools)
     rec["feedback"] = dict(feedback or {})
     # L4 在深度引擎路径上直接调用移植后的 dgtf_v2 oracle（route family）。
-    if engine == "dgtf_engine":
+    if engine in ("dgtf_engine", "kernel_engine"):
         try:
             from . import kernel as _kernel
             kr = _kernel.oracle_route(task)

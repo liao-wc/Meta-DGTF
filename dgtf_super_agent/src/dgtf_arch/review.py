@@ -92,3 +92,104 @@ def review_and_repair(answer: str, review_fn=None, repair_fn=None,
     return {"answer": current, "reviews": reviews, "repairs": repairs,
             "review_repairs": len(repairs), "repair_deltas": deltas,
             "negative": bool(negative)}
+
+
+def _review_client():
+    """Remote LLM for full-power review/repair; None when no credential."""
+    import os as _os
+    try:
+        from ..llm import OpenAICompatibleClient
+        key_env = str(_os.getenv("DGTF_REVIEW_KEY_ENV")
+                      or "DEEPSEEK_API_KEY").strip() or "DEEPSEEK_API_KEY"
+        if not _os.getenv(key_env):
+            for _k in ("DEEPSEEK_API_KEY", "Super_Agent_API_KEY",
+                       "Super-Agent_API_KEY", "DGTF_API_KEY"):
+                if _os.getenv(_k):
+                    key_env = _k
+                    break
+        if not _os.getenv(key_env):
+            return None
+        base = str(_os.getenv("DGTF_REVIEW_BASE_URL")
+                   or _os.getenv("DGTF_BASE_URL")
+                   or "https://api.deepseek.com/v1")
+        model = str(_os.getenv("DGTF_REVIEW_MODEL") or "deepseek-chat")
+        return OpenAICompatibleClient(base_url=base, model=model,
+                                      api_key_env=key_env, timeout=90.0)
+    except Exception:
+        return None
+
+
+def _fallback_review(answer: str) -> str:
+    t = str(answer or "")
+    if not t.strip():
+        return "复核未通过：答案为空"
+    if any(m in t for m in ("我先", "我将", "正在读取", "接下来我")):
+        return "复核未通过：答案仍是过程性文本"
+    if t.strip().startswith(("{", "[")):
+        return "复核未通过：答案疑似内部 JSON"
+    return "复核通过：未发现明显问题"
+
+
+def _parse_verdict(text: str) -> str:
+    raw = str(text or "").strip()
+    try:
+        import json as _json
+        i, j = raw.find("{"), raw.rfind("}")
+        if i >= 0 and j > i:
+            obj = _json.loads(raw[i:j + 1])
+            if bool(obj.get("negative")):
+                return "复核未通过：" + str(obj.get("reason")
+                                           or obj.get("suggestions") or "")[:500]
+            return "复核通过"
+    except Exception:
+        pass
+    return raw[:1000] if raw else "复核通过"
+
+
+def make_llm_reviewer(task: str):
+    client = _review_client()
+    if client is None:
+        return _fallback_review
+
+    def reviewer(answer: str) -> str:
+        system = ("你是 Super Agent 的复核器。只判断答案是否完整、可交付，"
+                  "不重写答案。输出 JSON：{negative: bool, reason: string}。")
+        user = ("任务：\n" + str(task or "")[:4000]
+                + "\n\n候选答案：\n" + str(answer or "")[:12000]
+                + "\n\n若答案为空、仍是过程性文本、占位、或明显未完成任务，negative=true；"
+                  "否则 false。只输出 JSON。")
+        try:
+            txt = client.complete(system, user, json_mode=True)
+            return _parse_verdict(txt)
+        except Exception:
+            return _fallback_review(answer)
+    return reviewer
+
+
+def make_llm_repairer(task: str):
+    client = _review_client()
+    if client is None:
+        return None
+
+    def repairer(answer: str, review: str) -> str:
+        system = ("你是 Super Agent 的修复器。根据复核意见修正答案；"
+                  "保持事实与用户要求，不要解释过程，直接输出修复后的完整答案。")
+        user = ("任务：\n" + str(task or "")[:4000]
+                + "\n\n复核意见：\n" + str(review or "")[:4000]
+                + "\n\n候选答案：\n" + str(answer or "")[:12000])
+        try:
+            txt = str(client.complete(system, user) or "").strip()
+            return txt if txt and txt != str(answer or "").strip() else ""
+        except Exception:
+            return ""
+    return repairer
+
+
+def full_power_review_and_repair(task: str, answer: str, max_repairs: int = 1) -> dict:
+    """LLM review + bounded repair for non-chat tasks; deterministic fallback."""
+    out = review_and_repair(
+        answer, make_llm_reviewer(task), make_llm_repairer(task),
+        max_repairs=max(0, int(max_repairs or 0)))
+    out["full_power"] = True
+    out["llm_reviewer"] = _review_client() is not None
+    return out

@@ -362,7 +362,7 @@
       },
       "qwen": {
         "label": "unsolved",
-        "reason": "答案仅含占位符，未提供任何实质内容，未回答问题。",
+        "reason": "答案文本仅含占位符，未提供任何实质内容，未回答问题。",
         "fallback": "dsh-deepseek",
         "fallback_reason": "review_failed"
       }
@@ -381,25 +381,25 @@
       "status": "fail",
       "self_eval": {
         "label": "unsolved",
-        "reason": "答案正文全部是 __BUDGET_STOP__ 占位符，没有回答 LAMOST 等联合发现超大质量中子星系统为什么重要，也没有任何实质内容。",
+        "reason": "答案正文全部为 __BUDGET_STOP__ 占位符，未包含任何关于 LAMOST 联合发现超大质量中子星系统意义的实质回答。",
         "explicit": true
       },
-      "reason": "规则验证失败、AI 双评均为 unsolved、外部基准未匹配，三项结论一致，产物无效，判定为 fail。",
+      "reason": "规则验证 fail（answer_chars=70 但 evidence_n=0）、AI 双评均为 unsolved、外部基准 not_matched，三项结果一致指向答案缺位，综合判定 fail。",
       "authority": "dsh_agent_guardian",
       "runner": "app-dsh-headless",
-      "agent_session_id": "session-f08f11c4-7e98-4b93-b9fc-bd87eb91318a",
-      "completed_at": "2026-11-17T21:57:22"
+      "agent_session_id": "session-ec3790bb-05eb-4183-a6a5-b25857b9c5a6",
+      "completed_at": "2026-11-18T02:39:35"
     },
     "external_validation_completed": true,
-    "completed_at": "2026-11-17T21:57:22"
+    "completed_at": "2026-11-18T02:39:35"
   },
   "artifact_trace": {
     "schema": "dgtf.artifact_trace.v1",
     "run_id": "run_20261117_095434_23496_55628e51",
-    "md": "20261117_215713_LAMOST等联合发现超大质量中子星系统.md",
-    "md_sha256": "efa19f5ba5eb603ce65a6342558b67ecd1493b670c42546981ddc969e00ce8f0",
-    "packed": "20261117_215713_LAMOST等联合发现超大质量中子星系统.packed.json",
-    "packed_sha256": "27c73c8b49643744ad86891a187a3f2457b9ed460b23b947ab9b15268b7e101a",
+    "md": "20261118_023926_LAMOST等联合发现超大质量中子星系统.md",
+    "md_sha256": "3f9c72b5bb23b8e4e73f52d35ad7fca1d52899abceadde70ad77fd62c076c640",
+    "packed": "20261118_023926_LAMOST等联合发现超大质量中子星系统.packed.json",
+    "packed_sha256": "41bf20fe4649c8ec5ca5037deef8cda2ad6061a9465584de3d93c907a02c0b4c",
     "git_sha": "cf4f834a",
     "engine_version": "V2.4.1"
   },
@@ -422,7 +422,7 @@
         },
         "qwen": {
           "label": "unsolved",
-          "reason": "答案仅含占位符，未提供任何实质内容，未回答问题。",
+          "reason": "答案文本仅含占位符，未提供任何实质内容，未回答问题。",
           "fallback": "dsh-deepseek",
           "fallback_reason": "review_failed"
         }
@@ -441,17 +441,17 @@
         "status": "fail",
         "self_eval": {
           "label": "unsolved",
-          "reason": "答案正文全部是 __BUDGET_STOP__ 占位符，没有回答 LAMOST 等联合发现超大质量中子星系统为什么重要，也没有任何实质内容。",
+          "reason": "答案正文全部为 __BUDGET_STOP__ 占位符，未包含任何关于 LAMOST 联合发现超大质量中子星系统意义的实质回答。",
           "explicit": true
         },
-        "reason": "规则验证失败、AI 双评均为 unsolved、外部基准未匹配，三项结论一致，产物无效，判定为 fail。",
+        "reason": "规则验证 fail（answer_chars=70 但 evidence_n=0）、AI 双评均为 unsolved、外部基准 not_matched，三项结果一致指向答案缺位，综合判定 fail。",
         "authority": "dsh_agent_guardian",
         "runner": "app-dsh-headless",
-        "agent_session_id": "session-f08f11c4-7e98-4b93-b9fc-bd87eb91318a",
-        "completed_at": "2026-11-17T21:57:22"
+        "agent_session_id": "session-ec3790bb-05eb-4183-a6a5-b25857b9c5a6",
+        "completed_at": "2026-11-18T02:39:35"
       },
       "external_validation_completed": true,
-      "completed_at": "2026-11-17T21:57:22"
+      "completed_at": "2026-11-18T02:39:35"
     },
     "ai": {
       "status": "fail",
@@ -463,7 +463,7 @@
         },
         "qwen": {
           "label": "unsolved",
-          "reason": "答案仅含占位符，未提供任何实质内容，未回答问题。",
+          "reason": "答案文本仅含占位符，未提供任何实质内容，未回答问题。",
           "fallback": "dsh-deepseek",
           "fallback_reason": "review_failed"
         }

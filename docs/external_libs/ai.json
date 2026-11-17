@@ -13,7 +13,7 @@
       },
       "qwen": {
         "label": "unsolved",
-        "reason": "答案仅含占位符，未提供任何实质内容，未回答问题。",
+        "reason": "答案文本仅含占位符，未提供任何实质内容，未回答问题。",
         "fallback": "dsh-deepseek",
         "fallback_reason": "review_failed"
       },
@@ -21,7 +21,7 @@
       "authority": "ai_dual_review",
       "human_signoff_required": true,
       "mode": "current",
-      "ingested_at": "2026-11-17T21:57:22"
+      "ingested_at": "2026-11-18T02:39:35"
     },
     {
       "schema": "dgtf.ai_dual_review.v1",

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.14.0"
+APP_VERSION = "2.15.0"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6765,7 +6765,8 @@ def _super_agent_unified_run_impl(payload: dict) -> dict:
                "allow_workbuddy", "allow_deepseek_web", "mcp_config",
                "allowed_tools", "web_wait_s", "images", "image_detail",
                "thinking", "reasoning_effort", "budget_mode",
-               "deepseek_web_mode", "task_timeout_s", "allow_web"):
+               "deepseek_web_mode", "task_timeout_s", "allow_web",
+               "full_power", "review_repairs"):
         if _k in payload:
             _ctx[_k] = payload.get(_k)
     _sid = str(payload.get("session_id") or payload.get("local_session_id")
@@ -22261,6 +22262,7 @@ class Handler(BaseHTTPRequestHandler):
                                # ★ 多模态：前端回形针上传的图片（base64/path/url）
                                "images", "image_detail",
                                "thinking", "reasoning_effort",
+                               "full_power", "review_repairs",
                                # ★ 动态最优：预算模式（frugal/balanced/premium）
                                "budget_mode", "deepseek_web_mode",
                                "task_timeout_s", "allow_web"):

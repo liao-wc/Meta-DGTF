@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT))
 
 from dgtf_super_agent.src import backend_dispatch as bd  # noqa: E402
 from dgtf_super_agent.src import dgtf_arch  # noqa: E402
+from dgtf_super_agent.src.dgtf_arch import oracle  # noqa: E402
 
 
 class Fake(bd.BackendPort):
@@ -33,6 +34,12 @@ def _run(answer, run_id):
                          registry=reg, root=Path(tempfile.mkdtemp()))
 
 
+def _reg(answer):
+    reg = bd.BackendRegistry()
+    reg.register(Fake(answer))
+    return reg
+
+
 def main() -> int:
     root = Path(tempfile.mkdtemp(prefix="sa_takeover_gate_"))
     try:
@@ -47,6 +54,12 @@ def main() -> int:
             "good_published": bool((good["arch"].get("publication") or {}).get("published")),
             "good_answer_exact": good["answer"] == "你好，这是正常回答。",
             "layers_11": len(good["arch"]["layers"]) == 11,
+            "deep_uses_kernel": oracle.decide(
+                {"task": "请做深度研究并给出完整报告", "root": ".",
+                 "permission": "workspace-write", "ctx": {}},
+                _reg("x"))["engine"] == "kernel_engine",
+            "chat_has_no_full_review": not bool(
+                (good["arch"].get("review") or {}).get("full_power")),
         }
     finally:
         shutil.rmtree(root, ignore_errors=True)
@@ -54,7 +67,8 @@ def main() -> int:
     if bads:
         print("ENGINE TAKEOVER FAIL", ",".join(bads))
         return 1
-    print("ENGINE TAKEOVER PASS (8 checks: bad blocked, plain chat exact, 11 layers)")
+    print("ENGINE TAKEOVER PASS (10 checks: bad blocked, plain chat exact, "
+          "deep kernel_engine, no LLM review on chat, 11 layers)")
     return 0
 
 

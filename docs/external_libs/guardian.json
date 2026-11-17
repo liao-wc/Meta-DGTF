@@ -7,11 +7,11 @@
       "question": "LAMOST等联合发现超大质量中子星系统，为什么重要？",
       "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
       "status": "fail",
-      "reason": "规则验证失败、AI 双评均为 unsolved、外部基准未匹配，三项结论一致，产物无效，判定为 fail。",
+      "reason": "规则验证 fail（answer_chars=70 但 evidence_n=0）、AI 双评均为 unsolved、外部基准 not_matched，三项结果一致指向答案缺位，综合判定 fail。",
       "authority": "dsh_agent_guardian",
       "runner": "app-dsh-headless",
-      "agent_session_id": "session-f08f11c4-7e98-4b93-b9fc-bd87eb91318a",
-      "completed_at": "2026-11-17T21:57:22",
+      "agent_session_id": "session-ec3790bb-05eb-4183-a6a5-b25857b9c5a6",
+      "completed_at": "2026-11-18T02:39:35",
       "validation_status": "fail",
       "validation_authority": "ai_dual_review",
       "rules": "fail",
@@ -19,7 +19,7 @@
       "benchmark": "not_matched",
       "self_eval": {
         "label": "unsolved",
-        "reason": "答案正文全部是 __BUDGET_STOP__ 占位符，没有回答 LAMOST 等联合发现超大质量中子星系统为什么重要，也没有任何实质内容。",
+        "reason": "答案正文全部为 __BUDGET_STOP__ 占位符，未包含任何关于 LAMOST 联合发现超大质量中子星系统意义的实质回答。",
         "explicit": true
       },
       "human_signoff_required": true

@@ -6,11 +6,11 @@
     "question": "LAMOST等联合发现超大质量中子星系统，为什么重要？",
     "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
     "status": "fail",
-    "reason": "规则验证失败、AI 双评均为 unsolved、外部基准未匹配，三项结论一致，产物无效，判定为 fail。",
+    "reason": "规则验证 fail（answer_chars=70 但 evidence_n=0）、AI 双评均为 unsolved、外部基准 not_matched，三项结果一致指向答案缺位，综合判定 fail。",
     "authority": "dsh_agent_guardian",
     "runner": "app-dsh-headless",
-    "agent_session_id": "session-f08f11c4-7e98-4b93-b9fc-bd87eb91318a",
-    "completed_at": "2026-11-17T21:57:22",
+    "agent_session_id": "session-ec3790bb-05eb-4183-a6a5-b25857b9c5a6",
+    "completed_at": "2026-11-18T02:39:35",
     "validation_status": "fail",
     "validation_authority": "ai_dual_review",
     "rules": "fail",
@@ -18,12 +18,58 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "unsolved",
-      "reason": "答案正文全部是 __BUDGET_STOP__ 占位符，没有回答 LAMOST 等联合发现超大质量中子星系统为什么重要，也没有任何实质内容。",
+      "reason": "答案正文全部为 __BUDGET_STOP__ 占位符，未包含任何关于 LAMOST 联合发现超大质量中子星系统意义的实质回答。",
       "explicit": true
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "run_20261117_095434_23496_55628e51",
+      "question": "LAMOST等联合发现超大质量中子星系统，为什么重要？",
+      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "status": "fail",
+      "reason": "规则验证 fail（answer_chars=70 但 evidence_n=0）、AI 双评均为 unsolved、外部基准 not_matched，三项结果一致指向答案缺位，综合判定 fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-ec3790bb-05eb-4183-a6a5-b25857b9c5a6",
+      "completed_at": "2026-11-18T02:39:35",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案正文全部为 __BUDGET_STOP__ 占位符，未包含任何关于 LAMOST 联合发现超大质量中子星系统意义的实质回答。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "run_20261117_095434_23496_55628e51",
+      "question": "LAMOST等联合发现超大质量中子星系统，为什么重要？",
+      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "status": "fail",
+      "reason": "规则验证为 fail：命中占位符、没有证据、没有实质回答；AI 双评均为 unsolved；外部基准未匹配，三项结论完全一致。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-fec164bf-c415-42ea-8187-0955f11a685d",
+      "completed_at": "2026-11-18T02:39:25",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案全部由占位符 __BUDGET_STOP__ 组成，没有说明 LAMOST 等联合发现超大质量中子星系统为何重要，也未提供任何实质内容。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "run_20261117_095434_23496_55628e51",
@@ -4558,52 +4604,6 @@
       "self_eval": {
         "label": "solved",
         "reason": "1+1=2 结论正确，且直接回答了问题。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261108_140646",
-      "question": "1+1等于几？",
-      "answer_excerpt": "1+1=2。这是十进制算术中的标准结果：把两个单位量合并，得到二。若换用其他记数法，写法会变（如二进制写作 10），但所表示的数值仍是二。",
-      "status": "partial",
-      "reason": "规则验证通过且AI双评均判solved，但qwen评审回退为dsh-deepseek、外部基准未匹配，三项验证不完整。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-9aa99261-0c64-4808-8c23-07632c5ab440",
-      "completed_at": "2026-11-08T14:07:16",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "pass",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "solved",
-        "reason": "答案正确给出1+1=2并说明十进制与二进制写法差异，数值结论无误。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261108_140532",
-      "question": "1+1等于几？",
-      "answer_excerpt": "在通常的算术（皮亚诺自然数/十进制）语境下，1+1=2。",
-      "status": "partial",
-      "reason": "规则验证和AI标签虽一致，但Qwen评审失败后回退到同源的dsh-deepseek，导致AI双评独立性不足；外部基准not_matched未覆盖本题，三项验证的证据链仍不完整。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-69e9a033-3b68-43d1-a796-a1eccb8f4451",
-      "completed_at": "2026-11-08T14:06:21",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "pass",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "solved",
-        "reason": "答案正确给出1+1=2并说明适用语境，问题已解决。",
         "explicit": true
       },
       "human_signoff_required": true
