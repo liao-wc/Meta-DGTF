@@ -84,6 +84,7 @@ def decide(request: dict, registry, feedback=None) -> dict:
                         and prefer != "engine"
                         and (any(w in low for w in _DEEP_WORDS)
                              or (want_tools
+                                 and bool(ctx.get("native_tools"))
                                  and str((request or {}).get("permission") or "")
                                  == "read-only")))
     if _native_policy in ("takeover", "on", "true", "auto", "canary", "shadow", "observe"):

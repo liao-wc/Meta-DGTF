@@ -1,0 +1,183 @@
+{
+ "schema": "meta_dgtf.native.real_scenario_matrix.v1",
+ "real_samples": [
+  {
+   "name": "real_evidence_search",
+   "kind": "native_live",
+   "path": "docs/reports/native_live_evidence_r12.json",
+   "ok": true,
+   "engine": null,
+   "status": "done",
+   "audit": null,
+   "published": null,
+   "elapsed_s": 32.0,
+   "answer_chars": 1088,
+   "quality_score": null
+  },
+  {
+   "name": "real_takeover_recursion",
+   "kind": "native_live",
+   "path": "docs/reports/app_native_takeover_r16.json",
+   "ok": true,
+   "engine": "dgtf_native",
+   "status": null,
+   "audit": "pass",
+   "published": true,
+   "elapsed_s": 25.1,
+   "answer_chars": 854,
+   "quality_score": 100
+  },
+  {
+   "name": "real_ambiguous_native_review",
+   "kind": "native_live",
+   "path": "docs/reports/app_native_takeover_native_review_r17.json",
+   "ok": true,
+   "engine": "dgtf_native",
+   "status": null,
+   "audit": "pass",
+   "published": true,
+   "elapsed_s": 24.4,
+   "answer_chars": 1559,
+   "quality_score": 100
+  },
+  {
+   "name": "real_auto_canary",
+   "kind": "native_live",
+   "path": "docs/reports/app_native_auto_r18.json",
+   "ok": true,
+   "engine": "dgtf_native",
+   "status": null,
+   "audit": "pass",
+   "published": true,
+   "elapsed_s": 25.7,
+   "answer_chars": 622,
+   "quality_score": 100
+  },
+  {
+   "name": "real_default_auto",
+   "kind": "native_live",
+   "path": "docs/reports/app_native_default_auto_r22.json",
+   "ok": true,
+   "engine": "dgtf_native",
+   "status": null,
+   "audit": "pass",
+   "published": true,
+   "elapsed_s": 22.0,
+   "answer_chars": 878,
+   "quality_score": 100
+  },
+  {
+   "name": "real_scheduler_v2",
+   "kind": "native_live",
+   "path": "docs/reports/native_live_r4_scheduler.json",
+   "ok": true,
+   "engine": null,
+   "status": "done",
+   "audit": null,
+   "published": null,
+   "elapsed_s": 37.3,
+   "answer_chars": null,
+   "quality_score": null
+  },
+  {
+   "name": "real_app_http_native",
+   "kind": "native_live",
+   "path": "docs/reports/app_native_http_r27.json",
+   "ok": true,
+   "engine": "dgtf_native",
+   "status": null,
+   "audit": "pass",
+   "published": true,
+   "elapsed_s": 27.2,
+   "answer_chars": 1022,
+   "quality_score": null
+  },
+  {
+   "name": "real_app_http_fullpower",
+   "kind": "native_live",
+   "path": "docs/reports/app_native_http_fullpower_r28.json",
+   "ok": true,
+   "engine": "dgtf_native",
+   "status": "done",
+   "audit": "pass",
+   "published": true,
+   "elapsed_s": 27.8,
+   "answer_chars": 731,
+   "quality_score": null
+  },
+  {
+   "name": "real_app_chat",
+   "kind": "native_live",
+   "path": "docs/reports/app_chat_r29.json",
+   "ok": true,
+   "engine": "backend_chain",
+   "status": "done",
+   "audit": "pass",
+   "published": true,
+   "elapsed_s": null,
+   "answer_chars": null,
+   "quality_score": null
+  },
+  {
+   "name": "real_app_concurrency",
+   "kind": "concurrency",
+   "path": "docs/reports/app_http_concurrency_r29.json",
+   "ok": true,
+   "native_n": 3,
+   "n": 3,
+   "wall_s": 41.0
+  },
+  {
+   "name": "real_app_concurrency5",
+   "kind": "concurrency",
+   "path": "docs/reports/app_http_concurrency5_r31.json",
+   "ok": true,
+   "native_n": 5,
+   "n": 5,
+   "wall_s": 76.3
+  },
+  {
+   "name": "real_app_tool_readonly",
+   "kind": "native_live",
+   "path": "docs/reports/app_tool_readonly_r34.json",
+   "ok": true,
+   "engine": "agent_loop",
+   "status": "done",
+   "audit": "warn",
+   "published": true,
+   "elapsed_s": 53.1,
+   "answer_chars": 1164,
+   "quality_score": null
+  },
+  {
+   "name": "real_layering_r4",
+   "kind": "native_live",
+   "path": "docs/reports/native_live_r4.json",
+   "ok": true,
+   "engine": null,
+   "status": "done",
+   "audit": null,
+   "published": null,
+   "elapsed_s": 31.7,
+   "answer_chars": null,
+   "quality_score": null
+  },
+  {
+   "name": "known_failure_audit_blocked",
+   "kind": "known_negative",
+   "path": "docs/reports/app_native_takeover_audit_fail_r16.json",
+   "expected_negative": true,
+   "ok": true,
+   "engine": "dgtf_native",
+   "elapsed_s": 24.7,
+   "answer_chars": 801
+  }
+ ],
+ "real_passed": 14,
+ "real_total": 14,
+ "offline_matrix": {
+  "passed": 13,
+  "total": 13
+ },
+ "note": "真实运行证据聚合，不新增 API 调用；known_negative 表示预期的审计阻断，ok=true 表示按预期失败。"
+}

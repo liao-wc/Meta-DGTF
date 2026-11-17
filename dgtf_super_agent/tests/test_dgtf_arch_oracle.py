@@ -71,6 +71,14 @@ class TestOracle(unittest.TestCase):
         self.assertEqual(d["route"], ["0", "1", "both", "all"])
         self.assertTrue(d["write_intent"])
 
+    def test_readonly_tool_not_native_without_tools(self):
+        d = oracle.decide(req("查看项目 README 和目录结构",
+                              native_policy="auto",
+                              permission="read-only"),
+                          reg(Stub("remote", kind=bd.KIND_HYBRID,
+                                   caps=("tools",))))
+        self.assertNotEqual(d["engine"], "dgtf_native")
+
     def test_native_auto_for_readonly_research(self):
         d = oracle.decide(req("请做深度研究并给出完整报告",
                               native_policy="auto"),

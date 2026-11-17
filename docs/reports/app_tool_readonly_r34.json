@@ -1,0 +1,21 @@
+{
+ "ok": true,
+ "status": "done",
+ "engine": "agent_loop",
+ "backend": "remote",
+ "answer_chars": 1164,
+ "elapsed_s": 53.1,
+ "audit": "warn",
+ "published": true,
+ "tools": 17,
+ "changed": [],
+ "decision_why": [
+  "后端链：remote → dsh → workbuddy_tools → engine → workbuddy_chat → deepseek_web → workbuddy_web → mission",
+  "排序：任务类型：工具/任务",
+  "排序：预算模式：balanced（半价时段）",
+  "排序：首选：remote,dsh,workbuddy_tools,engine,mission",
+  "排序：降级候选：remote,dsh,workbuddy_chat,workbuddy_tools,deepseek_web,workbuddy_web,mission",
+  "native_policy guard：not_readonly_or_research",
+  "工具任务 + remote 可用：走四层 agent_loop"
+ ]
+}
