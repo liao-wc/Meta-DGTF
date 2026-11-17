@@ -17,7 +17,7 @@ from pathlib import Path
 
 from . import (acceptance, audit, contracts, engine as engine_mod, external,
                interface, orchestrator, output, philosophy, publication,
-               symbolic, view)
+               retrieval, review, symbolic, view)
 
 
 def enabled() -> bool:
@@ -124,6 +124,7 @@ def _finish(arch: dict, layers: dict, stage_reports: dict, engine_result: dict,
     arch["answer"] = str(output_result.get("final") or "")
     arch["engine"] = dict(engine_result or {})
     arch["output"] = dict(output_result or {})
+    arch["review"] = dict((output_result or {}).get("review") or {})
     arch["decision"] = dict((exec_plan or {}).get("decision") or {})
     arch["stages"] = dict(stage_reports or {})
     arch["publication"] = publication_result
@@ -284,6 +285,37 @@ def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
     if str(post.get("status") or "") == "fail":
         stop_early = True
 
+    # L5 前置：检索/工作区证据（只读，只进 agent_loop/研究/执行路径）
+    _need = str((exec_plan.get("decision") or {}).get("need") or "")
+    _engine_name = str(exec_plan.get("engine") or "")
+    _retrieval = {}
+    _workspace_ctx = ""
+    if _engine_name == "agent_loop" or _need in ("research", "execute"):
+        try:
+            _retrieval = retrieval.layer_retrieval(
+                req["task"], mode=str((ctx or {}).get("layer_retrieval") or "auto"),
+                root=root_p, limit=int((ctx or {}).get("retrieval_items") or 3))
+        except Exception as exc:  # noqa: BLE001
+            _retrieval = {"items": [], "source": "error",
+                          "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+        try:
+            _workspace_ctx = retrieval.workspace_context(req["task"], root_p)
+        except Exception:
+            _workspace_ctx = ""
+        if _retrieval.get("items") or _workspace_ctx:
+            arch["retrieval"] = {
+                "source": str(_retrieval.get("source") or ""),
+                "query": str(_retrieval.get("query") or "")[:300],
+                "items_n": len(_retrieval.get("items") or []),
+                "workspace_chars": len(_workspace_ctx),
+                "claims": [str(x.get("claim") or x.get("title") or "")[:400]
+                           for x in (_retrieval.get("items") or [])[:5]]}
+    _ctx_engine = dict(ctx or {})
+    if _retrieval:
+        _ctx_engine["_retrieval"] = _retrieval
+    if _workspace_ctx:
+        _ctx_engine["_workspace_context"] = _workspace_ctx
+
     # L5 引擎
     if stop_early:
         engine_result = engine_mod.engine_result(
@@ -293,7 +325,7 @@ def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
     else:
         try:
             engine_result = engine_mod.run_engine(exec_plan, registry,
-                                                  dict(ctx or {}), emit=emit)
+                                                  _ctx_engine, emit=emit)
         except Exception as exc:  # noqa: BLE001
             engine_result = engine_mod.engine_result(
                 "exception", ok=False, stop_reason="exception",
@@ -321,9 +353,31 @@ def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
     mode = str((ctx or {}).get("output_mode") or os.getenv(
         "DGTF_SA_OUTPUT_MODE", "hybrid"))
     out_res = output.schedule(engine_result, mode=mode)
+    # L6 后置：确定性复核；负数进 pre_output 审计，阻断发布
+    try:
+        def _review_fn(_ans):
+            _t = str(_ans or "")
+            if not _t.strip():
+                return "复核未通过：答案为空"
+            if output.looks_process(_t):
+                return "复核未通过：答案仍是过程性文本"
+            if output.looks_placeholder(_t):
+                return "复核未通过：占位答案"
+            if str(engine_result.get("name") or "") == "agent_loop"                     and not engine_result.get("ok"):
+                return "复核未通过：四层引擎未完成"
+            return "复核通过"
+        _review = review.review_and_repair(
+            str(out_res.get("final") or ""), _review_fn, None,
+            max_repairs=int((ctx or {}).get("review_repairs") or 0))
+        out_res["review"] = _review
+    except Exception as exc:  # noqa: BLE001
+        out_res["review"] = {"negative": False, "review_repairs": 0,
+                             "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
     _set_layer(layers, "6", "executed" if out_res.get("final") else "error",
                summary="mode=" + str(out_res.get("mode") or "")
-               + " chars=" + str(len(out_res.get("final") or "")),
+               + " chars=" + str(len(out_res.get("final") or ""))
+               + " review=" + ("negative" if (out_res.get("review") or {}).get("negative")
+                               else "pass"),
                events=events)
 
     # 输出前审计

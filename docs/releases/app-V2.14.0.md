@@ -1,4 +1,4 @@
-# App V2.14.0（2026-11-17）· M2 大爆炸删除旧链 · SA V0.13.0
+# App V2.14.0（2026-11-17）· M2 大爆炸删除旧链 + M3 四层/真实审计接管 · SA V0.13.0
 
 ## 一句话
 
@@ -23,6 +23,14 @@
 | 团队队列/多子会话 unify | `team_engine` |
 | 本地团队 dry/v2 | `four_layer` + 11 层 runner |
 
+## M3：四层引擎与真实审计接管
+
+- `retrieval` 接入 agent_loop/research/execute 路径，证据进 `arch.retrieval`；纯对话不注入。
+- `review` 接入 L6 后：空答案/过程文本/占位/agent_loop 未完成 → negative → `pre.review` fail。
+- `audit.runtime` 对 agent_loop 强制 lane 存在与 route 覆盖；fail 阻断发布。
+- oracle 对工具/写任务（remote 可用、非只读）优先 `agent_loop`；纯对话仍直答。
+- 验证：M3 接管门 8 checks PASS；纯对话 golden 32/32；SA 238/238；fast_gate 36/36；E2E `sa-f738f99c16`。
+
 ## 兼容
 
 - 旧端点保留 URL：`/api/agent/v2main/*`、`/api/agent/fullchain/*`、`/api/agent/closed_loop/*`、`/api/agent/dgtf/*`、`/api/llm/cache_*`、`/api/agent/dsh/takeover`
@@ -38,7 +46,7 @@
 | SA 单测 | **233 / 233 PASS（skipped=1）** |
 | fast_gate | **35 / 35 PASS** |
 | App 自测 | **495 / 0 PASS** |
-| 架构 E2E | **PASS**：run `sa-62884284fe` |
+| 架构 E2E | **PASS**：run `sa-f738f99c16` |
 | 兼容端点 smoke | status/v2main history/dgtf status/closed_loop state/orchestration plan/cache stats 200 |
 
 ## 边界

@@ -128,6 +128,20 @@ class AgentLoopEngine:
             "route": list(exec_plan.get("route") or ()),
             "target_route": list(exec_plan.get("route") or ()),
         }
+        # 旧链经验：层内检索/工作区证据只读注入，不改变纯对话答案。
+        _ret = dict(c.get("_retrieval") or {})
+        _mem = str(state.get("memory") or "")
+        if _ret.get("items"):
+            _lines = []
+            for _it in (_ret.get("items") or [])[:5]:
+                _lines.append("- " + str((_it or {}).get("claim")
+                                         or (_it or {}).get("title")
+                                         or (_it or {}).get("url") or "")[:500])
+            _mem += "\n【检索证据】\n" + "\n".join(_lines)
+        _wctx = str(c.get("_workspace_context") or "")
+        if _wctx:
+            _mem += "\n【工作区证据】\n" + _wctx[:6000]
+        state["memory"] = _mem[-12000:]
         ex = RemoteExecutor(max_steps=int(budget.get("max_steps") or 4),
                             max_tool_steps=int(budget.get("max_tool_steps") or 4))
         evs = []

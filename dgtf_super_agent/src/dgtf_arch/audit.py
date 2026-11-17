@@ -88,6 +88,13 @@ def runtime(engine_result: dict, exec_plan: dict = None) -> dict:
         _check("runtime.engine_ok", bool(r.get("ok")),
                "ok=%s" % bool(r.get("ok")), warn_only=True),
     ]
+    if str(r.get("name") or "") == "agent_loop":
+        checks.append(_check(
+            "runtime.four_layer", bool(lanes),
+            "lanes=%s" % sorted(lanes)))
+        checks.append(_check(
+            "runtime.four_layer_coverage", bool(set(lanes) & set(route)),
+            "route=%s lanes=%s" % (sorted(route), sorted(lanes))))
     budget = dict((p.get("budget") or {}))
     try:
         tokens = int(r.get("tokens") or 0)
@@ -154,9 +161,15 @@ def pre_output(output_result: dict, engine_result: dict,
                "write_intent=%s tools=%d dry=%s" % (write_intent, tools, dry)),
         _check("pre.engine_status", bool(r.get("ok")),
                "engine_ok=%s" % bool(r.get("ok")), warn_only=True),
-        _check("pre.evidence", bool(o.get("evidence_n") or 0) or not write_intent,
+        _check("pre.evidence", bool(o.get("evidence_n") or 0)
+               or not (write_intent or str((p.get("decision") or {}).get("need"))
+                       in ("research", "execute")),
                "evidence_n=%s" % o.get("evidence_n"), warn_only=True),
     ]
+    _rv = dict(o.get("review") or {})
+    if _rv:
+        checks.append(_check("pre.review", not bool(_rv.get("negative")),
+                             "review_repairs=%s" % _rv.get("review_repairs")))
     checks.extend(_kernel_checks(r, p))
     return contracts.audit_report("pre_output", checks)
 

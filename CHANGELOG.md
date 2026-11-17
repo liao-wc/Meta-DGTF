@@ -2,7 +2,7 @@
 【范围】删除 36 个旧输入执行链模块：v2_mainchain/v2_chain_*/route_kernel/route_memory/team/team_state/synthesis/composer/service/kernel/scheduler/state/contracts/executors/layer_pools/closed_loop/orchestration/autonomy_loop/autonomy_templates/dgtf_engine_bridge/dgtf_jobs/dgtf_job_runner/dgtf_tools/team_jobs/runtime/旧 server-cli-client-__main__/approvals/sandbox/guards/memory；删除旧测试 8 个与 dgtf_super_agent/sim。
 【替代】统一入口永远走 dgtf_arch.run；四层/团队用 four_layer + team_engine；检索/复核/缓存用 retrieval/review/cache；运行历史用 runstore（兼容旧 runs/v2main）；App 控制意图用 preflight；DGTF 状态/任务用 kernel.status + engine_runner；本地团队用 four_layer + 11 层 runner。
 【兼容】旧端点保留 URL 内部换新：/api/agent/v2main/*、/api/agent/fullchain/*、/api/agent/closed_loop/*、/api/agent/dgtf/*、/api/llm/cache_*、/api/agent/dsh/takeover；agent_console 保留 v2main_* 函数名；dispatch=false 仅别名。
-【验证】纯对话 golden 32/32 逐字 PASS；SA 单测 233/233（skipped=1）；fast_gate 35/35；App 自测 495/0；App 重启后 E2E dry_run PASS（run sa-62884284fe）；兼容端点 smoke 200。
+【验证】纯对话 golden 32/32 逐字 PASS；SA 单测 238/238（skipped=1）；fast_gate 36/36；App 自测 495/0；App 重启后 E2E dry_run PASS（run sa-f738f99c16）；兼容端点 smoke 200。
 【边界】只删输入执行链，mission/task_queue/proposals/guard/自学习/EML 控制面保留；kernel_engine 仍显式 opt-in；回滚用 tag pre-old-chain-delete / git revert，不保留双轨开关。
 【App 2.13.0（2026-11-17，KERNEL · dgtf_v2 内核完整移植 + SA V0.12.0 + kernel_engine App 入口）】· 引擎 V2.4.1
 【范围】dgtf_engine/dgtf_v2 完整移植到 dgtf_super_agent/src/dgtf_v2_port/：133 个模块（131 核心 + formal 2）+ 5 个数据文件 + 当前引擎快照 Meta-DGTF-V2.4.1.py；211 个历史引擎版本快照明确排除（版本产物，不是内核）。

@@ -93,7 +93,7 @@ M1 不删旧模块、不把新模块放进默认路径；旧链仍存在，纯�
 - 已删除 36 个旧输入执行链模块（清单见第二节），8 个旧测试与 `dgtf_super_agent/sim`。
 - App 删除 `_super_agent_unified_run_impl` 旧链分支、`mode=v2/team/local` 分支、`agent_console` 旧 v2main 主链实现。
 - 统一入口永远走 `dgtf_arch.run`；旧 V2/全链/闭环/引擎/缓存端点保留 URL，内部换新。
-- 验证：纯对话 golden 32/32 逐字 PASS；SA 单测 233/233；fast_gate 35/35；App 自测 495/0；E2E `sa-62884284fe` PASS。
+- 验证：纯对话 golden 32/32 逐字 PASS；SA 单测 238/238；fast_gate 36/36；App 自测 495/0；E2E `sa-f738f99c16` PASS。
 - 回滚点：tag `pre-old-chain-delete`。
 
 ## 七、非目标

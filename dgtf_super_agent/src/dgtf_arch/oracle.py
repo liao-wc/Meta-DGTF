@@ -95,7 +95,8 @@ def decide(request: dict, registry, feedback=None) -> dict:
     elif explicit_backend:
         engine = "dgtf_engine" if explicit_backend == "engine" else "backend_chain"
         why.append("显式后端：" + explicit_backend + "（排他）")
-    elif (want_tools and _remote_key(root) and chain and chain[0] == "remote"
+    elif ((want_tools or write_intent) and _remote_key(root)
+          and chain and chain[0] == "remote"
           and str((request or {}).get("permission") or "") != "read-only"):
         engine = "agent_loop"
         why.append("工具任务 + remote 可用：走四层 agent_loop")

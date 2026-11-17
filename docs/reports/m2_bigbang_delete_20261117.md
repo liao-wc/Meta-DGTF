@@ -60,7 +60,7 @@ sandbox.py               guards.py             memory.py
 | SA 单测 | **233 / 233 PASS（skipped=1）** |
 | fast_gate | **35 / 35 PASS** |
 | App 自测 | **495 / 0 PASS** |
-| 架构 E2E | **PASS**：run `sa-62884284fe` |
+| 架构 E2E | **PASS**：run `sa-f738f99c16` |
 | 兼容端点 smoke | `/api/agent/status`、`/api/agent/v2main/health|history`、`/api/agent/dgtf/status`、`/api/agent/closed_loop/state`、`/api/agent/orchestration/plan`、`/api/llm/cache_stats` 均 200 |
 | 删除扫描 | App/SA 源码不再 import 被删模块 |
 

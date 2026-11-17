@@ -281,6 +281,9 @@ def build_checks(engine=None) -> list:
         # M0：32 条纯对话 golden，逐字答案/11 层/审计/发布
         ("sa_chat_parity", [sys.executable,
          str(ROOT / "scripts" / "test_sa_chat_parity.py")]),
+        # M3：四层/真实审计接管：坏答案阻断，纯对话逐字
+        ("sa_engine_takeover", [sys.executable,
+         str(ROOT / "scripts" / "test_sa_engine_takeover.py")]),
     ]
     if engine is not None:
         checks.append(("compile", [sys.executable, "-c",

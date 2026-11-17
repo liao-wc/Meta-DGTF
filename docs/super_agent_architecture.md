@@ -86,7 +86,9 @@ POST /api/super_agent/unified/run
 → interface.respond → App _normalize_sa_run → _sa_async_save
 ```
 
-App 只改了两个 dispatch 调用点；旧链（`dispatch=false`、`mode=team/v2/local`）在 `_sa_async_save` 终态由 `wrap_terminal_run` 补 11 层信封（`legacy=true`，runtime 段后补 warn）。
+App 统一入口只保留一条路径：`/api/super_agent/unified/run` 永远走 11 层；`dispatch=false` 仅兼容别名。旧输入执行链（v2_mainchain/route_kernel/team/closed_loop 等）已在 M2 删除，不再产生 `legacy=true` 的新 run。
+
+M3 起，L5 前接 `retrieval`（agent_loop/research/execute），L6 后接 `review`（negative 进 pre_output），L7 对 agent_loop 强制 lane 存在/route 覆盖；fail 一律阻断发布。
 
 ## 五、run.arch 契约（增量，不破坏现有字段）
 
@@ -187,22 +189,24 @@ dgtf_memory/super_agent_runs/<run_id>/
 
 `dgtf_memory/agent_console/async_runs/<run_id>.json` 仍是 UI 生命周期记录；两者用 `run_id` 关联。产物目录 gitignored，默认保留最近 200 个 run。
 
-## 十、旧链迁移与回滚
+## 十、旧链删除与回滚
+
+M2 已删除 36 个旧输入执行链模块、8 个旧测试和 `dgtf_super_agent/sim`。现状：
 
 | 入口 | 现状 |
 |---|---|
-| `dispatch=true`（默认） | **完整 11 层**，同步/异步都走 |
-| `dispatch=false` | 旧链内部不动；终态 `wrap_terminal_run` 补信封（legacy） |
-| `mode=team` | 排队/执行不动；终态补信封 |
-| `mode=v2/local` | 内部不动；终态补信封 |
+| `/api/super_agent/unified/run` | **完整 11 层**，同步/异步都走 |
+| `dispatch=false` | 兼容别名，仍走 11 层 |
+| `mode=team/v2/local` | 旧分支删除；team/v2/local 由 `team_engine`/`agent_loop`/本地交互壳承接 |
+| `/api/agent/v2main/*`、`/api/agent/fullchain/*`、`/api/agent/closed_loop/*` | 保留 URL，内部换 `runstore`/`team_engine` |
 
-回滚：`DGTF_SA_ARCH=0` 一键退回旧 dispatch；终态也不补信封，`arch.disabled=true`。
+回滚：tag `pre-old-chain-delete` 或 `git revert` M2 提交；`DGTF_SA_ARCH=0` 只作为应急短路（跳过 11 层，直接走 `backend_dispatch`，不再恢复旧链）。
 
 ## 十一、诚实边界
 
-1. `backend_chain` 不假装跑了四层：它只有 lane 1 + 确定性 all；0/both 明确 skipped。
+1. `backend_chain` 不假装跑了四层：它只有 lane 1 + 确定性 all；0/both 明确 skipped；`agent_loop` 才产生真实四层 lane。
 2. `dgtf_engine` 的 lane 产物由引擎决定；SA 只写产物链接，不复制/改写引擎产物。
-3. 旧链的运行时审计是后补的（`runtime.trace=warn`），不冒充实时 trace。
+3. M3 的复核默认只做确定性 negative 判定、不自动改写答案；`review_repairs` 保留为显式开启入口。
 4. 外部验证默认 `unverified`；规则/AI 结果不是真值，人类签署最高权。
 5. 纯对话的 `final` 与后端原答案逐字一致；L6 hybrid 只在有可引用证据/显式不确定性/动作时追加补充段。
 6. 内核移植是**代码级完整移植 + 关键函数保真比对**，不等于把 DGTF 引擎的所有外部依赖/历史版本都塞进 SA；历史 engine 快照明确排除，当前 V2.4.1 已包含。
