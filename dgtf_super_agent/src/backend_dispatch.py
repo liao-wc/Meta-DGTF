@@ -253,9 +253,19 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     backup = sorted([b for b in usable if b.kind in backup_kinds], key=_order)
     if preferred:
         reasons.append("首选后端：" + preferred)
+    # ★ 2026-11-17：本地（mission/local）**在合并阶段也要垫底**。
+    #   只靠 `_order()` 的 _low 位不够 —— 那只管 primary/backup **各自内部**的排序，
+    #   合并后 mission(HYBRID→primary) 仍会排在 workbuddy_chat(CHAT→backup) 前面，
+    #   而后者质量是 4、前者只有 2。这里把本地单独拎到最后追加。
+    _LOW = ("mission", "local")
     chain = []
     for b in primary + backup:
+        if b.name in _LOW:
+            continue
         if b.name not in chain:
+            chain.append(b.name)
+    for b in primary + backup:
+        if b.name in _LOW and b.name not in chain:
             chain.append(b.name)
     if primary:
         reasons.append("首选：" + ",".join(b.name for b in primary))

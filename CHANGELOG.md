@@ -1,3 +1,11 @@
+【App 2.11.357（2026-11-17，ROUTE · 舰队成形：DSH 与 WorkBuddy 提到第一梯队）】· 引擎 V2.4.1
+【用户判断】「DSH 也不错」「WorkBuddy 怎么还没加进去」——两个后端本来就在舰队里（且都 `available=True`），只是 quality 档位低：DSH=2、WorkBuddy=3，而 remote=4，所以一直排在后头。
+【提权】`dsh` 2→4、`workbuddy_chat` 3→4、`workbuddy_tools` 3→4。三者与 remote 同质量，而成本档更低（EXTERNAL=2 < PAID=3），同质量按成本排序 ⇒ 自动排到 remote 前面。
+【新链（balanced / 工具任务）】`dsh → workbuddy_tools → remote → workbuddy_chat → deepseek_web → workbuddy_web → mission`
+【新链（balanced / 对话任务）】`dsh → workbuddy_chat → workbuddy_tools → remote → deepseek_web …`
+【★ 连带修掉一个合并期 bug】本地原本只在 `_order()` 内部垫底 —— 那只管 primary/backup **各自**的排序。合并 `primary + backup` 时，`mission`(HYBRID→primary, quality 2) 仍会排在 `workbuddy_chat`(CHAT→backup, quality 4) 前面。改为**合并阶段把本地单独拎出来追加到最后**。实测完整链 `mission` 落在第 7 位（末位），判据 `local_must_rank_last` 3×3 全 PASS。
+【★ 需要知道的取舍】① 日常任务现在先走 DSH / WorkBuddy，**单次延迟会比纯 API 高**；② 两者任一不可用（DSH 未运行 / WorkBuddy 掉登录）会自动降级到 remote，不失败；③ 成本档更低，但 `COST_EXTERNAL` 是订阅/外部成本，不按 token 计。
+【验证】门禁 32/0；本地垫底判据 PASS。
 【App 2.11.356（2026-11-17，ROUTE · 本地模型降为兜底：任何预算模式都不抢链首）】· 引擎 V2.4.1
 【为什么改】实测本机加载的是 **Qwen2.5-0.5B-Instruct**（5 亿参数），只挂了 4 个轻适配器（self_check / self_check_min / dual_judge / route）。它**能判断、不能执行**：拿去做真实任务会产出"看起来完成了、其实是垃圾"的答案，比不答更糟。
 【原状态】`frugal`（省钱）模式只看成本 ⇒ 免费的本地路径被顶到链首；`balanced`/`premium` 下 `mission`（quality=2）与 `dsh` 同级，再凭成本优势排到前面。

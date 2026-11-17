@@ -262,7 +262,10 @@ class DSHBackend(BackendPort):
     kind = KIND_HYBRID
     capabilities = ("chat", "tools", "external")
     cost = COST_EXTERNAL
-    quality = 2
+    # ★ 2026-11-17 用户判断「DSH 也不错」：从 2 提到 4。
+    #   DSH 是 chat+tools 全能型，成本档与 WorkBuddy 相同（EXTERNAL=2），
+    #   低于 remote 的 PAID(3) —— 提权后它会在 balanced/premium 下排到 remote 前面。
+    quality = 4
 
     def available(self, ctx):
         try:
@@ -533,7 +536,9 @@ class WorkBuddyChatBackend(BackendPort):
     kind = KIND_CHAT
     capabilities = ("chat", "connector")
     cost = COST_EXTERNAL
-    quality = 3
+    # ★ 2026-11-17：3 → 4。与 remote 同质量但成本更低（EXTERNAL 2 < PAID 3），
+    #   同质量下按成本排序 ⇒ 会排到 remote 之前。
+    quality = 4
 
     def __init__(self, model: str = "fast-model", timeout_s: float = 120.0):
         self.model = str(model or "fast-model")
@@ -615,7 +620,8 @@ class WorkBuddyToolsBackend(BackendPort):
     kind = KIND_HYBRID
     capabilities = ("tools", "connector", "skill")
     cost = COST_EXTERNAL
-    quality = 3
+    # ★ 2026-11-17：3 → 4（同上）
+    quality = 4
 
     def __init__(self, timeout_s: float = 180.0):
         self.timeout_s = float(timeout_s or 180)
