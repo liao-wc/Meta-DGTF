@@ -524,6 +524,90 @@ def _list_sessions_legacy(limit: int) -> list:
     return rows[:limit]
 
 
+def _ensure_sess_meta(conn) -> None:
+    """幂等建 session_meta 表（重命名 / 置顶 / 软删除）。"""
+    try:
+        conn.execute("CREATE TABLE IF NOT EXISTS session_meta ("
+                     "sid TEXT PRIMARY KEY, title TEXT, "
+                     "pinned INTEGER DEFAULT 0, deleted INTEGER DEFAULT 0)")
+        conn.commit()
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def list_sessions_paged(offset: int = 0, limit: int = 30, q: str = "") -> dict:
+    """会话库分页列表：搜索 + 置顶优先 + 过滤软删除。"""
+    limit = max(1, min(100, int(limit or 30)))
+    offset = max(0, int(offset or 0))
+    q = str(q or "").strip()
+    conn = _session_db()
+    _ensure_sess_meta(conn)
+    where = ["s.n > 0", "COALESCE(m.deleted, 0) = 0"]
+    args = []
+    if q:
+        where.append("(s.history LIKE ? OR COALESCE(m.title,'') LIKE ?)")
+        like = "%" + q + "%"
+        args += [like, like]
+    base = ("FROM sessions s LEFT JOIN session_meta m ON s.sid = m.sid "
+            "WHERE " + " AND ".join(where))
+    try:
+        total = conn.execute("SELECT COUNT(*) " + base, args).fetchone()[0]
+        rows = conn.execute(
+            "SELECT s.sid, s.updated_at, s.n, s.history, "
+            "COALESCE(m.title,''), COALESCE(m.pinned,0) " + base +
+            " ORDER BY COALESCE(m.pinned,0) DESC, s.updated_at DESC "
+            "LIMIT ? OFFSET ?", args + [limit, offset]).fetchall()
+    finally:
+        conn.close()
+    items = []
+    for sid, updated_at, n, raw, title, pinned in rows:
+        last_task, preview = "", ""
+        try:
+            hist = json.loads(raw) if raw else []
+            if hist:
+                last_task = str(hist[-1].get("task") or "")[:120]
+                preview = str(hist[-1].get("final") or "")[:160]
+        except Exception:  # noqa: BLE001
+            pass
+        items.append({"sid": sid, "n": int(n or 0),
+                      "updated_at": float(updated_at or 0),
+                      "title": title or last_task or sid,
+                      "last_task": last_task, "preview": preview,
+                      "pinned": int(pinned or 0)})
+    return {"items": items, "total": int(total or 0),
+            "has_more": offset + len(items) < int(total or 0)}
+
+
+def set_session_meta(sid: str, title=None, pinned=None, deleted=None) -> dict:
+    """更新会话元数据（重命名 / 置顶 / 软删除）。None = 不改该字段。"""
+    sid = str(sid or "").strip()
+    if not sid:
+        return {"ok": False, "error": "sid 不能为空"}
+    conn = _session_db()
+    _ensure_sess_meta(conn)
+    try:
+        conn.execute("INSERT OR IGNORE INTO session_meta(sid) VALUES(?)", (sid,))
+        sets, args = [], []
+        if title is not None:
+            sets.append("title = ?"); args.append(str(title)[:200])
+        if pinned is not None:
+            sets.append("pinned = ?"); args.append(1 if pinned else 0)
+        if deleted is not None:
+            sets.append("deleted = ?"); args.append(1 if deleted else 0)
+        if sets:
+            conn.execute("UPDATE session_meta SET " + ", ".join(sets) +
+                         " WHERE sid = ?", args + [sid])
+        conn.commit()
+        row = conn.execute("SELECT title, pinned, deleted FROM session_meta "
+                           "WHERE sid = ?", (sid,)).fetchone()
+    finally:
+        conn.close()
+    return {"ok": True, "sid": sid,
+            "title": (row[0] if row else ""),
+            "pinned": int(row[1] or 0) if row else 0,
+            "deleted": int(row[2] or 0) if row else 0}
+
+
 def list_sessions(limit: int = 20) -> list:
     limit = max(1, min(100, int(limit or 20)))
     try:

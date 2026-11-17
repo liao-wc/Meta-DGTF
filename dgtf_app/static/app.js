@@ -1757,6 +1757,8 @@ async function loadSaHistoryOptions() {
   } catch (_) {}
 }
 
+
+
 /* 点击下拉的第一次 mousedown 同步拉齐选项，避免原生下拉先打开、列表还是空。 */
 function loadSaHistoryOptionsSync() {
   if (saHistoryRows && saHistoryRows.length) { renderSaHistoryOptions(); return; }
@@ -17804,3 +17806,195 @@ async function saveHumanConfirmations() {
     }
   };
 })();
+
+/* ══════════════════════════════════════════════════════════════════════
+   会话库面板（2026-11-17）
+   背景：会话库实有 9821 条，但入口只是一个 <select> 且硬顶 50 条 ⇒
+   99.5% 的会话不可达。本面板提供 搜索 / 分页 / 置顶 / 重命名 / 删除，
+   「载入」直接复用既有 loadSaHistory(sid)，不另造一套加载路径。
+   ══════════════════════════════════════════════════════════════════════ */
+const saSess = { offset: 0, limit: 30, q: "", items: [], total: 0,
+                 hasMore: false, loading: false };
+
+function saSessEsc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
+function saSessAgo(ts) {
+  if (!ts) return "";
+  const d = Date.now() / 1000 - ts;
+  if (d < 60) return "刚刚";
+  if (d < 3600) return Math.floor(d / 60) + " 分钟前";
+  if (d < 86400) return Math.floor(d / 3600) + " 小时前";
+  if (d < 86400 * 30) return Math.floor(d / 86400) + " 天前";
+  const dt = new Date(ts * 1000);
+  return (dt.getMonth() + 1) + "/" + dt.getDate();
+}
+
+function saSessGroup(ts) {
+  if (!ts) return "更早";
+  const now = new Date();
+  const d = new Date(ts * 1000);
+  const sameDay = d.toDateString() === now.toDateString();
+  if (sameDay) return "今天";
+  const y = new Date(now.getTime() - 86400000);
+  if (d.toDateString() === y.toDateString()) return "昨天";
+  if ((now - d) / 86400000 < 7) return "本周";
+  return "更早";
+}
+
+function saSessRender() {
+  const box = document.getElementById("sa-sess-list");
+  const cnt = document.getElementById("sa-sess-count");
+  const more = document.getElementById("sa-sess-more");
+  if (!box) return;
+  if (cnt) cnt.textContent = saSess.total ? ("共 " + saSess.total + " 个") : "";
+  if (more) more.style.display = saSess.hasMore ? "" : "none";
+  if (!saSess.items.length) {
+    box.innerHTML = '<div style="padding:20px;text-align:center;font-size:12px;color:#6B7280">'
+      + (saSess.q ? "没有匹配的会话" : "暂无会话") + "</div>";
+    return;
+  }
+  const S = {
+    group: "font-size:10.5px;color:#9CA3AF;padding:10px 6px 4px;letter-spacing:.05em",
+    item: "padding:8px 9px;border-radius:9px;margin-bottom:2px",
+    row1: "display:flex;align-items:baseline;gap:6px",
+    pin: "font-size:10px;color:#B45309;flex:0 0 auto",
+    title: "flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:500;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap",
+    meta: "flex:0 0 auto;font-size:10.5px;color:#9CA3AF;white-space:nowrap",
+    prev: "font-size:11px;color:#6B7280;margin-top:3px;line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical",
+    acts: "display:flex;gap:5px;margin-top:6px",
+    btn: "font-size:10.5px;padding:1px 8px;border:0;background:rgba(0,0,0,.055);border-radius:6px;color:#374151;cursor:pointer"
+  };
+  let html = "", lastG = "";
+  saSess.items.forEach(function (x) {
+    const g = saSessGroup(x.updated_at);
+    if (g !== lastG) { html += '<div style="' + S.group + '">' + saSessEsc(g) + "</div>"; lastG = g; }
+    const bg = x.pinned ? "background:rgba(94,106,210,.06);" : "";
+    html += '<div class="sa-sess-item" data-sid="' + saSessEsc(x.sid) + '" style="' + S.item + bg + '">'
+      + '<div style="' + S.row1 + '">'
+      + (x.pinned ? '<span style="' + S.pin + '">★</span>' : "")
+      + '<span style="' + S.title + '">' + saSessEsc(x.title || x.sid) + "</span>"
+      + '<span style="' + S.meta + '">' + (x.n || 0) + " 轮 · " + saSessEsc(saSessAgo(x.updated_at)) + "</span>"
+      + "</div>"
+      + (x.preview ? '<div style="' + S.prev + '">' + saSessEsc(x.preview) + "</div>" : "")
+      + '<div style="' + S.acts + '">'
+      + '<button data-act="load" style="' + S.btn + '">载入</button>'
+      + '<button data-act="pin" style="' + S.btn + '">' + (x.pinned ? "取消置顶" : "置顶") + "</button>"
+      + '<button data-act="rename" style="' + S.btn + '">重命名</button>'
+      + '<button data-act="del" style="' + S.btn + '">删除</button>'
+      + "</div></div>";
+  });
+  box.innerHTML = html;
+}
+
+async function saSessLoad(reset) {
+  if (saSess.loading) return;
+  saSess.loading = true;
+  if (reset) { saSess.offset = 0; saSess.items = []; }
+  const box = document.getElementById("sa-sess-list");
+  if (box && reset) box.innerHTML = '<div style="padding:14px;font-size:12px;color:#6B7280">载入中…</div>';
+  try {
+    const r = await api("/api/sa/sessions?offset=" + saSess.offset
+      + "&limit=" + saSess.limit + "&q=" + encodeURIComponent(saSess.q || ""));
+    const items = (r && r.items) || [];
+    saSess.items = reset ? items : saSess.items.concat(items);
+    saSess.total = Number((r && r.total) || 0) || saSess.items.length;
+    saSess.hasMore = !!(r && r.has_more);
+    saSess.offset = saSess.items.length;
+  } catch (e) {
+    const msg = "会话库读取失败：" + String(e.message || e).slice(0, 80);
+    if (window.__saToast) window.__saToast(msg, "err");
+    const bx = document.getElementById("sa-sess-list");
+    if (bx) bx.innerHTML = '<div style="padding:16px;font-size:12px;color:#B91C1C">'
+      + saSessEsc(msg) + "</div>";
+  } finally {
+    saSess.loading = false;
+    saSessRender();
+  }
+}
+
+function saSessOpen(open) {
+  const mask = document.getElementById("sa-sess-mask");
+  const panel = document.getElementById("sa-sess-panel");
+  if (!mask || !panel) return;
+  if (open) {
+    mask.classList.remove("hidden");
+    panel.classList.remove("hidden");
+    saSessLoad(true);
+  } else {
+    mask.classList.add("hidden");
+    panel.classList.add("hidden");
+  }
+}
+
+async function saSessAct(sid, act) {
+  try {
+    if (act === "load") {
+      saSessOpen(false);
+      if (typeof loadSaHistory === "function") loadSaHistory(sid);
+      return;
+    }
+    if (act === "rename") {
+      const cur = (saSess.items.find(function (x) { return x.sid === sid; }) || {}).title || "";
+      const nv = window.prompt("重命名会话", cur);
+      if (nv == null) return;
+      await api("/api/sa/sessions/meta", { method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sid: sid, action: "rename", title: nv }) });
+      window.__saToast && window.__saToast("已重命名", "ok");
+      saSessLoad(true);
+      return;
+    }
+    if (act === "pin") {
+      const it = saSess.items.find(function (x) { return x.sid === sid; }) || {};
+      await api("/api/sa/sessions/meta", { method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sid: sid, action: "pin", pinned: it.pinned ? 0 : 1 }) });
+      saSessLoad(true);
+      return;
+    }
+    if (act === "del") {
+      if (!window.confirm("删除这个会话？可在数据库里恢复（软删除）。")) return;
+      await api("/api/sa/sessions/meta", { method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sid: sid, action: "delete" }) });
+      window.__saToast && window.__saToast("已删除", "ok");
+      saSessLoad(true);
+    }
+  } catch (e) {
+    window.__saToast && window.__saToast("操作失败：" + String(e.message || e).slice(0, 70), "err");
+  }
+}
+
+/* 事件委托：面板是后插入的，用 document 捕获避免绑定时机问题 */
+document.addEventListener("click", function (e) {
+  const tgt = e.target;
+  if (!tgt || !tgt.closest) return;
+  if (tgt.closest("#sa-sess-open")) { e.preventDefault(); saSessOpen(true); return; }
+  if (tgt.closest("#sa-sess-close") || tgt.closest("#sa-sess-mask")) {
+    e.preventDefault(); saSessOpen(false); return;
+  }
+  if (tgt.closest("#sa-sess-more")) {
+    e.preventDefault();
+    if (saSess.hasMore) saSessLoad(false);
+    return;
+  }
+  const b = tgt.closest(".sa-sess-acts button");
+  if (b) {
+    e.preventDefault();
+    const item = b.closest(".sa-sess-item");
+    const sid = item && item.getAttribute("data-sid");
+    if (sid) saSessAct(sid, b.getAttribute("data-act"));
+  }
+}, true);
+
+let __saSessTimer = null;
+document.addEventListener("input", function (e) {
+  if (!e.target || e.target.id !== "sa-sess-q") return;
+  const v = String(e.target.value || "");
+  clearTimeout(__saSessTimer);
+  __saSessTimer = setTimeout(function () { saSess.q = v.trim(); saSessLoad(true); }, 320);
+}, true);

@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.313-release">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.313-release">
-<link rel="stylesheet" href="/static/style.css?v=2.11.313-release">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.319-release">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.319-release">
+<link rel="stylesheet" href="/static/style.css?v=2.11.319-release">
 </head>
 <body class="stage-empty">
-<script src="/static/theme-boot.js?v=2.11.313-release"></script>
+<script src="/static/theme-boot.js?v=2.11.319-release"></script>
 <div id="app-live-status" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:0 0 999px 999px;padding:4px 12px;pointer-events:auto;cursor:pointer;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -977,6 +977,12 @@
         </svg>
         <span class="p-name">Super Agent</span>
       </button>
+      <a class="pill" id="sa-sess-open" href="/sessions" target="_blank" rel="noopener" data-tip="会话库：搜索 / 分页（独立页面，点开浏览全部 9821 个会话）">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span class="p-name">会话库</span>
+      </a>
       <button type="button" id="attach-btn" class="pill" data-tip="导入本地资料：解析/分块参与 BGE+BM25 RAG；原文留档，不训练、不外发、可删除（单文件≤100MB，单次≤50）" aria-label="导入文件">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M20 11.5l-7.6 7.6a4.6 4.6 0 0 1-6.5-6.5l8-8a3.1 3.1 0 0 1 4.4 4.4l-8 8a1.6 1.6 0 0 1-2.2-2.2l7.3-7.3"
@@ -1115,8 +1121,25 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
+  <div id="sa-sess-mask" class="hidden" style="position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.22)"></div>
+  <aside id="sa-sess-panel" class="hidden" style="position:fixed;top:0;right:0;bottom:0;width:420px;max-width:94vw;z-index:96;background:#fff;color:#111827;box-shadow:-10px 0 38px rgba(0,0,0,.16);display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid #EEF0F3;flex:0 0 auto;min-height:20px">
+      <strong style="font-size:13.5px;color:#111827;white-space:nowrap">会话库</strong>
+      <span id="sa-sess-count" style="font-size:11px;color:#6B7280;white-space:nowrap"></span>
+      <button id="sa-sess-close" style="margin-left:auto;font-size:11px;padding:2px 10px;border:0;background:rgba(0,0,0,.05);border-radius:7px;color:#374151;cursor:pointer;white-space:nowrap">关闭</button>
+    </div>
+    <div style="padding:8px 14px 10px;flex:0 0 auto">
+      <input id="sa-sess-q" placeholder="搜索标题或对话内容…" style="width:100%;height:32px;font-size:12.5px;border:0;background:#F3F4F6;border-radius:8px;padding:0 10px;color:#111827;box-sizing:border-box;outline:none">
+    </div>
+    <div id="sa-sess-list" style="flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 10px 8px;background:#fff;color:#111827"></div>
+    <div style="flex:0 0 auto;padding:8px 14px 12px;border-top:1px solid #EEF0F3">
+      <button id="sa-sess-more" style="width:100%;font-size:11.5px;padding:5px 0;border:0;background:rgba(0,0,0,.05);border-radius:7px;color:#374151;cursor:pointer">加载更多</button>
+    </div>
+  </aside>
 
 
-<script src="/static/app.js?v=2.11.313-release"></script>
+
+
+<script src="/static/app.js?v=2.11.319-release"></script>
 </body>
 </html>
