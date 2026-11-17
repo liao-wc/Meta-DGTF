@@ -254,7 +254,8 @@ Round 16 native 接管小流量经 SA 全链路：递归任务 854 字/quality 1
 Round 17 native-aware review 落地：native quality>=70/closure/root_done 走契约复核；歧义答案 1559 字/quality 100/audit pass/published/24.4s，不再被 full_power 误杀。
 Round 18 增加 native_policy=auto（默认 shadow）；auto canary 递归任务 622 字/quality 100/audit pass/published/25.7s；SA 272 tests。
 Round 19-20 默认切 native_policy=auto（写/工具/显式 engine 不劫持），离线场景矩阵 8/8 PASS；SA 272 tests、fast_gate 37。
-Round 21 生产 parity 可重放 39/39 state 100%（1 包视图空不可重放）；离线场景矩阵扩到 13/13 PASS（预算/无 key/显式 engine/scheduler v2）。真实 LLM 层执行器、默认接管、Scheduler v2/EML 全量仍待后续轮次。
+Round 21 生产 parity 可重放 39/39 state 100%（1 包视图空不可重放）；离线场景矩阵扩到 13/13 PASS（预算/无 key/显式 engine/scheduler v2）。
+Round 22 默认 auto 真实样本 878 字/quality 100/audit pass/published/22.0s；TaskQueue 原子 claim（25/8=0 重复，80.7 claims/s）；native 中位 30.15s/¥0.037。真实 LLM 层执行器、默认接管、Scheduler v2/EML 全量仍待后续轮次。
 
 ## 十四、验收
 

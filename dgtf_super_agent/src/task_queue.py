@@ -2,15 +2,54 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 import uuid
 from pathlib import Path
 
 
+
+
+class _FileLock:
+    """Small cross-process lock (Windows/POSIX) for queue read-modify-write."""
+
+    def __init__(self, path, timeout: float = 10.0):
+        self.path = Path(path)
+        self.timeout = max(0.1, float(timeout))
+        self.fd = None
+
+    def __enter__(self):
+        deadline = time.time() + self.timeout
+        while True:
+            try:
+                self.fd = os.open(str(self.path),
+                                  os.O_CREAT | os.O_EXCL | os.O_RDWR)
+                return self
+            except FileExistsError:
+                if time.time() >= deadline:
+                    raise TimeoutError("task_queue_lock_timeout")
+                time.sleep(0.01)
+
+    def __exit__(self, exc_type, exc, tb):
+        try:
+            if self.fd is not None:
+                os.close(self.fd)
+        finally:
+            self.fd = None
+            try:
+                self.path.unlink()
+            except OSError:
+                pass
+        return False
+
 class TaskQueue:
     def __init__(self, path):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.lock_path = self.path.with_suffix(".lock")
+
+    def _locked(self):
+        return _FileLock(self.lock_path)
 
     def _load(self):
         try:
@@ -58,43 +97,53 @@ class TaskQueue:
                 return dict(row)
         return None
 
-    def claim(self):
-        tasks = self._load()
-        queued = [r for r in tasks if r.get("status") == "queued"]
-        queued.sort(key=lambda r: (-int(r.get("priority") or 0),
-                                   float(r.get("created") or 0)))
-        if not queued:
-            return None
-        row = queued[0]
-        row["status"] = "running"
-        row["attempts"] = int(row.get("attempts") or 0) + 1
-        row["started"] = time.time()
-        self._save(tasks)
-        return dict(row)
+    def claim(self, worker_id: str = "", lease_seconds: float = 300.0):
+        with self._locked():
+            tasks = self._load()
+            queued = [r for r in tasks if r.get("status") == "queued"]
+            queued.sort(key=lambda r: (-int(r.get("priority") or 0),
+                                       float(r.get("created") or 0)))
+            if not queued:
+                return None
+            row = queued[0]
+            now = time.time()
+            row["status"] = "running"
+            row["attempts"] = int(row.get("attempts") or 0) + 1
+            row["started"] = now
+            row["worker_id"] = str(worker_id or "")
+            row["lease_until"] = now + max(5.0, float(lease_seconds or 300))
+            self._save(tasks)
+            return dict(row)
 
     def recover_stale(self, max_age_seconds=1800):
-        """Requeue running tasks whose worker disappeared/crashed."""
-        now = time.time()
-        limit = max(1, int(max_age_seconds or 1800))
-        tasks = self._load()
-        changed = []
-        for row in tasks:
-            if row.get("status") != "running":
-                continue
-            started = float(row.get("started") or 0)
-            if started and now - started < limit:
-                continue
-            row["error"] = "worker_stale_recovered"
-            if int(row.get("attempts") or 0) < int(row.get("max_attempts") or 1):
-                row["status"] = "queued"
-                row["started"] = 0.0
-            else:
-                row["status"] = "error"
-                row["finished"] = now
-            changed.append(dict(row))
-        if changed:
-            self._save(tasks)
-        return changed
+        """Requeue running tasks whose worker/lease disappeared."""
+        with self._locked():
+            now = time.time()
+            limit = max(1, int(max_age_seconds or 1800))
+            tasks = self._load()
+            changed = []
+            for row in tasks:
+                if row.get("status") != "running":
+                    continue
+                lease = float(row.get("lease_until") or 0)
+                started = float(row.get("started") or 0)
+                if started and now - started < limit:
+                    continue
+                if not started and lease > now:
+                    continue
+                row["error"] = "worker_stale_recovered"
+                if int(row.get("attempts") or 0) < int(row.get("max_attempts") or 1):
+                    row["status"] = "queued"
+                    row["started"] = 0.0
+                    row["worker_id"] = ""
+                    row["lease_until"] = 0.0
+                else:
+                    row["status"] = "error"
+                    row["finished"] = now
+                changed.append(dict(row))
+            if changed:
+                self._save(tasks)
+            return changed
 
     def complete(self, task_id, result=""):
         return self._update(task_id, status="done", result=str(result or "")[:20000],

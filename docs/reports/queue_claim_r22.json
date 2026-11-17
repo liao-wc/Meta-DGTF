@@ -1,0 +1,10 @@
+{
+ "schema": "meta_dgtf.super_agent.queue_claim_bench.v1",
+ "tasks": 25,
+ "workers": 8,
+ "claimed": 25,
+ "unique": 25,
+ "duplicate": 0,
+ "elapsed_ms": 309.69,
+ "claim_per_s": 80.7
+}

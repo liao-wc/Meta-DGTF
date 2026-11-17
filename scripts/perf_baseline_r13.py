@@ -32,7 +32,8 @@ def main() -> int:
     for name, path in (
             ("native_live_evidence", "docs/reports/native_live_evidence_r12.json"),
             ("native_live_r4", "docs/reports/native_live_r4.json"),
-            ("native_live_scheduler", "docs/reports/native_live_r4_scheduler.json")):
+            ("native_live_scheduler", "docs/reports/native_live_r4_scheduler.json"),
+            ("native_default_auto", "docs/reports/app_native_default_auto_r22.json")):
         d = _load(ROOT / path)
         if d:
             native.append({"source": name,
@@ -85,10 +86,11 @@ def main() -> int:
             "run_json_p95_bytes": (cur.get("run_json_bytes") or {}).get("p95"),
             "cold_import_ms": cur.get("cold_import_dgtf_arch_ms"),
         },
+        "queue_claim": _load(ROOT / "docs/reports/queue_claim_r22.json"),
         "note": ("基线聚合；生产包 wall/cost 与 native 任务不同，"
                  "不可直接当作同任务加速比。"),
     }
-    p = ROOT / "docs/reports/perf_baseline_r13.json"
+    p = ROOT / "docs/reports/perf_baseline_r22.json"
     p.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps({"native_summary": out["native_summary"],
                       "production": {k: out["production_packs"][k]
