@@ -28,8 +28,10 @@ SAMPLES = [
     ("real_app_chat", "docs/reports/app_chat_r29.json", "native_live"),
     ("real_app_concurrency", "docs/reports/app_http_concurrency_r29.json",
      "concurrency"),
-    ("real_app_concurrency5", "docs/reports/app_http_concurrency5_r31.json",
+    ("real_app_concurrency5", "docs/reports/app_http_concurrency5_audit_r33.json",
      "concurrency"),
+    ("real_audit_fail_trigger", "docs/reports/app_http_concurrency5_fifo_r35.json",
+     "audit_negative"),
     ("real_app_tool_readonly", "docs/reports/app_tool_readonly_r34.json",
      "native_live"),
     ("real_layering_r4", "docs/reports/native_live_r4.json", "native_live"),
@@ -51,7 +53,14 @@ def main() -> int:
         d = _load(path)
         engine = d.get("engine") or (d.get("native") or {}).get("control_plane")
         ok = bool(d.get("ok"))
-        if kind == "concurrency":
+        if kind == "audit_negative":
+            rows.append({"name": name, "kind": kind, "path": path,
+                         "ok": (not bool(d.get("all_published")))
+                         and any(str(x.get("audit") or "") == "fail"
+                                 for x in (d.get("rows") or [])),
+                         "native_n": d.get("native_n"), "n": d.get("n"),
+                         "wall_s": d.get("wall_s")})
+        elif kind == "concurrency":
             rows.append({"name": name, "kind": kind, "path": path,
                          "ok": bool(d.get("all_done") and d.get("all_published")),
                          "native_n": d.get("native_n"), "n": d.get("n"),
@@ -82,7 +91,7 @@ def main() -> int:
                               "total": offline.get("total")},
            "note": ("真实运行证据聚合，不新增 API 调用；known_negative "
                     "表示预期的审计阻断，ok=true 表示按预期失败。")}
-    p = ROOT / "docs/reports/real_scenario_matrix_r34.json"
+    p = ROOT / "docs/reports/real_scenario_matrix_r35.json"
     p.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     for r in rows:
         print(("PASS " if r["ok"] else "FAIL ") + r["name"]

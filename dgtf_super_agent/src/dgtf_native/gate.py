@@ -41,18 +41,23 @@ class NativeGate:
         self.err_n = 0
         self.audit_fail_n = 0
         self._cond = threading.Condition()
+        self._next_ticket = 0
+        self._serving = 0
 
     def acquire(self) -> bool:
         deadline = time.time() + max(1.0, self.timeout_s)
         waited = False
         with self._cond:
-            while self.active >= self.limit:
+            ticket = self._next_ticket
+            self._next_ticket += 1
+            while self.active >= self.limit or ticket != self._serving:
                 remaining = deadline - time.time()
                 if remaining <= 0:
                     self.rejected += 1
                     return False
                 waited = True
                 self._cond.wait(min(0.05, remaining))
+            self._serving += 1
             self.active += 1
             self.acquired += 1
             self.total += 1
@@ -105,7 +110,8 @@ class NativeGate:
                 "waited": self.waited, "rejected": self.rejected,
                 "ewma_ms": round(self.ewma_ms, 1),
                 "error_rate": round(self.err_n / total, 4) if total else 0.0,
-                "audit_fail_n": self.audit_fail_n}
+                "audit_fail_n": self.audit_fail_n,
+                "queue_depth": max(0, self._next_ticket - self._serving)}
 
     def snapshot(self) -> dict:
         with self._cond:
