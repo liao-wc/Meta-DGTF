@@ -20,7 +20,7 @@ class NativeGate:
                  low_ms: float = 0.0):
         self.max_concurrent = max(1, int(max_concurrent or
                                           os.getenv("DGTF_NATIVE_MAX_CONCURRENT",
-                                                    "3") or 3))
+                                                    "2") or 2))
         self.min_concurrent = max(1, min(self.max_concurrent,
                                          int(min_concurrent or
                                              os.getenv("DGTF_NATIVE_MIN_CONCURRENT",

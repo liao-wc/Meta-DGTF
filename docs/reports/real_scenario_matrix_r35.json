@@ -130,11 +130,11 @@
   {
    "name": "real_app_concurrency5",
    "kind": "concurrency",
-   "path": "docs/reports/app_http_concurrency5_audit_r33.json",
+   "path": "docs/reports/app_http_concurrency5_max2_r36.json",
    "ok": true,
    "native_n": 5,
    "n": 5,
-   "wall_s": 76.3
+   "wall_s": 95.5
   },
   {
    "name": "real_audit_fail_trigger",

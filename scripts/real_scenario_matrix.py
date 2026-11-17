@@ -28,7 +28,7 @@ SAMPLES = [
     ("real_app_chat", "docs/reports/app_chat_r29.json", "native_live"),
     ("real_app_concurrency", "docs/reports/app_http_concurrency_r29.json",
      "concurrency"),
-    ("real_app_concurrency5", "docs/reports/app_http_concurrency5_audit_r33.json",
+    ("real_app_concurrency5", "docs/reports/app_http_concurrency5_max2_r36.json",
      "concurrency"),
     ("real_audit_fail_trigger", "docs/reports/app_http_concurrency5_fifo_r35.json",
      "audit_negative"),
