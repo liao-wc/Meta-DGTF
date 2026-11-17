@@ -1,6 +1,8 @@
 'use strict';
 
 const $ = (s) => document.querySelector(s);
+
+
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -3188,12 +3190,6 @@ async function loadDgtfAgentTrace(sidArg) {
 
 
 
-
-
-
-
-
-
 let dgtfShellId = null;
 let dgtfShellOffset = 0;
 let dgtfShellTimer = null;
@@ -4739,8 +4735,6 @@ function autoEvent(ev, box, st) {
   }
 }
 
-
-
 async function rollbackSuperAgent(backups, box) {
   try {
     const r = await api('/api/agent/rollback', {
@@ -4952,8 +4946,6 @@ async function cancelDgtfAgent(st) {
     if (typeof agentLogAction === 'function') agentLogAction('Super Agent停止', '失败：' + e.message, false);
   }
 }
-
-
 
 function dgtfNotifyOn() {
   try { return localStorage.getItem('dgtf_agent_notify') === '1'; } catch (_) { return false; }
@@ -5544,8 +5536,6 @@ async function startDshSuperAgentTakeover(question) {
   return startAutonomousRun(question, dgtfAgentCfg || {}, false);
 }
 
-
-
 function setSaBubbleState(bubbleRow, text) {
   if (!bubbleRow) return;
   const b = bubbleRow.querySelector ? (bubbleRow.querySelector(".sa-bubble") || bubbleRow) : null;
@@ -5575,8 +5565,6 @@ function enterDgtfAgentConversation() {
     try { stopSaDshEmbed(); } catch (_) {}
   }
 }
-
-
 
 function saTimeText(ts) {
   try {
@@ -7104,8 +7092,6 @@ function dshEventHtml(ev, idx) {
   }
   return '';
 }
-
-
 
 window.__saCurrentSid = window.__saCurrentSid || null;
 window.__mainSaSession = window.__mainSaSession || (function () {
@@ -8841,49 +8827,6 @@ async function saStageImages(files) {
   } catch (_) {}
 }
 
-/* ══ 轻量 toast（语音/图片等即时反馈用）═════════════════════════════
-   ★ 原先代码里 `window.__saToast` 只在调用处出现、**从未定义** ⇒ 所有提示
-     都是空操作，用户点朗读/录音完全没反馈，看起来就是"用不了"。
-     这里补上真实现：右下角浮层，3s 自动消失，不依赖任何第三方库。 */
-(function () {
-  if (window.__saToast) return;
-  var box = null;
-  function ensureBox() {
-    if (box && document.body.contains(box)) return box;
-    box = document.createElement('div');
-    box.id = 'sa-toast-box';
-    box.setAttribute('role', 'status');
-    box.style.cssText = 'position:fixed;right:18px;bottom:86px;z-index:99999;' +
-      'display:flex;flex-direction:column;gap:8px;align-items:flex-end;' +
-      'pointer-events:none;max-width:70vw';
-    document.body.appendChild(box);
-    return box;
-  }
-  window.__saToast = function (msg, kind) {
-    try {
-      var host = ensureBox();
-      var el = document.createElement('div');
-      var bg = kind === 'err' ? 'rgba(185,28,28,.94)'
-        : (kind === 'ok' ? 'rgba(22,101,52,.94)' : 'rgba(17,24,39,.92)');
-      el.style.cssText = 'background:' + bg + ';color:#fff;padding:9px 14px;' +
-        'border-radius:9px;font-size:13px;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.22);' +
-        'max-width:100%;word-break:break-word;opacity:0;transform:translateY(6px);' +
-        'transition:opacity .18s,transform .18s';
-      el.textContent = String(msg || '');
-      host.appendChild(el);
-      requestAnimationFrame(function () {
-        el.style.opacity = '1'; el.style.transform = 'translateY(0)';
-      });
-      setTimeout(function () {
-        el.style.opacity = '0'; el.style.transform = 'translateY(6px)';
-        setTimeout(function () { try { el.remove(); } catch (_) {} }, 220);
-      }, kind === 'err' ? 5200 : 3200);
-    } catch (_) {
-      try { console.log('[saToast]', msg); } catch (__) {}
-    }
-  };
-})();
-
 /* ══ 语音：朗读（官方 TTS）/ 录音转文字（官方 ASR）════════════════════
    官方 ASR 只收「16 位 PCM WAV 或 Ogg Opus」，浏览器 MediaRecorder 默认 webm
    容器不被接受 ⇒ 这里用 AudioContext 采 PCM、自己写 WAV 头。 */
@@ -8974,8 +8917,17 @@ function saBlobToB64(blob) {
 
 async function saToggleRecord() {
   const btn = $('#sa-asr-btn');
-  const ta = $('#prompt');
+  const ta = $('#question');   // ★ 真实输入框 id 是 question（原先写 prompt 永远取不到）
   if (__saRec) { __saRec.stop(); return; }
+  // 前置检查：明确说出卡在哪，而不是静默失败
+  if (!window.isSecureContext) {
+    window.__saToast('当前不是安全上下文（需 https 或 127.0.0.1），浏览器禁用麦克风', 'err');
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    window.__saToast('此浏览器不支持录音（缺 getUserMedia）', 'err');
+    return;
+  }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     const ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
@@ -8992,8 +8944,10 @@ async function saToggleRecord() {
     src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
     if (btn) { btn.classList.add('rec-on'); btn.setAttribute('data-tip', '录音中…再点结束'); }
     if (window.__saToast) window.__saToast('录音中…再点一次结束');
+    let _autoStop = null;
     __saRec = {
       stop: async function () {
+        try { if (_autoStop) clearTimeout(_autoStop); } catch (_) {}
         try { proc.disconnect(); src.disconnect(); } catch (_) {}
         try { if (typeof mute !== 'undefined' && mute) mute.disconnect(); } catch (_) {}
         try { stream.getTracks().forEach(t => t.stop()); } catch (_) {}
@@ -9025,8 +8979,24 @@ async function saToggleRecord() {
         }
       },
     };
+    // 60s 自动停止（防忘记点结束；官方 ASR 上限 120s，8MiB）
+    _autoStop = setTimeout(function () {
+      if (__saRec) {
+        window.__saToast('已录满 60 秒，自动结束', 'ok');
+        __saRec.stop();
+      }
+    }, 60000);
   } catch (e) {
-    if (window.__saToast) window.__saToast('无法录音：' + String(e.message || e).slice(0, 60));
+    const _n = String((e && e.name) || '');
+    let _msg = '无法录音：' + String((e && e.message) || e).slice(0, 60);
+    if (_n === 'NotAllowedError' || _n === 'SecurityError') {
+      _msg = '麦克风权限被拒绝——点地址栏左侧的图标，把「麦克风」改为允许后重试';
+    } else if (_n === 'NotFoundError' || _n === 'DevicesNotFoundError') {
+      _msg = '没找到麦克风设备——请确认已插好麦克风并在系统设置里启用';
+    } else if (_n === 'NotReadableError') {
+      _msg = '麦克风被其他程序占用——关掉会议/录音软件后重试';
+    }
+    window.__saToast(_msg, 'err');
   }
 }
 
@@ -10265,8 +10235,6 @@ async function openChat(c) {
 
 window.__saPreferMain = false;
 window.__childSaSession = window.__childSaSession || "";
-
-
 
 function govRowHtml(x) {
   const r = x.r || {};
@@ -17212,10 +17180,6 @@ document.addEventListener("visibilitychange", function () {
 
 
 
-
-
-
-
 async function loadHumanConfirmations() {
   const box = document.querySelector('#sa-human-confirm-box');
   const stats = document.querySelector('#sa-human-confirm-stats');
@@ -17668,3 +17632,46 @@ async function saveHumanConfirmations() {
     const card = document.querySelector('#sa-mission-sec');
     if (card && card.scrollIntoView) card.scrollIntoView({block: 'nearest'});
   });
+
+/* ══ 轻量 toast（语音/图片等即时反馈用）═════════════════════════════
+   ★ 原先代码里 `window.__saToast` 只在调用处出现、**从未定义** ⇒ 所有提示
+     都是空操作，用户点朗读/录音完全没反馈，看起来就是"用不了"。
+     这里补上真实现：右下角浮层，3s 自动消失，不依赖任何第三方库。 */
+(function () {
+  if (window.__saToast) return;
+  var box = null;
+  function ensureBox() {
+    if (box && document.body.contains(box)) return box;
+    box = document.createElement('div');
+    box.id = 'sa-toast-box';
+    box.setAttribute('role', 'status');
+    box.style.cssText = 'position:fixed;right:18px;bottom:86px;z-index:99999;' +
+      'display:flex;flex-direction:column;gap:8px;align-items:flex-end;' +
+      'pointer-events:none;max-width:70vw';
+    document.body.appendChild(box);
+    return box;
+  }
+  window.__saToast = function (msg, kind) {
+    try {
+      var host = ensureBox();
+      var el = document.createElement('div');
+      var bg = kind === 'err' ? 'rgba(185,28,28,.94)'
+        : (kind === 'ok' ? 'rgba(22,101,52,.94)' : 'rgba(17,24,39,.92)');
+      el.style.cssText = 'background:' + bg + ';color:#fff;padding:9px 14px;' +
+        'border-radius:9px;font-size:13px;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.22);' +
+        'max-width:100%;word-break:break-word;opacity:0;transform:translateY(6px);' +
+        'transition:opacity .18s,transform .18s';
+      el.textContent = String(msg || '');
+      host.appendChild(el);
+      requestAnimationFrame(function () {
+        el.style.opacity = '1'; el.style.transform = 'translateY(0)';
+      });
+      setTimeout(function () {
+        el.style.opacity = '0'; el.style.transform = 'translateY(6px)';
+        setTimeout(function () { try { el.remove(); } catch (_) {} }, 220);
+      }, kind === 'err' ? 5200 : 3200);
+    } catch (_) {
+      try { console.log('[saToast]', msg); } catch (__) {}
+    }
+  };
+})();

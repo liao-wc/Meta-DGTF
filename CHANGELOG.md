@@ -1,3 +1,10 @@
+【App 2.11.299（2026-11-17，FIX · TTS 播放修复 + ASR 健壮性：三个真 bug）】· 引擎 V2.4.1
+【bug1 流式 WAV 头】官方 TTS 返回**流式**音频，RIFF 第 4-8 字节是 0xFFFFFFFF（长度未知）。Chrome 用 data: URL 播放报「Failed to load because no supported source was found」⇒ 完全听不到声音。修：`fix_wav_header()` 按实际字节回填 RIFF 总长与 data chunk 长（实测 99876 == len-8 ✓），浏览器即可正常解码播放。
+【bug2 toast 在函数内部】上一版把 toast 定义插在 `attachAppPastedFiles` 之前，但那处在**函数体内**（IIFE 不执行）⇒ `window.__saToast` 始终未定义、所有提示仍是空操作。修：整段移到**文件末尾顶层**。
+【bug3 录音填错输入框】代码写 `$('#prompt')`，真实输入框 id 是 **`#question`** ⇒ ASR 转出的文字永远填不进去。已修。
+【ASR 健壮性】前置检查（安全上下文 / getUserMedia 是否存在）、错误分类（权限被拒→指路地址栏、无设备、被占用）、60s 自动停止（官方上限 120s/8MiB）。
+【实测】点朗读后错误 toast 消失、按钮进入「…」合成态、流程走通；录音点击在本机自动化环境被麦克风权限挡住（getUserMedia pending），代码路径已就绪，真实界面点一次即会给明确提示。
+【验证】后端 23/23、十套 SA 判据 PASS、门禁 32/0。
 【App 2.11.298（2026-11-17，FIX · TTS/ASR 真正可用：补 toast + 修录音回授）】· 引擎 V2.4.1
 【根因】`window.__saToast` **只在调用处出现、从未定义** ⇒ 所有提示（朗读中/失败/没回复/录音中）全是空操作。用户点按钮毫无反馈 = "用不了"。
 【修法】① 实现真 toast（右下角浮层，3.2s 自动消失，错误 5.2s；不依赖第三方库）；② 朗读按钮加即时反馈（按钮变 …、合成中/开始朗读/播放被拦截/无回复可朗读 全部明确提示）；③ 文本选择器加 5 级兜底（.sa-main-body → .sa-main-reply .sa-main-body → .rl-summary.sa-assistant → 最后一条 lane → .sa-assistant），跳过 <2 字的噪声。

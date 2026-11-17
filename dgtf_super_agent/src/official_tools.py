@@ -196,6 +196,37 @@ def ocr_text(path: str, rich_layout: bool = False, max_chars: int = 60000):
 
 
 # ── 语音（后端能力，暂无前端 UI）──────────────────────────────────────
+def fix_wav_header(raw: bytes) -> bytes:
+    """修正流式 WAV 的 RIFF/data 长度字段。
+
+    ★ 官方 TTS 返回的是**流式**音频：RIFF 第 4-8 字节写的是 0xFFFFFFFF（未知长度），
+    Chrome/Edge 用 data: URL 播放这种头会报
+    "Failed to load because no supported source was found"。
+    这里按实际字节数回填两处长度（RIFF 总长、data chunk 长），浏览器即可正常播放。
+    """
+    try:
+        if len(raw) < 44 or raw[:4] != b"RIFF" or raw[8:12] != b"WAVE":
+            return raw
+        import struct as _st
+        b = bytearray(raw)
+        b[4:8] = _st.pack("<I", len(b) - 8)
+        i = 12
+        while i + 8 <= len(b):
+            cid = bytes(b[i:i + 4])
+            sz = _st.unpack("<I", b[i + 4:i + 8])[0]
+            if cid == b"data":
+                # 流式时 sz 可能也是 0xFFFFFFFF 或 0，一律按实际剩余字节回填
+                b[i + 4:i + 8] = _st.pack("<I", len(b) - (i + 8))
+                break
+            nxt = i + 8 + sz + (sz & 1)
+            if sz in (0xFFFFFFFF, 0) or nxt <= i:
+                break
+            i = nxt
+        return bytes(b)
+    except Exception:
+        return raw
+
+
 def tts(text: str, voice: str = "stella", out_path: str = "",
         fmt: str = "wav"):
     """语音合成。返回 (audio_bytes, status)。
@@ -222,6 +253,9 @@ def tts(text: str, voice: str = "stella", out_path: str = "",
     try:
         with urllib.request.urlopen(req, timeout=90) as resp:
             raw = resp.read()
+        _fmt = "pcm" if fmt == "pcm" else "wav"
+        if _fmt == "wav":
+            raw = fix_wav_header(raw)
         if out_path:
             try:
                 Path(out_path).write_bytes(raw)
