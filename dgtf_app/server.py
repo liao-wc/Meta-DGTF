@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.352"
+APP_VERSION = "2.11.353"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -22456,6 +22456,21 @@ class Handler(BaseHTTPRequestHandler):
                                 "status": str(_d_run.get("status") or "done"),
                             })
                             _ac_w.save_session(_sid_w, _hist_w)
+                            # ★ 同时落执行过程（trace）：载入历史时除了消息，
+                            #   还要能看到当时怎么跑的。原来只有本地执行链写 trace，
+                            #   `/unified/run` 链从不写 ⇒ 载入历史后过程区恒为空。
+                            try:
+                                _evs_w = ((_d_run.get("dispatch_events") or [])
+                                          + (_d_run.get("timeline") or []))
+                                if _evs_w:
+                                    _tp_w = _ac_w.trace_path(_sid_w)
+                                    _tp_w.parent.mkdir(parents=True, exist_ok=True)
+                                    _tp_w.write_text(
+                                        "\n".join(json.dumps(_e, ensure_ascii=False)
+                                                  for _e in _evs_w),
+                                        encoding="utf-8")
+                            except Exception:  # noqa: BLE001
+                                pass
                     except Exception:  # noqa: BLE001
                         pass
                     try:

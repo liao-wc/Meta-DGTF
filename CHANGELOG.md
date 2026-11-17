@@ -1,3 +1,10 @@
+【App 2.11.353（2026-11-17，FIX · 补执行过程落盘 + 清理 89 轮僵尸状态）】· 引擎 V2.4.1
+【一、trace 落盘】载入历史时消息能看、**执行过程恒为空**。原因同 save_session：`trace_path(sid).write_text(...)` 只在本地执行链里，`/unified/run` 链从不写。已在 `save_session` 旁边补：把 `dispatch_events + timeline` 以 ndjson 写入 `SESSION_DIR/<sid>.trace.ndjson`（`load_trace()` 读的就是这个路径）。
+【二、清理僵尸状态】全库修 **78 个会话 / 89 轮**「`final` 为空且 `status=running`」的僵尸轮次 → `status="error"`：只改 status 字段，不动 task/final/ts/任何回复内容；判定严格（去空格后 final 为空且 status 恰为 running），幂等；修前备份 `sessions_unified.backup_20261117_160926.sqlite3`。修复后 `super-agent-main` 的「仍 running」计数 = **0**（此前 6 轮会永久显示"进行中"）。
+【★ 踩坑】补丁里写 `"
+".join(...)` 时 heredoc 与 Python 两层转义叠加，`
+` 被还原成**真实换行**，把 `server.py` 写坏成 `"<换行>".join(...)`（unterminated string literal）。两次尝试失败，最后用 `chr(10)`/`chr(92)` 拼字节才修好。**凡需字面反斜杠，一律用 chr() 拼，不要数转义层级。**
+【验证】门禁 32/0。
 【App 2.11.352（2026-11-17，UI · 产物库标题可读化）】· 引擎 V2.4.1
 【问题】产物库的标题是机器 ID：`run_20261117_095434_23496_55628e51_LAMOST等联合发现超大质量中子星系统.trace · json`。既占宽度，也看不出是什么东西；`meta` 那一行还把同一个 ID 再重复截断显示一次。
 【排查结论】① 时间**没问题**：`_agentTs()` 已包含 `mtime` 回退，`time` 字段虽为空但 `fmtTs(mtime)` 能正常显示；② 真正的毛病只有**标题**。
