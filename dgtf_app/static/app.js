@@ -2136,6 +2136,7 @@ async function openRunningUnifiedConversation(run) {
   if (_q) _q.textContent = _saViewTitle(run);
   if (_meta) _meta.textContent = "统一调度 · running";
   if (badge) { badge.className = "badge"; badge.textContent = "运行中"; }
+  _saBindRetryBadge(badge);
   const startedAt = Number(run.created || (Date.now() / 1000));
   const types = {thinking: 1, tool: 1, command: 1, result: 1};
   const srcs = {dsh: 1, dsh_child: 1, local: 1, unified: 1};
@@ -2239,6 +2240,8 @@ async function openRunningUnifiedConversation(run) {
             const ok = String(cur.status || "") === "done";
             badge.className = "badge " + (ok ? "done" : "bad");
             badge.textContent = ok ? "完成" : "失败";
+      try { _saBindRetryBadge(badge); } catch (_) {}
+            try { _saBindRetryBadge(badge); } catch (_) {}
           }
           clearInterval(timer);
         }
@@ -5940,7 +5943,8 @@ async function startUnifiedSaHome(question) {
      不是"向前翻页"，而是"把本会话事件重新拉一遍"。文案据此调整，避免误导。 */
   if (_homeEarlier) {
     _homeEarlier.classList.remove("hidden");
-    _homeEarlier.textContent = "重新载入";
+    _homeEarlier.classList.add("history-badge");   /* 与「载入历史会话」同一套小勋章 */
+    _homeEarlier.textContent = "加载历史消息";
     _homeEarlier.title = "重新拉取本会话的全部事件（Super Agent 视图不分页）";
     _homeEarlier.onclick = function (e) {
       e.preventDefault();
@@ -6100,6 +6104,7 @@ async function startUnifiedSaHome(question) {
       const ok = String(latest.status || "") === "done";
       badge.className = "badge " + (ok ? "done" : "bad");
       badge.textContent = ok ? "完成" : "失败";
+      try { _saBindRetryBadge(badge); } catch (_) {}
     }
     if (latest.status !== "done") {
       if (finalEl && !latest.final) {
@@ -6112,6 +6117,7 @@ async function startUnifiedSaHome(question) {
   } catch (e) {
     if (stEl) stEl.textContent = "统一调度失败：" + String(e.message || e).slice(0, 160);
     if (badge) { badge.className = "badge bad"; badge.textContent = "失败"; }
+    try { _saBindRetryBadge(badge); } catch (_) {}
   }
   try { await _pollHomeEvents(); } catch (_) {}
   if (window.__saHomeTimelineTimer) {
@@ -18288,3 +18294,44 @@ document.addEventListener("input", function (e) {
 document.addEventListener("keydown", function (e) {
   if (e.key === "Escape") _saHistOpen(false);
 }, true);
+
+/* ═══ 徽章失败态 = 重试入口（2026-11-17）═══
+   用户要求：完成徽章在失败时变成「重试」，点一下能重新加载会话或继续任务。
+   做法：不给徽章换元素，只挂/摘 click 与 class，避免影响现有 rl-badge 的样式体系。 */
+function _saBindRetryBadge(badge) {
+  const el = badge || document.getElementById("rl-badge");
+  if (!el) return;
+  const st = String(el.textContent || "");
+  const failed = /失败|错误|中断|终止|error/i.test(st);
+  if (failed) {
+    el.classList.add("badge-retry");
+    el.setAttribute("role", "button");
+    el.setAttribute("tabindex", "0");
+    el.title = "本次执行失败，点击重试（沿用同一会话继续）";
+    el.onclick = function (e) {
+      e.preventDefault();
+      _saRetryCurrent();
+    };
+    el.onkeydown = function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); _saRetryCurrent(); }
+    };
+  } else {
+    el.classList.remove("badge-retry");
+    el.removeAttribute("role");
+    el.removeAttribute("tabindex");
+    el.onclick = null;
+    el.onkeydown = null;
+  }
+}
+
+/* 重试：优先点现有的「重试」按钮（它已带 run_id 与全部上下文），
+   没有就退回「加载历史消息」重画。 */
+function _saRetryCurrent() {
+  try {
+    const rb = document.getElementById("rl-retry");
+    if (rb && !rb.classList.contains("hidden") && !rb.disabled) { rb.click(); return; }
+    const eb = document.getElementById("rl-earlier");
+    if (eb && typeof eb.onclick === "function") { eb.click(); return; }
+    if (typeof saRenderHome === "function") saRenderHome();
+  } catch (_) {}
+}

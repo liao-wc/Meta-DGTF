@@ -1,3 +1,11 @@
+【App 2.11.340（2026-11-17，FEAT · 失败徽章=重试入口 + 「加载历史消息」小勋章）】· 引擎 V2.4.1
+【① 失败即可重试】新增 `_saBindRetryBadge(badge)`：徽章文案命中「失败/错误/中断/终止/error」时，自动挂上 `role=button` + `tabindex` + click/keydown，并加 `↻` 后缀与红色描边；恢复正常态则自动摘除。点击走 `_saRetryCurrent()`：优先点现有 `#rl-retry`（它已带 run_id 与完整上下文），退而点「加载历史消息」重画。挂在 4 处状态赋值之后（`badge.className` 会覆盖 class，必须在赋值后调用）。
+【② 文案与样式】「重新载入」→ **「加载历史消息」**，并加 `.history-badge` 类，与「载入历史会话」同一套小勋章（18px / 10px 字）。
+【③ 能力核验（用户要求"确定"）】
+· **续聊：通**。`loadSaHistory(sid)` 设 `dgtfAgentSession=sid`，发送时 `body:{local_session_id: dgtfAgentSession}`（app.js:3201）⇒ 后端 append 到同一会话。
+· **历史消息：部分保留**。直查 `sessions_unified.sqlite3`：`super-agent-main` 30 轮全部有 `task`（提问 100% 在），但只有 **24 轮有 `final`**（6 轮回复缺失），且 `final` 平均仅 **72 字**，明显短于正常回复。
+· **DSH 会话不在 `sessions` 表**：`dsh-current-session-*` 走另一套存储（表只有 sessions / meta / session_meta）。
+【验证】门禁 32/0。
 【App 2.11.339（2026-11-17，UI · 会话列表改为右侧抽屉，不再挤压）】· 引擎 V2.4.1
 【改动】浮层从"按钮下方绝对定位（330px，被父容器限制、列表只能 300px 高）"改为**右侧固定抽屉**：`position:fixed; top:0; right:0; bottom:0; width:340px`，列表 `flex:1` 占满整高，搜索框与标题栏固定不被压缩。加 0.22s 滑入动画（`prefers-reduced-motion` 降级）。
 【补充】抽屉顶部加「会话 + 关闭」标题栏 —— 之前只能点空白处或 Esc 收起，不够明显。

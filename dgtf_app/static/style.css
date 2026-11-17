@@ -3354,3 +3354,11 @@ body:not(.sa-agent-mode) #rl-governance{display:none !important}
   border-radius:7px;background:rgba(0,0,0,.06);color:#374151;cursor:pointer;
   font-family:inherit}
 .sa-hist-close:hover{background:rgba(0,0,0,.11)}
+
+/* 失败态徽章 = 重试按钮（可点、有反馈） */
+.badge.badge-retry{cursor:pointer;border-color:rgba(190,60,60,.42) !important;
+  transition:background .16s var(--ease),border-color .16s var(--ease)}
+.badge.badge-retry::after{content:" ↻";font-size:11px;opacity:.8}
+.badge.badge-retry:hover{background:rgba(190,60,60,.14) !important;
+  border-color:rgba(190,60,60,.6) !important}
+.badge.badge-retry:focus-visible{outline:2px solid rgba(190,60,60,.5);outline-offset:2px}
