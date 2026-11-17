@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.300"
+APP_VERSION = "2.11.301"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -22176,6 +22176,25 @@ class Handler(BaseHTTPRequestHandler):
                     from dgtf_super_agent.src.backend_impls import (
                         build_registry as _build_reg)
                     _d_task = str(_payload_ur.get("task") or "").strip()
+                    # ★ 附件文本拼进任务：用户上传文件后立刻提问，模型必须能看到内容。
+                    #   截断保护：单个 <=6000 字、总 <=24000 字，避免撑爆上下文。
+                    _atts = _payload_ur.get("attachments") or []
+                    if isinstance(_atts, list) and _atts:
+                        _parts, _total = [], 0
+                        for _a in _atts[:8]:
+                            if not isinstance(_a, dict):
+                                continue
+                            _nm = str(_a.get("name") or "附件")[:80]
+                            _tx = str(_a.get("text") or "")[:6000]
+                            if not _tx.strip():
+                                continue
+                            if _total + len(_tx) > 24000:
+                                break
+                            _parts.append("【附件：%s】" % _nm + chr(10) + _tx)
+                            _total += len(_tx)
+                        if _parts:
+                            _d_task = ((chr(10) * 2).join(_parts)
+                                       + (chr(10) * 2) + "---" + (chr(10) * 2) + _d_task)
                     _d_ctx = {"root": str(Path(__file__).resolve().parent.parent),
                               "mode": str(_payload_ur.get("mode") or "auto")}
                     # ★ 动态最优：不预设固定首选，交给 plan() 按「能力匹配 +

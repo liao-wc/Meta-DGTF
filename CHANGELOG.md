@@ -1,3 +1,9 @@
+【App 2.11.301（2026-11-17，FIX · 附件随消息发送：模型真能看到文件内容）】· 引擎 V2.4.1
+【缺陷】上传文件后文档被 push 进 `dshPasteFiles`（DSH 专用队列），**Super Agent 发送时完全不带它** ⇒ 用户传了 .lrc 问"这是什么"，模型只能答"我看不到你屏幕或上下文里的具体对象"。
+【修法三层】① `library.import_files` 的结果增加 `excerpt`（解析文本前 6000 字）——原来只有 `chars` 字数、拿不到内容；② 前端新增 `window.__saAttachments`，导入成功即收集（同名去重、上限 8 个），并 toast 提示「已附加：xx（N 字，随消息发送）」；③ 发送时带 `attachments`，后端拼到任务最前面（单个 ≤6000 字、总 ≤24000 字截断保护），**所有后端**（remote/local/dsh）都能看到。
+【实测】导入 `test_fastlove.lrc` → 问「这个附件是什么？一句话概括，并说出歌名和歌手」→ remote 答「这是一个 LRC 歌词文件片段，歌名《快餐爱情》，歌手是李飘飘。」
+【踩坑】首次插入用错了变量名（那段代码里是 `_payload_ur` 不是 `data`），报 `cannot access local variable 'data'`；已修正并核验旧代码清零。
+【验证】后端 23/23、十套 SA 判据 PASS、门禁 32/0。
 【App 2.11.300（2026-11-17，FIX · TTS 播改用 Blob URL + ASR 加文件路径绕过权限）】· 引擎 V2.4.1
 【TTS 真因】后端音频头已完全正确（实测 RIFF 311076==len-8、data 311040 与实际一致），但 Chrome 用 `data:audio/wav;base64,...` 解码**不稳定**（同一份音频有时能播、有时报 no supported source）。改为 **Blob URL**（`URL.createObjectURL(new Blob([bytes]))`，原生支持、无长度/编码限制），并在前端**再修一次** RIFF/data 长度（不依赖后端是否生效，双保险）；播放失败时给出字节数便于定位。实测错误 toast 消失。
 【ASR 权限死局】浏览器一旦拒绝过麦克风，`getUserMedia` 直接抛 NotAllowedError 且**不再弹窗**，用户只能去地址栏改。为不卡死，新增**文件路径**：回形针选任意音频（wav/mp3/m4a/ogg/flac/webm…）→ AudioContext 解码 → OfflineAudioContext 重采样 16k 单声道 → 自写 WAV → `/api/sa/asr` → 文字填入输入框。三分流：图片→Vision、音频→ASR、其余→RAG。

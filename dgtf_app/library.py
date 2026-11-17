@@ -277,9 +277,13 @@ def import_files(files: list[dict]) -> dict:
                             "error": "写盘失败：%s" % e, "saved_as": ""})
             continue
         saved.append(saved_as)
+        # ★ excerpt：解析后的文本片段，随消息一起送给模型。
+        #   没有它，"上传文件→立刻问这是什么"模型看不到内容，只能说"我不知道"。
+        _txt = str(parsed.get("text") or "")
         results.append({"name": n, "ok": True, "kind": parsed["kind"],
                         "chars": parsed["chars"], "error": "",
-                        "saved_as": saved_as})
+                        "saved_as": saved_as,
+                        "excerpt": _txt[:6000]})
 
     _rebuild_anchor()
     return {

@@ -6008,6 +6008,14 @@ async function startUnifiedSaHome(question) {
       window.__saPendingImages = [];  // 已随消息送出，清空防重复发送
       try { saRenderImageStrip(); } catch (_) {}
     }
+    // ★ 文档附件：把解析文本随消息送出，模型才能真正"看到"文件内容
+    var _saAtt = (window.__saAttachments || []).map(function (a) {
+      return { name: a.name, text: a.text };
+    });
+    if (_saAtt.length) {
+      _saBody.attachments = _saAtt;
+      window.__saAttachments = [];
+    }
     if (_saBackend) _saBody.backend = _saBackend;
     const r = await api("/api/super_agent/unified/run", {
       method: "POST", headers: {"Content-Type": "application/json"},
@@ -8757,6 +8765,8 @@ function superAgentTaskWithAttachments(task) {
    压缩上限 1568px/边：官方按 1300×1300 折算 token（每图≤1024 token），
    超过这个尺寸只是白花带宽。 */
 window.__saPendingImages = window.__saPendingImages || [];
+/* Super Agent 文档附件（名字 + 解析文本），随消息一起送给模型 */
+window.__saAttachments = window.__saAttachments || [];
 
 function saCompressImage(file, maxSide) {
   const LIMIT = maxSide || 1568;
@@ -9134,6 +9144,17 @@ async function attachAppPastedFiles(fileList) {
     const rows = (r && r.results || []);
     rows.forEach(function (x) {
       if (!x || !x.ok) return;
+      // ★ 附件文本随消息送给 Super Agent（否则模型看不到文件内容）
+      if (x.excerpt) {
+        window.__saAttachments = window.__saAttachments.filter(function (a) {
+          return a.name !== x.name;
+        });
+        window.__saAttachments.push({ name: x.name, text: String(x.excerpt) });
+        if (window.__saAttachments.length > 8) window.__saAttachments.shift();
+        try {
+          window.__saToast('已附加：' + x.name + '（' + x.chars + ' 字，随消息发送）', 'ok');
+        } catch (_) {}
+      }
       const src = payload.find(p => p.name === x.name) || {};
       dshPasteFiles.push({
         name: x.name, path: 'dgtf_app/anchors/' + (x.saved_as || x.name),
