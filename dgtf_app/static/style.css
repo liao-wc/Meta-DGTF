@@ -2935,6 +2935,15 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
 #runlog-body .sa-main-meta{font-size:11px;color:#9ca3af;margin-top:6px;text-align:left}
 #runlog-body .sa-reply-time{font-size:10px;color:#9ca3af;margin-top:6px;text-align:right}
 /* 本地过程区（Super Agent 本次 run.timeline）：紧凑左对齐，独立可读 */
+/* Super Agent 图片待发送区（Vision）：缩略图横排，可单张移除 */
+.sa-img-strip{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px}
+.sa-img-chip{position:relative;display:inline-flex;border-radius:8px;overflow:hidden;
+  border:1px solid rgba(0,0,0,.14);background:#f3f4f6;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.sa-img-chip img{width:64px;height:64px;object-fit:cover;display:block}
+.sa-img-x{position:absolute;top:-1px;right:-1px;width:17px;height:17px;padding:0;
+  border:0;border-radius:0 7px 0 7px;background:rgba(17,24,39,.72);color:#fff;
+  font-size:12px;line-height:17px;cursor:pointer}
+.sa-img-x:hover{background:#dc2626}
 #runlog-body .sa-local-process{margin-top:10px;padding:8px 10px;background:#f8fafc;
   border:1px solid #e5e7eb;border-radius:8px;text-align:left;color:#374151}
 #runlog-body .sa-local-process .rl-summary{font-size:12px;line-height:1.6;

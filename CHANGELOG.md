@@ -1,3 +1,11 @@
+【App 2.11.294（2026-11-17，FEAT · 回形针图片接官方 Vision，按类型动态调度）】· 引擎 V2.4.1
+【问题】回形针原来把图片也送进 RAG 库（只存不"看"），模型根本看不到图。
+【前端分流】attachAppPastedFiles 按 MIME 分流：图片 → Vision 待发送队列（canvas 压缩到 1568px/边、缩略图可单张移除）；文档 → 原 RAG 入库。run 时带 images 且 needs_tools=false（看图属对话），发送后清空防重发。
+【调度硬约束】plan() 带图时只保留声明 vision 的后端，其余显式排除并留痕（防降级到纯文本后端"看不见图却给答案"= 假成功）。remote 声明 vision 能力。
+【后端视觉】RemoteBackend.run 最前面加多模态分支：支持 base64/path/url 三种输入，临时文件用后即删；emit vision 工具事件；走 deepseek-flash + 思考 high。
+【实测】APP 端到端带图：「这张截图界面顶部显示什么状态」→ 3.0s 准确列出 Super Agent 已完成 / active 194/194 / 技能 23/50 / 执行器 1 / 待办 0 / v2.11.292 / 守护 OK；链只有 remote（视觉路由生效）。
+【判据】新增 scripts/test_sa_vision_pipeline.py（前端分流/发送/视觉路由/后端能力共 6 项），变异体自检（摘掉视觉约束必红）；接入 final_acceptance。
+【验证】后端 23/23、六套 SA 判据 PASS、门禁 32/0；浏览器回归（纯文本发送链路未受影响）。
 【App 2.11.293（2026-11-17，FEAT · 官方能力审计：思考模式 + Vision + 模型名合规）】· 引擎 V2.4.1
 【审计】逐项核对 DeepSeek 官方 18 项能力，产出 docs/super_agent_capability_audit.md：7 项已用、3 项可选未充分利用、8 项未接（逐项列原因与成本）。
 【模型名】deepseek-chat（旧别名，服务端已路由到 flash）→ 官方推荐名 deepseek-flash（对话 + 执行器两处）。

@@ -6010,6 +6010,16 @@ async function startUnifiedSaHome(question) {
     const _saBackendEl = document.getElementById("sa-dispatch-backend");
     const _saBackend = _saBackendEl ? String(_saBackendEl.value || "").trim() : "";
     const _saBody = {task: task, mode: "auto", async: true, dispatch: true};
+    /* ★ 带图 → 后端走官方 Vision（deepseek-flash），并把任务类型标成多模态 */
+    var _saImgs = (window.__saPendingImages || []).map(function (x) {
+      return {name: x.name, b64: x.b64};
+    });
+    if (_saImgs.length) {
+      _saBody.images = _saImgs;
+      _saBody.needs_tools = false;   // 看图属对话，不触发工具链
+      window.__saPendingImages = [];  // 已随消息送出，清空防重复发送
+      try { saRenderImageStrip(); } catch (_) {}
+    }
     if (_saBackend) _saBody.backend = _saBackend;
     const r = await api("/api/super_agent/unified/run", {
       method: "POST", headers: {"Content-Type": "application/json"},
@@ -8754,15 +8764,98 @@ function superAgentTaskWithAttachments(task) {
   return task + '\n\n【App 附件】\n' + paths;
 }
 
+/* ══ Super Agent 图片（官方 Vision）══════════════════════════════════
+   回形针选中的图片不再走 RAG 入库（那条路只把图当"资料"存起来，
+   模型看不到图）。改为：压缩 → 待发送队列 → run 时以 base64 送 deepseek-flash
+   的 vision 能力，模型真正"看图回答"。
+   压缩上限 1568px/边：官方按 1300×1300 折算 token（每图≤1024 token），
+   超过这个尺寸只是白花带宽。 */
+window.__saPendingImages = window.__saPendingImages || [];
+
+function saCompressImage(file, maxSide) {
+  const LIMIT = maxSide || 1568;
+  return new Promise(function (resolve) {
+    try {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = function () {
+        try {
+          let w = img.naturalWidth, h = img.naturalHeight;
+          const s = Math.min(1, LIMIT / Math.max(w, h));
+          w = Math.max(1, Math.round(w * s));
+          h = Math.max(1, Math.round(h * s));
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = cv.toDataURL('image/jpeg', 0.86);
+          URL.revokeObjectURL(url);
+          resolve({ name: file.name || ('image_' + Date.now() + '.jpg'),
+                    b64: dataUrl.split(',')[1] || '', w: w, h: h,
+                    kb: Math.round((dataUrl.length * 0.75) / 1024) });
+        } catch (e) { URL.revokeObjectURL(url); resolve(null); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); resolve(null); };
+      img.src = url;
+    } catch (e) { resolve(null); }
+  });
+}
+
+function saRenderImageStrip() {
+  const box = $('#sa-img-strip');
+  if (!box) return;
+  const arr = window.__saPendingImages || [];
+  if (!arr.length) { box.innerHTML = ''; box.style.display = 'none'; return; }
+  box.style.display = 'flex';
+  box.innerHTML = arr.map(function (x, i) {
+    return '<span class="sa-img-chip" data-i="' + i + '" title="' +
+      esc(x.name + ' · ' + x.w + '×' + x.h + ' · ' + x.kb + 'KB') + '">' +
+      '<img alt="" src="data:image/jpeg;base64,' + x.b64 + '">' +
+      '<button class="sa-img-x" data-x="' + i + '" aria-label="移除">×</button></span>';
+  }).join('');
+}
+
+/* 缩略图移除：事件委托（strip 内容会重绘，不能绑在按钮上） */
+document.addEventListener('click', function (e) {
+  const x = e.target.closest && e.target.closest('.sa-img-x');
+  if (!x) return;
+  e.preventDefault(); e.stopPropagation();
+  const i = Number(x.getAttribute('data-x'));
+  const arr = window.__saPendingImages || [];
+  if (i >= 0 && i < arr.length) {
+    arr.splice(i, 1);
+    saRenderImageStrip();
+  }
+}, true);
+
+async function saStageImages(files) {
+  const arr = window.__saPendingImages;
+  for (const f of files) {
+    if (arr.length >= 8) break;                    // 单次最多 8 张，防 payload 过大
+    if (!/^image\//.test(String(f.type || ''))) continue;
+    const got = await saCompressImage(f, 1568);
+    if (got && got.b64) arr.push(got);
+  }
+  saRenderImageStrip();
+  try {
+    if (window.__saToast) window.__saToast('已加入 ' + arr.length + ' 张图（发送时一并理解）');
+  } catch (_) {}
+}
+
 async function attachAppPastedFiles(fileList) {
   const list = [...fileList].slice(0, LIB_MAX_FILES);
   if (!list.length) return;
+  /* ★ 分流：图片交给 Vision 待发送队列（模型真看图），其余照旧进 RAG 库。
+     混合选择时两路并行，互不影响。 */
+  const imgs = list.filter(f => /^image\//.test(String(f.type || '')));
+  const docs = list.filter(f => !/^image\//.test(String(f.type || '')));
+  if (imgs.length) { await saStageImages(imgs); }
+  if (!docs.length) return;
   const payload = [];
-  for (const f of list) {
+  for (const f of docs) {
     try {
       const b64 = await fileToB64(f);
       payload.push({ name: f.name || 'pasted_file', size: f.size || 0, b64: b64,
-                     mime: f.type || '', isImage: !!(f.type && f.type.indexOf('image/') === 0) });
+                     mime: f.type || '' });
     } catch (_) {}
   }
   if (!payload.length) return;

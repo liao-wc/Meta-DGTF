@@ -287,7 +287,7 @@ class RemoteBackend(BackendPort):
     """远端 OpenAI 兼容 API，按 token 计费。"""
     name = "remote"
     kind = KIND_HYBRID
-    capabilities = ("chat", "tools", "paid")
+    capabilities = ("chat", "tools", "paid", "vision")
     cost = COST_PAID
     quality = 4
 
@@ -299,6 +299,72 @@ class RemoteBackend(BackendPort):
     def run(self, task, ctx=None, emit=None):
         c = dict(ctx or {})
         from .backend_dispatch import needs_tools as _needs_tools
+        # ★★ 多模态优先：带图就必须看图作答，不能再走纯文本分支。
+        #   images 支持 [{name,b64} | path | url]，由前端/调用方提供。
+        _imgs = c.get("images") or []
+        if isinstance(_imgs, list) and _imgs:
+            from .llm import OpenAICompatibleClient
+            try:
+                llm = OpenAICompatibleClient(
+                    base_url="https://api.deepseek.com/v1",
+                    model="deepseek-flash",
+                    api_key_env="Super_Agent_API_KEY", timeout=120.0)
+                import base64 as _b64
+                import mimetypes as _mt
+                import tempfile as _tf
+                paths, urls, tmp_files = [], [], []
+                for it in _imgs[:12]:          # 官方单请求最多 600 图，这里限 12 防爆
+                    if isinstance(it, dict):
+                        b64 = str(it.get("b64") or "").strip()
+                        if b64:
+                            if b64.startswith("data:"):
+                                b64 = b64.split(",", 1)[-1]
+                            name = str(it.get("name") or "image.jpg")
+                            mime = (_mt.guess_type(name)[0] or "image/jpeg")
+                            ext = "." + (mime.split("/")[-1] if "/" in mime else "jpg")
+                            try:
+                                raw = _b64.b64decode(b64)
+                                fd, pth = _tf.mkstemp(suffix=ext)
+                                with __import__("os").fdopen(fd, "wb") as fh:
+                                    fh.write(raw)
+                                paths.append(pth)
+                                tmp_files.append(pth)
+                            except Exception:
+                                continue
+                        elif it.get("path"):
+                            paths.append(str(it["path"]))
+                        elif it.get("url"):
+                            urls.append(str(it["url"]))
+                    elif isinstance(it, str):
+                        if it.lower().startswith(("http://", "https://")):
+                            urls.append(it)
+                        else:
+                            paths.append(it)
+                if not paths and not urls:
+                    return BackendResult(False, note="图片解码失败（无可用图像）")
+                if emit:
+                    emit({"type": "tool_call", "phase": "vision", "tool": "vision",
+                          "args": {"images": len(paths) + len(urls)}})
+                _q = str(task or "").strip() or "请描述这张图片的内容。"
+                _ans = llm.vision(_q, image_paths=paths, image_urls=urls,
+                                  detail=str(c.get("image_detail") or "auto"),
+                                  thinking="enabled", reasoning_effort="high")
+                for pth in tmp_files:
+                    try:
+                        __import__("os").unlink(pth)
+                    except Exception:
+                        pass
+                if _ans:
+                    if emit:
+                        emit({"type": "tool_result", "phase": "vision",
+                              "tool": "vision", "ok": True,
+                              "result": "识别 %d 张图" % (len(paths) + len(urls))})
+                    return BackendResult(True, answer=_ans, progress=True,
+                                         note="remote 视觉（deepseek-flash · %d 图）"
+                                              % (len(paths) + len(urls)))
+                return BackendResult(False, note="视觉返回空")
+            except Exception as _exc:  # noqa: BLE001
+                return BackendResult(False, note="视觉失败：%s" % str(_exc)[:160])
         # ★ 纯对话：底层直调 DeepSeek API 返回文本（零浏览器、零截图、秒回）。
         #   不碰网页 DOM —— 那是 2.11.281 之前 deepseek_web 反复假超时的根源。
         if not _needs_tools(task, c):

@@ -181,6 +181,23 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
         return {"chain": ["dry"], "reasons": reasons, "chosen": "dry",
                 "unavailable": unavailable}
 
+    # ★ 多模态硬约束：带图时只有声明 vision 的后端能接。
+    #   否则降级到纯文本后端会「看不见图却照样给答案」= 假成功。
+    if c.get("images"):
+        vis = [b for b in usable if "vision" in (getattr(b, "capabilities", ()) or ())]
+        _drop = [b.name for b in usable if b not in vis]
+        if _drop:
+            reasons.append("带图：已排除不支持视觉的后端 " + ",".join(_drop))
+        if not vis:
+            return {"chain": [], "reasons": reasons + ["没有支持视觉的可用后端"],
+                    "chosen": "", "unavailable": unavailable}
+        primary = sorted(vis, key=lambda b: (-int(getattr(b, "quality", 0) or 0),
+                                             _cost(b), b.name))
+        chain = [b.name for b in primary]
+        reasons.append("视觉链：" + ",".join(chain))
+        return {"chain": chain, "reasons": reasons,
+                "chosen": chain[0] if chain else "", "unavailable": unavailable}
+
     want_tools = needs_tools(task, c)
     reasons.append("任务类型：" + ("工具/任务" if want_tools else "对话"))
     primary_kinds = (KIND_TOOLS, KIND_HYBRID) if want_tools else (KIND_CHAT, KIND_HYBRID)

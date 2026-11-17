@@ -131,6 +131,8 @@ STEPS = [
     ("sa_full_power", ["scripts/test_sa_full_power.py"], POLICY_STRICT),
     # [2.11.293] 官方能力合规：模型名 deepseek-flash + 思考模式 + Vision
     ("sa_official_capability", ["scripts/test_sa_official_capability.py"], POLICY_STRICT),
+    # [2.11.294] 图片上传→Vision 全链路：前端分流 + 视觉路由 + 后端 vision
+    ("sa_vision_pipeline", ["scripts/test_sa_vision_pipeline.py"], POLICY_STRICT),
 ]
 
 #: --with-service 时追加：服务在线性检查（服务不可达 ⇒ FAIL）
