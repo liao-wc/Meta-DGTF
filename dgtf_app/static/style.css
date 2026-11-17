@@ -3254,3 +3254,38 @@ button.agent-tool:hover{background:rgba(0,0,0,.09)}
 /* 未关联标记：中性偏警示，不喧宾夺主 */
 .chip-warn{color:#8A6414 !important;background:rgba(210,153,34,.16) !important;
   border-color:rgba(210,153,34,.36) !important}
+
+/* ═════════════════════════════════════════════════════════════════════
+   ★★ 2026-11-17 用户第三次反馈「会话视图边框还在」。
+   已知 `.runlog{border:0}` 与末尾兜底都在，但仍能看到一圈蓝框 ——
+   最可能是 **Chrome 默认 focus ring**（`outline: -webkit-focus-ring-color auto`），
+   它对 `:focus` / `:focus-visible` / `:focus-within` 三态都可能出现，
+   且颜色随系统强调色（本机为靛蓝，与主题色接近，极易误认成"视图边框"）。
+   这里把能想到的四种入口全部按死，并且**连父级 main.stage 一起清**。
+   ═════════════════════════════════════════════════════════════════════ */
+main.stage:focus,main.stage:focus-visible,main.stage:focus-within,
+#runlog:focus,#runlog:focus-visible,#runlog:focus-within,#runlog:active,
+#runlog .runlog-body:focus,#runlog .runlog-body:focus-visible,
+#runlog[tabindex]:focus,#runlog[tabindex]:focus-visible{
+  outline:0 !important;outline-offset:0 !important;
+  border:0 !important;box-shadow:none !important;
+}
+/* 全站禁用焦点环（仅对大容器；按钮等小控件保留键盘可见性） */
+main.stage,main.stage>*:not(.composer):not(button):not(input):not(textarea){
+  outline:0 !important;
+}
+
+/* ── 头部布局：把次要元信息收起，只留「状态 + 标题 + 治理」──
+   原来 9 个信息点挤一行，标题和「载入历史会话」都被顶住。
+   #rl-meta 里是 GitHub/飞书/经验/质量 等配置类信息，日常不需要常驻；
+   收进 tooltip，鼠标悬停可看完整。 */
+.rl-head-c{gap:12px}
+.rl-head-c #rl-question{font-size:13.5px;font-weight:600;letter-spacing:.01em}
+#rl-meta{display:none !important}
+.rl-head-c #rl-governance{font-size:10.5px;opacity:.85}
+.rl-head-r{margin-left:auto;flex:0 0 auto}
+
+/* ★★ 真正要收的是这个：`#sa-ext-status` 由 loadSaExtStatus() **动态创建**，
+   插在 #rl-governance 之后，内容是「GitHub 未配置 · 飞书 未配置 · 经验 500 条 · 质量 0.821」。
+   之前一直隐藏 #rl-meta —— 那个元素本来就是空的，所以"改了没效果"。 */
+#sa-ext-status{display:none !important}
