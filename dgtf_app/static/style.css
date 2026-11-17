@@ -817,7 +817,8 @@ kbd{font-family:var(--f-mono);font-size:10.5px;line-height:1;color:var(--t2);
 
 /* yaml 配置面板（按组折叠，展开后可滚） */
 .advanced{max-height:48vh;overflow:auto}
-.cfg-group{border-top:1px solid var(--hair);margin-top:10px;padding-top:8px}
+/* ★ 配置分组不再画分隔线（用户「视图不要边框」同源），用留白分组 */
+.cfg-group{border-top:0;margin-top:12px;padding-top:6px}
 .cfg-group summary{cursor:pointer;color:var(--t3);font-size:12px;list-style:none;
   display:flex;align-items:center;gap:7px}
 .cfg-group summary::-webkit-details-marker{display:none}
@@ -2232,14 +2233,15 @@ body.sa-mode #pill-dgtf-agent{outline:1px solid rgba(94,106,210,.55)}
 body.sa-config-open #sheet { background: rgba(8,9,10,.70) !important; }
 #view-agent-config { background: transparent; }
 #view-agent-config .scroll { padding: 16px 18px 24px; }
-.sa-config { display:flex; flex-direction:column; gap:12px; }
+.sa-config { display:flex; flex-direction:column; gap:10px; }
 .sa-console-flat{background:transparent;border:0;border-radius:0;padding:0;margin:0}
 .sa-console-flat.running{border:0;box-shadow:none;background:transparent}
 .sa-config .sa-sec{margin:0}
-.sa-sec { background:var(--s1); border:1px solid var(--hair); border-radius:12px; padding:12px 14px; }
+/* ★ 配置页：与全局一致，不画描边（原来 1px 灰边），改淡底+留白分层 */
+.sa-sec { background:rgba(0,0,0,.022); border:0; border-radius:12px; padding:13px 15px; }
 .sa-sec-h { color:var(--t2); font-size:12px; font-weight:600; letter-spacing:.04em; margin-bottom:10px; }
-.sa-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px 12px; }
-.sa-field { display:flex; flex-direction:column; gap:5px; color:var(--t2); font-size:12px; min-width:0; }
+.sa-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:9px 14px; }
+.sa-field { display:flex; flex-direction:column; gap:4px; color:var(--t2); font-size:12px; min-width:0; }
 .sa-field .pill { width:100%; min-width:0; height:34px; }
 .sa-field textarea.pill { height:auto; min-height:90px; resize:vertical; }
 .sa-span2 { grid-column:span 2; }

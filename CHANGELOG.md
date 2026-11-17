@@ -1,3 +1,7 @@
+【App 2.11.309（2026-11-17，UI · 配置页去边框 + 布局参数收紧）】· 引擎 V2.4.1
+【配置页】① `.sa-sec` 去 1px 描边，改淡底 `rgba(0,0,0,.022)` + 圆角，padding 13/15；② `.sa-grid` 列宽 `minmax(220px,1fr)` → `200px`、gap `10px 12px` → `9px 14px`（信息密度更高、换列更少）；③ `.cfg-group` 去掉顶部分隔线，改留白 `margin-top:12px/padding-top:6px`；④ `.sa-field` gap 5→4；⑤ `.sa-config` 容器 gap 12→10。
+【本轮统一风格】视图/气泡/历史对话库/抽屉/配置页一律不画描边，层次靠底色明度与留白；**输入框蓝框保留**（模式与焦点指示）。
+【验证】门禁 32/0。
 【App 2.11.308（2026-11-17，UI · 澄清：输入框蓝框保留，只去掉「视图」边框）】· 引擎 V2.4.1
 【修正上一版做过头】2.11.307 把输入区 `.composer` 的描边一并拔了，但用户要的是**视图**去边框、**输入框蓝框保留**。本版恢复三处：① `body.sa-mode .composer{border-color:rgba(94,106,210,.45)}`（模式标识）；② `.composer:focus-within` 的靛蓝描边 + `0 0 0 3px rgba(94,106,210,.12)` 光晕；③ 末尾兜底规则里移除 `.composer`，只清它的焦点环、不动描边。
 【保留的去边框】视图 `.runlog`/`#runlog`/`main.stage` 仍 `border:0/outline:0`；气泡 `.sa-main-reply`、用户气泡 `.sa-bubble` 仍 `border:0;box-shadow:none`。
