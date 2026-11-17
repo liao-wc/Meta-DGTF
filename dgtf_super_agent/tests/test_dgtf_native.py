@@ -10,6 +10,7 @@ from dgtf_super_agent.src.dgtf_native.executor import (
     LLMLayerExecutor, ReferenceExecutor)
 from dgtf_super_agent.src.dgtf_v2_port.memory import MemoryLake
 from dgtf_super_agent.src.dgtf_v2_port.orchestrator import Orchestrator
+from dgtf_super_agent.src.dgtf_native import quality as native_quality
 from dgtf_super_agent.src.dgtf_v2_port.contracts import (
     LayerResult, LayerState)
 
@@ -56,6 +57,10 @@ class SlowExecutor(ReferenceExecutor):
         import time
         time.sleep(0.05)
         return super().execute(entry, context)
+
+
+class CostExecutor(ReferenceExecutor):
+    cost_cny = 0.02
 
 
 class BadLayerExecutor:
@@ -144,6 +149,28 @@ class TestDGTFNative(unittest.TestCase):
         need = ("decision", "actions", "not_do", "residual_risks", "provenance")
         self.assertTrue(all((native.get("closure") or {}).get(k) for k in need))
         self.assertTrue(all((ref.get("closure") or {}).get(k) for k in need))
+
+    def test_cost_budget_blocks(self):
+        out = self._run("请分析该方案并给出最终决策",
+                        executor=CostExecutor(), max_cost_cny=0.01)
+        self.assertEqual(out.get("status"), "blocked")
+        self.assertIn("cost_budget", out.get("error") or "")
+
+    def test_quality_calibration(self):
+        good = {"answer": "这是一个足够完整的答案，包含结论、条件与风险说明。" * 8,
+                "closure": {"decision": "d", "actions": [1], "not_do": [1],
+                            "residual_risks": [1], "provenance": ["p"]},
+                "results": {k: {"artifacts": {"citations": ["c"]}}
+                            for k in ("0", "1", "both", "all")},
+                "frames": {"root_done": True}, "status": "done"}
+        bad = {"answer": "我先读取文件，然后执行", "closure": {},
+               "results": {}, "frames": {"root_done": False},
+               "status": "blocked"}
+        g = native_quality.score_native(good)
+        b = native_quality.score_native(bad)
+        self.assertGreater(g["score"], b["score"])
+        self.assertGreaterEqual(g["score"], 85)
+        self.assertLess(b["score"], 50)
 
     def test_quality_rubric_attached(self):
         out = self._run("请分析该方案的优势与风险，并给出最终决策",

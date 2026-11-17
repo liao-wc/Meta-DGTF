@@ -164,6 +164,22 @@ class LLMLayerExecutor:
     def __init__(self, llm=None, retries: int = 1):
         self.llm = llm
         self.retries = max(0, int(retries))
+        self.cost_cny = 0.0
+
+    def _record_cost(self, llm) -> None:
+        try:
+            usage = dict(getattr(llm, "last_usage", {}) or {})
+            from ..cost_dashboard import _row_cost
+            row = {
+                "cache_hit_tokens": int(usage.get("prompt_cache_hit_tokens") or 0),
+                "cache_miss_tokens": int(usage.get("prompt_cache_miss_tokens") or 0),
+                "completion_tokens": int(usage.get("completion_tokens") or 0),
+                "model": str(getattr(llm, "model", "") or ""),
+                "ts": __import__("time").time(),
+            }
+            self.cost_cny += float(_row_cost(row) or 0.0)
+        except Exception:
+            pass
 
     def _client(self, context):
         return self.llm or _llm_from_ctx(context)
@@ -194,6 +210,7 @@ class LLMLayerExecutor:
                                                 + last_err + "\n请修正并只输出 JSON。")
             try:
                 text = llm.complete(LAYER_PROMPTS[entry], prompt, json_mode=True)
+                self._record_cost(llm)
                 total_tokens += max(0, int(getattr(llm, "total_tokens", 0) or 0) - before)
                 art = _normalize_artifacts(entry, _extract_json(text))
                 state = _state_from_artifacts(entry, art,

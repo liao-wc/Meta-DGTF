@@ -32,6 +32,7 @@ class DGTFNativeRuntime:
                  max_tokens: int = 20000, max_calls: int = 12,
                  max_rounds: int = 12, max_steps: int = 12,
                  max_wall_s: float = 180.0,
+                 max_cost_cny: float = 1.0,
                  run_id: str = "", control: str = "layer_scheduler"):
         self.question = str(question or "")
         self.route = [str(x) for x in (route or ENTRY_ORDER)]
@@ -46,6 +47,8 @@ class DGTFNativeRuntime:
                              max_rounds=int(max_rounds))
         self.max_steps = max(1, int(max_steps))
         self.max_wall_s = max(0.0, float(max_wall_s or 0))
+        self.max_cost_cny = max(0.0, float(max_cost_cny or 0))
+        self.cost_cny = 0.0
         self.run_id = str(run_id or ("native-" + str(int(time.time()))))
         self.results: dict[str, LayerResult] = {}
         self.history: list[LayerResult] = []
@@ -153,6 +156,10 @@ class DGTFNativeRuntime:
                 self.status = "blocked"
                 self.error = "wall_budget_exhausted"
                 break
+            if self.max_cost_cny and self.cost_cny >= self.max_cost_cny:
+                self.status = "blocked"
+                self.error = "cost_budget_exhausted"
+                break
             if not self.budget.can(1, 1, 1):
                 self.status = "blocked"
                 self.error = "budget_exhausted"
@@ -173,6 +180,12 @@ class DGTFNativeRuntime:
                 self.error = "budget_insufficient"
                 break
             self.budget.spend(result.calls, result.tokens, 1)
+            self.cost_cny = max(self.cost_cny,
+                                float(getattr(self.executor, "cost_cny", 0.0) or 0.0))
+            if self.max_cost_cny and self.cost_cny >= self.max_cost_cny:
+                self.status = "blocked"
+                self.error = "cost_budget_exhausted"
+                break
             self.results[entry] = result
             self.history.append(result)
             view = _view_from_result(entry, result)
@@ -260,6 +273,8 @@ class DGTFNativeRuntime:
             "views": dict(self.views),
             "budget": self.budget.to_dict(),
             "max_wall_s": self.max_wall_s,
+            "max_cost_cny": self.max_cost_cny,
+            "cost_cny": round(self.cost_cny, 6),
             "memory": self.memory.stats(),
             "memory_recall": list(self.recall),
             "layer_scheduler": self.ls.snapshot(),
@@ -294,6 +309,7 @@ def run_native(question: str, ctx: dict = None, *, executor=None,
         max_rounds=int(c.get("max_rounds") or 12),
         max_steps=int(c.get("max_steps") or 12),
         max_wall_s=float(c.get("max_wall_s") or c.get("native_max_wall_s") or 180.0),
+        max_cost_cny=float(c.get("max_cost_cny") or c.get("native_max_cost_cny") or __import__("os").getenv("DGTF_SA_NATIVE_MAX_COST_CNY", "1.0") or 1.0),
         run_id=str(c.get("run_id") or ""),
         control=str(c.get("control") or c.get("native_control")
                      or "layer_scheduler"))

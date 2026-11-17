@@ -1,0 +1,71 @@
+{
+ "schema": "meta_dgtf.native.quality_calibration.v1",
+ "rows": {
+  "good_native": {
+   "schema": "meta_dgtf.native.quality.v1",
+   "score": 95,
+   "grade": "A",
+   "checks": {
+    "answer_present": true,
+    "answer_chars_80": true,
+    "closure_complete": true,
+    "layers_present": true,
+    "contract_artifacts": 4,
+    "evidence_n": 1,
+    "not_process": true,
+    "frames_root_done": true,
+    "no_contract_error": true
+   },
+   "note": "确定性评分：只评出现/完整/契约/证据/诚实，不是真值"
+  },
+  "process_text": {
+   "schema": "meta_dgtf.native.quality.v1",
+   "score": 15,
+   "grade": "D",
+   "checks": {
+    "answer_present": true,
+    "answer_chars_80": false,
+    "closure_complete": false,
+    "layers_present": false,
+    "contract_artifacts": 0,
+    "evidence_n": 0,
+    "not_process": false,
+    "frames_root_done": false,
+    "no_contract_error": false
+   },
+   "note": "确定性评分：只评出现/完整/契约/证据/诚实，不是真值"
+  },
+  "empty": {
+   "schema": "meta_dgtf.native.quality.v1",
+   "score": 0,
+   "grade": "D",
+   "checks": {
+    "answer_present": false,
+    "answer_chars_80": false,
+    "closure_complete": false,
+    "layers_present": false,
+    "contract_artifacts": 0,
+    "evidence_n": 0,
+    "not_process": false,
+    "frames_root_done": false,
+    "no_contract_error": false
+   },
+   "note": "确定性评分：只评出现/完整/契约/证据/诚实，不是真值"
+  },
+  "production_pack": {
+   "schema": "meta_dgtf.native.quality.pack.v1",
+   "score": 32,
+   "grade": "D",
+   "checks": {
+    "answer_present": true,
+    "answer_chars_80": false,
+    "answer_ready": false,
+    "closure_complete": false,
+    "layers_executed": 3,
+    "evidence_n": 0,
+    "answer_quality": "unverified"
+   },
+   "note": "生产包确定性评分；answer_ready/closure/evidence 口径与 native 不同"
+  }
+ }
+}
