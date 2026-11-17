@@ -1,3 +1,9 @@
+【App 2.11.302（2026-11-17，FIX · 查看/收起执行过程没反应：重复 id）】· 引擎 V2.4.1
+【缺陷】点「查看执行过程」，按钮文字会在「查看/收起」间切换，但**面板始终不出现**。
+【根因】`_procId` 被用在**两个不同元素**上：lane 里的 `<div class="sa-dsh-process" id=_procId>` 与 final 里的 `<div class="sa-local-process" id=_procId>`。`getElementById` 只返回**第一个**（空壳），切换的是空壳，真正装着 timeline 的 `.sa-local-process` 一直 `display:none`。
+【修法】final 里的过程区改用 `_procId + "-local"`，点击也取 `-local`，并在代码里写明原因防止再犯。
+【实测】展开后正确显示：`✓ dispatch_plan · 调度链: remote → workbuddy_chat → …（任务类型: 对话；预算模式: balanced（半价时段）…降级候选…）`、`✓ dispatch_attempt · 尝试 remote ✓: remote 对话（deepseek-flash · 思考关 · 上下文 12 条）`。
+【验证】后端 23/23、十套 SA 判据 PASS、门禁 32/0。
 【App 2.11.301（2026-11-17，FIX · 附件随消息发送：模型真能看到文件内容）】· 引擎 V2.4.1
 【缺陷】上传文件后文档被 push 进 `dshPasteFiles`（DSH 专用队列），**Super Agent 发送时完全不带它** ⇒ 用户传了 .lrc 问"这是什么"，模型只能答"我看不到你屏幕或上下文里的具体对象"。
 【修法三层】① `library.import_files` 的结果增加 `excerpt`（解析文本前 6000 字）——原来只有 `chars` 字数、拿不到内容；② 前端新增 `window.__saAttachments`，导入成功即收集（同名去重、上限 8 个），并 toast 提示「已附加：xx（N 字，随消息发送）」；③ 发送时带 `attachments`，后端拼到任务最前面（单个 ≤6000 字、总 ≤24000 字截断保护），**所有后端**（remote/local/dsh）都能看到。

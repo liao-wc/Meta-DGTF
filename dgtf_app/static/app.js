@@ -5977,14 +5977,16 @@ async function startUnifiedSaHome(question) {
       }).join("") : "";
       finalEl.innerHTML = '<div class="sa-main-reply"><div class="sa-main-body">'
         + esc(String(run.final)) + "</div>"
-        + (_procInner ? ('<div class="sa-local-process" id="' + _procId
+        + (_procInner ? ('<div class="sa-local-process" id="' + _procId + '-local'
             + '" style="display:none">' + _procInner + "</div>") : "")
         + '<div class="sa-main-actions">'
         + (_procInner ? '<button class="pill sa-toggle-process">查看执行过程</button>' : "")
         + "</div></div>";
       const _pb = finalEl.querySelector(".sa-toggle-process");
       if (_pb) _pb.onclick = function () {
-        const _p = document.getElementById(_procId);
+        // ★ 必须用 -local 后缀：_procId 已被 lane 里的 .sa-dsh-process 占用，
+        //   getElementById 只会返回第一个（空壳），导致点了没反应。
+        const _p = document.getElementById(_procId + '-local');
         if (!_p) return;
         const _show = _p.style.display === "none";
         _p.style.display = _show ? "" : "none";
