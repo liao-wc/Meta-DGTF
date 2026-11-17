@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.312-release">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.312-release">
-<link rel="stylesheet" href="/static/style.css?v=2.11.312-release">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.313-release">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.313-release">
+<link rel="stylesheet" href="/static/style.css?v=2.11.313-release">
 </head>
 <body class="stage-empty">
-<script src="/static/theme-boot.js?v=2.11.312-release"></script>
+<script src="/static/theme-boot.js?v=2.11.313-release"></script>
 <div id="app-live-status" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:0 0 999px 999px;padding:4px 12px;pointer-events:auto;cursor:pointer;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -851,23 +851,19 @@
           <div id="dgtf-agent-learning-list" style="max-height:130px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
         </section>
         <section class="sa-sec">
-          <div class="sa-sec-h">DSH 接管（Super Agent 入口）</div>
-          <div class="sa-row" style="gap:6px">
+          <div class="sa-sec-h" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">DSH
+            <button id="dgtf-agent-dsh-current-btn" class="ghost" style="font-size:10px;padding:1px 6px">载入当前对话</button>
+            <button id="dgtf-agent-dsh-iso-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新隔离会话</button>
+          </div>
+          <div class="sa-row" style="gap:6px;margin-top:4px">
             <input id="dgtf-agent-dsh-takeover-task" class="pill" style="flex:1 1 220px" placeholder="任务先交给 Super Agent，由它决定是否调用 DSH">
-            <button id="dgtf-agent-dsh-takeover-run" class="ghost">接管执行</button>
+            <button id="dgtf-agent-dsh-takeover-run" class="ghost" style="font-size:10px;padding:1px 6px">接管执行</button>
           </div>
           <label style="display:block;font-size:11px;color:var(--t2);margin-top:6px">
             <input type="checkbox" id="dgtf-agent-dsh-takeover-toggle"> 启用接管：DSH 本对话入口任务先交给 Super Agent
           </label>
-          <button id="dgtf-agent-dsh-current-btn" class="ghost" style="margin-top:6px">载入当前 DSH 对话（实时）</button>
           <div id="dgtf-agent-dsh-takeover-out" style="font-size:11px;color:var(--t2);margin-top:6px;white-space:pre-wrap"></div>
-        </section>
-        <section class="sa-sec">
-          <div class="sa-sec-h">DSH 隔离会话</div>
-          <div class="sa-row" style="gap:6px">
-            <button id="dgtf-agent-dsh-iso-refresh" class="ghost">刷新隔离会话</button>
-          </div>
-          <div id="dgtf-agent-dsh-iso-list" style="max-height:150px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
+          <div id="dgtf-agent-dsh-iso-list" style="max-height:140px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
         </section>
         <section class="sa-sec">
           <div class="sa-sec-h">DGTF 引擎</div>
@@ -882,22 +878,17 @@
           <div id="dgtf-agent-dgtf-jobs" style="font-size:11px;color:var(--t3);margin-top:4px"></div>
         </section>
         <section class="sa-sec">
-          <div class="sa-sec-h">自主调度</div>
-          <div class="sa-row" style="gap:6px">
-            <button id="dgtf-agent-autonomy-refresh" class="ghost">刷新最近决策</button>
-          </div>
-          <div id="dgtf-agent-autonomy-list" style="max-height:140px;overflow:auto;font-size:11.5px;color:var(--t2);margin-top:6px"></div>
-        </section>
-        <section class="sa-sec">
-          <div class="sa-sec-h">任务与队列 <span class="muted" style="font-size:10px">只读</span>
+          <div class="sa-sec-h" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">任务与调度 <span class="muted" style="font-size:10px">只读</span>
             <button id="dgtf-agent-mission-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新记录</button>
             <button id="dgtf-agent-queue-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新队列</button>
             <button id="dgtf-agent-queue-recover" class="ghost" style="font-size:10px;padding:1px 6px">恢复卡住</button>
+            <button id="dgtf-agent-autonomy-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新调度决策</button>
           </div>
           <div class="muted" style="font-size:10.5px;margin:0 0 6px">执行与入队入口都在 Agent 面板的「自主任务」；此处只读观测（可恢复卡住任务）。</div>
           <div id="dgtf-agent-workers-status" style="font-size:11px;color:var(--t3);margin-top:4px">任务执行器：检查中…</div>
           <div id="dgtf-agent-mission-list" style="max-height:150px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
           <div id="dgtf-agent-queue-list" class="sa-queue" style="max-height:150px;overflow:auto;font-size:12px;margin-top:6px"></div>
+          <div id="dgtf-agent-autonomy-list" style="max-height:130px;overflow:auto;font-size:11.5px;color:var(--t2);margin-top:6px"></div>
         </section>
       </div>
       </div>
@@ -1126,6 +1117,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.312-release"></script>
+<script src="/static/app.js?v=2.11.313-release"></script>
 </body>
 </html>
