@@ -1,16 +1,3 @@
-【App 2.11.363（2026-11-17，ARCH · SA 舰队按 DGTF 四层编队）】· 引擎 V2.4.1
-【用户意图澄清】不是「SA 调用引擎」，而是「让 SA 的舰队按 DGTF 完整架构跑」。DGTF 执行面有四层，本版把 12 个后端按**分工**编进四层。
-【编队（按成本档 + 能力定，不按 quality 排）】
-· **0 修行**（excavate，快速试错/多轮打磨）→ `deepseek_web` / `workbuddy_web` / `mission`（免费/本地，错了可重来，成本 0）
-· **1 研究**（research，深度单次）→ `remote` / `dsh`
-· **both 对撞**（cross-validation）→ `remote` × `dsh` **组合**（不是单个后端）
-· **all 元**（meta_closure，收敛结晶）→ `engine` / `workbuddy_tools`
-【★ 本的语义是分工，不是优劣】所以 `remote` 同时出现在「研究」和「对撞」两层 —— 它在研究层是「单路深挖」，在对撞层是「两路之一」。原先只看 quality 排序，看不出这层差别。
-【实现】新增 `DGTF_LAYERS` / `plan_by_layer()` / `describe_layers()`；`dispatch()` 的 `dispatch_plan` 事件里带 `layers` 与 `layer_desc`，`reasons` 追加四层说明。**不改变试跑顺序** —— 先让四层可见，再谈按层执行。
-【实测】`describe_layers()` 输出：
-`四层：0(修行)=deepseek_web,workbuddy_web,mission · 1(研究)=remote,dsh · both(对撞)=remote,dsh · all(元)=engine,workbuddy_tools`
-【★ 未做（需确认后再动）】① **按层执行**：现在链仍是 `remote → dsh → …` 一条龙，四层只是视图；真正按层跑要改 `dispatch()` 的试跑顺序。② **对撞层并行**：需要线程池同时跑两路再对比，属并发改造。③ 前端尚未展示四层。
-【验证】门禁 32/0。
 【App 2.11.362（2026-11-17，ARCH · SA 能触发引擎 + 产物可反查会话，两条线并行）】· 引擎 V2.4.1
 【三层同时成立（用户确认：三个问题可以同时存在）】
 ① **SA 会话 ↔ SA 产物**：靠旁路文件建立归属；

@@ -145,64 +145,6 @@ def _cost(b) -> int:
     return int(v) if v in COSTS else COST_PAID
 
 
-# ────────────────────── DGTF 四层编队 ──────────────────────
-# 用户要求「让 SA 舰队按 DGTF 完整架构跑」。DGTF 的执行面有四层：
-#   0 修行（excavate）：快速试错、多轮打磨 —— 要便宜、可反复
-#   1 研究（research）：深度检索、单次高质量 —— 要深、可接受贵
-#   both 对撞（collision）：两路并行、交叉验证 —— 要能同时跑两条
-#   all 元（meta_closure）：收敛结晶、权威结论 —— 要能做最终裁定
-#
-# 成员归属按「成本档 + 能力」定，不按 quality 排 —— 层的语义是**分工**，不是优劣：
-#   修行层放免费/本地（错了可以再来一次，成本为 0）
-#   研究层放能调用工具的深度后端（单次给足质量）
-#   对撞层是**组合**（remote × dsh 并行），不是单独某个后端
-#   元层放引擎（它自己就有四层推理）与工具池（能落地执行）
-DGTF_LAYERS = {
-    "0": ("修行", ("deepseek_web", "workbuddy_web", "mission")),
-    "1": ("研究", ("remote", "dsh")),
-    "both": ("对撞", ("remote", "dsh")),
-    "all": ("元", ("engine", "workbuddy_tools")),
-}
-
-LAYER_ORDER = ("0", "1", "both", "all")
-
-
-def plan_by_layer(task: str, ctx: dict, registry: BackendRegistry) -> dict:
-    """把可用后端按 DGTF 四层编队。返回 {layer: [name,...]}，空的层不进结果。
-
-    与 `plan()` 的分工：`plan()` 决定「先后试谁」，本函数决定「各自担什么角色」。
-    两者不冲突 —— 分层视图是叠加在现有链之上的**语义层**。
-    """
-    c = dict(ctx or {})
-    usable = set()
-    for b in registry.all():
-        try:
-            ok, _ = b.available(c)
-        except Exception:  # noqa: BLE001
-            ok = False
-        if ok:
-            usable.add(b.name)
-    out = {}
-    for layer, (_label, members) in DGTF_LAYERS.items():
-        picked = [m for m in members if m in usable]
-        if picked:
-            out[layer] = picked
-    return out
-
-
-def describe_layers(layers: dict) -> str:
-    """人类可读的分层说明（进 reasons，便于排查）。"""
-    if not layers:
-        return "四层：无可用成员"
-    parts = []
-    for layer in LAYER_ORDER:
-        names = layers.get(layer) or []
-        if names:
-            label = DGTF_LAYERS[layer][0]
-            parts.append("%s(%s)=%s" % (layer, label, ",".join(names)))
-    return "四层：" + " · ".join(parts)
-
-
 def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     """纯函数：算出尝试链。不执行、不探测网络、不写文件。
 
@@ -442,17 +384,8 @@ def dispatch(task: str, ctx: dict = None, registry: BackendRegistry = None,
     emit = emit or (lambda ev: None)
     reg = registry or BackendRegistry()
     p = plan(task, ctx or {}, reg)
-    # ★ 2026-11-17：DGTF 四层编队视图（叠加在既有链之上，不改变试跑顺序）。
-    #   用户要求「舰队按 DGTF 完整架构跑」—— 先让四层在每次调度里**可见**，
-    #   再谈按层执行；否则改了顺序却说不清为什么，等于制造新的黑箱。
-    try:
-        _layers = plan_by_layer(task, ctx or {}, reg)
-        _ldesc = describe_layers(_layers)
-    except Exception:  # noqa: BLE001
-        _layers, _ldesc = {}, "四层：计算失败"
     emit({"type": "dispatch_plan", "chain": p["chain"],
-          "layers": _layers, "layer_desc": _ldesc,
-          "reasons": p["reasons"] + [_ldesc], "unavailable": p["unavailable"]})
+          "reasons": p["reasons"], "unavailable": p["unavailable"]})
     if not p["chain"]:
         return {"ok": False, "answer": "", "backend": "",
                 "stop_reason": "no_backend", "plan": p, "attempts": []}
