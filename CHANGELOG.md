@@ -1,3 +1,13 @@
+【App 2.11.352（2026-11-17，UI · 产物库标题可读化）】· 引擎 V2.4.1
+【问题】产物库的标题是机器 ID：`run_20261117_095434_23496_55628e51_LAMOST等联合发现超大质量中子星系统.trace · json`。既占宽度，也看不出是什么东西；`meta` 那一行还把同一个 ID 再重复截断显示一次。
+【排查结论】① 时间**没问题**：`_agentTs()` 已包含 `mtime` 回退，`time` 字段虽为空但 `fmtTs(mtime)` 能正常显示；② 真正的毛病只有**标题**。
+【修法】新增 `_saOutTitle(x)`：剥掉 `run_<yyyymmdd>_<hhmmss>_<pid>_<hash>_` 与 `run_<yyyymmdd>_<hhmmss>_<pid>_` 两种前缀，`title/stamp/question/name` 依次回退。
+【实测】四种输入：
+· `run_20261117_095434_23496_55628e51_LAMOST等…trace · json` → `LAMOST等…trace · json`
+· `run_20261117_095434_23496_某文件.json` → `某文件.json`
+· `普通产物名.txt` → 原样
+【未做】没按 run 分组。同一 run 的多份产物在列表里仍是平铺（前 4 条名字相近）。分组需要「产物 → run」的可靠映射，而 products 记录里 `run_question` 恒为空，硬分组会分错。此项待数据补齐后再做。
+【验证】门禁 32/0。
 【App 2.11.351（2026-11-17，FIX · 统一调度链不往会话库落盘 —— 最新会话全部丢失）】· 引擎 V2.4.1
 【现象】用户报「会话库没落最新的历史会话」。实测 SQLite 最新记录停在 **01:30**，而当天 15:04 / 15:09 / 15:15 有过三轮真实对话，**库里一条都没有**。
 【★ 根因】`save_session()` 全仓只有 **1 处**调用，在 `agent_console` 的本地执行链里（且要求 `if final_text:`）。而 UI 走的是 `/api/super_agent/unified/run` 的 **dispatch 链** —— 这条链**从不调用 save_session**，只写 `async_runs/*.json`。所以：

@@ -11779,6 +11779,16 @@ function agentRenderDsh() {
   }).join('');
 }
 
+/* 产物标题可读化：去掉 `run_20261117_095434_23496_55628e51_` 这类机器前缀。
+   原始 title 形如 `run_20261117_095434_23496_55628e51_LAMOST等…trace · json`，
+   直接显示既占宽又看不出内容。 */
+function _saOutTitle(x) {
+  let s = String((x && (x.title || x.stamp || x.question || x.name)) || "");
+  s = s.replace(/^run_\d{8}_\d{6}_\d+_[0-9a-z]{6,12}_/i, "");
+  s = s.replace(/^run_\d{8}_\d{6}_\d+_/i, "");
+  return s.trim() || String((x && x.name) || "");
+}
+
 function agentRenderDshArt() {
   const box = document.querySelector('#agent-dsh-art');
   const n = document.querySelector('#agent-dsh-art-n');
@@ -11800,8 +11810,8 @@ function agentRenderDshArt() {
       return '<div class="item agent-dsh-art-item" data-name="' + esc(x.name || '') + '">'
         + '<div class="agent-row"><span class="chip">历史产物</span>'
         + '<span class="chip">' + esc(x.kind || 'md') + '</span>'
-        + '<span class="agent-t">' + esc(x.title || x.name) + '</span></div>'
-        + '<div class="agent-meta"><span>' + esc(String(x.name || '').slice(0, 48)) + '</span>'
+        + '<span class="agent-t">' + esc(_saOutTitle(x)) + '</span></div>'
+        + '<div class="agent-meta"><span>' + esc(_saOutTitle({ name: x.name, title: '' }).slice(0, 48)) + '</span>'
         + (when ? '<span>生成 ' + esc(when) + '</span>' : '')
         + '<span>' + esc(String(x.size || 0)) + ' B</span>'
         + (x.layer ? '<span>层 ' + esc(x.layer) + '</span>' : '')
