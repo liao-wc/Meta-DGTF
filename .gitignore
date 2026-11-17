@@ -131,6 +131,8 @@ release_private/
 _acc.*
 _diag_*
 _mk_*
+!_mk_guard_fix_selftest.py
+!_mk_fresh_selftest.py
 _patch_*
 _probe*
 docs/closed_loop_dsh_*.log
