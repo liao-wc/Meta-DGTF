@@ -3327,3 +3327,17 @@ body:not(.sa-agent-mode) #rl-governance{display:none !important}
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sa-hist-n{font-size:10px;color:#9CA3AF;flex:0 0 auto;white-space:nowrap}
 .sa-hist-empty{padding:18px;text-align:center;font-size:11.5px;color:#9CA3AF}
+
+/* ═════════════════════════════════════════════════════════════════════
+   ★★ `.hidden` 在这套 CSS 里**没有全局定义** —— 只有 .sheet / .attach-panel /
+   .search-overlay 等各自写了 `xxx.hidden{display:none}`。
+   于是 `<select id="sa-history-select" class="hidden">`、
+   `<span id="sa-history-wrap" class="hidden">` 这类**完全没被隐藏**：
+   · 原生 <select> 和新的勋章按钮同时出现在头部（用户截图证实）；
+   · 原生模式 / 演练模式下「载入历史会话」仍在显示（用户反馈"窜模式"）。
+   这里补一条**限定范围**的规则，只修 SA 的这两个元素，不动其他依赖。
+   ═════════════════════════════════════════════════════════════════════ */
+#sa-history-select.hidden,
+#sa-history-wrap.hidden,
+#sa-hist-pop.hidden,
+#sa-history-back.hidden{display:none !important}

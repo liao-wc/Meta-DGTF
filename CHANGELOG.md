@@ -1,3 +1,11 @@
+【App 2.11.338（2026-11-17，FIX · `.hidden` 无全局定义：原生 select 与新勋章并存）】· 引擎 V2.4.1
+【现象】用户截图里「载入历史会话」勋章**和**一个带蓝框的 `<select>`（显示 `[SA] 你好 · 30 轮`）同时出现。
+【★ 根因（同时解释了两个 bug）】这套 CSS **没有全局 `.hidden` 规则** —— 只有 `.sheet.hidden`、`.attach-panel.hidden`、`.search-overlay.hidden` 等元素各自定义了 `display:none`。于是：
+  ① `<select id="sa-history-select" class="hidden">` **完全不隐藏** ⇒ 与勋章并存；
+  ② `<span id="sa-history-wrap" class="hidden">` 同样不隐藏 ⇒ 原生模式 / 演练模式下「载入历史会话」照样显示 —— 这正是用户说的"窜模式"。
+【修法】补一条**限定范围**的规则：`#sa-history-select.hidden, #sa-history-wrap.hidden, #sa-hist-pop.hidden, #sa-history-back.hidden { display:none !important }`。没有加全局 `.hidden{...}`，因为无法确认其他几十处 `class="hidden"` 是否已被某处样式"意外放行"，全局收口风险更大。
+【★ 教训】`class="hidden"` 写上 ≠ 会隐藏。**改可见性前先确认该 class 在当前样式表里真的有 `display:none` 定义**，否则会得到"加了 class 却还在显示"的错觉。
+【验证】门禁 32/0。
 【App 2.11.337（2026-11-17，FEAT · 会话下拉改自定义浮层：可搜索、长标题不再被截）】· 引擎 V2.4.1
 【为什么换】原生 `<select>` 的宽度由**最长 option** 决定（选项形如 `[SA] 某某标题 · 30 轮`），永远比「载入历史会话」几个字宽；且长标题在下拉里无法省略、看不全，也不能搜索。
 【做法（低风险）】**保留**原 `<select id="sa-history-select">` 作为**隐藏的值容器**，把它的 `onchange` 逻辑抽成 `_saHistPick(v)`；新界面只负责开合、搜索、渲染、把选中的 value 写回 select 再调 `_saHistPick`。这样**载入/续聊/实时切换等原有分支一行没改**。
