@@ -1,3 +1,16 @@
+【App 2.11.354（2026-11-17，REFACTOR · run 生命周期统一收口：一处写库，处处生效）】· 引擎 V2.4.1
+【问题（架构级）】四个落盘点分散在四个函数里、互不校验：
+· `save_session()` —— 只在**本地执行链**调用；
+· `trace_path()` —— 同样只在本地执行链；
+· `_sa_async_save()` —— 唯一被正确调用的（挂在 run 生命周期上）；
+· `set_run_status()` —— 本轮新增。
+后果：`/unified/run` 主链上 run 文件有记录、**会话库与 trace 全空**。今天的三处手写补丁只是把这一条链补上，**下次加第五条链，同样的坑会再来**。
+【重构】新增 `_sa_finalize_run(run)`：一次 run 结束的统一收口，做三件事 —— ① append history + `save_session()`；② `set_run_status()`；③ 写 `trace.ndjson`。
+**挂载点选在 `_sa_async_save()` 末尾**（它是 run 生命周期的必经之处：同步 / 异步 / 后台线程都走它），并移除 `/unified/run` 里之前手写的三段补丁。以后新增执行链只要走 `_sa_async_save` 就自动收口。
+【幂等】`_sa_async_save` 在 running 阶段也会被调（emit 刷新），所以：只处理 `status ∈ {done, error}` 且 `final` 非空；history 写入 `run_id`，重复调用按 run_id 判重。
+【实测】`local-finalize-test`：第一次 `True` / 第二次 `False`（幂等）· history 1 条 · 会话状态 `done` · trace 文件存在。
+【★ 意义】这不是修一个 bug，是把「四个各自为政的写入点」收敛成「一个生命周期事件」。此前所有"数据没落盘"的问题都源于缺这个收口。
+【验证】门禁 32/0。
 【App 2.11.353（2026-11-17，FIX · 补执行过程落盘 + 清理 89 轮僵尸状态）】· 引擎 V2.4.1
 【一、trace 落盘】载入历史时消息能看、**执行过程恒为空**。原因同 save_session：`trace_path(sid).write_text(...)` 只在本地执行链里，`/unified/run` 链从不写。已在 `save_session` 旁边补：把 `dispatch_events + timeline` 以 ndjson 写入 `SESSION_DIR/<sid>.trace.ndjson`（`load_trace()` 读的就是这个路径）。
 【二、清理僵尸状态】全库修 **78 个会话 / 89 轮**「`final` 为空且 `status=running`」的僵尸轮次 → `status="error"`：只改 status 字段，不动 task/final/ts/任何回复内容；判定严格（去空格后 final 为空且 status 恰为 running），幂等；修前备份 `sessions_unified.backup_20261117_160926.sqlite3`。修复后 `super-agent-main` 的「仍 running」计数 = **0**（此前 6 轮会永久显示"进行中"）。

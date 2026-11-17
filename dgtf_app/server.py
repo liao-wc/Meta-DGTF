@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.353"
+APP_VERSION = "2.11.354"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -9565,6 +9565,56 @@ def _sa_coordinator_snapshot() -> dict:
 _SA_ASYNC_DIR = Path(__file__).resolve().parent.parent / "dgtf_memory" / "agent_console" / "async_runs"
 
 
+def _sa_finalize_run(run: dict) -> bool:
+    """一次 run 结束的统一收口：会话历史 / 会话状态 / 执行过程。
+
+    幂等：同一条 run 重复调用不会写第二遍（按 run_id 判重）。
+    静默：任何一步失败都不抛 —— 收口是辅助动作，不能反过来打断主链路。
+    """
+    try:
+        r = run or {}
+        sid = str(r.get("session_id") or "")
+        rid = str(r.get("id") or "")
+        status = str(r.get("status") or "")
+        final = str(r.get("final") or "").strip()
+        # 只处理终止态；占位符 "current" 是 2.11.342 之前的旧数据
+        if not sid or sid == "current" or status not in ("done", "error") or not final:
+            return False
+        from dgtf_app import agent_console as _ac_f
+        hist = _ac_f.load_session(sid) or []
+        if rid and any(isinstance(x, dict) and x.get("run_id") == rid for x in hist):
+            return False          # 已收口过
+        hist.append({
+            "task": str(r.get("task") or "")[:4000],
+            "final": final[:20000],
+            "ts": r.get("created") or __import__("time").time(),
+            "session_id": sid,
+            "run_id": rid,
+            "dsh_session_id": str(r.get("dsh_session_id") or ""),
+            "status": status,
+        })
+        _ac_f.save_session(sid, hist)
+        try:
+            _ac_f.set_run_status(sid, status)
+        except Exception:  # noqa: BLE001
+            pass
+        # 执行过程：载入历史时要能看到当时怎么跑的
+        try:
+            evs = ((r.get("dispatch_events") or []) + (r.get("timeline") or []))
+            if evs:
+                tp = _ac_f.trace_path(sid)
+                tp.parent.mkdir(parents=True, exist_ok=True)
+                tp.write_text(
+                    chr(10).join(__import__("json").dumps(e, ensure_ascii=False)
+                                 for e in evs),
+                    encoding="utf-8")
+        except Exception:  # noqa: BLE001
+            pass
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def _sa_async_save(run: dict) -> bool:
     try:
         rid = str((run or {}).get("id") or "")
@@ -9576,15 +9626,11 @@ def _sa_async_save(run: dict) -> bool:
         tmp.write_text(__import__("json").dumps(run, ensure_ascii=False, indent=1),
                        encoding="utf-8")
         __import__("os").replace(tmp, p)
-        # ★ 顺带回写会话的最近 run 状态（running/done/error）：
-        #   会话列表要靠它做「活跃在前」排序 —— 运行时查 DSH 得出的状态无法进 SQL。
-        #   `session_id` 为占位符 "current" 时跳过（那是 2.11.342 之前的旧数据）。
+        # ★ 统一收口（2026-11-17）：会话历史 + 会话状态 + 执行过程一次做完。
+        #   `_sa_async_save` 是 run 生命周期的必经之处 —— 同步/异步/后台线程都会调，
+        #   所以把收口挂在这里，以后新增执行链不必再各自补一遍。
         try:
-            _sid0 = str((run or {}).get("session_id") or "")
-            _st0 = str((run or {}).get("status") or "")
-            if _sid0 and _sid0 != "current" and _st0:
-                from dgtf_app import agent_console as _ac_r
-                _ac_r.set_run_status(_sid0, _st0)
+            _sa_finalize_run(run)
         except Exception:  # noqa: BLE001
             pass
         return True
@@ -22435,44 +22481,6 @@ class Handler(BaseHTTPRequestHandler):
                         "session_id": _d_sid,
                         "history_turns": (len(_d_ctx.get("history") or []) // 2)}
                     _d_run = _normalize_sa_run(_d_run)
-                    # ★★ 2026-11-17：**统一调度链一直不往会话库落盘**。
-                    #   `save_session()` 全仓只有 1 处调用（本地执行链，且要求
-                    #   `if final_text:`），而 UI 走的是这条 `/unified/run` dispatch 链
-                    #   ⇒ 每次对话只写 async_runs/*.json，**会话库永不更新**
-                    #   （实测：15:04/15:09/15:15 三轮对话在库里查不到，
-                    #   最新记录还停在 01:30）。
-                    try:
-                        _sid_w = str(_d_run.get("session_id") or "")
-                        _fin_w = str(_d_run.get("final") or "").strip()
-                        if _sid_w and _sid_w != "current" and _fin_w:
-                            from dgtf_app import agent_console as _ac_w
-                            _hist_w = _ac_w.load_session(_sid_w) or []
-                            _hist_w.append({
-                                "task": str(_d_run.get("task") or "")[:4000],
-                                "final": _fin_w[:20000],
-                                "ts": _d_run.get("created") or __import__("time").time(),
-                                "session_id": _sid_w,
-                                "dsh_session_id": str(_d_run.get("dsh_session_id") or ""),
-                                "status": str(_d_run.get("status") or "done"),
-                            })
-                            _ac_w.save_session(_sid_w, _hist_w)
-                            # ★ 同时落执行过程（trace）：载入历史时除了消息，
-                            #   还要能看到当时怎么跑的。原来只有本地执行链写 trace，
-                            #   `/unified/run` 链从不写 ⇒ 载入历史后过程区恒为空。
-                            try:
-                                _evs_w = ((_d_run.get("dispatch_events") or [])
-                                          + (_d_run.get("timeline") or []))
-                                if _evs_w:
-                                    _tp_w = _ac_w.trace_path(_sid_w)
-                                    _tp_w.parent.mkdir(parents=True, exist_ok=True)
-                                    _tp_w.write_text(
-                                        "\n".join(json.dumps(_e, ensure_ascii=False)
-                                                  for _e in _evs_w),
-                                        encoding="utf-8")
-                            except Exception:  # noqa: BLE001
-                                pass
-                    except Exception:  # noqa: BLE001
-                        pass
                     try:
                         _sa_async_save(_d_run)
                         _unified_control_save({"latest": _d_run})
