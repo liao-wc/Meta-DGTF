@@ -2958,6 +2958,12 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
 .sa-ext-status{font-size:10.5px;color:var(--t2);margin-left:8px;white-space:nowrap}
 #runlog-body .sa-main-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 #runlog-body .sa-main-actions .pill{font-size:11px;padding:3px 9px}
+/* ★ 过程开关放回复气泡左上角（用户要求）：首行左对齐，紧凑不抢正文 */
+#runlog-body .sa-main-head{display:flex;justify-content:flex-start;align-items:center;
+  gap:8px;margin-bottom:8px;min-height:0}
+#runlog-body .sa-main-head:empty{display:none}
+#runlog-body .sa-main-head .pill{font-size:11px;padding:3px 9px;opacity:.92}
+#runlog-body .sa-main-head .pill:hover{opacity:1}
 #runlog-body .sa-copy{color:#374151}
 #runlog-body .sa-retry{color:#b45309}
 #runlog-body .sa-main-body pre{margin:8px 0;padding:10px 12px;background:#f6f7f9;

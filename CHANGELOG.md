@@ -1,3 +1,7 @@
+【App 2.11.303（2026-11-17，UI · 「查看执行过程」移到回复气泡左上角）】· 引擎 V2.4.1
+【改动】原来按钮在气泡右下角（`.sa-main-actions` 右对齐），用户要求放**左上角**。改为在 `.sa-main-reply` 首行插入 `.sa-main-head`（flex-start 左对齐），按钮成为回复的第一行元素，正文在其下方。`.sa-main-head:empty{display:none}` 保证没有过程时不占位。
+【实测】截图确认：按钮出现在回复气泡左上角、正文上方，不影响「查看/收起」切换与过程面板展开。
+【验证】门禁 32/0。
 【App 2.11.302（2026-11-17，FIX · 查看/收起执行过程没反应：重复 id）】· 引擎 V2.4.1
 【缺陷】点「查看执行过程」，按钮文字会在「查看/收起」间切换，但**面板始终不出现**。
 【根因】`_procId` 被用在**两个不同元素**上：lane 里的 `<div class="sa-dsh-process" id=_procId>` 与 final 里的 `<div class="sa-local-process" id=_procId>`。`getElementById` 只返回**第一个**（空壳），切换的是空壳，真正装着 timeline 的 `.sa-local-process` 一直 `display:none`。
