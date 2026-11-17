@@ -172,9 +172,11 @@ def test_discovery():
                     # DGTF 完整架构契约（11 层 / App 接线 / 时间线）
                     "sa_architecture_contract",
                     # DGTF V2 内核完整移植（133 模块 + 保真比对）
-                    "sa_kernel_port"}
+                    "sa_kernel_port",
+                    # M0 纯对话 golden parity
+                    "sa_chat_parity"}
         got_names = {n for n, _ in FG.build_checks(real)}
-        ck("A5f 检查清单完整（34 项；防重构时静默丢检查项，如 agent_daemon/engine_header_clean/"
+        ck("A5f 检查清单完整（35 项；防重构时静默丢检查项，如 agent_daemon/engine_header_clean/"
            "release_process_selftest/readme_numbers/stability_guard/dynamic_matrix/"
            "outputs_consistency/v2_quality_consistency/v2_online_contract/"
            "plan_pipeline_contract/flag_alignment/evidence_naming/config_keys/snapshot_numbers/evidence_health）",

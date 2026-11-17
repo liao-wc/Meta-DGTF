@@ -1,0 +1,308 @@
+{
+ "schema": "meta_dgtf.super_agent.chat_golden.v1",
+ "created": "2026-11-17",
+ "cases": [
+  {
+   "id": "c01",
+   "task": "你好",
+   "answer": "固定答案-c01",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c02",
+   "task": "解释一下什么是递归",
+   "answer": "固定答案-c02",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c03",
+   "task": "人生的意义是什么",
+   "answer": "固定答案-c03",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c04",
+   "task": "给我讲讲量子力学",
+   "answer": "固定答案-c04",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c05",
+   "task": "写一首关于秋天的诗",
+   "answer": "固定答案-c05",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c06",
+   "task": "1+1等于几？",
+   "answer": "固定答案-c06",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c07",
+   "task": "用一句话概括相对论",
+   "answer": "固定答案-c07",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c08",
+   "task": "为什么天空是蓝色的？",
+   "answer": "固定答案-c08",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c09",
+   "task": "比较猫和狗的性格差异",
+   "answer": "固定答案-c09",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c10",
+   "task": "推荐三本科幻小说",
+   "answer": "固定答案-c10",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c11",
+   "task": "什么是存在主义？",
+   "answer": "固定答案-c11",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c12",
+   "task": "如何理解“少即是多”？",
+   "answer": "固定答案-c12",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c13",
+   "task": "用简单的话解释什么是机器学习",
+   "answer": "固定答案-c13",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c14",
+   "task": "翻译成英文：今天天气很好",
+   "answer": "固定答案-c14",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c15",
+   "task": "帮我润色这句话：我昨天去了公园",
+   "answer": "固定答案-c15",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c16",
+   "task": "总结一下三体第一部的故事",
+   "answer": "固定答案-c16",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c17",
+   "task": "有哪些提高专注力的方法？",
+   "answer": "固定答案-c17",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c18",
+   "task": "为什么人会做梦？",
+   "answer": "固定答案-c18",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c19",
+   "task": "介绍一下唐朝",
+   "answer": "固定答案-c19",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c20",
+   "task": "什么是碳中和？",
+   "answer": "固定答案-c20",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c21",
+   "task": "用比喻解释熵增",
+   "answer": "固定答案-c21",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c22",
+   "task": "如何评价这句话：知识就是力量",
+   "answer": "固定答案-c22",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c23",
+   "task": "给我三个旅行建议",
+   "answer": "固定答案-c23",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c24",
+   "task": "请用中文回答：What is the capital of France?",
+   "answer": "固定答案-c24",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c25",
+   "task": "你好😀",
+   "answer": "固定答案-c25",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c26",
+   "task": "在一个遥远的星球上，海洋由液态金属组成，天空终年飘着缓慢旋转的银色云层。那里的居民用潮汐的节奏记录时间，用风的形状传递故事。请用一段话描写这个星球的清晨，不要提到任何现实中的地名。",
+   "note": "long",
+   "answer": "固定答案-c26",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c27",
+   "task": "Hello, can you explain photosynthesis in simple words?",
+   "answer": "固定答案-c27",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c28",
+   "task": "继续解释一下刚才提到的那个概念",
+   "history": [
+    {
+     "role": "user",
+     "content": "什么是递归？"
+    },
+    {
+     "role": "assistant",
+     "content": "递归是函数调用自身的一种方法。"
+    }
+   ],
+   "note": "multi-turn",
+   "answer": "固定答案-c28",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c29",
+   "task": "\n\n  多余空格  \n",
+   "note": "whitespace-normalized",
+   "answer": "固定答案-c29",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c30",
+   "task": "请只回复：OK",
+   "note": "explicit-reply",
+   "answer": "固定答案-c30",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c31",
+   "task": "为什么1+1=2？",
+   "answer": "固定答案-c31",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  },
+  {
+   "id": "c32",
+   "task": "如果把一天延长到25小时，世界会怎样？",
+   "answer": "固定答案-c32",
+   "expect": {
+    "backend": "remote",
+    "stop_reason": "ok"
+   }
+  }
+ ]
+}

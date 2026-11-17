@@ -278,6 +278,9 @@ def build_checks(engine=None) -> list:
         # DGTF V2 内核完整移植：133 模块 + 当前引擎快照 + 原版保真比对
         ("sa_kernel_port", [sys.executable,
          str(ROOT / "scripts" / "test_dgtf_kernel_port.py")]),
+        # M0：32 条纯对话 golden，逐字答案/11 层/审计/发布
+        ("sa_chat_parity", [sys.executable,
+         str(ROOT / "scripts" / "test_sa_chat_parity.py")]),
     ]
     if engine is not None:
         checks.append(("compile", [sys.executable, "-c",
