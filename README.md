@@ -97,7 +97,7 @@ answer_quality=verified / needs_evidence；答案门与过程门分离。
 - 主入口 `/api/super_agent/unified/run`（dispatch=true）走 11 层：
   哲学 → 符号方法 → 交互 → 编排 → oracle → 引擎 → 输出调度 →
   发布前五段审计 → staging 发布 → 发布后验收 → 外部验证。
-- 实现：`dgtf_super_agent/src/dgtf_arch/`；文档：`docs/super_agent_architecture.md`。
+- 实现：`dgtf_super_agent/src/dgtf_arch/`；内核：`dgtf_super_agent/src/dgtf_v2_port/`（133 模块完整移植 + V2.4.1 引擎快照）；文档：`docs/super_agent_architecture.md`。
 - 纯对话最终答案与后端原答案逐字一致；审计不过不发布正式产物；外部验证默认 unverified。
 - 回滚：`DGTF_SA_ARCH=0`。
 
@@ -165,7 +165,7 @@ python dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py -c configs/方案Q-可判�
 
 | 门 | 结果 |
 |---|---|
-| fast_gate | **33 / 33 PASS**（动态选最高版引擎 + engine_alignment + release_process_selftest；audit70 71/0） |
+| fast_gate | **34 / 34 PASS**（动态选最高版引擎 + engine_alignment + release_process_selftest；audit70 71/0） |
 | V2 tests_*.py | **73 / 73 PASS（1243 项检查，SKIP 0）** |
 | App selftest | **PASS 495 / FAIL 0**（含本地链路 11 项） |
 | 一键验收 `scripts/final_acceptance.py --with-service` | **PASS 30 / SKIP 0 / FAIL 0**（29+1 步；含 dynamic_opt、fused_optimal、fused_full_chain、daosheng_unified、auto_mode_local） |

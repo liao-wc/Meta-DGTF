@@ -80,6 +80,9 @@ def decide(request: dict, registry, feedback=None) -> dict:
     if explicit_engine in contracts.ENGINE_NAMES:
         engine = explicit_engine
         why.append("显式引擎：" + engine)
+    elif prefer in ("kernel", "kernel_engine") or bool(ctx.get("use_kernel_engine")):
+        engine = "kernel_engine"
+        why.append("显式要求移植内核：kernel_engine")
     elif prefer == "engine" or any(w in low for w in _DEEP_WORDS):
         engine = "dgtf_engine"
         why.append("深度研究/显式引擎：dgtf_engine")
@@ -147,6 +150,23 @@ def decide(request: dict, registry, feedback=None) -> dict:
     rec["write_intent"] = bool(write_intent)
     rec["needs_tools"] = bool(want_tools)
     rec["feedback"] = dict(feedback or {})
+    # L4 在深度引擎路径上直接调用移植后的 dgtf_v2 oracle（route family）。
+    if engine == "dgtf_engine":
+        try:
+            from . import kernel as _kernel
+            kr = _kernel.oracle_route(task)
+            rec["kernel_route"] = {
+                "schema": str(kr.get("schema") or ""),
+                "route": str(kr.get("route") or ""),
+                "family": str(kr.get("family") or ""),
+                "confidence": float(kr.get("confidence") or 0),
+                "action": str(kr.get("action") or ""),
+                "need": str(((kr.get("subgoal") or {}).get("need")) or ""),
+            }
+            rec["why"].append("kernel route=" + rec["kernel_route"]["route"])
+        except Exception as exc:  # noqa: BLE001
+            rec["kernel_error"] = "%s: %s" % (type(exc).__name__,
+                                              str(exc)[:160])
     return rec
 
 

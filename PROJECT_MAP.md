@@ -35,6 +35,8 @@
 | 类别 | 物理位置 | 说明 |
 |---|---|---|
 | 11 层实现 | dgtf_super_agent/src/dgtf_arch/ | 哲学/符号/交互/编排/oracle/引擎/输出调度/五段审计/发布/验收/外部验证 |
+| 内核移植 | dgtf_super_agent/src/dgtf_v2_port/ | dgtf_v2 完整移植：133 模块 + formal + 5 数据 + V2.4.1 引擎快照；`scripts/port_dgtf_v2_kernel.py` 可重放 |
+| 内核门面 | dgtf_super_agent/src/dgtf_arch/kernel.py | oracle 路线 / 输出调度 / 五段审计 / 外部验证 / kernel_engine |
 | 主入口 | dgtf_super_agent/src/dgtf_arch/pipeline.py | `run()` 新链；`wrap_terminal_run()` 旧链终态补信封 |
 | App 接线 | dgtf_app/server.py | `_sa_arch_run` / `_sa_async_save` 收口 / `/api/super_agent/arch/signoff` |
 | 产物 | dgtf_memory/super_agent_runs/ | answer.md / run.json / audit.json / acceptance.json / external.json / trace.ndjson |

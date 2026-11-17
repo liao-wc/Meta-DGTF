@@ -140,6 +140,24 @@ def schedule(engine_result: dict, mode: str = "hybrid") -> dict:
 
     stages["render"] = {"chars": len(final), "mode": m,
                         "replace_v2": bool(replace_v2)}
+    kernel_meta = {}
+    try:
+        meta = dict((engine_result or {}).get("meta") or {})
+        pack_data = meta.get("kernel_pack")
+        if isinstance(pack_data, dict):
+            from . import kernel as _kernel
+            ks = _kernel.output_schedule(pack_data, mode=m)
+            kernel_meta = {
+                "schema": str(ks.get("schema") or ""),
+                "mode": str(ks.get("mode") or ""),
+                "answer_chars": len(str(ks.get("answer") or "")),
+                "source_schema": str(((ks.get("source") or {}).get("schema")) or ""),
+            }
+            if not final and str(ks.get("answer") or "").strip():
+                final = str(ks.get("answer") or "")
+                kernel_meta["used_as_fallback"] = True
+    except Exception as exc:  # noqa: BLE001
+        kernel_meta = {"error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
     return {
         "schema": contracts.OUTPUT_SCHEMA,
         "mode": m,
@@ -153,5 +171,6 @@ def schedule(engine_result: dict, mode: str = "hybrid") -> dict:
         "verified": bool(verified),
         "process_only": looks_process(primary),
         "placeholder": looks_placeholder(primary),
+        "kernel": kernel_meta,
         "note": "只调度/抽取，不生成新事实；hybrid 默认不改写主答案",
     }

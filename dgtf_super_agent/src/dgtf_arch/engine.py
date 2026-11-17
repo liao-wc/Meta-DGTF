@@ -177,6 +177,15 @@ class AgentLoopEngine:
         evidence = list(total.get("evidence") or [])
         tools = sum(1 for e in evs if isinstance(e, dict)
                     and e.get("type") == "tool_call")
+        meta_out = {"executed": sorted(executed),
+                    "warning": done_ev.get("warning") or ""}
+        try:
+            from . import kernel as _kernel
+            meta_out["kernel_pack"] = _kernel.pack(
+                task, answer, evidence, {"executed": sorted(executed)})
+        except Exception as exc:  # noqa: BLE001
+            meta_out["kernel_error"] = "%s: %s" % (type(exc).__name__,
+                                                   str(exc)[:160])
         return engine_result(
             self.name, ok=bool(getattr(st, "ok", False)), answer=answer,
             backend=str((exec_plan.get("dispatch_plan") or {}).get("chosen")
@@ -189,7 +198,7 @@ class AgentLoopEngine:
             changed=list(done_ev.get("changed") or []),
             tokens=int(done_ev.get("tokens") or 0),
             plan=dict(exec_plan.get("dispatch_plan") or {}),
-            meta={"executed": sorted(executed), "warning": done_ev.get("warning") or ""},
+            meta=meta_out,
             output=str(getattr(st, "output", "") or ""),
             events=evs, ms=_now_ms(t0))
 
@@ -235,6 +244,14 @@ class DGTFEngine:
                                  ms=_now_ms(t0))
         answer = str(getattr(r, "answer", "") or "")
         meta = dict(getattr(r, "meta", None) or {})
+        try:
+            from . import kernel as _kernel
+            meta["kernel_pack"] = _kernel.pack(
+                task, answer, [], {"executed": ["1", "all"]})
+            meta["kernel_engine"] = _kernel.engine_path()
+        except Exception as exc:  # noqa: BLE001
+            meta["kernel_error"] = "%s: %s" % (type(exc).__name__,
+                                               str(exc)[:160])
         lanes = {}
         if answer:
             lanes["1"] = _lane("1", "done", answer)
@@ -250,6 +267,59 @@ class DGTFEngine:
             plan=dict(exec_plan.get("dispatch_plan") or {}),
             meta=meta, output=str(getattr(r, "output", "") or ""),
             ms=_now_ms(t0))
+
+
+class KernelEngine:
+    """SA 内置移植内核：调用 dgtf_v2_port/engine/Meta-DGTF-V2.4.1.py。"""
+    name = "kernel_engine"
+
+    def __init__(self, registry):
+        self.registry = registry
+
+    def run(self, exec_plan: dict, ctx: dict, emit=None) -> dict:
+        from . import kernel as _kernel
+        t0 = time.time()
+        req = dict(exec_plan.get("request") or {})
+        task = str(req.get("task") or "")
+        budget = dict(exec_plan.get("budget") or {})
+        c = dict(ctx or {})
+        c["root"] = str(c.get("root") or req.get("root")
+                        or contracts.default_root())
+        c["route"] = list(exec_plan.get("route") or ())
+        c["rounds"] = int(c.get("rounds") or 1)
+        r = _kernel.run_engine(
+            task, c, emit=emit,
+            timeout_s=float(budget.get("max_wall_s") or 300))
+        answer = str(r.get("answer") or "")
+        lanes = dict(r.get("lanes") or {})
+        if answer and "1" not in lanes:
+            lanes["1"] = _lane("1", "done", answer)
+        if answer and "all" not in lanes:
+            lanes["all"] = _lane("all", "done", "闭合：kernel_engine 产物")
+        err = str(r.get("error") or "")
+        stop = "ok" if r.get("ok") else (
+            "timeout" if err == "timeout" else "all_failed")
+        meta = {"kernel_pack_path": str(r.get("pack_path") or ""),
+                "kernel_engine_file": str(r.get("engine") or ""),
+                "kernel_rc": int(r.get("rc") or 0),
+                "kernel_stdout_tail": str(r.get("stdout_tail") or "")[-2000:],
+                "kernel_stderr_tail": str(r.get("stderr_tail") or "")[-1000:]}
+        try:
+            meta["kernel_pack"] = _kernel.pack(
+                task, answer, [], {"executed": sorted(lanes)})
+        except Exception as exc:  # noqa: BLE001
+            meta["kernel_error"] = "%s: %s" % (type(exc).__name__,
+                                               str(exc)[:160])
+        return engine_result(
+            self.name, ok=bool(r.get("ok")), answer=answer,
+            backend="kernel_engine", stop_reason=stop, lanes=lanes,
+            attempts=[{"backend": "kernel_engine", "ok": bool(r.get("ok")),
+                       "note": ("rc=%s" % r.get("rc")) if r.get("ok")
+                       else (err or "kernel engine failed")[:160],
+                       "ms": int(r.get("ms") or _now_ms(t0))}],
+            plan=dict(exec_plan.get("dispatch_plan") or {}),
+            meta=meta, output=answer,
+            events=[], ms=int(r.get("ms") or _now_ms(t0)))
 
 
 class DryEngine:
@@ -287,6 +357,7 @@ def _make(name: str, registry):
         "backend_chain": BackendChainEngine,
         "agent_loop": AgentLoopEngine,
         "dgtf_engine": DGTFEngine,
+        "kernel_engine": KernelEngine,
         "dry": DryEngine,
     }.get(str(name), BackendChainEngine)(registry)
 

@@ -129,6 +129,8 @@ STEPS = [
     ("sa_dispatch_policy", ["scripts/test_sa_dispatch_policy.py"], POLICY_STRICT),
     # [2.12.0] DGTF 完整架构契约：11 层 / 无引擎内核依赖 / App 接线
     ("sa_architecture_contract", ["scripts/test_sa_architecture_contract.py"], POLICY_STRICT),
+    # [2.13.0] DGTF V2 内核完整移植：模块完整性 + 编译/导入 + 原版保真
+    ("sa_kernel_port", ["scripts/test_dgtf_kernel_port.py"], POLICY_STRICT),
     # [2.11.288] Super Agent 过程视图：others 渲染 + 本次 timeline + 过程按钮
     ("sa_process_view", ["scripts/test_sa_process_view.py"], POLICY_STRICT),
     # [2.11.291] Super Agent 满血：多轮上下文 + 实时过程 + 联网（外网不通时 SKIP）

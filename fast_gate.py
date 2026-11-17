@@ -275,6 +275,9 @@ def build_checks(engine=None) -> list:
         # DGTF 完整架构契约：11 层 / 无引擎内核依赖 / App 接线 / 时间线
         ("sa_architecture_contract", [sys.executable,
          str(ROOT / "scripts" / "test_sa_architecture_contract.py")]),
+        # DGTF V2 内核完整移植：133 模块 + 当前引擎快照 + 原版保真比对
+        ("sa_kernel_port", [sys.executable,
+         str(ROOT / "scripts" / "test_dgtf_kernel_port.py")]),
     ]
     if engine is not None:
         checks.append(("compile", [sys.executable, "-c",

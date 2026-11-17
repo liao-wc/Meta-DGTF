@@ -1,6 +1,6 @@
 # Super Agent · DGTF 完整架构（11 层）
 
-> 版本：App 2.12.0（2026-11-17）· Super Agent V0.11.0 · 引擎 V2.4.1
+> 版本：App 2.12.0（2026-11-17）· Super Agent V0.12.0 · 引擎 V2.4.1（内核已完整移植进 SA）
 > 定位：Super Agent 的每一次运行都走完 DGTF 的 11 层：道/哲学 → 符号方法 → 交互 → 编排 → oracle → 引擎 → 输出调度 → 发布前五段审计 → 产物发布 → 发布后验收 → 外部验证。
 >
 > 旧的三层调度（路由/调度/执行）快照见 [docs/reports/super_agent_architecture_3layer_2.11.md](reports/super_agent_architecture_3layer_2.11.md)。
@@ -44,6 +44,29 @@ L10 外部验证           确定性规则 + 人类签署（最高权）
 | 10 外部验证 | `deterministic` / `signoff` | [external.py](../dgtf_super_agent/src/dgtf_arch/external.py) |
 
 主流程在 [pipeline.py](../dgtf_super_agent/src/dgtf_arch/pipeline.py)；契约在 [contracts.py](../dgtf_super_agent/src/dgtf_arch/contracts.py)；App 投影在 [view.py](../dgtf_super_agent/src/dgtf_arch/view.py)。
+
+### 3.1 dgtf_v2 内核完整移植
+
+`dgtf_engine/dgtf_v2` 已完整移植到 [dgtf_v2_port/](../dgtf_super_agent/src/dgtf_v2_port/)：
+
+- **133 个模块**（131 个核心模块 + formal 子包 2 个）+ 5 个数据文件；
+- 当前生产引擎快照 `engine/Meta-DGTF-V2.4.1.py` 一并移植；
+- 历史 `Meta-DGTF-V2.0.0 … V2.4.0` 共 211 个版本快照明确排除（版本产物，不是内核）；
+- 绝对 `dgtf_v2` 导入重写为 `dgtf_super_agent.src.dgtf_v2_port`；引擎内的 project/core 路径按移植后位置改写；
+- 由 [port_dgtf_v2_kernel.py](../scripts/port_dgtf_v2_kernel.py) 可重放生成，`PORT_MANIFEST.json` 记录每个模块的源/目标 sha256；
+- [kernel.py](../dgtf_super_agent/src/dgtf_arch/kernel.py) 是 11 层使用的门面：oracle 路线、输出调度、五段审计、外部验证、引擎子进程；
+- 门禁 [test_dgtf_kernel_port.py](../scripts/test_dgtf_kernel_port.py)：完整性 + 全量编译 + 关键导入 + 与原版逐项保真比对。
+
+用法：
+
+```python
+from dgtf_super_agent.src.dgtf_arch import kernel
+kernel.status()                    # 133 模块 / 引擎快照 / 关键导入
+kernel.oracle_route("研究问题")     # 移植后的 DGTFOracle
+kernel.audit_pack(pack)            # 移植后的五段审计
+kernel.external_validate(pack)     # 移植后的外部验证
+kernel.run_engine(task, ctx)       # 显式跑移植后的 V2.4.1 引擎（分钟级）
+```
 
 ## 四、一次 run 的数据流
 
@@ -126,6 +149,7 @@ App 只改了两个 dispatch 调用点；旧链（`dispatch=false`、`mode=team/
 | `backend_chain` | 纯对话、显式后端、带图、后端降级 | lane 1 + 确定性 all |
 | `agent_loop` | 需工具 + remote 可用 + 现有链首选 remote | 真实 0/1/both/all |
 | `dgtf_engine` | 显式 engine / 深度研究 | 引擎产物链接；读不到的 lane 标 `skipped: engine_opaque` |
+| `kernel_engine` | 显式 `engine="kernel_engine"` / `prefer_backend="kernel"` | 跑 SA 内移植的 V2.4.1 引擎快照；分钟级，显式 opt-in |
 | `dry` | dry_run | lane 1 + 确定性 all |
 
 四层契约：0 层产物只能进候选池；1 层是主答案来源；both 保留败方/悬置；all 只做闭合，不改写前层。适配器没跑的 lane 记录 skipped，不伪造。
@@ -135,6 +159,7 @@ App 只改了两个 dispatch 调用点；旧链（`dispatch=false`、`mode=team/
 | 条件 | route | engine |
 |---|---|---|
 | 显式 `ctx.engine` / `prefer_backend="engine"` / 深度研究词 | `ctx.route` 或 `0,1,both,all` | `dgtf_engine` |
+| 显式 `ctx.engine="kernel_engine"` / `prefer_backend="kernel"` | `ctx.route` 或 `0,1,both,all` | `kernel_engine` |
 | `dry_run` | `1,all` | `dry` |
 | `images` | `1,all` | `backend_chain`（vision） |
 | 显式 `backend` | `1,all` | `backend_chain`（排他） |
@@ -180,6 +205,8 @@ dgtf_memory/super_agent_runs/<run_id>/
 3. 旧链的运行时审计是后补的（`runtime.trace=warn`），不冒充实时 trace。
 4. 外部验证默认 `unverified`；规则/AI 结果不是真值，人类签署最高权。
 5. 纯对话的 `final` 与后端原答案逐字一致；L6 hybrid 只在有可引用证据/显式不确定性/动作时追加补充段。
+6. 内核移植是**代码级完整移植 + 关键函数保真比对**，不等于把 DGTF 引擎的所有外部依赖/历史版本都塞进 SA；历史 engine 快照明确排除，当前 V2.4.1 已包含。
+7. `kernel_engine` 会真实调用引擎与 API（分钟级/计费），只在显式选择时使用；日常路径仍走 backend_chain/agent_loop。
 
 ## 十二、验收
 

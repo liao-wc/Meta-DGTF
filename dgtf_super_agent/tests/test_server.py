@@ -110,7 +110,7 @@ class TestServer(unittest.TestCase):
 
         self.assertTrue(h["ok"])
 
-        self.assertEqual(h["version"], "V0.11.0")
+        self.assertEqual(h["version"], "V0.12.0")
 
         job = c.run("客户端测试")
 

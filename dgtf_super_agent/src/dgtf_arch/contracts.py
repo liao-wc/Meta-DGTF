@@ -62,7 +62,8 @@ LAYER_STATUS = ("executed", "skipped", "error", "legacy")
 EXTERNAL_STATUS = ("pass", "partial", "fail", "unverified")
 AUTHORITY_ORDER = ("deterministic_rubric", "ai_dual_review",
                    "external_benchmark", "human_signoff")
-ENGINE_NAMES = ("backend_chain", "agent_loop", "dgtf_engine", "dry")
+ENGINE_NAMES = ("backend_chain", "agent_loop", "dgtf_engine",
+                 "kernel_engine", "dry")
 
 _RUN_ID_RE = re.compile(r"[^A-Za-z0-9_-]+")
 

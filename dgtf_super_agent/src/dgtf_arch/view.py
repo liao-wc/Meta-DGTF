@@ -12,7 +12,7 @@ def architecture_model() -> dict:
         "layers": [dict(x) for x in contracts.LAYERS],
         "stage_ids": list(contracts.STAGE_IDS),
         "engines": list(contracts.ENGINE_NAMES),
-        "backends": ["backend_chain", "agent_loop", "dgtf_engine", "dry"],
+        "backends": list(contracts.ENGINE_NAMES),
         "policy": {"mode": "staged", "audit": "five_stage",
                    "publication": "staging_to_publish",
                    "output": "hybrid", "external": "human_signoff_required"},

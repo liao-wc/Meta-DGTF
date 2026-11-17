@@ -101,6 +101,37 @@ def runtime(engine_result: dict, exec_plan: dict = None) -> dict:
     return contracts.audit_report("runtime", checks)
 
 
+def _kernel_checks(engine_result: dict, exec_plan: dict) -> list:
+    """Ported dgtf_v2 audit (deep/agent paths only); fail/warn merged."""
+    r = dict(engine_result or {})
+    meta = dict(r.get("meta") or {})
+    name = str(r.get("name") or "")
+    if not meta.get("kernel_pack") and name not in ("dgtf_engine", "agent_loop"):
+        return []
+    try:
+        from . import kernel as _kernel
+        pack_data = meta.get("kernel_pack")
+        if not isinstance(pack_data, dict):
+            task = str(((exec_plan or {}).get("request") or {}).get("task") or "")
+            pack_data = _kernel.pack(task, str(r.get("answer") or ""),
+                                     list(r.get("evidence") or []), meta)
+        kr = _kernel.audit_pack(pack_data)
+        out = []
+        for stage, rep in dict(kr.get("reports") or {}).items():
+            for c in list((rep or {}).get("checks") or []):
+                st = str(c.get("status") or "warn")
+                if st not in ("pass", "warn", "fail"):
+                    st = "warn"
+                out.append({"id": "kernel." + str(stage) + "."
+                            + str(c.get("id") or "check"),
+                            "status": st,
+                            "detail": "kernel: " + str(c.get("detail") or "")[:300]})
+        return out
+    except Exception as exc:  # noqa: BLE001
+        return [{"id": "kernel.import", "status": "warn",
+                 "detail": "%s: %s" % (type(exc).__name__, str(exc)[:200])}]
+
+
 def pre_output(output_result: dict, engine_result: dict,
                exec_plan: dict = None) -> dict:
     o = dict(output_result or {})
@@ -126,6 +157,7 @@ def pre_output(output_result: dict, engine_result: dict,
         _check("pre.evidence", bool(o.get("evidence_n") or 0) or not write_intent,
                "evidence_n=%s" % o.get("evidence_n"), warn_only=True),
     ]
+    checks.extend(_kernel_checks(r, p))
     return contracts.audit_report("pre_output", checks)
 
 

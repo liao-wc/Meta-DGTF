@@ -23,11 +23,27 @@ def deterministic(arch: dict) -> dict:
                        and not output.get("placeholder")) else "fail"
     if status == "pass" and evidence_n <= 0 and not uncertainty:
         status = "warn"
+    kernel_ext = {}
+    try:
+        meta = dict((a.get("engine") or {}).get("meta") or {})
+        pack_data = meta.get("kernel_pack")
+        if isinstance(pack_data, dict):
+            from . import kernel as _kernel
+            kv = _kernel.external_validate(pack_data)
+            kernel_ext = {
+                "deterministic": str(((kv.get("deterministic") or {})
+                                      .get("status")) or ""),
+                "auto": str(((kv.get("auto") or {}).get("status")) or ""),
+                "authority": str(((kv.get("auto") or {}).get("authority")) or ""),
+            }
+    except Exception as exc:  # noqa: BLE001
+        kernel_ext = {"error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
     return {"schema": contracts.EXTERNAL_SCHEMA + ".deterministic",
             "status": status, "answer_present": bool(answer.strip()),
             "answer_chars": len(answer), "evidence_n": evidence_n,
             "uncertainty_n": len(uncertainty),
             "uncertainty_declared": bool(uncertainty),
+            "kernel": kernel_ext,
             "note": "确定性规则只做底线校验，不是真值"}
 
 

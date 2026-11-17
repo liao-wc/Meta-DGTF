@@ -1,3 +1,9 @@
+【Super Agent V0.12.0（2026-11-17，KERNEL · dgtf_v2 内核完整移植）】· 引擎 V2.4.1（App 2.12.0 不变）
+【范围】dgtf_engine/dgtf_v2 完整移植到 dgtf_super_agent/src/dgtf_v2_port/：133 个模块（131 核心 + formal 2）+ 5 个数据文件 + 当前引擎快照 Meta-DGTF-V2.4.1.py；211 个历史引擎版本快照明确排除（版本产物，不是内核）。
+【方法】scripts/port_dgtf_v2_kernel.py 可重放：复制 + 绝对 dgtf_v2 导入重写为 dgtf_super_agent.src.dgtf_v2_port + 引擎 project/core/dual_judge_prior 路径改写 + PORT_MANIFEST 逐模块源/目标 sha256。
+【接线】dgtf_arch/kernel.py 门面：L4 oracle 深度路径调移植 DGTFOracle；L6 输出调移植 output_scheduler；L7 五段审计调移植 audit_stages（kernel.* 检查项）；L10 外部验证调移植 external_validation；新增 kernel_engine 适配器（显式 ctx.engine="kernel_engine" / prefer_backend="kernel" 才跑移植的 V2.4.1 引擎，分钟级/计费）。
+【验证】131/131 根模块全部导入；133 模块 + 引擎快照全部 py_compile 通过；output_scheduler / audit_stages×4 / external_validation / LAYER_CONTRACTS / DGTFOracle 与原版逐项保真相等；scripts/test_dgtf_kernel_port.py PASS（16 checks）；SA 单测 268/268（skipped=1）；fast_gate 34/34 PASS；App 重启后 E2E dry_run PASS（run sa-13db84a2ed：11 层/发布/架构卡/signoff）。
+【边界】内核代码完整 ≠ 所有外部服务/历史版本都进 SA；历史 211 个引擎快照不复制；kernel_engine 真实调用引擎与 API，默认不启用；原始 dgtf_engine/dgtf_v2 保留为生产目录，不删除。
 【App 2.12.0（2026-11-17，ARCH · Super Agent 重写为 DGTF 完整架构 11 层）】· 引擎 V2.4.1
 【一句话】主入口 dispatch=true 现在真实走：哲学 → 符号方法 → 交互 → 编排 → oracle → 引擎 → 输出调度 → 五段审计 → staging 发布 → 验收 → 外部验证；不是给旧链加一个 layers 展示字段（2.11.363 已 revert）。
 【为什么不是视图】答案先写 _staging，五段审计通过才搬到正式目录；审计 fail 保留 BLOCKED.json，正式目录不出现 answer.md/run.json。层记录来自真实执行，不按成本给后端贴层标签。

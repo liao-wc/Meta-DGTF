@@ -8,6 +8,7 @@
     dgtf_app/        本地 Web 工作台
     dgtf_super_agent/  Super Agent（心智内核 + DGTF 完整架构）
       src/dgtf_arch/   11 层实现：哲学/符号/交互/编排/oracle/引擎/输出/审计/发布/验收/外部
+      src/dgtf_v2_port/  dgtf_v2 内核完整移植（133 模块 + V2.4.1 引擎快照）
     dgtf_engine/     V1/V2 引擎总目录
       dgtf_v1/       V1 引擎/报告/脚本/夹具/备份
       dgtf_v2/       V2 三平面核心
