@@ -168,9 +168,11 @@ def test_discovery():
                     # ★ 20261129：fast_gate 已实现但清单漏登的两项（防 GUI 与门禁脱节）。
                     "compile_app", "file_integrity_fresh",
                     # 大模型 API 凭据统一（Super Agent KEY）检查
-                    "llm_credentials"}
+                    "llm_credentials",
+                    # DGTF 完整架构契约（11 层 / App 接线 / 时间线）
+                    "sa_architecture_contract"}
         got_names = {n for n, _ in FG.build_checks(real)}
-        ck("A5f 检查清单完整（32 项；防重构时静默丢检查项，如 agent_daemon/engine_header_clean/"
+        ck("A5f 检查清单完整（33 项；防重构时静默丢检查项，如 agent_daemon/engine_header_clean/"
            "release_process_selftest/readme_numbers/stability_guard/dynamic_matrix/"
            "outputs_consistency/v2_quality_consistency/v2_online_contract/"
            "plan_pipeline_contract/flag_alignment/evidence_naming/config_keys/snapshot_numbers/evidence_health）",

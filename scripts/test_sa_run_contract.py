@@ -9,7 +9,8 @@ sys.path.insert(0, str(ROOT))
 
 CONTRACT = ("id", "task", "mode", "created", "status", "ticket_stage",
             "owner", "final", "backend", "stop_reason", "attempts",
-            "plan", "timeline", "dispatch_events", "finished_at", "elapsed_s")
+            "plan", "timeline", "dispatch_events", "arch",
+            "finished_at", "elapsed_s")
 
 
 def test_normalize_fills_all_contract_fields():

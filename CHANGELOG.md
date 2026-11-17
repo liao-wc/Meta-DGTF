@@ -1,3 +1,15 @@
+【App 2.12.0（2026-11-17，ARCH · Super Agent 重写为 DGTF 完整架构 11 层）】· 引擎 V2.4.1
+【一句话】主入口 dispatch=true 现在真实走：哲学 → 符号方法 → 交互 → 编排 → oracle → 引擎 → 输出调度 → 五段审计 → staging 发布 → 验收 → 外部验证；不是给旧链加一个 layers 展示字段（2.11.363 已 revert）。
+【为什么不是视图】答案先写 _staging，五段审计通过才搬到正式目录；审计 fail 保留 BLOCKED.json，正式目录不出现 answer.md/run.json。层记录来自真实执行，不按成本给后端贴层标签。
+【11 层落点】dgtf_super_agent/src/dgtf_arch/：contracts/philosophy/symbolic/interface/orchestrator/oracle/engine/output/audit/publication/acceptance/external/pipeline/view（15 模块，纯函数可单测）。
+【四层引擎】backend_chain（现有后端链，只产生 lane1+确定性 all）/ agent_loop（现有 run_autonomous 四层工具循环）/ dgtf_engine（生产引擎适配器，只写产物链接）/ dry；失败降级到后端链。引擎不作为 SA 内核依赖，保持两条线。
+【旧链】dispatch=false / team / v2 / local 内部不重写；_sa_async_save 终态调用 wrap_terminal_run 补 11 层信封（legacy=true，runtime warn，发布 partial），不伪造执行。
+【产物】dgtf_memory/super_agent_runs/<run_id>/：answer.md / run.json / audit.json / acceptance.json / external.json / trace.ndjson；失败 _staging/BLOCKED.json；默认保留最近 200 个 run。
+【外部验证】默认 unverified；架构卡可签署 pass/partial/fail，authority=human_signoff 最高权；AI/规则结果不当真值。
+【App 接线】/api/super_agent/unified/run 同步/异步两处改走 _sa_arch_run；_normalize_sa_run 加 arch；/api/agent/orchestration/architecture 返回 11 层模型；新增 POST /api/super_agent/arch/signoff；DGTF_SA_ARCH=0 回滚。
+【UI】架构卡从 6 步旧模型改为 11 层；对话过程区显示“架构 n/11 层 · 审计 · 发布 · 外部”；架构卡加外部验证签署按钮。
+【验证】SA 单测 264/264（skipped=1）；fast_gate 33/33；sa_architecture_contract / sa_run_contract / sa_dispatch_policy PASS；audit_sa_contract 正向无缺字段；app_version_check PASS（2.12.0）；file_integrity 0 bad；App 重启后 E2E dry_run PASS（run sa-dd1711fc02：11 层/发布/架构卡/signoff 全绿）；全量验收 31 PASS / 9 SKIP / 2 FAIL（2 FAIL 为根目录缺 _mk_guard_fix_selftest.py / _mk_fresh_selftest.py，非本次架构回归）。
+【诚实边界】backend_chain 不假装跑四层（0/both skipped）；dgtf_engine 的 lane 产物只链接不改写；旧链 runtime 审计为后补 warn；纯对话 final 与后端原答案逐字一致；本次不做视觉重设计。
 【App 2.11.362（2026-11-17，ARCH · SA 能触发引擎 + 产物可反查会话，两条线并行）】· 引擎 V2.4.1
 【三层同时成立（用户确认：三个问题可以同时存在）】
 ① **SA 会话 ↔ SA 产物**：靠旁路文件建立归属；

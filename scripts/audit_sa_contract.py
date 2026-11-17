@@ -29,6 +29,8 @@ WHITELIST = {
     ("/api/sa/sessions", "action"),
     # 真正的 .get("items") 在 _human_conf_save 内部（跨函数），路由块内扫不到
     ("/api/super_agent/human_confirmations", "items"),
+    # run.arch 在 startUnifiedSaHome 的 _render 里读（跨函数），状态路由窗口扫不到
+    ("/api/super_agent/unified/run", "arch"),
 }
 
 ROUTE = re.compile(r'if p == ["\'](/api/(?:sa|super_agent)/[^"\']+)["\']')

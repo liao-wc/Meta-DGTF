@@ -1,0 +1,316 @@
+# -*- coding: utf-8 -*-
+"""L5 引擎层：四层执行 + 停止契约 + 适配器。
+
+适配器：
+- backend_chain：现有 backend_dispatch 调度链（只产生 lane 1 + 确定性 all）
+- agent_loop：现有 run_autonomous 四层工具循环（产生真实 0/1/both/all）
+- dgtf_engine：DGTF 生产引擎（产物链接；无法读到的 lane 诚实标 skipped）
+- dry：演练
+
+EnginePort 只负责“跑一次”，不做审计/发布；输出统一成 EngineResult dict。
+"""
+from __future__ import annotations
+
+import copy
+import time
+
+from . import contracts, philosophy, symbolic
+
+
+def _now_ms(t0: float) -> int:
+    return int((time.time() - float(t0 or time.time())) * 1000)
+
+
+def engine_result(name: str, ok: bool = False, answer: str = "",
+                  backend: str = "", stop_reason: str = "",
+                  lanes=None, attempts=None, evidence=None, tools: int = 0,
+                  changed=None, tokens: int = 0, plan=None, meta=None,
+                  output: str = "", events=None, ms: int = 0,
+                  fallback_from: str = "") -> dict:
+    return {
+        "schema": contracts.ENGINE_SCHEMA,
+        "name": str(name or ""),
+        "ok": bool(ok),
+        "answer": str(answer or ""),
+        "backend": str(backend or ""),
+        "stop_reason": str(stop_reason or ("ok" if ok else "")),
+        "lanes": dict(lanes or {}),
+        "attempts": list(attempts or []),
+        "evidence": list(evidence or [])[:40],
+        "tools": int(tools or 0),
+        "changed": list(changed or [])[:100],
+        "tokens": int(tokens or 0),
+        "plan": dict(plan or {}),
+        "meta": dict(meta or {}),
+        "output": str(output or "")[:4000],
+        "events": list(events or [])[-200:],
+        "ms": int(ms or 0),
+        "fallback_from": str(fallback_from or ""),
+    }
+
+
+def _lane(lane: str, status: str = "done", output: str = "",
+          tools: int = 0, summary: str = "", **extra) -> dict:
+    row = {"lane": str(lane), "title": symbolic.lane_title(lane),
+           "status": str(status), "output": str(output or "")[:4000],
+           "tool_events": int(tools or 0), "summary": str(summary or "")[:1200]}
+    row.update(extra or {})
+    return row
+
+
+class BackendChainEngine:
+    """现有后端调度链；保留原有降级/留痕，只包一层 EngineResult。"""
+    name = "backend_chain"
+
+    def __init__(self, registry):
+        self.registry = registry
+
+    def run(self, exec_plan: dict, ctx: dict, emit=None) -> dict:
+        from .. import backend_dispatch as bd
+        t0 = time.time()
+        req = dict(exec_plan.get("request") or {})
+        task = str(req.get("task") or "")
+        planned = dict(exec_plan.get("dispatch_plan") or {})
+        out = bd.dispatch(task, ctx, self.registry, emit=emit, planned=planned)
+        answer = str(out.get("answer") or "")
+        lanes = {}
+        if answer:
+            lanes["1"] = _lane("1", "done" if out.get("ok") else "error",
+                               answer)
+        if answer:
+            lanes["all"] = _lane("all", "done",
+                                 "闭合：answer_present=%s；证据=%d"
+                                 % (bool(answer), len(out.get("attempts") or [])))
+        return engine_result(
+            self.name, ok=bool(out.get("ok")), answer=answer,
+            backend=str(out.get("backend") or ""),
+            stop_reason=str(out.get("stop_reason") or ""),
+            lanes=lanes, attempts=list(out.get("attempts") or []),
+            plan=dict(out.get("plan") or {}), meta=dict(out.get("meta") or {}),
+            output=str(out.get("output") or ""), ms=_now_ms(t0))
+
+
+def _history_memory(history) -> str:
+    rows = []
+    for h in list(history or [])[-12:]:
+        if not isinstance(h, dict):
+            continue
+        role = str(h.get("role") or "")
+        text = str(h.get("content") or "").strip()
+        if not text:
+            continue
+        rows.append(("用户：" if role == "user" else "助手：") + text[:1200])
+    return "\n".join(rows)[:5000]
+
+
+class AgentLoopEngine:
+    """四层工具循环；复用 RemoteExecutor 的密钥/搜索/官方工具接线。"""
+    name = "agent_loop"
+
+    def __init__(self, registry):
+        self.registry = registry
+
+    def run(self, exec_plan: dict, ctx: dict, emit=None) -> dict:
+        from ..executor_port import RemoteExecutor
+        t0 = time.time()
+        req = dict(exec_plan.get("request") or {})
+        task = str(req.get("task") or "")
+        budget = dict(exec_plan.get("budget") or {})
+        c = dict(ctx or {})
+        state = {
+            "goal": task,
+            "root": str(c.get("root") or req.get("root") or "."),
+            "permission": str(c.get("permission") or req.get("permission")
+                              or "workspace-write"),
+            "allow_web": bool(c.get("allow_web", True)),
+            "memory": _history_memory(req.get("history")),
+            "instructions": philosophy.system_rules(),
+            "route": list(exec_plan.get("route") or ()),
+            "target_route": list(exec_plan.get("route") or ()),
+        }
+        ex = RemoteExecutor(max_steps=int(budget.get("max_steps") or 4),
+                            max_tool_steps=int(budget.get("max_tool_steps") or 4))
+        evs = []
+
+        def _on_ev(ev):
+            evs.append(ev)
+            if emit is not None:
+                try:
+                    emit(ev)
+                except Exception:
+                    pass
+
+        try:
+            st = ex.run(state, timeout_s=float(budget.get("max_wall_s") or 240),
+                        emit=_on_ev)
+        except Exception as exc:  # noqa: BLE001
+            return engine_result(self.name, ok=False,
+                                 stop_reason="exception",
+                                 attempts=[{"backend": "remote", "ok": False,
+                                            "note": "%s: %s" % (type(exc).__name__,
+                                                                str(exc)[:160]),
+                                            "ms": _now_ms(t0)}],
+                                 events=evs, ms=_now_ms(t0))
+        raw = dict(getattr(st, "raw", None) or {})
+        total = dict(raw.get("total") or {})
+        syn = dict(raw.get("synthesis") or {})
+        lanes = {}
+        route = set(exec_plan.get("route") or ())
+        executed = set(str(x) for x in (syn.get("executed") or []))
+        for s in (total.get("steps") or []):
+            lid = str((s or {}).get("step_id") or "")
+            if lid not in symbolic.LANE_IDS:
+                continue
+            if route and lid not in route and lid not in executed:
+                continue
+            lanes[lid] = _lane(
+                lid, "done" if (s or {}).get("ok", True) else "error",
+                str((s or {}).get("summary") or ""),
+                summary=str((s or {}).get("title") or ""))
+        answer = str(total.get("answer") or syn.get("answer")
+                     or getattr(st, "output", "") or "")
+        done_ev = next((e for e in reversed(evs)
+                        if isinstance(e, dict) and e.get("type") == "done"), {})
+        status = str(total.get("status") or getattr(st, "note", "") or "")
+        stop = str(done_ev.get("stop_reason") or total.get("stop_reason")
+                   or (status if status != "done" else "ok"))
+        evidence = list(total.get("evidence") or [])
+        tools = sum(1 for e in evs if isinstance(e, dict)
+                    and e.get("type") == "tool_call")
+        return engine_result(
+            self.name, ok=bool(getattr(st, "ok", False)), answer=answer,
+            backend=str((exec_plan.get("dispatch_plan") or {}).get("chosen")
+                        or "remote"),
+            stop_reason=stop, lanes=lanes,
+            attempts=[{"backend": "agent_loop", "ok": bool(getattr(st, "ok", False)),
+                       "note": "四层循环：" + (status or "?"),
+                       "ms": _now_ms(t0)}],
+            evidence=evidence, tools=tools,
+            changed=list(done_ev.get("changed") or []),
+            tokens=int(done_ev.get("tokens") or 0),
+            plan=dict(exec_plan.get("dispatch_plan") or {}),
+            meta={"executed": sorted(executed), "warning": done_ev.get("warning") or ""},
+            output=str(getattr(st, "output", "") or ""),
+            events=evs, ms=_now_ms(t0))
+
+
+class DGTFEngine:
+    """DGTF 生产引擎适配器：只通过注册表里的 engine 端口调用，不直接 import 引擎。"""
+    name = "dgtf_engine"
+
+    def __init__(self, registry):
+        self.registry = registry
+
+    def run(self, exec_plan: dict, ctx: dict, emit=None) -> dict:
+        t0 = time.time()
+        req = dict(exec_plan.get("request") or {})
+        task = str(req.get("task") or "")
+        backend = self.registry.get("engine") if self.registry is not None else None
+        if backend is None:
+            return engine_result(self.name, ok=False,
+                                 stop_reason="no_backend",
+                                 attempts=[{"backend": "engine", "ok": False,
+                                            "note": "engine 后端未注册",
+                                            "ms": _now_ms(t0)}],
+                                 ms=_now_ms(t0))
+        try:
+            ok, why = backend.available(dict(ctx or {}))
+        except Exception as exc:  # noqa: BLE001
+            ok, why = False, "%s: %s" % (type(exc).__name__, str(exc)[:120])
+        if not ok:
+            return engine_result(self.name, ok=False,
+                                 stop_reason="no_backend",
+                                 attempts=[{"backend": "engine", "ok": False,
+                                            "note": str(why or "不可用")[:160],
+                                            "ms": _now_ms(t0)}],
+                                 ms=_now_ms(t0))
+        try:
+            r = backend.run(task, dict(ctx or {}), emit=emit)
+        except Exception as exc:  # noqa: BLE001
+            return engine_result(self.name, ok=False, stop_reason="exception",
+                                 attempts=[{"backend": "engine", "ok": False,
+                                            "note": "%s: %s" % (type(exc).__name__,
+                                                                str(exc)[:160]),
+                                            "ms": _now_ms(t0)}],
+                                 ms=_now_ms(t0))
+        answer = str(getattr(r, "answer", "") or "")
+        meta = dict(getattr(r, "meta", None) or {})
+        lanes = {}
+        if answer:
+            lanes["1"] = _lane("1", "done", answer)
+            lanes["all"] = _lane("all", "done", "闭合：引擎产物 "
+                                 + str(meta.get("engine_output") or meta.get("engine_task_id") or ""))
+        return engine_result(
+            self.name, ok=bool(getattr(r, "ok", False)), answer=answer,
+            backend="engine", stop_reason="ok" if getattr(r, "ok", False) else "all_failed",
+            lanes=lanes,
+            attempts=[{"backend": "engine", "ok": bool(getattr(r, "ok", False)),
+                       "note": str(getattr(r, "note", "") or "")[:160],
+                       "ms": _now_ms(t0)}],
+            plan=dict(exec_plan.get("dispatch_plan") or {}),
+            meta=meta, output=str(getattr(r, "output", "") or ""),
+            ms=_now_ms(t0))
+
+
+class DryEngine:
+    """演练：只证明链路通，不碰真实后端。"""
+    name = "dry"
+
+    def __init__(self, registry):
+        self.registry = registry
+
+    def run(self, exec_plan: dict, ctx: dict, emit=None) -> dict:
+        from .. import backend_dispatch as bd
+        t0 = time.time()
+        req = dict(exec_plan.get("request") or {})
+        task = str(req.get("task") or "")
+        backend = self.registry.get("dry") if self.registry is not None else None
+        if backend is None:
+            return engine_result(self.name, ok=False, stop_reason="no_backend",
+                                 ms=_now_ms(t0))
+        r = backend.run(task, dict(ctx or {}), emit=emit)
+        ans = str(getattr(r, "answer", "") or "")
+        return engine_result(
+            self.name, ok=bool(getattr(r, "ok", False)), answer=ans,
+            backend="dry", stop_reason="ok" if getattr(r, "ok", False) else "all_failed",
+            lanes={"1": _lane("1", "done" if getattr(r, "ok", False) else "error", ans),
+                   "all": _lane("all", "done", "闭合：演练")},
+            attempts=[{"backend": "dry", "ok": bool(getattr(r, "ok", False)),
+                       "note": str(getattr(r, "note", "") or "")[:160],
+                       "ms": _now_ms(t0)}],
+            plan=dict(exec_plan.get("dispatch_plan") or {}),
+            ms=_now_ms(t0))
+
+
+def _make(name: str, registry):
+    return {
+        "backend_chain": BackendChainEngine,
+        "agent_loop": AgentLoopEngine,
+        "dgtf_engine": DGTFEngine,
+        "dry": DryEngine,
+    }.get(str(name), BackendChainEngine)(registry)
+
+
+def run_engine(exec_plan: dict, registry, ctx: dict, emit=None) -> dict:
+    """按 ExecPlan 选适配器；agent_loop/dgtf_engine 失败时降级到后端链。"""
+    name = str(exec_plan.get("engine") or "backend_chain")
+    if name not in contracts.ENGINE_NAMES:
+        name = "backend_chain"
+    primary = _make(name, registry)
+    res = primary.run(exec_plan, dict(ctx or {}), emit=emit)
+    if res.get("ok") or name == "backend_chain":
+        return res
+    chain = list((exec_plan.get("dispatch_plan") or {}).get("chain") or [])
+    failed = str(res.get("backend") or "")
+    fallback_chain = [x for x in chain if x and x != failed]
+    if not fallback_chain:
+        return res
+    fb_plan = copy.deepcopy(exec_plan)
+    fb_plan["engine"] = "backend_chain"
+    fb_plan["dispatch_plan"] = dict(fb_plan.get("dispatch_plan") or {})
+    fb_plan["dispatch_plan"]["chain"] = fallback_chain
+    fb_plan["dispatch_plan"]["chosen"] = fallback_chain[0]
+    fb = BackendChainEngine(registry).run(fb_plan, dict(ctx or {}), emit=emit)
+    fb["attempts"] = list(res.get("attempts") or []) + list(fb.get("attempts") or [])
+    fb["fallback_from"] = name
+    return fb

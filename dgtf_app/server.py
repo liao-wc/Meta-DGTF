@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.362"
+APP_VERSION = "2.12.0"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6653,6 +6653,7 @@ def _normalize_sa_run(run: dict) -> dict:
     r.setdefault("plan", {})
     r.setdefault("timeline", [])
     r.setdefault("dispatch_events", [])
+    r.setdefault("arch", {})
     r.setdefault("status", "done" if r["final"] else "idle")
     r.setdefault("ticket_stage", r["status"])
     r.setdefault("owner", "router")
@@ -6680,6 +6681,21 @@ def _normalize_sa_run(run: dict) -> dict:
                 except Exception:
                     r["elapsed_s"] = 0.0
     return r
+
+
+def _sa_arch_enabled() -> bool:
+    import os as _os_arch
+    return str(_os_arch.getenv("DGTF_SA_ARCH", "1")).strip().lower() not in (
+        "0", "false", "off", "no")
+
+
+def _sa_arch_run(task, ctx, registry, emit=None):
+    """DGTF 完整架构统一入口；异常由调用方降级到旧 dispatch。"""
+    from dgtf_super_agent.src import dgtf_arch as _arch
+    return _arch.run(str(task or ""), ctx=dict(ctx or {}),
+                     registry=registry,
+                     root=Path(__file__).resolve().parent.parent,
+                     emit=emit)
 
 
 def _super_agent_unified_run_impl(payload: dict) -> dict:
@@ -9664,6 +9680,21 @@ def _sa_async_save(run: dict) -> bool:
         rid = str((run or {}).get("id") or "")
         if not rid or any(c not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_" for c in rid):
             return False
+        # ★ DGTF 完整架构统一收口：旧链/新链只要走到终态，都补 11 层信封。
+        #   新链在 _sa_arch_run 里已有 arch，这里只补旧链（dispatch=false/team/v2/local）。
+        try:
+            _st_arch = str((run or {}).get("status") or "")
+            if _st_arch in ("done", "error") and not (run or {}).get("arch"):
+                if _sa_arch_enabled():
+                    from dgtf_super_agent.src import dgtf_arch as _arch_wrap
+                    run["arch"] = _arch_wrap.wrap_terminal_run(
+                        run, root=Path(__file__).resolve().parent.parent)
+                else:
+                    run["arch"] = {"disabled": True,
+                                   "schema": "meta_dgtf.super_agent.architecture.v1"}
+        except Exception as _wrap_exc:  # noqa: BLE001
+            run["arch"] = {"error": "%s: %s" % (type(_wrap_exc).__name__,
+                                                str(_wrap_exc)[:200])}
         _SA_ASYNC_DIR.mkdir(parents=True, exist_ok=True)
         p = _SA_ASYNC_DIR / (rid + ".json")
         tmp = p.with_suffix(".tmp")
@@ -19059,10 +19090,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/orchestration/architecture":
             try:
-                from dgtf_super_agent.src.orchestration import (
-                    architecture as _orch_arch)
+                from dgtf_super_agent.src.dgtf_arch import (
+                    architecture_model as _arch_model)
                 return self._json({"ok": True,
-                                   "architecture": _orch_arch()})
+                                   "architecture": _arch_model()})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/orchestration/plan":
@@ -21996,6 +22027,22 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_hcs:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_hcs)[:200]}, 500)
+        if p == "/api/super_agent/arch/signoff":
+            if not self._guard(mutate=True):
+                return
+            try:
+                _sg = self._read_json() or {}
+                from dgtf_super_agent.src.dgtf_arch import signoff as _arch_sign
+                _sgo = _arch_sign(
+                    Path(__file__).resolve().parent.parent,
+                    str(_sg.get("run_id") or ""),
+                    str(_sg.get("label") or ""),
+                    str(_sg.get("note") or ""),
+                    str(_sg.get("signer") or "human"))
+                return self._json(_sgo, 200 if _sgo.get("ok") else 400)
+            except Exception as _exc_sg:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_sg)[:200]}, 500)
         if p == "/api/super_agent/cadf/blind/vote":
             if not self._guard(mutate=True):
                 return
@@ -22442,6 +22489,7 @@ class Handler(BaseHTTPRequestHandler):
                         else:
                             _d_ctx["history"] = _sa_hist.history(
                                 session_id=_d_sid, limit=12)
+                    _d_ctx["session_id"] = _d_sid
                     _d_events = []
                     _d_reg = _build_reg(_d_ctx)
 
@@ -22449,13 +22497,15 @@ class Handler(BaseHTTPRequestHandler):
                     if bool(_payload_ur.get("async")):
                         import threading as _th_da
                         _d_rid = "sa-" + _d_uuid.uuid4().hex[:10]
+                        _d_ctx["run_id"] = _d_rid
                         _d_created = _d_time.time()
                         _dq = {"id": _d_rid, "task": _d_task, "mode": "dispatch",
                                "created": _d_created, "status": "running",
                                "ticket_stage": "running", "owner": "backend_dispatch",
                                "final": "", "backend": "", "stop_reason": "",
                                "attempts": [], "plan": {}, "timeline": [],
-                               "dispatch_events": [], "session_id": _d_sid,
+                               "dispatch_events": [], "arch": {},
+                               "session_id": _d_sid,
                                "priority": _payload_ur.get("priority"),
                                "history_turns": (len(_d_ctx.get("history") or []) // 2)}
 
@@ -22471,7 +22521,8 @@ class Handler(BaseHTTPRequestHandler):
                                 if (_now - _d_last_save[0] < 0.7
                                         and _key not in ("dispatch_plan",
                                                          "dispatch_attempt",
-                                                         "error")):
+                                                         "error")
+                                        and not _key.startswith("arch_")):
                                     return
                                 _d_last_save[0] = _now
                             except Exception:
@@ -22491,8 +22542,12 @@ class Handler(BaseHTTPRequestHandler):
 
                         def _d_bg():
                             try:
-                                _o = _bd.dispatch(_d_task, _d_ctx, _d_reg,
-                                                  emit=_d_emit)
+                                if _sa_arch_enabled():
+                                    _o = _sa_arch_run(_d_task, _d_ctx,
+                                                      _d_reg, emit=_d_emit)
+                                else:
+                                    _o = _bd.dispatch(_d_task, _d_ctx, _d_reg,
+                                                      emit=_d_emit)
                                 _dq.update({
                                     "status": "done" if _o.get("ok") else "error",
                                     "ticket_stage": "done",
@@ -22501,6 +22556,7 @@ class Handler(BaseHTTPRequestHandler):
                                     "stop_reason": str(_o.get("stop_reason") or ""),
                                     "attempts": _o.get("attempts") or [],
                                     "plan": _o.get("plan") or {},
+                                    "arch": _o.get("arch") or {},
                                     "timeline": _bd.timeline(_d_events),
                                     "dispatch_events": _d_events[-40:]})
                                 if _sa_hist is not None and bool(_o.get("ok")):
@@ -22526,8 +22582,14 @@ class Handler(BaseHTTPRequestHandler):
                         return self._json({"ok": True, "async": True,
                                            "run": _normalize_sa_run(_dq)})
 
-                    _d_out = _bd.dispatch(_d_task, _d_ctx, _d_reg,
-                                          emit=_d_events.append)
+                    _d_rid = "sa-" + _d_uuid.uuid4().hex[:10]
+                    _d_ctx["run_id"] = _d_rid
+                    if _sa_arch_enabled():
+                        _d_out = _sa_arch_run(_d_task, _d_ctx, _d_reg,
+                                              emit=_d_events.append)
+                    else:
+                        _d_out = _bd.dispatch(_d_task, _d_ctx, _d_reg,
+                                              emit=_d_events.append)
                     # 只把「成功且有答案」的轮次写进历史（失败/空答案不污染）。
                     if _sa_hist is not None and bool(_d_out.get("ok")):
                         try:
@@ -22536,7 +22598,7 @@ class Handler(BaseHTTPRequestHandler):
                         except Exception:
                             pass
                     _d_run = {
-                        "id": "sa-" + _d_uuid.uuid4().hex[:10],
+                        "id": _d_rid,
                         "task": _d_task, "mode": "dispatch",
                         "created": _d_time.time(),
                         "status": "done" if _d_out.get("ok") else "error",
@@ -22546,6 +22608,7 @@ class Handler(BaseHTTPRequestHandler):
                         "stop_reason": str(_d_out.get("stop_reason") or ""),
                         "attempts": _d_out.get("attempts") or [],
                         "plan": _d_out.get("plan") or {},
+                        "arch": _d_out.get("arch") or {},
                         "timeline": _bd.timeline(_d_events),
                         "dispatch_events": _d_events[-40:],
                         "session_id": _d_sid,

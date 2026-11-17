@@ -1,0 +1,488 @@
+# -*- coding: utf-8 -*-
+"""DGTF 完整架构主流程：11 层 + 五段审计 + staging 发布 + 验收/外部验证。
+
+入口：
+- run(task, ctx, registry, root, emit)：新 run 走完整 11 层。
+- wrap_terminal_run(run, root)：旧链终态补架构信封（legacy=true）。
+
+本模块不导入 App / DGTF 引擎；registry 由调用方注入。
+"""
+from __future__ import annotations
+
+import copy
+import json
+import os
+import time
+from pathlib import Path
+
+from . import (acceptance, audit, contracts, engine as engine_mod, external,
+               interface, orchestrator, output, philosophy, publication,
+               symbolic, view)
+
+
+def enabled() -> bool:
+    return str(os.getenv("DGTF_SA_ARCH", "1")).strip().lower() not in (
+        "0", "false", "off", "no")
+
+
+def _emit(emit, ev: dict) -> None:
+    if emit is None:
+        return
+    try:
+        emit(dict(ev))
+    except Exception:
+        pass
+
+
+class _EventList(list):
+    """事件列表：append 时同步 emit，保证 UI 实时看到阶段。"""
+
+    def __init__(self, sink=None):
+        super().__init__()
+        self.sink = sink
+
+    def append(self, row):
+        super().append(row)
+        if self.sink is not None:
+            _emit(self.sink, row)
+
+
+def _layer_rows(layers: dict) -> list:
+    rows = []
+    for lid in contracts.LAYER_IDS:
+        rows.append(layers.get(lid) or contracts.layer_result(
+            lid, "skipped", "not_reached"))
+    return rows
+
+
+def _set_layer(layers: dict, lid: str, status: str, reason: str = "",
+               summary: str = "", ms: int = 0, events=None, **extra) -> dict:
+    row = contracts.layer_result(lid, status, reason, summary, ms, **extra)
+    layers[str(lid)] = row
+    if events is not None:
+        events.append({"type": "arch_layer", "layer": str(lid),
+                       "title": row["title"], "status": row["status"],
+                       "reason": row["reason"], "summary": row["summary"]})
+    return row
+
+
+def _audit_event(events, report: dict) -> None:
+    checks = list((report or {}).get("checks") or [])
+    passed = sum(1 for x in checks if x.get("status") == "pass")
+    events.append({"type": "arch_audit", "stage": report.get("stage"),
+                   "title": report.get("title"), "status": report.get("status"),
+                   "passed": passed, "checks": len(checks)})
+
+
+def _trace_text(events) -> str:
+    return "\n".join(json.dumps(e, ensure_ascii=False) for e in (events or []))
+
+
+def _stage_draft(arch: dict, layers: dict, stages: dict) -> dict:
+    d = copy.deepcopy(arch)
+    d["layers"] = _layer_rows(layers)
+    d["stages"] = dict(stages or {})
+    return d
+
+
+def _finish(arch: dict, layers: dict, stage_reports: dict, engine_result: dict,
+            output_result: dict, exec_plan: dict, root: Path, run_id: str,
+            req: dict, events: list, emit=None, stage_info=None,
+            publication_result=None, final_dir="") -> dict:
+    # 1) 补齐 11 层
+    for lid in contracts.LAYER_IDS:
+        if lid not in layers:
+            _set_layer(layers, lid, "skipped", "not_reached")
+
+    # 2) 五段审计汇总
+    audit_summary = audit.aggregate(stage_reports)
+    arch["audit"] = audit_summary
+
+    # 3) staging + 发布（若调用方还没做）
+    if stage_info is None:
+        draft = _stage_draft(arch, layers, stage_reports)
+        stage_info = publication.stage(root, run_id, {
+            "answer.md": str(output_result.get("final") or ""),
+            "run.json": draft,
+            "trace.ndjson": _trace_text(events),
+        })
+        post = audit.post_output(stage_info["stage_dir"])
+        stage_reports["post_output"] = post
+        _audit_event(events, post)
+        audit_summary = audit.aggregate(stage_reports)
+        arch["audit"] = audit_summary
+        publication_result = publication.publish(stage_info["stage_dir"],
+                                                 stage_reports)
+    if publication_result is None:
+        publication_result = {"published": False, "blocked": True,
+                              "stage_dir": str((stage_info or {}).get("stage_dir") or ""),
+                              "final_dir": str((stage_info or {}).get("final_dir") or ""),
+                              "files": [], "audit": audit_summary,
+                              "reason": "not_published"}
+
+    # 4) 先填 arch 基础字段，再外部验证/验收/层状态
+    arch["answer"] = str(output_result.get("final") or "")
+    arch["engine"] = dict(engine_result or {})
+    arch["output"] = dict(output_result or {})
+    arch["decision"] = dict((exec_plan or {}).get("decision") or {})
+    arch["stages"] = dict(stage_reports or {})
+    arch["publication"] = publication_result
+    arch["external"] = external.default(arch)
+    if publication_result.get("published"):
+        run_directory = Path(publication_result.get("final_dir") or
+                             (stage_info or {}).get("final_dir") or
+                             publication.run_dir(root, run_id))
+    else:
+        run_directory = Path(publication_result.get("stage_dir") or
+                             (stage_info or {}).get("stage_dir") or
+                             publication.run_dir(root, run_id))
+    acc = acceptance.accept(run_directory, arch)
+    arch["acceptance"] = acc
+    arch["artifacts"] = publication.artifact_list(run_directory)
+    _set_layer(layers, "8", "executed" if publication_result else "error",
+               summary=("已发布 " + str(len(publication_result.get("files") or []))
+                        + " 个文件") if publication_result.get("published")
+               else ("发布被阻断：" + str(publication_result.get("reason") or "")))
+    _set_layer(layers, "9", "executed", summary="验收：" + str(acc.get("status")))
+    _set_layer(layers, "10", "executed", summary="外部验证："
+               + str((arch.get("external") or {}).get("status")))
+    arch["layers"] = _layer_rows(layers)
+    arch["events"] = list(events or [])[-120:]
+    arch["finished_at"] = time.time()
+    arch["degraded"] = bool(arch.get("degraded"))
+
+    # 5) 状态与停止原因
+    final = str(arch.get("answer") or "")
+    aud_status = str(audit_summary.get("status") or "warn")
+    pub_ok = bool(publication_result.get("published"))
+    if aud_status == "fail" or not pub_ok:
+        arch["status"] = "fail"
+    elif arch.get("degraded"):
+        arch["status"] = "degraded"
+    elif aud_status == "warn":
+        arch["status"] = "warn"
+    else:
+        arch["status"] = "pass"
+    if not final.strip():
+        stop = str((engine_result or {}).get("stop_reason") or "empty_answer")
+    elif aud_status == "fail":
+        stop = "audit_blocked"
+    elif not pub_ok:
+        stop = "published_blocked"
+    else:
+        stop = str((engine_result or {}).get("stop_reason") or "ok")
+    arch["stop_reason"] = stop
+    events.append({"type": "arch_publish",
+                   "published": bool(publication_result.get("published")),
+                   "dir": str(run_directory),
+                   "reason": str(publication_result.get("reason") or "")})
+    events.append({"type": "arch_accept", "status": str(acc.get("status") or "")})
+    events.append({"type": "arch_external",
+                   "status": str((arch.get("external") or {}).get("status") or "")})
+    arch["events"] = list(events or [])[-120:]
+
+    # 6) 侧车（run.json 最后写，包含最终 arch）
+    try:
+        run_directory.mkdir(parents=True, exist_ok=True)
+        (run_directory / "external.json").write_text(
+            json.dumps(arch.get("external") or {}, ensure_ascii=False, indent=1),
+            encoding="utf-8")
+        (run_directory / "acceptance.json").write_text(
+            json.dumps(arch.get("acceptance") or {}, ensure_ascii=False, indent=1),
+            encoding="utf-8")
+        (run_directory / "run.json").write_text(
+            json.dumps(arch, ensure_ascii=False, indent=1), encoding="utf-8")
+    except Exception as exc:  # noqa: BLE001
+        arch["write_error"] = str(exc)[:200]
+    try:
+        publication.prune(root, keep=int(os.getenv("DGTF_SA_RUNS_KEEP", "200") or 200))
+    except Exception:
+        pass
+    return view.to_dispatch_result(arch)
+
+
+def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
+              emit=None, feedback=None) -> dict:
+    if not enabled():
+        return {"ok": False, "answer": "", "backend": "",
+                "stop_reason": "arch_disabled", "plan": {}, "attempts": [],
+                "meta": {"degraded": True},
+                "arch": {"schema": contracts.SCHEMA, "disabled": True,
+                         "layers": [], "status": "skipped"}}
+    root_p = Path(root or contracts.default_root())
+    req = interface.accept(task, ctx or {}, (ctx or {}).get("run_id"), root_p)
+    run_id = req["run_id"]
+    arch = contracts.new_arch(run_id, req["task"])
+    arch["created_at"] = float(req.get("created_at") or time.time())
+    layers = {}
+    stage_reports = {}
+    events = _EventList(emit)
+    t0 = time.time()
+
+    def ev(row: dict) -> None:
+        events.append(dict(row))
+
+    # L0 / L1
+    _set_layer(layers, "0", "executed",
+               summary="原则/约束已应用：" + philosophy.SOUL_VERSION,
+               events=events)
+    _set_layer(layers, "2", "executed", summary="请求已归一化", events=events)
+
+    # 输入前审计
+    pre = audit.pre_input(req, ctx or {})
+    stage_reports["pre_input"] = pre
+    ev({"type": "arch_audit", "stage": "pre_input", "title": pre["title"],
+        "status": pre["status"], "passed": sum(
+            1 for x in pre["checks"] if x.get("status") == "pass"),
+        "checks": len(pre["checks"])})
+    stop_early = str(pre.get("status") or "") == "fail"
+
+    # L3 / L4（pre_input fail 时不执行引擎，但保留可解释计划）
+    if stop_early:
+        decision = contracts.decision_record(
+            "blocked", "meta", "backend_chain", [], [], {},
+            ["输入前审计 fail，停止编排"], 0.0)
+        exec_plan = {"schema": contracts.DECISION_SCHEMA, "request": req,
+                     "run_id": run_id, "decision": decision,
+                     "dispatch_plan": {}, "route": [], "engine": "backend_chain",
+                     "budget": {}, "stop_conditions": {}, "artifact_dir": ""}
+    else:
+        try:
+            exec_plan = orchestrator.plan(req, registry, feedback=feedback)
+        except Exception as exc:  # noqa: BLE001
+            decision = contracts.decision_record(
+                "error", "meta", "backend_chain", [], [], {},
+                ["oracle 异常：%s: %s" % (type(exc).__name__, str(exc)[:160])],
+                0.0)
+            exec_plan = {"schema": contracts.DECISION_SCHEMA, "request": req,
+                         "run_id": run_id, "decision": decision,
+                         "dispatch_plan": {}, "route": [], "engine": "backend_chain",
+                         "budget": {}, "stop_conditions": {},
+                         "artifact_dir": ""}
+            arch["degraded"] = True
+            stop_early = True
+    _set_layer(layers, "3", "executed" if exec_plan.get("route") else "skipped",
+               reason="" if exec_plan.get("route") else "no_route",
+               summary="路线：" + ",".join(exec_plan.get("route") or []),
+               events=events)
+    _set_layer(layers, "4", "executed" if exec_plan.get("decision") else "error",
+               summary="engine=" + str(exec_plan.get("engine") or "")
+               + " need=" + str((exec_plan.get("decision") or {}).get("need") or ""),
+               events=events)
+    _set_layer(layers, "1", "executed",
+               summary="路线=" + ",".join(exec_plan.get("route") or [])
+               + " 停止原因表=" + str(len(symbolic.STOP_REASONS)),
+               events=events)
+
+    # 输入后审计
+    post = audit.post_input(exec_plan)
+    stage_reports["post_input"] = post
+    ev({"type": "arch_audit", "stage": "post_input", "title": post["title"],
+        "status": post["status"], "passed": sum(
+            1 for x in post["checks"] if x.get("status") == "pass"),
+        "checks": len(post["checks"])})
+    if str(post.get("status") or "") == "fail":
+        stop_early = True
+
+    # L5 引擎
+    if stop_early:
+        engine_result = engine_mod.engine_result(
+            "skipped", ok=False, stop_reason="upstream_fail")
+        _set_layer(layers, "5", "skipped", "upstream_audit_fail",
+                   summary="上游审计失败，未执行", events=events)
+    else:
+        try:
+            engine_result = engine_mod.run_engine(exec_plan, registry,
+                                                  dict(ctx or {}), emit=emit)
+        except Exception as exc:  # noqa: BLE001
+            engine_result = engine_mod.engine_result(
+                "exception", ok=False, stop_reason="exception",
+                attempts=[{"backend": "", "ok": False,
+                           "note": "%s: %s" % (type(exc).__name__, str(exc)[:160]),
+                           "ms": int((time.time() - t0) * 1000)}])
+            arch["degraded"] = True
+        if engine_result.get("fallback_from"):
+            arch["degraded"] = True
+        _set_layer(layers, "5", "executed" if engine_result.get("ok") else "error",
+                   summary="engine=" + str(engine_result.get("name") or "")
+                   + " backend=" + str(engine_result.get("backend") or "")
+                   + " lanes=" + ",".join(sorted(engine_result.get("lanes") or {})),
+                   ms=int(engine_result.get("ms") or 0), events=events)
+
+    # 运行中审计
+    run_rep = audit.runtime(engine_result, exec_plan)
+    stage_reports["runtime"] = run_rep
+    ev({"type": "arch_audit", "stage": "runtime", "title": run_rep["title"],
+        "status": run_rep["status"], "passed": sum(
+            1 for x in run_rep["checks"] if x.get("status") == "pass"),
+        "checks": len(run_rep["checks"])})
+
+    # L6 输出调度
+    mode = str((ctx or {}).get("output_mode") or os.getenv(
+        "DGTF_SA_OUTPUT_MODE", "hybrid"))
+    out_res = output.schedule(engine_result, mode=mode)
+    _set_layer(layers, "6", "executed" if out_res.get("final") else "error",
+               summary="mode=" + str(out_res.get("mode") or "")
+               + " chars=" + str(len(out_res.get("final") or "")),
+               events=events)
+
+    # 输出前审计
+    pre_out = audit.pre_output(out_res, engine_result, exec_plan)
+    stage_reports["pre_output"] = pre_out
+    ev({"type": "arch_audit", "stage": "pre_output", "title": pre_out["title"],
+        "status": pre_out["status"], "passed": sum(
+            1 for x in pre_out["checks"] if x.get("status") == "pass"),
+        "checks": len(pre_out["checks"])})
+
+    # L7 审计汇总（先填，post_output 在 _finish 里补）
+    _set_layer(layers, "7", "executed",
+               summary="五段审计：" + str(audit.aggregate(stage_reports).get("status")),
+               events=events)
+
+    # L8 staging / 审计 / 发布（在 _finish 内完成）
+    return _finish(arch, layers, stage_reports, engine_result, out_res,
+                   exec_plan, root_p, run_id, req, events, emit=emit)
+
+
+def run(task: str, ctx: dict = None, registry=None, root=None,
+        emit=None, feedback=None) -> dict:
+    """架构主流程 + 最外层安全网。
+
+    任何未预期异常都降级到一次旧 dispatch；答案照常返回，
+    arch.degraded=true，审计 warn，不制造 500。
+    """
+    try:
+        return _run_impl(task, ctx, registry, root, emit, feedback)
+    except Exception as exc:  # noqa: BLE001
+        from .. import backend_dispatch as bd
+        rid = contracts.sanitize_run_id((ctx or {}).get("run_id")
+                                        or contracts.new_run_id())
+        arch = contracts.new_arch(rid, str(task or ""))
+        arch["layers"] = [contracts.layer_result(x, "skipped",
+                                                 "pipeline_exception")
+                          for x in contracts.LAYER_IDS]
+        arch["degraded"] = True
+        arch["status"] = "degraded"
+        arch["error"] = "%s: %s" % (type(exc).__name__, str(exc)[:300])
+        arch["audit"] = {"schema": contracts.AUDIT_SCHEMA, "status": "warn",
+                         "checks": 0, "blocking": False}
+        arch["external"] = external.default(arch)
+        arch["publication"] = {"published": False, "blocked": True,
+                               "dir": "", "files": [], "reason": "degraded"}
+        arch["acceptance"] = {"status": "blocked", "replay_key": ""}
+        try:
+            p = bd.plan(str(task or ""), dict(ctx or {}), registry)
+            out = bd.dispatch(str(task or ""), dict(ctx or {}), registry,
+                              emit=emit, planned=p)
+            arch["answer"] = str(out.get("answer") or "")
+            arch["engine"] = {"name": "fallback_dispatch",
+                              "ok": bool(out.get("ok")),
+                              "backend": str(out.get("backend") or ""),
+                              "stop_reason": str(out.get("stop_reason") or ""),
+                              "attempts": list(out.get("attempts") or []),
+                              "plan": dict(out.get("plan") or {})}
+            arch["decision"] = contracts.decision_record(
+                "error", "meta", "fallback_dispatch",
+                list((out.get("plan") or {}).get("chain") or []),
+                ["1", "all"], {}, [str(exc)[:200]], 0.0,
+                plan=dict(out.get("plan") or {}))
+            arch["stop_reason"] = str(out.get("stop_reason") or "degraded")
+            result = view.to_dispatch_result(arch)
+            result["ok"] = bool(out.get("ok"))
+            result["answer"] = arch["answer"]
+            result["backend"] = arch["engine"]["backend"]
+            result["attempts"] = arch["engine"]["attempts"]
+            result["plan"] = arch["engine"]["plan"]
+            result["arch"] = arch
+            return result
+        except Exception as exc2:  # noqa: BLE001
+            arch["answer"] = ""
+            arch["stop_reason"] = "exception"
+            arch["error"] = (arch.get("error", "") + " | fallback: "
+                             + type(exc2).__name__ + ": " + str(exc2)[:200])
+            result = view.to_dispatch_result(arch)
+            result["ok"] = False
+            result["answer"] = ""
+            result["stop_reason"] = "exception"
+            result["arch"] = arch
+            return result
+
+
+def _legacy_layers(run: dict) -> dict:
+    layers = {}
+    _set_layer(layers, "0", "legacy", "legacy_chain", "旧链未显式执行 L0；按同一原则补记录")
+    _set_layer(layers, "1", "legacy", "legacy_chain", "旧链路线由 run.route/mode 提供")
+    _set_layer(layers, "2", "executed", summary="请求/响应已存在")
+    _set_layer(layers, "3", "legacy", "legacy_chain",
+               "旧链编排：" + str(run.get("mode") or run.get("kind") or ""))
+    rd = run.get("route_decision") or {}
+    _set_layer(layers, "4", "executed" if rd else "legacy",
+               "" if rd else "no_route_decision",
+               "executor=" + str(rd.get("executor") or run.get("mode") or ""))
+    _set_layer(layers, "5", "legacy", "legacy_chain",
+               "旧链引擎：" + str(run.get("kind") or run.get("mode") or ""))
+    _set_layer(layers, "6", "executed", summary="final chars="
+               + str(len(str(run.get("final") or ""))))
+    return layers
+
+
+def wrap_terminal_run(run: dict, root=None) -> dict:
+    """旧链终态补 11 层架构信封；不改变 final/status。"""
+    r = dict(run or {})
+    if r.get("arch") and isinstance(r.get("arch"), dict) and r["arch"].get("layers"):
+        return dict(r["arch"])
+    if not enabled():
+        return {"schema": contracts.SCHEMA, "disabled": True,
+                "legacy": True, "layers": [], "status": "skipped"}
+    if str(r.get("status") or "") not in ("done", "error"):
+        return dict(r.get("arch") or {})
+    root_p = Path(root or contracts.default_root())
+    run_id = contracts.sanitize_run_id(r.get("id") or contracts.new_run_id())
+    task = str(r.get("task") or "")
+    final = str(r.get("final") or "")
+    arch = contracts.new_arch(run_id, task)
+    arch["legacy"] = True
+    arch["created_at"] = float(r.get("created") or time.time())
+    arch["answer"] = final
+    arch["stop_reason"] = str(r.get("stop_reason") or (
+        "ok" if str(r.get("status")) == "done" else "error"))
+    arch["decision"] = dict(r.get("route_decision") or {})
+    layers = _legacy_layers(r)
+    events = _EventList(None)
+    events.append({"type": "arch_legacy", "run_id": run_id,
+                   "mode": str(r.get("mode") or r.get("kind") or "")})
+    req = {"task": task, "run_id": run_id, "root": str(root_p),
+           "session_id": str(r.get("session_id") or ""),
+           "permission": "workspace-write", "ctx": {},
+           "attachments": [], "images": [], "history": []}
+    pre = audit.pre_input(req, {})
+    post = audit.post_input({"route": ["1", "all"], "engine": "backend_chain",
+                             "decision": {"chain": []}, "budget": {},
+                             "artifact_dir": str(publication.run_dir(root_p, run_id))})
+    engine_result = engine_mod.engine_result(
+        "legacy", ok=(str(r.get("status")) == "done"), answer=final,
+        backend=str(r.get("backend") or ""),
+        stop_reason=str(arch.get("stop_reason") or ""),
+        attempts=list(r.get("attempts") or []),
+        plan=dict(r.get("plan") or {}),
+        lanes=({"1": {"lane": "1", "status": "done", "output": final}}
+               if final else {}))
+    out_res = output.schedule(engine_result, mode="hybrid")
+    run_rep = audit.runtime(engine_result, {"route": ["1", "all"],
+                                            "budget": {}})
+    run_rep["checks"].append({"id": "runtime.trace", "status": "warn",
+                              "detail": "旧链无运行中 trace，runtime 段为后补"})
+    run_rep["status"] = "warn"
+    pre_out = audit.pre_output(out_res, engine_result, {"decision": {}})
+    stage_reports = {"pre_input": pre, "post_input": post,
+                     "runtime": run_rep, "pre_output": pre_out}
+    for sid, rep in stage_reports.items():
+        _audit_event(events, rep)
+    _set_layer(layers, "7", "executed", summary="后补五段审计", events=events)
+    exec_plan = {"request": req, "route": ["1", "all"],
+                 "engine": "backend_chain", "decision": arch["decision"],
+                 "budget": {}, "artifact_dir": str(publication.run_dir(root_p, run_id))}
+    finished = _finish(arch, layers, stage_reports, engine_result, out_res,
+                       exec_plan, root_p, run_id, req, events,
+                       emit=None, stage_info=None)
+    return dict((finished or {}).get("arch") or arch)

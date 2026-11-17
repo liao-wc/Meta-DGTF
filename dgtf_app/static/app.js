@@ -5980,6 +5980,16 @@ async function startUnifiedSaHome(question) {
     if (run.dsh_session_id) txt += " · DSH：" + String(run.dsh_session_id).slice(0, 18);
     if (run.kind === "team" && run.queue_id) txt += "\n团队任务：" + run.queue_id;
     if (run.backend) txt += "\n后端：" + String(run.backend);
+    const _arch = run.arch || {};
+    if (_arch && Array.isArray(_arch.layers) && _arch.layers.length) {
+      const _ex = _arch.layers.filter(function (x) {
+        return x && (x.status === "executed" || x.status === "legacy");
+      }).length;
+      txt += "\n架构：" + _ex + "/" + _arch.layers.length
+        + " 层 · 审计 " + String((_arch.audit || {}).status || "-")
+        + " · 发布 " + ((_arch.publication || {}).published ? "是" : "否")
+        + " · 外部 " + String((_arch.external || {}).status || "-");
+    }
     if (Array.isArray(run.attempts) && run.attempts.length > 1) {
       txt += " · 降级链：" + run.attempts.map(function (a) {
         return String((a && a.backend) || "?") + ((a && a.ok) ? "✓" : "✗");
@@ -16877,24 +16887,83 @@ async function loadSuperAgentArchitecture() {
   try {
     const r = await api("/api/agent/orchestration/architecture");
     const a = (r && r.architecture) || {};
+    const layers = Array.isArray(a.layers) ? a.layers : null;
     const pipe = a.pipeline || ["治理决策", "子会话并行执行", "收集结果",
       "统一输出", "学习回写", "恢复主会话"];
     box.textContent = "";
-    pipe.forEach(function (name, i) {
-      if (i) {
-        const arrow = document.createElement("span");
-        arrow.className = "sa-arch-arrow"; arrow.textContent = "→";
-        box.appendChild(arrow);
-      }
-      const node = document.createElement("span");
-      node.className = "sa-arch-node"; node.textContent = name;
-      box.appendChild(node);
-    });
+    if (layers && layers.length) {
+      layers.forEach(function (x, i) {
+        if (i) {
+          const arrow = document.createElement("span");
+          arrow.className = "sa-arch-arrow"; arrow.textContent = "→";
+          box.appendChild(arrow);
+        }
+        const node = document.createElement("span");
+        node.className = "sa-arch-node";
+        node.textContent = String((x && x.id) || i) + " "
+          + String((x && x.title) || "");
+        if (x && x.module) node.title = String(x.module) + " · "
+          + String(x.contract || "");
+        box.appendChild(node);
+      });
+    } else {
+      pipe.forEach(function (name, i) {
+        if (i) {
+          const arrow = document.createElement("span");
+          arrow.className = "sa-arch-arrow"; arrow.textContent = "→";
+          box.appendChild(arrow);
+        }
+        const node = document.createElement("span");
+        node.className = "sa-arch-node"; node.textContent = name;
+        box.appendChild(node);
+      });
+    }
     const meta = document.createElement("div");
     meta.className = "sa-arch-meta";
-    meta.textContent = "后端 " + String((a.backends || []).join(" / "))
-      + " · " + String(((a.policy || {}).mode) || "");
+    meta.textContent = "引擎 " + String((a.engines || a.backends || []).join(" / "))
+      + " · " + String(((a.policy || {}).mode) || "")
+      + (layers && layers.length ? (" · " + layers.length + " 层") : "");
     box.appendChild(meta);
+    try {
+      const st = await api("/api/super_agent/unified/status");
+      const latest = (st && st.latest) || {};
+      const arch = latest.arch || {};
+      const ext = arch.external || {};
+      const rid = String(arch.run_id || latest.id || "");
+      if (rid) {
+        const line = document.createElement("div");
+        line.className = "sa-arch-meta";
+        line.textContent = "外部验证：" + String(ext.status || "unverified")
+          + " · 最近 run " + rid.slice(0, 22)
+          + (arch.legacy ? " · 旧链信封" : "");
+        box.appendChild(line);
+        if ((arch.publication || {}).published) {
+          const bar = document.createElement("div");
+          bar.className = "sa-arch-meta";
+          [["pass", "签署通过"], ["partial", "部分通过"], ["fail", "不通过"]]
+            .forEach(function (pair) {
+              const b = document.createElement("button");
+              b.className = "ghost";
+              b.style.cssText = "font-size:10px;padding:1px 8px;margin-right:6px";
+              b.textContent = pair[1];
+              b.onclick = async function () {
+                b.disabled = true;
+                try {
+                  await api("/api/super_agent/arch/signoff", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({run_id: rid, label: pair[0],
+                                          note: "架构卡人工签署"}),
+                    timeout_ms: 30000});
+                } catch (_) {}
+                loadSuperAgentArchitecture();
+              };
+              bar.appendChild(b);
+            });
+          box.appendChild(bar);
+        }
+      }
+    } catch (_) {}
   } catch (e) {
     box.textContent = "架构读取失败：" + String(e.message || e).slice(0, 100);
   }

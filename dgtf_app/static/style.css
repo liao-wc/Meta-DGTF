@@ -3029,6 +3029,7 @@ html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
 .sa-plan-step.active{color:#8fc0ff;border-color:rgba(110,160,255,.5);
   background:rgba(80,130,255,.10);animation:saPulseText 1.6s infinite}
 .sa-arch{display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:10.5px;color:var(--t2)}
+@media (max-width: 720px){.sa-arch{font-size:9.5px;gap:3px}.sa-arch-node{padding:2px 5px}}
 .sa-arch-node{padding:2px 8px;border:1px solid var(--hair);border-radius:6px;background:var(--s2)}
 .sa-arch-arrow{color:var(--t3)}
 .sa-arch-meta{width:100%;font-size:10px;color:var(--t3);margin-top:2px}

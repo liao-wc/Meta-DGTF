@@ -20,7 +20,7 @@
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 READ_ONLY = "read-only"
 WORKSPACE_WRITE = "workspace-write"
@@ -32,6 +32,9 @@ class StepResult:
     progress: bool = False
     note: str = ""
     output: str = ""
+    # 执行器原始结果（例如 run_autonomous 的 total/synthesis），
+    # 供架构层读取四层过程；不进入 as_dict，避免污染现有 JSON 契约。
+    raw: dict = field(default_factory=dict)
 
     def as_dict(self) -> dict:
         return {"ok": bool(self.ok), "progress": bool(self.progress),
@@ -878,10 +881,15 @@ class RemoteExecutor(ExecutorPort):
                     _search = None
             res = run_autonomous(str(state.get("goal") or ""), llm,
                                  str(state.get("root") or "."), _on_ev,
-                                 permission=WORKSPACE_WRITE,
+                                 permission=str(state.get("permission")
+                                                or WORKSPACE_WRITE),
                                  max_steps=self.max_steps,
                                  max_tool_steps=self.max_tool_steps,
                                  max_wall_seconds=float(timeout_s or 90),
+                                 memory=str(state.get("memory") or ""),
+                                 instructions=str(state.get("instructions") or ""),
+                                 route=state.get("route"),
+                                 target_route=state.get("target_route"),
                                  search_fn=_search,
                                  external_tools=_official_tools(),
                                  self_review=False, model=self.model)
@@ -890,8 +898,10 @@ class RemoteExecutor(ExecutorPort):
         total = (res or {}).get("total") or {}
         status = str(total.get("status") or "")
         answer = str(total.get("answer") or "")
+        raw = dict(res or {})
+        raw["_events"] = events[-200:]
         return StepResult(status == "done", bool(answer.strip()),
-                          "remote %s" % (status or "?"), answer)
+                          "remote %s" % (status or "?"), answer, raw=raw)
 
 
 _REGISTRY = {DryRunExecutor.name: DryRunExecutor, ActionExecutor.name: ActionExecutor,

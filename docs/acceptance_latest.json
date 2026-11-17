@@ -1,78 +1,84 @@
 {
  "schema": "dgtf.acceptance.v1",
- "ts": 1794743984.6578171,
- "iso": "2026-11-15T19:59:44",
+ "ts": 1794915238.1705375,
+ "iso": "2026-11-17T19:33:58",
  "with_service": false,
  "skip_service": true,
  "require_all": false,
- "passed": 23,
- "skipped": 8,
- "failed": 0,
+ "passed": 31,
+ "skipped": 9,
+ "failed": 2,
  "steps": [
   {
    "name": "fast_gate",
    "status": "PASS",
-   "sec": 34.9,
+   "sec": 39.4,
    "reason": ""
   },
   {
    "name": "guard_fix_selftest",
-   "status": "PASS",
-   "sec": 1.4,
-   "reason": ""
+   "status": "FAIL",
+   "sec": 0.1,
+   "reason": "exit=2：C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe: can't open file 'D:\\\\Meta-DGTF-道生三阶模型\\\\_mk_guard_fix_selftest.py': [Errno 2] No such file or "
   },
   {
    "name": "fresh_selftest",
-   "status": "PASS",
-   "sec": 0.7,
-   "reason": ""
+   "status": "FAIL",
+   "sec": 0.1,
+   "reason": "exit=2：C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe: can't open file 'D:\\\\Meta-DGTF-道生三阶模型\\\\_mk_fresh_selftest.py': [Errno 2] No such file or dire"
   },
   {
    "name": "v2_tests",
    "status": "PASS",
-   "sec": 342.8,
+   "sec": 271.5,
    "reason": ""
   },
   {
    "name": "replay_guard",
    "status": "PASS",
-   "sec": 2.0,
+   "sec": 2.3,
    "reason": ""
   },
   {
    "name": "process_gate_guard",
    "status": "PASS",
-   "sec": 1.5,
+   "sec": 2.6,
    "reason": ""
   },
   {
    "name": "app_plan_matrix",
    "status": "PASS",
-   "sec": 0.6,
+   "sec": 0.7,
    "reason": ""
   },
   {
    "name": "app_dual_judge_guard",
    "status": "PASS",
-   "sec": 0.8,
+   "sec": 0.7,
    "reason": ""
   },
   {
    "name": "compare_eval_selftest",
    "status": "PASS",
-   "sec": 0.9,
+   "sec": 1.1,
+   "reason": ""
+  },
+  {
+   "name": "local_ranks_last",
+   "status": "PASS",
+   "sec": 0.6,
    "reason": ""
   },
   {
    "name": "train_guard",
    "status": "PASS",
-   "sec": 23.1,
+   "sec": 29.4,
    "reason": ""
   },
   {
    "name": "app_cache_bypass",
    "status": "PASS",
-   "sec": 0.2,
+   "sec": 0.3,
    "reason": ""
   },
   {
@@ -96,25 +102,25 @@
   {
    "name": "probe_cover_wide",
    "status": "PASS",
-   "sec": 3.0,
+   "sec": 4.1,
    "reason": ""
   },
   {
    "name": "ab_repeat_guard",
    "status": "PASS",
-   "sec": 0.1,
+   "sec": 0.2,
    "reason": ""
   },
   {
    "name": "outputs_consistency",
    "status": "PASS",
-   "sec": 1.4,
+   "sec": 1.8,
    "reason": ""
   },
   {
    "name": "fx_anchor_replay",
    "status": "SKIP",
-   "sec": 0.1,
+   "sec": 0.2,
    "reason": "[SKIP 标记] SKIP: 找不到外汇题 packed（历史包缺失）"
   },
   {
@@ -126,13 +132,13 @@
   {
    "name": "openai_shim",
    "status": "PASS",
-   "sec": 1.0,
+   "sec": 1.1,
    "reason": ""
   },
   {
    "name": "graph_sampling",
    "status": "PASS",
-   "sec": 0.2,
+   "sec": 0.3,
    "reason": ""
   },
   {
@@ -144,7 +150,7 @@
   {
    "name": "mem_reclaim",
    "status": "PASS",
-   "sec": 10.7,
+   "sec": 12.5,
    "reason": ""
   },
   {
@@ -162,13 +168,13 @@
   {
    "name": "dynamic_opt",
    "status": "PASS",
-   "sec": 9.7,
+   "sec": 6.1,
    "reason": ""
   },
   {
    "name": "fused_optimal",
    "status": "PASS",
-   "sec": 2.6,
+   "sec": 5.0,
    "reason": ""
   },
   {
@@ -180,7 +186,7 @@
   {
    "name": "daosheng_unified",
    "status": "PASS",
-   "sec": 0.5,
+   "sec": 0.6,
    "reason": ""
   },
   {
@@ -194,7 +200,67 @@
    "status": "SKIP",
    "sec": 0.0,
    "reason": "--skip-service 显式跳过（未执行）"
+  },
+  {
+   "name": "sa_dispatch_policy",
+   "status": "PASS",
+   "sec": 0.3,
+   "reason": ""
+  },
+  {
+   "name": "sa_architecture_contract",
+   "status": "PASS",
+   "sec": 0.3,
+   "reason": ""
+  },
+  {
+   "name": "sa_process_view",
+   "status": "PASS",
+   "sec": 0.1,
+   "reason": ""
+  },
+  {
+   "name": "sa_full_power",
+   "status": "PASS",
+   "sec": 1.9,
+   "reason": ""
+  },
+  {
+   "name": "sa_official_capability",
+   "status": "PASS",
+   "sec": 0.3,
+   "reason": ""
+  },
+  {
+   "name": "sa_vision_pipeline",
+   "status": "PASS",
+   "sec": 2.6,
+   "reason": ""
+  },
+  {
+   "name": "dsweb_flags",
+   "status": "PASS",
+   "sec": 0.3,
+   "reason": ""
+  },
+  {
+   "name": "sa_all_capabilities",
+   "status": "PASS",
+   "sec": 3.1,
+   "reason": ""
+  },
+  {
+   "name": "sa_voice_webtools",
+   "status": "PASS",
+   "sec": 2.6,
+   "reason": ""
+  },
+  {
+   "name": "sa_arch_e2e",
+   "status": "SKIP",
+   "sec": 0.0,
+   "reason": "--skip-service 显式跳过（未执行）"
   }
  ],
- "ok": true
+ "ok": false
 }

@@ -127,6 +127,8 @@ STEPS = [
     ("e2e_app_local", ["scripts/local_model/e2e_app_local.py"], POLICY_SERVICE),
     # [2.11.288] Super Agent 动态调度：意图分流 + 质量优先 + mission 无假成功
     ("sa_dispatch_policy", ["scripts/test_sa_dispatch_policy.py"], POLICY_STRICT),
+    # [2.12.0] DGTF 完整架构契约：11 层 / 无引擎内核依赖 / App 接线
+    ("sa_architecture_contract", ["scripts/test_sa_architecture_contract.py"], POLICY_STRICT),
     # [2.11.288] Super Agent 过程视图：others 渲染 + 本次 timeline + 过程按钮
     ("sa_process_view", ["scripts/test_sa_process_view.py"], POLICY_STRICT),
     # [2.11.291] Super Agent 满血：多轮上下文 + 实时过程 + 联网（外网不通时 SKIP）
@@ -141,6 +143,8 @@ STEPS = [
     ("sa_all_capabilities", ["scripts/test_sa_all_capabilities.py"], POLICY_STRICT),
     # [2.11.297] 语音(TTS/ASR)+web_tools+网页版双开关+DSH提速
     ("sa_voice_webtools", ["scripts/test_sa_voice_webtools.py"], POLICY_STRICT),
+    # [2.12.0] 架构 E2E：App 重启后 dry_run 走 11 层 + 发布 + 签署（服务不在线 SKIP）
+    ("sa_arch_e2e", ["scripts/test_sa_arch_e2e.py"], POLICY_SERVICE),
 ]
 
 #: --with-service 时追加：服务在线性检查（服务不可达 ⇒ FAIL）

@@ -6,6 +6,8 @@
 ## 顶层结构
 
     dgtf_app/        本地 Web 工作台
+    dgtf_super_agent/  Super Agent（心智内核 + DGTF 完整架构）
+      src/dgtf_arch/   11 层实现：哲学/符号/交互/编排/oracle/引擎/输出/审计/发布/验收/外部
     dgtf_engine/     V1/V2 引擎总目录
       dgtf_v1/       V1 引擎/报告/脚本/夹具/备份
       dgtf_v2/       V2 三平面核心
@@ -96,7 +98,7 @@
 ## 状态
 
 - V2 生产入口：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.3.1.py
-- App：2.11.362（DSH 健康状态 + 熔断降级 + 自动拉起 + profile 预检 + 本地链路两段守护 + /api/health local_chain 读数 + 本地档预设 + 道生专属模式 + 三体动态计划 + 预算守卫 + DSH 实时视图 + 读数缓存 + V2 帕累托图 + BGE 缓存 + 动作执行器（六件套 + run_cmd 白名单命令））
+- App：2.12.0（DSH 健康状态 + 熔断降级 + 自动拉起 + profile 预检 + 本地链路两段守护 + /api/health local_chain 读数 + 本地档预设 + 道生专属模式 + 三体动态计划 + 预算守卫 + DSH 实时视图 + 读数缓存 + V2 帕累托图 + BGE 缓存 + 动作执行器（六件套 + run_cmd 白名单命令））
 - Engine：2.4.1（状态机/遍历/输出调度全链路）
 - V2 tests：70 / 70 文件 PASS（1163 项检查；含 stage 登记 10 / 四层目标契约 58 / 题型判定 / 元层清算 / 判定审计 / 帕累托判据）
 - F5：生成机制完成

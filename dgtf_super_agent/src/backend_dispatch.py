@@ -371,19 +371,67 @@ def timeline(events) -> list:
         elif t == "delegate":
             text = "委派 %s：%s" % (str(e.get("phase") or ""),
                                    str(e.get("task") or "")[:80])
+        # ── DGTF 完整架构事件：层/审计/发布/验收/外部验证 ──
+        elif t == "arch_layer":
+            st = str(e.get("status") or "")
+            text = "架构层 %s %s" % (
+                str(e.get("layer") or "?"),
+                ("✓" if st in ("executed", "legacy") else
+                 ("✗" if st == "error" else "·")))
+            if e.get("title"):
+                text += " " + str(e.get("title"))
+            if e.get("summary"):
+                text += "：" + str(e.get("summary"))[:120]
+            if e.get("reason"):
+                text += "（" + str(e.get("reason"))[:80] + "）"
+            ok = st in ("executed", "legacy")
+        elif t == "arch_audit":
+            text = "审计 %s %s %s" % (
+                str(e.get("title") or e.get("stage") or "?"),
+                str(e.get("status") or ""),
+                "%s/%s" % (e.get("passed") or 0, e.get("checks") or 0))
+            ok = str(e.get("status") or "") != "fail"
+        elif t == "arch_publish":
+            text = "发布 %s%s" % (
+                "✓" if e.get("published") else "✗（阻断）",
+                ("：" + str(e.get("dir") or "")) if e.get("dir") else "")
+            ok = bool(e.get("published"))
+        elif t == "arch_accept":
+            text = "验收 " + str(e.get("status") or "")
+            ok = str(e.get("status") or "") not in ("fail", "blocked")
+        elif t == "arch_external":
+            text = "外部验证 " + str(e.get("status") or "")
+            ok = None
+        elif t == "arch_legacy":
+            text = "旧链补架构信封：" + str(e.get("mode") or e.get("run_id") or "")
+            ok = None
         else:
             text = str(e.get("text") or e.get("note") or t)[:160]
         out.append({"type": t, "text": str(text)[:300],
                     "ok": (None if ok is None else bool(ok))})
-    return out[-40:]
+    # 规划/审计/发布事件优先保留，其余取最近 120 条；保持原时间顺序。
+    if len(out) <= 120:
+        return out
+    arch_idx = [i for i, x in enumerate(out)
+                if str(x.get("type") or "").startswith("arch_")]
+    rest_idx = [i for i, x in enumerate(out) if i not in set(arch_idx)]
+    keep = set(arch_idx + rest_idx[-max(0, 120 - len(arch_idx)):])
+    return [x for i, x in enumerate(out) if i in keep]
 
 
 def dispatch(task: str, ctx: dict = None, registry: BackendRegistry = None,
-              emit=None) -> dict:
-    """按 plan 的链逐个试跑；成功即止，失败降级；全程留痕。"""
+              emit=None, planned: dict = None) -> dict:
+    """按 plan 的链逐个试跑；成功即止，失败降级；全程留痕。
+
+    planned 由架构层 oracle 传入，避免同一 run 重复调用 available()/plan()。
+    """
     emit = emit or (lambda ev: None)
     reg = registry or BackendRegistry()
-    p = plan(task, ctx or {}, reg)
+    p = dict(planned) if isinstance(planned, dict) and planned.get("chain") is not None else plan(task, ctx or {}, reg)
+    p.setdefault("chain", [])
+    p.setdefault("reasons", [])
+    p.setdefault("unavailable", [])
+    p.setdefault("chosen", (p["chain"] or [""])[0] if p["chain"] else "")
     emit({"type": "dispatch_plan", "chain": p["chain"],
           "reasons": p["reasons"], "unavailable": p["unavailable"]})
     if not p["chain"]:

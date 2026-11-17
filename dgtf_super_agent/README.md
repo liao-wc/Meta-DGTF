@@ -2,6 +2,20 @@
 
 独立 Super-Agent V2 主链项目。当前不再单独开发，作为主项目内的高内聚子项目维护。
 
+## DGTF 完整架构（V0.11.0）
+
+从 App 2.12.0 起，主入口（`/api/super_agent/unified/run`，`dispatch=true`）走 11 层：
+
+```text
+哲学 → 符号方法 → 交互 → 编排 → oracle → 引擎
+→ 输出调度 → 发布前五段审计 → 产物发布 → 发布后验收 → 外部验证
+```
+
+- 实现：`src/dgtf_arch/`（15 个模块，纯函数可单测）
+- 文档：`docs/super_agent_architecture.md`；ADR：`docs/dgtf_architecture_adoption_20261117.md`
+- 回滚：`DGTF_SA_ARCH=0`
+- 旧链（`dispatch=false` / `team` / `v2` / `local`）终态由 `wrap_terminal_run` 补架构信封（legacy=true）。
+
 ## 目录分类
 
 - src/   Python 包（主链、工具、运行器、CLI）

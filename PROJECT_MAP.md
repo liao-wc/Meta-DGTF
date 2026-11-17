@@ -30,6 +30,17 @@
 > 逻辑分类清单：`.github/repo_manifest.json`（v3）；机器报告：`reports/repo_classification.md`。
 > 详细口径与迁移依据见 `PROJECT_LAYOUT.md` 同名章节。
 
+## Super Agent（DGTF 完整架构，App 2.12.0+）
+
+| 类别 | 物理位置 | 说明 |
+|---|---|---|
+| 11 层实现 | dgtf_super_agent/src/dgtf_arch/ | 哲学/符号/交互/编排/oracle/引擎/输出调度/五段审计/发布/验收/外部验证 |
+| 主入口 | dgtf_super_agent/src/dgtf_arch/pipeline.py | `run()` 新链；`wrap_terminal_run()` 旧链终态补信封 |
+| App 接线 | dgtf_app/server.py | `_sa_arch_run` / `_sa_async_save` 收口 / `/api/super_agent/arch/signoff` |
+| 产物 | dgtf_memory/super_agent_runs/ | answer.md / run.json / audit.json / acceptance.json / external.json / trace.ndjson |
+| 契约 | docs/super_agent_architecture.md | 11 层图、run.arch、五段审计、四层引擎 |
+| ADR | docs/dgtf_architecture_adoption_20261117.md | 为什么不是视图叠加、边界与回滚 |
+
 ## V1 归档层
 
 | 类别 | 物理位置 | 说明 |

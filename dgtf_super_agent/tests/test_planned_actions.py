@@ -97,12 +97,19 @@ class TestPlannedActions(unittest.TestCase):
         p = bd.plan("帮我在 tmp 下写个文件", {}, r)
         self.assertNotEqual(p["chosen"], "planned_actions",
                             "默认不能让 40s 必败的后端当首选")
-        p_on = bd.plan("帮我在 tmp 下写个文件", {"allow_planning": True}, r)
+        # 2.11.357 起质量优先：planned_actions(q0) 不会自然抢链首；
+        # 显式开启后应由 prefer_backend 把它提到首位（用户明确要用的语义）。
+        p_on = bd.plan("帮我在 tmp 下写个文件",
+                       {"allow_planning": True,
+                        "prefer_backend": "planned_actions"}, r)
         self.assertEqual(p_on["chosen"], "planned_actions",
-                         "显式开启后规划后端才参与")
+                         "显式开启 + 首选后规划后端才参与")
         p2 = bd.plan("今天天气怎么样", {}, r)
-        self.assertEqual(p2["chosen"], "deepseek_web",
-                         "纯对话仍走网页版，不能被规划后端抢走")
+        # 2.11.358 起 balanced 质量优先：纯对话首选 remote，而不是网页版。
+        # 本判据只锁「规划后端不能抢走纯对话」。
+        self.assertEqual(p2["chosen"], "remote",
+                         "纯对话按质量优先，不能被规划后端抢走")
+        self.assertNotEqual(p2["chosen"], "planned_actions")
 
 
 if __name__ == "__main__":

@@ -272,6 +272,9 @@ def build_checks(engine=None) -> list:
         #   红了的修法就一句：python scripts/file_integrity_check.py
         ("file_integrity_fresh", [sys.executable,
          str(ROOT / "scripts" / "file_integrity_check.py"), "--check-fresh"]),
+        # DGTF 完整架构契约：11 层 / 无引擎内核依赖 / App 接线 / 时间线
+        ("sa_architecture_contract", [sys.executable,
+         str(ROOT / "scripts" / "test_sa_architecture_contract.py")]),
     ]
     if engine is not None:
         checks.append(("compile", [sys.executable, "-c",

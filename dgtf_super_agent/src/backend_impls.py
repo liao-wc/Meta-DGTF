@@ -287,8 +287,14 @@ class EngineBackend(BackendPort):
                     ans = ""
                 if st == "done":
                     return BackendResult(True, answer=ans or "引擎已完成",
-                                         note="engine:%s" % tid)
-                return BackendResult(False, note="引擎%s:%s" % (st, tid))
+                                         note="engine:%s" % tid,
+                                         meta={"engine_task_id": str(tid),
+                                               "engine_output": str(
+                                                   row.get("output_name") or ""),
+                                               "engine_status": st})
+                return BackendResult(False, note="引擎%s:%s" % (st, tid),
+                                     meta={"engine_task_id": str(tid),
+                                           "engine_status": st})
             _t.sleep(2.0)
         return BackendResult(False, note="引擎超时未完成:%s" % tid)
 
