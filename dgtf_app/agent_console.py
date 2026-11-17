@@ -570,7 +570,9 @@ def set_run_status(sid: str, status: str) -> bool:
 
 def list_sessions_paged(offset: int = 0, limit: int = 30, q: str = "") -> dict:
     """会话库分页列表：搜索 + 置顶优先 + 过滤软删除。"""
-    limit = max(1, min(100, int(limit or 30)))
+    # ★ 上限 100 会让 list_sessions(200) 被静默截断（下拉实际只有 100 条）。
+    #   放宽到 500；前端正常分页仍用 50，不受影响。
+    limit = max(1, min(500, int(limit or 30)))
     offset = max(0, int(offset or 0))
     q = str(q or "").strip()
     conn = _session_db()

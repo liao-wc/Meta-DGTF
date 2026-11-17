@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.349"
+APP_VERSION = "2.11.351"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -22435,6 +22435,29 @@ class Handler(BaseHTTPRequestHandler):
                         "session_id": _d_sid,
                         "history_turns": (len(_d_ctx.get("history") or []) // 2)}
                     _d_run = _normalize_sa_run(_d_run)
+                    # ★★ 2026-11-17：**统一调度链一直不往会话库落盘**。
+                    #   `save_session()` 全仓只有 1 处调用（本地执行链，且要求
+                    #   `if final_text:`），而 UI 走的是这条 `/unified/run` dispatch 链
+                    #   ⇒ 每次对话只写 async_runs/*.json，**会话库永不更新**
+                    #   （实测：15:04/15:09/15:15 三轮对话在库里查不到，
+                    #   最新记录还停在 01:30）。
+                    try:
+                        _sid_w = str(_d_run.get("session_id") or "")
+                        _fin_w = str(_d_run.get("final") or "").strip()
+                        if _sid_w and _sid_w != "current" and _fin_w:
+                            from dgtf_app import agent_console as _ac_w
+                            _hist_w = _ac_w.load_session(_sid_w) or []
+                            _hist_w.append({
+                                "task": str(_d_run.get("task") or "")[:4000],
+                                "final": _fin_w[:20000],
+                                "ts": _d_run.get("created") or __import__("time").time(),
+                                "session_id": _sid_w,
+                                "dsh_session_id": str(_d_run.get("dsh_session_id") or ""),
+                                "status": str(_d_run.get("status") or "done"),
+                            })
+                            _ac_w.save_session(_sid_w, _hist_w)
+                    except Exception:  # noqa: BLE001
+                        pass
                     try:
                         _sa_async_save(_d_run)
                         _unified_control_save({"latest": _d_run})

@@ -1,3 +1,17 @@
+【App 2.11.351（2026-11-17，FIX · 统一调度链不往会话库落盘 —— 最新会话全部丢失）】· 引擎 V2.4.1
+【现象】用户报「会话库没落最新的历史会话」。实测 SQLite 最新记录停在 **01:30**，而当天 15:04 / 15:09 / 15:15 有过三轮真实对话，**库里一条都没有**。
+【★ 根因】`save_session()` 全仓只有 **1 处**调用，在 `agent_console` 的本地执行链里（且要求 `if final_text:`）。而 UI 走的是 `/api/super_agent/unified/run` 的 **dispatch 链** —— 这条链**从不调用 save_session**，只写 `async_runs/*.json`。所以：
+· run 文件有记录（我也能读到 status）
+· **会话库（sessions 表）永不更新**
+· 「载入历史会话」「会话抽屉」自然都看不到新对话
+【修法】在 `/unified/run` 完成处（`_d_run` 规整之后）补一段写库：`load_session(sid)` → append 本轮（task / final / ts / session_id / dsh_session_id / status）→ `save_session()`。跳过 `session_id` 为占位符 `"current"` 的旧数据；`final` 为空时不写（避免把失败轮次写成空回复）。
+【★ 教训】「会话库有 9821 条」不代表**新会话有在进去**。数据量看着健康，写入路径可能早就断了——**要验证"最新一条"的时间戳，而不是总数**。
+【验证】门禁 32/0。
+【App 2.11.350（2026-11-17，FIX · 放开 limit 上限：下拉真拿到 200 条）】· 引擎 V2.4.1
+【问题】2.11.349 把 `list_sessions` 切到 SQLite 后，实测「载入历史会话」的 SA 仍只有 **100** 条 —— 因为 `list_sessions_paged` 自己的 `limit` 上限也是 **100**，`list_sessions(200)` 又被它截了一次。**同一类"静默截断"在两层各发生一次**。
+【修法】`list_sessions_paged` 上限 100 → **500**。前端正常分页仍用 50，不受影响。实测 `list_sessions(200)` 返回 **200** 条。
+【★ 教训】"传了参数"不等于"参数被采用"。同一条链路上的**每一层**都可能各自设上限，必须逐层核对：`server` 传 200 → `list_sessions` 上限 100 → `list_sessions_paged` 上限 100。改一层只解决一层。
+【验证】门禁 32/0。
 【App 2.11.349（2026-11-17，FIX · 载入历史会话：切到 SQLite，状态与活跃排序生效）】· 引擎 V2.4.1
 【★ 发现两个数据源】`list_sessions()`（供「载入历史会话」）实际走 `_list_sessions_legacy` —— **读 `dgtf_memory/agent_console/sessions/*.json` 文件目录**；而 `list_sessions_paged()`（供会话抽屉）读 **SQLite**。实测并存：JSON **9516 个** / SQLite **9821 条**。
 【三个连带后果】
