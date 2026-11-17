@@ -22314,11 +22314,12 @@ class Handler(BaseHTTPRequestHandler):
                             try:
                                 _now = _d_time.time()
                                 _key = str((ev or {}).get("type") or "")
+                                _critical = _key in (
+                                    "dispatch_plan", "dispatch_attempt", "error",
+                                    "arch_audit", "arch_publish", "arch_accept",
+                                    "arch_external")
                                 if (_now - _d_last_save[0] < 0.7
-                                        and _key not in ("dispatch_plan",
-                                                         "dispatch_attempt",
-                                                         "error")
-                                        and not _key.startswith("arch_")):
+                                        and not _critical):
                                     return
                                 _d_last_save[0] = _now
                             except Exception:

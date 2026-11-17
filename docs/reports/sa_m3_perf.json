@@ -1,0 +1,58 @@
+{
+ "schema": "meta_dgtf.super_agent.perf_baseline.v1",
+ "created": "2026-11-17T21:22:45",
+ "python": "3.13.15",
+ "platform": "Windows-11-10.0.26300-SP0",
+ "pipeline_chat_ms": {
+  "n": 30,
+  "p50": 31.43,
+  "p95": 37.36,
+  "min": 26.36,
+  "max": 46.46,
+  "mean": 31.9
+ },
+ "plan_ms": {
+  "n": 200,
+  "p50": 0.01,
+  "p95": 0.02,
+  "min": 0.01,
+  "max": 0.03,
+  "mean": 0.01
+ },
+ "plan_per_call_ms": 0.014,
+ "run_json_bytes": {
+  "n": 30,
+  "p50": 25461.0,
+  "p95": 25461.0,
+  "min": 25459,
+  "max": 25461,
+  "mean": 25460.0
+ },
+ "artifact_files": {
+  "n": 30,
+  "p50": 6.0,
+  "p95": 6.0,
+  "min": 6,
+  "max": 6,
+  "mean": 6.0
+ },
+ "artifact_bytes": {
+  "n": 30,
+  "p50": 33361.0,
+  "p95": 33361.0,
+  "min": 33359,
+  "max": 33361,
+  "mean": 33360.0
+ },
+ "cold_import_dgtf_arch_ms": 142.79,
+ "cold_import_backend_impls_ms": 152.97,
+ "app_dry_run_ms": {
+  "ok": true,
+  "n": 5,
+  "p50": 346.44,
+  "p95": 427.66,
+  "min": 178.47,
+  "max": 427.66,
+  "mean": 302.69
+ }
+}

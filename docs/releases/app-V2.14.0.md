@@ -29,7 +29,14 @@
 - `review` 接入 L6 后：空答案/过程文本/占位/agent_loop 未完成 → negative → `pre.review` fail。
 - `audit.runtime` 对 agent_loop 强制 lane 存在与 route 覆盖；fail 阻断发布。
 - oracle 对工具/写任务（remote 可用、非只读）优先 `agent_loop`；纯对话仍直答。
-- 验证：M3 接管门 8 checks PASS；纯对话 golden 32/32；SA 238/238；fast_gate 36/36；E2E `sa-f738f99c16`。
+- 验证：M3 接管门 8 checks PASS；纯对话 golden 32/32；SA 238/238；fast_gate 36/36；E2E `sa-6a9daaf02b`。
+
+## M4：App 与 Super Agent 性能
+
+- App 架构事件落盘节流（仅关键点必写），减少每次 run 的完整 JSON 写盘。
+- Runstore 增加 1.5s 读缓存，状态/历史轮询不再反复扫描全部 run 目录。
+- 新增 `scripts/perf_sa_gate.py`（6 项，相对 M0 基线），接入 final_acceptance；M4 6/6 PASS。
+- 纯对话不触发检索/四层/内核审计，无额外付费调用。
 
 ## 兼容
 
@@ -46,7 +53,7 @@
 | SA 单测 | **233 / 233 PASS（skipped=1）** |
 | fast_gate | **35 / 35 PASS** |
 | App 自测 | **495 / 0 PASS** |
-| 架构 E2E | **PASS**：run `sa-f738f99c16` |
+| 架构 E2E | **PASS**：run `sa-6a9daaf02b` |
 | 兼容端点 smoke | status/v2main history/dgtf status/closed_loop state/orchestration plan/cache stats 200 |
 
 ## 边界

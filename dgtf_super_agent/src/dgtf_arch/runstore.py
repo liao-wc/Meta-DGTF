@@ -11,6 +11,8 @@ import time
 from pathlib import Path
 
 SCHEMA = "meta_dgtf.super_agent.runstore.v1"
+_LIST_CACHE = {}
+_LIST_TTL = 1.5
 
 
 def runs_root(root=None) -> Path:
@@ -85,6 +87,10 @@ def read_run(root, run_id: str):
 
 
 def list_runs(root, limit: int = 50, include_legacy: bool = True) -> list:
+    key = (str(Path(root or ".").resolve()), int(limit or 50), bool(include_legacy))
+    hit = _LIST_CACHE.get(key)
+    if hit and time.time() - hit[0] <= _LIST_TTL:
+        return [dict(x) for x in hit[1]]
     rows = []
     base = runs_root(root)
     if base.is_dir():
@@ -100,7 +106,11 @@ def list_runs(root, limit: int = 50, include_legacy: bool = True) -> list:
                 if isinstance(data, dict):
                     rows.append(_legacy_row(data, p))
     rows.sort(key=lambda x: float(x.get("created") or 0), reverse=True)
-    return rows[:max(1, int(limit or 50))]
+    out = rows[:max(1, int(limit or 50))]
+    if len(_LIST_CACHE) > 64:
+        _LIST_CACHE.clear()
+    _LIST_CACHE[key] = (time.time(), [dict(x) for x in out])
+    return out
 
 
 def stats(root) -> dict:
