@@ -71,6 +71,23 @@ class TestOracle(unittest.TestCase):
         self.assertEqual(d["route"], ["0", "1", "both", "all"])
         self.assertTrue(d["write_intent"])
 
+    def test_native_auto_for_readonly_research(self):
+        d = oracle.decide(req("请做深度研究并给出完整报告",
+                              native_policy="auto"),
+                          reg(Stub("remote", kind=bd.KIND_HYBRID,
+                                   caps=("tools",))))
+        self.assertEqual(d["engine"], "dgtf_native")
+        self.assertEqual(d["need"], "deep")
+
+    def test_native_shadow_does_not_change_engine(self):
+        d = oracle.decide(req("请做深度研究并给出完整报告",
+                              native_policy="shadow"),
+                          reg(Stub("remote", kind=bd.KIND_HYBRID,
+                                   caps=("tools",))))
+        self.assertEqual(d["engine"], "kernel_engine")
+        self.assertTrue((d.get("native_shadow") or {}).get("eligible"))
+        self.assertFalse((d.get("native_shadow") or {}).get("active"))
+
     def test_native_takeover_for_readonly_research(self):
         d = oracle.decide(req("请做深度研究并给出完整报告",
                               native_policy="takeover"),

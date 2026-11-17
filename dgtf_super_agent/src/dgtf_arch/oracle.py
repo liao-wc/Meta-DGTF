@@ -77,7 +77,7 @@ def decide(request: dict, registry, feedback=None) -> dict:
     low = task.lower()
 
     _native_policy = str(ctx.get("native_policy")
-                        or os.getenv("DGTF_SA_NATIVE_POLICY", "off"))
+                        or os.getenv("DGTF_SA_NATIVE_POLICY", "shadow"))
     _native_policy = _native_policy.strip().lower()
     _native_eligible = (not write_intent and not images
                         and not ctx.get("dry_run")
@@ -86,7 +86,7 @@ def decide(request: dict, registry, feedback=None) -> dict:
                              or (want_tools
                                  and str((request or {}).get("permission") or "")
                                  == "read-only")))
-    if _native_policy in ("takeover", "on", "true", "shadow", "observe"):
+    if _native_policy in ("takeover", "on", "true", "auto", "canary", "shadow", "observe"):
         try:
             from ..dgtf_native import policy as _native_policy_mod
             _np_ok, _np_why = _native_policy_mod.eligible(
@@ -104,9 +104,9 @@ def decide(request: dict, registry, feedback=None) -> dict:
     elif prefer in ("kernel", "kernel_engine") or bool(ctx.get("use_kernel_engine")):
         engine = "kernel_engine"
         why.append("显式要求移植内核：kernel_engine")
-    elif _native_policy in ("takeover", "on", "true") and _native_eligible:
+    elif _native_policy in ("takeover", "on", "true", "auto", "canary") and _native_eligible:
         engine = "dgtf_native"
-        why.append("native_policy=takeover：只读/研究任务走 DGTF native")
+        why.append("native_policy=%s：只读/研究任务走 DGTF native" % _native_policy)
     elif prefer == "engine" or any(w in low for w in _DEEP_WORDS):
         engine = "kernel_engine"
         why.append("深度研究/满血引擎：kernel_engine（移植 V2.4.1）")

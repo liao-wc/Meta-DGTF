@@ -20,6 +20,7 @@ def main(argv=None) -> int:
     ap.add_argument("--run", action="store_true")
     ap.add_argument("--task", default="请做深度研究并给出完整报告：DGTF 三平面架构分别是什么？")
     ap.add_argument("--out", default="docs/reports/app_native_takeover_r16.json")
+    ap.add_argument("--policy", default="takeover")
     a = ap.parse_args(argv)
     task = str(a.task)
     if not a.run:
@@ -47,7 +48,7 @@ def main(argv=None) -> int:
     t0 = time.time()
     out = dgtf_arch.run(
         task, ctx={"run_id": "native-takeover-traffic",
-                   "native_policy": "takeover",
+                   "native_policy": str(a.policy),
                    "permission": "read-only", "allow_web": False,
                    "root": str(root)},
         registry=reg, root=root)

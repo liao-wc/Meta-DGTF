@@ -1,0 +1,39 @@
+{
+ "schema": "meta_dgtf.native.takeover_traffic.v1",
+ "task": "请做深度研究：用三句话解释什么是递归，并给出一个边界条件。",
+ "ok": true,
+ "engine": "dgtf_native",
+ "backend": "dgtf_native",
+ "answer_chars": 622,
+ "elapsed_s": 25.7,
+ "native": {
+  "control_plane": "layer_scheduler",
+  "quality": {
+   "schema": "meta_dgtf.native.quality.v1",
+   "score": 100,
+   "grade": "A",
+   "checks": {
+    "answer_present": true,
+    "answer_chars_80": true,
+    "closure_complete": true,
+    "layers_present": true,
+    "contract_artifacts": 4,
+    "evidence_n": 7,
+    "not_process": true,
+    "frames_root_done": true,
+    "no_contract_error": true
+   },
+   "note": "确定性评分：只评出现/完整/契约/证据/诚实，不是真值"
+  },
+  "frames_root_done": true
+ },
+ "audit": "pass",
+ "published": true,
+ "decision_why": [
+  "后端链：remote",
+  "排序：任务类型：对话",
+  "排序：预算模式：balanced（半价时段）",
+  "排序：首选：remote",
+  "native_policy=auto：只读/研究任务走 DGTF native"
+ ]
+}
