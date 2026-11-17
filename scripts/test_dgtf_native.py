@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT))
 
 from dgtf_super_agent.src.dgtf_arch import engine as arch_engine  # noqa: E402
 from dgtf_super_agent.src.dgtf_native import run_native  # noqa: E402
+from dgtf_super_agent.src.dgtf_native import policy as native_policy  # noqa: E402
 from dgtf_super_agent.src.dgtf_native.executor import (  # noqa: E402
     LLMLayerExecutor, ReferenceExecutor)
 from dgtf_super_agent.src.dgtf_v2_port.memory import MemoryLake  # noqa: E402
@@ -103,6 +104,11 @@ def main() -> int:
                                   and bool(sched_out.get("schedule_trace")))
         checks["eml_recall"] = (len(sched_out.get("memory_recall") or []) >= 1
                                 and not bool(mem.scheduler_priors().get("contains_content")))
+        _np_ok, _ = native_policy.eligible(
+            "请做深度研究并给出完整报告",
+            {"task": "请做深度研究并给出完整报告", "permission": "read-only"},
+            {"native_policy": "takeover"}, root)
+        checks["native_policy"] = bool(_np_ok)
         ref = Orchestrator().run(q).to_dict()
         need = ("decision", "actions", "not_do", "residual_risks", "provenance")
         ref_closure = dict((ref.get("closure") or {}))
@@ -114,7 +120,7 @@ def main() -> int:
     if bad:
         print("DGTF NATIVE FAIL: " + ",".join(bad))
         return 1
-    print("DGTF NATIVE PASS (13 checks: state/jump/frames/contracts/engine/LLM/scheduler/EML/orchestrator-parity)")
+    print("DGTF NATIVE PASS (14 checks: state/jump/frames/contracts/engine/LLM/scheduler/EML/parity/policy)")
     return 0
 
 

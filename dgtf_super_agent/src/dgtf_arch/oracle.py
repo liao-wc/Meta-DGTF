@@ -86,6 +86,17 @@ def decide(request: dict, registry, feedback=None) -> dict:
                              or (want_tools
                                  and str((request or {}).get("permission") or "")
                                  == "read-only")))
+    if _native_policy in ("takeover", "on", "true", "shadow", "observe"):
+        try:
+            from ..dgtf_native import policy as _native_policy_mod
+            _np_ok, _np_why = _native_policy_mod.eligible(
+                task, request, ctx, root)
+            _native_eligible = bool(_native_eligible and _np_ok)
+            if not _np_ok:
+                why.append("native_policy guard：" + str(_np_why))
+        except Exception as _np_exc:  # noqa: BLE001
+            _native_eligible = False
+            why.append("native_policy guard 异常：" + str(_np_exc)[:120])
     engine = "backend_chain"
     if explicit_engine in contracts.ENGINE_NAMES:
         engine = explicit_engine

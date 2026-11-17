@@ -358,12 +358,26 @@ class DGTFNativeEngine:
         task = str(req.get("task") or "")
         c = dict(ctx or {})
         executor = c.get("native_executor") or LLMLayerExecutor()
+        _root_native = Path(c.get("root") or contracts.default_root())
         try:
             out = run_native(task, ctx=dict(c, run_id=str(c.get("run_id") or "")),
-                             executor=executor, root=Path(c.get("root")
-                                                          or contracts.default_root()),
+                             executor=executor, root=_root_native,
                              emit=emit)
+            try:
+                from ..dgtf_native import policy as _np
+                _np.record_result(bool(out.get("ok")), _root_native,
+                                  elapsed_s=float(out.get("elapsed_s") or 0),
+                                  error=str(out.get("error") or ""))
+            except Exception:
+                pass
         except Exception as exc:  # noqa: BLE001
+            try:
+                from ..dgtf_native import policy as _np
+                _np.record_result(False, _root_native,
+                                  error="%s: %s" % (type(exc).__name__,
+                                                    str(exc)[:160]))
+            except Exception:
+                pass
             return engine_result(self.name, ok=False, stop_reason="exception",
                                  attempts=[{"backend": "dgtf_native",
                                             "ok": False,

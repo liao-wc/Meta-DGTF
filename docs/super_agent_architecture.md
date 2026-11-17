@@ -241,7 +241,8 @@ Round 3 已接 Scheduler v2（MAPE-K/EVOI/MPC/Pareto，control=scheduler）与 E
 Round 4 完成真实 LLM 端到端：LayerScheduler（1→both→0→1→all，31.7s）与 Scheduler v2（0:r1→1:r1→both:r2→all:r1，37.3s）均 done/closure 完整；App 增加 native_control 透传。
 Round 5 增加 arch.native 顶格输出（control/frames/trace/budget/memory）、run_brief native 摘要、App 架构卡 native 行；native vs 原版 Orchestrator 参考 closure parity 通过。
 Round 6 增加生产包 parity 采样（40 包：executed/policy/current 100%，state 97.5%；jump_count 元数据单列）与 native_policy=takeover 灰度开关（默认 off；只读/研究可切 native，写任务不劫持）。
-Round 7 增加 native_policy=shadow（只记录不执行）、生产答案 A/B 1 样本、compose.py 多段答案组合；takeover/off 回滚与显式 engine 优先保持不变。真实 LLM 层执行器、默认接管、Scheduler v2/EML 全量仍待后续轮次。
+Round 7 增加 native_policy=shadow（只记录不执行）、生产答案 A/B 1 样本、compose.py 多段答案组合；takeover/off 回滚与显式 engine 优先保持不变。
+Round 8 增加 native_policy 安全护栏（失败熔断/cooldown/状态文件）与 2 个 answer_ready 生产样本 A/B；native 门 14 checks，SA 261 tests。真实 LLM 层执行器、默认接管、Scheduler v2/EML 全量仍待后续轮次。
 
 ## 十四、验收
 
