@@ -54,10 +54,10 @@ def main() -> int:
             "good_published": bool((good["arch"].get("publication") or {}).get("published")),
             "good_answer_exact": good["answer"] == "你好，这是正常回答。",
             "layers_11": len(good["arch"]["layers"]) == 11,
-            "deep_uses_kernel": oracle.decide(
+            "deep_uses_native_auto": oracle.decide(
                 {"task": "请做深度研究并给出完整报告", "root": ".",
                  "permission": "workspace-write", "ctx": {}},
-                _reg("x"))["engine"] == "kernel_engine",
+                _reg("x"))["engine"] == "dgtf_native",
             "chat_has_no_full_review": not bool(
                 (good["arch"].get("review") or {}).get("full_power")),
         }
@@ -68,7 +68,7 @@ def main() -> int:
         print("ENGINE TAKEOVER FAIL", ",".join(bads))
         return 1
     print("ENGINE TAKEOVER PASS (10 checks: bad blocked, plain chat exact, "
-          "deep kernel_engine, no LLM review on chat, 11 layers)")
+          "deep native_auto, no LLM review on chat, 11 layers)")
     return 0
 
 

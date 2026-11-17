@@ -252,7 +252,8 @@ Round 14 加 native 结果缓存（TTL 1800，allow_web/retrieval 不缓存；�
 Round 15 给 native 缓存加 workspace 指纹（文件变化失效），evidence 检索缓存 TTL 600（第二次 0 调用）；native 门 17 checks、SA 269 tests。
 Round 16 native 接管小流量经 SA 全链路：递归任务 854 字/quality 100/audit pass/published/25.1s；但诚实不确定答案会被 full_power review 判 negative，native-aware review 成为默认接管前置。
 Round 17 native-aware review 落地：native quality>=70/closure/root_done 走契约复核；歧义答案 1559 字/quality 100/audit pass/published/24.4s，不再被 full_power 误杀。
-Round 18 增加 native_policy=auto（默认 shadow）；auto canary 递归任务 622 字/quality 100/audit pass/published/25.7s；SA 272 tests。真实 LLM 层执行器、默认接管、Scheduler v2/EML 全量仍待后续轮次。
+Round 18 增加 native_policy=auto（默认 shadow）；auto canary 递归任务 622 字/quality 100/audit pass/published/25.7s；SA 272 tests。
+Round 19-20 默认切 native_policy=auto（写/工具/显式 engine 不劫持），离线场景矩阵 8/8 PASS；SA 272 tests、fast_gate 37。真实 LLM 层执行器、默认接管、Scheduler v2/EML 全量仍待后续轮次。
 
 ## 十四、验收
 

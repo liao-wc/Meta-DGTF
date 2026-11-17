@@ -34,13 +34,13 @@ class FakeClient:
 
 
 class TestFullPower(unittest.TestCase):
-    def test_deep_task_uses_kernel_engine(self):
+    def test_deep_task_uses_native_auto(self):
         r = bd.BackendRegistry()
         r.register(FakeBackend("x"))
         d = oracle.decide({"task": "请做深度研究并给完整报告",
                            "ctx": {}, "root": ".",
                            "permission": "workspace-write"}, r)
-        self.assertEqual(d["engine"], "kernel_engine")
+        self.assertEqual(d["engine"], "dgtf_native")
         self.assertEqual(d["need"], "deep")
 
     def test_native_takeover_runs_through_arch(self):

@@ -19,7 +19,7 @@ DEFAULT_COOLDOWN_S = 300.0
 def mode(ctx=None) -> str:
     c = dict(ctx or {})
     raw = str(c.get("native_policy")
-              or os.getenv("DGTF_SA_NATIVE_POLICY", "shadow")).strip().lower()
+              or os.getenv("DGTF_SA_NATIVE_POLICY", "auto")).strip().lower()
     if raw in ("takeover", "on", "true", "1"):
         return "takeover"
     if raw in ("auto", "canary"):

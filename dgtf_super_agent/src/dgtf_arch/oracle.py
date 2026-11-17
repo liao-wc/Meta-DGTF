@@ -77,7 +77,7 @@ def decide(request: dict, registry, feedback=None) -> dict:
     low = task.lower()
 
     _native_policy = str(ctx.get("native_policy")
-                        or os.getenv("DGTF_SA_NATIVE_POLICY", "shadow"))
+                        or os.getenv("DGTF_SA_NATIVE_POLICY", "auto"))
     _native_policy = _native_policy.strip().lower()
     _native_eligible = (not write_intent and not images
                         and not ctx.get("dry_run")
