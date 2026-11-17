@@ -648,6 +648,42 @@ class DSHExecutor(ExecutorPort):
                           "dsh %s" % ((r or {}).get("mode") or "?"), answer)
 
 
+def estimate_steps(goal: str, ctx: dict = None) -> tuple:
+    """按任务复杂度估 (max_steps, max_tool_steps)。
+
+    为什么要动态
+    ------------
+    `max_steps=3` 对"你好"这类问题够用，但"重构这个模块"三步绝对跑不完 ——
+    模型会在第 3 步被硬停，产出半成品。反过来，简单问题给 8 步是浪费 token。
+
+    判据
+    ----
+    · 调用方显式给了 `step_max_steps` 就用它（确定性优先）；
+    · 否则按「复杂度关键词 + 任务长度」分四档；
+    · 宁可给多不给少 —— 步数用不完不会扣分，被截断会毁掉整轮。
+    """
+    c = dict(ctx or {})
+    if c.get("step_max_steps"):
+        try:
+            s = int(c["step_max_steps"])
+            return s, int(c.get("step_max_tools") or max(2, s - 1))
+        except Exception:  # noqa: BLE001
+            pass
+    g = str(goal or "")
+    n = len(g)
+    deep = ("重构", "审计", "实现", "排查", "修复", "迁移", "全量", "所有",
+            "逐个", "端到端", "系统性", "完整", "梳理", "评估")
+    acts = ("读取", "运行", "执行", "检查", "测试", "构建", "跑", "写入",
+            "生成", "对比", "分析", "总结")
+    if any(k in g for k in deep) or n > 200:
+        return 8, 6
+    if any(k in g for k in acts) or n > 80:
+        return 5, 4
+    if n > 30:
+        return 3, 3
+    return 2, 2
+
+
 def _official_tools() -> dict:
     """把 DeepSeek 官方能力注册成 Agent 可调用的工具。
 

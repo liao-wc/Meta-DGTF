@@ -292,7 +292,9 @@ class RemoteBackend(BackendPort):
     kind = KIND_HYBRID
     capabilities = ("chat", "tools", "paid", "vision")
     cost = COST_PAID
-    quality = 4
+    # ★ 2026-11-17 用户明确要求「remote 还是首位」：4 → 5。
+    #   高于 dsh / workbuddy_* 的 4，任何模式下都排链首。
+    quality = 5
 
     def available(self, ctx):
         from .executor_port import RemoteExecutor
@@ -518,10 +520,16 @@ class RemoteBackend(BackendPort):
             _to = float(c.get("task_timeout_s") or 240)
         except Exception:
             _to = 240.0
-        r = RemoteExecutor().run({"goal": str(task or ""),
-                                  "root": str(c.get("root") or ROOT),
-                                  "permission": "workspace-write"},
-                                 timeout_s=_to, emit=emit)
+        # ★ 2026-11-17：原来固定用 RemoteExecutor() 的默认 max_steps=3，
+        #   "重构一个模块"这种任务会在第 3 步被硬停、产出半成品。
+        #   改为按任务复杂度估（显式传入的 step_max_steps 优先）。
+        from .executor_port import estimate_steps as _est
+        _ms, _mt = _est(str(task or ""), c)
+        r = RemoteExecutor(max_steps=_ms, max_tool_steps=_mt).run(
+            {"goal": str(task or ""),
+             "root": str(c.get("root") or ROOT),
+             "permission": "workspace-write"},
+            timeout_s=_to, emit=emit)
         return BackendResult(r.ok, answer=r.output or r.note,
                              progress=r.progress, note=r.note)
 

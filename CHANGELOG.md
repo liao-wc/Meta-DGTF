@@ -1,3 +1,13 @@
+【App 2.11.358（2026-11-17，ROUTE · remote 回首位 + max_steps 按复杂度动态给）】· 引擎 V2.4.1
+【一、remote 回首位】用户明确要求「remote 还是首位」。`remote` quality 4 → **5**，高于 `dsh` / `workbuddy_*` 的 4。
+实测：`balanced` → `remote → dsh → workbuddy_tools → workbuddy_chat → …`；`premium` 同上。
+**`frugal` 例外**：仍是 `dsh → workbuddy_tools → remote` —— 该模式按成本排序（remote 是 COST_PAID 3，dsh/workbuddy 是 EXTERNAL 2），要省钱就不可能把最贵的排第一。如果这个也要改，等于废掉 frugal 模式本身。
+【二、max_steps 动态】原来 `RemoteBackend.run` 构造 `RemoteExecutor()` 时**不传 max_steps**，一律用默认 3 —— "重构一个模块"会在第 3 步被硬停、产出半成品。
+新增 `estimate_steps(goal, ctx)`：显式 `step_max_steps` 优先；否则按「复杂度关键词 + 长度」四档：
+· `你好` → (2,2) · `读取配置文件` → (5,4) · `帮我重构…并跑测试` → (8,6) · `审计整个项目…并修复` → (8,6)
+深度词表：重构/审计/实现/排查/修复/迁移/全量/所有/逐个/端到端/系统性/完整/梳理/评估；动作词表：读取/运行/执行/检查/测试/构建/跑/写入/生成/对比/分析/总结。
+**宁可给多不给少** —— 步数用不完不扣分，被截断会毁掉整轮。
+【验证】步数四档实测如上；判据 `local_must_rank_last` 3×3 PASS；门禁 32/0。
 【App 2.11.357（2026-11-17，ROUTE · 舰队成形：DSH 与 WorkBuddy 提到第一梯队）】· 引擎 V2.4.1
 【用户判断】「DSH 也不错」「WorkBuddy 怎么还没加进去」——两个后端本来就在舰队里（且都 `available=True`），只是 quality 档位低：DSH=2、WorkBuddy=3，而 remote=4，所以一直排在后头。
 【提权】`dsh` 2→4、`workbuddy_chat` 3→4、`workbuddy_tools` 3→4。三者与 remote 同质量，而成本档更低（EXTERNAL=2 < PAID=3），同质量按成本排序 ⇒ 自动排到 remote 前面。
