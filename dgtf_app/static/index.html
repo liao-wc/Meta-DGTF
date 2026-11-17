@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.311-release">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.311-release">
-<link rel="stylesheet" href="/static/style.css?v=2.11.311-release">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.312-release">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.11.312-release">
+<link rel="stylesheet" href="/static/style.css?v=2.11.312-release">
 </head>
 <body class="stage-empty">
-<script src="/static/theme-boot.js?v=2.11.311-release"></script>
+<script src="/static/theme-boot.js?v=2.11.312-release"></script>
 <div id="app-live-status" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:0 0 999px 999px;padding:4px 12px;pointer-events:auto;cursor:pointer;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -821,56 +821,34 @@
           <textarea id="dgtf-agent-instructions" class="pill" rows="4" placeholder="可选，最多 4000 字"></textarea>
         </section>
         <section class="sa-sec">
-          <div class="sa-sec-h">EML 记忆</div>
-          <div class="sa-row" style="gap:6px">
-            <button id="dgtf-agent-eml-refresh" class="ghost">刷新 EML 状态</button>
-          </div>
-          <div id="dgtf-agent-eml-list" style="max-height:150px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
-        </section>
-        <section class="sa-sec">
-          <div class="sa-sec-h">自我改进提案</div>
-          <div class="sa-row" style="gap:6px">
-            <button id="dgtf-agent-proposals-refresh" class="ghost">刷新提案</button>
-            <button id="dgtf-agent-proposal-resolve" class="ghost">解析最新提案</button>
-          </div>
-          <div id="dgtf-agent-proposals-list" style="max-height:170px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
-          <div id="dgtf-agent-actions-list" style="max-height:150px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
-        </section>
-        <section class="sa-sec">
-          <div class="sa-sec-h">执行后 Critique</div>
-          <div class="sa-row" style="gap:6px">
-            <button id="dgtf-agent-critique-refresh" class="ghost">刷新 Critique</button>
-            <button id="dgtf-agent-self-improve-run" class="ghost">从失败生成改进任务</button>
-          </div>
-          <div id="dgtf-agent-critique-list" style="max-height:150px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
-        </section>
-        <section class="sa-sec">
-          <div class="sa-sec-h">经验技能库</div>
-          <div class="sa-row" style="gap:6px">
-            <button id="dgtf-agent-sa-skills-refresh" class="ghost">刷新技能库</button>
-          </div>
-          <div id="dgtf-agent-sa-skills-list" style="max-height:150px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
-        </section>
-        <section class="sa-sec">
-          <div class="sa-sec-h">SA EML（影子）</div>
-          <div class="sa-row" style="gap:6px">
-            <button id="dgtf-agent-saeml-refresh" class="ghost">刷新 SA EML</button>
-            <button id="dgtf-agent-saeml-active" class="ghost">启用灰度</button>
-            <button id="dgtf-agent-saeml-shadow" class="ghost">回滚 Shadow</button>
+          <div class="sa-sec-h" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">记忆（EML）
+            <button id="dgtf-agent-eml-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新 EML</button>
+            <button id="dgtf-agent-saeml-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新 SA EML</button>
+            <button id="dgtf-agent-saeml-active" class="ghost" style="font-size:10px;padding:1px 6px">启用灰度</button>
+            <button id="dgtf-agent-saeml-shadow" class="ghost" style="font-size:10px;padding:1px 6px">回滚 Shadow</button>
           </div>
           <div class="sa-row" style="gap:6px;margin-top:6px">
             <input id="dgtf-agent-saeml-categories" class="pill" style="flex:1 1 160px" placeholder="分类白名单（逗号分隔，空=全部）">
             <input id="dgtf-agent-saeml-routes" class="pill" style="flex:1 1 180px" placeholder="路由白名单（逗号分隔）">
-            <button id="dgtf-agent-saeml-save-policy" class="ghost">保存灰度策略</button>
+            <button id="dgtf-agent-saeml-save-policy" class="ghost" style="font-size:10px;padding:1px 6px">保存灰度策略</button>
           </div>
-          <div id="dgtf-agent-saeml-list" style="max-height:150px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
+          <div id="dgtf-agent-eml-list" style="max-height:140px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
+          <div id="dgtf-agent-saeml-list" style="max-height:140px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
         </section>
         <section class="sa-sec">
-          <div class="sa-sec-h">自学习</div>
-          <div class="sa-row" style="gap:6px">
-            <button id="dgtf-agent-learning-refresh" class="ghost">刷新学习状态</button>
+          <div class="sa-sec-h" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">学习与改进
+            <button id="dgtf-agent-proposals-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新提案</button>
+            <button id="dgtf-agent-proposal-resolve" class="ghost" style="font-size:10px;padding:1px 6px">解析提案</button>
+            <button id="dgtf-agent-critique-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新 Critique</button>
+            <button id="dgtf-agent-self-improve-run" class="ghost" style="font-size:10px;padding:1px 6px">从失败生成任务</button>
+            <button id="dgtf-agent-sa-skills-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新技能库</button>
+            <button id="dgtf-agent-learning-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新学习</button>
           </div>
-          <div id="dgtf-agent-learning-list" style="max-height:150px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
+          <div id="dgtf-agent-proposals-list" style="max-height:150px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
+          <div id="dgtf-agent-actions-list" style="max-height:130px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
+          <div id="dgtf-agent-critique-list" style="max-height:130px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
+          <div id="dgtf-agent-sa-skills-list" style="max-height:130px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
+          <div id="dgtf-agent-learning-list" style="max-height:130px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
         </section>
         <section class="sa-sec">
           <div class="sa-sec-h">DSH 接管（Super Agent 入口）</div>
@@ -1148,6 +1126,6 @@
 
 
 
-<script src="/static/app.js?v=2.11.311-release"></script>
+<script src="/static/app.js?v=2.11.312-release"></script>
 </body>
 </html>
