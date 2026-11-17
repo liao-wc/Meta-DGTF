@@ -308,20 +308,71 @@ class RemoteBackend(BackendPort):
                     base_url="https://api.deepseek.com/v1",
                     model="deepseek-chat",
                     api_key_env="Super_Agent_API_KEY", timeout=60.0)
-                ans = str(llm.complete(
-                    "你是一个简洁、友好、直接的 AI 助手，用中文回答。",
-                    str(task or "")) or "").strip()
+                sys_p = ("你是 Meta-DGTF 的 Super Agent，一个统一智能助手。"
+                         "简洁、友好、直接，用中文回答；能结合上下文连续对话。")
+                # ★ 实时类问题先联网取事实，再让模型基于事实作答（RAG）。
+                #   干问「今天有什么新闻」时模型没有实时数据，会瞎猜/说不知道。
+                _RT = ("今天", "今日", "最新", "现在", "当前", "新闻", "天气",
+                       "股价", "汇率", "行情", "价格", "发布", "上市", "本周",
+                       "本月", "最近", "今年", "实时", "刚刚")
+                _txt = str(task or "")
+                if c.get("allow_web", True) and any(w in _txt for w in _RT):
+                    try:
+                        from . import web_search as _ws
+                        if emit:
+                            emit({"type": "tool_call", "phase": "web",
+                                  "tool": "web_search", "args": {"query": _txt[:80]}})
+                        _rows, _st = _ws.search(_txt, max_results=5)
+                        if _rows:
+                            _ctx_txt = "\n".join(
+                                "- %s（%s）%s" % (r.get("title"), r.get("url"),
+                                                 ("：" + r.get("claim")) if r.get("claim") else "")
+                                for r in _rows[:5])
+                            sys_p += ("\n\n以下是刚刚联网检索到的资料，请优先依据它们回答，"
+                                      "并在末尾标注来源链接；资料不足就直说：\n" + _ctx_txt)
+                            if emit:
+                                emit({"type": "tool_result", "phase": "web",
+                                      "tool": "web_search", "ok": True,
+                                      "result": "检索到 %d 条（%s）" % (len(_rows), _st)})
+                        elif emit:
+                            emit({"type": "tool_result", "phase": "web",
+                                  "tool": "web_search", "ok": False,
+                                  "result": "未检索到可用结果（%s）" % _st})
+                    except Exception:
+                        pass
+                # ★ 多轮：把会话历史拼进 messages（没有历史就退化为单轮）。
+                hist = c.get("history")
+                msgs = [{"role": "system", "content": sys_p}]
+                if isinstance(hist, list):
+                    for h in hist[-12:]:
+                        if not isinstance(h, dict):
+                            continue
+                        r = str(h.get("role") or "")
+                        ct = str(h.get("content") or "").strip()
+                        if r in ("user", "assistant") and ct:
+                            msgs.append({"role": r, "content": ct[:4000]})
+                msgs.append({"role": "user", "content": str(task or "")})
+                ans = str(llm.chat(msgs, temperature=0.2).content or "").strip()
                 if ans:
-                    return BackendResult(True, answer=ans, progress=True,
-                                         note="remote 对话（deepseek-chat）")
+                    note = "remote 对话（deepseek-chat）"
+                    if isinstance(hist, list) and hist:
+                        note += " · 上下文 %d 条" % len(hist[-12:])
+                    return BackendResult(True, answer=ans, progress=True, note=note)
                 return BackendResult(False, note="remote 对话返回空")
             except Exception as _exc:  # noqa: BLE001
                 return BackendResult(False, note="remote 对话失败：%s" % str(_exc)[:160])
         # 任务/工具：autonomous function calling
         from .executor_port import RemoteExecutor
+        # ★ 透传 emit：让执行中的思考/工具调用实时出现在「执行过程」。
+        #   任务型给足时间（复杂任务 90s 常不够，与 App async 超时对齐）。
+        try:
+            _to = float(c.get("task_timeout_s") or 240)
+        except Exception:
+            _to = 240.0
         r = RemoteExecutor().run({"goal": str(task or ""),
                                   "root": str(c.get("root") or ROOT),
-                                  "permission": "workspace-write"}, timeout_s=120)
+                                  "permission": "workspace-write"},
+                                 timeout_s=_to, emit=emit)
         return BackendResult(r.ok, answer=r.output or r.note,
                              progress=r.progress, note=r.note)
 
@@ -380,7 +431,29 @@ class WorkBuddyChatBackend(BackendPort):
         return True, _extract_cli_answer(text)
 
     def run(self, task, ctx=None, emit=None):
-        ok, out = self._call(task)
+        c = dict(ctx or {})
+        # ★ 多轮：CLI 只接单条 prompt，把历史压成「对话记录」前置。
+        hist = c.get("history")
+        prompt = str(task or "")
+        if isinstance(hist, list) and hist:
+            lines = []
+            for h in hist[-12:]:
+                if not isinstance(h, dict):
+                    continue
+                r = str(h.get("role") or "")
+                ct = str(h.get("content") or "").strip()
+                if not ct:
+                    continue
+                if r == "user":
+                    lines.append("用户：" + ct[:1500])
+                elif r == "assistant":
+                    lines.append("助手：" + ct[:1500])
+            if lines:
+                prompt = ("以下是本会话此前的对话记录（供你理解上下文）：\n"
+                          + "\n".join(lines)
+                          + "\n\n用户最新消息：" + prompt
+                          + "\n\n请只回答用户最新消息，不要重复历史内容。")
+        ok, out = self._call(prompt)
         return BackendResult(ok, answer=out if ok else "", progress=ok,
                              note=out if not ok else "workbuddy_chat 完成")
 

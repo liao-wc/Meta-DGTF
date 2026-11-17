@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.290"
+APP_VERSION = "2.11.291"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -22141,9 +22141,110 @@ class Handler(BaseHTTPRequestHandler):
                                "mcp_config", "allowed_tools", "web_wait_s"):
                         if _k in _payload_ur:
                             _d_ctx[_k] = _payload_ur.get(_k)
+                    # ★ 多轮上下文：默认 current 会话；payload.session_id 可隔离。
+                    _d_sid = str(_payload_ur.get("session_id") or "current")
+                    try:
+                        from dgtf_super_agent.src import history as _sa_hist
+                    except Exception:
+                        _sa_hist = None
+                    if _sa_hist is not None:
+                        if bool(_payload_ur.get("reset_history")):
+                            _sa_hist.clear(_d_sid)
+                        else:
+                            _d_ctx["history"] = _sa_hist.history(
+                                session_id=_d_sid, limit=12)
                     _d_events = []
-                    _d_out = _bd.dispatch(_d_task, _d_ctx, _build_reg(_d_ctx),
+                    _d_reg = _build_reg(_d_ctx)
+
+                    # ★ 实时过程：async 时后台跑，emit 每步刷新 run（前端轮询可见）。
+                    if bool(_payload_ur.get("async")):
+                        import threading as _th_da
+                        _d_rid = "sa-" + _d_uuid.uuid4().hex[:10]
+                        _d_created = _d_time.time()
+                        _dq = {"id": _d_rid, "task": _d_task, "mode": "dispatch",
+                               "created": _d_created, "status": "running",
+                               "ticket_stage": "running", "owner": "backend_dispatch",
+                               "final": "", "backend": "", "stop_reason": "",
+                               "attempts": [], "plan": {}, "timeline": [],
+                               "dispatch_events": [], "session_id": _d_sid,
+                               "history_turns": (len(_d_ctx.get("history") or []) // 2)}
+
+                        _d_last_save = [0.0]
+
+                        def _d_emit(ev):
+                            _d_events.append(ev)
+                            # ★ 节流：执行器可能每步都发事件，逐条写盘会拖慢任务。
+                            #   关键节点（attempt/plan/error）必写，其余 ≥0.7s 一次。
+                            try:
+                                _now = _d_time.time()
+                                _key = str((ev or {}).get("type") or "")
+                                if (_now - _d_last_save[0] < 0.7
+                                        and _key not in ("dispatch_plan",
+                                                         "dispatch_attempt",
+                                                         "error")):
+                                    return
+                                _d_last_save[0] = _now
+                            except Exception:
+                                pass
+                            try:
+                                _dq["timeline"] = _bd.timeline(_d_events)
+                                _dq["dispatch_events"] = _d_events[-40:]
+                                _dq["attempts"] = [e for e in _d_events
+                                                   if e.get("type") == "dispatch_attempt"]
+                                # 过程先行：把最近一步作为预览，前端即时可见
+                                _tl = _dq["timeline"]
+                                if _tl:
+                                    _dq["final"] = "⏳ " + str(_tl[-1].get("text") or "")
+                                _sa_async_save(_normalize_sa_run(_dq))
+                            except Exception:
+                                pass
+
+                        def _d_bg():
+                            try:
+                                _o = _bd.dispatch(_d_task, _d_ctx, _d_reg,
+                                                  emit=_d_emit)
+                                _dq.update({
+                                    "status": "done" if _o.get("ok") else "error",
+                                    "ticket_stage": "done",
+                                    "final": str(_o.get("answer") or ""),
+                                    "backend": str(_o.get("backend") or ""),
+                                    "stop_reason": str(_o.get("stop_reason") or ""),
+                                    "attempts": _o.get("attempts") or [],
+                                    "plan": _o.get("plan") or {},
+                                    "timeline": _bd.timeline(_d_events),
+                                    "dispatch_events": _d_events[-40:]})
+                                if _sa_hist is not None and bool(_o.get("ok")):
+                                    try:
+                                        _sa_hist.append(_d_task,
+                                                        str(_o.get("answer") or ""),
+                                                        session_id=_d_sid)
+                                    except Exception:
+                                        pass
+                            except Exception as _de2:  # noqa: BLE001
+                                _dq["status"] = "error"
+                                _dq["final"] = "调度异常：%s" % str(_de2)[:200]
+                                _dq["stop_reason"] = "exception"
+                            try:
+                                _sa_async_save(_normalize_sa_run(_dq))
+                                _unified_control_save({"latest": _normalize_sa_run(_dq)})
+                            except Exception:
+                                pass
+
+                        _sa_async_save(_normalize_sa_run(_dq))
+                        _th_da.Thread(target=_d_bg, daemon=True,
+                                      name="sa-disp-" + _d_rid[3:]).start()
+                        return self._json({"ok": True, "async": True,
+                                           "run": _normalize_sa_run(_dq)})
+
+                    _d_out = _bd.dispatch(_d_task, _d_ctx, _d_reg,
                                           emit=_d_events.append)
+                    # 只把「成功且有答案」的轮次写进历史（失败/空答案不污染）。
+                    if _sa_hist is not None and bool(_d_out.get("ok")):
+                        try:
+                            _sa_hist.append(_d_task, str(_d_out.get("answer") or ""),
+                                            session_id=_d_sid)
+                        except Exception:
+                            pass
                     _d_run = {
                         "id": "sa-" + _d_uuid.uuid4().hex[:10],
                         "task": _d_task, "mode": "dispatch",
@@ -22156,7 +22257,9 @@ class Handler(BaseHTTPRequestHandler):
                         "attempts": _d_out.get("attempts") or [],
                         "plan": _d_out.get("plan") or {},
                         "timeline": _bd.timeline(_d_events),
-                        "dispatch_events": _d_events[-40:]}
+                        "dispatch_events": _d_events[-40:],
+                        "session_id": _d_sid,
+                        "history_turns": (len(_d_ctx.get("history") or []) // 2)}
                     _d_run = _normalize_sa_run(_d_run)
                     try:
                         _sa_async_save(_d_run)

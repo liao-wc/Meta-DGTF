@@ -2,28 +2,51 @@
   "schema": "dgtf.external_guardian.v1",
   "latest": {
     "schema": "dgtf.external_guardian.v1",
-    "run_id": "run_20261116_084102_18088_43df5ea0",
-    "question": "2026年11月我国人工智能+行动重点拓展哪些应用场景？",
-    "answer_excerpt": "截至当前可核验的政策文本，2026年11月我国“人工智能+”行动的应用场景拓展，应以国务院《关于深入实施“人工智能+”行动的意见》确立的六大重点方向为基本框架，即：科学技术、产业发展、消费提质、民生福祉、治理能力、全球合作。这六个方向是任何时点讨论“人工智能+”重点场景都绕不开的政策底座。\n\n在此基础上，可作如下分层判断：\n\n第一，六大方向中，民生福祉与治理能力两类场景最可能在地方和部委层面率先形成新的拓展点，主要涉及医疗健康、教育、政务服务、城市治理等，因为这些场景不依赖长周期产业链投入，落地速度快于科学技术和产业发展方向。\n\n第二，产业发展与消费提质方向的拓展，更多体现为智能终端、智能体、行业大模型在制造、商贸、文旅等领域的规模化渗透，其节奏受算力供给、数据要素政策和行业模型成熟度制约。\n\n第三，科学技术与全球合作方向更偏向能力建设和开放合作，短期内以平台、项目、机制形式出现，而非直接面向公众的应用场景。\n\n需要说明的是，六大方向之下具体哪些场景被列为“重点拓展”，取决于相关部委在临近时点发布的年度专项行动方案，此类方案通常提前一至两个月出台，目前尚不存在可核验的2026年11月专",
-    "status": "partial",
-    "reason": "答案内容为部分可用，但规则验证fail（evidence_n=0）、AI双评中qwen实为dsh-deepseek回退（review_failed）而非真正独立双评、外部基准not_matched，三项验证不完整且不一致。",
+    "run_id": "run_20261117_095434_23496_55628e51",
+    "question": "LAMOST等联合发现超大质量中子星系统，为什么重要？",
+    "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+    "status": "fail",
+    "reason": "规则验证 status=fail，且 evidence_n=0、答案无实际内容；DSH 与 Qwen 双评均为 unsolved，且两者一致；外部基准 not_matched。由于这三项验证一致指向答案不可用，因此判定 fail。",
     "authority": "dsh_agent_guardian",
     "runner": "app-dsh-headless",
-    "agent_session_id": "session-b99be3a1-7b0c-4d1f-8878-5fe06319862f",
-    "completed_at": "2026-11-17T03:14:46",
-    "validation_status": "partial",
+    "agent_session_id": "session-a4616dec-6260-4f8b-8fd1-ed9ec835e48a",
+    "completed_at": "2026-11-17T09:57:19",
+    "validation_status": "fail",
     "validation_authority": "ai_dual_review",
     "rules": "fail",
-    "ai": "partial",
+    "ai": "unsolved",
     "benchmark": "not_matched",
     "self_eval": {
-      "label": "partial",
-      "reason": "答案给出了六大方向框架和优先级判断，并声明了不确定性，但没有列出2026年11月具体的重点拓展场景，因此只是方向性部分回答。",
+      "label": "unsolved",
+      "reason": "答案全文仅由占位符 __BUDGET_STOP__ 构成，没有任何实质回答，完全未回应“LAMOST 等联合发现超大质量中子星系统为何重要”。",
       "explicit": true
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "run_20261117_095434_23496_55628e51",
+      "question": "LAMOST等联合发现超大质量中子星系统，为什么重要？",
+      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "status": "fail",
+      "reason": "规则验证 status=fail，且 evidence_n=0、答案无实际内容；DSH 与 Qwen 双评均为 unsolved，且两者一致；外部基准 not_matched。由于这三项验证一致指向答案不可用，因此判定 fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-a4616dec-6260-4f8b-8fd1-ed9ec835e48a",
+      "completed_at": "2026-11-17T09:57:19",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案全文仅由占位符 __BUDGET_STOP__ 构成，没有任何实质回答，完全未回应“LAMOST 等联合发现超大质量中子星系统为何重要”。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "run_20261116_084102_18088_43df5ea0",
@@ -4581,29 +4604,6 @@
       "self_eval": {
         "label": "partial",
         "reason": "答案在材料为空时谨慎判定“不能判定”并列出待证前提，逻辑自洽，但未就“疑现随葬铜鼎”给出任何实质考古学说明，属于合理拒答而非完整解决。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261108_104336",
-      "question": "M39号墓葬疑现随葬铜鼎说明了什么？",
-      "answer_excerpt": "**判断：仅凭现有材料不能判定。**“M39号墓葬疑现随葬铜鼎”本身不足以说明墓主等级、礼制身份或葬俗意义；必须核实铜鼎是否确属该墓随葬品，并结合墓葬年代、形制、共存器物、埋藏背景等才能讨论。\n\n关键理由：\n1. 材料为空，缺少M39的发掘信息、年代、等级、器物组合及铜鼎出土状态，无法进行考古判断。\n2. “疑现”只是待核实线索，[材料未证]，不能当作已证事实作为核心依据；更不能据此推断墓主身份或礼制意义。\n3. 即便确认随葬铜鼎，其意义也取决于铜鼎数量、形制、摆放位置、是否实用/明器、是否有盗扰及区域礼制传统，不能单凭“有铜鼎”直接定性。\n4. 最稳妥的表述是：该线索提示M39的随葬品与礼制信息值得进一步核查，但在证据不足时不应作实质结论。\n\n**仍未证的前提：**M39铜鼎确为墓葬随葬品；墓葬未被严重盗扰或扰动；铜鼎与墓葬年代同期；共存器物和墓葬背景资料完整；该区域铜鼎随葬的礼制含义已有可比材料支持。",
-      "status": "partial",
-      "reason": "规则验证通过，但AI双评中的qwen评审失败、实际由dsh兜底，并非独立双评，且外部基准为not_matched未覆盖本题，三项验证不完整。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-9b07920e-dc56-469f-9bbe-183c7f084056",
-      "completed_at": "2026-11-08T10:44:44",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "pass",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "solved",
-        "reason": "答案在材料为空时明确拒绝将“疑现”当作已证事实，并给出核实铜鼎归属与墓葬背景的边界，实质回应了问题。",
         "explicit": true
       },
       "human_signoff_required": true

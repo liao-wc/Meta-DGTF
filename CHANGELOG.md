@@ -1,3 +1,9 @@
+【App 2.11.291（2026-11-17，FEAT · ★满血版：多轮上下文 + 实时过程 + 联网）】· 引擎 V2.4.1
+【多轮】新增 dgtf_super_agent/src/history.py（有界 12 轮、损坏降级、空值不污染）；App dispatch 前后读写 ctx["history"]；remote 改用 llm.chat(messages) 支持完整多轮；workbuddy_chat 把历史压成对话记录前置。实测：先问「统计 src 下 py 文件」→75；再问「刚才那个数字里有多少个在 adapters」→准确答 12 并解释 75 的构成。
+【实时】dispatch 支持 async：POST 立即返回（实测 0.05s），后台线程跑，emit 每步（≥0.7s 节流）刷新 run.timeline；RemoteExecutor 原来把执行事件收进本地列表从不外传 → 加 emit 透传；timeline 补齐 start/phase/tool_call/tool_result/text/error/retry/delegate 可读映射。实测浏览器「运行中」即显示「思考：我先列出目录结构…」。
+【联网】新增 web_search.py（Bing HTML，免费无 key；实测 DDG/SearX 本网络不通）；RemoteExecutor 注入 search_fn（任务可搜）；对话侧实时词（今天/最新/新闻/天气/股价…）触发 RAG 预检索，答案标注来源。实测「今天有什么科技新闻」给出央视/澎湃/Hacker News 等来源并诚实说明局限。
+【判据】新增 scripts/test_sa_full_power.py（history 往返/边界/损坏降级 + emit 接线 + timeline 映射 + 联网真跑且外网不通 SKIP），接入 final_acceptance；两处过时判据随实现更新（complete→chat）。
+【验证】后端 23/23、四套 SA 判据 PASS、门禁 32/0。
 【App 2.11.290（2026-11-17，FIX · async 超时 90s→300s，复杂任务不再误杀）】· 引擎 V2.4.1
 【问题】async 执行硬超时 join(90)，复杂任务（多文件重构/全仓分析）被误判 timeout，用户看不到结果。
 【修改】放宽到 300s，支持 payload.async_timeout_s 覆盖；提示文案带实际秒数。

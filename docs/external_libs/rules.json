@@ -3,6 +3,31 @@
   "results": [
     {
       "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "run_20261117_095434_23496_55628e51",
+      "run_id": "run_20261117_095434_23496_55628e51",
+      "question": "LAMOST等联合发现超大质量中子星系统，为什么重要？",
+      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案仅含占位符，未提供任何实质内容，未回答问题。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案文本仅含占位符，未提供任何实质内容，未回答问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-17T09:57:19"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
       "case_id": "run_20261116_084102_18088_43df5ea0",
       "run_id": "run_20261116_084102_18088_43df5ea0",
       "question": "2026年11月我国人工智能+行动重点拓展哪些应用场景？",
@@ -3334,8 +3359,8 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 142,
+    "n": 143,
     "source": "rules at generation"
   },
-  "updated_at": "2026-11-17T03:14:46"
+  "updated_at": "2026-11-17T09:57:19"
 }

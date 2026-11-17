@@ -135,7 +135,9 @@ class TestBackendImpls(unittest.TestCase):
         import inspect
         from dgtf_super_agent.src.backend_impls import RemoteBackend as R
         src = inspect.getsource(R.run)
-        self.assertIn("complete", src, "对话必须直调 API 返回文本")
+        # [2.11.291] 多轮上下文：对话直调 llm.chat(messages)，仍不碰 autonomous。
+        self.assertTrue("llm.chat(" in src or "complete" in src,
+                        "对话必须直调 API 返回文本")
         self.assertIn("needs_tools", src, "必须区分对话/任务")
         self.assertIn("RemoteExecutor", src, "任务分支保留 autonomous")
 
@@ -231,10 +233,15 @@ class TestBackendImpls(unittest.TestCase):
             bi._WB_LOGIN.update(old)
 
     def test_remote_chat_mock_returns_text(self):
-        """remote 对话分支：mock complete 返回文本，run() 直返（不碰 autonomous）。"""
+        """remote 对话分支：mock chat 返回文本，run() 直返（不碰 autonomous）。
+
+        [2.11.291] 多轮改造后对话走 chat(messages)，不再是单轮 complete。
+        """
+        from types import SimpleNamespace
         from dgtf_super_agent.src.backend_impls import RemoteBackend
-        with mock.patch("dgtf_super_agent.src.llm.OpenAICompatibleClient.complete",
-                        return_value="你好！很高兴见到你") as mc:
+        with mock.patch("dgtf_super_agent.src.llm.OpenAICompatibleClient.chat",
+                        return_value=SimpleNamespace(
+                            content="你好！很高兴见到你", tool_calls=[], usage={})) as mc:
             r = RemoteBackend().run("你好", {})
         self.assertTrue(r.ok)
         self.assertEqual(r.answer, "你好！很高兴见到你")

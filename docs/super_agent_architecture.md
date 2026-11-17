@@ -129,6 +129,44 @@
 | 读取 server.py 的 APP_VERSION | remote | 17.1s | `2.11.288`（精确到行号） |
 | 创建探针文件 | remote | 14.5s | 文件真实落盘 |
 
+## 五之二、满血能力（2.11.291）
+
+### 1. 多轮上下文（`dgtf_super_agent/src/history.py`）
+
+- 存储 `dgtf_memory/sa_dispatch_history.json`，按 `session_id` 隔离（默认 `current`）。
+- 有界：每会话最多 12 轮、单条 4000 字符；空任务/空答案不入库；文件损坏降级为无历史。
+- remote 走 `llm.chat(messages)` 完整多轮；workbuddy_chat 把历史压成「对话记录」前置。
+- **实测**：先问「统计 src 下 py 文件」→ 75；再问「刚才那个数字里有多少个在 adapters」
+  → 准确答「12 个」并解释「75 = 顶层 + 各子目录之和」。
+
+### 2. 实时过程（async dispatch + emit 透传）
+
+- `dispatch` 支持 `async=true`：POST 立即返回（实测 **0.05s**），后台线程执行。
+- `emit` 每步刷新 `run.timeline`（≥0.7s 节流；plan/attempt/error 必写）。
+- `RemoteExecutor` 原来把执行事件收进本地列表**从不外传** → 已加 `emit` 透传。
+- `timeline()` 补齐 `start/phase/tool_call/tool_result/text/error/retry/delegate`
+  中文可读映射（原来只显示裸类型名）。
+- **实测**：浏览器提交后即刻显示「⏳ 思考：我先列出目录结构…」，随后逐条出现
+  「工具 run_shell → 结果 ✓ → 阶段 1 done → 阶段 both start：验证与对撞」。
+
+### 3. 联网能力（`dgtf_super_agent/src/web_search.py`）
+
+- Bing HTML 抓取，免费无 key（实测本网络 DDG/SearX 不通）。
+- **任务侧**：注入 `search_fn`，Agent 可自主调用 `web_search` 工具。
+- **对话侧**：实时词（今天/最新/新闻/天气/股价/汇率/发布…）触发 RAG 预检索，
+  资料拼进 system prompt 并要求标注来源；检索失败则如实说明。
+- `allow_web=false` 可关闭（离线/隐私场景）。
+- **实测**：「今天有什么科技新闻」→ 给出央视网/澎湃/Hacker News 等来源，
+  并诚实说明「没有明确标注今天的实时新闻列表」。
+
+### 三道闸（满血不等于失控）
+
+| 风险 | 防护 | 实测 |
+|---|---|---|
+| 越界写 | 路径 `..` 守卫 + 模型自拒 | `../_escape_probe.txt` 未生成 ✅ |
+| 长任务误杀 | async 超时 90s → **300s**（可配） | 复杂检查 28.1s 正常完成 ✅ |
+| 上下文爆炸 | 12 轮 / 4000 字符上限 | 30 轮写入后只留 12 轮 ✅ |
+
 ## 六、离线判据（资源未就位也先行）
 
 - `remote` 对话分支：AST 判据锁定「对话走 `complete`、任务走 `RemoteExecutor`」；mock `complete` 验证返回文本。

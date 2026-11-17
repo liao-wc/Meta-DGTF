@@ -690,7 +690,7 @@ class RemoteExecutor(ExecutorPort):
     def available(self, state: dict) -> bool:
         return bool(self._key())
 
-    def run(self, state: dict, timeout_s: float = 90.0) -> StepResult:
+    def run(self, state: dict, timeout_s: float = 90.0, emit=None) -> StepResult:
         from .autonomous import run_autonomous
         from .llm import OpenAICompatibleClient
         key = self._key()
@@ -699,13 +699,33 @@ class RemoteExecutor(ExecutorPort):
         llm = OpenAICompatibleClient(base_url=self.base_url, model=self.model,
                                      api_key_env=self.key_env, timeout=120.0)
         events = []
+        # ★ 过程外透：执行器内部的思考/工具调用原来只收进本地 events 从不外传，
+        #   导致前端「执行过程」只有一条调度链。这里同步转发给调用方。
+        def _on_ev(ev):
+            events.append(ev)
+            if emit is not None:
+                try:
+                    emit(ev)
+                except Exception:
+                    pass
         try:
+            # ★ 联网：注入 Bing 搜索（免费）。原来 search_fn=None ⇒ web_search
+            #   工具永远返回 web_search_disabled，Agent 只能靠记忆答题。
+            #   state["allow_web"]=False 可关闭（离线/隐私场景）。
+            _search = None
+            if state.get("allow_web", True):
+                try:
+                    from . import web_search as _ws
+                    _search = lambda q, n=5: _ws.search(q, max_results=n)  # noqa: E731
+                except Exception:
+                    _search = None
             res = run_autonomous(str(state.get("goal") or ""), llm,
-                                 str(state.get("root") or "."), events.append,
+                                 str(state.get("root") or "."), _on_ev,
                                  permission=WORKSPACE_WRITE,
                                  max_steps=self.max_steps,
                                  max_tool_steps=self.max_tool_steps,
                                  max_wall_seconds=float(timeout_s or 90),
+                                 search_fn=_search,
                                  self_review=False, model=self.model)
         except Exception as exc:  # noqa: BLE001
             return StepResult(False, False, "远程执行异常：%s" % str(exc)[:160])

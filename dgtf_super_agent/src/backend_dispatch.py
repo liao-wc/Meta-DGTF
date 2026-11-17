@@ -252,6 +252,44 @@ def timeline(events) -> list:
             text = label + " 网页版：" + stage + \
                    ("（%s 字符）" % e.get("chars") if e.get("chars") else "")
             ok = True
+        # ── 执行器（autonomous）事件：让「执行过程」显示真实步骤而非裸类型名 ──
+        elif t == "start":
+            text = "开始执行：" + str(e.get("task") or "")[:90]
+            ok = True
+        elif t == "phase":
+            _ph = str(e.get("phase") or "")
+            _st = str(e.get("status") or "")
+            _ti = str(e.get("title") or "")
+            text = "阶段 %s %s%s" % (_ph, _st, ("：" + _ti) if _ti else "")
+            ok = True if _st in ("start", "done") else None
+        elif t == "tool_call":
+            _tool = str(e.get("tool") or "?")
+            _args = e.get("args") or e.get("input") or {}
+            _brief = ""
+            if isinstance(_args, dict):
+                for _k in ("path", "file", "command", "pattern", "query", "goal"):
+                    if _args.get(_k):
+                        _brief = str(_args[_k])[:80]
+                        break
+                if not _brief and _args:
+                    _brief = str(_args)[:60]
+            text = "工具 %s%s" % (_tool, ("：" + _brief) if _brief else "")
+        elif t == "tool_result":
+            _tool = str(e.get("tool") or "?")
+            _res = str(e.get("result") or e.get("output") or "")[:100]
+            text = "结果 %s%s%s" % (_tool, (" ✓" if ok else (" ✗" if ok is False else "")),
+                                   ("：" + _res) if _res else "")
+        elif t == "text":
+            text = "思考：" + str(e.get("text") or "")[:160]
+            ok = True
+        elif t == "error":
+            text = "错误：" + str(e.get("error") or "")[:160]
+            ok = False
+        elif t == "retry":
+            text = "重试阶段 %s" % str(e.get("phase") or "")
+        elif t == "delegate":
+            text = "委派 %s：%s" % (str(e.get("phase") or ""),
+                                   str(e.get("task") or "")[:80])
         else:
             text = str(e.get("text") or e.get("note") or t)[:160]
         out.append({"type": t, "text": str(text)[:300],
