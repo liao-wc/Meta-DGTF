@@ -14,6 +14,7 @@ from dgtf_super_agent.src.dgtf_native import run_native  # noqa: E402
 from dgtf_super_agent.src.dgtf_native.executor import (  # noqa: E402
     LLMLayerExecutor, ReferenceExecutor)
 from dgtf_super_agent.src.dgtf_v2_port.memory import MemoryLake  # noqa: E402
+from dgtf_super_agent.src.dgtf_v2_port.orchestrator import Orchestrator  # noqa: E402
 
 
 
@@ -102,13 +103,18 @@ def main() -> int:
                                   and bool(sched_out.get("schedule_trace")))
         checks["eml_recall"] = (len(sched_out.get("memory_recall") or []) >= 1
                                 and not bool(mem.scheduler_priors().get("contains_content")))
+        ref = Orchestrator().run(q).to_dict()
+        need = ("decision", "actions", "not_do", "residual_risks", "provenance")
+        ref_closure = dict((ref.get("closure") or {}))
+        checks["orchestrator_reference"] = all(ref_closure.get(k) for k in need)
+        checks["native_closure_parity"] = all((out.get("closure") or {}).get(k) for k in need)
     finally:
         shutil.rmtree(root, ignore_errors=True)
     bad = [k for k, v in checks.items() if not v]
     if bad:
         print("DGTF NATIVE FAIL: " + ",".join(bad))
         return 1
-    print("DGTF NATIVE PASS (11 checks: state/jump/frames/contracts/engine/LLM/scheduler/EML)")
+    print("DGTF NATIVE PASS (13 checks: state/jump/frames/contracts/engine/LLM/scheduler/EML/orchestrator-parity)")
     return 0
 
 

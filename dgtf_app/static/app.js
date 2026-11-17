@@ -16937,6 +16937,18 @@ async function loadSuperAgentArchitecture() {
           + " · 最近 run " + rid.slice(0, 22)
           + (arch.legacy ? " · 旧链信封" : "");
         box.appendChild(line);
+        const _nat = arch.native || {};
+        if (_nat && _nat.control_plane) {
+          const _nl = document.createElement("div");
+          _nl.className = "sa-arch-meta";
+          const _fr = _nat.frames || {};
+          const _sched = _nat.schedule_trace || {};
+          _nl.textContent = "DGTF native：" + String(_nat.control_plane)
+            + " · 帧栈 " + (_fr.root_done ? "root_done" : (String(_fr.depth || 0) + " 层"))
+            + (_sched.quality != null ? (" · 调度质量 " + String(_sched.quality)) : "")
+            + (_nat.status ? (" · " + String(_nat.status)) : "");
+          box.appendChild(_nl);
+        }
         if ((arch.publication || {}).published) {
           const bar = document.createElement("div");
           bar.className = "sa-arch-meta";

@@ -42,6 +42,7 @@ def run_brief(arch: dict) -> dict:
         "published": bool((a.get("publication") or {}).get("published")),
         "external": str((a.get("external") or {}).get("status") or ""),
         "replay_key": str((a.get("acceptance") or {}).get("replay_key") or ""),
+        "native": dict((a.get("native") or {})),
     }
 
 

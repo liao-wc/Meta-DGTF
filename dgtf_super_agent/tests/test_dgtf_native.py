@@ -9,6 +9,7 @@ from dgtf_super_agent.src.dgtf_native import run_native
 from dgtf_super_agent.src.dgtf_native.executor import (
     LLMLayerExecutor, ReferenceExecutor)
 from dgtf_super_agent.src.dgtf_v2_port.memory import MemoryLake
+from dgtf_super_agent.src.dgtf_v2_port.orchestrator import Orchestrator
 from dgtf_super_agent.src.dgtf_v2_port.contracts import (
     LayerResult, LayerState)
 
@@ -128,6 +129,14 @@ class TestDGTFNative(unittest.TestCase):
         self.assertTrue(out["ok"])
         self.assertIn("native", out["meta"])
         self.assertTrue(out["meta"]["native"]["frames"].get("root_done"))
+
+    def test_closure_parity_with_original_reference(self):
+        q = "请分析该方案的优势与风险，并给出最终决策"
+        native = self._run(q, executor=ReferenceExecutor())
+        ref = Orchestrator().run(q).to_dict()
+        need = ("decision", "actions", "not_do", "residual_risks", "provenance")
+        self.assertTrue(all((native.get("closure") or {}).get(k) for k in need))
+        self.assertTrue(all((ref.get("closure") or {}).get(k) for k in need))
 
     def test_scheduler_v2_control(self):
         out = self._run("请分析该方案的优势与风险，并给出最终决策",

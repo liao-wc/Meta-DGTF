@@ -123,6 +123,9 @@ def _finish(arch: dict, layers: dict, stage_reports: dict, engine_result: dict,
     # 4) 先填 arch 基础字段，再外部验证/验收/层状态
     arch["answer"] = str(output_result.get("final") or "")
     arch["engine"] = dict(engine_result or {})
+    _native = dict((engine_result or {}).get("meta", {}).get("native") or {})
+    if _native:
+        arch["native"] = _native
     arch["output"] = dict(output_result or {})
     arch["review"] = dict((output_result or {}).get("review") or {})
     arch["decision"] = dict((exec_plan or {}).get("decision") or {})
