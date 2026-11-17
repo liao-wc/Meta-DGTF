@@ -1,0 +1,154 @@
+# -*- coding: utf-8 -*-
+"""Retrieval + workspace evidence extracted from old route_kernel/agent_console.
+
+This is L5/L6 input material, not an answer generator:
+- layer retrieval: local knowledge / optional HTTP refresh / web search fallback
+- workspace context: top-level files + README/PROJECT_LAYOUT excerpts
+- grounding predicates: workspace task / answer-grounded
+"""
+from __future__ import annotations
+
+import re
+import time
+from pathlib import Path
+
+RETRIEVAL_CUES = ("最新", "检索", "搜索", "资料", "研究", "新闻", "官网",
+                  "论文", "爬取", "联网", "外部", "参考", "来源", "查一下",
+                  "查找")
+WORKSPACE_CUES = ("项目", "工作区", "README", "代码", "架构", "目录", "文件",
+                  "分析", "总结", "仓库", "模块", "实现", "入口")
+GROUNDED_MARKERS = ("Meta-DGTF", "DGTF", "Super Agent", "README", "dgtf_app",
+                    "引擎", "V2.", "工作台", "推理")
+_CACHE = {}
+
+
+def _cache_get(key, ttl_s):
+    rec = _CACHE.get(key)
+    if not rec:
+        return None
+    ts, val = rec
+    if time.time() - ts > float(ttl_s or 0):
+        _CACHE.pop(key, None)
+        return None
+    return val
+
+
+def _cache_put(key, val, ttl_s):
+    if float(ttl_s or 0) <= 0:
+        return
+    if len(_CACHE) > 128:
+        for k in list(_CACHE)[:32]:
+            _CACHE.pop(k, None)
+    _CACHE[key] = (time.time(), val)
+
+
+def is_workspace_task(task: str) -> bool:
+    q = str(task or "")
+    return any(k in q for k in (
+        "工作区", "文件", "目录", "项目", "仓库", "README", "CHANGELOG",
+        "列出", "检查", "扫描", "整理", "目录结构", "顶层文件"))
+
+
+def answer_grounded(answer: str) -> bool:
+    text = str(answer or "")
+    return bool(text.strip()) and any(k in text for k in GROUNDED_MARKERS)
+
+
+def workspace_context(task: str, root=".", max_chars: int = 9000) -> str:
+    """Small read-only workspace evidence; never executes tools."""
+    q = str(task or "")
+    if not any(k in q for k in WORKSPACE_CUES):
+        return ""
+    base = Path(root or ".")
+    parts = []
+    try:
+        top = sorted([p.name + ("/" if p.is_dir() else "")
+                      for p in base.iterdir()
+                      if not p.name.startswith(".") and p.name not in (
+                          "archive", "outputs", "runs", "dgtf_memory")])[:60]
+        if top:
+            parts.append("工作区顶层：" + "、".join(top))
+    except Exception:
+        pass
+    try:
+        readme = base / "README.md"
+        if readme.is_file():
+            txt = readme.read_text(encoding="utf-8", errors="replace")
+            parts.append("README 摘录：\n" + txt[:5000])
+    except Exception:
+        pass
+    try:
+        layout = base / "PROJECT_LAYOUT.md"
+        if layout.is_file():
+            txt = layout.read_text(encoding="utf-8", errors="replace")
+            parts.append("项目布局摘录：\n" + txt[:2200])
+    except Exception:
+        pass
+    return "\n\n".join(parts)[:max(200, int(max_chars or 9000))]
+
+
+def _local_knowledge(query: str, limit: int = 3) -> list:
+    try:
+        from dgtf_super_agent.src.dgtf_v2_port.agent_bridge import read_knowledge
+        rows = read_knowledge(limit=300)
+    except Exception:
+        return []
+    terms = [x for x in re.split(r"\s+", str(query or "").lower()) if len(x) >= 2]
+    out = []
+    for it in rows or []:
+        blob = (str(it.get("title") or "") + " "
+                + str(it.get("claim") or it.get("summary") or "") + " "
+                + str(it.get("content") or "")).lower()
+        if any(t[:24] in blob for t in terms):
+            out.append(dict(it))
+        if len(out) >= max(1, int(limit or 3)):
+            break
+    return out
+
+
+def _refresh_http(query: str, limit: int = 3) -> list:
+    try:
+        from dgtf_super_agent.src.dgtf_v2_port.agent_bridge import refresh_knowledge_http
+        res = refresh_knowledge_http([str(query or "")[:500]], return_stats=True,
+                                     limit=max(1, int(limit or 3)))
+        return list((res or {}).get("items") or [])
+    except Exception:
+        return []
+
+
+def layer_retrieval(task: str, mode: str = "auto", root=".", limit: int = 3,
+                    ttl_hours: float = 24) -> dict:
+    """Return {items, mode, query, source}; never raises."""
+    q = str(task or "").strip()
+    mode = str(mode or "auto").lower()
+    if mode == "off" or not q:
+        return {"items": [], "mode": mode, "query": q, "source": "off"}
+    if mode == "auto" and not any(k in q for k in RETRIEVAL_CUES):
+        return {"items": [], "mode": mode, "query": q, "source": "no_cue"}
+    ttl_s = max(1.0, float(ttl_hours or 24)) * 3600.0
+    key = (str(root), mode, q[:800], int(limit or 3))
+    hit = _cache_get(key, ttl_s)
+    if hit is not None:
+        return dict(hit)
+    items, source = [], "local"
+    if mode in ("auto", "web"):
+        items = _refresh_http(q, limit)
+        source = "http" if items else "local"
+    if not items:
+        items = _local_knowledge(q, limit)
+    if not items and mode == "web":
+        try:
+            from dgtf_super_agent.src import web_search
+            rows, _st = web_search.search(q, max_results=max(1, int(limit or 3)))
+            items = list(rows or [])
+            source = "web"
+        except Exception:
+            items = []
+    out = {"items": items[:max(1, int(limit or 3))], "mode": mode,
+           "query": q, "source": source}
+    _cache_put(key, out, ttl_s)
+    return out
+
+
+def clear_cache() -> None:
+    _CACHE.clear()

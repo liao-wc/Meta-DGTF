@@ -74,7 +74,21 @@ sandbox.py               guards.py             memory.py
 - 性能基线：`docs/reports/sa_baseline_perf.json`
 - 当前基线读数（2026-11-17）：pipeline chat p50 37.4ms / p95 45.6ms；plan 0.016ms；run.json 24.6KB；6 个产物文件；App dry-run p50 237.8ms / p95 274.6ms；冷导入 dgtf_arch 159ms。
 
-## 五、非目标
+## 五、M1 已落地模块（2026-11-17）
+
+| 模块 | 内容 | 测试 |
+|---|---|---|
+| `dgtf_arch/four_layer.py` | 四层类型/plan/路线帧/checkpoint/resume/预算停止/输出收束；`autonomous.run_autonomous` 已切到它 | `test_dgtf_arch_four_layer`（6） |
+| `dgtf_arch/review.py` | negative/positive、review/repair、repair delta、异常留痕 | `test_dgtf_arch_review`（5） |
+| `dgtf_arch/cache.py` | 答案缓存 key/TTL/淘汰/统计 | `test_dgtf_arch_cache`（4） |
+| `dgtf_arch/retrieval.py` | 层内检索/workspace evidence/grounding 谓词 | `test_dgtf_arch_retrieval`（4） |
+| `dgtf_arch/preflight.py` | app_action 确定性预判 + executor classify | `test_dgtf_arch_preflight`（3） |
+| `dgtf_arch/runstore.py` | 新 run + 旧 v2main 兼容的 list/detail/stats/health/export | `test_dgtf_arch_runstore`（2） |
+| `dgtf_arch/team_engine.py` | DSH 队列/优先级/stale 恢复/多子会话 unify/并行 plan | `test_dgtf_arch_team_engine`（4） |
+
+M1 不删旧模块、不把新模块放进默认路径；旧链仍存在，纯对话 golden 不变。
+
+## 六、非目标
 
 - 不删除 mission/task_queue/proposals/guard/自学习/EML 控制面。
 - 不删除 App 本地 chat 交互外壳；只替换执行链。

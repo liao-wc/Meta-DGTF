@@ -1,0 +1,75 @@
+# -*- coding: utf-8 -*-
+"""Deterministic preflight: App-control intents and execution routing.
+
+Extracted from server._super_agent_app_action / closed_loop.classify_executor.
+No IO, no LLM; safe to call before the 11-layer pipeline.
+"""
+from __future__ import annotations
+
+import re
+
+_EXEC_HINTS = (
+    "执行", "运行", "命令", "终端", "shell", "bash", "跑", "构建", "编译",
+    "部署", "测试", "修复", "实现", "修改", "写入", "创建", "删除", "重构",
+    "检查", "验证", "读取", "搜索", "项目", "代码", "配置", "日志", "调度",
+    "git", "接口",
+)
+
+
+def app_action(task: str):
+    t = str(task or "").strip()
+    if not t:
+        return None
+    if "暂停目标" in t or "暂停 DSH 目标" in t or "暂停DSH目标" in t:
+        return {"name": "goal_pause", "label": "暂停 DSH 目标"}
+    if "恢复目标" in t or "继续目标" in t or "恢复 DSH 目标" in t or "恢复DSH目标" in t:
+        return {"name": "goal_resume", "label": "恢复 DSH 目标"}
+    target = ""
+    for key, value in (
+            ("Super Agent 配置", "view-agent-config"),
+            ("super agent 配置", "view-agent-config"),
+            ("SuperAgent配置", "view-agent-config"),
+            ("Super Agent 面板", "view-agent"),
+            ("Super Agent", "view-agent"),
+            ("DSH", "view-chat"),
+            ("对话", "view-chat"),
+            ("工作台", "view-chat"),
+            ("历史", "view-chats"),
+            ("资料库", "view-lib"),
+            ("备份", "view-backup")):
+        if key in t:
+            target = value
+            break
+    if re.search(r"(打开|切换|进入|显示|回到|接管)", t):
+        if "刷新" in t or "刷新全部" in t:
+            return {"name": "refresh_all", "label": "刷新 App 全部数据"}
+        if target:
+            return {"name": "open_sheet", "target": target,
+                    "label": "打开 App 视图"}
+    if "接管APP" in t.upper().replace(" ", "") or "接管 APP" in t:
+        return {"name": "open_sheet", "target": "view-agent-config",
+                "label": "进入 Super Agent 总控"}
+    if "刷新全部" in t or ("刷新" in t and "App" in t):
+        return {"name": "refresh_all", "label": "刷新 App 全部数据"}
+    return None
+
+
+def classify_executor(task: str, dsh_available: bool = True) -> tuple:
+    text = str(task or "").lower()
+    needs_exec = any(k.lower() in text for k in _EXEC_HINTS)
+    if needs_exec and dsh_available:
+        return "dsh", "需要执行且 DSH 可用"
+    return "local", "本地引擎/本地自主"
+
+
+def intent(task: str, dsh_available: bool = True) -> dict:
+    """One deterministic preflight result consumed by L2/L4."""
+    act = app_action(task)
+    if act:
+        return {"kind": "app_action", "action": act,
+                "executor": "app_action", "mode": "app_action",
+                "reason": "deterministic_app_action"}
+    executor, why = classify_executor(task, dsh_available)
+    return {"kind": "task" if executor == "dsh" else "chat",
+            "action": None, "executor": executor,
+            "mode": "auto", "reason": why}
