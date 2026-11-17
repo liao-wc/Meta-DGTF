@@ -1,7 +1,7 @@
 # DGTF V2 内核完整移植报告（2026-11-17）
 
 - 目标：把 `dgtf_engine/dgtf_v2` 内核完整移植进 Super Agent，不再把引擎包当外部依赖。
-- 版本：Super Agent V0.12.0 · App 2.12.0 · 引擎快照 V2.4.1
+- 版本：Super Agent V0.12.0 · App 2.13.0 · 引擎快照 V2.4.1
 - 结论：**133 个模块 + 5 个数据文件 + 当前引擎快照已移植；关键函数与原版逐项保真。**
 
 ## 一、移植范围
@@ -56,7 +56,7 @@ python scripts/port_dgtf_v2_kernel.py --check  # 只校验文件存在
 | 内核移植门 | `scripts/test_dgtf_kernel_port.py` **PASS（16 checks；含引擎模块导入）** |
 | fast_gate | **34 / 34 PASS** |
 | SA 单测 | **268 / 268 PASS（skipped=1）**（含 kernel 集成 4 项） |
-| 架构 E2E | **PASS**：run `sa-13db84a2ed`（11 层 / 发布 / 架构卡 / signoff） |
+| 架构 E2E | **PASS**：run `sa-31a6608be2`（11 层 / 发布 / 架构卡 / signoff） |
 
 ## 五、边界
 

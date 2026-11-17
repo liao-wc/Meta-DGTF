@@ -4,7 +4,7 @@
 
 ## DGTF 完整架构（V0.12.0）
 
-从 App 2.12.0 起，主入口（`/api/super_agent/unified/run`，`dispatch=true`）走 11 层：
+从 App 2.13.0 起，主入口（`/api/super_agent/unified/run`，`dispatch=true`）走 11 层：
 
 ```text
 哲学 → 符号方法 → 交互 → 编排 → oracle → 引擎
