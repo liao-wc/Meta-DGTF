@@ -1,3 +1,8 @@
+【App 2.11.339（2026-11-17，UI · 会话列表改为右侧抽屉，不再挤压）】· 引擎 V2.4.1
+【改动】浮层从"按钮下方绝对定位（330px，被父容器限制、列表只能 300px 高）"改为**右侧固定抽屉**：`position:fixed; top:0; right:0; bottom:0; width:340px`，列表 `flex:1` 占满整高，搜索框与标题栏固定不被压缩。加 0.22s 滑入动画（`prefers-reduced-motion` 降级）。
+【补充】抽屉顶部加「会话 + 关闭」标题栏 —— 之前只能点空白处或 Esc 收起，不够明显。
+【★ 定位要点】抽屉仍在 `#sa-history-wrap` 内，所以 wrap 的 `hidden`（非 SA 模式）依然能连带隐藏它；`position:fixed` 只是脱离父容器的**宽度**约束，不脱离 DOM 层级。
+【验证】门禁 32/0。
 【App 2.11.338（2026-11-17，FIX · `.hidden` 无全局定义：原生 select 与新勋章并存）】· 引擎 V2.4.1
 【现象】用户截图里「载入历史会话」勋章**和**一个带蓝框的 `<select>`（显示 `[SA] 你好 · 30 轮`）同时出现。
 【★ 根因（同时解释了两个 bug）】这套 CSS **没有全局 `.hidden` 规则** —— 只有 `.sheet.hidden`、`.attach-panel.hidden`、`.search-overlay.hidden` 等元素各自定义了 `display:none`。于是：

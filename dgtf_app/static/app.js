@@ -18258,6 +18258,7 @@ function _saHistOpen(open) {
 document.addEventListener("click", function (e) {
   const el = e.target;
   if (!el || !el.closest) return;
+  if (el.closest("#sa-hist-close")) { e.preventDefault(); _saHistOpen(false); return; }
   if (el.closest("#sa-hist-btn")) {
     e.preventDefault();
     const pop = document.getElementById("sa-hist-pop");
