@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from dgtf_super_agent.src.dgtf_arch import engine as arch_engine
+from dgtf_super_agent.src.dgtf_arch.cache import clear as clear_arch_cache
 from dgtf_super_agent.src.dgtf_native import run_native
 from dgtf_super_agent.src.dgtf_native.executor import (
     LLMLayerExecutor, ReferenceExecutor)
@@ -143,6 +144,21 @@ class TestDGTFNative(unittest.TestCase):
         self.assertTrue(out["ok"])
         self.assertIn("native", out["meta"])
         self.assertTrue(out["meta"]["native"]["frames"].get("root_done"))
+
+    def test_native_engine_cache_hit(self):
+        clear_arch_cache()
+        plan = {"engine": "dgtf_native",
+                "request": {"task": "请分析该方案的优势与风险，并给出最终决策"},
+                "route": ["0", "1", "both", "all"],
+                "dispatch_plan": {}, "budget": {}}
+        ctx = {"route": ["0", "1", "both", "all"],
+               "native_executor": ReferenceExecutor(),
+               "run_id": "native-cache"}
+        first = arch_engine.run_engine(plan, None, ctx, emit=None)
+        second = arch_engine.run_engine(plan, None, ctx, emit=None)
+        self.assertFalse(bool(first["meta"]["native"].get("cached")))
+        self.assertTrue(bool(second["meta"]["native"].get("cached")))
+        self.assertTrue(second["ok"])
 
     def test_closure_parity_with_original_reference(self):
         q = "请分析该方案的优势与风险，并给出最终决策"

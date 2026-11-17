@@ -1,0 +1,19 @@
+{
+ "schema": "meta_dgtf.native.cache_bench.v1",
+ "first_ms": 550.36,
+ "second_ms": 1.67,
+ "first_cached": false,
+ "second_cached": true,
+ "same_answer": true,
+ "cache": {
+  "ttl_s": 1800.0,
+  "max_items": 300,
+  "size": 1,
+  "stats": {
+   "hit": 1,
+   "miss": 1,
+   "put": 1,
+   "evict": 0
+  }
+ }
+}

@@ -16,6 +16,12 @@ import time
 from pathlib import Path
 
 from . import contracts, philosophy, symbolic
+from .cache import AnswerCache, default_cache
+
+
+def _json_fp(d: dict) -> str:
+    import json
+    return json.dumps(d, ensure_ascii=False, sort_keys=True)
 
 
 def _now_ms(t0: float) -> int:
@@ -359,6 +365,27 @@ class DGTFNativeEngine:
         c = dict(ctx or {})
         executor = c.get("native_executor") or LLMLayerExecutor()
         _root_native = Path(c.get("root") or contracts.default_root())
+        _cache = default_cache()
+        _cache_key = AnswerCache.key(
+            "dgtf_native", str(__import__("os").getenv("DGTF_NATIVE_MODEL", "")),
+            task, 0, _json_fp({
+                "route": list(c.get("route") or []),
+                "control": c.get("native_control") or "",
+                "policy": c.get("native_policy") or "",
+                "retrieval": str(c.get("native_retrieval")),
+                "root": str(_root_native),
+            }))
+        _cached = None
+        _cache_safe = (c.get("native_cache", True)
+                       and not c.get("allow_web")
+                       and not c.get("native_retrieval"))
+        if _cache_safe and task:
+            _cached = _cache.get(_cache_key)
+        if _cached:
+            out = copy.deepcopy(_cached)
+            out["cached"] = True
+        else:
+            out = None
         _evidence = list(c.get("native_evidence") or [])
         _native_retrieval = c.get("native_retrieval")
         if _native_retrieval is None:
@@ -368,18 +395,39 @@ class DGTFNativeEngine:
                 _auto in ("auto", "1", "on", "true")
                 and c.get("allow_web")
                 and not c.get("no_web"))
-        if _native_retrieval and not _evidence:
+        if out is None and _native_retrieval and not _evidence:
             try:
                 from ..dgtf_native.evidence import retrieve
                 _ev = retrieve(task, max_results=int(c.get("native_retrieval_n") or 3))
                 _evidence = list(_ev.get("rows") or [])
             except Exception:
                 _evidence = []
-        try:
-            out = run_native(task, ctx=dict(c, run_id=str(c.get("run_id") or ""),
-                                            native_evidence=_evidence),
-                             executor=executor, root=_root_native,
-                             emit=emit)
+        if out is None:
+            try:
+                out = run_native(task, ctx=dict(c, run_id=str(c.get("run_id") or ""),
+                                                native_evidence=_evidence),
+                                 executor=executor, root=_root_native,
+                                 emit=emit)
+            except Exception as exc:  # noqa: BLE001
+                try:
+                    from ..dgtf_native import policy as _np
+                    _np.record_result(False, _root_native,
+                                      error="%s: %s" % (type(exc).__name__,
+                                                        str(exc)[:160]))
+                except Exception:
+                    pass
+                return engine_result(self.name, ok=False, stop_reason="exception",
+                                     attempts=[{"backend": "dgtf_native",
+                                                "ok": False,
+                                                "note": "%s: %s" % (type(exc).__name__,
+                                                                   str(exc)[:200]),
+                                                "ms": _now_ms(t0)}],
+                                     ms=_now_ms(t0))
+            if _cache_safe and out.get("ok"):
+                try:
+                    _cache.put(_cache_key, copy.deepcopy(out))
+                except Exception:
+                    pass
             try:
                 from ..dgtf_native import policy as _np
                 _np.record_result(bool(out.get("ok")), _root_native,
@@ -387,21 +435,6 @@ class DGTFNativeEngine:
                                   error=str(out.get("error") or ""))
             except Exception:
                 pass
-        except Exception as exc:  # noqa: BLE001
-            try:
-                from ..dgtf_native import policy as _np
-                _np.record_result(False, _root_native,
-                                  error="%s: %s" % (type(exc).__name__,
-                                                    str(exc)[:160]))
-            except Exception:
-                pass
-            return engine_result(self.name, ok=False, stop_reason="exception",
-                                 attempts=[{"backend": "dgtf_native",
-                                            "ok": False,
-                                            "note": "%s: %s" % (type(exc).__name__,
-                                                               str(exc)[:200]),
-                                            "ms": _now_ms(t0)}],
-                                 ms=_now_ms(t0))
         lanes = {}
         for entry, row in dict(out.get("results") or {}).items():
             art = dict((row or {}).get("artifacts") or {})
@@ -416,6 +449,8 @@ class DGTFNativeEngine:
         meta = {"native": {"schema": out.get("schema"),
                            "status": out.get("status"),
                            "quality": out.get("quality") or {},
+                           "cached": bool(out.get("cached")),
+                           "cache": _cache.snapshot(),
                            "control_plane": out.get("control_plane"),
                            "schedule_trace": out.get("schedule_trace") or {},
                            "layer_scheduler": out.get("layer_scheduler") or {},
