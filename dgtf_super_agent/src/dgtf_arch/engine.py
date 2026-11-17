@@ -568,6 +568,10 @@ def run_engine(exec_plan: dict, registry, ctx: dict, emit=None) -> dict:
                 _gate.release()
         if _gate is not None:
             try:
+                _gate.record_result(bool(res.get("ok")), int(res.get("ms") or 0))
+            except Exception:
+                pass
+            try:
                 res.setdefault("meta", {})["native_gate"] = _gate.snapshot()
             except Exception:
                 pass

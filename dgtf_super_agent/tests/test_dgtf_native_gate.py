@@ -32,6 +32,18 @@ class TestNativeGate(unittest.TestCase):
         self.assertEqual(gate.snapshot()["total"], 5)
         self.assertEqual(gate.snapshot()["active"], 0)
 
+    def test_adaptive_shrink_and_grow(self):
+        gate = NativeGate(max_concurrent=3, min_concurrent=1,
+                          timeout_s=2.0, high_ms=1000, low_ms=200)
+        gate.record_result(False, 50)
+        self.assertEqual(gate.snapshot()["limit"], 2)
+        gate.record_result(False, 50)
+        self.assertEqual(gate.snapshot()["limit"], 1)
+        gate.record_result(True, 50)
+        self.assertGreaterEqual(gate.snapshot()["limit"], 1)
+        gate.record_result(True, 50)
+        self.assertGreaterEqual(gate.snapshot()["limit"], 2)
+
     def test_timeout_rejected(self):
         gate = NativeGate(max_concurrent=1, timeout_s=0.2)
         self.assertTrue(gate.acquire())
