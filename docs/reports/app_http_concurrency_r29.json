@@ -1,0 +1,45 @@
+{
+ "wall_s": 41.0,
+ "n": 3,
+ "rows": [
+  {
+   "key": "conc-rec",
+   "status": "done",
+   "engine": "dgtf_native",
+   "fallback_from": "",
+   "audio": null,
+   "answer_chars": 731,
+   "elapsed_s": 40.9,
+   "quality": 100,
+   "audit": "pass",
+   "published": true
+  },
+  {
+   "key": "conc-http",
+   "status": "done",
+   "engine": "dgtf_native",
+   "fallback_from": "",
+   "audio": null,
+   "answer_chars": 1407,
+   "elapsed_s": 40.9,
+   "quality": 100,
+   "audit": "pass",
+   "published": true
+  },
+  {
+   "key": "conc-hash",
+   "status": "done",
+   "engine": "dgtf_native",
+   "fallback_from": "",
+   "audio": null,
+   "answer_chars": 1739,
+   "elapsed_s": 40.9,
+   "quality": 100,
+   "audit": "pass",
+   "published": true
+  }
+ ],
+ "native_n": 3,
+ "all_done": true,
+ "all_published": true
+}

@@ -25,6 +25,9 @@ SAMPLES = [
      "native_live"),
     ("real_app_http_fullpower", "docs/reports/app_native_http_fullpower_r28.json",
      "native_live"),
+    ("real_app_chat", "docs/reports/app_chat_r29.json", "native_live"),
+    ("real_app_concurrency", "docs/reports/app_http_concurrency_r29.json",
+     "concurrency"),
     ("real_layering_r4", "docs/reports/native_live_r4.json", "native_live"),
     ("known_failure_audit_blocked",
      "docs/reports/app_native_takeover_audit_fail_r16.json", "known_negative"),
@@ -44,7 +47,12 @@ def main() -> int:
         d = _load(path)
         engine = d.get("engine") or (d.get("native") or {}).get("control_plane")
         ok = bool(d.get("ok"))
-        if kind == "known_negative":
+        if kind == "concurrency":
+            rows.append({"name": name, "kind": kind, "path": path,
+                         "ok": bool(d.get("all_done") and d.get("all_published")),
+                         "native_n": d.get("native_n"), "n": d.get("n"),
+                         "wall_s": d.get("wall_s")})
+        elif kind == "known_negative":
             rows.append({"name": name, "kind": kind, "path": path,
                          "expected_negative": True,
                          "ok": (not ok) and str(d.get("audit")) == "fail",
@@ -70,7 +78,7 @@ def main() -> int:
                               "total": offline.get("total")},
            "note": ("真实运行证据聚合，不新增 API 调用；known_negative "
                     "表示预期的审计阻断，ok=true 表示按预期失败。")}
-    p = ROOT / "docs/reports/real_scenario_matrix_r28.json"
+    p = ROOT / "docs/reports/real_scenario_matrix_r29.json"
     p.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     for r in rows:
         print(("PASS " if r["ok"] else "FAIL ") + r["name"]
