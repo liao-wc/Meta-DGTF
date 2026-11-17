@@ -11699,7 +11699,11 @@ function agentRenderDsh() {
   const _SHARED_MIN = 3;
   const _usedDsh = {};
   const tree = [];
+  // ★ 用户要求「排序活跃在前」：运行中 > 置顶 > 最近更新
   saRows.sort(function (a, b) {
+    const ra = String(a.x.status || "") === "running" ? 1 : 0;
+    const rb = String(b.x.status || "") === "running" ? 1 : 0;
+    if (ra !== rb) return rb - ra;
     const pa = a.x.pinned ? 1 : 0, pb = b.x.pinned ? 1 : 0;
     if (pa !== pb) return pb - pa;
     return b.ts - a.ts;
@@ -18232,9 +18236,15 @@ function _saHistRenderList() {
   const box = document.getElementById("sa-hist-list");
   if (!box) return;
   const qEl = document.getElementById("sa-hist-q");
-  const q = String((qEl && qEl.value) || "").trim().toLowerCase();
+  const qRaw = String((qEl && qEl.value) || "").trim();
+  const q = qRaw.toLowerCase();
   const showTestEl = document.getElementById("sa-hist-showtest");
   const showTest = !!(showTestEl && showTestEl.checked);
+  // ★ 有搜索词就查后台全库（本地只有 149 条，覆盖不到 9821 条历史）
+  if (qRaw.length >= 2) {
+    _saHistSearchRemote(qRaw, showTest);
+    return;
+  }
   let rows = (saHistoryRows || []);
   // 默认隐藏自检/测试会话（约 14%），否则真实对话会被淹没
   if (!showTest) rows = rows.filter(function (x) { return !x.is_test; });
@@ -18358,4 +18368,55 @@ function _saRetryCurrent() {
     if (eb && typeof eb.onclick === "function") { eb.click(); return; }
     if (typeof saRenderHome === "function") saRenderHome();
   } catch (_) {}
+}
+
+/* 后台全库搜索（防抖 300ms）。
+   背景：抽屉里的 saHistoryRows 只有 ~149 条（/api/super_agent/sessions 的上限），
+   而会话库有 9821 条 —— 不查后台就永远找不到旧会话。 */
+let __saHistSearchTimer = null;
+let __saHistSeq = 0;
+function _saHistSearchRemote(q, showTest) {
+  const box = document.getElementById("sa-hist-list");
+  if (box) box.innerHTML = '<div class="sa-hist-empty">搜索中…</div>';
+  clearTimeout(__saHistSearchTimer);
+  const seq = ++__saHistSeq;
+  __saHistSearchTimer = setTimeout(async function () {
+    try {
+      const r = await api("/api/sa/sessions?offset=0&limit=60&q=" + encodeURIComponent(q));
+      if (seq !== __saHistSeq) return;   // 迟到的结果丢弃
+      let items = (r && r.items) || [];
+      if (!showTest) items = items.filter(function (x) { return !x.is_test; });
+      // 活跃在前：运行中 > 置顶 > 最近更新
+      items.sort(function (a, b) {
+        const ra = String(a.status || "") === "running" ? 1 : 0;
+        const rb = String(b.status || "") === "running" ? 1 : 0;
+        if (ra !== rb) return rb - ra;
+        const pa = a.pinned ? 1 : 0, pb = b.pinned ? 1 : 0;
+        if (pa !== pb) return pb - pa;
+        return Number(b.updated_at || 0) - Number(a.updated_at || 0);
+      });
+      if (!box) return;
+      const total = Number((r && r.total) || items.length);
+      if (!items.length) {
+        box.innerHTML = '<div class="sa-hist-empty">没有匹配的会话</div>';
+        return;
+      }
+      box.innerHTML = items.map(function (x) {
+        const running = String(x.status || "") === "running";
+        const n = Number(x.n || 0);
+        return '<div class="sa-hist-item" data-v="sa:' + esc(x.sid || "") + '">'
+          + '<span class="sa-hist-dot' + (running ? " run" : "") + '" title="'
+          + (running ? "进行中" : "已完成") + '"></span>'
+          + '<span class="sa-hist-kind k-sa">SA</span>'
+          + (x.is_test ? '<span class="sa-hist-test">测试</span>' : "")
+          + '<span class="sa-hist-t">' + esc(x.title || x.last_task || x.sid || "") + "</span>"
+          + '<span class="sa-hist-n">' + (n ? n + " 轮" : "") + "</span></div>";
+      }).join("")
+        + '<div class="sa-hist-more">显示前 ' + items.length + " 条（共匹配 "
+        + total + " 条），继续输入可缩小范围</div>";
+    } catch (e) {
+      if (box) box.innerHTML = '<div class="sa-hist-empty">搜索失败：'
+        + esc(String(e.message || e).slice(0, 60)) + "</div>";
+    }
+  }, 300);
 }
