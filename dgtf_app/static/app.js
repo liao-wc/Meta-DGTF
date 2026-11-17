@@ -11611,7 +11611,7 @@ function agentRenderDsh() {
       if (typeof _saTabLoad === "function") _saTabLoad(true);
     }, 260);
   }
-  const rows = [];
+  let rows = [];
   (agentSaSessions || []).forEach(function (x) {
     rows.push({ kind: 'sa', x: x,
                 ts: Number(x.updated_at || 0) });
@@ -11620,13 +11620,43 @@ function agentRenderDsh() {
     rows.push({ kind: 'dsh', x: x,
                 ts: Number(x.updated_at || x.created_at || 0) });
   });
-  // ★ 置顶项排最前，其余按更新时间倒序
-  rows.sort(function (a, b) {
-    const pa = (a.kind === 'sa' && a.x.pinned) ? 1 : 0;
-    const pb = (b.kind === 'sa' && b.x.pinned) ? 1 : 0;
+  // ★ 树形：DSH 执行会话挂到它所绑定的 Super Agent 会话下面，
+  //   而不是平级平铺 —— 用户视角「一个对话」应是一条主线，执行过程是它的分支。
+  //   绑定表里存 `session-<uuid>`，列表里是 `dsh-current-session-<uuid>`，必须先归一化。
+  const _normSid = function (s) {
+    return String(s || "").replace(/^dsh-current-session-/, "").replace(/^session-/, "");
+  };
+  const saRows = [], dshRows = [];
+  rows.forEach(function (r) { (r.kind === "sa" ? saRows : dshRows).push(r); });
+  const _boundKey = {};
+  saRows.forEach(function (r) {
+    const d = (r.x.binding || {}).dsh_session_id;
+    if (d) _boundKey[r.x.id] = _normSid(d);
+  });
+  const _usedDsh = {};
+  const tree = [];
+  saRows.sort(function (a, b) {
+    const pa = a.x.pinned ? 1 : 0, pb = b.x.pinned ? 1 : 0;
     if (pa !== pb) return pb - pa;
     return b.ts - a.ts;
   });
+  saRows.forEach(function (r) {
+    tree.push({ kind: "sa", x: r.x, ts: r.ts, depth: 0 });
+    const k = _boundKey[r.x.id];
+    if (!k) return;
+    dshRows.forEach(function (dr) {
+      if (_usedDsh[dr.x.id]) return;
+      if (_normSid(dr.x.id) === k) {
+        _usedDsh[dr.x.id] = 1;
+        tree.push({ kind: "dsh", x: dr.x, ts: dr.ts, depth: 1 });
+      }
+    });
+  });
+  dshRows.sort(function (a, b) { return b.ts - a.ts; });
+  dshRows.forEach(function (dr) {
+    if (!_usedDsh[dr.x.id]) tree.push({ kind: "dsh", x: dr.x, ts: dr.ts, depth: 0 });
+  });
+  rows = tree;
   if (n) n.textContent = String(rows.length);
   if (!box) return;
   if (!rows.length) { box.innerHTML = agentEmpty('还没有 Super Agent 会话。'); return; }
@@ -11655,7 +11685,8 @@ function agentRenderDsh() {
     const label = x.running ? '运行中' :
       ((x.stale || st === 'interrupted' || st === 'canceled') ? '中断' :
         (st === 'error' ? '失败' : (st === 'queued' ? '排队' : '完成')));
-    return '<div class="agent-item agent-dsh-item" data-dsh-chat="' + esc(x.id || '') + '">'
+    return '<div class="agent-item agent-dsh-item' + (it.depth ? ' is-child' : '')
+      + '" data-dsh-chat="' + esc(x.id || '') + '">'
       + '<div class="agent-row"><span class="chip">' + (x.external === 'dsh-current' ? '当前对话' : 'DSH') + '</span>'
       + (x.system ? '<span class="chip" title="系统任务：自动巡检/入口包装消息，不是用户自然对话">系统任务</span>' : '')
       + '<span class="chip' + (x.running ? ' gh-bad' : '') + '">' + esc(label) + '</span>'

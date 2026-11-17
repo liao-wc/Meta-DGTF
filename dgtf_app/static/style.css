@@ -3244,3 +3244,9 @@ button.agent-tool:hover{background:rgba(0,0,0,.09)}
   overflow-x:auto;white-space:nowrap;scrollbar-width:none;font-size:10.5px}
 .rl-head-c #rl-meta::-webkit-scrollbar,.rl-head-c #rl-governance::-webkit-scrollbar{height:0}
 .rl-head-r{flex:0 0 auto;margin-left:auto}
+
+/* ★ 树形：DSH 执行会话挂在 Super Agent 会话下面（一条主线 + 它的执行分支） */
+.agent-dsh-item.is-child{margin-left:22px;padding-left:11px;
+  border-left:2px solid rgba(94,106,210,.30);
+  background:rgba(94,106,210,.028);border-radius:0 8px 8px 0}
+.agent-dsh-item.is-child .chip{font-size:9.5px}
