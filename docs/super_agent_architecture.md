@@ -246,7 +246,8 @@ Round 8 增加 native_policy 安全护栏（失败熔断/cooldown/状态文件�
 Round 9 增加 quality.py 确定性评分协议与 max_wall_s 硬上限；native 门 15 checks、SA 263 tests；rubric 对 native 有结构偏好，不冒充客观真值。
 Round 10 增加 quality rubric 校准（good 95/process 15/empty 0）与 max_cost_cny 费用硬上限；费用超限 blocked 并触发 policy 熔断；Scheduler v2 费用上限仍待接。
 Round 11 将 Scheduler v2 控制循环补上 cost/wall 硬上限（执行前/后检查），native 门 16 checks、SA 266 tests。
-Round 12 增加外部证据面（evidence.py + native_retrieval，可选注入层 prompt）；真实搜索 3 条、1088 字、32s、¥0.0365 闭环；native 门 17 checks、SA 267 tests。真实 LLM 层执行器、默认接管、Scheduler v2/EML 全量仍待后续轮次。
+Round 12 增加外部证据面（evidence.py + native_retrieval，可选注入层 prompt）；真实搜索 3 条、1088 字、32s、¥0.0365 闭环；native 门 17 checks、SA 267 tests。
+Round 13 做模型双盲评审实验（暴露 A 位偏差）、native_retrieval=auto（仅 allow_web）与性能基线（native 31.7s/¥0.037；App chat p95 34ms/dry p95 348ms）。真实 LLM 层执行器、默认接管、Scheduler v2/EML 全量仍待后续轮次。
 
 ## 十四、验收
 

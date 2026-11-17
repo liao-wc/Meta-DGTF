@@ -360,7 +360,15 @@ class DGTFNativeEngine:
         executor = c.get("native_executor") or LLMLayerExecutor()
         _root_native = Path(c.get("root") or contracts.default_root())
         _evidence = list(c.get("native_evidence") or [])
-        if c.get("native_retrieval") and not _evidence:
+        _native_retrieval = c.get("native_retrieval")
+        if _native_retrieval is None:
+            _auto = str(__import__("os").getenv(
+                "DGTF_SA_NATIVE_RETRIEVAL", "auto") or "auto").lower()
+            _native_retrieval = bool(
+                _auto in ("auto", "1", "on", "true")
+                and c.get("allow_web")
+                and not c.get("no_web"))
+        if _native_retrieval and not _evidence:
             try:
                 from ..dgtf_native.evidence import retrieve
                 _ev = retrieve(task, max_results=int(c.get("native_retrieval_n") or 3))

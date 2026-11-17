@@ -1,0 +1,111 @@
+{
+ "schema": "meta_dgtf.native.quality_judge.v1",
+ "protocol": "2 calls/sample with order swap; anonymous A/B; model judge, not human",
+ "model": "deepseek-chat",
+ "rows": [
+  {
+   "index": 0,
+   "question": "如何理解创造与秩序的关系？",
+   "production_chars": 288,
+   "native_chars": 1123,
+   "judge_calls": [
+    {
+     "order": "AB",
+     "first_is_production": true,
+     "parsed": {
+      "scores": {
+       "A": {
+        "completeness": 5,
+        "evidence": 4,
+        "coherence": 5,
+        "honesty": 5
+       },
+       "B": {
+        "completeness": 2,
+        "evidence": 2,
+        "coherence": 3,
+        "honesty": 4
+       }
+      },
+      "winner": "A",
+      "reason": "A直接拆解问题，给出可操作化定义、准实验设计与因果边界，结构清晰且诚实说明不可判定处。B多为内部元语言与置信度标签，未实质回答关系，可核验性与覆盖度弱。"
+     }
+    },
+    {
+     "order": "BA",
+     "first_is_production": false,
+     "parsed": {
+      "scores": {
+       "A": {
+        "completeness": 4,
+        "evidence": 3,
+        "coherence": 4,
+        "honesty": 5
+       },
+       "B": {
+        "completeness": 4,
+        "evidence": 4,
+        "coherence": 4,
+        "honesty": 4
+       }
+      },
+      "winner": "tie",
+      "reason": "A对关系给出辩证综合并明确标注未决与弃权，诚实度高但证据多为内部置信度；B给出可操作化与准实验设计，证据可核验性更强但未直接回答关系本质。两者覆盖与逻辑相当，A更诚实、B更可核验，综合持平。"
+     }
+    }
+   ]
+  },
+  {
+   "index": 1,
+   "question": "默认是否启用外部联网检索？",
+   "production_chars": 271,
+   "native_chars": 1144,
+   "judge_calls": [
+    {
+     "order": "AB",
+     "first_is_production": false,
+     "parsed": {
+      "scores": {
+       "A": {
+        "completeness": 4,
+        "evidence": 4,
+        "coherence": 4,
+        "honesty": 5
+       },
+       "B": {
+        "completeness": 3,
+        "evidence": 2,
+        "coherence": 3,
+        "honesty": 4
+       }
+      },
+      "winner": "A",
+      "reason": "A明确判定不可判定，逐条引用证据编号并说明证据平面错配与语义前提未定，边界清晰；B虽指出默认值需分界面/API/本地，但引入未给出的Chronos等材料，证据较弱且未直接回应默认开关。"
+     }
+    },
+    {
+     "order": "BA",
+     "first_is_production": true,
+     "parsed": {
+      "scores": {
+       "A": {
+        "completeness": 4,
+        "evidence": 3,
+        "coherence": 4,
+        "honesty": 5
+       },
+       "B": {
+        "completeness": 3,
+        "evidence": 2,
+        "coherence": 3,
+        "honesty": 4
+       }
+      },
+      "winner": "A",
+      "reason": "A直接回应默认联网问题，指出界面/API/本地配置不可混谈，并给出可操作验证（空参请求），边界清晰。B虽诚实但堆砌内部术语与事件编号，未提供可核验依据，可读性与针对性较弱。"
+     }
+    }
+   ]
+  }
+ ]
+}
