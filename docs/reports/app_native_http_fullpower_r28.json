@@ -1,0 +1,24 @@
+{
+ "ok": true,
+ "status": "done",
+ "run_id": "sa-13efc0a7b4",
+ "engine": "dgtf_native",
+ "fallback_from": "",
+ "answer_chars": 731,
+ "elapsed_s": 27.8,
+ "native_quality": 100,
+ "native_cost_cny": 0.036166,
+ "frames_root_done": true,
+ "review_native_aware": true,
+ "review_full_power": true,
+ "audit": "pass",
+ "published": true,
+ "decision_why": [
+  "后端链：remote → dsh → workbuddy_chat → workbuddy_tools → deepseek_web → workbuddy_web → engine → mission",
+  "排序：任务类型：对话",
+  "排序：预算模式：balanced（半价时段）",
+  "排序：首选：remote,dsh,workbuddy_chat,workbuddy_tools,deepseek_web,workbuddy_web,mission",
+  "排序：降级候选：remote,dsh,workbuddy_tools,engine,mission",
+  "native_policy=auto：只读/研究任务走 DGTF native"
+ ]
+}
