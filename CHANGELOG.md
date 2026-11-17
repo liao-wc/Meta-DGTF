@@ -1,3 +1,16 @@
+【App 2.11.334（2026-11-17，FEAT · 「载入更早」归属 Super Agent 模式）】· 引擎 V2.4.1
+【更正】2.11.331 把 `#rl-earlier` 判成"原生专属"，方向反了 —— 「统一 Super Agent」本身就是把 DSH 会话汇聚进来，翻页属它的能力。改为：`body:not(.sa-agent-mode) #rl-earlier{display:none}`，SA 模式**显示**。
+【JS】`saRenderHome` 里原本无条件 `classList.add("hidden")`，改为移除隐藏并绑定点击。
+【★ 能力边界（必须说清）】SA 的 `/api/super_agent/unified/timeline` **只有 `refresh` / `hard` / `live` 三个参数，没有 before/offset 分页**，每次返回全量。所以这个按钮在 SA 模式下**不是"向前翻页"**，而是"重新拉取本会话全部事件"。据此把文案改为「重新载入」并加 tooltip 说明，避免用户以为能翻到更早的历史。
+【验证】门禁 32/0。
+【App 2.11.333（2026-11-17，FEAT · 头部标题改为当前会话的实际标题）】· 引擎 V2.4.1
+【改动】头部原来恒为「统一 Super Agent · 所有会话汇聚」，现改为 `_saViewTitle()` 三级回退：① 当前会话的标题（重命名过的即那个名字，来自 `agentSaSessions` 匹配 `run.session_id` / `__saCurrentSid`）→ ② 本轮 `run.task` 前 60 字 → ③ 兜底才用原固定串。
+【为什么这很重要】会话库现在支持重命名，头部若仍是固定串，用户改完名字在视图里看不到任何反馈，等于重命名没有出口。
+【验证】门禁 32/0。
+【App 2.11.332（2026-11-17，FIX · 治理信息窜入演练模式 + 演练后自动跳视图）】· 引擎 V2.4.1
+【问题一：治理信息窜模式】`#rl-governance`（「治理 · 问答型 · 记忆0 · 509字」）由 `loadGovernanceLast()` 填充，**没有任何模式判断** ⇒ 演练模式 / 原生视图里也显示。用户在演练模式下看到这行 SA 状态，属视图混淆。修：`body:not(.sa-agent-mode) #rl-governance{display:none !important}`。
+【问题二：演练跑一次就自动跳进会话视图】根因在 `openRunningUnifiedConversation()`：它**无条件**执行 `setDgtfAgentMode(true)` + `stage-run` + `runlog.classList.remove('hidden')`。演练模式只是验证链路，不该抢视图。修：读取 `#mock` 勾选态，为真时**只跳过视图切换**（`stage-empty` → `stage-run`、`runlog` 显隐），**保留** `setDgtfAgentMode(true)` —— 后者影响执行链路，动了会改变行为。
+【验证】门禁 32/0。
 【App 2.11.331（2026-11-17，FIX · 模式隔离：Super Agent 视图与原生视图各显示各自的）】· 引擎 V2.4.1
 【★ 根因：死选择器】JS 切换的 body class 是 **`sa-agent-mode`**（`toggleSaAgentMode()` 里 `document.body.classList.toggle("sa-agent-mode", ...)`），而 CSS 里写的是 **`sa-mode`** —— 两条规则（`.composer` 描边、`#pill-dgtf-agent` 轮廓）**从上线起就没生效过**。更关键的是：没有任何规则把 SA 专属元素限制在 SA 模式下，所以「GitHub 未配置 / 经验 N 条 / 质量」这类 SA 状态在原生视图里也照样显示 —— 用户看到的"混淆"就是这个。
 【修法】① 两条死规则改为 `body.sa-agent-mode ...`；② **SA 专属元素只在 SA 模式出现**：`body:not(.sa-agent-mode) #sa-ext-status / #sa-history-wrap / #sa-history-back { display:none !important }`；③ **原生专属元素在 SA 模式隐藏**：`body.sa-agent-mode #rl-earlier{display:none}`（"载入更早"属 DSH 原生翻页链路）。

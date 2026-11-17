@@ -3263,6 +3263,12 @@ body:not(.sa-agent-mode) #sa-ext-status,
 body:not(.sa-agent-mode) #sa-history-wrap,
 body:not(.sa-agent-mode) #sa-history-back{display:none !important}
 
-/* 3) 原生专属元素：在 Super Agent 模式下不出现
-      （"载入更早"是 DSH 会话向更早翻页用的，属原生链路） */
-body.sa-agent-mode #rl-earlier{display:none !important}
+/* 3) ★ 更正（2026-11-17）：`#rl-earlier`（载入更早）实际属于 **Super Agent 模式**
+      ——「统一 Super Agent」本身就是把 DSH 会话汇聚进来，翻页也是它的能力。
+      原判定"属原生链路"是错的，方向反了。改为：非 SA 模式才隐藏。 */
+body:not(.sa-agent-mode) #rl-earlier{display:none !important}
+
+/* ★ 治理信息（治理 · 问答型 · 记忆N · 字数）是 Super Agent 链路的状态，
+   不该出现在演练模式 / 原生视图里（用户反馈"窜到演练模式去了"）。
+   它由 loadGovernanceLast() 填充且无模式判断，这里按模式收口。 */
+body:not(.sa-agent-mode) #rl-governance{display:none !important}

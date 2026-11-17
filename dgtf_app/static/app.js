@@ -2058,6 +2058,24 @@ async function refreshDshHealth(deep) {
   }
 }
 
+/* 会话标题：优先「当前会话的标题」（重命名过的就是那个名字），
+   其次本次 run 的问题原文，最后才回退到固定串。
+   用户要求：头部不该永远写「统一 Super Agent · 所有会话汇聚」。 */
+function _saViewTitle(run) {
+  try {
+    const sid = String((run && run.session_id) || window.__saCurrentSid || "");
+    const rows = window.agentSaSessions || [];
+    const hit = sid ? rows.find(function (x) {
+      return String(x.id || x.sid || "") === sid;
+    }) : null;
+    const t1 = hit && (hit.title || hit.last_task);
+    if (t1) return String(t1).slice(0, 60);
+    const t2 = run && run.task;
+    if (t2) return String(t2).slice(0, 60);
+  } catch (_) {}
+  return "统一 Super Agent · 所有会话汇聚";
+}
+
 async function openRunningUnifiedConversation(run) {
   if (!run || !run.id) return false;
   const rid = String(run.id);
@@ -2071,10 +2089,16 @@ async function openRunningUnifiedConversation(run) {
   if (!body) return false;
   // 保留已有对话轮次：统一视图只追加，不再每次清空历史。
   if (!body.querySelector(".sa-home-turn")) body.innerHTML = "";
-  document.body.classList.remove("stage-empty");
-  document.body.classList.add("stage-run");
+  // ★ 演练模式：只验证链路，**不切视图**（用户反馈"演练跑一次就自动跳进会话视图"）。
+  //   注意只跳过视图切换，不跳过 setDgtfAgentMode —— 那会影响执行链路。
+  const _mk = document.getElementById("mock");
+  const _isMock = !!(_mk && _mk.checked);
+  if (!_isMock) {
+    document.body.classList.remove("stage-empty");
+    document.body.classList.add("stage-run");
+  }
   const rl = document.getElementById("runlog");
-  if (rl) rl.classList.remove("hidden");
+  if (rl && !_isMock) rl.classList.remove("hidden");
   try {
     if (run.task) {
       var _lastB = window.__saLastInsertedBubble;
@@ -2107,7 +2131,7 @@ async function openRunningUnifiedConversation(run) {
   const _q = document.getElementById("rl-question");
   const _meta = document.getElementById("rl-meta");
   const badge = document.getElementById("rl-badge");
-  if (_q) _q.textContent = "统一 Super Agent · 所有会话汇聚";
+  if (_q) _q.textContent = _saViewTitle(run);
   if (_meta) _meta.textContent = "统一调度 · running";
   if (badge) { badge.className = "badge"; badge.textContent = "运行中"; }
   const startedAt = Number(run.created || (Date.now() / 1000));
@@ -5907,8 +5931,22 @@ async function startUnifiedSaHome(question) {
     el.textContent = t;
   });
   const _homeEarlier = document.getElementById("rl-earlier");
-  if (_homeQ) _homeQ.textContent = "统一 Super Agent · 所有会话汇聚";
-  if (_homeEarlier) _homeEarlier.classList.add("hidden");
+  if (_homeQ) _homeQ.textContent = _saViewTitle(null);
+  /* ★ 2026-11-17：「载入更早」改由 Super Agent 模式使用（用户明确要求）。
+     ⚠ 能力边界：SA 的 `/api/super_agent/unified/timeline` **没有分页参数**
+     （只有 refresh/hard/live），每次返回全量 —— 所以这个按钮在 SA 下的语义
+     不是"向前翻页"，而是"把本会话事件重新拉一遍"。文案据此调整，避免误导。 */
+  if (_homeEarlier) {
+    _homeEarlier.classList.remove("hidden");
+    _homeEarlier.textContent = "重新载入";
+    _homeEarlier.title = "重新拉取本会话的全部事件（Super Agent 视图不分页）";
+    _homeEarlier.onclick = function (e) {
+      e.preventDefault();
+      try {
+        if (typeof saRenderHome === "function") saRenderHome();
+      } catch (_) {}
+    };
+  }
   if (badge) { badge.className = "badge"; badge.textContent = "运行中"; }
   const _homeStartTs = Date.now() / 1000;
   const _pollHomeEvents = async function () {
