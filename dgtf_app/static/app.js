@@ -8852,6 +8852,43 @@ function saLastAssistantText() {
   } catch (_) { return ''; }
 }
 
+/* base64 → Uint8Array */
+function saB64ToBytes(b64) {
+  const bin = atob(String(b64 || ''));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+/* 前端二次修 WAV 头：官方 TTS 是流式的，RIFF/data 长度常为 0xFFFFFFFF。
+   Chrome 遇到这种头会拒绝解码（no supported source）。后端已修一次，
+   这里再兜一次，保证任何来源都能播。 */
+function saFixWavHeader(bytes) {
+  try {
+    if (!bytes || bytes.length < 44) return bytes;
+    if (!(bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46)) return bytes;
+    const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const total = bytes.length;
+    const rl = dv.getUint32(4, true);
+    if (rl === 0xFFFFFFFF || rl === 0 || rl !== total - 8) dv.setUint32(4, total - 8, true);
+    let i = 12;
+    let guard = 0;
+    while (i + 8 <= total && guard++ < 64) {
+      const id = String.fromCharCode(bytes[i], bytes[i + 1], bytes[i + 2], bytes[i + 3]);
+      const sz = dv.getUint32(i + 4, true);
+      if (id === 'data') {
+        if (sz === 0xFFFFFFFF || sz === 0 || i + 8 + sz > total) {
+          dv.setUint32(i + 4, total - (i + 8), true);
+        }
+        break;
+      }
+      if (sz === 0xFFFFFFFF || sz === 0) break;
+      i += 8 + sz + (sz & 1);
+    }
+    return bytes;
+  } catch (_) { return bytes; }
+}
+
 async function saSpeakLast() {
   const btn = $('#sa-tts-btn');
   const txt = saLastAssistantText();
@@ -8868,7 +8905,15 @@ async function saSpeakLast() {
       body: JSON.stringify({ text: txt.slice(0, 3000), voice: 'stella' }),
     });
     if (!r || !r.ok || !r.b64) throw new Error((r && r.error) || 'TTS 无音频返回');
-    const audio = new Audio('data:' + (r.mime || 'audio/wav') + ';base64,' + r.b64);
+    // ★ 用 Blob URL 而不是 data: URL —— 后者对音频解码不稳定
+    const _bytes = saFixWavHeader(saB64ToBytes(r.b64));
+    const _blob = new Blob([_bytes], { type: r.mime || 'audio/wav' });
+    const _url = URL.createObjectURL(_blob);
+    const audio = new Audio(_url);
+    audio.addEventListener('ended', function () { try { URL.revokeObjectURL(_url); } catch (_) {} });
+    audio.addEventListener('error', function () {
+      window.__saToast('音频解码失败（' + (_bytes.length || 0) + ' 字节）', 'err');
+    });
     const _p = audio.play();
     if (_p && typeof _p.then === 'function') {
       _p.then(function () {
@@ -8913,6 +8958,58 @@ function saBlobToB64(blob) {
     fr.onerror = rej;
     fr.readAsDataURL(blob);
   });
+}
+
+/* 把任意音频文件转成 16kHz/16bit 单声道 WAV（官方 ASR 只认这种） */
+async function saAudioFileToWavB64(file) {
+  const buf = await file.arrayBuffer();
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  let audio;
+  try {
+    audio = await ctx.decodeAudioData(buf.slice(0));
+  } finally {
+    // decode 后可以关，但要先取数据
+  }
+  // 单声道 + 重采样到 16k
+  const off = new OfflineAudioContext(1, Math.ceil(audio.duration * 16000), 16000);
+  const src = off.createBufferSource();
+  src.buffer = audio;
+  src.connect(off.destination);
+  src.start(0);
+  const rendered = await off.startRendering();
+  try { await ctx.close(); } catch (_) {}
+  const pcm = rendered.getChannelData(0);
+  const blob = saEncodeWav(pcm, 16000);
+  return saBlobToB64(blob);
+}
+
+/* 回形针选到音频文件 → 转文字填进输入框（不需要麦克风权限） */
+async function saTranscribeAudioFile(file) {
+  const ta = $('#question');
+  try {
+    window.__saToast('读取音频：' + (file.name || '') + '…');
+    if (file.size > 40 * 1024 * 1024) {
+      window.__saToast('音频过大（>40MB），请先裁剪', 'err');
+      return;
+    }
+    const b64 = await saAudioFileToWavB64(file);
+    window.__saToast('识别中…');
+    const r = await api('/api/sa/asr', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ b64: b64 }),
+    });
+    if (!r || !r.ok) throw new Error((r && r.error) || 'asr_failed');
+    const txt = String(r.text || '').trim();
+    if (!txt) { window.__saToast('这段音频里没识别出文字', 'err'); return; }
+    if (ta) {
+      ta.value = (ta.value ? ta.value + ' ' : '') + txt;
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+      try { ta.focus(); } catch (_) {}
+    }
+    window.__saToast('已填入：' + txt.slice(0, 40), 'ok');
+  } catch (e) {
+    window.__saToast('转写失败：' + String(e.message || e).slice(0, 80), 'err');
+  }
 }
 
 async function saToggleRecord() {
@@ -8990,7 +9087,8 @@ async function saToggleRecord() {
     const _n = String((e && e.name) || '');
     let _msg = '无法录音：' + String((e && e.message) || e).slice(0, 60);
     if (_n === 'NotAllowedError' || _n === 'SecurityError') {
-      _msg = '麦克风权限被拒绝——点地址栏左侧的图标，把「麦克风」改为允许后重试';
+      _msg = '麦克风被浏览器拒绝。恢复：点地址栏最左侧图标 → 网站设置 → 麦克风 → 允许，' +
+             '然后刷新页面。也可直接用回形针选音频文件转文字。';
     } else if (_n === 'NotFoundError' || _n === 'DevicesNotFoundError') {
       _msg = '没找到麦克风设备——请确认已插好麦克风并在系统设置里启用';
     } else if (_n === 'NotReadableError') {
@@ -9008,11 +9106,16 @@ document.addEventListener('click', function (e) {
 async function attachAppPastedFiles(fileList) {
   const list = [...fileList].slice(0, LIB_MAX_FILES);
   if (!list.length) return;
-  /* ★ 分流：图片交给 Vision 待发送队列（模型真看图），其余照旧进 RAG 库。
-     混合选择时两路并行，互不影响。 */
+  /* ★ 三分流：
+       图片 → Vision 待发送队列（模型真看图）
+       音频 → 官方 ASR 转文字填进输入框（绕过麦克风权限）
+       其余 → 原 RAG 入库 */
   const imgs = list.filter(f => /^image\//.test(String(f.type || '')));
-  const docs = list.filter(f => !/^image\//.test(String(f.type || '')));
+  const auds = list.filter(f => /^audio\//.test(String(f.type || '')) ||
+    /\.(wav|mp3|m4a|ogg|opus|flac|aac|webm)$/i.test(String(f.name || '')));
+  const docs = list.filter(f => imgs.indexOf(f) < 0 && auds.indexOf(f) < 0);
   if (imgs.length) { await saStageImages(imgs); }
+  for (const a of auds) { await saTranscribeAudioFile(a); }
   if (!docs.length) return;
   const payload = [];
   for (const f of docs) {

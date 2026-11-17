@@ -1,3 +1,8 @@
+【App 2.11.300（2026-11-17，FIX · TTS 播改用 Blob URL + ASR 加文件路径绕过权限）】· 引擎 V2.4.1
+【TTS 真因】后端音频头已完全正确（实测 RIFF 311076==len-8、data 311040 与实际一致），但 Chrome 用 `data:audio/wav;base64,...` 解码**不稳定**（同一份音频有时能播、有时报 no supported source）。改为 **Blob URL**（`URL.createObjectURL(new Blob([bytes]))`，原生支持、无长度/编码限制），并在前端**再修一次** RIFF/data 长度（不依赖后端是否生效，双保险）；播放失败时给出字节数便于定位。实测错误 toast 消失。
+【ASR 权限死局】浏览器一旦拒绝过麦克风，`getUserMedia` 直接抛 NotAllowedError 且**不再弹窗**，用户只能去地址栏改。为不卡死，新增**文件路径**：回形针选任意音频（wav/mp3/m4a/ogg/flac/webm…）→ AudioContext 解码 → OfflineAudioContext 重采样 16k 单声道 → 自写 WAV → `/api/sa/asr` → 文字填入输入框。三分流：图片→Vision、音频→ASR、其余→RAG。
+【提示强化】权限被拒时给出可操作路径（点地址栏图标 → 网站设置 → 麦克风 → 允许 → 刷新），并提示可直接用回形针选音频。
+【验证】后端 23/23、十套 SA 判据 PASS、门禁 32/0。
 【App 2.11.299（2026-11-17，FIX · TTS 播放修复 + ASR 健壮性：三个真 bug）】· 引擎 V2.4.1
 【bug1 流式 WAV 头】官方 TTS 返回**流式**音频，RIFF 第 4-8 字节是 0xFFFFFFFF（长度未知）。Chrome 用 data: URL 播放报「Failed to load because no supported source was found」⇒ 完全听不到声音。修：`fix_wav_header()` 按实际字节回填 RIFF 总长与 data chunk 长（实测 99876 == len-8 ✓），浏览器即可正常解码播放。
 【bug2 toast 在函数内部】上一版把 toast 定义插在 `attachAppPastedFiles` 之前，但那处在**函数体内**（IIFE 不执行）⇒ `window.__saToast` 始终未定义、所有提示仍是空操作。修：整段移到**文件末尾顶层**。
