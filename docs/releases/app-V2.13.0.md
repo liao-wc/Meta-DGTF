@@ -38,6 +38,7 @@ App 的 `/api/super_agent/unified/run` 现在透传 `engine / route / rounds / u
 | 保真比对 | `output_scheduler` / `audit_stages`×4 / `external_validation` / `LAYER_CONTRACTS` / `DGTFOracle` 与原版逐项相等 |
 | 内核移植门 | `scripts/test_dgtf_kernel_port.py` **PASS（16 checks）** |
 | SA 单测 | **268 / 268 PASS（skipped=1）** |
+| App 自测 | **495 / 0 PASS** |
 | fast_gate | **34 / 34 PASS** |
 | 架构 E2E | **PASS**：run `sa-31a6608be2`（11 层/发布/架构卡/signoff） |
 | App 版本一致性 | PASS（2.13.0） |
