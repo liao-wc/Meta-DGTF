@@ -667,9 +667,29 @@ def set_session_meta(sid: str, title=None, pinned=None, deleted=None) -> dict:
 
 
 def list_sessions(limit: int = 20) -> list:
-    limit = max(1, min(100, int(limit or 20)))
+    # ★ 上限原为 100，而调用方一直传 200 → 被静默截断，
+    #   所以「载入历史会话」实际只有 100 条 SA，不是 200。
+    limit = max(1, min(300, int(limit or 20)))
     try:
         _session_db().close()
+    except Exception:  # noqa: BLE001
+        pass
+    # ★ 2026-11-17：`_SESSION_MIGRATED` 实际为 False，于是这个函数一直走
+    #   `_list_sessions_legacy` —— **读 JSON 文件目录**，而 `list_sessions_paged`
+    #   读的是 SQLite。两个数据源并存（9516 个 JSON / 9821 条 SQLite），
+    #   导致「载入历史会话」既拿不到状态、上限还被 legacy 卡在 100 条。
+    #   改为：SQLite 有数据就用它（含 status / 活跃排序），为空才退回 JSON。
+    try:
+        _pg = list_sessions_paged(0, limit, "")
+        _items = _pg.get("items") or []
+        if _items:
+            return [{"id": x.get("sid"),
+                     "updated_at": float(x.get("updated_at") or 0),
+                     "n": int(x.get("n") or 0),
+                     "last_task": str(x.get("last_task") or "")[:200],
+                     "last_final": str(x.get("preview") or "")[:300],
+                     "status": str(x.get("status") or "") or "done"}
+                    for x in _items]
     except Exception:  # noqa: BLE001
         pass
     if not _SESSION_MIGRATED:
@@ -677,13 +697,16 @@ def list_sessions(limit: int = 20) -> list:
     rows = []
     try:
         conn = _session_db()
-        for sid, updated_at, n, raw in conn.execute(
+        for sid, updated_at, n, raw, run_status in conn.execute(
                 # ★ 与 list_sessions_paged 对齐：置顶优先，再按更新时间倒序。
                 #   原来只按时间排，导致「载入历史会话」里置顶项不在最前。
-                "SELECT s.sid, s.updated_at, s.n, s.history FROM sessions s "
+                # ★ 与 list_sessions_paged 完全对齐：运行中 > 置顶 > 最近更新
+                "SELECT s.sid, s.updated_at, s.n, s.history, "
+                "COALESCE(s.last_run_status,'') FROM sessions s "
                 "LEFT JOIN session_meta m ON s.sid = m.sid "
-                "WHERE s.n > 0 ORDER BY COALESCE(m.pinned,0) DESC, "
-                "s.updated_at DESC LIMIT ?",
+                "WHERE s.n > 0 "
+                "ORDER BY (CASE WHEN s.last_run_status = 'running' THEN 1 ELSE 0 END) DESC, "
+                "COALESCE(m.pinned,0) DESC, s.updated_at DESC LIMIT ?",
                 (limit,)).fetchall():
             try:
                 hist = json.loads(raw) if raw else []

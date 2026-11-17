@@ -1,3 +1,12 @@
+【App 2.11.349（2026-11-17，FIX · 载入历史会话：切到 SQLite，状态与活跃排序生效）】· 引擎 V2.4.1
+【★ 发现两个数据源】`list_sessions()`（供「载入历史会话」）实际走 `_list_sessions_legacy` —— **读 `dgtf_memory/agent_console/sessions/*.json` 文件目录**；而 `list_sessions_paged()`（供会话抽屉）读 **SQLite**。实测并存：JSON **9516 个** / SQLite **9821 条**。
+【三个连带后果】
+① `_SESSION_MIGRATED` 实测为 **False**，所以永远走 legacy，`2.11.342` 给 SQLite 侧加的置顶排序对下拉不生效，`2.11.348` 的 `last_run_status` 也读不到 ⇒ `status` 恒为 `None`；
+② legacy 的 `limit` 上限是 **100**，而服务端从 `2.11.324` 起一直传 **200** —— 被静默截断，「载入历史会话」一直只有 100 条，不是 200；
+③ 汇总：这条链路上「活跃在前」「置顶优先」「状态显示」三项在**多轮修改后实际都没生效**。
+【修法】`list_sessions()` 改为 **SQLite 优先**：先调 `list_sessions_paged()`（含 status / 活跃排序 / 300 上限），为空才退回 JSON legacy。字段名适配（`sid`→`id`、`preview`→`last_final`）。
+【★ 教训】改一个「数据读取函数」前，**先确认它真正走哪条分支**。我连续三轮在 SQLite 侧加功能，而实际读的是 JSON 文件——典型的「改的地方不对，所以怎么改都没反应」。
+【验证】`list_sessions(3)` 返回 `status=done`；门禁 32/0。
 【App 2.11.348（2026-11-17，SCHEMA · sessions 表新增 last_run_status，活跃排序真正可落 SQL）】· 引擎 V2.4.1
 【为什么动表】2.11.347 的「活跃在前」只能保证**已加载那一页内**有序 —— 因为 `running` 是运行时向 DSH 查的，不是数据库字段，`ORDER BY` 排不了。运行中的会话若落在第 3 页之后，首屏仍然看不到。
 【改动】
