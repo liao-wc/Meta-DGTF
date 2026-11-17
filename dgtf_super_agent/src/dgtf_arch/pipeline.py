@@ -366,9 +366,19 @@ def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
         _is_chat = (_rv_engine in ("backend_chain", "dry")
                     and _rv_need not in ("execute", "research", "deep"))
         if _full_power and not _is_chat:
-            _review = review.full_power_review_and_repair(
-                req["task"], str(out_res.get("final") or ""),
-                max_repairs=int((ctx or {}).get("review_repairs") or 1))
+            _nmeta = dict((engine_result.get("meta") or {}).get("native") or {})
+            _nq = dict(_nmeta.get("quality") or {})
+            _nclosure = dict(_nmeta.get("closure") or {})
+            if (_rv_engine == "dgtf_native"
+                    and int(_nq.get("score") or 0) >= 70
+                    and (dict(_nmeta.get("frames") or {}).get("root_done")
+                         or _nclosure.get("decision"))):
+                _review = review.native_contract_review(
+                    str(out_res.get("final") or ""), _nq, _nclosure)
+            else:
+                _review = review.full_power_review_and_repair(
+                    req["task"], str(out_res.get("final") or ""),
+                    max_repairs=int((ctx or {}).get("review_repairs") or 1))
             if str(_review.get("answer") or "") != str(out_res.get("final") or ""):
                 out_res["final"] = str(_review.get("answer") or "")
                 out_res.setdefault("stages", {})["review"] = {

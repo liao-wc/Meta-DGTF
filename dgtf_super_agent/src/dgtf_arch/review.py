@@ -193,3 +193,35 @@ def full_power_review_and_repair(task: str, answer: str, max_repairs: int = 1) -
     out["full_power"] = True
     out["llm_reviewer"] = _review_client() is not None
     return out
+
+
+def native_contract_review(answer: str, quality: dict = None,
+                           closure: dict = None) -> dict:
+    """Native-aware review: contract/quality pass is the review signal.
+
+    Used for dgtf_native when its four-layer contracts, closure and quality
+    rubric are complete. Avoids LLM review killing an honest "insufficient
+    evidence" answer while still rejecting empty/process/placeholder output.
+    """
+    a = str(answer or "")
+    q = dict(quality or {})
+    c = dict(closure or {})
+    checks = dict(q.get("checks") or {})
+    need = ("decision", "actions", "not_do", "residual_risks", "provenance")
+    reasons = []
+    if not a.strip():
+        reasons.append("答案为空")
+    if float(q.get("score") or 0) < 70:
+        reasons.append("quality<%s" % q.get("score"))
+    if not all(c.get(k) for k in need):
+        reasons.append("closure 不完整")
+    if checks and not bool(checks.get("not_process", True)):
+        reasons.append("过程性文本")
+    negative = bool(reasons)
+    review = ("native 契约复核未通过：" + "；".join(reasons)
+              if negative else "native 契约复核通过：四层契约/closure/quality 完整")
+    return {"answer": a, "reviews": [{"attempt": 0, "review": review,
+                                      "negative": negative}],
+            "repairs": [], "review_repairs": 0, "repair_deltas": [],
+            "negative": negative, "full_power": True, "native_aware": True,
+            "quality": q}

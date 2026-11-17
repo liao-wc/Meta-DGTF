@@ -50,7 +50,7 @@ class TestFullPower(unittest.TestCase):
             out = dgtf_arch.run(
                 "请做深度研究并给出完整报告：DGTF 三平面架构分别是什么？",
                 ctx={"run_id": "sa-native-takeover", "native_policy": "takeover",
-                     "permission": "read-only", "full_power": False,
+                     "permission": "read-only",
                      "native_executor": ReferenceExecutor(),
                      "native_cache": False},
                 registry=_reg("fallback"), root=root)
@@ -59,6 +59,7 @@ class TestFullPower(unittest.TestCase):
                              "dgtf_native")
             self.assertTrue((arch.get("native") or {}).get("frames"))
             self.assertTrue(out["answer"])
+            self.assertTrue((arch.get("review") or {}).get("native_aware"))
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
