@@ -3246,3 +3246,23 @@ button.agent-tool:hover{background:rgba(0,0,0,.09)}
 .chip-warn{color:#8A6414 !important;background:rgba(210,153,34,.16) !important;
   border-color:rgba(210,153,34,.36) !important}
 
+/* ═════════════════════════════════════════════════════════════════════
+   ★★ 模式隔离：Super Agent 视图 vs 原生 App 视图，各显示各的。
+   【根因】JS 里切换的 body class 是 **`sa-agent-mode`**（见 `toggleSaAgentMode`），
+   而 CSS 里写的是 `sa-mode` —— 两条 `body.sa-mode ...` 规则**从未生效过**，
+   属于死代码。于是 SA 专属元素（如 #sa-ext-status）在任何模式下都显示，
+   用户看到「SA 的配置状态出现在原生视图里」。
+   ═════════════════════════════════════════════════════════════════════ */
+
+/* 1) 修正死选择器：sa-mode → sa-agent-mode */
+body.sa-agent-mode .composer{border-color:rgba(94,106,210,.45)}
+body.sa-agent-mode #pill-dgtf-agent{outline:1px solid rgba(94,106,210,.55)}
+
+/* 2) SA 专属元素：只在 Super Agent 模式下出现 */
+body:not(.sa-agent-mode) #sa-ext-status,
+body:not(.sa-agent-mode) #sa-history-wrap,
+body:not(.sa-agent-mode) #sa-history-back{display:none !important}
+
+/* 3) 原生专属元素：在 Super Agent 模式下不出现
+      （"载入更早"是 DSH 会话向更早翻页用的，属原生链路） */
+body.sa-agent-mode #rl-earlier{display:none !important}

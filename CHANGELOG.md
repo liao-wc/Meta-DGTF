@@ -1,3 +1,8 @@
+【App 2.11.331（2026-11-17，FIX · 模式隔离：Super Agent 视图与原生视图各显示各自的）】· 引擎 V2.4.1
+【★ 根因：死选择器】JS 切换的 body class 是 **`sa-agent-mode`**（`toggleSaAgentMode()` 里 `document.body.classList.toggle("sa-agent-mode", ...)`），而 CSS 里写的是 **`sa-mode`** —— 两条规则（`.composer` 描边、`#pill-dgtf-agent` 轮廓）**从上线起就没生效过**。更关键的是：没有任何规则把 SA 专属元素限制在 SA 模式下，所以「GitHub 未配置 / 经验 N 条 / 质量」这类 SA 状态在原生视图里也照样显示 —— 用户看到的"混淆"就是这个。
+【修法】① 两条死规则改为 `body.sa-agent-mode ...`；② **SA 专属元素只在 SA 模式出现**：`body:not(.sa-agent-mode) #sa-ext-status / #sa-history-wrap / #sa-history-back { display:none !important }`；③ **原生专属元素在 SA 模式隐藏**：`body.sa-agent-mode #rl-earlier{display:none}`（"载入更早"属 DSH 原生翻页链路）。
+【刻意没做】没有给原生模式的 `.composer` 强制 `border-color:transparent` —— 那会覆盖原生自己的描边色，属过度改动（用户已明确要求"非 SA 改动不要动"）。
+【验证】门禁 32/0。
 【App 2.11.330（2026-11-17，REVERT · 还原非 Super Agent 的样式改动）】· 引擎 V2.4.1
 【按用户要求】只保留 Super Agent 相关改动，其余样式改动全部还原。
 【已还原】① 2.11.329 的 `#sa-ext-status{display:none}`（头部配置类信息重新显示）；② 2.11.328 的焦点环四态兜底（含 `main.stage` / `#runlog` 的 `:focus/-visible/-within/:active` 清理）与 `#rl-meta{display:none}`；③ 2.11.324 的 `.rl-head-c{min-width:0;flex:1 1 auto;overflow:hidden}` 及 `#rl-question`/`#rl-meta`/`#rl-governance`/`.rl-head-r` 的限宽规则。
