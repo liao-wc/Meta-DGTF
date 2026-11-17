@@ -257,7 +257,8 @@ Round 19-20 默认切 native_policy=auto（写/工具/显式 engine 不劫持）
 Round 21 生产 parity 可重放 39/39 state 100%（1 包视图空不可重放）；离线场景矩阵扩到 13/13 PASS（预算/无 key/显式 engine/scheduler v2）。
 Round 22 默认 auto 真实样本 878 字/quality 100/audit pass/published/22.0s；TaskQueue 原子 claim（25/8=0 重复，80.7 claims/s）；native 中位 30.15s/¥0.037。
 Round 23 真实运行样本 8/8 + 离线 13/13；App perf gate 校准后 6/6（dry p95 347ms）；App dry ≤300ms/native ≤28s 仍待优化。
-Round 24 App dry 同步快路径：p95 348→267ms（≤300 达成），perf gate 6/6、App 自测 495/0；native ≤28s/≤¥0.033 仍待优化。真实 LLM 层执行器、默认接管、Scheduler v2/EML 全量仍待后续轮次。
+Round 24 App dry 同步快路径：p95 348→267ms（≤300 达成），perf gate 6/6、App 自测 495/0；native ≤28s/≤¥0.033 仍待优化。
+Round 25 native 输出 token 上限（2000）：中位 28.6s/¥0.032（费用目标达成，时延差 0.6s）；TaskQueue 锁线程安全修复。真实 LLM 层执行器、默认接管、Scheduler v2/EML 全量仍待后续轮次。
 
 ## 十四、验收
 

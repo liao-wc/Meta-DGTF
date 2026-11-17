@@ -146,6 +146,14 @@ class TestDGTFNative(unittest.TestCase):
         self.assertIn("native", out["meta"])
         self.assertTrue(out["meta"]["native"]["frames"].get("root_done"))
 
+    def test_output_cap_applied(self):
+        fake = FakeLLM()
+        fake.max_tokens = 0
+        out = self._run("请分析该方案并给出最终决策",
+                        executor=LLMLayerExecutor(fake, max_output_tokens=1600))
+        self.assertEqual(out.get("status"), "done")
+        self.assertEqual(int(getattr(fake, "max_tokens", 0)), 1600)
+
     def test_native_engine_cache_hit(self):
         clear_arch_cache()
         plan = {"engine": "dgtf_native",

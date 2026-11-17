@@ -1,0 +1,138 @@
+{
+ "schema": "meta_dgtf.native.perf_baseline.v1",
+ "native_runs": [
+  {
+   "source": "native_live_evidence",
+   "elapsed_s": 32.0,
+   "steps": 5,
+   "answer_chars": 1088,
+   "cost_cny": 0.036509
+  },
+  {
+   "source": "native_live_r4",
+   "elapsed_s": 31.7,
+   "steps": 5,
+   "answer_chars": 243,
+   "cost_cny": null
+  },
+  {
+   "source": "native_live_scheduler",
+   "elapsed_s": 37.3,
+   "steps": 4,
+   "answer_chars": 148,
+   "cost_cny": null
+  },
+  {
+   "source": "native_default_auto",
+   "elapsed_s": 22.0,
+   "steps": null,
+   "answer_chars": 878,
+   "cost_cny": null
+  },
+  {
+   "source": "native_output_cap",
+   "elapsed_s": 24.7,
+   "steps": null,
+   "answer_chars": 836,
+   "cost_cny": 0.028063
+  },
+  {
+   "source": "answer_ab:20261105_032732_如何理解创造与秩序的关系.packed.json",
+   "elapsed_s": 27.8,
+   "steps": 5,
+   "answer_chars": 1123,
+   "cost_cny": null
+  },
+  {
+   "source": "answer_ab:20261104_033929_默认是否启用外部联网检索.packed.json",
+   "elapsed_s": 28.6,
+   "steps": 5,
+   "answer_chars": 1144,
+   "cost_cny": null
+  }
+ ],
+ "native_summary": {
+  "n": 7,
+  "elapsed_s_median": 28.6,
+  "answer_chars_median": 878.0,
+  "cost_cny_median": 0.032
+ },
+ "production_packs": {
+  "n": 9,
+  "wall_s_median": 174.404,
+  "cost_cny_median": 0.114,
+  "samples": [
+   {
+    "pack": "patrol_20261117_universe.packed.json",
+    "wall_s": 166.151,
+    "cost_cny": 0.1322,
+    "llm_calls": 12
+   },
+   {
+    "pack": "patrol_20261116_ai.packed.json",
+    "wall_s": 174.404,
+    "cost_cny": 0.1018,
+    "llm_calls": 11
+   },
+   {
+    "pack": "patrol_20261115_future.packed.json",
+    "wall_s": 176.242,
+    "cost_cny": 0.088,
+    "llm_calls": 10
+   },
+   {
+    "pack": "patrol_20261115_philosophy2.packed.json",
+    "wall_s": 626.189,
+    "cost_cny": 0.0,
+    "llm_calls": 0
+   },
+   {
+    "pack": "patrol_20261115_philosophy.packed.json",
+    "wall_s": 102.547,
+    "cost_cny": 0.0,
+    "llm_calls": 0
+   },
+   {
+    "pack": "patrol_20261114_health_web2.packed.json",
+    "wall_s": 107.778,
+    "cost_cny": 0.1266,
+    "llm_calls": 11
+   },
+   {
+    "pack": "patrol_20261114_health_web.packed.json",
+    "wall_s": 100.508,
+    "cost_cny": 0.1,
+    "llm_calls": 11
+   },
+   {
+    "pack": "patrol_20261114_env_web.packed.json",
+    "wall_s": 405.303,
+    "cost_cny": 0.0,
+    "llm_calls": 0
+   },
+   {
+    "pack": "patrol_20261114_env.packed.json",
+    "wall_s": 212.129,
+    "cost_cny": 0.1555,
+    "llm_calls": 20
+   }
+  ]
+ },
+ "app_local": {
+  "chat_p95_ms": 34.06,
+  "app_dry_p95_ms": 267.25,
+  "run_json_p95_bytes": 25515.0,
+  "cold_import_ms": 128.03
+ },
+ "queue_claim": {
+  "schema": "meta_dgtf.super_agent.queue_claim_bench.v1",
+  "tasks": 25,
+  "workers": 8,
+  "claimed": 25,
+  "unique": 25,
+  "duplicate": 0,
+  "elapsed_ms": 309.69,
+  "claim_per_s": 80.7
+ },
+ "note": "基线聚合；生产包 wall/cost 与 native 任务不同，不可直接当作同任务加速比。"
+}

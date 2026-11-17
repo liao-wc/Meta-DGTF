@@ -451,6 +451,7 @@ class DGTFNativeEngine:
         meta = {"native": {"schema": out.get("schema"),
                            "status": out.get("status"),
                            "quality": out.get("quality") or {},
+                           "cost_cny": out.get("cost_cny"),
                            "closure": out.get("closure") or {},
                            "cached": bool(out.get("cached")),
                            "cache": _cache.snapshot(),

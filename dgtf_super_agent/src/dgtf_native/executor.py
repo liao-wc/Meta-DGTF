@@ -161,9 +161,16 @@ def _normalize_artifacts(entry: str, raw: dict) -> dict:
 
 class LLMLayerExecutor:
     """Real LLM execution plane; validates contract and retries once."""
-    def __init__(self, llm=None, retries: int = 1):
+    def __init__(self, llm=None, retries: int = 1, max_output_tokens: int = 0):
         self.llm = llm
         self.retries = max(0, int(retries))
+        if not max_output_tokens:
+            try:
+                max_output_tokens = int(__import__("os").getenv(
+                    "DGTF_NATIVE_MAX_OUTPUT_TOKENS", "2000") or 2000)
+            except Exception:
+                max_output_tokens = 2000
+        self.max_output_tokens = max(0, int(max_output_tokens))
         self.cost_cny = 0.0
 
     def _record_cost(self, llm) -> None:
@@ -211,6 +218,11 @@ class LLMLayerExecutor:
             prompt = user if not last_err else (user + "\n\n上次输出被契约拒绝："
                                                 + last_err + "\n请修正并只输出 JSON。")
             try:
+                try:
+                    if self.max_output_tokens and hasattr(llm, "max_tokens"):
+                        llm.max_tokens = int(self.max_output_tokens)
+                except Exception:
+                    pass
                 text = llm.complete(LAYER_PROMPTS[entry], prompt, json_mode=True)
                 self._record_cost(llm)
                 total_tokens += max(0, int(getattr(llm, "total_tokens", 0) or 0) - before)

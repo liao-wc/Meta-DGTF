@@ -1,0 +1,23 @@
+{
+ "ok": true,
+ "engine": "dgtf_native",
+ "answer_chars": 836,
+ "elapsed_s": 24.7,
+ "quality": 100,
+ "audit": "pass",
+ "published": true,
+ "budget": {
+  "max_tokens": 20000,
+  "max_calls": 12,
+  "max_rounds": 12,
+  "spent_tokens": 15607,
+  "spent_calls": 5,
+  "spent_rounds": 5,
+  "remaining": {
+   "calls": 7,
+   "tokens": 4393,
+   "rounds": 7
+  }
+ },
+ "cost_cny": 0.028063
+}

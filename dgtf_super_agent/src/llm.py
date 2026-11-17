@@ -143,6 +143,7 @@ class OpenAICompatibleClient:
         self.model = model
         self.api_key_env = api_key_env
         self.timeout = float(timeout)
+        self.max_tokens = 0
 
     @property
     def url(self) -> str:

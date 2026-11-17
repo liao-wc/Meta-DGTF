@@ -3,11 +3,26 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 import time
 import uuid
 from pathlib import Path
 
 
+
+
+_THREAD_LOCKS = {}
+_THREAD_LOCKS_GUARD = threading.Lock()
+
+
+def _thread_lock(path):
+    key = str(path)
+    with _THREAD_LOCKS_GUARD:
+        lock = _THREAD_LOCKS.get(key)
+        if lock is None:
+            lock = threading.Lock()
+            _THREAD_LOCKS[key] = lock
+    return lock
 
 
 class _FileLock:
@@ -17,16 +32,21 @@ class _FileLock:
         self.path = Path(path)
         self.timeout = max(0.1, float(timeout))
         self.fd = None
+        self.thread_lock = None
 
     def __enter__(self):
+        self.thread_lock = _thread_lock(self.path)
+        self.thread_lock.acquire()
         deadline = time.time() + self.timeout
         while True:
             try:
                 self.fd = os.open(str(self.path),
                                   os.O_CREAT | os.O_EXCL | os.O_RDWR)
                 return self
-            except FileExistsError:
+            except (FileExistsError, PermissionError):
                 if time.time() >= deadline:
+                    self.thread_lock.release()
+                    self.thread_lock = None
                     raise TimeoutError("task_queue_lock_timeout")
                 time.sleep(0.01)
 
@@ -40,6 +60,9 @@ class _FileLock:
                 self.path.unlink()
             except OSError:
                 pass
+            if self.thread_lock is not None:
+                self.thread_lock.release()
+                self.thread_lock = None
         return False
 
 class TaskQueue:
