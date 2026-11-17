@@ -244,7 +244,8 @@ Round 6 增加生产包 parity 采样（40 包：executed/policy/current 100%，
 Round 7 增加 native_policy=shadow（只记录不执行）、生产答案 A/B 1 样本、compose.py 多段答案组合；takeover/off 回滚与显式 engine 优先保持不变。
 Round 8 增加 native_policy 安全护栏（失败熔断/cooldown/状态文件）与 2 个 answer_ready 生产样本 A/B；native 门 14 checks，SA 261 tests。
 Round 9 增加 quality.py 确定性评分协议与 max_wall_s 硬上限；native 门 15 checks、SA 263 tests；rubric 对 native 有结构偏好，不冒充客观真值。
-Round 10 增加 quality rubric 校准（good 95/process 15/empty 0）与 max_cost_cny 费用硬上限；费用超限 blocked 并触发 policy 熔断；Scheduler v2 费用上限仍待接。真实 LLM 层执行器、默认接管、Scheduler v2/EML 全量仍待后续轮次。
+Round 10 增加 quality rubric 校准（good 95/process 15/empty 0）与 max_cost_cny 费用硬上限；费用超限 blocked 并触发 policy 熔断；Scheduler v2 费用上限仍待接。
+Round 11 将 Scheduler v2 控制循环补上 cost/wall 硬上限（执行前/后检查），native 门 16 checks、SA 266 tests。真实 LLM 层执行器、默认接管、Scheduler v2/EML 全量仍待后续轮次。
 
 ## 十四、验收
 

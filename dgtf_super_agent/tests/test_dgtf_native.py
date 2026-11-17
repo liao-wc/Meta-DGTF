@@ -187,6 +187,13 @@ class TestDGTFNative(unittest.TestCase):
         self.assertEqual(out.get("status"), "blocked")
         self.assertIn("wall_budget", out.get("error") or "")
 
+    def test_scheduler_v2_cost_cap(self):
+        out = self._run("请分析该方案的优势与风险，并给出最终决策",
+                        executor=CostExecutor(), control="scheduler",
+                        max_cost_cny=0.01)
+        self.assertEqual(out.get("status"), "blocked")
+        self.assertIn("cost_budget", out.get("error") or "")
+
     def test_scheduler_v2_control(self):
         out = self._run("请分析该方案的优势与风险，并给出最终决策",
                         executor=ReferenceExecutor(), control="scheduler")

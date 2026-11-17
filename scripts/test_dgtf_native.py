@@ -19,6 +19,10 @@ from dgtf_super_agent.src.dgtf_v2_port.orchestrator import Orchestrator  # noqa:
 
 
 
+class CostRef(ReferenceExecutor):
+    cost_cny = 0.02
+
+
 class FakeLLM:
     def __init__(self):
         self.total_tokens = 0
@@ -109,6 +113,13 @@ def main() -> int:
             {"task": "请做深度研究并给出完整报告", "permission": "read-only"},
             {"native_policy": "takeover"}, root)
         checks["native_policy"] = bool(_np_ok)
+        _sched_cost = run_native(q, ctx={"route": ["0", "1", "both", "all"],
+                                         "control": "scheduler",
+                                         "run_id": "native-gate-sched-cost",
+                                         "max_cost_cny": 0.01},
+                                 executor=CostRef(), root=root)
+        checks["scheduler_cost_cap"] = (_sched_cost.get("status") == "blocked"
+                                        and "cost_budget" in (_sched_cost.get("error") or ""))
         ref = Orchestrator().run(q).to_dict()
         need = ("decision", "actions", "not_do", "residual_risks", "provenance")
         ref_closure = dict((ref.get("closure") or {}))
@@ -120,7 +131,7 @@ def main() -> int:
     if bad:
         print("DGTF NATIVE FAIL: " + ",".join(bad))
         return 1
-    print("DGTF NATIVE PASS (15 checks: state/jump/frames/contracts/engine/LLM/scheduler/EML/parity/policy/quality)")
+    print("DGTF NATIVE PASS (16 checks: state/jump/frames/contracts/engine/LLM/scheduler/EML/parity/policy/quality/cost-cap)")
     return 0
 
 

@@ -130,7 +130,10 @@ class DGTFNativeRuntime:
                 max_tokens=self.budget.max_tokens,
                 max_calls=self.budget.max_calls,
                 max_rounds=self.budget.max_rounds,
-                max_steps=self.max_steps, run_id=self.run_id)
+                max_steps=self.max_steps,
+                max_wall_s=self.max_wall_s,
+                max_cost_cny=self.max_cost_cny,
+                run_id=self.run_id)
             out["memory_recall"] = list(self.recall)
             return out
         t0 = time.time()
