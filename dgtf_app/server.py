@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.342"
+APP_VERSION = "2.11.343"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20542,6 +20542,11 @@ class Handler(BaseHTTPRequestHandler):
                                    "error": str(_exc_cadf)}, 500)
         if p == "/api/super_agent/human_confirmations":
             try:
+                # ★ 2026-11-17：前端用 POST 保存勾选/备注，但这里**只实现了 GET**
+                #   ⇒ 「人类签署」的保存一直是空转（前端看不到任何报错）。
+                #   `_human_conf_save()` 早就写好了，只是没接上。
+                if self.command == "POST":
+                    return self._json(_human_conf_save(self._read_json() or {}))
                 return self._json(_human_conf_load())
             except Exception as _exc_hc:  # noqa: BLE001
                 return self._json({"ok": False,
@@ -22313,6 +22318,7 @@ class Handler(BaseHTTPRequestHandler):
                                "final": "", "backend": "", "stop_reason": "",
                                "attempts": [], "plan": {}, "timeline": [],
                                "dispatch_events": [], "session_id": _d_sid,
+                               "priority": _payload_ur.get("priority"),
                                "history_turns": (len(_d_ctx.get("history") or []) // 2)}
 
                         _d_last_save = [0.0]

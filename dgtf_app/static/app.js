@@ -6069,7 +6069,13 @@ async function startUnifiedSaHome(question) {
       window.__saAttachments = [];
     }
     if (_saBackend) _saBody.backend = _saBackend;
-    // ★ 带上会话 id：否则后端只能记 "current"，run 与会话永远关联不上
+    // ★ 带上会话 id：否则后端只能记 "current"，run 与会话永远关联不上。
+    //   若当前还没有会话（首轮/新对话），**先生成一个 sid** ——
+    //   否则空串经后端兜底又变回 "current"，等于没修。
+    if (!dgtfAgentSession) {
+      dgtfAgentSession = "auto-" + Date.now().toString(36);
+      try { localStorage.setItem("dgtf_agent_session", dgtfAgentSession); } catch (_) {}
+    }
     if (!_saBody.local_session_id) {
       _saBody.local_session_id = String(dgtfAgentSession || "");
     }

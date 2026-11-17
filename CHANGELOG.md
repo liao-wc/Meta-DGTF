@@ -1,3 +1,12 @@
+【App 2.11.343（2026-11-17，AUDIT · 新增 SA 前后端契约审计脚本，修出 2 个真故障）】· 引擎 V2.4.1
+【为什么做】2.11.342 的 bug（run.session_id 恒为 "current"）不是孤例：前后端各自"看起来都对"，字段名对不上 ⇒ 数据静默丢失、无报错。人工查了 3 轮才发现，说明**需要工具**。
+【新增】`scripts/audit_sa_contract.py`：扫描前端 `api()` 调用的 URL/方法/body 第一层键 vs 后端路由块内实际读取的键，输出差集；并检查"占位符兜底"一类静默丢归属的写法。退出码 1 = 有高风险不匹配（可接门禁）。
+【★ 审计查出的真故障】
+① **`/api/super_agent/human_confirmations` 只有 GET、没有 POST** —— 前端用 POST 保存「人类签署」的勾选与备注，后端 `_human_conf_save()` 早就写好却没接上。**保存一直是空转，且前端看不到报错**。已补 POST 分支。
+② **新会话的 `local_session_id` 为空** —— 首轮对话时 `dgtfAgentSession` 尚未赋值，传空串经后端兜底又变回 `"current"`，等于 2.11.342 的修复对新会话无效。已改为发送前生成 `auto-<ts>` 并落 localStorage。
+③ `priority` 前端传了但 `/unified/run` 不读 ⇒ 记入 run 字段（不改调度行为，避免动执行链）。
+【★ 脚本自身的两次误报（已登记为白名单，注明原因）】`/api/sa/sessions` + `action`（正则窗口跨到相邻的 meta 调用）、`human_confirmations` + `items`（真正的 `.get("items")` 在 `_human_conf_save` 内部，跨函数扫不到）。**审计工具也要被审计** —— 不做白名单登记就会天天报假警，最后没人看。
+【验证】门禁 32/0；审计退出码 0。
 【App 2.11.342（2026-11-17，FIX · run 与会话终于能关联 + 三处排序对齐）】· 引擎 V2.4.1
 【★ 数据链路断点（本轮最重要的发现）】
 ① 前端调 `/api/super_agent/unified/run` **根本没传 session 字段**（只有 task/mode/priority）；
