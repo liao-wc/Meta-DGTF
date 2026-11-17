@@ -8841,6 +8841,49 @@ async function saStageImages(files) {
   } catch (_) {}
 }
 
+/* ══ 轻量 toast（语音/图片等即时反馈用）═════════════════════════════
+   ★ 原先代码里 `window.__saToast` 只在调用处出现、**从未定义** ⇒ 所有提示
+     都是空操作，用户点朗读/录音完全没反馈，看起来就是"用不了"。
+     这里补上真实现：右下角浮层，3s 自动消失，不依赖任何第三方库。 */
+(function () {
+  if (window.__saToast) return;
+  var box = null;
+  function ensureBox() {
+    if (box && document.body.contains(box)) return box;
+    box = document.createElement('div');
+    box.id = 'sa-toast-box';
+    box.setAttribute('role', 'status');
+    box.style.cssText = 'position:fixed;right:18px;bottom:86px;z-index:99999;' +
+      'display:flex;flex-direction:column;gap:8px;align-items:flex-end;' +
+      'pointer-events:none;max-width:70vw';
+    document.body.appendChild(box);
+    return box;
+  }
+  window.__saToast = function (msg, kind) {
+    try {
+      var host = ensureBox();
+      var el = document.createElement('div');
+      var bg = kind === 'err' ? 'rgba(185,28,28,.94)'
+        : (kind === 'ok' ? 'rgba(22,101,52,.94)' : 'rgba(17,24,39,.92)');
+      el.style.cssText = 'background:' + bg + ';color:#fff;padding:9px 14px;' +
+        'border-radius:9px;font-size:13px;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.22);' +
+        'max-width:100%;word-break:break-word;opacity:0;transform:translateY(6px);' +
+        'transition:opacity .18s,transform .18s';
+      el.textContent = String(msg || '');
+      host.appendChild(el);
+      requestAnimationFrame(function () {
+        el.style.opacity = '1'; el.style.transform = 'translateY(0)';
+      });
+      setTimeout(function () {
+        el.style.opacity = '0'; el.style.transform = 'translateY(6px)';
+        setTimeout(function () { try { el.remove(); } catch (_) {} }, 220);
+      }, kind === 'err' ? 5200 : 3200);
+    } catch (_) {
+      try { console.log('[saToast]', msg); } catch (__) {}
+    }
+  };
+})();
+
 /* ══ 语音：朗读（官方 TTS）/ 录音转文字（官方 ASR）════════════════════
    官方 ASR 只收「16 位 PCM WAV 或 Ogg Opus」，浏览器 MediaRecorder 默认 webm
    容器不被接受 ⇒ 这里用 AudioContext 采 PCM、自己写 WAV 头。 */
@@ -8848,30 +8891,56 @@ var __saRec = null;
 
 function saLastAssistantText() {
   try {
-    const rows = document.querySelectorAll('#runlog-body .sa-main-body, #runlog-body .rl-summary.sa-assistant');
-    if (!rows.length) return '';
-    const el = rows[rows.length - 1];
-    return String(el.innerText || el.textContent || '').trim();
+    const sels = ['#runlog-body .sa-main-body',
+                  '#runlog-body .sa-main-reply .sa-main-body',
+                  '#runlog-body .rl-summary.sa-assistant',
+                  '#runlog-body .rl-lane:last-child .rl-txt',
+                  '#runlog-body .sa-assistant'];
+    for (const s of sels) {
+      const rows = document.querySelectorAll(s);
+      if (!rows.length) continue;
+      for (let i = rows.length - 1; i >= 0; i--) {
+        const txt = String(rows[i].innerText || rows[i].textContent || '').trim();
+        // 过短的（时间戳/状态词）跳过，避免朗读"完成"这种废话
+        if (txt.length >= 2) return txt;
+      }
+    }
+    return '';
   } catch (_) { return ''; }
 }
 
 async function saSpeakLast() {
   const btn = $('#sa-tts-btn');
   const txt = saLastAssistantText();
-  if (!txt) { if (window.__saToast) window.__saToast('没有可朗读的回复'); return; }
+  if (!txt) {
+    window.__saToast('还没有回复可朗读——先发一句话让它回答', 'err');
+    return;
+  }
+  const _old = btn ? btn.innerHTML : '';
   try {
-    if (btn) btn.disabled = true;
+    if (btn) { btn.disabled = true; btn.textContent = '…'; }
+    window.__saToast('正在合成语音…');
     const r = await api('/api/sa/tts', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text: txt.slice(0, 3000), voice: 'stella' }),
     });
-    if (!r || !r.ok || !r.b64) throw new Error((r && r.error) || 'tts_failed');
+    if (!r || !r.ok || !r.b64) throw new Error((r && r.error) || 'TTS 无音频返回');
     const audio = new Audio('data:' + (r.mime || 'audio/wav') + ';base64,' + r.b64);
-    audio.play();
+    const _p = audio.play();
+    if (_p && typeof _p.then === 'function') {
+      _p.then(function () {
+        window.__saToast('开始朗读（' + Math.round((r.bytes || 0) / 1024) + 'KB）', 'ok');
+      }).catch(function (err) {
+        // 浏览器自动播放策略：必须由用户手势触发；这里是点击触发，通常允许
+        window.__saToast('播放被浏览器拦截：' + String(err.message || err).slice(0, 50), 'err');
+      });
+    } else {
+      window.__saToast('开始朗读', 'ok');
+    }
   } catch (e) {
-    if (window.__saToast) window.__saToast('朗读失败：' + String(e.message || e).slice(0, 60));
+    window.__saToast('朗读失败：' + String(e.message || e).slice(0, 80), 'err');
   } finally {
-    if (btn) btn.disabled = false;
+    if (btn) { btn.disabled = false; btn.innerHTML = _old || 'TTS'; }
   }
 }
 
@@ -8916,12 +8985,17 @@ async function saToggleRecord() {
     proc.onaudioprocess = function (e) {
       chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
     };
-    src.connect(proc); proc.connect(ctx.destination);
+    // ★ ScriptProcessor 必须连到 destination 才会持续触发，但直连会把麦克风
+    //   输入原样播出来（回声/啸叫）。插一个 0 增益节点阻断声音。
+    const mute = ctx.createGain();
+    mute.gain.value = 0;
+    src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
     if (btn) { btn.classList.add('rec-on'); btn.setAttribute('data-tip', '录音中…再点结束'); }
     if (window.__saToast) window.__saToast('录音中…再点一次结束');
     __saRec = {
       stop: async function () {
         try { proc.disconnect(); src.disconnect(); } catch (_) {}
+        try { if (typeof mute !== 'undefined' && mute) mute.disconnect(); } catch (_) {}
         try { stream.getTracks().forEach(t => t.stop()); } catch (_) {}
         try { await ctx.close(); } catch (_) {}
         __saRec = null;
