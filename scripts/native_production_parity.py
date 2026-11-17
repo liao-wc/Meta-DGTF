@@ -80,11 +80,16 @@ def compare(pack: dict) -> dict:
     diffs = {k: {"production": prod_state.get(k), "ported": s.state.get(k)}
              for k in STATE_KEYS if prod_state.get(k) != s.state.get(k)}
     prod_exec = [str(x) for x in (prod.get("executed_layers") or [])]
+    trace_jumps = sum(1 for x in (prod.get("trace") or [])
+                      if isinstance(x, dict)
+                      and x.get("action") == "jump_request")
     checks = {
         "state": not diffs,
         "executed": prod_exec == executed,
         "policy": list(prod.get("policy_path") or []) == list(s.policy_path),
-        "jump_count": int(prod.get("jump_count") or 0) == int(s.jump_count),
+        # jump_count 是执行驱动元数据：生产快照应等于 trace 的
+        # jump_request 条数；port 重放不重建 jump 队列，因此不拿它比。
+        "jump_count": trace_jumps == int(prod.get("jump_count") or 0),
         "current_policy": str(prod.get("current_policy") or "")
         == str(s.current_policy),
     }

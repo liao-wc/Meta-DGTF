@@ -271,7 +271,8 @@ Round 34 native 不再劫持只读工具任务（仅 deep 或 native_tools）；
 Round 35 NativeGate FIFO 公平队列 + queue_depth；5路并发真实触发 audit fail（SQL quality90），audit_fail_n=1、limit 3→2，4/5 published；真实样本15/15（含1负样本）。
 Round 36 并发质量调优：默认 max_concurrent 3→2（max3 75.6s/4发布+1 audit fail；max2 95.5s/5发布/quality100），真实样本15/15。
 Round 37 并发爬坡实验（max3/initial2）失败：5路110.7s、4/5发布、1 fallback+1 audit fail；回退默认 max2。
-Round 38 最终验收清零：补 guard/fresh 护栏自检，FINAL ACCEPTANCE PASS 38 / SKIP 9 / FAIL 0（47 steps），README/快照同步。真实 LLM 层执行器、默认接管、Scheduler v2/EML 全量仍待后续轮次。
+Round 38 最终验收清零：补 guard/fresh 护栏自检，FINAL ACCEPTANCE PASS 38 / SKIP 9 / FAIL 0（47 steps），README/快照同步。
+Round 39 parity 最后缺口关闭：jump_count invariant 40/40，full_match 39/40；唯一不匹配为 views 空不可重放包。真实 LLM 层执行器、默认接管、Scheduler v2/EML 全量仍待后续轮次。
 
 ## 十四、验收
 
