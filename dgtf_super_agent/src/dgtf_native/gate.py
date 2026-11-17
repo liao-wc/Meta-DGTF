@@ -39,6 +39,7 @@ class NativeGate:
         self.ewma_ms = 0.0
         self.ok_n = 0
         self.err_n = 0
+        self.audit_fail_n = 0
         self._cond = threading.Condition()
 
     def acquire(self) -> bool:
@@ -85,6 +86,15 @@ class NativeGate:
             self._cond.notify_all()
             return self.snapshot_locked()
 
+    def record_audit(self, ok: bool) -> dict:
+        """Audit feedback: only failures shrink the limit; pass is neutral."""
+        with self._cond:
+            if not ok:
+                self.audit_fail_n += 1
+                self.limit = max(self.min_concurrent, self.limit - 1)
+                self._cond.notify_all()
+            return self.snapshot_locked()
+
     def snapshot_locked(self) -> dict:
         total = self.ok_n + self.err_n
         return {"max_concurrent": self.max_concurrent,
@@ -94,7 +104,8 @@ class NativeGate:
                 "total": self.total, "acquired": self.acquired,
                 "waited": self.waited, "rejected": self.rejected,
                 "ewma_ms": round(self.ewma_ms, 1),
-                "error_rate": round(self.err_n / total, 4) if total else 0.0}
+                "error_rate": round(self.err_n / total, 4) if total else 0.0,
+                "audit_fail_n": self.audit_fail_n}
 
     def snapshot(self) -> dict:
         with self._cond:

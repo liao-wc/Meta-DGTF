@@ -111,6 +111,13 @@ def _finish(arch: dict, layers: dict, stage_reports: dict, engine_result: dict,
         _audit_event(events, post)
         audit_summary = audit.aggregate(stage_reports)
         arch["audit"] = audit_summary
+        try:
+            if str((engine_result or {}).get("name") or "") == "dgtf_native":
+                from ..dgtf_native.gate import gate as _native_gate
+                _native_gate().record_audit(
+                    str(audit_summary.get("status") or "") != "fail")
+        except Exception:
+            pass
         publication_result = publication.publish(stage_info["stage_dir"],
                                                  stage_reports)
     if publication_result is None:

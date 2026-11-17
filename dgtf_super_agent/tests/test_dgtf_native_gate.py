@@ -44,6 +44,18 @@ class TestNativeGate(unittest.TestCase):
         gate.record_result(True, 50)
         self.assertGreaterEqual(gate.snapshot()["limit"], 2)
 
+    def test_audit_failure_shrinks(self):
+        gate = NativeGate(max_concurrent=3, min_concurrent=1, timeout_s=2.0)
+        self.assertEqual(gate.snapshot()["limit"], 3)
+        gate.record_audit(False)
+        self.assertEqual(gate.snapshot()["limit"], 2)
+        gate.record_audit(False)
+        self.assertEqual(gate.snapshot()["limit"], 1)
+        before = gate.snapshot()["limit"]
+        gate.record_audit(True)
+        self.assertEqual(gate.snapshot()["limit"], before)
+        self.assertEqual(gate.snapshot()["audit_fail_n"], 2)
+
     def test_timeout_rejected(self):
         gate = NativeGate(max_concurrent=1, timeout_s=0.2)
         self.assertTrue(gate.acquire())

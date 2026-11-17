@@ -265,7 +265,8 @@ Round 28 App HTTP 默认 full_power 样本成功：native 731 字/quality 100/re
 Round 29 App 3 路并发 native：墙钟 41.0s、3/3 published、quality 100（单任务 40.9s，约 1.8x 吞吐）；真实场景 12/12、离线 13/13。
 Round 30 NativeGate 并发闸（默认3/120s）：3 路 App 并发墙钟39.6s、peak=3、waited/rejected=0、3/3 published/quality100。
 Round 31 5 路 App 并发：墙钟36.6s、peak=3、waited=2、rejected=0、5/5 published/quality100（约3.4x吞吐）；真实样本13/13、离线13/13。
-Round 32 NativeGate 自适应限流（limit 1–3，EWMA/error 驱动；默认45s/25s）：阈值过激时5路并发99.4s/5全过，默认保留3路吞吐。真实 LLM 层执行器、默认接管、Scheduler v2/EML 全量仍待后续轮次。
+Round 32 NativeGate 自适应限流（limit 1–3，EWMA/error 驱动；默认45s/25s）：阈值过激时5路并发99.4s/5全过，默认保留3路吞吐。
+Round 33 audit 失败反馈接入 NativeGate：审计 fail→limit-1；5路并发带反馈复测76.3s/5全过/quality100/limit3/audit_fail0。真实 LLM 层执行器、默认接管、Scheduler v2/EML 全量仍待后续轮次。
 
 ## 十四、验收
 
