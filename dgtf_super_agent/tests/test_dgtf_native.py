@@ -12,6 +12,7 @@ from dgtf_super_agent.src.dgtf_native.executor import (
 from dgtf_super_agent.src.dgtf_v2_port.memory import MemoryLake
 from dgtf_super_agent.src.dgtf_v2_port.orchestrator import Orchestrator
 from dgtf_super_agent.src.dgtf_native import quality as native_quality
+from dgtf_super_agent.src.dgtf_native import evidence as native_evidence
 from dgtf_super_agent.src.dgtf_v2_port.contracts import (
     LayerResult, LayerState)
 
@@ -189,6 +190,19 @@ class TestDGTFNative(unittest.TestCase):
         self.assertGreater(g["score"], b["score"])
         self.assertGreaterEqual(g["score"], 85)
         self.assertLess(b["score"], 50)
+
+    def test_evidence_cache(self):
+        from unittest import mock
+        rows = [{"title": "T", "url": "https://e", "claim": "C",
+                 "date": "2026-11-18"}]
+        with mock.patch("dgtf_super_agent.src.web_search.search",
+                        return_value=(rows, "ok")) as m:
+            first = native_evidence.retrieve("缓存证据问题", max_results=2)
+            second = native_evidence.retrieve("缓存证据问题", max_results=2)
+        self.assertEqual(m.call_count, 1)
+        self.assertFalse(bool(first.get("cached")))
+        self.assertTrue(bool(second.get("cached")))
+        self.assertEqual(first.get("status"), "ok")
 
     def test_evidence_injected_into_prompt(self):
         fake = FakeLLM()

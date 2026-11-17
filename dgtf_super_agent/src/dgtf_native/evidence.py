@@ -4,9 +4,19 @@ from __future__ import annotations
 
 import time
 
+from ..dgtf_arch.cache import AnswerCache
+
+_EVIDENCE_CACHE = AnswerCache(ttl_s=600.0, max_items=200)
+
 
 def retrieve(question: str, max_results: int = 3, timeout: float = 12.0) -> dict:
     t0 = time.time()
+    key = AnswerCache.key("native_evidence", "", str(question),
+                          int(max_results), "")
+    hit = _EVIDENCE_CACHE.get(key)
+    if hit:
+        hit["cached"] = True
+        return hit
     try:
         from ..web_search import search
         rows, status = search(str(question or ""),
@@ -25,7 +35,13 @@ def retrieve(question: str, max_results: int = 3, timeout: float = 12.0) -> dict
                       "url": str(r.get("url") or "")[:400],
                       "claim": str(r.get("claim") or "")[:1200],
                       "date": str(r.get("date") or "")[:40]})
-    return {"schema": "meta_dgtf.native.evidence.v1",
-            "status": str(status or ("ok" if clean else "no_result")),
-            "rows": clean[:8], "error": "",
-            "elapsed_s": round(time.time() - t0, 3)}
+    out = {"schema": "meta_dgtf.native.evidence.v1",
+           "status": str(status or ("ok" if clean else "no_result")),
+           "rows": clean[:8], "error": "", "cached": False,
+           "elapsed_s": round(time.time() - t0, 3)}
+    if clean:
+        try:
+            _EVIDENCE_CACHE.put(key, dict(out))
+        except Exception:
+            pass
+    return out

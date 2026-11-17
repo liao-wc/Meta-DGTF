@@ -16,7 +16,8 @@ import time
 from pathlib import Path
 
 from . import contracts, philosophy, symbolic
-from .cache import AnswerCache, default_cache
+from .cache import (AnswerCache, cache_source_fingerprint,
+                    default_cache)
 
 
 def _json_fp(d: dict) -> str:
@@ -374,6 +375,7 @@ class DGTFNativeEngine:
                 "policy": c.get("native_policy") or "",
                 "retrieval": str(c.get("native_retrieval")),
                 "root": str(_root_native),
+                "files": cache_source_fingerprint(_root_native, 800),
             }))
         _cached = None
         _cache_safe = (c.get("native_cache", True)
