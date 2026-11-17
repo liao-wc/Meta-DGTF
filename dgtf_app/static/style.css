@@ -3272,3 +3272,30 @@ body:not(.sa-agent-mode) #rl-earlier{display:none !important}
    不该出现在演练模式 / 原生视图里（用户反馈"窜到演练模式去了"）。
    它由 loadGovernanceLast() 填充且无模式判断，这里按模式收口。 */
 body:not(.sa-agent-mode) #rl-governance{display:none !important}
+
+/* ═════════════════════════════════════════════════════════════════════
+   「载入历史会话」改成**带状态灯的勋章**（用户要求）：
+   · 灯：左侧一颗绿点，配 2.4s 呼吸光晕（select 不支持 ::before，改用
+     background-image 的 radial-gradient 画点，box-shadow 做脉动）；
+   · 尺寸：高度压到 18px、字号 10px、左右 padding 收到 6px，
+     让胶囊**刚好裹住文字**，不再比标题还显眼。
+   ⚠ 原生 <select> 的宽度由**最长 option** 决定，无法做到"宽度刚好等于
+     当前显示的文字"；这里只保证高度与留白贴合，宽度仍随选项内容变化。
+   ═════════════════════════════════════════════════════════════════════ */
+#sa-history-select.history-badge{
+  height:18px !important;line-height:18px !important;
+  font-size:10px !important;padding:0 6px 0 14px !important;
+  border-radius:9px !important;
+  background-color:rgba(35,47,158,.10) !important;
+  border:1px solid rgba(35,47,158,.26) !important;
+  background-image:radial-gradient(circle at 6px 50%,#22C55E 0 2.2px,transparent 2.6px) !important;
+  background-repeat:no-repeat !important;
+  animation:saHistLamp 2.4s ease-in-out infinite;
+}
+@keyframes saHistLamp{
+  0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}
+  50%{box-shadow:0 0 0 2px rgba(34,197,94,.18)}
+}
+@media (prefers-reduced-motion: reduce){
+  #sa-history-select.history-badge{animation:none}
+}

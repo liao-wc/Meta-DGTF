@@ -1,3 +1,11 @@
+【App 2.11.336（2026-11-17，UI · 「载入历史会话」改为带状态灯的勋章）】· 引擎 V2.4.1
+【改动】① **灯**：左侧一颗绿点 + 2.4s 呼吸光晕。`<select>` 不支持 `::before`，所以用 `background-image: radial-gradient` 画点、`box-shadow` 做脉动（`@keyframes saHistLamp`）；已加 `prefers-reduced-motion` 降级。② **尺寸收紧**：高度 21px → **18px**，字号 10.5px → **10px**，padding `0 7px` → `0 6px 0 14px`（左留灯位），圆角 999px → 9px，让它刚好裹住文字、不再比标题显眼。
+【★ 能力限制（如实说明）】原生 `<select>` 的宽度由**最长 option** 决定（选项形如 `[SA] 某某标题 · 30 轮`），**无法做到"宽度刚好等于当前显示文字"**。本次只保证了高度与内边距贴合；如果要求宽度也严格贴合，需要把它换成自定义下拉（button + 浮层列表），那是另一种实现。
+【验证】门禁 32/0。
+【App 2.11.335（2026-11-17，REBRAND · 「统一 Super Agent」更名为「Super Agent」）】· 引擎 V2.4.1
+【改动】用户要求：这个身份的正式名称就是 **Super Agent**，不带「统一」前缀。共 4 处：① 头部标题兜底串 `统一 Super Agent · 所有会话汇聚` → `Super Agent`；② SA 模式输入框 placeholder `统一 Super Agent：输入任务后…` → `Super Agent：输入任务后…`；③ `index.html` 中同类文案；④ 相关注释。
+【保留】「统一调度」「统一会话」等**功能描述**不动 —— 用户只针对"身份名称"，不是要抹掉"统一"这个词。DESIGN.md 里的"统一 Supervisor"是另一概念（评审中的角色名），也没动。
+【验证】门禁 32/0。
 【App 2.11.334（2026-11-17，FEAT · 「载入更早」归属 Super Agent 模式）】· 引擎 V2.4.1
 【更正】2.11.331 把 `#rl-earlier` 判成"原生专属"，方向反了 —— 「统一 Super Agent」本身就是把 DSH 会话汇聚进来，翻页属它的能力。改为：`body:not(.sa-agent-mode) #rl-earlier{display:none}`，SA 模式**显示**。
 【JS】`saRenderHome` 里原本无条件 `classList.add("hidden")`，改为移除隐藏并绑定点击。

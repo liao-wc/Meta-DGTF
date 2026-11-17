@@ -2060,7 +2060,7 @@ async function refreshDshHealth(deep) {
 
 /* 会话标题：优先「当前会话的标题」（重命名过的就是那个名字），
    其次本次 run 的问题原文，最后才回退到固定串。
-   用户要求：头部不该永远写「统一 Super Agent · 所有会话汇聚」。 */
+   用户要求：头部不该永远写「Super Agent」。 */
 function _saViewTitle(run) {
   try {
     const sid = String((run && run.session_id) || window.__saCurrentSid || "");
@@ -2073,7 +2073,7 @@ function _saViewTitle(run) {
     const t2 = run && run.task;
     if (t2) return String(t2).slice(0, 60);
   } catch (_) {}
-  return "统一 Super Agent · 所有会话汇聚";
+  return "Super Agent";
 }
 
 async function openRunningUnifiedConversation(run) {
@@ -6786,7 +6786,7 @@ function setDgtfAgentMode(on) {
       stopSaDshEmbed();
       if (rlSa) rlSa.classList.add('hidden');
     }
-    if (q) applyPlaceholder('统一 Super Agent：输入任务后按回车/发送，自动调度本地 / DSH / 团队并显示过程与结果', false);
+    if (q) applyPlaceholder('Super Agent：输入任务后按回车/发送，自动调度本地 / DSH / 团队并显示过程与结果', false);
   } else {
     stopSaDshEmbed();
     stopUnifiedSaHomeView();
