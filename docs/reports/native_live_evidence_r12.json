@@ -1,0 +1,30 @@
+{
+ "status": "done",
+ "ok": true,
+ "error": "",
+ "answer_chars": 1088,
+ "closure_complete": true,
+ "steps": 5,
+ "elapsed_s": 32.0,
+ "cost_cny": 0.036509,
+ "evidence": {
+  "status": "ok",
+  "rows": [
+   {
+    "title": "视频丨推动AI以人为本！我国将深化拓展“人工智能+”行动",
+    "url": "https://ysxw.cctv.cn/article.html?toc_style_id=feeds_default&item_id=9207231263871667800&channelId=1215",
+    "date": "2026-11-10T16:00:00+00:00"
+   },
+   {
+    "title": "[视频]“十五五”时期我国将深化拓展“人工智能+”行动",
+    "url": "https://tv.cctv.com/2026/11/11/VIDEXrEeTY1Xfn85P07NLLBh261111.shtml",
+    "date": "2026-11-10T16:00:00+00:00"
+   },
+   {
+    "title": "“十五五”時期我國將深化拓展“人工智慧+”行動",
+    "url": "http://big5.www.gov.cn/gate/big5/www.gov.cn/yaowen/liebiao/202611/content_7085824.htm",
+    "date": "2026-11-10T16:00:00+00:00"
+   }
+  ]
+ }
+}

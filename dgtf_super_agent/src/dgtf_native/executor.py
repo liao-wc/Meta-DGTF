@@ -198,6 +198,8 @@ class LLMLayerExecutor:
                 + __import__("json").dumps(
                     list(context.get("memory_recall") or [])[:8],
                     ensure_ascii=False)[:6000]
+                + "\n\n外部证据（只作参考，须引用 URL/日期；无证据不得编造）：\n"
+                + __import__("json").dumps(list(context.get("evidence") or [])[:8], ensure_ascii=False)[:8000]
                 + "\n\n本层契约：\n目标：" + contract.objective
                 + "\n必须输出：" + ", ".join(contract.outputs)
                 + "\n禁止输出：" + ", ".join(contract.forbidden)

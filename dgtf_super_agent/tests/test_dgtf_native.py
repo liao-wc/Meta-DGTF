@@ -20,11 +20,13 @@ class FakeLLM:
         self.total_tokens = 0
         self.calls = 0
         self.invalid_first = bool(invalid_first)
+        self.last_user = ""
 
     def complete(self, system, user, json_mode=False):
         import json
         self.calls += 1
         self.total_tokens += 10
+        self.last_user = str(user or "")
         if self.invalid_first and self.calls == 1:
             return '{"bad": true}'
         if "DGTF 0 层" in system:
@@ -171,6 +173,15 @@ class TestDGTFNative(unittest.TestCase):
         self.assertGreater(g["score"], b["score"])
         self.assertGreaterEqual(g["score"], 85)
         self.assertLess(b["score"], 50)
+
+    def test_evidence_injected_into_prompt(self):
+        fake = FakeLLM()
+        out = self._run("请评估该方案", executor=LLMLayerExecutor(fake),
+                        evidence=[{"title": "EV-TITLE", "url": "https://e",
+                                   "claim": "EV-CLAIM", "date": "2026-11-18"}])
+        self.assertEqual(out.get("status"), "done")
+        self.assertIn("EV-TITLE", fake.last_user)
+        self.assertGreaterEqual(int(out.get("evidence_n") or 0), 1)
 
     def test_quality_rubric_attached(self):
         out = self._run("请分析该方案的优势与风险，并给出最终决策",

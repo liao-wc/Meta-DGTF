@@ -359,8 +359,17 @@ class DGTFNativeEngine:
         c = dict(ctx or {})
         executor = c.get("native_executor") or LLMLayerExecutor()
         _root_native = Path(c.get("root") or contracts.default_root())
+        _evidence = list(c.get("native_evidence") or [])
+        if c.get("native_retrieval") and not _evidence:
+            try:
+                from ..dgtf_native.evidence import retrieve
+                _ev = retrieve(task, max_results=int(c.get("native_retrieval_n") or 3))
+                _evidence = list(_ev.get("rows") or [])
+            except Exception:
+                _evidence = []
         try:
-            out = run_native(task, ctx=dict(c, run_id=str(c.get("run_id") or "")),
+            out = run_native(task, ctx=dict(c, run_id=str(c.get("run_id") or ""),
+                                            native_evidence=_evidence),
                              executor=executor, root=_root_native,
                              emit=emit)
             try:

@@ -33,6 +33,7 @@ class DGTFNativeRuntime:
                  max_rounds: int = 12, max_steps: int = 12,
                  max_wall_s: float = 180.0,
                  max_cost_cny: float = 1.0,
+                 evidence: list | None = None,
                  run_id: str = "", control: str = "layer_scheduler"):
         self.question = str(question or "")
         self.route = [str(x) for x in (route or ENTRY_ORDER)]
@@ -49,6 +50,7 @@ class DGTFNativeRuntime:
         self.max_wall_s = max(0.0, float(max_wall_s or 0))
         self.max_cost_cny = max(0.0, float(max_cost_cny or 0))
         self.cost_cny = 0.0
+        self.evidence = list(evidence or [])
         self.run_id = str(run_id or ("native-" + str(int(time.time()))))
         self.results: dict[str, LayerResult] = {}
         self.history: list[LayerResult] = []
@@ -170,7 +172,8 @@ class DGTFNativeRuntime:
             ctx = {"question": self.question, "entry": entry,
                    "rounds": dict(self.rounds), "results": dict(self.results),
                    "views": dict(self.views), "run_id": self.run_id,
-                   "memory_recall": list(self.recall)}
+                   "memory_recall": list(self.recall),
+                   "evidence": list(self.evidence)}
             try:
                 result = self.executor.execute(entry, ctx)
                 validate_result(LAYER_CONTRACTS[entry], result)
@@ -278,6 +281,7 @@ class DGTFNativeRuntime:
             "max_wall_s": self.max_wall_s,
             "max_cost_cny": self.max_cost_cny,
             "cost_cny": round(self.cost_cny, 6),
+            "evidence_n": len(self.evidence),
             "memory": self.memory.stats(),
             "memory_recall": list(self.recall),
             "layer_scheduler": self.ls.snapshot(),
@@ -313,6 +317,7 @@ def run_native(question: str, ctx: dict = None, *, executor=None,
         max_steps=int(c.get("max_steps") or 12),
         max_wall_s=float(c.get("max_wall_s") or c.get("native_max_wall_s") or 180.0),
         max_cost_cny=float(c.get("max_cost_cny") or c.get("native_max_cost_cny") or __import__("os").getenv("DGTF_SA_NATIVE_MAX_COST_CNY", "1.0") or 1.0),
+        evidence=list(c.get("native_evidence") or c.get("evidence") or []),
         run_id=str(c.get("run_id") or ""),
         control=str(c.get("control") or c.get("native_control")
                      or "layer_scheduler"))
