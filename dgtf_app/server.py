@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.11.340"
+APP_VERSION = "2.11.341"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20923,10 +20923,32 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/sa/sessions":
             try:
                 from dgtf_app import agent_console as _ac
+                from dgtf_app import session_bridge as _sb2
                 _off = int((q.get("offset") or ["0"])[0] or 0)
                 _lim = int((q.get("limit") or ["30"])[0] or 30)
                 _sq = str((q.get("q") or [""])[0] or "")
-                return self._json(_ac.list_sessions_paged(_off, _lim, _sq))
+                _res = _ac.list_sessions_paged(_off, _lim, _sq)
+                # ★ 给每个会话补「运行状态」：会话库本身不存 run 状态，
+                #   但每个会话绑定了一个 DSH 执行会话，而 DSH 侧有 running 字段。
+                #   这样列表就能显示「进行中 / 已完成」，无需新增存储。
+                try:
+                    _run_ids = set()
+                    for _c in _conv_list_cached(0):
+                        if _c.get("running"):
+                            _run_ids.add(str(_c.get("id") or ""))
+                    for _it in (_res.get("items") or []):
+                        _b = _sb2.get(str(_it.get("sid") or "")) or {}
+                        _dsh = str(_b.get("dsh_session_id") or "")
+                        _norm = _dsh.replace("session-", "").replace("dsh-current-session-", "")
+                        _hit = any(
+                            str(_x).replace("session-", "")
+                            .replace("dsh-current-session-", "") == _norm
+                            for _x in _run_ids) if _norm else False
+                        _it["status"] = "running" if _hit else "done"
+                except Exception:  # noqa: BLE001
+                    for _it in (_res.get("items") or []):
+                        _it.setdefault("status", "done")
+                return self._json(_res)
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)[:200]}, 500)
         if p == "/api/super_agent/sessions":
@@ -20939,15 +20961,27 @@ class Handler(BaseHTTPRequestHandler):
                             and str(_b.get("dsh_session_id") or "")):
                         _bound_dsh.add(str(_b.get("dsh_session_id")))
                 _rows = []
+                # ★ 运行中集合：会话库不存 run 状态，用绑定的 DSH 执行会话的 running 推断
+                _live_ids = set()
+                try:
+                    for _c0 in _conv_list_cached(0):
+                        if _c0.get("running"):
+                            _live_ids.add(str(_c0.get("id") or "")
+                                          .replace("dsh-current-session-", "")
+                                          .replace("session-", ""))
+                except Exception:  # noqa: BLE001
+                    pass
                 # ★ 下拉从 50 → 200：50 条覆盖不到 1% 的历史会话
                 for _x in _sa_list_sessions(200):
                     _sid = str(_x.get("id") or "")
                     _bind = _sb.get(_sid) or {}
+                    _dn = str((_bind or {}).get("dsh_session_id") or "")                         .replace("session-", "").replace("dsh-current-session-", "")
                     _rows.append({"kind": "sa", "id": _sid,
                                   "title": str(_x.get("last_task") or _sid),
                                   "n": int(_x.get("n") or 0),
                                   "updated_at": float(_x.get("updated_at") or 0),
                                   "preview": str(_x.get("last_final") or "")[:160],
+                                  "status": ("running" if (_dn and _dn in _live_ids) else "done"),
                                   "binding": _bind or None})
                 for _c in _conv_list_cached(50):
                     _cid = str(_c.get("id") or "")

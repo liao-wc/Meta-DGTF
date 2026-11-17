@@ -11728,7 +11728,8 @@ function agentRenderDsh() {
       return '<div class="agent-item agent-dsh-item' + (x.pinned ? ' is-pin' : '')
         + '" data-sa-session="' + esc(x.id || '') + '">'
         + '<div class="agent-row"><span class="chip">Super Agent</span>'
-        + '<span class="chip">历史会话</span>'
+        + '<span class="chip' + (String(x.status || '') === 'running' ? ' chip-run' : '')
+        + '">' + (String(x.status || '') === 'running' ? '进行中' : '历史会话') + '</span>'
         + (x.pinned ? '<span class="chip">★ 置顶</span>' : '')
         + '<span class="agent-t">' + esc(x.title || x.last_task || x.id) + '</span>'
         + '<span class="agent-acts">'
@@ -18144,7 +18145,8 @@ async function _saTabLoad(reset) {
     _saTab.offset = (reset ? 0 : _saTab.offset) + items.length;
     const mapped = items.map(function (x) {
       return { id: x.sid, last_task: x.last_task, title: x.title,
-               n: x.n, updated_at: x.updated_at, pinned: x.pinned };
+               n: x.n, updated_at: x.updated_at, pinned: x.pinned,
+               status: x.status || "done" };
     });
     agentSaSessions = reset ? mapped : (agentSaSessions || []).concat(mapped);
     if (typeof agentRenderDsh === "function") agentRenderDsh();
@@ -18235,7 +18237,10 @@ function _saHistRenderList() {
     const val = kind + ":" + String(x.id || "");
     const title = String(x.title || x.last_task || x.id || "");
     const n = Number(x.n || x.turns || 0);
+    const running = String(x.status || "") === "running" || !!x.running;
     return '<div class="sa-hist-item" data-v="' + esc(val) + '">'
+      + '<span class="sa-hist-dot' + (running ? " run" : "") + '" title="'
+      + (running ? "进行中" : "已完成") + '"></span>'
       + '<span class="sa-hist-kind k-' + kind + '">' + (kind === "dsh" ? "DSH" : "SA") + "</span>"
       + '<span class="sa-hist-t">' + esc(title) + "</span>"
       + '<span class="sa-hist-n">' + (n ? n + " 轮" : "") + "</span></div>";

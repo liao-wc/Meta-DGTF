@@ -3362,3 +3362,14 @@ body:not(.sa-agent-mode) #rl-governance{display:none !important}
 .badge.badge-retry:hover{background:rgba(190,60,60,.14) !important;
   border-color:rgba(190,60,60,.6) !important}
 .badge.badge-retry:focus-visible{outline:2px solid rgba(190,60,60,.5);outline-offset:2px}
+
+/* ═══ 会话运行状态 ═══ */
+.sa-hist-dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;
+  background:#D1D5DB}
+.sa-hist-dot.run{background:#22C55E;box-shadow:0 0 0 0 rgba(34,197,94,.5);
+  animation:saDotRun 1.6s ease-in-out infinite}
+@keyframes saDotRun{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.45)}
+  50%{box-shadow:0 0 0 3px rgba(34,197,94,0)}}
+@media (prefers-reduced-motion: reduce){.sa-hist-dot.run{animation:none}}
+.chip.chip-run{color:#0F6E56 !important;background:rgba(15,110,86,.14) !important;
+  border-color:rgba(15,110,86,.34) !important}

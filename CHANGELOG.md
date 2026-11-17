@@ -1,3 +1,14 @@
+【App 2.11.341（2026-11-17，FEAT · 会话运行状态：进行中 / 已完成）】· 引擎 V2.4.1
+【用户四问 · 核验结论】
+① **新会话独立**：是。`sessions` 表以 `sid` 为主键，每会话一份独立 `history`；新会话由前端生成 sid 后经 `local_session_id` 传入。
+② **可并行多任务**：**结构上支持**。每个 run 落在 `dgtf_memory/agent_console/async_runs/<rid>.json`（当前已有 **325 个**并存），互不覆盖；不同 sid 的历史也是独立行。
+③ **可任意切换**：是。`loadSaHistory(sid)` / `switchSaSessionLive()` 设置 `dgtfAgentSession`，发送时带 `local_session_id`（app.js:3201）⇒ 切回即续聊。
+④ **状态显示**：**原先没有** —— `list_sessions_paged` 只返回 sid/title/n/updated_at/preview/pinned，无 status。本版补上。
+【实现（不新增存储）】会话库本身不记录 run 状态，但每个 SA 会话绑定了一个 DSH 执行会话，DSH 侧有 `running` 字段。于是：
+· `/api/sa/sessions` 与 `/api/super_agent/sessions` 在返回前，取 `_conv_list_cached(0)` 中 `running=true` 的 id 集合，与会话 `binding.dsh_session_id` 归一化比对，命中则 `status="running"`，否则 `"done"`；
+· 前端：抽屉每行左侧一颗状态点（运行中=绿色脉动，已完成=灰），会话 tab 的 SA 行把「历史会话」chip 换成绿色「进行中」。
+【★ 诚实边界】这是**间接推断**：run 文件里没有 `session_id` 字段（`_normalize_sa_run` 只补不删，说明是在别的写入路径丢的），所以无法直接按 run 关联；用 DSH 的 running 态代替。**若某会话的 DSH 执行早已结束但 run 卡住，会显示"已完成"**。
+【验证】门禁 32/0。
 【App 2.11.340（2026-11-17，FEAT · 失败徽章=重试入口 + 「加载历史消息」小勋章）】· 引擎 V2.4.1
 【① 失败即可重试】新增 `_saBindRetryBadge(badge)`：徽章文案命中「失败/错误/中断/终止/error」时，自动挂上 `role=button` + `tabindex` + click/keydown，并加 `↻` 后缀与红色描边；恢复正常态则自动摘除。点击走 `_saRetryCurrent()`：优先点现有 `#rl-retry`（它已带 run_id 与完整上下文），退而点「加载历史消息」重画。挂在 4 处状态赋值之后（`badge.className` 会覆盖 class，必须在赋值后调用）。
 【② 文案与样式】「重新载入」→ **「加载历史消息」**，并加 `.history-badge` 类，与「载入历史会话」同一套小勋章（18px / 10px 字）。
