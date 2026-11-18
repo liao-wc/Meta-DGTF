@@ -135,6 +135,15 @@
 - 实测读取 README：native_control=layer_scheduler、audit=pass、30.4s，答案核心行正确。
 - 证据：docs/reports/app_layer_tools_r12.json
 
+## 层 → 后端映射
+- LAYER_BACKENDS 与 LAYER_TOOLS 并列：
+  - 0：local / workspace_tools
+  - 1：remote / dsh / native_retrieval
+  - both：remote / kernel_engine
+  - all：native / kernel_engine / remote
+- 层执行时同时具备该层工具能力与可用后端集合；架构 meta.layer_map 可审计。
+- 证据：docs/reports/app_layer_tools_r12.json
+
 ## 边界
 
 - full 模式仍是**显式 opt-in**，不改变普通聊天/普通任务的默认安全边界。

@@ -21,6 +21,15 @@ def _llm(ctx):
         return None
 
 
+def _layer_map() -> dict:
+    try:
+        from ..dgtf_native.tool_ops import LAYER_BACKENDS, LAYER_TOOLS
+        return {"tools": {k: list(v) for k, v in LAYER_TOOLS.items()},
+                "backends": {k: list(v) for k, v in LAYER_BACKENDS.items()}}
+    except Exception:
+        return {}
+
+
 def _native_run(task, c, executor, evidence, route, emit=None):
     from ..dgtf_native import run_native
     ctx = {
@@ -156,6 +165,7 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
         "meta": {"engine": "sa_core", "capability_class": cap,
                  "native_control": out.get("control_plane") or "",
                  "native_status": status,
+                 "layer_map": _layer_map(),
                  "native": {k: out.get(k) for k in
                             ("status", "control_plane", "route", "steps",
                              "jump_count", "budget", "error")}},

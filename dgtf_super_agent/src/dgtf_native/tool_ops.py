@@ -28,6 +28,19 @@ LAYER_TOOLS = {
 }
 
 
+# 层 -> 执行后端映射（与 LAYER_TOOLS 并列）
+LAYER_BACKENDS = {
+    "0": ("local", "workspace_tools"),
+    "1": ("remote", "dsh", "native_retrieval"),
+    "both": ("remote", "kernel_engine"),
+    "all": ("native", "kernel_engine", "remote"),
+}
+
+
+def layer_backends(entry: str) -> list:
+    return list(LAYER_BACKENDS.get(str(entry), ()))
+
+
 def _msg_content(msg) -> str:
     if isinstance(msg, dict):
         return str(msg.get("content") or "")

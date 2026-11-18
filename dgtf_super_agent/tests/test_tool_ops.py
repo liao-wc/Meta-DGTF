@@ -17,6 +17,9 @@ class TestLayerToolMap(unittest.TestCase):
         self.assertIn("run_python", tool_ops.LAYER_TOOLS["both"])
         self.assertIn("write_file", tool_ops.LAYER_TOOLS["all"])
         self.assertIn("run_shell", tool_ops.LAYER_TOOLS["all"])
+        self.assertIn("remote", tool_ops.LAYER_BACKENDS["1"])
+        self.assertIn("kernel_engine", tool_ops.LAYER_BACKENDS["all"])
+        self.assertEqual(tool_ops.layer_backends("0")[0], "local")
 
     def test_executor_runs_tools_per_layer(self):
         calls = []

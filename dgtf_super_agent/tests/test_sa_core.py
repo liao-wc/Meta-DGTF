@@ -46,6 +46,8 @@ class TestSACore(unittest.TestCase):
         self.assertEqual(out["answer"], "README 第一行")
         self.assertEqual(type(nr.call_args.args[2]).__name__,
                          "NativeToolExecutor")
+        self.assertIn("tools", out["meta"]["layer_map"])
+        self.assertIn("backends", out["meta"]["layer_map"])
 
 
 if __name__ == "__main__":
