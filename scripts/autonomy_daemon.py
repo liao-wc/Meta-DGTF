@@ -55,18 +55,18 @@ def main() -> int:
     if a.seed:
         rows = seed_phases(store)
         print(json.dumps({"seeded": [x["title"] for x in rows],
-                          "stats": store.stats()}, ensure_ascii=False, indent=1))
+                          "stats": store.stats()}, ensure_ascii=True, indent=1))
     if a.add:
         g = store.add(a.add, a.add, priority=a.priority, source="cli")
-        print(json.dumps(g, ensure_ascii=False, indent=1))
+        print(json.dumps(g, ensure_ascii=True, indent=1))
     if a.goals or a.status:
         print(json.dumps({"stats": store.stats(),
-                          "goals": store.goals()}, ensure_ascii=False, indent=1))
+                          "goals": store.goals()}, ensure_ascii=True, indent=1))
     if a.run:
         loop = AutonomyLoop(base, interval=a.interval, tests=a.tests,
                             allow_rollback=a.allow_rollback)
         reports = loop.run(steps=max(1, a.steps), interval=a.interval)
-        print(json.dumps(reports, ensure_ascii=False, indent=1))
+        print(json.dumps(reports, ensure_ascii=True, indent=1))
     return 0
 
 
