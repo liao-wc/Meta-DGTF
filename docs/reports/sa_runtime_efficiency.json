@@ -1,0 +1,29 @@
+{
+ "schema": "meta_dgtf.sa.runtime_efficiency.v1",
+ "ts": 1795005322.3558123,
+ "fake_llm_delay_ms": 50,
+ "old_simple_task": {
+  "forced_model_plan_calls": 1,
+  "planner_calls": 1,
+  "elapsed_ms": 50.27
+ },
+ "now_simple_task": {
+  "n": 10,
+  "p50_ms": 71.94,
+  "p95_ms": 79.08,
+  "llm_calls_total": 1,
+  "planner_calls_total": 0,
+  "planner_calls_per_run": 0.0
+ },
+ "complex_plan_cache": {
+  "model_calls": 1,
+  "planner_calls": 1,
+  "first_ms": 51.13,
+  "second_ms": 0.05,
+  "first_mode": "native",
+  "second_mode": "native",
+  "second_source": "model+cache"
+ },
+ "estimated_saved_ms_per_simple_task": 50.0,
+ "note": "旧行为每次简单任务多一次规划模型往返；现在 answer/read 走 deterministic fast path。复杂任务仍由模型规划，同一任务 300s 内命中计划缓存。"
+}

@@ -14,10 +14,18 @@ capability inventory, with deterministic fallback if the model is unavailable.
 from __future__ import annotations
 
 import json
+import threading
 import time
 
 LAYERS = ("0", "1", "both", "all")
 MODES = ("answer", "fast_tool", "native", "stop")
+
+# 运行期计划缓存：同一进程内重复任务（状态轮询/固定只读查询）不再额外调用
+# 规划模型；复杂/新任务仍由模型决定。短 TTL 防止统计漂移长期失效。
+_PLAN_CACHE = {}
+_PLAN_CACHE_LOCK = threading.Lock()
+_PLAN_CACHE_TTL = 300.0
+_PLAN_CACHE_MAX = 128
 
 
 def _extract(text: str) -> dict:
@@ -62,6 +70,27 @@ def _fallback(task: str, cap: str = "") -> dict:
                 "tools": [], "backends": [], "reason": "fallback:research"}
     return {"mode": "native", "layers": ["1", "all"], "tools": [],
             "backends": [], "reason": "fallback:tools"}
+
+
+def _plan_cache_get(key: str):
+    now = time.time()
+    with _PLAN_CACHE_LOCK:
+        hit = _PLAN_CACHE.get(key)
+        if not hit:
+            return None
+        ts, plan = hit
+        if now - ts > _PLAN_CACHE_TTL:
+            _PLAN_CACHE.pop(key, None)
+            return None
+        return dict(plan)
+
+
+def _plan_cache_put(key: str, plan: dict) -> None:
+    with _PLAN_CACHE_LOCK:
+        if len(_PLAN_CACHE) >= _PLAN_CACHE_MAX:
+            oldest = min(_PLAN_CACHE.items(), key=lambda kv: kv[1][0])[0]
+            _PLAN_CACHE.pop(oldest, None)
+        _PLAN_CACHE[key] = (time.time(), dict(plan))
 
 
 class DynamicOrchestrator:
@@ -237,8 +266,26 @@ class DynamicOrchestrator:
             fallback = {"mode": "native", "layers": ["1", "all"],
                         "tools": [], "backends": [],
                         "reason": "fallback:fast_tool_disabled"}
+        _cls = str(fallback.get("task_class") or "")
+        # 简单回答/简单只读不需要额外规划模型：fallback+optimizer 已是
+        # 运行时最优解；把一次完整 LLM 往返省掉（延迟/费用大头）。
+        if (_cls == "answer"
+                or (_cls == "read" and self._simple_read(task))):
+            fallback["source"] = "fast_path:deterministic"
+            fallback["reason"] = (str(fallback.get("reason") or "")
+                                  + "；no_planner_simple_task")
+            return fallback
         if self.llm is None:
             return fallback
+        _cache_key = "|".join((self.root, _cls, str(cap),
+                               str(task or "")[:200]))
+        _cached = _plan_cache_get(_cache_key)
+        if _cached is not None:
+            _cached["source"] = str(_cached.get("source") or "model") + "+cache"
+            _cached["reason"] = (str(_cached.get("reason") or "")
+                                 + "；plan_cache_hit")
+            _cached["task_class"] = _cls
+            return _cached
         try:
             from .orchestration_stats import snapshot as _snap
             _st = _snap(self.root)
@@ -277,8 +324,10 @@ class DynamicOrchestrator:
                  if str(x) in inv["tools"]]
         backends = [str(x) for x in (obj.get("backends") or [])
                     if str(x) in inv["backends"]]
-        return {"mode": mode, "layers": layers, "tools": tools,
-                "backends": backends,
-                "task_class": task_class(task, cap),
-                "reason": str(obj.get("reason") or "")[:300],
-                "source": "model"}
+        _plan = {"mode": mode, "layers": layers, "tools": tools,
+                 "backends": backends,
+                 "task_class": task_class(task, cap),
+                 "reason": str(obj.get("reason") or "")[:300],
+                 "source": "model"}
+        _plan_cache_put(_cache_key, _plan)
+        return _plan
