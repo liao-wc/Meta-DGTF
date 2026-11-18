@@ -1,0 +1,16 @@
+{
+ "今天日期是多少": {
+  "id": "sa-0ec3cf0d89",
+  "status": "done",
+  "engine": "backend_chain",
+  "answer": "今天是 **2026年11月18日，星期三**。",
+  "elapsed": 1.7
+ },
+ "现在几点": {
+  "id": "sa-06e0a0e6f2",
+  "status": "done",
+  "engine": "backend_chain",
+  "answer": "现在是 **上午 11:01**（中国标准时间，2026年11月18日）。",
+  "elapsed": 1.5
+ }
+}

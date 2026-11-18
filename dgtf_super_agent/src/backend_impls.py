@@ -455,6 +455,11 @@ class RemoteBackend(BackendPort):
                     api_key_env="Super_Agent_API_KEY", timeout=90.0)
                 sys_p = ("你是 Meta-DGTF 的 Super Agent，一个统一智能助手。"
                          "简洁、友好、直接，用中文回答；能结合上下文连续对话。")
+                try:
+                    from .clock import now_line as _now_line
+                    sys_p += (chr(10) * 2) + _now_line()
+                except Exception:
+                    pass
                 # ★ 实时类问题先联网取事实，再让模型基于事实作答。
                 #   两条路：优先官方 web_tools（模型自主多步搜索+读页，质量最高）；
                 #   不可用时退回手工 RAG（一次预检索 + 塞进 system prompt）。
@@ -646,6 +651,11 @@ class WorkBuddyChatBackend(BackendPort):
         #   否则用户在统一对话框里看到的是工具身份、体验割裂。
         sa_sys = ("你是 Meta-DGTF 的 Super Agent，一个统一智能助手。"
                   "直接回答问题，不要提及 CodeBuddy、CLI 或底层实现细节。")
+        try:
+            from .clock import now_line as _now_line
+            sa_sys += (chr(10) * 2) + _now_line()
+        except Exception:
+            pass
         cmd = cmd + ["-p", "--output-format", "json",
                      "--model", self.model,
                      "--append-system-prompt", sa_sys] + list(extra or []) + [str(prompt or "")]
