@@ -1,3 +1,6 @@
+【App 2.15.8（2026-11-18，AUTONOMY STATUS · 状态接口返回真实 App/DSH 健康）】· 引擎 V2.4.1
+【修复】/api/autonomy/status 的 sensors 改 check_app=True，返回真实 App/DSH/architecture/guard，而不是 app_down/dsh=null。
+【验证】SA 全量 337/337 PASS（skipped=1）；fast_gate 37/0；App 2.15.8。
 【App 2.15.7（2026-11-18，DSH GUARD · DSH 纳入 SA 外围守护）】· 引擎 V2.4.1
 【感知】sensors 读取 /api/dsh/health，dsh_down 进入 anomalies。
 【守护】guard 在 App 在线且 DSH 不健康时按 300s 冷却重启；已有 GUI 进程不重复拉起；App 内线程不重启。

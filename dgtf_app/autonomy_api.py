@@ -31,7 +31,7 @@ def status() -> dict:
     st = loop.status()
     snap = loop.store.stats()
     try:
-        sen = sensors(ROOT, check_app=False)
+        sen = sensors(ROOT, check_app=True)
     except Exception as exc:  # noqa: BLE001
         sen = {"error": str(exc)[:300], "anomalies": []}
     try:
