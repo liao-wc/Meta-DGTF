@@ -1,0 +1,76 @@
+# -*- coding: utf-8 -*-
+"""SA 自反馈强化学习 + 记忆层测试。"""
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from dgtf_super_agent.src.dgtf_arch.dynamic_orchestrator import (
+    DynamicOrchestrator)
+from dgtf_super_agent.src.dgtf_arch.feedback_memory import FeedbackMemory
+
+
+def _arch(task="读取 README 并总结", mode="native", status="pass",
+          quality=None):
+    eng_meta = {"orchestration_plan": {"mode": mode},
+                "capability_class": "tools"}
+    if quality is not None:
+        eng_meta["native"] = {"quality": {"score": quality}}
+    return {"task": task, "status": status, "answer": "答案摘要",
+            "run_id": "r-test", "ms": 1200,
+            "audit": {"status": "pass" if status == "pass" else "warn"},
+            "publication": {"published": status == "pass"},
+            "acceptance": {"status": "pass" if status == "pass" else "warn"},
+            "engine": {"name": "dgtf_native", "backend": "remote",
+                       "meta": eng_meta}}
+
+
+class TestFeedbackMemory(unittest.TestCase):
+    def test_episode_recall_and_q_update(self):
+        with tempfile.TemporaryDirectory() as td:
+            m = FeedbackMemory(td)
+            for _ in range(3):
+                m.record_arch(_arch())
+            rec = m.recall("读取 README 并总结", k=3)
+            q = m.q_table()
+            st = q["q"]["tools|tools"] if "tools|tools" in q["q"] else None
+        self.assertTrue(rec)
+        self.assertEqual(rec[0]["mode"], "native")
+        self.assertTrue(q.get("q"))
+
+    def test_grpo_group_relative_reward(self):
+        with tempfile.TemporaryDirectory() as td:
+            m = FeedbackMemory(td)
+            low = m.update_q("qa", "tools", "answer", 0.1)
+            high = m.update_q("qa", "tools", "native", 1.0)
+            q = m.q_table()
+        self.assertGreater(high["last_adv"], low["last_adv"])
+        self.assertIn("groups", q)
+        self.assertGreaterEqual(q["q"]["qa|tools"]["native"]["group_n"], 2)
+
+    def test_semantic_consolidation_and_memory_block(self):
+        with tempfile.TemporaryDirectory() as td:
+            m = FeedbackMemory(td)
+            for _ in range(4):
+                m.record_arch(_arch())
+            sem = m.consolidate()
+            block = m.memory_block("读取 README 并总结")
+        self.assertTrue(sem.get("patterns"))
+        self.assertIn("历史经验", block)
+
+    def test_orchestrator_consumes_rl_recommendation(self):
+        with tempfile.TemporaryDirectory() as td:
+            m = FeedbackMemory(td)
+            for _ in range(4):
+                m.update_q("qa", "tools", "native", 1.0)
+            orch = DynamicOrchestrator(None, td)
+            plan = orch.optimize(
+                {"mode": "answer", "layers": [], "task_class": "qa"},
+                "今天状态如何", {"capability_class": "tools"})
+        self.assertEqual(plan["mode"], "native")
+        self.assertIn("feedback_rl", plan.get("source", ""))
+
+
+if __name__ == "__main__":
+    unittest.main()

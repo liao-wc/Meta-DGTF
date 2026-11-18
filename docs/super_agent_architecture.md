@@ -330,6 +330,9 @@ L5 当前有三条执行路径：
    - native：dgtf_native.run_native，LayerScheduler + JumpStack + 四层契约 + EML
    - _run_dag：多节点计划，独立节点并行
    简单 answer/read 不再额外调用规划模型；复杂任务计划缓存 TTL 300s。
+   自反馈 RL + 记忆层：每次真实 run 记录 episode 和组内相对 Q 值；
+   answer 注入 memory_block，native 注入 memory_recall；动态编排可消费
+   FeedbackMemory 推荐（source 标记 feedback_rl）。
    可选后端参与默认大脑：pipeline 把 registry 注入 ctx，sa_core 在无 LLM key、
    主答案失败、主答案能力不足（拒绝/空/要工具无工具证据）或 native 失败时
    调用 backend_dispatch，按质量/成本/可用性选择 DSH、WorkBuddy、网页版、

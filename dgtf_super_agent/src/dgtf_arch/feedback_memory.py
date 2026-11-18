@@ -1,0 +1,333 @@
+# -*- coding: utf-8 -*-
+"""SA self-feedback reinforcement learning + memory layer."""
+from __future__ import annotations
+
+import json
+import math
+import os
+import re
+import threading
+import time
+from pathlib import Path
+
+SCHEMA = "meta_dgtf.sa.feedback_memory.v1"
+ALPHA = 0.22
+MAX_EPISODES = 1200
+MAX_STATES = 600
+MIN_VISITS = 3
+
+
+def _tok(text: str) -> set:
+    s = str(text or "").lower()
+    chars = [c for c in s if 0x4e00 <= ord(c) <= 0x9fff]
+    grams = set()
+    for i in range(max(0, len(chars) - 1)):
+        grams.add(chars[i] + chars[i + 1])
+    for w in re.findall(r"[a-z0-9_./-]{2,}", s):
+        grams.add("w:" + w[:40])
+    return grams
+
+
+def _sim(a: str, b: str) -> float:
+    x, y = _tok(a), _tok(b)
+    if not x or not y:
+        return 0.0
+    return len(x & y) / float(len(x | y))
+
+
+def _task_class(task: str, cap: str = "") -> str:
+    try:
+        from .dynamic_orchestrator import task_class as _tc
+        return _tc(task, cap)
+    except Exception:
+        return "qa"
+
+
+class FeedbackMemory:
+    def __init__(self, root="."):
+        self.root = Path(root).resolve()
+        self.dir = self.root / "dgtf_memory" / "sa_feedback"
+        self.episodes_path = self.dir / "episodes.jsonl"
+        self.q_path = self.dir / "q_table.json"
+        self.semantic_path = self.dir / "semantic.json"
+        self._lock = threading.RLock()
+
+    def _ensure(self):
+        self.dir.mkdir(parents=True, exist_ok=True)
+
+    def add_episode(self, ep: dict) -> dict:
+        row = dict(ep or {})
+        row.setdefault("ts", time.time())
+        with self._lock:
+            self._ensure()
+            try:
+                with self.episodes_path.open("a", encoding="utf-8") as f:
+                    f.write(json.dumps(row, ensure_ascii=False) + chr(10))
+            except Exception:
+                return {}
+            self._prune_episodes()
+        return row
+
+    def _prune_episodes(self):
+        try:
+            lines = self.episodes_path.read_text(
+                encoding="utf-8", errors="replace").splitlines()
+            if len(lines) > MAX_EPISODES:
+                self.episodes_path.write_text(
+                    chr(10).join(lines[-MAX_EPISODES:]) + chr(10),
+                    encoding="utf-8")
+        except Exception:
+            pass
+
+    def episodes(self) -> list:
+        rows = []
+        try:
+            for line in self.episodes_path.read_text(
+                    encoding="utf-8", errors="replace").splitlines():
+                try:
+                    rows.append(json.loads(line))
+                except Exception:
+                    pass
+        except Exception:
+            return []
+        return rows
+
+    def recall(self, task: str, k: int = 3) -> list:
+        task = str(task or "")
+        scored = []
+        for ep in self.episodes():
+            sim = _sim(task, str(ep.get("task") or ""))
+            if sim > 0:
+                scored.append((sim, ep))
+        scored.sort(key=lambda x: -x[0])
+        out = []
+        for sim, ep in scored[:max(1, int(k or 3))]:
+            out.append({"task": str(ep.get("task") or "")[:300],
+                        "mode": str(ep.get("mode") or ""),
+                        "backend": str(ep.get("backend") or ""),
+                        "ok": bool(ep.get("ok")),
+                        "quality": ep.get("quality"),
+                        "ms": ep.get("ms"),
+                        "sim": round(sim, 3),
+                        "summary": str(ep.get("summary") or "")[:500]})
+        return out
+
+    def _quality(self, arch: dict) -> float:
+        try:
+            eng = dict(arch.get("engine") or {})
+            native = dict((eng.get("meta") or {}).get("native") or {})
+            q = dict(native.get("quality") or {})
+            if q.get("score") is not None:
+                return max(0.0, min(1.0, float(q.get("score")) / 100.0))
+        except Exception:
+            pass
+        aud = str(((arch.get("audit") or {})).get("status") or "")
+        return 0.85 if aud == "pass" else (0.55 if aud == "warn" else 0.2)
+
+    def reward(self, arch: dict) -> float:
+        status = str(arch.get("status") or "")
+        ok = 1.0 if status in ("pass", "warn", "degraded") else 0.0
+        quality = self._quality(arch)
+        pub = 1.0 if bool((arch.get("publication") or {}).get("published")) else 0.0
+        acc = str((arch.get("acceptance") or {}).get("status") or "")
+        accv = 1.0 if acc == "pass" else (0.7 if acc == "warn" else 0.0)
+        try:
+            ms = float(arch.get("ms") or (arch.get("engine") or {}).get("ms") or 0)
+        except Exception:
+            ms = 0.0
+        lat = max(0.0, 1.0 - min(1.0, ms / 120000.0))
+        r = 0.45 * ok + 0.25 * quality + 0.10 * pub + 0.10 * accv + 0.10 * lat
+        return round(max(-1.0, min(1.0, r - 0.05)), 4)
+
+    def _mode(self, arch: dict) -> tuple:
+        eng = dict(arch.get("engine") or {})
+        meta = dict(eng.get("meta") or {})
+        plan = dict(meta.get("orchestration_plan") or {})
+        mode = str(plan.get("mode") or "")
+        cap = str(meta.get("capability_class")
+                  or ((arch.get("decision") or {}).get("need") or "qa"))
+        if not mode:
+            name = str(eng.get("name") or "")
+            mode = {"backend_chain": "answer", "agent_loop": "native",
+                    "dgtf_native": "native", "kernel_engine": "native",
+                    "dry": "answer"}.get(name, "native")
+        return mode, cap
+
+    def record_arch(self, arch: dict, ctx: dict = None) -> dict:
+        a = dict(arch or {})
+        c = dict(ctx or {})
+        if bool(a.get("legacy")) or bool(c.get("dry_run")):
+            return {}
+        task = str(a.get("task") or "")
+        mode, cap = self._mode(a)
+        cls = _task_class(task, cap)
+        status = str(a.get("status") or "")
+        ok = status in ("pass", "warn", "degraded")
+        quality = self._quality(a)
+        r = self.reward(a)
+        ep = {"task": task[:2000], "task_class": cls, "capability": cap,
+              "mode": mode,
+              "backend": str((a.get("engine") or {}).get("backend") or ""),
+              "engine": str((a.get("engine") or {}).get("name") or ""),
+              "status": status, "ok": ok, "quality": round(quality, 4),
+              "reward": r,
+              "ms": int(a.get("ms") or (a.get("engine") or {}).get("ms") or 0),
+              "summary": str(a.get("answer") or "")[:1200],
+              "run_id": str(a.get("run_id") or "")}
+        n = len(self.episodes())
+        self.add_episode(ep)
+        q = self.update_q(cls, cap, mode, r)
+        if n % 10 == 0:
+            try:
+                self.consolidate()
+            except Exception:
+                pass
+        return {"episode": ep, "q": q, "reward": r}
+
+    def q_table(self) -> dict:
+        try:
+            return json.loads(self.q_path.read_text(encoding="utf-8"))
+        except Exception:
+            return {}
+
+    def _save_q(self, q: dict):
+        with self._lock:
+            self._ensure()
+            tmp = self.q_path.with_name(self.q_path.name + ".tmp")
+            tmp.write_text(json.dumps(q, ensure_ascii=False, indent=1),
+                           encoding="utf-8")
+            os.replace(str(tmp), str(self.q_path))
+
+    def update_q(self, task_class: str, cap: str, action: str,
+                 reward: float) -> dict:
+        """GRPO 式组内相对更新：同一 state 的近期奖励做均值/方差归一化。
+
+        没有 value model；用组内 advantage 代替绝对 reward，降低不同任务
+        奖励尺度漂移对 Q 表的污染。
+        """
+        state = str(task_class) + "|" + str(cap)
+        q = self.q_table()
+        rows = dict(q.get("q") or {})
+        groups = dict(q.get("groups") or {})
+        st = dict(rows.get(state) or {})
+        hit = dict(st.get(action) or {})
+        hist = [float(x) for x in (groups.get(state) or [])][-32:]
+        hist.append(float(reward))
+        groups[state] = hist
+        n = len(hist)
+        mean = sum(hist) / float(n)
+        var = sum((x - mean) ** 2 for x in hist) / float(n)
+        std = math.sqrt(max(1e-9, var))
+        adv = (float(reward) - mean) / (std + 1e-6)
+        # 映射到 [0,1]；组内奖励相近时退化为原始 reward。
+        target = 0.5 + 0.5 * math.tanh(max(-2.5, min(2.5, adv)))
+        old = float(hit.get("q") or 0.0)
+        old = old + ALPHA * (target - old)
+        hit.update({"q": round(old, 4),
+                    "visits": int(hit.get("visits") or 0) + 1,
+                    "last_reward": round(float(reward), 4),
+                    "last_adv": round(adv, 4),
+                    "group_mean": round(mean, 4),
+                    "group_std": round(std, 4),
+                    "group_n": n,
+                    "updated_at": time.time()})
+        st[action] = hit
+        rows[state] = st
+        if len(rows) > MAX_STATES:
+            rows = dict(list(rows.items())[-MAX_STATES:])
+        if len(groups) > MAX_STATES:
+            groups = dict(list(groups.items())[-MAX_STATES:])
+        self._save_q({"schema": SCHEMA, "updated_at": time.time(),
+                      "q": rows, "groups": groups,
+                      "method": "grpo_group_relative"})
+        return {"state": state, "action": action, **hit}
+
+    def consolidate(self) -> dict:
+        """把 episodes 聚合成语义模式，供召回/提示使用。"""
+        groups = {}
+        for ep in self.episodes():
+            key = (str(ep.get("task_class") or ""),
+                   str(ep.get("mode") or ""))
+            row = groups.setdefault(key, {"n": 0, "ok": 0, "reward": 0.0,
+                                          "ms": 0.0})
+            row["n"] += 1
+            row["ok"] += 1 if ep.get("ok") else 0
+            row["reward"] += float(ep.get("reward") or 0)
+            row["ms"] += float(ep.get("ms") or 0)
+        patterns = []
+        for (cls, mode), row in groups.items():
+            n = max(1, row["n"])
+            patterns.append({
+                "task_class": cls, "mode": mode, "n": row["n"],
+                "success_rate": round(row["ok"] / n, 3),
+                "avg_reward": round(row["reward"] / n, 4),
+                "avg_ms": int(row["ms"] / n),
+            })
+        patterns.sort(key=lambda x: (-x["avg_reward"], -x["n"]))
+        out = {"schema": SCHEMA, "updated_at": time.time(),
+               "patterns": patterns[:80]}
+        try:
+            self._ensure()
+            self.semantic_path.write_text(
+                json.dumps(out, ensure_ascii=False, indent=1),
+                encoding="utf-8")
+        except Exception:
+            pass
+        return out
+
+    def semantic(self) -> dict:
+        try:
+            return json.loads(self.semantic_path.read_text(encoding="utf-8"))
+        except Exception:
+            return {}
+
+    def memory_block(self, task: str, k: int = 3) -> str:
+        """稳定前缀式记忆块：固定标题 + 相关经验摘要，供模型参考。"""
+        cls = _task_class(task)
+        pats = [p for p in (self.semantic().get("patterns") or [])
+                if str(p.get("task_class") or "") == cls][:3]
+        rec = self.recall(task, k=k)
+        if not pats and not rec:
+            return ""
+        lines = ["【SA 历史经验（只作参考，不是事实来源；不臆造未发生的证据）】"]
+        for p in pats:
+            lines.append("- 任务类 %s 常用 %s：成功 %.2f，平均奖励 %.2f"
+                         % (p.get("task_class"), p.get("mode"),
+                            float(p.get("success_rate") or 0),
+                            float(p.get("avg_reward") or 0)))
+        for r in rec:
+            lines.append("- 相似任务：%s｜mode=%s backend=%s ok=%s q=%.2f｜%s"
+                         % (str(r.get("task") or "")[:90], r.get("mode"),
+                            r.get("backend"), r.get("ok"),
+                            float(r.get("quality") or 0),
+                            str(r.get("summary") or "")[:180]))
+        return chr(10).join(lines)[:1600]
+
+    def stats(self) -> dict:
+        q = self.q_table()
+        return {"schema": SCHEMA, "episodes": len(self.episodes()),
+                "states": len(q.get("q") or {}),
+                "method": q.get("method") or "",
+                "semantic_patterns": len(
+                    (self.semantic().get("patterns") or []))}
+
+    def recommend(self, task: str, cap: str = "",
+                  min_visits: int = MIN_VISITS) -> dict:
+        cls = _task_class(task, cap)
+        state = cls + "|" + str(cap)
+        rows = dict((self.q_table().get("q") or {}).get(state) or {})
+        ranked = []
+        for action, hit in rows.items():
+            if int((hit or {}).get("visits") or 0) < int(min_visits):
+                continue
+            ranked.append((float(hit.get("q") or 0), str(action), hit))
+        ranked.sort(key=lambda x: -x[0])
+        if not ranked:
+            return {}
+        q, action, hit = ranked[0]
+        if float(q) < 0.2:
+            return {}
+        visits = int(hit.get("visits") or 0)
+        return {"state": state, "task_class": cls, "capability": cap,
+                "action": action, "q": q, "visits": visits,
+                "confidence": round(visits / float(visits + 2), 3)}

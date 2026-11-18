@@ -215,6 +215,44 @@ class DynamicOrchestrator:
                 p["layers"] = ["1"]
                 p["reason"] = (str(p.get("reason") or "") +
                                "；runtime_optimizer:budget_downgrade")
+        # 自反馈 RL：同 task_class|cap 的组内相对 Q 值达到样本门槛后，
+        # 允许覆盖模型计划；action/research 不允许降为纯回答。
+        if c.get("feedback_rl", True) is not False:
+            try:
+                from .feedback_memory import FeedbackMemory
+                _cap = str(c.get("capability_class") or "")
+                _rec = FeedbackMemory(self.root).recommend(task, _cap)
+                _act = str((_rec or {}).get("action") or "")
+                _vis = int((_rec or {}).get("visits") or 0)
+                _q = float((_rec or {}).get("q") or 0)
+                _skip = False
+                if _vis < 3 or _q < 0.2 or _act not in ("answer", "fast_tool", "native"):
+                    _skip = True
+                if cls == "action" and _act != "native":
+                    _skip = True
+                if cls == "research" and _act in ("answer", "fast_tool"):
+                    _skip = True
+                if not _skip and _act != str(p.get("mode") or ""):
+                    p = dict(p)
+                    if _act == "answer":
+                        p.update({"mode": "answer", "layers": [],
+                                  "tools": [], "backends": []})
+                    elif _act == "fast_tool":
+                        p.update({"mode": "fast_tool", "layers": ["1"],
+                                  "tools": ["read_file", "list_files"],
+                                  "backends": []})
+                    else:
+                        p.update({"mode": "native",
+                                  "layers": (["1", "both", "all"]
+                                             if cls == "research"
+                                             else ["1", "all"])})
+                    p["source"] = str(p.get("source") or "model") + "+feedback_rl"
+                    p["reason"] = (str(p.get("reason") or "")
+                                   + "；feedback_rl:" + _act
+                                   + " q=%.3f visits=%d" % (_q, _vis))
+                    p["feedback_rl"] = dict(_rec or {})
+            except Exception:
+                pass
         return p
 
     def record(self, plan: dict, elapsed_ms: float, ok: bool) -> dict:

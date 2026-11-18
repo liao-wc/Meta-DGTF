@@ -41,6 +41,8 @@ def _native_run(task, c, executor, evidence, route, emit=None):
         "max_cost_cny": float(c.get("native_max_cost_cny") or 0.2),
         "run_id": str(c.get("run_id") or ""),
         "policy": "dialectic",
+        "memory_recall": _memory_recall(str(task or ""), c),
+        "memory_hints": _memory_block(str(task or ""), c),
     }
     try:
         from ..dgtf_native.optional_backend import (
@@ -166,6 +168,22 @@ def _run_backend_answer(task: str, c: dict, emit=None, exclude_remote: bool = Fa
     }
 
 
+def _memory_block(task: str, c: dict) -> str:
+    try:
+        from .feedback_memory import FeedbackMemory
+        return FeedbackMemory(c.get("root") or ".").memory_block(task, k=3)
+    except Exception:
+        return ""
+
+
+def _memory_recall(task: str, c: dict) -> list:
+    try:
+        from .feedback_memory import FeedbackMemory
+        return FeedbackMemory(c.get("root") or ".").recall(task, k=3)
+    except Exception:
+        return []
+
+
 def _run_answer(task: str, llm, c: dict, emit=None) -> dict:
     """Fast native answer operation: no research/debate/closure layers."""
     import time as _t
@@ -174,6 +192,9 @@ def _run_answer(task: str, llm, c: dict, emit=None) -> dict:
              "直接、简洁、准确地回答；不要输出研究结论、辩证综合、"
              "最终决策等 DGTF 层格式，不要描述执行过程。")
     sys_p += (chr(10) * 2) + now_line()
+    _mem = _memory_block(task, c)
+    if _mem:
+        sys_p += (chr(10) * 2) + _mem
     msgs = [{"role": "system", "content": sys_p}]
     for h in (c.get("history") or [])[-12:]:
         if isinstance(h, dict):
@@ -593,6 +614,7 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
             "output": "dry_run", "events": [],
             "ms": int((time.time() - t0) * 1000), "fallback_from": "",
         }
+    c["capability_class"] = cap
     # 11 层控制面固定；引擎内部由模型在运行时选择编排形状。
     try:
         from .dynamic_orchestrator import DynamicOrchestrator

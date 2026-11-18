@@ -88,7 +88,7 @@ def _stage_draft(arch: dict, layers: dict, stages: dict) -> dict:
 def _finish(arch: dict, layers: dict, stage_reports: dict, engine_result: dict,
             output_result: dict, exec_plan: dict, root: Path, run_id: str,
             req: dict, events: list, emit=None, stage_info=None,
-            publication_result=None, final_dir="") -> dict:
+            publication_result=None, final_dir="", ctx=None) -> dict:
     # 1) 补齐 11 层
     for lid in contracts.LAYER_IDS:
         if lid not in layers:
@@ -212,6 +212,18 @@ def _finish(arch: dict, layers: dict, stage_reports: dict, engine_result: dict,
         publication.prune(root, keep=int(os.getenv("DGTF_SA_RUNS_KEEP", "200") or 200))
     except Exception:
         pass
+    # 自反馈 RL + 记忆层：记录真实 run 的编排动作、质量、延迟结果。
+    try:
+        from .feedback_memory import FeedbackMemory
+        _fb = FeedbackMemory(root).record_arch(arch, ctx=ctx)
+        if _fb:
+            arch["feedback_memory"] = {
+                "reward": _fb.get("reward"),
+                "q": _fb.get("q") or {},
+            }
+    except Exception as _fbe:
+        arch["feedback_memory"] = {"error": "%s: %s" % (
+            type(_fbe).__name__, str(_fbe)[:160])}
     return view.to_dispatch_result(arch)
 
 
@@ -535,7 +547,8 @@ def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
 
     # L8 staging / 审计 / 发布（在 _finish 内完成）
     return _finish(arch, layers, stage_reports, engine_result, out_res,
-                   exec_plan, root_p, run_id, req, events, emit=emit)
+                   exec_plan, root_p, run_id, req, events, emit=emit,
+                   ctx=ctx)
 
 
 def run(task: str, ctx: dict = None, registry=None, root=None,
