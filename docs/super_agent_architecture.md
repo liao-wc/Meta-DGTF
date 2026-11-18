@@ -1,6 +1,6 @@
 # Super Agent · DGTF 完整架构（11 层）
 
-> 版本：App 2.15.1（2026-11-18）· Super Agent V0.14.0 · 引擎 V2.4.1（内核已完整移植进 SA；旧输入执行链已删除）
+> 版本：App 2.15.4（2026-11-18）· Super Agent V0.15.0 · 引擎 V2.4.1（内核已完整移植进 SA；旧输入执行链已删除）
 > 定位：Super Agent 的每一次运行都走完 DGTF 的 11 层：道/哲学 → 符号方法 → 交互 → 编排 → oracle → 引擎 → 输出调度 → 发布前五段审计 → 产物发布 → 发布后验收 → 外部验证。
 >
 > 旧的三层调度（路由/调度/执行）快照见 [docs/reports/super_agent_architecture_3layer_2.11.md](reports/super_agent_architecture_3layer_2.11.md)。
@@ -298,8 +298,48 @@ App 重启后：`python scripts/test_sa_arch_e2e.py`（dry_run，零 API 成本�
 - M2-M6：多节点 auto（研究→综合）、native 只读 ToolBroker、App 编排摘要、20 类场景、EML 数值反馈。
 - 默认仍 shadow；auto 需显式开启，写/执行仍 agent_loop。
 
-## Full Autonomy（显式 opt-in）
+## Full Autonomy（App 默认 / API 可显式）
 
-- ctx.autonomy=full / permission=full：提升 workspace-write、allow_web、allowed_tools=*。
+- App 在 agent_console permission=danger-full-access 时默认 autonomy=full；ctx.autonomy=full / permission=full 提升 workspace-write、allow_web、allowed_tools=*。
 - 动作/工具任务交 agent_loop，模型自主选择工具；纯对话仍 backend_chain。
 - mission worker 透传 full 配置；full_autonomy.start_takeover / App /api/super_agent/autonomy/takeover 创建接管 mission。
+
+## 当前 SA 运行架构（2026-11-18 · App 2.15.4 / SA V0.15.0）
+
+总览：
+App/API/CLI/Mission/Autonomy → L2 interface.accept → L0/L1/L3/L4
+→ L5 EnginePort（按 ctx 动态选择）
+→ L6 output + review → L7 五段审计 → L8 staging/发布/阻断
+→ L9 acceptance → L10 external → arch run.json/answer.md/侧车 → App UI。
+
+L5 当前有三条执行路径：
+1. coordination：orchestration=auto/on 且 DAG 节点 >1 时，TaskProfiler →
+   DAG Planner → Coordinator → run_plan；独立节点可并行。
+2. sa_core：autonomy=full/takeover/unrestricted/open 或 permission=full/
+   danger-full-access，且非图片/非 dry 时，走 DGTF native 运行时。
+   DynamicOrchestrator 在运行时选择 answer / fast_tool / native / stop、
+   layers、tools、backends：
+   - answer：单次 LLM 直答 + 答案缓存
+   - fast_tool：只读工具操作，不跑四层
+   - native：dgtf_native.run_native，LayerScheduler + JumpStack + 四层契约 + EML
+   - _run_dag：多节点计划，独立节点并行
+   简单 answer/read 不再额外调用规划模型；复杂任务计划缓存 TTL 300s。
+3. engine_mod：backend_chain / agent_loop / dgtf_engine / kernel_engine / dry
+   四个适配器 + 降级；oracle 决定首选；能力升级失败会立即改走 agent_loop。
+
+外围自主层（驱动 SA 常驻，不属于 11 层）：
+AutonomyLoop: sensors → policy/backlog → goal → runner(SA) → verifier → memory
+  加上 strategic / strategy_calibrator；
+collab: human_channel / Approvals / SafetyGate / external_adapters；
+常驻: App 自动线程 / detached supervisor / Windows Startup VBS(pythonw)。
+
+App 接线：
+- POST /api/super_agent/unified/run：同步/异步都走 11 层。
+- /api/autonomy/status|goals|human|approvals|outbox：自主控制面。
+- 产物：dgtf_memory/super_agent_runs/<run_id>/{answer.md,run.json,audit.json,
+  acceptance.json,external.json,trace.ndjson}。
+- 无头：SA 包导入即 CREATE_NO_WINDOW；App Popen 守卫；detached worker。
+
+当前性能机制：简单任务规划快路径、复杂任务计划缓存、答案/native/evidence
+缓存、NativeGate 自适应并发、dry-run 快路径、无头启动。
+
