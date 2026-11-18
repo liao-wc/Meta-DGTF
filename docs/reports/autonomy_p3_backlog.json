@@ -1,0 +1,21 @@
+{
+ "schema": "meta_dgtf.autonomy.backlog.v1",
+ "generated_at": "2026-11-18T15:46:04",
+ "signals": {
+  "py_files": 1423,
+  "todos": 40
+ },
+ "goals": [
+  {
+   "title": "审查并收敛代码 TODO/FIXME",
+   "objective": "扫描到的 TODO/FIXME 分类为：立即修复/转 issue/删除过时项；先产出审查报告与清单。",
+   "priority": 3,
+   "evidence": 40
+  },
+  {
+   "title": "生成自主 backlog 扫描报告",
+   "objective": "把 TODO/门禁/性能信号写入 docs/reports/autonomy_backlog_scan.md。",
+   "priority": 4
+  }
+ ]
+}

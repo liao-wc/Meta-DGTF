@@ -1,0 +1,2578 @@
+{
+ "schema": "meta_dgtf.autonomy.p0_acceptance.v1",
+ "requested": 10,
+ "done": 10,
+ "failed": 0,
+ "memory": {
+  "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpr1jnjzw6\\dgtf_memory\\autonomy\\memory.jsonl",
+  "total": 10,
+  "done": 10,
+  "failed": 0
+ },
+ "goals": [
+  {
+   "id": "g-2e95a6acea0e",
+   "title": "项目读取验收 01",
+   "objective": "读取 README.md 第一行，只回答内容（第 1 个目标）",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T15:45:21",
+   "updated_at": "2026-11-18T15:45:24",
+   "started_at": "2026-11-18T15:45:22",
+   "finished_at": "2026-11-18T15:45:24",
+   "evidence": [
+    "answer:# ACCEPTANCE"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "answer": "# ACCEPTANCE",
+    "engine": "sa_core",
+    "meta": {
+     "engine": "sa_core",
+     "capability_class": "tools",
+     "permission": "danger-full-access",
+     "native_control": "fast_tool",
+     "native_status": "done",
+     "layer_map": {
+      "tools": {
+       "0": [
+        "list_files",
+        "find_files",
+        "read_file",
+        "search_text",
+        "system_info",
+        "process_list"
+       ],
+       "1": [
+        "read_file",
+        "search_text",
+        "find_files",
+        "web_search",
+        "fetch_url",
+        "list_files"
+       ],
+       "both": [
+        "read_file",
+        "search_text",
+        "web_search",
+        "fetch_url",
+        "run_python",
+        "external_api"
+       ],
+       "all": [
+        "write_file",
+        "edit_file",
+        "run_shell",
+        "run_python",
+        "make_dir",
+        "copy_file",
+        "move_file",
+        "external_api"
+       ]
+      },
+      "backends": {
+       "0": [
+        "local"
+       ],
+       "1": [
+        "remote",
+        "dsh"
+       ],
+       "both": [
+        "remote",
+        "kernel_engine"
+       ],
+       "all": [
+        "kernel_engine",
+        "remote"
+       ]
+      }
+     },
+     "capability_jumps": [
+      {
+       "layer": "1",
+       "capability": "tool",
+       "ok": true
+      }
+     ]
+    },
+    "result": {
+     "schema": "meta_dgtf.super_agent.engine.v1",
+     "name": "sa_core",
+     "ok": true,
+     "answer": "# ACCEPTANCE",
+     "backend": "sa_core",
+     "stop_reason": "ok",
+     "lanes": {
+      "1": {
+       "lane": "1",
+       "title": "工具",
+       "status": "done",
+       "output": "# ACCEPTANCE",
+       "tool_events": 1,
+       "summary": ""
+      }
+     },
+     "attempts": [
+      {
+       "backend": "sa_core",
+       "ok": true,
+       "note": "fast tool operation",
+       "ms": 1922
+      }
+     ],
+     "evidence": [
+      {
+       "title": "tool:read_file",
+       "url": "tool://read_file",
+       "claim": "{\"ok\": true, \"output\": \"# ACCEPTANCE\\r\\nline-two\\r\\n\", \"path\": \"README.md\", \"truncated\": false}",
+       "date": ""
+      }
+     ],
+     "tools": 1,
+     "changed": [],
+     "tokens": 0,
+     "plan": {},
+     "meta": {
+      "engine": "sa_core",
+      "capability_class": "tools",
+      "permission": "danger-full-access",
+      "native_control": "fast_tool",
+      "native_status": "done",
+      "layer_map": {
+       "tools": {
+        "0": [
+         "list_files",
+         "find_files",
+         "read_file",
+         "search_text",
+         "system_info",
+         "process_list"
+        ],
+        "1": [
+         "read_file",
+         "search_text",
+         "find_files",
+         "web_search",
+         "fetch_url",
+         "list_files"
+        ],
+        "both": [
+         "read_file",
+         "search_text",
+         "web_search",
+         "fetch_url",
+         "run_python",
+         "external_api"
+        ],
+        "all": [
+         "write_file",
+         "edit_file",
+         "run_shell",
+         "run_python",
+         "make_dir",
+         "copy_file",
+         "move_file",
+         "external_api"
+        ]
+       },
+       "backends": {
+        "0": [
+         "local"
+        ],
+        "1": [
+         "remote",
+         "dsh"
+        ],
+        "both": [
+         "remote",
+         "kernel_engine"
+        ],
+        "all": [
+         "kernel_engine",
+         "remote"
+        ]
+       }
+      },
+      "capability_jumps": [
+       {
+        "layer": "1",
+        "capability": "tool",
+        "ok": true
+       }
+      ]
+     },
+     "output": "# ACCEPTANCE",
+     "events": [],
+     "ms": 1922,
+     "fallback_from": ""
+    },
+    "elapsed_s": 2.0,
+    "error": ""
+   }
+  },
+  {
+   "id": "g-1d486c8058d6",
+   "title": "项目读取验收 02",
+   "objective": "读取 README.md 第一行，只回答内容（第 2 个目标）",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T15:45:21",
+   "updated_at": "2026-11-18T15:45:27",
+   "started_at": "2026-11-18T15:45:24",
+   "finished_at": "2026-11-18T15:45:27",
+   "evidence": [
+    "answer:# ACCEPTANCE"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "answer": "# ACCEPTANCE",
+    "engine": "sa_core",
+    "meta": {
+     "engine": "sa_core",
+     "capability_class": "tools",
+     "permission": "danger-full-access",
+     "native_control": "fast_tool",
+     "native_status": "done",
+     "layer_map": {
+      "tools": {
+       "0": [
+        "list_files",
+        "find_files",
+        "read_file",
+        "search_text",
+        "system_info",
+        "process_list"
+       ],
+       "1": [
+        "read_file",
+        "search_text",
+        "find_files",
+        "web_search",
+        "fetch_url",
+        "list_files"
+       ],
+       "both": [
+        "read_file",
+        "search_text",
+        "web_search",
+        "fetch_url",
+        "run_python",
+        "external_api"
+       ],
+       "all": [
+        "write_file",
+        "edit_file",
+        "run_shell",
+        "run_python",
+        "make_dir",
+        "copy_file",
+        "move_file",
+        "external_api"
+       ]
+      },
+      "backends": {
+       "0": [
+        "local"
+       ],
+       "1": [
+        "remote",
+        "dsh"
+       ],
+       "both": [
+        "remote",
+        "kernel_engine"
+       ],
+       "all": [
+        "kernel_engine",
+        "remote"
+       ]
+      }
+     },
+     "capability_jumps": [
+      {
+       "layer": "1",
+       "capability": "tool",
+       "ok": true
+      }
+     ]
+    },
+    "result": {
+     "schema": "meta_dgtf.super_agent.engine.v1",
+     "name": "sa_core",
+     "ok": true,
+     "answer": "# ACCEPTANCE",
+     "backend": "sa_core",
+     "stop_reason": "ok",
+     "lanes": {
+      "1": {
+       "lane": "1",
+       "title": "工具",
+       "status": "done",
+       "output": "# ACCEPTANCE",
+       "tool_events": 1,
+       "summary": ""
+      }
+     },
+     "attempts": [
+      {
+       "backend": "sa_core",
+       "ok": true,
+       "note": "fast tool operation",
+       "ms": 1868
+      }
+     ],
+     "evidence": [
+      {
+       "title": "tool:read_file",
+       "url": "tool://read_file",
+       "claim": "{\"ok\": true, \"output\": \"# ACCEPTANCE\\r\\nline-two\\r\\n\", \"path\": \"README.md\", \"truncated\": false}",
+       "date": ""
+      }
+     ],
+     "tools": 1,
+     "changed": [],
+     "tokens": 0,
+     "plan": {},
+     "meta": {
+      "engine": "sa_core",
+      "capability_class": "tools",
+      "permission": "danger-full-access",
+      "native_control": "fast_tool",
+      "native_status": "done",
+      "layer_map": {
+       "tools": {
+        "0": [
+         "list_files",
+         "find_files",
+         "read_file",
+         "search_text",
+         "system_info",
+         "process_list"
+        ],
+        "1": [
+         "read_file",
+         "search_text",
+         "find_files",
+         "web_search",
+         "fetch_url",
+         "list_files"
+        ],
+        "both": [
+         "read_file",
+         "search_text",
+         "web_search",
+         "fetch_url",
+         "run_python",
+         "external_api"
+        ],
+        "all": [
+         "write_file",
+         "edit_file",
+         "run_shell",
+         "run_python",
+         "make_dir",
+         "copy_file",
+         "move_file",
+         "external_api"
+        ]
+       },
+       "backends": {
+        "0": [
+         "local"
+        ],
+        "1": [
+         "remote",
+         "dsh"
+        ],
+        "both": [
+         "remote",
+         "kernel_engine"
+        ],
+        "all": [
+         "kernel_engine",
+         "remote"
+        ]
+       }
+      },
+      "capability_jumps": [
+       {
+        "layer": "1",
+        "capability": "tool",
+        "ok": true
+       }
+      ]
+     },
+     "output": "# ACCEPTANCE",
+     "events": [],
+     "ms": 1868,
+     "fallback_from": ""
+    },
+    "elapsed_s": 1.9,
+    "error": ""
+   }
+  },
+  {
+   "id": "g-be9f676d9dcb",
+   "title": "项目读取验收 03",
+   "objective": "读取 README.md 第一行，只回答内容（第 3 个目标）",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T15:45:21",
+   "updated_at": "2026-11-18T15:45:29",
+   "started_at": "2026-11-18T15:45:27",
+   "finished_at": "2026-11-18T15:45:29",
+   "evidence": [
+    "answer:# ACCEPTANCE"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "answer": "# ACCEPTANCE",
+    "engine": "sa_core",
+    "meta": {
+     "engine": "sa_core",
+     "capability_class": "tools",
+     "permission": "danger-full-access",
+     "native_control": "fast_tool",
+     "native_status": "done",
+     "layer_map": {
+      "tools": {
+       "0": [
+        "list_files",
+        "find_files",
+        "read_file",
+        "search_text",
+        "system_info",
+        "process_list"
+       ],
+       "1": [
+        "read_file",
+        "search_text",
+        "find_files",
+        "web_search",
+        "fetch_url",
+        "list_files"
+       ],
+       "both": [
+        "read_file",
+        "search_text",
+        "web_search",
+        "fetch_url",
+        "run_python",
+        "external_api"
+       ],
+       "all": [
+        "write_file",
+        "edit_file",
+        "run_shell",
+        "run_python",
+        "make_dir",
+        "copy_file",
+        "move_file",
+        "external_api"
+       ]
+      },
+      "backends": {
+       "0": [
+        "local"
+       ],
+       "1": [
+        "remote",
+        "dsh"
+       ],
+       "both": [
+        "remote",
+        "kernel_engine"
+       ],
+       "all": [
+        "kernel_engine",
+        "remote"
+       ]
+      }
+     },
+     "capability_jumps": [
+      {
+       "layer": "1",
+       "capability": "tool",
+       "ok": true
+      }
+     ]
+    },
+    "result": {
+     "schema": "meta_dgtf.super_agent.engine.v1",
+     "name": "sa_core",
+     "ok": true,
+     "answer": "# ACCEPTANCE",
+     "backend": "sa_core",
+     "stop_reason": "ok",
+     "lanes": {
+      "1": {
+       "lane": "1",
+       "title": "工具",
+       "status": "done",
+       "output": "# ACCEPTANCE",
+       "tool_events": 1,
+       "summary": ""
+      }
+     },
+     "attempts": [
+      {
+       "backend": "sa_core",
+       "ok": true,
+       "note": "fast tool operation",
+       "ms": 1424
+      }
+     ],
+     "evidence": [
+      {
+       "title": "tool:read_file",
+       "url": "tool://read_file",
+       "claim": "{\"ok\": true, \"output\": \"# ACCEPTANCE\\r\\nline-two\\r\\n\", \"path\": \"README.md\", \"truncated\": false, \"cached\": true}",
+       "date": ""
+      }
+     ],
+     "tools": 1,
+     "changed": [],
+     "tokens": 0,
+     "plan": {},
+     "meta": {
+      "engine": "sa_core",
+      "capability_class": "tools",
+      "permission": "danger-full-access",
+      "native_control": "fast_tool",
+      "native_status": "done",
+      "layer_map": {
+       "tools": {
+        "0": [
+         "list_files",
+         "find_files",
+         "read_file",
+         "search_text",
+         "system_info",
+         "process_list"
+        ],
+        "1": [
+         "read_file",
+         "search_text",
+         "find_files",
+         "web_search",
+         "fetch_url",
+         "list_files"
+        ],
+        "both": [
+         "read_file",
+         "search_text",
+         "web_search",
+         "fetch_url",
+         "run_python",
+         "external_api"
+        ],
+        "all": [
+         "write_file",
+         "edit_file",
+         "run_shell",
+         "run_python",
+         "make_dir",
+         "copy_file",
+         "move_file",
+         "external_api"
+        ]
+       },
+       "backends": {
+        "0": [
+         "local"
+        ],
+        "1": [
+         "remote",
+         "dsh"
+        ],
+        "both": [
+         "remote",
+         "kernel_engine"
+        ],
+        "all": [
+         "kernel_engine",
+         "remote"
+        ]
+       }
+      },
+      "capability_jumps": [
+       {
+        "layer": "1",
+        "capability": "tool",
+        "ok": true
+       }
+      ]
+     },
+     "output": "# ACCEPTANCE",
+     "events": [],
+     "ms": 1424,
+     "fallback_from": ""
+    },
+    "elapsed_s": 1.4,
+    "error": ""
+   }
+  },
+  {
+   "id": "g-92e636f5a7ee",
+   "title": "项目读取验收 04",
+   "objective": "读取 README.md 第一行，只回答内容（第 4 个目标）",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T15:45:21",
+   "updated_at": "2026-11-18T15:45:31",
+   "started_at": "2026-11-18T15:45:29",
+   "finished_at": "2026-11-18T15:45:31",
+   "evidence": [
+    "answer:# ACCEPTANCE"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "answer": "# ACCEPTANCE",
+    "engine": "sa_core",
+    "meta": {
+     "engine": "sa_core",
+     "capability_class": "tools",
+     "permission": "danger-full-access",
+     "native_control": "fast_tool",
+     "native_status": "done",
+     "layer_map": {
+      "tools": {
+       "0": [
+        "list_files",
+        "find_files",
+        "read_file",
+        "search_text",
+        "system_info",
+        "process_list"
+       ],
+       "1": [
+        "read_file",
+        "search_text",
+        "find_files",
+        "web_search",
+        "fetch_url",
+        "list_files"
+       ],
+       "both": [
+        "read_file",
+        "search_text",
+        "web_search",
+        "fetch_url",
+        "run_python",
+        "external_api"
+       ],
+       "all": [
+        "write_file",
+        "edit_file",
+        "run_shell",
+        "run_python",
+        "make_dir",
+        "copy_file",
+        "move_file",
+        "external_api"
+       ]
+      },
+      "backends": {
+       "0": [
+        "local"
+       ],
+       "1": [
+        "remote",
+        "dsh"
+       ],
+       "both": [
+        "remote",
+        "kernel_engine"
+       ],
+       "all": [
+        "kernel_engine",
+        "remote"
+       ]
+      }
+     },
+     "capability_jumps": [
+      {
+       "layer": "1",
+       "capability": "tool",
+       "ok": true
+      }
+     ]
+    },
+    "result": {
+     "schema": "meta_dgtf.super_agent.engine.v1",
+     "name": "sa_core",
+     "ok": true,
+     "answer": "# ACCEPTANCE",
+     "backend": "sa_core",
+     "stop_reason": "ok",
+     "lanes": {
+      "1": {
+       "lane": "1",
+       "title": "工具",
+       "status": "done",
+       "output": "# ACCEPTANCE",
+       "tool_events": 1,
+       "summary": ""
+      }
+     },
+     "attempts": [
+      {
+       "backend": "sa_core",
+       "ok": true,
+       "note": "fast tool operation",
+       "ms": 1848
+      }
+     ],
+     "evidence": [
+      {
+       "title": "tool:read_file",
+       "url": "tool://read_file",
+       "claim": "{\"ok\": true, \"output\": \"# ACCEPTANCE\\r\\nline-two\\r\\n\", \"path\": \"README.md\", \"truncated\": false, \"cached\": true}",
+       "date": ""
+      }
+     ],
+     "tools": 1,
+     "changed": [],
+     "tokens": 0,
+     "plan": {},
+     "meta": {
+      "engine": "sa_core",
+      "capability_class": "tools",
+      "permission": "danger-full-access",
+      "native_control": "fast_tool",
+      "native_status": "done",
+      "layer_map": {
+       "tools": {
+        "0": [
+         "list_files",
+         "find_files",
+         "read_file",
+         "search_text",
+         "system_info",
+         "process_list"
+        ],
+        "1": [
+         "read_file",
+         "search_text",
+         "find_files",
+         "web_search",
+         "fetch_url",
+         "list_files"
+        ],
+        "both": [
+         "read_file",
+         "search_text",
+         "web_search",
+         "fetch_url",
+         "run_python",
+         "external_api"
+        ],
+        "all": [
+         "write_file",
+         "edit_file",
+         "run_shell",
+         "run_python",
+         "make_dir",
+         "copy_file",
+         "move_file",
+         "external_api"
+        ]
+       },
+       "backends": {
+        "0": [
+         "local"
+        ],
+        "1": [
+         "remote",
+         "dsh"
+        ],
+        "both": [
+         "remote",
+         "kernel_engine"
+        ],
+        "all": [
+         "kernel_engine",
+         "remote"
+        ]
+       }
+      },
+      "capability_jumps": [
+       {
+        "layer": "1",
+        "capability": "tool",
+        "ok": true
+       }
+      ]
+     },
+     "output": "# ACCEPTANCE",
+     "events": [],
+     "ms": 1848,
+     "fallback_from": ""
+    },
+    "elapsed_s": 1.8,
+    "error": ""
+   }
+  },
+  {
+   "id": "g-4efa23ac69ea",
+   "title": "项目读取验收 05",
+   "objective": "读取 README.md 第一行，只回答内容（第 5 个目标）",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T15:45:21",
+   "updated_at": "2026-11-18T15:45:35",
+   "started_at": "2026-11-18T15:45:32",
+   "finished_at": "2026-11-18T15:45:35",
+   "evidence": [
+    "answer:# ACCEPTANCE"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "answer": "# ACCEPTANCE",
+    "engine": "sa_core",
+    "meta": {
+     "engine": "sa_core",
+     "capability_class": "tools",
+     "permission": "danger-full-access",
+     "native_control": "fast_tool",
+     "native_status": "done",
+     "layer_map": {
+      "tools": {
+       "0": [
+        "list_files",
+        "find_files",
+        "read_file",
+        "search_text",
+        "system_info",
+        "process_list"
+       ],
+       "1": [
+        "read_file",
+        "search_text",
+        "find_files",
+        "web_search",
+        "fetch_url",
+        "list_files"
+       ],
+       "both": [
+        "read_file",
+        "search_text",
+        "web_search",
+        "fetch_url",
+        "run_python",
+        "external_api"
+       ],
+       "all": [
+        "write_file",
+        "edit_file",
+        "run_shell",
+        "run_python",
+        "make_dir",
+        "copy_file",
+        "move_file",
+        "external_api"
+       ]
+      },
+      "backends": {
+       "0": [
+        "local"
+       ],
+       "1": [
+        "remote",
+        "dsh"
+       ],
+       "both": [
+        "remote",
+        "kernel_engine"
+       ],
+       "all": [
+        "kernel_engine",
+        "remote"
+       ]
+      }
+     },
+     "capability_jumps": [
+      {
+       "layer": "1",
+       "capability": "tool",
+       "ok": true
+      }
+     ]
+    },
+    "result": {
+     "schema": "meta_dgtf.super_agent.engine.v1",
+     "name": "sa_core",
+     "ok": true,
+     "answer": "# ACCEPTANCE",
+     "backend": "sa_core",
+     "stop_reason": "ok",
+     "lanes": {
+      "1": {
+       "lane": "1",
+       "title": "工具",
+       "status": "done",
+       "output": "# ACCEPTANCE",
+       "tool_events": 1,
+       "summary": ""
+      }
+     },
+     "attempts": [
+      {
+       "backend": "sa_core",
+       "ok": true,
+       "note": "fast tool operation",
+       "ms": 2151
+      }
+     ],
+     "evidence": [
+      {
+       "title": "tool:read_file",
+       "url": "tool://read_file",
+       "claim": "{\"ok\": true, \"output\": \"# ACCEPTANCE\\r\\nline-two\\r\\n\", \"path\": \"README.md\", \"truncated\": false, \"cached\": true}",
+       "date": ""
+      }
+     ],
+     "tools": 1,
+     "changed": [],
+     "tokens": 0,
+     "plan": {},
+     "meta": {
+      "engine": "sa_core",
+      "capability_class": "tools",
+      "permission": "danger-full-access",
+      "native_control": "fast_tool",
+      "native_status": "done",
+      "layer_map": {
+       "tools": {
+        "0": [
+         "list_files",
+         "find_files",
+         "read_file",
+         "search_text",
+         "system_info",
+         "process_list"
+        ],
+        "1": [
+         "read_file",
+         "search_text",
+         "find_files",
+         "web_search",
+         "fetch_url",
+         "list_files"
+        ],
+        "both": [
+         "read_file",
+         "search_text",
+         "web_search",
+         "fetch_url",
+         "run_python",
+         "external_api"
+        ],
+        "all": [
+         "write_file",
+         "edit_file",
+         "run_shell",
+         "run_python",
+         "make_dir",
+         "copy_file",
+         "move_file",
+         "external_api"
+        ]
+       },
+       "backends": {
+        "0": [
+         "local"
+        ],
+        "1": [
+         "remote",
+         "dsh"
+        ],
+        "both": [
+         "remote",
+         "kernel_engine"
+        ],
+        "all": [
+         "kernel_engine",
+         "remote"
+        ]
+       }
+      },
+      "capability_jumps": [
+       {
+        "layer": "1",
+        "capability": "tool",
+        "ok": true
+       }
+      ]
+     },
+     "output": "# ACCEPTANCE",
+     "events": [],
+     "ms": 2151,
+     "fallback_from": ""
+    },
+    "elapsed_s": 2.2,
+    "error": ""
+   }
+  },
+  {
+   "id": "g-d21ad30791a3",
+   "title": "项目读取验收 06",
+   "objective": "读取 README.md 第一行，只回答内容（第 6 个目标）",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T15:45:21",
+   "updated_at": "2026-11-18T15:45:37",
+   "started_at": "2026-11-18T15:45:35",
+   "finished_at": "2026-11-18T15:45:37",
+   "evidence": [
+    "answer:# ACCEPTANCE"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "answer": "# ACCEPTANCE",
+    "engine": "sa_core",
+    "meta": {
+     "engine": "sa_core",
+     "capability_class": "tools",
+     "permission": "danger-full-access",
+     "native_control": "fast_tool",
+     "native_status": "done",
+     "layer_map": {
+      "tools": {
+       "0": [
+        "list_files",
+        "find_files",
+        "read_file",
+        "search_text",
+        "system_info",
+        "process_list"
+       ],
+       "1": [
+        "read_file",
+        "search_text",
+        "find_files",
+        "web_search",
+        "fetch_url",
+        "list_files"
+       ],
+       "both": [
+        "read_file",
+        "search_text",
+        "web_search",
+        "fetch_url",
+        "run_python",
+        "external_api"
+       ],
+       "all": [
+        "write_file",
+        "edit_file",
+        "run_shell",
+        "run_python",
+        "make_dir",
+        "copy_file",
+        "move_file",
+        "external_api"
+       ]
+      },
+      "backends": {
+       "0": [
+        "local"
+       ],
+       "1": [
+        "remote",
+        "dsh"
+       ],
+       "both": [
+        "remote",
+        "kernel_engine"
+       ],
+       "all": [
+        "kernel_engine",
+        "remote"
+       ]
+      }
+     },
+     "capability_jumps": [
+      {
+       "layer": "1",
+       "capability": "tool",
+       "ok": true
+      }
+     ]
+    },
+    "result": {
+     "schema": "meta_dgtf.super_agent.engine.v1",
+     "name": "sa_core",
+     "ok": true,
+     "answer": "# ACCEPTANCE",
+     "backend": "sa_core",
+     "stop_reason": "ok",
+     "lanes": {
+      "1": {
+       "lane": "1",
+       "title": "工具",
+       "status": "done",
+       "output": "# ACCEPTANCE",
+       "tool_events": 1,
+       "summary": ""
+      }
+     },
+     "attempts": [
+      {
+       "backend": "sa_core",
+       "ok": true,
+       "note": "fast tool operation",
+       "ms": 1770
+      }
+     ],
+     "evidence": [
+      {
+       "title": "tool:read_file",
+       "url": "tool://read_file",
+       "claim": "{\"ok\": true, \"output\": \"# ACCEPTANCE\\r\\nline-two\\r\\n\", \"path\": \"README.md\", \"truncated\": false, \"cached\": true}",
+       "date": ""
+      }
+     ],
+     "tools": 1,
+     "changed": [],
+     "tokens": 0,
+     "plan": {},
+     "meta": {
+      "engine": "sa_core",
+      "capability_class": "tools",
+      "permission": "danger-full-access",
+      "native_control": "fast_tool",
+      "native_status": "done",
+      "layer_map": {
+       "tools": {
+        "0": [
+         "list_files",
+         "find_files",
+         "read_file",
+         "search_text",
+         "system_info",
+         "process_list"
+        ],
+        "1": [
+         "read_file",
+         "search_text",
+         "find_files",
+         "web_search",
+         "fetch_url",
+         "list_files"
+        ],
+        "both": [
+         "read_file",
+         "search_text",
+         "web_search",
+         "fetch_url",
+         "run_python",
+         "external_api"
+        ],
+        "all": [
+         "write_file",
+         "edit_file",
+         "run_shell",
+         "run_python",
+         "make_dir",
+         "copy_file",
+         "move_file",
+         "external_api"
+        ]
+       },
+       "backends": {
+        "0": [
+         "local"
+        ],
+        "1": [
+         "remote",
+         "dsh"
+        ],
+        "both": [
+         "remote",
+         "kernel_engine"
+        ],
+        "all": [
+         "kernel_engine",
+         "remote"
+        ]
+       }
+      },
+      "capability_jumps": [
+       {
+        "layer": "1",
+        "capability": "tool",
+        "ok": true
+       }
+      ]
+     },
+     "output": "# ACCEPTANCE",
+     "events": [],
+     "ms": 1770,
+     "fallback_from": ""
+    },
+    "elapsed_s": 1.8,
+    "error": ""
+   }
+  },
+  {
+   "id": "g-cac9bf5ea392",
+   "title": "项目读取验收 07",
+   "objective": "读取 README.md 第一行，只回答内容（第 7 个目标）",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T15:45:21",
+   "updated_at": "2026-11-18T15:45:42",
+   "started_at": "2026-11-18T15:45:38",
+   "finished_at": "2026-11-18T15:45:42",
+   "evidence": [
+    "answer:# ACCEPTANCE"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "answer": "# ACCEPTANCE",
+    "engine": "sa_core",
+    "meta": {
+     "engine": "sa_core",
+     "capability_class": "tools",
+     "permission": "danger-full-access",
+     "native_control": "fast_tool",
+     "native_status": "done",
+     "layer_map": {
+      "tools": {
+       "0": [
+        "list_files",
+        "find_files",
+        "read_file",
+        "search_text",
+        "system_info",
+        "process_list"
+       ],
+       "1": [
+        "read_file",
+        "search_text",
+        "find_files",
+        "web_search",
+        "fetch_url",
+        "list_files"
+       ],
+       "both": [
+        "read_file",
+        "search_text",
+        "web_search",
+        "fetch_url",
+        "run_python",
+        "external_api"
+       ],
+       "all": [
+        "write_file",
+        "edit_file",
+        "run_shell",
+        "run_python",
+        "make_dir",
+        "copy_file",
+        "move_file",
+        "external_api"
+       ]
+      },
+      "backends": {
+       "0": [
+        "local"
+       ],
+       "1": [
+        "remote",
+        "dsh"
+       ],
+       "both": [
+        "remote",
+        "kernel_engine"
+       ],
+       "all": [
+        "kernel_engine",
+        "remote"
+       ]
+      }
+     },
+     "capability_jumps": [
+      {
+       "layer": "1",
+       "capability": "tool",
+       "ok": true
+      }
+     ]
+    },
+    "result": {
+     "schema": "meta_dgtf.super_agent.engine.v1",
+     "name": "sa_core",
+     "ok": true,
+     "answer": "# ACCEPTANCE",
+     "backend": "sa_core",
+     "stop_reason": "ok",
+     "lanes": {
+      "1": {
+       "lane": "1",
+       "title": "工具",
+       "status": "done",
+       "output": "# ACCEPTANCE",
+       "tool_events": 3,
+       "summary": ""
+      }
+     },
+     "attempts": [
+      {
+       "backend": "sa_core",
+       "ok": true,
+       "note": "fast tool operation",
+       "ms": 3731
+      }
+     ],
+     "evidence": [
+      {
+       "title": "tool:list_files",
+       "url": "tool://list_files",
+       "claim": "{\"ok\": true, \"output\": [\"README.md\"]}",
+       "date": ""
+      },
+      {
+       "title": "tool:find_files",
+       "url": "tool://find_files",
+       "claim": "{\"ok\": true, \"output\": [\"README.md\"], \"count\": 1}",
+       "date": ""
+      },
+      {
+       "title": "tool:read_file",
+       "url": "tool://read_file",
+       "claim": "{\"ok\": true, \"output\": \"# ACCEPTANCE\\r\\nline-two\\r\\n\", \"path\": \"README.md\", \"truncated\": false}",
+       "date": ""
+      }
+     ],
+     "tools": 3,
+     "changed": [],
+     "tokens": 0,
+     "plan": {},
+     "meta": {
+      "engine": "sa_core",
+      "capability_class": "tools",
+      "permission": "danger-full-access",
+      "native_control": "fast_tool",
+      "native_status": "done",
+      "layer_map": {
+       "tools": {
+        "0": [
+         "list_files",
+         "find_files",
+         "read_file",
+         "search_text",
+         "system_info",
+         "process_list"
+        ],
+        "1": [
+         "read_file",
+         "search_text",
+         "find_files",
+         "web_search",
+         "fetch_url",
+         "list_files"
+        ],
+        "both": [
+         "read_file",
+         "search_text",
+         "web_search",
+         "fetch_url",
+         "run_python",
+         "external_api"
+        ],
+        "all": [
+         "write_file",
+         "edit_file",
+         "run_shell",
+         "run_python",
+         "make_dir",
+         "copy_file",
+         "move_file",
+         "external_api"
+        ]
+       },
+       "backends": {
+        "0": [
+         "local"
+        ],
+        "1": [
+         "remote",
+         "dsh"
+        ],
+        "both": [
+         "remote",
+         "kernel_engine"
+        ],
+        "all": [
+         "kernel_engine",
+         "remote"
+        ]
+       }
+      },
+      "capability_jumps": [
+       {
+        "layer": "1",
+        "capability": "tool",
+        "ok": true
+       }
+      ]
+     },
+     "output": "# ACCEPTANCE",
+     "events": [],
+     "ms": 3731,
+     "fallback_from": ""
+    },
+    "elapsed_s": 3.7,
+    "error": ""
+   }
+  },
+  {
+   "id": "g-d3c522bcba85",
+   "title": "项目读取验收 08",
+   "objective": "读取 README.md 第一行，只回答内容（第 8 个目标）",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T15:45:21",
+   "updated_at": "2026-11-18T15:45:45",
+   "started_at": "2026-11-18T15:45:43",
+   "finished_at": "2026-11-18T15:45:45",
+   "evidence": [
+    "answer:# ACCEPTANCE"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "answer": "# ACCEPTANCE",
+    "engine": "sa_core",
+    "meta": {
+     "engine": "sa_core",
+     "capability_class": "tools",
+     "permission": "danger-full-access",
+     "native_control": "fast_tool",
+     "native_status": "done",
+     "layer_map": {
+      "tools": {
+       "0": [
+        "list_files",
+        "find_files",
+        "read_file",
+        "search_text",
+        "system_info",
+        "process_list"
+       ],
+       "1": [
+        "read_file",
+        "search_text",
+        "find_files",
+        "web_search",
+        "fetch_url",
+        "list_files"
+       ],
+       "both": [
+        "read_file",
+        "search_text",
+        "web_search",
+        "fetch_url",
+        "run_python",
+        "external_api"
+       ],
+       "all": [
+        "write_file",
+        "edit_file",
+        "run_shell",
+        "run_python",
+        "make_dir",
+        "copy_file",
+        "move_file",
+        "external_api"
+       ]
+      },
+      "backends": {
+       "0": [
+        "local"
+       ],
+       "1": [
+        "remote",
+        "dsh"
+       ],
+       "both": [
+        "remote",
+        "kernel_engine"
+       ],
+       "all": [
+        "kernel_engine",
+        "remote"
+       ]
+      }
+     },
+     "capability_jumps": [
+      {
+       "layer": "1",
+       "capability": "tool",
+       "ok": true
+      }
+     ]
+    },
+    "result": {
+     "schema": "meta_dgtf.super_agent.engine.v1",
+     "name": "sa_core",
+     "ok": true,
+     "answer": "# ACCEPTANCE",
+     "backend": "sa_core",
+     "stop_reason": "ok",
+     "lanes": {
+      "1": {
+       "lane": "1",
+       "title": "工具",
+       "status": "done",
+       "output": "# ACCEPTANCE",
+       "tool_events": 1,
+       "summary": ""
+      }
+     },
+     "attempts": [
+      {
+       "backend": "sa_core",
+       "ok": true,
+       "note": "fast tool operation",
+       "ms": 1957
+      }
+     ],
+     "evidence": [
+      {
+       "title": "tool:read_file",
+       "url": "tool://read_file",
+       "claim": "{\"ok\": true, \"output\": \"# ACCEPTANCE\\r\\nline-two\\r\\n\", \"path\": \"README.md\", \"truncated\": false, \"cached\": true}",
+       "date": ""
+      }
+     ],
+     "tools": 1,
+     "changed": [],
+     "tokens": 0,
+     "plan": {},
+     "meta": {
+      "engine": "sa_core",
+      "capability_class": "tools",
+      "permission": "danger-full-access",
+      "native_control": "fast_tool",
+      "native_status": "done",
+      "layer_map": {
+       "tools": {
+        "0": [
+         "list_files",
+         "find_files",
+         "read_file",
+         "search_text",
+         "system_info",
+         "process_list"
+        ],
+        "1": [
+         "read_file",
+         "search_text",
+         "find_files",
+         "web_search",
+         "fetch_url",
+         "list_files"
+        ],
+        "both": [
+         "read_file",
+         "search_text",
+         "web_search",
+         "fetch_url",
+         "run_python",
+         "external_api"
+        ],
+        "all": [
+         "write_file",
+         "edit_file",
+         "run_shell",
+         "run_python",
+         "make_dir",
+         "copy_file",
+         "move_file",
+         "external_api"
+        ]
+       },
+       "backends": {
+        "0": [
+         "local"
+        ],
+        "1": [
+         "remote",
+         "dsh"
+        ],
+        "both": [
+         "remote",
+         "kernel_engine"
+        ],
+        "all": [
+         "kernel_engine",
+         "remote"
+        ]
+       }
+      },
+      "capability_jumps": [
+       {
+        "layer": "1",
+        "capability": "tool",
+        "ok": true
+       }
+      ]
+     },
+     "output": "# ACCEPTANCE",
+     "events": [],
+     "ms": 1957,
+     "fallback_from": ""
+    },
+    "elapsed_s": 2.0,
+    "error": ""
+   }
+  },
+  {
+   "id": "g-24d3b54eef1c",
+   "title": "项目读取验收 09",
+   "objective": "读取 README.md 第一行，只回答内容（第 9 个目标）",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T15:45:21",
+   "updated_at": "2026-11-18T15:45:48",
+   "started_at": "2026-11-18T15:45:46",
+   "finished_at": "2026-11-18T15:45:48",
+   "evidence": [
+    "answer:# 验收报告"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "answer": "# 验收报告",
+    "engine": "sa_core",
+    "meta": {
+     "engine": "sa_core",
+     "capability_class": "tools",
+     "permission": "danger-full-access",
+     "native_control": "fast_tool",
+     "native_status": "done",
+     "layer_map": {
+      "tools": {
+       "0": [
+        "list_files",
+        "find_files",
+        "read_file",
+        "search_text",
+        "system_info",
+        "process_list"
+       ],
+       "1": [
+        "read_file",
+        "search_text",
+        "find_files",
+        "web_search",
+        "fetch_url",
+        "list_files"
+       ],
+       "both": [
+        "read_file",
+        "search_text",
+        "web_search",
+        "fetch_url",
+        "run_python",
+        "external_api"
+       ],
+       "all": [
+        "write_file",
+        "edit_file",
+        "run_shell",
+        "run_python",
+        "make_dir",
+        "copy_file",
+        "move_file",
+        "external_api"
+       ]
+      },
+      "backends": {
+       "0": [
+        "local"
+       ],
+       "1": [
+        "remote",
+        "dsh"
+       ],
+       "both": [
+        "remote",
+        "kernel_engine"
+       ],
+       "all": [
+        "kernel_engine",
+        "remote"
+       ]
+      }
+     },
+     "capability_jumps": [
+      {
+       "layer": "1",
+       "capability": "tool",
+       "ok": true
+      }
+     ]
+    },
+    "result": {
+     "schema": "meta_dgtf.super_agent.engine.v1",
+     "name": "sa_core",
+     "ok": true,
+     "answer": "# 验收报告",
+     "backend": "sa_core",
+     "stop_reason": "ok",
+     "lanes": {
+      "1": {
+       "lane": "1",
+       "title": "工具",
+       "status": "done",
+       "output": "# 验收报告",
+       "tool_events": 1,
+       "summary": ""
+      }
+     },
+     "attempts": [
+      {
+       "backend": "sa_core",
+       "ok": true,
+       "note": "fast tool operation",
+       "ms": 2259
+      }
+     ],
+     "evidence": [
+      {
+       "title": "tool:read_file",
+       "url": "tool://read_file",
+       "claim": "{\"ok\": true, \"output\": \"# ACCEPTANCE\\r\\nline-two\\r\\n\", \"path\": \"README.md\", \"truncated\": false, \"cached\": true}",
+       "date": ""
+      }
+     ],
+     "tools": 1,
+     "changed": [],
+     "tokens": 0,
+     "plan": {},
+     "meta": {
+      "engine": "sa_core",
+      "capability_class": "tools",
+      "permission": "danger-full-access",
+      "native_control": "fast_tool",
+      "native_status": "done",
+      "layer_map": {
+       "tools": {
+        "0": [
+         "list_files",
+         "find_files",
+         "read_file",
+         "search_text",
+         "system_info",
+         "process_list"
+        ],
+        "1": [
+         "read_file",
+         "search_text",
+         "find_files",
+         "web_search",
+         "fetch_url",
+         "list_files"
+        ],
+        "both": [
+         "read_file",
+         "search_text",
+         "web_search",
+         "fetch_url",
+         "run_python",
+         "external_api"
+        ],
+        "all": [
+         "write_file",
+         "edit_file",
+         "run_shell",
+         "run_python",
+         "make_dir",
+         "copy_file",
+         "move_file",
+         "external_api"
+        ]
+       },
+       "backends": {
+        "0": [
+         "local"
+        ],
+        "1": [
+         "remote",
+         "dsh"
+        ],
+        "both": [
+         "remote",
+         "kernel_engine"
+        ],
+        "all": [
+         "kernel_engine",
+         "remote"
+        ]
+       }
+      },
+      "capability_jumps": [
+       {
+        "layer": "1",
+        "capability": "tool",
+        "ok": true
+       }
+      ]
+     },
+     "output": "# 验收报告",
+     "events": [],
+     "ms": 2259,
+     "fallback_from": ""
+    },
+    "elapsed_s": 2.3,
+    "error": ""
+   }
+  },
+  {
+   "id": "g-970159f6ef11",
+   "title": "项目读取验收 10",
+   "objective": "读取 README.md 第一行，只回答内容（第 10 个目标）",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T15:45:21",
+   "updated_at": "2026-11-18T15:45:50",
+   "started_at": "2026-11-18T15:45:49",
+   "finished_at": "2026-11-18T15:45:50",
+   "evidence": [
+    "answer:# ACCEPTANCE"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "answer": "# ACCEPTANCE",
+    "engine": "sa_core",
+    "meta": {
+     "engine": "sa_core",
+     "capability_class": "tools",
+     "permission": "danger-full-access",
+     "native_control": "fast_tool",
+     "native_status": "done",
+     "layer_map": {
+      "tools": {
+       "0": [
+        "list_files",
+        "find_files",
+        "read_file",
+        "search_text",
+        "system_info",
+        "process_list"
+       ],
+       "1": [
+        "read_file",
+        "search_text",
+        "find_files",
+        "web_search",
+        "fetch_url",
+        "list_files"
+       ],
+       "both": [
+        "read_file",
+        "search_text",
+        "web_search",
+        "fetch_url",
+        "run_python",
+        "external_api"
+       ],
+       "all": [
+        "write_file",
+        "edit_file",
+        "run_shell",
+        "run_python",
+        "make_dir",
+        "copy_file",
+        "move_file",
+        "external_api"
+       ]
+      },
+      "backends": {
+       "0": [
+        "local"
+       ],
+       "1": [
+        "remote",
+        "dsh"
+       ],
+       "both": [
+        "remote",
+        "kernel_engine"
+       ],
+       "all": [
+        "kernel_engine",
+        "remote"
+       ]
+      }
+     },
+     "capability_jumps": [
+      {
+       "layer": "1",
+       "capability": "tool",
+       "ok": true
+      }
+     ]
+    },
+    "result": {
+     "schema": "meta_dgtf.super_agent.engine.v1",
+     "name": "sa_core",
+     "ok": true,
+     "answer": "# ACCEPTANCE",
+     "backend": "sa_core",
+     "stop_reason": "ok",
+     "lanes": {
+      "1": {
+       "lane": "1",
+       "title": "工具",
+       "status": "done",
+       "output": "# ACCEPTANCE",
+       "tool_events": 1,
+       "summary": ""
+      }
+     },
+     "attempts": [
+      {
+       "backend": "sa_core",
+       "ok": true,
+       "note": "fast tool operation",
+       "ms": 1226
+      }
+     ],
+     "evidence": [
+      {
+       "title": "tool:read_file",
+       "url": "tool://read_file",
+       "claim": "{\"ok\": true, \"output\": \"# ACCEPTANCE\\r\\nline-two\\r\\n\", \"path\": \"README.md\", \"truncated\": false}",
+       "date": ""
+      }
+     ],
+     "tools": 1,
+     "changed": [],
+     "tokens": 0,
+     "plan": {},
+     "meta": {
+      "engine": "sa_core",
+      "capability_class": "tools",
+      "permission": "danger-full-access",
+      "native_control": "fast_tool",
+      "native_status": "done",
+      "layer_map": {
+       "tools": {
+        "0": [
+         "list_files",
+         "find_files",
+         "read_file",
+         "search_text",
+         "system_info",
+         "process_list"
+        ],
+        "1": [
+         "read_file",
+         "search_text",
+         "find_files",
+         "web_search",
+         "fetch_url",
+         "list_files"
+        ],
+        "both": [
+         "read_file",
+         "search_text",
+         "web_search",
+         "fetch_url",
+         "run_python",
+         "external_api"
+        ],
+        "all": [
+         "write_file",
+         "edit_file",
+         "run_shell",
+         "run_python",
+         "make_dir",
+         "copy_file",
+         "move_file",
+         "external_api"
+        ]
+       },
+       "backends": {
+        "0": [
+         "local"
+        ],
+        "1": [
+         "remote",
+         "dsh"
+        ],
+        "both": [
+         "remote",
+         "kernel_engine"
+        ],
+        "all": [
+         "kernel_engine",
+         "remote"
+        ]
+       }
+      },
+      "capability_jumps": [
+       {
+        "layer": "1",
+        "capability": "tool",
+        "ok": true
+       }
+      ]
+     },
+     "output": "# ACCEPTANCE",
+     "events": [],
+     "ms": 1226,
+     "fallback_from": ""
+    },
+    "elapsed_s": 1.2,
+    "error": ""
+   }
+  }
+ ],
+ "reports": [
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-2e95a6acea0e",
+    "title": "项目读取验收 01",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "answer:# ACCEPTANCE"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-154522-76c397",
+     "label": "goal:项目读取验收 01",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpr1jnjzw6\\dgtf_memory\\autonomy\\checkpoints\\20261118-154522-76c397.patch",
+     "ts": "2026-11-18T15:45:22"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 9,
+    "active": 0,
+    "done": 1,
+    "blocked": 0,
+    "failed": 0,
+    "total": 10,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpr1jnjzw6\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T15:45:24"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  },
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-1d486c8058d6",
+    "title": "项目读取验收 02",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "answer:# ACCEPTANCE"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-154524-53d882",
+     "label": "goal:项目读取验收 02",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpr1jnjzw6\\dgtf_memory\\autonomy\\checkpoints\\20261118-154524-53d882.patch",
+     "ts": "2026-11-18T15:45:25"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 8,
+    "active": 0,
+    "done": 2,
+    "blocked": 0,
+    "failed": 0,
+    "total": 10,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpr1jnjzw6\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T15:45:27"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  },
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-be9f676d9dcb",
+    "title": "项目读取验收 03",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "answer:# ACCEPTANCE"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-154527-b79d1a",
+     "label": "goal:项目读取验收 03",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpr1jnjzw6\\dgtf_memory\\autonomy\\checkpoints\\20261118-154527-b79d1a.patch",
+     "ts": "2026-11-18T15:45:27"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 7,
+    "active": 0,
+    "done": 3,
+    "blocked": 0,
+    "failed": 0,
+    "total": 10,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpr1jnjzw6\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T15:45:29"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  },
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-92e636f5a7ee",
+    "title": "项目读取验收 04",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "answer:# ACCEPTANCE"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-154529-9b3614",
+     "label": "goal:项目读取验收 04",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpr1jnjzw6\\dgtf_memory\\autonomy\\checkpoints\\20261118-154529-9b3614.patch",
+     "ts": "2026-11-18T15:45:29"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 6,
+    "active": 0,
+    "done": 4,
+    "blocked": 0,
+    "failed": 0,
+    "total": 10,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpr1jnjzw6\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T15:45:31"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  },
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-4efa23ac69ea",
+    "title": "项目读取验收 05",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "answer:# ACCEPTANCE"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-154532-ac8e08",
+     "label": "goal:项目读取验收 05",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpr1jnjzw6\\dgtf_memory\\autonomy\\checkpoints\\20261118-154532-ac8e08.patch",
+     "ts": "2026-11-18T15:45:32"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 5,
+    "active": 0,
+    "done": 5,
+    "blocked": 0,
+    "failed": 0,
+    "total": 10,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpr1jnjzw6\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T15:45:35"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  },
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-d21ad30791a3",
+    "title": "项目读取验收 06",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "answer:# ACCEPTANCE"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-154535-c75c51",
+     "label": "goal:项目读取验收 06",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpr1jnjzw6\\dgtf_memory\\autonomy\\checkpoints\\20261118-154535-c75c51.patch",
+     "ts": "2026-11-18T15:45:35"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 4,
+    "active": 0,
+    "done": 6,
+    "blocked": 0,
+    "failed": 0,
+    "total": 10,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpr1jnjzw6\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T15:45:37"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  },
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-cac9bf5ea392",
+    "title": "项目读取验收 07",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "answer:# ACCEPTANCE"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-154538-9ddf36",
+     "label": "goal:项目读取验收 07",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpr1jnjzw6\\dgtf_memory\\autonomy\\checkpoints\\20261118-154538-9ddf36.patch",
+     "ts": "2026-11-18T15:45:38"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 3,
+    "active": 0,
+    "done": 7,
+    "blocked": 0,
+    "failed": 0,
+    "total": 10,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpr1jnjzw6\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T15:45:42"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  },
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-d3c522bcba85",
+    "title": "项目读取验收 08",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "answer:# ACCEPTANCE"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-154543-b60a13",
+     "label": "goal:项目读取验收 08",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpr1jnjzw6\\dgtf_memory\\autonomy\\checkpoints\\20261118-154543-b60a13.patch",
+     "ts": "2026-11-18T15:45:43"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 2,
+    "active": 0,
+    "done": 8,
+    "blocked": 0,
+    "failed": 0,
+    "total": 10,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpr1jnjzw6\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T15:45:45"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  },
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-24d3b54eef1c",
+    "title": "项目读取验收 09",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "answer:# 验收报告"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-154546-f64835",
+     "label": "goal:项目读取验收 09",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpr1jnjzw6\\dgtf_memory\\autonomy\\checkpoints\\20261118-154546-f64835.patch",
+     "ts": "2026-11-18T15:45:46"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 1,
+    "active": 0,
+    "done": 9,
+    "blocked": 0,
+    "failed": 0,
+    "total": 10,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpr1jnjzw6\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T15:45:48"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  },
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-970159f6ef11",
+    "title": "项目读取验收 10",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "answer:# ACCEPTANCE"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-154549-5c4c9c",
+     "label": "goal:项目读取验收 10",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpr1jnjzw6\\dgtf_memory\\autonomy\\checkpoints\\20261118-154549-5c4c9c.patch",
+     "ts": "2026-11-18T15:45:49"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 0,
+    "active": 0,
+    "done": 10,
+    "blocked": 0,
+    "failed": 0,
+    "total": 10,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpr1jnjzw6\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T15:45:50"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  }
+ ]
+}

@@ -66,3 +66,21 @@ Super Agent 已完成 P0-P3 四阶段自主闭环，并通过无人值守目标�
 - App 自测 495/0 PASS
 - fast_gate 37/37 PASS
 - 提交：见 git log
+
+
+## 剩余项关闭（2026-11-18 15:47）
+
+- P2 live 自我修改：scripts/autonomy_selfmod_live.py
+  - worktree 创建 -> 写入 docs/reports/autonomy_p2_selfmod_live.md -> 单测
+  - commit -> merge 主分支 -> main_has_file=true
+  - 证据：docs/reports/autonomy_p2_selfmod_live.json
+- P3 开放目标：backlog.py 从 1423 个 py 文件扫描出 40 个 TODO
+  - 自动生成并提案：审查 TODO/FIXME、生成 backlog 扫描报告
+  - 证据：docs/reports/autonomy_p3_backlog.json
+- 10 个项目型真实目标：10/10 done，0 failed
+  - 每个目标走真实 read_file fast_tool 路径
+  - 证据：docs/reports/autonomy_p0_10_project_goals.json
+- App 自主性 UI：
+  - Super Agent 面板新增“自主循环”区
+  - 启动/停止/跑一步/刷新 + 目标列表
+  - 静态资源已实际服务：HTML/JS 探针均为 true

@@ -18572,3 +18572,74 @@ function _saHistSearchRemote(q, showTest) {
     }
   }, 300);
 }
+
+
+
+/* ── 自主循环控制面 ─────────────────────────────── */
+(function () {
+  const $sec = () => document.getElementById('sa-autonomy-sec');
+  const $state = () => document.getElementById('sa-autonomy-state');
+  const $goals = () => document.getElementById('sa-autonomy-goals');
+  async function refreshAutonomyPanel() {
+    if (!$sec()) return;
+    try {
+      const d = await api('/api/autonomy/status');
+      const g = await api('/api/autonomy/goals');
+      const st = d.running ? '运行中' : (d.state || 'idle');
+      const c = d.goals || {};
+      if ($state()) {
+        $state().textContent = '状态：' + st + ' · 待办 ' + (c.pending || 0)
+          + ' · 完成 ' + (c.done || 0) + ' · 失败 ' + (c.failed || 0);
+      }
+      const rows = (g.goals || []).slice().sort(function (a, b) {
+        const rank = { active: 0, pending: 1, done: 2, failed: 3 };
+        return (rank[a.status] || 9) - (rank[b.status] || 9);
+      }).slice(0, 8).map(function (x) {
+        return '[' + x.status + '] ' + (x.title || x.id || '');
+      });
+      if ($goals()) {
+        $goals().textContent = rows.length ? rows.join('
+')
+          : '暂无目标；点「启动自主」或调用 API 添加。';
+      }
+    } catch (e) {
+      if ($state()) $state().textContent = '状态：读取失败';
+      if ($goals()) $goals().textContent = String(e.message || e).slice(0, 160);
+    }
+  }
+  async function autonomyPost(action, extra) {
+    const body = Object.assign({ action: action }, extra || {});
+    try {
+      await api('/api/autonomy/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      await refreshAutonomyPanel();
+    } catch (e) {
+      if ($goals()) $goals().textContent = '操作失败：' + String(e.message || e).slice(0, 160);
+    }
+  }
+  function wire() {
+    const start = document.getElementById('sa-autonomy-start');
+    const stop = document.getElementById('sa-autonomy-stop');
+    const once = document.getElementById('sa-autonomy-once');
+    const refresh = document.getElementById('sa-autonomy-refresh');
+    if (start) start.addEventListener('click', function () {
+      autonomyPost('start', { steps: 20, interval: 15, review: true, self_modify: false });
+    });
+    if (stop) stop.addEventListener('click', function () { autonomyPost('stop'); });
+    if (once) once.addEventListener('click', function () { autonomyPost('run_once'); });
+    if (refresh) refresh.addEventListener('click', refreshAutonomyPanel);
+    refreshAutonomyPanel();
+    setInterval(function () {
+      const va = document.querySelector('#view-agent.active');
+      if (va) refreshAutonomyPanel();
+    }, 5000);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', wire);
+  } else {
+    wire();
+  }
+})();

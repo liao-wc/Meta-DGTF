@@ -14,7 +14,7 @@ def run_sa_action(root=".", action: dict = None, ctx: dict = None) -> dict:
     c.setdefault("permission", "danger-full-access")
     c.setdefault("autonomy", "full")
     c.setdefault("allow_web", True)
-    c.setdefault("fast_tool", False)
+    c.setdefault("fast_tool", bool(a.get("fast_tool")))
     c.setdefault("max_tool_steps", int(a.get("max_tool_steps") or 8))
     c.setdefault("max_tokens", 160000)
     c.setdefault("max_calls", 32)

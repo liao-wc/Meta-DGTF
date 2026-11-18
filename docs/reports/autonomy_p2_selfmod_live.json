@@ -1,0 +1,23 @@
+{
+ "worktree": {
+  "ok": true,
+  "id": "20261118-154326-334f12",
+  "path": "D:\\Meta-DGTF-道生三阶模型\\.autonomy_worktrees\\20261118-154326-334f12",
+  "branch": "autonomy/20261118-154326-334f12",
+  "label": "p2-live-selfmod",
+  "base_head": "e8fa42c76c609fbc340f46fa1db035eea9ab2a0e"
+ },
+ "tests": {
+  "ok": true,
+  "output": "\n----------------------------------------------------------------------\nRan 1 test in 2.548s\n\nOK\n"
+ },
+ "commit": {
+  "ok": true,
+  "output": "[autonomy/20261118-154326-334f12 69c391d9] autonomy: P2 live self-modify evidence\n 1 file changed, 5 insertions(+)\n create mode 100644 docs/reports/autonomy_p2_selfmod_live.md\n\n"
+ },
+ "merged": {
+  "ok": true,
+  "output": "Merge made by the 'ort' strategy.\n docs/reports/autonomy_p2_selfmod_live.md | 5 +++++\n 1 file changed, 5 insertions(+)\n create mode 100644 docs/reports/autonomy_p2_selfmod_live.md\n\n"
+ },
+ "main_has_file": true
+}

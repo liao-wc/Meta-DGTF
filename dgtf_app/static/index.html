@@ -651,6 +651,16 @@
             <span class="muted">加载编排契约…</span>
           </div>
         </section>
+        <section class="sa-sec" id="sa-autonomy-sec">
+          <div class="sa-sec-h">自主循环 <span class="muted" id="sa-autonomy-state">状态：读取中…</span></div>
+          <div class="sa-inline">
+            <button id="sa-autonomy-start" class="ghost" data-tip="启动自主目标循环（review 门禁开启）">启动自主</button>
+            <button id="sa-autonomy-stop" class="ghost">停止</button>
+            <button id="sa-autonomy-once" class="ghost">跑一步</button>
+            <button id="sa-autonomy-refresh" class="ghost">刷新</button>
+          </div>
+          <div id="sa-autonomy-goals" class="muted" style="padding:8px 10px;background:var(--s1);border:1px solid var(--hair);border-radius:10px;white-space:pre-wrap;line-height:1.6;font-size:11px;max-height:180px;overflow:auto">自主目标：载入中…</div>
+        </section>
         <section class="sa-sec">
           <div class="sa-sec-h">Super Agent 概览</div>
           <div id="dgtf-agent-overview" class="muted" style="padding:10px 12px;background:var(--s1);border:1px solid var(--hair);border-radius:10px;white-space:pre-wrap;line-height:1.7">Super Agent 概览：载入中…</div>

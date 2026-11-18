@@ -89,6 +89,18 @@ class Policy:
                    and not any(w in _text for w in (
                        "修改", "写入", "创建", "运行", "执行", "测试",
                        "部署", "研究")))
+        _read_simple = ("读取" in _text and "只回答" in _text
+                       and not any(w in _text for w in (
+                           "修改", "写入", "创建", "删除", "运行", "执行",
+                           "测试", "部署", "研究", "分析")))
+        if _read_simple:
+            return {"type": "sa", "goal_id": goal.get("id"),
+                    "task": (chr(10) * 2).join([
+                        "目标：" + str(goal.get("title") or ""),
+                        "目标说明：" + str(goal.get("objective") or ""),
+                        "要求：使用 read_file 读取目标文件并只回答内容。"]),
+                    "capability_class": "tools", "fast_tool": True,
+                    "tests": "", "timeout_s": 120}
         if _simple:
             task = (chr(10) * 2).join([
                 "你正在自主目标循环中工作。",

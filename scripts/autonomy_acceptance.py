@@ -24,15 +24,22 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--goals", type=int, default=10)
     ap.add_argument("--tests", default="")
+    ap.add_argument("--mode", default="answer",
+                    choices=("answer", "project"))
     a = ap.parse_args()
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
         (root / "README.md").write_text("# ACCEPTANCE\nline-two\n", encoding="utf-8")
         store = GoalStore(root)
         for i in range(max(1, int(a.goals))):
-            store.add("回答验收 %02d" % (i + 1),
-                      "回答：1+1 等于几？只回答数字（第 %d 个目标）" % (i + 1),
-                      priority=1, source="acceptance")
+            if a.mode == "project":
+                store.add("项目读取验收 %02d" % (i + 1),
+                          "读取 README.md 第一行，只回答内容（第 %d 个目标）"
+                          % (i + 1), priority=1, source="acceptance")
+            else:
+                store.add("回答验收 %02d" % (i + 1),
+                          "回答：1+1 等于几？只回答数字（第 %d 个目标）"
+                          % (i + 1), priority=1, source="acceptance")
         loop = AutonomyLoop(root, tests=a.tests, interval=0.0)
         reports = loop.run(steps=max(1, int(a.goals)), interval=0.0)
         store.reload()
@@ -43,7 +50,9 @@ def main() -> int:
                "failed": sum(1 for g in goals if g.get("status") == "failed"),
                "memory": loop.memory.stats(), "goals": goals,
                "reports": reports}
-        path = ROOT / "docs" / "reports" / "autonomy_p0_10_goals.json"
+        _name = ("autonomy_p0_10_project_goals.json" if a.mode == "project"
+                 else "autonomy_p0_10_goals.json")
+        path = ROOT / "docs" / "reports" / _name
         path.write_text(json.dumps(out, ensure_ascii=False, indent=1),
                         encoding="utf-8")
         print(json.dumps({"requested": a.goals, "done": done,

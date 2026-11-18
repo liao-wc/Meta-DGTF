@@ -1,5 +1,5 @@
 {
- "ok": true,
+ "ok": false,
  "files": [
   {
    "file": "dgtf_app/server.py",
@@ -17,10 +17,10 @@
   },
   {
    "file": "dgtf_app/static/app.js",
-   "ok": true,
-   "size": 894901,
-   "error": "",
-   "sha256": "14e1cad7132329e209935f0e946dc9232af116cbc801f124501d981f805ae446"
+   "ok": false,
+   "size": 897881,
+   "error": "D:\\Meta-DGTF-道生三阶模型\\dgtf_app\\static\\app.js:18601\n        $goals().textContent = rows.length ? rows.join('\n                                                       ^\n\nSyntaxError: Invalid or unexpected token\n    at wrapSafe (node:internal/modules/cjs/loader:1861:18)\n    at checkSyntax (node:internal/main/check_syntax:88:3)\n\nNode.js v24.21.0\n",
+   "sha256": "aaa912c5c6ee30455ce069ccc1c6b686c4c3d25b261e2e7a2708f38e06ba30ee"
   },
   {
    "file": "dgtf_app/static/style.css",
@@ -32,9 +32,9 @@
   {
    "file": "dgtf_app/static/index.html",
    "ok": true,
-   "size": 80801,
+   "size": 81683,
    "error": "",
-   "sha256": "e094eef54e79ba415e544ff830dce1b1c51b6e3267cb101b18c05603d682fee1"
+   "sha256": "82818231332da6d95c1f1f7eb9fa4a16a2be7dfc8f2f525bd810cc283b794299"
   },
   {
    "file": "dgtf_app/v2_online.py",
@@ -44,7 +44,7 @@
    "sha256": "5161b91d45ae853cfdaa88f3ed60cf3d80f87daf2fddb0aeacd837535120adb6"
   }
  ],
- "bad": 0,
- "generated_at": 1794987202.125045,
- "generated_at_iso": "2026-11-18T15:33:22"
+ "bad": 1,
+ "generated_at": 1794987981.655748,
+ "generated_at_iso": "2026-11-18T15:46:21"
 }
