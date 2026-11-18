@@ -38,6 +38,13 @@ class TestFullAutonomy(unittest.TestCase):
         chat = oracle.decide({"task": "你好", "ctx": {"autonomy": "full"},
                               "root": ".", "permission": "workspace-write"}, reg())
         self.assertEqual(chat["engine"], "backend_chain")
+        date = oracle.decide({"task": "今天日期是多少", "ctx": {"autonomy": "full"},
+                              "root": ".", "permission": "workspace-write"}, reg())
+        self.assertEqual(date["engine"], "agent_loop")
+        deep = oracle.decide({"task": "请做深度研究并给出完整报告",
+                              "ctx": {"autonomy": "full"}, "root": ".",
+                              "permission": "workspace-write"}, reg())
+        self.assertEqual(deep["engine"], "dgtf_native")
 
     def test_mission_config(self):
         root = Path(tempfile.mkdtemp())

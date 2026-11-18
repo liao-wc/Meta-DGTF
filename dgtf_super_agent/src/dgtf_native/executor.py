@@ -220,6 +220,8 @@ class LLMLayerExecutor:
                     ensure_ascii=False)[:6000]
                 + "\n\n外部证据（只作参考，须引用 URL/日期；无证据不得编造）：\n"
                 + __import__("json").dumps(list(context.get("evidence") or [])[:8], ensure_ascii=False)[:8000]
+                + (chr(10) * 2) + "当前本地时间（真实系统时钟，涉及今天/日期/现在必须使用）："
+                + __import__("dgtf_super_agent.src.clock", fromlist=["now_line"]).now_line()
                 + "\n\n本层契约：\n目标：" + contract.objective
                 + "\n必须输出：" + ", ".join(contract.outputs)
                 + "\n禁止输出：" + ", ".join(contract.forbidden)

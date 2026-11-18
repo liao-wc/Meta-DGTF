@@ -118,9 +118,19 @@ def decide(request: dict, registry, feedback=None) -> dict:
     elif prefer in ("kernel", "kernel_engine") or bool(ctx.get("use_kernel_engine")):
         engine = "kernel_engine"
         why.append("显式要求移植内核：kernel_engine")
-    elif _full and not ctx.get("dry_run") and not images and (want_tools or write_intent):
-        engine = "agent_loop"
-        why.append("full_autonomy：动作/工具任务交给 agent_loop，模型自选工具")
+    elif _full and not ctx.get("dry_run") and not images:
+        _greet = (len(task.strip()) <= 12 and any(
+            w in low for w in ("你好", "您好", "hi", "hello", "嗨", "在吗",
+                               "谢谢", "再见", "早", "晚上好")))
+        if _greet:
+            engine = "backend_chain"
+            why.append("full_autonomy：纯寒暄仍走快路径")
+        elif any(w in low for w in _DEEP_WORDS) and not (want_tools or write_intent):
+            engine = "dgtf_native"
+            why.append("full_autonomy：深度研究走 DGTF 原生执行面")
+        else:
+            engine = "agent_loop"
+            why.append("full_autonomy：实质任务走 DGTF 工具执行面，模型自选工具")
     elif _native_policy in ("takeover", "on", "true", "auto", "canary") and _native_eligible:
         engine = "dgtf_native"
         why.append("native_policy=%s：只读/研究任务走 DGTF native" % _native_policy)
