@@ -34,6 +34,8 @@ SAMPLES = [
      "audit_negative"),
     ("real_app_tool_readonly", "docs/reports/app_tool_readonly_r34.json",
      "native_live"),
+    ("real_orchestration_auto",
+     "docs/reports/app_orchestration_auto_canary_r40.json", "native_live"),
     ("real_layering_r4", "docs/reports/native_live_r4.json", "native_live"),
     ("known_failure_audit_blocked",
      "docs/reports/app_native_takeover_audit_fail_r16.json", "known_negative"),

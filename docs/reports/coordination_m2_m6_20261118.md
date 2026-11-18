@@ -56,19 +56,19 @@
 orchestration=shadow：记录计划、不改变线上执行。
 auto 需要显式开启，已通过离线双节点验证；下一步是真实只读任务 canary。
 
-## 真实 canary 尝试
+## 真实 canary 结果
 
-- App HTTP orchestration=auto 触发两节点计划；
-- n1 native 运行 42.9s 后 budget_insufficient，n2 被跳过；
-- 已加失败降级：coordinator 在无可用答案时自动走 fallback_engine，
-  并补了 fallback 单测；native 编排节点预算也提升到 60k tokens/12 calls/240s/¥1；
-- 但 App 异步队列在重启后出现 run 长期 queued，真实 HTTP canary 未拿到干净成功样本；
-- 因此不能宣称真实服务 auto 已灰度完成。
-
+- App HTTP orchestration=auto 同步执行成功：
+  - n1 dgtf_native 研究 39.6s
+  - n2 backend_chain 综合 202.7s
+  - audit pass、published true、answer 1178 chars
+  - 总耗时 242.9s
+- 证据：docs/reports/app_orchestration_auto_canary_r40.json
+- 说明：功能已闭环，但 backend 综合节点在真实网络下过慢；auto 仍不默认开启。
 ## 仍差
 
 - 真实服务 auto canary 未完成（App worker/队列需排查）；
-- auto 尚未默认开启；
+- auto 尚未默认开启；多节点延迟（242.9s）需优化；
 - 写/执行多节点未真实压测；
 - App 只有一行摘要，节点图/时间线未做；
 - 能力反馈样本少，暂不主导路由。

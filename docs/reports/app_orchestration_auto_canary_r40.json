@@ -1,0 +1,30 @@
+{
+ "ok": true,
+ "rid": "sa-7ae139896b",
+ "engine": "orchestration",
+ "mode": "auto",
+ "orchestration": {
+  "nodes": [
+   {
+    "id": "n1",
+    "engine": "dgtf_native",
+    "ok": true,
+    "ms": 39649
+   },
+   {
+    "id": "n2",
+    "engine": "backend_chain",
+    "ok": true,
+    "ms": 202747
+   }
+  ],
+  "failed": [],
+  "skipped": [],
+  "elapsed_ms": 242399
+ },
+ "audit": "pass",
+ "published": true,
+ "answer_chars": 1178,
+ "elapsed_s": 242.9,
+ "note": "真实 App HTTP orchestration=auto：native 研究 + backend 综合，审计 pass，已发布；backend 综合节点耗时 202.7s，auto 尚未默认。"
+}

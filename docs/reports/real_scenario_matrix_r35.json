@@ -159,6 +159,19 @@
    "quality_score": null
   },
   {
+   "name": "real_orchestration_auto",
+   "kind": "native_live",
+   "path": "docs/reports/app_orchestration_auto_canary_r40.json",
+   "ok": true,
+   "engine": "orchestration",
+   "status": null,
+   "audit": "pass",
+   "published": true,
+   "elapsed_s": 242.9,
+   "answer_chars": 1178,
+   "quality_score": null
+  },
+  {
    "name": "real_layering_r4",
    "kind": "native_live",
    "path": "docs/reports/native_live_r4.json",
@@ -182,8 +195,8 @@
    "answer_chars": 801
   }
  ],
- "real_passed": 15,
- "real_total": 15,
+ "real_passed": 16,
+ "real_total": 16,
  "offline_matrix": {
   "passed": 13,
   "total": 13
