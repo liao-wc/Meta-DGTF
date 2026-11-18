@@ -96,5 +96,31 @@ class TestArchitecturePolicy(unittest.TestCase):
                          [a.get("action") for a in g2.get("actions") or []])
 
 
+class TestDSHGuardPatrol(unittest.TestCase):
+    def test_stalled_dsh_patrol_is_detected(self):
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td) / "dgtf_memory"
+            d.mkdir(parents=True)
+            (d / "dsh_guard.json").write_text(json.dumps({
+                "enabled": True, "interval": 600,
+                "last_tick": 1, "last_error": "",
+            }), encoding="utf-8")
+            s = collect(td, check_app=False)
+        guard = s.get("dsh_guard") or {}
+        self.assertTrue(guard.get("stalled"))
+        kinds = {a.get("kind") for a in s.get("anomalies") or []}
+        self.assertIn("dsh_guard_stalled", kinds)
+
+    def test_dsh_guard_failure_creates_goal(self):
+        with tempfile.TemporaryDirectory() as td:
+            store = GoalStore(td)
+            rows = Policy(td).propose(store, {
+                "anomalies": [{"kind": "dsh_guard_stalled",
+                               "detail": "stalled"}],
+            })
+        self.assertTrue(rows)
+        self.assertIn("DSH", rows[0]["title"])
+
+
 if __name__ == "__main__":
     unittest.main()

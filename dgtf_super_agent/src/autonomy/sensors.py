@@ -24,6 +24,56 @@ def _git(root: Path, *args) -> str:
 
 
 
+
+
+def _dsh_guard_health(p: Path) -> dict:
+    """DSH 自己的守护巡检（[DSH守护自动巡检]）状态。
+
+    DSH 既是被守护的执行端，也是巡检执行者；外层 autonomy 需要知道它
+    是否 enabled、线程/派发是否停滞、上一轮回执是否失败。
+    """
+    import time as _t
+    rec = {}
+    receipt = {}
+    try:
+        rec = json.loads((p / "dgtf_memory" / "dsh_guard.json").read_text(
+            encoding="utf-8", errors="replace"))
+    except Exception:
+        rec = {}
+    try:
+        receipt = json.loads((p / "dgtf_memory" / "guard_receipt.json").read_text(
+            encoding="utf-8", errors="replace"))
+    except Exception:
+        receipt = {}
+    now = _t.time()
+    enabled = bool(rec.get("enabled"))
+    try:
+        interval = max(60, int(rec.get("interval") or 600))
+    except Exception:
+        interval = 600
+    last_tick = float(rec.get("last_tick") or 0)
+    age = (now - last_tick) if last_tick else None
+    pending = str(rec.get("pending_dispatch") or "")
+    last_error = str(rec.get("last_error") or "")
+    stalled = bool(enabled and age is not None
+                   and age > max(2 * interval, 900))
+    return {"enabled": enabled, "interval": interval,
+            "last_tick": last_tick, "age_s": (round(age, 1) if age is not None else None),
+            "last_dispatch_at": float(rec.get("last_dispatch_at") or 0),
+            "next_due_at": rec.get("next_due_at"),
+            "checks": int(rec.get("checks") or 0),
+            "last_result": str(rec.get("last_result") or "")[:300],
+            "last_error": last_error[:300],
+            "pending_dispatch": pending,
+            "completion_status": str(rec.get("completion_status")
+                                     or receipt.get("status") or ""),
+            "completion_report": str(rec.get("completion_report")
+                                     or receipt.get("report") or "")[:300],
+            "receipt_agent": str(receipt.get("agent") or ""),
+            "stalled": stalled,
+            "ok": bool(enabled and not stalled and not last_error)}
+
+
 def _dsh_health(p: Path) -> dict:
     """App 内的 DSH 健康快照；DSH 是默认大脑的可选执行端，必须被守护。"""
     try:
@@ -158,6 +208,21 @@ def collect(root=".", check_app: bool = True) -> dict:
         out["architecture"] = {"ok": None,
                                "error": "%s: %s" % (type(exc).__name__,
                                                     str(exc)[:160])}
+    try:
+        out["dsh_guard"] = _dsh_guard_health(p)
+        if out["dsh_guard"].get("stalled"):
+            out["anomalies"].append({
+                "kind": "dsh_guard_stalled", "severity": "high",
+                "detail": "DSH 守护巡检停滞 %ss" % out["dsh_guard"].get("age_s")})
+        if out["dsh_guard"].get("last_error"):
+            out["anomalies"].append({
+                "kind": "dsh_guard_failed", "severity": "high",
+                "detail": out["dsh_guard"]["last_error"][:200]})
+        if out["dsh_guard"].get("enabled"):
+            out["dsh_guard"]["status"] = "patrol"
+    except Exception as exc:
+        out["dsh_guard"] = {"ok": None, "error": "%s: %s" % (
+            type(exc).__name__, str(exc)[:160])}
     if check_app:
         try:
             tok = ""
@@ -205,6 +270,7 @@ def collect(root=".", check_app: bool = True) -> dict:
         out["app"] = {"ok": None}
     if check_app and (out.get("app") or {}).get("ok") is not False:
         out["dsh"] = _dsh_health(p)
+        out["dsh"]["guard"] = out.get("dsh_guard") or {}
         if not out["dsh"].get("ok"):
             out["anomalies"].append({
                 "kind": "dsh_down", "severity": "high",

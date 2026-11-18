@@ -56,6 +56,10 @@ class Policy:
             ideas.append(("恢复 DSH 执行端",
                           "检查 DeepSeek Harness 进程与 /api/dsh/health，"
                           "恢复后验证 DSH 可选后端可用。", 2))
+        if "dsh_guard_stalled" in kinds or "dsh_guard_failed" in kinds:
+            ideas.append(("恢复 DSH 守护巡检",
+                          "检查 dgtf_memory/dsh_guard.json 与 guard_receipt.json，"
+                          "恢复 DSH 守护线程/派发并验证巡检回执。", 2))
         if "arch_run_failed" in kinds or "arch_audit_failed" in kinds:
             ideas.append(("修复 11 层运行/审计失败",
                           "读取 dgtf_memory/super_agent_runs 最新 run.json，"

@@ -57,6 +57,7 @@ def status() -> dict:
                         "app": sen.get("app") or {},
                         "architecture": sen.get("architecture") or {},
                         "dsh": sen.get("dsh") or {},
+                        "dsh_guard": sen.get("dsh_guard") or {},
                         "guard": json.loads((ROOT / "dgtf_memory"
                                              / "autonomy" / "guard.json")
                                             .read_text(encoding="utf-8")

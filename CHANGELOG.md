@@ -1,3 +1,8 @@
+【App 2.15.9（2026-11-18，DSH PATROL GUARD · DSH 守护巡检纳入感知）】· 引擎 V2.4.1
+【感知】sensors.dsh_guard 读取 dsh_guard.json/guard_receipt.json，监控巡检是否停滞/失败；policy 生成恢复目标。
+【区分】DSH guard 是巡检执行者；SA 外围 guard 是监督者（看 DSH 健康 + 巡检停滞 + App/11 层）。
+【状态】/api/autonomy/status 暴露 dsh_guard。
+【验证】SA 全量 339/339 PASS（skipped=1）；fast_gate 37/0；App 2.15.9。
 【App 2.15.8（2026-11-18，AUTONOMY STATUS · 状态接口返回真实 App/DSH 健康）】· 引擎 V2.4.1
 【修复】/api/autonomy/status 的 sensors 改 check_app=True，返回真实 App/DSH/architecture/guard，而不是 app_down/dsh=null。
 【验证】SA 全量 337/337 PASS（skipped=1）；fast_gate 37/0；App 2.15.8。

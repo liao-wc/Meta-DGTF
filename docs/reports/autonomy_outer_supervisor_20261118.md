@@ -82,3 +82,28 @@ SA 的可选后端/工具执行端 DSH 不是外部黑盒，而是外围自主�
 验证：
 - DSH 健康时 sensors.dsh.ok=true，state=ok。
 - test_autonomy_supervisor 覆盖 restart_dsh 与冷却。
+
+
+## 追加：DSH 自己的守护巡检也纳入感知
+
+DSH 不只是被守护的执行端，它自己还有“DSH守护自动巡检”：
+- App 的 dsh_guard_loop 每隔 interval（默认 12h）向 DSH 派发巡检任务；
+- 巡检覆盖 fast_gate/file_integrity/app_version/secret_scan 等；
+- 回执写 dgtf_memory/guard_receipt.json，报告写 docs/reports/patrol_*.md。
+
+外层 autonomy sensors 新增 dsh_guard：
+- enabled / interval / last_tick / age_s / next_due_at / checks
+- last_result / last_error / pending_dispatch
+- completion_status / completion_report
+- stalled / ok
+
+异常：
+- dsh_guard_stalled：enabled 但 last_tick 超过 max(2*interval,900s)
+- dsh_guard_failed：last_error 非空
+
+policy 新增“恢复 DSH 守护巡检”目标。
+
+职责区分：
+- DSH guard = 巡检执行者（派发 DSH 巡检任务）
+- SA 外围 guard = 监督者（看 DSH 健康 + DSH 巡检是否停滞；
+  App/11 层/DSH 出问题才重启或立修复目标）
