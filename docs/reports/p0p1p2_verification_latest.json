@@ -1,13 +1,13 @@
 {
  "schema": "meta_dgtf.sa.p0p1p2_verification.v1",
- "pass": 9,
+ "pass": 12,
  "fail": 0,
  "failed": [],
  "cases": [
   {
    "name": "app_selftest",
    "ok": true,
-   "detail": "{'schema': 'dgtf.app_selftest.v1', 'ts': 1795022492.5544045, 'iso': '2026-11-19T01:21:32', 'base': 'http://127.0.0.1:8799', 'port': 8799, 'ok': True, 'pass': 506, 'fail': 0, 'status': 'pass', 'reason': '', 'rc': 0, 'startup_msg': 'V2 自动策略：冻结（自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准）', 'startup_msg_ok'"
+   "detail": "{'schema': 'dgtf.app_selftest.v1', 'ts': 1795027310.893152, 'iso': '2026-11-19T02:41:50', 'base': 'http://127.0.0.1:8799', 'port': 8799, 'ok': True, 'pass': 506, 'fail': 0, 'status': 'pass', 'reason': '', 'rc': 0, 'startup_msg': 'V2 自动策略：冻结（自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准）', 'startup_msg_ok':"
   },
   {
    "name": "acceptance",
@@ -46,6 +46,21 @@
   },
   {
    "name": "eml_gc_dry_run",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "cache_report",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "app_control_nav",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "app_control_command",
    "ok": true,
    "detail": ""
   }

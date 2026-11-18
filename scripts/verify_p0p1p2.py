@@ -23,6 +23,8 @@ def main() -> int:
     from dgtf_super_agent.src.dgtf_arch.feedback_memory import (
         FeedbackMemory)
     from dgtf_super_agent.src.dgtf_arch.context_policy import stable_prefix
+    from dgtf_super_agent.src.dgtf_arch.cache_policy import cache_report
+    from dgtf_super_agent.src.dgtf_arch.app_control import control as app_control
     from dgtf_super_agent.src.dgtf_arch.eml_maintenance import gc_memory
     from dgtf_super_agent.src.integrations.external_channels import notify
     from scripts.complex_live import TASKS
@@ -49,6 +51,14 @@ def main() -> int:
     # EML GC dry-run 只读
     cases.append(check("eml_gc_dry_run", bool(gc_memory(
         ROOT / "dgtf_memory" / "native" / "memory.jsonl", dry_run=True).get("ok"))))
+    cases.append(check("cache_report", "hit_rate" in cache_report()))
+    cases.append(check("app_control_nav",
+                       (app_control("打开 Super Agent 面板", root=ROOT)
+                        .get("kind") == "app_action")))
+    cases.append(check("app_control_command",
+                       bool(app_control("执行命令: python --version",
+                                        root=ROOT, execute_command=False)
+                            .get("ok"))))
     out = {"schema": "meta_dgtf.sa.p0p1p2_verification.v1",
            "pass": sum(1 for c in cases if c["ok"]),
            "fail": len(FAILS), "failed": FAILS, "cases": cases}
