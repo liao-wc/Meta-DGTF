@@ -364,6 +364,15 @@ def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
             arch["degraded"] = True
         if engine_result.get("fallback_from"):
             arch["degraded"] = True
+        try:
+            from .coordination.feedback import record as _record_feedback
+            _profile = dict(exec_plan.get("task_profile") or {})
+            if _profile:
+                _record_feedback(_profile, str(engine_result.get("name") or ""),
+                                 engine_result, root_p,
+                                 mode=_orch_mode)
+        except Exception:
+            pass
         _orch_meta = dict((engine_result.get("meta") or {}).get("orchestration") or {})
         if _orch_meta:
             arch["orchestration"]["nodes"] = list(_orch_meta.get("nodes") or [])

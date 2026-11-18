@@ -93,6 +93,11 @@ def _score(name: str, profile: dict, ctx: dict) -> tuple:
     score += float(QUALITY.get(name, 0)) * 0.2
     score -= float(COST.get(name, 3)) * 0.1
     score *= _health(name, ctx)
+    try:
+        from .feedback import adjustment
+        score += adjustment(name, profile, ctx.get("root"))
+    except Exception:
+        pass
     return round(score, 4), why
 
 

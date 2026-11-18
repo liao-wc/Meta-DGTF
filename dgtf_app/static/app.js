@@ -16949,6 +16949,20 @@ async function loadSuperAgentArchitecture() {
             + (_nat.status ? (" · " + String(_nat.status)) : "");
           box.appendChild(_nl);
         }
+        const _orch = arch.orchestration || {};
+        if (_orch && _orch.plan && (_orch.plan.nodes || []).length) {
+          const _on = document.createElement("div");
+          _on.className = "sa-arch-meta";
+          const _pn = _orch.plan.nodes || [];
+          const _eng = _pn.map(function (n) { return String(n.engine || "-"); });
+          const _failed = (_orch.failed || []).length;
+          const _skipped = (_orch.skipped || []).length;
+          _on.textContent = "编排：" + String(_orch.mode || "shadow")
+            + " · " + _pn.length + " 节点 [" + _eng.join(" -> ") + "]"
+            + (_failed ? (" · 失败 " + _failed) : "")
+            + (_skipped ? (" · 跳过 " + _skipped) : "");
+          box.appendChild(_on);
+        }
         if ((arch.publication || {}).published) {
           const bar = document.createElement("div");
           bar.className = "sa-arch-meta";

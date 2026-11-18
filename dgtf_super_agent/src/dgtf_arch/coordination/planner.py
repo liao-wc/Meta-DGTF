@@ -44,9 +44,10 @@ def build_plan(request: dict, registry=None, decision: dict = None,
     nodes = [_node("n1", engine, profile["intent"], task,
                    side_effect=profile["side_effect"])]
     # 预留多节点：写/执行任务先研究再执行，依赖顺序明确。
+    _mode = str(c.get("orchestration") or "shadow")
     if (profile["side_effect"] in ("write", "execute")
             and profile.get("evidence_need")
-            and str(c.get("orchestration") or "shadow") in ("auto", "shadow")):
+            and _mode in ("auto", "shadow")):
         nodes = [
             _node("n1", "agent_loop", "read_tools",
                   "只读研究并收集证据，不要写入或执行；任务：" + task,
@@ -54,6 +55,18 @@ def build_plan(request: dict, registry=None, decision: dict = None,
             _node("n2", engine if engine in ("agent_loop", "backend_chain")
                    else "agent_loop", "execute", task,
                   depends_on=["n1"], side_effect=profile["side_effect"]),
+        ]
+    elif (profile["side_effect"] == "none"
+          and profile["intent"] in ("research", "decision")
+          and profile["complexity"] >= 3
+          and _mode in ("auto", "shadow")):
+        # 研究/决策：先由最合适的研究引擎产出结论，再由对话引擎做
+        # 交付级综合。多节点 shadow 只记录，auto 才执行。
+        nodes = [
+            _node("n1", engine, profile["intent"], task),
+            _node("n2", "backend_chain", "synthesis",
+                  "基于前序研究结果，给出最终交付答案；不得新增未经验证的事实。",
+                  depends_on=["n1"]),
         ]
     return {
         "schema": ORCH_SCHEMA,
@@ -64,5 +77,8 @@ def build_plan(request: dict, registry=None, decision: dict = None,
                   for n in nodes for dep in n["depends_on"]],
         "max_parallel": max(1, min(3, int(c.get("orchestration_max_parallel") or 3))),
         "max_nodes": max(1, int(c.get("orchestration_max_nodes") or 6)),
+        "fallback_engine": ("agent_loop"
+                            if profile["side_effect"] in ("write", "execute")
+                            else "backend_chain"),
         "shadow": str(c.get("orchestration") or "shadow") == "shadow",
     }

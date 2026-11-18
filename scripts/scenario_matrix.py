@@ -23,6 +23,11 @@ from dgtf_super_agent.src.dgtf_native import run_native  # noqa: E402
 from dgtf_super_agent.src.dgtf_native.executor import (  # noqa: E402
     LLMLayerExecutor, ReferenceExecutor)
 from dgtf_super_agent.src.dgtf_native import executor as native_executor  # noqa: E402
+from dgtf_super_agent.src.dgtf_arch.coordination import (  # noqa: E402
+    build_plan, build_profile, select_engine)
+from dgtf_super_agent.src.dgtf_arch.coordination.coordinator import run_plan  # noqa: E402
+from dgtf_super_agent.src.dgtf_native.tool_broker import (  # noqa: E402
+    collect as tool_collect, read_file as tool_read)
 
 
 class SlowRef(ReferenceExecutor):
@@ -74,7 +79,7 @@ def main() -> int:
         out = dgtf_arch.run("查看项目 README 和目录结构",
                             ctx={"run_id": "sc-shadow", "native_policy": "shadow",
                                  "permission": "read-only", "full_power": False,
-                                 "backend": "backend"},
+                                 "native_tools": True, "backend": "backend"},
                             registry=reg(), root=root)
         arch = out.get("arch") or {}
         dec = arch.get("decision") or {}
@@ -200,6 +205,72 @@ def main() -> int:
             and sched.get("control_plane") == "scheduler_v2",
             "status=%s plane=%s" % (sched.get("status"),
                                     sched.get("control_plane")))
+
+        prof = build_profile("请深度研究并给出证据，同时分析两个方案")
+        add("task_profile", prof["intent"] == "decision"
+            and prof["side_effect"] == "none" and prof["complexity"] >= 3,
+            "intent=%s side=%s cx=%s" % (prof["intent"],
+                                         prof["side_effect"],
+                                         prof["complexity"]))
+        add("capability_ranking",
+            select_engine(prof)["engine"] == "dgtf_native",
+            "engine=%s" % select_engine(prof)["engine"])
+        plan = build_plan({"task": "请深度研究并给出证据，同时分析两个方案"},
+                          None, ctx={"orchestration": "auto"})
+        add("planner_dag", len(plan["nodes"]) == 2
+            and plan["nodes"][1]["depends_on"] == ["n1"],
+            "nodes=%s" % [(n["id"], n["engine"]) for n in plan["nodes"]])
+
+        def fake_node(node, ctx, emit):
+            if node["id"] == "bad":
+                return {"ok": False, "answer": "", "name": "bad",
+                        "lanes": {}, "attempts": [], "tokens": 0, "ms": 1}
+            return {"ok": True, "answer": "ok-" + node["id"],
+                    "name": node["id"], "lanes": {}, "attempts": [],
+                    "tokens": 0, "ms": 1}
+        dbad = run_plan({"nodes": [{"id": "bad", "depends_on": []},
+                                  {"id": "child", "depends_on": ["bad"]}]},
+                        fake_node)
+        add("coordinator_failure_skip",
+            dbad["ok"] is False
+            and "child" in (dbad.get("meta") or {}).get("orchestration", {}).get("skipped", []),
+            "skipped=%s" % (dbad.get("meta") or {}).get("orchestration", {}).get("skipped"))
+
+        sh = dgtf_arch.run("请深度研究并给出证据，同时分析两个方案",
+                           ctx={"run_id": "sc-orch-shadow", "orchestration": "shadow",
+                                "native_policy": "auto", "permission": "read-only",
+                                "native_executor": ReferenceExecutor(),
+                                "native_cache": False, "full_power": False},
+                           registry=reg(), root=root)
+        sa = sh.get("arch") or {}
+        add("orchestration_shadow_plan",
+            len((((sa.get("orchestration") or {}).get("plan") or {}).get("nodes") or [])) == 2
+            and (sa.get("engine") or {}).get("name") == "dgtf_native",
+            "plan_n=%s engine=%s" % (
+                len((((sa.get("orchestration") or {}).get("plan") or {}).get("nodes") or [])),
+                (sa.get("engine") or {}).get("name")))
+
+        au = dgtf_arch.run("请深度研究并给出证据，同时分析两个方案",
+                           ctx={"run_id": "sc-orch-auto", "orchestration": "auto",
+                                "native_policy": "takeover", "permission": "read-only",
+                                "native_executor": ReferenceExecutor(),
+                                "native_cache": False, "full_power": False},
+                           registry=reg(), root=root)
+        aa = au.get("arch") or {}
+        add("orchestration_auto_two_nodes",
+            (aa.get("engine") or {}).get("name") == "orchestration"
+            and len((aa.get("orchestration") or {}).get("nodes") or []) == 2,
+            "engine=%s nodes=%s" % ((aa.get("engine") or {}).get("name"),
+                                    len((aa.get("orchestration") or {}).get("nodes") or [])))
+
+        (root / "README.md").write_text("编排说明：Coordination Plane 动态协调。",
+                                        encoding="utf-8")
+        (root / ".env").write_text("SECRET=1", encoding="utf-8")
+        brows = tool_collect("查看 README 中的编排说明", root)
+        add("native_tool_broker",
+            bool(brows) and tool_read(root, ".env")["ok"] is False,
+            "rows=%s env_rejected=%s" % (len(brows),
+                                         tool_read(root, ".env")["ok"] is False))
     finally:
         shutil.rmtree(root, ignore_errors=True)
 
@@ -207,7 +278,7 @@ def main() -> int:
            "created": time.strftime("%Y-%m-%dT%H:%M:%S"),
            "rows": rows, "passed": sum(1 for r in rows if r["ok"]),
            "total": len(rows)}
-    p = ROOT / "docs" / "reports" / "scenario_matrix_r21.json"
+    p = ROOT / "docs" / "reports" / "scenario_matrix_r22.json"
     p.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     for r in rows:
         print(("PASS " if r["ok"] else "FAIL ") + r["name"] + ": " + r["detail"])

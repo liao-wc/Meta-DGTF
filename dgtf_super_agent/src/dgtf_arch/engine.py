@@ -404,6 +404,13 @@ class DGTFNativeEngine:
                 _evidence = list(_ev.get("rows") or [])
             except Exception:
                 _evidence = []
+        if out is None and c.get("native_tools") and not _evidence:
+            try:
+                from ..dgtf_native.tool_broker import collect as _tool_collect
+                _evidence = _tool_collect(task, _root_native,
+                                          max_items=int(c.get("native_tools_n") or 3))
+            except Exception:
+                _evidence = []
         if out is None:
             # App 的全局预算常小于 native 五层所需 token；native 使用独立
             # 最小预算，避免跑到一半 budget_insufficient 后回退 backend_chain。

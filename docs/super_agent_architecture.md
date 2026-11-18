@@ -295,3 +295,5 @@ App 重启后：`python scripts/test_sa_arch_e2e.py`（dry_run，零 API 成本�
 - orchestration=shadow 默认只记录计划，不改变执行；auto 多节点才走 coordinator。
 - arch.task_profile / arch.orchestration 可审计；App 透传 orchestration 参数。
 - 写出/执行硬约束：只有 agent_loop 可执行副作用；纯对话仍 backend_chain。
+- M2-M6：多节点 auto（研究→综合）、native 只读 ToolBroker、App 编排摘要、20 类场景、EML 数值反馈。
+- 默认仍 shadow；auto 需显式开启，写/执行仍 agent_loop。

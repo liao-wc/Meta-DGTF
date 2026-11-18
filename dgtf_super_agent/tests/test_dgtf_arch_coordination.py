@@ -10,6 +10,10 @@ from dgtf_super_agent.src.dgtf_arch.coordination import (build_profile,
                                                          build_plan,
                                                          select_engine)
 from dgtf_super_agent.src.dgtf_arch.coordination.coordinator import run_plan
+from dgtf_super_agent.src.dgtf_native.executor import ReferenceExecutor
+from dgtf_super_agent.src.dgtf_native.tool_broker import collect as tool_collect
+from dgtf_super_agent.src.dgtf_native.tool_broker import read_file as tool_read
+from dgtf_super_agent.src.dgtf_arch.coordination import feedback
 
 
 class FakeBackend(bd.BackendPort):
@@ -59,6 +63,12 @@ class TestCoordination(unittest.TestCase):
                            reg(), ctx={"orchestration": "shadow"})
         self.assertGreaterEqual(len(multi["nodes"]), 2)
         self.assertEqual(multi["nodes"][1]["depends_on"], ["n1"])
+        deep = build_plan({"task": "请深度研究并给出证据，同时分析两个方案"},
+                          reg(), ctx={"orchestration": "auto"})
+        self.assertEqual(len(deep["nodes"]), 2)
+        self.assertEqual(deep["nodes"][0]["engine"], "dgtf_native")
+        self.assertEqual(deep["nodes"][1]["engine"], "backend_chain")
+        self.assertEqual(deep["nodes"][1]["depends_on"], ["n1"])
 
     def test_coordinator_parallel_and_dependency(self):
         active = [0]
@@ -101,6 +111,74 @@ class TestCoordination(unittest.TestCase):
                        runner)
         self.assertFalse(out["ok"])
         self.assertIn("b", out["meta"]["orchestration"]["skipped"])
+
+    def test_pipeline_auto_runs_two_nodes(self):
+        root = Path(tempfile.mkdtemp())
+        try:
+            out = dgtf_arch.run(
+                "请深度研究并给出证据，同时分析两个方案",
+                ctx={"run_id": "orch-auto", "orchestration": "auto",
+                     "native_policy": "takeover", "permission": "read-only",
+                     "native_executor": ReferenceExecutor(),
+                     "native_cache": False, "full_power": False},
+                registry=reg(), root=root)
+            arch = out.get("arch") or {}
+            self.assertEqual(arch["orchestration"]["mode"], "auto")
+            nodes = arch["orchestration"]["nodes"]
+            self.assertEqual(len(nodes), 2)
+            self.assertTrue(all(n.get("ok") for n in nodes))
+            self.assertEqual((arch.get("engine") or {}).get("name"),
+                             "orchestration")
+            self.assertTrue(out["answer"])
+        finally:
+            import shutil
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_coordinator_fallback_answers(self):
+        def runner(node, ctx, emit):
+            if node["id"] == "fallback":
+                return {"ok": True, "answer": "降级答案", "name": "fallback",
+                        "lanes": {}, "attempts": [], "tokens": 0, "ms": 1}
+            return {"ok": False, "answer": "", "name": node["id"],
+                    "lanes": {}, "attempts": [], "tokens": 0, "ms": 1}
+
+        out = run_plan({"nodes": [{"id": "n1", "depends_on": []}],
+                        "fallback_engine": "backend_chain",
+                        "profile": {"task": "研究任务"}}, runner)
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["answer"], "降级答案")
+        self.assertIn("fallback", [n["id"] for n in out["meta"]["orchestration"]["nodes"]])
+
+    def test_native_tool_broker_readonly(self):
+        root = Path(tempfile.mkdtemp())
+        try:
+            (root / "README.md").write_text(
+                "编排说明：Coordination Plane 动态协调。\n",
+                encoding="utf-8")
+            (root / ".env").write_text("SECRET=1\n", encoding="utf-8")
+            rows = tool_collect("查看 README 中的编排说明", root)
+            self.assertTrue(rows)
+            self.assertIn("README.md", rows[0]["url"])
+            self.assertEqual(tool_read(root, ".env")["ok"], False)
+            self.assertEqual(tool_read(root, "../outside.txt")["ok"], False)
+        finally:
+            import shutil
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_feedback_numeric_priors(self):
+        root = Path(tempfile.mkdtemp())
+        try:
+            prof = {"intent": "decision"}
+            for _ in range(3):
+                feedback.record(prof, "dgtf_native",
+                                {"ok": True, "ms": 10}, root)
+            stats = feedback.priors(root)
+            self.assertEqual(stats[("decision", "dgtf_native")]["n"], 3)
+            self.assertGreater(feedback.adjustment("dgtf_native", prof, root), 0)
+            self.assertEqual(feedback.adjustment("agent_loop", prof, root), 0)
+        finally:
+            import shutil
+            shutil.rmtree(root, ignore_errors=True)
 
     def test_pipeline_shadow_records_plan(self):
         root = Path(tempfile.mkdtemp())

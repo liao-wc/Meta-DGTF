@@ -76,8 +76,20 @@ def run_plan(plan: dict, runner, ctx: dict = None, emit=None) -> dict:
                                    "node": nid, "reason": "token_budget"})
             break
         batch = ready[:max_parallel]
-        with ThreadPoolExecutor(max_workers=len(batch)) as ex:
-            futs = {ex.submit(runner, n, c, emit): n for n in batch}
+        batch_pairs = []
+        for n in batch:
+            nn = dict(n)
+            deps_out = [str((done.get(d) or {}).get("answer") or "")
+                        for d in (n.get("depends_on") or [])
+                        if (done.get(d) or {}).get("answer")]
+            if deps_out:
+                dep_text = "\n\n".join(x[:3000] for x in deps_out)
+                nn["instruction"] = (str(nn.get("instruction") or "")
+                                     + "\n\n前序节点结果：\n" + dep_text)
+            batch_pairs.append((n, nn))
+        with ThreadPoolExecutor(max_workers=len(batch_pairs)) as ex:
+            futs = {ex.submit(runner, nn, c, emit): n
+                    for n, nn in batch_pairs}
             for fut in as_completed(futs):
                 n = futs[fut]
                 nid = str(n.get("id"))
@@ -112,6 +124,32 @@ def run_plan(plan: dict, runner, ctx: dict = None, emit=None) -> dict:
             skipped.add(nid)
             events.append({"type": "orchestration_skip",
                            "node": nid, "reason": "dependency_failed"})
+    # 失败降级：至少给出一个可审计的交付答案，而不是空结果。
+    _fb = str(plan.get("fallback_engine") or "")
+    _fb_ok = False
+    if not failed and not skipped:
+        _fb = ""
+    if _fb and not any((done.get(nid) or {}).get("answer")
+                       for nid in ordered):
+        fb_node = {"id": "fallback", "engine": _fb,
+                   "capability": "synthesis", "depends_on": [],
+                   "side_effect": "none", "route": [],
+                   "instruction": str((plan.get("profile") or {}).get("task")
+                                      or "请基于已有信息给出最终答案")}
+        try:
+            fb_res = runner(fb_node, c, emit)
+        except Exception as exc:  # noqa: BLE001
+            fb_res = _ok_result("fallback_error", "", ok=False,
+                                stop="%s: %s" % (type(exc).__name__,
+                                                 str(exc)[:160]))
+        done["fallback"] = dict(fb_res or {})
+        ordered.append("fallback")
+        events.append({"type": "orchestration_fallback",
+                       "node": "fallback", "engine": _fb,
+                       "ok": bool((fb_res or {}).get("ok"))})
+        _fb_ok = bool((fb_res or {}).get("ok"))
+        if not _fb_ok:
+            failed.add("fallback")
     # merge in dependency/order
     answers = []
     lanes = {}
@@ -125,7 +163,7 @@ def run_plan(plan: dict, runner, ctx: dict = None, emit=None) -> dict:
         attempts.extend(list(res.get("attempts") or []))
         evidence.extend(list(res.get("evidence") or []))
     answer = answers[-1] if answers else ""
-    ok = bool(answer.strip()) and not failed
+    ok = bool(answer.strip()) and (not failed or _fb_ok)
     return _ok_result("orchestration", answer, lanes=lanes,
                       attempts=attempts, ok=ok,
                       stop="ok" if ok else "orchestration_failed",
@@ -158,6 +196,13 @@ def engine_runner(base_plan: dict, registry, ctx: dict, emit=None):
         c2 = dict(run_ctx or {})
         if str(node.get("side_effect") or "") == "read":
             c2["permission"] = "read-only"
+        if node_plan["engine"] == "dgtf_native":
+            # 编排节点是长链路：给 native 独立的更宽预算，避免半路
+            # budget_insufficient 后整条自动链没有答案。
+            c2["max_tokens"] = max(60000, int(c2.get("max_tokens") or 0))
+            c2["max_calls"] = max(12, int(c2.get("max_calls") or 0))
+            c2["max_wall_s"] = max(240.0, float(c2.get("max_wall_s") or 0))
+            c2["max_cost_cny"] = max(1.0, float(c2.get("max_cost_cny") or 0))
         return engine_mod.run_engine(node_plan, registry, c2, emit=_emit)
 
     return runner

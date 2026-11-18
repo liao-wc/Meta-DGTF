@@ -13,6 +13,8 @@ _UNCERTAIN = ("风险", "优劣", "不确定", "可能", "边界", "取舍", "�
 _DECISION = ("决策", "建议", "该不该", "是否", "选哪个", "结论")
 _CREATE = ("写一份", "生成文件", "报告", "文档", "代码", "实现", "创建")
 _MULTI = ("分别", "两个", "三个", "多份", "同时", "以及", "并且", "然后")
+_TOOL_HINTS = ("读取", "查看", "列出", "文件", "目录", "代码", "仓库", "readme",
+               "脚本", "日志", "搜索", "扫描", "grep", "打开", "定位", "工作区")
 
 
 def _contains(text: str, words) -> bool:
@@ -25,8 +27,9 @@ def build_profile(task: str, ctx: dict = None, request: dict = None) -> dict:
     from ... import backend_dispatch as bd
     text = str(task or req.get("task") or "")
     low = text.lower()
-    tools = bd.needs_tools(text, c)
     write = bd.write_intent(text, c)
+    tools = bool(write or (bd.needs_tools(text, c)
+                           and any(w in low for w in _TOOL_HINTS)))
     images = bool(c.get("images") or req.get("images"))
     deep = _contains(low, _DEEP)
     evidence = deep or _contains(low, _EVIDENCE) or tools
