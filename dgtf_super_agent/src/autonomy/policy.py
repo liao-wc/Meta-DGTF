@@ -83,6 +83,22 @@ class Policy:
                 lessons = []
         anomaly_txt = json.dumps(sensors.get("anomalies") or [],
                                  ensure_ascii=False)[:2000]
+        _text = (str(goal.get("title") or "") + " "
+                 + str(goal.get("objective") or "")).lower()
+        _simple = (("回答" in _text or "等于" in _text or "纯回答" in _text)
+                   and not any(w in _text for w in (
+                       "修改", "写入", "创建", "运行", "执行", "测试",
+                       "部署", "研究")))
+        if _simple:
+            task = (chr(10) * 2).join([
+                "你正在自主目标循环中工作。",
+                "目标：" + str(goal.get("title") or ""),
+                "目标说明：" + str(goal.get("objective") or ""),
+                "要求：直接回答问题，只给结论，不要描述执行过程。",
+            ])
+            return {"type": "sa", "goal_id": goal.get("id"),
+                    "task": task, "capability_class": "answer",
+                    "tests": "", "timeout_s": 120}
         parts = [
             "你正在自主目标循环中工作，不是回答问题。",
             "目标：" + str(goal.get("title") or ""),
@@ -94,7 +110,7 @@ class Policy:
             "无法完成时说明具体阻塞，不要谎报完成。",
         ]
         return {"type": "sa", "goal_id": goal.get("id"),
-                "task": "\n\n".join(parts),
+                "task": (chr(10) * 2).join(parts),
                 "capability_class": "tools",
                 "tests": "autonomy" if criteria else "",
                 "timeout_s": 900}

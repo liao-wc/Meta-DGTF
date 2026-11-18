@@ -1,0 +1,1236 @@
+{
+ "schema": "meta_dgtf.autonomy.p0_acceptance.v1",
+ "requested": 10,
+ "done": 10,
+ "failed": 0,
+ "memory": {
+  "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmps5uxb_0n\\dgtf_memory\\autonomy\\memory.jsonl",
+  "total": 10,
+  "done": 10,
+  "failed": 0
+ },
+ "goals": [
+  {
+   "id": "g-08ef597faa0b",
+   "title": "回答验收 01",
+   "objective": "回答：1+1 等于几？只回答数字（第 1 个目标）",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T15:30:55",
+   "updated_at": "2026-11-18T15:30:56",
+   "started_at": "2026-11-18T15:30:55",
+   "finished_at": "2026-11-18T15:30:56",
+   "evidence": [
+    "answer:2"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "answer": "2",
+    "engine": "sa_core",
+    "meta": {
+     "engine": "sa_core",
+     "capability_class": "answer",
+     "native_control": "fast_answer",
+     "native_status": "done"
+    },
+    "result": {
+     "schema": "meta_dgtf.super_agent.engine.v1",
+     "name": "sa_core",
+     "ok": true,
+     "answer": "2",
+     "backend": "sa_core",
+     "stop_reason": "ok",
+     "lanes": {
+      "1": {
+       "lane": "1",
+       "title": "回答",
+       "status": "done",
+       "output": "2",
+       "tool_events": 0,
+       "summary": ""
+      }
+     },
+     "attempts": [
+      {
+       "backend": "sa_core",
+       "ok": true,
+       "note": "fast answer operation",
+       "ms": 1062
+      }
+     ],
+     "evidence": [],
+     "tools": 0,
+     "changed": [],
+     "tokens": 0,
+     "plan": {},
+     "meta": {
+      "engine": "sa_core",
+      "capability_class": "answer",
+      "native_control": "fast_answer",
+      "native_status": "done"
+     },
+     "output": "2",
+     "events": [],
+     "ms": 1062,
+     "fallback_from": ""
+    },
+    "elapsed_s": 1.1,
+    "error": ""
+   }
+  },
+  {
+   "id": "g-d4f761db135a",
+   "title": "回答验收 02",
+   "objective": "回答：1+1 等于几？只回答数字（第 2 个目标）",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T15:30:55",
+   "updated_at": "2026-11-18T15:30:58",
+   "started_at": "2026-11-18T15:30:57",
+   "finished_at": "2026-11-18T15:30:58",
+   "evidence": [
+    "answer:2"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "answer": "2",
+    "engine": "sa_core",
+    "meta": {
+     "engine": "sa_core",
+     "capability_class": "answer",
+     "native_control": "fast_answer",
+     "native_status": "done"
+    },
+    "result": {
+     "schema": "meta_dgtf.super_agent.engine.v1",
+     "name": "sa_core",
+     "ok": true,
+     "answer": "2",
+     "backend": "sa_core",
+     "stop_reason": "ok",
+     "lanes": {
+      "1": {
+       "lane": "1",
+       "title": "回答",
+       "status": "done",
+       "output": "2",
+       "tool_events": 0,
+       "summary": ""
+      }
+     },
+     "attempts": [
+      {
+       "backend": "sa_core",
+       "ok": true,
+       "note": "fast answer operation",
+       "ms": 670
+      }
+     ],
+     "evidence": [],
+     "tools": 0,
+     "changed": [],
+     "tokens": 0,
+     "plan": {},
+     "meta": {
+      "engine": "sa_core",
+      "capability_class": "answer",
+      "native_control": "fast_answer",
+      "native_status": "done"
+     },
+     "output": "2",
+     "events": [],
+     "ms": 670,
+     "fallback_from": ""
+    },
+    "elapsed_s": 0.7,
+    "error": ""
+   }
+  },
+  {
+   "id": "g-f72159452e8d",
+   "title": "回答验收 03",
+   "objective": "回答：1+1 等于几？只回答数字（第 3 个目标）",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T15:30:55",
+   "updated_at": "2026-11-18T15:30:59",
+   "started_at": "2026-11-18T15:30:58",
+   "finished_at": "2026-11-18T15:30:59",
+   "evidence": [
+    "answer:2"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "answer": "2",
+    "engine": "sa_core",
+    "meta": {
+     "engine": "sa_core",
+     "capability_class": "answer",
+     "native_control": "fast_answer",
+     "native_status": "done"
+    },
+    "result": {
+     "schema": "meta_dgtf.super_agent.engine.v1",
+     "name": "sa_core",
+     "ok": true,
+     "answer": "2",
+     "backend": "sa_core",
+     "stop_reason": "ok",
+     "lanes": {
+      "1": {
+       "lane": "1",
+       "title": "回答",
+       "status": "done",
+       "output": "2",
+       "tool_events": 0,
+       "summary": ""
+      }
+     },
+     "attempts": [
+      {
+       "backend": "sa_core",
+       "ok": true,
+       "note": "fast answer operation",
+       "ms": 597
+      }
+     ],
+     "evidence": [],
+     "tools": 0,
+     "changed": [],
+     "tokens": 0,
+     "plan": {},
+     "meta": {
+      "engine": "sa_core",
+      "capability_class": "answer",
+      "native_control": "fast_answer",
+      "native_status": "done"
+     },
+     "output": "2",
+     "events": [],
+     "ms": 597,
+     "fallback_from": ""
+    },
+    "elapsed_s": 0.6,
+    "error": ""
+   }
+  },
+  {
+   "id": "g-0989fabd551d",
+   "title": "回答验收 04",
+   "objective": "回答：1+1 等于几？只回答数字（第 4 个目标）",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T15:30:55",
+   "updated_at": "2026-11-18T15:31:01",
+   "started_at": "2026-11-18T15:31:00",
+   "finished_at": "2026-11-18T15:31:01",
+   "evidence": [
+    "answer:2"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "answer": "2",
+    "engine": "sa_core",
+    "meta": {
+     "engine": "sa_core",
+     "capability_class": "answer",
+     "native_control": "fast_answer",
+     "native_status": "done"
+    },
+    "result": {
+     "schema": "meta_dgtf.super_agent.engine.v1",
+     "name": "sa_core",
+     "ok": true,
+     "answer": "2",
+     "backend": "sa_core",
+     "stop_reason": "ok",
+     "lanes": {
+      "1": {
+       "lane": "1",
+       "title": "回答",
+       "status": "done",
+       "output": "2",
+       "tool_events": 0,
+       "summary": ""
+      }
+     },
+     "attempts": [
+      {
+       "backend": "sa_core",
+       "ok": true,
+       "note": "fast answer operation",
+       "ms": 701
+      }
+     ],
+     "evidence": [],
+     "tools": 0,
+     "changed": [],
+     "tokens": 0,
+     "plan": {},
+     "meta": {
+      "engine": "sa_core",
+      "capability_class": "answer",
+      "native_control": "fast_answer",
+      "native_status": "done"
+     },
+     "output": "2",
+     "events": [],
+     "ms": 701,
+     "fallback_from": ""
+    },
+    "elapsed_s": 0.7,
+    "error": ""
+   }
+  },
+  {
+   "id": "g-26aa076cc803",
+   "title": "回答验收 05",
+   "objective": "回答：1+1 等于几？只回答数字（第 5 个目标）",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T15:30:55",
+   "updated_at": "2026-11-18T15:31:02",
+   "started_at": "2026-11-18T15:31:01",
+   "finished_at": "2026-11-18T15:31:02",
+   "evidence": [
+    "answer:2"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "answer": "2",
+    "engine": "sa_core",
+    "meta": {
+     "engine": "sa_core",
+     "capability_class": "answer",
+     "native_control": "fast_answer",
+     "native_status": "done"
+    },
+    "result": {
+     "schema": "meta_dgtf.super_agent.engine.v1",
+     "name": "sa_core",
+     "ok": true,
+     "answer": "2",
+     "backend": "sa_core",
+     "stop_reason": "ok",
+     "lanes": {
+      "1": {
+       "lane": "1",
+       "title": "回答",
+       "status": "done",
+       "output": "2",
+       "tool_events": 0,
+       "summary": ""
+      }
+     },
+     "attempts": [
+      {
+       "backend": "sa_core",
+       "ok": true,
+       "note": "fast answer operation",
+       "ms": 700
+      }
+     ],
+     "evidence": [],
+     "tools": 0,
+     "changed": [],
+     "tokens": 0,
+     "plan": {},
+     "meta": {
+      "engine": "sa_core",
+      "capability_class": "answer",
+      "native_control": "fast_answer",
+      "native_status": "done"
+     },
+     "output": "2",
+     "events": [],
+     "ms": 700,
+     "fallback_from": ""
+    },
+    "elapsed_s": 0.7,
+    "error": ""
+   }
+  },
+  {
+   "id": "g-f491bcbb1972",
+   "title": "回答验收 06",
+   "objective": "回答：1+1 等于几？只回答数字（第 6 个目标）",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T15:30:55",
+   "updated_at": "2026-11-18T15:31:04",
+   "started_at": "2026-11-18T15:31:03",
+   "finished_at": "2026-11-18T15:31:04",
+   "evidence": [
+    "answer:2"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "answer": "2",
+    "engine": "sa_core",
+    "meta": {
+     "engine": "sa_core",
+     "capability_class": "answer",
+     "native_control": "fast_answer",
+     "native_status": "done"
+    },
+    "result": {
+     "schema": "meta_dgtf.super_agent.engine.v1",
+     "name": "sa_core",
+     "ok": true,
+     "answer": "2",
+     "backend": "sa_core",
+     "stop_reason": "ok",
+     "lanes": {
+      "1": {
+       "lane": "1",
+       "title": "回答",
+       "status": "done",
+       "output": "2",
+       "tool_events": 0,
+       "summary": ""
+      }
+     },
+     "attempts": [
+      {
+       "backend": "sa_core",
+       "ok": true,
+       "note": "fast answer operation",
+       "ms": 758
+      }
+     ],
+     "evidence": [],
+     "tools": 0,
+     "changed": [],
+     "tokens": 0,
+     "plan": {},
+     "meta": {
+      "engine": "sa_core",
+      "capability_class": "answer",
+      "native_control": "fast_answer",
+      "native_status": "done"
+     },
+     "output": "2",
+     "events": [],
+     "ms": 758,
+     "fallback_from": ""
+    },
+    "elapsed_s": 0.8,
+    "error": ""
+   }
+  },
+  {
+   "id": "g-a3d1c7ae8f6b",
+   "title": "回答验收 07",
+   "objective": "回答：1+1 等于几？只回答数字（第 7 个目标）",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T15:30:55",
+   "updated_at": "2026-11-18T15:31:05",
+   "started_at": "2026-11-18T15:31:04",
+   "finished_at": "2026-11-18T15:31:05",
+   "evidence": [
+    "answer:2"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "answer": "2",
+    "engine": "sa_core",
+    "meta": {
+     "engine": "sa_core",
+     "capability_class": "answer",
+     "native_control": "fast_answer",
+     "native_status": "done"
+    },
+    "result": {
+     "schema": "meta_dgtf.super_agent.engine.v1",
+     "name": "sa_core",
+     "ok": true,
+     "answer": "2",
+     "backend": "sa_core",
+     "stop_reason": "ok",
+     "lanes": {
+      "1": {
+       "lane": "1",
+       "title": "回答",
+       "status": "done",
+       "output": "2",
+       "tool_events": 0,
+       "summary": ""
+      }
+     },
+     "attempts": [
+      {
+       "backend": "sa_core",
+       "ok": true,
+       "note": "fast answer operation",
+       "ms": 798
+      }
+     ],
+     "evidence": [],
+     "tools": 0,
+     "changed": [],
+     "tokens": 0,
+     "plan": {},
+     "meta": {
+      "engine": "sa_core",
+      "capability_class": "answer",
+      "native_control": "fast_answer",
+      "native_status": "done"
+     },
+     "output": "2",
+     "events": [],
+     "ms": 798,
+     "fallback_from": ""
+    },
+    "elapsed_s": 0.8,
+    "error": ""
+   }
+  },
+  {
+   "id": "g-294e37cf5bb9",
+   "title": "回答验收 08",
+   "objective": "回答：1+1 等于几？只回答数字（第 8 个目标）",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T15:30:55",
+   "updated_at": "2026-11-18T15:31:07",
+   "started_at": "2026-11-18T15:31:06",
+   "finished_at": "2026-11-18T15:31:07",
+   "evidence": [
+    "answer:2"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "answer": "2",
+    "engine": "sa_core",
+    "meta": {
+     "engine": "sa_core",
+     "capability_class": "answer",
+     "native_control": "fast_answer",
+     "native_status": "done"
+    },
+    "result": {
+     "schema": "meta_dgtf.super_agent.engine.v1",
+     "name": "sa_core",
+     "ok": true,
+     "answer": "2",
+     "backend": "sa_core",
+     "stop_reason": "ok",
+     "lanes": {
+      "1": {
+       "lane": "1",
+       "title": "回答",
+       "status": "done",
+       "output": "2",
+       "tool_events": 0,
+       "summary": ""
+      }
+     },
+     "attempts": [
+      {
+       "backend": "sa_core",
+       "ok": true,
+       "note": "fast answer operation",
+       "ms": 659
+      }
+     ],
+     "evidence": [],
+     "tools": 0,
+     "changed": [],
+     "tokens": 0,
+     "plan": {},
+     "meta": {
+      "engine": "sa_core",
+      "capability_class": "answer",
+      "native_control": "fast_answer",
+      "native_status": "done"
+     },
+     "output": "2",
+     "events": [],
+     "ms": 659,
+     "fallback_from": ""
+    },
+    "elapsed_s": 0.7,
+    "error": ""
+   }
+  },
+  {
+   "id": "g-1cc82bb36099",
+   "title": "回答验收 09",
+   "objective": "回答：1+1 等于几？只回答数字（第 9 个目标）",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T15:30:55",
+   "updated_at": "2026-11-18T15:31:08",
+   "started_at": "2026-11-18T15:31:07",
+   "finished_at": "2026-11-18T15:31:08",
+   "evidence": [
+    "answer:2"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "answer": "2",
+    "engine": "sa_core",
+    "meta": {
+     "engine": "sa_core",
+     "capability_class": "answer",
+     "native_control": "fast_answer",
+     "native_status": "done"
+    },
+    "result": {
+     "schema": "meta_dgtf.super_agent.engine.v1",
+     "name": "sa_core",
+     "ok": true,
+     "answer": "2",
+     "backend": "sa_core",
+     "stop_reason": "ok",
+     "lanes": {
+      "1": {
+       "lane": "1",
+       "title": "回答",
+       "status": "done",
+       "output": "2",
+       "tool_events": 0,
+       "summary": ""
+      }
+     },
+     "attempts": [
+      {
+       "backend": "sa_core",
+       "ok": true,
+       "note": "fast answer operation",
+       "ms": 766
+      }
+     ],
+     "evidence": [],
+     "tools": 0,
+     "changed": [],
+     "tokens": 0,
+     "plan": {},
+     "meta": {
+      "engine": "sa_core",
+      "capability_class": "answer",
+      "native_control": "fast_answer",
+      "native_status": "done"
+     },
+     "output": "2",
+     "events": [],
+     "ms": 766,
+     "fallback_from": ""
+    },
+    "elapsed_s": 0.8,
+    "error": ""
+   }
+  },
+  {
+   "id": "g-6bfeafeabf87",
+   "title": "回答验收 10",
+   "objective": "回答：1+1 等于几？只回答数字（第 10 个目标）",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T15:30:55",
+   "updated_at": "2026-11-18T15:31:09",
+   "started_at": "2026-11-18T15:31:08",
+   "finished_at": "2026-11-18T15:31:09",
+   "evidence": [
+    "answer:2"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "answer": "2",
+    "engine": "sa_core",
+    "meta": {
+     "engine": "sa_core",
+     "capability_class": "answer",
+     "native_control": "fast_answer",
+     "native_status": "done"
+    },
+    "result": {
+     "schema": "meta_dgtf.super_agent.engine.v1",
+     "name": "sa_core",
+     "ok": true,
+     "answer": "2",
+     "backend": "sa_core",
+     "stop_reason": "ok",
+     "lanes": {
+      "1": {
+       "lane": "1",
+       "title": "回答",
+       "status": "done",
+       "output": "2",
+       "tool_events": 0,
+       "summary": ""
+      }
+     },
+     "attempts": [
+      {
+       "backend": "sa_core",
+       "ok": true,
+       "note": "fast answer operation",
+       "ms": 683
+      }
+     ],
+     "evidence": [],
+     "tools": 0,
+     "changed": [],
+     "tokens": 0,
+     "plan": {},
+     "meta": {
+      "engine": "sa_core",
+      "capability_class": "answer",
+      "native_control": "fast_answer",
+      "native_status": "done"
+     },
+     "output": "2",
+     "events": [],
+     "ms": 683,
+     "fallback_from": ""
+    },
+    "elapsed_s": 0.7,
+    "error": ""
+   }
+  }
+ ],
+ "reports": [
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-08ef597faa0b",
+    "title": "回答验收 01",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "answer:2"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-153055-5f7f1c",
+     "label": "goal:回答验收 01",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmps5uxb_0n\\dgtf_memory\\autonomy\\checkpoints\\20261118-153055-5f7f1c.patch",
+     "ts": "2026-11-18T15:30:55"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 9,
+    "active": 0,
+    "done": 1,
+    "blocked": 0,
+    "failed": 0,
+    "total": 10,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmps5uxb_0n\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T15:30:56"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  },
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-d4f761db135a",
+    "title": "回答验收 02",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "answer:2"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-153057-7f0a39",
+     "label": "goal:回答验收 02",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmps5uxb_0n\\dgtf_memory\\autonomy\\checkpoints\\20261118-153057-7f0a39.patch",
+     "ts": "2026-11-18T15:30:57"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 8,
+    "active": 0,
+    "done": 2,
+    "blocked": 0,
+    "failed": 0,
+    "total": 10,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmps5uxb_0n\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T15:30:58"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  },
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-f72159452e8d",
+    "title": "回答验收 03",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "answer:2"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-153058-ecd469",
+     "label": "goal:回答验收 03",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmps5uxb_0n\\dgtf_memory\\autonomy\\checkpoints\\20261118-153058-ecd469.patch",
+     "ts": "2026-11-18T15:30:59"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 7,
+    "active": 0,
+    "done": 3,
+    "blocked": 0,
+    "failed": 0,
+    "total": 10,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmps5uxb_0n\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T15:30:59"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  },
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-0989fabd551d",
+    "title": "回答验收 04",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "answer:2"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-153100-0bd37f",
+     "label": "goal:回答验收 04",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmps5uxb_0n\\dgtf_memory\\autonomy\\checkpoints\\20261118-153100-0bd37f.patch",
+     "ts": "2026-11-18T15:31:00"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 6,
+    "active": 0,
+    "done": 4,
+    "blocked": 0,
+    "failed": 0,
+    "total": 10,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmps5uxb_0n\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T15:31:01"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  },
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-26aa076cc803",
+    "title": "回答验收 05",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "answer:2"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-153101-f1a0d2",
+     "label": "goal:回答验收 05",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmps5uxb_0n\\dgtf_memory\\autonomy\\checkpoints\\20261118-153101-f1a0d2.patch",
+     "ts": "2026-11-18T15:31:02"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 5,
+    "active": 0,
+    "done": 5,
+    "blocked": 0,
+    "failed": 0,
+    "total": 10,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmps5uxb_0n\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T15:31:02"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  },
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-f491bcbb1972",
+    "title": "回答验收 06",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "answer:2"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-153103-f982eb",
+     "label": "goal:回答验收 06",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmps5uxb_0n\\dgtf_memory\\autonomy\\checkpoints\\20261118-153103-f982eb.patch",
+     "ts": "2026-11-18T15:31:03"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 4,
+    "active": 0,
+    "done": 6,
+    "blocked": 0,
+    "failed": 0,
+    "total": 10,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmps5uxb_0n\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T15:31:04"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  },
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-a3d1c7ae8f6b",
+    "title": "回答验收 07",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "answer:2"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-153104-877b4a",
+     "label": "goal:回答验收 07",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmps5uxb_0n\\dgtf_memory\\autonomy\\checkpoints\\20261118-153104-877b4a.patch",
+     "ts": "2026-11-18T15:31:04"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 3,
+    "active": 0,
+    "done": 7,
+    "blocked": 0,
+    "failed": 0,
+    "total": 10,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmps5uxb_0n\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T15:31:05"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  },
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-294e37cf5bb9",
+    "title": "回答验收 08",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "answer:2"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-153106-93c123",
+     "label": "goal:回答验收 08",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmps5uxb_0n\\dgtf_memory\\autonomy\\checkpoints\\20261118-153106-93c123.patch",
+     "ts": "2026-11-18T15:31:06"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 2,
+    "active": 0,
+    "done": 8,
+    "blocked": 0,
+    "failed": 0,
+    "total": 10,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmps5uxb_0n\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T15:31:07"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  },
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-1cc82bb36099",
+    "title": "回答验收 09",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "answer:2"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-153107-ee15c0",
+     "label": "goal:回答验收 09",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmps5uxb_0n\\dgtf_memory\\autonomy\\checkpoints\\20261118-153107-ee15c0.patch",
+     "ts": "2026-11-18T15:31:07"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 1,
+    "active": 0,
+    "done": 9,
+    "blocked": 0,
+    "failed": 0,
+    "total": 10,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmps5uxb_0n\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T15:31:08"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  },
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-6bfeafeabf87",
+    "title": "回答验收 10",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "answer:2"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-153108-56ec5a",
+     "label": "goal:回答验收 10",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmps5uxb_0n\\dgtf_memory\\autonomy\\checkpoints\\20261118-153108-56ec5a.patch",
+     "ts": "2026-11-18T15:31:09"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 0,
+    "active": 0,
+    "done": 10,
+    "blocked": 0,
+    "failed": 0,
+    "total": 10,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmps5uxb_0n\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T15:31:09"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  }
+ ]
+}

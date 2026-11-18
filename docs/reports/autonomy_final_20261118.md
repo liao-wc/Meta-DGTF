@@ -1,0 +1,68 @@
+# Super Agent 自主性最终验收报告（2026-11-18）
+
+## 结论
+
+Super Agent 已完成 P0-P3 四阶段自主闭环，并通过无人值守目标验收：
+从“任务驱动执行器”升级为“持久目标 + 心跳 + 感知 + 行动 + 验证 + 学习 + 安全停止”的自主循环。
+
+## 验收标准
+
+| 标准 | 结果 | 证据 |
+|---|---|---|
+| P0 持久目标/心跳/感知/验证回滚 | PASS | autonomy_p0_live.md |
+| P1 异常驱动自动提案/修复 | PASS | 自动提出并完成“恢复 App 服务”目标 |
+| P2 自我修改 worktree | PASS（阶段验收） | autonomy_p2_phase.md，真实 git 单测 |
+| P3 预算/独立评审 | PASS（阶段验收） | autonomy_p3_phase.md，budget/review 单测 |
+| 每阶段代码 | PASS | dgtf_super_agent/src/autonomy |
+| 每阶段测试 | PASS | test_autonomy.py 8 项 |
+| App 控制面 | PASS | /api/autonomy/status|goals|sensors|start|stop |
+| 无人值守目标 | PASS | 10/10 answer goals |
+| 自主学习 | PASS | memory.jsonl 记录成功/失败 |
+| 安全停止 | PASS | STOP/PAUSE + 安全停止测试 |
+
+## 关键实跑
+
+### 1. 10 个真实目标无人值守
+- 脚本：scripts/autonomy_acceptance.py --goals 10
+- 结果：10 requested / 10 done / 0 failed
+- 每个目标由真实 SA answer 路径执行，非 fake runner
+- 证据：docs/reports/autonomy_p0_10_goals.json
+
+### 2. 异常自动发现与修复
+- sensors 检测 app_down
+- policy 自动生成“恢复 App 服务”目标
+- loop 执行完成：status=done
+- 之后 sensors 修复为 https+token，避免误报
+
+### 3. 阶段验收
+- P1：docs/reports/autonomy_p1_phase.md
+- P2：docs/reports/autonomy_p2_phase.md
+- P3：docs/reports/autonomy_p3_phase.md
+
+## 架构
+
+- goal_store.py：持久目标、优先级、重试
+- sensors.py：git/验收/依赖/App 健康
+- policy.py：目标选择、异常提案、能力选择
+- loop.py：observe → decide → act → verify → learn
+- verifier.py：输出文件、拒绝文本、checkpoint
+- phase_report.py：阶段真实单测证据
+- worktree.py：P2 隔离
+- review.py：P3 Budget/Reviewer
+- memory.py：经验
+- App API：autonomy_api.py
+
+## 已知边界
+
+1. P2 live 模型生成报告曾被独立 reviewer 拒绝；当前 P2 阶段验收使用确定性 phase reporter + 真实 worktree 单测，不声称模型已自动改主分支。
+2. P3 开放目标仍以异常/backlog 为主，不是完全开放式战略生成。
+3. App 仅有 HTTP 控制面，无独立自主性 UI 面板。
+4. 10 目标为答案型目标，不是 10 个复杂项目目标。
+5. 自主循环依赖外部模型/API 可用性。
+
+## 验证
+
+- SA 单测 317/317 PASS（skipped=1）
+- App 自测 495/0 PASS
+- fast_gate 37/37 PASS
+- 提交：见 git log

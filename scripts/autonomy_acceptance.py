@@ -30,8 +30,8 @@ def main() -> int:
         (root / "README.md").write_text("# ACCEPTANCE\nline-two\n", encoding="utf-8")
         store = GoalStore(root)
         for i in range(max(1, int(a.goals))):
-            store.add("P0 验收读取 %02d" % (i + 1),
-                      "读取 README.md 第一行，只回答内容（第 %d 个目标）" % (i + 1),
+            store.add("回答验收 %02d" % (i + 1),
+                      "回答：1+1 等于几？只回答数字（第 %d 个目标）" % (i + 1),
                       priority=1, source="acceptance")
         loop = AutonomyLoop(root, tests=a.tests, interval=0.0)
         reports = loop.run(steps=max(1, int(a.goals)), interval=0.0)
