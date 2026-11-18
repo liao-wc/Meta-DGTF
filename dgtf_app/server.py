@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.14"
+APP_VERSION = "2.15.15"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -21296,6 +21296,55 @@ class Handler(BaseHTTPRequestHandler):
                                    "guardian": _guard, "signed_n": len(_signed)})
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/sa/feedback/run":
+            try:
+                _rid_fb = str((q.get("run_id") or [""])[0] or "").strip()
+                if not _rid_fb:
+                    return self._json({"ok": False, "error": "run_id_required"}, 400)
+                if not __import__("re").match(r"^[A-Za-z0-9_.:-]{1,120}$", _rid_fb):
+                    return self._json({"ok": False, "error": "bad_run_id"}, 400)
+                _run_fb = None
+                try:
+                    _run_fb = _sa_async_load(_rid_fb)
+                except Exception:  # noqa: BLE001
+                    _run_fb = None
+                if not isinstance(_run_fb, dict):
+                    _root_fb_run = Path(__file__).resolve().parent.parent
+                    _cand_fb = (_root_fb_run / "dgtf_memory"
+                                / "super_agent_runs" / _rid_fb / "run.json")
+                    if _cand_fb.is_file():
+                        try:
+                            _run_fb = json.loads(_cand_fb.read_text(
+                                encoding="utf-8", errors="replace"))
+                        except Exception:  # noqa: BLE001
+                            _run_fb = None
+                if not isinstance(_run_fb, dict):
+                    return self._json({"ok": False, "error": "run_not_found"}, 404)
+                # 归档目录里的 run.json 可能是 architecture 本体（不是异步 run 结构），
+                # 统一包成 run 契约，前端才能同时读过程/结果/发布文件。
+                if str(_run_fb.get("schema") or "").startswith(
+                        "meta_dgtf.super_agent.architecture"):
+                    _arch_fb = _run_fb
+                    _ans_fb = str(_arch_fb.get("answer") or "")
+                    _run_fb = {
+                        "id": str(_arch_fb.get("run_id") or _rid_fb),
+                        "task": str(_arch_fb.get("task") or ""),
+                        "status": str(_arch_fb.get("status") or "done"),
+                        "created": _arch_fb.get("created_at"),
+                        "finished_at": _arch_fb.get("finished_at"),
+                        "final": _ans_fb,
+                        "answer": _ans_fb,
+                        "backend": str(_arch_fb.get("backend") or ""),
+                        "plan": _arch_fb.get("plan") or {},
+                        "attempts": _arch_fb.get("attempts") or [],
+                        "timeline": (_arch_fb.get("timeline")
+                                     or _arch_fb.get("events") or []),
+                        "arch": _arch_fb,
+                    }
+                return self._json({"ok": True,
+                                   "latest": _normalize_sa_run(_run_fb)})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/sa/feedback":
             try:
                 from dgtf_super_agent.src.dgtf_arch.feedback_memory import (
@@ -21311,14 +21360,24 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:
                     _offset = 0
                 _query = str((q.get("q") or [""])[0] or "")
+                _cat = str((q.get("category") or [""])[0] or "")
+                _inc = str((q.get("include_synthetic") or ["0"])[0]).lower() in (
+                    "1", "true", "yes", "on")
+                _signed = str((q.get("signed_only") or ["0"])[0]).lower() in (
+                    "1", "true", "yes", "on")
                 _page = _fb.list_runs(limit=_limit, offset=_offset,
-                                      query=_query)
+                                      query=_query, category=_cat,
+                                      include_synthetic=_inc,
+                                      signed_only=_signed)
                 return self._json({
                     "ok": True, "stats": _fb.stats(),
                     "items": _page.get("items") or [],
                     "total": _page.get("total") or 0,
                     "offset": _page.get("offset") or 0,
                     "limit": _page.get("limit") or _limit,
+                    "counts": _page.get("counts") or {},
+                    "include_synthetic": bool(_page.get("include_synthetic")),
+                    "signed_only": bool(_signed),
                     "human_feedback": _fb.human_count(),
                     "note": "SA 人工反馈与人类签署账本独立；反馈只进入 RL/Q 更新，不改签署结论",
                 })
@@ -22345,6 +22404,13 @@ class Handler(BaseHTTPRequestHandler):
                         _pcfg = (Path(__file__).resolve().parent.parent
                                  / "dgtf_memory" / "agent_console" / "config.json")
                         _cfg = json.loads(_pcfg.read_text(encoding="utf-8"))
+                        _d_ctx["feedback_rl_explore"] = bool(
+                            _cfg.get("feedback_rl_explore", False))
+                        try:
+                            _d_ctx["feedback_rl_c"] = float(
+                                _cfg.get("feedback_rl_c") or 0.8)
+                        except (TypeError, ValueError):
+                            _d_ctx["feedback_rl_c"] = 0.8
                         if (str(_cfg.get("permission") or "") in
                                 ("danger-full-access", "full", "unrestricted")
                                 and "autonomy" not in _payload_ur
@@ -22380,7 +22446,8 @@ class Handler(BaseHTTPRequestHandler):
                                "orchestration_max_parallel",
                                # ★ 动态最优：预算模式（frugal/balanced/premium）
                                "budget_mode", "deepseek_web_mode",
-                               "task_timeout_s", "allow_web"):
+                               "task_timeout_s", "allow_web",
+                               "feedback_rl_explore", "feedback_rl_c"):
                         if _k in _payload_ur:
                             _d_ctx[_k] = _payload_ur.get(_k)
                     # ★ 多轮上下文：默认 current 会话；payload.session_id 可隔离。
@@ -23243,7 +23310,8 @@ class Handler(BaseHTTPRequestHandler):
                     _rating, note=str(_fbd.get("note") or ""),
                     run_id=str(_fbd.get("run_id") or ""),
                     task=str(_fbd.get("task") or ""),
-                    source="signoff_page")
+                    source="sa_panel",
+                    category=str(_fbd.get("category") or ""))
                 return self._json({"ok": True, "row": _row,
                                    "stats": _fb.stats()})
             except (TypeError, ValueError) as exc:

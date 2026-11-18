@@ -47,6 +47,8 @@ DEFAULT_CONFIG = {
     "production_engine_enabled": True,
     "long_term_memory": True,
     "self_feedback": True,
+    "feedback_rl_explore": False,
+    "feedback_rl_c": 0.8,
     "answer_llm": True,
     "autonomy_enabled": True,
     "llm_base_url": "http://127.0.0.1:8773/v1",
@@ -166,6 +168,11 @@ def load_config() -> dict:
     cfg["production_engine_enabled"] = bool(cfg.get("production_engine_enabled", True))
     cfg["long_term_memory"] = bool(cfg.get("long_term_memory", True))
     cfg["self_feedback"] = bool(cfg.get("self_feedback", True))
+    cfg["feedback_rl_explore"] = bool(cfg.get("feedback_rl_explore", False))
+    try:
+        cfg["feedback_rl_c"] = max(0.0, min(3.0, float(cfg.get("feedback_rl_c") or 0.8)))
+    except (TypeError, ValueError):
+        cfg["feedback_rl_c"] = 0.8
     cfg["answer_llm"] = bool(cfg.get("answer_llm", True))
     cfg["autonomy_enabled"] = bool(cfg.get("autonomy_enabled", True))
     cfg["llm_base_url"] = str(cfg.get("llm_base_url") or "http://127.0.0.1:8773/v1")
@@ -230,6 +237,13 @@ def save_config(updates: dict) -> dict:
         cfg["answer_llm"] = bool(updates.get("answer_llm"))
     if "self_feedback" in updates:
         cfg["self_feedback"] = bool(updates.get("self_feedback"))
+    if "feedback_rl_explore" in updates:
+        cfg["feedback_rl_explore"] = bool(updates.get("feedback_rl_explore"))
+    if "feedback_rl_c" in updates:
+        try:
+            cfg["feedback_rl_c"] = max(0.0, min(3.0, float(updates.get("feedback_rl_c"))))
+        except (TypeError, ValueError):
+            pass
     if "production_engine_enabled" in updates:
         cfg["production_engine_enabled"] = bool(updates.get("production_engine_enabled"))
     if "all_on_profile" in updates:

@@ -115,6 +115,16 @@ def _run_backend_answer(task: str, c: dict, emit=None, exclude_remote: bool = Fa
         return {}
     from .. import backend_dispatch as bd
     _ctx = dict(c or {})
+    _pref = {}
+    try:
+        from .feedback_memory import FeedbackMemory as _FM
+        _exclude = ("remote",) if exclude_remote else ()
+        _pref = _FM(c.get("root") or ".").prefer_backend(
+            task, str(c.get("capability_class") or ""), exclude=_exclude)
+        if _pref.get("backend"):
+            _ctx["prefer_backend"] = str(_pref.get("backend"))
+    except Exception:
+        _pref = {}
     if exclude_remote:
         _ex = [str(x) for x in (_ctx.get("exclude_backends") or []) if str(x)]
         if "remote" not in _ex:
@@ -148,6 +158,8 @@ def _run_backend_answer(task: str, c: dict, emit=None, exclude_remote: bool = Fa
             "native_control": "optional_backend_fallback"}
     if exclude_remote:
         meta["quality_escalation"] = True
+    if _pref:
+        meta["feedback_backend"] = _pref
     return {
         "schema": contracts.ENGINE_SCHEMA, "name": "sa_core", "ok": True,
         "answer": answer, "backend": str((out or {}).get("backend") or ""),
@@ -171,7 +183,12 @@ def _run_backend_answer(task: str, c: dict, emit=None, exclude_remote: bool = Fa
 def _memory_block(task: str, c: dict) -> str:
     try:
         from .feedback_memory import FeedbackMemory
-        return FeedbackMemory(c.get("root") or ".").memory_block(task, k=3)
+        try:
+            _max = int(c.get("memory_max_chars") or 1600)
+        except (TypeError, ValueError):
+            _max = 1600
+        return FeedbackMemory(c.get("root") or ".").memory_block(
+            task, k=3, max_chars=max(200, min(8000, _max)))
     except Exception:
         return ""
 

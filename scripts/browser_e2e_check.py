@@ -93,6 +93,37 @@ def main():
         d.find_element(By.TAG_NAME, 'body').send_keys(Keys.ESCAPE)
         time.sleep(0.5)
 
+        # SA 人工反馈：SA 面板独立库 + 分类 + 选择 + 独立填写页 + 提交。
+        d.execute_script("closeSheet(); openSheet('view-agent');")
+        WebDriverWait(d, 10).until(EC.visibility_of_element_located((By.ID, 'view-agent')))
+        tab10 = d.find_element(By.CSS_SELECTOR, '[data-agent-tab="10"]')
+        d.execute_script("arguments[0].click();", tab10)
+        WebDriverWait(d, 30).until(
+            lambda x: len(x.find_elements(By.CSS_SELECTOR, '[data-safb-select]')) > 0)
+        step('sa_feedback_list', True,
+             d.find_element(By.ID, 'agent-safb-list').text[:200])
+        sel = d.find_elements(By.CSS_SELECTOR, '[data-safb-select]')
+        if not sel:
+            raise RuntimeError('SA feedback select button missing')
+        d.execute_script("arguments[0].click();", sel[0])
+        WebDriverWait(d, 15).until(EC.presence_of_element_located((By.ID, 'agent-safb-note')))
+        step('sa_feedback_form', '评级' in d.find_element(By.ID, 'agent-safb-form').text,
+             d.find_element(By.ID, 'agent-safb-form').text[:200])
+        cat = d.find_elements(By.CSS_SELECTOR, '[data-safb-cat="quality"]')
+        if cat:
+            d.execute_script("arguments[0].click();", cat[0])
+        note = d.find_element(By.ID, 'agent-safb-note')
+        note.clear()
+        note.send_keys('browser e2e SA feedback')
+        d.find_element(By.CSS_SELECTOR, '[data-safb-submit]').click()
+        WebDriverWait(d, 30).until(
+            lambda x: EC.visibility_of_element_located((By.ID, 'agent-safb-list'))(x)
+            or '失败' in x.find_element(By.ID, 'view-agent').text)
+        time.sleep(0.8)
+        step('sa_feedback_submit',
+             '失败' not in d.find_element(By.ID, 'view-agent').text,
+             d.find_element(By.ID, 'view-agent').text[:200])
+
         d.execute_script("closeSheet(); openSheet('view-external');")
         WebDriverWait(d, 10).until(EC.visibility_of_element_located((By.ID, 'view-external')))
         WebDriverWait(d, 15).until(lambda x: '规则验证' in x.find_element(By.ID, 'external-body').text)

@@ -86,6 +86,47 @@ TASKS = [
         "verify": "cfgload.py cfgsave.py validate.py tests/test_cfg_live.py",
         "compile": ["cfgload.py", "cfgsave.py", "validate.py"],
     },
+    {
+        "title": "矩阵工具拆模块并补测试",
+        "seed": {"matrix.py": """# -*- coding: utf-8 -*-
+def add(a, b):
+    return [[a[i][j] + b[i][j] for j in range(len(a[0]))]
+            for i in range(len(a))]
+"""},
+        "request": (
+            "把 matrix.py 拆成 matrix_ops/add.py 与 matrix_ops/mul.py，"
+            "原 matrix.py re-export；再写 tests/test_matrix_live.py 用 unittest 测加法和乘法。"
+            "要求：3 个文件完整内容，相对路径。"),
+        "verify": "matrix_ops/add.py matrix_ops/mul.py tests/test_matrix_live.py",
+        "compile": ["matrix.py", "matrix_ops/add.py", "matrix_ops/mul.py"],
+    },
+    {
+        "title": "CLI 参数解析拆分并补测试",
+        "seed": {"cli.py": """# -*- coding: utf-8 -*-
+import argparse
+def build():
+    return argparse.ArgumentParser()
+"""},
+        "request": (
+            "把 cli.py 拆成 cli_args.py 提供 build_parser() 与 cli_run.py 提供 run(argv)；"
+            "cli.py 作为入口 re-export；再写 tests/test_cli_live.py 测解析与 run。"
+            "要求：3 个文件完整内容，相对路径。"),
+        "verify": "cli_args.py cli_run.py tests/test_cli_live.py",
+        "compile": ["cli.py", "cli_args.py", "cli_run.py"],
+    },
+    {
+        "title": "JSON 校验器拆分并补测试",
+        "seed": {"jv.py": """# -*- coding: utf-8 -*-
+def validate(obj):
+    return isinstance(obj, dict)
+"""},
+        "request": (
+            "把 jv.py 拆成 jv_schema.py 提供 schema()、jv_check.py 提供 check(obj)；"
+            "jv.py re-export；再写 tests/test_jv_live.py 测 schema 与 check。"
+            "要求：3 个文件完整内容，相对路径。"),
+        "verify": "jv_schema.py jv_check.py tests/test_jv_live.py",
+        "compile": ["jv.py", "jv_schema.py", "jv_check.py"],
+    },
 ]
 
 # 解析 LLM 文本里的代码块：```python\npath: xxx.py\n<content>\n```

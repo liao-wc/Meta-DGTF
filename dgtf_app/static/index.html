@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.14">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.14">
-<link rel="stylesheet" href="/static/style.css?v=2.15.14">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.15">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.15">
+<link rel="stylesheet" href="/static/style.css?v=2.15.15">
 </head>
 <body class="stage-empty">
 <div id="star-sparkle" aria-hidden="true"></div>
@@ -435,6 +435,8 @@
         <div class="agent-sec">
           <div class="agent-sec-h">SA 人工反馈库 <span class="chip" id="agent-safb-n">0</span><span class="muted lib-stamp" id="agent-safb-stamp">未刷新</span>
             <input id="agent-safb-q" class="pill agent-tool" placeholder="筛选 run_id / 任务 / 分类">
+            <label class="muted agent-tool" style="display:inline-flex;align-items:center;gap:4px"><input id="agent-safb-synthetic" type="checkbox">含合成</label>
+            <label class="muted agent-tool" style="display:inline-flex;align-items:center;gap:4px"><input id="agent-safb-signed-only" type="checkbox">只看已签署</label>
             <button id="agent-safb-refresh" class="ghost agent-tool">刷新</button>
           </div>
           <div id="agent-safb-cats" class="sa-fb-cats"></div>
@@ -763,6 +765,7 @@
             <label class="sa-check"><input type="checkbox" id="dgtf-agent-production-engine" checked> 生产引擎整跑（仅显式深任务）</label>
             <label class="sa-check"><input type="checkbox" id="dgtf-agent-long-term-memory" checked> 长期跨会话记忆</label>
             <label class="sa-check"><input type="checkbox" id="dgtf-agent-self-feedback" checked> 自反馈学习</label>
+        <label class="sa-check"><input type="checkbox" id="dgtf-agent-feedback-rl-explore"> RL 探索（UCB）</label>
             <label class="sa-check"><input type="checkbox" id="dgtf-agent-answer-llm" checked> 通用问答使用本地模型</label>
             <label class="sa-check"><input type="checkbox" id="dgtf-agent-autonomy" checked> 自主调度（自动选择执行器）</label>
             <label class="sa-field"><span>层内检索</span>
@@ -1102,6 +1105,6 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.15.14"></script>
+<script src="/static/app.js?v=2.15.15"></script>
 </body>
 </html>

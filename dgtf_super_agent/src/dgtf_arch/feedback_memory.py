@@ -2,6 +2,7 @@
 """SA self-feedback reinforcement learning + memory layer."""
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -10,6 +11,10 @@ import threading
 import time
 from pathlib import Path
 
+FEEDBACK_CATEGORIES = (
+    "quality", "tool", "speed", "ui", "bug", "other",
+)
+CATEGORY_PREFIX_RE = None
 SCHEMA = "meta_dgtf.sa.feedback_memory.v1"
 ALPHA = 0.22
 MAX_EPISODES = 1200
@@ -37,6 +42,26 @@ def _sim(a: str, b: str) -> float:
     return len(x & y) / float(len(x | y))
 
 
+def _hash_vec(text: str, dims: int = 256) -> list:
+    """确定性稀疏哈希向量；无外部 embedding 时的向量召回回退。"""
+    vec = [0.0] * int(dims)
+    s = str(text or "").lower()
+    toks = list(_tok(s))
+    chars = [c for c in s if 0x4e00 <= ord(c) <= 0x9fff]
+    toks += ["".join(chars[i:i + 3]) for i in range(max(0, len(chars) - 2))]
+    for t in toks:
+        h = int(hashlib.sha1(t.encode("utf-8")).hexdigest()[:8], 16)
+        vec[h % dims] += 1.0
+    norm = math.sqrt(sum(x * x for x in vec))
+    return [x / norm for x in vec] if norm else vec
+
+
+def _cos(a: list, b: list) -> float:
+    if not a or not b:
+        return 0.0
+    return sum(x * y for x, y in zip(a, b))
+
+
 def _task_class(task: str, cap: str = "") -> str:
     try:
         from .dynamic_orchestrator import task_class as _tc
@@ -51,6 +76,7 @@ class FeedbackMemory:
         self.dir = self.root / "dgtf_memory" / "sa_feedback"
         self.episodes_path = self.dir / "episodes.jsonl"
         self.q_path = self.dir / "q_table.json"
+        self.backend_q_path = self.dir / "backend_q.json"
         self.semantic_path = self.dir / "semantic.json"
         self.human_path = self.dir / "human_feedback.jsonl"
         self._lock = threading.RLock()
@@ -98,20 +124,24 @@ class FeedbackMemory:
     def recall(self, task: str, k: int = 3) -> list:
         task = str(task or "")
         scored = []
+        qv = _hash_vec(task)
         for ep in self.episodes():
             sim = _sim(task, str(ep.get("task") or ""))
-            if sim > 0:
-                scored.append((sim, ep))
+            vec = _cos(qv, _hash_vec(str(ep.get("task") or "")))
+            score = 0.6 * sim + 0.4 * vec
+            if score > 0:
+                scored.append((score, sim, vec, ep))
         scored.sort(key=lambda x: -x[0])
         out = []
-        for sim, ep in scored[:max(1, int(k or 3))]:
+        for score, sim, vec, ep in scored[:max(1, int(k or 3))]:
             out.append({"task": str(ep.get("task") or "")[:300],
                         "mode": str(ep.get("mode") or ""),
                         "backend": str(ep.get("backend") or ""),
                         "ok": bool(ep.get("ok")),
                         "quality": ep.get("quality"),
                         "ms": ep.get("ms"),
-                        "sim": round(sim, 3),
+                        "sim": round(sim, 3), "vec": round(vec, 3),
+                        "score": round(score, 3),
                         "summary": str(ep.get("summary") or "")[:500],
                         "lesson": str(ep.get("lesson") or "")[:400]})
         return out
@@ -128,6 +158,21 @@ class FeedbackMemory:
         aud = str(((arch.get("audit") or {})).get("status") or "")
         return 0.85 if aud == "pass" else (0.55 if aud == "warn" else 0.2)
 
+    def reward_hacking_risk(self, arch: dict) -> list:
+        """DSec 风格：高奖励但缺独立证据 -> 标记/降权，不采信自评。"""
+        reasons = []
+        aud = str((arch.get("audit") or {}).get("status") or "")
+        pub = bool((arch.get("publication") or {}).get("published"))
+        acc = str((arch.get("acceptance") or {}).get("status") or "")
+        ext = str((arch.get("external") or {}).get("status") or "")
+        if aud not in ("pass", "warn", "") or acc in ("fail", "blocked"):
+            reasons.append("audit_or_acceptance")
+        if not pub and aud == "pass":
+            reasons.append("published_missing")
+        if ext == "" and acc == "pass" and aud == "":
+            reasons.append("no_independent_evidence")
+        return reasons
+
     def reward(self, arch: dict) -> float:
         status = str(arch.get("status") or "")
         ok = 1.0 if status in ("pass", "warn", "degraded") else 0.0
@@ -142,9 +187,20 @@ class FeedbackMemory:
         except Exception:
             ms = 0.0
         lat = max(0.0, 1.0 - min(1.0, ms / 120000.0))
-        r = (0.40 * ok + 0.25 * quality + 0.10 * pub + 0.10 * accv
-             + 0.08 * lat + 0.07 * extv)
-        return round(max(-1.0, min(1.0, r - 0.05)), 4)
+        cost = 0.0
+        for src in (arch, (arch.get("engine") or {}),
+                    ((arch.get("engine") or {}).get("usage") or {})):
+            try:
+                cost = float(src.get("cost_cny") or cost)
+            except (TypeError, ValueError):
+                continue
+        costv = 1.0 / (1.0 + max(0.0, cost) * 10.0)
+        r = (0.38 * ok + 0.24 * quality + 0.10 * pub + 0.10 * accv
+             + 0.05 * lat + 0.05 * costv + 0.08 * extv)
+        r = max(-1.0, min(1.0, r - 0.05))
+        if r > 0.65 and self.reward_hacking_risk(arch):
+            r = min(r, 0.55)
+        return round(r, 4)
 
     def _lesson(self, arch: dict, ok: bool) -> str:
         if ok:
@@ -164,6 +220,12 @@ class FeedbackMemory:
         t = str(text or "")
         t = "".join(ch if ord(ch) >= 32 or ch in "\n\t" else " " for ch in t)
         t = t.replace(chr(13), " ").strip()
+        # 记忆不是指令：过滤常见 prompt-injection 角色/覆盖前缀。
+        t = re.sub(r"(?i)(ignore\s+(all\s+)?previous|system\s*:"
+                   r"|developer\s*:|<\|.*?\|>)", " ", t)
+        t = re.sub(r"(?i)(reveal|exfiltrate|leak)\s+(secrets?|keys?|tokens?)",
+                   " ", t)
+        t = re.sub(r"[ \t]{2,}", " ", t)
         return t[:max(1, int(limit or 1200))]
 
     def _mode(self, arch: dict) -> tuple:
@@ -199,6 +261,7 @@ class FeedbackMemory:
         quality = self._quality(a)
         r = self.reward(a)
         lesson = self._lesson(a, ok)
+        hack_reasons = self.reward_hacking_risk(a)
         ep = {"task": task[:2000], "task_class": cls, "capability": cap,
               "mode": mode,
               "backend": str((a.get("engine") or {}).get("backend") or ""),
@@ -208,6 +271,7 @@ class FeedbackMemory:
               "ms": int(a.get("ms") or (a.get("engine") or {}).get("ms") or 0),
               "summary": self._clean(str(a.get("answer") or ""), 1200),
               "lesson": lesson,
+              "reward_hacking": hack_reasons,
               "run_id": str(a.get("run_id") or "")}
         n = len(self.episodes())
         self.add_episode(ep)
@@ -216,6 +280,11 @@ class FeedbackMemory:
         except Exception:
             pass
         q = self.update_q(cls, cap, mode, r)
+        if ep.get("backend"):
+            try:
+                self.update_backend_q(cls, cap, str(ep.get("backend")), r)
+            except Exception:
+                pass
         if n % 10 == 0:
             try:
                 self.consolidate()
@@ -224,15 +293,32 @@ class FeedbackMemory:
         return {"episode": ep, "q": q, "reward": r}
 
     # ── human / external feedback ───────────────────────────────
+    def _parse_category(self, note: str, category: str = "") -> tuple:
+        note = str(note or "")
+        m = re.match(r"^【分类：([^】]+)】\s*", note)
+        old = ""
+        if m:
+            label = m.group(1).strip()
+            old = {"回答质量": "quality", "工具调用": "tool",
+                   "速度/成本": "speed", "界面体验": "ui",
+                   "问题/Bug": "bug", "其他": "other"}.get(label, "")
+            note = note[m.end():]
+        cat = str(category or old or "").strip()
+        if cat not in FEEDBACK_CATEGORIES:
+            cat = "other" if cat else ""
+        return cat, note
+
     def add_human_feedback(self, rating: float, note: str = "",
                            run_id: str = "", source: str = "human",
-                           task: str = "") -> dict:
+                           task: str = "", category: str = "") -> dict:
         """人工反馈：rating in [-1,1]，进入 Q 更新并留独立回执。"""
         try:
             rating = max(-1.0, min(1.0, float(rating)))
         except Exception:
             rating = 0.0
+        category, note = self._parse_category(note, category)
         row = {"ts": time.time(), "run_id": str(run_id or ""),
+               "category": category,
                "rating": rating, "note": self._clean(note, 800),
                "source": str(source or "human")[:80],
                "task": self._clean(task, 600)}
@@ -243,7 +329,8 @@ class FeedbackMemory:
                 old = json.loads(line)
                 if (str(old.get("run_id") or "") == str(run_id or "")
                         and float(old.get("rating") or 0) == rating
-                        and str(old.get("note") or "") == row["note"]):
+                        and str(old.get("note") or "") == row["note"]
+                        and str(old.get("category") or "") == category):
                     return old
         except Exception:
             pass
@@ -271,6 +358,7 @@ class FeedbackMemory:
             row["mode"] = str(ep.get("mode") or "")
             self.add_episode(dict(ep, human_rating=rating,
                                   human_note=row["note"],
+                                  human_category=category,
                                   reward=round(0.5 + 0.5 * rating, 4),
                                   source="human_feedback"))
             self.update_q(str(ep.get("task_class") or ""),
@@ -446,7 +534,8 @@ class FeedbackMemory:
         except Exception:
             return {}
 
-    def memory_block(self, task: str, k: int = 3) -> str:
+    def memory_block(self, task: str, k: int = 3,
+                     max_chars: int = 1600) -> str:
         """稳定前缀式记忆块：固定标题 + 相关经验摘要，供模型参考。"""
         cls = _task_class(task)
         pats = [p for p in (self.semantic().get("patterns") or [])
@@ -480,13 +569,14 @@ class FeedbackMemory:
             pass
         for r in rec:
             lines.append("- 相似任务：%s｜mode=%s backend=%s ok=%s q=%.2f｜%s"
-                         % (str(r.get("task") or "")[:90], r.get("mode"),
+                         % (self._clean(str(r.get("task") or ""), 90),
+                            r.get("mode"),
                             r.get("backend"), r.get("ok"),
                             float(r.get("quality") or 0),
                             self._clean(str(r.get("summary") or ""), 180)))
             if r.get("lesson"):
                 lines.append("  - 失败教训：" + self._clean(r.get("lesson"), 160))
-        return chr(10).join(lines)[:1600]
+        return chr(10).join(lines)[:max(200, int(max_chars or 1600))]
 
     def human_count(self) -> int:
         try:
@@ -519,6 +609,55 @@ class FeedbackMemory:
         return {"episodes": len(keep), "states": len(pruned),
                 "semantic_patterns": len(sem.get("patterns") or [])}
 
+    def backend_q_table(self) -> dict:
+        try:
+            return json.loads(self.backend_q_path.read_text(encoding="utf-8"))
+        except Exception:
+            return {}
+
+    def _save_backend_q(self, q: dict) -> None:
+        with self._lock:
+            self._ensure()
+            tmp = self.backend_q_path.with_name(self.backend_q_path.name + ".tmp")
+            tmp.write_text(json.dumps(q, ensure_ascii=False, indent=1),
+                           encoding="utf-8")
+            os.replace(str(tmp), str(self.backend_q_path))
+
+    def update_backend_q(self, task_class: str, cap: str,
+                         backend: str, reward: float) -> dict:
+        state = str(task_class) + "|" + str(cap)
+        action = "backend:" + str(backend)
+        q = self.backend_q_table()
+        rows = dict(q.get("q") or {})
+        groups = dict(q.get("groups") or {})
+        st = dict(rows.get(state) or {})
+        hit = dict(st.get(action) or {})
+        hist = [float(x) for x in (groups.get(state) or [])][-32:]
+        hist.append(float(reward))
+        groups[state] = hist
+        n = len(hist)
+        mean = sum(hist) / float(n)
+        var = sum((x - mean) ** 2 for x in hist) / float(n)
+        std = math.sqrt(max(1e-9, var))
+        adv = (float(reward) - mean) / (std + 1e-6)
+        target = 0.5 + 0.5 * math.tanh(max(-2.5, min(2.5, adv)))
+        old = float(hit.get("q") or 0.0)
+        old = old + ALPHA * (target - old)
+        hit.update({"q": round(old, 4),
+                    "visits": int(hit.get("visits") or 0) + 1,
+                    "last_reward": round(float(reward), 4),
+                    "last_adv": round(adv, 4),
+                    "group_mean": round(mean, 4),
+                    "group_std": round(std, 4),
+                    "group_n": n,
+                    "updated_at": time.time()})
+        st[action] = hit
+        rows[state] = st
+        self._save_backend_q({"schema": SCHEMA, "updated_at": time.time(),
+                              "q": rows, "groups": groups,
+                              "method": "backend_grpo"})
+        return {"state": state, "action": action, **hit}
+
     def backend_scores(self, task_class: str = "") -> list:
         """按 backend 聚合经验，供可选后端排序/回忆。"""
         cls = str(task_class or "")
@@ -536,15 +675,41 @@ class FeedbackMemory:
             row["ok"] += 1 if ep.get("ok") else 0
             row["reward"] += float(ep.get("reward") or 0)
             row["quality"] += float(ep.get("quality") or 0)
+        bq = dict((self.backend_q_table().get("q") or {}))
+        # 即使没有 episode，也把 backend Q 表里的动作并入 scores。
+        for state, acts in bq.items():
+            if cls and not str(state).startswith(cls + "|"):
+                continue
+            for action, hit in (acts or {}).items():
+                if not str(action).startswith("backend:"):
+                    continue
+                b = str(action)[len("backend:"):]
+                row = rows.setdefault(b, {"backend": b, "n": 0, "ok": 0,
+                                          "reward": 0.0, "quality": 0.0})
+                row["_q"] = float((hit or {}).get("q") or 0)
+                row["_q_visits"] = int((hit or {}).get("visits") or 0)
         out = []
         for row in rows.values():
             n = max(1, row["n"])
+            qhit = dict((bq.get(cls + "|" + str(row["backend"])) or {}))
+            # backend_scores 的 state 是 task_class，cap 未知，兼容取前缀匹配
+            if not qhit:
+                for k, acts in bq.items():
+                    if not str(k).startswith(cls + "|"):
+                        continue
+                    cand = (acts or {}).get("backend:" + str(row["backend"]))
+                    if cand:
+                        qhit = dict(cand or {})
+                        break
             out.append({"backend": row["backend"], "n": row["n"],
                         "success_rate": round(row["ok"] / n, 3),
                         "avg_reward": round(row["reward"] / n, 4),
-                        "avg_quality": round(row["quality"] / n, 4)})
-        out.sort(key=lambda x: (-x["avg_reward"], -x["success_rate"],
-                                -x["n"], x["backend"]))
+                        "avg_quality": round(row["quality"] / n, 4),
+                        "q": float(row.get("_q") or qhit.get("q") or 0),
+                        "q_visits": int(row.get("_q_visits")
+                                        or qhit.get("visits") or 0)})
+        out.sort(key=lambda x: (-x["q"], -x["avg_reward"],
+                                -x["success_rate"], -x["n"], x["backend"]))
         return out
 
     def prefer_backend(self, task: str = "", cap: str = "",
@@ -557,7 +722,37 @@ class FeedbackMemory:
         if not rows:
             rows = [x for x in self.backend_scores("")
                     if x["backend"] not in ex and int(x["n"]) >= int(min_n)]
+        if rows:
+            rows.sort(key=lambda x: (-float(x.get("q") or 0),
+                                     -float(x.get("avg_reward") or 0)))
         return rows[0] if rows else {}
+
+    def backfill_episodes(self, only_real: bool = True,
+                          dry_run: bool = True) -> dict:
+        """把历史 run.json 轻量回填为 bootstrap episode；不更新 Q。"""
+        existing = {str(x.get("run_id") or "") for x in self.episodes()}
+        made = []
+        for row in self._arch_items():
+            rid = str(row.get("run_id") or "")
+            if not rid or rid in existing:
+                continue
+            if only_real and row.get("kind") != "real":
+                continue
+            made.append({"task": row.get("task"), "task_class": row.get("task_class"),
+                         "capability": "", "mode": row.get("mode"),
+                         "backend": row.get("backend"), "engine": "",
+                         "status": "pass" if row.get("ok") else "fail",
+                         "ok": bool(row.get("ok")), "quality": row.get("quality"),
+                         "reward": row.get("reward"), "ms": row.get("ms"),
+                         "summary": row.get("summary") or "",
+                         "lesson": row.get("lesson") or "",
+                         "run_id": rid, "bootstrap": True})
+        if not dry_run:
+            for ep in made:
+                self.add_episode(ep)
+        return {"dry_run": bool(dry_run), "candidates": len(made),
+                "backfilled": 0 if dry_run else len(made),
+                "only_real": bool(only_real)}
 
     def _arch_items(self) -> list:
         """读取 super_agent_runs 的 run.json，形成完整 SA run 库。"""
@@ -582,8 +777,11 @@ class FeedbackMemory:
                 continue
             _task_txt = str(d.get("task") or "")
             _eng_name = str((d.get("engine") or {}).get("name") or "")
-            if _eng_name == "dry" or "性能基线" in _task_txt:
-                continue
+            _kind = "real"
+            if _eng_name == "dry":
+                _kind = "dry"
+            elif "性能基线" in _task_txt:
+                _kind = "perf"
             status = str(d.get("status") or "")
             ok = status in ("pass", "warn", "degraded")
             mode, cap = self._mode(d)
@@ -602,13 +800,20 @@ class FeedbackMemory:
                       or f.stat().st_mtime,
                 "summary": self._clean(str(d.get("answer") or ""), 400),
                 "lesson": self._clean(self._lesson(d, ok), 300),
-                "human_rating": None, "human_note": "",
+                "human_rating": None, "human_note": "", "human_category": "",
+                "kind": _kind,
+                "human_signed": bool((((d.get("external") or {}).get("human") or {}).get("signed"))),
+                "human_label": str((d.get("external") or {}).get("status") or "")
+                               if bool((((d.get("external") or {}).get("human") or {}).get("signed"))) else "",
+                "human_signoff_note": str((((d.get("external") or {}).get("human") or {}).get("note")) or "")[:300],
             })
         _ARCH_CACHE[key] = (now, rows)
         return list(rows)
 
     def list_runs(self, limit: int = 40, offset: int = 0,
-                  query: str = "") -> dict:
+                  query: str = "", category: str = "",
+                  include_synthetic: bool = False,
+                  signed_only: bool = False) -> dict:
         """完整 SA run 库（run.json）叠加人工反馈；按 run_id 去重取最新。"""
         q = str(query or "").strip().lower()
         rows = self._arch_items()
@@ -630,27 +835,61 @@ class FeedbackMemory:
                     "lesson": str(ep.get("lesson") or "")[:300],
                     "human_rating": ep.get("human_rating"),
                     "human_note": str(ep.get("human_note") or "")[:300],
+                    "human_category": str(ep.get("human_category") or ""),
+                    "kind": "real",
+                    "human_signed": False, "human_label": "",
+                    "human_signoff_note": "",
                 }
             if rid:
                 row = by_id[rid]
                 if ep.get("human_rating") is not None:
                     row["human_rating"] = ep.get("human_rating")
                     row["human_note"] = str(ep.get("human_note") or "")[:300]
+                    _cat, _ = self._parse_category(
+                        row["human_note"], str(ep.get("human_category") or ""))
+                    row["human_category"] = _cat
                 if ep.get("reward") is not None:
                     row["reward"] = ep.get("reward")
         rows = list(by_id.values())
+        counts = {"real": sum(1 for x in rows if x.get("kind") == "real"),
+                  "synthetic": sum(1 for x in rows if x.get("kind") != "real"),
+                  "signed": sum(1 for x in rows if x.get("human_signed")),
+                  "total": len(rows)}
+        if not include_synthetic:
+            rows = [x for x in rows if x.get("kind") == "real"]
+        if signed_only:
+            rows = [x for x in rows if x.get("human_signed")]
         if q:
             rows = [x for x in rows
                     if q in (str(x.get("task") or "") + " "
                              + str(x.get("run_id") or "") + " "
                              + str(x.get("mode") or "") + " "
                              + str(x.get("backend") or "")).lower()]
+        if category:
+            rows = [x for x in rows
+                    if str(x.get("human_category") or "") == str(category)]
         rows.sort(key=lambda x: float(x.get("ts") or 0), reverse=True)
         total = len(rows)
         start = max(0, int(offset or 0))
         end = start + max(1, min(300, int(limit or 40)))
         return {"items": rows[start:end], "total": total,
-                "offset": start, "limit": end - start}
+                "offset": start, "limit": end - start,
+                "counts": counts, "include_synthetic": bool(include_synthetic)}
+
+    def category_stats(self) -> dict:
+        counts = {k: 0 for k in FEEDBACK_CATEGORIES}
+        try:
+            for line in self.human_path.read_text(
+                    encoding="utf-8", errors="replace").splitlines():
+                row = json.loads(line)
+                cat, _ = self._parse_category(
+                    str(row.get("note") or ""), str(row.get("category") or ""))
+                if not cat:
+                    cat = "other"
+                counts[cat] = counts.get(cat, 0) + 1
+        except Exception:
+            pass
+        return counts
 
     def stats(self) -> dict:
         q = self.q_table()
@@ -661,11 +900,13 @@ class FeedbackMemory:
                     (self.semantic().get("patterns") or [])),
                 "eml_enabled": bool(self._eml()),
                 "human_feedback": self.human_count(),
-                "backends": len(self.backend_scores())}
+                "backends": len(self.backend_scores()),
+                "backend_q_states": len((self.backend_q_table().get("q") or {})),
+                "categories": self.category_stats()}
 
     def recommend(self, task: str, cap: str = "",
                   min_visits: int = MIN_VISITS,
-                  explore: bool = False) -> dict:
+                  explore: bool = False, c: float = 0.8) -> dict:
         cls = _task_class(task, cap)
         state = cls + "|" + str(cap)
         rows = dict((self.q_table().get("q") or {}).get(state) or {})
@@ -679,14 +920,14 @@ class FeedbackMemory:
             qv = float(hit.get("q") or 0)
             ucb = qv
             if explore:
-                ucb = qv + 0.8 * math.sqrt(
+                ucb = qv + float(c or 0.8) * math.sqrt(
                     math.log(max(2, total_vis + 1)) / float(visits))
             ranked.append((ucb, str(action), hit, qv))
         ranked.sort(key=lambda x: -x[0])
         if not ranked:
             return {}
         ucb, action, hit, q = ranked[0]
-        if float(q) < 0.2:
+        if float(q) < 0.2 and not explore:
             return {}
         visits = int(hit.get("visits") or 0)
         return {"state": state, "task_class": cls, "capability": cap,

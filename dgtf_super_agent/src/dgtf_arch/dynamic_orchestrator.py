@@ -221,12 +221,16 @@ class DynamicOrchestrator:
             try:
                 from .feedback_memory import FeedbackMemory
                 _cap = str(c.get("capability_class") or "")
-                _rec = FeedbackMemory(self.root).recommend(task, _cap, explore=bool(c.get("feedback_rl_explore", False)))
+                _explore = bool(c.get("feedback_rl_explore", False))
+                _rec = FeedbackMemory(self.root).recommend(
+                    task, _cap, explore=_explore,
+                    c=float(c.get("feedback_rl_c") or 0.8))
                 _act = str((_rec or {}).get("action") or "")
                 _vis = int((_rec or {}).get("visits") or 0)
                 _q = float((_rec or {}).get("q") or 0)
                 _skip = False
-                if _vis < 3 or _q < 0.2 or _act not in ("answer", "fast_tool", "native"):
+                if (_vis < 3 or (_q < 0.2 and not _explore)
+                        or _act not in ("answer", "fast_tool", "native")):
                     _skip = True
                 if cls == "action" and _act != "native":
                     _skip = True
@@ -251,6 +255,7 @@ class DynamicOrchestrator:
                                    + "；feedback_rl:" + _act
                                    + " q=%.3f visits=%d" % (_q, _vis))
                     p["feedback_rl"] = dict(_rec or {})
+                    p["feedback_rl"]["explore"] = _explore
             except Exception:
                 pass
         return p
