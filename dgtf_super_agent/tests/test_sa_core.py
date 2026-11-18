@@ -29,21 +29,19 @@ class TestSACore(unittest.TestCase):
         self.assertEqual(out["meta"]["native_control"], "layer_scheduler")
         self.assertEqual(nr.call_args.args[4], ("1", "all"))
 
-    def test_tools_class_runs_tool_operation_then_native(self):
+    def test_tools_class_uses_native_with_tool_executor(self):
         with mock.patch.object(sa_core, "_llm", return_value=FakeLLM()), \
-             mock.patch.object(sa_core, "_tool_loop",
-                               return_value=("工具答案", [{"title": "tool:read"}])), \
              mock.patch.object(sa_core, "_native_run",
-                               return_value={"status": "partial", "answer": "",
-                                             "control_plane": "layer_scheduler",
-                                             "results": {}, "error": ""}):
+                               return_value=self._native("README 第一行")) as nr:
             out = sa_core.run_core(
                 {"capability_class": "tools",
                  "request": {"task": "读取 README"}, "budget": {}},
                 {"autonomy": "full"})
         self.assertTrue(out["ok"])
-        self.assertEqual(out["answer"], "工具答案")
-        self.assertEqual(out["tools"], 1)
+        self.assertEqual(out["answer"], "README 第一行")
+        # the executor passed into native is the tool-aware wrapper
+        self.assertEqual(type(nr.call_args.args[2]).__name__,
+                         "NativeToolExecutor")
 
 
 if __name__ == "__main__":

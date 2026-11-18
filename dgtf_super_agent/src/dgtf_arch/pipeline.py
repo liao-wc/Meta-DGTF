@@ -364,15 +364,6 @@ def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
                 _dynamic_used = True
                 engine_result = run_core(exec_plan, _ctx_engine, emit=emit)
                 arch["core_engine"] = "sa_core"
-                if (not engine_result.get("ok")
-                        or not str(engine_result.get("answer") or "").strip()):
-                    try:
-                        from .autonomy_runtime import run_dynamic
-                        engine_result = run_dynamic(exec_plan, registry,
-                                                    _ctx_engine, emit=emit)
-                        arch["core_engine"] = "sa_core+dynamic_fallback"
-                    except Exception:
-                        pass
             else:
                 engine_result = engine_mod.run_engine(exec_plan, registry,
                                                       _ctx_engine, emit=emit)

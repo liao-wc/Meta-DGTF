@@ -1,0 +1,84 @@
+{
+ "今天日期是多少": {
+  "id": "sa-37ad804131",
+  "status": "done",
+  "engine": "sa_core",
+  "core_engine": "sa_core",
+  "class": "answer",
+  "audit": "pass",
+  "answer": "研究结论：2026-11-18（星期三，中国标准时间 UTC+8）\n\n辩证综合：1 的答案（2026-11-18，星期三，UTC+8）与 0 的方面在同一论证场中对撞后，核心结论未被推翻：真实系统时钟 2026-11-18 11:42:31 +0800 与 1 的引用一致，且 1 的答案已显式绑定 +0800 时区，因此 a2（时区边界）不构成对答案的废止，只构成对表述条件的限定。a6（星期一致性）经独立历法核验：2026-11-18 确为星期三，该方面由中性转为支持性校验，不再悬置。a5（时钟漂移/NTP 同步）与 a1（外部证据为空、无法交叉验证）仍为开放张力：无第二时间源，故答案的绝对准确性保留残余不确定性，但该不确定性不足以废止答案，因为契约明确要求优先使用真实系统时钟。a3（粒度）与 a7（用户意图）属于表述与语用层面的未决，不影响日期值本身。a8 与 EML 检索先验被判定为低相关，不构成证据。综合：日期答案成立且可引用，星期校验通过；时区条件与时钟同步风险作为未决张力保留，败方方面（a5、a1 的质疑）不被删除。\n\n最终决策：闭合：今天日期为 2026-11-18（星期三，中国标准时间 UTC+8），依据真实系统时钟 2026-11-18 11:42:40 +0800；前序层 q1 的答案与系统时钟一致，予以采纳，不重写前层内容。",
+  "elapsed": 21.9,
+  "native": {
+   "engine": "sa_core",
+   "capability_class": "answer",
+   "native_control": "layer_scheduler",
+   "native_status": "done",
+   "native": {
+    "status": "done",
+    "control_plane": "layer_scheduler",
+    "route": [
+     "1",
+     "all"
+    ],
+    "steps": 5,
+    "jump_count": null,
+    "budget": {
+     "max_tokens": 30000,
+     "max_calls": 10,
+     "max_rounds": 12,
+     "spent_tokens": 22557,
+     "spent_calls": 5,
+     "spent_rounds": 5,
+     "remaining": {
+      "calls": 5,
+      "tokens": 7443,
+      "rounds": 7
+     }
+    },
+    "error": ""
+   }
+  }
+ },
+ "读取 README.md 第一行，只回答内容": {
+  "id": "sa-9a20c479cb",
+  "status": "done",
+  "engine": "sa_core",
+  "core_engine": "sa_core",
+  "class": "tools",
+  "audit": "warn",
+  "answer": "研究结论：# Meta-DGTF-道生三阶模型\n\n辩证综合：1 层给出可判定候选 q1：README.md 首行内容为 '# Meta-DGTF-道生三阶模型'（citations: tool://read_file，confidence 0.99）。0 层不否认该字符串，而是将其摊开为若干未决边界：'第一行'的物理/非空/有效内容定义（a1）、'只回答内容'是否剥离 Markdown 标题符号（a2）、单次工具读取的置信度与文件时序/编码证据缺失（a3/a4/a5）、EML 先验与文件内容无关（a7）。综合立场：q1 的字符串在'物理首行原样输出'这一读法下成立且未被任何证据击败；但'只回答内容'的格式约束与'第一行'的语义边界构成真实张力，因此不能把 q1 升格为无保留的最终答案。可保留的结论是：若按物理首行原样读取，内容为 '# Meta-DGTF-道生三阶模型'；若要求剥离 Markdown 标题前缀，则内容为 'Meta-DGTF-道生三阶模型'。两者并存，取决于未决的格式与边界约定。\n\n## 补充证据\n\n- tool://read_file",
+  "elapsed": 30.7,
+  "native": {
+   "engine": "sa_core",
+   "capability_class": "tools",
+   "native_control": "layer_scheduler",
+   "native_status": "blocked",
+   "native": {
+    "status": "blocked",
+    "control_plane": "layer_scheduler",
+    "route": [
+     "0",
+     "1",
+     "both",
+     "all"
+    ],
+    "steps": 5,
+    "jump_count": null,
+    "budget": {
+     "max_tokens": 30000,
+     "max_calls": 10,
+     "max_rounds": 12,
+     "spent_tokens": 25364,
+     "spent_calls": 4,
+     "spent_rounds": 4,
+     "remaining": {
+      "calls": 6,
+      "tokens": 4636,
+      "rounds": 8
+     }
+    },
+    "error": "budget_insufficient"
+   }
+  }
+ }
+}

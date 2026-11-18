@@ -106,6 +106,15 @@
   - 读取 README：engine=sa_core、class=tools、audit=pass
 - 证据：docs/reports/app_native_core_r9.json
 
+## 最终收口：工具也进入 native 运行
+- sa_core 不再在 native 外层预跑工具；tool_ops.NativeToolExecutor 在 native 层 1 执行中完成工具操作，把证据写回层上下文。
+- 一个 native LayerScheduler 拥有完整 run；工具不是第二套调度器。
+- 已删除 full 模式下的 dynamic fallback 第二内核路径。
+- 实测 app_unified_native_r10：
+  - 日期 class=answer：engine=sa_core、native_control=layer_scheduler、audit=pass、21.9s、steps=5、budget 22557 tokens
+  - 读取 README class=tools：engine=sa_core、native_control=layer_scheduler、audit=warn、答案正确
+- 证据：docs/reports/app_unified_native_r10.json
+
 ## 边界
 
 - full 模式仍是**显式 opt-in**，不改变普通聊天/普通任务的默认安全边界。
