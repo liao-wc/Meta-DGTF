@@ -35,9 +35,9 @@ def _native_run(task, c, executor, evidence, route, emit=None):
     ctx = {
         "route": list(route),
         "native_evidence": list(evidence or []),
-        "max_tokens": int(c.get("max_tokens") or 30000),
-        "max_calls": int(c.get("max_calls") or 10),
-        "max_wall_s": float(c.get("task_timeout_s") or 300),
+        "max_tokens": max(30000, int(c.get("max_tokens") or 0)),
+        "max_calls": max(10, int(c.get("max_calls") or 0)),
+        "max_wall_s": max(240.0, float(c.get("task_timeout_s") or 300)),
         "max_cost_cny": float(c.get("native_max_cost_cny") or 0.2),
         "run_id": str(c.get("run_id") or ""),
         "policy": "dialectic",
@@ -63,6 +63,20 @@ def _run_answer(task: str, llm, c: dict, emit=None) -> dict:
                 msgs.append({"role": role, "content": content[:4000]})
     msgs.append({"role": "user", "content": str(task or "")})
     events = []
+    _ck = ""
+    try:
+        from .cache import AnswerCache, cache_source_fingerprint, default_cache
+        if c.get("answer_cache", True) and not c.get("history"):
+            _ck = AnswerCache.key("sa_core_fast", str(getattr(llm, "model", "")),
+                                  str(task or ""), 800,
+                                  cache_source_fingerprint(c.get("root") or "."))
+            _hit = default_cache().get(_ck)
+            if isinstance(_hit, dict) and _hit.get("answer"):
+                _hit = dict(_hit)
+                _hit["cached"] = True
+                return _hit
+    except Exception:
+        _ck = ""
     try:
         msg = llm.chat(msgs, temperature=0.2, max_tokens=800)
         content = (msg.get("content") if isinstance(msg, dict)
@@ -78,7 +92,7 @@ def _run_answer(task: str, llm, c: dict, emit=None) -> dict:
             emit({"type": "answer_fast", "ok": ok})
         except Exception:
             pass
-    return {
+    _res = {
         "schema": contracts.ENGINE_SCHEMA, "name": "sa_core", "ok": ok,
         "answer": answer, "backend": "sa_core",
         "stop_reason": "ok" if ok else (err or "empty_answer"),
@@ -96,6 +110,13 @@ def _run_answer(task: str, llm, c: dict, emit=None) -> dict:
         "output": answer, "events": events,
         "ms": int((_t.time() - t0) * 1000), "fallback_from": "",
     }
+    try:
+        if _ck and ok:
+            from .cache import default_cache
+            default_cache().put(_ck, _res)
+    except Exception:
+        pass
+    return _res
 
 
 def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
@@ -133,12 +154,40 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
             str(c.get("permission") or "workspace-write"),
             bool(c.get("allow_web", True)),
             int(c.get("max_tool_steps") or 6), emit=emit)
+    _gate = None
+    if c.get("native_gate", True):
+        try:
+            from ..dgtf_native.gate import gate as _gate_fn
+            _gate = _gate_fn()
+            if not _gate.acquire():
+                return {
+                    "schema": contracts.ENGINE_SCHEMA, "name": "sa_core",
+                    "ok": False, "answer": "", "backend": "sa_core",
+                    "stop_reason": "native_gate_timeout", "lanes": {},
+                    "attempts": [{"backend": "sa_core", "ok": False,
+                                  "note": "gate_timeout", "ms": 0}],
+                    "evidence": [], "tools": 0, "changed": [], "tokens": 0,
+                    "plan": {}, "meta": {"engine": "sa_core",
+                                         "native_gate": _gate.snapshot()},
+                    "output": "", "events": [],
+                    "ms": int((time.time() - t0) * 1000), "fallback_from": "",
+                }
+        except Exception:
+            _gate = None
     try:
         out = _native_run(task, c, executor, [], route, emit=emit)
     except Exception as exc:  # noqa: BLE001
         out = {"status": "blocked", "error": "%s: %s"
                % (type(exc).__name__, str(exc)[:160]), "results": {},
                "answer": "", "control_plane": "layer_scheduler"}
+    finally:
+        if _gate is not None:
+            try:
+                _gate.release()
+                _gate.record_result(bool(out.get("answer")),
+                                    float((time.time() - t0) * 1000))
+            except Exception:
+                pass
     answer = str(out.get("answer") or "").strip()
     status = str(out.get("status") or "blocked")
     lanes = {}
@@ -167,6 +216,7 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
                  "native_status": status,
                  "layer_map": _layer_map(),
                  "capability_jumps": list(getattr(executor, "jumps", []) or []),
+                 "native_gate": _gate.snapshot() if _gate is not None else {},
                  "native": {k: out.get(k) for k in
                             ("status", "control_plane", "route", "steps",
                              "jump_count", "budget", "error")}},

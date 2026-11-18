@@ -1,0 +1,24 @@
+{
+ "今天日期是多少": {
+  "status": "done",
+  "engine": "sa_core",
+  "class": "answer",
+  "audit": "pass",
+  "answer": "今天是 2026 年 11 月 18 日，星期三。",
+  "elapsed": 1.8,
+  "control": "fast_answer",
+  "gate": false,
+  "cached": true
+ },
+ "读取 README.md 第一行，只回答内容": {
+  "status": "done",
+  "engine": "sa_core",
+  "class": "tools",
+  "audit": "pass",
+  "answer": "研究结论：# Meta-DGTF-道生三阶模型\n\n辩证综合：论证场将 1 层候选答案（首行内容为 '# Meta-DGTF-道生三阶模型'，置信 0.99，来源 tool://read_file）与 0 层十个方面并置后可见：该答案在“首行文本字面”这一最窄读法下得到工具输出的直接支撑（output 以 '# Meta-DGTF-道生三阶模型\\r\\n' 开头，且首行位于 truncated=true 输出的最前端，处于截断安全区），因此 a3 对答案构成正向支持而非削弱。但 0 层提出的四类张力未被消解：其一，行边界定义（a2）与 Markdown 标记归属（a9）决定“内容”的外延——若把 '#' 视为格式而非内容，答案形态将变为 'Meta-DGTF-道生三阶模型'；若把首行界定为含后续空行的整段，答案形态亦变。其二，转义层数（a8）与 CRLF（a1）只影响还原保真度，不改变字面内容",
+  "elapsed": 33.8,
+  "control": "layer_scheduler",
+  "gate": true,
+  "cached": true
+ }
+}

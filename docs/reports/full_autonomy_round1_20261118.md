@@ -155,6 +155,16 @@
   - native_control=layer_scheduler。
 - 证据：docs/reports/app_capability_jumps_r13.json
 
+## 合一后继承的旧经验
+- 答案缓存：fast_answer 走 AnswerCache（workspace fingerprint/任务键），命中直接返回。
+- NativeGate：tools/research 的 native run 统一 acquire/release，异常也释放；记录 EWMA。
+- 预算地板：native 最少 30000 tokens / 10 calls / 240s，避免半路 budget_insufficient。
+- 外部能力：web_search/fetch_url/run_shell/run_python 仍在层工具映射里。
+- 审计/发布/验收：外层 11 层继续包裹 native run。
+- 入口分类：answer/chat 走 fast_answer；tools/research 才进入四层能力机。
+- 失败经验：能力无证据时按 LAYER_CAPS 跳工具→后端；不再退回第二执行内核。
+- 证据：docs/reports/app_core_infra_r14.json（日期 1.8s、读 README 33.8s、audit pass、gate=true）
+
 ## 边界
 
 - full 模式仍是**显式 opt-in**，不改变普通聊天/普通任务的默认安全边界。
