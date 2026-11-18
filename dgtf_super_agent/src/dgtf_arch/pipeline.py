@@ -364,6 +364,42 @@ def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
             arch["degraded"] = True
         if engine_result.get("fallback_from"):
             arch["degraded"] = True
+        # 能力升级：便宜路由拿不到能力时，立即改走工具执行面，
+        # 不在「我没有权限/没有工具」处停下。
+        try:
+            from .escalation import (escalated_ctx, escalated_plan,
+                                     should_escalate)
+            _task_txt = str((exec_plan.get("request") or {}).get("task") or "")
+            if (not _use_orch
+                    and not (ctx or {}).get("engine")
+                    and should_escalate(engine_result, _task_txt, ctx)):
+                _old_engine = engine_result
+                _esc_plan = escalated_plan(exec_plan)
+                _esc_ctx = escalated_ctx(_ctx_engine)
+                _esc = engine_mod.run_engine(_esc_plan, registry, _esc_ctx,
+                                             emit=emit)
+                if _esc.get("ok") and str(_esc.get("answer") or "").strip():
+                    _esc["escalated_from"] = str(_old_engine.get("name") or "")
+                    _esc["attempts"] = (list(_old_engine.get("attempts") or [])
+                                        + list(_esc.get("attempts") or []))
+                    engine_result = _esc
+                    arch["escalation"] = {
+                        "from": str(_old_engine.get("name") or ""),
+                        "to": "agent_loop",
+                        "reason": "missing_capability_or_refusal",
+                    }
+                else:
+                    arch["escalation"] = {
+                        "from": str(_old_engine.get("name") or ""),
+                        "to": "agent_loop",
+                        "reason": "escalation_failed",
+                    }
+        except Exception as _esc_exc:  # noqa: BLE001
+            arch["escalation"] = {
+                "from": "",
+                "to": "agent_loop",
+                "reason": "escalation_error: %s" % str(_esc_exc)[:160],
+            }
         try:
             from .coordination.feedback import record as _record_feedback
             _profile = dict(exec_plan.get("task_profile") or {})
