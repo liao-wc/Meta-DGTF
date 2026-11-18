@@ -53,7 +53,7 @@ def install_startup() -> dict:
            + 'Chr(34) & "' + str(daemon) + '" & Chr(34) & " --root " & '
            + 'Chr(34) & "' + str(ROOT) + '" & Chr(34) & " --forever '
            + '--interval 60", 0, False' + _nl)
-    startup_file().write_text(vbs, encoding="utf-8")
+    startup_file().write_text(vbs, encoding="utf-16")
     return {"ok": startup_file().is_file(), "path": str(startup_file())}
 
 

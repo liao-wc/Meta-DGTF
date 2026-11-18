@@ -38,13 +38,16 @@ App 接入、无头化、Windows 自启兜底与全项目 bug 修复。
 - Detached worker 使用 DETACHED_PROCESS
 - Windows Startup VBS 使用 pythonw，无控制台
 
-## 验证
+## 最终验证（2026-11-18 20:25）
 
 - SA 单测 322/322 PASS（skipped=1）
 - V2 tests 79/79 PASS（skip=1, checks=1248）
 - App 自测 495/0 PASS
 - 六项 gap 聚合 8/8 PASS
+- final_acceptance --skip-service: PASS 40 / SKIP 9 / FAIL 0
+- fast_gate: PASS 37 / FAIL 0
 - App 版本 2.15.4，headless + human API
+- 提交 17108c23
 
 ## 本轮修复的 bug
 
@@ -69,7 +72,7 @@ App 接入、无头化、Windows 自启兜底与全项目 bug 修复。
 - Windows 计划任务被权限拒绝（Access denied），已安装用户级 Startup VBS 兜底：
   
   %APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\DGTF-SuperAgent-Autonomy.vbs
-  VBS 以 pythonw 隐藏运行 autonomy_daemon --forever。
+  VBS 以 UTF-16 写入（保留中文路径），pythonw 隐藏运行 autonomy_daemon --forever。
 - App 人类协作 API：
   - GET /api/autonomy/human
   - GET /api/autonomy/approvals
