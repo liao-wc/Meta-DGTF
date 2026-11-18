@@ -12,6 +12,22 @@ import json
 from ..clock import now_line
 
 
+LAYER_TOOLS = {
+    # 0 修行：展开问题所需的观察面
+    "0": ["list_files", "find_files", "read_file", "search_text",
+          "system_info", "process_list"],
+    # 1 研究：证据检索与阅读
+    "1": ["read_file", "search_text", "find_files", "web_search",
+          "fetch_url", "list_files"],
+    # both 对撞：交叉核对与可执行验证
+    "both": ["read_file", "search_text", "web_search", "fetch_url",
+             "run_python"],
+    # all 元：闭合需要真实动作
+    "all": ["write_file", "edit_file", "run_shell", "run_python",
+            "make_dir", "copy_file", "move_file"],
+}
+
+
 def _msg_content(msg) -> str:
     if isinstance(msg, dict):
         return str(msg.get("content") or "")
@@ -41,11 +57,20 @@ def external_tools():
 
 
 def run_tool_operations(task, llm, root, permission, allow_web=True,
-                        max_tool_steps=6, emit=None) -> tuple:
+                        max_tool_steps=6, emit=None, allowed_names=None) -> tuple:
     from ..autonomous import WorkspaceTools
+    _et = external_tools()
     tools = WorkspaceTools(root, permission=permission,
                            search_fn=search_fn(allow_web),
-                           external_tools=external_tools())
+                           external_tools=_et)
+    _allowed = set(allowed_names or [])
+    _specs = tools.specs()
+    if _allowed:
+        _specs = [x for x in _specs
+                  if str((x.get("function") or {}).get("name") or "")
+                  in _allowed]
+    if not _specs:
+        return "", []
     system = ("你是 Super Agent 的 DGTF 原生操作员。需要真实文件/命令/网络时"
               "调用工具；拿到证据后给出直接结论，不要描述过程。")
     system += (chr(10) * 2) + now_line()
@@ -56,7 +81,7 @@ def run_tool_operations(task, llm, root, permission, allow_web=True,
     for _i in range(max(2, int(max_tool_steps or 6))):
         try:
             r = llm.chat(msgs, temperature=0.2, max_tokens=1200,
-                         tools=tools.specs(), thinking="enabled",
+                         tools=_specs, thinking="enabled",
                          reasoning_effort="high")
         except Exception:
             break
@@ -125,27 +150,29 @@ class NativeToolExecutor:
         self.allow_web = allow_web
         self.max_tool_steps = max_tool_steps
         self.emit = emit
-        self.done = False
+        self.done = set()
         self.tool_answer = ""
         self.evidence = []
 
     def execute(self, entry, context):
         ctx = dict(context or {})
-        if not self.done and str(entry) == "1":
-            self.done = True
+        _e = str(entry)
+        if _e in LAYER_TOOLS and _e not in self.done:
+            self.done.add(_e)
             try:
                 ans, ev = run_tool_operations(
                     str(ctx.get("question") or ""), self.llm, self.root,
-                    self.permission, self.allow_web, self.max_tool_steps,
-                    emit=self.emit)
+                    self.permission, self.allow_web,
+                    max(2, int(self.max_tool_steps or 3)),
+                    emit=self.emit, allowed_names=LAYER_TOOLS[_e])
                 self.tool_answer = ans
-                self.evidence = ev
+                self.evidence = list(self.evidence) + list(ev or [])
                 if ev:
                     ctx["evidence"] = list(ctx.get("evidence") or []) + ev
                 if ans:
                     ctx["question"] = (str(ctx.get("question") or "")
-                                       + "\n\n工具操作结果（参考）：\n"
-                                       + ans[:3000])
+                                       + (chr(10) * 2) + "本层工具操作结果（参考）："
+                                       + (chr(10) * 2) + ans[:2500])
             except Exception:
                 pass
         return self.base.execute(entry, ctx)

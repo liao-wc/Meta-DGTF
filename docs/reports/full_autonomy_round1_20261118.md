@@ -125,6 +125,16 @@
   - 读取 README：class=tools、control=layer_scheduler、24.8s、audit pass，答案正确。
 - 证据：docs/reports/app_fast_answer_r11.json
 
+## 层 → 工具映射
+- tool_ops.LAYER_TOOLS 把 DGTF 四层映射到工具能力：
+  - 0 修行：list/find/read/search/system/process
+  - 1 研究：read/search/find/web_search/fetch_url/list
+  - both 对撞：read/search/web_search/fetch_url/run_python
+  - all 元：write/edit/run_shell/run_python/mkdir/copy/move
+- NativeToolExecutor 在对应层执行该层工具，证据回写该层上下文。
+- 实测读取 README：native_control=layer_scheduler、audit=pass、30.4s，答案核心行正确。
+- 证据：docs/reports/app_layer_tools_r12.json
+
 ## 边界
 
 - full 模式仍是**显式 opt-in**，不改变普通聊天/普通任务的默认安全边界。
