@@ -84,3 +84,18 @@ Super Agent 已完成 P0-P3 四阶段自主闭环，并通过无人值守目标�
   - Super Agent 面板新增“自主循环”区
   - 启动/停止/跑一步/刷新 + 目标列表
   - 静态资源已实际服务：HTML/JS 探针均为 true
+
+
+## 自启动：不需要进入面板
+
+- App 启动即调用 autonomy_api.ensure_autostart：
+  - 启动自主循环线程
+  - 60s watchdog 检查线程存活，异常后自动重启
+  - 只有用户显式 stop（STOP 文件）才暂停
+- 目标选择同样由 SA policy 自动完成：
+  - 持久目标队列
+  - sensors 异常
+  - backlog 指标（TODO/门禁）
+- App 面板只承担监控/手动干预，不再是启动必要入口。
+- 独立 CLI：scripts/autonomy_daemon.py --run/--status，可做进程级守护。
+- 相关提交：见 git log。

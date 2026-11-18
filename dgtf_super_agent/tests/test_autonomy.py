@@ -151,6 +151,20 @@ class TestAutonomyP0(unittest.TestCase):
         self.assertFalse(b.check(elapsed_s=2)["ok"])
         self.assertFalse(b.check(tokens=20)["ok"])
 
+    def test_backlog_generation(self):
+        from dgtf_super_agent.src.autonomy.backlog import generate
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "a.py").write_text("# TODO: fix this" + chr(10),
+                                       encoding="utf-8")
+            (root / "docs").mkdir()
+            (root / "docs" / "acceptance_latest.json").write_text(
+                '{"ok": false, "fail": 1}', encoding="utf-8")
+            out = generate(root)
+            self.assertGreaterEqual(len(out["goals"]), 2)
+            self.assertTrue((root / "dgtf_memory" / "autonomy"
+                             / "backlog.json").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

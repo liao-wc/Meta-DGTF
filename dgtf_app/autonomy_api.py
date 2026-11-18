@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 _LOCK = threading.Lock()
 _THREAD = None
 _RUNNING = False
+_LAST_ERROR = ""
 
 
 def _store():
@@ -34,7 +35,8 @@ def status() -> dict:
     except Exception as exc:  # noqa: BLE001
         sen = {"error": str(exc)[:300], "anomalies": []}
     return {"ok": True, "state": st.get("state") or "new",
-            "running": bool(_RUNNING), "goals": snap,
+            "running": bool(_RUNNING), "last_error": _LAST_ERROR,
+            "goals": snap,
             "memory": MemoryStore(ROOT).stats(),
             "sensors": {"anomalies": sen.get("anomalies") or [],
                         "git": sen.get("git") or {},
@@ -61,8 +63,14 @@ def _run_loop(steps: int = 100000, interval: float = 30.0,
                      review_required=review,
                      allow_self_modify=self_modify)
         loop.run(steps=max(1, int(steps)))
-    except Exception:
-        pass
+    except Exception as exc:  # noqa: BLE001
+        global _LAST_ERROR
+        _LAST_ERROR = "%s: %s" % (type(exc).__name__, str(exc)[:300])
+        try:
+            (ROOT / "dgtf_memory" / "autonomy" / "last_error.txt").write_text(
+                _LAST_ERROR, encoding="utf-8")
+        except Exception:
+            pass
     finally:
         with _LOCK:
             _RUNNING = False
@@ -148,3 +156,54 @@ def handle(p: str, q: dict, method: str = "GET", data: dict = None) -> dict:
     if method == "POST":
         return post(str(data.get("action") or ""), data)
     return {"ok": False, "error": "unknown_endpoint"}
+
+
+def autostart(interval: float = 30.0, review: bool = True,
+              self_modify: bool = True, steps: int = 100000) -> dict:
+    """Start the autonomous loop at app startup. UI is monitoring only."""
+    global _RUNNING
+    auto = ROOT / "dgtf_memory" / "autonomy"
+    auto.mkdir(parents=True, exist_ok=True)
+    if (auto / "STOP").exists():
+        return {"ok": True, "started": False, "reason": "stopped_by_marker"}
+    with _LOCK:
+        if _RUNNING:
+            return {"ok": True, "started": False, "reason": "already_running"}
+        _RUNNING = True
+        t = threading.Thread(target=_run_loop,
+                             kwargs={"steps": int(steps),
+                                     "interval": float(interval),
+                                     "tests": "",
+                                     "review": bool(review),
+                                     "self_modify": bool(self_modify)},
+                             daemon=True, name="autonomy-loop")
+        t.start()
+        return {"ok": True, "started": True, "interval": float(interval),
+                "review": bool(review), "self_modify": bool(self_modify)}
+
+
+def ensure_autostart(interval: float = 30.0, review: bool = True,
+                     self_modify: bool = True, steps: int = 100000) -> dict:
+    """Start + keep the autonomy loop alive without any UI interaction."""
+    first = autostart(interval=interval, review=review,
+                      self_modify=self_modify, steps=steps)
+
+    def _watch():
+        import time as _t
+        while True:
+            _t.sleep(60.0)
+            try:
+                if (ROOT / "dgtf_memory" / "autonomy" / "STOP").exists():
+                    continue
+                with _LOCK:
+                    alive = _RUNNING
+                if not alive:
+                    autostart(interval=interval, review=review,
+                              self_modify=self_modify, steps=steps)
+            except Exception:
+                pass
+
+    threading.Thread(target=_watch, daemon=True,
+                     name="autonomy-watchdog").start()
+    return {"ok": True, "first": first, "watchdog": True,
+            "interval": float(interval)}

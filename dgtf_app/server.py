@@ -25615,6 +25615,12 @@ def main() -> int:
     ap.add_argument("--verbose", action="store_true")
     ap.add_argument("--no-agent-daemon", action="store_true",
                     help="不随 app 启动常驻 Agent 守护（默认启动）")
+    ap.add_argument("--no-autonomy-daemon", action="store_true",
+                    help="不随 app 启动 Super Agent 自主目标循环（默认启动）")
+    ap.add_argument("--autonomy-interval", type=float, default=30.0,
+                    help="自主目标循环间隔秒（默认 %(default)s）")
+    ap.add_argument("--autonomy-no-self-modify", action="store_true",
+                    help="禁止自主循环使用 worktree 自我修改（默认允许）")
     ap.add_argument("--keep-agent-daemon", action="store_true",
                     help="app 退出时保留 Agent 守护（默认随 app 退出）")
     ap.add_argument("--agent-interval", type=float, default=60.0,
@@ -25831,6 +25837,21 @@ def main() -> int:
                 print(f"  Autopilot 启动失败（忽略）：{type(e).__name__}: {e}")
         else:
             print("  Autopilot：未启用（agent_daemon 仍运行）")
+        # ★ Super Agent 自主循环：App 启动即运行，不需要进入面板点按钮。
+        if not args.no_autonomy_daemon:
+            try:
+                from dgtf_app.autonomy_api import autostart as _auto_start
+                _ast = _auto_start(
+                    interval=float(args.autonomy_interval),
+                    review=True,
+                    self_modify=not bool(args.autonomy_no_self_modify))
+                if _ast.get("started"):
+                    print("  Super Agent 自主循环：已启动（目标自动选择/验证）")
+                else:
+                    print("  Super Agent 自主循环：未启动（%s）"
+                          % _ast.get("reason"))
+            except Exception as e:  # noqa: BLE001
+                print(f"  Super Agent 自主循环启动失败（忽略）：{e}")
 
     # ★ 20261129：启动时体检一次 DSH profile。
     #   2026-11-12 那次「Super Agent 每发必失败」的根因就是
@@ -26011,6 +26032,17 @@ def main() -> int:
                        name="tls-warm").start()
     except Exception:
         pass
+    # ★ 自主循环自启动 + 看门狗：不依赖用户进入 Super Agent 面板。
+    if not args.no_autonomy_daemon:
+        try:
+            from dgtf_app.autonomy_api import ensure_autostart as _auto_ensure
+            _ae = _auto_ensure(
+                interval=float(args.autonomy_interval),
+                review=True,
+                self_modify=not bool(args.autonomy_no_self_modify))
+            print("  Super Agent 自主循环：已启动（无需进入面板）")
+        except Exception as _e_auto:  # noqa: BLE001
+            print(f"  Super Agent 自主循环启动失败（忽略）：{_e_auto}")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
