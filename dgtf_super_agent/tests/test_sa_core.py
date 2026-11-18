@@ -130,7 +130,7 @@ class TestOptionalBackendsInDefaultBrain(unittest.TestCase):
         with mock.patch.object(sa_core, "_llm", return_value=None):
             out = sa_core.run_core(
                 {"capability_class": "answer",
-                 "request": {"task": "今天日期是多少"}, "budget": {}},
+                 "request": {"task": "无LLM路径-%s" % id(backend)}, "budget": {}},
                 {"backend_registry": reg})
         self.assertTrue(out["ok"])
         self.assertEqual(out["answer"], "stub answer")
@@ -148,7 +148,7 @@ class TestOptionalBackendsInDefaultBrain(unittest.TestCase):
         with mock.patch.object(sa_core, "_llm", return_value=BrokenLLM()):
             out = sa_core.run_core(
                 {"capability_class": "answer",
-                 "request": {"task": "今天日期是多少"}, "budget": {}},
+                 "request": {"task": "无LLM路径-%s" % id(backend)}, "budget": {}},
                 {"backend_registry": reg})
         self.assertTrue(out["ok"])
         self.assertEqual(out["answer"], "fallback answer")
@@ -160,12 +160,29 @@ class TestOptionalBackendsInDefaultBrain(unittest.TestCase):
         with mock.patch.object(sa_core, "_llm", return_value=AnsLLM()),              mock.patch.object(sa_core, "_native_run") as nr:
             out = sa_core.run_core(
                 {"capability_class": "answer",
-                 "request": {"task": "今天日期是多少"}, "budget": {}},
+                 "request": {"task": "无LLM路径-%s" % id(backend)}, "budget": {}},
                 {"backend_registry": reg})
         self.assertTrue(out["ok"])
         self.assertEqual(out["answer"], "2026-11-18")
         self.assertEqual(backend.calls, 0)
         nr.assert_not_called()
+
+
+    def test_native_layer_falls_back_to_optional_backend(self):
+        backend = OptionalBackend("native optional answer")
+        reg = self._registry(backend)
+        with mock.patch.object(sa_core, "_llm", return_value=None),              mock.patch("dgtf_super_agent.src.dgtf_native.executor._llm_from_ctx",
+                        return_value=None):
+            out = sa_core.run_core(
+                {"capability_class": "tools",
+                 "request": {"task": "研究这个机制"}, "budget": {}},
+                {"backend_registry": reg, "permission": "read-only"})
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["meta"]["native_control"], "layer_scheduler")
+        used = out["meta"]["optional_native_layers"]
+        self.assertTrue(used)
+        self.assertIn("1", [x.get("layer") for x in used])
+        self.assertIn("all", [x.get("layer") for x in used])
 
 
 if __name__ == "__main__":

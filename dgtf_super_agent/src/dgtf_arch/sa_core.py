@@ -42,6 +42,15 @@ def _native_run(task, c, executor, evidence, route, emit=None):
         "run_id": str(c.get("run_id") or ""),
         "policy": "dialectic",
     }
+    try:
+        from ..dgtf_native.optional_backend import (
+            OptionalBackendLayerExecutor)
+        executor = OptionalBackendLayerExecutor(
+            executor, c.get("backend_registry"), c,
+            policy=str(c.get("native_backend_policy") or "auto"))
+    except Exception:
+        pass
+    c["_native_executor"] = executor
     return run_native(str(task or ""), ctx=ctx, executor=executor,
                       root=str(c.get("root") or "."), emit=emit)
 
@@ -512,20 +521,19 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
               or "tools")
     llm = _llm(c)
     if llm is None:
-        _fb = _backend_fallback(task, c, emit=emit)
-        if _fb:
-            return _fb
-        return {
-            "schema": contracts.ENGINE_SCHEMA, "name": "sa_core", "ok": False,
-            "answer": "", "backend": "sa_core",
-            "stop_reason": "no_llm_credential", "lanes": {},
-            "attempts": [{"backend": "sa_core", "ok": False,
-                          "note": "no_llm_credential", "ms": 0}],
-            "evidence": [], "tools": 0, "changed": [], "tokens": 0,
-            "plan": {}, "meta": {"engine": "sa_core"}, "output": "",
-            "events": [], "ms": int((time.time() - t0) * 1000),
-            "fallback_from": "",
-        }
+        # 有可选后端 registry 时继续走 native：层执行器会按状态回退后端。
+        if _backend_registry(c) is None:
+            return {
+                "schema": contracts.ENGINE_SCHEMA, "name": "sa_core", "ok": False,
+                "answer": "", "backend": "sa_core",
+                "stop_reason": "no_llm_credential", "lanes": {},
+                "attempts": [{"backend": "sa_core", "ok": False,
+                              "note": "no_llm_credential", "ms": 0}],
+                "evidence": [], "tools": 0, "changed": [], "tokens": 0,
+                "plan": {}, "meta": {"engine": "sa_core"}, "output": "",
+                "events": [], "ms": int((time.time() - t0) * 1000),
+                "fallback_from": "",
+            }
     if c.get("dry_run"):
         return {
             "schema": contracts.ENGINE_SCHEMA, "name": "sa_core", "ok": True,
@@ -572,7 +580,11 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
                 return _fb
         return _res
     if _mode == "fast_tool" and _is_simple_read(task):
-        _res = _run_fast_tool(task, llm, c, emit=emit)
+        try:
+            _res = _run_fast_tool(task, llm, c, emit=emit)
+        except Exception as _fte:
+            _res = {"ok": False, "answer": "",
+                    "stop_reason": "fast_tool_error: %s" % type(_fte).__name__}
         if not _res.get("ok"):
             _fb = _backend_fallback(task, c, emit=emit)
             if _fb:
@@ -700,7 +712,10 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
                  "forced_write": _written_path,
                  "native": {k: out.get(k) for k in
                             ("status", "control_plane", "route", "steps",
-                             "jump_count", "budget", "error")}},
+                             "jump_count", "budget", "error")},
+                 "optional_native_layers": list(
+                     getattr(c.get("_native_executor") or executor,
+                             "used", []) or [])},
         "output": answer, "events": [],
         "ms": int((time.time() - t0) * 1000), "fallback_from": "",
     }

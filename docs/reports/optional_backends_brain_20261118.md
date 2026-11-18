@@ -54,3 +54,32 @@ pipeline 的 L6/L7 就能按 backend_chain intent 做确定性复核、审计。
 - 可选后端链由 backend_dispatch 的 quality/cost/availability 排序决定；
   默认 remote quality 5 仍优先，DSH/WorkBuddy quality 4 在其后。
 - dry_run 不调用任何外部后端。
+
+
+## 追加：加进 native 层执行面
+
+新增 dgtf_native/optional_backend.py 的 OptionalBackendLayerExecutor：
+
+- native 的四层仍然由 LayerScheduler/JumpStack 控制；
+- 每个层执行前根据状态选择 primary 还是可选后端；
+- 状态判据：
+  - native_backend_policy=off：从不使用
+  - on/always：eligible 层直接使用
+  - auto（默认）：primary 没有 LLM、primary 本层失败、显式
+    prefer_backend/backend、或 native_backend_first 时使用
+- 可选后端答案被转换成契约合法的 LayerResult：
+  - 1 层：answer_set(partial) + coverage
+  - both 层：synthesis + argument_graph(defeated/undecided)
+  - all 层：decision/actions/not_do/residual_risks/provenance
+  - 0 层不用可选后端（不会伪造 aspect_map；无 LLM 时用 ReferenceExecutor）
+- 同一问题只调用一次后端，后续层复用缓存答案。
+- 最终 meta.optional_native_layers 记录实际使用层与后端。
+
+验证：
+- 无 LLM、cap=tools、registry=stub：
+  - native_control=layer_scheduler
+  - optional_native_layers 含 1/all
+  - answer 来自可选后端
+- 全量 SA 单测通过（见本轮最终数字）。
+
+App 透传：native_backend_policy 与 optional_backends 已加入统一入口 ctx。

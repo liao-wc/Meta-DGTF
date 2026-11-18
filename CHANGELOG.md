@@ -1,3 +1,9 @@
+【App 2.15.5（2026-11-18，NATIVE OPTIONAL BACKENDS · 可选后端进入 native 默认大脑）】· 引擎 V2.4.1
+【默认大脑】sa_core 无 key/主答案失败/native 失败时走 backend_dispatch 链，DSH/WorkBuddy/网页版/远端/本地参与。
+【native】新增 OptionalBackendLayerExecutor：按状态选择 primary 或可选后端，生成契约合法的 1/both/all 层；0 层用 ReferenceExecutor，不伪造。
+【可审计】meta.optional_native_layers 记录实际层与后端；App 透传 native_backend_policy/optional_backends。
+【修复】all 层 provenance 为空导致 fallback 卡住。
+【验证】SA 全量 333/333 PASS（skipped=1）；fast_gate 37/0；perf 6/6；App 2.15.5。
 【App 2.15.4（2026-11-18，HEADLESS + HUMAN API · 无头命令窗口 + 人类协作接入）】· 引擎 V2.4.1
 【无头】新增 dgtf_super_agent/src/headless.py：SA 包导入即为所有子进程加 CREATE_NO_WINDOW；App 原有 Popen 守卫保留；detached worker 用 DETACHED_PROCESS。
 【人类协作】/api/autonomy/human、/approvals、/outbox 接入 App；自主面板新增待答/待批/外部投递按钮与状态计数。

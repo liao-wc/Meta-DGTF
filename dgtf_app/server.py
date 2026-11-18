@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.4"
+APP_VERSION = "2.15.5"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6783,7 +6783,8 @@ def _super_agent_unified_run_impl(payload: dict) -> dict:
                "thinking", "reasoning_effort", "budget_mode",
                "deepseek_web_mode", "task_timeout_s", "allow_web",
                "full_power", "review_repairs", "native_control",
-               "native_policy", "native_retrieval", "native_retrieval_n"):
+               "native_policy", "native_retrieval", "native_retrieval_n",
+               "native_backend_policy", "optional_backends"):
         if _k in payload:
             _ctx[_k] = payload.get(_k)
     _sid = str(payload.get("session_id") or payload.get("local_session_id")

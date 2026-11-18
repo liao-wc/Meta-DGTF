@@ -333,6 +333,9 @@ L5 当前有三条执行路径：
    可选后端参与默认大脑：pipeline 把 registry 注入 ctx，sa_core 在无 LLM key、
    主答案失败或 native 失败时调用 backend_dispatch，按质量/成本/可用性选择
    DSH、WorkBuddy、网页版、远端或本地后端；dry_run 不调用外部后端。
+   native 内部由 OptionalBackendLayerExecutor 按状态选择：primary 无 LLM/
+   本层失败/显式偏好时，用可选后端生成契约合法的 1/both/all 层结果；
+   0 层仍用 ReferenceExecutor，不伪造 aspect_map。
 3. engine_mod：只保留 dgtf_native / kernel_engine / dry 三个适配器。
    backend_chain / agent_loop 已并入 dgtf_native 的 chat/tools intent；
    dgtf_engine 已移除，归一到 kernel_engine。
