@@ -40,8 +40,9 @@ def _dsh_health(p: Path) -> dict:
         with urllib.request.urlopen(req, timeout=3.0,
                                     context=_ssl._create_unverified_context()) as resp:
             d = json.loads(resp.read(200000).decode("utf-8", "replace"))
-        ok = bool(d.get("ok")) and str(d.get("state") or "") in ("ok", "busy")
-        return {"ok": ok, "state": str(d.get("state") or ""),
+        state = str(d.get("state") or "")
+        ok = bool(d.get("ok")) or state == "busy"
+        return {"ok": ok, "state": state,
                 "base": str(d.get("base") or ""),
                 "age_s": d.get("age_s"),
                 "consecutive_fail": int(d.get("consecutive_fail") or 0),
