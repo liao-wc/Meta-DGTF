@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -22,6 +24,8 @@ def main() -> int:
     ap.add_argument("--goals", action="store_true")
     ap.add_argument("--seed", action="store_true")
     ap.add_argument("--run", action="store_true")
+    ap.add_argument("--forever", action="store_true",
+                    help="run the loop until STOP marker appears (process-level daemon)")
     ap.add_argument("--steps", type=int, default=1)
     ap.add_argument("--interval", type=float, default=0.0)
     ap.add_argument("--tests", default="")
@@ -31,6 +35,12 @@ def main() -> int:
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--add", default="")
     ap.add_argument("--priority", type=int, default=5)
+    ap.add_argument("--questions", action="store_true",
+                    help="list pending human questions")
+    ap.add_argument("--ask", default="",
+                    help="ask the human a question (for an autonomous goal)")
+    ap.add_argument("--answer", default="", help="question id to answer")
+    ap.add_argument("--reply", default="", help="answer text (with --answer)")
     a = ap.parse_args()
     base = Path(a.root).resolve()
     auto = base / "dgtf_memory" / "autonomy"
@@ -51,6 +61,20 @@ def main() -> int:
                 pass
         print("RESUMED")
         return 0
+    from dgtf_super_agent.src.autonomy.human_channel import HumanChannel
+    hc = HumanChannel(base)
+    if a.questions:
+        print(json.dumps({"pending": hc.pending()}, ensure_ascii=True, indent=1))
+        return 0
+    if a.ask:
+        q = hc.ask(a.ask, goal_id="cli")
+        print(json.dumps(q, ensure_ascii=True, indent=1))
+        return 0
+    if a.answer:
+        ans = hc.answer(a.answer, a.reply)
+        print(json.dumps(ans or {"error": "question_not_pending"},
+                         ensure_ascii=True, indent=1))
+        return 0 if ans else 1
     store = GoalStore(base)
     if a.seed:
         rows = seed_phases(store)
@@ -67,6 +91,34 @@ def main() -> int:
                             allow_rollback=a.allow_rollback)
         reports = loop.run(steps=max(1, a.steps), interval=a.interval)
         print(json.dumps(reports, ensure_ascii=True, indent=1))
+    if a.forever:
+        # 进程级守护循环：每轮 tick 写 status.json 心跳（供外部 supervisor 探测），
+        # 只在 STOP 标记出现时退出；PAUSE 只跳过、不退出（可用 --resume 恢复）。
+        loop = AutonomyLoop(base, interval=a.interval, tests=a.tests,
+                            allow_rollback=a.allow_rollback)
+        beat = auto / "daemon_heartbeat.json"
+        n = 0
+        while not loop.stopped():
+            if not loop.paused():
+                try:
+                    report = loop.tick()
+                except Exception as exc:  # noqa: BLE001
+                    report = {"state": "error",
+                              "error": "%s: %s" % (type(exc).__name__,
+                                                   str(exc)[:300])}
+                n += 1
+                try:
+                    beat.write_text(json.dumps(
+                        {"pid": os.getpid(), "ticks": n, "ts": time.time(),
+                         "state": str(report.get("state") or "")},
+                        ensure_ascii=False), encoding="utf-8")
+                except Exception:
+                    pass
+            time.sleep(max(1.0, a.interval or 10.0))
+        try:
+            beat.unlink()
+        except Exception:
+            pass
     return 0
 
 

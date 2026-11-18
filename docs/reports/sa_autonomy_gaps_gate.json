@@ -1,0 +1,38 @@
+{
+ "schema": "meta_dgtf.sa.autonomy_gaps.gate.v1",
+ "total": 6,
+ "passed": 6,
+ "failed": [],
+ "steps": [
+  {
+   "name": "daemon_supervisor",
+   "rc": 0,
+   "summary": "pass=23 fail=0"
+  },
+  {
+   "name": "safety",
+   "rc": 0,
+   "summary": "pass=26 fail=0"
+  },
+  {
+   "name": "human",
+   "rc": 0,
+   "summary": "pass=19 fail=0"
+  },
+  {
+   "name": "complex",
+   "rc": 0,
+   "summary": "pass=14 fail=0"
+  },
+  {
+   "name": "calibration",
+   "rc": 0,
+   "summary": "pass=20 fail=0"
+  },
+  {
+   "name": "external",
+   "rc": 0,
+   "summary": "pass=20 fail=0"
+  }
+ ]
+}

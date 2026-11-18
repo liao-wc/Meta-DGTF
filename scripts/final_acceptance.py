@@ -155,6 +155,10 @@ STEPS = [
     ("sa_voice_webtools", ["scripts/test_sa_voice_webtools.py"], POLICY_STRICT),
     # [2.12.0] 架构 E2E：App 重启后 dry_run 走 11 层 + 发布 + 签署（服务不在线 SKIP）
     ("sa_arch_e2e", ["scripts/test_sa_arch_e2e.py"], POLICY_SERVICE),
+    # [2026-11-18] 登录探测零成本：禁掉每 5 分钟一条账单（真跑「只回复 OK」）
+    ("zerocost_login_probe", ["scripts/test_zerocost_login_probe.py"], POLICY_STRICT),
+    # [2026-11-18] SA 六项关键空白补齐：常驻/复杂验收/问人/外部/战略/安全
+    ("sa_autonomy_gaps", ["scripts/test_sa_autonomy_gaps.py"], POLICY_STRICT),
 ]
 
 #: --with-service 时追加：服务在线性检查（服务不可达 ⇒ FAIL）

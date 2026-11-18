@@ -32,19 +32,35 @@ class AutonomyLoop:
                  runner=None, allow_rollback: bool = False,
                  max_proposals: int = 3, emit=None,
                  review_required: bool = False,
-                 allow_self_modify: bool = False, budget=None):
+                 allow_self_modify: bool = False, budget=None,
+                 safety_gate=None, allow_commit_rollback: bool = False,
+                 approval_required: bool = True, human_channel=None,
+                 external_registry=None):
         self.root = Path(root).resolve()
         self.interval = max(1.0, float(interval or 30.0))
         self.tests = str(tests or "")
         self.store = GoalStore(self.root)
         self.memory = MemoryStore(self.root)
         self.policy = Policy(self.root, max_proposals=max_proposals)
-        self.verifier = Verifier(self.root, allow_rollback=allow_rollback)
+        self.verifier = Verifier(self.root, allow_rollback=allow_rollback,
+                                 allow_commit_rollback=allow_commit_rollback)
         self.reviewer = Reviewer(required=review_required)
         self.budget = budget or Budget()
         self.allow_self_modify = bool(allow_self_modify)
         self._runner = runner
         self.emit = emit
+        # 安全：不可逆操作执行前必须人工批准（默认开）。safety_gate 可注入。
+        if safety_gate is None:
+            from .safety import SafetyGate
+            safety_gate = SafetyGate(self.root, enabled=approval_required)
+        self.safety_gate = safety_gate
+        # 人类协作：需要问人的目标先发起问题并挂起，收到答复才继续。
+        if human_channel is None:
+            from .human_channel import HumanChannel
+            human_channel = HumanChannel(self.root)
+        self.human = human_channel
+        # 外部系统：emit 事件经 Registry 路由到 mail/IM/CI/alert 端口。
+        self.external_registry = external_registry
         self.dir = self.root / "dgtf_memory" / "autonomy"
         self.dir.mkdir(parents=True, exist_ok=True)
         self.stop_file = self.dir / "STOP"
@@ -82,6 +98,23 @@ class AutonomyLoop:
         except Exception:
             pass
         self.last_report = data
+        # 统一外部路由：所有状态（含 awaiting_* / question_requested）都经此
+        # 一处分派到 mail/IM/CI/alert 端口——避免逐 emit 点接线漏半边。
+        if self.external_registry is not None:
+            try:
+                from .external_adapters import event_to_event_name
+                self.external_registry.dispatch(
+                    event_to_event_name(data), data)
+            except Exception:
+                pass
+
+    def _route_external(self, event: str, payload: dict) -> None:
+        if self.external_registry is None:
+            return
+        try:
+            self.external_registry.dispatch(event, payload)
+        except Exception:
+            pass
 
     def tick(self) -> dict:
         if self.stopped():
@@ -98,8 +131,97 @@ class AutonomyLoop:
                                     "anomalies": len(sensors.get("anomalies") or [])},
                                 "stats": self.store.stats()})
             return self.last_report
+        # action 只 build 一次，human 门与 safety 门共用同一个 dict；
+        # 若各自 build 会覆盖前一门写入的 human_answer（时序颠倒变体）。
+        action = self.policy.build_task(goal, sensors, self.memory)
+        # ★ 人类协作门：需要问人的目标，先发起问题并挂起；收到答复才继续。
+        # 与审批门独立：问人=获取信息，审批=授权动作，两者都通过才执行。
+        try:
+            from .human_channel import needs_human
+            if self.human is not None and needs_human(goal):
+                answered = self.human.answered_for_goal(goal.get("id"))
+                if not answered:
+                    q = self.human.ask(
+                        str(goal.get("objective") or goal.get("title") or ""),
+                        context=str(goal.get("title") or ""),
+                        goal_id=str(goal.get("id") or ""))
+                    st = self.human.status(q.get("qid")) if q else {
+                        "verdict": "no_question"}
+                    if st.get("verdict") == "answered":
+                        answered = st.get("item") or {}
+                    else:
+                        report = {"state": "awaiting_human",
+                                  "goal": {"id": goal.get("id"),
+                                           "title": goal.get("title")},
+                                  "question": q, "question_status": st}
+                        self._write_status(report)
+                        msg = {"state": "question_requested",
+                               "goal": report["goal"], "question": q}
+                        # 外部路由不依赖 emit 是否设置——否则"emit 了没人接"
+                        # 变成"没 emit 就完全不通知"，通道静默失效。
+                        self._route_external("question_requested", msg)
+                        try:
+                            if self.emit:
+                                self.emit(msg)
+                                self.emit(report)
+                        except Exception:
+                            pass
+                        return report
+                # 有答复：注入到 action.task，让执行器看到人的决定。
+                action["human_answer"] = str(answered.get("answer") or "")
+                action["task"] = (str(action.get("task") or "")
+                                  + "\n\n[人类答复] " + action["human_answer"])
+        except Exception:
+            pass  # 问人通道故障不能卡死主循环；审批门仍兜底
+
+        # ★ 执行前安全门：不可逆操作先审批，pending/rejected 时绝不调用 runner。
+        # ★★ gate 必须在 store.start() 之前：start 会把目标置为 active，而
+        # next_ready() 只选 pending——若先 start，挂起的目标下一轮再也选不回来，
+        # 批准/答复永远无法生效（读写落在不同生命周期对象的变体）。
+        gate = self.safety_gate
+        gate_check = (gate.check(goal, action) if gate is not None
+                      else {"verdict": "allow"})
+        gv = gate_check.get("verdict")
+        if gv in ("require_approval", "pending", "rejected"):
+            ap = gate_check.get("approval") or {}
+            if gv == "require_approval":
+                # 主动推送审批请求：外部路由不依赖 emit 是否设置。
+                msg = {"state": "approval_requested",
+                       "goal": {"id": goal.get("id"),
+                                "title": goal.get("title")},
+                       "approval": ap, "safety": gate_check}
+                self._route_external("approval_requested", msg)
+                try:
+                    if self.emit:
+                        self.emit(msg)
+                except Exception:
+                    pass
+            state = "awaiting_approval" if gv != "rejected" else "approval_rejected"
+            # 拒绝：目标记 failed；不算 done，也不调用 runner。
+            if gv == "rejected":
+                self.store.finish(goal["id"], "failed",
+                                  error="approval_rejected_by_human")
+            report = {"state": state, "goal": {"id": goal.get("id"),
+                                               "title": goal.get("title")},
+                      "safety": gate_check, "approval": ap,
+                      "stats": self.store.stats()}
+            self._write_status(report)
+            if self.emit:
+                try:
+                    self.emit(report)
+                except Exception:
+                    pass
+            return report
+        if gv == "approved":
+            # 批准只消费一次，防止同一审批被无限次执行。
+            try:
+                ap = gate_check.get("approval") or {}
+                gate.store.consume(ap.get("approval_id"))
+            except Exception:
+                pass
+
+        # gate 放行后才 start（目标进入 active，本轮真正执行）。
         started = self.store.start(goal["id"])
-        action = self.policy.build_task(started, sensors, self.memory)
         worktree = None
         run_root = self.root
         verifier = self.verifier
@@ -163,6 +285,16 @@ class AutonomyLoop:
                 manager.discard(worktree)
             else:
                 verified["discarded"] = manager.discard(worktree)
+        # 失败回滚：仅在显式开启 commit_rollback 且工作区/分支未自行撤销时动作。
+        # worktree 场景 discard 已删除分支，无需再 revert。
+        if (not verified.get("ok") and worktree is None
+                and self.verifier.allow_commit_rollback and cp):
+            rb = self.verifier.rollback_commits(cp)
+            verified["commit_rollback"] = rb
+            if not rb.get("ok") and rb.get("error") != "no_new_commits":
+                verified["error"] = (str(verified.get("error") or "")
+                                     + "; commit_rollback_failed:"
+                                     + str(rb.get("error")))[:1000]
         if verified.get("ok"):
             finished = self.store.finish(goal["id"], "done", result=result,
                                          evidence=verified.get("evidence"))

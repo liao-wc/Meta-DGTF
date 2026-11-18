@@ -175,6 +175,17 @@ def propose(root=".", sensors: dict = None, goals: list = None,
         "项目状态：",
         _context(root, dict(sensors or {}), list(goals or []), memory),
     ])
+    # ★ 战略校准：把已完成目标的结果/成本回灌进 prompt 与 priority 建议。
+    # 故障不影响提案主链路（校准是建议不是依赖）。
+    try:
+        from .strategy_calibrator import (calibrate, prompt_hint,
+                                          adjusted_priority)
+        _snap = calibrate(root, list(goals or []))
+        _hint = prompt_hint(_snap)
+        if _hint:
+            prompt += chr(10) + _hint
+    except Exception:
+        _snap = {}
     t0 = time.time()
     res = _chat(prompt, max_tokens=1000, temperature=0.7)
     if not res.get("ok"):
@@ -182,6 +193,13 @@ def propose(root=".", sensors: dict = None, goals: list = None,
     rows = _extract_array(res.get("content") or "")
     existing = {str(g.get("title") or "") for g in (goals or [])}
     clean = _normalize(rows, existing)
+    # 用校准权重修正 priority：历史成功率低的主题不再被高估。
+    try:
+        for c in clean:
+            c["priority_original"] = c.get("priority")
+            c["priority"] = adjusted_priority(c, _snap)
+    except Exception:
+        pass
     state["last_at"] = now
     state["count"] = int(state.get("count") or 0) + len(clean)
     state["proposals"] = (state.get("proposals") or [])[-20:] + clean

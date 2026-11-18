@@ -1,3 +1,12 @@
+【SA V0.15.0（2026-11-18，FEAT · 补齐自主性六项关键空白）】· 引擎 V2.4.1
+【常驻】新增 scripts/sa_daemon_supervisor.py + autonomy_daemon.py --forever：detached 独立进程 + 单实例锁 + 心跳/PID 双证据 + 指数退避；不注册 Windows 服务/计划任务（用户口径）。worker runner=sa_core 不依赖 App 8765，关 App 仍推进。
+【复杂验收】autonomy_acceptance.py 增 --mode complex：确定性多文件 runner 真写文件、verifier 逐文件核对；实跑 5 目标×3 文件=15 证据全绿。明确边界：验闭环机制，不冒充 LLM 代码质量。
+【人类协作】新增 human_channel.py：主动问人→挂起→答复→恢复，跨进程可见；CLI --questions/--ask/--answer；修复两处时序 bug（gate 在 start 后导致挂起目标选不回、action 重复 build 覆盖答复注入）。
+【外部系统】新增 external_adapters.py：mail/IM/CI/alert 四端口 + 本地 mock 落盘 + 失败注入；loop emit 经 Registry 统一路由（question/approval 不依赖 emit 是否设置）。真凭据留配置位，无凭据记 undecided 不伪装接入。
+【战略质量】新增 strategy_calibrator.py：完成结果/成本按主题回灌权重，注入 propose prompt + 修正 priority（历史低成功率主题下调）。少样本（<2）不产权重。
+【生产安全】新增 safety.py：不可逆操作执行前审批 gate（pending/rejected 绝不调 runner，批准一次性消费）；Verifier 加提交级回滚（git revert 逐个反向，不改写历史，默认关）。
+【判据】六个独立判据脚本全绿：常驻 23/0、安全 26/0、问人 19/0、复杂 14/0、校准 20/0、外部 20/0；聚合门禁 scripts/test_sa_autonomy_gaps.py 6/6 接进 final_acceptance。系统 python 全量 SA 单测 322/322（skipped=1）。
+【边界】问人/审批 gate 默认开，不可逆目标会挂起等人拍板；进程级常驻是 detached 进程非系统服务，重启电脑后需重新拉起；外部通道仅本地 mock，真接入待凭据。
 【App 2.15.3（2026-11-18，PERF · 运行时动态最优 + 并行 DAG + 自主 UI 统计）】· 引擎 V2.4.1
 【动态编排】11 层骨架固定；工程师层由模型运行时选择 mode/layers/tools/backends，移除固定 route 预设；DAG 每步动态选下一就绪节点。
 【最优】任务类 answer/read/action/research 纠偏；候选计划评分 est_ms/quality/score；小预算降级；fast_tool 简单读 4.1s、answer 2.5s（此前 native 26s）。
