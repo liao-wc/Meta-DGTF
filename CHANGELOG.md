@@ -1,3 +1,12 @@
+【App 2.15.12（2026-11-18，SA FEEDBACK LIB · SA 人工反馈移到 SA 面板独立库）】· 引擎 V2.4.1
+【UI】人类签署页移除 SA 反馈；Super Agent 面板新增「SA 反馈」库，样式与其它 agent 库一致。
+【功能】搜索 run_id/任务/mode，选择 run 后 -1/0/+1 评级 + 备注；GET/POST /api/sa/feedback 不变。
+【边界】反馈只进 RL/Q，不改人类签署结论。
+【App 2.15.11（2026-11-18，SA FEEDBACK+ · 人工反馈搜索/去重/UCB）】· 引擎 V2.4.1
+【UI】人类签署页 SA 反馈支持筛选 run_id/任务/mode。
+【API】GET /api/sa/feedback 支持 q/limit/offset，按 run_id 去重；POST 幂等。
+【RL】FeedbackMemory.recommend 支持 UCB 探索（feedback_rl_explore 显式开启）。
+【验证】SA 全量单测见本轮；fast_gate 见本轮；App 2.15.11。
 【App 2.15.10（2026-11-18，SA FEEDBACK · 人类签署页独立 SA 人工反馈）】· 引擎 V2.4.1
 【UI】人类签署页新增「SA 人工反馈」独立区块，不混入签署账本；最近 SA run 列表 + -1/0/+1 评级 + 备注。
 【API】GET/POST /api/sa/feedback；FeedbackMemory.add_human_feedback 写 human_feedback.jsonl 并更新 Q。

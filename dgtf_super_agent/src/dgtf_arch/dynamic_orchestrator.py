@@ -221,7 +221,7 @@ class DynamicOrchestrator:
             try:
                 from .feedback_memory import FeedbackMemory
                 _cap = str(c.get("capability_class") or "")
-                _rec = FeedbackMemory(self.root).recommend(task, _cap)
+                _rec = FeedbackMemory(self.root).recommend(task, _cap, explore=bool(c.get("feedback_rl_explore", False)))
                 _act = str((_rec or {}).get("action") or "")
                 _vis = int((_rec or {}).get("visits") or 0)
                 _q = float((_rec or {}).get("q") or 0)

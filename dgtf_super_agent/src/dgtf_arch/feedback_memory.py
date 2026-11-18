@@ -234,6 +234,17 @@ class FeedbackMemory:
                "rating": rating, "note": self._clean(note, 800),
                "source": str(source or "human")[:80],
                "task": self._clean(task, 600)}
+        # 同一 run 的同分同备注重复提交：幂等返回，不重复追加/Q。
+        try:
+            for line in reversed(self.human_path.read_text(
+                    encoding="utf-8", errors="replace").splitlines()):
+                old = json.loads(line)
+                if (str(old.get("run_id") or "") == str(run_id or "")
+                        and float(old.get("rating") or 0) == rating
+                        and str(old.get("note") or "") == row["note"]):
+                    return old
+        except Exception:
+            pass
         rows = self.episodes()
         ep = next((x for x in reversed(rows)
                    if str(x.get("run_id") or "") == str(run_id or "")), None)
@@ -481,6 +492,50 @@ class FeedbackMemory:
         return {"episodes": len(keep), "states": len(pruned),
                 "semantic_patterns": len(sem.get("patterns") or [])}
 
+    def list_runs(self, limit: int = 40, offset: int = 0,
+                  query: str = "") -> dict:
+        """最近 SA run 的人均可读列表；按 run_id 去重取最新。"""
+        q = str(query or "").strip().lower()
+        latest = {}
+        order = []
+        for ep in self.episodes():
+            rid = str(ep.get("run_id") or "")
+            key = rid or ("ts:" + str(ep.get("ts") or ""))
+            if key not in latest:
+                order.append(key)
+            latest[key] = ep
+        rows = []
+        for key in order:
+            ep = latest.get(key) or {}
+            text = (str(ep.get("task") or "") + " "
+                    + str(ep.get("run_id") or "") + " "
+                    + str(ep.get("mode") or "") + " "
+                    + str(ep.get("backend") or ""))
+            if q and q not in text.lower():
+                continue
+            rows.append({
+                "run_id": str(ep.get("run_id") or ""),
+                "task": str(ep.get("task") or "")[:600],
+                "task_class": str(ep.get("task_class") or ""),
+                "mode": str(ep.get("mode") or ""),
+                "backend": str(ep.get("backend") or ""),
+                "ok": bool(ep.get("ok")),
+                "quality": ep.get("quality"),
+                "reward": ep.get("reward"),
+                "ms": ep.get("ms"),
+                "ts": ep.get("ts"),
+                "summary": self._clean(str(ep.get("summary") or ""), 400),
+                "lesson": self._clean(str(ep.get("lesson") or ""), 300),
+                "human_rating": ep.get("human_rating"),
+                "human_note": self._clean(str(ep.get("human_note") or ""), 300),
+            })
+        rows.reverse()
+        total = len(rows)
+        start = max(0, int(offset or 0))
+        end = start + max(1, min(200, int(limit or 40)))
+        return {"items": rows[start:end], "total": total,
+                "offset": start, "limit": end - start}
+
     def stats(self) -> dict:
         q = self.q_table()
         return {"schema": SCHEMA, "episodes": len(self.episodes()),
@@ -492,22 +547,32 @@ class FeedbackMemory:
                 "human_feedback": self.human_count()}
 
     def recommend(self, task: str, cap: str = "",
-                  min_visits: int = MIN_VISITS) -> dict:
+                  min_visits: int = MIN_VISITS,
+                  explore: bool = False) -> dict:
         cls = _task_class(task, cap)
         state = cls + "|" + str(cap)
         rows = dict((self.q_table().get("q") or {}).get(state) or {})
         ranked = []
+        total_vis = sum(int((h or {}).get("visits") or 0)
+                        for h in rows.values())
         for action, hit in rows.items():
-            if int((hit or {}).get("visits") or 0) < int(min_visits):
+            visits = int((hit or {}).get("visits") or 0)
+            if visits < int(min_visits):
                 continue
-            ranked.append((float(hit.get("q") or 0), str(action), hit))
+            qv = float(hit.get("q") or 0)
+            ucb = qv
+            if explore:
+                ucb = qv + 0.8 * math.sqrt(
+                    math.log(max(2, total_vis + 1)) / float(visits))
+            ranked.append((ucb, str(action), hit, qv))
         ranked.sort(key=lambda x: -x[0])
         if not ranked:
             return {}
-        q, action, hit = ranked[0]
+        ucb, action, hit, q = ranked[0]
         if float(q) < 0.2:
             return {}
         visits = int(hit.get("visits") or 0)
         return {"state": state, "task_class": cls, "capability": cap,
-                "action": action, "q": q, "visits": visits,
+                "action": action, "q": q, "ucb": round(ucb, 4),
+                "visits": visits,
                 "confidence": round(visits / float(visits + 2), 3)}

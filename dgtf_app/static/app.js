@@ -11629,6 +11629,128 @@ function agentEmpty(msg) {
   return '<div class="agent-empty muted">' + esc(msg) + '</div>';
 }
 
+
+/* SA 人工反馈库：独立于人类签署页，样式与其它 agent 库一致。 */
+let agentSafb = { items: [], stats: {}, selected: '', q: '' };
+
+async function agentLoadSafb() {
+  const box = $('#agent-safb-list');
+  if (!box) return;
+  box.innerHTML = '<div class="agent-empty muted">读取 SA 反馈…</div>';
+  const qs = '?limit=100' + (agentSafb.q ? '&q=' + encodeURIComponent(agentSafb.q) : '');
+  try {
+    const d = await api('/api/sa/feedback' + qs);
+    agentSafb.items = (d && d.items) || [];
+    agentSafb.stats = (d && d.stats) || {};
+    agentSafb.selected = agentSafb.selected || '';
+    const _n = document.querySelector('#agent-safb-n');
+    if (_n) _n.textContent = String(agentSafb.items.length);
+    setLibStamp('safb', agentSafb.items.length,
+      '总 ' + String((d && d.total) || agentSafb.items.length));
+    agentRenderSafb();
+  } catch (e) {
+    box.innerHTML = '<div class="agent-empty muted">SA 反馈读取失败：' + esc(String(e && e.message || e)) + '</div>';
+  }
+}
+
+function agentRenderSafb() {
+  const box = $('#agent-safb-list');
+  const ed = $('#agent-safb-editor');
+  if (!box) return;
+  if (!agentSafb.items.length) {
+    box.innerHTML = '<div class="agent-empty muted">还没有 SA run 反馈记录；先跑一次 SA 任务。</div>';
+    if (ed) ed.innerHTML = '';
+    return;
+  }
+  box.innerHTML = agentSafb.items.slice(0, 30).map(function (it) {
+    const rid = String(it.run_id || '');
+    const on = rid && rid === agentSafb.selected;
+    return '<div class="agent-item" data-safb-item="' + esc(rid) + '">'
+      + '<div class="agent-row"><span class="chip">SA</span>'
+      + '<span class="muted">' + esc(rid || '(no run_id)') + '</span>'
+      + '<span class="chip">' + esc(String(it.mode || '-')) + '</span>'
+      + '<span class="chip">' + (it.ok ? 'ok' : 'fail') + '</span>'
+      + '<span class="muted">reward=' + esc(String(it.reward)) + '</span>'
+      + '<span class="muted">human=' + esc(String(it.human_rating == null ? '-' : it.human_rating)) + '</span>'
+      + '</div><div>' + esc(String(it.task || '').slice(0, 220)) + '</div>'
+      + (it.summary ? '<div class="muted">' + esc(String(it.summary).slice(0, 300)) + '</div>' : '')
+      + '<div class="agent-row"><button class="ghost" data-safb-select="' + esc(rid) + '">'
+      + (on ? '已选中' : '选择反馈') + '</button></div></div>';
+  }).join('');
+  if (!ed) return;
+  const it = agentSafb.items.find(function (x) { return String(x.run_id || '') === String(agentSafb.selected || ''); });
+  if (!it) { ed.innerHTML = ''; return; }
+  ed.innerHTML = '<div class="agent-item"><div class="agent-row"><span class="chip">反馈</span>'
+    + '<span class="muted">' + esc(agentSafb.selected) + '</span></div>'
+    + '<p><label>评级 <select id="agent-safb-rating">'
+    + '<option value="1">+1 好</option><option value="0">0 中性</option><option value="-1">-1 差</option>'
+    + '</select></label></p>'
+    + '<p><label>备注 <textarea id="agent-safb-note" rows="3" style="width:80%">' + esc(String(it.human_note || '')) + '</textarea></label></p>'
+    + '<p><button data-safb-submit="1">提交 SA 反馈</button>'
+    + ' <button class="ghost" data-safb-cancel="1">取消</button>'
+    + ' <span class="muted" id="agent-safb-msg"></span></p></div>';
+}
+
+async function agentSubmitSafb() {
+  if (!agentSafb.selected) return;
+  const r = $('#agent-safb-rating');
+  const n = $('#agent-safb-note');
+  const msg = $('#agent-safb-msg');
+  try {
+    const j = await api('/api/sa/feedback', { method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({run_id: agentSafb.selected, rating: Number((r && r.value) || 0), note: String((n && n.value) || '')}) });
+    if (!j || !j.ok) throw new Error((j && j.error) || '反馈失败');
+    agentSafb.selected = '';
+    await agentLoadSafb();
+  } catch (e) {
+    if (msg) msg.textContent = '反馈失败：' + String(e && e.message || e);
+  }
+}
+
+document.addEventListener('click', function (e) {
+  const t = e.target && e.target.closest ? e.target.closest('[data-safb-select],[data-safb-submit],[data-safb-cancel]') : null;
+  if (!t) return;
+  if (t.hasAttribute('data-safb-select')) {
+    agentSafb.selected = t.getAttribute('data-safb-select') || '';
+    agentRenderSafb();
+  } else if (t.hasAttribute('data-safb-cancel')) {
+    agentSafb.selected = '';
+    agentRenderSafb();
+  } else if (t.hasAttribute('data-safb-submit')) {
+    agentSubmitSafb();
+  }
+});
+
+document.addEventListener('click', function (e) {
+  if (e.target && e.target.id === 'agent-safb-refresh') {
+    agentSafb.q = String((document.querySelector('#agent-safb-q') || {}).value || '');
+    agentLoadSafb();
+  }
+});
+
+document.addEventListener('input', function (e) {
+  if (e.target && e.target.id === 'agent-safb-q') {
+    agentSafb.q = String(e.target.value || '');
+  }
+});
+
+document.addEventListener('change', function (e) {
+  if (e.target && e.target.id === 'agent-safb-q') {
+    agentSafb.q = String(e.target.value || '');
+    agentLoadSafb();
+  }
+});
+
+document.addEventListener('keydown', function (e) {
+  if (e.target && e.target.id === 'agent-safb-q' && e.key === 'Enter') {
+    e.preventDefault();
+    agentSafb.q = String(e.target.value || '');
+    agentLoadSafb();
+  }
+});
+
+
 function agentRenderTasks() {
   const box = $('#agent-tasks');
   if (!box) return;
@@ -12597,6 +12719,7 @@ const AGENT_GROUPS_BY_TAB = {
   0: ['tasks'], 1: ['results'], 2: ['knowledge', 'hot'],
   3: ['chats', 'sessions'], 4: ['artifacts', 'outputs'],
   5: ['proposals'], 6: [], 7: ['schedule'], 8: ['schedule'], 9: ['hot'],
+  10: [],
 };
 function agentTabScope(idx) {
   const g = AGENT_GROUPS_BY_TAB[Number(idx) || 0] || [];
@@ -14651,6 +14774,7 @@ initDgtfAgentConfig();
       const secs = document.querySelectorAll('#view-agent .agent-grid .agent-sec');
       secs.forEach(function (s, i) { s.classList.toggle('agent-tab-hidden', i !== idx); });
       if (idx === 7) refreshV2Panel();
+      if (idx === 10) agentLoadSafb();
       /* 懒加载补位：该标签页需要的组如果还没被拉过，就补一次。
          agentLoadedScope === null 表示做过全量刷新，什么都不用补。 */
       (function () {
@@ -15806,102 +15930,6 @@ document.addEventListener('keydown', function (e) {
 });
 
 
-
-let _saFbData = { items: [], stats: {}, selected: '' };
-let _saFbMsg = '';
-
-async function loadSaFeedback() {
-  const box = document.querySelector('#sa-feedback-body');
-  if (box) box.innerHTML = '<p class="signoff-hint">读取 SA 反馈…</p>';
-  const d = await api('/api/sa/feedback');
-  _saFbData = { items: (d && d.items) || [], stats: (d && d.stats) || {}, selected: _saFbData.selected || '' };
-  renderSaFeedback();
-}
-
-function renderSaFeedback() {
-  const box = document.querySelector('#sa-feedback-body');
-  if (!box) return;
-  const st = _saFbData.stats || {};
-  let h = '<div class="signoff-auto"><h4>SA 人工反馈 <span class="signoff-hint">独立于签署账本；只进入自反馈 RL/Q</span></h4>'
-    + '<p class="signoff-hint">episodes=' + esc(String(st.episodes || 0))
-    + '　states=' + esc(String(st.states || 0))
-    + '　human_feedback=' + esc(String(st.human_feedback || 0))
-    + '　method=' + esc(String(st.method || '-')) + '</p>'
-    + '<p><button class="ghost" data-sa-fb-action="refresh">刷新</button>'
-    + ' <span id="sa-fb-msg" class="signoff-hint">' + esc(_saFbMsg || '') + '</span></p>';
-  const items = _saFbData.items || [];
-  if (!items.length) {
-    h += '<p class="signoff-hint">还没有 SA run 反馈记录；先跑一次 SA 任务。</p></div>';
-    box.innerHTML = h;
-    return;
-  }
-  h += '<div class="signoff-fb-list">';
-  items.slice(0, 20).forEach(function (it) {
-    const rid = String(it.run_id || '');
-    const mark = (rid && rid === _saFbData.selected) ? ' style="outline:1px solid #6a5acd"' : '';
-    h += '<div class="signoff-auto" ' + mark + '><p><strong>' + esc(rid || '(no run_id)')
-      + '</strong>　mode=' + esc(String(it.mode || '-'))
-      + '　ok=' + esc(String(it.ok)) + '　reward=' + esc(String(it.reward))
-      + '　human=' + esc(String(it.human_rating == null ? '-' : it.human_rating)) + '</p>'
-      + '<p class="signoff-hint">' + esc(String(it.task || '').slice(0, 180)) + '</p>'
-      + '<p><button class="ghost" data-sa-fb-action="select" data-run-id="' + esc(rid) + '">选择反馈</button></p></div>';
-  });
-  h += '</div>';
-  if (_saFbData.selected) {
-    const it = items.find(function (x) { return String(x.run_id || '') === String(_saFbData.selected || ''); }) || {};
-    h += '<div class="signoff-auto"><h4>反馈：' + esc(_saFbData.selected) + '</h4>'
-      + '<p><label>评级 <select id="sa-fb-rating">'
-      + '<option value="1">+1 好</option><option value="0">0 中性</option><option value="-1">-1 差</option>'
-      + '</select></label></p>'
-      + '<p><label>备注 <textarea id="sa-fb-note" rows="3" style="width:80%">' + esc(String(it.human_note || '')) + '</textarea></label></p>'
-      + '<p><button data-sa-fb-action="submit">提交 SA 反馈</button>'
-      + ' <button class="ghost" data-sa-fb-action="cancel">取消</button></p></div>';
-  }
-  h += '</div>';
-  box.innerHTML = h;
-}
-
-async function submitSaFeedback() {
-  if (!_saFbData.selected) return;
-  const r = document.querySelector('#sa-fb-rating');
-  const n = document.querySelector('#sa-fb-note');
-  const rating = Number((r && r.value) || 0);
-  const note = String((n && n.value) || '');
-  try {
-    const j = await api('/api/sa/feedback', { method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ run_id: _saFbData.selected, rating: rating, note: note }) });
-    if (!j || !j.ok) throw new Error((j && j.error) || '反馈失败');
-    _saFbMsg = '已记录 SA 反馈：' + _saFbData.selected + ' / ' + rating;
-    _saFbData.selected = '';
-    await loadSaFeedback();
-  } catch (e) {
-    _saFbMsg = '反馈失败：' + String(e && e.message || e);
-    renderSaFeedback();
-  }
-}
-
-document.addEventListener('click', function (e) {
-  const b = e.target && e.target.closest ? e.target.closest('[data-sa-fb-action]') : null;
-  if (!b) return;
-  const a = b.getAttribute('data-sa-fb-action');
-  const panel = document.querySelector('#sa-feedback-panel');
-  if (a === 'toggle') {
-    if (panel) panel.style.display = (panel.style.display === 'none' || !panel.style.display) ? 'block' : 'none';
-    if (panel && panel.style.display === 'block') loadSaFeedback().catch(function (err) { _saFbMsg = String(err && err.message || err); renderSaFeedback(); });
-  } else if (a === 'refresh') {
-    loadSaFeedback().catch(function (err) { _saFbMsg = String(err && err.message || err); renderSaFeedback(); });
-  } else if (a === 'select') {
-    _saFbData.selected = b.getAttribute('data-run-id') || '';
-    _saFbMsg = '';
-    renderSaFeedback();
-  } else if (a === 'cancel') {
-    _saFbData.selected = '';
-    renderSaFeedback();
-  } else if (a === 'submit') {
-    submitSaFeedback();
-  }
-});
 
 let _extData = null;
 let _extCfg = null;

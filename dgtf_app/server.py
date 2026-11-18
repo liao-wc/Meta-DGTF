@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.10"
+APP_VERSION = "2.15.12"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -21302,30 +21302,27 @@ class Handler(BaseHTTPRequestHandler):
                     FeedbackMemory as _FBM)
                 _root_fb = Path(__file__).resolve().parent.parent
                 _fb = _FBM(_root_fb)
-                _rows = list(reversed(_fb.episodes()))[:40]
-                _items = []
-                for _ep in _rows:
-                    _items.append({
-                        "run_id": str(_ep.get("run_id") or ""),
-                        "task": str(_ep.get("task") or "")[:600],
-                        "task_class": str(_ep.get("task_class") or ""),
-                        "mode": str(_ep.get("mode") or ""),
-                        "backend": str(_ep.get("backend") or ""),
-                        "ok": bool(_ep.get("ok")),
-                        "quality": _ep.get("quality"),
-                        "reward": _ep.get("reward"),
-                        "ms": _ep.get("ms"),
-                        "ts": _ep.get("ts"),
-                        "summary": str(_ep.get("summary") or "")[:400],
-                        "lesson": str(_ep.get("lesson") or "")[:300],
-                        "human_rating": _ep.get("human_rating"),
-                        "human_note": str(_ep.get("human_note") or "")[:300],
-                    })
+                try:
+                    _limit = int((q.get("limit") or ["40"])[0])
+                except Exception:
+                    _limit = 40
+                try:
+                    _offset = int((q.get("offset") or ["0"])[0])
+                except Exception:
+                    _offset = 0
+                _query = str((q.get("q") or [""])[0] or "")
+                _page = _fb.list_runs(limit=_limit, offset=_offset,
+                                      query=_query)
                 return self._json({
-                    "ok": True, "stats": _fb.stats(), "items": _items,
+                    "ok": True, "stats": _fb.stats(),
+                    "items": _page.get("items") or [],
+                    "total": _page.get("total") or 0,
+                    "offset": _page.get("offset") or 0,
+                    "limit": _page.get("limit") or _limit,
                     "human_feedback": _fb.human_count(),
                     "note": "SA 人工反馈与人类签署账本独立；反馈只进入 RL/Q 更新，不改签署结论",
                 })
+
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/signoff/pending":

@@ -124,5 +124,41 @@ class TestFeedbackEnhancements(unittest.TestCase):
         self.assertGreater(m.reward(a), m.reward(b))
 
 
+class TestFeedbackListingAndUCB(unittest.TestCase):
+    def test_list_runs_dedup_and_search(self):
+        with tempfile.TemporaryDirectory() as td:
+            m = FeedbackMemory(td)
+            a = _arch(task="读取 README")
+            a["run_id"] = "r-a"
+            b = _arch(task="部署服务")
+            b["run_id"] = "r-b"
+            m.record_arch(a)
+            m.record_arch(b)
+            page = m.list_runs(query="README")
+        self.assertEqual(page["total"], 1)
+        self.assertEqual(page["items"][0]["run_id"], "r-a")
+
+    def test_human_feedback_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as td:
+            m = FeedbackMemory(td)
+            a = _arch()
+            a["run_id"] = "r-idem"
+            m.record_arch(a)
+            one = m.add_human_feedback(1.0, "好", run_id="r-idem")
+            two = m.add_human_feedback(1.0, "好", run_id="r-idem")
+            hc = m.human_count()
+        self.assertEqual(one.get("rating"), two.get("rating"))
+        self.assertEqual(hc, 1)
+
+    def test_ucb_recommendation(self):
+        with tempfile.TemporaryDirectory() as td:
+            m = FeedbackMemory(td)
+            for _ in range(4):
+                m.update_q("qa", "tools", "native", 1.0)
+            rec = m.recommend("今天状态如何", "tools", explore=True)
+        self.assertEqual(rec.get("action"), "native")
+        self.assertIn("ucb", rec)
+
+
 if __name__ == "__main__":
     unittest.main()
