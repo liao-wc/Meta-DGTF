@@ -1,3 +1,23 @@
+【App 2.15.3（2026-11-18，PERF · 运行时动态最优 + 并行 DAG + 自主 UI 统计）】· 引擎 V2.4.1
+【动态编排】11 层骨架固定；工程师层由模型运行时选择 mode/layers/tools/backends，移除固定 route 预设；DAG 每步动态选下一就绪节点。
+【最优】任务类 answer/read/action/research 纠偏；候选计划评分 est_ms/quality/score；小预算降级；fast_tool 简单读 4.1s、answer 2.5s（此前 native 26s）。
+【并行】独立且非写 DAG 节点用线程池并行，记录 parallel_batches/parallel_nodes；单测覆盖两个独立节点。
+【统计/UI】orchestration_stats 记录 mode/layers/task_class/n/ok/fail/avg_ms；App 自主面板展示运行时统计。
+【验证】SA 单测 322/322 PASS（skipped=1）；App 自测 495/0；fast_gate 37/37；dynamic_routing_live / dynamic_optimal_r2 证据落盘。
+【边界】score 仍为启发式；复杂任务质量优先；11 层与审计不变。
+【App 2.15.2（2026-11-18，HOTFIX · 自主任务卡片 JS 语法错误导致整页脚本失效）】· 引擎 V2.4.1
+【现象】打开 App 侧边栏北斗七星不渲染、Agent 灯为空、读数台无内容、所有按钮无响应；控制台 toggleDshMode is not defined。
+【根因】4a3e85ac（15:49 autonomy App 自主 UI）把 rows.join('\n') 写成字符串内真实换行，app.js 解析失败（SyntaxError: Invalid or unexpected token），整份脚本不执行。
+【修复】恢复 rows.join 的转义换行；node --check 校验 app.js/app.v1.js/theme-boot.js 全部 PASS；版本 2.15.1 → 2.15.2，静态 ?v=2.15.2-release 强制刷新缓存。
+【验证】ui_automation_check 13/13 PASS；/api/ping、/api/health 200；app_version_check 2.15.2 PASS；file_integrity 0 bad。
+【边界】只改静态前端一行 + 版本串；后端与自主循环 API 未动；/api/dashboard 3.6-12.2s 偏慢属既有性能问题，另行处理。
+【App 2.15.1（2026-11-18，FIX · 恢复 autonomous 内核 + 网络噪声日志治理）】· 引擎 V2.4.1
+【修复】2.14.0 M2 删除把 autonomy_loop.py / autonomy_templates.py 一起删掉，但 autonomy_driver、GET/POST /api/agent/mission 与 App「自主任务」卡片仍在引用 —— 恢复两模块（纯状态机 + 模板库，无旧链依赖）；mission 全量 500 消失，UI 回归的浏览器 SEVERE（mission 500 + dgtf.ico 501）同时消失。
+【修复】GET 错误在读完 POST body 前返回时，keep-alive 连接残留 body 会被当成下一请求行（实测 501 Unsupported method 请求行污染）；随 mission 修复消失，不再有该错误路径。
+【健壮性】_QuietThreadingHTTPServer.handle_error 对 ssl.SSLError / SSLEOFError / TimeoutError 只写一行 [net] ignored，不再打整段 traceback 污染错误日志（历史 traceback 归档到 archive/logs/）。
+【修复】scripts/ui_automation_check.py 在 GBK 控制台 print 含人民币符号的读数台文本会 UnicodeEncodeError，把通过的回归判成失败；stdout/stderr 统一 UTF-8。
+【验证】mission GET/POST 200；ui_automation_check 14/14 PASS；app_full_check ok=true / fails=[]（57 项）；fast_gate 37/37；app_version_check 2.15.1 PASS。
+【边界】只恢复被误删且仍被引用的两模块，不回退 2.14.0 其余旧链清理；运行中的 App 需下次重启才加载 handle_error 改动，mission 路由懒加载已即时生效。
 【App 2.15.0（2026-11-18，FULL · 满血默认：真引擎 + LLM 复核修复 + SA V0.14.0）】· 引擎 V2.4.1
 【默认】深/研究任务默认 kernel_engine（SA 内移植 V2.4.1 引擎）；工具/写任务走 agent_loop；非对话任务启用 LLM 复核 + 有界修复（默认 1 次）；纯对话仍 backend_chain 直答，答案逐字不变。
 【复核】非对话 negative → LLM 修复（review_repairs=1）→ 仍 negative 则 pre.review fail、阻断发布；无 key 自动降级确定性规则；纯对话不调用 LLM 改写。

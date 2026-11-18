@@ -181,6 +181,46 @@ def _run_fast_tool(task: str, llm, c: dict, emit=None) -> dict:
     }
 
 
+def _exec_dag_node(n: dict, c: dict, llm, emit, done: dict) -> dict:
+    from ..dgtf_native.executor import LLMLayerExecutor
+    from ..dgtf_native.tool_ops import NativeToolExecutor
+    task = str(n.get("instruction") or "")
+    deps = [str(x) for x in (n.get("depends_on") or [])]
+    dep_txt = (chr(10) * 2).join(
+        "%s: %s" % (d, str((done.get(d) or {}).get("answer") or "")[:2000])
+        for d in deps if (done.get(d) or {}).get("answer"))
+    if dep_txt:
+        task += (chr(10) * 2) + "依赖结果：" + (chr(10) * 2) + dep_txt
+    cap_node = str(n.get("capability") or "")
+    node_ctx = dict(c)
+    node_ctx["max_tokens"] = max(60000, int(c.get("max_tokens") or 0))
+    node_ctx["max_calls"] = max(16, int(c.get("max_calls") or 0))
+    node_ctx["task_timeout_s"] = max(600.0,
+                                     float(c.get("task_timeout_s") or 0))
+    try:
+        if cap_node == "synthesis" or str(n.get("engine")) == "backend_chain":
+            res = _run_answer(task, llm, node_ctx, emit=emit)
+        else:
+            base = LLMLayerExecutor(llm=llm)
+            ex = NativeToolExecutor(
+                base, llm, str(c.get("root") or "."),
+                str(c.get("permission") or "workspace-write"),
+                bool(c.get("allow_web", True)),
+                int(c.get("max_tool_steps") or 6), emit=emit,
+                tool_layers=("1",))
+            out = _native_run(task, node_ctx, ex, [], ("1", "all"),
+                              emit=emit)
+            res = {"answer": str(out.get("answer") or ""),
+                   "ok": bool(out.get("ok")),
+                   "evidence": list(getattr(ex, "evidence", []) or []),
+                   "jumps": list(getattr(ex, "jumps", []) or [])}
+    except Exception as exc:  # noqa: BLE001
+        res = {"answer": "", "ok": False,
+               "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+    res["_cap"] = cap_node
+    return res
+
+
 def _run_dag(exec_plan: dict, c: dict, llm, emit=None) -> dict:
     """Runtime DAG: topology comes from the planner, but the next ready node is
     chosen at runtime by DynamicOrchestrator. No fixed list-order execution."""
@@ -199,6 +239,8 @@ def _run_dag(exec_plan: dict, c: dict, llm, emit=None) -> dict:
     skipped = set()
     trace = []
     order = []
+    parallel_batches = 0
+    parallel_nodes = 0
     while pending:
         ready = []
         for n in list(pending):
@@ -212,49 +254,52 @@ def _run_dag(exec_plan: dict, c: dict, llm, emit=None) -> dict:
                 ready.append(n)
         if not ready:
             break
+        # 独立就绪节点可并行；动作类节点保持串行避免写冲突。
+        _safe = all(str(n.get("capability") or "") not in (
+            "action", "execute", "write") for n in ready)
+        _parallel = bool(c.get("dag_parallel", True)) and len(ready) > 1 and _safe
+        if _parallel:
+            from concurrent.futures import ThreadPoolExecutor, as_completed
+            batch = ready[:4]
+            for n in batch:
+                pending.remove(n)
+            with ThreadPoolExecutor(max_workers=len(batch)) as pool:
+                futs = {pool.submit(_exec_dag_node, n, c, llm, emit, done): n
+                        for n in batch}
+                for fut in as_completed(futs):
+                    n = futs[fut]
+                    nid = str(n.get("id") or "")
+                    try:
+                        res = fut.result()
+                    except Exception as exc:  # noqa: BLE001
+                        res = {"answer": "", "ok": False,
+                               "error": "%s: %s" % (type(exc).__name__,
+                                                    str(exc)[:160])}
+                    order.append(nid)
+                    if res.get("ok") and str(res.get("answer") or "").strip():
+                        done[nid] = res
+                        trace.append({"node": nid, "status": "done",
+                                      "cap": res.get("_cap") or "",
+                                      "jumps": res.get("jumps") or [],
+                                      "parallel": True})
+                    else:
+                        failed.add(nid)
+                        trace.append({"node": nid, "status": "failed",
+                                      "parallel": True})
+            parallel_batches += 1
+            parallel_nodes += len(batch)
+            continue
         n = controller.choose_node(ready, done, c)
         if str(n.get("id")) not in [str(x.get("id")) for x in pending]:
             n = ready[0]
         pending.remove(n)
         nid = str(n.get("id") or "")
         order.append(nid)
-        deps = [str(x) for x in (n.get("depends_on") or [])]
-        task = str(n.get("instruction") or "")
-        dep_txt = (chr(10) * 2).join(
-            "%s: %s" % (d, str((done.get(d) or {}).get("answer") or "")[:2000])
-            for d in deps if (done.get(d) or {}).get("answer"))
-        if dep_txt:
-            task += (chr(10) * 2) + "依赖结果：" + (chr(10) * 2) + dep_txt
-        cap_node = str(n.get("capability") or "")
-        node_ctx = dict(c)
-        node_ctx["max_tokens"] = max(60000, int(c.get("max_tokens") or 0))
-        node_ctx["max_calls"] = max(16, int(c.get("max_calls") or 0))
-        node_ctx["task_timeout_s"] = max(600.0,
-                                         float(c.get("task_timeout_s") or 0))
-        try:
-            if cap_node == "synthesis" or str(n.get("engine")) == "backend_chain":
-                res = _run_answer(task, llm, node_ctx, emit=emit)
-            else:
-                base = LLMLayerExecutor(llm=llm)
-                ex = NativeToolExecutor(
-                    base, llm, str(c.get("root") or "."),
-                    str(c.get("permission") or "workspace-write"),
-                    bool(c.get("allow_web", True)),
-                    int(c.get("max_tool_steps") or 6), emit=emit,
-                    tool_layers=("1",))
-                out = _native_run(task, node_ctx, ex, [], ("1", "all"),
-                                  emit=emit)
-                res = {"answer": str(out.get("answer") or ""),
-                       "ok": bool(out.get("ok")),
-                       "evidence": list(getattr(ex, "evidence", []) or []),
-                       "jumps": list(getattr(ex, "jumps", []) or [])}
-        except Exception as exc:  # noqa: BLE001
-            res = {"answer": "", "ok": False,
-                   "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+        res = _exec_dag_node(n, c, llm, emit, done)
         if res.get("ok") and str(res.get("answer") or "").strip():
             done[nid] = res
             trace.append({"node": nid, "status": "done",
-                          "cap": cap_node,
+                          "cap": res.get("_cap") or "",
                           "jumps": res.get("jumps") or []})
         else:
             failed.add(nid)
@@ -313,7 +358,9 @@ def _run_dag(exec_plan: dict, c: dict, llm, emit=None) -> dict:
         "meta": {"engine": "sa_core", "dag": {"nodes": trace,
                                              "failed": sorted(failed),
                                              "skipped": sorted(skipped),
-                                             "dynamic_order": order},
+                                             "dynamic_order": order,
+                                             "parallel_batches": parallel_batches,
+                                             "parallel_nodes": parallel_nodes},
                  "layer_map": _layer_map()},
         "output": answer, "events": [],
         "ms": int((time.time() - t0) * 1000), "fallback_from": "",

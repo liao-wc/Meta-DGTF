@@ -18597,10 +18597,20 @@ function _saHistSearchRemote(q, showTest) {
       }).slice(0, 8).map(function (x) {
         return '[' + x.status + '] ' + (x.title || x.id || '');
       });
+      let statsTxt = '';
+      try {
+        const modes = ((d.orchestration_stats || {}).modes || []).slice(0, 3);
+        if (modes.length) {
+          statsTxt = '\n\n运行时统计：' + modes.map(function (m) {
+            return (m.mode || '?') + ' n=' + (m.n || 0)
+              + ' ok=' + (m.ok || 0) + ' fail=' + (m.fail || 0)
+              + ' avg=' + Math.round(Number(m.avg_ms || 0)) + 'ms';
+          }).join(' · ');
+        }
+      } catch (e) {}
       if ($goals()) {
-        $goals().textContent = rows.length ? rows.join('
-')
-          : '暂无目标；点「启动自主」或调用 API 添加。';
+        $goals().textContent = (rows.length ? rows.join('\n')
+          : '暂无目标；点「启动自主」或调用 API 添加。') + statsTxt;
       }
     } catch (e) {
       if ($state()) $state().textContent = '状态：读取失败';

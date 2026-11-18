@@ -73,6 +73,28 @@ class TestSACore(unittest.TestCase):
         self.assertEqual(out["meta"]["dag"]["nodes"][0]["status"], "done")
         self.assertEqual(out["answer"], "synthesis")
 
+    def test_independent_dag_nodes_run_parallel(self):
+        class L:
+            def chat(self, msgs, **kw):
+                return {"content": "ok"}
+        native = {"status": "done", "answer": "node", "ok": True,
+                  "control_plane": "layer_scheduler", "results": {},
+                  "error": ""}
+        plan = {"orchestration": {"nodes": [
+            {"id": "a", "engine": "dgtf_native", "capability": "read",
+             "instruction": "read a", "depends_on": []},
+            {"id": "b", "engine": "dgtf_native", "capability": "read",
+             "instruction": "read b", "depends_on": []},
+        ]}}
+        with mock.patch.object(sa_core, "_llm", return_value=L()),              mock.patch.object(sa_core, "_native_run", return_value=native):
+            out = sa_core.run_core(
+                dict(plan, capability_class="tools",
+                     request={"task": "read both"}, budget={}),
+                {"autonomy": "full", "fast_tool": False,
+                 "dag_parallel": True})
+        self.assertTrue(out["ok"])
+        self.assertGreaterEqual(out["meta"]["dag"]["parallel_batches"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

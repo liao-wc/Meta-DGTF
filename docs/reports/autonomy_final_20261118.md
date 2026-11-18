@@ -178,3 +178,17 @@ Super Agent 已完成 P0-P3 四阶段自主闭环，并通过无人值守目标�
 - plan 结果带 score 字段，优化器据此记录/比较候选。
 - 任务类：answer/read/action/research/qa。
 - 实测：README 4.1s fast_tool，日期 2.5s answer；plan source=model+optimizer。
+
+
+## 并行 DAG + 双目标 + App 统计（16:43）
+
+- DAG 独立就绪节点并行执行：
+  - 非 action/写节点且 ready>1 → ThreadPoolExecutor 并行
+  - 记录 parallel_batches / parallel_nodes
+  - 单测验证两个独立节点 parallel_batches>=1
+- 质量/成本双目标：
+  - score 估算 est_ms / quality / score
+  - action/research 的 quality 必须 native，否则 0
+  - 历史 avg_ms 参与估算
+- App /api/autonomy/status 返回 orchestration_stats
+- App 自主面板显示 mode/n/ok/fail/avg_ms 统计
