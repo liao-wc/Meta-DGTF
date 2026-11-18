@@ -167,3 +167,14 @@ Super Agent 已完成 P0-P3 四阶段自主闭环，并通过无人值守目标�
   - README：4.1s，fast_tool，plan.source=model+optimizer，task_class=read
   - 日期：2.5s，answer，task_class=answer
 - 证据：docs/reports/dynamic_optimal_r2.json
+
+
+## 候选计划评分（16:35）
+
+- dynamic_orchestrator.score：
+  - 估算 est_ms（模式基线 + 层数成本，优先使用历史 avg_ms）
+  - quality（action/research 必须 native，否则 0）
+  - score = est_ms / quality，lower is better
+- plan 结果带 score 字段，优化器据此记录/比较候选。
+- 任务类：answer/read/action/research/qa。
+- 实测：README 4.1s fast_tool，日期 2.5s answer；plan source=model+optimizer。

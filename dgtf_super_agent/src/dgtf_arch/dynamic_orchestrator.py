@@ -80,6 +80,33 @@ class DynamicOrchestrator:
         return {"layers": list(LAYERS), "tools": tools,
                 "backends": backends}
 
+    def score(self, plan: dict, task: str = "", ctx: dict = None) -> dict:
+        """Estimate cost/latency/quality for a candidate plan; lower is better."""
+        p = dict(plan or {})
+        cls = str(p.get("task_class") or task_class(task))
+        mode = str(p.get("mode") or "native")
+        layers = len(p.get("layers") or [])
+        base = {"answer": 1200, "fast_tool": 3000, "native": 12000}.get(
+            mode, 12000)
+        est = base + max(0, layers - 1) * 6000
+        quality = {"answer": 1, "fast_tool": 1, "native": 2}.get(mode, 1)
+        if cls == "action" and mode != "native":
+            quality = 0
+        if cls == "research" and mode != "native":
+            quality = 0
+        try:
+            from .orchestration_stats import snapshot
+            for r in snapshot(self.root)["modes"]:
+                if (str(r.get("mode")) == mode
+                        and int(r.get("fail") or 0) < 3):
+                    est = float(r.get("avg_ms") or est) or est
+                    break
+        except Exception:
+            pass
+        return {"class": cls, "mode": mode, "layers": layers,
+                "est_ms": round(est, 1), "quality": quality,
+                "score": round(est / max(1, quality), 1)}
+
     def _simple_read(self, task: str) -> bool:
         low = str(task or "").lower()
         if not any(w in low for w in ("读取", "查看", "阅读", "打开",
@@ -139,6 +166,10 @@ class DynamicOrchestrator:
                       "source": str(p.get("source") or "model") + "+optimizer",
                       "reason": (str(p.get("reason") or "") +
                                  "；runtime_optimizer:task_class_research")})
+        try:
+            p["score"] = self.score(p, task, c)
+        except Exception:
+            pass
         try:
             _budget = float(c.get("task_timeout_s")
                             or c.get("max_wall_s") or 0)
