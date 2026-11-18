@@ -15,6 +15,8 @@ ALPHA = 0.22
 MAX_EPISODES = 1200
 MAX_STATES = 600
 MIN_VISITS = 3
+_ARCH_CACHE = {}
+_ARCH_CACHE_TTL = 15.0
 
 
 def _tok(text: str) -> set:
@@ -248,6 +250,20 @@ class FeedbackMemory:
         rows = self.episodes()
         ep = next((x for x in reversed(rows)
                    if str(x.get("run_id") or "") == str(run_id or "")), None)
+        if ep is None and str(run_id or ""):
+            try:
+                _rf = (self.root / "dgtf_memory" / "super_agent_runs"
+                       / str(run_id) / "run.json")
+                _rd = json.loads(_rf.read_text(encoding="utf-8",
+                                               errors="replace"))
+                _m, _cp = self._mode(_rd)
+                ep = {"task": str(_rd.get("task") or ""),
+                      "task_class": _task_class(str(_rd.get("task") or ""), _cp),
+                      "capability": _cp, "mode": _m,
+                      "backend": str((_rd.get("engine") or {}).get("backend") or ""),
+                      "reward": self.reward(_rd), "run_id": str(run_id or "")}
+            except Exception:
+                ep = None
         if ep is None and rows:
             ep = rows[-1]
         if ep:
@@ -445,6 +461,17 @@ class FeedbackMemory:
                             float(p.get("success_rate") or 0),
                             float(p.get("avg_reward") or 0)))
         try:
+            _bb = self.backend_scores(_task_class(task))
+            if _bb:
+                lines.append("- 后端经验：" + "；".join(
+                    "%s n=%s reward=%.2f success=%.2f"
+                    % (x.get("backend"), x.get("n"),
+                       float(x.get("avg_reward") or 0),
+                       float(x.get("success_rate") or 0))
+                    for x in _bb[:3]))
+        except Exception:
+            pass
+        try:
             for p in self.eml_priors(task, k=3):
                 lines.append("- EML 先验：%s｜mode=%s reward=%s confidence=%s"
                              % (p.get("task_class"), p.get("mode"),
@@ -492,47 +519,136 @@ class FeedbackMemory:
         return {"episodes": len(keep), "states": len(pruned),
                 "semantic_patterns": len(sem.get("patterns") or [])}
 
+    def backend_scores(self, task_class: str = "") -> list:
+        """按 backend 聚合经验，供可选后端排序/回忆。"""
+        cls = str(task_class or "")
+        rows = {}
+        for ep in self.episodes():
+            if cls and str(ep.get("task_class") or "") != cls:
+                continue
+            backend = str(ep.get("backend") or "")
+            if not backend:
+                continue
+            row = rows.setdefault(backend, {"backend": backend, "n": 0,
+                                            "ok": 0, "reward": 0.0,
+                                            "quality": 0.0})
+            row["n"] += 1
+            row["ok"] += 1 if ep.get("ok") else 0
+            row["reward"] += float(ep.get("reward") or 0)
+            row["quality"] += float(ep.get("quality") or 0)
+        out = []
+        for row in rows.values():
+            n = max(1, row["n"])
+            out.append({"backend": row["backend"], "n": row["n"],
+                        "success_rate": round(row["ok"] / n, 3),
+                        "avg_reward": round(row["reward"] / n, 4),
+                        "avg_quality": round(row["quality"] / n, 4)})
+        out.sort(key=lambda x: (-x["avg_reward"], -x["success_rate"],
+                                -x["n"], x["backend"]))
+        return out
+
+    def prefer_backend(self, task: str = "", cap: str = "",
+                       min_n: int = 2, exclude=()) -> dict:
+        """从历史中选可选后端；样本不足/无匹配返回空。"""
+        cls = _task_class(task, cap)
+        ex = {str(x) for x in (exclude or ())}
+        rows = [x for x in self.backend_scores(cls)
+                if x["backend"] not in ex and int(x["n"]) >= int(min_n)]
+        if not rows:
+            rows = [x for x in self.backend_scores("")
+                    if x["backend"] not in ex and int(x["n"]) >= int(min_n)]
+        return rows[0] if rows else {}
+
+    def _arch_items(self) -> list:
+        """读取 super_agent_runs 的 run.json，形成完整 SA run 库。"""
+        now = time.time()
+        key = str(self.root)
+        hit = _ARCH_CACHE.get(key)
+        if hit and now - float(hit[0]) < _ARCH_CACHE_TTL:
+            return list(hit[1])
+        runs_dir = self.root / "dgtf_memory" / "super_agent_runs"
+        rows = []
+        try:
+            files = sorted(runs_dir.glob("*/run.json"),
+                           key=lambda f: f.stat().st_mtime, reverse=True)
+        except Exception:
+            files = []
+        for f in files:
+            try:
+                d = json.loads(f.read_text(encoding="utf-8", errors="replace"))
+            except Exception:
+                continue
+            if bool(d.get("legacy")):
+                continue
+            _task_txt = str(d.get("task") or "")
+            _eng_name = str((d.get("engine") or {}).get("name") or "")
+            if _eng_name == "dry" or "性能基线" in _task_txt:
+                continue
+            status = str(d.get("status") or "")
+            ok = status in ("pass", "warn", "degraded")
+            mode, cap = self._mode(d)
+            reward = self.reward(d)
+            rows.append({
+                "run_id": str(d.get("run_id") or f.parent.name),
+                "task": self._clean(str(d.get("task") or ""), 600),
+                "task_class": _task_class(str(d.get("task") or ""), cap),
+                "mode": mode,
+                "backend": str((d.get("engine") or {}).get("backend") or ""),
+                "ok": ok,
+                "quality": round(self._quality(d), 4),
+                "reward": reward,
+                "ms": int(d.get("ms") or (d.get("engine") or {}).get("ms") or 0),
+                "ts": d.get("finished_at") or d.get("created_at")
+                      or f.stat().st_mtime,
+                "summary": self._clean(str(d.get("answer") or ""), 400),
+                "lesson": self._clean(self._lesson(d, ok), 300),
+                "human_rating": None, "human_note": "",
+            })
+        _ARCH_CACHE[key] = (now, rows)
+        return list(rows)
+
     def list_runs(self, limit: int = 40, offset: int = 0,
                   query: str = "") -> dict:
-        """最近 SA run 的人均可读列表；按 run_id 去重取最新。"""
+        """完整 SA run 库（run.json）叠加人工反馈；按 run_id 去重取最新。"""
         q = str(query or "").strip().lower()
-        latest = {}
-        order = []
+        rows = self._arch_items()
+        by_id = {str(x.get("run_id") or ""): x for x in rows}
+        # 仅有 feedback episode、没有 run.json 的记录也显示（测试/历史）。
         for ep in self.episodes():
             rid = str(ep.get("run_id") or "")
-            key = rid or ("ts:" + str(ep.get("ts") or ""))
-            if key not in latest:
-                order.append(key)
-            latest[key] = ep
-        rows = []
-        for key in order:
-            ep = latest.get(key) or {}
-            text = (str(ep.get("task") or "") + " "
-                    + str(ep.get("run_id") or "") + " "
-                    + str(ep.get("mode") or "") + " "
-                    + str(ep.get("backend") or ""))
-            if q and q not in text.lower():
-                continue
-            rows.append({
-                "run_id": str(ep.get("run_id") or ""),
-                "task": str(ep.get("task") or "")[:600],
-                "task_class": str(ep.get("task_class") or ""),
-                "mode": str(ep.get("mode") or ""),
-                "backend": str(ep.get("backend") or ""),
-                "ok": bool(ep.get("ok")),
-                "quality": ep.get("quality"),
-                "reward": ep.get("reward"),
-                "ms": ep.get("ms"),
-                "ts": ep.get("ts"),
-                "summary": self._clean(str(ep.get("summary") or ""), 400),
-                "lesson": self._clean(str(ep.get("lesson") or ""), 300),
-                "human_rating": ep.get("human_rating"),
-                "human_note": self._clean(str(ep.get("human_note") or ""), 300),
-            })
-        rows.reverse()
+            if rid and rid not in by_id:
+                mode = str(ep.get("mode") or "")
+                cap = str(ep.get("capability") or "")
+                by_id[rid] = {
+                    "run_id": rid, "task": str(ep.get("task") or "")[:600],
+                    "task_class": str(ep.get("task_class") or ""),
+                    "mode": mode, "backend": str(ep.get("backend") or ""),
+                    "ok": bool(ep.get("ok")),
+                    "quality": ep.get("quality"), "reward": ep.get("reward"),
+                    "ms": ep.get("ms"), "ts": ep.get("ts"),
+                    "summary": str(ep.get("summary") or "")[:400],
+                    "lesson": str(ep.get("lesson") or "")[:300],
+                    "human_rating": ep.get("human_rating"),
+                    "human_note": str(ep.get("human_note") or "")[:300],
+                }
+            if rid:
+                row = by_id[rid]
+                if ep.get("human_rating") is not None:
+                    row["human_rating"] = ep.get("human_rating")
+                    row["human_note"] = str(ep.get("human_note") or "")[:300]
+                if ep.get("reward") is not None:
+                    row["reward"] = ep.get("reward")
+        rows = list(by_id.values())
+        if q:
+            rows = [x for x in rows
+                    if q in (str(x.get("task") or "") + " "
+                             + str(x.get("run_id") or "") + " "
+                             + str(x.get("mode") or "") + " "
+                             + str(x.get("backend") or "")).lower()]
+        rows.sort(key=lambda x: float(x.get("ts") or 0), reverse=True)
         total = len(rows)
         start = max(0, int(offset or 0))
-        end = start + max(1, min(200, int(limit or 40)))
+        end = start + max(1, min(300, int(limit or 40)))
         return {"items": rows[start:end], "total": total,
                 "offset": start, "limit": end - start}
 
@@ -544,7 +660,8 @@ class FeedbackMemory:
                 "semantic_patterns": len(
                     (self.semantic().get("patterns") or [])),
                 "eml_enabled": bool(self._eml()),
-                "human_feedback": self.human_count()}
+                "human_feedback": self.human_count(),
+                "backends": len(self.backend_scores())}
 
     def recommend(self, task: str, cap: str = "",
                   min_visits: int = MIN_VISITS,

@@ -160,5 +160,45 @@ class TestFeedbackListingAndUCB(unittest.TestCase):
         self.assertIn("ucb", rec)
 
 
+class TestBackendLearning(unittest.TestCase):
+    def test_backend_scores_and_preference(self):
+        with tempfile.TemporaryDirectory() as td:
+            m = FeedbackMemory(td)
+            for i, backend in enumerate(("remote", "dsh", "dsh")):
+                a = _arch(task="今天状态如何")
+                a["run_id"] = "r-b-%d" % i
+                a["engine"]["backend"] = backend
+                a["status"] = "pass"
+                m.record_arch(a)
+            scores = m.backend_scores("qa")
+            pref = m.prefer_backend("今天状态如何", "tools")
+        self.assertTrue(scores)
+        self.assertEqual(pref.get("backend"), "dsh")
+
+
+class TestRunLibrary(unittest.TestCase):
+    def test_run_json_is_listed_and_historical_feedback_works(self):
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td) / "dgtf_memory" / "super_agent_runs" / "sa-hist"
+            d.mkdir(parents=True)
+            (d / "run.json").write_text(__import__("json").dumps({
+                "run_id": "sa-hist", "task": "读取 README", "status": "pass",
+                "answer": "ok", "audit": {"status": "pass"},
+                "publication": {"published": True},
+                "acceptance": {"status": "pass"},
+                "engine": {"name": "dgtf_native", "backend": "remote",
+                           "meta": {"orchestration_plan": {"mode": "native"},
+                                    "capability_class": "tools"}},
+            }), encoding="utf-8")
+            m = FeedbackMemory(td)
+            page = m.list_runs(limit=10)
+            row = m.add_human_feedback(1, "历史 run 反馈", run_id="sa-hist")
+            after = m.list_runs(limit=10)
+        self.assertEqual(page["total"], 1)
+        self.assertEqual(page["items"][0]["run_id"], "sa-hist")
+        self.assertEqual(row.get("rating"), 1)
+        self.assertEqual(after["items"][0].get("human_rating"), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

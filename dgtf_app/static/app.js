@@ -4481,8 +4481,8 @@ function initDgtfAgentConfig() {
   });
   const back = $('#dgtf-agent-config-back');
   if (back) back.addEventListener('click', function () { openSheet('view-agent'); });
-  const safbBack = $('#agent-safb-back');
-  if (safbBack) safbBack.addEventListener('click', function () { openSheet('view-agent'); });
+  const safbFormBack = $('#agent-safb-form-back');
+  if (safbFormBack) safbFormBack.addEventListener('click', agentSafbReturnToList);
   const save = $('#dgtf-agent-config-save');
   if (save) save.addEventListener('click', saveDgtfAgentConfig);
   const th = $('#dgtf-agent-thinking');
@@ -11133,7 +11133,7 @@ const SHEET_TITLES = {
   'view-external': '外部验证',
   'view-agent': 'Super Agent 面板',
   'view-agent-config': 'Super Agent 配置',
-  'view-agent-feedback': 'SA 反馈',
+  'view-agent-feedback-form': 'SA 反馈 · 填写',
   'adv-group-page': '高级参数',      // 分组名由页内小标题承担，顶部不重复
 };
 
@@ -11230,9 +11230,6 @@ function openSheet(key) {
      两个入口都可能从别处直接 openSheet，所以加载挂在这里而不是按钮事件里。 */
   if (key === 'view-agent-config' && _pageNeedsLoad('sa-config', 10000)) {
     loadSaConfigPage();
-  }
-  if (key === 'view-agent-feedback' && _pageNeedsLoad('sa-feedback', 15000)) {
-    agentLoadSafb();
   }
   const sheet = $('#sheet');
   if (!sheet) return;
@@ -11656,6 +11653,21 @@ function safbParseNote(raw) {
   const hit = SAFB_CATS.find(function (x) { return x[1] === m[1]; });
   return {category: hit ? hit[0] : 'other', note: s.slice(m[0].length)};
 }
+function safbTimeText(ts) {
+  try {
+    let n = Number(ts);
+    if (!n) return '—';
+    const d = new Date(n > 1e12 ? n : n * 1000);
+    if (isNaN(d.getTime())) return '—';
+    const p = function (v) { return (v < 10 ? '0' : '') + v; };
+    return (d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  } catch (_) { return '—'; }
+}
+function agentSafbReturnToList() {
+  openSheet('view-agent');
+  const tab = document.querySelector('[data-agent-tab="10"]');
+  if (tab) tab.click();
+}
 let agentSafb = { items: [], stats: {}, selected: '', q: '', cat: '', category: 'quality' };
 
 function agentRenderSafbCats() {
@@ -11673,7 +11685,7 @@ async function agentLoadSafb() {
   const box = $('#agent-safb-list');
   if (!box) return;
   box.innerHTML = '<div class="agent-empty muted">读取 SA 反馈…</div>';
-  const qs = '?limit=100' + (agentSafb.q ? '&q=' + encodeURIComponent(agentSafb.q) : '');
+  const qs = '?limit=300' + (agentSafb.q ? '&q=' + encodeURIComponent(agentSafb.q) : '');
   try {
     const d = await api('/api/sa/feedback' + qs);
     agentSafb.items = (d && d.items) || [];
@@ -11691,12 +11703,10 @@ async function agentLoadSafb() {
 
 function agentRenderSafb() {
   const box = $('#agent-safb-list');
-  const ed = $('#agent-safb-editor');
   if (!box) return;
   agentRenderSafbCats();
   if (!agentSafb.items.length) {
     box.innerHTML = '<div class="agent-empty muted">还没有 SA run 反馈记录；先跑一次 SA 任务。</div>';
-    if (ed) ed.innerHTML = '';
     return;
   }
   const filtered = agentSafb.cat
@@ -11706,29 +11716,41 @@ function agentRenderSafb() {
     : agentSafb.items;
   if (!filtered.length) {
     box.innerHTML = agentEmpty('该分类下还没有反馈记录。');
-  } else {
-    box.innerHTML = filtered.slice(0, 30).map(function (it) {
-      const rid = String(it.run_id || '');
-      const on = rid && rid === agentSafb.selected;
-      const parsed = safbParseNote(it.human_note);
-      const catLabel = safbCatLabel(parsed.category);
-      return '<div class="agent-item" data-safb-item="' + esc(rid) + '">'
-        + '<div class="agent-row"><span class="chip">SA</span>'
-        + '<span class="muted">' + esc(rid || '(no run_id)') + '</span>'
-        + '<span class="chip">' + esc(String(it.mode || '-')) + '</span>'
-        + '<span class="chip">' + (it.ok ? 'ok' : 'fail') + '</span>'
-        + (catLabel ? '<span class="chip">' + esc(catLabel) + '</span>' : '')
-        + '<span class="muted">reward=' + esc(String(it.reward)) + '</span>'
-        + '<span class="muted">human=' + esc(String(it.human_rating == null ? '-' : it.human_rating)) + '</span>'
-        + '</div><div>' + esc(String(it.task || '').slice(0, 220)) + '</div>'
-        + (parsed.note ? '<div class="muted">' + esc(parsed.note.slice(0, 300)) + '</div>' : '')
-        + '<div class="agent-row"><button class="ghost" data-safb-select="' + esc(rid) + '">'
-        + (on ? '已选中' : '选择反馈') + '</button></div></div>';
-    }).join('');
+    return;
   }
-  if (!ed) return;
-  const it = agentSafb.items.find(function (x) { return String(x.run_id || '') === String(agentSafb.selected || ''); });
-  if (!it) { ed.innerHTML = ''; return; }
+  box.innerHTML = filtered.map(function (it) {
+    const rid = String(it.run_id || '');
+    const on = rid && rid === agentSafb.selected;
+    const parsed = safbParseNote(it.human_note);
+    const catLabel = safbCatLabel(parsed.category);
+    return '<div class="agent-item" data-safb-item="' + esc(rid) + '">'
+      + '<div class="agent-row"><span class="chip">SA</span>'
+      + '<span class="muted">' + esc(rid || '(no run_id)') + '</span>'
+      + '<span class="chip">' + esc(String(it.mode || '-')) + '</span>'
+      + '<span class="chip">' + (it.ok ? 'ok' : 'fail') + '</span>'
+      + (catLabel ? '<span class="chip">' + esc(catLabel) + '</span>' : '')
+      + '<span class="muted">reward=' + esc(String(it.reward)) + '</span>'
+      + '<span class="muted">human=' + esc(String(it.human_rating == null ? '-' : it.human_rating)) + '</span>'
+      + '<span class="muted" style="margin-left:auto;white-space:nowrap">入库 ' + esc(safbTimeText(it.ts)) + '</span>'
+      + '<button class="ghost" data-safb-select="' + esc(rid) + '">'
+      + (on ? '已选中' : '选择反馈') + '</button>'
+      + '</div><div>' + esc(String(it.task || '').slice(0, 220)) + '</div>'
+      + (parsed.note ? '<div class="muted">' + esc(parsed.note.slice(0, 300)) + '</div>' : '')
+      + '</div>';
+  }).join('');
+}
+
+/* 「选择反馈」后打开的独立填写页（不是列表页内嵌编辑器）。 */
+function agentRenderSafbForm() {
+  const box = $('#agent-safb-form');
+  if (!box) return;
+  const it = agentSafb.items.find(function (x) {
+    return String(x.run_id || '') === String(agentSafb.selected || '');
+  });
+  if (!it) {
+    box.innerHTML = agentEmpty('未找到该反馈对应的 run；请返回列表重新选择。');
+    return;
+  }
   const parsed = safbParseNote(it.human_note);
   agentSafb.category = agentSafb.category || parsed.category || 'quality';
   const cur = agentSafb.category;
@@ -11740,16 +11762,124 @@ function agentRenderSafb() {
   const opt = function (v, label) {
     return '<option value="' + v + '"' + (Number(v) === rating ? ' selected' : '') + '>' + label + '</option>';
   };
-  ed.innerHTML = '<div class="agent-item"><div class="agent-row"><span class="chip">反馈</span>'
-    + '<span class="muted">' + esc(agentSafb.selected) + '</span></div>'
+  const meta = [String(it.mode || '-'), it.ok ? 'ok' : 'fail',
+    'reward=' + String(it.reward)].join(' · ');
+  box.innerHTML = '<div class="agent-item"><div class="agent-row"><span class="chip">SA</span>'
+    + '<span class="muted">' + esc(String(it.run_id || '')) + '</span>'
+    + '<span class="muted">' + esc(meta) + '</span></div>'
+    + '<div id="agent-safb-run-detail" class="safb-run-detail"><div class="muted">读取问题过程与结果…</div></div>'
     + '<p><span class="muted">分类</span> <span id="agent-safb-cat-tags" class="sa-fb-cats">' + catBtns + '</span></p>'
     + '<p><label>评级 <select id="agent-safb-rating">'
     + opt(1, '+1 好') + opt(0, '0 中性') + opt(-1, '-1 差')
     + '</select></label></p>'
-    + '<p><label>备注 <textarea id="agent-safb-note" rows="3" style="width:80%">' + esc(parsed.note) + '</textarea></label></p>'
+    + '<p><label>备注 <textarea id="agent-safb-note" rows="4" style="width:80%">' + esc(parsed.note) + '</textarea></label></p>'
     + '<p><button data-safb-submit="1">提交 SA 反馈</button>'
-    + ' <button class="ghost" data-safb-cancel="1">取消</button>'
+    + ' <button class="ghost" data-safb-cancel="1">返回反馈列表</button>'
     + ' <span class="muted" id="agent-safb-msg"></span></p></div>';
+  agentLoadSafbRunDetail(String(it.run_id || ''));
+}
+
+function safbFmtSize(n) {
+  const v = Number(n || 0);
+  if (v >= 1024 * 1024) return (v / 1024 / 1024).toFixed(1) + ' MB';
+  if (v >= 1024) return (v / 1024).toFixed(1) + ' KB';
+  return v + ' B';
+}
+
+function safbExtractLinks(texts) {
+  const out = [];
+  const seen = {};
+  texts.forEach(function (t) {
+    const m = String(t || '').match(/https?:\/\/[^\s"'<>）)]+/g) || [];
+    m.forEach(function (u) {
+      const v = u.replace(/[.,;]+$/, '');
+      if (!seen[v]) { seen[v] = true; out.push(v); }
+    });
+  });
+  return out.slice(0, 20);
+}
+
+function agentRenderSafbRunDetail(latest, fallbackTask) {
+  const box = $('#agent-safb-run-detail');
+  if (!box) return;
+  const run = latest || {};
+  const arch = run.arch || {};
+  const pub = arch.publication || {};
+  const task = String(run.task || fallbackTask || '');
+  const steps = Array.isArray(run.timeline) ? run.timeline : [];
+  const finalText = String(run.final || run.answer || '');
+  const links = safbExtractLinks([task, finalText].concat(
+    steps.map(function (s) { return String((s && s.text) || ''); })));
+  const fileNames = [];
+  const fileSeen = {};
+  (Array.isArray(pub.files) ? pub.files : []).forEach(function (n) {
+    const v = String(n || '');
+    if (v && !fileSeen[v]) { fileSeen[v] = true; fileNames.push(v); }
+  });
+  (Array.isArray(arch.artifacts) ? arch.artifacts : []).forEach(function (a) {
+    const v = String((a && a.name) || '');
+    if (v && !fileSeen[v]) { fileSeen[v] = true; fileNames.push(v); }
+  });
+  const dir = String(pub.final_dir || '');
+  let h = '';
+  h += '<div class="safb-detail-sec"><div class="safb-detail-h">问题</div>'
+    + '<div class="safb-detail-body">' + esc(task || '（无任务描述）') + '</div></div>';
+  h += '<div class="safb-detail-sec"><div class="safb-detail-h">过程 <span class="muted">'
+    + steps.length + ' 步</span></div>';
+  if (!steps.length) {
+    h += '<div class="muted">没有过程记录。</div>';
+  } else {
+    h += '<ol class="safb-steps">' + steps.slice(0, 120).map(function (s) {
+      const ok = s && s.ok === false;
+      return '<li class="' + (ok ? 'bad' : '') + '">'
+        + esc(String((s && s.text) || (s && s.type) || '')) + '</li>';
+    }).join('') + '</ol>';
+    if (steps.length > 120) h += '<div class="muted">仅显示前 120 / ' + steps.length + ' 步。</div>';
+  }
+  h += '</div>';
+  h += '<div class="safb-detail-sec"><div class="safb-detail-h">结果</div>'
+    + '<pre class="safb-result">' + esc(finalText || '（无结果文本）') + '</pre></div>';
+  h += '<div class="safb-detail-sec"><div class="safb-detail-h">文件 / 链接</div>';
+  if (dir) {
+    h += '<div class="safb-path">' + esc(dir)
+      + ' <button class="ghost" data-safb-copy="' + esc(dir) + '">复制目录</button></div>';
+  }
+  if (fileNames.length) {
+    h += '<div class="safb-files">' + fileNames.map(function (n) {
+      const full = dir ? (dir + '\\' + n) : n;
+      return '<span class="safb-file">' + esc(n)
+        + ' <button class="ghost" data-safb-copy="' + esc(full) + '">复制路径</button></span>';
+    }).join('') + '</div>';
+  } else if (!dir) {
+    h += '<div class="muted">没有发布文件记录。</div>';
+  }
+  if (links.length) {
+    h += '<div class="safb-links">' + links.map(function (u) {
+      return '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(u) + '</a>';
+    }).join('') + '</div>';
+  } else {
+    h += '<div class="muted" style="margin-top:4px">没有检测到链接。</div>';
+  }
+  h += '</div>';
+  box.innerHTML = h;
+}
+
+async function agentLoadSafbRunDetail(runId) {
+  const box = $('#agent-safb-run-detail');
+  if (!box) return;
+  if (!runId) { box.innerHTML = '<div class="muted">该反馈没有关联 run，无法读取过程/结果。</div>'; return; }
+  try {
+    const d = await api('/api/super_agent/unified/status?run_id=' + encodeURIComponent(runId));
+    if (String(agentSafb.selected || '') !== String(runId)) return;
+    const latest = (d && d.latest) || {};
+    if (!latest || !Object.keys(latest).length) {
+      box.innerHTML = '<div class="muted">未找到该 run 的过程/结果记录（可能已归档或清理）。</div>';
+      return;
+    }
+    agentRenderSafbRunDetail(latest, '');
+  } catch (e) {
+    box.innerHTML = '<div class="muted">过程/结果读取失败：' + esc(String(e && e.message || e)) + '</div>';
+  }
 }
 
 async function agentSubmitSafb() {
@@ -11769,6 +11899,7 @@ async function agentSubmitSafb() {
     agentSafb.selected = '';
     agentSafb.category = 'quality';
     await agentLoadSafb();
+    agentSafbReturnToList();
   } catch (e) {
     if (msg) msg.textContent = '反馈失败：' + String(e && e.message || e);
   }
@@ -11792,10 +11923,11 @@ document.addEventListener('click', function (e) {
       return String(x.run_id || '') === String(agentSafb.selected || '');
     });
     agentSafb.category = it ? safbParseNote(it.human_note).category : '';
-    agentRenderSafb();
+    agentRenderSafbForm();
+    openSheet('view-agent-feedback-form');
   } else if (t.hasAttribute('data-safb-cancel')) {
     agentSafb.selected = '';
-    agentRenderSafb();
+    agentSafbReturnToList();
   } else if (t.hasAttribute('data-safb-submit')) {
     agentSubmitSafb();
   }
@@ -14849,12 +14981,11 @@ initDgtfAgentConfig();
   document.querySelectorAll('[data-agent-tab]').forEach(function (b) {
     b.addEventListener('click', function () {
       const idx = Number(b.dataset.agentTab || 0);
-      /* SA 反馈不再是 Super Agent 面板里的第 11 个内嵌区块：点它直接开独立页。 */
-      if (idx === 10) { openSheet('view-agent-feedback'); return; }
       document.querySelectorAll('[data-agent-tab]').forEach(function (x) { x.classList.toggle('on', x === b); });
       const secs = document.querySelectorAll('#view-agent .agent-grid .agent-sec');
       secs.forEach(function (s, i) { s.classList.toggle('agent-tab-hidden', i !== idx); });
       if (idx === 7) refreshV2Panel();
+      if (idx === 10) agentLoadSafb();
       /* 懒加载补位：该标签页需要的组如果还没被拉过，就补一次。
          agentLoadedScope === null 表示做过全量刷新，什么都不用补。 */
       (function () {
