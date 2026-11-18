@@ -367,7 +367,8 @@ def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
         try:
             from .coordination.feedback import record as _record_feedback
             _profile = dict(exec_plan.get("task_profile") or {})
-            if _profile:
+            if (_profile and not (ctx or {}).get("dry_run")
+                    and not _profile.get("pure_chat")):
                 _record_feedback(_profile, str(engine_result.get("name") or ""),
                                  engine_result, root_p,
                                  mode=_orch_mode)

@@ -1,6 +1,6 @@
 # Super Agent · DGTF 完整架构（11 层）
 
-> 版本：App 2.15.0（2026-11-18）· Super Agent V0.14.0 · 引擎 V2.4.1（内核已完整移植进 SA；旧输入执行链已删除）
+> 版本：App 2.15.1（2026-11-18）· Super Agent V0.14.0 · 引擎 V2.4.1（内核已完整移植进 SA；旧输入执行链已删除）
 > 定位：Super Agent 的每一次运行都走完 DGTF 的 11 层：道/哲学 → 符号方法 → 交互 → 编排 → oracle → 引擎 → 输出调度 → 发布前五段审计 → 产物发布 → 发布后验收 → 外部验证。
 >
 > 旧的三层调度（路由/调度/执行）快照见 [docs/reports/super_agent_architecture_3layer_2.11.md](reports/super_agent_architecture_3layer_2.11.md)。
@@ -212,7 +212,7 @@ M2 已删除 36 个旧输入执行链模块、8 个旧测试和 `dgtf_super_agen
 6. 内核移植是**代码级完整移植 + 关键函数保真比对**，不等于把 DGTF 引擎的所有外部依赖/历史版本都塞进 SA；历史 engine 快照明确排除，当前 V2.4.1 已包含。
 7. `kernel_engine` 会真实调用引擎与 API（分钟级/计费），只在显式选择时使用；日常路径仍走 backend_chain/agent_loop。
 
-## 十二、满血默认（App 2.15.0 / SA V0.14.0）
+## 十二、满血默认（App 2.15.1 / SA V0.14.0）
 
 | 场景 | 默认路径 | 复核 |
 |---|---|---|
