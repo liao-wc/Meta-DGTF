@@ -165,6 +165,27 @@ class TestAutonomyP0(unittest.TestCase):
             self.assertTrue((root / "dgtf_memory" / "autonomy"
                              / "backlog.json").is_file())
 
+    def test_strategic_parser_and_policy(self):
+        from unittest import mock
+        from dgtf_super_agent.src.autonomy import policy as policy_mod
+        from dgtf_super_agent.src.autonomy import strategic
+        text = ('[{"title":"提升覆盖率",'
+                '"objective":"给核心模块补测试",'
+                '"priority":2,"success_criteria":["覆盖率提升"],'
+                '"risk":"low","rationale":"减少回归"}]')
+        rows = strategic._extract_array(text)
+        clean = strategic._normalize(rows, set())
+        self.assertEqual(clean[0]["title"], "提升覆盖率")
+        with tempfile.TemporaryDirectory() as td:
+            store = GoalStore(td)
+            p = policy_mod.Policy(td)
+            with mock.patch.object(strategic, "propose",
+                                   return_value={"ok": True,
+                                                 "goals": clean}):
+                g = p.next_goal(store, {"anomalies": []}, None)
+            self.assertTrue(g)
+            self.assertEqual(g["source"], "model_strategy")
+
 
 if __name__ == "__main__":
     unittest.main()

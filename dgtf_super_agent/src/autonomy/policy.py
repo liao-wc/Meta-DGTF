@@ -70,6 +70,26 @@ class Policy:
         g = store.next_ready()
         if g:
             return g
+        # 1) 让模型自己提出战略目标（P3 开放目标）
+        try:
+            from .strategic import propose as _strategic
+            res = _strategic(self.root, sensors, store.goals(), memory)
+            added = []
+            for x in (res.get("goals") or [])[:3]:
+                rationale = str(x.get("rationale") or "")[:400]
+                obj = str(x.get("objective") or x.get("title") or "")
+                if rationale:
+                    obj += (chr(10) * 2) + "战略理由：" + rationale
+                added.append(store.add(
+                    str(x.get("title") or ""), obj,
+                    priority=int(x.get("priority") or 3),
+                    success_criteria=list(x.get("success_criteria") or []),
+                    source="model_strategy"))
+            if added:
+                return store.next_ready() or added[0]
+        except Exception:
+            pass
+        # 2) 模型不可用时回退到确定性异常/backlog 提案
         proposed = self.propose(store, sensors, memory)
         return proposed[0] if proposed else {}
 

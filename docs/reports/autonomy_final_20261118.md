@@ -99,3 +99,20 @@ Super Agent 已完成 P0-P3 四阶段自主闭环，并通过无人值守目标�
 - App 面板只承担监控/手动干预，不再是启动必要入口。
 - 独立 CLI：scripts/autonomy_daemon.py --run/--status，可做进程级守护。
 - 相关提交：见 git log。
+
+
+## 战略目标由模型自由提出
+
+- 新增 strategic.py：
+  - 队列为空时读取 git/异常/依赖/现有目标/历史教训/backlog
+  - 调用外部模型（SA 自身 key）自主提出 1-3 个战略目标
+  - 校验：成功标准、优先级、风险、去重、禁用破坏性目标
+  - 限流：300s 冷却、每天最多 12 个
+  - 失败回退确定性异常/backlog 提案
+- 真实模型调用返回 deepseek-chat 的 3 个战略目标，已加入持久目标队列：
+  - 建立阶段验收证据规范并修复 P2/P3 报告可验证性
+  - 收敛工作区未提交变更并消除 git_dirty 噪音
+  - 补齐 TODO/FIXME 审查报告的可执行清单
+- 证据：docs/reports/autonomy_strategic_proposals.json
+- 加入队列：docs/reports/autonomy_strategic_goals_added.json
+- App 启动自启+看门狗：无需进入面板；用户 stop 才暂停。

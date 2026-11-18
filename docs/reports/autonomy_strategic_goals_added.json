@@ -1,0 +1,17 @@
+[
+ {
+  "id": "g-ba42e98c4f1e",
+  "title": "建立阶段验收证据规范并修复 P2/P3 报告可验证性",
+  "priority": 1
+ },
+ {
+  "id": "g-3282278f1640",
+  "title": "收敛工作区未提交变更并消除 git_dirty 噪音",
+  "priority": 2
+ },
+ {
+  "id": "g-6beec0c27e1a",
+  "title": "补齐 TODO/FIXME 审查报告的可执行清单",
+  "priority": 3
+ }
+]

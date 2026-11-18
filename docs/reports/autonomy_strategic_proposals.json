@@ -1,0 +1,48 @@
+{
+ "ok": true,
+ "source": "model_strategy",
+ "model": "deepseek-chat",
+ "goals": [
+  {
+   "title": "建立阶段验收证据规范并修复 P2/P3 报告可验证性",
+   "objective": "针对近期 P2/P3 阶段验收多次失败（报告仅 100-428 字节、只有自述性摘要、缺少测试命令/通过数量/worktree 路径/合并提交哈希等可核验证据），制定并落地《阶段验收证据规范》，并据此重写 docs/reports/autonomy_p2_phase.md 与 autonomy_p3_phase.md，使报告内容本身即可被独立核验。",
+   "priority": 1,
+   "success_criteria": [
+    "新增 docs/reports/phase_acceptance_evidence_spec.md，明确每类验收必须包含的字段（测试命令原文、通过/失败数量、关键文件路径、git 提交哈希、时间戳）",
+    "重写后的 docs/reports/autonomy_p2_phase.md 与 autonomy_p3_phase.md 均 ≥ 2KB，且各自包含至少一条真实测试命令输出片段与一个 git 提交哈希",
+    "对两份报告执行一次自检脚本（或人工核对清单），逐项确认规范字段齐全，自检结果写入 docs/reports/phase_acceptance_evidence_check.md",
+    "不修改任何密钥文件、不执行 git push"
+   ],
+   "risk": "low",
+   "rationale": "历史教训显示 P2/P3 验收反复因证据不足失败，是当前最高频的真实阻塞；修复证据规范可一次性降低后续所有阶段验收的失败率，杠杆最高。"
+  },
+  {
+   "title": "收敛工作区未提交变更并消除 git_dirty 噪音",
+   "objective": "当前工作区有 20+ 个未提交变更（含源码 policy.py/orchestrator.py、测试、文档与 human_signoff 台账），导致每次异常检测都产生 info 级 git_dirty 噪音并干扰证据判定。需分类处理：源码与测试变更补提交说明、生成类文档（*_latest.json）确认是否应纳入版本控制或加入 .gitignore，human_signoff 删除项确认是否为预期归档。",
+   "priority": 2,
+   "success_criteria": [
+    "产出 docs/reports/worktree_triage.md，逐文件列出变更分类（源码/测试/生成物/台账）与处置决定",
+    "对确认应忽略的生成类文档更新 .gitignore 并验证 git status 中不再出现",
+    "源码与测试变更（policy.py、orchestrator.py、test_autonomy.py）在本地完成一次测试运行并记录通过数量",
+    "最终 git status 的未提交文件数较当前减少 ≥ 50%，且剩余项均在 triage 报告中有明确理由",
+    "不执行 git push，不删除 human_signoff_signed 下已签核文件"
+   ],
+   "risk": "medium",
+   "rationale": "git_dirty 是当前唯一被报告的异常，虽为 info 级但持续污染证据链；同时源码与测试变更未提交意味着 P2/P3 验收所依赖的实现可能处于未固化状态，收敛后证据可信度显著提升。"
+  },
+  {
+   "title": "补齐 TODO/FIXME 审查报告的可执行清单",
+   "objective": "现有目标「审查并收敛代码 TODO/FIXME」处于 active 但 evidence 仅 40，需产出结构化审查报告：按文件列出全部 TODO/FIXME、分类为立即修复/转 issue/删除过时项，并为立即修复项给出具体文件行号与修复方案。",
+   "priority": 3,
+   "success_criteria": [
+    "生成 docs/reports/todo_fixme_audit.md，包含扫描命令原文与命中总数",
+    "每条 TODO/FIXME 均标注文件路径、行号、分类（立即修复/转 issue/删除）与一句话理由",
+    "立即修复类条目附带具体修改建议（目标文件与预期改动），数量与分类统计在报告开头汇总",
+    "报告经一次 grep 复核，确认报告中列出的条目与代码实际命中一致（抽样 ≥ 10 条）"
+   ],
+   "risk": "low",
+   "rationale": "该目标已 active 但证据薄弱，补齐可执行清单即可闭环，且与证据规范目标共享「可核验报告」的方法论，边际成本低。"
+  }
+ ],
+ "elapsed_s": 6.5
+}
