@@ -372,8 +372,24 @@ class RemoteBackend(BackendPort):
 
     def available(self, ctx):
         from .executor_port import RemoteExecutor
-        ok = bool(RemoteExecutor()._key())
-        return ok, "" if ok else "缺少远端密钥"
+        ex = RemoteExecutor()
+        key = ex._key()
+        if not key:
+            return False, "缺少远端密钥"
+        # ★ 余额感知：只有"明确查到欠费"才剔除 remote；探测失败(未知)放行，
+        #   避免网络抖动误杀能用的后端——真撞 402 时 dispatch 链仍会降级。
+        c = dict(ctx or {})
+        if c.get("skip_balance_probe"):
+            return True, ""
+        try:
+            from .remote_balance import check_balance
+            res = check_balance(key, getattr(ex, "base_url", ""))
+            self._balance = res
+            if res.get("usable") is False:
+                return False, "远端余额不足（只读探测，5 分钟缓存）"
+        except Exception:
+            pass
+        return True, ""
 
     def run(self, task, ctx=None, emit=None):
         c = dict(ctx or {})
@@ -702,8 +718,9 @@ class WorkBuddyChatBackend(BackendPort):
 
     @staticmethod
     def probe_login() -> tuple:
-        """诊断用：真跑一次最小调用，确认登录态。"""
-        return WorkBuddyChatBackend(timeout_s=40)._call("只回复 OK")
+        """诊断用：零成本读本地凭证判定登录态（不发计费调用）。"""
+        st = _wb_local_login_state()
+        return bool(st["ok"]), st["why"]
 
 
 class WorkBuddyToolsBackend(BackendPort):
@@ -748,13 +765,51 @@ _WB_LOGIN = {"at": 0.0, "ok": False, "why": "未探测", "busy": False}
 _WB_TTL = 300.0
 
 
+def _wb_local_login_state() -> dict:
+    """零成本登录态：只读本地 CLI 凭证文件，不发子进程 / 网络 / 模型调用。
+
+    ★ 2026-11-18：原来的 probe_wb_login 每 5 分钟真跑一次 `codebuddy -p`
+      「只回复 OK」探登录态，是一条**计费调用**（glm-5.3-flash，约 0.37/次），
+      App 常开 = 每 5 分钟扣一次。这里换成读 CLI 自己的 auth 文件：
+      token 存在且 JWT 未过期即判有凭证，全程纯文件读。
+    历史事故（2026-11-16）：桌面端 hasSession=true 但 CLI hasAccessToken=false
+      ⇒ 判据必须是 CLI 自己的 accessToken + exp，不能看桌面端 sessionState。
+    代价：本地有效 ≠ 服务端一定放行（可能已吊销）。真实可用性由第一次业务
+      调用验证；失败会按失败留痕降级，绝不静默吞。
+    """
+    import base64 as _b64
+    import json as _json
+    import time as _t
+    tok = _wb_auth_token()
+    if not tok:
+        return {"ok": False,
+                "why": "WorkBuddy CLI 未登录：本地无 accessToken（请执行 codebuddy /login）"}
+    exp = None
+    try:
+        seg = tok.split(".")[1]
+        seg += "=" * (-len(seg) % 4)
+        payload = _json.loads(_b64.urlsafe_b64decode(seg).decode("utf-8", "replace"))
+        exp = payload.get("exp")
+    except Exception:  # noqa: BLE001 — 解析不出 exp 不当成有凭证，也不误杀
+        exp = None
+    if exp is None:
+        return {"ok": True, "why": "本地凭证有效（未解析到 exp，未做联网验证）"}
+    try:
+        valid = float(exp) > float(_t.time())
+    except Exception:  # noqa: BLE001
+        valid = False
+    if not valid:
+        return {"ok": False, "why": "WorkBuddy CLI 本地凭证已过期（请重新执行 codebuddy /login）"}
+    return {"ok": True, "why": "本地凭证有效（零成本探测，未做联网验证）"}
+
+
 def wb_login_state() -> dict:
     """当前缓存的登录态（纯读，不触发探测）。"""
     return dict(_WB_LOGIN)
 
 
 def probe_wb_login(force: bool = False, timeout_s: float = 45.0) -> dict:
-    """真跑一次最小调用探测登录态，结果缓存 5 分钟。
+    """零成本探测登录态（读本地凭证，不发计费调用），结果缓存 5 分钟。
 
     供 App 启动后台预热与 /api/agent/backends 使用；调度层只读缓存，
     不会在 plan() 里同步等 12 秒。
@@ -776,9 +831,10 @@ def probe_wb_login(force: bool = False, timeout_s: float = 45.0) -> dict:
             return wb_login_state()
     _WB_LOGIN["busy"] = True
     try:
-        ok, out = WorkBuddyChatBackend(timeout_s=timeout_s)._call("只回复 OK")
-        _WB_LOGIN.update({"at": float(_t.time()), "ok": bool(ok),
-                          "why": "已登录" if ok else str(out)[:200]})
+        # ★ 2026-11-18：不再 _call("只回复 OK")——那是每 5 分钟扣积分的账单。
+        st = _wb_local_login_state()
+        _WB_LOGIN.update({"at": float(_t.time()), "ok": bool(st["ok"]),
+                          "why": str(st["why"])[:200]})
     finally:
         _WB_LOGIN["busy"] = False
     return wb_login_state()

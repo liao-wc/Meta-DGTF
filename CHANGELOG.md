@@ -1,3 +1,16 @@
+【FIX 2026-11-18·登录探测零成本 · 停止每 5 分钟一条计费调用】
+【现象】App 常开时按 5 分钟间隔持续产生「只回复 OK」的计费调用（glm-5.3-flash，约 0.37/次），用户截图为 17:06 一条；按 5 分钟一次折算约 288 次/天。
+【根因】dgtf_app/server.py 的 wb-login-warm 后台线程每 300s force=True 调 probe_wb_login，而该函数内部真跑 `codebuddy -p --model fast-model "只回复 OK"` 探登录态 —— 这是一条真实计费调用，与业务无关。/api/agent/backends/refresh 亦触发同一路径。
+【修复】backend_impls.py 新增 _wb_local_login_state()：只读本地 CLI auth 文件的 accessToken + JWT exp，零子进程/零网络判定；probe_wb_login 与 WorkBuddyChatBackend.probe_login 改走该函数。保留 force/busy/TTL 结构与返回字段 at/ok/why/busy 不变，调度层无需改动。
+【边界】本地凭证有效 ≠ 服务端一定放行（可能已吊销）；真实可用性仍由第一次业务调用验证，失败按失败留痕。
+【判据】新增 scripts/test_zerocost_login_probe.py（4/4）：真实入口 force 探测期间 subprocess.run/_call 计 0 次 + 变异体自检（换回真跑必被判红）+ AST 锁三函数体无计费节点 + token 三态判定；接进 final_acceptance STEPS。旧判据 test_workbuddy_login_scripts 过时 docstring 同步更新。
+【验证】fast_gate 37/0（系统 python）、run_v2_tests 79/79、super_agent 受影响单测 28/28、新判据 4/4 全绿。
+【FIX（2026-11-18，remote 余额感知 · API 欠费自动降级）】· 引擎 V2.4.1
+【问题】API 欠费后 App 仍把 remote 排链首（quality=5），available() 只验 key 不验余额 → 每次请求先撞 402 才降级，浪费时间且留噪声。
+【修复】新增 src/remote_balance.py：只读 GET /user/balance（免费）+ TTL 5 分钟缓存（按 key 指纹隔离）；余额<=0 时 remote.available() 自报不可用，自动从 plan() 链剔除，App 直接走 workbuddy_chat/workbuddy_tools。
+【保守】探测失败=未知→放行（不误杀网络抖动/非 DeepSeek 端点），真撞 402 仍由 dispatch 降级链兜底；只有明确查到欠费才剔除。skip_balance_probe 可显式跳过。
+【实测】真实链路：remote 因 -0.82 被剔除，链首变 dsh → workbuddy_chat；缓存快照 usable=false/totals=[-0.82]。判据 15/0（链级验证 + TTL 计数 + 未知不误杀 + 变异体），聚合门禁 8/8。
+【判据更新】test_planned_actions 原硬编码"纯对话首选 remote"被真实余额变化打断——这是判据绑死了外部可变状态，不是回归；改为传 skip_balance_probe 隔离余额维度，锁回原本要测的"规划后端不能抢纯对话"。未放宽容错、未改阈值。
 【SA V0.15.0（2026-11-18，FEAT · 补齐自主性六项关键空白）】· 引擎 V2.4.1
 【常驻】新增 scripts/sa_daemon_supervisor.py + autonomy_daemon.py --forever：detached 独立进程 + 单实例锁 + 心跳/PID 双证据 + 指数退避；不注册 Windows 服务/计划任务（用户口径）。worker runner=sa_core 不依赖 App 8765，关 App 仍推进。
 【复杂验收】autonomy_acceptance.py 增 --mode complex：确定性多文件 runner 真写文件、verifier 逐文件核对；实跑 5 目标×3 文件=15 证据全绿。明确边界：验闭环机制，不冒充 LLM 代码质量。

@@ -1,7 +1,7 @@
 {
  "schema": "meta_dgtf.sa.autonomy_gaps.gate.v1",
- "total": 7,
- "passed": 7,
+ "total": 8,
+ "passed": 8,
  "failed": [],
  "steps": [
   {
@@ -38,6 +38,11 @@
    "name": "complex_live_evidence",
    "rc": 0,
    "summary": "pass=21 fail=0"
+  },
+  {
+   "name": "remote_balance",
+   "rc": 0,
+   "summary": "pass=15 fail=0"
   }
  ]
 }

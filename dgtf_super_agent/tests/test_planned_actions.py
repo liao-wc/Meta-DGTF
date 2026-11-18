@@ -104,9 +104,11 @@ class TestPlannedActions(unittest.TestCase):
                         "prefer_backend": "planned_actions"}, r)
         self.assertEqual(p_on["chosen"], "planned_actions",
                          "显式开启 + 首选后规划后端才参与")
-        p2 = bd.plan("今天天气怎么样", {}, r)
         # 2.11.358 起 balanced 质量优先：纯对话首选 remote，而不是网页版。
-        # 本判据只锁「规划后端不能抢走纯对话」。
+        # ★ 2026-11-18：remote.available() 新增余额感知（欠费自动剔除），
+        #   账户余额是外部可变状态，会让本判据随机红。这里显式跳过余额探测，
+        #   让判据回到它真正要锁的事——「规划后端不能抢走纯对话」。
+        p2 = bd.plan("今天天气怎么样", {"skip_balance_probe": True}, r)
         self.assertEqual(p2["chosen"], "remote",
                          "纯对话按质量优先，不能被规划后端抢走")
         self.assertNotEqual(p2["chosen"], "planned_actions")

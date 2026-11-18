@@ -32,6 +32,8 @@ STEPS = [
     # live 证据判据：零成本重放 hy4flash 的 3 个多文件产出（不调 LLM）
     ("complex_live_evidence",
      "dgtf_super_agent/tests/test_complex_live_evidence.py"),
+    # remote 余额感知：欠费自动剔除、TTL 缓存、未知不误杀（零成本注入）
+    ("remote_balance", "dgtf_super_agent/tests/test_remote_balance.py"),
 ]
 
 

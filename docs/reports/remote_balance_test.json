@@ -1,0 +1,89 @@
+{
+ "schema": "meta_dgtf.remote_balance.test.v1",
+ "pass": 15,
+ "fail": 0,
+ "cases": [
+  {
+   "name": "parse:base_url_v1_stripped",
+   "ok": true,
+   "detail": "https://api.deepseek.com/user/balance"
+  },
+  {
+   "name": "parse:no_v1",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "cache:first_not_cached",
+   "ok": true,
+   "detail": "{'usable': True, 'from_cache': False, 'age_s': 0.0, 'probe': {'ok': True, 'usable': True, 'raw': {}}}"
+  },
+  {
+   "name": "cache:second_cached",
+   "ok": true,
+   "detail": "{'usable': True, 'from_cache': True, 'age_s': 2.0, 'probe': {'ok': True, 'usable': True, 'raw': {}}}"
+  },
+  {
+   "name": "cache:fetch_called_once_in_ttl",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "cache:expired_refetch",
+   "ok": true,
+   "detail": "(2, {'usable': True, 'from_cache': False, 'age_s': 0.0, 'probe': {'ok': True, 'usable': True, 'raw': {}}})"
+  },
+  {
+   "name": "cache:key_isolated",
+   "ok": true,
+   "detail": "(3, {'usable': True, 'from_cache': False, 'age_s': 0.0, 'probe': {'ok': True, 'usable': True, 'raw': {}}})"
+  },
+  {
+   "name": "unknown:usable_none",
+   "ok": true,
+   "detail": "{'usable': None, 'from_cache': False, 'age_s': 0.0, 'probe': {'ok': False, 'usable': None, 'error': 'network_blip'}}"
+  },
+  {
+   "name": "unknown:remote_still_available",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "owed:available_false",
+   "ok": true,
+   "detail": "(False, '远端余额不足（只读探测，5 分钟缓存）')"
+  },
+  {
+   "name": "owed:remote_not_in_chain",
+   "ok": true,
+   "detail": "['dsh', 'workbuddy_chat', 'workbuddy_tools', 'deepseek_web', 'workbuddy_web']"
+  },
+  {
+   "name": "owed:workbuddy_is_first",
+   "ok": true,
+   "detail": "['dsh', 'workbuddy_chat', 'workbuddy_tools', 'deepseek_web', 'workbuddy_web']"
+  },
+  {
+   "name": "funded:remote_chain_first",
+   "ok": true,
+   "detail": "['remote', 'dsh', 'workbuddy_chat', 'workbuddy_tools', 'deepseek_web']"
+  },
+  {
+   "name": "mutation:unknown_would_be_killed",
+   "ok": true,
+   "detail": "这是错误策略，判据识别出它会误杀"
+  },
+  {
+   "name": "mutation:correct_policy_keeps_unknown",
+   "ok": true,
+   "detail": "正确策略：未知不剔除"
+  }
+ ],
+ "teeth": {
+  "chain_level": true,
+  "ttl_counter": true,
+  "unknown_not_killed": true,
+  "mutation": true,
+  "no_network": true
+ }
+}
