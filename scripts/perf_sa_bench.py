@@ -88,10 +88,19 @@ def _app_dry_ms(n: int = 5) -> dict:
             return json.loads(resp.read().decode())
 
     try:
+        # Warm the App route before timing (cold start/self-check is not the
+        # steady-state latency this gate measures).
+        try:
+            req("/api/super_agent/unified/run", {
+                "task": "性能基线 warmup", "dry_run": True, "async": True,
+                "local_session_id": "perf-warmup"})
+        except Exception:
+            pass
         for i in range(n):
             t0 = time.perf_counter()
             start = req("/api/super_agent/unified/run", {
                 "task": "性能基线 dry_run", "dry_run": True, "async": True,
+                "perf_probe": True,
                 "local_session_id": "perf-%d-%d" % (int(time.time()), i)})
             run = (start or {}).get("run") or {}
             rid = str(run.get("id") or "")

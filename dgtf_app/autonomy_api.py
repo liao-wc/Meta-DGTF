@@ -39,9 +39,17 @@ def status() -> dict:
         _stats = _ost(ROOT)
     except Exception:
         _stats = {}
+    try:
+        from dgtf_app.autonomy_human_api import human_pending as _hp
+        from dgtf_app.autonomy_human_api import approvals_pending as _ap
+        _hp_n = _hp().get("count", 0)
+        _ap_n = _ap().get("count", 0)
+    except Exception:
+        _hp_n, _ap_n = 0, 0
     return {"ok": True, "state": st.get("state") or "new",
             "running": bool(_RUNNING), "last_error": _LAST_ERROR,
             "orchestration_stats": _stats,
+            "human_pending": _hp_n, "approvals_pending": _ap_n,
             "goals": snap,
             "memory": MemoryStore(ROOT).stats(),
             "sensors": {"anomalies": sen.get("anomalies") or [],
@@ -159,8 +167,31 @@ def handle(p: str, q: dict, method: str = "GET", data: dict = None) -> dict:
         return goals()
     if p == "/api/autonomy/sensors":
         return sensors()
+    try:
+        from dgtf_app.autonomy_human_api import (
+            human_pending, approvals_pending, external_tail,
+            answer_question, reject_question, decide_approval)
+    except Exception:
+        human_pending = approvals_pending = external_tail = None
+        answer_question = reject_question = decide_approval = None
+    if p == "/api/autonomy/human":
+        return (human_pending() if human_pending else {}
+                or {"ok": False, "error": "human_api_unavailable"})
+    if p == "/api/autonomy/approvals":
+        return (approvals_pending() if approvals_pending else {}
+                or {"ok": False, "error": "approval_api_unavailable"})
+    if p == "/api/autonomy/outbox":
+        return (external_tail() if external_tail else {}
+                or {"ok": False, "error": "outbox_api_unavailable"})
     if method == "POST":
-        return post(str(data.get("action") or ""), data)
+        _a = str((data or {}).get("action") or "").lower()
+        if _a == "answer_question" and answer_question:
+            return answer_question(data)
+        if _a == "reject_question" and reject_question:
+            return reject_question(data)
+        if _a == "decide_approval" and decide_approval:
+            return decide_approval(data)
+        return post(_a, data)
     return {"ok": False, "error": "unknown_endpoint"}
 
 

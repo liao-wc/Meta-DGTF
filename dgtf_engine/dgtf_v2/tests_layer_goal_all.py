@@ -508,11 +508,12 @@ for pat in _pack_dirs:
         if not m or tuple(int(x) for x in m.groups()) < V_GOALNOW:
             continue
         _recent.append(d)
-        if d.get("llm_calls") == 0 and any(
-                isinstance(v, dict) and v.get("rounds_run")
-                for v in (d.get("views") or {}).values()):
-            _zero_packs.append(d)
         name = pathlib.Path(f).name
+        _synthetic = ("启动自检" in name or "self_check" in name.lower())
+        if (not _synthetic and d.get("llm_calls") == 0 and any(
+                isinstance(v, dict) and v.get("rounds_run")
+                for v in (d.get("views") or {}).values())):
+            _zero_packs.append(d)
         for L, v in (d.get("views") or {}).items():
             if not isinstance(v, dict) or not v.get("rounds_run"):
                 continue

@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.3">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.3">
-<link rel="stylesheet" href="/static/style.css?v=2.15.3">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.4">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.4">
+<link rel="stylesheet" href="/static/style.css?v=2.15.4">
 </head>
 <body class="stage-empty">
-<script src="/static/theme-boot.js?v=2.15.3"></script>
+<script src="/static/theme-boot.js?v=2.15.4"></script>
 <div id="app-live-status" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:0 0 999px 999px;padding:4px 12px;pointer-events:auto;cursor:pointer;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -344,8 +344,7 @@
     <section id="view-agent" class="panel sheet-page">
       <div class="searchbar tight agent-toolbar">
         <button id="agent-refresh" class="ghost" data-tip="刷新 Agent 面板全部库：队列/结果/知识/Super Agent会话/Super Agent产物/提案/运行/V2/审计/资料库/联网库">刷新全部库</button>
-        <button id="dsh-config-btn" class="ghost" data-tip="DSH 功能配置：模型 / 推理强度 / 联网 / 权限 / Super Agent 守护巡检间隔，与 Harness 对话框配置项对应">DSH 配置</button>
-        <button id="dgtf-agent-config-btn" class="ghost" data-tip="Super Agent 配置：dry/v2main、权限、步数、会话、token/墙钟上限；在输入框旁按钮运行，结果直接展开在对话页">Super Agent 配置</button>
+        <button id="dgtf-agent-config-btn" class="ghost" data-tip="Super Agent 配置：只保留真正生效的配置参数（后端/模型/执行/复核/DSH/记忆策略/本地并发）">Super Agent 配置</button>
         <button id="agent-auto" class="ghost" data-tip="交由当前 DeepSeek Harness 对话执行：自动流程闭环 + 安全提案自动修复（Agent 面板不再提供输入框）">DSH 接管：闭环 + 修复</button>
         <button id="agent-autopilot-btn" class="ghost" data-tip="Super Agent 守护：由 Super Agent 接管，DSH 执行 App/DSH 自动巡检">Super Agent守护：关</button>
         <button id="agent-local-autonomy" class="ghost" data-tip="本地自主：不依赖 DSH / 远程 API，点击跑一次本地自检">本地自主：检测中</button>
@@ -365,39 +364,6 @@
         <div id="agent-action-log-list"><span class="muted">最近动作：暂无</span></div>
         <span class="agent-live-asof" id="agent-asof">更新于 —</span>
       </div>
-      <div class="searchbar tight dsh-agent-cfg hidden" id="dsh-config-box">
-        <span class="muted">DSH 配置</span>
-        <span class="chip">模式：PTC</span>
-        <select class="pill dsh-sel" id="dsh-model" data-tip="Harness 模型配置">
-          <option value="deepseek-flash">模型：Flash（默认）</option>
-          <option value="deepseek-reasoner">模型：Reasoner</option>
-        </select>
-        <select class="pill dsh-sel" id="dsh-effort" data-tip="Harness Reasoning effort 配置">
-          <option value="default">推理：Provider default</option>
-          <option value="low">推理：Low</option>
-          <option value="medium">推理：Medium</option>
-          <option value="high">推理：High</option>
-          <option value="max">推理：Max</option>
-        </select>
-        <select class="pill dsh-sel" id="dsh-network" data-tip="Harness 联网授权配置">
-          <option value="0">联网：关闭</option>
-          <option value="1">联网：授权公开网站</option>
-        </select>
-        <select class="pill dsh-sel" id="dsh-perm" data-tip="Harness 文件/工具权限配置">
-          <option value="read-only">权限：只读</option>
-          <option value="workspace-write">权限：读写工作区</option>
-          <option value="danger-full-access">权限：完全访问（危险）</option>
-          <option value="auto">权限：自动审查</option>
-        </select>
-        <span class="chip">巡检</span>
-        <input id="dsh-guard-interval" class="pill dsh-sel" type="number" min="1" max="1440" step="1"
-               value="10" data-tip="DSH守护自动巡检轮询间隔（分钟，1–1440；保存配置后立即生效）">
-        <span class="muted">分钟/轮</span>
-        <button id="dsh-config-save" class="ghost" data-tip="保存 DSH 配置（含 Super Agent 守护巡检间隔）">保存配置</button>
-        <span class="muted" id="dsh-config-msg"></span>
-      </div>
-
-
       <div class="agent-tabs">
         <button class="pill on" data-agent-tab="0">任务队列</button>
         <button class="pill" data-agent-tab="1">消费者结果</button>
@@ -484,24 +450,14 @@
 
     <section id="view-agent-config" class="panel sheet-page">
       <div class="searchbar tight" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <span class="muted" style="font-weight:600">Super Agent 配置</span>
+        <span class="muted" style="font-weight:600">参数 · 改完点「保存配置」生效</span>
         <div class="sa-inline" style="justify-content:flex-end">
-          <button id="sa-human-confirm-open" class="ghost" data-tip="发布前必做的 5 项人工确认（密钥轮换 / git 历史 / 凭据 / 注入审计清理 / 计费口径）">待人工确认（<span id="sa-human-confirm-stats">0/5</span>）</button>
           <span class="muted" id="dgtf-agent-config-msg"></span>
           <button id="dgtf-agent-config-save" class="ghost primary">保存配置</button>
           <button id="dgtf-agent-config-back" class="ghost" data-tip="返回 Super Agent 面板">返回 Super Agent →</button>
         </div>
       </div>
       <div class="scroll" style="padding:12px 18px">
-      <div id="sa-human-confirm-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;align-items:center;justify-content:center">
-  <div style="background:#111827;color:#e5e7eb;max-width:760px;width:92%;max-height:82vh;overflow:auto;padding:16px;border-radius:8px;border:1px solid #374151">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <strong>待人工确认</strong>
-      <button type="button" class="ghost" id="sa-human-confirm-close">关闭</button>
-    </div>
-    <div id="sa-human-confirm-box"><div class="muted">加载确认项…</div></div>
-  </div>
-</div>
       <div class="agent-sec sa-mission" id="sa-mission-sec">
         <div class="sa-sec-h sa-mission-head">自主任务
           <span class="sa-chip idle" id="sa-mission-chip">空闲</span>
@@ -658,14 +614,17 @@
             <button id="sa-autonomy-stop" class="ghost">停止</button>
             <button id="sa-autonomy-once" class="ghost">跑一步</button>
             <button id="sa-autonomy-refresh" class="ghost">刷新</button>
+            <button id="sa-autonomy-human" class="ghost">待答</button>
+            <button id="sa-autonomy-approval" class="ghost">待批</button>
+            <button id="sa-autonomy-outbox" class="ghost">外部投递</button>
           </div>
           <div id="sa-autonomy-goals" class="muted" style="padding:8px 10px;background:var(--s1);border:1px solid var(--hair);border-radius:10px;white-space:pre-wrap;line-height:1.6;font-size:11px;max-height:180px;overflow:auto">自主目标：载入中…</div>
         </section>
-        <section class="sa-sec">
+        <section class="sa-sec" id="sa-overview-sec">
           <div class="sa-sec-h">Super Agent 概览</div>
           <div id="dgtf-agent-overview" class="muted" style="padding:10px 12px;background:var(--s1);border:1px solid var(--hair);border-radius:10px;white-space:pre-wrap;line-height:1.7">Super Agent 概览：载入中…</div>
         </section>
-        <section class="sa-sec">
+        <section class="sa-sec" id="sa-sessions-sec">
           <div class="sa-sec-h">会话与健康</div>
           <div class="sa-inline">
             <select id="dgtf-agent-session" class="pill"><option value="">新会话</option></select>
@@ -684,7 +643,7 @@
           <div id="dgtf-agent-model-health" style="font-size:11px;color:var(--t3);margin-top:8px">本地模型状态：检查中…</div>
         </section>
 
-        <section class="sa-sec">
+        <section class="sa-sec" id="sa-goal-sec">
           <div class="sa-sec-h">目标</div>
           <div id="dgtf-agent-current-goal" style="padding:8px 10px 6px;margin-bottom:8px;background:var(--s1);border:1px solid var(--hair);border-radius:10px;font-size:11px;color:var(--t2);white-space:pre-wrap">当前目标：载入中…</div>
           <div class="sa-inline" style="margin:-2px 0 8px">
@@ -708,7 +667,7 @@
           </div>
         </section>
 
-        <section class="sa-sec">
+        <section class="sa-sec" id="sa-dsh-config-sec">
           <div class="sa-sec-h">DSH 配置（由 Super Agent 管理）</div>
           <div class="muted" style="font-size:10.5px;margin:0 0 8px;line-height:1.5">App 内生效：用于 App 发起的 DSH 运行 / 接管 / 守护轮询。DSH GUI 当前会话的模型与权限独立，暂不自动互通。</div>
           <!-- ★ 20261129：DSH 可用性横幅。以前 DSH 挂掉时界面上没有任何痕迹。 -->
@@ -733,11 +692,11 @@
           </div>
         </section>
 
-        <section class="sa-sec">
-          <div class="sa-sec-h">Super Agent 架构</div>
+        <section class="sa-sec" id="sa-executor-sec">
+          <div class="sa-sec-h">执行器状态</div>
           <div id="dgtf-agent-architecture" class="sa-exec-state" style="padding:7px 10px;border:0;border-radius:9px;font-size:10.5px;line-height:1.65;color:var(--t3);background:rgba(0,0,0,.03)">当前执行器状态：载入中…</div>
         </section>
-        <section class="sa-sec">
+        <section class="sa-sec" id="sa-backend-model-sec">
           <div class="sa-sec-h">后端与模型</div>
           <div class="sa-grid">
             <label class="sa-field"><span>后端</span>
@@ -746,8 +705,8 @@
                 <option value="dsh_current">dsh_current（当前 DSH 会话）</option>
               </select>
             </label>
-            <label class="sa-field sa-span2"><span>调度后端</span>
-              <select id="sa-dispatch-backend" class="pill" data-tip="主输入框 Super Agent 模式的后端选择；自动=按能力/成本/可用性调度">
+            <label class="sa-field sa-span2"><span>调度后端（本次生效）</span>
+              <select id="sa-dispatch-backend" class="pill" data-tip="只影响这一次派发的后端选择，不写入配置；自动=按能力/成本/可用性调度">
                 <option value="">auto（自动调度）</option>
                 <option value="deepseek_web">deepseek_web（已登录网页版 · 零成本）</option>
                 <option value="planned_actions">planned_actions（自然语言规划 · 默认关）</option>
@@ -786,13 +745,13 @@
                 <button id="dgtf-agent-mcp-test" class="ghost">测试 MCP</button>
               </div>
             </label>
-            <div class="sa-field sa-span2" style="font-size:10.5px;color:var(--t3)">
+            <div class="sa-field sa-span2" id="sa-backend-status" style="font-size:10.5px;color:var(--t3)">
               <span id="sa-backend-state-text">后端状态：载入中…（App 启动自动识别 WorkBuddy 登录态）</span>
               <button id="sa-backend-refresh" class="ghost" style="margin-left:8px">刷新后端</button>
             </div>
           </div>
         </section>
-        <section class="sa-sec">
+        <section class="sa-sec" id="sa-exec-sec">
           <div class="sa-sec-h">任务执行</div>
           <div class="sa-grid">
             <label class="sa-field"><span>本地模型地址</span><input id="dgtf-agent-llm-base" class="pill" placeholder="http://127.0.0.1:8773/v1"></label>
@@ -823,7 +782,7 @@
             <label class="sa-field"><span>价格 / 百万 token</span><input id="dgtf-agent-price" class="pill" type="number" min="0" step="0.01" value="0"></label>
           </div>
         </section>
-        <section class="sa-sec">
+        <section class="sa-sec" id="sa-review-sec">
           <div class="sa-sec-h">复核与远程</div>
           <div class="sa-grid">
             <label class="sa-check"><input type="checkbox" id="dgtf-agent-self-review" checked> 最终复核</label>
@@ -831,11 +790,11 @@
             <label class="sa-field"><span>质量阈值</span><input id="dgtf-agent-quality-threshold" class="pill" type="number" min="0" max="100" step="1" value="50"></label>
           </div>
         </section>
-        <section class="sa-sec">
+        <section class="sa-sec" id="sa-instructions-sec">
           <div class="sa-sec-h">自定义指令</div>
           <textarea id="dgtf-agent-instructions" class="pill" rows="4" placeholder="可选，最多 4000 字"></textarea>
         </section>
-        <section class="sa-sec">
+        <section class="sa-sec" id="sa-memory-sec">
           <div class="sa-sec-h" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">记忆（EML）
             <button id="dgtf-agent-eml-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新 EML</button>
             <button id="dgtf-agent-saeml-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新 SA EML</button>
@@ -850,7 +809,7 @@
           <div id="dgtf-agent-eml-list" style="max-height:140px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
           <div id="dgtf-agent-saeml-list" style="max-height:140px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
         </section>
-        <section class="sa-sec">
+        <section class="sa-sec" id="sa-learning-sec">
           <div class="sa-sec-h" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">学习与改进
             <button id="dgtf-agent-proposals-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新提案</button>
             <button id="dgtf-agent-proposal-resolve" class="ghost" style="font-size:10px;padding:1px 6px">解析提案</button>
@@ -865,7 +824,7 @@
           <div id="dgtf-agent-sa-skills-list" style="max-height:130px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
           <div id="dgtf-agent-learning-list" style="max-height:130px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
         </section>
-        <section class="sa-sec">
+        <section class="sa-sec" id="sa-dsh-actions-sec">
           <div class="sa-sec-h" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">DSH
             <button id="dgtf-agent-dsh-current-btn" class="ghost" style="font-size:10px;padding:1px 6px">载入当前对话</button>
             <button id="dgtf-agent-dsh-iso-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新隔离会话</button>
@@ -880,7 +839,7 @@
           <div id="dgtf-agent-dsh-takeover-out" style="font-size:11px;color:var(--t2);margin-top:6px;white-space:pre-wrap"></div>
           <div id="dgtf-agent-dsh-iso-list" style="max-height:140px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
         </section>
-        <section class="sa-sec">
+        <section class="sa-sec" id="sa-dgtf-sec">
           <div class="sa-sec-h">DGTF 引擎</div>
           <div class="sa-row" style="gap:6px">
             <button id="dgtf-agent-dgtf-refresh" class="ghost">刷新引擎状态</button>
@@ -892,7 +851,7 @@
           </div>
           <div id="dgtf-agent-dgtf-jobs" style="font-size:11px;color:var(--t3);margin-top:4px"></div>
         </section>
-        <section class="sa-sec">
+        <section class="sa-sec" id="sa-tasks-sec">
           <div class="sa-sec-h" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">任务与调度 <span class="muted" style="font-size:10px">只读</span>
             <button id="dgtf-agent-mission-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新记录</button>
             <button id="dgtf-agent-queue-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新队列</button>
@@ -989,14 +948,6 @@
       placeholder="发给Meta-DGTF 一起去探索吧 ..."></textarea>
     <div id="dsh-paste-preview" class="dsh-paste-preview hidden"></div>
     <div class="composer-row">
-      <label class="pill mock-pill" id="mock-row" data-tip="不花钱、几秒出结果，只验证链路">
-        <input type="checkbox" id="mock">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M8 5.2v13.6l10-6.8z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-        </svg>
-        <span class="p-name">演练模式</span>
-      </label>
-
       <button type="button" class="pill" id="pill-dgtf-agent" data-tip="Super Agent：从这里输入任务，自动调度本地/DSH/团队并显示过程与结果">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <rect x="4" y="7.2" width="16" height="12" rx="3" stroke="currentColor" stroke-width="1.7"/>
@@ -1142,6 +1093,6 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.15.3"></script>
+<script src="/static/app.js?v=2.15.4"></script>
 </body>
 </html>

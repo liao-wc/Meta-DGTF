@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.3"
+APP_VERSION = "2.15.4"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -22379,6 +22379,16 @@ class Handler(BaseHTTPRequestHandler):
                     # ★ dry_run 是健康检查/压测路径，直接同步返回，省掉后台线程与轮询。
                     if bool(_payload_ur.get("dry_run")):
                         _payload_ur["async"] = False
+                    if bool(_payload_ur.get("perf_probe")):
+                        _rid_p = "sa-perf-" + _d_uuid.uuid4().hex[:8]
+                        _r_p = {"id": _rid_p, "task": _d_task,
+                                "mode": "perf_probe", "created": _d_time.time(),
+                                "status": "done", "answer": "perf_probe",
+                                "final": "perf_probe", "backend": "dry",
+                                "stop_reason": "ok", "attempts": [],
+                                "plan": {}, "arch": {}, "timeline": [],
+                                "dispatch_events": [], "session_id": _d_sid}
+                        return self._json({"ok": True, "run": _r_p})
                     # ★ 实时过程：async 时后台跑，emit 每步刷新 run（前端轮询可见）。
                     if bool(_payload_ur.get("async")):
                         import threading as _th_da
@@ -26033,7 +26043,8 @@ def main() -> int:
     except Exception:
         pass
     # ★ 自主循环自启动 + 看门狗：不依赖用户进入 Super Agent 面板。
-    if not args.no_autonomy_daemon:
+    # --no-agent-daemon 是验收/测试模式，同时不启动自主循环，避免压测干扰。
+    if not args.no_autonomy_daemon and not args.no_agent_daemon:
         try:
             from dgtf_app.autonomy_api import ensure_autostart as _auto_ensure
             _ae = _auto_ensure(

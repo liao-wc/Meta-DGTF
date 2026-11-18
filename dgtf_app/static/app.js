@@ -589,7 +589,8 @@ function collectOpts() {
     if (s) opts[el.dataset.adv] = s; else delete opts[el.dataset.adv];
   });
   if (Object.keys(ov).length) opts.overrides = ov;   // → 后端生成临时 config
-  if ($('#mock').checked) opts.mock = true;
+  /* ★ 2026-11-18 用户要求「去除演练模式」：客户端不再有 mock 开关，
+     提交的任务一律走真实链路（后端仍保留 opts.mock 给自检/验收脚本用）。 */
   /* M4 auto-fused 场景：默认 auto = 后端默认（真实任务启用、mock 关闭）。
      选具体场景时显式传参，后端按约束选 B/serial/fast/web。 */
   /* 深度思考/智能搜索不再放首屏：默认不传，引擎 auto 自决；
@@ -1399,6 +1400,8 @@ function renderMeta() {
 }
 
 async function pollLanes() {
+  /* ★ 2026-11-18 效率：后台标签页不轮询日志层（只是视觉渲染，回到前台下一轮自动补上）。 */
+  if (document.visibilityState === 'hidden') return;
   if (chatMode === 'archive') { setLayerLights(''); return; }      // 看归档会话：不跟实时
   const ids = Object.keys(taskData);
   if (!ids.length) {
@@ -1612,6 +1615,8 @@ function fillDgtfAgentConfig() {
   /* ★ 20261129：与分流处保持一致（app.js:4958 用 === true）。
      原来这里写 !== false，配置缺键时勾选框显示「已勾选」但实际走本地，显示与行为相反。 */
   const _dst = $('#dgtf-agent-dsh-take-super'); if (_dst) _dst.checked = dgtfAgentCfg.dsh_super_agent_takeover === true;
+  /* ★ 2026-11-18 效率：接管开关直接用主配置回填，省掉一次 GET /api/agent/config。 */
+  const _dtk = $('#dgtf-agent-dsh-takeover-toggle'); if (_dtk) _dtk.checked = dgtfAgentCfg.dsh_takeover === true;
   set('#dgtf-agent-quality-threshold', dgtfAgentCfg.quality_threshold || 50);
   set('#dgtf-agent-permission', dgtfAgentCfg.permission || 'workspace-write');
   set('#dgtf-agent-max-steps', dgtfAgentCfg.max_steps || 8);
@@ -1622,6 +1627,9 @@ function fillDgtfAgentConfig() {
   set('#dgtf-agent-max-tokens', dgtfAgentCfg.max_tokens || 0);
   set('#dgtf-agent-max-wall', dgtfAgentCfg.max_wall_seconds || 0);
   set('#dgtf-agent-price', dgtfAgentCfg.price_cny_per_m || 0);
+  /* ★ 2026-11-18：摘要条按「页面当前填写的值」渲染，回填后必须刷一次 ——
+     否则它停在上次初始化时的旧值（实测权限/远程/步数全与字段对不上）。 */
+  if (typeof window.__saRefreshConfigSummary === 'function') window.__saRefreshConfigSummary();
 }
 
 async function saveDgtfAgentConfig() {
@@ -1902,6 +1910,10 @@ async function maybeAutoShowGoalExecution() {
 async function loadAppLiveStatus() {
   const box = document.querySelector('#app-live-status');
   if (!box) return;
+  /* ★ 2026-11-18 效率：状态条在面板/抽屉打开时本来就被 CSS 隐藏，且页面不可见时
+     也没人看 —— 这两种情况直接不发请求（这条一次要打 6 个接口）。 */
+  if (document.visibilityState === 'hidden') return;
+  if (box.offsetParent === null) return;
   try {
     const [s, k, w, sc, dh, q] = await Promise.all([
       api('/api/agent/sa_eml').catch(() => null),
@@ -1974,7 +1986,7 @@ let dshHealthBusy = false;
 try {
   loadAppLiveStatus();
   loadGoalBar();
-  setInterval(loadAppLiveStatus, 15000);
+  setInterval(loadAppLiveStatus, 30000);
   /* ★ 20261129：DSH 健康。只在「Super Agent 配置」面板可见时轮询，
      面板收起就完全不打请求（offsetParent 为 null 表示不可见）。 */
   refreshDshHealth(false);
@@ -2091,16 +2103,11 @@ async function openRunningUnifiedConversation(run) {
   if (!body) return false;
   // 保留已有对话轮次：统一视图只追加，不再每次清空历史。
   if (!body.querySelector(".sa-home-turn")) body.innerHTML = "";
-  // ★ 演练模式：只验证链路，**不切视图**（用户反馈"演练跑一次就自动跳进会话视图"）。
-  //   注意只跳过视图切换，不跳过 setDgtfAgentMode —— 那会影响执行链路。
-  const _mk = document.getElementById("mock");
-  const _isMock = !!(_mk && _mk.checked);
-  if (!_isMock) {
-    document.body.classList.remove("stage-empty");
-    document.body.classList.add("stage-run");
-  }
+  // ★ 2026-11-18：演练模式已从 App 移除，统一会话一律切到运行视图。
+  document.body.classList.remove("stage-empty");
+  document.body.classList.add("stage-run");
   const rl = document.getElementById("runlog");
-  if (rl && !_isMock) rl.classList.remove("hidden");
+  if (rl) rl.classList.remove("hidden");
   try {
     if (run.task) {
       var _lastB = window.__saLastInsertedBubble;
@@ -2525,21 +2532,46 @@ async function deleteGoalBar() {
 async function loadSaArchitecture() {
   const box = $('#dgtf-agent-architecture');
   if (!box) return;
+  /* ★ 2026-11-18：旧实现把 DSH 用量/事件和目标绑定**串行**等完才渲染，而
+     `/api/dsh/current/events?full=1&limit=60` 实测要 ~12s ⇒ 执行器状态一直停在
+     「载入中」。现在先渲染主内容（self_check 0.4s），可选项带 2.5s 超时并行补齐。 */
+  const timeout = function (p, ms) {
+    return Promise.race([p, new Promise(function (r) { setTimeout(function () { r(null); }, ms); })]);
+  };
   try {
-    const sc = await api('/api/agent/self_check');
+    const sc = await timeout(api('/api/agent/self_check'), 4000);
+    if (!sc) { box.textContent = 'Super Agent 架构：读取超时（可点刷新重试）'; return; }
     const g = (sc && sc.guard) || {};
     const exec = sc && sc.dsh_takeover_super ? 'DSH（接管）' : '本地 Super Agent';
+    const render = function (dshLine, bindLine) {
+      box.textContent =
+        'Super Agent 架构（控制面）\n'
+        + '├ 目标：' + (sc.goal_phase || '-') + ' · 执行器 deterministic\n'
+        + '├ 执行器：' + exec + '\n'
+        + '├ 守护：App ' + (g.app_ok ? 'OK' : '异常')
+        + ' / DSH ' + (g.dsh_ok ? 'OK' : '异常') + '\n'
+        + (dshLine || '')
+        + (bindLine || '')
+        + '├ 代码门：' + (sc.code_patches || 0) + ' pending\n'
+        + '└ 记忆：EML n=' + (sc.eml_n || 0) + ' · 技能 ' + (sc.skills || 0) + '/50'
+        + ' · 自改进 ' + (sc.self_improve_advisories || 0) + ' 条';
+    };
+    render('', '');   // 主内容先出，不再被可选项拖住
     let dshLine = '';
+    let bindLine = '';
+    const [du, dm, gj] = await Promise.all([
+      timeout(api('/api/dsh/current/usage').catch(function () { return null; }), 2500),
+      timeout(api('/api/dsh/current/events?full=1&limit=20').catch(function () { return null; }), 2500),
+      timeout(api('/api/agent/goal').catch(function () { return null; }), 2500)
+    ]);
     try {
-      const du = await api('/api/dsh/current/usage');
       if (du && du.ok) {
         const t = du.totals || {};
         const f = function (n) { return Number(n || 0).toLocaleString('zh-CN'); };
         dshLine = '├ DSH用量（真实）：输入 ' + f(t.uncachedInputTokens)
           + ' · 输出 ' + f(t.outputTokens)
           + ' · 缓存读 ' + f(t.cacheReadTokens) + '\n';
-      } else {
-        const dm = await api('/api/dsh/current/events?full=1&limit=60');
+      } else if (dm) {
         const evs = (dm && dm.events) || [];
         let chars = 0;
         evs.forEach(function (ev) {
@@ -2552,9 +2584,7 @@ async function loadSaArchitecture() {
           + ' · ' + evs.length + ' 事件 · ≈' + est + ' tokens\n';
       }
     } catch (e) {}
-    let bindLine = '';
     try {
-      const gj = await api('/api/agent/goal');
       const b = ((gj && gj.goal) || {}).binding_status || {};
       if (b.id) {
         bindLine = '├ 目标绑定：' + (b.status || '-')
@@ -2563,17 +2593,7 @@ async function loadSaArchitecture() {
           + (b.source === 'dsh_projection_auto_sync' ? ' · 自动同步' : '') + '\n';
       }
     } catch (e) {}
-    box.textContent =
-      'Super Agent 架构（控制面）\n'
-      + '├ 目标：' + (sc.goal_phase || '-') + ' · 执行器 deterministic\n'
-      + '├ 执行器：' + exec + '\n'
-      + '├ 守护：App ' + (g.app_ok ? 'OK' : '异常')
-      + ' / DSH ' + (g.dsh_ok ? 'OK' : '异常') + '\n'
-      + dshLine
-      + bindLine
-      + '├ 代码门：' + (sc.code_patches || 0) + ' pending\n'
-      + '└ 记忆：EML n=' + (sc.eml_n || 0) + ' · 技能 ' + (sc.skills || 0) + '/50'
-      + ' · 自改进 ' + (sc.self_improve_advisories || 0) + ' 条';
+    render(dshLine, bindLine);
   } catch (e) { box.textContent = 'Super Agent 架构：读取失败'; }
 }
 
@@ -2914,15 +2934,6 @@ async function submitDgtfAgentMission() {
   } catch (e) { alert('提交失败：' + e.message); }
 }
 
-async function loadDshTakeoverToggle() {
-  const cb = $('#dgtf-agent-dsh-takeover-toggle');
-  if (!cb) return;
-  try {
-    const r = await api('/api/agent/config');
-    cb.checked = !!(r && r.config && r.config.dsh_takeover);
-  } catch (e) { /* ignore */ }
-}
-
 async function saveDshTakeoverToggle() {
   const cb = $('#dgtf-agent-dsh-takeover-toggle');
   const out = $('#dgtf-agent-dsh-takeover-out');
@@ -2931,6 +2942,9 @@ async function saveDshTakeoverToggle() {
     const r = await api('/api/agent/config', {method:'POST',
       headers:{'Content-Type':'application/json'},
       body: JSON.stringify({dsh_takeover: !!cb.checked})});
+    /* 本地配置对象同步，避免下次回填又用旧值。 */
+    if (r && r.config) dgtfAgentCfg = Object.assign({}, dgtfAgentCfg, r.config);
+    else dgtfAgentCfg.dsh_takeover = !!cb.checked;
     if (out) out.textContent = '接管开关：' + (cb.checked ? '已开启' : '已关闭')
       + (r && r.ok ? '' : '（保存失败）');
   } catch (e) { if (out) out.textContent = '保存失败：' + e.message; }
@@ -4203,6 +4217,182 @@ function bindDgtfAgentSessions() {
   loadDgtfAgentSessions();
 }
 
+/* ═════════════════════════════════════════════════════════════════════
+   ★★ 2026-11-18 二次收敛（用户要求：撤「SA 运行」页，配置并回配置页）：
+   · DSH 配置（原本配置页已有）/ DSH 接管开关 / 本地并发——这些**真配置**
+     全部收进 SA 配置页；
+   · 其余运行 / 观测 / 操作区块不再露在界面里，收进一个 display:none 的
+     隐藏容器（DOM、事件、轮询、接口全部保留，只是没有入口；以后要恢复，
+     把这个容器的 display 去掉即可）。
+   配置页最终只剩：
+     预设摘要 / 后端与模型 / 任务执行（含复核与远程）/ 本地执行 /
+     自定义指令 / DSH 配置（含两个接管开关）/ 记忆（EML）灰度策略
+   ═════════════════════════════════════════════════════════════════════ */
+const SA_CONFIG_SECTION_IDS = [
+  'sa-backend-model-sec', 'sa-exec-sec', 'sa-local-config-sec',
+  'sa-instructions-sec', 'sa-dsh-config-sec', 'sa-memory-policy-sec'
+];
+
+function _saMakeSection(id, title, hint) {
+  const sec = document.createElement('section');
+  sec.className = 'sa-sec';
+  sec.id = id;
+  sec.innerHTML = '<div class="sa-sec-h">' + title + '</div>'
+    + (hint ? '<div class="muted" style="font-size:10.5px;margin:0 0 6px;line-height:1.5">' + hint + '</div>' : '');
+  return sec;
+}
+
+function layoutSaConfigPage() {
+  const cfgBox = $('#dgtf-agent-config-box');
+  if (!cfgBox || cfgBox.dataset.layouted === '1') return;
+  const host = cfgBox.parentElement || cfgBox;
+  let hidden = $('#sa-ops-hidden');
+  if (!hidden) {
+    hidden = document.createElement('div');
+    hidden.id = 'sa-ops-hidden';
+    hidden.style.display = 'none';
+    host.appendChild(hidden);
+  }
+
+  /* ① DSH 接管开关（真配置：/api/agent/config 的 dsh_takeover）。
+        从「DSH 动作」区搬进「DSH 配置」区，紧跟「由 DSH 接管 Super Agent」；
+        它沿用原来的「切换即保存」行为，所以把回显行 #dgtf-agent-dsh-takeover-out 也搬过来。 */
+  const take = $('#dgtf-agent-dsh-takeover-toggle');
+  const dshSec = $('#sa-dsh-config-sec');
+  if (take && dshSec) {
+    const label = take.closest('label') || take;
+    const superTake = $('#dgtf-agent-dsh-take-super');
+    const row = superTake && superTake.closest('label');
+    /* 两个接管开关用同一套行样式，避免一个 34px、一个 26px 的参差。 */
+    const rowStyle = 'display:flex;align-items:center;gap:6px;font-size:11.5px;'
+      + 'color:var(--t2);margin:0 0 4px;min-height:26px';
+    if (row) row.style.cssText = rowStyle;
+    label.style.cssText = rowStyle;
+    if (row && row.parentElement === dshSec) row.insertAdjacentElement('afterend', label);
+    else dshSec.appendChild(label);
+    const out = $('#dgtf-agent-dsh-takeover-out');
+    if (out) {
+      out.style.cssText = 'font-size:10.5px;color:var(--t3);margin:0 0 8px';
+      if (label.parentElement) label.insertAdjacentElement('afterend', out);
+      else dshSec.appendChild(out);
+    }
+  }
+
+  /* ② 记忆（EML）：分类 / 路由白名单策略留配置页；
+        刷新 / 启用灰度 / 回滚 / 两个清单收进隐藏区。 */
+  const mem = $('#sa-memory-sec');
+  if (mem) {
+    const policySec = _saMakeSection('sa-memory-policy-sec', '记忆（EML）灰度策略',
+      '分类 / 路由白名单，逗号分隔；留空 = 全部。保存后立即作为 SA EML 的灰度策略。');
+    const policyRow = mem.querySelector('.sa-row');
+    if (policyRow) policySec.appendChild(policyRow);
+    cfgBox.appendChild(policySec);
+
+    const obsSec = document.createElement('section');
+    obsSec.className = 'sa-sec';
+    obsSec.id = 'sa-memory-observe-sec';
+    const memHd = mem.querySelector('.sa-sec-h');
+    if (memHd) {
+      if (memHd.firstChild && memHd.firstChild.nodeType === 3) {
+        memHd.firstChild.nodeValue = '记忆（EML）观测 ';
+      }
+      obsSec.appendChild(memHd);
+    }
+    ['dgtf-agent-eml-list', 'dgtf-agent-saeml-list'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) obsSec.appendChild(el);
+    });
+    hidden.appendChild(obsSec);
+    mem.remove();
+  }
+
+  /* ③ 本地并发（真配置：/api/agent/local/config）：并进配置页。 */
+  const conc = $('#sa-concurrency-input');
+  const cApply = $('#sa-concurrency-apply');
+  const cLimit = $('#sa-jobs-limit');
+  if (conc || cApply) {
+    const sec = _saMakeSection('sa-local-config-sec', '本地执行',
+      '本地并发上限 1–8；点「应用并发」立即生效（独立于「保存配置」）。');
+    const grid = document.createElement('div');
+    grid.className = 'sa-grid';
+    const f1 = document.createElement('label');
+    f1.className = 'sa-field';
+    const s1 = document.createElement('span');
+    s1.textContent = '并发上限';
+    f1.appendChild(s1);
+    if (conc) { conc.className = 'pill'; conc.removeAttribute('style'); f1.appendChild(conc); }
+    const f2 = document.createElement('div');
+    f2.className = 'sa-field';
+    const s2 = document.createElement('span');
+    s2.textContent = '当前生效';
+    const inline = document.createElement('div');
+    inline.className = 'sa-inline';
+    if (cLimit) inline.appendChild(cLimit);
+    if (cApply) { cApply.className = 'ghost'; cApply.removeAttribute('style'); cApply.textContent = '应用并发'; inline.appendChild(cApply); }
+    f2.appendChild(s2);
+    f2.appendChild(inline);
+    grid.appendChild(f1);
+    grid.appendChild(f2);
+    sec.appendChild(grid);
+    cfgBox.appendChild(sec);
+  }
+
+  /* ④ 「复核与远程」只有 3 个字段，并入「任务执行」，少一个碎区块。 */
+  const rev = $('#sa-review-sec');
+  const execGrid = document.querySelector('#sa-exec-sec .sa-grid');
+  if (rev && execGrid) {
+    const sep = document.createElement('div');
+    sep.className = 'sa-field sa-span2';
+    sep.style.cssText = 'font-size:10.5px;color:var(--t3);border-top:1px solid var(--hair);'
+      + 'padding-top:8px;margin-top:2px;letter-spacing:.02em';
+    sep.textContent = '复核与远程';
+    execGrid.appendChild(sep);
+    Array.prototype.slice.call(rev.querySelectorAll('.sa-check, .sa-field')).forEach(function (el) {
+      execGrid.appendChild(el);
+    });
+    rev.remove();
+  }
+  const execH = document.querySelector('#sa-exec-sec .sa-sec-h');
+  if (execH) execH.textContent = '任务执行 · 复核与远程';
+
+  /* ⑤ 非配置区块统一收进隐藏区（含自主任务块、后端状态、DSH 健康横幅）。 */
+  Array.prototype.slice.call(cfgBox.querySelectorAll(':scope > .sa-sec')).forEach(function (sec) {
+    if (SA_CONFIG_SECTION_IDS.indexOf(sec.id) === -1) hidden.appendChild(sec);
+  });
+  const mission = $('#sa-mission-sec');
+  if (mission) hidden.appendChild(mission);
+  const bstat = $('#sa-backend-status');
+  if (bstat) hidden.appendChild(bstat);
+  const health = $('#dsh-health-banner');
+  if (health) hidden.appendChild(health);
+
+  /* ⑥ 配置组按「连接 → 执行 → 本地 → 指令 → DSH → 记忆」排序。 */
+  SA_CONFIG_SECTION_IDS.forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) cfgBox.appendChild(el);
+  });
+  cfgBox.dataset.layouted = '1';
+}
+
+/* 配置页：只载入配置值 + DSH / 记忆策略 / 本地并发三个独立配置。 */
+function loadSaConfigPage() {
+  const msg = document.getElementById('dgtf-agent-config-msg');
+  if (msg) msg.textContent = '配置载入中…';
+  const done = function () {
+    if (typeof loadSaDshConfig === 'function') loadSaDshConfig();
+    if (typeof loadSaEmlPolicy === 'function') loadSaEmlPolicy();
+    if (typeof loadLocalJobs === 'function') loadLocalJobs();
+    if (msg) msg.textContent = '配置已载入';
+  };
+  loadDgtfAgentConfig(true).then(function (c) {
+    fillDgtfAgentConfig(c);
+    setTimeout(done, 60);
+  }).catch(function () {
+    fillDgtfAgentConfig();
+    setTimeout(done, 60);
+  });
+}
+
 function initDgtfAgentConfig() {
   const _saBack = $('#sa-history-back');
   if (_saBack) _saBack.addEventListener('click', function () { returnFromHistory('sa'); });
@@ -4285,37 +4475,9 @@ function initDgtfAgentConfig() {
   });
 
   const btn = $('#dgtf-agent-config-btn');
-  const box = $('#dgtf-agent-config-box');
   if (btn) btn.addEventListener('click', function () {
-    openSheet('view-agent-config');
     btn.classList.add('on');
-    loadDgtfAgentGoal();
-    loadDgtfAgentSaEml();
-    const m = $('#dgtf-agent-config-msg');
-    if (m) m.textContent = '配置已载入';
-    /* 配置页 20+ 个接口分帧载入：先让面板可交互，避免进入时卡顿。 */
-    const _deferredLoads = [
-      loadDgtfAgentSessions, loadDgtfAgentModelHealth, loadDgtfAgentGoal,
-      loadDgtfAgentSaEml,
-      (typeof loadSaDshConfig === 'function') ? loadSaDshConfig : null,
-      (typeof loadSaArchitecture === 'function') ? loadSaArchitecture : null,
-      (typeof showDgtfAgentOverview === 'function') ? showDgtfAgentOverview : null
-    ].filter(Boolean);
-    const _runDeferredLoads = function () {
-      _deferredLoads.forEach(function (fn, i) {
-        setTimeout(function () {
-          try { Promise.resolve(fn()).catch(function () {}); } catch (e) {}
-        }, i * 70);
-      });
-    };
-    /* 等配置主体渲染完成再载入列表，避免被后续渲染覆盖。 */
-    loadDgtfAgentConfig(true).then(function (c) {
-      fillDgtfAgentConfig(c);
-      setTimeout(_runDeferredLoads, 80);
-    }).catch(function () {
-      fillDgtfAgentConfig();
-      setTimeout(_runDeferredLoads, 80);
-    });
+    openSheet('view-agent-config');
   });
   const back = $('#dgtf-agent-config-back');
   if (back) back.addEventListener('click', function () { openSheet('view-agent'); });
@@ -4332,7 +4494,8 @@ function initDgtfAgentConfig() {
     });
   }
   bindDgtfAgentSessions();
-  loadDgtfAgentSessions();
+  /* 配置值仍需在启动时读一次（其它链路也会用到 dgtfAgentCfg）；
+     会话列表已移到「SA 运行」页，不再在启动时预拉。 */
   loadDgtfAgentConfig(true).then(fillDgtfAgentConfig).catch(function () { fillDgtfAgentConfig(); });
 }
 
@@ -5956,6 +6119,8 @@ async function startUnifiedSaHome(question) {
   if (badge) { badge.className = "badge"; badge.textContent = "运行中"; }
   const _homeStartTs = Date.now() / 1000;
   const _pollHomeEvents = async function () {
+    /* ★ 2026-11-18 效率：后台标签页不拉实时事件；回到前台下一轮自动续上。 */
+    if (document.visibilityState === 'hidden') return;
     try {
       const t = await api("/api/super_agent/unified/timeline?live=1&refresh=1");
       const _types = {thinking: 1, tool: 1, command: 1, result: 1};
@@ -10218,10 +10383,9 @@ async function loadConfig() {
     renderEnvInfo(c, h, lastEnv.llm, g);
     applyEnvActivity();
     const k = c.creds || {};
-    $('#mock').checked = !!c.mock_default;
-    syncMockPill();
+    /* ★ 2026-11-18：演练模式已移除，不再从 mock_default 回填勾选（也没有勾选框了）。 */
     $('#cost-warn').textContent = k.api_key
-      ? '' : '⚠ .env 里没有 Super_Agent_API_KEY，真实运行会失败；可先用演练模式验证界面。';
+      ? '' : '⚠ .env 里没有 Super_Agent_API_KEY，真实运行会失败；请先配置 API Key。';
     // 本地 LLM 适配器状态较慢，异步补齐，不阻塞首屏星链。
     const _seq = (_envLlmSeq = (_envLlmSeq || 0) + 1);
     api('/api/schedule/llm/status').then(function (l) {
@@ -10235,7 +10399,7 @@ async function loadConfig() {
   }
 }
 
-/* 侧边栏环境信息：4s 轻量刷新（单一聚合接口，不重置演练开关）。 */
+/* 侧边栏环境信息：4s 轻量刷新（单一聚合接口，不重置用户改过的配置值）。 */
 async function refreshEnvInfoFast() {
   if (_envFastBusy || document.visibilityState === 'hidden') return;
   _envFastBusy = true;
@@ -10815,6 +10979,9 @@ function openDrawer() {
   d.classList.add('open');
   d.setAttribute('aria-hidden', 'false');
   document.body.classList.add('drawer-open');
+  /* ★ 2026-11-18 效率：侧栏的环境/活动灯只在抽屉打开时刷新，打开时补一次。 */
+  try { refreshEnvInfoFast(); } catch (_) {}
+  try { loadActivity(); } catch (_) {}
 }
 function closeDrawer() {
   const d = $('#drawer');
@@ -10993,13 +11160,6 @@ function playSendFx(question, onDone, targetEl) {
   }, land);
 }
 
-/* 演练模式胶囊：`#mock` 的勾选状态 → `#mock-row` 上的 `.on`。
-   （`loadConfig()` 会异步设 `#mock.checked`，所以它也负责调一次，别只在初始化时调。） */
-function syncMockPill() {
-  const box = $('#mock'), row = $('#mock-row');
-  if (box && row) row.classList.toggle('on', box.checked);
-}
-
 /* ── 全屏面板层：抽屉里的按钮把对应面板**铺满整页**（背景半透明）──────
    六个面板都放在 `#sheet` 里当「页」，点按钮就切到那一页并铺满。 */
 const SHEET_TITLES = {
@@ -11107,8 +11267,10 @@ function _pageNeedsLoad(key, ttl) {
 
 function openSheet(key) {
   document.body.classList.toggle('sa-config-open', key === 'view-agent-config');
-  if (key === 'view-agent-config' && typeof showDgtfAgentOverview === 'function') {
-    setTimeout(function () { showDgtfAgentOverview(); }, 50);
+  /* ★ 2026-11-18 面板分层：配置页只拉配置；运行/观测数据只在「SA 运行」页拉。
+     两个入口都可能从别处直接 openSheet，所以加载挂在这里而不是按钮事件里。 */
+  if (key === 'view-agent-config' && _pageNeedsLoad('sa-config', 10000)) {
+    loadSaConfigPage();
   }
   const sheet = $('#sheet');
   if (!sheet) return;
@@ -11131,11 +11293,6 @@ function openSheet(key) {
   document.querySelectorAll('#sheet .sheet-page').forEach(p => {
     p.classList.toggle('active', p.id === key);
   });
-  if (key === 'view-agent-config' && typeof loadHumanConfirmations === 'function') {
-    setTimeout(function () {
-      try { loadHumanConfirmations(); } catch (_) {}
-    }, 80);
-  }
   syncLayerLightsVisibility();
   const t = $('#sheet-title');
   if (t) t.textContent = SHEET_TITLES[key] || key;
@@ -11160,7 +11317,13 @@ function openSheet(key) {
   if (key === 'view-external' && _pageNeedsLoad('view-external', 30000)) loadExternalValidation();
   if (key === 'view-chats' && _pageNeedsLoad('view-chats', 30000)) loadChats();
   /* Agent 面板：30s 内重进复用现有列表，不重复拉任务/结果/知识/会话/产物。 */
-  if (key === 'view-agent' && _pageNeedsLoad('view-agent', 30000)) { loadAgent(agentTabScope(agentVisibleTab())); loadGitStatus(); }
+  if (key === 'view-agent' && _pageNeedsLoad('view-agent', 30000)) {
+    loadAgent(agentTabScope(agentVisibleTab()));
+    loadGitStatus();
+    try { loadDshGuard(); } catch (_) {}
+    try { loadLocalAutonomyStatus(); } catch (_) {}
+    try { loadClosedLoopLatest(); } catch (_) {}
+  }
   /* 面板铺开时浏览器可能把对话滚动重置到顶部：打开后恢复一次。 */
   if (wasHidden && _sheetScrollState) {
     requestAnimationFrame(_restoreSheetScroll);
@@ -12334,97 +12497,6 @@ async function loadDshGuard() {
     agentRenderAutopilot();
   } catch (_) { /* 保持现有状态 */ }
 }
-async function loadDshConfig() {
-  try {
-    const r = await api('/api/dsh/config');
-    const c = (r && r.config) || {};
-    const set = function (sel, v) {
-      const el = document.querySelector(sel);
-      if (el && v != null && v !== '') el.value = String(v);
-    };
-    set('#dsh-model', c.model);
-    set('#dsh-effort', c.effort);
-    set('#dsh-perm', c.permission);
-    set('#dsh-network', c.network === 'public' ? '1' : '0');
-    // ★ DSH守护巡检间隔也放进「DSH 配置」：从 /api/dsh/guard 回显（秒 → 分钟）
-    try {
-      const g = await api('/api/dsh/guard');
-      if (g) {
-        dshGuardStatus = g;
-        dshGuardOn = !!g.enabled;
-        agentRenderAutopilot();
-        const iv = document.querySelector('#dsh-guard-interval');
-        if (iv) iv.value = String(Math.max(1, Math.round(Number(g.interval || 600) / 60)));
-      }
-    } catch (_) { /* 守护状态读不到时保持输入框现值 */ }
-    const msg = document.querySelector('#dsh-config-msg');
-    if (msg) msg.textContent = '配置已载入';
-  } catch (_) {}
-}
-
-async function saveDshConfig() {
-  const val = function (sel) { const e = document.querySelector(sel); return e ? e.value : ''; };
-  const msg = document.querySelector('#dsh-config-msg');
-  const btn = document.querySelector('#dsh-config-save');
-  if (btn) btn.disabled = true;
-  try {
-    const r = await api('/api/dsh/config', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({
-        model: val('#dsh-model'),
-        effort: val('#dsh-effort'),
-        permission: val('#dsh-perm'),
-        network: val('#dsh-network') === '1' ? 'public' : 'off'
-      })
-    });
-    if (!r || !r.ok) throw new Error((r && r.error) || '保存失败');
-    // ★ DSH守护巡检间隔：同一个「DSH 配置」框一起保存（服务端 clamp 60–86400 秒）。
-    //   单独 try：间隔保存失败不影响上面的模型/权限配置已保存结果。
-    let guardText = '';
-    try {
-      const ivEl = document.querySelector('#dsh-guard-interval');
-      let ivMin = parseInt((ivEl && ivEl.value) || '10', 10);
-      if (!isFinite(ivMin) || ivMin < 1) ivMin = 10;
-      if (ivMin > 1440) ivMin = 1440;
-      if (ivEl) ivEl.value = String(ivMin);
-      const g = await api('/api/dsh/guard', {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({interval: ivMin * 60})
-      });
-      dshGuardStatus = g || null;
-      dshGuardOn = !!(g && g.enabled);
-      agentRenderAutopilot();
-      const savedMin = Math.max(1, Math.round(Number((g && g.interval) || ivMin * 60) / 60));
-      guardText = '；巡检间隔 ' + savedMin + ' 分钟';
-    } catch (ge) {
-      guardText = '；巡检间隔保存失败：' + ge.message;
-    }
-    if (msg) msg.textContent = '配置已保存：' + (r.config && r.config.model || '') + ' / '
-      + (r.config && r.config.effort || '') + guardText;
-    agentLogAction('DSH配置', '模型 ' + (r.config && r.config.model || '') + ' · 推理 '
-      + (r.config && r.config.effort || '') + ' · 权限 ' + (r.config && r.config.permission || '')
-      + ' · 联网 ' + (r.config && r.config.network || '') + guardText, true);
-  } catch (e) {
-    if (msg) msg.textContent = '保存失败：' + e.message;
-    agentLogAction('DSH配置', '失败：' + e.message, false);
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-}
-
-function initDshConfig() {
-  const btn = document.querySelector('#dsh-config-btn');
-  const box = document.querySelector('#dsh-config-box');
-  if (btn && box) btn.addEventListener('click', function () {
-    const hidden = box.classList.toggle('hidden');
-    btn.classList.toggle('on', !hidden);
-    if (!hidden) loadDshConfig();
-  });
-  const save = document.querySelector('#dsh-config-save');
-  if (save) save.addEventListener('click', saveDshConfig);
-  loadDshConfig();
-}
-
 function _agentTs(x) {
   const v = x && (x.ts || x.created_at || x.updated_at || x.retrieved_at ||
                   x.fetched_at || x.mtime || x.at || x.confirmed_ts || x.resolved_ts || x.applied_ts || x.approved_ts || x.failed_ts || 0);
@@ -13970,9 +14042,16 @@ function saInstallReplyTimeObserver() {
 function init() {
   saInstallReplyTimeObserver();
   loadDshGuard();
-  initDshConfig();
+  /* 原「SA 面板内的 DSH 配置条」已并入 SA 配置页，initDshConfig 不再需要调用。 */
+  /* ★ 2026-11-18：配置页先做「只留真配置 + 运行观测区隐藏」的整理，再初始化各控件。 */
+  layoutSaConfigPage();
 initDgtfAgentConfig();
-  setInterval(loadDshGuard, 5000);
+  /* ★ 2026-11-18 效率：DSH 守护状态只给 Agent 面板的按钮用，面板不可见时不轮询。 */
+  setInterval(function () {
+    if (document.visibilityState === 'hidden') return;
+    if (!document.querySelector('#view-agent.active')) return;
+    loadDshGuard();
+  }, 5000);
   setInterval(function () {
     const sh = document.querySelector('#sheet');
     const va = document.querySelector('#view-agent');
@@ -14037,15 +14116,21 @@ initDgtfAgentConfig();
   setInterval(pollLanes, 1500);
   loadConfig();
   setInterval(refreshAgentDshLive, 5000);
-  // 侧栏环境信息：4s 轻量刷新；完整配置/演练开关仍 30s 一轮
+  // 侧栏环境信息：抽屉打开时每 3s 轻量刷新；完整配置仍 30s 一轮
   /* ★ 20261112 性能：环境/活动这两个灯原来 700ms 一轮，实测一直在占 HTTP 连接，
-     用户点按钮要排在它们后面（浏览器同域 6 连接）。它们只是状态指示灯，
-     2~2.5 秒完全够，改完把连接让给真正的点击请求。
+     用户点按钮要排在它们后面（浏览器同域 6 连接）。
+     ★ 2026-11-18 效率：这两个灯只在侧栏（抽屉）里可见 ⇒ **抽屉打开才轮询**，
+     关着时零请求；打开抽屉时补刷一次（见 openDrawer）。
      pollLanes 保持 1500：它只在有任务时发请求（无任务直接 return），是运行日志的关键链路。 */
-  setInterval(refreshEnvInfoFast, 2000);
-  setInterval(loadActivity, 2500);
+  setInterval(function () {
+    if (!document.body.classList.contains('drawer-open')) return;
+    refreshEnvInfoFast();
+  }, 3000);
+  setInterval(function () {
+    if (!document.body.classList.contains('drawer-open')) return;
+    loadActivity();
+  }, 4000);
   setInterval(refreshV2Panel, 10000);
-  loadActivity();
   setInterval(() => { if (document.visibilityState !== 'hidden') loadConfig(); }, 30000);
   /* 首屏不做重库预热：历史/产物/看板/任务列表改为打开对应面板或点击时加载。 */
   setTimeout(function () {
@@ -14089,7 +14174,11 @@ initDgtfAgentConfig();
     if (e.key === "Escape") closeGovernanceHistory();
   });
   setInterval(function () {
-    if (document.visibilityState !== "hidden") loadGovernanceLast();
+    if (document.visibilityState === "hidden") return;
+    /* ★ 2026-11-18 效率：治理行在对话页头部，首屏/面板打开时不可见 ⇒ 不查。 */
+    const gov = document.getElementById("rl-governance");
+    if (!gov || gov.offsetParent === null) return;
+    loadGovernanceLast();
   }, 8000);
   /* ★ R44：读数台**实时更新** —— 5 秒一轮，且只在「读数台」这一页可见、页面不在后台时拉。
      接口侧不用怕：`dashboard.scan()` 有**目录签名缓存**，余额自带 **15s 缓存** ⇒ 不会打爆。 */
@@ -14373,11 +14462,7 @@ initDgtfAgentConfig();
   document.addEventListener('click', onDdClick);
   window.addEventListener('resize', closeDDs);
   document.addEventListener('scroll', onDdScroll, true);
-  // 演练模式现在是输入框那排的胶囊（`<label class="pill">` 里包着 `#mock`）——
-  // 点一下天然就是切勾选；高亮显式切 `.on`（不依赖 `:has()` 的浏览器支持）
-  const _mockBox = $('#mock');
-  if (_mockBox) _mockBox.addEventListener('change', syncMockPill);
-  syncMockPill();
+  /* ★ 2026-11-18：演练模式胶囊已从输入框那排移除（用户要求），相关监听一并删掉。 */
   /* 仪表盘：所有面板常驻可见，**没有标签页了** —— 初始化时一次全加载。
      各面板自己的刷新按钮（搜索 / 刷新）仍然单独触发。 */
 
@@ -14398,6 +14483,7 @@ initDgtfAgentConfig();
       e.preventDefault();
       const _sid = _sachat.dataset.saSession;
       try {
+        /* 会话运行过程仍在主对话页展开；配置页只负责配置。 */
         openSheet('view-agent-config');
         loadDgtfAgentConfig(true).then(function (c) {
           fillDgtfAgentConfig(c);
@@ -16437,7 +16523,11 @@ function initLocalAutonomy() {
   const refresh = document.getElementById("agent-refresh");
   if (refresh) refresh.addEventListener("click", function () { setTimeout(loadLocalAutonomyStatus, 400); });
   loadLocalAutonomyStatus();
-  setInterval(loadLocalAutonomyStatus, 30000);
+  setInterval(function () {
+  if (document.visibilityState === 'hidden') return;
+  if (!document.querySelector('#view-agent.active')) return;
+  loadLocalAutonomyStatus();
+}, 30000);
 }
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", initLocalAutonomy);
@@ -16503,7 +16593,11 @@ function initClosedLoop() {
   const refresh = document.getElementById("agent-refresh");
   if (refresh) refresh.addEventListener("click", function () { setTimeout(loadClosedLoopLatest, 400); });
   loadClosedLoopLatest();
-  setInterval(loadClosedLoopLatest, 30000);
+  setInterval(function () {
+  if (document.visibilityState === 'hidden') return;
+  if (!document.querySelector('#view-agent.active')) return;
+  loadClosedLoopLatest();
+}, 30000);
 }
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", initClosedLoop);
@@ -17428,14 +17522,8 @@ function initSuperAgentUnified() {
       _saRenderTimeline();
     });
   }
-  const _ucStatusEl = document.getElementById("sa-unified-status");
-  const _ucSec = document.getElementById("sa-unified-control-sec");
-  if (_ucStatusEl && !_ucStatusEl.dataset.bound
-      && !(_ucSec && _ucSec.classList.contains("sa-config-view-hidden"))) {
-    _ucStatusEl.dataset.bound = "1";
-    pollSuperAgentControl();
-    setInterval(pollSuperAgentControl, 1500);
-  }
+  /* ★ 2026-11-18：统一总控区块已收进配置页的隐藏区（无入口），
+     它的 1.5s 控制轮询保持不启动，避免白跑。 */
   const dispatchBtn = document.getElementById("sa-task-dispatch");
   const dispatchInput = document.getElementById("sa-task-input");
   if (dispatchBtn && dispatchInput && !dispatchBtn.dataset.bound) {
@@ -17547,11 +17635,21 @@ function initSuperAgentUnified() {
       }
     });
   }
-  loadSuperAgentArchitecture();
-  loadLocalJobs();
-  setInterval(loadLocalJobs, 3000);
-  pollSuperAgentUnified();
-  setInterval(pollSuperAgentUnified, 1500);
+  /* ★ 2026-11-18 效率：统一总控 / 本地任务 / 架构都已收进配置页的隐藏区，
+     不再常驻轮询。只有对应区块真的可见时才发请求；本地并发显示只在配置页刷新。 */
+  const _saConsoleVisible = function () {
+    const el = document.getElementById('super-agent-unified-feed');
+    return !!(el && el.offsetParent) && document.visibilityState !== 'hidden';
+  };
+  if (_saConsoleVisible()) {
+    pollSuperAgentUnified();
+    setInterval(function () { if (_saConsoleVisible()) pollSuperAgentUnified(); }, 1500);
+  }
+  setInterval(function () {
+    if (document.visibilityState === 'hidden') return;
+    if (!document.querySelector('#view-agent-config.active')) return;
+    loadLocalJobs();
+  }, 10000);
 }
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", initSuperAgentUnified);
@@ -17918,11 +18016,14 @@ async function saveHumanConfirmations() {
     bind('#sa-mission-stop', 'stop');
     const rf = document.querySelector('#sa-mission-refresh');
     if (rf) rf.addEventListener('click', missionFetch);
-    missionFetch();
-    setInterval(() => {
-      if (document.hidden) return;
-      missionFetch();
-    }, 3000);
+    /* ★ 2026-11-18 效率：自主任务区块已隐藏，只有它可见时才轮询。 */
+    const _missionSec = document.querySelector('#sa-mission-sec');
+    const _missionVisible = function () {
+      return !!(_missionSec && _missionSec.offsetParent)
+        && document.visibilityState !== 'hidden';
+    };
+    if (_missionVisible()) missionFetch();
+    setInterval(function () { if (_missionVisible()) missionFetch(); }, 3000);
   }
 
   /* ── 配置摘要 + 预设档位 ── */
@@ -17971,6 +18072,9 @@ async function saveHumanConfirmations() {
     bar.classList.toggle('danger', danger);
   }
 
+  /* 供 fillDgtfAgentConfig() 在回填/保存后刷新摘要（IIFE 内函数，挂 window 暴露）。 */
+  window.__saRefreshConfigSummary = refreshConfigSummary;
+
   function initConfigSummary() {
     const bar = document.querySelector('#sa-config-summary');
     if (!bar) return;
@@ -17993,7 +18097,7 @@ async function saveHumanConfirmations() {
         setVal('#dgtf-agent-rounds', p.rounds);
         setVal('#dgtf-agent-outer-rounds', p.outer);
         refreshConfigSummary();
-        const msg = document.querySelector('#dgtf-agent-config-msg');
+        const msg = $('#dgtf-agent-config-msg');
         if (msg) msg.textContent = '已套用「' + btn.textContent.trim() + '」档，点「保存配置」生效';
       });
     });
@@ -18577,6 +18681,7 @@ function _saHistSearchRemote(q, showTest) {
 
 /* ── 自主循环控制面 ─────────────────────────────── */
 (function () {
+  const chr_n = String.fromCharCode(10);
   const $sec = () => document.getElementById('sa-autonomy-sec');
   const $state = () => document.getElementById('sa-autonomy-state');
   const $goals = () => document.getElementById('sa-autonomy-goals');
@@ -18589,7 +18694,9 @@ function _saHistSearchRemote(q, showTest) {
       const c = d.goals || {};
       if ($state()) {
         $state().textContent = '状态：' + st + ' · 待办 ' + (c.pending || 0)
-          + ' · 完成 ' + (c.done || 0) + ' · 失败 ' + (c.failed || 0);
+          + ' · 完成 ' + (c.done || 0) + ' · 失败 ' + (c.failed || 0)
+          + ' · 待答 ' + (d.human_pending || 0)
+          + ' · 待批 ' + (d.approvals_pending || 0);
       }
       const rows = (g.goals || []).slice().sort(function (a, b) {
         const rank = { active: 0, pending: 1, done: 2, failed: 3 };
@@ -18641,6 +18748,45 @@ function _saHistSearchRemote(q, showTest) {
     if (stop) stop.addEventListener('click', function () { autonomyPost('stop'); });
     if (once) once.addEventListener('click', function () { autonomyPost('run_once'); });
     if (refresh) refresh.addEventListener('click', refreshAutonomyPanel);
+    const human = document.getElementById('sa-autonomy-human');
+    const appr = document.getElementById('sa-autonomy-approval');
+    const ob = document.getElementById('sa-autonomy-outbox');
+    if (human) human.addEventListener('click', async function () {
+      try {
+        const r = await api('/api/autonomy/human');
+        const q = (r.pending || [])[0];
+        if (!q) { alert('没有待答问题'); return; }
+        const ans = prompt(q.question || '请回答', '');
+        if (ans === null || !String(ans).trim()) return;
+        await api('/api/autonomy/', {method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({action: 'answer_question',
+                                qid: q.qid, answer: String(ans)})});
+        await refreshAutonomyPanel();
+      } catch (e) { alert('待答读取失败：' + String(e.message || e).slice(0, 120)); }
+    });
+    if (appr) appr.addEventListener('click', async function () {
+      try {
+        const r = await api('/api/autonomy/approvals');
+        const a = (r.pending || [])[0];
+        if (!a) { alert('没有待批审项'); return; }
+        const ok = confirm('审批：' + (a.goal_title || a.goal_id) + chr_n + (a.reason || '') + chr_n + '批准？');
+        await api('/api/autonomy/', {method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({action: 'decide_approval',
+                                approval_id: a.approval_id, approve: ok})});
+        await refreshAutonomyPanel();
+      } catch (e) { alert('审批读取失败：' + String(e.message || e).slice(0, 120)); }
+    });
+    if (ob) ob.addEventListener('click', async function () {
+      try {
+        const r = await api('/api/autonomy/outbox');
+        const rows = (r.deliveries || []).slice(-3).map(function (x) {
+          return (x.event || '?') + ' ' + (x.kind || '') + ' ok=' + x.ok;
+        });
+        alert(rows.length ? rows.join(chr_n) : '暂无外部投递');
+      } catch (e) { alert('投递读取失败：' + String(e.message || e).slice(0, 120)); }
+    });
     refreshAutonomyPanel();
     setInterval(function () {
       const va = document.querySelector('#view-agent.active');

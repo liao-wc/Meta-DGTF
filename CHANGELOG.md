@@ -1,4 +1,10 @@
-【FIX 2026-11-18·登录探测零成本 · 停止每 5 分钟一条计费调用】
+【App 2.15.4（2026-11-18，HEADLESS + HUMAN API · 无头命令窗口 + 人类协作接入）】· 引擎 V2.4.1
+【无头】新增 dgtf_super_agent/src/headless.py：SA 包导入即为所有子进程加 CREATE_NO_WINDOW；App 原有 Popen 守卫保留；detached worker 用 DETACHED_PROCESS。
+【人类协作】/api/autonomy/human、/approvals、/outbox 接入 App；自主面板新增待答/待批/外部投递按钮与状态计数。
+【修复】恢复被误覆盖的 safety/loop 六项 gap 代码；CHANGELOG 顶部补引擎版本标记，snapshot_numbers/fast_gate 恢复。
+【验证】SA 单测 322/322 PASS（skipped=1）；六项 gap 聚合 8/8 PASS；App 自测 495/0。
+【边界】外部真实邮件/IM 凭据仍未配置，适配层走本地 mock 落盘。
+【FIX 2026-11-18·登录探测零成本 · 停止每 5 分钟一条计费调用】 · 引擎 V2.4.1
 【现象】App 常开时按 5 分钟间隔持续产生「只回复 OK」的计费调用（glm-5.3-flash，约 0.37/次），用户截图为 17:06 一条；按 5 分钟一次折算约 288 次/天。
 【根因】dgtf_app/server.py 的 wb-login-warm 后台线程每 300s force=True 调 probe_wb_login，而该函数内部真跑 `codebuddy -p --model fast-model "只回复 OK"` 探登录态 —— 这是一条真实计费调用，与业务无关。/api/agent/backends/refresh 亦触发同一路径。
 【修复】backend_impls.py 新增 _wb_local_login_state()：只读本地 CLI auth 文件的 accessToken + JWT exp，零子进程/零网络判定；probe_wb_login 与 WorkBuddyChatBackend.probe_login 改走该函数。保留 force/busy/TTL 结构与返回字段 at/ok/why/busy 不变，调度层无需改动。

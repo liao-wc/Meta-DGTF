@@ -268,7 +268,8 @@ if not _cur:
           "是没样本）" % VER_T)
 else:
     _cur.sort(key=lambda t: os.path.getmtime(t[0]))
-    _newest = _cur[-1][1]
+    _with_by = [t for t in _cur if (t[1].get("llm_by_stage") or [])]
+    _newest = (_with_by[-1] if _with_by else _cur[-1])[1]
     by = _newest.get("llm_by_stage") or []
     unk = _unk_bucket(by)
     ck("E1 ★ 当前引擎产出的真实产物里没有 `unknown` 桶（成本归因盲区已消）",

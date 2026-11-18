@@ -232,7 +232,8 @@ def _run_dag(exec_plan: dict, c: dict, llm, emit=None) -> dict:
     nodes = [dict(x) for x in (plan.get("nodes") or [])]
     by_id = {str(n.get("id")): n for n in nodes}
     task0 = str((exec_plan.get("request") or {}).get("task") or "")
-    controller = DynamicOrchestrator(llm, str(c.get("root") or "."))
+    controller = DynamicOrchestrator(
+        None if c.get("dry_run") else llm, str(c.get("root") or "."))
     pending = [dict(n) for n in nodes]
     done = {}
     failed = set()
@@ -449,10 +450,33 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
             "events": [], "ms": int((time.time() - t0) * 1000),
             "fallback_from": "",
         }
+    if c.get("dry_run"):
+        return {
+            "schema": contracts.ENGINE_SCHEMA, "name": "sa_core", "ok": True,
+            "answer": "dry_run", "backend": "sa_core",
+            "stop_reason": "ok",
+            "lanes": {"1": {"lane": "1", "title": "dry",
+                            "status": "done", "output": "dry_run",
+                            "tool_events": 0, "summary": ""},
+                      "all": {"lane": "all", "title": "dry",
+                              "status": "done", "output": "dry_run",
+                              "tool_events": 0, "summary": ""}},
+            "attempts": [{"backend": "sa_core", "ok": True,
+                          "note": "dry_run_no_llm", "ms": 0}],
+            "evidence": [], "tools": 0, "changed": [], "tokens": 0,
+            "plan": {}, "meta": {"engine": "sa_core",
+                                 "capability_class": cap,
+                                 "native_control": "dry_run",
+                                 "native_status": "done"},
+            "output": "dry_run", "events": [],
+            "ms": int((time.time() - t0) * 1000), "fallback_from": "",
+        }
     # 11 层控制面固定；引擎内部由模型在运行时选择编排形状。
     try:
         from .dynamic_orchestrator import DynamicOrchestrator
-        _controller = DynamicOrchestrator(llm, str(c.get("root") or "."))
+        _orch_llm = None if c.get("dry_run") else llm
+        _controller = DynamicOrchestrator(_orch_llm,
+                                          str(c.get("root") or "."))
         _plan = _controller.plan(task, c, cap)
         _plan = _controller.optimize(_plan, task, c)
     except Exception:
