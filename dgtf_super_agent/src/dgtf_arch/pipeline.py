@@ -195,6 +195,19 @@ def _finish(arch: dict, layers: dict, stage_reports: dict, engine_result: dict,
                    "status": str((arch.get("external") or {}).get("status") or "")})
     arch["events"] = list(events or [])[-120:]
 
+    # 自反馈 RL + 记忆层：记录真实 run 的编排动作、质量、延迟结果。
+    try:
+        from .feedback_memory import FeedbackMemory
+        _fb = FeedbackMemory(root).record_arch(arch, ctx=ctx)
+        if _fb:
+            arch["feedback_memory"] = {
+                "reward": _fb.get("reward"),
+                "q": _fb.get("q") or {},
+            }
+    except Exception as _fbe:
+        arch["feedback_memory"] = {"error": "%s: %s" % (
+            type(_fbe).__name__, str(_fbe)[:160])}
+
     # 6) 侧车（run.json 最后写，包含最终 arch）
     try:
         run_directory.mkdir(parents=True, exist_ok=True)
@@ -212,18 +225,6 @@ def _finish(arch: dict, layers: dict, stage_reports: dict, engine_result: dict,
         publication.prune(root, keep=int(os.getenv("DGTF_SA_RUNS_KEEP", "200") or 200))
     except Exception:
         pass
-    # 自反馈 RL + 记忆层：记录真实 run 的编排动作、质量、延迟结果。
-    try:
-        from .feedback_memory import FeedbackMemory
-        _fb = FeedbackMemory(root).record_arch(arch, ctx=ctx)
-        if _fb:
-            arch["feedback_memory"] = {
-                "reward": _fb.get("reward"),
-                "q": _fb.get("q") or {},
-            }
-    except Exception as _fbe:
-        arch["feedback_memory"] = {"error": "%s: %s" % (
-            type(_fbe).__name__, str(_fbe)[:160])}
     return view.to_dispatch_result(arch)
 
 

@@ -147,10 +147,16 @@ class FeedbackMemory:
         cap = str(meta.get("capability_class")
                   or ((arch.get("decision") or {}).get("need") or "qa"))
         if not mode:
-            name = str(eng.get("name") or "")
-            mode = {"backend_chain": "answer", "agent_loop": "native",
-                    "dgtf_native": "native", "kernel_engine": "native",
-                    "dry": "answer"}.get(name, "native")
+            intent = str(meta.get("engine_intent") or "")
+            if intent == "backend_chain":
+                mode = "answer"
+            elif intent == "agent_loop":
+                mode = "native"
+            else:
+                name = str(eng.get("name") or "")
+                mode = {"backend_chain": "answer", "agent_loop": "native",
+                        "dgtf_native": "native", "kernel_engine": "native",
+                        "dry": "answer"}.get(name, "native")
         return mode, cap
 
     def record_arch(self, arch: dict, ctx: dict = None) -> dict:
