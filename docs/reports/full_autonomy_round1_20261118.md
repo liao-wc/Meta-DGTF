@@ -115,6 +115,16 @@
   - 读取 README class=tools：engine=sa_core、native_control=layer_scheduler、audit=warn、答案正确
 - 证据：docs/reports/app_unified_native_r10.json
 
+## 纯问候/纯回答收口
+- 发现“你好”被 native 四层跑成研究/辩证长文，已修：
+  - 入口分类把寒暄标为 chat；answer/chat 使用 native fast_answer 操作，不跑 0/1/both/all 闭合。
+  - tools/research 仍由 DGTFNativeRuntime 执行。
+- 实测：
+  - 你好：engine=sa_core、class=chat、control=fast_answer、audit pass、2.1s，返回“你好！有什么可以帮助你的吗？”
+  - 今天日期：class=answer、fast_answer、1.6s，返回正确日期。
+  - 读取 README：class=tools、control=layer_scheduler、24.8s、audit pass，答案正确。
+- 证据：docs/reports/app_fast_answer_r11.json
+
 ## 边界
 
 - full 模式仍是**显式 opt-in**，不改变普通聊天/普通任务的默认安全边界。

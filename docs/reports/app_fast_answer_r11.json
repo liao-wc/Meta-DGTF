@@ -1,0 +1,29 @@
+{
+ "你好": {
+  "status": "done",
+  "engine": "sa_core",
+  "class": "chat",
+  "audit": "pass",
+  "answer": "你好！有什么可以帮你的吗？",
+  "elapsed": 2.1,
+  "control": "fast_answer"
+ },
+ "今天日期是多少": {
+  "status": "done",
+  "engine": "sa_core",
+  "class": "answer",
+  "audit": "pass",
+  "answer": "今天是 2026 年 11 月 18 日，星期三。",
+  "elapsed": 1.6,
+  "control": "fast_answer"
+ },
+ "读取 README.md 第一行，只回答内容": {
+  "status": "done",
+  "engine": "sa_core",
+  "class": "tools",
+  "audit": "pass",
+  "answer": "研究结论：# Meta-DGTF-道生三阶模型\n\n辩证综合：1 层给出可判定答案「# Meta-DGTF-道生三阶模型」，其唯一支撑是 tool://read_file 单次调用（confidence 0.99）；0 层提出十项方面，其中 a1（文件存在性/可读性/编码）、a2（物理首行 vs 逻辑首行，BOM/空行/front-matter）、a3（是否保留 Markdown 标记与首尾空白）、a7（根 README 与子目录 README 歧义）、a10（失败分支策略）均处于 open 悬置，本层不执行工具调用，无法独立复核。综合判断：该答案在「根目录 README.md、物理首行、原样保留标记」这一默认解释下与 1 层产物一致，可作为条件性综合结论保留；但 a2/a3/a7 的解释性歧义与 a4 的单源置信度标定问题构成未决张力，a1/a10 的错误分支未被任何证据覆盖。因此综合结论为：在默认解释下首行内容为「# Meta-DGTF-道生三阶模型」，该结论未被击败但受条件约束，不得升格为无条件裁决。\n\n最终决策：有条件闭合：采纳前序候选答案「# Meta-DGTF-道生三阶模型」作为当前唯一可用答案，但将其标注为单源、未复核的暂定结论；不宣称已独立验证 README.md 首行，不裁决行边界与 Markdown 标记保留的语义歧义，将其作为残余风险移交下游。\n\n## 补充证据\n\n- tool://read_file",
+  "elapsed": 24.8,
+  "control": "layer_scheduler"
+ }
+}

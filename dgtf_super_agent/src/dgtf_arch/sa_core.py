@@ -37,6 +37,58 @@ def _native_run(task, c, executor, evidence, route, emit=None):
                       root=str(c.get("root") or "."), emit=emit)
 
 
+def _run_answer(task: str, llm, c: dict, emit=None) -> dict:
+    """Fast native answer operation: no research/debate/closure layers."""
+    import time as _t
+    t0 = _t.time()
+    sys_p = ("你是 Meta-DGTF 的 Super Agent。该任务被判定为纯回答，"
+             "直接、简洁、准确地回答；不要输出研究结论、辩证综合、"
+             "最终决策等 DGTF 层格式，不要描述执行过程。")
+    sys_p += (chr(10) * 2) + now_line()
+    msgs = [{"role": "system", "content": sys_p}]
+    for h in (c.get("history") or [])[-12:]:
+        if isinstance(h, dict):
+            role = str(h.get("role") or "")
+            content = str(h.get("content") or "").strip()
+            if role in ("user", "assistant") and content:
+                msgs.append({"role": role, "content": content[:4000]})
+    msgs.append({"role": "user", "content": str(task or "")})
+    events = []
+    try:
+        msg = llm.chat(msgs, temperature=0.2, max_tokens=800)
+        content = (msg.get("content") if isinstance(msg, dict)
+                   else getattr(msg, "content", ""))
+        answer = str(content or "").strip()
+        err = ""
+    except Exception as exc:  # noqa: BLE001
+        answer = ""
+        err = "%s: %s" % (type(exc).__name__, str(exc)[:160])
+    ok = bool(answer)
+    if emit:
+        try:
+            emit({"type": "answer_fast", "ok": ok})
+        except Exception:
+            pass
+    return {
+        "schema": contracts.ENGINE_SCHEMA, "name": "sa_core", "ok": ok,
+        "answer": answer, "backend": "sa_core",
+        "stop_reason": "ok" if ok else (err or "empty_answer"),
+        "lanes": {"1": {"lane": "1", "title": "回答", "status":
+                        "done" if ok else "error", "output": answer[:1200],
+                        "tool_events": 0, "summary": ""}},
+        "attempts": [{"backend": "sa_core", "ok": ok,
+                      "note": "fast answer operation", "ms":
+                      int((_t.time() - t0) * 1000)}],
+        "evidence": [], "tools": 0, "changed": [], "tokens": 0,
+        "plan": {}, "meta": {"engine": "sa_core",
+                             "capability_class": "answer",
+                             "native_control": "fast_answer",
+                             "native_status": "done" if ok else "blocked"},
+        "output": answer, "events": events,
+        "ms": int((_t.time() - t0) * 1000), "fallback_from": "",
+    }
+
+
 def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
     from ..dgtf_native.executor import LLMLayerExecutor
     t0 = time.time()
@@ -59,6 +111,8 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
             "events": [], "ms": int((time.time() - t0) * 1000),
             "fallback_from": "",
         }
+    if cap in ("answer", "chat"):
+        return _run_answer(task, llm, c, emit=emit)
     route = (symbolic.ROUTE_PRESETS["tools"] if cap in ("tools", "research")
              else ("1", "all"))
     base = LLMLayerExecutor(llm=llm)

@@ -127,8 +127,8 @@ def decide(request: dict, registry, feedback=None) -> dict:
             "最近发布", "刚刚"))
         if _greet:
             engine = "backend_chain"
-            _class = "answer"
-            why.append("full_autonomy：纯寒暄→answer")
+            _class = "chat"
+            why.append("full_autonomy：纯寒暄→chat，走快速回答")
         elif want_tools or write_intent or _fresh:
             engine = "agent_loop"
             _class = "tools"
