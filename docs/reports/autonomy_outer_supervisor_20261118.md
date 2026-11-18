@@ -54,3 +54,12 @@ sensors.collect 新增 architecture：
 - guard 只重启 App，不自动改 11 层代码。
 - 11 层修复目标仍需 runner 执行并过 verifier。
 - 测试临时 root 无 dgtf_app/server.py 时不会启动真实 App。
+
+
+## 本轮监督抓到并修复的真实 bug
+
+sensors.architecture 发现最近所有 11 层 run 的 acceptance=fail：
+- 原因：pipeline 在 acceptance.accept 之前没有把 11 层写入 arch；
+  acceptance 读到 layers=0，误判 acc.layers fail。
+- 修复：accept 前先 arch["layers"] = _layer_rows(layers)。
+- 影响：此前每个真实 run 都被标 acceptance fail；修复后新 run 可按真实层数验收。

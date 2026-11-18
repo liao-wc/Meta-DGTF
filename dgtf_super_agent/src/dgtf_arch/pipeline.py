@@ -147,6 +147,9 @@ def _finish(arch: dict, layers: dict, stage_reports: dict, engine_result: dict,
         run_directory = Path(publication_result.get("stage_dir") or
                              (stage_info or {}).get("stage_dir") or
                              publication.run_dir(root, run_id))
+    # acceptance 需要看到已补齐的 11 层；否则它读到 layers=0 会误判 fail
+    # （run.json 是发布后最后写的，验收时还没有落盘）。
+    arch["layers"] = _layer_rows(layers)
     acc = acceptance.accept(run_directory, arch)
     arch["acceptance"] = acc
     arch["artifacts"] = publication.artifact_list(run_directory)
