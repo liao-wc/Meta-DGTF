@@ -188,7 +188,7 @@ def _run_arch(task, root=None, out_dir=None, emit=None, **kw):
                             registry=build_registry(ctx),
                             root=Path(root or ROOT), emit=emit)
         arch = out.get("arch") or {}
-        route = [str(x.get("id") if isinstance(x, dict) else x)
+        route = [str((x.get("id") or x.get("layer")) if isinstance(x, dict) else x)
                  for x in (arch.get("layers") or [])]
         return {"status": "done" if out.get("ok") else "error",
                 "answer": str(out.get("answer") or ""),

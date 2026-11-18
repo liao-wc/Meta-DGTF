@@ -22284,6 +22284,24 @@ class Handler(BaseHTTPRequestHandler):
                                        + (chr(10) * 2) + "---" + (chr(10) * 2) + _d_task)
                     _d_ctx = {"root": str(Path(__file__).resolve().parent.parent),
                               "mode": str(_payload_ur.get("mode") or "auto")}
+                    # 「全部权限打开」默认：agent_console 配置声明
+                    # danger-full-access 时，App 请求默认进入 full 动态模式；
+                    # 纯对话仍由 oracle 走 backend_chain，不会无意义开工具。
+                    try:
+                        _pcfg = (Path(__file__).resolve().parent.parent
+                                 / "dgtf_memory" / "agent_console" / "config.json")
+                        _cfg = json.loads(_pcfg.read_text(encoding="utf-8"))
+                        if (str(_cfg.get("permission") or "") in
+                                ("danger-full-access", "full", "unrestricted")
+                                and "autonomy" not in _payload_ur
+                                and "permission" not in _payload_ur
+                                and not bool(_payload_ur.get("dry_run"))):
+                            _d_ctx["autonomy"] = "full"
+                            _d_ctx["permission"] = "workspace-write"
+                            _d_ctx["allow_web"] = True
+                            _d_ctx["allowed_tools"] = ["*"]
+                    except Exception:
+                        pass
                     # ★ 动态最优：不预设固定首选，交给 plan() 按「能力匹配 +
                     #   quality 降序 + 成本」自动排序（remote 最高质最快，
                     #   工具任务自动落到 tools/hybrid）。调用方显式传 backend

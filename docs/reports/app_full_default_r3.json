@@ -1,0 +1,20 @@
+{
+ "tool": {
+  "id": "sa-ef7b291963",
+  "status": "done",
+  "engine": "agent_loop",
+  "audit": "warn",
+  "answer_chars": 18,
+  "stop": "rounds_done"
+ },
+ "tool_s": 13.8,
+ "chat": {
+  "id": "sa-730730399c",
+  "status": "done",
+  "engine": "backend_chain",
+  "audit": "pass",
+  "answer_chars": 49,
+  "stop": "ok"
+ },
+ "chat_s": 0.8
+}

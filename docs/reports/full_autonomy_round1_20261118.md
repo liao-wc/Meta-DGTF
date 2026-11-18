@@ -61,10 +61,25 @@
 - run sa-b8e223f85f：读取 README 第一行，engine=agent_loop，8.6s，answer 18 chars。
 - 证据：docs/reports/app_full_autonomy_r2.json
 
-### mission 队列路径
-- 复杂 mission 两次 audit_blocked（工具执行成功、最终答案未闭合）；
-- 简单 mission 被 deterministic file_reader 快路径接管，未写报告；
-- 因此「App 同步 full 链路」已闭环，「mission 后台 full 链路」仍需修答案闭合/worker 锁。
+### mission 后台 full 链路闭环
+- 修复后 mission-eab8292b21 成功：
+  - route=0/1/2/3/4/5/6/7/8/9/10
+  - tools=run_shell, git_status, list_files, read_file, write_file
+  - result=接管摘要，写出 docs/reports/full_autonomy_takeover_r2.md（2826B）
+- 之前失败的是旧 worker 的答案闭合缺失；lane fallback + route 修复后已闭环。
+
+### App 默认 full
+- agent_console 配置 permission=danger-full-access 时，App 请求默认带 autonomy=full；
+- 实测无显式参数：
+  - README 工具任务 → agent_loop，13.8s，answer 18 chars
+  - 纯聊天「你好」→ backend_chain，0.8s，audit pass
+- 证据：docs/reports/app_full_default_r3.json
+
+## 外部能力实测
+- run sa-218a9ce9c0：agent_loop、published=true、answer 1357 chars、54.4s
+- 真实工具：web_search、fetch_url、run_shell、run_python、list_files
+- 输出了官方链接与时间线；证据：docs/reports/app_full_external_r3.json
+
 ## 链接验证
 
 - 最终验收 **38 PASS / 9 SKIP / 0 FAIL**
