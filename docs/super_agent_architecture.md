@@ -287,3 +287,11 @@ python fast_gate.py
 ```
 
 App 重启后：`python scripts/test_sa_arch_e2e.py`（dry_run，零 API 成本）。
+
+
+## Coordination Plane（M0/M1）
+
+- TaskProfiler → CapabilityRegistry → Planner(DAG) → Coordinator → 现有 engine 执行面。
+- orchestration=shadow 默认只记录计划，不改变执行；auto 多节点才走 coordinator。
+- arch.task_profile / arch.orchestration 可审计；App 透传 orchestration 参数。
+- 写出/执行硬约束：只有 agent_loop 可执行副作用；纯对话仍 backend_chain。

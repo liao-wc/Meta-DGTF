@@ -272,6 +272,18 @@ def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
                          "artifact_dir": ""}
             arch["degraded"] = True
             stop_early = True
+    _orch = dict(exec_plan.get("orchestration") or {})
+    _orch_mode = str((ctx or {}).get("orchestration") or "shadow").strip().lower()
+    arch["task_profile"] = dict(exec_plan.get("task_profile") or _orch.get("profile") or {})
+    arch["orchestration"] = {
+        "schema": _orch.get("schema"),
+        "mode": _orch_mode,
+        "plan": {"schema": _orch.get("schema"),
+                 "nodes": [dict(x) for x in (_orch.get("nodes") or [])],
+                 "edges": list(_orch.get("edges") or []),
+                 "selected": dict(_orch.get("selected") or {})},
+        "nodes": [],
+    }
     _set_layer(layers, "3", "executed" if exec_plan.get("route") else "skipped",
                reason="" if exec_plan.get("route") else "no_route",
                summary="路线：" + ",".join(exec_plan.get("route") or []),
@@ -333,9 +345,16 @@ def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
         _set_layer(layers, "5", "skipped", "upstream_audit_fail",
                    summary="上游审计失败，未执行", events=events)
     else:
+        _orch_nodes = list(_orch.get("nodes") or [])
+        _use_orch = (_orch_mode in ("auto", "on", "true") and len(_orch_nodes) > 1)
         try:
-            engine_result = engine_mod.run_engine(exec_plan, registry,
-                                                  _ctx_engine, emit=emit)
+            if _use_orch:
+                from .coordination.coordinator import engine_runner, run_plan
+                _runner = engine_runner(exec_plan, registry, _ctx_engine)
+                engine_result = run_plan(_orch, _runner, _ctx_engine, emit=emit)
+            else:
+                engine_result = engine_mod.run_engine(exec_plan, registry,
+                                                      _ctx_engine, emit=emit)
         except Exception as exc:  # noqa: BLE001
             engine_result = engine_mod.engine_result(
                 "exception", ok=False, stop_reason="exception",
@@ -345,10 +364,18 @@ def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
             arch["degraded"] = True
         if engine_result.get("fallback_from"):
             arch["degraded"] = True
+        _orch_meta = dict((engine_result.get("meta") or {}).get("orchestration") or {})
+        if _orch_meta:
+            arch["orchestration"]["nodes"] = list(_orch_meta.get("nodes") or [])
+            arch["orchestration"]["failed"] = list(_orch_meta.get("failed") or [])
+            arch["orchestration"]["skipped"] = list(_orch_meta.get("skipped") or [])
+            arch["orchestration"]["elapsed_ms"] = int(_orch_meta.get("elapsed_ms") or 0)
+            arch["orchestration"]["events"] = list(_orch_meta.get("events") or [])[-20:]
         _set_layer(layers, "5", "executed" if engine_result.get("ok") else "error",
                    summary="engine=" + str(engine_result.get("name") or "")
                    + " backend=" + str(engine_result.get("backend") or "")
-                   + " lanes=" + ",".join(sorted(engine_result.get("lanes") or {})),
+                   + " lanes=" + ",".join(sorted(engine_result.get("lanes") or {}))
+                   + (" orch=" + str(len(_orch_nodes)) if _use_orch else ""),
                    ms=int(engine_result.get("ms") or 0), events=events)
 
     # 运行中审计

@@ -8,6 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from . import contracts, oracle, symbolic
+from .coordination import build_plan
 
 
 def plan(request: dict, registry, feedback=None) -> dict:
@@ -18,6 +19,14 @@ def plan(request: dict, registry, feedback=None) -> dict:
     root = Path(req.get("root") or contracts.default_root())
     run_id = contracts.sanitize_run_id(req.get("run_id") or contracts.new_run_id())
     artifact_dir = root / "dgtf_memory" / "super_agent_runs" / run_id
+    try:
+        orchestration = build_plan(req, registry, decision=decision,
+                                   ctx=req.get("ctx") or {})
+    except Exception as exc:  # noqa: BLE001
+        orchestration = {"schema": "meta_dgtf.super_agent.orchestration.v1",
+                         "error": "%s: %s" % (type(exc).__name__,
+                                              str(exc)[:200]),
+                         "nodes": []}
     return {
         "schema": contracts.DECISION_SCHEMA,
         "request": req,
@@ -33,5 +42,7 @@ def plan(request: dict, registry, feedback=None) -> dict:
             "max_steps": int((decision.get("budget") or {}).get("max_steps") or 4),
             "fail_closed": True,
         },
+        "orchestration": orchestration,
+        "task_profile": dict(orchestration.get("profile") or {}),
         "artifact_dir": str(artifact_dir),
     }

@@ -22266,6 +22266,9 @@ class Handler(BaseHTTPRequestHandler):
                                "full_power", "review_repairs",
                                "native_control", "native_policy",
                                "native_retrieval", "native_retrieval_n",
+                               "native_tools",
+                               "orchestration", "orchestration_max_nodes",
+                               "orchestration_max_parallel",
                                # ★ 动态最优：预算模式（frugal/balanced/premium）
                                "budget_mode", "deepseek_web_mode",
                                "task_timeout_s", "allow_web"):
