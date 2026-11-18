@@ -15806,6 +15806,103 @@ document.addEventListener('keydown', function (e) {
 });
 
 
+
+let _saFbData = { items: [], stats: {}, selected: '' };
+let _saFbMsg = '';
+
+async function loadSaFeedback() {
+  const box = document.querySelector('#sa-feedback-body');
+  if (box) box.innerHTML = '<p class="signoff-hint">读取 SA 反馈…</p>';
+  const d = await api('/api/sa/feedback');
+  _saFbData = { items: (d && d.items) || [], stats: (d && d.stats) || {}, selected: _saFbData.selected || '' };
+  renderSaFeedback();
+}
+
+function renderSaFeedback() {
+  const box = document.querySelector('#sa-feedback-body');
+  if (!box) return;
+  const st = _saFbData.stats || {};
+  let h = '<div class="signoff-auto"><h4>SA 人工反馈 <span class="signoff-hint">独立于签署账本；只进入自反馈 RL/Q</span></h4>'
+    + '<p class="signoff-hint">episodes=' + esc(String(st.episodes || 0))
+    + '　states=' + esc(String(st.states || 0))
+    + '　human_feedback=' + esc(String(st.human_feedback || 0))
+    + '　method=' + esc(String(st.method || '-')) + '</p>'
+    + '<p><button class="ghost" data-sa-fb-action="refresh">刷新</button>'
+    + ' <span id="sa-fb-msg" class="signoff-hint">' + esc(_saFbMsg || '') + '</span></p>';
+  const items = _saFbData.items || [];
+  if (!items.length) {
+    h += '<p class="signoff-hint">还没有 SA run 反馈记录；先跑一次 SA 任务。</p></div>';
+    box.innerHTML = h;
+    return;
+  }
+  h += '<div class="signoff-fb-list">';
+  items.slice(0, 20).forEach(function (it) {
+    const rid = String(it.run_id || '');
+    const mark = (rid && rid === _saFbData.selected) ? ' style="outline:1px solid #6a5acd"' : '';
+    h += '<div class="signoff-auto" ' + mark + '><p><strong>' + esc(rid || '(no run_id)')
+      + '</strong>　mode=' + esc(String(it.mode || '-'))
+      + '　ok=' + esc(String(it.ok)) + '　reward=' + esc(String(it.reward))
+      + '　human=' + esc(String(it.human_rating == null ? '-' : it.human_rating)) + '</p>'
+      + '<p class="signoff-hint">' + esc(String(it.task || '').slice(0, 180)) + '</p>'
+      + '<p><button class="ghost" data-sa-fb-action="select" data-run-id="' + esc(rid) + '">选择反馈</button></p></div>';
+  });
+  h += '</div>';
+  if (_saFbData.selected) {
+    const it = items.find(function (x) { return String(x.run_id || '') === String(_saFbData.selected || ''); }) || {};
+    h += '<div class="signoff-auto"><h4>反馈：' + esc(_saFbData.selected) + '</h4>'
+      + '<p><label>评级 <select id="sa-fb-rating">'
+      + '<option value="1">+1 好</option><option value="0">0 中性</option><option value="-1">-1 差</option>'
+      + '</select></label></p>'
+      + '<p><label>备注 <textarea id="sa-fb-note" rows="3" style="width:80%">' + esc(String(it.human_note || '')) + '</textarea></label></p>'
+      + '<p><button data-sa-fb-action="submit">提交 SA 反馈</button>'
+      + ' <button class="ghost" data-sa-fb-action="cancel">取消</button></p></div>';
+  }
+  h += '</div>';
+  box.innerHTML = h;
+}
+
+async function submitSaFeedback() {
+  if (!_saFbData.selected) return;
+  const r = document.querySelector('#sa-fb-rating');
+  const n = document.querySelector('#sa-fb-note');
+  const rating = Number((r && r.value) || 0);
+  const note = String((n && n.value) || '');
+  try {
+    const j = await api('/api/sa/feedback', { method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ run_id: _saFbData.selected, rating: rating, note: note }) });
+    if (!j || !j.ok) throw new Error((j && j.error) || '反馈失败');
+    _saFbMsg = '已记录 SA 反馈：' + _saFbData.selected + ' / ' + rating;
+    _saFbData.selected = '';
+    await loadSaFeedback();
+  } catch (e) {
+    _saFbMsg = '反馈失败：' + String(e && e.message || e);
+    renderSaFeedback();
+  }
+}
+
+document.addEventListener('click', function (e) {
+  const b = e.target && e.target.closest ? e.target.closest('[data-sa-fb-action]') : null;
+  if (!b) return;
+  const a = b.getAttribute('data-sa-fb-action');
+  const panel = document.querySelector('#sa-feedback-panel');
+  if (a === 'toggle') {
+    if (panel) panel.style.display = (panel.style.display === 'none' || !panel.style.display) ? 'block' : 'none';
+    if (panel && panel.style.display === 'block') loadSaFeedback().catch(function (err) { _saFbMsg = String(err && err.message || err); renderSaFeedback(); });
+  } else if (a === 'refresh') {
+    loadSaFeedback().catch(function (err) { _saFbMsg = String(err && err.message || err); renderSaFeedback(); });
+  } else if (a === 'select') {
+    _saFbData.selected = b.getAttribute('data-run-id') || '';
+    _saFbMsg = '';
+    renderSaFeedback();
+  } else if (a === 'cancel') {
+    _saFbData.selected = '';
+    renderSaFeedback();
+  } else if (a === 'submit') {
+    submitSaFeedback();
+  }
+});
+
 let _extData = null;
 let _extCfg = null;
 let _extEditSection = '';

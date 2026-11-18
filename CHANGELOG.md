@@ -1,3 +1,8 @@
+【App 2.15.10（2026-11-18，SA FEEDBACK · 人类签署页独立 SA 人工反馈）】· 引擎 V2.4.1
+【UI】人类签署页新增「SA 人工反馈」独立区块，不混入签署账本；最近 SA run 列表 + -1/0/+1 评级 + 备注。
+【API】GET/POST /api/sa/feedback；FeedbackMemory.add_human_feedback 写 human_feedback.jsonl 并更新 Q。
+【边界】人工反馈只影响自反馈 RL/Q，不改变人类签署结论。
+【验证】SA 全量 349/349 PASS（skipped=1）；fast_gate 37/0；App 2.15.10。
 【App 2.15.9（2026-11-18，DSH PATROL GUARD · DSH 守护巡检纳入感知）】· 引擎 V2.4.1
 【感知】sensors.dsh_guard 读取 dsh_guard.json/guard_receipt.json，监控巡检是否停滞/失败；policy 生成恢复目标。
 【区分】DSH guard 是巡检执行者；SA 外围 guard 是监督者（看 DSH 健康 + 巡检停滞 + App/11 层）。

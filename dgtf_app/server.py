@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.9"
+APP_VERSION = "2.15.10"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -21296,6 +21296,38 @@ class Handler(BaseHTTPRequestHandler):
                                    "guardian": _guard, "signed_n": len(_signed)})
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/sa/feedback":
+            try:
+                from dgtf_super_agent.src.dgtf_arch.feedback_memory import (
+                    FeedbackMemory as _FBM)
+                _root_fb = Path(__file__).resolve().parent.parent
+                _fb = _FBM(_root_fb)
+                _rows = list(reversed(_fb.episodes()))[:40]
+                _items = []
+                for _ep in _rows:
+                    _items.append({
+                        "run_id": str(_ep.get("run_id") or ""),
+                        "task": str(_ep.get("task") or "")[:600],
+                        "task_class": str(_ep.get("task_class") or ""),
+                        "mode": str(_ep.get("mode") or ""),
+                        "backend": str(_ep.get("backend") or ""),
+                        "ok": bool(_ep.get("ok")),
+                        "quality": _ep.get("quality"),
+                        "reward": _ep.get("reward"),
+                        "ms": _ep.get("ms"),
+                        "ts": _ep.get("ts"),
+                        "summary": str(_ep.get("summary") or "")[:400],
+                        "lesson": str(_ep.get("lesson") or "")[:300],
+                        "human_rating": _ep.get("human_rating"),
+                        "human_note": str(_ep.get("human_note") or "")[:300],
+                    })
+                return self._json({
+                    "ok": True, "stats": _fb.stats(), "items": _items,
+                    "human_feedback": _fb.human_count(),
+                    "note": "SA 人工反馈与人类签署账本独立；反馈只进入 RL/Q 更新，不改签署结论",
+                })
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/signoff/pending":
             try:
                 from dgtf_v2.human_signoff import list_requests as _hs_list
@@ -23198,6 +23230,27 @@ class Handler(BaseHTTPRequestHandler):
                 from dgtf_v2.external_config import save as _ext_save
                 _saved = _ext_save(_cfg)
                 return self._json({"ok": True, "config": _saved})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/sa/feedback":
+            try:
+                _fbd = self._read_json() or {}
+                _root_fb = Path(__file__).resolve().parent.parent
+                from dgtf_super_agent.src.dgtf_arch.feedback_memory import (
+                    FeedbackMemory as _FBM)
+                _fb = _FBM(_root_fb)
+                _rating = float(_fbd.get("rating"))
+                if _rating < -1.0 or _rating > 1.0:
+                    return self._json({"ok": False, "error": "rating_out_of_range"}, 400)
+                _row = _fb.add_human_feedback(
+                    _rating, note=str(_fbd.get("note") or ""),
+                    run_id=str(_fbd.get("run_id") or ""),
+                    task=str(_fbd.get("task") or ""),
+                    source="signoff_page")
+                return self._json({"ok": True, "row": _row,
+                                   "stats": _fb.stats()})
+            except (TypeError, ValueError) as exc:
+                return self._json({"ok": False, "error": "bad_rating: %s" % str(exc)[:120]}, 400)
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/signoff/sign":
