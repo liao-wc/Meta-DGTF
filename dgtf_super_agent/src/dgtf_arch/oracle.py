@@ -75,6 +75,19 @@ def decide(request: dict, registry, feedback=None) -> dict:
     prefer = str(ctx.get("prefer_backend") or "").strip()
     explicit_engine = str(ctx.get("engine") or ctx.get("arch_engine") or "").strip()
     low = task.lower()
+    # 全权限/接管模式：不设能力上限，权限提升为 workspace-write，
+    # 联网/工具全开；纯对话仍走快路径，有动作/工具的任务交给
+    # agent_loop 让模型自主选择工具。
+    _full = (str(ctx.get("autonomy") or ctx.get("autonomy_mode") or "").lower()
+             in ("full", "takeover", "unrestricted", "open")
+             or str(ctx.get("permission") or "").lower()
+             in ("full", "danger-full-access", "unrestricted"))
+    if _full:
+        ctx["permission"] = "workspace-write"
+        ctx["allow_web"] = True
+        ctx["allowed_tools"] = list(ctx.get("allowed_tools") or ["*"])
+        ctx["write_intent"] = bool(write_intent or ctx.get("write_intent"))
+        why.append("full_autonomy：权限全开，模型自选能力")
 
     _native_policy = str(ctx.get("native_policy")
                         or os.getenv("DGTF_SA_NATIVE_POLICY", "auto"))
@@ -105,6 +118,9 @@ def decide(request: dict, registry, feedback=None) -> dict:
     elif prefer in ("kernel", "kernel_engine") or bool(ctx.get("use_kernel_engine")):
         engine = "kernel_engine"
         why.append("显式要求移植内核：kernel_engine")
+    elif _full and not ctx.get("dry_run") and not images and (want_tools or write_intent):
+        engine = "agent_loop"
+        why.append("full_autonomy：动作/工具任务交给 agent_loop，模型自选工具")
     elif _native_policy in ("takeover", "on", "true", "auto", "canary") and _native_eligible:
         engine = "dgtf_native"
         why.append("native_policy=%s：只读/研究任务走 DGTF native" % _native_policy)
@@ -185,6 +201,9 @@ def decide(request: dict, registry, feedback=None) -> dict:
         rec["why"].append("native_policy=shadow：记录不含执行的 native 候选")
     rec["write_intent"] = bool(write_intent)
     rec["needs_tools"] = bool(want_tools)
+    if _full:
+        rec["autonomy"] = "full"
+        rec["full_access"] = True
     rec["feedback"] = dict(feedback or {})
     # L4 在深度引擎路径上直接调用移植后的 dgtf_v2 oracle（route family）。
     if engine in ("dgtf_engine", "kernel_engine"):

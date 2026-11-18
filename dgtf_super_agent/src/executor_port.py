@@ -927,6 +927,8 @@ def pick(state: dict) -> ExecutorPort:
                                       max_tool_steps=int(state.get("step_max_tools") or 3))
         return MissionExecutor()
     perm = str(state.get("permission") or READ_ONLY)
+    if perm.lower() in ("full", "danger-full-access", "unrestricted"):
+        perm = WORKSPACE_WRITE
     if perm == WORKSPACE_WRITE:
         # 写路径优先 DSH（工具链现成、本机）；DSH 不在再试远端 API；都不行才退回本地（会失败但留痕）
         for cand in (DSHExecutor(),
@@ -961,6 +963,17 @@ def _state_to_ctx(state: dict, timeout_s: float) -> dict:
     want = str(s.get("executor") or "").strip().lower()
     if want in ("dry", "actions", "mission", "dsh", "remote", "local"):
         ctx["backend"] = want
+    for _k in ("permission", "autonomy", "autonomy_mode", "allow_web",
+               "allowed_tools", "native_tools", "actions", "needs_tools",
+               "write_intent", "orchestration", "max_tokens", "max_steps"):
+        if s.get(_k) is not None:
+            ctx[_k] = s.get(_k)
+    if str(s.get("permission") or "").lower() in (
+            "full", "danger-full-access", "unrestricted"):
+        ctx["permission"] = "workspace-write"
+        ctx["autonomy"] = "full"
+        ctx["allow_web"] = True
+        ctx["allowed_tools"] = list(ctx.get("allowed_tools") or ["*"])
     return ctx
 
 

@@ -166,12 +166,24 @@ def _run_arch(task, root=None, out_dir=None, emit=None, **kw):
     try:
         from dgtf_super_agent.src import dgtf_arch
         from dgtf_super_agent.src.backend_impls import build_registry
+        cfg = dict(kw.get("config") or {})
         ctx = {"root": str(root or ROOT), "engine": "auto",
                "session_id": "mission-worker",
                "permission": str(kw.get("permission") or "read-only"),
                "max_wall": float(kw.get("max_wall") or 180),
                "hints": list(kw.get("hints") or []),
                "preferred_executor": str(kw.get("preferred_executor") or "")}
+        for _k in ("autonomy", "allow_web", "allowed_tools", "native_tools",
+                   "actions", "needs_tools", "write_intent", "orchestration",
+                   "native_policy", "max_tokens", "max_steps",
+                   "max_tool_steps", "task_timeout_s"):
+            if _k in cfg:
+                ctx[_k] = cfg.get(_k)
+        if str(cfg.get("autonomy") or "").lower() in ("full", "takeover",
+                                                      "unrestricted", "open"):
+            ctx["permission"] = "workspace-write"
+            ctx["allow_web"] = True
+            ctx["allowed_tools"] = list(ctx.get("allowed_tools") or ["*"])
         out = dgtf_arch.run(str(task or ""), ctx=ctx,
                             registry=build_registry(ctx),
                             root=Path(root or ROOT), emit=emit)
@@ -720,6 +732,7 @@ def main():
                     remote_model="deepseek-chat",
                     remote_key_env="DEEPSEEK_API_KEY",
                     preferred_executor=_sa_pref, hints=_hints,
+                    config=dict(row.get("config") or {}),
                     force_answer=bool((row.get("config") or {}).get("executor")
                                       == "answer"))
                 _route = "/".join(_snap.get("route_path") or [])

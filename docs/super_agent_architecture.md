@@ -297,3 +297,9 @@ App 重启后：`python scripts/test_sa_arch_e2e.py`（dry_run，零 API 成本�
 - 写出/执行硬约束：只有 agent_loop 可执行副作用；纯对话仍 backend_chain。
 - M2-M6：多节点 auto（研究→综合）、native 只读 ToolBroker、App 编排摘要、20 类场景、EML 数值反馈。
 - 默认仍 shadow；auto 需显式开启，写/执行仍 agent_loop。
+
+## Full Autonomy（显式 opt-in）
+
+- ctx.autonomy=full / permission=full：提升 workspace-write、allow_web、allowed_tools=*。
+- 动作/工具任务交 agent_loop，模型自主选择工具；纯对话仍 backend_chain。
+- mission worker 透传 full 配置；full_autonomy.start_takeover / App /api/super_agent/autonomy/takeover 创建接管 mission。

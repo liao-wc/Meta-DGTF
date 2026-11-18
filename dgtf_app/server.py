@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.0"
+APP_VERSION = "2.15.1"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -768,6 +768,22 @@ class _QuietThreadingHTTPServer(ThreadingHTTPServer):
         import sys as _sys
         et = _sys.exc_info()[0]
         if et and issubclass(et, (ConnectionResetError, ConnectionAbortedError, BrokenPipeError)):
+            return
+        # ★ 20261118：明文 HTTP 打到 HTTPS 端口 / 半开 TLS / 空闲超时，都是客户端
+        #   协议噪声，不是 App 缺陷。以前会打整段 traceback，污染错误日志，
+        #   导致每轮 App 全检的「日志无 Traceback」判据长期误红。这里只留一行。
+        try:
+            import ssl as _ssl_mod
+            _noise = (_ssl_mod.SSLError, _ssl_mod.SSLEOFError, TimeoutError)
+        except Exception:  # noqa: BLE001
+            _noise = (TimeoutError,)
+        if et and issubclass(et, _noise):
+            try:
+                _sys.stderr.write("[net] ignored %s from %s\n"
+                                  % (getattr(et, "__name__", et), client_address))
+                _sys.stderr.flush()
+            except Exception:  # noqa: BLE001
+                pass
             return
         return super().handle_error(request, client_address)
 
@@ -22211,6 +22227,25 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_urp:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_urp)}, 502)
+        if p == "/api/super_agent/autonomy/takeover":
+            try:
+                _payload_tk = self._read_json() or {}
+            except Exception:
+                _payload_tk = {}
+            try:
+                from dgtf_super_agent.src import full_autonomy as _fa
+                _goal_tk = str(_payload_tk.get("goal") or "").strip()
+                _root_tk = Path(__file__).resolve().parent.parent
+                _row_tk = _fa.start_takeover(
+                    _goal_tk, project_root=_root_tk,
+                    max_wall=float(_payload_tk.get("max_wall") or 1800),
+                    start_worker=bool(_payload_tk.get("start_worker", True)))
+                return self._json({"ok": True, "mission": _row_tk,
+                                   "mode": "full_autonomy"})
+            except Exception as _exc_tk:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": "takeover failed: %s"
+                                   % str(_exc_tk)[:200]})
         if p == "/api/super_agent/unified/run":
             try:
                 _payload_ur = self._read_json() or {}
@@ -22266,7 +22301,9 @@ class Handler(BaseHTTPRequestHandler):
                                "full_power", "review_repairs",
                                "native_control", "native_policy",
                                "native_retrieval", "native_retrieval_n",
-                               "native_tools",
+                               "native_tools", "permission",
+                               "autonomy", "autonomy_mode", "full_access",
+                               "allowed_tools", "allow_web",
                                "orchestration", "orchestration_max_nodes",
                                "orchestration_max_parallel",
                                # ★ 动态最优：预算模式（frugal/balanced/premium）

@@ -1,0 +1,65 @@
+# Full Autonomy · Round 1（2026-11-18）
+
+目标：打开 Super Agent 全部权限/能力，动态不设限，模型自主选择，先接管项目，再扩展外部能力。
+
+## 已实现
+
+### 1. Full Access 路由
+- oracle 新增 full 模式：
+  - ctx.autonomy=full / takeover / unrestricted / open
+  - 或 permission=full / danger-full-access
+- full 模式自动提升：
+  - permission=workspace-write
+  - allow_web=true
+  - allowed_tools=["*"]
+- 动作/工具任务 → agent_loop，由模型自主选择工具；
+- 纯对话仍 backend_chain，避免 golden 漂移；
+- 研究任务仍可用 native，但不再被只读限制挡住 actions。
+
+### 2. 全权限执行器
+- executor_port：
+  - permission=full / danger-full-access 映射到 workspace-write；
+  - _state_to_ctx 透传 autonomy/allow_web/allowed_tools/actions 等。
+- mission_worker：
+  - _run_arch 把 full 配置注入 11 层 ctx；
+  - 支持 autonomy、allow_web、allowed_tools、native_tools、actions、orchestration、max_steps/tool_steps/task_timeout。
+- FULL_CONFIG：
+  - autonomy=full、allow_web、allowed_tools=*、native_tools、orchestration=off（避免长链路卡死）、
+    max_steps=8、max_tool_steps=8、task_timeout_s=900、max_tokens=60000。
+
+### 3. 项目接管入口
+- dgtf_super_agent/src/full_autonomy.py：
+  - start_takeover(goal, project_root, ...)：创建 full 权限 mission；
+  - status()：列出接管 mission。
+- scripts/full_autonomy_takeover.py：CLI 启动/查看。
+- App 新增 POST /api/super_agent/autonomy/takeover：
+  - 传 goal / max_wall / start_worker，直接创建接管 mission。
+- App run 白名单新增 permission/autonomy/full_access/allowed_tools/allow_web。
+
+## 验证
+
+- full 路由单测 3/3：
+  - 工具任务 → agent_loop
+  - 纯问答 → backend_chain
+  - full mission 配置/权限/外部工具
+  - permission=full 执行器别名
+- SA 全量单测 **293/293 PASS（skipped=1）**
+- fast_gate **37/37 PASS**
+- App 自测 **495/0 PASS**
+
+## 接管任务
+
+- mission-9e66e677f7：执行工具成功（git_status/git_log/list_files/read_file），
+  但最终 audit_blocked，未产出报告；暴露 max_steps/链路预算不足。
+- 已加宽 full 配置并降低链路复杂度，启动 mission-866bb13ab7：
+  - 目标：审计 git/README/核心模块/验收并把结论写入
+    docs/reports/full_autonomy_takeover_r1.md，本轮不改代码；
+  - 两次尝试均 audit_blocked：agent_loop 执行了 git/list/read 等工具，但没有产出最终答案。
+
+## 边界
+
+- full 模式仍是**显式 opt-in**，不改变普通聊天/普通任务的默认安全边界。
+- 真实接管任务的结果尚未闭环；mission worker 在 Windows 下仍可能出现
+  mission 文件 replace PermissionError（已有重试，但极端锁文件仍会失败）。
+- 外部能力已开 allow_web/allowed_tools，但真正可用的工具集仍取决于运行时
+  DSH/远程 API/搜索配置。
