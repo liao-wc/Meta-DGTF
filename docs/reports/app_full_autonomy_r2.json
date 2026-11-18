@@ -1,0 +1,18 @@
+{
+ "ok": true,
+ "rid": "sa-b8e223f85f",
+ "engine": "agent_loop",
+ "audit": "warn",
+ "status": "done",
+ "stop_reason": "rounds_done",
+ "answer_chars": 18,
+ "elapsed_s": 8.6,
+ "attempts": [
+  {
+   "backend": "agent_loop",
+   "ok": true,
+   "note": "四层循环：done",
+   "ms": 8212
+  }
+ ]
+}

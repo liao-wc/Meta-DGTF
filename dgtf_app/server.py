@@ -22448,6 +22448,7 @@ class Handler(BaseHTTPRequestHandler):
                         "created": _d_time.time(),
                         "status": "done" if _d_out.get("ok") else "error",
                         "ticket_stage": "done", "owner": "backend_dispatch",
+                        "answer": str(_d_out.get("answer") or ""),
                         "final": str(_d_out.get("answer") or ""),
                         "backend": str(_d_out.get("backend") or ""),
                         "stop_reason": str(_d_out.get("stop_reason") or ""),

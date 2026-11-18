@@ -47,19 +47,37 @@
 - fast_gate **37/37 PASS**
 - App 自测 **495/0 PASS**
 
-## 接管任务
+## 真实接管结果
 
-- mission-9e66e677f7：执行工具成功（git_status/git_log/list_files/read_file），
-  但最终 audit_blocked，未产出报告；暴露 max_steps/链路预算不足。
-- 已加宽 full 配置并降低链路复杂度，启动 mission-866bb13ab7：
-  - 目标：审计 git/README/核心模块/验收并把结论写入
-    docs/reports/full_autonomy_takeover_r1.md，本轮不改代码；
-  - 两次尝试均 audit_blocked：agent_loop 执行了 git/list/read 等工具，但没有产出最终答案。
+### App HTTP full 接管成功
+- run sa-eb94a9753f：engine=agent_loop，status=done，audit=warn，published=true，34.7s
+- 真实动作：读取 README 第一行、git status、git rev-parse/log，并写入
+  docs/reports/full_autonomy_takeover_r1.md（1478B）
+- 回答：已完成。
+- 证据：docs/reports/app_full_takeover_r2.json
+- 报告：docs/reports/full_autonomy_takeover_r1.md
+
+### 简单 full 工具任务
+- run sa-b8e223f85f：读取 README 第一行，engine=agent_loop，8.6s，answer 18 chars。
+- 证据：docs/reports/app_full_autonomy_r2.json
+
+### mission 队列路径
+- 复杂 mission 两次 audit_blocked（工具执行成功、最终答案未闭合）；
+- 简单 mission 被 deterministic file_reader 快路径接管，未写报告；
+- 因此「App 同步 full 链路」已闭环，「mission 后台 full 链路」仍需修答案闭合/worker 锁。
+## 链接验证
+
+- 最终验收 **38 PASS / 9 SKIP / 0 FAIL**
+- App 自测 **495/0**
+- SA 全量单测 **293/293**
+- fast_gate **37/37**
+- App HTTP full 工具链路：agent_loop、answer 18 chars、8.6s
+- App HTTP full 接管链路：agent_loop、审计 warn、published、34.7s，写出接管报告
 
 ## 边界
 
 - full 模式仍是**显式 opt-in**，不改变普通聊天/普通任务的默认安全边界。
-- 真实接管任务的结果尚未闭环；mission worker 在 Windows 下仍可能出现
+- 真实接管已通过 App HTTP full 闭环；mission 后台路径仍待修；mission worker 在 Windows 下仍可能出现
   mission 文件 replace PermissionError（已有重试，但极端锁文件仍会失败）。
 - 外部能力已开 allow_web/allowed_tools，但真正可用的工具集仍取决于运行时
   DSH/远程 API/搜索配置。

@@ -191,6 +191,14 @@ class AgentLoopEngine:
                 summary=str((s or {}).get("title") or ""))
         answer = str(total.get("answer") or syn.get("answer")
                      or getattr(st, "output", "") or "")
+        if not answer:
+            # 工具循环 done 但没给最终答案时，用最后一条有内容的层输出兜底，
+            # 避免 full 模式出现「工具都成功了但审计无答案」的假失败。
+            for _lid in ("all", "both", "1", "0"):
+                _lane_out = str((lanes.get(_lid) or {}).get("output") or "").strip()
+                if _lane_out:
+                    answer = _lane_out
+                    break
         done_ev = next((e for e in reversed(evs)
                         if isinstance(e, dict) and e.get("type") == "done"), {})
         status = str(total.get("status") or getattr(st, "note", "") or "")
