@@ -49,6 +49,30 @@ class TestSACore(unittest.TestCase):
         self.assertIn("tools", out["meta"]["layer_map"])
         self.assertIn("backends", out["meta"]["layer_map"])
 
+    def test_planner_dag_is_executed_inside_core(self):
+        class DagLLM:
+            def chat(self, msgs, **kw):
+                return {"content": "synthesis"}
+        native = {"status": "done", "answer": "research", "ok": True,
+                  "control_plane": "layer_scheduler", "results": {},
+                  "error": ""}
+        plan = {"orchestration": {"nodes": [
+            {"id": "n1", "engine": "dgtf_native",
+             "capability": "research", "instruction": "研究",
+             "depends_on": []},
+            {"id": "n2", "engine": "backend_chain",
+             "capability": "synthesis", "instruction": "综合",
+             "depends_on": ["n1"]},
+        ]}}
+        with mock.patch.object(sa_core, "_llm", return_value=DagLLM()):
+            with mock.patch.object(sa_core, "_native_run", return_value=native):
+                out = sa_core.run_core(
+                    dict(plan, capability_class="tools",
+                         request={"task": "复杂任务"}, budget={}),
+                    {"autonomy": "full"})
+        self.assertEqual(out["meta"]["dag"]["nodes"][0]["status"], "done")
+        self.assertEqual(out["answer"], "synthesis")
+
 
 if __name__ == "__main__":
     unittest.main()

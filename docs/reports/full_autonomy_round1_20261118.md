@@ -165,6 +165,16 @@
 - 失败经验：能力无证据时按 LAYER_CAPS 跳工具→后端；不再退回第二执行内核。
 - 证据：docs/reports/app_core_infra_r14.json（日期 1.8s、读 README 33.8s、audit pass、gate=true）
 
+## 全部吸收：DAG / 工具缓存 / 证据缓存
+- 多节点 DAG：sa_core 直接执行 exec_plan.orchestration 的节点图；节点用同一个 native 内核，依赖结果注入后继，节点失败回到同一内核单次兜底。
+- 工具结果缓存：read/list/find/search/web/fetch 只读工具结果进 AnswerCache（TTL 300s）；写/命令/run_python 不缓存。
+- 原生证据检索：research 类先走 native evidence.retrieve（已有 600s 缓存），证据注入 native_evidence。
+- 并发闸/预算：tools/research native run 走 NativeGate；DAG 节点预算 60000 tokens/16 calls/600s。
+- 实测：
+  - 读取 README：layer_scheduler、audit pass、cache 生效；
+  - 深度研究 DAG：n1→n2 完成、status done、audit warn、421s（功能通，性能仍慢）。
+- 证据：docs/reports/app_dag_retry_r16.json、app_absorbed_r15.json
+
 ## 边界
 
 - full 模式仍是**显式 opt-in**，不改变普通聊天/普通任务的默认安全边界。

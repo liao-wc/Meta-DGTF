@@ -10,6 +10,42 @@ from __future__ import annotations
 import json
 
 from ..clock import now_line
+from ..dgtf_arch.cache import AnswerCache
+
+_TOOL_CACHE = AnswerCache(ttl_s=300.0, max_items=500)
+_READ_CACHE_NAMES = {"list_files", "find_files", "read_file", "search_text",
+                     "web_search", "fetch_url", "web_extract"}
+
+
+def tool_cache_stats() -> dict:
+    return _TOOL_CACHE.snapshot()
+
+
+def clear_tool_cache() -> dict:
+    _TOOL_CACHE.clear()
+    return _TOOL_CACHE.snapshot()
+
+
+def _call_tool(tools, name: str, args: dict, root: str) -> dict:
+    if name not in _READ_CACHE_NAMES:
+        return tools.call(name, args)
+    import json as _json
+    key = AnswerCache.key("tool_result", name,
+                          _json.dumps(args or {}, ensure_ascii=False,
+                                      sort_keys=True),
+                          0, str(root))
+    hit = _TOOL_CACHE.get(key)
+    if isinstance(hit, dict):
+        hit = dict(hit)
+        hit["cached"] = True
+        return hit
+    res = tools.call(name, args)
+    if isinstance(res, dict) and res.get("ok"):
+        try:
+            _TOOL_CACHE.put(key, res)
+        except Exception:
+            pass
+    return res
 
 
 LAYER_TOOLS = {
@@ -166,7 +202,7 @@ def run_tool_operations(task, llm, root, permission, allow_web=True,
                 except Exception:
                     pass
             try:
-                res = tools.call(name, args)
+                res = _call_tool(tools, name, args, root)
             except Exception as exc:  # noqa: BLE001
                 res = {"ok": False, "error": "%s: %s"
                        % (type(exc).__name__, str(exc)[:120])}

@@ -1,0 +1,44 @@
+{
+ "deep": {
+  "status": "error",
+  "engine": "sa_core",
+  "class": "tools",
+  "audit": "fail",
+  "answer": "",
+  "elapsed": 174.5,
+  "control": null,
+  "dag": [
+   {
+    "node": "n1",
+    "status": "failed"
+   },
+   {
+    "node": "n2",
+    "status": "skipped"
+   }
+  ],
+  "layer_map": true
+ },
+ "read1": {
+  "status": "done",
+  "engine": "sa_core",
+  "class": "tools",
+  "audit": "pass",
+  "answer": "研究结论：# Meta-DGTF-道生三阶模型\n\n辩证综合：1 的答案“# Meta-DGTF-道生三阶模型”与工具 read_file 返回的首行字符串在字符层面一致，且该首行在 truncated:true 之前已完整呈现，故“首行文本是什么”这一事实性主张未被实质击败；但 0 摊开的方面揭示该答案的成立依赖若干未裁决口径：'内容'是否含 # 前缀与 \\r\\n 行尾、'第一行'是物理首行还是首个非空/标题行、以及前序层 0.99 置信是否可直接采信。综合立场为：在'物理首行、含 Markdown 标记、不含行尾控制字符'的口径下答案成立；其余口径下答案需相应变形（去 # 或去空白），这些变",
+  "elapsed": 29.5,
+  "control": "layer_scheduler",
+  "dag": null,
+  "layer_map": true
+ },
+ "read2": {
+  "status": "done",
+  "engine": "sa_core",
+  "class": "tools",
+  "audit": "pass",
+  "answer": "研究结论：# Meta-DGTF-道生三阶模型\n\n辩证综合：1 的答案 '# Meta-DGTF-道生三阶模型' 与工具 read_file 的首行输出一致，且该首行位于 truncated=true 的截断点之前、不受尾部截断影响，因此“第一行原文”这一事实层面成立。0 的方面并未推翻该字符串，而是暴露了四类未决边界：(a) “内容”是否应剥离 Markdown 标记 '#'；(b) CRLF 下 \\r 是否计入第一行；(c) cached=true 是否使“读取”指向缓存而非当前磁盘；(d) “只回答内容”与“只输出 JSON”的指令层级冲突。其中 (a)(b) 属于口径选择而非事实争议，",
+  "elapsed": 28.9,
+  "control": "layer_scheduler",
+  "dag": null,
+  "layer_map": true
+ }
+}
