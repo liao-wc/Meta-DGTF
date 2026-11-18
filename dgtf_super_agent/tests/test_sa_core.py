@@ -185,5 +185,37 @@ class TestOptionalBackendsInDefaultBrain(unittest.TestCase):
         self.assertIn("all", [x.get("layer") for x in used])
 
 
+    def test_refusal_escalates_to_optional_backend(self):
+        backend = OptionalBackend("capability fallback answer")
+        reg = self._registry(backend)
+
+        class RefuseLLM:
+            def chat(self, msgs, **kw):
+                return {"content": "我无法访问实时信息，也没有工具"}
+
+        with mock.patch.object(sa_core, "_llm", return_value=RefuseLLM()):
+            out = sa_core.run_core(
+                {"capability_class": "answer",
+                 "request": {"task": "读取 README 并回答第一行"},
+                 "budget": {}},
+                {"backend_registry": reg})
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["answer"], "capability fallback answer")
+        self.assertTrue((out.get("meta") or {}).get("quality_escalation"))
+        self.assertEqual((out.get("meta") or {}).get("optional_backend"),
+                         "stub_optional")
+
+    def test_good_answer_does_not_escalate(self):
+        backend = OptionalBackend("should not use")
+        reg = self._registry(backend)
+        with mock.patch.object(sa_core, "_llm", return_value=AnsLLM()):
+            out = sa_core.run_core(
+                {"capability_class": "answer",
+                 "request": {"task": "今天日期是多少"}, "budget": {}},
+                {"backend_registry": reg})
+        self.assertEqual(out["answer"], "2026-11-18")
+        self.assertEqual(backend.calls, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

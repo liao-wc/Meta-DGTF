@@ -83,3 +83,23 @@ pipeline 的 L6/L7 就能按 backend_chain intent 做确定性复核、审计。
 - 全量 SA 单测通过（见本轮最终数字）。
 
 App 透传：native_backend_policy 与 optional_backends 已加入统一入口 ctx。
+
+
+## 追加：主 LLM 正常但能力不够时的质量升级
+
+此前可选后端只在“无 LLM / 主答案抛错 / native 失败”时兜底；
+主 LLM 返回“我无法访问/没有权限/没有工具”这类可用但能力不足的答案时
+不会升级。现在增加 quality escalation：
+
+- _capability_insufficient(task, answer, tools, ctx)
+  - 空/过短答案
+  - 拒绝类措辞（无法访问/没有权限/没有工具/不能执行/做不到/I can't 等）
+  - needs_tools(task) 为真但 tools=0（要动手却没工具证据）
+- answer / fast_tool / native 成功但能力不足 → _quality_fallback
+- 质量升级时 exclude_backends 加上 remote，避免同一远端 API 再答一遍
+- 结果 meta.quality_escalation=true，可选链/后端可审计
+- 若可选链也没有可用后端，保留原答案，不伪装成功
+
+验证：
+- 主 LLM 拒绝 + stub 可选后端 → 返回可选答案，quality_escalation=true
+- 主 LLM 正常好答案 → 不调用可选后端

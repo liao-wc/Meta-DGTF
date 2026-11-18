@@ -157,8 +157,13 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     reasons = []
     unavailable = []
     usable = []
+    _excluded = {str(x) for x in (c.get("exclude_backends") or [])
+                 if str(x)}
     for b in registry.all():
         ok, why = b.available(c)
+        if b.name in _excluded:
+            unavailable.append({"name": b.name, "why": "excluded_by_ctx"})
+            continue
         if ok:
             usable.append(b)
         else:

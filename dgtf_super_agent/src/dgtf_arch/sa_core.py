@@ -67,19 +67,60 @@ def _backend_registry(c: dict):
     return c.get("backend_registry") or c.get("_registry")
 
 
-def _run_backend_answer(task: str, c: dict, emit=None) -> dict:
-    """把可选后端链接进默认大脑：DSH/WorkBuddy/网页版/远端/本地按质量与可用性排序。
+_REFUSAL_MARKERS = (
+    "无法访问", "没有权限", "没有工具", "不能执行", "无法执行",
+    "无法读取", "无法打开", "做不到", "我无法", "我不能",
+    "i can't", "i cannot", "unable to", "no access", "not able",
+)
 
-    只在主 LLM 不可用、主答案失败或 native 失败时调用；不抢主路径，
-    但默认 SA 不再因为“只有远端 API 一条路”而丢掉可选执行端。
-    """
+
+def _capability_insufficient(task: str, answer: str, tools: int = 0,
+                             c: dict = None) -> bool:
+    text = str(answer or "").strip()
+    if len(text) < 6:
+        return True
+    low = text.lower()
+    if any(x in low for x in _REFUSAL_MARKERS):
+        return True
+    try:
+        from .. import backend_dispatch as _bd
+        if _bd.needs_tools(str(task or ""), dict(c or {})) and int(tools or 0) <= 0:
+            return True
+    except Exception:
+        pass
+    return False
+
+
+def _backend_fallback(task: str, c: dict, emit=None) -> dict:
+    if not _backends_enabled(c):
+        return {}
+    return _run_backend_answer(task, c, emit=emit)
+
+
+def _quality_fallback(task: str, c: dict, answer: str, tools: int = 0,
+                      emit=None) -> dict:
+    if not _backends_enabled(c):
+        return {}
+    if not _capability_insufficient(task, answer, tools, c):
+        return {}
+    return _run_backend_answer(task, c, emit=emit, exclude_remote=True)
+
+
+def _run_backend_answer(task: str, c: dict, emit=None, exclude_remote: bool = False) -> dict:
+    """把可选后端链接进默认大脑；exclude_remote 用于质量升级时避开同一远端。"""
     reg = _backend_registry(c)
     if reg is None:
         return {}
     from .. import backend_dispatch as bd
+    _ctx = dict(c or {})
+    if exclude_remote:
+        _ex = [str(x) for x in (_ctx.get("exclude_backends") or []) if str(x)]
+        if "remote" not in _ex:
+            _ex.append("remote")
+        _ctx["exclude_backends"] = _ex
     try:
-        planned = bd.plan(task, dict(c or {}), reg)
-        out = bd.dispatch(task, dict(c or {}), reg, emit=emit,
+        planned = bd.plan(task, _ctx, reg)
+        out = bd.dispatch(task, _ctx, reg, emit=emit,
                           planned=planned)
     except Exception as exc:  # noqa: BLE001
         return {"schema": contracts.ENGINE_SCHEMA, "name": "sa_core",
@@ -97,6 +138,14 @@ def _run_backend_answer(task: str, c: dict, emit=None) -> dict:
     if not ok:
         return {}
     chain = list(((out or {}).get("plan") or {}).get("chain") or [])
+    meta = {"engine": "sa_core", "capability_class": "answer",
+            "optional_backends": True,
+            "optional_backend_chain": chain,
+            "optional_backend": str((out or {}).get("backend") or ""),
+            "engine_intent": "backend_chain",
+            "native_control": "optional_backend_fallback"}
+    if exclude_remote:
+        meta["quality_escalation"] = True
     return {
         "schema": contracts.ENGINE_SCHEMA, "name": "sa_core", "ok": True,
         "answer": answer, "backend": str((out or {}).get("backend") or ""),
@@ -111,21 +160,10 @@ def _run_backend_answer(task: str, c: dict, emit=None) -> dict:
         "attempts": list((out or {}).get("attempts") or []),
         "evidence": [], "tools": 0, "changed": [], "tokens": 0,
         "plan": dict((out or {}).get("plan") or {}),
-        "meta": {"engine": "sa_core", "capability_class": "answer",
-                 "optional_backends": True,
-                 "optional_backend_chain": chain,
-                 "optional_backend": str((out or {}).get("backend") or ""),
-                 "engine_intent": "backend_chain",
-                 "native_control": "optional_backend_fallback"},
+        "meta": meta,
         "output": answer, "events": [], "ms": 0,
         "fallback_from": "sa_core",
     }
-
-
-def _backend_fallback(task: str, c: dict, emit=None) -> dict:
-    if not _backends_enabled(c):
-        return {}
-    return _run_backend_answer(task, c, emit=emit)
 
 
 def _run_answer(task: str, llm, c: dict, emit=None) -> dict:
@@ -578,6 +616,11 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
             _fb = _backend_fallback(task, c, emit=emit)
             if _fb:
                 return _fb
+        else:
+            _fb = _quality_fallback(task, c, str(_res.get("answer") or ""),
+                                    0, emit=emit)
+            if _fb:
+                return _fb
         return _res
     if _mode == "fast_tool" and _is_simple_read(task):
         try:
@@ -587,6 +630,11 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
                     "stop_reason": "fast_tool_error: %s" % type(_fte).__name__}
         if not _res.get("ok"):
             _fb = _backend_fallback(task, c, emit=emit)
+            if _fb:
+                return _fb
+        else:
+            _fb = _quality_fallback(task, c, str(_res.get("answer") or ""),
+                                    int(_res.get("tools") or 0), emit=emit)
             if _fb:
                 return _fb
         return _res
@@ -687,6 +735,11 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
         _fb = _backend_fallback(task, c, emit=emit)
         if _fb:
             _fb["meta"]["native_failed"] = True
+            return _fb
+    else:
+        _fb = _quality_fallback(task, c, answer, tools_n, emit=emit)
+        if _fb:
+            _fb["meta"]["native_quality_escalation"] = True
             return _fb
     return {
         "schema": contracts.ENGINE_SCHEMA, "name": "sa_core", "ok": ok,
