@@ -81,6 +81,17 @@
   - dc94b134 fast_tool/依赖安装
   - 本轮收官提交（见 git log）
 
+## 6.1 外部 API 辅助（补齐）
+- 新增 external_api.py + capabilities/external_apis.json：
+  - deepseek（OpenAI 兼容，密钥取 DEEPSEEK_API_KEY）
+  - generic_http（任意 HTTP API）
+- WorkspaceTools 增加 external_api 工具；native both/all 层可调用。
+- 意图路由器在规则未命中时调用模型判断；模型/外部 API 可用时走 external API，
+  不可用时回退规则。
+- 实测：external_api.chat 返回 1（deepseek-flash）；歧义任务被判为 tools；
+  “你好”走 rule_greeting。
+- 证据：docs/reports/external_api_r22.json
+
 ## 7. 已知边界
 
 1. 深度 DAG 128.7s 仍偏慢，主要成本是 n1 四层 LLM + n2 综合。

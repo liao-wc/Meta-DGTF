@@ -57,10 +57,10 @@ LAYER_TOOLS = {
           "fetch_url", "list_files"],
     # both 对撞：交叉核对与可执行验证
     "both": ["read_file", "search_text", "web_search", "fetch_url",
-             "run_python"],
+             "run_python", "external_api"],
     # all 元：闭合需要真实动作
     "all": ["write_file", "edit_file", "run_shell", "run_python",
-            "make_dir", "copy_file", "move_file"],
+            "make_dir", "copy_file", "move_file", "external_api"],
 }
 
 

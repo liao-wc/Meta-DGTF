@@ -811,6 +811,17 @@ class WorkspaceTools:
                 "parameters": {"type": "object", "properties": {
                     "limit": {"type": "integer", "description": "默认 10"}}}}},
             {"type": "function", "function": {
+                "name": "external_api", "description": "调用外部 API（按 capabilities/external_apis.json 的 provider/path，密钥来自环境变量）",
+                "parameters": {"type": "object", "properties": {
+                    "provider": {"type": "string", "description": "如 deepseek/generic_http"},
+                    "path": {"type": "string", "description": "接口路径或完整 URL"},
+                    "method": {"type": "string", "description": "默认 GET"},
+                    "headers": {"type": "object"},
+                    "body": {"type": "object", "description": "JSON 请求体"},
+                    "query": {"type": "object"},
+                    "timeout": {"type": "integer", "description": "秒，默认 30"}},
+                    "required": ["provider", "path"]}}},
+            {"type": "function", "function": {
                 "name": "http_request", "description": "发起 HTTP(S) 请求（GET 只读；其它方法需审批）",
                 "parameters": {"type": "object", "properties": {
                     "url": {"type": "string"},
@@ -832,7 +843,7 @@ class WorkspaceTools:
                     "write_yaml", "run_shell", "run_python", "shell_open",
                     "shell_send", "shell_close", "run_skill", "clipboard_write",
                     "browser_upload", "browser_download", "browser_pdf",
-                    "git_add", "git_commit"}
+                    "git_add", "git_commit", "external_api"}
             specs = [s for s in specs
                      if str((s.get("function") or {}).get("name") or "") not in deny]
         return specs
@@ -1066,6 +1077,8 @@ class WorkspaceTools:
             if name == "git_log":
                 n = max(1, min(50, int(args.get("limit") or 10)))
                 return self._git("log", "--oneline", args, extra_args=["-%d" % n])
+            if name == "external_api":
+                return self._external_api(args)
             if name == "http_request":
                 return self._http_request(args)
             if name == "fetch_url":
@@ -1591,6 +1604,20 @@ class WorkspaceTools:
             return {"ok": False, "status": exc.code,
                     "output": _clip(exc.read().decode("utf-8", errors="replace"), 4000)}
         except Exception as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+
+    def _external_api(self, args):
+        try:
+            from .external_api import request as _ext_request
+            return _ext_request(
+                provider=str(args.get("provider") or ""),
+                path=str(args.get("path") or ""),
+                method=str(args.get("method") or "GET"),
+                headers=args.get("headers") if isinstance(args.get("headers"), dict) else None,
+                body=args.get("body"),
+                query=args.get("query") if isinstance(args.get("query"), dict) else None,
+                timeout=float(args.get("timeout") or 30))
+        except Exception as exc:  # noqa: BLE001
             return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
 
     def _process_list(self, args):

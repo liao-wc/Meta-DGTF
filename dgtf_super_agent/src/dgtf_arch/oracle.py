@@ -141,6 +141,23 @@ def decide(request: dict, registry, feedback=None) -> dict:
             engine = "backend_chain"
             _class = "answer"
             why.append("full_autonomy：纯回答→answer")
+        # 规则没命中时，让模型自己判断是否需要工具/研究。
+        if _class == "answer" and not _greet:
+            try:
+                from .intent_router import classify as _classify
+                _ir = _classify(task, ctx)
+                _ic = str(_ir.get("capability_class") or "")
+                if _ic == "tools":
+                    _class = "tools"
+                    want_tools = True
+                    engine = "agent_loop"
+                    why.append("model_intent：需要工具/改项目")
+                elif _ic == "research":
+                    _class = "research"
+                    engine = "dgtf_native"
+                    why.append("model_intent：需要研究")
+            except Exception:
+                pass
         ctx["capability_class"] = _class
     elif _native_policy in ("takeover", "on", "true", "auto", "canary") and _native_eligible:
         engine = "dgtf_native"
@@ -234,6 +251,14 @@ def decide(request: dict, registry, feedback=None) -> dict:
         else:
             ctx["capability_class"] = "answer"
     rec["capability_class"] = str(ctx.get("capability_class") or "answer")
+    if str(ctx.get("autonomy") or "") == "full":
+        try:
+            from .intent_router import classify as _classify_final
+            rec["intent_router"] = _classify_final(task, ctx)
+        except Exception:
+            rec["intent_router"] = {}
+    else:
+        rec["intent_router"] = {}
     if _full:
         rec["autonomy"] = "full"
         rec["full_access"] = True

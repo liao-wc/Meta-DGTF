@@ -1,0 +1,62 @@
+{
+ "status": {
+  "schema": "meta_dgtf.external_apis.v1",
+  "config": "D:\\Meta-DGTF-道生三阶模型\\capabilities\\external_apis.json",
+  "providers": {
+   "deepseek": {
+    "type": "openai-compatible",
+    "base_url": "https://api.deepseek.com",
+    "auth_env": "DEEPSEEK_API_KEY",
+    "configured": true
+   },
+   "generic_http": {
+    "type": "http",
+    "base_url": "",
+    "auth_env": "",
+    "configured": false
+   }
+  }
+ },
+ "chat": {
+  "ok": true,
+  "content": "1",
+  "provider": "deepseek",
+  "raw": {
+   "id": "70db287f-8541-4a3c-90d0-64077e0d3d58",
+   "object": "chat.completion",
+   "created": 1794981875,
+   "model": "deepseek-flash",
+   "choices": [
+    {
+     "index": 0,
+     "message": {
+      "role": "assistant",
+      "content": "1"
+     },
+     "logprobs": null,
+     "finish_reason": "stop"
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 10,
+    "completion_tokens": 1,
+    "total_tokens": 11,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 10
+   },
+   "system_fingerprint": "bc19ba97cbe016479903222bb1578db6"
+  }
+ },
+ "intent_ambiguous": {
+  "capability_class": "tools",
+  "source": "model"
+ },
+ "intent_greeting": {
+  "capability_class": "answer",
+  "source": "rule_greeting"
+ },
+ "tool_spec": true
+}
