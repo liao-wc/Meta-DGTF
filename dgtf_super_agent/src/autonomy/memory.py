@@ -1,0 +1,79 @@
+# -*- coding: utf-8 -*-
+"""Episodic memory for autonomous goals: what worked, what failed and why."""
+from __future__ import annotations
+
+import json
+import threading
+import time
+from pathlib import Path
+
+
+class MemoryStore:
+    def __init__(self, root=".", path: str = ""):
+        self.root = Path(root).resolve()
+        self.path = Path(path) if path else (
+            self.root / "dgtf_memory" / "autonomy" / "memory.jsonl")
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.Lock()
+
+    def record(self, goal: dict, action: dict, outcome: str,
+               lesson: str = "", evidence=None, cost: float = 0.0) -> dict:
+        rec = {"schema": "meta_dgtf.autonomy.memory.v1",
+               "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+               "goal_id": str((goal or {}).get("id") or ""),
+               "goal_title": str((goal or {}).get("title") or ""),
+               "action": str((action or {}).get("type") or ""),
+               "outcome": str(outcome or ""),
+               "lesson": str(lesson or "")[:1000],
+               "evidence": [str(x)[:500] for x in (evidence or [])][:10],
+               "cost": float(cost or 0.0)}
+        line = json.dumps(rec, ensure_ascii=False, sort_keys=True)
+        with self._lock:
+            with self.path.open("a", encoding="utf-8") as fh:
+                fh.write(line + "\n")
+        return rec
+
+    def tail(self, n: int = 30) -> list:
+        n = max(1, min(500, int(n or 30)))
+        with self._lock:
+            try:
+                lines = self.path.read_text(encoding="utf-8").splitlines()
+            except Exception:
+                return []
+        rows = []
+        for line in lines[-n:]:
+            try:
+                rows.append(json.loads(line))
+            except Exception:
+                continue
+        return rows
+
+    def search(self, query: str, n: int = 10) -> list:
+        q = str(query or "").strip().lower()
+        if not q:
+            return self.tail(n)
+        rows = self.tail(500)
+        hits = []
+        for r in reversed(rows):
+            blob = (str(r.get("goal_title")) + " " + str(r.get("lesson")) + " "
+                    + " ".join(str(x) for x in (r.get("evidence") or []))).lower()
+            if q in blob:
+                hits.append(r)
+            if len(hits) >= n:
+                break
+        return hits
+
+    def lessons(self, n: int = 20) -> list:
+        out = []
+        for r in reversed(self.tail(200)):
+            if r.get("lesson"):
+                out.append(str(r["lesson"]))
+            if len(out) >= n:
+                break
+        return out
+
+    def stats(self) -> dict:
+        rows = self.tail(1000)
+        ok = sum(1 for r in rows if r.get("outcome") == "done")
+        return {"path": str(self.path), "total": len(rows),
+                "done": ok, "failed": len(rows) - ok}

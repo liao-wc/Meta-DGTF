@@ -1,0 +1,115 @@
+# -*- coding: utf-8 -*-
+import tempfile
+import unittest
+from pathlib import Path
+
+from dgtf_super_agent.src.autonomy.goal_store import GoalStore
+from dgtf_super_agent.src.autonomy.loop import AutonomyLoop
+from dgtf_super_agent.src.autonomy.policy import Policy
+
+
+class TestAutonomyP0(unittest.TestCase):
+    def test_ten_goals_unattended(self):
+        with tempfile.TemporaryDirectory() as td:
+            store = GoalStore(td)
+            for i in range(10):
+                store.add("P0-goal-%d" % i, "verify loop %d" % i,
+                          priority=1, source="test")
+            loop = AutonomyLoop(td, tests="",
+                                runner=lambda action: {"ok": True,
+                                                        "answer": "done",
+                                                        "elapsed_s": 0.01})
+            for _ in range(10):
+                loop.tick()
+            store.reload()
+            goals = store.goals()
+            self.assertEqual(sum(1 for g in goals if g["status"] == "done"), 10)
+            self.assertTrue((Path(td) / "dgtf_memory" / "autonomy"
+                             / "memory.jsonl").is_file())
+            self.assertEqual(loop.memory.stats()["total"], 10)
+
+    def test_failure_retries_then_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            store = GoalStore(td)
+            g = store.add("failing-goal", "must fail", priority=1,
+                          max_attempts=2)
+            loop = AutonomyLoop(td, tests="",
+                                runner=lambda action: {"ok": False,
+                                                        "error": "boom"})
+            loop.tick()
+            store.reload()
+            self.assertEqual(store.get(g["id"])["status"], "pending")
+            loop.tick()
+            store.reload()
+            self.assertEqual(store.get(g["id"])["status"], "failed")
+
+    def test_policy_proposes_from_anomaly(self):
+        with tempfile.TemporaryDirectory() as td:
+            store = GoalStore(td)
+            p = Policy(td)
+            sensors = {"anomalies": [{"kind": "acceptance_failed",
+                                       "severity": "high",
+                                       "detail": "x"}]}
+            rows = p.propose(store, sensors)
+            self.assertEqual(len(rows), 1)
+            self.assertIn("验收", rows[0]["title"])
+            again = p.propose(store, sensors)
+            self.assertEqual(again, [])
+
+    def test_worktree_create_discard(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            subprocess.run(["git", "init", "-q"], cwd=str(root), check=True)
+            subprocess.run(["git", "config", "user.email", "t@t"], cwd=str(root))
+            subprocess.run(["git", "config", "user.name", "t"], cwd=str(root))
+            subprocess.run(["git", "config", "commit.gpgsign", "false"], cwd=str(root))
+            (root / "a.txt").write_text("a", encoding="utf-8")
+            subprocess.run(["git", "add", "."], cwd=str(root), check=True)
+            env = __import__("os").environ.copy()
+            env.update({"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
+                        "GIT_COMMITTER_NAME": "t",
+                        "GIT_COMMITTER_EMAIL": "t@t"})
+            subprocess.run(["git", "-c", "commit.gpgsign=false",
+                            "commit", "-qm", "init"], cwd=str(root),
+                           check=True, env=env)
+            from dgtf_super_agent.src.autonomy.worktree import WorktreeManager
+            wt = WorktreeManager(root)
+            one = wt.create("test")
+            self.assertTrue(one.get("ok"), one)
+            self.assertTrue(Path(one["path"]).is_dir())
+            done = wt.discard(one)
+            self.assertTrue(done.get("ok"))
+            self.assertFalse(Path(one["path"]).is_dir())
+
+    def test_review_gate(self):
+        from dgtf_super_agent.src.autonomy.review import Reviewer
+        self.assertTrue(Reviewer(required=False).review(
+            {}, {}, {})["ok"])
+        self.assertFalse(Reviewer(required=True).review(
+            {}, {}, {})["ok"])
+        out = Reviewer(required=True).review(
+            {"title": "x"}, {}, {"evidence": ["a"]}, use_model=False)
+        self.assertTrue(out["ok"])
+
+    def test_verifier_requires_output_file(self):
+        from dgtf_super_agent.src.autonomy.verifier import Verifier
+        with tempfile.TemporaryDirectory() as td:
+            v = Verifier(td)
+            goal = {"title": "写报告",
+                    "objective": "写入 docs/reports/auto_test.md"}
+            bad = v.verify(goal, {"ok": True, "answer": "done"})
+            self.assertFalse(bad["ok"])
+            out = Path(td) / "docs" / "reports"
+            out.mkdir(parents=True)
+            (out / "auto_test.md").write_text("已写入 docs/reports/auto_test.md",
+                                              encoding="utf-8")
+            good = v.verify(goal, {"ok": True, "answer": "done"})
+            self.assertTrue(good["ok"], good)
+            (out / "auto_test.md").write_text("无法判定，未写入", encoding="utf-8")
+            refused = v.verify(goal, {"ok": True, "answer": "done"})
+            self.assertFalse(refused["ok"])
+
+
+if __name__ == "__main__":
+    unittest.main()

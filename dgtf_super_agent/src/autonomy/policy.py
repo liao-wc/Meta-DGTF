@@ -1,0 +1,108 @@
+# -*- coding: utf-8 -*-
+"""Goal/action policy for the autonomy loop.
+
+The policy is deliberately explicit about its sources: persistent goals,
+sensor anomalies, backlog, and episodic memory. It never hides a goal it
+invented.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+
+class Policy:
+    def __init__(self, root=".", max_proposals: int = 3):
+        self.root = Path(root).resolve()
+        self.max_proposals = max(1, int(max_proposals or 3))
+        self.backlog_path = self.root / "dgtf_memory" / "autonomy" / "backlog.json"
+
+    def backlog(self) -> list:
+        try:
+            data = json.loads(self.backlog_path.read_text(encoding="utf-8"))
+            rows = data.get("goals") if isinstance(data, dict) else data
+            return [dict(x) for x in (rows or []) if isinstance(x, dict)]
+        except Exception:
+            return []
+
+    def _pending_titles(self, store) -> set:
+        return {str(g.get("title")) for g in store.goals()
+                if str(g.get("status")) in ("pending", "active")}
+
+    def propose(self, store, sensors: dict, memory=None) -> list:
+        existing = self._pending_titles(store)
+        out = []
+        ideas = []
+        kinds = {str(a.get("kind")) for a in (sensors.get("anomalies") or [])}
+        if "acceptance_failed" in kinds:
+            ideas.append(("修复最终验收失败",
+                          "读取 docs/acceptance_latest.json，定位失败项，"
+                          "修复并重新运行 final_acceptance.py --skip-service。", 1))
+        if "app_selftest_failed" in kinds:
+            ideas.append(("修复 App 自测失败",
+                          "读取 docs/app_selftest_latest.json，定位失败项并修复，"
+                          "重新运行 scripts/app_selftest_gate.py。", 1))
+        if "fast_gate_failed" in kinds:
+            ideas.append(("修复 fast_gate 失败",
+                          "读取 docs/fast_gate_latest.json，修复失败门禁。", 1))
+        if "dependencies_missing" in kinds:
+            ideas.append(("修复本地能力依赖",
+                          "运行 scripts/install_capabilities.py 并确认 "
+                          "capabilities/manifest.json all_ok=true。", 2))
+        if "app_down" in kinds:
+            ideas.append(("恢复 App 服务",
+                          "检查 8765 端口/日志，恢复 App 服务并验证 /api/health。", 2))
+        for item in self.backlog():
+            ideas.append((str(item.get("title") or ""),
+                          str(item.get("objective") or item.get("title") or ""),
+                          int(item.get("priority") or 5)))
+        for title, obj, pri in ideas:
+            if not title or title in existing:
+                continue
+            if len(out) >= self.max_proposals:
+                break
+            g = store.add(title, obj, priority=pri, source="sensor")
+            out.append(g)
+            existing.add(title)
+        return out
+
+    def next_goal(self, store, sensors: dict, memory=None) -> dict:
+        g = store.next_ready()
+        if g:
+            return g
+        proposed = self.propose(store, sensors, memory)
+        return proposed[0] if proposed else {}
+
+    def build_task(self, goal: dict, sensors: dict, memory=None) -> dict:
+        criteria = goal.get("success_criteria") or []
+        lessons = []
+        if memory is not None:
+            try:
+                lessons = memory.lessons(8)
+            except Exception:
+                lessons = []
+        anomaly_txt = json.dumps(sensors.get("anomalies") or [],
+                                 ensure_ascii=False)[:2000]
+        parts = [
+            "你正在自主目标循环中工作，不是回答问题。",
+            "目标：" + str(goal.get("title") or ""),
+            "目标说明：" + str(goal.get("objective") or ""),
+            "成功标准：" + ("；".join(str(x) for x in criteria) or "实际完成并有证据"),
+            "环境异常：" + anomaly_txt,
+            "历史经验：" + ("；".join(lessons) or "无"),
+            "要求：先检查现状，再实际执行修改/命令/测试；必须给出可核验证据；"
+            "无法完成时说明具体阻塞，不要谎报完成。",
+        ]
+        return {"type": "sa", "goal_id": goal.get("id"),
+                "task": "\n\n".join(parts),
+                "capability_class": "tools",
+                "tests": "autonomy" if criteria else "",
+                "timeout_s": 900}
+
+    def status(self, store, sensors: dict) -> dict:
+        return {"pending": len([g for g in store.goals()
+                                if g.get("status") == "pending"]),
+                "active": len([g for g in store.goals()
+                               if g.get("status") == "active"]),
+                "anomalies": len(sensors.get("anomalies") or []),
+                "backlog": len(self.backlog())}

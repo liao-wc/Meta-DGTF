@@ -1,0 +1,206 @@
+# -*- coding: utf-8 -*-
+"""Persistent autonomy goal store.
+
+A goal is durable state, not a prompt: it survives restarts and is the unit
+the autonomy loop claims, attempts, verifies and completes.
+"""
+from __future__ import annotations
+
+import json
+import os
+import threading
+import time
+import uuid
+from pathlib import Path
+
+STATUSES = ("pending", "active", "done", "blocked", "failed")
+
+
+def _now() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%S")
+
+
+def _atomic_write(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp-" + uuid.uuid4().hex[:8])
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1),
+                   encoding="utf-8")
+    last = None
+    for _ in range(8):
+        try:
+            os.replace(str(tmp), str(path))
+            return
+        except PermissionError as exc:  # Windows host lock
+            last = exc
+            time.sleep(0.05)
+    try:
+        tmp.unlink(missing_ok=True)
+    except Exception:
+        pass
+    if last:
+        raise last
+
+
+class GoalStore:
+    def __init__(self, root=".", path: str = ""):
+        self.root = Path(root).resolve()
+        self.path = Path(path) if path else (
+            self.root / "dgtf_memory" / "autonomy" / "goals.json")
+        self._lock = threading.RLock()
+        if not self.path.is_file():
+            self._save({"schema": "meta_dgtf.autonomy.goals.v1",
+                        "updated_at": _now(), "goals": []})
+        self._data = self._load()
+
+    def _load(self) -> dict:
+        try:
+            obj = json.loads(self.path.read_text(encoding="utf-8"))
+        except Exception:
+            obj = {"schema": "meta_dgtf.autonomy.goals.v1", "goals": []}
+        obj.setdefault("goals", [])
+        return obj
+
+    def _save(self, data: dict = None) -> None:
+        data = data if data is not None else self._data
+        data["updated_at"] = _now()
+        _atomic_write(self.path, data)
+        self._data = data
+
+    def reload(self) -> None:
+        with self._lock:
+            self._data = self._load()
+
+    def goals(self) -> list:
+        with self._lock:
+            return [dict(x) for x in self._data.get("goals", [])]
+
+    def get(self, goal_id: str) -> dict:
+        with self._lock:
+            for g in self._data.get("goals", []):
+                if str(g.get("id")) == str(goal_id):
+                    return dict(g)
+        return {}
+
+    def add(self, title: str, objective: str = "", priority: int = 5,
+            success_criteria=None, source: str = "user", parent: str = "",
+            dedupe: bool = True, max_attempts: int = 3) -> dict:
+        title = str(title or "").strip()
+        objective = str(objective or title).strip()
+        if not title:
+            raise ValueError("goal title required")
+        with self._lock:
+            if dedupe:
+                for g in self._data.get("goals", []):
+                    if (str(g.get("title")) == title
+                            and str(g.get("status")) in ("pending", "active")):
+                        return dict(g)
+            g = {"id": "g-" + uuid.uuid4().hex[:12],
+                 "title": title, "objective": objective,
+                 "priority": int(priority), "status": "pending",
+                 "source": str(source or "user"), "parent": str(parent or ""),
+                 "success_criteria": list(success_criteria or []),
+                 "attempts": 0, "max_attempts": max(1, int(max_attempts)),
+                 "created_at": _now(), "updated_at": _now(),
+                 "started_at": "", "finished_at": "", "evidence": [],
+                 "last_error": "", "result": {}}
+            self._data.setdefault("goals", []).append(g)
+            self._save()
+            return dict(g)
+
+    def next_ready(self) -> dict:
+        with self._lock:
+            rows = [g for g in self._data.get("goals", [])
+                    if str(g.get("status")) == "pending"]
+            rows.sort(key=lambda g: (int(g.get("priority") or 5),
+                                     str(g.get("created_at") or "")))
+            return dict(rows[0]) if rows else {}
+
+    def start(self, goal_id: str) -> dict:
+        with self._lock:
+            for g in self._data.get("goals", []):
+                if str(g.get("id")) == str(goal_id):
+                    g["status"] = "active"
+                    g["attempts"] = int(g.get("attempts") or 0) + 1
+                    g["started_at"] = _now()
+                    g["updated_at"] = _now()
+                    self._save()
+                    return dict(g)
+        return {}
+
+    def finish(self, goal_id: str, status: str, result: dict = None,
+               evidence=None, error: str = "") -> dict:
+        status = str(status or "failed")
+        if status not in STATUSES:
+            status = "failed"
+        with self._lock:
+            for g in self._data.get("goals", []):
+                if str(g.get("id")) == str(goal_id):
+                    g["status"] = status
+                    g["updated_at"] = _now()
+                    g["finished_at"] = _now()
+                    g["result"] = dict(result or {})
+                    g["last_error"] = str(error or "")[:1200]
+                    if evidence:
+                        g.setdefault("evidence", []).extend(
+                            [str(x)[:1000] for x in (evidence or [])][:20])
+                    self._save()
+                    return dict(g)
+        return {}
+
+    def retry_or_fail(self, goal_id: str, error: str,
+                      result: dict = None) -> dict:
+        g = self.get(goal_id)
+        if not g:
+            return {}
+        attempts = int(g.get("attempts") or 0)
+        max_attempts = int(g.get("max_attempts") or 1)
+        if attempts < max_attempts:
+            with self._lock:
+                for x in self._data.get("goals", []):
+                    if str(x.get("id")) == str(goal_id):
+                        x["status"] = "pending"
+                        x["last_error"] = str(error or "")[:1200]
+                        x["result"] = dict(result or {})
+                        x["updated_at"] = _now()
+                        self._save()
+                        return dict(x)
+        return self.finish(goal_id, "failed", result=result, error=error)
+
+    def stats(self) -> dict:
+        with self._lock:
+            rows = self._data.get("goals", [])
+            out = {s: 0 for s in STATUSES}
+            for g in rows:
+                s = str(g.get("status") or "pending")
+                out[s] = out.get(s, 0) + 1
+            out["total"] = len(rows)
+            out["path"] = str(self.path)
+            out["updated_at"] = self._data.get("updated_at")
+            return out
+
+
+def seed_phases(store: GoalStore) -> list:
+    """Seed the four autonomy phases once per store."""
+    phases = [
+        ("P0 自主闭环：目标持久化+心跳+感知+验证回滚",
+         "实现并验证 autonomy loop 的 P0：持久目标、心跳 daemon、环境感知、"
+         "测试验证、checkpoint/rollback、App 状态端点、kill switch。", 1,
+         ["autonomy P0 单测通过", "daemon run_once 可记录目标完成/失败",
+          "App /api/autonomy/status 可用"]),
+        ("P1 异常驱动自动修复",
+         "接入 sensors 异常发现（测试失败/未提交变更/依赖缺失/App 不健康），"
+         "自动生成修复目标并执行验证。", 2,
+         ["异常→目标生成测试通过", "修复目标可完成/失败可记录"]),
+        ("P2 自我修改 worktree",
+         "自主修改自身代码时使用独立 git worktree，测试/验收通过才合并，"
+         "失败自动丢弃。", 3, ["worktree 创建/丢弃测试通过", "验证门禁生效"]),
+        ("P3 开放目标/预算/独立评审",
+         "SA 从 backlog/指标自己提出目标，带预算、超时、风险分级和独立评审；"
+         "无人工提示可连续运行并安全停止。", 4,
+         ["proposal 生成/去重测试通过", "预算与评审门禁通过"]),
+    ]
+    out = []
+    for title, obj, pri, criteria in phases:
+        out.append(store.add(title, obj, priority=pri,
+                             success_criteria=criteria, source="seed"))
+    return out

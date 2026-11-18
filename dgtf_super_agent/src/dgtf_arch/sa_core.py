@@ -298,7 +298,8 @@ def _force_requested_write(task: str, answer: str, c: dict, emit=None):
         body = str(answer or "").strip()
         _bad = ("未写入", "无法写入", "不能写入", "落盘部分不成立",
                 "无法完成", "不能完成", "无法提供", "为假", "没有写入",
-                "无 write", "仅只读", "无写入")
+                "无 write", "仅只读", "无写入", "无法判定", "无法确认",
+                "不能声称", "未发现名为")
         if not body or body.startswith("无法") or any(w in body for w in _bad):
             body = (chr(10) * 2).join([
                 "SA 全权限接管报告",

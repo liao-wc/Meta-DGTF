@@ -18647,6 +18647,12 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         p, q = u.path, parse_qs(u.query)
 
+        if p.startswith("/api/autonomy/"):
+            try:
+                from dgtf_app.autonomy_api import handle as _autonomy_handle
+                return self._json(_autonomy_handle(p, q, "GET"))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p in ("/", "/index.html"):
             return self._serve_static("index.html")
         if p == "/api/csrf":
@@ -19351,6 +19357,15 @@ class Handler(BaseHTTPRequestHandler):
                                    "items": [],
                                    "stats": FeedbackStore(_root).stats(),
                                    "note": "autonomy decisions moved to 11-layer arch"})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/autonomy" or p.startswith("/api/autonomy/"):
+            if not self._guard(mutate=True):
+                return
+            try:
+                from dgtf_app.autonomy_api import handle as _autonomy_handle
+                return self._json(_autonomy_handle(
+                    p, {}, "POST", self._read_json() or {}))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/mission":
@@ -21605,6 +21620,15 @@ class Handler(BaseHTTPRequestHandler):
         self._post_body = b""
         u = urlparse(self.path)
         p = u.path
+        if p == "/api/autonomy" or p.startswith("/api/autonomy/"):
+            if not self._guard(mutate=True):
+                return
+            try:
+                from dgtf_app.autonomy_api import handle as _autonomy_handle
+                return self._json(_autonomy_handle(
+                    p, {}, "POST", self._read_json() or {}))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/mission":
             # 自主循环写操作：start / pause / resume / stop（GET 侧只读状态）。
             if not self._guard(mutate=True):

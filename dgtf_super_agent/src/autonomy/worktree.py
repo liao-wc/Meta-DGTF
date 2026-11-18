@@ -1,0 +1,82 @@
+# -*- coding: utf-8 -*-
+"""Isolated git worktrees for autonomous self-modification (P2)."""
+from __future__ import annotations
+
+import shutil
+import subprocess
+import time
+import uuid
+from pathlib import Path
+
+
+def _run(root, args, timeout=120):
+    try:
+        r = subprocess.run(["git"] + list(args), cwd=str(root),
+                           capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=timeout)
+        return {"ok": r.returncode == 0, "code": r.returncode,
+                "output": ((r.stdout or "") + "\n" + (r.stderr or ""))[-4000:]}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "code": -1,
+                "output": "%s: %s" % (type(exc).__name__, exc)}
+
+
+class WorktreeManager:
+    def __init__(self, root=".", base_dir: str = ""):
+        self.root = Path(root).resolve()
+        self.base = Path(base_dir) if base_dir else (
+            self.root / ".autonomy_worktrees")
+        self.base.mkdir(parents=True, exist_ok=True)
+
+    def create(self, label: str = "") -> dict:
+        wid = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:6]
+        branch = "autonomy/" + wid
+        path = self.base / wid
+        r = _run(self.root, ["worktree", "add", "-b", branch, str(path),
+                             "HEAD"])
+        if not r.get("ok"):
+            return {"ok": False, "error": r.get("output") or "worktree_add_failed"}
+        return {"ok": True, "id": wid, "path": str(path),
+                "branch": branch, "label": str(label or "")[:200],
+                "base_head": self.head()}
+
+    def head(self) -> str:
+        r = _run(self.root, ["rev-parse", "HEAD"], 20)
+        return r.get("output", "").strip() if r.get("ok") else ""
+
+    def status(self, worktree: dict) -> dict:
+        path = (worktree or {}).get("path") or ""
+        if not path or not Path(path).is_dir():
+            return {"ok": False, "error": "worktree_missing"}
+        r = _run(path, ["status", "--porcelain"], 20)
+        return {"ok": True, "dirty": r.get("output", ""),
+                "path": path}
+
+    def discard(self, worktree: dict) -> dict:
+        path = (worktree or {}).get("path") or ""
+        branch = (worktree or {}).get("branch") or ""
+        out = {}
+        if path and Path(path).is_dir():
+            out["remove"] = _run(self.root, ["worktree", "remove", "--force",
+                                             path])
+        if branch:
+            out["branch"] = _run(self.root, ["branch", "-D", branch], 30)
+        try:
+            if path and Path(path).is_dir():
+                shutil.rmtree(path, ignore_errors=True)
+        except Exception:
+            pass
+        return {"ok": True, "discarded": True, "details": out}
+
+    def list(self) -> dict:
+        r = _run(self.root, ["worktree", "list", "--porcelain"], 20)
+        return {"ok": bool(r.get("ok")), "output": r.get("output", "")}
+
+    def merge(self, worktree: dict, message: str = "") -> dict:
+        """Only call after tests/review; merges branch into current branch."""
+        branch = (worktree or {}).get("branch") or ""
+        if not branch:
+            return {"ok": False, "error": "branch_required"}
+        r = _run(self.root, ["merge", "--no-ff", branch, "-m",
+                             message or ("autonomy merge " + branch)], 120)
+        return {"ok": bool(r.get("ok")), "output": r.get("output", "")}

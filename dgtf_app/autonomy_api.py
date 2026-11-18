@@ -1,0 +1,150 @@
+# -*- coding: utf-8 -*-
+"""HTTP control plane for the autonomous loop (used by dgtf_app/server.py)."""
+from __future__ import annotations
+
+import json
+import threading
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+_LOCK = threading.Lock()
+_THREAD = None
+_RUNNING = False
+
+
+def _store():
+    from dgtf_super_agent.src.autonomy.goal_store import GoalStore
+    return GoalStore(ROOT)
+
+
+def _loop(**kw):
+    from dgtf_super_agent.src.autonomy.loop import AutonomyLoop
+    return AutonomyLoop(ROOT, **kw)
+
+
+def status() -> dict:
+    from dgtf_super_agent.src.autonomy.memory import MemoryStore
+    from dgtf_super_agent.src.autonomy.sensors import collect as sensors
+    loop = _loop()
+    st = loop.status()
+    snap = loop.store.stats()
+    try:
+        sen = sensors(ROOT, check_app=False)
+    except Exception as exc:  # noqa: BLE001
+        sen = {"error": str(exc)[:300], "anomalies": []}
+    return {"ok": True, "state": st.get("state") or "new",
+            "running": bool(_RUNNING), "goals": snap,
+            "memory": MemoryStore(ROOT).stats(),
+            "sensors": {"anomalies": sen.get("anomalies") or [],
+                        "git": sen.get("git") or {},
+                        "app": sen.get("app") or {}},
+            "last": st, "ts": time.strftime("%Y-%m-%dT%H:%M:%S")}
+
+
+def goals() -> dict:
+    st = _store()
+    return {"ok": True, "stats": st.stats(), "goals": st.goals()}
+
+
+def sensors() -> dict:
+    from dgtf_super_agent.src.autonomy.sensors import collect
+    return {"ok": True, "sensors": collect(ROOT, check_app=False)}
+
+
+def _run_loop(steps: int = 100000, interval: float = 30.0,
+              tests: str = "", review: bool = False,
+              self_modify: bool = False) -> None:
+    global _RUNNING
+    try:
+        loop = _loop(interval=interval, tests=tests,
+                     review_required=review,
+                     allow_self_modify=self_modify)
+        loop.run(steps=max(1, int(steps)))
+    except Exception:
+        pass
+    finally:
+        with _LOCK:
+            _RUNNING = False
+
+
+def post(action: str, data: dict = None) -> dict:
+    global _THREAD, _RUNNING
+    d = dict(data or {})
+    a = str(action or "").strip().lower()
+    auto = ROOT / "dgtf_memory" / "autonomy"
+    auto.mkdir(parents=True, exist_ok=True)
+    if a in ("stop", "pause"):
+        (auto / ("STOP" if a == "stop" else "PAUSE")).write_text(a, encoding="utf-8")
+        if a == "stop":
+            with _LOCK:
+                _RUNNING = False
+        return {"ok": True, "action": a, "state": a}
+    if a == "resume":
+        for name in ("STOP", "PAUSE"):
+            try:
+                (auto / name).unlink()
+            except Exception:
+                pass
+        return {"ok": True, "action": a, "state": "resumed"}
+    if a == "add_goal":
+        title = str(d.get("title") or "").strip()
+        if not title:
+            return {"ok": False, "error": "title_required"}
+        g = _store().add(title, str(d.get("objective") or title),
+                         priority=int(d.get("priority") or 5),
+                         success_criteria=list(d.get("success_criteria") or []),
+                         source="app")
+        return {"ok": True, "goal": g}
+    if a == "seed":
+        from dgtf_super_agent.src.autonomy.goal_store import seed_phases
+        rows = seed_phases(_store())
+        return {"ok": True, "seeded": [x["title"] for x in rows]}
+    if a == "run_once":
+        with _LOCK:
+            _THREAD = threading.Thread(
+                target=_run_once_bg,
+                kwargs={"tests": str(d.get("tests") or ""),
+                        "review": bool(d.get("review")),
+                        "self_modify": bool(d.get("self_modify"))},
+                daemon=True)
+            _THREAD.start()
+        return {"ok": True, "action": a, "started": True}
+    if a == "start":
+        with _LOCK:
+            if _RUNNING:
+                return {"ok": True, "action": a, "already_running": True}
+            _RUNNING = True
+            _THREAD = threading.Thread(
+                target=_run_loop,
+                kwargs={"steps": int(d.get("steps") or 100000),
+                        "interval": float(d.get("interval") or 30.0),
+                        "tests": str(d.get("tests") or ""),
+                        "review": bool(d.get("review")),
+                        "self_modify": bool(d.get("self_modify"))},
+                daemon=True)
+            _THREAD.start()
+        return {"ok": True, "action": a, "started": True}
+    return {"ok": False, "error": "unknown_action:" + a}
+
+
+def _run_once_bg(tests: str = "", review: bool = False,
+                 self_modify: bool = False) -> None:
+    from dgtf_super_agent.src.autonomy.loop import AutonomyLoop
+    try:
+        AutonomyLoop(ROOT, tests=tests, review_required=review,
+                     allow_self_modify=self_modify).tick()
+    except Exception:
+        pass
+
+
+def handle(p: str, q: dict, method: str = "GET", data: dict = None) -> dict:
+    if p == "/api/autonomy/status":
+        return status()
+    if p == "/api/autonomy/goals":
+        return goals()
+    if p == "/api/autonomy/sensors":
+        return sensors()
+    if method == "POST":
+        return post(str(data.get("action") or ""), data)
+    return {"ok": False, "error": "unknown_endpoint"}

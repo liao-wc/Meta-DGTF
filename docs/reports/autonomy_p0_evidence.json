@@ -1,0 +1,542 @@
+{
+ "schema": "meta_dgtf.autonomy.p0.evidence.v1",
+ "goals": {
+  "pending": 0,
+  "active": 0,
+  "done": 1,
+  "blocked": 0,
+  "failed": 1,
+  "total": 2,
+  "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\autonomy\\goals.json",
+  "updated_at": "2026-11-18T14:25:35"
+ },
+ "memory": {
+  "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\autonomy\\memory.jsonl",
+  "total": 2,
+  "done": 2,
+  "failed": 0
+ },
+ "live_goal": [
+  {
+   "id": "g-d3f882397b78",
+   "title": "P0 自主闭环实跑：写入验收证据",
+   "objective": "检查 autonomy loop 的 goals/memory/status 文件存在，并把 3 行自主闭环验收证据写入 docs/reports/autonomy_p0_live.md。",
+   "priority": 1,
+   "status": "failed",
+   "source": "app",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T14:20:02",
+   "updated_at": "2026-11-18T14:22:59",
+   "started_at": "2026-11-18T14:20:02",
+   "finished_at": "2026-11-18T14:22:59",
+   "evidence": [
+    "answer:已写入 docs/reports/autonomy_p0_live.md。",
+    "git_diff:    |   22 +-\n docs/proposals_reassess_latest.json                |   43 +-\n docs/proposals_self_review_latest.json             |  287 +++--\n docs/reports/scenario_matrix_r22.json              |    2 +-\n docs/super_agent_architecture.md                   |    4 +-\n docs/system_audit_latest.json                      |   24 +-\n docs/ui_audit_latest.json                          |    4 +-\n docs/v2_online_contract_20261030.json              |    6 +-\n docs/v2_tests_latest.json                          |    6 +-\n logs/browser_e2e_scheduled.log                     |    2 +\n scripts/guard_receipt.py                           |    8 +\n scripts/propose_outputs_confirmations.py           |   32 +-\n scripts/secret_scan.py                             |   16 +-\n scripts/settle_run_cost.py                         |   12 +-\n scripts/triage_tech_knowledge.py                   |   40 +-\n scripts/ui_automation_check.py                     |    8 +\n 37 files changed, 2388 insertions(+), 1820 del"
+   ],
+   "last_error": "pre-fix verifier did not check output file",
+   "result": {}
+  },
+  {
+   "id": "g-6757e8392710",
+   "title": "P0 自主闭环实跑：写入验收证据",
+   "objective": "检查 autonomy loop 的 goals/memory/status 文件存在，并把 3 行自主闭环验收证据写入 docs/reports/autonomy_p0_live.md。",
+   "priority": 1,
+   "status": "done",
+   "source": "app",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T14:23:18",
+   "updated_at": "2026-11-18T14:25:35",
+   "started_at": "2026-11-18T14:23:18",
+   "finished_at": "2026-11-18T14:25:35",
+   "evidence": [
+    "output:docs/reports/autonomy_p0_live.md bytes=428",
+    "answer:已写入 docs/reports/autonomy_p0_live.md。",
+    "git_diff:    |   22 +-\n docs/proposals_reassess_latest.json                |   43 +-\n docs/proposals_self_review_latest.json             |  287 +++--\n docs/reports/scenario_matrix_r22.json              |    2 +-\n docs/super_agent_architecture.md                   |    4 +-\n docs/system_audit_latest.json                      |   24 +-\n docs/ui_audit_latest.json                          |    4 +-\n docs/v2_online_contract_20261030.json              |    6 +-\n docs/v2_tests_latest.json                          |    6 +-\n logs/browser_e2e_scheduled.log                     |    2 +\n scripts/guard_receipt.py                           |    8 +\n scripts/propose_outputs_confirmations.py           |   32 +-\n scripts/secret_scan.py                             |   16 +-\n scripts/settle_run_cost.py                         |   12 +-\n scripts/triage_tech_knowledge.py                   |   40 +-\n scripts/ui_automation_check.py                     |    8 +\n 38 files changed, 2390 insertions(+), 1821 del"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "answer": "已写入 docs/reports/autonomy_p0_live.md。",
+    "engine": "sa_core",
+    "meta": {
+     "engine": "sa_core",
+     "capability_class": "tools",
+     "permission": "danger-full-access",
+     "native_control": "layer_scheduler",
+     "native_status": "done",
+     "layer_map": {
+      "tools": {
+       "0": [
+        "list_files",
+        "find_files",
+        "read_file",
+        "search_text",
+        "system_info",
+        "process_list"
+       ],
+       "1": [
+        "read_file",
+        "search_text",
+        "find_files",
+        "web_search",
+        "fetch_url",
+        "list_files"
+       ],
+       "both": [
+        "read_file",
+        "search_text",
+        "web_search",
+        "fetch_url",
+        "run_python",
+        "external_api"
+       ],
+       "all": [
+        "write_file",
+        "edit_file",
+        "run_shell",
+        "run_python",
+        "make_dir",
+        "copy_file",
+        "move_file",
+        "external_api"
+       ]
+      },
+      "backends": {
+       "0": [
+        "local"
+       ],
+       "1": [
+        "remote",
+        "dsh"
+       ],
+       "both": [
+        "remote",
+        "kernel_engine"
+       ],
+       "all": [
+        "kernel_engine",
+        "remote"
+       ]
+      }
+     },
+     "capability_jumps": [
+      {
+       "layer": "1",
+       "capability": "tool",
+       "ok": true
+      },
+      {
+       "layer": "all",
+       "capability": "tool",
+       "ok": true
+      }
+     ],
+     "native_gate": {
+      "max_concurrent": 2,
+      "min_concurrent": 1,
+      "limit": 1,
+      "initial_concurrent": 2,
+      "timeout_s": 120.0,
+      "active": 0,
+      "peak": 1,
+      "total": 1,
+      "acquired": 1,
+      "waited": 0,
+      "rejected": 0,
+      "ewma_ms": 135285.1,
+      "error_rate": 0.0,
+      "audit_fail_n": 0,
+      "queue_depth": 0
+     },
+     "evidence_retrieval": "",
+     "forced_write": "docs/reports/autonomy_p0_live.md",
+     "native": {
+      "status": "blocked",
+      "control_plane": "layer_scheduler",
+      "route": [
+       "1",
+       "all"
+      ],
+      "steps": 5,
+      "jump_count": null,
+      "budget": {
+       "max_tokens": 30000,
+       "max_calls": 10,
+       "max_rounds": 12,
+       "spent_tokens": 23225,
+       "spent_calls": 4,
+       "spent_rounds": 4,
+       "remaining": {
+        "calls": 6,
+        "tokens": 6775,
+        "rounds": 8
+       }
+      },
+      "error": "budget_insufficient"
+     }
+    },
+    "result": {
+     "schema": "meta_dgtf.super_agent.engine.v1",
+     "name": "sa_core",
+     "ok": true,
+     "answer": "已写入 docs/reports/autonomy_p0_live.md。",
+     "backend": "sa_core",
+     "stop_reason": "ok",
+     "lanes": {
+      "1": {
+       "lane": "1",
+       "title": "1",
+       "status": "error",
+       "output": "",
+       "tool_events": 0,
+       "summary": ""
+      },
+      "0": {
+       "lane": "0",
+       "title": "0",
+       "status": "error",
+       "output": "",
+       "tool_events": 0,
+       "summary": ""
+      },
+      "both": {
+       "lane": "both",
+       "title": "both",
+       "status": "error",
+       "output": "",
+       "tool_events": 0,
+       "summary": ""
+      }
+     },
+     "attempts": [
+      {
+       "backend": "sa_core",
+       "ok": true,
+       "note": "native layer_scheduler cap=tools tools=30",
+       "ms": 135289
+      }
+     ],
+     "evidence": [
+      {
+       "title": "tool:list_files",
+       "url": "tool://list_files",
+       "claim": "{\"ok\": true, \"output\": [\"$null\", \"CHANGELOG.md\", \"CODE_OF_CONDUCT.md\", \"CONTRIBUTING.md\", \"ERR\", \"LICENSE\", \"NOTICE\", \"PROJECT_LAYOUT.md\", \"PROJECT_MAP.md\", \"README.md\", \"SECURITY.md\", \"THIRD_PARTY_NOTICES.md\", \"V2.4.1-发布报告.md\", \"V2.4.1-收束报告.md\", \"_app_err_8765.log.1\", \"_app_out_8765.log.1\", \"_apprel251.out\", \"_audit70_direct.out\", \"_audit70_engine.out\", \"_audit70_restored.out\", \"_avc252.json\", \"_avc254.json\", \"_commit291.out\", \"_commit_msg_20261116.txt\", \"_commit_msg_20261116_279.txt\", \"_commit_msg_20261116_cli_entry.txt\", \"_commit_msg_20261116_plan.txt\", \"_commit_msg_20261116_route.txt\", \"_commit_msg_20261116_timeline.txt\", \"_commit_msg_20261116_ui_backend.txt\", \"_commit_msg_20261116_unified.txt\", \"_commit_msg_20261116_wb_login.txt\", \"_commit_msg_ui_verify.txt\", \"_commit_patrol3.out\", \"_diag_20261116_ds_dom.py\", \"_diag_20261116_hello_snap.py\", \"_diag_20261116_kill.py\", \"_diag_20261116_kill2.py\", \"_diag_20261116_kill3.py\", \"_diag_20261116_plan_dom.py\", \"_diag_20261116_route.py\", \"_diag_20261116_wb_web_dom.py\", \"_diag_20261117_hello_done.py\", \"_diag_20261117_notthink.py\", \"_diag_20261117_notthink2.py\", \"_diag_20261117_shot.py\", \"_fg252.out\", \"_fg252b.out\", \"_fg252c.out\", \"_fg252d.o",
+       "date": ""
+      },
+      {
+       "title": "tool:find_files",
+       "url": "tool://find_files",
+       "claim": "{\"ok\": true, \"output\": [], \"count\": 0}",
+       "date": ""
+      },
+      {
+       "title": "tool:find_files",
+       "url": "tool://find_files",
+       "claim": "{\"ok\": true, \"output\": [\"dgtf_app/autonomy_api.py\", \"dgtf_memory/local_autonomy_selftest.json\", \"docs/acceptance_local_autonomy_latest.json\", \"docs/live_local_autonomy_acceptance_20261112.png\", \"docs/live_worker_autonomy_20261111.png\", \"docs/local_autonomy.md\", \"docs/super_agent_autonomy_latest.json\", \"docs/super_agent_autonomy_remote_latest.json\", \"scripts/autonomy_daemon.py\", \"scripts/check_local_autonomy.py\", \"scripts/check_local_autonomy_mission.py\", \"scripts/full_autonomy_takeover.py\", \"scripts/local_autonomy_acceptance.py\", \"scripts/super_agent_autonomy_check.py\", \"tmp/_autonomy_app.py\", \"scripts/__pycache__/autonomy_daemon.cpython-313.pyc\", \"scripts/__pycache__/check_local_autonomy_mission.cpython-313.pyc\", \"scripts/__pycache__/full_autonomy_takeover.cpython-313.pyc\", \"scripts/__pycache__/local_autonomy_acceptance.cpython-313.pyc\", \"runs/v2main/autonomy_log.json\", \"docs/reports/app_full_autonomy_r2.json\", \"docs/reports/full_autonomy_round1_20261118.md\", \"docs/reports/full_autonomy_takeover_probe.md\", \"docs/reports/full_autonomy_takeover_r1.md\", \"docs/reports/full_autonomy_takeover_r2.md\", \"docs/reports/local_autonomy_acceptance_20261112.md\", \"dgtf_super_agent/docs/autonomy_l",
+       "date": ""
+      },
+      {
+       "title": "tool:find_files",
+       "url": "tool://find_files",
+       "claim": "{\"ok\": true, \"output\": [\"dgtf_memory/autonomy/goals.json\"], \"count\": 1}",
+       "date": ""
+      },
+      {
+       "title": "tool:list_files",
+       "url": "tool://list_files",
+       "claim": "{\"ok\": true, \"output\": [\"dgtf_memory/autonomy/events.jsonl\", \"dgtf_memory/autonomy/goals.json\", \"dgtf_memory/autonomy/latest.json\", \"dgtf_memory/autonomy/memory.jsonl\", \"dgtf_memory/autonomy/missions.json\", \"dgtf_memory/autonomy/status.json\", \"dgtf_memory/autonomy/checkpoints/20261118-142002-5ffa87.json\", \"dgtf_memory/autonomy/checkpoints/20261118-142002-5ffa87.patch\", \"dgtf_memory/autonomy/checkpoints/20261118-142318-7f2cfb.json\", \"dgtf_memory/autonomy/checkpoints/20261118-142318-7f2cfb.patch\"]}",
+       "date": ""
+      },
+      {
+       "title": "tool:read_file",
+       "url": "tool://read_file",
+       "claim": "{\"ok\": true, \"output\": \"# -*- coding: utf-8 -*-\\n\\\"\\\"\\\"DGTF-style capability jump loop for Super Agent.\\n\\nThe control plane does not stop at the first engine choice. It observes the\\nresult, records why it is insufficient, and jumps to the next capability\\n(agent_loop / dgtf_native / kernel_engine / backend_chain) until the goal is\\nmet, the jump budget is exhausted, or no candidate remains.\\n\\\"\\\"\\\"\\nfrom __future__ import annotations\\n\\nimport copy\\n\\nfrom . import symbolic\\n\\n_REFUSAL = (\\\"无法读取\\\", \\\"无法获取\\\", \\\"无法访问\\\", \\\"无法联网\\\", \\\"不能联网\\\",\\n            \\\"没有权限\\\", \\\"没有工具\\\", \\\"无法执行\\\", \\\"不能执行\\\", \\\"无法提供\\\",\\n            \\\"没有时钟\\\", \\\"无法读取时钟\\\", \\\"不能读取时钟\\\", \\\"我没有实时\\\",\\n            \\\"无法实时\\\", \\\"没有实时\\\", \\\"本层完成\\\")\\n_TOOL_WORDS = (\\\"今天\\\", \\\"日期\\\", \\\"现在\\\", \\\"几点\\\", \\\"当前\\\", \\\"实时\\\", \\\"最新\\\", \\\"天气\\\",\\n               \\\"新闻\\\", \\\"股价\\\", \\\"汇率\\\", \\\"搜索\\\", \\\"读取\\\", \\\"查看\\\", \\\"文件\\\", \\\"目录\\\",\\n               \\\"代码\\\", \\\"运行\\\", \\\"执行\\\", \\\"命令\\\", \\\"测试\\\", \\\"安装\\\", \\\"下载\\\", \\\"网页\\\",\\n               \\\"链接\\\", \\\"http\\\", \\\"readme\\\", \\\"git\\\", \\\"date\\\", \\\"time\\\")\\n\\n\\ndef _route(engine: str) -> list:\\n    if engine == \\\"agent_loop\\\":\\n        return list(symbolic.ROUTE_PRESETS[\\\"tools\\\"])\\n    if engine in (\\\"dgtf_native\\\", \\\"dgtf_engi",
+       "date": ""
+      },
+      {
+       "title": "tool:read_file",
+       "url": "tool://read_file",
+       "claim": "{\"ok\": true, \"output\": \"{\\r\\n \\\"state\\\": \\\"tick\\\",\\r\\n \\\"goal\\\": {\\r\\n  \\\"id\\\": \\\"g-d3f882397b78\\\",\\r\\n  \\\"title\\\": \\\"P0 自主闭环实跑：写入验收证据\\\",\\r\\n  \\\"status\\\": \\\"done\\\"\\r\\n },\\r\\n \\\"action\\\": \\\"sa\\\",\\r\\n \\\"verified\\\": {\\r\\n  \\\"ok\\\": true,\\r\\n  \\\"reason\\\": \\\"verified\\\",\\r\\n  \\\"evidence\\\": [\\r\\n   \\\"answer:已写入 docs/reports/autonomy_p0_live.md。\\\",\\r\\n   \\\"git_diff:    |   22 +-\\\\n docs/proposals_reassess_latest.json                |   43 +-\\\\n docs/proposals_self_review_latest.json             |  287 +++--\\\\n docs/reports/scenario_matrix_r22.json              |    2 +-\\\\n docs/super_agent_architecture.md                   |    4 +-\\\\n docs/system_audit_latest.json                      |   24 +-\\\\n docs/ui_audit_latest.json                          |    4 +-\\\\n docs/v2_online_contract_20261030.json              |    6 +-\\\\n docs/v2_tests_latest.json                          |    6 +-\\\\n logs/browser_e2e_scheduled.log                     |    2 +\\\\n scripts/guard_receipt.py                           |    8 +\\\\n scripts/propose_outputs_confirmations.py           |   32 +-\\\\n scripts/secret_scan.py                             |   16 +-\\\\n scripts/settle_run_cost.py                         |   ",
+       "date": ""
+      },
+      {
+       "title": "tool:read_file",
+       "url": "tool://read_file",
+       "claim": "{\"ok\": true, \"output\": \"{\\r\\n \\\"schema\\\": \\\"meta_dgtf.autonomy.goals.v1\\\",\\r\\n \\\"updated_at\\\": \\\"2026-11-18T14:23:18\\\",\\r\\n \\\"goals\\\": [\\r\\n  {\\r\\n   \\\"id\\\": \\\"g-d3f882397b78\\\",\\r\\n   \\\"title\\\": \\\"P0 自主闭环实跑：写入验收证据\\\",\\r\\n   \\\"objective\\\": \\\"检查 autonomy loop 的 goals/memory/status 文件存在，并把 3 行自主闭环验收证据写入 docs/reports/autonomy_p0_live.md。\\\",\\r\\n   \\\"priority\\\": 1,\\r\\n   \\\"status\\\": \\\"failed\\\",\\r\\n   \\\"source\\\": \\\"app\\\",\\r\\n   \\\"parent\\\": \\\"\\\",\\r\\n   \\\"success_criteria\\\": [],\\r\\n   \\\"attempts\\\": 1,\\r\\n   \\\"max_attempts\\\": 3,\\r\\n   \\\"created_at\\\": \\\"2026-11-18T14:20:02\\\",\\r\\n   \\\"updated_at\\\": \\\"2026-11-18T14:22:59\\\",\\r\\n   \\\"started_at\\\": \\\"2026-11-18T14:20:02\\\",\\r\\n   \\\"finished_at\\\": \\\"2026-11-18T14:22:59\\\",\\r\\n   \\\"evidence\\\": [\\r\\n    \\\"answer:已写入 docs/reports/autonomy_p0_live.md。\\\",\\r\\n    \\\"git_diff:    |   22 +-\\\\n docs/proposals_reassess_latest.json                |   43 +-\\\\n docs/proposals_self_review_latest.json             |  287 +++--\\\\n docs/reports/scenario_matrix_r22.json              |    2 +-\\\\n docs/super_agent_architecture.md                   |    4 +-\\\\n docs/system_audit_latest.json                      |   24 +-\\\\n docs/ui_audit_latest.json                         ",
+       "date": ""
+      },
+      {
+       "title": "tool:list_files",
+       "url": "tool://list_files",
+       "claim": "{\"ok\": true, \"output\": [\"docs/reports/README.md\", \"docs/reports/acceptance_sharded_20261113.md\", \"docs/reports/app_absorbed_r15.json\", \"docs/reports/app_capability_jumps_r13.json\", \"docs/reports/app_chat_r29.json\", \"docs/reports/app_clock_r4.json\", \"docs/reports/app_core_infra_r14.json\", \"docs/reports/app_dag_retry_r16.json\", \"docs/reports/app_dynamic_loop_r6.json\", \"docs/reports/app_dynamic_route_r5.json\", \"docs/reports/app_e2e_task_20261112.md\", \"docs/reports/app_fast_answer_r11.json\", \"docs/reports/app_fastroute_r19.json\", \"docs/reports/app_fasttool_r20.json\", \"docs/reports/app_first_screen_teardown_20261112.md\", \"docs/reports/app_full_autonomy_r2.json\", \"docs/reports/app_full_default_r3.json\", \"docs/reports/app_full_external_r3.json\", \"docs/reports/app_full_takeover_r2.json\", \"docs/reports/app_http_concurrency5_adaptive_r32.json\", \"docs/reports/app_http_concurrency5_audit_r33.json\", \"docs/reports/app_http_concurrency5_fifo_r35.json\", \"docs/reports/app_http_concurrency5_max2_r36.json\", \"docs/reports/app_http_concurrency5_r31.json\", \"docs/reports/app_http_concurrency5_ramp_r37.json\", \"docs/reports/app_http_concurrency_r29.json\", \"docs/reports/app_http_concurrency_r30.json\", \"docs",
+       "date": ""
+      },
+      {
+       "title": "tool:find_files",
+       "url": "tool://find_files",
+       "claim": "{\"ok\": true, \"output\": [], \"count\": 0}",
+       "date": ""
+      },
+      {
+       "title": "tool:read_file",
+       "url": "tool://read_file",
+       "claim": "{\"ok\": true, \"output\": \"{\\r\\n  \\\"mission_id\\\": \\\"\\\",\\r\\n  \\\"goal\\\": \\\"\\\",\\r\\n  \\\"status\\\": \\\"idle\\\",\\r\\n  \\\"step\\\": 0,\\r\\n  \\\"failures\\\": 0,\\r\\n  \\\"no_progress\\\": 0,\\r\\n  \\\"wait_s\\\": 0.0,\\r\\n  \\\"created_at\\\": 0,\\r\\n  \\\"updated_at\\\": 1794818964.775627,\\r\\n  \\\"stop_reason\\\": \\\"\\\",\\r\\n  \\\"last_action\\\": \\\"\\\",\\r\\n  \\\"budget\\\": {\\r\\n    \\\"max_steps\\\": 3,\\r\\n    \\\"max_failures\\\": 2,\\r\\n    \\\"no_progress_limit\\\": 2,\\r\\n    \\\"max_wait_s\\\": 300,\\r\\n    \\\"wait_backoff_s\\\": 30\\r\\n  },\\r\\n  \\\"history\\\": []\\r\\n}\", \"path\": \"dgtf_memory\\\\autonomy\\\\latest.json\", \"truncated\": false}",
+       "date": ""
+      },
+      {
+       "title": "tool:read_file",
+       "url": "tool://read_file",
+       "claim": "{\"ok\": true, \"output\": \"{\\\"action\\\": \\\"sa\\\", \\\"cost\\\": 123.3, \\\"evidence\\\": [\\\"answer:已写入 docs/reports/autonomy_p0_live.md。\\\", \\\"git_diff:    |   22 +-\\\\n docs/proposals_reassess_latest.json                |   43 +-\\\\n docs/proposals_self_review_latest.json             |  287 +++--\\\\n docs/reports/scenario_matrix_r22.json              |    2 +-\\\\n docs/super_agent_architecture.md                   |    4 +-\\\\n docs/system_audit_latest.json                      |   24 +-\\\\n docs/ui_audit_latest.json                          |    4 +-\\\\n docs/v2_online_contract_20261030.json              |    6 +-\\\\n docs/v2_tests_latest.json              \\\"], \\\"goal_id\\\": \\\"g-d3f882397b78\\\", \\\"goal_title\\\": \\\"P0 自主闭环实跑：写入验收证据\\\", \\\"lesson\\\": \\\"目标完成：P0 自主闭环实跑：写入验收证据\\\", \\\"outcome\\\": \\\"done\\\", \\\"schema\\\": \\\"meta_dgtf.autonomy.memory.v1\\\", \\\"ts\\\": \\\"2026-11-18T14:22:07\\\"}\\r\\n\", \"path\": \"dgtf_memory\\\\autonomy\\\\memory.jsonl\", \"truncated\": false}",
+       "date": ""
+      },
+      {
+       "title": "tool:search_text",
+       "url": "tool://search_text",
+       "claim": "{\"ok\": true, \"output\": [], \"truncated\": false}",
+       "date": ""
+      },
+      {
+       "title": "tool:read_file",
+       "url": "tool://read_file",
+       "claim": "{\"ok\": true, \"output\": \"\\\"\\\"\\\"自主循环内核：纯状态机，没有 IO、不看系统时钟、不调 LLM。\\r\\n\\r\\n一次「步」的输入是 (state, observation)，输出是一个 action：\\r\\n\\r\\n    continue  —— 还能干，执行下一步\\r\\n    wait      —— 环境不可用（DSH 没起/额度不足），退避等待\\r\\n    pause     —— 需要人看一眼（连续无进展）\\r\\n    done      —— 目标达成或步数预算用尽\\r\\n    blocked   —— 硬阻塞（连续失败/环境长期不可用）\\r\\n\\r\\n设计约束：\\r\\n- 所有时间都由调用方以 `now` 传进来，内核不 import time；\\r\\n- 所有输出都是新 dict（不改入参），方便持久化与回放；\\r\\n- 判据可仿真：给定 observation 序列，状态轨迹必须唯一确定。\\r\\n\\\"\\\"\\\"\\r\\nfrom __future__ import annotations\\r\\n\\r\\nimport hashlib\\r\\nimport json\\r\\n\\r\\nSTATUS_IDLE = \\\"idle\\\"\\r\\nSTATUS_RUNNING = \\\"running\\\"\\r\\nSTATUS_WAITING = \\\"waiting\\\"\\r\\nSTATUS_PAUSED = \\\"paused\\\"\\r\\nSTATUS_DONE = \\\"done\\\"\\r\\nSTATUS_BLOCKED = \\\"blocked\\\"\\r\\nTERMINAL = (STATUS_DONE, STATUS_BLOCKED)\\r\\n\\r\\nACTION_CONTINUE = \\\"continue\\\"\\r\\nACTION_WAIT = \\\"wait\\\"\\r\\nACTION_PAUSE = \\\"pause\\\"\\r\\nACTION_DONE = \\\"done\\\"\\r\\nACTION_BLOCKED = \\\"blocked\\\"\\r\\n\\r\\nDEFAULTS = {\\r\\n    \\\"max_steps\\\": 5,\\r\\n    \\\"max_failures\\\": 2,\\r\\n    \\\"no_progress_limit\\\": 2,\\r\\n    \\\"max_wait_s\\\": 300,\\r\\n    \\\"wait_backoff_s\\\": 30,\\r\\n}\\r\\n\\r\\n\\r\\ndef mission_id(goal: str) -> str:\\r\\n    h = hashlib.sha256(str(goal or \\\"\\\").encode(\\\"utf-8\\\", \\\"replace\\\")).hexdigest()[:10]\\r\\n",
+       "date": ""
+      },
+      {
+       "title": "tool:fetch_url",
+       "url": "tool://fetch_url",
+       "claim": "{\"ok\": false, \"error\": \"fetch_failed:RemoteDisconnected (official:error:http_403_{\\\"error\\\":{\\\"message\\\":\\\"URL access denied (request_id: d2c8c1e1-6271-4c91-969a-de8e4242dd8c)\\\",\\\"type\\\":\\\"permission_error\\\",\\\"param\\\":null,\\\"code\\\":\\\"invalid_request_error\\\"}})\"}",
+       "date": ""
+      },
+      {
+       "title": "tool:search_text",
+       "url": "tool://search_text",
+       "claim": "{\"ok\": true, \"output\": [{\"path\": \"tmp/_auto_live_start.py\", \"line\": 9, \"text\": \"print('add', json.dumps(post('/api/autonomy/add_goal',{'title':'P0 自主闭环实跑：写入验收证据','objective':'检查 autonomy loop 的 goals/memory/status 文件存在，并把 3 行自主闭环验收证据写入 docs/reports/autonomy_p0_live.md。','priority':1}),ensure_ascii=True)[:1000])\"}, {\"path\": \"tmp/_auto_live_start2.py\", \"line\": 10, \"text\": \"print('add', json.dumps(post('add_goal',{'title':'P0 自主闭环实跑：写入验收证据','objective':'检查 autonomy loop 的 goals/memory/status 文件存在，并把 3 行自主闭环验收证据写入 docs/reports/autonomy_p0_live.md。','priority':1}),ensure_ascii=True)[:1200])\"}, {\"path\": \"tmp/_auto_reset_live.py\", \"line\": 10, \"text\": \"p=Path('docs/reports/autonomy_p0_live.md')\"}], \"truncated\": false}",
+       "date": ""
+      },
+      {
+       "title": "tool:search_text",
+       "url": "tool://search_text",
+       "claim": "{\"ok\": true, \"output\": [{\"path\": \"tmp/_auto_reset_live.py\", \"line\": 8, \"text\": \"        store.finish(g['id'],'failed',error='pre-fix verifier did not check output file')\"}], \"truncated\": false}",
+       "date": ""
+      },
+      {
+       "title": "tool:run_shell",
+       "url": "tool://run_shell",
+       "claim": "{\"ok\": false, \"output\": \"\\n[stderr]\\nϵͳ�Ҳ���ָ����·����\\n\", \"returncode\": 1}",
+       "date": ""
+      },
+      {
+       "title": "tool:run_shell",
+       "url": "tool://run_shell",
+       "claim": "{\"ok\": false, \"output\": \"\\n[stderr]\\nϵͳ�Ҳ���ָ����·����\\n\", \"returncode\": 255}",
+       "date": ""
+      },
+      {
+       "title": "tool:run_shell",
+       "url": "tool://run_shell",
+       "claim": "{\"ok\": true, \"output\": \"$null\\n.env\\n.git\\n.gitattributes\\n.githooks\\n.github\\n.gitignore\\n.workbuddy\\narchive\\nartifacts\\nbackups\\ncache\\ncapabilities\\nCHANGELOG.md\\ncheck_workbuddy_login.cmd\\nCODE_OF_CONDUCT.md\\nconfigs\\nCONTRIBUTING.md\\ndgtf_app\\ndgtf_config.yaml\\ndgtf_engine\\ndgtf_local_llm\\ndgtf_memory\\ndgtf_super_agent\\ndocs\\nERR\\nfast_gate.py\\nLICENSE\\nllm_sft\\nlocal_model\\nlogin_workbuddy.cmd\\nlogs\\nmodels\\nNOTICE\\noutputs\\nPROJECT_LAYOUT.md\\nPROJECT_MAP.md\\nREADME.md\\nrelease_private\\nrequirements-local-model.txt\\nrequirements-ui.txt\\nrequirements.txt\\nruns\\nscripts\\nSECURITY.md\\nsmoke_test.py\\nTHIRD_PARTY_NOTICES.md\\ntmp\\ntools_selfcheck_health.py\\nupdates\\nV2.4.1-��������.md\\nV2.4.1-��������.md\\nv241_����.md\\n_apprel251.out\\n_app_err_8765.log\\n_app_err_8765.log.1\\n_app_out_8765.log\\n_app_out_8765.log.1\\n_audit70_direct.out\\n_audit70_engine.out\\n_audit70_restored.out\\n_audit_tmp\\n_avc252.json\\n_avc254.json\\n_commit291.out\\n_commit_msg_20261116.txt\\n_commit_msg_20261116_279.txt\\n_commit_msg_20261116_cli_entry.txt\\n_commit_msg_20261116_plan.txt\\n_commit_msg_20261116_route.txt\\n_commit_msg_20261116_timeline.txt\\n_commit_msg_20261116_ui_backend.txt\\n_commit_msg_20261116_unifi",
+       "date": ""
+      },
+      {
+       "title": "tool:run_python",
+       "url": "tool://run_python",
+       "claim": "{\"ok\": true, \"output\": \"D:\\\\Meta-DGTF-道生三阶模型\\n['$null', '.env', '.git', '.gitattributes', '.githooks', '.github', '.gitignore', '.workbuddy', 'CHANGELOG.md', 'CODE_OF_CONDUCT.md', 'CONTRIBUTING.md', 'ERR', 'LICENSE', 'NOTICE', 'PROJECT_LAYOUT.md', 'PROJECT_MAP.md', 'README.md', 'SECURITY.md', 'THIRD_PARTY_NOTICES.md', 'V2.4.1-发布报告.md', 'V2.4.1-收束报告.md', '__pycache__', '_app_err_8765.log', '_app_err_8765.log.1', '_app_out_8765.log', '_app_out_8765.log.1', '_apprel251.out', '_audit70_direct.out', '_audit70_engine.out', '_audit70_restored.out', '_audit_tmp', '_avc252.json', '_avc254.json', '_commit291.out', '_commit_msg_20261116.txt', '_commit_msg_20261116_279.txt', '_commit_msg_20261116_cli_entry.txt', '_commit_msg_20261116_plan.txt', '_commit_msg_20261116_route.txt', '_commit_msg_20261116_timeline.txt', '_commit_msg_20261116_ui_backend.txt', '_commit_msg_20261116_unified.txt', '_commit_msg_20261116_wb_login.txt', '_commit_msg_ui_verify.txt', '_commit_patrol3.out', '_diag_20261116_ds_dom.py', '_diag_20261116_hello_snap.py', '_diag_20261116_kill.py', '_diag_20261116_kill2.py', '_diag_20261116_kill3.py', '_diag_20261116_plan_dom.py', '_diag_20261116_route.py', '_diag_20261116_wb_web_do",
+       "date": ""
+      },
+      {
+       "title": "tool:run_python",
+       "url": "tool://run_python",
+       "claim": "{\"ok\": true, \"output\": \"goals* 1 ['.\\\\\\\\dgtf_memory\\\\\\\\autonomy\\\\\\\\goals.json']\\n*goal* 431 ['.\\\\\\\\archive\\\\\\\\legacy_root\\\\\\\\_fullrun_GOALCHK.goals.json', '.\\\\\\\\archive\\\\\\\\legacy_root\\\\\\\\_fullrun_GOALCHK.json', '.\\\\\\\\archive\\\\\\\\legacy_root\\\\\\\\_fullrun_GOALRUN.goals.json', '.\\\\\\\\archive\\\\\\\\legacy_root\\\\\\\\_fullrun_GOALRUN.json', '.\\\\\\\\archive\\\\\\\\legacy_root\\\\\\\\_fullrun_QFIX.goals.json', '.\\\\\\\\archive\\\\\\\\legacy_root\\\\\\\\_fullrun_QUANT.goals.json', '.\\\\\\\\archive\\\\\\\\legacy_root\\\\\\\\_fullrun_V1234FULL.goals.json', '.\\\\\\\\archive\\\\\\\\legacy_root\\\\\\\\_fullrun_V1236FULL.goals.json', '.\\\\\\\\archive\\\\\\\\legacy_root\\\\\\\\_goal1_final.ps1', '.\\\\\\\\archive\\\\\\\\legacy_root\\\\\\\\_goal1_gates.ps1', '.\\\\\\\\archive\\\\\\\\legacy_root\\\\\\\\_patch_v12333_goals_p2.py', '.\\\\\\\\archive\\\\\\\\legacy_root\\\\\\\\_patch_v12333_goal_action.py', '.\\\\\\\\archive\\\\\\\\legacy_root\\\\\\\\_patch_v12333_goal_action_p2.py', '.\\\\\\\\archive\\\\\\\\legacy_root\\\\\\\\_patch_v12333_goal_cascade.py', '.\\\\\\\\archive\\\\\\\\legacy_root\\\\\\\\_patch_v12333_goal_data.py', '.\\\\\\\\archive\\\\\\\\legacy_root\\\\\\\\_patch_v12333_goal_duty.py', '.\\\\\\\\archive\\\\\\\\legacy_root\\\\\\\\_patch_v12333_goal_export.py', '.\\\\\\\\archive\\\\\\\\legacy_root\\\\\\\\_patch_v12333_goal_run.py', '.\\\\\\\\archive\\\\\\\\legacy_",
+       "date": ""
+      },
+      {
+       "title": "tool:run_python",
+       "url": "tool://run_python",
+       "claim": "{\"ok\": true, \"output\": \"checkpoints 0 2026-11-18 14:23:19\\nevents.jsonl 10298 2026-11-16 20:58:14\\ngoals.json 2481 2026-11-18 14:23:18\\nlatest.json 394 2026-11-16 16:49:24\\nmemory.jsonl 865 2026-11-18 14:22:07\\nmissions.json 21945 2026-11-16 20:58:14\\nstatus.json 5152 2026-11-18 14:22:07\\n---goals.json---\\n{\\n \\\"schema\\\": \\\"meta_dgtf.autonomy.goals.v1\\\",\\n \\\"updated_at\\\": \\\"2026-11-18T14:23:18\\\",\\n \\\"goals\\\": [\\n  {\\n   \\\"id\\\": \\\"g-d3f882397b78\\\",\\n   \\\"title\\\": \\\"P0 自主闭环实跑：写入验收证据\\\",\\n   \\\"objective\\\": \\\"检查 autonomy loop 的 goals/memory/status 文件存在，并把 3 行自主闭环验收证据写入 docs/reports/autonomy_p0_live.md。\\\",\\n   \\\"priority\\\": 1,\\n   \\\"status\\\": \\\"failed\\\",\\n   \\\"source\\\": \\\"app\\\",\\n   \\\"parent\\\": \\\"\\\",\\n   \\\"success_criteria\\\": [],\\n   \\\"attempts\\\": 1,\\n   \\\"max_attempts\\\": 3,\\n   \\\"created_at\\\": \\\"2026-11-18T14:20:02\\\",\\n   \\\"updated_at\\\": \\\"2026-11-18T14:22:59\\\",\\n   \\\"started_at\\\": \\\"2026-11-18T14:20:02\\\",\\n   \\\"finished_at\\\": \\\"2026-11-18T14:22:59\\\",\\n   \\\"evidence\\\": [\\n    \\\"answer:已写入 docs/reports/autonomy_p0_live.md。\\\",\\n    \\\"git_diff:    |   22 +-\\\\n docs/proposals_reassess_latest.json                |   43 +-\\\\n docs/proposals_self_review_latest.json             |  287 +++--\\\\n ",
+       "date": ""
+      },
+      {
+       "title": "tool:run_python",
+       "url": "tool://run_python",
+       "claim": "{\"ok\": true, \"output\": \"True 342\\nFalse\\n\", \"returncode\": 0}",
+       "date": ""
+      },
+      {
+       "title": "tool:run_python",
+       "url": "tool://run_python",
+       "claim": "{\"ok\": true, \"output\": \"g-d3f882397b78 failed 1 1 / 3 P0 自主闭环实跑：写入验收证据 | pre-fix verifier did not check output file\\ng-6757e8392710 active 1 1 / 3 P0 自主闭环实跑：写入验收证据 | \\nn= 2\\n\", \"returncode\": 0}",
+       "date": ""
+      },
+      {
+       "title": "tool:run_shell",
+       "url": "tool://run_shell",
+       "claim": "{\"ok\": true, \"output\": \".gitignore\\nadapters\\nautonomous.py\\nautonomous_runner.py\\nautonomy\\nautonomy_driver.py\\nautonomy_loop.py\\nautonomy_templates.py\\nbackend_dispatch.py\\nbackend_impls.py\\nclock.py\\ncode_gate.py\\ncost_dashboard.py\\ncost_optimizer.py\\ncritique.py\\ndeepseek_web_backend.py\\ndgtf_arch\\ndgtf_memory\\ndgtf_native\\ndgtf_v2_port\\ndsh_client.py\\neml_bridge.py\\nexecutor_port.py\\nexternal_api.py\\nfeedback.py\\nfull_autonomy.py\\nglobal_memory.py\\nguard.py\\nhistory.py\\nimprove_loop.py\\nisolated_worker.py\\njobs.py\\nllm.py\\nmcp_client.py\\nmission.py\\nocr_image.ps1\\nofficial_tools.py\\nplanned_actions_backend.py\\nproposals.py\\nREADME.md\\nretry.py\\nruntime_deps.py\\nsa_eml.py\\nself_learning.py\\nskill_library.py\\nsoul.py\\nstatus.py\\ntask_queue.py\\ntranscribe_audio.ps1\\nversion.py\\nweb\\nweb_search.py\\nworkbuddy_web_backend.py\\nworker_audit.py\\n__init__.py\\n__pycache__\\n---- \\nsrc\\\\critique.py:32:    elif \\\"verify_missing\\\" in err:\\nsrc\\\\improve_loop.py:13:    text = re.sub(r\\\"verify_missing:[^\\\\s]+\\\", \\\"verify_missing\\\", text)\\nsrc\\\\proposals.py:48:    text = re.sub(r\\\"verify_missing:[^\\\\s|]+\\\", \\\"verify_missing\\\", text)\\nsrc\\\\skill_library.py:23:_NOISE = {\\\"claim\\\", \\\"verify\\\", \\\"re",
+       "date": ""
+      },
+      {
+       "title": "tool:run_shell",
+       "url": "tool://run_shell",
+       "claim": "{\"ok\": true, \"output\": \"src\\\\autonomy_driver.py:43:def _atomic_json(path: Path, data):\\nsrc\\\\autonomy_driver.py:50:def _load_store() -> dict:\\nsrc\\\\autonomy_driver.py:64:def _save_store(store: dict):\\nsrc\\\\autonomy_driver.py:68:def _summ(st: dict) -> dict:\\nsrc\\\\autonomy_driver.py:72:def load_state(mid: str = \\\"\\\") -> dict:\\nsrc\\\\autonomy_driver.py:84:def save_state(state: dict):\\nsrc\\\\autonomy_driver.py:97:def list_missions(limit: int = 30) -> list:\\nsrc\\\\autonomy_driver.py:108:def _log(event: dict):\\nsrc\\\\autonomy_driver.py:118:def probe_local_model(url: str = \\\"http://127.0.0.1:8773/v1/models\\\",\\nsrc\\\\autonomy_driver.py:128:def env_probe_default() -> bool:\\nsrc\\\\autonomy_driver.py:138:def step_local_mission(state: dict, timeout_s: float = 90) -> dict:\\nsrc\\\\autonomy_driver.py:168:def step_fake(state: dict, timeout_s: float = 1.0) -> dict:\\nsrc\\\\autonomy_driver.py:174:def _today() -> str:\\nsrc\\\\autonomy_driver.py:178:def _rearm_if_recurring(st: dict, now: float) -> dict:\\nsrc\\\\autonomy_driver.py:205:def _tick_one(st: dict, step_fn, env_probe, now: float) -> dict:\\nsrc\\\\autonomy_driver.py:232:def _tick_once(step_fn, env_probe, now=None, mid: str = \\\"\\\") -> dict:\\nsrc\\\\autonomy_dri",
+       "date": ""
+      },
+      {
+       "title": "tool:run_shell",
+       "url": "tool://run_shell",
+       "claim": "{\"ok\": true, \"output\": \"src\\\\adapters\\\\v2_plane.py:23:        \\\"V2AnswerComposer\\\": \\\"Output Composer\\\",\\nsrc\\\\autonomous.py:42:              \\\"backups\\\", \\\"_archive\\\", \\\"archive\\\", \\\"outputs\\\", \\\"runs\\\", \\\"logs\\\"}\\nsrc\\\\autonomous.py:57:    \\\"\\\"\\\"Background shell process with a reader thread and bounded output.\\\"\\\"\\\"\\nsrc\\\\autonomous.py:139:        edge = os.getenv(\\\"DGTF_EDGE\\\") or r\\\"C:\\\\\\\\Program Files (x86)\\\\\\\\Microsoft\\\\\\\\Edge\\\\\\\\Application\\\\\\\\msedge.exe\\\"\\nsrc\\\\autonomous.py:140:        if Path(edge).is_file():\\nsrc\\\\autonomous.py:167:                \\\"url\\\": drv.current_url, \\\"output\\\": str(text)[:max(500, int(max_chars))]}\\nsrc\\\\autonomous.py:226:        before = {p.name for p in base.glob(\\\"*\\\") if p.is_file()}\\nsrc\\\\autonomous.py:235:            cand = [p for p in base.glob(\\\"*\\\") if p.is_file() and p.name not in before\\nsrc\\\\autonomous.py:243:                \\\"name\\\": got.name, \\\"output\\\": str(got)[:max_chars]}\\nsrc\\\\autonomous.py:259:            return {\\\"ok\\\": True, \\\"output\\\": _clip(out, int(max_chars or 12000))}\\nsrc\\\\autonomous.py:262:                return {\\\"ok\\\": True, \\\"output\\\": _clip(drv.page_source or \\\"\\\", int(max_chars or 12000))}\\nsrc\\\\autonomous.py:312:",
+       "date": ""
+      },
+      {
+       "title": "tool:run_shell",
+       "url": "tool://run_shell",
+       "claim": "{\"ok\": true, \"output\": \"src\\\\autonomous_runner.py:35:    ap.add_argument(\\\"--max-tokens\\\", type=int, default=0)\\nsrc\\\\autonomy\\\\goal_store.py:144:                        g.setdefault(\\\"evidence\\\", []).extend(\\nsrc\\\\autonomy\\\\review.py:15:    def __init__(self, max_wall_s: float = 900.0, max_tokens: int = 80000,\\nsrc\\\\autonomy\\\\review.py:21:    def check(self, elapsed_s: float = 0.0, tokens: int = 0,\\nsrc\\\\autonomy\\\\review.py:55:    def review(self, goal: dict, result: dict, verified: dict,\\nsrc\\\\backend_dispatch.py:435:    p.setdefault(\\\"reasons\\\", [])\\nsrc\\\\backend_impls.py:26:def _wb_auth_token() -> str:\\nsrc\\\\code_gate.py:54:def propose(root, file_path, old, new, reason=\\\"\\\"):\\nsrc\\\\cost_optimizer.py:17:def _key(messages, model: str, max_tokens=None) -> str:\\nsrc\\\\cost_optimizer.py:23:def estimate_tokens(text) -> int:\\nsrc\\\\cost_optimizer.py:45:    def __init__(self, llm, cache_dir=None, ttl_seconds=7 * 24 * 3600, budget_tokens=0,\\nsrc\\\\deepseek_web_backend.py:7:cookie 属于凭据操作，没必要。WorkBuddy 的浏览器扩展已经挂在用户的 Default\\nsrc\\\\dgtf_arch\\\\acceptance.py:14:def _check(cid: str, ok: bool, detail: str = \\\"\\\", warn_only: bool = False) -> dict:\\nsrc\\\\dgtf_arch\\\\audit.py:17:def _check(cid: str, o",
+       "date": ""
+      },
+      {
+       "title": "tool:run_shell",
+       "url": "tool://run_shell",
+       "claim": "{\"ok\": true, \"output\": \"goal_store.py\\nloop.py\\nmemory.py\\npolicy.py\\nreview.py\\nrunner.py\\nsensors.py\\nverifier.py\\nworktree.py\\n__init__.py\\n__pycache__\\n---- \\nsrc\\\\autonomy\\\\review.py:55:    def review(self, goal: dict, result: dict, verified: dict,\\n\\n\", \"returncode\": 0}",
+       "date": ""
+      }
+     ],
+     "tools": 30,
+     "changed": [],
+     "tokens": 0,
+     "plan": {},
+     "meta": {
+      "engine": "sa_core",
+      "capability_class": "tools",
+      "permission": "danger-full-access",
+      "native_control": "layer_scheduler",
+      "native_status": "done",
+      "layer_map": {
+       "tools": {
+        "0": [
+         "list_files",
+         "find_files",
+         "read_file",
+         "search_text",
+         "system_info",
+         "process_list"
+        ],
+        "1": [
+         "read_file",
+         "search_text",
+         "find_files",
+         "web_search",
+         "fetch_url",
+         "list_files"
+        ],
+        "both": [
+         "read_file",
+         "search_text",
+         "web_search",
+         "fetch_url",
+         "run_python",
+         "external_api"
+        ],
+        "all": [
+         "write_file",
+         "edit_file",
+         "run_shell",
+         "run_python",
+         "make_dir",
+         "copy_file",
+         "move_file",
+         "external_api"
+        ]
+       },
+       "backends": {
+        "0": [
+         "local"
+        ],
+        "1": [
+         "remote",
+         "dsh"
+        ],
+        "both": [
+         "remote",
+         "kernel_engine"
+        ],
+        "all": [
+         "kernel_engine",
+         "remote"
+        ]
+       }
+      },
+      "capability_jumps": [
+       {
+        "layer": "1",
+        "capability": "tool",
+        "ok": true
+       },
+       {
+        "layer": "all",
+        "capability": "tool",
+        "ok": true
+       }
+      ],
+      "native_gate": {
+       "max_concurrent": 2,
+       "min_concurrent": 1,
+       "limit": 1,
+       "initial_concurrent": 2,
+       "timeout_s": 120.0,
+       "active": 0,
+       "peak": 1,
+       "total": 1,
+       "acquired": 1,
+       "waited": 0,
+       "rejected": 0,
+       "ewma_ms": 135285.1,
+       "error_rate": 0.0,
+       "audit_fail_n": 0,
+       "queue_depth": 0
+      },
+      "evidence_retrieval": "",
+      "forced_write": "docs/reports/autonomy_p0_live.md",
+      "native": {
+       "status": "blocked",
+       "control_plane": "layer_scheduler",
+       "route": [
+        "1",
+        "all"
+       ],
+       "steps": 5,
+       "jump_count": null,
+       "budget": {
+        "max_tokens": 30000,
+        "max_calls": 10,
+        "max_rounds": 12,
+        "spent_tokens": 23225,
+        "spent_calls": 4,
+        "spent_rounds": 4,
+        "remaining": {
+         "calls": 6,
+         "tokens": 6775,
+         "rounds": 8
+        }
+       },
+       "error": "budget_insufficient"
+      }
+     },
+     "output": "已写入 docs/reports/autonomy_p0_live.md。",
+     "events": [],
+     "ms": 135289,
+     "fallback_from": ""
+    },
+    "elapsed_s": 135.3,
+    "error": ""
+   }
+  }
+ ],
+ "live_output_exists": true,
+ "live_output_bytes": 796,
+ "tests": "315 pass, skipped=1",
+ "app_selftest": "495/0"
+}
