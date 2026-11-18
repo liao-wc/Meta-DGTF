@@ -1,0 +1,49 @@
+{
+ "deep": {
+  "status": "done",
+  "engine": "sa_core",
+  "permission": "danger-full-access",
+  "audit": "warn",
+  "answer": "最终交付答案：\n\n**结论：原生架构与 backend_chain 不是二选一替换关系，而是 L5 适配器层的分工；可验证的结论是“原生侧是当前唯一可验证选项”，不能得出“全面优于”。**\n\n1. **运行证据**：原生侧存在可核验的组件级运行痕迹（native-adapter、native-gate-engine、native-budget-floor、sa-fp-repair、sc-orch-auto，含 support_n/surprise/retention 及可追溯事件），但同一组件计数在交付文档与 EML 先验间不一致（92 vs 152、81 vs 126、13 vs 43、5 vs 9），口径未核验。backend_chain 仅文档化存在（CHANGELOG:32/39 与 L5 适配器源码注释），运行证据为零。\n\n2. **定位与边界**：按 ADR（2026-11-17，App 2.12.0 / SA V0.11.0）与 CHANGELOG，DGTF 完整 11 层为执行路径而非标签；SA 自实现 11 层，不将 dgtf_engine/dgtf_v2 作为内核依",
+  "elapsed": 140.1,
+  "control": null,
+  "dag": [
+   {
+    "node": "n1",
+    "status": "done",
+    "cap": "decision",
+    "jumps": [
+     {
+      "layer": "1",
+      "capability": "tool",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "node": "n2",
+    "status": "done",
+    "cap": "synthesis",
+    "jumps": []
+   }
+  ],
+  "tools": null
+ },
+ "external": {
+  "status": "done",
+  "engine": "sa_core",
+  "permission": "danger-full-access",
+  "audit": "pass",
+  "answer": "研究结论：前序层给出的候选答案是：2026-11-13 发布「全家桶应用 API」（联网搜索 deepseek_web_search、文件输入、链接阅读 deepseek_read_url、模型安全校验整合进 API；Search/Fetch/OCR/ASR/TTS 支持独立接口；首批支持 V4.1-Flash / deepseek-flash）。但本层外部证据为空，且未核对 2026-11-14 至 2026-11-18 的官方更新日志，无法确认 11-13 是否仍为「最近一次」；V4.1-Flash / deepseek-flash 命名亦无一手文档直接佐证。故仅能作为待回源核验的候选答案，不作定论。；官方公告页：https://api-docs.deepseek.com/zh-cn/news/news261113/ ；官方更新日志：https://api-docs.deepseek.com/updates/ 。（媒体转载 https://tech.ifeng.com/c/8y1oEDGtTEh 为二手来源，独立性未验证，仅作冗余。）\n\n辩证综合：1 的答案（2026-11-13「",
+  "elapsed": 49.5,
+  "control": "layer_scheduler",
+  "dag": null,
+  "tools": [
+   {
+    "layer": "1",
+    "capability": "tool",
+    "ok": true
+   }
+  ]
+ }
+}

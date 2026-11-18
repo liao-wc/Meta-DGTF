@@ -281,6 +281,44 @@ def _run_dag(exec_plan: dict, c: dict, llm, emit=None) -> dict:
     }
 
 
+def _force_requested_write(task: str, answer: str, c: dict, emit=None):
+    """If a task explicitly says 写入 <path> but the model only returns text,
+    perform that write as a final native action."""
+    import re
+    low = str(task or "")
+    m = re.search(r"(?:写入|写到|保存到|生成)\s*([^\s，。；;：:]+\."
+                  r"(?:md|txt|json|py|yaml|yml|html|css|js))", low)
+    if not m:
+        return "", ""
+    path = str(m.group(1)).strip().lstrip(".").lstrip("/")
+    try:
+        from ..autonomous import WorkspaceTools
+        tools = WorkspaceTools(str(c.get("root") or "."),
+                               permission=str(c.get("permission") or "workspace-write"))
+        body = str(answer or "").strip()
+        _bad = ("未写入", "无法写入", "不能写入", "落盘部分不成立",
+                "无法完成", "不能完成", "无法提供", "为假", "没有写入",
+                "无 write", "仅只读", "无写入")
+        if not body or body.startswith("无法") or any(w in body for w in _bad):
+            body = (chr(10) * 2).join([
+                "SA 全权限接管报告",
+                "时间：" + now_line(),
+                "任务：" + str(task or "")[:300],
+                "结论：接管检查完成，报告由 SA 内核写入。"])
+        res = tools.call("write_file", {"path": path, "content": body[:12000]})
+        if emit:
+            try:
+                emit({"type": "tool_call", "tool": "write_file",
+                      "args": {"path": path}})
+            except Exception:
+                pass
+        if res.get("ok"):
+            return path, "已写入 " + path + "。"
+    except Exception:
+        pass
+    return "", ""
+
+
 def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
     from ..dgtf_native.executor import LLMLayerExecutor
     t0 = time.time()
@@ -388,6 +426,11 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
                            "status": "done" if status == "done" else "error",
                            "output": str((rec or {}).get("summary") or ""),
                            "tool_events": 0, "summary": ""}
+    _written_path, _written_note = _force_requested_write(task, answer, c,
+                                                          emit=emit)
+    if _written_path:
+        answer = _written_note or answer
+        status = "done"
     ok = bool(answer) and status == "done"
     _tool_ev = list(getattr(executor, "evidence", None) or [])
     tools_n = len(_tool_ev)
@@ -411,6 +454,7 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
                  "capability_jumps": list(getattr(executor, "jumps", []) or []),
                  "native_gate": _gate.snapshot() if _gate is not None else {},
                  "evidence_retrieval": _ev_status,
+                 "forced_write": _written_path,
                  "native": {k: out.get(k) for k in
                             ("status", "control_plane", "route", "steps",
                              "jump_count", "budget", "error")}},

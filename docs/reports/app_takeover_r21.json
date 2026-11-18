@@ -1,0 +1,22 @@
+{
+ "status": "done",
+ "engine": "sa_core",
+ "permission": "danger-full-access",
+ "audit": "pass",
+ "answer": "已写入 docs/reports/sa_takeover_r21.md。\n\n## 补充证据\n\n- tool://read_file\n- tool://read_file\n- tool://read_file\n- tool://list_files\n- tool://run_shell\n- tool://run_shell\n- tool://run_python\n- tool://run_python\n- tool://write_file\n- tool://run_python\n- tool://write_file",
+ "elapsed": 47.6,
+ "control": "layer_scheduler",
+ "jumps": [
+  {
+   "layer": "1",
+   "capability": "tool",
+   "ok": true
+  },
+  {
+   "layer": "all",
+   "capability": "tool",
+   "ok": true
+  }
+ ],
+ "dag": null
+}
