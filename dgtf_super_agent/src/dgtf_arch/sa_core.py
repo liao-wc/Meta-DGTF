@@ -166,6 +166,7 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
                  "native_control": out.get("control_plane") or "",
                  "native_status": status,
                  "layer_map": _layer_map(),
+                 "capability_jumps": list(getattr(executor, "jumps", []) or []),
                  "native": {k: out.get(k) for k in
                             ("status", "control_plane", "route", "steps",
                              "jump_count", "budget", "error")}},

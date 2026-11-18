@@ -1,0 +1,45 @@
+{
+ "读取 README.md 第一行，只回答内容": {
+  "status": "done",
+  "engine": "sa_core",
+  "class": "tools",
+  "audit": "pass",
+  "answer": "研究结论：# Meta-DGTF-道生三阶模型\n\n辩证综合：1 层答案 '# Meta-DGTF-道生三阶模型' 与 0 层各方面在同一论证场对撞后，核心事实成立：工具 read_file 返回的 output 首行确为 '# Meta-DGTF-道生三阶模型'，且该首行在 CRLF 之前完整出现，truncated=true 的截断发生在首行之后（证据显示首行后仍有空行与仓库状态段落），故 a3 的负面张力被削弱但不完全消除。a2（'#' 是否属于'内容'）与 a6（\\r 行归属）构成主要未决张力：'只回答内容'在 Markdown 语法层面可读作剥离标题符号，也可读作原样保留首行文本；本层不裁决，保留两种读法。a9（BOM/零宽字符）与 a10（README 相对根路径）因证据不足保留为未决。a7（EML 宏事件噪声先验）被判定为与本问题无直接语义关联，作为败方保留但不参与综合。a8 的命名同构性为正向旁证，支持首行即层模型标识，但不改变字面答案。综合结论：字面忠实答案保留为 '# Meta-DGTF-道生三阶模型'，同时明确标注 '#' 归属与行界定为未决张力，不强行消解。\n\n最终决策：闭合：README.md 第一行内容为 '# Meta-DGTF-道生三阶模型'（原样保留 Markdown 标题符号与行内字符，不含行结束符）。依据 tool://run_python 的 ",
+  "elapsed": 30.6,
+  "control": "layer_scheduler",
+  "jumps": [
+   {
+    "layer": "1",
+    "capability": "tool",
+    "ok": true
+   },
+   {
+    "layer": "0",
+    "capability": "tool",
+    "ok": true
+   },
+   {
+    "layer": "both",
+    "capability": "tool",
+    "ok": true
+   },
+   {
+    "layer": "all",
+    "capability": "tool",
+    "ok": true
+   }
+  ],
+  "layer_map": true
+ },
+ "今天日期是多少": {
+  "status": "done",
+  "engine": "sa_core",
+  "class": "answer",
+  "audit": "pass",
+  "answer": "2026-11-18。",
+  "elapsed": 1.8,
+  "control": "fast_answer",
+  "jumps": null,
+  "layer_map": false
+ }
+}

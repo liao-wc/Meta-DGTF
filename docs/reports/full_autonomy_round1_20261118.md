@@ -144,6 +144,17 @@
 - 层执行时同时具备该层工具能力与可用后端集合；架构 meta.layer_map 可审计。
 - 证据：docs/reports/app_layer_tools_r12.json
 
+## 状态机能力跳转
+- NativeToolExecutor 每层按 layer_capabilities 顺序执行：
+  tool:workspace → backend:local/remote/dsh/kernel_engine
+- 工具无证据/无答案时，状态机不结束，跳转到该层后端能力；
+- 后端仍失败才继续下一能力/layer；jumps 写入 arch.engine.meta.capability_jumps。
+- 实测读取 README：
+  - layer 1/0/both/all 均 tool 成功，jumps 4 条；
+  - audit=pass、30.6s、答案正确；
+  - native_control=layer_scheduler。
+- 证据：docs/reports/app_capability_jumps_r13.json
+
 ## 边界
 
 - full 模式仍是**显式 opt-in**，不改变普通聊天/普通任务的默认安全边界。

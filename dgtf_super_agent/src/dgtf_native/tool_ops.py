@@ -30,11 +30,48 @@ LAYER_TOOLS = {
 
 # 层 -> 执行后端映射（与 LAYER_TOOLS 并列）
 LAYER_BACKENDS = {
-    "0": ("local", "workspace_tools"),
-    "1": ("remote", "dsh", "native_retrieval"),
+    "0": ("local",),
+    "1": ("remote", "dsh"),
     "both": ("remote", "kernel_engine"),
-    "all": ("native", "kernel_engine", "remote"),
+    "all": ("kernel_engine", "remote"),
 }
+
+
+def layer_capabilities(entry: str) -> list:
+    caps = [("tool", "workspace")]
+    caps.extend(("backend", x) for x in LAYER_BACKENDS.get(str(entry), ()))
+    return caps
+
+
+def run_backend_capability(name: str, task: str, ctx: dict = None,
+                           emit=None) -> dict:
+    c = dict(ctx or {})
+    c["permission"] = "workspace-write"
+    c["allow_web"] = True
+    try:
+        if name in ("remote", "dsh", "local", "workbuddy_chat",
+                    "workbuddy_tools"):
+            from ..backend_impls import build_registry
+            from .. import backend_dispatch as bd
+            c["backend"] = name
+            out = bd.dispatch(str(task or ""), c, build_registry(c))
+            return {"ok": bool(out.get("ok")),
+                    "answer": str(out.get("answer") or ""),
+                    "note": "backend:" + name}
+        if name == "kernel_engine":
+            from ..dgtf_arch import engine as _engine
+            plan = {"engine": "kernel_engine",
+                    "request": {"task": str(task or "")},
+                    "route": ["0", "1", "both", "all"],
+                    "dispatch_plan": {}, "budget": {}}
+            out = _engine.run_engine(plan, None, c, emit=emit)
+            return {"ok": bool(out.get("ok")),
+                    "answer": str(out.get("answer") or ""),
+                    "note": "backend:kernel_engine"}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "answer": "",
+                "note": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
+    return {"ok": False, "answer": "", "note": "backend_unavailable:" + name}
 
 
 def layer_backends(entry: str) -> list:
@@ -166,26 +203,58 @@ class NativeToolExecutor:
         self.done = set()
         self.tool_answer = ""
         self.evidence = []
+        self.jumps = []
 
     def execute(self, entry, context):
         ctx = dict(context or {})
         _e = str(entry)
         if _e in LAYER_TOOLS and _e not in self.done:
             self.done.add(_e)
-            try:
-                ans, ev = run_tool_operations(
-                    str(ctx.get("question") or ""), self.llm, self.root,
-                    self.permission, self.allow_web,
-                    max(2, int(self.max_tool_steps or 3)),
-                    emit=self.emit, allowed_names=LAYER_TOOLS[_e])
-                self.tool_answer = ans
-                self.evidence = list(self.evidence) + list(ev or [])
-                if ev:
-                    ctx["evidence"] = list(ctx.get("evidence") or []) + ev
-                if ans:
-                    ctx["question"] = (str(ctx.get("question") or "")
-                                       + (chr(10) * 2) + "本层工具操作结果（参考）："
-                                       + (chr(10) * 2) + ans[:2500])
-            except Exception:
-                pass
+            task = str(ctx.get("question") or "")
+            for _kind, _name in layer_capabilities(_e):
+                if _kind == "tool":
+                    try:
+                        ans, ev = run_tool_operations(
+                            task, self.llm, self.root, self.permission,
+                            self.allow_web,
+                            max(2, int(self.max_tool_steps or 3)),
+                            emit=self.emit,
+                            allowed_names=LAYER_TOOLS[_e])
+                    except Exception:
+                        ans, ev = "", []
+                    if ev or ans:
+                        self.tool_answer = ans or self.tool_answer
+                        self.evidence = list(self.evidence) + list(ev or [])
+                        self.jumps.append({"layer": _e, "capability":
+                                           "tool", "ok": True})
+                        if ev:
+                            ctx["evidence"] = (list(ctx.get("evidence") or [])
+                                               + list(ev or []))
+                        if ans:
+                            ctx["question"] = (
+                                task + (chr(10) * 2)
+                                + "本层工具操作结果（参考）："
+                                + (chr(10) * 2) + ans[:2500])
+                        break
+                    self.jumps.append({"layer": _e, "capability":
+                                       "tool", "ok": False})
+                else:
+                    res = run_backend_capability(_name, task, ctx,
+                                                 emit=self.emit)
+                    if res.get("ok") and res.get("answer"):
+                        self.jumps.append({"layer": _e, "capability":
+                                           "backend:" + _name, "ok": True})
+                        self.evidence.append({"title": "backend:" + _name,
+                                              "url": "backend://" + _name,
+                                              "claim": str(res.get("answer") or "")[:1200],
+                                              "date": ""})
+                        ctx["evidence"] = (list(ctx.get("evidence") or [])
+                                           + [self.evidence[-1]])
+                        ctx["question"] = (task + (chr(10) * 2)
+                                           + "本层后端结果（参考）："
+                                           + (chr(10) * 2)
+                                           + str(res.get("answer") or "")[:2500])
+                        break
+                    self.jumps.append({"layer": _e, "capability":
+                                       "backend:" + _name, "ok": False})
         return self.base.execute(entry, ctx)

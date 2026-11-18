@@ -40,6 +40,22 @@ class TestLayerToolMap(unittest.TestCase):
         self.assertIn("write_file", calls[2][0])
         self.assertIn("tool:read_file", [x.get("title") for x in outall["evidence"]])
 
+    def test_jumps_from_tool_to_backend(self):
+        def fake_tool(*a, **kw):
+            return "", []
+
+        def fake_backend(name, task, ctx=None, emit=None):
+            return {"ok": True, "answer": "backend answer",
+                    "note": "fake"}
+
+        ex = tool_ops.NativeToolExecutor(Base(), object(), ".", "workspace-write")
+        with mock.patch.object(tool_ops, "run_tool_operations", side_effect=fake_tool),              mock.patch.object(tool_ops, "run_backend_capability", side_effect=fake_backend):
+            out = ex.execute("1", {"question": "q"})
+        caps = [x["capability"] for x in ex.jumps]
+        self.assertIn("backend:remote", caps)
+        self.assertTrue(any(x.get("title", "").startswith("backend:")
+                            for x in out["evidence"]))
+
 
 if __name__ == "__main__":
     unittest.main()
