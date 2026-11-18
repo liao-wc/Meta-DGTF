@@ -467,3 +467,35 @@
 - 不把记忆内容当事实。
 - 不删除 EML 历史（只归档）。
 - 不为通过验收伪造证据。
+
+
+---
+
+# 执行状态（2026-11-19）
+
+| ID | 状态 | 证据 |
+|---|---|---|
+| SA-REM-01 | 完成 | eml_maintenance.py / scripts/eml_gc.py / test_eml_gc 3/3 |
+| SA-REM-02 | 完成 | category 字段 + API 过滤 + UI + 迁移测试 |
+| SA-REM-03 | 完成 | final_acceptance 40/9/0；browser_e2e 10/10 |
+| SA-REM-04 | 完成 | real/synthetic 分类、含合成开关、backfill |
+| SA-REM-05 | 完成 | feedback_rl_explore/c 配置 + UCB 审计 |
+| SA-REM-06 | 完成 | backend_q.json + backend_scores + cost/latency reward |
+| SA-REM-07 | 完成 | signed_only + human_label + UI 开关 |
+| SA-REM-08 | 完成 | 哈希向量 + 混合召回 |
+| SA-REM-09 | 完成 | 注入清洗 + 记忆预算 |
+| SA-REM-10 | 完成 | browser_e2e_latest.json 10 steps PASS |
+| SA-REM-11 | 完成（策略） | 功能分批提交；运行时数据保留并分类 |
+| SA-REM-12 | 完成（框架） | external_channels.py + dry-run + 测试 |
+| SA-REM-13 | 完成（检测/限权） | reward_hacking_risk + cap；完整隔离沙箱留后续 |
+| SA-REM-14 | 完成（可验证部分） | context_policy.py + memory budget |
+| SA-REM-15 | 完成（安装器） | install_headless_machine.py；需管理员执行 |
+| SA-REM-16 | 完成（扩展） | complex_live TASKS 3→6；新增 LLM 证据留后续 |
+
+最终门禁：
+- SA 373/373 PASS
+- App selftest 506/0
+- fast_gate 37/0
+- final_acceptance PASS 40 / SKIP 9 / FAIL 0
+- browser_e2e 10/10
+- P0P1P2 自检 9/0
