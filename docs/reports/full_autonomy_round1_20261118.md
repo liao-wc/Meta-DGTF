@@ -96,6 +96,16 @@
 - 如果 answer 类回答“无法读取/没有工具”，内核不结束，自动转入运行时工具循环；仍失败才走动态升级/回退。
 - 证据：docs/reports/app_one_shot_r8.json、app_dynamic_loop_r6.json、app_sa_core_r7.json
 
+## 天人合一：SA 内核 = DGTFNativeRuntime
+- sa_core 不再调用 run_autonomous/StatefulChainTeam；直接调用 dgtf_native.run_native。
+- 一个 LayerScheduler + JumpStack + EML 状态机拥有整个 run。
+- 工具/文件/web 是 native 运行内的操作（_tool_loop），不是第二套引擎。
+- 入口分类 answer/tools/research；answer 一次 native 回答，tools 先工具操作再 native 闭合；失败才走外层动态回退。
+- 实测：
+  - 日期：engine=sa_core、class=answer、audit=pass、18.0s
+  - 读取 README：engine=sa_core、class=tools、audit=pass
+- 证据：docs/reports/app_native_core_r9.json
+
 ## 边界
 
 - full 模式仍是**显式 opt-in**，不改变普通聊天/普通任务的默认安全边界。

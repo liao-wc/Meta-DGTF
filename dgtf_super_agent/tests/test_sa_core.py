@@ -5,43 +5,45 @@ from unittest import mock
 from dgtf_super_agent.src.dgtf_arch import sa_core
 
 
+class FakeLLM:
+    def chat(self, msgs, **kw):
+        return {"content": "ok"}
+
+
 class TestSACore(unittest.TestCase):
-    def test_core_runs_in_process_four_layers(self):
-        fake = {"total": {"status": "done",
-                          "answer": "今天是 2026-11-18",
-                          "steps": [{"step_id": "1", "ok": True,
-                                     "summary": "研究完成"}]},
-                "synthesis": {"answer": "今天是 2026-11-18"}}
-        with mock.patch.object(sa_core, "_llm", return_value=object()), \
-             mock.patch("dgtf_super_agent.src.autonomous.run_autonomous",
-                        return_value=fake):
-            out = sa_core.run_core(
-                {"engine": "backend_chain",
-                 "request": {"task": "今天日期是多少"},
-                 "budget": {}}, {"autonomy": "full"})
-        self.assertEqual(out["name"], "sa_core")
-        self.assertTrue(out["ok"])
-        self.assertIn("2026-11-18", out["answer"])
-        self.assertEqual(out["meta"]["engine"], "sa_core")
+    def _native(self, answer="今天是 2026-11-18", status="done"):
+        return {"status": status, "answer": answer, "control_plane":
+                "layer_scheduler", "route": ["1", "all"], "results": {},
+                "steps": 2, "jump_count": 0, "budget": {}, "error": ""}
 
-    def test_answer_refusal_adjusts_to_tools(self):
-        class FakeLLM:
-            def chat(self, msgs, **kw):
-                return {"content": "我无法读取时钟"}
-
-        fake = {"total": {"status": "done",
-                          "answer": "今天是 2026-11-18",
-                          "steps": [{"step_id": "1", "ok": True,
-                                     "summary": "工具读取完成"}]},
-                "synthesis": {"answer": "今天是 2026-11-18"}}
-        with mock.patch.object(sa_core, "_llm", return_value=FakeLLM()),              mock.patch("dgtf_super_agent.src.autonomous.run_autonomous",
-                        return_value=fake):
+    def test_answer_class_uses_native_runtime(self):
+        with mock.patch.object(sa_core, "_llm", return_value=FakeLLM()), \
+             mock.patch.object(sa_core, "_native_run",
+                               return_value=self._native()) as nr:
             out = sa_core.run_core(
                 {"capability_class": "answer",
                  "request": {"task": "今天日期是多少"}, "budget": {}},
                 {"autonomy": "full"})
+        self.assertEqual(out["name"], "sa_core")
         self.assertTrue(out["ok"])
-        self.assertIn("2026-11-18", out["answer"])
+        self.assertEqual(out["meta"]["native_control"], "layer_scheduler")
+        self.assertEqual(nr.call_args.args[4], ("1", "all"))
+
+    def test_tools_class_runs_tool_operation_then_native(self):
+        with mock.patch.object(sa_core, "_llm", return_value=FakeLLM()), \
+             mock.patch.object(sa_core, "_tool_loop",
+                               return_value=("工具答案", [{"title": "tool:read"}])), \
+             mock.patch.object(sa_core, "_native_run",
+                               return_value={"status": "partial", "answer": "",
+                                             "control_plane": "layer_scheduler",
+                                             "results": {}, "error": ""}):
+            out = sa_core.run_core(
+                {"capability_class": "tools",
+                 "request": {"task": "读取 README"}, "budget": {}},
+                {"autonomy": "full"})
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["answer"], "工具答案")
+        self.assertEqual(out["tools"], 1)
 
 
 if __name__ == "__main__":
