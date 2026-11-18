@@ -275,6 +275,7 @@ def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
     _orch = dict(exec_plan.get("orchestration") or {})
     _orch_mode = str((ctx or {}).get("orchestration") or "shadow").strip().lower()
     arch["task_profile"] = dict(exec_plan.get("task_profile") or _orch.get("profile") or {})
+    arch["permission"] = str((ctx or {}).get("permission") or "")
     arch["orchestration"] = {
         "schema": _orch.get("schema"),
         "mode": _orch_mode,

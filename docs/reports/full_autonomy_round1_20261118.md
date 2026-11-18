@@ -175,6 +175,13 @@
   - 深度研究 DAG：n1→n2 完成、status done、audit warn、421s（功能通，性能仍慢）。
 - 证据：docs/reports/app_dag_retry_r16.json、app_absorbed_r15.json
 
+## 全权限 + DAG 性能优化
+- App full 默认权限提升为 danger-full-access（arch.permission 可审计）；工具/写/命令/网络最高权限。
+- DAG 深度任务：421s → 159.6s（n1 仅执行 1 层工具，n2 复用结构化结果）。
+- 单任务 README：30.4s → 23.8s；日期 fast_answer 2.3s。
+- 工具按层选择性执行：非动作任务只在 layer 1 执行工具；动作任务才在 1/all 执行，保留层映射但避免 4 层重复工具循环。
+- 证据：docs/reports/app_optimized_r17.json、app_permission_optimized_r18.json
+
 ## 边界
 
 - full 模式仍是**显式 opt-in**，不改变普通聊天/普通任务的默认安全边界。

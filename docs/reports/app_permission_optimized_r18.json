@@ -1,0 +1,24 @@
+{
+ "读取 README.md 第一行，只回答内容": {
+  "status": "done",
+  "engine": "sa_core",
+  "permission": "danger-full-access",
+  "audit": "pass",
+  "answer": "研究结论：# Meta-DGTF-道生三阶模型\n\n辩证综合：1 层给出可判定候选 q1：README.md 首行内容为「# Meta-DGTF-道生三阶模型」，来源 tool://read_file，置信度 0.99。0 层不提供替代答案，而是提出八个方面（a1–a8）对该答案的可执行性、边界语义、路径基准、证据强度、编码一致性与层级目标张力进行质疑。论证场中，q1 在“内容值”维度上未被任何反例直接击败——0 层全部为 neutral/negative 的方面性悬置，无一条给出与 q1 冲突的替代首行文本，故 q1 作为候选答案保留而非被击败。但 q1 的 0.99 置信度被 a5 削弱：单",
+  "elapsed": 23.8,
+  "control": "layer_scheduler",
+  "gate": true,
+  "dag": null
+ },
+ "今天日期是多少": {
+  "status": "done",
+  "engine": "sa_core",
+  "permission": "danger-full-access",
+  "audit": "pass",
+  "answer": "今天是 2026 年 11 月 18 日，星期三。",
+  "elapsed": 2.3,
+  "control": "fast_answer",
+  "gate": false,
+  "dag": null
+ }
+}

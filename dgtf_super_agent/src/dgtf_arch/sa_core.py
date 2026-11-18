@@ -160,7 +160,8 @@ def _run_dag(exec_plan: dict, c: dict, llm, emit=None) -> dict:
                     base, llm, str(c.get("root") or "."),
                     str(c.get("permission") or "workspace-write"),
                     bool(c.get("allow_web", True)),
-                    int(c.get("max_tool_steps") or 6), emit=emit)
+                    int(c.get("max_tool_steps") or 6), emit=emit,
+                    tool_layers=("1",))
                 out = _native_run(task, node_ctx, ex, [], ("0", "1", "both", "all"),
                                   emit=emit)
                 res = {"answer": str(out.get("answer") or ""),
@@ -193,7 +194,8 @@ def _run_dag(exec_plan: dict, c: dict, llm, emit=None) -> dict:
             _ex = _NTE(_base, llm, str(c.get("root") or "."),
                        str(c.get("permission") or "workspace-write"),
                        bool(c.get("allow_web", True)),
-                       int(c.get("max_tool_steps") or 6), emit=emit)
+                       int(c.get("max_tool_steps") or 6), emit=emit,
+                       tool_layers=("1",))
             _fb = _native_run(str((exec_plan.get("request") or {}).get("task") or task),
                               dict(c, max_tokens=max(60000, int(c.get("max_tokens") or 0)),
                                    max_calls=max(16, int(c.get("max_calls") or 0)),
@@ -280,11 +282,17 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
     executor = base
     if cap in ("tools", "research"):
         from ..dgtf_native.tool_ops import NativeToolExecutor
+        _low = task.lower()
+        _action = any(w in _low for w in (
+            "写入", "修改", "创建", "删除", "运行", "执行", "测试", "部署",
+            "命令", "git add", "git commit", "write", "run ", "execute"))
+        _tl = ("1", "all") if _action else ("1",)
         executor = NativeToolExecutor(
             base, llm, str(c.get("root") or "."),
             str(c.get("permission") or "workspace-write"),
             bool(c.get("allow_web", True)),
-            int(c.get("max_tool_steps") or 6), emit=emit)
+            int(c.get("max_tool_steps") or 6), emit=emit,
+            tool_layers=_tl)
     _gate = None
     if c.get("native_gate", True):
         try:
@@ -343,6 +351,7 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
         "tools": tools_n,
         "changed": [], "tokens": 0, "plan": {},
         "meta": {"engine": "sa_core", "capability_class": cap,
+                 "permission": str(c.get("permission") or ""),
                  "native_control": out.get("control_plane") or "",
                  "native_status": status,
                  "layer_map": _layer_map(),

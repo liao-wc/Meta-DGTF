@@ -29,7 +29,8 @@ class TestLayerToolMap(unittest.TestCase):
             calls.append((set(allowed_names or []), max_tool_steps))
             return "tool answer", [{"title": "tool:read_file"}]
 
-        ex = tool_ops.NativeToolExecutor(Base(), object(), ".", "workspace-write")
+        ex = tool_ops.NativeToolExecutor(Base(), object(), ".", "workspace-write",
+                                         tool_layers=("0", "1", "all"))
         with mock.patch.object(tool_ops, "run_tool_operations", side_effect=fake):
             out0 = ex.execute("0", {"question": "q"})
             out1 = ex.execute("1", {"question": "q"})
@@ -48,7 +49,8 @@ class TestLayerToolMap(unittest.TestCase):
             return {"ok": True, "answer": "backend answer",
                     "note": "fake"}
 
-        ex = tool_ops.NativeToolExecutor(Base(), object(), ".", "workspace-write")
+        ex = tool_ops.NativeToolExecutor(Base(), object(), ".", "workspace-write",
+                                         tool_layers=("0", "1", "all"))
         with mock.patch.object(tool_ops, "run_tool_operations", side_effect=fake_tool),              mock.patch.object(tool_ops, "run_backend_capability", side_effect=fake_backend):
             out = ex.execute("1", {"question": "q"})
         caps = [x["capability"] for x in ex.jumps]

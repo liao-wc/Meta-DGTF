@@ -1,0 +1,43 @@
+{
+ "read": {
+  "status": "done",
+  "engine": "sa_core",
+  "class": "tools",
+  "permission": null,
+  "audit": "pass",
+  "answer": "研究结论：# Meta-DGTF-道生三阶模型\n\n辩证综合：1 层给出候选答案“# Meta-DGTF-道生三阶模型”（confidence 0.97，provenance tool://read_file），0 层则从十个方面拆解该答案的可疑前提：文件存在性与可读性未复验（a1）、'第一行'的解析口径未声明（a2）、'只回答内容'与本层禁止输出 answer 的契约冲突（a3）、单一工具调用无交叉验证（a4）、BOM/CRLF/标题标记等编码边界（a5）、'内容'是否含 Markdown 标记（a6）、路径歧义（a7）、时效性（a8）、confidence 校准依据缺失（a9）、任务意图不唯一（a10）。综合来看，1 的答案在'若文件存在且首行为物理首行且内容含标记'这一口径下是自洽的，但该口径本身未被前序层声明，且本层无法复验工具调用，因此答案的可采性依附于未决口径而非被证伪；0 的方",
+  "elapsed": 22.1,
+  "dag": null,
+  "gate": true
+ },
+ "deep": {
+  "status": "done",
+  "engine": "sa_core",
+  "class": "tools",
+  "permission": null,
+  "audit": "warn",
+  "answer": "最终交付答案：\n\n**决策：采纳「DGTF 原生侧为唯一可验证且可安全回滚的选项」作为当前决策。**\n\n依据（均来自前序已验证结果）：\n\n1. **原生侧有组件级运行痕迹**：native-adapter 92/0.0421/0.997；native-gate-engine 81/0.0/0.992；native-budget-floor 13/0.0/0.996；sa-fp-repair 13/0.0/0.993；sc-orch-auto 5/—/0.994，并具备 actions/decision/not_do/provenance/residual_risks 等 episodic 产物键。\n2. **backend_chain 侧在本次检索面内零事件、零指标、外部证据列表为空**，按 *backend_chain* 递归文件名扫描无命中（仅覆盖文件名面）。\n3. **二者是并存双线",
+  "elapsed": 159.6,
+  "dag": [
+   {
+    "node": "n1",
+    "status": "done",
+    "cap": "decision",
+    "jumps": [
+     {
+      "layer": "1",
+      "capability": "tool",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "node": "n2",
+    "status": "done",
+    "cap": "synthesis",
+    "jumps": []
+   }
+  ],
+  "gate": false
+ }
+}

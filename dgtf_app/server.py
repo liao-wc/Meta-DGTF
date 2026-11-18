@@ -22297,7 +22297,7 @@ class Handler(BaseHTTPRequestHandler):
                                 and "permission" not in _payload_ur
                                 and not bool(_payload_ur.get("dry_run"))):
                             _d_ctx["autonomy"] = "full"
-                            _d_ctx["permission"] = "workspace-write"
+                            _d_ctx["permission"] = "danger-full-access"
                             _d_ctx["allow_web"] = True
                             _d_ctx["allowed_tools"] = ["*"]
                     except Exception:

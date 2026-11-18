@@ -228,7 +228,7 @@ class NativeToolExecutor:
     """LayerExecutor wrapper: executes tools once inside layer 1, then
     delegates to the normal contract validator/LLM layer executor."""
     def __init__(self, base, llm, root, permission, allow_web=True,
-                 max_tool_steps=6, emit=None):
+                 max_tool_steps=6, emit=None, tool_layers=("1",)):
         self.base = base
         self.llm = llm
         self.root = root
@@ -236,6 +236,7 @@ class NativeToolExecutor:
         self.allow_web = allow_web
         self.max_tool_steps = max_tool_steps
         self.emit = emit
+        self.tool_layers = set(tool_layers or ("1",))
         self.done = set()
         self.tool_answer = ""
         self.evidence = []
@@ -244,7 +245,7 @@ class NativeToolExecutor:
     def execute(self, entry, context):
         ctx = dict(context or {})
         _e = str(entry)
-        if _e in LAYER_TOOLS and _e not in self.done:
+        if _e in LAYER_TOOLS and _e in self.tool_layers and _e not in self.done:
             self.done.add(_e)
             task = str(ctx.get("question") or "")
             for _kind, _name in layer_capabilities(_e):
