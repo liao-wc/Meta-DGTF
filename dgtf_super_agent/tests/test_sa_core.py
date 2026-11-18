@@ -96,5 +96,77 @@ class TestSACore(unittest.TestCase):
         self.assertGreaterEqual(out["meta"]["dag"]["parallel_batches"], 1)
 
 
+class OptionalBackend:
+    name = "stub_optional"
+    kind = "chat"
+    capabilities = ("chat",)
+    cost = 0
+    quality = 2
+
+    def __init__(self, answer="来自可选后端", ok=True):
+        self.answer = answer
+        self.ok = ok
+        self.calls = 0
+
+    def available(self, ctx):
+        return True, ""
+
+    def run(self, task, ctx=None, emit=None):
+        from dgtf_super_agent.src.backend_dispatch import BackendResult
+        self.calls += 1
+        return BackendResult(self.ok, answer=self.answer, note="stub")
+
+
+class TestOptionalBackendsInDefaultBrain(unittest.TestCase):
+    def _registry(self, backend):
+        from dgtf_super_agent.src.backend_dispatch import BackendRegistry
+        reg = BackendRegistry()
+        reg.register(backend)
+        return reg
+
+    def test_no_llm_uses_optional_backend(self):
+        backend = OptionalBackend("stub answer")
+        reg = self._registry(backend)
+        with mock.patch.object(sa_core, "_llm", return_value=None):
+            out = sa_core.run_core(
+                {"capability_class": "answer",
+                 "request": {"task": "今天日期是多少"}, "budget": {}},
+                {"backend_registry": reg})
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["answer"], "stub answer")
+        self.assertTrue(out["meta"]["optional_backends"])
+        self.assertEqual(backend.calls, 1)
+
+    def test_llm_failure_falls_back_to_optional_backend(self):
+        backend = OptionalBackend("fallback answer")
+        reg = self._registry(backend)
+
+        class BrokenLLM:
+            def chat(self, msgs, **kw):
+                raise RuntimeError("remote down")
+
+        with mock.patch.object(sa_core, "_llm", return_value=BrokenLLM()):
+            out = sa_core.run_core(
+                {"capability_class": "answer",
+                 "request": {"task": "今天日期是多少"}, "budget": {}},
+                {"backend_registry": reg})
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["answer"], "fallback answer")
+        self.assertEqual(backend.calls, 1)
+
+    def test_llm_success_does_not_call_optional_backend(self):
+        backend = OptionalBackend("should not use")
+        reg = self._registry(backend)
+        with mock.patch.object(sa_core, "_llm", return_value=AnsLLM()),              mock.patch.object(sa_core, "_native_run") as nr:
+            out = sa_core.run_core(
+                {"capability_class": "answer",
+                 "request": {"task": "今天日期是多少"}, "budget": {}},
+                {"backend_registry": reg})
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["answer"], "2026-11-18")
+        self.assertEqual(backend.calls, 0)
+        nr.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

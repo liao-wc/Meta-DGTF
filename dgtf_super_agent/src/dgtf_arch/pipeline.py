@@ -334,6 +334,13 @@ def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
                 "claims": [str(x.get("claim") or x.get("title") or "")[:400]
                            for x in (_retrieval.get("items") or [])[:5]]}
     _ctx_engine = dict(ctx or {})
+    # 默认大脑可用的可选后端注册表：sa_core 在无 key / 主答案失败 / native
+    # 失败时用 backend_dispatch 链兜底，DSH/WorkBuddy/网页版/本地真正参与。
+    try:
+        if registry is not None:
+            _ctx_engine["backend_registry"] = registry
+    except Exception:
+        pass
     if _retrieval:
         _ctx_engine["_retrieval"] = _retrieval
     if _workspace_ctx:

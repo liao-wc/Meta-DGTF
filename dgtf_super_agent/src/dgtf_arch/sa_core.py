@@ -46,6 +46,79 @@ def _native_run(task, c, executor, evidence, route, emit=None):
                       root=str(c.get("root") or "."), emit=emit)
 
 
+
+
+def _backends_enabled(c: dict) -> bool:
+    if c.get("dry_run"):
+        return False
+    return c.get("optional_backends", True) is not False
+
+
+def _backend_registry(c: dict):
+    return c.get("backend_registry") or c.get("_registry")
+
+
+def _run_backend_answer(task: str, c: dict, emit=None) -> dict:
+    """把可选后端链接进默认大脑：DSH/WorkBuddy/网页版/远端/本地按质量与可用性排序。
+
+    只在主 LLM 不可用、主答案失败或 native 失败时调用；不抢主路径，
+    但默认 SA 不再因为“只有远端 API 一条路”而丢掉可选执行端。
+    """
+    reg = _backend_registry(c)
+    if reg is None:
+        return {}
+    from .. import backend_dispatch as bd
+    try:
+        planned = bd.plan(task, dict(c or {}), reg)
+        out = bd.dispatch(task, dict(c or {}), reg, emit=emit,
+                          planned=planned)
+    except Exception as exc:  # noqa: BLE001
+        return {"schema": contracts.ENGINE_SCHEMA, "name": "sa_core",
+                "ok": False, "answer": "", "backend": "",
+                "stop_reason": "optional_backend_error: %s"
+                               % (type(exc).__name__,),
+                "lanes": {}, "attempts": [], "evidence": [], "tools": 0,
+                "changed": [], "tokens": 0, "plan": {},
+                "meta": {"engine": "sa_core",
+                         "optional_backends": True},
+                "output": "", "events": [],
+                "ms": 0, "fallback_from": ""}
+    answer = str((out or {}).get("answer") or "").strip()
+    ok = bool(answer) and bool((out or {}).get("ok"))
+    if not ok:
+        return {}
+    chain = list(((out or {}).get("plan") or {}).get("chain") or [])
+    return {
+        "schema": contracts.ENGINE_SCHEMA, "name": "sa_core", "ok": True,
+        "answer": answer, "backend": str((out or {}).get("backend") or ""),
+        "stop_reason": str((out or {}).get("stop_reason") or "ok"),
+        "lanes": {"1": {"lane": "1", "title": "可选后端回答",
+                        "status": "done", "output": answer[:1200],
+                        "tool_events": 0, "summary": ""},
+                  "all": {"lane": "all", "title": "闭合",
+                          "status": "done",
+                          "output": "backend_chain=%s" % ",".join(chain),
+                          "tool_events": 0, "summary": ""}},
+        "attempts": list((out or {}).get("attempts") or []),
+        "evidence": [], "tools": 0, "changed": [], "tokens": 0,
+        "plan": dict((out or {}).get("plan") or {}),
+        "meta": {"engine": "sa_core", "capability_class": "answer",
+                 "optional_backends": True,
+                 "optional_backend_chain": chain,
+                 "optional_backend": str((out or {}).get("backend") or ""),
+                 "engine_intent": "backend_chain",
+                 "native_control": "optional_backend_fallback"},
+        "output": answer, "events": [], "ms": 0,
+        "fallback_from": "sa_core",
+    }
+
+
+def _backend_fallback(task: str, c: dict, emit=None) -> dict:
+    if not _backends_enabled(c):
+        return {}
+    return _run_backend_answer(task, c, emit=emit)
+
+
 def _run_answer(task: str, llm, c: dict, emit=None) -> dict:
     """Fast native answer operation: no research/debate/closure layers."""
     import time as _t
@@ -439,6 +512,9 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
               or "tools")
     llm = _llm(c)
     if llm is None:
+        _fb = _backend_fallback(task, c, emit=emit)
+        if _fb:
+            return _fb
         return {
             "schema": contracts.ENGINE_SCHEMA, "name": "sa_core", "ok": False,
             "answer": "", "backend": "sa_core",
@@ -489,9 +565,19 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
     _dag_nodes = list(((exec_plan.get("orchestration") or {}).get("nodes")
                        or []))
     if _mode == "answer":
-        return _run_answer(task, llm, c, emit=emit)
+        _res = _run_answer(task, llm, c, emit=emit)
+        if not _res.get("ok"):
+            _fb = _backend_fallback(task, c, emit=emit)
+            if _fb:
+                return _fb
+        return _res
     if _mode == "fast_tool" and _is_simple_read(task):
-        return _run_fast_tool(task, llm, c, emit=emit)
+        _res = _run_fast_tool(task, llm, c, emit=emit)
+        if not _res.get("ok"):
+            _fb = _backend_fallback(task, c, emit=emit)
+            if _fb:
+                return _fb
+        return _res
     if len(_dag_nodes) > 1 and _mode == "native":
         _dr = _run_dag(exec_plan, c, llm, emit=emit)
         try:
@@ -585,6 +671,11 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
         pass
     _tool_ev = list(getattr(executor, "evidence", None) or [])
     tools_n = len(_tool_ev)
+    if not ok:
+        _fb = _backend_fallback(task, c, emit=emit)
+        if _fb:
+            _fb["meta"]["native_failed"] = True
+            return _fb
     return {
         "schema": contracts.ENGINE_SCHEMA, "name": "sa_core", "ok": ok,
         "answer": answer, "backend": "sa_core",

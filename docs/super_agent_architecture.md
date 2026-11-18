@@ -330,6 +330,9 @@ L5 当前有三条执行路径：
    - native：dgtf_native.run_native，LayerScheduler + JumpStack + 四层契约 + EML
    - _run_dag：多节点计划，独立节点并行
    简单 answer/read 不再额外调用规划模型；复杂任务计划缓存 TTL 300s。
+   可选后端参与默认大脑：pipeline 把 registry 注入 ctx，sa_core 在无 LLM key、
+   主答案失败或 native 失败时调用 backend_dispatch，按质量/成本/可用性选择
+   DSH、WorkBuddy、网页版、远端或本地后端；dry_run 不调用外部后端。
 3. engine_mod：只保留 dgtf_native / kernel_engine / dry 三个适配器。
    backend_chain / agent_loop 已并入 dgtf_native 的 chat/tools intent；
    dgtf_engine 已移除，归一到 kernel_engine。
