@@ -43,8 +43,11 @@ def record(root, plan: dict, elapsed_ms: float, ok: bool,
     row = data.setdefault("modes", {}).setdefault(k, {
         "mode": (plan or {}).get("mode") or "native",
         "layers": (plan or {}).get("layers") or [],
+        "task_class": (plan or {}).get("task_class") or "",
         "n": 0, "ok": 0, "fail": 0, "avg_ms": 0.0, "tokens": 0,
         "last_at": ""})
+    if (plan or {}).get("task_class"):
+        row["task_class"] = str((plan or {}).get("task_class"))[:40]
     ms = max(0.0, float(elapsed_ms or 0))
     row["n"] = int(row.get("n") or 0) + 1
     if ok:

@@ -150,3 +150,20 @@ Super Agent 已完成 P0-P3 四阶段自主闭环，并通过无人值守目标�
   - 读取 README：3.1s，control=fast_tool（此前模型选 native 为 26s）
   - 日期：2.7s，control=fast_answer
 - 证据：docs/reports/dynamic_optimal_live.json
+
+
+## 任务类动态最优（16:28）
+
+- dynamic_orchestrator 增加 task_class：
+  answer / read / action / research / qa
+- optimizer 按任务类纠偏：
+  - read → fast_tool
+  - answer → answer
+  - action 被模型误判为 answer → native layers=[1,all]
+  - research 被误判为 answer → native layers=[1,both,all]
+  - 小预算（task_timeout<=90s）且 native 多层的非动作任务 → 降到 layers=[1]
+- orchestration_stats 记录 mode/layers/task_class/n/ok/fail/avg_ms。
+- 实测：
+  - README：4.1s，fast_tool，plan.source=model+optimizer，task_class=read
+  - 日期：2.5s，answer，task_class=answer
+- 证据：docs/reports/dynamic_optimal_r2.json

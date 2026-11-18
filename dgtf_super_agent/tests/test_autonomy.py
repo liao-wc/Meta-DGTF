@@ -202,6 +202,18 @@ class TestAutonomyP0(unittest.TestCase):
             record(td, {"mode": "fast_tool", "layers": ["1"]}, 2400, True)
             self.assertEqual(snapshot(td)["modes"][0]["mode"], "fast_tool")
 
+    def test_runtime_optimizer_task_classes(self):
+        from dgtf_super_agent.src.dgtf_arch.dynamic_orchestrator import DynamicOrchestrator
+        with tempfile.TemporaryDirectory() as td:
+            o = DynamicOrchestrator(None, td)
+            a = o.optimize({"mode": "native", "layers": ["1"],
+                            "task_class": "answer"}, "你好", {})
+            self.assertEqual(a["mode"], "answer")
+            b = o.optimize({"mode": "answer", "layers": [],
+                            "task_class": "action"}, "修改 README 并运行测试", {})
+            self.assertEqual(b["mode"], "native")
+            self.assertIn("all", b["layers"])
+
 
 if __name__ == "__main__":
     unittest.main()

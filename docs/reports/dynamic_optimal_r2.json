@@ -1,0 +1,39 @@
+{
+ "读取 README.md 第一行，只回答内容": {
+  "status": "done",
+  "audit": "pass",
+  "answer": "# Meta-DGTF-道生三阶模型\n\n## 补充证据\n\n- tool://read_file",
+  "elapsed": 4.1,
+  "control": "fast_tool",
+  "plan": {
+   "mode": "fast_tool",
+   "layers": [
+    "1"
+   ],
+   "tools": [
+    "read_file",
+    "list_files"
+   ],
+   "backends": [],
+   "task_class": "read",
+   "reason": "单文件读取任务，native 层直接调用 read_file 即可；runtime_optimizer:simple_read",
+   "source": "model+optimizer"
+  }
+ },
+ "今天日期是多少": {
+  "status": "done",
+  "audit": "pass",
+  "answer": "今天是 2026 年 11 月 18 日，星期三。",
+  "elapsed": 2.5,
+  "control": "fast_answer",
+  "plan": {
+   "mode": "answer",
+   "layers": [],
+   "tools": [],
+   "backends": [],
+   "task_class": "answer",
+   "reason": "简单日期查询，直接回答",
+   "source": "model"
+  }
+ }
+}

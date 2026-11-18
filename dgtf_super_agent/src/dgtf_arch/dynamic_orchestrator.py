@@ -31,6 +31,23 @@ def _extract(text: str) -> dict:
         return {}
 
 
+def task_class(task: str, cap: str = "") -> str:
+    low = str(task or "").lower()
+    if any(w in low for w in ("修改", "写入", "创建", "删除", "运行",
+                              "执行", "测试", "部署", "git add", "git commit",
+                              "write", "run ", "execute", "fix", "implement")):
+        return "action"
+    if any(w in low for w in ("深度研究", "全面研究", "调研", "论证",
+                              "比较", "证据", "research", "analyze")):
+        return "research"
+    if any(w in low for w in ("读取", "查看", "阅读", "打开", "read ",
+                              "list ", "显示")):
+        return "read"
+    if cap in ("answer", "chat"):
+        return "answer"
+    return "qa"
+
+
 def _fallback(task: str, cap: str = "") -> dict:
     low = str(task or "").lower()
     if cap in ("answer", "chat"):
@@ -99,6 +116,45 @@ class DynamicOrchestrator:
                       "source": str(p.get("source") or "model") + "+optimizer",
                       "reason": (str(p.get("reason") or "") +
                                  "；runtime_optimizer:simple_read")})
+        cls = str(p.get("task_class") or task_class(task))
+        p["task_class"] = cls
+        if cls == "answer" and p.get("mode") not in ("answer", "fast_tool"):
+            p = dict(p)
+            p.update({"mode": "answer", "layers": [],
+                      "source": str(p.get("source") or "model") + "+optimizer",
+                      "reason": (str(p.get("reason") or "") +
+                                 "；runtime_optimizer:task_class_answer")})
+        elif cls == "action" and p.get("mode") in ("answer", "fast_tool"):
+            p = dict(p)
+            p.update({"mode": "native", "layers": ["1", "all"],
+                      "tools": ["read_file", "write_file", "edit_file",
+                                "run_shell", "run_python"],
+                      "backends": [b for b in (p.get("backends") or []) if b],
+                      "source": str(p.get("source") or "model") + "+optimizer",
+                      "reason": (str(p.get("reason") or "") +
+                                 "；runtime_optimizer:task_class_action")})
+        elif cls == "research" and p.get("mode") in ("answer", "fast_tool"):
+            p = dict(p)
+            p.update({"mode": "native", "layers": ["1", "both", "all"],
+                      "source": str(p.get("source") or "model") + "+optimizer",
+                      "reason": (str(p.get("reason") or "") +
+                                 "；runtime_optimizer:task_class_research")})
+        try:
+            _budget = float(c.get("task_timeout_s")
+                            or c.get("max_wall_s") or 0)
+        except Exception:
+            _budget = 0.0
+        if (_budget and _budget <= 90 and p.get("mode") == "native"
+                and len(p.get("layers") or []) > 1):
+            p = dict(p)
+            if cls in ("read", "answer"):
+                p.update({"mode": "answer", "layers": [],
+                          "reason": (str(p.get("reason") or "") +
+                                     "；runtime_optimizer:budget_downgrade")})
+            elif cls != "action":
+                p["layers"] = ["1"]
+                p["reason"] = (str(p.get("reason") or "") +
+                               "；runtime_optimizer:budget_downgrade")
         return p
 
     def record(self, plan: dict, elapsed_ms: float, ok: bool) -> dict:
@@ -144,6 +200,7 @@ class DynamicOrchestrator:
         c = dict(ctx or {})
         inv = self.inventory()
         fallback = _fallback(task, cap)
+        fallback["task_class"] = task_class(task, cap)
         if (fallback.get("mode") == "fast_tool"
                 and c.get("fast_tool") is False):
             fallback = {"mode": "native", "layers": ["1", "all"],
@@ -191,5 +248,6 @@ class DynamicOrchestrator:
                     if str(x) in inv["backends"]]
         return {"mode": mode, "layers": layers, "tools": tools,
                 "backends": backends,
+                "task_class": task_class(task, cap),
                 "reason": str(obj.get("reason") or "")[:300],
                 "source": "model"}
