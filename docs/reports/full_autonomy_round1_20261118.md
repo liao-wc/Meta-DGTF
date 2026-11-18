@@ -182,6 +182,15 @@
 - 工具按层选择性执行：非动作任务只在 layer 1 执行工具；动作任务才在 1/all 执行，保留层映射但避免 4 层重复工具循环。
 - 证据：docs/reports/app_optimized_r17.json、app_permission_optimized_r18.json
 
+## 全权限 + 极致快路径 + 本地能力安装
+- App full 权限 = danger-full-access；arch.permission 可审计。
+- 新增 fast_tool：简单只读任务直接工具操作，不再跑四层；README 读取 23.8s → **2.4s**，audit pass。
+- 深度 DAG 128.7s（原 159.6s / 421s）。
+- 已安装本地能力到 D:\DGTF_runtime_deps：
+  bs4/lxml/pypdf/openpyxl/python-docx/python-pptx/Pillow/httpx，
+  capabilities/manifest.json all_ok=true。
+- 证据：docs/reports/app_fasttool_r20.json、app_fastroute_r19.json
+
 ## 边界
 
 - full 模式仍是**显式 opt-in**，不改变普通聊天/普通任务的默认安全边界。

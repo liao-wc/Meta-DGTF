@@ -119,6 +119,51 @@ def _run_answer(task: str, llm, c: dict, emit=None) -> dict:
     return _res
 
 
+def _is_simple_read(task: str) -> bool:
+    low = str(task or "").lower()
+    if not any(w in low for w in ("读取", "查看", "阅读", "read ", "list ",
+                                  "打开", "显示")):
+        return False
+    if any(w in low for w in ("修改", "写入", "创建", "删除", "运行", "执行",
+                              "测试", "部署", "深度研究", "全面研究", "分析")):
+        return False
+    return True
+
+
+def _run_fast_tool(task: str, llm, c: dict, emit=None) -> dict:
+    from ..dgtf_native.tool_ops import LAYER_TOOLS, run_tool_operations
+    t0 = time.time()
+    ans, ev = run_tool_operations(
+        task, llm, str(c.get("root") or "."),
+        str(c.get("permission") or "workspace-write"),
+        bool(c.get("allow_web", True)), 4, emit=emit,
+        allowed_names=LAYER_TOOLS["1"])
+    ok = bool(str(ans or "").strip())
+    return {
+        "schema": contracts.ENGINE_SCHEMA, "name": "sa_core", "ok": ok,
+        "answer": str(ans or ""), "backend": "sa_core",
+        "stop_reason": "ok" if ok else "fast_tool_empty",
+        "lanes": {"1": {"lane": "1", "title": "工具", "status":
+                        "done" if ok else "error",
+                        "output": str(ans or "")[:1200],
+                        "tool_events": len(ev or []), "summary": ""}},
+        "attempts": [{"backend": "sa_core", "ok": ok,
+                      "note": "fast tool operation", "ms":
+                      int((time.time() - t0) * 1000)}],
+        "evidence": list(ev or []), "tools": len(ev or []),
+        "changed": [], "tokens": 0, "plan": {},
+        "meta": {"engine": "sa_core", "capability_class": "tools",
+                 "permission": str(c.get("permission") or ""),
+                 "native_control": "fast_tool",
+                 "native_status": "done" if ok else "blocked",
+                 "layer_map": _layer_map(),
+                 "capability_jumps": [{"layer": "1", "capability": "tool",
+                                       "ok": ok}]},
+        "output": str(ans or ""), "events": [],
+        "ms": int((time.time() - t0) * 1000), "fallback_from": "",
+    }
+
+
 def _run_dag(exec_plan: dict, c: dict, llm, emit=None) -> dict:
     """Planner/coordinator absorbed into the SA core: execute the native
     orchestration DAG, each node through the same native runtime."""
@@ -162,7 +207,7 @@ def _run_dag(exec_plan: dict, c: dict, llm, emit=None) -> dict:
                     bool(c.get("allow_web", True)),
                     int(c.get("max_tool_steps") or 6), emit=emit,
                     tool_layers=("1",))
-                out = _native_run(task, node_ctx, ex, [], ("0", "1", "both", "all"),
+                out = _native_run(task, node_ctx, ex, [], ("1", "all"),
                                   emit=emit)
                 res = {"answer": str(out.get("answer") or ""),
                        "ok": bool(out.get("ok")),
@@ -200,7 +245,7 @@ def _run_dag(exec_plan: dict, c: dict, llm, emit=None) -> dict:
                               dict(c, max_tokens=max(60000, int(c.get("max_tokens") or 0)),
                                    max_calls=max(16, int(c.get("max_calls") or 0)),
                                    task_timeout_s=max(600.0, float(c.get("task_timeout_s") or 0))),
-                              _ex, [], ("0", "1", "both", "all"), emit=emit)
+                              _ex, [], ("1", "all"), emit=emit)
             answer = str(_fb.get("answer") or "")
         except Exception:
             answer = ""
@@ -264,6 +309,9 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
         return _run_dag(exec_plan, c, llm, emit=emit)
     if cap in ("answer", "chat"):
         return _run_answer(task, llm, c, emit=emit)
+    if (cap == "tools" and c.get("fast_tool", True)
+            and _is_simple_read(task)):
+        return _run_fast_tool(task, llm, c, emit=emit)
     evidence = []
     _ev_status = ""
     if cap in ("tools", "research"):
@@ -276,8 +324,13 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
             _ev_status = str(_ev.get("status") or "")
         except Exception:
             evidence, _ev_status = [], "error"
-    route = (symbolic.ROUTE_PRESETS["tools"] if cap in ("tools", "research")
-             else ("1", "all"))
+    # 性能路由：工具任务不再跑完整 0/1/both/all；研究保留对撞层。
+    if cap == "tools":
+        route = ("1", "all")
+    elif cap == "research":
+        route = ("1", "both", "all")
+    else:
+        route = ("1", "all")
     base = LLMLayerExecutor(llm=llm)
     executor = base
     if cap in ("tools", "research"):

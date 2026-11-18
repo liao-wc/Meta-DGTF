@@ -1,0 +1,27 @@
+{
+ "read": {
+  "status": "done",
+  "engine": "sa_core",
+  "permission": "danger-full-access",
+  "audit": "pass",
+  "answer": "研究结论：# Meta-DGTF-道生三阶模型\n\n辩证综合：1 层给出可判定候选 q1：README.md 首行内容为「# Meta-DGTF-道生三阶模型」，置信度 0.99，引用 tool://read_file。0 层从十个方面摊开该答案的成立条件，其中 a1（文件存在性与读取回执缺失）、a2（“第一行”界定歧义：物理首行/首个非空行/BOM 与 CRLF 处理）、a4（前序答案真实性不可复核）、a6（首行含 # 标记与不可见字符，内容是否含标记未定）、a10（输出净化边界）构成对 q1 的直接削弱：q1 的文本在语义上可成立，但其“可复核性”与“首行唯一化”未被闭合。a3（用户“只回答内容”与本层 JSON 契约的形态冲突）与 a8（任务层级错配）属于交付形态张力，不否定内容本身。a5、a9 为中性风险：候选文本可能为标题行/元数据行，且读取时刻与回答时刻无版本哈希保证。综合：q1",
+  "elapsed": 27.6,
+  "native_route": [
+   "1",
+   "all"
+  ],
+  "control": "layer_scheduler",
+  "gate": true
+ },
+ "deep": {
+  "status": "done",
+  "engine": "sa_core",
+  "permission": "danger-full-access",
+  "audit": "warn",
+  "answer": "基于前序研究结果，最终交付答案如下：\n\n**可判定结论**\n1. DGTF 原生侧存在组件级运行痕迹与可审计产物链：native-adapter（support_n=92、surprise=0.0421、retention=0.997）、native-gate-engine（81、0.0、0.992）、native-budget-floor（13、—、0.996）、sa-fp-repair（13、—、0.993）、sc-orch-auto（5、—、0.994），附 actions/decision/not_do/provenance/residual_risks 及事件 evt-003998/evt-003969/evt-002391/evt-004001。\n2. backend_chain 在给定证据面内**无运行证据**（检索先验零事件、外部证据列表为空、零指标；按 *backend_",
+  "elapsed": 128.7,
+  "native_route": null,
+  "control": null,
+  "gate": false
+ }
+}

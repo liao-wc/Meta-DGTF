@@ -41,7 +41,7 @@ class TestSACore(unittest.TestCase):
             out = sa_core.run_core(
                 {"capability_class": "tools",
                  "request": {"task": "读取 README"}, "budget": {}},
-                {"autonomy": "full"})
+                {"autonomy": "full", "fast_tool": False})
         self.assertTrue(out["ok"])
         self.assertEqual(out["answer"], "README 第一行")
         self.assertEqual(type(nr.call_args.args[2]).__name__,

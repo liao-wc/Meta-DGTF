@@ -1,0 +1,17 @@
+{
+ "status": "done",
+ "engine": "sa_core",
+ "permission": "danger-full-access",
+ "audit": "pass",
+ "answer": "# Meta-DGTF-道生三阶模型\n\n## 补充证据\n\n- tool://read_file",
+ "elapsed": 2.4,
+ "control": "fast_tool",
+ "jumps": [
+  {
+   "layer": "1",
+   "capability": "tool",
+   "ok": true
+  }
+ ],
+ "gate": false
+}

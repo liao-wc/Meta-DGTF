@@ -1,0 +1,26 @@
+{
+ "schema": "meta_dgtf.super_agent.capabilities.v1",
+ "target": "D:\\DGTF_runtime_deps",
+ "packages": [
+  "beautifulsoup4",
+  "lxml",
+  "pypdf",
+  "openpyxl",
+  "python-docx",
+  "python-pptx",
+  "pillow",
+  "httpx"
+ ],
+ "imports": {
+  "bs4": true,
+  "lxml": true,
+  "pypdf": true,
+  "openpyxl": true,
+  "docx": true,
+  "pptx": true,
+  "PIL": true,
+  "httpx": true
+ },
+ "all_ok": true,
+ "created": "2026-11-18T13:09:48"
+}
