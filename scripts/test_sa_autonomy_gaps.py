@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""聚合判据：SA 六项关键空白补齐后的回归门禁。
+"""聚合判据：SA 六项关键空白补齐后的回归门禁（+ live 证据零成本重放）。
 
-逐项跑六个独立判据脚本，任一 FAIL 则整体 FAIL。独立脚本各自输出
+逐项跑七个独立判据脚本，任一 FAIL 则整体 FAIL。独立脚本各自输出
 docs/reports/*_test.json 证据；本聚合器只汇总退出码与摘要。
 
 六项：
@@ -29,6 +29,9 @@ STEPS = [
     ("complex", "dgtf_super_agent/tests/test_autonomy_complex.py"),
     ("calibration", "dgtf_super_agent/tests/test_autonomy_calibration.py"),
     ("external", "dgtf_super_agent/tests/test_autonomy_external.py"),
+    # live 证据判据：零成本重放 hy4flash 的 3 个多文件产出（不调 LLM）
+    ("complex_live_evidence",
+     "dgtf_super_agent/tests/test_complex_live_evidence.py"),
 ]
 
 

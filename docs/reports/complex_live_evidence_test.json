@@ -1,0 +1,117 @@
+{
+ "schema": "meta_dgtf.sa.complex_live.evidence.test.v1",
+ "pass": 21,
+ "fail": 0,
+ "cases": [
+  {
+   "name": "evidence:file_exists",
+   "ok": true,
+   "detail": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\complex_live_evidence.json"
+  },
+  {
+   "name": "evidence:model_hy4flash",
+   "ok": true,
+   "detail": "hy4flash"
+  },
+  {
+   "name": "evidence:3_passed",
+   "ok": true,
+   "detail": "3"
+  },
+  {
+   "name": "evidence:3_records",
+   "ok": true,
+   "detail": "3"
+  },
+  {
+   "name": "evidence:boundary_declared",
+   "ok": true,
+   "detail": "N<=3 小样本；验的是 LLM 真产出可编译/可测试/可核验的多文件代码，不构成 SA 能重构任意代码的普适证明；走用户 WorkBuddy 额度"
+  },
+  {
+   "name": "record1:has_bodies",
+   "ok": true,
+   "detail": "['textstats/words.py', 'textstats/chars.py', 'stats.py', 'tests/test_stats_live.py']"
+  },
+  {
+   "name": "record1:compile_replay",
+   "ok": true,
+   "detail": "{'ok': True, 'files': ['stats.py', 'textstats/words.py', 'textstats/chars.py'], 'bad': []}"
+  },
+  {
+   "name": "record1:unittest_replay",
+   "ok": true,
+   "detail": ".........\n----------------------------------------------------------------------\nRan 9 tests in 0.001s\n\nOK\n"
+  },
+  {
+   "name": "record1:verifier_replay",
+   "ok": true,
+   "detail": "{'ok': True, 'reason': 'verified', 'checked': [{'path': 'textstats/words.py', 'bytes': 77}, {'path': 'textstats/chars.py', 'bytes': 69}, {'path': 'tests/test_stats_live.py', 'bytes': 955}], 'evidence': ['output:textstats/words.py bytes=77', 'output:textstats/chars.py bytes=69', 'output:tests/test_stats_live.py bytes=955']}"
+  },
+  {
+   "name": "record1:mutation_red",
+   "ok": true,
+   "detail": "{'ok': False, 'reason': 'output_missing', 'file': 'textstats/words.py', 'checked': []}"
+  },
+  {
+   "name": "record2:has_bodies",
+   "ok": true,
+   "detail": "['cache.py', 'cache_utils.py', 'tests/test_cache_live.py']"
+  },
+  {
+   "name": "record2:compile_replay",
+   "ok": true,
+   "detail": "{'ok': True, 'files': ['cache.py', 'cache_utils.py'], 'bad': []}"
+  },
+  {
+   "name": "record2:unittest_replay",
+   "ok": true,
+   "detail": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.001s\n\nOK\n"
+  },
+  {
+   "name": "record2:verifier_replay",
+   "ok": true,
+   "detail": "{'ok': True, 'reason': 'verified', 'checked': [{'path': 'cache.py', 'bytes': 502}, {'path': 'cache_utils.py', 'bytes': 150}, {'path': 'tests/test_cache_live.py', 'bytes': 1697}], 'evidence': ['output:cache.py bytes=502', 'output:cache_utils.py bytes=150', 'output:tests/test_cache_live.py bytes=1697']}"
+  },
+  {
+   "name": "record2:mutation_red",
+   "ok": true,
+   "detail": "{'ok': False, 'reason': 'output_missing', 'file': 'cache.py', 'checked': []}"
+  },
+  {
+   "name": "record3:has_bodies",
+   "ok": true,
+   "detail": "['cfgload.py', 'cfgsave.py', 'validate.py', 'tests/test_cfg_live.py']"
+  },
+  {
+   "name": "record3:compile_replay",
+   "ok": true,
+   "detail": "{'ok': True, 'files': ['cfgload.py', 'cfgsave.py', 'validate.py'], 'bad': []}"
+  },
+  {
+   "name": "record3:unittest_replay",
+   "ok": true,
+   "detail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.029s\n\nOK\n"
+  },
+  {
+   "name": "record3:verifier_replay",
+   "ok": true,
+   "detail": "{'ok': True, 'reason': 'verified', 'checked': [{'path': 'cfgload.py', 'bytes': 126}, {'path': 'cfgsave.py', 'bytes': 164}, {'path': 'validate.py', 'bytes': 78}, {'path': 'tests/test_cfg_live.py', 'bytes': 1079}], 'evidence': ['output:cfgload.py bytes=126', 'output:cfgsave.py bytes=164', 'output:validate.py bytes=78', 'output:tests/test_cfg_live.py bytes=1079']}"
+  },
+  {
+   "name": "record3:mutation_red",
+   "ok": true,
+   "detail": "{'ok': False, 'reason': 'output_missing', 'file': 'cfgload.py', 'checked': []}"
+  },
+  {
+   "name": "replay:all_three_real",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "teeth": {
+  "replay_gates": 3,
+  "mutation_per_record": 3,
+  "no_llm_call": true
+ }
+}

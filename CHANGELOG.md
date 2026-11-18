@@ -5,8 +5,10 @@
 【外部系统】新增 external_adapters.py：mail/IM/CI/alert 四端口 + 本地 mock 落盘 + 失败注入；loop emit 经 Registry 统一路由（question/approval 不依赖 emit 是否设置）。真凭据留配置位，无凭据记 undecided 不伪装接入。
 【战略质量】新增 strategy_calibrator.py：完成结果/成本按主题回灌权重，注入 propose prompt + 修正 priority（历史低成功率主题下调）。少样本（<2）不产权重。
 【生产安全】新增 safety.py：不可逆操作执行前审批 gate（pending/rejected 绝不调 runner，批准一次性消费）；Verifier 加提交级回滚（git revert 逐个反向，不改写历史，默认关）。
-【判据】六个独立判据脚本全绿：常驻 23/0、安全 26/0、问人 19/0、复杂 14/0、校准 20/0、外部 20/0；聚合门禁 scripts/test_sa_autonomy_gaps.py 6/6 接进 final_acceptance。系统 python 全量 SA 单测 322/322（skipped=1）。
-【边界】问人/审批 gate 默认开，不可逆目标会挂起等人拍板；进程级常驻是 detached 进程非系统服务，重启电脑后需重新拉起；外部通道仅本地 mock，真接入待凭据。
+【live 证据】新增 scripts/complex_live.py：真让 WorkBuddy CLI `--model hy4flash` 按 3 个多文件重构目标产出代码，五层验证（解析→落盘→编译→单测→产物核对）。实跑 3/3 PASS（35.7/42.8/34.2s），每目标 3-4 文件、单测全绿；证据 docs/reports/complex_live_evidence.json。补上"确定性模板只验闭环、没验 LLM 代码质量"的空白。
+【探测留痕】DeepSeek 账户 is_available=false 余额 -0.82 CNY（欠费，不用）；本地 Qwen2.5-0.5B 只验链路不验质量；CLI `--help` model id 确认为 hy4flash（非猜测）。首跑单测红是脚手架缺 tests/__init__.py（LLM 产出本身正确），补脚手架后重放同一产出三门禁全绿——判据缺陷已登记，非 LLM 质量问题。
+【判据】七个独立判据脚本全绿：常驻 23/0、安全 26/0、问人 19/0、复杂 14/0、校准 20/0、外部 20/0、live 证据 21/0（零成本重放真实产出 + 每目标删文件变异体）。聚合门禁 scripts/test_sa_autonomy_gaps.py 7/7 接进 final_acceptance。系统 python 全量 SA 单测 322/322（skipped=1）。
+【边界】问人/审批 gate 默认开，不可逆目标会挂起等人拍板；进程级常驻是 detached 进程非系统服务，重启电脑后需重新拉起；外部通道仅本地 mock，真接入待凭据。live 证据 N=3 小样本，不构成"SA 能重构任意代码"的普适证明；走用户 WorkBuddy 额度（非欠费 DeepSeek 账户）。
 【App 2.15.3（2026-11-18，PERF · 运行时动态最优 + 并行 DAG + 自主 UI 统计）】· 引擎 V2.4.1
 【动态编排】11 层骨架固定；工程师层由模型运行时选择 mode/layers/tools/backends，移除固定 route 预设；DAG 每步动态选下一就绪节点。
 【最优】任务类 answer/read/action/research 纠偏；候选计划评分 est_ms/quality/score；小预算降级；fast_tool 简单读 4.1s、answer 2.5s（此前 native 26s）。

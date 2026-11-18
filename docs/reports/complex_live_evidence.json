@@ -1,0 +1,195 @@
+{
+ "schema": "meta_dgtf.sa.complex_live.evidence.v1",
+ "model": "hy4flash",
+ "requested": 3,
+ "completed": 3,
+ "passed": 3,
+ "records": [
+  {
+   "index": 1,
+   "title": "重构文本统计工具为多模块",
+   "model": "hy4flash",
+   "call": {
+    "ok": true,
+    "elapsed_s": 35.7,
+    "error": ""
+   },
+   "verdict": "pass",
+   "files_parsed": [
+    "stats.py",
+    "tests/test_stats_live.py",
+    "textstats/chars.py",
+    "textstats/words.py"
+   ],
+   "gates": {
+    "compile": {
+     "ok": true,
+     "files": [
+      "stats.py",
+      "textstats/words.py",
+      "textstats/chars.py"
+     ],
+     "bad": []
+    },
+    "unittest": {
+     "ok": true,
+     "output": ".........\n----------------------------------------------------------------------\nRan 9 tests in 0.001s\n\nOK\n"
+    },
+    "verifier": {
+     "ok": true,
+     "reason": "verified",
+     "checked": [
+      {
+       "path": "textstats/words.py",
+       "bytes": 77
+      },
+      {
+       "path": "textstats/chars.py",
+       "bytes": 69
+      },
+      {
+       "path": "tests/test_stats_live.py",
+       "bytes": 955
+      }
+     ],
+     "evidence": [
+      "output:textstats/words.py bytes=77",
+      "output:textstats/chars.py bytes=69",
+      "output:tests/test_stats_live.py bytes=955"
+     ]
+    }
+   },
+   "file_bodies": {
+    "textstats/words.py": "# -*- coding: utf-8 -*-\n\n\ndef word_count(text):\n    return len(text.split())\n",
+    "textstats/chars.py": "# -*- coding: utf-8 -*-\n\n\ndef char_count(text):\n    return len(text)\n",
+    "stats.py": "# -*- coding: utf-8 -*-\n\nfrom textstats.words import word_count\nfrom textstats.chars import char_count\n\n__all__ = [\"word_count\", \"char_count\"]\n",
+    "tests/test_stats_live.py": "# -*- coding: utf-8 -*-\n\nimport unittest\n\nfrom stats import word_count, char_count\n\n\nclass TestWordCount(unittest.TestCase):\n    def test_empty(self):\n        self.assertEqual(word_count(\"\"), 0)\n\n    def test_single_word(self):\n        self.assertEqual(word_count(\"hello\"), 1)\n\n    def test_multiple_words(self):\n        self.assertEqual(word_count(\"hello world\"), 2)\n\n    def test_extra_whitespace(self):\n        self.assertEqual(word_count(\"  hello   world  \"), 2)\n\n    def test_tabs_and_newlines(self):\n        self.assertEqual(word_count(\"a\\tb\\nc\"), 3)\n\n\nclass TestCharCount(unittest.TestCase):\n    def test_empty(self):\n        self.assertEqual(char_count(\"\"), 0)\n\n    def test_ascii(self):\n        self.assertEqual(char_count(\"hello\"), 5)\n\n    def test_unicode(self):\n        self.assertEqual(char_count(\"你好世界\"), 4)\n\n    def test_with_whitespace(self):\n        self.assertEqual(char_count(\"a b\"), 3)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+   }
+  },
+  {
+   "index": 2,
+   "title": "给缓存模块加过期清理并补测试",
+   "model": "hy4flash",
+   "call": {
+    "ok": true,
+    "elapsed_s": 42.8,
+    "error": ""
+   },
+   "verdict": "pass",
+   "files_parsed": [
+    "cache.py",
+    "cache_utils.py",
+    "tests/test_cache_live.py"
+   ],
+   "gates": {
+    "compile": {
+     "ok": true,
+     "files": [
+      "cache.py",
+      "cache_utils.py"
+     ],
+     "bad": []
+    },
+    "unittest": {
+     "ok": true,
+     "output": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.001s\n\nOK\n"
+    },
+    "verifier": {
+     "ok": true,
+     "reason": "verified",
+     "checked": [
+      {
+       "path": "cache.py",
+       "bytes": 502
+      },
+      {
+       "path": "cache_utils.py",
+       "bytes": 150
+      },
+      {
+       "path": "tests/test_cache_live.py",
+       "bytes": 1697
+      }
+     ],
+     "evidence": [
+      "output:cache.py bytes=502",
+      "output:cache_utils.py bytes=150",
+      "output:tests/test_cache_live.py bytes=1697"
+     ]
+    }
+   },
+   "file_bodies": {
+    "cache.py": "# -*- coding: utf-8 -*-\nimport time\n\n\nclass Cache:\n    def __init__(self): self.data = {}\n\n    def set(self, k, v): self.data[k] = (v, time.time())\n\n    def get(self, k):\n        item = self.data.get(k)\n        return item[0] if item else None\n\n    def evict_expired(self, ttl):\n        \"\"\"删除超过 ttl 秒的条目，返回删除的条目数。\"\"\"\n        now = time.time()\n        expired = [k for k, (_, ts) in self.data.items() if now - ts > ttl]\n        for k in expired:\n            del self.data[k]\n        return len(expired)\n",
+    "cache_utils.py": "# -*- coding: utf-8 -*-\ndef purge_all(cache):\n    \"\"\"清空缓存中的全部条目，返回被清除的条目数。\"\"\"\n    removed = len(cache.data)\n    cache.data.clear()\n    return removed\n",
+    "tests/test_cache_live.py": "# -*- coding: utf-8 -*-\nimport time\nimport unittest\n\nfrom cache import Cache\nfrom cache_utils import purge_all\n\n\nclass TestEvictExpired(unittest.TestCase):\n    def setUp(self):\n        self.cache = Cache()\n\n    def test_empty_cache_returns_zero(self):\n        self.assertEqual(self.cache.evict_expired(10), 0)\n\n    def test_fresh_entries_are_kept(self):\n        self.cache.set(\"fresh\", \"value\")\n        self.assertEqual(self.cache.evict_expired(60), 0)\n        self.assertEqual(self.cache.get(\"fresh\"), \"value\")\n\n    def test_expired_entries_are_removed(self):\n        now = time.time()\n        self.cache.data[\"old\"] = (\"value\", now - 100)\n        self.cache.set(\"fresh\", \"value\")\n        removed = self.cache.evict_expired(10)\n        self.assertEqual(removed, 1)\n        self.assertIsNone(self.cache.get(\"old\"))\n        self.assertEqual(self.cache.get(\"fresh\"), \"value\")\n\n    def test_all_entries_expired(self):\n        now = time.time()\n        self.cache.data[\"a\"] = (1, now - 50)\n        self.cache.data[\"b\"] = (2, now - 50)\n        self.assertEqual(self.cache.evict_expired(1), 2)\n        self.assertEqual(len(self.cache.data), 0)\n\n\nclass TestPurgeAll(unittest.TestCase):\n    def setUp(self):\n        self.cache = Cache()\n\n    def test_purge_empty_cache(self):\n        self.assertEqual(purge_all(self.cache), 0)\n\n    def test_purge_removes_everything(self):\n        self.cache.set(\"a\", 1)\n        self.cache.set(\"b\", 2)\n        removed = purge_all(self.cache)\n        self.assertEqual(removed, 2)\n        self.assertEqual(len(self.cache.data), 0)\n        self.assertIsNone(self.cache.get(\"a\"))\n        self.assertIsNone(self.cache.get(\"b\"))\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+   }
+  },
+  {
+   "index": 3,
+   "title": "拆分配置加载器并补测试",
+   "model": "hy4flash",
+   "call": {
+    "ok": true,
+    "elapsed_s": 34.2,
+    "error": ""
+   },
+   "verdict": "pass",
+   "files_parsed": [
+    "cfgload.py",
+    "cfgsave.py",
+    "tests/test_cfg_live.py",
+    "validate.py"
+   ],
+   "gates": {
+    "compile": {
+     "ok": true,
+     "files": [
+      "cfgload.py",
+      "cfgsave.py",
+      "validate.py"
+     ],
+     "bad": []
+    },
+    "unittest": {
+     "ok": true,
+     "output": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.036s\n\nOK\n"
+    },
+    "verifier": {
+     "ok": true,
+     "reason": "verified",
+     "checked": [
+      {
+       "path": "cfgload.py",
+       "bytes": 126
+      },
+      {
+       "path": "cfgsave.py",
+       "bytes": 164
+      },
+      {
+       "path": "validate.py",
+       "bytes": 78
+      },
+      {
+       "path": "tests/test_cfg_live.py",
+       "bytes": 1079
+      }
+     ],
+     "evidence": [
+      "output:cfgload.py bytes=126",
+      "output:cfgsave.py bytes=164",
+      "output:validate.py bytes=78",
+      "output:tests/test_cfg_live.py bytes=1079"
+     ]
+    }
+   },
+   "file_bodies": {
+    "cfgload.py": "# -*- coding: utf-8 -*-\nimport json\n\n\ndef load(path):\n    with open(path, encoding='utf-8') as f:\n        return json.load(f)\n",
+    "cfgsave.py": "# -*- coding: utf-8 -*-\nimport json\n\n\ndef save(path, obj):\n    with open(path, 'w', encoding='utf-8') as f:\n        json.dump(obj, f, ensure_ascii=False, indent=2)\n",
+    "validate.py": "# -*- coding: utf-8 -*-\n\n\ndef validate(obj):\n    return isinstance(obj, dict)\n",
+    "tests/test_cfg_live.py": "# -*- coding: utf-8 -*-\nimport os\nimport tempfile\nimport unittest\n\nfrom cfgload import load\nfrom cfgsave import save\nfrom validate import validate\n\n\nclass TestCfgLive(unittest.TestCase):\n    def setUp(self):\n        self.tmpdir = tempfile.TemporaryDirectory()\n        self.path = os.path.join(self.tmpdir.name, 'cfg.json')\n\n    def tearDown(self):\n        self.tmpdir.cleanup()\n\n    def test_save_then_load_roundtrip(self):\n        obj = {'name': '测试', 'count': 2, 'enabled': True}\n        save(self.path, obj)\n        self.assertEqual(load(self.path), obj)\n\n    def test_load_result_is_valid(self):\n        save(self.path, {'key': 'value'})\n        self.assertTrue(validate(load(self.path)))\n\n    def test_validate_accepts_dict(self):\n        self.assertTrue(validate({}))\n        self.assertTrue(validate({'a': 1, 'b': 2}))\n\n    def test_validate_rejects_non_dict(self):\n        for value in ([1, 2], 'text', 42, None, (1,), {1, 2}):\n            with self.subTest(value=value):\n                self.assertFalse(validate(value))\n\n\nif __name__ == '__main__':\n    unittest.main()\n"
+   }
+  }
+ ],
+ "boundary": "N<=3 小样本；验的是 LLM 真产出可编译/可测试/可核验的多文件代码，不构成 SA 能重构任意代码的普适证明；走用户 WorkBuddy 额度"
+}
