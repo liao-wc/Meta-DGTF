@@ -63,6 +63,51 @@ class DynamicOrchestrator:
         return {"layers": list(LAYERS), "tools": tools,
                 "backends": backends}
 
+    def _simple_read(self, task: str) -> bool:
+        low = str(task or "").lower()
+        if not any(w in low for w in ("读取", "查看", "阅读", "打开",
+                                      "read ", "list ", "显示")):
+            return False
+        return not any(w in low for w in (
+            "修改", "写入", "创建", "删除", "运行", "执行", "测试",
+            "部署", "深度研究", "全面研究", "分析"))
+
+    def optimize(self, plan: dict, task: str, ctx: dict = None) -> dict:
+        """Runtime optimality override: if a simple read was planned as
+        native, use the fast tool path unless explicitly disabled or the
+        online stats show fast_tool is unhealthy."""
+        c = dict(ctx or {})
+        p = dict(plan or {})
+        if (p.get("mode") not in ("fast_tool", "answer")
+                and c.get("fast_tool", True) is not False
+                and self._simple_read(task)):
+            try:
+                from .orchestration_stats import snapshot
+                rows = snapshot(self.root)["modes"]
+                fast = [r for r in rows if r.get("mode") == "fast_tool"]
+                if fast and int(fast[0].get("fail") or 0) > 2:
+                    return p
+                if fast and int(fast[0].get("ok") or 0) > 3 and float(
+                        fast[0].get("avg_ms") or 0) > 15000:
+                    return p
+            except Exception:
+                pass
+            p = dict(p)
+            p.update({"mode": "fast_tool", "layers": ["1"],
+                      "tools": ["read_file", "list_files"],
+                      "backends": [],
+                      "source": str(p.get("source") or "model") + "+optimizer",
+                      "reason": (str(p.get("reason") or "") +
+                                 "；runtime_optimizer:simple_read")})
+        return p
+
+    def record(self, plan: dict, elapsed_ms: float, ok: bool) -> dict:
+        try:
+            from .orchestration_stats import record as _record
+            return _record(self.root, plan, elapsed_ms, ok)
+        except Exception:
+            return {}
+
     def choose_node(self, ready: list, done: dict = None,
                     ctx: dict = None) -> dict:
         ready = [dict(x) for x in (ready or [])]
@@ -106,6 +151,11 @@ class DynamicOrchestrator:
                         "reason": "fallback:fast_tool_disabled"}
         if self.llm is None:
             return fallback
+        try:
+            from .orchestration_stats import snapshot as _snap
+            _st = _snap(self.root)
+        except Exception:
+            _st = {}
         prompt = (chr(10) * 2).join([
             "你是 Super Agent 的运行时编排器。11 层控制面固定，不要改它。",
             "你只决定引擎内部这一轮怎么执行。只能输出 JSON。",
@@ -113,6 +163,7 @@ class DynamicOrchestrator:
             "layers 可选：" + json.dumps(inv["layers"], ensure_ascii=False),
             "tools 可选：" + json.dumps(inv["tools"], ensure_ascii=False),
             "backends 可选：" + json.dumps(inv["backends"], ensure_ascii=False),
+            "近期运行时统计：" + json.dumps(_st, ensure_ascii=False)[:1200],
             "任务：" + str(task or "")[:2500],
             "输出：{\"mode\":\"native\",\"layers\":[\"1\",\"all\"],"
             "\"tools\":[\"read_file\"],\"backends\":[],\"reason\":\"简短\"}",

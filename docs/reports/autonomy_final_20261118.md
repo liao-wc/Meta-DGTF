@@ -137,3 +137,16 @@ Super Agent 已完成 P0-P3 四阶段自主闭环，并通过无人值守目标�
 真实证据：docs/reports/dynamic_routing_live.json
 - 读取 README：模型选择 native/layers=[1]/tools=[read_file]/backends=[local]
 - 你好：模型选择 answer/fast_answer
+
+
+## 运行中动态最优（2026-11-18 16:20）
+
+- dynamic_orchestrator 增加运行时优化：
+  - 模型 plan 先给出 mode/layers/tools/backends
+  - optimizer 检查简单只读任务：若 native 明显更慢，覆盖为 fast_tool
+  - 运行时统计 orchestration_stats.json 记录 mode/layers/n/ok/fail/avg_ms/tokens
+  - plan prompt 带入近期统计，模型可据此选择更优方案
+- 实测：
+  - 读取 README：3.1s，control=fast_tool（此前模型选 native 为 26s）
+  - 日期：2.7s，control=fast_answer
+- 证据：docs/reports/dynamic_optimal_live.json

@@ -186,6 +186,22 @@ class TestAutonomyP0(unittest.TestCase):
             self.assertTrue(g)
             self.assertEqual(g["source"], "model_strategy")
 
+    def test_runtime_optimizer_prefers_fast_tool(self):
+        from dgtf_super_agent.src.dgtf_arch.dynamic_orchestrator import DynamicOrchestrator
+        from dgtf_super_agent.src.dgtf_arch.orchestration_stats import record, snapshot
+        with tempfile.TemporaryDirectory() as td:
+            o = DynamicOrchestrator(None, td)
+            plan = o.optimize({"mode": "native", "layers": ["1", "all"],
+                               "tools": [], "backends": []},
+                              "读取 README.md 第一行", {"fast_tool": True})
+            self.assertEqual(plan["mode"], "fast_tool")
+            disabled = o.optimize({"mode": "native", "layers": ["1"]},
+                                  "读取 README.md 第一行",
+                                  {"fast_tool": False})
+            self.assertEqual(disabled["mode"], "native")
+            record(td, {"mode": "fast_tool", "layers": ["1"]}, 2400, True)
+            self.assertEqual(snapshot(td)["modes"][0]["mode"], "fast_tool")
+
 
 if __name__ == "__main__":
     unittest.main()

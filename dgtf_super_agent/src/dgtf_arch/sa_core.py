@@ -105,11 +105,19 @@ def _run_answer(task: str, llm, c: dict, emit=None) -> dict:
         "evidence": [], "tools": 0, "changed": [], "tokens": 0,
         "plan": {}, "meta": {"engine": "sa_core",
                              "capability_class": "answer",
+                             "orchestration_plan": c.get("_orch_plan") or {},
                              "native_control": "fast_answer",
                              "native_status": "done" if ok else "blocked"},
         "output": answer, "events": events,
         "ms": int((_t.time() - t0) * 1000), "fallback_from": "",
     }
+    try:
+        _p = c.get("_orch_plan")
+        _ctl = c.get("_orch_controller")
+        if _p and _ctl is not None:
+            _ctl.record(_p, _res.get("ms") or 0, ok)
+    except Exception:
+        pass
     try:
         if _ck and ok:
             from .cache import default_cache
@@ -139,6 +147,14 @@ def _run_fast_tool(task: str, llm, c: dict, emit=None) -> dict:
         bool(c.get("allow_web", True)), 4, emit=emit,
         allowed_names=LAYER_TOOLS["1"])
     ok = bool(str(ans or "").strip())
+    _elapsed = int((time.time() - t0) * 1000)
+    try:
+        _p = c.get("_orch_plan")
+        _ctl = c.get("_orch_controller")
+        if _p and _ctl is not None:
+            _ctl.record(_p, _elapsed, ok)
+    except Exception:
+        pass
     return {
         "schema": contracts.ENGINE_SCHEMA, "name": "sa_core", "ok": ok,
         "answer": str(ans or ""), "backend": "sa_core",
@@ -156,6 +172,7 @@ def _run_fast_tool(task: str, llm, c: dict, emit=None) -> dict:
                  "permission": str(c.get("permission") or ""),
                  "native_control": "fast_tool",
                  "native_status": "done" if ok else "blocked",
+                 "orchestration_plan": c.get("_orch_plan") or {},
                  "layer_map": _layer_map(),
                  "capability_jumps": [{"layer": "1", "capability": "tool",
                                        "ok": ok}]},
@@ -388,11 +405,15 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
     # 11 层控制面固定；引擎内部由模型在运行时选择编排形状。
     try:
         from .dynamic_orchestrator import DynamicOrchestrator
-        _plan = DynamicOrchestrator(llm, str(c.get("root") or ".")).plan(
-            task, c, cap)
+        _controller = DynamicOrchestrator(llm, str(c.get("root") or "."))
+        _plan = _controller.plan(task, c, cap)
+        _plan = _controller.optimize(_plan, task, c)
     except Exception:
+        _controller = None
         _plan = {"mode": "native", "layers": [], "tools": [],
                  "backends": [], "reason": "controller_unavailable"}
+    c["_orch_plan"] = _plan
+    c["_orch_controller"] = _controller
     _mode = str(_plan.get("mode") or "native")
     _dag_nodes = list(((exec_plan.get("orchestration") or {}).get("nodes")
                        or []))
@@ -401,7 +422,13 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
     if _mode == "fast_tool" and _is_simple_read(task):
         return _run_fast_tool(task, llm, c, emit=emit)
     if len(_dag_nodes) > 1 and _mode == "native":
-        return _run_dag(exec_plan, c, llm, emit=emit)
+        _dr = _run_dag(exec_plan, c, llm, emit=emit)
+        try:
+            _controller.record(_plan, _dr.get("ms") or 0,
+                               bool(_dr.get("ok")))
+        except Exception:
+            pass
+        return _dr
     evidence = []
     _ev_status = ""
     if cap in ("tools", "research"):
@@ -480,6 +507,11 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
         answer = _written_note or answer
         status = "done"
     ok = bool(answer) and status == "done"
+    try:
+        if _controller is not None:
+            _controller.record(_plan, (time.time() - t0) * 1000, ok)
+    except Exception:
+        pass
     _tool_ev = list(getattr(executor, "evidence", None) or [])
     tools_n = len(_tool_ev)
     return {
