@@ -208,10 +208,17 @@ def _run_answer(task: str, llm, c: dict, emit=None) -> dict:
     sys_p = ("你是 Meta-DGTF 的 Super Agent。该任务被判定为纯回答，"
              "直接、简洁、准确地回答；不要输出研究结论、辩证综合、"
              "最终决策等 DGTF 层格式，不要描述执行过程。")
-    sys_p += (chr(10) * 2) + now_line()
     _mem = _memory_block(task, c)
-    if _mem:
-        sys_p += (chr(10) * 2) + _mem
+    # 稳定前缀：固定策略 + 记忆块在前，时间等易变内容放最后；
+    # 这样 DeepSeek prefix cache 不会因为 now_line 变化而整段 miss。
+    _prefix_obs = {}
+    try:
+        from .cache_policy import observe_prefix
+        _prefix_obs = observe_prefix(sys_p, _mem)
+    except Exception:
+        pass
+    _stable = sys_p + ((chr(10) * 2) + _mem if _mem else "")
+    sys_p = _stable + (chr(10) * 2) + now_line()
     msgs = [{"role": "system", "content": sys_p}]
     for h in (c.get("history") or [])[-12:]:
         if isinstance(h, dict):
@@ -265,7 +272,8 @@ def _run_answer(task: str, llm, c: dict, emit=None) -> dict:
                              "capability_class": "answer",
                              "orchestration_plan": c.get("_orch_plan") or {},
                              "native_control": "fast_answer",
-                             "native_status": "done" if ok else "blocked"},
+                             "native_status": "done" if ok else "blocked",
+                             "cache_prefix": _prefix_obs},
         "output": answer, "events": events,
         "ms": int((_t.time() - t0) * 1000), "fallback_from": "",
     }

@@ -1,3 +1,7 @@
+【App 2.15.16（2026-11-19，CACHE+CONTROL · 稳定前缀/缓存读数/SA 控制 App）】· 引擎 V2.4.1
+【缓存】cache_policy 稳定前缀；now_line 后置；GET /api/sa/cache。
+【控制】POST /api/sa/control：App 导航/刷新 + 白名单命令。
+【验证】SA 385/385；缓存/控制测试。
 【App 2.15.15（2026-11-19，SA P0/P1/P2 · 记忆/反馈/RL/外部/无头/复杂覆盖）】· 引擎 V2.4.1
 【记忆】EML GC 归档 + 写锁；哈希向量召回；注入清洗；记忆预算。
 【反馈】分类结构化 category；完整 run.json 历史；合成/已签署过滤；历史 run 补建。

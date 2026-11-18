@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.15"
+APP_VERSION = "2.15.16"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -21345,6 +21345,25 @@ class Handler(BaseHTTPRequestHandler):
                                    "latest": _normalize_sa_run(_run_fb)})
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/sa/cache":
+            try:
+                from dgtf_super_agent.src.dgtf_arch.cache_policy import (
+                    cache_report as _cache_report)
+                return self._json({"ok": True, "cache": _cache_report()})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/sa/control":
+            try:
+                _c = self._read_json() or {}
+                from dgtf_super_agent.src.dgtf_arch.app_control import (
+                    control as _sa_control)
+                _out = _sa_control(
+                    str(_c.get("task") or ""),
+                    root=str(Path(__file__).resolve().parent.parent),
+                    execute_command=bool(_c.get("execute_command")))
+                return self._json(_out, 200 if _out.get("ok") else 400)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/sa/feedback":
             try:
                 from dgtf_super_agent.src.dgtf_arch.feedback_memory import (
@@ -23294,6 +23313,18 @@ class Handler(BaseHTTPRequestHandler):
                 from dgtf_v2.external_config import save as _ext_save
                 _saved = _ext_save(_cfg)
                 return self._json({"ok": True, "config": _saved})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/sa/control":
+            try:
+                _c = self._read_json() or {}
+                from dgtf_super_agent.src.dgtf_arch.app_control import (
+                    control as _sa_control)
+                _out = _sa_control(
+                    str(_c.get("task") or ""),
+                    root=str(Path(__file__).resolve().parent.parent),
+                    execute_command=bool(_c.get("execute_command")))
+                return self._json(_out, 200 if _out.get("ok") else 400)
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/sa/feedback":
