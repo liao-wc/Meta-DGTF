@@ -2,10 +2,10 @@
  "schema": "meta_dgtf.external_apis.v1",
  "providers": {
   "deepseek": {
-   "type": "openai-compatible",
-   "base_url": "https://api.deepseek.com",
-   "auth_env": "DEEPSEEK_API_KEY",
-   "model": "deepseek-chat",
+   "type": "super-agent-key",
+   "base_url": "",
+   "auth_env": "",
+   "model": "",
    "chat_path": "/chat/completions",
    "timeout": 30
   },

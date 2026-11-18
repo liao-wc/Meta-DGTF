@@ -2,17 +2,24 @@
  "status": {
   "schema": "meta_dgtf.external_apis.v1",
   "config": "D:\\Meta-DGTF-道生三阶模型\\capabilities\\external_apis.json",
+  "sa_key": {
+   "available": true,
+   "source": "Super_Agent_API_KEY",
+   "masked": "***e093",
+   "base_url": "https://api.deepseek.com/v1",
+   "model": "deepseek-chat"
+  },
   "providers": {
    "deepseek": {
-    "type": "openai-compatible",
-    "base_url": "https://api.deepseek.com",
-    "auth_env": "DEEPSEEK_API_KEY",
+    "type": "super-agent-key",
+    "base_url": "https://api.deepseek.com/v1",
+    "auth": "super_agent_key",
     "configured": true
    },
    "generic_http": {
     "type": "http",
     "base_url": "",
-    "auth_env": "",
+    "auth": "none",
     "configured": false
    }
   }
@@ -21,10 +28,11 @@
   "ok": true,
   "content": "1",
   "provider": "deepseek",
+  "model": "deepseek-chat",
   "raw": {
-   "id": "70db287f-8541-4a3c-90d0-64077e0d3d58",
+   "id": "f5979fbe-239b-4eb6-aac4-15c40bb9aeda",
    "object": "chat.completion",
-   "created": 1794981875,
+   "created": 1794982028,
    "model": "deepseek-flash",
    "choices": [
     {
@@ -50,6 +58,7 @@
    "system_fingerprint": "bc19ba97cbe016479903222bb1578db6"
   }
  },
+ "models_ok": true,
  "intent_ambiguous": {
   "capability_class": "tools",
   "source": "model"
@@ -58,5 +67,5 @@
   "capability_class": "answer",
   "source": "rule_greeting"
  },
- "tool_spec": true
+ "policy": "external API uses Super Agent's own key (Super_Agent_API_KEY)"
 }

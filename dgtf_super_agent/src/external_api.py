@@ -1,10 +1,9 @@
 # -*- coding: utf-8 -*-
 """External API assistance for Super Agent.
 
-Providers are declared in capabilities/external_apis.json. Keys are read from
-environment variables (never stored in the repo). The generic request path lets
-the model call any configured HTTP API; the chat path reuses an
-OpenAI-compatible endpoint for intent classification / fallback assistance.
+The default deepseek provider deliberately uses the Super Agent's own key and
+base URL (dgtf_app.llm_credentials), not a separate external key.  Additional
+providers can be declared in capabilities/external_apis.json.
 """
 from __future__ import annotations
 
@@ -18,6 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 CONFIG_PATH = ROOT / "capabilities" / "external_apis.json"
+_SA_NAMES = ("deepseek", "sa", "super_agent")
 
 
 def load_config() -> dict:
@@ -31,16 +31,66 @@ def providers() -> dict:
     return dict(load_config().get("providers") or {})
 
 
+def _creds():
+    try:
+        from dgtf_app import llm_credentials as _lc
+        return _lc
+    except Exception:
+        return None
+
+
+def _sa_key() -> str:
+    lc = _creds()
+    if lc is None:
+        return ""
+    try:
+        return str(lc.api_key() or "").strip()
+    except Exception:
+        return ""
+
+
+def _sa_base() -> str:
+    lc = _creds()
+    if lc is None:
+        return "https://api.deepseek.com/v1"
+    try:
+        return str(lc.base_url() or "").rstrip("/")
+    except Exception:
+        return "https://api.deepseek.com/v1"
+
+
+def _sa_model() -> str:
+    lc = _creds()
+    if lc is None:
+        return "deepseek-chat"
+    try:
+        return str(lc.model() or "deepseek-chat")
+    except Exception:
+        return "deepseek-chat"
+
+
 def status() -> dict:
     out = {}
     for name, p in providers().items():
+        sa = name in _SA_NAMES
         env = str(p.get("auth_env") or "")
         out[name] = {"type": p.get("type") or "http",
-                     "base_url": p.get("base_url") or "",
-                     "auth_env": env,
-                     "configured": bool(env) and bool(os.getenv(env))}
+                     "base_url": _sa_base() if sa else (p.get("base_url") or ""),
+                     "auth": "super_agent_key" if sa else ("env:" + env if env else "none"),
+                     "configured": bool(_sa_key()) if sa else (bool(env) and bool(os.getenv(env)))}
+    lc = _creds()
+    meta = {}
+    try:
+        meta = lc.public_status() if lc is not None else {}
+    except Exception:
+        meta = {}
     return {"schema": "meta_dgtf.external_apis.v1",
-            "config": str(CONFIG_PATH), "providers": out}
+            "config": str(CONFIG_PATH),
+            "sa_key": {"available": bool(_sa_key()),
+                       "source": meta.get("key_source") or "",
+                       "masked": meta.get("key_masked") or "",
+                       "base_url": _sa_base(), "model": _sa_model()},
+            "providers": out}
 
 
 def _request_json(url: str, method: str = "GET", headers: dict = None,
@@ -82,21 +132,28 @@ def _request_json(url: str, method: str = "GET", headers: dict = None,
 def request(provider: str = "", path: str = "", method: str = "GET",
             headers: dict = None, body=None, timeout: float = 30.0,
             query: dict = None) -> dict:
-    p = providers().get(str(provider or ""), {})
+    name = str(provider or "")
+    p = providers().get(name, {})
     if not p:
-        return {"ok": False, "error": "unknown_provider:" + str(provider or "")}
-    base = str(p.get("base_url") or "")
+        return {"ok": False, "error": "unknown_provider:" + name}
+    sa = name in _SA_NAMES
+    base = _sa_base() if sa else str(p.get("base_url") or "")
     if str(path or "").startswith("http://") or str(path or "").startswith("https://"):
         url = str(path)
     else:
-        url = base.rstrip("/") + "/" + str(path or "").lstrip("/")
+        url = base.rstrip("/") + "/" + (str(path or "").lstrip("/") or "chat/completions" if sa else str(path or "").lstrip("/"))
     if query:
         sep = "&" if "?" in url else "?"
         url += sep + urllib.parse.urlencode(query)
     hdrs = dict(headers or {})
-    env = str(p.get("auth_env") or "")
-    if env and os.getenv(env):
-        hdrs.setdefault("Authorization", "Bearer " + str(os.getenv(env)))
+    if sa:
+        key = _sa_key()
+        if key:
+            hdrs.setdefault("Authorization", "Bearer " + key)
+    else:
+        env = str(p.get("auth_env") or "")
+        if env and os.getenv(env):
+            hdrs.setdefault("Authorization", "Bearer " + str(os.getenv(env)))
     hdrs.setdefault("User-Agent", "Meta-DGTF-SuperAgent/1.0")
     return _request_json(url, method=method, headers=hdrs, body=body,
                          timeout=timeout)
@@ -105,15 +162,19 @@ def request(provider: str = "", path: str = "", method: str = "GET",
 def chat(prompt: str, provider: str = "deepseek",
          model: str = "", max_tokens: int = 256,
          temperature: float = 0.0) -> dict:
-    p = providers().get(str(provider or ""), {})
+    name = str(provider or "deepseek")
+    p = providers().get(name, {})
     if not p:
-        return {"ok": False, "error": "unknown_provider:" + str(provider or "")}
+        return {"ok": False, "error": "unknown_provider:" + name}
+    sa = name in _SA_NAMES
     path = str(p.get("chat_path") or "/chat/completions")
-    body = {"model": model or str(p.get("model") or "deepseek-chat"),
+    if sa:
+        path = "/chat/completions"
+    body = {"model": model or (_sa_model() if sa else str(p.get("model") or "deepseek-chat")),
             "messages": [{"role": "user", "content": str(prompt or "")}],
             "max_tokens": int(max_tokens or 256),
             "temperature": float(temperature or 0.0)}
-    res = request(provider, path, method="POST", body=body,
+    res = request(name, path, method="POST", body=body,
                   timeout=float(p.get("timeout") or 30))
     if not res.get("ok"):
         return {"ok": False, "error": res.get("error") or "http_error"}
@@ -123,4 +184,4 @@ def chat(prompt: str, provider: str = "deepseek",
     except Exception:
         content = ""
     return {"ok": bool(content), "content": str(content or ""),
-            "provider": provider, "raw": data}
+            "provider": name, "model": body["model"], "raw": data}
