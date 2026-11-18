@@ -52,6 +52,20 @@ class WorktreeManager:
         return {"ok": True, "dirty": r.get("output", ""),
                 "path": path}
 
+    def commit(self, worktree: dict, message: str = "") -> dict:
+        path = (worktree or {}).get("path") or ""
+        if not path or not Path(path).is_dir():
+            return {"ok": False, "error": "worktree_missing"}
+        add = _run(path, ["add", "-A"], 60)
+        if not add.get("ok"):
+            return {"ok": False, "output": add.get("output", "")}
+        env_note = ""
+        r = _run(path, ["-c", "commit.gpgsign=false", "commit", "-m",
+                        message or "autonomy worktree change"], 120)
+        if not r.get("ok") and "nothing to commit" not in str(r.get("output")):
+            return {"ok": False, "output": r.get("output", "")}
+        return {"ok": True, "output": r.get("output", "")}
+
     def discard(self, worktree: dict) -> dict:
         path = (worktree or {}).get("path") or ""
         branch = (worktree or {}).get("branch") or ""

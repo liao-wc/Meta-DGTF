@@ -140,6 +140,14 @@ class AutonomyLoop:
             from .worktree import WorktreeManager
             manager = WorktreeManager(self.root)
             if verified.get("ok"):
+                committed = manager.commit(
+                    worktree, "autonomy: " + str(goal.get("title")))
+                verified["worktree_commit"] = committed
+                if not committed.get("ok"):
+                    verified = {"ok": False, "reason": "worktree_commit_failed",
+                                "error": committed.get("output", "")[:1000],
+                                "evidence": verified.get("evidence") or []}
+            if verified.get("ok"):
                 merged = manager.merge(worktree, "autonomy: " + str(goal.get("title")))
                 verified["merge"] = merged
                 if not merged.get("ok"):

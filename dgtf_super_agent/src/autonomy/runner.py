@@ -16,12 +16,14 @@ def run_sa_action(root=".", action: dict = None, ctx: dict = None) -> dict:
     c.setdefault("allow_web", True)
     c.setdefault("fast_tool", False)
     c.setdefault("max_tool_steps", int(a.get("max_tool_steps") or 8))
-    c.setdefault("task_timeout_s", int(a.get("timeout_s") or 900))
+    c.setdefault("max_tokens", 160000)
+    c.setdefault("max_calls", 32)
+    c.setdefault("task_timeout_s", int(a.get("timeout_s") or 1200))
     plan = {"schema": "meta_dgtf.autonomy.action.v1",
             "request": {"task": str(a.get("task") or "")},
             "capability_class": str(a.get("capability_class") or "tools"),
-            "budget": {"max_tokens": 80000, "max_calls": 24,
-                       "max_wall_s": int(a.get("timeout_s") or 900)},
+            "budget": {"max_tokens": 160000, "max_calls": 32,
+                       "max_wall_s": int(a.get("timeout_s") or 1200)},
             "decision": {"capability_class": str(a.get("capability_class") or "tools")},
             "dispatch_plan": {}, "route": [], "engine": "sa_core",
             "orchestration": {}}

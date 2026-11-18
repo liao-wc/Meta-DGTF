@@ -98,7 +98,8 @@ class Verifier:
             r"/[A-Za-z0-9_./-]+\.(?:md|json|txt|py|yaml|yml|html|css|js))",
             text)
         bad = ("未写入", "无法写入", "不能写入", "无法判定", "无法确认",
-               "不能声称", "未发现名为", "为假")
+               "不能声称", "未发现名为", "为假", "未生成", "未满足",
+               "不可判定", "未证实", "不宣称", "尚未完成", "不能完成")
         checked = []
         for rel in dict.fromkeys(paths):
             path = self.root / rel
@@ -118,7 +119,8 @@ class Verifier:
                 return {"ok": False, "reason": "output_refusal",
                         "error": "output looks like refusal: " + rel,
                         "files": checked}
-            checked.append({"path": rel, "bytes": len(body)})
+            checked.append({"path": rel, "bytes": len(body),
+                            "excerpt": body[:600]})
         return {"ok": True, "files": checked}
 
     def verify(self, goal: dict, result: dict, checkpoint: dict = None,
@@ -138,6 +140,8 @@ class Verifier:
                     "evidence": evidence, "tests": {}, "outputs": outputs}
         for f in outputs.get("files") or []:
             evidence.append("output:%s bytes=%s" % (f.get("path"), f.get("bytes")))
+            if f.get("excerpt"):
+                evidence.append("output_excerpt:" + str(f.get("excerpt")))
         if str(result.get("answer") or "").strip():
             evidence.append("answer:" + str(result.get("answer"))[:300])
         test = {}

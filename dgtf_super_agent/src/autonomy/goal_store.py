@@ -111,7 +111,9 @@ class GoalStore:
         with self._lock:
             rows = [g for g in self._data.get("goals", [])
                     if str(g.get("status")) == "pending"]
-            rows.sort(key=lambda g: (int(g.get("priority") or 5),
+            rows.sort(key=lambda g: (int(g.get("priority")
+                                            if g.get("priority") is not None
+                                            else 5),
                                      str(g.get("created_at") or "")))
             return dict(rows[0]) if rows else {}
 

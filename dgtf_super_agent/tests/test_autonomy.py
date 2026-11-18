@@ -110,6 +110,47 @@ class TestAutonomyP0(unittest.TestCase):
             refused = v.verify(goal, {"ok": True, "answer": "done"})
             self.assertFalse(refused["ok"])
 
+    def test_p2_self_modify_worktree_merge(self):
+        import os
+        import subprocess
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            subprocess.run(["git", "init", "-q"], cwd=str(root), check=True)
+            subprocess.run(["git", "config", "user.email", "t@t"], cwd=str(root))
+            subprocess.run(["git", "config", "user.name", "t"], cwd=str(root))
+            subprocess.run(["git", "config", "commit.gpgsign", "false"], cwd=str(root))
+            (root / "a.txt").write_text("a", encoding="utf-8")
+            subprocess.run(["git", "add", "."], cwd=str(root), check=True)
+            env = os.environ.copy()
+            env.update({"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
+                        "GIT_COMMITTER_NAME": "t",
+                        "GIT_COMMITTER_EMAIL": "t@t"})
+            subprocess.run(["git", "-c", "commit.gpgsign=false",
+                            "commit", "-qm", "init"], cwd=str(root),
+                           check=True, env=env)
+            store = GoalStore(td)
+            store.add("P2 self modify test", "修改自身并合并", priority=1)
+
+            def runner(action):
+                r = Path(action["root"])
+                (r / "p2.txt").write_text("ok", encoding="utf-8")
+                return {"ok": True, "answer": "done", "elapsed_s": 0.01}
+
+            loop = AutonomyLoop(td, tests="", runner=runner,
+                                allow_self_modify=True)
+            loop.tick()
+            store.reload()
+            g = store.goals()[0]
+            self.assertEqual(g["status"], "done", g)
+            self.assertTrue((root / "p2.txt").is_file())
+
+    def test_budget_gate(self):
+        from dgtf_super_agent.src.autonomy.review import Budget
+        b = Budget(max_wall_s=1, max_tokens=10)
+        self.assertTrue(b.check(elapsed_s=0.5, tokens=5)["ok"])
+        self.assertFalse(b.check(elapsed_s=2)["ok"])
+        self.assertFalse(b.check(tokens=20)["ok"])
+
 
 if __name__ == "__main__":
     unittest.main()
