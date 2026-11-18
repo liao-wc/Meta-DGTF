@@ -19,7 +19,7 @@ L1  符号与方法        0 / 1 / ing / & / all；四路线；螺旋/停止
 L2  交互               Web / API / CLI；accept / respond
 L3  编排               ExecPlan：route / engine / budget / stop
 L4  oracle              need → family；后端链 + 引擎选择
-L5  引擎               backend_chain / agent_loop / dgtf_engine / dry
+L5  引擎               dgtf_native / kernel_engine / dry（仅 3 适配器）
 L6  输出调度           collect/select/synthesize/constrain/verify/render
 L7  发布前审计         输入前/后、运行中、输出前、输出后
 L8  产物发布           staging → audit → publish / block
@@ -144,15 +144,21 @@ M3 起，L5 前接 `retrieval`（agent_loop/research/execute），L6 后接 `rev
 - 顺序永远是 **staging → 审计 → 发布**，不是先写正式产物再补审计侧车。
 - 发布失败：`<run_id>/_staging/BLOCKED.json` 保留，正式目录不出现 answer.md/run.json。
 
-## 七、四层引擎适配器
+## 七、L5 引擎适配器（当前 3 个）
 
 | 适配器 | 何时用 | lane |
 |---|---|---|
-| `backend_chain` | 纯对话、显式后端、带图、后端降级 | lane 1 + 确定性 all |
-| `agent_loop` | 需工具 + remote 可用 + 现有链首选 remote | 真实 0/1/both/all |
-| `dgtf_engine` | 显式 engine / 深度研究 | 引擎产物链接；读不到的 lane 标 `skipped: engine_opaque` |
-| `kernel_engine` | 显式 `engine="kernel_engine"` / `prefer_backend="kernel"` | 跑 SA 内移植的 V2.4.1 引擎快照；分钟级，显式 opt-in |
-| `dry` | dry_run | lane 1 + 确定性 all |
+| dgtf_native | 默认/动态；统一承接旧 backend_chain、agent_loop 两个 intent | native 真实四层；chat intent 为 lane 1 + 确定性 all；tools intent 为真实 0/1/both/all |
+| kernel_engine | 显式 kernel / 旧 dgtf_engine 意图 | 跑 SA 内移植的 V2.4.1 引擎快照；分钟级 |
+| dry | dry_run / 性能探针 | lane 1 + 确定性 all |
+
+旧名字不再是适配器：
+- backend_chain -> DGTFNativeEngine(intent=backend_chain)
+- agent_loop -> DGTFNativeEngine(intent=agent_loop)
+- dgtf_engine -> KernelEngine（SA 内置移植内核）
+
+因此 engine.py 只注册 3 个适配器类；oracle/历史调用仍可用旧名字作为
+route intent，但执行面统一。
 
 四层契约：0 层产物只能进候选池；1 层是主答案来源；both 保留败方/悬置；all 只做闭合，不改写前层。适配器没跑的 lane 记录 skipped，不伪造。
 
@@ -324,8 +330,10 @@ L5 当前有三条执行路径：
    - native：dgtf_native.run_native，LayerScheduler + JumpStack + 四层契约 + EML
    - _run_dag：多节点计划，独立节点并行
    简单 answer/read 不再额外调用规划模型；复杂任务计划缓存 TTL 300s。
-3. engine_mod：backend_chain / agent_loop / dgtf_engine / kernel_engine / dry
-   四个适配器 + 降级；oracle 决定首选；能力升级失败会立即改走 agent_loop。
+3. engine_mod：只保留 dgtf_native / kernel_engine / dry 三个适配器。
+   backend_chain / agent_loop 已并入 dgtf_native 的 chat/tools intent；
+   dgtf_engine 已移除，归一到 kernel_engine。
+   oracle 决定 intent；能力升级仍可切到 dgtf_native 的 tools intent。
 
 外围自主层（驱动 SA 常驻，不属于 11 层）：
 AutonomyLoop: sensors → policy/backlog → goal → runner(SA) → verifier → memory

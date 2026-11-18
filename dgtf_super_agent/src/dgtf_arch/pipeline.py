@@ -461,13 +461,15 @@ def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
                 "0", "false", "off", "no")
         _rv_need = str((exec_plan.get("decision") or {}).get("need") or "")
         _rv_engine = str(engine_result.get("name") or "")
-        _is_chat = (_rv_engine in ("backend_chain", "dry")
+        _rv_intent = str(((engine_result.get("meta") or {})
+                          .get("engine_intent")) or _rv_engine)
+        _is_chat = (_rv_intent in ("backend_chain", "dry")
                     and _rv_need not in ("execute", "research", "deep"))
         if _full_power and not _is_chat:
             _nmeta = dict((engine_result.get("meta") or {}).get("native") or {})
             _nq = dict(_nmeta.get("quality") or {})
             _nclosure = dict(_nmeta.get("closure") or {})
-            if (_rv_engine == "dgtf_native"
+            if (_rv_intent == "dgtf_native"
                     and int(_nq.get("score") or 0) >= 70
                     and (dict(_nmeta.get("frames") or {}).get("root_done")
                          or _nclosure.get("decision"))):
@@ -491,7 +493,7 @@ def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
                     return "复核未通过：答案仍是过程性文本"
                 if output.looks_placeholder(_t):
                     return "复核未通过：占位答案"
-                if _rv_engine == "agent_loop" and not engine_result.get("ok"):
+                if _rv_intent == "agent_loop" and not engine_result.get("ok"):
                     return "复核未通过：四层引擎未完成"
                 return "复核通过"
             _review = review.review_and_repair(

@@ -62,8 +62,12 @@ LAYER_STATUS = ("executed", "skipped", "error", "legacy")
 EXTERNAL_STATUS = ("pass", "partial", "fail", "unverified")
 AUTHORITY_ORDER = ("deterministic_rubric", "ai_dual_review",
                    "external_benchmark", "human_signoff")
-ENGINE_NAMES = ("backend_chain", "agent_loop", "dgtf_engine",
-                 "kernel_engine", "dgtf_native", "dry")
+# 真正的 L5 适配器只剩三个。
+ADAPTER_NAMES = ("dgtf_native", "kernel_engine", "dry")
+# 旧名字保留为 route intent，由 dgtf_native 的 chat/tools intent 或
+# kernel_engine 兼容承接；它们不再对应独立适配器。
+LEGACY_ENGINE_INTENTS = ("backend_chain", "agent_loop", "dgtf_engine")
+ENGINE_NAMES = ADAPTER_NAMES + LEGACY_ENGINE_INTENTS
 
 _RUN_ID_RE = re.compile(r"[^A-Za-z0-9_-]+")
 

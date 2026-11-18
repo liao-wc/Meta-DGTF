@@ -88,7 +88,9 @@ def runtime(engine_result: dict, exec_plan: dict = None) -> dict:
         _check("runtime.engine_ok", bool(r.get("ok")),
                "ok=%s" % bool(r.get("ok")), warn_only=True),
     ]
-    if str(r.get("name") or "") == "agent_loop":
+    _intent = str((dict(r.get("meta") or {})).get("engine_intent")
+                  or r.get("name") or "")
+    if _intent == "agent_loop":
         checks.append(_check(
             "runtime.four_layer", bool(lanes),
             "lanes=%s" % sorted(lanes)))
@@ -113,7 +115,8 @@ def _kernel_checks(engine_result: dict, exec_plan: dict) -> list:
     r = dict(engine_result or {})
     meta = dict(r.get("meta") or {})
     name = str(r.get("name") or "")
-    if not meta.get("kernel_pack") and name not in ("dgtf_engine", "agent_loop"):
+    _intent = str(meta.get("engine_intent") or name)
+    if not meta.get("kernel_pack") and _intent not in ("dgtf_engine", "agent_loop"):
         return []
     try:
         from . import kernel as _kernel

@@ -114,7 +114,7 @@ class TestPipeline(unittest.TestCase):
                                        stop_reason="exception",
                                        backend="remote",
                                        attempts=[{"backend": "remote", "ok": False}])
-        with mock.patch.object(engine_mod.AgentLoopEngine, "run",
+        with mock.patch.object(engine_mod, "_run_agent_loop",
                                return_value=bad):
             res = engine_mod.run_engine(plan, r, {"root": str(self.root)})
         self.assertTrue(res["ok"])
