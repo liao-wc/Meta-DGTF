@@ -50,6 +50,7 @@ class FeedbackMemory:
         self.episodes_path = self.dir / "episodes.jsonl"
         self.q_path = self.dir / "q_table.json"
         self.semantic_path = self.dir / "semantic.json"
+        self.human_path = self.dir / "human_feedback.jsonl"
         self._lock = threading.RLock()
 
     def _ensure(self):
@@ -109,7 +110,8 @@ class FeedbackMemory:
                         "quality": ep.get("quality"),
                         "ms": ep.get("ms"),
                         "sim": round(sim, 3),
-                        "summary": str(ep.get("summary") or "")[:500]})
+                        "summary": str(ep.get("summary") or "")[:500],
+                        "lesson": str(ep.get("lesson") or "")[:400]})
         return out
 
     def _quality(self, arch: dict) -> float:
@@ -131,13 +133,36 @@ class FeedbackMemory:
         pub = 1.0 if bool((arch.get("publication") or {}).get("published")) else 0.0
         acc = str((arch.get("acceptance") or {}).get("status") or "")
         accv = 1.0 if acc == "pass" else (0.7 if acc == "warn" else 0.0)
+        ext = str((arch.get("external") or {}).get("status") or "")
+        extv = 1.0 if ext == "pass" else (0.6 if ext == "partial" else 0.0)
         try:
             ms = float(arch.get("ms") or (arch.get("engine") or {}).get("ms") or 0)
         except Exception:
             ms = 0.0
         lat = max(0.0, 1.0 - min(1.0, ms / 120000.0))
-        r = 0.45 * ok + 0.25 * quality + 0.10 * pub + 0.10 * accv + 0.10 * lat
+        r = (0.40 * ok + 0.25 * quality + 0.10 * pub + 0.10 * accv
+             + 0.08 * lat + 0.07 * extv)
         return round(max(-1.0, min(1.0, r - 0.05)), 4)
+
+    def _lesson(self, arch: dict, ok: bool) -> str:
+        if ok:
+            return ""
+        parts = [str(arch.get("stop_reason") or "")]
+        aud = dict((arch.get("audit") or {}).get("checks") or [])
+        bad = [str(x.get("id") or "") for x in aud
+               if isinstance(x, dict) and x.get("status") == "fail"]
+        if bad:
+            parts.append("audit_fail:" + ",".join(bad[:4]))
+        acc = dict(arch.get("acceptance") or {})
+        if str(acc.get("status") or "") in ("fail", "blocked"):
+            parts.append("acceptance:" + str(acc.get("status")))
+        return ("；".join(x for x in parts if x))[:400]
+
+    def _clean(self, text: str, limit: int = 1200) -> str:
+        t = str(text or "")
+        t = "".join(ch if ord(ch) >= 32 or ch in "\n\t" else " " for ch in t)
+        t = t.replace(chr(13), " ").strip()
+        return t[:max(1, int(limit or 1200))]
 
     def _mode(self, arch: dict) -> tuple:
         eng = dict(arch.get("engine") or {})
@@ -171,6 +196,7 @@ class FeedbackMemory:
         ok = status in ("pass", "warn", "degraded")
         quality = self._quality(a)
         r = self.reward(a)
+        lesson = self._lesson(a, ok)
         ep = {"task": task[:2000], "task_class": cls, "capability": cap,
               "mode": mode,
               "backend": str((a.get("engine") or {}).get("backend") or ""),
@@ -178,7 +204,8 @@ class FeedbackMemory:
               "status": status, "ok": ok, "quality": round(quality, 4),
               "reward": r,
               "ms": int(a.get("ms") or (a.get("engine") or {}).get("ms") or 0),
-              "summary": str(a.get("answer") or "")[:1200],
+              "summary": self._clean(str(a.get("answer") or ""), 1200),
+              "lesson": lesson,
               "run_id": str(a.get("run_id") or "")}
         n = len(self.episodes())
         self.add_episode(ep)
@@ -193,6 +220,42 @@ class FeedbackMemory:
             except Exception:
                 pass
         return {"episode": ep, "q": q, "reward": r}
+
+    # ── human / external feedback ───────────────────────────────
+    def add_human_feedback(self, rating: float, note: str = "",
+                           run_id: str = "", source: str = "human",
+                           task: str = "") -> dict:
+        """人工反馈：rating in [-1,1]，进入 Q 更新并留独立回执。"""
+        try:
+            rating = max(-1.0, min(1.0, float(rating)))
+        except Exception:
+            rating = 0.0
+        row = {"ts": time.time(), "run_id": str(run_id or ""),
+               "rating": rating, "note": self._clean(note, 800),
+               "source": str(source or "human")[:80],
+               "task": self._clean(task, 600)}
+        rows = self.episodes()
+        ep = next((x for x in reversed(rows)
+                   if str(x.get("run_id") or "") == str(run_id or "")), None)
+        if ep is None and rows:
+            ep = rows[-1]
+        if ep:
+            row["task"] = str(ep.get("task") or "")[:600]
+            row["mode"] = str(ep.get("mode") or "")
+            self.add_episode(dict(ep, human_rating=rating,
+                                  human_note=row["note"],
+                                  reward=round(0.5 + 0.5 * rating, 4),
+                                  source="human_feedback"))
+            self.update_q(str(ep.get("task_class") or ""),
+                          str(ep.get("capability") or ""),
+                          str(ep.get("mode") or ""),
+                          0.5 + 0.5 * rating)
+        try:
+            with self.human_path.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(row, ensure_ascii=False) + chr(10))
+        except Exception:
+            pass
+        return row
 
     # ── EML bridge ───────────────────────────────────────────────
     def _eml(self):
@@ -382,8 +445,41 @@ class FeedbackMemory:
                          % (str(r.get("task") or "")[:90], r.get("mode"),
                             r.get("backend"), r.get("ok"),
                             float(r.get("quality") or 0),
-                            str(r.get("summary") or "")[:180]))
+                            self._clean(str(r.get("summary") or ""), 180)))
+            if r.get("lesson"):
+                lines.append("  - 失败教训：" + self._clean(r.get("lesson"), 160))
         return chr(10).join(lines)[:1600]
+
+    def human_count(self) -> int:
+        try:
+            return len(self.human_path.read_text(
+                encoding="utf-8", errors="replace").splitlines())
+        except Exception:
+            return 0
+
+    def compact(self) -> dict:
+        """压缩 episodes/semantic/Q；EML 事件不在此删除。"""
+        eps = self.episodes()
+        keep = eps[-MAX_EPISODES:]
+        try:
+            self.episodes_path.write_text(
+                chr(10).join(json.dumps(x, ensure_ascii=False) for x in keep)
+                + chr(10), encoding="utf-8")
+        except Exception:
+            pass
+        q = self.q_table()
+        rows = dict(q.get("q") or {})
+        pruned = {}
+        for state, acts in rows.items():
+            clean = {a: h for a, h in (acts or {}).items()
+                     if int((h or {}).get("visits") or 0) >= 2}
+            if clean:
+                pruned[state] = clean
+        q["q"] = pruned
+        self._save_q(q)
+        sem = self.consolidate()
+        return {"episodes": len(keep), "states": len(pruned),
+                "semantic_patterns": len(sem.get("patterns") or [])}
 
     def stats(self) -> dict:
         q = self.q_table()
@@ -392,7 +488,8 @@ class FeedbackMemory:
                 "method": q.get("method") or "",
                 "semantic_patterns": len(
                     (self.semantic().get("patterns") or [])),
-                "eml_enabled": bool(self._eml())}
+                "eml_enabled": bool(self._eml()),
+                "human_feedback": self.human_count()}
 
     def recommend(self, task: str, cap: str = "",
                   min_visits: int = MIN_VISITS) -> dict:

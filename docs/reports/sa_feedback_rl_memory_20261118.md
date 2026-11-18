@@ -115,3 +115,25 @@ GRPO 式组内相对更新，不需要 value model：
 - EML = 知识/状态记忆，负责可追溯先验与证据；
 - FeedbackMemory = 编排经验/Q 表，负责动作选择；
 - 两者共享 memory.jsonl，但不互相冒充答案。
+
+
+## 追加：人工反馈、失败教训、压缩与 EML 桥
+
+- add_human_feedback(rating, note, run_id)：
+  - rating ∈ [-1,1]
+  - 写入 human_feedback.jsonl
+  - 采用 0.5+0.5*rating 作为 Q 更新 reward
+  - 人工反馈不覆盖原始 episode，另写一条 source=human_feedback
+- reward 增加 external signoff（pass/partial/fail）
+- 失败 run 生成 lesson：stop_reason + audit fail ids + acceptance fail
+- memory_block 展示失败教训，并清洗控制字符/长度
+- compact()：
+  - episodes 截断到上限
+  - Q 表只保留 visits>=2
+  - 重新 consolidate semantic
+  - EML 事件不在此删除
+- EML bridge：run_outcome + semantic pattern 写 native memory.jsonl；
+  eml_priors 读回并进入 memory_block
+
+CLI：scripts/sa_feedback.py
+  --stats / --recall / --rate / --run-id / --note / --compact

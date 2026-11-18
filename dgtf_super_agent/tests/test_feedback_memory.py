@@ -85,5 +85,44 @@ class TestEMLBridge(unittest.TestCase):
         self.assertTrue(any("EML" in x for x in []) is False)
 
 
+class TestFeedbackEnhancements(unittest.TestCase):
+    def test_human_feedback_updates_q_and_receipt(self):
+        with tempfile.TemporaryDirectory() as td:
+            m = FeedbackMemory(td)
+            arch = _arch()
+            arch["run_id"] = "r-h"
+            m.record_arch(arch)
+            row = m.add_human_feedback(1.0, "好", run_id="r-h",
+                                       source="human")
+            q = m.q_table()
+            stats = m.stats()
+        self.assertEqual(row["rating"], 1.0)
+        self.assertTrue(q.get("q"))
+        self.assertEqual(stats.get("human_feedback"), 1)
+
+    def test_failure_lesson_and_compact(self):
+        with tempfile.TemporaryDirectory() as td:
+            m = FeedbackMemory(td)
+            arch = _arch(status="fail")
+            arch["stop_reason"] = "audit_blocked"
+            arch["run_id"] = "r-f"
+            m.record_arch(arch)
+            rec = m.recall("读取 README 并总结", k=1)
+            out = m.compact()
+            stats = m.stats()
+        self.assertTrue(rec and rec[0].get("lesson"))
+        self.assertIn("episodes", out)
+        self.assertGreater(stats.get("episodes", 0), 0)
+
+    def test_reward_uses_external_signoff(self):
+        with tempfile.TemporaryDirectory() as td:
+            m = FeedbackMemory(td)
+            a = _arch()
+            a["external"] = {"status": "pass"}
+            b = _arch()
+            b["external"] = {"status": "fail"}
+        self.assertGreater(m.reward(a), m.reward(b))
+
+
 if __name__ == "__main__":
     unittest.main()
