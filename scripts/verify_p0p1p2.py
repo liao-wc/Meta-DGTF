@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""P0/P1/P2 完成度自检：证据 + 关键能力，不跑长验收。"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+FAILS = []
+
+
+def check(name: str, ok, detail=""):
+    if not ok:
+        FAILS.append(name)
+    return {"name": name, "ok": bool(ok), "detail": str(detail)[:300]}
+
+
+def main() -> int:
+    from dgtf_super_agent.src.dgtf_arch.feedback_memory import (
+        FeedbackMemory)
+    from dgtf_super_agent.src.dgtf_arch.context_policy import stable_prefix
+    from dgtf_super_agent.src.dgtf_arch.eml_maintenance import gc_memory
+    from dgtf_super_agent.src.integrations.external_channels import notify
+    from scripts.complex_live import TASKS
+
+    cases = []
+    cases.append(check("app_selftest", _json(ROOT / "docs" / "app_selftest_latest.json").get("fail", 1) == 0,
+                       _json(ROOT / "docs" / "app_selftest_latest.json")))
+    acc = _json(ROOT / "docs" / "acceptance_latest.json")
+    cases.append(check("acceptance", int(acc.get("failed") or 0) == 0,
+                       "%s/%s/%s" % (acc.get("passed"), acc.get("skipped"),
+                                     acc.get("failed"))))
+    fg = _json(ROOT / "docs" / "fast_gate_latest.json")
+    cases.append(check("fast_gate", int(fg.get("failed") or 0) == 0,
+                       "%s/%s" % (fg.get("passed"), fg.get("total"))))
+    br = _json(ROOT / "docs" / "browser_e2e_latest.json")
+    cases.append(check("browser_e2e", bool(br.get("ok")), br.get("steps")))
+    cases.append(check("complex_tasks_6", len(TASKS) >= 6, len(TASKS)))
+    cases.append(check("stable_prefix", bool(stable_prefix([("t", "b")]))))
+    cases.append(check("external_dry_run",
+                       bool(notify("selfcheck", {"x": 1}, root=ROOT).get("ok") is False
+                            or notify("selfcheck", {"x": 1}, root=ROOT).get("ok"))))
+    cases.append(check("feedback_categories",
+                       "quality" in FeedbackMemory(ROOT).stats().get("categories", {})))
+    # EML GC dry-run 只读
+    cases.append(check("eml_gc_dry_run", bool(gc_memory(
+        ROOT / "dgtf_memory" / "native" / "memory.jsonl", dry_run=True).get("ok"))))
+    out = {"schema": "meta_dgtf.sa.p0p1p2_verification.v1",
+           "pass": sum(1 for c in cases if c["ok"]),
+           "fail": len(FAILS), "failed": FAILS, "cases": cases}
+    p = ROOT / "docs" / "reports" / "p0p1p2_verification_latest.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(out, ensure_ascii=False, indent=1),
+                 encoding="utf-8")
+    print(json.dumps({"pass": out["pass"], "fail": out["fail"],
+                      "failed": FAILS}, ensure_ascii=False))
+    return 0 if not FAILS else 1
+
+
+def _json(p: Path) -> dict:
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

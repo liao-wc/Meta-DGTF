@@ -129,6 +129,12 @@ def t_commit_rollback_real_repo():
         check("rollback:git_init", ok, out)
         _git(root, "config", "user.email", "t@t.local")
         _git(root, "config", "user.name", "tester")
+        # 本机全局可能开启 SSH 提交签名；临时 repo 必须关掉，否则会等
+        # 硬件密钥/ssh-agent，测试挂死（不是回滚逻辑问题）。
+        _git(root, "config", "commit.gpgsign", "false")
+        _git(root, "config", "tag.gpgsign", "false")
+        _git(root, "config", "gpg.format", "openpgp")
+        _git(root, "config", "core.hooksPath", os.devnull)
         f = root / "note.txt"
         f.write_text("original", encoding="utf-8")
         _git(root, "add", "-A")

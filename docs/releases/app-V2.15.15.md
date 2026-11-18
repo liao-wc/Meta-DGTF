@@ -10,7 +10,9 @@
 - 浏览器 E2E：新增 SA 反馈列表/分类/选择/填写/提交步骤。
 
 ## 验证
-- SA 全量 370/370 PASS（skipped=1）
+- SA 全量 373/373 PASS（skipped=1）
 - App 自测：见本轮
 - fast_gate：见本轮
 - 浏览器 E2E：PASS（10 步）
+- fast_gate：37/0
+- 全量 acceptance：见 docs/acceptance_latest.json

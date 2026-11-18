@@ -1,0 +1,53 @@
+{
+ "schema": "meta_dgtf.sa.p0p1p2_verification.v1",
+ "pass": 9,
+ "fail": 0,
+ "failed": [],
+ "cases": [
+  {
+   "name": "app_selftest",
+   "ok": true,
+   "detail": "{'schema': 'dgtf.app_selftest.v1', 'ts': 1795022492.5544045, 'iso': '2026-11-19T01:21:32', 'base': 'http://127.0.0.1:8799', 'port': 8799, 'ok': True, 'pass': 506, 'fail': 0, 'status': 'pass', 'reason': '', 'rc': 0, 'startup_msg': 'V2 自动策略：冻结（自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准）', 'startup_msg_ok'"
+  },
+  {
+   "name": "acceptance",
+   "ok": true,
+   "detail": "40/9/0"
+  },
+  {
+   "name": "fast_gate",
+   "ok": true,
+   "detail": "37/37"
+  },
+  {
+   "name": "browser_e2e",
+   "ok": true,
+   "detail": "[{'step': 'load_app', 'ok': True, 'detail': 'Meta-DGTF · 个人工作台'}, {'step': 'drawer_open', 'ok': True, 'detail': 'drawer.open=True'}, {'step': 'signoff_page', 'ok': True, 'detail': '已签署库（87）'}, {'step': 'signed_list', 'ok': True, 'detail': '最终验收包 · human_signed_partial\\n门禁：379/-\\u3000待签：3\\u3000已签：17\\"
+  },
+  {
+   "name": "complex_tasks_6",
+   "ok": true,
+   "detail": "6"
+  },
+  {
+   "name": "stable_prefix",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "external_dry_run",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "feedback_categories",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "eml_gc_dry_run",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

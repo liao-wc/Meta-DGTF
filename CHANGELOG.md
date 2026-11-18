@@ -1,3 +1,9 @@
+【App 2.15.15（2026-11-19，SA P0/P1/P2 · 记忆/反馈/RL/外部/无头/复杂覆盖）】· 引擎 V2.4.1
+【记忆】EML GC 归档 + 写锁；哈希向量召回；注入清洗；记忆预算。
+【反馈】分类结构化 category；完整 run.json 历史；合成/已签署过滤；历史 run 补建。
+【RL】UCB 探索配置；backend Q；成本/延迟奖励；探索审计。
+【外部】email/webhook/ci 配置框架，默认 dry-run。
+【无头】机器级安装器；复杂任务 3→6；浏览器 E2E 覆盖 SA 反馈。
 【App 2.15.14（2026-11-19，SA FEEDBACK HISTORY · SA 反馈库显示完整 run 历史）】· 引擎 V2.4.1
 【数据】GET /api/sa/feedback 合并 super_agent_runs/*/run.json，不再只显示有 feedback episode 的 5 条；过滤 dry/性能基线。
 【反馈】历史 run 可直接评价；add_human_feedback 从 run.json 补建 episode。

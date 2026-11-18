@@ -96,8 +96,32 @@ def detach_flags():
 
 
 def pid_alive(pid):
+    """Windows 下不用 os.kill(pid,0)：子进程可能返回 WinError 87。
+
+    用 OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION)+GetExitCodeProcess，
+    只读查询，不会误杀，也不受父 Job/句柄权限影响。
+    """
     try:
-        os.kill(int(pid), 0)
+        pid = int(pid)
+    except Exception:
+        return False
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        try:
+            import ctypes
+            k32 = ctypes.windll.kernel32
+            h = k32.OpenProcess(0x1000, False, pid)  # QUERY_LIMITED_INFORMATION
+            if not h:
+                return False
+            code = ctypes.c_ulong()
+            ok = k32.GetExitCodeProcess(h, ctypes.byref(code))
+            k32.CloseHandle(h)
+            return bool(ok) and int(code.value) == 259  # STILL_ACTIVE
+        except Exception:
+            pass
+    try:
+        os.kill(pid, 0)
         return True
     except Exception:
         return False

@@ -1,6 +1,6 @@
 # SA / App P0/P1/P2 落地记录（2026-11-19）
 
-基线：App 2.15.15，引擎 V2.4.1，SA 全量 370/370，浏览器 E2E 10/10。
+基线：App 2.15.15，引擎 V2.4.1，SA 全量 373/373，浏览器 E2E 10/10。
 
 ## P0
 
@@ -121,3 +121,22 @@
 - DSec 仍是检测/限权，不是完整隔离沙箱。
 - 机器级无头需管理员执行。
 - complex_live 新 3 条任务尚未生成真实 LLM 证据，只提供任务定义。
+
+## 最终验证（2026-11-19）
+
+- SA 全量单测：373/373 PASS（skipped=1）
+- App 自测：506/0
+- fast_gate：37/0
+- final_acceptance --skip-service：PASS 40 / SKIP 9 / FAIL 0（49 steps）
+- browser_e2e：10/10 PASS
+- P0/P1/P2 自检：见 docs/reports/p0p1p2_verification_latest.json
+
+## 最终边界
+
+- EML 热文件仍含被 semantic 引用的事件，14.5MB；进一步压缩需要语义历史归档。
+- 向量召回是哈希稀疏向量，不是模型 embedding。
+- UCB 默认关闭。
+- 外部通道仅框架 + dry-run，真实凭据未配置。
+- DSec 为检测/限权，不是完整隔离沙箱。
+- 机器级无头需管理员。
+- complex_live 新增 3 任务尚未生成真实 LLM 证据。
