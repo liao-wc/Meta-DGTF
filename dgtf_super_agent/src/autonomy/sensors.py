@@ -22,6 +22,37 @@ def _git(root: Path, *args) -> str:
 
 
 
+
+
+def _dsh_health(p: Path) -> dict:
+    """App 内的 DSH 健康快照；DSH 是默认大脑的可选执行端，必须被守护。"""
+    try:
+        tok = (p / "dgtf_memory" / ".access_token").read_text(
+            encoding="utf-8").strip()
+    except Exception:
+        tok = ""
+    base = "https://127.0.0.1:8765/api/dsh/health?deep=0"
+    if tok:
+        base += "&t=" + tok
+    try:
+        import ssl as _ssl
+        req = urllib.request.Request(base)
+        with urllib.request.urlopen(req, timeout=3.0,
+                                    context=_ssl._create_unverified_context()) as resp:
+            d = json.loads(resp.read(200000).decode("utf-8", "replace"))
+        ok = bool(d.get("ok")) and str(d.get("state") or "") in ("ok", "busy")
+        return {"ok": ok, "state": str(d.get("state") or ""),
+                "base": str(d.get("base") or ""),
+                "age_s": d.get("age_s"),
+                "consecutive_fail": int(d.get("consecutive_fail") or 0),
+                "last_error": d.get("last_error") or {},
+                "autostart": d.get("autostart") or {},
+                "rpc": d.get("rpc") or {}}
+    except Exception as exc:
+        return {"ok": False, "state": "unreachable",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+
+
 def _arch_health(p: Path, keep: int = 12) -> dict:
     """11 层运行健康：最近 super_agent_runs 的层/审计/发布/验收。"""
     runs_dir = p / "dgtf_memory" / "super_agent_runs"
@@ -171,6 +202,14 @@ def collect(root=".", check_app: bool = True) -> dict:
                                      "detail": out["app"]["error"]})
     else:
         out["app"] = {"ok": None}
+    if check_app and (out.get("app") or {}).get("ok") is not False:
+        out["dsh"] = _dsh_health(p)
+        if not out["dsh"].get("ok"):
+            out["anomalies"].append({
+                "kind": "dsh_down", "severity": "high",
+                "detail": "DSH state=" + str(out["dsh"].get("state") or "")})
+    else:
+        out["dsh"] = {"ok": None, "state": "app_down"}
     out["anomalies"] = out["anomalies"][:50]
     return out
 

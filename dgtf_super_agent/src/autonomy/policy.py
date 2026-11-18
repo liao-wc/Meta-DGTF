@@ -52,6 +52,10 @@ class Policy:
         if "app_down" in kinds:
             ideas.append(("恢复 App 服务",
                           "检查 8765 端口/日志，恢复 App 服务并验证 /api/health。", 2))
+        if "dsh_down" in kinds:
+            ideas.append(("恢复 DSH 执行端",
+                          "检查 DeepSeek Harness 进程与 /api/dsh/health，"
+                          "恢复后验证 DSH 可选后端可用。", 2))
         if "arch_run_failed" in kinds or "arch_audit_failed" in kinds:
             ideas.append(("修复 11 层运行/审计失败",
                           "读取 dgtf_memory/super_agent_runs 最新 run.json，"

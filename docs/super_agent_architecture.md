@@ -342,7 +342,7 @@ L5 当前有三条执行路径：
    oracle 决定 intent；能力升级仍可切到 dgtf_native 的 tools intent。
 
 外围自主层（驱动 SA 常驻，不属于 11 层，但负责 11 层与 App）：
-AutonomyLoop: sensors → guard(11 层健康 + App 存活) → policy/backlog → goal
+AutonomyLoop: sensors → guard(11 层健康 + App + DSH 存活) → policy/backlog → goal
   → runner(SA) → verifier → memory
   加上 strategic / strategy_calibrator；
 collab: human_channel / Approvals / SafetyGate / external_adapters；

@@ -72,5 +72,29 @@ class TestArchitecturePolicy(unittest.TestCase):
         self.assertIn("11 层", rows[0]["title"])
 
 
+    def test_dsh_restart_is_cooldowned(self):
+        with tempfile.TemporaryDirectory() as td:
+            sensors = {
+                "app": {"ok": True},
+                "dsh": {"ok": False, "state": "unreachable"},
+                "architecture": {"ok": True, "anomalies": []},
+            }
+            calls = []
+
+            def launch_dsh(root):
+                calls.append(str(root))
+                return {"ok": True, "pid": 2345}
+
+            g1 = supervise(td, sensors, dsh_launcher=launch_dsh,
+                           cooldown_s=300, repair_enabled=True)
+            g2 = supervise(td, sensors, dsh_launcher=launch_dsh,
+                           cooldown_s=300, repair_enabled=True)
+        self.assertEqual(len(calls), 1)
+        self.assertIn("restart_dsh",
+                      [a.get("action") for a in g1.get("actions") or []])
+        self.assertNotIn("restart_dsh",
+                         [a.get("action") for a in g2.get("actions") or []])
+
+
 if __name__ == "__main__":
     unittest.main()

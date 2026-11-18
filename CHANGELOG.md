@@ -1,3 +1,8 @@
+【App 2.15.7（2026-11-18，DSH GUARD · DSH 纳入 SA 外围守护）】· 引擎 V2.4.1
+【感知】sensors 读取 /api/dsh/health，dsh_down 进入 anomalies。
+【守护】guard 在 App 在线且 DSH 不健康时按 300s 冷却重启；已有 GUI 进程不重复拉起；App 内线程不重启。
+【策略】policy 新增“恢复 DSH 执行端”目标；/api/autonomy/status 暴露 dsh。
+【验证】SA 全量 337/337 PASS（skipped=1）；fast_gate 37/0；App 2.15.7。
 【App 2.15.6（2026-11-18，OUTER SUPERVISOR · 外围自主层负责 11 层 + App）】· 引擎 V2.4.1
 【11 层】sensors.architecture 扫描最近 super_agent_runs 的层/审计/发布/验收，异常进入 policy 生成修复目标。
 【App】autonomy/guard.py 在 App 掉线时按冷却无头重启；App 内线程 app_repair=False，独立 daemon 负责。

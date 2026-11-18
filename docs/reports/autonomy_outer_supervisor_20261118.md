@@ -63,3 +63,22 @@ sensors.architecture 发现最近所有 11 层 run 的 acceptance=fail：
   acceptance 读到 layers=0，误判 acc.layers fail。
 - 修复：accept 前先 arch["layers"] = _layer_rows(layers)。
 - 影响：此前每个真实 run 都被标 acceptance fail；修复后新 run 可按真实层数验收。
+
+
+## 追加：DSH 也纳入守护
+
+SA 的可选后端/工具执行端 DSH 不是外部黑盒，而是外围自主层的被守护对象：
+
+- sensors 新增 dsh：读取 /api/dsh/health，记录 ok/state/base/age/last_error；
+  dsh_down 作为 high 异常。
+- guard 新增 restart_dsh：
+  - 仅当 App 在线且 DSH 不健康时尝试；
+  - 先查 DeepSeek Harness.exe 进程，GUI 已在跑则不自作主张再拉；
+  - 否则从 DGTF_DSH_EXE 或 LOCALAPPDATA 常见路径启动；
+  - 300s 冷却，状态写 guard.json 的 last_dsh_restart。
+- policy 新增“恢复 DSH 执行端”目标。
+- App 内自主线程 repair_enabled=False，不重复重启；独立 daemon 负责。
+
+验证：
+- DSH 健康时 sensors.dsh.ok=true，state=ok。
+- test_autonomy_supervisor 覆盖 restart_dsh 与冷却。
