@@ -89,6 +89,13 @@
 - App HTTP full 工具链路：agent_loop、answer 18 chars、8.6s
 - App HTTP full 接管链路：agent_loop、审计 warn、published、34.7s，写出接管报告
 
+## 一shot 初始分类 + 运行时调整
+- 调度入口先分类：answer / tools / research。
+- answer 类直接由 SA 内核一次回答（不调工具）：日期 1.3s、寒暄 1.0s，audit pass。
+- tools 类由 SA 内核四层工具循环执行：读取 README 6.3s，audit pass。
+- 如果 answer 类回答“无法读取/没有工具”，内核不结束，自动转入运行时工具循环；仍失败才走动态升级/回退。
+- 证据：docs/reports/app_one_shot_r8.json、app_dynamic_loop_r6.json、app_sa_core_r7.json
+
 ## 边界
 
 - full 模式仍是**显式 opt-in**，不改变普通聊天/普通任务的默认安全边界。

@@ -122,15 +122,26 @@ def decide(request: dict, registry, feedback=None) -> dict:
         _greet = (len(task.strip()) <= 12 and any(
             w in low for w in ("你好", "您好", "hi", "hello", "嗨", "在吗",
                                "谢谢", "再见", "早", "晚上好")))
+        _fresh = any(w in low for w in (
+            "最新", "实时", "天气", "新闻", "股价", "汇率", "本周", "本月",
+            "最近发布", "刚刚"))
         if _greet:
             engine = "backend_chain"
-            why.append("full_autonomy：纯寒暄仍走快路径")
-        elif any(w in low for w in _DEEP_WORDS) and not (want_tools or write_intent):
-            engine = "dgtf_native"
-            why.append("full_autonomy：深度研究走 DGTF 原生执行面")
-        else:
+            _class = "answer"
+            why.append("full_autonomy：纯寒暄→answer")
+        elif want_tools or write_intent or _fresh:
             engine = "agent_loop"
-            why.append("full_autonomy：实质任务走 DGTF 工具执行面，模型自选工具")
+            _class = "tools"
+            why.append("full_autonomy：需要工具/时效→tools")
+        elif any(w in low for w in _DEEP_WORDS):
+            engine = "dgtf_native"
+            _class = "research"
+            why.append("full_autonomy：深度研究→research")
+        else:
+            engine = "backend_chain"
+            _class = "answer"
+            why.append("full_autonomy：纯回答→answer")
+        ctx["capability_class"] = _class
     elif _native_policy in ("takeover", "on", "true", "auto", "canary") and _native_eligible:
         engine = "dgtf_native"
         why.append("native_policy=%s：只读/研究任务走 DGTF native" % _native_policy)
@@ -211,6 +222,18 @@ def decide(request: dict, registry, feedback=None) -> dict:
         rec["why"].append("native_policy=shadow：记录不含执行的 native 候选")
     rec["write_intent"] = bool(write_intent)
     rec["needs_tools"] = bool(want_tools)
+    if "capability_class" not in ctx:
+        if images:
+            ctx["capability_class"] = "vision"
+        elif ctx.get("dry_run"):
+            ctx["capability_class"] = "preview"
+        elif want_tools or write_intent:
+            ctx["capability_class"] = "tools"
+        elif any(w in low for w in _DEEP_WORDS):
+            ctx["capability_class"] = "research"
+        else:
+            ctx["capability_class"] = "answer"
+    rec["capability_class"] = str(ctx.get("capability_class") or "answer")
     if _full:
         rec["autonomy"] = "full"
         rec["full_access"] = True

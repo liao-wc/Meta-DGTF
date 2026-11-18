@@ -347,11 +347,32 @@ def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
     else:
         _orch_nodes = list(_orch.get("nodes") or [])
         _use_orch = (_orch_mode in ("auto", "on", "true") and len(_orch_nodes) > 1)
+        _dynamic = ((str((ctx or {}).get("autonomy") or "").lower()
+                     in ("full", "takeover", "unrestricted", "open")
+                     or str((ctx or {}).get("permission") or "").lower()
+                     in ("full", "danger-full-access", "unrestricted"))
+                    and not (ctx or {}).get("images")
+                    and not (ctx or {}).get("dry_run"))
+        _dynamic_used = False
         try:
             if _use_orch:
                 from .coordination.coordinator import engine_runner, run_plan
                 _runner = engine_runner(exec_plan, registry, _ctx_engine)
                 engine_result = run_plan(_orch, _runner, _ctx_engine, emit=emit)
+            elif _dynamic:
+                from .sa_core import run_core
+                _dynamic_used = True
+                engine_result = run_core(exec_plan, _ctx_engine, emit=emit)
+                arch["core_engine"] = "sa_core"
+                if (not engine_result.get("ok")
+                        or not str(engine_result.get("answer") or "").strip()):
+                    try:
+                        from .autonomy_runtime import run_dynamic
+                        engine_result = run_dynamic(exec_plan, registry,
+                                                    _ctx_engine, emit=emit)
+                        arch["core_engine"] = "sa_core+dynamic_fallback"
+                    except Exception:
+                        pass
             else:
                 engine_result = engine_mod.run_engine(exec_plan, registry,
                                                       _ctx_engine, emit=emit)
@@ -372,6 +393,7 @@ def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
             _task_txt = str((exec_plan.get("request") or {}).get("task") or "")
             if (not _use_orch
                     and not (ctx or {}).get("engine")
+                    and not _dynamic_used
                     and should_escalate(engine_result, _task_txt, ctx)):
                 _old_engine = engine_result
                 _esc_plan = escalated_plan(exec_plan)
@@ -410,6 +432,10 @@ def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
                                  mode=_orch_mode)
         except Exception:
             pass
+        if engine_result.get("dynamic_jumps"):
+            arch["dynamic_jumps"] = list(engine_result.get("dynamic_jumps") or [])
+        if engine_result.get("jumped_from"):
+            arch["jumped_from"] = str(engine_result.get("jumped_from") or "")
         _orch_meta = dict((engine_result.get("meta") or {}).get("orchestration") or {})
         if _orch_meta:
             arch["orchestration"]["nodes"] = list(_orch_meta.get("nodes") or [])

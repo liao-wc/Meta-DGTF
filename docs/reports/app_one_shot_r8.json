@@ -1,0 +1,32 @@
+{
+ "今天日期是多少": {
+  "id": "sa-7f7c97c52b",
+  "status": "done",
+  "engine": "sa_core",
+  "class": "answer",
+  "core_engine": "sa_core",
+  "audit": "pass",
+  "answer": "今天是 **2026年11月18日（星期三）**。",
+  "elapsed": 1.3
+ },
+ "你好": {
+  "id": "sa-6d59f2d0a3",
+  "status": "done",
+  "engine": "sa_core",
+  "class": "answer",
+  "core_engine": "sa_core",
+  "audit": "pass",
+  "answer": "你好！有什么可以帮你的？",
+  "elapsed": 1.0
+ },
+ "读取 README.md 第一行，只回答内容": {
+  "id": "sa-83e13c155b",
+  "status": "done",
+  "engine": "sa_core",
+  "class": "tools",
+  "core_engine": "sa_core",
+  "audit": "pass",
+  "answer": "# Meta-DGTF-道生三阶模型",
+  "elapsed": 6.3
+ }
+}

@@ -40,7 +40,8 @@ class TestFullAutonomy(unittest.TestCase):
         self.assertEqual(chat["engine"], "backend_chain")
         date = oracle.decide({"task": "今天日期是多少", "ctx": {"autonomy": "full"},
                               "root": ".", "permission": "workspace-write"}, reg())
-        self.assertEqual(date["engine"], "agent_loop")
+        self.assertEqual(date["engine"], "backend_chain")
+        self.assertEqual(date["capability_class"], "answer")
         deep = oracle.decide({"task": "请做深度研究并给出完整报告",
                               "ctx": {"autonomy": "full"}, "root": ".",
                               "permission": "workspace-write"}, reg())
