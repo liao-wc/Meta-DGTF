@@ -1,0 +1,56 @@
+# 外围自主层负责 11 层 + App（2026-11-18）
+
+## 变更
+
+外围自主层从“目标循环”升级为“架构与 App 的守护者”。
+
+### 1. 11 层运行感知
+
+sensors.collect 新增 architecture：
+
+- 扫描 dgtf_memory/super_agent_runs/*/run.json（最近 12 个）
+- 记录：status / audit / publication / acceptance / bad_layers / layers
+- 异常类型：
+  - arch_run_failed
+  - arch_audit_failed
+  - arch_publish_blocked
+  - arch_acceptance_failed
+  - arch_layer_error
+- 写入 sensors.anomalies，policy 自动生成修复目标。
+
+### 2. App 守护
+
+新增 autonomy/guard.py：
+
+- 检查 sensors.app（/api/health）
+- App 掉线且冷却允许时，用 pythonw 无头启动 App
+- 记录 guard.json（last_app_restart / last_actions / app_ok / arch_ok）
+- 11 层异常不静默改代码，只升级为 arch_repair_required 目标
+
+### 3. 职责边界
+
+- App 内自主线程：app_repair=False，避免自己再拉起一个 App。
+- 独立 daemon：app_repair=True，负责 App 掉线重启。
+- 11 层修复由 policy/runner 执行，有审计/证据，不由 guard 静默修改。
+
+### 4. 状态暴露
+
+/api/autonomy/status 的 sensors 增加：
+
+- architecture
+- guard
+
+## 验证
+
+- test_autonomy_supervisor：3/3 PASS
+  - 失败 11 层 run 被识别
+  - App 重启有冷却
+  - arch 异常生成修复目标
+- 全量 SA 单测：待本轮最终数字
+- fast_gate：待本轮最终数字
+
+## 边界
+
+- guard 只重启 App，不自动改 11 层代码。
+- 11 层修复目标仍需 runner 执行并过 verifier。
+- 测试临时 root 无 dgtf_app/server.py 时不会启动真实 App。

@@ -54,7 +54,14 @@ def status() -> dict:
             "memory": MemoryStore(ROOT).stats(),
             "sensors": {"anomalies": sen.get("anomalies") or [],
                         "git": sen.get("git") or {},
-                        "app": sen.get("app") or {}},
+                        "app": sen.get("app") or {},
+                        "architecture": sen.get("architecture") or {},
+                        "guard": json.loads((ROOT / "dgtf_memory"
+                                             / "autonomy" / "guard.json")
+                                            .read_text(encoding="utf-8")
+                                            if (ROOT / "dgtf_memory"
+                                                / "autonomy" / "guard.json").is_file()
+                                            else "{}")},
             "last": st, "ts": time.strftime("%Y-%m-%dT%H:%M:%S")}
 
 
@@ -75,7 +82,8 @@ def _run_loop(steps: int = 100000, interval: float = 30.0,
     try:
         loop = _loop(interval=interval, tests=tests,
                      review_required=review,
-                     allow_self_modify=self_modify)
+                     allow_self_modify=self_modify,
+                     app_repair=False)
         loop.run(steps=max(1, int(steps)))
     except Exception as exc:  # noqa: BLE001
         global _LAST_ERROR

@@ -1,0 +1,76 @@
+# -*- coding: utf-8 -*-
+"""外围自主层对 11 层与 App 的守护职责。"""
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from dgtf_super_agent.src.autonomy.goal_store import GoalStore
+from dgtf_super_agent.src.autonomy.guard import supervise
+from dgtf_super_agent.src.autonomy.policy import Policy
+from dgtf_super_agent.src.autonomy.sensors import collect
+
+
+class TestArchitectureSensors(unittest.TestCase):
+    def test_failed_11_layer_run_is_detected(self):
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td) / "dgtf_memory" / "super_agent_runs" / "sa-test"
+            d.mkdir(parents=True)
+            (d / "run.json").write_text(json.dumps({
+                "run_id": "sa-test", "status": "fail",
+                "layers": [{"layer": "7", "status": "error"}],
+                "audit": {"status": "fail"},
+                "publication": {"published": False},
+                "acceptance": {"status": "fail"},
+            }), encoding="utf-8")
+            s = collect(td, check_app=False)
+        arch = s.get("architecture") or {}
+        self.assertFalse(arch.get("ok"))
+        kinds = {a.get("kind") for a in arch.get("anomalies") or []}
+        self.assertIn("arch_run_failed", kinds)
+        self.assertIn("arch_layer_error", kinds)
+        self.assertIn("arch_publish_blocked", kinds)
+
+
+class TestOuterGuard(unittest.TestCase):
+    def test_app_restart_is_cooldowned_and_arch_is_escalated(self):
+        with tempfile.TemporaryDirectory() as td:
+            sensors = {
+                "app": {"ok": False, "error": "connection refused"},
+                "architecture": {"ok": False,
+                                 "anomalies": [{"kind": "arch_run_failed",
+                                                "detail": "latest"}]},
+            }
+            calls = []
+
+            def launch(root):
+                calls.append(str(root))
+                return {"ok": True, "pid": 1234}
+
+            g1 = supervise(td, sensors, launcher=launch, cooldown_s=300)
+            g2 = supervise(td, sensors, launcher=launch, cooldown_s=300)
+        self.assertEqual(len(calls), 1)
+        acts1 = [a.get("action") for a in g1.get("actions") or []]
+        acts2 = [a.get("action") for a in g2.get("actions") or []]
+        self.assertIn("restart_app", acts1)
+        self.assertIn("arch_repair_required", acts1)
+        self.assertNotIn("restart_app", acts2)
+
+
+class TestArchitecturePolicy(unittest.TestCase):
+    def test_arch_failure_creates_repair_goal(self):
+        with tempfile.TemporaryDirectory() as td:
+            store = GoalStore(td)
+            p = Policy(td)
+            rows = p.propose(store, {
+                "anomalies": [{"kind": "arch_run_failed",
+                               "detail": "latest"}],
+            })
+        self.assertTrue(rows)
+        self.assertIn("11 层", rows[0]["title"])
+
+
+if __name__ == "__main__":
+    unittest.main()

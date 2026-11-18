@@ -1204,32 +1204,20 @@ async function run() {
   chk('点 × 关闭搜索浮层', sov.classList.contains('hidden'),
       'hidden=' + sov.classList.contains('hidden'));
 
-  /* ── ② 演练模式：已挪到输入框那一排，做成胶囊 ─────────────────── */
-  const adv = d.querySelector('.advanced'), row = d.querySelector('#mock-row'),
-        mock = d.querySelector('#mock');
-  chk('演练模式在输入框那一排（胶囊，和深度思考/智能搜索同排）',
-      !!row && !!mock && !!row.closest('.composer-row')
-      && row.classList.contains('pill')
-      && !adv.contains(row),
-      'inComposerRow=' + !!(row && row.closest('.composer-row'))
-      + ' cls=[' + (row ? row.className : '?') + ']'
-      + ' 还在高级参数里=' + !!(adv && row && adv.contains(row)));
-  const b0 = mock.checked;
-  const bg0 = w.getComputedStyle(row).backgroundColor;
-  row.click();
-  await sleep(160);
-  /* ★ `.pill` 有 `transition:background` —— 无头虚拟时间**不推 transition**，
-     computed 值会停在起始的 transparent（实测 matches=true 但 bg 还是 0）。
-     量之前先让它落到终态。 */
-  row.getAnimations().forEach(a => { try { a.finish(); } catch (_) {} });
-  await sleep(60);
-  const bg1 = w.getComputedStyle(row).backgroundColor;
-  chk('点胶囊：勾选切换 + 高亮跟着变（选中态由 CSS `:has()` 表达）',
-      mock.checked !== b0 && bg1 !== bg0,
-      'checked ' + b0 + '→' + mock.checked + ' · bg ' + bg0 + '→' + bg1
-      + ' · cls=[' + row.className + ']');
-  row.click();
-  await sleep(120);
+  /* ── ② 2026-11-18：演练模式已从 App 移除（用户要求）──────────────── */
+  const adv = d.querySelector('.advanced');
+  {
+    const crow = d.querySelector('.composer-row');
+    chk('演练模式已移除：输入框那排没有 #mock-row / #mock / .mock-pill，也没有「演练模式」字样',
+        !d.querySelector('#mock-row') && !d.querySelector('#mock')
+        && !d.querySelector('.mock-pill')
+        && !!crow && !!crow.querySelector('#pill-dgtf-agent')
+        && !!crow.querySelector('#attach-btn')
+        && !(crow.textContent || '').includes('演练模式'),
+        'mock-row=' + !!d.querySelector('#mock-row')
+        + ' mock=' + !!d.querySelector('#mock')
+        + ' 排内按钮=' + (crow ? crow.querySelectorAll('button').length : '?'));
+  }
 
   /* ── ③ 高级参数下拉：自绘、贴左上角、向右展开 ───────────────── */
   // ★ 高级参数现在是「分组按钮 → 点一个进新的一页」

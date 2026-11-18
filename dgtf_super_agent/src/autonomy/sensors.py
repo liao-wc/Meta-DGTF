@@ -20,6 +20,65 @@ def _git(root: Path, *args) -> str:
         return ""
 
 
+
+
+def _arch_health(p: Path, keep: int = 12) -> dict:
+    """11 层运行健康：最近 super_agent_runs 的层/审计/发布/验收。"""
+    runs_dir = p / "dgtf_memory" / "super_agent_runs"
+    files = []
+    try:
+        files = sorted(runs_dir.glob("*/run.json"),
+                       key=lambda f: f.stat().st_mtime, reverse=True)[:keep]
+    except Exception:
+        files = []
+    rows = []
+    anomalies = []
+    for f in files:
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        layers = d.get("layers") or []
+        bad_layers = [str(x.get("layer")) for x in layers
+                      if isinstance(x, dict)
+                      and str(x.get("status")) == "error"]
+        audit = d.get("audit") or {}
+        pub = d.get("publication") or {}
+        acc = d.get("acceptance") or {}
+        row = {"run_id": str(d.get("run_id") or f.parent.name),
+               "status": str(d.get("status") or ""),
+               "audit": str(audit.get("status") or ""),
+               "published": bool(pub.get("published")),
+               "acceptance": str(acc.get("status") or ""),
+               "bad_layers": bad_layers,
+               "layers": len(layers)}
+        rows.append(row)
+    if rows:
+        newest = rows[0]
+        if newest.get("status") == "fail":
+            anomalies.append({"kind": "arch_run_failed", "severity": "high",
+                              "detail": "最新 11 层 run 失败：" + newest["run_id"]})
+        if newest.get("audit") == "fail":
+            anomalies.append({"kind": "arch_audit_failed", "severity": "high",
+                              "detail": "最新 11 层审计失败：" + newest["run_id"]})
+        if not newest.get("published"):
+            anomalies.append({"kind": "arch_publish_blocked", "severity": "high",
+                              "detail": "最新 11 层产物未发布：" + newest["run_id"]})
+        if newest.get("acceptance") in ("fail", "blocked"):
+            anomalies.append({"kind": "arch_acceptance_failed", "severity": "high",
+                              "detail": "最新 11 层验收失败：" + newest["run_id"]})
+        if newest.get("bad_layers"):
+            anomalies.append({"kind": "arch_layer_error", "severity": "high",
+                              "detail": "最新 run 层错误：" + ",".join(newest["bad_layers"]),
+                              "run_id": newest["run_id"]})
+    ok_n = sum(1 for r in rows if r.get("status") in ("pass", "warn", "degraded"))
+    return {"ok": (not anomalies) if rows else None,
+            "runs_n": len(rows), "ok_n": ok_n,
+            "latest": rows[0] if rows else {},
+            "recent": rows[:5], "anomalies": anomalies,
+            "source": str(runs_dir)}
+
+
 def collect(root=".", check_app: bool = True) -> dict:
     p = Path(root).resolve()
     out = {"schema": "meta_dgtf.autonomy.sensors.v1",
@@ -60,6 +119,13 @@ def collect(root=".", check_app: bool = True) -> dict:
                                      "detail": "capabilities/manifest.json all_ok=false"})
     except Exception:
         out["dependencies"] = {"all_ok": None}
+    try:
+        out["architecture"] = _arch_health(p)
+        out["anomalies"].extend(out["architecture"].get("anomalies") or [])
+    except Exception as exc:
+        out["architecture"] = {"ok": None,
+                               "error": "%s: %s" % (type(exc).__name__,
+                                                    str(exc)[:160])}
     if check_app:
         try:
             tok = ""
@@ -76,8 +142,17 @@ def collect(root=".", check_app: bool = True) -> dict:
             _ctx = _ssl._create_unverified_context()
             with urllib.request.urlopen(req, timeout=2.0,
                                         context=_ctx) as resp:
+                body = resp.read(200000)
+                try:
+                    health = json.loads(body.decode("utf-8", "replace"))
+                except Exception:
+                    health = {}
                 out["app"] = {"ok": 200 <= resp.status < 500,
-                              "status": resp.status}
+                              "status": resp.status,
+                              "version": str(((health.get("app") or {})
+                                              .get("version")) or ""),
+                              "engine": str(((health.get("engine") or {})
+                                             .get("version")) or "")}
         except urllib.error.HTTPError as exc:
             # Auth/route errors still mean the HTTP service is alive.
             if exc.code in (401, 403, 404):
@@ -87,12 +162,12 @@ def collect(root=".", check_app: bool = True) -> dict:
                 out["app"] = {"ok": False, "status": exc.code,
                               "error": str(exc)[:160]}
                 out["anomalies"].append({"kind": "app_down",
-                                         "severity": "info",
+                                         "severity": "high",
                                          "detail": out["app"]["error"]})
         except Exception as exc:
             out["app"] = {"ok": False, "error": "%s: %s"
                           % (type(exc).__name__, str(exc)[:160])}
-            out["anomalies"].append({"kind": "app_down", "severity": "info",
+            out["anomalies"].append({"kind": "app_down", "severity": "high",
                                      "detail": out["app"]["error"]})
     else:
         out["app"] = {"ok": None}

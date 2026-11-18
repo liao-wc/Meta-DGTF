@@ -113,15 +113,13 @@ body.panel-open #rl-bar{opacity:0 !important;pointer-events:none !important}
 body.panel-open #welcome{opacity:0 !important;pointer-events:none !important}
 /* ★ 20261112：首屏 / 全屏面板下**日志区整体**也不可见。
    上面那条只钉住了顶部小条，日志区本身靠 JS 加 `.hidden` —— 漏一次就露出来：
-   演练模式跑完点「新对话」，`restoreSnapshot` 会 `remove('hidden')`，
+   跑完一次任务后点「新对话」，`restoreSnapshot` 会 `remove('hidden')`，
    于是运行日志挂回首屏、和输入框上下叠成**两个框**（用户截图）。
    首屏本来就没有日志区，所以按「页面状态」钉死，不再逐条路径打补丁。 */
 body.stage-empty #runlog{display:none !important}
 /* 20261112：面板打开时背景首屏不再透出，避免输入框/欢迎语看起来跳到面板上方 */
-body.panel-open #sheet{background:rgba(11,13,18,.85) !important;backdrop-filter:none !important;
+body.panel-open #sheet{background:rgba(3,6,16,.15) !important;backdrop-filter:none !important;
   -webkit-backdrop-filter:none !important}
-html[data-theme="light"] body.panel-open #sheet{background:rgba(246,247,251,.86) !important}
-
 
 /* ★ 用户要求：视图不要边框。全局 focus 环会让大容器（对话区/输入区）套一圈蓝框，
    这里只在**真正需要键盘可见性**的小控件上保留，大容器一律不画。 */
@@ -395,7 +393,7 @@ h1,h2,h3,.task-q,.item .t,.md p{text-wrap:pretty}
      ★★ R37：用户要求「背景改成**漆黑透明**，透明度不变，字体改成白色加粗高亮」——
      底色从白档换成**近黑**（`#08090A`，与抽屉 `--ground` 同色系），alpha 仍是 .85。
      内容整体改**白字 + 加粗**（--t 系列翻成浅色；正文用 500 字重、强调用 700）。 */
-  background:rgba(8,9,10,.85);
+  background:rgba(3,6,16,.15);
   animation:rise .22s var(--ease) both;
   /* ★ R37：**暗面**配色 —— --t1 最亮（标题/正文主色）、--t2 次亮、--t3 弱化；
      语义色换成「暗底上更亮」的一档，保证对比度。 */
@@ -637,7 +635,6 @@ details.cand>summary{cursor:pointer;padding:3px 0;color:var(--t2)}
 details.cand .lib-list{margin-top:6px}
 .searchbar.tight{margin:8px 14px;gap:8px}
 
-
 /* 目标栏：输入框外上方，与 composer 同宽同位移 */
 #goal-bar{display:flex;align-items:center;gap:6px;width:100%;max-width:800px;
   margin:0 0 -6px;padding:5px 10px;border:1px solid var(--hair);
@@ -720,18 +717,9 @@ textarea#question{text-align:left}
 .pill:hover{background:var(--s2);border-color:var(--hair-3, rgba(255,255,255,.16))}
 .pill.on{color:var(--accent-hi);border-color:rgba(94,106,210,.55);background:rgba(94,106,210,.14)}
 .pill .p-name{font-size:12.5px;font-weight:500;flex:0 0 auto;white-space:nowrap}
-/* 演练模式也做成胶囊（与「深度思考 / 智能搜索」同一排）：input 藏起来。
-   选中态用 `:has()` 表达 —— `loadConfig()` 是异步设 `#mock.checked` 的，
-   用 CSS 就自动跟着变，不必再写一段 JS 去同步 class。 */
+/* ★ 2026-11-18：输入框那排的「演练模式」胶囊已移除（用户要求），
+   对应的胶囊样式一并删掉；`.agent-pareto-svg` 与它无关，保留。 */
 .agent-pareto-svg{display:block;width:100%;max-width:100%;height:auto;color:var(--text);margin:10px auto 6px}
-.mock-pill{cursor:pointer;-webkit-user-select:none;user-select:none}
-.mock-pill input{position:absolute;opacity:0;width:0;height:0}
-/* ★ 这两条**必须分开写**：逗号分隔的选择器列表里只要有一个不被支持（老浏览器不认
-   `:has()`），**整条规则都会被丢弃** —— 连着写会把 `.mock-pill.on` 一起拖死。 */
-.mock-pill.on{color:var(--accent-hi);border-color:rgba(94,106,210,.55);
-  background:rgba(94,106,210,.14)}
-.mock-pill:has(#mock:checked){color:var(--accent-hi);border-color:rgba(94,106,210,.55);
-  background:rgba(94,106,210,.14)}
 /* ★ 发送键重新设计：**渐变底 + 投影 + 悬停微抬升**（圆钮更有分量感）。
    尺寸保持 32px —— 要和同一排的胶囊**等高**（有一条判据盯这个）。 */
 #attach-btn{margin-left:auto}
@@ -768,17 +756,7 @@ textarea#question{text-align:left}
 #run-btn.send.stop:hover{filter:brightness(1.08);
   box-shadow:0 5px 18px rgba(224,74,64,.6),inset 0 1px 0 rgba(255,255,255,.22)}
 
-/* 自绘 toggle */
-.mock-toggle{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--t2);cursor:pointer;user-select:none}
-.mock-toggle input{position:absolute;opacity:0;width:0;height:0}
-.mock-toggle .sw{width:32px;height:18px;border-radius:20px;background:var(--s3);position:relative;
-  flex:0 0 auto;transition:background var(--dur) var(--ease)}
-.mock-toggle .sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
-  background:#9AA0AA;transition:transform var(--dur) var(--ease),background var(--dur) var(--ease)}
-.mock-toggle input:checked + .sw{background:rgba(94,106,210,.42)}
-.mock-toggle input:checked + .sw::after{transform:translateX(14px);background:#fff}
-.mock-toggle input:focus-visible + .sw{outline:2px solid var(--accent);outline-offset:2px}
-.mock-toggle:hover{color:var(--t1)}
+/* ★ 2026-11-18：旧「演练模式」自绘开关随该模式一起删除。 */
 
 button.primary{
   margin-left:auto;display:inline-flex;align-items:center;gap:8px;
@@ -810,9 +788,8 @@ kbd{font-family:var(--f-mono);font-size:10.5px;line-height:1;color:var(--t2);
   border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform var(--dur) var(--ease)}
 .advanced[open] summary::before{transform:rotate(45deg)}
 .advanced summary:hover{color:var(--t1)}
-/* 演练模式与「高级参数」同一行：左 = 展开箭头 + 标题，右 = 演练模式开关 */
+/* ★ 2026-11-18：演练模式已移除，其旧开关样式同步删掉。 */
 .advanced summary .adv-label{flex:0 1 auto;min-width:0}
-.advanced summary .mock-toggle{margin-left:auto;flex:0 0 auto;font-size:12px;gap:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:12px;margin-top:14px}
 
 /* yaml 配置面板（按组折叠，展开后可滚） */
@@ -1566,7 +1543,6 @@ select:focus{border-color:var(--accent)}
   .agent-list{max-height:36vh}
 }
 
-
 /* DeepSeek Harness Agent 对话框 */
 .dsh-overlay { z-index: 90; }
 .dsh-overlay .search-panel { width: min(980px, 94vw); }
@@ -1694,12 +1670,10 @@ body.dsh-mode .dsh-ctl{display:inline-flex;align-items:center}
 .dsh-chat-meta{margin-top:3px;font-size:10.5px;color:var(--t3)}
 body.stage-empty main.stage{padding-bottom:20px}
 
-
 /* Agent 知识库标题：长描述换行，避免遮挡 chip/标题 */
 #view-agent .agent-sec-h{flex-wrap:wrap}
 #view-agent .agent-sec-h .agent-kn-desc{flex:1 0 100%;order:9;margin-left:0;
   font-size:10.5px;line-height:1.45;color:var(--t3);white-space:normal}
-
 
 /* Agent 面板顶部说明：原背景，时间紧随描述；字体略小 */
 #view-agent .agent-intro{display:block;margin:8px 2px 4px;padding:2px 0;
@@ -1880,7 +1854,6 @@ body.stage-empty main.stage{padding-bottom:20px}
   line-height:1.6;color:var(--t2);white-space:pre-wrap;word-break:break-word}
 .diag-body:empty::before{content:"点「刷新」读取日志尾部";color:var(--t3)}
 
-
 /* DSH 粘贴附件预览：缩略图/文件卡（与 DSH GUI 的 compose 附件呈现一致） */
 .dsh-paste-preview{display:flex;flex-wrap:wrap;gap:8px;padding:4px 2px 8px}
 .dsh-paste-preview.hidden{display:none}
@@ -1897,7 +1870,6 @@ body.stage-empty main.stage{padding-bottom:20px}
   border:1px solid #cfd2e6;background:#fff;color:#555;font-size:12px;line-height:1;
   display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .dsh-paste-x:hover{background:#f2f3f8;color:#111}
-
 
 /* 侧栏状态：原貌行样式，按北斗七星斜向排列 */
 .env-beidou{position:relative;width:min(230px,100%);height:140px;margin:0 auto;transform:translateY(-7px) translateX(20px)}
@@ -2100,7 +2072,6 @@ body.stage-empty main.stage{padding-bottom:20px}
 .power-menu button:hover{background:rgba(255,255,255,.10)}
 .power-menu button[data-power-action="shutdown"]:hover{background:rgba(190,40,40,.55);color:#fff}
 
-
 /* Super Agent final Markdown */
 .rl-md-head{font-weight:600;margin-bottom:6px}
 .rl-md p{margin:6px 0;line-height:1.55}
@@ -2113,7 +2084,6 @@ body.stage-empty main.stage{padding-bottom:20px}
 .rl-md th{background:rgba(127,127,127,.12)}
 
 .rl-line a{color:var(--blue,#4a90e2);text-decoration:underline;word-break:break-all}
-
 
 /* Super-Agent 配置页：卡片化网格布局 */
 #view-agent-config .dsh-agent-cfg {
@@ -2131,7 +2101,6 @@ body.stage-empty main.stage{padding-bottom:20px}
 #view-agent-config .dsh-agent-cfg .ghost { width: 100%; }
 #view-agent-config .dsh-agent-cfg .chip { white-space: nowrap; }
 #view-agent-config .dsh-agent-cfg .muted { overflow-wrap: anywhere; }
-
 
 /* Super-Agent 对话视图：更接近 DSH 对话 */
 #runlog.sa-chat { max-width: 980px; margin: 0 auto; color: #111827; }
@@ -2225,14 +2194,19 @@ body.sa-mode #pill-dgtf-agent{outline:1px solid rgba(94,106,210,.55)}
 #view-agent-config #dgtf-agent-production,
 #view-agent-config #dgtf-agent-active,
 #view-agent-config #dgtf-agent-stats { display: none !important; }
-#view-agent-config .mock-pill:has(#dgtf-agent-schedule-unsafe) { display: none !important; }
+/* （原「配置页隐藏演练模式胶囊」的规则随该模式删除） */
 #view-agent-config .dsh-agent-cfg { background: var(--s1); border-color: var(--hair); }
 #view-agent-config .dsh-agent-cfg .chip { color: var(--t2); }
 
 /* Super-Agent 配置页：分区布局 + 70% 透明背景 */
-body.sa-config-open #sheet { background: rgba(8,9,10,.70) !important; }
+body.sa-config-open #sheet { background:rgba(3,6,16,.15) !important; }
 #view-agent-config { background: transparent; }
 #view-agent-config .scroll { padding: 16px 18px 24px; }
+/* ★ 2026-11-18：运行 / 控制 / 观测区块收进配置页的隐藏容器（无界面入口，
+   DOM/事件/轮询保留；以后要恢复，去 app.js layoutSaConfigPage 里调整即可）。 */
+#sa-ops-hidden { display:none !important; }
+/* DSH 接管切换后的回显行：没内容时不占位 */
+#dgtf-agent-dsh-takeover-out:empty { display:none; }
 .sa-config { display:flex; flex-direction:column; gap:10px; }
 .sa-console-flat{background:transparent;border:0;border-radius:0;padding:0;margin:0}
 .sa-console-flat.running{border:0;box-shadow:none;background:transparent}
@@ -2290,7 +2264,6 @@ body.sa-config-open #sheet { background: rgba(8,9,10,.70) !important; }
 #sa-history-back, #dsh-history-back { height:24px; font-size:11.5px; padding:0 8px; border-radius:999px; }
 #sa-history-back.hidden, #dsh-history-back.hidden { display:none !important; }
 
-
 /* Super Agent 处理过程对比度修复：浅色过程卡上不要用浅灰字 */
 #runlog.sa-chat .runlog-body{color:#111827}
 #runlog.sa-chat .sa-process{color:#111827}
@@ -2315,7 +2288,6 @@ body.sa-config-open #sheet { background: rgba(8,9,10,.70) !important; }
 #dgtf-agent-queue-list .muted{color:var(--t2)}
 .sa-queue-row .pill{color:var(--t1);border-color:var(--hair)}
 
-
 /* 实际运行日志是浅色画布：默认白字会变成“白底白字” */
 .runlog, .runlog-body { color: var(--t1); }
 .runlog-head { color: #111827; }
@@ -2334,9 +2306,7 @@ body.sa-config-open #sheet { background: rgba(8,9,10,.70) !important; }
 .runlog-body .rl-md-head { color: #4B5563; }
 .runlog-body a { color: #1d4ed8; }
 
-
 .sa-streaming .sa-stream-body::after{content:"▌";color:#1d4ed8;margin-left:2px;animation:pulse 1s infinite}
-
 
 /* DSH 风格 Super Agent 对话 */
 .sa-run{display:flex;flex-direction:column;gap:10px;margin:8px 0 18px}
@@ -2367,7 +2337,6 @@ body.sa-config-open #sheet { background: rgba(8,9,10,.70) !important; }
   text-transform:uppercase;margin-bottom:8px}
 .sa-run .sa-final .ghost{margin-bottom:6px}
 
-
 /* Super Agent 过程分组：阶段 / 工具 / 命令 / 系统 */
 #runlog-body .sa-grouped{display:flex;flex-direction:column;gap:6px;padding:2px 0 4px}
 .sa-group{border:1px solid #E5E7EB;border-radius:9px;background:#fff;padding:0 9px 4px}
@@ -2380,222 +2349,7 @@ body.sa-config-open #sheet { background: rgba(8,9,10,.70) !important; }
 .sa-group .rl-line{color:#4B5563;font-size:12.5px;padding:1px 4px}
 .sa-group .rl-round{color:#374151;font-size:12.5px;padding:1px 4px}
 
-/* ── 亮色主题 ─────────────────────────────────────────────── */
-html[data-theme="light"]{
-  --ground:#F3F4F6;
-  --canvas:#F7F8FA;
-  --s1:#FFFFFF;
-  --s2:#F1F3F6;
-  --s3:#E8EBF0;
-  --hair:rgba(15,23,42,.10);
-  --hair-2:rgba(15,23,42,.16);
-  --t1:#111827;
-  --t2:#4B5563;
-  --t3:#6B7280;
-  --shadow:0 1px 2px rgba(15,23,42,.08);
-  --shadow-lg:0 16px 48px rgba(15,23,42,.18);
-}
-html[data-theme="light"] body{background:var(--canvas);color:var(--t1)}
-html[data-theme="light"] #app-live-status{background:rgba(255,255,255,.92);border-color:var(--hair);color:var(--t2)}
-html[data-theme="light"] .composer{background:#FFFFFF;border-color:var(--hair-2);box-shadow:0 8px 30px rgba(15,23,42,.08)}
-html[data-theme="light"] .composer textarea{color:var(--t1)}
-html[data-theme="light"] #runlog{background:#FFFFFF;border-color:transparent}
-html[data-theme="light"] .runlog-body{background:#FFFFFF;color:var(--t1)}
-html[data-theme="light"] .rl-lane,html[data-theme="light"] .rl-lane-head{color:var(--t2)}
-html[data-theme="light"] .rl-line,html[data-theme="light"] .rl-txt{color:var(--t1)}
-html[data-theme="light"] .item,html[data-theme="light"] .agent-sec,html[data-theme="light"] .searchbar,html[data-theme="light"] .config-box{background:#FFFFFF;color:var(--t1);border-color:var(--hair)}
-html[data-theme="light"] .dsh-log{background:#FFFFFF;border-color:var(--hair)}
-html[data-theme="light"] .dsh-msg.assistant{background:#F3F4F6;border-color:var(--hair);color:var(--t1)}
-html[data-theme="light"] .dsh-msg.user{background:#E0E7FF;color:#1E1B4B}
-html[data-theme="light"] .dsh-think pre,html[data-theme="light"] .dsh-tool-res pre,html[data-theme="light"] .dsh-tool pre{background:#F3F4F6;color:#111827}
-html[data-theme="light"] .dsh-tool{color:#4C1D95;border-left-color:#6D5DFC}
-html[data-theme="light"] .dsh-status{color:#6B7280}
-html[data-theme="light"] .drawer{background:#FFFFFF;color:var(--t1)}
-html[data-theme="light"] .sheet{background:#FFFFFF;color:var(--t1)}
-html[data-theme="light"] .ghost,html[data-theme="light"] .pill{background:#FFFFFF;border-color:var(--hair-2);color:var(--t1)}
-html[data-theme="light"] #goal-bar{background:#FFFFFF;border-color:var(--hair)}
-html[data-theme="light"] .icon-btn{color:#4B5563}
-html[data-theme="light"] .icon-btn:hover{background:rgba(15,23,42,.06)}
-
 .power-menu button.on{color:var(--accent)}
-
-html[data-theme="light"] #app-live-status{background:rgba(255,255,255,.94) !important;color:var(--t2) !important;border-color:var(--hair) !important}
-html[data-theme="light"] .tip{background:#FFFFFF;color:#111827;border-color:var(--hair-2)}
-
-html[data-theme="light"] .sheet{
-  background:rgba(247,248,250,.95) !important;
-  --t1:#111827;--t2:#4B5563;--t3:#6B7280;
-  --hair:rgba(15,23,42,.10);--hair-2:rgba(15,23,42,.18);
-  --s1:#FFFFFF;--s2:#F1F3F6;--s3:#E8EBF0;
-  color:#111827;
-}
-html[data-theme="light"] .sheet .grid input,
-html[data-theme="light"] .sheet .grid select,
-html[data-theme="light"] .sheet .sa-field input,
-html[data-theme="light"] .sheet .sa-field select,
-html[data-theme="light"] .sheet .dd-btn,
-html[data-theme="light"] .sheet .ck{background:#FFFFFF !important;color:#111827 !important;border-color:rgba(15,23,42,.18) !important}
-html[data-theme="light"] .sheet .icon-btn{color:#111827;border-color:rgba(15,23,42,.20)}
-html[data-theme="light"] .sheet .icon-btn:hover{background:rgba(15,23,42,.06);color:#111827}
-html[data-theme="light"] .sheet .nav-btn{color:#111827}
-html[data-theme="light"] .sheet .nav-btn:hover{background:rgba(15,23,42,.06)}
-html[data-theme="light"] .sheet .panel,
-html[data-theme="light"] .sheet .advanced{background:rgba(255,255,255,.72);border-color:rgba(15,23,42,.10)}
-html[data-theme="light"] .sheet-actions button.ghost{background:#FFFFFF;color:#111827;border-color:rgba(15,23,42,.18)}
-html[data-theme="light"] .sheet-actions button.ghost:hover{background:rgba(15,23,42,.06);color:#111827}
-html[data-theme="light"] .sheet-desc code{background:rgba(15,23,42,.06);color:#4338CA}
-
-html[data-theme="light"] body.sa-config-open #sheet,
-html[data-theme="light"] body.panel-open #sheet{background:rgba(247,248,250,.96) !important}
-html[data-theme="light"] #sheet .searchbar,
-html[data-theme="light"] #sheet .scroll{background:transparent !important;color:#111827}
-
-/* ── 主题 v2：原生暗色为默认，亮/暗共用字体与语义色 ───────── */
-:root,html[data-theme="dark"]{
-  color-scheme:dark;
-  --ground:#0B0D12;
-  --canvas:#0B0D12;
-  --s1:#141821;
-  --s2:#1B202B;
-  --s3:#232A37;
-  --hair:rgba(255,255,255,.075);
-  --hair-2:rgba(255,255,255,.13);
-  --t1:#E8EBF2;
-  --t2:#A6AEBD;
-  --t3:#7C8595;
-  --accent:#7C8CF8;
-  --accent-hi:#93A1FF;
-  --code:#B9A6FF;
-  --ok:#4ADE80;
-  --err:#FF7A7A;
-  --warn:#F5C453;
-}
-html[data-theme="light"]{
-  color-scheme:light;
-  --ground:#EEF1F7;
-  --canvas:#F6F7FB;
-  --s1:#FFFFFF;
-  --s2:#F1F3F8;
-  --s3:#E8ECF4;
-  --hair:rgba(15,23,42,.10);
-  --hair-2:rgba(15,23,42,.17);
-  --t1:#1B1F27;
-  --t2:#566070;
-  --t3:#7A8390;
-  --accent:#4F5BD5;
-  --accent-hi:#3F49B8;
-  --code:#6D4BC7;
-  --ok:#1F9D55;
-  --err:#D64545;
-  --warn:#B45309;
-}
-html[data-theme="dark"] body,
-html[data-theme="light"] body{
-  background:var(--canvas);
-  color:var(--t1);
-  font:400 15px/1.55 var(--f-body);
-}
-html[data-theme="dark"] #runlog,
-html[data-theme="light"] #runlog{
-  background:var(--s1);border-color:var(--hair);
-}
-html[data-theme="dark"] .runlog-body,
-html[data-theme="light"] .runlog-body{
-  background:var(--s1);color:var(--t1);
-}
-html[data-theme="dark"] .composer,
-html[data-theme="light"] .composer{
-  background:var(--s2);border-color:var(--hair-2);
-  box-shadow:0 8px 30px rgba(0,0,0,.10);
-}
-html[data-theme="dark"] .composer textarea,
-html[data-theme="light"] .composer textarea{
-  color:var(--t1);background:transparent;
-}
-html[data-theme="dark"] .composer textarea::placeholder,
-html[data-theme="light"] .composer textarea::placeholder{
-  color:var(--t3);opacity:1;
-}
-html[data-theme="dark"] .rl-fold,
-html[data-theme="light"] .rl-fold{
-  background:rgba(127,127,127,.055);
-  border-color:var(--hair);color:var(--t2);
-}
-html[data-theme="dark"] .rl-fold>summary,
-html[data-theme="light"] .rl-fold>summary{
-  color:var(--accent);font-weight:600;
-}
-html[data-theme="dark"] .rl-summary,
-html[data-theme="light"] .rl-summary{color:var(--t3)}
-html[data-theme="dark"] .rl-line,
-html[data-theme="light"] .rl-line,
-html[data-theme="dark"] .rl-txt,
-html[data-theme="light"] .rl-txt{color:var(--t1)}
-html[data-theme="dark"] .dsh-status,
-html[data-theme="light"] .dsh-status{color:var(--t3)}
-html[data-theme="dark"] .dsh-msg.assistant,
-html[data-theme="light"] .dsh-msg.assistant{
-  background:var(--s2);border-color:var(--hair);color:var(--t1);
-}
-html[data-theme="dark"] .dsh-msg.user,
-html[data-theme="light"] .dsh-msg.user{
-  background:color-mix(in srgb,var(--accent) 22%,var(--canvas));
-  color:var(--t1);
-}
-html[data-theme="dark"] .dsh-tool,
-html[data-theme="light"] .dsh-tool{color:var(--accent);border-left-color:var(--accent)}
-html[data-theme="dark"] .dsh-think pre,
-html[data-theme="dark"] .dsh-tool-res pre,
-html[data-theme="dark"] .dsh-tool pre,
-html[data-theme="light"] .dsh-think pre,
-html[data-theme="light"] .dsh-tool-res pre,
-html[data-theme="light"] .dsh-tool pre{
-  background:var(--s3);color:var(--t1);border:1px solid var(--hair);
-}
-html[data-theme="dark"] .sheet{
-  background:rgba(11,13,18,.94);
-  --t1:#E8EBF2;--t2:#A6AEBD;--t3:#7C8595;
-  --hair:rgba(255,255,255,.075);--hair-2:rgba(255,255,255,.13);
-  --s1:#141821;--s2:#1B202B;--s3:#232A37;
-  color:#E8EBF2;
-}
-html[data-theme="light"] .sheet{
-  background:rgba(246,247,251,.96);
-  --t1:#1B1F27;--t2:#566070;--t3:#7A8390;
-  --hair:rgba(15,23,42,.10);--hair-2:rgba(15,23,42,.17);
-  --s1:#FFFFFF;--s2:#F1F3F8;--s3:#E8ECF4;
-  color:#1B1F27;
-}
-html[data-theme="dark"] .drawer{background:#0E1118;color:var(--t1)}
-html[data-theme="light"] .drawer{background:#FFFFFF;color:var(--t1)}
-html[data-theme="dark"] #app-live-status{
-  background:rgba(20,24,33,.82);color:var(--t3);border-color:var(--hair)
-}
-html[data-theme="light"] #app-live-status{
-  background:rgba(255,255,255,.94);color:var(--t2);border-color:var(--hair)
-}
-html[data-theme="dark"] .ghost,
-html[data-theme="light"] .ghost,
-html[data-theme="dark"] .pill,
-html[data-theme="light"] .pill{
-  border-color:var(--hair-2);color:var(--t1);
-}
-html[data-theme="dark"] .ghost{background:var(--s2)}
-html[data-theme="light"] .ghost{background:#FFFFFF}
-html[data-theme="dark"] .icon-btn{color:var(--t2);border-color:var(--hair-2)}
-html[data-theme="light"] .icon-btn{color:var(--t2);border-color:var(--hair-2)}
-html[data-theme="dark"] .icon-btn:hover{background:var(--s2);color:var(--t1)}
-html[data-theme="light"] .icon-btn:hover{background:var(--s2);color:var(--t1)}
-html[data-theme="dark"] .sheet .grid input,
-html[data-theme="dark"] .sheet .grid select,
-html[data-theme="dark"] .sheet .sa-field input,
-html[data-theme="dark"] .sheet .sa-field select,
-html[data-theme="light"] .sheet .grid input,
-html[data-theme="light"] .sheet .grid select,
-html[data-theme="light"] .sheet .sa-field input,
-html[data-theme="light"] .sheet .sa-field select{
-  background:var(--s2);color:var(--t1);border-color:var(--hair-2);
-}
 
 /* ── 原生主题（默认）：保留引入亮/暗主题之前的 App 配色 ───── */
 html[data-theme="native"]{
@@ -2652,20 +2406,11 @@ html[data-theme="native"] .dsh-think,
 html[data-theme="native"] .dsh-tool-res{color:#4B5563}
 html[data-theme="native"] #rl-badge{color:#1F2229}
 
-
 /* ── 仅这三处透明：侧边栏 / 输入框 / 对话视图 ───────────── */
-html[data-theme="native"] .drawer,
-html[data-theme="dark"] .drawer,
-html[data-theme="light"] .drawer{background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-html[data-theme="native"] .composer,
-html[data-theme="dark"] .composer,
-html[data-theme="light"] .composer{background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+html[data-theme="native"] .drawer{background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+html[data-theme="native"] .composer{background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
 html[data-theme="native"] #runlog,
-html[data-theme="native"] .runlog-body,
-html[data-theme="dark"] #runlog,
-html[data-theme="dark"] .runlog-body,
-html[data-theme="light"] #runlog,
-html[data-theme="light"] .runlog-body{background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+html[data-theme="native"] .runlog-body{background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
 /* 原生白页面：透明面上文字转深色，其余组件保持原生样式 */
 html[data-theme="native"] .composer textarea{color:#1F2229 !important}
 html[data-theme="native"] .composer textarea::placeholder{color:#6B7280 !important}
@@ -2792,8 +2537,6 @@ html[data-theme="native"] .drawer-foot{background:transparent !important}
 }
 #app-live-status,
 #app-live-status *{color:#FFFFFF !important}
-/* 主题按钮移到左上角，菜单也从左侧弹出 */
-#theme-menu{left:14px !important;right:auto !important;top:54px !important}
 /* 侧边栏蓝色边框 */
 html[data-theme="native"] .drawer{
   border-right:2px solid #2563EB !important;
@@ -2810,17 +2553,6 @@ body.drawer-open .corner-actions:not(.right){display:none !important}
 #app-live-status{background:transparent !important;color:#000 !important;border-color:transparent !important}
 #app-live-status, #app-live-status *{color:#000 !important}
 body.stage-empty #app-live-status{display:block}
-
-/* 抽屉内主题按钮 */
-html[data-theme="native"] .drawer-head .drawer-theme{position:absolute;right:48px;top:50%;transform:translateY(-50%);color:#1F2229 !important}
-.drawer-head .drawer-theme{position:absolute;right:48px;top:50%;transform:translateY(-50%)}
-
-/* 主题菜单必须高于抽屉，抽屉内点击也能看见 */
-#theme-menu{z-index:90 !important}
-
-/* 主题按钮统一放在抽屉左上角 */
-html[data-theme="native"] .drawer-head .drawer-theme,
-.drawer-head .drawer-theme{left:10px !important;right:auto !important}
 
 /* 输入框按钮选中态：蓝色边框 */
 .composer .pill.on,
@@ -2867,10 +2599,6 @@ body:not(.panel-open):not(.drawer-open) #app-live-status{
   font-size:10.5px;letter-spacing:.01em;max-width:min(92vw,980px);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body:not(.panel-open):not(.drawer-open) #app-live-status *{color:#FFFFFF !important}
-html[data-theme="light"] body:not(.panel-open):not(.drawer-open) #app-live-status{
-  background:rgba(255,255,255,.92) !important;color:#111827 !important;
-  border-color:rgba(15,23,42,.12) !important}
-html[data-theme="light"] body:not(.panel-open):not(.drawer-open) #app-live-status *{color:#111827 !important}
 
 /* 状态灯：不可用=灰；有活动=蓝；不可用时不允许活动蓝覆盖 */
 #env-info .dot.no,
@@ -2891,8 +2619,7 @@ html[data-theme="light"] body:not(.panel-open):not(.drawer-open) #app-live-statu
 #runlog-body .sa-bubble{background:rgba(0,0,0,.035) !important;color:var(--t1) !important;
   border:0;box-shadow:none !important}
 
-html[data-theme="native"] #runlog-body .sa-bubble,
-html[data-theme="light"] #runlog-body .sa-bubble{color:#111827 !important}
+html[data-theme="native"] #runlog-body .sa-bubble{color:#111827 !important}
 
 /* 用户气泡：白色背景 */
 #runlog-body .sa-bubble{background:#FFFFFF !important;color:#111827 !important;
@@ -2903,9 +2630,7 @@ html[data-theme="light"] #runlog-body .sa-bubble{color:#111827 !important}
 /* 用户气泡：白底蓝字 */
 #runlog-body .sa-bubble{background:#FFFFFF !important;color:#1D4ED8 !important}
 
-html[data-theme="native"] #runlog-body .sa-bubble,
-html[data-theme="light"] #runlog-body .sa-bubble,
-html[data-theme="dark"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
+html[data-theme="native"] #runlog-body .sa-bubble{color:#1D4ED8 !important}
 
 #runlog-body .sa-bubble.lit{box-shadow:0 0 0 3px rgba(29,78,216,.22),0 0 18px rgba(29,78,216,.55) !important;transition:box-shadow .18s}
 
@@ -3270,7 +2995,7 @@ body:not(.sa-agent-mode) #sa-history-back{display:none !important}
 body:not(.sa-agent-mode) #rl-earlier{display:none !important}
 
 /* ★ 治理信息（治理 · 问答型 · 记忆N · 字数）是 Super Agent 链路的状态，
-   不该出现在演练模式 / 原生视图里（用户反馈"窜到演练模式去了"）。
+   不该出现在原生视图里（用户反馈"窜到原生视图去了"）。
    它由 loadGovernanceLast() 填充且无模式判断，这里按模式收口。 */
 body:not(.sa-agent-mode) #rl-governance{display:none !important}
 
@@ -3341,7 +3066,7 @@ body:not(.sa-agent-mode) #rl-governance{display:none !important}
    于是 `<select id="sa-history-select" class="hidden">`、
    `<span id="sa-history-wrap" class="hidden">` 这类**完全没被隐藏**：
    · 原生 <select> 和新的勋章按钮同时出现在头部（用户截图证实）；
-   · 原生模式 / 演练模式下「载入历史会话」仍在显示（用户反馈"窜模式"）。
+   · 原生模式下「载入历史会话」仍在显示（用户反馈"窜模式"）。
    这里补一条**限定范围**的规则，只修 SA 的这两个元素，不动其他依赖。
    ═════════════════════════════════════════════════════════════════════ */
 #sa-history-select.hidden,
@@ -3393,3 +3118,545 @@ body:not(.sa-agent-mode) #rl-governance{display:none !important}
   border-radius:5px;background:rgba(0,0,0,.05)}
 
 .sa-out-owner{color:#0F6E56}
+
+/* ═════════════════════════════════════════════════════════════════════
+   ★★ 2026-11-18 用户要求（两处，写在文件末尾以便"后出现者胜"）：
+   ①「对话视图边框改成透明」—— 对话区那圈 2px 蓝框 + 蓝色光晕全部收掉；
+   ②「状态条背景改成透明、字体改成黑色」—— 顶部 Super Agent 状态条。
+
+   【为什么不能直接写 `#runlog{...}` / `#app-live-status{...}`】
+   这两处现行样式都带 !important。同 !important 时浏览器**比特异性、不比先后**，
+   而现行规则的选择器更长：
+   · 2703 行 `html[data-theme="native"] #runlog{border:2px solid #2563EB !important}`
+     —— 3195 行末尾那条 `body #runlog{border:0 !important}` 特异性更低，**从未生效**，
+     所以用户一直看得见蓝框（本次实测计算值仍是 `2px solid rgb(37,99,235)`）；
+   · 2848 行 `body:not(.panel-open):not(.drawer-open) #app-live-status{...深底白字}`，
+     亮色主题 2855 行再叠一层。
+   因此这里用「特异性 ≥ 对方 + 排在其后」的选择器，逐条钉住。
+   ═════════════════════════════════════════════════════════════════════ */
+
+/* ① 对话视图：边框透明（保留 2px 盒模型占位，避免布局跳动），蓝色光晕一并去掉 ——
+   光晕肉眼就是一圈描边，只改 border-color 会留下蓝影。焦点环也一起收掉。 */
+html[data-theme="native"] #runlog{
+  border-color:transparent !important;
+  box-shadow:none !important;
+}
+html[data-theme="native"] #runlog:focus,
+html[data-theme="native"] #runlog:focus-visible,
+html[data-theme="native"] #runlog:focus-within{
+  border-color:transparent !important;
+  outline:0 !important;
+  box-shadow:none !important;
+}
+/* 发送落点时 app.js 会给 #runlog 加 .lit（620ms 点亮脉冲，见 1481 行）：
+   上面的 !important 会把它连光晕一起压掉，这里补回「只发光晕、不画描边」的版本，
+   保留发送反馈，同时不违背「边框透明」。 */
+html[data-theme="native"] #runlog.lit{
+  border-color:transparent !important;
+  box-shadow:0 0 26px 2px rgba(120,130,255,.45),
+             0 0 60px 6px rgba(120,130,255,.18) !important;
+}
+
+/* ② 顶部状态条：透明底 + 黑字。
+   ★ 暗色主题例外：暗画布上黑字不可读，保留白字（只把底色改透明）——与既有
+     亮/暗主题各自可读性的处理方式一致。 */
+html body:not(.panel-open):not(.drawer-open) #app-live-status{
+  background:transparent !important;
+  background-color:transparent !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+}
+html body:not(.panel-open):not(.drawer-open) #app-live-status,
+html body:not(.panel-open):not(.drawer-open) #app-live-status *{
+  color:#000 !important;
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   ★★ 2026-11-18 用户要求：「首屏主题背景改为星空」。
+   · 星空只挂在首屏（body.stage-empty）；进入对话页自动淡出回原主题。
+   · 抽屉 / 面板打开时也淡出 —— 否则透明抽屉上的深色文字会压到深色星空上，
+     读不清（既有可读性规则全部保持不变）。
+   · 星空 = body 的两个 fixed 伪元素（z-index:-1，落在画布之上、内容之下）：
+     ::before = 深空底 + 星云 + 细星点阵；::after = 稍大星点 + 极慢漂移/呼吸。
+   · 首屏文字 / 状态条 / 成本行 / 左上圆钮同步转亮色。
+   · prefers-reduced-motion：关掉漂移与呼吸，只留静态星空。
+   ═════════════════════════════════════════════════════════════════════ */
+body::before{
+  content:"";
+  position:fixed; inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .45s ease;
+  background-image:
+    radial-gradient(1px 1px at 24px 18px, rgba(255,255,255,.95) 50%, transparent 52%),
+    radial-gradient(1px 1px at 92px 64px, rgba(214,228,255,.80) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 140px 30px, rgba(255,255,255,.70) 50%, transparent 52%),
+    radial-gradient(1px 1px at 60px 120px, rgba(190,215,255,.85) 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 180px 100px, rgba(255,255,255,.80) 50%, transparent 52%),
+    radial-gradient(1200px 720px at 50% -12%, rgba(78,104,198,.42), transparent 62%),
+    radial-gradient(900px 620px at 12% 18%, rgba(94,106,210,.20), transparent 58%),
+    radial-gradient(820px 560px at 88% 26%, rgba(45,180,210,.13), transparent 58%),
+    radial-gradient(640px 420px at 50% 108%, rgba(28,38,88,.36), transparent 72%),
+    linear-gradient(180deg,#04060d 0%,#0a1022 48%,#04060d 100%);
+  background-size: 220px 160px, 280px 220px, 180px 180px, 340px 260px, 420px 320px,
+                   100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  background-position: 0 0, 40px 60px, 90px 20px, 30px 90px, 120px 40px,
+                       0 0, 0 0, 0 0, 0 0, 0 0;
+  background-repeat: repeat, repeat, repeat, repeat, repeat,
+                     no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+}
+body::after{
+  content:"";
+  position:fixed; inset:-6%;
+  z-index:-1;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .45s ease;
+  background-image:
+    radial-gradient(1.8px 1.8px at 60px 40px, rgba(255,255,255,.95) 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 220px 150px, rgba(210,228,255,.90) 50%, transparent 52%),
+    radial-gradient(2px 2px at 420px 90px, rgba(255,255,255,.85) 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 520px 260px, rgba(190,214,255,.90) 50%, transparent 52%);
+  background-size: 620px 420px, 760px 540px, 900px 620px, 1080px 720px;
+  background-position: 0 0, 80px 60px, 200px 40px, 60px 180px;
+  background-repeat: repeat;
+}
+body::before{opacity:1;}
+body::after{
+  opacity:.92;
+  animation:skyDrift 120s linear infinite, skyTwinkle 7s ease-in-out infinite alternate;
+}
+@keyframes skyDrift{
+  from{transform:translate3d(0,0,0);}
+  to{transform:translate3d(-90px,50px,0);}
+}
+@keyframes skyTwinkle{
+  from{opacity:.58;}
+  to{opacity:.95;}
+}
+@media (prefers-reduced-motion: reduce){
+  body::after{animation:none;opacity:.85;}
+}
+
+/* 首屏亮色内容：欢迎语 / 输入框 / 状态条 / 成本行 / 左上右上圆钮 */
+html[data-theme] body.stage-empty #welcome{
+  color:#8CC4FF !important;
+  text-shadow:
+    0 0 6px rgba(100,170,255,.95),
+    0 0 18px rgba(60,130,255,.65),
+    0 0 42px rgba(30,90,220,.40);
+}
+html[data-theme] body .composer textarea{
+  color:#F3F6FC !important;
+}
+html[data-theme] body .composer textarea::placeholder{
+  color:#98A6BF !important;
+}
+html[data-theme] body .attach-msg{
+  color:#A7B4CB !important;
+}
+/* 顶部状态条：透明底 + 亮字（面板/抽屉打开时它本来就被隐藏，无需处理那两种状态） */
+html[data-theme] body:not(.panel-open):not(.drawer-open) #app-live-status,
+html[data-theme] body:not(.panel-open):not(.drawer-open) #app-live-status *{
+  color:#E8EEFB !important;
+  text-shadow:0 1px 10px rgba(0,0,0,.55);
+}
+html[data-theme] body:not(.panel-open):not(.drawer-open) #app-live-status.sa-running{
+  color:#9DC7FF !important;
+}
+html[data-theme] body:not(.panel-open):not(.drawer-open) #app-live-status.sa-failed,
+html[data-theme] body:not(.panel-open):not(.drawer-open) #app-live-status.dsh-bad{
+  color:#FFB3B3 !important;
+}
+/* 底部成本看板 + 左上/右上圆钮 */
+html[data-theme] body .cost-dash-line{
+  color:rgba(226,233,247,.78) !important;
+}
+html[data-theme] body .corner-actions .icon-btn{
+  color:#E8EEFB !important;
+  border-color:rgba(255,255,255,.22) !important;
+  background:rgba(255,255,255,.04) !important;
+}
+html[data-theme] body .corner-actions .icon-btn:hover{
+  background:rgba(255,255,255,.12) !important;
+  border-color:rgba(255,255,255,.45) !important;
+  color:#FFFFFF !important;
+}
+
+/* ── 常驻星空：抽屉 / 对话页也保持亮色文字（不再切回原白底主题） ── */
+/* 抽屉：品牌 / 头尾 / 环境信息转亮；白色导航胶囊保持白底深字，对比最佳 */
+html[data-theme] body .drawer .brand{
+  color:#8CC4FF !important;
+  text-shadow:
+    0 0 5px rgba(90,160,255,.90),
+    0 0 14px rgba(50,120,255,.60),
+    0 0 30px rgba(30,90,220,.35);
+}
+html[data-theme] body .drawer-head .icon-btn,
+html[data-theme] body .drawer-foot-label{
+  color:#EAF0FF !important;
+}
+html[data-theme] body .drawer .brand .sub{
+  color:#A9C8FF !important;
+  text-shadow:0 0 8px rgba(70,140,255,.55);
+}
+/* 字体描边：中间透明、蓝色荧光描边（不是外框）。
+   不用 text-shadow / filter 发光——任何字后阴影都会从透明字心里透出来，
+   把中间填亮；荧光感由高亮描边色和细字重呈现，保证真正空心。 */
+html[data-theme] body .drawer .brand-text,
+html[data-theme] body.stage-empty #welcome-text{
+  color:transparent !important;
+  -webkit-text-fill-color:transparent !important;
+  text-shadow:none !important;
+  filter:none !important;
+}
+html[data-theme] body .drawer .brand-text{
+  font-weight:400 !important;
+  font-size:18px !important;
+  -webkit-text-stroke:0.3px #00C8FF;
+  animation:neonStroke 2.8s ease-in-out infinite alternate;
+}
+html[data-theme] body.stage-empty #welcome-text{
+  font-weight:400 !important;
+  font-size:28px !important;
+  -webkit-text-stroke:0.9px #00C8FF;
+  animation:neonStroke 2.8s ease-in-out infinite alternate;
+}
+@keyframes neonStroke{
+  from{-webkit-text-stroke-color:#00C8FF;}
+  to{-webkit-text-stroke-color:#9EEBFF;}
+}
+@media (prefers-reduced-motion: reduce){
+  html[data-theme] body .drawer .brand-text,
+  html[data-theme] body.stage-empty #welcome-text{animation:none;}
+}
+
+/* 蓝色荧光高亮：在空心描边后面放一层同字「描边 + 高斯模糊」的光晕。
+   光晕层本身也是透明填充，只模糊描边，不会把字心填实。 */
+html[data-theme] body .drawer .brand-text,
+html[data-theme] body.stage-empty #welcome-text{
+  position:relative;
+  display:inline-block;
+  isolation:isolate;
+}
+html[data-theme] body .drawer .brand-text::before,
+html[data-theme] body.stage-empty #welcome-text::before{
+  content:attr(data-text);
+  position:absolute;
+  left:0; top:0;
+  width:100%;
+  white-space:nowrap;
+  color:transparent !important;
+  -webkit-text-fill-color:transparent !important;
+  text-shadow:none !important;
+  pointer-events:none;
+  z-index:-1;
+  animation:neonGlow 2.8s ease-in-out infinite alternate;
+}
+html[data-theme] body .drawer .brand-text::before{
+  -webkit-text-stroke:3px rgba(0,200,255,.85);
+  filter:blur(4px);
+}
+html[data-theme] body.stage-empty #welcome-text::before{
+  -webkit-text-stroke:5px rgba(0,200,255,.80);
+  filter:blur(7px);
+}
+@keyframes neonGlow{
+  from{opacity:.55;}
+  to{opacity:.95;}
+}
+@media (prefers-reduced-motion: reduce){
+  html[data-theme] body .drawer .brand-text::before,
+  html[data-theme] body.stage-empty #welcome-text::before{animation:none;opacity:.75;}
+}
+@supports not (-webkit-text-stroke: 1px red){
+  html[data-theme] body .drawer .brand-text,
+  html[data-theme] body.stage-empty #welcome-text{
+    color:#8CC4FF !important;
+    -webkit-text-fill-color:#8CC4FF !important;
+  }
+}
+html[data-theme] body .env,
+html[data-theme] body .env *{color:#A8C4FF !important;}
+html[data-theme] body .env .env-k{color:#8FA6C9 !important;}
+/* 对话页：容器保持透明（星空透上来），原始日志文本 / 标题 / 链接转亮；
+   对话里的浅色卡片（.sa-main-reply / .sa-process / .sa-bubble…）保留各自深字，
+   这里选择器特异性低于卡片内的颜色规则，不会把卡片文字刷白。 */
+html[data-theme] body #runlog{color:#DCE5F7 !important;}
+html[data-theme] body #runlog.sa-chat .runlog-body,
+html[data-theme] body #runlog-body,
+html[data-theme] body #runlog .runlog-head,
+html[data-theme] body #rl-meta,
+html[data-theme] body #rl-badge,
+html[data-theme] body #rl-governance,
+html[data-theme] body .rl-line,
+html[data-theme] body .rl-lane-head,
+html[data-theme] body .rl-round,
+html[data-theme] body .rl-title,
+html[data-theme] body .rl-step,
+html[data-theme] body .rl-summary,
+html[data-theme] body .rl-txt,
+html[data-theme] body .rl-lab,
+html[data-theme] body .rl-diag,
+html[data-theme] body .rl-susp,
+html[data-theme] body .rl-fold>summary,
+html[data-theme] body .dsh-status,
+html[data-theme] body .dsh-conv-bar{
+  color:#DCE5F7 !important;
+  text-shadow:0 1px 8px rgba(0,0,0,.50);
+}
+html[data-theme] body #rl-question,
+html[data-theme] body .rl-lane-head,
+html[data-theme] body .rl-lab,
+html[data-theme] body .rl-fold>summary{color:#A9C6FF !important;}
+/* DSH 对话里的透明文字块也转亮（它们没有自己的白底，深字在星空上看不清） */
+html[data-theme] body .dsh-think,
+html[data-theme] body .dsh-tool-res,
+html[data-theme] body .dsh-status,
+html[data-theme] body .dsh-conv-bar{color:#C7D4EA !important;}
+html[data-theme] body .dsh-tool{color:#A9C6FF !important;}
+html[data-theme] body #rl-meta b,
+html[data-theme] body .rl-meta b,
+html[data-theme] body .rl-line b,
+html[data-theme] body .rl-lab b,
+html[data-theme] body .rl-summary b,
+html[data-theme] body .rl-round b{color:#FFFFFF !important;}
+html[data-theme] body #runlog-body a,
+html[data-theme] body #rl-files a{color:#8FC1FF !important;}
+/* 对话气泡已透明化：链接用星空下的亮蓝 */
+html[data-theme] body #runlog-body .sa-main-reply a,
+html[data-theme] body #runlog-body .sa-main-reply .sa-main-body a{color:#8FC1FF !important;}
+/* 状态徽章 / 头部胶囊保留语义色（换成星空下的亮档） */
+html[data-theme] body #rl-badge.badge.running{color:#9DC7FF !important;}
+html[data-theme] body #rl-badge.badge.done{color:#7EE2A8 !important;}
+html[data-theme] body #rl-badge.badge.queued,
+html[data-theme] body #rl-badge.badge.cancelled{color:#F0CF8A !important;}
+html[data-theme] body #rl-badge.badge.error{color:#FFB3B3 !important;}
+html[data-theme] body #rl-files.st-done a{color:#7EE2A8 !important;}
+html[data-theme] body #rl-files.st-running a{color:#9DC7FF !important;}
+html[data-theme] body #rl-files.st-queued a,
+html[data-theme] body #rl-files.st-interrupted a{color:#F0CF8A !important;}
+html[data-theme] body #rl-files.st-error a{color:#FFB3B3 !important;}
+/* 面板背景：85% 透明（alpha=.15，星空大量透出）。主舞台在面板打开时隐藏，
+   避免输入框/对话文字透成一团重影；星空的 ::before/::after 是 body 伪元素，仍可见。 */
+body.panel-open main.stage{visibility:hidden !important}
+html[data-theme="native"] body.panel-open #sheet,
+html[data-theme="native"] body.sa-config-open #sheet,
+html[data-theme="native"] #sheet{
+  background:rgba(3,6,16,.15) !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+}
+/* 过程折叠卡（原生主题本来是透明/深字；常驻星空下统一成深色玻璃 + 亮字） */
+html[data-theme] body #runlog .sa-process-details{
+  background:transparent !important;
+  border-color:rgba(150,175,255,.20) !important;
+  color:#DCE5F7 !important;
+}
+html[data-theme] body #runlog .sa-process-details>summary{color:#C7D4EA !important;}
+/* 分组过程卡（.sa-group）：由白卡改成暗玻璃，星空透上来，亮字可读 */
+html[data-theme] body .sa-group{
+  background:rgba(8,14,30,.55) !important;
+  border-color:rgba(150,175,255,.22) !important;
+}
+html[data-theme] body .sa-group>summary{color:#DCE5F7 !important;}
+/* 最终摘要气泡同样透明 + 亮字 */
+html[data-theme] body #runlog-body .sa-final .rl-summary,
+html[data-theme] body #runlog-body .sa-final .rl-summary *{
+  color:#EAF0FF !important;
+}
+html[data-theme] body #runlog-body .sa-final .rl-summary{
+  background:transparent !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+}
+
+/* ── 对话气泡透明：用户/助手/最终摘要/DSH 消息都只留文字，星空透上来 ── */
+html[data-theme] body #runlog-body .sa-bubble,
+html[data-theme] body #runlog-body .sa-main-reply,
+html[data-theme] body #runlog-body .sa-final .rl-summary,
+html[data-theme] body .sa-run .sa-user-line,
+html[data-theme] body .dsh-msg.user,
+html[data-theme] body .dsh-msg.assistant,
+html[data-theme] body .dsh-log{
+  background:transparent !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+}
+html[data-theme] body #runlog-body .sa-bubble,
+html[data-theme] body #runlog-body .sa-bubble-time,
+html[data-theme] body #runlog-body .sa-bubble-state,
+html[data-theme] body #runlog-body .sa-main-reply,
+html[data-theme] body #runlog-body .sa-main-label,
+html[data-theme] body #runlog-body .sa-main-body,
+html[data-theme] body #runlog-body .sa-main-body *,
+html[data-theme] body #runlog-body .sa-main-meta,
+html[data-theme] body #runlog-body .sa-main-sources,
+html[data-theme] body #runlog-body .sa-source-chip,
+html[data-theme] body #runlog-body .sa-source-detail,
+html[data-theme] body #runlog-body .sa-reply-time,
+html[data-theme] body #runlog-body .sa-main-head,
+html[data-theme] body #runlog-body .sa-final .rl-summary *,
+html[data-theme] body .sa-run .sa-user-line,
+html[data-theme] body .dsh-msg.user,
+html[data-theme] body .dsh-msg.assistant{
+  color:#EAF0FF !important;
+}
+html[data-theme] body #runlog-body .sa-bubble-time,
+html[data-theme] body #runlog-body .sa-main-meta,
+html[data-theme] body #runlog-body .sa-reply-time,
+html[data-theme] body #runlog-body .sa-source-chip{color:#9FB3D1 !important;}
+html[data-theme] body #runlog-body .sa-bubble-state{
+  color:#BFD6FF !important;
+  background:rgba(255,255,255,.08) !important;
+}
+html[data-theme] body #runlog-body .sa-main-body pre,
+html[data-theme] body #runlog-body .sa-main-body code{
+  background:rgba(3,8,18,.55) !important;
+  color:#DCE5F7 !important;
+  border:1px solid rgba(140,180,255,.16) !important;
+}
+html[data-theme] body #runlog-body .sa-main-body pre code{
+  border:0 !important;
+  background:transparent !important;
+}
+html[data-theme] body #runlog-body .sa-main-sources{
+  border-top-color:rgba(150,180,255,.20) !important;
+}
+html[data-theme] body .sa-user-line{
+  background:transparent !important;
+  color:#EAF0FF !important;
+  box-shadow:none !important;
+}
+/* ── 星空闪烁：三层小星点各自呼吸，形成不规则的闪烁 ── */
+#star-sparkle{
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background-image:
+    radial-gradient(1.6px 1.6px at 42px 32px, rgba(255,255,255,.95) 50%, transparent 54%),
+    radial-gradient(1.3px 1.3px at 150px 96px, rgba(190,225,255,.95) 50%, transparent 54%),
+    radial-gradient(1.8px 1.8px at 220px 180px, rgba(255,255,255,.9) 50%, transparent 54%),
+    radial-gradient(1.4px 1.4px at 88px 210px, rgba(210,230,255,.95) 50%, transparent 54%);
+  background-size: 300px 240px, 360px 280px, 420px 320px, 520px 380px;
+  background-repeat: repeat;
+  animation:starTwinkleA 3.8s ease-in-out infinite;
+}
+#star-sparkle::before,
+#star-sparkle::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background-repeat:repeat;
+}
+#star-sparkle::before{
+  background-image:
+    radial-gradient(1.5px 1.5px at 70px 60px, rgba(255,255,255,.95) 50%, transparent 54%),
+    radial-gradient(1.9px 1.9px at 260px 150px, rgba(185,220,255,.95) 50%, transparent 54%),
+    radial-gradient(1.2px 1.2px at 330px 40px, rgba(255,255,255,.9) 50%, transparent 54%);
+  background-size: 380px 300px, 460px 360px, 560px 420px;
+  animation:starTwinkleB 5.2s ease-in-out infinite;
+  animation-delay:-1.2s;
+}
+#star-sparkle::after{
+  background-image:
+    radial-gradient(2.1px 2.1px at 120px 80px, rgba(255,255,255,.9) 50%, transparent 54%),
+    radial-gradient(1.4px 1.4px at 360px 220px, rgba(200,228,255,.95) 50%, transparent 54%);
+  background-size: 640px 480px, 760px 560px;
+  animation:starTwinkleC 6.6s ease-in-out infinite;
+  animation-delay:-2.4s;
+}
+@keyframes starTwinkleA{
+  0%,100%{opacity:.28;}
+  50%{opacity:.95;}
+}
+@keyframes starTwinkleB{
+  0%,100%{opacity:.18;}
+  45%{opacity:.92;}
+  70%{opacity:.45;}
+}
+@keyframes starTwinkleC{
+  0%,100%{opacity:.22;}
+  55%{opacity:.82;}
+}
+@media (prefers-reduced-motion: reduce){
+  #star-sparkle,
+  #star-sparkle::before,
+  #star-sparkle::after{animation:none;opacity:.55;}
+}
+/* ── 真实星色：蓝白 / 白 / 黄白 / 橙 / 红，亮度更高；中心白色、边缘带色 ── */
+#star-colors{
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background-image:
+    radial-gradient(5px 5px at 70px 55px, #FFFFFF 0%, rgba(176,205,255,.98) 18%, rgba(110,155,255,.40) 52%, transparent 100%),
+    radial-gradient(4px 4px at 270px 185px, #FFFFFF 0%, rgba(255,244,214,.98) 20%, rgba(255,210,150,.42) 55%, transparent 100%),
+    radial-gradient(6.5px 6.5px at 430px 85px, #FFFFFF 0%, rgba(169,196,255,.98) 15%, rgba(90,135,255,.35) 50%, transparent 100%),
+    radial-gradient(3.8px 3.8px at 175px 305px, #FFFFFF 0%, rgba(255,197,138,.98) 22%, rgba(255,140,90,.40) 58%, transparent 100%),
+    radial-gradient(2.8px 2.8px at 520px 265px, #FFFFFF 0%, rgba(220,232,255,.98) 25%, transparent 100%),
+    linear-gradient(118deg, transparent 28%, rgba(120,145,225,.055) 42%, rgba(190,170,255,.05) 52%, rgba(120,150,230,.045) 62%, transparent 74%);
+  background-size: 520px 420px, 640px 520px, 780px 620px, 460px 360px, 560px 440px, 100% 100%;
+  background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
+  background-repeat: repeat, repeat, repeat, repeat, repeat, no-repeat;
+  animation:starColorTwinkleA 4.2s ease-in-out infinite;
+}
+#star-colors::before,
+#star-colors::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background-repeat:repeat;
+}
+#star-colors::before{
+  background-image:
+    radial-gradient(4.2px 4.2px at 95px 70px, #FFFFFF 0%, rgba(255,170,140,.98) 20%, rgba(255,110,80,.38) 55%, transparent 100%),
+    radial-gradient(5.5px 5.5px at 310px 220px, #FFFFFF 0%, rgba(255,208,138,.98) 18%, rgba(255,165,90,.40) 52%, transparent 100%),
+    radial-gradient(3.2px 3.2px at 470px 130px, #FFFFFF 0%, rgba(191,212,255,.98) 25%, transparent 100%),
+    radial-gradient(3.6px 3.6px at 210px 360px, #FFFFFF 0%, rgba(255,244,214,.98) 22%, transparent 100%);
+  background-size: 700px 560px, 820px 660px, 600px 480px, 760px 600px;
+  animation:starColorTwinkleB 5.8s ease-in-out infinite;
+  animation-delay:-1.6s;
+}
+#star-colors::after{
+  background-image:
+    radial-gradient(7px 7px at 140px 100px, #FFFFFF 0%, rgba(150,190,255,.95) 12%, rgba(90,140,255,.32) 48%, transparent 100%),
+    radial-gradient(5px 5px at 420px 300px, #FFFFFF 0%, rgba(255,235,190,.95) 15%, rgba(255,190,110,.30) 52%, transparent 100%),
+    radial-gradient(3.4px 3.4px at 560px 90px, #FFFFFF 0%, rgba(220,235,255,.98) 30%, transparent 100%);
+  background-size: 900px 700px, 1020px 820px, 840px 680px;
+  animation:starColorTwinkleC 7.4s ease-in-out infinite;
+  animation-delay:-3s;
+}
+@keyframes starColorTwinkleA{
+  0%,100%{opacity:.70;}
+  50%{opacity:1;}
+}
+@keyframes starColorTwinkleB{
+  0%,100%{opacity:.62;}
+  45%{opacity:1;}
+  72%{opacity:.78;}
+}
+@keyframes starColorTwinkleC{
+  0%,100%{opacity:.66;}
+  55%{opacity:.96;}
+}
+@media (prefers-reduced-motion: reduce){
+  #star-colors,
+  #star-colors::before,
+  #star-colors::after{animation:none;opacity:.82;}
+}
+/* 执行过程卡片（收起/查看执行过程）原先白底 #f8fafc / #F6F7F9；
+   文字已转亮色后白底会看不见字，这里统一透明化。 */
+html[data-theme] body .sa-local-process,
+html[data-theme] body .sa-process-details{
+  background:transparent !important;
+  border-color:rgba(150,180,255,.20) !important;
+  box-shadow:none !important;
+}

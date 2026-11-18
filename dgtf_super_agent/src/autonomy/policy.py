@@ -52,6 +52,21 @@ class Policy:
         if "app_down" in kinds:
             ideas.append(("恢复 App 服务",
                           "检查 8765 端口/日志，恢复 App 服务并验证 /api/health。", 2))
+        if "arch_run_failed" in kinds or "arch_audit_failed" in kinds:
+            ideas.append(("修复 11 层运行/审计失败",
+                          "读取 dgtf_memory/super_agent_runs 最新 run.json，"
+                          "定位失败层/审计项并修复，重跑真实 SA run。", 1))
+        if "arch_publish_blocked" in kinds:
+            ideas.append(("修复 11 层发布阻断",
+                          "读取最新 run 的 publication/audit 证据，修复阻断原因并"
+                          "重新发布验证。", 1))
+        if "arch_acceptance_failed" in kinds:
+            ideas.append(("修复 11 层验收失败",
+                          "读取最新 run 的 acceptance.json，修复失败项并重跑验收。", 1))
+        if "arch_layer_error" in kinds:
+            ideas.append(("修复 11 层具体层错误",
+                          "按 sensors.architecture.latest.bad_layers 定位层错误，"
+                          "修复执行面/契约后重跑。", 1))
         for item in self.backlog():
             ideas.append((str(item.get("title") or ""),
                           str(item.get("objective") or item.get("title") or ""),

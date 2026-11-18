@@ -341,8 +341,9 @@ L5 当前有三条执行路径：
    dgtf_engine 已移除，归一到 kernel_engine。
    oracle 决定 intent；能力升级仍可切到 dgtf_native 的 tools intent。
 
-外围自主层（驱动 SA 常驻，不属于 11 层）：
-AutonomyLoop: sensors → policy/backlog → goal → runner(SA) → verifier → memory
+外围自主层（驱动 SA 常驻，不属于 11 层，但负责 11 层与 App）：
+AutonomyLoop: sensors → guard(11 层健康 + App 存活) → policy/backlog → goal
+  → runner(SA) → verifier → memory
   加上 strategic / strategy_calibrator；
 collab: human_channel / Approvals / SafetyGate / external_adapters；
 常驻: App 自动线程 / detached supervisor / Windows Startup VBS(pythonw)。

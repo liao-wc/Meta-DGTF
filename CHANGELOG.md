@@ -1,3 +1,8 @@
+【App 2.15.6（2026-11-18，OUTER SUPERVISOR · 外围自主层负责 11 层 + App）】· 引擎 V2.4.1
+【11 层】sensors.architecture 扫描最近 super_agent_runs 的层/审计/发布/验收，异常进入 policy 生成修复目标。
+【App】autonomy/guard.py 在 App 掉线时按冷却无头重启；App 内线程 app_repair=False，独立 daemon 负责。
+【状态】/api/autonomy/status 暴露 architecture/guard。
+【验证】SA 全量 336/336 PASS（skipped=1）；fast_gate 37/0；App 2.15.6。
 【App 2.15.5（2026-11-18，NATIVE OPTIONAL BACKENDS · 可选后端进入 native 默认大脑）】· 引擎 V2.4.1
 【默认大脑】sa_core 无 key/主答案失败/native 失败时走 backend_dispatch 链，DSH/WorkBuddy/网页版/远端/本地参与。
 【native】新增 OptionalBackendLayerExecutor：按状态选择 primary 或可选后端，生成契约合法的 1/both/all 层；0 层用 ReferenceExecutor，不伪造。

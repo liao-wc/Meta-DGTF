@@ -35,7 +35,7 @@ class AutonomyLoop:
                  allow_self_modify: bool = False, budget=None,
                  safety_gate=None, allow_commit_rollback: bool = False,
                  approval_required: bool = True, human_channel=None,
-                 external_registry=None):
+                 external_registry=None, app_repair: bool = True):
         self.root = Path(root).resolve()
         self.interval = max(1.0, float(interval or 30.0))
         self.tests = str(tests or "")
@@ -61,6 +61,8 @@ class AutonomyLoop:
         self.human = human_channel
         # 外部系统：emit 事件经 Registry 路由到 mail/IM/CI/alert 端口。
         self.external_registry = external_registry
+        # App 内线程不应再拉起第二个 App；独立 daemon 默认负责重启 App。
+        self.app_repair = bool(app_repair)
         self.dir = self.root / "dgtf_memory" / "autonomy"
         self.dir.mkdir(parents=True, exist_ok=True)
         self.stop_file = self.dir / "STOP"
@@ -124,6 +126,17 @@ class AutonomyLoop:
             self._write_status({"state": "paused", "goal": {}})
             return self.last_report
         sensors = collect_sensors(self.root)
+        # 外围自主层不仅跑目标，也负责 11 层与 App 的存活/健康：
+        # App 掉线时按冷却重启；11 层异常进入 policy 生成修复目标。
+        try:
+            from .guard import supervise as _supervise
+            _g = _supervise(self.root, sensors,
+                            repair_enabled=self.app_repair)
+            if _g.get("actions"):
+                sensors["guard"] = _g
+        except Exception as _ge:
+            sensors["guard"] = {"error": "%s: %s" % (
+                type(_ge).__name__, str(_ge)[:200])}
         goal = self.policy.next_goal(self.store, sensors, self.memory)
         if not goal:
             self._write_status({"state": "idle",

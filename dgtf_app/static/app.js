@@ -6625,7 +6625,7 @@ function pickWelcome(hour) {
 const WELCOME_TEXT = 'Meta-DGTF-道生三阶模型';
 function paintWelcome() {
   const el = $('#welcome-text');
-  if (el) el.textContent = WELCOME_TEXT;
+  if (el) { el.textContent = WELCOME_TEXT; el.dataset.text = WELCOME_TEXT; }
 }
 
 let whisperTimer = null, whisperIdx = 0;
@@ -6901,50 +6901,6 @@ function stopSaDshEmbed() {
     clearInterval(saDshEmbedTimer);
     saDshEmbedTimer = null;
   }
-}
-
-function currentThemeMode() {
-  try {
-    const m = localStorage.getItem('dgtf_theme') || 'native';
-    return (m === 'light' || m === 'dark' || m === 'native') ? m : 'system';
-  } catch (e) { return 'native'; }
-}
-
-function resolveTheme(mode) {
-  if (mode === 'light' || mode === 'dark' || mode === 'native') return mode;
-  try {
-    // 跟随系统：系统亮色 → 亮色；否则回到 App 原生暗色
-    return window.matchMedia &&
-      window.matchMedia('(prefers-color-scheme: light)').matches
-      ? 'light' : 'native';
-  } catch (e) { return 'native'; }
-}
-
-function applyTheme(mode) {
-  const m = (mode === 'light' || mode === 'dark' || mode === 'native') ? mode : 'system';
-  const resolved = resolveTheme(m);
-  document.documentElement.dataset.theme = resolved;
-  try { localStorage.setItem('dgtf_theme', m); } catch (e) {}
-  document.querySelectorAll('.theme-toggle-btn').forEach(function (btn) {
-    btn.dataset.tip = m === 'system' ? '主题：跟随系统（点击切换）'
-      : (m === 'light' ? '主题：亮色（点击切换）'
-        : (m === 'native' ? '主题：原生（点击切换）' : '主题：暗色（点击切换）'));
-  });
-  const menu = document.getElementById('theme-menu');
-  if (menu) {
-    menu.querySelectorAll('[data-theme-mode]').forEach(function (b) {
-      b.classList.toggle('on', b.dataset.themeMode === m);
-    });
-  }
-}
-
-function toggleTheme() {
-  const menu = document.getElementById('theme-menu');
-  if (menu) {
-    menu.classList.toggle('hidden');
-    return;
-  }
-  applyTheme(currentThemeMode() === 'dark' ? 'light' : 'dark');
 }
 
 function setDgtfAgentMode(on) {
@@ -11321,8 +11277,6 @@ function openSheet(key) {
     loadAgent(agentTabScope(agentVisibleTab()));
     loadGitStatus();
     try { loadDshGuard(); } catch (_) {}
-    try { loadLocalAutonomyStatus(); } catch (_) {}
-    try { loadClosedLoopLatest(); } catch (_) {}
   }
   /* 面板铺开时浏览器可能把对话滚动重置到顶部：打开后恢复一次。 */
   if (wasHidden && _sheetScrollState) {
@@ -14654,33 +14608,6 @@ initDgtfAgentConfig();
   if (_agentNew) _agentNew.addEventListener('click', () => autoAgent('task'));
   const _agentAuto = $('#agent-auto');
   if (_agentAuto) _agentAuto.addEventListener('click', () => autoAgent('full'));
-  const _themeBtn = $('#theme-toggle');
-  document.querySelectorAll('.theme-toggle-btn').forEach(function (btn) {
-    btn.addEventListener('click', toggleTheme);
-  });
-  document.querySelectorAll('[data-theme-mode]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      applyTheme(b.dataset.themeMode);
-      const m = document.getElementById('theme-menu');
-      if (m) m.classList.add('hidden');
-    });
-  });
-  applyTheme(currentThemeMode());
-  try {
-    const mq = window.matchMedia('(prefers-color-scheme: light)');
-    if (mq && mq.addEventListener) {
-      mq.addEventListener('change', function () {
-        if (currentThemeMode() === 'system') applyTheme('system');
-      });
-    }
-  } catch (e) {}
-  document.addEventListener('click', function (e) {
-    const m = document.getElementById('theme-menu');
-    if (!m || m.classList.contains('hidden')) return;
-    if ((e.target.closest && e.target.closest('.theme-toggle-btn'))
-        || (e.target.closest && e.target.closest('#theme-menu'))) return;
-    m.classList.add('hidden');
-  });
   const _dshPill = $('#pill-dsh');
   if (_dshPill) _dshPill.addEventListener('click', async () => {
     if (dshMode) { toggleDshMode(false, true); return; }
@@ -16466,143 +16393,6 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', warmSessionPickersNow);
 } else {
   warmSessionPickersNow();
-}
-/* ── 本地自主状态（不依赖 DSH / 远程 API） ───────────────── */
-async function loadLocalAutonomyStatus() {
-  const btn = document.getElementById("agent-local-autonomy");
-  if (!btn) return;
-  try {
-    const d = await api("/api/agent/local/health");
-    if (d && d.ok) {
-      btn.textContent = "本地自主：就绪";
-      btn.title = "backend=" + (d.backend || "") + " · local_llm=" + !!d.local_llm
-        + " · dsh_required=" + !!d.dsh_required
-        + " · remote=" + !!d.remote_api_enabled;
-      btn.dataset.ok = "1";
-    } else {
-      btn.textContent = "本地自主：异常";
-      btn.title = JSON.stringify(d && d.checks || {});
-      btn.dataset.ok = "0";
-    }
-  } catch (e) {
-    btn.textContent = "本地自主：不可用";
-    btn.dataset.ok = "0";
-  }
-}
-async function runLocalAutonomySelftest() {
-  const btn = document.getElementById("agent-local-autonomy");
-  const msg = document.getElementById("agent-msg");
-  if (!btn) return;
-  if (btn.dataset.running === "1") return;
-  btn.dataset.running = "1";
-  btn.textContent = "本地自检中…";
-  try {
-    const d = await api("/api/agent/local/selftest", {method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({timeout: 90})});
-    if (d && d.ok) {
-      btn.textContent = "本地自主：就绪";
-      if (msg) msg.textContent = "本地自主完成 · " + (d.wall_s || 0) + "s · "
-        + String(d.final || "").slice(0, 80);
-    } else {
-      btn.textContent = "本地自主：失败";
-      if (msg) msg.textContent = "本地自主失败：" + String((d && d.error) || "unknown").slice(0, 160);
-    }
-  } catch (e) {
-    btn.textContent = "本地自主：失败";
-    if (msg) msg.textContent = "本地自主失败：" + String(e.message || e).slice(0, 160);
-  } finally {
-    btn.dataset.running = "0";
-    setTimeout(loadLocalAutonomyStatus, 300);
-  }
-}
-function initLocalAutonomy() {
-  const btn = document.getElementById("agent-local-autonomy");
-  if (!btn) return;
-  btn.addEventListener("click", runLocalAutonomySelftest);
-  const refresh = document.getElementById("agent-refresh");
-  if (refresh) refresh.addEventListener("click", function () { setTimeout(loadLocalAutonomyStatus, 400); });
-  loadLocalAutonomyStatus();
-  setInterval(function () {
-  if (document.visibilityState === 'hidden') return;
-  if (!document.querySelector('#view-agent.active')) return;
-  loadLocalAutonomyStatus();
-}, 30000);
-}
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initLocalAutonomy);
-} else {
-  initLocalAutonomy();
-}
-/* ── 四者闭环：治理 → 引擎 → App 证据 → DSH → 学习 ───────── */
-async function loadClosedLoopLatest() {
-  const btn = document.getElementById("agent-closed-loop");
-  if (!btn) return;
-  try {
-    const d = await api("/api/agent/closed_loop/latest");
-    const e = (d && d.evidence) || {};
-    if (d && d.ok && e.run_id) {
-      btn.textContent = "四者闭环：已记录";
-      const _unified = e.super_agent_unified || {};
-      const _ans = _unified.unified_answer || e.final_answer
-        || (e.engine || {}).answer || "";
-      btn.title = "run=" + e.run_id + " · unified=" + String(_ans).slice(0, 120)
-        + " · dsh=" + !!((e.dsh || {}).executed)
-        + " · mode=" + String((e.dsh || {}).mode || "");
-      btn.dataset.ok = "1";
-    } else {
-      btn.textContent = "四者闭环：无记录";
-      btn.dataset.ok = "0";
-    }
-  } catch (e) {
-    btn.textContent = "四者闭环：不可用";
-  }
-}
-async function runClosedLoop() {
-  const btn = document.getElementById("agent-closed-loop");
-  const msg = document.getElementById("agent-msg");
-  if (!btn || btn.dataset.running === "1") return;
-  btn.dataset.running = "1";
-  btn.textContent = "四者闭环运行中…";
-  try {
-    const r = await api("/api/agent/closed_loop/run", {method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({task:"四者闭环UI验收：请用一句话回答 1+1 等于几？",
-                           execute_dsh:false})});
-    const e = (r && r.evidence) || {};
-    if (r && r.ok) {
-      btn.textContent = "四者闭环：已记录";
-      if (msg) msg.textContent = "闭环完成 · engine=" + String((e.engine || {}).answer || "").slice(0, 50)
-        + " · dsh=" + !!((e.dsh || {}).executed) + " · learning=" + !!((e.learning || {}).recorded);
-    } else {
-      btn.textContent = "四者闭环：失败";
-      if (msg) msg.textContent = "闭环失败：" + String((r && r.error) || "unknown").slice(0, 160);
-    }
-  } catch (e) {
-    btn.textContent = "四者闭环：失败";
-    if (msg) msg.textContent = "闭环失败：" + String(e.message || e).slice(0, 160);
-  } finally {
-    btn.dataset.running = "0";
-    setTimeout(loadClosedLoopLatest, 300);
-  }
-}
-function initClosedLoop() {
-  const btn = document.getElementById("agent-closed-loop");
-  if (!btn) return;
-  btn.addEventListener("click", runClosedLoop);
-  const refresh = document.getElementById("agent-refresh");
-  if (refresh) refresh.addEventListener("click", function () { setTimeout(loadClosedLoopLatest, 400); });
-  loadClosedLoopLatest();
-  setInterval(function () {
-  if (document.visibilityState === 'hidden') return;
-  if (!document.querySelector('#view-agent.active')) return;
-  loadClosedLoopLatest();
-}, 30000);
-}
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initClosedLoop);
-} else {
-  initClosedLoop();
 }
 /* ── Super Agent 调度台实时显示 ───────────────────────── */
 let _saUnifiedKey = "";
