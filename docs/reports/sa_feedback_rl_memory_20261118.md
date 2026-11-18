@@ -87,3 +87,31 @@ GRPO 式组内相对更新，不需要 value model：
 - Q 表按 task_class|capability 分桶，跨任务泛化有限
 - 当前 reward 不含真实用户满意度；可接 human feedback
 - 记忆块只作参考，不能替代证据/审计
+
+
+## 追加：EML 不是被替代，而是被桥接
+
+原有 EML（dgtf_v2_port/memory.py）是三平面里的知识面：
+- 双时态 + 事件溯源；
+- episodic / semantic / procedural；
+- BM25 + 时近 + tier 的 RRF；
+- MMR 去冗余；
+- defeated/undecided 保留；
+- 只提供调度先验/证据，不直接给答案。
+
+本次新增桥接：
+- FeedbackMemory.record_arch 同时向 dgtf_memory/native/memory.jsonl 追加：
+  - episodic run_outcome（run_id/task_class/mode/backend/quality/reward/summary）
+  - semantic pattern（sa:pattern:<task_class>|<mode>）
+- FeedbackMemory.eml_priors(task) 从 EML 召回先验；
+- memory_block 同时包含：
+  - EML 先验
+  - 情节记忆
+  - 语义模式
+  - 固定标题与“只作参考，不是事实来源”边界
+- native 运行时本身继续 EML recall/consolidate；feedback 事件成为其可检索先验。
+
+分工：
+- EML = 知识/状态记忆，负责可追溯先验与证据；
+- FeedbackMemory = 编排经验/Q 表，负责动作选择；
+- 两者共享 memory.jsonl，但不互相冒充答案。

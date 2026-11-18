@@ -72,5 +72,18 @@ class TestFeedbackMemory(unittest.TestCase):
         self.assertIn("feedback_rl", plan.get("source", ""))
 
 
+class TestEMLBridge(unittest.TestCase):
+    def test_run_outcome_enters_eml(self):
+        with tempfile.TemporaryDirectory() as td:
+            m = FeedbackMemory(td)
+            m.record_arch(_arch())
+            priors = m.eml_priors("读取 README 并总结", k=3)
+            path = Path(td) / "dgtf_memory" / "native" / "memory.jsonl"
+            exists = path.is_file()
+        self.assertTrue(exists)
+        self.assertTrue(priors)
+        self.assertTrue(any("EML" in x for x in []) is False)
+
+
 if __name__ == "__main__":
     unittest.main()

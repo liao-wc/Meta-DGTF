@@ -182,6 +182,10 @@ class FeedbackMemory:
               "run_id": str(a.get("run_id") or "")}
         n = len(self.episodes())
         self.add_episode(ep)
+        try:
+            self._record_eml(ep)
+        except Exception:
+            pass
         q = self.update_q(cls, cap, mode, r)
         if n % 10 == 0:
             try:
@@ -189,6 +193,71 @@ class FeedbackMemory:
             except Exception:
                 pass
         return {"episode": ep, "q": q, "reward": r}
+
+    # ── EML bridge ───────────────────────────────────────────────
+    def _eml(self):
+        try:
+            from ..dgtf_v2_port.memory import MemoryLake
+            path = self.root / "dgtf_memory" / "native" / "memory.jsonl"
+            return MemoryLake(path)
+        except Exception:
+            return None
+
+    def _record_eml(self, ep: dict) -> None:
+        lake = self._eml()
+        if lake is None:
+            return
+        try:
+            lake.append(
+                run_id=str(ep.get("run_id") or "sa-feedback"),
+                plane="episodic", layer="meta", kind="run_outcome",
+                key="sa:run:" + str(ep.get("run_id") or ep.get("ts")),
+                payload={"task_class": ep.get("task_class"),
+                         "mode": ep.get("mode"),
+                         "backend": ep.get("backend"),
+                         "ok": ep.get("ok"),
+                         "quality": ep.get("quality"),
+                         "reward": ep.get("reward"),
+                         "summary": str(ep.get("summary") or "")[:800]},
+                confidence=float(ep.get("quality") or 0.5),
+                provenance=["feedback_memory"],
+            )
+            lake.append(
+                run_id=str(ep.get("run_id") or "sa-feedback"),
+                plane="semantic", layer="meta", kind="pattern",
+                key="sa:pattern:%s|%s" % (ep.get("task_class"),
+                                          ep.get("mode")),
+                payload={"task_class": ep.get("task_class"),
+                         "mode": ep.get("mode"),
+                         "last_reward": ep.get("reward"),
+                         "last_quality": ep.get("quality"),
+                         "last_ok": ep.get("ok")},
+                confidence=float(ep.get("quality") or 0.5),
+                support=[str(ep.get("run_id") or "")],
+            )
+        except Exception:
+            pass
+
+    def eml_priors(self, task: str, k: int = 4) -> list:
+        lake = self._eml()
+        if lake is None:
+            return []
+        try:
+            rows = lake.retrieve(str(task or ""), k=int(k or 4))
+        except Exception:
+            return []
+        out = []
+        for r in rows:
+            payload = dict(r.get("payload") or {})
+            out.append({"key": str(r.get("key") or ""),
+                        "plane": str(r.get("plane") or ""),
+                        "score": r.get("score"),
+                        "confidence": r.get("confidence"),
+                        "task_class": payload.get("task_class"),
+                        "mode": payload.get("mode"),
+                        "reward": payload.get("reward")
+                                  or payload.get("last_reward")})
+        return out
 
     def q_table(self) -> dict:
         try:
@@ -301,6 +370,13 @@ class FeedbackMemory:
                          % (p.get("task_class"), p.get("mode"),
                             float(p.get("success_rate") or 0),
                             float(p.get("avg_reward") or 0)))
+        try:
+            for p in self.eml_priors(task, k=3):
+                lines.append("- EML 先验：%s｜mode=%s reward=%s confidence=%s"
+                             % (p.get("task_class"), p.get("mode"),
+                                p.get("reward"), p.get("confidence")))
+        except Exception:
+            pass
         for r in rec:
             lines.append("- 相似任务：%s｜mode=%s backend=%s ok=%s q=%.2f｜%s"
                          % (str(r.get("task") or "")[:90], r.get("mode"),
@@ -315,7 +391,8 @@ class FeedbackMemory:
                 "states": len(q.get("q") or {}),
                 "method": q.get("method") or "",
                 "semantic_patterns": len(
-                    (self.semantic().get("patterns") or []))}
+                    (self.semantic().get("patterns") or [])),
+                "eml_enabled": bool(self._eml())}
 
     def recommend(self, task: str, cap: str = "",
                   min_visits: int = MIN_VISITS) -> dict:
