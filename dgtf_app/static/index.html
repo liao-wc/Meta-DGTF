@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.12">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.12">
-<link rel="stylesheet" href="/static/style.css?v=2.15.12">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.13">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.13">
+<link rel="stylesheet" href="/static/style.css?v=2.15.13">
 </head>
 <body class="stage-empty">
 <div id="star-sparkle" aria-hidden="true"></div>
@@ -432,14 +432,6 @@
           <div class="agent-sec-h">热门话题库 <span class="chip" id="agent-hot-n">0</span><span class="muted lib-stamp" id="agent-hot-stamp">未刷新</span><span class="muted agent-kn-desc">DSH 守护抓取的热点问题、来源与链接</span></div>
           <div id="agent-hot-topics" class="agent-list"></div>
         </div>
-        <div class="agent-sec">
-          <div class="agent-sec-h">SA 人工反馈库 <span class="chip" id="agent-safb-n">0</span><span class="muted lib-stamp" id="agent-safb-stamp">未刷新</span>
-            <input id="agent-safb-q" class="pill agent-tool" placeholder="筛选 run_id / 任务 / mode">
-            <button id="agent-safb-refresh" class="ghost agent-tool">刷新</button>
-          </div>
-          <div id="agent-safb-list" class="agent-list"></div>
-          <div id="agent-safb-editor"></div>
-        </div>
       </div>
     </section>
 
@@ -863,6 +855,26 @@
       </div>
     </section>
 
+    <section id="view-agent-feedback" class="panel sheet-page">
+      <div class="searchbar tight" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span class="muted" style="font-weight:600">SA 反馈 · 分类记录与查看</span>
+        <div class="sa-inline" style="justify-content:flex-end">
+          <button id="agent-safb-refresh" class="ghost">刷新</button>
+          <button id="agent-safb-back" class="ghost">返回 Super Agent →</button>
+        </div>
+      </div>
+      <div class="scroll" style="padding:12px 18px">
+        <div class="agent-sec">
+          <div class="agent-sec-h">SA 人工反馈库 <span class="chip" id="agent-safb-n">0</span><span class="muted lib-stamp" id="agent-safb-stamp">未刷新</span>
+            <input id="agent-safb-q" class="pill agent-tool" placeholder="筛选 run_id / 任务 / 分类">
+          </div>
+          <div id="agent-safb-cats" class="sa-fb-cats"></div>
+          <div id="agent-safb-list" class="agent-list"></div>
+          <div id="agent-safb-editor"></div>
+        </div>
+      </div>
+    </section>
+
   </div>
   <!-- ★★ R38：参数页的**共用底栏** —— 从 `#adv-group-page` 里提出来，放在 `.sheet-body`
        之外、`#sheet` 之内（`flex:0 0 auto` 的兄弟节点）⇒ 无论当前是「高级参数首页（分组
@@ -1088,6 +1100,6 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.15.12"></script>
+<script src="/static/app.js?v=2.15.13"></script>
 </body>
 </html>

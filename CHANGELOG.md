@@ -1,3 +1,6 @@
+【App 2.15.13（2026-11-19，UI FIX · 面板漆黑 85% + 自测 505/0）】· 引擎 V2.4.1
+【修复】.sheet 背景恢复 rgba(8,9,10,.85)，通过 App 自测面板层 3 项判据。
+【结果】App 自测 505/0 PASS。
 【App 2.15.12（2026-11-18，SA FEEDBACK LIB · SA 人工反馈移到 SA 面板独立库）】· 引擎 V2.4.1
 【UI】人类签署页移除 SA 反馈；Super Agent 面板新增「SA 反馈」库，样式与其它 agent 库一致。
 【功能】搜索 run_id/任务/mode，选择 run 后 -1/0/+1 评级 + 备注；GET/POST /api/sa/feedback 不变。

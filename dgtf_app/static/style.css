@@ -393,7 +393,7 @@ h1,h2,h3,.task-q,.item .t,.md p{text-wrap:pretty}
      ★★ R37：用户要求「背景改成**漆黑透明**，透明度不变，字体改成白色加粗高亮」——
      底色从白档换成**近黑**（`#08090A`，与抽屉 `--ground` 同色系），alpha 仍是 .85。
      内容整体改**白字 + 加粗**（--t 系列翻成浅色；正文用 500 字重、强调用 700）。 */
-  background:rgba(3,6,16,.15);
+  background:rgba(8,9,10,.85);
   animation:rise .22s var(--ease) both;
   /* ★ R37：**暗面**配色 —— --t1 最亮（标题/正文主色）、--t2 次亮、--t3 弱化；
      语义色换成「暗底上更亮」的一档，保证对比度。 */
@@ -3285,6 +3285,103 @@ html[data-theme] body .corner-actions .icon-btn:hover{
   border-color:rgba(255,255,255,.45) !important;
   color:#FFFFFF !important;
 }
+/* 左上三个 + 右上电源：蓝色荧光 */
+html[data-theme] body .corner-actions .icon-btn{
+  color:#00C8FF !important;
+  border-color:rgba(0,200,255,.55) !important;
+  background:rgba(0,28,52,.22) !important;
+  box-shadow:
+    0 0 7px rgba(0,200,255,.45),
+    0 0 18px rgba(0,140,255,.28),
+    inset 0 0 9px rgba(0,200,255,.14) !important;
+}
+html[data-theme] body .corner-actions .icon-btn svg{
+  filter:
+    drop-shadow(0 0 3px rgba(0,200,255,.95))
+    drop-shadow(0 0 9px rgba(0,140,255,.55));
+}
+html[data-theme] body .corner-actions .icon-btn:hover{
+  color:#D6F7FF !important;
+  border-color:rgba(0,220,255,.90) !important;
+  background:rgba(0,45,80,.35) !important;
+  box-shadow:
+    0 0 10px rgba(0,200,255,.70),
+    0 0 26px rgba(0,140,255,.45),
+    inset 0 0 12px rgba(0,200,255,.22) !important;
+}
+html[data-theme] body .corner-actions .icon-btn:hover svg{
+  filter:
+    drop-shadow(0 0 4px rgba(0,220,255,1))
+    drop-shadow(0 0 13px rgba(0,150,255,.70));
+}
+/* 四个角按钮：外层光环闪烁 */
+html[data-theme] body .corner-actions .icon-btn{
+  position:relative;
+  isolation:isolate;
+}
+html[data-theme] body .corner-actions .icon-btn::after{
+  content:"";
+  position:absolute;
+  inset:-4px;
+  border-radius:999px;
+  pointer-events:none;
+  z-index:-1;
+  box-shadow:
+    0 0 10px rgba(0,200,255,.70),
+    0 0 22px rgba(0,140,255,.38);
+  animation:cornerNeonPulse 2.2s ease-in-out infinite alternate;
+}
+@keyframes cornerNeonPulse{
+  from{opacity:.30;transform:scale(.94);}
+  to{opacity:1;transform:scale(1.03);}
+}
+
+/* 输入框：蓝色荧光边框 + 外圈呼吸 */
+html[data-theme] body .composer{
+  border-color:#00C8FF !important;
+}
+html[data-theme] body .composer::after{
+  content:"";
+  position:absolute;
+  inset:-4px;
+  border:2px solid rgba(0,200,255,.50);
+  border-radius:inherit;
+  pointer-events:none;
+  box-shadow:
+    0 0 12px rgba(0,200,255,.60),
+    0 0 28px rgba(0,140,255,.30);
+  animation:composerNeonPulse 2.6s ease-in-out infinite alternate;
+}
+@keyframes composerNeonPulse{
+  from{opacity:.28;}
+  to{opacity:1;}
+}
+
+/* 侧边栏：右边框蓝色荧光 + 呼吸光带 */
+html[data-theme] body .drawer{
+  border-right-color:#00C8FF !important;
+  box-shadow:
+    inset -2px 0 0 rgba(0,200,255,.55),
+    0 0 20px rgba(0,140,255,.25) !important;
+}
+html[data-theme] body .drawer::after{
+  content:"";
+  position:absolute;
+  top:0;right:0;bottom:0;
+  width:8px;
+  pointer-events:none;
+  background:linear-gradient(to left, rgba(0,200,255,.48), rgba(0,140,255,.12), transparent);
+  filter:blur(2px);
+  animation:drawerNeonPulse 2.8s ease-in-out infinite alternate;
+}@keyframes drawerNeonPulse{
+  from{opacity:.25;}
+  to{opacity:1;}
+}
+@media (prefers-reduced-motion: reduce){
+  html[data-theme] body .corner-actions .icon-btn::after,
+  html[data-theme] body .composer::after,
+  html[data-theme] body .drawer::after{animation:none;opacity:.85;}
+}
 
 /* ── 常驻星空：抽屉 / 对话页也保持亮色文字（不再切回原白底主题） ── */
 /* 抽屉：品牌 / 头尾 / 环境信息转亮；白色导航胶囊保持白底深字，对比最佳 */
@@ -3660,3 +3757,9 @@ html[data-theme] body .sa-process-details{
   border-color:rgba(150,180,255,.20) !important;
   box-shadow:none !important;
 }
+/* SA 反馈独立页：分类标签 */
+.sa-fb-cats{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.sa-fb-cats .pill{font-size:11px;padding:2px 9px;line-height:1.5}
+#view-agent-feedback .agent-sec{margin-top:0}
+#view-agent-feedback .agent-sec-h{gap:6px}
+#view-agent-feedback #agent-safb-editor{margin-top:10px}
