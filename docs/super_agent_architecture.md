@@ -1,6 +1,6 @@
 # Super Agent · DGTF 完整架构（11 层）
 
-> 版本：App 2.15.4（2026-11-18）· Super Agent V0.15.0 · 引擎 V2.4.1（内核已完整移植进 SA；旧输入执行链已删除）
+> 版本：App 2.15.5（2026-11-18）· Super Agent V0.15.0 · 引擎 V2.4.1（内核已完整移植进 SA；旧输入执行链已删除）
 > 定位：Super Agent 的每一次运行都走完 DGTF 的 11 层：道/哲学 → 符号方法 → 交互 → 编排 → oracle → 引擎 → 输出调度 → 发布前五段审计 → 产物发布 → 发布后验收 → 外部验证。
 >
 > 旧的三层调度（路由/调度/执行）快照见 [docs/reports/super_agent_architecture_3layer_2.11.md](reports/super_agent_architecture_3layer_2.11.md)。
@@ -310,7 +310,7 @@ App 重启后：`python scripts/test_sa_arch_e2e.py`（dry_run，零 API 成本�
 - 动作/工具任务交 agent_loop，模型自主选择工具；纯对话仍 backend_chain。
 - mission worker 透传 full 配置；full_autonomy.start_takeover / App /api/super_agent/autonomy/takeover 创建接管 mission。
 
-## 当前 SA 运行架构（2026-11-18 · App 2.15.4 / SA V0.15.0）
+## 当前 SA 运行架构（2026-11-18 · App 2.15.5 / SA V0.15.0）
 
 总览：
 App/API/CLI/Mission/Autonomy → L2 interface.accept → L0/L1/L3/L4
