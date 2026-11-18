@@ -1,0 +1,33 @@
+{
+ "读取 README.md 第一行，只回答内容": {
+  "status": "done",
+  "engine": "sa_core",
+  "audit": "pass",
+  "answer": "研究结论：# Meta-DGTF-道生三阶模型\n\n辩证综合：1 层给出可判定候选答案 '# Meta-DGTF-道生三阶模型'（confidence 0.99，引用 tool://read_file），0 层从任务语义、边界定义、路径歧义、编码、时效、契约冲突、证据强度等十个方面展开审视。综合看：该候选在语义上直接回应问题（读取第一行并只回答内容），且 0 层未提供任何反证字节或替代内容，故其作为'最可能的第一行内容'未被击败；但 0 层揭示的支撑薄弱点（单一工具引用、无原始字节/路径/时间戳、'#' 是否属于'内容'未定义、本层禁止输出 answer 与问题要求直接回答的层级冲突）构成真实张",
+  "elapsed": 26.0,
+  "control": "layer_scheduler",
+  "plan": {
+   "mode": "native",
+   "layers": [
+    "1"
+   ],
+   "tools": [
+    "read_file"
+   ],
+   "backends": [
+    "local"
+   ],
+   "reason": "需要读取 README.md 首行，使用本地文件读取工具",
+   "source": "model"
+  }
+ },
+ "你好": {
+  "status": "done",
+  "engine": "sa_core",
+  "audit": "pass",
+  "answer": "你好！有什么可以帮你的？",
+  "elapsed": 4.5,
+  "control": "fast_answer",
+  "plan": null
+ }
+}

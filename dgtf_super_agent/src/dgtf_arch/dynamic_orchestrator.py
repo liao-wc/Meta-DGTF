@@ -1,0 +1,144 @@
+# -*- coding: utf-8 -*-
+"""Runtime orchestration controller.
+
+The 11-layer control plane stays fixed. Inside the engine layer, this
+controller lets the model choose the execution shape at runtime:
+- answer directly
+- use a subset of native layers
+- choose tool/backend capability order
+- stop and synthesize
+
+It is deliberately bounded by budgets and validated against the actual
+capability inventory, with deterministic fallback if the model is unavailable.
+"""
+from __future__ import annotations
+
+import json
+import time
+
+LAYERS = ("0", "1", "both", "all")
+MODES = ("answer", "fast_tool", "native", "stop")
+
+
+def _extract(text: str) -> dict:
+    raw = str(text or "").strip()
+    i, j = raw.find("{"), raw.rfind("}")
+    if i < 0 or j <= i:
+        return {}
+    try:
+        return json.loads(raw[i:j + 1])
+    except Exception:
+        return {}
+
+
+def _fallback(task: str, cap: str = "") -> dict:
+    low = str(task or "").lower()
+    if cap in ("answer", "chat"):
+        return {"mode": "answer", "layers": [], "tools": [],
+                "backends": [], "reason": "fallback:cap_answer"}
+    if any(w in low for w in ("读取", "查看", "read ", "list ", "打开")):
+        return {"mode": "fast_tool", "layers": ["1"],
+                "tools": ["read_file", "list_files"],
+                "backends": [], "reason": "fallback:read"}
+    if cap == "research":
+        return {"mode": "native", "layers": ["1", "both", "all"],
+                "tools": [], "backends": [], "reason": "fallback:research"}
+    return {"mode": "native", "layers": ["1", "all"], "tools": [],
+            "backends": [], "reason": "fallback:tools"}
+
+
+class DynamicOrchestrator:
+    def __init__(self, llm=None, root=".", max_steps: int = 3):
+        self.llm = llm
+        self.root = str(root or ".")
+        self.max_steps = max(1, int(max_steps or 3))
+
+    def inventory(self) -> dict:
+        try:
+            from ..dgtf_native.tool_ops import LAYER_BACKENDS, LAYER_TOOLS
+            tools = sorted({t for v in LAYER_TOOLS.values() for t in v})
+            backends = sorted({b for v in LAYER_BACKENDS.values() for b in v})
+        except Exception:
+            tools, backends = [], []
+        return {"layers": list(LAYERS), "tools": tools,
+                "backends": backends}
+
+    def choose_node(self, ready: list, done: dict = None,
+                    ctx: dict = None) -> dict:
+        ready = [dict(x) for x in (ready or [])]
+        if not ready:
+            return {}
+        if len(ready) == 1 or self.llm is None:
+            return ready[0]
+        prompt = (chr(10) * 2).join([
+            "你是运行时 DAG 调度器。只在就绪节点中选择下一个执行节点。",
+            "就绪节点：" + json.dumps(
+                [{"id": x.get("id"), "title": x.get("title")
+                  or x.get("instruction")} for x in ready],
+                ensure_ascii=False)[:2000],
+            "已完成：" + json.dumps(
+                {str(k): str((v or {}).get("answer") or "")[:200]
+                 for k, v in (done or {}).items()}, ensure_ascii=False)[:1200],
+            '只输出 JSON：{"node":"id","reason":"简短"}',
+        ])
+        try:
+            msg = self.llm.chat([{"role": "user", "content": prompt}],
+                                temperature=0.0, max_tokens=160)
+            text = (msg.get("content") if isinstance(msg, dict)
+                    else getattr(msg, "content", ""))
+            obj = _extract(text)
+            nid = str(obj.get("node") or "")
+            for x in ready:
+                if str(x.get("id")) == nid:
+                    return x
+        except Exception:
+            pass
+        return ready[0]
+
+    def plan(self, task: str, ctx: dict = None, cap: str = "") -> dict:
+        c = dict(ctx or {})
+        inv = self.inventory()
+        fallback = _fallback(task, cap)
+        if (fallback.get("mode") == "fast_tool"
+                and c.get("fast_tool") is False):
+            fallback = {"mode": "native", "layers": ["1", "all"],
+                        "tools": [], "backends": [],
+                        "reason": "fallback:fast_tool_disabled"}
+        if self.llm is None:
+            return fallback
+        prompt = (chr(10) * 2).join([
+            "你是 Super Agent 的运行时编排器。11 层控制面固定，不要改它。",
+            "你只决定引擎内部这一轮怎么执行。只能输出 JSON。",
+            "可选 mode：answer（直接回答）/ native（走部分 native 层+能力）/ stop。",
+            "layers 可选：" + json.dumps(inv["layers"], ensure_ascii=False),
+            "tools 可选：" + json.dumps(inv["tools"], ensure_ascii=False),
+            "backends 可选：" + json.dumps(inv["backends"], ensure_ascii=False),
+            "任务：" + str(task or "")[:2500],
+            "输出：{\"mode\":\"native\",\"layers\":[\"1\",\"all\"],"
+            "\"tools\":[\"read_file\"],\"backends\":[],\"reason\":\"简短\"}",
+        ])
+        try:
+            msg = self.llm.chat([{"role": "user", "content": prompt}],
+                                temperature=0.0, max_tokens=240)
+            text = (msg.get("content") if isinstance(msg, dict)
+                    else getattr(msg, "content", ""))
+            obj = _extract(text)
+        except Exception:
+            return fallback
+        if not obj:
+            return fallback
+        mode = str(obj.get("mode") or "").strip().lower()
+        if mode not in MODES:
+            return fallback
+        layers = [str(x) for x in (obj.get("layers") or [])
+                  if str(x) in LAYERS]
+        if mode == "native" and not layers:
+            layers = fallback["layers"]
+        tools = [str(x) for x in (obj.get("tools") or [])
+                 if str(x) in inv["tools"]]
+        backends = [str(x) for x in (obj.get("backends") or [])
+                    if str(x) in inv["backends"]]
+        return {"mode": mode, "layers": layers, "tools": tools,
+                "backends": backends,
+                "reason": str(obj.get("reason") or "")[:300],
+                "source": "model"}

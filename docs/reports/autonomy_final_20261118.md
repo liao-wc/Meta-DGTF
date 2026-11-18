@@ -116,3 +116,24 @@ Super Agent 已完成 P0-P3 四阶段自主闭环，并通过无人值守目标�
 - 证据：docs/reports/autonomy_strategic_proposals.json
 - 加入队列：docs/reports/autonomy_strategic_goals_added.json
 - App 启动自启+看门狗：无需进入面板；用户 stop 才暂停。
+
+
+## 运行时动态编排（11 层骨架之外）
+
+固定：11 层控制面/审计/验收骨架不变。
+
+动态：
+- dynamic_orchestrator.py 在运行时由模型决定：
+  - mode：answer / fast_tool / native
+  - layers 子集
+  - tools 子集
+  - backends 顺序
+- sa_core 不再使用固定 route 预设：route 来自模型 plan。
+- NativeToolExecutor 接受动态 tool_layers / allowed_tool_names / backend_order。
+- DAG 不再按固定列表顺序执行：每步从就绪节点中选择下一个节点
+  （DynamicOrchestrator.choose_node），记录 dynamic_order。
+- 模型不可用时回退确定性计划；所有动作仍进入 11 层审计/验证。
+
+真实证据：docs/reports/dynamic_routing_live.json
+- 读取 README：模型选择 native/layers=[1]/tools=[read_file]/backends=[local]
+- 你好：模型选择 answer/fast_answer

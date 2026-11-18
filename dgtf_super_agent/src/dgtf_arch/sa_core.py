@@ -165,25 +165,43 @@ def _run_fast_tool(task: str, llm, c: dict, emit=None) -> dict:
 
 
 def _run_dag(exec_plan: dict, c: dict, llm, emit=None) -> dict:
-    """Planner/coordinator absorbed into the SA core: execute the native
-    orchestration DAG, each node through the same native runtime."""
+    """Runtime DAG: topology comes from the planner, but the next ready node is
+    chosen at runtime by DynamicOrchestrator. No fixed list-order execution."""
     from ..dgtf_native.executor import LLMLayerExecutor
     from ..dgtf_native.tool_ops import NativeToolExecutor
+    from .dynamic_orchestrator import DynamicOrchestrator
     t0 = time.time()
     plan = dict(exec_plan.get("orchestration") or {})
     nodes = [dict(x) for x in (plan.get("nodes") or [])]
     by_id = {str(n.get("id")): n for n in nodes}
+    task0 = str((exec_plan.get("request") or {}).get("task") or "")
+    controller = DynamicOrchestrator(llm, str(c.get("root") or "."))
+    pending = [dict(n) for n in nodes]
     done = {}
     failed = set()
     skipped = set()
     trace = []
-    for n in nodes:
+    order = []
+    while pending:
+        ready = []
+        for n in list(pending):
+            nid = str(n.get("id") or "")
+            deps = [str(x) for x in (n.get("depends_on") or [])]
+            if any(d in failed or d in skipped for d in deps):
+                pending.remove(n)
+                skipped.add(nid)
+                trace.append({"node": nid, "status": "skipped"})
+            elif all(d in done for d in deps):
+                ready.append(n)
+        if not ready:
+            break
+        n = controller.choose_node(ready, done, c)
+        if str(n.get("id")) not in [str(x.get("id")) for x in pending]:
+            n = ready[0]
+        pending.remove(n)
         nid = str(n.get("id") or "")
+        order.append(nid)
         deps = [str(x) for x in (n.get("depends_on") or [])]
-        if any(d in failed or d in skipped for d in deps):
-            skipped.add(nid)
-            trace.append({"node": nid, "status": "skipped"})
-            continue
         task = str(n.get("instruction") or "")
         dep_txt = (chr(10) * 2).join(
             "%s: %s" % (d, str((done.get(d) or {}).get("answer") or "")[:2000])
@@ -224,6 +242,10 @@ def _run_dag(exec_plan: dict, c: dict, llm, emit=None) -> dict:
         else:
             failed.add(nid)
             trace.append({"node": nid, "status": "failed"})
+    for n in pending:
+        nid = str(n.get("id") or "")
+        skipped.add(nid)
+        trace.append({"node": nid, "status": "skipped"})
     answer = ""
     for n in reversed(nodes):
         nid = str(n.get("id") or "")
@@ -231,7 +253,6 @@ def _run_dag(exec_plan: dict, c: dict, llm, emit=None) -> dict:
             answer = str(done[nid]["answer"])
             break
     if not answer:
-        # DAG 节点失败/无答案时，回到同一个 native 内核做单次兜底。
         try:
             from ..dgtf_native.executor import LLMLayerExecutor as _LE
             from ..dgtf_native.tool_ops import NativeToolExecutor as _NTE
@@ -241,11 +262,11 @@ def _run_dag(exec_plan: dict, c: dict, llm, emit=None) -> dict:
                        bool(c.get("allow_web", True)),
                        int(c.get("max_tool_steps") or 6), emit=emit,
                        tool_layers=("1",))
-            _fb = _native_run(str((exec_plan.get("request") or {}).get("task") or task),
-                              dict(c, max_tokens=max(60000, int(c.get("max_tokens") or 0)),
-                                   max_calls=max(16, int(c.get("max_calls") or 0)),
-                                   task_timeout_s=max(600.0, float(c.get("task_timeout_s") or 0))),
-                              _ex, [], ("1", "all"), emit=emit)
+            _fb = _native_run(task0, dict(
+                c, max_tokens=max(60000, int(c.get("max_tokens") or 0)),
+                max_calls=max(16, int(c.get("max_calls") or 0)),
+                task_timeout_s=max(600.0, float(c.get("task_timeout_s") or 0))),
+                _ex, [], ("1", "all"), emit=emit)
             answer = str(_fb.get("answer") or "")
         except Exception:
             answer = ""
@@ -274,7 +295,8 @@ def _run_dag(exec_plan: dict, c: dict, llm, emit=None) -> dict:
         "evidence": [], "tools": 0, "changed": [], "tokens": 0, "plan": {},
         "meta": {"engine": "sa_core", "dag": {"nodes": trace,
                                              "failed": sorted(failed),
-                                             "skipped": sorted(skipped)},
+                                             "skipped": sorted(skipped),
+                                             "dynamic_order": order},
                  "layer_map": _layer_map()},
         "output": answer, "events": [],
         "ms": int((time.time() - t0) * 1000), "fallback_from": "",
@@ -363,15 +385,23 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
             "events": [], "ms": int((time.time() - t0) * 1000),
             "fallback_from": "",
         }
+    # 11 层控制面固定；引擎内部由模型在运行时选择编排形状。
+    try:
+        from .dynamic_orchestrator import DynamicOrchestrator
+        _plan = DynamicOrchestrator(llm, str(c.get("root") or ".")).plan(
+            task, c, cap)
+    except Exception:
+        _plan = {"mode": "native", "layers": [], "tools": [],
+                 "backends": [], "reason": "controller_unavailable"}
+    _mode = str(_plan.get("mode") or "native")
     _dag_nodes = list(((exec_plan.get("orchestration") or {}).get("nodes")
                        or []))
-    if len(_dag_nodes) > 1 and cap in ("tools", "research"):
-        return _run_dag(exec_plan, c, llm, emit=emit)
-    if cap in ("answer", "chat"):
+    if _mode == "answer":
         return _run_answer(task, llm, c, emit=emit)
-    if (cap == "tools" and c.get("fast_tool", True)
-            and _is_simple_read(task)):
+    if _mode == "fast_tool" and _is_simple_read(task):
         return _run_fast_tool(task, llm, c, emit=emit)
+    if len(_dag_nodes) > 1 and _mode == "native":
+        return _run_dag(exec_plan, c, llm, emit=emit)
     evidence = []
     _ev_status = ""
     if cap in ("tools", "research"):
@@ -384,30 +414,24 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
             _ev_status = str(_ev.get("status") or "")
         except Exception:
             evidence, _ev_status = [], "error"
-    # 性能路由：工具任务不再跑完整 0/1/both/all；研究保留对撞层。
-    if cap == "tools":
-        route = ("1", "all")
-    elif cap == "research":
-        route = ("1", "both", "all")
-    else:
-        route = ("1", "all")
+    # 运行时编排器决定 layers/tools/backends，不再使用固定 route 预设。
+    _layers = [str(x) for x in (_plan.get("layers") or [])]
+    if not _layers:
+        _layers = (["1", "both", "all"] if cap == "research"
+                   else ["1", "all"])
+    route = tuple(_layers)
     base = LLMLayerExecutor(llm=llm)
     executor = base
-    if cap in ("tools", "research"):
+    if any(str(x) in ("1", "all", "both", "0") for x in _layers):
         from ..dgtf_native.tool_ops import NativeToolExecutor
-        _low = task.lower()
-        _action = any(w in _low for w in (
-            "写入", "修改", "改成", "改为", "换成", "替换", "调整",
-            "创建", "删除", "运行", "执行", "测试", "部署",
-            "命令", "git add", "git commit", "write", "run ", "execute",
-            "replace", "update"))
-        _tl = ("1", "all") if _action else ("1",)
         executor = NativeToolExecutor(
             base, llm, str(c.get("root") or "."),
             str(c.get("permission") or "workspace-write"),
             bool(c.get("allow_web", True)),
             int(c.get("max_tool_steps") or 6), emit=emit,
-            tool_layers=_tl)
+            tool_layers=tuple(_layers),
+            allowed_tool_names=list(_plan.get("tools") or []) or None,
+            backend_order=_plan.get("backends"))
     _gate = None
     if c.get("native_gate", True):
         try:
@@ -475,6 +499,7 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
                  "native_control": out.get("control_plane") or "",
                  "native_status": status,
                  "layer_map": _layer_map(),
+                 "orchestration_plan": _plan,
                  "capability_jumps": list(getattr(executor, "jumps", []) or []),
                  "native_gate": _gate.snapshot() if _gate is not None else {},
                  "evidence_retrieval": _ev_status,

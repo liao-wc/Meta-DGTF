@@ -1,0 +1,55 @@
+[
+ {
+  "task": "你好",
+  "plan": {
+   "mode": "answer",
+   "layers": [
+    "1"
+   ],
+   "tools": [],
+   "backends": [],
+   "reason": "简单问候，无需工具或后端",
+   "source": "model"
+  }
+ },
+ {
+  "task": "读取 README.md 第一行",
+  "plan": {
+   "mode": "native",
+   "layers": [
+    "1"
+   ],
+   "tools": [
+    "read_file"
+   ],
+   "backends": [
+    "local"
+   ],
+   "reason": "读取 README.md 第一行需要文件读取工具，走 native 层执行",
+   "source": "model"
+  }
+ },
+ {
+  "task": "请深度研究并给出证据，比较两个方案",
+  "plan": {
+   "mode": "native",
+   "layers": [
+    "all"
+   ],
+   "tools": [
+    "web_search",
+    "fetch_url",
+    "read_file",
+    "write_file",
+    "search_text",
+    "run_python"
+   ],
+   "backends": [
+    "local",
+    "remote"
+   ],
+   "reason": "深度研究需检索、抓取与本地分析，产出带证据的对比",
+   "source": "model"
+  }
+ }
+]

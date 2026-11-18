@@ -228,7 +228,8 @@ class NativeToolExecutor:
     """LayerExecutor wrapper: executes tools once inside layer 1, then
     delegates to the normal contract validator/LLM layer executor."""
     def __init__(self, base, llm, root, permission, allow_web=True,
-                 max_tool_steps=6, emit=None, tool_layers=("1",)):
+                 max_tool_steps=6, emit=None, tool_layers=("1",),
+                 allowed_tool_names=None, backend_order=None):
         self.base = base
         self.llm = llm
         self.root = root
@@ -237,6 +238,9 @@ class NativeToolExecutor:
         self.max_tool_steps = max_tool_steps
         self.emit = emit
         self.tool_layers = set(tool_layers or ("1",))
+        self.allowed_tool_names = list(allowed_tool_names or [])
+        self.backend_order = (None if backend_order is None
+                              else list(backend_order))
         self.done = set()
         self.tool_answer = ""
         self.evidence = []
@@ -248,7 +252,11 @@ class NativeToolExecutor:
         if _e in LAYER_TOOLS and _e in self.tool_layers and _e not in self.done:
             self.done.add(_e)
             task = str(ctx.get("question") or "")
-            for _kind, _name in layer_capabilities(_e):
+            _caps = layer_capabilities(_e)
+            if self.backend_order is not None:
+                _caps = [("tool", "workspace")] + [
+                    ("backend", b) for b in self.backend_order]
+            for _kind, _name in _caps:
                 if _kind == "tool":
                     try:
                         ans, ev = run_tool_operations(
@@ -256,7 +264,8 @@ class NativeToolExecutor:
                             self.allow_web,
                             max(2, int(self.max_tool_steps or 3)),
                             emit=self.emit,
-                            allowed_names=LAYER_TOOLS[_e])
+                            allowed_names=(self.allowed_tool_names
+                                           or LAYER_TOOLS[_e]))
                     except Exception:
                         ans, ev = "", []
                     if ev or ans:
