@@ -375,8 +375,10 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
         from ..dgtf_native.tool_ops import NativeToolExecutor
         _low = task.lower()
         _action = any(w in _low for w in (
-            "写入", "修改", "创建", "删除", "运行", "执行", "测试", "部署",
-            "命令", "git add", "git commit", "write", "run ", "execute"))
+            "写入", "修改", "改成", "改为", "换成", "替换", "调整",
+            "创建", "删除", "运行", "执行", "测试", "部署",
+            "命令", "git add", "git commit", "write", "run ", "execute",
+            "replace", "update"))
         _tl = ("1", "all") if _action else ("1",)
         executor = NativeToolExecutor(
             base, llm, str(c.get("root") or "."),

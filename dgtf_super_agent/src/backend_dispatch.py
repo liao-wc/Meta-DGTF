@@ -38,7 +38,10 @@ COSTS = (COST_FREE, COST_LOCAL, COST_EXTERNAL, COST_PAID)
 # 【写操作】改/删/建
 WRITE_WORDS = ("写文件", "写个文件", "写一份", "改文件", "修改", "重构", "删除",
                "创建", "新建", "保存到", "生成文件", "做个", "修复", "实现",
-               "write", "edit", "delete", "refactor", "fix", "implement")
+               "改成", "改为", "换成", "替换", "调整", "统一为", "保持一致",
+               "对齐", "更新为", "改一下",
+               "write", "edit", "delete", "refactor", "fix", "implement",
+               "replace", "update")
 # 【执行】命令/构建/部署
 EXEC_WORDS = ("执行", "跑一下", "运行", "命令", "构建", "编译", "测试", "部署",
               "启动", "安装", "爬", "run ", "execute", "compile", "deploy",

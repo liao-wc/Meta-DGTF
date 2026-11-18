@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.0-release">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.0-release">
-<link rel="stylesheet" href="/static/style.css?v=2.15.0-release">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.1-release">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.1-release">
+<link rel="stylesheet" href="/static/style.css?v=2.15.1-release">
 </head>
 <body class="stage-empty">
-<script src="/static/theme-boot.js?v=2.15.0-release"></script>
+<script src="/static/theme-boot.js?v=2.15.1-release"></script>
 <div id="app-live-status" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;font-size:11px;color:var(--t3);background:rgba(20,20,24,.72);border:1px solid rgba(255,255,255,.08);border-radius:0 0 999px 999px;padding:4px 12px;pointer-events:auto;cursor:pointer;white-space:nowrap">Super Agent 状态：载入中…</div>
 
 <!-- 左上角三个按钮：抽屉（面板）/ 搜索对话产物 / 开启新对话
@@ -988,8 +988,9 @@
       </label>
 
       <button type="button" class="pill" id="pill-dgtf-agent" data-tip="Super Agent：从这里输入任务，自动调度本地/DSH/团队并显示过程与结果">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 4l7 4v8l-7 4-7-4V8l7-4zM12 4v16M5 8l14 8M19 8L5 16" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="4" y="7.2" width="16" height="12" rx="3" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M12 3.4V7.2M8.6 12.2h.01M15.4 12.2h.01M9 16.2h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
         </svg>
         <span class="p-name">Super Agent</span>
       </button>
@@ -1131,6 +1132,6 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.15.0-release"></script>
+<script src="/static/app.js?v=2.15.1-release"></script>
 </body>
 </html>
