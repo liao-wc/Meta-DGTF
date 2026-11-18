@@ -114,8 +114,14 @@ class AutonomyLoop:
                 verifier = Verifier(run_root, allow_rollback=True)
         cp = verifier.checkpoint("goal:" + str(goal.get("title") or ""))
         result = {}
+        _phase_goal = (str(started.get("source") or "").startswith("phase")
+                       or "阶段验收" in str(started.get("title") or ""))
         try:
-            result = self._user_runner(action)(action)
+            if _phase_goal:
+                from .phase_report import build as _phase_build
+                result = _phase_build(run_root, started)
+            else:
+                result = self._user_runner(action)(action)
         except Exception as exc:  # noqa: BLE001
             result = {"ok": False, "error": "%s: %s"
                       % (type(exc).__name__, str(exc)[:500])}

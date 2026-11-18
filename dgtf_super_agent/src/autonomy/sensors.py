@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import subprocess
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -61,10 +62,33 @@ def collect(root=".", check_app: bool = True) -> dict:
         out["dependencies"] = {"all_ok": None}
     if check_app:
         try:
-            req = urllib.request.Request("http://127.0.0.1:8765/api/health")
-            with urllib.request.urlopen(req, timeout=2.0) as resp:
+            tok = ""
+            try:
+                tok = (p / "dgtf_memory" / ".access_token").read_text(
+                    encoding="utf-8").strip()
+            except Exception:
+                tok = ""
+            url = "https://127.0.0.1:8765/api/health"
+            if tok:
+                url += "?t=" + tok
+            req = urllib.request.Request(url)
+            import ssl as _ssl
+            _ctx = _ssl._create_unverified_context()
+            with urllib.request.urlopen(req, timeout=2.0,
+                                        context=_ctx) as resp:
                 out["app"] = {"ok": 200 <= resp.status < 500,
                               "status": resp.status}
+        except urllib.error.HTTPError as exc:
+            # Auth/route errors still mean the HTTP service is alive.
+            if exc.code in (401, 403, 404):
+                out["app"] = {"ok": True, "status": exc.code,
+                              "note": "http_alive"}
+            else:
+                out["app"] = {"ok": False, "status": exc.code,
+                              "error": str(exc)[:160]}
+                out["anomalies"].append({"kind": "app_down",
+                                         "severity": "info",
+                                         "detail": out["app"]["error"]})
         except Exception as exc:
             out["app"] = {"ok": False, "error": "%s: %s"
                           % (type(exc).__name__, str(exc)[:160])}
