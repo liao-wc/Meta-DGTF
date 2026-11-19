@@ -84,6 +84,17 @@ class TestProjectHealth(unittest.TestCase):
         self.assertNotIn("mission_claim_lock_stale", kinds)
         self.assertEqual(d["components"]["missions"]["stale_n"], 1)
 
+    def test_slow_local_service_is_reported(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, m = self._mk(td)
+            ph._http_json = lambda *a, **k: {
+                "ok": True, "status": 200, "latency_ms": 2500, "data": {}}
+            d = ph.snapshot(td, {"app": {"ok": True},
+                                 "dsh": {"ok": True},
+                                 "architecture": {"ok": True}}, force=True)
+        self.assertIn("service_slow",
+                      {a.get("kind") for a in d["anomalies"]})
+
     def test_app_health_fields_are_exposed(self):
         with tempfile.TemporaryDirectory() as td:
             root, m = self._mk(td)

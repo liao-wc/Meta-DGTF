@@ -344,12 +344,21 @@ def supervise(root=".", sensors: dict = None, launcher=None,
             _event(r, {"ts": now, "role": ROLE, "event": "app_down",
                        "error": str(app.get("error") or "")[:200]})
     # 动态稳定性：最近 1h 的 pid 变化/outage 计数与 flapping 标记。
+    _prev_flap = bool(st.get("app_flapping"))
     st["app_pid_changes_1h"] = _recent_count(
         st.get("app_pid_change_history"), now, 3600)
     st["app_outages_1h"] = _recent_count(
         st.get("app_outage_history"), now, 3600)
     st["app_flapping"] = bool(st["app_pid_changes_1h"] >= 6
                               or st["app_outages_1h"] >= 3)
+    if st["app_flapping"] and not _prev_flap:
+        _event(r, {"ts": now, "role": ROLE, "event": "app_flapping",
+                   "pid_changes_1h": st["app_pid_changes_1h"],
+                   "outages_1h": st["app_outages_1h"]})
+    elif _prev_flap and not st["app_flapping"]:
+        _event(r, {"ts": now, "role": ROLE, "event": "app_flapping_clear",
+                   "pid_changes_1h": st["app_pid_changes_1h"],
+                   "outages_1h": st["app_outages_1h"]})
     # 指数退避：300s → 600 → 1200 → 2400；degraded 后固定 30 分钟一次。
     eff_cooldown = float(cooldown_s) * (2 ** min(attempts, 4))
     if st["degraded"]:

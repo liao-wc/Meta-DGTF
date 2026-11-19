@@ -248,6 +248,7 @@ def collect(root=".", check_app: bool = True) -> dict:
             url = "https://127.0.0.1:8765/api/health"
             if tok:
                 url += "?t=" + tok
+            _t0 = time.time()
             req = urllib.request.Request(url)
             import ssl as _ssl
             _ctx = _ssl._create_unverified_context()
@@ -265,8 +266,10 @@ def collect(root=".", check_app: bool = True) -> dict:
                             if v is False][:10]
                            if isinstance(_checks, dict) else [])
                 _warns = health.get("warnings")
+                _lat = round((time.time() - _t0) * 1000, 1)
                 out["app"] = {"ok": 200 <= resp.status < 500,
                               "status": resp.status,
+                              "latency_ms": _lat,
                               "version": str(((health.get("app") or {})
                                               .get("version")) or ""),
                               "engine": str(((health.get("engine") or {})
@@ -291,6 +294,10 @@ def collect(root=".", check_app: bool = True) -> dict:
                 if health.get("stale"):
                     out["anomalies"].append({
                         "kind": "app_health_stale", "severity": "low"})
+                if _lat > 3000:
+                    out["anomalies"].append({
+                        "kind": "app_slow", "severity": "med",
+                        "detail": "health_latency_ms=%s" % _lat})
         except urllib.error.HTTPError as exc:
             # Auth/route errors still mean the HTTP service is alive.
             if exc.code in (401, 403, 404):

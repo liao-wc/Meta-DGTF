@@ -66,6 +66,7 @@ def _port_open(port: int, timeout: float = 0.6) -> bool:
 
 
 def _http_json(url: str, timeout: float = 1.8):
+    t0 = time.time()
     try:
         with urllib.request.urlopen(url, timeout=timeout) as r:
             body = r.read(200000).decode("utf-8", "replace")
@@ -74,9 +75,11 @@ def _http_json(url: str, timeout: float = 1.8):
             except Exception:  # noqa: BLE001
                 data = {}
             return {"ok": 200 <= int(r.status) < 500, "status": int(r.status),
+                    "latency_ms": round((time.time() - t0) * 1000, 1),
                     "data": data if isinstance(data, dict) else {}}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "status": 0,
+                "latency_ms": round((time.time() - t0) * 1000, 1),
                 "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
 
 
@@ -233,12 +236,25 @@ def snapshot(root=".", sensors: dict = None, force: bool = False) -> dict:
     llm = _http_json("http://127.0.0.1:8772/health")
     shim = _port_open(8773)
     tsa = _port_open(8788)
-    comps["bge_8771"] = {"ok": bge["ok"]}
+    comps["bge_8771"] = {"ok": bge["ok"],
+                         "latency_ms": bge.get("latency_ms")}
     comps["local_llm_8772"] = {
         "ok": llm["ok"],
+        "latency_ms": llm.get("latency_ms"),
         "ready": (llm.get("data") or {}).get("status") == "ready"}
     comps["shim_8773"] = {"ok": bool(shim)}
     comps["tsa_8788"] = {"ok": bool(tsa)}
+    _slow = []
+    for _name, _r in (("bge", bge), ("local_llm", llm)):
+        try:
+            _ms = float(_r.get("latency_ms") or 0)
+        except Exception:  # noqa: BLE001
+            _ms = 0.0
+        if _r.get("ok") and _ms > 2000:
+            _slow.append("%s=%sms" % (_name, _ms))
+    if _slow:
+        anomalies.append({"kind": "service_slow", "severity": "low",
+                          "detail": ",".join(_slow)})
     if not llm["ok"]:
         anomalies.append({"kind": "local_llm_down", "severity": "med"})
     if not bge["ok"]:
