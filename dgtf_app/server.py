@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.65"
+APP_VERSION = "2.15.66"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -18476,6 +18476,10 @@ def _sd_job_disk_path(jid):
     return _d / (str(jid) + ".json")
 
 
+def _sd_job_cancel_path(jid):
+    return _sd_job_disk_path(jid).with_suffix(".cancel")
+
+
 def _sd_job_save(rec):
     try:
         import json as _json
@@ -18568,10 +18572,18 @@ def _sd_job_start(root, payload):
                 test_commands=payload.get("test_commands") or [],
                 merge=bool(payload.get("merge")),
                 confirm=str(payload.get("confirm") or ""),
-                cleanup_on_failure=bool(payload.get("cleanup_on_failure", True)))
+                cleanup_on_failure=bool(payload.get("cleanup_on_failure", True)),
+                cancel_path=_sd_job_cancel_path(_jid))
+            try:
+                _sd_job_cancel_path(_jid).unlink(missing_ok=True)
+            except Exception:
+                pass
             with _SD_JOBS_LOCK:
                 _rec["result"] = _out
-                _rec["status"] = "done" if _out.get("ok") else "failed"
+                if _out.get("canceled"):
+                    _rec["status"] = "canceled"
+                else:
+                    _rec["status"] = "done" if _out.get("ok") else "failed"
                 _rec["error"] = str(_out.get("error") or "")
                 _rec["ended"] = time.time()
                 _rec["updated"] = time.time()
@@ -21980,6 +21992,22 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 pass
             return self._json({"ok": True, "jobs": _sd_job_list(_jlim)})
+        if p == "/api/super_agent/source/delivery/cancel":
+            try:
+                _cj = self._read_json() or {}
+                _cjid = str(_cj.get("job_id") or "").strip()
+                if (not _cjid or "/" in _cjid or "\\" in _cjid
+                        or ".." in _cjid):
+                    return self._json({"ok": False, "error": "bad_id"}, 400)
+                _cp = _sd_job_cancel_path(_cjid)
+                _cp.write_text("1", encoding="utf-8")
+                with _SD_JOBS_LOCK:
+                    if _cjid in _SD_JOBS:
+                        _SD_JOBS[_cjid]["cancel_requested"] = True
+                return self._json({"ok": True, "job_id": _cjid,
+                                   "cancel_requested": True})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/source/delivery/status":
             _sjid = str((q.get("job_id") or [""])[0] or "").strip()
             with _SD_JOBS_LOCK:
@@ -24512,6 +24540,21 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "trace": _tr})
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/super_agent/source/delivery/cancel":
+            try:
+                _cj = self._read_json() or {}
+                _cjid = str(_cj.get("job_id") or "").strip()
+                if (not _cjid or "/" in _cjid or "\\" in _cjid
+                        or ".." in _cjid):
+                    return self._json({"ok": False, "error": "bad_id"}, 400)
+                _sd_job_cancel_path(_cjid).write_text("1", encoding="utf-8")
+                with _SD_JOBS_LOCK:
+                    if _cjid in _SD_JOBS:
+                        _SD_JOBS[_cjid]["cancel_requested"] = True
+                return self._json({"ok": True, "job_id": _cjid,
+                                   "cancel_requested": True})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/source/deliver":
             try:
                 _sd = self._read_json() or {}

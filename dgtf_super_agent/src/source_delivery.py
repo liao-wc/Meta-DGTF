@@ -52,9 +52,53 @@ def _run(cwd, argv, timeout=180):
                 "output": "%s: %s" % (type(exc).__name__, exc)}
 
 
+def _run_cancellable(cwd, argv, timeout, cancel_path=None):
+    """测试命令：轮询 cancel 标记，命中立即 kill。"""
+    import time as _t
+    try:
+        pr = subprocess.Popen([str(x) for x in argv], cwd=str(cwd),
+                              stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, text=True,
+                              encoding="utf-8", errors="replace")
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "code": -1, "canceled": False,
+                "output": "%s: %s" % (type(exc).__name__, exc)}
+    started = _t.time()
+    canceled = False
+    while True:
+        if pr.poll() is not None:
+            break
+        if cancel_path is not None and Path(cancel_path).exists():
+            canceled = True
+            try:
+                pr.kill()
+            except Exception:
+                pass
+            break
+        if _t.time() - started > timeout:
+            try:
+                pr.kill()
+            except Exception:
+                pass
+            break
+        _t.sleep(0.2)
+    try:
+        out, err = pr.communicate(timeout=10)
+    except Exception:
+        try:
+            pr.kill()
+        except Exception:
+            pass
+        out, err = pr.communicate()
+    return {"ok": pr.returncode == 0 and not canceled,
+            "code": pr.returncode, "canceled": canceled,
+            "output": ((out or "") + "\n" + (err or ""))[-4000:]}
+
+
 def _deliver_impl(root, task: str, files, test_commands=None,
                   merge: bool = False, confirm: str = "",
-                  cleanup_on_failure: bool = True) -> dict:
+                  cleanup_on_failure: bool = True,
+                  cancel_path=None) -> dict:
     root = Path(root).resolve()
     if confirm != "DELIVER":
         return {"ok": False, "error": "confirm_required"}
@@ -96,6 +140,7 @@ def _deliver_impl(root, task: str, files, test_commands=None,
         py = [rel for rel, _ in clean if rel.endswith(".py")]
         if py:
             tests = [[__import__("sys").executable, "-m", "py_compile"] + py]
+    canceled = False
     for argv in tests:
         if not isinstance(argv, (list, tuple)) or not argv:
             checks.append({"ok": False, "argv": argv, "output": "bad_command"})
@@ -108,15 +153,25 @@ def _deliver_impl(root, task: str, files, test_commands=None,
                 or "&&" in str(x) or ".." in str(x)) for x in argv[1:]):
             checks.append({"ok": False, "argv": argv, "output": "command_unsafe"})
             continue
-        checks.append(dict(argv=list(argv), **_run(wpath, argv)))
+        _chk = _run_cancellable(wpath, argv, 120, cancel_path)
+        checks.append(dict(argv=list(argv), **_chk))
+        if _chk.get("canceled"):
+            canceled = True
+            break
     tests_ok = bool(checks) and all(c.get("ok") for c in checks)
     # 测试产生的 __pycache__ 不交付
     for _pyc in list(wpath.rglob("__pycache__")):
         shutil.rmtree(_pyc, ignore_errors=True)
 
-    commit = wm.commit(wt, "source delivery: " + str(task or "")[:100])
-    head = _run(wpath, ["git", "rev-parse", "HEAD"], 20)
-    diff = _run(wpath, ["git", "show", "--stat", "--oneline", "HEAD"], 30)
+    if canceled:
+        # 已取消：不再 commit，直接进入失败回滚，避免无谓等待。
+        commit = {"ok": False, "output": "canceled"}
+        head = {"ok": False, "output": ""}
+        diff = {"ok": False, "output": ""}
+    else:
+        commit = wm.commit(wt, "source delivery: " + str(task or "")[:100])
+        head = _run(wpath, ["git", "rev-parse", "HEAD"], 20)
+        diff = _run(wpath, ["git", "show", "--stat", "--oneline", "HEAD"], 30)
     out = {
         "ok": bool(commit.get("ok") and tests_ok),
         "schema": "dgtf.sa.source_delivery.v1",
@@ -128,10 +183,12 @@ def _deliver_impl(root, task: str, files, test_commands=None,
                      "id": wt.get("id")},
         "commit": commit,
         "commit_hash": (head.get("output") or "").strip() if head.get("ok") else "",
-        "merge": None, "merged": False,
+        "merge": None, "merged": False, "canceled": canceled,
     }
     if not out["ok"]:
-        out["error"] = "tests_failed" if not tests_ok else "commit_failed"
+        out["error"] = ("canceled" if canceled
+                        else ("tests_failed" if not tests_ok
+                              else "commit_failed"))
         out["detail"] = commit.get("output") if not commit.get("ok") else ""
         if cleanup_on_failure:
             # 失败自动回滚：删 worktree + 分支，避免残留半成品源码树。
@@ -180,10 +237,12 @@ def _save_delivery(root, out: dict) -> dict:
 
 def deliver(root, task: str, files, test_commands=None,
             merge: bool = False, confirm: str = "",
-            cleanup_on_failure: bool = True) -> dict:
+            cleanup_on_failure: bool = True,
+            cancel_path=None) -> dict:
     out = _deliver_impl(root, task, files, test_commands=test_commands,
                         merge=merge, confirm=confirm,
-                        cleanup_on_failure=cleanup_on_failure)
+                        cleanup_on_failure=cleanup_on_failure,
+                        cancel_path=cancel_path)
     return _save_delivery(root, out)
 
 

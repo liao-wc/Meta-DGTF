@@ -427,5 +427,33 @@ class TestSourceDelivery(unittest.TestCase):
         self.assertTrue((td / "dgtf_super_agent/src/mb.py").is_file())
 
 
+    def test_source_delivery_cancel_test_command(self):
+        import sys as _sys
+        import threading
+        import time as _t
+        td = self._repo()
+        cancel = td / "sd_cancel.flag"
+        res = {}
+
+        def _work():
+            res.update(deliver(
+                td, "cancel test command",
+                [{"path": "dgtf_super_agent/src/cancel_demo.py",
+                  "content": "X = 1\n"}],
+                test_commands=[[_sys.executable, "-c",
+                                "import time" + chr(10) + "time.sleep(10)"]],
+                merge=False, confirm="DELIVER", cleanup_on_failure=True,
+                cancel_path=cancel))
+
+        th = threading.Thread(target=_work)
+        th.start()
+        _t.sleep(0.8)
+        cancel.write_text("1", encoding="utf-8")
+        th.join(15)
+        self.assertFalse(res.get("ok"), res)
+        self.assertTrue(res.get("canceled"), res)
+        self.assertTrue(res.get("cleaned_up"), res)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,4 +1,4 @@
-【App 2.15.65（2026-11-20，SOURCE DELIVER POST ROUTE）】· 引擎 V2.4.1
+【App 2.15.66（2026-11-20，SOURCE DELIVER POST ROUTE）】· 引擎 V2.4.1
 【交付】source/deliver POST 路由修复；API 实机 worktree 写入+编译+提交。
 【App 2.15.52（2026-11-19，AUTO VERSION SYNC · 发版自动同步）】· 引擎 V2.4.1
 【同步】app_release 自动同步版本/静态缓存/当前文档；SA 总守护版本漂移自动刷新。
