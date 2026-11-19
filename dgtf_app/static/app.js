@@ -2620,6 +2620,10 @@ let saWfNotified = null;
 let saVizTimer = null;
 let saVizTm = null;
 let saVizLastHash = '';
+let saVizAutoRefresh = true;
+let saVizJobsFilter = '';
+let saVizSearch = '';
+let saVizSearchTimer = null;
 let saVizPlansCache = {};
 let saVizWfCache = {};
 let saVizTeamCache = {};
@@ -2638,7 +2642,92 @@ let saVizSessionsTotal = 0;
 let saVizGovernanceData = {};
 let saVizDeliveryData = {};
 let saVizRadarScoresData = [];
+function saVizCurrentTab() {
+  const b = document.querySelector('#sa-viz .sa-viz-tabs .pill.on');
+  return b ? b.getAttribute('data-sa-viz-tab') : 'overview';
+}
+function saVizDeepLink() {
+  const u = new URL(location.pathname, location.origin);
+  u.searchParams.set('sa_viz', '1');
+  u.searchParams.set('viz_tab', saVizCurrentTab());
+  return u.toString();
+}
+async function copySaVizLink() {
+  const link = saVizDeepLink();
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(link);
+    ok = true;
+  } catch (_) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = link;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand('copy');
+      ta.remove();
+    } catch (_) { ok = false; }
+  }
+  if (window.__saToast) {
+    window.__saToast(ok ? 'SA可视化深链已复制' : '复制失败');
+  }
+  return ok;
+}
+function setSaVizStatus(text) {
+  const el = $('#sa-viz-toolbar-status');
+  if (el) el.textContent = String(text || '');
+}
+function updateSaVizAutoButton() {
+  const b = $('#sa-viz-auto');
+  if (!b) return;
+  b.textContent = saVizAutoRefresh ? '实时 5s · 开' : '实时 · 已暂停';
+  b.setAttribute('aria-pressed', saVizAutoRefresh ? 'true' : 'false');
+  b.classList.toggle('primary', saVizAutoRefresh);
+  setSaVizStatus(saVizAutoRefresh ? '实时 · 等待刷新' : '已暂停');
+}
+function scheduleSaVizRefresh() {
+  clearTimeout(saVizTimer);
+  if (!saVizAutoRefresh) return;
+  if (document.hidden) { setSaVizStatus('后台暂停'); return; }
+  saVizTimer = setTimeout(loadSaViz, 5000);
+}
+function exportSaVizSnapshot() {
+  const data = {
+    exported_at: new Date().toISOString(),
+    page: 'SA可视化',
+    core: saVizCoreData || {},
+    runtime: saVizRuntimeData || {},
+    analytics: saVizAnalyticsData || {},
+    global: saVizGlobalData || {},
+    governance: saVizGovernanceData || {},
+    delivery: saVizDeliveryData || {},
+  };
+  try {
+    const blob = new Blob([JSON.stringify(data, null, 2)],
+      {type: 'application/json;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'sa-viz-snapshot-'
+      + new Date().toISOString().replace(/[:.]/g, '-') + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    if (window.__saToast) window.__saToast('SA 可视化快照已导出');
+  } catch (_) {
+    if (window.__saToast) window.__saToast('导出失败');
+  }
+}
 function _saVizCacheKey() { return 'meta_dgtf_sa_viz_cache_v1'; }
+function _vizMatch(text) {
+  if (!saVizSearch) return true;
+  return String(text || '').toLowerCase().indexOf(saVizSearch) >= 0;
+}
+function _vizFilterText(parts) {
+  return parts.map(function (x) { return String(x == null ? '' : x); }).join(' ');
+}
 function saveSaVizCache() {
   try {
     sessionStorage.setItem(_saVizCacheKey(), JSON.stringify({
@@ -2678,6 +2767,7 @@ function hydrateSaVizCache() {
       renderSaVizHealth(saVizAnalyticsData);
       renderSaVizHistory(saVizRuntimeData.mi);
     }
+    setSaVizStatus('缓存 · 后台刷新中…');
     return true;
   } catch (_) {
     return false;
@@ -3023,9 +3113,12 @@ function renderSaVizHistory(mi) {
       + '</span></div>';
   }).join('');
 }
-function saVizKpiCard(label, value, unit, cls) {
-  return '<div class="sa-viz-kpi ' + (cls || '') + '"><b>'
-    + _vEsc(value) + '</b><span>' + _vEsc(label)
+function saVizKpiCard(label, value, unit, cls, jump) {
+  const jumpAttr = jump ? (' data-jump="' + _vEsc(jump)
+    + '" tabindex="0" role="button" title="查看 '
+    + _vEsc(label) + ' 相关视图"') : '';
+  return '<div class="sa-viz-kpi ' + (cls || '') + '"' + jumpAttr
+    + '><b>' + _vEsc(value) + '</b><span>' + _vEsc(label)
     + (unit ? ' · ' + _vEsc(unit) : '') + '</span></div>';
 }
 function renderSaVizSaKpis() {
@@ -3044,23 +3137,23 @@ function renderSaVizSaKpis() {
   const pct = function (v) { return (Number(v || 0) * 100).toFixed(0) + '%'; };
   const counts = dash.counts || {};
   const cards = [
-    ['运行次数', st.runs || 0, ''],
-    ['完成率', st.done_rate !== undefined ? pct(st.done_rate) : '—', ''],
+    ['运行次数', st.runs || 0, '', ''],
+    ['完成率', st.done_rate !== undefined ? pct(st.done_rate) : '—', '', ''],
     ['健康分', st.health_score !== undefined ? st.health_score : '—',
-      st.health_label || ''],
-    ['今日调用', cost.calls || 0, ''],
-    ['今日 Tokens', cost.total_tokens || 0, ''],
-    ['今日成本', '¥ ' + ((cost.current || {}).estimated_cost || 0), ''],
-    ['产物文件', counts.total_files || 0, ''],
-    ['存储', (counts.total_mb || 0) + ' MB', ''],
-    ['会话总数', saVizSessionsTotal || 0, ''],
-    ['后台任务', (core.jobsBox || {}).total || jobs.length, ''],
-    ['运行中', running, ''],
-    ['待批审批', (core.approval || {}).pending || 0, ''],
-    ['技能', sc.skills || 0, ''],
+      st.health_label || '', ''],
+    ['今日调用', cost.calls || 0, '', 'quality'],
+    ['今日 Tokens', cost.total_tokens || 0, '', 'quality'],
+    ['今日成本', '¥ ' + ((cost.current || {}).estimated_cost || 0), '', 'quality'],
+    ['产物文件', counts.total_files || 0, '', 'resources'],
+    ['存储', (counts.total_mb || 0) + ' MB', '', 'resources'],
+    ['会话总数', saVizSessionsTotal || 0, '', 'resources'],
+    ['后台任务', (core.jobsBox || {}).total || jobs.length, '', 'exec'],
+    ['运行中', running, '', 'exec'],
+    ['待批审批', (core.approval || {}).pending || 0, '', 'quality'],
+    ['技能', sc.skills || 0, '', 'resources'],
   ];
   el.innerHTML = cards.map(function (x) {
-    return saVizKpiCard(x[0], x[1], x[2]);
+    return saVizKpiCard(x[0], x[1], x[2], '', x[3]);
   }).join('');
 }
 function saVizRadarScores() {
@@ -3128,11 +3221,16 @@ function renderSaVizRadar() {
   const axes = scores.map(function (x, i) {
     const p = pt(i, R);
     const l = pt(i, R + 16);
+    const jumpMap = {执行: 'exec', 质量: 'quality', 使命: 'exec',
+      资源: 'resources', 成本: 'quality', 交付: 'resources',
+      调度: 'quality', 能力: 'resources'};
+    const jump = jumpMap[x[0]] || '';
     return '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1)
       + '" y2="' + p[1].toFixed(1) + '" stroke="rgba(140,170,200,.16)"/>'
-      + '<text x="' + l[0].toFixed(1) + '" y="' + l[1].toFixed(1)
-      + '" fill="#9fb2c8" font-size="10" text-anchor="middle" '
-      + 'dominant-baseline="middle">' + _vEsc(x[0]) + '</text>';
+      + '<g data-jump="' + _vEsc(jump) + '" class="sa-viz-radar-jump" '
+      + 'tabindex="0" role="button"><text x="' + l[0].toFixed(1) + '" y="'
+      + l[1].toFixed(1) + '" fill="#9fb2c8" font-size="10" text-anchor="middle" '
+      + 'dominant-baseline="middle">' + _vEsc(x[0]) + '</text></g>';
   }).join('');
   const dots = scores.map(function (x, i) {
     const p = pt(i, R * Math.max(0, Math.min(100, x[1])) / 100);
@@ -3154,16 +3252,80 @@ function switchSaVizTab(name) {
   const page = $('#sa-viz');
   if (!page) return;
   const tab = String(name || 'overview');
+  try { localStorage.setItem('sa_viz_tab', tab); } catch (_) {}
   page.querySelectorAll('.sa-viz-tabs .pill').forEach(function (b) {
-    b.classList.toggle('on', b.dataset.saVizTab === tab);
+    const on = b.dataset.saVizTab === tab;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+    b.setAttribute('tabindex', on ? '0' : '-1');
   });
   page.querySelectorAll('.sa-sec[data-viz-group]').forEach(function (s) {
-    s.classList.toggle('sa-viz-group-hidden',
-      s.dataset.vizGroup !== tab);
+    const hidden = s.dataset.vizGroup !== tab;
+    s.classList.toggle('sa-viz-group-hidden', hidden);
+    s.setAttribute('aria-hidden', hidden ? 'true' : 'false');
   });
   if (tab === 'overview') scheduleSaVizGlobal(false);
-  if (tab === 'quality') { loadSaVizGovernance(false); loadSaVizLearning(false); }
+  if (tab === 'quality') {
+    loadSaVizGovernance(false); loadSaVizLearning(false);
+    if (!(saVizGlobalData || {}).dash
+        || !((saVizGlobalData || {}).dash || {}).real_evidence) {
+      loadSaVizGlobal(true);
+    } else renderSaVizEvidence(saVizGlobalData.dash);
+  }
   if (tab === 'resources') loadSaVizDelivery(false);
+}
+function renderSaVizEvidence(dash) {
+  const el = $('#sa-viz-evidence');
+  if (!el) return;
+  dash = dash || {};
+  const re = (dash.real_evidence || {}).arms || {};
+  const fid = dash.fidelity || {};
+  const intent = fid.intent || {};
+  const trace = fid.trace || {};
+  const claims = fid.claims || {};
+  const gate = fid.gate || {};
+  const par = ((dash.capability_pareto || {}).points) || {};
+  const arms = Object.keys(re);
+  const parms = Object.keys(par);
+  if (!arms.length && !parms.length && !intent.n && !gate.pass) {
+    el.innerHTML = '<div class="sa-viz-empty">证据/保真度数据暂不可用</div>';
+    return;
+  }
+  const cards = [
+    ['真实证据臂', arms.length, ''],
+    ['意图保真', (intent.pass || 0) + '/' + (intent.n || 0), ''],
+    ['轨迹样本', trace.n || 0, ''],
+    ['硬失败', trace.hard_failures || 0, ''],
+    ['证据门', (gate.ok ? 'OK' : 'FAIL') + ' ' + (gate.pass || 0)
+      + '/' + ((gate.pass || 0) + (gate.fail || 0)), ''],
+    ['声明机制', claims.mechanism || 0, ''],
+    ['推测声明', claims.speculative || 0, ''],
+    ['Pareto 臂', parms.length, ''],
+  ];
+  const armRows = arms.map(function (k) {
+    const a = re[k] || {};
+    const q = Math.max(0, Math.min(100, Number(a.median || a.mean || 0) * 100));
+    return '<div class="sa-viz-row"><span class="sa-chip idle">' + _vEsc(k)
+      + '</span><span class="grow">质量 ' + _vEsc((Number(a.mean || 0)).toFixed(3))
+      + ' · ready ' + _vEsc(((Number(a.ready_rate || 0)) * 100).toFixed(0))
+      + '% · ' + _vEsc(a.n || 0) + ' 次</span>'
+      + '<span class="sa-viz-mini"><i style="width:' + q.toFixed(1)
+      + '%"></i></span></div>';
+  }).join('');
+  const parRows = parms.map(function (k) {
+    const p = par[k] || {};
+    return '<div class="sa-viz-row"><span class="sa-chip running">' + _vEsc(k)
+      + '</span><span class="grow">quality '
+      + _vEsc(Number(p.quality_mean || 0).toFixed(3)) + ' · tokens '
+      + _vEsc(Math.round(Number(p.tokens_mean || 0))) + ' · wall '
+      + _vEsc(Math.round(Number(p.wall_mean_s || 0))) + 's</span></div>';
+  }).join('');
+  el.innerHTML = '<div class="sa-viz-kpis">'
+    + cards.map(function (x) { return saVizKpiCard(x[0], x[1], x[2]); }).join('')
+    + '</div><div class="sa-viz-sub">真实 App 证据（median / ready / n）</div>'
+    + (armRows || '<div class="sa-viz-empty">暂无真实证据臂</div>')
+    + '<div class="sa-viz-sub">能力 Pareto（云 / 混合 / 本地）</div>'
+    + (parRows || '<div class="sa-viz-empty">暂无 Pareto 数据</div>');
 }
 function scheduleSaVizGlobal(force) {
   const page = $('#sa-viz');
@@ -3183,14 +3345,19 @@ async function loadSaVizGlobal(force) {
   saVizGlobalBusy = true;
   try {
     const [dash, cost, sess] = await Promise.all([
-      _vizTimeout(api('/api/dashboard'), 6000),
+      _vizTimeout(api('/api/dashboard'), 10000),
       _vizTimeout(api('/api/llm/cost_dashboard'), 6000),
       _vizTimeout(api('/api/super_agent/sessions/query?limit=1'), 4000),
     ]);
+    if (!dash) {
+      saVizGlobalAt = 0;
+      return;
+    }
     saVizGlobalData = {dash: dash || {}, cost: cost || {}};
     saVizSessionsTotal = Number((sess && sess.total) || 0);
     renderSaVizSaKpis();
     renderSaVizRadar();
+    renderSaVizEvidence(saVizGlobalData.dash);
     const c = (dash && dash.counts) || {};
     const p = (dash && dash.packed) || {};
     const stop = (dash && dash.stop) || {};
@@ -3388,7 +3555,8 @@ async function loadSaVizDelivery(force) {
     saVizDeliveryBusy = false;
   }
 }
-async function loadSaVizAnalytics(force) {  const el = $('#sa-viz-health');
+async function loadSaVizAnalytics(force) {
+  const el = $('#sa-viz-health');
   if (!el) return;
   if (!force && Date.now() - saVizAnalyticsAt < 5000) return;
   if (saVizAnalyticsBusy) return;
@@ -3559,14 +3727,65 @@ function toggleSaViz(show) {
 async function loadSaViz(force) {
   const page = document.querySelector('#sa-viz');
   if (!page || !page.classList.contains('active')) return;
+  if (document.hidden) { setSaVizStatus('后台暂停'); return; }
   if (!window.__saVizTabBound) {
     window.__saVizTabBound = true;
-    page.querySelectorAll('[data-sa-viz-tab]').forEach(function (b) {
+    const tabs = Array.prototype.slice.call(
+      page.querySelectorAll('[data-sa-viz-tab]'));
+    tabs.forEach(function (b, idx) {
       b.addEventListener('click', function () {
         switchSaVizTab(b.getAttribute('data-sa-viz-tab'));
       });
+      b.addEventListener('keydown', function (e) {
+        let target = null;
+        if (e.key === 'ArrowRight') target = tabs[(idx + 1) % tabs.length];
+        else if (e.key === 'ArrowLeft') target = tabs[(idx - 1 + tabs.length) % tabs.length];
+        else if (e.key === 'Home') target = tabs[0];
+        else if (e.key === 'End') target = tabs[tabs.length - 1];
+        else if (e.key === 'Enter' || e.key === ' ') target = b;
+        if (!target) return;
+        e.preventDefault();
+        target.focus();
+        target.click();
+      });
     });
-    switchSaVizTab('overview');
+    let _savedTab = 'overview';
+    try { _savedTab = localStorage.getItem('sa_viz_tab') || 'overview'; } catch (_) {}
+    if (['overview', 'exec', 'quality', 'resources'].indexOf(_savedTab) < 0) {
+      _savedTab = 'overview';
+    }
+    switchSaVizTab(_savedTab);
+  }
+  if (!window.__saVizKpiJumpBound) {
+    window.__saVizKpiJumpBound = true;
+    const kpiBox = $('#sa-viz-kpis');
+    if (kpiBox) {
+      const goKpi = function (target) {
+        const card = target && target.closest && target.closest('[data-jump]');
+        if (!card || !kpiBox.contains(card)) return false;
+        switchSaVizTab(card.getAttribute('data-jump'));
+        return true;
+      };
+      kpiBox.addEventListener('click', function (e) { goKpi(e.target); });
+      kpiBox.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        if (goKpi(e.target)) e.preventDefault();
+      });
+    }
+    const radarBox = $('#sa-viz-radar');
+    if (radarBox) {
+      const goRadar = function (target) {
+        const g = target && target.closest && target.closest('[data-jump]');
+        if (!g || !String(g.getAttribute('data-jump'))) return false;
+        switchSaVizTab(g.getAttribute('data-jump'));
+        return true;
+      };
+      radarBox.addEventListener('click', function (e) { goRadar(e.target); });
+      radarBox.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        if (goRadar(e.target)) e.preventDefault();
+      });
+    }
   }
   const _vizTab = page.querySelector('.sa-viz-tabs .pill.on');
   const _vizGroup = _vizTab ? _vizTab.getAttribute('data-sa-viz-tab') : 'overview';
@@ -3574,9 +3793,23 @@ async function loadSaViz(force) {
     window.__saVizHydrated = true;
     try { hydrateSaVizCache(); } catch (_) {}
   }
+  if (!window.__saVizPrefs) {
+    window.__saVizPrefs = true;
+    try {
+      saVizAutoRefresh = localStorage.getItem('sa_viz_auto') !== '0';
+      saVizJobsFilter = localStorage.getItem('sa_viz_jobs_filter') || '';
+    } catch (_) {}
+    const _jf = $('#sa-viz-jobs-filter');
+    if (_jf) _jf.value = saVizJobsFilter;
+    updateSaVizAutoButton();
+  }
   if (_vizGroup === 'overview') scheduleSaVizGlobal(force);
   else if (_vizGroup === 'quality') {
     loadSaVizGovernance(force); loadSaVizLearning(force);
+    if (!(saVizGlobalData || {}).dash
+        || !((saVizGlobalData || {}).dash || {}).real_evidence) {
+      loadSaVizGlobal(true);
+    } else renderSaVizEvidence(saVizGlobalData.dash);
   } else if (_vizGroup === 'resources') loadSaVizDelivery(force);
   if (!window.__saVizJobBound) {
     window.__saVizJobBound = true;
@@ -3626,7 +3859,8 @@ async function loadSaViz(force) {
     const vizHash = JSON.stringify({
       f: f, jobs: jobs.slice(0, 8), plans: plans.slice(0, 6),
       approval: approval, wf: wf.slice(0, 8), ready: team.ready || [],
-      af: saVizApprovalFilter,
+      af: saVizApprovalFilter, jf: saVizJobsFilter,
+      q: saVizSearch,
     });
     if (vizHash === saVizLastHash && !force) {
       const foot0 = $('#sa-viz-foot');
@@ -3641,7 +3875,8 @@ async function loadSaViz(force) {
       loadSaVizRuntime(force);
     loadSaVizAnalytics(force);
       loadSaVizAnalytics(force);
-      saVizTimer = setTimeout(loadSaViz, 5000);
+      setSaVizStatus('实时 · 更新 ' + new Date().toLocaleTimeString());
+      scheduleSaVizRefresh();
       return;
     }
     saVizLastHash = vizHash;
@@ -3683,7 +3918,16 @@ async function loadSaViz(force) {
       + ' · 失败/僵尸 ' + failed + ' · 取消 ' + cancelled;
     const jobsEl = $('#sa-viz-jobs');
     if (jobsEl) {
-      jobsEl.innerHTML = jobs.length ? jobs.slice(0, 8).map(function (x) {
+      const visibleJobs = jobs.filter(function (x) {
+        if (saVizJobsFilter) {
+          if (saVizJobsFilter === 'running') {
+            if (x.status !== 'running' && x.status !== 'pending') return false;
+          } else if (String(x.status || '') !== saVizJobsFilter) return false;
+        }
+        return _vizMatch(_vizFilterText([x.id, x.kind, x.title, x.owner,
+          x.status, x.error]));
+      });
+      jobsEl.innerHTML = visibleJobs.length ? visibleJobs.slice(0, 8).map(function (x) {
         const st = String(x.status || '');
         const cls = st === 'done' ? 'done' : (st === 'failed' || st === 'stale'
           ? 'failed' : (st === 'running' ? 'running' : 'paused'));
@@ -3699,7 +3943,10 @@ async function loadSaViz(force) {
     }
     const plansEl = $('#sa-viz-plans');
     if (plansEl) {
-      const ps = plans.slice(0, 6);
+      const ps = plans.filter(function (x) {
+        return _vizMatch(_vizFilterText([x.mission_id, x.goal,
+          x.plan_status, x.status, x.plan_output, x.plan_child]));
+      }).slice(0, 6);
       plansEl.innerHTML = ps.length ? ps.map(function (x) {
         const s = x.plan_status || 'pending';
         const g = x.goal_rounds || {};
@@ -3725,8 +3972,10 @@ async function loadSaViz(force) {
     const approvalsEl = $('#sa-viz-approvals');
     if (approvalsEl) {
       const ar = ((ah && ah.items) || []).filter(function (x) {
-      return !saVizApprovalFilter
-        || String(x.status || '') === saVizApprovalFilter;
+      if (saVizApprovalFilter
+          && String(x.status || '') !== saVizApprovalFilter) return false;
+      return _vizMatch(_vizFilterText([x.goal_id, x.goal_title, x.status,
+        x.risk, (x.matches || []).join(' '), x.command, x.decided_by]));
     });
       approvalsEl.innerHTML = ar.length ? ar.map(function (x, i) {
         const s = String(x.status || '');
@@ -3752,7 +4001,11 @@ async function loadSaViz(force) {
         if (!id || seen[id]) return;
         seen[id] = 1; rows.push(x);
       });
-      wfEl.innerHTML = rows.length ? rows.slice(0, 8).map(function (x) {
+      const visibleRows = rows.filter(function (x) {
+        return _vizMatch(_vizFilterText([x.job_id, x.status, x.error,
+          x.count, x.owner]));
+      });
+      wfEl.innerHTML = visibleRows.length ? visibleRows.slice(0, 8).map(function (x) {
         const st = String(x.status || '');
         const jid = String(x.job_id || '');
         saVizWfCache[jid] = x;
@@ -3767,7 +4020,10 @@ async function loadSaViz(force) {
     }
     const teamEl = $('#sa-viz-team');
     if (teamEl) {
-      const readyRows = team.ready || [];
+      const readyRows = (team.ready || []).filter(function (x) {
+        return _vizMatch(_vizFilterText([x.id, x.title, x.owner, x.status,
+          (x.blocked_by || []).join(' ')]));
+      });
       teamEl.innerHTML = readyRows.length ? readyRows.slice(0, 8).map(function (x) {
         const tid = String(x.id || x.title || '');
         saVizTeamCache[tid] = x;
@@ -3789,12 +4045,14 @@ async function loadSaViz(force) {
     loadSaVizMatrix();
     loadSaVizRuntime(force);
     loadSaVizAnalytics(force);
+    setSaVizStatus('实时 · 更新 ' + new Date().toLocaleTimeString());
+    scheduleSaVizRefresh();
   } catch (e) {
     const k = $('#sa-viz-kpis');
     if (k) k.innerHTML = '<div class="sa-viz-empty">可视化数据读取失败：'
       + _vEsc(e.message || e) + '</div>';
   }
-  saVizTimer = setTimeout(loadSaViz, 5000);
+  scheduleSaVizRefresh();
 }
 
 async function loadJobRegistryStatus() {
@@ -5883,6 +6141,51 @@ function initDgtfAgentConfig() {
   });
   const vizRefresh = $('#sa-viz-refresh');
   if (vizRefresh) vizRefresh.addEventListener('click', function () {
+    try { loadSaViz(true); } catch (_) {}
+  });
+  const vizAuto = $('#sa-viz-auto');
+  if (vizAuto) vizAuto.addEventListener('click', function () {
+    saVizAutoRefresh = !saVizAutoRefresh;
+    try { localStorage.setItem('sa_viz_auto', saVizAutoRefresh ? '1' : '0'); } catch (_) {}
+    updateSaVizAutoButton();
+    if (saVizAutoRefresh) { try { loadSaViz(); } catch (_) {} }
+    else clearTimeout(saVizTimer);
+  });
+  const vizExport = $('#sa-viz-export');
+  if (vizExport) vizExport.addEventListener('click', exportSaVizSnapshot);
+  const vizLink = $('#sa-viz-link');
+  if (vizLink) vizLink.addEventListener('click', function () {
+    copySaVizLink();
+  });
+  const vizSearch = $('#sa-viz-search');
+  if (vizSearch) {
+    vizSearch.addEventListener('input', function () {
+      clearTimeout(saVizSearchTimer);
+      saVizSearchTimer = setTimeout(function () {
+        saVizSearch = String(vizSearch.value || '').trim().toLowerCase();
+        try { loadSaViz(true); } catch (_) {}
+      }, 260);
+    });
+    vizSearch.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      vizSearch.value = '';
+      saVizSearch = '';
+      try { loadSaViz(true); } catch (_) {}
+    });
+  }
+  document.addEventListener('visibilitychange', function () {
+    const _p = $('#sa-viz');
+    if (document.hidden) {
+      clearTimeout(saVizTimer);
+      if (_p && _p.classList.contains('active')) setSaVizStatus('后台暂停');
+    } else if (_p && _p.classList.contains('active') && saVizAutoRefresh) {
+      try { loadSaViz(); } catch (_) {}
+    }
+  });
+  const vizJobsFilter = $('#sa-viz-jobs-filter');
+  if (vizJobsFilter) vizJobsFilter.addEventListener('change', function () {
+    saVizJobsFilter = String(vizJobsFilter.value || '');
+    try { localStorage.setItem('sa_viz_jobs_filter', saVizJobsFilter); } catch (_) {}
     try { loadSaViz(true); } catch (_) {}
   });
   const vizApFilter = $('#sa-viz-approval-filter');
@@ -17122,6 +17425,16 @@ initDgtfAgentConfig();
     if (_advg) setTimeout(function () { try { openAdvGroup(_advg); } catch (_) {} }, 900);
     const _tab = new URLSearchParams(location.search).get('tab');
     if (_tab !== null) { const _tb = document.querySelector('[data-agent-tab="' + _tab + '"]'); if (_tb) _tb.click(); }
+    const _svUrl = new URLSearchParams(location.search);
+    if (_svUrl.get('sa_viz')) {
+      setTimeout(function () {
+        try {
+          openSheet('sa-viz');
+          const _vt = _svUrl.get('viz_tab');
+          if (_vt) switchSaVizTab(_vt);
+        } catch (_) {}
+      }, 900);
+    }
     if (new URLSearchParams(location.search).get('dsh') === '1') toggleDshMode(true);
     const _dc = new URLSearchParams(location.search).get('dsh_conv');
     if (_dc) {

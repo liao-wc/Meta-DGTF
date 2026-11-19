@@ -7,11 +7,11 @@
       "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
       "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
       "status": "fail",
-      "reason": "规则验证为 fail（evidence_n=0）、AI 双评均为 unsolved、外部基准为 not_matched，这三项结果一致指向自检未完成，因此整体判定为 fail。",
+      "reason": "规则验证为 fail（evidence_n=0）、AI 双评均为 unsolved、外部基准未匹配，三项一致表明答案缺少可观测数据支撑且未完成有效检查，故整体判定 fail。",
       "authority": "dsh_agent_guardian",
       "runner": "app-dsh-headless",
-      "agent_session_id": "session-ee03e7e8-0273-4f3f-a3da-26a8167ff1e9",
-      "completed_at": "2026-11-19T18:59:57",
+      "agent_session_id": "session-967b6815-cb60-430e-9e09-a8494e1ada82",
+      "completed_at": "2026-11-19T21:16:02",
       "validation_status": "fail",
       "validation_authority": "ai_dual_review",
       "rules": "fail",
@@ -19,7 +19,7 @@
       "benchmark": "not_matched",
       "self_eval": {
         "label": "unsolved",
-        "reason": "答案只说明没有获取到实时数据，并建议重新执行，并未实际完成 App/DSH 守护、待办任务与最近错误的检查和处理。",
+        "reason": "答案明确声明未获取到 App/DSH 守护状态、待办任务与错误日志数据，仅建议重新执行，未完成自检要求。",
         "explicit": true
       },
       "human_signoff_required": true

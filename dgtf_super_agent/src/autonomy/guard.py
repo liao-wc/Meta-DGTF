@@ -21,9 +21,12 @@ from __future__ import annotations
 
 import json
 import os
+import ssl
 import subprocess
 import sys
 import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 ROLE = "app_chief_guardian"
@@ -33,6 +36,8 @@ ESCALATE_COOLDOWN_S = 1800.0
 LOCAL_LLM_REPAIR_COOLDOWN_S = 300.0
 BGE_REPAIR_COOLDOWN_S = 180.0
 TSA_REPAIR_COOLDOWN_S = 180.0
+VERSION_CHECK_INTERVAL_S = 60.0
+VERSION_ENTER_COOLDOWN_S = 300.0
 
 
 def _state_path(root: Path) -> Path:
@@ -530,6 +535,59 @@ def _default_evidence_launcher(root: Path, rel: str) -> dict:
             type(exc).__name__, str(exc)[:200])}
 
 
+def _app_token(root: Path) -> str:
+    try:
+        return (Path(root) / "dgtf_memory" / ".access_token").read_text(
+            encoding="utf-8", errors="replace").strip()
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def _default_version_info(root: Path) -> dict:
+    """App 版本检测：当前进程版本/最新文件版本/available。"""
+    url = "https://127.0.0.1:8765/api/app/version"
+    tok = _app_token(root)
+    if tok:
+        url += "?t=" + tok
+    try:
+        ctx = ssl._create_unverified_context()
+        with urllib.request.urlopen(url, timeout=6, context=ctx) as r:
+            return json.loads(r.read().decode("utf-8", "replace"))
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (
+            type(exc).__name__, str(exc)[:160])}
+
+
+def _default_app_restart(root: Path) -> dict:
+    """安全触发 App 自带重启（进入新版本）；busy 时返回 409。"""
+    url = "https://127.0.0.1:8765/api/app/restart"
+    tok = _app_token(root)
+    if tok:
+        url += "?t=" + tok
+    req = urllib.request.Request(
+        url, data=b"{}", method="POST",
+        headers={"Content-Type": "application/json"})
+    try:
+        ctx = ssl._create_unverified_context()
+        with urllib.request.urlopen(req, timeout=8, context=ctx) as r:
+            body = r.read().decode("utf-8", "replace")
+            try:
+                data = json.loads(body)
+            except Exception:  # noqa: BLE001
+                data = {"raw": body[:200]}
+            return {"ok": bool(data.get("ok")), "status": int(r.status),
+                    "data": data}
+    except urllib.error.HTTPError as exc:
+        try:
+            data = json.loads(exc.read().decode("utf-8", "replace"))
+        except Exception:  # noqa: BLE001
+            data = {}
+        return {"ok": False, "status": int(exc.code), "data": data}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "status": 0, "error": "%s: %s" % (
+            type(exc).__name__, str(exc)[:160])}
+
+
 def _default_boot_check_launcher(root: Path) -> dict:
     """启动链证据过期时只读刷新 docs/boot_readiness_latest.json。"""
     script = root / "scripts" / "boot_readiness_check.py"
@@ -573,7 +631,8 @@ def supervise(root=".", sensors: dict = None, launcher=None,
               local_llm_launcher=None, bge_launcher=None,
               tsa_launcher=None, boot_check_launcher=None,
               bge_probe=None, evidence_launcher=None,
-              automation_scanner=None) -> dict:
+              automation_scanner=None, version_client=None,
+              restart_client=None) -> dict:
     """Observe 11 layers + App; repair only the safe, reversible part.
 
     ★ 2026-11-19：App 总守护（chief guardian）契约。
@@ -1031,6 +1090,43 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                         "result": _mres, "ts": now})
         _event(r, {"ts": now, "role": ROLE,
                    "event": "start_mission_worker", "result": _mres})
+    # 版本自动进入：检测到 App 新版本（文件版本 != 进程版本）时安全重启进入。
+    if repair_enabled and app_ok and (
+            now - float(st.get("last_version_check") or 0)
+            >= VERSION_CHECK_INTERVAL_S):
+        st["last_version_check"] = now
+        try:
+            _vi = (version_client or _default_version_info)(r)
+        except Exception as exc:  # noqa: BLE001
+            _vi = {"ok": False, "error": "%s: %s" % (
+                type(exc).__name__, str(exc)[:160])}
+        if not isinstance(_vi, dict):
+            _vi = {}
+        _latest = str(_vi.get("latest") or "")
+        _cur = str(_vi.get("current") or "")
+        if (_vi.get("ok") and _vi.get("available")
+                and _latest and _latest != _cur):
+            st["version_latest_seen"] = _latest
+            if (now - float(st.get("last_version_enter") or 0)
+                    >= VERSION_ENTER_COOLDOWN_S):
+                try:
+                    _vr = (restart_client or _default_app_restart)(r)
+                except Exception as exc:  # noqa: BLE001
+                    _vr = {"ok": False, "error": "%s: %s" % (
+                        type(exc).__name__, str(exc)[:160])}
+                st["last_version_enter"] = now
+                st["version_enter_attempts"] = int(
+                    st.get("version_enter_attempts") or 0) + 1
+                actions.append({"action": "auto_enter_version",
+                                "from": _cur, "to": _latest,
+                                "result": _vr, "ts": now})
+                _event(r, {"ts": now, "role": ROLE,
+                           "event": "auto_enter_version",
+                           "from": _cur, "to": _latest,
+                           "result": _vr})
+                if _vr.get("ok"):
+                    st["version_enters"] = int(
+                        st.get("version_enters") or 0) + 1
     arch = dict(s.get("architecture") or {})
     arch_bad = [a for a in (arch.get("anomalies") or [])
                 if str(a.get("kind") or "").startswith("arch_")]
@@ -1083,6 +1179,8 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                     st.get("evidence_refreshes") or 0),
                 "headless_count": int(st.get("headless_count") or 0),
                 "bge_procs": int(st.get("bge_procs") or 0),
+                "version_enters": int(st.get("version_enters") or 0),
+                "version_latest_seen": st.get("version_latest_seen") or "",
                 "app_pid_changes_1h": int(st.get("app_pid_changes_1h") or 0),
                 "app_outages_1h": int(st.get("app_outages_1h") or 0),
                 "app_flapping": bool(st.get("app_flapping")),
@@ -1166,6 +1264,8 @@ def status(root=".") -> dict:
             "evidence_refreshes": int(st.get("evidence_refreshes") or 0),
             "headless_count": int(st.get("headless_count") or 0),
             "bge_procs": int(st.get("bge_procs") or 0),
+            "version_enters": int(st.get("version_enters") or 0),
+            "version_latest_seen": st.get("version_latest_seen") or "",
             "app_pid_changes_1h": int(st.get("app_pid_changes_1h") or 0),
             "app_outages_1h": int(st.get("app_outages_1h") or 0),
             "app_flapping": bool(st.get("app_flapping")),

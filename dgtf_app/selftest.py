@@ -2639,6 +2639,38 @@ def main() -> int:
           "saveSaVizCache" in js and "hydrateSaVizCache" in js
           and "sessionStorage" in js,
           "")
+    check("SA 可视化页签键盘可操作",
+          'aria-selected="true"' in html and "ArrowRight" in js
+          and "switchSaVizTab" in js,
+          "")
+    check("SA 可视化证据保真与 Pareto",
+          'id="sa-viz-evidence"' in html
+          and "renderSaVizEvidence" in js
+          and "capability_pareto" in js,
+          "")
+    check("SA 可视化刷新/过滤/导出交互",
+          'id="sa-viz-auto"' in html and 'id="sa-viz-jobs-filter"' in html
+          and 'id="sa-viz-export"' in html
+          and "exportSaVizSnapshot" in js
+          and "scheduleSaVizRefresh" in js,
+          "")
+    check("SA 可视化 KPI 跳转与页签记忆",
+          "data-jump" in js and "sa_viz_tab" in js
+          and "saVizKpiCard" in js,
+          "")
+    check("SA 可视化深链与复制链接",
+          'id="sa-viz-link"' in html and "copySaVizLink" in js
+          and "saVizDeepLink" in js and "sa_viz" in js,
+          "")
+    check("SA 可视化状态灯与雷达跳转",
+          'id="sa-viz-toolbar-status"' in html
+          and "visibilitychange" in js
+          and "sa-viz-radar-jump" in js,
+          "")
+    check("SA 可视化全列表筛选",
+          'id="sa-viz-search"' in html and "_vizMatch" in js
+          and "saVizSearch" in js,
+          "")
     check("SA 可视化主入口可见",
           'id="sa-viz-toggle"' in html and "toggleSaViz" in js
           and "SA可视化" in html,

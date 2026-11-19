@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.45">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.45">
-<link rel="stylesheet" href="/static/style.css?v=2.15.45">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.46-serialized">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.46-serialized">
+<link rel="stylesheet" href="/static/style.css?v=2.15.46-serialized">
 </head>
 <body class="stage-empty">
 <div id="star-sparkle" aria-hidden="true"></div>
@@ -1012,14 +1012,18 @@
     <section id="sa-viz" class="panel sheet-page sa-viz-page">
       <div class="searchbar tight">
         <button id="sa-viz-refresh" class="ghost" data-tip="立即刷新可视化数据">刷新</button>
-        <span class="muted" style="font-size:10.5px">实时 · 5s 轮询</span>
-        <span class="muted" style="margin-left:auto;font-size:10.5px">运行态势 / 任务 / 计划 / 审批 / 工作流 / 复用矩阵</span>
+        <button id="sa-viz-auto" class="ghost" data-tip="暂停或恢复 5s 自动刷新" aria-pressed="true">实时 5s · 开</button>
+        <button id="sa-viz-export" class="ghost" data-tip="导出当前 SA 可视化快照 JSON">导出快照</button>
+        <button id="sa-viz-link" class="ghost" data-tip="复制当前页签的 SA可视化深链">复制链接</button>
+        <input id="sa-viz-search" class="pill" type="search" placeholder="筛选任务 / 计划 / 审批 / 工作流…"
+               style="width:200px;flex:0 1 200px" aria-label="筛选 SA 可视化列表">
+        <span class="muted" style="margin-left:auto;font-size:10.5px" id="sa-viz-toolbar-status">就绪</span>
       </div>
-      <div class="agent-tabs sa-viz-tabs" role="tablist">
-        <button class="pill on" data-sa-viz-tab="overview" role="tab">总览</button>
-        <button class="pill" data-sa-viz-tab="exec" role="tab">执行</button>
-        <button class="pill" data-sa-viz-tab="quality" role="tab">质量与治理</button>
-        <button class="pill" data-sa-viz-tab="resources" role="tab">资源与交付</button>
+      <div class="agent-tabs sa-viz-tabs" role="tablist" aria-label="SA可视化分区">
+        <button id="sa-viz-tab-overview" class="pill on" data-sa-viz-tab="overview" role="tab" aria-selected="true" tabindex="0">总览</button>
+        <button id="sa-viz-tab-exec" class="pill" data-sa-viz-tab="exec" role="tab" aria-selected="false" tabindex="-1">执行</button>
+        <button id="sa-viz-tab-quality" class="pill" data-sa-viz-tab="quality" role="tab" aria-selected="false" tabindex="-1">质量与治理</button>
+        <button id="sa-viz-tab-resources" class="pill" data-sa-viz-tab="resources" role="tab" aria-selected="false" tabindex="-1">资源与交付</button>
       </div>
       <div class="scroll" style="padding:12px 18px">
         <section class="sa-sec" data-viz-group="overview">
@@ -1063,7 +1067,13 @@
         </section>
 
         <section class="sa-sec" data-viz-group="exec">
-          <div class="sa-sec-h">统一后台任务 <span class="muted" style="font-weight:400;font-size:10px">点击查看详情</span></div>
+          <div class="sa-sec-h">统一后台任务 <span class="muted" style="font-weight:400;font-size:10px">点击查看详情</span>
+            <select id="sa-viz-jobs-filter" class="pill" style="margin-left:auto;font-size:10px;height:22px;padding:0 6px" aria-label="筛选后台任务状态">
+              <option value="">全部</option><option value="running">运行中</option>
+              <option value="done">完成</option><option value="failed">失败</option>
+              <option value="cancelled">取消</option>
+            </select>
+          </div>
           <div id="sa-viz-jobs"></div>
           <div id="sa-viz-job-detail" class="sa-viz-detail"></div>
         </section>
@@ -1083,6 +1093,11 @@
             </select>
           </div>
           <div id="sa-viz-approvals"><div class="sa-viz-empty">载入中…</div></div>
+        </section>
+
+        <section class="sa-sec" data-viz-group="quality">
+          <div class="sa-sec-h">SA 证据 · 保真度 · 能力 Pareto</div>
+          <div id="sa-viz-evidence"><div class="sa-viz-empty">载入中…</div></div>
         </section>
 
         <section class="sa-sec" data-viz-group="quality">
@@ -1356,7 +1371,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.15.45"></script>
+<script src="/static/app.js?v=2.15.46-serialized"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>

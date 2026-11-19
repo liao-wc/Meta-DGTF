@@ -60,7 +60,7 @@ def t_classify():
 
 
 def t_gate_blocks_until_approved():
-    with tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
         root = Path(td)
         store = GoalStore(root)
         goal = store.add("清空生产数据库", "执行 DROP TABLE users 清理旧数据",
@@ -93,7 +93,7 @@ def t_gate_blocks_until_approved():
 
 
 def t_gate_reject_never_runs():
-    with tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
         root = Path(td)
         store = GoalStore(root)
         store.add("删除全部数据", "rm -rf /data", priority=1)
@@ -123,7 +123,7 @@ def t_gate_reject_never_runs():
 
 
 def t_commit_rollback_real_repo():
-    with tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
         root = Path(td)
         ok, out = _git(root, "init", "-q")
         check("rollback:git_init", ok, out)

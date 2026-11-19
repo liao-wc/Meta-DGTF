@@ -28,7 +28,9 @@ def _run(name: str, cmd: list[str], timeout: int = 900) -> dict:
                            text=True, encoding="utf-8", errors="replace",
                            timeout=timeout)
         out = ((p.stdout or "") + "\n" + (p.stderr or "")).strip()
-        if p.returncode != 0 and name in ("fast_gate", "file_integrity"):
+        if p.returncode != 0 and name in (
+                "fast_gate", "file_integrity",
+                "sync_numbers", "sync_snapshot"):
             # 编译/文件锁类瞬时失败重试一次
             p = subprocess.run(cmd, cwd=str(ROOT), capture_output=True,
                                text=True, encoding="utf-8", errors="replace",

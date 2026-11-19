@@ -363,6 +363,35 @@ class TestChiefGuardian(unittest.TestCase):
                                   encoding="utf-8").strip().splitlines()[-1])
             self.assertEqual(row["status"], "done")
 
+    def test_auto_enter_new_version_restarts_once(self):
+        with tempfile.TemporaryDirectory() as td:
+            calls = []
+            vc = lambda r: {"ok": True, "available": True,
+                            "current": "1.0.0", "latest": "1.0.1"}
+            rc = lambda r: calls.append(1) or {"ok": True, "status": 200,
+                                               "data": {}}
+            g = supervise(td, {"app": {"ok": True, "pid": 1}},
+                          cooldown_s=9999, version_client=vc,
+                          restart_client=rc)
+            self.assertEqual(len(calls), 1)
+            self.assertIn("auto_enter_version",
+                          [a.get("action") for a in g.get("actions") or []])
+            self.assertEqual(g["state"]["version_enters"], 1)
+            supervise(td, {"app": {"ok": True, "pid": 1}},
+                      cooldown_s=9999, version_client=vc,
+                      restart_client=rc)
+            self.assertEqual(len(calls), 1)
+
+    def test_auto_enter_skips_current_latest(self):
+        with tempfile.TemporaryDirectory() as td:
+            calls = []
+            vc = lambda r: {"ok": True, "available": False,
+                            "current": "1.0.0", "latest": "1.0.0"}
+            supervise(td, {"app": {"ok": True, "pid": 1}},
+                      cooldown_s=9999, version_client=vc,
+                      restart_client=lambda r: calls.append(1) or {"ok": True})
+            self.assertEqual(calls, [])
+
     def test_chief_restart_pid_change_is_not_external(self):
         with tempfile.TemporaryDirectory() as td:
             down = {"app": {"ok": False, "error": "down", "pid": 111,

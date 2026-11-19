@@ -39,7 +39,7 @@ def check(name, cond, detail=""):
 
 
 def t_four_ports_produce():
-    with tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
         root = Path(td)
         reg = Registry(root)
         for kind in VALID_KINDS:
@@ -58,7 +58,7 @@ def t_four_ports_produce():
 
 
 def t_failure_injected_observable():
-    with tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
         root = Path(td)
         port = LocalMockPort(root, name="mock-fail", fail_rate=1.0)
         r = port.send("mail", "alert", {"msg": "x"})
@@ -72,7 +72,7 @@ def t_failure_injected_observable():
 
 
 def t_no_credentials_undecided():
-    with tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
         root = Path(td)
         # 有配置但没实现真实适配器：必须返回 None（不假装接入）
         check("port:no_fake_real_smtp",
@@ -84,7 +84,7 @@ def t_no_credentials_undecided():
 
 def t_loop_emit_routed_to_ports():
     """生产→消费：loop 的 emit 事件真的投递到端口，不是摆设。"""
-    with tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
         root = Path(td)
         store = GoalStore(root)
         store.add("请示采用哪种方案", "询问人决定方案", priority=1)

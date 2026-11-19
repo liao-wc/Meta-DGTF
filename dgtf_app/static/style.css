@@ -3955,6 +3955,8 @@ html[data-theme] body .sa-process-details{
 .sa-viz-kpi{padding:8px 10px;border:1px solid var(--hair);border-radius:10px;background:rgba(0,0,0,.06);min-width:0}
 .sa-viz-kpi b{display:block;font-size:17px;line-height:1.15;color:var(--t1);font-weight:600;font-variant-numeric:tabular-nums}
 .sa-viz-kpi span{display:block;margin-top:2px;font-size:10px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sa-viz-kpi[data-jump]{cursor:pointer}
+.sa-viz-kpi[data-jump]:hover,.sa-viz-kpi[data-jump]:focus{outline:1px solid rgba(140,190,255,.45);outline-offset:1px;background:rgba(120,180,255,.07)}
 .sa-viz-bar-label{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--t2);margin:7px 0 4px}
 .sa-viz-bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:rgba(0,0,0,.18);border:1px solid var(--hair)}
 .sa-viz-seg{min-width:0;height:100%;transition:width .35s ease}
@@ -4013,6 +4015,7 @@ html[data-theme] body .sa-process-details{
 .sa-viz-trend-bars{display:flex;align-items:flex-end;gap:3px;height:34px}
 .sa-viz-trend-bars i{flex:1;min-width:3px;border-radius:2px 2px 0 0;background:linear-gradient(180deg,#7CD9A0,#4f9f74);opacity:.85}
 .sa-viz-tabs{padding:8px 18px 0;border-bottom:1px solid var(--hair);margin-bottom:2px}
+.sa-viz-tabs .pill:focus-visible{outline:1px solid rgba(140,190,255,.55);outline-offset:1px}
 .sa-viz-group-hidden{display:none !important}
 .sa-viz-radar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:4px 0 2px}
 .sa-viz-radar svg{flex:0 0 auto;width:240px;height:240px;max-width:100%}
@@ -4020,4 +4023,11 @@ html[data-theme] body .sa-process-details{
 .sa-viz-radar-legend .row{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;border-bottom:1px solid var(--hair);padding:3px 0}
 .sa-viz-radar-legend .row span:first-child{color:var(--t3)}
 .sa-viz-radar-legend .row span:last-child{color:var(--t2);font-variant-numeric:tabular-nums}
+.sa-viz-radar-jump{cursor:pointer}
+.sa-viz-radar-jump:hover text,.sa-viz-radar-jump:focus text{fill:#7CD9A0}
+@media (max-width: 620px){
+  .sa-viz-radar{gap:8px}
+  .sa-viz-radar svg{width:210px;height:210px}
+  .sa-viz-radar-legend{grid-template-columns:minmax(0,1fr)}
+}
 
