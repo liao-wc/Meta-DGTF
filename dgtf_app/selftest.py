@@ -2456,6 +2456,13 @@ def main() -> int:
     check("旧 light/dark 主题 CSS 已彻底删除（只保留固定原生主题）",
           'data-theme="light"' not in css and 'data-theme="dark"' not in css,
           "")
+    check("对话自动追踪最新消息：沿用跟随中/已暂停按钮 + 空闲跟随 + 用户滚动暂停",
+          'id="dsh-follow-btn"' in html
+          and html.count('id="dsh-follow-btn"') == 1
+          and "dsh-follow-btn" in js
+          and "MutationObserver" in js
+          and "logFollow" in js,
+          "")
     check("所有面板 85% 透明（alpha=.15，星空大量透出）",
           "body.panel-open #sheet{background:rgba(3,6,16,.15)" in css
           and '#050812' not in css,
@@ -3108,10 +3115,16 @@ def main() -> int:
             _pd = {}
     _pt = ((_pd.get("api") or {}).get("timeout"))
     _ppar = ((_pd.get("actions") or {}).get("parallel_mode"))
-    check("★profile 继承：preset 未写的 api.timeout 从主配置继承 300，"
-          "preset 自己的 parallel_mode 保留",
-          _pt == 300 and _ppar == "B",
-          "timeout=%r parallel=%r" % (_pt, _ppar))
+    # 主配置可能被用户配置覆盖（例如 api.timeout=321），继承判据应跟
+    # 生效主配置一致，不能把 300 写死。
+    try:
+        _base_to = int(prm.effective_flat().get("api.timeout") or 300)
+    except Exception:
+        _base_to = 300
+    check("★profile 继承：preset 未写的 api.timeout 从主配置继承 %d，"
+          "preset 自己的 parallel_mode 保留" % _base_to,
+          _pt == _base_to and _ppar == "B",
+          "timeout=%r(expect %r) parallel=%r" % (_pt, _base_to, _ppar))
 
     # ── ★ 参数**持久化写回**（用户报「参数填了保存不了」的根因）──────────
     #   判据分三层，且**不碰真配置**（把 prm.CFG 指到副本上再跑）：

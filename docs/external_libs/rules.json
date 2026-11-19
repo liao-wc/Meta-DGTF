@@ -14,7 +14,7 @@
       "ai": {
         "dsh": {
           "label": "unsolved",
-          "reason": "答案仅拼接过程读数并显示综合失败，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
+          "reason": "答案仅输出自检框架和失败记录，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
         },
         "qwen": {
           "label": "unsolved",
@@ -24,7 +24,7 @@
         }
       },
       "human_required": true,
-      "ingested_at": "2026-11-19T09:17:50"
+      "ingested_at": "2026-11-19T09:50:38"
     },
     {
       "schema": "dgtf.external_lib.rules.v1",
@@ -3479,5 +3479,5 @@
     "n": 148,
     "source": "rules at generation"
   },
-  "updated_at": "2026-11-19T09:17:50"
+  "updated_at": "2026-11-19T09:50:38"
 }

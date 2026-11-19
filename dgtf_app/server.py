@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.18"
+APP_VERSION = "2.15.19"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -7850,7 +7850,8 @@ def _outbox_credentials_state() -> dict:
         token_env = str(c.get("token_env") or "")
         token = str(c.get("token") or "")
         if not token and token_env:
-            token = str(_os.getenv(token_env) or "")
+            # 进程环境优先；没有则读项目 .env（本地私密文件，已被 .gitignore 忽略）
+            token = str(_sa_route_env_value(token_env) or "")
         rec = {"name": str(c.get("name") or typ), "type": typ,
                "configured": bool(token),
                "token_env": token_env or None,
@@ -7966,7 +7967,7 @@ def _outbox_preflight() -> dict:
                 if not token:
                     env_name = str(c.get("token_env") or "")
                     if env_name:
-                        token = str(__import__("os").getenv(env_name) or "")
+                        token = str(_sa_route_env_value(env_name) or "")
                 if not repo:
                     rec["detail"] = "repo_missing"
                 else:
@@ -8319,7 +8320,7 @@ def _outbox_deliver_external(item: dict) -> dict:
                 if not token:
                     env_name = str(c.get("token_env") or "")
                     if env_name:
-                        token = str(__import__("os").getenv(env_name) or "")
+                        token = str(_sa_route_env_value(env_name) or "")
                 payload = item.get("payload") or {}
                 body_text = str(payload.get("final") or "")
                 if not body_text:

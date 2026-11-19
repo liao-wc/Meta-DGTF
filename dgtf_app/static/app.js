@@ -6981,7 +6981,6 @@ function toggleDshMode(on, silent) {
   if (!dshMode) placeholderShowsQuestion = false;
   if (dshMode) agentTaskMode = false;
   updateDshConvBar();
-  updateLogFollowBtn();
   if (dshMode) {
     startDshHistoryPoll();
     loadDshChats();
@@ -7371,18 +7370,15 @@ function openFinalAssistantFolds() {
 }
 function updateDshFollowBtn() {
   const b = document.getElementById("dsh-follow-btn");
-  if (b) {
-    b.textContent = logFollow ? "跟随中" : "已暂停";
-    b.classList.toggle("paused", !logFollow);
-  }
-  updateLogFollowBtn();
-}
-function updateLogFollowBtn() {
-  const b = document.getElementById('log-follow-btn');
   if (!b) return;
-  b.textContent = logFollow ? '自动追踪：开' : '自动追踪：关';
-  b.classList.toggle('paused', !logFollow);
-  b.classList.toggle('hidden', !!dshMode);
+  b.classList.toggle("paused", !logFollow);
+  b.setAttribute("aria-pressed", logFollow ? "true" : "false");
+  b.setAttribute("aria-label", logFollow
+    ? "跟随最新消息：跟随中（点击暂停）"
+    : "跟随最新消息：已暂停（点击恢复）");
+  b.dataset.tip = logFollow
+    ? "跟随最新消息：蓝灯闪烁=跟随中，点击暂停"
+    : "跟随最新消息：已暂停，点击恢复";
 }
 function scrollDshBottom() {
   if (!logFollow) return;
@@ -14434,17 +14430,6 @@ initDgtfAgentConfig();
     _followBtn.addEventListener('click', function () {
       logFollow = !logFollow;
       if (logFollow) scrollDshBottom();
-      updateDshFollowBtn();
-    });
-  }
-  const _logFollowBtn = document.getElementById('log-follow-btn');
-  if (_logFollowBtn) {
-    _logFollowBtn.addEventListener('click', function () {
-      logFollow = !logFollow;
-      if (logFollow) {
-        const el = document.querySelector('#runlog-body');
-        if (el) el.scrollTop = el.scrollHeight;
-      }
       updateDshFollowBtn();
     });
   }

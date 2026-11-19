@@ -7,11 +7,11 @@
       "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
       "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 31s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 31s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度",
       "status": "fail",
-      "reason": "三项验证虽齐全但不完整一致：规则验证因 evidence_n=0 且 require_evidence=true 判 fail，AI 双评均 unsolved（但 qwen 为同源 dsh-deepseek 回退，原产物中两评实为 review_failed 空标签），外部基准 GSM8K 与本题不匹配（not_matched），guardian 亦因 402 余额不足报错，整体不可验收。",
+      "reason": "三项验证结果一致：规则验证为 fail，AI 双评均为 unsolved，外部基准为 not_matched，产物没有解决原问题。",
       "authority": "dsh_agent_guardian",
       "runner": "app-dsh-headless",
-      "agent_session_id": "session-366a4dec-6885-47ac-a214-13f026f133e1",
-      "completed_at": "2026-11-19T09:17:50",
+      "agent_session_id": "session-0dda2e63-c8bd-4004-9dd2-1559f1e54cda",
+      "completed_at": "2026-11-19T09:50:38",
       "validation_status": "fail",
       "validation_authority": "ai_dual_review",
       "rules": "fail",
@@ -19,7 +19,7 @@
       "benchmark": "not_matched",
       "self_eval": {
         "label": "unsolved",
-        "reason": "答案自述模型综合失败，仅是过程读数的拼接，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
+        "reason": "答案只是拼接了过程读数和失败记录，没有实际检查 App/DSH 守护、待办任务和最近错误，也没有给出处理结果。",
         "explicit": true
       },
       "human_signoff_required": true

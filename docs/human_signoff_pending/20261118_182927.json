@@ -560,7 +560,7 @@
     "ai": {
       "dsh": {
         "label": "unsolved",
-        "reason": "答案仅拼接过程读数并显示综合失败，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
+        "reason": "答案仅输出自检框架和失败记录，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
       },
       "qwen": {
         "label": "unsolved",
@@ -583,25 +583,25 @@
       "status": "fail",
       "self_eval": {
         "label": "unsolved",
-        "reason": "答案自述模型综合失败，仅是过程读数的拼接，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
+        "reason": "答案只是拼接了过程读数和失败记录，没有实际检查 App/DSH 守护、待办任务和最近错误，也没有给出处理结果。",
         "explicit": true
       },
-      "reason": "三项验证虽齐全但不完整一致：规则验证因 evidence_n=0 且 require_evidence=true 判 fail，AI 双评均 unsolved（但 qwen 为同源 dsh-deepseek 回退，原产物中两评实为 review_failed 空标签），外部基准 GSM8K 与本题不匹配（not_matched），guardian 亦因 402 余额不足报错，整体不可验收。",
+      "reason": "三项验证结果一致：规则验证为 fail，AI 双评均为 unsolved，外部基准为 not_matched，产物没有解决原问题。",
       "authority": "dsh_agent_guardian",
       "runner": "app-dsh-headless",
-      "agent_session_id": "session-366a4dec-6885-47ac-a214-13f026f133e1",
-      "completed_at": "2026-11-19T09:17:50"
+      "agent_session_id": "session-0dda2e63-c8bd-4004-9dd2-1559f1e54cda",
+      "completed_at": "2026-11-19T09:50:38"
     },
     "external_validation_completed": true,
-    "completed_at": "2026-11-19T09:17:50"
+    "completed_at": "2026-11-19T09:50:38"
   },
   "artifact_trace": {
     "schema": "dgtf.artifact_trace.v1",
     "run_id": "20261118_182927",
-    "md": "20261119_091657_SuperAgent启动自检检查.md",
+    "md": "20261119_095026_SuperAgent启动自检检查.md",
     "md_sha256": "75c69a66fd6d9ae42e29f8a3aefabceb5726c41620d5a1cdebb1c76b478df65e",
-    "packed": "20261119_091657_SuperAgent启动自检检查.packed.json",
-    "packed_sha256": "c49c629e3e8865e1bb1e6859ce6c559da03bb1e9e6012ebbc0c4d7f3d044301b",
+    "packed": "20261119_095026_SuperAgent启动自检检查.packed.json",
+    "packed_sha256": "38c73104304ce1dba51cfaacdaa0816eae84abd69b07b60d3ec29168983b1da0",
     "git_sha": "ed120292",
     "engine_version": "V2.4.1"
   },
@@ -620,7 +620,7 @@
       "ai": {
         "dsh": {
           "label": "unsolved",
-          "reason": "答案仅拼接过程读数并显示综合失败，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
+          "reason": "答案仅输出自检框架和失败记录，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
         },
         "qwen": {
           "label": "unsolved",
@@ -643,17 +643,17 @@
         "status": "fail",
         "self_eval": {
           "label": "unsolved",
-          "reason": "答案自述模型综合失败，仅是过程读数的拼接，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
+          "reason": "答案只是拼接了过程读数和失败记录，没有实际检查 App/DSH 守护、待办任务和最近错误，也没有给出处理结果。",
           "explicit": true
         },
-        "reason": "三项验证虽齐全但不完整一致：规则验证因 evidence_n=0 且 require_evidence=true 判 fail，AI 双评均 unsolved（但 qwen 为同源 dsh-deepseek 回退，原产物中两评实为 review_failed 空标签），外部基准 GSM8K 与本题不匹配（not_matched），guardian 亦因 402 余额不足报错，整体不可验收。",
+        "reason": "三项验证结果一致：规则验证为 fail，AI 双评均为 unsolved，外部基准为 not_matched，产物没有解决原问题。",
         "authority": "dsh_agent_guardian",
         "runner": "app-dsh-headless",
-        "agent_session_id": "session-366a4dec-6885-47ac-a214-13f026f133e1",
-        "completed_at": "2026-11-19T09:17:50"
+        "agent_session_id": "session-0dda2e63-c8bd-4004-9dd2-1559f1e54cda",
+        "completed_at": "2026-11-19T09:50:38"
       },
       "external_validation_completed": true,
-      "completed_at": "2026-11-19T09:17:50"
+      "completed_at": "2026-11-19T09:50:38"
     },
     "ai": {
       "status": "fail",
@@ -661,7 +661,7 @@
       "ai": {
         "dsh": {
           "label": "unsolved",
-          "reason": "答案仅拼接过程读数并显示综合失败，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
+          "reason": "答案仅输出自检框架和失败记录，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
         },
         "qwen": {
           "label": "unsolved",
