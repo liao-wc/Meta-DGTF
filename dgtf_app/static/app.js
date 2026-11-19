@@ -20275,20 +20275,39 @@ async function resumeLongTask() {
   const inp = document.getElementById("sa-long-id");
   const box = document.getElementById("sa-long-dump");
   const id = String((inp && inp.value) || "").trim();
+  const _NL = String.fromCharCode(10);
   if (!id) { if (box) box.textContent = "请填写长任务状态 id"; return; }
-  if (box) box.textContent = "续跑中：" + id + " ...";
+  if (box) box.textContent = "续跑已提交：" + id;
   try {
     const r = await api("/api/super_agent/unified/run", {
       method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({
         task: "长任务续跑 " + id + " 确认执行",
-        mode: "auto", async: false, dispatch: true,
+        mode: "auto", async: true, dispatch: true,
         permission: "danger-full-access"
-      }), timeout_ms: 240000
+      }), timeout_ms: 30000
     });
     const run = (r && r.run) || {};
-    if (box) box.textContent = "续跑 " + id + " · " + String(run.status || "")
-      + "\n\n" + String(run.final || r.error || "");
+    const rid = String(run.id || "");
+    let cur = run;
+    const deadline = Date.now() + 300000;
+    while (rid && Date.now() < deadline) {
+      await new Promise(function (res) { setTimeout(res, 1000); });
+      try {
+        const st = await api("/api/super_agent/unified/status?run_id="
+          + encodeURIComponent(rid), {timeout_ms: 15000});
+        const latest = (st && st.latest) || {};
+        if (String(latest.id || "") === rid) cur = latest;
+      } catch (_) {}
+      const status = String(cur.status || "running");
+      if (box) {
+        box.textContent = "续跑 " + id + " · " + status
+          + (cur.elapsed_s != null ? (" · " + cur.elapsed_s + "s") : "")
+          + _NL + _NL + String(cur.final || "");
+      }
+      if (["done", "error", "timeout", "interrupted", "canceled"]
+          .indexOf(status) >= 0) break;
+    }
     loadLongTasks();
   } catch (e) {
     if (box) box.textContent = "续跑失败：" + String(e).slice(0, 200);

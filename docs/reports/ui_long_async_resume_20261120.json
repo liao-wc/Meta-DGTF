@@ -1,0 +1,8 @@
+{
+ "schema": "dgtf.ui_long_async_resume.v1",
+ "ts": 1795114515.2988741,
+ "list_text": "id=lt-e5c9a2fe · 1/2 · 长任务：{\"steps\": [{\"op\": \"read\", \"path\": \"docs/acceptance_latest.json\", \"expect_contains\": \"\\\"passed\\\": 40\"}, {\"op\": \"read\"",
+ "id": "lt-e5c9a2fe",
+ "resume_text": "续跑 lt-e5c9a2fe · done · 0s\n\n长任务完成：2/2 步完成\n2. read tmp/ui_async_missing.txt ok（2 字）",
+ "ok": true
+}
