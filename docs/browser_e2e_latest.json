@@ -30,17 +30,17 @@
     {
       "step": "sa_feedback_list",
       "ok": true,
-      "detail": "SA\nsa-2ef52af2da\nanswer\nok\nreward=0.804\nhuman=-\n入库 11-19 02:43\n选择反馈\n只回答：1+1等于几，不要解释\nSA\nsa-c3268def5b\nanswer\nok\nreward=0.732\nhuman=-\n入库 11-19 02:38\n选择反馈\n打开 Super Agent 面板\nSA\nsa-c0f3672c6c\nanswer\nok\nrew"
+      "detail": "SA\nsa-71b937eb90\nanswer\nok\n回答质量\nreward=0.5\nhuman=0\n入库 11-19 09:37\n选择反馈\n你好\nbrowser e2e SA feedback\nSA\nsa-db04080e8a\nanswer\nok\nreward=0.8029\nhuman=-\n入库 11-19 09:29\n选择反馈\n你好\nSA\nsa-b0d3425f06\nanswer\nok\nrew"
     },
     {
       "step": "sa_feedback_form",
       "ok": true,
-      "detail": "SA\nsa-2ef52af2da\nanswer · ok · reward=0.804\n问题\n只回答：1+1等于几，不要解释\n过程 20 步\n架构层 0 ✓ 哲学：原则/约束已应用：dgtf-arch-11-v1\n架构层 2 ✓ 交互：请求已归一化\n审计 输入前 pass 6/6\n架构层 3 ✓ 编排：路线：1,all\n架构层 4 ✓ oracle 决策：engine=backend_chain "
+      "detail": "SA\nsa-71b937eb90\nanswer · ok · reward=0.5\n读取问题过程与结果…\n分类\n回答质量\n工具调用\n速度/成本\n界面体验\n问题/Bug\n其他\n评级\n+1 好\n0 中性\n-1 差\n备注 browser e2e SA feedback\n提交 SA 反馈 返回反馈列表"
     },
     {
       "step": "sa_feedback_submit",
       "ok": true,
-      "detail": "刷新全部库\nSuper Agent 配置\nDSH 接管：闭环 + 修复\nSuper Agent守护：开\n知识检索\n查询\n库去重\n实时信息屏\n读取全部库 · 任务 130 · 结果 0 · 知识 0 · 热点 0 · 会话 0 · 提案 0\n更新于 02:55:10\n任务队列\n消费者结果\n技术知识\nSuper Agent 会话\nSuper Agent 产物\n修复提案\n最近运行\nV2 调度\n自洽审计\n"
+      "detail": "刷新全部库\nSuper Agent 配置\nDSH 接管：闭环 + 修复\nSuper Agent守护：开\n知识检索\n查询\n库去重\n实时信息屏\n读取全部库 · 任务 130 · 结果 0 · 知识 0 · 热点 0 · 会话 0 · 提案 0\n更新于 09:57:34\n任务队列\n消费者结果\n技术知识\nSuper Agent 会话\nSuper Agent 产物\n修复提案\n最近运行\nV2 调度\n自洽审计\n"
     },
     {
       "step": "external_detail",
