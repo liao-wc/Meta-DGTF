@@ -6521,6 +6521,12 @@ async function startUnifiedSaHome(question) {
     _render(run, "已提交");
     if (run.kind === "app_action") {
       try { _saControlExecuteAction(run); } catch (_) {}
+    } else if (run.kind === "app_actions") {
+      try {
+        (run.actions || []).forEach(function (a) {
+          _saControlExecuteAction({kind: "app_action", action: a});
+        });
+      } catch (_) {}
     }
     const rid = String(run.id || "");
     let latest = run;

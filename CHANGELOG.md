@@ -1,3 +1,5 @@
+【App 2.15.21（2026-11-19，LLM+TOOLS · SA 控制混合路径）】· 引擎 V2.4.1
+【控制】精确句 deterministic；模糊句 LLM tool calling（open_sheet/refresh/goal/run_command 白名单）；前端支持 app_actions。
 【App 2.15.20（2026-11-19，SA CONTROL FIX · 打开SA面板直接执行）】· 引擎 V2.4.1
 【修复】unified/run 进入 LLM 前确定性 preflight；新增 SA面板/SA控制台/SA总控别名。
 【App 2.15.19（2026-11-19，SELFTEST FIX · profile 继承按生效配置）】· 引擎 V2.4.1

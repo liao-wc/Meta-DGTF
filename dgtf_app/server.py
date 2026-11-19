@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.20"
+APP_VERSION = "2.15.21"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -22502,6 +22502,48 @@ class Handler(BaseHTTPRequestHandler):
                     "action": _act_ur,
                 }
                 return self._json({"ok": True, "run": _run_ur})
+            # 模糊/复合 App 控制：不是固定句式时，让 LLM 通过受限工具选择动作。
+            # 精确短语仍走上面的 deterministic fast path，零成本且不幻觉。
+            try:
+                from dgtf_super_agent.src.dgtf_arch.app_tools import (
+                    looks_like_app_control as _looks_ur,
+                    plan_with_llm as _plan_ur)
+                _task_ur = str(_payload_ur.get("task") or "")
+                _tools_on = _payload_ur.get("app_tools", True) is not False
+                if _tools_on and _looks_ur(_task_ur):
+                    from dgtf_super_agent.src.llm import (
+                        OpenAICompatibleClient as _LLM_ur)
+                    from dgtf_app import llm_credentials as _lc_ur
+                    _llm_ur = _LLM_ur(
+                        base_url=_lc_ur.base_url(), model=_lc_ur.model(),
+                        api_key_env="Super_Agent_API_KEY", timeout=25)
+                    _plan_out = _plan_ur(
+                        _task_ur, _llm_ur,
+                        execute_commands=bool(
+                            _payload_ur.get("execute_commands")))
+                    if _plan_out.get("ok"):
+                        import time as _t_ur2
+                        import uuid as _u_ur2
+                        _acts_ur = _plan_out.get("actions") or []
+                        _rid_ur2 = "sa-" + _u_ur2.uuid4().hex[:10]
+                        _run_ur2 = {
+                            "id": _rid_ur2, "task": _task_ur,
+                            "mode": "app_actions", "kind": "app_actions",
+                            "created": _t_ur2.time(), "status": "done",
+                            "ticket_stage": "done", "owner": "llm_tools",
+                            "final": _plan_out.get("content") or "已执行 App 控制",
+                            "backend": "llm_tools",
+                            "stop_reason": "app_actions", "attempts": [],
+                            "plan": {}, "timeline": [
+                                {"type": "action", "text": a.get("label") or "",
+                                 "ok": True} for a in _acts_ur],
+                            "dispatch_events": [], "arch": {},
+                            "actions": _acts_ur,
+                            "tool_results": _plan_out.get("results") or [],
+                        }
+                        return self._json({"ok": True, "run": _run_ur2})
+            except Exception as _app_tools_exc:  # noqa: BLE001
+                pass
             # 2.11.274：Super Agent 模式统一走新后端调度层（对话与任务同一入口）。
             # 同步返回已完成的 run 结构，前端现有轮询逻辑看到 status=done 即停。
             # dispatch=false 可显式回退到旧 DSH 主链（兼容与排障用）。

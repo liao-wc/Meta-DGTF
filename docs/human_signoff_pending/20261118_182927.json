@@ -560,11 +560,11 @@
     "ai": {
       "dsh": {
         "label": "unsolved",
-        "reason": "答案仅拼接过程读数和失败记录，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
+        "reason": "答案仅拼接失败记录和过程读数，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
       },
       "qwen": {
         "label": "unsolved",
-        "reason": "答案仅拼接过程读数并显示综合失败，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
+        "reason": "答案仅输出自检框架和失败记录，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
         "fallback": "dsh-deepseek",
         "fallback_reason": "review_failed"
       }
@@ -583,25 +583,25 @@
       "status": "fail",
       "self_eval": {
         "label": "unsolved",
-        "reason": "答案仅拼接过程读数和电路熔断失败记录，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
+        "reason": "答案只是把熔断失败记录与空模板拼接，未实际检查 App/DSH 守护、待办任务和最近错误，也没有处理结果。",
         "explicit": true
       },
-      "reason": "三项验证结论一致：规则验证失败，AI 双评均为 unsolved，外部基准未匹配，且答案未完成任务，故判 fail。",
+      "reason": "规则验证结果为 fail，AI 双评均为 unsolved，外部基准未匹配；三项验证结果一致，表明任务未完成。",
       "authority": "dsh_agent_guardian",
       "runner": "app-dsh-headless",
-      "agent_session_id": "session-02b01310-43ca-4015-a52e-1812b1a1f8cb",
-      "completed_at": "2026-11-19T10:29:57"
+      "agent_session_id": "session-1723346b-f6c7-4fac-9778-f4d53a315acc",
+      "completed_at": "2026-11-19T11:01:21"
     },
     "external_validation_completed": true,
-    "completed_at": "2026-11-19T10:29:57"
+    "completed_at": "2026-11-19T11:01:21"
   },
   "artifact_trace": {
     "schema": "dgtf.artifact_trace.v1",
     "run_id": "20261118_182927",
-    "md": "20261119_102945_SuperAgent启动自检检查.md",
+    "md": "20261119_110109_SuperAgent启动自检检查.md",
     "md_sha256": "75c69a66fd6d9ae42e29f8a3aefabceb5726c41620d5a1cdebb1c76b478df65e",
-    "packed": "20261119_102945_SuperAgent启动自检检查.packed.json",
-    "packed_sha256": "9c57440d1bac4f03bee4828350896b43447dc345d4cc9d175763287f633a32c2",
+    "packed": "20261119_110109_SuperAgent启动自检检查.packed.json",
+    "packed_sha256": "ffa9072bbb6417b1b81651d393a6f37a1217926060b0d98ee5bf8b4ca7ad7e16",
     "git_sha": "ed120292",
     "engine_version": "V2.4.1"
   },
@@ -620,11 +620,11 @@
       "ai": {
         "dsh": {
           "label": "unsolved",
-          "reason": "答案仅拼接过程读数和失败记录，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
+          "reason": "答案仅拼接失败记录和过程读数，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
         },
         "qwen": {
           "label": "unsolved",
-          "reason": "答案仅拼接过程读数并显示综合失败，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
+          "reason": "答案仅输出自检框架和失败记录，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
           "fallback": "dsh-deepseek",
           "fallback_reason": "review_failed"
         }
@@ -643,17 +643,17 @@
         "status": "fail",
         "self_eval": {
           "label": "unsolved",
-          "reason": "答案仅拼接过程读数和电路熔断失败记录，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
+          "reason": "答案只是把熔断失败记录与空模板拼接，未实际检查 App/DSH 守护、待办任务和最近错误，也没有处理结果。",
           "explicit": true
         },
-        "reason": "三项验证结论一致：规则验证失败，AI 双评均为 unsolved，外部基准未匹配，且答案未完成任务，故判 fail。",
+        "reason": "规则验证结果为 fail，AI 双评均为 unsolved，外部基准未匹配；三项验证结果一致，表明任务未完成。",
         "authority": "dsh_agent_guardian",
         "runner": "app-dsh-headless",
-        "agent_session_id": "session-02b01310-43ca-4015-a52e-1812b1a1f8cb",
-        "completed_at": "2026-11-19T10:29:57"
+        "agent_session_id": "session-1723346b-f6c7-4fac-9778-f4d53a315acc",
+        "completed_at": "2026-11-19T11:01:21"
       },
       "external_validation_completed": true,
-      "completed_at": "2026-11-19T10:29:57"
+      "completed_at": "2026-11-19T11:01:21"
     },
     "ai": {
       "status": "fail",
@@ -661,11 +661,11 @@
       "ai": {
         "dsh": {
           "label": "unsolved",
-          "reason": "答案仅拼接过程读数和失败记录，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
+          "reason": "答案仅拼接失败记录和过程读数，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
         },
         "qwen": {
           "label": "unsolved",
-          "reason": "答案仅拼接过程读数并显示综合失败，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
+          "reason": "答案仅输出自检框架和失败记录，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
           "fallback": "dsh-deepseek",
           "fallback_reason": "review_failed"
         }
