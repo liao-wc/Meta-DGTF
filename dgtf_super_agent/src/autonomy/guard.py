@@ -337,8 +337,13 @@ def _automation_scan() -> dict:
             bge += 1
         if "--headless" in cmd and (name.startswith("msedge")
                                     or name.startswith("chrome")):
+            _ppid = x.get("ParentProcessId")
+            _pi = _process_info(_ppid) if _ppid else {}
             headless.append({"pid": x.get("ProcessId"),
-                             "parent": x.get("ParentProcessId"),
+                             "parent": _ppid,
+                             "parent_name": str(_pi.get("Name") or "")[:80],
+                             "parent_cmd": str(_pi.get("CommandLine")
+                                               or "")[:240],
                              "name": x.get("Name"),
                              "cmd": cmd[:240]})
     return {"headless": headless[:5], "bge_procs": bge}
@@ -685,8 +690,10 @@ def supervise(root=".", sensors: dict = None, launcher=None,
             st["alerts_total"] = int(st.get("alerts_total") or 0) + 1
             st["last_alert_ts"] = now
             _alert(r, {"kind": "headless_automation", "severity": "med",
-                       "detail": "count=%d pids=%s" % (
-                           len(_hl), [x.get("pid") for x in _hl])})
+                       "detail": "count=%d pids=%s parents=%s" % (
+                           len(_hl), [x.get("pid") for x in _hl],
+                           [x.get("parent_name") or x.get("parent")
+                            for x in _hl])})
         if _bge_n > 2 and now - float(
                 st.get("last_bge_dup_alert") or 0) >= 1800:
             st["last_bge_dup_alert"] = now

@@ -38,6 +38,9 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **自动化证据进全域健康**：restarts 组件带 headless_count/bge_procs/
   automation_scan_age_s；扫描 15min 内命中无头浏览器报 `headless_automation`(low)，
   BGE 进程>2 报 `bge_duplicate`(low)，项目健康/总守护异常同步可见。
+- **无头浏览器父进程归因**：扫描到 headless 时补父进程名/命令行（只多查 1 次），
+  告警里能直接看到是哪个 shell/DSH 会话拉起的；系统检查“App 总守护”详情带
+  automation=headlessN/bgeN。
 - **自动化归因扫描**：flapping 时每 5min 只读扫描无头浏览器进程与 BGE 实例数，
   发现即告警 `headless_automation` / `bge_duplicate`（30min 冷却），
   state 暴露 headless_count/bge_procs/automation_scan_ts。
