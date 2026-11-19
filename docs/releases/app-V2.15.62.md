@@ -32,3 +32,9 @@
 - 120 × test_sa_core 串行，真实执行 1695.8s（28.3 分钟）。
 - 结果：done 120/120，无失败、无取消、无超时、无状态丢失。
 - 证据：docs/reports/long_task_soak_30m_120_20261120.json
+
+## 并发长任务压力（补充）
+- 3 个长任务并行，每个 20 × test_sa_core；401.4s 全部 done 20/20。
+- 同时 2 个源码交付并发执行，均 ok。
+- 期间 long/tasks API 68 次采样：mean 0.023s，max 0.103s。
+- 证据：docs/reports/long_task_concurrency_20261120.json

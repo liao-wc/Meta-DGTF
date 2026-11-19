@@ -1,0 +1,1304 @@
+{
+ "schema": "dgtf.long_task_concurrency.v1",
+ "elapsed_s": 401.4,
+ "tasks": [
+  {
+   "run": "sa-16a34602fd",
+   "sid": "lt-2809037d",
+   "pg": {
+    "status": "done",
+    "step": 20,
+    "total": 20,
+    "op": "done",
+    "lines": [
+     "1. test dgtf_super_agent.tests.test_sa_core ok",
+     "2. test dgtf_super_agent.tests.test_sa_core ok",
+     "3. test dgtf_super_agent.tests.test_sa_core ok",
+     "4. test dgtf_super_agent.tests.test_sa_core ok",
+     "5. test dgtf_super_agent.tests.test_sa_core ok",
+     "6. test dgtf_super_agent.tests.test_sa_core ok",
+     "7. test dgtf_super_agent.tests.test_sa_core ok",
+     "8. test dgtf_super_agent.tests.test_sa_core ok",
+     "9. test dgtf_super_agent.tests.test_sa_core ok",
+     "10. test dgtf_super_agent.tests.test_sa_core ok",
+     "11. test dgtf_super_agent.tests.test_sa_core ok",
+     "12. test dgtf_super_agent.tests.test_sa_core ok",
+     "13. test dgtf_super_agent.tests.test_sa_core ok",
+     "14. test dgtf_super_agent.tests.test_sa_core ok",
+     "15. test dgtf_super_agent.tests.test_sa_core ok",
+     "16. test dgtf_super_agent.tests.test_sa_core ok",
+     "17. test dgtf_super_agent.tests.test_sa_core ok",
+     "18. test dgtf_super_agent.tests.test_sa_core ok",
+     "19. test dgtf_super_agent.tests.test_sa_core ok",
+     "20. test dgtf_super_agent.tests.test_sa_core ok"
+    ],
+    "resume_id": "lt-2809037d",
+    "id": "lt-2809037d",
+    "updated": 1795123530.4316516
+   }
+  },
+  {
+   "run": "sa-e6a6d56f5d",
+   "sid": "lt-8df644b9",
+   "pg": {
+    "status": "done",
+    "step": 20,
+    "total": 20,
+    "op": "done",
+    "lines": [
+     "1. test dgtf_super_agent.tests.test_sa_core ok",
+     "2. test dgtf_super_agent.tests.test_sa_core ok",
+     "3. test dgtf_super_agent.tests.test_sa_core ok",
+     "4. test dgtf_super_agent.tests.test_sa_core ok",
+     "5. test dgtf_super_agent.tests.test_sa_core ok",
+     "6. test dgtf_super_agent.tests.test_sa_core ok",
+     "7. test dgtf_super_agent.tests.test_sa_core ok",
+     "8. test dgtf_super_agent.tests.test_sa_core ok",
+     "9. test dgtf_super_agent.tests.test_sa_core ok",
+     "10. test dgtf_super_agent.tests.test_sa_core ok",
+     "11. test dgtf_super_agent.tests.test_sa_core ok",
+     "12. test dgtf_super_agent.tests.test_sa_core ok",
+     "13. test dgtf_super_agent.tests.test_sa_core ok",
+     "14. test dgtf_super_agent.tests.test_sa_core ok",
+     "15. test dgtf_super_agent.tests.test_sa_core ok",
+     "16. test dgtf_super_agent.tests.test_sa_core ok",
+     "17. test dgtf_super_agent.tests.test_sa_core ok",
+     "18. test dgtf_super_agent.tests.test_sa_core ok",
+     "19. test dgtf_super_agent.tests.test_sa_core ok",
+     "20. test dgtf_super_agent.tests.test_sa_core ok"
+    ],
+    "resume_id": "lt-8df644b9",
+    "id": "lt-8df644b9",
+    "updated": 1795123530.4308736
+   }
+  },
+  {
+   "run": "sa-6c028f77d1",
+   "sid": "lt-dc4fe88b",
+   "pg": {
+    "status": "done",
+    "step": 20,
+    "total": 20,
+    "op": "done",
+    "lines": [
+     "1. test dgtf_super_agent.tests.test_sa_core ok",
+     "2. test dgtf_super_agent.tests.test_sa_core ok",
+     "3. test dgtf_super_agent.tests.test_sa_core ok",
+     "4. test dgtf_super_agent.tests.test_sa_core ok",
+     "5. test dgtf_super_agent.tests.test_sa_core ok",
+     "6. test dgtf_super_agent.tests.test_sa_core ok",
+     "7. test dgtf_super_agent.tests.test_sa_core ok",
+     "8. test dgtf_super_agent.tests.test_sa_core ok",
+     "9. test dgtf_super_agent.tests.test_sa_core ok",
+     "10. test dgtf_super_agent.tests.test_sa_core ok",
+     "11. test dgtf_super_agent.tests.test_sa_core ok",
+     "12. test dgtf_super_agent.tests.test_sa_core ok",
+     "13. test dgtf_super_agent.tests.test_sa_core ok",
+     "14. test dgtf_super_agent.tests.test_sa_core ok",
+     "15. test dgtf_super_agent.tests.test_sa_core ok",
+     "16. test dgtf_super_agent.tests.test_sa_core ok",
+     "17. test dgtf_super_agent.tests.test_sa_core ok",
+     "18. test dgtf_super_agent.tests.test_sa_core ok",
+     "19. test dgtf_super_agent.tests.test_sa_core ok",
+     "20. test dgtf_super_agent.tests.test_sa_core ok"
+    ],
+    "resume_id": "lt-dc4fe88b",
+    "id": "lt-dc4fe88b",
+    "updated": 1795123528.0927615
+   }
+  }
+ ],
+ "deliveries": [
+  {
+   "k": 1,
+   "ok": true,
+   "error": null
+  },
+  {
+   "k": 0,
+   "ok": true,
+   "error": null
+  }
+ ],
+ "history": [
+  {
+   "t": 53.5,
+   "statuses": [
+    [
+     "running",
+     2
+    ],
+    [
+     "running",
+     2
+    ],
+    [
+     "running",
+     2
+    ]
+   ]
+  },
+  {
+   "t": 58.6,
+   "statuses": [
+    [
+     "running",
+     3
+    ],
+    [
+     "running",
+     3
+    ],
+    [
+     "running",
+     3
+    ]
+   ]
+  },
+  {
+   "t": 63.7,
+   "statuses": [
+    [
+     "running",
+     3
+    ],
+    [
+     "running",
+     3
+    ],
+    [
+     "running",
+     3
+    ]
+   ]
+  },
+  {
+   "t": 68.8,
+   "statuses": [
+    [
+     "running",
+     3
+    ],
+    [
+     "running",
+     3
+    ],
+    [
+     "running",
+     3
+    ]
+   ]
+  },
+  {
+   "t": 73.9,
+   "statuses": [
+    [
+     "running",
+     3
+    ],
+    [
+     "running",
+     3
+    ],
+    [
+     "running",
+     3
+    ]
+   ]
+  },
+  {
+   "t": 79.0,
+   "statuses": [
+    [
+     "running",
+     4
+    ],
+    [
+     "running",
+     4
+    ],
+    [
+     "running",
+     4
+    ]
+   ]
+  },
+  {
+   "t": 84.0,
+   "statuses": [
+    [
+     "running",
+     4
+    ],
+    [
+     "running",
+     4
+    ],
+    [
+     "running",
+     4
+    ]
+   ]
+  },
+  {
+   "t": 89.1,
+   "statuses": [
+    [
+     "running",
+     4
+    ],
+    [
+     "running",
+     4
+    ],
+    [
+     "running",
+     4
+    ]
+   ]
+  },
+  {
+   "t": 94.2,
+   "statuses": [
+    [
+     "running",
+     4
+    ],
+    [
+     "running",
+     4
+    ],
+    [
+     "running",
+     4
+    ]
+   ]
+  },
+  {
+   "t": 99.2,
+   "statuses": [
+    [
+     "running",
+     5
+    ],
+    [
+     "running",
+     5
+    ],
+    [
+     "running",
+     5
+    ]
+   ]
+  },
+  {
+   "t": 104.3,
+   "statuses": [
+    [
+     "running",
+     5
+    ],
+    [
+     "running",
+     5
+    ],
+    [
+     "running",
+     5
+    ]
+   ]
+  },
+  {
+   "t": 109.5,
+   "statuses": [
+    [
+     "running",
+     5
+    ],
+    [
+     "running",
+     5
+    ],
+    [
+     "running",
+     5
+    ]
+   ]
+  },
+  {
+   "t": 114.6,
+   "statuses": [
+    [
+     "running",
+     6
+    ],
+    [
+     "running",
+     6
+    ],
+    [
+     "running",
+     6
+    ]
+   ]
+  },
+  {
+   "t": 119.7,
+   "statuses": [
+    [
+     "running",
+     6
+    ],
+    [
+     "running",
+     6
+    ],
+    [
+     "running",
+     6
+    ]
+   ]
+  },
+  {
+   "t": 124.8,
+   "statuses": [
+    [
+     "running",
+     6
+    ],
+    [
+     "running",
+     6
+    ],
+    [
+     "running",
+     6
+    ]
+   ]
+  },
+  {
+   "t": 129.9,
+   "statuses": [
+    [
+     "running",
+     6
+    ],
+    [
+     "running",
+     6
+    ],
+    [
+     "running",
+     6
+    ]
+   ]
+  },
+  {
+   "t": 135.0,
+   "statuses": [
+    [
+     "running",
+     7
+    ],
+    [
+     "running",
+     7
+    ],
+    [
+     "running",
+     7
+    ]
+   ]
+  },
+  {
+   "t": 140.5,
+   "statuses": [
+    [
+     "running",
+     7
+    ],
+    [
+     "running",
+     7
+    ],
+    [
+     "running",
+     7
+    ]
+   ]
+  },
+  {
+   "t": 145.6,
+   "statuses": [
+    [
+     "running",
+     7
+    ],
+    [
+     "running",
+     7
+    ],
+    [
+     "running",
+     7
+    ]
+   ]
+  },
+  {
+   "t": 150.7,
+   "statuses": [
+    [
+     "running",
+     7
+    ],
+    [
+     "running",
+     7
+    ],
+    [
+     "running",
+     7
+    ]
+   ]
+  },
+  {
+   "t": 156.3,
+   "statuses": [
+    [
+     "running",
+     8
+    ],
+    [
+     "running",
+     8
+    ],
+    [
+     "running",
+     8
+    ]
+   ]
+  },
+  {
+   "t": 161.3,
+   "statuses": [
+    [
+     "running",
+     8
+    ],
+    [
+     "running",
+     8
+    ],
+    [
+     "running",
+     8
+    ]
+   ]
+  },
+  {
+   "t": 166.4,
+   "statuses": [
+    [
+     "running",
+     8
+    ],
+    [
+     "running",
+     8
+    ],
+    [
+     "running",
+     8
+    ]
+   ]
+  },
+  {
+   "t": 171.5,
+   "statuses": [
+    [
+     "running",
+     9
+    ],
+    [
+     "running",
+     9
+    ],
+    [
+     "running",
+     9
+    ]
+   ]
+  },
+  {
+   "t": 176.6,
+   "statuses": [
+    [
+     "running",
+     9
+    ],
+    [
+     "running",
+     9
+    ],
+    [
+     "running",
+     9
+    ]
+   ]
+  },
+  {
+   "t": 181.7,
+   "statuses": [
+    [
+     "running",
+     9
+    ],
+    [
+     "running",
+     9
+    ],
+    [
+     "running",
+     9
+    ]
+   ]
+  },
+  {
+   "t": 186.7,
+   "statuses": [
+    [
+     "running",
+     9
+    ],
+    [
+     "running",
+     9
+    ],
+    [
+     "running",
+     9
+    ]
+   ]
+  },
+  {
+   "t": 191.8,
+   "statuses": [
+    [
+     "running",
+     10
+    ],
+    [
+     "running",
+     10
+    ],
+    [
+     "running",
+     10
+    ]
+   ]
+  },
+  {
+   "t": 196.9,
+   "statuses": [
+    [
+     "running",
+     10
+    ],
+    [
+     "running",
+     10
+    ],
+    [
+     "running",
+     10
+    ]
+   ]
+  },
+  {
+   "t": 202.2,
+   "statuses": [
+    [
+     "running",
+     10
+    ],
+    [
+     "running",
+     10
+    ],
+    [
+     "running",
+     10
+    ]
+   ]
+  },
+  {
+   "t": 207.3,
+   "statuses": [
+    [
+     "running",
+     10
+    ],
+    [
+     "running",
+     11
+    ],
+    [
+     "running",
+     11
+    ]
+   ]
+  },
+  {
+   "t": 212.4,
+   "statuses": [
+    [
+     "running",
+     11
+    ],
+    [
+     "running",
+     11
+    ],
+    [
+     "running",
+     11
+    ]
+   ]
+  },
+  {
+   "t": 217.5,
+   "statuses": [
+    [
+     "running",
+     11
+    ],
+    [
+     "running",
+     11
+    ],
+    [
+     "running",
+     11
+    ]
+   ]
+  },
+  {
+   "t": 222.6,
+   "statuses": [
+    [
+     "running",
+     11
+    ],
+    [
+     "running",
+     11
+    ],
+    [
+     "running",
+     11
+    ]
+   ]
+  },
+  {
+   "t": 227.7,
+   "statuses": [
+    [
+     "running",
+     12
+    ],
+    [
+     "running",
+     12
+    ],
+    [
+     "running",
+     12
+    ]
+   ]
+  },
+  {
+   "t": 232.8,
+   "statuses": [
+    [
+     "running",
+     12
+    ],
+    [
+     "running",
+     12
+    ],
+    [
+     "running",
+     12
+    ]
+   ]
+  },
+  {
+   "t": 237.9,
+   "statuses": [
+    [
+     "running",
+     12
+    ],
+    [
+     "running",
+     12
+    ],
+    [
+     "running",
+     12
+    ]
+   ]
+  },
+  {
+   "t": 243.0,
+   "statuses": [
+    [
+     "running",
+     12
+    ],
+    [
+     "running",
+     12
+    ],
+    [
+     "running",
+     12
+    ]
+   ]
+  },
+  {
+   "t": 248.0,
+   "statuses": [
+    [
+     "running",
+     13
+    ],
+    [
+     "running",
+     13
+    ],
+    [
+     "running",
+     13
+    ]
+   ]
+  },
+  {
+   "t": 253.1,
+   "statuses": [
+    [
+     "running",
+     13
+    ],
+    [
+     "running",
+     13
+    ],
+    [
+     "running",
+     13
+    ]
+   ]
+  },
+  {
+   "t": 258.2,
+   "statuses": [
+    [
+     "running",
+     13
+    ],
+    [
+     "running",
+     13
+    ],
+    [
+     "running",
+     13
+    ]
+   ]
+  },
+  {
+   "t": 263.2,
+   "statuses": [
+    [
+     "running",
+     13
+    ],
+    [
+     "running",
+     13
+    ],
+    [
+     "running",
+     14
+    ]
+   ]
+  },
+  {
+   "t": 268.3,
+   "statuses": [
+    [
+     "running",
+     14
+    ],
+    [
+     "running",
+     14
+    ],
+    [
+     "running",
+     14
+    ]
+   ]
+  },
+  {
+   "t": 273.4,
+   "statuses": [
+    [
+     "running",
+     14
+    ],
+    [
+     "running",
+     14
+    ],
+    [
+     "running",
+     14
+    ]
+   ]
+  },
+  {
+   "t": 278.5,
+   "statuses": [
+    [
+     "running",
+     14
+    ],
+    [
+     "running",
+     14
+    ],
+    [
+     "running",
+     14
+    ]
+   ]
+  },
+  {
+   "t": 283.6,
+   "statuses": [
+    [
+     "running",
+     15
+    ],
+    [
+     "running",
+     15
+    ],
+    [
+     "running",
+     15
+    ]
+   ]
+  },
+  {
+   "t": 288.6,
+   "statuses": [
+    [
+     "running",
+     15
+    ],
+    [
+     "running",
+     15
+    ],
+    [
+     "running",
+     15
+    ]
+   ]
+  },
+  {
+   "t": 293.7,
+   "statuses": [
+    [
+     "running",
+     15
+    ],
+    [
+     "running",
+     15
+    ],
+    [
+     "running",
+     15
+    ]
+   ]
+  },
+  {
+   "t": 298.8,
+   "statuses": [
+    [
+     "running",
+     15
+    ],
+    [
+     "running",
+     15
+    ],
+    [
+     "running",
+     15
+    ]
+   ]
+  },
+  {
+   "t": 303.8,
+   "statuses": [
+    [
+     "running",
+     16
+    ],
+    [
+     "running",
+     16
+    ],
+    [
+     "running",
+     16
+    ]
+   ]
+  },
+  {
+   "t": 309.0,
+   "statuses": [
+    [
+     "running",
+     16
+    ],
+    [
+     "running",
+     16
+    ],
+    [
+     "running",
+     16
+    ]
+   ]
+  },
+  {
+   "t": 314.1,
+   "statuses": [
+    [
+     "running",
+     16
+    ],
+    [
+     "running",
+     16
+    ],
+    [
+     "running",
+     16
+    ]
+   ]
+  },
+  {
+   "t": 319.1,
+   "statuses": [
+    [
+     "running",
+     17
+    ],
+    [
+     "running",
+     17
+    ],
+    [
+     "running",
+     17
+    ]
+   ]
+  },
+  {
+   "t": 324.2,
+   "statuses": [
+    [
+     "running",
+     17
+    ],
+    [
+     "running",
+     17
+    ],
+    [
+     "running",
+     17
+    ]
+   ]
+  },
+  {
+   "t": 329.2,
+   "statuses": [
+    [
+     "running",
+     17
+    ],
+    [
+     "running",
+     17
+    ],
+    [
+     "running",
+     17
+    ]
+   ]
+  },
+  {
+   "t": 334.3,
+   "statuses": [
+    [
+     "running",
+     17
+    ],
+    [
+     "running",
+     17
+    ],
+    [
+     "running",
+     17
+    ]
+   ]
+  },
+  {
+   "t": 339.4,
+   "statuses": [
+    [
+     "running",
+     18
+    ],
+    [
+     "running",
+     18
+    ],
+    [
+     "running",
+     18
+    ]
+   ]
+  },
+  {
+   "t": 344.4,
+   "statuses": [
+    [
+     "running",
+     18
+    ],
+    [
+     "running",
+     18
+    ],
+    [
+     "running",
+     18
+    ]
+   ]
+  },
+  {
+   "t": 349.5,
+   "statuses": [
+    [
+     "running",
+     18
+    ],
+    [
+     "running",
+     18
+    ],
+    [
+     "running",
+     18
+    ]
+   ]
+  },
+  {
+   "t": 354.6,
+   "statuses": [
+    [
+     "running",
+     18
+    ],
+    [
+     "running",
+     18
+    ],
+    [
+     "running",
+     19
+    ]
+   ]
+  },
+  {
+   "t": 359.6,
+   "statuses": [
+    [
+     "running",
+     19
+    ],
+    [
+     "running",
+     19
+    ],
+    [
+     "running",
+     19
+    ]
+   ]
+  },
+  {
+   "t": 364.7,
+   "statuses": [
+    [
+     "running",
+     19
+    ],
+    [
+     "running",
+     19
+    ],
+    [
+     "running",
+     19
+    ]
+   ]
+  },
+  {
+   "t": 369.8,
+   "statuses": [
+    [
+     "running",
+     19
+    ],
+    [
+     "running",
+     19
+    ],
+    [
+     "running",
+     19
+    ]
+   ]
+  },
+  {
+   "t": 374.8,
+   "statuses": [
+    [
+     "running",
+     19
+    ],
+    [
+     "running",
+     19
+    ],
+    [
+     "running",
+     19
+    ]
+   ]
+  },
+  {
+   "t": 379.9,
+   "statuses": [
+    [
+     "running",
+     20
+    ],
+    [
+     "running",
+     20
+    ],
+    [
+     "running",
+     20
+    ]
+   ]
+  },
+  {
+   "t": 385.0,
+   "statuses": [
+    [
+     "running",
+     20
+    ],
+    [
+     "running",
+     20
+    ],
+    [
+     "running",
+     20
+    ]
+   ]
+  },
+  {
+   "t": 390.3,
+   "statuses": [
+    [
+     "running",
+     20
+    ],
+    [
+     "running",
+     20
+    ],
+    [
+     "running",
+     20
+    ]
+   ]
+  },
+  {
+   "t": 395.4,
+   "statuses": [
+    [
+     "running",
+     20
+    ],
+    [
+     "running",
+     20
+    ],
+    [
+     "running",
+     20
+    ]
+   ]
+  },
+  {
+   "t": 401.4,
+   "statuses": [
+    [
+     "done",
+     20
+    ],
+    [
+     "done",
+     20
+    ],
+    [
+     "done",
+     20
+    ]
+   ]
+  }
+ ],
+ "health_latency": {
+  "n": 68,
+  "max": 0.103,
+  "mean": 0.023
+ },
+ "ok": true
+}
