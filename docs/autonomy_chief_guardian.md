@@ -131,3 +131,13 @@ python scripts/app_system_check.py --repair    # 巡检：缺失时自动拉起�
 - 手工：杀总守护进程 → `app_service_supervisor.py --once` 自动拉起（实测 pid 13428）；
 - `app_system_check.py`：新增“App 总守护（SA 自主层）”检查 + `--repair` 自动拉起；
 - 当前实测：`online=true / role=app_chief_guardian / app_ok=true / degraded=false`。
+
+## 9. 外部重启归因（2026-11-19）
+
+- 15:07:01 捕获一次外部 App 重启：新 App pid 27340 的父进程是 DeepSeek Harness
+  子进程 runner 调起的 PowerShell，命令显式 `Get-NetTCPConnection -LocalPort 8765` →
+  `Stop-Process` → `Start-Process pythonw dgtf_app\server.py --port 8765`；
+  属其它 DSH 会话/验收脚本的重启动作，不是总守护。
+- 总守护只记 `app_pid_changed` 并让位，不与外部重启争抢；归因数据见
+  `dgtf_memory/app_start_watch.jsonl`，诊断入口 `scripts/app_start_probe.py`
+  （轮询 8765 监听 pid，变化时抓父进程命令行，默认运行 20 分钟）。
