@@ -38,6 +38,9 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **自动化证据进全域健康**：restarts 组件带 headless_count/bge_procs/
   automation_scan_age_s；扫描 15min 内命中无头浏览器报 `headless_automation`(low)，
   BGE 进程>2 报 `bge_duplicate`(low)，项目健康/总守护异常同步可见。
+- **外部自动化升级为改进动作**：headless_automation 告警时写 `improvement_actions.jsonl`
+  的 open 动作（signature=guardian:headless_automation，带 pids/parents，同 signature
+  仅一条），供 SA/人看到并停止外部会话或授权限流；总守护不自行终止其它会话进程。
 - **无头浏览器父进程归因**：扫描到 headless 时补父进程名/命令行（只多查 1 次），
   告警里能直接看到是哪个 shell/DSH 会话拉起的；系统检查“App 总守护”详情带
   automation=headlessN/bgeN。

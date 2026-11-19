@@ -259,6 +259,9 @@ class TestChiefGuardian(unittest.TestCase):
                     "alerts.jsonl").read_text(encoding="utf-8")
             self.assertIn("headless_automation", text)
             self.assertIn("bge_duplicate", text)
+            acts = (root / "dgtf_memory" /
+                    "improvement_actions.jsonl").read_text(encoding="utf-8")
+            self.assertIn("guardian:headless_automation", acts)
 
     def test_chief_restart_pid_change_is_not_external(self):
         with tempfile.TemporaryDirectory() as td:

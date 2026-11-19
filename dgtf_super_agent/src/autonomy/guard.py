@@ -214,6 +214,36 @@ def _alert(root: Path, rec: dict) -> None:
         pass
 
 
+def _ensure_open_action(root: Path, signature: str, action: str) -> dict:
+    """把总守护无法自解的外部阻塞写成 SA 改进动作（同 signature 仅一条 open）。"""
+    p = Path(root) / "dgtf_memory" / "improvement_actions.jsonl"
+    try:
+        if p.is_file():
+            for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+                try:
+                    row = json.loads(line)
+                except Exception:  # noqa: BLE001
+                    continue
+                if (str(row.get("signature")) == str(signature)
+                        and str(row.get("status")) == "open"):
+                    return {"ok": True, "existing": True,
+                            "id": row.get("id")}
+    except Exception:  # noqa: BLE001
+        pass
+    rec = {"id": "guardian-%d" % int(time.time() * 1000),
+           "proposal_id": "", "signature": str(signature),
+           "action": str(action)[:1000], "status": "open",
+           "at": time.time(), "source": "guardian"}
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with p.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        return {"ok": True, "existing": False, "id": rec["id"]}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (
+            type(exc).__name__, str(exc)[:200])}
+
+
 def _process_info(pid) -> dict:
     """Windows 取进程 ParentProcessId/Name/CommandLine；只在外部重启时调用。"""
     try:
@@ -694,6 +724,14 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                            len(_hl), [x.get("pid") for x in _hl],
                            [x.get("parent_name") or x.get("parent")
                             for x in _hl])})
+            _pars = [x.get("parent_cmd") or x.get("parent_name")
+                     for x in _hl][:2]
+            _ensure_open_action(
+                r, "guardian:headless_automation",
+                "外部无头浏览器正在高频重启 App（pids=%s, parents=%s），"
+                "总守护无法终止其它会话进程；需人工停止/限制该自动化会话，"
+                "或授权在 /api/app/restart 加 1h 限流。" % (
+                    [x.get("pid") for x in _hl], _pars))
         if _bge_n > 2 and now - float(
                 st.get("last_bge_dup_alert") or 0) >= 1800:
             st["last_bge_dup_alert"] = now
