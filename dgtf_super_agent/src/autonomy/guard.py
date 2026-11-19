@@ -1179,9 +1179,13 @@ def supervise(root=".", sensors: dict = None, launcher=None,
             _vi = {}
         _latest = str(_vi.get("latest") or "")
         _cur = str(_vi.get("current") or "")
+        _backend = bool(_vi.get("backend_changed"))
         _pend = dict(st.get("version_enter_pending") or {})
         if _vi.get("ok") and _pend:
-            if _cur and str(_pend.get("to")) == _cur:
+            _pend_kind = str(_pend.get("kind") or "version")
+            _backend_loaded = (not _backend) or _pend_kind != "backend"
+            if (_cur and str(_pend.get("to")) == _cur
+                    and _backend_loaded):
                 st["version_enters"] = int(
                     st.get("version_enters") or 0) + 1
                 st["last_version_entered_at"] = now
@@ -1201,8 +1205,10 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 _event(r, {"ts": now, "role": ROLE,
                            "event": "auto_enter_version_timeout",
                            "to": _pend.get("to"), "current": _cur})
-        if (_vi.get("ok") and _vi.get("available")
-                and _latest and _latest != _cur
+        _need_enter = bool(
+            _latest and (_latest != _cur
+                         or (_backend and _latest == _cur)))
+        if (_vi.get("ok") and _vi.get("available") and _need_enter
                 and not st.get("version_enter_pending")):
             st["version_latest_seen"] = _latest
             if _hot:
@@ -1246,7 +1252,9 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                                "active": (_vr.get("data") or {}).get("active")})
                 elif _vr.get("ok"):
                     st["version_enter_pending"] = {
-                        "from": _cur, "to": _latest, "at": now}
+                        "from": _cur, "to": _latest, "at": now,
+                        "kind": ("backend" if _latest == _cur
+                                 else "version")}
     arch = dict(s.get("architecture") or {})
     arch_bad = [a for a in (arch.get("anomalies") or [])
                 if str(a.get("kind") or "").startswith("arch_")]

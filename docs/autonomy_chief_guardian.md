@@ -84,6 +84,9 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **风暴期版本进入延后**：app_flapping/1h pid 变化≥8 时，新版本检测只记
   version_deferred_to（事件 auto_enter_version_deferred），不额外加重启；
   外部 Stop/Start 也会载入新版本，等风暴清后再由总守护进入。
+- **同版本后端变更也自动进入**：/api/app/version 的 backend_changed=true
+  （版本号不变）时同样安全重启加载新后端；pending kind=backend，确认条件为
+  backend_changed 变 false，避免“同版本”误判已进入。
 - **busy 短退避**：进入新版本时若 App 有任务在跑（409/busy），只退避 30s 重试
   （version_busy_retries 计数，事件 auto_enter_version_busy），不把进入推迟 5min。
 - **版本进入确认**：POST 成功只置 version_enter_pending；下一轮 current==to
