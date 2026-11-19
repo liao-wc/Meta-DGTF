@@ -1,0 +1,245 @@
+{
+ "schema": "dgtf.mixed_concurrency_actual.v1",
+ "started": 1795125565.1797514,
+ "ended": 1795126011.5582798,
+ "elapsed_s": 446.4,
+ "short_tasks": [
+  {
+   "id": "lt-70033308",
+   "status": "done",
+   "step": 6
+  },
+  {
+   "id": "lt-7149af16",
+   "status": "done",
+   "step": 6
+  },
+  {
+   "id": "lt-75075bf0",
+   "status": "done",
+   "step": 6
+  },
+  {
+   "id": "lt-7f6f4b7d",
+   "status": "done",
+   "step": 6
+  },
+  {
+   "id": "lt-bacf58ba",
+   "status": "done",
+   "step": 6
+  },
+  {
+   "id": "lt-dd6b6751",
+   "status": "done",
+   "step": 6
+  },
+  {
+   "id": "lt-dfcdfcd0",
+   "status": "done",
+   "step": 6
+  },
+  {
+   "id": "lt-e6529435",
+   "status": "done",
+   "step": 6
+  }
+ ],
+ "long_tasks": {
+  "lt-2bbc107b": {
+   "status": "done",
+   "step": 20,
+   "total": 20,
+   "op": "done",
+   "lines": [
+    "1. test dgtf_super_agent.tests.test_sa_core ok",
+    "2. test dgtf_super_agent.tests.test_sa_core ok",
+    "3. test dgtf_super_agent.tests.test_sa_core ok",
+    "4. test dgtf_super_agent.tests.test_sa_core ok",
+    "5. test dgtf_super_agent.tests.test_sa_core ok",
+    "6. test dgtf_super_agent.tests.test_sa_core ok",
+    "7. test dgtf_super_agent.tests.test_sa_core ok",
+    "8. test dgtf_super_agent.tests.test_sa_core ok",
+    "9. test dgtf_super_agent.tests.test_sa_core ok",
+    "10. test dgtf_super_agent.tests.test_sa_core ok",
+    "11. test dgtf_super_agent.tests.test_sa_core ok",
+    "12. test dgtf_super_agent.tests.test_sa_core ok",
+    "13. test dgtf_super_agent.tests.test_sa_core ok",
+    "14. test dgtf_super_agent.tests.test_sa_core ok",
+    "15. test dgtf_super_agent.tests.test_sa_core ok",
+    "16. test dgtf_super_agent.tests.test_sa_core ok",
+    "17. test dgtf_super_agent.tests.test_sa_core ok",
+    "18. test dgtf_super_agent.tests.test_sa_core ok",
+    "19. test dgtf_super_agent.tests.test_sa_core ok",
+    "20. test dgtf_super_agent.tests.test_sa_core ok"
+   ],
+   "resume_id": "lt-2bbc107b",
+   "id": "lt-2bbc107b",
+   "updated": 1795126001.3894134
+  },
+  "lt-b532acc7": {
+   "status": "done",
+   "step": 20,
+   "total": 20,
+   "op": "done",
+   "lines": [
+    "1. test dgtf_super_agent.tests.test_sa_core ok",
+    "2. test dgtf_super_agent.tests.test_sa_core ok",
+    "3. test dgtf_super_agent.tests.test_sa_core ok",
+    "4. test dgtf_super_agent.tests.test_sa_core ok",
+    "5. test dgtf_super_agent.tests.test_sa_core ok",
+    "6. test dgtf_super_agent.tests.test_sa_core ok",
+    "7. test dgtf_super_agent.tests.test_sa_core ok",
+    "8. test dgtf_super_agent.tests.test_sa_core ok",
+    "9. test dgtf_super_agent.tests.test_sa_core ok",
+    "10. test dgtf_super_agent.tests.test_sa_core ok",
+    "11. test dgtf_super_agent.tests.test_sa_core ok",
+    "12. test dgtf_super_agent.tests.test_sa_core ok",
+    "13. test dgtf_super_agent.tests.test_sa_core ok",
+    "14. test dgtf_super_agent.tests.test_sa_core ok",
+    "15. test dgtf_super_agent.tests.test_sa_core ok",
+    "16. test dgtf_super_agent.tests.test_sa_core ok",
+    "17. test dgtf_super_agent.tests.test_sa_core ok",
+    "18. test dgtf_super_agent.tests.test_sa_core ok",
+    "19. test dgtf_super_agent.tests.test_sa_core ok",
+    "20. test dgtf_super_agent.tests.test_sa_core ok"
+   ],
+   "resume_id": "lt-b532acc7",
+   "id": "lt-b532acc7",
+   "updated": 1795125998.918308
+  }
+ },
+ "deliveries": [
+  {
+   "id": "sd-ba286fb30695",
+   "ok": true,
+   "error": null,
+   "branch": "autonomy/20261120-055751-2cc1c4",
+   "files": [
+    "dgtf_super_agent/src/mixed_1.py"
+   ]
+  },
+  {
+   "id": "sd-e37d801f2e4d",
+   "ok": true,
+   "error": null,
+   "branch": "autonomy/20261120-055751-54786c",
+   "files": [
+    "dgtf_super_agent/src/mixed_0.py"
+   ]
+  }
+ ],
+ "delivery_files": [],
+ "health_latency": {
+  "n": 44,
+  "max": 0.05,
+  "mean": 0.027
+ },
+ "history": [
+  {
+   "t": 0.9,
+   "states": {
+    "lt-2bbc107b": [
+     "running",
+     3
+    ],
+    "lt-b532acc7": [
+     "running",
+     3
+    ]
+   }
+  },
+  {
+   "t": 61.4,
+   "states": {
+    "lt-2bbc107b": [
+     "running",
+     5
+    ],
+    "lt-b532acc7": [
+     "running",
+     5
+    ]
+   }
+  },
+  {
+   "t": 121.9,
+   "states": {
+    "lt-2bbc107b": [
+     "running",
+     8
+    ],
+    "lt-b532acc7": [
+     "running",
+     8
+    ]
+   }
+  },
+  {
+   "t": 182.4,
+   "states": {
+    "lt-2bbc107b": [
+     "running",
+     10
+    ],
+    "lt-b532acc7": [
+     "running",
+     10
+    ]
+   }
+  },
+  {
+   "t": 242.9,
+   "states": {
+    "lt-2bbc107b": [
+     "running",
+     13
+    ],
+    "lt-b532acc7": [
+     "running",
+     13
+    ]
+   }
+  },
+  {
+   "t": 303.4,
+   "states": {
+    "lt-2bbc107b": [
+     "running",
+     15
+    ],
+    "lt-b532acc7": [
+     "running",
+     15
+    ]
+   }
+  },
+  {
+   "t": 364.3,
+   "states": {
+    "lt-2bbc107b": [
+     "running",
+     18
+    ],
+    "lt-b532acc7": [
+     "running",
+     18
+    ]
+   }
+  },
+  {
+   "t": 425.4,
+   "states": {
+    "lt-2bbc107b": [
+     "running",
+     20
+    ],
+    "lt-b532acc7": [
+     "running",
+     20
+    ]
+   }
+  }
+ ],
+ "ok": true
+}

@@ -80,3 +80,10 @@
 - branch=autonomy/20261120-055433-c5fac0，commit=5b192ce48158，merge=87880adc。
 - 单测：自然语言多文件 merge PASS。
 - 证据：docs/reports/dialog_nl_multi_merge_20261120.json、docs/ui_dialog_nl_multi_merge.png
+
+## 8+2 混合并发压力（补充）
+- 8 个短任务（5 test + 1 write）全部 6/6 done。
+- 2 个长任务（20 test）全部 20/20 done，446.4s。
+- 2 个源码交付服务端均 ok（branch 独立），但 60s 客户端超时后服务端才完成 → 高并发下交付需 >=120s/异步客户端。
+- 期间 long/tasks 44 次采样：mean 0.027s，max 0.05s。
+- 证据：docs/reports/mixed_concurrency_actual_20261120.json
