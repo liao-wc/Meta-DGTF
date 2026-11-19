@@ -88,6 +88,40 @@ def _dsh_guard_health(p: Path) -> dict:
             "ok": bool(enabled and not stalled and not error_active)}
 
 
+def _dsh_gui_running() -> bool:
+    """DSH GUI（DeepSeek Harness.exe）是否在运行；任务忙时 RPC 会失败。"""
+    try:
+        r = subprocess.run(["tasklist", "/FO", "CSV", "/NH"],
+                           capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=15,
+                           creationflags=getattr(subprocess,
+                                                "CREATE_NO_WINDOW", 0))
+        return "DeepSeek Harness.exe" in (r.stdout or "")
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _classify_dsh(d: dict, gui_running: bool) -> dict:
+    """GUI 在运行但 App 的 DSH RPC 返回 not_dsh/unreachable → busy，而非 down。
+
+    总守护无法重启用户正在用的 DSH GUI；把“忙”误报成 high 会反复生成
+    “恢复 DSH 执行端”目标，也没有可执行动作。
+    """
+    out = dict(d or {})
+    state = str(out.get("state") or "")
+    ok = bool(out.get("ok"))
+    out["gui_running"] = (None if gui_running is None
+                          else bool(gui_running))
+    if not ok and gui_running:
+        out["app_state"] = state
+        out["state"] = "busy"
+        out["busy"] = True
+        out["ok"] = True
+    else:
+        out["busy"] = False
+    return out
+
+
 def _dsh_health(p: Path) -> dict:
     """App 内的 DSH 健康快照；DSH 是默认大脑的可选执行端，必须被守护。"""
     try:
@@ -106,13 +140,14 @@ def _dsh_health(p: Path) -> dict:
             d = json.loads(resp.read(200000).decode("utf-8", "replace"))
         state = str(d.get("state") or "")
         ok = bool(d.get("ok")) or state == "busy"
-        return {"ok": ok, "state": state,
+        _gui = None if ok else _dsh_gui_running()
+        return _classify_dsh({"ok": ok, "state": state,
                 "base": str(d.get("base") or ""),
                 "age_s": d.get("age_s"),
                 "consecutive_fail": int(d.get("consecutive_fail") or 0),
                 "last_error": d.get("last_error") or {},
                 "autostart": d.get("autostart") or {},
-                "rpc": d.get("rpc") or {}}
+                "rpc": d.get("rpc") or {}}, _gui)
     except Exception as exc:
         return {"ok": False, "state": "unreachable",
                 "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}

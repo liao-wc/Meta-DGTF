@@ -8,7 +8,8 @@ import time
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.autonomy.sensors import _dsh_guard_health
+from dgtf_super_agent.src.autonomy.sensors import (
+    _classify_dsh, _dsh_guard_health)
 
 
 class TestDSHGuardSensor(unittest.TestCase):
@@ -18,6 +19,17 @@ class TestDSHGuardSensor(unittest.TestCase):
         d.mkdir(parents=True, exist_ok=True)
         (d / "dsh_guard.json").write_text(json.dumps(rec), encoding="utf-8")
         return root
+
+    def test_dsh_busy_when_gui_running(self):
+        d = _classify_dsh({"ok": False, "state": "not_dsh"}, True)
+        self.assertTrue(d["ok"])
+        self.assertEqual(d["state"], "busy")
+        self.assertTrue(d["busy"])
+        self.assertEqual(d["app_state"], "not_dsh")
+        d2 = _classify_dsh({"ok": False, "state": "not_dsh"}, False)
+        self.assertFalse(d2["ok"])
+        self.assertEqual(d2["state"], "not_dsh")
+        self.assertFalse(d2["busy"])
 
     def test_historical_timeout_is_not_active_failure(self):
         now = time.time()
