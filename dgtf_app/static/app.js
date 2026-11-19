@@ -22324,6 +22324,10 @@ function _saHistSearchRemote(q, showTest) {
       const x = document.querySelector(ids[i]);
       if (x && !x.classList.contains('hidden')) return x;
     }
+    const overlays = document.querySelectorAll('.search-overlay');
+    for (let j = 0; j < overlays.length; j++) {
+      if (!overlays[j].classList.contains('hidden')) return overlays[j];
+    }
     return null;
   }
   function focusables(box) {

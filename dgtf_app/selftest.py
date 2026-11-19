@@ -2701,7 +2701,7 @@ def main() -> int:
           "")
     check("弹层焦点陷阱与对话轮次跳转",
           "focusables" in js and "sa-nav-current" in js
-          and "Alt + ↑ / Alt + ↓" in js,
+          and "search-overlay" in js and "Alt + ↑ / Alt + ↓" in js,
           "")
     check("SA 可视化主入口可见",
           'id="sa-viz-toggle"' in html and "toggleSaViz" in js
