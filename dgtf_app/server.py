@@ -21303,9 +21303,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)[:200]}, 500)
         if p == "/api/super_agent/sessions":
             try:
-                from agent_console import list_sessions as _sa_list_sessions
+                from agent_console import list_sessions_paged as _sa_sessions_page
                 from dgtf_app import agent_console as _ac0
                 from dgtf_app import session_bridge as _sb
+                _lim = max(1, min(500, int((q.get("limit") or ["200"])[0] or 200)))
                 _bound_dsh = set()
                 for _b in _sb.list_bindings():
                     if (str(_b.get("mode") or "") != "main"
@@ -21315,30 +21316,32 @@ class Handler(BaseHTTPRequestHandler):
                 # ★ 运行中集合：会话库不存 run 状态，用绑定的 DSH 执行会话的 running 推断
                 _live_ids = set()
                 try:
-                    for _c0 in _conv_list_cached(0):
+                    for _c0 in _conv_list_cached(min(50, _lim)):
                         if _c0.get("running"):
                             _live_ids.add(str(_c0.get("id") or "")
                                           .replace("dsh-current-session-", "")
                                           .replace("session-", ""))
                 except Exception:  # noqa: BLE001
                     pass
-                # ★ 下拉从 50 → 200：50 条覆盖不到 1% 的历史会话
-                for _x in _sa_list_sessions(200):
-                    _sid = str(_x.get("id") or "")
+                # ★ 走分页索引（毫秒级）；旧的 list_sessions(200) 在大库上要 30s+
+                _page = _sa_sessions_page(offset=0, limit=_lim) or {}
+                for _x in (_page.get("items") or []):
+                    _sid = str(_x.get("sid") or _x.get("id") or "")
                     _bind = _sb.get(_sid) or {}
                     _dn = str((_bind or {}).get("dsh_session_id") or "")                         .replace("session-", "").replace("dsh-current-session-", "")
                     _rows.append({"kind": "sa", "id": _sid,
                                   "is_test": bool(_ac0.is_test_sid(_sid)),
-                                  "title": str(_x.get("last_task") or _sid),
+                                  "title": str(_x.get("title") or _x.get("last_task") or _sid),
                                   "n": int(_x.get("n") or 0),
                                   "updated_at": float(_x.get("updated_at") or 0),
-                                  "preview": str(_x.get("last_final") or "")[:160],
+                                  "preview": str(_x.get("preview")
+                                                 or _x.get("last_final") or "")[:160],
                                   "status": ("running"
                                              if ((_dn and _dn in _live_ids)
                                                  or str(_x.get("status") or "") == "running")
                                              else (str(_x.get("status") or "") or "done")),
                                   "binding": _bind or None})
-                for _c in _conv_list_cached(50):
+                for _c in _conv_list_cached(min(50, _lim)):
                     _cid = str(_c.get("id") or "")
                     if _cid in _bound_dsh:
                         # 独立执行会话已绑定给本地 Super Agent，不在 DSH 会话列表重复出现。
@@ -21352,7 +21355,8 @@ class Handler(BaseHTTPRequestHandler):
                                   "updated_at": _ts,
                                   "running": bool(_c.get("running"))})
                 _rows.sort(key=lambda _r: float(_r.get("updated_at") or 0), reverse=True)
-                return self._json({"ok": True, "sessions": _rows})
+                return self._json({"ok": True, "sessions": _rows,
+                                   "limit": _lim, "total": _page.get("total")})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/git/status":

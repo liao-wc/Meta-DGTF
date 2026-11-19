@@ -4,9 +4,9 @@
   {
    "file": "dgtf_app/server.py",
    "ok": true,
-   "size": 1271574,
+   "size": 1271969,
    "error": "",
-   "sha256": "a63ec044e2434ba0aa42578b3bbff7225068313e709357034d6e8a1da46a87d9"
+   "sha256": "5b509ff96448d1ddf7b29078b179b105bcb129a72eb7d3f6b4e69c80c63266fb"
   },
   {
    "file": "dgtf_app/engine_runner.py",
@@ -18,9 +18,9 @@
   {
    "file": "dgtf_app/static/app.js",
    "ok": true,
-   "size": 1067155,
+   "size": 1067442,
    "error": "",
-   "sha256": "a3d5819a940f0cb38112c1e86b32a83d72efdf589880a097e4be07e7b09cd683"
+   "sha256": "294483a94002b1520b454c06528f922cbb1ed59a14cf9ca82e32d533d46a2596"
   },
   {
    "file": "dgtf_app/static/style.css",
@@ -45,6 +45,6 @@
   }
  ],
  "bad": 0,
- "generated_at": 1795102166.9418776,
- "generated_at_iso": "2026-11-19T23:29:26"
+ "generated_at": 1795102539.8101025,
+ "generated_at_iso": "2026-11-19T23:35:39"
 }

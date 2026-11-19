@@ -1839,7 +1839,11 @@ async function loadSaHistoryOptions() {
     const d = await api('/api/super_agent/sessions');
     saHistoryRows = (d && d.sessions) || [];
     renderSaHistoryOptions();
-  } catch (_) {}
+    try { _saHistRenderList(); } catch (_) {}
+  } catch (_) {
+    if (saHistoryRows === null) saHistoryRows = [];
+    try { _saHistRenderList(); } catch (_) {}
+  }
 }
 
 
@@ -21418,6 +21422,10 @@ function _saHistRenderList() {
   // ★ 有搜索词就查后台全库（本地只有 149 条，覆盖不到 9821 条历史）
   if (qRaw.length >= 2) {
     _saHistSearchRemote(qRaw, showTest);
+    return;
+  }
+  if (saHistoryRows === null) {
+    box.innerHTML = '<div class="sa-hist-empty">正在载入历史会话…</div>';
     return;
   }
   let rows = (saHistoryRows || []);
