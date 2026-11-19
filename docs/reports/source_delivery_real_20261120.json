@@ -1,0 +1,37 @@
+{
+ "ok": true,
+ "schema": "dgtf.sa.source_delivery.v1",
+ "ts": 1795107365.5852215,
+ "task": "deliver source_delivery smoke module",
+ "files": [
+  "dgtf_super_agent/src/source_delivery_smoke.py"
+ ],
+ "tests": [
+  {
+   "argv": [
+    "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "-m",
+    "py_compile",
+    "dgtf_super_agent/src/source_delivery_smoke.py"
+   ],
+   "ok": true,
+   "code": 0,
+   "output": "\n"
+  }
+ ],
+ "tests_ok": true,
+ "diff": "\n",
+ "worktree": {
+  "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\sa_deliver_kst4jw_5\\20261120-005534-5c54e5",
+  "branch": "autonomy/20261120-005534-5c54e5",
+  "id": "20261120-005534-5c54e5"
+ },
+ "commit": {
+  "ok": true,
+  "output": "[autonomy/20261120-005534-5c54e5 c19cf8dd] source delivery: deliver source_delivery smoke module\n 1 file changed, 6 insertions(+)\n create mode 100644 dgtf_super_agent/src/source_delivery_smoke.py\n\n"
+ },
+ "commit_hash": "c19cf8dd00575c1e37430eee26e1d7ff08bb3b15",
+ "merge": null,
+ "merged": false,
+ "real": true
+}

@@ -1,0 +1,16 @@
+ M CHANGELOG.md
+ M PROJECT_LAYOUT.md
+ M README.md
+ M dgtf_app/README.md
+ M dgtf_app/server.py
+ M dgtf_app/static/index.html
+ M dgtf_engine/dgtf_v2/NAMING.md
+ M docs/app_version_latest.json
+ M docs/动态配置总览_20261031.md
+ M docs/能力与证据矩阵_20261030.md
+ M docs/项目状态快照_20261116.md
+?? dgtf_super_agent/src/source_delivery.py
+?? dgtf_super_agent/tests/test_source_delivery.py
+?? docs/releases/app-V2.15.52.md
+?? docs/reports/source_delivery_real_20261120.json
+?? docs/reports/worktree_triage_git_status_raw_20261120.txt
