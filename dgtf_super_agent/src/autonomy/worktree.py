@@ -21,6 +21,48 @@ def _run(root, args, timeout=120):
                 "output": "%s: %s" % (type(exc).__name__, exc)}
 
 
+def _run_cancellable(root, args, timeout=120, cancel_path=None):
+    """git 子进程：轮询 cancel 标记，命中立即 kill。"""
+    try:
+        pr = subprocess.Popen(["git"] + list(args), cwd=str(root),
+                              stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, text=True,
+                              encoding="utf-8", errors="replace")
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "code": -1, "canceled": False,
+                "output": "%s: %s" % (type(exc).__name__, exc)}
+    started = time.time()
+    canceled = False
+    while True:
+        if pr.poll() is not None:
+            break
+        if cancel_path is not None and Path(cancel_path).exists():
+            canceled = True
+            try:
+                pr.kill()
+            except Exception:
+                pass
+            break
+        if time.time() - started > timeout:
+            try:
+                pr.kill()
+            except Exception:
+                pass
+            break
+        time.sleep(0.2)
+    try:
+        out, err = pr.communicate(timeout=10)
+    except Exception:
+        try:
+            pr.kill()
+        except Exception:
+            pass
+        out, err = pr.communicate()
+    return {"ok": pr.returncode == 0 and not canceled,
+            "code": pr.returncode, "canceled": canceled,
+            "output": ((out or "") + "\n" + (err or ""))[-4000:]}
+
+
 class WorktreeManager:
     def __init__(self, root=".", base_dir: str = ""):
         self.root = Path(root).resolve()
@@ -28,12 +70,20 @@ class WorktreeManager:
             self.root / ".autonomy_worktrees")
         self.base.mkdir(parents=True, exist_ok=True)
 
-    def create(self, label: str = "") -> dict:
+    def create(self, label: str = "", cancel_path=None) -> dict:
         wid = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:6]
         branch = "autonomy/" + wid
         path = self.base / wid
-        r = _run(self.root, ["worktree", "add", "-b", branch, str(path),
-                             "HEAD"])
+        r = _run_cancellable(self.root, ["worktree", "add", "-b", branch,
+                                         str(path), "HEAD"], 120, cancel_path)
+        if r.get("canceled"):
+            # 半成品 worktree 直接删目录，避免 git worktree remove 在取消路径上再耗时。
+            try:
+                shutil.rmtree(path, ignore_errors=True)
+            except Exception:
+                pass
+            _run(self.root, ["branch", "-D", branch], 30)
+            return {"ok": False, "canceled": True, "error": "canceled"}
         if not r.get("ok"):
             return {"ok": False, "error": r.get("output") or "worktree_add_failed"}
         return {"ok": True, "id": wid, "path": str(path),

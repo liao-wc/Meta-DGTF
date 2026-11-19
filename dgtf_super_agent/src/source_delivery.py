@@ -122,8 +122,12 @@ def _deliver_impl(root, task: str, files, test_commands=None,
     # worktree 必须放在仓库外：否则主工作区会多出未跟踪目录，merge 前被判 dirty。
     _base = tempfile.mkdtemp(prefix="sa_deliver_")
     wm = WorktreeManager(root, base_dir=_base)
-    wt = wm.create(str(task or "source delivery")[:120])
+    wt = wm.create(str(task or "source delivery")[:120],
+                   cancel_path=cancel_path)
     if not wt.get("ok"):
+        if wt.get("canceled"):
+            return {"ok": False, "canceled": True, "error": "canceled",
+                    "detail": wt}
         return {"ok": False, "error": "worktree_create_failed", "detail": wt}
     wpath = Path(wt["path"])
     for rel, content in clean:

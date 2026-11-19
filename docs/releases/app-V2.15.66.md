@@ -11,3 +11,8 @@
 ## 验证
 - source_delivery cancel tests 22 PASS
 - async job cancel PASS
+## worktree 创建阶段取消（补充边界）
+- worktree add 改为可取消子进程，取消后直接删半成品目录/分支。
+- 实机：异步 job 取消仍约 51s 才返回，主要耗时在 git worktree 初始化阶段，kill 不能立即中断其子进程。
+- 单测：源码交付测试子进程取消 PASS（22 tests）。
+- 结论：取消在 worktree 初始化完成后才稳定生效；这是明确边界。
