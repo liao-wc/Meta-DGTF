@@ -138,3 +138,9 @@ _probe*
 docs/closed_loop_dsh_*.log
 docs/dsh_restart_latest.log
 
+_g[0-9]*.out
+_g[0-9]*.txt
+_g[0-9]*_sum.txt
+_chief*
+_goal*
+_spawn_supervisor.py
