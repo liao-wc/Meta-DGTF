@@ -3248,12 +3248,10 @@ class AutonomousPhaseExecutor:
                         "output": _team_tasks.ready(self.tools.root,
                                                     owner=self.team_owner)}
             if action == "claim":
-                return {"ok": _team_tasks.claim(
+                r = _team_tasks.claim(
                     self.tools.root, tid, self.team_owner,
-                    expected_revision=rev).get("ok", False),
-                    "output": _team_tasks.claim(
-                        self.tools.root, tid, self.team_owner,
-                        expected_revision=rev)}
+                    expected_revision=rev)
+                return {"ok": bool(r.get("ok")), "output": r}
             if action == "complete":
                 r = _team_tasks.complete(
                     self.tools.root, tid, self.team_owner,
@@ -3714,6 +3712,8 @@ class AutonomousPhaseExecutor:
                     out = self._workflow_jobs_tool(args)
                 elif name == "ask_user":
                     out = self._ask_user(args)
+                elif name == "team_task":
+                    out = self._team_task(args)
                 elif name in ("delegate_task", "resume_delegate"):
                     out = self._delegate_task(args, phase)
                 elif name == "parallel_research":

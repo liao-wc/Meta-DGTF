@@ -65,6 +65,39 @@ class TestTeamTasks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             self.assertEqual(tt.create(td, ""), {})
 
+    def test_agent_tool_integration(self):
+        from dgtf_super_agent.src.autonomous import AutonomousPhaseExecutor
+
+        class T:
+            root = "."
+            permission = "read-only"
+            def specs(self):
+                return []
+
+        with tempfile.TemporaryDirectory() as td:
+            class TT(T):
+                root = td
+            ex = AutonomousPhaseExecutor(None, TT(), "团队任务测试",
+                                         lambda ev: None, profile="standard")
+            names = [x["function"]["name"] for x in ex._tool_list("1")]
+            self.assertIn("team_task", names)
+            fast = AutonomousPhaseExecutor(None, TT(), "x", lambda ev: None,
+                                           profile="fast")
+            self.assertNotIn("team_task",
+                             [x["function"]["name"] for x in fast._tool_list("1")])
+            made = ex._team_task({"action": "create", "title": "研究"})
+            self.assertTrue(made["ok"])
+            tid = made["output"]["id"]
+            listed = ex._team_task({"action": "list"})
+            self.assertGreaterEqual(listed["output"]["total"], 1)
+            claimed = ex._team_task({"action": "claim", "task_id": tid})
+            self.assertTrue(claimed["ok"])
+            completed = ex._team_task({"action": "complete", "task_id": tid,
+                                       "result": "done",
+                                       "expected_revision": claimed["output"]["task"]["revision"]})
+            self.assertTrue(completed["ok"])
+            self.assertEqual(completed["output"]["task"]["status"], "done")
+
 
 if __name__ == "__main__":
     unittest.main()

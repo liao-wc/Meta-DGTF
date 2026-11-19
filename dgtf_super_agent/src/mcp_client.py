@@ -217,6 +217,48 @@ def load_mcp_servers(path):
     return dict(data.get("servers") or {})
 
 
+def inventory(servers, timeout=10):
+    """启动 MCP servers 并列出 tools/resources/prompts；失败只记该 server。"""
+    rows = []
+    clients = []
+    for name, cfg in (servers or {}).items():
+        cfg = dict(cfg or {})
+        row = {"name": str(name), "ok": False, "tools": [], "resources": [],
+               "prompts": [], "error": ""}
+        client = None
+        try:
+            client = MCPClient(
+                name, cfg.get("command") or [], cwd=cfg.get("cwd"),
+                env=cfg.get("env"), timeout=cfg.get("timeout") or timeout)
+            client.start()
+            clients.append(client)
+            row["tools"] = [str(t.get("name") or "")
+                            for t in (client.tools or []) if isinstance(t, dict)]
+            try:
+                row["resources"] = [str(r.get("uri") or r.get("name") or "")
+                                    for r in client.list_resources()
+                                    if isinstance(r, dict)]
+            except Exception:
+                pass
+            try:
+                row["prompts"] = [str(p.get("name") or "")
+                                  for p in client.list_prompts()
+                                  if isinstance(p, dict)]
+            except Exception:
+                pass
+            row["ok"] = True
+        except Exception as exc:  # noqa: BLE001
+            row["error"] = "%s: %s" % (type(exc).__name__, str(exc)[:300])
+        finally:
+            rows.append(row)
+    for c in clients:
+        try:
+            c.close()
+        except Exception:
+            pass
+    return {"ok": True, "servers": rows, "count": len(rows)}
+
+
 def build_external_tools(servers, timeout=20, sampling_fn=None, elicit_fn=None):
     """Start servers and return (external_tools, clients)."""
     external = {}
