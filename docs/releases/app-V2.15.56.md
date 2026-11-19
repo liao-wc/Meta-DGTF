@@ -11,3 +11,7 @@
 ## 验证
 - source_delivery tests 7 PASS
 - UI delivery panel PASS
+## UI 面板一键合并实机（补充）
+- 面板填写 id=sd-3d64a673c322，点击「合并交付」→ merge commit a0083bae。
+- 主工作区出现 dgtf_super_agent/src/ui_delivery_smoke.py（内容 ui_delivery → "ui"）。
+- 刷新面板后状态显示「已合并」；证据：docs/reports/ui_delivery_merge_20261120.json、docs/ui_delivery_merge.png

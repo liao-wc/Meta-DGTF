@@ -1,0 +1,6 @@
+{
+ "ok": true,
+ "text": "id=sd-3d64a673c322 · branch=autonomy/20261120-014955-3543ca · commit=3d64a673c322 · 已合并 · tests=ok · files=dgtf_super_agent/src/ui_delivery_smoke.py",
+ "file_exists": true,
+ "file_content": "# -*- coding: utf-8 -*-\n\ndef ui_delivery():\n    return \"ui\"\n"
+}
