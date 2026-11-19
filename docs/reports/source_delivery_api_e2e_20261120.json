@@ -1,0 +1,22 @@
+{
+ "ok": true,
+ "merged": false,
+ "commit_hash": "a5c86d8a878d90f07dde84eb8add71dd2f99aef9",
+ "files": [
+  "dgtf_super_agent/src/source_delivery_smoke.py"
+ ],
+ "tests_ok": true,
+ "merge": {
+  "ok": false,
+  "error": "root_dirty",
+  "status": {
+   "ok": true,
+   "code": 0,
+   "output": " M dgtf_app/server.py\n?? docs/reports/source_delivery_api_e2e_20261120.json\n\n"
+  }
+ },
+ "diff": "a5c86d8a source delivery: deliver source_delivery smoke module via API\n dgtf_super_agent/src/source_delivery_smoke.py | 6 ++++++\n 1 file changed, 6 insertions(+)\n\n",
+ "error": "root_dirty",
+ "file_exists": false,
+ "file_content": null
+}

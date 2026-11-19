@@ -11,3 +11,7 @@
 
 ## 验证
 - source_delivery tests PASS
+## 修正（2.15.53）
+- source/deliver 路由同时注册到 do_POST；此前只在 GET 命中，POST 返回 404。
+- API 实机验证：worktree 写入 source_delivery_smoke.py、py_compile 通过、提交 a5c86d8a、diff 可见。
+- merge 因主工作区有未提交改动被安全拒绝（root_dirty），符合设计；提交后复验合并。

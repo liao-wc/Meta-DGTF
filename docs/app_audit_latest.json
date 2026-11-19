@@ -1,10 +1,10 @@
 {
  "ok": false,
  "app": "https://127.0.0.1:8765",
- "ts": 1795106266.5108428,
+ "ts": 1795107985.9134924,
  "n": 55,
  "fails": [
-  "GET /api/config: code=None 61029ms"
+  "App 版本一致性: k\": true,\n   \"detail\": \"['2.15.53']\"\n  },\n  {\n   \"name\": \"�� README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.53\"\n  },\n  {\n   \"name\": \"App README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\""
  ],
  "warnings": [
   "无待处理提案（知识复评除外）: pending=5 knowledge=1",
@@ -19,82 +19,82 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 14ms"
+   "detail": "code=200 12ms"
   },
   {
    "name": "GET /api/config",
-   "ok": false,
-   "detail": "code=None 61029ms"
+   "ok": true,
+   "detail": "code=200 2097ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 44800ms"
+   "detail": "code=200 38651ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 26ms"
+   "detail": "code=200 13ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 70ms"
+   "detail": "code=200 47ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 34ms"
+   "detail": "code=200 14ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 31ms"
+   "detail": "code=200 22ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 2902ms"
+   "detail": "code=200 24ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 462ms"
+   "detail": "code=200 718ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 362ms"
+   "detail": "code=200 257ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 499ms"
+   "detail": "code=200 719ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 49ms"
+   "detail": "code=200 17ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 2071ms"
+   "detail": "code=200 1656ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 2477ms"
+   "detail": "code=200 1343ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 29ms"
+   "detail": "code=200 13ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.15.51"
+   "detail": "2.15.53"
   },
   {
    "name": "GET /static/index.html",
@@ -269,12 +269,12 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "tatic/style.css\",\n   \"ok\": true,\n   \"size\": 260010,\n   \"error\": \"\",\n   \"sha256\": \"e32363ad1c30196d2e85a381912437274e824ba3c15daf3118e5e1c92a4e2e26\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 102703,\n   \"error\": \"\",\n   \"sha256\": \"633cc8c99c991f06b9ecbdd39c444bfee85f62"
+   "detail": "tic/style.css\",\n   \"ok\": true,\n   \"size\": 260010,\n   \"error\": \"\",\n   \"sha256\": \"e32363ad1c30196d2e85a381912437274e824ba3c15daf3118e5e1c92a4e2e26\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 102703,\n   \"error\": \"\",\n   \"sha256\": \"ecf20d21926df41aaa4566e87dcbcbde084adddb"
   },
   {
    "name": "App 版本一致性",
-   "ok": true,
-   "detail": "ok\": true,\n   \"detail\": \"['2.15.51']\"\n  },\n  {\n   \"name\": \"�� README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.51\"\n  },\n  {\n   \"name\": \"App README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.51\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.51\"\n  },\n  {\n   \"name\": \"����"
+   "ok": false,
+   "detail": "k\": true,\n   \"detail\": \"['2.15.53']\"\n  },\n  {\n   \"name\": \"�� README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.53\"\n  },\n  {\n   \"name\": \"App README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.53\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.53\"\n  },\n  {\n   \"name\": \"����˵"
   },
   {
    "name": "UI 自动化回归",

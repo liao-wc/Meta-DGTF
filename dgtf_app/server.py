@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.52"
+APP_VERSION = "2.15.53"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24320,6 +24320,21 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "trace": _tr})
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/super_agent/source/deliver":
+            try:
+                _sd = self._read_json() or {}
+                from dgtf_super_agent.src.source_delivery import (
+                    deliver as _sd_deliver)
+                _out_sd = _sd_deliver(
+                    Path(__file__).resolve().parent.parent,
+                    str(_sd.get("task") or ""),
+                    _sd.get("files") or [],
+                    test_commands=_sd.get("test_commands") or [],
+                    merge=bool(_sd.get("merge")),
+                    confirm=str(_sd.get("confirm") or ""))
+                return self._json(_out_sd, 200 if _out_sd.get("ok") else 400)
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)[:400]}, 500)
         if p == "/api/sa/action/run":
             try:
                 _ar = self._read_json() or {}
