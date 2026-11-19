@@ -123,7 +123,11 @@ def _deliver_impl(root, task: str, files, test_commands=None,
     _base = tempfile.mkdtemp(prefix="sa_deliver_")
     wm = WorktreeManager(root, base_dir=_base)
     wt = wm.create(str(task or "source delivery")[:120],
-                   cancel_path=cancel_path)
+                   cancel_path=cancel_path, sparse=True)
+    if not wt.get("ok") and wt.get("error") == "sparse_checkout_failed":
+        # 小仓库/测试仓库缺少源码目录时回退普通 worktree。
+        wt = wm.create(str(task or "source delivery")[:120],
+                       cancel_path=cancel_path, sparse=False)
     if not wt.get("ok"):
         if wt.get("canceled"):
             return {"ok": False, "canceled": True, "error": "canceled",

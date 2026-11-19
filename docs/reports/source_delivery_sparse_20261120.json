@@ -1,0 +1,22 @@
+{
+ "schema": "dgtf.source_delivery_sparse.v1",
+ "job_id": "sdjob-1a138427bc93",
+ "elapsed_s": 16.4,
+ "status": "done",
+ "ok": true,
+ "branch": "autonomy/20261120-070839-4831dc",
+ "commit": "2f0c1b53ddd2100347ae236df6b449ac321b4ce1",
+ "tests": [
+  [
+   true,
+   [
+    "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "-m",
+    "unittest",
+    "dgtf_super_agent.tests.test_executor_permission"
+   ]
+  ]
+ ],
+ "error": null,
+ "main_file_exists": false
+}

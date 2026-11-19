@@ -70,14 +70,17 @@ class WorktreeManager:
             self.root / ".autonomy_worktrees")
         self.base.mkdir(parents=True, exist_ok=True)
 
-    def create(self, label: str = "", cancel_path=None) -> dict:
+    def create(self, label: str = "", cancel_path=None,
+               sparse: bool = False) -> dict:
         wid = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:6]
         branch = "autonomy/" + wid
         path = self.base / wid
-        r = _run_cancellable(self.root, ["worktree", "add", "-b", branch,
-                                         str(path), "HEAD"], 120, cancel_path)
+        _add = ["worktree", "add"]
+        if sparse:
+            _add.append("--no-checkout")
+        _add += ["-b", branch, str(path), "HEAD"]
+        r = _run_cancellable(self.root, _add, 180, cancel_path)
         if r.get("canceled"):
-            # 半成品 worktree 直接删目录，避免 git worktree remove 在取消路径上再耗时。
             try:
                 shutil.rmtree(path, ignore_errors=True)
             except Exception:
@@ -86,9 +89,23 @@ class WorktreeManager:
             return {"ok": False, "canceled": True, "error": "canceled"}
         if not r.get("ok"):
             return {"ok": False, "error": r.get("output") or "worktree_add_failed"}
+        if sparse:
+            sc = _run(path, ["sparse-checkout", "init", "--cone"], 60)
+            ss = _run(path, ["sparse-checkout", "set",
+                             "dgtf_super_agent", "scripts", "docs",
+                             "dgtf_app", "dgtf_engine"], 180)
+            co = _run(path, ["checkout", "-f", "HEAD"], 300)
+            if not (sc.get("ok") and ss.get("ok") and co.get("ok")):
+                try:
+                    shutil.rmtree(path, ignore_errors=True)
+                except Exception:
+                    pass
+                _run(self.root, ["branch", "-D", branch], 30)
+                return {"ok": False, "error": "sparse_checkout_failed",
+                        "detail": [sc, ss, co]}
         return {"ok": True, "id": wid, "path": str(path),
                 "branch": branch, "label": str(label or "")[:200],
-                "base_head": self.head()}
+                "sparse": sparse, "base_head": self.head()}
 
     def head(self) -> str:
         r = _run(self.root, ["rev-parse", "HEAD"], 20)

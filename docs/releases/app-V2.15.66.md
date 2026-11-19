@@ -16,3 +16,11 @@
 - 实机：异步 job 取消仍约 51s 才返回，主要耗时在 git worktree 初始化阶段，kill 不能立即中断其子进程。
 - 单测：源码交付测试子进程取消 PASS（22 tests）。
 - 结论：取消在 worktree 初始化完成后才稳定生效；这是明确边界。
+
+## worktree sparse-checkout 优化（补充）
+- worktree 创建改为 --no-checkout + sparse-checkout：只取 dgtf_super_agent/scripts/docs/dgtf_app/dgtf_engine。
+- 实测创建：9.0s（原 30-120s），5291 个文件。
+- 异步交付：16.4s done；交付内 unittest 通过。
+- 异步取消：12.0s canceled（原 51s）。
+- 小仓库/测试仓库 sparse 失败自动回退普通 worktree。
+- 证据：docs/reports/source_delivery_sparse_20261120.json、source_delivery_async_cancel_20261120.json

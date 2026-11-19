@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.source_delivery_async_cancel.v1",
- "job_id": "sdjob-4c0f4636680a",
+ "job_id": "sdjob-30265a7f4cb6",
  "cancel_response": {
   "ok": true,
-  "job_id": "sdjob-4c0f4636680a",
+  "job_id": "sdjob-30265a7f4cb6",
   "cancel_requested": true
  },
  "final_status": "canceled",
- "elapsed_after_cancel": 51.02,
+ "elapsed_after_cancel": 12.03,
  "canceled": true
 }
