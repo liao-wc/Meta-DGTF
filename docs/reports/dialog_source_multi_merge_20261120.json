@@ -1,0 +1,13 @@
+{
+ "schema": "dgtf.dialog_source_multi_merge.v1",
+ "ts": 1795110171.1922984,
+ "text": "源码交付\ndgtf_super_agent/src/multi_dialog_a.py\n```python\nA = 1\n```\ndgtf_super_agent/src/multi_dialog_b.py\n```python\nB = 2\n```\n确认交付 确认合并\n01:43\n查看执行过程\n源码交付完成：branch=autonomy/20261120-014306-b5c2d9 · commit=8b247b9fc0c3 · worktree=C:\\Users\\18432\\AppData\\Local\\Temp\\sa_deliver_yotdo7ck\\20261120-014306-b5c2d9 · 已合并\n01:44",
+ "branch": "autonomy/20261120-014306-b5c2d9",
+ "commit": "8b247b9fc0c3",
+ "a_exists": true,
+ "b_exists": true,
+ "a_content": "A = 1",
+ "b_content": "B = 2",
+ "merged_text": true,
+ "ok": true
+}
