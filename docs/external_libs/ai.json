@@ -21,7 +21,7 @@
       "authority": "ai_dual_review",
       "human_signoff_required": true,
       "mode": "current",
-      "ingested_at": "2026-11-19T13:56:21"
+      "ingested_at": "2026-11-19T14:10:38"
     },
     {
       "schema": "dgtf.ai_dual_review.v1",

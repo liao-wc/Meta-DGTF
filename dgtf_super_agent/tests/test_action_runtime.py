@@ -191,6 +191,23 @@ class TestMoreRuntime(unittest.TestCase):
         self.assertTrue(t.get("approvals"))
         self.assertTrue(t["actions"][0].get("approved"))
 
+    def test_list_approvals(self):
+        import json as _json, time as _time
+        from pathlib import Path as _P
+        with tempfile.TemporaryDirectory() as td:
+            d = _P(td) / "dgtf_memory" / "action_traces"
+            d.mkdir(parents=True)
+            tr = {"schema": "dgtf.sa.action_trace.v1", "trace_id": "ap-1",
+                  "task": "x", "actions": [{"name": "app_operation",
+                  "operation": "app_restart", "risk": "critical",
+                  "approved": True}],
+                  "approvals": [{"approver": "owner", "role": "owner",
+                                 "approved": True}], "mtime": _time.time()}
+            (d / "ap-1.json").write_text(_json.dumps(tr), encoding="utf-8")
+            rows = ActionRuntime(td).list_approvals(10)
+        self.assertEqual(rows[0]["trace_id"], "ap-1")
+        self.assertTrue(rows[0]["approved"])
+
 
 if __name__ == "__main__":
     unittest.main()

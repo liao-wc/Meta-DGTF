@@ -6,11 +6,11 @@
     "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
     "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
     "status": "fail",
-    "reason": "三项验证结论一致：规则验证 fail（evidence_n=0）、AI 双评均为 unsolved、外部基准 not_matched 且与运维自检题面不适配，答案未提供任何可核验的运行时结论。",
+    "reason": "三项验证与答案自述一致：规则验证fail、AI双评均为unsolved、外部基准未匹配，整体属未完成自检，判定fail。",
     "authority": "dsh_agent_guardian",
     "runner": "app-dsh-headless",
-    "agent_session_id": "session-b09a8150-31b5-4a1d-a4c8-56f1c2623732",
-    "completed_at": "2026-11-19T13:56:21",
+    "agent_session_id": "session-14de0648-ca6c-48c4-8de0-5c017d3ab72e",
+    "completed_at": "2026-11-19T14:10:38",
     "validation_status": "fail",
     "validation_authority": "ai_dual_review",
     "rules": "fail",
@@ -18,12 +18,58 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "unsolved",
-      "reason": "答案未获取任何实时数据，守护进程状态、待办队列、最近错误三项检查均未完成，仅建议重试，未解决自检请求。",
+      "reason": "答案承认未获取守护状态、待办队列与错误日志，自检未完成却仅建议重跑，未解决启动自检请求。",
       "explicit": true
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261119_120034",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
+      "status": "fail",
+      "reason": "三项验证与答案自述一致：规则验证fail、AI双评均为unsolved、外部基准未匹配，整体属未完成自检，判定fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-14de0648-ca6c-48c4-8de0-5c017d3ab72e",
+      "completed_at": "2026-11-19T14:10:38",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案承认未获取守护状态、待办队列与错误日志，自检未完成却仅建议重跑，未解决启动自检请求。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261119_120034",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
+      "status": "fail",
+      "reason": "规则验证 fail（evidence_n=0）、AI 双评一致 unsolved，外部基准 not_matched 属于题面不适用；三项验证齐全且一致指向任务未解决。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-7e80bd63-f7fe-4b38-8754-f54c0d4673f1",
+      "completed_at": "2026-11-19T14:10:28",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案未获取任何实时数据，守护、待办、错误三项检查均未实际完成，只建议重新执行。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261119_120034",
@@ -4518,52 +4564,6 @@
       "self_eval": {
         "label": "partial",
         "reason": "答案仅给出区间与不确定性说明，未提供用户要求的确定性国别增速清单。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "run_20261113_203413_13576_30d8ef3e",
-      "question": "2026 北京公众考古季闭幕式发布了哪些考古新发现？",
-      "answer_excerpt": "目前无法确认2026年北京公众考古季闭幕式已经举行，也无法给出该闭幕式发布的考古新发现清单。现有可核查材料中没有该闭幕式的举行时间、地点、主办方信息，也没有任何一项被公布的考古新发现记录；因此对“发布了哪些考古新发现”这一问题，当前可用的答案是：未见公开报道，清单暂缺，不能以推测或往届情况替代。\n\n保留的张力/未判定：问题预设闭幕式已举行并发布了新发现，但现有材料只支持“闭幕式是否举行、是否发布成果均未确认”，这一预设与可核查事实之间的张力保留，不强行填成一份清单。\n残余风险：存在两种可能：闭幕式尚未举行，或已举行但公开报道未被现有材料覆盖；若后续出现报道，清单内容可能与本回答的“暂缺”判断不同。此外“考古新发现”的范围（北京本地、京津冀或全国配合基建）未界定，也会影响清单边界。\n证伪条件：若出现可核查的官方或权威媒体报道，明确记载2026年北京公众考古季闭幕式的举行时间、地点，并列出其发布的考古新发现项目，则本回答被证伪。",
-      "status": "fail",
-      "reason": "规则验证为 fail（evidence_n=0）、AI 双评一致为 unsolved、外部基准为 not_matched，三项均不支持答案成立，因此整体判定为 fail。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-a749a0e9-cb71-458a-89a3-88a7d51b8831",
-      "completed_at": "2026-11-13T20:56:53",
-      "validation_status": "fail",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "unsolved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "答案未提供任何考古新发现清单，仅声明无法确认闭幕式是否举行或发布内容，未回应用户的核心问题。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "run_20261113_203413_13576_30d8ef3e",
-      "question": "2026 北京公众考古季闭幕式发布了哪些考古新发现？",
-      "answer_excerpt": "目前无法确认2026年北京公众考古季闭幕式已经举行，也无法给出该闭幕式发布的考古新发现清单。现有可核查材料中没有该闭幕式的举行时间、地点、主办方信息，也没有任何一项被公布的考古新发现记录；因此对“发布了哪些考古新发现”这一问题，当前可用的答案是：未见公开报道，清单暂缺，不能以推测或往届情况替代。\n\n保留的张力/未判定：问题预设闭幕式已举行并发布了新发现，但现有材料只支持“闭幕式是否举行、是否发布成果均未确认”，这一预设与可核查事实之间的张力保留，不强行填成一份清单。\n残余风险：存在两种可能：闭幕式尚未举行，或已举行但公开报道未被现有材料覆盖；若后续出现报道，清单内容可能与本回答的“暂缺”判断不同。此外“考古新发现”的范围（北京本地、京津冀或全国配合基建）未界定，也会影响清单边界。\n证伪条件：若出现可核查的官方或权威媒体报道，明确记载2026年北京公众考古季闭幕式的举行时间、地点，并列出其发布的考古新发现项目，则本回答被证伪。",
-      "status": "fail",
-      "reason": "规则验证为 fail，AI 双评结果均为 unsolved，外部基准为 not_matched；三项验证都完整，并且相互一致，均指向未解决，因此判定为 fail。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-f77d6b02-4ac0-4e0b-83fb-05ae0151417b",
-      "completed_at": "2026-11-13T20:56:36",
-      "validation_status": "fail",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "unsolved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "答案只说无法确认闭幕式是否举行、是否发布内容，没有给出任何考古新发现清单，因此没有解决用户问题。",
         "explicit": true
       },
       "human_signoff_required": true

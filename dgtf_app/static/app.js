@@ -11523,6 +11523,9 @@ function openSheet(key) {
   if (key === 'view-agent-config' && _pageNeedsLoad('sa-config', 10000)) {
     loadSaConfigPage();
   }
+  if (key === 'view-agent-config') {
+    try { loadSaApprovals(); } catch (_) {}
+  }
   const sheet = $('#sheet');
   if (!sheet) return;
   /* ★ R27：面板不再是「另起一页的全屏浮层」，而是**本页的内容** ⇒
@@ -17967,11 +17970,38 @@ function _saApprovalDecision(approved) {
     if (msg) msg.textContent = "审批请求失败：" + String(e).slice(0, 180);
   });
 }
+async function loadSaApprovals() {
+  const box = document.getElementById("sa-approvals-list");
+  if (!box) return;
+  try {
+    const d = await api("/api/sa/action/approvals?limit=30");
+    const rows = (d && d.approvals) || [];
+    if (!rows.length) {
+      box.innerHTML = '<span class="muted">暂无审批记录</span>';
+      return;
+    }
+    box.innerHTML = rows.map(function (r) {
+      const a = (r.approvals || [])[0] || {};
+      const cls = r.approved ? "sa-ok" : "sa-bad";
+      return '<div class="sa-history-row ' + cls + '" style="padding:6px 0;border-bottom:1px solid rgba(148,163,184,.12)">'
+        + '<div style="font-family:var(--f-mono,monospace);font-size:11px">'
+        + esc(String(r.trace_id || "")) + ' · ' + esc(String(r.task || "").slice(0, 60)) + '</div>'
+        + '<div style="font-size:11px;color:' + (r.approved ? '#34d399' : '#f87171') + '">'
+        + (r.approved ? '批准' : '拒绝') + ' · '
+        + esc(String(a.approver || "")) + ' / ' + esc(String(a.role || ""))
+        + ' · ' + esc(String(a.reason || "").slice(0, 80)) + '</div></div>';
+    }).join("");
+  } catch (e) {
+    box.innerHTML = '<span class="muted">审批历史加载失败：' + esc(String(e).slice(0, 120)) + '</span>';
+  }
+}
 function _saInitApproval() {
   const ok = document.getElementById("sa-approval-ok");
   const no = document.getElementById("sa-approval-reject");
   if (ok) ok.addEventListener("click", function () { _saApprovalDecision(true); });
   if (no) no.addEventListener("click", function () { _saApprovalDecision(false); });
+  const ar = document.getElementById("sa-approvals-refresh");
+  if (ar) ar.addEventListener("click", function () { loadSaApprovals(); });
   const close = document.getElementById("sa-op-result-close");
   if (close) close.addEventListener("click", function () {
     const b = document.getElementById("sa-op-result");

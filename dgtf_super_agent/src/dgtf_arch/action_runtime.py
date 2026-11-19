@@ -347,6 +347,38 @@ class ActionRuntime:
             pass
         return {"ok": True, "trace": trace}
 
+    def list_approvals(self, limit: int = 50) -> list[dict]:
+        """列出最近包含审批记录的 trace。"""
+        rows = []
+        try:
+            files = sorted((self.root / TRACE_DIR).glob("*.json"),
+                           key=lambda p: p.stat().st_mtime, reverse=True)
+        except Exception:
+            files = []
+        for f in files[:max(1, int(limit or 50)) * 3]:
+            try:
+                t = json.loads(f.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            aps = list(t.get("approvals") or [])
+            if not aps:
+                continue
+            rows.append({
+                "trace_id": str(t.get("trace_id") or f.stem),
+                "task": str(t.get("task") or "")[:200],
+                "approvals": aps[-5:],
+                "approved": bool(aps and aps[-1].get("approved")),
+                "actions": [{"name": a.get("name"),
+                             "operation": a.get("operation"),
+                             "risk": a.get("risk"),
+                             "approved": a.get("approved")}
+                            for a in (t.get("actions") or [])],
+                "mtime": f.stat().st_mtime,
+            })
+            if len(rows) >= max(1, int(limit or 50)):
+                break
+        return rows
+
     def _save_trace(self, trace: dict) -> None:
         _atomic_write(self.root / TRACE_DIR / (str(trace.get("trace_id")) + ".json"),
                       trace)
@@ -437,15 +469,33 @@ def trace_route(root, task: str, ctx: dict, registry) -> dict:
         return {"ok": False, "error": str(exc)[:300], "trace_id": ""}
     tid = "route-" + uuid.uuid4().hex[:12]
     chain = list(p.get("chain") or [])
+    _rows = {}
+    try:
+        _rows = (ActionStats(root).load().get("rows") or {})
+    except Exception:
+        _rows = {}
+    _cands = []
+    for i, name in enumerate(chain):
+        _row = _rows.get("backend|" + str(name)) or {}
+        _n = int(_row.get("n") or 0)
+        _score = None
+        if _n:
+            _score = round(int(_row.get("ok") or 0) / max(1, _n)
+                           - min(0.4, float(_row.get("latency_ms") or 0)
+                                 / 30000.0), 4)
+        _cands.append({"source": "backend", "kind": name,
+                       "score": _score, "n": _n,
+                       "reason": "plan_chain", "ordinal": i})
     trace = {
         "schema": "dgtf.sa.action_trace.v1", "trace_id": tid,
         "task": str(task or ""), "mode_requested": "auto",
         "mode_selected": "backend_route", "source": "route",
         "selected": chain[0] if chain else "",
-        "candidates": [{"source": "backend", "kind": name,
-                        "score": None, "reason": "plan_chain",
-                        "ordinal": i}
-                       for i, name in enumerate(chain)],
+        "candidates": _cands,
+        "preferred_by_stats": next(
+            (c["kind"] for c in sorted(
+                [c for c in _cands if c.get("score") is not None],
+                key=lambda x: -float(x["score"]))), ""),
         "unavailable": p.get("unavailable") or [],
         "reasons": p.get("reasons") or [],
         "actions": [], "steps": [], "ok": bool(chain),
@@ -460,3 +510,32 @@ def trace_route(root, task: str, ctx: dict, registry) -> dict:
     except Exception:
         pass
     return trace
+
+
+def route_preference(root, task: str, ctx: dict, registry,
+                     min_n: int = 2) -> str:
+    """在本次 plan 候选链内，用 ActionStats 的 backend|name 选动态最优。"""
+    try:
+        from .. import backend_dispatch as _bd
+        p = _bd.plan(str(task or ""), dict(ctx or {}), registry)
+    except Exception:
+        return ""
+    chain = list(p.get("chain") or [])
+    if not chain:
+        return ""
+    try:
+        rows = (ActionStats(root).load().get("rows") or {})
+    except Exception:
+        return ""
+    best = None
+    for name in chain:
+        row = rows.get("backend|" + str(name)) or {}
+        n = int(row.get("n") or 0)
+        if n < int(min_n):
+            continue
+        ok = int(row.get("ok") or 0) / max(1, n)
+        lat = float(row.get("latency_ms") or 0)
+        score = ok - min(0.4, lat / 30000.0)
+        if best is None or score > best[0]:
+            best = (score, name)
+    return best[1] if best else ""

@@ -52,6 +52,7 @@ DEFAULT_CONFIG = {
     "sa_command_mode": "auto",
     "sa_execute_commands": False,
     "sa_max_tool_rounds": 2,
+    "sa_approvers": {"owner": "owner", "operator": "operator"},
     "answer_llm": True,
     "autonomy_enabled": True,
     "llm_base_url": "http://127.0.0.1:8773/v1",
@@ -183,6 +184,13 @@ def load_config() -> dict:
         cfg["sa_max_tool_rounds"] = max(1, min(4, int(cfg.get("sa_max_tool_rounds") or 2)))
     except (TypeError, ValueError):
         cfg["sa_max_tool_rounds"] = 2
+    _aps = cfg.get("sa_approvers") if isinstance(cfg.get("sa_approvers"), dict) else {}
+    if not _aps:
+        _aps = {"owner": "owner", "operator": "operator"}
+    cfg["sa_approvers"] = {
+        str(k)[:64]: str(v).lower()
+        for k, v in _aps.items()
+        if str(k).strip() and str(v).lower() in ("owner", "operator")}
     cfg["answer_llm"] = bool(cfg.get("answer_llm", True))
     cfg["autonomy_enabled"] = bool(cfg.get("autonomy_enabled", True))
     cfg["llm_base_url"] = str(cfg.get("llm_base_url") or "http://127.0.0.1:8773/v1")
@@ -265,6 +273,13 @@ def save_config(updates: dict) -> dict:
             cfg["sa_max_tool_rounds"] = max(1, min(4, int(updates.get("sa_max_tool_rounds"))))
         except (TypeError, ValueError):
             pass
+    if "sa_approvers" in updates and isinstance(updates.get("sa_approvers"), dict):
+        _aps = {}
+        for k, v in (updates.get("sa_approvers") or {}).items():
+            role = str(v or "").lower()
+            if str(k).strip() and role in ("owner", "operator"):
+                _aps[str(k)[:64]] = role
+        cfg["sa_approvers"] = _aps or {"owner": "owner", "operator": "operator"}
     if "production_engine_enabled" in updates:
         cfg["production_engine_enabled"] = bool(updates.get("production_engine_enabled"))
     if "all_on_profile" in updates:

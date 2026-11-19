@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.27">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.27">
-<link rel="stylesheet" href="/static/style.css?v=2.15.27">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.28">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.28">
+<link rel="stylesheet" href="/static/style.css?v=2.15.28">
 </head>
 <body class="stage-empty">
 <div id="star-sparkle" aria-hidden="true"></div>
@@ -562,7 +562,12 @@
           <div class="sa-history-label">最近任务</div>
           <div class="sa-history" id="sa-task-history"><span class="muted">暂无任务</span></div>
         </div>
-      </section>
+                <div class="sa-history-label" style="margin-top:12px">高风险审批历史</div>
+          <div class="searchbar tight" style="display:flex;justify-content:flex-end;gap:8px">
+            <button id="sa-approvals-refresh" class="ghost" style="font-size:12px">刷新审批历史</button>
+          </div>
+          <div id="sa-approvals-list" class="sa-history"><span class="muted">暂无审批记录</span></div>
+</section>
         <section class="sa-sec is-observe sa-config-view-hidden" id="sa-unified-control-sec">
           <div class="sa-sec-h">统一总控会话
             <span class="muted" id="sa-unified-mode-label">自动调度</span>
@@ -1166,7 +1171,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.15.27"></script>
+<script src="/static/app.js?v=2.15.28"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>

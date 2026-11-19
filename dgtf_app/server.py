@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.27"
+APP_VERSION = "2.15.28"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -21409,6 +21409,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "cache": _cache_report()})
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/sa/action/approvals":
+            try:
+                from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                    ActionRuntime as _ART_aps)
+                _lim = int((q.get("limit") or ["50"])[0] or 50)
+                _rows = _ART_aps(
+                    Path(__file__).resolve().parent.parent).list_approvals(_lim)
+                return self._json({"ok": True, "approvals": _rows})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/sa/action/trace":
             try:
                 from dgtf_super_agent.src.dgtf_arch.action_runtime import (
@@ -22794,6 +22804,16 @@ class Handler(BaseHTTPRequestHandler):
                     #   执行后再由 pipeline 的 arch trace 记录最终结果。
                     _route_trace_id = ""
                     try:
+                        if (not bool(_payload_ur.get("dry_run"))
+                                and not bool(_payload_ur.get("perf_probe"))
+                                and not _payload_ur.get("prefer_backend")):
+                            from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                                route_preference as _route_pref)
+                            _rp = _route_pref(
+                                Path(__file__).resolve().parent.parent,
+                                _d_task, _d_ctx, _d_reg)
+                            if _rp:
+                                _d_ctx["prefer_backend"] = _rp
                         if not bool(_payload_ur.get("dry_run")) and not bool(
                                 _payload_ur.get("perf_probe")):
                             from dgtf_super_agent.src.dgtf_arch.action_runtime import (
@@ -23650,11 +23670,27 @@ class Handler(BaseHTTPRequestHandler):
                 _ap = self._read_json() or {}
                 from dgtf_super_agent.src.dgtf_arch.action_runtime import (
                     ActionRuntime as _ART_ap)
+                _approver = str(_ap.get("approver") or "").strip()
+                _role = str(_ap.get("role") or "").lower()
+                try:
+                    from agent_console import load_config as _load_cfg_ap
+                    _map = ((_load_cfg_ap() or {}).get("sa_approvers") or {})
+                except Exception:
+                    _map = {}
+                if not _map:
+                    _map = {"owner": "owner", "operator": "operator"}
+                _want = str(_map.get(_approver) or "")
+                if not _want:
+                    return self._json({"ok": False,
+                                       "error": "unknown_approver"}, 403)
+                if _role != _want:
+                    return self._json({"ok": False,
+                                       "error": "role_mismatch",
+                                       "expected": _want}, 403)
                 _res = _ART_ap(Path(__file__).resolve().parent.parent).approve(
                     str(_ap.get("trace_id") or ""),
                     int(_ap.get("index") or 0),
-                    str(_ap.get("approver") or ""),
-                    str(_ap.get("role") or ""),
+                    _approver, _role,
                     bool(_ap.get("approved", True)),
                     str(_ap.get("reason") or ""))
                 return self._json(_res,
