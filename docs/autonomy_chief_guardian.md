@@ -108,6 +108,9 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **本地 LLM 兜底**：项目健康报 `local_llm_down` 且 App 正常时，总守护直接拉起
   8772（离线环境、日志 `dgtf_memory/chief_local_llm.log`，300s 冷却）；
   BGE/TSA 仍由 App 侧 watchdog 管理。
+- **DSH 状态适配**：sa_subsystems 覆盖 dsh_guard（tick/错误/pending）、
+  dsh_recovery（last ok/reason/age/history）、dsh_current_pin；失败恢复报
+  `dsh_recovery_failed`(med)，guard tick 超 25h 报 `dsh_guard_stale`(low)。
 - **SA 新子系统适配**：`sa_subsystems.py` 覆盖 workflow_job_history/live、
   team_tasks、jobs、subagents、context policy、agent_console config、spill、
   approvals；stale/failed/invalid 分别报 `workflow_stale`(med)、

@@ -267,6 +267,18 @@ class TestProjectHealth(unittest.TestCase):
         self.assertIn("external_automation_unresolved", kinds)
         self.assertEqual(d["components"]["actions"]["open_external"], 1)
 
+    def test_dsh_recovery_failure_is_reported(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, m = self._mk(td)
+            (m / "dsh_recovery_state.json").write_text(json.dumps(
+                {"last": {"ok": False, "reason": "recover_timeout",
+                          "at": time.time()}}), encoding="utf-8")
+            d = ph.snapshot(td, {"app": {"ok": True},
+                                 "dsh": {"ok": True},
+                                 "architecture": {"ok": True}}, force=True)
+        kinds = {a.get("kind") for a in d["anomalies"]}
+        self.assertIn("dsh_recovery_failed", kinds)
+
     def test_slow_local_service_is_reported(self):
         with tempfile.TemporaryDirectory() as td:
             root, m = self._mk(td)

@@ -157,4 +157,45 @@ def _sa_subsystems(root: Path) -> dict:
                       if isinstance(x, dict)
                       and str(x.get("status") or "") in ("pending", "open"))
     out["approvals_pending"] = pending
+
+    # DSH 守卫/恢复/会话固定状态（只读）。
+    dm = root / "dgtf_memory"
+    dg = _load_json(dm / "dsh_guard.json") if (dm / "dsh_guard.json").is_file() else None
+    dr = _load_json(dm / "dsh_recovery_state.json") if (dm / "dsh_recovery_state.json").is_file() else None
+    dp = _load_json(dm / "dsh_current_pin.json") if (dm / "dsh_current_pin.json").is_file() else None
+    _last = (dr or {}).get("last") or {}
+    _lt = 0.0
+    try:
+        _lt = float((dg or {}).get("last_tick") or 0)
+    except Exception:  # noqa: BLE001
+        _lt = 0.0
+    _rat = 0.0
+    try:
+        _rat = float(_last.get("at") or 0)
+    except Exception:  # noqa: BLE001
+        _rat = 0.0
+    _pat = 0.0
+    try:
+        _pat = float((dp or {}).get("pinned_at") or 0)
+    except Exception:  # noqa: BLE001
+        _pat = 0.0
+    out["dsh_state"] = {
+        "guard": {"present": isinstance(dg, dict),
+                  "enabled": bool((dg or {}).get("enabled")),
+                  "last_tick_age_s": (round(now - _lt, 1) if _lt else None),
+                  "checks": int((dg or {}).get("checks") or 0),
+                  "last_error": str((dg or {}).get("last_error")
+                                    or "")[:200],
+                  "pending_dispatch": str(
+                      (dg or {}).get("pending_dispatch") or "")[:120]},
+        "recovery": {"present": isinstance(dr, dict),
+                     "last_ok": _last.get("ok"),
+                     "reason": str(_last.get("reason") or "")[:120],
+                     "age_s": (round(now - _rat, 1) if _rat else None),
+                     "history": len((dr or {}).get("history") or [])},
+        "pin": {"present": isinstance(dp, dict),
+                "session_id": str((dp or {}).get("session_id")
+                                  or "")[:120],
+                "age_s": (round(now - _pat, 1) if _pat else None)},
+    }
     return out

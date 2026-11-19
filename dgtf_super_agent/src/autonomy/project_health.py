@@ -589,6 +589,21 @@ def snapshot(root=".", sensors: dict = None, force: bool = False) -> dict:
         _cfg = _sa.get("config") or {}
         if _cfg.get("present") and not _cfg.get("ok"):
             anomalies.append({"kind": "sa_config_invalid", "severity": "med"})
+        _dsh = _sa.get("dsh_state") or {}
+        _rd = _dsh.get("recovery") or {}
+        if _rd.get("present") and _rd.get("last_ok") is False:
+            anomalies.append({"kind": "dsh_recovery_failed",
+                              "severity": "med",
+                              "detail": str(_rd.get("reason") or "")[:120]})
+        _gd = _dsh.get("guard") or {}
+        try:
+            _ga = float(_gd.get("last_tick_age_s") or 0)
+        except Exception:  # noqa: BLE001
+            _ga = 0.0
+        if _gd.get("enabled") and _ga > 90000:
+            anomalies.append({"kind": "dsh_guard_stale",
+                              "severity": "low",
+                              "detail": "last_tick_age_s=%s" % round(_ga)})
         if int(_sa.get("approvals_pending") or 0) > 0:
             anomalies.append({"kind": "approvals_pending", "severity": "low",
                               "detail": str(_sa.get("approvals_pending"))})
