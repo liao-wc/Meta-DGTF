@@ -340,6 +340,29 @@ class TestChiefGuardian(unittest.TestCase):
                       automation_scanner=lambda: calls.append(1) or {})
             self.assertEqual(len(calls), 1)
 
+    def test_scan_runs_for_open_action_without_flapping(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            now = time.time()
+            (root / "dgtf_memory").mkdir(parents=True, exist_ok=True)
+            (root / "dgtf_memory" / "improvement_actions.jsonl").write_text(
+                json.dumps({"id": "g1",
+                            "signature": "guardian:headless_automation",
+                            "action": "x", "status": "open",
+                            "at": now - 3600}) + "\n",
+                encoding="utf-8")
+            st = guard_mod._load_state(root)
+            st["app_flapping"] = False
+            st["last_headless_seen"] = now - 2000
+            st["automation_scan_ts"] = 0
+            guard_mod._save_state(root, st)
+            supervise(td, {"app": {"ok": True, "pid": 123}},
+                      cooldown_s=9999, automation_scanner=lambda: {})
+            row = json.loads((root / "dgtf_memory" /
+                              "improvement_actions.jsonl").read_text(
+                                  encoding="utf-8").strip().splitlines()[-1])
+            self.assertEqual(row["status"], "done")
+
     def test_chief_restart_pid_change_is_not_external(self):
         with tempfile.TemporaryDirectory() as td:
             down = {"app": {"ok": False, "error": "down", "pid": 111,

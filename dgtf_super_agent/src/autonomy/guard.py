@@ -247,6 +247,24 @@ def _ensure_open_action(root: Path, signature: str, action: str) -> dict:
             type(exc).__name__, str(exc)[:200])}
 
 
+def _open_guardian_signatures(root: Path) -> set:
+    """当前仍有 open 的总守护动作（用于保持低频归因扫描，支撑自动闭环）。"""
+    p = Path(root) / "dgtf_memory" / "improvement_actions.jsonl"
+    out = set()
+    try:
+        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            try:
+                row = json.loads(line)
+            except Exception:  # noqa: BLE001
+                continue
+            sig = str(row.get("signature") or "")
+            if sig.startswith("guardian:") and row.get("status") == "open":
+                out.add(sig)
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
 def _resolve_guardian_action(root: Path, signature: str) -> dict:
     """外部条件消失 30min 后，自动关闭总守护创建的 open 动作（幂等）。"""
     p = Path(root) / "dgtf_memory" / "improvement_actions.jsonl"
@@ -738,7 +756,8 @@ def supervise(root=".", sensors: dict = None, launcher=None,
     _need_scan = bool(
         st["app_flapping"]
         or int(st.get("bge_procs") or 0) > 2
-        or int(st.get("headless_count") or 0) > 0)
+        or int(st.get("headless_count") or 0) > 0
+        or _open_guardian_signatures(r))
     if _need_scan and (
             now - float(st.get("automation_scan_ts") or 0) >= _scan_iv):
         try:
