@@ -369,6 +369,15 @@ _EVIDENCE_REFRESH = {
         "scripts/review_pending_proposals.py", "--json-out",
         "docs/proposals_self_review_latest.json"],
     "docs/file_integrity_latest.json": ["scripts/file_integrity_check.py"],
+    # 重证据：app_full_check 同时刷新 app_audit + ui_audit，12h 冷却。
+    "docs/app_audit_latest.json": [
+        "scripts/app_full_check.py", "--json-out",
+        "docs/app_audit_latest.json"],
+}
+
+_EVIDENCE_COOLDOWN = {
+    "docs/app_version_latest.json": 600.0,
+    "docs/app_audit_latest.json": 43200.0,
 }
 
 
@@ -783,7 +792,8 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                                and _drift)
             if not _need:
                 continue
-            if now - float(_refresh_ts.get(_rel) or 0) < 21600:
+            if (now - float(_refresh_ts.get(_rel) or 0)
+                    < _EVIDENCE_COOLDOWN.get(_rel, 21600.0)):
                 continue
             _el = evidence_launcher or _default_evidence_launcher
             try:

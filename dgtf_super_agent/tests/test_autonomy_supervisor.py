@@ -475,7 +475,23 @@ class TestArchitecturePolicy(unittest.TestCase):
             calls = []
             supervise(td, sensors, cooldown_s=9999,
                       evidence_launcher=lambda r, rel: calls.append(rel) or {"ok": True})
+            # 10min 冷却内再次 drift 不重复触发
+            supervise(td, sensors, cooldown_s=9999,
+                      evidence_launcher=lambda r, rel: calls.append(rel) or {"ok": True})
             self.assertEqual(calls, ["docs/app_version_latest.json"])
+
+    def test_stale_app_audit_triggers_heavy_refresh(self):
+        with tempfile.TemporaryDirectory() as td:
+            sensors = {"app": {"ok": True},
+                       "architecture": {"ok": True},
+                       "project": {"ok": True, "anomalies": [],
+                                   "components": {"evidence": {
+                                       "docs/app_audit_latest.json": {
+                                           "fresh": False}}}}}
+            calls = []
+            supervise(td, sensors, cooldown_s=9999,
+                      evidence_launcher=lambda r, rel: calls.append(rel) or {"ok": True})
+            self.assertEqual(calls, ["docs/app_audit_latest.json"])
 
     def test_mission_worker_needed_triggers_start_once(self):
         with tempfile.TemporaryDirectory() as td:
