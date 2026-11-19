@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1795086989.511837,
+ "ts": 1795087787.700421,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -21,12 +21,12 @@
   {
    "name": "App 总守护（SA 自主层）",
    "ok": true,
-   "detail": "online=True role=app_chief_guardian age_s=4.9 stopped=False daemon_pid=24020 app_pid=12144 uptime_s=29.4 pid_changes=94 external_pid_changes=54 pid_changes_1h=14 outages=22 outages_1h=4 flapping=True last_outage_s=30.3 repairs=llm0/bge3/tsa1"
+   "detail": "online=True role=app_chief_guardian age_s=5.0 stopped=False daemon_pid=15416 app_pid=22136 uptime_s=286.6 pid_changes=96 external_pid_changes=56 pid_changes_1h=8 outages=23 outages_1h=3 flapping=True last_outage_s=6.8 repairs=llm0/bge3/tsa1"
   },
   {
    "name": "项目全域健康（总守护视角）",
    "ok": false,
-   "detail": "project_ok=False anomalies=['app_restart_hot', 'evidence_stale', 'evidence_stale']"
+   "detail": "project_ok=False anomalies=['app_restart_hot', 'mission_worker_needed', 'app_version_drift', 'evidence_stale', 'evidence_stale']"
   },
   {
    "name": "本地 LLM 8772 /health",
@@ -45,8 +45,8 @@
   },
   {
    "name": "BGE 8771 /health",
-   "ok": true,
-   "detail": "code=200 "
+   "ok": false,
+   "detail": "code=None URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
   },
   {
    "name": "App 8765 监听",
@@ -61,7 +61,7 @@
   {
    "name": "磁盘剩余 >= 2GB",
    "ok": true,
-   "detail": "free=262.5GB"
+   "detail": "free=262.4GB"
   },
   {
    "name": "tracked secret scan",
@@ -80,8 +80,8 @@
   },
   {
    "name": "无 running/queued 任务",
-   "ok": true,
-   "detail": "running=0"
+   "ok": false,
+   "detail": "running=1"
   },
   {
    "name": "提案 pending <= 20",
@@ -101,38 +101,40 @@
   {
    "name": "_audit_tmp 大小 < 100MB",
    "ok": true,
-   "detail": "size=30718270B"
+   "detail": "size=30725536B"
   },
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": false,
-   "detail": "age=21647s"
+   "detail": "age=22445s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": false,
-   "detail": "age=15075s"
+   "detail": "age=15873s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
    "ok": false,
-   "detail": "age=119537s"
+   "detail": "age=120335s"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.15.40"
+   "detail": "2.15.42"
   }
  ],
  "fails": [],
  "warnings": [
-  "项目全域健康（总守护视角）: project_ok=False anomalies=['app_restart_hot', 'evidence_stale', 'evidence_stale']",
-  "docs/app_audit_latest.json 新鲜(<2h): age=21647s",
-  "docs/outputs_audit_latest.json 新鲜(<2h): age=15075s",
-  "docs/proposals_reassess_latest.json 新鲜(<2h): age=119537s"
+  "项目全域健康（总守护视角）: project_ok=False anomalies=['app_restart_hot', 'mission_worker_needed', 'app_version_drift', 'evidence_stale', 'evidence_stale']",
+  "BGE 8771 /health: code=None URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>",
+  "无 running/queued 任务: running=1",
+  "docs/app_audit_latest.json 新鲜(<2h): age=22445s",
+  "docs/outputs_audit_latest.json 新鲜(<2h): age=15873s",
+  "docs/proposals_reassess_latest.json 新鲜(<2h): age=120335s"
  ],
  "repairs": [],
- "free_gb": 262.5,
- "outputs_size_mb": 1569.9,
- "memory_size_mb": 10526.1
+ "free_gb": 262.4,
+ "outputs_size_mb": 1570.4,
+ "memory_size_mb": 10532.6
 }

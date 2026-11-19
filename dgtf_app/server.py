@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.41"
+APP_VERSION = "2.15.42"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -23000,6 +23000,19 @@ class Handler(BaseHTTPRequestHandler):
                         _pcfg = (Path(__file__).resolve().parent.parent
                                  / "dgtf_memory" / "agent_console" / "config.json")
                         _cfg = json.loads(_pcfg.read_text(encoding="utf-8"))
+                        try:
+                            from dgtf_super_agent.src.profiles import (
+                                normalize as _pnorm,
+                                recommendations as _prec)
+                            _dprof = _pnorm(_cfg.get("profile"))
+                            _d_ctx["profile"] = _dprof
+                            if "permission" not in _payload_ur:
+                                _d_ctx["permission"] = str(
+                                    _cfg.get("permission")
+                                    or _prec(_dprof).get("permission")
+                                    or "workspace-write")
+                        except Exception:
+                            _d_ctx.setdefault("profile", "standard")
                         _d_ctx["feedback_rl_explore"] = bool(
                             _cfg.get("feedback_rl_explore", False))
                         try:
@@ -23134,6 +23147,9 @@ class Handler(BaseHTTPRequestHandler):
                                "attempts": [], "plan": {}, "timeline": [],
                                "dispatch_events": [], "arch": {},
                                "route_trace_id": _route_trace_id,
+                               "profile": _d_ctx.get("profile", ""),
+                               "permission": _d_ctx.get("permission", ""),
+                               "task_class": _d_ctx.get("task_class", ""),
                                "session_id": _d_sid,
                                "priority": _payload_ur.get("priority"),
                                "history_turns": (len(_d_ctx.get("history") or []) // 2)}
@@ -23243,6 +23259,9 @@ class Handler(BaseHTTPRequestHandler):
                         "timeline": _bd.timeline(_d_events),
                         "dispatch_events": _d_events[-40:],
                         "route_trace_id": _route_trace_id,
+                        "profile": _d_ctx.get("profile", ""),
+                        "permission": _d_ctx.get("permission", ""),
+                        "task_class": _d_ctx.get("task_class", ""),
                         "session_id": _d_sid,
                         "history_turns": (len(_d_ctx.get("history") or []) // 2)}
                     _d_run = _normalize_sa_run(_d_run)

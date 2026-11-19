@@ -2620,6 +2620,46 @@ let saWfNotified = null;
 let saVizTimer = null;
 let saVizTm = null;
 let saVizLastHash = '';
+let saVizPlansCache = {};
+let saVizWfCache = {};
+let saVizTeamCache = {};
+let saVizApprovalCache = {};
+let saVizDetailTrigger = null;
+function clearSaVizDetail() {
+  const el = $('#sa-viz-job-detail');
+  if (el) el.innerHTML = '';
+  try {
+    if (saVizDetailTrigger && saVizDetailTrigger.isConnected) {
+      saVizDetailTrigger.focus({preventScroll: true});
+    }
+  } catch (_) {}
+  saVizDetailTrigger = null;
+}
+function showSaVizDetail(text, title) {
+  const el = $('#sa-viz-job-detail');
+  if (!el) return;
+  el.innerHTML = '';
+  const close = document.createElement('button');
+  close.className = 'sa-viz-detail-close';
+  close.type = 'button';
+  close.setAttribute('aria-label', '关闭详情');
+  close.textContent = '×';
+  close.onclick = clearSaVizDetail;
+  const body = document.createElement('div');
+  body.className = 'sa-viz-detail-body';
+  body.textContent = String(text || '');
+  el.appendChild(close);
+  if (title) {
+    const h = document.createElement('div');
+    h.className = 'sa-viz-detail-title';
+    h.textContent = String(title);
+    el.appendChild(h);
+  }
+  el.appendChild(body);
+  try {
+    el.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+  } catch (_) {}
+}
 async function loadSaVizToken() {
   try {
     let sid = (typeof dgtfAgentSession !== 'undefined' && dgtfAgentSession) || '';
@@ -2669,9 +2709,136 @@ function _vBar(parts, label) {
       + '" aria-label="' + _vEsc(label + ' ' + x[0] + '：' + x[1]) + '"></span>' : '';
   }).join('');
 }
+async function loadSaVizJobDetail(jid) {
+  showSaVizDetail('读取任务详情…', '任务详情');
+  try {
+    const d = await api('/api/super_agent/jobs?job_id='
+      + encodeURIComponent(jid));
+    const j = (d && d.job) || {};
+    if (!j.id) {
+      showSaVizDetail('任务不存在：' + jid, '任务详情');
+      return;
+    }
+    const fmt = function (v) {
+      const n = Number(v || 0);
+      return n > 0 ? new Date(n * 1000).toLocaleString() : '-';
+    };
+    const meta = j.meta && typeof j.meta === 'object'
+      ? JSON.stringify(j.meta, null, 1) : String(j.meta || '');
+    const lines = [
+      'ID：' + j.id,
+      '类型：' + (j.kind || 'job') + ' · 状态：' + (j.status || ''),
+      'Owner：' + (j.owner || '-'),
+      '标题：' + (j.title || '-'),
+      '创建：' + fmt(j.created_at) + ' · 更新：' + fmt(j.updated_at),
+      '结束：' + fmt(j.finished_at),
+      meta ? ('Meta：' + meta) : '',
+      j.result ? ('结果：' + String(j.result)) : '',
+      j.error ? ('错误：' + String(j.error)) : '',
+    ].filter(Boolean);
+    showSaVizDetail(lines.join('\n'), '任务详情');
+  } catch (e) {
+    showSaVizDetail('任务详情读取失败：' + (e.message || e), '任务详情');
+  }
+}
+function loadSaVizPlanDetail(mid) {
+  const x = saVizPlansCache[String(mid)] || {};
+  if (!x.mission_id) {
+    showSaVizDetail('计划不存在：' + mid, '计划详情');
+    return;
+  }
+  const g = x.goal_rounds || {};
+  const lines = [
+    '使命：' + (x.mission_id || '-'),
+    '目标：' + (x.goal || '-'),
+    '计划状态：' + (x.plan_status || 'pending'),
+    '执行状态：' + (x.status || '-'),
+    '子任务：' + (x.plan_child || '-'),
+    g.max_goal_rounds ? ('轮次：' + (g.rounds_started || 0) + '/'
+      + g.max_goal_rounds + ' · phase=' + (g.phase || '-')) : '',
+    '计划内容：', String(x.plan_output || '（空）').slice(0, 3000),
+  ].filter(Boolean);
+  showSaVizDetail(lines.join('\n'), '计划详情');
+}
+function loadSaVizWorkflowDetail(jid) {
+  const x = saVizWfCache[String(jid)] || {};
+  if (!x.job_id) {
+    showSaVizDetail('工作流记录不存在：' + jid, '工作流详情');
+    return;
+  }
+  const lines = [
+    'Job：' + x.job_id,
+    '状态：' + (x.status || '-'),
+    '完成项：' + (x.count || 0),
+    '错误：' + (x.error || '-'),
+  ];
+  showSaVizDetail(lines.join('\n'), '工作流详情');
+}
+function loadSaVizTeamDetail(tid) {
+  const x = saVizTeamCache[String(tid)] || {};
+  if (!x.title && !x.id) {
+    showSaVizDetail('任务不存在：' + tid, '团队任务详情');
+    return;
+  }
+  const lines = [
+    '任务：' + (x.id || '-'),
+    '标题：' + (x.title || '-'),
+    '状态：' + (x.status || '-'),
+    'Owner：' + (x.owner || '-'),
+    '依赖：' + ((x.blocked_by || []).join(', ') || '无'),
+    '结果：' + (x.result || '-'),
+    '错误：' + (x.error || '-'),
+  ];
+  showSaVizDetail(lines.join('\n'), '团队任务详情');
+}
+function loadSaVizApprovalDetail(key) {
+  const x = saVizApprovalCache[String(key)] || {};
+  if (!x.status && !x.command && !x.goal_title) {
+    showSaVizDetail('审批记录不存在：' + key, '审批详情');
+    return;
+  }
+  const fmt = function (v) {
+    const n = Number(v || 0);
+    return n > 0 ? new Date(n * 1000).toLocaleString() : '-';
+  };
+  const lines = [
+    '目标：' + (x.goal_id || '-') + ' · ' + (x.goal_title || '-'),
+    '状态：' + (x.status || '-'),
+    '风险：' + (x.risk || '-'),
+    '工具/匹配：' + ((x.matches || []).join(', ') || '-'),
+    '命令：' + (x.command || '-'),
+    '创建：' + fmt(x.created),
+    '决定：' + (x.decided_by || '-') + ' · ' + fmt(x.decided_at),
+    '理由：' + (x.reason || x.decision_reason || '-'),
+  ];
+  showSaVizDetail(lines.join('\n'), '审批详情');
+}
 async function loadSaViz() {
   const page = document.querySelector('#sa-viz');
   if (!page || !page.classList.contains('active')) return;
+  if (!window.__saVizJobBound) {
+    window.__saVizJobBound = true;
+    const openRow = function (target) {
+      if (!target || !target.closest) return false;
+      const job = target.closest('[data-job-id]');
+      if (job) { saVizDetailTrigger = job; loadSaVizJobDetail(job.getAttribute('data-job-id')); return true; }
+      const plan = target.closest('[data-plan-id]');
+      if (plan) { saVizDetailTrigger = plan; loadSaVizPlanDetail(plan.getAttribute('data-plan-id')); return true; }
+      const wf = target.closest('[data-wf-id]');
+      if (wf) { saVizDetailTrigger = wf; loadSaVizWorkflowDetail(wf.getAttribute('data-wf-id')); return true; }
+      const team = target.closest('[data-team-id]');
+      if (team) { saVizDetailTrigger = team; loadSaVizTeamDetail(team.getAttribute('data-team-id')); return true; }
+      const ap = target.closest('[data-approval-id]');
+      if (ap) { saVizDetailTrigger = ap; loadSaVizApprovalDetail(ap.getAttribute('data-approval-id')); return true; }
+      return false;
+    };
+    page.addEventListener('click', function (e) { openRow(e.target); });
+    page.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { clearSaVizDetail(); return; }
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (openRow(e.target)) e.preventDefault();
+    });
+  }
   clearTimeout(saVizTimer);
   try {
     const r = await api('/api/super_agent/acceptance');
@@ -2762,7 +2929,10 @@ async function loadSaViz() {
         const st = String(x.status || '');
         const cls = st === 'done' ? 'done' : (st === 'failed' || st === 'stale'
           ? 'failed' : (st === 'running' ? 'running' : 'paused'));
-        return '<div class="sa-viz-row"><span class="sa-chip ' + cls + '">'
+        return '<div class="sa-viz-row" data-job-id="' + _vEsc(x.id || '')
+          + '" data-tip="查看任务详情 · ' + _vEsc(x.id || '')
+          + '" tabindex="0" role="button" aria-label="查看任务详情 '
+          + _vEsc(x.id || '') + '"><span class="sa-chip ' + cls + '">'
           + _vEsc(st) + '</span><span class="grow">'
           + _vEsc((x.kind || 'job') + ' · ' + (x.title || x.id || ''))
           + '</span><span class="muted sa-viz-mono">'
@@ -2775,6 +2945,8 @@ async function loadSaViz() {
       plansEl.innerHTML = ps.length ? ps.map(function (x) {
         const s = x.plan_status || 'pending';
         const g = x.goal_rounds || {};
+        const mid = String(x.mission_id || '');
+        saVizPlansCache[mid] = x;
         const roundTxt = g.max_goal_rounds
           ? ('R ' + (g.rounds_started || 0) + '/' + g.max_goal_rounds
             + '<span class="sa-viz-mini"><i style="width:'
@@ -2782,7 +2954,9 @@ async function loadSaViz() {
               / Math.max(1, Number(g.max_goal_rounds || 1)) * 100)).toFixed(1)
             + '%"></i></span>')
           : '';
-        return '<div class="sa-viz-row"><span class="sa-chip '
+        return '<div class="sa-viz-row" data-plan-id="' + _vEsc(mid)
+          + '" data-tip="查看计划详情 · ' + _vEsc(x.goal || mid)
+          + '" tabindex="0" role="button" aria-label="查看计划详情"><span class="sa-chip '
           + (s === 'approved' ? 'done' : (s === 'rejected' ? 'failed' : 'paused'))
           + '">' + _vEsc(s) + '</span><span class="grow">'
           + _vEsc(x.goal || x.mission_id || '') + '</span>'
@@ -2793,9 +2967,13 @@ async function loadSaViz() {
     const approvalsEl = $('#sa-viz-approvals');
     if (approvalsEl) {
       const ar = (ah && ah.items) || [];
-      approvalsEl.innerHTML = ar.length ? ar.map(function (x) {
+      approvalsEl.innerHTML = ar.length ? ar.map(function (x, i) {
         const s = String(x.status || '');
-        return '<div class="sa-viz-row"><span class="sa-chip '
+        const key = 'ap-' + i;
+        saVizApprovalCache[key] = x;
+        return '<div class="sa-viz-row" data-approval-id="' + _vEsc(key)
+          + '" data-tip="查看审批详情 · ' + _vEsc(x.goal_title || key)
+          + '" tabindex="0" role="button" aria-label="查看审批详情"><span class="sa-chip '
           + (s === 'approved' ? 'done' : (s === 'rejected' ? 'failed' : 'paused'))
           + '">' + _vEsc(s) + '</span><span class="grow">'
           + _vEsc(x.goal_title || x.matches && x.matches.join(',') || '')
@@ -2815,10 +2993,14 @@ async function loadSaViz() {
       });
       wfEl.innerHTML = rows.length ? rows.slice(0, 8).map(function (x) {
         const st = String(x.status || '');
-        return '<div class="sa-viz-row"><span class="sa-chip '
+        const jid = String(x.job_id || '');
+        saVizWfCache[jid] = x;
+        return '<div class="sa-viz-row" data-wf-id="' + _vEsc(jid)
+          + '" data-tip="查看工作流详情 · ' + _vEsc(jid)
+          + '" tabindex="0" role="button" aria-label="查看工作流详情"><span class="sa-chip '
           + (st === 'done' ? 'done' : (st === 'failed' || st === 'stale' ? 'failed' : 'running'))
           + '">' + _vEsc(st) + '</span><span class="grow sa-viz-mono">'
-          + _vEsc(x.job_id || '') + '</span><span class="muted">'
+          + _vEsc(jid) + '</span><span class="muted">'
           + _vEsc(x.count || 0) + ' 项</span></div>';
       }).join('') : '<div class="sa-viz-empty">暂无工作流记录</div>';
     }
@@ -2826,8 +3008,12 @@ async function loadSaViz() {
     if (teamEl) {
       const readyRows = team.ready || [];
       teamEl.innerHTML = readyRows.length ? readyRows.slice(0, 8).map(function (x) {
-        return '<div class="sa-viz-row"><span class="sa-chip running">ready</span>'
-          + '<span class="grow">' + _vEsc(x.title || x.id || '') + '</span>'
+        const tid = String(x.id || x.title || '');
+        saVizTeamCache[tid] = x;
+        return '<div class="sa-viz-row" data-team-id="' + _vEsc(tid)
+          + '" data-tip="查看团队任务详情 · ' + _vEsc(x.title || tid)
+          + '" tabindex="0" role="button" aria-label="查看团队任务详情"><span class="sa-chip running">ready</span>'
+          + '<span class="grow">' + _vEsc(x.title || tid) + '</span>'
           + '<span class="muted sa-viz-mono">' + _vEsc((x.blocked_by || []).length) + ' deps</span></div>';
       }).join('') : '<div class="sa-viz-empty">暂无就绪任务</div>';
     }
@@ -11814,6 +12000,12 @@ function initTips() {
     if (to && el.contains(to)) return;
     hideTip();
   });
+  // 键盘焦点也给出提示：可视化里的任务行等可用 Tab/Enter 操作。
+  document.addEventListener('focusin', e => {
+    const el = e.target && e.target.closest && e.target.closest('[data-tip]');
+    if (el) place(el);
+  });
+  document.addEventListener('focusout', hideTip);
   // 气泡是相对视口定位的 ⇒ 任何滚动/失焦都让位置失效，直接收掉
   window.addEventListener('scroll', hideTip, true);
   window.addEventListener('blur', hideTip);
@@ -18173,6 +18365,13 @@ function _saControlRender(run) {
     }
     if (run.final) text += "\n\n" + _saCtrlText(run.final);
   }
+  const _dyn = [];
+  if (run.profile) _dyn.push("profile=" + _saCtrlText(run.profile));
+  if (run.permission) _dyn.push("permission=" + _saCtrlText(run.permission));
+  if (run.task_class) _dyn.push("class=" + _saCtrlText(run.task_class));
+  if (run.route_trace_id) _dyn.push("route=" + _saCtrlText(run.route_trace_id));
+  if (run.trace_id) _dyn.push("action=" + _saCtrlText(run.trace_id));
+  if (_dyn.length) text += "\n动态：" + _dyn.join(" · ");
   st.textContent = text;
   const steps = Array.isArray(run.steps) ? run.steps : [];
   tl.innerHTML = steps.length ? steps.map(function (s) {

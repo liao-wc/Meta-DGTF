@@ -2594,6 +2594,15 @@ def main() -> int:
     check("SA 深度可视化轮询去抖",
           "__saVizRenders" in js and "saVizLastHash" in js,
           "")
+    check("SA 深度可视化任务可下钻",
+          'id="sa-viz-job-detail"' in html
+          and "loadSaVizJobDetail" in js
+          and "data-job-id" in js,
+          "")
+    check("SA 深度可视化计划/工作流/团队可下钻",
+          "data-plan-id" in js and "data-wf-id" in js
+          and "data-team-id" in js and "loadSaVizPlanDetail" in js,
+          "")
     check("对话自动追踪最新消息：沿用跟随中/已暂停按钮 + 空闲跟随 + 用户滚动暂停",
           'id="dsh-follow-btn"' in html
           and html.count('id="dsh-follow-btn"') == 1
