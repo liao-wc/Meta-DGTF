@@ -308,6 +308,42 @@ def _bge_process_running() -> bool:
     return bool(_process_cmdlines("rag_embed_service.py"))
 
 
+def _automation_scan() -> dict:
+    """只读扫描：无头浏览器进程 + BGE 实例数，用于外部重启归因。"""
+    try:
+        ps = ("Get-CimInstance Win32_Process | Where-Object { "
+              "$_.CommandLine -match '--headless|rag_embed_service' } | "
+              "Select-Object ProcessId,ParentProcessId,Name,CommandLine | "
+              "ConvertTo-Json -Compress")
+        r = subprocess.run(
+            ["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+            capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=10,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        out = (r.stdout or "").strip()
+        rows = json.loads(out) if out else []
+        if isinstance(rows, dict):
+            rows = [rows]
+    except Exception:  # noqa: BLE001
+        rows = []
+    headless = []
+    bge = 0
+    for x in rows or []:
+        if not isinstance(x, dict):
+            continue
+        cmd = str(x.get("CommandLine") or "")
+        name = str(x.get("Name") or "").lower()
+        if "rag_embed_service.py" in cmd:
+            bge += 1
+        if "--headless" in cmd and (name.startswith("msedge")
+                                    or name.startswith("chrome")):
+            headless.append({"pid": x.get("ProcessId"),
+                             "parent": x.get("ParentProcessId"),
+                             "name": x.get("Name"),
+                             "cmd": cmd[:240]})
+    return {"headless": headless[:5], "bge_procs": bge}
+
+
 def _default_bge_launcher(root: Path) -> dict:
     """BGE 8771 掉线兜底拉起（App watchdog 之外的最后一层）。"""
     py = root / "local_model" / "envs" / "dgtf_llm_env" / "Scripts" / "python.exe"
@@ -444,7 +480,8 @@ def supervise(root=".", sensors: dict = None, launcher=None,
               dsh_launcher=None, mission_launcher=None,
               local_llm_launcher=None, bge_launcher=None,
               tsa_launcher=None, boot_check_launcher=None,
-              bge_probe=None, evidence_launcher=None) -> dict:
+              bge_probe=None, evidence_launcher=None,
+              automation_scanner=None) -> dict:
     """Observe 11 layers + App; repair only the safe, reversible part.
 
     ★ 2026-11-19：App 总守护（chief guardian）契约。
@@ -627,6 +664,34 @@ def supervise(root=".", sensors: dict = None, launcher=None,
         _event(r, {"ts": now, "role": ROLE, "event": "app_flapping_clear",
                    "pid_changes_1h": st["app_pid_changes_1h"],
                    "outages_1h": st["app_outages_1h"]})
+    # 自动化归因：flapping 时每 5min 只读扫描无头浏览器/BGE 进程数。
+    if st["app_flapping"] and (
+            now - float(st.get("automation_scan_ts") or 0) >= 300):
+        try:
+            _scan = (automation_scanner or _automation_scan)()
+        except Exception:  # noqa: BLE001
+            _scan = {}
+        st["automation_scan_ts"] = now
+        _hl = list((_scan or {}).get("headless") or [])[:5]
+        st["headless_browsers"] = _hl
+        st["headless_count"] = len(_hl)
+        try:
+            _bge_n = int((_scan or {}).get("bge_procs") or 0)
+        except Exception:  # noqa: BLE001
+            _bge_n = 0
+        st["bge_procs"] = _bge_n
+        if _hl and now - float(st.get("last_headless_alert") or 0) >= 1800:
+            st["last_headless_alert"] = now
+            st["alerts_total"] = int(st.get("alerts_total") or 0) + 1
+            st["last_alert_ts"] = now
+            _alert(r, {"kind": "headless_automation", "severity": "med",
+                       "detail": "count=%d pids=%s" % (
+                           len(_hl), [x.get("pid") for x in _hl])})
+        if _bge_n > 2 and now - float(
+                st.get("last_bge_dup_alert") or 0) >= 1800:
+            st["last_bge_dup_alert"] = now
+            _alert(r, {"kind": "bge_duplicate", "severity": "med",
+                       "detail": "bge_procs=%d" % _bge_n})
     # 指数退避：300s → 600 → 1200 → 2400；degraded 后固定 30 分钟一次。
     eff_cooldown = float(cooldown_s) * (2 ** min(attempts, 4))
     if st["degraded"]:
@@ -878,6 +943,8 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 "boot_checks": int(st.get("boot_checks") or 0),
                 "evidence_refreshes": int(
                     st.get("evidence_refreshes") or 0),
+                "headless_count": int(st.get("headless_count") or 0),
+                "bge_procs": int(st.get("bge_procs") or 0),
                 "app_pid_changes_1h": int(st.get("app_pid_changes_1h") or 0),
                 "app_outages_1h": int(st.get("app_outages_1h") or 0),
                 "app_flapping": bool(st.get("app_flapping")),
@@ -959,6 +1026,8 @@ def status(root=".") -> dict:
             "tsa_repairs": int(st.get("tsa_repairs") or 0),
             "boot_checks": int(st.get("boot_checks") or 0),
             "evidence_refreshes": int(st.get("evidence_refreshes") or 0),
+            "headless_count": int(st.get("headless_count") or 0),
+            "bge_procs": int(st.get("bge_procs") or 0),
             "app_pid_changes_1h": int(st.get("app_pid_changes_1h") or 0),
             "app_outages_1h": int(st.get("app_outages_1h") or 0),
             "app_flapping": bool(st.get("app_flapping")),

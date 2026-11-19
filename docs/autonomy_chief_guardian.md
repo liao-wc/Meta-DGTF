@@ -35,6 +35,9 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
   不再因 safe-delete 失败留下僵尸锁。
 - **按需拉起**：项目健康出现 `mission_worker_needed`（queued>0 且 worker 不在）时，
   总守护安全拉起一个 mission_worker（120s 冷却，OS 锁防重复）。
+- **自动化归因扫描**：flapping 时每 5min 只读扫描无头浏览器进程与 BGE 实例数，
+  发现即告警 `headless_automation` / `bge_duplicate`（30min 冷却），
+  state 暴露 headless_count/bge_procs/automation_scan_ts。
 - **重启风暴规则兜底**：`app_flapping` 或 1h pid 变化≥8 时，App 刚 down 的
   前 **8s** 总守护不抢跑（让外部重启动作先完成）；超过宽限仍由总守护恢复，
   避免双启动竞争。

@@ -206,7 +206,7 @@ class TestChiefGuardian(unittest.TestCase):
             st["last_flap_alert_ts"] = now - 2000
             guard_mod._save_state(root, st)
             supervise(td, {"app": {"ok": True, "pid": 123}},
-                      cooldown_s=9999)
+                      cooldown_s=9999, automation_scanner=lambda: {})
             snap = status(td)
             alerts = (root / "dgtf_memory" / "autonomy" /
                       "alerts.jsonl").read_text(encoding="utf-8")
@@ -227,14 +227,38 @@ class TestChiefGuardian(unittest.TestCase):
             down = {"app": {"ok": False, "error": "down", "pid": 111,
                             "port_open": False}}
             supervise(td, down, cooldown_s=0, repair_enabled=True,
-                      launcher=lambda r: calls.append(1) or {"ok": True})
+                      launcher=lambda r: calls.append(1) or {"ok": True},
+                      automation_scanner=lambda: {})
             self.assertEqual(calls, [])
             st = guard_mod._load_state(root)
             st["app_down_since"] = now - 10
             guard_mod._save_state(root, st)
             supervise(td, down, cooldown_s=0, repair_enabled=True,
-                      launcher=lambda r: calls.append(1) or {"ok": True})
+                      launcher=lambda r: calls.append(1) or {"ok": True},
+                      automation_scanner=lambda: {})
             self.assertEqual(len(calls), 1)
+
+    def test_automation_scan_alerts_headless_and_bge(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            now = time.time()
+            st = guard_mod._load_state(root)
+            st["app_pid_change_history"] = [now - 60 * i for i in range(4)]
+            st["app_flapping"] = True
+            guard_mod._save_state(root, st)
+            scan = {"headless": [{"pid": 9, "parent": 1,
+                                  "name": "msedge.exe",
+                                  "cmd": "--headless"}],
+                    "bge_procs": 4}
+            g = supervise(td, {"app": {"ok": True, "pid": 123}},
+                          cooldown_s=9999,
+                          automation_scanner=lambda: scan)
+            self.assertEqual(g["state"]["headless_count"], 1)
+            self.assertEqual(g["state"]["bge_procs"], 4)
+            text = (root / "dgtf_memory" / "autonomy" /
+                    "alerts.jsonl").read_text(encoding="utf-8")
+            self.assertIn("headless_automation", text)
+            self.assertIn("bge_duplicate", text)
 
     def test_chief_restart_pid_change_is_not_external(self):
         with tempfile.TemporaryDirectory() as td:
