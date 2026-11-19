@@ -1,0 +1,10 @@
+{
+ "schema": "dgtf.source_delivery_async_persist.v1",
+ "job_id": "sdjob-cf51a97f5af9",
+ "status_after_restart": "done",
+ "ok": true,
+ "branch": "autonomy/20261120-062349-ba258a",
+ "commit": "b5925e2df095ca44f37c5c7881f5ee77a5f1237b",
+ "persisted": true,
+ "main_file_exists": false
+}

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.63"
+APP_VERSION = "2.15.64"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -18470,6 +18470,36 @@ def _schedule_preview(data):
     }
 
 
+def _sd_job_disk_path(jid):
+    _d = Path(__file__).resolve().parent.parent / "dgtf_memory" / "source_jobs"
+    _d.mkdir(parents=True, exist_ok=True)
+    return _d / (str(jid) + ".json")
+
+
+def _sd_job_save(rec):
+    try:
+        import json as _json
+        _sd_job_disk_path(rec.get("id")).write_text(
+            _json.dumps(rec, ensure_ascii=False, indent=1, default=str),
+            encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _sd_job_load(jid):
+    try:
+        import json as _json
+        rec = _json.loads(_sd_job_disk_path(jid).read_text(encoding="utf-8"))
+        _age = time.time() - float(rec.get("updated") or rec.get("created") or 0)
+        if rec.get("status") == "running" and _age > 120:
+            rec["status"] = "interrupted"
+            rec["error"] = "app_restarted"
+            _sd_job_save(rec)
+        return rec
+    except Exception:
+        return None
+
+
 _SD_JOBS = {}
 _SD_JOBS_LOCK = _threading.Lock()
 
@@ -18478,6 +18508,7 @@ def _sd_job_start(root, payload):
     """源码交付异步 job：立即返回 job_id，后台线程执行 deliver。"""
     _jid = "sdjob-" + secrets.token_hex(6)
     _rec = {"id": _jid, "status": "running", "created": time.time(),
+            "updated": time.time(),
             "task": str(payload.get("task") or "")[:200],
             "result": None, "error": ""}
     with _SD_JOBS_LOCK:
@@ -18486,6 +18517,7 @@ def _sd_job_start(root, payload):
             for _x in _old[:max(0, len(_SD_JOBS) - 99)]:
                 _SD_JOBS.pop(_x.get("id"), None)
         _SD_JOBS[_jid] = _rec
+    _sd_job_save(_rec)
 
     def _work():
         try:
@@ -18502,11 +18534,15 @@ def _sd_job_start(root, payload):
                 _rec["status"] = "done" if _out.get("ok") else "failed"
                 _rec["error"] = str(_out.get("error") or "")
                 _rec["ended"] = time.time()
+                _rec["updated"] = time.time()
+                _sd_job_save(_rec)
         except Exception as _exc:  # noqa: BLE001
             with _SD_JOBS_LOCK:
                 _rec["status"] = "failed"
                 _rec["error"] = str(_exc)[:400]
                 _rec["ended"] = time.time()
+                _rec["updated"] = time.time()
+                _sd_job_save(_rec)
 
     _threading.Thread(target=_work, daemon=True).start()
     return dict(_rec)
@@ -21901,6 +21937,8 @@ class Handler(BaseHTTPRequestHandler):
             _sjid = str((q.get("job_id") or [""])[0] or "").strip()
             with _SD_JOBS_LOCK:
                 _srec = _SD_JOBS.get(_sjid)
+            if _srec is None and _sjid:
+                _srec = _sd_job_load(_sjid)
             return self._json({"ok": True,
                                "job": dict(_srec) if _srec else None})
         if p == "/api/super_agent/source/deliveries":
