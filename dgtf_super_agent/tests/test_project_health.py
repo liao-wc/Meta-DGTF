@@ -78,8 +78,21 @@ class TestProjectHealth(unittest.TestCase):
         kinds = {a.get("kind") for a in d["anomalies"]}
         self.assertFalse(d["ok"])
         self.assertIn("mission_stale", kinds)
-        self.assertIn("mission_claim_lock_stale", kinds)
+        # 常驻锁文件的旧 pid 不是异常
+        self.assertNotIn("mission_claim_lock_stale", kinds)
         self.assertEqual(d["components"]["missions"]["stale_n"], 1)
+
+    def test_queued_mission_without_worker_needs_worker(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, m = self._mk(td)
+            (m / "super_agent_mission_worker.lock").write_text(
+                "999999", encoding="utf-8")
+            self._mission(m, "q", "queued", time.time())
+            d = ph.snapshot(td, {"app": {"ok": True},
+                                 "dsh": {"ok": True},
+                                 "architecture": {"ok": True}}, force=True)
+        self.assertIn("mission_worker_needed",
+                      {a.get("kind") for a in d["anomalies"]})
 
     def test_missing_worker_is_reported(self):
         with tempfile.TemporaryDirectory() as td:

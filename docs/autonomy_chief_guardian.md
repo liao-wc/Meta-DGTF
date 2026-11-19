@@ -28,6 +28,11 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
   app_supervisor、mission_worker、rag_embed、tsa_lan、总守护自身）、mission 队列与
   claim 锁、App 版本/完整性证据、磁盘余量；快照在 `sensors.project`、heartbeat 与
   `app_system_check` 的“项目全域健康”检查中可见。
+- **worker 语义**：mission_worker 按需启动、空闲退出，空闲时锁文件里是旧 pid 属正常；
+  只有队列 `queued>0` 且 worker 不在时才报 `mission_worker_needed`；
+  `.claim.lock` 是常驻 OS 锁（msvcrt/fcntl），内容旧 pid 不作为异常；
+  mission owner 用 OpenProcess（STILL_ACTIVE）判活，mission_worker 用常驻文件锁，
+  不再因 safe-delete 失败留下僵尸锁。
 
 ## 2. 接管与让位规则
 

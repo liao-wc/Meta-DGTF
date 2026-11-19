@@ -64,11 +64,29 @@ def _save(root, row):
 
 
 def _pid_alive(pid):
+    """Windows 用 OpenProcess 判活；os.kill(pid,0) 对 detached pythonw 会抛
+    WinError 87，把活着的 owner 误判为死，导致运行中的 mission 被重复认领。"""
     try:
         pid = int(pid or 0)
-        if pid <= 0:
+    except Exception:
+        return False
+    if pid <= 0:
+        return False
+    import os
+    if os.name == "nt":
+        try:
+            import ctypes
+            from ctypes import wintypes
+            h = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
+            if not h:
+                return False
+            code = wintypes.DWORD()
+            ok = ctypes.windll.kernel32.GetExitCodeProcess(h, ctypes.byref(code))
+            ctypes.windll.kernel32.CloseHandle(h)
+            return bool(ok) and int(code.value) == 259
+        except Exception:
             return False
-        import os
+    try:
         os.kill(pid, 0)
         return True
     except Exception:

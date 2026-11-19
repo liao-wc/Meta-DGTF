@@ -93,6 +93,12 @@ def _chief(root: Path) -> dict:
         hb = {}
     ts = float(hb.get("ts") or 0)
     age = (time.time() - ts) if ts else None
+    pid = int(hb.get("pid") or 0)
+    # 总守护自己调用时（刚重启、心跳还没覆盖旧 pid）不把自己判成 down。
+    if pid and pid == os.getpid() and not hb.get("stopped"):
+        return {"name": "autonomy_chief", "pid": pid,
+                "age_s": (round(age, 1) if age is not None else None),
+                "ok": True}
     return {"name": "autonomy_chief", "pid": hb.get("pid"),
             "age_s": (round(age, 1) if age is not None else None),
             "ok": bool(ts and age is not None and age <= 90
@@ -200,18 +206,26 @@ def snapshot(root=".", sensors: dict = None, force: bool = False) -> dict:
         _chief(r),
     ]
     comps["workers"] = workers
+    # mission_worker 是“按需启动、空闲退出”的 worker：空闲时锁文件里是死 pid
+    # 属正常，不据此报警；只有队列里真有待办而 worker 不在时才报。
+    missions = _missions(r)
+    comps["missions"] = missions
+    _mw_ok = next((bool(w.get("ok")) for w in workers
+                   if w.get("name") == "mission_worker"), False)
     for w in workers:
+        if w.get("name") == "mission_worker":
+            continue
         if not w.get("ok"):
             anomalies.append({"kind": "worker_down", "severity": "med",
                               "detail": w.get("name")})
-    missions = _missions(r)
-    comps["missions"] = missions
+    if int((missions.get("counts") or {}).get("queued") or 0) > 0 and not _mw_ok:
+        anomalies.append({"kind": "mission_worker_needed",
+                          "severity": "med"})
     if missions.get("stale_n"):
         anomalies.append({"kind": "mission_stale", "severity": "high",
                           "detail": str(missions.get("stale_n"))})
-    if missions.get("claim_lock_stale"):
-        anomalies.append({"kind": "mission_claim_lock_stale",
-                          "severity": "med"})
+    # claim.lock 是常驻 OS 锁文件，内容是最后一次持有者 pid；进程退出后
+    # 内容仍是旧 pid 属正常，不做异常（claim_next 用 msvcrt/fcntl 锁）。
     evidence = _evidence(r)
     comps["evidence"] = evidence
     for rel, row in evidence.items():

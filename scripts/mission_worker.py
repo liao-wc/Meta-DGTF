@@ -57,29 +57,47 @@ def _pid_alive(pid):
         return False
 
 
+_LOCK_FH = None
+
+
 def _acquire_single_instance(slot=0):
-    """One mission worker globally: atomic lock file + live-pid check."""
+    """One mission worker globally: persistent OS-level file lock.
+
+    ★ 2026-11-19：旧实现用 O_EXCL 建锁 + unlink 清僵尸锁；在 DSH safe-delete
+    下 unlink 会 PermissionError/SAFE_DELETE_FAIL_CLOSED，留下永久僵尸锁并让
+    worker 起不来。改为 msvcrt/fcntl 文件锁：锁文件可长期保留，进程退出自动
+    释放；同机第二个 worker 拿不到锁直接退出。
+    """
+    global _LOCK_FH
     lock = ROOT / "dgtf_memory" / "super_agent_mission_worker.lock"
     lock.parent.mkdir(parents=True, exist_ok=True)
-    for _ in range(3):
-        try:
-            fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_RDWR)
-        except FileExistsError:
+    fh = None
+    try:
+        fh = lock.open("a+", encoding="utf-8")
+        if os.name == "nt":
+            import msvcrt
+            fh.seek(0)
             try:
-                old = int(lock.read_text(encoding="utf-8").strip() or 0)
-            except Exception:
-                old = 0
-            if old and old != os.getpid() and _pid_alive(old):
+                msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+            except OSError:
+                fh.close()
                 return None
-            try:
-                lock.unlink()
-            except Exception:
-                pass
-            continue
-        os.write(fd, str(os.getpid()).encode("ascii"))
-        os.close(fd)
+        else:
+            import fcntl
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        fh.seek(0)
+        fh.truncate()
+        fh.write(str(os.getpid()))
+        fh.flush()
+        _LOCK_FH = fh
         return lock
-    return None
+    except Exception:  # noqa: BLE001
+        try:
+            if fh:
+                fh.close()
+        except Exception:  # noqa: BLE001
+            pass
+        return None
 
 def retry_backoff(row):
     return time.time() + min(60.0, 3.0 * max(1, int(row.get("attempts") or 1)))

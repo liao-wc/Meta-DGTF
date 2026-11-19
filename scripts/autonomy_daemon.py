@@ -108,6 +108,10 @@ def main() -> int:
                 _write_heartbeat(base, ticks=n, stopped=True,
                                  interval=interval)
             else:
+                # 先写一次当前 pid 的心跳：project_health 检查 autonomy_chief 时
+                # 不会把“刚重启、旧心跳还没覆盖”的瞬间误判成 worker_down。
+                _write_heartbeat(base, ticks=n, stopped=False,
+                                 interval=interval)
                 try:
                     s = _collect(str(base), check_app=True)
                     g = _sup(str(base), s)
