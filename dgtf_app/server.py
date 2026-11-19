@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.49"
+APP_VERSION = "2.15.50"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6673,8 +6673,13 @@ def _sa_update_route_trace(trace_id: str, out: dict) -> None:
         d = json.loads(p.read_text(encoding="utf-8"))
         sel = _sa_selection_fields(out)
         d.update(sel)
+        _fast_note = str((out.get("meta") or {}).get("native_control") or "")
+        if not _fast_note and sel.get("fast_path"):
+            _fast_note = ("fast_write" if "write" in str(
+                (out.get("attempts") or [{}])[0].get("note") or "")
+                else "fast_answer")
         d["selection_note"] = (
-            "fast_answer" if sel.get("fast_path")
+            _fast_note if sel.get("fast_path")
             else (str(sel.get("selection_reason") or "plan_fallback")
                   if sel.get("selection_mismatch") else ""))
         p.write_text(json.dumps(d, ensure_ascii=False, indent=1),
@@ -6716,8 +6721,10 @@ def _sa_selection_fields(out: dict) -> dict:
                      for a in (o.get("attempts") or [])
                      if isinstance(a, dict))
     meta = o.get("meta") or {}
-    fast = bool(meta.get("native_control") == "fast_answer"
-                or "fast answer" in notes)
+    _ctl = str(meta.get("native_control") or "")
+    fast = bool(_ctl in ("fast_answer", "fast_write")
+                or "fast answer" in notes or "fast write" in notes
+                or ("fast" in notes and "write" in notes))
     reason = ""
     for a in (o.get("attempts") or []):
         if isinstance(a, dict) and str(a.get("note") or ""):

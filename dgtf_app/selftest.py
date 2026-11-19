@@ -2695,6 +2695,10 @@ def main() -> int:
           "sa-code-copy" in js and "sa-code-wrap" in js
           and "Alt + J" in js,
           "")
+    check("前端静态资源完整",
+          len(js) > 500000 and len(html) > 50000
+          and "initCommandPalette" in js and 'id="cmd-palette"' in html,
+          "app.js=%d bytes / index=%d bytes" % (len(js), len(html)))
     check("弹层焦点管理与雷达 SVG 导出",
           "_sheetPrevFocus" in js and 'id="sa-viz-radar-export"' in html
           and "XMLSerializer" in js,

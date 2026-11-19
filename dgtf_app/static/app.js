@@ -7907,7 +7907,8 @@ function saRenderAnswer(text) {
   var s = esc(String(text || ""));
   var parts = s.split("```");
   for (var i = 1; i < parts.length; i += 2) {
-    parts[i] = '<div class="sa-code-wrap"><button type="button" class="sa-code-copy" data-tip="复制这段代码">复制代码</button>'
+    parts[i] = '<div class="sa-code-wrap"><div class="sa-code-head"><span>CODE</span>'
+      + '<button type="button" class="sa-code-copy" data-tip="复制这段代码">复制代码</button></div>'
       + '<pre class="sa-code"><code>' + parts[i]
       + '</code></pre></div>';
   }

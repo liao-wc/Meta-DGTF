@@ -535,21 +535,31 @@ def _run_dag(exec_plan: dict, c: dict, llm, emit=None) -> dict:
 
 
 def _force_requested_write(task: str, answer: str, c: dict, emit=None):
-    """真实写入兜底：从任务里解析路径/内容，工具写盘并产出证据。"""
+    """真实写入兜底：只接受显式写入动词 + 安全目标目录。
+
+    背景事故：自主任务文本里提到 dgtf_app/server.py，早期宽泛解析
+    把“接管报告”写进了源码文件。这里必须限制到 tmp/docs/artifacts/
+    dgtf_memory，源码目录一律不写。
+    """
     import re
     tasks = str(task or "")
-    paths = re.findall(
-        r"([A-Za-z0-9_./\-]+\.(?:md|txt|json|py|yaml|yml|html|css|js))",
+    m = re.search(
+        r"(?:写入|写到|保存到|创建文件|新建文件|生成文件|创建|新建)"
+        r"\s*(?:一个|该|此)?\s*"
+        r"([A-Za-z0-9_./\\-]+\.(?:md|txt|json|py|yaml|yml|html|css|js))",
         tasks)
-    if not paths:
+    if not m:
         return "", "", None
-    path = str(paths[0]).strip().lstrip(".").lstrip("/").replace("\\", "/")
+    path = str(m.group(1)).strip().lstrip(".").lstrip("/").replace("\\", "/")
     if "/" not in path:
         mdir = re.search(
             r"(?:在|到|工作区)\s*([A-Za-z0-9_./-]+)\s*(?:目录|文件夹|下)",
             tasks)
         if mdir:
             path = mdir.group(1).strip("/") + "/" + path
+    allowed = ("tmp/", "docs/", "artifacts/", "dgtf_memory/")
+    if not path.startswith(allowed):
+        return "", "", None
     body = ""
     mbody = re.search(
         r"内容(?:为|是|：|:)\s*([^\s，。；;]+)", tasks)
@@ -589,6 +599,30 @@ def _force_requested_write(task: str, answer: str, c: dict, emit=None):
     return "", "", None
 
 
+def _fast_write_result(task: str, c: dict, emit=None):
+    """显式写入任务：先直写，不走模型/DAG；无路径则返回 None。"""
+    t0 = time.time()
+    path, note, ev = _force_requested_write(task, "", c, emit=emit)
+    if not path:
+        return None
+    return {
+        "schema": contracts.ENGINE_SCHEMA, "name": "sa_core", "ok": True,
+        "answer": note, "backend": "sa_core", "stop_reason": "ok",
+        "lanes": {"1": {"lane": "1", "title": "写入", "status": "done",
+                        "output": note, "tool_events": 1, "summary": ""}},
+        "attempts": [{"backend": "sa_core", "ok": True,
+                      "note": "fast explicit write", "ms":
+                      int((time.time() - t0) * 1000)}],
+        "evidence": [ev], "tools": 1, "changed": [path], "tokens": 0,
+        "plan": {}, "meta": {"engine": "sa_core", "capability_class": "write",
+                             "native_control": "fast_write",
+                             "forced_write": path,
+                             "permission": str(c.get("permission") or "")},
+        "output": note, "events": [], "fallback_from": "",
+        "ms": int((time.time() - t0) * 1000),
+    }
+
+
 def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
     from ..dgtf_native.executor import LLMLayerExecutor
     t0 = time.time()
@@ -598,6 +632,9 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
     cap = str(exec_plan.get("capability_class")
               or ((exec_plan.get("decision") or {}).get("capability_class"))
               or "tools")
+    _fast_w = _fast_write_result(task, c, emit=emit)
+    if _fast_w is not None:
+        return _fast_w
     llm = _llm(c)
     if llm is None:
         # 有可选后端 registry 时继续走 native：层执行器会按状态回退后端。

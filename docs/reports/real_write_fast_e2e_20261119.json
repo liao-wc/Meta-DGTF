@@ -1,0 +1,25 @@
+{
+ "schema": "dgtf.real_write_fast_e2e.v1",
+ "ts": 1795101034.2228682,
+ "sec": 10.37,
+ "status": "done",
+ "backend": "sa_core",
+ "task_class": "write",
+ "planned_backend": "dsh",
+ "effective_backend": "sa_core",
+ "fast_path": true,
+ "file_exists": true,
+ "content": "hello-from-SA",
+ "final": "已写入 tmp/sa_real_write.txt。",
+ "attempts": [
+  {
+   "backend": "sa_core",
+   "ok": true,
+   "note": "fast explicit write",
+   "ms": 79
+  }
+ ],
+ "file_content": "hello-from-SA",
+ "attempt_ms": 79,
+ "ok": true
+}

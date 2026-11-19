@@ -232,5 +232,34 @@ class TestOptionalBackendsInDefaultBrain(unittest.TestCase):
             self.assertTrue(ev.get("ok"))
 
 
+    def test_fast_explicit_write_skips_llm(self):
+        with tempfile.TemporaryDirectory() as td:
+            with mock.patch.object(sa_core, "_llm") as llm:
+                out = sa_core.run_core(
+                    {"capability_class": "write",
+                     "request": {"task": "创建文件 tmp/fast.txt，内容为 fast"},
+                     "budget": {}},
+                    {"root": td, "permission": "workspace-write"})
+            llm.assert_not_called()
+            self.assertTrue(out.get("ok"))
+            self.assertEqual(out.get("meta", {}).get("native_control"),
+                             "fast_write")
+            self.assertEqual(out.get("tools"), 1)
+            self.assertEqual((Path(td) / "tmp/fast.txt").read_text(
+                encoding="utf-8"), "fast")
+
+
+    def test_force_write_refuses_source_paths(self):
+        with tempfile.TemporaryDirectory() as td:
+            for task in ("修复 dgtf_app/server.py 的发布阻断",
+                         "写入 dgtf_super_agent/src/x.py，内容为 bad"):
+                path, note, ev = sa_core._force_requested_write(
+                    task, "", {"root": td, "permission": "workspace-write"})
+                self.assertEqual(path, "")
+                self.assertIsNone(ev)
+            self.assertFalse((Path(td) / "dgtf_app" / "server.py").exists())
+            self.assertFalse((Path(td) / "dgtf_super_agent").exists())
+
+
 if __name__ == "__main__":
     unittest.main()
