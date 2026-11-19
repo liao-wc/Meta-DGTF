@@ -503,6 +503,48 @@ def snapshot(root=".", sensors: dict = None, force: bool = False) -> dict:
         if int(queue.get("queued") or 0) > 20:
             anomalies.append({"kind": "queue_backlog", "severity": "low",
                               "detail": str(queue.get("queued"))})
+    try:
+        from .sa_subsystems import _sa_subsystems
+        _sa = _sa_subsystems(r)
+    except Exception:  # noqa: BLE001
+        _sa = {"error": "sa_subsystems_failed"}
+    comps["sa_subsystems"] = _sa
+    try:
+        _wf = _sa.get("workflow") or {}
+        if int(_wf.get("stale_running") or 0) > 0:
+            anomalies.append({"kind": "workflow_stale", "severity": "med",
+                              "detail": str(_wf.get("stale_running"))})
+        if int(_wf.get("failed_24h") or 0) >= 3:
+            anomalies.append({"kind": "workflow_failed", "severity": "low",
+                              "detail": str(_wf.get("failed_24h"))})
+        _tt = _sa.get("team_tasks") or {}
+        if int(_tt.get("stale") or 0) > 0:
+            anomalies.append({"kind": "team_tasks_stale", "severity": "low",
+                              "detail": str(_tt.get("stale"))})
+        _jb = _sa.get("jobs") or {}
+        if int(_jb.get("stale") or 0) > 0:
+            anomalies.append({"kind": "jobs_stale", "severity": "low",
+                              "detail": str(_jb.get("stale"))})
+        _sb = _sa.get("subagents") or {}
+        if int(_sb.get("stale") or 0) > 0:
+            anomalies.append({"kind": "subagents_stale", "severity": "low",
+                              "detail": str(_sb.get("stale"))})
+        _cp = _sa.get("context_policy") or {}
+        if _cp.get("present") and not _cp.get("ok"):
+            anomalies.append({"kind": "context_policy_invalid",
+                              "severity": "med"})
+        _cfg = _sa.get("config") or {}
+        if _cfg.get("present") and not _cfg.get("ok"):
+            anomalies.append({"kind": "sa_config_invalid", "severity": "med"})
+        if int(_sa.get("approvals_pending") or 0) > 0:
+            anomalies.append({"kind": "approvals_pending", "severity": "low",
+                              "detail": str(_sa.get("approvals_pending"))})
+        _sp = _sa.get("spill") or {}
+        if float(_sp.get("mb") or 0) > 1000:
+            anomalies.append({"kind": "spill_large", "severity": "low",
+                              "detail": "mb=%s" % _sp.get("mb")})
+    except Exception:  # noqa: BLE001
+        pass
     evidence = _evidence(r)
     comps["evidence"] = evidence
     _live_ver = str(app.get("version") or "").strip()

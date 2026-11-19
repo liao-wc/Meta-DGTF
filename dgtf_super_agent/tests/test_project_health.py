@@ -91,6 +91,58 @@ class TestProjectHealth(unittest.TestCase):
         if os.name == "nt":
             self.assertGreater(ph._rss_mb(os.getpid()), 0)
 
+    def test_sa_subsystems_healthy(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, m = self._mk(td)
+            ac = m / "agent_console"
+            ac.mkdir(parents=True, exist_ok=True)
+            (ac / "team_tasks.json").write_text(json.dumps(
+                {"schema": "x", "tasks": []}), encoding="utf-8")
+            (ac / "config.json").write_text(json.dumps(
+                {"mode": "super", "profile": "standard"}), encoding="utf-8")
+            (ac / "sa_context_policy.json").write_text(json.dumps(
+                {"schema": "x"}), encoding="utf-8")
+            d = ph.snapshot(td, {"app": {"ok": True},
+                                 "dsh": {"ok": True},
+                                 "architecture": {"ok": True}}, force=True)
+        kinds = {a.get("kind") for a in d["anomalies"]}
+        self.assertFalse(any(k.startswith(("workflow_", "team_tasks_",
+                                          "jobs_", "subagents_",
+                                          "context_policy_", "sa_config_",
+                                          "approvals_", "spill_"))
+                            for k in kinds))
+        self.assertTrue(d["components"]["sa_subsystems"]["config"]["ok"])
+
+    def test_sa_subsystems_stale(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, m = self._mk(td)
+            ac = m / "agent_console"
+            ac.mkdir(parents=True, exist_ok=True)
+            (ac / "workflow_live").mkdir()
+            (ac / "workflow_live" / "j1.json").write_text(json.dumps(
+                {"status": "running", "at": time.time() - 4000}),
+                encoding="utf-8")
+            (ac / "workflow_job_history.jsonl").write_text(
+                json.dumps({"status": "failed", "at": time.time() - 4000}) + "\n",
+                encoding="utf-8")
+            (ac / "team_tasks.json").write_text(json.dumps(
+                {"tasks": [{"status": "in_progress",
+                            "updated": time.time() - 4000}]}),
+                encoding="utf-8")
+            (ac / "config.json").write_text("not-json", encoding="utf-8")
+            (ac / "sa_context_policy.json").write_text(
+                "not-json", encoding="utf-8")
+            (m / "autonomy" / "approvals.json").write_text(json.dumps(
+                {"items": [{"status": "pending"}]}), encoding="utf-8")
+            d = ph.snapshot(td, {"app": {"ok": True},
+                                 "dsh": {"ok": True},
+                                 "architecture": {"ok": True}}, force=True)
+        kinds = {a.get("kind") for a in d["anomalies"]}
+        for k in ("workflow_stale", "team_tasks_stale",
+                  "approvals_pending", "sa_config_invalid",
+                  "context_policy_invalid"):
+            self.assertIn(k, kinds)
+
     def test_rag_worker_port_fallback(self):
         with tempfile.TemporaryDirectory() as td:
             root, m = self._mk(td)
