@@ -2699,6 +2699,10 @@ def main() -> int:
           len(js) > 500000 and len(html) > 50000
           and "initCommandPalette" in js and 'id="cmd-palette"' in html,
           "app.js=%d bytes / index=%d bytes" % (len(js), len(html)))
+    check("对话回复角色头与代码块头",
+          "sa-main-label" in js and "sa-code-head" in js
+          and "saStampReplyEl" in js and "Super Agent" in js,
+          "")
     check("弹层焦点管理与雷达 SVG 导出",
           "_sheetPrevFocus" in js and 'id="sa-viz-radar-export"' in html
           and "XMLSerializer" in js,

@@ -16495,14 +16495,28 @@ function downloadDiag() {
 
 /* ★ 所有 Super Agent 回复卡片统一带时间：observer 注入，不依赖各渲染点。 */
 function saStampReplyEl(el) {
-  if (!el || el.querySelector('.sa-reply-time')) return;
-  var now = new Date();
-  var hh = String(now.getHours()).padStart(2, '0');
-  var mm = String(now.getMinutes()).padStart(2, '0');
-  var stamp = document.createElement('div');
-  stamp.className = 'sa-reply-time';
-  stamp.textContent = hh + ':' + mm;
-  el.appendChild(stamp);
+  if (!el) return;
+  var head = el.querySelector(':scope > .sa-main-head');
+  if (!head) {
+    head = document.createElement('div');
+    head.className = 'sa-main-head';
+    el.insertBefore(head, el.firstChild);
+  }
+  if (!head.querySelector('.sa-main-label')) {
+    var lab = document.createElement('span');
+    lab.className = 'sa-main-label';
+    lab.textContent = 'Super Agent';
+    head.insertBefore(lab, head.firstChild);
+  }
+  if (!el.querySelector('.sa-reply-time')) {
+    var now = new Date();
+    var hh = String(now.getHours()).padStart(2, '0');
+    var mm = String(now.getMinutes()).padStart(2, '0');
+    var stamp = document.createElement('span');
+    stamp.className = 'sa-reply-time';
+    stamp.textContent = hh + ':' + mm;
+    head.appendChild(stamp);
+  }
 }
 function saInstallReplyTimeObserver() {
   var body = document.getElementById('runlog-body');

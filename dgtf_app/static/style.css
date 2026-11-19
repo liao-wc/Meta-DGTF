@@ -2770,6 +2770,9 @@ html[data-theme] body #runlog-body .sa-main-label{color:#EAF0FF !important}
 #runlog-body .sa-main-head:empty{display:none}
 #runlog-body .sa-main-head .pill{font-size:11px;padding:3px 9px;opacity:.92}
 #runlog-body .sa-main-head .pill:hover{opacity:1}
+#runlog-body .sa-main-head{flex-wrap:wrap}
+#runlog-body .sa-main-head .sa-main-label{margin-right:2px}
+#runlog-body .sa-main-head .sa-reply-time{margin:0 0 0 auto;font-size:10px;color:#9FB3D1}
 #runlog-body .sa-copy{color:#374151}
 #runlog-body .sa-retry{color:#b45309}
 #runlog-body .sa-main-body pre{margin:8px 0;padding:10px 12px;background:#f6f7f9;
