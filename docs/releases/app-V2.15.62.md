@@ -22,3 +22,8 @@
 - 实机：timeout_s=0.1，第 1 个 test 后停止，step 1/2。
 - 单测：timeout_s=1e-6 在首步前停止。
 - 证据：docs/reports/long_task_timeout_20261120.json
+
+## 80 步长任务 Soak（补充）
+- 80 × test_sa_core 串行，真实执行 1234.1s（20.6 分钟）。
+- 结果：done 80/80，无失败、无取消、无超时。
+- 证据：docs/reports/long_task_soak_30m_20261120.json
