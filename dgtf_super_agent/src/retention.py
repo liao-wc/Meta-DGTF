@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SPILL_REL = Path("dgtf_memory") / "spill"
 APPROVAL_REL = Path("dgtf_memory") / "autonomy" / "approvals.json"
+LIVE_REL = Path("dgtf_memory") / "agent_console" / "workflow_live"
 
 
 def _spill_dir(root=None) -> Path:
@@ -40,18 +41,32 @@ def state(root=None) -> dict:
             approvals = len((obj or {}).get("items") or [])
     except Exception:
         pass
+    live_dir = Path(root or ROOT) / LIVE_REL
+    live_files = 0
+    live_bytes = 0
+    try:
+        for p in live_dir.glob("*.json"):
+            if p.is_file():
+                live_files += 1
+                live_bytes += p.stat().st_size
+    except Exception:
+        pass
     return {
         "ok": True,
         "spill": {"files": len(files), "bytes": sum(x[1] for x in files)},
         "approvals": approvals,
+        "live": {"files": live_files, "bytes": live_bytes},
         "spill_dir": str(sp),
         "approval_path": str(ap),
+        "live_dir": str(live_dir),
     }
 
 
 def sweep(root=None, spill_max_files: int = 200,
           spill_max_age_days: float = 7.0,
-          approval_max_items: int = 300) -> dict:
+          approval_max_items: int = 300,
+          live_max_files: int = 200,
+          live_max_age_days: float = 1.0) -> dict:
     now = time.time()
     removed, kept = 0, 0
     freed = 0
@@ -100,4 +115,23 @@ def sweep(root=None, spill_max_files: int = 200,
     out.update({"removed": removed, "kept": kept, "freed_bytes": freed,
                 "approvals_removed": approvals_removed,
                 "swept_at": now})
+    live_removed = 0
+    live_dir = Path(root or ROOT) / LIVE_REL
+    try:
+        rows = [(p, p.stat().st_mtime) for p in live_dir.glob("*.json")
+                if p.is_file()]
+        rows.sort(key=lambda x: x[1], reverse=True)
+        age_limit = max(0.0, float(live_max_age_days or 0)) * 86400
+        for i, (p, mtime) in enumerate(rows):
+            too_old = age_limit > 0 and (now - mtime) > age_limit
+            over = i >= max(1, int(live_max_files or 200))
+            if too_old or over:
+                try:
+                    p.unlink()
+                    live_removed += 1
+                except Exception:
+                    pass
+    except Exception:
+        pass
+    out["live_removed"] = live_removed
     return out

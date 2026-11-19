@@ -310,6 +310,24 @@ class TestMoreRuntime(unittest.TestCase):
         self.assertEqual(out["results"][0].get("blocked"),
                          "read_only_permission")
 
+    def test_read_only_blocks_write_operation(self):
+        from types import SimpleNamespace
+        import json as _json
+        class LLM:
+            def chat(self, messages, **kw):
+                return SimpleNamespace(content="", tool_calls=[
+                    SimpleNamespace(function=SimpleNamespace(
+                        name="app_operation",
+                        arguments=_json.dumps({
+                            "operation": "backup_create",
+                            "args": {"password": "x"}})))])
+        with tempfile.TemporaryDirectory() as td:
+            rt = ActionRuntime(td, llm=LLM(), permission="read-only")
+            out = rt.run("创建备份", mode="llm")
+        self.assertFalse(out["ok"])
+        self.assertEqual(out["results"][0].get("blocked"),
+                         "read_only_operation")
+
 
 if __name__ == "__main__":
     unittest.main()

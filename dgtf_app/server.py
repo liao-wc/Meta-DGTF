@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.37"
+APP_VERSION = "2.15.38"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -19181,6 +19181,33 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(out)
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/plans":
+            try:
+                from dgtf_super_agent.src.autonomy_driver import (
+                    plans as _plans_list)
+                return self._json(_plans_list(
+                    limit=int((q.get("limit") or ["30"])[0] or 30)))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/acceptance":
+            try:
+                from dgtf_super_agent.src.acceptance import report as _acc_report
+                return self._json(_acc_report())
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/jobs":
+            try:
+                from dgtf_super_agent.src.job_registry import (
+                    list_jobs as _jobs_list, get as _jobs_get)
+                _jid = str((q.get("job_id") or [""])[0] or "")
+                if _jid:
+                    return self._json({"ok": True, "job": _jobs_get(job_id=_jid)})
+                return self._json(_jobs_list(
+                    limit=int((q.get("limit") or ["50"])[0] or 50),
+                    status=str((q.get("status") or [""])[0] or ""),
+                    owner=str((q.get("owner") or [""])[0] or "")))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/llm/cost_dashboard":
             try:
                 from dgtf_super_agent.src.cost_dashboard import dashboard as _cost_dash
@@ -23720,6 +23747,30 @@ class Handler(BaseHTTPRequestHandler):
                     priority=int(_old.get("priority") or 0) + 1)
                 _em(0)
                 return self._json({"ok": True, "mission": _new})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/jobs":
+            try:
+                from dgtf_super_agent.src import job_registry as _jr
+                _payload = self._read_json() or {}
+                _act = str(_payload.get("action") or "create").strip().lower()
+                _jid = str(_payload.get("job_id") or _payload.get("id") or "")
+                if _act == "create":
+                    return self._json({"ok": True, "job": _jr.create(
+                        None, kind=str(_payload.get("kind") or "job"),
+                        owner=str(_payload.get("owner") or ""),
+                        title=str(_payload.get("title") or ""),
+                        meta=_payload.get("meta") or {})})
+                if _act == "update":
+                    return self._json({"ok": True, "job": _jr.update(
+                        None, _jid,
+                        status=str(_payload.get("status") or ""),
+                        result=str(_payload.get("result") or ""),
+                        error=str(_payload.get("error") or ""))})
+                if _act == "cancel":
+                    return self._json(_jr.cancel(
+                        None, _jid, str(_payload.get("reason") or "user")))
+                return self._json({"ok": True, "job": _jr.get(None, _jid)})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/team_tasks":

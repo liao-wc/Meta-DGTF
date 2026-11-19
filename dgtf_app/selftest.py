@@ -2568,6 +2568,17 @@ def main() -> int:
     check("SA 子 Agent 继续派工在运行视图可见",
           '"resume_delegate"' in js or ("subagent_id" in js and "（继续）" in js),
           "")
+    check("SA MCP 测试展示资源/提示数量",
+          "/api/super_agent/mcp/inventory" in js and "资源" in js,
+          "")
+    check("SA DSH 复用验收状态可见",
+          'id="sa-dsh-reuse-status"' in html
+          and "/api/super_agent/acceptance" in js,
+          "")
+    check("SA 统一后台任务状态可见",
+          'id="sa-jobs-status"' in html
+          and "/api/super_agent/jobs" in js,
+          "")
     check("对话自动追踪最新消息：沿用跟随中/已暂停按钮 + 空闲跟随 + 用户滚动暂停",
           'id="dsh-follow-btn"' in html
           and html.count('id="dsh-follow-btn"') == 1

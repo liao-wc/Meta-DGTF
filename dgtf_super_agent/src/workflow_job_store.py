@@ -198,6 +198,10 @@ def reconcile(max_age_s: float = 600.0, root=None, now=None) -> int:
         rec["error"] = "process_lost"
         rec["at"] = now
         changed.append(rec)
+        try:
+            clear_live(root, jid)
+        except Exception:
+            pass
     if changed:
         with _LOCK:
             lines = []

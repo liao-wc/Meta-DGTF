@@ -419,9 +419,12 @@ class TestAutonomous(unittest.TestCase):
     def test_git_add_commit(self):
         import subprocess
         root = Path(tempfile.mkdtemp())
-        subprocess.run(["git", "init"], cwd=str(root), capture_output=True, text=True)
-        subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=str(root))
-        subprocess.run(["git", "config", "user.name", "Test"], cwd=str(root))
+        subprocess.run(["git", "init"], cwd=str(root), capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+        subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=str(root),
+                       encoding="utf-8", errors="replace")
+        subprocess.run(["git", "config", "user.name", "Test"], cwd=str(root),
+                       encoding="utf-8", errors="replace")
         (root / "a.txt").write_text("x", encoding="utf-8")
         tools = WorkspaceTools(root, "workspace-write")
         self.assertTrue(tools.call("git_add", {"paths": ["a.txt"]})["ok"])
@@ -438,7 +441,8 @@ class TestAutonomous(unittest.TestCase):
     def test_git_status(self):
         import subprocess
         root = Path(tempfile.mkdtemp())
-        subprocess.run(["git", "init"], cwd=str(root), capture_output=True, text=True)
+        subprocess.run(["git", "init"], cwd=str(root), capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
         (root / "a.txt").write_text("x", encoding="utf-8")
         tools = WorkspaceTools(root, "read-only")
         out = tools.call("git_status", {})

@@ -126,6 +126,10 @@ class TestWorkflowEngine(unittest.TestCase):
         self.assertEqual(listed["owner"], ex.workflow_owner)
         self.assertEqual(ex._workflow_jobs_tool(
             {"action": "get", "job_id": "no-such"})["error"], "job_not_found")
+        from dgtf_super_agent.src.job_registry import get as _job_get
+        reg = _job_get(td, started["job_id"])
+        self.assertEqual(reg.get("status"), "done")
+        self.assertEqual(reg.get("kind"), "workflow")
 
 
 if __name__ == "__main__":

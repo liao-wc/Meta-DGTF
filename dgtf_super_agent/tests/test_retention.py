@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from dgtf_super_agent.src.retention import (
-    APPROVAL_REL, SPILL_REL, state, sweep)
+    APPROVAL_REL, LIVE_REL, SPILL_REL, state, sweep)
 
 
 class TestRetention(unittest.TestCase):
@@ -50,6 +50,22 @@ class TestRetention(unittest.TestCase):
             out = state(td)
             self.assertEqual(out["spill"]["files"], 0)
             self.assertEqual(out["approvals"], 0)
+            self.assertEqual(out["live"]["files"], 0)
+
+    def test_sweep_stale_live_files(self):
+        with tempfile.TemporaryDirectory() as td:
+            live = Path(td) / LIVE_REL
+            live.mkdir(parents=True, exist_ok=True)
+            old = live / "wf-old.json"
+            old.write_text("{}", encoding="utf-8")
+            import os
+            ts = time.time() - 3 * 86400
+            os.utime(old, (ts, ts))
+            live.joinpath("wf-new.json").write_text("{}", encoding="utf-8")
+            self.assertEqual(state(td)["live"]["files"], 2)
+            out = sweep(td, live_max_age_days=1)
+            self.assertEqual(out["live_removed"], 1)
+            self.assertEqual(state(td)["live"]["files"], 1)
 
 
 if __name__ == "__main__":

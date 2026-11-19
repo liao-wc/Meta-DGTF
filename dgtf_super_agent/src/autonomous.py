@@ -33,6 +33,7 @@ from . import spill as _spill
 from . import agent_instructions as _agent_instr
 from . import subagent_store as _sub_store
 from . import team_tasks as _team_tasks
+from . import job_registry as _job_registry
 
 PHASES = ("0", "1", "both", "all")
 PHASE_TITLES = {
@@ -1388,8 +1389,15 @@ class WorkspaceTools:
         env.setdefault("PYTHONIOENCODING", "utf-8")
         if bool(args.get("background")):
             job = ShellJob(cmd, self.root, env)
-            jid = "sh-%d" % int(time.time() * 1000)
+            jid = "sh-" + uuid.uuid4().hex[:10]
             self.shell_jobs[jid] = job
+            try:
+                _job_registry.create(self.root, kind="shell",
+                                     owner="workspace",
+                                     title=cmd[:300], job_id=jid,
+                                     meta={"cwd": str(self.root)})
+            except Exception:
+                pass
             return {"ok": True, "output": "started", "job_id": jid}
         try:
             r = subprocess.run(cmd, cwd=str(self.root), shell=True,
@@ -1412,9 +1420,20 @@ class WorkspaceTools:
         deadline = time.time() + wait
         while job.running() and time.time() < deadline:
             time.sleep(0.1)
+        running = job.running()
+        if not running:
+            try:
+                _job_registry.update(
+                    self.root, jid,
+                    status="done" if (job.proc.returncode or 0) == 0 else "failed",
+                    result=_clip(job.snapshot(), 2000),
+                    error="" if (job.proc.returncode or 0) == 0
+                    else "exit_%s" % job.proc.returncode)
+            except Exception:
+                pass
         return {"ok": True, "output": job.snapshot(),
-                "running": job.running(),
-                "returncode": None if job.running() else job.proc.returncode}
+                "running": running,
+                "returncode": None if running else job.proc.returncode}
 
     def _shell_stop(self, args):
         jid = str(args.get("job_id") or "")
@@ -1422,12 +1441,19 @@ class WorkspaceTools:
         if job is None:
             return {"ok": False, "error": "job_not_found"}
         job.stop()
+        try:
+            _job_registry.update(self.root, jid, status="cancelled",
+                                 error="stopped")
+        except Exception:
+            pass
         return {"ok": True, "output": "stopped", "job_id": jid}
 
     def close(self):
-        for job in list(self.shell_jobs.values()):
+        for jid, job in list(self.shell_jobs.items()):
             try:
                 job.stop()
+                _job_registry.update(self.root, jid, status="cancelled",
+                                     error="workspace_closed")
             except Exception:
                 pass
         self.shell_jobs.clear()
@@ -3392,6 +3418,12 @@ class AutonomousPhaseExecutor:
             _wf_store.heartbeat(self.tools.root, jid,
                                 {"tasks": len(tasks),
                                  "stages": [x["name"] for x in stages]})
+            _job_registry.create(self.tools.root, kind="workflow",
+                                 owner=self.workflow_owner,
+                                 title=str(tasks[0])[:300] if tasks else "workflow",
+                                 job_id=jid,
+                                 meta={"tasks": len(tasks),
+                                       "stages": [x["name"] for x in stages]})
         except Exception:
             pass
         self.emit({"type": "workflow_job", "phase": phase, "job_id": jid,
@@ -3419,6 +3451,13 @@ class AutonomousPhaseExecutor:
                     if j is not None:
                         try:
                             _wf_store.append(j, root=self.tools.root)
+                            _job_registry.update(
+                                self.tools.root, jid,
+                                status=str(j.get("status") or ""),
+                                result=("workflow ok count=%s"
+                                        % int((j.get("result") or {}).get("count") or 0))
+                                if j.get("status") == "done" else "",
+                                error=str(j.get("error") or ""))
                         except Exception:
                             pass
                         self.emit({"type": "workflow_job", "phase": phase,
@@ -3435,6 +3474,9 @@ class AutonomousPhaseExecutor:
                         j["finished_at"] = time.time()
                         try:
                             _wf_store.append(j, root=self.tools.root)
+                            _job_registry.update(self.tools.root, jid,
+                                                 status="failed",
+                                                 error=str(j.get("error") or ""))
                         except Exception:
                             pass
             finally:
@@ -3506,6 +3548,12 @@ class AutonomousPhaseExecutor:
                         pass
                     try:
                         _wf_store.append(j, root=self.tools.root)
+                    except Exception:
+                        pass
+                    try:
+                        _job_registry.update(self.tools.root, jid,
+                                             status="cancelled",
+                                             error="cancelled")
                     except Exception:
                         pass
             return {"ok": True, "output": "cancelled", "job_id": jid}

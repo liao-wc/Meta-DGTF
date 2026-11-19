@@ -2617,6 +2617,50 @@ async function deleteGoalBar() {
 
 let saWfNotified = null;
 
+async function loadJobRegistryStatus() {
+  const el = $('#sa-jobs-status');
+  if (!el) return;
+  try {
+    const r = await api('/api/super_agent/jobs?limit=6');
+    const rows = (r && r.jobs) || [];
+    if (!rows.length) {
+      el.textContent = '统一后台任务：无';
+      return;
+    }
+    el.textContent = '统一后台任务：' + rows.map(function (x) {
+      return (x.kind || 'job') + ' ' + (x.status || '')
+        + (x.title ? (' · ' + String(x.title).slice(0, 24)) : '');
+    }).join('；');
+  } catch (_) {
+    el.textContent = '统一后台任务：读取失败';
+  }
+}
+
+async function loadDshReuseStatus() {
+  const el = $('#sa-dsh-reuse-status');
+  if (!el) return;
+  try {
+    const r = await api('/api/super_agent/acceptance');
+    if (!r || !r.ok) {
+      el.textContent = 'DSH 复用状态：读取失败';
+      return;
+    }
+    const d = r.dsh || {}, f = r.features || {};
+    const plans = (r.plans || []).length;
+    const approval = (r.approval || {}).pending || 0;
+    const ready = ((r.team_tasks || {}).ready || []).length;
+    el.textContent = 'DSH ' + (d.dsh_version || '?')
+      + ' · ' + (d.package_count || 0) + ' 包'
+      + ' · 已落地 ' + (f.implemented || 0)
+      + ' / 部分 ' + (f.partial || 0)
+      + ' · 计划 ' + plans
+      + ' · 待批 ' + approval
+      + ' · 就绪任务 ' + ready;
+  } catch (_) {
+    el.textContent = 'DSH 复用状态：读取失败';
+  }
+}
+
 async function loadWorkflowJobs() {
   const el = $('#sa-wf-jobs');
   if (!el) return;
@@ -2723,6 +2767,8 @@ async function loadSaArchitecture() {
     } catch (e) {}
     render(dshLine, bindLine);
     loadWorkflowJobs();
+    loadDshReuseStatus();
+    loadJobRegistryStatus();
   } catch (e) { box.textContent = 'Super Agent 架构：读取失败'; }
 }
 
@@ -3670,8 +3716,22 @@ async function testDgtfAgentMcp() {
       body: JSON.stringify({path: path})
     });
     if (r && r.ok) {
+      let extra = '';
+      try {
+        const inv = await api('/api/super_agent/mcp/inventory?path='
+          + encodeURIComponent(path));
+        if (inv && inv.ok && (inv.servers || []).length) {
+          extra = ' · ' + inv.servers.map(function (s) {
+            return (s.name || '') + '：工具' + (s.tools || []).length
+              + ' / 资源' + (s.resources || []).length
+              + ' / 提示' + (s.prompts || []).length
+              + (s.ok ? '' : ('（' + (s.error || '失败') + '）'));
+          }).join('；');
+        }
+      } catch (_) {}
       if (msg) msg.textContent = 'MCP 可用：' + (r.servers || []).join(',')
-        + ' · ' + (r.count || 0) + ' 个工具 · ' + (r.tools || []).join(', ');
+        + ' · ' + (r.count || 0) + ' 个工具 · ' + (r.tools || []).join(', ')
+        + extra;
     } else {
       if (msg) msg.textContent = 'MCP 测试失败：' + JSON.stringify(r && r.error || r).slice(0, 600);
     }

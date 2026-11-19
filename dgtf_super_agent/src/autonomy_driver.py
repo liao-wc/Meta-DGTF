@@ -486,6 +486,31 @@ def edit_goal(mid: str = "", goal: str = "", max_goal_rounds=None,
         return {"ok": True, "state": _summ(st)}
 
 
+def plans(limit: int = 30) -> dict:
+    """列出 plan-only 使命（跨进程持久），供 App/审批入口恢复。"""
+    try:
+        cap = max(1, min(200, int(limit or 30)))
+    except (TypeError, ValueError):
+        cap = 30
+    store = _load_store()
+    rows = []
+    for st in (store.get("missions") or {}).values():
+        if not isinstance(st, dict) or not st.get("plan_only"):
+            continue
+        rows.append({
+            "mission_id": str(st.get("mission_id") or ""),
+            "goal": str(st.get("goal") or "")[:500],
+            "status": str(st.get("status") or ""),
+            "plan_status": str(st.get("plan_status") or "pending"),
+            "plan_output": str(st.get("last_output") or "")[:4000],
+            "plan_child": str(st.get("plan_child") or ""),
+            "updated_at": float(st.get("updated_at") or 0),
+        })
+    rows.sort(key=lambda x: float(x.get("updated_at") or 0), reverse=True)
+    return {"ok": True, "plans": rows[:cap], "count": min(len(rows), cap),
+            "total": len(rows)}
+
+
 def approve_plan(mid: str = "", allow_write: bool = False,
                  max_steps: int = 0) -> dict:
     """把只出计划任务的结果作为已批准计划，启动一次执行任务。"""

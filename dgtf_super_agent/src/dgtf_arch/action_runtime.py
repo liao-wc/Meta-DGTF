@@ -253,7 +253,13 @@ class ActionRuntime:
                     else bool(execute_commands))
         for a in actions:
             step = {"step": "action", "name": a.get("name"), "ok": True}
-            if a.get("name") == "run_command" and self.permission == "read-only":
+            _is_write_op = (a.get("name") == "app_operation"
+                            and str(a.get("method") or "").upper() == "POST")
+            if self.permission == "read-only" and _is_write_op:
+                step.update({"ok": False, "executed": False,
+                             "blocked": "read_only_operation"})
+            elif (a.get("name") == "run_command"
+                  and self.permission == "read-only"):
                 step.update({"ok": False, "executed": False,
                              "blocked": "read_only_permission"})
             elif a.get("name") == "run_command":

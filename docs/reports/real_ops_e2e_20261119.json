@@ -1,0 +1,16 @@
+{
+ "schema": "dgtf.app.real_ops_e2e.v1",
+ "ts": 1795082590.4662611,
+ "backup": {
+  "create": true,
+  "verify": true,
+  "name": "dgtf_backup_20261119_180303.dgtfbak",
+  "files": 150,
+  "bad": []
+ },
+ "permission_gate": {
+  "read_only_command": "blocked",
+  "read_only_write_operation": "blocked"
+ },
+ "note": "真实创建备份并校验；未执行恢复，避免破坏性操作。"
+}
