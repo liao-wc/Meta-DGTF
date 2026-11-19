@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.36">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.36">
-<link rel="stylesheet" href="/static/style.css?v=2.15.36">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.37">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.37">
+<link rel="stylesheet" href="/static/style.css?v=2.15.37">
 </head>
 <body class="stage-empty">
 <div id="star-sparkle" aria-hidden="true"></div>
@@ -481,10 +481,16 @@
                  data-tip="Plan Mode：只读、只输出计划，不写工作区">
             <input type="checkbox" id="sa-mission-plan"> 只出计划
           </label>
+          <label class="muted" style="font-size:10.5px;display:flex;align-items:center;gap:3px"
+                 data-tip="开启后写文件/命令等危险工具需先人工批准">
+            <input type="checkbox" id="sa-mission-approval"> 危险工具确认
+          </label>
           <button id="sa-mission-start" class="ghost primary">开始</button>
           <button id="sa-mission-pause" class="ghost">暂停</button>
           <button id="sa-mission-resume" class="ghost">恢复</button>
           <button id="sa-mission-stop" class="ghost">停止</button>
+          <button id="sa-mission-approve-plan" class="ghost" style="display:none" data-tip="把只出计划的结果作为已批准计划，启动一次执行">用此计划执行</button>
+          <button id="sa-mission-reject-plan" class="ghost" style="display:none" data-tip="拒绝当前计划，不启动执行">拒绝计划</button>
         </div>
         <div class="sa-mission-row">
           <label class="muted" style="font-size:10.5px;display:flex;align-items:center;gap:3px">
@@ -1198,7 +1204,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.15.36"></script>
+<script src="/static/app.js?v=2.15.37"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>

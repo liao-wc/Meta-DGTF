@@ -302,6 +302,14 @@ class TestMoreRuntime(unittest.TestCase):
         self.assertIn("bad", chat_bad)
         self.assertNotIn("bad", tool_bad)
 
+    def test_read_only_permission_blocks_command(self):
+        with tempfile.TemporaryDirectory() as td:
+            rt = ActionRuntime(td, permission="read-only")
+            out = rt.run("执行命令: python --version", mode="auto")
+        self.assertFalse(out["ok"])
+        self.assertEqual(out["results"][0].get("blocked"),
+                         "read_only_permission")
+
 
 if __name__ == "__main__":
     unittest.main()

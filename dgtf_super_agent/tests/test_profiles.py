@@ -37,6 +37,10 @@ class TestSaProfiles(unittest.TestCase):
         self.assertEqual(fast["max_wall_seconds"], 120)
         self.assertEqual(standard["max_wall_seconds"], 300)
         self.assertEqual(deep["max_wall_seconds"], 600)
+        self.assertEqual(fast["model"], "deepseek-flash")
+        self.assertEqual(standard["model"], "deepseek-flash")
+        self.assertEqual(deep["model"], "deepseek-reasoner")
+        self.assertEqual(deep["thinking"], "on")
 
     def test_normalize(self):
         self.assertEqual(normalize("deep"), "deep")
@@ -105,12 +109,14 @@ class TestSaProfiles(unittest.TestCase):
         self.assertIn("workflow_delegate", names)
         self.assertIn("workflow_jobs", names)
         self.assertIn("delegate_task", names)
+        self.assertIn("resume_delegate", names)
         fast = AutonomousPhaseExecutor(None, T(), "x", lambda ev: None,
                                        profile="fast")
         fnames = [x["function"]["name"] for x in fast._tool_list("1")]
         self.assertNotIn("workflow_delegate", fnames)
         self.assertNotIn("workflow_jobs", fnames)
         self.assertNotIn("delegate_task", fnames)
+        self.assertNotIn("resume_delegate", fnames)
 
     def test_plan_only_never_exposes_write_tools(self):
         from dgtf_super_agent.src.autonomous import AutonomousPhaseExecutor

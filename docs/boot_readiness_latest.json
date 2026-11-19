@@ -1,0 +1,81 @@
+{
+ "schema": "dgtf.boot_readiness.v1",
+ "ok": true,
+ "boot_persistence": true,
+ "startup_entries": [
+  {
+   "name": "DGTF-SuperAgent-Autonomy.vbs",
+   "target": "ws.Run Chr(34) & \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\pythonw.exe\" & Chr(34) & \" \" & Chr(34) & \"D:\\Meta-DGTF-道生三阶模型\\scripts\\autonomy_daemon.py\" & Chr(34) & \" --root \" & Chr(34) & \"D:\\Meta-DGTF-道生三阶模型\" & Chr(34) & \" --forever --interval 60\", 0, False"
+  },
+  {
+   "name": "Meta-DGTF-后台服务.lnk",
+   "target": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\pythonw.exe \"D:\\Meta-DGTF-道生三阶模型\\dgtf_app\\launcher.py\" --start --no-browser"
+  }
+ ],
+ "app_boot": true,
+ "guard_boot": true,
+ "checks": [
+  {
+   "name": "App 8765 /api/health",
+   "ok": true,
+   "detail": "code=200 ",
+   "hard": true
+  },
+  {
+   "name": "app_service_supervisor",
+   "ok": true,
+   "detail": "pid=20676",
+   "hard": true
+  },
+  {
+   "name": "SA 总守护（chief）",
+   "ok": true,
+   "detail": "pid=30524 age_s=6.8 stopped=False",
+   "hard": true
+  },
+  {
+   "name": "脚本存在：scripts/start_app.ps1",
+   "ok": true,
+   "detail": "scripts/start_app.ps1",
+   "hard": true
+  },
+  {
+   "name": "脚本存在：scripts/app_service_supervisor.py",
+   "ok": true,
+   "detail": "scripts/app_service_supervisor.py",
+   "hard": true
+  },
+  {
+   "name": "脚本存在：scripts/autonomy_daemon.py",
+   "ok": true,
+   "detail": "scripts/autonomy_daemon.py",
+   "hard": true
+  },
+  {
+   "name": "脚本存在：dgtf_app/server.py",
+   "ok": true,
+   "detail": "dgtf_app/server.py",
+   "hard": true
+  },
+  {
+   "name": "STOP 标记不存在",
+   "ok": true,
+   "detail": "STOP=False",
+   "hard": true
+  },
+  {
+   "name": "开机自启项（只读检测）",
+   "ok": true,
+   "detail": "DGTF-SuperAgent-Autonomy.vbs=>ws.Run Chr(34) & \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\pythonw.exe\" & Chr(34) & \" \" & Chr(34) & \"D:\\Meta-DGTF-道生三阶模型\\scripts\\autonomy_daemon.py\" & Chr(34) & \" --root \" & Chr(34) & \"D:\\Meta-DGTF-道生三阶模型\" ",
+   "hard": false
+  },
+  {
+   "name": "启动链覆盖（App/守护）",
+   "ok": true,
+   "detail": "app_boot=True guard_boot=True",
+   "hard": false
+  }
+ ],
+ "recommendation": "启动项已存在且覆盖 App/守护；如链路有变请复核目标。",
+ "ts": "2026-11-19T17:23:50"
+}

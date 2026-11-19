@@ -2529,6 +2529,12 @@ def main() -> int:
     check("SA 自主任务支持 Plan Mode（只出计划）",
           'id="sa-mission-plan"' in html and "plan_only: planOnly" in js,
           "")
+    check("SA Plan Mode 支持批准后执行",
+          'id="sa-mission-approve-plan"' in html and "approve_plan" in js,
+          "")
+    check("SA Plan Mode 支持拒绝计划",
+          'id="sa-mission-reject-plan"' in html and "reject_plan" in js,
+          "")
     check("SA 权限预设显示 DSH sandbox/approval",
           "/api/super_agent/permissions" in js
           and "dgtf-agent-permission-hint" in html,
@@ -2545,6 +2551,22 @@ def main() -> int:
     check("SA 后台工作流完成可通知",
           "saWfNotified" in js and "notifyDgtfAgent" in js
           and "'后台工作流'" in js,
+          "")
+    check("SA 大输出落盘在运行视图可见",
+          "spill_path" in js and "大输出已落盘" in js,
+          "")
+    check("SA 自动加载项目指令在启动行可见",
+          "instruction_files" in js and "项目指令" in js,
+          "")
+    check("SA Agent 提问可在运行视图回答",
+          "question_requested" in js and "回答发送失败" in js,
+          "")
+    check("SA 危险工具人工批准闭环",
+          'id="sa-mission-approval"' in html
+          and "approval_requested" in js and "decide_approval" in js,
+          "")
+    check("SA 子 Agent 继续派工在运行视图可见",
+          '"resume_delegate"' in js or ("subagent_id" in js and "（继续）" in js),
           "")
     check("对话自动追踪最新消息：沿用跟随中/已暂停按钮 + 空闲跟随 + 用户滚动暂停",
           'id="dsh-follow-btn"' in html

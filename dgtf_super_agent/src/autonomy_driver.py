@@ -72,6 +72,8 @@ def _summ(st: dict) -> dict:
     out = loop.summary(st)
     if st.get("plan_only"):
         out["plan_only"] = True
+        out["plan_output"] = str(st.get("last_output") or "")[:6000]
+        out["plan_status"] = str(st.get("plan_status") or "pending")
     if st.get("goal_rounds"):
         out["goal_rounds"] = gr.summary(st["goal_rounds"])
     return out
@@ -296,6 +298,8 @@ def _tick_one(st: dict, step_fn, env_probe, now: float) -> dict:
             res = {"ok": False, "progress": False,
                    "note": "执行器异常：%s" % str(exc)[:160]}
     st = loop.apply(st, act, res, now=now)
+    if res.get("output"):
+        st["last_output"] = str(res.get("output"))[:8000]
     if g and act["action"] == loop.ACTION_CONTINUE:
         try:
             g = gr.update(g, "record_round", now=now)
@@ -380,7 +384,8 @@ def start(goal: str, max_steps: int = 3, dry_run: bool = False,
           allow_write: bool = False, executor: str = "",
           actions: list = None, template: str = "",
           max_goal_rounds: int = gr.DEFAULT_MAX_ROUNDS,
-          plan_only: bool = False) -> dict:
+          plan_only: bool = False, instructions: str = "",
+          approval_mode: str = "never") -> dict:
     global _THREAD
     goal = str(goal or "").strip()
     if template:
@@ -422,6 +427,9 @@ def start(goal: str, max_steps: int = 3, dry_run: bool = False,
         st["rounds_day"] = _today()
         st["permission"] = str(permission)
         st["plan_only"] = plan_only
+        st["approval_mode"] = ("ask" if str(approval_mode or "").lower() == "ask"
+                               else "never")
+        st["instructions"] = str(instructions or "")[:8000]
         st["executor"] = str(executor or "")
         if _acts:
             st["actions"] = _acts
@@ -473,6 +481,55 @@ def edit_goal(mid: str = "", goal: str = "", max_goal_rounds=None,
         st["goal_rounds"] = g
         if goal:
             st["goal"] = str(goal)[:4000]
+        st["updated_at"] = time.time()
+        save_state(st)
+        return {"ok": True, "state": _summ(st)}
+
+
+def approve_plan(mid: str = "", allow_write: bool = False,
+                 max_steps: int = 0) -> dict:
+    """把只出计划任务的结果作为已批准计划，启动一次执行任务。"""
+    with _LOCK:
+        st = _pick("approve_plan", mid)
+        if not st.get("mission_id"):
+            return st
+        if not st.get("plan_only"):
+            return {"ok": False, "error": "mission is not plan_only",
+                    "state": _summ(st)}
+        goal = str(st.get("goal") or "")
+        plan = str(st.get("last_output") or "").strip()
+        if not plan:
+            return {"ok": False, "error": "plan_output_empty",
+                    "state": _summ(st)}
+        perm = executor_port.WORKSPACE_WRITE if allow_write else executor_port.READ_ONLY
+        steps = int(max_steps or (st.get("budget") or {}).get("max_steps") or 3)
+        res = start(goal,
+                    max_steps=max(1, min(32, steps)),
+                    permission=perm, allow_write=bool(allow_write),
+                    instructions="已批准计划：\n" + plan[:6000],
+                    plan_only=False)
+        if res.get("ok"):
+            st["plan_status"] = "approved"
+            st["plan_approved_at"] = time.time()
+            try:
+                st["plan_child"] = str(((res.get("state") or {}).get("mission_id")) or "")
+            except Exception:
+                st["plan_child"] = ""
+            save_state(st)
+        return res
+
+
+def reject_plan(mid: str = "", reason: str = "") -> dict:
+    with _LOCK:
+        st = _pick("reject_plan", mid)
+        if not st.get("mission_id"):
+            return st
+        if not st.get("plan_only"):
+            return {"ok": False, "error": "mission is not plan_only",
+                    "state": _summ(st)}
+        st["plan_status"] = "rejected"
+        st["plan_rejected_reason"] = str(reason or "")[:500]
+        st["plan_rejected_at"] = time.time()
         st["updated_at"] = time.time()
         save_state(st)
         return {"ok": True, "state": _summ(st)}

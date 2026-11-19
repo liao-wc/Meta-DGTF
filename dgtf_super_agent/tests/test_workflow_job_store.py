@@ -6,7 +6,8 @@ import unittest
 from pathlib import Path
 
 from dgtf_super_agent.src.workflow_job_store import (
-    append, clear, job_store_path, list_recent, reconcile)
+    append, clear, clear_live, heartbeat, is_live, job_store_path,
+    list_recent, reconcile)
 
 
 class TestWorkflowJobStore(unittest.TestCase):
@@ -44,7 +45,7 @@ class TestWorkflowJobStore(unittest.TestCase):
 
     def test_reconcile_stale_running(self):
         with tempfile.TemporaryDirectory() as td:
-            append({"id": "wf-old", "status": "running",
+            append({"id": "wf-old", "status": "running", "boot": "old-process",
                     "created_at": time.time() - 3600}, root=td)
             append({"id": "wf-new", "status": "running",
                     "created_at": time.time()}, root=td)
@@ -57,6 +58,56 @@ class TestWorkflowJobStore(unittest.TestCase):
             self.assertEqual(latest["wf-old"]["error"], "process_lost")
             self.assertEqual(latest["wf-new"]["status"], "running")
             self.assertEqual(reconcile(max_age_s=600, root=td), 0)
+
+    def test_live_pid_is_not_reconciled(self):
+        with tempfile.TemporaryDirectory() as td:
+            append({"id": "wf-live", "status": "running",
+                    "created_at": time.time() - 3600}, root=td)
+            self.assertEqual(reconcile(max_age_s=600, root=td), 0)
+            rows = list_recent(5, root=td)
+            self.assertEqual({r["job_id"]: r for r in rows}["wf-live"]["status"],
+                             "running")
+
+    def test_heartbeat_keeps_cross_process_job_alive(self):
+        with tempfile.TemporaryDirectory() as td:
+            append({"id": "wf-hb", "status": "running", "boot": "other-process",
+                    "created_at": time.time() - 3600}, root=td)
+            self.assertTrue(heartbeat(td, "wf-hb"))
+            self.assertTrue(is_live(td, "wf-hb"))
+            self.assertEqual(reconcile(max_age_s=1, root=td), 0)
+            clear_live(td, "wf-hb")
+            self.assertFalse(is_live(td, "wf-hb"))
+            self.assertEqual(reconcile(max_age_s=1, root=td), 1)
+
+    def test_stale_heartbeat_does_not_keep_job_alive(self):
+        with tempfile.TemporaryDirectory() as td:
+            append({"id": "wf-hb2", "status": "running", "boot": "other-process",
+                    "created_at": time.time() - 3600}, root=td)
+            p = Path(td) / "dgtf_memory" / "agent_console" / "workflow_live" / "wf-hb2.json"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(json.dumps({"job_id": "wf-hb2", "ts": time.time() - 9999}),
+                         encoding="utf-8")
+            self.assertFalse(is_live(td, "wf-hb2"))
+            self.assertEqual(reconcile(max_age_s=1, root=td), 1)
+
+    def test_finished_job_notifies_external_outbox(self):
+        with tempfile.TemporaryDirectory() as td:
+            append({"id": "wf-ok", "owner": "o", "status": "done",
+                    "tasks": 2, "created_at": time.time(),
+                    "finished_at": time.time(),
+                    "result": {"count": 2}}, root=td)
+            p = Path(td) / "dgtf_memory" / "autonomy" / "outbox_external.jsonl"
+            self.assertTrue(p.is_file())
+            rec = json.loads(p.read_text(encoding="utf-8").splitlines()[-1])
+            self.assertEqual(rec["event"], "goal_done")
+            self.assertEqual(rec["payload"]["job_id"], "wf-ok")
+            self.assertEqual(rec["payload"]["count"], 2)
+
+    def test_running_job_does_not_notify(self):
+        with tempfile.TemporaryDirectory() as td:
+            append({"id": "wf-run", "status": "running"}, root=td)
+            p = Path(td) / "dgtf_memory" / "autonomy" / "outbox_external.jsonl"
+            self.assertFalse(p.exists())
 
 
 if __name__ == "__main__":

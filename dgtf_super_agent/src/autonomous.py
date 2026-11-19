@@ -28,6 +28,10 @@ from .context_budget import (adaptive_tool_char_budget, compacted_tool_stats,
 from . import profiles as _profiles
 from . import workflow_engine as _wf
 from . import workflow_job_store as _wf_store
+from . import time_context as _time_ctx
+from . import spill as _spill
+from . import agent_instructions as _agent_instr
+from . import subagent_store as _sub_store
 
 PHASES = ("0", "1", "both", "all")
 PHASE_TITLES = {
@@ -2839,7 +2843,7 @@ def _msg_field(obj, key, default=None):
 
 
 class AutonomousPhaseExecutor:
-    def __init__(self, llm, tools, task, emit, max_tool_steps=6, role="", instructions="", cache=None, write_state=None, profile="standard", plan_only=False):
+    def __init__(self, llm, tools, task, emit, max_tool_steps=6, role="", instructions="", cache=None, write_state=None, profile="standard", plan_only=False, approval_mode="never"):
         self.llm = llm
         self.tools = tools
         self.task = task
@@ -2847,6 +2851,8 @@ class AutonomousPhaseExecutor:
         self.max_tool_steps = max(1, int(max_tool_steps or 6))
         self.profile = _profiles.normalize(profile)
         self.plan_only = bool(plan_only)
+        self.approval_mode = ("ask" if str(approval_mode or "").lower() == "ask"
+                              else "never")
         self.last_prompt_tokens = 0
         self._context_pressure_notified = False
         self.workflow_owner = "wf-owner-" + uuid.uuid4().hex[:10]
@@ -2890,8 +2896,68 @@ class AutonomousPhaseExecutor:
                 self._cache_locks[key] = lk
             return lk
 
+    def _request_approval(self, name, args) -> bool:
+        try:
+            from .autonomy.safety import ApprovalStore
+            store = ApprovalStore(self.tools.root)
+            goal_id = "sa-" + hashlib.sha1(
+                str(self.task or "").encode("utf-8", "replace")).hexdigest()[:12]
+            action = {"tool": name, "args": dict(args or {}),
+                      "command": str((args or {}).get("command")
+                                     or (args or {}).get("cmd") or "")[:1000]}
+            rec = store.request({"id": goal_id, "title": str(self.task or "")[:200]},
+                                action,
+                                {"irreversible": True, "risk": "high",
+                                 "matches": [name]})
+            aid = str(rec.get("approval_id") or "")
+            if not aid:
+                return False
+            self.emit({"type": "approval_requested", "approval_id": aid,
+                       "tool": name, "args": args,
+                       "reason": "危险工具需要人工批准"})
+            try:
+                timeout = max(5.0, float(os.getenv("DGTF_SA_APPROVAL_TIMEOUT", "120") or 120))
+            except (TypeError, ValueError):
+                timeout = 120.0
+            deadline = time.time() + timeout
+            while time.time() < deadline:
+                cur = store.get(aid)
+                st = str(cur.get("status") or "")
+                if st == "approved":
+                    self.emit({"type": "approval_answered", "approval_id": aid,
+                               "tool": name, "approved": True})
+                    return True
+                if st == "rejected":
+                    self.emit({"type": "approval_answered", "approval_id": aid,
+                               "tool": name, "approved": False})
+                    return False
+                time.sleep(0.5)
+            self.emit({"type": "approval_answered", "approval_id": aid,
+                       "tool": name, "approved": False, "timeout": True})
+            return False
+        except Exception as exc:  # noqa: BLE001
+            self.emit({"type": "error", "error": "approval_gate: %s" % exc})
+            return False
+
+    def _approval_needed(self, name) -> bool:
+        return self.approval_mode == "ask" and name in self._MUTATING
+
+    def _approved(self, name, args) -> bool:
+        if not self._approval_needed(name):
+            return True
+        return bool(self._request_approval(name, args))
+
+    def _call_subagent_tool(self, sub, name, args):
+        if not self._approved(name, args):
+            return {"ok": False, "error": "approval_denied",
+                    "output": "用户未批准该子 Agent 工具调用"}
+        return sub.call(name, args)
+
     def _call_tool(self, name, args):
         args = dict(args or {})
+        if not self._approved(name, args):
+            return {"ok": False, "error": "approval_denied",
+                    "output": "用户未批准该工具调用"}
         key = None
         req_chars = 0
         if self._cacheable(name):
@@ -2965,6 +3031,15 @@ class AutonomousPhaseExecutor:
             return _specs
         _extra = [{
             "type": "function", "function": {
+                "name": "ask_user",
+                "description": "向用户提问并等待答复；用于不确定或必须人工决策时",
+                "parameters": {"type": "object", "properties": {
+                    "question": {"type": "string"},
+                    "context": {"type": "string"},
+                    "timeout_seconds": {"type": "integer",
+                                        "description": "默认 60，最大 300"}},
+                    "required": ["question"]}}},
+            {"type": "function", "function": {
                 "name": "workflow_delegate",
                 "description": "按阶段流水线并发执行多个子任务；每个任务按 stages 顺序执行，失败不伪装成功",
                 "parameters": {"type": "object", "properties": {
@@ -3001,6 +3076,14 @@ class AutonomousPhaseExecutor:
                     "timeout_seconds": {"type": "integer", "description": "整体超时，默认 120"}},
                     "required": ["tasks"]}}},
             {"type": "function", "function": {
+                "name": "resume_delegate",
+                "description": "继续一个已有子 Agent 的对话；保留其上下文",
+                "parameters": {"type": "object", "properties": {
+                    "subagent_id": {"type": "string"},
+                    "task": {"type": "string"},
+                    "max_steps": {"type": "integer", "description": "默认 3"}},
+                    "required": ["subagent_id", "task"]}}},
+            {"type": "function", "function": {
                 "name": "delegate_task",
                 "description": "把独立子任务交给一个可调用工具的子 Agent；返回其结论",
                 "parameters": {"type": "object", "properties": {
@@ -3014,20 +3097,31 @@ class AutonomousPhaseExecutor:
         if not task:
             return {"ok": False, "error": "empty_task"}
         max_steps = max(1, min(5, int(args.get("max_steps") or 3)))
-        self.emit({"type": "delegate", "phase": phase, "task": task[:500]})
+        sid = str(args.get("subagent_id") or ("sub-" + uuid.uuid4().hex[:10]))
+        prior = _sub_store.load(self.tools.root, sid) if args.get("subagent_id") else {}
+        self.emit({"type": "delegate", "phase": phase, "task": task[:500],
+                   "subagent_id": sid, "resumed": bool(prior)})
         sub = WorkspaceTools(self.tools.root, self.tools.permission,
                              search_fn=self.tools.search_fn,
                              approval_fn=self.tools.approval_fn,
                              changed=self.tools.changed,
                              external_tools=self.tools.external_tools,
                              backup_dir=self.tools.backup_dir)
-        messages = [
-            {"role": "system", "content":
-             "你是 Super Agent 的子 Agent。只完成交给你的子任务，可调用工具；"
-             "不要扩展任务范围。最终用简体中文给出结论。"},
-            {"role": "user", "content": task[:_SUB_TASK_CHARS]},
-        ]
+        if prior.get("messages"):
+            messages = list(prior.get("messages") or [])
+            messages.append({"role": "user", "content":
+                             "继续任务（沿用上文，不要重复已完成步骤）：\n"
+                             + task[:_SUB_TASK_CHARS]})
+        else:
+            messages = [
+                {"role": "system", "content":
+                 "你是 Super Agent 的子 Agent。只完成交给你的子任务，可调用工具；"
+                 "不要扩展任务范围。最终用简体中文给出结论。"},
+                {"role": "user", "content": task[:_SUB_TASK_CHARS]},
+            ]
         last = ""
+        err = ""
+        status = "done"
         try:
             for _ in range(max_steps):
                 _pbase = int(_profiles.get(self.profile).get("context_total_chars") or 0) or 16000
@@ -3050,7 +3144,12 @@ class AutonomousPhaseExecutor:
                 if content:
                     last = content
                 if not calls:
-                    return {"ok": True, "output": last or content, "delegated": True}
+                    last = last or content
+                    if content:
+                        messages.append({"role": "assistant", "content": content})
+                        last = content
+                    return {"ok": True, "output": last or "子任务未形成结论",
+                            "delegated": True, "subagent_id": sid}
                 parsed = []
                 for tc in calls:
                     cid = str(_msg_field(tc, "id", "") or "")
@@ -3069,17 +3168,90 @@ class AutonomousPhaseExecutor:
                 messages.append({"role": "assistant", "content": content or None,
                                  "tool_calls": assistant_calls})
                 for cid, name, a in parsed:
-                    out = sub.call(name, a)
+                    out = self._call_subagent_tool(sub, name, a)
                     messages.append({"role": "tool", "tool_call_id": cid,
                                      "content": json.dumps(out, ensure_ascii=False)[:_TOOL_RESULT_CHARS]})
-            return {"ok": True, "output": last or "子任务未形成结论", "delegated": True}
+            return {"ok": True, "output": last or "子任务未形成结论",
+                    "delegated": True, "subagent_id": sid}
         except Exception as exc:
-            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+            status = "failed"
+            err = "%s: %s" % (type(exc).__name__, exc)
+            return {"ok": False, "error": err, "subagent_id": sid}
         finally:
+            try:
+                _sub_store.save(self.tools.root, sid, task=task,
+                                messages=messages, output=last,
+                                error=err, status=status)
+            except Exception:
+                pass
             try:
                 sub.close()
             except Exception:
                 pass
+
+    def _spill_tool_output(self, out):
+        """DSH spill-policy：大工具输出落盘，只回预览，避免塞爆上下文。"""
+        if not isinstance(out, dict) or not out.get("ok"):
+            return out
+        text = out.get("output")
+        if not isinstance(text, str):
+            return out
+        try:
+            threshold = int(os.getenv("DGTF_SA_SPILL_CHARS", "8000") or 8000)
+        except (TypeError, ValueError):
+            threshold = 8000
+        r = _spill.maybe_spill(self.tools.root, text, threshold=threshold)
+        if not r.get("spilled"):
+            return out
+        new = dict(out)
+        new["output"] = r.get("text") or ""
+        new["spill_path"] = r.get("path") or ""
+        new["spill_bytes"] = int(r.get("bytes") or 0)
+        new["_spilled"] = True
+        return new
+
+    def _ask_user(self, args):
+        """DSH user-questions：向用户提问并等待答复，超时/拒绝则明确失败。"""
+        question = str(args.get("question") or "").strip()
+        if not question:
+            return {"ok": False, "error": "empty_question"}
+        context = str(args.get("context") or "")[:2000]
+        try:
+            timeout = max(1.0, min(300.0, float(args.get("timeout_seconds") or 60)))
+        except (TypeError, ValueError):
+            timeout = 60.0
+        from .autonomy.human_channel import HumanChannel
+        try:
+            hc = HumanChannel(self.tools.root)
+            goal_id = "sa-" + hashlib.sha1(
+                str(self.task or "").encode("utf-8", "replace")).hexdigest()[:12]
+            rec = hc.ask(question, context=context, goal_id=goal_id,
+                         ttl_s=max(60.0, timeout + 30))
+            qid = str(rec.get("qid") or "")
+            if not qid:
+                return {"ok": False, "error": "question_create_failed"}
+            self.emit({"type": "question_requested", "qid": qid,
+                       "question": question[:1000],
+                       "context": context[:1000],
+                       "timeout_seconds": timeout})
+            deadline = time.time() + timeout
+            while time.time() < deadline:
+                st = hc.status(qid)
+                verdict = str(st.get("verdict") or "")
+                if verdict == "answered":
+                    item = st.get("item") or {}
+                    self.emit({"type": "question_answered", "qid": qid,
+                               "answer": str(item.get("answer") or "")[:2000]})
+                    return {"ok": True, "qid": qid,
+                            "output": "用户答复：" + str(item.get("answer") or "")}
+                if verdict == "rejected":
+                    return {"ok": False, "error": "question_rejected", "qid": qid}
+                if verdict == "expired":
+                    return {"ok": False, "error": "question_expired", "qid": qid}
+                time.sleep(0.5)
+            return {"ok": False, "error": "question_timeout", "qid": qid}
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
 
     def _workflow_delegate(self, args, phase="all"):
         tasks = [str(x)[:1200] for x in (args.get("tasks") or []) if str(x).strip()][:4]
@@ -3144,8 +3316,10 @@ class AutonomousPhaseExecutor:
     def _start_workflow_job(self, tasks, stages, timeout, phase="all"):
         jid = "wf-" + uuid.uuid4().hex[:10]
         ev = threading.Event()
+        done_ev = threading.Event()
         row = {"id": jid, "owner": self.workflow_owner, "status": "running",
                "created_at": time.time(), "finished_at": 0.0,
+               "pid": os.getpid(),
                "result": None, "error": "", "cancel_event": ev,
                "tasks": len(tasks), "stages": [x["name"] for x in stages]}
         with self._workflow_jobs_lock:
@@ -3154,6 +3328,9 @@ class AutonomousPhaseExecutor:
                 self._workflow_jobs.pop(old_id, None)
         try:
             _wf_store.append(row, root=self.tools.root)
+            _wf_store.heartbeat(self.tools.root, jid,
+                                {"tasks": len(tasks),
+                                 "stages": [x["name"] for x in stages]})
         except Exception:
             pass
         self.emit({"type": "workflow_job", "phase": phase, "job_id": jid,
@@ -3199,7 +3376,24 @@ class AutonomousPhaseExecutor:
                             _wf_store.append(j, root=self.tools.root)
                         except Exception:
                             pass
+            finally:
+                done_ev.set()
+                try:
+                    _wf_store.clear_live(self.tools.root, jid)
+                except Exception:
+                    pass
 
+        def _heartbeat():
+            while not done_ev.wait(5.0):
+                try:
+                    _wf_store.heartbeat(self.tools.root, jid,
+                                        {"tasks": len(tasks),
+                                         "stages": [x["name"] for x in stages]})
+                except Exception:
+                    pass
+
+        threading.Thread(target=_heartbeat, daemon=True,
+                         name="sa-wf-hb-" + jid).start()
         threading.Thread(target=_run, daemon=True,
                          name="sa-wf-" + jid).start()
         return {"ok": True, "output": "workflow started", "job_id": jid,
@@ -3330,9 +3524,10 @@ class AutonomousPhaseExecutor:
                 "计划必须具体到下一步可执行动作，不要假装已经执行。")
         _phase_dynamic = (
             "当前角色：%s\n当前阶段：%s（%s）\n工作区根目录：%s\n权限：%s\n"
-            "用户自定义指令（若为空则忽略）：%s\n"
+            "%s\n用户自定义指令（若为空则忽略）：%s\n"
             % (self.role or phase, phase, PHASE_TITLES.get(phase, phase),
-               self.tools.root, self.tools.permission, self.instructions)
+               self.tools.root, self.tools.permission,
+               _time_ctx.line(), self.instructions)
         )
         messages = [
             {"role": "system", "content": _agent_system},
@@ -3454,12 +3649,15 @@ class AutonomousPhaseExecutor:
                     out = self._workflow_delegate(args, phase)
                 elif name == "workflow_jobs":
                     out = self._workflow_jobs_tool(args)
-                elif name == "delegate_task":
+                elif name == "ask_user":
+                    out = self._ask_user(args)
+                elif name in ("delegate_task", "resume_delegate"):
                     out = self._delegate_task(args, phase)
                 elif name == "parallel_research":
                     out = self._parallel_research(args)
                 else:
                     out = results.get(call_id) or self._call_tool(name, args)
+                out = self._spill_tool_output(out)
                 if name == "update_plan" and out.get("ok"):
                     self.emit({"type": "plan", "phase": phase,
                                "steps": out.get("plan") or []})
@@ -3468,6 +3666,8 @@ class AutonomousPhaseExecutor:
                            "error": _clip(out.get("error", ""), 800),
                            "image": (out.get("image") or "")[:1200000],
                            "cached": bool(out.get("_cached")),
+                           "spill_path": out.get("spill_path") or "",
+                           "spill_bytes": int(out.get("spill_bytes") or 0),
                            "call_id": call_id})
                 if out.get("ok"):
                     self.evidence.append({"phase": phase, "tool": name,
@@ -3570,10 +3770,20 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
                    max_tool_steps=6, history=None, memory='', search_fn=None, self_review=True, external_tools=None, model='', backup_dir='', instructions='', checkpoint_path='', resume=False,
                    approval_fn=None, route=None, target_route=None,
                    subroutes=None, policy="autonomous", profile=None,
-                   plan_only=False):
+                   plan_only=False, approval_mode="never"):
     from .dgtf_arch.four_layer import StatefulChainTeam
 
     _profile = _profiles.normalize(profile or _profiles.active(root))
+    _instructions = str(instructions or "")
+    try:
+        _instructions = _agent_instr.merge(_instructions, root)
+    except Exception:
+        pass
+    _instr_files = []
+    try:
+        _instr_files = [Path(x).name for x in _agent_instr.discover(root)]
+    except Exception:
+        pass
     plan_only = bool(plan_only)
     if plan_only:
         # Plan Mode：只读、不执行写/命令，不产生文件变更。
@@ -3594,6 +3804,7 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
           "agent": "super", "subagents": 4,
           "profile": _profile,
           "plan_only": plan_only,
+          "instruction_files": _instr_files,
           "model": str(model or "")})
     hist = list(history or [])[-8:]
     hist_txt = ""
@@ -3614,9 +3825,9 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
                                 backup_dir=backup_dir)
         phase_execs[_phase] = AutonomousPhaseExecutor(
             llm, _tools, task + hist_txt, emit, max_tool_steps=max_tool_steps,
-            role="%s子Agent" % _phase, instructions=instructions,
+            role="%s子Agent" % _phase, instructions=_instructions,
             cache=tool_cache, write_state=write_state, profile=_profile,
-            plan_only=plan_only)
+            plan_only=plan_only, approval_mode=approval_mode)
     import tempfile
     ckpt = (Path(checkpoint_path) if checkpoint_path else
             Path(tempfile.gettempdir()) / ("meta_agent_auto_%d.json" % int(time.time() * 1000)))
@@ -3756,7 +3967,7 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
         total["review_repairs"] = review_repairs
     if review:
         total["review"] = review
-    if any(k in str(task) for k in _write_intent) and not changed and status == "done":
+    if (not plan_only) and any(k in str(task) for k in _write_intent) and not changed and status == "done":
         status = "blocked"
         warning = "write_not_executed"
         answer = (answer + "\n\n[未检测到文件变更] 写任务未产生任何文件变更，已阻断成功状态。").strip()
@@ -3769,8 +3980,9 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
                                  approval_fn=approval_fn, changed=changed,
                                  external_tools=external_tools, backup_dir=backup_dir)
             _rex = AutonomousPhaseExecutor(llm, _rt, task, emit, max_tool_steps=4,
-                                           role="写重试子Agent", instructions=instructions,
-                                           profile=_profile, plan_only=plan_only)
+                                           role="写重试子Agent", instructions=_instructions,
+                                           profile=_profile, plan_only=plan_only,
+                                           approval_mode=approval_mode)
             _rout = _rex._delegate_task({
                 "task": "上一次没有产生任何文件变更。必须实际调用写工具完成以下任务，不要只回答：\n" + str(task)[:3000],
                 "max_steps": 4}, phase="write")

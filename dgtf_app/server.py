@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.36"
+APP_VERSION = "2.15.37"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -19130,6 +19130,35 @@ class Handler(BaseHTTPRequestHandler):
                                    "limit": _limit, "stale": _stale})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/retention":
+            try:
+                from dgtf_super_agent.src.retention import state as _ret_state
+                return self._json(_ret_state())
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/approvals/history":
+            try:
+                from dgtf_super_agent.src.approval_audit import (
+                    history as _ap_hist, summary as _ap_sum)
+                _lim = int((q.get("limit") or ["50"])[0] or 50)
+                _st = str((q.get("status") or [""])[0] or "")
+                out = _ap_hist(limit=_lim, status=_st)
+                out["summary"] = _ap_sum()
+                return self._json(out)
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/team_tasks":
+            try:
+                from dgtf_super_agent.src.team_tasks import (
+                    ls as _tt_ls, ready as _tt_ready)
+                _st = str((q.get("status") or [""])[0] or "")
+                _owner = str((q.get("owner") or [""])[0] or "")
+                out = _tt_ls(None, status=_st,
+                             limit=int((q.get("limit") or ["50"])[0] or 50))
+                out["ready"] = _tt_ready(None, owner=_owner)
+                return self._json(out)
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/llm/cost_dashboard":
             try:
                 from dgtf_super_agent.src.cost_dashboard import dashboard as _cost_dash
@@ -19528,6 +19557,7 @@ class Handler(BaseHTTPRequestHandler):
                         allow_write=bool(_d.get("allow_write")),
                         max_goal_rounds=int(_d.get("max_goal_rounds") or 256),
                         plan_only=bool(_d.get("plan_only")),
+                        approval_mode=str(_d.get("approval_mode") or "never"),
                         executor=str(_d.get("executor") or ""),
                         actions=list(_d.get("actions") or []),
                         template=str(_d.get("template") or "")))
@@ -19537,6 +19567,13 @@ class Handler(BaseHTTPRequestHandler):
                         _mid, str(_d.get("goal") or ""),
                         _d.get("max_goal_rounds"),
                         _d.get("expected_revision")))
+                if _act == "approve_plan":
+                    return self._json(_drv.approve_plan(
+                        _mid, bool(_d.get("allow_write")),
+                        int(_d.get("max_steps") or 0)))
+                if _act == "reject_plan":
+                    return self._json(_drv.reject_plan(
+                        _mid, str(_d.get("reason") or "")))
                 if _act == "pause":
                     return self._json(_drv.pause(_mid))
                 if _act == "resume":
@@ -21565,8 +21602,20 @@ class Handler(BaseHTTPRequestHandler):
                                  or _acfg_ar.get("sa_max_tool_rounds") or 2)
                 except (TypeError, ValueError):
                     _mr_ar = 2
+                _perm_ar = str(_ar.get("permission")
+                               or _acfg_ar.get("permission") or "")
+                if not _perm_ar:
+                    try:
+                        from dgtf_super_agent.src.profiles import (
+                            recommendations as _prof_rec_ar)
+                        _perm_ar = str(_prof_rec_ar(
+                            _acfg_ar.get("profile") or "standard").get(
+                                "permission") or "workspace-write")
+                    except Exception:
+                        _perm_ar = "workspace-write"
                 _rt = _ART(Path(__file__).resolve().parent.parent, llm=_llm,
-                           command_mode=_cm_ar, max_tool_rounds=_mr_ar)
+                           command_mode=_cm_ar, max_tool_rounds=_mr_ar,
+                           permission=_perm_ar)
                 _out = _rt.run(str(_ar.get("task") or ""),
                                mode=str(_ar.get("mode") or "auto"),
                                execute_commands=bool(_ex_ar),
@@ -22003,6 +22052,7 @@ class Handler(BaseHTTPRequestHandler):
                         allow_write=bool(_d.get("allow_write")),
                         max_goal_rounds=int(_d.get("max_goal_rounds") or 256),
                         plan_only=bool(_d.get("plan_only")),
+                        approval_mode=str(_d.get("approval_mode") or "never"),
                         executor=str(_d.get("executor") or ""),
                         actions=list(_d.get("actions") or []),
                         template=str(_d.get("template") or "")))
@@ -22012,6 +22062,13 @@ class Handler(BaseHTTPRequestHandler):
                         _mid, str(_d.get("goal") or ""),
                         _d.get("max_goal_rounds"),
                         _d.get("expected_revision")))
+                if _act == "approve_plan":
+                    return self._json(_drv.approve_plan(
+                        _mid, bool(_d.get("allow_write")),
+                        int(_d.get("max_steps") or 0)))
+                if _act == "reject_plan":
+                    return self._json(_drv.reject_plan(
+                        _mid, str(_d.get("reason") or "")))
                 if _act == "pause":
                     return self._json(_drv.pause(_mid))
                 if _act == "resume":
@@ -22662,10 +22719,23 @@ class Handler(BaseHTTPRequestHandler):
                             or _acfg_ctrl.get("sa_max_tool_rounds") or 2)
                     except (TypeError, ValueError):
                         _mr_ctrl = 2
+                    _perm_ctrl = str(_payload_ur.get("permission") or "")
+                    if not _perm_ctrl:
+                        _perm_ctrl = str(_acfg_ctrl.get("permission") or "")
+                    if not _perm_ctrl:
+                        try:
+                            from dgtf_super_agent.src.profiles import (
+                                recommendations as _prof_rec)
+                            _perm_ctrl = str(
+                                _prof_rec(_acfg_ctrl.get("profile")
+                                          or "standard").get("permission")
+                                or "workspace-write")
+                        except Exception:
+                            _perm_ctrl = "workspace-write"
                     _rt_ctrl = _ART_ur(
                         Path(__file__).resolve().parent.parent,
                         llm=_llm_ctrl, command_mode=_cmd_mode_ctrl,
-                        max_tool_rounds=_mr_ctrl)
+                        max_tool_rounds=_mr_ctrl, permission=_perm_ctrl)
                     _rout = _rt_ctrl.run(
                         _task_ctrl,
                         mode=str(_payload_ur.get("action_mode") or "auto"),
@@ -23630,6 +23700,54 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "mission": _new})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/team_tasks":
+            try:
+                from dgtf_super_agent.src import team_tasks as _tt
+                _payload = self._read_json() or {}
+                _act = str(_payload.get("action") or "list").strip().lower()
+                _tid = str(_payload.get("task_id") or _payload.get("id") or "")
+                _owner = str(_payload.get("owner") or "sa")
+                if _act == "create":
+                    _t = _tt.create(None,
+                                    str(_payload.get("title") or ""),
+                                    owner=_owner,
+                                    blocked_by=_payload.get("blocked_by") or [],
+                                    parent=str(_payload.get("parent") or ""))
+                    return self._json({"ok": bool(_t), "task": _t})
+                if _act == "claim":
+                    return self._json(_tt.claim(
+                        None, _tid, _owner, _payload.get("expected_revision")))
+                if _act == "complete":
+                    return self._json(_tt.complete(
+                        None, _tid, _owner, str(_payload.get("result") or ""),
+                        _payload.get("expected_revision")))
+                if _act == "block":
+                    return self._json(_tt.block(
+                        None, _tid, _owner, str(_payload.get("error") or ""),
+                        _payload.get("expected_revision")))
+                return self._json(_tt.ls(None,
+                                        limit=int(_payload.get("limit") or 50)))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/approvals/clear":
+            try:
+                from dgtf_super_agent.src.approval_audit import (
+                    clear_decided as _ap_clear)
+                _payload = self._read_json() or {}
+                return self._json(_ap_clear(
+                    keep_pending=bool(_payload.get("keep_pending", True))))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/retention":
+            try:
+                from dgtf_super_agent.src.retention import sweep as _ret_sweep
+                _payload = self._read_json() or {}
+                return self._json(_ret_sweep(
+                    spill_max_files=int(_payload.get("spill_max_files") or 200),
+                    spill_max_age_days=float(_payload.get("spill_max_age_days") or 7),
+                    approval_max_items=int(_payload.get("approval_max_items") or 300)))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/config":
             try:
                 from agent_console import save_config as _agent_save_config
@@ -23828,12 +23946,40 @@ class Handler(BaseHTTPRequestHandler):
                                        timeout=25)
                     except Exception:
                         _llm = None
+                _acfg_ar = {}
+                try:
+                    from agent_console import load_config as _load_acfg_ar
+                    _acfg_ar = _load_acfg_ar() or {}
+                except Exception:
+                    _acfg_ar = {}
+                _cm_ar = str(_ar.get("command_mode")
+                             or _acfg_ar.get("sa_command_mode") or "auto")
+                _ex_ar = _ar.get("execute_commands")
+                if _ex_ar is None:
+                    _ex_ar = bool(_acfg_ar.get("sa_execute_commands", False))
+                try:
+                    _mr_ar = int(_ar.get("max_tool_rounds")
+                                 or _acfg_ar.get("sa_max_tool_rounds") or 2)
+                except (TypeError, ValueError):
+                    _mr_ar = 2
+                _perm_ar = str(_ar.get("permission")
+                               or _acfg_ar.get("permission") or "")
+                if not _perm_ar:
+                    try:
+                        from dgtf_super_agent.src.profiles import (
+                            recommendations as _prof_rec_ar)
+                        _perm_ar = str(_prof_rec_ar(
+                            _acfg_ar.get("profile") or "standard").get(
+                                "permission") or "workspace-write")
+                    except Exception:
+                        _perm_ar = "workspace-write"
                 _rt = _ART(Path(__file__).resolve().parent.parent, llm=_llm,
-                           command_mode=str(_ar.get("command_mode") or "auto"))
+                           command_mode=_cm_ar, max_tool_rounds=_mr_ar,
+                           permission=_perm_ar)
                 _out = _rt.run(str(_ar.get("task") or ""),
                                mode=str(_ar.get("mode") or "auto"),
-                               execute_commands=bool(_ar.get("execute_commands")),
-                               command_mode=str(_ar.get("command_mode") or "auto"))
+                               execute_commands=bool(_ex_ar),
+                               command_mode=_cm_ar)
                 return self._json(_out, 200 if _out.get("ok") else 400)
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
@@ -26318,6 +26464,14 @@ def main() -> int:
     global _APP_HTTPS, _APP_PORT
     _APP_HTTPS = bool(args.https)
     _APP_PORT = int(args.port)
+    try:
+        from dgtf_super_agent.src.retention import sweep as _ret_sweep
+        _ret = _ret_sweep()
+        if _ret.get("removed") or _ret.get("approvals_removed"):
+            print("[retention] 清理 spill=%s 审批=%s"
+                  % (_ret.get("removed"), _ret.get("approvals_removed")))
+    except Exception:
+        pass
 
     # ★ R42：`--lan` 是 `--host 0.0.0.0` 的语义化写法；两者都给时以 `--lan` 为准。
     host = "0.0.0.0" if args.lan else args.host

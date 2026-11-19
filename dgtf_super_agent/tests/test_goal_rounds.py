@@ -160,6 +160,65 @@ class TestGoalRounds(unittest.TestCase):
                 self.assertFalse(stale.get("ok"))
                 self.assertIn("stale", str(stale.get("error") or ""))
 
+    def test_approve_plan_starts_execution_with_plan(self):
+        from dgtf_super_agent.src import autonomy_driver as drv
+        from dgtf_super_agent.src import autonomy_loop as loop
+        with tempfile.TemporaryDirectory() as td:
+            store_path = Path(td) / "missions.json"
+            st = loop.new_state("写一个文件", max_steps=4)
+            st["mission_id"] = "m-plan"
+            st["status"] = loop.STATUS_DONE
+            st["plan_only"] = True
+            st["last_output"] = "1. 读取\n2. 写入\n3. 验证"
+            st["goal_rounds"] = gr.new("写一个文件", max_rounds=3, now=1)
+            store_path.write_text(json.dumps({"missions": {"m-plan": st},
+                                              "order": ["m-plan"]}),
+                                  encoding="utf-8")
+            calls = []
+            def _fake_start(*args, **kwargs):
+                calls.append((args, kwargs))
+                return {"ok": True, "fake": True}
+            with patch.object(drv, "STORE_PATH", store_path), \
+                    patch.object(drv, "LEGACY_PATH", Path(td) / "none.json"), \
+                    patch.dict(drv._BOUNDARY, {"done": True}), \
+                    patch.object(drv, "start", _fake_start):
+                out = drv.approve_plan("m-plan", allow_write=False, max_steps=2)
+                self.assertTrue(out.get("ok"))
+                self.assertEqual(len(calls), 1)
+                _args, kw = calls[0]
+                self.assertEqual(_args[0], "写一个文件")
+                self.assertFalse(kw.get("plan_only"))
+                self.assertEqual(kw.get("permission"), drv.executor_port.READ_ONLY)
+                self.assertIn("已批准计划", kw.get("instructions") or "")
+                self.assertIn("写入", kw.get("instructions") or "")
+                saved = json.loads(store_path.read_text(encoding="utf-8"))
+                self.assertEqual(saved["missions"]["m-plan"]["plan_status"], "approved")
+                bad = drv.approve_plan("m-plan", allow_write=True)
+                self.assertTrue(bad.get("ok"))
+
+    def test_driver_reject_plan(self):
+        from dgtf_super_agent.src import autonomy_driver as drv
+        from dgtf_super_agent.src import autonomy_loop as loop
+        with tempfile.TemporaryDirectory() as td:
+            store_path = Path(td) / "missions.json"
+            st = loop.new_state("计划任务", max_steps=3)
+            st["mission_id"] = "m-rej"
+            st["status"] = loop.STATUS_DONE
+            st["plan_only"] = True
+            st["last_output"] = "计划内容"
+            st["goal_rounds"] = gr.new("计划任务", max_rounds=2, now=1)
+            store_path.write_text(json.dumps({"missions": {"m-rej": st},
+                                              "order": ["m-rej"]}),
+                                  encoding="utf-8")
+            with patch.object(drv, "STORE_PATH", store_path), \
+                    patch.object(drv, "LEGACY_PATH", Path(td) / "none.json"), \
+                    patch.dict(drv._BOUNDARY, {"done": True}):
+                out = drv.reject_plan("m-rej", reason="不采纳")
+                self.assertTrue(out.get("ok"))
+                self.assertEqual(out["state"]["plan_status"], "rejected")
+                saved = json.loads(store_path.read_text(encoding="utf-8"))
+                self.assertEqual(saved["missions"]["m-rej"]["plan_status"], "rejected")
+
 
 if __name__ == "__main__":
     unittest.main()

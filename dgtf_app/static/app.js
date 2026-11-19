@@ -1646,6 +1646,7 @@ function applySaProfile(name) {
     if (rec.outer_rounds != null) _set('#dgtf-agent-outer-rounds', rec.outer_rounds);
     if (rec.max_tokens != null) _set('#dgtf-agent-max-tokens', rec.max_tokens);
     if (rec.max_wall_seconds != null) _set('#dgtf-agent-max-wall', rec.max_wall_seconds);
+    if (rec.model) _set('#dgtf-agent-model', rec.model);
     if (rec.thinking) _set('#dgtf-agent-thinking', rec.thinking);
     const msg = $('#dgtf-agent-config-msg');
     if (msg) msg.textContent = '已套用档位「' + (p.label || name) + '」：' + (p.description || '');
@@ -4767,6 +4768,8 @@ function autoEvent(ev, box, st) {
       + (ev.model ? ' · 模型 ' + ev.model : '')
       + (ev.profile ? ' · 档位 ' + ev.profile : '')
       + (ev.permission ? ' · 权限 ' + ev.permission : '')
+      + ((ev.instruction_files && ev.instruction_files.length)
+        ? (' · 项目指令 ' + ev.instruction_files.join(',')) : '')
       + ' · 工作区 ' + (ev.root || ''));
   } else if (ev.type === 'phase') {
     if (ev.status === 'start') {
@@ -4795,7 +4798,9 @@ function autoEvent(ev, box, st) {
     const args = JSON.stringify(ev.args || {});
     autoAdd(box, 'rl-line', '🔧 ' + ev.tool + ' ' + (args.length > 500 ? args.slice(0, 500) + '…' : args), (/(shell|command|bash|powershell|python|terminal)/i.test(String(ev.tool||'')) ? 'cmd' : 'tool'));
   } else if (ev.type === 'delegate') {
-    autoAdd(box, 'rl-round', '委派子 Agent：' + (ev.task || '').slice(0, 300), 'stage');
+    autoAdd(box, 'rl-round', '委派子 Agent：' + (ev.task || '').slice(0, 300)
+      + (ev.subagent_id ? (' · ' + ev.subagent_id) : '')
+      + (ev.resumed ? '（继续）' : ''), 'stage');
   } else if (ev.type === 'plan') {
     const rows = (ev.steps || []).map(function (x, i) {
       return (i + 1) + '. ' + (x.step || '') + ' [' + (x.status || 'pending') + ']';
@@ -4829,6 +4834,8 @@ function autoEvent(ev, box, st) {
       + (ev.error ? (' · ' + ev.error) : '');
     autoAdd(box, 'rl-line', line, (/(shell|command|bash|powershell|python|terminal)/i.test(String(ev.tool||'')) ? 'cmd' : 'tool'));
     if (ev.diff) autoAdd(box, 'rl-line', 'diff:\n' + String(ev.diff).slice(0, 3000));
+    if (ev.spill_path) autoAdd(box, 'rl-line', '↳ 大输出已落盘：'
+      + String(ev.spill_path) + (ev.spill_bytes ? (' · ' + ev.spill_bytes + ' bytes') : ''), 'system');
     if (ev.image) {
       const img = document.createElement('img');
       img.src = String(ev.image);
@@ -4839,6 +4846,69 @@ function autoEvent(ev, box, st) {
       img.style.border = '1px solid rgba(128,128,128,.35)';
       box.appendChild(img);
     }
+  } else if (ev.type === 'question_requested') {
+    notifyDgtfAgent('Super Agent 提问', String(ev.question || '').slice(0, 200));
+    const row = document.createElement('div');
+    row.className = 'rl-line';
+    row.textContent = '❓ ' + (ev.question || '') + (ev.context ? ('（' + ev.context + '）') : '');
+    const inp = document.createElement('input');
+    inp.className = 'pill';
+    inp.placeholder = '回答后发送';
+    inp.style.marginLeft = '6px';
+    const ok = document.createElement('button');
+    ok.className = 'ghost';
+    ok.textContent = '回答';
+    ok.onclick = async function () {
+      const ans = String(inp.value || '').trim();
+      if (!ans) return;
+      try {
+        await api('/api/autonomy/', {method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({action: 'answer_question',
+                                qid: ev.qid || '', answer: ans})});
+        row.textContent = '❓ ' + (ev.question || '') + ' → ' + ans;
+      } catch (e) {
+        row.textContent = '回答发送失败：' + String(e.message || e).slice(0, 160);
+      }
+    };
+    row.appendChild(inp);
+    row.appendChild(ok);
+    box.appendChild(row);
+    const scq = $('#runlog-body'); if (scq) scq.scrollTop = scq.scrollHeight;
+  } else if (ev.type === 'question_answered') {
+    autoAdd(box, 'rl-line', '❓ 用户答复：' + String(ev.answer || '').slice(0, 500), 'system');
+  } else if (ev.type === 'approval_requested') {
+    notifyDgtfAgent('Super Agent 需要批准', (ev.tool || '') + ' ' + JSON.stringify(ev.args || {}).slice(0, 200));
+    const row = document.createElement('div');
+    row.className = 'rl-line';
+    row.textContent = '⚠ 需要人工批准：' + (ev.tool || '') + ' ' + JSON.stringify(ev.args || {}).slice(0, 500);
+    const ok = document.createElement('button');
+    ok.className = 'ghost';
+    ok.textContent = '批准';
+    const no = document.createElement('button');
+    no.className = 'ghost';
+    no.textContent = '拒绝';
+    const decide = async function (approve) {
+      try {
+        await api('/api/autonomy/', {method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({action: 'decide_approval',
+                                approval_id: ev.approval_id || '',
+                                approve: !!approve})});
+        row.textContent = (approve ? '✓ 已批准：' : '✗ 已拒绝：') + (ev.tool || '');
+      } catch (e) {
+        row.textContent = '审批发送失败：' + String(e.message || e).slice(0, 160);
+      }
+    };
+    ok.onclick = function () { decide(true); };
+    no.onclick = function () { decide(false); };
+    row.appendChild(ok);
+    row.appendChild(no);
+    box.appendChild(row);
+    const sca = $('#runlog-body'); if (sca) sca.scrollTop = sca.scrollHeight;
+  } else if (ev.type === 'approval_answered') {
+    autoAdd(box, 'rl-line', '⚠ 人工批准结果：' + (ev.approved ? '已批准' : '已拒绝')
+      + (ev.timeout ? '（超时）' : '') + ' · ' + (ev.tool || ''), 'system');
   } else if (ev.type === 'approval_required') {
     notifyDgtfAgent('Super Agent 需要审批', (ev.tool || '') + ' ' + JSON.stringify(ev.args || {}).slice(0, 200));
     const row = document.createElement('div');
@@ -18671,8 +18741,24 @@ async function saveHumanConfirmations() {
     manual_stop: '手动停止', manual: '手动暂停', stale_restart: '陈旧状态接管'
   };
 
+  let saPlanMissionId = '';
+
   function fmtMission(s) {
     s = s || {};
+    const _planPending = s.plan_only && s.plan_output
+      && String(s.plan_status || 'pending') === 'pending'
+      && (s.status === 'done' || s.status === 'blocked');
+    saPlanMissionId = _planPending ? s.mission_id : '';
+    const _apBtn = document.querySelector('#sa-mission-approve-plan');
+    if (_apBtn) {
+      _apBtn.style.display = _planPending ? '' : 'none';
+      _apBtn.disabled = !_planPending;
+    }
+    const _rjBtn = document.querySelector('#sa-mission-reject-plan');
+    if (_rjBtn) {
+      _rjBtn.style.display = _planPending ? '' : 'none';
+      _rjBtn.disabled = !_planPending;
+    }
     const st = String(s.status || 'idle');
     const chip = document.querySelector('#sa-mission-chip');
     if (chip) {
@@ -18700,6 +18786,10 @@ async function saveHumanConfirmations() {
       const lines = [];
       lines.push('任务 ' + s.mission_id + '：' + (s.goal || '(无目标)'));
       lines.push('状态 ' + (STATUS_CN[st] || st) + '，已执行 ' + (s.step || 0) + ' 步');
+      if (s.plan_only && s.plan_output) {
+        lines.push('计划（只读生成，待批准）：\n' + String(s.plan_output).slice(0, 3000));
+        lines.push('计划状态：' + ({pending: '待批准', approved: '已批准', rejected: '已拒绝'}[s.plan_status] || (s.plan_status || '待批准')));
+      }
       if (s.last_note) lines.push('最近一步：' + s.last_note);
       log.textContent = lines.join('\n');
     }
@@ -18806,8 +18896,10 @@ async function saveHumanConfirmations() {
       const cap = parseInt((document.querySelector('#sa-mission-cap') || {}).value || '0', 10);
       const maxRounds = parseInt((document.querySelector('#sa-mission-rounds') || {}).value || '256', 10);
       const planOnly = !!(document.querySelector('#sa-mission-plan') || {}).checked;
+      const approvalAsk = !!(document.querySelector('#sa-mission-approval') || {}).checked;
       missionAction('start', {goal: goal.trim(), max_steps: steps, dry_run: dry,
         plan_only: planOnly,
+        approval_mode: approvalAsk ? 'ask' : 'never',
         max_goal_rounds: maxRounds,
         recurring: rec, interval_s: rec ? intervalMin * 60 : 0,
         daily_cap: rec ? cap : 0, permission: perm, allow_write: allowW,
@@ -18897,6 +18989,25 @@ async function saveHumanConfirmations() {
     bind('#sa-mission-pause', 'pause');
     bind('#sa-mission-resume', 'resume');
     bind('#sa-mission-stop', 'stop');
+    const apBtn = document.querySelector('#sa-mission-approve-plan');
+    if (apBtn) {
+      apBtn.addEventListener('click', function () {
+        if (!saPlanMissionId) return;
+        if (!confirm('用当前计划启动执行？将以读写工作区权限运行，并实际修改文件。')) return;
+        const steps = parseInt((document.querySelector('#sa-mission-steps') || {}).value || '3', 10);
+        missionAction('approve_plan', {mission_id: saPlanMissionId,
+          allow_write: true, max_steps: steps});
+      });
+    }
+    const rjBtn = document.querySelector('#sa-mission-reject-plan');
+    if (rjBtn) {
+      rjBtn.addEventListener('click', function () {
+        if (!saPlanMissionId) return;
+        if (!confirm('拒绝当前计划？不会启动执行。')) return;
+        missionAction('reject_plan', {mission_id: saPlanMissionId,
+          reason: 'user_rejected'});
+      });
+    }
     const rf = document.querySelector('#sa-mission-refresh');
     if (rf) rf.addEventListener('click', missionFetch);
     /* ★ 2026-11-18 效率：自主任务区块已隐藏，只有它可见时才轮询。 */

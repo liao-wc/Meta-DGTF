@@ -35,6 +35,7 @@ PROFILES = {
         "source_preset": "minimal",
         "description": "低步数、只读、无子 Agent；适合简单问答/读文件。",
         "recommended": {
+            "model": "deepseek-flash",
             "max_steps": 4,
             "max_tool_steps": 3,
             "permission": "read-only",
@@ -54,6 +55,7 @@ PROFILES = {
         "source_preset": "standard",
         "description": "完整文件/命令/技能/子 Agent/工作流；默认档位。",
         "recommended": {
+            "model": "deepseek-flash",
             "max_steps": 8,
             "max_tool_steps": 6,
             "permission": "workspace-write",
@@ -73,13 +75,14 @@ PROFILES = {
         "source_preset": "ptc",
         "description": "高步数、多轮、子 Agent/工作流全开；适合复杂改造与长任务。",
         "recommended": {
+            "model": "deepseek-reasoner",
             "max_steps": 16,
             "max_tool_steps": 10,
             "permission": "workspace-write",
             "self_review": True,
             "rounds": 2,
             "outer_rounds": 1,
-            "thinking": "off",
+            "thinking": "on",
             "max_tokens": 160000,
             "max_wall_seconds": 600,
         },

@@ -78,11 +78,13 @@ class ActionStats:
 
 class ActionRuntime:
     def __init__(self, root=".", llm=None, execute_commands: bool = False,
-                 command_mode: str = "auto", max_tool_rounds: int = 2):
+                 command_mode: str = "auto", max_tool_rounds: int = 2,
+                 permission: str = "workspace-write"):
         self.root = Path(root)
         self.llm = llm
         self.execute_commands = bool(execute_commands)
         self.command_mode = str(command_mode or "auto")
+        self.permission = str(permission or "workspace-write")
         try:
             self.max_tool_rounds = max(1, min(4, int(max_tool_rounds or 2)))
         except (TypeError, ValueError):
@@ -251,7 +253,10 @@ class ActionRuntime:
                     else bool(execute_commands))
         for a in actions:
             step = {"step": "action", "name": a.get("name"), "ok": True}
-            if a.get("name") == "run_command":
+            if a.get("name") == "run_command" and self.permission == "read-only":
+                step.update({"ok": False, "executed": False,
+                             "blocked": "read_only_permission"})
+            elif a.get("name") == "run_command":
                 from .command_policy import execute as _cmd_exec
                 _out = _cmd_exec(
                     str(a.get("command") or ""), root=self.root,
