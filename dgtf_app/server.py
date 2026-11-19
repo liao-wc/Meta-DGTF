@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.21"
+APP_VERSION = "2.15.22"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -21408,6 +21408,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "cache": _cache_report()})
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/sa/action/trace":
+            try:
+                from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                    ActionRuntime as _ART)
+                _tid = str((q.get("trace_id") or [""])[0] or "")
+                return self._json({"ok": True, "trace": _ART(
+                    Path(__file__).resolve().parent.parent).get_trace(_tid)})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/sa/exec":
             try:
                 _e = self._read_json() or {}
@@ -21433,6 +21442,30 @@ class Handler(BaseHTTPRequestHandler):
                     timeout_s=float(_e.get("timeout_s") or 30),
                     input_text=str(_e.get("stdin") or ""),
                     allow_risk=bool(_e.get("allow_risk")))
+                return self._json(_out, 200 if _out.get("ok") else 400)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/sa/action/run":
+            try:
+                _ar = self._read_json() or {}
+                from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                    ActionRuntime as _ART)
+                _llm = None
+                if _ar.get("app_tools", True) is not False:
+                    try:
+                        from dgtf_super_agent.src.llm import (
+                            OpenAICompatibleClient as _LLM_ar)
+                        from dgtf_app import llm_credentials as _lc_ar
+                        _llm = _LLM_ar(base_url=_lc_ar.base_url(),
+                                       model=_lc_ar.model(),
+                                       api_key_env="Super_Agent_API_KEY",
+                                       timeout=25)
+                    except Exception:
+                        _llm = None
+                _rt = _ART(Path(__file__).resolve().parent.parent, llm=_llm)
+                _out = _rt.run(str(_ar.get("task") or ""),
+                               mode=str(_ar.get("mode") or "auto"),
+                               execute_commands=bool(_ar.get("execute_commands")))
                 return self._json(_out, 200 if _out.get("ok") else 400)
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
@@ -22476,6 +22509,62 @@ class Handler(BaseHTTPRequestHandler):
                 _payload_ur = self._read_json() or {}
             except Exception:
                 _payload_ur = {}
+            # 统一行动运行时：规则/LLM/联动/fallback + trace。
+            try:
+                from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                    ActionRuntime as _ART_ur, looks_like_control as _looks_ctrl)
+                _task_ctrl = str(_payload_ur.get("task") or "")
+                if (_payload_ur.get("app_runtime", True) is not False
+                        and _looks_ctrl(_task_ctrl)):
+                    _llm_ctrl = None
+                    if _payload_ur.get("app_tools", True) is not False:
+                        try:
+                            from dgtf_super_agent.src.llm import (
+                                OpenAICompatibleClient as _LLM_ctrl)
+                            from dgtf_app import llm_credentials as _lc_ctrl
+                            _llm_ctrl = _LLM_ctrl(
+                                base_url=_lc_ctrl.base_url(),
+                                model=_lc_ctrl.model(),
+                                api_key_env="Super_Agent_API_KEY",
+                                timeout=25)
+                        except Exception:
+                            _llm_ctrl = None
+                    _rt_ctrl = _ART_ur(
+                        Path(__file__).resolve().parent.parent,
+                        llm=_llm_ctrl)
+                    _rout = _rt_ctrl.run(
+                        _task_ctrl,
+                        mode=str(_payload_ur.get("action_mode") or "auto"),
+                        execute_commands=bool(
+                            _payload_ur.get("execute_commands")))
+                    if _rout.get("ok"):
+                        import time as _t_ctrl
+                        import uuid as _u_ctrl
+                        _rid_ctrl = "sa-" + _u_ctrl.uuid4().hex[:10]
+                        _run_ctrl = {
+                            "id": _rid_ctrl, "task": _task_ctrl,
+                            "mode": _rout.get("mode") or "app_actions",
+                            "kind": "app_actions",
+                            "created": _t_ctrl.time(), "status": "done",
+                            "ticket_stage": "done",
+                            "owner": "action_runtime",
+                            "final": _rout.get("final") or "已执行 App 控制",
+                            "backend": "action_runtime",
+                            "stop_reason": "app_actions",
+                            "attempts": [], "plan": {},
+                            "timeline": [{"type": "action", "text": str(
+                                (a or {}).get("label") or ""), "ok": True}
+                                for a in (_rout.get("actions") or [])],
+                            "dispatch_events": [], "arch": {},
+                            "actions": _rout.get("actions") or [],
+                            "trace_id": _rout.get("trace_id") or "",
+                            "trace": _rout.get("trace") or {},
+                            "tool_results": _rout.get("results") or [],
+                            "source": _rout.get("source") or "",
+                        }
+                        return self._json({"ok": True, "run": _run_ctrl})
+            except Exception:
+                pass
             # App 控制意图必须在进入 LLM/调度前确定性处理；否则模型只会
             # 回答“我无法操作界面”。这条路径正是前端 unified/run 主入口。
             try:
@@ -23487,6 +23576,30 @@ class Handler(BaseHTTPRequestHandler):
                     timeout_s=float(_e.get("timeout_s") or 30),
                     input_text=str(_e.get("stdin") or ""),
                     allow_risk=bool(_e.get("allow_risk")))
+                return self._json(_out, 200 if _out.get("ok") else 400)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/sa/action/run":
+            try:
+                _ar = self._read_json() or {}
+                from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                    ActionRuntime as _ART)
+                _llm = None
+                if _ar.get("app_tools", True) is not False:
+                    try:
+                        from dgtf_super_agent.src.llm import (
+                            OpenAICompatibleClient as _LLM_ar)
+                        from dgtf_app import llm_credentials as _lc_ar
+                        _llm = _LLM_ar(base_url=_lc_ar.base_url(),
+                                       model=_lc_ar.model(),
+                                       api_key_env="Super_Agent_API_KEY",
+                                       timeout=25)
+                    except Exception:
+                        _llm = None
+                _rt = _ART(Path(__file__).resolve().parent.parent, llm=_llm)
+                _out = _rt.run(str(_ar.get("task") or ""),
+                               mode=str(_ar.get("mode") or "auto"),
+                               execute_commands=bool(_ar.get("execute_commands")))
                 return self._json(_out, 200 if _out.get("ok") else 400)
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)

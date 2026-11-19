@@ -6,11 +6,11 @@
     "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
     "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 31s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 31s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度",
     "status": "fail",
-    "reason": "规则验证结果为 fail，AI 双评均为 unsolved，外部基准未匹配；三项验证结果一致，表明任务未完成。",
+    "reason": "规则验证为 fail、AI 双评均为 unsolved、外部基准为 not_matched，三项验证完整且一致地指向失败，因此本次回退答案不成立。",
     "authority": "dsh_agent_guardian",
     "runner": "app-dsh-headless",
-    "agent_session_id": "session-1723346b-f6c7-4fac-9778-f4d53a315acc",
-    "completed_at": "2026-11-19T11:01:21",
+    "agent_session_id": "session-22193f23-8aa6-4f18-986e-eba151919479",
+    "completed_at": "2026-11-19T11:22:58",
     "validation_status": "fail",
     "validation_authority": "ai_dual_review",
     "rules": "fail",
@@ -18,12 +18,58 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "unsolved",
-      "reason": "答案只是把熔断失败记录与空模板拼接，未实际检查 App/DSH 守护、待办任务和最近错误，也没有处理结果。",
+      "reason": "答案只是拼接了过程读数与失败记录，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
       "explicit": true
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261118_182927",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 31s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 31s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度",
+      "status": "fail",
+      "reason": "规则验证为 fail、AI 双评均为 unsolved、外部基准为 not_matched，三项验证完整且一致地指向失败，因此本次回退答案不成立。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-22193f23-8aa6-4f18-986e-eba151919479",
+      "completed_at": "2026-11-19T11:22:58",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案只是拼接了过程读数与失败记录，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261118_182927",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 31s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 31s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度",
+      "status": "fail",
+      "reason": "三项验证完整且一致指向失败：规则验证 status=fail 且 evidence_n=0，AI 双评（dsh/qwen）均为 unsolved，外部基准 not_matched，故整体不通过。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-8b228b5d-6743-46f8-9089-1d060425d2df",
+      "completed_at": "2026-11-19T11:22:45",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案自述模型综合失败，内容仅为空白过程读数拼接，未实际完成 App/DSH 守护、待办任务与最近错误检查，也无处理结果。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261118_182927",
@@ -4518,52 +4564,6 @@
       "self_eval": {
         "label": "solved",
         "reason": "答案系统解释了磁制动通过供体星磁场与星风耦合损失轨道角动量，驱动LMXB轨道收缩与质量转移，并涵盖周期分布、质量转移率、毫秒脉冲星双星过渡及证伪条件，内容完整。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261111_172605",
-      "question": "我国天文学家提出磁制动“刹车模型”，如何解释低质量X射线双星演化？",
-      "answer_excerpt": "磁制动“刹车模型”用于解释低质量X射线双星（LMXB）演化时，核心思路是：LMXB 由低质量供体星（通常≲1–2 M☉）与中子星或黑洞组成，供体星充满洛希瓣后经内拉格朗日点向致密星转移物质，形成吸积盘并发射X射线。问题在于，若只靠引力波辐射或磁星风等机制提取轨道角动量，许多 LMXB 的观测轨道周期（尤其数小时到数十天量级）和长期质量转移率难以在哈勃时间内匹配；磁制动模型引入供体星的对流包层与自身磁场的耦合：供体星自转与轨道同步时，星风携带角动量但被磁场强制共转，磁层把星风物质约束到较大有效力臂上，从而以远高于纯星风的方式损失轨道角动量。角动量损失使轨道收缩、洛希瓣缩小，维持或加速质量转移，使系统在较宽周期范围内保持稳定吸积，并可解释周期—质量转移率关系、部分 LMXB 的周期分布及毫秒脉冲星双星前身演化。模型还预言磁制动强度随供体星对流包层深度、自转—轨道同步程度和磁场强度变化：完全对流、快速同步的供体星制动强，演化快；部分对流或未同步时制动弱，系统可进入较长周期。对短周期毫秒脉冲星双星，磁制动在供体星变为简并或高度演化后减弱，让位于引力波辐射，从而形成观测到的周期下限。整体上，磁制",
-      "status": "partial",
-      "reason": "规则验证因无证据项（evidence_n=0）判fail，与AI双评均solved矛盾，外部基准题面未匹配，三项验证未完整一致。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-e0cff1eb-49c1-4cc5-ad72-50f97506e02d",
-      "completed_at": "2026-11-13T15:10:44",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "solved",
-        "reason": "答案完整解释了磁制动刹车模型通过对流包层磁耦合星风损失轨道角动量、驱动轨道收缩并维持LMXB质量转移，且包含不确定性、残余风险与证伪条件。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261111_172605",
-      "question": "我国天文学家提出磁制动“刹车模型”，如何解释低质量X射线双星演化？",
-      "answer_excerpt": "磁制动“刹车模型”用于解释低质量X射线双星（LMXB）演化时，核心思路是：LMXB 由低质量供体星（通常≲1–2 M☉）与中子星或黑洞组成，供体星充满洛希瓣后经内拉格朗日点向致密星转移物质，形成吸积盘并发射X射线。问题在于，若只靠引力波辐射或磁星风等机制提取轨道角动量，许多 LMXB 的观测轨道周期（尤其数小时到数十天量级）和长期质量转移率难以在哈勃时间内匹配；磁制动模型引入供体星的对流包层与自身磁场的耦合：供体星自转与轨道同步时，星风携带角动量但被磁场强制共转，磁层把星风物质约束到较大有效力臂上，从而以远高于纯星风的方式损失轨道角动量。角动量损失使轨道收缩、洛希瓣缩小，维持或加速质量转移，使系统在较宽周期范围内保持稳定吸积，并可解释周期—质量转移率关系、部分 LMXB 的周期分布及毫秒脉冲星双星前身演化。模型还预言磁制动强度随供体星对流包层深度、自转—轨道同步程度和磁场强度变化：完全对流、快速同步的供体星制动强，演化快；部分对流或未同步时制动弱，系统可进入较长周期。对短周期毫秒脉冲星双星，磁制动在供体星变为简并或高度演化后减弱，让位于引力波辐射，从而形成观测到的周期下限。整体上，磁制",
-      "status": "partial",
-      "reason": "AI 双评均判 solved，但规则验证 status=fail（证据缺失），外部基准 not_matched；三项验证未能完整一致，故整体为 partial。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-6f7a40a7-792c-4ecb-9d07-4fc2bf9098a3",
-      "completed_at": "2026-11-13T14:16:00",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "partial",
-        "reason": "答案系统解释了磁制动模型对LMXB周期分布、质量转移率和向毫秒脉冲星双星演化的作用，内容完整；但规则验证因 evidence_n=0 缺少可核查证据而判 fail，因此只能算部分达成。",
         "explicit": true
       },
       "human_signoff_required": true

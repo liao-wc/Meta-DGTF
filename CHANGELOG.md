@@ -1,3 +1,5 @@
+【App 2.15.22（2026-11-19，ACTION RUNTIME · LLM+工具+行动+规则兜底）】· 引擎 V2.4.1
+【架构】ActionRuntime 统一控制面：规则/LLM/联动/fallback + trace + ActionStats。
 【App 2.15.21（2026-11-19，LLM+TOOLS · SA 控制混合路径）】· 引擎 V2.4.1
 【控制】精确句 deterministic；模糊句 LLM tool calling（open_sheet/refresh/goal/run_command 白名单）；前端支持 app_actions。
 【App 2.15.20（2026-11-19，SA CONTROL FIX · 打开SA面板直接执行）】· 引擎 V2.4.1

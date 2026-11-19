@@ -9,11 +9,11 @@
       "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 31s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 31s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度",
       "dsh": {
         "label": "unsolved",
-        "reason": "答案仅拼接失败记录和过程读数，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
+        "reason": "答案仅拼接过程读数和失败记录，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
       },
       "qwen": {
         "label": "unsolved",
-        "reason": "答案仅输出自检框架和失败记录，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
+        "reason": "答案仅拼接过程读数并显示综合失败，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
         "fallback": "dsh-deepseek",
         "fallback_reason": "review_failed"
       },
@@ -21,7 +21,7 @@
       "authority": "ai_dual_review",
       "human_signoff_required": true,
       "mode": "current",
-      "ingested_at": "2026-11-19T11:01:21"
+      "ingested_at": "2026-11-19T11:22:58"
     },
     {
       "schema": "dgtf.ai_dual_review.v1",

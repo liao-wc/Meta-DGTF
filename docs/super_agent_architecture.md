@@ -362,3 +362,12 @@ App 接线：
 当前性能机制：简单任务规划快路径、复杂任务计划缓存、答案/native/evidence
 缓存、NativeGate 自适应并发、dry-run 快路径、无头启动。
 
+
+## 统一行动运行时（2026-11-19）
+
+- LLM + 工具 + 行动 + 规则兜底统一入口。
+- 精确/复合动作走 rule；模糊表达走 LLM tool calling；无候选 fallback 普通 SA。
+- standalone / linked 两种执行形态。
+- trace_id + action_traces/*.json 追溯。
+- ActionStats 记录 source/kind 成功率与延迟，动态参与选择。
+- App 控制不再散落在 server 的多处分支。

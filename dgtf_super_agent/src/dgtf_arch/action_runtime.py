@@ -1,0 +1,255 @@
+# -*- coding: utf-8 -*-
+"""SA 统一行动运行时：LLM + 工具 + 行动 + 规则兜底。
+
+目标：
+  · 单一入口决定「规则 / LLM / 联动」哪条路径；
+  · 规则兜底保证 LLM 失败时仍可行动；
+  · 每个行动带 trace_id 和候选/选择/耗时，可追溯；
+  · standalone / linked 两种执行形态；
+  · 动作只能是白名单工具，模型不能直接操作 DOM/shell。
+"""
+from __future__ import annotations
+
+import json
+import os
+import time
+import uuid
+from pathlib import Path
+
+from . import app_tools, preflight
+
+TRACE_DIR = Path("dgtf_memory") / "action_traces"
+STATS_PATH = Path("dgtf_memory") / "sa_feedback" / "action_stats.json"
+CONTROL_HINTS = ("面板", "界面", "视图", "打开", "切换", "切到", "刷新",
+                 "控制", "执行命令", "运行命令", "暂停", "恢复")
+COMPOUND_HINTS = ("并", "然后", "同时", "以及", "再")
+
+
+def looks_like_control(task: str) -> bool:
+    t = str(task or "")
+    return any(x in t for x in CONTROL_HINTS)
+
+
+def _is_compound(task: str) -> bool:
+    t = str(task or "")
+    return any(x in t for x in COMPOUND_HINTS)
+
+
+def _atomic_write(path: Path, obj) -> None:
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=1),
+                       encoding="utf-8")
+        os.replace(tmp, path)
+    except Exception:
+        pass
+
+
+class ActionStats:
+    def __init__(self, root="."):
+        self.root = Path(root)
+        self.path = self.root / STATS_PATH
+
+    def load(self) -> dict:
+        try:
+            return json.loads(self.path.read_text(encoding="utf-8"))
+        except Exception:
+            return {"schema": "dgtf.sa.action_stats.v1", "rows": {}}
+
+    def record(self, source: str, kind: str, ok: bool,
+               latency_ms: float = 0.0) -> dict:
+        d = self.load()
+        rows = dict(d.get("rows") or {})
+        key = "%s|%s" % (source, kind)
+        row = dict(rows.get(key) or {"n": 0, "ok": 0, "latency_ms": 0.0})
+        row["n"] = int(row.get("n") or 0) + 1
+        row["ok"] = int(row.get("ok") or 0) + (1 if ok else 0)
+        row["latency_ms"] = round(float(row.get("latency_ms") or 0) * 0.8
+                                  + float(latency_ms) * 0.2, 2)
+        rows[key] = row
+        _atomic_write(self.path, {"schema": "dgtf.sa.action_stats.v1",
+                                  "rows": rows, "updated_at": time.time()})
+        return row
+
+
+class ActionRuntime:
+    def __init__(self, root=".", llm=None, execute_commands: bool = False):
+        self.root = Path(root)
+        self.llm = llm
+        self.execute_commands = bool(execute_commands)
+        self.stats = ActionStats(root)
+
+    # ── plan candidates ─────────────────────────────────────────────
+    def _rule_plan(self, task: str) -> dict | None:
+        act = preflight.app_action(task)
+        actions = []
+        if act:
+            actions.append(act)
+        command = ""
+        try:
+            from .app_control import _command_text
+            command = _command_text(task)
+        except Exception:
+            command = ""
+        if command:
+            from .. import executor_port
+            ok, why, argv = executor_port.resolve_cmd({"cmd": command})
+            if ok:
+                actions.append({"name": "run_command", "command": command,
+                                "argv": argv, "label": "白名单命令"})
+        if act and "刷新" in task:
+            actions.append({"name": "refresh_all", "label": "刷新 App 全部数据"})
+        if not actions:
+            return None
+        return {"ok": True, "source": "rule", "kind": "app_actions",
+                "actions": actions, "command": command,
+                "reason": "deterministic_preflight"}
+
+    def _llm_plan(self, task: str) -> dict | None:
+        if self.llm is None:
+            return None
+        try:
+            out = app_tools.plan_with_llm(
+                task, self.llm,
+                execute_commands=self.execute_commands)
+        except Exception as exc:
+            return {"ok": False, "source": "llm", "kind": "llm_error",
+                    "error": str(exc)[:300]}
+        if not out.get("ok"):
+            return {"ok": False, "source": "llm", "kind": "llm_no_action",
+                    "error": out.get("error") or "no_action",
+                    "content": out.get("content") or ""}
+        actions = list(out.get("actions") or [])
+        return {"ok": True, "source": "llm", "kind": "app_actions",
+                "actions": actions, "command": "",
+                "reason": "llm_tool_calling"}
+
+    # ── selection ───────────────────────────────────────────────────
+    def _score(self, plan: dict, mode: str, compound: bool) -> float:
+        source = str(plan.get("source") or "")
+        n = len(plan.get("actions") or [])
+        base = {"rule": 0.86, "llm": 0.68}.get(source, 0.5)
+        st = (self.stats.load().get("rows") or {}).get(
+            source + "|" + str(plan.get("kind") or "")) or {}
+        if int(st.get("n") or 0):
+            base += (float(st.get("ok") or 0) / max(1, int(st.get("n")))) * 0.06
+            base -= min(0.10, float(st.get("latency_ms") or 0) / 20000.0)
+        if mode == "rule":
+            base += 0.2 if source == "rule" else -0.2
+        elif mode == "llm":
+            base += 0.2 if source == "llm" else -0.2
+        elif compound:
+            base += 0.10 if source == "llm" else -0.05
+            base += min(0.05, n * 0.01)
+        return round(base, 4)
+
+    def _select(self, task: str, mode: str):
+        mode = "auto" if mode not in ("auto", "rule", "llm", "single", "linked") else mode
+        compound = _is_compound(task)
+        plans = []
+        rule = self._rule_plan(task)
+        if rule:
+            plans.append(rule)
+        # 规则已覆盖复合需求时不必再调 LLM（省成本/降延迟）。
+        need_llm = self.llm is not None and (
+            rule is None or mode in ("llm", "linked")
+            or (mode == "auto" and compound and len(rule.get("actions") or []) < 2))
+        if need_llm:
+            llm = self._llm_plan(task)
+            if llm:
+                plans.append(llm)
+        if not plans:
+            return None, [], "no_candidate", compound
+        for p in plans:
+            p["score"] = self._score(p, mode, compound)
+        plans.sort(key=lambda x: -float(x.get("score") or 0))
+        chosen = plans[0]
+        if mode == "single" and chosen.get("actions"):
+            chosen = dict(chosen)
+            chosen["actions"] = chosen["actions"][:1]
+        if mode == "linked" and not compound:
+            # 显式 linked：至少保留全部动作；规则动作多时已覆盖。
+            pass
+        return chosen, plans, "selected", compound
+
+    # ── execute / trace ─────────────────────────────────────────────
+    def run(self, task: str, *, mode: str = "auto",
+            execute_commands: bool | None = None) -> dict:
+        task = str(task or "").strip()
+        tid = "act-" + uuid.uuid4().hex[:12]
+        t0 = time.time()
+        trace = {"schema": "dgtf.sa.action_trace.v1", "trace_id": tid,
+                 "task": task, "mode_requested": mode,
+                 "started": time.time(), "candidates": [], "steps": [],
+                 "fallback": "", "selected": "", "actions": []}
+        if not task:
+            return {"ok": False, "error": "task_required", "trace_id": tid}
+        chosen, plans, reason, compound = self._select(task, mode)
+        trace["candidates"] = [
+            {"source": p.get("source"), "kind": p.get("kind"),
+             "score": p.get("score"), "actions": len(p.get("actions") or []),
+             "reason": p.get("reason") or p.get("error") or ""}
+            for p in plans
+        ]
+        if chosen is None:
+            trace["fallback"] = "chat"
+            trace["steps"].append({"step": "select", "ok": False,
+                                   "reason": "no_rule_or_tool"})
+            out = {"ok": False, "kind": "fallback_chat",
+                   "fallback": "chat", "trace_id": tid,
+                   "trace": trace,
+                   "final": "未命中 App 控制规则；转普通 SA 对话"}
+            self._save_trace(trace)
+            return out
+        trace["selected"] = chosen.get("source") or ""
+        trace["mode_selected"] = ("linked" if (compound or mode == "linked")
+                                  else "standalone")
+        actions = list(chosen.get("actions") or [])
+        trace["actions"] = actions
+        executed = []
+        use_exec = (self.execute_commands if execute_commands is None
+                    else bool(execute_commands))
+        for a in actions:
+            step = {"step": "action", "name": a.get("name"), "ok": True}
+            if a.get("name") == "run_command":
+                from .. import executor_port
+                detail = {}
+                if use_exec:
+                    ok, note = executor_port.apply_action(
+                        self.root, {"op": "run_cmd", "cmd": a.get("command")},
+                        detail=detail)
+                    step.update({"ok": bool(ok), "executed": True,
+                                 "note": note, "detail": detail})
+                else:
+                    step.update({"ok": True, "executed": False,
+                                 "dry_run": True})
+            else:
+                step.update({"executed": False, "frontend": True})
+            executed.append(step)
+            trace["steps"].append(step)
+        ok = all(s.get("ok") for s in executed)
+        trace["finished"] = time.time()
+        trace["elapsed_ms"] = round((time.time() - t0) * 1000, 1)
+        trace["ok"] = ok
+        trace["reason"] = reason
+        trace["compound"] = compound
+        self.stats.record(str(chosen.get("source") or ""),
+                          str(chosen.get("kind") or ""), ok,
+                          trace["elapsed_ms"])
+        self._save_trace(trace)
+        return {"ok": ok, "kind": "app_actions", "source": chosen.get("source"),
+                "actions": actions, "trace_id": tid, "trace": trace,
+                "mode": trace["mode_selected"], "final": "已执行 App 控制",
+                "results": executed}
+
+    def _save_trace(self, trace: dict) -> None:
+        _atomic_write(self.root / TRACE_DIR / (str(trace.get("trace_id")) + ".json"),
+                      trace)
+
+    def get_trace(self, trace_id: str) -> dict:
+        p = self.root / TRACE_DIR / (str(trace_id or "") + ".json")
+        try:
+            return json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            return {}
