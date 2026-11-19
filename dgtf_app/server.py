@@ -19159,6 +19159,28 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(out)
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/mcp/inventory":
+            try:
+                from agent_console import load_config as _mcp_cfg
+                from dgtf_super_agent.src.mcp_client import (
+                    load_mcp_servers as _mcp_load,
+                    inventory as _mcp_inv)
+                _path = str((q.get("path") or [""])[0] or "").strip()
+                if not _path:
+                    _path = str((_mcp_cfg() or {}).get("mcp_config") or "")
+                if not _path:
+                    return self._json({"ok": True, "servers": [], "count": 0,
+                                       "configured": False})
+                _p = Path(_path)
+                if not _p.is_absolute():
+                    _p = Path(__file__).resolve().parent.parent / _p
+                _servers = _mcp_load(_p)
+                out = _mcp_inv(_servers)
+                out["configured"] = True
+                out["path"] = str(_p)
+                return self._json(out)
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/llm/cost_dashboard":
             try:
                 from dgtf_super_agent.src.cost_dashboard import dashboard as _cost_dash
