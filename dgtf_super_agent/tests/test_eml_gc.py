@@ -75,5 +75,26 @@ class TestEMLGC(unittest.TestCase):
             self.assertEqual(a["archive"], b["archive"])
 
 
+class TestSemanticCompaction(unittest.TestCase):
+    def test_keeps_latest_semantic_and_archives_old(self):
+        with tempfile.TemporaryDirectory() as td:
+            lake = MemoryLake(Path(td) / "memory.jsonl")
+            e1 = lake.append(run_id="r", plane="semantic", layer="1",
+                             kind="belief", key="k", payload={"v": 1})
+            e2 = lake.append(run_id="r", plane="semantic", layer="1",
+                             kind="revision", key="k", payload={"v": 2},
+                             supersedes=e1.id)
+            p = Path(td) / "memory.jsonl"
+            out = gc_memory(p, keep_days=0, keep_last=10,
+                            compact_semantic=True)
+            lake2 = MemoryLake(p)
+            beliefs = lake2.beliefs(include_defeated=True)
+            archive = Path(out["archive"]).read_text(encoding="utf-8")
+        self.assertTrue(out["semantic_archived"] >= 1)
+        self.assertEqual(beliefs["k"].payload.get("v"), 2)
+        self.assertIn(e1.id, archive)
+        self.assertNotIn(e2.id, archive)
+
+
 if __name__ == "__main__":
     unittest.main()

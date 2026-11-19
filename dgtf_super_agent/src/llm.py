@@ -311,3 +311,44 @@ class OpenAICompatibleClient:
         except Exception:
             pass
         return str(((d.get("choices") or [{}])[0].get("message") or {}).get("content") or "")
+
+class WorkBuddyLLM:
+    """WorkBuddy CLI 的 LLM 适配器：与 OpenAICompatibleClient 同接口。
+
+    为什么需要：SA 的 dgtf_native.executor 用 _llm_from_ctx 直接建付费客户端，
+    绕过 backend 注册表；DeepSeek 欠费时 native 层 402 全挂。本适配器让
+    native 层在欠费时也能走用户自己的 WorkBuddy 额度（CLI 已登录）。
+
+    只实现 native 层实际用到的接口：complete(system, user, json_mode) 与
+    total_tokens / model / max_tokens 属性；_record_cost 会读它们但不强依赖。
+    """
+    def __init__(self, model: str = "hy4flash", timeout_s: float = 180.0):
+        self.model = str(model or "hy4flash")
+        self.timeout_s = float(timeout_s or 180.0)
+        self.total_tokens = 0
+        self.last_usage = {}
+        self.cache_hit_tokens = 0
+        self.cache_miss_tokens = 0
+        self.max_tokens = 0
+        self._backend = None
+
+    def complete(self, system: str, user: str, json_mode: bool = False) -> str:
+        from .backend_impls import WorkBuddyChatBackend
+        b = self._backend or WorkBuddyChatBackend(
+            model=self.model, timeout_s=self.timeout_s)
+        self._backend = b
+        ok, env = b.available({})
+        if not ok:
+            raise RuntimeError("WorkBuddyLLM unavailable: " + str(env)[:200])
+        parts = [str(system or "").strip()]
+        if json_mode:
+            parts.append("只输出一个合法 JSON 对象，不要 markdown 围栏、不要解释文字。")
+        parts.append(str(user or ""))
+        sep = chr(10) * 2
+        ok2, text = b._call(sep.join(x for x in parts if x))
+        if not ok2:
+            raise RuntimeError("WorkBuddyLLM call failed: " + str(text)[:300])
+        # 粗略 token 计数（CLI 不返回 usage）；只用于 native 层的统计，不结算。
+        self.total_tokens += (len(str(system or "")) + len(str(user or ""))) // 3
+        return str(text or "")
+

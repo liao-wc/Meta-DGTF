@@ -370,11 +370,11 @@
     "ai": {
       "dsh": {
         "label": "partial",
-        "reason": "答案给出了六大方向框架和优先级判断，但明确表示不存在2026年11月专属清单，未直接列出具体重点拓展场景，仅作方向性分析。"
+        "reason": "答案给出了六大方向框架和优先级判断，但明确表示不存在2026年11月专属清单，未直接列出具体重点拓展场景，仅提供方向性分析。"
       },
       "qwen": {
         "label": "partial",
-        "reason": "答案给出了六大方向框架和优先级判断，但明确表示不存在2026年11月专属清单，未直接列出具体重点拓展场景，仅提供方向性分析。",
+        "reason": "答案给出了六大方向框架和优先级判断，但明确承认不存在2026年11月专属清单，未直接列出具体重点拓展场景，仅提供方向性分析。",
         "fallback": "dsh-deepseek",
         "fallback_reason": "review_failed"
       }
@@ -393,25 +393,25 @@
       "status": "partial",
       "self_eval": {
         "label": "partial",
-        "reason": "答案给出六大方向框架并声明无2026年11月专属清单，但未列出具体重点拓展场景，仅作方向性判断。",
+        "reason": "答案给出了六大方向框架和优先级判断，并声明了不确定性，但没有列出2026年11月具体的重点拓展场景，因此只是方向性部分回答。",
         "explicit": true
       },
-      "reason": "规则验证为 fail（evidence_n=0，无证据项）、外部基准 not_matched，AI 双评均为 partial，三项验证未完整通过且仅双评一致，故整体判为 partial。",
+      "reason": "答案内容为部分可用，但规则验证fail（evidence_n=0）、AI双评中qwen实为dsh-deepseek回退（review_failed）而非真正独立双评、外部基准not_matched，三项验证不完整且不一致。",
       "authority": "dsh_agent_guardian",
       "runner": "app-dsh-headless",
-      "agent_session_id": "session-a3068eed-3211-448d-bd68-155219a043f5",
-      "completed_at": "2026-11-16T08:43:55"
+      "agent_session_id": "session-b99be3a1-7b0c-4d1f-8878-5fe06319862f",
+      "completed_at": "2026-11-17T03:14:46"
     },
     "external_validation_completed": true,
-    "completed_at": "2026-11-16T08:43:55"
+    "completed_at": "2026-11-17T03:14:46"
   },
   "artifact_trace": {
     "schema": "dgtf.artifact_trace.v1",
     "run_id": "run_20261116_084102_18088_43df5ea0",
-    "md": "run_20261116_084102_18088_43df5ea0_2026年11月我国人工智能行动重点拓.md",
-    "md_sha256": "20e33e3c7ebf89043bd7af2ad332e09c0d66db601c7efc7db14151f5e29a831d",
-    "packed": "run_20261116_084102_18088_43df5ea0_2026年11月我国人工智能行动重点拓.packed.json",
-    "packed_sha256": "4e88668f2a24ce6779a63d15651127eef95b73cbebdb02a63a3a52400f7773df",
+    "md": "20261117_031428_2026年11月我国人工智能行动重点拓.md",
+    "md_sha256": "6d1fe2e9657bf53ccc052e264320b9c22dbd1b2c1fc406b21e6412f8d9753899",
+    "packed": "20261117_031428_2026年11月我国人工智能行动重点拓.packed.json",
+    "packed_sha256": "e0554e1ce0dd5f5190d44083702b24787746871f232b7a6bffdf87f85b979095",
     "git_sha": "ee0e047b",
     "engine_version": "V2.4.1"
   },
@@ -430,11 +430,11 @@
       "ai": {
         "dsh": {
           "label": "partial",
-          "reason": "答案给出了六大方向框架和优先级判断，但明确表示不存在2026年11月专属清单，未直接列出具体重点拓展场景，仅作方向性分析。"
+          "reason": "答案给出了六大方向框架和优先级判断，但明确表示不存在2026年11月专属清单，未直接列出具体重点拓展场景，仅提供方向性分析。"
         },
         "qwen": {
           "label": "partial",
-          "reason": "答案给出了六大方向框架和优先级判断，但明确表示不存在2026年11月专属清单，未直接列出具体重点拓展场景，仅提供方向性分析。",
+          "reason": "答案给出了六大方向框架和优先级判断，但明确承认不存在2026年11月专属清单，未直接列出具体重点拓展场景，仅提供方向性分析。",
           "fallback": "dsh-deepseek",
           "fallback_reason": "review_failed"
         }
@@ -453,17 +453,17 @@
         "status": "partial",
         "self_eval": {
           "label": "partial",
-          "reason": "答案给出六大方向框架并声明无2026年11月专属清单，但未列出具体重点拓展场景，仅作方向性判断。",
+          "reason": "答案给出了六大方向框架和优先级判断，并声明了不确定性，但没有列出2026年11月具体的重点拓展场景，因此只是方向性部分回答。",
           "explicit": true
         },
-        "reason": "规则验证为 fail（evidence_n=0，无证据项）、外部基准 not_matched，AI 双评均为 partial，三项验证未完整通过且仅双评一致，故整体判为 partial。",
+        "reason": "答案内容为部分可用，但规则验证fail（evidence_n=0）、AI双评中qwen实为dsh-deepseek回退（review_failed）而非真正独立双评、外部基准not_matched，三项验证不完整且不一致。",
         "authority": "dsh_agent_guardian",
         "runner": "app-dsh-headless",
-        "agent_session_id": "session-a3068eed-3211-448d-bd68-155219a043f5",
-        "completed_at": "2026-11-16T08:43:55"
+        "agent_session_id": "session-b99be3a1-7b0c-4d1f-8878-5fe06319862f",
+        "completed_at": "2026-11-17T03:14:46"
       },
       "external_validation_completed": true,
-      "completed_at": "2026-11-16T08:43:55"
+      "completed_at": "2026-11-17T03:14:46"
     },
     "ai": {
       "status": "partial",
@@ -471,11 +471,11 @@
       "ai": {
         "dsh": {
           "label": "partial",
-          "reason": "答案给出了六大方向框架和优先级判断，但明确表示不存在2026年11月专属清单，未直接列出具体重点拓展场景，仅作方向性分析。"
+          "reason": "答案给出了六大方向框架和优先级判断，但明确表示不存在2026年11月专属清单，未直接列出具体重点拓展场景，仅提供方向性分析。"
         },
         "qwen": {
           "label": "partial",
-          "reason": "答案给出了六大方向框架和优先级判断，但明确表示不存在2026年11月专属清单，未直接列出具体重点拓展场景，仅提供方向性分析。",
+          "reason": "答案给出了六大方向框架和优先级判断，但明确承认不存在2026年11月专属清单，未直接列出具体重点拓展场景，仅提供方向性分析。",
           "fallback": "dsh-deepseek",
           "fallback_reason": "review_failed"
         }
@@ -502,12 +502,12 @@
   "reviewer": "aL",
   "label": "partial",
   "comment": "",
-  "signed_at": "2026-11-16T23:20:14",
+  "signed_at": "2026-11-18T08:33:49",
   "trusted_timestamp": {
     "status": "rfc3161_verified",
     "trusted": true,
     "provider": "rfc3161",
-    "timestamp_utc": "2026-11-16T15:20:18+00:00",
+    "timestamp_utc": "2026-11-18T00:33:51+00:00",
     "tsa_url": "https://freetsa.org/tsr",
     "chain_ok": true,
     "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
@@ -519,5 +519,5 @@
   },
   "human_quality": "human_partial",
   "human_ready": false,
-  "record_hash": "1129624029b32f072aaaedf2941ce7565c6e24fa773cc3a01c368099da20ae21"
+  "record_hash": "ad67384f4c45f3e546f708f01ff979b9756a13569c39e48cf0aea491fdb1b009"
 }

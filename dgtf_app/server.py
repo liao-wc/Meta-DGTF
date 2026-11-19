@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.16"
+APP_VERSION = "2.15.17"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -21352,6 +21352,34 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "cache": _cache_report()})
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/sa/exec":
+            try:
+                _e = self._read_json() or {}
+                from dgtf_super_agent.src.dgtf_arch.dsec_sandbox import (
+                    run as _sandbox_run)
+                _out = _sandbox_run(
+                    str(_e.get("command") or ""),
+                    root=str(Path(__file__).resolve().parent.parent),
+                    timeout_s=float(_e.get("timeout_s") or 30),
+                    input_text=str(_e.get("stdin") or ""),
+                    allow_risk=bool(_e.get("allow_risk")))
+                return self._json(_out, 200 if _out.get("ok") else 400)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/sa/exec":
+            try:
+                _e = self._read_json() or {}
+                from dgtf_super_agent.src.dgtf_arch.dsec_sandbox import (
+                    run as _sandbox_run)
+                _out = _sandbox_run(
+                    str(_e.get("command") or ""),
+                    root=str(Path(__file__).resolve().parent.parent),
+                    timeout_s=float(_e.get("timeout_s") or 30),
+                    input_text=str(_e.get("stdin") or ""),
+                    allow_risk=bool(_e.get("allow_risk")))
+                return self._json(_out, 200 if _out.get("ok") else 400)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/sa/control":
             try:
                 _c = self._read_json() or {}
@@ -23313,6 +23341,20 @@ class Handler(BaseHTTPRequestHandler):
                 from dgtf_v2.external_config import save as _ext_save
                 _saved = _ext_save(_cfg)
                 return self._json({"ok": True, "config": _saved})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/sa/exec":
+            try:
+                _e = self._read_json() or {}
+                from dgtf_super_agent.src.dgtf_arch.dsec_sandbox import (
+                    run as _sandbox_run)
+                _out = _sandbox_run(
+                    str(_e.get("command") or ""),
+                    root=str(Path(__file__).resolve().parent.parent),
+                    timeout_s=float(_e.get("timeout_s") or 30),
+                    input_text=str(_e.get("stdin") or ""),
+                    allow_risk=bool(_e.get("allow_risk")))
+                return self._json(_out, 200 if _out.get("ok") else 400)
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/sa/control":

@@ -46,7 +46,10 @@ class TestWorkBuddyLoginScripts(unittest.TestCase):
         self.assertTrue(cmd[1].endswith(str(entry)))
 
     def test_cli_probe_is_the_authority(self):
-        """脚本输出不能当判据，只有 CLI 最小调用的真结果算数。"""
+        """2026-11-18 更新：登录态权威改为本地 CLI JWT（零成本，不真跑 CLI）。
+        脚本输出仍不能当判据；调度层只看 probe_wb_login 的缓存结构。
+        真跑「只回复 OK」已废弃——它是计费调用，见 test_zerocost_login_probe。
+        """
         from dgtf_super_agent.src.backend_impls import (WorkBuddyChatBackend,
                                                         wb_login_state)
         # 不真跑 CLI：只确认判据入口存在且返回结构与缓存一致

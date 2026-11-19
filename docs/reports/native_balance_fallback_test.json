@@ -1,0 +1,88 @@
+{
+ "schema": "meta_dgtf.native_balance_fallback.test.v1",
+ "pass": 15,
+ "fail": 0,
+ "cases": [
+  {
+   "name": "owed:returns_workbuddy_llm",
+   "ok": true,
+   "detail": "WorkBuddyLLM"
+  },
+  {
+   "name": "owed:model_hy4flash",
+   "ok": true,
+   "detail": "hy4flash"
+  },
+  {
+   "name": "funded:returns_openai_client",
+   "ok": true,
+   "detail": "OpenAICompatibleClient"
+  },
+  {
+   "name": "unknown:keeps_original_client",
+   "ok": true,
+   "detail": "OpenAICompatibleClient"
+  },
+  {
+   "name": "skip:keeps_original_client",
+   "ok": true,
+   "detail": "OpenAICompatibleClient"
+  },
+  {
+   "name": "interface:has_complete",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "interface:has_total_tokens",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "interface:has_last_usage",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "interface:has_max_tokens",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "interface:has_model",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "wiring:check_balance_called",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "wiring:workbuddy_llm_returned",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "wiring:unknown_not_treated_as_owed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "mutation:unknown_would_switch",
+   "ok": true,
+   "detail": "错误策略：未知也切 WorkBuddy"
+  },
+  {
+   "name": "mutation:correct_keeps_unknown",
+   "ok": true,
+   "detail": "正确策略：未知不切"
+  }
+ ],
+ "teeth": {
+  "real_entry_point": true,
+  "three_states": 4,
+  "interface": 5,
+  "mutation": true
+ }
+}

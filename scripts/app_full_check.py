@@ -23,15 +23,26 @@ LOCAL = "http://127.0.0.1:8772"
 CTX = ssl._create_unverified_context()
 
 
-def _req(url: str, headers=None, timeout=20):
+def _req(url: str, headers=None, timeout=20, retries=1):
+    """单次超时不再直接判红：App 是 256 线程 + GIL，dashboard 等重请求偶发
+    把 /api/config 拖过 20s（实测 20.0s；重试 2.3s 即 200）。这里做一次
+    退避重试（超时翻倍），两次都失败才算硬失败。"""
     t = time.time()
-    try:
-        with request.urlopen(request.Request(url, headers=headers or {}), timeout=timeout, context=CTX) as r:
-            return r.status, r.read().decode("utf-8", "replace"), (time.time() - t) * 1000
-    except error.HTTPError as e:
-        return e.code, e.read().decode("utf-8", "replace")[:300], (time.time() - t) * 1000
-    except Exception as e:
-        return None, "%s: %s" % (type(e).__name__, e), (time.time() - t) * 1000
+    last = None
+    for _attempt in range(retries + 1):
+        try:
+            with request.urlopen(request.Request(url, headers=headers or {}),
+                                 timeout=timeout, context=CTX) as r:
+                return r.status, r.read().decode("utf-8", "replace"), (time.time() - t) * 1000
+        except error.HTTPError as e:
+            return e.code, e.read().decode("utf-8", "replace")[:300], (time.time() - t) * 1000
+        except Exception as e:
+            last = "%s: %s" % (type(e).__name__, e)
+            if _attempt < retries:
+                time.sleep(1.0)
+                timeout = max(timeout, 20) * 2
+                continue
+    return None, str(last), (time.time() - t) * 1000
 
 
 def main() -> int:

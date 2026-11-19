@@ -3,6 +3,123 @@
   "results": [
     {
       "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261118_182927",
+      "run_id": "20261118_182927",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 31s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 31s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案仅拼接过程读数并显示综合失败，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案仅拼接过程读数并显示综合失败，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-19T09:17:50"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261118_180931",
+      "run_id": "20261118_180931",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 1\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  [0×1] [concept/event] 为什么城市热岛效应在夜间比白天更明显  ⚡& 属性◈阴展开\n  [1×1] [concept/event/person/object/startpoint/question/thread/other] $\\text{城市热岛效应}$ 与夜晚的温度差异显著  属性◈阳展开\n  [1×1] [object/description]/[idea/location]: 随着阳光照射，周围建筑物等保温材料吸收热量、导出冷气的地方会更明显。白天时，火源和植被参与了更多的辐射过程；而到了晚上，这些地区因为大量的人造光源（如汽车尾气排放）作用减弱，有利于产生更多近地表的能量  属性◈阳展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n二、各推到极端\n\n三、找反转点\n\n四、让对撞生成新东西（不是折中，是生成）\n\n五、",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-18T18:10:32"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261118_180426",
+      "run_id": "20261118_180426",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 1\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  [0×1] [concept/event] 为什么城市热岛效应在夜间比白天更明显  ⚡& 属性◈阴展开\n  [1×1] [concept/event/person/object/startpoint/question/thread/other] $\\text{城市热岛效应}$ 与夜晚的温度差异显著  属性◈阳展开\n  [1×1] [object/description]/[idea/location]: 随着阳光照射，周围建筑物等保温材料吸收热量、导出冷气的地方会更明显。白天时，火源和植被参与了更多的辐射过程；而到了晚上，这些地区因为大量的人造光源（如汽车尾气排放）作用减弱，有利于产生更多近地表的能量  属性◈阳展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n二、各推到极端\n\n三、找反转点\n\n四、让对撞生成新东西（不是折中，是生成）\n\n五、",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-18T18:09:41"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261118_180113",
+      "run_id": "20261118_180113",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 0 · 线头 0\n\n【锚点】HTTP 404 状态码表示什么？\n\n【候选】\n  [0×0] [concept/HTTP404] HTTP状态码表示 一个或多个响应中的给定资源不存在  属性◈阴展开\n  [1×0] [concept/question] HTTP 404 状态码表示什么？  ⚡& 属性◈阳展开\n\n【ing 对撞】\n【0×1】 [concept/HTTP404] HTTP状态码表示一个或多个响应中的给定资源不存在\n\n### 依据：\n\n- **视觉线索**：通常情况下，用户会看到 \"Resource not found\" 或者类似提示信息。\n- **逻辑推理**：\n  \n    - 资源是否存在与服务器的返回结果有关联。例如，在某些服务中，“No such resource” 表示找不到特定文件。\n\n---\n\n#### 分析：\n这个信息直接说明了问题是“如何在动态里跟上进度”，具体来说是在寻找未进行记录的消息列表（通",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-18T18:04:06"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "run_20261118_100433_28732_34f21fcd",
+      "run_id": "run_20261118_100433_28732_34f21fcd",
+      "question": "2026年流感季重点人群应如何防护？现在接种流感疫苗还来得及吗？",
+      "answer_excerpt": "2026年流感季重点人群（60岁及以上老年人、6月龄至5岁儿童、孕妇、慢性基础病患者、医务人员、托幼及养老机构工作人员等）防护建议：1）尽早接种当季流感疫苗，这是最核心的个体防护手段；2）在人群密集或医疗机构场所规范佩戴口罩，勤洗手、常通风，咳嗽喷嚏遮掩口鼻；3）出现发热、咳嗽等症状时及时就医并居家休息，避免带病上班上学，减少与高风险家人密切接触；4）老年人、慢性病患者等一旦出现流感样症状应尽早就诊，医生评估后可在发病48小时内使用抗病毒药物；5）养老院、学校、托幼机构等重点场所应加强健康监测、通风消毒和病例管理，防止聚集性疫情。关于现在接种是否来得及：来得及。流感疫苗接种后约2周产生保护性抗体，流感季通常持续数月且高峰可能出现在冬春季，只要当季疫苗仍可及、流感病毒仍在传播，接种就仍有保护价值；即便已进入流行期，未接种的重点人群仍应尽快接种，已接种者本季通常无需重复接种。具体接种安排和禁忌证请咨询当地接种门诊或医生。\n\n保留的张力/未判定：未获得本年度具体流行强度、疫苗株匹配度和当地供应情况的数据，因此无法判断接种的边际收益大小；'来得及'取决于当季病毒是否仍在传播及疫苗可及性，存在地",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-18T17:52:30"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
       "case_id": "run_20261117_095434_23496_55628e51",
       "run_id": "run_20261117_095434_23496_55628e51",
       "question": "LAMOST等联合发现超大质量中子星系统，为什么重要？",
@@ -24,7 +141,7 @@
         }
       },
       "human_required": true,
-      "ingested_at": "2026-11-18T06:11:02"
+      "ingested_at": "2026-11-18T09:58:58"
     },
     {
       "schema": "dgtf.external_lib.rules.v1",
@@ -3359,8 +3476,8 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 143,
+    "n": 148,
     "source": "rules at generation"
   },
-  "updated_at": "2026-11-18T06:11:02"
+  "updated_at": "2026-11-19T09:17:50"
 }

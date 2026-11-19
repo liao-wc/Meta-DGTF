@@ -1,3 +1,7 @@
+【App 2.15.17（2026-11-19，DEEP CONTINUE · EML语义压缩/BGE召回/DSec沙箱/任意命令/复杂证据/机器无头）】· 引擎 V2.4.1
+【记忆】EML 语义历史压缩，热文件 14.5MB→3.2MB；BGE embedding 召回，失败回退哈希。
+【执行】DSec-lite 沙箱 + POST /api/sa/exec（stdin/超时/审计/风险拦截）。
+【证据】complex_live 4-6 真实 DeepSeek 3/3；机器级无头实际安装。
 【App 2.15.16（2026-11-19，CACHE+CONTROL · 稳定前缀/缓存读数/SA 控制 App）】· 引擎 V2.4.1
 【缓存】cache_policy 稳定前缀；now_line 后置；GET /api/sa/cache。
 【控制】POST /api/sa/control：App 导航/刷新 + 白名单命令。

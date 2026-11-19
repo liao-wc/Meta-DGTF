@@ -1,0 +1,108 @@
+{
+ "schema": "meta_dgtf.autonomy.human.test.v1",
+ "pass": 19,
+ "fail": 0,
+ "cases": [
+  {
+   "name": "needs:title",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "needs:flag",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "needs:negative",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "channel:qid",
+   "ok": true,
+   "detail": "{'qid': 'q-2420782ac82d', 'goal_id': 'g1', 'question': '是否删除旧备份？', 'context': '磁盘紧张', 'status': 'pending', 'answer': '', 'created': 1795051291.7362423, 'answered_at': 0, 'answered_by': '', 'expires_at': 1795137691.736243}"
+  },
+  {
+   "name": "channel:pending_status",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "channel:pending_list",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "channel:answered",
+   "ok": true,
+   "detail": "{'qid': 'q-2420782ac82d', 'goal_id': 'g1', 'question': '是否删除旧备份？', 'context': '磁盘紧张', 'status': 'answered', 'answer': '不要删除', 'created': 1795051291.7362423, 'answered_at': 1795051291.7499213, 'answered_by': 'aL', 'expires_at': 1795137691.736243}"
+  },
+  {
+   "name": "channel:answer_read_cross_process",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "channel:answered_for_goal",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "loop:awaiting_human",
+   "ok": true,
+   "detail": "{'state': 'awaiting_human', 'goal': {'id': 'g-84263c895a3e', 'title': '请示采用哪种方案'}, 'question': {'qid': 'q-517c313ede91', 'goal_id': 'g-84263c895a3e', 'question': '询问人决定用 A 还是 B 方案', 'context': '请示采用哪种方案', 'status': 'pending', 'answer': '', 'created': 1795051293.2014575, 'answered_at': 0, 'answered_by': '', 'expires_at': 1795137693.2014582}, 'question_status': {'verdict': 'pending', 'qid': 'q-517c3"
+  },
+  {
+   "name": "loop:runner_zero_before_answer",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "loop:question_persisted",
+   "ok": true,
+   "detail": "{'qid': 'q-517c313ede91', 'goal_id': 'g-84263c895a3e', 'question': '询问人决定用 A 还是 B 方案', 'context': '请示采用哪种方案', 'status': 'pending', 'answer': '', 'created': 1795051293.2014575, 'answered_at': 0, 'answered_by': '', 'expires_at': 1795137693.2014582}"
+  },
+  {
+   "name": "loop:emit_question_requested",
+   "ok": true,
+   "detail": "[{'state': 'question_requested', 'goal': {'id': 'g-84263c895a3e', 'title': '请示采用哪种方案'}, 'question': {'qid': 'q-517c313ede91', 'goal_id': 'g-84263c895a3e', 'question': '询问人决定用 A 还是 B 方案', 'context': '请示采用哪种方案', 'status': 'pending', 'answer': '', 'created': 1795051293.2014575, 'answered_at': 0, 'answered_by': '', 'expires_at': 1795137693.2014582}}, {'state': 'awaiting_human', 'goal': {'id': 'g-84263"
+  },
+  {
+   "name": "loop:emit_awaiting",
+   "ok": true,
+   "detail": "[{'state': 'question_requested', 'goal': {'id': 'g-84263c895a3e', 'title': '请示采用哪种方案'}, 'question': {'qid': 'q-517c313ede91', 'goal_id': 'g-84263c895a3e', 'question': '询问人决定用 A 还是 B 方案', 'context': '请示采用哪种方案', 'status': 'pending', 'answer': '', 'created': 1795051293.2014575, 'answered_at': 0, 'answered_by': '', 'expires_at': 1795137693.2014582}}, {'state': 'awaiting_human', 'goal': {'id': 'g-84263"
+  },
+  {
+   "name": "loop:runner_runs_after_answer",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "loop:answer_injected_into_task",
+   "ok": true,
+   "detail": "你正在自主目标循环中工作，不是回答问题。\n\n目标：请示采用哪种方案\n\n目标说明：询问人决定用 A 还是 B 方案\n\n成功标准：实际完成并有证据\n\n环境异常：[{\"kind\": \"dsh_down\", \"severity\": \"high\", \"detail\": \"DSH state=unreachable\"}]\n\n历史经验：无\n\n要求：先检查现状，再实际执行修改/命令/测试；必须给出可核验证据；无法完成时说明具体阻塞，不要谎报完成。\n\n[人类答复] 采用 B 方案"
+  },
+  {
+   "name": "wiring:human_gate_exists",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "wiring:human_before_safety",
+   "ok": true,
+   "detail": "h=6166 g=8311"
+  },
+  {
+   "name": "wiring:human_before_runner",
+   "ok": true,
+   "detail": "h=6166 r=11149"
+  }
+ ],
+ "teeth": {
+  "runner_spy": true,
+  "cross_process_reload": true,
+  "emit_events": 2,
+  "wiring_order": true
+ }
+}

@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.acceptance.v1",
- "ts": 1795028095.8842359,
- "iso": "2026-11-19T02:54:55",
+ "ts": 1795051304.6710238,
+ "iso": "2026-11-19T09:21:44",
  "with_service": false,
  "skip_service": true,
  "require_all": false,
@@ -12,67 +12,67 @@
   {
    "name": "fast_gate",
    "status": "PASS",
-   "sec": 53.4,
+   "sec": 103.2,
    "reason": ""
   },
   {
    "name": "guard_fix_selftest",
    "status": "PASS",
-   "sec": 4.8,
+   "sec": 2.9,
    "reason": ""
   },
   {
    "name": "fresh_selftest",
    "status": "PASS",
-   "sec": 1.0,
+   "sec": 0.6,
    "reason": ""
   },
   {
    "name": "v2_tests",
    "status": "PASS",
-   "sec": 362.1,
+   "sec": 298.2,
    "reason": ""
   },
   {
    "name": "replay_guard",
    "status": "PASS",
-   "sec": 3.3,
+   "sec": 2.2,
    "reason": ""
   },
   {
    "name": "process_gate_guard",
    "status": "PASS",
-   "sec": 2.4,
+   "sec": 2.2,
    "reason": ""
   },
   {
    "name": "app_plan_matrix",
    "status": "PASS",
-   "sec": 0.8,
+   "sec": 0.6,
    "reason": ""
   },
   {
    "name": "app_dual_judge_guard",
    "status": "PASS",
-   "sec": 0.8,
+   "sec": 0.6,
    "reason": ""
   },
   {
    "name": "compare_eval_selftest",
    "status": "PASS",
-   "sec": 1.1,
+   "sec": 0.9,
    "reason": ""
   },
   {
    "name": "local_ranks_last",
    "status": "PASS",
-   "sec": 1.0,
+   "sec": 0.9,
    "reason": ""
   },
   {
    "name": "train_guard",
    "status": "PASS",
-   "sec": 40.7,
+   "sec": 39.0,
    "reason": ""
   },
   {
@@ -102,7 +102,7 @@
   {
    "name": "probe_cover_wide",
    "status": "PASS",
-   "sec": 3.8,
+   "sec": 5.6,
    "reason": ""
   },
   {
@@ -126,7 +126,7 @@
   {
    "name": "scenario_matrix_guard",
    "status": "PASS",
-   "sec": 0.2,
+   "sec": 0.3,
    "reason": ""
   },
   {
@@ -138,7 +138,7 @@
   {
    "name": "graph_sampling",
    "status": "PASS",
-   "sec": 0.4,
+   "sec": 0.5,
    "reason": ""
   },
   {
@@ -150,13 +150,13 @@
   {
    "name": "mem_reclaim",
    "status": "PASS",
-   "sec": 16.9,
+   "sec": 18.8,
    "reason": ""
   },
   {
    "name": "max_new_cap",
    "status": "PASS",
-   "sec": 1.6,
+   "sec": 1.5,
    "reason": ""
   },
   {
@@ -168,13 +168,13 @@
   {
    "name": "dynamic_opt",
    "status": "PASS",
-   "sec": 6.9,
+   "sec": 6.7,
    "reason": ""
   },
   {
    "name": "fused_optimal",
    "status": "PASS",
-   "sec": 3.6,
+   "sec": 8.2,
    "reason": ""
   },
   {
@@ -204,25 +204,25 @@
   {
    "name": "sa_dispatch_policy",
    "status": "PASS",
-   "sec": 0.6,
+   "sec": 0.7,
    "reason": ""
   },
   {
    "name": "sa_architecture_contract",
    "status": "PASS",
-   "sec": 0.7,
+   "sec": 0.6,
    "reason": ""
   },
   {
    "name": "sa_kernel_port",
    "status": "PASS",
-   "sec": 9.1,
+   "sec": 12.2,
    "reason": ""
   },
   {
    "name": "sa_chat_parity",
    "status": "PASS",
-   "sec": 3.8,
+   "sec": 4.7,
    "reason": ""
   },
   {
@@ -234,55 +234,55 @@
   {
    "name": "sa_perf",
    "status": "PASS",
-   "sec": 3.7,
+   "sec": 6.3,
    "reason": ""
   },
   {
    "name": "dgtf_native",
    "status": "PASS",
-   "sec": 1.6,
+   "sec": 1.9,
    "reason": ""
   },
   {
    "name": "sa_process_view",
    "status": "PASS",
-   "sec": 0.1,
+   "sec": 0.3,
    "reason": ""
   },
   {
    "name": "sa_full_power",
    "status": "PASS",
-   "sec": 2.7,
+   "sec": 2.9,
    "reason": ""
   },
   {
    "name": "sa_official_capability",
    "status": "PASS",
-   "sec": 0.3,
+   "sec": 0.4,
    "reason": ""
   },
   {
    "name": "sa_vision_pipeline",
    "status": "PASS",
-   "sec": 3.1,
+   "sec": 2.2,
    "reason": ""
   },
   {
    "name": "dsweb_flags",
    "status": "PASS",
-   "sec": 0.8,
+   "sec": 0.6,
    "reason": ""
   },
   {
    "name": "sa_all_capabilities",
    "status": "PASS",
-   "sec": 3.3,
+   "sec": 3.4,
    "reason": ""
   },
   {
    "name": "sa_voice_webtools",
    "status": "PASS",
-   "sec": 2.7,
+   "sec": 3.1,
    "reason": ""
   },
   {
@@ -294,13 +294,13 @@
   {
    "name": "zerocost_login_probe",
    "status": "PASS",
-   "sec": 0.5,
+   "sec": 0.7,
    "reason": ""
   },
   {
    "name": "sa_autonomy_gaps",
    "status": "PASS",
-   "sec": 26.2,
+   "sec": 26.6,
    "reason": ""
   }
  ],

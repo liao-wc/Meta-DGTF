@@ -24,11 +24,13 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--no-backup", action="store_true")
     ap.add_argument("--no-latest-per-key", action="store_true")
+    ap.add_argument("--compact-semantic", action="store_true")
     a = ap.parse_args()
     path = Path(a.path) if a.path else (Path(a.root) / "dgtf_memory" / "native" / "memory.jsonl")
     out = gc_memory(path, keep_days=a.keep_days, keep_last=a.keep_last,
                     dry_run=a.dry_run, backup=not a.no_backup,
                     keep_latest_per_key=not a.no_latest_per_key,
+                    compact_semantic=a.compact_semantic,
                     archive_path=(a.archive or None))
     print(json.dumps(out, ensure_ascii=False, indent=1))
     return 0

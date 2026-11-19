@@ -1,0 +1,114 @@
+{
+ "schema": "meta_dgtf.autonomy.external.test.v1",
+ "pass": 20,
+ "fail": 0,
+ "cases": [
+  {
+   "name": "port:mail_built",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "port:im_built",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "port:ci_built",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "port:alert_built",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "port:mail_delivered",
+   "ok": true,
+   "detail": "[{'ts': 1795051301.3038895, 'channel': 'mock-mail', 'kind': 'mail', 'event': 'mail', 'payload': {'x': 'mail'}, 'ok': True, 'error': ''}]"
+  },
+  {
+   "name": "port:im_delivered",
+   "ok": true,
+   "detail": "[{'ts': 1795051301.3058255, 'channel': 'mock-im', 'kind': 'im', 'event': 'im', 'payload': {'x': 'im'}, 'ok': True, 'error': ''}]"
+  },
+  {
+   "name": "port:ci_delivered",
+   "ok": true,
+   "detail": "[{'ts': 1795051301.306688, 'channel': 'mock-ci', 'kind': 'ci', 'event': 'ci', 'payload': {'x': 'ci'}, 'ok': True, 'error': ''}]"
+  },
+  {
+   "name": "port:alert_delivered",
+   "ok": true,
+   "detail": "[{'ts': 1795051301.307413, 'channel': 'mock-alert', 'kind': 'alert', 'event': 'alert', 'payload': {'x': 'alert'}, 'ok': True, 'error': ''}]"
+  },
+  {
+   "name": "port:all_4_written_to_disk",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "port:all_4_kinds_present",
+   "ok": true,
+   "detail": "{'ci', 'im', 'alert', 'mail'}"
+  },
+  {
+   "name": "mock:injected_failure_marked",
+   "ok": true,
+   "detail": "{'ts': 1795051301.3206835, 'channel': 'mock-fail', 'kind': 'mail', 'event': 'alert', 'payload': {'msg': 'x'}, 'ok': False, 'error': 'injected_failure'}"
+  },
+  {
+   "name": "mock:failure_also_logged",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "mock:failure_counter",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "port:no_fake_real_smtp",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "port:invalid_kind_none",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "route:question_requested_delivered",
+   "ok": true,
+   "detail": "{'question_requested', 'awaiting_human'}"
+  },
+  {
+   "name": "route:awaiting_human_delivered",
+   "ok": true,
+   "detail": "{'question_requested', 'awaiting_human'}"
+  },
+  {
+   "name": "route:at_least_2_deliveries",
+   "ok": true,
+   "detail": "2"
+  },
+  {
+   "name": "map:awaiting_approval",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "map:passthrough",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "teeth": {
+  "four_ports": 4,
+  "disk_receipt": true,
+  "failure_injection": true,
+  "loop_to_port_chain": true,
+  "no_credentials_undecided": true
+ }
+}

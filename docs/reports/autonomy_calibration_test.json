@@ -1,0 +1,113 @@
+{
+ "schema": "meta_dgtf.autonomy.calibration.test.v1",
+ "pass": 20,
+ "fail": 0,
+ "cases": [
+  {
+   "name": "observe:deploy_4_samples",
+   "ok": true,
+   "detail": "{'done': 1, 'failed': 3, 'cost_sum': 500.0, 'samples': 4}"
+  },
+  {
+   "name": "observe:doc_4_samples",
+   "ok": true,
+   "detail": "{'done': 3, 'failed': 1, 'cost_sum': 39.0, 'samples': 4}"
+  },
+  {
+   "name": "observe:pending_excluded",
+   "ok": true,
+   "detail": "['部署', '文档']"
+  },
+  {
+   "name": "weights:deploy_adj_down",
+   "ok": true,
+   "detail": "{'samples': 4, 'success_rate': 0.25, 'avg_cost': 125.0, 'priority_adj': -1, 'risk_up': True, 'confidence': 0.982}"
+  },
+  {
+   "name": "weights:deploy_risk_up",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "weights:deploy_rate_025",
+   "ok": true,
+   "detail": "{'部署': {'samples': 4, 'success_rate': 0.25, 'avg_cost': 125.0, 'priority_adj': -1, 'risk_up': True, 'confidence': 0.982}, '文档': {'samples': 4, 'success_rate': 0.75, 'avg_cost': 9.75, 'priority_adj': 0, 'risk_up': False, 'confidence': 0.982}}"
+  },
+  {
+   "name": "weights:doc_no_down",
+   "ok": true,
+   "detail": "{'samples': 4, 'success_rate': 0.75, 'avg_cost': 9.75, 'priority_adj': 0, 'risk_up': False, 'confidence': 0.982}"
+  },
+  {
+   "name": "weights:min_samples_guard",
+   "ok": true,
+   "detail": "{'部署': {'samples': 4, 'success_rate': 0.25, 'avg_cost': 125.0, 'priority_adj': -1, 'risk_up': True, 'confidence': 0.982}, '文档': {'samples': 4, 'success_rate': 0.75, 'avg_cost': 9.75, 'priority_adj': 0, 'risk_up': False, 'confidence': 0.982}}"
+  },
+  {
+   "name": "priority:deploy_lowered",
+   "ok": true,
+   "detail": "deploy=4"
+  },
+  {
+   "name": "priority:doc_not_lowered",
+   "ok": true,
+   "detail": "doc=5 deploy=4"
+  },
+  {
+   "name": "hint:contains_deploy",
+   "ok": true,
+   "detail": "[历史校准] 以下主题的历史成功率/成本已回灌，请据此调整优先级与风险：\n  - 部署：成功率 25%（4 样本），平均成本 125.0；建议 priority 调整 -1，提高风险等级\n  - 文档：成功率 75%（4 样本），平均成本 9.8；建议 priority 调整 +0，风险等级不变"
+  },
+  {
+   "name": "hint:contains_rate",
+   "ok": true,
+   "detail": "[历史校准] 以下主题的历史成功率/成本已回灌，请据此调整优先级与风险：\n  - 部署：成功率 25%（4 样本），平均成本 125.0；建议 priority 调整 -1，提高风险等级\n  - 文档：成功率 75%（4 样本），平均成本 9.8；建议 priority 调整 +0，风险等级不变"
+  },
+  {
+   "name": "hint:contains_adjust",
+   "ok": true,
+   "detail": "[历史校准] 以下主题的历史成功率/成本已回灌，请据此调整优先级与风险：\n  - 部署：成功率 25%（4 样本），平均成本 125.0；建议 priority 调整 -1，提高风险等级\n  - 文档：成功率 75%（4 样本），平均成本 9.8；建议 priority 调整 +0，风险等级不变"
+  },
+  {
+   "name": "propose:ok",
+   "ok": true,
+   "detail": "{'ok': True, 'source': 'model_strategy', 'model': 'mock', 'goals': [{'title': '部署生产 F', 'objective': '再次上线', 'priority': 4, 'success_criteria': ['部署成功'], 'risk': 'low', 'rationale': '', 'priority_original': 5}], 'elapsed_s': 0.01}"
+  },
+  {
+   "name": "propose:prompt_has_calibration",
+   "ok": true,
+   "detail": ": \"pending\"}]\n最近结果：[{\"title\": \"部署生产 A\", \"status\": \"failed\", \"error\": \"\"}, {\"title\": \"部署生产 B\", \"status\": \"failed\", \"error\": \"\"}, {\"title\": \"部署生产 C\", \"status\": \"failed\", \"error\": \"\"}, {\"title\": \"部署生产 D\", \"status\": \"done\", \"error\": \"\"}, {\"title\": \"文档更新 1\", \"status\": \"done\", \"error\": \"\"}, {\"title\": \"文档更新 2\", \"status\": \"done\", \"error\": \"\"}, {\"title\": \"文档更新 3\", \"status\": \"done\", \"error\": \"\"}, {\"title\": "
+  },
+  {
+   "name": "propose:prompt_has_deploy",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "propose:priority_adjusted",
+   "ok": true,
+   "detail": "[{'title': '部署生产 F', 'objective': '再次上线', 'priority': 4, 'success_criteria': ['部署成功'], 'risk': 'low', 'rationale': '', 'priority_original': 5}]"
+  },
+  {
+   "name": "wiring:calibrate_called",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "wiring:prompt_hint_called",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "wiring:adjusted_priority_called",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "teeth": {
+  "real_prompt_capture": true,
+  "priority_down": true,
+  "min_samples_guard": true,
+  "wiring": true
+ }
+}

@@ -137,3 +137,12 @@ GRPO 式组内相对更新，不需要 value model：
 
 CLI：scripts/sa_feedback.py
   --stats / --recall / --rate / --run-id / --note / --compact
+
+
+## 追加：backend 维度经验
+- backend_scores(task_class)：按 backend 聚合 n / success_rate / avg_reward / avg_quality。
+- prefer_backend(task, cap, exclude=())：样本 >=2 时推荐最优后端；质量升级时排除 remote。
+- sa_core 的可选后端兜底把 prefer_backend 写入 ctx.prefer_backend，
+  由 backend_dispatch 排序时优先（不可用仍自动降级）。
+- memory_block 增加“后端经验”行；meta.feedback_backend 可审计。
+- CLI: scripts/sa_feedback.py --backends

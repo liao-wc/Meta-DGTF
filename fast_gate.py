@@ -233,8 +233,9 @@ print("stability_guard ok (%d scripts + doc)" % len(heavy))
 #   根因：compile 判据只编译「生产引擎」，App 源码不在其覆盖范围内。
 #   有牙自检：文件缺失 / 目标列表为空 / 语法错，三种都判红。
 _COMPILE_APP_PROBE = r"""
-import os, py_compile, sys
-files = sys.argv[1:]
+import os, py_compile, subprocess, sys
+checker = sys.argv[1] if len(sys.argv) > 1 else ""
+files = sys.argv[2:]
 if not files:
     print("compile_app: 目标列表为空（判据范围为空，判红）")
     raise SystemExit(2)
@@ -249,7 +250,22 @@ for f in files:
     except Exception as exc:
         print("compile_app: SYNTAX " + f + " -> " + str(exc))
         bad.append(f)
-print("compile_app: %d files, %d bad" % (len(files), len(bad)))
+# ★ 20261118：前端 JS 也必须过语法门。
+#   背景：app.js 里一个未闭合字符串（rows.join 后真实换行）让整份脚本不执行，
+#   侧边栏/读数台全空白，而当时的门禁只 py_compile App 的 3 个 py 文件。
+if checker and os.path.isfile(checker):
+    r = subprocess.run([sys.executable, checker, "--quiet"],
+                       capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=120)
+    out = ((r.stdout or "") + (r.stderr or "")).strip()
+    if out:
+        print("compile_app: " + out.splitlines()[-1][:800])
+    if r.returncode != 0:
+        bad.append("javascript")
+else:
+    print("compile_app: JS 检查脚本缺失 -> " + str(checker))
+    bad.append("javascript")
+print("compile_app: %d py files, %d bad" % (len(files), len(bad)))
 raise SystemExit(1 if bad else 0)
 """
 
@@ -263,7 +279,8 @@ def build_checks(engine=None) -> list:
         ("engine_alignment", [sys.executable, "-c", _ALIGN_PROBE]),
         # [guard-fix 2026-11-12] App 关键源码语法。这三个文件不在引擎发现范围内，
         #   写坏了以前没有任何门会红 —— 必须单独编译。
-        ("compile_app", [sys.executable, "-c", _COMPILE_APP_PROBE]
+        ("compile_app", [sys.executable, "-c", _COMPILE_APP_PROBE,
+                         str(ROOT / "scripts" / "js_syntax_check.py")]
          + [str(ROOT / p) for p in
             ("dgtf_app/server.py", "dgtf_app/engine_runner.py", "dgtf_app/v2_online.py")]),
         # [guard-fix 2026-11-12] 完整性记录必须仍描述当前文件。

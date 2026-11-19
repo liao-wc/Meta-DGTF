@@ -40,11 +40,15 @@ def main() -> int:
         print(json.dumps({"ok": False, "error": "packed_not_found"}, ensure_ascii=False))
         return 2
     d = json.loads(p.read_text(encoding="utf-8"))
-    u = d.get("api_usage") or {}
+    # ★ 20261118：脚本原先只认引擎包顶层的 api_usage。巡检真跑走
+    #   run_big_spiral_cli.py，产物是 CLI 包装（usage.api_usage），
+    #   于是结算恒为 0 token / 0 元并写进 patrol_state —— 静默错账。
+    u = d.get("api_usage") or (d.get("usage") or {}).get("api_usage") or {}
     hit = int(u.get("prompt_cache_hit_tokens") or 0)
-    prompt = int(u.get("prompt_tokens") or 0)
-    missing = max(0, prompt - hit)
-    miss = int(u.get("prompt_cache_miss_tokens") or 0) or missing
+    miss = int(u.get("prompt_cache_miss_tokens") or 0)
+    prompt = int(u.get("prompt_tokens") or 0) or (hit + miss)
+    if not miss:
+        miss = max(0, prompt - hit)
     out_tokens = int(u.get("completion_tokens") or 0)
     if a.ts:
         try:

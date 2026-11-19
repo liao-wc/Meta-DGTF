@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,6 +26,8 @@ def main() -> int:
     from dgtf_super_agent.src.dgtf_arch.context_policy import stable_prefix
     from dgtf_super_agent.src.dgtf_arch.cache_policy import cache_report
     from dgtf_super_agent.src.dgtf_arch.app_control import control as app_control
+    from dgtf_super_agent.src.dgtf_arch.embedding import stats as _emb_stats
+    from dgtf_super_agent.src.dgtf_arch.dsec_sandbox import run as _sandbox_run
     from dgtf_super_agent.src.dgtf_arch.eml_maintenance import gc_memory
     from dgtf_super_agent.src.integrations.external_channels import notify
     from scripts.complex_live import TASKS
@@ -59,6 +62,22 @@ def main() -> int:
                        bool(app_control("执行命令: python --version",
                                         root=ROOT, execute_command=False)
                             .get("ok"))))
+    cases.append(check("embedding_optional", "enabled" in _emb_stats()))
+    with tempfile.TemporaryDirectory() as td:
+        _sb = _sandbox_run('python -c "print(1)"', root=td, timeout_s=10)
+        _risk = _sandbox_run("rm -rf /", root=td)
+    cases.append(check("dsec_sandbox", bool(_sb.get("ok"))))
+    cases.append(check("dsec_risk_block", bool(_risk.get("blocked"))))
+    _ev46 = _json(ROOT / "docs" / "reports"
+                  / "complex_live_evidence_4_6.json")
+    cases.append(check("complex_live_4_6",
+                       int(_ev46.get("passed") or 0) == 3
+                       and _ev46.get("provider") == "deepseek",
+                       _ev46.get("model")))
+    _hot = ROOT / "dgtf_memory" / "native" / "memory.jsonl"
+    cases.append(check("eml_hot_compacted",
+                       (not _hot.is_file()) or _hot.stat().st_size < 6 * 1024 * 1024,
+                       _hot.stat().st_size if _hot.is_file() else 0))
     out = {"schema": "meta_dgtf.sa.p0p1p2_verification.v1",
            "pass": sum(1 for c in cases if c["ok"]),
            "fail": len(FAILS), "failed": FAILS, "cases": cases}

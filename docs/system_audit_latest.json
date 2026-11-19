@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1794880681.128064,
+ "ts": 1794967728.0421624,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -51,7 +51,7 @@
   {
    "name": "磁盘剩余 >= 2GB",
    "ok": true,
-   "detail": "free=267.2GB"
+   "detail": "free=266.7GB"
   },
   {
    "name": "tracked secret scan",
@@ -76,12 +76,12 @@
   {
    "name": "提案 pending <= 20",
    "ok": true,
-   "detail": "pending=0"
+   "detail": "pending=4"
   },
   {
    "name": "_app_out_8765.log < 10MB",
    "ok": true,
-   "detail": "size=1536B"
+   "detail": "size=1206B"
   },
   {
    "name": "_app_err_8765.log < 10MB",
@@ -91,33 +91,33 @@
   {
    "name": "_audit_tmp 大小 < 100MB",
    "ok": true,
-   "detail": "size=30714157B"
+   "detail": "size=30715335B"
   },
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=245s"
+   "detail": "age=18s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=464s"
+   "detail": "age=494s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=236s"
+   "detail": "age=275s"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.11.290-release"
+   "detail": "2.15.1-release"
   }
  ],
  "fails": [],
  "warnings": [],
  "repairs": [],
- "free_gb": 267.2,
- "outputs_size_mb": 1489.3,
- "memory_size_mb": 9897.3
+ "free_gb": 266.7,
+ "outputs_size_mb": 1523.8,
+ "memory_size_mb": 10126.3
 }

@@ -1,0 +1,132 @@
+{
+ "schema": "meta_dgtf.sa.daemon.supervisor.test.v1",
+ "pass": 23,
+ "fail": 0,
+ "cases": [
+  {
+   "name": "verdict:no_heartbeat",
+   "ok": true,
+   "detail": "{'verdict': 'no_heartbeat', 'ok': False, 'actionable': True}"
+  },
+  {
+   "name": "verdict:running",
+   "ok": true,
+   "detail": "{'verdict': 'running', 'ok': True, 'actionable': False, 'pid': 22140, 'age_s': 2.0, 'hb': {'pid': 22140, 'ts': 1000.0, 'ticks': 3}}"
+  },
+  {
+   "name": "verdict:stale_heartbeat",
+   "ok": true,
+   "detail": "{'verdict': 'stale_heartbeat', 'ok': False, 'age_s': 20.0, 'hb': {'pid': 22140, 'ts': 1000.0, 'ticks': 3}, 'actionable': True}"
+  },
+  {
+   "name": "verdict:bad_heartbeat",
+   "ok": true,
+   "detail": "{'verdict': 'bad_heartbeat', 'ok': False, 'error': 'JSONDecodeError', 'actionable': True}"
+  },
+  {
+   "name": "verdict:dead_pid",
+   "ok": true,
+   "detail": "{'verdict': 'dead_pid', 'ok': False, 'actionable': True, 'pid': 99999999, 'hb': {'pid': 99999999, 'ts': 1000.0}}"
+  },
+  {
+   "name": "verdict:stopped",
+   "ok": true,
+   "detail": "{'verdict': 'stopped', 'ok': True, 'actionable': False}"
+  },
+  {
+   "name": "verdict:paused",
+   "ok": true,
+   "detail": "{'verdict': 'paused', 'ok': True, 'actionable': False, 'pid': 22140, 'hb': {'pid': 22140, 'ts': 1000.0}}"
+  },
+  {
+   "name": "spawn:returns_pid",
+   "ok": true,
+   "detail": "424242"
+  },
+  {
+   "name": "spawn:argv_forever",
+   "ok": true,
+   "detail": "['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\python.exe', '-u', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\autonomy_daemon.py', '--root', 'C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Temp\\\\tmp9qmupwi8', '--forever', '--interval', '11.0', '--allow-rollback']"
+  },
+  {
+   "name": "spawn:argv_root",
+   "ok": true,
+   "detail": "['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\python.exe', '-u', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\autonomy_daemon.py', '--root', 'C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Temp\\\\tmp9qmupwi8', '--forever', '--interval', '11.0', '--allow-rollback']"
+  },
+  {
+   "name": "spawn:cwd_is_root",
+   "ok": true,
+   "detail": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmp9qmupwi8"
+  },
+  {
+   "name": "spawn:detached_process_flag",
+   "ok": true,
+   "detail": "0x1000208"
+  },
+  {
+   "name": "spawn:breakaway_flag",
+   "ok": true,
+   "detail": "0x1000208"
+  },
+  {
+   "name": "spawn:pid_persisted",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "detached:alive_after_parent_exit",
+   "ok": true,
+   "detail": "first=0 later=5 flags=0x8000000"
+  },
+  {
+   "name": "mutation:breakaway_removed",
+   "ok": true,
+   "detail": "0x208"
+  },
+  {
+   "name": "tick:first_spawn",
+   "ok": true,
+   "detail": "{'ok': True, 'action': 'spawn', 'verdict': 'no_heartbeat', 'pid': 424242, 'fails': 1, 'backoff_s': 15.0}"
+  },
+  {
+   "name": "tick:spawn_called_once",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "tick:backoff_set",
+   "ok": true,
+   "detail": "{'verdict': 'no_heartbeat', 'fails': 1, 'next_try_at': 1015.0, 'last_pid': 424242, 'last_check': 1000.0, 'last_action': 'spawn', 'ts': 1795051282.9746742}"
+  },
+  {
+   "name": "tick:backoff_blocks_second_spawn",
+   "ok": true,
+   "detail": "{'ok': False, 'action': 'backoff', 'verdict': 'no_heartbeat', 'fails': 1, 'next_try_in_s': 14.0}"
+  },
+  {
+   "name": "tick:verdict_carried",
+   "ok": true,
+   "detail": "{'ok': False, 'action': 'backoff', 'verdict': 'no_heartbeat', 'fails': 1, 'next_try_in_s': 14.0}"
+  },
+  {
+   "name": "chain:spawn_produced_heartbeat",
+   "ok": true,
+   "detail": "{'verdict': 'running', 'ok': True, 'age_s': 0.0, 'hb': {'pid': 22140, 'ts': 1795051283.0189342, 'ticks': 1}}"
+  },
+  {
+   "name": "chain:heartbeat_consumed",
+   "ok": true,
+   "detail": "{'verdict': 'running', 'ok': True, 'actionable': False, 'pid': 22140, 'age_s': 0.0, 'hb': {'pid': 22140, 'ts': 1795051283.0189342, 'ticks': 1}}"
+  }
+ ],
+ "degraded": [
+  "breakaway_denied:PermissionError"
+ ],
+ "teeth": {
+  "verdicts": 7,
+  "spawn_signals": 4,
+  "real_detached_process": true,
+  "mutation": 1,
+  "production_consumption_chain": 2
+ }
+}

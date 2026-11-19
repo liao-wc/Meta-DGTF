@@ -1,0 +1,227 @@
+{
+ "schema": "meta_dgtf.sa.complex_live.evidence.v1",
+ "model": "deepseek-chat",
+ "provider": "deepseek",
+ "requested": 3,
+ "completed": 3,
+ "passed": 3,
+ "records": [
+  {
+   "index": 4,
+   "title": "矩阵工具拆模块并补测试",
+   "model": "deepseek-chat",
+   "call": {
+    "ok": true,
+    "elapsed_s": 4.6,
+    "usage": {
+     "prompt_tokens": 169,
+     "completion_tokens": 691,
+     "total_tokens": 860,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 169
+    },
+    "error": ""
+   },
+   "verdict": "pass",
+   "files_parsed": [
+    "matrix.py",
+    "matrix_ops/add.py",
+    "matrix_ops/mul.py",
+    "tests/test_matrix_live.py"
+   ],
+   "gates": {
+    "compile": {
+     "ok": true,
+     "files": [
+      "matrix.py",
+      "matrix_ops/add.py",
+      "matrix_ops/mul.py"
+     ],
+     "bad": []
+    },
+    "unittest": {
+     "ok": true,
+     "output": ".......\n----------------------------------------------------------------------\nRan 7 tests in 0.001s\n\nOK\n"
+    },
+    "verifier": {
+     "ok": true,
+     "reason": "verified",
+     "checked": [
+      {
+       "path": "matrix_ops/add.py",
+       "bytes": 133
+      },
+      {
+       "path": "matrix_ops/mul.py",
+       "bytes": 191
+      },
+      {
+       "path": "tests/test_matrix_live.py",
+       "bytes": 1279
+      }
+     ],
+     "evidence": [
+      "output:matrix_ops/add.py bytes=133",
+      "output:matrix_ops/mul.py bytes=191",
+      "output:tests/test_matrix_live.py bytes=1279"
+     ]
+    }
+   },
+   "file_bodies": {
+    "matrix_ops/add.py": "# -*- coding: utf-8 -*-\ndef add(a, b):\n    return [[a[i][j] + b[i][j] for j in range(len(a[0]))]\n            for i in range(len(a))]\n",
+    "matrix_ops/mul.py": "# -*- coding: utf-8 -*-\ndef mul(a, b):\n    n = len(a)\n    m = len(b[0])\n    k = len(b)\n    return [[sum(a[i][t] * b[t][j] for t in range(k)) for j in range(m)]\n            for i in range(n)]\n",
+    "matrix.py": "# -*- coding: utf-8 -*-\nfrom matrix_ops.add import add\nfrom matrix_ops.mul import mul\n\n__all__ = [\"add\", \"mul\"]\n",
+    "tests/test_matrix_live.py": "# -*- coding: utf-8 -*-\nimport unittest\n\nfrom matrix import add, mul\n\n\nclass TestMatrixAdd(unittest.TestCase):\n    def test_add_basic(self):\n        a = [[1, 2], [3, 4]]\n        b = [[5, 6], [7, 8]]\n        self.assertEqual(add(a, b), [[6, 8], [10, 12]])\n\n    def test_add_identity(self):\n        a = [[1, 2, 3], [4, 5, 6]]\n        zero = [[0, 0, 0], [0, 0, 0]]\n        self.assertEqual(add(a, zero), a)\n\n    def test_add_negative(self):\n        a = [[1, -2], [-3, 4]]\n        b = [[-1, 2], [3, -4]]\n        self.assertEqual(add(a, b), [[0, 0], [0, 0]])\n\n\nclass TestMatrixMul(unittest.TestCase):\n    def test_mul_basic(self):\n        a = [[1, 2], [3, 4]]\n        b = [[5, 6], [7, 8]]\n        self.assertEqual(mul(a, b), [[19, 22], [43, 50]])\n\n    def test_mul_identity(self):\n        a = [[1, 2, 3], [4, 5, 6]]\n        identity = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]\n        self.assertEqual(mul(a, identity), a)\n\n    def test_mul_rectangular(self):\n        a = [[1, 2, 3], [4, 5, 6]]\n        b = [[7, 8], [9, 10], [11, 12]]\n        self.assertEqual(mul(a, b), [[58, 64], [139, 154]])\n\n    def test_mul_zero(self):\n        a = [[1, 2], [3, 4]]\n        zero = [[0, 0], [0, 0]]\n        self.assertEqual(mul(a, zero), [[0, 0], [0, 0]])\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+   },
+   "provider": "deepseek"
+  },
+  {
+   "index": 5,
+   "title": "CLI 参数解析拆分并补测试",
+   "model": "deepseek-chat",
+   "call": {
+    "ok": true,
+    "elapsed_s": 3.3,
+    "usage": {
+     "prompt_tokens": 157,
+     "completion_tokens": 891,
+     "total_tokens": 1048,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 157
+    },
+    "error": ""
+   },
+   "verdict": "pass",
+   "files_parsed": [
+    "cli.py",
+    "cli_args.py",
+    "cli_run.py",
+    "tests/test_cli_live.py"
+   ],
+   "gates": {
+    "compile": {
+     "ok": true,
+     "files": [
+      "cli.py",
+      "cli_args.py",
+      "cli_run.py"
+     ],
+     "bad": []
+    },
+    "unittest": {
+     "ok": true,
+     "output": ".....usage: cli [-h] [--name NAME] [--count COUNT] [--verbose]\ncli: error: --count must be non-negative\n...\n----------------------------------------------------------------------\nRan 8 tests in 0.009s\n\nOK\n"
+    },
+    "verifier": {
+     "ok": true,
+     "reason": "verified",
+     "checked": [
+      {
+       "path": "cli_args.py",
+       "bytes": 566
+      },
+      {
+       "path": "cli_run.py",
+       "bytes": 484
+      },
+      {
+       "path": "tests/test_cli_live.py",
+       "bytes": 2089
+      }
+     ],
+     "evidence": [
+      "output:cli_args.py bytes=566",
+      "output:cli_run.py bytes=484",
+      "output:tests/test_cli_live.py bytes=2089"
+     ]
+    }
+   },
+   "file_bodies": {
+    "cli_args.py": "# -*- coding: utf-8 -*-\nimport argparse\n\n\ndef build_parser():\n    \"\"\"Build and return the CLI argument parser.\"\"\"\n    parser = argparse.ArgumentParser(prog=\"cli\")\n    parser.add_argument(\n        \"--name\",\n        default=\"world\",\n        help=\"Name to greet (default: world)\",\n    )\n    parser.add_argument(\n        \"--count\",\n        type=int,\n        default=1,\n        help=\"Number of greetings to print (default: 1)\",\n    )\n    parser.add_argument(\n        \"--verbose\",\n        action=\"store_true\",\n        help=\"Enable verbose output\",\n    )\n    return parser\n",
+    "cli_run.py": "# -*- coding: utf-8 -*-\nfrom cli_args import build_parser\n\n\ndef run(argv=None):\n    \"\"\"Parse argv and execute the CLI logic. Returns exit code (int).\"\"\"\n    parser = build_parser()\n    args = parser.parse_args(argv)\n\n    if args.count < 0:\n        parser.error(\"--count must be non-negative\")\n\n    if args.verbose:\n        print(\"[verbose] name={!r} count={}\".format(args.name, args.count))\n\n    for _ in range(args.count):\n        print(\"Hello, {}!\".format(args.name))\n\n    return 0\n",
+    "cli.py": "# -*- coding: utf-8 -*-\n\"\"\"CLI entry point. Re-exports build_parser and run for backward compatibility.\"\"\"\nimport sys\n\nfrom cli_args import build_parser\nfrom cli_run import run\n\n__all__ = [\"build_parser\", \"run\", \"main\"]\n\n\ndef main(argv=None):\n    return run(argv)\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n",
+    "tests/test_cli_live.py": "# -*- coding: utf-8 -*-\nimport io\nimport unittest\nfrom contextlib import redirect_stdout\n\nfrom cli_args import build_parser\nfrom cli_run import run\n\n\nclass TestBuildParser(unittest.TestCase):\n    def test_defaults(self):\n        parser = build_parser()\n        args = parser.parse_args([])\n        self.assertEqual(args.name, \"world\")\n        self.assertEqual(args.count, 1)\n        self.assertFalse(args.verbose)\n\n    def test_custom_values(self):\n        parser = build_parser()\n        args = parser.parse_args([\"--name\", \"Alice\", \"--count\", \"3\", \"--verbose\"])\n        self.assertEqual(args.name, \"Alice\")\n        self.assertEqual(args.count, 3)\n        self.assertTrue(args.verbose)\n\n    def test_count_type(self):\n        parser = build_parser()\n        args = parser.parse_args([\"--count\", \"5\"])\n        self.assertIsInstance(args.count, int)\n        self.assertEqual(args.count, 5)\n\n\nclass TestRun(unittest.TestCase):\n    def _capture(self, argv):\n        buf = io.StringIO()\n        with redirect_stdout(buf):\n            code = run(argv)\n        return code, buf.getvalue()\n\n    def test_run_default(self):\n        code, out = self._capture([])\n        self.assertEqual(code, 0)\n        self.assertEqual(out, \"Hello, world!\\n\")\n\n    def test_run_custom(self):\n        code, out = self._capture([\"--name\", \"Bob\", \"--count\", \"2\"])\n        self.assertEqual(code, 0)\n        self.assertEqual(out, \"Hello, Bob!\\nHello, Bob!\\n\")\n\n    def test_run_verbose(self):\n        code, out = self._capture([\"--name\", \"Eve\", \"--verbose\"])\n        self.assertEqual(code, 0)\n        self.assertIn(\"[verbose]\", out)\n        self.assertIn(\"Hello, Eve!\", out)\n\n    def test_run_zero_count(self):\n        code, out = self._capture([\"--count\", \"0\"])\n        self.assertEqual(code, 0)\n        self.assertEqual(out, \"\")\n\n    def test_run_negative_count_errors(self):\n        with self.assertRaises(SystemExit) as ctx:\n            with redirect_stdout(io.StringIO()):\n                run([\"--count\", \"-1\"])\n        self.assertNotEqual(ctx.exception.code, 0)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+   },
+   "provider": "deepseek"
+  },
+  {
+   "index": 6,
+   "title": "JSON 校验器拆分并补测试",
+   "model": "deepseek-chat",
+   "call": {
+    "ok": true,
+    "elapsed_s": 3.3,
+    "usage": {
+     "prompt_tokens": 152,
+     "completion_tokens": 644,
+     "total_tokens": 796,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 152
+    },
+    "error": ""
+   },
+   "verdict": "pass",
+   "files_parsed": [
+    "jv.py",
+    "jv_check.py",
+    "jv_schema.py",
+    "tests/test_jv_live.py"
+   ],
+   "gates": {
+    "compile": {
+     "ok": true,
+     "files": [
+      "jv.py",
+      "jv_schema.py",
+      "jv_check.py"
+     ],
+     "bad": []
+    },
+    "unittest": {
+     "ok": true,
+     "output": "............\n----------------------------------------------------------------------\nRan 12 tests in 0.002s\n\nOK\n"
+    },
+    "verifier": {
+     "ok": true,
+     "reason": "verified",
+     "checked": [
+      {
+       "path": "jv_schema.py",
+       "bytes": 287
+      },
+      {
+       "path": "jv_check.py",
+       "bytes": 294
+      },
+      {
+       "path": "tests/test_jv_live.py",
+       "bytes": 1469
+      }
+     ],
+     "evidence": [
+      "output:jv_schema.py bytes=287",
+      "output:jv_check.py bytes=294",
+      "output:tests/test_jv_live.py bytes=1469"
+     ]
+    }
+   },
+   "file_bodies": {
+    "jv_schema.py": "# -*- coding: utf-8 -*-\n\"\"\"Schema definition for jv validation.\"\"\"\n\n\ndef schema():\n    \"\"\"Return the schema describing a valid jv object.\n\n    A valid jv object is a dictionary (mapping). The schema is represented\n    as a dict with a ``type`` key.\n    \"\"\"\n    return {\"type\": \"object\"}\n",
+    "jv_check.py": "# -*- coding: utf-8 -*-\n\"\"\"Validation logic for jv objects.\"\"\"\n\nfrom jv_schema import schema\n\n\ndef check(obj):\n    \"\"\"Return True if ``obj`` conforms to the jv schema, else False.\"\"\"\n    spec = schema()\n    if spec.get(\"type\") == \"object\":\n        return isinstance(obj, dict)\n    return False\n",
+    "jv.py": "# -*- coding: utf-8 -*-\n\"\"\"Public entry point for jv validation.\n\nRe-exports ``schema`` and ``check`` for backwards compatibility.\n\"\"\"\n\nfrom jv_schema import schema\nfrom jv_check import check\n\n__all__ = [\"schema\", \"check\", \"validate\"]\n\n\ndef validate(obj):\n    \"\"\"Backwards-compatible alias for :func:`jv_check.check`.\"\"\"\n    return check(obj)\n",
+    "tests/test_jv_live.py": "# -*- coding: utf-8 -*-\n\"\"\"Live tests for jv schema and check functions.\"\"\"\n\nimport os\nimport sys\nimport unittest\n\nsys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))\n\nfrom jv_schema import schema\nfrom jv_check import check\nimport jv\n\n\nclass TestSchema(unittest.TestCase):\n    def test_schema_returns_dict(self):\n        self.assertIsInstance(schema(), dict)\n\n    def test_schema_type_is_object(self):\n        self.assertEqual(schema().get(\"type\"), \"object\")\n\n    def test_schema_is_stable(self):\n        self.assertEqual(schema(), schema())\n\n\nclass TestCheck(unittest.TestCase):\n    def test_check_accepts_dict(self):\n        self.assertTrue(check({}))\n\n    def test_check_accepts_populated_dict(self):\n        self.assertTrue(check({\"a\": 1, \"b\": [1, 2, 3]}))\n\n    def test_check_rejects_list(self):\n        self.assertFalse(check([]))\n\n    def test_check_rejects_string(self):\n        self.assertFalse(check(\"hello\"))\n\n    def test_check_rejects_none(self):\n        self.assertFalse(check(None))\n\n    def test_check_rejects_int(self):\n        self.assertFalse(check(42))\n\n\nclass TestReExport(unittest.TestCase):\n    def test_jv_exposes_schema(self):\n        self.assertIs(jv.schema, schema)\n\n    def test_jv_exposes_check(self):\n        self.assertIs(jv.check, check)\n\n    def test_jv_validate_alias(self):\n        self.assertTrue(jv.validate({}))\n        self.assertFalse(jv.validate([]))\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+   },
+   "provider": "deepseek"
+  }
+ ],
+ "boundary": "N<=3 小样本；验的是 LLM 真产出可编译/可测试/可核验的多文件代码，不构成 SA 能重构任意代码的普适证明；provider 与模型见 records"
+}

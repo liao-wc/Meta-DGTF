@@ -25,7 +25,42 @@ def _search_fetch_landed():
     except Exception:
         return False
 
+def _cadf_landed():
+    """CADF 上下文裁剪已有 pilot + 受控 A/B 证据：opt-in 即算落地。
+
+    ★ 20261118：此前只看关键词就判 actionable，导致同一篇论文每轮都进
+      "待设计评审"，已完成的 30 题 A/B / 盲评 / 独立评审不被承认。
+    """
+    try:
+        pilot = root / "dgtf_app" / "context_pruning.py"
+        ab = root / "docs" / "context_ab_latest.json"
+        if not (pilot.is_file() and ab.is_file()):
+            return ""
+        d = json.loads(ab.read_text(encoding="utf-8", errors="replace"))
+        red = float(d.get("token_reduction_pct") or 0)
+        concl = str(d.get("conclusion") or "")
+        if not (red > 0 and "equivalent" in concl):
+            return ""
+        extra = []
+        for rel, label in (("docs/context_ab_blind_latest.json", "盲评"),
+                           ("docs/context_ab_independent_judge.json", "独立评审")):
+            p = root / rel
+            try:
+                dd = json.loads(p.read_text(encoding="utf-8", errors="replace"))
+                if "not_worse" in str(dd.get("conclusion") or "") or not str(
+                        dd.get("conclusion") or ""):
+                    extra.append(label + " not worse")
+            except Exception:
+                continue
+        return ("已落地：dgtf_app/context_pruning.py（opt-in，默认关闭）+ 30 题 A/B"
+                "（token -%.1f%%，等效正确 %s/%s）%s；不再重复提案"
+                % (red, d.get("pruned_ok"), d.get("cases_n"),
+                   ("；" + "；".join(extra)) if extra else ""))
+    except Exception:
+        return ""
+
 _SF_LANDED = _search_fetch_landed()
+_CADF_LANDED = _cadf_landed()
 rows=[]
 for ln in p.read_text(encoding="utf-8",errors="replace").splitlines():
     if not ln.strip(): continue
@@ -43,7 +78,10 @@ for ln in p.read_text(encoding="utf-8",errors="replace").splitlines():
             action="对比官方 Search/Fetch 与现有检索链路的成本、时延和证据格式，先离线兼容性验证"
             triage="actionable"
     elif "cadf" in t or "context-aware data fabric" in t or "context pruning" in t:
-        applies="medium"; action="在上下文压缩处做 A/B，观察 token 降幅与答案质量"; triage="actionable"
+        if _CADF_LANDED:
+            applies="high"; applied=True; action=_CADF_LANDED; triage="already_applied"
+        else:
+            applies="medium"; action="在上下文压缩处做 A/B，观察 token 降幅与答案质量"; triage="actionable"
     elif "pearl" in t or "learned orchestration" in t:
         applies="medium"; action="离线评估学习式 RAG 编排，不直接替换线上调度"; triage="evaluate"
     elif any(k in t for k in ("guardrails as scapegoats","rail guard","vepa","bounded autonomy","governed, self-evolving")):

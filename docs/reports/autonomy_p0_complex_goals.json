@@ -1,0 +1,523 @@
+{
+ "schema": "meta_dgtf.autonomy.p0_acceptance.v1",
+ "mode": "complex",
+ "requested": 5,
+ "done": 5,
+ "failed": 0,
+ "evidence_files": 15,
+ "memory": {
+  "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpyr8e3you\\dgtf_memory\\autonomy\\memory.jsonl",
+  "total": 5,
+  "done": 5,
+  "failed": 0
+ },
+ "goals": [
+  {
+   "id": "g-1d3a9e1e5b0d",
+   "title": "多文件重构验收 01",
+   "objective": "创建并校验 3 个交付文件：file=docs/reports/complex_01_1.json file=docs/reports/complex_01_2.json file=docs/reports/complex_01_3.json。每文件须非空且内容自洽。",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance-complex",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T17:24:55",
+   "updated_at": "2026-11-18T17:24:56",
+   "started_at": "2026-11-18T17:24:55",
+   "finished_at": "2026-11-18T17:24:56",
+   "evidence": [
+    "output:docs/reports/complex_01_1.json bytes=100",
+    "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 1,\n \"value\": \"ok-1\"\n}",
+    "output:docs/reports/complex_01_2.json bytes=100",
+    "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 2,\n \"value\": \"ok-2\"\n}",
+    "output:docs/reports/complex_01_3.json bytes=100",
+    "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 3,\n \"value\": \"ok-3\"\n}",
+    "answer:wrote 3 files"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "engine": "complex_runner",
+    "files_declared": 3,
+    "files_written": [
+     {
+      "path": "docs/reports/complex_01_1.json",
+      "bytes": 105
+     },
+     {
+      "path": "docs/reports/complex_01_2.json",
+      "bytes": 105
+     },
+     {
+      "path": "docs/reports/complex_01_3.json",
+      "bytes": 105
+     }
+    ],
+    "answer": "wrote 3 files",
+    "elapsed_s": 0.019
+   }
+  },
+  {
+   "id": "g-20c8f4014479",
+   "title": "多文件重构验收 02",
+   "objective": "创建并校验 3 个交付文件：file=docs/reports/complex_02_1.json file=docs/reports/complex_02_2.json file=docs/reports/complex_02_3.json。每文件须非空且内容自洽。",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance-complex",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T17:24:55",
+   "updated_at": "2026-11-18T17:24:56",
+   "started_at": "2026-11-18T17:24:56",
+   "finished_at": "2026-11-18T17:24:56",
+   "evidence": [
+    "output:docs/reports/complex_02_1.json bytes=100",
+    "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 1,\n \"value\": \"ok-1\"\n}",
+    "output:docs/reports/complex_02_2.json bytes=100",
+    "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 2,\n \"value\": \"ok-2\"\n}",
+    "output:docs/reports/complex_02_3.json bytes=100",
+    "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 3,\n \"value\": \"ok-3\"\n}",
+    "answer:wrote 3 files"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "engine": "complex_runner",
+    "files_declared": 3,
+    "files_written": [
+     {
+      "path": "docs/reports/complex_02_1.json",
+      "bytes": 105
+     },
+     {
+      "path": "docs/reports/complex_02_2.json",
+      "bytes": 105
+     },
+     {
+      "path": "docs/reports/complex_02_3.json",
+      "bytes": 105
+     }
+    ],
+    "answer": "wrote 3 files",
+    "elapsed_s": 0.008
+   }
+  },
+  {
+   "id": "g-98255cab5a99",
+   "title": "多文件重构验收 03",
+   "objective": "创建并校验 3 个交付文件：file=docs/reports/complex_03_1.json file=docs/reports/complex_03_2.json file=docs/reports/complex_03_3.json。每文件须非空且内容自洽。",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance-complex",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T17:24:55",
+   "updated_at": "2026-11-18T17:24:56",
+   "started_at": "2026-11-18T17:24:56",
+   "finished_at": "2026-11-18T17:24:56",
+   "evidence": [
+    "output:docs/reports/complex_03_1.json bytes=100",
+    "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 1,\n \"value\": \"ok-1\"\n}",
+    "output:docs/reports/complex_03_2.json bytes=100",
+    "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 2,\n \"value\": \"ok-2\"\n}",
+    "output:docs/reports/complex_03_3.json bytes=100",
+    "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 3,\n \"value\": \"ok-3\"\n}",
+    "answer:wrote 3 files"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "engine": "complex_runner",
+    "files_declared": 3,
+    "files_written": [
+     {
+      "path": "docs/reports/complex_03_1.json",
+      "bytes": 105
+     },
+     {
+      "path": "docs/reports/complex_03_2.json",
+      "bytes": 105
+     },
+     {
+      "path": "docs/reports/complex_03_3.json",
+      "bytes": 105
+     }
+    ],
+    "answer": "wrote 3 files",
+    "elapsed_s": 0.008
+   }
+  },
+  {
+   "id": "g-2e76b538b3f3",
+   "title": "多文件重构验收 04",
+   "objective": "创建并校验 3 个交付文件：file=docs/reports/complex_04_1.json file=docs/reports/complex_04_2.json file=docs/reports/complex_04_3.json。每文件须非空且内容自洽。",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance-complex",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T17:24:55",
+   "updated_at": "2026-11-18T17:24:57",
+   "started_at": "2026-11-18T17:24:57",
+   "finished_at": "2026-11-18T17:24:57",
+   "evidence": [
+    "output:docs/reports/complex_04_1.json bytes=100",
+    "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 1,\n \"value\": \"ok-1\"\n}",
+    "output:docs/reports/complex_04_2.json bytes=100",
+    "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 2,\n \"value\": \"ok-2\"\n}",
+    "output:docs/reports/complex_04_3.json bytes=100",
+    "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 3,\n \"value\": \"ok-3\"\n}",
+    "answer:wrote 3 files"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "engine": "complex_runner",
+    "files_declared": 3,
+    "files_written": [
+     {
+      "path": "docs/reports/complex_04_1.json",
+      "bytes": 105
+     },
+     {
+      "path": "docs/reports/complex_04_2.json",
+      "bytes": 105
+     },
+     {
+      "path": "docs/reports/complex_04_3.json",
+      "bytes": 105
+     }
+    ],
+    "answer": "wrote 3 files",
+    "elapsed_s": 0.006
+   }
+  },
+  {
+   "id": "g-2e9cabc0cb8f",
+   "title": "多文件重构验收 05",
+   "objective": "创建并校验 3 个交付文件：file=docs/reports/complex_05_1.json file=docs/reports/complex_05_2.json file=docs/reports/complex_05_3.json。每文件须非空且内容自洽。",
+   "priority": 1,
+   "status": "done",
+   "source": "acceptance-complex",
+   "parent": "",
+   "success_criteria": [],
+   "attempts": 1,
+   "max_attempts": 3,
+   "created_at": "2026-11-18T17:24:55",
+   "updated_at": "2026-11-18T17:24:57",
+   "started_at": "2026-11-18T17:24:57",
+   "finished_at": "2026-11-18T17:24:57",
+   "evidence": [
+    "output:docs/reports/complex_05_1.json bytes=100",
+    "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 1,\n \"value\": \"ok-1\"\n}",
+    "output:docs/reports/complex_05_2.json bytes=100",
+    "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 2,\n \"value\": \"ok-2\"\n}",
+    "output:docs/reports/complex_05_3.json bytes=100",
+    "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 3,\n \"value\": \"ok-3\"\n}",
+    "answer:wrote 3 files"
+   ],
+   "last_error": "",
+   "result": {
+    "ok": true,
+    "engine": "complex_runner",
+    "files_declared": 3,
+    "files_written": [
+     {
+      "path": "docs/reports/complex_05_1.json",
+      "bytes": 105
+     },
+     {
+      "path": "docs/reports/complex_05_2.json",
+      "bytes": 105
+     },
+     {
+      "path": "docs/reports/complex_05_3.json",
+      "bytes": 105
+     }
+    ],
+    "answer": "wrote 3 files",
+    "elapsed_s": 0.009
+   }
+  }
+ ],
+ "reports": [
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-1d3a9e1e5b0d",
+    "title": "多文件重构验收 01",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "output:docs/reports/complex_01_1.json bytes=100",
+     "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 1,\n \"value\": \"ok-1\"\n}",
+     "output:docs/reports/complex_01_2.json bytes=100",
+     "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 2,\n \"value\": \"ok-2\"\n}",
+     "output:docs/reports/complex_01_3.json bytes=100",
+     "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 3,\n \"value\": \"ok-3\"\n}",
+     "answer:wrote 3 files"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-172455-177874",
+     "label": "goal:多文件重构验收 01",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpyr8e3you\\dgtf_memory\\autonomy\\checkpoints\\20261118-172455-177874.patch",
+     "ts": "2026-11-18T17:24:56"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 4,
+    "active": 0,
+    "done": 1,
+    "blocked": 0,
+    "failed": 0,
+    "total": 5,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpyr8e3you\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T17:24:56"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  },
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-20c8f4014479",
+    "title": "多文件重构验收 02",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "output:docs/reports/complex_02_1.json bytes=100",
+     "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 1,\n \"value\": \"ok-1\"\n}",
+     "output:docs/reports/complex_02_2.json bytes=100",
+     "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 2,\n \"value\": \"ok-2\"\n}",
+     "output:docs/reports/complex_02_3.json bytes=100",
+     "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 3,\n \"value\": \"ok-3\"\n}",
+     "answer:wrote 3 files"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-172456-82eca0",
+     "label": "goal:多文件重构验收 02",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpyr8e3you\\dgtf_memory\\autonomy\\checkpoints\\20261118-172456-82eca0.patch",
+     "ts": "2026-11-18T17:24:56"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 3,
+    "active": 0,
+    "done": 2,
+    "blocked": 0,
+    "failed": 0,
+    "total": 5,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpyr8e3you\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T17:24:56"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  },
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-98255cab5a99",
+    "title": "多文件重构验收 03",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "output:docs/reports/complex_03_1.json bytes=100",
+     "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 1,\n \"value\": \"ok-1\"\n}",
+     "output:docs/reports/complex_03_2.json bytes=100",
+     "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 2,\n \"value\": \"ok-2\"\n}",
+     "output:docs/reports/complex_03_3.json bytes=100",
+     "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 3,\n \"value\": \"ok-3\"\n}",
+     "answer:wrote 3 files"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-172456-90dd2d",
+     "label": "goal:多文件重构验收 03",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpyr8e3you\\dgtf_memory\\autonomy\\checkpoints\\20261118-172456-90dd2d.patch",
+     "ts": "2026-11-18T17:24:56"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 2,
+    "active": 0,
+    "done": 3,
+    "blocked": 0,
+    "failed": 0,
+    "total": 5,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpyr8e3you\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T17:24:56"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  },
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-2e76b538b3f3",
+    "title": "多文件重构验收 04",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "output:docs/reports/complex_04_1.json bytes=100",
+     "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 1,\n \"value\": \"ok-1\"\n}",
+     "output:docs/reports/complex_04_2.json bytes=100",
+     "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 2,\n \"value\": \"ok-2\"\n}",
+     "output:docs/reports/complex_04_3.json bytes=100",
+     "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 3,\n \"value\": \"ok-3\"\n}",
+     "answer:wrote 3 files"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-172457-fbedbe",
+     "label": "goal:多文件重构验收 04",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpyr8e3you\\dgtf_memory\\autonomy\\checkpoints\\20261118-172457-fbedbe.patch",
+     "ts": "2026-11-18T17:24:57"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 1,
+    "active": 0,
+    "done": 4,
+    "blocked": 0,
+    "failed": 0,
+    "total": 5,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpyr8e3you\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T17:24:57"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  },
+  {
+   "state": "tick",
+   "goal": {
+    "id": "g-2e9cabc0cb8f",
+    "title": "多文件重构验收 05",
+    "status": "done"
+   },
+   "action": "sa",
+   "verified": {
+    "ok": true,
+    "reason": "verified",
+    "evidence": [
+     "output:docs/reports/complex_05_1.json bytes=100",
+     "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 1,\n \"value\": \"ok-1\"\n}",
+     "output:docs/reports/complex_05_2.json bytes=100",
+     "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 2,\n \"value\": \"ok-2\"\n}",
+     "output:docs/reports/complex_05_3.json bytes=100",
+     "output_excerpt:{\n \"schema\": \"meta_dgtf.complex_acceptance.file.v1\",\n \"goal_id\": \"\",\n \"index\": 3,\n \"value\": \"ok-3\"\n}",
+     "answer:wrote 3 files"
+    ],
+    "tests": {},
+    "checkpoint": {
+     "id": "20261118-172457-f51794",
+     "label": "goal:多文件重构验收 05",
+     "head": "",
+     "dirty_before": "",
+     "patch": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpyr8e3you\\dgtf_memory\\autonomy\\checkpoints\\20261118-172457-f51794.patch",
+     "ts": "2026-11-18T17:24:57"
+    }
+   },
+   "budget": {
+    "ok": true,
+    "errors": [],
+    "limits": {
+     "wall_s": 900.0,
+     "tokens": 80000,
+     "tool_steps": 12
+    }
+   },
+   "result_ok": true,
+   "stats": {
+    "pending": 0,
+    "active": 0,
+    "done": 5,
+    "blocked": 0,
+    "failed": 0,
+    "total": 5,
+    "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpyr8e3you\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-18T17:24:57"
+   },
+   "sensors_summary": {
+    "anomalies": 0
+   }
+  }
+ ]
+}

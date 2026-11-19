@@ -3,6 +3,14 @@
 from __future__ import annotations
 import argparse, json, os, subprocess, sys, time
 from pathlib import Path
+
+# 回执 notes 常带人民币/中文；控制台默认 cp936 时 print 会 UnicodeEncodeError，
+# 把已经写好的回执变成“退出码 1”，守卫会误判本轮失败。统一按 UTF-8 输出。
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "dgtf_memory" / "guard_receipt.json"
 

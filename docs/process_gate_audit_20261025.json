@@ -1,6 +1,6 @@
 {
- "n_packs_with_trace": 200,
- "n_fixture_packs": 48,
+ "n_packs_with_trace": 202,
+ "n_fixture_packs": 49,
  "n_fact": 115,
  "n_four_layer": 103,
  "four_layer_standard_true": 82,
@@ -3930,6 +3930,47 @@
     "0",
     "both",
     "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261118_100433_28732_34f21fcd_2026年流感季重点人群应如何防护现在.packed.json",
+   "qtype": "decision",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261118_183054_SuperAgent启动自检检查.packed.json",
+   "qtype": "boundary",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": true,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both"
    ],
    "audit_bad": 0,
    "audit_repaired": 0

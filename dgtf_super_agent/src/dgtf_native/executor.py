@@ -71,6 +71,21 @@ def _llm_from_ctx(ctx: dict):
                 return None
         except Exception:
             return None
+    # ★ 余额兜底：native 层过去绕过 backend 注册表直接建付费客户端，
+    #   DeepSeek 欠费时整条 SA 链 402 全挂。这里复用 remote_balance 判定：
+    #   只有"明确欠费"才切到 WorkBuddy CLI（用户自己的额度）；探测失败/未知
+    #   仍走原付费客户端（真撞 402 由上层处理），避免误杀。
+    if not c.get("skip_balance_probe"):
+        try:
+            from dgtf_app import llm_credentials as _lc
+            _key = _os.getenv(key_env) or str(_lc.api_key() or "")
+            from ..remote_balance import check_balance as _cb
+            if _cb(_key, _base).get("usable") is False:
+                from ..llm import WorkBuddyLLM
+                return WorkBuddyLLM(model=_os.getenv(
+                    "DGTF_WORKBUDDY_MODEL", "hy4flash"))
+        except Exception:
+            pass
     from ..llm import OpenAICompatibleClient
     return OpenAICompatibleClient(
         base_url=_base or "https://api.deepseek.com/v1",

@@ -1873,9 +1873,13 @@ def main() -> int:
           and "body.stage-run .runlog{flex:1 1 auto" in css
           and 'class="stage-empty"' in html,
           "")
-    check("输入框为对话式（DSH/附件/演练模式 + 圆形发送键；首屏不再放深度思考/智能搜索）",
+    check("输入框为对话式（DSH/附件 + 圆形发送键；首屏不再放深度思考/智能搜索）",
           'id="pill-thinking"' not in html and 'id="pill-web"' not in html
           and 'id="run-btn"' in html and "composer-actions" not in html)
+    check("演练模式已从 App 移除（输入框那排与页面里都不再有 mock 开关）",
+          'id="mock"' not in html and 'id="mock-row"' not in html
+          and '演练模式' not in html,
+          "")
     check("首屏三个入口都在（抽屉 / 搜索对话产物 / 开启新对话），描述走**悬停气泡**",
           all(k in html for k in ('id="drawer-btn"', 'id="search-btn"', 'id="newchat-btn"'))
           and 'data-tip=' in html and 'class="btn-desc"' not in html,
@@ -2403,9 +2407,69 @@ def main() -> int:
           and "color:var(--t1)" in _rule(css, ".sheet"),
           "")
     _cmp = html.split('class="composer-row"', 1)
-    check("演练模式已挪到输入框那一排（胶囊，与 DSH/附件同排）",
-          len(_cmp) == 2 and 'id="mock-row"' in _cmp[1].split("</div>", 1)[0]
-          and 'class="pill mock-pill"' in html,
+    check("输入框那排只剩 Super Agent / 附件 / 发送（演练模式已移除）",
+          len(_cmp) == 2 and 'id="mock-row"' not in html and 'id="mock"' not in html
+          and 'id="pill-dgtf-agent"' in _cmp[1].split("</div>", 1)[0]
+          and 'id="attach-btn"' in _cmp[1].split("</div>", 1)[0],
+          "")
+    check("SA 运行页已撤（配置页独占入口），运行/观测区收进隐藏容器",
+          'id="view-agent-run"' not in html and 'id="sa-run-box"' not in html
+          and 'id="dgtf-agent-run-btn"' not in html
+          and 'id="dsh-config-box"' not in html and 'id="dsh-config-btn"' not in html
+          and "function layoutSaConfigPage" in js
+          and "sa-ops-hidden" in js,
+          "")
+    _cfg_ids = ""
+    if "SA_CONFIG_SECTION_IDS = [" in js:
+        _cfg_ids = js.split("SA_CONFIG_SECTION_IDS = [", 1)[1].split("]", 1)[0]
+    check("配置页白名单含 DSH 配置/接管/本地执行，且不含运行观测区",
+          all(k in _cfg_ids for k in ("sa-backend-model-sec", "sa-exec-sec",
+              "sa-local-config-sec", "sa-instructions-sec",
+              "sa-dsh-config-sec", "sa-memory-policy-sec"))
+          and not any(k in _cfg_ids for k in ("sa-mission-sec", "sa-console-sec",
+              "sa-sessions-sec", "sa-goal-sec", "sa-learning-sec", "sa-dgtf-sec")),
+          _cfg_ids.strip()[:80])
+    check("DSH 接管开关并进配置页（切换即保存的接线仍在）",
+          'id="dgtf-agent-dsh-takeover-toggle"' in html
+          and "dgtf-agent-dsh-takeover-toggle" in js
+          and "insertAdjacentElement('afterend', label)" in js,
+          "")
+    check("「本地自主 / 四者闭环」按钮已移除（后端接口保留）",
+          'id="agent-local-autonomy"' not in html and 'id="agent-closed-loop"' not in html
+          and "agent-local-autonomy" not in js and "agent-closed-loop" not in js,
+          "")
+    check("效率：隐藏区块不再空转轮询（统一总控/本地任务/自主任务/侧栏灯按可见性门控）",
+          "super-agent-unified-feed" in js and "sa-mission-sec" in js
+          and "drawer-open" in js and "offsetParent" in js
+          and "loadLocalJobs" in js,
+          "")
+    check("星空背景常驻（打开抽屉/面板、进入对话都不回退白底），抽屉与对话文字转亮",
+          "body::before" in css and "skyDrift" in css
+          and "body::before{opacity:1;}" in css
+          and "常驻星空：抽屉 / 对话页" in css,
+          "")
+    check("主题切换按钮/菜单已移除，页面固定原生主题",
+          'id="theme-menu"' not in html and 'id="theme-toggle-drawer"' not in html
+          and "theme-boot.js" not in html and "function applyTheme" not in js
+          and 'data-theme="native"' in html,
+          "")
+    check("旧 light/dark 主题 CSS 已彻底删除（只保留固定原生主题）",
+          'data-theme="light"' not in css and 'data-theme="dark"' not in css,
+          "")
+    check("所有面板 85% 透明（alpha=.15，星空大量透出）",
+          "body.panel-open #sheet{background:rgba(3,6,16,.15)" in css
+          and '#050812' not in css,
+          "")
+    check("SA 反馈内嵌 + 选择反馈独立填写页 + 分类标签",
+          'data-agent-tab="10"' in html
+          and 'id="view-agent-feedback-form"' in html
+          and "openSheet('view-agent-feedback-form')" in js
+          and "agentRenderSafbForm" in js
+          and "agentLoadSafbRunDetail" in js
+          and "/api/sa/feedback/run" in js
+          and "safb-run-detail" in js
+          and "SAFB_CATS" in js and "data-safb-cat" in js
+          and html.count('id="agent-safb-list"') == 1,
           "")
     check("③ 面板**一层到底 85% 透明**（卡片不再自己铺色）+ 语义色换暗面亮档",
           "background:rgba(8,9,10,.85)" in _rule(css, ".sheet").replace(" ", "")

@@ -11,6 +11,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TOKEN = (ROOT / "dgtf_memory" / ".access_token").read_text(encoding="utf-8").strip()
 
+# 读数台文本里会出现 "¥" 等非 GBK 字符；控制台/管道默认 cp936 时 print 会
+# UnicodeEncodeError，把一次本来通过的回归判成失败。统一转 UTF-8。
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 
 def _skip(msg):
     print(json.dumps({"ok": True, "skipped": True, "reason": msg}, ensure_ascii=False))

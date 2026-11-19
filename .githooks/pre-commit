@@ -13,6 +13,18 @@ else
   exit 1
 fi
 
+# ★ 20261118：前端 JS 语法前置门禁（node --check）。
+#   背景：app.js 一个未闭合字符串（rows.join 后真实换行）让整页脚本不执行，
+#   侧边栏/读数台全空白；这类错误 py_compile 抓不到，必须在提交前拦住。
+JS_CHANGED=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.(js|mjs)$' || true)
+if [ -n "$JS_CHANGED" ]; then
+  if ! "$PY" scripts/js_syntax_check.py --staged >/tmp/dgtf_js_syntax_gate.log 2>&1; then
+    echo "[release-gate] BLOCK: JS 语法检查失败（node --check）" >&2
+    tail -n 40 /tmp/dgtf_js_syntax_gate.log >&2
+    exit 1
+  fi
+fi
+
 APP_CHANGED=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^(dgtf_app/(server\.py|engine_runner\.py|daosheng_mode\.py|v2_online\.py|static/))' || true)
 GATE_CHANGED=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^(dgtf_app/|dgtf_engine/)' || true)
 if [ -n "$APP_CHANGED" ]; then

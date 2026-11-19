@@ -111,6 +111,24 @@ def _decode(b) -> str:
     return data.decode("utf-8", errors="replace")
 
 
+def _quota_exhausted_text(text: str) -> bool:
+    """识别 WorkBuddy/CodeBuddy 的 429 额度不足回包（CLI 可能 rc=0 但把错误当正文）。
+
+    只有明确额度/限流标志才算；避免把普通回答里出现的 429 误判成失败。
+    """
+    s = str(text or "")
+    if not s:
+        return False
+    if ("额度已用尽" in s or "购买加量包" in s
+            or "codebuddy.cn/profile/usage" in s):
+        return True
+    low = s.lower()
+    if "429" in s and ("额度" in s or "quota" in low or "rate limit" in low
+                       or "too many requests" in low):
+        return True
+    return False
+
+
 def _extract_cli_answer(text: str) -> str:
     """codebuddy --output-format json 的结构可能因版本不同，宽进宽出。"""
     s = str(text or "").strip()
@@ -687,7 +705,10 @@ class WorkBuddyChatBackend(BackendPort):
             return False, "WorkBuddy CLI 未登录：请先执行 codebuddy /login"
         if p.returncode != 0:
             return False, "codebuddy rc=%d：%s" % (p.returncode, text[:160])
-        return True, _extract_cli_answer(text)
+        ans = _extract_cli_answer(text)
+        if _quota_exhausted_text(text) or _quota_exhausted_text(ans):
+            return False, "WorkBuddy 额度已用尽（429），请充值或切换后端"
+        return True, ans
 
     def run(self, task, ctx=None, emit=None):
         c = dict(ctx or {})

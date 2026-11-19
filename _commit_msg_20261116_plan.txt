@@ -1,9 +1,0 @@
-fix(sa): CLI 调用修复 + 规划后端默认关闭（2.11.275）
-
-- codebuddy 是无扩展名 Node 脚本，subprocess 直跑报 WinError 193；
-  新增 codebuddy_cmd() 解析 node 解释器，修后拿到真实登录状态。
-- 新增 planned_actions：网页版规划 JSON 动作 → 白名单校验 → 确定性执行；
-  实测长会话 DOM 快照截断回复导致 40s 必败，故默认关闭，需 allow_planning=true。
-- 任务词表补"写个文件/新建"等；App 主链 actions 正例真写出文件。
-- 判据：SA 204/204、规划 7/7、fast_gate 32/0、版本账全绿。
-- 仍阻塞：WorkBuddy CLI 登录为 TUI 内 /login 命令，需用户交互执行。

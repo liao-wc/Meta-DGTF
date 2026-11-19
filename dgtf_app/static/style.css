@@ -3763,3 +3763,61 @@ html[data-theme] body .sa-process-details{
 #view-agent-feedback .agent-sec{margin-top:0}
 #view-agent-feedback .agent-sec-h{gap:6px}
 #view-agent-feedback #agent-safb-editor{margin-top:10px}
+/* SA 反馈填写页：问题 / 过程 / 结果 / 文件与链接 */
+.safb-run-detail{
+  margin:10px 0 6px;
+  padding:10px 12px;
+  border:1px solid rgba(150,180,255,.16);
+  border-radius:10px;
+  background:rgba(3,8,18,.35);
+}
+.safb-detail-sec + .safb-detail-sec{margin-top:10px;}
+.safb-detail-h{
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.08em;
+  color:#9FB3D1;
+  margin-bottom:4px;
+}
+.safb-detail-body{font-size:13px;line-height:1.65;color:#EAF0FF;white-space:pre-wrap;overflow-wrap:anywhere;}
+.safb-steps{
+  margin:4px 0 0 18px;
+  padding:0;
+  max-height:190px;
+  overflow:auto;
+  font-size:12px;
+  line-height:1.65;
+  color:#DCE5F7;
+}
+.safb-steps li{margin:1px 0;}
+.safb-steps li.bad{color:#FFB3B3;}
+.safb-result{
+  margin:4px 0 0;
+  padding:8px 10px;
+  max-height:220px;
+  overflow:auto;
+  background:rgba(0,0,0,.38);
+  border:1px solid rgba(150,180,255,.12);
+  border-radius:8px;
+  color:#EAF0FF;
+  font-size:12.5px;
+  line-height:1.65;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.safb-path{
+  font-family:var(--f-mono);
+  font-size:10.5px;
+  color:#9FB3D1;
+  word-break:break-all;
+  margin:2px 0 6px;
+}
+.safb-path .ghost,.safb-file .ghost{font-size:10px;padding:1px 6px;margin-left:4px;}
+.safb-files{display:flex;flex-wrap:wrap;gap:6px;}
+.safb-file{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;border:1px solid rgba(150,180,255,.18);border-radius:999px;
+  font-size:11px;color:#DCE5F7;background:rgba(255,255,255,.04);
+}
+.safb-links{display:flex;flex-direction:column;gap:3px;margin-top:6px;font-size:11.5px;}
+.safb-links a{color:#8FC1FF;word-break:break-all;text-decoration:underline;}

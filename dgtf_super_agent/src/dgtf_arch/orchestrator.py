@@ -44,5 +44,6 @@ def plan(request: dict, registry, feedback=None) -> dict:
         },
         "orchestration": orchestration,
         "task_profile": dict(orchestration.get("profile") or {}),
+        "capability_class": str((decision or {}).get("capability_class") or "answer"),
         "artifact_dir": str(artifact_dir),
     }

@@ -1,0 +1,21 @@
+{
+ "ok": true,
+ "packed": "outputs\\patrol_20261118_health.packed.json",
+ "settled_at": "2026-11-18T10:07:01+08:00",
+ "method": "official-deepseek-price-v2026-11",
+ "model": "deepseek-chat",
+ "peak": true,
+ "window_start": "2026-11-18T10:06:52+08:00",
+ "window_end": "2026-11-18T10:10:24+08:00",
+ "tokens": {
+  "prompt": 32659,
+  "cache_hit": 5120,
+  "cache_miss": 27539,
+  "completion": 9387,
+  "total": 42046
+ },
+ "cost_cny": 0.130379,
+ "currency": "CNY",
+ "note": "按官方单价计算，不是服务商账单；账单以官方控制台为准。",
+ "settlement_file": "docs\\cost_settlements\\patrol_20261118_health.packed.cost.json"
+}

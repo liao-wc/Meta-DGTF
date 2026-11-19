@@ -124,16 +124,31 @@ class FeedbackMemory:
     def recall(self, task: str, k: int = 3) -> list:
         task = str(task or "")
         scored = []
-        qv = _hash_vec(task)
-        for ep in self.episodes():
-            sim = _sim(task, str(ep.get("task") or ""))
-            vec = _cos(qv, _hash_vec(str(ep.get("task") or "")))
-            score = 0.6 * sim + 0.4 * vec
+        eps = self.episodes()
+        texts = [str(ep.get("task") or "") for ep in eps]
+        bge = None
+        try:
+            from .embedding import embed_cached
+            _v = embed_cached([task] + texts)
+            if _v and len(_v) == len(eps) + 1:
+                bge = _v
+        except Exception:
+            bge = None
+        qv = bge[0] if bge else _hash_vec(task)
+        vec_kind = "bge" if bge else "hash"
+        for i, ep in enumerate(eps):
+            sim = _sim(task, texts[i])
+            if bge:
+                vec = _cos(qv, bge[i + 1])
+                score = 0.45 * sim + 0.55 * vec
+            else:
+                vec = _cos(qv, _hash_vec(texts[i]))
+                score = 0.6 * sim + 0.4 * vec
             if score > 0:
-                scored.append((score, sim, vec, ep))
+                scored.append((score, sim, vec, ep, vec_kind))
         scored.sort(key=lambda x: -x[0])
         out = []
-        for score, sim, vec, ep in scored[:max(1, int(k or 3))]:
+        for score, sim, vec, ep, vec_kind in scored[:max(1, int(k or 3))]:
             out.append({"task": str(ep.get("task") or "")[:300],
                         "mode": str(ep.get("mode") or ""),
                         "backend": str(ep.get("backend") or ""),
@@ -141,6 +156,7 @@ class FeedbackMemory:
                         "quality": ep.get("quality"),
                         "ms": ep.get("ms"),
                         "sim": round(sim, 3), "vec": round(vec, 3),
+                        "vec_kind": vec_kind,
                         "score": round(score, 3),
                         "summary": str(ep.get("summary") or "")[:500],
                         "lesson": str(ep.get("lesson") or "")[:400]})

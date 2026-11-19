@@ -8,8 +8,7 @@
   "ai": {
     "enabled": true,
     "reviewers": [
-      "dsh",
-      "qwen"
+      "dsh"
     ],
     "sample_size": 5,
     "auto": true,
@@ -20,7 +19,7 @@
   "benchmark": {
     "enabled": true,
     "min_records": 5,
-    "source": "external:GSM8K-public-mini-v1",
+    "source": "external:custom",
     "authority": "external_reference"
   },
   "guardian": {

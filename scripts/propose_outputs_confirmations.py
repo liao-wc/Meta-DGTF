@@ -98,17 +98,41 @@ def main() -> int:
              "验证：runner 恢复/列表接口 + selftest。",
              "需要人工确认：是否重跑及预算上限。"],
             "high"))
-    created = []
+    created, reopened = [], []
     for rec in made:
         p = PROPOSALS / (rec["id"] + ".json")
         if p.exists():
-            print("exists", rec["id"])
+            # ★ 20261118：提案 id 由类别哈希生成，文件一旦是 superseded/closed，
+            #   指标回升时既不会新建（同名存在）也不会被 reassess 复核（只扫
+            #   pending）——人工确认通道静默失明。文件已终结就按当前证据重开。
+            try:
+                old = json.loads(p.read_text(encoding="utf-8"))
+            except Exception:
+                old = None
+            status = str((old or {}).get("status") or "")
+            if old is not None and status not in ("pending",
+                                                  "human_confirmation_required"):
+                merged = dict(old)
+                merged.update(rec)
+                merged["status"] = "pending"
+                merged.pop("resolved_at", None)
+                merged["resolution_reason"] = ""
+                merged["reopened_at"] = time.time()
+                merged["reopen_count"] = int(old.get("reopen_count") or 0) + 1
+                merged["events"] = list(old.get("events") or [])[-8:] + [{
+                    "ts": time.time(), "type": "reopened", "from": status,
+                    "reason": "产物库指标回升，重新进入人工确认"}]
+                _save(merged)
+                reopened.append(rec["id"])
+                print("reopened", rec["id"], rec["task"]["title"])
+            else:
+                print("exists", rec["id"])
             continue
         _save(rec)
         created.append(rec["id"])
         print("created", rec["id"], rec["task"]["title"])
-    print(json.dumps({"ok": True, "created": created,
-                      "skipped": len(made) - len(created)},
+    print(json.dumps({"ok": True, "created": created, "reopened": reopened,
+                      "skipped": len(made) - len(created) - len(reopened)},
                      ensure_ascii=False))
     return 0
 

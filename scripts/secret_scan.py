@@ -13,8 +13,20 @@ ALLOW = ("docs/",)
 
 
 def main():
-    files = subprocess.run(["git", "ls-files"], cwd=str(ROOT),
-                           capture_output=True, text=True).stdout.splitlines()
+    # ★ 20261118：原实现 text=True 用本地编码（cp936）解码 git 输出，仓库里
+    #   任何非 GBK 文件名都会让读线程抛 UnicodeDecodeError → stdout=None →
+    #   整个扫描恒失败（本轮 App 系统检查的硬失败根因）。改用 -z + UTF-8 解码。
+    try:
+        proc = subprocess.run(["git", "ls-files", "-z"], cwd=str(ROOT),
+                              capture_output=True, timeout=120)
+    except Exception as exc:  # noqa: BLE001
+        print("tracked_secret_scan_error=%s: %s" % (type(exc).__name__, exc))
+        return 2
+    raw = proc.stdout or b""
+    if not raw and proc.returncode != 0:
+        print("tracked_secret_scan_error=git ls-files rc=%s" % proc.returncode)
+        return 2
+    files = [x for x in raw.decode("utf-8", "replace").split("\0") if x]
     hits = []
     for rel in files:
         if rel.startswith(ALLOW) or not rel.endswith((".py", ".js", ".json",

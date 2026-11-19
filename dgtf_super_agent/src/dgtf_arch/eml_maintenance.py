@@ -49,6 +49,7 @@ def _event_time(d: dict) -> float:
 
 def gc_memory(path: str | Path, *, keep_days: float = 0.0,
               keep_last: int = 500, keep_latest_per_key: bool = True,
+              compact_semantic: bool = False,
               dry_run: bool = False,
               backup: bool = True, archive_path: str | Path | None = None,
               now: float | None = None) -> dict:
@@ -64,6 +65,18 @@ def gc_memory(path: str | Path, *, keep_days: float = 0.0,
                 "archive": str(archive_path)}
     semantic = [d for d in rows if str(d.get("plane") or "") == "semantic"]
     episodic = [d for d in rows if str(d.get("plane") or "") != "semantic"]
+    # 语义历史压缩：只保留每个 key 的最新 semantic；旧版本归档（不删除）。
+    sem_keep_ids = None
+    if compact_semantic:
+        latest = {}
+        for d in sorted(semantic, key=lambda x: (_event_time(x), str(x.get("id")))):
+            latest[str(d.get("key") or "")] = str(d.get("id"))
+        sem_keep_ids = set(latest.values())
+        sem_old = [d for d in semantic if str(d.get("id")) not in sem_keep_ids]
+        semantic_archived = sem_old
+        semantic = [d for d in semantic if str(d.get("id")) in sem_keep_ids]
+    else:
+        semantic_archived = []
     refs: set[str] = set()
     for d in semantic:
         for k in ("provenance", "support"):
@@ -94,7 +107,10 @@ def gc_memory(path: str | Path, *, keep_days: float = 0.0,
     for d in rows:
         did = str(d.get("id") or "")
         if str(d.get("plane") or "") == "semantic":
-            keep.append(d)
+            if sem_keep_ids is not None and did not in sem_keep_ids:
+                archive.append(d)
+            else:
+                keep.append(d)
             continue
         if (did in refs or did in last_ids or did in latest_key_ids
                 or (cutoff is not None and _event_time(d) >= cutoff)):
@@ -104,7 +120,8 @@ def gc_memory(path: str | Path, *, keep_days: float = 0.0,
     if dry_run:
         return {"ok": True, "before": len(rows), "after": len(keep),
                 "archived": len(archive), "kept_episodic": len(keep) - len(semantic),
-                "semantic": len(semantic), "dry_run": True,
+                "semantic": len(semantic), "semantic_archived": len(semantic_archived),
+                "dry_run": True,
                 "archive": str(archive_path), "cutoff": cutoff,
                 "max_event_time": max_time}
     if backup and path.is_file():
@@ -128,6 +145,7 @@ def gc_memory(path: str | Path, *, keep_days: float = 0.0,
         os.replace(tmp, path)
     return {"ok": True, "before": len(rows), "after": len(keep),
             "archived": len(archive), "kept_episodic": len(keep) - len(semantic),
-            "semantic": len(semantic), "dry_run": False,
+            "semantic": len(semantic), "semantic_archived": len(semantic_archived),
+            "dry_run": False,
             "archive": str(archive_path), "backup": str(bak) if bak else "",
             "cutoff": cutoff, "max_event_time": max_time}
