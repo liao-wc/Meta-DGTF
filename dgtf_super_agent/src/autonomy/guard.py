@@ -244,6 +244,36 @@ def _ensure_open_action(root: Path, signature: str, action: str) -> dict:
             type(exc).__name__, str(exc)[:200])}
 
 
+def _resolve_guardian_action(root: Path, signature: str) -> dict:
+    """外部条件消失 30min 后，自动关闭总守护创建的 open 动作（幂等）。"""
+    p = Path(root) / "dgtf_memory" / "improvement_actions.jsonl"
+    if not p.is_file():
+        return {"ok": True, "resolved": False}
+    rows = []
+    hit = None
+    try:
+        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            try:
+                row = json.loads(line)
+            except Exception:  # noqa: BLE001
+                continue
+            if (str(row.get("signature")) == str(signature)
+                    and str(row.get("status")) == "open"):
+                row["status"] = "done"
+                row["resolved_at"] = time.time()
+                row["resolved_by"] = "guardian_auto"
+                hit = row
+            rows.append(row)
+        if hit is not None:
+            p.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n"
+                                 for x in rows), encoding="utf-8")
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (
+            type(exc).__name__, str(exc)[:200])}
+    return {"ok": True, "resolved": bool(hit),
+            "id": (hit or {}).get("id")}
+
+
 def _process_info(pid) -> dict:
     """Windows 取进程 ParentProcessId/Name/CommandLine；只在外部重启时调用。"""
     try:
@@ -717,6 +747,25 @@ def supervise(root=".", sensors: dict = None, launcher=None,
         except Exception:  # noqa: BLE001
             _bge_n = 0
         st["bge_procs"] = _bge_n
+        if _hl:
+            st["last_headless_seen"] = now
+        elif (now - float(st.get("last_headless_seen") or 0) >= 1800):
+            _rr = _resolve_guardian_action(
+                r, "guardian:headless_automation")
+            if _rr.get("resolved"):
+                _event(r, {"ts": now, "role": ROLE,
+                           "event": "action_auto_resolved",
+                           "signature": "guardian:headless_automation",
+                           "result": _rr})
+        if _bge_n > 2:
+            st["last_bge_dup_seen"] = now
+        elif (now - float(st.get("last_bge_dup_seen") or 0) >= 1800):
+            _rr2 = _resolve_guardian_action(r, "guardian:bge_duplicate")
+            if _rr2.get("resolved"):
+                _event(r, {"ts": now, "role": ROLE,
+                           "event": "action_auto_resolved",
+                           "signature": "guardian:bge_duplicate",
+                           "result": _rr2})
         if _hl and now - float(st.get("last_headless_alert") or 0) >= 1800:
             st["last_headless_alert"] = now
             st["alerts_total"] = int(st.get("alerts_total") or 0) + 1

@@ -300,6 +300,31 @@ class TestChiefGuardian(unittest.TestCase):
                       automation_scanner=lambda: calls.append(1) or {})
             self.assertEqual(len(calls), 1)
 
+    def test_headless_action_auto_resolved_after_quiet(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            now = time.time()
+            (root / "dgtf_memory").mkdir(parents=True, exist_ok=True)
+            (root / "dgtf_memory" / "improvement_actions.jsonl").write_text(
+                json.dumps({"id": "g1",
+                            "signature": "guardian:headless_automation",
+                            "action": "x", "status": "open",
+                            "at": now - 3600}) + "\n",
+                encoding="utf-8")
+            st = guard_mod._load_state(root)
+            st["app_pid_change_history"] = [now - 60 * i for i in range(4)]
+            st["app_flapping"] = True
+            st["last_headless_seen"] = now - 2000
+            st["automation_scan_ts"] = 0
+            guard_mod._save_state(root, st)
+            supervise(td, {"app": {"ok": True, "pid": 123}},
+                      cooldown_s=9999, automation_scanner=lambda: {})
+            row = json.loads((root / "dgtf_memory" /
+                              "improvement_actions.jsonl").read_text(
+                                  encoding="utf-8").strip().splitlines()[-1])
+            self.assertEqual(row["status"], "done")
+            self.assertEqual(row.get("resolved_by"), "guardian_auto")
+
     def test_chief_restart_pid_change_is_not_external(self):
         with tempfile.TemporaryDirectory() as td:
             down = {"app": {"ok": False, "error": "down", "pid": 111,
