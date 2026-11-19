@@ -423,7 +423,10 @@ class TestChiefGuardian(unittest.TestCase):
                  "CommandLine": "msedge --headless"},
                 {"ProcessId": 5, "ParentProcessId": 6,
                  "Name": "python.exe",
-                 "CommandLine": "python rag_embed_service.py"}])
+                 "CommandLine": "python rag_embed_service.py"},
+                {"ProcessId": 7, "ParentProcessId": 8,
+                 "Name": "powershell.exe",
+                 "CommandLine": "powershell -Command msedgedriver scan"}])
         finally:
             guard_mod._process_info = old
         self.assertEqual(len(d["drivers"]), 1)

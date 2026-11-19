@@ -436,8 +436,8 @@ def _parse_automation_rows(rows) -> dict:
         if "--headless" in cmd and (name.startswith("msedge")
                                     or name.startswith("chrome")):
             headless.append(dict(_common))
-        if (name.startswith("msedgedriver")
-                or "msedgedriver" in cmd.lower()):
+        # 只按可执行文件名识别，避免扫描命令自身包含 msedgedriver 字样而自命中。
+        if name.startswith("msedgedriver"):
             drivers.append(dict(_common))
     return {"headless": headless[:5], "drivers": drivers[:5],
             "bge_procs": bge}

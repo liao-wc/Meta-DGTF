@@ -57,7 +57,8 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **无头浏览器父进程归因**：扫描到 headless 时补父进程名/命令行（只多查 1 次），
   告警里能直接看到是哪个 shell/DSH 会话拉起的；系统检查“App 总守护”详情带
   automation=headlessN/bgeN。
-- **Selenium driver 归因**：自动化扫描同时匹配 msedgedriver/selenium 进程，
+- **Selenium driver 归因**：自动化扫描按可执行文件名匹配 msedgedriver 进程
+  （避免扫描命令自身含关键字自命中），
   state 暴露 selenium_procs/selenium_drivers；仅 driver 在跑也会写
   headless_automation 动作，便于定位外部 Selenium 会话。
 - **自动化归因扫描**：flapping 时每 5min 只读扫描无头浏览器进程与 BGE 实例数，
