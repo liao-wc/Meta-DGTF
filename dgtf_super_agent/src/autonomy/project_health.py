@@ -405,7 +405,8 @@ def snapshot(root=".", sensors: dict = None, force: bool = False) -> dict:
     if app.get("stale"):
         anomalies.append({"kind": "app_health_stale",
                           "severity": "low"})
-    bge = _http_json("http://127.0.0.1:8771/health")
+    # BGE 在模型加载/重复实例竞争时健康检查可能 >2s；放宽到 5s 避免误报 down。
+    bge = _http_json("http://127.0.0.1:8771/health", timeout=5.0)
     llm = _http_json("http://127.0.0.1:8772/health")
     shim = _port_open(8773)
     tsa = _port_open(8788)

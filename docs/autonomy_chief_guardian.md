@@ -82,6 +82,8 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **TSA 自动触发实测（2026-11-19 17:38）**：杀掉 TSA 27860 + 总守护 3288，新守护首轮
   项目快照即见 `tsa_down` → 触发 `repair_tsa`，8788 恢复（pid 24364，
   `tsa_repairs=1`），证明自动触发路径端到端可用（不止 launcher）。
+- **BGE 健康超时放宽**：8771 健康检查 5s（模型加载/重复实例竞争时 2.3s 级延迟
+  不再误报 bge_down/worker_down）。
 - **rag_embed worker 判活**：BGE 由 App/守护/外部会话拉起时不一定刷新
   `rag_embed.pid`；8771 端口在听即判 worker ok（note=port_open），避免
   pid 文件旧导致 `worker_down` 假红。
