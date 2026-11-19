@@ -64,6 +64,9 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **TSA 自动触发实测（2026-11-19 17:38）**：杀掉 TSA 27860 + 总守护 3288，新守护首轮
   项目快照即见 `tsa_down` → 触发 `repair_tsa`，8788 恢复（pid 24364，
   `tsa_repairs=1`），证明自动触发路径端到端可用（不止 launcher）。
+- **BGE 防重复启动**：兜底前先按命令行查 `rag_embed_service.py` 进程；已有进程
+  （模型加载中/App watchdog 刚拉起）时不再重复拉起，避免多次加载模型导致 8771
+  长时间不可用；本次实测发现 App+守护同时拉起 4 个 BGE 进程，已加此门。
 - **BGE 自动触发实测（2026-11-19 17:50）**：杀掉 BGE 8771 + 总守护，新守护首轮
   项目快照即见 `bge_down` → 触发 `repair_bge`，约 12s 内 8771 恢复
   （新 pid 28376，RAG_EMBED_READY，`bge_repairs=1`）。

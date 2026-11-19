@@ -281,6 +281,33 @@ def _default_local_llm_launcher(root: Path) -> dict:
             type(exc).__name__, str(exc)[:200])}
 
 
+def _process_cmdlines(needle: str) -> list:
+    """按命令行子串找进程（只用于降频/防重复启动，读操作）。"""
+    try:
+        ps = ("Get-CimInstance Win32_Process | Where-Object { "
+              "$_.CommandLine -like '*%s*' } | Select-Object ProcessId,"
+              "ParentProcessId,Name,CommandLine | ConvertTo-Json -Compress"
+              % str(needle))
+        r = subprocess.run(
+            ["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+            capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=10,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        out = (r.stdout or "").strip()
+        if not out:
+            return []
+        data = json.loads(out)
+        if isinstance(data, dict):
+            return [data]
+        return list(data or [])
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def _bge_process_running() -> bool:
+    return bool(_process_cmdlines("rag_embed_service.py"))
+
+
 def _default_bge_launcher(root: Path) -> dict:
     """BGE 8771 掉线兜底拉起（App watchdog 之外的最后一层）。"""
     py = root / "local_model" / "envs" / "dgtf_llm_env" / "Scripts" / "python.exe"
@@ -374,7 +401,8 @@ def supervise(root=".", sensors: dict = None, launcher=None,
               cooldown_s: float = 300.0, repair_enabled=None,
               dsh_launcher=None, mission_launcher=None,
               local_llm_launcher=None, bge_launcher=None,
-              tsa_launcher=None, boot_check_launcher=None) -> dict:
+              tsa_launcher=None, boot_check_launcher=None,
+              bge_probe=None) -> dict:
     """Observe 11 layers + App; repair only the safe, reversible part.
 
     ★ 2026-11-19：App 总守护（chief guardian）契约。
@@ -638,7 +666,13 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                       for w in _workers)
     except Exception:  # noqa: BLE001
         _rag_ok = False
-    if (repair_enabled and app_ok and not _rag_ok
+    _bge_alive = False
+    if any(a.get("kind") == "bge_down" for a in _proj_anoms):
+        try:
+            _bge_alive = bool((bge_probe or _bge_process_running)())
+        except Exception:  # noqa: BLE001
+            _bge_alive = False
+    if (repair_enabled and app_ok and not _rag_ok and not _bge_alive
             and any(a.get("kind") == "bge_down" for a in _proj_anoms)
             and (now - float(st.get("last_bge_repair") or 0)) >= 600):
         _bge = bge_launcher or _default_bge_launcher

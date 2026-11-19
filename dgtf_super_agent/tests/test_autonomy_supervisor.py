@@ -316,9 +316,11 @@ class TestArchitecturePolicy(unittest.TestCase):
                                         "severity": "low"}]}}
             calls = []
             g = supervise(td, sensors, cooldown_s=9999,
-                          bge_launcher=lambda r: calls.append(1) or {"ok": True, "pid": 1})
+                          bge_launcher=lambda r: calls.append(1) or {"ok": True, "pid": 1},
+                          bge_probe=lambda: False)
             supervise(td, sensors, cooldown_s=9999,
-                      bge_launcher=lambda r: calls.append(1) or {"ok": True, "pid": 1})
+                      bge_launcher=lambda r: calls.append(1) or {"ok": True, "pid": 1},
+                      bge_probe=lambda: False)
             self.assertEqual(len(calls), 1)
             self.assertIn("repair_bge",
                           [a.get("action") for a in g.get("actions") or []])
@@ -336,7 +338,23 @@ class TestArchitecturePolicy(unittest.TestCase):
                                         "severity": "low"}]}}
             calls = []
             supervise(td, sensors, cooldown_s=9999,
-                      bge_launcher=lambda r: calls.append(1) or {"ok": True})
+                      bge_launcher=lambda r: calls.append(1) or {"ok": True},
+                      bge_probe=lambda: False)
+            self.assertEqual(calls, [])
+
+    def test_bge_repair_skipped_when_process_running(self):
+        with tempfile.TemporaryDirectory() as td:
+            sensors = {"app": {"ok": True},
+                       "architecture": {"ok": True},
+                       "project": {"ok": True,
+                                   "components": {"workers": []},
+                                   "anomalies": [
+                                       {"kind": "bge_down",
+                                        "severity": "low"}]}}
+            calls = []
+            supervise(td, sensors, cooldown_s=9999,
+                      bge_launcher=lambda r: calls.append(1) or {"ok": True},
+                      bge_probe=lambda: True)
             self.assertEqual(calls, [])
 
     def test_tsa_down_triggers_repair_once(self):
