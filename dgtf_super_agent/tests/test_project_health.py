@@ -84,6 +84,20 @@ class TestProjectHealth(unittest.TestCase):
         self.assertNotIn("mission_claim_lock_stale", kinds)
         self.assertEqual(d["components"]["missions"]["stale_n"], 1)
 
+    def test_queue_stall_is_reported(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, m = self._mk(td)
+            (m / "super_agent_queue.json").write_text(json.dumps(
+                {"tasks": [{"id": "q-1", "status": "queued",
+                            "created": time.time() - 1200}]},
+                ensure_ascii=False), encoding="utf-8")
+            d = ph.snapshot(td, {"app": {"ok": True},
+                                 "dsh": {"ok": True},
+                                 "architecture": {"ok": True}}, force=True)
+        self.assertIn("queue_stalled",
+                      {a.get("kind") for a in d["anomalies"]})
+        self.assertEqual(d["components"]["queue"]["queued"], 1)
+
     def test_failed_audit_is_reported(self):
         with tempfile.TemporaryDirectory() as td:
             root, m = self._mk(td)

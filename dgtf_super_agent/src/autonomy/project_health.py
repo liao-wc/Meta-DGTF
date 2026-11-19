@@ -146,6 +146,32 @@ def _missions(root: Path) -> dict:
             "sampled": len(rows)}
 
 
+def _queue(root: Path) -> dict:
+    """Super Agent 任务队列：积压/最老 queued 年龄（跨项目覆盖）。"""
+    p = root / "dgtf_memory" / "super_agent_queue.json"
+    try:
+        data = json.loads(p.read_text(encoding="utf-8",
+                                      errors="replace"))
+        tasks = list(data.get("tasks") or []) if isinstance(data, dict) else []
+    except Exception:  # noqa: BLE001
+        return {"available": False, "queued": 0, "running": 0,
+                "done": 0, "error": 0, "oldest_queued_s": None}
+    counts = {"queued": 0, "running": 0, "done": 0, "error": 0}
+    now = time.time()
+    oldest = 0.0
+    for row in tasks:
+        st = str(row.get("status") or "")
+        if st in counts:
+            counts[st] += 1
+        if st == "queued":
+            try:
+                oldest = max(oldest, now - float(row.get("created") or now))
+            except Exception:  # noqa: BLE001
+                pass
+    return {"available": True, **counts,
+            "oldest_queued_s": (round(oldest, 1) if oldest else 0.0)}
+
+
 def _evidence(root: Path) -> dict:
     out = {}
     for rel, max_age in (
@@ -238,6 +264,16 @@ def snapshot(root=".", sensors: dict = None, force: bool = False) -> dict:
                           "detail": str((missions.get("counts") or {}).get("blocked"))})
     # claim.lock 是常驻 OS 锁文件，内容是最后一次持有者 pid；进程退出后
     # 内容仍是旧 pid 属正常，不做异常（claim_next 用 msvcrt/fcntl 锁）。
+    queue = _queue(r)
+    comps["queue"] = queue
+    if int(queue.get("queued") or 0) > 0:
+        oldest = float(queue.get("oldest_queued_s") or 0)
+        if oldest > 600:
+            anomalies.append({"kind": "queue_stalled", "severity": "med",
+                              "detail": "oldest=%ss" % round(oldest, 1)})
+        if int(queue.get("queued") or 0) > 20:
+            anomalies.append({"kind": "queue_backlog", "severity": "low",
+                              "detail": str(queue.get("queued"))})
     evidence = _evidence(r)
     comps["evidence"] = evidence
     for rel, row in evidence.items():

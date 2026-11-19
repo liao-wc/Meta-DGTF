@@ -37,6 +37,9 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
   总守护安全拉起一个 mission_worker（120s 冷却，OS 锁防重复）。
 - **动态节拍**：正常 15s；项目 high 异常（project_ok=False）10s；degraded/App down 5s；
   心跳记录 next_interval；low 异常（熔断/证据过期）不改变节拍。
+- **队列覆盖**：`super_agent_queue.json` 的 queued/running/done/error 与最老
+  queued 年龄进入全域快照；queued>0 且最老 >600s 报 `queue_stalled`(med)，
+  queued>20 报 `queue_backlog`(low)。
 - **证据覆盖**：app_version / file_integrity / app_audit / outputs_audit /
   proposals_self_review / fast_gate 的 ok 与新鲜度都进入全域快照；过期报
   `evidence_stale`，失败报 `evidence_failed`（low）。
