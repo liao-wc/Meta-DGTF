@@ -134,6 +134,11 @@ python scripts/app_system_check.py --repair    # 巡检：缺失时自动拉起�
 
 ## 9. 外部重启归因（2026-11-19）
 
+- guard state/status/heartbeat 增加 `external_app_pid_changes`：两次 tick 间 pid 变化，
+  若 90s 内没有总守护自己的 `last_app_restart`，记为外部重启；`app_pid_changed`
+  事件带 `external: true/false` 与 `last_restart_age_s`；系统检查展示
+  `external_pid_changes`。
+
 - 15:07:01 捕获一次外部 App 重启：新 App pid 27340 的父进程是 DeepSeek Harness
   子进程 runner 调起的 PowerShell，命令显式 `Get-NetTCPConnection -LocalPort 8765` →
   `Stop-Process` → `Start-Process pythonw dgtf_app\server.py --port 8765`；

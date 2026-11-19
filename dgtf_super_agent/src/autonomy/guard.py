@@ -289,8 +289,22 @@ def supervise(root=".", sensors: dict = None, launcher=None,
         if _old_pid and _pid != _old_pid:
             st["app_pid_changes"] = int(st.get("app_pid_changes") or 0) + 1
             st["last_app_pid_change_ts"] = now
+            try:
+                _last_restart = float(st.get("last_app_restart") or 0)
+            except Exception:  # noqa: BLE001
+                _last_restart = 0.0
+            _external = not (_last_restart
+                             and 0 <= now - _last_restart <= 90)
+            if _external:
+                st["external_app_pid_changes"] = int(
+                    st.get("external_app_pid_changes") or 0) + 1
+                st["last_external_app_pid_change_ts"] = now
             _event(r, {"ts": now, "role": ROLE, "event": "app_pid_changed",
-                       "old_pid": _old_pid, "new_pid": _pid})
+                       "old_pid": _old_pid, "new_pid": _pid,
+                       "external": _external,
+                       "last_restart_age_s": (
+                           round(now - _last_restart, 1)
+                           if _last_restart else None)})
         if _pid != _old_pid or not st.get("app_pid_since"):
             st["app_pid_since"] = now
         st["app_pid"] = _pid
@@ -423,6 +437,10 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 "app_down_since": st.get("app_down_since") or 0,
                 "app_pid": int(st.get("app_pid") or 0),
                 "app_pid_changes": int(st.get("app_pid_changes") or 0),
+                "external_app_pid_changes": int(
+                    st.get("external_app_pid_changes") or 0),
+                "last_external_app_pid_change_ts": st.get(
+                    "last_external_app_pid_change_ts"),
                 "app_uptime_s": st.get("app_uptime_s"),
                 "app_port_open": bool(st.get("app_port_open")),
                 "app_busy_ticks": int(st.get("app_busy_ticks") or 0),
@@ -469,6 +487,10 @@ def status(root=".") -> dict:
             "last_outage_s": st.get("last_outage_s"),
             "app_pid": int(st.get("app_pid") or 0),
             "app_pid_changes": int(st.get("app_pid_changes") or 0),
+            "external_app_pid_changes": int(
+                st.get("external_app_pid_changes") or 0),
+            "last_external_app_pid_change_ts": st.get(
+                "last_external_app_pid_change_ts"),
             "app_uptime_s": st.get("app_uptime_s"),
             "app_port_open": bool(st.get("app_port_open")),
             "app_busy_ticks": int(st.get("app_busy_ticks") or 0),

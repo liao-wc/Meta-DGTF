@@ -128,6 +128,8 @@ def main() -> int:
                         last_outage_s=(g.get("state") or {}).get("last_outage_s"),
                         app_pid=(g.get("state") or {}).get("app_pid"),
                         app_pid_changes=(g.get("state") or {}).get("app_pid_changes"),
+                        external_app_pid_changes=(g.get("state") or {}).get(
+                            "external_app_pid_changes"),
                         app_uptime_s=(g.get("state") or {}).get("app_uptime_s"),
                         project_ok=(g.get("state") or {}).get("project_ok"),
                         project_anomalies=(g.get("state")

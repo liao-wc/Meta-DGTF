@@ -119,9 +119,23 @@ class TestChiefGuardian(unittest.TestCase):
             snap = status(td)
             self.assertEqual(snap["app_pid"], 222)
             self.assertEqual(snap["app_pid_changes"], 1)
+            self.assertEqual(snap["external_app_pid_changes"], 1)
             events = (Path(td) / "dgtf_memory" / "autonomy" /
                       "guard_events.jsonl").read_text(encoding="utf-8")
             self.assertIn("app_pid_changed", events)
+            self.assertIn('"external": true', events)
+
+    def test_chief_restart_pid_change_is_not_external(self):
+        with tempfile.TemporaryDirectory() as td:
+            down = {"app": {"ok": False, "error": "down", "pid": 111,
+                            "port_open": False}}
+            up = {"app": {"ok": True, "pid": 222}}
+            supervise(td, down, cooldown_s=0, repair_enabled=True,
+                      launcher=lambda r: {"ok": True})
+            supervise(td, up, cooldown_s=9999)
+            snap = status(td)
+            self.assertEqual(snap["app_pid_changes"], 1)
+            self.assertEqual(snap["external_app_pid_changes"], 0)
 
     def test_recovery_resets_degraded(self):
         with tempfile.TemporaryDirectory() as td:
