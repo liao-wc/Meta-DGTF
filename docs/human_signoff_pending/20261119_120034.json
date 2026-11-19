@@ -456,25 +456,25 @@
       "status": "fail",
       "self_eval": {
         "label": "unsolved",
-        "reason": "答案没有获取任何实时数据，对守护进程、待办任务和最近错误这三项检查都没有执行，只建议重新执行自检，因此未能完成自检请求。",
+        "reason": "答案未实际查询守护进程、待办队列与错误日志，仅声明无法获取数据并建议重试，未完成自检请求。",
         "explicit": true
       },
-      "reason": "规则验证为 fail，AI 双评结果都是 unsolved（qwen 的评审经过 fallback 降级），外部基准未匹配；三项方向一致且没有冲突，共同说明产物未解决自检请求，因此总评为 fail。",
+      "reason": "规则验证 fail（evidence_n=0）、AI双评均为 unsolved、外部基准 not_matched，三项一致指向未解决。",
       "authority": "dsh_agent_guardian",
       "runner": "app-dsh-headless",
-      "agent_session_id": "session-eb8067b3-08bc-47b0-ad4f-9e8bbe0ca2ef",
-      "completed_at": "2026-11-19T15:40:00"
+      "agent_session_id": "session-7ffc5925-7d52-4ad8-9544-6e83afe572d5",
+      "completed_at": "2026-11-19T15:58:18"
     },
     "external_validation_completed": true,
-    "completed_at": "2026-11-19T15:40:00"
+    "completed_at": "2026-11-19T15:58:18"
   },
   "artifact_trace": {
     "schema": "dgtf.artifact_trace.v1",
     "run_id": "20261119_120034",
-    "md": "20261119_153906_SuperAgent启动自检检查.md",
+    "md": "20261119_155800_SuperAgent启动自检检查.md",
     "md_sha256": "ada83aee77f172098fcd7355d73bcb99a7469f2ca4e6c7dbd1a26825bf8764a0",
-    "packed": "20261119_153906_SuperAgent启动自检检查.packed.json",
-    "packed_sha256": "80b2b8e6b4042b802cf2442845df8c19bf9b71ff1edd5de9eb9131749cee5067",
+    "packed": "20261119_155800_SuperAgent启动自检检查.packed.json",
+    "packed_sha256": "aef99f7e447abf90127d7a018cf5b3972c62b02fde64c3d80e7d35daef7a369e",
     "git_sha": "70b4c17f",
     "engine_version": "V2.4.1"
   },
@@ -516,17 +516,17 @@
         "status": "fail",
         "self_eval": {
           "label": "unsolved",
-          "reason": "答案没有获取任何实时数据，对守护进程、待办任务和最近错误这三项检查都没有执行，只建议重新执行自检，因此未能完成自检请求。",
+          "reason": "答案未实际查询守护进程、待办队列与错误日志，仅声明无法获取数据并建议重试，未完成自检请求。",
           "explicit": true
         },
-        "reason": "规则验证为 fail，AI 双评结果都是 unsolved（qwen 的评审经过 fallback 降级），外部基准未匹配；三项方向一致且没有冲突，共同说明产物未解决自检请求，因此总评为 fail。",
+        "reason": "规则验证 fail（evidence_n=0）、AI双评均为 unsolved、外部基准 not_matched，三项一致指向未解决。",
         "authority": "dsh_agent_guardian",
         "runner": "app-dsh-headless",
-        "agent_session_id": "session-eb8067b3-08bc-47b0-ad4f-9e8bbe0ca2ef",
-        "completed_at": "2026-11-19T15:40:00"
+        "agent_session_id": "session-7ffc5925-7d52-4ad8-9544-6e83afe572d5",
+        "completed_at": "2026-11-19T15:58:18"
       },
       "external_validation_completed": true,
-      "completed_at": "2026-11-19T15:40:00"
+      "completed_at": "2026-11-19T15:58:18"
     },
     "ai": {
       "status": "fail",

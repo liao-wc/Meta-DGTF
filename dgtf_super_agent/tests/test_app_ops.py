@@ -69,6 +69,13 @@ class TestAppOps(unittest.TestCase):
         self.assertFalse(bad.get("ok"))
         bad2 = validate_tool_call("app_read", {"path": "/etc/passwd"})
         self.assertFalse(bad2.get("ok"))
+        med = validate_tool_call("app_read", {"path": "/api/agent/sessions"})
+        self.assertTrue(med.get("ok"))
+        self.assertEqual(med["action"].get("risk"), "medium")
+        bad3 = validate_tool_call("app_read", {"path": "/api/users"})
+        self.assertFalse(bad3.get("ok"))
+        bad4 = validate_tool_call("app_read", {"path": "/api/agent/status?token=x"})
+        self.assertFalse(bad4.get("ok"))
 
 
 if __name__ == "__main__":

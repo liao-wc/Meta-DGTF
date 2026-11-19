@@ -12,6 +12,8 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 
+from . import read_policy
+
 # 所有真实 .sheet-page（与 index.html 对齐）。
 VIEWS: dict[str, dict] = {
     "view-agent": {"title": "Super Agent 面板", "aliases": ["SA面板", "SA 面板", "SA控制台", "SA 总控", "Super Agent 面板"]},
@@ -88,14 +90,13 @@ READ_DENY = ("shutdown", "restart", "delete", "remove", "kill", "exec",
 
 
 def read_action(path: str) -> dict:
-    """把只读 GET 路径变成受控 app_read 动作。"""
-    p = str(path or "").strip()
-    if not p.startswith("/api/") or ".." in p or "//" in p or len(p) > 240:
-        raise ValueError("bad_path")
-    low = p.lower()
-    if any(x in low for x in READ_DENY):
-        raise ValueError("path_not_readonly")
+    """把只读 GET 路径变成受控 app_read 动作（结构化权限模型）。"""
+    cls = read_policy.classify(path)
+    if not cls.get("ok"):
+        raise ValueError(str(cls.get("error") or "not_allowlisted"))
+    p = str(cls.get("path") or "")
     return {"name": "app_read", "path": p, "method": "GET",
+            "risk": str(cls.get("risk") or "low"),
             "label": "读取 " + p}
 
 

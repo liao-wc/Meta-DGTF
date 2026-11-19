@@ -6,11 +6,11 @@
     "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
     "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
     "status": "fail",
-    "reason": "规则验证为 fail，AI 双评结果都是 unsolved（qwen 的评审经过 fallback 降级），外部基准未匹配；三项方向一致且没有冲突，共同说明产物未解决自检请求，因此总评为 fail。",
+    "reason": "规则验证因零证据判 fail、AI 双评均为 unsolved、外部基准未匹配，三项完整且一致指向未解决，故整体不通过。",
     "authority": "dsh_agent_guardian",
     "runner": "app-dsh-headless",
-    "agent_session_id": "session-eb8067b3-08bc-47b0-ad4f-9e8bbe0ca2ef",
-    "completed_at": "2026-11-19T15:40:00",
+    "agent_session_id": "session-c7388abd-0cc2-4aa7-8ba5-7951021ec905",
+    "completed_at": "2026-11-19T15:58:00",
     "validation_status": "fail",
     "validation_authority": "ai_dual_review",
     "rules": "fail",
@@ -18,12 +18,35 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "unsolved",
-      "reason": "答案没有获取任何实时数据，对守护进程、待办任务和最近错误这三项检查都没有执行，只建议重新执行自检，因此未能完成自检请求。",
+      "reason": "答案未读取项目内明确可得的自检证据（docs/live_startup_selfcheck_20261111.png 显示守护 OK、待办 0，且日志有 verification failed 记录），仅以“无实时数据”为由完全未完成守护、待办与错误三项检查，与证伪条件直接冲突。",
       "explicit": true
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261119_120034",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
+      "status": "fail",
+      "reason": "规则验证因零证据判 fail、AI 双评均为 unsolved、外部基准未匹配，三项完整且一致指向未解决，故整体不通过。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-c7388abd-0cc2-4aa7-8ba5-7951021ec905",
+      "completed_at": "2026-11-19T15:58:00",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案未读取项目内明确可得的自检证据（docs/live_startup_selfcheck_20261111.png 显示守护 OK、待办 0，且日志有 verification failed 记录），仅以“无实时数据”为由完全未完成守护、待办与错误三项检查，与证伪条件直接冲突。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261119_120034",
@@ -4541,29 +4564,6 @@
       "self_eval": {
         "label": "unsolved",
         "reason": "答案未列出任何2026北京公众考古季闭幕式发布的考古新发现，仅说明尚未举行且无法确认，未解决用户问题。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261114_000857",
-      "question": "水的三态变化有哪些驱动因素",
-      "answer_excerpt": "水的三态变化由两类因素共同驱动：一是能量（热）的交换，二是压强（及杂质、界面等）条件。具体可分：\n\n1. 温度/热量交换——最直接的驱动因素。吸热使冰→水→水蒸气（熔化、汽化、升华）；放热使水蒸气→水→冰（凝结、凝固、凝华）。相变本身伴随潜热吸收或释放，温度在相变过程中通常不变，能量用于改变分子间结合状态而非分子平均动能。\n\n2. 压强——改变相变发生的温度与方向。降低压强促进汽化与升华（如高原水沸点降低、真空下冰直接升华）；增大压强一般抑制汽化、利于凝结，并影响冰的熔点（水的固液平衡线因冰密度小于水而呈负斜率，加压使冰的熔点略降）。\n\n3. 分子间作用与氢键结构——水分子间的氢键网络决定三态的结构差异：冰中氢键有序排列成六方结构，液态中氢键部分断裂且动态重排，气态中分子几乎自由运动。氢键的强度与重组速率是相变微观层面的内在驱动。\n\n4. 界面与成核条件——凝结需要凝结核或界面，凝固需要晶核，过冷水和过热水的存在说明相变还受成核动力学制约；容器壁、尘埃、扰动等可显著改变相变路径与速率。\n\n5. 杂质与溶质——溶解物降低水的化学势，使沸点升高、凝固点降低（依数性），并改变饱和蒸气压，从而",
-      "status": "partial",
-      "reason": "AI双评一致判solved且答案自评成立，但规则验证因证据条目为0而fail、外部基准未匹配、qwen评审回退至dsh-deepseek，三项验证不完整且规则验证与AI双评结论冲突，故为partial。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-36e4c2dd-1d6f-4ebf-9a47-eb93e23eea1a",
-      "completed_at": "2026-11-14T00:31:17",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "solved",
-        "reason": "答案完整覆盖温度与热量、压强、氢键、成核界面、杂质和动力学等驱动因素，并给出热力学与动力学的概括，准确回应了问题。",
         "explicit": true
       },
       "human_signoff_required": true
