@@ -398,7 +398,7 @@ def _automation_scan() -> dict:
     """只读扫描：无头浏览器进程 + BGE 实例数，用于外部重启归因。"""
     try:
         ps = ("Get-CimInstance Win32_Process | Where-Object { "
-              "$_.CommandLine -match '--headless|rag_embed_service' } | "
+              "$_.CommandLine -match '--headless|rag_embed_service|msedgedriver' } | "
               "Select-Object ProcessId,ParentProcessId,Name,CommandLine | "
               "ConvertTo-Json -Compress")
         r = subprocess.run(
@@ -412,7 +412,13 @@ def _automation_scan() -> dict:
             rows = [rows]
     except Exception:  # noqa: BLE001
         rows = []
+    return _parse_automation_rows(rows)
+
+
+def _parse_automation_rows(rows) -> dict:
+    """解析进程行：headless 浏览器 / Selenium driver / BGE 实例数。"""
     headless = []
+    drivers = []
     bge = 0
     for x in rows or []:
         if not isinstance(x, dict):
@@ -421,18 +427,20 @@ def _automation_scan() -> dict:
         name = str(x.get("Name") or "").lower()
         if "rag_embed_service.py" in cmd:
             bge += 1
+        _ppid = x.get("ParentProcessId")
+        _pi = _process_info(_ppid) if _ppid else {}
+        _common = {"pid": x.get("ProcessId"), "parent": _ppid,
+                   "parent_name": str(_pi.get("Name") or "")[:80],
+                   "parent_cmd": str(_pi.get("CommandLine") or "")[:240],
+                   "name": x.get("Name"), "cmd": cmd[:240]}
         if "--headless" in cmd and (name.startswith("msedge")
                                     or name.startswith("chrome")):
-            _ppid = x.get("ParentProcessId")
-            _pi = _process_info(_ppid) if _ppid else {}
-            headless.append({"pid": x.get("ProcessId"),
-                             "parent": _ppid,
-                             "parent_name": str(_pi.get("Name") or "")[:80],
-                             "parent_cmd": str(_pi.get("CommandLine")
-                                               or "")[:240],
-                             "name": x.get("Name"),
-                             "cmd": cmd[:240]})
-    return {"headless": headless[:5], "bge_procs": bge}
+            headless.append(dict(_common))
+        if (name.startswith("msedgedriver")
+                or "msedgedriver" in cmd.lower()):
+            drivers.append(dict(_common))
+    return {"headless": headless[:5], "drivers": drivers[:5],
+            "bge_procs": bge}
 
 
 def _default_bge_launcher(root: Path) -> dict:
@@ -816,12 +824,14 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                    "pid_changes_1h": st["app_pid_changes_1h"],
                    "outages_1h": st["app_outages_1h"]})
     # 自动化归因：flapping 时每 5min 只读扫描无头浏览器/BGE 进程数。
-    _scan_iv = (60.0 if int(st.get("headless_count") or 0) > 0
+    _scan_iv = (60.0 if (int(st.get("headless_count") or 0) > 0
+                         or int(st.get("selenium_procs") or 0) > 0)
                 else 300.0)
     _need_scan = bool(
         st["app_flapping"]
         or int(st.get("bge_procs") or 0) > 2
         or int(st.get("headless_count") or 0) > 0
+        or int(st.get("selenium_procs") or 0) > 0
         or _open_guardian_signatures(r))
     if _need_scan and (
             now - float(st.get("automation_scan_ts") or 0) >= _scan_iv):
@@ -831,14 +841,18 @@ def supervise(root=".", sensors: dict = None, launcher=None,
             _scan = {}
         st["automation_scan_ts"] = now
         _hl = list((_scan or {}).get("headless") or [])[:5]
+        _drv = list((_scan or {}).get("drivers") or [])[:5]
         st["headless_browsers"] = _hl
         st["headless_count"] = len(_hl)
+        st["selenium_drivers"] = _drv
+        st["selenium_procs"] = len(_drv)
+        _auto_hit = bool(_hl or _drv)
         try:
             _bge_n = int((_scan or {}).get("bge_procs") or 0)
         except Exception:  # noqa: BLE001
             _bge_n = 0
         st["bge_procs"] = _bge_n
-        if _hl:
+        if _auto_hit:
             st["last_headless_seen"] = now
         elif (now - float(st.get("last_headless_seen") or 0) >= 1800):
             _rr = _resolve_guardian_action(
@@ -857,25 +871,30 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                            "event": "action_auto_resolved",
                            "signature": "guardian:bge_duplicate",
                            "result": _rr2})
-        if _hl and now - float(st.get("last_headless_alert") or 0) >= 1800:
+        if _auto_hit and now - float(
+                st.get("last_headless_alert") or 0) >= 1800:
             st["last_headless_alert"] = now
             st["alerts_total"] = int(st.get("alerts_total") or 0) + 1
             st["last_alert_ts"] = now
             _alert(r, {"kind": "headless_automation", "severity": "med",
-                       "detail": "count=%d pids=%s parents=%s" % (
-                           len(_hl), [x.get("pid") for x in _hl],
+                       "detail": "headless=%d drivers=%d pids=%s parents=%s" % (
+                           len(_hl), len(_drv),
+                           [x.get("pid") for x in (_hl + _drv)],
                            [x.get("parent_name") or x.get("parent")
-                            for x in _hl])})
-        if _hl:
+                            for x in (_hl + _drv)])})
+        if _auto_hit:
             # 动作与告警冷却解耦：一检测到就升级，告警仍按 30min 降噪。
+            _all = _hl + _drv
             _pars = [x.get("parent_cmd") or x.get("parent_name")
-                     for x in _hl][:2]
+                     for x in _all][:2]
             _ensure_open_action(
                 r, "guardian:headless_automation",
-                "外部无头浏览器正在高频重启 App（pids=%s, parents=%s），"
+                "外部 Selenium/无头浏览器正在高频重启 App"
+                "（headless=%d drivers=%d pids=%s, parents=%s），"
                 "总守护无法终止其它会话进程；需人工停止/限制该自动化会话，"
                 "或授权在 /api/app/restart 加 1h 限流。" % (
-                    [x.get("pid") for x in _hl], _pars))
+                    len(_hl), len(_drv), [x.get("pid") for x in _all],
+                    _pars))
         if _bge_n > 2 and now - float(
                 st.get("last_bge_dup_alert") or 0) >= 1800:
             st["last_bge_dup_alert"] = now
@@ -1200,6 +1219,7 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 "evidence_refreshes": int(
                     st.get("evidence_refreshes") or 0),
                 "headless_count": int(st.get("headless_count") or 0),
+                "selenium_procs": int(st.get("selenium_procs") or 0),
                 "bge_procs": int(st.get("bge_procs") or 0),
                 "version_enters": int(st.get("version_enters") or 0),
                 "version_latest_seen": st.get("version_latest_seen") or "",
@@ -1285,6 +1305,7 @@ def status(root=".") -> dict:
             "boot_checks": int(st.get("boot_checks") or 0),
             "evidence_refreshes": int(st.get("evidence_refreshes") or 0),
             "headless_count": int(st.get("headless_count") or 0),
+            "selenium_procs": int(st.get("selenium_procs") or 0),
             "bge_procs": int(st.get("bge_procs") or 0),
             "version_enters": int(st.get("version_enters") or 0),
             "version_latest_seen": st.get("version_latest_seen") or "",

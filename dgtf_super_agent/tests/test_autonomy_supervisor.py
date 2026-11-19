@@ -410,6 +410,47 @@ class TestChiefGuardian(unittest.TestCase):
                       restart_client=lambda r: calls.append(1) or {"ok": True})
             self.assertEqual(calls, [])
 
+    def test_parse_automation_rows_detects_driver(self):
+        old = guard_mod._process_info
+        guard_mod._process_info = lambda pid: {}
+        try:
+            d = guard_mod._parse_automation_rows([
+                {"ProcessId": 1, "ParentProcessId": 2,
+                 "Name": "msedgedriver.exe",
+                 "CommandLine": "msedgedriver.exe --port=1"},
+                {"ProcessId": 3, "ParentProcessId": 4,
+                 "Name": "msedge.exe",
+                 "CommandLine": "msedge --headless"},
+                {"ProcessId": 5, "ParentProcessId": 6,
+                 "Name": "python.exe",
+                 "CommandLine": "python rag_embed_service.py"}])
+        finally:
+            guard_mod._process_info = old
+        self.assertEqual(len(d["drivers"]), 1)
+        self.assertEqual(len(d["headless"]), 1)
+        self.assertEqual(d["bge_procs"], 1)
+
+    def test_automation_scan_drivers_only_creates_action(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            now = time.time()
+            st = guard_mod._load_state(root)
+            st["app_pid_change_history"] = [now - 60 * i for i in range(4)]
+            st["app_flapping"] = True
+            guard_mod._save_state(root, st)
+            scan = {"headless": [],
+                    "drivers": [{"pid": 1, "parent": 2,
+                                 "name": "msedgedriver.exe",
+                                 "cmd": "msedgedriver.exe --port=1"}],
+                    "bge_procs": 2}
+            g = supervise(td, {"app": {"ok": True, "pid": 123}},
+                          cooldown_s=9999,
+                          automation_scanner=lambda: scan)
+            self.assertEqual(g["state"]["selenium_procs"], 1)
+            acts = (root / "dgtf_memory" /
+                    "improvement_actions.jsonl").read_text(encoding="utf-8")
+            self.assertIn("guardian:headless_automation", acts)
+
     def test_chief_restart_pid_change_is_not_external(self):
         with tempfile.TemporaryDirectory() as td:
             down = {"app": {"ok": False, "error": "down", "pid": 111,
