@@ -213,6 +213,29 @@ class TestChiefGuardian(unittest.TestCase):
             self.assertIn("app_flapping_sustained", alerts)
             self.assertGreaterEqual(snap["flapping_alerts"], 1)
 
+    def test_hot_churn_restart_grace(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            now = time.time()
+            st = guard_mod._load_state(root)
+            st["app_pid_change_history"] = [now - 60 * i for i in range(8)]
+            st["app_down_since"] = now
+            st["app_pid"] = 111
+            st["app_flapping"] = True
+            guard_mod._save_state(root, st)
+            calls = []
+            down = {"app": {"ok": False, "error": "down", "pid": 111,
+                            "port_open": False}}
+            supervise(td, down, cooldown_s=0, repair_enabled=True,
+                      launcher=lambda r: calls.append(1) or {"ok": True})
+            self.assertEqual(calls, [])
+            st = guard_mod._load_state(root)
+            st["app_down_since"] = now - 10
+            guard_mod._save_state(root, st)
+            supervise(td, down, cooldown_s=0, repair_enabled=True,
+                      launcher=lambda r: calls.append(1) or {"ok": True})
+            self.assertEqual(len(calls), 1)
+
     def test_chief_restart_pid_change_is_not_external(self):
         with tempfile.TemporaryDirectory() as td:
             down = {"app": {"ok": False, "error": "down", "pid": 111,

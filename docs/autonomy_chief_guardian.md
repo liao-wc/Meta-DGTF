@@ -35,6 +35,9 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
   不再因 safe-delete 失败留下僵尸锁。
 - **按需拉起**：项目健康出现 `mission_worker_needed`（queued>0 且 worker 不在）时，
   总守护安全拉起一个 mission_worker（120s 冷却，OS 锁防重复）。
+- **重启风暴规则兜底**：`app_flapping` 或 1h pid 变化≥8 时，App 刚 down 的
+  前 **8s** 总守护不抢跑（让外部重启动作先完成）；超过宽限仍由总守护恢复，
+  避免双启动竞争。
 - **动态节拍**：正常 15s；项目 high 异常（project_ok=False）10s；degraded/App down 5s；
   flapping 期间 5s（更快抓到外部重启父进程）；心跳记录 next_interval；
   low 异常（熔断/证据过期）不改变节拍。

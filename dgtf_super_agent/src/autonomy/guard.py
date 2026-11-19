@@ -590,8 +590,19 @@ def supervise(root=".", sensors: dict = None, launcher=None,
     if st["degraded"]:
         eff_cooldown = max(float(cooldown_s), ESCALATE_COOLDOWN_S)
     last = float(st.get("last_app_restart") or 0)
+    # 规则兜底：外部重启风暴期，App 刚 down 的几秒内先让外部重启动作完成，
+    # 总守护不抢跑；超过宽限仍由总守护恢复，避免“双启动”竞争。
+    _hot = bool(st.get("app_flapping")
+                or int(st.get("app_pid_changes_1h") or 0) >= 8)
+    try:
+        _down_age = (now - float(st.get("app_down_since") or now)
+                     if app_down else 0.0)
+    except Exception:  # noqa: BLE001
+        _down_age = 0.0
+    _grace = 8.0 if _hot else 0.0
     if (app_down and not _port_open and repair_enabled
-            and (now - last) >= eff_cooldown):
+            and (now - last) >= eff_cooldown
+            and _down_age >= _grace):
         launch = launcher or _default_launcher
         try:
             res = launch(r)
