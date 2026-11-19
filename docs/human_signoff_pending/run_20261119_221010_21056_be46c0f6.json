@@ -381,25 +381,25 @@
       "status": "fail",
       "self_eval": {
         "label": "unsolved",
-        "reason": "答案正文全部为占位符 __BUDGET_STOP__，未提供任何 2026 年研究证据、因果结论或家庭与学校干预措施。",
+        "reason": "答案全文仅为占位符，未包含任何研究证据、因果结论或干预措施。",
         "explicit": true
       },
-      "reason": "规则验证 fail、AI 双评一致判定 unsolved、外部基准 not_matched，三项相互印证，产物答案实质为空，故整体判定 fail。",
+      "reason": "三项验证结果一致表明没有有效产出：规则验证失败、AI双评均为unsolved、外部基准未匹配，并且答案本身仅为占位符。",
       "authority": "dsh_agent_guardian",
       "runner": "app-dsh-headless",
-      "agent_session_id": "session-77f466aa-0631-4b03-89a2-deb05824c382",
-      "completed_at": "2026-11-20T04:18:53"
+      "agent_session_id": "session-916b1530-734f-4178-851e-d767ea7c91e0",
+      "completed_at": "2026-11-20T06:18:45"
     },
     "external_validation_completed": true,
-    "completed_at": "2026-11-20T04:18:53"
+    "completed_at": "2026-11-20T06:18:46"
   },
   "artifact_trace": {
     "schema": "dgtf.artifact_trace.v1",
     "run_id": "run_20261119_221010_21056_be46c0f6",
-    "md": "20261120_041843_社交媒体与短视频使用对青少年心理健康的影.md",
+    "md": "20261120_061831_社交媒体与短视频使用对青少年心理健康的影.md",
     "md_sha256": "9ba24f3b33da9c700799aa58c6c9337525787d5b9f759ca3abef410866b3d133",
-    "packed": "20261120_041843_社交媒体与短视频使用对青少年心理健康的影.packed.json",
-    "packed_sha256": "9992a0cfbac6c9cf0ef0871168719ecb66f767d97c9a0b155853d6b3a7efc29d",
+    "packed": "20261120_061831_社交媒体与短视频使用对青少年心理健康的影.packed.json",
+    "packed_sha256": "d96b0ccd08b71893b86965ee703809107f8358bb12bc3056fc3f1d274e68f2e9",
     "git_sha": "3e5981fc",
     "engine_version": "V2.4.1"
   },
@@ -441,17 +441,17 @@
         "status": "fail",
         "self_eval": {
           "label": "unsolved",
-          "reason": "答案正文全部为占位符 __BUDGET_STOP__，未提供任何 2026 年研究证据、因果结论或家庭与学校干预措施。",
+          "reason": "答案全文仅为占位符，未包含任何研究证据、因果结论或干预措施。",
           "explicit": true
         },
-        "reason": "规则验证 fail、AI 双评一致判定 unsolved、外部基准 not_matched，三项相互印证，产物答案实质为空，故整体判定 fail。",
+        "reason": "三项验证结果一致表明没有有效产出：规则验证失败、AI双评均为unsolved、外部基准未匹配，并且答案本身仅为占位符。",
         "authority": "dsh_agent_guardian",
         "runner": "app-dsh-headless",
-        "agent_session_id": "session-77f466aa-0631-4b03-89a2-deb05824c382",
-        "completed_at": "2026-11-20T04:18:53"
+        "agent_session_id": "session-916b1530-734f-4178-851e-d767ea7c91e0",
+        "completed_at": "2026-11-20T06:18:45"
       },
       "external_validation_completed": true,
-      "completed_at": "2026-11-20T04:18:53"
+      "completed_at": "2026-11-20T06:18:46"
     },
     "ai": {
       "status": "fail",

@@ -91,7 +91,7 @@
   {
    "name": "record3:unittest_replay",
    "ok": true,
-   "detail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.017s\n\nOK\n"
+   "detail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.026s\n\nOK\n"
   },
   {
    "name": "record3:verifier_replay",
