@@ -913,7 +913,14 @@ def _parse_nl_long_steps(t: str):
             steps.append({"op": "test", "target": m.group("target")})
             continue
         return []
-    return steps if len(steps) >= 2 else []
+    merged = []
+    for st in steps:
+        if (st.get("op") == "source_delivery" and merged
+                and merged[-1].get("op") == "source_delivery"):
+            merged[-1].setdefault("files", []).extend(st.get("files") or [])
+        else:
+            merged.append(st)
+    return merged if len(merged) >= 2 else []
 
 
 def _long_task_result(task: str, c: dict, emit=None):

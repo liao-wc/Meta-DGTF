@@ -395,7 +395,9 @@ class TestSourceDelivery(unittest.TestCase):
                 + "B = 2" + _nl + bt + _nl
                 + "然后读取 docs/base.md。确认交付 确认执行")
         steps = _parse_nl_long_steps(task)
-        self.assertEqual([x["files"][0]["path"] for x in steps[:2]],
+        self.assertEqual(len(steps), 2)
+        self.assertEqual(steps[0].get("op"), "source_delivery")
+        self.assertEqual([f["path"] for f in steps[0]["files"]],
                          ["dgtf_super_agent/src/a.py",
                           "dgtf_super_agent/src/b.py"])
         out = _long_task_result(task, {

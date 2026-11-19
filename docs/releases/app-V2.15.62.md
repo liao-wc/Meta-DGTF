@@ -66,3 +66,10 @@
 - 主工作区无交付文件；两个独立 branch/commit。
 - 单测：多文件 fenced 解析/执行 PASS。
 - 证据：docs/reports/dialog_nl_multi_fenced_20261120.json、docs/ui_dialog_nl_multi_fenced.png
+
+## 多文件合并单 worktree 交付（补充）
+- 连续 fenced 源码步骤自动合并为一个 source_delivery，单 worktree/单 branch/单 commit。
+- 实机：nl_single_a.py + nl_single_b.py 同分支交付 + 读取 acceptance，2/2 PASS。
+- branch=autonomy/20261120-054929-8622de，commit=df96d446439c，主工作区无文件。
+- 单测：多文件合并步骤 PASS。
+- 证据：docs/reports/dialog_nl_multi_single_worktree_20261120.json、docs/ui_dialog_nl_multi_single_worktree.png
