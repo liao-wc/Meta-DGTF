@@ -1,0 +1,23 @@
+{
+ "schema": "dgtf.source_merge_approval.v1",
+ "delivery_id": "sd-afe660ff91a9",
+ "attempts": {
+  "no_approver": {
+   "ok": false,
+   "error": "approval_required"
+  },
+  "wrong_role": {
+   "ok": false,
+   "error": "role_mismatch"
+  },
+  "ok": {
+   "ok": true,
+   "error": ""
+  }
+ },
+ "main_file_exists": true,
+ "main_file_content": "AP = 1\n",
+ "record_approver": "alice",
+ "record_role": "owner",
+ "ok": true
+}
