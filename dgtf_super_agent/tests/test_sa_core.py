@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
+import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from dgtf_super_agent.src.dgtf_arch import sa_core
@@ -215,6 +217,19 @@ class TestOptionalBackendsInDefaultBrain(unittest.TestCase):
                 {"backend_registry": reg})
         self.assertEqual(out["answer"], "2026-11-18")
         self.assertEqual(backend.calls, 0)
+
+    def test_force_requested_write_creates_file_and_evidence(self):
+        with tempfile.TemporaryDirectory() as td:
+            path, note, ev = sa_core._force_requested_write(
+                "在工作区 tmp 目录创建文件 sa_real_write.txt，内容为 hello-from-SA",
+                "", {"root": td, "permission": "workspace-write"})
+            self.assertEqual(path, "tmp/sa_real_write.txt")
+            self.assertIn("已写入", note)
+            self.assertTrue((Path(td) / path).is_file())
+            self.assertEqual((Path(td) / path).read_text(encoding="utf-8"),
+                             "hello-from-SA")
+            self.assertEqual(ev.get("tool"), "write_file")
+            self.assertTrue(ev.get("ok"))
 
 
 if __name__ == "__main__":

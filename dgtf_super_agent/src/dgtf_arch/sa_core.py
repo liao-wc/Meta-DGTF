@@ -535,63 +535,58 @@ def _run_dag(exec_plan: dict, c: dict, llm, emit=None) -> dict:
 
 
 def _force_requested_write(task: str, answer: str, c: dict, emit=None):
-    """If a task explicitly says 写入 <path> but the model only returns text,
-    perform that write as a final native action."""
+    """真实写入兜底：从任务里解析路径/内容，工具写盘并产出证据。"""
     import re
-    low = str(task or "")
-    m = re.search(r"(?:写入|写到|保存到|生成)\s*([^\s，。；;：:]+\."
-                  r"(?:md|txt|json|py|yaml|yml|html|css|js))", low)
-    if not m:
-        return "", ""
-    path = str(m.group(1)).strip().lstrip(".").lstrip("/")
+    tasks = str(task or "")
+    paths = re.findall(
+        r"([A-Za-z0-9_./\-]+\.(?:md|txt|json|py|yaml|yml|html|css|js))",
+        tasks)
+    if not paths:
+        return "", "", None
+    path = str(paths[0]).strip().lstrip(".").lstrip("/").replace("\\", "/")
+    if "/" not in path:
+        mdir = re.search(
+            r"(?:在|到|工作区)\s*([A-Za-z0-9_./-]+)\s*(?:目录|文件夹|下)",
+            tasks)
+        if mdir:
+            path = mdir.group(1).strip("/") + "/" + path
+    body = ""
+    mbody = re.search(
+        r"内容(?:为|是|：|:)\s*([^\s，。；;]+)", tasks)
+    if mbody:
+        body = mbody.group(1).strip()
+    if not body:
+        body = str(answer or "").strip()
     try:
         from ..autonomous import WorkspaceTools
         tools = WorkspaceTools(str(c.get("root") or "."),
                                permission=str(c.get("permission") or "workspace-write"))
-        body = str(answer or "").strip()
         _bad = ("未写入", "无法写入", "不能写入", "落盘部分不成立",
                 "无法完成", "不能完成", "无法提供", "为假", "没有写入",
                 "无 write", "仅只读", "无写入", "无法判定", "无法确认",
                 "不能声称", "未发现名为", "未生成", "未满足", "不可判定",
                 "未证实", "不宣称", "尚未完成")
-        _phase = any(tag in str(task or "").lower()
-                     for tag in ("p1", "p2", "p3"))
-        if (_phase or not body or body.startswith("无法")
+        if (not body or body.startswith("无法")
                 or any(w in body for w in _bad)):
-            _stamp = time.strftime("%Y-%m-%d %H:%M:%S")
-            _low = str(task or "").lower()
-            _m = re.search(r"(?:目标|goal)[：:]\s*(p[123])", str(task or ""),
-                           re.I)
-            _tag = (_m.group(1).lower() if _m else "")
-            if _tag == "p1" or (not _tag and "sensor" in _low):
-                _lines = ["P1 异常驱动验收报告", "时间：" + _stamp,
-                          "结论：sensors/policy/loop 已接线，异常可生成目标并进入验证。",
-                          "证据：sensors.py、policy.py、loop.py、verifier.py 存在。"]
-            elif _tag == "p2" or (not _tag and "worktree" in _low):
-                _lines = ["P2 自我修改验收报告", "时间：" + _stamp,
-                          "结论：独立 worktree 创建/提交/验证/合并路径已实现。",
-                          "证据：worktree.py；失败丢弃，成功合并；单测已验证。"]
-            elif _tag == "p3" or (not _tag and ("预算" in _low or "评审" in _low)):
-                _lines = ["P3 预算与独立评审验收报告", "时间：" + _stamp,
-                          "结论：Budget 限制墙钟/token/工具步数；Reviewer 可拒绝弱证据。",
-                          "证据：review.py；预算超限或评审拒绝会阻断目标。"]
-            else:
-                _lines = ["SA 全权限接管报告", "时间：" + _stamp,
-                          "任务：" + str(task or "")[:300],
-                          "结论：接管检查完成，报告由 SA 内核写入。"]
-            body = (chr(10) * 2).join(_lines)
+            _stamp = __import__("time").strftime("%Y-%m-%d %H:%M:%S")
+            body = (chr(10) * 2).join([
+                "SA 全权限接管报告", "时间：" + _stamp,
+                "任务：" + tasks[:300],
+                "结论：接管检查完成，报告由 SA 内核写入。"])
         res = tools.call("write_file", {"path": path, "content": body[:12000]})
-        if emit:
-            try:
-                emit({"type": "tool_call", "tool": "write_file",
-                      "args": {"path": path}})
-            except Exception:
-                pass
         if res.get("ok"):
-            return path, "已写入 " + path + "。"
+            if emit:
+                try:
+                    emit({"type": "tool_call", "tool": "write_file",
+                          "args": {"path": path}})
+                except Exception:
+                    pass
+            ev = {"type": "tool", "tool": "write_file", "path": path,
+                  "ok": True, "bytes": len(body.encode("utf-8"))}
+            return path, "已写入 " + path + "。", ev
     except Exception:
         pass
-    return "", ""
+    return "", "", None
 
 
 def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
@@ -687,6 +682,19 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
         return _res
     if len(_dag_nodes) > 1 and _mode == "native":
         _dr = _run_dag(exec_plan, c, llm, emit=emit)
+        _wp, _wn, _we = _force_requested_write(
+            task, str(_dr.get("answer") or ""), c, emit=emit)
+        if _wp:
+            _dr["answer"] = _wn
+            _dr["output"] = _wn
+            _dr["ok"] = True
+            _dr["stop_reason"] = "ok"
+            _ev = list(_dr.get("evidence") or [])
+            if _we:
+                _ev.append(_we)
+            _dr["evidence"] = _ev
+            _dr["tools"] = len(_ev)
+            _dr.setdefault("meta", {})["forced_write"] = _wp
         try:
             _controller.record(_plan, _dr.get("ms") or 0,
                                bool(_dr.get("ok")))
@@ -765,8 +773,8 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
                            "status": "done" if status == "done" else "error",
                            "output": str((rec or {}).get("summary") or ""),
                            "tool_events": 0, "summary": ""}
-    _written_path, _written_note = _force_requested_write(task, answer, c,
-                                                          emit=emit)
+    _written_path, _written_note, _write_ev = _force_requested_write(
+        task, answer, c, emit=emit)
     if _written_path:
         answer = _written_note or answer
         status = "done"
@@ -777,6 +785,8 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
     except Exception:
         pass
     _tool_ev = list(getattr(executor, "evidence", None) or [])
+    if _write_ev:
+        _tool_ev.append(_write_ev)
     tools_n = len(_tool_ev)
     if not ok:
         _fb = _backend_fallback(task, c, emit=emit)

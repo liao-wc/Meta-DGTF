@@ -1,0 +1,20 @@
+{
+ "sec": 180.19,
+ "status": "done",
+ "backend": "sa_core",
+ "task_class": "write",
+ "planned_backend": "dsh",
+ "effective_backend": "sa_core",
+ "fast_path": false,
+ "file_exists": true,
+ "content": "hello-from-SA",
+ "final": "已写入 tmp/sa_real_write.txt。",
+ "attempts": [
+  {
+   "backend": "sa_core",
+   "ok": true,
+   "note": "dag nodes=2",
+   "ms": 171411
+  }
+ ]
+}
