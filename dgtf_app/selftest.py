@@ -2504,6 +2504,11 @@ def main() -> int:
           and "dshLiveHasMore" in js
           and "loadEarlierDshEvents" in js,
           "")
+    check("SA 运行头历史会话按钮右对齐，其余内容居中",
+          "body.sa-agent-mode #sa-history-wrap" in css
+          and "padding-right:176px" in css
+          and "flex-wrap:nowrap !important" in css,
+          "")
     check("对话自动追踪最新消息：沿用跟随中/已暂停按钮 + 空闲跟随 + 用户滚动暂停",
           'id="dsh-follow-btn"' in html
           and html.count('id="dsh-follow-btn"') == 1

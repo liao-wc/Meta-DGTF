@@ -213,6 +213,26 @@ class TestMoreRuntime(unittest.TestCase):
         self.assertEqual(len(ap), 1)
         self.assertEqual(len(rj), 0)
 
+    def test_route_preference_candidate_chain(self):
+        from dgtf_super_agent.src.backend_dispatch import (
+            BackendPort, BackendRegistry, KIND_CHAT, COST_PAID)
+        from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+            ActionStats, route_preference)
+        class B(BackendPort):
+            def __init__(self, name, quality):
+                self.name = name
+                self.kind = KIND_CHAT
+                self.quality = quality
+                self.cost = COST_PAID
+        with tempfile.TemporaryDirectory() as td:
+            st = ActionStats(td)
+            for _ in range(3):
+                st.record("backend", "a", True, 100)
+                st.record("backend", "b", True, 900)
+            reg = BackendRegistry(); reg.register(B("a", 4)); reg.register(B("b", 3))
+            pref = route_preference(td, "你好", {}, reg, min_n=2)
+        self.assertEqual(pref, "a")
+
 
 if __name__ == "__main__":
     unittest.main()

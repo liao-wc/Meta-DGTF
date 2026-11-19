@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.29"
+APP_VERSION = "2.15.30"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -22750,16 +22750,8 @@ class Handler(BaseHTTPRequestHandler):
                     #   时仍以显式为准（plan 里 backend 优先于一切）。
                     if _payload_ur.get("prefer_backend"):
                         _d_ctx["prefer_backend"] = str(_payload_ur["prefer_backend"])
-                    else:
-                        try:
-                            from dgtf_super_agent.src.dgtf_arch.action_runtime import (
-                                preferred_backend as _pref_be)
-                            _pb = _pref_be(
-                                Path(__file__).resolve().parent.parent)
-                            if _pb:
-                                _d_ctx["prefer_backend"] = _pb
-                        except Exception:
-                            pass
+                    # 未显式指定时，由 route_preference 在 plan 候选链内做动态选择，
+                    # 避免把不在候选链里的全局最优后端塞进 ctx。
                     for _k in ("backend", "engine", "route", "rounds",
                                "use_kernel_engine", "output_mode",
                                "actions", "dry_run", "needs_tools",

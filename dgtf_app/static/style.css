@@ -2637,6 +2637,27 @@ html body:not(.sa-agent-mode) #sa-history-back.hidden{
   pointer-events:none !important;
 }
 
+/* SA 运行头：历史会话按钮固定在右侧，标题/元信息/治理状态居中且不折行。 */
+body.sa-agent-mode .runlog-head{position:relative}
+body.sa-agent-mode #sa-history-wrap{
+  position:absolute !important;
+  right:0 !important;
+  top:50% !important;
+  transform:translateY(-50%) !important;
+  z-index:3;
+}
+body.sa-agent-mode .rl-head-l,
+body.sa-agent-mode .rl-head-r{flex:0 0 auto !important}
+body.sa-agent-mode .rl-head-c{
+  flex:1 1 auto !important;
+  justify-content:center !important;
+  flex-wrap:nowrap !important;
+}
+body.sa-agent-mode .rl-meta{flex-wrap:nowrap !important;white-space:nowrap !important}
+body.sa-agent-mode .rl-head-r{padding-right:176px !important}
+/* 返回按钮放在历史按钮左侧，保证历史按钮贴右缘。 */
+#sa-history-back{order:-1}
+
 /* 状态灯：不可用=灰；有活动=蓝；不可用时不允许活动蓝覆盖 */
 #env-info .dot.no,
 #env-info .dot.no.active{background:var(--t3) !important;box-shadow:none !important}

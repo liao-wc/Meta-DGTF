@@ -6,11 +6,11 @@
     "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
     "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
     "status": "fail",
-    "reason": "规则验证 fail 且证据数为 0、AI 双评均判 unsolved（qwen 经 fallback 降级）、外部基准未匹配，三项一致指向自检未完成。",
+    "reason": "答案明确表示未取得守护状态、待办队列与错误日志，导致自检未完成有效检查；同时规则验证为 fail、AI 双评均为 unsolved、外部基准 not_matched，三项验证一致判定为未解决。",
     "authority": "dsh_agent_guardian",
     "runner": "app-dsh-headless",
-    "agent_session_id": "session-2eface0a-db1f-4806-9220-63d6939e4468",
-    "completed_at": "2026-11-19T14:26:05",
+    "agent_session_id": "session-0ac093e2-1e3c-4d0b-bc07-33c387fcf44d",
+    "completed_at": "2026-11-19T14:43:40",
     "validation_status": "fail",
     "validation_authority": "ai_dual_review",
     "rules": "fail",
@@ -18,12 +18,58 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "unsolved",
-      "reason": "答案未获取任何实时数据，未完成守护、待办与错误检查，仅给出重试建议。",
+      "reason": "产物如实暴露了数据缺失，但没有完成守护状态、待办队列和错误日志中的任何一项实际检查，因此未能解决该自检请求。",
       "explicit": true
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261119_120034",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
+      "status": "fail",
+      "reason": "答案明确表示未取得守护状态、待办队列与错误日志，导致自检未完成有效检查；同时规则验证为 fail、AI 双评均为 unsolved、外部基准 not_matched，三项验证一致判定为未解决。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-0ac093e2-1e3c-4d0b-bc07-33c387fcf44d",
+      "completed_at": "2026-11-19T14:43:40",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "产物如实暴露了数据缺失，但没有完成守护状态、待办队列和错误日志中的任何一项实际检查，因此未能解决该自检请求。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261119_120034",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
+      "status": "fail",
+      "reason": "三项验证完整且一致地指向未解决：规则验证fail、AI双评均为unsolved、外部基准未匹配，故判定fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-9249bdaa-31c2-4a48-9122-54b70c21fe33",
+      "completed_at": "2026-11-19T14:43:12",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案未获取任何运行时数据，守护状态、待办队列与错误日志均未检查，仅建议重试，未完成自检任务。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261119_120034",
@@ -4518,52 +4564,6 @@
       "self_eval": {
         "label": "unsolved",
         "reason": "答案明确拒绝给出各经济体2025年GDP增速的具体数值，只提供定性趋势判断，未满足问题对精确数字的要求。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261113_214630",
-      "question": "水的三态变化有哪些驱动因素",
-      "answer_excerpt": "水的三态变化（固态冰、液态水、气态水蒸气）本质是水分子聚集状态与运动方式的改变，其驱动因素可从能量、环境与成核三个层面理解。\n\n一、能量因素（根本驱动）\n1. 温度/热量：吸热使分子平均动能增大，冰→水→水蒸气；放热使分子动能降低，水蒸气→水→冰。温度是相变方向最直观的宏观标志。\n2. 潜热：相变时吸收或释放的潜热（熔化热、汽化热、升华热）不改变温度，只改变分子间结合状态，是相变的能量账本。\n\n二、环境因素（边界条件）\n3. 压强：压强改变会移动相变温度与相界。例如低压下水的沸点降低（高原煮水难熟），高压下冰的熔点略降；三相点（约0.01℃、611.7 Pa）是三相共存的条件。\n4. 水蒸气分压/湿度：蒸发与凝结的净方向取决于水面饱和蒸气压与环境水汽分压之差；湿度低则蒸发快，湿度高则凝结占优。\n5. 气流与暴露面积：通风和增大表面积加快蒸发与升华，属于传质条件而非相变本质。\n\n三、成核与动力学因素（决定“何时、多快”）\n6. 凝结核/成核位点：纯净水可过冷而不结冰，尘埃、容器壁、冰晶等提供成核界面，降低成核能垒。\n7. 过冷/过热与亚稳态：相变并非到温即变，存在过冷、过热、过饱和等亚稳",
-      "status": "partial",
-      "reason": "规则验证因证据数为0判fail、外部基准GSM8K与物理常识题不匹配，仅AI双评通过（且qwen为fallback），三项验证结果不一致、证据链不完整。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-2ee2eac1-a3e6-4ad1-a1c5-7f936d720a38",
-      "completed_at": "2026-11-13T21:52:56",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "solved",
-        "reason": "答案系统覆盖能量、环境、成核与动力学等驱动因素并解释机制，直接回应了问题。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261113_211128",
-      "question": "2026 北京公众考古季闭幕式发布了哪些考古新发现？",
-      "answer_excerpt": "截至当前可核验的公开信息，2026北京公众考古季闭幕式尚未举行，因此没有该闭幕式发布的考古新发现可供列出。北京公众考古季通常由北京市文物局及相关考古机构在年度内组织，闭幕式发布内容一般包括当年北京地区配合基本建设或主动发掘的重要考古成果，例如城市副中心、琉璃河遗址、金中都遗址、长城沿线等相关工作的阶段性新发现。要获得闭幕式当天发布的准确清单，需以北京市文物局官方通稿、闭幕式现场发布材料或权威媒体报道为准；在闭幕式实际举行并公布之前，任何具体遗址名称与发现内容都不应视为已确认信息。\n\n保留的张力/未判定：问题预设2026北京公众考古季闭幕式已经举行并发布了新发现，但该闭幕式是否已举行、发布清单是否存在，目前无法从可核验公开信息中确认；同时闭幕式发布内容通常是对当季已有考古成果的集中公布，而非全新发掘的首次披露，二者边界需保留。\n残余风险：若闭幕式已在低关注度场合举行而公开报道滞后，或发布内容仅见于现场材料、地方媒体简讯，则本回答可能遗漏具体遗址与发现名称；此外将往年公众考古季闭幕式发布内容误当作2026年内容的风险存在。\n证伪条件：北京市文物局或闭幕式主办方发布2026北京公众考古季闭幕",
-      "status": "fail",
-      "reason": "规则验证结果为 fail；AI 双评不一致（dsh 未解决、qwen 部分）；外部基准未匹配。由于这三项验证不完整且不一致、答案还包含事实错误，因此判定为 fail。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-057a88aa-3d43-4deb-83ae-2ba3ef80badd",
-      "completed_at": "2026-11-13T21:22:26",
-      "validation_status": "fail",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "unsolved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "答案断言闭幕式尚未举行，但闭幕式已于2026年10月31日在延庆世园公园举办，发布了延庆南老君堂、密云西大桥、房山琉璃河、丰台汉晋沉船、昌平大岭沟隋代长城等新发现，因此核心结论与事实相反。",
         "explicit": true
       },
       "human_signoff_required": true

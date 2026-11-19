@@ -174,6 +174,21 @@ class TestArchitecturePolicy(unittest.TestCase):
                       dsh_launcher=lambda r: calls.append(1) or {"ok": True})
             self.assertEqual(calls, [])
 
+    def test_mission_worker_needed_triggers_start_once(self):
+        with tempfile.TemporaryDirectory() as td:
+            sensors = {"app": {"ok": True}, "architecture": {"ok": True},
+                       "project": {"ok": True,
+                                   "anomalies": [{"kind": "mission_worker_needed"}]}}
+            calls = []
+            g = supervise(td, sensors, cooldown_s=9999,
+                          mission_launcher=lambda r: calls.append(1) or {"ok": True, "pid": 1})
+            supervise(td, sensors, cooldown_s=9999,
+                      mission_launcher=lambda r: calls.append(1) or {"ok": True, "pid": 1})
+            self.assertEqual(len(calls), 1)
+            acts = [a.get("action") for a in g.get("actions") or []]
+            self.assertIn("start_mission_worker", acts)
+            self.assertEqual(g["state"]["mission_worker_starts"], 1)
+
     def test_dsh_gui_running_is_never_restarted(self):
         with tempfile.TemporaryDirectory() as td:
             sensors = {"app": {"ok": True},

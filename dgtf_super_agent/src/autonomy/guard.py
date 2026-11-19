@@ -190,6 +190,24 @@ def _dsh_process_running() -> bool:
         return False
 
 
+def _default_mission_launcher(root: Path) -> dict:
+    """按需拉起 mission_worker（内核用常驻 OS 锁，重复启动会自行退出）。"""
+    script = root / "scripts" / "mission_worker.py"
+    if not script.is_file():
+        return {"ok": False, "error": "mission_worker_missing"}
+    cmd = [_pythonw(), str(script), "--interval", "2", "--slot", "0",
+           "--idle-exit", "120"]
+    try:
+        p = subprocess.Popen(
+            cmd, cwd=str(root), stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        return {"ok": True, "pid": int(getattr(p, "pid", 0) or 0)}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (
+            type(exc).__name__, str(exc)[:200])}
+
+
 def _default_dsh_launcher(root: Path) -> dict:
     if _dsh_process_running():
         return {"ok": False, "reason": "gui_running"}
@@ -211,7 +229,7 @@ def _default_dsh_launcher(root: Path) -> dict:
 
 def supervise(root=".", sensors: dict = None, launcher=None,
               cooldown_s: float = 300.0, repair_enabled=None,
-              dsh_launcher=None) -> dict:
+              dsh_launcher=None, mission_launcher=None) -> dict:
     """Observe 11 layers + App; repair only the safe, reversible part.
 
     ★ 2026-11-19：App 总守护（chief guardian）契约。
@@ -354,8 +372,25 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                    "result": res_d})
     project = dict(s.get("project") or {})
     st["project_ok"] = project.get("ok")
-    st["project_anomalies"] = [a.get("kind")
-                               for a in (project.get("anomalies") or [])][:12]
+    _proj_anoms = project.get("anomalies") or []
+    st["project_anomalies"] = [a.get("kind") for a in _proj_anoms][:12]
+    # 队列有 pending 但 mission_worker 不在：安全拉起一个（常驻锁防重复）。
+    if (repair_enabled
+            and any(a.get("kind") == "mission_worker_needed"
+                    for a in _proj_anoms)
+            and (now - float(st.get("last_mission_worker_start") or 0)) >= 120):
+        _ml = mission_launcher or _default_mission_launcher
+        try:
+            _mres = _ml(r)
+        except Exception as exc:  # noqa: BLE001
+            _mres = {"ok": False, "error": "%s: %s" % (
+                type(exc).__name__, str(exc)[:200])}
+        st["last_mission_worker_start"] = now
+        st["mission_worker_starts"] = int(st.get("mission_worker_starts") or 0) + 1
+        actions.append({"action": "start_mission_worker",
+                        "result": _mres, "ts": now})
+        _event(r, {"ts": now, "role": ROLE,
+                   "event": "start_mission_worker", "result": _mres})
     arch = dict(s.get("architecture") or {})
     arch_bad = [a for a in (arch.get("anomalies") or [])
                 if str(a.get("kind") or "").startswith("arch_")]
@@ -393,6 +428,7 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 "app_busy_ticks": int(st.get("app_busy_ticks") or 0),
                 "project_ok": st.get("project_ok"),
                 "project_anomalies": st.get("project_anomalies") or [],
+                "mission_worker_starts": int(st.get("mission_worker_starts") or 0),
                 "dsh_gui_running": bool(st.get("dsh_gui_running"))}}
 
 
@@ -421,6 +457,7 @@ def status(root=".") -> dict:
             "app_busy_ticks": int(st.get("app_busy_ticks") or 0),
             "project_ok": st.get("project_ok"),
             "project_anomalies": st.get("project_anomalies") or [],
+            "mission_worker_starts": int(st.get("mission_worker_starts") or 0),
             "dsh_gui_running": bool(st.get("dsh_gui_running")),
             "last_actions": st.get("last_actions") or [],
             "last_error": st.get("last_app_error") or ""}
