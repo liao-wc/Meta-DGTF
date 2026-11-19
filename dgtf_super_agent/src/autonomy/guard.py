@@ -455,11 +455,33 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                    "outages_1h": st["app_outages_1h"]})
         st["alerts_total"] = int(st.get("alerts_total") or 0) + 1
         st["last_alert_ts"] = now
-        _alert(r, {"kind": "app_flapping", "severity": "med",
+        st["last_flap_alert_ts"] = now
+        st["last_flap_alert_ts"] = now
+        _alert(r, {"kind": "app_flapping",
+                   "severity": ("high" if st["app_pid_changes_1h"] >= 8
+                                else "med"),
                    "detail": "pid_changes_1h=%s outages_1h=%s" % (
                        st["app_pid_changes_1h"],
                        st["app_outages_1h"]),
                    "source": st.get("last_external_app_source") or {}})
+    elif st["app_flapping"]:
+        # 持续 flapping：每 30 分钟重复告警一次，避免只记录跳变后失声。
+        try:
+            _last_flap_alert = float(st.get("last_flap_alert_ts") or 0)
+        except Exception:  # noqa: BLE001
+            _last_flap_alert = 0.0
+        if now - _last_flap_alert >= 1800:
+            st["last_flap_alert_ts"] = now
+            st["flapping_alerts"] = int(st.get("flapping_alerts") or 0) + 1
+            st["alerts_total"] = int(st.get("alerts_total") or 0) + 1
+            st["last_alert_ts"] = now
+            _alert(r, {"kind": "app_flapping_sustained",
+                       "severity": ("high" if st["app_pid_changes_1h"] >= 8
+                                    else "med"),
+                       "detail": "pid_changes_1h=%s outages_1h=%s" % (
+                           st["app_pid_changes_1h"],
+                           st["app_outages_1h"]),
+                       "source": st.get("last_external_app_source") or {}})
     elif _prev_flap and not st["app_flapping"]:
         _event(r, {"ts": now, "role": ROLE, "event": "app_flapping_clear",
                    "pid_changes_1h": st["app_pid_changes_1h"],
@@ -603,6 +625,7 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 "app_outages_1h": int(st.get("app_outages_1h") or 0),
                 "app_flapping": bool(st.get("app_flapping")),
                 "alerts_total": int(st.get("alerts_total") or 0),
+                "flapping_alerts": int(st.get("flapping_alerts") or 0),
                 "dsh_gui_running": bool(st.get("dsh_gui_running"))}}
 
 
@@ -679,6 +702,7 @@ def status(root=".") -> dict:
             "app_outages_1h": int(st.get("app_outages_1h") or 0),
             "app_flapping": bool(st.get("app_flapping")),
             "alerts_total": int(st.get("alerts_total") or 0),
+            "flapping_alerts": int(st.get("flapping_alerts") or 0),
             "dsh_gui_running": bool(st.get("dsh_gui_running")),
             "last_actions": st.get("last_actions") or [],
             "last_error": st.get("last_app_error") or ""}

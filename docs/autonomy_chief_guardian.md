@@ -159,8 +159,11 @@ python scripts/app_system_check.py --repair    # 巡检：缺失时自动拉起�
 ## 9. 外部重启归因（2026-11-19）
 
 - **flapping 告警**：进入 flapping 时除事件外写 `dgtf_memory/autonomy/alerts.jsonl`
-  （kind/severity/detail/source），state 记录 `alerts_total/last_alert_ts`，
-  供人/其它会话审计；退出 flapping 仍写 `app_flapping_clear` 事件。
+  （kind/severity/detail/source），state 记录 `alerts_total/last_alert_ts`；
+  持续 flapping 每 30 分钟再写一次 `app_flapping_sustained`（pid_changes_1h>=8
+  时 high），退出 flapping 仍写 `app_flapping_clear` 事件。
+- **重启过热风险**：全域健康在 `pid_changes_1h>=8` 时追加 `app_restart_hot`
+  （high，project_ok=False），4~7 次仍为 `app_flapping`(med)。
 - **App flapping 指标**：state/heartbeat 记录最近 1h 的 `app_pid_changes_1h` 与
   `app_outages_1h`；1h 内 pid 变化 ≥4 或 outage ≥2 标记 `app_flapping`，
   进入/退出时写 `app_flapping` / `app_flapping_clear` 事件；系统检查展示，

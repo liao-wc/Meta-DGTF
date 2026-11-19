@@ -196,6 +196,23 @@ class TestChiefGuardian(unittest.TestCase):
             self.assertEqual(src["parent_name"], "")
             self.assertEqual(src["parent_cmd"], "")
 
+    def test_sustained_flapping_alert(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            now = time.time()
+            st = guard_mod._load_state(root)
+            st["app_pid_change_history"] = [now - 60 * i for i in range(4)]
+            st["app_flapping"] = True
+            st["last_flap_alert_ts"] = now - 2000
+            guard_mod._save_state(root, st)
+            supervise(td, {"app": {"ok": True, "pid": 123}},
+                      cooldown_s=9999)
+            snap = status(td)
+            alerts = (root / "dgtf_memory" / "autonomy" /
+                      "alerts.jsonl").read_text(encoding="utf-8")
+            self.assertIn("app_flapping_sustained", alerts)
+            self.assertGreaterEqual(snap["flapping_alerts"], 1)
+
     def test_chief_restart_pid_change_is_not_external(self):
         with tempfile.TemporaryDirectory() as td:
             down = {"app": {"ok": False, "error": "down", "pid": 111,

@@ -391,7 +391,13 @@ def snapshot(root=".", sensors: dict = None, force: bool = False) -> dict:
                           "detail": "rss_mb=%s" % _wrss})
     restarts = _restarts(r)
     comps["restarts"] = restarts
-    if restarts.get("flapping"):
+    if int(restarts.get("pid_changes_1h") or 0) >= 8:
+        anomalies.append({
+            "kind": "app_restart_hot", "severity": "high",
+            "detail": "pid_changes_1h=%s outages_1h=%s" % (
+                restarts.get("pid_changes_1h"),
+                restarts.get("outages_1h"))})
+    elif restarts.get("flapping"):
         anomalies.append({
             "kind": "app_flapping", "severity": "med",
             "detail": "pid_changes_1h=%s outages_1h=%s" % (

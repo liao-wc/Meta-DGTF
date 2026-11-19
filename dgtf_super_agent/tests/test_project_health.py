@@ -106,6 +106,22 @@ class TestProjectHealth(unittest.TestCase):
                       {a.get("kind") for a in d["anomalies"]})
         self.assertTrue(d["components"]["restarts"]["flapping"])
 
+    def test_app_restart_hot_is_high(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, m = self._mk(td)
+            (m / "autonomy").mkdir(parents=True, exist_ok=True)
+            (m / "autonomy" / "guard.json").write_text(json.dumps({
+                "app_pid_changes_1h": 9, "app_outages_1h": 2,
+                "app_flapping": True, "external_app_pid_changes": 8,
+                "app_pid_changes": 40, "app_outages": 12}),
+                encoding="utf-8")
+            d = ph.snapshot(td, {"app": {"ok": True},
+                                 "dsh": {"ok": True},
+                                 "architecture": {"ok": True}}, force=True)
+        kinds = {a.get("kind") for a in d["anomalies"]}
+        self.assertIn("app_restart_hot", kinds)
+        self.assertFalse(d["ok"])
+
     def test_version_drift_is_reported(self):
         with tempfile.TemporaryDirectory() as td:
             root, m = self._mk(td)
