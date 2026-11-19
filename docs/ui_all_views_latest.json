@@ -1,0 +1,68 @@
+{
+ "schema": "dgtf.app_ui.views.v1",
+ "ok": true,
+ "views": [
+  {
+   "view": "adv-group-page",
+   "ok": true
+  },
+  {
+   "view": "adv-panel",
+   "ok": true
+  },
+  {
+   "view": "dash-history",
+   "ok": true
+  },
+  {
+   "view": "dash-stats",
+   "ok": true
+  },
+  {
+   "view": "view-agent",
+   "ok": true
+  },
+  {
+   "view": "view-agent-config",
+   "ok": true
+  },
+  {
+   "view": "view-agent-feedback-form",
+   "ok": true
+  },
+  {
+   "view": "view-backup",
+   "ok": true
+  },
+  {
+   "view": "view-chats",
+   "ok": true
+  },
+  {
+   "view": "view-external",
+   "ok": true
+  },
+  {
+   "view": "view-lib",
+   "ok": true
+  },
+  {
+   "view": "view-local",
+   "ok": true
+  },
+  {
+   "view": "view-outbox",
+   "ok": true
+  },
+  {
+   "view": "view-signoff",
+   "ok": true
+  },
+  {
+   "view": "view-web",
+   "ok": true
+  }
+ ],
+ "count": 15,
+ "pass": 15
+}
