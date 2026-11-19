@@ -190,6 +190,19 @@ def _dsh_process_running() -> bool:
         return False
 
 
+def _alert(root: Path, rec: dict) -> None:
+    """总守护告警落盘（alerts.jsonl），供人/其它会话审计不稳定事件。"""
+    try:
+        p = Path(root) / "dgtf_memory" / "autonomy" / "alerts.jsonl"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with p.open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"ts": time.time(), "role": ROLE,
+                                **dict(rec or {})},
+                               ensure_ascii=False) + "\n")
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _process_info(pid) -> dict:
     """Windows 取进程 ParentProcessId/Name/CommandLine；只在外部重启时调用。"""
     try:
@@ -422,6 +435,13 @@ def supervise(root=".", sensors: dict = None, launcher=None,
         _event(r, {"ts": now, "role": ROLE, "event": "app_flapping",
                    "pid_changes_1h": st["app_pid_changes_1h"],
                    "outages_1h": st["app_outages_1h"]})
+        st["alerts_total"] = int(st.get("alerts_total") or 0) + 1
+        st["last_alert_ts"] = now
+        _alert(r, {"kind": "app_flapping", "severity": "med",
+                   "detail": "pid_changes_1h=%s outages_1h=%s" % (
+                       st["app_pid_changes_1h"],
+                       st["app_outages_1h"]),
+                   "source": st.get("last_external_app_source") or {}})
     elif _prev_flap and not st["app_flapping"]:
         _event(r, {"ts": now, "role": ROLE, "event": "app_flapping_clear",
                    "pid_changes_1h": st["app_pid_changes_1h"],
@@ -564,6 +584,7 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 "app_pid_changes_1h": int(st.get("app_pid_changes_1h") or 0),
                 "app_outages_1h": int(st.get("app_outages_1h") or 0),
                 "app_flapping": bool(st.get("app_flapping")),
+                "alerts_total": int(st.get("alerts_total") or 0),
                 "dsh_gui_running": bool(st.get("dsh_gui_running"))}}
 
 
@@ -639,6 +660,7 @@ def status(root=".") -> dict:
             "app_pid_changes_1h": int(st.get("app_pid_changes_1h") or 0),
             "app_outages_1h": int(st.get("app_outages_1h") or 0),
             "app_flapping": bool(st.get("app_flapping")),
+            "alerts_total": int(st.get("alerts_total") or 0),
             "dsh_gui_running": bool(st.get("dsh_gui_running")),
             "last_actions": st.get("last_actions") or [],
             "last_error": st.get("last_app_error") or ""}

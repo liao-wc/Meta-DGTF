@@ -163,6 +163,10 @@ class TestChiefGuardian(unittest.TestCase):
             events = (Path(td) / "dgtf_memory" / "autonomy" /
                       "guard_events.jsonl").read_text(encoding="utf-8")
             self.assertIn("app_flapping", events)
+            alerts = (Path(td) / "dgtf_memory" / "autonomy" /
+                      "alerts.jsonl").read_text(encoding="utf-8")
+            self.assertIn("app_flapping", alerts)
+            self.assertGreaterEqual(snap["alerts_total"], 1)
 
     def test_chief_restart_pid_change_is_not_external(self):
         with tempfile.TemporaryDirectory() as td:
