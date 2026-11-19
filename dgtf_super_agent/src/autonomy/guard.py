@@ -1140,6 +1140,7 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                     st.get("version_enters") or 0) + 1
                 st["last_version_entered_at"] = now
                 st["version_enter_pending"] = {}
+                st["version_deferred_to"] = ""
                 _rts = dict(st.get("evidence_refresh_ts") or {})
                 _rts["docs/app_version_latest.json"] = 0.0
                 st["evidence_refresh_ts"] = _rts
@@ -1158,7 +1159,16 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 and _latest and _latest != _cur
                 and not st.get("version_enter_pending")):
             st["version_latest_seen"] = _latest
-            if (now - float(st.get("last_version_enter") or 0)
+            if _hot:
+                # 外部重启风暴期不额外加重启；外部 Stop/Start 也会载入新版本。
+                if st.get("version_deferred_to") != _latest:
+                    st["version_deferred_to"] = _latest
+                    actions.append({"action": "auto_enter_version_deferred",
+                                    "from": _cur, "to": _latest, "ts": now})
+                    _event(r, {"ts": now, "role": ROLE,
+                               "event": "auto_enter_version_deferred",
+                               "from": _cur, "to": _latest})
+            elif (now - float(st.get("last_version_enter") or 0)
                     >= VERSION_ENTER_COOLDOWN_S):
                 try:
                     _vr = (restart_client or _default_app_restart)(r)

@@ -427,6 +427,25 @@ class TestChiefGuardian(unittest.TestCase):
                       restart_client=rc)
             self.assertEqual(len(calls), 2)
 
+    def test_auto_enter_deferred_while_hot(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            now = time.time()
+            st = guard_mod._load_state(root)
+            st["app_pid_change_history"] = [now - 60 * i for i in range(9)]
+            st["app_flapping"] = True
+            guard_mod._save_state(root, st)
+            calls = []
+            vc = lambda r: {"ok": True, "available": True,
+                            "current": "1.0.0", "latest": "1.0.1"}
+            supervise(td, {"app": {"ok": True, "pid": 1}},
+                      cooldown_s=9999, version_client=vc,
+                      restart_client=lambda r: calls.append(1) or {"ok": True},
+                      automation_scanner=lambda: {})
+            self.assertEqual(calls, [])
+            st = guard_mod._load_state(root)
+            self.assertEqual(st.get("version_deferred_to"), "1.0.1")
+
     def test_auto_enter_skips_current_latest(self):
         with tempfile.TemporaryDirectory() as td:
             calls = []
