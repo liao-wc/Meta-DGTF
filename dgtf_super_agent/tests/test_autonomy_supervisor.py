@@ -481,6 +481,22 @@ class TestChiefGuardian(unittest.TestCase):
                     "improvement_actions.jsonl").read_text(encoding="utf-8")
             self.assertIn("guardian:headless_automation", acts)
 
+    def test_hot_churn_creates_rate_limit_action(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            now = time.time()
+            st = guard_mod._load_state(root)
+            st["app_pid_change_history"] = [now - 60 * i for i in range(9)]
+            st["app_flapping"] = True
+            guard_mod._save_state(root, st)
+            supervise(td, {"app": {"ok": True, "pid": 123}},
+                      cooldown_s=9999, automation_scanner=lambda: {})
+            acts = (root / "dgtf_memory" /
+                    "improvement_actions.jsonl").read_text(encoding="utf-8")
+            self.assertIn("guardian:restart_rate_limit", acts)
+            st = guard_mod._load_state(root)
+            self.assertGreater(float(st.get("last_rate_limit_action") or 0), 0)
+
     def test_chief_restart_pid_change_is_not_external(self):
         with tempfile.TemporaryDirectory() as td:
             down = {"app": {"ok": False, "error": "down", "pid": 111,

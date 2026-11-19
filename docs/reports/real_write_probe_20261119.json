@@ -1,5 +1,5 @@
 {
- "sec": 10.37,
+ "sec": 6.2,
  "status": "done",
  "backend": "sa_core",
  "task_class": "write",
@@ -14,7 +14,7 @@
    "backend": "sa_core",
    "ok": true,
    "note": "fast explicit write",
-   "ms": 79
+   "ms": 44
   }
  ]
 }

@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.real_write_fast_e2e.v1",
- "ts": 1795101034.2228682,
- "sec": 10.37,
+ "ts": 1795101449.3974807,
+ "sec": 6.2,
  "status": "done",
  "backend": "sa_core",
  "task_class": "write",
@@ -16,10 +16,10 @@
    "backend": "sa_core",
    "ok": true,
    "note": "fast explicit write",
-   "ms": 79
+   "ms": 44
   }
  ],
  "file_content": "hello-from-SA",
- "attempt_ms": 79,
+ "attempt_ms": 44,
  "ok": true
 }

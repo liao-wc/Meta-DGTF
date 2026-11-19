@@ -823,6 +823,16 @@ def supervise(root=".", sensors: dict = None, launcher=None,
         _event(r, {"ts": now, "role": ROLE, "event": "app_flapping_clear",
                    "pid_changes_1h": st["app_pid_changes_1h"],
                    "outages_1h": st["app_outages_1h"]})
+    # 规则兜底：重启风暴无法自解时，升级为“App 重启端点限流”的可执行改进动作。
+    if (int(st.get("app_pid_changes_1h") or 0) >= 8 and (
+            now - float(st.get("last_rate_limit_action") or 0) >= 3600)):
+        st["last_rate_limit_action"] = now
+        _ensure_open_action(
+            r, "guardian:restart_rate_limit",
+            "App 1h 内重启 %d 次（外部自动化触发）。建议为 /api/app/restart "
+            "增加 1h 限流（如 3 次/h，保留 busy 409 语义），并停止外部 "
+            "Selenium/无头会话；需 App 版本协调。" % int(
+                st.get("app_pid_changes_1h") or 0))
     # 自动化归因：flapping 时每 5min 只读扫描无头浏览器/BGE 进程数。
     _scan_iv = (60.0 if (int(st.get("headless_count") or 0) > 0
                          or int(st.get("selenium_procs") or 0) > 0)
