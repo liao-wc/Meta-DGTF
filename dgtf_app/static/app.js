@@ -21524,3 +21524,150 @@ function _saHistSearchRemote(q, showTest) {
     wire();
   }
 })();
+
+/* ── 全局命令面板（Ctrl+K）──────────────────────────────────────
+   统一入口：页面跳转 + SA可视化动作 + 常用操作；键盘可完全操作。 */
+(function initCommandPalette() {
+  'use strict';
+  let items = [], filtered = [], index = 0, opened = false, prevFocus = null;
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c];
+    });
+  }
+  function buildItems() {
+    const out = [];
+    out.push({label: '打开 SA可视化', kind: '页面', keywords: 'sa viz 可视化 全局',
+      run: function () { openSheet('sa-viz'); }});
+    out.push({label: 'SA可视化 · 质量与治理', kind: '页面', keywords: 'sa viz quality 质量 治理',
+      run: function () {
+        openSheet('sa-viz');
+        setTimeout(function () { switchSaVizTab('quality'); }, 280);
+      }});
+    out.push({label: 'SA可视化 · 资源与交付', kind: '页面', keywords: 'sa viz resources 资源 交付',
+      run: function () {
+        openSheet('sa-viz');
+        setTimeout(function () { switchSaVizTab('resources'); }, 280);
+      }});
+    out.push({label: '打开 Super Agent 配置', kind: '页面', keywords: 'super agent config 配置',
+      run: function () { openSheet('view-agent-config'); }});
+    document.querySelectorAll('#drawer .nav-btn[data-sheet]').forEach(function (b) {
+      const sheet = b.getAttribute('data-sheet');
+      const label = (b.querySelector('.nb-name') || {}).textContent
+        || sheet;
+      out.push({label: '打开：' + String(label).trim(), kind: '页面',
+        keywords: sheet + ' ' + (b.getAttribute('data-tip') || ''),
+        run: function () { openSheet(sheet); }});
+    });
+    out.push({label: '打开面板抽屉', kind: '操作', keywords: 'drawer 侧栏 面板',
+      run: function () { openDrawer(); }});
+    out.push({label: '关闭当前面板', kind: '操作', keywords: 'close sheet 面板',
+      run: function () { closeSheet(); }});
+    out.push({label: '新建对话', kind: '操作', keywords: 'new chat 新对话',
+      run: function () { const b = document.querySelector('#newchat-btn'); if (b) b.click(); }});
+    out.push({label: '刷新全部库', kind: '操作', keywords: 'agent refresh 刷新',
+      run: function () { const b = document.querySelector('#agent-refresh'); if (b) b.click(); }});
+    out.push({label: '刷新 SA可视化', kind: '操作', keywords: 'sa viz refresh 刷新',
+      run: function () { openSheet('sa-viz'); setTimeout(function () { loadSaViz(true); }, 280); }});
+    out.push({label: '暂停 / 恢复 SA可视化自动刷新', kind: '操作', keywords: 'sa viz auto 暂停 恢复 刷新',
+      run: function () { openSheet('sa-viz'); setTimeout(function () {
+        const b = document.querySelector('#sa-viz-auto'); if (b) b.click(); }, 280); }});
+    out.push({label: '导出 SA可视化快照', kind: '操作', keywords: 'sa viz export 导出 json',
+      run: function () { exportSaVizSnapshot(); }});
+    out.push({label: '复制 SA可视化深链', kind: '操作', keywords: 'sa viz link 复制 深链',
+      run: function () { copySaVizLink(); }});
+    return out;
+  }
+  function render() {
+    const list = document.querySelector('#cmd-list');
+    if (!list) return;
+    const q = String((document.querySelector('#cmd-input') || {}).value || '')
+      .trim().toLowerCase();
+    filtered = items.filter(function (x) {
+      if (!q) return true;
+      return (x.label + ' ' + x.kind + ' ' + (x.keywords || ''))
+        .toLowerCase().indexOf(q) >= 0;
+    });
+    if (index >= filtered.length) index = Math.max(0, filtered.length - 1);
+    if (!filtered.length) {
+      list.innerHTML = '<div class="cmd-empty">无匹配页面或操作</div>';
+      return;
+    }
+    list.innerHTML = filtered.map(function (x, i) {
+      return '<div class="cmd-item ' + (i === index ? 'on' : '')
+        + '" data-cmd-index="' + i + '" role="option" aria-selected="'
+        + (i === index ? 'true' : 'false') + '"><span class="cmd-label">'
+        + esc(x.label) + '</span><span class="cmd-kind">' + esc(x.kind)
+        + '</span></div>';
+    }).join('');
+  }
+  function close() {
+    const p = document.querySelector('#cmd-palette');
+    if (!p) return;
+    p.classList.add('hidden');
+    opened = false;
+    if (prevFocus && prevFocus.isConnected) {
+      try { prevFocus.focus({preventScroll: true}); } catch (_) {}
+    }
+    prevFocus = null;
+  }
+  function open() {
+    const p = document.querySelector('#cmd-palette');
+    const input = document.querySelector('#cmd-input');
+    if (!p || !input) return;
+    prevFocus = document.activeElement;
+    items = buildItems();
+    filtered = items;
+    index = 0;
+    input.value = '';
+    render();
+    p.classList.remove('hidden');
+    opened = true;
+    setTimeout(function () { try { input.focus(); } catch (_) {} }, 0);
+  }
+  function execute() {
+    const x = filtered[index];
+    if (!x) return;
+    close();
+    try { x.run(); } catch (_) {}
+  }
+  function init() {
+    const p = document.querySelector('#cmd-palette');
+    const input = document.querySelector('#cmd-input');
+    const list = document.querySelector('#cmd-list');
+    if (!p || !input || !list) return;
+    document.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') {
+        e.preventDefault();
+        if (opened) close(); else open();
+        return;
+      }
+      if (!opened) return;
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!filtered.length) return;
+        index = (index + (e.key === 'ArrowDown' ? 1 : -1) + filtered.length)
+          % filtered.length;
+        render();
+        return;
+      }
+      if (e.key === 'Enter') { e.preventDefault(); execute(); }
+    }, true);
+    input.addEventListener('input', function () { index = 0; render(); });
+    list.addEventListener('click', function (e) {
+      const row = e.target.closest('[data-cmd-index]');
+      if (!row) return;
+      index = Number(row.getAttribute('data-cmd-index')) || 0;
+      execute();
+    });
+    p.addEventListener('click', function (e) {
+      if (e.target && e.target.getAttribute('data-cmd-close')) close();
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

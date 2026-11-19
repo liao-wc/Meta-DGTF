@@ -2671,6 +2671,10 @@ def main() -> int:
           'id="sa-viz-search"' in html and "_vizMatch" in js
           and "saVizSearch" in js,
           "")
+    check("APP 全局命令面板",
+          'id="cmd-palette"' in html and 'id="cmd-input"' in html
+          and "Ctrl+K" in html and "cmd-item" in js,
+          "")
     check("SA 可视化主入口可见",
           'id="sa-viz-toggle"' in html and "toggleSaViz" in js
           and "SA可视化" in html,

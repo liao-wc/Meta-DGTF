@@ -1401,5 +1401,14 @@
     <div id="sa-op-result-summary" style="font-size:13px;margin-bottom:8px;color:#6ee7b7"></div>
     <pre id="sa-op-result-body" style="margin:0;white-space:pre-wrap;word-break:break-all;font-size:11px;line-height:1.6;color:#a7f3d0"></pre>
   </div>
+  <div id="cmd-palette" class="cmd-palette hidden" role="dialog" aria-modal="true" aria-label="全局命令面板">
+    <div class="cmd-backdrop" data-cmd-close="1"></div>
+    <div class="cmd-box">
+      <input id="cmd-input" class="cmd-input" type="text" autocomplete="off" spellcheck="false"
+             placeholder="搜索页面或操作…（Ctrl+K 打开）" aria-label="搜索页面或操作">
+      <div id="cmd-list" class="cmd-list" role="listbox" aria-label="命令列表"></div>
+      <div class="cmd-hint">↑↓ 选择 · Enter 打开 · Esc 关闭 · Ctrl+K 切换</div>
+    </div>
+  </div>
 </body>
 </html>
