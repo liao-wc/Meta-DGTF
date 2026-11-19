@@ -1,0 +1,11 @@
+{
+ "schema": "dgtf.dialog_nl_multi_fenced.v1",
+ "ts": 1795124593.8647404,
+ "text": "自然语言长任务：源码交付\ndgtf_super_agent/src/nl_multi_a.py\n```python\nA = 1\n```\ndgtf_super_agent/src/nl_multi_b.py\n```python\nB = 2\n```\n然后读取 docs/acceptance_latest.json。确认交付 确认执行\n05:43\n查看执行过程\n长任务完成：3/3 步完成\n1. source_delivery ok branch=autonomy/20261120-054325-2c60cb commit=989874d4e0ec merged=False\n2. source_delivery ok branch=autonomy/20261120-054418-f63689 commit=dbb517d42154 merged=False\n3. read docs/acceptance_latest.json ok（4919 字）\n05:45",
+ "branches": [
+  "autonomy/20261120-054325-2c60cb",
+  "autonomy/20261120-054418-f63689"
+ ],
+ "main_exists": false,
+ "ok": true
+}

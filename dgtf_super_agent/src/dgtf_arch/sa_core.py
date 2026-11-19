@@ -857,18 +857,21 @@ def _parse_nl_long_steps(t: str):
             re.escape(_bt) + r"[A-Za-z0-9_+.-]*\n(.*?)" + re.escape(_bt),
             s, re.S):
         pre = s[:b.start()]
-        cands = list(re.finditer(
-            r"(?:源码交付|交付源码|改源码|修改源码|代码交付)\s*"
-            r"(?P<path>" + path + r")", pre))
-        if not cands:
+        if not re.search(
+                r"(?:源码交付|交付源码|改源码|修改源码|代码交付)", pre):
             continue
-        m = cands[-1]
+        paths = list(re.finditer(path, pre))
+        if not paths:
+            continue
+        m = paths[-1]
         fenced.append({"op": "source_delivery", "merge": False,
-                       "files": [{"path": m.group("path"),
+                       "files": [{"path": m.group(0),
                                   "content": b.group(1)}]})
         spans.append((m.start(), b.end()))
     for a, b in reversed(spans):
         s = s[:a] + s[b:]
+    if fenced:
+        s = re.sub(r"(?:源码交付|交付源码|改源码|修改源码|代码交付)", " ", s)
     s = re.split(r"确认执行|确认交付|确认合并", s)[0]
     steps = list(fenced)
     for raw in re.split(r"(?:然后|接着|之后|再|；|;|。|，|,)", s):

@@ -59,3 +59,10 @@
 - branch=autonomy/20261120-053556-c3d371，commit=2ea63e180896，主文件不存在。
 - 单测：fenced 源码交付解析/执行 PASS。
 - 证据：docs/reports/dialog_nl_fenced_delivery_20261120.json、docs/ui_dialog_nl_fenced_delivery.png
+
+## 自然语言多文件 fenced 交付（补充）
+- 一条自然语言任务内多个「路径 + fenced 块」。
+- 实机：nl_multi_a.py / nl_multi_b.py 两个 worktree 交付 + 读取 acceptance，3/3 PASS。
+- 主工作区无交付文件；两个独立 branch/commit。
+- 单测：多文件 fenced 解析/执行 PASS。
+- 证据：docs/reports/dialog_nl_multi_fenced_20261120.json、docs/ui_dialog_nl_multi_fenced.png
