@@ -45,3 +45,10 @@
 - 实机：读取 acceptance → 写入 tmp/nl_dialog.txt → 验证，3/3 PASS。
 - 单测：自然语言 3 步解析 + 执行 PASS。
 - 证据：docs/reports/dialog_nl_long_task_20261120.json、docs/ui_dialog_nl_long_task.png
+
+## 自然语言源码交付（补充）
+- 自然语言长任务支持「源码交付 <path> 内容为 <code>」→ 独立 worktree 交付。
+- 实机：读取 acceptance → 源码交付 nl_deliver_dialog.py，2/2 PASS。
+- branch=autonomy/20261120-053008-6528db，commit=791d8c09a43a，主文件不存在。
+- 单测：自然语言源码交付步骤 PASS。
+- 证据：docs/reports/dialog_nl_source_delivery_20261120.json、docs/ui_dialog_nl_source_delivery.png

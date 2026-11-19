@@ -1,0 +1,8 @@
+{
+ "schema": "dgtf.dialog_nl_source_delivery.v1",
+ "ts": 1795123798.662806,
+ "text": "自然语言长任务：读取 docs/acceptance_latest.json，然后源码交付 dgtf_super_agent/src/nl_deliver_dialog.py 内容为 NL = 1。确认交付 确认执行\n05:30\n查看执行过程\n长任务完成：2/2 步完成\n1. read docs/acceptance_latest.json ok（4919 字）\n2. source_delivery ok branch=autonomy/20261120-053008-6528db commit=791d8c09a43a merged=False\n05:31",
+ "main_file_exists": false,
+ "branch": "autonomy/20261120-053008-6528db",
+ "ok": true
+}

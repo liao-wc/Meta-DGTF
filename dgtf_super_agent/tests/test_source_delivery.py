@@ -340,5 +340,22 @@ class TestSourceDelivery(unittest.TestCase):
             (td / "tmp/nl_out.txt").read_text(encoding="utf-8"), "NL_OK")
 
 
+    def test_nl_source_delivery_step(self):
+        td = self._repo()
+        (td / "docs").mkdir(exist_ok=True)
+        (td / "docs/base.md").write_text("base-ok", encoding="utf-8")
+        _git(td, "add", "-A")
+        _git(td, "commit", "-qm", "docs")
+        task = ("自然语言长任务：读取 docs/base.md，"
+                "然后源码交付 dgtf_super_agent/src/nl_demo.py "
+                "内容为 NL = 1。确认交付 确认执行")
+        steps = _parse_nl_long_steps(task)
+        self.assertEqual(steps[-1].get("op"), "source_delivery")
+        out = _long_task_result(task, {
+            "root": str(td), "permission": "danger-full-access"})
+        self.assertTrue(out.get("ok"), out)
+        self.assertFalse((td / "dgtf_super_agent/src/nl_demo.py").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

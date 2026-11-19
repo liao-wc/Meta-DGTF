@@ -856,6 +856,14 @@ def _parse_nl_long_steps(t: str):
         c = str(raw or "").strip()
         if not c:
             continue
+        m = re.search(r"(?:源码交付|交付源码|改源码|修改源码|代码交付)"
+                      r"\s*(?P<path>" + path
+                      + r")\s*(?:内容(?:为|是)?\s*[：:]?)?\s*(?P<body>.*)$", c)
+        if m and m.group("body").strip():
+            steps.append({"op": "source_delivery", "merge": False,
+                          "files": [{"path": m.group("path"),
+                                     "content": m.group("body").strip()}]})
+            continue
         m = re.search(r"(?:读取|读|查看|打开)\s*(?P<path>" + path + ")", c)
         if m:
             steps.append({"op": "read", "path": m.group("path")})
