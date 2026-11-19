@@ -112,6 +112,30 @@ class TestSaProfiles(unittest.TestCase):
         self.assertNotIn("workflow_jobs", fnames)
         self.assertNotIn("delegate_task", fnames)
 
+    def test_plan_only_never_exposes_write_tools(self):
+        from dgtf_super_agent.src.autonomous import AutonomousPhaseExecutor
+
+        class T:
+            root = "."
+            permission = "workspace-write"
+            def specs(self):
+                return [
+                    {"type": "function", "function": {"name": "read_file"}},
+                    {"type": "function", "function": {"name": "write_file"}},
+                    {"type": "function", "function": {"name": "run_shell"}},
+                    {"type": "function", "function": {"name": "update_plan"}},
+                ]
+
+        ex = AutonomousPhaseExecutor(None, T(), "x", lambda ev: None,
+                                     profile="deep", plan_only=True)
+        names = [x["function"]["name"] for x in ex._tool_list("1")]
+        self.assertIn("read_file", names)
+        self.assertIn("update_plan", names)
+        self.assertNotIn("write_file", names)
+        self.assertNotIn("run_shell", names)
+        self.assertNotIn("workflow_delegate", names)
+        self.assertNotIn("delegate_task", names)
+
 
 if __name__ == "__main__":
     unittest.main()

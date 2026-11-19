@@ -70,6 +70,8 @@ def _save_store(store: dict):
 
 def _summ(st: dict) -> dict:
     out = loop.summary(st)
+    if st.get("plan_only"):
+        out["plan_only"] = True
     if st.get("goal_rounds"):
         out["goal_rounds"] = gr.summary(st["goal_rounds"])
     return out
@@ -377,7 +379,8 @@ def start(goal: str, max_steps: int = 3, dry_run: bool = False,
           permission: str = executor_port.READ_ONLY,
           allow_write: bool = False, executor: str = "",
           actions: list = None, template: str = "",
-          max_goal_rounds: int = gr.DEFAULT_MAX_ROUNDS) -> dict:
+          max_goal_rounds: int = gr.DEFAULT_MAX_ROUNDS,
+          plan_only: bool = False) -> dict:
     global _THREAD
     goal = str(goal or "").strip()
     if template:
@@ -391,6 +394,11 @@ def start(goal: str, max_steps: int = 3, dry_run: bool = False,
             goal = str(_t.get("title") or template)
     if not goal:
         return {"ok": False, "error": "goal 不能为空"}
+    plan_only = bool(plan_only)
+    if plan_only:
+        # Plan Mode 不写工作区，不需要 allow_write。
+        permission = executor_port.READ_ONLY
+        allow_write = False
     _acts = list(actions or [])
     for _a in _acts:
         _ok, _why = executor_port.validate_action(_a)
@@ -413,6 +421,7 @@ def start(goal: str, max_steps: int = 3, dry_run: bool = False,
         st["rounds_today"] = 0
         st["rounds_day"] = _today()
         st["permission"] = str(permission)
+        st["plan_only"] = plan_only
         st["executor"] = str(executor or "")
         if _acts:
             st["actions"] = _acts

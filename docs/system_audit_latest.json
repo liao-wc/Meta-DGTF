@@ -1,27 +1,27 @@
 {
- "ok": true,
- "ts": 1795079026.2450097,
+ "ok": false,
+ "ts": 1795079291.3165946,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
    "name": "App 8765 /api/health",
-   "ok": true,
-   "detail": "code=200 "
+   "ok": false,
+   "detail": "code=401 "
   },
   {
    "name": "App /api/status/sidebar",
-   "ok": true,
-   "detail": "code=200 "
+   "ok": false,
+   "detail": "code=401 "
   },
   {
    "name": "DSH guard",
-   "ok": true,
-   "detail": "code=200 enabled=True"
+   "ok": false,
+   "detail": "code=401 enabled=None"
   },
   {
    "name": "App 总守护（SA 自主层）",
    "ok": true,
-   "detail": "online=True role=app_chief_guardian age_s=2.4 stopped=False daemon_pid=15532 app_pid=10220 uptime_s=11.0 pid_changes=52 external_pid_changes=22 pid_changes_1h=24 outages=15 outages_1h=4 flapping=True last_outage_s=26.1"
+   "detail": "online=True role=app_chief_guardian age_s=2.4 stopped=False daemon_pid=5384 app_pid=24836 uptime_s=61.5 pid_changes=53 external_pid_changes=23 pid_changes_1h=24 outages=15 outages_1h=4 flapping=True last_outage_s=26.1"
   },
   {
    "name": "项目全域健康（总守护视角）",
@@ -40,8 +40,8 @@
   },
   {
    "name": "本地 LLM watchdog 状态",
-   "ok": true,
-   "detail": "watchdog_ok=True"
+   "ok": false,
+   "detail": "watchdog_ok=False"
   },
   {
    "name": "BGE 8771 /health",
@@ -86,7 +86,7 @@
   {
    "name": "提案 pending <= 20",
    "ok": true,
-   "detail": "pending=4"
+   "detail": "pending=0"
   },
   {
    "name": "_app_out_8765.log < 10MB",
@@ -106,17 +106,17 @@
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": false,
-   "detail": "age=13683s"
+   "detail": "age=13948s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
-   "ok": true,
-   "detail": "age=7112s"
+   "ok": false,
+   "detail": "age=7377s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
    "ok": false,
-   "detail": "age=111573s"
+   "detail": "age=111838s"
   },
   {
    "name": "静态缓存版本一致",
@@ -124,14 +124,20 @@
    "detail": "2.15.36"
   }
  ],
- "fails": [],
+ "fails": [
+  "App 8765 /api/health: code=401 ",
+  "App /api/status/sidebar: code=401 ",
+  "DSH guard: code=401 enabled=None"
+ ],
  "warnings": [
   "项目全域健康（总守护视角）: project_ok=False anomalies=['app_restart_hot']",
-  "docs/app_audit_latest.json 新鲜(<2h): age=13683s",
-  "docs/proposals_reassess_latest.json 新鲜(<2h): age=111573s"
+  "本地 LLM watchdog 状态: watchdog_ok=False",
+  "docs/app_audit_latest.json 新鲜(<2h): age=13948s",
+  "docs/outputs_audit_latest.json 新鲜(<2h): age=7377s",
+  "docs/proposals_reassess_latest.json 新鲜(<2h): age=111838s"
  ],
  "repairs": [],
  "free_gb": 262.6,
- "outputs_size_mb": 1564.0,
- "memory_size_mb": 10508.5
+ "outputs_size_mb": 1564.1,
+ "memory_size_mb": 10508.8
 }

@@ -2839,13 +2839,14 @@ def _msg_field(obj, key, default=None):
 
 
 class AutonomousPhaseExecutor:
-    def __init__(self, llm, tools, task, emit, max_tool_steps=6, role="", instructions="", cache=None, write_state=None, profile="standard"):
+    def __init__(self, llm, tools, task, emit, max_tool_steps=6, role="", instructions="", cache=None, write_state=None, profile="standard", plan_only=False):
         self.llm = llm
         self.tools = tools
         self.task = task
         self.emit = emit or (lambda ev: None)
         self.max_tool_steps = max(1, int(max_tool_steps or 6))
         self.profile = _profiles.normalize(profile)
+        self.plan_only = bool(plan_only)
         self.last_prompt_tokens = 0
         self._context_pressure_notified = False
         self.workflow_owner = "wf-owner-" + uuid.uuid4().hex[:10]
@@ -2956,6 +2957,9 @@ class AutonomousPhaseExecutor:
 
     def _tool_list(self, phase="all"):
         _specs = _profiles.filter_tool_specs(self.tools.specs(), self.profile)
+        if self.plan_only:
+            # Plan Mode 只暴露只读/规划工具；绝不暴露写、命令、委派。
+            return _profiles.filter_tool_specs(_specs, "fast")
         # 阶段 0 只观察/规划，阶段 both 只验证：不传委派工具定义，省 token。
         if str(phase) in ("0", "both"):
             return _specs
@@ -3319,6 +3323,11 @@ class AutonomousPhaseExecutor:
             "若当前 carry 已包含足够的工具证据，优先直接使用证据作答，"
             "不要重复读取同一文件或重复调用相同工具。"
         )
+        if self.plan_only:
+            _agent_system += (
+                "当前是 Plan Mode：只输出可执行计划（步骤、涉及文件、验证方式、风险），"
+                "禁止调用写文件/命令/委派类工具，禁止修改工作区；"
+                "计划必须具体到下一步可执行动作，不要假装已经执行。")
         _phase_dynamic = (
             "当前角色：%s\n当前阶段：%s（%s）\n工作区根目录：%s\n权限：%s\n"
             "用户自定义指令（若为空则忽略）：%s\n"
@@ -3560,10 +3569,17 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
                    max_steps=8, max_tokens=0, max_wall_seconds=0.0,
                    max_tool_steps=6, history=None, memory='', search_fn=None, self_review=True, external_tools=None, model='', backup_dir='', instructions='', checkpoint_path='', resume=False,
                    approval_fn=None, route=None, target_route=None,
-                   subroutes=None, policy="autonomous", profile=None):
+                   subroutes=None, policy="autonomous", profile=None,
+                   plan_only=False):
     from .dgtf_arch.four_layer import StatefulChainTeam
 
     _profile = _profiles.normalize(profile or _profiles.active(root))
+    plan_only = bool(plan_only)
+    if plan_only:
+        # Plan Mode：只读、不执行写/命令，不产生文件变更。
+        permission = "read-only"
+        max_tool_steps = max(2, min(5, int(max_tool_steps or 6)))
+        self_review = False
 
     _write_intent = ("创建", "写入", "写文件", "修改", "替换", "编辑", "删除",
                      "移动", "复制", "新建", "保存到", "生成文件")
@@ -3577,6 +3593,7 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
           "permission": permission, "root": str(tools.root),
           "agent": "super", "subagents": 4,
           "profile": _profile,
+          "plan_only": plan_only,
           "model": str(model or "")})
     hist = list(history or [])[-8:]
     hist_txt = ""
@@ -3598,7 +3615,8 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
         phase_execs[_phase] = AutonomousPhaseExecutor(
             llm, _tools, task + hist_txt, emit, max_tool_steps=max_tool_steps,
             role="%s子Agent" % _phase, instructions=instructions,
-            cache=tool_cache, write_state=write_state, profile=_profile)
+            cache=tool_cache, write_state=write_state, profile=_profile,
+            plan_only=plan_only)
     import tempfile
     ckpt = (Path(checkpoint_path) if checkpoint_path else
             Path(tempfile.gettempdir()) / ("meta_agent_auto_%d.json" % int(time.time() * 1000)))
@@ -3752,7 +3770,7 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
                                  external_tools=external_tools, backup_dir=backup_dir)
             _rex = AutonomousPhaseExecutor(llm, _rt, task, emit, max_tool_steps=4,
                                            role="写重试子Agent", instructions=instructions,
-                                           profile=_profile)
+                                           profile=_profile, plan_only=plan_only)
             _rout = _rex._delegate_task({
                 "task": "上一次没有产生任何文件变更。必须实际调用写工具完成以下任务，不要只回答：\n" + str(task)[:3000],
                 "max_steps": 4}, phase="write")

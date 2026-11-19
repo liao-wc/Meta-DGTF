@@ -2526,6 +2526,9 @@ def main() -> int:
     check("SA 自主任务可配置 Round 上限",
           'id="sa-mission-rounds"' in html and "max_goal_rounds: maxRounds" in js,
           "")
+    check("SA 自主任务支持 Plan Mode（只出计划）",
+          'id="sa-mission-plan"' in html and "plan_only: planOnly" in js,
+          "")
     check("SA 权限预设显示 DSH sandbox/approval",
           "/api/super_agent/permissions" in js
           and "dgtf-agent-permission-hint" in html,

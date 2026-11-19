@@ -82,7 +82,8 @@ class TestDshReuse(unittest.TestCase):
         self.assertIn("token_meter", st["partial"])
         self.assertIn("workflow", st["partial"])
         self.assertIn("session", st["partial"])
-        self.assertIn("plan_mode", st["planned"])
+        self.assertIn("plan_mode", st["partial"])
+        self.assertIn("jobs", st["planned"])
         self.assertTrue(st["next_actions"])
 
 

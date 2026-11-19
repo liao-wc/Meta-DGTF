@@ -119,7 +119,7 @@ class AutonomousExecutor(ExecutorPort):
                 permission=str(state.get("permission") or WORKSPACE_WRITE),
                 max_steps=self.max_steps, max_tool_steps=self.max_tool_steps,
                 max_wall_seconds=float(timeout_s or 90), self_review=False,
-                model=self.llm_model)
+                model=self.llm_model, plan_only=bool(state.get("plan_only")))
         except Exception as exc:  # noqa: BLE001
             return StepResult(False, False, "执行异常：%s" % str(exc)[:160])
         total = (res or {}).get("total") or {}
@@ -892,7 +892,8 @@ class RemoteExecutor(ExecutorPort):
                                  target_route=state.get("target_route"),
                                  search_fn=_search,
                                  external_tools=_official_tools(),
-                                 self_review=False, model=self.model)
+                                 self_review=False, model=self.model,
+                                 plan_only=bool(state.get("plan_only")))
         except Exception as exc:  # noqa: BLE001
             return StepResult(False, False, "远程执行异常：%s" % str(exc)[:160])
         total = (res or {}).get("total") or {}

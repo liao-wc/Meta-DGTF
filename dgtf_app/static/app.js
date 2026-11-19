@@ -18690,6 +18690,7 @@ async function saveHumanConfirmations() {
         parts.push('Round ' + (gr.rounds_started || 0) + '/' + (gr.max_goal_rounds || 0)
           + (gr.activation === 'disarmed' ? ' · 待恢复' : ''));
       }
+      if (s.plan_only) parts.push('Plan Mode（只读）');
       if (s.stop_reason) parts.push(REASON_CN[s.stop_reason] || s.stop_reason);
       if (s.failures) parts.push('失败 ' + s.failures);
       meta.textContent = parts.join(' · ') || '未开始';
@@ -18804,7 +18805,9 @@ async function saveHumanConfirmations() {
       const intervalMin = parseInt((document.querySelector('#sa-mission-interval') || {}).value || '30', 10);
       const cap = parseInt((document.querySelector('#sa-mission-cap') || {}).value || '0', 10);
       const maxRounds = parseInt((document.querySelector('#sa-mission-rounds') || {}).value || '256', 10);
+      const planOnly = !!(document.querySelector('#sa-mission-plan') || {}).checked;
       missionAction('start', {goal: goal.trim(), max_steps: steps, dry_run: dry,
+        plan_only: planOnly,
         max_goal_rounds: maxRounds,
         recurring: rec, interval_s: rec ? intervalMin * 60 : 0,
         daily_cap: rec ? cap : 0, permission: perm, allow_write: allowW,

@@ -19527,6 +19527,7 @@ class Handler(BaseHTTPRequestHandler):
                         permission=str(_d.get("permission") or "read-only"),
                         allow_write=bool(_d.get("allow_write")),
                         max_goal_rounds=int(_d.get("max_goal_rounds") or 256),
+                        plan_only=bool(_d.get("plan_only")),
                         executor=str(_d.get("executor") or ""),
                         actions=list(_d.get("actions") or []),
                         template=str(_d.get("template") or "")))
@@ -22001,6 +22002,7 @@ class Handler(BaseHTTPRequestHandler):
                         permission=str(_d.get("permission") or "read-only"),
                         allow_write=bool(_d.get("allow_write")),
                         max_goal_rounds=int(_d.get("max_goal_rounds") or 256),
+                        plan_only=bool(_d.get("plan_only")),
                         executor=str(_d.get("executor") or ""),
                         actions=list(_d.get("actions") or []),
                         template=str(_d.get("template") or "")))
