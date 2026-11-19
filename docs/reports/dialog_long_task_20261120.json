@@ -1,0 +1,10 @@
+{
+ "schema": "dgtf.dialog_long_task.v1",
+ "ts": 1795112516.737542,
+ "text": "长任务：{\"steps\": [{\"op\": \"read\", \"path\": \"docs/acceptance_latest.json\", \"expect_contains\": \"\\\"passed\\\": 40\"}, {\"op\": \"source_delivery\", \"merge\": true, \"files\": [{\"path\": \"dgtf_super_agent/src/long_dialog_smoke.py\", \"content\": \"LONG = 1\\n\"}]}, {\"op\": \"read\", \"path\": \"dgtf_super_agent/src/long_dialog_smoke.py\", \"expect_contains\": \"LONG = 1\"}]} 确认执行 确认交付 确认合并\n02:22\n查看执行过程\n长任务完成：3/3 步完成\n1. read docs/acceptance_latest.json ok（4919 字）\n2. source_delivery ok branch=autonomy/20261120-022206-1c7ac7 commit=8311baea329d merged=True\n3. read dgtf_super_agent/src/long_dialog_smoke.py ok（9 字）\n02:23",
+ "branch": "autonomy/20261120-022206-1c7ac7",
+ "commit": "8311baea329d",
+ "file_exists": true,
+ "file_content": "LONG = 1\n",
+ "ok": true
+}

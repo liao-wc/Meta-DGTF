@@ -7,3 +7,8 @@
 
 ## 验证
 - UI delivery detail PASS
+## 单任务长链路对话框验收（补充）
+- 一条对话框任务串行执行：read acceptance → source_delivery(merge) → read 交付文件。
+- 结果：长任务完成 3/3；branch=autonomy/20261120-022206-1c7ac7，commit=8311baea329d，merged=True。
+- 主工作区 long_dialog_smoke.py 存在，内容 LONG = 1。
+- 证据：docs/reports/dialog_long_task_20261120.json、docs/ui_dialog_long_task.png
