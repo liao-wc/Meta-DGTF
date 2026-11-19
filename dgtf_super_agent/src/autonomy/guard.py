@@ -442,7 +442,9 @@ def next_interval(base: float = 15.0, result: dict = None) -> float:
     st = dict(r.get("state") or {})
     if r.get("degraded") or st.get("app_down"):
         return max(3.0, min(base, 5.0))
-    if r.get("project_anomalies") or st.get("project_anomalies"):
+    # 只有 project_ok=False（high 异常）才提速；low（如 mission_circuit_open/
+    # evidence_stale）不应该让节拍长期翻倍。
+    if r.get("project_ok") is False or st.get("project_ok") is False:
         return max(5.0, min(base, 10.0))
     return max(5.0, base)
 

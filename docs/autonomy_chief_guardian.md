@@ -35,7 +35,8 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
   不再因 safe-delete 失败留下僵尸锁。
 - **按需拉起**：项目健康出现 `mission_worker_needed`（queued>0 且 worker 不在）时，
   总守护安全拉起一个 mission_worker（120s 冷却，OS 锁防重复）。
-- **动态节拍**：正常 15s；项目异常 10s；degraded/App down 5s；心跳记录 next_interval。
+- **动态节拍**：正常 15s；项目 high 异常（project_ok=False）10s；degraded/App down 5s；
+  心跳记录 next_interval；low 异常（熔断/证据过期）不改变节拍。
 - **证据覆盖**：app_version / file_integrity / app_audit / outputs_audit /
   proposals_self_review / fast_gate 的 ok 与新鲜度都进入全域快照；过期报
   `evidence_stale`，失败报 `evidence_failed`（low）。

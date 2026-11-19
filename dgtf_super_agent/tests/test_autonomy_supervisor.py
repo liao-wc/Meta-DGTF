@@ -180,7 +180,10 @@ class TestArchitecturePolicy(unittest.TestCase):
         self.assertEqual(guard_mod.next_interval(
             15, {"state": {"app_down": True}}), 5)
         self.assertEqual(guard_mod.next_interval(
-            15, {"project_anomalies": ["worker_down"]}), 10)
+            15, {"project_ok": False}), 10)
+        self.assertEqual(guard_mod.next_interval(
+            15, {"project_ok": True,
+                 "project_anomalies": ["mission_circuit_open"]}), 15)
 
     def test_mission_worker_needed_triggers_start_once(self):
         with tempfile.TemporaryDirectory() as td:
