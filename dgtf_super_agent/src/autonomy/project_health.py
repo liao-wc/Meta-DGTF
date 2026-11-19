@@ -171,7 +171,14 @@ def _cpu_pct(pid):
 
 def _worker(root: Path, name: str, pid_file: str) -> dict:
     pid = _read_pid(root / pid_file)
-    return {"name": name, "pid": pid, "ok": bool(pid and _pid_alive(pid)),
+    ok = bool(pid and _pid_alive(pid))
+    note = ""
+    # BGE 由 App/守护/外部会话拉起时不一定刷新 rag_embed.pid；
+    # 8771 端口在听说明服务可用，不能因 pid 文件旧而报 worker_down。
+    if not ok and name == "rag_embed" and _port_open(8771):
+        ok = True
+        note = "port_open"
+    return {"name": name, "pid": pid, "ok": ok, "note": note,
             "rss_mb": _rss_mb(pid), "cpu_pct": _cpu_pct(pid)}
 
 

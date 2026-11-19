@@ -91,6 +91,20 @@ class TestProjectHealth(unittest.TestCase):
         if os.name == "nt":
             self.assertGreater(ph._rss_mb(os.getpid()), 0)
 
+    def test_rag_worker_port_fallback(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, m = self._mk(td)
+            (m / "rag_embed.pid").write_text("999999", encoding="utf-8")
+            old = ph._port_open
+            ph._port_open = lambda *a, **k: True
+            try:
+                w = ph._worker(root, "rag_embed",
+                               "dgtf_memory/rag_embed.pid")
+            finally:
+                ph._port_open = old
+        self.assertTrue(w["ok"])
+        self.assertEqual(w["note"], "port_open")
+
     def test_app_cpu_high_is_reported(self):
         with tempfile.TemporaryDirectory() as td:
             root, m = self._mk(td)
