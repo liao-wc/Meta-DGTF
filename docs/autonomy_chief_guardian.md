@@ -57,6 +57,10 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **TSA 兜底**：项目健康报 `tsa_down`、App 正常且 tsa_lan worker 不存活时，
   总守护复用 `dgtf_app.tsa_autostart.ensure_lan_tsa` 拉起 8788（日志
   `chief_tsa.log`，600s 冷却）；worker 存活时不重复启动。
+- **TSA 兜底实测（2026-11-19 17:12）**：杀掉 TSA pid 2496 后调用
+  `_default_tsa_launcher`，约 3s 内 8788 恢复（新 pid 27860，日志
+  `chief_tsa.log`），验证兜底 launch 路径可用；guardian 自动触发路径由
+  `bge/tsa_down + worker 不存活` 单测覆盖。
 - **本地 LLM 兜底**：项目健康报 `local_llm_down` 且 App 正常时，总守护直接拉起
   8772（离线环境、日志 `dgtf_memory/chief_local_llm.log`，300s 冷却）；
   BGE/TSA 仍由 App 侧 watchdog 管理。
