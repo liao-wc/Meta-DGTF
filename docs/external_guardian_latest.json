@@ -6,11 +6,11 @@
     "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
     "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
     "status": "fail",
-    "reason": "规则验证为 fail，AI 双评均为 unsolved，外部基准为 not_matched；三项验证均已执行且结论一致，都表明答案未解决。",
+    "reason": "三项验证均有记录且方向一致（规则fail、AI双评unsolved、基准not_matched），但基准不适用于运维自检题、qwen为同源回退削弱双评独立性，且答案无任何可核验运行时证据，故整体判fail。",
     "authority": "dsh_agent_guardian",
     "runner": "app-dsh-headless",
-    "agent_session_id": "session-ffa8000a-3085-458f-905b-ce57c2dcc781",
-    "completed_at": "2026-11-19T15:03:31",
+    "agent_session_id": "session-81c65f60-0283-41f0-9ec0-1e5623acbc45",
+    "completed_at": "2026-11-19T15:22:12",
     "validation_status": "fail",
     "validation_authority": "ai_dual_review",
     "rules": "fail",
@@ -18,12 +18,58 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "unsolved",
-      "reason": "答案只说明无法获取运行时数据并建议重试，没有实际检查守护进程、待办队列和错误日志，因此未完成自检请求。",
+      "reason": "答案仅声明守护状态、待办队列与错误日志均无法获取并建议重跑，未实际完成任何一项自检，未解决请求。",
       "explicit": true
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261119_120034",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
+      "status": "fail",
+      "reason": "三项验证均有记录且方向一致（规则fail、AI双评unsolved、基准not_matched），但基准不适用于运维自检题、qwen为同源回退削弱双评独立性，且答案无任何可核验运行时证据，故整体判fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-81c65f60-0283-41f0-9ec0-1e5623acbc45",
+      "completed_at": "2026-11-19T15:22:12",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案仅声明守护状态、待办队列与错误日志均无法获取并建议重跑，未实际完成任何一项自检，未解决请求。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261119_120034",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
+      "status": "fail",
+      "reason": "三项验证结论一致指向未解决：规则验证 status=fail（evidence_n=0）、AI 双评均为 unsolved、外部基准 not_matched；但 AI 双评中 qwen 因 review_failed 由 dsh-deepseek 回退，双评独立性存在瑕疵，故整体判 fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-e692d9d7-521e-443f-912e-796a8a32fd35",
+      "completed_at": "2026-11-19T15:21:24",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案未获取任何实时数据，未执行守护、待办与错误检查，仅建议重试，自检请求未解决。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261119_120034",
@@ -4518,52 +4564,6 @@
       "self_eval": {
         "label": "solved",
         "reason": "该答案完整覆盖了温度与压强这两个主控变量，以及潜热、氢键、杂质、凝结核、表面积与气流、成核动力学等调制因素，并明确区分平衡层级与速率层级，实质回答了驱动因素问题。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261113_231338",
-      "question": "水的三态变化有哪些驱动因素",
-      "answer_excerpt": "水的三态变化（固态冰、液态水、气态水蒸气之间的相互转化）由能量输入/输出与外部环境条件共同驱动，核心驱动因素包括：1）温度（热能）：决定分子平均动能，是熔化/凝固、汽化/液化、升华/凝华的方向性主导因素；2）压力：改变相变温度与相平衡点，如降低气压使沸点下降、冰直接升华更易发生（相图上的相界线）；3）能量传递方式：加热/冷却、蒸发吸热与凝结放热、潜热交换；4）水汽含量与饱和度：相对湿度、露点决定蒸发与凝结的净方向；5）界面与凝结核：蒸发/凝结/凝华需要表面或凝结核，影响相变速率与过冷/过饱和现象；6）气流与混合：风速、对流带走或补充水汽，改变局地饱和状态；7）溶质与杂质：盐分等改变活度与冰点（凝固点降低）；8）辐射与太阳辐照：间接通过温度与蒸发驱动。总体上，三态变化是温度—压力—水汽浓度梯度下，分子动能与分子间作用力竞争、并伴随潜热吸收/释放的相平衡移动过程。\n\n保留的张力/未判定：温度与压力何者为主因取决于尺度：日常常压下水温主导相变方向，而在高山、真空或密闭系统中压力对沸点/升华的调控可成为主导；蒸发与凝结常同时发生，净方向由饱和度而非单一温度决定。\n残余风险：对具体场景（如过冷水",
-      "status": "partial",
-      "reason": "规则验证因 evidence_n=0 被判为 fail，外部基准 GSM8K 题面未匹配，只有 AI 双评通过，因此三项验证不完整且彼此不一致，只能判为 partial。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-e064bf92-768a-405a-846a-fec1e2c80058",
-      "completed_at": "2026-11-13T23:15:22",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "solved",
-        "reason": "答案系统覆盖了温度、压力、能量传递、水汽饱和度、凝结核、气流、溶质与辐射等驱动因素，并说明了主次条件与动力学风险，实质回应了问题。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261113_224918",
-      "question": "2025年全球主要经济体的GDP增速分别是多少？",
-      "answer_excerpt": "2025年全球主要经济体的GDP增速尚无统一终值：该年数据在多数经济体仍属预测或初步核算，且不同来源（IMF、世界银行、OECD、各国统计部门）口径与时点不同，数值会随修订变化。按2025年10月IMF《世界经济展望》的预测口径，大致为：全球约3.2%；美国约2.0%；欧元区约1.2%（其中德国约0.2%、法国约0.8%、意大利约0.5%、西班牙约2.3%）；英国约1.3%；日本约1.1%；中国约4.8%；印度约6.6%；俄罗斯约0.6%；巴西约2.2%；南非约1.1%；墨西哥约1.0%；沙特约3.5%；尼日利亚约3.2%。上述为预测值而非最终统计值，实际公布值可能上下浮动，且印度、中国等国的财年与日历年口径差异需注意。\n\n保留的张力/未判定：预测值与最终核算值之间的差异无法在此刻消除；不同机构对同一经济体的增速判断存在0.1至0.5个百分点的分歧，尤其美国、中国、印度。\n残余风险：若2025年发生重大贸易冲击、能源价格剧烈波动或主要经济体政策转向，实际增速可能显著偏离上述预测；部分经济体数据后续修订幅度可能超过0.5个百分点。\n证伪条件：若IMF、世界银行或各国统计部门后续公布的20",
-      "status": "partial",
-      "reason": "三项验证不完整一致：规则验证因evidence_n=0判fail，AI双评虽均为solved但qwen在review_failed后回退至同源dsh-deepseek、不构成独立双评，外部基准not_matched未覆盖本题。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-7f176062-8521-4a0d-b37c-11fa28a4420f",
-      "completed_at": "2026-11-13T22:58:23",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "solved",
-        "reason": "答案明确给出2025年10月IMF预测口径下全球及主要经济体的具体增速，并说明这是预测值、存在口径差异与修订风险，直接回应了问题。",
         "explicit": true
       },
       "human_signoff_required": true

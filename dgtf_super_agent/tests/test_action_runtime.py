@@ -246,6 +246,24 @@ class TestMoreRuntime(unittest.TestCase):
         self.assertIn("bad", bad)
         self.assertNotIn("good", bad)
 
+    def test_backend_circuit_cooldown(self):
+        from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+            ActionStats, failing_backends, reset_circuit)
+        with tempfile.TemporaryDirectory() as td:
+            st = ActionStats(td)
+            for _ in range(5):
+                st.record("backend", "bad", False, 1000)
+            first = failing_backends(td, min_n=4, max_success=0.4,
+                                     cooldown_s=1000)
+            second = failing_backends(td, min_n=4, max_success=0.4,
+                                      cooldown_s=0)
+            reset_circuit(td)
+            third = failing_backends(td, min_n=4, max_success=0.4,
+                                     cooldown_s=1000)
+        self.assertIn("bad", first)
+        self.assertNotIn("bad", second)
+        self.assertIn("bad", third)
+
 
 if __name__ == "__main__":
     unittest.main()

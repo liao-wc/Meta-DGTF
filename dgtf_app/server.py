@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.31"
+APP_VERSION = "2.15.32"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -21409,6 +21409,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "cache": _cache_report()})
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/sa/backends/circuit":
+            try:
+                from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                    circuit_status as _cs, ActionStats as _AS)
+                return self._json({"ok": True, "circuit": _cs(
+                    Path(__file__).resolve().parent.parent),
+                    "stats": ((_AS(Path(__file__).resolve().parent.parent)
+                               .load().get("rows") or {}))})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/sa/action/approvals":
             try:
                 from dgtf_super_agent.src.dgtf_arch.action_runtime import (
@@ -23667,6 +23677,16 @@ class Handler(BaseHTTPRequestHandler):
                     input_text=str(_e.get("stdin") or ""),
                     allow_risk=bool(_e.get("allow_risk")))
                 return self._json(_out, 200 if _out.get("ok") else 400)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/sa/backends/circuit/reset":
+            try:
+                _rc = self._read_json() or {}
+                from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                    reset_circuit as _reset)
+                _out = _reset(Path(__file__).resolve().parent.parent,
+                              str(_rc.get("backend") or ""))
+                return self._json({"ok": True, "circuit": _out})
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/sa/action/approve":

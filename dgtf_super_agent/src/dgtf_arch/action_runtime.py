@@ -20,6 +20,7 @@ from . import app_ops, app_tools, preflight
 
 TRACE_DIR = Path("dgtf_memory") / "action_traces"
 STATS_PATH = Path("dgtf_memory") / "sa_feedback" / "action_stats.json"
+CIRCUIT_PATH = Path("dgtf_memory") / "sa_feedback" / "backend_circuit.json"
 CONTROL_HINTS = ("面板", "界面", "视图", "打开", "切换", "切到", "刷新",
                  "控制", "执行命令", "运行命令", "暂停", "恢复")
 COMPOUND_HINTS = ("并", "然后", "同时", "以及", "再")
@@ -562,13 +563,26 @@ def route_preference(root, task: str, ctx: dict, registry,
     return best[1] if best else ""
 
 
-def failing_backends(root=".", min_n: int = 4, max_success: float = 0.35) -> list:
-    """找出样本足够且成功率过低的后端，用于本轮 exclude（避免反复失败重试）。"""
+def failing_backends(root=".", min_n: int = 4, max_success: float = 0.35,
+                     cooldown_s: float = 600.0) -> list:
+    """熔断器：样本足够且成功率过低的后端本轮 exclude。
+
+    - 首次失败：打开熔断，立即排除；
+    - 冷却到期：允许一次探测（不下发 exclude），让后端有机会恢复；
+    - 探测再失败会重新计数并再次熔断。
+    """
     try:
         rows = (ActionStats(root).load().get("rows") or {})
     except Exception:
         return []
-    out = []
+    cpath = Path(root) / CIRCUIT_PATH
+    try:
+        circ = json.loads(cpath.read_text(encoding="utf-8"))
+    except Exception:
+        circ = {"schema": "dgtf.sa.backend_circuit.v1", "backends": {}}
+    books = dict(circ.get("backends") or {})
+    now = time.time()
+    fail = {}
     for key, row in rows.items():
         if not str(key).startswith("backend|"):
             continue
@@ -578,5 +592,57 @@ def failing_backends(root=".", min_n: int = 4, max_success: float = 0.35) -> lis
         name = str(key).split("|", 1)[1]
         ok = int((row or {}).get("ok") or 0) / max(1, n)
         if ok < float(max_success):
-            out.append(name)
-    return sorted(out)
+            fail[name] = {"n": n, "success": round(ok, 4)}
+    exclude = []
+    books_new = {}
+    for name, info in fail.items():
+        rec = dict(books.get(name) or {})
+        opened = float(rec.get("opened_at") or 0)
+        if opened and (now - opened) < float(cooldown_s):
+            rec["n"] = info["n"]; rec["success"] = info["success"]
+            rec["state"] = "open"
+            books_new[name] = rec
+            exclude.append(name)
+        elif opened:
+            rec["state"] = "probing"
+            rec["probes"] = int(rec.get("probes") or 0) + 1
+            rec["last_probe_at"] = now
+            rec["opened_at"] = 0
+            rec["n"] = info["n"]; rec["success"] = info["success"]
+            books_new[name] = rec
+            # 冷却到期：本轮放行一次探测，不排除。
+        else:
+            rec.update({"state": "open", "opened_at": now, "n": info["n"],
+                        "success": info["success"],
+                        "strikes": int(rec.get("strikes") or 0) + 1})
+            books_new[name] = rec
+            exclude.append(name)
+    circ["backends"] = books_new
+    circ["updated_at"] = now
+    try:
+        _atomic_write(cpath, circ)
+    except Exception:
+        pass
+    return sorted(exclude)
+
+
+def circuit_status(root=".") -> dict:
+    p = Path(root) / CIRCUIT_PATH
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return {"schema": "dgtf.sa.backend_circuit.v1", "backends": {}}
+
+
+def reset_circuit(root=".", backend: str = "") -> dict:
+    p = Path(root) / CIRCUIT_PATH
+    d = circuit_status(root)
+    books = dict(d.get("backends") or {})
+    if backend:
+        books.pop(str(backend), None)
+    else:
+        books = {}
+    d["backends"] = books
+    d["updated_at"] = time.time()
+    _atomic_write(p, d)
+    return d

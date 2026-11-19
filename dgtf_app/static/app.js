@@ -11525,6 +11525,7 @@ function openSheet(key) {
   }
   if (key === 'view-agent-config') {
     try { loadSaApprovals(); } catch (_) {}
+    try { loadBackendCircuit(); } catch (_) {}
   }
   const sheet = $('#sheet');
   if (!sheet) return;
@@ -18020,6 +18021,27 @@ async function loadSaApprovals() {
     box.innerHTML = '<span class="muted">审批历史加载失败：' + esc(String(e).slice(0, 120)) + '</span>';
   }
 }
+async function loadBackendCircuit() {
+  const box = document.getElementById("sa-circuit-dump");
+  if (!box) return;
+  try {
+    const d = await api("/api/sa/backends/circuit");
+    const circ = (d && d.circuit && d.circuit.backends) || {};
+    const stats = (d && d.stats) || {};
+    const rows = Object.keys(circ).map(function (k) {
+      const x = circ[k] || {};
+      return k + " · " + (x.state || "") + " · n=" + (x.n || 0)
+        + " · success=" + (x.success || 0) + " · strikes=" + (x.strikes || 0);
+    });
+    const backends = Object.keys(stats).filter(function (k) {
+      return k.indexOf("backend|") === 0;
+    }).map(function (k) { return k; });
+    box.textContent = (rows.length ? rows.join("\n") : "当前无开启熔断")
+      + (backends.length ? "\n\n" + backends.join("\n") : "");
+  } catch (e) {
+    box.textContent = "熔断状态加载失败：" + String(e).slice(0, 120);
+  }
+}
 function _saExportApprovals() {
   try {
     const blob = new Blob([JSON.stringify(window.__saApprovalsLast || [], null, 2)],
@@ -18042,6 +18064,8 @@ function _saInitApproval() {
   if (af) af.addEventListener("change", function () { loadSaApprovals(); });
   const ae = document.getElementById("sa-approvals-export");
   if (ae) ae.addEventListener("click", function () { _saExportApprovals(); });
+  const cr = document.getElementById("sa-circuit-refresh");
+  if (cr) cr.addEventListener("click", function () { loadBackendCircuit(); });
   const close = document.getElementById("sa-op-result-close");
   if (close) close.addEventListener("click", function () {
     const b = document.getElementById("sa-op-result");
