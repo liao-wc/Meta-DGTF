@@ -1127,6 +1127,11 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 if _vr.get("ok"):
                     st["version_enters"] = int(
                         st.get("version_enters") or 0) + 1
+                    st["last_version_entered_at"] = now
+                    # 进入成功后立即允许 app_version 证据刷新，避免版本漂移停留。
+                    _rts = dict(st.get("evidence_refresh_ts") or {})
+                    _rts["docs/app_version_latest.json"] = 0.0
+                    st["evidence_refresh_ts"] = _rts
     arch = dict(s.get("architecture") or {})
     arch_bad = [a for a in (arch.get("anomalies") or [])
                 if str(a.get("kind") or "").startswith("arch_")]

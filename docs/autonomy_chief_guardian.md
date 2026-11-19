@@ -60,6 +60,8 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **自动化归因扫描**：flapping 时每 5min 只读扫描无头浏览器进程与 BGE 实例数，
   发现即告警 `headless_automation` / `bge_duplicate`（30min 冷却），
   state 暴露 headless_count/bge_procs/automation_scan_ts。
+- **进入后证据立即刷新**：版本进入成功后重置 app_version 证据刷新冷却
+  （last_version_entered_at），下一 tick 即刷新证据，版本漂移不停留 10min。
 - **进入后前端自动刷新**：版本 current 变化（总守护自动进入新版本）时页面自动
   `location.reload()` 一次；仅前端缓存变化时按 build_stamp 自动刷新一次后隐藏提示，
   避免“进入新版本后还要手点刷新”；index 缓存串用 *-refresh1 强制载入新 app.js。

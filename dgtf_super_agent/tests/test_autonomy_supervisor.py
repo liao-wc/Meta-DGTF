@@ -370,10 +370,18 @@ class TestChiefGuardian(unittest.TestCase):
                             "current": "1.0.0", "latest": "1.0.1"}
             rc = lambda r: calls.append(1) or {"ok": True, "status": 200,
                                                "data": {}}
+            root = Path(td)
+            st0 = guard_mod._load_state(root)
+            st0["evidence_refresh_ts"] = {
+                "docs/app_version_latest.json": time.time()}
+            guard_mod._save_state(root, st0)
             g = supervise(td, {"app": {"ok": True, "pid": 1}},
                           cooldown_s=9999, version_client=vc,
                           restart_client=rc)
             self.assertEqual(len(calls), 1)
+            _st = guard_mod._load_state(root)
+            self.assertEqual(_st["evidence_refresh_ts"][
+                "docs/app_version_latest.json"], 0.0)
             self.assertIn("auto_enter_version",
                           [a.get("action") for a in g.get("actions") or []])
             self.assertEqual(g["state"]["version_enters"], 1)
