@@ -270,8 +270,19 @@ def list_deliveries(root, limit: int = 20) -> list:
     return rows
 
 
+def _merge_approval_policy():
+    try:
+        from agent_console import load_config as _lc
+        cfg = _lc() or {}
+        return (bool(cfg.get("sa_source_merge_approval")),
+                dict(cfg.get("sa_approvers") or {}))
+    except Exception:
+        return False, {}
+
+
 def merge_delivery(root, delivery_id: str, confirm: str = "",
-                   message: str = "") -> dict:
+                   message: str = "", approver: str = "",
+                   role: str = "") -> dict:
     """合并一条待合并交付记录（UI 按钮/API）。"""
     if confirm != "MERGE":
         return {"ok": False, "error": "confirm_required"}
@@ -288,6 +299,20 @@ def merge_delivery(root, delivery_id: str, confirm: str = "",
         return {"ok": False, "error": "delivery_bad_record"}
     if rec.get("merged"):
         return {"ok": True, "already_merged": True, "delivery": rec}
+    _approval_required, _approvers = _merge_approval_policy()
+    _approver = str(approver or "").strip()
+    _role = str(role or "").strip().lower()
+    if _approval_required:
+        if not _approver:
+            return {"ok": False, "error": "approval_required",
+                    "approvers": sorted(_approvers)}
+        _want = str(_approvers.get(_approver) or "")
+        if not _want:
+            return {"ok": False, "error": "unknown_approver",
+                    "approvers": sorted(_approvers)}
+        if _role != _want:
+            return {"ok": False, "error": "role_mismatch",
+                    "expected": _want}
     wt = rec.get("worktree") or {}
     branch = str(wt.get("branch") or "")
     if not branch.startswith("autonomy/"):
@@ -309,6 +334,8 @@ def merge_delivery(root, delivery_id: str, confirm: str = "",
     rec["error"] = "" if rec["merged"] else "merge_failed"
     if rec["merged"]:
         rec["merged_at"] = time.time()
+        rec["approver"] = _approver
+        rec["approver_role"] = _role
         if wt.get("path") and Path(wt["path"]).is_dir():
             rec["discard"] = wm.discard(
                 {"path": wt.get("path"), "branch": branch})

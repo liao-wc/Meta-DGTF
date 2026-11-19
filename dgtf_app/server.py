@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.66"
+APP_VERSION = "2.15.67"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24586,7 +24586,9 @@ class Handler(BaseHTTPRequestHandler):
                     Path(__file__).resolve().parent.parent,
                     str(_sm.get("id") or ""),
                     confirm=str(_sm.get("confirm") or ""),
-                    message=str(_sm.get("message") or ""))
+                    message=str(_sm.get("message") or ""),
+                    approver=str(_sm.get("approver") or ""),
+                    role=str(_sm.get("role") or ""))
                 return self._json(_out_sm, 200 if _out_sm.get("ok") else 400)
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)

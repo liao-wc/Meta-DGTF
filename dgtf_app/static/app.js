@@ -20210,7 +20210,11 @@ async function mergeSaDelivery() {
   try {
     const r = await api("/api/super_agent/source/merge", {
       method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({id: id, confirm: "MERGE"}), timeout_ms: 120000
+      body: JSON.stringify({
+        id: id, confirm: "MERGE",
+        approver: String((document.getElementById("sa-delivery-approver") || {}).value || ""),
+        role: String((document.getElementById("sa-delivery-role") || {}).value || "")
+      }), timeout_ms: 120000
     });
     if (box) box.textContent = (r && r.ok)
       ? ("已合并：" + id) : ("合并失败：" + String((r && r.error) || "unknown"));

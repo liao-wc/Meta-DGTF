@@ -455,5 +455,29 @@ class TestSourceDelivery(unittest.TestCase):
         self.assertTrue(res.get("cleaned_up"), res)
 
 
+    def test_merge_requires_approval_when_configured(self):
+        from unittest import mock
+        td = self._repo()
+        rel = "dgtf_super_agent/src/approval_demo.py"
+        out = deliver(td, "approval demo",
+                      [{"path": rel, "content": "A = 1\n"}],
+                      test_commands=[[sys.executable, "-m", "py_compile", rel]],
+                      merge=False, confirm="DELIVER")
+        self.assertTrue(out.get("ok"), out)
+        rid = out.get("id")
+        with mock.patch(
+                "dgtf_super_agent.src.source_delivery._merge_approval_policy",
+                return_value=(True, {"alice": "owner"})):
+            bad = merge_delivery(td, rid, confirm="MERGE")
+            self.assertEqual(bad.get("error"), "approval_required")
+            wrong = merge_delivery(td, rid, confirm="MERGE",
+                                   approver="alice", role="operator")
+            self.assertEqual(wrong.get("error"), "role_mismatch")
+            good = merge_delivery(td, rid, confirm="MERGE",
+                                  approver="alice", role="owner")
+            self.assertTrue(good.get("ok"), good)
+        self.assertTrue((td / rel).is_file())
+
+
 if __name__ == "__main__":
     unittest.main()
