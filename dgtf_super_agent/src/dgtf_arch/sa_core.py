@@ -743,6 +743,36 @@ def _long_progress_get(root, rid):
         return None
 
 
+def _long_cancel_dir(root):
+    from pathlib import Path
+    d = Path(str(root)) / "dgtf_memory" / "long_tasks" / "cancel"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _long_cancel_path(root, rid):
+    return _long_cancel_dir(root) / (str(rid) + ".json")
+
+
+def cancel_long_task(root, rid):
+    import json
+    try:
+        _long_cancel_path(root, rid).write_text(
+            json.dumps({"id": str(rid),
+                        "ts": __import__("time").time()},
+                       ensure_ascii=False), encoding="utf-8")
+        return True
+    except Exception:
+        return False
+
+
+def clear_long_cancel(root, rid):
+    try:
+        _long_cancel_path(root, rid).unlink(missing_ok=True)
+    except Exception:
+        pass
+
+
 def list_long_task_states(root, limit: int = 50) -> list:
     """列出可续跑的长任务状态（UI 用）。"""
     import json
@@ -820,6 +850,7 @@ def _long_task_result(task: str, c: dict, emit=None):
     lines = []
     ok_all = True
     failed_at = -1
+    canceled = False
 
     def _prog(status="running", step=None, op=""):
         _long_progress_save(root, task_id, {
@@ -830,7 +861,18 @@ def _long_task_result(task: str, c: dict, emit=None):
             "resume_id": task_id,
         })
     _prog("running", start, "")
+    clear_long_cancel(root, task_id)
     for i in range(start, len(steps)):
+        if _long_cancel_path(root, task_id).exists():
+            ok_all = False
+            canceled = True
+            failed_at = i
+            evidence.append({"type": "long_task_step", "ok": False,
+                             "step": i + 1, "op": "cancel",
+                             "error": "canceled"})
+            lines.append("%d. 已取消（步骤前）" % (i + 1))
+            _prog("canceled", i, "canceled")
+            break
         step = steps[i]
         if not isinstance(step, dict):
             ok_all = False
@@ -973,8 +1015,19 @@ def _long_task_result(task: str, c: dict, emit=None):
     done_n = len([x for x in evidence if x.get("ok")])
     if ok_all:
         _long_state_delete(root, task_id)
+        clear_long_cancel(root, task_id)
         _prog("done", len(steps), "done")
         ans = "长任务完成：%d/%d 步完成" % (len(steps), len(steps))
+    elif canceled:
+        clear_long_cancel(root, task_id)
+        _prog("canceled", max(0, failed_at), "canceled")
+        _long_state_save(root, task_id, {
+            "steps": steps, "next": max(0, failed_at),
+            "task": t[:500], "created": __import__("time").time(),
+            "changed": changed, "evidence_n": len(evidence)})
+        ans = ("长任务已取消：%d/%d 步完成%s%s续跑方式：长任务续跑 %s 确认执行"
+               % (len([x for x in evidence if x.get("ok")]), len(steps),
+                  chr(10), chr(10), task_id))
     else:
         _prog("failed", max(0, failed_at + 1), "")
         _long_state_save(root, task_id, {

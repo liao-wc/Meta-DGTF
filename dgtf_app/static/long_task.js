@@ -1,4 +1,5 @@
 const TOK = new URLSearchParams(location.search).get("t") || "";
+const URL_ID = new URLSearchParams(location.search).get("id") || "";
 const NL = String.fromCharCode(10);
 let _csrf = "";
 async function getCsrf() {
@@ -34,7 +35,8 @@ async function loadTasks() {
         + String(r.task || "").slice(0, 160);
     }).join(NL);
     const inp = document.getElementById("id");
-    if (!inp.value && rows[0]) inp.value = String(rows[0].id || "");
+    if (URL_ID) inp.value = URL_ID;
+    else if (!inp.value && rows[0]) inp.value = String(rows[0].id || "");
   } catch (e) {
     document.getElementById("list").textContent = "列表加载失败：" + String(e).slice(0, 160);
   }
@@ -98,6 +100,8 @@ async function resume() {
           + String(pgTotal || 0) + " 步完成";
       } else if (pstatus === "failed") {
         finalText = "长任务失败";
+      } else if (pstatus === "canceled") {
+        finalText = "长任务已取消";
       }
       setStatus("续跑 " + id + " · " + status);
       setOut("续跑 " + id + " · " + status + NL + pline + NL + NL + finalText);
@@ -110,6 +114,41 @@ async function resume() {
     setOut("续跑失败：" + String(e).slice(0, 200));
   }
 }
+async function cancelTask() {
+  const id = String(document.getElementById("id").value || "").trim();
+  if (!id) { setOut("请填写长任务 id"); return; }
+  try {
+    const r = await api("/api/super_agent/long/cancel", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({id: id})
+    });
+    setOut("取消已请求：" + id + (r && r.ok ? "" : (" · " + String((r && r.error) || ""))));
+    setStatus("取消中 " + id);
+    for (let i = 0; i < 90; i++) {
+      await new Promise(function (res) { setTimeout(res, 1000); });
+      const pr = await api("/api/super_agent/long/progress?id="
+        + encodeURIComponent(id));
+      const pg = (pr && pr.progress) || null;
+      if (!pg) continue;
+      const st = String(pg.status || "");
+      setStatus("取消中 " + id + " · " + st);
+      setOut("取消中：" + id + NL + "step " + String(pg.step || 0)
+        + "/" + String(pg.total || 0) + " · " + st + NL
+        + (pg.lines || []).slice(-8).join(NL));
+      if (st === "canceled") {
+        setStatus("已取消 " + id);
+        setOut("长任务已取消：" + id + NL + "step " + String(pg.step || 0)
+          + "/" + String(pg.total || 0) + NL
+          + (pg.lines || []).slice(-8).join(NL));
+        break;
+      }
+      if (st === "done" || st === "failed") break;
+    }
+  } catch (e) {
+    setOut("取消失败：" + String(e).slice(0, 200));
+  }
+}
 document.getElementById("refresh").addEventListener("click", function () { loadTasks(); });
 document.getElementById("resume").addEventListener("click", function () { resume(); });
+document.getElementById("cancel").addEventListener("click", function () { cancelTask(); });
 loadTasks();

@@ -1,0 +1,20 @@
+{
+ "schema": "dgtf.long_task_cancel.v1",
+ "run": "sa-1534c85726",
+ "state": "lt-fbc7bd77",
+ "cancel": true,
+ "progress": {
+  "status": "canceled",
+  "step": 1,
+  "total": 3,
+  "op": "canceled",
+  "lines": [
+   "1. test dgtf_super_agent.tests.test_source_delivery ok",
+   "2. 已取消（步骤前）"
+  ],
+  "resume_id": "lt-fbc7bd77",
+  "id": "lt-fbc7bd77",
+  "updated": 1795118145.1724036
+ },
+ "ok": true
+}

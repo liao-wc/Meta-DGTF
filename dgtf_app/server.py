@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.61"
+APP_VERSION = "2.15.62"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -22993,6 +22993,20 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False,
                                    "error": "takeover failed: %s"
                                    % str(_exc_tk)[:200]})
+        if p == "/api/super_agent/long/cancel":
+            try:
+                _lc = self._read_json() or {}
+                from dgtf_super_agent.src.dgtf_arch.sa_core import (
+                    cancel_long_task as _lt_cancel)
+                _lid = str(_lc.get("id") or "").strip()
+                if (not _lid or "/" in _lid or "\\" in _lid
+                        or ".." in _lid):
+                    return self._json({"ok": False, "error": "bad_id"}, 400)
+                _okc = _lt_cancel(
+                    Path(__file__).resolve().parent.parent, _lid)
+                return self._json({"ok": bool(_okc), "id": _lid})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/unified/run":
             try:
                 _payload_ur = self._read_json() or {}

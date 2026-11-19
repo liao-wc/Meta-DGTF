@@ -12,6 +12,7 @@ from dgtf_super_agent.src.source_delivery import (
     deliver, list_deliveries, merge_delivery)
 from dgtf_super_agent.src.dgtf_arch.sa_core import (
     _long_progress_dir, _long_progress_get, _long_state_dir, _long_task_result,
+    cancel_long_task,
     _source_deliver_result)
 
 
@@ -265,6 +266,17 @@ class TestSourceDelivery(unittest.TestCase):
         _long_progress_dir(td)
         self.assertFalse(old.exists())
         self.assertTrue(new.exists())
+
+
+    def test_long_task_cancel_marker(self):
+        from dgtf_super_agent.src.dgtf_arch.sa_core import (
+            _long_cancel_path, clear_long_cancel)
+        td = self._repo()
+        rid = "lt-cancel-test"
+        self.assertTrue(cancel_long_task(td, rid))
+        self.assertTrue(_long_cancel_path(td, rid).exists())
+        clear_long_cancel(td, rid)
+        self.assertFalse(_long_cancel_path(td, rid).exists())
 
 
 if __name__ == "__main__":

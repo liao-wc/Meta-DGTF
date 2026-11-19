@@ -1,0 +1,8 @@
+{
+ "schema": "dgtf.long_task_cancel_ui.v1",
+ "ts": 1795118423.784843,
+ "id": "lt-392e73c4",
+ "out": "长任务已取消：lt-392e73c4\nstep 1/2\n1. test dgtf_super_agent.tests.test_source_delivery ok\n2. 已取消（步骤前）",
+ "status": "已取消 lt-392e73c4",
+ "ok": true
+}
