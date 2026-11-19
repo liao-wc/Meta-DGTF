@@ -7,7 +7,8 @@ from pathlib import Path
 
 def execute(command: str, *, root=".", mode: str = "auto",
             execute_it: bool = False, stdin: str = "",
-            timeout_s: float = 30.0, allow_risk: bool = False) -> dict:
+            timeout_s: float = 30.0, allow_risk: bool = False,
+            permission: str = "workspace-write") -> dict:
     from .. import executor_port
     ok, why, argv = executor_port.resolve_cmd({"cmd": command})
     mode = str(mode or "auto").lower()
@@ -25,7 +26,8 @@ def execute(command: str, *, root=".", mode: str = "auto",
                 "command": command, "argv": argv}
     detail = {}
     ok2, note = executor_port.apply_action(
-        Path(root), {"op": "run_cmd", "cmd": command}, detail=detail)
+        Path(root), {"op": "run_cmd", "cmd": command}, detail=detail,
+        permission=permission)
     return {"ok": bool(ok2), "mode": "whitelist", "executed": True,
             "command": command, "argv": argv, "note": note,
             "detail": detail}

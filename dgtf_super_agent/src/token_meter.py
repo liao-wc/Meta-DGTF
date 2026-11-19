@@ -11,9 +11,16 @@ from .session_projection import project_history
 
 def meter_history(history) -> dict:
     proj = project_history(history)
+    points = []
+    for x in (history or [])[-24:]:
+        if not isinstance(x, dict):
+            continue
+        text = str(x.get("task") or "") + "\n" + str(x.get("final") or "")
+        points.append(estimate_tokens(text))
     return {"entries": proj.get("entries", 0),
             "chars": proj.get("chars", 0),
-            "estimated_tokens": proj.get("estimated_tokens", 0)}
+            "estimated_tokens": proj.get("estimated_tokens", 0),
+            "points": points}
 
 
 def meter_events(events) -> dict:

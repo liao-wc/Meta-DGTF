@@ -284,7 +284,12 @@ def _write_evidence(results, args, npass: int, nskip: int, nfail: int) -> None:
             "ok": bool(nfail == 0 and not (
                 getattr(args, "require_all", False) and nskip)),
         }
-        p = ROOT / "docs" / "acceptance_latest.json"
+        # 失败验收不污染 latest（否则 fast_gate 会把 snapshot 判红，形成
+        # “失败一次→后续每轮 fast_gate 都失败”的连锁）；失败单独留档。
+        _ok = bool(ev.get("ok"))
+        p = ROOT / "docs" / (
+            "acceptance_latest.json" if _ok
+            else "acceptance_failed_latest.json")
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(ev, ensure_ascii=False, indent=1),
                      encoding="utf-8")

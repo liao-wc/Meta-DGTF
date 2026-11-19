@@ -270,7 +270,8 @@ class ActionRuntime:
                     execute_it=use_exec,
                     stdin=str(a.get("stdin") or ""),
                     timeout_s=float(a.get("timeout_s") or 30),
-                    allow_risk=bool(a.get("allow_risk")))
+                    allow_risk=bool(a.get("allow_risk")),
+                    permission=self.permission)
                 step.update({"ok": bool(_out.get("ok")),
                              "executed": bool(_out.get("executed")),
                              "command_mode": _out.get("mode"),

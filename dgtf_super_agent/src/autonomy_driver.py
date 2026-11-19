@@ -504,6 +504,8 @@ def plans(limit: int = 30) -> dict:
             "plan_status": str(st.get("plan_status") or "pending"),
             "plan_output": str(st.get("last_output") or "")[:4000],
             "plan_child": str(st.get("plan_child") or ""),
+            "goal_rounds": gr.summary(st.get("goal_rounds") or {})
+            if st.get("goal_rounds") else {},
             "updated_at": float(st.get("updated_at") or 0),
         })
     rows.sort(key=lambda x: float(x.get("updated_at") or 0), reverse=True)

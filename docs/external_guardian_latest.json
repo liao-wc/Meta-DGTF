@@ -6,11 +6,11 @@
     "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
     "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
     "status": "fail",
-    "reason": "三项验证齐全且结论一致：规则验证 status=fail（证据数为 0）、AI 双评 dsh 与 qwen 均为 unsolved、外部基准 not_matched，答案自我承认数据缺失，无法完成自检，故整体判定为 fail。",
+    "reason": "规则验证为 fail（evidence_n=0）、AI 双评均为 unsolved、外部基准为 not_matched，这三项结果一致指向自检未完成，因此整体判定为 fail。",
     "authority": "dsh_agent_guardian",
     "runner": "app-dsh-headless",
-    "agent_session_id": "session-f0cd40fe-7167-4439-9d67-9758e622aa7b",
-    "completed_at": "2026-11-19T18:40:03",
+    "agent_session_id": "session-ee03e7e8-0273-4f3f-a3da-26a8167ff1e9",
+    "completed_at": "2026-11-19T18:59:57",
     "validation_status": "fail",
     "validation_authority": "ai_dual_review",
     "rules": "fail",
@@ -18,12 +18,58 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "unsolved",
-      "reason": "答案明确声明未获取守护状态、待办队列与错误日志，自检未完成有效检查，仅给出重试建议，未满足确定性检查与处理要求。",
+      "reason": "答案只说明没有获取到实时数据，并建议重新执行，并未实际完成 App/DSH 守护、待办任务与最近错误的检查和处理。",
       "explicit": true
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261119_120034",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
+      "status": "fail",
+      "reason": "规则验证为 fail（evidence_n=0）、AI 双评均为 unsolved、外部基准为 not_matched，这三项结果一致指向自检未完成，因此整体判定为 fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-ee03e7e8-0273-4f3f-a3da-26a8167ff1e9",
+      "completed_at": "2026-11-19T18:59:57",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案只说明没有获取到实时数据，并建议重新执行，并未实际完成 App/DSH 守护、待办任务与最近错误的检查和处理。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261119_120034",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
+      "status": "fail",
+      "reason": "规则验证 =fail（evidence_n=0）、AI 双评一致 unsolved、外部基准 not_matched，三项完整且一致指向失败。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-74c3b0c5-11c1-42fe-a796-8fdda81735e3",
+      "completed_at": "2026-11-19T18:59:29",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案未获取守护、待办与错误日志的任何实时数据，未完成自检请求，仅建议重新执行。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261119_120034",
@@ -4518,52 +4564,6 @@
       "self_eval": {
         "label": "unsolved",
         "reason": "答案只说明信息不足，没有给出具体主题，而官方报道已经明确，该主题边会的主题是“生态文明与美丽中国实践”。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "run_20261114_210138_20680_563d4275",
-      "question": "生态环境部在COP31上如何表述中国气候治理立场？这对全球气候治理释放什么信号？",
-      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
-      "status": "fail",
-      "reason": "三项验证的结论彼此一致：规则验证为 fail，AI 双评均为 unsolved，外部基准为 not_matched，且答案没有提供实质信息，因此整体判定为 fail。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-218d9269-d9f8-4a35-b270-2046b61e347d",
-      "completed_at": "2026-11-14T21:03:11",
-      "validation_status": "fail",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "unsolved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "答案正文全部是占位符，没有任何关于生态环境部在COP31上表述中国气候治理立场及释放信号的内容。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "run_20261114_210001_15876_61b5a521",
-      "question": "生态环境部在COP31上如何表述中国气候治理立场？这对全球气候治理释放什么信号？",
-      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
-      "status": "fail",
-      "reason": "规则验证因缺少证据而失败，AI双评都判断为unsolved，外部基准也未匹配；这三项一致指向答案无效。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-5b4a6eba-2497-44b7-bdaf-fcd7da410ab6",
-      "completed_at": "2026-11-14T21:01:30",
-      "validation_status": "fail",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "unsolved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "答案内容被占位符替代，没有任何关于生态环境部COP31表态或对全球气候治理信号的实质回答。",
         "explicit": true
       },
       "human_signoff_required": true

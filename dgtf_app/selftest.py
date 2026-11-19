@@ -2584,6 +2584,10 @@ def main() -> int:
           and "/api/super_agent/plans" in js
           and "loadPendingPlans" in js,
           "")
+    check("SA 深度可视化页可打开",
+          'id="sa-viz"' in html and 'id="sa-viz-open"' in html
+          and "loadSaViz" in js,
+          "")
     check("对话自动追踪最新消息：沿用跟随中/已暂停按钮 + 空闲跟随 + 用户滚动暂停",
           'id="dsh-follow-btn"' in html
           and html.count('id="dsh-follow-btn"') == 1

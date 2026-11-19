@@ -3946,3 +3946,31 @@ html[data-theme] body .sa-process-details{
 .outbox-delivery .ok{color:#7CD9A0}
 .outbox-delivery .bad{color:#E8A27A}
 .outbox-preflight-result{display:flex;flex-direction:column;gap:5px;font-size:10.5px}
+
+/* ── SA 深度可视化（沿用现有 SA 卡片/变量，不改变整体风格） ── */
+.sa-viz-page{padding-bottom:18px}
+.sa-viz-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:7px;margin:6px 0 10px}
+.sa-viz-kpi{padding:8px 10px;border:1px solid var(--hair);border-radius:10px;background:rgba(0,0,0,.06);min-width:0}
+.sa-viz-kpi b{display:block;font-size:17px;line-height:1.15;color:var(--t1);font-weight:600;font-variant-numeric:tabular-nums}
+.sa-viz-kpi span{display:block;margin-top:2px;font-size:10px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sa-viz-bar-label{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--t2);margin:7px 0 4px}
+.sa-viz-bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:rgba(0,0,0,.18);border:1px solid var(--hair)}
+.sa-viz-seg{min-width:0;height:100%;transition:width .35s ease}
+.sa-viz-seg.ok{background:linear-gradient(90deg,#4f9f74,#7CD9A0)}
+.sa-viz-seg.part{background:linear-gradient(90deg,#b58a3e,#E8C27A)}
+.sa-viz-seg.warn{background:linear-gradient(90deg,#a85e46,#E8A27A)}
+.sa-viz-seg.run{background:linear-gradient(90deg,#4f7f9f,#7CC4E8)}
+.sa-viz-row{display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid var(--hair);font-size:10.5px;min-width:0}
+.sa-viz-row:last-child{border-bottom:0}
+.sa-viz-row .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t2)}
+.sa-viz-row .muted{flex:0 0 auto}
+.sa-viz-timeline{display:flex;flex-direction:column;gap:0}
+.sa-viz-empty{font-size:10.5px;color:var(--t3);padding:5px 0}
+.sa-viz-mono{font-variant-numeric:tabular-nums}
+.sa-viz-spark{display:flex;align-items:flex-end;gap:3px;height:46px;padding:3px 0;border-bottom:1px solid var(--hair)}
+.sa-viz-spark i{flex:1;min-width:2px;background:linear-gradient(180deg,#7CD9A0,#4f9f74);border-radius:2px 2px 0 0;opacity:.85}
+.sa-viz-spark-few i{flex:0 0 12px}
+.sa-viz-spark .sa-viz-empty{align-self:center}
+.sa-viz-mini{display:inline-block;width:54px;height:4px;border-radius:99px;overflow:hidden;background:rgba(0,0,0,.22);vertical-align:middle;margin-left:5px}
+.sa-viz-mini i{display:block;height:100%;background:linear-gradient(90deg,#4f9f74,#7CD9A0)}
+

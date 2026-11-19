@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1795081870.3100336,
+ "ts": 1795086677.1967204,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -21,7 +21,7 @@
   {
    "name": "App 总守护（SA 自主层）",
    "ok": true,
-   "detail": "online=True role=app_chief_guardian age_s=0.2 stopped=False daemon_pid=29580 app_pid=26060 uptime_s=37.0 pid_changes=67 external_pid_changes=33 pid_changes_1h=21 outages=18 outages_1h=4 flapping=True last_outage_s=6.4 repairs=llm0/bge0/tsa0"
+   "detail": "online=True role=app_chief_guardian age_s=0.3 stopped=False daemon_pid=16908 app_pid=25728 uptime_s=418.4 pid_changes=93 external_pid_changes=53 pid_changes_1h=14 outages=22 outages_1h=4 flapping=True last_outage_s=30.3 repairs=llm0/bge3/tsa1"
   },
   {
    "name": "项目全域健康（总守护视角）",
@@ -61,7 +61,7 @@
   {
    "name": "磁盘剩余 >= 2GB",
    "ok": true,
-   "detail": "free=262.6GB"
+   "detail": "free=262.5GB"
   },
   {
    "name": "tracked secret scan",
@@ -86,7 +86,7 @@
   {
    "name": "提案 pending <= 20",
    "ok": true,
-   "detail": "pending=0"
+   "detail": "pending=4"
   },
   {
    "name": "_app_out_8765.log < 10MB",
@@ -106,33 +106,33 @@
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": false,
-   "detail": "age=16527s"
+   "detail": "age=21334s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": false,
-   "detail": "age=9956s"
+   "detail": "age=14763s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
    "ok": false,
-   "detail": "age=114417s"
+   "detail": "age=119224s"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.15.37"
+   "detail": "2.15.40"
   }
  ],
  "fails": [],
  "warnings": [
   "项目全域健康（总守护视角）: project_ok=False anomalies=['app_restart_hot']",
-  "docs/app_audit_latest.json 新鲜(<2h): age=16527s",
-  "docs/outputs_audit_latest.json 新鲜(<2h): age=9956s",
-  "docs/proposals_reassess_latest.json 新鲜(<2h): age=114417s"
+  "docs/app_audit_latest.json 新鲜(<2h): age=21334s",
+  "docs/outputs_audit_latest.json 新鲜(<2h): age=14763s",
+  "docs/proposals_reassess_latest.json 新鲜(<2h): age=119224s"
  ],
  "repairs": [],
- "free_gb": 262.6,
- "outputs_size_mb": 1566.8,
- "memory_size_mb": 10514.0
+ "free_gb": 262.5,
+ "outputs_size_mb": 1569.2,
+ "memory_size_mb": 10525.6
 }

@@ -5,6 +5,7 @@
   "adv-panel",
   "dash-history",
   "dash-stats",
+  "sa-viz",
   "view-agent",
   "view-agent-config",
   "view-agent-feedback-form",
@@ -53,6 +54,17 @@
     "读数台",
     "统计",
     "运行读数"
+   ],
+   "registry": true
+  },
+  {
+   "id": "sa-viz",
+   "title": "SA 运行可视化",
+   "aliases": [
+    "运行态势",
+    "深度可视化",
+    "SA可视化",
+    "可视化"
    ],
    "registry": true
   },
@@ -396,6 +408,11 @@
    "ok": true
   },
   {
+   "view": "sa-viz",
+   "task": "打开运行态势",
+   "ok": true
+  },
+  {
    "view": "view-agent",
    "task": "打开SA面板",
    "ok": true
@@ -570,9 +587,9 @@
   }
  ],
  "counts": {
-  "sheet_pages": 15,
-  "views": 15,
-  "runtime_views_ok": 15,
+  "sheet_pages": 16,
+  "views": 16,
+  "runtime_views_ok": 16,
   "ops_schema_ok": 29,
   "operations": 29,
   "coverage": 1.0
@@ -594,6 +611,7 @@
         "adv-panel",
         "dash-history",
         "dash-stats",
+        "sa-viz",
         "view-agent",
         "view-agent-config",
         "view-agent-feedback-form",

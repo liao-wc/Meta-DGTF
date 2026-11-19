@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.39">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.39">
-<link rel="stylesheet" href="/static/style.css?v=2.15.39">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.40">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.40">
+<link rel="stylesheet" href="/static/style.css?v=2.15.40">
 </head>
 <body class="stage-empty">
 <div id="star-sparkle" aria-hidden="true"></div>
@@ -592,6 +592,11 @@
             <button id="sa-circuit-refresh" class="ghost" style="font-size:12px">刷新熔断</button>
           </div>
           <pre id="sa-circuit-dump" style="max-height:180px;overflow:auto;font-size:10px;color:#94a3b8;white-space:pre-wrap"></pre>
+          <div class="sa-history-label" style="margin-top:12px">DSH 复用</div>
+          <div class="searchbar tight" style="display:flex;justify-content:flex-end;gap:8px">
+            <button id="sa-dsh-refresh" class="ghost" style="font-size:12px">刷新 DSH 复用</button>
+          </div>
+          <pre id="sa-dsh-dump" style="max-height:220px;overflow:auto;font-size:10px;color:#94a3b8;white-space:pre-wrap"></pre>
 </section>
         <section class="sa-sec is-observe sa-config-view-hidden" id="sa-unified-control-sec">
           <div class="sa-sec-h">统一总控会话
@@ -720,7 +725,9 @@
         </section>
 
         <section class="sa-sec" id="sa-executor-sec">
-          <div class="sa-sec-h">执行器状态</div>
+          <div class="sa-sec-h">执行器状态
+            <button id="sa-viz-open" class="ghost" style="margin-left:auto;font-size:10px;padding:1px 6px">深度可视化</button>
+          </div>
           <div id="dgtf-agent-architecture" class="sa-exec-state" style="padding:7px 10px;border:0;border-radius:9px;font-size:10.5px;line-height:1.65;color:var(--t3);background:rgba(0,0,0,.03)">当前执行器状态：载入中…</div>
           <div id="sa-wf-jobs" class="muted" style="font-size:10.5px;line-height:1.55;margin-top:5px">最近后台工作流：载入中…</div>
           <div id="sa-dsh-reuse-status" class="muted" style="font-size:10.5px;line-height:1.55;margin-top:3px">DSH 复用状态：载入中…</div>
@@ -982,6 +989,49 @@
       </div>
     </section>
 
+    <section id="sa-viz" class="panel sheet-page sa-viz-page">
+      <section class="sa-sec">
+        <div class="sa-sec-h">运行态势 <span class="muted" style="font-weight:400;font-size:10px">实时</span></div>
+        <div id="sa-viz-kpis" class="sa-viz-kpis"><div class="sa-viz-empty">载入中…</div></div>
+        <div class="sa-viz-bar-label"><span>DSH 复用</span><span id="sa-viz-reuse-legend" class="muted"></span></div>
+        <div id="sa-viz-reuse" class="sa-viz-bar"></div>
+        <div class="sa-viz-bar-label"><span>后台任务</span><span id="sa-viz-jobs-legend" class="muted"></span></div>
+        <div id="sa-viz-jobs-bar" class="sa-viz-bar"></div>
+      </section>
+
+      <section class="sa-sec">
+        <div class="sa-sec-h">统一后台任务</div>
+        <div id="sa-viz-jobs"></div>
+      </section>
+
+      <section class="sa-sec">
+        <div class="sa-sec-h">计划与待批</div>
+        <div id="sa-viz-plans"></div>
+      </section>
+
+      <section class="sa-sec">
+        <div class="sa-sec-h">最近审批</div>
+        <div id="sa-viz-approvals"><div class="sa-viz-empty">载入中…</div></div>
+      </section>
+
+      <section class="sa-sec">
+        <div class="sa-sec-h">会话 Token 分布 <span class="muted" style="font-weight:400;font-size:10px">估算</span></div>
+        <div id="sa-viz-tokens" class="sa-viz-spark"></div>
+      </section>
+
+      <section class="sa-sec">
+        <div class="sa-sec-h">工作流时间线</div>
+        <div id="sa-viz-workflow" class="sa-viz-timeline"></div>
+      </section>
+
+      <section class="sa-sec">
+        <div class="sa-sec-h">团队任务 DAG</div>
+        <div id="sa-viz-team"></div>
+      </section>
+
+      <div id="sa-viz-foot" class="muted" style="font-size:10.5px;line-height:1.6"></div>
+    </section>
+
   </div>
   <!-- ★★ R38：参数页的**共用底栏** —— 从 `#adv-group-page` 里提出来，放在 `.sheet-body`
        之外、`#sheet` 之内（`flex:0 0 auto` 的兄弟节点）⇒ 无论当前是「高级参数首页（分组
@@ -1207,7 +1257,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.15.39"></script>
+<script src="/static/app.js?v=2.15.40"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>

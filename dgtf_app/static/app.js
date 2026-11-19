@@ -2617,6 +2617,236 @@ async function deleteGoalBar() {
 
 let saWfNotified = null;
 
+let saVizTimer = null;
+let saVizTm = null;
+let saVizLastHash = '';
+async function loadSaVizToken() {
+  try {
+    let sid = (typeof dgtfAgentSession !== 'undefined' && dgtfAgentSession) || '';
+    if (!sid) {
+      const q = await api('/api/super_agent/sessions/query?limit=1');
+      sid = String((((q || {}).items || [])[0] || {}).sid || '');
+    }
+    if (!sid) return null;
+    return await api('/api/super_agent/token_meter?session_id='
+      + encodeURIComponent(sid));
+  } catch (_) {
+    return null;
+  }
+}
+function applySaVizToken(tm) {
+  if (!tm) return;
+  saVizTm = tm;
+  const bs = document.querySelectorAll('#sa-viz-kpis .sa-viz-kpi b');
+  if (bs[8]) bs[8].textContent = String(tm.total_estimated_tokens || 0);
+  if (bs[9]) bs[9].textContent = String(((tm.history || {}).entries || 0));
+  renderSaVizSpark(tm);
+}
+function renderSaVizSpark(tm) {
+  const tokensEl = $('#sa-viz-tokens');
+  if (!tokensEl) return;
+  const points = (tm && tm.history && tm.history.points) || [];
+  const mx = Math.max.apply(null, points.concat([1]));
+  tokensEl.className = 'sa-viz-spark'
+    + (points.length && points.length < 12 ? ' sa-viz-spark-few' : '');
+  tokensEl.innerHTML = points.length ? points.map(function (v) {
+    const h = Math.max(4, Math.round(Number(v || 0) / mx * 100));
+    return '<i style="height:' + h + '%" title="' + _vEsc(v) + ' tokens"></i>';
+  }).join('') : '<div class="sa-viz-empty">当前会话暂无 token 记录</div>';
+}
+function _vEsc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) {
+    return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c];
+  });
+}
+function _vBar(parts, label) {
+  const total = parts.reduce(function (a, x) { return a + Math.max(0, Number(x[1]) || 0); }, 0);
+  if (!total) return '<div class="sa-viz-empty" role="status">暂无数据</div>';
+  return parts.map(function (x) {
+    const w = Math.max(0, Number(x[1]) || 0) / total * 100;
+    return w > 0 ? '<span class="sa-viz-seg ' + x[2] + '" style="width:'
+      + w.toFixed(2) + '%" title="' + _vEsc(label + ' ' + x[0] + '：' + x[1])
+      + '" aria-label="' + _vEsc(label + ' ' + x[0] + '：' + x[1]) + '"></span>' : '';
+  }).join('');
+}
+async function loadSaViz() {
+  const page = document.querySelector('#sa-viz');
+  if (!page || !page.classList.contains('active')) return;
+  clearTimeout(saVizTimer);
+  try {
+    const r = await api('/api/super_agent/acceptance');
+    if (!r || !r.ok) throw new Error((r && r.error) || 'acceptance_failed');
+    window.__saVizLoads = (window.__saVizLoads || 0) + 1;
+    let ah = {items: []};
+    try { ah = await api('/api/super_agent/approvals/history?limit=6'); } catch (_) {}
+    const tm = saVizTm;
+    const d = r.dsh || {}, f = r.features || {}, jobsBox = r.jobs || {};
+    const jobs = jobsBox.jobs || [];
+    const plans = r.plans || [];
+    const team = r.team_tasks || {};
+    const wf = (r.workflow_jobs || {}).recent || [];
+    const approval = r.approval || {};
+    const running = jobs.filter(function (x) { return x.status === 'running' || x.status === 'pending'; }).length;
+    const done = jobs.filter(function (x) { return x.status === 'done'; }).length;
+    const failed = jobs.filter(function (x) { return x.status === 'failed' || x.status === 'stale'; }).length;
+    const cancelled = jobs.filter(function (x) { return x.status === 'cancelled'; }).length;
+    const plansPending = plans.filter(function (x) { return (x.plan_status || 'pending') === 'pending'; }).length;
+    const ready = (team.ready || []).length;
+    const vizHash = JSON.stringify({
+      f: f, jobs: jobs.slice(0, 8), plans: plans.slice(0, 6),
+      approval: approval, wf: wf.slice(0, 8), ready: team.ready || [],
+    });
+    if (vizHash === saVizLastHash) {
+      const foot0 = $('#sa-viz-foot');
+      if (foot0) {
+        foot0.textContent = 'DSH ' + (d.dsh_version || '?')
+          + ' · 配置 ' + ((r.config || {}).profile || 'standard')
+          + ' / ' + ((r.config || {}).permission || '-')
+          + ' · 更新 ' + new Date().toLocaleTimeString();
+      }
+      loadSaVizToken().then(applySaVizToken);
+      saVizTimer = setTimeout(loadSaViz, 5000);
+      return;
+    }
+    saVizLastHash = vizHash;
+    window.__saVizRenders = (window.__saVizRenders || 0) + 1;
+    const kpis = [
+      ['DSH 已落地', f.implemented || 0, '项'],
+      ['DSH 部分', f.partial || 0, '项'],
+      ['后台任务', jobsBox.total || jobs.length, '个'],
+      ['运行中', running, '个'],
+      ['待批计划', plansPending, '个'],
+      ['待批审批', approval.pending || 0, '个'],
+      ['团队就绪', ready, '个'],
+      ['包数量', d.package_count || 0, '个'],
+      ['会话 Tokens', tm ? (tm.total_estimated_tokens || 0) : '—', '估算'],
+      ['会话条数', tm ? ((tm.history || {}).entries || 0) : '—', '条'],
+      ['Spill', ((r.retention || {}).spill || {}).files || 0, '文件'],
+    ];
+    const kpisEl = $('#sa-viz-kpis');
+    if (kpisEl) kpisEl.innerHTML = kpis.map(function (x) {
+      return '<div class="sa-viz-kpi" title="' + _vEsc(x[0] + '：' + x[1] + x[2])
+        + '"><b>' + _vEsc(x[1]) + '</b><span>'
+        + _vEsc(x[0]) + ' · ' + _vEsc(x[2]) + '</span></div>';
+    }).join('');
+    const reuseEl = $('#sa-viz-reuse');
+    if (reuseEl) {
+      reuseEl.innerHTML = _vBar([
+        ['implemented', f.implemented || 0, 'ok'],
+        ['partial', f.partial || 0, 'part'],
+        ['planned', f.planned || 0, 'warn'],
+      ], 'DSH 复用');
+      reuseEl.setAttribute('role', 'img');
+      reuseEl.setAttribute('aria-label', 'DSH 复用：已落地 ' + (f.implemented || 0)
+        + '，部分 ' + (f.partial || 0) + '，计划 ' + (f.planned || 0));
+    }
+    const reuseLegend = $('#sa-viz-reuse-legend');
+    if (reuseLegend) reuseLegend.textContent = '已落地 ' + (f.implemented || 0)
+      + ' · 部分 ' + (f.partial || 0) + ' · 计划 ' + (f.planned || 0);
+    const jobsBar = $('#sa-viz-jobs-bar');
+    if (jobsBar) {
+      jobsBar.innerHTML = _vBar([
+        ['running', running, 'run'], ['done', done, 'ok'],
+        ['failed', failed, 'warn'], ['cancelled', cancelled, 'part'],
+      ], '后台任务');
+      jobsBar.setAttribute('role', 'img');
+      jobsBar.setAttribute('aria-label', '后台任务：运行 ' + running
+        + '，完成 ' + done + '，失败 ' + failed + '，取消 ' + cancelled);
+    }
+    const jobsLegend = $('#sa-viz-jobs-legend');
+    if (jobsLegend) jobsLegend.textContent = '运行 ' + running + ' · 完成 ' + done
+      + ' · 失败/僵尸 ' + failed + ' · 取消 ' + cancelled;
+    const jobsEl = $('#sa-viz-jobs');
+    if (jobsEl) {
+      jobsEl.innerHTML = jobs.length ? jobs.slice(0, 8).map(function (x) {
+        const st = String(x.status || '');
+        const cls = st === 'done' ? 'done' : (st === 'failed' || st === 'stale'
+          ? 'failed' : (st === 'running' ? 'running' : 'paused'));
+        return '<div class="sa-viz-row"><span class="sa-chip ' + cls + '">'
+          + _vEsc(st) + '</span><span class="grow">'
+          + _vEsc((x.kind || 'job') + ' · ' + (x.title || x.id || ''))
+          + '</span><span class="muted sa-viz-mono">'
+          + _vEsc(x.owner || '') + '</span></div>';
+      }).join('') : '<div class="sa-viz-empty">暂无后台任务</div>';
+    }
+    const plansEl = $('#sa-viz-plans');
+    if (plansEl) {
+      const ps = plans.slice(0, 6);
+      plansEl.innerHTML = ps.length ? ps.map(function (x) {
+        const s = x.plan_status || 'pending';
+        const g = x.goal_rounds || {};
+        const roundTxt = g.max_goal_rounds
+          ? ('R ' + (g.rounds_started || 0) + '/' + g.max_goal_rounds
+            + '<span class="sa-viz-mini"><i style="width:'
+            + Math.min(100, (Number(g.rounds_started || 0)
+              / Math.max(1, Number(g.max_goal_rounds || 1)) * 100)).toFixed(1)
+            + '%"></i></span>')
+          : '';
+        return '<div class="sa-viz-row"><span class="sa-chip '
+          + (s === 'approved' ? 'done' : (s === 'rejected' ? 'failed' : 'paused'))
+          + '">' + _vEsc(s) + '</span><span class="grow">'
+          + _vEsc(x.goal || x.mission_id || '') + '</span>'
+          + '<span class="muted">' + roundTxt + '</span>'
+          + '<span class="muted">' + _vEsc((x.plan_output || '').slice(0, 36)) + '</span></div>';
+      }).join('') : '<div class="sa-viz-empty">暂无计划</div>';
+    }
+    const approvalsEl = $('#sa-viz-approvals');
+    if (approvalsEl) {
+      const ar = (ah && ah.items) || [];
+      approvalsEl.innerHTML = ar.length ? ar.map(function (x) {
+        const s = String(x.status || '');
+        return '<div class="sa-viz-row"><span class="sa-chip '
+          + (s === 'approved' ? 'done' : (s === 'rejected' ? 'failed' : 'paused'))
+          + '">' + _vEsc(s) + '</span><span class="grow">'
+          + _vEsc(x.goal_title || x.matches && x.matches.join(',') || '')
+          + '</span><span class="muted">'
+          + _vEsc(x.decided_by || '') + '</span></div>';
+      }).join('') : '<div class="sa-viz-empty">暂无审批记录</div>';
+    }
+    const tokensEl = $('#sa-viz-tokens');
+    if (tokensEl) renderSaVizSpark(tm);
+    const wfEl = $('#sa-viz-workflow');
+    if (wfEl) {
+      const seen = {}, rows = [];
+      wf.forEach(function (x) {
+        const id = String((x && x.job_id) || '');
+        if (!id || seen[id]) return;
+        seen[id] = 1; rows.push(x);
+      });
+      wfEl.innerHTML = rows.length ? rows.slice(0, 8).map(function (x) {
+        const st = String(x.status || '');
+        return '<div class="sa-viz-row"><span class="sa-chip '
+          + (st === 'done' ? 'done' : (st === 'failed' || st === 'stale' ? 'failed' : 'running'))
+          + '">' + _vEsc(st) + '</span><span class="grow sa-viz-mono">'
+          + _vEsc(x.job_id || '') + '</span><span class="muted">'
+          + _vEsc(x.count || 0) + ' 项</span></div>';
+      }).join('') : '<div class="sa-viz-empty">暂无工作流记录</div>';
+    }
+    const teamEl = $('#sa-viz-team');
+    if (teamEl) {
+      const readyRows = team.ready || [];
+      teamEl.innerHTML = readyRows.length ? readyRows.slice(0, 8).map(function (x) {
+        return '<div class="sa-viz-row"><span class="sa-chip running">ready</span>'
+          + '<span class="grow">' + _vEsc(x.title || x.id || '') + '</span>'
+          + '<span class="muted sa-viz-mono">' + _vEsc((x.blocked_by || []).length) + ' deps</span></div>';
+      }).join('') : '<div class="sa-viz-empty">暂无就绪任务</div>';
+    }
+    const foot = $('#sa-viz-foot');
+    if (foot) {
+      foot.textContent = 'DSH ' + (d.dsh_version || '?')
+        + ' · 配置 ' + ((r.config || {}).profile || 'standard')
+        + ' / ' + ((r.config || {}).permission || '-')
+        + ' · 更新 ' + new Date().toLocaleTimeString();
+    }
+    loadSaVizToken().then(applySaVizToken);
+  } catch (e) {
+    const k = $('#sa-viz-kpis');
+    if (k) k.innerHTML = '<div class="sa-viz-empty">可视化数据读取失败：'
+      + _vEsc(e.message || e) + '</div>';
+  }
+  saVizTimer = setTimeout(loadSaViz, 5000);
+}
+
 async function loadJobRegistryStatus() {
   const el = $('#sa-jobs-status');
   if (!el) return;
@@ -4697,6 +4927,8 @@ function initDgtfAgentConfig() {
   if (safbFormBack) safbFormBack.addEventListener('click', agentSafbReturnToList);
   const save = $('#dgtf-agent-config-save');
   if (save) save.addEventListener('click', saveDgtfAgentConfig);
+  const vizOpen = $('#sa-viz-open');
+  if (vizOpen) vizOpen.addEventListener('click', function () { openSheet('sa-viz'); });
   const profSel = $('#dgtf-agent-profile');
   if (profSel) {
     profSel.addEventListener('change', function () {
@@ -11705,6 +11937,7 @@ const SHEET_TITLES = {
   'view-external': '外部验证',
   'view-agent': 'Super Agent 面板',
   'view-agent-config': 'Super Agent 配置',
+'sa-viz': '深度可视化',
   'view-agent-feedback-form': 'SA 反馈 · 填写',
   'view-outbox': '外部投递',
   'adv-group-page': '高级参数',      // 分组名由页内小标题承担，顶部不重复
@@ -11807,6 +12040,11 @@ function openSheet(key) {
   if (key === 'view-agent-config') {
     try { loadSaApprovals(); } catch (_) {}
     try { loadBackendCircuit(); } catch (_) {}
+    try { loadDshReuse(); } catch (_) {}
+    try { loadDshReuse(); } catch (_) {}
+  }
+  if (key === 'sa-viz') {
+    try { loadSaViz(); } catch (_) {}
   }
   const sheet = $('#sheet');
   if (!sheet) return;
@@ -11829,6 +12067,9 @@ function openSheet(key) {
   document.querySelectorAll('#sheet .sheet-page').forEach(p => {
     p.classList.toggle('active', p.id === key);
   });
+  if (key === 'sa-viz') {
+    try { loadSaViz(); } catch (_) {}
+  }
   syncLayerLightsVisibility();
   const t = $('#sheet-title');
   if (t) t.textContent = SHEET_TITLES[key] || key;
@@ -18336,6 +18577,36 @@ async function loadBackendCircuit() {
     box.textContent = "熔断状态加载失败：" + String(e).slice(0, 120);
   }
 }
+async function loadDshReuse() {
+  const box = document.getElementById("sa-dsh-dump");
+  if (!box) return;
+  try {
+    const d = await api("/api/super_agent/dsh/reuse");
+    const m = d.reuse_matrix || [];
+    const cnt = function (st) {
+      return m.filter(function (x) { return x.status === st; }).length;
+    };
+    const imported = d.imported_skills || [];
+    const _prof = d.profile;
+    const _profText = (typeof _prof === "string") ? _prof
+      : (_prof && (_prof.id || _prof.name)) ? String(_prof.id || _prof.name)
+      : (_prof && _prof.root) ? String(_prof.root).replace(/\\/g, "/").split("/").filter(Boolean).pop()
+      : "";
+    const _skillText = imported.map(function (x) {
+      return (typeof x === "string") ? x : String((x && (x.name || x.id)) || "");
+    }).filter(Boolean);
+    box.textContent = "profile=" + _profText
+      + " · packages=" + Number(d.package_count || 0)
+      + " · imported_skills=" + Number(d.imported_skill_count || 0)
+      + "\nmatrix: implemented=" + cnt("implemented")
+      + " partial=" + cnt("partial")
+      + " planned=" + cnt("planned")
+      + "\nnext: " + ((d.next_actions || []).slice(0, 3).join(" | "))
+      + "\nskills: " + _skillText.slice(0, 8).join(", ");
+  } catch (e) {
+    box.textContent = "DSH 复用加载失败：" + String(e).slice(0, 120);
+  }
+}
 function _saExportApprovals() {
   try {
     const blob = new Blob([JSON.stringify(window.__saApprovalsLast || [], null, 2)],
@@ -18360,6 +18631,8 @@ function _saInitApproval() {
   if (ae) ae.addEventListener("click", function () { _saExportApprovals(); });
   const cr = document.getElementById("sa-circuit-refresh");
   if (cr) cr.addEventListener("click", function () { loadBackendCircuit(); });
+  const _dr = document.getElementById("sa-dsh-refresh");
+  if (_dr) _dr.addEventListener("click", function () { loadDshReuse(); });
   const close = document.getElementById("sa-op-result-close");
   if (close) close.addEventListener("click", function () {
     const b = document.getElementById("sa-op-result");

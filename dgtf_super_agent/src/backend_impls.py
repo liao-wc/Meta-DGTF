@@ -204,7 +204,9 @@ class ActionsBackend(BackendPort):
         outputs = []
         for a in acts:
             det = {}
-            ok, note = ep.apply_action(root, a, detail=det)
+            ok, note = ep.apply_action(
+                root, a, detail=det,
+                permission=str(c.get("permission") or "workspace-write"))
             notes.append(note)
             if det.get("output"):
                 outputs.append(str(det["output"]))

@@ -220,6 +220,7 @@ class TestGoalRounds(unittest.TestCase):
                 self.assertEqual(out["plans"][0]["mission_id"], "m-plan-a")
                 self.assertEqual(out["plans"][0]["plan_status"], "pending")
                 self.assertIn("计划正文", out["plans"][0]["plan_output"])
+                self.assertEqual(out["plans"][0]["goal_rounds"]["max_goal_rounds"], 2)
 
     def test_driver_reject_plan(self):
         from dgtf_super_agent.src import autonomy_driver as drv

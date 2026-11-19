@@ -18,6 +18,8 @@ class TestTokenMeter(unittest.TestCase):
         self.assertEqual(out["entries"], 10)
         self.assertGreater(out["chars"], 0)
         self.assertGreater(out["estimated_tokens"], 0)
+        self.assertEqual(len(out["points"]), 10)
+        self.assertTrue(all(x > 0 for x in out["points"]))
 
     def test_events(self):
         out = meter_events([

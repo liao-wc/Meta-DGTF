@@ -629,7 +629,9 @@ class ActionExecutor(ExecutorPort):
             return StepResult(True, True, "没有更多动作")
         a = acts[i]
         det = {}
-        ok, note = apply_action(str(state.get("root") or "."), a, detail=det)
+        ok, note = apply_action(
+            str(state.get("root") or "."), a, detail=det,
+            permission=str(state.get("permission") or "workspace-write"))
         return StepResult(ok, ok, note, str(det.get("output") or ""))
 
 

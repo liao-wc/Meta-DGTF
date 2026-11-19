@@ -87,7 +87,10 @@ class PlannedActionsBackend(BackendPort):
                 emit({"type": "plan_reject", "action": a, "why": why})
                 return BackendResult(False, note="规划动作被白名单拒绝：" + why)
             det = {}
-            ok, note = ep.apply_action(root, a, detail=det)
+            ok, note = ep.apply_action(
+                root, a, detail=det,
+                permission=str((ctx or {}).get("permission")
+                               or "workspace-write"))
             emit({"type": "plan_action", "action": a, "ok": bool(ok), "note": note})
             notes.append(note)
             if det.get("output"):
