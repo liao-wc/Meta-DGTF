@@ -1,0 +1,8 @@
+{
+ "schema": "dgtf.dialog_long_task_test.v1",
+ "ts": 1795113003.0396478,
+ "text": "长任务：{\"steps\": [{\"op\": \"read\", \"path\": \"docs/acceptance_latest.json\", \"expect_contains\": \"\\\"passed\\\": 40\"}, {\"op\": \"test\", \"target\": \"dgtf_super_agent.tests.test_executor_permission\"}, {\"op\": \"write\", \"path\": \"tmp/test_step_output.txt\", \"content\": \"TEST_OK\"}]} 确认执行\n02:30\n查看执行过程\n长任务完成：3/3 步完成\n1. read docs/acceptance_latest.json ok（4919 字）\n2. test dgtf_super_agent.tests.test_executor_permission ok\n3. write tmp/test_step_output.txt ok（7 B）\n02:30",
+ "file_exists": true,
+ "file_content": "TEST_OK",
+ "ok": true
+}

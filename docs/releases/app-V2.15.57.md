@@ -19,3 +19,8 @@
 - 实机：write tmp/long_dialog_v2.py → verify → py_compile，3/3 PASS。
 - 单测：write/verify/compile、失败→创建文件→续跑成功。
 - 证据：docs/reports/dialog_long_task_v2_20261120.json、docs/ui_dialog_long_task_v2.png
+
+## 长任务 test 步骤实机 + 最新完整验收（补充）
+- 对话框 read → test unittest → write，3/3 PASS；test dgtf_super_agent.tests.test_executor_permission ok。
+- 证据：docs/reports/dialog_long_task_test_20261120.json、docs/ui_dialog_long_task_test.png
+- 最新 full acceptance：PASS 40 / SKIP 9 / FAIL 0（含长任务 write/verify/test/续跑代码）。
