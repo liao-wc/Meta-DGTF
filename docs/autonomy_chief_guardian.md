@@ -33,6 +33,9 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
   `.claim.lock` 是常驻 OS 锁（msvcrt/fcntl），内容旧 pid 不作为异常；
   mission owner 用 OpenProcess（STILL_ACTIVE）判活，mission_worker 用常驻文件锁，
   不再因 safe-delete 失败留下僵尸锁。
+- **按需拉起**：项目健康出现 `mission_worker_needed`（queued>0 且 worker 不在）时，
+  总守护安全拉起一个 mission_worker（120s 冷却，OS 锁防重复）。
+- **动态节拍**：正常 15s；项目异常 10s；degraded/App down 5s；心跳记录 next_interval。
 
 ## 2. 接管与让位规则
 

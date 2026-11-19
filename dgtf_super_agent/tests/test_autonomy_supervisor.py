@@ -174,6 +174,14 @@ class TestArchitecturePolicy(unittest.TestCase):
                       dsh_launcher=lambda r: calls.append(1) or {"ok": True})
             self.assertEqual(calls, [])
 
+    def test_next_interval_adaptive(self):
+        self.assertEqual(guard_mod.next_interval(15, {}), 15)
+        self.assertEqual(guard_mod.next_interval(15, {"degraded": True}), 5)
+        self.assertEqual(guard_mod.next_interval(
+            15, {"state": {"app_down": True}}), 5)
+        self.assertEqual(guard_mod.next_interval(
+            15, {"project_anomalies": ["worker_down"]}), 10)
+
     def test_mission_worker_needed_triggers_start_once(self):
         with tempfile.TemporaryDirectory() as td:
             sensors = {"app": {"ok": True}, "architecture": {"ok": True},

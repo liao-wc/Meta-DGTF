@@ -98,7 +98,8 @@ def main() -> int:
                               "reason": "already_running"},
                              ensure_ascii=True))
             return 0
-        from dgtf_super_agent.src.autonomy.guard import supervise as _sup
+        from dgtf_super_agent.src.autonomy.guard import (
+            next_interval as _next_interval, supervise as _sup)
         from dgtf_super_agent.src.autonomy.sensors import collect as _collect
         n = 0
         interval = max(3.0, float(a.interval or 15.0))
@@ -115,8 +116,10 @@ def main() -> int:
                 try:
                     s = _collect(str(base), check_app=True)
                     g = _sup(str(base), s)
+                    _sleep_s = _next_interval(interval, g)
                     _write_heartbeat(
                         base, ticks=n, stopped=False, interval=interval,
+                        next_interval=_sleep_s,
                         app_ok=(s.get("app") or {}).get("ok"),
                         degraded=g.get("degraded"),
                         actions=g.get("actions") or [],
@@ -136,7 +139,10 @@ def main() -> int:
                                          type(exc).__name__, str(exc)[:200]))
             if a.once:
                 return 0
-            time.sleep(interval)
+            try:
+                time.sleep(_sleep_s)
+            except (NameError, UnboundLocalError):
+                time.sleep(interval)
     if a.stop:
         (auto / "STOP").write_text("stop", encoding="utf-8")
         print("STOP requested")

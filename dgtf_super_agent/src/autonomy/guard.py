@@ -432,6 +432,21 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 "dsh_gui_running": bool(st.get("dsh_gui_running"))}}
 
 
+def next_interval(base: float = 15.0, result: dict = None) -> float:
+    """动态节拍：正常回 base；降级/App down 5s；项目异常 10s。"""
+    try:
+        base = float(base or 15.0)
+    except Exception:  # noqa: BLE001
+        base = 15.0
+    r = dict(result or {})
+    st = dict(r.get("state") or {})
+    if r.get("degraded") or st.get("app_down"):
+        return max(3.0, min(base, 5.0))
+    if r.get("project_anomalies") or st.get("project_anomalies"):
+        return max(5.0, min(base, 10.0))
+    return max(5.0, base)
+
+
 def status(root=".") -> dict:
     """总守护状态快照（App/巡检/测试共用）。"""
     r = Path(root).resolve()
