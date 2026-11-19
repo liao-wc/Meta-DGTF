@@ -1,0 +1,128 @@
+{
+ "schema": "dgtf.concurrency_stress.v1",
+ "ts": 1795102598.8752406,
+ "groups": [
+  {
+   "name": "read_4",
+   "n": 4,
+   "ok_n": 4,
+   "fail_n": 0,
+   "errors": [],
+   "total_sec": 0.19,
+   "p50": 0.13,
+   "p95": 0.16,
+   "max": 0.16
+  },
+  {
+   "name": "read_8",
+   "n": 8,
+   "ok_n": 8,
+   "fail_n": 0,
+   "errors": [],
+   "total_sec": 0.36,
+   "p50": 0.16,
+   "p95": 0.34,
+   "max": 0.34
+  },
+  {
+   "name": "read_16",
+   "n": 16,
+   "ok_n": 16,
+   "fail_n": 0,
+   "errors": [],
+   "total_sec": 1.46,
+   "p50": 0.55,
+   "p95": 1.12,
+   "max": 1.32
+  },
+  {
+   "name": "write_8",
+   "n": 8,
+   "ok_n": 8,
+   "fail_n": 0,
+   "total_sec": 25.01,
+   "p50": 24.85,
+   "p95": 24.99,
+   "max": 24.99,
+   "rows": [
+    {
+     "ok": true,
+     "sec": 24.78,
+     "status": "done",
+     "fast_path": true,
+     "file": "tmp/conc_0_233641.txt",
+     "exists": true,
+     "error": "ok"
+    },
+    {
+     "ok": true,
+     "sec": 24.74,
+     "status": "done",
+     "fast_path": true,
+     "file": "tmp/conc_1_233641.txt",
+     "exists": true,
+     "error": "ok"
+    },
+    {
+     "ok": true,
+     "sec": 24.99,
+     "status": "done",
+     "fast_path": true,
+     "file": "tmp/conc_2_233641.txt",
+     "exists": true,
+     "error": "ok"
+    },
+    {
+     "ok": true,
+     "sec": 24.69,
+     "status": "done",
+     "fast_path": true,
+     "file": "tmp/conc_3_233641.txt",
+     "exists": true,
+     "error": "ok"
+    },
+    {
+     "ok": true,
+     "sec": 24.85,
+     "status": "done",
+     "fast_path": true,
+     "file": "tmp/conc_4_233641.txt",
+     "exists": true,
+     "error": "ok"
+    },
+    {
+     "ok": true,
+     "sec": 24.8,
+     "status": "done",
+     "fast_path": true,
+     "file": "tmp/conc_5_233641.txt",
+     "exists": true,
+     "error": "ok"
+    },
+    {
+     "ok": true,
+     "sec": 24.93,
+     "status": "done",
+     "fast_path": true,
+     "file": "tmp/conc_6_233641.txt",
+     "exists": true,
+     "error": "ok"
+    },
+    {
+     "ok": true,
+     "sec": 24.89,
+     "status": "done",
+     "fast_path": true,
+     "file": "tmp/conc_7_233641.txt",
+     "exists": true,
+     "error": "ok"
+    }
+   ]
+  }
+ ],
+ "warm": {
+  "ok": true,
+  "sec": 0.43
+ },
+ "ok": true
+}
