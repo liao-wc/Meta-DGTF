@@ -51,6 +51,17 @@ class TestDgtfMcp(unittest.TestCase):
             except Exception:
                 p.kill()
 
+    def test_inventory_lists_tools(self):
+        from dgtf_super_agent.src.mcp_client import inventory
+        mock = ROOT / "dgtf_super_agent" / "tests" / "mock_mcp_server.py"
+        out = inventory({"mock": {"command": [sys.executable, str(mock)]}},
+                        timeout=10)
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["count"], 1)
+        row = out["servers"][0]
+        self.assertTrue(row["ok"])
+        self.assertTrue(row["tools"])
+
 
 if __name__ == "__main__":
     unittest.main()
