@@ -33,6 +33,7 @@ def main() -> int:
         preferred_backend as _pref_be)
     from dgtf_super_agent.src.dgtf_arch.command_policy import (
         execute as _cmd_exec)
+    from dgtf_super_agent.src.dgtf_arch import app_ops as _app_ops
     from dgtf_super_agent.src.dgtf_arch.eml_maintenance import gc_memory
     from dgtf_super_agent.src.integrations.external_channels import notify
     from scripts.complex_live import TASKS
@@ -98,6 +99,13 @@ def main() -> int:
                                 "engine": {"backend": "remote"},
                                 "task": "x"})
     cases.append(check("arch_trace", bool(_tid.startswith("arch-"))))
+    _ids = sorted(_app_ops.VIEWS)
+    _reg = _app_ops.ToolRegistry()
+    cases.append(check("app_ops_views",
+                       len(_ids) >= 15
+                       and _reg.validate_operation("backup_list", {}).get("ok")
+                       and _reg.validate_read("/api/agent/status")
+                       and _app_ops.detect_view("打开备份恢复") == "view-backup"))
     out = {"schema": "meta_dgtf.sa.p0p1p2_verification.v1",
            "pass": sum(1 for c in cases if c["ok"]),
            "fail": len(FAILS), "failed": FAILS, "cases": cases}

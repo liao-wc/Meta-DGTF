@@ -16,7 +16,7 @@ import time
 import uuid
 from pathlib import Path
 
-from . import app_tools, preflight
+from . import app_ops, app_tools, preflight
 
 TRACE_DIR = Path("dgtf_memory") / "action_traces"
 STATS_PATH = Path("dgtf_memory") / "sa_feedback" / "action_stats.json"
@@ -27,7 +27,9 @@ COMPOUND_HINTS = ("并", "然后", "同时", "以及", "再")
 
 def looks_like_control(task: str) -> bool:
     t = str(task or "")
-    return any(x in t for x in CONTROL_HINTS)
+    if any(x in t for x in CONTROL_HINTS):
+        return True
+    return bool(app_ops.detect_view(t)) or bool(app_ops.detect_operation(t)[0])
 
 
 def _is_compound(task: str) -> bool:
@@ -75,17 +77,46 @@ class ActionStats:
 
 class ActionRuntime:
     def __init__(self, root=".", llm=None, execute_commands: bool = False,
-                 command_mode: str = "auto"):
+                 command_mode: str = "auto", max_tool_rounds: int = 2):
         self.root = Path(root)
         self.llm = llm
         self.execute_commands = bool(execute_commands)
         self.command_mode = str(command_mode or "auto")
+        try:
+            self.max_tool_rounds = max(1, min(4, int(max_tool_rounds or 2)))
+        except (TypeError, ValueError):
+            self.max_tool_rounds = 2
         self.stats = ActionStats(root)
 
     # ── plan candidates ─────────────────────────────────────────────
     def _rule_plan(self, task: str) -> dict | None:
-        act = preflight.app_action(task)
         actions = []
+        # App 页面/受控操作：注册表优先，覆盖全部真实 sheet-page。
+        _is_cmd_task = any(x in task for x in ("执行命令", "运行命令"))
+        _v = "" if _is_cmd_task else app_ops.detect_view(task)
+        _op, _ = (("", {}) if _is_cmd_task
+                  else app_ops.detect_operation(task))
+        _open_verb = any(x in task for x in ("打开", "进入", "切到", "切换", "显示", "返回"))
+        if _op and (not _v or not _open_verb):
+            if _op == "close_sheet":
+                actions.append({"name": "close_sheet", "label": "回到主对话"})
+            else:
+                _vr = app_ops.ToolRegistry().validate_operation(_op, {})
+                if not _vr.get("ok"):
+                    # 缺少必填参数/敏感输入：交给 LLM/普通对话追问，不盲目执行。
+                    return None
+                actions.append(_vr["action"])
+            return {"ok": True, "source": "rule", "kind": "app_actions",
+                    "actions": actions, "command": "",
+                    "reason": "app_operation_registry"}
+        if _v:
+            actions.append(app_ops.view_action(_v))
+            if "刷新" in task:
+                actions.append({"name": "refresh_all", "label": "刷新 App 全部数据"})
+            return {"ok": True, "source": "rule", "kind": "app_actions",
+                    "actions": actions, "command": "",
+                    "reason": "view_registry"}
+        act = preflight.app_action(task)
         if act:
             actions.append(act)
         command = ""
@@ -161,7 +192,8 @@ class ActionRuntime:
             or (mode == "auto" and compound and len(rule.get("actions") or []) < 2))
         if need_llm:
             llm = self._llm_plan(
-                task, max_rounds=2 if (compound or mode == "linked") else 1)
+                task, max_rounds=(self.max_tool_rounds
+                                  if (compound or mode == "linked") else 1))
             if llm:
                 plans.append(llm)
         if not plans:

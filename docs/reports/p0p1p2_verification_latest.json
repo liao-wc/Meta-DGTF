@@ -1,6 +1,6 @@
 {
  "schema": "meta_dgtf.sa.p0p1p2_verification.v1",
- "pass": 20,
+ "pass": 21,
  "fail": 0,
  "failed": [],
  "cases": [
@@ -87,7 +87,7 @@
   {
    "name": "eml_hot_compacted",
    "ok": true,
-   "detail": "3473566"
+   "detail": "3972553"
   },
   {
    "name": "action_runtime_trace_ack",
@@ -101,6 +101,11 @@
   },
   {
    "name": "arch_trace",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "app_ops_views",
    "ok": true,
    "detail": ""
   }

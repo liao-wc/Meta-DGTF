@@ -10,10 +10,9 @@ from __future__ import annotations
 
 import json
 
-ALLOWED_SHEETS = (
-    "view-agent", "view-agent-config", "view-chat", "view-chats",
-    "view-lib", "view-backup", "view-signoff", "view-external",
-)
+from . import app_ops
+
+ALLOWED_SHEETS = tuple(sorted(app_ops.VIEWS.keys()))
 
 TOOLS = [
     {
@@ -69,11 +68,17 @@ TOOLS = [
 ]
 
 
+# ★ 页面全覆盖 + 受控 App 操作（参考 Tool Registry / Candidate Builder 分层）。
+TOOLS = list(TOOLS) + app_ops.openai_tools()
+
+
 def looks_like_app_control(task: str) -> bool:
     t = str(task or "")
     hints = ("面板", "界面", "视图", "打开", "切换", "切到", "刷新",
              "控制", "执行命令", "运行命令")
-    return any(h in t for h in hints)
+    if any(h in t for h in hints):
+        return True
+    return bool(app_ops.detect_view(t)) or bool(app_ops.detect_operation(t)[0])
 
 
 def _call_name(call) -> str:
@@ -94,6 +99,20 @@ def _call_args(call) -> dict:
 
 
 def validate_tool_call(name: str, args: dict) -> dict:
+    if name in ("open_view", "open_sheet"):
+        if name == "open_view":
+            target = str((args or {}).get("view") or "")
+        else:
+            target = str((args or {}).get("target") or "")
+        if target not in app_ops.VIEWS:
+            return {"ok": False, "error": "bad_target", "target": target}
+        return {"ok": True, "action": {
+            "name": "open_sheet", "target": target,
+            "label": "打开 " + app_ops.VIEWS[target]["title"]}}
+    if name == "app_operation":
+        return app_ops.ToolRegistry().validate_operation(
+            str((args or {}).get("operation") or ""),
+            dict((args or {}).get("args") or {}))
     if name == "open_sheet":
         target = str((args or {}).get("target") or "")
         if target not in ALLOWED_SHEETS:

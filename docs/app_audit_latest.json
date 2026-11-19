@@ -1,8 +1,8 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1794989543.54925,
- "n": 57,
+ "ts": 1795065343.0085607,
+ "n": 55,
  "fails": [],
  "warnings": [
   "无待处理提案（知识复评除外）: pending=4 knowledge=0",
@@ -17,82 +17,82 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 10ms"
+   "detail": "code=200 11ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 1156ms"
+   "detail": "code=200 9984ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 481ms"
+   "detail": "code=200 11835ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 22ms"
+   "detail": "code=200 9ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 28ms"
+   "detail": "code=200 37ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 18ms"
+   "detail": "code=200 12ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 20ms"
+   "detail": "code=200 11ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 517ms"
+   "detail": "code=200 702ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 230ms"
+   "detail": "code=200 349ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 99ms"
+   "detail": "code=200 139ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 239ms"
+   "detail": "code=200 578ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 6ms"
+   "detail": "code=200 75ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 344ms"
+   "detail": "code=200 1244ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 352ms"
+   "detail": "code=200 1167ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 18ms"
+   "detail": "code=200 16ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.15.2-release"
+   "detail": "2.15.25"
   },
   {
    "name": "GET /static/index.html",
@@ -267,27 +267,17 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "atic/style.css\",\n   \"ok\": true,\n   \"size\": 210161,\n   \"error\": \"\",\n   \"sha256\": \"7005ae73cdc61e1e18355b64832c8bcb317622bce0322191c48c6d1e2c727289\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 81683,\n   \"error\": \"\",\n   \"sha256\": \"8ccc54083818a36d919703844e77ccd6762fe7f6"
+   "detail": "tatic/style.css\",\n   \"ok\": true,\n   \"size\": 232917,\n   \"error\": \"\",\n   \"sha256\": \"2018a3f42cd3bf5b22a9a7a28905a807339de35986e40d2ec95df1e9f7a0228e\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 82905,\n   \"error\": \"\",\n   \"sha256\": \"8894feda6506fdc3ce8981535568a2770b1a7cf"
   },
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": "ok\": true,\n   \"detail\": \"['2.15.2-release']\"\n  },\n  {\n   \"name\": \"�� README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.2\"\n  },\n  {\n   \"name\": \"App README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.2\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.2\"\n  },\n  {\n   \"name\": \""
+   "detail": "ok\": true,\n   \"detail\": \"['2.15.25']\"\n  },\n  {\n   \"name\": \"�� README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.25\"\n  },\n  {\n   \"name\": \"App README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.25\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.25\"\n  },\n  {\n   \"name\": \"����"
   },
   {
    "name": "UI 自动化回归",
    "ok": true,
-   "detail": "复当前会话或首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可开启\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可关闭\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 配置面板可打开\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash-"
-  },
-  {
-   "name": "_app_err_8765.log 无 Traceback",
-   "ok": true,
-   "detail": "traceback found"
-  },
-  {
-   "name": "_app_out_8765.log 无 Traceback",
-   "ok": true,
-   "detail": "traceback found"
+   "detail": "或首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可开启\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可关闭\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 配置区已并入 SA 配置页\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash"
   },
   {
    "name": "V2 auto-apply dry-run",

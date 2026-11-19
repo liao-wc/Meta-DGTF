@@ -1,0 +1,533 @@
+{
+ "schema": "dgtf.app_ops.coverage.v1",
+ "sheet_pages": [
+  "adv-group-page",
+  "adv-panel",
+  "dash-history",
+  "dash-stats",
+  "view-agent",
+  "view-agent-config",
+  "view-agent-feedback-form",
+  "view-backup",
+  "view-chats",
+  "view-external",
+  "view-lib",
+  "view-local",
+  "view-outbox",
+  "view-signoff",
+  "view-web"
+ ],
+ "views": [
+  {
+   "id": "adv-group-page",
+   "title": "参数分组",
+   "aliases": [
+    "参数分组",
+    "高级分组"
+   ],
+   "registry": true
+  },
+  {
+   "id": "adv-panel",
+   "title": "高级参数",
+   "aliases": [
+    "高级参数",
+    "参数"
+   ],
+   "registry": true
+  },
+  {
+   "id": "dash-history",
+   "title": "最近跑过",
+   "aliases": [
+    "最近跑过",
+    "历史运行",
+    "最近运行"
+   ],
+   "registry": true
+  },
+  {
+   "id": "dash-stats",
+   "title": "读数台",
+   "aliases": [
+    "读数台",
+    "统计",
+    "运行读数"
+   ],
+   "registry": true
+  },
+  {
+   "id": "view-agent",
+   "title": "Super Agent 面板",
+   "aliases": [
+    "SA面板",
+    "SA 面板",
+    "SA控制台",
+    "SA 总控",
+    "Super Agent 面板"
+   ],
+   "registry": true
+  },
+  {
+   "id": "view-agent-config",
+   "title": "Super Agent 配置",
+   "aliases": [
+    "SA配置",
+    "SA 配置",
+    "Super Agent 配置",
+    "配置"
+   ],
+   "registry": true
+  },
+  {
+   "id": "view-agent-feedback-form",
+   "title": "SA 反馈",
+   "aliases": [
+    "SA反馈",
+    "SA 反馈",
+    "反馈表"
+   ],
+   "registry": true
+  },
+  {
+   "id": "view-backup",
+   "title": "备份恢复",
+   "aliases": [
+    "备份恢复",
+    "备份",
+    "恢复"
+   ],
+   "registry": true
+  },
+  {
+   "id": "view-chats",
+   "title": "历史对话",
+   "aliases": [
+    "历史对话",
+    "会话库",
+    "会话历史"
+   ],
+   "registry": true
+  },
+  {
+   "id": "view-external",
+   "title": "外部验证",
+   "aliases": [
+    "外部验证",
+    "外部测试"
+   ],
+   "registry": true
+  },
+  {
+   "id": "view-lib",
+   "title": "产物库",
+   "aliases": [
+    "产物库",
+    "产物",
+    "输出库"
+   ],
+   "registry": true
+  },
+  {
+   "id": "view-local",
+   "title": "本地资料库",
+   "aliases": [
+    "本地资料库",
+    "本地知识库",
+    "资料库"
+   ],
+   "registry": true
+  },
+  {
+   "id": "view-outbox",
+   "title": "外部投递",
+   "aliases": [
+    "外部投递",
+    "投递箱",
+    "outbox"
+   ],
+   "registry": true
+  },
+  {
+   "id": "view-signoff",
+   "title": "人类签署",
+   "aliases": [
+    "人类签署",
+    "签署",
+    "签字"
+   ],
+   "registry": true
+  },
+  {
+   "id": "view-web",
+   "title": "联网检索库",
+   "aliases": [
+    "联网检索库",
+    "联网库",
+    "检索库"
+   ],
+   "registry": true
+  }
+ ],
+ "operations": [
+  {
+   "id": "app_version",
+   "title": "App 版本",
+   "method": "GET",
+   "risk": "low",
+   "path": "/api/app/version"
+  },
+  {
+   "id": "backup_create",
+   "title": "创建备份",
+   "method": "POST",
+   "risk": "medium",
+   "path": "/api/backup/create"
+  },
+  {
+   "id": "backup_list",
+   "title": "备份列表",
+   "method": "GET",
+   "risk": "low",
+   "path": "/api/backup/list"
+  },
+  {
+   "id": "backup_verify",
+   "title": "校验备份",
+   "method": "POST",
+   "risk": "low",
+   "path": "/api/backup/verify"
+  },
+  {
+   "id": "cache_clear",
+   "title": "清空 LLM 缓存",
+   "method": "POST",
+   "risk": "medium",
+   "path": "/api/llm/cache_clear"
+  },
+  {
+   "id": "cache_stats",
+   "title": "LLM 缓存统计",
+   "method": "GET",
+   "risk": "low",
+   "path": "/api/llm/cache_stats"
+  },
+  {
+   "id": "close_sheet",
+   "title": "回到主对话",
+   "method": "INTERNAL",
+   "risk": "low",
+   "path": ""
+  },
+  {
+   "id": "feedback_submit",
+   "title": "提交 SA 反馈",
+   "method": "POST",
+   "risk": "low",
+   "path": "/api/sa/feedback"
+  },
+  {
+   "id": "read_dashboard",
+   "title": "读取仪表盘",
+   "method": "GET",
+   "risk": "low",
+   "path": "/api/dashboard"
+  },
+  {
+   "id": "read_health",
+   "title": "健康检查",
+   "method": "GET",
+   "risk": "low",
+   "path": "/api/health"
+  },
+  {
+   "id": "read_outputs",
+   "title": "读取产物列表",
+   "method": "GET",
+   "risk": "low",
+   "path": "/api/outputs"
+  },
+  {
+   "id": "read_sessions",
+   "title": "读取会话列表",
+   "method": "GET",
+   "risk": "low",
+   "path": "/api/agent/sessions"
+  },
+  {
+   "id": "read_status",
+   "title": "读取 App 状态",
+   "method": "GET",
+   "risk": "low",
+   "path": "/api/agent/status"
+  },
+  {
+   "id": "refresh_all",
+   "title": "刷新 App 全部数据",
+   "method": "INTERNAL",
+   "risk": "low",
+   "path": ""
+  },
+  {
+   "id": "sa_cache",
+   "title": "SA 缓存状态",
+   "method": "GET",
+   "risk": "low",
+   "path": "/api/sa/cache"
+  },
+  {
+   "id": "signoff_pending",
+   "title": "待签署列表",
+   "method": "GET",
+   "risk": "low",
+   "path": "/api/signoff/pending"
+  }
+ ],
+ "runtime_views": [
+  {
+   "view": "adv-group-page",
+   "task": "打开参数分组",
+   "ok": true
+  },
+  {
+   "view": "adv-panel",
+   "task": "打开高级参数",
+   "ok": true
+  },
+  {
+   "view": "dash-history",
+   "task": "打开最近跑过",
+   "ok": true
+  },
+  {
+   "view": "dash-stats",
+   "task": "打开读数台",
+   "ok": true
+  },
+  {
+   "view": "view-agent",
+   "task": "打开SA面板",
+   "ok": true
+  },
+  {
+   "view": "view-agent-config",
+   "task": "打开SA配置",
+   "ok": true
+  },
+  {
+   "view": "view-agent-feedback-form",
+   "task": "打开SA反馈",
+   "ok": true
+  },
+  {
+   "view": "view-backup",
+   "task": "打开备份恢复",
+   "ok": true
+  },
+  {
+   "view": "view-chats",
+   "task": "打开历史对话",
+   "ok": true
+  },
+  {
+   "view": "view-external",
+   "task": "打开外部验证",
+   "ok": true
+  },
+  {
+   "view": "view-lib",
+   "task": "打开产物库",
+   "ok": true
+  },
+  {
+   "view": "view-local",
+   "task": "打开本地资料库",
+   "ok": true
+  },
+  {
+   "view": "view-outbox",
+   "task": "打开外部投递",
+   "ok": true
+  },
+  {
+   "view": "view-signoff",
+   "task": "打开人类签署",
+   "ok": true
+  },
+  {
+   "view": "view-web",
+   "task": "打开联网检索库",
+   "ok": true
+  }
+ ],
+ "ops_schema": [
+  {
+   "op": "app_version",
+   "schema_ok": true
+  },
+  {
+   "op": "backup_create",
+   "schema_ok": true
+  },
+  {
+   "op": "backup_list",
+   "schema_ok": true
+  },
+  {
+   "op": "backup_verify",
+   "schema_ok": true
+  },
+  {
+   "op": "cache_clear",
+   "schema_ok": true
+  },
+  {
+   "op": "cache_stats",
+   "schema_ok": true
+  },
+  {
+   "op": "close_sheet",
+   "schema_ok": true
+  },
+  {
+   "op": "feedback_submit",
+   "schema_ok": true
+  },
+  {
+   "op": "read_dashboard",
+   "schema_ok": true
+  },
+  {
+   "op": "read_health",
+   "schema_ok": true
+  },
+  {
+   "op": "read_outputs",
+   "schema_ok": true
+  },
+  {
+   "op": "read_sessions",
+   "schema_ok": true
+  },
+  {
+   "op": "read_status",
+   "schema_ok": true
+  },
+  {
+   "op": "refresh_all",
+   "schema_ok": true
+  },
+  {
+   "op": "sa_cache",
+   "schema_ok": true
+  },
+  {
+   "op": "signoff_pending",
+   "schema_ok": true
+  }
+ ],
+ "counts": {
+  "sheet_pages": 15,
+  "views": 15,
+  "runtime_views_ok": 15,
+  "ops_schema_ok": 16,
+  "operations": 16,
+  "coverage": 1.0
+ },
+ "missing_sheet_pages": [],
+ "tool_schema": [
+  {
+   "type": "function",
+   "function": {
+    "name": "open_view",
+    "description": "打开 App 的页面视图（所有真实页面）",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "view": {
+       "type": "string",
+       "enum": [
+        "adv-group-page",
+        "adv-panel",
+        "dash-history",
+        "dash-stats",
+        "view-agent",
+        "view-agent-config",
+        "view-agent-feedback-form",
+        "view-backup",
+        "view-chats",
+        "view-external",
+        "view-lib",
+        "view-local",
+        "view-outbox",
+        "view-signoff",
+        "view-web"
+       ]
+      }
+     },
+     "required": [
+      "view"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "app_operation",
+    "description": "执行受控 App 操作：备份/反馈/读取状态/缓存等",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "operation": {
+       "type": "string",
+       "enum": [
+        "app_version",
+        "backup_create",
+        "backup_list",
+        "backup_verify",
+        "cache_clear",
+        "cache_stats",
+        "close_sheet",
+        "feedback_submit",
+        "read_dashboard",
+        "read_health",
+        "read_outputs",
+        "read_sessions",
+        "read_status",
+        "refresh_all",
+        "sa_cache",
+        "signoff_pending"
+       ]
+      },
+      "args": {
+       "type": "object",
+       "additionalProperties": true
+      }
+     },
+     "required": [
+      "operation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "run_command",
+    "description": "执行只读/验证类白名单命令（非任意 shell）",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "command": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "command"
+     ]
+    }
+   }
+  }
+ ]
+}

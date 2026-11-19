@@ -39,7 +39,7 @@ class TestActionRuntime(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             llm = _FakeLLM([[_call("open_sheet", {"target": "view-agent"})]])
             rt = ActionRuntime(td, llm=llm)
-            out = rt.run("帮我把工作区切到SA面板那边", mode="auto")
+            out = rt.run("切到那个能看到智能体的页面", mode="auto")
         self.assertTrue(out["ok"])
         self.assertEqual(out["source"], "llm")
 
@@ -127,6 +127,26 @@ class TestMoreRuntime(unittest.TestCase):
                 st.record("backend", "dsh", True, 600)
             pref = preferred_backend(td, min_n=3)
         self.assertEqual(pref, "remote")
+
+    def test_app_view_registry(self):
+        with tempfile.TemporaryDirectory() as td:
+            rt = ActionRuntime(td)
+            out = rt.run("打开备份恢复", mode="auto")
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["actions"][0]["target"], "view-backup")
+
+    def test_app_operation_registry(self):
+        with tempfile.TemporaryDirectory() as td:
+            rt = ActionRuntime(td)
+            out = rt.run("查看备份列表", mode="auto")
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["actions"][0]["operation"], "backup_list")
+
+    def test_sensitive_operation_not_executed_without_args(self):
+        with tempfile.TemporaryDirectory() as td:
+            rt = ActionRuntime(td)
+            out = rt.run("创建备份", mode="auto")
+        self.assertEqual(out.get("fallback"), "chat")
 
 
 if __name__ == "__main__":

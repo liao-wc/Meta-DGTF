@@ -17846,6 +17846,29 @@ function _saControlExecuteAction(run) {
   try {
     if (a.name === "open_sheet" && a.target && typeof openSheet === "function") {
       openSheet(String(a.target));
+    } else if (a.name === "close_sheet") {
+      try { closeSheet(); } catch (_) {}
+    } else if (a.name === "app_operation") {
+      const _op = String(a.operation || "");
+      const _args = a.args || {};
+      if (_op === "refresh_all") {
+        const _rb = document.getElementById("agent-refresh");
+        if (_rb) _rb.click();
+      } else if (a.path) {
+        const _opt = {method: String(a.method || "GET"), timeout_ms: 30000};
+        if (_opt.method !== "GET") {
+          _opt.headers = {"Content-Type": "application/json"};
+          _opt.body = JSON.stringify(_args);
+        }
+        api(String(a.path), _opt).then(function (r) {
+          const st = document.getElementById("sa-unified-status");
+          if (st) st.textContent = "App 操作完成：" + _op
+            + " · " + JSON.stringify(r || {}).slice(0, 300);
+        }).catch(function (e) {
+          const st = document.getElementById("sa-unified-status");
+          if (st) st.textContent = "App 操作失败：" + _op + " · " + String(e).slice(0, 200);
+        });
+      }
     } else if (a.name === "refresh_all") {
       const b = document.getElementById("agent-refresh");
       if (b) b.click();

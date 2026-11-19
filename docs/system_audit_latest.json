@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1794967728.0421624,
+ "ts": 1795065650.5145652,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -17,6 +17,11 @@
    "name": "DSH guard",
    "ok": true,
    "detail": "code=200 enabled=True"
+  },
+  {
+   "name": "App 总守护（SA 自主层）",
+   "ok": true,
+   "detail": "online=True role=app_chief_guardian age_s=15.0 stopped=False daemon_pid=3552 app_pid=19324 uptime_s=446.7 pid_changes=1 outages=1 last_outage_s=15.7"
   },
   {
    "name": "本地 LLM 8772 /health",
@@ -51,7 +56,7 @@
   {
    "name": "磁盘剩余 >= 2GB",
    "ok": true,
-   "detail": "free=266.7GB"
+   "detail": "free=262.8GB"
   },
   {
    "name": "tracked secret scan",
@@ -81,7 +86,7 @@
   {
    "name": "_app_out_8765.log < 10MB",
    "ok": true,
-   "detail": "size=1206B"
+   "detail": "size=0B"
   },
   {
    "name": "_app_err_8765.log < 10MB",
@@ -91,33 +96,36 @@
   {
    "name": "_audit_tmp 大小 < 100MB",
    "ok": true,
-   "detail": "size=30715335B"
+   "detail": "size=30718270B"
   },
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=18s"
+   "detail": "age=308s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
-   "ok": true,
-   "detail": "age=494s"
+   "ok": false,
+   "detail": "age=98416s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
-   "ok": true,
-   "detail": "age=275s"
+   "ok": false,
+   "detail": "age=98198s"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.15.1-release"
+   "detail": "2.15.25"
   }
  ],
  "fails": [],
- "warnings": [],
+ "warnings": [
+  "docs/outputs_audit_latest.json 新鲜(<2h): age=98416s",
+  "docs/proposals_reassess_latest.json 新鲜(<2h): age=98198s"
+ ],
  "repairs": [],
- "free_gb": 266.7,
- "outputs_size_mb": 1523.8,
- "memory_size_mb": 10126.3
+ "free_gb": 262.8,
+ "outputs_size_mb": 1554.8,
+ "memory_size_mb": 10464.1
 }

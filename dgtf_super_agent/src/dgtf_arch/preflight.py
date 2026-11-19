@@ -25,6 +25,11 @@ def app_action(task: str):
     if "恢复目标" in t or "继续目标" in t or "恢复 DSH 目标" in t or "恢复DSH目标" in t:
         return {"name": "goal_resume", "label": "恢复 DSH 目标"}
     target = ""
+    try:
+        from . import app_ops
+        target = app_ops.detect_view(t)
+    except Exception:
+        target = ""
     for key, value in (
             ("Super Agent 配置", "view-agent-config"),
             ("super agent 配置", "view-agent-config"),
@@ -43,7 +48,7 @@ def app_action(task: str):
             ("历史", "view-chats"),
             ("资料库", "view-lib"),
             ("备份", "view-backup")):
-        if key in t:
+        if not target and key in t:
             target = value
             break
     if re.search(r"(打开|切换|进入|显示|回到|接管)", t):

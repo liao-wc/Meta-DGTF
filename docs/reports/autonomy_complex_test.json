@@ -6,12 +6,12 @@
   {
    "name": "runner:ok",
    "ok": true,
-   "detail": "{'ok': True, 'engine': 'complex_runner', 'files_declared': 3, 'files_written': [{'path': 'docs/reports/a.json', 'bytes': 107}, {'path': 'docs/reports/b.py', 'bytes': 275}, {'path': 'docs/reports/c.md', 'bytes': 56}], 'answer': 'wrote 3 files', 'elapsed_s': 0.004}"
+   "detail": "{'ok': True, 'engine': 'complex_runner', 'files_declared': 3, 'files_written': [{'path': 'docs/reports/a.json', 'bytes': 107}, {'path': 'docs/reports/b.py', 'bytes': 275}, {'path': 'docs/reports/c.md', 'bytes': 56}], 'answer': 'wrote 3 files', 'elapsed_s': 0.005}"
   },
   {
    "name": "runner:three_files",
    "ok": true,
-   "detail": "{'ok': True, 'engine': 'complex_runner', 'files_declared': 3, 'files_written': [{'path': 'docs/reports/a.json', 'bytes': 107}, {'path': 'docs/reports/b.py', 'bytes': 275}, {'path': 'docs/reports/c.md', 'bytes': 56}], 'answer': 'wrote 3 files', 'elapsed_s': 0.004}"
+   "detail": "{'ok': True, 'engine': 'complex_runner', 'files_declared': 3, 'files_written': [{'path': 'docs/reports/a.json', 'bytes': 107}, {'path': 'docs/reports/b.py', 'bytes': 275}, {'path': 'docs/reports/c.md', 'bytes': 56}], 'answer': 'wrote 3 files', 'elapsed_s': 0.005}"
   },
   {
    "name": "runner:all_exist",

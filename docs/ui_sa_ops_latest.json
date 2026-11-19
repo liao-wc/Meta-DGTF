@@ -1,0 +1,30 @@
+{
+ "schema": "dgtf.sa.view_coverage.v1",
+ "ok": true,
+ "cases": [
+  {
+   "task": "打开备份恢复",
+   "target": "view-backup",
+   "ok": true,
+   "error": ""
+  },
+  {
+   "task": "打开联网检索库",
+   "target": "view-web",
+   "ok": true,
+   "error": ""
+  },
+  {
+   "task": "打开外部投递",
+   "target": "view-outbox",
+   "ok": true,
+   "error": ""
+  },
+  {
+   "task": "查看备份列表",
+   "target": "app_operation",
+   "ok": true,
+   "error": ""
+  }
+ ]
+}
