@@ -1915,7 +1915,9 @@ async function loadAppLiveStatus() {
   /* ★ 2026-11-18 效率：状态条在面板/抽屉打开时本来就被 CSS 隐藏，且页面不可见时
      也没人看 —— 这两种情况直接不发请求（这条一次要打 6 个接口）。 */
   if (document.visibilityState === 'hidden') return;
-  if (box.offsetParent === null) return;
+  /* ★ position:fixed 元素的 offsetParent 恒为 null；旧判断会把状态条自己
+     永远当成“不可见”，导致一直停在首屏的「载入中…」。改用实际盒尺寸判断。 */
+  if (!box.getClientRects().length) return;
   try {
     const [s, k, w, sc, dh, q] = await Promise.all([
       api('/api/agent/sa_eml').catch(() => null),
@@ -1925,7 +1927,9 @@ async function loadAppLiveStatus() {
       /* ★ 20261129：DSH 可用性。以前这行状态只报「守护 OK/异常」，
          而那个判据只是 TCP 端口通不通；DSH 会话建不起来时照样显示 OK。 */
       api('/api/dsh/health').catch(() => null),
-      api('/api/agent/closed_loop/state').catch(() => null)]);
+      /* closed_loop 后端偶发卡住会拖死整条状态条；给它单独短超时，
+         其余状态先展示，不能一直停在「载入中…」。 */
+      api('/api/agent/closed_loop/state?lite=1', {timeout_ms: 2500}).catch(() => null)]);
     const mode = (s && s.mode) || '?';
     const agree = (s && s.agreement) || {};
     const skills = (k && k.n != null) ? k.n : '?';
@@ -5794,6 +5798,257 @@ async function loadSaExtStatus() {
   } catch (_) {
     return "";
   }
+}
+
+/* ── 外部投递管理页 ───────────────────────────────── */
+let outboxChannels = [];
+let outboxCredRows = [];
+let outboxBound = false;
+
+function outboxDefaultChannel(type) {
+  type = String(type || 'file');
+  if (type === 'github') {
+    return {name: 'github', type: 'github', enabled: true, repo: '',
+            token_env: 'GITHUB_TOKEN', api_base: 'https://api.github.com',
+            default_issue: 0};
+  }
+  if (type === 'webhook') return {name: 'webhook', type: 'webhook', enabled: true, url: ''};
+  if (type === 'feishu') return {name: 'feishu', type: 'feishu', enabled: true, webhook_url: ''};
+  return {name: 'file', type: 'file', enabled: true,
+          path: 'dgtf_memory/agent_console/outbox_delivery.jsonl'};
+}
+function outboxSetMsg(text, bad) {
+  const el = document.getElementById('outbox-msg');
+  if (!el) return;
+  el.textContent = text || '';
+  el.style.color = bad ? '#E8A27A' : 'var(--t3)';
+}
+function outboxCredFor(ch) {
+  return (outboxCredRows || []).find(function (r) {
+    return (r.name === ch.name) || (r.type === ch.type && !r.name);
+  }) || null;
+}
+function _obField(label, field, value, placeholder) {
+  return '<label class="sa-field"><span>' + esc(label) + '</span>'
+    + '<input class="pill" data-ob-field="' + esc(field) + '" value="' + esc(value || '')
+    + '" placeholder="' + esc(placeholder || '') + '"></label>';
+}
+function outboxRenderChannels() {
+  const box = document.getElementById('outbox-channel-list');
+  if (!box) return;
+  const count = document.getElementById('outbox-ch-count');
+  if (count) count.textContent = String(outboxChannels.length);
+  if (!outboxChannels.length) {
+    box.innerHTML = '<div class="muted" style="font-size:11px">暂无通道，从下方添加。</div>';
+    outboxRenderTestSelect();
+    return;
+  }
+  box.innerHTML = outboxChannels.map(function (ch, i) {
+    const typ = String(ch.type || 'file');
+    const cred = typ === 'github' ? outboxCredFor(ch) : null;
+    let credHtml = '';
+    if (typ === 'github') {
+      const ok = !!(cred && cred.configured);
+      credHtml = '<span class="outbox-ch-token ' + (ok ? 'ok' : 'bad') + '">'
+        + (ok ? 'Token 已配置' : 'Token 未配置') + '</span>';
+    }
+    let fields = '';
+    if (typ === 'file') {
+      fields += _obField('JSONL 路径', 'path', ch.path, 'dgtf_memory/agent_console/outbox_delivery.jsonl');
+    } else if (typ === 'github') {
+      fields += _obField('仓库 owner/repo', 'repo', ch.repo, 'liao-wc/Meta-DGTF');
+      fields += _obField('Token 环境变量', 'token_env', ch.token_env || 'GITHUB_TOKEN', 'GITHUB_TOKEN');
+      fields += _obField('API Base', 'api_base', ch.api_base || 'https://api.github.com', 'https://api.github.com');
+      fields += _obField('默认 Issue 编号（可选）', 'default_issue', ch.default_issue || '', '例如 12');
+    } else if (typ === 'webhook') {
+      fields += _obField('Webhook URL', 'url', ch.url, 'https://...');
+    } else if (typ === 'feishu') {
+      fields += _obField('飞书 Webhook URL', 'webhook_url', ch.webhook_url || ch.url, 'https://open.feishu.cn/...');
+    }
+    return '<div class="outbox-ch-card" data-ob-card="' + i + '" data-ob-type="' + esc(typ) + '">'
+      + '<div class="outbox-ch-head"><span class="chip">' + esc(typ) + '</span>'
+      + '<input class="pill" data-ob-field="name" value="' + esc(ch.name || typ) + '" aria-label="通道名称">'
+      + '<label class="sa-check" style="font-size:11px;min-height:0"><input type="checkbox" data-ob-field="enabled"'
+      + (ch.enabled === false ? '' : ' checked') + '>启用</label>'
+      + credHtml + '<span style="flex:1 1 auto"></span>'
+      + '<button type="button" class="outbox-del" data-ob-del="' + i + '">删除</button></div>'
+      + '<div class="outbox-ch-fields">' + fields + '</div></div>';
+  }).join('');
+  outboxRenderTestSelect();
+}
+function outboxRenderTestSelect() {
+  const sel = document.getElementById('outbox-test-channel');
+  if (!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = outboxChannels.map(function (c) {
+    const n = c.name || c.type || '';
+    return '<option value="' + esc(n) + '">' + esc(n) + ' (' + esc(c.type || '') + ')</option>';
+  }).join('');
+  if (cur && outboxChannels.some(function (c) { return (c.name || c.type) === cur; })) sel.value = cur;
+}
+function outboxCollectChannels() {
+  const channels = [];
+  document.querySelectorAll('#outbox-channel-list [data-ob-card]').forEach(function (card) {
+    const typ = String(card.dataset.obType || 'file');
+    const ch = {type: typ, enabled: true};
+    const en = card.querySelector('[data-ob-field="enabled"]');
+    ch.enabled = !!(en && en.checked);
+    card.querySelectorAll('[data-ob-field]').forEach(function (inp) {
+      const f = inp.dataset.obField;
+      if (!f || f === 'enabled') return;
+      if (f === 'default_issue') {
+        const n = parseInt(inp.value || '0', 10);
+        if (n > 0) ch.default_issue = n;
+      } else {
+        ch[f] = String(inp.value || '').trim();
+      }
+    });
+    ch.name = String(ch.name || typ);
+    channels.push(ch);
+  });
+  return channels;
+}
+function outboxRenderDeliveries(deliveries) {
+  const box = document.getElementById('outbox-deliveries');
+  const count = document.getElementById('outbox-del-count');
+  const rows = (deliveries || []).slice(0, 20);
+  if (count) count.textContent = String((deliveries || []).length);
+  if (!box) return;
+  if (!rows.length) {
+    box.innerHTML = '<div class="muted" style="font-size:11px">暂无投递记录；任务结束或测试投递后会出现在这里。</div>';
+    return;
+  }
+  box.innerHTML = rows.map(function (x) {
+    const status = String(x.status || '');
+    const ok = status === 'sent' || x.ok === true;
+    const bad = status === 'failed' || x.ok === false;
+    const label = status === 'sent' || x.ok === true ? '已投递'
+      : (status === 'failed' || x.ok === false ? '失败'
+        : (status === 'pending' ? '待投递' : '记录'));
+    const t = x.delivered_at || x.updated || x.created || x.at || x.time;
+    let tText = '';
+    try {
+      if (typeof t === 'number' && t > 1000000000) tText = new Date(t * 1000).toLocaleString();
+      else if (t) tText = String(t);
+    } catch (_) { tText = String(t || ''); }
+    const kind = String(x.kind || '');
+    const ev = x.event || (x.id != null ? ('#' + x.id) : '');
+    return '<div class="outbox-delivery"><b>' + esc(ev || '投递')
+      + (kind ? (' · ' + esc(kind)) : '')
+      + '</b> · <span class="' + (ok ? 'ok' : (bad ? 'bad' : '')) + '">' + esc(label) + '</span>'
+      + (x.channel ? (' · 通道 ' + esc(String(x.channel))) : '')
+      + (tText ? (' · ' + esc(tText)) : '')
+      + (x.last_error ? ('<br><span class="bad">' + esc(String(x.last_error).slice(0, 240)) + '</span>') : '')
+      + (x.error ? ('<br><span class="bad">' + esc(String(x.error).slice(0, 240)) + '</span>') : '')
+      + '</div>';
+  }).join('');
+}
+function outboxRenderPreflight(pf) {
+  const box = document.getElementById('outbox-preflight-result');
+  if (!box) return;
+  if (!pf || !pf.ok) {
+    box.innerHTML = '<div class="muted" style="font-size:11px">'
+      + esc((pf && (pf.error || pf.detail)) || '尚未预检') + '</div>';
+    return;
+  }
+  const rows = pf.channels || [];
+  box.innerHTML = rows.map(function (x) {
+    return '<div class="outbox-delivery"><b>' + esc(String(x.name || x.type || ''))
+      + '</b> · <span class="' + (x.ok ? 'ok' : 'bad') + '">'
+      + (x.ok ? '通过' : '失败') + '</span> · ' + esc(String(x.detail || ''))
+      + (x.status ? (' · HTTP ' + esc(String(x.status))) : '') + '</div>';
+  }).join('') || '<div class="muted" style="font-size:11px">没有可预检的通道。</div>';
+}
+async function loadOutboxPage() {
+  outboxBind();
+  outboxSetMsg('读取中…');
+  try {
+    const [chs, cred, out] = await Promise.all([
+      api('/api/super_agent/outbox/channels'),
+      api('/api/super_agent/outbox/credentials').catch(function () { return {}; }),
+      api('/api/super_agent/outbox?limit=20').catch(function () { return {}; })
+    ]);
+    outboxChannels = ((chs && chs.channels) || []).map(function (c) { return Object.assign({}, c); });
+    outboxCredRows = (cred && cred.channels) || [];
+    outboxRenderChannels();
+    outboxRenderPreflight(null);
+    outboxRenderDeliveries((out && out.outbox) || []);
+    outboxSetMsg('');
+  } catch (e) {
+    outboxSetMsg('读取失败：' + String(e.message || e).slice(0, 160), true);
+  }
+}
+function outboxBind() {
+  if (outboxBound) return;
+  outboxBound = true;
+  const refresh = document.getElementById('outbox-refresh');
+  if (refresh) refresh.addEventListener('click', function () { loadOutboxPage(); });
+  const back = document.getElementById('outbox-back');
+  if (back) back.addEventListener('click', function () { openSheet('view-agent'); });
+  const add = document.getElementById('outbox-add');
+  if (add) add.addEventListener('click', function () {
+    const t = document.getElementById('outbox-add-type');
+    outboxChannels.push(outboxDefaultChannel(t ? t.value : 'file'));
+    outboxRenderChannels();
+  });
+  const list = document.getElementById('outbox-channel-list');
+  if (list) list.addEventListener('click', function (ev) {
+    const btn = ev.target && ev.target.closest ? ev.target.closest('[data-ob-del]') : null;
+    if (!btn) return;
+    const all = outboxCollectChannels();
+    const i = parseInt(btn.dataset.obDel || '-1', 10);
+    if (i >= 0 && i < all.length) all.splice(i, 1);
+    outboxChannels = all;
+    outboxRenderChannels();
+  });
+  const save = document.getElementById('outbox-save');
+  if (save) save.addEventListener('click', async function () {
+    outboxSetMsg('保存中…');
+    try {
+      const channels = outboxCollectChannels();
+      const r = await api('/api/super_agent/outbox/channels', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({channels: channels})
+      });
+      if (!r || !r.ok) {
+        outboxSetMsg('保存失败：' + ((r && (r.error || r.detail)) || '未知错误'), true);
+        return;
+      }
+      outboxChannels = (r.channels || channels).map(function (c) { return Object.assign({}, c); });
+      outboxRenderChannels();
+      outboxSetMsg('已保存 ' + outboxChannels.length + ' 个通道');
+    } catch (e) { outboxSetMsg('保存失败：' + String(e.message || e).slice(0, 160), true); }
+  });
+  const pf = document.getElementById('outbox-preflight');
+  if (pf) pf.addEventListener('click', async function () {
+    outboxSetMsg('预检中…');
+    try {
+      const r = await api('/api/super_agent/outbox/preflight');
+      outboxRenderPreflight(r);
+      outboxSetMsg('预检完成');
+    } catch (e) { outboxSetMsg('预检失败：' + String(e.message || e).slice(0, 160), true); }
+  });
+  const test = document.getElementById('outbox-test');
+  if (test) test.addEventListener('click', async function () {
+    const sel = document.getElementById('outbox-test-channel');
+    const issueEl = document.getElementById('outbox-test-issue');
+    const textEl = document.getElementById('outbox-test-text');
+    const out = document.getElementById('outbox-test-result');
+    const channel = sel ? sel.value : '';
+    const issue = issueEl ? parseInt(issueEl.value || '0', 10) : 0;
+    if (out) out.textContent = '发送中…';
+    try {
+      const r = await api('/api/super_agent/outbox/test', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({channel: channel, issue_number: issue > 0 ? issue : 0,
+                              text: textEl ? textEl.value : ''})
+      });
+      if (out) out.textContent = JSON.stringify(r, null, 2);
+      outboxSetMsg(r && r.ok ? '测试投递完成' : '测试投递失败', !(r && r.ok));
+    } catch (e) {
+      if (out) out.textContent = '失败：' + String(e.message || e);
+    }
+  });
 }
 
 function saRenderAnswer(text) {
@@ -11142,6 +11397,7 @@ const SHEET_TITLES = {
   'view-agent': 'Super Agent 面板',
   'view-agent-config': 'Super Agent 配置',
   'view-agent-feedback-form': 'SA 反馈 · 填写',
+  'view-outbox': '外部投递',
   'adv-group-page': '高级参数',      // 分组名由页内小标题承担，顶部不重复
 };
 
@@ -11282,6 +11538,7 @@ function openSheet(key) {
   if (key === 'view-signoff' && _pageNeedsLoad('view-signoff', 30000)) loadSignoff();
   if (key === 'view-backup' && _pageNeedsLoad('view-backup', 30000)) loadBackup();
   if (key === 'view-external' && _pageNeedsLoad('view-external', 30000)) loadExternalValidation();
+  if (key === 'view-outbox' && _pageNeedsLoad('view-outbox', 5000)) loadOutboxPage();
   if (key === 'view-chats' && _pageNeedsLoad('view-chats', 30000)) loadChats();
   /* Agent 面板：30s 内重进复用现有列表，不重复拉任务/结果/知识/会话/产物。 */
   if (key === 'view-agent' && _pageNeedsLoad('view-agent', 30000)) {
@@ -11480,6 +11737,7 @@ function closeSheet() {
   sheet.classList.add('hidden');
   document.body.classList.remove('panel-open');
   document.body.classList.remove('sa-config-open');
+  try { loadAppLiveStatus(); } catch (_) {}
   try {
     const _ap = document.querySelector('#sheet .sheet-page.active');
     if (_ap) _ap.classList.remove('active');
@@ -18972,15 +19230,7 @@ function _saHistSearchRemote(q, showTest) {
         await refreshAutonomyPanel();
       } catch (e) { alert('审批读取失败：' + String(e.message || e).slice(0, 120)); }
     });
-    if (ob) ob.addEventListener('click', async function () {
-      try {
-        const r = await api('/api/autonomy/outbox');
-        const rows = (r.deliveries || []).slice(-3).map(function (x) {
-          return (x.event || '?') + ' ' + (x.kind || '') + ' ok=' + x.ok;
-        });
-        alert(rows.length ? rows.join(chr_n) : '暂无外部投递');
-      } catch (e) { alert('投递读取失败：' + String(e.message || e).slice(0, 120)); }
-    });
+    if (ob) ob.addEventListener('click', function () { openSheet('view-outbox'); });
     refreshAutonomyPanel();
     setInterval(function () {
       const va = document.querySelector('#view-agent.active');

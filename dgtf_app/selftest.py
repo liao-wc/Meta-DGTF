@@ -2456,6 +2456,23 @@ def main() -> int:
     check("旧 light/dark 主题 CSS 已彻底删除（只保留固定原生主题）",
           'data-theme="light"' not in css and 'data-theme="dark"' not in css,
           "")
+    check("外部投递入口在 Super Agent 面板工具栏",
+          'id="sa-autonomy-outbox"' in html
+          and html.count('id="sa-autonomy-outbox"') == 1
+          and "sa-autonomy-outbox" in js,
+          "")
+    check("外部投递管理页：通道增删改/预检/测试投递/记录",
+          'id="view-outbox"' in html
+          and 'id="outbox-channel-list"' in html
+          and 'id="outbox-save"' in html
+          and 'id="outbox-test"' in html
+          and "loadOutboxPage" in js
+          and "/api/super_agent/outbox/test" in js,
+          "")
+    check("Super Agent 状态条：fixed 元素可见性 + 慢接口独立超时",
+          "getClientRects().length" in js
+          and "closed_loop/state', {timeout_ms: 2500}" in js,
+          "")
     check("对话自动追踪最新消息：沿用跟随中/已暂停按钮 + 空闲跟随 + 用户滚动暂停",
           'id="dsh-follow-btn"' in html
           and html.count('id="dsh-follow-btn"') == 1

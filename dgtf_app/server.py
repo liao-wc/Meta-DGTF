@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.19"
+APP_VERSION = "2.15.20"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -5531,6 +5531,12 @@ def _super_agent_app_action(task):
             ("SuperAgent配置", "view-agent-config"),
             ("Super Agent 面板", "view-agent"),
             ("Super Agent", "view-agent"),
+            ("SA 面板", "view-agent"),
+            ("SA面板", "view-agent"),
+            ("SA 控制台", "view-agent"),
+            ("SA控制台", "view-agent"),
+            ("SA 总控", "view-agent-config"),
+            ("SA总控", "view-agent-config"),
             ("DSH", "view-chat"),
             ("对话", "view-chat"),
             ("工作台", "view-chat"),
@@ -8248,6 +8254,12 @@ def _outbox_channels_save(payload: dict) -> dict:
                 return {"ok": False, "error": "github_api_base_invalid"}
             item["repo"] = repo
             item["api_base"] = api_base
+            try:
+                _di = int(c.get("default_issue") or 0)
+            except (TypeError, ValueError):
+                _di = 0
+            if _di > 0:
+                item["default_issue"] = _di
             if c.get("token"):
                 item["token"] = str(c.get("token"))
             if c.get("token_env"):
@@ -8267,7 +8279,7 @@ def _outbox_channels_save(payload: dict) -> dict:
     return _outbox_channels_state()
 
 
-def _outbox_deliver_external(item: dict) -> dict:
+def _outbox_deliver_external(item: dict, only_channel: str = "") -> dict:
     """Deliver to configured channels; raise on the first failed channel."""
     import json as _json
     import time as _time
@@ -8277,6 +8289,8 @@ def _outbox_deliver_external(item: dict) -> dict:
     for c in _outbox_channels():
         typ = str(c.get("type") or "file")
         name = str(c.get("name") or typ)
+        if only_channel and name != only_channel:
+            continue
         record = {"outbox_id": item.get("id"),
                   "ticket_id": item.get("ticket_id"),
                   "kind": item.get("kind"),
@@ -8312,6 +8326,11 @@ def _outbox_deliver_external(item: dict) -> dict:
                     issue = int(ctx.get("issue_number") or 0)
                 except (TypeError, ValueError):
                     issue = 0
+                if not issue:
+                    try:
+                        issue = int(c.get("default_issue") or 0)
+                    except (TypeError, ValueError):
+                        issue = 0
                 if not repo or not issue:
                     raise RuntimeError("github_repo_or_issue_missing")
                 api_base = str(c.get("api_base")
@@ -8409,6 +8428,29 @@ def _outbox_deliver_item(item: dict) -> dict:
 
 
 
+
+
+def _outbox_test_deliver(payload: dict) -> dict:
+    """手动测试一个通道（会真实投递到该通道，测试用）。"""
+    payload = dict(payload or {})
+    text = str(payload.get("text") or "").strip()
+    if not text:
+        text = "Meta-DGTF 外部投递测试 · " + __import__("time").strftime(
+            "%Y-%m-%d %H:%M:%S")
+    try:
+        issue = int(payload.get("issue_number") or 0)
+    except (TypeError, ValueError):
+        issue = 0
+    item = {"id": 0, "ticket_id": "outbox-test", "kind": "test",
+            "payload": {"ticket_id": "outbox-test", "status": "test",
+                        "final": text, "kind": "test",
+                        "source_context": {"issue_number": issue}}}
+    try:
+        return {"ok": True,
+                "result": _outbox_deliver_external(
+                    item, only_channel=str(payload.get("channel") or ""))}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
 
 
 def _outbox_tick() -> dict:
@@ -13319,7 +13361,7 @@ def _app_state_ensure():
     return _st
 
 
-def _app_state_view(state=None, initialized=None):
+def _app_state_view(state=None, initialized=None, with_running=True):
     _st = _app_state_ensure() if state is None else state
     if initialized is None:
         initialized = bool(_st.get("main_session_id") or _st.get("children"))
@@ -13328,7 +13370,7 @@ def _app_state_view(state=None, initialized=None):
     except Exception:
         pass
     return {"ok": True, "initialized": bool(initialized), "state": _st,
-            "running": _dsh_running_ids(),
+            "running": (_dsh_running_ids() if with_running else []),
             "current_session_id": _dsh_pin_get()}
 
 
@@ -18924,7 +18966,7 @@ class Handler(BaseHTTPRequestHandler):
                 _task = str((q.get("task") or [""])[0] or "").strip()
                 _children = []
                 try:
-                    _st = _app_state_view()
+                    _st = _app_state_view(with_running=False)
                     _children = ((_st.get("state") or {}).get("children") or [])
                 except Exception:
                     _children = []
@@ -18933,6 +18975,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/closed_loop/state":
             try:
+                _lite = str((q.get("lite") or [""])[0]).strip().lower() in (
+                    "1", "true", "yes", "on")
                 _rows = _closed_loop_queue_read()
                 _pending = [r for r in _rows
                             if str(r.get("status") or "") in
@@ -18941,9 +18985,20 @@ class Handler(BaseHTTPRequestHandler):
                 _lp = Path(__file__).resolve().parent.parent / "dgtf_memory" / "closed_loop" / "latest.json"
                 if _lp.is_file():
                     _latest = json.loads(_lp.read_text(encoding="utf-8"))
+                # lite：状态条只取 pending/state/最后几条，
+                # 不触发 _dsh_running_ids() 的 DSH RPC，也不回传整队/live。
+                if _lite:
+                    return self._json({
+                        "ok": True, "lite": True,
+                        "dispatch_active": bool(_CLOSED_LOOP_DISPATCH_ACTIVE),
+                        "state": "running" if _pending else (
+                            "done" if _latest.get("acceptance") else "idle"),
+                        "pending": len(_pending),
+                        "queue": _rows[-5:],
+                    })
                 _ast = {}
                 try:
-                    _ast = _app_state_view()
+                    _ast = _app_state_view(with_running=False)
                 except Exception:
                     _ast = {}
                 _live = []
@@ -21982,6 +22037,15 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_cps:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_cps)}, 500)
+        if p == "/api/super_agent/outbox/test":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                return self._json(_outbox_test_deliver(self._read_json() or {}))
+            except Exception as _exc_ot:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_ot)}, 500)
         if p == "/api/super_agent/outbox/channels":
             if not self._guard(mutate=True):
                 return
@@ -22412,6 +22476,32 @@ class Handler(BaseHTTPRequestHandler):
                 _payload_ur = self._read_json() or {}
             except Exception:
                 _payload_ur = {}
+            # App 控制意图必须在进入 LLM/调度前确定性处理；否则模型只会
+            # 回答“我无法操作界面”。这条路径正是前端 unified/run 主入口。
+            try:
+                from dgtf_super_agent.src.dgtf_arch import preflight as _pre_ur
+                _act_ur = _pre_ur.app_action(
+                    str(_payload_ur.get("task") or ""))
+            except Exception:
+                _act_ur = None
+            if _act_ur:
+                import time as _t_ur
+                import uuid as _u_ur
+                _rid_ur = "sa-" + _u_ur.uuid4().hex[:10]
+                _run_ur = {
+                    "id": _rid_ur,
+                    "task": str(_payload_ur.get("task") or ""),
+                    "mode": "app_action", "kind": "app_action",
+                    "created": _t_ur.time(), "status": "done",
+                    "ticket_stage": "done", "owner": "preflight",
+                    "final": "", "backend": "deterministic",
+                    "stop_reason": "app_action", "attempts": [],
+                    "plan": {}, "timeline": [{"type": "action",
+                        "text": _act_ur.get("label") or "", "ok": True}],
+                    "dispatch_events": [], "arch": {},
+                    "action": _act_ur,
+                }
+                return self._json({"ok": True, "run": _run_ur})
             # 2.11.274：Super Agent 模式统一走新后端调度层（对话与任务同一入口）。
             # 同步返回已完成的 run 结构，前端现有轮询逻辑看到 status=done 即停。
             # dispatch=false 可显式回退到旧 DSH 主链（兼容与排障用）。

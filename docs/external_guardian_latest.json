@@ -6,11 +6,11 @@
     "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
     "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 31s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 31s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度",
     "status": "fail",
-    "reason": "三项验证结果一致：规则验证为 fail，AI 双评均为 unsolved，外部基准为 not_matched，产物没有解决原问题。",
+    "reason": "三项验证结论一致：规则验证失败，AI 双评均为 unsolved，外部基准未匹配，且答案未完成任务，故判 fail。",
     "authority": "dsh_agent_guardian",
     "runner": "app-dsh-headless",
-    "agent_session_id": "session-0dda2e63-c8bd-4004-9dd2-1559f1e54cda",
-    "completed_at": "2026-11-19T09:50:38",
+    "agent_session_id": "session-02b01310-43ca-4015-a52e-1812b1a1f8cb",
+    "completed_at": "2026-11-19T10:29:57",
     "validation_status": "fail",
     "validation_authority": "ai_dual_review",
     "rules": "fail",
@@ -18,12 +18,58 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "unsolved",
-      "reason": "答案只是拼接了过程读数和失败记录，没有实际检查 App/DSH 守护、待办任务和最近错误，也没有给出处理结果。",
+      "reason": "答案仅拼接过程读数和电路熔断失败记录，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
       "explicit": true
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261118_182927",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 31s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 31s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度",
+      "status": "fail",
+      "reason": "三项验证结论一致：规则验证失败，AI 双评均为 unsolved，外部基准未匹配，且答案未完成任务，故判 fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-02b01310-43ca-4015-a52e-1812b1a1f8cb",
+      "completed_at": "2026-11-19T10:29:57",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案仅拼接过程读数和电路熔断失败记录，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261118_182927",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 31s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 31s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度",
+      "status": "fail",
+      "reason": "规则验证为 fail，AI 双评均为 unsolved，外部基准为 not_matched；三项一致指向未解决，因此判定为 fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-1c976b0c-ced1-4087-94cf-4aa6c4f1ec68",
+      "completed_at": "2026-11-19T10:29:45",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案只是拼接了过程读数，并暴露出 circuit_open 失败；它没有实际检查 App/DSH 守护、待办任务与最近错误，也没有给出处理结果。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261118_182927",
@@ -4518,52 +4564,6 @@
       "self_eval": {
         "label": "partial",
         "reason": "答案完整说明了磁制动通过磁耦合星风损失轨道角动量、维持或加速质量转移并解释 LMXB 周期分布与毫秒脉冲星双星过渡的机制，也给出了不确定性与证伪条件，但全文没有引用任何证据，且部分演化细节说法较宽泛，只能判为部分解决。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261111_172605",
-      "question": "我国天文学家提出磁制动“刹车模型”，如何解释低质量X射线双星演化？",
-      "answer_excerpt": "磁制动“刹车模型”用于解释低质量X射线双星（LMXB）演化时，核心思路是：LMXB 由低质量供体星（通常≲1–2 M☉）与中子星或黑洞组成，供体星充满洛希瓣后经内拉格朗日点向致密星转移物质，形成吸积盘并发射X射线。问题在于，若只靠引力波辐射或磁星风等机制提取轨道角动量，许多 LMXB 的观测轨道周期（尤其数小时到数十天量级）和长期质量转移率难以在哈勃时间内匹配；磁制动模型引入供体星的对流包层与自身磁场的耦合：供体星自转与轨道同步时，星风携带角动量但被磁场强制共转，磁层把星风物质约束到较大有效力臂上，从而以远高于纯星风的方式损失轨道角动量。角动量损失使轨道收缩、洛希瓣缩小，维持或加速质量转移，使系统在较宽周期范围内保持稳定吸积，并可解释周期—质量转移率关系、部分 LMXB 的周期分布及毫秒脉冲星双星前身演化。模型还预言磁制动强度随供体星对流包层深度、自转—轨道同步程度和磁场强度变化：完全对流、快速同步的供体星制动强，演化快；部分对流或未同步时制动弱，系统可进入较长周期。对短周期毫秒脉冲星双星，磁制动在供体星变为简并或高度演化后减弱，让位于引力波辐射，从而形成观测到的周期下限。整体上，磁制",
-      "status": "partial",
-      "reason": "规则验证因 evidence_n=0 判 fail，qwen 评审是同源 dsh-deepseek 回退，导致双评不独立，外部基准 not_matched 未覆盖本题，三项验证不完整且不一致，因此只能判定为部分通过。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-49f4ed20-7b87-4d80-b4de-4881b27fc851",
-      "completed_at": "2026-11-13T14:03:04",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "solved",
-        "reason": "答案给出的机制链完整：供体星磁场与星风耦合，导致轨道角动量损失、轨道收缩，并维持质量转移；答案还说明了参数不确定性与证伪条件。它虽未具体对应中国天文学家的模型和定量标定，但基本解决了问题。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "run_20261113_052516_20188_fc2d8bd4",
-      "question": "中国心理学会经济心理学专业委员会 2026 年学术年会关注哪些经济心理议题？",
-      "answer_excerpt": "截至当前，中国心理学会经济心理学专业委员会 2026 年学术年会的征稿通知与议程尚未公开，因此无法给出官方确认的议题清单。可据学科结构与往届惯例，将可能关注的经济心理议题划为以下几组：一、消费与营销心理（消费者决策、广告与品牌、直播/电商消费、绿色消费），通常投稿量最大、最可能设专题；二、金融与投资心理（风险偏好、储蓄与负债、保险与养老金融、金融素养与投资者保护）；三、判断与决策（启发式与偏差、跨期选择、不确定性决策，及眼动、脑电、fMRI 等神经生理机制研究）；四、收入、贫富感知与社会经济心态（主观阶层、相对剥夺、公平感、共同富裕相关心理机制）；五、劳动与就业心理（求职、职业倦怠、零工经济与平台劳动）；六、数字与智能技术对经济行为的影响（算法推荐、AI 助手对消费/储蓄/投保决策的改变，可能以专题或大会报告形式出现）；七、本土化议题（家庭储蓄偏好、人情消费、面子与礼物经济）。会议形式通常含大会报告、专题分论坛与硕博论坛，专题分论坛名称是最直接的议题落地形态。上述为基于学科惯性的推断，非官方发布。\n\n保留的张力/未判定：官方议题清单缺位与可推断范围之间的张力：消费决策、决策神经机制等板",
-      "status": "partial",
-      "reason": "规则验证因证据数为0而fail、AI双评均为partial、外部基准未匹配，三项不一致且缺少外部锚定，因此整体只能判为partial。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-0771a3b2-554a-4a5b-bff1-1718236bccde",
-      "completed_at": "2026-11-13T13:52:54",
-      "validation_status": "partial",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "partial",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "partial",
-        "reason": "答案如实说明官方议题与议程尚未公开，仅基于学科惯例推断，属于部分回应，且未给出官方确认清单。",
         "explicit": true
       },
       "human_signoff_required": true

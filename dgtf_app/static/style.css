@@ -3854,3 +3854,30 @@ html[data-theme] body .sa-process-details{
 }
 .safb-links{display:flex;flex-direction:column;gap:3px;margin-top:6px;font-size:11.5px;}
 .safb-links a{color:#8FC1FF;word-break:break-all;text-decoration:underline;}
+/* ── 外部投递管理页 ───────────────────────────────── */
+#view-outbox .sa-config{padding:0}
+#view-outbox .sa-sec{background:transparent;border:0;border-radius:0;padding:10px 2px;
+  border-bottom:1px solid var(--hair)}
+#view-outbox .sa-sec:last-child{border-bottom:0;padding-bottom:2px}
+#view-outbox .sa-sec-h{margin-bottom:8px}
+.outbox-channels{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.outbox-ch-card{border:1px solid var(--hair);border-radius:10px;padding:9px 10px;background:rgba(255,255,255,.02)}
+.outbox-ch-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+.outbox-ch-head .pill{width:130px;min-width:110px;height:26px}
+.outbox-ch-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px 10px}
+.outbox-ch-fields .sa-field{font-size:10.5px;gap:2px}
+.outbox-ch-fields .sa-field .pill{height:30px;font-size:11px}
+.outbox-ch-token{font-size:10px;color:var(--t3)}
+.outbox-ch-token.ok{color:#7CD9A0}
+.outbox-ch-token.bad{color:#E8A27A}
+.outbox-del{font-size:10px;padding:1px 6px;border-radius:6px;border:1px solid var(--hair);background:transparent;color:var(--t3);cursor:pointer}
+.outbox-del:hover{color:#FFB4AA;border-color:rgba(255,107,107,.45)}
+.outbox-addrow,.outbox-testrow{margin-top:6px}
+.outbox-addrow select,.outbox-testrow select,.outbox-testrow input{height:28px;font-size:11.5px}
+.outbox-testrow input{min-width:150px;flex:1 1 160px}
+#outbox-test-result{max-height:160px;overflow:auto}
+.outbox-deliveries{display:flex;flex-direction:column;gap:5px;max-height:220px;overflow:auto}
+.outbox-delivery{border:1px solid var(--hair);border-radius:8px;padding:6px 8px;font-size:10.5px;color:var(--t2);background:rgba(0,0,0,.08)}
+.outbox-delivery .ok{color:#7CD9A0}
+.outbox-delivery .bad{color:#E8A27A}
+.outbox-preflight-result{display:flex;flex-direction:column;gap:5px;font-size:10.5px}
