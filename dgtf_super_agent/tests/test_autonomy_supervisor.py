@@ -263,6 +263,26 @@ class TestChiefGuardian(unittest.TestCase):
                     "improvement_actions.jsonl").read_text(encoding="utf-8")
             self.assertIn("guardian:headless_automation", acts)
 
+    def test_headless_action_created_even_when_alert_cooldown(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            now = time.time()
+            st = guard_mod._load_state(root)
+            st["app_pid_change_history"] = [now - 60 * i for i in range(4)]
+            st["app_flapping"] = True
+            st["last_headless_alert"] = now  # 告警冷却中
+            guard_mod._save_state(root, st)
+            scan = {"headless": [{"pid": 9, "parent": 1,
+                                  "name": "msedge.exe",
+                                  "cmd": "--headless"}],
+                    "bge_procs": 2}
+            supervise(td, {"app": {"ok": True, "pid": 123}},
+                      cooldown_s=9999,
+                      automation_scanner=lambda: scan)
+            acts = (root / "dgtf_memory" /
+                    "improvement_actions.jsonl").read_text(encoding="utf-8")
+            self.assertIn("guardian:headless_automation", acts)
+
     def test_chief_restart_pid_change_is_not_external(self):
         with tempfile.TemporaryDirectory() as td:
             down = {"app": {"ok": False, "error": "down", "pid": 111,

@@ -724,6 +724,8 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                            len(_hl), [x.get("pid") for x in _hl],
                            [x.get("parent_name") or x.get("parent")
                             for x in _hl])})
+        if _hl:
+            # 动作与告警冷却解耦：一检测到就升级，告警仍按 30min 降噪。
             _pars = [x.get("parent_cmd") or x.get("parent_name")
                      for x in _hl][:2]
             _ensure_open_action(
