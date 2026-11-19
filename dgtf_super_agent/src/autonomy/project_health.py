@@ -273,7 +273,12 @@ def _evidence(root: Path) -> dict:
             ("docs/app_audit_latest.json", 21600),
             ("docs/outputs_audit_latest.json", 21600),
             ("docs/proposals_self_review_latest.json", 21600),
-            ("docs/fast_gate_latest.json", 21600)):
+            ("docs/fast_gate_latest.json", 21600),
+            ("docs/engine_header_latest.json", 21600),
+            ("docs/app_selftest_latest.json", 21600),
+            ("docs/acceptance_latest.json", 21600),
+            ("docs/ui_all_views_latest.json", 21600),
+            ("docs/ui_audit_latest.json", 21600)):
         p = root / rel
         try:
             d = json.loads(p.read_text(encoding="utf-8", errors="replace"))
