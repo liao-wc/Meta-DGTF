@@ -31,6 +31,8 @@ VIEWS: dict[str, dict] = {
     "dash-history": {"title": "最近跑过", "aliases": ["最近跑过", "历史运行", "最近运行"]},
     "adv-panel": {"title": "高级参数", "aliases": ["高级参数", "参数"]},
     "adv-group-page": {"title": "参数分组", "aliases": ["参数分组", "高级分组"]},
+    "sa-viz": {"title": "SA 运行可视化",
+               "aliases": ["运行态势", "深度可视化", "SA可视化", "可视化"]},
 }
 
 # 非视图操作；方法与路径必须来自 App 现有后端，不准模型自造。
