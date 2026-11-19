@@ -84,3 +84,9 @@ LLM：
 - App 动作只返回给前端执行；后端不直接改 DOM。
 - run_command 仍限白名单；任意 shell 走 /api/sa/exec DSec-lite。
 - 规则兜底覆盖当前固定控制；未知操作 fallback 普通 SA。
+## 前端执行修复
+- app_actions 批量动作传入 _saControlExecuteAction 时必须给每个动作唯一 id。
+- 原实现传 {kind,action} 无 id：_saControlActionDone 初值为空字符串，
+  比较 "" === "" 直接 return，导致「已执行 App 控制」文字出现但面板没打开。
+- 修复：传入 `run.id#index` 作为动作 id。
+- 真实浏览器验证：scripts/ui_sa_control_check.py PASS。

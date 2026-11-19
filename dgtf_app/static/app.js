@@ -6523,8 +6523,13 @@ async function startUnifiedSaHome(question) {
       try { _saControlExecuteAction(run); } catch (_) {}
     } else if (run.kind === "app_actions") {
       try {
-        (run.actions || []).forEach(function (a) {
-          _saControlExecuteAction({kind: "app_action", action: a});
+        (run.actions || []).forEach(function (a, i) {
+          /* 每个动作必须有唯一 id，否则 _saControlActionDone 初始值为空字符串，
+             第二次比较 "" === "" 会直接 return，动作不执行。 */
+          _saControlExecuteAction({
+            id: String(run.id || "app_actions") + "#" + i,
+            kind: "app_action", action: a
+          });
         });
       } catch (_) {}
     }
