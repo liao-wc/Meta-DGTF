@@ -1920,13 +1920,13 @@ async function loadAppLiveStatus() {
   if (!box.getClientRects().length) return;
   try {
     const [s, k, w, sc, dh, q] = await Promise.all([
-      api('/api/agent/sa_eml').catch(() => null),
-      api('/api/agent/sa_skills').catch(() => null),
-      api('/api/agent/workers').catch(() => null),
-      api('/api/agent/self_check').catch(() => null),
+      api('/api/agent/sa_eml', {timeout_ms: 4000}).catch(() => null),
+      api('/api/agent/sa_skills', {timeout_ms: 3000}).catch(() => null),
+      api('/api/agent/workers', {timeout_ms: 3000}).catch(() => null),
+      api('/api/agent/self_check', {timeout_ms: 4000}).catch(() => null),
       /* ★ 20261129：DSH 可用性。以前这行状态只报「守护 OK/异常」，
          而那个判据只是 TCP 端口通不通；DSH 会话建不起来时照样显示 OK。 */
-      api('/api/dsh/health').catch(() => null),
+      api('/api/dsh/health', {timeout_ms: 3000}).catch(() => null),
       /* closed_loop 后端偶发卡住会拖死整条状态条；给它单独短超时，
          其余状态先展示，不能一直停在「载入中…」。 */
       api('/api/agent/closed_loop/state?lite=1', {timeout_ms: 2500}).catch(() => null)]);
