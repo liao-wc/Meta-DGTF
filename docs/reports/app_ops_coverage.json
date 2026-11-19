@@ -670,6 +670,25 @@
   {
    "type": "function",
    "function": {
+    "name": "app_read",
+    "description": "读取任意只读 App API（GET，禁写/禁危险路径）",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "path": {
+       "type": "string",
+       "description": "以 /api/ 开头的只读路径"
+      }
+     },
+     "required": [
+      "path"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
     "name": "run_command",
     "description": "执行只读/验证类白名单命令（非任意 shell）",
     "parameters": {

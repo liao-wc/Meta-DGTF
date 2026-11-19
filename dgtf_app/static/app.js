@@ -17853,6 +17853,15 @@ function _saControlExecuteAction(run) {
       openSheet(String(a.target));
     } else if (a.name === "close_sheet") {
       try { closeSheet(); } catch (_) {}
+    } else if (a.name === "app_read") {
+      api(String(a.path || ""), {method: "GET", timeout_ms: 20000}).then(function (r) {
+        const st = document.getElementById("sa-unified-status");
+        if (st) st.textContent = "读取完成：" + String(a.path || "");
+        _saShowOpResult("app_read " + String(a.path || ""), r);
+      }).catch(function (e) {
+        const st = document.getElementById("sa-unified-status");
+        if (st) st.textContent = "读取失败：" + String(e).slice(0, 200);
+      });
     } else if (a.name === "app_operation") {
       const _op = String(a.operation || "");
       const _args = a.args || {};
@@ -17922,6 +17931,10 @@ function _saOpSummary(op, d) {
     if (op === "cache_stats" && d.llm) {
       return "LLM 缓存 · calls " + (d.llm.calls || 0) + " · hit " + (d.llm.hit || 0)
         + " · miss " + (d.llm.miss || 0);
+    }
+    if (op.indexOf("app_read ") === 0) {
+      const keys = Object.keys(d || {});
+      return "只读返回 " + keys.length + " 个字段" + (keys.length ? "：" + keys.slice(0, 6).join(" / ") : "");
     }
     if (op === "app_version") return "当前版本 " + String(d.current || d.version || "");
     if (d.ok === true) return "操作成功";

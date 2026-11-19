@@ -255,14 +255,37 @@ class TestMoreRuntime(unittest.TestCase):
                 st.record("backend", "bad", False, 1000)
             first = failing_backends(td, min_n=4, max_success=0.4,
                                      cooldown_s=1000)
+            import json as _json, time as _time
+            from pathlib import Path as _P
+            cp = _P(td) / "dgtf_memory" / "sa_feedback" / "backend_circuit.json"
+            _c = _json.loads(cp.read_text(encoding="utf-8"))
+            _c["backends"]["bad"]["opened_at"] = _time.time() - 2000
+            _c["backends"]["bad"]["next_probe_at"] = 0
+            cp.write_text(_json.dumps(_c), encoding="utf-8")
             second = failing_backends(td, min_n=4, max_success=0.4,
-                                      cooldown_s=0)
+                                      cooldown_s=1000)
             reset_circuit(td)
             third = failing_backends(td, min_n=4, max_success=0.4,
                                      cooldown_s=1000)
         self.assertIn("bad", first)
         self.assertNotIn("bad", second)
         self.assertIn("bad", third)
+
+    def test_llm_app_read(self):
+        from types import SimpleNamespace
+        import json as _json
+        class LLM:
+            def chat(self, messages, **kw):
+                return SimpleNamespace(content="", tool_calls=[
+                    SimpleNamespace(function=SimpleNamespace(
+                        name="app_read",
+                        arguments=_json.dumps({"path": "/api/agent/status"})))])
+        with tempfile.TemporaryDirectory() as td:
+            rt = ActionRuntime(td, llm=LLM())
+            out = rt.run("看看系统接口状态", mode="llm")
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["actions"][0]["name"], "app_read")
+        self.assertEqual(out["actions"][0]["path"], "/api/agent/status")
 
 
 if __name__ == "__main__":

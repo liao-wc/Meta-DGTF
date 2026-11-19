@@ -6,11 +6,11 @@
     "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
     "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
     "status": "fail",
-    "reason": "三项验证均有记录且方向一致（规则fail、AI双评unsolved、基准not_matched），但基准不适用于运维自检题、qwen为同源回退削弱双评独立性，且答案无任何可核验运行时证据，故整体判fail。",
+    "reason": "规则验证为 fail，AI 双评结果都是 unsolved（qwen 的评审经过 fallback 降级），外部基准未匹配；三项方向一致且没有冲突，共同说明产物未解决自检请求，因此总评为 fail。",
     "authority": "dsh_agent_guardian",
     "runner": "app-dsh-headless",
-    "agent_session_id": "session-81c65f60-0283-41f0-9ec0-1e5623acbc45",
-    "completed_at": "2026-11-19T15:22:12",
+    "agent_session_id": "session-eb8067b3-08bc-47b0-ad4f-9e8bbe0ca2ef",
+    "completed_at": "2026-11-19T15:40:00",
     "validation_status": "fail",
     "validation_authority": "ai_dual_review",
     "rules": "fail",
@@ -18,12 +18,58 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "unsolved",
-      "reason": "答案仅声明守护状态、待办队列与错误日志均无法获取并建议重跑，未实际完成任何一项自检，未解决请求。",
+      "reason": "答案没有获取任何实时数据，对守护进程、待办任务和最近错误这三项检查都没有执行，只建议重新执行自检，因此未能完成自检请求。",
       "explicit": true
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261119_120034",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
+      "status": "fail",
+      "reason": "规则验证为 fail，AI 双评结果都是 unsolved（qwen 的评审经过 fallback 降级），外部基准未匹配；三项方向一致且没有冲突，共同说明产物未解决自检请求，因此总评为 fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-eb8067b3-08bc-47b0-ad4f-9e8bbe0ca2ef",
+      "completed_at": "2026-11-19T15:40:00",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案没有获取任何实时数据，对守护进程、待办任务和最近错误这三项检查都没有执行，只建议重新执行自检，因此未能完成自检请求。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261119_120034",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
+      "status": "fail",
+      "reason": "三项验证完整且一致：规则校验 fail（无证据、证据数 0）、AI 双评均为 unsolved、外部基准 not_matched，共同支持本次自检未取得可观测数据、结论不成立，故判定 fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-f1d4014c-c7ec-41d4-b02c-caab4637ffc2",
+      "completed_at": "2026-11-19T15:39:05",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案明确承认未获取守护状态、待办任务与错误日志，自检未完成有效检查，仅建议重试，未解决用户请求。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261119_120034",
@@ -4518,52 +4564,6 @@
       "self_eval": {
         "label": "solved",
         "reason": "答案完整覆盖温度与热量、压强、氢键、成核界面、杂质和动力学等驱动因素，并给出热力学与动力学的概括，准确回应了问题。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261114_000433",
-      "question": "水的三态变化有哪些驱动因素",
-      "answer_excerpt": "水的三态变化（固态冰、液态水、气态水蒸气）本质是水分子聚集状态与运动方式的改变，其驱动因素可分为热力学因素、动力学/成核因素和环境因素三类。\n\n1. 温度（热能输入/输出）：最直接的驱动因素。升温使分子平均动能增大，氢键网络被破坏，冰→水→水蒸气；降温则相反，水蒸气→水→冰。温度决定在给定压强下哪种相最稳定。\n\n2. 压强（外压/分压）：改变相平衡温度。增大压强一般有利于密度较大的相（对水而言，液相比冰密度大，故加压使冰点降低）；降低压强（如高原、真空）使沸点显著下降，促进液态→气态。水蒸气分压决定凝结/凝华的驱动力。\n\n3. 相变潜热与能量收支：熔化热、汽化热、升华热的吸收或释放是相变得以发生的能量条件；净吸热驱动向更无序相转变，净放热驱动向更有序相转变。\n\n4. 成核条件（凝结核、冰核）：纯净水可过冷或过热而暂不转变；凝结核、冰核、容器壁面、杂质可降低成核势垒，触发凝结、凝固或凝华。\n\n5. 水蒸气分压与相对湿度/过饱和度：决定蒸发、凝结、凝华的方向与速率；过饱和或欠饱和是云、雾、露、霜形成的直接驱动。\n\n6. 分子间作用与氢键：氢键的方向性与强度造成水的反常性质（如冰密度小于水、",
-      "status": "partial",
-      "reason": "App DSH headless 不可用/未返回有效 JSON；AI双评一致判定solved，但规则验证因缺少证据条目而fail，外部基准未匹配，三部分不完整且规则验证与AI双评冲突，故为partial。",
-      "authority": "dsh_agent_guardian",
-      "runner": "model-fallback",
-      "agent_session_id": "",
-      "completed_at": "2026-11-14T00:07:51",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "solved",
-        "reason": "答案系统分类并完整覆盖温度、压强、潜热、成核、湿度、氢键、动力学、杂质与辐射等驱动因素，直接回应问题。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261113_233827",
-      "question": "水的三态变化有哪些驱动因素",
-      "answer_excerpt": "水的三态变化（固态冰、液态水、气态水蒸气）由温度与压强两个核心热力学变量驱动，具体可拆为以下因素：\n\n1. 温度（热能输入/输出）：决定分子平均动能。升温使分子振动/平动加剧，冰→水→水蒸气；降温反之，水蒸气→水→冰。熔化、汽化吸热，凝固、液化放热。\n2. 压强：改变分子间距离与相平衡点。常压下0℃熔化、100℃沸腾；低压（如高原）沸点降低、更易汽化，甚至升华；高压抑制汽化、利于液化。\n3. 相变潜热与能量交换：熔化热、汽化热、升华热的吸收或释放是相变得以持续的能量条件。\n4. 分子间作用力（氢键）：水的强氢键使冰结构疏松（密度小于水）、沸点偏高，是三相行为异常的关键内因。\n5. 杂质与凝结核：溶解物改变冰点/沸点（如盐水冰点降低）；凝结核、尘埃促进水蒸气凝结或冰晶形成。\n6. 表面积与气流（动力学因素）：增大蒸发面积、加快空气流动会加速蒸发/升华，属速率驱动而非相平衡驱动。\n7. 时间与过冷/过热亚稳态：快速冷却可出现过冷水，说明相变还受成核动力学与时间尺度影响。\n\n概括：温度与压强是主控变量，潜热与氢键是能量与结构基础，杂质、凝结核、表面积、气流与成核动力学是调制因素。\n\n保留的张",
-      "status": "partial",
-      "reason": "答案实质解决且AI双评均为solved，但规则验证因evidence_n=0判fail、外部基准GSM8K题面未匹配、qwen评审走fallback，三项验证不完整一致，故为partial。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-b59b24f1-b641-4af5-8475-9fe3be5a1118",
-      "completed_at": "2026-11-14T00:04:13",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "solved",
-        "reason": "该答案完整覆盖了温度与压强这两个主控变量，以及潜热、氢键、杂质、凝结核、表面积与气流、成核动力学等调制因素，并明确区分平衡层级与速率层级，实质回答了驱动因素问题。",
         "explicit": true
       },
       "human_signoff_required": true

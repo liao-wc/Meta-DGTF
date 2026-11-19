@@ -82,6 +82,23 @@ READ_PREFIXES = (
 )
 
 
+READ_DENY = ("shutdown", "restart", "delete", "remove", "kill", "exec",
+             "apply", "sign", "approve", "cancel", "reset", "clear",
+             "write", "import", "create", "restore", "download", "upload")
+
+
+def read_action(path: str) -> dict:
+    """把只读 GET 路径变成受控 app_read 动作。"""
+    p = str(path or "").strip()
+    if not p.startswith("/api/") or ".." in p or "//" in p or len(p) > 240:
+        raise ValueError("bad_path")
+    low = p.lower()
+    if any(x in low for x in READ_DENY):
+        raise ValueError("path_not_readonly")
+    return {"name": "app_read", "path": p, "method": "GET",
+            "label": "读取 " + p}
+
+
 def view_action(view: str) -> dict:
     if view not in VIEWS:
         raise ValueError("bad_view")
@@ -192,6 +209,13 @@ def openai_tools() -> list[dict]:
                 "operation": {"type": "string", "enum": sorted(OPS.keys())},
                 "args": {"type": "object", "additionalProperties": True}},
                 "required": ["operation"]}}},
+        {"type": "function", "function": {
+            "name": "app_read",
+            "description": "读取任意只读 App API（GET，禁写/禁危险路径）",
+            "parameters": {"type": "object", "properties": {
+                "path": {"type": "string",
+                         "description": "以 /api/ 开头的只读路径"}},
+                "required": ["path"]}}},
         {"type": "function", "function": {
             "name": "run_command",
             "description": "执行只读/验证类白名单命令（非任意 shell）",

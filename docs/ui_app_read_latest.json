@@ -1,0 +1,4 @@
+{
+ "ok": true,
+ "summary": "只读返回 9 个字段：ok / version / capabilities / dsh / dgtf / queue"
+}

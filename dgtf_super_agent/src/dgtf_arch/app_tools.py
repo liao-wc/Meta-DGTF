@@ -109,6 +109,13 @@ def validate_tool_call(name: str, args: dict) -> dict:
         return {"ok": True, "action": {
             "name": "open_sheet", "target": target,
             "label": "打开 " + app_ops.VIEWS[target]["title"]}}
+    if name == "app_read":
+        try:
+            return {"ok": True, "action": app_ops.read_action(
+                str((args or {}).get("path") or ""))}
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "bad_read_path",
+                    "detail": str(exc)[:120]}
     if name == "app_operation":
         return app_ops.ToolRegistry().validate_operation(
             str((args or {}).get("operation") or ""),

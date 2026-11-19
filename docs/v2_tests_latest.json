@@ -1,13 +1,13 @@
 {
  "schema": "dgtf.v2_tests.v1",
- "ts": 1795073056.7715075,
- "iso": "2026-11-19T15:24:16",
+ "ts": 1795074073.5349722,
+ "iso": "2026-11-19T15:41:13",
  "files": 79,
  "passed": 79,
  "failed": 0,
  "skips": 1,
  "checks": 1248,
- "elapsed_sec": 375.1,
+ "elapsed_sec": 293.7,
  "failed_names": [],
  "ok": true
 }

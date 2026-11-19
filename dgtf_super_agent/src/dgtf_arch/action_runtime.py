@@ -595,10 +595,12 @@ def failing_backends(root=".", min_n: int = 4, max_success: float = 0.35,
             fail[name] = {"n": n, "success": round(ok, 4)}
     exclude = []
     books_new = {}
+    base_cd = max(1.0, float(cooldown_s or 600.0))
     for name, info in fail.items():
         rec = dict(books.get(name) or {})
         opened = float(rec.get("opened_at") or 0)
-        if opened and (now - opened) < float(cooldown_s):
+        next_at = float(rec.get("next_probe_at") or 0)
+        if opened and now < (next_at or (opened + base_cd)):
             rec["n"] = info["n"]; rec["success"] = info["success"]
             rec["state"] = "open"
             books_new[name] = rec
@@ -608,13 +610,18 @@ def failing_backends(root=".", min_n: int = 4, max_success: float = 0.35,
             rec["probes"] = int(rec.get("probes") or 0) + 1
             rec["last_probe_at"] = now
             rec["opened_at"] = 0
+            rec["next_probe_at"] = 0
             rec["n"] = info["n"]; rec["success"] = info["success"]
             books_new[name] = rec
             # 冷却到期：本轮放行一次探测，不排除。
         else:
-            rec.update({"state": "open", "opened_at": now, "n": info["n"],
-                        "success": info["success"],
-                        "strikes": int(rec.get("strikes") or 0) + 1})
+            strikes = int(rec.get("strikes") or 0) + 1
+            use_cd = min(base_cd * (2 ** min(3, strikes - 1)), base_cd * 8)
+            rec.update({"state": "open", "opened_at": now,
+                        "next_probe_at": now + use_cd,
+                        "cooldown_s": round(use_cd, 2),
+                        "n": info["n"], "success": info["success"],
+                        "strikes": strikes})
             books_new[name] = rec
             exclude.append(name)
     circ["backends"] = books_new
