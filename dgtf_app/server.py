@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.38"
+APP_VERSION = "2.15.39"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -19118,6 +19118,30 @@ class Handler(BaseHTTPRequestHandler):
                                    "projection": _sess_proj(_hist)})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/sessions/query":
+            try:
+                from agent_console import list_sessions_paged as _sess_page
+                _lim = int((q.get("limit") or ["30"])[0] or 30)
+                _off = int((q.get("offset") or ["0"])[0] or 0)
+                _q = str((q.get("q") or [""])[0] or "")
+                _out = _sess_page(offset=_off, limit=_lim, q=_q)
+                _out["ok"] = True
+                return self._json(_out)
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/token_meter":
+            try:
+                from agent_console import (load_session as _tm_hist,
+                                           trace_path as _tm_trace)
+                from dgtf_super_agent.src.token_meter import meter as _tm_meter
+                _sid = str((q.get("session_id") or [""])[0] or "")
+                _hist = _tm_hist(_sid) if _sid else []
+                _tr = str(_tm_trace(_sid)) if _sid else ""
+                out = _tm_meter(_hist, _tr)
+                out["session_id"] = _sid
+                return self._json(out)
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/workflow_jobs":
             try:
                 from dgtf_super_agent.src.workflow_job_store import (
@@ -19179,6 +19203,12 @@ class Handler(BaseHTTPRequestHandler):
                 out["configured"] = True
                 out["path"] = str(_p)
                 return self._json(out)
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/mcp/manager":
+            try:
+                from dgtf_super_agent.src.mcp_manager import manager as _mcp_mgr
+                return self._json(_mcp_mgr().list())
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/plans":
@@ -23749,6 +23779,36 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "mission": _new})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/mcp/manager":
+            try:
+                from agent_console import load_config as _mcp_cfg
+                from dgtf_super_agent.src.mcp_client import (
+                    load_mcp_servers as _mcp_load)
+                from dgtf_super_agent.src.mcp_manager import manager as _mcp_mgr
+                _payload = self._read_json() or {}
+                _act = str(_payload.get("action") or "list").strip().lower()
+                mgr = _mcp_mgr()
+                if _act in ("list", "status"):
+                    return self._json(mgr.list())
+                if _act == "stop":
+                    return self._json(mgr.stop(str(_payload.get("name") or "")))
+                _path = str(_payload.get("path") or "").strip()
+                if not _path:
+                    _path = str((_mcp_cfg() or {}).get("mcp_config") or "")
+                if not _path:
+                    return self._json({"ok": False,
+                                       "error": "mcp_config_required"}, 400)
+                _p = Path(_path)
+                if not _p.is_absolute():
+                    _p = Path(__file__).resolve().parent.parent / _p
+                _servers = _mcp_load(_p)
+                if _act == "reload":
+                    return self._json(mgr.reload(_servers))
+                if _act in ("start", "open"):
+                    return self._json(mgr.start(_servers))
+                return self._json({"ok": False, "error": "unknown_action"}, 400)
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/jobs":
             try:
                 from dgtf_super_agent.src import job_registry as _jr
@@ -23771,6 +23831,23 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(_jr.cancel(
                         None, _jid, str(_payload.get("reason") or "user")))
                 return self._json({"ok": True, "job": _jr.get(None, _jid)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/session/compact":
+            try:
+                from agent_console import load_session as _load_hist
+                from dgtf_super_agent.src.session_projection import (
+                    build_payload as _build_hist)
+                _payload = self._read_json() or {}
+                _sid = str(_payload.get("session_id") or "")
+                if not _sid:
+                    return self._json({"ok": False, "error": "session_id_required"}, 400)
+                _keep = int(_payload.get("keep_recent") or 8)
+                _hist = _load_hist(_sid)
+                _out = _build_hist(_hist, keep_recent=_keep)
+                _out["ok"] = True
+                _out["session_id"] = _sid
+                return self._json(_out)
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/team_tasks":

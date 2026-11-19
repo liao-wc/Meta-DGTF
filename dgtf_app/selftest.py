@@ -2579,6 +2579,11 @@ def main() -> int:
           'id="sa-jobs-status"' in html
           and "/api/super_agent/jobs" in js,
           "")
+    check("SA 待批计划恢复入口可见",
+          'id="sa-plan-recovery"' in html
+          and "/api/super_agent/plans" in js
+          and "loadPendingPlans" in js,
+          "")
     check("对话自动追踪最新消息：沿用跟随中/已暂停按钮 + 空闲跟随 + 用户滚动暂停",
           'id="dsh-follow-btn"' in html
           and html.count('id="dsh-follow-btn"') == 1

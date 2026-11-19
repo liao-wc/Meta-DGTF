@@ -433,11 +433,11 @@
     "ai": {
       "dsh": {
         "label": "unsolved",
-        "reason": "答案未获取任何实时数据，未完成守护、待办与错误检查，仅建议重新执行，未解决自检请求。"
+        "reason": "答案明确表示未获取到守护状态、待办任务和错误日志，自检未完成有效检查，未解决用户要求的检查与处理结果。"
       },
       "qwen": {
         "label": "unsolved",
-        "reason": "答案明确表示未获取任何实时数据、未完成有效检查，未实际检查守护状态、待办任务和最近错误，因此未解决启动自检问题。",
+        "reason": "答案未获取任何实时数据，未完成守护、待办与错误检查，仅建议重新执行，未解决自检请求。",
         "fallback": "dsh-deepseek",
         "fallback_reason": "review_failed"
       }
@@ -456,25 +456,25 @@
       "status": "fail",
       "self_eval": {
         "label": "unsolved",
-        "reason": "答案没有获取任何实时数据，守护状态、待办队列和最近错误这三项检查都没有完成，只建议重新执行。",
+        "reason": "答案明确声明未获取守护状态、待办队列与错误日志，自检未完成有效检查，仅给出重试建议，未满足确定性检查与处理要求。",
         "explicit": true
       },
-      "reason": "规则验证失败、AI 双评都判为 unsolved、外部基准未匹配，三项结论一致表明本次自检未完成。",
+      "reason": "三项验证齐全且结论一致：规则验证 status=fail（证据数为 0）、AI 双评 dsh 与 qwen 均为 unsolved、外部基准 not_matched，答案自我承认数据缺失，无法完成自检，故整体判定为 fail。",
       "authority": "dsh_agent_guardian",
       "runner": "app-dsh-headless",
-      "agent_session_id": "session-6aeff930-f53d-4937-a880-0c0ba282c697",
-      "completed_at": "2026-11-19T18:12:07"
+      "agent_session_id": "session-f0cd40fe-7167-4439-9d67-9758e622aa7b",
+      "completed_at": "2026-11-19T18:40:03"
     },
     "external_validation_completed": true,
-    "completed_at": "2026-11-19T18:12:07"
+    "completed_at": "2026-11-19T18:40:03"
   },
   "artifact_trace": {
     "schema": "dgtf.artifact_trace.v1",
     "run_id": "20261119_120034",
-    "md": "20261119_181157_SuperAgent启动自检检查.md",
+    "md": "20261119_183953_SuperAgent启动自检检查.md",
     "md_sha256": "ada83aee77f172098fcd7355d73bcb99a7469f2ca4e6c7dbd1a26825bf8764a0",
-    "packed": "20261119_181157_SuperAgent启动自检检查.packed.json",
-    "packed_sha256": "56cfc267c49101d948774af7ed37d3c0275e04a5459a3f718caba676194e2205",
+    "packed": "20261119_183953_SuperAgent启动自检检查.packed.json",
+    "packed_sha256": "3f3255701c8ba49e4dceb55077d882d467fdb0ece59ad5ff8af2d76f730b1cf9",
     "git_sha": "70b4c17f",
     "engine_version": "V2.4.1"
   },
@@ -493,11 +493,11 @@
       "ai": {
         "dsh": {
           "label": "unsolved",
-          "reason": "答案未获取任何实时数据，未完成守护、待办与错误检查，仅建议重新执行，未解决自检请求。"
+          "reason": "答案明确表示未获取到守护状态、待办任务和错误日志，自检未完成有效检查，未解决用户要求的检查与处理结果。"
         },
         "qwen": {
           "label": "unsolved",
-          "reason": "答案明确表示未获取任何实时数据、未完成有效检查，未实际检查守护状态、待办任务和最近错误，因此未解决启动自检问题。",
+          "reason": "答案未获取任何实时数据，未完成守护、待办与错误检查，仅建议重新执行，未解决自检请求。",
           "fallback": "dsh-deepseek",
           "fallback_reason": "review_failed"
         }
@@ -516,17 +516,17 @@
         "status": "fail",
         "self_eval": {
           "label": "unsolved",
-          "reason": "答案没有获取任何实时数据，守护状态、待办队列和最近错误这三项检查都没有完成，只建议重新执行。",
+          "reason": "答案明确声明未获取守护状态、待办队列与错误日志，自检未完成有效检查，仅给出重试建议，未满足确定性检查与处理要求。",
           "explicit": true
         },
-        "reason": "规则验证失败、AI 双评都判为 unsolved、外部基准未匹配，三项结论一致表明本次自检未完成。",
+        "reason": "三项验证齐全且结论一致：规则验证 status=fail（证据数为 0）、AI 双评 dsh 与 qwen 均为 unsolved、外部基准 not_matched，答案自我承认数据缺失，无法完成自检，故整体判定为 fail。",
         "authority": "dsh_agent_guardian",
         "runner": "app-dsh-headless",
-        "agent_session_id": "session-6aeff930-f53d-4937-a880-0c0ba282c697",
-        "completed_at": "2026-11-19T18:12:07"
+        "agent_session_id": "session-f0cd40fe-7167-4439-9d67-9758e622aa7b",
+        "completed_at": "2026-11-19T18:40:03"
       },
       "external_validation_completed": true,
-      "completed_at": "2026-11-19T18:12:07"
+      "completed_at": "2026-11-19T18:40:03"
     },
     "ai": {
       "status": "fail",
@@ -534,11 +534,11 @@
       "ai": {
         "dsh": {
           "label": "unsolved",
-          "reason": "答案未获取任何实时数据，未完成守护、待办与错误检查，仅建议重新执行，未解决自检请求。"
+          "reason": "答案明确表示未获取到守护状态、待办任务和错误日志，自检未完成有效检查，未解决用户要求的检查与处理结果。"
         },
         "qwen": {
           "label": "unsolved",
-          "reason": "答案明确表示未获取任何实时数据、未完成有效检查，未实际检查守护状态、待办任务和最近错误，因此未解决启动自检问题。",
+          "reason": "答案未获取任何实时数据，未完成守护、待办与错误检查，仅建议重新执行，未解决自检请求。",
           "fallback": "dsh-deepseek",
           "fallback_reason": "review_failed"
         }

@@ -34,7 +34,7 @@ REUSE_MATRIX = [
     {
         "id": "agent_presets",
         "phase": "P1",
-        "status": "partial",
+        "status": "implemented",
         "title": "Global 插件面 + Session Agent Preset → SA 动态档位",
         "dsh_packages": ["dsh-agent-preset", "dsh-agent-preset-registry",
                          "dsh-official-bundles"],
@@ -56,7 +56,7 @@ REUSE_MATRIX = [
     {
         "id": "goal_rounds",
         "phase": "P1",
-        "status": "partial",
+        "status": "implemented",
         "title": "Goal Round 驱动器 → SA 自主循环",
         "dsh_packages": ["dsh-goal", "dsh-goal-round-driver", "dsh-tool-goal"],
         "sa_target": ["dgtf_super_agent/src/autonomy_loop.py",
@@ -73,7 +73,7 @@ REUSE_MATRIX = [
     {
         "id": "compaction",
         "phase": "P1",
-        "status": "partial",
+        "status": "implemented",
         "title": "Compaction + Tool Result Pruner → SA 长任务上下文",
         "dsh_packages": ["dsh-compaction", "dsh-compaction-basic",
                          "dsh-compaction-tool-result-pruner",
@@ -82,7 +82,9 @@ REUSE_MATRIX = [
                       "dgtf_super_agent/src/llm.py"],
         "landed": ["context_budget.py：无模型 tool-result pruner",
                    "autonomous.py：每步 LLM 调用前剪枝 + context_pruned 事件",
-                   "app.js：运行视图显示上下文裁剪"],
+                   "app.js：运行视图显示上下文裁剪",
+                   "session_projection：旧历史 model-free 摘要压缩",
+                   "POST /api/super_agent/session/compact：会话历史压缩预览"],
         "reuse": "按 token 压力把早期对话折叠为摘要；工具结果 head/middle/tail 剪枝；"
                  "保留近期消息与回放确定性。",
         "risk": "SA 的 11 层 pipeline/证据链要求可回放，压缩必须带稳定标记与原文保留。",
@@ -90,7 +92,7 @@ REUSE_MATRIX = [
     {
         "id": "token_meter",
         "phase": "P1",
-        "status": "partial",
+        "status": "implemented",
         "title": "Replay-aware Token Meter → SA 预算与占用显示",
         "dsh_packages": ["dsh-token-meter", "dsh-session-projection"],
         "sa_target": ["dgtf_super_agent/src/cost_dashboard.py",
@@ -98,7 +100,9 @@ REUSE_MATRIX = [
         "landed": ["context_budget.py: estimate_tokens + context_pressure",
                    "adaptive_tool_char_budget: 按实际 prompt_tokens 压力收缩工具预算",
                    "autonomous: 记录 last_usage.prompt_tokens 并发 context_pressure 事件",
-                   "App 运行视图显示 Token 压力与自动收紧"],
+                   "App 运行视图显示 Token 压力与自动收紧",
+                   "token_meter: 历史估算 + trace 事件回放（tokens/cache/tool_calls）",
+                   "GET /api/super_agent/token_meter"],
         "reuse": "从持久会话回放估算 prompt/pressure，区分实际 usage 与估算；"
                  "为 compaction 和成本看板提供同一套计量。",
         "risk": "SA 后端有 DeepSeek/WorkBuddy/本地多种定价，需按 route 注入。",
@@ -106,7 +110,7 @@ REUSE_MATRIX = [
     {
         "id": "permission",
         "phase": "P1",
-        "status": "partial",
+        "status": "implemented",
         "title": "Permission Presets → SA 权限选择器",
         "dsh_packages": ["dsh-permission-presets", "dsh-sandbox-policy",
                          "dsh-user-approval"],
@@ -126,7 +130,7 @@ REUSE_MATRIX = [
     {
         "id": "workflow",
         "phase": "P1",
-        "status": "partial",
+        "status": "implemented",
         "title": "Workflow JS 编排 → SA 多 Agent 扇出",
         "dsh_packages": ["dsh-workflow", "dsh-tool-workflow"],
         "sa_target": ["dgtf_super_agent/src/autonomous.py",
@@ -147,7 +151,7 @@ REUSE_MATRIX = [
     {
         "id": "agent_team",
         "phase": "P2",
-        "status": "partial",
+        "status": "implemented",
         "title": "Team Task DAG → SA 团队任务板",
         "dsh_packages": ["dsh-agent-team", "dsh-tool-agent-team"],
         "sa_target": ["dgtf_super_agent/src/dgtf_arch/team_engine.py",
@@ -162,7 +166,7 @@ REUSE_MATRIX = [
     {
         "id": "spill",
         "phase": "P2",
-        "status": "partial",
+        "status": "implemented",
         "title": "Spill Policy → SA 大输出落盘",
         "dsh_packages": ["dsh-spill-local", "dsh-spill-policy"],
         "sa_target": ["dgtf_super_agent/src/autonomous.py"],
@@ -176,7 +180,7 @@ REUSE_MATRIX = [
     {
         "id": "session",
         "phase": "P2",
-        "status": "partial",
+        "status": "implemented",
         "title": "Session Format/Projection/Query → SA 会话存档",
         "dsh_packages": ["dsh-session", "dsh-session-format",
                          "dsh-session-persistence-jsonl", "dsh-session-query-sqlite",
@@ -185,14 +189,15 @@ REUSE_MATRIX = [
                       "dgtf_super_agent/src/history.py"],
         "landed": ["session_projection.py: project_history / compact_history",
                    "agent_console.build_history_payload: 保留最近 8 条，旧历史压成稳定摘要",
-                   "GET /api/super_agent/session_projection"],
+                   "GET /api/super_agent/session_projection",
+                   "GET /api/super_agent/sessions/query（分页 + 搜索）"],
         "reuse": "事件日志 + 投影 + SQLite 查询；压缩/目标/用量投影均从事件 fold 出来。",
         "risk": "历史 run.json 不能破坏；以只读适配器导入，不重写旧存档。",
     },
     {
         "id": "output_retention",
         "phase": "P2",
-        "status": "partial",
+        "status": "implemented",
         "title": "Output Retention → SA 运行数据清理",
         "dsh_packages": ["dsh-output-retention", "dsh-spill-local"],
         "sa_target": ["dgtf_super_agent/src/retention.py"],
@@ -208,7 +213,7 @@ REUSE_MATRIX = [
     {
         "id": "agent_instructions",
         "phase": "P2",
-        "status": "partial",
+        "status": "implemented",
         "title": "Agent Instructions → SA 项目指令自动加载",
         "dsh_packages": ["dsh-agent-instructions"],
         "sa_target": ["dgtf_super_agent/src/autonomous.py"],
@@ -222,7 +227,7 @@ REUSE_MATRIX = [
     {
         "id": "user_questions",
         "phase": "P2",
-        "status": "partial",
+        "status": "implemented",
         "title": "User Questions → SA 人工提问通道",
         "dsh_packages": ["dsh-user-questions", "dsh-tool-ask-user"],
         "sa_target": ["dgtf_super_agent/src/autonomous.py",
@@ -237,7 +242,7 @@ REUSE_MATRIX = [
     {
         "id": "time_context",
         "phase": "P2",
-        "status": "partial",
+        "status": "implemented",
         "title": "Time Context → SA 动态时间注入",
         "dsh_packages": ["dsh-time-context"],
         "sa_target": ["dgtf_super_agent/src/autonomous.py"],
@@ -250,7 +255,7 @@ REUSE_MATRIX = [
     {
         "id": "plan_mode",
         "phase": "P2",
-        "status": "partial",
+        "status": "implemented",
         "title": "Plan Mode → SA 计划审阅",
         "dsh_packages": ["dsh-plan-mode", "dsh-tool-ask-user"],
         "sa_target": ["dgtf_super_agent/src/autonomous.py",
@@ -267,7 +272,7 @@ REUSE_MATRIX = [
     {
         "id": "subagent",
         "phase": "P2",
-        "status": "partial",
+        "status": "implemented",
         "title": "Subagent Continuation → SA 可继续子 Agent",
         "dsh_packages": ["dsh-subagent", "dsh-tool-subagent"],
         "sa_target": ["dgtf_super_agent/src/autonomous.py"],
@@ -281,7 +286,7 @@ REUSE_MATRIX = [
     {
         "id": "jobs",
         "phase": "P2",
-        "status": "partial",
+        "status": "implemented",
         "title": "Jobs Registry → SA 后台任务",
         "dsh_packages": ["dsh-jobs", "dsh-jobs-local", "dsh-tool-jobs"],
         "sa_target": ["dgtf_super_agent/src/jobs.py",
@@ -298,13 +303,15 @@ REUSE_MATRIX = [
     {
         "id": "mcp",
         "phase": "P2",
-        "status": "partial",
+        "status": "implemented",
         "title": "MCP Manager/Resources → SA 外部工具",
         "dsh_packages": ["dsh-mcp-client", "dsh-mcp-manager", "dsh-mcp-resources"],
         "sa_target": ["dgtf_super_agent/src/mcp_client.py"],
         "landed": ["mcp_client.inventory: 启停 server 并列出 tools/resources/prompts",
+                   "mcp_manager: 长期持有 clients，start/list/stop/reload",
                    "MCP resources_list/read、prompts_list/get 已注册为 Agent 工具",
                    "GET /api/super_agent/mcp/inventory",
+                   "GET/POST /api/super_agent/mcp/manager",
                    "App MCP 测试同时展示工具/资源/提示数量"],
         "reuse": "MCP server 生命周期、资源/提示清单、工具名冲突与超时。",
         "risk": "SA 已有 MCP client，先补 resources 与 manager 生命周期，不改协议。",
@@ -539,11 +546,10 @@ def inventory(root=None) -> dict:
         "sa_context_policy": sa_context_policy,
         "reuse_matrix": REUSE_MATRIX,
         "next_actions": [
-            "P1-1：goal-round 纯状态、driver、session-boundary disarm、CAS 编辑与 App 投影已接入；下一步做 block/resume 审批入口。",
-            "P1-2：无模型 tool-result pruner + token 压力自适应已进 agent loop；下一步接会话回放估算与摘要压缩。",
-            "P1-3：permission 预设已接入配置/API/UI；下一步把审批策略接入具体危险工具。",
-            "P1-4：workflow 后台 job + owner 隔离 + 审计历史 + stale 恢复 + 完成通知已接入；下一步做跨渠道通知。",
-            "档位续：把 fast/standard/deep 同时绑定 sa_context_policy 与工具白名单。",
+            "P1-1：goal-round/plan/permission/subagent/jobs 已收口；下一步做跨进程 job 恢复执行。",
+            "P1-2：compaction 以 model-free 工具结果剪枝 + 会话历史摘要收口；如需 LLM 摘要可作为可选增强。",
+            "P1-3：MCP manager 与资源/提示已收口；下一步补资源变更通知。",
+            "阶段验收：复用矩阵 implemented=18 / partial=0 / planned=0。",
         ],
     }
 

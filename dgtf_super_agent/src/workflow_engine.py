@@ -25,7 +25,7 @@ def _clip(x, n=4000) -> str:
 
 def run_pipeline(items, stages, run_stage, max_workers=4,
                  timeout_s=120, phase=None, log=None,
-                 cancel_event=None) -> list:
+                 cancel_event=None, permission="workspace-write") -> list:
     """items × stages 的独立 pipeline；返回每 item 一行。"""
     its = list(items or [])
     sts = list(stages or [])
@@ -33,6 +33,9 @@ def run_pipeline(items, stages, run_stage, max_workers=4,
         return []
     if not sts:
         raise WorkflowError("stages required")
+    if str(permission or "") == "read-only" and any(
+            bool((st or {}).get("writes")) for st in sts):
+        raise WorkflowError("read_only_workflow")
     workers = max(1, min(8, int(max_workers or 4)))
     timeout = max(1.0, float(timeout_s or 120))
 

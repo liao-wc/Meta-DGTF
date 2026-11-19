@@ -75,15 +75,9 @@ class TestDshReuse(unittest.TestCase):
         st = status()
         self.assertTrue(st["ok"])
         self.assertIn("skills", st["implemented"])
-        self.assertIn("compaction", st["partial"])
-        self.assertIn("agent_presets", st["partial"])
-        self.assertIn("goal_rounds", st["partial"])
-        self.assertIn("permission", st["partial"])
-        self.assertIn("token_meter", st["partial"])
-        self.assertIn("workflow", st["partial"])
-        self.assertIn("session", st["partial"])
-        self.assertIn("plan_mode", st["partial"])
-        self.assertIn("jobs", st["planned"])
+        self.assertIn("goal_rounds", st["implemented"])
+        self.assertIn("workflow", st["implemented"])
+        self.assertEqual(set(st["partial"]), set())
         self.assertTrue(st["next_actions"])
 
 

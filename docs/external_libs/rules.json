@@ -14,17 +14,17 @@
       "ai": {
         "dsh": {
           "label": "unsolved",
-          "reason": "答案未获取任何实时数据，未完成守护、待办与错误检查，仅建议重新执行，未解决自检请求。"
+          "reason": "答案明确表示未获取到守护状态、待办任务和错误日志，自检未完成有效检查，未解决用户要求的检查与处理结果。"
         },
         "qwen": {
           "label": "unsolved",
-          "reason": "答案明确表示未获取任何实时数据、未完成有效检查，未实际检查守护状态、待办任务和最近错误，因此未解决启动自检问题。",
+          "reason": "答案未获取任何实时数据，未完成守护、待办与错误检查，仅建议重新执行，未解决自检请求。",
           "fallback": "dsh-deepseek",
           "fallback_reason": "review_failed"
         }
       },
       "human_required": true,
-      "ingested_at": "2026-11-19T18:12:07"
+      "ingested_at": "2026-11-19T18:40:03"
     },
     {
       "schema": "dgtf.external_lib.rules.v1",
@@ -3554,5 +3554,5 @@
     "n": 151,
     "source": "rules at generation"
   },
-  "updated_at": "2026-11-19T18:12:07"
+  "updated_at": "2026-11-19T18:40:03"
 }

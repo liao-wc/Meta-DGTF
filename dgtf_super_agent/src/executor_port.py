@@ -455,13 +455,16 @@ def validate_action(action: dict, allow_roots=ALLOW_ROOTS) -> tuple:
     return True, ""
 
 
-def apply_action(root, action: dict, detail: dict = None) -> tuple:
+def apply_action(root, action: dict, detail: dict = None,
+                 permission: str = "workspace-write") -> tuple:
     """执行一条已校验的动作。返回 (ok, note)。
 
     `detail` 是**纯增量**出口：run_cmd 把 rc/stdout/stderr 等读数填进去，
     其它动作不碰它 —— 老调用点一个都不用改。
     """
     from pathlib import Path as _P
+    if str(permission or "") == "read-only" and             str((action or {}).get("op") or "") in ACTION_OPS:
+        return False, "read_only_permission"
     ok, why = validate_action(action)
     if not ok:
         return False, why

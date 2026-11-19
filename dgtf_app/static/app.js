@@ -18887,6 +18887,50 @@ async function saveHumanConfirmations() {
     });
   }
 
+  async function loadPendingPlans() {
+    const box = document.querySelector('#sa-plan-recovery');
+    if (!box) return;
+    try {
+      const r = await api('/api/super_agent/plans?limit=10');
+      const rows = ((r && r.plans) || []).filter(function (x) {
+        return String(x.plan_status || '') === 'pending' && x.plan_output;
+      });
+      box.textContent = rows.length ? '待批计划：' : '待批计划：无';
+      rows.slice(0, 3).forEach(function (x) {
+        const item = document.createElement('span');
+        item.style.cssText = 'display:inline-flex;gap:4px;align-items:center;margin-left:6px';
+        const label = document.createElement('span');
+        label.textContent = (x.goal || x.mission_id || '').slice(0, 28);
+        item.appendChild(label);
+        const ap = document.createElement('button');
+        ap.className = 'ghost';
+        ap.textContent = '批准';
+        ap.onclick = function () {
+          if (!confirm('用该计划启动执行？将以读写工作区权限运行。')) return;
+          missionAction('approve_plan', {mission_id: x.mission_id,
+            allow_write: true, max_steps: 3}).then(function () {
+            missionFetch(); loadPendingPlans();
+          });
+        };
+        const rj = document.createElement('button');
+        rj.className = 'ghost';
+        rj.textContent = '拒绝';
+        rj.onclick = function () {
+          if (!confirm('拒绝该计划？')) return;
+          missionAction('reject_plan', {mission_id: x.mission_id,
+            reason: 'user_rejected'}).then(function () {
+            missionFetch(); loadPendingPlans();
+          });
+        };
+        item.appendChild(ap);
+        item.appendChild(rj);
+        box.appendChild(item);
+      });
+    } catch (_) {
+      box.textContent = '待批计划：读取失败';
+    }
+  }
+
   async function missionFetch() {
     try {
       const r = await api('/api/agent/mission');
@@ -19077,7 +19121,13 @@ async function saveHumanConfirmations() {
         && document.visibilityState !== 'hidden';
     };
     if (_missionVisible()) missionFetch();
-    setInterval(function () { if (_missionVisible()) missionFetch(); }, 3000);
+    if (_missionVisible()) loadPendingPlans();
+    setInterval(function () {
+      if (_missionVisible()) {
+        missionFetch();
+        loadPendingPlans();
+      }
+    }, 5000);
   }
 
   /* ── 配置摘要 + 预设档位 ── */
