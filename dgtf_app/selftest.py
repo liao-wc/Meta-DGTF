@@ -2471,7 +2471,12 @@ def main() -> int:
           "")
     check("Super Agent 状态条：fixed 元素可见性 + 慢接口独立超时",
           "getClientRects().length" in js
-          and "closed_loop/state', {timeout_ms: 2500}" in js,
+          and "closed_loop/state?lite=1" in js
+          and "timeout_ms: 2500" in js,
+          "")
+    check("Super Agent 历史会话点击直接回主对话",
+          "直接回到主对话页载入该会话" in js
+          and "loadSaHistory(_sid)" in js,
           "")
     check("对话自动追踪最新消息：沿用跟随中/已暂停按钮 + 空闲跟随 + 用户滚动暂停",
           'id="dsh-follow-btn"' in html

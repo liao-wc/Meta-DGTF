@@ -15096,14 +15096,13 @@ initDgtfAgentConfig();
     if (_sachat) {
       e.preventDefault();
       const _sid = _sachat.dataset.saSession;
-      try {
-        /* 会话运行过程仍在主对话页展开；配置页只负责配置。 */
-        openSheet('view-agent-config');
-        loadDgtfAgentConfig(true).then(function (c) {
-          fillDgtfAgentConfig(c);
-          setTimeout(function () { loadDgtfAgentTrace(_sid); }, 350);
-        }).catch(function () {});
-      } catch (err) {}
+      /* 历史会话列表点击 = 直接回到主对话页载入该会话；
+         不再跳去「Super Agent 配置」页。 */
+      try { closeSheet(); } catch (_) {}
+      try { closeDrawer(); } catch (_) {}
+      setTimeout(function () {
+        try { loadSaHistory(_sid); } catch (_) {}
+      }, 80);
       return;
     }
     const open = e.target.closest('[data-open]');

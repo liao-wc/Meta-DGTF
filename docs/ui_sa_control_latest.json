@@ -1,0 +1,10 @@
+{
+ "schema": "dgtf.sa.chat_control.v1",
+ "ok": true,
+ "steps": [
+  {
+   "step": "sa_panel_opened",
+   "ok": true
+  }
+ ]
+}
