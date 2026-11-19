@@ -45,6 +45,9 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
   （即使短暂 downtime 没被健康检查抓到，外部重启也会被记账）；
 - `app_outages` / `last_outage_s` / `app_down_since`：可观测 downtime 的次数与时长；
 - `degraded`：连续重启失败进入降级，30 分钟才再试；
+- **DSH GUI 不重启**：仅当 DSH 端口不通且 GUI 未运行时才尝试重启；GUI 在用
+  （sensors.dsh 不一定带 port_ok）时只记 `dsh_gui_running`，不再每 5 分钟产生
+  一次 `gui_running` 失败事件。
 - **端口感知**：健康探针超时 8s；若 8765 端口仍开着（`app_port_open=true`），
   只记 `app_busy_ticks` 并等待 supervisor 的 18-tick 卡死判定，**不**拉起第二个
   App；只有端口真正关闭才重启，避免“忙 → 误判死 → 重复启动”的重启风暴。

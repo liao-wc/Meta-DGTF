@@ -333,7 +333,11 @@ def supervise(root=".", sensors: dict = None, launcher=None,
     dsh = dict(s.get("dsh") or {})
     # 只重启“真的下线”的 DSH：端口还在、只是 RPC 超时（GUI 正在用的 DSH）
     # 不自动重启，否则会把用户/巡检会话打断，且 launcher 也会拒绝 gui_running。
-    dsh_down = (dsh.get("ok") is False and dsh.get("port_ok") is not True)
+    # sensors.dsh 不一定带 port_ok；GUI 正在用时无论如何都不自动重启 DSH。
+    dsh_gui = bool(dsh.get("ok") is False and _dsh_process_running())
+    st["dsh_gui_running"] = dsh_gui
+    dsh_down = (dsh.get("ok") is False and dsh.get("port_ok") is not True
+                and not dsh_gui)
     if (repair_enabled and app_ok and dsh_down
             and (now - float(st.get("last_dsh_restart") or 0)) >= float(cooldown_s)):
         launch_dsh = dsh_launcher or _default_dsh_launcher
@@ -388,7 +392,8 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 "app_port_open": bool(st.get("app_port_open")),
                 "app_busy_ticks": int(st.get("app_busy_ticks") or 0),
                 "project_ok": st.get("project_ok"),
-                "project_anomalies": st.get("project_anomalies") or []}}
+                "project_anomalies": st.get("project_anomalies") or [],
+                "dsh_gui_running": bool(st.get("dsh_gui_running"))}}
 
 
 def status(root=".") -> dict:
@@ -416,5 +421,6 @@ def status(root=".") -> dict:
             "app_busy_ticks": int(st.get("app_busy_ticks") or 0),
             "project_ok": st.get("project_ok"),
             "project_anomalies": st.get("project_anomalies") or [],
+            "dsh_gui_running": bool(st.get("dsh_gui_running")),
             "last_actions": st.get("last_actions") or [],
             "last_error": st.get("last_app_error") or ""}

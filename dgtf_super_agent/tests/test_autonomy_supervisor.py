@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 from dgtf_super_agent.src.autonomy.goal_store import GoalStore
+from dgtf_super_agent.src.autonomy import guard as guard_mod
 from dgtf_super_agent.src.autonomy.guard import ROLE, status, supervise
 from dgtf_super_agent.src.autonomy.policy import Policy
 from dgtf_super_agent.src.autonomy.sensors import collect
@@ -173,6 +174,22 @@ class TestArchitecturePolicy(unittest.TestCase):
                       dsh_launcher=lambda r: calls.append(1) or {"ok": True})
             self.assertEqual(calls, [])
 
+    def test_dsh_gui_running_is_never_restarted(self):
+        with tempfile.TemporaryDirectory() as td:
+            sensors = {"app": {"ok": True},
+                       "dsh": {"ok": False, "state": "not_dsh"},
+                       "architecture": {"ok": True, "anomalies": []}}
+            calls = []
+            old = guard_mod._dsh_process_running
+            guard_mod._dsh_process_running = lambda: True
+            try:
+                g = supervise(td, sensors, cooldown_s=0, repair_enabled=True,
+                              dsh_launcher=lambda r: calls.append(1) or {"ok": True})
+            finally:
+                guard_mod._dsh_process_running = old
+            self.assertEqual(calls, [])
+            self.assertTrue(g["state"]["dsh_gui_running"])
+
     def test_dsh_restart_is_cooldowned(self):
         with tempfile.TemporaryDirectory() as td:
             sensors = {
@@ -186,10 +203,15 @@ class TestArchitecturePolicy(unittest.TestCase):
                 calls.append(str(root))
                 return {"ok": True, "pid": 2345}
 
-            g1 = supervise(td, sensors, dsh_launcher=launch_dsh,
-                           cooldown_s=300, repair_enabled=True)
-            g2 = supervise(td, sensors, dsh_launcher=launch_dsh,
-                           cooldown_s=300, repair_enabled=True)
+            old = guard_mod._dsh_process_running
+            guard_mod._dsh_process_running = lambda: False
+            try:
+                g1 = supervise(td, sensors, dsh_launcher=launch_dsh,
+                               cooldown_s=300, repair_enabled=True)
+                g2 = supervise(td, sensors, dsh_launcher=launch_dsh,
+                               cooldown_s=300, repair_enabled=True)
+            finally:
+                guard_mod._dsh_process_running = old
         self.assertEqual(len(calls), 1)
         self.assertIn("restart_dsh",
                       [a.get("action") for a in g1.get("actions") or []])
