@@ -2509,6 +2509,9 @@ def main() -> int:
           and "padding-right:176px" in css
           and "flex-wrap:nowrap !important" in css,
           "")
+    check("SA 工具结果剪枝在运行视图可见",
+          "context_pruned" in js and "上下文裁剪" in js,
+          "")
     check("对话自动追踪最新消息：沿用跟随中/已暂停按钮 + 空闲跟随 + 用户滚动暂停",
           'id="dsh-follow-btn"' in html
           and html.count('id="dsh-follow-btn"') == 1

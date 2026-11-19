@@ -4651,6 +4651,13 @@ function autoEvent(ev, box, st) {
     } else if (ev.status === 'done') {
       autoAdd(box, 'rl-line', '阶段 ' + ev.phase + ' 完成 · ' + (ev.summary || '').slice(0, 500), 'stage');
     }
+  } else if (ev.type === 'context_pruned') {
+    /* SA 的 DSH 式工具结果剪枝：把“省了多少上下文”显示出来，便于判断长任务是否健康。 */
+    const _before = Number(ev.before_chars || 0), _after = Number(ev.after_chars || 0);
+    autoAdd(box, 'rl-line',
+      '🧹 上下文裁剪 · 工具结果 ' + _before + '→' + _after + ' 字符'
+      + (ev.pruned ? (' · 剪枝 ' + ev.pruned) : '')
+      + (ev.deduped ? (' · 去重 ' + ev.deduped) : ''), 'system');
   } else if (ev.type === 'text') {
     autoAdd(box, 'rl-line', ev.text || '', 'system');
   } else if (ev.type === 'tool_call') {

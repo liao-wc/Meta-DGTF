@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.34"
+APP_VERSION = "2.15.35"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -19217,6 +19217,13 @@ class Handler(BaseHTTPRequestHandler):
                     Path(__file__).resolve().parent.parent))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/dsh/reuse":
+            try:
+                from dgtf_super_agent.src.dsh_reuse import inventory as _dsh_inv
+                return self._json(_dsh_inv(
+                    Path(__file__).resolve().parent.parent))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/sa_eml":
             try:
                 from dgtf_super_agent.src.sa_eml import summary as _sa_sum
@@ -22823,9 +22830,13 @@ class Handler(BaseHTTPRequestHandler):
                         if not bool(_payload_ur.get("dry_run")) and not bool(
                                 _payload_ur.get("perf_probe")):
                             from dgtf_super_agent.src.dgtf_arch.action_runtime import (
-                                failing_backends as _bad_be)
+                                failing_backends as _bad_be,
+                                task_class as _task_cls)
+                            _d_cls = _task_cls(_d_task)
+                            _d_ctx["task_class"] = _d_cls
                             _bad = _bad_be(
-                                Path(__file__).resolve().parent.parent)
+                                Path(__file__).resolve().parent.parent,
+                                task_cls=_d_cls)
                             if _bad:
                                 _ex0 = list(_d_ctx.get("exclude_backends") or [])
                                 _d_ctx["exclude_backends"] = sorted(

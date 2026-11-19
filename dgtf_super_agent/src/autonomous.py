@@ -22,6 +22,8 @@ import time
 import urllib.request
 from pathlib import Path
 
+from .context_budget import compacted_tool_stats, prune_messages
+
 PHASES = ("0", "1", "both", "all")
 PHASE_TITLES = {
     "0": "观察与展开",
@@ -2989,6 +2991,7 @@ class AutonomousPhaseExecutor:
         last = ""
         try:
             for _ in range(max_steps):
+                messages, _ = prune_messages(messages)
                 msg = None
                 for _attempt in range(2):
                     try:
@@ -3120,6 +3123,15 @@ class AutonomousPhaseExecutor:
         ok = True
         err = ""
         for i in range(self.max_tool_steps):
+            # DSH 式 tool-result pruner：只压发给模型的历史副本，证据原文不动。
+            _pruned, _pstats = prune_messages(messages)
+            if (_pstats.get("pruned") or _pstats.get("deduped")):
+                messages = _pruned
+                self.emit({"type": "context_pruned", "phase": phase,
+                           "pruned": int(_pstats.get("pruned") or 0),
+                           "deduped": int(_pstats.get("deduped") or 0),
+                           "before_chars": int(_pstats.get("before_chars") or 0),
+                           "after_chars": int(_pstats.get("after_chars") or 0)})
             msg = None
             for _attempt in range(2):
                 try:
@@ -3212,6 +3224,7 @@ class AutonomousPhaseExecutor:
                    "summary": summary[:1200], "tokens": tokens,
                    "cache_hit_tokens": cache_hit,
                    "cache_miss_tokens": cache_miss,
+                   "tool_context": compacted_tool_stats(messages),
                    "wall_s": round(time.time() - t0, 2)})
         _carry = [summary[:500]] if summary else []
         if self.evidence:

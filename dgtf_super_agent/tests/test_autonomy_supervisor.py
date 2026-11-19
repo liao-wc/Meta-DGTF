@@ -231,6 +231,8 @@ class TestArchitecturePolicy(unittest.TestCase):
         self.assertEqual(guard_mod.next_interval(15, {}), 15)
         self.assertEqual(guard_mod.next_interval(15, {"degraded": True}), 5)
         self.assertEqual(guard_mod.next_interval(
+            15, {"state": {"app_flapping": True}}), 5)
+        self.assertEqual(guard_mod.next_interval(
             15, {"state": {"app_down": True}}), 5)
         self.assertEqual(guard_mod.next_interval(
             15, {"project_ok": False}), 10)

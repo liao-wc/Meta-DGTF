@@ -425,6 +425,7 @@ def trace_arch(root, arch: dict) -> str:
         ms = 0.0
     status = str(arch.get("status") or "")
     ok = status in ("pass", "warn", "degraded")
+    _cls = task_class(str(arch.get("task") or ""))
     candidates = [{"source": "arch", "kind": b, "score": None,
                    "reason": "backend_candidate"} for b in backends]
     if not candidates:
@@ -444,6 +445,7 @@ def trace_arch(root, arch: dict) -> str:
         "started": arch.get("created_at") or 0,
         "finished": arch.get("finished_at") or 0,
         "compound": False, "reason": "backend_orchestration",
+        "task_class": _cls,
         "reward": (arch.get("feedback_memory") or {}).get("reward"),
     }
     _atomic_write(root / TRACE_DIR / (tid + ".json"), trace)
@@ -454,6 +456,9 @@ def trace_arch(root, arch: dict) -> str:
         for _b in _brows:
             if _b:
                 _st.record("backend", str(_b), ok,
+                           ms / max(1, len(_brows)))
+                _st.record("backend_class",
+                           "%s|%s" % (str(_b), _cls), ok,
                            ms / max(1, len(_brows)))
     except Exception:
         pass
@@ -563,13 +568,28 @@ def route_preference(root, task: str, ctx: dict, registry,
     return best[1] if best else ""
 
 
+def task_class(task: str) -> str:
+    """粗粒度任务类别，用于分层熔断：chat / tool / write。"""
+    try:
+        from ..backend_dispatch import needs_tools as _nt, write_intent as _wi
+        if _wi(task):
+            return "write"
+        if _nt(task):
+            return "tool"
+    except Exception:
+        pass
+    return "chat"
+
+
 def failing_backends(root=".", min_n: int = 4, max_success: float = 0.35,
-                     cooldown_s: float = 600.0) -> list:
+                     cooldown_s: float = 600.0,
+                     task_cls: str = "") -> list:
     """熔断器：样本足够且成功率过低的后端本轮 exclude。
 
     - 首次失败：打开熔断，立即排除；
     - 冷却到期：允许一次探测（不下发 exclude），让后端有机会恢复；
-    - 探测再失败会重新计数并再次熔断。
+    - 探测再失败会重新计数并再次熔断；
+    - task_cls 非空时优先用 backend_class|name|class 统计，样本不足回退聚合。
     """
     try:
         rows = (ActionStats(root).load().get("rows") or {})
@@ -582,28 +602,41 @@ def failing_backends(root=".", min_n: int = 4, max_success: float = 0.35,
         circ = {"schema": "dgtf.sa.backend_circuit.v1", "backends": {}}
     books = dict(circ.get("backends") or {})
     now = time.time()
+    cls = str(task_cls or "")
     fail = {}
     for key, row in rows.items():
-        if not str(key).startswith("backend|"):
+        name = ""
+        if str(key).startswith("backend_class|"):
+            _, name, c = str(key).split("|", 2)
+            if cls and c != cls:
+                continue
+        elif str(key).startswith("backend|"):
+            name = str(key).split("|", 1)[1]
+            if cls:
+                # 已有 class 统计时不要用聚合覆盖
+                ck = "backend_class|%s|%s" % (name, cls)
+                if int((rows.get(ck) or {}).get("n") or 0) >= int(min_n):
+                    continue
+        else:
             continue
         n = int((row or {}).get("n") or 0)
         if n < int(min_n):
             continue
-        name = str(key).split("|", 1)[1]
         ok = int((row or {}).get("ok") or 0) / max(1, n)
         if ok < float(max_success):
-            fail[name] = {"n": n, "success": round(ok, 4)}
+            fail[name] = {"n": n, "success": round(ok, 4), "class": cls}
     exclude = []
     books_new = {}
     base_cd = max(1.0, float(cooldown_s or 600.0))
     for name, info in fail.items():
-        rec = dict(books.get(name) or {})
+        ckey = "%s|%s" % (cls, name) if cls else name
+        rec = dict(books.get(ckey) or {})
         opened = float(rec.get("opened_at") or 0)
         next_at = float(rec.get("next_probe_at") or 0)
         if opened and now < (next_at or (opened + base_cd)):
             rec["n"] = info["n"]; rec["success"] = info["success"]
-            rec["state"] = "open"
-            books_new[name] = rec
+            rec["state"] = "open"; rec["class"] = cls
+            books_new[ckey] = rec
             exclude.append(name)
         elif opened:
             rec["state"] = "probing"
@@ -612,8 +645,8 @@ def failing_backends(root=".", min_n: int = 4, max_success: float = 0.35,
             rec["opened_at"] = 0
             rec["next_probe_at"] = 0
             rec["n"] = info["n"]; rec["success"] = info["success"]
-            books_new[name] = rec
-            # 冷却到期：本轮放行一次探测，不排除。
+            rec["class"] = cls
+            books_new[ckey] = rec
         else:
             strikes = int(rec.get("strikes") or 0) + 1
             use_cd = min(base_cd * (2 ** min(3, strikes - 1)), base_cd * 8)
@@ -621,8 +654,8 @@ def failing_backends(root=".", min_n: int = 4, max_success: float = 0.35,
                         "next_probe_at": now + use_cd,
                         "cooldown_s": round(use_cd, 2),
                         "n": info["n"], "success": info["success"],
-                        "strikes": strikes})
-            books_new[name] = rec
+                        "class": cls, "strikes": strikes})
+            books_new[ckey] = rec
             exclude.append(name)
     circ["backends"] = books_new
     circ["updated_at"] = now

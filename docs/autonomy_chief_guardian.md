@@ -36,7 +36,8 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **按需拉起**：项目健康出现 `mission_worker_needed`（queued>0 且 worker 不在）时，
   总守护安全拉起一个 mission_worker（120s 冷却，OS 锁防重复）。
 - **动态节拍**：正常 15s；项目 high 异常（project_ok=False）10s；degraded/App down 5s；
-  心跳记录 next_interval；low 异常（熔断/证据过期）不改变节拍。
+  flapping 期间 5s（更快抓到外部重启父进程）；心跳记录 next_interval；
+  low 异常（熔断/证据过期）不改变节拍。
 - **App health busy**：App health 的 `dsh_web/dsh_headless` 检查失败且 GUI 在运行
   时，归为 `health_busy=true/busy_checks`，不再报 `app_health_degraded`；
   失败项里含非 DSH 检查时仍按真失败处理。

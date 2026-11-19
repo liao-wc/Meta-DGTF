@@ -593,6 +593,9 @@ def next_interval(base: float = 15.0, result: dict = None) -> float:
     st = dict(r.get("state") or {})
     if r.get("degraded") or st.get("app_down"):
         return max(3.0, min(base, 5.0))
+    # flapping 期间提速：更快抓到外部重启的父进程命令行，也更快恢复。
+    if st.get("app_flapping") or r.get("app_flapping"):
+        return max(3.0, min(base, 5.0))
     # 只有 project_ok=False（high 异常）才提速；low（如 mission_circuit_open/
     # evidence_stale）不应该让节拍长期翻倍。
     if r.get("project_ok") is False or st.get("project_ok") is False:

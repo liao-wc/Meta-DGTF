@@ -287,6 +287,21 @@ class TestMoreRuntime(unittest.TestCase):
         self.assertEqual(out["actions"][0]["name"], "app_read")
         self.assertEqual(out["actions"][0]["path"], "/api/agent/status")
 
+    def test_class_circuit(self):
+        from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+            ActionStats, failing_backends, task_class)
+        with tempfile.TemporaryDirectory() as td:
+            st = ActionStats(td)
+            for _ in range(5):
+                st.record("backend_class", "bad|chat", False, 1000)
+            chat_bad = failing_backends(td, min_n=4, max_success=0.4,
+                                        task_cls="chat")
+            tool_bad = failing_backends(td, min_n=4, max_success=0.4,
+                                        task_cls="tool")
+        self.assertEqual(task_class("你好"), "chat")
+        self.assertIn("bad", chat_bad)
+        self.assertNotIn("bad", tool_bad)
+
 
 if __name__ == "__main__":
     unittest.main()

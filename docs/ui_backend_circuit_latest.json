@@ -1,4 +1,4 @@
 {
  "ok": true,
- "text": "remote · open · n=24 · success=0 · strikes=2\n\nbackend|sa_core\nbackend|remote\nbackend|dry\nbackend|local"
+ "text": "chat|remote · open · n=26 · success=0 · strikes=1\n\nbackend|sa_core\nbackend|remote\nbackend|dry\nbackend|local"
 }

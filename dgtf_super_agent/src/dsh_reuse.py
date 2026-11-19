@@ -1,0 +1,425 @@
+# -*- coding: utf-8 -*-
+"""DSH → Super Agent 复用盘点。
+
+只读 DSH 的能力清单与已导入资产的元数据，不执行 DSH，也不修改 DSH 安装。
+第一轮落地：把 DSH 的 office 技能导入 SA 的 dgtf_memory/agent_skills，
+其余能力按 REUSE_MATRIX 分阶段改造。
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SNAPSHOT = ROOT / "dgtf_super_agent" / "docs" / "dsh_capability_snapshot.json"
+SKILLS_DIR = ROOT / "dgtf_memory" / "agent_skills"
+
+# 复用优先级：P0 已落地 → P1 高价值 → P2 延伸。
+# 每条都指向 SA 中具体要改的模块，避免只列 DSH 功能名。
+REUSE_MATRIX = [
+    {
+        "id": "skills",
+        "phase": "P0",
+        "status": "implemented",
+        "title": "DSH Skill 目录/加载器 → SA agent_skills",
+        "dsh_packages": ["dsh-skill", "dsh-skill-filesystem", "dsh-tool-skill"],
+        "sa_target": ["dgtf_memory/agent_skills", "dgtf_super_agent/src/autonomous.py"],
+        "landed": ["office", "office-docx", "office-pptx", "office-xlsx"],
+        "reuse": "DSH 技能 front matter + SKILL.md；适配 DSH 专有 office_* 工具名后，"
+                 "由 SA 既有 list_skills/read_skill 直接发现，run_python 执行库代码。",
+        "risk": "技能文本依赖 DSH 工具名时必须清洗，否则模型会调用不存在的工具。",
+    },
+    {
+        "id": "agent_presets",
+        "phase": "P1",
+        "status": "planned",
+        "title": "Global 插件面 + Session Agent Preset → SA 动态档位",
+        "dsh_packages": ["dsh-agent-preset", "dsh-agent-preset-registry",
+                         "dsh-official-bundles"],
+        "sa_target": ["dgtf_super_agent/src/backend_dispatch.py",
+                      "dgtf_super_agent/src/autonomous.py",
+                      "dgtf_app/static/app.js"],
+        "reuse": "DSH 把进程级 host 插件（global plane）与会话级 agent preset 分开："
+                 "web-host 禁用 host 的 skill/tool 行，由 preset 为每个会话挂载；"
+                 "standard/ptc/minimal 等 preset 是完整可审计的插件组合。"
+                 "SA 可据此建立 fast/standard/deep 动态档位，而不是只靠单个 backend 字符串。",
+        "risk": "preset 是 Cordis YAML 组合，不能直接搬到 Python；先做能力矩阵与白名单映射。",
+    },
+    {
+        "id": "goal_rounds",
+        "phase": "P1",
+        "status": "planned",
+        "title": "Goal Round 驱动器 → SA 自主循环",
+        "dsh_packages": ["dsh-goal", "dsh-goal-round-driver", "dsh-tool-goal"],
+        "sa_target": ["dgtf_super_agent/src/autonomy_loop.py",
+                      "dgtf_super_agent/src/autonomy_driver.py"],
+        "reuse": "同会话持久 goal、round 上限、idle 才续行、blocker 码、resume 不自动复活、"
+                 "取消/编辑的 race-fenced 语义。",
+        "risk": "SA 现有循环已有 pause/wait/blocked；直接替换会破坏状态回放，先做适配层。",
+    },
+    {
+        "id": "compaction",
+        "phase": "P1",
+        "status": "partial",
+        "title": "Compaction + Tool Result Pruner → SA 长任务上下文",
+        "dsh_packages": ["dsh-compaction", "dsh-compaction-basic",
+                         "dsh-compaction-tool-result-pruner",
+                         "dsh-compaction-image-offload"],
+        "sa_target": ["dgtf_super_agent/src/autonomous.py",
+                      "dgtf_super_agent/src/llm.py"],
+        "landed": ["context_budget.py：无模型 tool-result pruner",
+                   "autonomous.py：每步 LLM 调用前剪枝 + context_pruned 事件",
+                   "app.js：运行视图显示上下文裁剪"],
+        "reuse": "按 token 压力把早期对话折叠为摘要；工具结果 head/middle/tail 剪枝；"
+                 "保留近期消息与回放确定性。",
+        "risk": "SA 的 11 层 pipeline/证据链要求可回放，压缩必须带稳定标记与原文保留。",
+    },
+    {
+        "id": "token_meter",
+        "phase": "P1",
+        "status": "planned",
+        "title": "Replay-aware Token Meter → SA 预算与占用显示",
+        "dsh_packages": ["dsh-token-meter", "dsh-session-projection"],
+        "sa_target": ["dgtf_super_agent/src/cost_dashboard.py",
+                      "dgtf_super_agent/src/llm.py"],
+        "reuse": "从持久会话回放估算 prompt/pressure，区分实际 usage 与估算；"
+                 "为 compaction 和成本看板提供同一套计量。",
+        "risk": "SA 后端有 DeepSeek/WorkBuddy/本地多种定价，需按 route 注入。",
+    },
+    {
+        "id": "permission",
+        "phase": "P1",
+        "status": "planned",
+        "title": "Permission Presets → SA 权限选择器",
+        "dsh_packages": ["dsh-permission-presets", "dsh-sandbox-policy",
+                         "dsh-user-approval"],
+        "sa_target": ["dgtf_super_agent/src/autonomous.py",
+                      "dgtf_app/static/index.html"],
+        "reuse": "一个产品级预设同时绑定 sandbox 模式与 approval 策略；"
+                 "read-only / workspace-write / danger-full-access 的语义统一。",
+        "risk": "SA 当前 permission 字符串与 DSH 预设不是一一对应，需保留旧值兼容。",
+    },
+    {
+        "id": "workflow",
+        "phase": "P1",
+        "status": "planned",
+        "title": "Workflow JS 编排 → SA 多 Agent 扇出",
+        "dsh_packages": ["dsh-workflow", "dsh-tool-workflow"],
+        "sa_target": ["dgtf_super_agent/src/autonomous.py",
+                      "dgtf_super_agent/src/dgtf_arch/team_engine.py"],
+        "reuse": "agent()/parallel()/pipeline()/phase()/log() 脚本化编排；"
+                 "前台等待/后台 job、失败不伪装部分成功、owner 隔离。",
+        "risk": "SA 已有 parallel_delegate；先做内部适配，不引入 JS 执行沙箱的额外攻击面。",
+    },
+    {
+        "id": "agent_team",
+        "phase": "P2",
+        "status": "planned",
+        "title": "Team Task DAG → SA 团队任务板",
+        "dsh_packages": ["dsh-agent-team", "dsh-tool-agent-team"],
+        "sa_target": ["dgtf_super_agent/src/dgtf_arch/team_engine.py",
+                      "dgtf_super_agent/src/task_queue.py"],
+        "reuse": "共享任务 DAG、CAS 认领、blocked_by 依赖、成员消息、owner 隔离。",
+        "risk": "SA 当前 team_engine 的 plan 结构不同，需双写/迁移。",
+    },
+    {
+        "id": "session",
+        "phase": "P2",
+        "status": "planned",
+        "title": "Session Format/Projection/Query → SA 会话存档",
+        "dsh_packages": ["dsh-session", "dsh-session-format",
+                         "dsh-session-persistence-jsonl", "dsh-session-query-sqlite",
+                         "dsh-session-projection"],
+        "sa_target": ["dgtf_super_agent/src/runstore.py",
+                      "dgtf_super_agent/src/history.py"],
+        "reuse": "事件日志 + 投影 + SQLite 查询；压缩/目标/用量投影均从事件 fold 出来。",
+        "risk": "历史 run.json 不能破坏；以只读适配器导入，不重写旧存档。",
+    },
+    {
+        "id": "plan_mode",
+        "phase": "P2",
+        "status": "planned",
+        "title": "Plan Mode → SA 计划审阅",
+        "dsh_packages": ["dsh-plan-mode", "dsh-tool-ask-user"],
+        "sa_target": ["dgtf_super_agent/src/autonomous.py",
+                      "dgtf_app/static/app.js"],
+        "reuse": "先探索/出计划，用户 Approve 才执行；Keep planning 反馈回路。",
+        "risk": "SA 已有 plan 字段但无强制闸门，需要 UI 审批后才能改执行语义。",
+    },
+    {
+        "id": "jobs",
+        "phase": "P2",
+        "status": "planned",
+        "title": "Jobs Registry → SA 后台任务",
+        "dsh_packages": ["dsh-jobs", "dsh-jobs-local", "dsh-tool-jobs"],
+        "sa_target": ["dgtf_super_agent/src/jobs.py",
+                      "dgtf_super_agent/src/autonomous.py"],
+        "reuse": "统一 job id/owner 隔离/轮询/取消/完成监听；后台 workflow 与长命令共用。",
+        "risk": "SA 已有 shell job 与 mission 两套 id，先加兼容映射。",
+    },
+    {
+        "id": "mcp",
+        "phase": "P2",
+        "status": "planned",
+        "title": "MCP Manager/Resources → SA 外部工具",
+        "dsh_packages": ["dsh-mcp-client", "dsh-mcp-manager", "dsh-mcp-resources"],
+        "sa_target": ["dgtf_super_agent/src/mcp_client.py"],
+        "reuse": "MCP server 生命周期、资源/提示清单、工具名冲突与超时。",
+        "risk": "SA 已有 MCP client，先补 resources 与 manager 生命周期，不改协议。",
+    },
+]
+
+
+def _load_snapshot() -> dict:
+    try:
+        return json.loads(SNAPSHOT.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _package_families(packages):
+    families = {}
+    for p in packages or []:
+        name = str(p.get("name") or "")
+        if not name:
+            continue
+        short = name.split("/")[-1]
+        if short.startswith("dsh-client-ui-"):
+            fam = "ui"
+        elif short.startswith(("dsh-tool-", "dsh-agent-tool-")):
+            fam = "tools"
+        elif short.startswith(("dsh-session", "dsh-compaction", "dsh-token-meter",
+                               "dsh-system-prompt", "dsh-spill", "dsh-output-retention")):
+            fam = "context"
+        elif short.startswith(("dsh-goal", "dsh-workflow", "dsh-jobs", "dsh-plan",
+                               "dsh-agent-loop", "dsh-agent-preset", "dsh-agent-team",
+                               "dsh-subagent", "dsh-ralph")):
+            fam = "orchestration"
+        elif short.startswith(("dsh-skill",)):
+            fam = "skills"
+        elif short.startswith(("dsh-permission", "dsh-sandbox", "dsh-user-approval",
+                               "dsh-user-questions", "dsh-authorization")):
+            fam = "permissions"
+        elif short.startswith(("dsh-mcp", "dsh-web", "dsh-office", "dsh-llm",
+                               "dsh-deepseek", "dsh-api")):
+            fam = "integrations"
+        elif short.startswith(("dsh-storage", "dsh-atomic", "dsh-fs", "dsh-http",
+                               "dsh-credentials", "dsh-home", "dsh-cmdline",
+                               "dsh-host-", "dsh-desktop", "dsh-acp", "dsh-headless")):
+            fam = "infra"
+        else:
+            fam = "other"
+        families[fam] = families.get(fam, 0) + 1
+    return families
+
+
+def _imported_skills() -> list:
+    rows = []
+    try:
+        for d in sorted(SKILLS_DIR.iterdir()):
+            meta = d / "_dsh_meta.json"
+            if not d.is_dir() or not meta.is_file():
+                continue
+            try:
+                m = json.loads(meta.read_text(encoding="utf-8"))
+            except Exception:
+                m = {}
+            rows.append({
+                "name": d.name,
+                "title": _skill_title(d / "SKILL.md"),
+                "dsh_package": m.get("source_package") or "",
+                "dsh_version": m.get("dsh_version") or "",
+                "sha256": m.get("sha256") or "",
+            })
+    except Exception:
+        pass
+    return rows
+
+
+def _skill_title(p: Path) -> str:
+    try:
+        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.strip().startswith("#"):
+                return line.strip("# ").strip()[:200]
+    except Exception:
+        pass
+    return ""
+
+
+def _plugin_graph(snapshot=None) -> dict:
+    snap = snapshot if snapshot is not None else _load_snapshot()
+    pg = snap.get("plugin_graph") or {}
+    global_sources = []
+    for src in pg.get("global_sources") or []:
+        rows = src.get("rows") or []
+        global_sources.append({
+            "kind": src.get("kind") or "",
+            "path": src.get("path") or "",
+            "rows": len(rows),
+            "enabled": sum(1 for r in rows if not r.get("disabled")),
+            "disabled": sum(1 for r in rows if r.get("disabled")),
+            "with_config": sum(1 for r in rows if r.get("has_config")),
+            "plugins": [{"id": r.get("id") or "", "name": r.get("name") or "",
+                         "disabled": bool(r.get("disabled")),
+                         "has_config": bool(r.get("has_config"))}
+                        for r in rows[:80]],
+        })
+    preset_sources = []
+    for src in pg.get("preset_sources") or []:
+        p = str(src.get("path") or "")
+        fname = p.split("/")[-1]
+        name = fname.replace(".patch.yml", "").replace(".patch.yaml", "")
+        rows = src.get("rows") or []
+        preset_sources.append({
+            "name": name,
+            "path": p,
+            "rows": len(rows),
+            "plugins": [{"id": r.get("id") or "", "name": r.get("name") or "",
+                         "disabled": bool(r.get("disabled"))}
+                        for r in rows[:80]],
+        })
+    return {
+        "bundles": pg.get("bundles") or [],
+        "global_sources": global_sources,
+        "global_plugin_rows": sum(x["rows"] for x in global_sources),
+        "session_presets": preset_sources,
+        "session_preset_names": [x["name"] for x in preset_sources],
+        "session_preset_rows": sum(x["rows"] for x in preset_sources),
+    }
+
+
+def _source_text(snap, kind, suffix=""):
+    for src in (snap.get("plugin_graph") or {}).get("global_sources") or []:
+        if kind and src.get("kind") != kind:
+            continue
+        p = str(src.get("path") or "")
+        if suffix and not p.endswith(suffix):
+            continue
+        return str(src.get("text") or "")
+    return ""
+
+
+def _grab_int(text, key, default=None):
+    m = re.search(r"(?m)^\s*" + re.escape(key) + r"\s*:\s*(\d+)\s*$", text or "")
+    return int(m.group(1)) if m else default
+
+
+def _runtime_policies(snap) -> dict:
+    """从 DSH 全局插件行提取 SA 可直接对齐的关键运行参数。"""
+    base = _source_text(snap, "base", "dsh-base/cordis.patch.yml")
+    profile = _source_text(snap, "profile")
+    pruner = {
+        "threshold_chars": _grab_int(base, "thresholdChars"),
+        "head_chars": _grab_int(base, "headChars"),
+        "tail_chars": _grab_int(base, "tailChars"),
+    }
+    presets = []
+    m = re.search(r"(?ms)^\s*- id:\s*permission\b.*?(?=^\s*- id:|\Z)", base)
+    if m:
+        block = m.group(0)
+        pm = re.search(r"(?ms)^\s+presets:\s*$\n(.*)", block)
+        if pm:
+            cur = None
+            for line in pm.group(1).splitlines():
+                nm = re.match(r"^\s{10}([A-Za-z0-9_-]+):\s*$", line)
+                if nm:
+                    cur = {"name": nm.group(1), "sandbox": "", "approval": ""}
+                    presets.append(cur)
+                    continue
+                sm = re.match(r"^\s+sandbox:\s*(\S+)", line)
+                am = re.match(r"^\s+approval:\s*(\S+)", line)
+                if cur is not None and sm:
+                    cur["sandbox"] = sm.group(1)
+                if cur is not None and am:
+                    cur["approval"] = am.group(1)
+    goal = {"max_goal_rounds": _grab_int(base, "defaultMaxGoalRounds", 256)}
+    reg = {}
+    for key in ("default", "selectedDefault"):
+        m2 = re.search(r"(?m)^\s*" + key + r":\s*([A-Za-z0-9_-]+)\s*$", profile or "")
+        if m2:
+            reg[key] = m2.group(1)
+    model = {}
+    m3 = re.search(r"(?ms)^\s*- id:\s*agent-default-model\b.*?(?=^\s*- id:|\Z)",
+                   base)
+    if m3:
+        for key in ("provider", "model", "reasoningEffort"):
+            mm = re.search(r"(?m)^\s*" + key + r":\s*([^\s#]+)", m3.group(0))
+            if mm:
+                model[key] = mm.group(1)
+    return {
+        "tool_result_pruner": pruner,
+        "permission_presets": presets,
+        "goal": goal,
+        "agent_preset_registry": reg,
+        "default_model": model,
+    }
+
+
+def inventory(root=None) -> dict:
+    snap = _load_snapshot()
+    packages = snap.get("packages") or []
+    dsh = snap.get("dsh") or {}
+    profile = snap.get("profile") or {}
+    try:
+        from dgtf_super_agent.src.skill_library import summary as _skill_sum
+        sa_skills = _skill_sum(root or ROOT)
+    except Exception:
+        sa_skills = {"n": 0, "skills": []}
+    imported = _imported_skills()
+    try:
+        from dgtf_super_agent.src.context_budget import load_policy as _load_ctx
+        sa_context_policy = _load_ctx()
+    except Exception:
+        sa_context_policy = {}
+    return {
+        "ok": True,
+        "snapshot": str(SNAPSHOT),
+        "dsh": {
+            "version": dsh.get("version") or "",
+            "install_root": dsh.get("install_root") or "",
+            "runtime": dsh.get("runtime_versions") or {},
+        },
+        "package_count": int(snap.get("package_count") or len(packages)),
+        "package_families": _package_families(packages),
+        "bundled_skills": snap.get("bundled_skills") or [],
+        "imported_skills": imported,
+        "imported_skill_count": len(imported),
+        "sa_experience_skills": {
+            "n": int((sa_skills or {}).get("n") or 0),
+            "capacity": (sa_skills or {}).get("capacity"),
+        },
+        "profile": {
+            "root": profile.get("root") or "",
+            "patch_path": profile.get("patch_path") or "",
+        },
+        "plugin_graph": _plugin_graph(snap),
+        "runtime_policies": _runtime_policies(snap),
+        "sa_context_policy": sa_context_policy,
+        "reuse_matrix": REUSE_MATRIX,
+        "next_actions": [
+            "P1-1：把 DSH goal-round 语义适配进 autonomy_loop（round 上限/blocker/取消 race fence）。",
+            "P1-2：无模型 tool-result pruner 已进 agent loop；下一步接 token-meter 与 LLM 摘要压缩。",
+            "P1-3：把 permission preset 作为配置枚举暴露到 SA 配置页，保留旧 permission 兼容。",
+            "P1-4：给 parallel_delegate 增加 workflow 的 pipeline/parallel 组合语义与 owner 隔离。",
+        ],
+    }
+
+
+def status() -> dict:
+    inv = inventory()
+    return {
+        "ok": bool(inv.get("ok")),
+        "dsh_version": (inv.get("dsh") or {}).get("version"),
+        "package_count": inv.get("package_count"),
+        "global_plugin_rows": (inv.get("plugin_graph") or {}).get("global_plugin_rows"),
+        "session_presets": (inv.get("plugin_graph") or {}).get("session_preset_names"),
+        "runtime_policies": inv.get("runtime_policies"),
+        "sa_context_policy": inv.get("sa_context_policy"),
+        "imported_skills": [x.get("name") for x in inv.get("imported_skills") or []],
+        "implemented": [x["id"] for x in REUSE_MATRIX if x.get("status") == "implemented"],
+        "partial": [x["id"] for x in REUSE_MATRIX if x.get("status") == "partial"],
+        "planned": [x["id"] for x in REUSE_MATRIX if x.get("status") == "planned"],
+        "next_actions": inv.get("next_actions"),
+    }
