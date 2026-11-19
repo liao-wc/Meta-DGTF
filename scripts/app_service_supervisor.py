@@ -122,6 +122,91 @@ def _port_open():
         return False
 
 
+# ── App 总守护（SA 自主层 guard-only daemon） ─────────────────────
+CHIEF_HB = ROOT / "dgtf_memory" / "autonomy" / "guardian_heartbeat.json"
+CHIEF_LEASE_S = 90.0
+
+
+def _chief_state():
+    try:
+        return json.loads(CHIEF_HB.read_text(encoding="utf-8")) or {}
+    except Exception:
+        return {}
+
+
+def _chief_alive():
+    rec = _chief_state()
+    if rec.get("stopped"):
+        return False
+    try:
+        ts = float(rec.get("ts") or 0)
+    except Exception:
+        return False
+    if not ts or (time.time() - ts) > CHIEF_LEASE_S:
+        return False
+    pid = int(rec.get("pid") or 0)
+    return pid > 0 and _pid_alive(pid)
+
+
+def _ensure_chief(st):
+    """总守护不在线时拉起它；App 重启由它优先负责。"""
+    if os.environ.get("DGTF_AUTONOMY_CHIEF", "1").strip().lower() in (
+            "0", "false", "off", "no"):
+        return False
+    if (ROOT / "dgtf_memory" / "autonomy" / "STOP").exists():
+        return False  # 用户显式停止自主层：不再拉起总守护
+    if _chief_alive():
+        return False
+    now = time.time()
+    if now - float(st.get("chief_spawn_at") or 0) < 60:
+        return False
+    daemon = ROOT / "scripts" / "autonomy_daemon.py"
+    if not daemon.is_file():
+        return False
+    exe = Path(sys.executable)
+    pyw = exe.with_name("pythonw.exe")
+    runner = str(pyw) if pyw.is_file() else str(exe)
+    logf = ROOT / "dgtf_memory" / "autonomy_guardian.log"
+    try:
+        logf.parent.mkdir(parents=True, exist_ok=True)
+        fh = logf.open("ab")
+    except Exception:
+        fh = subprocess.DEVNULL
+    flags = 0
+    if os.name == "nt":
+        flags = (getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                 | getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
+                 | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
+                 | 0x01000000)  # CREATE_BREAKAWAY_FROM_JOB
+    cmd = [runner, str(daemon), "--guard-only", "--interval", "15",
+           "--root", str(ROOT)]
+    try:
+        try:
+            proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=fh, stderr=fh,
+                                    stdin=subprocess.DEVNULL,
+                                    creationflags=flags)
+        except OSError:
+            proc = subprocess.Popen(
+                cmd, cwd=str(ROOT), stdout=fh, stderr=fh,
+                stdin=subprocess.DEVNULL,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        st["chief_spawn_at"] = now
+        st["chief_pid"] = int(getattr(proc, "pid", 0) or 0)
+        _state_save(st)
+        _log("autonomy chief guardian started pid=%s" % st["chief_pid"])
+        return True
+    except Exception as exc:  # noqa: BLE001
+        _log("autonomy chief spawn failed: %s: %s"
+             % (type(exc).__name__, str(exc)[:200]))
+        return False
+    finally:
+        try:
+            if fh is not subprocess.DEVNULL:
+                fh.close()
+        except Exception:  # noqa: BLE001
+            pass
+
+
 def _start_app():
     cmd = [sys.executable, "-u", str(ROOT / "dgtf_app" / "server.py"),
            "--port", "8765",
@@ -158,11 +243,33 @@ def _start_app():
     return proc.pid
 
 
-def _pid_alive(pid):
+def _pid_alive(pid) -> bool:
+    """跨权限级别检查进程是否存活（Windows 用 OpenProcess，避免 os.kill 的坑）。"""
     try:
-        os.kill(int(pid), 0)
+        pid = int(pid or 0)
+    except Exception:  # noqa: BLE001
+        return False
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        try:
+            import ctypes
+            from ctypes import wintypes
+            h = ctypes.windll.kernel32.OpenProcess(
+                0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+            if not h:
+                return False
+            code = wintypes.DWORD()
+            ok = ctypes.windll.kernel32.GetExitCodeProcess(
+                h, ctypes.byref(code))
+            ctypes.windll.kernel32.CloseHandle(h)
+            return bool(ok) and int(code.value) == 259  # STILL_ACTIVE
+        except Exception:  # noqa: BLE001
+            return False
+    try:
+        os.kill(pid, 0)
         return True
-    except Exception:
+    except Exception:  # noqa: BLE001
         return False
 
 
@@ -198,13 +305,32 @@ def tick():
     st = _state_load()
     now = time.time()
     next_try = float(st.get("next_try_at") or 0)
+    _ensure_chief(st)
     if _healthy():
-        if st.get("fails") or next_try or st.get("busy_ticks"):
+        if (st.get("fails") or next_try or st.get("busy_ticks")
+                or st.get("chief_defer_since")):
             st.update({"fails": 0, "next_try_at": 0, "healthy_at": now,
-                       "busy_ticks": 0})
+                       "busy_ticks": 0, "chief_defer_since": 0})
             _state_save(st)
         return {"ok": True, "action": "none", "reason": "healthy"}
-    if _port_open():
+    chief = _chief_alive()
+    port_open = _port_open()
+    if not port_open and chief:
+        defer_since = float(st.get("chief_defer_since") or 0)
+        if not defer_since:
+            st["chief_defer_since"] = now
+            _state_save(st)
+            _log("app down; autonomy chief online -> defer restart")
+            return {"ok": False, "action": "defer_chief",
+                    "reason": "chief_online"}
+        if (now - defer_since) < 90:
+            return {"ok": False, "action": "defer_chief",
+                    "reason": "chief_online",
+                    "defer_s": int(now - defer_since)}
+        _log("autonomy chief online but app still down after %ds; "
+             "supervisor fallback" % int(now - defer_since))
+    st["chief_defer_since"] = 0
+    if port_open:
         busy = int(st.get("busy_ticks") or 0) + 1
         if busy >= 18:
             _log("port open but ping failed for %d ticks; kill hung App" % busy)

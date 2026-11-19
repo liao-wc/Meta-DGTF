@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 from dgtf_super_agent.src.autonomy.goal_store import GoalStore
-from dgtf_super_agent.src.autonomy.guard import supervise
+from dgtf_super_agent.src.autonomy.guard import ROLE, status, supervise
 from dgtf_super_agent.src.autonomy.policy import Policy
 from dgtf_super_agent.src.autonomy.sensors import collect
 
@@ -57,6 +57,55 @@ class TestOuterGuard(unittest.TestCase):
         self.assertIn("restart_app", acts1)
         self.assertIn("arch_repair_required", acts1)
         self.assertNotIn("restart_app", acts2)
+
+
+class TestChiefGuardian(unittest.TestCase):
+    def test_role_and_lease_are_written(self):
+        with tempfile.TemporaryDirectory() as td:
+            supervise(td, {"app": {"ok": True}, "architecture": {"ok": True}},
+                      cooldown_s=300)
+            snap = status(td)
+            self.assertEqual(snap["role"], ROLE)
+            self.assertTrue(snap["online"])
+            self.assertGreater(snap["heartbeat_ts"], 0)
+            self.assertGreater(snap["lease_until"], snap["heartbeat_ts"])
+            self.assertFalse(snap["degraded"])
+
+    def test_restart_storm_degrades_and_stops_restarting(self):
+        with tempfile.TemporaryDirectory() as td:
+            sensors = {"app": {"ok": False, "error": "down"},
+                       "architecture": {"ok": True, "anomalies": []}}
+            calls = []
+
+            def launch(root):
+                calls.append(1)
+                return {"ok": True, "pid": 4321}
+
+            reports = []
+            for _ in range(7):
+                reports.append(supervise(td, sensors, launcher=launch,
+                                         cooldown_s=0, repair_enabled=True))
+            self.assertEqual(len(calls), 5)
+            self.assertTrue(reports[-1]["degraded"])
+            acts = [a.get("action") for a in reports[-1].get("actions") or []]
+            self.assertNotIn("restart_app", acts)
+            events = (Path(td) / "dgtf_memory" / "autonomy" /
+                      "guard_events.jsonl").read_text(encoding="utf-8")
+            self.assertIn("escalate", events)
+            self.assertIn("restart_app", events)
+
+    def test_recovery_resets_degraded(self):
+        with tempfile.TemporaryDirectory() as td:
+            down = {"app": {"ok": False, "error": "down"}}
+            up = {"app": {"ok": True}}
+            for _ in range(6):
+                supervise(td, down, launcher=lambda r: {"ok": True},
+                          cooldown_s=0, repair_enabled=True)
+            self.assertTrue(status(td)["degraded"])
+            supervise(td, up, cooldown_s=0)
+            snap = status(td)
+            self.assertFalse(snap["degraded"])
+            self.assertEqual(snap["app_attempts"], 0)
 
 
 class TestArchitecturePolicy(unittest.TestCase):

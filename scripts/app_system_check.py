@@ -54,6 +54,58 @@ def _size(path):
         return 0
 
 
+def _pid_alive(pid) -> bool:
+    try:
+        pid = int(pid or 0)
+    except Exception:  # noqa: BLE001
+        return False
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        try:
+            import ctypes
+            from ctypes import wintypes
+            h = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
+            if not h:
+                return False
+            code = wintypes.DWORD()
+            ok = ctypes.windll.kernel32.GetExitCodeProcess(h, ctypes.byref(code))
+            ctypes.windll.kernel32.CloseHandle(h)
+            return bool(ok) and int(code.value) == 259
+        except Exception:  # noqa: BLE001
+            return False
+    try:
+        os.kill(pid, 0)
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _chief_state() -> dict:
+    """App 总守护（SA 自主层 guard-only daemon）状态。"""
+    auto = ROOT / "dgtf_memory" / "autonomy"
+    hb = {}
+    guard = {}
+    try:
+        hb = json.loads((auto / "guardian_heartbeat.json").read_text(
+            encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        guard = json.loads((auto / "guard.json").read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        pass
+    ts = float(hb.get("ts") or 0)
+    age = (time.time() - ts) if ts else None
+    stopped = bool(hb.get("stopped")) or (auto / "STOP").exists()
+    online = bool(ts and age is not None and age <= 90 and not stopped
+                  and _pid_alive(hb.get("pid")))
+    return {"online": online, "stopped": stopped,
+            "role": str(hb.get("role") or guard.get("role") or ""),
+            "age_s": (round(age, 1) if age is not None else None),
+            "pid": hb.get("pid"), "guard": guard, "heartbeat": hb}
+
+
 def _repair_local():
     py = ROOT / "local_model" / "envs" / "dgtf_llm_env" / "Scripts" / "python.exe"
     svc = ROOT / "dgtf_local_llm" / "service.py"
@@ -103,6 +155,12 @@ def main() -> int:
         g = {}
     ck("DSH guard", code3 == 200 and bool(g.get("enabled")),
        "code=%s enabled=%s" % (code3, g.get("enabled")))
+    chief = _chief_state()
+    ck("App 总守护（SA 自主层）", chief.get("online") or chief.get("stopped"),
+       "online=%s role=%s age_s=%s stopped=%s pid=%s"
+       % (chief.get("online"), chief.get("role"), chief.get("age_s"),
+          chief.get("stopped"), chief.get("pid")),
+       hard=not chief.get("stopped"))
 
     # local LLM + watchdog
     codeL, bodyL, errL = _req(LOCAL + "/health", timeout=4)
@@ -188,6 +246,23 @@ def main() -> int:
     ck("静态缓存版本一致", len(versions) == 1, ",".join(sorted(versions)))
 
     # auto repair
+    if args.repair and not chief.get("online") and not chief.get("stopped"):
+        try:
+            _r = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "autonomy_guardian.py"),
+                 "--start"], cwd=str(ROOT), capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=60)
+            repairs.append({"action": "start_autonomy_chief",
+                            "ok": _r.returncode == 0,
+                            "detail": (_r.stdout or _r.stderr or "")[-300:]})
+        except Exception as _e:  # noqa: BLE001
+            repairs.append({"action": "start_autonomy_chief", "ok": False,
+                            "detail": "%s: %s" % (type(_e).__name__,
+                                                  str(_e)[:200])})
+        time.sleep(2)
+        chief = _chief_state()
+        ck("App 总守护自动修复", chief.get("online"),
+           "online=%s pid=%s" % (chief.get("online"), chief.get("pid")))
     if args.repair and not local_ready and not _port_open(8772):
         ok, info = _repair_local()
         repairs.append({"action": "start_local_llm", "ok": bool(ok), "detail": str(info)})

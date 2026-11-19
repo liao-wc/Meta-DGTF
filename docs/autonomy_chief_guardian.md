@@ -1,0 +1,83 @@
+# App 总守护（SA 自主层）
+
+> 生效日期：2026-11-19 · 角色：`app_chief_guardian` · 归属：Super Agent 自主层
+> 定位：**App/DSH 健康与可用性的第一责任人**；不是质量、证据、审批的最终裁判。
+
+## 1. 它是什么
+
+SA 自主层原本的 `guard` 只在 `AutonomyLoop.tick()` 里运行；目标队列没有 pending 时循环退出，
+守护随之停摆。总守护改造把它拆成**独立常驻的 guard-only daemon**：
+
+```text
+app_service_supervisor.py（外部看守，10s）
+  └─ 若总守护心跳过期 → 拉起 autonomy_daemon.py --guard-only
+       └─ autonomy.guard.supervise（每 15s）
+            ├─ App /api/health → 挂了按冷却重启（headless）
+            ├─ DSH 健康 → 挂了按冷却重启
+            ├─ 11 层架构异常 → 生成显式修复目标
+            └─ 写 guard.json / guardian_heartbeat.json / guard_events.jsonl
+App（server.py） ── 另起目标循环（app_repair=False，不能重启自己）
+```
+
+职责边界：
+
+- **负责**：App/DSH 存活、健康探测、受控重启、重启风暴退避、架构异常转目标、状态与事件可审计；
+- **不负责**：选目标、改策略、跑目标、评分/发布、人工签署、审批、密钥、静默改代码。
+
+## 2. 接管与让位规则
+
+- 总守护心跳（`guardian_heartbeat.json`）新鲜（≤90s）且进程存活 → `app_service_supervisor`
+  **让出 App 重启权**，只做 90 秒兜底和“总守护不在线时拉起总守护”的看门人；
+- 总守护不在线/心跳过期 → supervisor 恢复原有重启逻辑；
+- 用户写 `dgtf_memory/autonomy/STOP` → 总守护停止重启动作（仍写心跳标记 `stopped`），
+  supervisor 也不再拉起它；`--resume` 后恢复。
+
+## 3. 退避与升级
+
+- App 连续失败：冷却 300s→600s→1200s→2400s；
+- 尝试 5 次仍失败 → `degraded=true`，改为每 30 分钟重试一次，并写 `escalate` 事件；
+- App 恢复健康 → 清除 degraded/attempts，保留累计重启数；
+- 所有 restart/escalate/arch 事件写 `dgtf_memory/autonomy/guard_events.jsonl`；
+- DSH 重启仅在 App 健康时执行，同样受冷却约束。
+
+## 4. 文件与命令
+
+| 用途 | 位置 |
+|---|---|
+| 守护逻辑 | `dgtf_super_agent/src/autonomy/guard.py` |
+| 常驻进程 | `scripts/autonomy_daemon.py --guard-only` |
+| 控制面 | `scripts/autonomy_guardian.py` |
+| 外部看守 | `scripts/app_service_supervisor.py` |
+| 状态 | `dgtf_memory/autonomy/guard.json` |
+| 心跳/租约 | `dgtf_memory/autonomy/guardian_heartbeat.json` |
+| 事件 | `dgtf_memory/autonomy/guard_events.jsonl` |
+| 单例锁 | `dgtf_memory/autonomy/guardian.lock` |
+
+```bash
+python scripts/autonomy_guardian.py --status   # 在线/心跳/降级
+python scripts/autonomy_guardian.py --start    # 手动拉起（幂等）
+python scripts/autonomy_guardian.py --stop     # 写 STOP，暂停重启动作
+python scripts/autonomy_guardian.py --resume   # 移除 STOP
+python scripts/app_system_check.py --repair    # 巡检：缺失时自动拉起总守护
+```
+
+开关：`DGTF_AUTONOMY_CHIEF=0` 关闭 supervisor 的“拉起/让位”；`DGTF_AUTONOMY_APP_REPAIR=0` 关闭自动重启。
+
+## 5. 与其它守护的关系
+
+| 守护 | 管什么 | 与总守护的关系 |
+|---|---|---|
+| `app_service_supervisor` | App 进程级兜底 | 看门人：拉起总守护、心跳过期才自己重启 |
+| 自主层总守护 | App/DSH 健康 | **主责**：重启、退避、升级、事件 |
+| SA guard `src/guard.py` | App+DSH 健康观测 | 只观测/恢复目标，不重启；由 App 的 `_dsh_guard_loop` 调用 |
+| DSH guard（巡检会话） | 审计、证据、门禁、回执 | 外部制衡：审总守护是否在线、是否风暴、是否越权 |
+
+**“总守护”指健康/可用性，不是治理权**：质量门、发布门、人工签署、密钥与不可逆操作仍由人类保留。
+
+## 6. 验证
+
+- `dgtf_super_agent/tests/test_autonomy_supervisor.py`：角色/租约、重启风暴降级、恢复清零；
+- `dgtf_super_agent/tests/test_chief_guardian_supervisor.py`：supervisor 让位/兜底、心跳过期判定；
+- 手工：杀总守护进程 → `app_service_supervisor.py --once` 自动拉起（实测 pid 13428）；
+- `app_system_check.py`：新增“App 总守护（SA 自主层）”检查 + `--repair` 自动拉起；
+- 当前实测：`online=true / role=app_chief_guardian / app_ok=true / degraded=false`。

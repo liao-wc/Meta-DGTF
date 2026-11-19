@@ -128,15 +128,19 @@ class AutonomyLoop:
         sensors = collect_sensors(self.root)
         # 外围自主层不仅跑目标，也负责 11 层与 App 的存活/健康：
         # App 掉线时按冷却重启；11 层异常进入 policy 生成修复目标。
-        try:
-            from .guard import supervise as _supervise
-            _g = _supervise(self.root, sensors,
-                            repair_enabled=self.app_repair)
-            if _g.get("actions"):
-                sensors["guard"] = _g
-        except Exception as _ge:
-            sensors["guard"] = {"error": "%s: %s" % (
-                type(_ge).__name__, str(_ge)[:200])}
+        # ★ 2026-11-19：App 内线程（app_repair=False）不再调用 supervise。
+        #   总守护是独立的 guard-only daemon；两个写者同时写 guard.json
+        #   会互相覆盖 heartbeat/attempts/degraded，等于没有单一负责人。
+        #   架构异常仍由 policy 直接消费 sensors["architecture"]。
+        if self.app_repair:
+            try:
+                from .guard import supervise as _supervise
+                _g = _supervise(self.root, sensors, repair_enabled=True)
+                if _g.get("actions"):
+                    sensors["guard"] = _g
+            except Exception as _ge:
+                sensors["guard"] = {"error": "%s: %s" % (
+                    type(_ge).__name__, str(_ge)[:200])}
         goal = self.policy.next_goal(self.store, sensors, self.memory)
         if not goal:
             self._write_status({"state": "idle",

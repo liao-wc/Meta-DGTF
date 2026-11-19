@@ -16,6 +16,48 @@ sys.path.insert(0, str(ROOT))
 from dgtf_super_agent.src.autonomy.goal_store import GoalStore, seed_phases
 from dgtf_super_agent.src.autonomy.loop import AutonomyLoop
 
+_LOCK_FH = None
+
+
+def _acquire_singleton(base: Path) -> bool:
+    """总守护进程单例：同一时刻只允许一个 guard-only daemon。"""
+    global _LOCK_FH
+    lock = base / "dgtf_memory" / "autonomy" / "guardian.lock"
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        fh = lock.open("a+")
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        _LOCK_FH = fh
+        return True
+    except Exception:
+        return False
+
+
+def _write_json(path: Path, data: dict) -> None:
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(path.suffix + ".tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1),
+                       encoding="utf-8")
+        os.replace(str(tmp), str(path))
+    except Exception:
+        pass
+
+
+def _write_heartbeat(base: Path, **kw) -> None:
+    """总守护心跳：app_service_supervisor 以它判断是否让出 App 重启权。"""
+    rec = {"pid": os.getpid(), "role": "app_chief_guardian",
+           "ts": time.time(), "iso": time.strftime("%Y-%m-%dT%H:%M:%S"),
+           "mode": "guard_only"}
+    rec.update(kw)
+    _write_json(base / "dgtf_memory" / "autonomy" /
+                "guardian_heartbeat.json", rec)
+
 
 def main() -> int:
     ap = argparse.ArgumentParser()
@@ -24,6 +66,10 @@ def main() -> int:
     ap.add_argument("--goals", action="store_true")
     ap.add_argument("--seed", action="store_true")
     ap.add_argument("--run", action="store_true")
+    ap.add_argument("--guard-only", action="store_true",
+                    help="只做 App/DSH 健康总守护，不跑目标循环")
+    ap.add_argument("--once", action="store_true",
+                    help="guard-only 模式只跑一轮（测试/启动自检用）")
     ap.add_argument("--forever", action="store_true",
                     help="run the loop until STOP marker appears (process-level daemon)")
     ap.add_argument("--steps", type=int, default=1)
@@ -45,6 +91,40 @@ def main() -> int:
     base = Path(a.root).resolve()
     auto = base / "dgtf_memory" / "autonomy"
     auto.mkdir(parents=True, exist_ok=True)
+    # ★ 2026-11-19：App 总守护常驻模式（不依赖目标循环是否还有 pending）。
+    if a.guard_only:
+        if not _acquire_singleton(base):
+            print(json.dumps({"ok": True, "started": False,
+                              "reason": "already_running"},
+                             ensure_ascii=True))
+            return 0
+        from dgtf_super_agent.src.autonomy.guard import supervise as _sup
+        from dgtf_super_agent.src.autonomy.sensors import collect as _collect
+        n = 0
+        interval = max(3.0, float(a.interval or 15.0))
+        while True:
+            n += 1
+            if (auto / "STOP").exists():
+                _write_heartbeat(base, ticks=n, stopped=True,
+                                 interval=interval)
+            else:
+                try:
+                    s = _collect(str(base), check_app=True)
+                    g = _sup(str(base), s)
+                    _write_heartbeat(
+                        base, ticks=n, stopped=False, interval=interval,
+                        app_ok=(s.get("app") or {}).get("ok"),
+                        degraded=g.get("degraded"),
+                        actions=g.get("actions") or [],
+                        app_attempts=(g.get("state") or {}).get("app_attempts"),
+                        lease_until=g.get("lease_until"))
+                except Exception as exc:  # noqa: BLE001
+                    _write_heartbeat(base, ticks=n, interval=interval,
+                                     error="%s: %s" % (
+                                         type(exc).__name__, str(exc)[:200]))
+            if a.once:
+                return 0
+            time.sleep(interval)
     if a.stop:
         (auto / "STOP").write_text("stop", encoding="utf-8")
         print("STOP requested")
@@ -112,6 +192,12 @@ def main() -> int:
                         {"pid": os.getpid(), "ticks": n, "ts": time.time(),
                          "state": str(report.get("state") or "")},
                         ensure_ascii=False), encoding="utf-8")
+                except Exception:
+                    pass
+                try:
+                    _write_heartbeat(base, ticks=n, mode="loop",
+                                     stopped=False,
+                                     state=str(report.get("state") or ""))
                 except Exception:
                     pass
             time.sleep(max(1.0, a.interval or 10.0))

@@ -15,6 +15,7 @@ App 2.15.0 / SA V0.14.0 起：
 - 四层执行核：`src/dgtf_arch/four_layer.py`（旧 team/team_state 的四层子集）
 - 内核：`src/dgtf_v2_port/`（133 模块 + V2.4.1 引擎快照；`scripts/port_dgtf_v2_kernel.py` 可重放）
 - 旧输入执行链（v2_mainchain / route_kernel / team / closed_loop / 旧 kernel-service 等 36 模块）已在 M2 删除
+- **App 总守护**：`src/autonomy/guard.py` + `scripts/autonomy_daemon.py --guard-only`（健康/重启主责，详见 [docs/autonomy_chief_guardian.md](docs/autonomy_chief_guardian.md)）
 
 ## 入口
 

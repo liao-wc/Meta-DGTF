@@ -85,12 +85,13 @@ def main():
         js("toggleDshMode(false, true); return true")
         time.sleep(0.4)
         ck("DSH 模式可关闭", js("return !document.body.classList.contains('dsh-mode')") is True)
-        # DSH 配置面板仍可从顶栏打开
-        js("var b=document.querySelector('#dsh-config-btn'); if(b) b.click(); return true")
-        time.sleep(0.4)
-        ck("DSH 配置面板可打开",
-           js("var b=document.querySelector('#dsh-config-box'); return !!(b && !b.classList.contains('hidden'))") is True)
-        js("var b=document.querySelector('#dsh-config-btn'); if(b) b.click(); return true")
+        # 2.15.24 起 DSH 配置并入 SA 配置页（#sa-dsh-config-sec），顶栏按钮已移除；
+        # 旧断言点 #dsh-config-btn/#dsh-config-box 会把“已重构”判成“面板打不开”。
+        ck("DSH 配置区已并入 SA 配置页",
+           js("var s=document.querySelector('#sa-dsh-config-sec');"
+              " var t=document.querySelector('#dgtf-agent-dsh-takeover-toggle')"
+              " || document.querySelector('#dgtf-agent-dsh-take-super');"
+              " return !!(s && t)") is True)
         # 读数台：不得显示读取失败，且关键读数正常渲染
         js("document.querySelector('[data-sheet=\"dash-stats\"]').click(); return true")
         time.sleep(1.0)

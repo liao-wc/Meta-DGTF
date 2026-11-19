@@ -8,6 +8,14 @@ architecture it drives.  This guard:
 - restarts the App headless when it is down and the cooldown allows;
 - leaves 11-layer repair as explicit goals for the policy/runner, never does
   silent code edits from the guard.
+
+★ 2026-11-19：升级为 App 的“总守护”（chief guardian）。
+- 每次 supervise 刷新 heartbeat/lease，外部看守（app_service_supervisor）
+  以 lease 判断总守护是否在线，在线时把 App 重启权让给它；
+- App 连续失败指数退避，达到阈值进入 degraded，每 30 分钟才再试一次，
+  避免重启风暴；
+- 事件写 guard_events.jsonl，guard.json 保留可审计快照。
+- 边界：只管健康与安全重启；不做策略决策、不静默改代码、不碰审批/签署。
 """
 from __future__ import annotations
 
@@ -17,6 +25,11 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+
+ROLE = "app_chief_guardian"
+LEASE_S = 120.0
+MAX_APP_ATTEMPTS = 5
+ESCALATE_COOLDOWN_S = 1800.0
 
 
 def _state_path(root: Path) -> Path:
@@ -28,6 +41,50 @@ def _load_state(root: Path) -> dict:
         return json.loads(_state_path(root).read_text(encoding="utf-8"))
     except Exception:
         return {}
+
+
+def _events_path(root: Path) -> Path:
+    return root / "dgtf_memory" / "autonomy" / "guard_events.jsonl"
+
+
+def _event(root: Path, rec: dict) -> None:
+    try:
+        p = _events_path(root)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with p.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _pid_alive(pid) -> bool:
+    """跨权限级别检查进程是否存活（Windows 用 OpenProcess，避免 os.kill 的坑）。"""
+    try:
+        pid = int(pid or 0)
+    except Exception:  # noqa: BLE001
+        return False
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        try:
+            import ctypes
+            from ctypes import wintypes
+            h = ctypes.windll.kernel32.OpenProcess(
+                0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+            if not h:
+                return False
+            code = wintypes.DWORD()
+            ok = ctypes.windll.kernel32.GetExitCodeProcess(
+                h, ctypes.byref(code))
+            ctypes.windll.kernel32.CloseHandle(h)
+            return bool(ok) and int(code.value) == 259  # STILL_ACTIVE
+        except Exception:  # noqa: BLE001
+            return False
+    try:
+        os.kill(pid, 0)
+        return True
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def _save_state(root: Path, st: dict) -> None:
@@ -114,19 +171,43 @@ def _default_dsh_launcher(root: Path) -> dict:
 def supervise(root=".", sensors: dict = None, launcher=None,
               cooldown_s: float = 300.0, repair_enabled=None,
               dsh_launcher=None) -> dict:
-    """Observe 11 layers + App; repair only the safe, reversible part."""
+    """Observe 11 layers + App; repair only the safe, reversible part.
+
+    ★ 2026-11-19：App 总守护（chief guardian）契约。
+    - 每次调用刷新 heartbeat/lease；外部看守据此判断总守护是否在线；
+    - App 连续失败指数退避，超过阈值进入 degraded，每 30 分钟才再试；
+    - 重启/升级事件写 guard_events.jsonl，guard.json 保留可审计快照；
+    - 边界：只管健康与安全重启，不做策略决策、不静默改代码、不碰审批。
+    """
     r = Path(root).resolve()
     s = dict(sensors or {})
     now = time.time()
     st = _load_state(r)
     actions = []
     app = dict(s.get("app") or {})
+    app_ok = app.get("ok") is True
     app_down = (app.get("ok") is False)
     if repair_enabled is None:
         repair_enabled = os.getenv("DGTF_AUTONOMY_APP_REPAIR", "1") not in (
             "0", "false", "off", "no")
+    attempts = int(st.get("app_attempts") or 0)
+    if app_ok:
+        attempts = 0
+        st["degraded"] = False
+        st["last_app_error"] = ""
+    elif app_down:
+        st["last_app_error"] = str(app.get("error") or "")[:300]
+    st["role"] = ROLE
+    st["heartbeat_ts"] = now
+    st["lease_until"] = now + LEASE_S
+    st["app_attempts"] = attempts
+    st["degraded"] = bool(st.get("degraded"))
+    # 指数退避：300s → 600 → 1200 → 2400；degraded 后固定 30 分钟一次。
+    eff_cooldown = float(cooldown_s) * (2 ** min(attempts, 4))
+    if st["degraded"]:
+        eff_cooldown = max(float(cooldown_s), ESCALATE_COOLDOWN_S)
     last = float(st.get("last_app_restart") or 0)
-    if app_down and repair_enabled and (now - last) >= float(cooldown_s):
+    if app_down and repair_enabled and (now - last) >= eff_cooldown:
         launch = launcher or _default_launcher
         try:
             res = launch(r)
@@ -135,10 +216,24 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 type(exc).__name__, str(exc)[:200])}
         st["last_app_restart"] = now
         st["last_app_result"] = res
+        st["app_attempts"] = attempts + 1
+        st["app_restarts"] = int(st.get("app_restarts") or 0) + 1
+        if not res.get("ok"):
+            st["last_app_error"] = str(res.get("error") or "")[:300]
         actions.append({"action": "restart_app", "result": res,
-                        "ts": now})
+                        "attempt": st["app_attempts"], "ts": now})
+        _event(r, {"ts": now, "role": ROLE, "event": "restart_app",
+                   "attempt": st["app_attempts"], "result": res})
+        if st["app_attempts"] >= MAX_APP_ATTEMPTS and not st["degraded"]:
+            st["degraded"] = True
+            st["last_escalation_ts"] = now
+            actions.append({"action": "escalate", "reason": "app_restart_storm",
+                            "attempts": st["app_attempts"], "ts": now})
+            _event(r, {"ts": now, "role": ROLE, "event": "escalate",
+                       "reason": "app_restart_storm",
+                       "attempts": st["app_attempts"]})
     dsh = dict(s.get("dsh") or {})
-    if (repair_enabled and app_down is False and dsh.get("ok") is False
+    if (repair_enabled and app_ok and dsh.get("ok") is False
             and (now - float(st.get("last_dsh_restart") or 0)) >= float(cooldown_s)):
         launch_dsh = dsh_launcher or _default_dsh_launcher
         try:
@@ -148,23 +243,54 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 type(exc).__name__, str(exc)[:200])}
         st["last_dsh_restart"] = now
         st["last_dsh_result"] = res_d
+        st["dsh_restarts"] = int(st.get("dsh_restarts") or 0) + 1
         actions.append({"action": "restart_dsh", "result": res_d, "ts": now})
+        _event(r, {"ts": now, "role": ROLE, "event": "restart_dsh",
+                   "result": res_d})
     arch = dict(s.get("architecture") or {})
     arch_bad = [a for a in (arch.get("anomalies") or [])
                 if str(a.get("kind") or "").startswith("arch_")]
     if arch_bad:
         actions.append({"action": "arch_repair_required",
                         "anomalies": arch_bad[:8], "ts": now})
+        _event(r, {"ts": now, "role": ROLE,
+                   "event": "arch_repair_required",
+                   "anomalies": arch_bad[:8]})
     st["last_ts"] = now
     st["last_actions"] = actions[-12:]
     st["last_app_ok"] = app.get("ok")
     st["last_dsh_ok"] = dsh.get("ok")
     st["last_arch_ok"] = arch.get("ok")
+    st["last_sensor_error"] = str(s.get("error") or "")[:300]
     _save_state(r, st)
-    return {"actions": actions, "state": {
-        "app_down": app_down,
-        "arch_ok": arch.get("ok"),
-        "last_app_restart": st.get("last_app_restart", 0),
-        "last_dsh_restart": st.get("last_dsh_restart", 0),
-        "dsh_ok": dsh.get("ok"),
-        "app_repair_enabled": repair_enabled}}
+    return {"role": ROLE, "online": True, "degraded": bool(st.get("degraded")),
+            "heartbeat_ts": now, "lease_until": now + LEASE_S,
+            "actions": actions, "state": {
+                "app_down": app_down,
+                "arch_ok": arch.get("ok"),
+                "last_app_restart": st.get("last_app_restart", 0),
+                "last_dsh_restart": st.get("last_dsh_restart", 0),
+                "dsh_ok": dsh.get("ok"),
+                "app_repair_enabled": repair_enabled,
+                "app_attempts": st.get("app_attempts"),
+                "degraded": bool(st.get("degraded"))}}
+
+
+def status(root=".") -> dict:
+    """总守护状态快照（App/巡检/测试共用）。"""
+    r = Path(root).resolve()
+    st = _load_state(r)
+    now = time.time()
+    hb = float(st.get("heartbeat_ts") or 0)
+    age = (now - hb) if hb else None
+    return {"ok": True, "role": st.get("role") or ROLE,
+            "heartbeat_ts": hb, "heartbeat_age_s": age,
+            "lease_until": float(st.get("lease_until") or 0),
+            "online": bool(hb and age is not None and age <= LEASE_S * 2),
+            "degraded": bool(st.get("degraded")),
+            "app_ok": st.get("last_app_ok"),
+            "app_restarts": int(st.get("app_restarts") or 0),
+            "dsh_restarts": int(st.get("dsh_restarts") or 0),
+            "app_attempts": int(st.get("app_attempts") or 0),
+            "last_actions": st.get("last_actions") or [],
+            "last_error": st.get("last_app_error") or ""}
