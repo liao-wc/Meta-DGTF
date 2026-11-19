@@ -785,6 +785,19 @@ class TestArchitecturePolicy(unittest.TestCase):
                           [a.get("action") for a in g.get("actions") or []])
             self.assertEqual(g["state"]["evidence_refreshes"], 1)
 
+    def test_failed_evidence_triggers_fast_refresh(self):
+        with tempfile.TemporaryDirectory() as td:
+            sensors = {"app": {"ok": True},
+                       "architecture": {"ok": True},
+                       "project": {"ok": True, "anomalies": [],
+                                   "components": {"evidence": {
+                                       "docs/outputs_audit_latest.json": {
+                                           "fresh": True, "ok": False}}}}}
+            calls = []
+            supervise(td, sensors, cooldown_s=9999,
+                      evidence_launcher=lambda r, rel: calls.append(rel) or {"ok": True})
+            self.assertEqual(calls, ["docs/outputs_audit_latest.json"])
+
     def test_version_drift_triggers_version_refresh(self):
         with tempfile.TemporaryDirectory() as td:
             sensors = {"app": {"ok": True},

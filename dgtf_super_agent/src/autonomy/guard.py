@@ -1103,12 +1103,16 @@ def supervise(root=".", sensors: dict = None, launcher=None,
         for _rel in _EVIDENCE_REFRESH:
             _row = _ev.get(_rel) or {}
             _stale = _row.get("fresh") is False
-            _need = _stale or (_rel == "docs/app_version_latest.json"
-                               and _drift)
+            _failed = (not _stale and _row.get("ok") is False)
+            _need = (_stale or _failed
+                     or (_rel == "docs/app_version_latest.json" and _drift))
             if not _need:
                 continue
-            if (now - float(_refresh_ts.get(_rel) or 0)
-                    < _EVIDENCE_COOLDOWN.get(_rel, 21600.0)):
+            _cd = _EVIDENCE_COOLDOWN.get(_rel, 21600.0)
+            if _failed:
+                # 失败证据 30min 快速重试，不占满原冷却，利于瞬态恢复。
+                _cd = min(_cd, 1800.0)
+            if (now - float(_refresh_ts.get(_rel) or 0)) < _cd:
                 continue
             _el = evidence_launcher or _default_evidence_launcher
             try:

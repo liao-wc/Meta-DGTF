@@ -163,6 +163,8 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
   系统检查“总守护”详情新增 version_enters/latest。
 - **重证据自动刷新**：app_audit 过期时后台跑 `app_full_check.py`（同时刷新
   ui_audit），12h 冷却；app_version 漂移刷新冷却缩短到 10min，跟随并发发版。
+- **失败证据快速重试**：证据文件 ok=false（非 stale）时，30min 冷却而非原 6h/12h，
+  让瞬态失败的 app_audit/outputs 等尽快重算恢复。
 - **轻证据 2h 保鲜**：outputs_audit / proposals_self_review / proposals_reassess /
   file_integrity
   过期阈值与刷新冷却对齐到 **2h**（与系统检查提示一致），减少证据过期告警。
