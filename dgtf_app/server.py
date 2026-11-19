@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.46"
+APP_VERSION = "2.15.47"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6658,6 +6658,53 @@ def _super_agent_unified_run(payload: dict) -> dict:
         out = dict(out)
         out["run"] = _normalize_sa_run(out["run"])
     return out
+
+
+def _sa_update_route_trace(trace_id: str, out: dict) -> None:
+    """执行后回填真实选择，避免 route trace 只记录计划首选。"""
+    tid = str(trace_id or "").strip()
+    if not tid:
+        return
+    try:
+        root = Path(__file__).resolve().parent.parent
+        p = root / "dgtf_memory" / "action_traces" / (tid + ".json")
+        if not p.is_file():
+            return
+        d = json.loads(p.read_text(encoding="utf-8"))
+        sel = _sa_selection_fields(out)
+        d.update(sel)
+        d["selection_note"] = (
+            "fast_answer" if sel.get("fast_path")
+            else (str(sel.get("selection_reason") or "plan_fallback")
+                  if sel.get("selection_mismatch") else ""))
+        p.write_text(json.dumps(d, ensure_ascii=False, indent=1),
+                     encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _sa_selection_fields(out: dict) -> dict:
+    """计划后端 vs 实际后端 vs 快答路径：动态选择留痕，避免 trace 误导。"""
+    o = out or {}
+    plan = o.get("plan") or {}
+    planned = str(plan.get("chosen") or "")
+    actual = str(o.get("backend") or "")
+    notes = " ".join(str((a or {}).get("note") or "")
+                     for a in (o.get("attempts") or [])
+                     if isinstance(a, dict))
+    meta = o.get("meta") or {}
+    fast = bool(meta.get("native_control") == "fast_answer"
+                or "fast answer" in notes)
+    reason = ""
+    for a in (o.get("attempts") or []):
+        if isinstance(a, dict) and str(a.get("note") or ""):
+            reason = str(a.get("note") or "")[:160]
+            break
+    return {"planned_backend": planned,
+            "effective_backend": actual,
+            "fast_path": fast,
+            "selection_mismatch": bool(planned and actual and planned != actual),
+            "selection_reason": reason}
 
 
 def _normalize_sa_run(run: dict) -> dict:
@@ -23214,6 +23261,8 @@ class Handler(BaseHTTPRequestHandler):
                                     "arch": _o.get("arch") or {},
                                     "timeline": _bd.timeline(_d_events),
                                     "dispatch_events": _d_events[-40:]})
+                                _dq.update(_sa_selection_fields(_o))
+                                _sa_update_route_trace(_route_trace_id, _o)
                                 if _sa_hist is not None and bool(_o.get("ok")):
                                     try:
                                         _sa_hist.append(_d_task,
@@ -23273,6 +23322,8 @@ class Handler(BaseHTTPRequestHandler):
                         "task_class": _d_ctx.get("task_class", ""),
                         "session_id": _d_sid,
                         "history_turns": (len(_d_ctx.get("history") or []) // 2)}
+                    _d_run.update(_sa_selection_fields(_d_out))
+                    _sa_update_route_trace(_route_trace_id, _d_out)
                     _d_run = _normalize_sa_run(_d_run)
                     try:
                         _sa_async_save(_d_run)

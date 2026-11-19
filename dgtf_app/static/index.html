@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.46-serialized">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.46-serialized">
-<link rel="stylesheet" href="/static/style.css?v=2.15.46-serialized">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.47-refresh1">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.47-refresh1">
+<link rel="stylesheet" href="/static/style.css?v=2.15.47-refresh1">
 </head>
 <body class="stage-empty">
 <div id="star-sparkle" aria-hidden="true"></div>
@@ -1187,6 +1187,7 @@
       <span class="rl-head-l"><span id="rl-badge" class="badge"></span><button type="button" id="dgtf-agent-stop" class="rl-retry hidden" data-tip="停止当前Super Agent">停止 Agent</button><button type="button" id="rl-retry" class="rl-retry hidden" data-tip="用同一个问题新开一次跑次（新任务，不改旧任务）">重试</button></span>
       <span class="rl-head-c"><span id="rl-question"></span><span id="rl-meta" class="rl-meta"></span><span id="rl-governance" class="rl-governance"></span></span>
       <span class="rl-head-r">
+        <button type="button" id="rl-copy-all" class="ghost" data-tip="复制当前对话全部文本">复制对话</button>
         <button type="button" id="dsh-follow-btn" class="ghost dsh-follow-btn" data-tip="跟随最新消息：蓝灯闪烁=跟随中，点击暂停" aria-label="跟随最新消息：跟随中" aria-pressed="true"><span class="follow-led" aria-hidden="true"></span></button>
         <span id="dsh-elapsed" class="dsh-elapsed hidden"></span><span id="rl-files" class="rl-files"></span>
         <span id="sa-history-wrap" class="hidden">
@@ -1222,6 +1223,7 @@
   </div>
 
   <div class="composer">
+    <div id="slash-hints" class="slash-hints hidden" role="listbox" aria-label="对话快捷命令"></div>
     <textarea id="question" rows="1" spellcheck="false"
       placeholder="发给Meta-DGTF 一起去探索吧 ..."></textarea>
     <div id="dsh-paste-preview" class="dsh-paste-preview hidden"></div>
@@ -1371,7 +1373,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.15.46-serialized"></script>
+<script src="/static/app.js?v=2.15.47-refresh1"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>
