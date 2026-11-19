@@ -237,7 +237,7 @@ def collect(root=".", check_app: bool = True) -> dict:
             req = urllib.request.Request(url)
             import ssl as _ssl
             _ctx = _ssl._create_unverified_context()
-            with urllib.request.urlopen(req, timeout=2.0,
+            with urllib.request.urlopen(req, timeout=8.0,
                                         context=_ctx) as resp:
                 body = resp.read(200000)
                 try:

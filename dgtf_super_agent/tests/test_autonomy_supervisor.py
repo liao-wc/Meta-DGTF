@@ -38,7 +38,8 @@ class TestOuterGuard(unittest.TestCase):
     def test_app_restart_is_cooldowned_and_arch_is_escalated(self):
         with tempfile.TemporaryDirectory() as td:
             sensors = {
-                "app": {"ok": False, "error": "connection refused"},
+                "app": {"ok": False, "error": "connection refused",
+                        "port_open": False},
                 "architecture": {"ok": False,
                                  "anomalies": [{"kind": "arch_run_failed",
                                                 "detail": "latest"}]},
@@ -73,7 +74,8 @@ class TestChiefGuardian(unittest.TestCase):
 
     def test_restart_storm_degrades_and_stops_restarting(self):
         with tempfile.TemporaryDirectory() as td:
-            sensors = {"app": {"ok": False, "error": "down"},
+            sensors = {"app": {"ok": False, "error": "down",
+                               "port_open": False},
                        "architecture": {"ok": True, "anomalies": []}}
             calls = []
 
@@ -96,7 +98,8 @@ class TestChiefGuardian(unittest.TestCase):
 
     def test_outage_ledger_counts_down_and_up(self):
         with tempfile.TemporaryDirectory() as td:
-            down = {"app": {"ok": False, "error": "down"}}
+            down = {"app": {"ok": False, "error": "down",
+                            "port_open": False}}
             up = {"app": {"ok": True}}
             supervise(td, down, cooldown_s=9999, repair_enabled=False)
             supervise(td, up, cooldown_s=9999)
@@ -121,7 +124,8 @@ class TestChiefGuardian(unittest.TestCase):
 
     def test_recovery_resets_degraded(self):
         with tempfile.TemporaryDirectory() as td:
-            down = {"app": {"ok": False, "error": "down"}}
+            down = {"app": {"ok": False, "error": "down",
+                            "port_open": False}}
             up = {"app": {"ok": True}}
             for _ in range(6):
                 supervise(td, down, launcher=lambda r: {"ok": True},
@@ -145,6 +149,18 @@ class TestArchitecturePolicy(unittest.TestCase):
         self.assertTrue(rows)
         self.assertIn("11 层", rows[0]["title"])
 
+
+    def test_port_open_busy_does_not_restart_app(self):
+        with tempfile.TemporaryDirectory() as td:
+            sensors = {"app": {"ok": False, "error": "health timeout",
+                               "port_open": True},
+                       "architecture": {"ok": True, "anomalies": []}}
+            calls = []
+            g = supervise(td, sensors, cooldown_s=0, repair_enabled=True,
+                          launcher=lambda r: calls.append(1) or {"ok": True})
+            self.assertEqual(calls, [])
+            self.assertEqual(g["state"]["app_busy_ticks"], 1)
+            self.assertTrue(g["state"]["app_port_open"])
 
     def test_dsh_rpc_timeout_does_not_restart_gui(self):
         with tempfile.TemporaryDirectory() as td:

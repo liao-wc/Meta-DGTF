@@ -253,6 +253,19 @@ def supervise(root=".", sensors: dict = None, launcher=None,
         _pid = 0
     if not _pid:
         _pid = _app_pid()
+    # ★ 2026-11-19：端口还开着但 /api/health 超时，多半是 App 忙/卡，不是“死了”。
+    #   此时**不要**拉起第二个 App（单实例锁会让新进程直接退出，只剩重启风暴）；
+    #   把 kill/重启交给 supervisor 的 18-tick 卡死判定，端口真正关闭后总守护再重启。
+    _port_open = app.get("port_open")
+    if _port_open is None:
+        _port_open = bool(_pid)
+    _port_open = bool(_port_open)
+    st["app_port_open"] = _port_open
+    if app_down and _port_open:
+        st["app_busy_ticks"] = int(st.get("app_busy_ticks") or 0) + 1
+        st["last_app_busy_ts"] = now
+    elif app_ok:
+        st["app_busy_ticks"] = 0
     _old_pid = int(st.get("app_pid") or 0)
     if _pid:
         if _old_pid and _pid != _old_pid:
@@ -291,7 +304,8 @@ def supervise(root=".", sensors: dict = None, launcher=None,
     if st["degraded"]:
         eff_cooldown = max(float(cooldown_s), ESCALATE_COOLDOWN_S)
     last = float(st.get("last_app_restart") or 0)
-    if app_down and repair_enabled and (now - last) >= eff_cooldown:
+    if (app_down and not _port_open and repair_enabled
+            and (now - last) >= eff_cooldown):
         launch = launcher or _default_launcher
         try:
             res = launch(r)
@@ -366,7 +380,9 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 "app_down_since": st.get("app_down_since") or 0,
                 "app_pid": int(st.get("app_pid") or 0),
                 "app_pid_changes": int(st.get("app_pid_changes") or 0),
-                "app_uptime_s": st.get("app_uptime_s")}}
+                "app_uptime_s": st.get("app_uptime_s"),
+                "app_port_open": bool(st.get("app_port_open")),
+                "app_busy_ticks": int(st.get("app_busy_ticks") or 0)}}
 
 
 def status(root=".") -> dict:
@@ -390,5 +406,7 @@ def status(root=".") -> dict:
             "app_pid": int(st.get("app_pid") or 0),
             "app_pid_changes": int(st.get("app_pid_changes") or 0),
             "app_uptime_s": st.get("app_uptime_s"),
+            "app_port_open": bool(st.get("app_port_open")),
+            "app_busy_ticks": int(st.get("app_busy_ticks") or 0),
             "last_actions": st.get("last_actions") or [],
             "last_error": st.get("last_app_error") or ""}
