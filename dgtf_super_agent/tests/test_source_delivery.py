@@ -173,5 +173,45 @@ class TestSourceDelivery(unittest.TestCase):
         self.assertTrue((td / "dgtf_super_agent/src/long_demo.py").is_file())
 
 
+    def test_long_task_write_verify_compile(self):
+        import json as _json
+        td = self._repo()
+        spec = {"steps": [
+            {"op": "write", "path": "tmp/long_x.py", "content": "X = 1\n"},
+            {"op": "verify", "path": "tmp/long_x.py",
+             "expect_contains": "X = 1"},
+            {"op": "py_compile", "path": "tmp/long_x.py"},
+        ]}
+        task = "长任务：" + _json.dumps(spec) + " 确认执行"
+        out = _long_task_result(task, {
+            "root": str(td), "permission": "danger-full-access"})
+        self.assertTrue(out.get("ok"), out)
+        self.assertTrue((td / "tmp/long_x.py").is_file())
+
+    def test_long_task_resume_after_failure(self):
+        import json as _json
+        td = self._repo()
+        (td / "docs").mkdir(exist_ok=True)
+        (td / "docs/base.md").write_text("base-ok", encoding="utf-8")
+        _git(td, "add", "-A")
+        _git(td, "commit", "-qm", "docs")
+        spec = {"steps": [
+            {"op": "read", "path": "docs/base.md",
+             "expect_contains": "base-ok"},
+            {"op": "read", "path": "docs/later.md",
+             "expect_contains": "later-ok"},
+        ]}
+        task = "长任务：" + _json.dumps(spec) + " 确认执行"
+        out = _long_task_result(task, {
+            "root": str(td), "permission": "danger-full-access"})
+        self.assertFalse(out.get("ok"), out)
+        rid = (out.get("meta") or {}).get("resume_id")
+        self.assertTrue(rid)
+        (td / "docs/later.md").write_text("later-ok", encoding="utf-8")
+        out2 = _long_task_result("长任务续跑 " + rid + " 确认执行", {
+            "root": str(td), "permission": "danger-full-access"})
+        self.assertTrue(out2.get("ok"), out2)
+
+
 if __name__ == "__main__":
     unittest.main()

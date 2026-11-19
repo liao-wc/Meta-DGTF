@@ -12,3 +12,10 @@
 - 结果：长任务完成 3/3；branch=autonomy/20261120-022206-1c7ac7，commit=8311baea329d，merged=True。
 - 主工作区 long_dialog_smoke.py 存在，内容 LONG = 1。
 - 证据：docs/reports/dialog_long_task_20261120.json、docs/ui_dialog_long_task.png
+
+## 长任务步骤扩展 + 断点续跑（补充）
+- 新增 write / verify / test 步骤；保留 read/source_delivery/py_compile。
+- 失败自动保存长任务状态，返回「长任务续跑 <id> 确认执行」。
+- 实机：write tmp/long_dialog_v2.py → verify → py_compile，3/3 PASS。
+- 单测：write/verify/compile、失败→创建文件→续跑成功。
+- 证据：docs/reports/dialog_long_task_v2_20261120.json、docs/ui_dialog_long_task_v2.png

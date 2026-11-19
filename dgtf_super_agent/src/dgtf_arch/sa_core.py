@@ -648,12 +648,52 @@ def _extract_source_delivery_files(t: str):
     return []
 
 
-def _long_task_result(task: str, c: dict, emit=None):
-    """对话框长链路任务：read → source_delivery → read/py_compile 串行执行。"""
+def _long_state_dir(root):
+    from pathlib import Path
+    d = Path(str(root)) / "dgtf_memory" / "long_tasks"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _long_state_path(root, rid):
+    return _long_state_dir(root) / (str(rid) + ".json")
+
+
+def _long_state_load(root, rid):
     import json
+    try:
+        return json.loads(_long_state_path(root, rid).read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def _long_state_save(root, rid, data):
+    import json
+    try:
+        d = dict(data or {})
+        d["id"] = str(rid)
+        _long_state_path(root, rid).write_text(
+            json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _long_state_delete(root, rid):
+    try:
+        _long_state_path(root, rid).unlink(missing_ok=True)
+    except Exception:
+        pass
+
+
+def _long_task_result(task: str, c: dict, emit=None):
+    """对话框长链路任务：read/write/verify/source_delivery/py_compile/test + 断点续跑。"""
+    import json
+    import re
     import subprocess
     import sys
+    import uuid
     from pathlib import Path
+    _NL = chr(10)
     t = str(task or "")
     if not any(k in t for k in ("长任务", "复杂任务", "多步任务")):
         return None
@@ -662,47 +702,99 @@ def _long_task_result(task: str, c: dict, emit=None):
         return None
     if "确认执行" not in t:
         return None
-    idx = t.find("{")
-    if idx < 0:
-        return None
-    try:
-        spec, _ = json.JSONDecoder().raw_decode(t[idx:])
-    except Exception:
-        return None
-    steps = spec.get("steps") if isinstance(spec, dict) else None
-    if not isinstance(steps, list) or not steps:
-        return None
     root = Path(str(c.get("root") or ".")).resolve()
+    resume = re.search(r"长任务续跑\s+([A-Za-z0-9_-]+)", t)
+    state = None
+    if resume:
+        rid = resume.group(1)
+        state = _long_state_load(root, rid)
+        if not state:
+            return None
+        steps = list(state.get("steps") or [])
+        start = int(state.get("next") or 0)
+        task_id = rid
+    else:
+        idx = t.find("{")
+        if idx < 0:
+            return None
+        try:
+            spec, _ = json.JSONDecoder().raw_decode(t[idx:])
+        except Exception:
+            return None
+        steps = spec.get("steps") if isinstance(spec, dict) else None
+        if not isinstance(steps, list) or not steps:
+            return None
+        start = 0
+        task_id = "lt-" + uuid.uuid4().hex[:8]
+    allowed = ("docs/", "tmp/", "dgtf_super_agent/src/",
+               "dgtf_super_agent/tests/", "scripts/")
+    write_allowed = ("docs/", "tmp/", "artifacts/")
+    deny = ("token", "secret", "password", "api_key", "csrf")
     evidence = []
     changed = []
     lines = []
     ok_all = True
-    allowed = ("docs/", "tmp/", "dgtf_super_agent/src/",
-               "dgtf_super_agent/tests/", "scripts/")
-    deny = ("token", "secret", "password", "api_key", "csrf")
-    for i, step in enumerate(steps, 1):
-        op = str((step or {}).get("op") or "")
+    failed_at = -1
+    for i in range(start, len(steps)):
+        step = steps[i]
+        if not isinstance(step, dict):
+            ok_all = False
+            failed_at = i
+            break
+        op = str(step.get("op") or "")
         try:
-            if op == "read":
-                rel = str(step.get("path") or "").replace("\\", "/").lstrip("/")
+            if op in ("read", "verify"):
+                rel = str(step.get("path") or "").replace(chr(92), "/").lstrip("/")
                 parts = rel.split("/")
                 if (not rel or ".." in parts or not rel.startswith(allowed)
                         or any(d in rel.lower() for d in deny)):
-                    raise ValueError("read_path_not_allowed")
+                    raise ValueError("path_not_allowed")
                 fp = (root / rel).resolve()
                 fp.relative_to(root)
+                if op == "verify" and not fp.is_file():
+                    raise ValueError("file_missing")
                 text = fp.read_text(encoding="utf-8", errors="replace")
                 expect = str(step.get("expect_contains") or "")
-                ok = bool(expect in text) if expect else True
-                evidence.append({"type": "read", "tool": "read_file",
-                                 "path": rel, "ok": ok,
-                                 "chars": len(text),
-                                 "head": text[:500]})
-                lines.append("%d. read %s %s（%d 字）" % (
-                    i, rel, "ok" if ok else "FAIL", len(text)))
+                ok = (expect in text) if expect else True
+                if op == "verify":
+                    import hashlib
+                    sha = hashlib.sha256(fp.read_bytes()).hexdigest()
+                    want = str(step.get("sha256") or "")
+                    if want and want.lower() != sha:
+                        ok = False
+                    evidence.append({"type": "verify", "tool": "verify_file",
+                                     "path": rel, "ok": ok, "sha256": sha,
+                                     "chars": len(text)})
+                    lines.append("%d. verify %s %s" % (
+                        i + 1, rel, "ok" if ok else "FAIL"))
+                else:
+                    evidence.append({"type": "read", "tool": "read_file",
+                                     "path": rel, "ok": ok, "chars": len(text),
+                                     "head": text[:500]})
+                    lines.append("%d. read %s %s（%d 字）" % (
+                        i + 1, rel, "ok" if ok else "FAIL", len(text)))
                 if not ok:
-                    ok_all = False
-                    break
+                    raise ValueError("expect_contains_missing")
+            elif op == "write":
+                rel = str(step.get("path") or "").replace(chr(92), "/").lstrip("/")
+                parts = rel.split("/")
+                if (not rel or ".." in parts or not rel.startswith(write_allowed)
+                        or any(d in rel.lower() for d in deny)):
+                    raise ValueError("write_path_not_allowed")
+                content = str(step.get("content") or "")
+                fp = (root / rel).resolve()
+                fp.relative_to(root)
+                fp.parent.mkdir(parents=True, exist_ok=True)
+                fp.write_text(content, encoding="utf-8")
+                import hashlib
+                sha = hashlib.sha256(content.encode("utf-8")).hexdigest()
+                evidence.append({"type": "write", "tool": "write_file",
+                                 "path": rel, "ok": True,
+                                 "bytes": len(content.encode("utf-8")),
+                                 "sha256": sha})
+                changed.append(rel)
+                lines.append("%d. write %s ok（%d B）" % (
+                    i + 1, rel, len(content.encode("utf-8"))))
             elif op == "source_delivery":
                 if "确认交付" not in t:
                     raise ValueError("delivery_confirm_required")
@@ -721,15 +813,14 @@ def _long_task_result(task: str, c: dict, emit=None):
                                  "error": d.get("error")})
                 changed.extend(d.get("files") or [])
                 lines.append("%d. source_delivery %s branch=%s commit=%s merged=%s" % (
-                    i, "ok" if ok else "FAIL",
+                    i + 1, "ok" if ok else "FAIL",
                     (d.get("worktree") or {}).get("branch") or "",
                     str(d.get("commit_hash") or "")[:12],
                     bool(d.get("merged"))))
                 if not ok:
-                    ok_all = False
-                    break
+                    raise ValueError("source_delivery_failed")
             elif op == "py_compile":
-                rel = str(step.get("path") or "").replace("\\", "/").lstrip("/")
+                rel = str(step.get("path") or "").replace(chr(92), "/").lstrip("/")
                 parts = rel.split("/")
                 if (not rel or ".." in parts or not rel.startswith(allowed)):
                     raise ValueError("compile_path_not_allowed")
@@ -740,27 +831,62 @@ def _long_task_result(task: str, c: dict, emit=None):
                 ok = pr.returncode == 0
                 evidence.append({"type": "py_compile", "tool": "py_compile",
                                  "path": rel, "ok": ok,
-                                 "output": ((pr.stdout or "") + "\n"
+                                 "output": ((pr.stdout or "") + chr(10)
                                             + (pr.stderr or ""))[-1000:]})
                 lines.append("%d. py_compile %s %s" % (
-                    i, rel, "ok" if ok else "FAIL"))
+                    i + 1, rel, "ok" if ok else "FAIL"))
                 if not ok:
-                    ok_all = False
-                    break
+                    raise ValueError("compile_failed")
+            elif op == "test":
+                target = str(step.get("target") or "").strip()
+                if not target.startswith(("dgtf_super_agent.tests.",
+                                          "scripts.")):
+                    raise ValueError("test_target_not_allowed")
+                pr = subprocess.run(
+                    [sys.executable, "-m", "unittest", target],
+                    cwd=str(root), capture_output=True, text=True,
+                    encoding="utf-8", errors="replace",
+                    timeout=int(step.get("timeout_s") or 300))
+                ok = pr.returncode == 0
+                evidence.append({"type": "test", "tool": "unittest",
+                                 "target": target, "ok": ok,
+                                 "output": ((pr.stdout or "") + chr(10)
+                                            + (pr.stderr or ""))[-1500:]})
+                lines.append("%d. test %s %s" % (
+                    i + 1, target, "ok" if ok else "FAIL"))
+                if not ok:
+                    raise ValueError("test_failed")
             else:
                 raise ValueError("unknown_step:%s" % op)
         except Exception as exc:  # noqa: BLE001
             ok_all = False
+            failed_at = i
             evidence.append({"type": "long_task_step", "ok": False,
-                             "step": i, "op": op,
+                             "step": i + 1, "op": op,
                              "error": "%s: %s" % (
                                  type(exc).__name__, str(exc)[:200])})
             lines.append("%d. %s FAIL：%s" % (
-                i, op, str(exc)[:160]))
+                i + 1, op, str(exc)[:160]))
             break
-    ans = ("长任务%s：%d/%d 步完成\n" % (
-        "完成" if ok_all else "失败", len([x for x in evidence if x.get("ok")]),
-        len(steps))) + "\n".join(lines)
+        _long_state_save(root, task_id, {
+            "steps": steps, "next": i + 1, "task": t[:500],
+            "created": __import__("time").time(),
+            "changed": changed, "evidence_n": len(evidence)})
+    done_n = len([x for x in evidence if x.get("ok")])
+    if ok_all:
+        _long_state_delete(root, task_id)
+        ans = "长任务完成：%d/%d 步完成" % (len(steps), len(steps))
+    else:
+        _long_state_save(root, task_id, {
+            "steps": steps, "next": max(0, failed_at),
+            "task": t[:500], "created": __import__("time").time(),
+            "changed": changed, "evidence_n": len(evidence)})
+        ans = ("长任务失败：%d/%d 步完成%s%s续跑方式：长任务续跑 %s 确认执行"
+               % (done_n, len(steps), _NL, _NL, task_id))
+    ans += _NL + _NL.join(lines)
+    if not ok_all:
+        evidence.append({"type": "long_task_state", "ok": False,
+                         "resume_id": task_id, "next": failed_at})
     return {
         "schema": contracts.ENGINE_SCHEMA, "name": "sa_core", "ok": ok_all,
         "answer": ans, "backend": "sa_core",
@@ -773,7 +899,8 @@ def _long_task_result(task: str, c: dict, emit=None):
         "evidence": evidence, "tools": len(evidence),
         "changed": changed, "tokens": 0, "plan": {},
         "meta": {"engine": "sa_core", "capability_class": "tools",
-                 "native_control": "long_task", "steps": len(steps)},
+                 "native_control": "long_task", "steps": len(steps),
+                 "resume_id": task_id},
         "output": ans, "events": [], "fallback_from": "", "ms": 0,
     }
 

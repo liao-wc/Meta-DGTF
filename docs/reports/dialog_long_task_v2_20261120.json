@@ -1,0 +1,8 @@
+{
+ "schema": "dgtf.dialog_long_task_v2.v1",
+ "ts": 1795112827.711314,
+ "text": "长任务：{\"steps\": [{\"op\": \"write\", \"path\": \"tmp/long_dialog_v2.py\", \"content\": \"LONG = 2\\n\"}, {\"op\": \"verify\", \"path\": \"tmp/long_dialog_v2.py\", \"expect_contains\": \"LONG = 2\"}, {\"op\": \"py_compile\", \"path\": \"tmp/long_dialog_v2.py\"}]} 确认执行\n02:27\n查看执行过程\n长任务完成：3/3 步完成\n1. write tmp/long_dialog_v2.py ok（9 B）\n2. verify tmp/long_dialog_v2.py ok\n3. py_compile tmp/long_dialog_v2.py ok\n02:27",
+ "file_exists": true,
+ "file_content": "LONG = 2\n",
+ "ok": true
+}
