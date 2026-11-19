@@ -281,6 +281,32 @@ def _default_local_llm_launcher(root: Path) -> dict:
             type(exc).__name__, str(exc)[:200])}
 
 
+def _default_bge_launcher(root: Path) -> dict:
+    """BGE 8771 掉线兜底拉起（App watchdog 之外的最后一层）。"""
+    py = root / "local_model" / "envs" / "dgtf_llm_env" / "Scripts" / "python.exe"
+    svc = root / "dgtf_app" / "rag_embed_service.py"
+    if not py.is_file() or not svc.is_file():
+        return {"ok": False, "error": "bge_env_missing"}
+    log = root / "dgtf_memory" / "chief_bge.log"
+    env = dict(os.environ)
+    env.update({"PYTHONUTF8": "1", "HF_HUB_OFFLINE": "1",
+                "TRANSFORMERS_OFFLINE": "1"})
+    try:
+        log.parent.mkdir(parents=True, exist_ok=True)
+        f = log.open("a", encoding="utf-8", errors="replace")
+        f.write("\n[chief] bge start " + time.strftime("%Y-%m-%d %H:%M:%S") + "\n")
+        f.flush()
+        p = subprocess.Popen(
+            [str(py), str(svc)], cwd=str(root), env=env,
+            stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        return {"ok": True, "pid": int(getattr(p, "pid", 0) or 0),
+                "log": str(log)}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (
+            type(exc).__name__, str(exc)[:200])}
+
+
 def _default_dsh_launcher(root: Path) -> dict:
     if _dsh_process_running():
         return {"ok": False, "reason": "gui_running"}
@@ -303,7 +329,7 @@ def _default_dsh_launcher(root: Path) -> dict:
 def supervise(root=".", sensors: dict = None, launcher=None,
               cooldown_s: float = 300.0, repair_enabled=None,
               dsh_launcher=None, mission_launcher=None,
-              local_llm_launcher=None) -> dict:
+              local_llm_launcher=None, bge_launcher=None) -> dict:
     """Observe 11 layers + App; repair only the safe, reversible part.
 
     ★ 2026-11-19：App 总守护（chief guardian）契约。
@@ -559,6 +585,28 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                         "result": _lres, "ts": now})
         _event(r, {"ts": now, "role": ROLE,
                    "event": "repair_local_llm", "result": _lres})
+    # BGE 8771 掉线：App watchdog 之外的安全兜底；rag_embed worker 存活时不重复启动。
+    _rag_ok = False
+    try:
+        _workers = ((project.get("components") or {}).get("workers") or [])
+        _rag_ok = any(w.get("name") == "rag_embed" and w.get("ok")
+                      for w in _workers)
+    except Exception:  # noqa: BLE001
+        _rag_ok = False
+    if (repair_enabled and app_ok and not _rag_ok
+            and any(a.get("kind") == "bge_down" for a in _proj_anoms)
+            and (now - float(st.get("last_bge_repair") or 0)) >= 600):
+        _bge = bge_launcher or _default_bge_launcher
+        try:
+            _bres = _bge(r)
+        except Exception as exc:  # noqa: BLE001
+            _bres = {"ok": False, "error": "%s: %s" % (
+                type(exc).__name__, str(exc)[:200])}
+        st["last_bge_repair"] = now
+        st["bge_repairs"] = int(st.get("bge_repairs") or 0) + 1
+        actions.append({"action": "repair_bge", "result": _bres, "ts": now})
+        _event(r, {"ts": now, "role": ROLE,
+                   "event": "repair_bge", "result": _bres})
     # 队列有 pending 但 mission_worker 不在：安全拉起一个（常驻锁防重复）。
     if (repair_enabled
             and any(a.get("kind") == "mission_worker_needed"
@@ -621,6 +669,7 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 "project_anomalies": st.get("project_anomalies") or [],
                 "mission_worker_starts": int(st.get("mission_worker_starts") or 0),
                 "local_llm_repairs": int(st.get("local_llm_repairs") or 0),
+                "bge_repairs": int(st.get("bge_repairs") or 0),
                 "app_pid_changes_1h": int(st.get("app_pid_changes_1h") or 0),
                 "app_outages_1h": int(st.get("app_outages_1h") or 0),
                 "app_flapping": bool(st.get("app_flapping")),
@@ -698,6 +747,7 @@ def status(root=".") -> dict:
             "project_anomalies": st.get("project_anomalies") or [],
             "mission_worker_starts": int(st.get("mission_worker_starts") or 0),
             "local_llm_repairs": int(st.get("local_llm_repairs") or 0),
+            "bge_repairs": int(st.get("bge_repairs") or 0),
             "app_pid_changes_1h": int(st.get("app_pid_changes_1h") or 0),
             "app_outages_1h": int(st.get("app_outages_1h") or 0),
             "app_flapping": bool(st.get("app_flapping")),

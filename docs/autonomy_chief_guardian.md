@@ -51,6 +51,9 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **App 内部健康覆盖**：`/api/health` 的 ok、local_chain.ok、checks 失败项、
   warnings 数、stale 进入 `sensors.app`/全域快照；local_chain 降级、
   health 失败/检查项失败报 med，stale 报 low。
+- **BGE 兜底**：项目健康报 `bge_down`、App 正常且 rag_embed worker 不存活时，
+  总守护拉起 `dgtf_app/rag_embed_service.py`（离线环境、日志 `chief_bge.log`，
+  600s 冷却）；worker 存活/模型加载中不重复启动。
 - **本地 LLM 兜底**：项目健康报 `local_llm_down` 且 App 正常时，总守护直接拉起
   8772（离线环境、日志 `dgtf_memory/chief_local_llm.log`，300s 冷却）；
   BGE/TSA 仍由 App 侧 watchdog 管理。
