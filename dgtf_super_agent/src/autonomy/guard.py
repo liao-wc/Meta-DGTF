@@ -333,6 +333,24 @@ def _default_tsa_launcher(root: Path) -> dict:
             type(exc).__name__, str(exc)[:200])}
 
 
+def _default_boot_check_launcher(root: Path) -> dict:
+    """启动链证据过期时只读刷新 docs/boot_readiness_latest.json。"""
+    script = root / "scripts" / "boot_readiness_check.py"
+    if not script.is_file():
+        return {"ok": False, "error": "boot_check_script_missing"}
+    try:
+        p = subprocess.Popen(
+            [sys.executable, str(script), "--json-out",
+             "docs/boot_readiness_latest.json"],
+            cwd=str(root), stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        return {"ok": True, "pid": int(getattr(p, "pid", 0) or 0)}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (
+            type(exc).__name__, str(exc)[:200])}
+
+
 def _default_dsh_launcher(root: Path) -> dict:
     if _dsh_process_running():
         return {"ok": False, "reason": "gui_running"}
@@ -356,7 +374,7 @@ def supervise(root=".", sensors: dict = None, launcher=None,
               cooldown_s: float = 300.0, repair_enabled=None,
               dsh_launcher=None, mission_launcher=None,
               local_llm_launcher=None, bge_launcher=None,
-              tsa_launcher=None) -> dict:
+              tsa_launcher=None, boot_check_launcher=None) -> dict:
     """Observe 11 layers + App; repair only the safe, reversible part.
 
     ★ 2026-11-19：App 总守护（chief guardian）契约。
@@ -656,6 +674,24 @@ def supervise(root=".", sensors: dict = None, launcher=None,
         actions.append({"action": "repair_tsa", "result": _tres, "ts": now})
         _event(r, {"ts": now, "role": ROLE,
                    "event": "repair_tsa", "result": _tres})
+    # 启动链证据过期：只读刷新（6h 冷却），保持 boot readiness 证据新鲜。
+    _boot_ev = (((project.get("components") or {}).get("evidence") or {})
+                .get("docs/boot_readiness_latest.json") or {})
+    if (repair_enabled and app_ok and _boot_ev
+            and _boot_ev.get("fresh") is False
+            and (now - float(st.get("last_boot_check") or 0)) >= 21600):
+        _bcl = boot_check_launcher or _default_boot_check_launcher
+        try:
+            _bres = _bcl(r)
+        except Exception as exc:  # noqa: BLE001
+            _bres = {"ok": False, "error": "%s: %s" % (
+                type(exc).__name__, str(exc)[:200])}
+        st["last_boot_check"] = now
+        st["boot_checks"] = int(st.get("boot_checks") or 0) + 1
+        actions.append({"action": "refresh_boot_readiness",
+                        "result": _bres, "ts": now})
+        _event(r, {"ts": now, "role": ROLE,
+                   "event": "refresh_boot_readiness", "result": _bres})
     # 队列有 pending 但 mission_worker 不在：安全拉起一个（常驻锁防重复）。
     if (repair_enabled
             and any(a.get("kind") == "mission_worker_needed"
@@ -720,6 +756,7 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 "local_llm_repairs": int(st.get("local_llm_repairs") or 0),
                 "bge_repairs": int(st.get("bge_repairs") or 0),
                 "tsa_repairs": int(st.get("tsa_repairs") or 0),
+                "boot_checks": int(st.get("boot_checks") or 0),
                 "app_pid_changes_1h": int(st.get("app_pid_changes_1h") or 0),
                 "app_outages_1h": int(st.get("app_outages_1h") or 0),
                 "app_flapping": bool(st.get("app_flapping")),
@@ -799,6 +836,7 @@ def status(root=".") -> dict:
             "local_llm_repairs": int(st.get("local_llm_repairs") or 0),
             "bge_repairs": int(st.get("bge_repairs") or 0),
             "tsa_repairs": int(st.get("tsa_repairs") or 0),
+            "boot_checks": int(st.get("boot_checks") or 0),
             "app_pid_changes_1h": int(st.get("app_pid_changes_1h") or 0),
             "app_outages_1h": int(st.get("app_outages_1h") or 0),
             "app_flapping": bool(st.get("app_flapping")),

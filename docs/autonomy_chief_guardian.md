@@ -69,6 +69,9 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **队列覆盖**：`super_agent_queue.json` 的 queued/running/done/error 与最老
   queued 年龄进入全域快照；queued>0 且最老 >600s 报 `queue_stalled`(med)，
   queued>20 报 `queue_backlog`(low)。
+- **启动链证据自动保鲜**：boot_readiness 证据过期（fresh=false）时，总守护
+  只读重跑检查（6h 冷却，事件 refresh_boot_readiness，state boot_checks），
+  不让启动链证据长期失真。
 - **启动链只读就绪检查**：`scripts/boot_readiness_check.py` 只读检查 App/ supervisor/
   chief/脚本/STOP/开机启动项与目标，写 `docs/boot_readiness_latest.json`；
   当前启动项为 VBS（autonomy_daemon）+ LNK（launcher.py），app_boot/guard_boot 均 True。

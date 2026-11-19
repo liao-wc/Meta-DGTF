@@ -373,6 +373,37 @@ class TestArchitecturePolicy(unittest.TestCase):
                       tsa_launcher=lambda r: calls.append(1) or {"ok": True})
             self.assertEqual(calls, [])
 
+    def test_boot_readiness_stale_triggers_refresh(self):
+        with tempfile.TemporaryDirectory() as td:
+            sensors = {"app": {"ok": True},
+                       "architecture": {"ok": True},
+                       "project": {"ok": True, "anomalies": [],
+                                   "components": {"evidence": {
+                                       "docs/boot_readiness_latest.json": {
+                                           "fresh": False}}}}}
+            calls = []
+            g = supervise(td, sensors, cooldown_s=9999,
+                          boot_check_launcher=lambda r: calls.append(1) or {"ok": True})
+            supervise(td, sensors, cooldown_s=9999,
+                      boot_check_launcher=lambda r: calls.append(1) or {"ok": True})
+            self.assertEqual(len(calls), 1)
+            self.assertIn("refresh_boot_readiness",
+                          [a.get("action") for a in g.get("actions") or []])
+            self.assertEqual(g["state"]["boot_checks"], 1)
+
+    def test_boot_readiness_fresh_no_refresh(self):
+        with tempfile.TemporaryDirectory() as td:
+            sensors = {"app": {"ok": True},
+                       "architecture": {"ok": True},
+                       "project": {"ok": True, "anomalies": [],
+                                   "components": {"evidence": {
+                                       "docs/boot_readiness_latest.json": {
+                                           "fresh": True}}}}}
+            calls = []
+            supervise(td, sensors, cooldown_s=9999,
+                      boot_check_launcher=lambda r: calls.append(1) or {"ok": True})
+            self.assertEqual(calls, [])
+
     def test_mission_worker_needed_triggers_start_once(self):
         with tempfile.TemporaryDirectory() as td:
             sensors = {"app": {"ok": True}, "architecture": {"ok": True},
