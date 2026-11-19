@@ -109,7 +109,7 @@ def _chief(root: Path) -> dict:
 def _missions(root: Path) -> dict:
     d = root / "dgtf_memory" / "super_agent_missions"
     counts = {"queued": 0, "running": 0, "done": 0, "failed": 0,
-              "other": 0}
+              "blocked": 0, "other": 0}
     stale = []
     failed_24h = 0
     now = time.time()
@@ -224,6 +224,9 @@ def snapshot(root=".", sensors: dict = None, force: bool = False) -> dict:
     if missions.get("stale_n"):
         anomalies.append({"kind": "mission_stale", "severity": "high",
                           "detail": str(missions.get("stale_n"))})
+    if int((missions.get("counts") or {}).get("blocked") or 0) > 0:
+        anomalies.append({"kind": "mission_circuit_open", "severity": "low",
+                          "detail": str((missions.get("counts") or {}).get("blocked"))})
     # claim.lock 是常驻 OS 锁文件，内容是最后一次持有者 pid；进程退出后
     # 内容仍是旧 pid 属正常，不做异常（claim_next 用 msvcrt/fcntl 锁）。
     evidence = _evidence(r)

@@ -82,6 +82,16 @@ class TestProjectHealth(unittest.TestCase):
         self.assertNotIn("mission_claim_lock_stale", kinds)
         self.assertEqual(d["components"]["missions"]["stale_n"], 1)
 
+    def test_blocked_circuit_is_reported(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, m = self._mk(td)
+            self._mission(m, "cb", "blocked", time.time())
+            d = ph.snapshot(td, {"app": {"ok": True},
+                                 "dsh": {"ok": True},
+                                 "architecture": {"ok": True}}, force=True)
+        self.assertIn("mission_circuit_open",
+                      {a.get("kind") for a in d["anomalies"]})
+
     def test_queued_mission_without_worker_needs_worker(self):
         with tempfile.TemporaryDirectory() as td:
             root, m = self._mk(td)
