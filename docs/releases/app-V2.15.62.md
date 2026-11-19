@@ -27,3 +27,8 @@
 - 80 × test_sa_core 串行，真实执行 1234.1s（20.6 分钟）。
 - 结果：done 80/80，无失败、无取消、无超时。
 - 证据：docs/reports/long_task_soak_30m_20261120.json
+
+## 120 步 30 分钟级 Soak（补充）
+- 120 × test_sa_core 串行，真实执行 1695.8s（28.3 分钟）。
+- 结果：done 120/120，无失败、无取消、无超时、无状态丢失。
+- 证据：docs/reports/long_task_soak_30m_120_20261120.json
