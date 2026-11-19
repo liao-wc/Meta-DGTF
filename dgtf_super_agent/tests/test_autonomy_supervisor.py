@@ -325,6 +325,21 @@ class TestChiefGuardian(unittest.TestCase):
             self.assertEqual(row["status"], "done")
             self.assertEqual(row.get("resolved_by"), "guardian_auto")
 
+    def test_scan_runs_for_bge_duplicate_without_flapping(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            now = time.time()
+            st = guard_mod._load_state(root)
+            st["app_flapping"] = False
+            st["bge_procs"] = 4
+            st["automation_scan_ts"] = now - 400
+            guard_mod._save_state(root, st)
+            calls = []
+            supervise(td, {"app": {"ok": True, "pid": 123}},
+                      cooldown_s=9999,
+                      automation_scanner=lambda: calls.append(1) or {})
+            self.assertEqual(len(calls), 1)
+
     def test_chief_restart_pid_change_is_not_external(self):
         with tempfile.TemporaryDirectory() as td:
             down = {"app": {"ok": False, "error": "down", "pid": 111,

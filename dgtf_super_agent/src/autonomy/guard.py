@@ -732,7 +732,11 @@ def supervise(root=".", sensors: dict = None, launcher=None,
     # 自动化归因：flapping 时每 5min 只读扫描无头浏览器/BGE 进程数。
     _scan_iv = (60.0 if int(st.get("headless_count") or 0) > 0
                 else 300.0)
-    if st["app_flapping"] and (
+    _need_scan = bool(
+        st["app_flapping"]
+        or int(st.get("bge_procs") or 0) > 2
+        or int(st.get("headless_count") or 0) > 0)
+    if _need_scan and (
             now - float(st.get("automation_scan_ts") or 0) >= _scan_iv):
         try:
             _scan = (automation_scanner or _automation_scan)()

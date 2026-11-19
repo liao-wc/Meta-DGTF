@@ -38,6 +38,8 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **自动化证据进全域健康**：restarts 组件带 headless_count/bge_procs/
   automation_scan_age_s；扫描 15min 内命中无头浏览器报 `headless_automation`(low)，
   BGE 进程>2 报 `bge_duplicate`(low)，项目健康/总守护异常同步可见。
+- **归因扫描触发扩展**：即使 flapping 已清，只要上轮 headless>0 或 BGE 进程>2 仍继续扫描，
+  直至重复/自动化消失；避免重复实例证据与动作长期陈旧。
 - **自适应归因频率**：上次扫描命中 headless 时，下一次扫描间隔缩到 60s（否则 300s），
   提高抓到外部短时自动化的概率；BGE 重复实例同时写 open 动作
   `guardian:bge_duplicate`。
