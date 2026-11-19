@@ -132,6 +132,9 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json-out", default=str(DEF_JSON))
     ap.add_argument("--report-dir", default=str(DEF_REPORT))
+    ap.add_argument("--close-observations", action="store_true",
+                    help="把 verdict=keep_observe 的 knowledge 观察项标记 closed"
+                         "（知识条目保留，triage 变化会生成新提案）")
     a = ap.parse_args(argv)
     know = _knowledge_rows()
     props = []
@@ -163,6 +166,17 @@ def main(argv=None) -> int:
         rec["self_reviews"] = hist[-8:]
         rec["self_review"] = review
         rec["reviewed_at"] = review["reviewed_at"]
+        # ★ 观察项收口：knowledge observe 没有可执行动作，长期挂在 pending 会让
+        #   「待人工确认」失真（审的是观察项，不是决策项）。仅显式传
+        #   --close-observations 时收口，知识库条目原样保留，可复评。
+        if (a.close_observations and origin == "agent_daemon_knowledge"
+                and str(review.get("verdict") or "") == "keep_observe"
+                and _st in ("pending", "human_confirmation_required")):
+            rec["status"] = "closed"
+            rec["closed_at"] = time.time()
+            rec["closed_reason"] = ("keep_observe：观察项，无可执行动作；"
+                                    "知识条目保留，triage 变化会重新提案")
+            _st = "closed"
         _atomic_json(p, rec)
         props.append({"id": rec.get("id"),
                       "title": (rec.get("task") or {}).get("title") or "",
@@ -177,16 +191,22 @@ def main(argv=None) -> int:
                if str(x.get("status") or "") in _human_statuses]
     _closed_obs = [x for x in props
                    if str(x.get("status") or "") == "closed"]
+    # ★ 口径修正：human_confirmation_required / need_human 原来直接等于 pending
+    #   数量，把「知识观察项」也算成人工确认项，读数虚高且误导巡检。现在只统计
+    #   真正需要人工决策的 verdict；观察项走 --close-observations 收口。
+    _human_gate = {"human_review", "human_p0", "needs_design_review"}
+    _need_human = [x for x in props
+                   if str(x.get("verdict") or "") in _human_gate]
     summary = {
         "ok": True, "ts": time.time(),
         "pending": len(_active),
         "reviewed_total": len(props),
         "closed_observations": len(_closed_obs),
-        "human_confirmation_required": len(_active),
+        "human_confirmation_required": len(_need_human),
         "statuses": dict(Counter(x.get("status") for x in props)),
         "verdicts": dict(counts), "risks": dict(risks),
         "auto_fix_candidates": len(auto),
-        "need_human": len(_active),
+        "need_human": len(_need_human),
         "items": props,
     }
     out = Path(a.json_out)

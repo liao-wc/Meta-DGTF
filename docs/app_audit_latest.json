@@ -1,11 +1,11 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1795097193.1606483,
+ "ts": 1795098888.0305884,
  "n": 55,
  "fails": [],
  "warnings": [
-  "无待处理提案（知识复评除外）: pending=4 knowledge=0",
+  "无待处理提案（知识复评除外）: pending=5 knowledge=1",
   "V2 自动策略按设计冻结：自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
  ],
  "checks": [
@@ -17,17 +17,17 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 17ms"
+   "detail": "code=200 53ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 2542ms"
+   "detail": "code=200 42644ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 959ms"
+   "detail": "code=200 1334ms"
   },
   {
    "name": "GET /api/tasks",
@@ -37,62 +37,62 @@
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 52ms"
+   "detail": "code=200 360ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 18ms"
+   "detail": "code=200 15ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 18ms"
+   "detail": "code=200 46ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 1642ms"
+   "detail": "code=200 1432ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 705ms"
+   "detail": "code=200 625ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 348ms"
+   "detail": "code=200 241ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 651ms"
+   "detail": "code=200 490ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 18ms"
+   "detail": "code=200 368ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 1183ms"
+   "detail": "code=200 1814ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 1826ms"
+   "detail": "code=200 1273ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 15ms"
+   "detail": "code=200 17ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.15.47-refresh1"
+   "detail": "2.15.49"
   },
   {
    "name": "GET /static/index.html",
@@ -137,7 +137,7 @@
   {
    "name": "无待处理提案（知识复评除外）",
    "ok": false,
-   "detail": "pending=4 knowledge=0"
+   "detail": "pending=5 knowledge=1"
   },
   {
    "name": "本地模型服务 /health",
@@ -267,12 +267,12 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "tic/style.css\",\n   \"ok\": true,\n   \"size\": 243967,\n   \"error\": \"\",\n   \"sha256\": \"cf89eb6bd3bed11f7febb4ca6116bf2d083df85c9718dc8e76f1a55c935d98ba\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 101908,\n   \"error\": \"\",\n   \"sha256\": \"93528c258175ec7848f0b48abf8343f703cbf141"
+   "detail": "atic/style.css\",\n   \"ok\": true,\n   \"size\": 245184,\n   \"error\": \"\",\n   \"sha256\": \"6dd79058a4660d2157db1ae12a8d0d4a743fe06d9f0887dab2b25866942a37c2\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 102596,\n   \"error\": \"\",\n   \"sha256\": \"6d9a346e6f8e14f6bb791451507d9253c32c57c"
   },
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": ",\n   \"detail\": \"['2.15.47-refresh1']\"\n  },\n  {\n   \"name\": \"�� README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.47\"\n  },\n  {\n   \"name\": \"App README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.47\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.47\"\n  },\n  {\n   \"name\": \"����"
+   "detail": "ok\": true,\n   \"detail\": \"['2.15.49']\"\n  },\n  {\n   \"name\": \"�� README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.49\"\n  },\n  {\n   \"name\": \"App README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.49\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.49\"\n  },\n  {\n   \"name\": \"����"
   },
   {
    "name": "UI 自动化回归",

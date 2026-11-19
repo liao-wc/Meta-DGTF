@@ -37,6 +37,24 @@ def _req(url, timeout=8, ctx=None, headers=None):
         return None, "", "%s: %s" % (type(e).__name__, e)
 
 
+def _req_auth(path, timeout=20, tries=2):
+    """带令牌轮换重试的 App 鉴权请求。
+
+    .access_token 会被 App 在会话/守护轮换时重写，进程启动时读一次再复用就会
+    401；高负载时 /api/status/sidebar 聚合也会超过 8s。这里每次尝试前重读令牌，
+    只对「无响应 / 401 / 429」重试，避免把令牌轮换或瞬时负载误判成系统故障。
+    """
+    code, body, err = None, "", ""
+    for _ in range(max(1, int(tries))):
+        tok = _tok()
+        sep = "&" if "?" in path else "?"
+        code, body, err = _req(BASE + path + sep + "t=" + tok, timeout=timeout,
+                               ctx=CTX, headers={"X-DGTF-Token": tok})
+        if code is not None and code not in (401, 429):
+            break
+    return code, body, err
+
+
 def _port_open(port):
     s = socket.socket(); s.settimeout(0.7)
     try:
@@ -136,7 +154,6 @@ def main() -> int:
     ap.add_argument("--wait", type=float, default=45.0)
     args = ap.parse_args()
     checks, fails, warns, repairs = [], [], [], []
-    tok = _tok()
 
     def ck(name, ok, detail="", hard=True):
         checks.append({"name": name, "ok": bool(ok), "detail": str(detail)[:400]})
@@ -144,11 +161,11 @@ def main() -> int:
             (fails if hard else warns).append(name + (": " + str(detail)[:200] if detail else ""))
 
     # App HTTP
-    code, body, err = _req(BASE + "/api/health?t=" + tok, ctx=CTX, headers={"X-DGTF-Token": tok})
+    code, body, err = _req_auth("/api/health")
     ck("App 8765 /api/health", code == 200, "code=%s %s" % (code, err))
-    code2, body2, err2 = _req(BASE + "/api/status/sidebar?t=" + tok, ctx=CTX, headers={"X-DGTF-Token": tok})
+    code2, body2, err2 = _req_auth("/api/status/sidebar")
     ck("App /api/status/sidebar", code2 == 200, "code=%s %s" % (code2, err2))
-    code3, body3, err3 = _req(BASE + "/api/dsh/guard?t=" + tok, ctx=CTX, headers={"X-DGTF-Token": tok})
+    code3, body3, err3 = _req_auth("/api/dsh/guard")
     try:
         g = json.loads(body3) if code3 == 200 else {}
     except Exception:
@@ -229,17 +246,21 @@ def main() -> int:
 
     # task/proposal from sidebar/API
     try:
-        tcode, tbody, _ = _req(BASE + "/api/tasks?t=" + tok, ctx=CTX, headers={"X-DGTF-Token": tok})
+        tcode, tbody, _ = _req_auth("/api/tasks")
         tasks = (json.loads(tbody).get("tasks") if tcode == 200 else []) or []
         running = [t for t in tasks if str(t.get("status")) in ("running", "queued")]
         ck("无 running/queued 任务", not running, "running=%d" % len(running), hard=False)
+        # 401/超时时不能默认成 0 —— 旧实现会把「读不到」静默判成「没有待办」。
+        ck("任务列表可读", tcode == 200, "code=%s" % tcode, hard=False)
     except Exception:
         running = []
     try:
-        pcode, pbody, _ = _req(BASE + "/api/dsh/proposals?t=" + tok, ctx=CTX, headers={"X-DGTF-Token": tok})
+        # 提案列表是大响应（~0.8MB / 300 条），App 繁忙时首包可超过 20s。
+        pcode, pbody, _ = _req_auth("/api/dsh/proposals", timeout=45)
         props = (json.loads(pbody).get("proposals") if pcode == 200 else []) or []
         pending = [p for p in props if str(p.get("status")) == "pending"]
         ck("提案 pending <= 20", len(pending) <= 20, "pending=%d" % len(pending), hard=False)
+        ck("提案列表可读", pcode == 200, "code=%s" % pcode, hard=False)
     except Exception:
         pending = []
 
