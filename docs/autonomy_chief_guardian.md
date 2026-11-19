@@ -131,6 +131,8 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **启动链只读就绪检查**：`scripts/boot_readiness_check.py` 只读检查 App/ supervisor/
   chief/脚本/STOP/开机启动项与目标，写 `docs/boot_readiness_latest.json`；
   当前启动项为 VBS（autonomy_daemon）+ LNK（launcher.py），app_boot/guard_boot 均 True。
+- **重证据 2h 保鲜**：app_audit/ui_audit 阈值与刷新冷却对齐系统检查（2h），
+  系统检查“总守护”详情新增 version_enters/latest。
 - **重证据自动刷新**：app_audit 过期时后台跑 `app_full_check.py`（同时刷新
   ui_audit），12h 冷却；app_version 漂移刷新冷却缩短到 10min，跟随并发发版。
 - **轻证据 2h 保鲜**：outputs_audit / proposals_self_review / proposals_reassess /

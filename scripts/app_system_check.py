@@ -161,7 +161,8 @@ def main() -> int:
        "online=%s role=%s age_s=%s stopped=%s daemon_pid=%s "
        "app_pid=%s uptime_s=%s pid_changes=%s external_pid_changes=%s "
        "pid_changes_1h=%s outages=%s outages_1h=%s flapping=%s last_outage_s=%s"
-       " repairs=llm%s/bge%s/tsa%s automation=headless%s/bge%s"
+       " repairs=llm%s/bge%s/tsa%s automation=headless%s/bge%s "
+       "version_enters=%s latest=%s"
        % (chief.get("online"), chief.get("role"), chief.get("age_s"),
           chief.get("stopped"), chief.get("pid"), _cg.get("app_pid"),
           _cg.get("app_uptime_s"), _cg.get("app_pid_changes"),
@@ -172,7 +173,9 @@ def main() -> int:
           (chief.get("heartbeat") or {}).get("local_llm_repairs") or 0,
           (chief.get("heartbeat") or {}).get("bge_repairs") or 0,
           (chief.get("heartbeat") or {}).get("tsa_repairs") or 0,
-          _cg.get("headless_count") or 0, _cg.get("bge_procs") or 0),
+          _cg.get("headless_count") or 0, _cg.get("bge_procs") or 0,
+          _cg.get("version_enters") or 0,
+          _cg.get("version_latest_seen") or ""),
        hard=not chief.get("stopped"))
     _pj = _cg.get("project_ok")
     if _pj is not None:
