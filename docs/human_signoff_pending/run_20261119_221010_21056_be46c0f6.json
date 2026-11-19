@@ -381,25 +381,25 @@
       "status": "fail",
       "self_eval": {
         "label": "unsolved",
-        "reason": "答案全文仅为 __BUDGET_STOP__ 占位符，未提供任何因果结论或干预措施。",
+        "reason": "答案仅由 __BUDGET_STOP__ 占位符构成，未给出任何 2026 年因果证据或家庭与学校干预措施。",
         "explicit": true
       },
-      "reason": "规则验证 fail、AI 双评均为 unsolved、外部基准 not_matched，三项验证完整且一致指向不可交付，产物实质为空。",
+      "reason": "规则验证失败、AI 双评均为 unsolved、外部基准未匹配，三项一致指向答案完全缺失，故判定 fail。",
       "authority": "dsh_agent_guardian",
       "runner": "app-dsh-headless",
-      "agent_session_id": "session-ee1c9087-3eb0-4416-a94e-9f763c877e74",
-      "completed_at": "2026-11-20T02:36:44"
+      "agent_session_id": "session-04955f41-67bb-4e86-bd62-6ffe1e8b2cea",
+      "completed_at": "2026-11-20T03:39:11"
     },
     "external_validation_completed": true,
-    "completed_at": "2026-11-20T02:36:44"
+    "completed_at": "2026-11-20T03:39:11"
   },
   "artifact_trace": {
     "schema": "dgtf.artifact_trace.v1",
     "run_id": "run_20261119_221010_21056_be46c0f6",
-    "md": "20261120_023610_社交媒体与短视频使用对青少年心理健康的影.md",
+    "md": "20261120_033901_社交媒体与短视频使用对青少年心理健康的影.md",
     "md_sha256": "9ba24f3b33da9c700799aa58c6c9337525787d5b9f759ca3abef410866b3d133",
-    "packed": "20261120_023610_社交媒体与短视频使用对青少年心理健康的影.packed.json",
-    "packed_sha256": "198e30bca528c62c27fad3bb0d7eb21718c761d7fac0156f9b0aa79ed967bae7",
+    "packed": "20261120_033901_社交媒体与短视频使用对青少年心理健康的影.packed.json",
+    "packed_sha256": "d1f5106ee82744f086eb676a5e414739df8e4f0c1d4e0ce68536296a1b8808f3",
     "git_sha": "3e5981fc",
     "engine_version": "V2.4.1"
   },
@@ -441,17 +441,17 @@
         "status": "fail",
         "self_eval": {
           "label": "unsolved",
-          "reason": "答案全文仅为 __BUDGET_STOP__ 占位符，未提供任何因果结论或干预措施。",
+          "reason": "答案仅由 __BUDGET_STOP__ 占位符构成，未给出任何 2026 年因果证据或家庭与学校干预措施。",
           "explicit": true
         },
-        "reason": "规则验证 fail、AI 双评均为 unsolved、外部基准 not_matched，三项验证完整且一致指向不可交付，产物实质为空。",
+        "reason": "规则验证失败、AI 双评均为 unsolved、外部基准未匹配，三项一致指向答案完全缺失，故判定 fail。",
         "authority": "dsh_agent_guardian",
         "runner": "app-dsh-headless",
-        "agent_session_id": "session-ee1c9087-3eb0-4416-a94e-9f763c877e74",
-        "completed_at": "2026-11-20T02:36:44"
+        "agent_session_id": "session-04955f41-67bb-4e86-bd62-6ffe1e8b2cea",
+        "completed_at": "2026-11-20T03:39:11"
       },
       "external_validation_completed": true,
-      "completed_at": "2026-11-20T02:36:44"
+      "completed_at": "2026-11-20T03:39:11"
     },
     "ai": {
       "status": "fail",

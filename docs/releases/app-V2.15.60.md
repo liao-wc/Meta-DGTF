@@ -9,3 +9,7 @@
 
 ## 边界
 - UI 续跑面板仍展示 status/final；未做步骤级 UI 渲染。
+## 进度清理 + 最新完整验收（补充）
+- progress 目录同样按 7 天 / 200 条清理；单测 PASS。
+- 最新 full acceptance：PASS 40 / SKIP 9 / FAIL 0。
+- 说明：步骤级 UI 渲染未上线，避免配置页 DOM 重渲染竞态；进度 API 已可用。
