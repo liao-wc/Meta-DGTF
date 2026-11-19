@@ -107,6 +107,27 @@ class TestMoreRuntime(unittest.TestCase):
         names = [a.get("name") for a in out["actions"]]
         self.assertIn("open_sheet", names)
 
+    def test_ack_updates_trace(self):
+        with tempfile.TemporaryDirectory() as td:
+            rt = ActionRuntime(td)
+            out = rt.run("打开SA面板", mode="auto")
+            tid = out["trace_id"]
+            rt.ack(tid, 0, True)
+            t = rt.get_trace(tid)
+        self.assertTrue(t.get("acks"))
+        self.assertTrue(t["acks"][0].get("ok"))
+
+    def test_preferred_backend_from_stats(self):
+        from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+            ActionStats, preferred_backend)
+        with tempfile.TemporaryDirectory() as td:
+            st = ActionStats(td)
+            for _ in range(3):
+                st.record("backend", "remote", True, 100)
+                st.record("backend", "dsh", True, 600)
+            pref = preferred_backend(td, min_n=3)
+        self.assertEqual(pref, "remote")
+
 
 if __name__ == "__main__":
     unittest.main()

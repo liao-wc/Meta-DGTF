@@ -1030,7 +1030,7 @@ kbd{font-family:var(--f-mono);font-size:10.5px;line-height:1;color:var(--t2);
   border:1px solid var(--st-error-bd);
   transition:background .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease)}
 .rl-retry:hover{background:rgba(180,35,24,.18);border-color:rgba(180,35,24,.55);color:#8F1C13}
-.rl-retry:active{transform:translateY(1px)}
+.rl-retry:active{filter:brightness(.94)}
 .rl-retry:disabled{opacity:.55;cursor:default;transform:none}
 .rl-retry.hidden{display:none}
 /* ★ 选择器写两级（`.runlog .runlog-body`）：元素同时带着 `.log`，而 `.log` 的
@@ -3365,8 +3365,15 @@ html[data-theme] body .corner-actions .icon-btn::after{
   animation:cornerNeonPulse 2.2s ease-in-out infinite alternate;
 }
 @keyframes cornerNeonPulse{
-  from{opacity:.30;transform:scale(.94);}
-  to{opacity:1;transform:scale(1.03);}
+  from{opacity:.30;}
+  to{opacity:1;}
+}
+/* 头部按钮点击只变亮度，不做位移/缩放，避免点击时视觉抖动 */
+.corner-actions .icon-btn:active,
+.rl-head-l button:active,
+.rl-head-r button:active,
+.sheet-head .icon-btn:active{
+  transform:none !important;
 }
 
 /* 输入框：蓝色荧光边框 + 外圈呼吸 */

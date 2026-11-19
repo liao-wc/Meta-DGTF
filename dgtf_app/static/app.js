@@ -2155,7 +2155,7 @@ async function openRunningUnifiedConversation(run) {
   const _meta = document.getElementById("rl-meta");
   const badge = document.getElementById("rl-badge");
   if (_q) _q.textContent = _saViewTitle(run);
-  if (_meta) _meta.textContent = "Super Agent · running";
+  if (_meta) _meta.textContent = "Super Agent";
   if (badge) { badge.className = "badge"; badge.textContent = "运行中"; }
   _saBindRetryBadge(badge);
   const startedAt = Number(run.created || (Date.now() / 1000));
@@ -2184,7 +2184,7 @@ async function openRunningUnifiedConversation(run) {
                     source: "unified", ts: i};
           }), procId);
         }
-        if (_meta) _meta.textContent = "Super Agent · " + String(cur.status || "running");
+        if (_meta) _meta.textContent = "Super Agent";
         if (finalEl && cur.final) {
           var _src = Array.isArray(cur.sources) ? cur.sources : [];
           var _srcTxt = _src.map(function (s) {
@@ -4549,7 +4549,7 @@ function showDgtfAgentShell(question) {
   document.body.classList.add('stage-run');
   const q = $('#rl-question'); if (q) q.textContent = question;
   const meta = $('#rl-meta');
-  if (meta) meta.textContent = 'Super Agent · ' + (dgtfAgentCfg.backend || 'dry') + ' · 四子 Agent + 总 Agent';
+  if (meta) meta.textContent = 'Super Agent';
   const bd = $('#rl-badge');
   if (bd) { bd.className = 'badge running'; bd.textContent = '运行中'; }
   const retry = $('#rl-retry'); if (retry) retry.classList.add('hidden');
@@ -4578,7 +4578,7 @@ function renderDgtfAgentResult(question, d) {
   const bd = $('#rl-badge');
   if (bd) { bd.className = 'badge ' + (ok ? 'done' : 'running'); bd.textContent = ok ? '完成' : (total.status || '运行结束'); }
   const meta = $('#rl-meta');
-  if (meta) meta.textContent = 'Super Agent · ' + (d.backend || 'dry') + ' · '
+  if (meta) meta.textContent = 'Super Agent';
     + (team.rounds || 1) + ' 轮 · ' + (usage.calls ? ('calls ' + usage.calls + ' / tokens ' + usage.tokens) : 'dry');
   let html = '<div class="rl-lane rl-boot">'
     + '<div class="rl-lane-head">Super Agent · 四子 Agent + 总 Agent</div>'
@@ -5131,8 +5131,7 @@ async function startAutonomousRun(question, cfg, resume) {
           if (ss) ss.value = dgtfAgentSession;
         }
         if (st.runId) dgtfAgentRunId = st.runId;
-        if (meta) meta.textContent = 'Super Agent · ' + (st.status || 'running')
-          + ' · 工具 ' + st.tools + ' · tokens ' + (st.tokens || 0);
+        if (meta) meta.textContent = 'Super Agent';
       }
     }
     if (buf.trim()) {
@@ -5141,8 +5140,7 @@ async function startAutonomousRun(question, cfg, resume) {
     if (!st.done && !st.error) st.status = 'done';
     const bd = $('#rl-badge');
     if (bd) { bd.className = 'badge ' + (st.error ? 'done' : 'done'); bd.textContent = st.error ? '失败' : '完成'; }
-    if (meta) meta.textContent = 'Super Agent · ' + (st.status || 'done')
-      + ' · 工具 ' + st.tools + ' · tokens ' + (st.tokens || 0);
+    if (meta) meta.textContent = 'Super Agent';
     if (typeof agentLogAction === 'function') {
       agentLogAction('Super Agent', (st.error ? '失败：' + st.error : '完成'), !st.error);
     }
@@ -6453,11 +6451,7 @@ async function startUnifiedSaHome(question) {
     if (run.status === "queued") txt += "\n排队位置：" + String(run.position || 1);
     else if (p.elapsed_s != null) txt += "\n已运行 " + String(p.elapsed_s) + "s · 消息 " + String(p.messages || 0) + " 条";
     if (stEl) stEl.textContent = txt;
-    if (_homeMeta) {
-      _homeMeta.textContent = "Super Agent · " + String(run.status || "running")
-        + (p.elapsed_s != null ? (" · 已运行 " + String(p.elapsed_s) + "s") : "")
-        + (p.messages != null ? (" · 消息 " + String(p.messages)) : "");
-    }
+    if (_homeMeta) _homeMeta.textContent = "Super Agent";
     if (stepEl) {
       const tl = Array.isArray(run.timeline) ? run.timeline : null;
       if (tl && tl.length) {
@@ -6552,6 +6546,7 @@ async function startUnifiedSaHome(question) {
     _render(run, "已提交");
     if (run.kind === "app_action") {
       try { _saControlExecuteAction(run); } catch (_) {}
+      if (run.trace_id) _saControlAck(run.trace_id, 0, true);
     } else if (run.kind === "app_actions") {
       try {
         (run.actions || []).forEach(function (a, i) {
@@ -6561,6 +6556,7 @@ async function startUnifiedSaHome(question) {
             id: String(run.id || "app_actions") + "#" + i,
             kind: "app_action", action: a
           });
+          if (run.trace_id) _saControlAck(run.trace_id, i, true);
         });
       } catch (_) {}
     }
@@ -7741,7 +7737,7 @@ function renderDshConversationView() {
       }
     }
     if (_meta) {
-      _meta.textContent = (c.running ? '运行中' : '已结束') + ' · 本会话 ' + _range
+      _meta.textContent = '本会话 ' + _range
         + ' · ' + String((c.events || []).length) + ' 条事件'
         + ((c.internal_events || []).length ? (' · 内部留痕 ' + String(c.internal_events.length) + ' 条') : '');
     }
@@ -7909,8 +7905,6 @@ function renderDshView() {
     if (q) q.textContent = '与 DSH GUI 同一会话 · ' + (sidMain ? sidMain.slice(0, 8) : '…');
     if (meta) {
       const bits = [];
-      bits.push(c.status === 'error' ? '读取失败'
-        : (c.running ? (c.status === 'queued' ? '排队中' : '运行中') : '已结束'));
       if (c.turn) bits.push('第 ' + c.turn + ' 轮');
       if (c.step) bits.push('第 ' + c.step + ' 步');
       if (c.inbox) bits.push('排队 ' + c.inbox);
@@ -17865,6 +17859,17 @@ function _saControlExecuteAction(run) {
         }
       }).catch(function () {});
     }
+  } catch (_) {}
+}
+function _saControlAck(traceId, index, ok) {
+  try {
+    api("/api/sa/action/ack", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({trace_id: String(traceId || ""),
+                            index: Number(index || 0), ok: !!ok,
+                            source: "frontend"}),
+      timeout_ms: 8000
+    }).catch(function () {});
   } catch (_) {}
 }
 async function pollSuperAgentControl() {

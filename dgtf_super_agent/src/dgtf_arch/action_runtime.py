@@ -231,6 +231,12 @@ class ActionRuntime:
                              "executed": bool(_out.get("executed")),
                              "command_mode": _out.get("mode"),
                              "detail": _out})
+                try:
+                    self.stats.record("command",
+                                      str(_out.get("mode") or "auto"),
+                                      bool(_out.get("ok")), 0.0)
+                except Exception:
+                    pass
             else:
                 step.update({"executed": False, "frontend": True})
             executed.append(step)
@@ -249,6 +255,26 @@ class ActionRuntime:
                 "actions": actions, "trace_id": tid, "trace": trace,
                 "mode": trace["mode_selected"], "final": "已执行 App 控制",
                 "results": executed}
+
+    def ack(self, trace_id: str, index: int = 0, ok: bool = True,
+            source: str = "frontend") -> dict:
+        """前端执行回执：补齐 trace 并记录真实执行结果。"""
+        p = self.root / TRACE_DIR / (str(trace_id or "") + ".json")
+        try:
+            trace = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            trace = {"schema": "dgtf.sa.action_trace.v1",
+                     "trace_id": str(trace_id or "")}
+        acks = list(trace.get("acks") or [])
+        acks.append({"index": int(index or 0), "ok": bool(ok),
+                     "source": str(source or "frontend"), "ts": time.time()})
+        trace["acks"] = acks
+        try:
+            self.stats.record(str(source or "frontend"), "ack", bool(ok), 0.0)
+        except Exception:
+            pass
+        _atomic_write(p, trace)
+        return trace
 
     def _save_trace(self, trace: dict) -> None:
         _atomic_write(self.root / TRACE_DIR / (str(trace.get("trace_id")) + ".json"),
@@ -307,3 +333,25 @@ def trace_arch(root, arch: dict) -> str:
     except Exception:
         pass
     return tid
+
+
+def preferred_backend(root=".", min_n: int = 3) -> str:
+    """从 ActionStats 的 backend|name 行中选动态最优后端。"""
+    try:
+        rows = (ActionStats(root).load().get("rows") or {})
+    except Exception:
+        return ""
+    best = None
+    for key, row in rows.items():
+        if not str(key).startswith("backend|"):
+            continue
+        n = int((row or {}).get("n") or 0)
+        if n < int(min_n):
+            continue
+        name = str(key).split("|", 1)[1]
+        ok = int((row or {}).get("ok") or 0) / max(1, n)
+        lat = float((row or {}).get("latency_ms") or 0)
+        score = ok - min(0.3, lat / 30000.0)
+        if best is None or score > best[0]:
+            best = (score, name)
+    return best[1] if best else ""

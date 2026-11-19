@@ -2487,6 +2487,15 @@ def main() -> int:
           "RUN ID：" in js
           and "RUN ID ${esc(r.stamp" in js,
           "")
+    check("运行视图副标题不显示 running/状态",
+          "Super Agent · running" not in js
+          and "Super Agent · \" + String(cur.status" not in js
+          and "Super Agent · \" + (st.status" not in js,
+          "")
+    check("头部按钮点击不抖动",
+          "transform:scale(.94)" not in css
+          and "transform:none !important" in css,
+          "")
     check("对话自动追踪最新消息：沿用跟随中/已暂停按钮 + 空闲跟随 + 用户滚动暂停",
           'id="dsh-follow-btn"' in html
           and html.count('id="dsh-follow-btn"') == 1

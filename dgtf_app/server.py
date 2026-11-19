@@ -22704,6 +22704,16 @@ class Handler(BaseHTTPRequestHandler):
                     #   时仍以显式为准（plan 里 backend 优先于一切）。
                     if _payload_ur.get("prefer_backend"):
                         _d_ctx["prefer_backend"] = str(_payload_ur["prefer_backend"])
+                    else:
+                        try:
+                            from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                                preferred_backend as _pref_be)
+                            _pb = _pref_be(
+                                Path(__file__).resolve().parent.parent)
+                            if _pb:
+                                _d_ctx["prefer_backend"] = _pb
+                        except Exception:
+                            pass
                     for _k in ("backend", "engine", "route", "rounds",
                                "use_kernel_engine", "output_mode",
                                "actions", "dry_run", "needs_tools",
@@ -23584,6 +23594,19 @@ class Handler(BaseHTTPRequestHandler):
                     input_text=str(_e.get("stdin") or ""),
                     allow_risk=bool(_e.get("allow_risk")))
                 return self._json(_out, 200 if _out.get("ok") else 400)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/sa/action/ack":
+            try:
+                _ak = self._read_json() or {}
+                from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                    ActionRuntime as _ART_ack)
+                _tr = _ART_ack(Path(__file__).resolve().parent.parent).ack(
+                    str(_ak.get("trace_id") or ""),
+                    int(_ak.get("index") or 0),
+                    bool(_ak.get("ok", True)),
+                    str(_ak.get("source") or "frontend"))
+                return self._json({"ok": True, "trace": _tr})
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/sa/action/run":
