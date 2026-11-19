@@ -344,10 +344,10 @@ def _evidence(root: Path) -> dict:
     out = {}
     for rel, max_age in (
             ("docs/app_version_latest.json", 7200),
-            ("docs/file_integrity_latest.json", 21600),
+            ("docs/file_integrity_latest.json", 7200),
             ("docs/app_audit_latest.json", 21600),
-            ("docs/outputs_audit_latest.json", 21600),
-            ("docs/proposals_self_review_latest.json", 21600),
+            ("docs/outputs_audit_latest.json", 7200),
+            ("docs/proposals_self_review_latest.json", 7200),
             ("docs/fast_gate_latest.json", 21600),
             ("docs/engine_header_latest.json", 21600),
             ("docs/app_selftest_latest.json", 21600),

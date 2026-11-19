@@ -500,6 +500,9 @@ _EVIDENCE_REFRESH = {
 _EVIDENCE_COOLDOWN = {
     "docs/app_version_latest.json": 600.0,
     "docs/app_audit_latest.json": 43200.0,
+    "docs/outputs_audit_latest.json": 7200.0,
+    "docs/proposals_self_review_latest.json": 7200.0,
+    "docs/file_integrity_latest.json": 7200.0,
 }
 
 
