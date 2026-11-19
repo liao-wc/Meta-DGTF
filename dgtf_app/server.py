@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.64"
+APP_VERSION = "2.15.65"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -18482,6 +18482,7 @@ def _sd_job_save(rec):
         _sd_job_disk_path(rec.get("id")).write_text(
             _json.dumps(rec, ensure_ascii=False, indent=1, default=str),
             encoding="utf-8")
+        _sd_job_cleanup()
     except Exception:
         pass
 
@@ -18498,6 +18499,45 @@ def _sd_job_load(jid):
         return rec
     except Exception:
         return None
+
+
+def _sd_job_cleanup(keep: int = 200):
+    try:
+        _d = Path(__file__).resolve().parent.parent / "dgtf_memory" / "source_jobs"
+        if not _d.is_dir():
+            return
+        _files = sorted(_d.glob("*.json"),
+                        key=lambda f: f.stat().st_mtime, reverse=True)
+        _cutoff = time.time() - 7 * 86400
+        for _i, _f in enumerate(_files):
+            if _i >= keep or _f.stat().st_mtime < _cutoff:
+                try:
+                    _f.unlink()
+                except Exception:
+                    pass
+    except Exception:
+        pass
+
+
+def _sd_job_list(limit: int = 20):
+    _sd_job_cleanup()
+    _d = Path(__file__).resolve().parent.parent / "dgtf_memory" / "source_jobs"
+    _rows = {}
+    try:
+        for _f in _d.glob("*.json"):
+            try:
+                _x = json.loads(_f.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            _rows[str(_x.get("id") or _f.stem)] = _x
+    except Exception:
+        pass
+    with _SD_JOBS_LOCK:
+        for _k, _v in _SD_JOBS.items():
+            _rows[_k] = dict(_v)
+    _out = sorted(_rows.values(),
+                  key=lambda x: x.get("created") or 0, reverse=True)
+    return _out[:max(1, min(100, int(limit or 20)))]
 
 
 _SD_JOBS = {}
@@ -21933,6 +21973,13 @@ class Handler(BaseHTTPRequestHandler):
                                        limit=_lim)})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/source/jobs":
+            _jlim = 20
+            try:
+                _jlim = max(1, min(100, int((q.get("limit") or ["20"])[0])))
+            except Exception:
+                pass
+            return self._json({"ok": True, "jobs": _sd_job_list(_jlim)})
         if p == "/api/super_agent/source/delivery/status":
             _sjid = str((q.get("job_id") or [""])[0] or "").strip()
             with _SD_JOBS_LOCK:

@@ -1,0 +1,13 @@
+{
+ "schema": "dgtf.source_jobs_cleanup.v1",
+ "ok": true,
+ "old_exists": false,
+ "new_exists": true,
+ "listed": [
+  "sdjob-new-cleanup",
+  "sdjob-cf51a97f5af9"
+ ],
+ "n": 2,
+ "has_persisted": true,
+ "cleanup_ok": true
+}
