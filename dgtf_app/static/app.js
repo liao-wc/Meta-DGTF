@@ -2633,6 +2633,8 @@ let saVizRuntimeBusy = false;
 let saVizAnalyticsAt = 0;
 let saVizAnalyticsBusy = false;
 let saVizAnalyticsData = null;
+let saVizCoreData = {};
+let saVizSessionsTotal = 0;
 let saVizGlobalAt = 0;
 let saVizGlobalBusy = false;
 let saVizGlobalData = null;
@@ -2724,9 +2726,6 @@ async function loadSaVizToken() {
 function applySaVizToken(tm) {
   if (!tm) return;
   saVizTm = tm;
-  const bs = document.querySelectorAll('#sa-viz-kpis .sa-viz-kpi b');
-  if (bs[8]) bs[8].textContent = String(tm.total_estimated_tokens || 0);
-  if (bs[9]) bs[9].textContent = String(((tm.history || {}).entries || 0));
   renderSaVizSpark(tm);
 }
 function renderSaVizSpark(tm) {
@@ -2882,6 +2881,7 @@ async function loadSaVizRuntime(force) {
       sc: sc || prev.sc, mi: mi || prev.mi,
       q: q || prev.q, dh: dh || prev.dh,
     };
+    renderSaVizSaKpis();
     renderSaVizTopology(saVizRuntimeData.sc, saVizRuntimeData.mi,
                         saVizRuntimeData.dh);
     renderSaVizMission(saVizRuntimeData.mi);
@@ -2976,6 +2976,41 @@ function saVizKpiCard(label, value, unit, cls) {
     + _vEsc(value) + '</b><span>' + _vEsc(label)
     + (unit ? ' · ' + _vEsc(unit) : '') + '</span></div>';
 }
+function renderSaVizSaKpis() {
+  const el = $('#sa-viz-kpis');
+  if (!el) return;
+  const core = saVizCoreData || {};
+  const st = saVizAnalyticsData || {};
+  const gm = saVizGlobalData || {};
+  const dash = gm.dash || {};
+  const cost = gm.cost || {};
+  const sc = (saVizRuntimeData || {}).sc || {};
+  const jobs = core.jobs || [];
+  const running = jobs.filter(function (x) {
+    return x.status === 'running' || x.status === 'pending';
+  }).length;
+  const pct = function (v) { return (Number(v || 0) * 100).toFixed(0) + '%'; };
+  const counts = dash.counts || {};
+  const cards = [
+    ['运行次数', st.runs || 0, ''],
+    ['完成率', st.done_rate !== undefined ? pct(st.done_rate) : '—', ''],
+    ['健康分', st.health_score !== undefined ? st.health_score : '—',
+      st.health_label || ''],
+    ['今日调用', cost.calls || 0, ''],
+    ['今日 Tokens', cost.total_tokens || 0, ''],
+    ['今日成本', '¥ ' + ((cost.current || {}).estimated_cost || 0), ''],
+    ['产物文件', counts.total_files || 0, ''],
+    ['存储', (counts.total_mb || 0) + ' MB', ''],
+    ['会话总数', saVizSessionsTotal || 0, ''],
+    ['后台任务', (core.jobsBox || {}).total || jobs.length, ''],
+    ['运行中', running, ''],
+    ['待批审批', (core.approval || {}).pending || 0, ''],
+    ['技能', sc.skills || 0, ''],
+  ];
+  el.innerHTML = cards.map(function (x) {
+    return saVizKpiCard(x[0], x[1], x[2]);
+  }).join('');
+}
 function switchSaVizTab(name) {
   const page = $('#sa-viz');
   if (!page) return;
@@ -3008,11 +3043,14 @@ async function loadSaVizGlobal(force) {
   if (saVizGlobalBusy) return;
   saVizGlobalBusy = true;
   try {
-    const [dash, cost] = await Promise.all([
+    const [dash, cost, sess] = await Promise.all([
       _vizTimeout(api('/api/dashboard'), 6000),
       _vizTimeout(api('/api/llm/cost_dashboard'), 6000),
+      _vizTimeout(api('/api/super_agent/sessions/query?limit=1'), 4000),
     ]);
     saVizGlobalData = {dash: dash || {}, cost: cost || {}};
+    saVizSessionsTotal = Number((sess && sess.total) || 0);
+    renderSaVizSaKpis();
     const c = (dash && dash.counts) || {};
     const p = (dash && dash.packed) || {};
     const stop = (dash && dash.stop) || {};
@@ -3165,6 +3203,7 @@ async function loadSaVizAnalytics(force) {  const el = $('#sa-viz-health');
       saVizAnalyticsData = st;
       renderSaVizHealth(saVizAnalyticsData);
       renderSaVizHistory((mi && mi.missions) ? mi : saVizRuntimeData.mi);
+      renderSaVizSaKpis();
       saVizAnalyticsAt = Date.now();
     } else {
       saVizAnalyticsAt = 0;
@@ -3400,25 +3439,12 @@ async function loadSaViz(force) {
     }
     saVizLastHash = vizHash;
     window.__saVizRenders = (window.__saVizRenders || 0) + 1;
-    const kpis = [
-      ['DSH 已落地', f.implemented || 0, '项'],
-      ['DSH 部分', f.partial || 0, '项'],
-      ['后台任务', jobsBox.total || jobs.length, '个'],
-      ['运行中', running, '个'],
-      ['待批计划', plansPending, '个'],
-      ['待批审批', approval.pending || 0, '个'],
-      ['团队就绪', ready, '个'],
-      ['包数量', d.package_count || 0, '个'],
-      ['会话 Tokens', tm ? (tm.total_estimated_tokens || 0) : '—', '估算'],
-      ['会话条数', tm ? ((tm.history || {}).entries || 0) : '—', '条'],
-      ['Spill', ((r.retention || {}).spill || {}).files || 0, '文件'],
-    ];
-    const kpisEl = $('#sa-viz-kpis');
-    if (kpisEl) kpisEl.innerHTML = kpis.map(function (x) {
-      return '<div class="sa-viz-kpi" title="' + _vEsc(x[0] + '：' + x[1] + x[2])
-        + '"><b>' + _vEsc(x[1]) + '</b><span>'
-        + _vEsc(x[0]) + ' · ' + _vEsc(x[2]) + '</span></div>';
-    }).join('');
+    saVizCoreData = {
+      features: f, jobsBox: jobsBox, jobs: jobs, plans: plans,
+      team: team, approval: approval, retention: r.retention || {},
+      dsh: d, config: r.config || {},
+    };
+    renderSaVizSaKpis();
     const reuseEl = $('#sa-viz-reuse');
     if (reuseEl) {
       reuseEl.innerHTML = _vBar([
