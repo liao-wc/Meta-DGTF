@@ -603,18 +603,21 @@ def list_sessions_paged(offset: int = 0, limit: int = 30, q: str = "") -> dict:
         conn.close()
     items = []
     for sid, updated_at, n, raw, title, pinned, run_status in rows:
-        last_task, preview = "", ""
+        last_task, preview, run_id = "", "", ""
         try:
             hist = json.loads(raw) if raw else []
             if hist:
-                last_task = str(hist[-1].get("task") or "")[:120]
-                preview = str(hist[-1].get("final") or "")[:160]
+                last = hist[-1] if isinstance(hist[-1], dict) else {}
+                last_task = str(last.get("task") or "")[:120]
+                preview = str(last.get("final") or "")[:160]
+                run_id = str(last.get("run_id") or "")
         except Exception:  # noqa: BLE001
             pass
         items.append({"sid": sid, "n": int(n or 0),
                       "updated_at": float(updated_at or 0),
                       "title": title or last_task or sid,
                       "last_task": last_task, "preview": preview,
+                      "run_id": run_id,
                       "pinned": int(pinned or 0),
                       "status": str(run_status or "") or "done"})
     return {"items": items, "total": int(total or 0),
@@ -693,6 +696,7 @@ def list_sessions(limit: int = 20) -> list:
                      "n": int(x.get("n") or 0),
                      "last_task": str(x.get("last_task") or "")[:200],
                      "last_final": str(x.get("preview") or "")[:300],
+                     "run_id": str(x.get("run_id") or ""),
                      "status": str(x.get("status") or "") or "done"}
                     for x in _items]
     except Exception:  # noqa: BLE001
@@ -722,7 +726,8 @@ def list_sessions(limit: int = 20) -> list:
                              "updated_at": float(updated_at or 0),
                              "n": int(n or len(hist)),
                              "last_task": str(last.get("task") or "")[:200],
-                             "last_final": str(last.get("final") or "")[:300]})
+                             "last_final": str(last.get("final") or "")[:300],
+                             "run_id": str(last.get("run_id") or "")})
             except Exception:  # noqa: BLE001
                 continue
         conn.close()

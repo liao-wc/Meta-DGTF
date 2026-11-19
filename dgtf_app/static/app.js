@@ -1738,7 +1738,8 @@ function renderSaHistoryOptions() {
     opt.value = kind + ':' + x.id;
     opt.textContent = (kind === 'dsh' ? '[DSH] ' : '[SA] ')
       + ((x.title || x.last_task || x.id) + '').slice(0, 36)
-      + ' · ' + (x.n || x.turns || 0) + ' 轮 · ID ' + String(x.id || '').slice(0, 40);
+      + ' · ' + (x.n || x.turns || 0) + ' 轮'
+      + (x.run_id ? (' · RUN ' + String(x.run_id).slice(0, 40)) : '');
     sel.appendChild(opt);
   });
   sel.onchange = function () { _saHistPick(String(sel.value || '')); };  sel.onmousedown = function () {
@@ -1945,7 +1946,8 @@ async function loadAppLiveStatus() {
       box.classList.toggle('sa-running', qrunning);
       box.classList.toggle('sa-failed', qfailed);
     } catch (_) {}
-    box.textContent = (String(window.__saCurrentSid || '').trim() || 'Super Agent')
+    box.textContent = (String(window.__saCurrentRunId || window.__saCurrentSid || '').trim()
+      || 'Super Agent')
       + ' [' + qlabel + ']：' + mode
       + ' · active ' + (agree.hit || 0) + '/' + (agree.n || 0)
       + '（近 ' + (agree.recent_hit || 0) + '/' + (agree.recent_n || 0) + '）'
@@ -2095,15 +2097,16 @@ function _saViewTitle(run) {
     const t2 = run && run.task;
     if (t2) return String(t2).slice(0, 60);
   } catch (_) {}
-  /* 兜底不再显示固定「Super Agent」，优先会话 id。 */
-  if (sid) return sid;
+  /* 兜底不再显示固定「Super Agent」，优先当前 run id，其次会话 id。 */
   if (run && run.id) return String(run.id);
+  if (sid) return sid;
   return "会话";
 }
 
 async function openRunningUnifiedConversation(run) {
   if (!run || !run.id) return false;
   const rid = String(run.id);
+  try { window.__saCurrentRunId = rid; } catch (_) {}
   if (window.__saAutoOpenRunId === rid && document.querySelector(".sa-home-turn")) return true;
   window.__saAutoOpenRunId = rid;
   window.__saUnifiedActive = true;
@@ -2152,7 +2155,7 @@ async function openRunningUnifiedConversation(run) {
   const _meta = document.getElementById("rl-meta");
   const badge = document.getElementById("rl-badge");
   if (_q) _q.textContent = _saViewTitle(run);
-  if (_meta) _meta.textContent = "统一调度 · running";
+  if (_meta) _meta.textContent = "Super Agent · running";
   if (badge) { badge.className = "badge"; badge.textContent = "运行中"; }
   _saBindRetryBadge(badge);
   const startedAt = Number(run.created || (Date.now() / 1000));
@@ -2181,7 +2184,7 @@ async function openRunningUnifiedConversation(run) {
                     source: "unified", ts: i};
           }), procId);
         }
-        if (_meta) _meta.textContent = "统一调度 · " + String(cur.status || "running");
+        if (_meta) _meta.textContent = "Super Agent · " + String(cur.status || "running");
         if (finalEl && cur.final) {
           var _src = Array.isArray(cur.sources) ? cur.sources : [];
           var _srcTxt = _src.map(function (s) {
@@ -3154,7 +3157,7 @@ async function loadDgtfAgentTrace(sidArg) {
   dgtfAgentSession = sid;
   try { localStorage.setItem('dgtf_agent_session', sid); } catch (_) {}
   try { window.__saCurrentSid = sid; } catch (_) {}
-  /* 视图标题直接显示会话 id（不再显示泛化的 Super Agent）。 */
+  /* 视图标题优先显示 run id（取该会话最近一次运行），没有则回退会话 id。 */
   const _sidTitle = document.getElementById('rl-question');
   if (_sidTitle) _sidTitle.textContent = sid;
   try {
@@ -3165,12 +3168,19 @@ async function loadDgtfAgentTrace(sidArg) {
     } catch (_) {}
     const d = await api('/api/agent/sessions/' + encodeURIComponent(sid) + '/trace');
     const events = (d && d.events) || [];
+    const _ridHist = _hist.length
+      ? String((_hist[_hist.length - 1] || {}).run_id || '') : '';
+    const _ridEvt = (events.map(function (e) { return (e && e.run_id) || ''; })
+      .filter(Boolean).slice(-1)[0]) || '';
+    const _viewId = _ridHist || _ridEvt || sid;
+    window.__saCurrentRunId = _ridHist || _ridEvt || '';
+    if (_sidTitle) _sidTitle.textContent = _viewId;
     if (!events.length && !_hist.length) {
       const _box0 = $('#runlog'), _body0 = $('#runlog-body');
       if (_box0) _box0.classList.remove('hidden', 'fading');
       if (_body0) {
-        _body0.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">会话 '
-          + esc(sid) + '</div><div class="rl-summary">该会话暂无运行过程。</div></div>';
+        _body0.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">RUN '
+          + esc(_viewId) + '</div><div class="rl-summary">该会话暂无运行过程。</div></div>';
       }
       document.body.classList.remove('stage-empty');
       document.body.classList.add('stage-run');
@@ -3195,7 +3205,7 @@ async function loadDgtfAgentTrace(sidArg) {
     document.body.classList.add('stage-run');
     const _srow = (saHistoryRows || []).find(function (x) { return x.id === sid; });
     const _stitle = (_srow && (_srow.last_task || _srow.title)) || ('历史会话 · ' + sid);
-    const q = $('#rl-question'); if (q) q.textContent = sid;
+    const q = $('#rl-question'); if (q) q.textContent = _viewId;
     const meta = $('#rl-meta');
     if (meta) meta.textContent = (_stitle.indexOf('历史会话 · ') === 0
       ? _stitle : ('历史会话 · ' + _stitle));
@@ -3222,7 +3232,7 @@ async function loadDgtfAgentTrace(sidArg) {
              + esc(encodeURIComponent(_task)) + '">重试</button> '
              + '<button class="ghost sa-hist-retry-fresh" data-task="'
              + esc(encodeURIComponent(_task)) + '">新会话重试</button></div>') : '';
-        return '<div class="rl-lane rl-boot"><div class="rl-lane-head">会话 ' + esc(sid) + ' · 历史会话</div>'
+        return '<div class="rl-lane rl-boot"><div class="rl-lane-head">RUN ' + esc(_viewId) + ' · 历史会话</div>'
           + '<div class="rl-line"><span class="rl-lab">用户</span><span class="rl-txt">' + esc(_task) + '</span></div>'
           + (_final ? ('<div class="sa-main-reply"><div class="sa-main-body">' + esc(_final) + '</div></div>') : '')
           + _stepsHtml + _retry + '</div>';
@@ -3249,7 +3259,7 @@ async function loadDgtfAgentTrace(sidArg) {
       if (msg) msg.textContent = '已载入本地会话历史：' + _rows.length + ' 条';
       return;
     }
-    body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">会话 ' + esc(sid) + ' · 历史运行</div><div id="auto-events"></div></div>';
+    body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">RUN ' + esc(_viewId) + ' · 历史运行</div><div id="auto-events"></div></div>';
     const evbox = document.getElementById('auto-events');
     const st = {tools: 0, tokens: 0, calls: 0, final: '', status: 'done', done: true, error: '', sessionId: sid, runId: ''};
     events.forEach(function (ev) { autoEvent(ev, evbox, st); });
@@ -6324,7 +6334,7 @@ function showUnifiedSaHomeView() {
   body.innerHTML = '<div class="rl-lane rl-boot rl-sa-home-view" id="sa-home-unified">'
     + '<div class="sa-home-greeting">'
     + '<div class="sa-home-greeting-main">你好！有什么可以帮你的吗？</div>'
-    + '<div class="sa-home-greeting-sub">在下方输入框发送任务；发送后显示统一调度过程与所有会话的汇聚结果。</div>'
+    + '<div class="sa-home-greeting-sub">在下方输入框发送任务；发送后显示 Super Agent 过程与所有会话的汇聚结果。</div>'
     + '</div>'
     + '</div>';
 }
@@ -6444,7 +6454,7 @@ async function startUnifiedSaHome(question) {
     else if (p.elapsed_s != null) txt += "\n已运行 " + String(p.elapsed_s) + "s · 消息 " + String(p.messages || 0) + " 条";
     if (stEl) stEl.textContent = txt;
     if (_homeMeta) {
-      _homeMeta.textContent = "统一调度 · " + String(run.status || "running")
+      _homeMeta.textContent = "Super Agent · " + String(run.status || "running")
         + (p.elapsed_s != null ? (" · 已运行 " + String(p.elapsed_s) + "s") : "")
         + (p.messages != null ? (" · 消息 " + String(p.messages)) : "");
     }
@@ -6537,7 +6547,7 @@ async function startUnifiedSaHome(question) {
     const r = await api("/api/super_agent/unified/run", {
       method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify(_saBody), timeout_ms: 60000});
-    if (!r || !r.ok) throw new Error((r && r.error) || "统一调度失败");
+    if (!r || !r.ok) throw new Error((r && r.error) || "Super Agent 失败");
     let run = r.run || {};
     _render(run, "已提交");
     if (run.kind === "app_action") {
@@ -6591,7 +6601,7 @@ async function startUnifiedSaHome(question) {
       }
     }
   } catch (e) {
-    if (stEl) stEl.textContent = "统一调度失败：" + String(e.message || e).slice(0, 160);
+    if (stEl) stEl.textContent = "Super Agent 失败：" + String(e.message || e).slice(0, 160);
     if (badge) { badge.className = "badge bad"; badge.textContent = "失败"; }
     try { _saBindRetryBadge(badge); } catch (_) {}
   }
@@ -6605,7 +6615,7 @@ async function startUnifiedSaHome(question) {
 async function startDgtfAgentRun(question) {
   question = String(question || '').trim();
   if (!question) { alert('请先输入问题'); return; }
-  /* 统一调度：本地 Super Agent 是唯一入口；按任务类型自动路由。
+  /* Super Agent：本地 Super Agent 是唯一入口；按任务类型自动路由。
      简单问答走本地自主循环，工具/项目/动作类任务交给绑定的 DSH 执行会话。 */
   const _saRawTask = superAgentTaskWithAttachments(question);
   await ensureGoalActiveForMessage(_saRawTask);
@@ -8797,7 +8807,7 @@ function renderLib(items) {
       <div class="t"><span class="t-t">${esc(r.title)} ${chipKind(r)} ${chipLayer(r)} ${chipState(r)}</span>
         <span class="t-r"><span class="num">入库 ${esc(when || '时间未知')}</span>
           <span class="num">${(r.size / 1024).toFixed(0)} KB</span>
-          <span class="num" style="font-family:var(--f-mono)">ID ${esc(r.name || '')}</span></span></div>
+          <span class="num" style="font-family:var(--f-mono)">RUN ID ${esc(r.stamp || r.run_id || r.name || '')}</span></span></div>
       ${((chipDecid(m['可判定性']) + chip(m['取向']) + chip(m['并行模式'])).trim() || r.has_packed)
         ? `<div class="m">
         ${chipDecid(m['可判定性'])} ${chip(m['取向'])} ${chip(m['并行模式'])}
@@ -12551,7 +12561,8 @@ function agentRenderDsh() {
         + '<button type="button" data-sa-act="rename" data-sid="' + esc(x.id || '') + '">重命名</button>'
         + '<button type="button" data-sa-act="del" data-sid="' + esc(x.id || '') + '">删除</button>'
         + '</span></div>'
-        + '<div class="agent-meta"><span>ID：' + esc(x.id || '') + '</span>'
+        + '<div class="agent-meta"><span>RUN ID：' + esc(x.run_id || '—') + '</span>'
+        + '<span>会话 ID：' + esc(x.id || '') + '</span>'
         + (when ? '<span>更新 ' + esc(when) + '</span>' : '<span>时间未知</span>')
         + '<span>' + esc(String(x.n || 0)) + ' 轮</span></div>'
         + '<div class="agent-q">点此查看历史会话</div></div>';
@@ -12640,11 +12651,13 @@ function agentRenderDshArt() {
     const x = it.x || {};
     if (it.kind === 'output') {
       const when = fmtTs(it.ts);
+      const _outRid = String(x.stamp || x.run_id || _saOutRunId(x) || '');
       return '<div class="agent-item agent-dsh-art-item" data-name="' + esc(x.name || '') + '">'
         + '<div class="agent-row"><span class="chip">历史产物</span>'
         + '<span class="chip">' + esc(x.kind || 'md') + '</span>'
         + '<span class="agent-t">' + esc(_saOutTitle(x)) + '</span></div>'
-        + '<div class="agent-meta"><span>ID：' + esc(String(x.name || '').slice(0, 56)) + '</span>'
+        + '<div class="agent-meta">'
+        + '<span>RUN ID：' + esc(_outRid || '—') + '</span>'
         + (when ? '<span>生成 ' + esc(when) + '</span>' : '')
         + '<span>' + esc(String(x.size || 0)) + ' B</span>'
         + (x.layer ? '<span>层 ' + esc(x.layer) + '</span>' : '')
@@ -12660,7 +12673,7 @@ function agentRenderDshArt() {
       + '<div class="agent-row"><span class="chip">产物</span>'
       + '<span class="chip">' + esc(st) + '</span>'
       + '<span class="agent-t">' + esc(x.title || x.task || x.id) + '</span></div>'
-      + '<div class="agent-meta"><span>ID：' + esc(x.id || '') + '</span>'
+      + '<div class="agent-meta"><span>RUN ID：' + esc(x.run_id || x.id || '') + '</span>'
       + (when ? '<span>生成 ' + esc(when) + '</span>' : '<span>生成时间未知</span>')
       + '<span>' + esc(String(x.size || 0)) + ' B</span>'
       + ((x.task_title || x.session_title) ? '<span>任务 ' + esc(x.task_title || x.session_title) + '</span>' : '')
@@ -17786,7 +17799,7 @@ function _saRenderDshStyleTimeline(events, targetId) {
   if (others.length) {
     parts.push('<details class="sa-proc-group sa-dsh-group sa-grp-step" open>'
       + '<summary><span class="sa-proc-title">调度过程</span>'
-      + '<span class="sa-dsh-group-sub">统一调度步骤</span>'
+      + '<span class="sa-dsh-group-sub">Super Agent 步骤</span>'
       + '<span class="sa-proc-count">' + others.length + " 条</span></summary>"
       + '<div class="sa-proc-body">' + others.map(function (e, i) {
           var typ = String(e.type || "step");
@@ -17903,7 +17916,7 @@ async function startSuperAgentControl() {
         priority: Number((priorityEl && priorityEl.value) || 5),
         local_session_id: String(dgtfAgentSession || "")}),
       timeout_ms: 60000});
-    if (!r || !r.ok) throw new Error((r && r.error) || "统一调度失败");
+    if (!r || !r.ok) throw new Error((r && r.error) || "Super Agent 失败");
     const run = r.run || {};
     if (msg) msg.textContent = "已提交 · " + _saCtrlText(run.kind || "");
     if (inp) inp.value = "";
@@ -17911,7 +17924,7 @@ async function startSuperAgentControl() {
     _saControlExecuteAction(run);
     pollSuperAgentControl();
   } catch (e) {
-    if (msg) msg.textContent = "统一调度失败：" + String(e.message || e).slice(0, 100);
+    if (msg) msg.textContent = "Super Agent 失败：" + String(e.message || e).slice(0, 100);
   } finally { if (btn) btn.disabled = false; }
 }
 function initSuperAgentUnified() {
@@ -18753,8 +18766,8 @@ function saSessRender() {
       + '<span style="' + S.meta + '">' + (x.n || 0) + " 轮 · " + saSessEsc(saSessAgo(x.updated_at)) + "</span>"
       + "</div>"
       + (x.preview ? '<div style="' + S.prev + '">' + saSessEsc(x.preview) + "</div>" : "")
-      + '<div style="font-size:10px;color:#9CA3AF;margin-top:2px;font-family:var(--f-mono)">ID：'
-      + saSessEsc(x.sid) + "</div>"
+      + '<div style="font-size:10px;color:#9CA3AF;margin-top:2px;font-family:var(--f-mono)">RUN ID：'
+      + saSessEsc(x.run_id || '—') + '　会话 ID：' + saSessEsc(x.sid) + "</div>"
       + '<div style="' + S.acts + '">'
       + '<button data-act="load" style="' + S.btn + '">载入</button>'
       + '<button data-act="pin" style="' + S.btn + '">' + (x.pinned ? "取消置顶" : "置顶") + "</button>"
