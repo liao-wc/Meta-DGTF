@@ -486,5 +486,26 @@
     "rejected"
   ],
   "authority": "human_signoff",
-  "status": "pending"
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "unsolved",
+  "comment": "",
+  "signed_at": "2026-11-19T22:51:53",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-19T14:51:56+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "human_quality": "human_unsolved",
+  "human_ready": false,
+  "record_hash": "61684132c4ac6c0e25eee996d2bf22b948202fb38c6f5775e5b36bd9633135f1"
 }

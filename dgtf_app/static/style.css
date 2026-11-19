@@ -4051,6 +4051,17 @@ html[data-theme] body .sa-process-details{
 .sa-code-wrap:hover .sa-code-copy{opacity:1}
 .sa-code-copy:hover{color:var(--t1);background:rgba(96,165,250,.18)}
 .sa-nav-current{outline:1px solid rgba(96,165,250,.55);outline-offset:2px;border-radius:8px}
+/* 小按钮固定宽度：文案变化（复制→已复制）不引起布局抖动 */
+#rl-copy-all{height:20px;min-width:42px;padding:0 7px;font-size:10px;line-height:18px;text-align:center;flex:0 0 auto}
+.sa-code-copy{min-width:58px;text-align:center;transition:none}
+.sa-main-actions .pill{min-width:64px;text-align:center}
+#sa-viz-auto{min-width:112px;text-align:center}
+#sa-viz-auto:active,#sa-viz-export:active,#sa-viz-link:active,
+#rl-copy-all:active,.sa-code-copy:active,.sa-main-actions .pill:active{
+  transform:none !important
+}
+.sa-main-actions,.rl-head-r{min-width:0}
+.sa-code-wrap{contain:layout paint}
 .slash-hints{position:absolute;left:12px;right:12px;bottom:calc(100% + 6px);z-index:50;background:rgba(12,18,36,.97);border:1px solid var(--hair);border-radius:10px;box-shadow:0 16px 50px rgba(0,0,0,.45);padding:5px;max-height:220px;overflow:auto}
 .slash-hints.hidden{display:none !important}
 .slash-item{display:flex;justify-content:space-between;gap:12px;padding:7px 9px;border-radius:7px;cursor:pointer;font-size:11.5px;color:var(--t2)}

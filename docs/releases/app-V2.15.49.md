@@ -12,3 +12,8 @@
 - real_sa_actions 3/3 PASS
 - real_restore_rollback 5/5 PASS
 - real_write_audit：文件不存在 + audit_blocked
+## 真实写文件 E2E（补充）
+- 支持「创建文件/新建文件/写入/保存到/生成」+ 内容解析。
+- DAG 路径也执行写入兜底，并产出 tool write_file 证据。
+- E2E：tmp/sa_real_write.txt = hello-from-SA，status=done，180s。
+- 证据：docs/reports/real_write_e2e_20261119.json

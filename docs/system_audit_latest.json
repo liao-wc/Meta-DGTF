@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1795099539.9321618,
+ "ts": 1795100501.272602,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -21,12 +21,12 @@
   {
    "name": "App 总守护（SA 自主层）",
    "ok": true,
-   "detail": "online=True role=app_chief_guardian age_s=1.6 stopped=False daemon_pid=3992 app_pid=29896 uptime_s=926.6 pid_changes=112 external_pid_changes=70 pid_changes_1h=7 outages=27 outages_1h=1 flapping=True last_outage_s=29.2 repairs=llm0/bge0/tsa0 automation=headless0/bge2 version_enters=4 latest=2.15.49"
+   "detail": "online=True role=app_chief_guardian age_s=2.6 stopped=False daemon_pid=29948 app_pid=18252 uptime_s=164.4 pid_changes=115 external_pid_changes=73 pid_changes_1h=7 outages=27 outages_1h=1 flapping=True last_outage_s=29.2 repairs=llm0/bge0/tsa0 automation=headless0/selenium0/bge2 version_enters=4 latest=2.15.49 busy=0"
   },
   {
    "name": "项目全域健康（总守护视角）",
    "ok": true,
-   "detail": "project_ok=True anomalies=['app_health_degraded', 'app_flapping', 'external_automation_action', 'evidence_failed']"
+   "detail": "project_ok=True anomalies=['app_cpu_high', 'app_flapping', 'external_automation_action']"
   },
   {
    "name": "本地 LLM 8772 /health",
@@ -80,8 +80,8 @@
   },
   {
    "name": "无 running/queued 任务",
-   "ok": false,
-   "detail": "running=1"
+   "ok": true,
+   "detail": "running=0"
   },
   {
    "name": "任务列表可读",
@@ -111,22 +111,22 @@
   {
    "name": "_audit_tmp 大小 < 100MB",
    "ok": true,
-   "detail": "size=30725296B"
+   "detail": "size=30718030B"
   },
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=652s"
+   "detail": "age=1613s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=2317s"
+   "detail": "age=3278s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=2280s"
+   "detail": "age=3241s"
   },
   {
    "name": "静态缓存版本一致",
@@ -135,11 +135,9 @@
   }
  ],
  "fails": [],
- "warnings": [
-  "无 running/queued 任务: running=1"
- ],
+ "warnings": [],
  "repairs": [],
  "free_gb": 261.8,
- "outputs_size_mb": 1580.7,
- "memory_size_mb": 10560.9
+ "outputs_size_mb": 1581.0,
+ "memory_size_mb": 10564.7
 }
