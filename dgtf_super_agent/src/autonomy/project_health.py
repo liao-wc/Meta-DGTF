@@ -215,13 +215,23 @@ def _restarts(root: Path) -> dict:
             return int(g.get(key) or 0)
         except Exception:  # noqa: BLE001
             return 0
+    _scan_ts = 0.0
+    try:
+        _scan_ts = float(g.get("automation_scan_ts") or 0)
+    except Exception:  # noqa: BLE001
+        _scan_ts = 0.0
     return {"available": True,
             "pid_changes_1h": _i("app_pid_changes_1h"),
             "outages_1h": _i("app_outages_1h"),
             "flapping": bool(g.get("app_flapping")),
             "external_pid_changes": _i("external_app_pid_changes"),
             "app_pid_changes": _i("app_pid_changes"),
-            "app_outages": _i("app_outages")}
+            "app_outages": _i("app_outages"),
+            "headless_count": _i("headless_count"),
+            "bge_procs": _i("bge_procs"),
+            "automation_scan_ts": _scan_ts,
+            "automation_scan_age_s": (round(time.time() - _scan_ts, 1)
+                                      if _scan_ts else None)}
 
 
 def _missions(root: Path) -> dict:
@@ -450,6 +460,21 @@ def snapshot(root=".", sensors: dict = None, force: bool = False) -> dict:
                           "detail": "rss_mb=%s" % _wrss})
     restarts = _restarts(r)
     comps["restarts"] = restarts
+    try:
+        _age_raw = restarts.get("automation_scan_age_s")
+        _scan_age = (float(_age_raw) if _age_raw is not None else 99999.0)
+        if (int(restarts.get("headless_count") or 0) > 0
+                and _scan_age < 900):
+            anomalies.append({"kind": "headless_automation",
+                              "severity": "low",
+                              "detail": "count=%s" % restarts.get(
+                                  "headless_count")})
+        if int(restarts.get("bge_procs") or 0) > 2:
+            anomalies.append({"kind": "bge_duplicate", "severity": "low",
+                              "detail": "bge_procs=%s" % restarts.get(
+                                  "bge_procs")})
+    except Exception:  # noqa: BLE001
+        pass
     if int(restarts.get("pid_changes_1h") or 0) >= 8:
         anomalies.append({
             "kind": "app_restart_hot", "severity": "high",

@@ -35,6 +35,9 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
   不再因 safe-delete 失败留下僵尸锁。
 - **按需拉起**：项目健康出现 `mission_worker_needed`（queued>0 且 worker 不在）时，
   总守护安全拉起一个 mission_worker（120s 冷却，OS 锁防重复）。
+- **自动化证据进全域健康**：restarts 组件带 headless_count/bge_procs/
+  automation_scan_age_s；扫描 15min 内命中无头浏览器报 `headless_automation`(low)，
+  BGE 进程>2 报 `bge_duplicate`(low)，项目健康/总守护异常同步可见。
 - **自动化归因扫描**：flapping 时每 5min 只读扫描无头浏览器进程与 BGE 实例数，
   发现即告警 `headless_automation` / `bge_duplicate`（30min 冷却），
   state 暴露 headless_count/bge_procs/automation_scan_ts。

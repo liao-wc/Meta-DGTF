@@ -206,6 +206,22 @@ class TestProjectHealth(unittest.TestCase):
         self.assertIn("app_restart_hot", kinds)
         self.assertFalse(d["ok"])
 
+    def test_headless_automation_is_reported(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, m = self._mk(td)
+            (m / "autonomy").mkdir(parents=True, exist_ok=True)
+            (m / "autonomy" / "guard.json").write_text(json.dumps({
+                "headless_count": 2, "bge_procs": 4,
+                "automation_scan_ts": time.time()}), encoding="utf-8")
+            d = ph.snapshot(td, {"app": {"ok": True},
+                                 "dsh": {"ok": True},
+                                 "architecture": {"ok": True}}, force=True)
+        kinds = {a.get("kind") for a in d["anomalies"]}
+        self.assertIn("headless_automation", kinds)
+        self.assertIn("bge_duplicate", kinds)
+        self.assertEqual(d["components"]["restarts"]["headless_count"], 2)
+        self.assertEqual(d["components"]["restarts"]["bge_procs"], 4)
+
     def test_version_drift_is_reported(self):
         with tempfile.TemporaryDirectory() as td:
             root, m = self._mk(td)
