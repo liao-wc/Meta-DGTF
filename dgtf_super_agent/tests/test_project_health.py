@@ -44,7 +44,8 @@ class TestProjectHealth(unittest.TestCase):
                     "proposals_self_review_latest.json",
                     "fast_gate_latest.json", "engine_header_latest.json",
                     "app_selftest_latest.json", "acceptance_latest.json",
-                    "ui_all_views_latest.json", "ui_audit_latest.json"):
+                    "ui_all_views_latest.json", "ui_audit_latest.json",
+                    "boot_readiness_latest.json"):
             (root / "docs" / rel).write_text(json.dumps({"ok": True}),
                                              encoding="utf-8")
         return root, m

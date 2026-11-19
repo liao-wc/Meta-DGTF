@@ -69,9 +69,12 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **队列覆盖**：`super_agent_queue.json` 的 queued/running/done/error 与最老
   queued 年龄进入全域快照；queued>0 且最老 >600s 报 `queue_stalled`(med)，
   queued>20 报 `queue_backlog`(low)。
+- **启动链只读就绪检查**：`scripts/boot_readiness_check.py` 只读检查 App/ supervisor/
+  chief/脚本/STOP/开机启动项与目标，写 `docs/boot_readiness_latest.json`；
+  当前启动项为 VBS（autonomy_daemon）+ LNK（launcher.py），app_boot/guard_boot 均 True。
 - **证据覆盖**：app_version / file_integrity / app_audit / outputs_audit /
   proposals_self_review / fast_gate / engine_header / app_selftest / acceptance /
-  ui_all_views / ui_audit 的 ok 与新鲜度都进入全域快照；过期报
+  ui_all_views / ui_audit / boot_readiness 的 ok 与新鲜度都进入全域快照；过期报
   `evidence_stale`，失败报 `evidence_failed`（low）。
 - **自检 mission 确定性执行**：`source=guard` 且 goal 含“启动自检”的 mission 在
   mission_worker 中直接走 `deterministic_check`（本地检查 App/DSH/队列/待办动作/
