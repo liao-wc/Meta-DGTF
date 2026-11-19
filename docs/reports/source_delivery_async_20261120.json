@@ -1,0 +1,11 @@
+{
+ "schema": "dgtf.source_delivery_async.v1",
+ "job_id": "sdjob-e32d6cfeabaf",
+ "submit_elapsed": 2,
+ "final_status": "done",
+ "ok": true,
+ "branch": "autonomy/20261120-060843-bce9e3",
+ "commit": "ebadd254ec8971c76ea06c2a38ee7a791102d56b",
+ "error": null,
+ "main_file_exists": false
+}

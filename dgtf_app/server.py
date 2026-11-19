@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.62"
+APP_VERSION = "2.15.63"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -18470,6 +18470,48 @@ def _schedule_preview(data):
     }
 
 
+_SD_JOBS = {}
+_SD_JOBS_LOCK = _threading.Lock()
+
+
+def _sd_job_start(root, payload):
+    """源码交付异步 job：立即返回 job_id，后台线程执行 deliver。"""
+    _jid = "sdjob-" + secrets.token_hex(6)
+    _rec = {"id": _jid, "status": "running", "created": time.time(),
+            "task": str(payload.get("task") or "")[:200],
+            "result": None, "error": ""}
+    with _SD_JOBS_LOCK:
+        if len(_SD_JOBS) >= 100:
+            _old = sorted(_SD_JOBS.values(), key=lambda x: x.get("created", 0))
+            for _x in _old[:max(0, len(_SD_JOBS) - 99)]:
+                _SD_JOBS.pop(_x.get("id"), None)
+        _SD_JOBS[_jid] = _rec
+
+    def _work():
+        try:
+            from dgtf_super_agent.src.source_delivery import deliver as _d
+            _out = _d(
+                root, str(payload.get("task") or ""),
+                payload.get("files") or [],
+                test_commands=payload.get("test_commands") or [],
+                merge=bool(payload.get("merge")),
+                confirm=str(payload.get("confirm") or ""),
+                cleanup_on_failure=bool(payload.get("cleanup_on_failure", True)))
+            with _SD_JOBS_LOCK:
+                _rec["result"] = _out
+                _rec["status"] = "done" if _out.get("ok") else "failed"
+                _rec["error"] = str(_out.get("error") or "")
+                _rec["ended"] = time.time()
+        except Exception as _exc:  # noqa: BLE001
+            with _SD_JOBS_LOCK:
+                _rec["status"] = "failed"
+                _rec["error"] = str(_exc)[:400]
+                _rec["ended"] = time.time()
+
+    _threading.Thread(target=_work, daemon=True).start()
+    return dict(_rec)
+
+
 class Handler(BaseHTTPRequestHandler):
     # ★ HTTP/1.1 = 默认**长连接**（HTTP/1.0 每请求一连接 ⇒ 关一次就进 TIME_WAIT）。
     #   前端 1.5s 轮询 + 验收台密集轮询会把 TIME_WAIT 堆到上千条、把端口耗光，
@@ -21855,6 +21897,12 @@ class Handler(BaseHTTPRequestHandler):
                                        limit=_lim)})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/source/delivery/status":
+            _sjid = str((q.get("job_id") or [""])[0] or "").strip()
+            with _SD_JOBS_LOCK:
+                _srec = _SD_JOBS.get(_sjid)
+            return self._json({"ok": True,
+                               "job": dict(_srec) if _srec else None})
         if p == "/api/super_agent/source/deliveries":
             try:
                 from dgtf_super_agent.src.source_delivery import (
@@ -24382,6 +24430,11 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/super_agent/source/deliver":
             try:
                 _sd = self._read_json() or {}
+                if bool(_sd.get("async")):
+                    return self._json({
+                        "ok": True, "async": True,
+                        "job": _sd_job_start(
+                            Path(__file__).resolve().parent.parent, _sd)})
                 from dgtf_super_agent.src.source_delivery import (
                     deliver as _sd_deliver)
                 _out_sd = _sd_deliver(
