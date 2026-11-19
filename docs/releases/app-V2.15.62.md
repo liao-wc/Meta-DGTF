@@ -15,3 +15,10 @@
 - 实机：长任务第 1 个 test 执行中取消，progress 0.5s 内变为 canceled。
 - 单测：10s sleep 子进程被取消，耗时 <5s。
 - 证据：docs/reports/long_task_cancel_hard_20261120.json
+
+## 长任务整体超时（补充）
+- 长任务 spec 支持 timeout_s；每步前检查 deadline。
+- 超时停止并保存 next 状态，progress=canceled，可续跑。
+- 实机：timeout_s=0.1，第 1 个 test 后停止，step 1/2。
+- 单测：timeout_s=1e-6 在首步前停止。
+- 证据：docs/reports/long_task_timeout_20261120.json

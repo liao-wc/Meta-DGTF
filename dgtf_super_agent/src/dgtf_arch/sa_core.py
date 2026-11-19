@@ -872,6 +872,7 @@ def _long_task_result(task: str, c: dict, emit=None):
         steps = list(state.get("steps") or [])
         start = int(state.get("next") or 0)
         task_id = rid
+        spec = {"timeout_s": state.get("timeout_s") or 0}
     else:
         idx = t.find("{")
         if idx < 0:
@@ -895,6 +896,7 @@ def _long_task_result(task: str, c: dict, emit=None):
     ok_all = True
     failed_at = -1
     canceled = False
+    timed_out = False
 
     def _prog(status="running", step=None, op=""):
         _long_progress_save(root, task_id, {
@@ -906,7 +908,20 @@ def _long_task_result(task: str, c: dict, emit=None):
         })
     _prog("running", start, "")
     clear_long_cancel(root, task_id)
+    _timeout_s = float((spec or {}).get("timeout_s") or 0) if isinstance(spec, dict) else 0.0
+    _deadline = (__import__("time").time() + _timeout_s) if _timeout_s > 0 else 0.0
     for i in range(start, len(steps)):
+        if _deadline and __import__("time").time() > _deadline:
+            ok_all = False
+            canceled = True
+            timed_out = True
+            failed_at = i
+            evidence.append({"type": "long_task_step", "ok": False,
+                             "step": i + 1, "op": "timeout",
+                             "error": "timeout"})
+            lines.append("%d. 已超时（步骤前）" % (i + 1))
+            _prog("canceled", i, "timeout")
+            break
         if _long_cancel_path(root, task_id).exists():
             ok_all = False
             canceled = True
@@ -1073,6 +1088,7 @@ def _long_task_result(task: str, c: dict, emit=None):
         _long_state_save(root, task_id, {
             "steps": steps, "next": i + 1, "task": t[:500],
             "created": __import__("time").time(),
+            "timeout_s": (spec.get("timeout_s") if isinstance(spec, dict) else 0),
             "changed": changed, "evidence_n": len(evidence)})
     done_n = len([x for x in evidence if x.get("ok")])
     if ok_all:
@@ -1086,15 +1102,18 @@ def _long_task_result(task: str, c: dict, emit=None):
         _long_state_save(root, task_id, {
             "steps": steps, "next": max(0, failed_at),
             "task": t[:500], "created": __import__("time").time(),
+            "timeout_s": (spec.get("timeout_s") if isinstance(spec, dict) else 0),
             "changed": changed, "evidence_n": len(evidence)})
-        ans = ("长任务已取消：%d/%d 步完成%s%s续跑方式：长任务续跑 %s 确认执行"
-               % (len([x for x in evidence if x.get("ok")]), len(steps),
+        ans = ("%s：%d/%d 步完成%s%s续跑方式：长任务续跑 %s 确认执行"
+               % ("长任务超时已停止" if timed_out else "长任务已取消",
+                  len([x for x in evidence if x.get("ok")]), len(steps),
                   chr(10), chr(10), task_id))
     else:
         _prog("failed", max(0, failed_at + 1), "")
         _long_state_save(root, task_id, {
             "steps": steps, "next": max(0, failed_at),
             "task": t[:500], "created": __import__("time").time(),
+            "timeout_s": (spec.get("timeout_s") if isinstance(spec, dict) else 0),
             "changed": changed, "evidence_n": len(evidence)})
         ans = ("长任务失败：%d/%d 步完成%s%s续跑方式：长任务续跑 %s 确认执行"
                % (done_n, len(steps), _NL, _NL, task_id))

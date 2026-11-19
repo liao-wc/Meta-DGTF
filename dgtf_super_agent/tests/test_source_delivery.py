@@ -303,5 +303,22 @@ class TestSourceDelivery(unittest.TestCase):
         self.assertLess(_t.time() - start, 5)
 
 
+    def test_long_task_timeout_stops(self):
+        import json as _json
+        td = self._repo()
+        spec = {"timeout_s": 0.000001, "steps": [
+            {"op": "write", "path": "tmp/to1.txt", "content": "a"},
+            {"op": "write", "path": "tmp/to2.txt", "content": "b"},
+        ]}
+        out = _long_task_result(
+            "长任务：" + _json.dumps(spec) + " 确认执行",
+            {"root": str(td), "permission": "danger-full-access"})
+        self.assertFalse(out.get("ok"), out)
+        self.assertIn("超时", out.get("answer") or "")
+        rid = (out.get("meta") or {}).get("resume_id")
+        pg = _long_progress_get(td, rid)
+        self.assertEqual((pg or {}).get("status"), "canceled")
+
+
 if __name__ == "__main__":
     unittest.main()

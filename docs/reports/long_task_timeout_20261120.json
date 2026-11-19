@@ -1,0 +1,18 @@
+{
+ "schema": "dgtf.long_task_timeout.v1",
+ "state": "lt-f7f31648",
+ "progress": {
+  "status": "canceled",
+  "step": 1,
+  "total": 2,
+  "op": "canceled",
+  "lines": [
+   "1. test dgtf_super_agent.tests.test_executor_permission ok",
+   "2. 已超时（步骤前）"
+  ],
+  "resume_id": "lt-f7f31648",
+  "id": "lt-f7f31648",
+  "updated": 1795119902.9185746
+ },
+ "ok": true
+}
