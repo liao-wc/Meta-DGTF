@@ -2700,12 +2700,32 @@ def main() -> int:
           and "initCommandPalette" in js and 'id="cmd-palette"' in html,
           "app.js=%d bytes / index=%d bytes" % (len(js), len(html)))
     check("对话回复角色头与代码块头",
-          "sa-main-label" in js and "sa-code-head" in js
-          and "saStampReplyEl" in js and "Super Agent" in js,
+          "head.querySelectorAll('.sa-main-label')" in js
+          and "sa-code-head" in js
+          and "saStampReplyEl" in js
+          and "bodyEl.insertAdjacentElement" in js,
           "")
     check("历史会话抽屉不随头部 transform 压缩",
           "document.body.appendChild(pop)" in js
           and "sa-hist-pop.hidden" in css,
+          "")
+    check("历史会话按钮下方弹出与快速加载",
+          "include_dsh=0&limit=80" in js
+          and "正在载入历史会话" in js
+          and "_saHistPosition" in js,
+          "")
+    check("历史会话键盘导航与 DSH 合并",
+          "loadSaDshHistoryOptions" in js
+          and "sa-hist-item.on" in css
+          and "_saHistOpen(false)" in js,
+          "")
+    check("复制操作不改变视口/布局",
+          "__saCopySync" in js and "document.execCommand('copy')" in js,
+          "")
+    check("会话 run id 标题完整可读",
+          "initConversationTitleTip" in js
+          and "-webkit-line-clamp:2" in css
+          and "sa-hist-pop" in css,
           "")
     check("弹层焦点管理与雷达 SVG 导出",
           "_sheetPrevFocus" in js and 'id="sa-viz-radar-export"' in html

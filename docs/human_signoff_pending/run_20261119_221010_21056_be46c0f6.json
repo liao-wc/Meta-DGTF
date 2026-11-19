@@ -1,0 +1,490 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "run_20261119_221010_21056_be46c0f6",
+  "answer_sha": "c36972f99ef20026",
+  "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
+  "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+  "answer_summary": {
+    "question_type": "boundary",
+    "answer": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": false,
+    "process_ready": false,
+    "answer_quality": "unverified",
+    "stop_reason": "",
+    "depth": {
+      "structured_chars": 158,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 1,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=boundary",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    }
+  },
+  "answer_source": "",
+  "answer_status": "",
+  "answer_quality": "unverified",
+  "answer_contract": {},
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "",
+        "answer_sha": "e3b0c44298fc1c14",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "oracle跳转：元数据由已执行 trace 补全（非自然停）",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 16 · & 3 · 线头 2\n\n【锚点】当下要处理：在2026年证据尚不可得的前提下，把问题收拢到家庭与学校此刻能依据现有研究采取哪些干预，以及因果结论能说到什么程度\n\n【候选】\n  [1×1] 因果结论要落到“因果”两字上，现有证据大多来自横断面调查与自报屏幕时长，能撑起的是相关性，不是因果方向（此处指2026年之前的方法学现状，非2026年证据）  属性◈阳展开\n  [1×1] 反向因果这条线已显形：心理状态差的青少年更倾向长时间刷短视频，纵向研究里这条路径和“使用导致症状”同时成立，二者难以拆开  属性◈阳展开\n  [1×1] 家庭端可落地的一条是“共同使用+事后对话”，比单纯限时更有据；单纯设时长上限在实验里效果不稳定，容易变成亲子冲突的新战场  属性◈阳展开\n  [1×1] 学校端可落地的是数字素养课与同伴支持，但要区分“教怎么用”和“教怎么不被用”，前者证据薄，后者与心理支持绑定才有据  属性◈阳展开\n  [1×0] 睡前设备移出卧室这一条在睡眠结局上证据相对硬，睡眠是连接屏幕使用与情绪问题的一条可测中介  ⚡& 属性◈阳展开\n  [1×0] 干预效果的异质性大：对已经出现临床症状的青少年，限时类干预收益小；对低风险人群，收益也小；中间段才有可谈的空间  ⚡& 属性◈阳展开\n  [1×both] 家庭与学校谁先动？现有研究几乎不区分两者叠加时的交互，单方干预的效果估计可能被对方环境抵消（此处无据，属未解问题）  属性◈阳展开\n  [1×1] “有效干预”这个词本身要拆：减少使用时长、减少问题性使用、改善心理结局是三个不同终点，研究常混着报  属性◈阳展开\n  [0×0] 谁在定义“问题性使用”尚未显形：量表切点不同会翻转结论，多数综述不交代切点来源，这层没被摊开  属性◈阴展开\n  [0×0] 平台侧的设计变量（自动播放、无限滚动、算法推荐）在干预研究里几乎不被当作可操作变量，只当背景，这是显形面之外的一大块空白  属性◈阴展开\n  [0×0] 家庭干预的可行性受家长自身使用行为约束，家长的屏幕习惯是未显形的调节变量，少有人测  属性◈阴展开\n  [0×0] 学校干预的落地成本与师资培训从哪来，现有研究几乎不报实施保真度，效果估计因此偏乐观——这一点我不确定具体偏多少  属性◈阴展开\n  [0×0] 文化差异未显形：东亚学业压力下屏幕使用与心理症状的关系可能与欧美样本不同，直接搬结论有风险  属性◈阴展开\n  [0×0] 数字素养课的对照条件设计未显形：多数试验的对照组是“照常上课”，这会把任何额外关注都算成效果  属性◈阴展开\n  [0×0] 长期追踪的脱落偏向未显形：症状重的青少年更易退出，纵向样本可能系统性低估危害  属性◈阴展开\n  [0×0] 干预的伤害面未显形：限时与监控类做法可能削弱青少年自主感与亲子信任，这类负向结局很少被作为主要终点报告  属性◈阴展开\n\n【ing 对撞】\n一、1 端能站住的地面比它自己说的窄；0 端不是空白，是被压进背景里的变量。\n1 端的全部支撑是同一批材料：横断面调查、自报屏幕时长、对照组“照常上课”。这三样决定了它能撑起的只有共变关系，撑不起方向。而 0 端里最实的一块——平台设计变量（自动播放、无限滚动、算法推荐）——并非无人研究，是被当成常数吸收进了“屏幕时长”这个自变量。所谓背景，就是没被拆出来的变量。\n\n二、两端各自推到极端，都撑不住。\n1 端只认能测的东西，推到尽头只剩睡眠那一条链，其余全部清空，“哪些干预有效”这个问题近乎无话可说——这不是严谨，是把可做的事砍到零。0 端要求所有未显形变量先补齐再下结论，推到尽头是任何结论都不能下、家庭和学校等到 2026 年以后——这不是谨慎，是把“等证据”当不作为的凭据。两端都不成立，但不是各错一半。\n\n三、反转点：1 端的硬度，以 0 端保持关闭为条件。\n“屏幕时长”这个自变量是所有未测变量的容器。一旦把自动播放、推荐算法从背景里拆出来当变量，时长的系数就不是原来那个数，1 端引用的效应量随之失效。所以“证据比较硬”这件事，靠的是没打开黑箱——不是黑箱里已经确认干净。这是结构问题，不是数据量问题：再加十倍横断面样本也不会改变这一点。\n\n四、",
+        "answer_sha": "774536a0a5c3cd3d",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 16,
+          "amps": 3,
+          "threads": 2,
+          "suspensions": 0
+        },
+        "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 0 / 无线头 0 / 停滞 0",
+        "trace_id": "layer-1"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "1",
+        "0"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "answer_sha": "627d25a9e1da2270",
+      "answer_source": "legacy_native",
+      "answer_status": "unknown",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": true,
+            "hit": "整合",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 0.25,
+        "missing": [
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "checked_chars": 70,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-19T22:12:40",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {
+      "answer": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "answer_sha": "627d25a9e1da2270",
+      "answer_source": "",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=boundary",
+      "paused": true,
+      "budget_hit": true,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "answer_sha": "627d25a9e1da2270",
+      "answer_source": "legacy_native",
+      "answer_status": "unknown",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-19T22:12:40",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-19T22:12:40",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-19T22:12:40",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-19T22:12:40",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 5,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-19T22:12:40",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-19T22:12:40",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-19T22:12:40",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 8,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-19T22:12:40",
+        "answer_sha": "e3b0c44298fc1c14",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 9,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-19T22:12:40",
+        "answer_sha": "774536a0a5c3cd3d",
+        "counts": {
+          "candidates": 16,
+          "amps": 3,
+          "threads": 2,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 10,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-19T22:12:40",
+        "route": [
+          "1",
+          "0"
+        ],
+        "answer_sha": "627d25a9e1da2270"
+      },
+      {
+        "seq": 11,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=boundary",
+        "at": "2026-11-19T22:12:40",
+        "source": "",
+        "answer_sha": "627d25a9e1da2270"
+      }
+    ],
+    "trace_n": 11,
+    "route": [
+      "1",
+      "0"
+    ],
+    "built_at": "2026-11-19T22:12:40"
+  },
+  "route": [
+    "1",
+    "0"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": true,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": true,
+    "action": "resume",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 0.25,
+    "thesis_converged": false,
+    "has_answer": true,
+    "reason": "预算截断，路线尚未走完；应 resume 原路线",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 70,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "unsolved",
+        "reason": "答案仅含占位符，未提供任何研究证据或干预措施。"
+      },
+      "qwen": {
+        "label": "unsolved",
+        "reason": "答案仅含占位符，未提供任何研究证据或干预措施。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "fail",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "fail",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案正文全部是 __BUDGET_STOP__ 占位符，没有任何研究证据、因果结论或干预措施，属于预算中止导致的空产物。",
+        "explicit": true
+      },
+      "reason": "规则验证（fail，证据数为0）、AI双评（dsh与qwen均判unsolved且一致）、外部基准（GSM8K不匹配，合理归为not_matched）三项已完整齐备并相互一致，但答案主体因占位符缺失，故整体判fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-f8ba6587-4aff-4c21-9552-a066bc6f183f",
+      "completed_at": "2026-11-20T00:28:01"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-20T00:28:01"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "run_20261119_221010_21056_be46c0f6",
+    "md": "20261120_002737_社交媒体与短视频使用对青少年心理健康的影.md",
+    "md_sha256": "9ba24f3b33da9c700799aa58c6c9337525787d5b9f759ca3abef410866b3d133",
+    "packed": "20261120_002737_社交媒体与短视频使用对青少年心理健康的影.packed.json",
+    "packed_sha256": "c5c2eeeb365073eeacb2c61e0776ac5732593a267c71ada937643c6e879a52c1",
+    "git_sha": "3e5981fc",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 70,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案仅含占位符，未提供任何研究证据或干预措施。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案仅含占位符，未提供任何研究证据或干预措施。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "fail",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "fail",
+        "self_eval": {
+          "label": "unsolved",
+          "reason": "答案正文全部是 __BUDGET_STOP__ 占位符，没有任何研究证据、因果结论或干预措施，属于预算中止导致的空产物。",
+          "explicit": true
+        },
+        "reason": "规则验证（fail，证据数为0）、AI双评（dsh与qwen均判unsolved且一致）、外部基准（GSM8K不匹配，合理归为not_matched）三项已完整齐备并相互一致，但答案主体因占位符缺失，故整体判fail。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-f8ba6587-4aff-4c21-9552-a066bc6f183f",
+        "completed_at": "2026-11-20T00:28:01"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-20T00:28:01"
+    },
+    "ai": {
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案仅含占位符，未提供任何研究证据或干预措施。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案仅含占位符，未提供任何研究证据或干预措施。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

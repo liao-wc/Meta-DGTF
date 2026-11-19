@@ -1783,7 +1783,22 @@ function _saHistPick(v) {
   const kind = v.indexOf('dsh:') === 0 ? 'dsh' : 'sa';
   const id = v.slice(kind === 'dsh' ? 4 : 3);
   if (kind === 'dsh') { resumeDshChat(id).catch(function () {}); }
-  else { loadSaHistory(id); }
+  else {
+    /* 选中历史后立即给出可见反馈，避免停在首屏像“没反应” */
+    try {
+      const rl = document.querySelector('#runlog');
+      const b = document.querySelector('#runlog-body');
+      if (rl) rl.classList.remove('hidden', 'fading');
+      if (b) b.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">正在载入历史会话…</div><div class="rl-line"><span class="rl-txt">' + esc(id) + '</span></div></div>';
+      document.body.classList.remove('stage-empty');
+      document.body.classList.add('stage-run');
+      const badge = document.querySelector('#rl-badge');
+      if (badge) { badge.className = 'badge running'; badge.textContent = '载入中'; }
+      const q = document.querySelector('#rl-question');
+      if (q) q.textContent = id;
+    } catch (_) {}
+    loadSaHistory(id);
+  }
 }
 
 function renderSaHistoryOptions() {
@@ -1836,13 +1851,53 @@ async function loadSaHistoryOptions() {
   const sel = $('#sa-history-select');
   if (!sel) return;
   try {
-    const d = await api('/api/super_agent/sessions');
+    const d = await api('/api/super_agent/sessions?include_dsh=0&limit=80');
     saHistoryRows = (d && d.sessions) || [];
     renderSaHistoryOptions();
     try { _saHistRenderList(); } catch (_) {}
+    try { loadSaDshHistoryOptions(); } catch (_) {}
   } catch (_) {
     if (saHistoryRows === null) saHistoryRows = [];
     try { _saHistRenderList(); } catch (_) {}
+  }
+}
+
+let saHistoryDshLoading = false;
+let saHistoryDshLoaded = false;
+async function loadSaDshHistoryOptions() {
+  if (saHistoryDshLoading || saHistoryDshLoaded) return;
+  saHistoryDshLoading = true;
+  try {
+    const d = await api('/api/dsh/sessions?limit=50');
+    const seen = {};
+    (saHistoryRows || []).forEach(function (x) {
+      seen[String(x.kind || '') + ':' + String(x.id || '')] = 1;
+    });
+    const extra = ((d && d.sessions) || []).map(function (x) {
+      const ts = Number(x.updated_at || x.created_at || 0);
+      return {
+        kind: 'dsh', id: String(x.id || ''),
+        title: String(x.title || x.task || x.id || 'DSH 会话'),
+        n: Number(x.turns || x.n || 0),
+        updated_at: ts > 1e12 ? ts / 1000 : ts,
+        running: !!x.running,
+      };
+    }).filter(function (x) {
+      return x.id && !seen['dsh:' + x.id];
+    });
+    if (extra.length) {
+      saHistoryRows = (saHistoryRows || []).concat(extra);
+      saHistoryRows.sort(function (a, b) {
+        return Number(b.updated_at || 0) - Number(a.updated_at || 0);
+      });
+      renderSaHistoryOptions();
+      _saHistRenderList();
+    }
+    saHistoryDshLoaded = true;
+  } catch (_) {
+    saHistoryDshLoaded = false;
+  } finally {
+    saHistoryDshLoading = false;
   }
 }
 
@@ -1853,7 +1908,7 @@ async function loadSaHistoryOptions() {
 function loadSaHistoryOptionsSync() {
   if (saHistoryRows && saHistoryRows.length) { renderSaHistoryOptions(); return; }
   try {
-    const d = dgtfShellFetch('/api/super_agent/sessions');
+    const d = dgtfShellFetch('/api/super_agent/sessions?include_dsh=0&limit=80');
     saHistoryRows = (d && d.sessions) || [];
     renderSaHistoryOptions();
   } catch (_) {}
@@ -2300,7 +2355,9 @@ async function openRunningUnifiedConversation(run) {
           var _copy = finalEl.querySelector(".sa-copy");
           if (_copy) _copy.onclick = function () {
             try {
-              navigator.clipboard.writeText(String(cur.final));
+              var _ok = window.__saCopySync
+                ? window.__saCopySync(String(cur.final)) : false;
+              if (!_ok) navigator.clipboard.writeText(String(cur.final));
               _copy.textContent = "已复制";
             } catch (_) {}
           };
@@ -2679,8 +2736,12 @@ async function copySaVizLink() {
   const link = saVizDeepLink();
   let ok = false;
   try {
-    await navigator.clipboard.writeText(link);
-    ok = true;
+    if (window.__saCopySync && window.__saCopySync(link)) {
+      ok = true;
+    } else {
+      await navigator.clipboard.writeText(link);
+      ok = true;
+    }
   } catch (_) {
     try {
       const ta = document.createElement('textarea');
@@ -2839,8 +2900,12 @@ function showSaVizDetail(text, title) {
     const txt = body.textContent || '';
     let ok = false;
     try {
-      await navigator.clipboard.writeText(txt);
-      ok = true;
+      if (window.__saCopySync && window.__saCopySync(txt)) {
+        ok = true;
+      } else {
+        await navigator.clipboard.writeText(txt);
+        ok = true;
+      }
     } catch (_) {
       try {
         const ta = document.createElement('textarea');
@@ -4719,7 +4784,7 @@ async function loadDgtfAgentSessions() {
   const sel = $('#dgtf-agent-session');
   if (!sel) return;
   try {
-    const d = await api('/api/super_agent/sessions');
+    const d = await api('/api/super_agent/sessions?include_dsh=0&limit=80');
     const rows = (d && d.sessions) || [];
     const current = dgtfAgentSession || (function () {
       try { return localStorage.getItem('dgtf_agent_session') || ''; } catch (_) { return ''; }
@@ -6633,6 +6698,10 @@ function autoEvent(ev, box, st) {
     copy.style.float = 'right';
     copy.onclick = function () {
       try {
+        if (window.__saCopySync && window.__saCopySync(st.final)) {
+          copy.textContent = '已复制';
+          return;
+        }
         navigator.clipboard.writeText(st.final).then(function () {
           copy.textContent = '已复制';
         });
@@ -6693,8 +6762,14 @@ function autoEvent(ev, box, st) {
         cp.textContent = '复制路径';
         cp.style.marginLeft = '4px';
         cp.onclick = async function () {
-          try { await navigator.clipboard.writeText(String(x.path || '')); cp.textContent = '已复制'; }
-          catch (e) { cp.textContent = '复制失败'; }
+          try {
+            if (window.__saCopySync && window.__saCopySync(String(x.path || ''))) {
+              cp.textContent = '已复制';
+            } else {
+              await navigator.clipboard.writeText(String(x.path || ''));
+              cp.textContent = '已复制';
+            }
+          } catch (e) { cp.textContent = '复制失败'; }
         };
         wrap.appendChild(cp);
         if (x.op === 'download' && !/\.(txt|md|json|csv|log|ya?ml|png|jpe?g|webp|gif|mp4|webm|ogg)$/i.test(String(x.path || ''))) {
@@ -9160,7 +9235,7 @@ function renderDshHistoryOptions() {
 
 function loadDshChatsSync() {
   try {
-    const d = dgtfShellFetch('/api/super_agent/sessions');
+    const d = dgtfShellFetch('/api/super_agent/sessions?include_dsh=0&limit=80');
     saHistoryRows = (d && d.sessions) || saHistoryRows || [];
     dshChats = saHistoryRows.filter(function (x) { return x.kind === 'dsh'; });
     renderDshHistoryOptions();
@@ -14116,6 +14191,11 @@ document.addEventListener('click', function (e) {
   const text = t.getAttribute('data-safb-copy') || '';
   const old = t.textContent;
   try {
+    if (window.__saCopySync && window.__saCopySync(text)) {
+      t.textContent = '已复制';
+      setTimeout(function () { t.textContent = old; }, 1200);
+      return;
+    }
     navigator.clipboard.writeText(text).then(function () {
       t.textContent = '已复制';
       setTimeout(function () { t.textContent = old; }, 1200);
@@ -16457,7 +16537,9 @@ async function copyDiag() {
   const text = diagLines.join('\n');
   if (!text) { if (msg) msg.textContent = '没有可复制的内容'; return; }
   try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
+    if (window.__saCopySync && window.__saCopySync(text)) {
+      /* sync path */
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(text);
     } else {
       const ta = document.createElement('textarea');
@@ -16506,19 +16588,24 @@ function saStampReplyEl(el) {
     head.className = 'sa-main-head';
     el.insertBefore(head, el.firstChild);
   }
-  if (!head.querySelector('.sa-main-label')) {
-    var lab = document.createElement('span');
-    lab.className = 'sa-main-label';
-    lab.textContent = 'Super Agent';
-    head.insertBefore(lab, head.firstChild);
-  }
-  if (!el.querySelector('.sa-reply-time')) {
+  /* 不再显示 Super Agent 文本标签，只保留执行过程按钮。 */
+  head.querySelectorAll('.sa-main-label').forEach(function (n) { n.remove(); });
+  var stamp = el.querySelector('.sa-reply-time');
+  if (!stamp) {
     var now = new Date();
     var hh = String(now.getHours()).padStart(2, '0');
     var mm = String(now.getMinutes()).padStart(2, '0');
-    var stamp = document.createElement('span');
+    stamp = document.createElement('span');
     stamp.className = 'sa-reply-time';
     stamp.textContent = hh + ':' + mm;
+  }
+  /* 时间与结果内容对齐：贴在正文末尾右侧。 */
+  var bodyEl = el.querySelector('.sa-main-body');
+  if (bodyEl) {
+    if (stamp.parentNode !== el || stamp.previousSibling !== bodyEl) {
+      bodyEl.insertAdjacentElement('afterend', stamp);
+    }
+  } else if (stamp.parentNode !== head) {
     head.appendChild(stamp);
   }
 }
@@ -16771,6 +16858,11 @@ initDgtfAgentConfig();
     const txt = String(body ? body.innerText : '').trim();
     if (!txt) { if (window.__saToast) window.__saToast('当前对话为空'); return; }
     let ok = false;
+    try { ok = window.__saCopySync && window.__saCopySync(txt); } catch (_) { ok = false; }
+    if (ok) {
+      if (window.__saToast) window.__saToast('当前对话已复制');
+      return;
+    }
     try {
       if (navigator.clipboard) {
         navigator.clipboard.writeText(txt).then(function () {
@@ -21457,6 +21549,26 @@ function _saHistRenderList() {
   }).join("");
 }
 
+function _saHistPosition() {
+  const pop = document.getElementById("sa-hist-pop");
+  const btn = document.getElementById("sa-hist-btn");
+  if (!pop || !btn || pop.classList.contains("hidden")) return;
+  const r = btn.getBoundingClientRect();
+  const vw = window.innerWidth || 1280;
+  const vh = window.innerHeight || 800;
+  const w = Math.min(360, vw - 24);
+  let left = Math.min(Math.max(12, r.right - w), vw - w - 12);
+  const top = Math.max(12, r.bottom + 8);
+  const h = Math.min(Math.round(vh * 0.52), Math.max(220, vh - top - 12));
+  pop.style.position = "fixed";
+  pop.style.left = left + "px";
+  pop.style.top = top + "px";
+  pop.style.right = "auto";
+  pop.style.bottom = "auto";
+  pop.style.width = w + "px";
+  pop.style.height = h + "px";
+}
+
 function _saHistOpen(open) {
   const pop = document.getElementById("sa-hist-pop");
   const btn = document.getElementById("sa-hist-btn");
@@ -21466,6 +21578,7 @@ function _saHistOpen(open) {
        会被祖先的 transform 当成包含块，弹层被压成头部一条窄带。 */
     if (pop.parentElement !== document.body) document.body.appendChild(pop);
     pop.classList.remove("hidden");
+    _saHistPosition();
     if (!saHistoryRows || !saHistoryRows.length) {
       try { loadSaHistoryOptions(); } catch (_) {}
     }
@@ -21479,6 +21592,58 @@ function _saHistOpen(open) {
   }
 }
 
+if (!window.__saHistPositionBound) {
+  window.__saHistPositionBound = true;
+  window.addEventListener("resize", function () {
+    try { _saHistPosition(); } catch (_) {}
+  });
+  document.addEventListener("scroll", function () {
+    try { _saHistPosition(); } catch (_) {}
+  }, true);
+}
+
+document.addEventListener("keydown", function (e) {
+  const pop = document.getElementById("sa-hist-pop");
+  if (!pop || pop.classList.contains("hidden")) return;
+  if (e.key === "Escape") {
+    e.preventDefault();
+    _saHistOpen(false);
+    return;
+  }
+  if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "Enter") return;
+  const items = Array.prototype.slice.call(pop.querySelectorAll(".sa-hist-item"));
+  if (!items.length) return;
+  const q = document.getElementById("sa-hist-q");
+  const btn = document.getElementById("sa-hist-btn");
+  const focusInside = (e.target === q || e.target === pop || e.target === btn
+    || (e.target && e.target.closest && e.target.closest("#sa-hist-pop"))
+    || document.activeElement === btn
+    || (pop.contains(document.activeElement)));
+  if (!focusInside && e.target !== document.body) return;
+  e.preventDefault();
+  let idx = items.findIndex(function (x) { return x.classList.contains("on"); });
+  if (e.key === "Enter") {
+    if (idx < 0) idx = 0;
+    items[idx].click();
+    return;
+  }
+  idx = e.key === "ArrowDown"
+    ? (idx < 0 ? 0 : (idx + 1) % items.length)
+    : (idx <= 0 ? items.length - 1 : idx - 1);
+  items.forEach(function (x) { x.classList.remove("on"); });
+  items[idx].classList.add("on");
+  try { items[idx].scrollIntoView({block: "nearest"}); } catch (_) {}
+});
+document.addEventListener("mouseover", function (e) {
+  const it = e.target && e.target.closest && e.target.closest(".sa-hist-item");
+  if (!it) return;
+  const pop = document.getElementById("sa-hist-pop");
+  if (!pop) return;
+  pop.querySelectorAll(".sa-hist-item.on").forEach(function (x) {
+    x.classList.remove("on");
+  });
+  it.classList.add("on");
+});
 document.addEventListener("click", function (e) {
   const el = e.target;
   if (!el || !el.closest) return;
@@ -21926,6 +22091,10 @@ function _saHistSearchRemote(q, showTest) {
   function copySlashText(txt) {
     let ok = false;
     try {
+      if (window.__saCopySync && window.__saCopySync(txt)) {
+        if (window.__saToast) window.__saToast('最近回复已复制');
+        return;
+      }
       if (navigator.clipboard) {
         navigator.clipboard.writeText(txt).then(function () {
           if (window.__saToast) window.__saToast('最近回复已复制');
@@ -22287,9 +22456,28 @@ function _saHistSearchRemote(q, showTest) {
 /* ── 代码块复制 & 聚焦输入框快捷键 ───────────────────────────── */
 (function initExtraInteractions() {
   'use strict';
+  /* 同步复制：优先 execCommand，避开 Clipboard 权限提示导致的视口高度抖动。 */
+  window.__saCopySync = function (txt) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = String(txt == null ? '' : txt);
+      ta.setAttribute('readonly', 'readonly');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand('copy');
+      ta.remove();
+      return !!ok;
+    } catch (_) { return false; }
+  };
   function copyText(txt, okMsg) {
     let ok = false;
     try {
+      if (window.__saCopySync && window.__saCopySync(txt)) {
+        if (window.__saToast) window.__saToast(okMsg);
+        return;
+      }
       if (navigator.clipboard) {
         navigator.clipboard.writeText(txt).then(function () {
           if (window.__saToast) window.__saToast(okMsg);
@@ -22347,6 +22535,12 @@ function _saHistSearchRemote(q, showTest) {
 /* ── 弹层焦点陷阱 & 对话轮次跳转 ─────────────────────────────── */
 (function initKeyboardPolish() {
   'use strict';
+  /* 鼠标点头部/操作按钮时不抢焦点：避免输入框光晕闪一下，视图看起来抖动。 */
+  document.addEventListener('mousedown', function (e) {
+    const b = e.target && e.target.closest
+      && e.target.closest('#runlog .runlog-head button, #rl-copy-all, #sa-hist-btn, #dsh-follow-btn, #rl-retry, #dgtf-agent-stop, #rl-find button');
+    if (b) e.preventDefault();
+  }, true);
   const SELECTOR = 'button, input, textarea, select, a[href], [tabindex="0"], [contenteditable="true"]';
   function visible(el) {
     if (!el || el.disabled) return false;
@@ -22420,4 +22614,28 @@ function _saHistSearchRemote(q, showTest) {
     if (e.key === 'ArrowUp') { e.preventDefault(); jumpTurn(-1); }
     else if (e.key === 'ArrowDown') { e.preventDefault(); jumpTurn(1); }
   }, true);
+})();
+
+/* ── 会话标题/run id：同步 title 属性，截断时悬停可看全文 ───────── */
+(function initConversationTitleTip() {
+  'use strict';
+  function bind() {
+    const q = document.querySelector('#rl-question');
+    if (!q || q.__saTitleTip) return;
+    q.__saTitleTip = true;
+    const sync = function () {
+      q.title = String(q.textContent || '').trim();
+      q.classList.toggle('long-title', q.title.length > 48);
+    };
+    try {
+      new MutationObserver(sync).observe(q, {childList: true,
+        characterData: true, subtree: true});
+    } catch (_) {}
+    sync();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bind);
+  } else {
+    bind();
+  }
 })();

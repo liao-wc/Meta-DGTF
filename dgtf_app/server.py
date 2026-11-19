@@ -12999,6 +12999,22 @@ def _conv_reconcile_on_start():
 _CONV_LIST_CACHE = {"t": 0.0, "val": None, "limit": 0}
 _CONV_ROW_CACHE = {}
 _CONV_LIST_TTL = 10.0
+_SA_BINDINGS_CACHE = {"t": 0.0, "val": None}
+_SA_SESSIONS_CACHE = {"t": 0.0, "val": None, "limit": 0}
+
+
+def _sa_bindings_cached():
+    """session_bridge 绑定表缓存：大库首次扫描可能十几秒，列表页不能反复扫。"""
+    import time as _t
+    now = _t.time()
+    if (_SA_BINDINGS_CACHE["val"] is not None
+            and (now - float(_SA_BINDINGS_CACHE["t"] or 0.0)) < 30.0):
+        return _SA_BINDINGS_CACHE["val"]
+    from dgtf_app import session_bridge as _sb
+    val = _sb.list_bindings() or []
+    _SA_BINDINGS_CACHE["t"] = now
+    _SA_BINDINGS_CACHE["val"] = val
+    return val
 
 
 def _conv_list_cached(limit=50):
@@ -21307,27 +21323,42 @@ class Handler(BaseHTTPRequestHandler):
                 from dgtf_app import agent_console as _ac0
                 from dgtf_app import session_bridge as _sb
                 _lim = max(1, min(500, int((q.get("limit") or ["200"])[0] or 200)))
+                _include_dsh = str((q.get("include_dsh") or ["1"])[0]).lower() \
+                    not in ("0", "false", "no")
+                import time as _t
+                _c = _SA_SESSIONS_CACHE
+                if (_c.get("val") is not None
+                        and int(_c.get("limit") or 0) == _lim
+                        and bool(_c.get("dsh", True)) == _include_dsh
+                        and (_t.time() - float(_c.get("t") or 0.0)) < 5.0):
+                    return self._json(_c["val"])
                 _bound_dsh = set()
-                for _b in _sb.list_bindings():
+                _binds = _sa_bindings_cached() if _include_dsh else []
+                _bind_map = {}
+                for _b in _binds:
+                    _bk = str(_b.get("local_session_id") or "")
+                    if _bk:
+                        _bind_map[_bk] = _b
                     if (str(_b.get("mode") or "") != "main"
                             and str(_b.get("dsh_session_id") or "")):
                         _bound_dsh.add(str(_b.get("dsh_session_id")))
                 _rows = []
                 # ★ 运行中集合：会话库不存 run 状态，用绑定的 DSH 执行会话的 running 推断
                 _live_ids = set()
-                try:
-                    for _c0 in _conv_list_cached(min(50, _lim)):
-                        if _c0.get("running"):
-                            _live_ids.add(str(_c0.get("id") or "")
-                                          .replace("dsh-current-session-", "")
-                                          .replace("session-", ""))
-                except Exception:  # noqa: BLE001
-                    pass
+                if _include_dsh:
+                    try:
+                        for _c0 in _conv_list_cached(min(50, _lim)):
+                            if _c0.get("running"):
+                                _live_ids.add(str(_c0.get("id") or "")
+                                              .replace("dsh-current-session-", "")
+                                              .replace("session-", ""))
+                    except Exception:  # noqa: BLE001
+                        pass
                 # ★ 走分页索引（毫秒级）；旧的 list_sessions(200) 在大库上要 30s+
                 _page = _sa_sessions_page(offset=0, limit=_lim) or {}
                 for _x in (_page.get("items") or []):
                     _sid = str(_x.get("sid") or _x.get("id") or "")
-                    _bind = _sb.get(_sid) or {}
+                    _bind = _bind_map.get(_sid) or {}
                     _dn = str((_bind or {}).get("dsh_session_id") or "")                         .replace("session-", "").replace("dsh-current-session-", "")
                     _rows.append({"kind": "sa", "id": _sid,
                                   "is_test": bool(_ac0.is_test_sid(_sid)),
@@ -21341,22 +21372,28 @@ class Handler(BaseHTTPRequestHandler):
                                                  or str(_x.get("status") or "") == "running")
                                              else (str(_x.get("status") or "") or "done")),
                                   "binding": _bind or None})
-                for _c in _conv_list_cached(min(50, _lim)):
-                    _cid = str(_c.get("id") or "")
-                    if _cid in _bound_dsh:
-                        # 独立执行会话已绑定给本地 Super Agent，不在 DSH 会话列表重复出现。
-                        continue
-                    _ts = float(_c.get("updated_at") or _c.get("created_at") or 0)
-                    if _ts > 1e12:
-                        _ts = _ts / 1000.0
-                    _rows.append({"kind": "dsh", "id": str(_c.get("id") or ""),
-                                  "title": str(_c.get("title") or _c.get("last_task") or _c.get("id") or ""),
-                                  "n": int(_c.get("turns") or 0),
-                                  "updated_at": _ts,
-                                  "running": bool(_c.get("running"))})
+                if _include_dsh:
+                    for _c in _conv_list_cached(min(50, _lim)):
+                        _cid = str(_c.get("id") or "")
+                        if _cid in _bound_dsh:
+                            # 独立执行会话已绑定给本地 Super Agent，不在 DSH 会话列表重复出现。
+                            continue
+                        _ts = float(_c.get("updated_at") or _c.get("created_at") or 0)
+                        if _ts > 1e12:
+                            _ts = _ts / 1000.0
+                        _rows.append({"kind": "dsh", "id": str(_c.get("id") or ""),
+                                      "title": str(_c.get("title") or _c.get("last_task") or _c.get("id") or ""),
+                                      "n": int(_c.get("turns") or 0),
+                                      "updated_at": _ts,
+                                      "running": bool(_c.get("running"))})
                 _rows.sort(key=lambda _r: float(_r.get("updated_at") or 0), reverse=True)
-                return self._json({"ok": True, "sessions": _rows,
-                                   "limit": _lim, "total": _page.get("total")})
+                _out = {"ok": True, "sessions": _rows,
+                        "limit": _lim, "total": _page.get("total")}
+                _c["t"] = _t.time()
+                _c["val"] = _out
+                _c["limit"] = _lim
+                _c["dsh"] = _include_dsh
+                return self._json(_out)
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/git/status":
