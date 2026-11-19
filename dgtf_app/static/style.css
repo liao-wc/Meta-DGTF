@@ -2600,6 +2600,43 @@ body:not(.panel-open):not(.drawer-open) #app-live-status{
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body:not(.panel-open):not(.drawer-open) #app-live-status *{color:#FFFFFF !important}
 
+/* 全局状态条固定宽度：切换视图/run 时只换内部文字，
+   不让居中固定在顶部的条随文字长度左右伸缩（视觉上像页面在抖）。 */
+html body:not(.panel-open):not(.drawer-open) #app-live-status{
+  width:min(92vw,980px);
+  max-width:min(92vw,980px);
+  box-sizing:border-box;
+  text-align:center;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+/* 历史会话按钮：去掉呼吸灯与弹层位移动画，点击不再出现视觉抖动。 */
+#sa-hist-btn.history-badge{animation:none !important;}
+.sa-hist-pop{animation:none !important;}
+
+/* 头部历史的按钮/返回键：隐藏时仍占位，避免进入 SA 视图或载入历史时，
+   中间标题因为右侧组宽度变化而左右跳动。 */
+html body.sa-agent-mode #sa-history-wrap.hidden,
+html body:not(.sa-agent-mode) #sa-history-wrap.hidden{
+  display:inline-flex !important;
+  visibility:hidden !important;
+  pointer-events:none !important;
+}
+html body.sa-agent-mode #sa-history-back.hidden,
+html body:not(.sa-agent-mode) #sa-history-back.hidden{
+  display:inline-flex !important;
+  visibility:hidden !important;
+  pointer-events:none !important;
+}
+/* 运行期会显隐的头部按钮同样预留位置，避免开始/结束任务时标题横向跳动。 */
+.rl-head-l .rl-retry.hidden,
+.rl-head-l #dgtf-agent-stop.hidden,
+.rl-head-r .rl-retry.hidden{
+  display:inline-flex !important;
+  visibility:hidden !important;
+  pointer-events:none !important;
+}
+
 /* 状态灯：不可用=灰；有活动=蓝；不可用时不允许活动蓝覆盖 */
 #env-info .dot.no,
 #env-info .dot.no.active{background:var(--t3) !important;box-shadow:none !important}

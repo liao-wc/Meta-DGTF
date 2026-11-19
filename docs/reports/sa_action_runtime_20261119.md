@@ -118,3 +118,13 @@ LLM：
 - ActionRuntime 作为控制面入口；普通 run 通过 trace_arch 进入同一追踪体系。
 - ActionStats 记录 rule/llm/arch 的成功率/延迟。
 - 后续可把 backend/DAG/native 候选也纳入同一评分器。
+## 再继续：回执与后端候选统计
+- 新增 ActionRuntime.ack：前端执行后回执，trace 记录 acks，ActionStats 记录 frontend|ack。
+- POST /api/sa/action/ack。
+- trace_arch 额外写 backend|name 统计（engine backend 兜底）。
+- preferred_backend 从 ActionStats 的 backend|name 行选择成功率高/延迟低的后端。
+- unified/run 在未显式 prefer_backend 时使用该动态首选。
+- command_policy 执行结果写入 command|mode 统计。
+- 实测：
+  - app_actions → ack → trace.acks
+  - command whitelist dry-run：command|whitelist n=2 ok=2
