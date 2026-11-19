@@ -1,0 +1,803 @@
+{
+ "schema": "dgtf.mixed_16_4_concurrency.v1",
+ "elapsed_s": 533.6,
+ "tasks": [
+  {
+   "run": "sa-ca0f7cccee",
+   "sid": "lt-63d86127",
+   "steps": 6,
+   "kind": "short",
+   "id": 0,
+   "pg": {
+    "status": "done",
+    "step": 6,
+    "total": 6,
+    "op": "done",
+    "lines": [
+     "1. test dgtf_super_agent.tests.test_executor_permission ok",
+     "2. test dgtf_super_agent.tests.test_executor_permission ok",
+     "3. test dgtf_super_agent.tests.test_executor_permission ok",
+     "4. test dgtf_super_agent.tests.test_executor_permission ok",
+     "5. test dgtf_super_agent.tests.test_executor_permission ok",
+     "6. write tmp/mix16_0.txt ok（2 B）"
+    ],
+    "resume_id": "lt-63d86127",
+    "id": "lt-63d86127",
+    "updated": 1795129828.789123
+   }
+  },
+  {
+   "run": "sa-02c0f26ba9",
+   "sid": "lt-826a3bd9",
+   "steps": 6,
+   "kind": "short",
+   "id": 1,
+   "pg": {
+    "status": "done",
+    "step": 6,
+    "total": 6,
+    "op": "done",
+    "lines": [
+     "1. test dgtf_super_agent.tests.test_executor_permission ok",
+     "2. test dgtf_super_agent.tests.test_executor_permission ok",
+     "3. test dgtf_super_agent.tests.test_executor_permission ok",
+     "4. test dgtf_super_agent.tests.test_executor_permission ok",
+     "5. test dgtf_super_agent.tests.test_executor_permission ok",
+     "6. write tmp/mix16_1.txt ok（2 B）"
+    ],
+    "resume_id": "lt-826a3bd9",
+    "id": "lt-826a3bd9",
+    "updated": 1795129832.217331
+   }
+  },
+  {
+   "run": "sa-61d7bfbcd8",
+   "sid": "lt-627bb7ef",
+   "steps": 6,
+   "kind": "short",
+   "id": 2,
+   "pg": {
+    "status": "done",
+    "step": 6,
+    "total": 6,
+    "op": "done",
+    "lines": [
+     "1. test dgtf_super_agent.tests.test_executor_permission ok",
+     "2. test dgtf_super_agent.tests.test_executor_permission ok",
+     "3. test dgtf_super_agent.tests.test_executor_permission ok",
+     "4. test dgtf_super_agent.tests.test_executor_permission ok",
+     "5. test dgtf_super_agent.tests.test_executor_permission ok",
+     "6. write tmp/mix16_2.txt ok（2 B）"
+    ],
+    "resume_id": "lt-627bb7ef",
+    "id": "lt-627bb7ef",
+    "updated": 1795129836.5747051
+   }
+  },
+  {
+   "run": "sa-a339685e9d",
+   "sid": "lt-71ad92bc",
+   "steps": 6,
+   "kind": "short",
+   "id": 3,
+   "pg": {
+    "status": "done",
+    "step": 6,
+    "total": 6,
+    "op": "done",
+    "lines": [
+     "1. test dgtf_super_agent.tests.test_executor_permission ok",
+     "2. test dgtf_super_agent.tests.test_executor_permission ok",
+     "3. test dgtf_super_agent.tests.test_executor_permission ok",
+     "4. test dgtf_super_agent.tests.test_executor_permission ok",
+     "5. test dgtf_super_agent.tests.test_executor_permission ok",
+     "6. write tmp/mix16_3.txt ok（2 B）"
+    ],
+    "resume_id": "lt-71ad92bc",
+    "id": "lt-71ad92bc",
+    "updated": 1795129839.1431053
+   }
+  },
+  {
+   "run": "sa-de66c84d27",
+   "sid": "lt-f14b0f74",
+   "steps": 6,
+   "kind": "short",
+   "id": 4,
+   "pg": {
+    "status": "done",
+    "step": 6,
+    "total": 6,
+    "op": "done",
+    "lines": [
+     "1. test dgtf_super_agent.tests.test_executor_permission ok",
+     "2. test dgtf_super_agent.tests.test_executor_permission ok",
+     "3. test dgtf_super_agent.tests.test_executor_permission ok",
+     "4. test dgtf_super_agent.tests.test_executor_permission ok",
+     "5. test dgtf_super_agent.tests.test_executor_permission ok",
+     "6. write tmp/mix16_4.txt ok（2 B）"
+    ],
+    "resume_id": "lt-f14b0f74",
+    "id": "lt-f14b0f74",
+    "updated": 1795129842.0933886
+   }
+  },
+  {
+   "run": "sa-1fb288ccfc",
+   "sid": "lt-c0b49d79",
+   "steps": 6,
+   "kind": "short",
+   "id": 5,
+   "pg": {
+    "status": "done",
+    "step": 6,
+    "total": 6,
+    "op": "done",
+    "lines": [
+     "1. test dgtf_super_agent.tests.test_executor_permission ok",
+     "2. test dgtf_super_agent.tests.test_executor_permission ok",
+     "3. test dgtf_super_agent.tests.test_executor_permission ok",
+     "4. test dgtf_super_agent.tests.test_executor_permission ok",
+     "5. test dgtf_super_agent.tests.test_executor_permission ok",
+     "6. write tmp/mix16_5.txt ok（2 B）"
+    ],
+    "resume_id": "lt-c0b49d79",
+    "id": "lt-c0b49d79",
+    "updated": 1795129845.0334618
+   }
+  },
+  {
+   "run": "sa-b7d5d3ec1d",
+   "sid": "lt-261cbaa5",
+   "steps": 6,
+   "kind": "short",
+   "id": 6,
+   "pg": {
+    "status": "done",
+    "step": 6,
+    "total": 6,
+    "op": "done",
+    "lines": [
+     "1. test dgtf_super_agent.tests.test_executor_permission ok",
+     "2. test dgtf_super_agent.tests.test_executor_permission ok",
+     "3. test dgtf_super_agent.tests.test_executor_permission ok",
+     "4. test dgtf_super_agent.tests.test_executor_permission ok",
+     "5. test dgtf_super_agent.tests.test_executor_permission ok",
+     "6. write tmp/mix16_6.txt ok（2 B）"
+    ],
+    "resume_id": "lt-261cbaa5",
+    "id": "lt-261cbaa5",
+    "updated": 1795129848.6983895
+   }
+  },
+  {
+   "run": "sa-e009282a71",
+   "sid": "lt-157bcdc0",
+   "steps": 6,
+   "kind": "short",
+   "id": 7,
+   "pg": {
+    "status": "done",
+    "step": 6,
+    "total": 6,
+    "op": "done",
+    "lines": [
+     "1. test dgtf_super_agent.tests.test_executor_permission ok",
+     "2. test dgtf_super_agent.tests.test_executor_permission ok",
+     "3. test dgtf_super_agent.tests.test_executor_permission ok",
+     "4. test dgtf_super_agent.tests.test_executor_permission ok",
+     "5. test dgtf_super_agent.tests.test_executor_permission ok",
+     "6. write tmp/mix16_7.txt ok（2 B）"
+    ],
+    "resume_id": "lt-157bcdc0",
+    "id": "lt-157bcdc0",
+    "updated": 1795129851.8369486
+   }
+  },
+  {
+   "run": "sa-2435cb2192",
+   "sid": "lt-202f8d3c",
+   "steps": 6,
+   "kind": "short",
+   "id": 8,
+   "pg": {
+    "status": "done",
+    "step": 6,
+    "total": 6,
+    "op": "done",
+    "lines": [
+     "1. test dgtf_super_agent.tests.test_executor_permission ok",
+     "2. test dgtf_super_agent.tests.test_executor_permission ok",
+     "3. test dgtf_super_agent.tests.test_executor_permission ok",
+     "4. test dgtf_super_agent.tests.test_executor_permission ok",
+     "5. test dgtf_super_agent.tests.test_executor_permission ok",
+     "6. write tmp/mix16_8.txt ok（2 B）"
+    ],
+    "resume_id": "lt-202f8d3c",
+    "id": "lt-202f8d3c",
+    "updated": 1795129855.6785262
+   }
+  },
+  {
+   "run": "sa-1bc2731b39",
+   "sid": "lt-a01a35d3",
+   "steps": 6,
+   "kind": "short",
+   "id": 9,
+   "pg": {
+    "status": "done",
+    "step": 6,
+    "total": 6,
+    "op": "done",
+    "lines": [
+     "1. test dgtf_super_agent.tests.test_executor_permission ok",
+     "2. test dgtf_super_agent.tests.test_executor_permission ok",
+     "3. test dgtf_super_agent.tests.test_executor_permission ok",
+     "4. test dgtf_super_agent.tests.test_executor_permission ok",
+     "5. test dgtf_super_agent.tests.test_executor_permission ok",
+     "6. write tmp/mix16_9.txt ok（2 B）"
+    ],
+    "resume_id": "lt-a01a35d3",
+    "id": "lt-a01a35d3",
+    "updated": 1795129858.3240807
+   }
+  },
+  {
+   "run": "sa-3ba236e328",
+   "sid": "lt-a6eddc4b",
+   "steps": 6,
+   "kind": "short",
+   "id": 10,
+   "pg": {
+    "status": "done",
+    "step": 6,
+    "total": 6,
+    "op": "done",
+    "lines": [
+     "1. test dgtf_super_agent.tests.test_executor_permission ok",
+     "2. test dgtf_super_agent.tests.test_executor_permission ok",
+     "3. test dgtf_super_agent.tests.test_executor_permission ok",
+     "4. test dgtf_super_agent.tests.test_executor_permission ok",
+     "5. test dgtf_super_agent.tests.test_executor_permission ok",
+     "6. write tmp/mix16_10.txt ok（3 B）"
+    ],
+    "resume_id": "lt-a6eddc4b",
+    "id": "lt-a6eddc4b",
+    "updated": 1795129861.8950336
+   }
+  },
+  {
+   "run": "sa-55b6add1c2",
+   "sid": "lt-9282cffb",
+   "steps": 6,
+   "kind": "short",
+   "id": 11,
+   "pg": {
+    "status": "done",
+    "step": 6,
+    "total": 6,
+    "op": "done",
+    "lines": [
+     "1. test dgtf_super_agent.tests.test_executor_permission ok",
+     "2. test dgtf_super_agent.tests.test_executor_permission ok",
+     "3. test dgtf_super_agent.tests.test_executor_permission ok",
+     "4. test dgtf_super_agent.tests.test_executor_permission ok",
+     "5. test dgtf_super_agent.tests.test_executor_permission ok",
+     "6. write tmp/mix16_11.txt ok（3 B）"
+    ],
+    "resume_id": "lt-9282cffb",
+    "id": "lt-9282cffb",
+    "updated": 1795129865.23491
+   }
+  },
+  {
+   "run": "sa-861620cb4f",
+   "sid": "lt-21947238",
+   "steps": 6,
+   "kind": "short",
+   "id": 12,
+   "pg": {
+    "status": "done",
+    "step": 6,
+    "total": 6,
+    "op": "done",
+    "lines": [
+     "1. test dgtf_super_agent.tests.test_executor_permission ok",
+     "2. test dgtf_super_agent.tests.test_executor_permission ok",
+     "3. test dgtf_super_agent.tests.test_executor_permission ok",
+     "4. test dgtf_super_agent.tests.test_executor_permission ok",
+     "5. test dgtf_super_agent.tests.test_executor_permission ok",
+     "6. write tmp/mix16_12.txt ok（3 B）"
+    ],
+    "resume_id": "lt-21947238",
+    "id": "lt-21947238",
+    "updated": 1795129868.0650089
+   }
+  },
+  {
+   "run": "sa-c6c9522e3f",
+   "sid": "lt-c70dbc34",
+   "steps": 6,
+   "kind": "short",
+   "id": 13,
+   "pg": {
+    "status": "done",
+    "step": 6,
+    "total": 6,
+    "op": "done",
+    "lines": [
+     "1. test dgtf_super_agent.tests.test_executor_permission ok",
+     "2. test dgtf_super_agent.tests.test_executor_permission ok",
+     "3. test dgtf_super_agent.tests.test_executor_permission ok",
+     "4. test dgtf_super_agent.tests.test_executor_permission ok",
+     "5. test dgtf_super_agent.tests.test_executor_permission ok",
+     "6. write tmp/mix16_13.txt ok（3 B）"
+    ],
+    "resume_id": "lt-c70dbc34",
+    "id": "lt-c70dbc34",
+    "updated": 1795129871.1061964
+   }
+  },
+  {
+   "run": "sa-08b312d1cc",
+   "sid": "lt-c2550dab",
+   "steps": 6,
+   "kind": "short",
+   "id": 14,
+   "pg": {
+    "status": "done",
+    "step": 6,
+    "total": 6,
+    "op": "done",
+    "lines": [
+     "1. test dgtf_super_agent.tests.test_executor_permission ok",
+     "2. test dgtf_super_agent.tests.test_executor_permission ok",
+     "3. test dgtf_super_agent.tests.test_executor_permission ok",
+     "4. test dgtf_super_agent.tests.test_executor_permission ok",
+     "5. test dgtf_super_agent.tests.test_executor_permission ok",
+     "6. write tmp/mix16_14.txt ok（3 B）"
+    ],
+    "resume_id": "lt-c2550dab",
+    "id": "lt-c2550dab",
+    "updated": 1795129874.9219894
+   }
+  },
+  {
+   "run": "sa-0710ebf867",
+   "sid": "lt-2ef89180",
+   "steps": 6,
+   "kind": "short",
+   "id": 15,
+   "pg": {
+    "status": "done",
+    "step": 6,
+    "total": 6,
+    "op": "done",
+    "lines": [
+     "1. test dgtf_super_agent.tests.test_executor_permission ok",
+     "2. test dgtf_super_agent.tests.test_executor_permission ok",
+     "3. test dgtf_super_agent.tests.test_executor_permission ok",
+     "4. test dgtf_super_agent.tests.test_executor_permission ok",
+     "5. test dgtf_super_agent.tests.test_executor_permission ok",
+     "6. write tmp/mix16_15.txt ok（3 B）"
+    ],
+    "resume_id": "lt-2ef89180",
+    "id": "lt-2ef89180",
+    "updated": 1795129875.5398574
+   }
+  },
+  {
+   "run": "sa-b6fe7bc223",
+   "sid": "lt-595f52b8",
+   "steps": 20,
+   "kind": "long",
+   "id": 0,
+   "pg": {
+    "status": "done",
+    "step": 20,
+    "total": 20,
+    "op": "done",
+    "lines": [
+     "1. test dgtf_super_agent.tests.test_sa_core ok",
+     "2. test dgtf_super_agent.tests.test_sa_core ok",
+     "3. test dgtf_super_agent.tests.test_sa_core ok",
+     "4. test dgtf_super_agent.tests.test_sa_core ok",
+     "5. test dgtf_super_agent.tests.test_sa_core ok",
+     "6. test dgtf_super_agent.tests.test_sa_core ok",
+     "7. test dgtf_super_agent.tests.test_sa_core ok",
+     "8. test dgtf_super_agent.tests.test_sa_core ok",
+     "9. test dgtf_super_agent.tests.test_sa_core ok",
+     "10. test dgtf_super_agent.tests.test_sa_core ok",
+     "11. test dgtf_super_agent.tests.test_sa_core ok",
+     "12. test dgtf_super_agent.tests.test_sa_core ok",
+     "13. test dgtf_super_agent.tests.test_sa_core ok",
+     "14. test dgtf_super_agent.tests.test_sa_core ok",
+     "15. test dgtf_super_agent.tests.test_sa_core ok",
+     "16. test dgtf_super_agent.tests.test_sa_core ok",
+     "17. test dgtf_super_agent.tests.test_sa_core ok",
+     "18. test dgtf_super_agent.tests.test_sa_core ok",
+     "19. test dgtf_super_agent.tests.test_sa_core ok",
+     "20. test dgtf_super_agent.tests.test_sa_core ok"
+    ],
+    "resume_id": "lt-595f52b8",
+    "id": "lt-595f52b8",
+    "updated": 1795130351.8182015
+   }
+  },
+  {
+   "run": "sa-a4ca5dd8e4",
+   "sid": "lt-bcef36f3",
+   "steps": 20,
+   "kind": "long",
+   "id": 1,
+   "pg": {
+    "status": "done",
+    "step": 20,
+    "total": 20,
+    "op": "done",
+    "lines": [
+     "1. test dgtf_super_agent.tests.test_sa_core ok",
+     "2. test dgtf_super_agent.tests.test_sa_core ok",
+     "3. test dgtf_super_agent.tests.test_sa_core ok",
+     "4. test dgtf_super_agent.tests.test_sa_core ok",
+     "5. test dgtf_super_agent.tests.test_sa_core ok",
+     "6. test dgtf_super_agent.tests.test_sa_core ok",
+     "7. test dgtf_super_agent.tests.test_sa_core ok",
+     "8. test dgtf_super_agent.tests.test_sa_core ok",
+     "9. test dgtf_super_agent.tests.test_sa_core ok",
+     "10. test dgtf_super_agent.tests.test_sa_core ok",
+     "11. test dgtf_super_agent.tests.test_sa_core ok",
+     "12. test dgtf_super_agent.tests.test_sa_core ok",
+     "13. test dgtf_super_agent.tests.test_sa_core ok",
+     "14. test dgtf_super_agent.tests.test_sa_core ok",
+     "15. test dgtf_super_agent.tests.test_sa_core ok",
+     "16. test dgtf_super_agent.tests.test_sa_core ok",
+     "17. test dgtf_super_agent.tests.test_sa_core ok",
+     "18. test dgtf_super_agent.tests.test_sa_core ok",
+     "19. test dgtf_super_agent.tests.test_sa_core ok",
+     "20. test dgtf_super_agent.tests.test_sa_core ok"
+    ],
+    "resume_id": "lt-bcef36f3",
+    "id": "lt-bcef36f3",
+    "updated": 1795130354.629948
+   }
+  },
+  {
+   "run": "sa-8b6a50c8e2",
+   "sid": "lt-b73b1d06",
+   "steps": 20,
+   "kind": "long",
+   "id": 2,
+   "pg": {
+    "status": "done",
+    "step": 20,
+    "total": 20,
+    "op": "done",
+    "lines": [
+     "1. test dgtf_super_agent.tests.test_sa_core ok",
+     "2. test dgtf_super_agent.tests.test_sa_core ok",
+     "3. test dgtf_super_agent.tests.test_sa_core ok",
+     "4. test dgtf_super_agent.tests.test_sa_core ok",
+     "5. test dgtf_super_agent.tests.test_sa_core ok",
+     "6. test dgtf_super_agent.tests.test_sa_core ok",
+     "7. test dgtf_super_agent.tests.test_sa_core ok",
+     "8. test dgtf_super_agent.tests.test_sa_core ok",
+     "9. test dgtf_super_agent.tests.test_sa_core ok",
+     "10. test dgtf_super_agent.tests.test_sa_core ok",
+     "11. test dgtf_super_agent.tests.test_sa_core ok",
+     "12. test dgtf_super_agent.tests.test_sa_core ok",
+     "13. test dgtf_super_agent.tests.test_sa_core ok",
+     "14. test dgtf_super_agent.tests.test_sa_core ok",
+     "15. test dgtf_super_agent.tests.test_sa_core ok",
+     "16. test dgtf_super_agent.tests.test_sa_core ok",
+     "17. test dgtf_super_agent.tests.test_sa_core ok",
+     "18. test dgtf_super_agent.tests.test_sa_core ok",
+     "19. test dgtf_super_agent.tests.test_sa_core ok",
+     "20. test dgtf_super_agent.tests.test_sa_core ok"
+    ],
+    "resume_id": "lt-b73b1d06",
+    "id": "lt-b73b1d06",
+    "updated": 1795130357.5466273
+   }
+  },
+  {
+   "run": "sa-5ead3d6b42",
+   "sid": "lt-b45dd635",
+   "steps": 20,
+   "kind": "long",
+   "id": 3,
+   "pg": {
+    "status": "done",
+    "step": 20,
+    "total": 20,
+    "op": "done",
+    "lines": [
+     "1. test dgtf_super_agent.tests.test_sa_core ok",
+     "2. test dgtf_super_agent.tests.test_sa_core ok",
+     "3. test dgtf_super_agent.tests.test_sa_core ok",
+     "4. test dgtf_super_agent.tests.test_sa_core ok",
+     "5. test dgtf_super_agent.tests.test_sa_core ok",
+     "6. test dgtf_super_agent.tests.test_sa_core ok",
+     "7. test dgtf_super_agent.tests.test_sa_core ok",
+     "8. test dgtf_super_agent.tests.test_sa_core ok",
+     "9. test dgtf_super_agent.tests.test_sa_core ok",
+     "10. test dgtf_super_agent.tests.test_sa_core ok",
+     "11. test dgtf_super_agent.tests.test_sa_core ok",
+     "12. test dgtf_super_agent.tests.test_sa_core ok",
+     "13. test dgtf_super_agent.tests.test_sa_core ok",
+     "14. test dgtf_super_agent.tests.test_sa_core ok",
+     "15. test dgtf_super_agent.tests.test_sa_core ok",
+     "16. test dgtf_super_agent.tests.test_sa_core ok",
+     "17. test dgtf_super_agent.tests.test_sa_core ok",
+     "18. test dgtf_super_agent.tests.test_sa_core ok",
+     "19. test dgtf_super_agent.tests.test_sa_core ok",
+     "20. test dgtf_super_agent.tests.test_sa_core ok"
+    ],
+    "resume_id": "lt-b45dd635",
+    "id": "lt-b45dd635",
+    "updated": 1795130357.547141
+   }
+  }
+ ],
+ "deliveries": [
+  {
+   "k": 0,
+   "id": "sdjob-5b79063a4b50",
+   "status": "done",
+   "ok": true,
+   "branch": "autonomy/20261120-071123-d1b37c"
+  },
+  {
+   "k": 1,
+   "id": "sdjob-f995852d80ac",
+   "status": "done",
+   "ok": true,
+   "branch": "autonomy/20261120-071123-a4b5a7"
+  },
+  {
+   "k": 2,
+   "id": "sdjob-feb58f3c054b",
+   "status": "done",
+   "ok": true,
+   "branch": "autonomy/20261120-071123-7c98de"
+  }
+ ],
+ "history": [
+  {
+   "t": 59.7,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 70.8,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 81.3,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 91.8,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 102.3,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 112.7,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 123.5,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 134.1,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 144.5,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 154.9,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 165.3,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 175.9,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 186.3,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 196.8,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 207.5,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 218.0,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 228.4,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 238.8,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 249.9,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 260.8,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 271.2,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 281.7,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 292.1,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 302.5,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 312.9,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 323.3,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 333.7,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 344.1,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 354.6,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 365.0,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 375.4,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 386.1,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 396.5,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 407.0,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 417.8,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 428.2,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 438.6,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 449.1,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 459.6,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 470.6,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 481.0,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 491.4,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 502.0,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 512.3,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 522.7,
+   "done": 16,
+   "total": 20
+  },
+  {
+   "t": 533.5,
+   "done": 20,
+   "total": 20
+  }
+ ],
+ "health_latency": {
+  "n": 45,
+  "max": 0.045,
+  "mean": 0.024
+ },
+ "ok": true
+}

@@ -24,3 +24,10 @@
 - 异步取消：12.0s canceled（原 51s）。
 - 小仓库/测试仓库 sparse 失败自动回退普通 worktree。
 - 证据：docs/reports/source_delivery_sparse_20261120.json、source_delivery_async_cancel_20261120.json
+
+## 16 短 + 4 长混合并发（补充）
+- 16 个短任务（5 test + 1 write）全部 6/6 done。
+- 4 个长任务（20 test）全部 20/20 done。
+- 3 个异步源码交付全部 done。
+- 总耗时 533.6s；期间 long/tasks 45 次采样 mean 0.024s / max 0.045s。
+- 证据：docs/reports/mixed_16_4_concurrency_20261120.json
