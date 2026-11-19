@@ -849,9 +849,28 @@ def _parse_nl_long_steps(t: str):
     import re
     s = str(t or "").strip()
     s = re.sub(r"^(?:自然语言)?长任务[：:]\s*", "", s)
-    s = re.split(r"确认执行|确认交付|确认合并", s)[0]
     path = r"[A-Za-z0-9_./\\-]+\.(?:json|txt|py|js|md)(?![A-Za-z0-9_])"
-    steps = []
+    _bt = chr(96) * 3
+    fenced = []
+    spans = []
+    for b in re.finditer(
+            re.escape(_bt) + r"[A-Za-z0-9_+.-]*\n(.*?)" + re.escape(_bt),
+            s, re.S):
+        pre = s[:b.start()]
+        cands = list(re.finditer(
+            r"(?:源码交付|交付源码|改源码|修改源码|代码交付)\s*"
+            r"(?P<path>" + path + r")", pre))
+        if not cands:
+            continue
+        m = cands[-1]
+        fenced.append({"op": "source_delivery", "merge": False,
+                       "files": [{"path": m.group("path"),
+                                  "content": b.group(1)}]})
+        spans.append((m.start(), b.end()))
+    for a, b in reversed(spans):
+        s = s[:a] + s[b:]
+    s = re.split(r"确认执行|确认交付|确认合并", s)[0]
+    steps = list(fenced)
     for raw in re.split(r"(?:然后|接着|之后|再|；|;|。|，|,)", s):
         c = str(raw or "").strip()
         if not c:

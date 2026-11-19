@@ -1,0 +1,8 @@
+{
+ "schema": "dgtf.dialog_nl_fenced_delivery.v1",
+ "ts": 1795124145.4004054,
+ "text": "自然语言长任务：源码交付 dgtf_super_agent/src/nl_fenced_dialog.py\n```python\ndef hello():\n    return \"hi\"\n```\n然后读取 docs/acceptance_latest.json。确认交付 确认执行\n05:35\n查看执行过程\n长任务完成：2/2 步完成\n1. source_delivery ok branch=autonomy/20261120-053556-c3d371 commit=2ea63e180896 merged=False\n2. read docs/acceptance_latest.json ok（4919 字）\n05:36",
+ "branch": "autonomy/20261120-053556-c3d371",
+ "main_file_exists": false,
+ "ok": true
+}

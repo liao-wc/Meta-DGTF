@@ -52,3 +52,10 @@
 - branch=autonomy/20261120-053008-6528db，commit=791d8c09a43a，主文件不存在。
 - 单测：自然语言源码交付步骤 PASS。
 - 证据：docs/reports/dialog_nl_source_delivery_20261120.json、docs/ui_dialog_nl_source_delivery.png
+
+## 自然语言多行源码交付（补充）
+- 自然语言长任务支持 fenced code block 源码交付，保留换行/缩进。
+- 实机：源码交付 nl_fenced_dialog.py（def hello）→ 读取 acceptance，2/2 PASS。
+- branch=autonomy/20261120-053556-c3d371，commit=2ea63e180896，主文件不存在。
+- 单测：fenced 源码交付解析/执行 PASS。
+- 证据：docs/reports/dialog_nl_fenced_delivery_20261120.json、docs/ui_dialog_nl_fenced_delivery.png
