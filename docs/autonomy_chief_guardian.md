@@ -185,6 +185,11 @@ python scripts/app_system_check.py --repair    # 巡检：缺失时自动拉起�
   state `last_external_app_source`；父进程已退出时至少保留 ppid。
 - PID 复用防护：父进程 CreationDate 晚于新 App 时丢弃 parent_name/parent_cmd，
   避免把复用旧 App pid 的新进程误认作父进程（已实测到该情况）。
+- 16:55:26 临时在 App `/api/app/restart` 增加 caller 审计（诊断后已回滚）捕获：
+  client=127.0.0.1、**User-Agent=HeadlessChrome/157.0.0.0 Edg/157.0.0.0**、
+  Origin=https://127.0.0.1:8765；日志 `dgtf_memory/app_restart_caller.log`。
+  证据指向**另一个会话的无头 Edge 浏览器自动化**通过 UI/JS 调用重启端点，
+  不是总守护或 App 崩溃；该会话持续触发导致 1h 23 次 pid 变化/app_restart_hot。
 - 15:07:01 捕获一次外部 App 重启：新 App pid 27340 的父进程是 DeepSeek Harness
   子进程 runner 调起的 PowerShell，命令显式 `Get-NetTCPConnection -LocalPort 8765` →
   `Stop-Process` → `Start-Process pythonw dgtf_app\server.py --port 8765`；
