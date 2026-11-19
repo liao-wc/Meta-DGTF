@@ -20425,6 +20425,14 @@ function _saInitApproval() {
   if (_llr) _llr.addEventListener("click", function () { loadLongTasks(); });
   const _lls = document.getElementById("sa-long-resume");
   if (_lls) _lls.addEventListener("click", function () { resumeLongTask(); });
+  const _llo = document.getElementById("sa-long-open");
+  if (_llo) _llo.addEventListener("click", function () {
+    const inp = document.getElementById("sa-long-id");
+    const lid = String((inp && inp.value) || "").trim();
+    const tok = new URLSearchParams(location.search).get("t") || "";
+    window.open("/long_task.html?t=" + encodeURIComponent(tok)
+      + "&id=" + encodeURIComponent(lid), "_blank");
+  });
   const close = document.getElementById("sa-op-result-close");
   if (close) close.addEventListener("click", function () {
     const b = document.getElementById("sa-op-result");

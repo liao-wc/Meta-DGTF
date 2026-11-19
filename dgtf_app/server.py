@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.60"
+APP_VERSION = "2.15.61"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -18801,6 +18801,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p in ("/", "/index.html"):
             return self._serve_static("index.html")
+        if p == "/long_task.html":
+            return self._serve_static("long_task.html")
         if p == "/api/csrf":
             return self._json({"csrf": _CSRF_TOKEN})
         if p.startswith("/static/"):

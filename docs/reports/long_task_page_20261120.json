@@ -1,0 +1,8 @@
+{
+ "schema": "dgtf.long_task_page.v1",
+ "ts": 1795117711.42345,
+ "id": "lt-13754ef8",
+ "out": "续跑 lt-13754ef8 · done\nstep 2/2 · done · done\n2. read tmp/ui_page2_missing.txt ok（2 字）\n\n长任务完成：2/2 步完成",
+ "status": "续跑 lt-13754ef8 · done",
+ "ok": true
+}
