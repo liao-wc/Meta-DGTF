@@ -6981,6 +6981,7 @@ function toggleDshMode(on, silent) {
   if (!dshMode) placeholderShowsQuestion = false;
   if (dshMode) agentTaskMode = false;
   updateDshConvBar();
+  updateLogFollowBtn();
   if (dshMode) {
     startDshHistoryPoll();
     loadDshChats();
@@ -7370,9 +7371,18 @@ function openFinalAssistantFolds() {
 }
 function updateDshFollowBtn() {
   const b = document.getElementById("dsh-follow-btn");
+  if (b) {
+    b.textContent = logFollow ? "跟随中" : "已暂停";
+    b.classList.toggle("paused", !logFollow);
+  }
+  updateLogFollowBtn();
+}
+function updateLogFollowBtn() {
+  const b = document.getElementById('log-follow-btn');
   if (!b) return;
-  b.textContent = logFollow ? "跟随中" : "已暂停";
-  b.classList.toggle("paused", !logFollow);
+  b.textContent = logFollow ? '自动追踪：开' : '自动追踪：关';
+  b.classList.toggle('paused', !logFollow);
+  b.classList.toggle('hidden', !!dshMode);
 }
 function scrollDshBottom() {
   if (!logFollow) return;
@@ -14427,6 +14437,17 @@ initDgtfAgentConfig();
       updateDshFollowBtn();
     });
   }
+  const _logFollowBtn = document.getElementById('log-follow-btn');
+  if (_logFollowBtn) {
+    _logFollowBtn.addEventListener('click', function () {
+      logFollow = !logFollow;
+      if (logFollow) {
+        const el = document.querySelector('#runlog-body');
+        if (el) el.scrollTop = el.scrollHeight;
+      }
+      updateDshFollowBtn();
+    });
+  }
   const _logBody = document.querySelector('#runlog-body');
   if (_logBody) {
     let _logScrollTimer = null;
@@ -14438,6 +14459,26 @@ initDgtfAgentConfig();
       if (_logScrollTimer) clearTimeout(_logScrollTimer);
       _logScrollTimer = setTimeout(function () { if (near) logFollow = true; }, 500);
     }, { passive: true });
+    /* 空闲时自动追踪新消息：新增/流式更新后滚到最新；一旦用户向上滚动
+       scroll 监听会把 logFollow 置 false，这里就不再抢滚动位置。 */
+    if (window.MutationObserver) {
+      let _afTimer = null;
+      const _af = new MutationObserver(function () {
+        if (!logFollow) return;
+        if (document.visibilityState === 'hidden') return;
+        if (document.body.classList.contains('panel-open')) return;
+        if (_logBody.offsetParent === null) return;
+        if (_afTimer) clearTimeout(_afTimer);
+        _afTimer = setTimeout(function () {
+          if (!logFollow) return;
+          const dist = _logBody.scrollHeight - _logBody.scrollTop - _logBody.clientHeight;
+          if (dist > 2) _logBody.scrollTop = _logBody.scrollHeight;
+          updateDshFollowBtn();
+        }, 90);
+      });
+      _af.observe(_logBody, {childList: true, subtree: true, characterData: true});
+    }
+    updateDshFollowBtn();
   }
   renderEnvInfo({engine: '读取中…', creds: {}, outputs: {}},
                 {app: {version: ''}, checks: {}}, {}, {});

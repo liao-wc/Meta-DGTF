@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.17">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.17">
-<link rel="stylesheet" href="/static/style.css?v=2.15.17">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.18">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.18">
+<link rel="stylesheet" href="/static/style.css?v=2.15.18">
 </head>
 <body class="stage-empty">
 <div id="star-sparkle" aria-hidden="true"></div>
@@ -921,6 +921,7 @@
       <span class="rl-head-l"><span id="rl-badge" class="badge"></span><button type="button" id="dgtf-agent-stop" class="rl-retry hidden" data-tip="停止当前Super Agent">停止 Agent</button><button type="button" id="rl-retry" class="rl-retry hidden" data-tip="用同一个问题新开一次跑次（新任务，不改旧任务）">重试</button><button type="button" id="rl-earlier" class="rl-retry hidden" style="color:var(--t2);background:transparent;border-color:var(--log-hair)" data-tip="向上载入「DSH 本对话」本会话更早的事件（与 DSH GUI 同一条会话）">载入更早</button></span>
       <span class="rl-head-c"><span id="rl-question"></span><span id="rl-meta" class="rl-meta"></span><span id="rl-governance" class="rl-governance"></span></span>
       <span class="rl-head-r">
+        <button type="button" id="log-follow-btn" class="log-follow-btn" data-tip="自动追踪最新消息：空闲时自动滚到最新；向上滚动自动暂停，点此恢复">自动追踪：开</button>
         <span id="dsh-elapsed" class="dsh-elapsed hidden"></span><span id="rl-files" class="rl-files"></span>
         <span id="sa-history-wrap" class="hidden">
           <button type="button" id="sa-hist-btn" class="history-badge" data-tip="打开会话列表（可搜索），选中即载入">载入历史会话</button>
@@ -1105,6 +1106,6 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.15.17"></script>
+<script src="/static/app.js?v=2.15.18"></script>
 </body>
 </html>

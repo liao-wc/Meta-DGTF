@@ -3821,3 +3821,22 @@ html[data-theme] body .sa-process-details{
 }
 .safb-links{display:flex;flex-direction:column;gap:3px;margin-top:6px;font-size:11.5px;}
 .safb-links a{color:#8FC1FF;word-break:break-all;text-decoration:underline;}
+/* 对话自动追踪最新消息按钮 */
+.log-follow-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:22px;padding:1px 9px;border-radius:999px;
+  border:1px solid rgba(0,200,255,.40);
+  background:rgba(0,30,55,.22);
+  color:#9EEBFF;font-size:10.5px;font-weight:500;white-space:nowrap;
+  cursor:pointer;flex:0 0 auto;transition:background .16s,color .16s,border-color .16s,box-shadow .16s;
+}
+.log-follow-btn:hover{
+  background:rgba(0,45,80,.38);border-color:rgba(0,200,255,.72);
+  box-shadow:0 0 8px rgba(0,200,255,.28);
+}
+.log-follow-btn.paused{
+  color:#9FB3D1;border-color:rgba(150,180,255,.22);
+  background:rgba(3,8,18,.25);
+}
+.log-follow-btn.paused:hover{color:#DCE5F7;border-color:rgba(150,180,255,.40);}
+.log-follow-btn.hidden{display:none;}

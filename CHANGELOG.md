@@ -1,3 +1,5 @@
+【App 2.15.18（2026-11-19，LOG FOLLOW · 对话日志自动追踪）】· 引擎 V2.4.1
+【UI】日志栏新增自动追踪开关：空闲滚最新、上滚暂停、点击恢复。
 【App 2.15.17（2026-11-19，DEEP CONTINUE · EML语义压缩/BGE召回/DSec沙箱/任意命令/复杂证据/机器无头）】· 引擎 V2.4.1
 【记忆】EML 语义历史压缩，热文件 14.5MB→3.2MB；BGE embedding 召回，失败回退哈希。
 【执行】DSec-lite 沙箱 + POST /api/sa/exec（stdin/超时/审计/风险拦截）。
