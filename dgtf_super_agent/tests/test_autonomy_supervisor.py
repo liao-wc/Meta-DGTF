@@ -445,6 +445,38 @@ class TestArchitecturePolicy(unittest.TestCase):
                       boot_check_launcher=lambda r: calls.append(1) or {"ok": True})
             self.assertEqual(calls, [])
 
+    def test_stale_evidence_triggers_refresh(self):
+        with tempfile.TemporaryDirectory() as td:
+            sensors = {"app": {"ok": True},
+                       "architecture": {"ok": True},
+                       "project": {"ok": True, "anomalies": [],
+                                   "components": {"evidence": {
+                                       "docs/outputs_audit_latest.json": {
+                                           "fresh": False}}}}}
+            calls = []
+            g = supervise(td, sensors, cooldown_s=9999,
+                          evidence_launcher=lambda r, rel: calls.append(rel) or {"ok": True})
+            supervise(td, sensors, cooldown_s=9999,
+                      evidence_launcher=lambda r, rel: calls.append(rel) or {"ok": True})
+            self.assertEqual(calls, ["docs/outputs_audit_latest.json"])
+            self.assertIn("refresh_evidence",
+                          [a.get("action") for a in g.get("actions") or []])
+            self.assertEqual(g["state"]["evidence_refreshes"], 1)
+
+    def test_version_drift_triggers_version_refresh(self):
+        with tempfile.TemporaryDirectory() as td:
+            sensors = {"app": {"ok": True},
+                       "architecture": {"ok": True},
+                       "project": {"ok": True,
+                                   "anomalies": [{"kind": "app_version_drift"}],
+                                   "components": {"evidence": {
+                                       "docs/app_version_latest.json": {
+                                           "fresh": True}}}}}
+            calls = []
+            supervise(td, sensors, cooldown_s=9999,
+                      evidence_launcher=lambda r, rel: calls.append(rel) or {"ok": True})
+            self.assertEqual(calls, ["docs/app_version_latest.json"])
+
     def test_mission_worker_needed_triggers_start_once(self):
         with tempfile.TemporaryDirectory() as td:
             sensors = {"app": {"ok": True}, "architecture": {"ok": True},

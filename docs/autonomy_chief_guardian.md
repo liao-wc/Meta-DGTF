@@ -96,6 +96,9 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **启动链只读就绪检查**：`scripts/boot_readiness_check.py` 只读检查 App/ supervisor/
   chief/脚本/STOP/开机启动项与目标，写 `docs/boot_readiness_latest.json`；
   当前启动项为 VBS（autonomy_daemon）+ LNK（launcher.py），app_boot/guard_boot 均 True。
+- **快速证据自动刷新**：app_version（含 version_drift）、outputs_audit、
+  proposals_self_review、file_integrity 证据过期或版本漂移时，总守护后台只读重算
+  （每项 6h 冷却、每 tick 最多一项，事件 `refresh_evidence`/state evidence_refreshes）。
 - **证据覆盖**：app_version / file_integrity / app_audit / outputs_audit /
   proposals_self_review / fast_gate / engine_header / app_selftest / acceptance /
   ui_all_views / ui_audit / boot_readiness 的 ok 与新鲜度都进入全域快照；过期报

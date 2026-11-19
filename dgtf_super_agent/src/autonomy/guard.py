@@ -360,6 +360,39 @@ def _default_tsa_launcher(root: Path) -> dict:
             type(exc).__name__, str(exc)[:200])}
 
 
+_EVIDENCE_REFRESH = {
+    "docs/app_version_latest.json": ["scripts/app_version_check.py"],
+    "docs/outputs_audit_latest.json": [
+        "scripts/outputs_library_audit.py", "--json-out",
+        "docs/outputs_audit_latest.json"],
+    "docs/proposals_self_review_latest.json": [
+        "scripts/review_pending_proposals.py", "--json-out",
+        "docs/proposals_self_review_latest.json"],
+    "docs/file_integrity_latest.json": ["scripts/file_integrity_check.py"],
+}
+
+
+def _default_evidence_launcher(root: Path, rel: str) -> dict:
+    """过期/漂移的快速证据：只读/可重算脚本后台刷新（不碰 App 代码）。"""
+    parts = _EVIDENCE_REFRESH.get(str(rel))
+    if not parts:
+        return {"ok": False, "error": "no_refresh_recipe"}
+    cmd = [sys.executable]
+    for x in parts:
+        cmd.append(str(root / x) if str(x).startswith("scripts/")
+                   else str(x))
+    try:
+        p = subprocess.Popen(
+            cmd, cwd=str(root), stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        return {"ok": True, "pid": int(getattr(p, "pid", 0) or 0),
+                "rel": rel}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (
+            type(exc).__name__, str(exc)[:200])}
+
+
 def _default_boot_check_launcher(root: Path) -> dict:
     """启动链证据过期时只读刷新 docs/boot_readiness_latest.json。"""
     script = root / "scripts" / "boot_readiness_check.py"
@@ -402,7 +435,7 @@ def supervise(root=".", sensors: dict = None, launcher=None,
               dsh_launcher=None, mission_launcher=None,
               local_llm_launcher=None, bge_launcher=None,
               tsa_launcher=None, boot_check_launcher=None,
-              bge_probe=None) -> dict:
+              bge_probe=None, evidence_launcher=None) -> dict:
     """Observe 11 layers + App; repair only the safe, reversible part.
 
     ★ 2026-11-19：App 总守护（chief guardian）契约。
@@ -737,6 +770,37 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                         "result": _bres, "ts": now})
         _event(r, {"ts": now, "role": ROLE,
                    "event": "refresh_boot_readiness", "result": _bres})
+    # 过期/漂移的快速证据自动刷新（每项 6h 冷却，每 tick 最多一项）。
+    _ev = ((project.get("components") or {}).get("evidence") or {})
+    _drift = any(a.get("kind") == "app_version_drift"
+                 for a in _proj_anoms)
+    _refresh_ts = dict(st.get("evidence_refresh_ts") or {})
+    if repair_enabled and _ev:
+        for _rel in _EVIDENCE_REFRESH:
+            _row = _ev.get(_rel) or {}
+            _stale = _row.get("fresh") is False
+            _need = _stale or (_rel == "docs/app_version_latest.json"
+                               and _drift)
+            if not _need:
+                continue
+            if now - float(_refresh_ts.get(_rel) or 0) < 21600:
+                continue
+            _el = evidence_launcher or _default_evidence_launcher
+            try:
+                _eres = _el(r, _rel)
+            except Exception as exc:  # noqa: BLE001
+                _eres = {"ok": False, "error": "%s: %s" % (
+                    type(exc).__name__, str(exc)[:200])}
+            _refresh_ts[_rel] = now
+            st["evidence_refresh_ts"] = _refresh_ts
+            st["evidence_refreshes"] = int(
+                st.get("evidence_refreshes") or 0) + 1
+            actions.append({"action": "refresh_evidence", "rel": _rel,
+                            "result": _eres, "ts": now})
+            _event(r, {"ts": now, "role": ROLE,
+                       "event": "refresh_evidence", "rel": _rel,
+                       "result": _eres})
+            break
     # 队列有 pending 但 mission_worker 不在：安全拉起一个（常驻锁防重复）。
     if (repair_enabled
             and any(a.get("kind") == "mission_worker_needed"
@@ -802,6 +866,8 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 "bge_repairs": int(st.get("bge_repairs") or 0),
                 "tsa_repairs": int(st.get("tsa_repairs") or 0),
                 "boot_checks": int(st.get("boot_checks") or 0),
+                "evidence_refreshes": int(
+                    st.get("evidence_refreshes") or 0),
                 "app_pid_changes_1h": int(st.get("app_pid_changes_1h") or 0),
                 "app_outages_1h": int(st.get("app_outages_1h") or 0),
                 "app_flapping": bool(st.get("app_flapping")),
@@ -882,6 +948,7 @@ def status(root=".") -> dict:
             "bge_repairs": int(st.get("bge_repairs") or 0),
             "tsa_repairs": int(st.get("tsa_repairs") or 0),
             "boot_checks": int(st.get("boot_checks") or 0),
+            "evidence_refreshes": int(st.get("evidence_refreshes") or 0),
             "app_pid_changes_1h": int(st.get("app_pid_changes_1h") or 0),
             "app_outages_1h": int(st.get("app_outages_1h") or 0),
             "app_flapping": bool(st.get("app_flapping")),
