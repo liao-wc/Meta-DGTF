@@ -10,3 +10,8 @@
 ## 验证
 - app selftest 583/0
 - fast_gate 37/0
+## 源码交付合并实机（补充）
+- POST /api/super_agent/source/deliver，merge=true，confirm=DELIVER。
+- worktree 写入 dgtf_super_agent/src/source_delivery_smoke2.py，py_compile 通过，提交 7a84b614，merge=true。
+- 主工作区文件存在且内容一致；merge 输出 1 file changed, 6 insertions。
+- 证据：docs/reports/source_delivery_merge_e2e_20261120.json

@@ -1,0 +1,17 @@
+{
+ "ok": true,
+ "merged": true,
+ "commit_hash": "7a84b61462b4695674396bf3305c60b7d88c4567",
+ "files": [
+  "dgtf_super_agent/src/source_delivery_smoke2.py"
+ ],
+ "tests_ok": true,
+ "merge": {
+  "ok": true,
+  "output": "Merge made by the 'ort' strategy.\n dgtf_super_agent/src/source_delivery_smoke2.py | 6 ++++++\n 1 file changed, 6 insertions(+)\n create mode 100644 dgtf_super_agent/src/source_delivery_smoke2.py\n\n"
+ },
+ "diff": "7a84b614 source delivery: deliver source_delivery smoke2 module and merge\n dgtf_super_agent/src/source_delivery_smoke2.py | 6 ++++++\n 1 file changed, 6 insertions(+)\n\n",
+ "error": null,
+ "file_exists": true,
+ "file_content": "# -*- coding: utf-8 -*-\n\"\"\"Delivered smoke module 2.\"\"\"\n\n\ndef smoke2() -> str:\n    return \"ok2\"\n"
+}
