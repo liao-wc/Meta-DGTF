@@ -32,6 +32,7 @@ from . import time_context as _time_ctx
 from . import spill as _spill
 from . import agent_instructions as _agent_instr
 from . import subagent_store as _sub_store
+from . import team_tasks as _team_tasks
 
 PHASES = ("0", "1", "both", "all")
 PHASE_TITLES = {
@@ -2856,6 +2857,8 @@ class AutonomousPhaseExecutor:
         self.last_prompt_tokens = 0
         self._context_pressure_notified = False
         self.workflow_owner = "wf-owner-" + uuid.uuid4().hex[:10]
+        self.team_owner = "agent-" + hashlib.sha1(
+            str(self.task or "").encode("utf-8", "replace")).hexdigest()[:10]
         self._workflow_jobs = {}
         self._workflow_jobs_lock = threading.Lock()
         self.role = str(role or "")
@@ -3076,6 +3079,21 @@ class AutonomousPhaseExecutor:
                     "timeout_seconds": {"type": "integer", "description": "整体超时，默认 120"}},
                     "required": ["tasks"]}}},
             {"type": "function", "function": {
+                "name": "team_task",
+                "description": "共享团队任务板：create/list/ready/claim/complete/block（CAS + blocked_by）",
+                "parameters": {"type": "object", "properties": {
+                    "action": {"type": "string",
+                               "enum": ["create", "list", "ready", "claim",
+                                        "complete", "block"]},
+                    "title": {"type": "string"},
+                    "task_id": {"type": "string"},
+                    "blocked_by": {"type": "array", "items": {"type": "string"}},
+                    "result": {"type": "string"},
+                    "error": {"type": "string"},
+                    "status": {"type": "string"},
+                    "expected_revision": {"type": "integer"}},
+                    "required": ["action"]}}},
+            {"type": "function", "function": {
                 "name": "resume_delegate",
                 "description": "继续一个已有子 Agent 的对话；保留其上下文",
                 "parameters": {"type": "object", "properties": {
@@ -3209,6 +3227,51 @@ class AutonomousPhaseExecutor:
         new["spill_bytes"] = int(r.get("bytes") or 0)
         new["_spilled"] = True
         return new
+
+    def _team_task(self, args):
+        action = str(args.get("action") or "list").strip().lower()
+        tid = str(args.get("task_id") or "")
+        try:
+            rev = args.get("expected_revision")
+            rev = int(rev) if rev is not None else None
+        except (TypeError, ValueError):
+            rev = None
+        try:
+            if action == "create":
+                t = _team_tasks.create(
+                    self.tools.root, str(args.get("title") or ""),
+                    owner=self.team_owner,
+                    blocked_by=args.get("blocked_by") or [])
+                return {"ok": bool(t), "output": t}
+            if action == "ready":
+                return {"ok": True,
+                        "output": _team_tasks.ready(self.tools.root,
+                                                    owner=self.team_owner)}
+            if action == "claim":
+                return {"ok": _team_tasks.claim(
+                    self.tools.root, tid, self.team_owner,
+                    expected_revision=rev).get("ok", False),
+                    "output": _team_tasks.claim(
+                        self.tools.root, tid, self.team_owner,
+                        expected_revision=rev)}
+            if action == "complete":
+                r = _team_tasks.complete(
+                    self.tools.root, tid, self.team_owner,
+                    result=str(args.get("result") or ""),
+                    expected_revision=rev)
+                return {"ok": bool(r.get("ok")), "output": r}
+            if action == "block":
+                r = _team_tasks.block(
+                    self.tools.root, tid, self.team_owner,
+                    error=str(args.get("error") or ""),
+                    expected_revision=rev)
+                return {"ok": bool(r.get("ok")), "output": r}
+            return {"ok": True, "output": _team_tasks.ls(
+                self.tools.root, status=str(args.get("status") or ""),
+                limit=int(args.get("limit") or 50))}
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "%s: %s" % (
+                type(exc).__name__, str(exc)[:200])}
 
     def _ask_user(self, args):
         """DSH user-questions：向用户提问并等待答复，超时/拒绝则明确失败。"""
