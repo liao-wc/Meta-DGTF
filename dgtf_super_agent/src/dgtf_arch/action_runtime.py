@@ -74,10 +74,12 @@ class ActionStats:
 
 
 class ActionRuntime:
-    def __init__(self, root=".", llm=None, execute_commands: bool = False):
+    def __init__(self, root=".", llm=None, execute_commands: bool = False,
+                 command_mode: str = "auto"):
         self.root = Path(root)
         self.llm = llm
         self.execute_commands = bool(execute_commands)
+        self.command_mode = str(command_mode or "auto")
         self.stats = ActionStats(root)
 
     # ── plan candidates ─────────────────────────────────────────────
@@ -178,7 +180,8 @@ class ActionRuntime:
 
     # ── execute / trace ─────────────────────────────────────────────
     def run(self, task: str, *, mode: str = "auto",
-            execute_commands: bool | None = None) -> dict:
+            execute_commands: bool | None = None,
+            command_mode: str | None = None) -> dict:
         task = str(task or "").strip()
         tid = "act-" + uuid.uuid4().hex[:12]
         t0 = time.time()
@@ -216,17 +219,18 @@ class ActionRuntime:
         for a in actions:
             step = {"step": "action", "name": a.get("name"), "ok": True}
             if a.get("name") == "run_command":
-                from .. import executor_port
-                detail = {}
-                if use_exec:
-                    ok, note = executor_port.apply_action(
-                        self.root, {"op": "run_cmd", "cmd": a.get("command")},
-                        detail=detail)
-                    step.update({"ok": bool(ok), "executed": True,
-                                 "note": note, "detail": detail})
-                else:
-                    step.update({"ok": True, "executed": False,
-                                 "dry_run": True})
+                from .command_policy import execute as _cmd_exec
+                _out = _cmd_exec(
+                    str(a.get("command") or ""), root=self.root,
+                    mode=command_mode or self.command_mode,
+                    execute_it=use_exec,
+                    stdin=str(a.get("stdin") or ""),
+                    timeout_s=float(a.get("timeout_s") or 30),
+                    allow_risk=bool(a.get("allow_risk")))
+                step.update({"ok": bool(_out.get("ok")),
+                             "executed": bool(_out.get("executed")),
+                             "command_mode": _out.get("mode"),
+                             "detail": _out})
             else:
                 step.update({"executed": False, "frontend": True})
             executed.append(step)

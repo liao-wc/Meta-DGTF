@@ -1945,7 +1945,8 @@ async function loadAppLiveStatus() {
       box.classList.toggle('sa-running', qrunning);
       box.classList.toggle('sa-failed', qfailed);
     } catch (_) {}
-    box.textContent = 'Super Agent [' + qlabel + ']：' + mode
+    box.textContent = (String(window.__saCurrentSid || '').trim() || 'Super Agent')
+      + ' [' + qlabel + ']：' + mode
       + ' · active ' + (agree.hit || 0) + '/' + (agree.n || 0)
       + '（近 ' + (agree.recent_hit || 0) + '/' + (agree.recent_n || 0) + '）'
       + ' · 技能 ' + skills + '/' + cap
@@ -3152,6 +3153,7 @@ async function loadDgtfAgentTrace(sidArg) {
   if (!sid) { if (msg) msg.textContent = '请先选择一个历史会话'; return; }
   dgtfAgentSession = sid;
   try { localStorage.setItem('dgtf_agent_session', sid); } catch (_) {}
+  try { window.__saCurrentSid = sid; } catch (_) {}
   /* 视图标题直接显示会话 id（不再显示泛化的 Super Agent）。 */
   const _sidTitle = document.getElementById('rl-question');
   if (_sidTitle) _sidTitle.textContent = sid;
@@ -3164,6 +3166,16 @@ async function loadDgtfAgentTrace(sidArg) {
     const d = await api('/api/agent/sessions/' + encodeURIComponent(sid) + '/trace');
     const events = (d && d.events) || [];
     if (!events.length && !_hist.length) {
+      const _box0 = $('#runlog'), _body0 = $('#runlog-body');
+      if (_box0) _box0.classList.remove('hidden', 'fading');
+      if (_body0) {
+        _body0.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">会话 '
+          + esc(sid) + '</div><div class="rl-summary">该会话暂无运行过程。</div></div>';
+      }
+      document.body.classList.remove('stage-empty');
+      document.body.classList.add('stage-run');
+      const _bd0 = $('#rl-badge');
+      if (_bd0) { _bd0.className = 'badge done'; _bd0.textContent = '历史'; }
       if (msg) msg.textContent = '该会话暂无运行过程';
       const mm = $('#rl-meta'); if (mm) mm.textContent = '历史会话 · 暂无运行过程';
       return;

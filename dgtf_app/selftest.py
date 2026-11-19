@@ -2478,6 +2478,15 @@ def main() -> int:
           "直接回到主对话页载入该会话" in js
           and "loadSaHistory(_sid)" in js,
           "")
+    check("视图标题使用会话 id，不再回退 Super Agent",
+          "if (sid) return sid;" in js
+          and "return run && run.id" in js
+          and "q.textContent = sid" in js,
+          "")
+    check("会话库与产物库标注 ID",
+          "ID：" in js
+          and "ID ${esc(r.name" in js,
+          "")
     check("对话自动追踪最新消息：沿用跟随中/已暂停按钮 + 空闲跟随 + 用户滚动暂停",
           'id="dsh-follow-btn"' in html
           and html.count('id="dsh-follow-btn"') == 1
