@@ -2687,6 +2687,10 @@ def main() -> int:
           'id="rl-find"' in html and 'id="rl-find-q"' in html
           and "initConversationFind" in js and "rl-find-hit" in js,
           "")
+    check("APP 快捷键帮助 ?",
+          'id="shortcut-help"' in html and 'id="shortcut-list"' in html
+          and "openShortcutHelp" in js and "Ctrl / Cmd + K" in js,
+          "")
     check("SA 可视化主入口可见",
           'id="sa-viz-toggle"' in html and "toggleSaViz" in js
           and "SA可视化" in html,

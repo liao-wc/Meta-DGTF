@@ -21677,6 +21677,8 @@ function _saHistSearchRemote(q, showTest) {
     });
     out.push({label: '打开面板抽屉', kind: '操作', keywords: 'drawer 侧栏 面板',
       run: function () { openDrawer(); }});
+    out.push({label: '查看快捷键帮助', kind: '操作', keywords: 'help shortcut 快捷键 ?',
+      run: function () { if (window.openShortcutHelp) window.openShortcutHelp(); }});
     out.push({label: '关闭当前面板', kind: '操作', keywords: 'close sheet 面板',
       run: function () { closeSheet(); }});
     out.push({label: '新建对话', kind: '操作', keywords: 'new chat 新对话',
@@ -21820,8 +21822,9 @@ function _saHistSearchRemote(q, showTest) {
     {cmd: '/tts', desc: '朗读最近回复', run: function () {
       const b = document.querySelector('#sa-tts-btn'); if (b) b.click();
     }},
-    {cmd: '/help', desc: '打开命令面板', run: function () {
-      document.dispatchEvent(new KeyboardEvent('keydown', {key: 'k', ctrlKey: true, bubbles: true}));
+    {cmd: '/help', desc: '打开快捷键帮助', run: function () {
+      if (window.openShortcutHelp) window.openShortcutHelp();
+      else document.dispatchEvent(new KeyboardEvent('keydown', {key: 'k', ctrlKey: true, bubbles: true}));
     }},
     {cmd: '/clear', desc: '清空当前输入', run: function () {
       const q = document.querySelector('#question');
@@ -22083,6 +22086,106 @@ function _saHistSearchRemote(q, showTest) {
       if (e.target && (e.target === input || bar.contains(e.target))) return;
       close();
     });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+/* ── 快捷键帮助（?）：整个 APP 的键盘交互一览 ────────────────── */
+(function initShortcutHelp() {
+  'use strict';
+  const GROUPS = [
+    ['全局', [
+      ['Ctrl / Cmd + K', '打开命令面板'],
+      ['?', '打开快捷键帮助'],
+      ['Esc', '关闭弹层 / 停止运行'],
+      ['Ctrl / Cmd + F', '在当前对话中查找'],
+    ]],
+    ['对话', [
+      ['Enter', '发送问题'],
+      ['Shift + Enter', '换行'],
+      ['↑（空输入）', '召回上一问题'],
+      ['/', '对话快捷命令'],
+      ['Ctrl + Enter', 'DSH 输入发送'],
+    ]],
+    ['对话命令', [
+      ['/sa', '打开 SA可视化'],
+      ['/quality', '质量与治理'],
+      ['/copy', '复制最近回复'],
+      ['/stop', '停止当前运行'],
+      ['/tts', '朗读最近回复'],
+      ['/new', '新建对话'],
+      ['/help', '本帮助'],
+    ]],
+    ['SA可视化', [
+      ['↑ / ↓ / Enter', '选择并打开任务/计划/审批/工作流/团队详情'],
+      ['← / → / Home / End', '切换分区页签'],
+      ['点击 KPI / 雷达轴', '跳转对应页签'],
+      ['Ctrl / Cmd + F', '（全局）查找当前对话'],
+    ]],
+  ];
+  let box = null, list = null, opened = false, prevFocus = null;
+  function render() {
+    if (!list) return;
+    list.innerHTML = GROUPS.map(function (g) {
+      return '<div class="shortcut-group">' + esc(g[0]) + '</div>'
+        + g[1].map(function (r) {
+          return '<div class="shortcut-row"><span>' + esc(r[1])
+            + '</span><kbd>' + esc(r[0]) + '</kbd></div>';
+        }).join('');
+    }).join('');
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c];
+    });
+  }
+  function openHelp() {
+    if (!box) return;
+    prevFocus = document.activeElement;
+    render();
+    box.classList.remove('hidden');
+    opened = true;
+    const c = document.querySelector('#shortcut-close');
+    if (c) setTimeout(function () { try { c.focus(); } catch (_) {} }, 0);
+  }
+  function closeHelp() {
+    if (!box) return;
+    box.classList.add('hidden');
+    opened = false;
+    if (prevFocus && prevFocus.isConnected) {
+      try { prevFocus.focus({preventScroll: true}); } catch (_) {}
+    }
+    prevFocus = null;
+  }
+  function editable(el) {
+    if (!el) return false;
+    return el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+  }
+  function init() {
+    box = document.querySelector('#shortcut-help');
+    list = document.querySelector('#shortcut-list');
+    if (!box || !list) return;
+    const c = document.querySelector('#shortcut-close');
+    if (c) c.addEventListener('click', closeHelp);
+    box.addEventListener('click', function (e) {
+      if (e.target && e.target.getAttribute('data-help-close')) closeHelp();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (opened) {
+        if (e.key === 'Escape') { e.preventDefault(); closeHelp(); }
+        return;
+      }
+      if (editable(e.target)) return;
+      if (e.key === '?' || (e.key === '/' && e.shiftKey)) {
+        e.preventDefault();
+        openHelp();
+      }
+    }, true);
+    window.openShortcutHelp = openHelp;
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

@@ -1,6 +1,6 @@
 {
- "ok": false,
- "ts": 1795097264.877301,
+ "ok": true,
+ "ts": 1795097487.9529896,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -10,23 +10,23 @@
   },
   {
    "name": "App /api/status/sidebar",
-   "ok": false,
-   "detail": "code=None TimeoutError: The read operation timed out"
+   "ok": true,
+   "detail": "code=200 "
   },
   {
    "name": "DSH guard",
-   "ok": false,
-   "detail": "code=401 enabled=None"
+   "ok": true,
+   "detail": "code=200 enabled=True"
   },
   {
    "name": "App 总守护（SA 自主层）",
    "ok": true,
-   "detail": "online=True role=app_chief_guardian age_s=0.4 stopped=False daemon_pid=20728 app_pid=9308 uptime_s=751.0 pid_changes=108 external_pid_changes=66 pid_changes_1h=6 outages=26 outages_1h=1 flapping=True last_outage_s=27.9 repairs=llm0/bge3/tsa1 automation=headless0/bge2 version_enters=2 latest=2.15.47"
+   "detail": "online=True role=app_chief_guardian age_s=0.9 stopped=False daemon_pid=26500 app_pid=24164 uptime_s=180.0 pid_changes=109 external_pid_changes=67 pid_changes_1h=6 outages=26 outages_1h=1 flapping=True last_outage_s=27.9 repairs=llm0/bge3/tsa1 automation=headless0/bge2 version_enters=3 latest=2.15.48"
   },
   {
    "name": "项目全域健康（总守护视角）",
    "ok": true,
-   "detail": "project_ok=True anomalies=['app_flapping', 'evidence_failed']"
+   "detail": "project_ok=True anomalies=['bge_down', 'app_cpu_high', 'app_flapping', 'worker_down']"
   },
   {
    "name": "本地 LLM 8772 /health",
@@ -40,13 +40,13 @@
   },
   {
    "name": "本地 LLM watchdog 状态",
-   "ok": false,
-   "detail": "watchdog_ok=False"
+   "ok": true,
+   "detail": "watchdog_ok=True"
   },
   {
    "name": "BGE 8771 /health",
-   "ok": true,
-   "detail": "code=200 "
+   "ok": false,
+   "detail": "code=None URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
   },
   {
    "name": "App 8765 监听",
@@ -86,7 +86,7 @@
   {
    "name": "提案 pending <= 20",
    "ok": true,
-   "detail": "pending=0"
+   "detail": "pending=16"
   },
   {
    "name": "_app_out_8765.log < 10MB",
@@ -101,22 +101,22 @@
   {
    "name": "_audit_tmp 大小 < 100MB",
    "ok": true,
-   "detail": "size=30718270B"
+   "detail": "size=30700393B"
   },
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=72s"
+   "detail": "age=295s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=42s"
+   "detail": "age=265s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=4s"
+   "detail": "age=228s"
   },
   {
    "name": "静态缓存版本一致",
@@ -124,15 +124,12 @@
    "detail": "2.15.48"
   }
  ],
- "fails": [
-  "App /api/status/sidebar: code=None TimeoutError: The read operation timed out",
-  "DSH guard: code=401 enabled=None"
- ],
+ "fails": [],
  "warnings": [
-  "本地 LLM watchdog 状态: watchdog_ok=False"
+  "BGE 8771 /health: code=None URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
  ],
  "repairs": [],
  "free_gb": 262.2,
- "outputs_size_mb": 1578.6,
- "memory_size_mb": 10558.7
+ "outputs_size_mb": 1579.1,
+ "memory_size_mb": 10558.8
 }
