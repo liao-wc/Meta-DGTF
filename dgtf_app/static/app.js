@@ -20308,7 +20308,6 @@ async function resumeLongTask() {
       if (["done", "error", "timeout", "interrupted", "canceled"]
           .indexOf(status) >= 0) break;
     }
-    loadLongTasks();
   } catch (e) {
     if (box) box.textContent = "续跑失败：" + String(e).slice(0, 200);
   }

@@ -698,6 +698,38 @@ def _long_state_delete(root, rid):
         pass
 
 
+def _long_progress_dir(root):
+    from pathlib import Path
+    d = Path(str(root)) / "dgtf_memory" / "long_tasks" / "progress"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _long_progress_path(root, rid):
+    return _long_progress_dir(root) / (str(rid) + ".json")
+
+
+def _long_progress_save(root, rid, data):
+    import json
+    try:
+        d = dict(data or {})
+        d["id"] = str(rid)
+        d["updated"] = __import__("time").time()
+        _long_progress_path(root, rid).write_text(
+            json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _long_progress_get(root, rid):
+    import json
+    try:
+        return json.loads(_long_progress_path(root, rid).read_text(
+            encoding="utf-8"))
+    except Exception:
+        return None
+
+
 def list_long_task_states(root, limit: int = 50) -> list:
     """列出可续跑的长任务状态（UI 用）。"""
     import json
@@ -775,6 +807,16 @@ def _long_task_result(task: str, c: dict, emit=None):
     lines = []
     ok_all = True
     failed_at = -1
+
+    def _prog(status="running", step=None, op=""):
+        _long_progress_save(root, task_id, {
+            "status": status,
+            "step": int(step if step is not None else start),
+            "total": len(steps), "op": str(op or ""),
+            "lines": list(lines)[-40:],
+            "resume_id": task_id,
+        })
+    _prog("running", start, "")
     for i in range(start, len(steps)):
         step = steps[i]
         if not isinstance(step, dict):
@@ -782,6 +824,7 @@ def _long_task_result(task: str, c: dict, emit=None):
             failed_at = i
             break
         op = str(step.get("op") or "")
+        _prog("running", i + 1, op)
         try:
             if op in ("read", "verify"):
                 rel = str(step.get("path") or "").replace(chr(92), "/").lstrip("/")
@@ -907,7 +950,9 @@ def _long_task_result(task: str, c: dict, emit=None):
                                  type(exc).__name__, str(exc)[:200])})
             lines.append("%d. %s FAIL：%s" % (
                 i + 1, op, str(exc)[:160]))
+            _prog("failed", i + 1, op)
             break
+        _prog("running", i + 1, op)
         _long_state_save(root, task_id, {
             "steps": steps, "next": i + 1, "task": t[:500],
             "created": __import__("time").time(),
@@ -915,8 +960,10 @@ def _long_task_result(task: str, c: dict, emit=None):
     done_n = len([x for x in evidence if x.get("ok")])
     if ok_all:
         _long_state_delete(root, task_id)
+        _prog("done", len(steps), "done")
         ans = "长任务完成：%d/%d 步完成" % (len(steps), len(steps))
     else:
+        _prog("failed", max(0, failed_at + 1), "")
         _long_state_save(root, task_id, {
             "steps": steps, "next": max(0, failed_at),
             "task": t[:500], "created": __import__("time").time(),

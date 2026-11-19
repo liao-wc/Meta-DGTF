@@ -11,7 +11,8 @@ from pathlib import Path
 from dgtf_super_agent.src.source_delivery import (
     deliver, list_deliveries, merge_delivery)
 from dgtf_super_agent.src.dgtf_arch.sa_core import (
-    _long_state_dir, _long_task_result, _source_deliver_result)
+    _long_progress_get, _long_state_dir, _long_task_result,
+    _source_deliver_result)
 
 
 def _git(cwd, *args):
@@ -228,6 +229,26 @@ class TestSourceDelivery(unittest.TestCase):
         _long_state_dir(td)
         self.assertFalse(old.exists())
         self.assertTrue(new.exists())
+
+
+    def test_long_task_progress_saved(self):
+        import json as _json
+        td = self._repo()
+        spec = {"steps": [
+            {"op": "write", "path": "tmp/prog.py", "content": "P = 1\n"},
+            {"op": "verify", "path": "tmp/prog.py",
+             "expect_contains": "P = 1"},
+        ]}
+        task = "长任务：" + _json.dumps(spec) + " 确认执行"
+        out = _long_task_result(task, {
+            "root": str(td), "permission": "danger-full-access"})
+        self.assertTrue(out.get("ok"), out)
+        rid = (out.get("meta") or {}).get("resume_id")
+        pg = _long_progress_get(td, rid)
+        self.assertTrue(pg)
+        self.assertEqual(pg.get("status"), "done")
+        self.assertEqual(pg.get("step"), 2)
+        self.assertEqual(pg.get("total"), 2)
 
 
 if __name__ == "__main__":

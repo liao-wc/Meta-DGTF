@@ -1,0 +1,27 @@
+{
+ "schema": "dgtf.long_task_progress_api.v1",
+ "failed": {
+  "status": "done",
+  "step": 2,
+  "total": 2,
+  "op": "done",
+  "lines": [
+   "2. read tmp/ui_progress4_missing.txt ok（2 字）"
+  ],
+  "resume_id": "lt-0a10bcf4",
+  "id": "lt-0a10bcf4",
+  "updated": 1795115802.3861861
+ },
+ "done": {
+  "status": "done",
+  "step": 2,
+  "total": 2,
+  "op": "done",
+  "lines": [
+   "2. read tmp/ui_progress_missing.txt ok（2 字）"
+  ],
+  "resume_id": "lt-b4627bd3",
+  "id": "lt-b4627bd3",
+  "updated": 1795115156.6628735
+ }
+}

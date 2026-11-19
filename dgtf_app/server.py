@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.59"
+APP_VERSION = "2.15.60"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -21827,6 +21827,17 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_out, 200 if _out.get("ok") else 400)
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/super_agent/long/progress":
+            try:
+                from dgtf_super_agent.src.dgtf_arch.sa_core import (
+                    _long_progress_get as _lt_prog)
+                _lid = str((q.get("id") or [""])[0] or "").strip()
+                if not _lid or "/" in _lid or "\\" in _lid:
+                    return self._json({"ok": False, "error": "bad_id"}, 400)
+                return self._json({"ok": True, "progress": _lt_prog(
+                    Path(__file__).resolve().parent.parent, _lid)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/long/tasks":
             try:
                 from dgtf_super_agent.src.dgtf_arch.sa_core import (
