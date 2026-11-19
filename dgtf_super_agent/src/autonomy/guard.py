@@ -190,6 +190,17 @@ def _dsh_process_running() -> bool:
         return False
 
 
+def _creation_ms(info: dict) -> int:
+    """解析 CIM CreationDate（/Date(ms)/）；失败返回 0。"""
+    try:
+        s = str((info or {}).get("CreationDate") or "")
+        if "/Date(" in s:
+            return int(s.split("/Date(", 1)[1].split(")", 1)[0])
+    except Exception:  # noqa: BLE001
+        pass
+    return 0
+
+
 def _alert(root: Path, rec: dict) -> None:
     """总守护告警落盘（alerts.jsonl），供人/其它会话审计不稳定事件。"""
     try:
@@ -212,8 +223,8 @@ def _process_info(pid) -> dict:
     if pid <= 0 or os.name != "nt":
         return {}
     ps = ("Get-CimInstance Win32_Process -Filter \"ProcessId=%d\" | "
-          "Select-Object ProcessId,ParentProcessId,Name,CommandLine | "
-          "ConvertTo-Json -Compress" % pid)
+          "Select-Object ProcessId,ParentProcessId,Name,CommandLine,"
+          "CreationDate | ConvertTo-Json -Compress" % pid)
     try:
         r = subprocess.run(
             ["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
@@ -381,6 +392,13 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 except Exception:  # noqa: BLE001
                     _ppid = 0
                 _parent = _process_info(_ppid) if _ppid else {}
+                # PID 可能被复用（旧 App 退出后同 pid 变成 powershell）；
+                # 父进程创建时间必须不晚于新 App，否则丢弃父进程详情。
+                _app_ms = _creation_ms(_app_info)
+                _par_ms = _creation_ms(_parent)
+                if (_parent and _app_ms and _par_ms
+                        and _par_ms > _app_ms):
+                    _parent = {}
                 _src = {"ppid": _ppid,
                         "parent_name": str((_parent or {}).get("Name")
                                            or "")[:120],

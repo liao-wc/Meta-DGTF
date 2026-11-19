@@ -118,10 +118,12 @@ class TestChiefGuardian(unittest.TestCase):
             if int(pid) == 222:
                 return {"ProcessId": 222, "ParentProcessId": 999,
                         "Name": "pythonw.exe",
-                        "CommandLine": "pythonw dgtf_app/server.py --port 8765"}
+                        "CommandLine": "pythonw dgtf_app/server.py --port 8765",
+                        "CreationDate": "/Date(2000)/"}
             if int(pid) == 999:
                 return {"ProcessId": 999, "Name": "powershell.exe",
-                        "CommandLine": "Stop-Process 8765; Start-Process pythonw server.py"}
+                        "CommandLine": "Stop-Process 8765; Start-Process pythonw server.py",
+                        "CreationDate": "/Date(1000)/"}
             return {}
 
         with tempfile.TemporaryDirectory() as td:
@@ -167,6 +169,32 @@ class TestChiefGuardian(unittest.TestCase):
                       "alerts.jsonl").read_text(encoding="utf-8")
             self.assertIn("app_flapping", alerts)
             self.assertGreaterEqual(snap["alerts_total"], 1)
+
+    def test_pid_reuse_parent_is_discarded(self):
+        def _fake(pid):
+            if int(pid) == 222:
+                return {"ProcessId": 222, "ParentProcessId": 999,
+                        "CreationDate": "/Date(2000)/"}
+            if int(pid) == 999:
+                return {"ProcessId": 999, "Name": "powershell.exe",
+                        "CommandLine": "pytest ...",
+                        "CreationDate": "/Date(3000)/"}
+            return {}
+
+        with tempfile.TemporaryDirectory() as td:
+            old = guard_mod._process_info
+            guard_mod._process_info = _fake
+            try:
+                supervise(td, {"app": {"ok": True, "pid": 111}},
+                          cooldown_s=9999)
+                supervise(td, {"app": {"ok": True, "pid": 222}},
+                          cooldown_s=9999)
+            finally:
+                guard_mod._process_info = old
+            src = status(td)["last_external_app_source"]
+            self.assertEqual(src["ppid"], 999)
+            self.assertEqual(src["parent_name"], "")
+            self.assertEqual(src["parent_cmd"], "")
 
     def test_chief_restart_pid_change_is_not_external(self):
         with tempfile.TemporaryDirectory() as td:
