@@ -1,0 +1,46 @@
+{
+ "schema": "dgtf.real_sa_actions.v1",
+ "ts": 1795097801.6059895,
+ "steps": [
+  {
+   "name": "open_status",
+   "ok": false,
+   "sec": 0.08,
+   "mode": "rule",
+   "source": null,
+   "kind": "fallback_chat",
+   "actions": [],
+   "blocked": null,
+   "error": "HTTP 400",
+   "answer": ""
+  },
+  {
+   "name": "open_backup_refresh",
+   "ok": true,
+   "sec": 0.06,
+   "mode": "rule",
+   "source": "rule",
+   "kind": "app_actions",
+   "actions": [
+    "open_sheet",
+    "refresh_all"
+   ],
+   "blocked": null,
+   "error": null,
+   "answer": ""
+  },
+  {
+   "name": "app_status_read",
+   "ok": false,
+   "sec": 0.03,
+   "mode": "auto",
+   "source": null,
+   "kind": "fallback_chat",
+   "actions": [],
+   "blocked": null,
+   "error": "HTTP 400",
+   "answer": ""
+  }
+ ],
+ "ok": false
+}

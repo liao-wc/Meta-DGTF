@@ -6176,6 +6176,25 @@ function initDgtfAgentConfig() {
   if (vizLink) vizLink.addEventListener('click', function () {
     copySaVizLink();
   });
+  const radarExport = $('#sa-viz-radar-export');
+  if (radarExport) radarExport.addEventListener('click', function () {
+    const svg = document.querySelector('#sa-viz-radar svg');
+    if (!svg) { if (window.__saToast) window.__saToast('雷达尚未加载'); return; }
+    try {
+      const xml = new XMLSerializer().serializeToString(svg);
+      const blob = new Blob([xml], {type: 'image/svg+xml;charset=utf-8'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'sa-viz-radar.svg';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      if (window.__saToast) window.__saToast('雷达 SVG 已导出');
+    } catch (_) {
+      if (window.__saToast) window.__saToast('导出失败');
+    }
+  });
   const vizSearch = $('#sa-viz-search');
   if (vizSearch) {
     vizSearch.addEventListener('input', function () {
@@ -7888,7 +7907,9 @@ function saRenderAnswer(text) {
   var s = esc(String(text || ""));
   var parts = s.split("```");
   for (var i = 1; i < parts.length; i += 2) {
-    parts[i] = "<pre><code>" + parts[i] + "</code></pre>";
+    parts[i] = '<div class="sa-code-wrap"><button type="button" class="sa-code-copy" data-tip="复制这段代码">复制代码</button>'
+      + '<pre class="sa-code"><code>' + parts[i]
+      + '</code></pre></div>';
   }
   s = parts.join("");
   var lines = s.split(String.fromCharCode(10));
@@ -13343,6 +13364,8 @@ function openSheet(key) {
   const wasHidden = sheet.classList.contains('hidden');
   if (wasHidden) {
     const _lb = $('#runlog-body');
+    _sheetPrevFocus = (document.activeElement
+      && document.activeElement !== document.body) ? document.activeElement : null;
     _sheetScrollState = {
       log: _lb ? _lb.scrollTop : 0,
       win: window.scrollY || 0
@@ -13396,6 +13419,20 @@ function openSheet(key) {
       setTimeout(_restoreSheetScroll, ms);
     });
   }
+  setTimeout(function () {
+    const ap = document.querySelector('#sheet .sheet-page.active');
+    if (!ap) return;
+    const target = ap.querySelector('input:not([type="hidden"]), textarea, '
+      + 'select, button.primary, button.ghost, button');
+    if (target) {
+      try { target.focus({preventScroll: true}); } catch (_) {}
+    } else {
+      try {
+        sheet.setAttribute('tabindex', '-1');
+        sheet.focus({preventScroll: true});
+      } catch (_) {}
+    }
+  }, 80);
   // 高级参数默认展开 —— 不然点进来只看到一行标题
   if (key === 'adv-panel') {
     const a = document.querySelector('.advanced');
@@ -13597,12 +13634,19 @@ function closeSheet() {
   }
   /* ★ R27：面板是「从抽屉点进来的」，关掉它就把抽屉**弹回原位**。 */
   if (sheetFromDrawer) { sheetFromDrawer = false; openDrawer(); }
+  setTimeout(function () {
+    if (_sheetPrevFocus && _sheetPrevFocus.isConnected) {
+      try { _sheetPrevFocus.focus({preventScroll: true}); } catch (_) {}
+    }
+    _sheetPrevFocus = null;
+  }, 40);
 }
 
 /* ★ R27：记住「这个面板是从抽屉点开的」——关闭时据此把抽屉弹回来。
    （从别处打开面板（如历史对话里点会话）不该顺手把抽屉拉出来。） */
 let sheetFromDrawer = false;
 let _sheetScrollState = null;
+let _sheetPrevFocus = null;
 function _restoreSheetScroll() {
   if (!_sheetScrollState) return;
   const lb = $('#runlog-body');
@@ -21679,6 +21723,11 @@ function _saHistSearchRemote(q, showTest) {
       run: function () { openDrawer(); }});
     out.push({label: '查看快捷键帮助', kind: '操作', keywords: 'help shortcut 快捷键 ?',
       run: function () { if (window.openShortcutHelp) window.openShortcutHelp(); }});
+    out.push({label: '聚焦对话输入框', kind: '操作', keywords: 'focus 输入框 对话 alt+j',
+      run: function () {
+        const q = document.querySelector('#question');
+        if (q) q.focus();
+      }});
     out.push({label: '关闭当前面板', kind: '操作', keywords: 'close sheet 面板',
       run: function () { closeSheet(); }});
     out.push({label: '新建对话', kind: '操作', keywords: 'new chat 新对话',
@@ -22103,13 +22152,17 @@ function _saHistSearchRemote(q, showTest) {
       ['?', '打开快捷键帮助'],
       ['Esc', '关闭弹层 / 停止运行'],
       ['Ctrl / Cmd + F', '在当前对话中查找'],
+      ['Alt + J', '聚焦对话输入框'],
+      ['Tab / Shift+Tab', '弹层内循环焦点'],
     ]],
     ['对话', [
       ['Enter', '发送问题'],
       ['Shift + Enter', '换行'],
       ['↑（空输入）', '召回上一问题'],
+      ['Alt + ↑ / Alt + ↓', '上一个 / 下一个对话轮次'],
       ['/', '对话快捷命令'],
       ['Ctrl + Enter', 'DSH 输入发送'],
+      ['复制代码按钮', '复制消息中的代码块'],
     ]],
     ['对话命令', [
       ['/sa', '打开 SA可视化'],
@@ -22192,4 +22245,138 @@ function _saHistSearchRemote(q, showTest) {
   } else {
     init();
   }
+})();
+
+/* ── 代码块复制 & 聚焦输入框快捷键 ───────────────────────────── */
+(function initExtraInteractions() {
+  'use strict';
+  function copyText(txt, okMsg) {
+    let ok = false;
+    try {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(function () {
+          if (window.__saToast) window.__saToast(okMsg);
+        }).catch(function () {});
+        ok = true;
+      }
+    } catch (_) { ok = false; }
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); ta.remove();
+        if (window.__saToast) window.__saToast(okMsg);
+      } catch (_) {}
+    }
+  }
+  function editable(el) {
+    if (!el) return false;
+    return el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+  }
+  function init() {
+    document.addEventListener('click', function (e) {
+      const btn = e.target && e.target.closest
+        && e.target.closest('.sa-code-copy');
+      if (!btn) return;
+      const wrap = btn.closest('.sa-code-wrap');
+      const code = wrap && wrap.querySelector('code');
+      const txt = String(code ? code.textContent : '');
+      if (!txt) return;
+      copyText(txt, '代码已复制');
+      const old = btn.textContent;
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = old; }, 1200);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.altKey && !e.ctrlKey && !e.metaKey
+          && String(e.key).toLowerCase() === 'j' && !editable(e.target)) {
+        const q = document.querySelector('#question');
+        if (q) {
+          e.preventDefault();
+          q.focus();
+          try { q.setSelectionRange(q.value.length, q.value.length); } catch (_) {}
+        }
+      }
+    }, true);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+/* ── 弹层焦点陷阱 & 对话轮次跳转 ─────────────────────────────── */
+(function initKeyboardPolish() {
+  'use strict';
+  const SELECTOR = 'button, input, textarea, select, a[href], [tabindex="0"], [contenteditable="true"]';
+  function visible(el) {
+    if (!el || el.disabled) return false;
+    if (el.closest('.sa-viz-group-hidden')) return false;
+    if (el.closest('[aria-hidden="true"]')) return false;
+    if (el.closest('.hidden')) return false;
+    try { return el.getClientRects().length > 0; } catch (_) { return false; }
+  }
+  function activeOverlay() {
+    const ids = ['#cmd-palette', '#shortcut-help', '#sheet'];
+    for (let i = 0; i < ids.length; i++) {
+      const x = document.querySelector(ids[i]);
+      if (x && !x.classList.contains('hidden')) return x;
+    }
+    return null;
+  }
+  function focusables(box) {
+    return Array.prototype.slice.call(box.querySelectorAll(SELECTOR))
+      .filter(visible);
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab') return;
+    const ov = activeOverlay();
+    if (!ov) return;
+    const list = focusables(ov);
+    if (!list.length) return;
+    const first = list[0], last = list[list.length - 1];
+    const active = document.activeElement;
+    if (e.shiftKey) {
+      if (active === first || !ov.contains(active)) {
+        e.preventDefault(); last.focus();
+      }
+    } else if (active === last || !ov.contains(active)) {
+      e.preventDefault(); first.focus();
+    }
+  }, true);
+  let navNodes = [], navIdx = -1;
+  function refreshNavNodes() {
+    const body = document.querySelector('#runlog-body');
+    if (!body) { navNodes = []; return; }
+    let nodes = Array.prototype.slice.call(
+      body.querySelectorAll('.sa-home-turn')).filter(visible);
+    if (!nodes.length) {
+      nodes = Array.prototype.slice.call(
+        body.querySelectorAll('.rl-lane')).filter(visible);
+    }
+    navNodes = nodes;
+  }
+  function jumpTurn(dir) {
+    refreshNavNodes();
+    if (!navNodes.length) return;
+    if (navIdx < 0 || navIdx >= navNodes.length) navIdx = navNodes.length - 1;
+    navIdx = Math.max(0, Math.min(navNodes.length - 1, navIdx + dir));
+    navNodes.forEach(function (n) { n.classList.remove('sa-nav-current'); });
+    const node = navNodes[navIdx];
+    node.classList.add('sa-nav-current');
+    try { node.scrollIntoView({block: 'center', behavior: 'smooth'}); } catch (_) {}
+    setTimeout(function () { node.classList.remove('sa-nav-current'); }, 1600);
+  }
+  function editable(el) {
+    if (!el) return false;
+    return el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+  }
+  document.addEventListener('keydown', function (e) {
+    if (!e.altKey || e.ctrlKey || e.metaKey) return;
+    if (editable(e.target)) return;
+    if (e.key === 'ArrowUp') { e.preventDefault(); jumpTurn(-1); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); jumpTurn(1); }
+  }, true);
 })();

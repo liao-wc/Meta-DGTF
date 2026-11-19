@@ -2691,6 +2691,18 @@ def main() -> int:
           'id="shortcut-help"' in html and 'id="shortcut-list"' in html
           and "openShortcutHelp" in js and "Ctrl / Cmd + K" in js,
           "")
+    check("对话代码块复制与聚焦输入框",
+          "sa-code-copy" in js and "sa-code-wrap" in js
+          and "Alt + J" in js,
+          "")
+    check("弹层焦点管理与雷达 SVG 导出",
+          "_sheetPrevFocus" in js and 'id="sa-viz-radar-export"' in html
+          and "XMLSerializer" in js,
+          "")
+    check("弹层焦点陷阱与对话轮次跳转",
+          "focusables" in js and "sa-nav-current" in js
+          and "Alt + ↑ / Alt + ↓" in js,
+          "")
     check("SA 可视化主入口可见",
           'id="sa-viz-toggle"' in html and "toggleSaViz" in js
           and "SA可视化" in html,

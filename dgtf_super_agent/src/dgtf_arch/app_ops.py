@@ -16,8 +16,8 @@ from . import read_policy
 
 # 所有真实 .sheet-page（与 index.html 对齐）。
 VIEWS: dict[str, dict] = {
-    "view-agent": {"title": "Super Agent 面板", "aliases": ["SA面板", "SA 面板", "SA控制台", "SA 总控", "Super Agent 面板"]},
-    "view-agent-config": {"title": "Super Agent 配置", "aliases": ["SA配置", "SA 配置", "Super Agent 配置", "配置"]},
+    "view-agent": {"title": "Super Agent 面板", "aliases": ["SA面板", "SA 面板", "SA控制台", "SA 总控", "Super Agent 面板", "状态页", "应用状态", "运行状态", "状态面板"]},
+    "view-agent-config": {"title": "Super Agent 配置", "aliases": ["SA配置", "SA 配置", "Super Agent 配置", "配置", "配置页", "设置"]},
     "view-agent-feedback-form": {"title": "SA 反馈", "aliases": ["SA反馈", "SA 反馈", "反馈表"]},
     "view-chats": {"title": "历史对话", "aliases": ["历史对话", "会话库", "会话历史"]},
     "view-lib": {"title": "产物库", "aliases": ["产物库", "产物", "输出库"]},
@@ -25,7 +25,7 @@ VIEWS: dict[str, dict] = {
     "view-web": {"title": "联网检索库", "aliases": ["联网检索库", "联网库", "检索库"]},
     "view-external": {"title": "外部验证", "aliases": ["外部验证", "外部测试"]},
     "view-signoff": {"title": "人类签署", "aliases": ["人类签署", "签署", "签字"]},
-    "view-backup": {"title": "备份恢复", "aliases": ["备份恢复", "备份", "恢复"]},
+    "view-backup": {"title": "备份恢复", "aliases": ["备份恢复", "备份", "恢复", "备份页", "恢复页"]},
     "view-outbox": {"title": "外部投递", "aliases": ["外部投递", "投递箱", "outbox"]},
     "dash-stats": {"title": "读数台", "aliases": ["读数台", "统计", "运行读数"]},
     "dash-history": {"title": "最近跑过", "aliases": ["最近跑过", "历史运行", "最近运行"]},

@@ -1,70 +1,70 @@
 {
  "schema": "dgtf.quick_gate.v1",
  "ok": false,
- "elapsed_s": 556.4,
+ "elapsed_s": 681.8,
  "rows": [
   {
    "name": "app_ops_coverage",
    "ok": true,
    "rc": 0,
-   "sec": 1.4,
+   "sec": 1.5,
    "tail": "{\"ok\": true, \"counts\": {\"sheet_pages\": 16, \"views\": 16, \"runtime_views_ok\": 16, \"ops_schema_ok\": 29, \"operations\": 29, \"coverage\": 1.0}, \"path\": \"D:\\\\Meta-DGTF-��������ģ��\\\\docs\\\\reports\\\\app_ops_coverage.json\"}"
   },
   {
    "name": "app_selftest",
    "ok": true,
    "rc": 0,
-   "sec": 193.6,
-   "tail": "PASS app_selftest: PASS 569 / FAIL 0（rc=0）"
+   "sec": 157.1,
+   "tail": "PASS app_selftest: PASS 574 / FAIL 0（rc=0）"
   },
   {
    "name": "app_version",
    "ok": true,
    "rc": 0,
    "sec": 0.4,
-   "tail": "{\n \"ok\": true,\n \"version\": \"2.15.47\",\n \"cache_tags\": [\n  \"2.15.47-refresh1\"\n ],\n \"checks\": [\n  {\n   \"name\": \"APP_VERSION �ɶ�\",\n   \"ok\": true,\n   \"detail\": \"2.15.47\"\n  },\n  {\n   \"name\": \"��̬��ѯ��ͬ�汾\",\n   \"ok\": true,\n   \"detail\": \"['2.15.47-refresh1']\"\n  },\n  {\n   \"name\": \"�� README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.47\"\n  },\n  {\n   \"name\": \"App README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.47\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.47\"\n  },\n  {\n   \"name\": \"����˵������\",\n   \"ok\": true,\n   \"detail\": \"2.15.47\"\n  },\n  {\n   \"name\": \"CHANGELOG ����ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.47\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.47\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.15.47\"\n  }\n ]\n}"
+   "tail": "{\n \"ok\": true,\n \"version\": \"2.15.49\",\n \"cache_tags\": [\n  \"2.15.49\"\n ],\n \"checks\": [\n  {\n   \"name\": \"APP_VERSION �ɶ�\",\n   \"ok\": true,\n   \"detail\": \"2.15.49\"\n  },\n  {\n   \"name\": \"��̬��ѯ��ͬ�汾\",\n   \"ok\": true,\n   \"detail\": \"['2.15.49']\"\n  },\n  {\n   \"name\": \"�� README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.49\"\n  },\n  {\n   \"name\": \"App README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.49\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.49\"\n  },\n  {\n   \"name\": \"����˵������\",\n   \"ok\": true,\n   \"detail\": \"2.15.49\"\n  },\n  {\n   \"name\": \"CHANGELOG ����ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.49\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.49\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.15.49\"\n  }\n ]\n}"
   },
   {
    "name": "clean_pycache",
    "ok": true,
    "rc": 0,
-   "sec": 0.5,
+   "sec": 0.4,
    "tail": ""
   },
   {
    "name": "fast_gate",
    "ok": true,
    "rc": 0,
-   "sec": 72.0,
-   "tail": "ENGINE D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py  (V2.4.1, source=glob)\nPASS file_integrity_fresh\nPASS engine_discovery\nPASS engine_alignment\nPASS sa_architecture_contract\nPASS input_sanity\nPASS facet\nPASS sa_engine_takeover\nPASS compile_app\nPASS self_feedback\nPASS api_policy\nPASS vision\nPASS agent_bridge\nPASS agent_worker\nPASS compile\nPASS dgtf_native\nPASS agent_repair\nPASS readme_numbers\nPASS llm_credentials\nPASS stability_guard\nPASS agent_daemon\nPASS outputs_consistency\nPASS sa_chat_parity\nPASS v2_online_contract\nPASS v2_quality_consistency\nPASS flag_alignment\nPASS evidence_naming\nPASS structural_diversity\nPASS snapshot_numbers\nPASS evidence_health\nPASS engine_header_clean\nPASS plan_pipeline_contract\nPASS dynamic_matrix\nPASS sa_kernel_port\nPASS release_process_selftest\nPASS audit70\nPASS config_keys\nPASS acceptance_semantics\n\nFAST GATE PASS 37 / FAIL 0"
+   "sec": 88.1,
+   "tail": "ENGINE D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py  (V2.4.1, source=glob)\nPASS file_integrity_fresh\nPASS engine_discovery\nPASS engine_alignment\nPASS sa_architecture_contract\nPASS input_sanity\nPASS facet\nPASS sa_engine_takeover\nPASS compile_app\nPASS self_feedback\nPASS api_policy\nPASS vision\nPASS agent_bridge\nPASS agent_worker\nPASS agent_repair\nPASS dgtf_native\nPASS compile\nPASS agent_daemon\nPASS readme_numbers\nPASS llm_credentials\nPASS stability_guard\nPASS outputs_consistency\nPASS sa_chat_parity\nPASS v2_online_contract\nPASS v2_quality_consistency\nPASS flag_alignment\nPASS evidence_naming\nPASS structural_diversity\nPASS snapshot_numbers\nPASS evidence_health\nPASS engine_header_clean\nPASS plan_pipeline_contract\nPASS dynamic_matrix\nPASS sa_kernel_port\nPASS release_process_selftest\nPASS audit70\nPASS config_keys\nPASS acceptance_semantics\n\nFAST GATE PASS 37 / FAIL 0"
   },
   {
    "name": "file_integrity",
    "ok": true,
    "rc": 0,
-   "sec": 2.4,
-   "tail": "{\n \"ok\": true,\n \"files\": [\n  {\n   \"file\": \"dgtf_app/server.py\",\n   \"ok\": true,\n   \"size\": 1268213,\n   \"error\": \"\",\n   \"sha256\": \"93f9825de727b30a00d1ec7fd30004a4ed54d2eb9aa327d8cda94cba382f889a\"\n  },\n  {\n   \"file\": \"dgtf_app/engine_runner.py\",\n   \"ok\": true,\n   \"size\": 62229,\n   \"error\": \"\",\n   \"sha256\": \"1dca574f5a18eecd03a06ff5191a8a606235bae8e57f64ea14ddff11e8154a3f\"\n  },\n  {\n   \"file\": \"dgtf_app/static/app.js\",\n   \"ok\": true,\n   \"size\": 1046108,\n   \"error\": \"\",\n   \"sha256\": \"8c4e9230ab39372bd4a2f264aa09a4d451e26304639356b373af6c20b57adfcc\"\n  },\n  {\n   \"file\": \"dgtf_app/static/style.css\",\n   \"ok\": true,\n   \"size\": 243280,\n   \"error\": \"\",\n   \"sha256\": \"c4082f703b14765930707805ef7789b58cc6791ec3de32f9b4ff7fd4471a9879\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 101180,\n   \"error\": \"\",\n   \"sha256\": \"a82342b889a61ed976662f43296585ed12d816971304ac84d9259ddaa2732f34\"\n  },\n  {\n   \"file\": \"dgtf_app/v2_online.py\",\n   \"ok\": true,\n   \"size\": 9545,\n   \"error\": \"\",\n   \"sha256\": \"5161b91d45ae853cfdaa88f3ed60cf3d80f87daf2fddb0aeacd837535120adb6\"\n  }\n ],\n \"bad\": 0,\n \"generated_at\": 1795096735.977277,\n \"generated_at_iso\": \"2026-11-19T21:58:55\"\n}"
+   "sec": 2.3,
+   "tail": "{\n \"ok\": true,\n \"files\": [\n  {\n   \"file\": \"dgtf_app/server.py\",\n   \"ok\": true,\n   \"size\": 1270872,\n   \"error\": \"\",\n   \"sha256\": \"52d9a8902af571f9902f4f42fd7ae468fab2ded3fee47779e9c6ed1d8fb2ed4d\"\n  },\n  {\n   \"file\": \"dgtf_app/engine_runner.py\",\n   \"ok\": true,\n   \"size\": 62229,\n   \"error\": \"\",\n   \"sha256\": \"1dca574f5a18eecd03a06ff5191a8a606235bae8e57f64ea14ddff11e8154a3f\"\n  },\n  {\n   \"file\": \"dgtf_app/static/app.js\",\n   \"ok\": true,\n   \"size\": 1065783,\n   \"error\": \"\",\n   \"sha256\": \"7a9711c27fcfb53d093c3b88a6ba99dd49d090990ce28e1d9aeab0b7ea965b36\"\n  },\n  {\n   \"file\": \"dgtf_app/static/style.css\",\n   \"ok\": true,\n   \"size\": 245278,\n   \"error\": \"\",\n   \"sha256\": \"0098ab10392355d9a98dd46519f1f14077005ed907672b3709270545d6258dd4\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 102596,\n   \"error\": \"\",\n   \"sha256\": \"6d9a346e6f8e14f6bb791451507d9253c32c57cb5a6937b5d5763cc5b73f3057\"\n  },\n  {\n   \"file\": \"dgtf_app/v2_online.py\",\n   \"ok\": true,\n   \"size\": 9545,\n   \"error\": \"\",\n   \"sha256\": \"5161b91d45ae853cfdaa88f3ed60cf3d80f87daf2fddb0aeacd837535120adb6\"\n  }\n ],\n \"bad\": 0,\n \"generated_at\": 1795098946.5442169,\n \"generated_at_iso\": \"2026-11-19T22:35:46\"\n}"
   },
   {
    "name": "sync_numbers",
    "ok": true,
    "rc": 0,
-   "sec": 0.4,
-   "tail": ".0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.25, 0.333, 0.333, 0.333, 0.333, 0.333, 0.333, 0.333, 0.5, 0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}, \"1\": {\"n\": 3, \"mean\": 0.0, \"min\": 0.0, \"max\": 0.0, \"values\": [0.0, 0.0, 0.0]}, \"both\": {\"n\": 62, \"mean\": 0.024, \"min\": 0.0, \"max\": 0.37, \"values\": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.264, 0.264, 0.264, 0.316, 0.37]}, \"all\": {\"n\": 62, \"mean\": 0.573, \"min\": 0.5, \"max\": 0.75, \"values\": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75]}}, \"pv_path\": \"docs/probe_variance_20261030.json\"}\nmismatch: [\"App selftest 565/0 -> 569/0\", \"App selftest ���� 565 -> 569\"]\nREADME updated"
+   "sec": 0.3,
+   "tail": ".0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.25, 0.333, 0.333, 0.333, 0.333, 0.333, 0.333, 0.333, 0.5, 0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}, \"1\": {\"n\": 3, \"mean\": 0.0, \"min\": 0.0, \"max\": 0.0, \"values\": [0.0, 0.0, 0.0]}, \"both\": {\"n\": 62, \"mean\": 0.024, \"min\": 0.0, \"max\": 0.37, \"values\": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.264, 0.264, 0.264, 0.316, 0.37]}, \"all\": {\"n\": 62, \"mean\": 0.573, \"min\": 0.5, \"max\": 0.75, \"values\": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75]}}, \"pv_path\": \"docs/probe_variance_20261030.json\"}\nmismatch: [\"App selftest 570/0 -> 574/0\", \"App selftest ���� 570 -> 574\"]\nREADME updated"
   },
   {
    "name": "sync_snapshot",
    "ok": false,
    "rc": 1,
-   "sec": 0.8,
-   "tail": "snapshot numbers mismatch: 1 行\n  - - App 自测：**565 / 0**"
+   "sec": 0.5,
+   "tail": "snapshot numbers mismatch: 1 行\n  - - App 自测：**570 / 0**"
   },
   {
    "name": "unit",
-   "ok": true,
-   "rc": 0,
-   "sec": 284.9,
-   "tail": "ing\" % self.pid,\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n................................................................................................................................................................................................................................C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\unittest\\case.py:606: ResourceWarning: unclosed file <_io.TextIOWrapper name=6 encoding='utf-8'>\n  if method() is not None:\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\unittest\\case.py:606: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='utf-8'>\n  if method() is not None:\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n............................................................................................................................s..................................................................................................................................\n----------------------------------------------------------------------\nRan 622 tests in 281.575s\n\nOK (skipped=1)"
+   "ok": false,
+   "rc": 1,
+   "sec": 431.3,
+   "tail": " <_io.TextIOWrapper name=7 encoding='utf-8'>\n  if method() is not None:\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n............................................................................................................................s..................................................................................................................................\n======================================================================\nFAIL: test_interactive_shell (tests.test_autonomous.TestAutonomous.test_interactive_shell)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\Meta-DGTF-��������ģ��\\dgtf_super_agent\\tests\\test_autonomous.py\", line 259, in test_interactive_shell\n    self.assertIn(\"42\", got[\"output\"])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '42' not found in 'Python 3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)] on win32\\nType \"help\", \"copyright\", \"credits\" or \"license\" for more information.\\n'\n\n----------------------------------------------------------------------\nRan 622 tests in 429.411s\n\nFAILED (failures=1, skipped=1)"
   }
  ]
 }

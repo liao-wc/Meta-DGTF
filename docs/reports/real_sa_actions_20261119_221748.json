@@ -1,0 +1,50 @@
+{
+ "schema": "dgtf.real_sa_actions.v1",
+ "ts": 1795097868.4002898,
+ "steps": [
+  {
+   "name": "open_status",
+   "ok": true,
+   "sec": 0.08,
+   "mode": "rule",
+   "source": "rule",
+   "kind": "app_actions",
+   "actions": [
+    "open_sheet"
+   ],
+   "blocked": null,
+   "error": null,
+   "answer": ""
+  },
+  {
+   "name": "open_backup_refresh",
+   "ok": true,
+   "sec": 0.03,
+   "mode": "rule",
+   "source": "rule",
+   "kind": "app_actions",
+   "actions": [
+    "open_sheet",
+    "refresh_all"
+   ],
+   "blocked": null,
+   "error": null,
+   "answer": ""
+  },
+  {
+   "name": "app_status_read",
+   "ok": true,
+   "sec": 0.08,
+   "mode": "auto",
+   "source": "rule",
+   "kind": "app_actions",
+   "actions": [
+    "open_sheet"
+   ],
+   "blocked": null,
+   "error": null,
+   "answer": ""
+  }
+ ],
+ "ok": true
+}

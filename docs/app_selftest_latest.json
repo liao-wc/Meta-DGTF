@@ -1,16 +1,16 @@
 {
  "schema": "dgtf.app_selftest.v1",
- "ts": 1795097222.7486143,
- "iso": "2026-11-19T22:07:02",
+ "ts": 1795099035.7860613,
+ "iso": "2026-11-19T22:37:15",
  "base": "http://127.0.0.1:8799",
  "port": 8799,
  "ok": true,
- "pass": 570,
+ "pass": 574,
  "fail": 0,
  "status": "pass",
  "reason": "",
  "rc": 0,
  "startup_msg": "V2 自动策略：冻结（自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准）",
  "startup_msg_ok": true,
- "tail": "  ✓ ★R50 健康接口透出 profile 体检结论  — {\"ok\": true, \"profile_dir\": \"C:\\\\Users\\\\18432\\\\.dsh\\\\profiles\\\\desktop\", \"checked_at\": 1795097394.545255, \"node_modules\": false, \"node_modules_off\": true, \"deps\n\n结果：PASS 570 / FAIL 0"
+ "tail": "  ✓ ★R50 健康接口透出 profile 体检结论  — {\"ok\": true, \"profile_dir\": \"C:\\\\Users\\\\18432\\\\.dsh\\\\profiles\\\\desktop\", \"checked_at\": 1795099187.7272365, \"node_modules\": false, \"node_modules_off\": true, \"dep\n\n结果：PASS 574 / FAIL 0"
 }

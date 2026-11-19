@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1795098487.9337091,
+ "ts": 1795098919.477782,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -21,12 +21,12 @@
   {
    "name": "App 总守护（SA 自主层）",
    "ok": true,
-   "detail": "online=True role=app_chief_guardian age_s=0.3 stopped=False daemon_pid=11856 app_pid=8252 uptime_s=580.5 pid_changes=111 external_pid_changes=69 pid_changes_1h=8 outages=26 outages_1h=1 flapping=True last_outage_s=27.9 repairs=llm0/bge3/tsa1 automation=headless0/bge2 version_enters=3 latest=2.15.48"
+   "detail": "online=True role=app_chief_guardian age_s=2.4 stopped=False daemon_pid=16852 app_pid=29896 uptime_s=310.1 pid_changes=112 external_pid_changes=70 pid_changes_1h=9 outages=27 outages_1h=2 flapping=True last_outage_s=29.2 repairs=llm0/bge3/tsa1 automation=headless0/bge2 version_enters=4 latest=2.15.49"
   },
   {
    "name": "项目全域健康（总守护视角）",
    "ok": false,
-   "detail": "project_ok=False anomalies=['app_restart_hot']"
+   "detail": "project_ok=False anomalies=['app_cpu_high', 'app_restart_hot']"
   },
   {
    "name": "本地 LLM 8772 /health",
@@ -116,30 +116,30 @@
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=51s"
+   "detail": "age=31s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=1265s"
+   "detail": "age=1696s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=1228s"
+   "detail": "age=1659s"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.15.48"
+   "detail": "2.15.49"
   }
  ],
  "fails": [],
  "warnings": [
-  "项目全域健康（总守护视角）: project_ok=False anomalies=['app_restart_hot']"
+  "项目全域健康（总守护视角）: project_ok=False anomalies=['app_cpu_high', 'app_restart_hot']"
  ],
  "repairs": [],
  "free_gb": 261.8,
- "outputs_size_mb": 1579.7,
- "memory_size_mb": 10559.6
+ "outputs_size_mb": 1580.1,
+ "memory_size_mb": 10562.8
 }

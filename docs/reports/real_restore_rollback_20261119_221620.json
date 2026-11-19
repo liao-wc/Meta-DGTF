@@ -1,0 +1,41 @@
+{
+ "schema": "dgtf.real_restore_rollback.v1",
+ "ts": 1795097778.8020236,
+ "steps": [
+  {
+   "name": "create",
+   "ok": true,
+   "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\dgtf_restore_m7d81azp\\backups\\dgtf_backup_20261119_221618.dgtfbak",
+   "files": 2,
+   "encrypted": true
+  },
+  {
+   "name": "verify",
+   "ok": true,
+   "files": 2,
+   "bad": []
+  },
+  {
+   "name": "damage",
+   "ok": true,
+   "a": "CORRUPTED",
+   "b_exists": false
+  },
+  {
+   "name": "wrong_password_refused",
+   "ok": true
+  },
+  {
+   "name": "restore",
+   "ok": true,
+   "restored": [
+    "a.txt",
+    "sub/b.txt"
+   ],
+   "refused": [],
+   "a": "AAA-original",
+   "b": "BBB-original"
+  }
+ ],
+ "ok": true
+}

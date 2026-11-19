@@ -4045,6 +4045,12 @@ html[data-theme] body .sa-process-details{
 .shortcut-group{margin:8px 0 3px;font-size:10px;color:#93c5fd;letter-spacing:.06em}
 .shortcut-row{display:flex;justify-content:space-between;gap:14px;padding:5px 0;border-bottom:1px solid var(--hair);font-size:11.5px;color:var(--t2)}
 .shortcut-row kbd{flex:0 0 auto;font-family:var(--f-mono,monospace);font-size:10px;color:#cbd5e1;background:rgba(255,255,255,.05);border:1px solid var(--hair);border-radius:5px;padding:1px 6px}
+.sa-code-wrap{position:relative;margin:6px 0}
+.sa-code-wrap pre.sa-code{margin:0}
+.sa-code-copy{position:absolute;right:6px;top:6px;z-index:2;border:1px solid var(--hair);border-radius:6px;background:rgba(12,18,36,.86);color:var(--t2);font-size:10px;padding:2px 7px;cursor:pointer;opacity:.72}
+.sa-code-wrap:hover .sa-code-copy{opacity:1}
+.sa-code-copy:hover{color:var(--t1);background:rgba(96,165,250,.18)}
+.sa-nav-current{outline:1px solid rgba(96,165,250,.55);outline-offset:2px;border-radius:8px}
 .slash-hints{position:absolute;left:12px;right:12px;bottom:calc(100% + 6px);z-index:50;background:rgba(12,18,36,.97);border:1px solid var(--hair);border-radius:10px;box-shadow:0 16px 50px rgba(0,0,0,.45);padding:5px;max-height:220px;overflow:auto}
 .slash-hints.hidden{display:none !important}
 .slash-item{display:flex;justify-content:space-between;gap:12px;padding:7px 9px;border-radius:7px;cursor:pointer;font-size:11.5px;color:var(--t2)}

@@ -32,6 +32,7 @@ def _run(name: str, cmd: list[str], timeout: int = 900) -> dict:
                 "fast_gate", "file_integrity",
                 "sync_numbers", "sync_snapshot"):
             # 编译/文件锁类瞬时失败重试一次
+            time.sleep(1.5)
             p = subprocess.run(cmd, cwd=str(ROOT), capture_output=True,
                                text=True, encoding="utf-8", errors="replace",
                                timeout=timeout)
@@ -48,6 +49,10 @@ def _run(name: str, cmd: list[str], timeout: int = 900) -> dict:
 
 
 def main() -> int:
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
     ap = argparse.ArgumentParser()
     ap.add_argument("--with-app", action="store_true")
     ap.add_argument("--tests", default="", help="逗号分隔的 unittest 模块")

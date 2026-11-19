@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.48"
+APP_VERSION = "2.15.49"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6683,6 +6683,29 @@ def _sa_update_route_trace(trace_id: str, out: dict) -> None:
         pass
 
 
+def _sa_audit_block_fields(out: dict) -> dict:
+    """审计拦截：不把模型“已执行”的幻觉回答当成成功结果展示。"""
+    o = out or {}
+    stop = str(o.get("stop_reason") or "")
+    blocked = stop in ("audit_blocked", "audit_fail", "blocked")
+    reason = ""
+    if blocked:
+        reason = "写入意图缺少工具执行证据，审计拒绝发布"
+        try:
+            stages = ((o.get("arch") or {}).get("stages") or {})
+            audit = stages.get("audit") or {}
+            for st in (audit.get("stages") or {}).values():
+                for c in (st.get("checks") or []):
+                    if str(c.get("status")) == "fail":
+                        reason = "%s（%s）" % (
+                            str(c.get("detail") or reason),
+                            str(c.get("id") or "audit"))
+                        break
+        except Exception:
+            pass
+    return {"audit_blocked": bool(blocked), "audit_reason": reason}
+
+
 def _sa_selection_fields(out: dict) -> dict:
     """计划后端 vs 实际后端 vs 快答路径：动态选择留痕，避免 trace 误导。"""
     o = out or {}
@@ -6725,6 +6748,14 @@ def _normalize_sa_run(run: dict) -> dict:
     r.setdefault("dispatch_events", [])
     r.setdefault("arch", {})
     r.setdefault("status", "done" if r["final"] else "idle")
+    if str(r.get("stop_reason") or "") in ("audit_blocked", "audit_fail", "blocked"):
+        r["status"] = "error"
+        r.setdefault("audit_blocked", True)
+        if "审计拦截" not in str(r.get("final") or ""):
+            r["final"] = ("⚠ 审计拦截：" +
+                          str(r.get("audit_reason") or
+                              "输出未通过审计，结果未发布")
+                          + "\n（模型回答未发布）")
     r.setdefault("ticket_stage", r["status"])
     r.setdefault("owner", "router")
     # ★ 回复时间：前端对话视图在回复卡片上显示。done 但缺 finished_at 时
@@ -23251,7 +23282,11 @@ class Handler(BaseHTTPRequestHandler):
                                     _o = _bd.dispatch(_d_task, _d_ctx, _d_reg,
                                                       emit=_d_emit)
                                 _dq.update({
-                                    "status": "done" if _o.get("ok") else "error",
+                                    "status": ("error" if (
+                                        not _o.get("ok") or
+                                        str(_o.get("stop_reason") or "") in
+                                        ("audit_blocked", "audit_fail", "blocked"))
+                                        else "done"),
                                     "ticket_stage": "done",
                                     "final": str(_o.get("answer") or ""),
                                     "backend": str(_o.get("backend") or ""),
@@ -23262,6 +23297,12 @@ class Handler(BaseHTTPRequestHandler):
                                     "timeline": _bd.timeline(_d_events),
                                     "dispatch_events": _d_events[-40:]})
                                 _dq.update(_sa_selection_fields(_o))
+                                _ab = _sa_audit_block_fields(_o)
+                                _dq.update(_ab)
+                                if _ab.get("audit_blocked"):
+                                    _dq["final"] = (
+                                        "⚠ 审计拦截：" + _ab["audit_reason"]
+                                        + "\n（模型回答未发布）")
                                 _sa_update_route_trace(_route_trace_id, _o)
                                 if _sa_hist is not None and bool(_o.get("ok")):
                                     try:
@@ -23305,7 +23346,11 @@ class Handler(BaseHTTPRequestHandler):
                         "id": _d_rid,
                         "task": _d_task, "mode": "dispatch",
                         "created": _d_time.time(),
-                        "status": "done" if _d_out.get("ok") else "error",
+                        "status": ("error" if (
+                            not _d_out.get("ok") or
+                            str(_d_out.get("stop_reason") or "") in
+                            ("audit_blocked", "audit_fail", "blocked"))
+                            else "done"),
                         "ticket_stage": "done", "owner": "backend_dispatch",
                         "answer": str(_d_out.get("answer") or ""),
                         "final": str(_d_out.get("answer") or ""),
@@ -23323,6 +23368,12 @@ class Handler(BaseHTTPRequestHandler):
                         "session_id": _d_sid,
                         "history_turns": (len(_d_ctx.get("history") or []) // 2)}
                     _d_run.update(_sa_selection_fields(_d_out))
+                    _ab2 = _sa_audit_block_fields(_d_out)
+                    _d_run.update(_ab2)
+                    if _ab2.get("audit_blocked"):
+                        _d_run["final"] = (
+                            "⚠ 审计拦截：" + _ab2["audit_reason"]
+                            + "\n（模型回答未发布）")
                     _sa_update_route_trace(_route_trace_id, _d_out)
                     _d_run = _normalize_sa_run(_d_run)
                     try:
