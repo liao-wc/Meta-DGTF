@@ -2603,6 +2603,10 @@ def main() -> int:
           "data-plan-id" in js and "data-wf-id" in js
           and "data-team-id" in js and "loadSaVizPlanDetail" in js,
           "")
+    check("SA 深度可视化审批可下钻并恢复焦点",
+          "data-approval-id" in js and "loadSaVizApprovalDetail" in js
+          and "saVizDetailTrigger" in js,
+          "")
     check("对话自动追踪最新消息：沿用跟随中/已暂停按钮 + 空闲跟随 + 用户滚动暂停",
           'id="dsh-follow-btn"' in html
           and html.count('id="dsh-follow-btn"') == 1

@@ -25,9 +25,9 @@
   {
    "file": "dgtf_app/static/style.css",
    "ok": true,
-   "size": 236949,
+   "size": 237002,
    "error": "",
-   "sha256": "0be13d26e0a9e7a313f5684b0dd56cfe6a2de70d007fcfa878d65cedc1fdee5f"
+   "sha256": "8c5435bf1556fef5cc04474d980090e8fdfc42f3f1661699e723e01baae668ac"
   },
   {
    "file": "dgtf_app/static/index.html",
@@ -45,6 +45,6 @@
   }
  ],
  "bad": 0,
- "generated_at": 1795087918.9400883,
- "generated_at_iso": "2026-11-19T19:31:58"
+ "generated_at": 1795087995.182402,
+ "generated_at_iso": "2026-11-19T19:33:15"
 }
