@@ -72,6 +72,8 @@ def to_dispatch_result(arch: dict) -> dict:
         "stop_reason": stop or ("ok" if ok else "all_failed"),
         "plan": dict((a.get("decision") or {}).get("plan") or {}),
         "attempts": list(engine.get("attempts") or []),
+        "evidence": list(engine.get("evidence") or []),
+        "tools": int(engine.get("tools") or 0),
         "output": str(engine.get("output") or ""),
         "meta": {"engine": engine.get("name") or "",
                  "fallback_from": engine.get("fallback_from") or "",

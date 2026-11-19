@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.50"
+APP_VERSION = "2.15.51"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -23302,7 +23302,9 @@ class Handler(BaseHTTPRequestHandler):
                                     "plan": _o.get("plan") or {},
                                     "arch": _o.get("arch") or {},
                                     "timeline": _bd.timeline(_d_events),
-                                    "dispatch_events": _d_events[-40:]})
+                                    "dispatch_events": _d_events[-40:],
+                                    "evidence": _o.get("evidence") or [],
+                                    "tools": int(_o.get("tools") or 0)})
                                 _dq.update(_sa_selection_fields(_o))
                                 _ab = _sa_audit_block_fields(_o)
                                 _dq.update(_ab)
@@ -23369,6 +23371,8 @@ class Handler(BaseHTTPRequestHandler):
                         "timeline": _bd.timeline(_d_events),
                         "dispatch_events": _d_events[-40:],
                         "route_trace_id": _route_trace_id,
+                        "evidence": _d_out.get("evidence") or [],
+                        "tools": int(_d_out.get("tools") or 0),
                         "profile": _d_ctx.get("profile", ""),
                         "permission": _d_ctx.get("permission", ""),
                         "task_class": _d_ctx.get("task_class", ""),

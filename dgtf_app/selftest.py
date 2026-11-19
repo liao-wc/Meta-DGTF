@@ -2703,6 +2703,10 @@ def main() -> int:
           "sa-main-label" in js and "sa-code-head" in js
           and "saStampReplyEl" in js and "Super Agent" in js,
           "")
+    check("历史会话抽屉不随头部 transform 压缩",
+          "document.body.appendChild(pop)" in js
+          and "sa-hist-pop.hidden" in css,
+          "")
     check("弹层焦点管理与雷达 SVG 导出",
           "_sheetPrevFocus" in js and 'id="sa-viz-radar-export"' in html
           and "XMLSerializer" in js,

@@ -1,0 +1,22 @@
+{
+ "schema": "dgtf.real_write_verified_e2e.v1",
+ "ts": 1795102075.1228142,
+ "sec": 2.86,
+ "status": "done",
+ "fast_path": true,
+ "tools": 1,
+ "evidence": [
+  {
+   "type": "tool",
+   "tool": "write_file",
+   "path": "tmp/write_verified_probe.txt",
+   "ok": true,
+   "bytes": 14,
+   "sha256": "03dd58d555806d184fbed37302c3c58f99de4f26813c4777c663140250752a7c",
+   "verified": true
+  }
+ ],
+ "file_exists": true,
+ "file_content": "verified-hello",
+ "ok": true
+}

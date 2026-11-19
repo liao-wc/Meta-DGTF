@@ -19638,6 +19638,17 @@ function _saControlRender(run) {
   }
   if (run.fast_path) _dyn.push("fast");
   if (_dyn.length) text += "\n动态：" + _dyn.join(" · ");
+  try {
+    const _evs = Array.isArray(run.evidence) ? run.evidence : [];
+    const _w = _evs.find(function (e) {
+      return e && e.tool === "write_file" && e.ok;
+    });
+    if (_w) {
+      text += "\n写入校验：" + _saCtrlText(_w.path)
+        + " · " + _saCtrlText(_w.bytes) + "B"
+        + (_w.sha256 ? (" · sha256 " + String(_w.sha256).slice(0, 12)) : "");
+    }
+  } catch (_) {}
   st.textContent = text;
   const steps = Array.isArray(run.steps) ? run.steps : [];
   tl.innerHTML = steps.length ? steps.map(function (s) {
@@ -21443,6 +21454,9 @@ function _saHistOpen(open) {
   const btn = document.getElementById("sa-hist-btn");
   if (!pop) return;
   if (open) {
+    /* 侧边抽屉必须脱离带 transform 的头部容器，否则 position:fixed
+       会被祖先的 transform 当成包含块，弹层被压成头部一条窄带。 */
+    if (pop.parentElement !== document.body) document.body.appendChild(pop);
     pop.classList.remove("hidden");
     if (!saHistoryRows || !saHistoryRows.length) {
       try { loadSaHistoryOptions(); } catch (_) {}

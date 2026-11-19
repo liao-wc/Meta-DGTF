@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1795101317.7160974,
+ "ts": 1795101963.1233678,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -21,12 +21,12 @@
   {
    "name": "App 总守护（SA 自主层）",
    "ok": true,
-   "detail": "online=True role=app_chief_guardian age_s=10.4 stopped=False daemon_pid=29948 app_pid=24308 uptime_s=109.1 pid_changes=119 external_pid_changes=77 pid_changes_1h=10 outages=27 outages_1h=1 flapping=True last_outage_s=29.2 repairs=llm0/bge0/tsa0 automation=headless0/selenium0/bge0 version_enters=5 latest=2.15.50 busy=0"
+   "detail": "online=True role=app_chief_guardian age_s=2.6 stopped=False daemon_pid=6612 app_pid=1348 uptime_s=97.2 pid_changes=123 external_pid_changes=81 pid_changes_1h=12 outages=28 outages_1h=2 flapping=True last_outage_s=7.2 repairs=llm0/bge0/tsa0 automation=headless0/selenium0/bge2 version_enters=6 latest=2.15.51 busy=0"
   },
   {
    "name": "项目全域健康（总守护视角）",
    "ok": false,
-   "detail": "project_ok=False anomalies=['app_health_degraded', 'bge_down', 'app_cpu_high', 'app_restart_hot', 'worker_down', 'external_automation_action']"
+   "detail": "project_ok=False anomalies=['app_restart_hot', 'external_automation_action']"
   },
   {
    "name": "本地 LLM 8772 /health",
@@ -61,7 +61,7 @@
   {
    "name": "磁盘剩余 >= 2GB",
    "ok": true,
-   "detail": "free=261.8GB"
+   "detail": "free=261.7GB"
   },
   {
    "name": "tracked secret scan",
@@ -80,8 +80,8 @@
   },
   {
    "name": "无 running/queued 任务",
-   "ok": false,
-   "detail": "running=1"
+   "ok": true,
+   "detail": "running=0"
   },
   {
    "name": "任务列表可读",
@@ -116,31 +116,30 @@
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=2430s"
+   "detail": "age=3075s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=4095s"
+   "detail": "age=4740s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=4057s"
+   "detail": "age=4703s"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.15.50"
+   "detail": "2.15.51"
   }
  ],
  "fails": [],
  "warnings": [
-  "项目全域健康（总守护视角）: project_ok=False anomalies=['app_health_degraded', 'bge_down', 'app_cpu_high', 'app_restart_hot', 'worker_down', 'external_automation_action']",
-  "无 running/queued 任务: running=1"
+  "项目全域健康（总守护视角）: project_ok=False anomalies=['app_restart_hot', 'external_automation_action']"
  ],
  "repairs": [],
- "free_gb": 261.8,
- "outputs_size_mb": 1581.5,
- "memory_size_mb": 10571.6
+ "free_gb": 261.7,
+ "outputs_size_mb": 1582.1,
+ "memory_size_mb": 10574.8
 }

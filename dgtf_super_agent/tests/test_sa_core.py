@@ -230,6 +230,8 @@ class TestOptionalBackendsInDefaultBrain(unittest.TestCase):
                              "hello-from-SA")
             self.assertEqual(ev.get("tool"), "write_file")
             self.assertTrue(ev.get("ok"))
+            self.assertTrue(ev.get("verified"))
+            self.assertEqual(len(ev.get("sha256") or ""), 64)
 
 
     def test_fast_explicit_write_skips_llm(self):

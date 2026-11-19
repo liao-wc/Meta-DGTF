@@ -591,9 +591,17 @@ def _force_requested_write(task: str, answer: str, c: dict, emit=None):
                           "args": {"path": path}})
                 except Exception:
                     pass
+            # 写后校验：真实读回，sha256/字节数入库，避免“报成功但没落盘”。
+            import hashlib as _hash
+            from pathlib import Path as _P
+            _p = _P(str(c.get("root") or ".")) / path
+            _raw = _p.read_bytes()
+            _sha = _hash.sha256(_raw).hexdigest()
             ev = {"type": "tool", "tool": "write_file", "path": path,
-                  "ok": True, "bytes": len(body.encode("utf-8"))}
-            return path, "已写入 " + path + "。", ev
+                  "ok": True, "bytes": len(_raw), "sha256": _sha,
+                  "verified": True}
+            return path, "已写入 " + path + "（%d B，sha256 %s）。" % (
+                len(_raw), _sha[:16]), ev
     except Exception:
         pass
     return "", "", None

@@ -1,4 +1,4 @@
-【App 2.15.50（2026-11-19，AUTO VERSION SYNC · 发版自动同步）】· 引擎 V2.4.1
+【App 2.15.51（2026-11-19，AUTO VERSION SYNC · 发版自动同步）】· 引擎 V2.4.1
 【同步】app_release 自动同步版本/静态缓存/当前文档；SA 总守护版本漂移自动刷新。
 【App 2.15.45（2026-11-19，APP OPS COVERAGE · 15 页面 + 16 受控操作）】· 引擎 V2.4.1
 【覆盖】app_ops 注册表；页面别名全量；受控 API 白名单；前端 app_operation；UI 4/4。

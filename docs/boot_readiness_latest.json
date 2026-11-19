@@ -30,7 +30,7 @@
   {
    "name": "SA 总守护（chief）",
    "ok": true,
-   "detail": "pid=30524 age_s=6.8 stopped=False",
+   "detail": "pid=3556 age_s=0.5 stopped=False",
    "hard": true
   },
   {
@@ -77,5 +77,5 @@
   }
  ],
  "recommendation": "启动项已存在且覆盖 App/守护；如链路有变请复核目标。",
- "ts": "2026-11-19T17:23:50"
+ "ts": "2026-11-19T23:24:19"
 }
