@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 
 from dgtf_super_agent.src.source_delivery import deliver
+from dgtf_super_agent.src.dgtf_arch.sa_core import _source_deliver_result
 
 
 def _git(cwd, *args):
@@ -53,6 +54,27 @@ class TestSourceDelivery(unittest.TestCase):
                                     "content": "x"}], confirm="")
         self.assertFalse(out2.get("ok"))
         self.assertEqual(out2.get("error"), "confirm_required")
+
+
+    def test_dialog_source_delivery_requires_confirm_and_delivers_branch(self):
+        import json as _json
+        td = self._repo()
+        task = ("源码交付：" + _json.dumps({"files": [{
+            "path": "dgtf_super_agent/src/chat_delivery.py",
+            "content": "VALUE = 7\n"}]}) + " 确认交付")
+        out = _source_deliver_result(task, {
+            "root": str(td), "permission": "danger-full-access"})
+        self.assertTrue(out.get("ok"), out)
+        self.assertEqual(out.get("meta", {}).get("native_control"),
+                         "source_delivery")
+        self.assertTrue(out.get("evidence"))
+        self.assertFalse((td / "dgtf_super_agent/src/chat_delivery.py").exists())
+        no_confirm = _source_deliver_result(
+            "源码交付 dgtf_super_agent/src/x.py 确认交付".replace(" 确认交付", ""),
+            {"root": str(td), "permission": "danger-full-access"})
+        self.assertFalse(no_confirm.get("ok"))
+        self.assertEqual(no_confirm.get("stop_reason"),
+                         "source_delivery_confirm_required")
 
 
 if __name__ == "__main__":

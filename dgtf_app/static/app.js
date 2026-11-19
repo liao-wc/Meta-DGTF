@@ -19744,6 +19744,15 @@ function _saControlRender(run) {
         + " · " + _saCtrlText(_w.bytes) + "B"
         + (_w.sha256 ? (" · sha256 " + String(_w.sha256).slice(0, 12)) : "");
     }
+    const _sd = _evs.find(function (e) {
+      return e && e.type === "source_delivery";
+    });
+    if (_sd) {
+      text += "\n源码交付：" + _saCtrlText(_sd.branch || "")
+        + " · " + String(_sd.commit || "").slice(0, 12)
+        + (_sd.merged ? " · 已合并" : " · 待合并")
+        + (_sd.ok === false ? (" · " + _saCtrlText(_sd.error || "失败")) : "");
+    }
   } catch (_) {}
   st.textContent = text;
   const steps = Array.isArray(run.steps) ? run.steps : [];

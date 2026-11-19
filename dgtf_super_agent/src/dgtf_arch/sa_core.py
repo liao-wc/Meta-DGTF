@@ -612,6 +612,103 @@ def _force_requested_write(task: str, answer: str, c: dict, emit=None):
     return "", "", None
 
 
+def _source_deliver_result(task: str, c: dict, emit=None):
+    """对话框/内核源码交付：独立 worktree 改源码，默认只交付分支不合并。"""
+    import json
+    import re
+    t = str(task or "")
+    keys = ("源码交付", "交付源码", "改源码", "修改源码",
+            "代码交付", "源码修改")
+    if not any(k in t for k in keys):
+        return None
+    if str(c.get("permission") or "") not in (
+            "danger-full-access", "full", "unrestricted"):
+        return {
+            "schema": contracts.ENGINE_SCHEMA, "name": "sa_core",
+            "ok": False, "answer": "源码交付需要 danger-full-access 权限。",
+            "backend": "sa_core", "stop_reason": "source_delivery_permission",
+            "lanes": {}, "attempts": [], "evidence": [], "tools": 0,
+            "changed": [], "tokens": 0, "plan": {},
+            "meta": {"engine": "sa_core", "native_control": "source_delivery"},
+            "output": "", "events": [], "fallback_from": "", "ms": 0,
+        }
+    if "确认交付" not in t:
+        return {
+            "schema": contracts.ENGINE_SCHEMA, "name": "sa_core",
+            "ok": False,
+            "answer": "源码交付需要显式确认：在任务末尾加「确认交付」。",
+            "backend": "sa_core",
+            "stop_reason": "source_delivery_confirm_required",
+            "lanes": {}, "attempts": [], "evidence": [], "tools": 0,
+            "changed": [], "tokens": 0, "plan": {},
+            "meta": {"engine": "sa_core", "native_control": "source_delivery"},
+            "output": "", "events": [], "fallback_from": "", "ms": 0,
+        }
+    payload = {}
+    idx = t.find("{")
+    if idx >= 0:
+        try:
+            payload, _ = json.JSONDecoder().raw_decode(t[idx:])
+        except Exception:
+            payload = {}
+    files = payload.get("files") if isinstance(payload, dict) else None
+    if not files:
+        m = re.search(
+            r"(?:创建|写入|修改)源码文件\s*"
+            r"([A-Za-z0-9_./\-]+\.(?:py|js|md))[^\n]*?"
+            r"内容为(.+?)(?:确认交付|$)", t, re.S)
+        if m:
+            files = [{"path": m.group(1).strip(),
+                      "content": m.group(2).strip()}]
+    if not files:
+        return {
+            "schema": contracts.ENGINE_SCHEMA, "name": "sa_core",
+            "ok": False, "answer": "未解析到交付文件；请给出 files JSON。",
+            "backend": "sa_core", "stop_reason": "source_delivery_files_required",
+            "lanes": {}, "attempts": [], "evidence": [], "tools": 0,
+            "changed": [], "tokens": 0, "plan": {},
+            "meta": {"engine": "sa_core", "native_control": "source_delivery"},
+            "output": "", "events": [], "fallback_from": "", "ms": 0,
+        }
+    merge = bool(payload.get("merge")) or ("确认合并" in t)
+    try:
+        from ..source_delivery import deliver as _deliver
+        out = _deliver(str(c.get("root") or "."), t, files,
+                       merge=merge, confirm="DELIVER")
+    except Exception as exc:  # noqa: BLE001
+        out = {"ok": False, "error": "%s: %s" % (
+            type(exc).__name__, str(exc)[:200])}
+    ok = bool(out.get("ok"))
+    if ok:
+        wt = out.get("worktree") or {}
+        ans = ("源码交付完成：branch=%s · commit=%s · worktree=%s%s"
+               % (wt.get("branch") or "", str(out.get("commit_hash") or "")[:12],
+                  wt.get("path") or "",
+                  " · 已合并" if out.get("merged") else " · 待合并"))
+    else:
+        ans = "源码交付失败：" + str(out.get("error") or "unknown")
+    ev = {"type": "source_delivery", "tool": "source_delivery",
+          "ok": ok, "branch": (out.get("worktree") or {}).get("branch"),
+          "commit": out.get("commit_hash"), "merged": bool(out.get("merged")),
+          "worktree": (out.get("worktree") or {}).get("path"),
+          "files": out.get("files") or [], "error": out.get("error")}
+    return {
+        "schema": contracts.ENGINE_SCHEMA, "name": "sa_core", "ok": ok,
+        "answer": ans, "backend": "sa_core",
+        "stop_reason": "ok" if ok else "source_delivery_failed",
+        "lanes": {"1": {"lane": "1", "title": "源码交付", "status":
+                        "done" if ok else "error", "output": ans,
+                        "tool_events": 1, "summary": ""}},
+        "attempts": [{"backend": "sa_core", "ok": ok,
+                      "note": "source delivery", "ms": 0}],
+        "evidence": [ev], "tools": 1,
+        "changed": list(out.get("files") or []), "tokens": 0, "plan": {},
+        "meta": {"engine": "sa_core", "capability_class": "write",
+                 "native_control": "source_delivery", "delivery": out},
+        "output": ans, "events": [], "fallback_from": "", "ms": 0,
+    }
+
+
 def _fast_write_result(task: str, c: dict, emit=None):
     """显式写入任务：先直写，不走模型/DAG；无路径则返回 None。"""
     t0 = time.time()
@@ -645,6 +742,9 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
     cap = str(exec_plan.get("capability_class")
               or ((exec_plan.get("decision") or {}).get("capability_class"))
               or "tools")
+    _sd = _source_deliver_result(task, c, emit=emit)
+    if _sd is not None:
+        return _sd
     _fast_w = _fast_write_result(task, c, emit=emit)
     if _fast_w is not None:
         return _fast_w

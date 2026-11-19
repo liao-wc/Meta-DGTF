@@ -22,7 +22,7 @@ ALLOWED_ROOTS = ("dgtf_super_agent/src/", "dgtf_super_agent/tests/",
                  "scripts/", "docs/")
 ALLOWED_EXTS = (".py", ".js", ".md", ".json", ".txt")
 MAX_FILE = 512 * 1024
-CMD_ALLOW = ("python", "py", "git")
+CMD_ALLOW = ("python", "pythonw", "py", "git")
 
 
 def _safe_rel(rel: str) -> tuple[bool, str]:

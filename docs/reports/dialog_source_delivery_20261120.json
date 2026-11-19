@@ -1,0 +1,9 @@
+{
+ "schema": "dgtf.dialog_source_delivery.v1",
+ "ts": 1795108869.9128733,
+ "text": "源码交付：{\"files\": [{\"path\": \"dgtf_super_agent/src/dialog_delivery_smoke.py\", \"content\": \"# -*- coding: utf-8 -*-\\n\\ndef dialog_smoke():\\n    return \\\"dialog-ok\\\"\\n\"}]} 确认交付\n01:21\n查看执行过程\n源码交付完成：branch=autonomy/20261120-012121-1dc00e · commit=961f67157f9e · worktree=C:\\Users\\18432\\AppData\\Local\\Temp\\sa_deliver_29s0654u\\20261120-012121-1dc00e · 待合并\n01:22",
+ "branch": "autonomy/20261120-012121-1dc00e",
+ "commit": "961f67157f9e",
+ "main_file_exists": false,
+ "ok": true
+}
