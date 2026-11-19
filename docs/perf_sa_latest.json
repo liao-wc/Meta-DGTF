@@ -4,12 +4,12 @@
   {
    "name": "chat p95",
    "ok": true,
-   "detail": "183.6ms (baseline 45.6)"
+   "detail": "239.5ms (baseline 45.6, samples=[239.5])"
   },
   {
    "name": "plan p95",
    "ok": true,
-   "detail": "0.020ms"
+   "detail": "0.040ms"
   },
   {
    "name": "run.json size",
@@ -24,41 +24,41 @@
   {
    "name": "cold import",
    "ok": true,
-   "detail": "193ms"
+   "detail": "246ms"
   },
   {
    "name": "app dry p95",
    "ok": true,
-   "detail": "18.9ms (samples=[18.9])"
+   "detail": "157.9ms (samples=[157.9])"
   }
  ],
  "current": {
   "schema": "meta_dgtf.super_agent.perf_baseline.v1",
-  "created": "2026-11-19T21:21:32",
+  "created": "2026-11-20T00:32:50",
   "python": "3.13.15",
   "platform": "Windows-11-10.0.26300-SP0",
   "pipeline_chat_ms": {
    "n": 20,
-   "p50": 165.68,
-   "p95": 183.57,
-   "min": 139.44,
-   "max": 197.92,
-   "mean": 164.96
+   "p50": 179.95,
+   "p95": 239.5,
+   "min": 162.19,
+   "max": 255.88,
+   "mean": 187.59
   },
   "plan_ms": {
    "n": 100,
    "p50": 0.02,
-   "p95": 0.02,
+   "p95": 0.04,
    "min": 0.02,
    "max": 0.04,
-   "mean": 0.02
+   "mean": 0.03
   },
-  "plan_per_call_ms": 0.019,
+  "plan_per_call_ms": 0.021,
   "run_json_bytes": {
    "n": 20,
-   "p50": 27053.0,
+   "p50": 27054.0,
    "p95": 27055.0,
-   "min": 27051,
+   "min": 27050,
    "max": 27055,
    "mean": 27053.0
   },
@@ -72,22 +72,22 @@
   },
   "artifact_bytes": {
    "n": 20,
-   "p50": 34951.0,
+   "p50": 34952.0,
    "p95": 34953.0,
-   "min": 34949,
+   "min": 34948,
    "max": 34953,
    "mean": 34951.0
   },
-  "cold_import_dgtf_arch_ms": 192.8,
-  "cold_import_backend_impls_ms": 229.67,
+  "cold_import_dgtf_arch_ms": 246.5,
+  "cold_import_backend_impls_ms": 227.26,
   "app_dry_run_ms": {
    "ok": true,
    "n": 5,
-   "p50": 18.27,
-   "p95": 18.94,
-   "min": 16.15,
-   "max": 18.94,
-   "mean": 18.04
+   "p50": 117.19,
+   "p95": 157.89,
+   "min": 70.38,
+   "max": 157.89,
+   "mean": 117.91
   }
  },
  "baseline": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\sa_baseline_perf.json"
