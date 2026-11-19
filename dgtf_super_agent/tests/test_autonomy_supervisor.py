@@ -262,6 +262,7 @@ class TestChiefGuardian(unittest.TestCase):
             acts = (root / "dgtf_memory" /
                     "improvement_actions.jsonl").read_text(encoding="utf-8")
             self.assertIn("guardian:headless_automation", acts)
+            self.assertIn("guardian:bge_duplicate", acts)
 
     def test_headless_action_created_even_when_alert_cooldown(self):
         with tempfile.TemporaryDirectory() as td:
@@ -282,6 +283,22 @@ class TestChiefGuardian(unittest.TestCase):
             acts = (root / "dgtf_memory" /
                     "improvement_actions.jsonl").read_text(encoding="utf-8")
             self.assertIn("guardian:headless_automation", acts)
+
+    def test_scan_interval_adaptive_when_headless_seen(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            now = time.time()
+            st = guard_mod._load_state(root)
+            st["app_pid_change_history"] = [now - 60 * i for i in range(4)]
+            st["app_flapping"] = True
+            st["headless_count"] = 1
+            st["automation_scan_ts"] = now - 120
+            guard_mod._save_state(root, st)
+            calls = []
+            supervise(td, {"app": {"ok": True, "pid": 123}},
+                      cooldown_s=9999,
+                      automation_scanner=lambda: calls.append(1) or {})
+            self.assertEqual(len(calls), 1)
 
     def test_chief_restart_pid_change_is_not_external(self):
         with tempfile.TemporaryDirectory() as td:

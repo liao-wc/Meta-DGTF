@@ -700,8 +700,10 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                    "pid_changes_1h": st["app_pid_changes_1h"],
                    "outages_1h": st["app_outages_1h"]})
     # 自动化归因：flapping 时每 5min 只读扫描无头浏览器/BGE 进程数。
+    _scan_iv = (60.0 if int(st.get("headless_count") or 0) > 0
+                else 300.0)
     if st["app_flapping"] and (
-            now - float(st.get("automation_scan_ts") or 0) >= 300):
+            now - float(st.get("automation_scan_ts") or 0) >= _scan_iv):
         try:
             _scan = (automation_scanner or _automation_scan)()
         except Exception:  # noqa: BLE001
@@ -739,6 +741,11 @@ def supervise(root=".", sensors: dict = None, launcher=None,
             st["last_bge_dup_alert"] = now
             _alert(r, {"kind": "bge_duplicate", "severity": "med",
                        "detail": "bge_procs=%d" % _bge_n})
+            _ensure_open_action(
+                r, "guardian:bge_duplicate",
+                "检测到 BGE rag_embed_service.py 重复实例（bge_procs=%d）："
+                "App 与外部会话同时拉起会拖慢 8771；需外部会话收敛或统一 "
+                "BGE 启动入口。" % _bge_n)
     # 指数退避：300s → 600 → 1200 → 2400；degraded 后固定 30 分钟一次。
     eff_cooldown = float(cooldown_s) * (2 ** min(attempts, 4))
     if st["degraded"]:
