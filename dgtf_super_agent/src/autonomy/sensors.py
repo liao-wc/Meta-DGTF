@@ -55,8 +55,20 @@ def _dsh_guard_health(p: Path) -> dict:
     age = (now - last_tick) if last_tick else None
     pending = str(rec.get("pending_dispatch") or "")
     last_error = str(rec.get("last_error") or "")
+    try:
+        next_due = float(rec.get("next_due_at") or 0)
+    except Exception:  # noqa: BLE001
+        next_due = 0.0
     stalled = bool(enabled and age is not None
                    and age > max(2 * interval, 900))
+    # ★ 2026-11-19：last_error 可能是上一轮“回执超时”的历史记录；
+    #   当 pending 为空、下一轮还没到期、巡检 tick 新鲜时，不能继续当 high 异常，
+    #   否则会把已经在等待下一轮的巡检判定为“当前失败”（策略还会反复建修复目标）。
+    waiting = bool(enabled and not pending and age is not None
+                   and age <= max(2 * interval, 900)
+                   and (next_due > now
+                        or (next_due <= 0 and interval > 0)))
+    error_active = bool(last_error and not waiting)
     return {"enabled": enabled, "interval": interval,
             "last_tick": last_tick, "age_s": (round(age, 1) if age is not None else None),
             "last_dispatch_at": float(rec.get("last_dispatch_at") or 0),
@@ -64,6 +76,8 @@ def _dsh_guard_health(p: Path) -> dict:
             "checks": int(rec.get("checks") or 0),
             "last_result": str(rec.get("last_result") or "")[:300],
             "last_error": last_error[:300],
+            "error_active": error_active,
+            "last_error_historical": bool(last_error and not error_active),
             "pending_dispatch": pending,
             "completion_status": str(rec.get("completion_status")
                                      or receipt.get("status") or ""),
@@ -71,7 +85,7 @@ def _dsh_guard_health(p: Path) -> dict:
                                      or receipt.get("report") or "")[:300],
             "receipt_agent": str(receipt.get("agent") or ""),
             "stalled": stalled,
-            "ok": bool(enabled and not stalled and not last_error)}
+            "ok": bool(enabled and not stalled and not error_active)}
 
 
 def _dsh_health(p: Path) -> dict:
@@ -214,7 +228,7 @@ def collect(root=".", check_app: bool = True) -> dict:
             out["anomalies"].append({
                 "kind": "dsh_guard_stalled", "severity": "high",
                 "detail": "DSH 守护巡检停滞 %ss" % out["dsh_guard"].get("age_s")})
-        if out["dsh_guard"].get("last_error"):
+        if out["dsh_guard"].get("error_active"):
             out["anomalies"].append({
                 "kind": "dsh_guard_failed", "severity": "high",
                 "detail": out["dsh_guard"]["last_error"][:200]})

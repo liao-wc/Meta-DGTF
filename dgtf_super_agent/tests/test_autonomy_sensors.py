@@ -1,0 +1,56 @@
+# -*- coding: utf-8 -*-
+"""DSH 巡检传感器的“历史错误 vs 当前失败”判据。"""
+from __future__ import annotations
+
+import json
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+from dgtf_super_agent.src.autonomy.sensors import _dsh_guard_health
+
+
+class TestDSHGuardSensor(unittest.TestCase):
+    def _root(self, td, rec):
+        root = Path(td)
+        d = root / "dgtf_memory"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "dsh_guard.json").write_text(json.dumps(rec), encoding="utf-8")
+        return root
+
+    def test_historical_timeout_is_not_active_failure(self):
+        now = time.time()
+        rec = {"enabled": True, "interval": 43200, "last_tick": now,
+               "last_error": "guard receipt timeout guard-x",
+               "pending_dispatch": "", "next_due_at": now + 20000,
+               "last_result": "等待下一轮巡检"}
+        with tempfile.TemporaryDirectory() as td:
+            h = _dsh_guard_health(self._root(td, rec))
+        self.assertTrue(h["ok"])
+        self.assertFalse(h["error_active"])
+        self.assertTrue(h["last_error_historical"])
+
+    def test_pending_or_overdue_error_is_active(self):
+        now = time.time()
+        rec = {"enabled": True, "interval": 600, "last_tick": now,
+               "last_error": "guard receipt timeout guard-y",
+               "pending_dispatch": "guard-y", "next_due_at": now + 600}
+        with tempfile.TemporaryDirectory() as td:
+            h = _dsh_guard_health(self._root(td, rec))
+        self.assertFalse(h["ok"])
+        self.assertTrue(h["error_active"])
+
+    def test_stalled_patrol_is_detected(self):
+        now = time.time()
+        rec = {"enabled": True, "interval": 60,
+               "last_tick": now - 100000, "last_error": "",
+               "pending_dispatch": "", "next_due_at": now + 60}
+        with tempfile.TemporaryDirectory() as td:
+            h = _dsh_guard_health(self._root(td, rec))
+        self.assertTrue(h["stalled"])
+        self.assertFalse(h["ok"])
+
+
+if __name__ == "__main__":
+    unittest.main()
