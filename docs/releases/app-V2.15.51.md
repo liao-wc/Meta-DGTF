@@ -20,3 +20,12 @@
 - 读并发 4/8/16：全部成功；16 并发 1.46s，p95 1.12s。
 - 写并发 8：全部成功；总 25.01s，p50 24.85s（受统一调度串行化影响）。
 - 证据：docs/reports/concurrency_stress_20261119_233706.json
+
+## 实机对话框多轮验收（补充）
+- 首屏等待 6s 后，通过 App 对话框真实发送三轮：
+  1) 读取 docs/acceptance_latest.json → 回答 40/9/0。
+  2) 写入 tmp/dialog_accept.md，内容为 passed=40 skipped=9 failed=0。
+  3) 读回该文件 → 原样回答 passed=40 skipped=9 failed=0。
+- 3/3 PASS；文件内容逐字校验通过。
+- 修复：写入内容解析保留空格（此前只写到第一个 token，落成 passed=40）。
+- 证据：docs/reports/dialog_acceptance_20261120.json、docs/ui_dialog_acceptance.png

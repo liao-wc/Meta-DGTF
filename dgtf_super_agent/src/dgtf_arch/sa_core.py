@@ -567,7 +567,7 @@ def _force_requested_write(task: str, answer: str, c: dict, emit=None):
         return "", "", None
     body = ""
     mbody = re.search(
-        r"内容(?:为|是|：|:)\s*([^\s，。；;]+)", tasks)
+        r"内容(?:为|是|：|:)\s*([^，。；;]+)", tasks)
     if mbody:
         body = mbody.group(1).strip()
     if not body:
@@ -714,7 +714,8 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
             if _fb:
                 return _fb
         return _res
-    if _mode == "fast_tool" and _is_simple_read(task):
+    if (_mode == "fast_tool" and c.get("fast_tool", True) is not False
+            and _is_simple_read(task)):
         try:
             _res = _run_fast_tool(task, llm, c, emit=emit)
         except Exception as _fte:
@@ -730,7 +731,7 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
             if _fb:
                 return _fb
         return _res
-    if len(_dag_nodes) > 1 and _mode == "native":
+    if len(_dag_nodes) > 1:
         _dr = _run_dag(exec_plan, c, llm, emit=emit)
         _wp, _wn, _we = _force_requested_write(
             task, str(_dr.get("answer") or ""), c, emit=emit)

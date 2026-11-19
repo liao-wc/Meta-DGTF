@@ -278,5 +278,15 @@ class TestOptionalBackendsInDefaultBrain(unittest.TestCase):
                          "close_sheet")
 
 
+    def test_force_write_preserves_spaces_in_content(self):
+        with tempfile.TemporaryDirectory() as td:
+            path, note, ev = sa_core._force_requested_write(
+                "写入 tmp/report.md，内容为 passed=40 skipped=9 failed=0",
+                "", {"root": td, "permission": "workspace-write"})
+            self.assertTrue(path)
+            self.assertEqual((Path(td) / path).read_text(encoding="utf-8"),
+                             "passed=40 skipped=9 failed=0")
+
+
 if __name__ == "__main__":
     unittest.main()
