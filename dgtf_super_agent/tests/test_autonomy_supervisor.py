@@ -94,6 +94,31 @@ class TestChiefGuardian(unittest.TestCase):
             self.assertIn("escalate", events)
             self.assertIn("restart_app", events)
 
+    def test_outage_ledger_counts_down_and_up(self):
+        with tempfile.TemporaryDirectory() as td:
+            down = {"app": {"ok": False, "error": "down"}}
+            up = {"app": {"ok": True}}
+            supervise(td, down, cooldown_s=9999, repair_enabled=False)
+            supervise(td, up, cooldown_s=9999)
+            snap = status(td)
+            self.assertEqual(snap["app_outages"], 1)
+            self.assertIsNotNone(snap["last_outage_s"])
+            events = (Path(td) / "dgtf_memory" / "autonomy" /
+                      "guard_events.jsonl").read_text(encoding="utf-8")
+            self.assertIn("app_down", events)
+            self.assertIn("app_up", events)
+
+    def test_app_pid_change_is_tracked(self):
+        with tempfile.TemporaryDirectory() as td:
+            supervise(td, {"app": {"ok": True, "pid": 111}}, cooldown_s=9999)
+            supervise(td, {"app": {"ok": True, "pid": 222}}, cooldown_s=9999)
+            snap = status(td)
+            self.assertEqual(snap["app_pid"], 222)
+            self.assertEqual(snap["app_pid_changes"], 1)
+            events = (Path(td) / "dgtf_memory" / "autonomy" /
+                      "guard_events.jsonl").read_text(encoding="utf-8")
+            self.assertIn("app_pid_changed", events)
+
     def test_recovery_resets_degraded(self):
         with tempfile.TemporaryDirectory() as td:
             down = {"app": {"ok": False, "error": "down"}}
@@ -120,6 +145,17 @@ class TestArchitecturePolicy(unittest.TestCase):
         self.assertTrue(rows)
         self.assertIn("11 层", rows[0]["title"])
 
+
+    def test_dsh_rpc_timeout_does_not_restart_gui(self):
+        with tempfile.TemporaryDirectory() as td:
+            sensors = {"app": {"ok": True},
+                       "dsh": {"ok": False, "port_ok": True,
+                               "state": "not_dsh"},
+                       "architecture": {"ok": True, "anomalies": []}}
+            calls = []
+            supervise(td, sensors, cooldown_s=0, repair_enabled=True,
+                      dsh_launcher=lambda r: calls.append(1) or {"ok": True})
+            self.assertEqual(calls, [])
 
     def test_dsh_restart_is_cooldowned(self):
         with tempfile.TemporaryDirectory() as td:

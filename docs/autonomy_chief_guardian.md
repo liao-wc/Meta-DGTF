@@ -32,7 +32,19 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - 用户写 `dgtf_memory/autonomy/STOP` → 总守护停止重启动作（仍写心跳标记 `stopped`），
   supervisor 也不再拉起它；`--resume` 后恢复。
 
-## 3. 退避与升级
+## 3. 稳定性台账
+
+每次 tick 记录并对外暴露：
+
+- `app_pid` / `app_pid_changes` / `app_uptime_s`：PID 变化即记一次 `app_pid_changed` 事件
+  （即使短暂 downtime 没被健康检查抓到，外部重启也会被记账）；
+- `app_outages` / `last_outage_s` / `app_down_since`：可观测 downtime 的次数与时长；
+- `degraded`：连续重启失败进入降级，30 分钟才再试。
+
+这些字段同时出现在 guard.json、guardian_heartbeat.json、`/api/autonomy/status`
+与 `app_system_check` 的“App 总守护”检查里，便于判断“App 是否被外部频繁重启”。
+
+## 4. 退避与升级
 
 - App 连续失败：冷却 300s→600s→1200s→2400s；
 - 尝试 5 次仍失败 → `degraded=true`，改为每 30 分钟重试一次，并写 `escalate` 事件；
@@ -40,7 +52,7 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - 所有 restart/escalate/arch 事件写 `dgtf_memory/autonomy/guard_events.jsonl`；
 - DSH 重启仅在 App 健康时执行，同样受冷却约束。
 
-## 4. 文件与命令
+## 5. 文件与命令
 
 | 用途 | 位置 |
 |---|---|
@@ -63,7 +75,7 @@ python scripts/app_system_check.py --repair    # 巡检：缺失时自动拉起�
 
 开关：`DGTF_AUTONOMY_CHIEF=0` 关闭 supervisor 的“拉起/让位”；`DGTF_AUTONOMY_APP_REPAIR=0` 关闭自动重启。
 
-## 5. 与其它守护的关系
+## 6. 与其它守护的关系
 
 | 守护 | 管什么 | 与总守护的关系 |
 |---|---|---|
@@ -74,7 +86,19 @@ python scripts/app_system_check.py --repair    # 巡检：缺失时自动拉起�
 
 **“总守护”指健康/可用性，不是治理权**：质量门、发布门、人工签署、密钥与不可逆操作仍由人类保留。
 
-## 6. 验证
+## 7. 验证（含 2026-11-19 13:12 实况）
+
+- 13:12:36 supervisor 检测到 App 掉线，日志写
+  `app down; autonomy chief online -> defer restart`（让位生效）；
+- 总守护随即记录 `app_down` → `restart_app`（attempt 1，pid=19324）→
+  `app_pid_changed`（1164→19324）→ `app_up`（outage_s=15.7）；
+- guard.json：`app_restarts=1、app_pid_changes=1、app_outages=1、last_outage_s=15.7、degraded=false`；
+- App 全检 ok=true（55 项，fails=[]）；系统检查 ok=true（总守护 online=true，
+  app_pid=19324，uptime/pid_changes 可见）；
+- 总守护新拉起的 App 的 stdout/stderr 落 `dgtf_memory/chief_app_out.log` 与
+  `chief_app_err.log`，为下一次掉线保留 traceback（上一实例是外部启动，日志缺失）。
+
+## 8. 验证命令
 
 - `dgtf_super_agent/tests/test_autonomy_supervisor.py`：角色/租约、重启风暴降级、恢复清零；
 - `dgtf_super_agent/tests/test_chief_guardian_supervisor.py`：supervisor 让位/兜底、心跳过期判定；

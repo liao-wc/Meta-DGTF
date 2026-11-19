@@ -57,6 +57,29 @@ def _event(root: Path, rec: dict) -> None:
         pass
 
 
+def _app_pid(port: int = 8765) -> int:
+    """从监听端口反查 App PID（netstat -ano；不引入 psutil 依赖）。"""
+    try:
+        r = subprocess.run(["netstat", "-ano", "-p", "tcp"],
+                           capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=5)
+        for line in (r.stdout or "").splitlines():
+            parts = line.split()
+            if len(parts) < 5:
+                continue
+            if parts[1].endswith(":" + str(port)) and parts[3].upper() in (
+                    "LISTENING", "侦听"):
+                try:
+                    pid = int(parts[4])
+                except Exception:  # noqa: BLE001
+                    continue
+                if pid > 0:
+                    return pid
+    except Exception:  # noqa: BLE001
+        return 0
+    return 0
+
+
 def _pid_alive(pid) -> bool:
     """跨权限级别检查进程是否存活（Windows 用 OpenProcess，避免 os.kill 的坑）。"""
     try:
@@ -110,15 +133,33 @@ def _default_launcher(root: Path) -> dict:
     if not server.is_file():
         return {"ok": False, "error": "server.py_missing"}
     cmd = [_pythonw(), str(server), "--port", "8765"]
+    # 保留 App 的 stdout/stderr，否则外部启动的 App 崩溃时没有任何 traceback，
+    # “总守护”只能看到 down/restart，无法定位根因。
+    out = err = None
+    try:
+        logdir = root / "dgtf_memory"
+        logdir.mkdir(parents=True, exist_ok=True)
+        out = (logdir / "chief_app_out.log").open("ab")
+        err = (logdir / "chief_app_err.log").open("ab")
+    except Exception:  # noqa: BLE001
+        out = err = subprocess.DEVNULL
     try:
         p = subprocess.Popen(
-            cmd, cwd=str(root), stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
+            cmd, cwd=str(root), stdout=out, stderr=err,
+            stdin=subprocess.DEVNULL,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        return {"ok": True, "pid": int(getattr(p, "pid", 0) or 0)}
+        return {"ok": True, "pid": int(getattr(p, "pid", 0) or 0),
+                "log": str(root / "dgtf_memory" / "chief_app_out.log")}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": "%s: %s" % (type(exc).__name__,
                                                   str(exc)[:200])}
+    finally:
+        for _fh in (out, err):
+            try:
+                if _fh is not subprocess.DEVNULL:
+                    _fh.close()
+            except Exception:  # noqa: BLE001
+                pass
 
 
 
@@ -202,6 +243,49 @@ def supervise(root=".", sensors: dict = None, launcher=None,
     st["lease_until"] = now + LEASE_S
     st["app_attempts"] = attempts
     st["degraded"] = bool(st.get("degraded"))
+    st["app_pid_changes"] = int(st.get("app_pid_changes") or 0)
+    st["app_outages"] = int(st.get("app_outages") or 0)
+    # App 身份/重启追踪：即使健康检查没抓到短暂 downtime，PID 变化也能记到。
+    _pid = 0
+    try:
+        _pid = int(app.get("pid") or 0)
+    except Exception:  # noqa: BLE001
+        _pid = 0
+    if not _pid:
+        _pid = _app_pid()
+    _old_pid = int(st.get("app_pid") or 0)
+    if _pid:
+        if _old_pid and _pid != _old_pid:
+            st["app_pid_changes"] = int(st.get("app_pid_changes") or 0) + 1
+            st["last_app_pid_change_ts"] = now
+            _event(r, {"ts": now, "role": ROLE, "event": "app_pid_changed",
+                       "old_pid": _old_pid, "new_pid": _pid})
+        if _pid != _old_pid or not st.get("app_pid_since"):
+            st["app_pid_since"] = now
+        st["app_pid"] = _pid
+    st["app_uptime_s"] = (round(now - float(st.get("app_pid_since") or now), 1)
+                          if st.get("app_pid") else None)
+    # 稳定性台账：只记录“两次 tick 之间仍可观测到”的 downtime；
+    # 短于采样间隔的外部重启看不见，但会体现在 supervisor/App 重启日志里。
+    if app_ok:
+        if st.get("app_down_since"):
+            try:
+                _down_s = max(0.0, now - float(st.get("app_down_since")))
+            except Exception:  # noqa: BLE001
+                _down_s = 0.0
+            st["last_outage_s"] = round(_down_s, 1)
+            st["last_app_up_ts"] = now
+            st["app_down_since"] = 0
+            if _down_s >= 30.0:
+                st["long_outages"] = int(st.get("long_outages") or 0) + 1
+            _event(r, {"ts": now, "role": ROLE, "event": "app_up",
+                       "outage_s": st["last_outage_s"]})
+    elif app_down:
+        if not st.get("app_down_since"):
+            st["app_down_since"] = now
+            st["app_outages"] = int(st.get("app_outages") or 0) + 1
+            _event(r, {"ts": now, "role": ROLE, "event": "app_down",
+                       "error": str(app.get("error") or "")[:200]})
     # 指数退避：300s → 600 → 1200 → 2400；degraded 后固定 30 分钟一次。
     eff_cooldown = float(cooldown_s) * (2 ** min(attempts, 4))
     if st["degraded"]:
@@ -233,7 +317,10 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                        "reason": "app_restart_storm",
                        "attempts": st["app_attempts"]})
     dsh = dict(s.get("dsh") or {})
-    if (repair_enabled and app_ok and dsh.get("ok") is False
+    # 只重启“真的下线”的 DSH：端口还在、只是 RPC 超时（GUI 正在用的 DSH）
+    # 不自动重启，否则会把用户/巡检会话打断，且 launcher 也会拒绝 gui_running。
+    dsh_down = (dsh.get("ok") is False and dsh.get("port_ok") is not True)
+    if (repair_enabled and app_ok and dsh_down
             and (now - float(st.get("last_dsh_restart") or 0)) >= float(cooldown_s)):
         launch_dsh = dsh_launcher or _default_dsh_launcher
         try:
@@ -273,7 +360,13 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 "dsh_ok": dsh.get("ok"),
                 "app_repair_enabled": repair_enabled,
                 "app_attempts": st.get("app_attempts"),
-                "degraded": bool(st.get("degraded"))}}
+                "degraded": bool(st.get("degraded")),
+                "app_outages": int(st.get("app_outages") or 0),
+                "last_outage_s": st.get("last_outage_s"),
+                "app_down_since": st.get("app_down_since") or 0,
+                "app_pid": int(st.get("app_pid") or 0),
+                "app_pid_changes": int(st.get("app_pid_changes") or 0),
+                "app_uptime_s": st.get("app_uptime_s")}}
 
 
 def status(root=".") -> dict:
@@ -292,5 +385,10 @@ def status(root=".") -> dict:
             "app_restarts": int(st.get("app_restarts") or 0),
             "dsh_restarts": int(st.get("dsh_restarts") or 0),
             "app_attempts": int(st.get("app_attempts") or 0),
+            "app_outages": int(st.get("app_outages") or 0),
+            "last_outage_s": st.get("last_outage_s"),
+            "app_pid": int(st.get("app_pid") or 0),
+            "app_pid_changes": int(st.get("app_pid_changes") or 0),
+            "app_uptime_s": st.get("app_uptime_s"),
             "last_actions": st.get("last_actions") or [],
             "last_error": st.get("last_app_error") or ""}

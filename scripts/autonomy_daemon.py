@@ -117,6 +117,11 @@ def main() -> int:
                         degraded=g.get("degraded"),
                         actions=g.get("actions") or [],
                         app_attempts=(g.get("state") or {}).get("app_attempts"),
+                        app_outages=(g.get("state") or {}).get("app_outages"),
+                        last_outage_s=(g.get("state") or {}).get("last_outage_s"),
+                        app_pid=(g.get("state") or {}).get("app_pid"),
+                        app_pid_changes=(g.get("state") or {}).get("app_pid_changes"),
+                        app_uptime_s=(g.get("state") or {}).get("app_uptime_s"),
                         lease_until=g.get("lease_until"))
                 except Exception as exc:  # noqa: BLE001
                     _write_heartbeat(base, ticks=n, interval=interval,
