@@ -13434,6 +13434,7 @@ function openSheet(key) {
     try { loadBackendCircuit(); } catch (_) {}
     try { loadDshReuse(); } catch (_) {}
     try { loadSaDiagnostics(); } catch (_) {}
+    try { loadSaDeliveries(); } catch (_) {}
     try { loadDshReuse(); } catch (_) {}
   }
 
@@ -20175,6 +20176,47 @@ async function resetSaCircuit() {
     if (st) st.textContent = "解除熔断失败：" + String(e).slice(0, 160);
   }
 }
+async function loadSaDeliveries() {
+  const box = document.getElementById("sa-delivery-dump");
+  if (!box) return;
+  try {
+    const d = await api("/api/super_agent/source/deliveries?limit=8");
+    const rows = (d && d.deliveries) || [];
+    if (!rows.length) { box.textContent = "暂无源码交付记录"; return; }
+    box.textContent = rows.map(function (r) {
+      return "id=" + String(r.id || "")
+        + " · branch=" + String((r.worktree || {}).branch || "")
+        + " · commit=" + String(r.commit_hash || "").slice(0, 12)
+        + " · " + (r.merged ? "已合并" : "待合并")
+        + " · tests=" + (r.tests_ok ? "ok" : "fail")
+        + " · files=" + ((r.files || []).join(",") || "-")
+        + (r.error ? (" · error=" + String(r.error)) : "");
+    }).join("\n");
+    const pend = rows.find(function (r) { return !r.merged && r.tests_ok; });
+    const inp = document.getElementById("sa-delivery-id");
+    if (inp && !inp.value && pend) inp.value = String(pend.id || "");
+  } catch (e) {
+    box.textContent = "交付列表加载失败：" + String(e).slice(0, 160);
+  }
+}
+async function mergeSaDelivery() {
+  const inp = document.getElementById("sa-delivery-id");
+  const box = document.getElementById("sa-delivery-dump");
+  const id = String((inp && inp.value) || "").trim();
+  if (!id) { if (box) box.textContent = "请填写交付 id"; return; }
+  if (!window.confirm("合并交付 " + id + " 到当前分支？")) return;
+  try {
+    const r = await api("/api/super_agent/source/merge", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({id: id, confirm: "MERGE"}), timeout_ms: 120000
+    });
+    if (box) box.textContent = (r && r.ok)
+      ? ("已合并：" + id) : ("合并失败：" + String((r && r.error) || "unknown"));
+    loadSaDeliveries();
+  } catch (e) {
+    if (box) box.textContent = "合并失败：" + String(e).slice(0, 200);
+  }
+}
 async function loadSaTrace() {
   const inp = document.getElementById("sa-trace-id");
   const box = document.getElementById("sa-trace-dump");
@@ -20278,6 +20320,10 @@ function _saInitApproval() {
   if (_dy) _dy.addEventListener("click", function () { loadSaDiagnostics(); });
   const _tl = document.getElementById("sa-trace-load");
   if (_tl) _tl.addEventListener("click", function () { loadSaTrace(); });
+  const _dlr = document.getElementById("sa-delivery-refresh");
+  if (_dlr) _dlr.addEventListener("click", function () { loadSaDeliveries(); });
+  const _dlm = document.getElementById("sa-delivery-merge");
+  if (_dlm) _dlm.addEventListener("click", function () { mergeSaDelivery(); });
   const close = document.getElementById("sa-op-result-close");
   if (close) close.addEventListener("click", function () {
     const b = document.getElementById("sa-op-result");

@@ -52,9 +52,9 @@ def _run(cwd, argv, timeout=180):
                 "output": "%s: %s" % (type(exc).__name__, exc)}
 
 
-def deliver(root, task: str, files, test_commands=None,
-            merge: bool = False, confirm: str = "",
-            cleanup_on_failure: bool = True) -> dict:
+def _deliver_impl(root, task: str, files, test_commands=None,
+                  merge: bool = False, confirm: str = "",
+                  cleanup_on_failure: bool = True) -> dict:
     root = Path(root).resolve()
     if confirm != "DELIVER":
         return {"ok": False, "error": "confirm_required"}
@@ -153,3 +153,98 @@ def deliver(root, task: str, files, test_commands=None,
             return out
         out["discard"] = wm.discard(wt)
     return out
+
+
+# ── 交付记录 / UI 面板 / 待合并分支 ─────────────────────────────
+def _delivery_dir(root) -> Path:
+    d = Path(str(root)) / "dgtf_memory" / "source_deliveries"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _save_delivery(root, out: dict) -> dict:
+    d = dict(out or {})
+    rid = str(d.get("id") or "")
+    if not rid:
+        rid = "sd-" + str(d.get("commit_hash") or "")[:12]
+        if rid == "sd-":
+            rid = "sd-%d" % int(time.time() * 1000)
+        d["id"] = rid
+    try:
+        (_delivery_dir(root) / (rid + ".json")).write_text(
+            json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    except Exception:
+        pass
+    return d
+
+
+def deliver(root, task: str, files, test_commands=None,
+            merge: bool = False, confirm: str = "",
+            cleanup_on_failure: bool = True) -> dict:
+    out = _deliver_impl(root, task, files, test_commands=test_commands,
+                        merge=merge, confirm=confirm,
+                        cleanup_on_failure=cleanup_on_failure)
+    return _save_delivery(root, out)
+
+
+def list_deliveries(root, limit: int = 20) -> list:
+    rows = []
+    try:
+        files = sorted(_delivery_dir(root).glob("*.json"),
+                       key=lambda x: x.stat().st_mtime, reverse=True)
+    except Exception:
+        files = []
+    for f in files[:max(1, min(100, int(limit or 20)))]:
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        rows.append(d)
+    return rows
+
+
+def merge_delivery(root, delivery_id: str, confirm: str = "",
+                   message: str = "") -> dict:
+    """合并一条待合并交付记录（UI 按钮/API）。"""
+    if confirm != "MERGE":
+        return {"ok": False, "error": "confirm_required"}
+    root = Path(str(root)).resolve()
+    fid = str(delivery_id or "").strip()
+    if not fid or "/" in fid or "\\" in fid or fid.startswith("."):
+        return {"ok": False, "error": "bad_id"}
+    p = _delivery_dir(root) / (fid + ".json")
+    if not p.is_file():
+        return {"ok": False, "error": "delivery_not_found"}
+    try:
+        rec = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return {"ok": False, "error": "delivery_bad_record"}
+    if rec.get("merged"):
+        return {"ok": True, "already_merged": True, "delivery": rec}
+    wt = rec.get("worktree") or {}
+    branch = str(wt.get("branch") or "")
+    if not branch.startswith("autonomy/"):
+        return {"ok": False, "error": "branch_not_allowed"}
+    if not rec.get("tests_ok"):
+        return {"ok": False, "error": "tests_not_passed"}
+    status = _run(root, ["git", "status", "--porcelain"], 20)
+    if (status.get("output") or "").strip():
+        return {"ok": False, "error": "root_dirty",
+                "status": status}
+    ver = _run(root, ["git", "rev-parse", "--verify", branch], 20)
+    if not ver.get("ok"):
+        return {"ok": False, "error": "branch_missing"}
+    wm = WorktreeManager(root)
+    mr = wm.merge({"path": wt.get("path") or "", "branch": branch},
+                  message or ("merge source delivery " + fid))
+    rec["merge"] = mr
+    rec["merged"] = bool(mr.get("ok"))
+    rec["error"] = "" if rec["merged"] else "merge_failed"
+    if rec["merged"]:
+        rec["merged_at"] = time.time()
+        if wt.get("path") and Path(wt["path"]).is_dir():
+            rec["discard"] = wm.discard(
+                {"path": wt.get("path"), "branch": branch})
+    _save_delivery(root, rec)
+    return {"ok": bool(rec["merged"]), "delivery": rec,
+            "error": rec.get("error") or ""}

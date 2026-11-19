@@ -1,0 +1,81 @@
+{
+ "deliver": {
+  "ok": true,
+  "schema": "dgtf.sa.source_delivery.v1",
+  "ts": 1795110629.2838295,
+  "task": "UI delivery smoke",
+  "files": [
+   "dgtf_super_agent/src/ui_delivery_smoke.py"
+  ],
+  "tests": [
+   {
+    "argv": [
+     "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\pythonw.exe",
+     "-m",
+     "py_compile",
+     "dgtf_super_agent/src/ui_delivery_smoke.py"
+    ],
+    "ok": true,
+    "code": 0,
+    "output": "\n"
+   }
+  ],
+  "tests_ok": true,
+  "diff": "3d64a673 source delivery: UI delivery smoke\n dgtf_super_agent/src/ui_delivery_smoke.py | 4 ++++\n 1 file changed, 4 insertions(+)\n\n",
+  "worktree": {
+   "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\sa_deliver_qdtw6xgd\\20261120-014955-3543ca",
+   "branch": "autonomy/20261120-014955-3543ca",
+   "id": "20261120-014955-3543ca"
+  },
+  "commit": {
+   "ok": true,
+   "output": "[autonomy/20261120-014955-3543ca 3d64a673] source delivery: UI delivery smoke\n 1 file changed, 4 insertions(+)\n create mode 100644 dgtf_super_agent/src/ui_delivery_smoke.py\n\n"
+  },
+  "commit_hash": "3d64a673c322c25e22fb7c777fd83ce4c4544ad5",
+  "merge": null,
+  "merged": false,
+  "id": "sd-3d64a673c322"
+ },
+ "list": {
+  "ok": true,
+  "deliveries": [
+   {
+    "ok": true,
+    "schema": "dgtf.sa.source_delivery.v1",
+    "ts": 1795110629.2838295,
+    "task": "UI delivery smoke",
+    "files": [
+     "dgtf_super_agent/src/ui_delivery_smoke.py"
+    ],
+    "tests": [
+     {
+      "argv": [
+       "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\pythonw.exe",
+       "-m",
+       "py_compile",
+       "dgtf_super_agent/src/ui_delivery_smoke.py"
+      ],
+      "ok": true,
+      "code": 0,
+      "output": "\n"
+     }
+    ],
+    "tests_ok": true,
+    "diff": "3d64a673 source delivery: UI delivery smoke\n dgtf_super_agent/src/ui_delivery_smoke.py | 4 ++++\n 1 file changed, 4 insertions(+)\n\n",
+    "worktree": {
+     "path": "C:\\Users\\18432\\AppData\\Local\\Temp\\sa_deliver_qdtw6xgd\\20261120-014955-3543ca",
+     "branch": "autonomy/20261120-014955-3543ca",
+     "id": "20261120-014955-3543ca"
+    },
+    "commit": {
+     "ok": true,
+     "output": "[autonomy/20261120-014955-3543ca 3d64a673] source delivery: UI delivery smoke\n 1 file changed, 4 insertions(+)\n create mode 100644 dgtf_super_agent/src/ui_delivery_smoke.py\n\n"
+    },
+    "commit_hash": "3d64a673c322c25e22fb7c777fd83ce4c4544ad5",
+    "merge": null,
+    "merged": false,
+    "id": "sd-3d64a673c322"
+   }
+  ]
+ }
+}

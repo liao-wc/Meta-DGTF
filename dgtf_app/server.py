@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.55"
+APP_VERSION = "2.15.56"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -21827,6 +21827,21 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_out, 200 if _out.get("ok") else 400)
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/super_agent/source/deliveries":
+            try:
+                from dgtf_super_agent.src.source_delivery import (
+                    list_deliveries as _sd_list)
+                _lim = 20
+                try:
+                    _lim = max(1, min(100, int((q.get("limit") or ["20"])[0])))
+                except Exception:
+                    pass
+                return self._json({"ok": True,
+                                   "deliveries": _sd_list(
+                                       Path(__file__).resolve().parent.parent,
+                                       limit=_lim)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/source/deliver":
             try:
                 _sd = self._read_json() or {}
@@ -24339,6 +24354,19 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_out_sd, 200 if _out_sd.get("ok") else 400)
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)[:400]}, 500)
+        if p == "/api/super_agent/source/merge":
+            try:
+                _sm = self._read_json() or {}
+                from dgtf_super_agent.src.source_delivery import (
+                    merge_delivery as _sd_merge)
+                _out_sm = _sd_merge(
+                    Path(__file__).resolve().parent.parent,
+                    str(_sm.get("id") or ""),
+                    confirm=str(_sm.get("confirm") or ""),
+                    message=str(_sm.get("message") or ""))
+                return self._json(_out_sm, 200 if _out_sm.get("ok") else 400)
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/sa/action/run":
             try:
                 _ar = self._read_json() or {}

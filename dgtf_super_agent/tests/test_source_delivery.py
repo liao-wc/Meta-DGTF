@@ -8,7 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dgtf_super_agent.src.source_delivery import deliver
+from dgtf_super_agent.src.source_delivery import (
+    deliver, list_deliveries, merge_delivery)
 from dgtf_super_agent.src.dgtf_arch.sa_core import _source_deliver_result
 
 
@@ -25,7 +26,7 @@ class TestSourceDelivery(unittest.TestCase):
         _git(td, "config", "user.email", "t@t.local")
         _git(td, "config", "user.name", "tester")
         _git(td, "config", "commit.gpgsign", "false")
-        (td / ".gitignore").write_text(".autonomy_worktrees/\n", encoding="utf-8")
+        (td / ".gitignore").write_text(".autonomy_worktrees/\ndgtf_memory/\n", encoding="utf-8")
         (td / "README.md").write_text("x", encoding="utf-8")
         _git(td, "add", "-A")
         _git(td, "commit", "-qm", "init")
@@ -125,6 +126,25 @@ class TestSourceDelivery(unittest.TestCase):
         self.assertTrue(out.get("cleaned_up"))
         wt = (out.get("worktree") or {}).get("path") or ""
         self.assertFalse(Path(wt).exists() if wt else False)
+
+
+    def test_registry_list_and_merge_delivery(self):
+        td = self._repo()
+        rel = "dgtf_super_agent/src/registry_demo.py"
+        out = deliver(td, "registry demo",
+                      [{"path": rel, "content": "VALUE = 5\n"}],
+                      test_commands=[[sys.executable, "-m", "py_compile", rel]],
+                      merge=False, confirm="DELIVER")
+        self.assertTrue(out.get("ok"), out)
+        rows = list_deliveries(td)
+        self.assertTrue(rows)
+        rid = rows[0].get("id")
+        self.assertTrue(rid)
+        merged = merge_delivery(td, rid, confirm="MERGE")
+        self.assertTrue(merged.get("ok"), merged)
+        self.assertTrue((td / rel).is_file())
+        rows2 = list_deliveries(td)
+        self.assertTrue((rows2[0] or {}).get("merged"))
 
 
 if __name__ == "__main__":
