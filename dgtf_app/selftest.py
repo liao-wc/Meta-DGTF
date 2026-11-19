@@ -2727,6 +2727,14 @@ def main() -> int:
           and "-webkit-line-clamp:2" in css
           and "sa-hist-pop" in css,
           "")
+    check("历史会话弹层可访问性",
+          'aria-haspopup="dialog"' in html
+          and "aria-expanded" in js
+          and "ArrowDown" in js,
+          "")
+    check("历史按钮开合不闪跳",
+          'el.closest("#sa-hist-btn") || el.closest("#sa-hist-pop")' in js,
+          "")
     check("弹层焦点管理与雷达 SVG 导出",
           "_sheetPrevFocus" in js and 'id="sa-viz-radar-export"' in html
           and "XMLSerializer" in js,

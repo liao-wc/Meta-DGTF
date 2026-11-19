@@ -21673,7 +21673,9 @@ document.addEventListener("click", function (e) {
     return;
   }
   // 点空白处收起
-  if (!el.closest("#sa-hist-pop")) _saHistOpen(false);
+  if (el.closest("#sa-hist-btn") || el.closest("#sa-hist-pop")
+      || el.closest("#sa-history-wrap")) return;
+  _saHistOpen(false);
 }, true);
 
 document.addEventListener("input", function (e) {
