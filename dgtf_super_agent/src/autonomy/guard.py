@@ -270,6 +270,17 @@ def _open_guardian_signatures(root: Path) -> set:
     return out
 
 
+def _restart_rate_limit_present(root: Path) -> bool:
+    """App 是否已实现重启限流（供自动关闭 restart_rate_limit 动作）。"""
+    try:
+        text = (Path(root) / "dgtf_app" / "server.py").read_text(
+            encoding="utf-8", errors="replace")
+    except Exception:  # noqa: BLE001
+        return False
+    return any(token in text for token in (
+        "DGTF_RESTART_LIMIT", "rate_limited", "restart_rate_limit"))
+
+
 def _resolve_guardian_action(root: Path, signature: str) -> dict:
     """外部条件消失 30min 后，自动关闭总守护创建的 open 动作（幂等）。"""
     p = Path(root) / "dgtf_memory" / "improvement_actions.jsonl"
@@ -823,6 +834,19 @@ def supervise(root=".", sensors: dict = None, launcher=None,
         _event(r, {"ts": now, "role": ROLE, "event": "app_flapping_clear",
                    "pid_changes_1h": st["app_pid_changes_1h"],
                    "outages_1h": st["app_outages_1h"]})
+    # 限流动作闭环：App 已实现重启限流（代码含标记）则自动关闭该动作。
+    if (now - float(st.get("last_rate_limit_check") or 0) >= 300):
+        st["last_rate_limit_check"] = now
+        if ("guardian:restart_rate_limit" in _open_guardian_signatures(r)
+                and _restart_rate_limit_present(r)):
+            _rlr = _resolve_guardian_action(
+                r, "guardian:restart_rate_limit")
+            if _rlr.get("resolved"):
+                actions.append({"action": "resolve_restart_rate_limit",
+                                "result": _rlr, "ts": now})
+                _event(r, {"ts": now, "role": ROLE,
+                           "event": "restart_rate_limit_implemented",
+                           "result": _rlr})
     # 规则兜底：重启风暴无法自解时，升级为“App 重启端点限流”的可执行改进动作。
     if (int(st.get("app_pid_changes_1h") or 0) >= 8 and (
             now - float(st.get("last_rate_limit_action") or 0) >= 3600)):

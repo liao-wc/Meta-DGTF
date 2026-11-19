@@ -516,6 +516,28 @@ class TestChiefGuardian(unittest.TestCase):
             st = guard_mod._load_state(root)
             self.assertGreater(float(st.get("last_rate_limit_action") or 0), 0)
 
+    def test_restart_rate_limit_action_auto_resolved(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "dgtf_memory").mkdir(parents=True, exist_ok=True)
+            (root / "dgtf_app").mkdir(parents=True, exist_ok=True)
+            (root / "dgtf_app" / "server.py").write_text(
+                "# DGTF_RESTART_LIMIT marker\nprint('x')\n",
+                encoding="utf-8")
+            (root / "dgtf_memory" / "improvement_actions.jsonl").write_text(
+                json.dumps({"id": "r1",
+                            "signature": "guardian:restart_rate_limit",
+                            "action": "x", "status": "open",
+                            "at": time.time() - 600}) + "\n",
+                encoding="utf-8")
+            supervise(td, {"app": {"ok": True, "pid": 1}},
+                      cooldown_s=9999, automation_scanner=lambda: {})
+            row = json.loads((root / "dgtf_memory" /
+                              "improvement_actions.jsonl").read_text(
+                                  encoding="utf-8").strip().splitlines()[-1])
+            self.assertEqual(row["status"], "done")
+            self.assertEqual(row.get("resolved_by"), "guardian_auto")
+
     def test_chief_restart_pid_change_is_not_external(self):
         with tempfile.TemporaryDirectory() as td:
             down = {"app": {"ok": False, "error": "down", "pid": 111,
