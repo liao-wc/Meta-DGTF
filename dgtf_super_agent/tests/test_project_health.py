@@ -127,6 +127,20 @@ class TestProjectHealth(unittest.TestCase):
         self.assertIn("service_slow",
                       {a.get("kind") for a in d["anomalies"]})
 
+    def test_app_health_busy_is_not_degraded(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, m = self._mk(td)
+            d = ph.snapshot(td, {"app": {
+                "ok": True, "version": "2.15.34", "health_ok": False,
+                "health_busy": True, "local_chain_ok": True,
+                "failed_checks": [], "busy_checks": ["dsh_web"],
+                "warnings": 1, "stale": False},
+                "dsh": {"ok": True},
+                "architecture": {"ok": True}}, force=True)
+        self.assertNotIn("app_health_degraded",
+                         {a.get("kind") for a in d["anomalies"]})
+        self.assertEqual(d["components"]["app"]["busy_checks"], ["dsh_web"])
+
     def test_app_health_fields_are_exposed(self):
         with tempfile.TemporaryDirectory() as td:
             root, m = self._mk(td)

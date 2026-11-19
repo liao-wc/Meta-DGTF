@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 from dgtf_super_agent.src.autonomy.sensors import (
-    _classify_dsh, _dsh_guard_health)
+    _classify_app_checks, _classify_dsh, _dsh_guard_health)
 
 
 class TestDSHGuardSensor(unittest.TestCase):
@@ -19,6 +19,21 @@ class TestDSHGuardSensor(unittest.TestCase):
         d.mkdir(parents=True, exist_ok=True)
         (d / "dsh_guard.json").write_text(json.dumps(rec), encoding="utf-8")
         return root
+
+    def test_app_checks_dsh_busy(self):
+        failed, busy, flag = _classify_app_checks(
+            ["dsh_web", "dsh_headless"], True)
+        self.assertEqual(failed, [])
+        self.assertEqual(busy, ["dsh_web", "dsh_headless"])
+        self.assertTrue(flag)
+        failed2, busy2, flag2 = _classify_app_checks(["dsh_web"], False)
+        self.assertEqual(failed2, ["dsh_web"])
+        self.assertEqual(busy2, [])
+        self.assertFalse(flag2)
+        failed3, busy3, flag3 = _classify_app_checks(
+            ["dsh_web", "outputs_dir"], True)
+        self.assertEqual(failed3, ["dsh_web", "outputs_dir"])
+        self.assertFalse(flag3)
 
     def test_dsh_busy_when_gui_running(self):
         d = _classify_dsh({"ok": False, "state": "not_dsh"}, True)

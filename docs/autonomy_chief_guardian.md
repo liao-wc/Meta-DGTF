@@ -37,6 +37,9 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
   总守护安全拉起一个 mission_worker（120s 冷却，OS 锁防重复）。
 - **动态节拍**：正常 15s；项目 high 异常（project_ok=False）10s；degraded/App down 5s；
   心跳记录 next_interval；low 异常（熔断/证据过期）不改变节拍。
+- **App health busy**：App health 的 `dsh_web/dsh_headless` 检查失败且 GUI 在运行
+  时，归为 `health_busy=true/busy_checks`，不再报 `app_health_degraded`；
+  失败项里含非 DSH 检查时仍按真失败处理。
 - **DSH busy vs down**：App `/api/dsh/health` 非 ok 但 DSH GUI 进程在运行
   （`DeepSeek Harness.exe`）时，sensors 归类 `state=busy/ok=true/busy=true`
   （保留 `app_state`）；只有 GUI 不在才报 `dsh_down` high，不再因用户会话忙

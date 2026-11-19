@@ -122,6 +122,17 @@ def _classify_dsh(d: dict, gui_running: bool) -> dict:
     return out
 
 
+_DSH_HEALTH_CHECKS = {"dsh_web", "dsh_headless"}
+
+
+def _classify_app_checks(failed, gui_running: bool):
+    """App health 中只有 DSH 相关检查失败且 GUI 在运行 → busy，不算真失败。"""
+    failed = list(failed or [])
+    if failed and gui_running and set(failed) <= _DSH_HEALTH_CHECKS:
+        return [], failed, True
+    return failed, [], False
+
+
 def _dsh_health(p: Path) -> dict:
     """App 内的 DSH 健康快照；DSH 是默认大脑的可选执行端，必须被守护。"""
     try:
@@ -297,9 +308,17 @@ def collect(root=".", check_app: bool = True) -> dict:
                 _lca = health.get("local_chain")
                 _lca = _lca if isinstance(_lca, dict) else {}
                 _checks = health.get("checks")
-                _failed = ([k for k, v in _checks.items()
-                            if v is False][:10]
-                           if isinstance(_checks, dict) else [])
+                _failed_raw = ([k for k, v in _checks.items()
+                                if v is False][:10]
+                               if isinstance(_checks, dict) else [])
+                _busy_checks = []
+                _app_busy = False
+                if (_failed_raw
+                        and set(_failed_raw) <= _DSH_HEALTH_CHECKS):
+                    _failed, _busy_checks, _app_busy = _classify_app_checks(
+                        _failed_raw, _dsh_gui_running())
+                else:
+                    _failed = _failed_raw
                 _warns = health.get("warnings")
                 _lat = round((time.time() - _t0) * 1000, 1)
                 out["app"] = {"ok": 200 <= resp.status < 500,
@@ -311,12 +330,14 @@ def collect(root=".", check_app: bool = True) -> dict:
                                              .get("version")) or ""),
                               "health_ok": (health.get("ok")
                                             if "ok" in health else None),
+                              "health_busy": _app_busy,
                               "local_chain_ok": _lca.get("ok"),
                               "failed_checks": _failed,
+                              "busy_checks": _busy_checks,
                               "warnings": (len(_warns)
                                            if isinstance(_warns, list) else 0),
                               "stale": bool(health.get("stale"))}
-                if health.get("ok") is False:
+                if health.get("ok") is False and not _app_busy:
                     out["anomalies"].append({
                         "kind": "app_health_degraded", "severity": "med"})
                 if _failed:

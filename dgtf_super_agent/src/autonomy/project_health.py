@@ -297,15 +297,18 @@ def snapshot(root=".", sensors: dict = None, force: bool = False) -> dict:
         "ok": app.get("ok"), "version": app.get("version"),
         "rss_mb": _app_rss,
         "health_ok": app.get("health_ok"),
+        "health_busy": app.get("health_busy"),
         "local_chain_ok": app.get("local_chain_ok"),
         "failed_checks": list(app.get("failed_checks") or [])[:8],
+        "busy_checks": list(app.get("busy_checks") or [])[:8],
         "warnings": app.get("warnings"), "stale": app.get("stale")}
     comps["dsh"] = {"ok": dsh.get("ok"), "state": dsh.get("state")}
     comps["architecture"] = {"ok": arch.get("ok")}
     if app.get("local_chain_ok") is False:
         anomalies.append({"kind": "local_chain_degraded",
                           "severity": "med"})
-    if (app.get("health_ok") is False
+    if ((app.get("health_ok") is False
+         and not app.get("health_busy"))
             or app.get("failed_checks")):
         anomalies.append({"kind": "app_health_degraded",
                           "severity": "med"})
