@@ -1,0 +1,4 @@
+{
+ "ok": true,
+ "text": "profile=standard · permission=danger-full-access\ncircuit=chat|remote:open\nroute.selected=dsh · candidates=dsh,workbuddy_chat,workbuddy_tools,deepseek_web,workbuddy_web,engine,mission\nbackend_stats=sa_core 25/24 | remote 69/2 | dry 17/17 | local 2/2"
+}

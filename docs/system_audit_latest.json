@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1795086677.1967204,
+ "ts": 1795086989.511837,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -21,12 +21,12 @@
   {
    "name": "App 总守护（SA 自主层）",
    "ok": true,
-   "detail": "online=True role=app_chief_guardian age_s=0.3 stopped=False daemon_pid=16908 app_pid=25728 uptime_s=418.4 pid_changes=93 external_pid_changes=53 pid_changes_1h=14 outages=22 outages_1h=4 flapping=True last_outage_s=30.3 repairs=llm0/bge3/tsa1"
+   "detail": "online=True role=app_chief_guardian age_s=4.9 stopped=False daemon_pid=24020 app_pid=12144 uptime_s=29.4 pid_changes=94 external_pid_changes=54 pid_changes_1h=14 outages=22 outages_1h=4 flapping=True last_outage_s=30.3 repairs=llm0/bge3/tsa1"
   },
   {
    "name": "项目全域健康（总守护视角）",
    "ok": false,
-   "detail": "project_ok=False anomalies=['app_restart_hot']"
+   "detail": "project_ok=False anomalies=['app_restart_hot', 'evidence_stale', 'evidence_stale']"
   },
   {
    "name": "本地 LLM 8772 /health",
@@ -106,17 +106,17 @@
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": false,
-   "detail": "age=21334s"
+   "detail": "age=21647s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": false,
-   "detail": "age=14763s"
+   "detail": "age=15075s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
    "ok": false,
-   "detail": "age=119224s"
+   "detail": "age=119537s"
   },
   {
    "name": "静态缓存版本一致",
@@ -126,13 +126,13 @@
  ],
  "fails": [],
  "warnings": [
-  "项目全域健康（总守护视角）: project_ok=False anomalies=['app_restart_hot']",
-  "docs/app_audit_latest.json 新鲜(<2h): age=21334s",
-  "docs/outputs_audit_latest.json 新鲜(<2h): age=14763s",
-  "docs/proposals_reassess_latest.json 新鲜(<2h): age=119224s"
+  "项目全域健康（总守护视角）: project_ok=False anomalies=['app_restart_hot', 'evidence_stale', 'evidence_stale']",
+  "docs/app_audit_latest.json 新鲜(<2h): age=21647s",
+  "docs/outputs_audit_latest.json 新鲜(<2h): age=15075s",
+  "docs/proposals_reassess_latest.json 新鲜(<2h): age=119537s"
  ],
  "repairs": [],
  "free_gb": 262.5,
- "outputs_size_mb": 1569.2,
- "memory_size_mb": 10525.6
+ "outputs_size_mb": 1569.9,
+ "memory_size_mb": 10526.1
 }

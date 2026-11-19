@@ -12041,6 +12041,7 @@ function openSheet(key) {
     try { loadSaApprovals(); } catch (_) {}
     try { loadBackendCircuit(); } catch (_) {}
     try { loadDshReuse(); } catch (_) {}
+    try { loadSaDiagnostics(); } catch (_) {}
     try { loadDshReuse(); } catch (_) {}
   }
   if (key === 'sa-viz') {
@@ -18577,6 +18578,33 @@ async function loadBackendCircuit() {
     box.textContent = "熔断状态加载失败：" + String(e).slice(0, 120);
   }
 }
+async function loadSaDiagnostics() {
+  const box = document.getElementById("sa-dyn-dump");
+  if (!box) return;
+  try {
+    const d = await api("/api/super_agent/diagnostics/live");
+    const circ = d.circuit || {};
+    const bst = d.backend_stats || {};
+    const route = d.latest_route || {};
+    const lines = [];
+    lines.push("profile=" + String(d.profile || "")
+      + " · permission=" + String(d.permission || ""));
+    lines.push("circuit=" + (Object.keys(circ).length
+      ? Object.keys(circ).map(function (k) {
+          return k + ":" + (circ[k] || {}).state; }).join(" / ")
+      : "none"));
+    lines.push("route.selected=" + String(route.selected || "")
+      + " · candidates=" + ((route.candidates || []).join(",") || "-"));
+    lines.push("backend_stats=" + Object.keys(bst).map(function (k) {
+      const v = bst[k] || {};
+      return k.replace("backend|", "") + " " + (v.n || 0)
+        + "/" + (v.ok || 0);
+    }).join(" | "));
+    box.textContent = lines.join("\n");
+  } catch (e) {
+    box.textContent = "动态诊断失败：" + String(e).slice(0, 120);
+  }
+}
 async function loadDshReuse() {
   const box = document.getElementById("sa-dsh-dump");
   if (!box) return;
@@ -18633,6 +18661,8 @@ function _saInitApproval() {
   if (cr) cr.addEventListener("click", function () { loadBackendCircuit(); });
   const _dr = document.getElementById("sa-dsh-refresh");
   if (_dr) _dr.addEventListener("click", function () { loadDshReuse(); });
+  const _dy = document.getElementById("sa-dyn-refresh");
+  if (_dy) _dy.addEventListener("click", function () { loadSaDiagnostics(); });
   const close = document.getElementById("sa-op-result-close");
   if (close) close.addEventListener("click", function () {
     const b = document.getElementById("sa-op-result");

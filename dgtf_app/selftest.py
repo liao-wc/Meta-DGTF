@@ -2588,6 +2588,12 @@ def main() -> int:
           'id="sa-viz"' in html and 'id="sa-viz-open"' in html
           and "loadSaViz" in js,
           "")
+    check("SA 深度可视化图表可访问性",
+          "aria-label" in js and "sa-viz-reuse" in js,
+          "")
+    check("SA 深度可视化轮询去抖",
+          "__saVizRenders" in js and "saVizLastHash" in js,
+          "")
     check("对话自动追踪最新消息：沿用跟随中/已暂停按钮 + 空闲跟随 + 用户滚动暂停",
           'id="dsh-follow-btn"' in html
           and html.count('id="dsh-follow-btn"') == 1

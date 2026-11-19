@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.quick_gate.v1",
  "ok": true,
- "elapsed_s": 201.3,
+ "elapsed_s": 214.7,
  "rows": [
   {
    "name": "app_ops_coverage",
@@ -14,7 +14,7 @@
    "name": "app_selftest",
    "ok": true,
    "rc": 0,
-   "sec": 128.6,
+   "sec": 121.9,
    "tail": "PASS app_selftest: PASS 540 / FAIL 0（rc=0）"
   },
   {
@@ -22,28 +22,28 @@
    "ok": true,
    "rc": 0,
    "sec": 0.2,
-   "tail": "{\n \"ok\": true,\n \"version\": \"2.15.40\",\n \"cache_tags\": [\n  \"2.15.40\"\n ],\n \"checks\": [\n  {\n   \"name\": \"APP_VERSION �ɶ�\",\n   \"ok\": true,\n   \"detail\": \"2.15.40\"\n  },\n  {\n   \"name\": \"��̬��ѯ��ͬ�汾\",\n   \"ok\": true,\n   \"detail\": \"['2.15.40']\"\n  },\n  {\n   \"name\": \"�� README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.40\"\n  },\n  {\n   \"name\": \"App README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.40\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.40\"\n  },\n  {\n   \"name\": \"����˵������\",\n   \"ok\": true,\n   \"detail\": \"2.15.40\"\n  },\n  {\n   \"name\": \"CHANGELOG ����ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.40\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.40\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.15.40\"\n  }\n ]\n}"
+   "tail": "{\n \"ok\": true,\n \"version\": \"2.15.41\",\n \"cache_tags\": [\n  \"2.15.41\"\n ],\n \"checks\": [\n  {\n   \"name\": \"APP_VERSION �ɶ�\",\n   \"ok\": true,\n   \"detail\": \"2.15.41\"\n  },\n  {\n   \"name\": \"��̬��ѯ��ͬ�汾\",\n   \"ok\": true,\n   \"detail\": \"['2.15.41']\"\n  },\n  {\n   \"name\": \"�� README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.41\"\n  },\n  {\n   \"name\": \"App README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.41\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.41\"\n  },\n  {\n   \"name\": \"����˵������\",\n   \"ok\": true,\n   \"detail\": \"2.15.41\"\n  },\n  {\n   \"name\": \"CHANGELOG ����ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.41\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.41\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.15.41\"\n  }\n ]\n}"
   },
   {
    "name": "fast_gate",
    "ok": true,
    "rc": 0,
-   "sec": 70.0,
-   "tail": "t_parity\nPASS outputs_consistency\nPASS v2_online_contract\nPASS v2_quality_consistency\nPASS flag_alignment\nPASS evidence_naming\nPASS structural_diversity\nPASS snapshot_numbers\nFAIL sa_kernel_port\nPASS manifest.schema\nPASS manifest.module_count\nPASS manifest.files_present\nPASS manifest.no_tests\nFAIL all_modules_compile :: [('memory.py', \"[WinError 5] 拒绝访问。: 'D:\\\\\\\\Meta-DGTF-道生三阶模型\\\\\\\\dgtf_super_agent\\\\\\\\src\\\\\\\\dgtf_v2_port\\\\\\\\__pycache__\\\\\\\\memory.cpython-313.pyc.3035\"), ('orchestrator.py', \"[WinError 5] 拒绝访问。: 'D:\\\\\\\\Meta-DGTF-道生三阶模型\\\\\\\\dgtf_super_agent\\\\\\\\src\\\\\\\\dgtf_v2_port\\\\\\\\__pycache__\\\\\\\\orchestrator.cpython-313.py\")]\nPASS key_imports\nPASS fidelity.output_scheduler\nPASS fidelity.audit_pre_input\nPASS fidelity.audit_post_input\nPASS fidelity.audit_runtime\nPASS fidelity.audit_pre_output\nPASS fidelity.external_deterministic\nPASS fidelity.layer_contracts\nPASS fidelity.oracle_route\nPASS engine.snapshot\nPASS engine.importable\nKERNEL PORT FAIL (16 checks)\n\nPASS evidence_health\nPASS engine_header_clean\nPASS plan_pipeline_contract\nPASS dynamic_matrix\nPASS release_process_selftest\nPASS config_keys\nPASS audit70\nPASS acceptance_semantics\nRETRY PASS sa_kernel_port\n\nFAST GATE PASS 37 / FAIL 0"
+   "sec": 79.7,
+   "tail": "\nPASS dgtf_native\nPASS agent_daemon\nPASS readme_numbers\nPASS compile\nPASS llm_credentials\nPASS stability_guard\nPASS sa_chat_parity\nPASS outputs_consistency\nPASS v2_online_contract\nPASS v2_quality_consistency\nPASS flag_alignment\nPASS evidence_naming\nPASS structural_diversity\nPASS snapshot_numbers\nPASS evidence_health\nFAIL sa_kernel_port\nPASS manifest.schema\nPASS manifest.module_count\nPASS manifest.files_present\nPASS manifest.no_tests\nFAIL all_modules_compile :: [('contracts.py', \"[WinError 5] 拒绝访问。: 'D:\\\\\\\\Meta-DGTF-道生三阶模型\\\\\\\\dgtf_super_agent\\\\\\\\src\\\\\\\\dgtf_v2_port\\\\\\\\__pycache__\\\\\\\\contracts.cpython-313.pyc.2\")]\nPASS key_imports\nPASS fidelity.output_scheduler\nPASS fidelity.audit_pre_input\nPASS fidelity.audit_post_input\nPASS fidelity.audit_runtime\nPASS fidelity.audit_pre_output\nPASS fidelity.external_deterministic\nPASS fidelity.layer_contracts\nPASS fidelity.oracle_route\nPASS engine.snapshot\nPASS engine.importable\nKERNEL PORT FAIL (16 checks)\n\nPASS engine_header_clean\nPASS plan_pipeline_contract\nPASS dynamic_matrix\nPASS release_process_selftest\nPASS audit70\nPASS config_keys\nPASS acceptance_semantics\nRETRY PASS file_integrity_fresh\nRETRY PASS sa_kernel_port\n\nFAST GATE PASS 37 / FAIL 0"
   },
   {
    "name": "file_integrity",
    "ok": true,
    "rc": 0,
-   "sec": 1.9,
-   "tail": "{\n \"ok\": true,\n \"files\": [\n  {\n   \"file\": \"dgtf_app/server.py\",\n   \"ok\": true,\n   \"size\": 1261921,\n   \"error\": \"\",\n   \"sha256\": \"554b72e80abd644bec1405719e8c73baee7197350a38955242d4681d7878a163\"\n  },\n  {\n   \"file\": \"dgtf_app/engine_runner.py\",\n   \"ok\": true,\n   \"size\": 62229,\n   \"error\": \"\",\n   \"sha256\": \"1dca574f5a18eecd03a06ff5191a8a606235bae8e57f64ea14ddff11e8154a3f\"\n  },\n  {\n   \"file\": \"dgtf_app/static/app.js\",\n   \"ok\": true,\n   \"size\": 971948,\n   \"error\": \"\",\n   \"sha256\": \"46e621ee0c1ec1c51825ba687f4be3dc8ee9c64d5a1b5d94947973579ea932cb\"\n  },\n  {\n   \"file\": \"dgtf_app/static/style.css\",\n   \"ok\": true,\n   \"size\": 236032,\n   \"error\": \"\",\n   \"sha256\": \"2473f4841ad5387dedb395a205df4826ba978a382a2f01f24fb5a29812e49b42\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 92342,\n   \"error\": \"\",\n   \"sha256\": \"06183d6b2ec9e2f609c5581e42627f75449131ab87a8bff203bffa5ba5454cc8\"\n  },\n  {\n   \"file\": \"dgtf_app/v2_online.py\",\n   \"ok\": true,\n   \"size\": 9545,\n   \"error\": \"\",\n   \"sha256\": \"5161b91d45ae853cfdaa88f3ed60cf3d80f87daf2fddb0aeacd837535120adb6\"\n  }\n ],\n \"bad\": 0,\n \"generated_at\": 1795086574.4165156,\n \"generated_at_iso\": \"2026-11-19T19:09:34\"\n}"
+   "sec": 1.3,
+   "tail": "{\n \"ok\": true,\n \"files\": [\n  {\n   \"file\": \"dgtf_app/server.py\",\n   \"ok\": true,\n   \"size\": 1264266,\n   \"error\": \"\",\n   \"sha256\": \"7e9515ad8b3338e99f953989b911ab149d234540afee16fca00e5a2e317120e3\"\n  },\n  {\n   \"file\": \"dgtf_app/engine_runner.py\",\n   \"ok\": true,\n   \"size\": 62229,\n   \"error\": \"\",\n   \"sha256\": \"1dca574f5a18eecd03a06ff5191a8a606235bae8e57f64ea14ddff11e8154a3f\"\n  },\n  {\n   \"file\": \"dgtf_app/static/app.js\",\n   \"ok\": true,\n   \"size\": 974733,\n   \"error\": \"\",\n   \"sha256\": \"88b616542e187d1f1d8d59ef1ddd161c18feb8828ac292442a4ef37ab3d386fd\"\n  },\n  {\n   \"file\": \"dgtf_app/static/style.css\",\n   \"ok\": true,\n   \"size\": 236032,\n   \"error\": \"\",\n   \"sha256\": \"2473f4841ad5387dedb395a205df4826ba978a382a2f01f24fb5a29812e49b42\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 92774,\n   \"error\": \"\",\n   \"sha256\": \"81abba227c43de481008ae6b12e296f1c44bf90501d487f5d6d91d048c6740f9\"\n  },\n  {\n   \"file\": \"dgtf_app/v2_online.py\",\n   \"ok\": true,\n   \"size\": 9545,\n   \"error\": \"\",\n   \"sha256\": \"5161b91d45ae853cfdaa88f3ed60cf3d80f87daf2fddb0aeacd837535120adb6\"\n  }\n ],\n \"bad\": 0,\n \"generated_at\": 1795087155.9459877,\n \"generated_at_iso\": \"2026-11-19T19:19:15\"\n}"
   },
   {
    "name": "unit",
    "ok": true,
    "rc": 0,
-   "sec": 200.0,
-   "tail": "lloc to get the object allocation traceback\n......................................................................................................................................................................................................................................................................................C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\unittest\\case.py:606: ResourceWarning: unclosed file <_io.TextIOWrapper name=6 encoding='utf-8'>\n  if method() is not None:\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\unittest\\case.py:606: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='utf-8'>\n  if method() is not None:\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n...........................................................................................................................s.............................................................................................................................\n----------------------------------------------------------------------\nRan 603 tests in 195.850s\n\nOK (skipped=1)"
+   "sec": 214.7,
+   "tail": "c to get the object allocation traceback\n.......................................................................................................................................................................................................................................................................................C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\unittest\\case.py:606: ResourceWarning: unclosed file <_io.TextIOWrapper name=6 encoding='utf-8'>\n  if method() is not None:\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\unittest\\case.py:606: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='utf-8'>\n  if method() is not None:\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n...........................................................................................................................s...............................................................................................................................\n----------------------------------------------------------------------\nRan 606 tests in 211.815s\n\nOK (skipped=1)"
   }
  ]
 }

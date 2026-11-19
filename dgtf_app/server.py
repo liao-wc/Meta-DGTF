@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.40"
+APP_VERSION = "2.15.41"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -19082,6 +19082,50 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "config": _agent_load_config()})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/diagnostics/live":
+            try:
+                from agent_console import load_config as _dyn_cfg
+                from dgtf_super_agent.src.profiles import (
+                    normalize as _dyn_norm,
+                    recommendations as _dyn_rec)
+                from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                    circuit_status as _dyn_circuit,
+                    ActionStats as _dyn_stats)
+                _c = _dyn_cfg() or {}
+                _prof = _dyn_norm(_c.get("profile"))
+                _perm = str(_c.get("permission") or
+                            (_dyn_rec(_prof).get("permission")) or
+                            "workspace-write")
+                _root = Path(__file__).resolve().parent.parent
+                _rows = (_dyn_stats(_root).load().get("rows") or {})
+                _routes = sorted((_root / "dgtf_memory" / "action_traces")
+                                 .glob("route-*.json"),
+                                 key=lambda x: x.stat().st_mtime,
+                                 reverse=True)
+                _latest = {}
+                if _routes:
+                    try:
+                        _latest = json.loads(
+                            _routes[0].read_text(encoding="utf-8"))
+                    except Exception:
+                        _latest = {}
+                return self._json({
+                    "ok": True, "profile": _prof,
+                    "recommended": _dyn_rec(_prof),
+                    "permission": _perm,
+                    "circuit": _dyn_circuit(_root).get("backends") or {},
+                    "backend_stats": {k: v for k, v in _rows.items()
+                                      if str(k).startswith("backend|")},
+                    "latest_route": {
+                        "trace_id": _latest.get("trace_id"),
+                        "selected": _latest.get("selected"),
+                        "candidates": [c.get("kind") for c in
+                                       (_latest.get("candidates") or [])],
+                        "unavailable": _latest.get("unavailable") or [],
+                    },
+                })
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/super_agent/profiles":
             try:
                 from agent_console import load_config as _agent_load_config
