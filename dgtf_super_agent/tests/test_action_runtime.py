@@ -168,6 +168,29 @@ class TestMoreRuntime(unittest.TestCase):
         self.assertTrue(out["actions"][0].get("confirm"))
         self.assertEqual(out["actions"][0].get("risk"), "critical")
 
+    def test_approval_gate(self):
+        from types import SimpleNamespace
+        import json as _json
+        class LLM:
+            def chat(self, messages, **kw):
+                return SimpleNamespace(content="", tool_calls=[
+                    SimpleNamespace(function=SimpleNamespace(
+                        name="app_operation",
+                        arguments=_json.dumps({
+                            "operation": "app_restart",
+                            "args": {"confirm": "RESTART"}})))])
+        with tempfile.TemporaryDirectory() as td:
+            rt = ActionRuntime(td, llm=LLM())
+            out = rt.run("重启应用", mode="llm")
+            tid = out["trace_id"]
+            bad = rt.approve(tid, 0, "u", "viewer", True)
+            good = rt.approve(tid, 0, "owner", "owner", True, "ok")
+            t = rt.get_trace(tid)
+        self.assertFalse(bad.get("ok"))
+        self.assertTrue(good.get("ok"))
+        self.assertTrue(t.get("approvals"))
+        self.assertTrue(t["actions"][0].get("approved"))
+
 
 if __name__ == "__main__":
     unittest.main()

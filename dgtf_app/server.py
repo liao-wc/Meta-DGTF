@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.26"
+APP_VERSION = "2.15.27"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -23643,6 +23643,22 @@ class Handler(BaseHTTPRequestHandler):
                     input_text=str(_e.get("stdin") or ""),
                     allow_risk=bool(_e.get("allow_risk")))
                 return self._json(_out, 200 if _out.get("ok") else 400)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if p == "/api/sa/action/approve":
+            try:
+                _ap = self._read_json() or {}
+                from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                    ActionRuntime as _ART_ap)
+                _res = _ART_ap(Path(__file__).resolve().parent.parent).approve(
+                    str(_ap.get("trace_id") or ""),
+                    int(_ap.get("index") or 0),
+                    str(_ap.get("approver") or ""),
+                    str(_ap.get("role") or ""),
+                    bool(_ap.get("approved", True)),
+                    str(_ap.get("reason") or ""))
+                return self._json(_res,
+                                  200 if _res.get("ok") else 400)
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/sa/action/ack":

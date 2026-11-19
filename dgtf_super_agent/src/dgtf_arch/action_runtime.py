@@ -311,6 +311,42 @@ class ActionRuntime:
         _atomic_write(p, trace)
         return trace
 
+    def approve(self, trace_id: str, index: int, approver: str,
+                role: str, approved: bool, reason: str = "") -> dict:
+        """高风险动作审批：角色/审批人/原因写入 trace。"""
+        role = str(role or "").lower()
+        if role not in ("owner", "operator"):
+            return {"ok": False, "error": "role_not_allowed", "role": role}
+        approver = str(approver or "").strip()
+        if not approver:
+            return {"ok": False, "error": "approver_required"}
+        p = self.root / TRACE_DIR / (str(trace_id or "") + ".json")
+        try:
+            trace = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            return {"ok": False, "error": "trace_not_found"}
+        actions = list(trace.get("actions") or [])
+        try:
+            a = actions[int(index)]
+        except (IndexError, TypeError, ValueError):
+            return {"ok": False, "error": "action_not_found"}
+        if not (a.get("confirm") or a.get("risk") in ("critical", "high")):
+            return {"ok": False, "error": "not_high_risk"}
+        rows = list(trace.get("approvals") or [])
+        rows.append({"index": int(index), "approver": approver,
+                     "role": role, "approved": bool(approved),
+                     "reason": str(reason or "")[:500], "ts": time.time()})
+        trace["approvals"] = rows
+        a["approved"] = bool(approved)
+        actions[int(index)] = a
+        trace["actions"] = actions
+        _atomic_write(p, trace)
+        try:
+            self.stats.record("approval", role, bool(approved), 0.0)
+        except Exception:
+            pass
+        return {"ok": True, "trace": trace}
+
     def _save_trace(self, trace: dict) -> None:
         _atomic_write(self.root / TRACE_DIR / (str(trace.get("trace_id")) + ".json"),
                       trace)

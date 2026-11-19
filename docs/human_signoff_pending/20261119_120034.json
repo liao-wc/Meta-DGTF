@@ -456,25 +456,25 @@
       "status": "fail",
       "self_eval": {
         "label": "unsolved",
-        "reason": "答案未获取任何实时数据，守护、待办与错误三项检查均未完成，仅建议重新执行，未解决自检请求。",
+        "reason": "答案未获取任何实时数据，守护进程状态、待办队列、最近错误三项检查均未完成，仅建议重试，未解决自检请求。",
         "explicit": true
       },
-      "reason": "规则验证 fail，原因是 evidence_n=0 且无证据；AI 双评均为 unsolved，但其中 qwen 的结果来自 fallback，因此双评独立性不足；外部基准 not_matched；三项结果一致指向未解决，所以整体判定为 fail。",
+      "reason": "三项验证结论一致：规则验证 fail（evidence_n=0）、AI 双评均为 unsolved、外部基准 not_matched 且与运维自检题面不适配，答案未提供任何可核验的运行时结论。",
       "authority": "dsh_agent_guardian",
       "runner": "app-dsh-headless",
-      "agent_session_id": "session-681f53eb-ee51-4c65-9e92-91b805dbf99d",
-      "completed_at": "2026-11-19T13:38:39"
+      "agent_session_id": "session-b09a8150-31b5-4a1d-a4c8-56f1c2623732",
+      "completed_at": "2026-11-19T13:56:21"
     },
     "external_validation_completed": true,
-    "completed_at": "2026-11-19T13:38:39"
+    "completed_at": "2026-11-19T13:56:21"
   },
   "artifact_trace": {
     "schema": "dgtf.artifact_trace.v1",
     "run_id": "20261119_120034",
-    "md": "20261119_133813_SuperAgent启动自检检查.md",
+    "md": "20261119_135552_SuperAgent启动自检检查.md",
     "md_sha256": "ada83aee77f172098fcd7355d73bcb99a7469f2ca4e6c7dbd1a26825bf8764a0",
-    "packed": "20261119_133813_SuperAgent启动自检检查.packed.json",
-    "packed_sha256": "134d14b3e136a398a3440e125db2b264016c53034a3f983c76416a976bb8eae3",
+    "packed": "20261119_135552_SuperAgent启动自检检查.packed.json",
+    "packed_sha256": "d55ea2273f7465183902c1eaa83d1b757619ab45e47e2e721828a4c4f6621d33",
     "git_sha": "70b4c17f",
     "engine_version": "V2.4.1"
   },
@@ -516,17 +516,17 @@
         "status": "fail",
         "self_eval": {
           "label": "unsolved",
-          "reason": "答案未获取任何实时数据，守护、待办与错误三项检查均未完成，仅建议重新执行，未解决自检请求。",
+          "reason": "答案未获取任何实时数据，守护进程状态、待办队列、最近错误三项检查均未完成，仅建议重试，未解决自检请求。",
           "explicit": true
         },
-        "reason": "规则验证 fail，原因是 evidence_n=0 且无证据；AI 双评均为 unsolved，但其中 qwen 的结果来自 fallback，因此双评独立性不足；外部基准 not_matched；三项结果一致指向未解决，所以整体判定为 fail。",
+        "reason": "三项验证结论一致：规则验证 fail（evidence_n=0）、AI 双评均为 unsolved、外部基准 not_matched 且与运维自检题面不适配，答案未提供任何可核验的运行时结论。",
         "authority": "dsh_agent_guardian",
         "runner": "app-dsh-headless",
-        "agent_session_id": "session-681f53eb-ee51-4c65-9e92-91b805dbf99d",
-        "completed_at": "2026-11-19T13:38:39"
+        "agent_session_id": "session-b09a8150-31b5-4a1d-a4c8-56f1c2623732",
+        "completed_at": "2026-11-19T13:56:21"
       },
       "external_validation_completed": true,
-      "completed_at": "2026-11-19T13:38:39"
+      "completed_at": "2026-11-19T13:56:21"
     },
     "ai": {
       "status": "fail",

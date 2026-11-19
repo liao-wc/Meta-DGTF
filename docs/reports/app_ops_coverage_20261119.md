@@ -84,3 +84,20 @@ operations       20
 ops_schema       20/20
 UI all views     15/15
 ```
+## 第三轮（App 2.15.27）
+- 受控操作 20 → 29：新增读数/日志/指标/后端/技能/调度/投递渠道/队列/DSH状态。
+- 高风险审批从 window.confirm 升级为独立弹层：
+  - 审批人、角色（owner/operator）、原因
+  - 批准执行 / 拒绝
+  - trace.approvals + ack approved
+  - 非 owner/operator 拒绝
+- 结构化结果面板：App 操作结果显示 JSON，不再只写状态条。
+- 审批 UI E2E：modal 显示 → 填写 → 批准 → 关闭 → trace.approvals 写入。
+
+最新覆盖：
+```text
+views          15/15
+operations     29
+ops_schema     29/29
+UI all views   15/15
+```

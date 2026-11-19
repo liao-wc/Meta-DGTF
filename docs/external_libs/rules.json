@@ -3,6 +3,31 @@
   "results": [
     {
       "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261119_120034",
+      "run_id": "20261119_120034",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案未获取任何实时数据，未完成守护、待办与错误检查，仅建议重新执行，未解决自检请求。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案未获取任何实时数据，未完成守护、待办与错误检查，仅建议重新执行，未解决自检请求。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-19T13:56:21"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
       "case_id": "20261119_130438",
       "run_id": "20261119_130438",
       "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
@@ -25,31 +50,6 @@
       },
       "human_required": true,
       "ingested_at": "2026-11-19T13:43:09"
-    },
-    {
-      "schema": "dgtf.external_lib.rules.v1",
-      "case_id": "20261119_120034",
-      "run_id": "20261119_120034",
-      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
-      "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
-      "mode": "current",
-      "status": "fail",
-      "authority": "ai_dual_review",
-      "deterministic_status": "fail",
-      "ai": {
-        "dsh": {
-          "label": "unsolved",
-          "reason": "答案未获取任何实时数据，未完成守护、待办与错误检查，仅建议重新执行，未解决自检请求。"
-        },
-        "qwen": {
-          "label": "unsolved",
-          "reason": "答案未获取任何实时数据，未完成守护、待办与错误检查，仅建议重新执行，未解决自检请求。",
-          "fallback": "dsh-deepseek",
-          "fallback_reason": "review_failed"
-        }
-      },
-      "human_required": true,
-      "ingested_at": "2026-11-19T13:38:39"
     },
     {
       "schema": "dgtf.external_lib.rules.v1",
@@ -3554,5 +3554,5 @@
     "n": 151,
     "source": "rules at generation"
   },
-  "updated_at": "2026-11-19T13:43:09"
+  "updated_at": "2026-11-19T13:56:21"
 }

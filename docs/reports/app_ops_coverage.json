@@ -192,6 +192,13 @@
    "path": "/api/app/version"
   },
   {
+   "id": "backends_read",
+   "title": "后端列表",
+   "method": "GET",
+   "risk": "low",
+   "path": "/api/agent/backends"
+  },
+  {
    "id": "backup_create",
    "title": "创建备份",
    "method": "POST",
@@ -241,11 +248,46 @@
    "path": ""
   },
   {
+   "id": "dsh_status_read",
+   "title": "DSH 状态",
+   "method": "GET",
+   "risk": "low",
+   "path": "/api/dsh/current/status"
+  },
+  {
    "id": "feedback_submit",
    "title": "提交 SA 反馈",
    "method": "POST",
    "risk": "low",
    "path": "/api/sa/feedback"
+  },
+  {
+   "id": "logs_tail",
+   "title": "运行日志",
+   "method": "GET",
+   "risk": "low",
+   "path": "/api/logs"
+  },
+  {
+   "id": "metrics_read",
+   "title": "运行指标",
+   "method": "GET",
+   "risk": "low",
+   "path": "/api/metrics"
+  },
+  {
+   "id": "outbox_channels",
+   "title": "投递渠道",
+   "method": "GET",
+   "risk": "low",
+   "path": "/api/super_agent/outbox/channels"
+  },
+  {
+   "id": "queue_read",
+   "title": "任务队列",
+   "method": "GET",
+   "risk": "low",
+   "path": "/api/agent/queue"
   },
   {
    "id": "read_dashboard",
@@ -283,6 +325,13 @@
    "path": "/api/agent/status"
   },
   {
+   "id": "readout_latest",
+   "title": "最新读数",
+   "method": "GET",
+   "risk": "low",
+   "path": "/api/readout/latest"
+  },
+  {
    "id": "refresh_all",
    "title": "刷新 App 全部数据",
    "method": "INTERNAL",
@@ -297,6 +346,13 @@
    "path": "/api/sa/cache"
   },
   {
+   "id": "schedules_read",
+   "title": "调度列表",
+   "method": "GET",
+   "risk": "low",
+   "path": "/api/agent/schedules"
+  },
+  {
    "id": "signoff_pending",
    "title": "待签署列表",
    "method": "GET",
@@ -309,6 +365,13 @@
    "method": "POST",
    "risk": "critical",
    "path": "/api/signoff/sign"
+  },
+  {
+   "id": "skills_read",
+   "title": "技能列表",
+   "method": "GET",
+   "risk": "low",
+   "path": "/api/agent/skills"
   }
  ],
  "runtime_views": [
@@ -402,6 +465,10 @@
    "schema_ok": true
   },
   {
+   "op": "backends_read",
+   "schema_ok": true
+  },
+  {
    "op": "backup_create",
    "schema_ok": true
   },
@@ -430,7 +497,27 @@
    "schema_ok": true
   },
   {
+   "op": "dsh_status_read",
+   "schema_ok": true
+  },
+  {
    "op": "feedback_submit",
+   "schema_ok": true
+  },
+  {
+   "op": "logs_tail",
+   "schema_ok": true
+  },
+  {
+   "op": "metrics_read",
+   "schema_ok": true
+  },
+  {
+   "op": "outbox_channels",
+   "schema_ok": true
+  },
+  {
+   "op": "queue_read",
    "schema_ok": true
   },
   {
@@ -454,11 +541,19 @@
    "schema_ok": true
   },
   {
+   "op": "readout_latest",
+   "schema_ok": true
+  },
+  {
    "op": "refresh_all",
    "schema_ok": true
   },
   {
    "op": "sa_cache",
+   "schema_ok": true
+  },
+  {
+   "op": "schedules_read",
    "schema_ok": true
   },
   {
@@ -468,14 +563,18 @@
   {
    "op": "signoff_sign",
    "schema_ok": true
+  },
+  {
+   "op": "skills_read",
+   "schema_ok": true
   }
  ],
  "counts": {
   "sheet_pages": 15,
   "views": 15,
   "runtime_views_ok": 15,
-  "ops_schema_ok": 20,
-  "operations": 20,
+  "ops_schema_ok": 29,
+  "operations": 29,
   "coverage": 1.0
  },
  "missing_sheet_pages": [],
@@ -529,6 +628,7 @@
         "app_restart",
         "app_update_check",
         "app_version",
+        "backends_read",
         "backup_create",
         "backup_list",
         "backup_restore",
@@ -536,16 +636,24 @@
         "cache_clear",
         "cache_stats",
         "close_sheet",
+        "dsh_status_read",
         "feedback_submit",
+        "logs_tail",
+        "metrics_read",
+        "outbox_channels",
+        "queue_read",
         "read_dashboard",
         "read_health",
         "read_outputs",
         "read_sessions",
         "read_status",
+        "readout_latest",
         "refresh_all",
         "sa_cache",
+        "schedules_read",
         "signoff_pending",
-        "signoff_sign"
+        "signoff_sign",
+        "skills_read"
        ]
       },
       "args": {

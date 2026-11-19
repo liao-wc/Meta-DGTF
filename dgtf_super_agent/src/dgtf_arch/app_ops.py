@@ -52,6 +52,15 @@ OPS: dict[str, dict] = {
     "cache_clear": {"title": "清空 LLM 缓存", "aliases": ["清空缓存", "清理缓存"], "method": "POST", "path": "/api/llm/cache_clear", "risk": "medium"},
     "signoff_pending": {"title": "待签署列表", "aliases": ["待签署", "签署列表"], "method": "GET", "path": "/api/signoff/pending", "risk": "low"},
     "app_version": {"title": "App 版本", "aliases": ["版本号", "App版本"], "method": "GET", "path": "/api/app/version", "risk": "low"},
+    "readout_latest": {"title": "最新读数", "aliases": ["读数", "最新读数"], "method": "GET", "path": "/api/readout/latest", "risk": "low"},
+    "logs_tail": {"title": "运行日志", "aliases": ["日志", "运行日志"], "method": "GET", "path": "/api/logs", "risk": "low"},
+    "metrics_read": {"title": "运行指标", "aliases": ["指标", "metrics"], "method": "GET", "path": "/api/metrics", "risk": "low"},
+    "backends_read": {"title": "后端列表", "aliases": ["后端列表", "backends"], "method": "GET", "path": "/api/agent/backends", "risk": "low"},
+    "skills_read": {"title": "技能列表", "aliases": ["技能列表", "skills"], "method": "GET", "path": "/api/agent/skills", "risk": "low"},
+    "schedules_read": {"title": "调度列表", "aliases": ["调度列表", "定时任务"], "method": "GET", "path": "/api/agent/schedules", "risk": "low"},
+    "outbox_channels": {"title": "投递渠道", "aliases": ["投递渠道", "outbox渠道"], "method": "GET", "path": "/api/super_agent/outbox/channels", "risk": "low"},
+    "queue_read": {"title": "任务队列", "aliases": ["任务队列", "队列"], "method": "GET", "path": "/api/agent/queue", "risk": "low"},
+    "dsh_status_read": {"title": "DSH 状态", "aliases": ["DSH状态", "dsh状态"], "method": "GET", "path": "/api/dsh/current/status", "risk": "low"},
     "sa_cache": {"title": "SA 缓存状态", "aliases": ["SA缓存", "缓存状态"], "method": "GET", "path": "/api/sa/cache", "risk": "low"},
 }
 
@@ -67,6 +76,9 @@ READ_PREFIXES = (
     "/api/super_agent/outbox", "/api/super_agent/sources",
     "/api/super_agent/tickets", "/api/super_agent/sessions",
     "/api/readout/latest", "/api/logs", "/api/metrics",
+    "/api/agent/backends", "/api/agent/skills", "/api/agent/schedules",
+    "/api/agent/queue", "/api/super_agent/outbox/channels",
+    "/api/dsh/current/status",
 )
 
 

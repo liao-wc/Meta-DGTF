@@ -17852,16 +17852,9 @@ function _saControlExecuteAction(run) {
     } else if (a.name === "app_operation") {
       const _op = String(a.operation || "");
       const _args = a.args || {};
-      if (a.confirm) {
-        const _okc = window.confirm("高风险 App 操作：" + String(a.label || _op)
-          + "。确认执行？");
-        if (!_okc) {
-          const _st0 = document.getElementById("sa-unified-status");
-          if (_st0) _st0.textContent = "已取消高风险操作：" + _op;
-          _saControlAck(run.trace_id || "", run.index || 0, false, false);
-          return;
-        }
-        _saControlAck(run.trace_id || "", run.index || 0, true, true);
+      if (a.confirm && !run.skipConfirm) {
+        _saRequestApproval(run, run.index || 0, a);
+        return;
       }
       if (_op === "refresh_all") {
         const _rb = document.getElementById("agent-refresh");
@@ -17874,8 +17867,8 @@ function _saControlExecuteAction(run) {
         }
         api(String(a.path), _opt).then(function (r) {
           const st = document.getElementById("sa-unified-status");
-          if (st) st.textContent = "App 操作完成：" + _op
-            + " · " + JSON.stringify(r || {}).slice(0, 300);
+          if (st) st.textContent = "App 操作完成：" + _op;
+          _saShowOpResult(_op, r);
         }).catch(function (e) {
           const st = document.getElementById("sa-unified-status");
           if (st) st.textContent = "App 操作失败：" + _op + " · " + String(e).slice(0, 200);
@@ -17911,6 +17904,86 @@ function _saControlAck(traceId, index, ok, approved) {
       timeout_ms: 8000
     }).catch(function () {});
   } catch (_) {}
+}
+function _saShowOpResult(title, data) {
+  const box = document.getElementById("sa-op-result");
+  const t = document.getElementById("sa-op-result-title");
+  const b = document.getElementById("sa-op-result-body");
+  if (!box || !b) return;
+  if (t) t.textContent = "App 操作结果 · " + String(title || "");
+  try { b.textContent = JSON.stringify(data || {}, null, 2).slice(0, 12000); }
+  catch (_) { b.textContent = String(data || "").slice(0, 4000); }
+  box.style.display = "block";
+}
+window._saPendingApproval = null;
+function _saRequestApproval(run, index, action) {
+  window._saPendingApproval = {run: run || {}, index: Number(index || 0),
+                               action: action || {}};
+  const box = document.getElementById("sa-approval");
+  const det = document.getElementById("sa-approval-action");
+  const msg = document.getElementById("sa-approval-msg");
+  if (msg) msg.textContent = "";
+  if (det) det.textContent = JSON.stringify(action || {}, null, 2).slice(0, 3000);
+  if (box) box.style.display = "flex";
+}
+function _saHideApproval() {
+  const box = document.getElementById("sa-approval");
+  if (box) box.style.display = "none";
+}
+function _saApprovalDecision(approved) {
+  const p = window._saPendingApproval;
+  if (!p) return;
+  const msg = document.getElementById("sa-approval-msg");
+  const approver = String((document.getElementById("sa-approval-approver") || {}).value || "").trim();
+  const role = String((document.getElementById("sa-approval-role") || {}).value || "").trim();
+  const reason = String((document.getElementById("sa-approval-reason") || {}).value || "").trim();
+  if (approved && !approver) { if (msg) msg.textContent = "请填写审批人"; return; }
+  if (msg) msg.textContent = "提交中…";
+  api("/api/sa/action/approve", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({trace_id: String((p.run && p.run.trace_id) || ""),
+                          index: p.index, approver: approver, role: role,
+                          approved: !!approved, reason: reason}),
+    timeout_ms: 15000
+  }).then(function (r) {
+    if (!r || !r.ok) {
+      if (msg) msg.textContent = "审批失败：" + String((r && r.error) || "unknown");
+      return;
+    }
+    _saHideApproval();
+    window._saPendingApproval = null;
+    const st = document.getElementById("sa-unified-status");
+    if (approved) {
+      if (st) st.textContent = "高风险操作已批准：" + String((p.action || {}).label || "");
+      _saControlExecuteAction({kind: "app_action", action: p.action,
+                               trace_id: (p.run || {}).trace_id || "",
+                               index: p.index, skipConfirm: true});
+      _saControlAck((p.run || {}).trace_id || "", p.index, true, true);
+    } else {
+      if (st) st.textContent = "高风险操作已拒绝：" + String((p.action || {}).label || "");
+      _saControlAck((p.run || {}).trace_id || "", p.index, false, false);
+    }
+  }).catch(function (e) {
+    if (msg) msg.textContent = "审批请求失败：" + String(e).slice(0, 180);
+  });
+}
+function _saInitApproval() {
+  const ok = document.getElementById("sa-approval-ok");
+  const no = document.getElementById("sa-approval-reject");
+  if (ok) ok.addEventListener("click", function () { _saApprovalDecision(true); });
+  if (no) no.addEventListener("click", function () { _saApprovalDecision(false); });
+  const close = document.getElementById("sa-op-result-close");
+  if (close) close.addEventListener("click", function () {
+    const b = document.getElementById("sa-op-result");
+    if (b) b.style.display = "none";
+  });
+}
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", function () {
+    try { _saInitApproval(); } catch (_) {}
+  });
+} else {
+  try { _saInitApproval(); } catch (_) {}
 }
 async function pollSuperAgentControl() {
   try {
