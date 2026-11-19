@@ -1,0 +1,125 @@
+{
+ "schema": "dgtf.real_capability_live.v1",
+ "ts": 1795096371.9452991,
+ "steps": [
+  {
+   "name": "live_chat",
+   "ok": true,
+   "sec": 14.19,
+   "backend": "sa_core",
+   "task_class": "chat",
+   "route_trace_id": "route-a1387a9e4764",
+   "planned_backend": "dsh",
+   "effective_backend": "sa_core",
+   "fast_path": true,
+   "selection_mismatch": true,
+   "final": "我能直接回答你的问题、帮你查信息、写和改文字、算数理逻辑，并给出可执行的具体建议。",
+   "error": null
+  },
+  {
+   "name": "live_file_read",
+   "ok": true,
+   "sec": 9.26,
+   "backend": "sa_core",
+   "task_class": "tool",
+   "route_trace_id": "route-922d09f9dab6",
+   "planned_backend": "dsh",
+   "effective_backend": "sa_core",
+   "fast_path": false,
+   "final": "passed 40，skipped 9，failed 0\n\n## 补充证据\n\n- tool://read_file",
+   "error": null
+  },
+  {
+   "name": "dgtf_backup_20261119_215317.dgtfbak",
+   "ok": true,
+   "sec": 2.97,
+   "bytes": 1346979,
+   "sha256": null,
+   "error": null,
+   "sha256_computed": "11023c61483ce62dbf24d4469268a4b127673fc44d5eb828c2c3689199856119"
+  },
+  {
+   "name": "backup_verify",
+   "ok": true,
+   "sec": 0.67,
+   "files": 150,
+   "bad": [],
+   "error": null
+  },
+  {
+   "name": "route_trace",
+   "ok": true,
+   "sec": 0.05,
+   "selected": "dsh",
+   "mode_selected": "backend_route",
+   "candidates": [
+    "dsh",
+    "workbuddy_chat",
+    "workbuddy_tools",
+    "deepseek_web",
+    "workbuddy_web",
+    "engine",
+    "mission"
+   ],
+   "planned_backend": "dsh",
+   "effective_backend": "sa_core",
+   "fast_path": true,
+   "selection_note": "fast_answer"
+  },
+  {
+   "name": "diagnostics",
+   "ok": true,
+   "sec": 0.08,
+   "profile": "standard",
+   "permission": "danger-full-access",
+   "circuit": {
+    "tool|remote": {
+     "state": "open",
+     "opened_at": 1795096387.1122503,
+     "next_probe_at": 1795096987.1122503,
+     "cooldown_s": 600.0,
+     "n": 74,
+     "success": 0.0541,
+     "class": "tool",
+     "strikes": 1
+    }
+   },
+   "latest_route": {
+    "trace_id": "route-922d09f9dab6",
+    "selected": "dsh",
+    "candidates": [
+     "dsh",
+     "workbuddy_tools",
+     "engine",
+     "workbuddy_chat",
+     "deepseek_web",
+     "workbuddy_web",
+     "mission"
+    ],
+    "unavailable": [
+     {
+      "name": "actions",
+      "why": "没有动作清单"
+     },
+     {
+      "name": "dry",
+      "why": "演练后端仅在 dry_run=true 时启用"
+     },
+     {
+      "name": "local",
+      "why": "本地 8773 不是通用模型（实测只回 QA 校验 JSON），默认关闭"
+     },
+     {
+      "name": "planned_actions",
+      "why": "任务规划默认关闭：网页版在长会话下 DOM 快照会截断回复，实测 40s 必败；需要新会话时传 allow_planning=true"
+     },
+     {
+      "name": "remote",
+      "why": "excluded_by_ctx"
+     }
+    ]
+   }
+  }
+ ],
+ "ok": true
+}

@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1795093494.0361826,
+ "ts": 1795097260.3842406,
  "reviewed": 4,
  "updated": 4,
  "closed": 0,
@@ -10,28 +10,28 @@
   {
    "id": "prop-audit-026c5489a4",
    "category": "duplicate",
-   "previous": 14,
+   "previous": 16,
    "current": 16,
    "verdict": "unchanged"
   },
   {
    "id": "prop-audit-08bec79a8c",
    "category": "quality",
-   "previous": 161,
+   "previous": 167,
    "current": 167,
    "verdict": "unchanged"
   },
   {
    "id": "prop-audit-b76c48149b",
    "category": "run",
-   "previous": 40,
+   "previous": 49,
    "current": 49,
    "verdict": "unchanged"
   },
   {
    "id": "prop-audit-ecf787090a",
    "category": "pairing",
-   "previous": 1253,
+   "previous": 1261,
    "current": 1261,
    "verdict": "unchanged"
   }

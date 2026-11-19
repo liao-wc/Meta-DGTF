@@ -2675,6 +2675,18 @@ def main() -> int:
           'id="cmd-palette"' in html and 'id="cmd-input"' in html
           and "Ctrl+K" in html and "cmd-item" in js,
           "")
+    check("对话快捷命令",
+          'id="slash-hints"' in html and "initSlashCommands" in js
+          and "'/sa'" in js and "slash-item" in js,
+          "")
+    check("对话消息级交互",
+          'id="rl-copy-all"' in html and "sa-edit-question" in js
+          and "sa-regenerate" in js and "dgtf_last_question" in js,
+          "")
+    check("对话内查找 Ctrl+F",
+          'id="rl-find"' in html and 'id="rl-find-q"' in html
+          and "initConversationFind" in js and "rl-find-hit" in js,
+          "")
     check("SA 可视化主入口可见",
           'id="sa-viz-toggle"' in html and "toggleSaViz" in js
           and "SA可视化" in html,
