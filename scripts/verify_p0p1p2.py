@@ -28,6 +28,11 @@ def main() -> int:
     from dgtf_super_agent.src.dgtf_arch.app_control import control as app_control
     from dgtf_super_agent.src.dgtf_arch.embedding import stats as _emb_stats
     from dgtf_super_agent.src.dgtf_arch.dsec_sandbox import run as _sandbox_run
+    from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+        ActionRuntime as _ART, trace_arch as _trace_arch,
+        preferred_backend as _pref_be)
+    from dgtf_super_agent.src.dgtf_arch.command_policy import (
+        execute as _cmd_exec)
     from dgtf_super_agent.src.dgtf_arch.eml_maintenance import gc_memory
     from dgtf_super_agent.src.integrations.external_channels import notify
     from scripts.complex_live import TASKS
@@ -78,6 +83,21 @@ def main() -> int:
     cases.append(check("eml_hot_compacted",
                        (not _hot.is_file()) or _hot.stat().st_size < 6 * 1024 * 1024,
                        _hot.stat().st_size if _hot.is_file() else 0))
+    with tempfile.TemporaryDirectory() as td:
+        _rt = _ART(td)
+        _run = _rt.run("打开SA面板", mode="auto")
+        _rt.ack(str(_run.get("trace_id") or ""), 0, True)
+        _tr = _rt.get_trace(str(_run.get("trace_id") or ""))
+    cases.append(check("action_runtime_trace_ack",
+                       bool(_run.get("ok")) and bool(_tr.get("acks"))))
+    with tempfile.TemporaryDirectory() as td:
+        _cp = _cmd_exec("python --version", root=td)
+    cases.append(check("command_policy", bool(_cp.get("ok"))))
+    with tempfile.TemporaryDirectory() as td:
+        _tid = _trace_arch(td, {"run_id": "x", "status": "pass", "ms": 10,
+                                "engine": {"backend": "remote"},
+                                "task": "x"})
+    cases.append(check("arch_trace", bool(_tid.startswith("arch-"))))
     out = {"schema": "meta_dgtf.sa.p0p1p2_verification.v1",
            "pass": sum(1 for c in cases if c["ok"]),
            "fail": len(FAILS), "failed": FAILS, "cases": cases}

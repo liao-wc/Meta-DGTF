@@ -1607,6 +1607,9 @@ function fillDgtfAgentConfig() {
   const _al = $('#dgtf-agent-answer-llm'); if (_al) _al.checked = dgtfAgentCfg.answer_llm !== false;
   const _sf = $('#dgtf-agent-self-feedback'); if (_sf) _sf.checked = dgtfAgentCfg.self_feedback !== false;
   const _rlx = $('#dgtf-agent-feedback-rl-explore'); if (_rlx) _rlx.checked = dgtfAgentCfg.feedback_rl_explore === true;
+  const _saex = $('#dgtf-agent-sa-execute-commands'); if (_saex) _saex.checked = dgtfAgentCfg.sa_execute_commands === true;
+  set('#dgtf-agent-sa-command-mode', dgtfAgentCfg.sa_command_mode || 'auto');
+  set('#dgtf-agent-sa-max-tool-rounds', dgtfAgentCfg.sa_max_tool_rounds || 2);
   const _pe = $('#dgtf-agent-production-engine'); if (_pe) _pe.checked = dgtfAgentCfg.production_engine_enabled !== false;
   const _ao = $('#dgtf-agent-all-on'); if (_ao) _ao.checked = dgtfAgentCfg.all_on_profile !== false;
   const _de = $('#dgtf-agent-dgtf-engine'); if (_de) _de.checked = dgtfAgentCfg.dgtf_engine_bridge !== false;
@@ -1665,6 +1668,9 @@ async function saveDgtfAgentConfig() {
         long_term_memory: !!(($('#dgtf-agent-long-term-memory') || {}).checked),
         self_feedback: !!(($('#dgtf-agent-self-feedback') || {}).checked),
         feedback_rl_explore: !!(($('#dgtf-agent-feedback-rl-explore') || {}).checked),
+        sa_execute_commands: !!(($('#dgtf-agent-sa-execute-commands') || {}).checked),
+        sa_command_mode: val('#dgtf-agent-sa-command-mode') || 'auto',
+        sa_max_tool_rounds: Number(val('#dgtf-agent-sa-max-tool-rounds') || 2),
         answer_llm: !!(($('#dgtf-agent-answer-llm') || {}).checked),
         autonomy_enabled: !!(($('#dgtf-agent-autonomy') || {}).checked),
         llm_base_url: val('#dgtf-agent-llm-base') || 'http://127.0.0.1:8773/v1',
@@ -6386,24 +6392,8 @@ async function startUnifiedSaHome(question) {
     }
     el.textContent = t;
   });
-  const _homeEarlier = document.getElementById("rl-earlier");
   if (_homeQ) _homeQ.textContent = _saViewTitle(null);
-  /* ★ 2026-11-17：「载入更早」改由 Super Agent 模式使用（用户明确要求）。
-     ⚠ 能力边界：SA 的 `/api/super_agent/unified/timeline` **没有分页参数**
-     （只有 refresh/hard/live），每次返回全量 —— 所以这个按钮在 SA 下的语义
-     不是"向前翻页"，而是"把本会话事件重新拉一遍"。文案据此调整，避免误导。 */
-  if (_homeEarlier) {
-    _homeEarlier.classList.remove("hidden");
-    _homeEarlier.classList.add("history-badge");   /* 与「载入历史会话」同一套小勋章 */
-    _homeEarlier.textContent = "加载历史消息";
-    _homeEarlier.title = "重新拉取本会话的全部事件（Super Agent 视图不分页）";
-    _homeEarlier.onclick = function (e) {
-      e.preventDefault();
-      try {
-        if (typeof saRenderHome === "function") saRenderHome();
-      } catch (_) {}
-    };
-  }
+  /* 历史消息按钮已移除：改为滚动到顶部时自动加载，见 #runlog-body 的 scroll 监听。 */
   if (badge) { badge.className = "badge"; badge.textContent = "运行中"; }
   const _homeStartTs = Date.now() / 1000;
   const _pollHomeEvents = async function () {
@@ -14734,11 +14724,24 @@ initDgtfAgentConfig();
   const _logBody = document.querySelector('#runlog-body');
   if (_logBody) {
     let _logScrollTimer = null;
+    let _earlierTopLoaded = false;
     _logBody.addEventListener('scroll', function () {
       _lastUserScrollAt = Date.now();
       const near = _logBody.scrollTop + _logBody.clientHeight >= _logBody.scrollHeight - 24;
       logFollow = near;
       updateDshFollowBtn();
+      /* 滚到顶 = 加载更早的历史消息（仅当 DSH 本会话还有更早事件）。
+         一次到顶只拉一页；离开顶部后再回来才会继续拉。 */
+      if (_logBody.scrollTop > 80) _earlierTopLoaded = false;
+      try {
+        if (_logBody.scrollTop <= 32 && !_earlierTopLoaded
+            && typeof dshLiveHasMore !== 'undefined' && dshLiveHasMore
+            && !dshLiveLoadingEarlier
+            && typeof dshCurrent !== 'undefined' && dshCurrent && dshCurrent.live) {
+          _earlierTopLoaded = true;
+          loadEarlierDshEvents().catch(function () {});
+        }
+      } catch (_) {}
       if (_logScrollTimer) clearTimeout(_logScrollTimer);
       _logScrollTimer = setTimeout(function () { if (near) logFollow = true; }, 500);
     }, { passive: true });
@@ -19045,7 +19048,7 @@ function _saHistOpen(open) {
     }
     _saHistRenderList();
     const qEl = document.getElementById("sa-hist-q");
-    if (qEl) { qEl.value = ""; setTimeout(function () { qEl.focus(); }, 30); }
+    if (qEl) { qEl.value = ""; }
     if (btn) btn.classList.add("on");
   } else {
     pop.classList.add("hidden");

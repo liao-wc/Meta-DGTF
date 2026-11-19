@@ -128,3 +128,14 @@ LLM：
 - 实测：
   - app_actions → ack → trace.acks
   - command whitelist dry-run：command|whitelist n=2 ok=2
+## 最终补充（2.15.24）
+- 工具轮数 1-4 可配置（配置项 sa_max_tool_rounds）。
+- Super Agent 配置新增：
+  - sa_execute_commands
+  - sa_command_mode
+  - sa_max_tool_rounds
+- 前端执行动作后 POST /api/sa/action/ack；trace.acks 持久化。
+- command_policy 写入 command|whitelist / command|sandbox 统计。
+- trace_arch 写 backend|name；preferred_backend 动态选择。
+- /api/sa/action/run 支持 command_mode / max_tool_rounds / execute_commands。
+- 验证：SA 411/411、App 自测 516/0、acceptance 40/9/0、UI 控制 PASS。

@@ -6,11 +6,11 @@
     "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
     "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
     "status": "fail",
-    "reason": "App DSH headless 不可用/未返回有效 JSON；规则验证失败、AI双评均判unsolved、外部基准未匹配，三项一致指向未解决，无冲突。",
+    "reason": "规则验证为 fail、AI 双评均为 unsolved、外部基准未匹配，三项一致指向未解决，故整体判 fail。",
     "authority": "dsh_agent_guardian",
-    "runner": "model-fallback",
-    "agent_session_id": "",
-    "completed_at": "2026-11-19T12:09:20",
+    "runner": "app-dsh-headless",
+    "agent_session_id": "session-32b4f5f4-b749-45d4-82f3-ec38ab43a883",
+    "completed_at": "2026-11-19T12:37:22",
     "validation_status": "fail",
     "validation_authority": "ai_dual_review",
     "rules": "fail",
@@ -18,12 +18,58 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "unsolved",
-      "reason": "答案未获取任何实时数据，未完成守护、待办与错误检查，仅建议重新执行，未解决自检请求。",
+      "reason": "答案自认未获取守护状态、待办队列与错误日志，自检未完成，未达成请求目标。",
       "explicit": true
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261119_120034",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
+      "status": "fail",
+      "reason": "规则验证为 fail、AI 双评均为 unsolved、外部基准未匹配，三项一致指向未解决，故整体判 fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-32b4f5f4-b749-45d4-82f3-ec38ab43a883",
+      "completed_at": "2026-11-19T12:37:22",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案自认未获取守护状态、待办队列与错误日志，自检未完成，未达成请求目标。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261119_120034",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
+      "status": "fail",
+      "reason": "三项验证齐全且与自评一致：规则验证 fail、AI 双评均为 unsolved、外部基准未匹配，答案实质未解决自检请求，故判定 fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-c016d465-7ac4-4cea-9d18-89303bb74fd4",
+      "completed_at": "2026-11-19T12:37:11",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案未获取任何实时数据，未完成守护、待办与错误检查，无法支撑自检结论。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261119_120034",
@@ -4518,52 +4564,6 @@
       "self_eval": {
         "label": "solved",
         "reason": "答案系统覆盖温度、压强、潜热、湿度、成核、表面积与溶质等驱动因素，并说明主控变量与动力学调制的关系，完整回应了问题。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261113_162655",
-      "question": "2025年全球主要经济体的GDP增速分别是多少？",
-      "answer_excerpt": "截至当前可核验口径，2025年全球主要经济体的GDP增速尚不能给出一套完整、统一且终值的官方数字：2025年尚未结束或终值未全部发布，各机构预测值也随假设不同而差异明显。可用的框架是：美国2025年实际GDP增速大致在2%上下（不同机构预测约1.5%—2.5%）；欧元区大致在1%左右（约0.7%—1.3%）；中国官方目标为5%左右，实际运行接近该目标区间；日本大致在1%上下（约0.5%—1.2%）；印度在主要经济体中最高，约6%—6.5%；英国约1%—1.5%；巴西约2%左右；俄罗斯约1%—2%；东盟主要经济体（印尼、越南等）多在4.5%—6.5%区间。上述均为区间性判断而非统一口径的确定值，引用时须注明来源与统计口径（实际/名义、同比/年均、预测/终值）。\n\n保留的张力/未判定：“2025年增速”在时间上处于进行时：预测值、初步统计值与终值并存，且IMF、世界银行、OECD与各国统计局的假设和口径不一致，无法压成单一确定数字。\n残余风险：若把区间中值当作确定答案引用，可能因后续修正、汇率与基期调整、以及名义/实际口径混用而产生偏差；部分经济体数据发布滞后，存在以预测冒充终值的风险。\n",
-      "status": "partial",
-      "reason": "App DSH headless 不可用/未返回有效 JSON；规则验证失败、AI双评均为partial、外部基准未匹配，三部分结论一致指向部分完成，无相互冲突。",
-      "authority": "dsh_agent_guardian",
-      "runner": "model-fallback",
-      "agent_session_id": "",
-      "completed_at": "2026-11-13T16:34:47",
-      "validation_status": "partial",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "partial",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "partial",
-        "reason": "答案以区间和不确定性说明部分回应了2025年主要经济体增速问题，但未给出确定终值，且规则验证失败。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261113_161600",
-      "question": "水的三态变化有哪些驱动因素",
-      "answer_excerpt": "水的三态变化（固态冰、液态水、气态水蒸气）本质上是水分子聚集状态与运动方式的改变，其驱动因素可以从能量、环境条件和成核/界面条件三个层面理解。\n\n1. 温度（分子平均动能）：最核心的驱动因素。升温使分子平均动能增大，氢键网络被破坏，冰→水→水蒸气；降温则相反，分子动能降低，氢键重新组织，水蒸气→水→冰。温度决定了在给定压强下哪种相最稳定。\n\n2. 压强：改变分子间平均距离和相平衡温度。降低压强有利于气相（如高原上水沸点降低、真空下冰直接升华）；增大压强有利于凝聚相（液态或固态）。压强与温度共同决定相图上的相界。\n\n3. 能量输入/输出（加热、冷却、做功）：相变本身伴随潜热吸收或释放（熔化热、汽化热、升华热）。持续供热驱动熔化与汽化，持续排热驱动凝结与凝固；绝热膨胀可降温并促发凝结。\n\n4. 相变成核条件与界面：凝结需要凝结核或表面（尘埃、云凝结核、容器壁），凝固需要晶核，沸腾需要汽化核（气泡）。缺少成核位点时可能出现亚稳态（过冷水、过热液体、过饱和蒸汽），此时温度/压强已越过平衡线但相变被动力学阻碍。\n\n5. 杂质与溶质：溶解物会降低冰点和升高沸点（依数性），改变相变发生的温度；杂质也",
-      "status": "partial",
-      "reason": "AI 双评均判 solved，但规则验证因 evidence_n=0 且要求检索证据而 fail，外部基准又 not_matched，三项验证未完整一致，故整体只能 partial。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-6a3a6737-fc32-4e6f-b535-525499b6cbb1",
-      "completed_at": "2026-11-13T16:26:42",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "solved",
-        "reason": "答案系统覆盖温度、压强、能量交换、成核界面、杂质、动力学与外场等因素，并区分热力学与动力学视角，完整回应问题。",
         "explicit": true
       },
       "human_signoff_required": true

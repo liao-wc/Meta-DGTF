@@ -49,6 +49,9 @@ DEFAULT_CONFIG = {
     "self_feedback": True,
     "feedback_rl_explore": False,
     "feedback_rl_c": 0.8,
+    "sa_command_mode": "auto",
+    "sa_execute_commands": False,
+    "sa_max_tool_rounds": 2,
     "answer_llm": True,
     "autonomy_enabled": True,
     "llm_base_url": "http://127.0.0.1:8773/v1",
@@ -173,6 +176,13 @@ def load_config() -> dict:
         cfg["feedback_rl_c"] = max(0.0, min(3.0, float(cfg.get("feedback_rl_c") or 0.8)))
     except (TypeError, ValueError):
         cfg["feedback_rl_c"] = 0.8
+    _cm = str(cfg.get("sa_command_mode") or "auto").lower()
+    cfg["sa_command_mode"] = _cm if _cm in ("auto", "whitelist", "sandbox") else "auto"
+    cfg["sa_execute_commands"] = bool(cfg.get("sa_execute_commands", False))
+    try:
+        cfg["sa_max_tool_rounds"] = max(1, min(4, int(cfg.get("sa_max_tool_rounds") or 2)))
+    except (TypeError, ValueError):
+        cfg["sa_max_tool_rounds"] = 2
     cfg["answer_llm"] = bool(cfg.get("answer_llm", True))
     cfg["autonomy_enabled"] = bool(cfg.get("autonomy_enabled", True))
     cfg["llm_base_url"] = str(cfg.get("llm_base_url") or "http://127.0.0.1:8773/v1")
@@ -242,6 +252,17 @@ def save_config(updates: dict) -> dict:
     if "feedback_rl_c" in updates:
         try:
             cfg["feedback_rl_c"] = max(0.0, min(3.0, float(updates.get("feedback_rl_c"))))
+        except (TypeError, ValueError):
+            pass
+    if "sa_command_mode" in updates:
+        _cm = str(updates.get("sa_command_mode") or "auto").lower()
+        if _cm in ("auto", "whitelist", "sandbox"):
+            cfg["sa_command_mode"] = _cm
+    if "sa_execute_commands" in updates:
+        cfg["sa_execute_commands"] = bool(updates.get("sa_execute_commands"))
+    if "sa_max_tool_rounds" in updates:
+        try:
+            cfg["sa_max_tool_rounds"] = max(1, min(4, int(updates.get("sa_max_tool_rounds"))))
         except (TypeError, ValueError):
             pass
     if "production_engine_enabled" in updates:

@@ -2494,7 +2494,15 @@ def main() -> int:
           "")
     check("头部按钮点击不抖动",
           "transform:scale(.94)" not in css
-          and "transform:none !important" in css,
+          and "transform:none !important" in css
+          and "width:min(92vw,980px)" in css
+          and "#sa-history-wrap.hidden" in css,
+          "")
+    check("历史消息按钮移除，改为滚到顶部自动加载",
+          'id="rl-earlier"' not in html
+          and "scrollTop <= 32" in js
+          and "dshLiveHasMore" in js
+          and "loadEarlierDshEvents" in js,
           "")
     check("对话自动追踪最新消息：沿用跟随中/已暂停按钮 + 空闲跟随 + 用户滚动暂停",
           'id="dsh-follow-btn"' in html

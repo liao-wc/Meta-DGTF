@@ -1,3 +1,5 @@
+【App 2.15.24（2026-11-19，ACTION RUNTIME III · 回执/命令策略/后端动态）】· 引擎 V2.4.1
+【运行时】工具轮数配置；前端 ack；command_policy；backend|name 统计与 preferred_backend；配置项。
 【App 2.15.23（2026-11-19，ACTION RUNTIME II · 多轮工具/命令策略/普通 run trace）】· 引擎 V2.4.1
 【运行时】有限多轮 tool loop；command_policy whitelist/sandbox；pipeline 普通 run 写 action_trace。
 【App 2.15.22（2026-11-19，ACTION RUNTIME · LLM+工具+行动+规则兜底）】· 引擎 V2.4.1

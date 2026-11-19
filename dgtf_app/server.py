@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.23"
+APP_VERSION = "2.15.24"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -21463,12 +21463,28 @@ class Handler(BaseHTTPRequestHandler):
                                        timeout=25)
                     except Exception:
                         _llm = None
+                _acfg_ar = {}
+                try:
+                    from agent_console import load_config as _load_acfg_ar
+                    _acfg_ar = _load_acfg_ar() or {}
+                except Exception:
+                    _acfg_ar = {}
+                _cm_ar = str(_ar.get("command_mode")
+                             or _acfg_ar.get("sa_command_mode") or "auto")
+                _ex_ar = _ar.get("execute_commands")
+                if _ex_ar is None:
+                    _ex_ar = bool(_acfg_ar.get("sa_execute_commands", False))
+                try:
+                    _mr_ar = int(_ar.get("max_tool_rounds")
+                                 or _acfg_ar.get("sa_max_tool_rounds") or 2)
+                except (TypeError, ValueError):
+                    _mr_ar = 2
                 _rt = _ART(Path(__file__).resolve().parent.parent, llm=_llm,
-                           command_mode=str(_ar.get("command_mode") or "auto"))
+                           command_mode=_cm_ar, max_tool_rounds=_mr_ar)
                 _out = _rt.run(str(_ar.get("task") or ""),
                                mode=str(_ar.get("mode") or "auto"),
-                               execute_commands=bool(_ar.get("execute_commands")),
-                               command_mode=str(_ar.get("command_mode") or "auto"))
+                               execute_commands=bool(_ex_ar),
+                               command_mode=_cm_ar)
                 return self._json(_out, 200 if _out.get("ok") else 400)
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
@@ -22519,6 +22535,12 @@ class Handler(BaseHTTPRequestHandler):
                 _task_ctrl = str(_payload_ur.get("task") or "")
                 if (_payload_ur.get("app_runtime", True) is not False
                         and _looks_ctrl(_task_ctrl)):
+                    _acfg_ctrl = {}
+                    try:
+                        from agent_console import load_config as _load_acfg
+                        _acfg_ctrl = _load_acfg() or {}
+                    except Exception:
+                        _acfg_ctrl = {}
                     _llm_ctrl = None
                     if _payload_ur.get("app_tools", True) is not False:
                         try:
@@ -22532,18 +22554,28 @@ class Handler(BaseHTTPRequestHandler):
                                 timeout=25)
                         except Exception:
                             _llm_ctrl = None
+                    _cmd_mode_ctrl = str(
+                        _payload_ur.get("command_mode")
+                        or _acfg_ctrl.get("sa_command_mode") or "auto")
+                    _exec_ctrl = _payload_ur.get("execute_commands")
+                    if _exec_ctrl is None:
+                        _exec_ctrl = bool(
+                            _acfg_ctrl.get("sa_execute_commands", False))
+                    try:
+                        _mr_ctrl = int(
+                            _payload_ur.get("max_tool_rounds")
+                            or _acfg_ctrl.get("sa_max_tool_rounds") or 2)
+                    except (TypeError, ValueError):
+                        _mr_ctrl = 2
                     _rt_ctrl = _ART_ur(
                         Path(__file__).resolve().parent.parent,
-                        llm=_llm_ctrl,
-                        command_mode=str(
-                            _payload_ur.get("command_mode") or "auto"))
+                        llm=_llm_ctrl, command_mode=_cmd_mode_ctrl,
+                        max_tool_rounds=_mr_ctrl)
                     _rout = _rt_ctrl.run(
                         _task_ctrl,
                         mode=str(_payload_ur.get("action_mode") or "auto"),
-                        execute_commands=bool(
-                            _payload_ur.get("execute_commands")),
-                        command_mode=str(
-                            _payload_ur.get("command_mode") or "auto"))
+                        execute_commands=bool(_exec_ctrl),
+                        command_mode=_cmd_mode_ctrl)
                     if _rout.get("ok"):
                         import time as _t_ctrl
                         import uuid as _u_ctrl

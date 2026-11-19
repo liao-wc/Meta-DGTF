@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.23">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.23">
-<link rel="stylesheet" href="/static/style.css?v=2.15.23">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.24">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.24">
+<link rel="stylesheet" href="/static/style.css?v=2.15.24">
 </head>
 <body class="stage-empty">
 <div id="star-sparkle" aria-hidden="true"></div>
@@ -766,6 +766,15 @@
             <label class="sa-check"><input type="checkbox" id="dgtf-agent-long-term-memory" checked> 长期跨会话记忆</label>
             <label class="sa-check"><input type="checkbox" id="dgtf-agent-self-feedback" checked> 自反馈学习</label>
         <label class="sa-check"><input type="checkbox" id="dgtf-agent-feedback-rl-explore"> RL 探索（UCB）</label>
+            <label class="sa-check"><input type="checkbox" id="dgtf-agent-sa-execute-commands"> SA 行动运行时允许执行白名单命令</label>
+            <label class="sa-field"><span>行动命令策略</span>
+              <select id="dgtf-agent-sa-command-mode" class="pill">
+                <option value="auto">auto（白名单优先，其它沙箱）</option>
+                <option value="whitelist">whitelist（只读/验证）</option>
+                <option value="sandbox">sandbox（DSec-lite）</option>
+              </select>
+            </label>
+            <label class="sa-field"><span>工具轮数（1-4）</span><input id="dgtf-agent-sa-max-tool-rounds" class="pill" type="number" min="1" max="4" value="2"></label>
             <label class="sa-check"><input type="checkbox" id="dgtf-agent-answer-llm" checked> 通用问答使用本地模型</label>
             <label class="sa-check"><input type="checkbox" id="dgtf-agent-autonomy" checked> 自主调度（自动选择执行器）</label>
             <label class="sa-field"><span>层内检索</span>
@@ -970,7 +979,7 @@
   <div id="runlog" class="runlog hidden">
     <!-- ★ R28：徽章贴左 · **题目与元信息同一栏、一起居中**（题目蓝色、与元信息同字号）· 链接贴右 -->
     <div class="runlog-head">
-      <span class="rl-head-l"><span id="rl-badge" class="badge"></span><button type="button" id="dgtf-agent-stop" class="rl-retry hidden" data-tip="停止当前Super Agent">停止 Agent</button><button type="button" id="rl-retry" class="rl-retry hidden" data-tip="用同一个问题新开一次跑次（新任务，不改旧任务）">重试</button><button type="button" id="rl-earlier" class="rl-retry hidden" style="color:var(--t2);background:transparent;border-color:var(--log-hair)" data-tip="向上载入「DSH 本对话」本会话更早的事件（与 DSH GUI 同一条会话）">载入更早</button></span>
+      <span class="rl-head-l"><span id="rl-badge" class="badge"></span><button type="button" id="dgtf-agent-stop" class="rl-retry hidden" data-tip="停止当前Super Agent">停止 Agent</button><button type="button" id="rl-retry" class="rl-retry hidden" data-tip="用同一个问题新开一次跑次（新任务，不改旧任务）">重试</button></span>
       <span class="rl-head-c"><span id="rl-question"></span><span id="rl-meta" class="rl-meta"></span><span id="rl-governance" class="rl-governance"></span></span>
       <span class="rl-head-r">
         <button type="button" id="dsh-follow-btn" class="ghost dsh-follow-btn" data-tip="跟随最新消息：蓝灯闪烁=跟随中，点击暂停" aria-label="跟随最新消息：跟随中" aria-pressed="true"><span class="follow-led" aria-hidden="true"></span></button>
@@ -1157,6 +1166,6 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.15.23"></script>
+<script src="/static/app.js?v=2.15.24"></script>
 </body>
 </html>
