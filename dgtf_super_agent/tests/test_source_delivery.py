@@ -406,5 +406,26 @@ class TestSourceDelivery(unittest.TestCase):
         self.assertFalse((td / "dgtf_super_agent/src/a.py").exists())
 
 
+    def test_nl_multi_fenced_merge(self):
+        td = self._repo()
+        (td / "docs").mkdir(exist_ok=True)
+        (td / "docs/base.md").write_text("base-ok", encoding="utf-8")
+        _git(td, "add", "-A")
+        _git(td, "commit", "-qm", "docs")
+        bt = chr(96) * 3
+        _nl = chr(10)
+        task = ("自然语言长任务：源码交付" + _nl
+                + "dgtf_super_agent/src/ma.py" + _nl + bt + "python" + _nl
+                + "A = 1" + _nl + bt + _nl
+                + "dgtf_super_agent/src/mb.py" + _nl + bt + "python" + _nl
+                + "B = 2" + _nl + bt + _nl
+                + "然后读取 docs/base.md。确认交付 确认合并 确认执行")
+        out = _long_task_result(task, {
+            "root": str(td), "permission": "danger-full-access"})
+        self.assertTrue(out.get("ok"), out)
+        self.assertTrue((td / "dgtf_super_agent/src/ma.py").is_file())
+        self.assertTrue((td / "dgtf_super_agent/src/mb.py").is_file())
+
+
 if __name__ == "__main__":
     unittest.main()

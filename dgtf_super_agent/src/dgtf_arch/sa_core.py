@@ -920,6 +920,10 @@ def _parse_nl_long_steps(t: str):
             merged[-1].setdefault("files", []).extend(st.get("files") or [])
         else:
             merged.append(st)
+    if "确认合并" in str(t or ""):
+        for st in merged:
+            if st.get("op") == "source_delivery":
+                st["merge"] = True
     return merged if len(merged) >= 2 else []
 
 
