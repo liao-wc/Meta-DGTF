@@ -18,6 +18,7 @@ from typing import Iterable
 DEFAULT_KEEP_RECENT_TOOL_RESULTS = 2
 DEFAULT_MAX_TOOL_RESULT_CHARS = 2400
 DEFAULT_MAX_TOTAL_TOOL_CHARS = 16000
+DEFAULT_CONTEXT_TOKEN_LIMIT = 32000
 
 POLICY_PATH = (Path(__file__).resolve().parents[2] / "dgtf_memory"
                / "agent_console" / "sa_context_policy.json")
@@ -27,6 +28,39 @@ DEFAULT_POLICY = {
     "max_total_tool_chars": DEFAULT_MAX_TOTAL_TOOL_CHARS,
     "source": "default",
 }
+
+
+def context_pressure(prompt_tokens, token_limit=DEFAULT_CONTEXT_TOKEN_LIMIT) -> float:
+    try:
+        p = int(prompt_tokens or 0)
+        lim = max(1, int(token_limit or DEFAULT_CONTEXT_TOKEN_LIMIT))
+        return max(0.0, min(1.5, float(p) / float(lim)))
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def adaptive_tool_char_budget(base_chars, prompt_tokens,
+                              token_limit=DEFAULT_CONTEXT_TOKEN_LIMIT,
+                              min_ratio=0.35) -> int:
+    """按上次实际 prompt_tokens 压力收缩工具结果字符预算。
+
+    压力 < 55% 不收缩；55/70/85% 三档分别保留 80/60/40%。
+    这是 DSH token-meter 思想的无模型近似，避免小上下文后端被塞爆。
+    """
+    try:
+        base = max(500, int(base_chars or DEFAULT_MAX_TOTAL_TOOL_CHARS))
+    except (TypeError, ValueError):
+        base = DEFAULT_MAX_TOTAL_TOOL_CHARS
+    ratio = context_pressure(prompt_tokens, token_limit)
+    if ratio < 0.55:
+        shrink = 1.0
+    elif ratio < 0.70:
+        shrink = 0.80
+    elif ratio < 0.85:
+        shrink = 0.60
+    else:
+        shrink = max(0.2, float(min_ratio or 0.35))
+    return max(500, int(base * shrink))
 
 
 def load_policy(path=None) -> dict:

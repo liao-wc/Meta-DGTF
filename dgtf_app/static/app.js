@@ -20,7 +20,7 @@ let modeView = {active: '', sa: null, dsh: null};
 let historyView = {sa: false, dsh: false};
 let historyReturn = {sa: null, dsh: null};
 let dgtfAgentSession = '';
-let dgtfAgentCfg = {mode: 'super', model: 'deepseek-flash', thinking: 'off', mcp_config: '', max_tool_steps: 6, self_review: true, backend: 'dgtf_super_agent', permission: 'workspace-write', rounds: 1, outer_rounds: 0, layer_spiral_rounds: 0, layer_retrieval: 'auto', advanced_auto: true, advanced_params_bridge: true, dgtf_engine_bridge: true, all_on_profile: true, production_engine_enabled: true, long_term_memory: true, self_feedback: true, answer_llm: true, autonomy_enabled: true, llm_base_url: 'http://127.0.0.1:8773/v1', llm_model: 'local', max_steps: 8, max_tokens: 80000, max_wall_seconds: 300, price_cny_per_m: 0};
+let dgtfAgentCfg = {mode: 'super', profile: 'standard', model: 'deepseek-flash', thinking: 'off', mcp_config: '', max_tool_steps: 6, self_review: true, backend: 'dgtf_super_agent', permission: 'workspace-write', rounds: 1, outer_rounds: 0, layer_spiral_rounds: 0, layer_retrieval: 'auto', advanced_auto: true, advanced_params_bridge: true, dgtf_engine_bridge: true, all_on_profile: true, production_engine_enabled: true, long_term_memory: true, self_feedback: true, answer_llm: true, autonomy_enabled: true, llm_base_url: 'http://127.0.0.1:8773/v1', llm_model: 'local', max_steps: 8, max_tokens: 80000, max_wall_seconds: 300, price_cny_per_m: 0};
 let dshSession = "";
 let dshCurrent = null;
 let dshAttachTaskId = null;
@@ -1591,8 +1591,71 @@ async function loadDgtfAgentConfig(force) {
   return dgtfAgentCfg;
 }
 
+let saProfilesCache = null;
+async function loadSaProfiles() {
+  if (saProfilesCache) return saProfilesCache;
+  try {
+    const r = await api('/api/super_agent/profiles');
+    saProfilesCache = (r && r.profiles) || [];
+  } catch (_) { saProfilesCache = []; }
+  return saProfilesCache;
+}
+
+let saPermissionsCache = null;
+async function loadSaPermissions() {
+  if (saPermissionsCache) return saPermissionsCache;
+  try {
+    const r = await api('/api/super_agent/permissions');
+    saPermissionsCache = (r && r.presets) || [];
+  } catch (_) { saPermissionsCache = []; }
+  return saPermissionsCache;
+}
+
+function renderSaPermissionHint(name) {
+  const el = $('#dgtf-agent-permission-hint');
+  if (!el) return;
+  loadSaPermissions().then(function (rows) {
+    const p = (rows || []).find(function (x) { return x.name === name; });
+    if (!p) {
+      el.textContent = 'DSH 权限预设：sandbox + approval 一体；SA 无人值守写任务仍需显式确认 allow_write。';
+      return;
+    }
+    el.textContent = 'DSH：sandbox=' + (p.sandbox || p.dsh_sandbox || '—')
+      + ' · approval=' + (p.approval || p.dsh_approval || '—')
+      + '；SA：permission=' + (p.sa_permission || name)
+      + (p.description ? ' · ' + p.description : '');
+  });
+}
+
+function applySaProfile(name) {
+  const _set = function (sel, v) {
+    const el = $(sel);
+    if (!el) return;
+    if (el.type === 'checkbox') el.checked = !!v;
+    else el.value = String(v == null ? '' : v);
+  };
+  return loadSaProfiles().then(function (rows) {
+    const p = (rows || []).find(function (x) { return x.id === name; });
+    if (!p) return;
+    const rec = p.recommended || {};
+    if (rec.max_steps != null) _set('#dgtf-agent-max-steps', rec.max_steps);
+    if (rec.max_tool_steps != null) _set('#dgtf-agent-tool-steps', rec.max_tool_steps);
+    if (rec.permission) _set('#dgtf-agent-permission', rec.permission);
+    if (rec.self_review != null) _set('#dgtf-agent-self-review', rec.self_review);
+    if (rec.rounds != null) _set('#dgtf-agent-rounds', rec.rounds);
+    if (rec.outer_rounds != null) _set('#dgtf-agent-outer-rounds', rec.outer_rounds);
+    if (rec.max_tokens != null) _set('#dgtf-agent-max-tokens', rec.max_tokens);
+    if (rec.max_wall_seconds != null) _set('#dgtf-agent-max-wall', rec.max_wall_seconds);
+    if (rec.thinking) _set('#dgtf-agent-thinking', rec.thinking);
+    const msg = $('#dgtf-agent-config-msg');
+    if (msg) msg.textContent = '已套用档位「' + (p.label || name) + '」：' + (p.description || '');
+    if (typeof window.__saRefreshConfigSummary === 'function') window.__saRefreshConfigSummary();
+  });
+}
+
 function fillDgtfAgentConfig() {
   const set = function (sel, v) { const el = $(sel); if (el) el.value = String(v == null ? '' : v); };
+  set('#dgtf-agent-profile', dgtfAgentCfg.profile || 'standard');
   set('#dgtf-agent-backend', dgtfAgentCfg.backend || 'dgtf_super_agent');
   set('#dgtf-agent-model', dgtfAgentCfg.model || 'deepseek-flash');
   set('#dgtf-agent-thinking', dgtfAgentCfg.thinking || 'off');
@@ -1623,6 +1686,7 @@ function fillDgtfAgentConfig() {
   const _dtk = $('#dgtf-agent-dsh-takeover-toggle'); if (_dtk) _dtk.checked = dgtfAgentCfg.dsh_takeover === true;
   set('#dgtf-agent-quality-threshold', dgtfAgentCfg.quality_threshold || 50);
   set('#dgtf-agent-permission', dgtfAgentCfg.permission || 'workspace-write');
+  renderSaPermissionHint(dgtfAgentCfg.permission || 'workspace-write');
   set('#dgtf-agent-max-steps', dgtfAgentCfg.max_steps || 8);
   set('#dgtf-agent-rounds', dgtfAgentCfg.rounds || 1);
   set('#dgtf-agent-outer-rounds', dgtfAgentCfg.outer_rounds == null ? 0 : dgtfAgentCfg.outer_rounds);
@@ -1645,6 +1709,7 @@ async function saveDgtfAgentConfig() {
     const r = await api('/api/agent/config', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({
+        profile: val('#dgtf-agent-profile') || 'standard',
         backend: val('#dgtf-agent-backend'),
         model: val('#dgtf-agent-model') || 'deepseek-flash',
         thinking: val('#dgtf-agent-thinking') || 'off',
@@ -2549,6 +2614,48 @@ async function deleteGoalBar() {
   await saveGoalBar({delete: true});
 }
 
+let saWfNotified = null;
+
+async function loadWorkflowJobs() {
+  const el = $('#sa-wf-jobs');
+  if (!el) return;
+  try {
+    const r = await api('/api/super_agent/workflow_jobs?limit=8');
+    const rows = (r && r.jobs) || [];
+    const latest = {};
+    rows.forEach(function (x) {
+      const j = String((x && x.job_id) || '');
+      if (j) latest[j] = x;
+    });
+    const vals = Object.keys(latest).map(function (k) { return latest[k]; })
+      .sort(function (a, b) { return Number(b.at || 0) - Number(a.at || 0); }).slice(0, 3);
+    /* 后台 job 完成通知：只有页面打开后发生的状态变化才提示，首次载入不轰炸。 */
+    const _final = {done: 1, failed: 1, stale: 1, cancelled: 1};
+    const _first = saWfNotified === null;
+    if (_first) saWfNotified = {};
+    Object.keys(latest).forEach(function (jid) {
+      const x = latest[jid] || {};
+      const sig = String(x.status || '') + '|' + String(x.at || '');
+      const prev = saWfNotified[jid];
+      if (!_first && prev !== sig && _final[String(x.status || '')]) {
+        notifyDgtfAgent('后台工作流' + (x.status === 'done' ? '完成' : ('：' + x.status)),
+          (jid || '') + ' · ' + (x.count || 0) + ' 任务');
+      }
+      saWfNotified[jid] = sig;
+    });
+    if (!vals.length) {
+      el.textContent = '最近后台工作流：无';
+      return;
+    }
+    el.textContent = '最近后台工作流：' + vals.map(function (x) {
+      return (x.job_id || '') + ' ' + (x.status || '')
+        + (x.count ? (' ×' + x.count) : '');
+    }).join(' · ');
+  } catch (_) {
+    el.textContent = '最近后台工作流：读取失败';
+  }
+}
+
 async function loadSaArchitecture() {
   const box = $('#dgtf-agent-architecture');
   if (!box) return;
@@ -2614,6 +2721,7 @@ async function loadSaArchitecture() {
       }
     } catch (e) {}
     render(dshLine, bindLine);
+    loadWorkflowJobs();
   } catch (e) { box.textContent = 'Super Agent 架构：读取失败'; }
 }
 
@@ -4528,6 +4636,18 @@ function initDgtfAgentConfig() {
   if (safbFormBack) safbFormBack.addEventListener('click', agentSafbReturnToList);
   const save = $('#dgtf-agent-config-save');
   if (save) save.addEventListener('click', saveDgtfAgentConfig);
+  const profSel = $('#dgtf-agent-profile');
+  if (profSel) {
+    profSel.addEventListener('change', function () {
+      try { applySaProfile(profSel.value); } catch (_) {}
+    });
+  }
+  const permSel = $('#dgtf-agent-permission');
+  if (permSel) {
+    permSel.addEventListener('change', function () {
+      renderSaPermissionHint(permSel.value);
+    });
+  }
   const th = $('#dgtf-agent-thinking');
   const md = $('#dgtf-agent-model');
   if (th && md) {
@@ -4542,6 +4662,8 @@ function initDgtfAgentConfig() {
   /* 配置值仍需在启动时读一次（其它链路也会用到 dgtfAgentCfg）；
      会话列表已移到「SA 运行」页，不再在启动时预拉。 */
   loadDgtfAgentConfig(true).then(fillDgtfAgentConfig).catch(function () { fillDgtfAgentConfig(); });
+  loadWorkflowJobs();
+  setInterval(loadWorkflowJobs, 30000);
 }
 
 function showDgtfAgentShell(question) {
@@ -4643,6 +4765,7 @@ function autoEvent(ev, box, st) {
   } else if (ev.type === 'start') {
     autoAdd(box, 'rl-round', 'Super Agent 启动 · ' + (ev.backend || '')
       + (ev.model ? ' · 模型 ' + ev.model : '')
+      + (ev.profile ? ' · 档位 ' + ev.profile : '')
       + (ev.permission ? ' · 权限 ' + ev.permission : '')
       + ' · 工作区 ' + (ev.root || ''));
   } else if (ev.type === 'phase') {
@@ -4658,6 +4781,11 @@ function autoEvent(ev, box, st) {
       '🧹 上下文裁剪 · 工具结果 ' + _before + '→' + _after + ' 字符'
       + (ev.pruned ? (' · 剪枝 ' + ev.pruned) : '')
       + (ev.deduped ? (' · 去重 ' + ev.deduped) : ''), 'system');
+  } else if (ev.type === 'context_pressure') {
+    autoAdd(box, 'rl-line',
+      '📉 Token 压力 ' + Math.round(Number(ev.pressure || 0) * 100) + '%'
+      + ' · ' + Number(ev.prompt_tokens || 0) + '/' + Number(ev.token_limit || 0)
+      + '，已自动收紧工具结果预算', 'system');
   } else if (ev.type === 'text') {
     autoAdd(box, 'rl-line', ev.text || '', 'system');
   } else if (ev.type === 'tool_call') {
@@ -4674,6 +4802,22 @@ function autoEvent(ev, box, st) {
     });
     autoAdd(box, 'rl-round', '任务计划', 'stage');
     rows.forEach(function (r) { autoAdd(box, 'rl-line', r); });
+  } else if (ev.type === 'workflow') {
+    if (ev.status === 'start') {
+      autoAdd(box, 'rl-round', '🧩 工作流启动 · ' + (ev.tasks || 0) + ' 任务 / '
+        + ((ev.stages || []).join(' → ') || '单阶段'), 'stage');
+    } else {
+      autoAdd(box, 'rl-line', '🧩 工作流' + (ev.status === 'done' ? '完成' : '失败')
+        + ' · ' + (ev.ok_count || 0) + '/' + (ev.count || 0), 'stage');
+    }
+  } else if (ev.type === 'workflow_phase') {
+    autoAdd(box, 'rl-line', '  ↳ 阶段：' + (ev.name || ''), 'stage');
+  } else if (ev.type === 'workflow_log') {
+    const _wl = String(ev.text || '');
+    if (_wl) autoAdd(box, 'rl-line', '  · ' + (_wl.length > 500 ? _wl.slice(0, 500) + '…' : _wl), 'tool');
+  } else if (ev.type === 'workflow_job') {
+    autoAdd(box, 'rl-line', '🧩 后台工作流 ' + (ev.status || '')
+      + ' · ' + (ev.job_id || '') + ' · ' + (ev.count || 0) + ' 任务', 'stage');
   } else if (ev.type === 'tool_result') {
     st.toolLog.push({type: 'result', phase: ev.phase || '', tool: ev.tool || '',
                      ok: !!ev.ok, cached: !!ev.cached,
@@ -18541,6 +18685,11 @@ async function saveHumanConfirmations() {
     if (meta) {
       const parts = [];
       if (s.step !== undefined && s.budget_steps !== undefined) parts.push('步 ' + s.step + '/' + s.budget_steps);
+      if (s.goal_rounds) {
+        const gr = s.goal_rounds;
+        parts.push('Round ' + (gr.rounds_started || 0) + '/' + (gr.max_goal_rounds || 0)
+          + (gr.activation === 'disarmed' ? ' · 待恢复' : ''));
+      }
       if (s.stop_reason) parts.push(REASON_CN[s.stop_reason] || s.stop_reason);
       if (s.failures) parts.push('失败 ' + s.failures);
       meta.textContent = parts.join(' · ') || '未开始';
@@ -18654,7 +18803,9 @@ async function saveHumanConfirmations() {
       const rec = !!(document.querySelector('#sa-mission-recurring') || {}).checked;
       const intervalMin = parseInt((document.querySelector('#sa-mission-interval') || {}).value || '30', 10);
       const cap = parseInt((document.querySelector('#sa-mission-cap') || {}).value || '0', 10);
+      const maxRounds = parseInt((document.querySelector('#sa-mission-rounds') || {}).value || '256', 10);
       missionAction('start', {goal: goal.trim(), max_steps: steps, dry_run: dry,
+        max_goal_rounds: maxRounds,
         recurring: rec, interval_s: rec ? intervalMin * 60 : 0,
         daily_cap: rec ? cap : 0, permission: perm, allow_write: allowW,
         actions: actions});

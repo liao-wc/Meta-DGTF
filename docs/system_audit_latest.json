@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1795076697.1982481,
+ "ts": 1795079026.2450097,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -21,12 +21,12 @@
   {
    "name": "App 总守护（SA 自主层）",
    "ok": true,
-   "detail": "online=True role=app_chief_guardian age_s=4.0 stopped=False daemon_pid=13984 app_pid=25708 uptime_s=82.2 pid_changes=33 external_pid_changes=7 pid_changes_1h=8 outages=12 outages_1h=2 flapping=True last_outage_s=9.1"
+   "detail": "online=True role=app_chief_guardian age_s=2.4 stopped=False daemon_pid=15532 app_pid=10220 uptime_s=11.0 pid_changes=52 external_pid_changes=22 pid_changes_1h=24 outages=15 outages_1h=4 flapping=True last_outage_s=26.1"
   },
   {
    "name": "项目全域健康（总守护视角）",
-   "ok": true,
-   "detail": "project_ok=True anomalies=['app_flapping']"
+   "ok": false,
+   "detail": "project_ok=False anomalies=['app_restart_hot']"
   },
   {
    "name": "本地 LLM 8772 /health",
@@ -61,7 +61,7 @@
   {
    "name": "磁盘剩余 >= 2GB",
    "ok": true,
-   "detail": "free=262.7GB"
+   "detail": "free=262.6GB"
   },
   {
    "name": "tracked secret scan",
@@ -106,31 +106,32 @@
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": false,
-   "detail": "age=11354s"
+   "detail": "age=13683s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=4783s"
+   "detail": "age=7112s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
    "ok": false,
-   "detail": "age=109244s"
+   "detail": "age=111573s"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.15.35"
+   "detail": "2.15.36"
   }
  ],
  "fails": [],
  "warnings": [
-  "docs/app_audit_latest.json 新鲜(<2h): age=11354s",
-  "docs/proposals_reassess_latest.json 新鲜(<2h): age=109244s"
+  "项目全域健康（总守护视角）: project_ok=False anomalies=['app_restart_hot']",
+  "docs/app_audit_latest.json 新鲜(<2h): age=13683s",
+  "docs/proposals_reassess_latest.json 新鲜(<2h): age=111573s"
  ],
  "repairs": [],
- "free_gb": 262.7,
- "outputs_size_mb": 1562.6,
- "memory_size_mb": 10500.4
+ "free_gb": 262.6,
+ "outputs_size_mb": 1564.0,
+ "memory_size_mb": 10508.5
 }

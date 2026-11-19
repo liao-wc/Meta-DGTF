@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.35"
+APP_VERSION = "2.15.36"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -19082,6 +19082,54 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "config": _agent_load_config()})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/profiles":
+            try:
+                from agent_console import load_config as _agent_load_config
+                from dgtf_super_agent.src.profiles import (
+                    all_profiles as _prof_all, normalize as _prof_norm)
+                _cfg = _agent_load_config()
+                return self._json({"ok": True, "active": _prof_norm(_cfg.get("profile")),
+                                   "profiles": _prof_all()})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/permissions":
+            try:
+                from agent_console import load_config as _agent_load_config
+                from dgtf_super_agent.src.permission_policy import (
+                    all_presets as _perm_all, preset_for_permission as _perm_for,
+                    from_dsh as _perm_dsh)
+                _cfg = _agent_load_config()
+                return self._json({
+                    "ok": True,
+                    "active": _perm_for(_cfg.get("permission")),
+                    "permission": _cfg.get("permission"),
+                    "presets": _perm_dsh() or _perm_all(),
+                })
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/session_projection":
+            try:
+                from agent_console import load_session as _load_sess
+                from dgtf_super_agent.src.session_projection import (
+                    project_history as _sess_proj)
+                _sid = str((q.get("session_id") or [""])[0] or "")
+                _hist = _load_sess(_sid) if _sid else []
+                return self._json({"ok": True, "session_id": _sid,
+                                   "projection": _sess_proj(_hist)})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/workflow_jobs":
+            try:
+                from dgtf_super_agent.src.workflow_job_store import (
+                    list_recent as _wf_jobs_list,
+                    reconcile as _wf_jobs_reconcile)
+                _limit = int((q.get("limit") or ["20"])[0] or 20)
+                _stale = _wf_jobs_reconcile(600)
+                return self._json({"ok": True,
+                                   "jobs": _wf_jobs_list(limit=_limit),
+                                   "limit": _limit, "stale": _stale})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/llm/cost_dashboard":
             try:
                 from dgtf_super_agent.src.cost_dashboard import dashboard as _cost_dash
@@ -19478,10 +19526,16 @@ class Handler(BaseHTTPRequestHandler):
                         daily_cap=int(_d.get("daily_cap") or 0),
                         permission=str(_d.get("permission") or "read-only"),
                         allow_write=bool(_d.get("allow_write")),
+                        max_goal_rounds=int(_d.get("max_goal_rounds") or 256),
                         executor=str(_d.get("executor") or ""),
                         actions=list(_d.get("actions") or []),
                         template=str(_d.get("template") or "")))
                 _mid = str(_d.get("mission_id") or _d.get("id") or "")
+                if _act == "edit_goal":
+                    return self._json(_drv.edit_goal(
+                        _mid, str(_d.get("goal") or ""),
+                        _d.get("max_goal_rounds"),
+                        _d.get("expected_revision")))
                 if _act == "pause":
                     return self._json(_drv.pause(_mid))
                 if _act == "resume":
@@ -21946,16 +22000,24 @@ class Handler(BaseHTTPRequestHandler):
                         daily_cap=int(_d.get("daily_cap") or 0),
                         permission=str(_d.get("permission") or "read-only"),
                         allow_write=bool(_d.get("allow_write")),
+                        max_goal_rounds=int(_d.get("max_goal_rounds") or 256),
                         executor=str(_d.get("executor") or ""),
                         actions=list(_d.get("actions") or []),
                         template=str(_d.get("template") or "")))
                 _mid = str(_d.get("mission_id") or _d.get("id") or "")
+                if _act == "edit_goal":
+                    return self._json(_drv.edit_goal(
+                        _mid, str(_d.get("goal") or ""),
+                        _d.get("max_goal_rounds"),
+                        _d.get("expected_revision")))
                 if _act == "pause":
                     return self._json(_drv.pause(_mid))
                 if _act == "resume":
                     return self._json(_drv.resume(_mid))
                 if _act == "stop":
                     return self._json(_drv.stop(_mid))
+                if _act in ("", "status", "list"):
+                    return self._json(_drv.status(limit=int(_d.get("limit") or 20)))
                 return self._json({"ok": False, "error": "unknown action: " + _act}, 400)
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)

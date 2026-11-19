@@ -3,7 +3,8 @@ import unittest
 from types import SimpleNamespace
 
 from dgtf_super_agent.src.context_budget import (
-    compacted_tool_stats, estimate_tokens, load_policy, prune_messages, prune_text)
+    adaptive_tool_char_budget, compacted_tool_stats, context_pressure,
+    estimate_tokens, load_policy, prune_messages, prune_text)
 from dgtf_super_agent.src.autonomous import AutonomousPhaseExecutor
 
 
@@ -75,6 +76,15 @@ class TestContextBudget(unittest.TestCase):
         self.assertTrue(str(p.get("path") or "").endswith("sa_context_policy.json"))
         self.assertEqual(p["dsh_baseline"]["threshold_chars"], 8192)
 
+    def test_adaptive_tool_budget_by_pressure(self):
+        base = 16000
+        self.assertEqual(adaptive_tool_char_budget(base, 0, 32000), base)
+        self.assertEqual(adaptive_tool_char_budget(base, 8000, 32000), base)
+        self.assertEqual(adaptive_tool_char_budget(base, 20000, 32000), int(base * 0.8))
+        self.assertEqual(adaptive_tool_char_budget(base, 24000, 32000), int(base * 0.6))
+        self.assertEqual(adaptive_tool_char_budget(base, 30000, 32000), int(base * 0.35))
+        self.assertGreater(context_pressure(30000, 32000), 0.9)
+
     def test_agent_loop_emits_context_pruned(self):
         class FakeTools:
             root = "."
@@ -92,10 +102,12 @@ class TestContextBudget(unittest.TestCase):
             total_tokens = 0
             cache_hit_tokens = 0
             cache_miss_tokens = 0
+            last_usage = {}
             def __init__(self):
                 self.n = 0
             def chat(self, messages, **kwargs):
                 self.n += 1
+                self.last_usage = {"prompt_tokens": 28000}
                 if self.n <= 3:
                     return {"content": "", "tool_calls": [{
                         "id": "c%d" % self.n, "type": "function",
@@ -109,8 +121,10 @@ class TestContextBudget(unittest.TestCase):
         ex.execute(SimpleNamespace(step_id="0"), SimpleNamespace(carry=[]))
         kinds = [e.get("type") for e in events]
         self.assertIn("context_pruned", kinds)
+        self.assertIn("context_pressure", kinds)
         self.assertTrue(any(e.get("type") == "phase" and e.get("status") == "done"
                             and e.get("tool_context", {}).get("tool_messages") >= 1
+                            and e.get("context", {}).get("prompt_tokens") == 28000
                             for e in events))
 
 

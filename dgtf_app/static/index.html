@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.35">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.35">
-<link rel="stylesheet" href="/static/style.css?v=2.15.35">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.36">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.36">
+<link rel="stylesheet" href="/static/style.css?v=2.15.36">
 </head>
 <body class="stage-empty">
 <div id="star-sparkle" aria-hidden="true"></div>
@@ -471,6 +471,9 @@
             <option value="5">5</option>
             <option value="8">8</option>
           </select>
+          <label class="muted" style="font-size:10.5px">Round 上限</label>
+          <input id="sa-mission-rounds" type="number" min="1" max="10000" value="256"
+                 class="pill" style="width:70px;flex:0 0 auto" data-tip="Goal Round 上限，达到后自动 blocked/round_limit">
           <label class="muted" style="font-size:10.5px;display:flex;align-items:center;gap:3px">
             <input type="checkbox" id="sa-mission-dry"> 演练
           </label>
@@ -708,10 +711,18 @@
         <section class="sa-sec" id="sa-executor-sec">
           <div class="sa-sec-h">执行器状态</div>
           <div id="dgtf-agent-architecture" class="sa-exec-state" style="padding:7px 10px;border:0;border-radius:9px;font-size:10.5px;line-height:1.65;color:var(--t3);background:rgba(0,0,0,.03)">当前执行器状态：载入中…</div>
+          <div id="sa-wf-jobs" class="muted" style="font-size:10.5px;line-height:1.55;margin-top:5px">最近后台工作流：载入中…</div>
         </section>
         <section class="sa-sec" id="sa-backend-model-sec">
           <div class="sa-sec-h">后端与模型</div>
           <div class="sa-grid">
+            <label class="sa-field"><span>执行档位</span>
+              <select id="dgtf-agent-profile" class="pill" data-tip="按 DSH minimal/standard/ptc 能力差映射；选择后自动填入步数/权限/复核推荐值">
+                <option value="fast">快速（minimal）</option>
+                <option value="standard">标准（standard）</option>
+                <option value="deep">深度（ptc）</option>
+              </select>
+            </label>
             <label class="sa-field"><span>后端</span>
               <select id="dgtf-agent-backend" class="pill">
                 <option value="dgtf_super_agent">dgtf_super_agent（统一路由内核）</option>
@@ -746,12 +757,13 @@
             </label>
             <label class="sa-field"><span>权限</span>
               <select id="dgtf-agent-permission" class="pill">
-                <option value="read-only">只读</option>
-                <option value="workspace-write">工作区读写</option>
-                <option value="danger-full-access">完全访问</option>
-                <option value="approval">写入/命令需确认</option>
+                <option value="read-only">只读（审批 ask）</option>
+                <option value="workspace-write">工作区读写（审批 ask）</option>
+                <option value="danger-full-access">完全访问（审批 never）</option>
+                <option value="approval">写入/命令需确认（兼容）</option>
               </select>
             </label>
+            <div id="dgtf-agent-permission-hint" class="muted" style="grid-column:1/-1;font-size:10.5px;line-height:1.5;margin-top:-4px">DSH 权限预设：sandbox + approval 一体；SA 无人值守写任务仍需显式确认 allow_write。</div>
             <label class="sa-field sa-span2"><span>MCP 配置路径</span>
               <div class="sa-inline">
                 <input id="dgtf-agent-mcp" class="pill" placeholder="可选；留空不启用">
@@ -1182,7 +1194,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.15.35"></script>
+<script src="/static/app.js?v=2.15.36"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>

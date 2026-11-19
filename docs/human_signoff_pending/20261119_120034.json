@@ -433,7 +433,7 @@
     "ai": {
       "dsh": {
         "label": "unsolved",
-        "reason": "答案明确表示未获取到守护状态、待办任务和错误日志，自检未完成有效检查，未解决用户要求的启动自检问题。"
+        "reason": "答案未获取任何实时数据，未完成守护、待办与错误检查，仅建议重新执行，未解决自检请求。"
       },
       "qwen": {
         "label": "unsolved",
@@ -456,25 +456,25 @@
       "status": "fail",
       "self_eval": {
         "label": "unsolved",
-        "reason": "答案未获取任何运行时数据，守护进程、待办队列与错误日志三项检查均未实际执行，仅给出重试建议。",
+        "reason": "答案承认未获取任何实时数据，守护状态、待办队列与错误日志三项检查均未实际完成，仅建议重新执行，未解决启动自检请求。",
         "explicit": true
       },
-      "reason": "规则验证 fail（evidence_n=0）、AI 双评均判 unsolved、外部基准未匹配，三项完整且一致地表明启动自检未完成，产物未解决用户请求。",
+      "reason": "三项验证完整且结论一致：规则验证 fail（evidence_n=0）、AI 双评均为 unsolved、外部基准 not_matched，均不支持通过，产物未完成启动自检，故整体判 fail。",
       "authority": "dsh_agent_guardian",
       "runner": "app-dsh-headless",
-      "agent_session_id": "session-af653f68-26ca-4fc2-9325-5a8c8c307595",
-      "completed_at": "2026-11-19T16:17:14"
+      "agent_session_id": "session-9d278e5c-91c4-4d24-afb2-bb3ab1df5b82",
+      "completed_at": "2026-11-19T17:02:51"
     },
     "external_validation_completed": true,
-    "completed_at": "2026-11-19T16:17:14"
+    "completed_at": "2026-11-19T17:02:51"
   },
   "artifact_trace": {
     "schema": "dgtf.artifact_trace.v1",
     "run_id": "20261119_120034",
-    "md": "20261119_161654_SuperAgent启动自检检查.md",
+    "md": "20261119_170131_SuperAgent启动自检检查.md",
     "md_sha256": "ada83aee77f172098fcd7355d73bcb99a7469f2ca4e6c7dbd1a26825bf8764a0",
-    "packed": "20261119_161654_SuperAgent启动自检检查.packed.json",
-    "packed_sha256": "6c488e323146f355509e6f7d0781b265c5227f2ce8a817b139d030b877780f29",
+    "packed": "20261119_170131_SuperAgent启动自检检查.packed.json",
+    "packed_sha256": "4685289a80c1ca1f250566638c94c8e78c810ae4b01d426cb018ea7cc6baff51",
     "git_sha": "70b4c17f",
     "engine_version": "V2.4.1"
   },
@@ -493,7 +493,7 @@
       "ai": {
         "dsh": {
           "label": "unsolved",
-          "reason": "答案明确表示未获取到守护状态、待办任务和错误日志，自检未完成有效检查，未解决用户要求的启动自检问题。"
+          "reason": "答案未获取任何实时数据，未完成守护、待办与错误检查，仅建议重新执行，未解决自检请求。"
         },
         "qwen": {
           "label": "unsolved",
@@ -516,17 +516,17 @@
         "status": "fail",
         "self_eval": {
           "label": "unsolved",
-          "reason": "答案未获取任何运行时数据，守护进程、待办队列与错误日志三项检查均未实际执行，仅给出重试建议。",
+          "reason": "答案承认未获取任何实时数据，守护状态、待办队列与错误日志三项检查均未实际完成，仅建议重新执行，未解决启动自检请求。",
           "explicit": true
         },
-        "reason": "规则验证 fail（evidence_n=0）、AI 双评均判 unsolved、外部基准未匹配，三项完整且一致地表明启动自检未完成，产物未解决用户请求。",
+        "reason": "三项验证完整且结论一致：规则验证 fail（evidence_n=0）、AI 双评均为 unsolved、外部基准 not_matched，均不支持通过，产物未完成启动自检，故整体判 fail。",
         "authority": "dsh_agent_guardian",
         "runner": "app-dsh-headless",
-        "agent_session_id": "session-af653f68-26ca-4fc2-9325-5a8c8c307595",
-        "completed_at": "2026-11-19T16:17:14"
+        "agent_session_id": "session-9d278e5c-91c4-4d24-afb2-bb3ab1df5b82",
+        "completed_at": "2026-11-19T17:02:51"
       },
       "external_validation_completed": true,
-      "completed_at": "2026-11-19T16:17:14"
+      "completed_at": "2026-11-19T17:02:51"
     },
     "ai": {
       "status": "fail",
@@ -534,7 +534,7 @@
       "ai": {
         "dsh": {
           "label": "unsolved",
-          "reason": "答案明确表示未获取到守护状态、待办任务和错误日志，自检未完成有效检查，未解决用户要求的启动自检问题。"
+          "reason": "答案未获取任何实时数据，未完成守护、待办与错误检查，仅建议重新执行，未解决自检请求。"
         },
         "qwen": {
           "label": "unsolved",

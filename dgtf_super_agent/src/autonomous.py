@@ -20,9 +20,14 @@ import threading
 import copy
 import time
 import urllib.request
+import uuid
 from pathlib import Path
 
-from .context_budget import compacted_tool_stats, prune_messages
+from .context_budget import (adaptive_tool_char_budget, compacted_tool_stats,
+                             context_pressure, prune_messages)
+from . import profiles as _profiles
+from . import workflow_engine as _wf
+from . import workflow_job_store as _wf_store
 
 PHASES = ("0", "1", "both", "all")
 PHASE_TITLES = {
@@ -2834,12 +2839,18 @@ def _msg_field(obj, key, default=None):
 
 
 class AutonomousPhaseExecutor:
-    def __init__(self, llm, tools, task, emit, max_tool_steps=6, role="", instructions="", cache=None, write_state=None):
+    def __init__(self, llm, tools, task, emit, max_tool_steps=6, role="", instructions="", cache=None, write_state=None, profile="standard"):
         self.llm = llm
         self.tools = tools
         self.task = task
         self.emit = emit or (lambda ev: None)
         self.max_tool_steps = max(1, int(max_tool_steps or 6))
+        self.profile = _profiles.normalize(profile)
+        self.last_prompt_tokens = 0
+        self._context_pressure_notified = False
+        self.workflow_owner = "wf-owner-" + uuid.uuid4().hex[:10]
+        self._workflow_jobs = {}
+        self._workflow_jobs_lock = threading.Lock()
         self.role = str(role or "")
         self.instructions = str(instructions or "")[:4000]
         self.evidence = []
@@ -2944,12 +2955,35 @@ class AutonomousPhaseExecutor:
         return out
 
     def _tool_list(self, phase="all"):
-        _specs = self.tools.specs()
+        _specs = _profiles.filter_tool_specs(self.tools.specs(), self.profile)
         # 阶段 0 只观察/规划，阶段 both 只验证：不传委派工具定义，省 token。
         if str(phase) in ("0", "both"):
             return _specs
-        return _specs + [{
+        _extra = [{
             "type": "function", "function": {
+                "name": "workflow_delegate",
+                "description": "按阶段流水线并发执行多个子任务；每个任务按 stages 顺序执行，失败不伪装成功",
+                "parameters": {"type": "object", "properties": {
+                    "tasks": {"type": "array", "items": {"type": "string"}},
+                    "stages": {"type": "array", "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {"type": "string"},
+                            "instruction": {"type": "string"}}}},
+                    "timeout_seconds": {"type": "integer",
+                                        "description": "整体超时，默认 120"},
+                    "background": {"type": "boolean",
+                                   "description": "后台执行，立即返回 job_id"}},
+                    "required": ["tasks", "stages"]}}},
+            {"type": "function", "function": {
+                "name": "workflow_jobs",
+                "description": "查看/取消本 Agent 的后台工作流任务（list/get/cancel）",
+                "parameters": {"type": "object", "properties": {
+                    "action": {"type": "string",
+                               "enum": ["list", "get", "cancel"]},
+                    "job_id": {"type": "string"}},
+                    "required": ["action"]}}},
+            {"type": "function", "function": {
                 "name": "parallel_research",
                 "description": "并发调用多个研究子 Agent；每个问题独立 LLM，不执行工具",
                 "parameters": {"type": "object", "properties": {
@@ -2969,6 +3003,7 @@ class AutonomousPhaseExecutor:
                     "task": {"type": "string"},
                     "max_steps": {"type": "integer", "description": "默认 3"}},
                     "required": ["task"]}}}]
+        return _profiles.filter_tool_specs(_specs + _extra, self.profile)
 
     def _delegate_task(self, args, phase="all"):
         task = str(args.get("task") or "").strip()
@@ -2991,12 +3026,16 @@ class AutonomousPhaseExecutor:
         last = ""
         try:
             for _ in range(max_steps):
-                messages, _ = prune_messages(messages)
+                _pbase = int(_profiles.get(self.profile).get("context_total_chars") or 0) or 16000
+                _ptok = max(1000, int(os.getenv("DGTF_SA_CONTEXT_TOKENS", "32000") or 32000))
+                _pctx = adaptive_tool_char_budget(_pbase, self.last_prompt_tokens, _ptok)
+                messages, _ = prune_messages(messages, max_total_tool_chars=_pctx)
                 msg = None
                 for _attempt in range(2):
                     try:
                         msg = self.llm.chat(messages, temperature=0.2, max_tokens=_SUB_MAX_TOKENS,
-                                            tools=sub.specs(), tool_choice="auto")
+                                            tools=_profiles.filter_tool_specs(sub.specs(), self.profile),
+                                            tool_choice="auto")
                         break
                     except Exception:
                         if _attempt:
@@ -3037,6 +3076,181 @@ class AutonomousPhaseExecutor:
                 sub.close()
             except Exception:
                 pass
+
+    def _workflow_delegate(self, args, phase="all"):
+        tasks = [str(x)[:1200] for x in (args.get("tasks") or []) if str(x).strip()][:4]
+        raw_stages = list(args.get("stages") or [])[:6]
+        if not tasks:
+            return {"ok": False, "error": "empty_tasks"}
+        if not raw_stages:
+            return {"ok": False, "error": "empty_stages"}
+        stages = []
+        for i, st in enumerate(raw_stages):
+            if isinstance(st, str):
+                stages.append({"name": "stage-%d" % (i + 1), "instruction": st})
+            elif isinstance(st, dict):
+                stages.append({"name": str(st.get("name") or ("stage-%d" % (i + 1)))[:80],
+                               "instruction": str(st.get("instruction") or st.get("prompt")
+                                                   or "")[:2000]})
+            else:
+                return {"ok": False, "error": "bad_stage_%d" % i}
+        timeout = max(10, min(300, int(args.get("timeout_seconds") or 120)))
+        if args.get("background"):
+            return self._start_workflow_job(tasks, stages, timeout, phase)
+        cancel_event = args.get("_cancel_event")
+        self.emit({"type": "workflow", "phase": phase, "status": "start",
+                   "tasks": len(tasks),
+                   "stages": [x["name"] for x in stages]})
+        _phase_count = {"n": 0}
+
+        def _on_phase(name):
+            _phase_count["n"] += 1
+            if _phase_count["n"] <= 24:
+                self.emit({"type": "workflow_phase", "phase": phase, "name": name})
+
+        def _on_log(text):
+            if _phase_count["n"] <= 24:
+                self.emit({"type": "workflow_log", "phase": phase,
+                           "text": str(text)[:500]})
+
+        def _run(item, stage, prev, idx):
+            instruction = stage.get("instruction") or stage.get("name") or ""
+            prompt = ("任务：%s\n当前阶段：%s\n%s\n"
+                      % (item, stage.get("name") or "", instruction))
+            if prev:
+                prompt += "上一阶段结果：\n%s\n" % str(prev)[:3000]
+            out = self._delegate_task({"task": prompt[:6000], "max_steps": 3},
+                                      phase=phase)
+            if not out.get("ok"):
+                raise RuntimeError(str(out.get("error") or "delegate_failed")[:300])
+            return str(out.get("output") or "")
+
+        rows = _wf.run_pipeline(tasks, stages, _run, max_workers=min(4, len(tasks)),
+                                timeout_s=timeout, phase=_on_phase, log=_on_log,
+                                cancel_event=cancel_event)
+        ok = all(bool(r.get("ok")) for r in rows)
+        self.emit({"type": "workflow", "phase": phase,
+                   "status": "done" if ok else "failed",
+                   "count": len(rows),
+                   "ok_count": sum(1 for r in rows if r.get("ok"))})
+        return {"ok": ok, "output": rows, "count": len(rows),
+                "timeout_seconds": timeout,
+                "stages": [x["name"] for x in stages]}
+
+    def _start_workflow_job(self, tasks, stages, timeout, phase="all"):
+        jid = "wf-" + uuid.uuid4().hex[:10]
+        ev = threading.Event()
+        row = {"id": jid, "owner": self.workflow_owner, "status": "running",
+               "created_at": time.time(), "finished_at": 0.0,
+               "result": None, "error": "", "cancel_event": ev,
+               "tasks": len(tasks), "stages": [x["name"] for x in stages]}
+        with self._workflow_jobs_lock:
+            self._workflow_jobs[jid] = row
+            for old_id in list(self._workflow_jobs.keys())[:-30]:
+                self._workflow_jobs.pop(old_id, None)
+        try:
+            _wf_store.append(row, root=self.tools.root)
+        except Exception:
+            pass
+        self.emit({"type": "workflow_job", "phase": phase, "job_id": jid,
+                   "owner": self.workflow_owner, "status": "running",
+                   "count": 0})
+
+        def _run():
+            try:
+                out = self._workflow_delegate({
+                    "tasks": tasks, "stages": stages,
+                    "timeout_seconds": timeout, "_cancel_event": ev}, phase)
+                with self._workflow_jobs_lock:
+                    j = self._workflow_jobs.get(jid)
+                    if j and j.get("status") == "cancelled":
+                        j["error"] = "cancelled"
+                    else:
+                        j = self._workflow_jobs.get(jid)
+                        if j is not None:
+                            j["status"] = "done" if out.get("ok") else "failed"
+                            j["result"] = {"ok": bool(out.get("ok")),
+                                           "count": int(out.get("count") or 0),
+                                           "output": out.get("output")}
+                            j["error"] = "" if out.get("ok") else "workflow_failed"
+                            j["finished_at"] = time.time()
+                    if j is not None:
+                        try:
+                            _wf_store.append(j, root=self.tools.root)
+                        except Exception:
+                            pass
+                        self.emit({"type": "workflow_job", "phase": phase,
+                                   "job_id": jid, "owner": self.workflow_owner,
+                                   "status": j.get("status"),
+                                   "count": int(j.get("result", {}).get("count") or 0)
+                                   if j.get("result") else 0})
+            except Exception as exc:  # noqa: BLE001
+                with self._workflow_jobs_lock:
+                    j = self._workflow_jobs.get(jid)
+                    if j is not None:
+                        j["status"] = "failed"
+                        j["error"] = "%s: %s" % (type(exc).__name__, str(exc)[:300])
+                        j["finished_at"] = time.time()
+                        try:
+                            _wf_store.append(j, root=self.tools.root)
+                        except Exception:
+                            pass
+
+        threading.Thread(target=_run, daemon=True,
+                         name="sa-wf-" + jid).start()
+        return {"ok": True, "output": "workflow started", "job_id": jid,
+                "owner": self.workflow_owner, "status": "running"}
+
+    def _workflow_jobs_tool(self, args):
+        action = str(args.get("action") or "list").strip().lower()
+        jid = str(args.get("job_id") or "")
+        with self._workflow_jobs_lock:
+            rows = []
+            for j in self._workflow_jobs.values():
+                if j.get("owner") != self.workflow_owner:
+                    continue
+                rows.append({"job_id": j.get("id"), "status": j.get("status"),
+                             "tasks": j.get("tasks"), "stages": j.get("stages"),
+                             "created_at": j.get("created_at"),
+                             "error": j.get("error") or ""})
+        if action in ("list", "jobs"):
+            return {"ok": True, "output": rows, "count": len(rows),
+                    "owner": self.workflow_owner}
+        if action in ("get", "status"):
+            if not jid:
+                return {"ok": False, "error": "job_id_required"}
+            with self._workflow_jobs_lock:
+                j = self._workflow_jobs.get(jid)
+                if not j or j.get("owner") != self.workflow_owner:
+                    return {"ok": False, "error": "job_not_found"}
+                snapshot = {"job_id": j.get("id"), "status": j.get("status"),
+                            "tasks": j.get("tasks"), "stages": j.get("stages"),
+                            "error": j.get("error") or "",
+                            "result": j.get("result")}
+            if snapshot["status"] == "running":
+                return {"ok": True, "output": snapshot, "running": True}
+            return {"ok": True, "output": snapshot, "running": False}
+        if action == "cancel":
+            if not jid:
+                return {"ok": False, "error": "job_id_required"}
+            with self._workflow_jobs_lock:
+                j = self._workflow_jobs.get(jid)
+                if not j or j.get("owner") != self.workflow_owner:
+                    return {"ok": False, "error": "job_not_found"}
+                if j.get("status") == "running":
+                    j["status"] = "cancelled"
+                    j["error"] = "cancelled"
+                    j["finished_at"] = time.time()
+                    try:
+                        j["cancel_event"].set()
+                    except Exception:
+                        pass
+                    try:
+                        _wf_store.append(j, root=self.tools.root)
+                    except Exception:
+                        pass
+            return {"ok": True, "output": "cancelled", "job_id": jid}
+        return {"ok": False, "error": "unknown_action"}
 
     def _parallel_delegate(self, args, phase="all"):
         tasks = [str(x)[:1200] for x in (args.get("tasks") or []) if str(x).strip()][:4]
@@ -3123,15 +3337,32 @@ class AutonomousPhaseExecutor:
         ok = True
         err = ""
         for i in range(self.max_tool_steps):
-            # DSH 式 tool-result pruner：只压发给模型的历史副本，证据原文不动。
-            _pruned, _pstats = prune_messages(messages)
+            # DSH 式 tool-result pruner + token-meter：只压发给模型的历史副本，证据原文不动。
+            _prof = _profiles.get(self.profile)
+            _base_ctx = int(_prof.get("context_total_chars") or 0) or None
+            _token_limit = max(1000, int(os.getenv("DGTF_SA_CONTEXT_TOKENS", "32000") or 32000))
+            try:
+                _usage = getattr(self.llm, "last_usage", {}) or {}
+                _last_prompt = int(
+                    self.last_prompt_tokens
+                    or (_usage.get("prompt_tokens") if isinstance(_usage, dict) else 0)
+                    or 0)
+            except Exception:
+                _last_prompt = 0
+            _ctx_total = adaptive_tool_char_budget(
+                _base_ctx or 16000, _last_prompt, _token_limit)
+            _pruned, _pstats = prune_messages(
+                messages, max_total_tool_chars=_ctx_total)
             if (_pstats.get("pruned") or _pstats.get("deduped")):
                 messages = _pruned
                 self.emit({"type": "context_pruned", "phase": phase,
                            "pruned": int(_pstats.get("pruned") or 0),
                            "deduped": int(_pstats.get("deduped") or 0),
                            "before_chars": int(_pstats.get("before_chars") or 0),
-                           "after_chars": int(_pstats.get("after_chars") or 0)})
+                           "after_chars": int(_pstats.get("after_chars") or 0),
+                           "context_budget_chars": int(_ctx_total),
+                           "prompt_tokens": _last_prompt,
+                           "token_limit": _token_limit})
             msg = None
             for _attempt in range(2):
                 try:
@@ -3152,6 +3383,22 @@ class AutonomousPhaseExecutor:
                     break
             if ok is False and msg is None:
                 break
+            try:
+                _u = getattr(self.llm, "last_usage", {}) or {}
+                _pt = int(_u.get("prompt_tokens") or 0) if isinstance(_u, dict) else 0
+                if _pt:
+                    self.last_prompt_tokens = _pt
+                _press = context_pressure(self.last_prompt_tokens, _token_limit)
+                if _press >= 0.80 and not self._context_pressure_notified:
+                    self._context_pressure_notified = True
+                    self.emit({"type": "context_pressure", "phase": phase,
+                               "prompt_tokens": self.last_prompt_tokens,
+                               "token_limit": _token_limit,
+                               "pressure": round(_press, 3)})
+                elif _press < 0.60:
+                    self._context_pressure_notified = False
+            except Exception:
+                pass
             content = str(_msg_field(msg, "content", "") or "").strip()
             calls = _msg_field(msg, "tool_calls", None) or []
             if content:
@@ -3194,6 +3441,10 @@ class AutonomousPhaseExecutor:
                            "args": args, "call_id": call_id})
                 if name == "parallel_delegate":
                     out = self._parallel_delegate(args, phase)
+                elif name == "workflow_delegate":
+                    out = self._workflow_delegate(args, phase)
+                elif name == "workflow_jobs":
+                    out = self._workflow_jobs_tool(args)
                 elif name == "delegate_task":
                     out = self._delegate_task(args, phase)
                 elif name == "parallel_research":
@@ -3225,6 +3476,10 @@ class AutonomousPhaseExecutor:
                    "cache_hit_tokens": cache_hit,
                    "cache_miss_tokens": cache_miss,
                    "tool_context": compacted_tool_stats(messages),
+                   "context": {"prompt_tokens": self.last_prompt_tokens,
+                               "token_limit": _token_limit,
+                               "pressure": round(context_pressure(
+                                   self.last_prompt_tokens, _token_limit), 3)},
                    "wall_s": round(time.time() - t0, 2)})
         _carry = [summary[:500]] if summary else []
         if self.evidence:
@@ -3305,8 +3560,10 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
                    max_steps=8, max_tokens=0, max_wall_seconds=0.0,
                    max_tool_steps=6, history=None, memory='', search_fn=None, self_review=True, external_tools=None, model='', backup_dir='', instructions='', checkpoint_path='', resume=False,
                    approval_fn=None, route=None, target_route=None,
-                   subroutes=None, policy="autonomous"):
+                   subroutes=None, policy="autonomous", profile=None):
     from .dgtf_arch.four_layer import StatefulChainTeam
+
+    _profile = _profiles.normalize(profile or _profiles.active(root))
 
     _write_intent = ("创建", "写入", "写文件", "修改", "替换", "编辑", "删除",
                      "移动", "复制", "新建", "保存到", "生成文件")
@@ -3319,6 +3576,7 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
     emit({"type": "start", "task": task, "backend": "v2",
           "permission": permission, "root": str(tools.root),
           "agent": "super", "subagents": 4,
+          "profile": _profile,
           "model": str(model or "")})
     hist = list(history or [])[-8:]
     hist_txt = ""
@@ -3340,7 +3598,7 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
         phase_execs[_phase] = AutonomousPhaseExecutor(
             llm, _tools, task + hist_txt, emit, max_tool_steps=max_tool_steps,
             role="%s子Agent" % _phase, instructions=instructions,
-            cache=tool_cache, write_state=write_state)
+            cache=tool_cache, write_state=write_state, profile=_profile)
     import tempfile
     ckpt = (Path(checkpoint_path) if checkpoint_path else
             Path(tempfile.gettempdir()) / ("meta_agent_auto_%d.json" % int(time.time() * 1000)))
@@ -3493,7 +3751,8 @@ def run_autonomous(task, llm, root, emit, permission="workspace-write",
                                  approval_fn=approval_fn, changed=changed,
                                  external_tools=external_tools, backup_dir=backup_dir)
             _rex = AutonomousPhaseExecutor(llm, _rt, task, emit, max_tool_steps=4,
-                                           role="写重试子Agent", instructions=instructions)
+                                           role="写重试子Agent", instructions=instructions,
+                                           profile=_profile)
             _rout = _rex._delegate_task({
                 "task": "上一次没有产生任何文件变更。必须实际调用写工具完成以下任务，不要只回答：\n" + str(task)[:3000],
                 "max_steps": 4}, phase="write")

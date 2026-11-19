@@ -25,6 +25,7 @@ from pathlib import Path
 from . import autonomy_loop as loop
 from . import executor_port
 from . import autonomy_templates as tpl
+from . import goal_rounds as gr
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 STATE_DIR = ROOT / "dgtf_memory" / "autonomy"
@@ -37,6 +38,8 @@ _THREAD = None
 _STOP = threading.Event()
 _LATEST_ID = {"id": ""}
 _MAX_CONCURRENT_RUNNING = 2
+_BOUNDARY = {"done": False}
+_BOUNDARY_AT = time.time()
 
 
 # ── 存储 ────────────────────────────────────────────────────────────
@@ -66,10 +69,50 @@ def _save_store(store: dict):
 
 
 def _summ(st: dict) -> dict:
-    return loop.summary(st)
+    out = loop.summary(st)
+    if st.get("goal_rounds"):
+        out["goal_rounds"] = gr.summary(st["goal_rounds"])
+    return out
+
+
+def _disarm_restored_goals() -> bool:
+    """进程/会话边界：恢复出来的 active goal 先 disarm，等待显式 resume。
+
+    只处理本进程启动前创建的 mission；本进程内新 start 的 goal 保持 armed。
+    """
+    if _BOUNDARY["done"]:
+        return False
+    with _LOCK:
+        if _BOUNDARY["done"]:
+            return False
+        store = _load_store()
+        changed = False
+        for st in (store.get("missions") or {}).values():
+            g = st.get("goal_rounds")
+            if not g or g.get("phase") != "active":
+                continue
+            try:
+                created = float(g.get("created_at") or 0)
+            except (TypeError, ValueError):
+                created = 0.0
+            if created >= _BOUNDARY_AT:
+                continue
+            try:
+                st["goal_rounds"] = gr.on_session_boundary(g)
+            except Exception:
+                continue
+            if str(st.get("status") or "") == loop.STATUS_RUNNING:
+                st["status"] = loop.STATUS_PAUSED
+                st["stop_reason"] = "goal_requires_resume"
+            changed = True
+        if changed:
+            _save_store(store)
+        _BOUNDARY["done"] = True
+        return changed
 
 
 def load_state(mid: str = "") -> dict:
+    _disarm_restored_goals()
     store = _load_store()
     if mid:
         return dict(store["missions"].get(mid) or {})
@@ -95,6 +138,7 @@ def save_state(state: dict):
 
 
 def list_missions(limit: int = 30) -> list:
+    _disarm_restored_goals()
     store = _load_store()
     order = list(reversed(store.get("order") or []))
     out = []
@@ -212,6 +256,34 @@ def _tick_one(st: dict, step_fn, env_probe, now: float) -> dict:
             return st
     if str(st.get("status") or "") != loop.STATUS_RUNNING:
         return st
+    # DSH goal-round 语义：active 但未 armed 时不允许自动续行；round 用尽则 block。
+    g = st.get("goal_rounds")
+    if g:
+        if g.get("phase") == "blocked":
+            st["status"] = loop.STATUS_BLOCKED
+            st["stop_reason"] = str((g.get("blocker") or {}).get("code")
+                                    or st.get("stop_reason") or "goal_blocked")
+            return st
+        if g.get("phase") == "paused":
+            st["status"] = loop.STATUS_PAUSED
+            st["stop_reason"] = "goal_paused"
+            return st
+        if g.get("phase") == "complete":
+            st["status"] = loop.STATUS_DONE
+            st["stop_reason"] = "goal_complete"
+            return st
+        if g.get("phase") == "active" and g.get("activation") != "armed":
+            st["status"] = loop.STATUS_PAUSED
+            st["stop_reason"] = "goal_requires_resume"
+            return st
+        if (g.get("phase") == "active"
+                and int(g.get("rounds_started") or 0) >= int(g.get("max_goal_rounds") or 0)):
+            g = gr.update(g, "block", {"code": "round-limit",
+                                       "message": "reached max goal rounds"}, now=now)
+            st["goal_rounds"] = g
+            st["status"] = loop.STATUS_BLOCKED
+            st["stop_reason"] = "round_limit"
+            return st
     obs = {"env_available": bool(env_probe()), "goal_done": False}
     act = loop.decide(st, obs)
     res = {}
@@ -222,6 +294,28 @@ def _tick_one(st: dict, step_fn, env_probe, now: float) -> dict:
             res = {"ok": False, "progress": False,
                    "note": "执行器异常：%s" % str(exc)[:160]}
     st = loop.apply(st, act, res, now=now)
+    if g and act["action"] == loop.ACTION_CONTINUE:
+        try:
+            g = gr.update(g, "record_round", now=now)
+            st["goal_rounds"] = g
+            if g.get("phase") == "blocked" and str(st.get("status") or "") not in loop.TERMINAL:
+                st["status"] = loop.STATUS_BLOCKED
+                st["stop_reason"] = "round_limit"
+        except ValueError:
+            pass
+    if g:
+        try:
+            if str(st.get("status") or "") == loop.STATUS_DONE and g.get("phase") != "complete":
+                st["goal_rounds"] = gr.update(g, "complete", now=now)
+            elif (str(st.get("status") or "") == loop.STATUS_BLOCKED
+                  and g.get("phase") == "active"):
+                st["goal_rounds"] = gr.update(
+                    g, "block", {"code": str(st.get("stop_reason") or "blocked"),
+                                 "message": "SA mission blocked"}, now=now)
+            elif str(st.get("status") or "") == loop.STATUS_PAUSED and g.get("phase") == "active":
+                st["goal_rounds"] = gr.update(g, "pause", now=now)
+        except ValueError:
+            pass
     st = _rearm_if_recurring(st, now)
     _log({"at": now, "mission_id": st.get("mission_id"), "action": act["action"],
           "reason": act["reason"], "status": st.get("status"),
@@ -242,6 +336,7 @@ def _tick_once(step_fn, env_probe, now=None, mid: str = "") -> dict:
 
 def _tick_all(step_fn, env_probe, now=None) -> list:
     now = float(now or time.time())
+    _disarm_restored_goals()
     store = _load_store()
     order = store.get("order") or []
     running = 0
@@ -281,7 +376,8 @@ def start(goal: str, max_steps: int = 3, dry_run: bool = False,
           daily_cap: int = 0,
           permission: str = executor_port.READ_ONLY,
           allow_write: bool = False, executor: str = "",
-          actions: list = None, template: str = "") -> dict:
+          actions: list = None, template: str = "",
+          max_goal_rounds: int = gr.DEFAULT_MAX_ROUNDS) -> dict:
     global _THREAD
     goal = str(goal or "").strip()
     if template:
@@ -321,6 +417,7 @@ def start(goal: str, max_steps: int = 3, dry_run: bool = False,
         if _acts:
             st["actions"] = _acts
         st["root"] = str(ROOT)
+        st["goal_rounds"] = gr.new(goal, max_goal_rounds, now=st["created_at"])
         save_state(st)
         _log({"at": st["created_at"], "event": "start", "mission_id": st["mission_id"],
               "goal": goal, "max_steps": st["budget"]["max_steps"],
@@ -343,12 +440,46 @@ def _pick(action: str, mid: str = "") -> dict:
     return st
 
 
+def edit_goal(mid: str = "", goal: str = "", max_goal_rounds=None,
+              expected_revision=None) -> dict:
+    """编辑 goal 文本/上限；带 CAS 时拒绝陈旧 revision。"""
+    with _LOCK:
+        st = _pick("edit_goal", mid)
+        if not st.get("mission_id"):
+            return st
+        g = st.get("goal_rounds")
+        if not g:
+            return {"ok": False, "error": "mission has no goal_rounds",
+                    "state": _summ(st)}
+        payload = {}
+        if goal:
+            payload["goal"] = str(goal)[:4000]
+        if max_goal_rounds is not None:
+            payload["max_goal_rounds"] = int(max_goal_rounds)
+        try:
+            g = gr.update(g, "edit", payload,
+                          expected_revision=expected_revision)
+        except (ValueError, TypeError) as exc:
+            return {"ok": False, "error": str(exc), "state": _summ(st)}
+        st["goal_rounds"] = g
+        if goal:
+            st["goal"] = str(goal)[:4000]
+        st["updated_at"] = time.time()
+        save_state(st)
+        return {"ok": True, "state": _summ(st)}
+
+
 def pause(mid: str = "") -> dict:
     with _LOCK:
         st = _pick("pause", mid)
         if not st.get("mission_id"):
             return st
         st = loop.pause(st, now=time.time())
+        if st.get("goal_rounds"):
+            try:
+                st["goal_rounds"] = gr.update(st["goal_rounds"], "pause")
+            except ValueError:
+                pass
         save_state(st)
         return {"ok": True, "state": _summ(st), "missions": list_missions()}
 
@@ -358,6 +489,11 @@ def resume(mid: str = "") -> dict:
         st = _pick("resume", mid)
         if not st.get("mission_id"):
             return st
+        if st.get("goal_rounds"):
+            try:
+                st["goal_rounds"] = gr.update(st["goal_rounds"], "resume")
+            except ValueError:
+                pass
         st = loop.resume(st, now=time.time())
         save_state(st)
         return {"ok": True, "state": _summ(st), "missions": list_missions()}
@@ -374,6 +510,13 @@ def stop(mid: str = "") -> dict:
         st["status"] = loop.STATUS_BLOCKED
         st["stop_reason"] = "manual_stop"
         st["updated_at"] = time.time()
+        if st.get("goal_rounds"):
+            try:
+                st["goal_rounds"] = gr.update(
+                    st["goal_rounds"], "block",
+                    {"code": "manual-stop", "message": "user stopped mission"})
+            except ValueError:
+                pass
         save_state(st)
         return {"ok": True, "state": _summ(st), "missions": list_missions()}
 

@@ -2512,6 +2512,37 @@ def main() -> int:
     check("SA 工具结果剪枝在运行视图可见",
           "context_pruned" in js and "上下文裁剪" in js,
           "")
+    check("SA token 压力在运行视图可见",
+          "context_pressure" in js and "Token 压力" in js,
+          "")
+    check("SA 执行档位 fast/standard/deep 可配置",
+          'id="dgtf-agent-profile"' in html
+          and "applySaProfile" in js
+          and "/api/super_agent/profiles" in js,
+          "")
+    check("SA 任务面板显示 goal round 投影",
+          "s.goal_rounds" in js and "'Round '" in js,
+          "")
+    check("SA 自主任务可配置 Round 上限",
+          'id="sa-mission-rounds"' in html and "max_goal_rounds: maxRounds" in js,
+          "")
+    check("SA 权限预设显示 DSH sandbox/approval",
+          "/api/super_agent/permissions" in js
+          and "dgtf-agent-permission-hint" in html,
+          "")
+    check("SA 工作流阶段在运行视图可见",
+          "workflow_phase" in js and "工作流启动" in js,
+          "")
+    check("SA 后台工作流 job 在运行视图可见",
+          "workflow_job" in js and "后台工作流" in js,
+          "")
+    check("SA 后台工作流历史可查询",
+          "sa-wf-jobs" in html and "/api/super_agent/workflow_jobs" in js,
+          "")
+    check("SA 后台工作流完成可通知",
+          "saWfNotified" in js and "notifyDgtfAgent" in js
+          and "'后台工作流'" in js,
+          "")
     check("对话自动追踪最新消息：沿用跟随中/已暂停按钮 + 空闲跟随 + 用户滚动暂停",
           'id="dsh-follow-btn"' in html
           and html.count('id="dsh-follow-btn"') == 1

@@ -32,10 +32,12 @@ _AUTO_ACTIVE = {}
 _AUTO_LOCK = threading.Lock()
 DEFAULT_CONFIG = {
     "mode": "super",
+    "profile": "standard",
     "model": "deepseek-flash",
     "mcp_config": "",
     "backend": "dgtf_super_agent",
     "permission": "workspace-write",
+    "permission_preset": "workspace-write",
     "rounds": 1,
     "outer_rounds": 0,
     "layer_spiral_rounds": 0,
@@ -135,12 +137,24 @@ def load_config() -> dict:
     except Exception:  # noqa: BLE001
         pass
     cfg["mode"] = "super"
+    try:
+        from dgtf_super_agent.src.profiles import normalize as _prof_norm
+        cfg["profile"] = _prof_norm(cfg.get("profile"))
+    except Exception:
+        cfg["profile"] = str(cfg.get("profile") or "standard")
     cfg["model"] = str(cfg.get("model") or "deepseek-flash")[:80]
     cfg["mcp_config"] = str(cfg.get("mcp_config") or "")[:500]
     cfg["backend"] = str({"v2main":"dgtf_super_agent","team":"dgtf_super_agent","unified":"dgtf_super_agent","dgtf_super_agent":"dgtf_super_agent","dry":"dry"}.get(str(cfg.get("backend")), "dgtf_super_agent"))
     cfg["permission"] = str(cfg.get("permission") if cfg.get("permission") in
                             ("read-only", "workspace-write", "danger-full-access", "approval")
                             else "workspace-write")
+    try:
+        from dgtf_super_agent.src.permission_policy import (
+            preset_for_permission as _preset_for_perm)
+        cfg["permission_preset"] = _preset_for_perm(cfg.get("permission"))
+    except Exception:
+        cfg["permission_preset"] = str(cfg.get("permission_preset")
+                                       or "workspace-write")
     cfg["rounds"] = max(1, min(6, int(cfg.get("rounds") or 1)))
     cfg["max_steps"] = max(1, min(32, int(cfg.get("max_steps") or 8)))
     cfg["max_tool_steps"] = max(1, min(20, int(cfg.get("max_tool_steps") or 6)))
@@ -204,6 +218,12 @@ def load_config() -> dict:
 def save_config(updates: dict) -> dict:
     cfg = load_config()
     updates = updates or {}
+    if "profile" in updates:
+        try:
+            from dgtf_super_agent.src.profiles import normalize as _prof_norm
+            cfg["profile"] = _prof_norm(updates.get("profile"))
+        except Exception:
+            cfg["profile"] = str(updates.get("profile") or "standard")
     if "backend" in updates:
         _b = {"v2main":"dgtf_super_agent","team":"dgtf_super_agent","unified":"dgtf_super_agent","dgtf_super_agent":"dgtf_super_agent","dry":"dry"}.get(str(updates.get("backend")), "dgtf_super_agent")
         cfg["backend"] = _b
@@ -211,9 +231,23 @@ def save_config(updates: dict) -> dict:
         cfg["model"] = str(updates.get("model") or "deepseek-flash")[:80]
     if "mcp_config" in updates:
         cfg["mcp_config"] = str(updates.get("mcp_config") or "")[:500]
+    if "permission_preset" in updates:
+        try:
+            from dgtf_super_agent.src.permission_policy import (
+                normalize as _perm_norm, sa_permission as _perm_sp)
+            cfg["permission_preset"] = _perm_norm(updates.get("permission_preset"))
+            cfg["permission"] = _perm_sp(cfg["permission_preset"])
+        except Exception:
+            pass
     if "permission" in updates and updates.get("permission") in (
             "read-only", "workspace-write", "danger-full-access", "approval"):
         cfg["permission"] = updates["permission"]
+    try:
+        from dgtf_super_agent.src.permission_policy import (
+            preset_for_permission as _preset_for_perm)
+        cfg["permission_preset"] = _preset_for_perm(cfg.get("permission"))
+    except Exception:
+        pass
     if "max_tool_steps" in updates:
         try:
             cfg["max_tool_steps"] = max(1, min(20, int(updates.get("max_tool_steps") or 6)))
@@ -868,6 +902,11 @@ def list_agent_skills() -> list:
 
 
 def build_history_payload(history: list) -> dict:
+    try:
+        from dgtf_super_agent.src.session_projection import build_payload
+        return build_payload(history, keep_recent=8)
+    except Exception:
+        pass
     hist = list(history or [])
     older = hist[:-8]
     memory = ""
