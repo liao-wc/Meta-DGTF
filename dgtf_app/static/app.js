@@ -2635,12 +2635,62 @@ let saVizAnalyticsBusy = false;
 let saVizAnalyticsData = null;
 let saVizCoreData = {};
 let saVizSessionsTotal = 0;
+let saVizGovernanceData = {};
+let saVizDeliveryData = {};
+let saVizRadarScoresData = [];
+function _saVizCacheKey() { return 'meta_dgtf_sa_viz_cache_v1'; }
+function saveSaVizCache() {
+  try {
+    sessionStorage.setItem(_saVizCacheKey(), JSON.stringify({
+      at: Date.now(),
+      core: saVizCoreData || {},
+      runtime: saVizRuntimeData || {},
+      analytics: saVizAnalyticsData || {},
+    }));
+  } catch (_) {}
+}
+function loadSaVizCache() {
+  try {
+    const obj = JSON.parse(sessionStorage.getItem(_saVizCacheKey()) || 'null');
+    if (!obj || Date.now() - Number(obj.at || 0) > 60000) return null;
+    return obj;
+  } catch (_) {
+    return null;
+  }
+}
+function hydrateSaVizCache() {
+  const c = loadSaVizCache();
+  if (!c) return false;
+  try {
+    saVizCoreData = c.core || {};
+    saVizRuntimeData = c.runtime || {};
+    saVizAnalyticsData = c.analytics || {};
+    renderSaVizSaKpis();
+    renderSaVizRadar();
+    if (saVizRuntimeData.mi) {
+      renderSaVizTopology(saVizRuntimeData.sc, saVizRuntimeData.mi,
+                          saVizRuntimeData.dh);
+      renderSaVizMission(saVizRuntimeData.mi);
+      renderSaVizRuntime(saVizRuntimeData.sc, saVizRuntimeData.q,
+                         saVizRuntimeData.dh);
+    }
+    if (saVizAnalyticsData.runs !== undefined) {
+      renderSaVizHealth(saVizAnalyticsData);
+      renderSaVizHistory(saVizRuntimeData.mi);
+    }
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
 let saVizGlobalAt = 0;
 let saVizGlobalBusy = false;
 let saVizGlobalData = null;
 let saVizGlobalTimer = null;
 let saVizGovernanceAt = 0;
 let saVizGovernanceBusy = false;
+let saVizLearningAt = 0;
+let saVizLearningBusy = false;
 let saVizDeliveryAt = 0;
 let saVizDeliveryBusy = false;
 let saVizApprovalFilter = '';
@@ -2884,10 +2934,12 @@ async function loadSaVizRuntime(force) {
     renderSaVizSaKpis();
     renderSaVizTopology(saVizRuntimeData.sc, saVizRuntimeData.mi,
                         saVizRuntimeData.dh);
+    renderSaVizRadar();
     renderSaVizMission(saVizRuntimeData.mi);
     renderSaVizRuntime(saVizRuntimeData.sc, saVizRuntimeData.q,
                        saVizRuntimeData.dh);
     saVizRuntimeAt = Date.now();
+    saveSaVizCache();
     loadSaVizAnalytics(false);
   } finally {
     saVizRuntimeBusy = false;
@@ -3011,6 +3063,93 @@ function renderSaVizSaKpis() {
     return saVizKpiCard(x[0], x[1], x[2]);
   }).join('');
 }
+function saVizRadarScores() {
+  const core = saVizCoreData || {};
+  const st = saVizAnalyticsData || {};
+  const gm = saVizGlobalData || {};
+  const rt = saVizRuntimeData || {};
+  const gov = saVizGovernanceData || {};
+  const del = saVizDeliveryData || {};
+  const dash = gm.dash || {};
+  const cost = gm.cost || {};
+  const counts = dash.counts || {};
+  const feats = core.features || {};
+  const mi = (rt.mi && rt.mi.state) || {};
+  const status = String(mi.status || '');
+  const mission = status === 'done' ? 100
+    : (status === 'blocked' ? 40 : (status === 'running' ? 85 : 60));
+  const resources = Math.min(100,
+    (Number(counts.total_files || 0) / 20)
+    + Number((rt.sc || {}).skills || 0) * 2
+    + Number(saVizSessionsTotal || 0) / 300);
+  const costScore = Math.max(0, Math.min(100,
+    100 - Number((cost.current || {}).estimated_cost || 0) * 5));
+  const outRows = (gov.outbox && gov.outbox.outbox) || [];
+  const delivered = outRows.filter(function (x) {
+    return x.status === 'delivered' || x.status === 'done';
+  }).length;
+  const delivery = outRows.length ? (delivered / outRows.length * 100) : 70;
+  const sch = gov.schedule || {};
+  const schedule = sch.n ? Math.min(100,
+    Number(sch.unique_outcomes || 0) / Number(sch.n || 1) * 100) : 50;
+  const totalFeat = Number(feats.implemented || 0) + Number(feats.partial || 0)
+    + Number(feats.planned || 0);
+  const capability = totalFeat ? Number(feats.implemented || 0) / totalFeat * 100 : 50;
+  const exec = Math.min(100, Number(st.done_rate || 0) * 100);
+  const quality = Math.min(100, Number(st.health_score || 0));
+  return [
+    ['执行', exec], ['质量', quality], ['使命', mission],
+    ['资源', resources], ['成本', costScore], ['交付', delivery],
+    ['调度', schedule], ['能力', capability],
+  ];
+}
+function renderSaVizRadar() {
+  const el = $('#sa-viz-radar');
+  if (!el) return;
+  const scores = saVizRadarScores();
+  saVizRadarScoresData = scores;
+  const n = scores.length;
+  const cx = 120, cy = 120, R = 80;
+  const pt = function (i, r) {
+    const a = -Math.PI / 2 + i * 2 * Math.PI / n;
+    return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+  };
+  const poly = function (r) {
+    return scores.map(function (_, i) { return pt(i, r).map(function (v) {
+      return v.toFixed(1); }).join(','); }).join(' ');
+  };
+  const scorePoly = scores.map(function (x, i) {
+    return pt(i, R * Math.max(0, Math.min(100, x[1])) / 100).map(function (v) {
+      return v.toFixed(1); }).join(',');
+  }).join(' ');
+  const grid = [25, 50, 75, 100].map(function (level) {
+    return '<polygon points="' + poly(R * level / 100) + '" fill="none" stroke="rgba(140,170,200,.20)" stroke-width="1"/>';
+  }).join('');
+  const axes = scores.map(function (x, i) {
+    const p = pt(i, R);
+    const l = pt(i, R + 16);
+    return '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1)
+      + '" y2="' + p[1].toFixed(1) + '" stroke="rgba(140,170,200,.16)"/>'
+      + '<text x="' + l[0].toFixed(1) + '" y="' + l[1].toFixed(1)
+      + '" fill="#9fb2c8" font-size="10" text-anchor="middle" '
+      + 'dominant-baseline="middle">' + _vEsc(x[0]) + '</text>';
+  }).join('');
+  const dots = scores.map(function (x, i) {
+    const p = pt(i, R * Math.max(0, Math.min(100, x[1])) / 100);
+    return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1)
+      + '" r="2.4" fill="#7CD9A0"><title>' + _vEsc(x[0]) + '：'
+      + _vEsc(Math.round(x[1])) + '</title></circle>';
+  }).join('');
+  const legend = scores.map(function (x) {
+    return '<div class="row"><span>' + _vEsc(x[0]) + '</span><span>'
+      + _vEsc(Math.round(x[1])) + '</span></div>';
+  }).join('');
+  el.innerHTML = '<svg viewBox="0 0 240 240" role="img" aria-label="SA 全局健康雷达">'
+    + grid + axes
+    + '<polygon points="' + scorePoly
+    + '" fill="rgba(124,217,160,.18)" stroke="#7CD9A0" stroke-width="1.6"/>'
+    + dots + '</svg><div class="sa-viz-radar-legend">' + legend + '</div>';
+}
 function switchSaVizTab(name) {
   const page = $('#sa-viz');
   if (!page) return;
@@ -3023,7 +3162,7 @@ function switchSaVizTab(name) {
       s.dataset.vizGroup !== tab);
   });
   if (tab === 'overview') scheduleSaVizGlobal(false);
-  if (tab === 'quality') loadSaVizGovernance(false);
+  if (tab === 'quality') { loadSaVizGovernance(false); loadSaVizLearning(false); }
   if (tab === 'resources') loadSaVizDelivery(false);
 }
 function scheduleSaVizGlobal(force) {
@@ -3051,6 +3190,7 @@ async function loadSaVizGlobal(force) {
     saVizGlobalData = {dash: dash || {}, cost: cost || {}};
     saVizSessionsTotal = Number((sess && sess.total) || 0);
     renderSaVizSaKpis();
+    renderSaVizRadar();
     const c = (dash && dash.counts) || {};
     const p = (dash && dash.packed) || {};
     const stop = (dash && dash.stop) || {};
@@ -3115,6 +3255,10 @@ async function loadSaVizGovernance(force) {
     ]);
     const val = (ext && ext.validation) || {};
     const rows = val.rows || [];
+    saVizGovernanceData = {schedule: sch || {}, external: ext || {},
+                           signoff: sig || {}, outbox: outbox || {},
+                           proposals: props || {}};
+    renderSaVizRadar();
     const pass = rows.filter(function (x) { return x.status === 'pass'; }).length;
     const partial = rows.filter(function (x) { return x.status === 'partial'; }).length;
     const out = ((outbox && outbox.outbox) || []);
@@ -3151,6 +3295,60 @@ async function loadSaVizGovernance(force) {
     saVizGovernanceBusy = false;
   }
 }
+async function loadSaVizLearning(force) {
+  const el = $('#sa-viz-learning');
+  if (!el) return;
+  if (!force && Date.now() - saVizLearningAt < 10000) return;
+  if (saVizLearningBusy) return;
+  saVizLearningBusy = true;
+  try {
+    const [fb, skills, kn] = await Promise.all([
+      _vizTimeout(api('/api/sa/feedback?limit=20'), 5000),
+      _vizTimeout(api('/api/agent/skills'), 4000),
+      _vizTimeout(api('/api/agent/knowledge?limit=200'), 6000),
+    ]);
+    const stats = (fb && fb.stats) || {};
+    const cats = stats.categories || {};
+    const items = (fb && fb.items) || [];
+    const cards = [
+      ['反馈回合', stats.episodes || 0, ''],
+      ['状态', stats.states || 0, ''],
+      ['语义模式', stats.semantic_patterns || 0, ''],
+      ['人工反馈', stats.human_feedback || 0, ''],
+      ['后端', stats.backends || 0, ''],
+      ['技能', ((skills && skills.skills) || []).length, ''],
+      ['知识条目', ((kn && kn.items) || []).length, '最近200'],
+      ['分类合计', Object.keys(cats).reduce(function (a, k) {
+        return a + Number(cats[k] || 0); }, 0), ''],
+    ];
+    el.innerHTML = '<div class="sa-viz-kpis">'
+      + cards.map(function (x) { return saVizKpiCard(x[0], x[1], x[2]); }).join('')
+      + '</div><div class="sa-viz-kv">'
+      + _vizRows([
+        ['EML', stats.eml_enabled ? '启用' : '关闭'],
+        ['方法', stats.method || '-'],
+        ['分类', Object.keys(cats).map(function (k) {
+          return k + ' ' + cats[k]; }).join(' · ') || '-'],
+        ['知识样本', items.length ? '有反馈记录' : '无'],
+      ]) + '</div>'
+      + (items.length ? '<div class="sa-viz-sub">最近反馈</div>'
+        + items.slice(0, 6).map(function (x) {
+          const q = Number(x.quality || 0);
+          const ok = x.ok !== false;
+          return '<div class="sa-viz-row"><span class="sa-chip '
+            + (ok ? 'done' : 'failed') + '">'
+            + _vEsc((x.mode || x.task_class || 'run')) + '</span>'
+            + '<span class="grow">' + _vEsc(String(x.summary || x.task || '').slice(0, 90))
+            + '</span><span class="muted">q ' + _vEsc(q.toFixed(2))
+            + ' · ' + _vEsc((x.backend || '')) + '</span></div>';
+        }).join('') : '<div class="sa-viz-empty">暂无 SA 反馈记录</div>');
+    saVizLearningAt = Date.now();
+  } catch (_) {
+    el.innerHTML = '<div class="sa-viz-empty">SA 反馈数据读取失败</div>';
+  } finally {
+    saVizLearningBusy = false;
+  }
+}
 async function loadSaVizDelivery(force) {
   const el = $('#sa-viz-delivery');
   if (!el) return;
@@ -3163,6 +3361,8 @@ async function loadSaVizDelivery(force) {
       _vizTimeout(api('/api/dashboard'), 5000),
     ]);
     const rows = ((outbox && outbox.outbox) || []);
+    saVizDeliveryData = {outbox: outbox || {}};
+    renderSaVizRadar();
     const by = {};
     rows.forEach(function (x) { by[x.status || 'unknown'] = (by[x.status || 'unknown'] || 0) + 1; });
     const counts = (dash && dash.counts) || {};
@@ -3204,7 +3404,9 @@ async function loadSaVizAnalytics(force) {  const el = $('#sa-viz-health');
       renderSaVizHealth(saVizAnalyticsData);
       renderSaVizHistory((mi && mi.missions) ? mi : saVizRuntimeData.mi);
       renderSaVizSaKpis();
+      renderSaVizRadar();
       saVizAnalyticsAt = Date.now();
+      saveSaVizCache();
     } else {
       saVizAnalyticsAt = 0;
     }
@@ -3368,9 +3570,14 @@ async function loadSaViz(force) {
   }
   const _vizTab = page.querySelector('.sa-viz-tabs .pill.on');
   const _vizGroup = _vizTab ? _vizTab.getAttribute('data-sa-viz-tab') : 'overview';
+  if (!window.__saVizHydrated) {
+    window.__saVizHydrated = true;
+    try { hydrateSaVizCache(); } catch (_) {}
+  }
   if (_vizGroup === 'overview') scheduleSaVizGlobal(force);
-  else if (_vizGroup === 'quality') loadSaVizGovernance(force);
-  else if (_vizGroup === 'resources') loadSaVizDelivery(force);
+  else if (_vizGroup === 'quality') {
+    loadSaVizGovernance(force); loadSaVizLearning(force);
+  } else if (_vizGroup === 'resources') loadSaVizDelivery(force);
   if (!window.__saVizJobBound) {
     window.__saVizJobBound = true;
     const openRow = function (target) {
@@ -3444,7 +3651,9 @@ async function loadSaViz(force) {
       team: team, approval: approval, retention: r.retention || {},
       dsh: d, config: r.config || {},
     };
+    saveSaVizCache();
     renderSaVizSaKpis();
+    renderSaVizRadar();
     const reuseEl = $('#sa-viz-reuse');
     if (reuseEl) {
       reuseEl.innerHTML = _vBar([
@@ -19346,6 +19555,22 @@ async function loadBackendCircuit() {
     box.textContent = "熔断状态加载失败：" + String(e).slice(0, 120);
   }
 }
+async function resetSaCircuit() {
+  if (!window.confirm("解除全部后端熔断？下一轮会重新尝试这些后端。")) return;
+  try {
+    const r = await api("/api/sa/backends/circuit/reset", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({}), timeout_ms: 15000
+    });
+    const st = document.getElementById("sa-unified-status");
+    if (st) st.textContent = (r && r.ok) ? "已解除全部熔断" : "解除失败";
+    loadBackendCircuit();
+    loadSaDiagnostics();
+  } catch (e) {
+    const st = document.getElementById("sa-unified-status");
+    if (st) st.textContent = "解除熔断失败：" + String(e).slice(0, 160);
+  }
+}
 async function loadSaTrace() {
   const inp = document.getElementById("sa-trace-id");
   const box = document.getElementById("sa-trace-dump");
@@ -19441,6 +19666,8 @@ function _saInitApproval() {
   if (ae) ae.addEventListener("click", function () { _saExportApprovals(); });
   const cr = document.getElementById("sa-circuit-refresh");
   if (cr) cr.addEventListener("click", function () { loadBackendCircuit(); });
+  const crs = document.getElementById("sa-circuit-reset");
+  if (crs) crs.addEventListener("click", function () { resetSaCircuit(); });
   const _dr = document.getElementById("sa-dsh-refresh");
   if (_dr) _dr.addEventListener("click", function () { loadDshReuse(); });
   const _dy = document.getElementById("sa-dyn-refresh");

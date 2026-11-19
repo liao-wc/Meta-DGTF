@@ -2627,6 +2627,18 @@ def main() -> int:
           and "data-sa-viz-tab" in html
           and "loadSaVizGlobal" in js,
           "")
+    check("SA 可视化全局健康雷达",
+          'id="sa-viz-radar"' in html
+          and "renderSaVizRadar" in js
+          and "saVizRadarScores" in js,
+          "")
+    check("SA 可视化反馈与学习域",
+          'id="sa-viz-learning"' in html and "loadSaVizLearning" in js,
+          "")
+    check("SA 可视化缓存预热",
+          "saveSaVizCache" in js and "hydrateSaVizCache" in js
+          and "sessionStorage" in js,
+          "")
     check("SA 可视化主入口可见",
           'id="sa-viz-toggle"' in html and "toggleSaViz" in js
           and "SA可视化" in html,

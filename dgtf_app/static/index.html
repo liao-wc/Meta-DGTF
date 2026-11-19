@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.44">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.44">
-<link rel="stylesheet" href="/static/style.css?v=2.15.44">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.45">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.45">
+<link rel="stylesheet" href="/static/style.css?v=2.15.45">
 </head>
 <body class="stage-empty">
 <div id="star-sparkle" aria-hidden="true"></div>
@@ -598,6 +598,7 @@
           <div class="sa-history-label" style="margin-top:12px">后端熔断</div>
           <div class="searchbar tight" style="display:flex;justify-content:flex-end;gap:8px">
             <button id="sa-circuit-refresh" class="ghost" style="font-size:12px">刷新熔断</button>
+            <button id="sa-circuit-reset" class="ghost" style="font-size:12px">解除全部熔断</button>
           </div>
           <pre id="sa-circuit-dump" style="max-height:180px;overflow:auto;font-size:10px;color:#94a3b8;white-space:pre-wrap"></pre>
           <div class="sa-history-label" style="margin-top:12px">DSH 复用</div>
@@ -1031,6 +1032,11 @@
           <div id="sa-viz-topology" class="sa-viz-topology"><div class="sa-viz-empty">载入中…</div></div>
         </section>
 
+        <section class="sa-sec" data-viz-group="overview">
+          <div class="sa-sec-h">SA 全局健康雷达 <span class="muted" style="font-weight:400;font-size:10px">执行 / 质量 / 使命 / 资源 / 成本 / 交付 / 调度 / 能力</span></div>
+          <div id="sa-viz-radar" class="sa-viz-radar"><div class="sa-viz-empty">载入中…</div></div>
+        </section>
+
         <section class="sa-sec" data-viz-group="exec">
           <div class="sa-sec-h">当前使命 · Goal Round</div>
           <div id="sa-viz-mission"><div class="sa-viz-empty">载入中…</div></div>
@@ -1082,6 +1088,11 @@
         <section class="sa-sec" data-viz-group="quality">
           <div class="sa-sec-h">调度 · 验证 · 签署 · 投递</div>
           <div id="sa-viz-governance"><div class="sa-viz-empty">载入中…</div></div>
+        </section>
+
+        <section class="sa-sec" data-viz-group="quality">
+          <div class="sa-sec-h">SA 反馈与学习 <span class="muted" style="font-weight:400;font-size:10px">反馈 / 技能 / 知识</span></div>
+          <div id="sa-viz-learning"><div class="sa-viz-empty">载入中…</div></div>
         </section>
 
         <section class="sa-sec" data-viz-group="resources">
@@ -1345,7 +1356,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.15.44"></script>
+<script src="/static/app.js?v=2.15.45"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>

@@ -1,4 +1,4 @@
-【App 2.15.44（2026-11-19，APP OPS COVERAGE · 15 页面 + 16 受控操作）】· 引擎 V2.4.1
+【App 2.15.45（2026-11-19，APP OPS COVERAGE · 15 页面 + 16 受控操作）】· 引擎 V2.4.1
 【覆盖】app_ops 注册表；页面别名全量；受控 API 白名单；前端 app_operation；UI 4/4。
 【App 2.15.24（2026-11-19，ACTION RUNTIME III · 回执/命令策略/后端动态）】· 引擎 V2.4.1
 【运行时】工具轮数配置；前端 ack；command_policy；backend|name 统计与 preferred_backend；配置项。

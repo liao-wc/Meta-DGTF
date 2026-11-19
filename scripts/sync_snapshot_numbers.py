@@ -55,6 +55,9 @@ def build_replacements() -> list:
     if st:
         reps.append((r"(\| App selftest \| \*\*)\d+ / \d+(\*\*)",
                      r"\g<1>%d / %d\g<2>" % (st.get("pass", 0), st.get("fail", 0))))
+        # 正文行：App 自测：**N / M**
+        reps.append((r"(App 自测：\*\*)\d+ / \d+(\*\*)",
+                     r"\g<1>%d / %d\g<2>" % (st.get("pass", 0), st.get("fail", 0))))
     ac = _j("acceptance_latest.json")
     if ac:
         reps.append((r"(\| 一键验收（有服务） \| \*\*)PASS \d+ / SKIP \d+ / FAIL \d+(\*\*)",
