@@ -13435,6 +13435,7 @@ function openSheet(key) {
     try { loadDshReuse(); } catch (_) {}
     try { loadSaDiagnostics(); } catch (_) {}
     try { loadSaDeliveries(); } catch (_) {}
+    try { loadLongTasks(); } catch (_) {}
     try { loadDshReuse(); } catch (_) {}
   }
 
@@ -20251,6 +20252,48 @@ async function showSaDeliveryDetail() {
   });
   box.textContent = lines.join("\n");
 }
+async function loadLongTasks() {
+  const box = document.getElementById("sa-long-dump");
+  if (!box) return;
+  try {
+    const d = await api("/api/super_agent/long/tasks?limit=20");
+    const rows = (d && d.tasks) || [];
+    window.__saLongRows = rows;
+    if (!rows.length) { box.textContent = "暂无待续跑长任务"; return; }
+    box.textContent = rows.map(function (r) {
+      return "id=" + String(r.id || "")
+        + " · " + String(r.next || 0) + "/" + String(r.total || 0)
+        + " · " + String(r.task || "").slice(0, 120);
+    }).join("\n");
+    const inp = document.getElementById("sa-long-id");
+    if (inp && !inp.value && rows[0]) inp.value = String(rows[0].id || "");
+  } catch (e) {
+    box.textContent = "长任务列表加载失败：" + String(e).slice(0, 160);
+  }
+}
+async function resumeLongTask() {
+  const inp = document.getElementById("sa-long-id");
+  const box = document.getElementById("sa-long-dump");
+  const id = String((inp && inp.value) || "").trim();
+  if (!id) { if (box) box.textContent = "请填写长任务状态 id"; return; }
+  if (box) box.textContent = "续跑中：" + id + " ...";
+  try {
+    const r = await api("/api/super_agent/unified/run", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        task: "长任务续跑 " + id + " 确认执行",
+        mode: "auto", async: false, dispatch: true,
+        permission: "danger-full-access"
+      }), timeout_ms: 240000
+    });
+    const run = (r && r.run) || {};
+    if (box) box.textContent = "续跑 " + id + " · " + String(run.status || "")
+      + "\n\n" + String(run.final || r.error || "");
+    loadLongTasks();
+  } catch (e) {
+    if (box) box.textContent = "续跑失败：" + String(e).slice(0, 200);
+  }
+}
 async function loadSaTrace() {
   const inp = document.getElementById("sa-trace-id");
   const box = document.getElementById("sa-trace-dump");
@@ -20360,6 +20403,10 @@ function _saInitApproval() {
   if (_dlm) _dlm.addEventListener("click", function () { mergeSaDelivery(); });
   const _dld = document.getElementById("sa-delivery-detail");
   if (_dld) _dld.addEventListener("click", function () { showSaDeliveryDetail(); });
+  const _llr = document.getElementById("sa-long-refresh");
+  if (_llr) _llr.addEventListener("click", function () { loadLongTasks(); });
+  const _lls = document.getElementById("sa-long-resume");
+  if (_lls) _lls.addEventListener("click", function () { resumeLongTask(); });
   const close = document.getElementById("sa-op-result-close");
   if (close) close.addEventListener("click", function () {
     const b = document.getElementById("sa-op-result");

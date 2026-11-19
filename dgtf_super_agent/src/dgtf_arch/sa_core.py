@@ -698,6 +698,33 @@ def _long_state_delete(root, rid):
         pass
 
 
+def list_long_task_states(root, limit: int = 50) -> list:
+    """列出可续跑的长任务状态（UI 用）。"""
+    import json
+    rows = []
+    try:
+        d = _long_state_dir(root)
+        files = sorted(d.glob("*.json"),
+                       key=lambda f: f.stat().st_mtime, reverse=True)
+    except Exception:
+        files = []
+    for f in files[:max(1, min(200, int(limit or 50)))]:
+        try:
+            x = json.loads(f.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        steps = x.get("steps") or []
+        rows.append({
+            "id": str(x.get("id") or f.stem),
+            "next": int(x.get("next") or 0),
+            "total": len(steps),
+            "task": str(x.get("task") or "")[:200],
+            "created": float(x.get("created") or 0),
+            "changed": list(x.get("changed") or []),
+        })
+    return rows
+
+
 def _long_task_result(task: str, c: dict, emit=None):
     """对话框长链路任务：read/write/verify/source_delivery/py_compile/test + 断点续跑。"""
     import json

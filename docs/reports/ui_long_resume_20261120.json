@@ -1,0 +1,8 @@
+{
+ "schema": "dgtf.ui_long_resume.v1",
+ "ts": 1795113994.489856,
+ "list_text": "id=lt-edaeb4d7 · 1/2 · 长任务：{\"steps\": [{\"op\": \"read\", \"path\": \"docs/acceptance_latest.json\", \"expect_contains\": \"\\\"passed\\\": 40\"}, {\"op\": \"read\"",
+ "id": "lt-edaeb4d7",
+ "resume_text": "续跑 lt-edaeb4d7 · done\n\n长任务完成：2/2 步完成\n2. read tmp/ui_resume_missing.txt ok（2 字）",
+ "ok": true
+}
