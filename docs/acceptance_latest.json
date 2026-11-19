@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.acceptance.v1",
- "ts": 1795070889.830331,
- "iso": "2026-11-19T14:48:09",
+ "ts": 1795072009.0803487,
+ "iso": "2026-11-19T15:06:49",
  "with_service": false,
  "skip_service": true,
  "require_all": false,
@@ -12,43 +12,43 @@
   {
    "name": "fast_gate",
    "status": "PASS",
-   "sec": 43.7,
+   "sec": 43.3,
    "reason": ""
   },
   {
    "name": "guard_fix_selftest",
    "status": "PASS",
-   "sec": 2.6,
+   "sec": 2.9,
    "reason": ""
   },
   {
    "name": "fresh_selftest",
    "status": "PASS",
-   "sec": 0.5,
+   "sec": 1.0,
    "reason": ""
   },
   {
    "name": "v2_tests",
    "status": "PASS",
-   "sec": 355.3,
+   "sec": 257.9,
    "reason": ""
   },
   {
    "name": "replay_guard",
    "status": "PASS",
-   "sec": 3.0,
+   "sec": 3.1,
    "reason": ""
   },
   {
    "name": "process_gate_guard",
    "status": "PASS",
-   "sec": 2.5,
+   "sec": 2.8,
    "reason": ""
   },
   {
    "name": "app_plan_matrix",
    "status": "PASS",
-   "sec": 0.7,
+   "sec": 0.6,
    "reason": ""
   },
   {
@@ -60,25 +60,25 @@
   {
    "name": "compare_eval_selftest",
    "status": "PASS",
-   "sec": 1.3,
+   "sec": 0.9,
    "reason": ""
   },
   {
    "name": "local_ranks_last",
    "status": "PASS",
-   "sec": 1.2,
+   "sec": 0.7,
    "reason": ""
   },
   {
    "name": "train_guard",
    "status": "PASS",
-   "sec": 39.7,
+   "sec": 31.5,
    "reason": ""
   },
   {
    "name": "app_cache_bypass",
    "status": "PASS",
-   "sec": 0.4,
+   "sec": 0.5,
    "reason": ""
   },
   {
@@ -102,7 +102,7 @@
   {
    "name": "probe_cover_wide",
    "status": "PASS",
-   "sec": 3.3,
+   "sec": 4.3,
    "reason": ""
   },
   {
@@ -114,7 +114,7 @@
   {
    "name": "outputs_consistency",
    "status": "PASS",
-   "sec": 1.8,
+   "sec": 2.4,
    "reason": ""
   },
   {
@@ -126,19 +126,19 @@
   {
    "name": "scenario_matrix_guard",
    "status": "PASS",
-   "sec": 0.2,
+   "sec": 0.3,
    "reason": ""
   },
   {
    "name": "openai_shim",
    "status": "PASS",
-   "sec": 1.5,
+   "sec": 1.6,
    "reason": ""
   },
   {
    "name": "graph_sampling",
    "status": "PASS",
-   "sec": 0.3,
+   "sec": 0.4,
    "reason": ""
   },
   {
@@ -150,13 +150,13 @@
   {
    "name": "mem_reclaim",
    "status": "PASS",
-   "sec": 15.1,
+   "sec": 13.6,
    "reason": ""
   },
   {
    "name": "max_new_cap",
    "status": "PASS",
-   "sec": 1.5,
+   "sec": 1.6,
    "reason": ""
   },
   {
@@ -168,13 +168,13 @@
   {
    "name": "dynamic_opt",
    "status": "PASS",
-   "sec": 5.3,
+   "sec": 5.7,
    "reason": ""
   },
   {
    "name": "fused_optimal",
    "status": "PASS",
-   "sec": 4.3,
+   "sec": 2.6,
    "reason": ""
   },
   {
@@ -186,7 +186,7 @@
   {
    "name": "daosheng_unified",
    "status": "PASS",
-   "sec": 1.1,
+   "sec": 0.6,
    "reason": ""
   },
   {
@@ -204,43 +204,43 @@
   {
    "name": "sa_dispatch_policy",
    "status": "PASS",
-   "sec": 1.0,
+   "sec": 0.6,
    "reason": ""
   },
   {
    "name": "sa_architecture_contract",
    "status": "PASS",
-   "sec": 1.2,
+   "sec": 0.5,
    "reason": ""
   },
   {
    "name": "sa_kernel_port",
    "status": "PASS",
-   "sec": 11.4,
+   "sec": 6.9,
    "reason": ""
   },
   {
    "name": "sa_chat_parity",
    "status": "PASS",
-   "sec": 7.1,
+   "sec": 3.6,
    "reason": ""
   },
   {
    "name": "sa_engine_takeover",
    "status": "PASS",
-   "sec": 2.7,
+   "sec": 1.6,
    "reason": ""
   },
   {
    "name": "sa_perf",
    "status": "PASS",
-   "sec": 6.0,
+   "sec": 3.8,
    "reason": ""
   },
   {
    "name": "dgtf_native",
    "status": "PASS",
-   "sec": 2.1,
+   "sec": 1.2,
    "reason": ""
   },
   {
@@ -252,7 +252,7 @@
   {
    "name": "sa_full_power",
    "status": "PASS",
-   "sec": 2.7,
+   "sec": 2.2,
    "reason": ""
   },
   {
@@ -264,19 +264,19 @@
   {
    "name": "sa_vision_pipeline",
    "status": "PASS",
-   "sec": 2.6,
+   "sec": 2.0,
    "reason": ""
   },
   {
    "name": "dsweb_flags",
    "status": "PASS",
-   "sec": 0.6,
+   "sec": 0.5,
    "reason": ""
   },
   {
    "name": "sa_all_capabilities",
    "status": "PASS",
-   "sec": 3.5,
+   "sec": 3.1,
    "reason": ""
   },
   {
@@ -294,13 +294,13 @@
   {
    "name": "zerocost_login_probe",
    "status": "PASS",
-   "sec": 0.6,
+   "sec": 0.3,
    "reason": ""
   },
   {
    "name": "sa_autonomy_gaps",
    "status": "PASS",
-   "sec": 39.4,
+   "sec": 28.3,
    "reason": ""
   }
  ],

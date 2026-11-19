@@ -1,30 +1,30 @@
 {
  "ok": true,
- "generated_at": 1794967234.208559,
+ "generated_at": 1795071914.6423745,
  "counts": {
-  "packed": 209,
-  "md": 1388,
-  "run_json": 460,
+  "packed": 215,
+  "md": 1400,
+  "run_json": 472,
   "verified": 48,
   "needs_evidence": 5,
-  "unverified": 156,
-  "answer_ready_false": 170,
+  "unverified": 162,
+  "answer_ready_false": 176,
   "missing_quality": 0,
   "stale_30d": 0
  },
  "qualities": {
   "verified": 48,
-  "unverified": 156,
+  "unverified": 162,
   "needs_evidence": 5
  },
  "top_flags": [
   [
    "duty_short",
-   117
+   118
   ],
   [
    "all_closure_unavailable",
-   107
+   112
   ],
   [
    "core_audit_gaps",
@@ -32,7 +32,7 @@
   ],
   [
    "all_closure_gaps",
-   35
+   36
   ],
   [
    "probe_no_target_covered",
@@ -67,20 +67,20 @@
    8
   ],
   [
+   "unsaid_overused(3)",
+   5
+  ],
+  [
    "expand_imbalanced",
    5
   ],
   [
-   "unsaid_overused(3)",
+   "unsaid_overused(5)",
    4
   ],
   [
    "unsaid_overused(4)",
    4
-  ],
-  [
-   "unsaid_overused(5)",
-   3
   ],
   [
    "too_many_amp_candidates(73%)",
@@ -101,33 +101,33 @@
  ],
  "top_stops": [],
  "routes": {
-  "0,1,both,all": 108,
+  "0,1,both,all": 112,
   "1": 1,
   "0": 1,
   "0,1": 20,
-  "1,0": 60,
+  "1,0": 61,
   "0,1,0,both,all": 4,
   "1,0,1,both,all": 6
  },
  "run_status": {
-  "error": 15,
-  "done": 367,
+  "error": 19,
+  "done": 370,
   "cancelled": 49,
-  "interrupted": 25,
+  "interrupted": 30,
   "?": 1,
   "paused": 3
  },
- "duplicate_questions": 14,
- "missing_md_n": 37,
- "missing_pack_n": 1216,
+ "duplicate_questions": 16,
+ "missing_md_n": 38,
+ "missing_pack_n": 1223,
  "issues": [],
  "warnings": [
-  "packed 无 md：37 条",
-  "md 无 packed：1216 条",
-  "异常 run 状态：error=15, interrupted=25",
-  "重复题目：14 组",
+  "packed 无 md：38 条",
+  "md 无 packed：1223 条",
+  "异常 run 状态：error=19, interrupted=30",
+  "重复题目：16 组",
   "needs_evidence：5",
-  "answer_ready=false：170"
+  "answer_ready=false：176"
  ],
  "recommendations": [
   "优先复核 needs_evidence：按官方源/联网策略补证，不要只改分类",

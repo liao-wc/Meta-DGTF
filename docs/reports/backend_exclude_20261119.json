@@ -1,0 +1,65 @@
+{
+ "schema": "dgtf.sa.backend_exclude.v1",
+ "stats": {
+  "backend|sa_core": {
+   "n": 20,
+   "ok": 19,
+   "latency_ms": 1730.19
+  },
+  "backend|remote": {
+   "n": 7,
+   "ok": 0,
+   "latency_ms": 45283.06
+  },
+  "backend|dry": {
+   "n": 2,
+   "ok": 2,
+   "latency_ms": 0.0
+  },
+  "backend|local": {
+   "n": 1,
+   "ok": 1,
+   "latency_ms": 11685.4
+  }
+ },
+ "route_trace": {
+  "trace_id": "route-3981baf19eed",
+  "selected": "dsh",
+  "candidates": [
+   "dsh",
+   "workbuddy_chat",
+   "workbuddy_tools",
+   "deepseek_web",
+   "workbuddy_web",
+   "engine",
+   "mission"
+  ],
+  "unavailable": [
+   {
+    "name": "actions",
+    "why": "没有动作清单"
+   },
+   {
+    "name": "dry",
+    "why": "演练后端仅在 dry_run=true 时启用"
+   },
+   {
+    "name": "local",
+    "why": "本地 8773 不是通用模型（实测只回 QA 校验 JSON），默认关闭"
+   },
+   {
+    "name": "planned_actions",
+    "why": "任务规划默认关闭：网页版在长会话下 DOM 快照会截断回复，实测 40s 必败；需要新会话时传 allow_planning=true"
+   },
+   {
+    "name": "remote",
+    "why": "excluded_by_ctx"
+   }
+  ]
+ },
+ "policy": {
+  "min_n": 4,
+  "max_success": 0.35,
+  "action": "exclude_backends"
+ }
+}

@@ -233,6 +233,19 @@ class TestMoreRuntime(unittest.TestCase):
             pref = route_preference(td, "你好", {}, reg, min_n=2)
         self.assertEqual(pref, "a")
 
+    def test_failing_backends(self):
+        from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+            ActionStats, failing_backends)
+        with tempfile.TemporaryDirectory() as td:
+            st = ActionStats(td)
+            for _ in range(5):
+                st.record("backend", "bad", False, 1000)
+            for _ in range(5):
+                st.record("backend", "good", True, 100)
+            bad = failing_backends(td, min_n=4, max_success=0.4)
+        self.assertIn("bad", bad)
+        self.assertNotIn("good", bad)
+
 
 if __name__ == "__main__":
     unittest.main()

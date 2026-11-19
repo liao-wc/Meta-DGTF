@@ -560,3 +560,23 @@ def route_preference(root, task: str, ctx: dict, registry,
         if best is None or score > best[0]:
             best = (score, name)
     return best[1] if best else ""
+
+
+def failing_backends(root=".", min_n: int = 4, max_success: float = 0.35) -> list:
+    """找出样本足够且成功率过低的后端，用于本轮 exclude（避免反复失败重试）。"""
+    try:
+        rows = (ActionStats(root).load().get("rows") or {})
+    except Exception:
+        return []
+    out = []
+    for key, row in rows.items():
+        if not str(key).startswith("backend|"):
+            continue
+        n = int((row or {}).get("n") or 0)
+        if n < int(min_n):
+            continue
+        name = str(key).split("|", 1)[1]
+        ok = int((row or {}).get("ok") or 0) / max(1, n)
+        if ok < float(max_success):
+            out.append(name)
+    return sorted(out)

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.30"
+APP_VERSION = "2.15.31"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -22812,6 +22812,14 @@ class Handler(BaseHTTPRequestHandler):
                                 _d_ctx["prefer_backend"] = _rp
                         if not bool(_payload_ur.get("dry_run")) and not bool(
                                 _payload_ur.get("perf_probe")):
+                            from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                                failing_backends as _bad_be)
+                            _bad = _bad_be(
+                                Path(__file__).resolve().parent.parent)
+                            if _bad:
+                                _ex0 = list(_d_ctx.get("exclude_backends") or [])
+                                _d_ctx["exclude_backends"] = sorted(
+                                    set([str(x) for x in _ex0] + _bad))
                             from dgtf_super_agent.src.dgtf_arch.action_runtime import (
                                 trace_route as _trace_route)
                             _rt = _trace_route(
