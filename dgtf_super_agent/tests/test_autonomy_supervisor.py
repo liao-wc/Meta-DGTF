@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -124,6 +125,21 @@ class TestChiefGuardian(unittest.TestCase):
                       "guard_events.jsonl").read_text(encoding="utf-8")
             self.assertIn("app_pid_changed", events)
             self.assertIn('"external": true', events)
+
+    def test_app_flapping_metric(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            now = time.time()
+            st = guard_mod._load_state(root)
+            st["app_pid_change_history"] = [now - 60 * i for i in range(7)]
+            st["app_outage_history"] = [now - 60]
+            guard_mod._save_state(root, st)
+            supervise(td, {"app": {"ok": True, "pid": 123}},
+                      cooldown_s=9999)
+            snap = status(td)
+            self.assertEqual(snap["app_pid_changes_1h"], 7)
+            self.assertEqual(snap["app_outages_1h"], 1)
+            self.assertTrue(snap["app_flapping"])
 
     def test_chief_restart_pid_change_is_not_external(self):
         with tempfile.TemporaryDirectory() as td:

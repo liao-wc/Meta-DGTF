@@ -160,12 +160,14 @@ def main() -> int:
     ck("App 总守护（SA 自主层）", chief.get("online") or chief.get("stopped"),
        "online=%s role=%s age_s=%s stopped=%s daemon_pid=%s "
        "app_pid=%s uptime_s=%s pid_changes=%s external_pid_changes=%s "
-       "outages=%s last_outage_s=%s"
+       "pid_changes_1h=%s outages=%s outages_1h=%s flapping=%s last_outage_s=%s"
        % (chief.get("online"), chief.get("role"), chief.get("age_s"),
           chief.get("stopped"), chief.get("pid"), _cg.get("app_pid"),
           _cg.get("app_uptime_s"), _cg.get("app_pid_changes"),
           _cg.get("external_app_pid_changes") or 0,
-          _cg.get("app_outages"), _cg.get("last_outage_s")),
+          _cg.get("app_pid_changes_1h") or 0,
+          _cg.get("app_outages"), _cg.get("app_outages_1h") or 0,
+          _cg.get("app_flapping"), _cg.get("last_outage_s")),
        hard=not chief.get("stopped"))
     _pj = _cg.get("project_ok")
     if _pj is not None:

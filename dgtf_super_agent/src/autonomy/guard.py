@@ -265,6 +265,12 @@ def supervise(root=".", sensors: dict = None, launcher=None,
     st["external_app_pid_changes"] = int(
         st.get("external_app_pid_changes") or 0)
     st["app_outages"] = int(st.get("app_outages") or 0)
+    st["app_pid_change_history"] = [
+        float(x) for x in (st.get("app_pid_change_history") or [])
+        if float(x) > now - 86400][-100:]
+    st["app_outage_history"] = [
+        float(x) for x in (st.get("app_outage_history") or [])
+        if float(x) > now - 86400][-100:]
     # App 身份/重启追踪：即使健康检查没抓到短暂 downtime，PID 变化也能记到。
     _pid = 0
     try:
@@ -297,6 +303,8 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 _last_restart = 0.0
             _external = not (_last_restart
                              and 0 <= now - _last_restart <= 90)
+            st["app_pid_change_history"] = list(
+                st.get("app_pid_change_history") or [])[-99:] + [now]
             if _external:
                 st["external_app_pid_changes"] = int(
                     st.get("external_app_pid_changes") or 0) + 1
@@ -331,8 +339,17 @@ def supervise(root=".", sensors: dict = None, launcher=None,
         if not st.get("app_down_since"):
             st["app_down_since"] = now
             st["app_outages"] = int(st.get("app_outages") or 0) + 1
+            st["app_outage_history"] = list(
+                st.get("app_outage_history") or [])[-99:] + [now]
             _event(r, {"ts": now, "role": ROLE, "event": "app_down",
                        "error": str(app.get("error") or "")[:200]})
+    # 动态稳定性：最近 1h 的 pid 变化/outage 计数与 flapping 标记。
+    st["app_pid_changes_1h"] = _recent_count(
+        st.get("app_pid_change_history"), now, 3600)
+    st["app_outages_1h"] = _recent_count(
+        st.get("app_outage_history"), now, 3600)
+    st["app_flapping"] = bool(st["app_pid_changes_1h"] >= 6
+                              or st["app_outages_1h"] >= 3)
     # 指数退避：300s → 600 → 1200 → 2400；degraded 后固定 30 分钟一次。
     eff_cooldown = float(cooldown_s) * (2 ** min(attempts, 4))
     if st["degraded"]:
@@ -449,7 +466,26 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 "project_ok": st.get("project_ok"),
                 "project_anomalies": st.get("project_anomalies") or [],
                 "mission_worker_starts": int(st.get("mission_worker_starts") or 0),
+                "app_pid_changes_1h": int(st.get("app_pid_changes_1h") or 0),
+                "app_outages_1h": int(st.get("app_outages_1h") or 0),
+                "app_flapping": bool(st.get("app_flapping")),
                 "dsh_gui_running": bool(st.get("dsh_gui_running"))}}
+
+
+def _recent_count(history, now: float, window_s: float) -> int:
+    """历史时间戳中最近 window_s 内的数量（容错）。"""
+    n = 0
+    try:
+        for t in history or []:
+            try:
+                age = now - float(t)
+            except Exception:  # noqa: BLE001
+                continue
+            if 0 <= age <= window_s:
+                n += 1
+    except Exception:  # noqa: BLE001
+        return 0
+    return n
 
 
 def next_interval(base: float = 15.0, result: dict = None) -> float:
@@ -499,6 +535,9 @@ def status(root=".") -> dict:
             "project_ok": st.get("project_ok"),
             "project_anomalies": st.get("project_anomalies") or [],
             "mission_worker_starts": int(st.get("mission_worker_starts") or 0),
+            "app_pid_changes_1h": int(st.get("app_pid_changes_1h") or 0),
+            "app_outages_1h": int(st.get("app_outages_1h") or 0),
+            "app_flapping": bool(st.get("app_flapping")),
             "dsh_gui_running": bool(st.get("dsh_gui_running")),
             "last_actions": st.get("last_actions") or [],
             "last_error": st.get("last_app_error") or ""}

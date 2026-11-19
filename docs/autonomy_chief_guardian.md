@@ -144,6 +144,10 @@ python scripts/app_system_check.py --repair    # 巡检：缺失时自动拉起�
 
 ## 9. 外部重启归因（2026-11-19）
 
+- **App flapping 指标**：state/heartbeat 记录最近 1h 的 `app_pid_changes_1h` 与
+  `app_outages_1h`；1h 内 pid 变化 ≥6 或 outage ≥3 标记 `app_flapping`，
+  系统检查展示，用于识别“稳定运行 vs 频繁重启”趋势。
+
 - guard state/status/heartbeat 增加 `external_app_pid_changes`：两次 tick 间 pid 变化，
   若 90s 内没有总守护自己的 `last_app_restart`，记为外部重启；`app_pid_changed`
   事件带 `external: true/false` 与 `last_restart_age_s`；系统检查展示
