@@ -262,6 +262,8 @@ def supervise(root=".", sensors: dict = None, launcher=None,
     st["app_attempts"] = attempts
     st["degraded"] = bool(st.get("degraded"))
     st["app_pid_changes"] = int(st.get("app_pid_changes") or 0)
+    st["external_app_pid_changes"] = int(
+        st.get("external_app_pid_changes") or 0)
     st["app_outages"] = int(st.get("app_outages") or 0)
     # App 身份/重启追踪：即使健康检查没抓到短暂 downtime，PID 变化也能记到。
     _pid = 0
