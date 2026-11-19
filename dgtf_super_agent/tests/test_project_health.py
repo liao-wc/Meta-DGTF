@@ -84,6 +84,23 @@ class TestProjectHealth(unittest.TestCase):
         self.assertNotIn("mission_claim_lock_stale", kinds)
         self.assertEqual(d["components"]["missions"]["stale_n"], 1)
 
+    def test_app_health_fields_are_exposed(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, m = self._mk(td)
+            d = ph.snapshot(td, {"app": {
+                "ok": True, "version": "2.15.32", "health_ok": False,
+                "local_chain_ok": False, "failed_checks": ["outputs_dir"],
+                "warnings": 2, "stale": True},
+                "dsh": {"ok": True},
+                "architecture": {"ok": True}}, force=True)
+        kinds = {a.get("kind") for a in d["anomalies"]}
+        self.assertIn("local_chain_degraded", kinds)
+        self.assertIn("app_health_degraded", kinds)
+        self.assertIn("app_health_stale", kinds)
+        self.assertFalse(d["components"]["app"]["local_chain_ok"])
+        self.assertEqual(d["components"]["app"]["failed_checks"],
+                         ["outputs_dir"])
+
     def test_queue_stall_is_reported(self):
         with tempfile.TemporaryDirectory() as td:
             root, m = self._mk(td)

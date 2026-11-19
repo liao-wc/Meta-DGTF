@@ -37,6 +37,9 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
   总守护安全拉起一个 mission_worker（120s 冷却，OS 锁防重复）。
 - **动态节拍**：正常 15s；项目 high 异常（project_ok=False）10s；degraded/App down 5s；
   心跳记录 next_interval；low 异常（熔断/证据过期）不改变节拍。
+- **App 内部健康覆盖**：`/api/health` 的 ok、local_chain.ok、checks 失败项、
+  warnings 数、stale 进入 `sensors.app`/全域快照；local_chain 降级、
+  health 失败/检查项失败报 med，stale 报 low。
 - **队列覆盖**：`super_agent_queue.json` 的 queued/running/done/error 与最老
   queued 年龄进入全域快照；queued>0 且最老 >600s 报 `queue_stalled`(med)，
   queued>20 报 `queue_backlog`(low)。

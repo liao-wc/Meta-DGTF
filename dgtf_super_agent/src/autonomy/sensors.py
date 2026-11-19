@@ -244,12 +244,39 @@ def collect(root=".", check_app: bool = True) -> dict:
                     health = json.loads(body.decode("utf-8", "replace"))
                 except Exception:
                     health = {}
+                _lca = health.get("local_chain")
+                _lca = _lca if isinstance(_lca, dict) else {}
+                _checks = health.get("checks")
+                _failed = ([k for k, v in _checks.items()
+                            if v is False][:10]
+                           if isinstance(_checks, dict) else [])
+                _warns = health.get("warnings")
                 out["app"] = {"ok": 200 <= resp.status < 500,
                               "status": resp.status,
                               "version": str(((health.get("app") or {})
                                               .get("version")) or ""),
                               "engine": str(((health.get("engine") or {})
-                                             .get("version")) or "")}
+                                             .get("version")) or ""),
+                              "health_ok": (health.get("ok")
+                                            if "ok" in health else None),
+                              "local_chain_ok": _lca.get("ok"),
+                              "failed_checks": _failed,
+                              "warnings": (len(_warns)
+                                           if isinstance(_warns, list) else 0),
+                              "stale": bool(health.get("stale"))}
+                if health.get("ok") is False:
+                    out["anomalies"].append({
+                        "kind": "app_health_degraded", "severity": "med"})
+                if _failed:
+                    out["anomalies"].append({
+                        "kind": "app_health_check_failed", "severity": "med",
+                        "detail": ",".join(_failed)[:200]})
+                if _lca.get("ok") is False:
+                    out["anomalies"].append({
+                        "kind": "local_chain_degraded", "severity": "med"})
+                if health.get("stale"):
+                    out["anomalies"].append({
+                        "kind": "app_health_stale", "severity": "low"})
         except urllib.error.HTTPError as exc:
             # Auth/route errors still mean the HTTP service is alive.
             if exc.code in (401, 403, 404):

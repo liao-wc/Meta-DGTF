@@ -211,9 +211,24 @@ def snapshot(root=".", sensors: dict = None, force: bool = False) -> dict:
     app = dict(s.get("app") or {})
     dsh = dict(s.get("dsh") or {})
     arch = dict(s.get("architecture") or {})
-    comps["app"] = {"ok": app.get("ok"), "version": app.get("version")}
+    comps["app"] = {
+        "ok": app.get("ok"), "version": app.get("version"),
+        "health_ok": app.get("health_ok"),
+        "local_chain_ok": app.get("local_chain_ok"),
+        "failed_checks": list(app.get("failed_checks") or [])[:8],
+        "warnings": app.get("warnings"), "stale": app.get("stale")}
     comps["dsh"] = {"ok": dsh.get("ok"), "state": dsh.get("state")}
     comps["architecture"] = {"ok": arch.get("ok")}
+    if app.get("local_chain_ok") is False:
+        anomalies.append({"kind": "local_chain_degraded",
+                          "severity": "med"})
+    if (app.get("health_ok") is False
+            or app.get("failed_checks")):
+        anomalies.append({"kind": "app_health_degraded",
+                          "severity": "med"})
+    if app.get("stale"):
+        anomalies.append({"kind": "app_health_stale",
+                          "severity": "low"})
     bge = _http_json("http://127.0.0.1:8771/health")
     llm = _http_json("http://127.0.0.1:8772/health")
     shim = _port_open(8773)
