@@ -4,12 +4,12 @@
   {
    "name": "chat p95",
    "ok": true,
-   "detail": "162.3ms (baseline 45.6, samples=[162.3])"
+   "detail": "143.9ms (baseline 45.6, samples=[143.9])"
   },
   {
    "name": "plan p95",
    "ok": true,
-   "detail": "0.020ms"
+   "detail": "0.030ms"
   },
   {
    "name": "run.json size",
@@ -24,41 +24,41 @@
   {
    "name": "cold import",
    "ok": true,
-   "detail": "169ms"
+   "detail": "170ms"
   },
   {
    "name": "app dry p95",
    "ok": true,
-   "detail": "23.2ms (samples=[23.2])"
+   "detail": "47.4ms (samples=[47.4])"
   }
  ],
  "current": {
   "schema": "meta_dgtf.super_agent.perf_baseline.v1",
-  "created": "2026-11-20T07:04:39",
+  "created": "2026-11-20T07:35:36",
   "python": "3.13.15",
   "platform": "Windows-11-10.0.26300-SP0",
   "pipeline_chat_ms": {
    "n": 20,
-   "p50": 135.32,
-   "p95": 162.3,
-   "min": 107.79,
-   "max": 200.8,
-   "mean": 139.18
+   "p50": 121.35,
+   "p95": 143.93,
+   "min": 105.15,
+   "max": 145.86,
+   "mean": 124.82
   },
   "plan_ms": {
    "n": 100,
-   "p50": 0.02,
-   "p95": 0.02,
+   "p50": 0.03,
+   "p95": 0.03,
    "min": 0.02,
-   "max": 0.03,
-   "mean": 0.02
+   "max": 0.11,
+   "mean": 0.03
   },
-  "plan_per_call_ms": 0.018,
+  "plan_per_call_ms": 0.027,
   "run_json_bytes": {
    "n": 20,
    "p50": 27053.0,
    "p95": 27055.0,
-   "min": 27049,
+   "min": 27051,
    "max": 27055,
    "mean": 27053.0
   },
@@ -74,20 +74,20 @@
    "n": 20,
    "p50": 34951.0,
    "p95": 34953.0,
-   "min": 34947,
+   "min": 34949,
    "max": 34953,
    "mean": 34951.0
   },
-  "cold_import_dgtf_arch_ms": 168.82,
-  "cold_import_backend_impls_ms": 168.94,
+  "cold_import_dgtf_arch_ms": 170.43,
+  "cold_import_backend_impls_ms": 225.81,
   "app_dry_run_ms": {
    "ok": true,
    "n": 5,
-   "p50": 13.4,
-   "p95": 23.22,
-   "min": 12.69,
-   "max": 23.22,
-   "mean": 15.28
+   "p50": 41.09,
+   "p95": 47.39,
+   "min": 21.43,
+   "max": 47.39,
+   "mean": 35.83
   }
  },
  "baseline": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\sa_baseline_perf.json"

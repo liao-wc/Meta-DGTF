@@ -6,11 +6,11 @@
     "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
     "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
     "status": "fail",
-    "reason": "规则验证失败、AI 双评均为 unsolved、外部基准未匹配，三项验证的结论一致，均指向该答案未解决。",
+    "reason": "规则验证、AI双评和外部基准三项结果一致失败：规则验证因答案仅70字符且零证据判fail，双评均为unsolved，基准未匹配，故整体判fail。",
     "authority": "dsh_agent_guardian",
     "runner": "app-dsh-headless",
-    "agent_session_id": "session-38174f42-da2b-4cfb-b964-d0c038dd05e6",
-    "completed_at": "2026-11-20T07:01:40",
+    "agent_session_id": "session-a070e74c-feb3-43f6-a496-bd46bee6196f",
+    "completed_at": "2026-11-20T07:32:40",
     "validation_status": "fail",
     "validation_authority": "ai_dual_review",
     "rules": "fail",
@@ -18,12 +18,58 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "unsolved",
-      "reason": "答案仅包含 __BUDGET_STOP__ 占位符，未提供任何研究证据、因果结论或干预措施。",
+      "reason": "产物答案全部为__BUDGET_STOP__占位符，未包含任何研究证据、因果结论或干预措施。",
       "explicit": true
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "run_20261119_221010_21056_be46c0f6",
+      "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
+      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "status": "fail",
+      "reason": "规则验证、AI双评和外部基准三项结果一致失败：规则验证因答案仅70字符且零证据判fail，双评均为unsolved，基准未匹配，故整体判fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-a070e74c-feb3-43f6-a496-bd46bee6196f",
+      "completed_at": "2026-11-20T07:32:40",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "产物答案全部为__BUDGET_STOP__占位符，未包含任何研究证据、因果结论或干预措施。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "run_20261119_221010_21056_be46c0f6",
+      "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
+      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "status": "fail",
+      "reason": "规则验证状态为 fail，AI 双评均为 unsolved，答案内容为占位符且没有证据，因此三项验证一致指向失败。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-39ca55fb-f9cf-469a-b211-aafaf0d9cc75",
+      "completed_at": "2026-11-20T07:32:31",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案仅含占位符，没有提供任何研究证据、因果结论或干预措施。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "run_20261119_221010_21056_be46c0f6",
@@ -4518,52 +4564,6 @@
       "self_eval": {
         "label": "unsolved",
         "reason": "答案正文仅含 __BUDGET_STOP__ 占位符，未给出任何研讨会主题内容，属实质性缺失。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "run_20261115_083509_9040_d5f7a3c2",
-      "question": "第五届社会认知前沿问题暨人工智能与未来哲学研讨会主题是什么？",
-      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
-      "status": "fail",
-      "reason": "规则验证失败、AI 双评均判定为 unsolved、外部基准未匹配，三项验证结果一致，均表明答案缺失。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-163c5028-4bad-4f4c-a85d-a22001e84224",
-      "completed_at": "2026-11-15T12:38:49",
-      "validation_status": "fail",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "unsolved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "答案正文只有占位符，没有给出研讨会主题。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261115_115643",
-      "question": "状态机是否在各模式生效？请给出一句结论。",
-      "answer_excerpt": "【整体命题】保守判断为：状态机不能无条件判定在各模式全部生效，仅在模式清单非空时切换位生效，整体生效须由加载位、切换位、停留位组合取证确认。\n\n0. 结论（一句）：不能无条件判定“状态机在各模式全部生效”，只能在“模式清单非空”这一前提下判定切换位生效，并通过加载位、切换位、停留位分别取证；各模式实际是否全部生效、清单是否非空及具体内容、实际复位规则与挂载点层级均未判定。\n\n1. 对原问题的直接回答：直接回答是条件式的——若模式清单非空，则切换位生效；但不能据此判定各模式整体全部生效。\n\n2. 已确定的部分：\n- 原答案构造出的取证结构是：把“是否生效”拆成加载位、切换位、停留位三个独立取样位；加载位看启动时是否打印模式名/迁移表并结合代码库核查，切换位看迁移/查表记录，停留位看拦截日志；组合可读出生效状态，如仅加载 1/0/0、加载+切换 1/1/0、全生效 1/1/1、全未生效 0/0/0。\n- 条件式结论“若模式清单非空，则生效于切换位”只依赖“清单非空”，不依赖清单实际内容。\n- 切换位读数会随复位规则翻转：保留原状态时切换后延续，重置时切换后归零；同一实现两种复位规则可给相反",
-      "status": "partial",
-      "reason": "规则验证为 fail（evidence_n=0），AI 双评均为 partial，外部基准为 not_matched；三项未能完整一致通过，因此整体判为 partial。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-2dcc68ba-22f6-449c-8b85-f2b8bb23413e",
-      "completed_at": "2026-11-15T12:17:27",
-      "validation_status": "partial",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "partial",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "partial",
-        "reason": "答案给出条件式结论，并声明需由加载位、切换位、停留位组合取证，但未判定各模式是否全部生效，核心问题仍悬置。",
         "explicit": true
       },
       "human_signoff_required": true

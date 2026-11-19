@@ -7,11 +7,11 @@
       "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
       "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
       "status": "fail",
-      "reason": "规则验证失败、AI 双评均为 unsolved、外部基准未匹配，三项验证的结论一致，均指向该答案未解决。",
+      "reason": "规则验证、AI双评和外部基准三项结果一致失败：规则验证因答案仅70字符且零证据判fail，双评均为unsolved，基准未匹配，故整体判fail。",
       "authority": "dsh_agent_guardian",
       "runner": "app-dsh-headless",
-      "agent_session_id": "session-38174f42-da2b-4cfb-b964-d0c038dd05e6",
-      "completed_at": "2026-11-20T07:01:40",
+      "agent_session_id": "session-a070e74c-feb3-43f6-a496-bd46bee6196f",
+      "completed_at": "2026-11-20T07:32:40",
       "validation_status": "fail",
       "validation_authority": "ai_dual_review",
       "rules": "fail",
@@ -19,7 +19,7 @@
       "benchmark": "not_matched",
       "self_eval": {
         "label": "unsolved",
-        "reason": "答案仅包含 __BUDGET_STOP__ 占位符，未提供任何研究证据、因果结论或干预措施。",
+        "reason": "产物答案全部为__BUDGET_STOP__占位符，未包含任何研究证据、因果结论或干预措施。",
         "explicit": true
       },
       "human_signoff_required": true
