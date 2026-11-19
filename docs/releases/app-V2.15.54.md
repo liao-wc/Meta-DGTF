@@ -12,3 +12,8 @@
 ## 验证
 - dialog_source_delivery PASS
 - source_delivery tests 3 PASS
+## 对话框「确认交付 + 确认合并」实机（补充）
+- 任务：源码交付 files JSON + 确认交付 + 确认合并。
+- 结果：branch=autonomy/20261120-012742-1d486a，commit=9ba48174202d，merge=74b2a952，UI 显示「已合并」。
+- 主工作区文件 dgtf_super_agent/src/dialog_merge_smoke.py 存在，内容逐字一致。
+- 证据：docs/reports/dialog_source_merge_20261120.json、docs/ui_dialog_source_merge.png

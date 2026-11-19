@@ -1,0 +1,11 @@
+{
+ "schema": "dgtf.dialog_source_merge.v1",
+ "ts": 1795109250.6155412,
+ "text": "源码交付：{\"files\": [{\"path\": \"dgtf_super_agent/src/dialog_merge_smoke.py\", \"content\": \"# -*- coding: utf-8 -*-\\n\\ndef dialog_merge():\\n    return \\\"merged\\\"\\n\"}]} 确认交付 确认合并\n01:27\n查看执行过程\n源码交付完成：branch=autonomy/20261120-012742-1d486a · commit=9ba48174202d · worktree=C:\\Users\\18432\\AppData\\Local\\Temp\\sa_deliver_cudnxj1_\\20261120-012742-1d486a · 已合并\n01:28",
+ "branch": "autonomy/20261120-012742-1d486a",
+ "commit": "9ba48174202d",
+ "main_file_exists": true,
+ "main_file_content": "# -*- coding: utf-8 -*-\n\ndef dialog_merge():\n    return \"merged\"\n",
+ "merged_text": true,
+ "ok": true
+}
