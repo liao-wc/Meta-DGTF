@@ -30,6 +30,9 @@ ROLE = "app_chief_guardian"
 LEASE_S = 120.0
 MAX_APP_ATTEMPTS = 5
 ESCALATE_COOLDOWN_S = 1800.0
+LOCAL_LLM_REPAIR_COOLDOWN_S = 300.0
+BGE_REPAIR_COOLDOWN_S = 180.0
+TSA_REPAIR_COOLDOWN_S = 180.0
 
 
 def _state_path(root: Path) -> Path:
@@ -870,7 +873,8 @@ def supervise(root=".", sensors: dict = None, launcher=None,
     # 本地 LLM 8772 掉线：App/local_chain watchdog 之外的安全兜底。
     if (repair_enabled and app_ok
             and any(a.get("kind") == "local_llm_down" for a in _proj_anoms)
-            and (now - float(st.get("last_local_llm_repair") or 0)) >= 300):
+            and (now - float(st.get("last_local_llm_repair") or 0))
+            >= LOCAL_LLM_REPAIR_COOLDOWN_S):
         _llm = local_llm_launcher or _default_local_llm_launcher
         try:
             _lres = _llm(r)
@@ -899,7 +903,8 @@ def supervise(root=".", sensors: dict = None, launcher=None,
             _bge_alive = False
     if (repair_enabled and app_ok and not _rag_ok and not _bge_alive
             and any(a.get("kind") == "bge_down" for a in _proj_anoms)
-            and (now - float(st.get("last_bge_repair") or 0)) >= 600):
+            and (now - float(st.get("last_bge_repair") or 0))
+            >= BGE_REPAIR_COOLDOWN_S):
         _bge = bge_launcher or _default_bge_launcher
         try:
             _bres = _bge(r)
@@ -921,7 +926,8 @@ def supervise(root=".", sensors: dict = None, launcher=None,
         _tsa_ok = False
     if (repair_enabled and app_ok and not _tsa_ok
             and any(a.get("kind") == "tsa_down" for a in _proj_anoms)
-            and (now - float(st.get("last_tsa_repair") or 0)) >= 600):
+            and (now - float(st.get("last_tsa_repair") or 0))
+            >= TSA_REPAIR_COOLDOWN_S):
         _tsa = tsa_launcher or _default_tsa_launcher
         try:
             _tres = _tsa(r)

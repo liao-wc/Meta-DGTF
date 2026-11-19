@@ -484,6 +484,26 @@ class TestArchitecturePolicy(unittest.TestCase):
                       bge_probe=lambda: True)
             self.assertEqual(calls, [])
 
+    def test_bge_repair_retries_after_180s(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            now = time.time()
+            st = guard_mod._load_state(root)
+            st["last_bge_repair"] = now - 200
+            guard_mod._save_state(root, st)
+            sensors = {"app": {"ok": True},
+                       "architecture": {"ok": True},
+                       "project": {"ok": True,
+                                   "components": {"workers": []},
+                                   "anomalies": [
+                                       {"kind": "bge_down",
+                                        "severity": "low"}]}}
+            calls = []
+            supervise(td, sensors, cooldown_s=9999,
+                      bge_launcher=lambda r: calls.append(1) or {"ok": True},
+                      bge_probe=lambda: False)
+            self.assertEqual(calls, [1])
+
     def test_tsa_down_triggers_repair_once(self):
         with tempfile.TemporaryDirectory() as td:
             sensors = {"app": {"ok": True},
