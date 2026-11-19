@@ -122,6 +122,9 @@ def main() -> int:
                         app_pid=(g.get("state") or {}).get("app_pid"),
                         app_pid_changes=(g.get("state") or {}).get("app_pid_changes"),
                         app_uptime_s=(g.get("state") or {}).get("app_uptime_s"),
+                        project_ok=(g.get("state") or {}).get("project_ok"),
+                        project_anomalies=(g.get("state")
+                                           or {}).get("project_anomalies"),
                         lease_until=g.get("lease_until"))
                 except Exception as exc:  # noqa: BLE001
                     _write_heartbeat(base, ticks=n, interval=interval,

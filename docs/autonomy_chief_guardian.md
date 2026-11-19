@@ -23,6 +23,11 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 
 - **负责**：App/DSH 存活、健康探测、受控重启、重启风暴退避、架构异常转目标、状态与事件可审计；
 - **不负责**：选目标、改策略、跑目标、评分/发布、人工签署、审批、密钥、静默改代码。
+- **覆盖范围（2026-11-19 扩展）**：App / DSH / 11 层之外，还观测本地服务
+  （BGE 8771、LLM 8772、shim 8773、TSA 8788）、常驻 worker（agent_daemon、
+  app_supervisor、mission_worker、rag_embed、tsa_lan、总守护自身）、mission 队列与
+  claim 锁、App 版本/完整性证据、磁盘余量；快照在 `sensors.project`、heartbeat 与
+  `app_system_check` 的“项目全域健康”检查中可见。
 
 ## 2. 接管与让位规则
 
@@ -39,7 +44,10 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - `app_pid` / `app_pid_changes` / `app_uptime_s`：PID 变化即记一次 `app_pid_changed` 事件
   （即使短暂 downtime 没被健康检查抓到，外部重启也会被记账）；
 - `app_outages` / `last_outage_s` / `app_down_since`：可观测 downtime 的次数与时长；
-- `degraded`：连续重启失败进入降级，30 分钟才再试。
+- `degraded`：连续重启失败进入降级，30 分钟才再试；
+- **端口感知**：健康探针超时 8s；若 8765 端口仍开着（`app_port_open=true`），
+  只记 `app_busy_ticks` 并等待 supervisor 的 18-tick 卡死判定，**不**拉起第二个
+  App；只有端口真正关闭才重启，避免“忙 → 误判死 → 重复启动”的重启风暴。
 
 这些字段同时出现在 guard.json、guardian_heartbeat.json、`/api/autonomy/status`
 与 `app_system_check` 的“App 总守护”检查里，便于判断“App 是否被外部频繁重启”。

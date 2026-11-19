@@ -277,6 +277,15 @@ def collect(root=".", check_app: bool = True) -> dict:
                 "detail": "DSH state=" + str(out["dsh"].get("state") or "")})
     else:
         out["dsh"] = {"ok": None, "state": "app_down"}
+    # 项目全域健康（本地服务/worker/mission/证据/磁盘），60s 缓存；
+    # App/DSH/11 层不重复探测，直接复用上面的结果。
+    if check_app:
+        try:
+            from .project_health import snapshot as _project_snapshot
+            out["project"] = _project_snapshot(p, sensors=out)
+        except Exception as _pe:  # noqa: BLE001
+            out["project"] = {"ok": None, "error": "%s: %s" % (
+                type(_pe).__name__, str(_pe)[:200])}
     out["anomalies"] = out["anomalies"][:50]
     return out
 

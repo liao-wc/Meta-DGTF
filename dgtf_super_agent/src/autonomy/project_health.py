@@ -1,0 +1,233 @@
+# -*- coding: utf-8 -*-
+"""项目全域健康快照：给 SA 总守护提供 App/DSH 之外的“渗透范围”。
+
+覆盖：本地 LLM/BGE/shim/TSA、常驻 worker、mission 队列与僵尸 claim 锁、
+App 版本/完整性证据、磁盘；App/DSH/11 层沿用 autonomy.sensors 的结果。
+结果按 root 缓存 60s，避免每 15s tick 重复探测。
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import socket
+import time
+import urllib.request
+from pathlib import Path
+
+TTL_S = 60.0
+_CACHE: dict = {}
+
+
+def _pid_alive(pid) -> bool:
+    try:
+        pid = int(pid or 0)
+    except Exception:  # noqa: BLE001
+        return False
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        try:
+            import ctypes
+            from ctypes import wintypes
+            h = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
+            if not h:
+                return False
+            code = wintypes.DWORD()
+            ok = ctypes.windll.kernel32.GetExitCodeProcess(h, ctypes.byref(code))
+            ctypes.windll.kernel32.CloseHandle(h)
+            return bool(ok) and int(code.value) == 259
+        except Exception:  # noqa: BLE001
+            return False
+    try:
+        os.kill(pid, 0)
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _read_pid(path: Path) -> int:
+    try:
+        return int((path.read_text(encoding="utf-8", errors="replace")
+                    .strip().splitlines()[0] or 0))
+    except Exception:  # noqa: BLE001
+        return 0
+
+
+def _port_open(port: int, timeout: float = 0.6) -> bool:
+    s = socket.socket()
+    s.settimeout(timeout)
+    try:
+        return s.connect_ex(("127.0.0.1", int(port))) == 0
+    except Exception:  # noqa: BLE001
+        return False
+    finally:
+        s.close()
+
+
+def _http_json(url: str, timeout: float = 1.8):
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as r:
+            body = r.read(200000).decode("utf-8", "replace")
+            try:
+                data = json.loads(body)
+            except Exception:  # noqa: BLE001
+                data = {}
+            return {"ok": 200 <= int(r.status) < 500, "status": int(r.status),
+                    "data": data if isinstance(data, dict) else {}}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "status": 0,
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+
+
+def _worker(root: Path, name: str, pid_file: str) -> dict:
+    pid = _read_pid(root / pid_file)
+    return {"name": name, "pid": pid, "ok": bool(pid and _pid_alive(pid))}
+
+
+def _chief(root: Path) -> dict:
+    try:
+        hb = json.loads((root / "dgtf_memory" / "autonomy" /
+                         "guardian_heartbeat.json").read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        hb = {}
+    ts = float(hb.get("ts") or 0)
+    age = (time.time() - ts) if ts else None
+    return {"name": "autonomy_chief", "pid": hb.get("pid"),
+            "age_s": (round(age, 1) if age is not None else None),
+            "ok": bool(ts and age is not None and age <= 90
+                       and not hb.get("stopped")
+                       and _pid_alive(hb.get("pid")))}
+
+
+def _missions(root: Path) -> dict:
+    d = root / "dgtf_memory" / "super_agent_missions"
+    counts = {"queued": 0, "running": 0, "done": 0, "failed": 0,
+              "other": 0}
+    stale = []
+    failed_24h = 0
+    now = time.time()
+    rows = []
+    try:
+        files = sorted(d.glob("mission-*.json"),
+                       key=lambda p: p.stat().st_mtime, reverse=True)[:300]
+    except Exception:  # noqa: BLE001
+        files = []
+    for p in files:
+        try:
+            row = json.loads(p.read_text(encoding="utf-8", errors="replace"))
+        except Exception:  # noqa: BLE001
+            continue
+        st = str(row.get("status") or "other")
+        counts[st if st in counts else "other"] += 1
+        rows.append(row)
+        upd = float(row.get("heartbeat") or row.get("updated")
+                    or row.get("created") or 0)
+        max_wall = float(row.get("max_wall") or 180)
+        if st == "running" and upd and now - upd > max(300.0, max_wall * 2):
+            stale.append({"id": row.get("id"),
+                          "goal": str(row.get("goal") or "")[:120],
+                          "age_s": round(now - upd, 1)})
+        if st == "failed" and upd and now - upd < 86400:
+            failed_24h += 1
+    claim = d / ".claim.lock"
+    claim_pid = _read_pid(claim)
+    claim_ok = bool(claim_pid and _pid_alive(claim_pid))
+    return {"counts": counts, "failed_24h": failed_24h,
+            "stale_running": stale[:5], "stale_n": len(stale),
+            "claim_lock_pid": claim_pid, "claim_lock_ok": claim_ok,
+            "claim_lock_stale": bool(claim_pid and not claim_ok),
+            "sampled": len(rows)}
+
+
+def _evidence(root: Path) -> dict:
+    out = {}
+    for rel, max_age in (("docs/app_version_latest.json", 7200),
+                         ("docs/file_integrity_latest.json", 21600)):
+        p = root / rel
+        try:
+            d = json.loads(p.read_text(encoding="utf-8", errors="replace"))
+            age = time.time() - p.stat().st_mtime
+            out[rel] = {"ok": bool(d.get("ok")) and age <= max_age,
+                        "age_s": round(age, 1)}
+        except Exception as exc:  # noqa: BLE001
+            out[rel] = {"ok": False, "error": "%s: %s" % (
+                type(exc).__name__, str(exc)[:120])}
+    return out
+
+
+def snapshot(root=".", sensors: dict = None, force: bool = False) -> dict:
+    r = Path(root).resolve()
+    key = str(r)
+    now = time.time()
+    if not force:
+        hit = _CACHE.get(key)
+        if hit and now - hit["ts"] < TTL_S:
+            return hit["data"]
+    anomalies = []
+    comps = {}
+    s = dict(sensors or {})
+    app = dict(s.get("app") or {})
+    dsh = dict(s.get("dsh") or {})
+    arch = dict(s.get("architecture") or {})
+    comps["app"] = {"ok": app.get("ok"), "version": app.get("version")}
+    comps["dsh"] = {"ok": dsh.get("ok"), "state": dsh.get("state")}
+    comps["architecture"] = {"ok": arch.get("ok")}
+    bge = _http_json("http://127.0.0.1:8771/health")
+    llm = _http_json("http://127.0.0.1:8772/health")
+    shim = _port_open(8773)
+    tsa = _port_open(8788)
+    comps["bge_8771"] = {"ok": bge["ok"]}
+    comps["local_llm_8772"] = {
+        "ok": llm["ok"],
+        "ready": (llm.get("data") or {}).get("status") == "ready"}
+    comps["shim_8773"] = {"ok": bool(shim)}
+    comps["tsa_8788"] = {"ok": bool(tsa)}
+    if not llm["ok"]:
+        anomalies.append({"kind": "local_llm_down", "severity": "med"})
+    if not bge["ok"]:
+        anomalies.append({"kind": "bge_down", "severity": "low"})
+    if not shim:
+        anomalies.append({"kind": "llm_shim_down", "severity": "low"})
+    if not tsa:
+        anomalies.append({"kind": "tsa_down", "severity": "low"})
+    workers = [
+        _worker(r, "agent_daemon", "dgtf_memory/agent_daemon.app.pid"),
+        _worker(r, "app_supervisor", "dgtf_memory/app_supervisor.pid"),
+        _worker(r, "mission_worker", "dgtf_memory/super_agent_mission_worker.lock"),
+        _worker(r, "rag_embed", "dgtf_memory/rag_embed.pid"),
+        _worker(r, "tsa_lan", "dgtf_memory/tsa_lan.pid"),
+        _chief(r),
+    ]
+    comps["workers"] = workers
+    for w in workers:
+        if not w.get("ok"):
+            anomalies.append({"kind": "worker_down", "severity": "med",
+                              "detail": w.get("name")})
+    missions = _missions(r)
+    comps["missions"] = missions
+    if missions.get("stale_n"):
+        anomalies.append({"kind": "mission_stale", "severity": "high",
+                          "detail": str(missions.get("stale_n"))})
+    if missions.get("claim_lock_stale"):
+        anomalies.append({"kind": "mission_claim_lock_stale",
+                          "severity": "med"})
+    evidence = _evidence(r)
+    comps["evidence"] = evidence
+    for rel, row in evidence.items():
+        if not row.get("ok"):
+            anomalies.append({"kind": "evidence_stale", "severity": "low",
+                              "detail": rel})
+    try:
+        free_gb = shutil.disk_usage(str(r)).free / (1024 ** 3)
+    except Exception:  # noqa: BLE001
+        free_gb = 0.0
+    comps["disk"] = {"free_gb": round(free_gb, 1)}
+    if free_gb < 2.0:
+        anomalies.append({"kind": "disk_low", "severity": "high",
+                          "detail": "%.1fGB" % free_gb})
+    high = [a for a in anomalies if a.get("severity") == "high"]
+    data = {"ok": not high, "ts": round(now, 1),
+            "components": comps, "anomalies": anomalies}
+    _CACHE[key] = {"ts": now, "data": data}
+    return data

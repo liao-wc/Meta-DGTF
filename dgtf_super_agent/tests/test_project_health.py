@@ -1,0 +1,97 @@
+# -*- coding: utf-8 -*-
+"""项目全域健康：worker/mission/证据/磁盘的快照判据。"""
+from __future__ import annotations
+
+import json
+import os
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+from dgtf_super_agent.src.autonomy import project_health as ph
+
+
+class TestProjectHealth(unittest.TestCase):
+    def setUp(self):
+        self._http = ph._http_json
+        self._port = ph._port_open
+        ph._http_json = lambda *a, **k: {"ok": True, "status": 200, "data": {}}
+        ph._port_open = lambda *a, **k: True
+
+    def tearDown(self):
+        ph._http_json = self._http
+        ph._port_open = self._port
+
+    def _mk(self, td):
+        root = Path(td)
+        m = root / "dgtf_memory"
+        (m / "autonomy").mkdir(parents=True, exist_ok=True)
+        (root / "docs").mkdir(parents=True, exist_ok=True)
+        (root / "dgtf_memory" / "super_agent_missions").mkdir(parents=True,
+                                                             exist_ok=True)
+        pid = os.getpid()
+        for rel in ("agent_daemon.app.pid", "app_supervisor.pid",
+                    "rag_embed.pid", "tsa_lan.pid"):
+            (m / rel).write_text(str(pid), encoding="utf-8")
+        (m / "super_agent_mission_worker.lock").write_text(str(pid),
+                                                           encoding="utf-8")
+        (m / "autonomy" / "guardian_heartbeat.json").write_text(json.dumps(
+            {"pid": pid, "ts": time.time(), "stopped": False}),
+            encoding="utf-8")
+        (root / "docs" / "app_version_latest.json").write_text(
+            json.dumps({"ok": True}), encoding="utf-8")
+        (root / "docs" / "file_integrity_latest.json").write_text(
+            json.dumps({"ok": True}), encoding="utf-8")
+        return root, m
+
+    def _mission(self, m, mid, status, heartbeat):
+        (m / "super_agent_missions" / ("mission-%s.json" % mid)).write_text(
+            json.dumps({"id": "mission-" + mid, "status": status,
+                        "goal": "x", "heartbeat": heartbeat,
+                        "updated": heartbeat, "max_wall": 120}),
+            encoding="utf-8")
+
+    def test_healthy_snapshot(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, m = self._mk(td)
+            self._mission(m, "aaa", "running", time.time())
+            (m / "super_agent_missions" / ".claim.lock").write_text(
+                str(os.getpid()), encoding="utf-8")
+            d = ph.snapshot(td, {"app": {"ok": True},
+                                 "dsh": {"ok": True},
+                                 "architecture": {"ok": True}}, force=True)
+        self.assertTrue(d["ok"])
+        self.assertEqual(d["anomalies"], [])
+        self.assertTrue(all(w["ok"] for w in d["components"]["workers"]))
+
+    def test_stale_mission_and_claim_lock_are_reported(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, m = self._mk(td)
+            self._mission(m, "old", "running", time.time() - 3600)
+            self._mission(m, "new", "queued", time.time())
+            (m / "super_agent_missions" / ".claim.lock").write_text(
+                "999999", encoding="utf-8")
+            d = ph.snapshot(td, {"app": {"ok": True},
+                                 "dsh": {"ok": True},
+                                 "architecture": {"ok": True}}, force=True)
+        kinds = {a.get("kind") for a in d["anomalies"]}
+        self.assertFalse(d["ok"])
+        self.assertIn("mission_stale", kinds)
+        self.assertIn("mission_claim_lock_stale", kinds)
+        self.assertEqual(d["components"]["missions"]["stale_n"], 1)
+
+    def test_missing_worker_is_reported(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, m = self._mk(td)
+            (m / "agent_daemon.app.pid").write_text("999999",
+                                                    encoding="utf-8")
+            d = ph.snapshot(td, {"app": {"ok": True},
+                                 "dsh": {"ok": True},
+                                 "architecture": {"ok": True}}, force=True)
+        self.assertIn("worker_down",
+                      {a.get("kind") for a in d["anomalies"]})
+
+
+if __name__ == "__main__":
+    unittest.main()

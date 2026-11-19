@@ -348,6 +348,10 @@ def supervise(root=".", sensors: dict = None, launcher=None,
         actions.append({"action": "restart_dsh", "result": res_d, "ts": now})
         _event(r, {"ts": now, "role": ROLE, "event": "restart_dsh",
                    "result": res_d})
+    project = dict(s.get("project") or {})
+    st["project_ok"] = project.get("ok")
+    st["project_anomalies"] = [a.get("kind")
+                               for a in (project.get("anomalies") or [])][:12]
     arch = dict(s.get("architecture") or {})
     arch_bad = [a for a in (arch.get("anomalies") or [])
                 if str(a.get("kind") or "").startswith("arch_")]
@@ -382,7 +386,9 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 "app_pid_changes": int(st.get("app_pid_changes") or 0),
                 "app_uptime_s": st.get("app_uptime_s"),
                 "app_port_open": bool(st.get("app_port_open")),
-                "app_busy_ticks": int(st.get("app_busy_ticks") or 0)}}
+                "app_busy_ticks": int(st.get("app_busy_ticks") or 0),
+                "project_ok": st.get("project_ok"),
+                "project_anomalies": st.get("project_anomalies") or []}}
 
 
 def status(root=".") -> dict:
@@ -408,5 +414,7 @@ def status(root=".") -> dict:
             "app_uptime_s": st.get("app_uptime_s"),
             "app_port_open": bool(st.get("app_port_open")),
             "app_busy_ticks": int(st.get("app_busy_ticks") or 0),
+            "project_ok": st.get("project_ok"),
+            "project_anomalies": st.get("project_anomalies") or [],
             "last_actions": st.get("last_actions") or [],
             "last_error": st.get("last_app_error") or ""}

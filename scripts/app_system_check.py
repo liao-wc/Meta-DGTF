@@ -165,6 +165,12 @@ def main() -> int:
           _cg.get("app_uptime_s"), _cg.get("app_pid_changes"),
           _cg.get("app_outages"), _cg.get("last_outage_s")),
        hard=not chief.get("stopped"))
+    _pj = _cg.get("project_ok")
+    if _pj is not None:
+        _pa = _cg.get("project_anomalies") or []
+        ck("项目全域健康（总守护视角）", bool(_pj),
+           "project_ok=%s anomalies=%s" % (_pj, _pa[:6]),
+           hard=False)
 
     # local LLM + watchdog
     codeL, bodyL, errL = _req(LOCAL + "/health", timeout=4)
