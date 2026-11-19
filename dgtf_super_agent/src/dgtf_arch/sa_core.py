@@ -551,6 +551,11 @@ def _force_requested_write(task: str, answer: str, c: dict, emit=None):
     if not m:
         return "", "", None
     path = str(m.group(1)).strip().lstrip(".").lstrip("/").replace("\\", "/")
+    # 归一化并拒绝 .. 穿越（tmp/../x 不能绕过白名单）
+    _parts = [x for x in path.split("/") if x not in ("", ".")]
+    if any(x == ".." for x in _parts):
+        return "", "", None
+    path = "/".join(_parts)
     if "/" not in path:
         mdir = re.search(
             r"(?:在|到|工作区)\s*([A-Za-z0-9_./-]+)\s*(?:目录|文件夹|下)",

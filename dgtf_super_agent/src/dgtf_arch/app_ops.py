@@ -38,7 +38,7 @@ VIEWS: dict[str, dict] = {
 # 非视图操作；方法与路径必须来自 App 现有后端，不准模型自造。
 OPS: dict[str, dict] = {
     "refresh_all": {"title": "刷新 App 全部数据", "aliases": ["刷新", "刷新全部", "重新加载"], "method": "INTERNAL", "risk": "low"},
-    "close_sheet": {"title": "回到主对话", "aliases": ["回主对话", "关闭面板", "返回主界面"], "method": "INTERNAL", "risk": "low"},
+    "close_sheet": {"title": "回到主对话", "aliases": ["回主对话", "回到主对话", "返回主对话", "关闭面板", "返回主界面"], "method": "INTERNAL", "risk": "low"},
     "backup_create": {"title": "创建备份", "aliases": ["创建备份", "备份一下"], "method": "POST", "path": "/api/backup/create", "risk": "medium", "required": ["password"], "sensitive": True},
     "backup_list": {"title": "备份列表", "aliases": ["备份列表", "查看备份"], "method": "GET", "path": "/api/backup/list", "risk": "low"},
     "backup_verify": {"title": "校验备份", "aliases": ["校验备份", "验证备份"], "method": "POST", "path": "/api/backup/verify", "risk": "low", "required": ["name", "password"], "sensitive": True},

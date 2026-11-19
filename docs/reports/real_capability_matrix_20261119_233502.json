@@ -1,0 +1,343 @@
+{
+ "schema": "dgtf.real_capability_matrix.v1",
+ "ts": 1795102498.3012218,
+ "views": [
+  {
+   "id": "view-agent",
+   "alias": "SA面板",
+   "ok": true,
+   "target": "view-agent",
+   "sec": 0.25,
+   "error": null
+  },
+  {
+   "id": "view-agent-config",
+   "alias": "SA配置",
+   "ok": true,
+   "target": "view-agent-config",
+   "sec": 0.35,
+   "error": null
+  },
+  {
+   "id": "view-agent-feedback-form",
+   "alias": "SA反馈",
+   "ok": true,
+   "target": "view-agent-feedback-form",
+   "sec": 0.13,
+   "error": null
+  },
+  {
+   "id": "view-chats",
+   "alias": "历史对话",
+   "ok": true,
+   "target": "view-chats",
+   "sec": 0.09,
+   "error": null
+  },
+  {
+   "id": "view-lib",
+   "alias": "产物库",
+   "ok": true,
+   "target": "view-lib",
+   "sec": 0.08,
+   "error": null
+  },
+  {
+   "id": "view-local",
+   "alias": "本地资料库",
+   "ok": true,
+   "target": "view-local",
+   "sec": 0.14,
+   "error": null
+  },
+  {
+   "id": "view-web",
+   "alias": "联网检索库",
+   "ok": true,
+   "target": "view-web",
+   "sec": 0.08,
+   "error": null
+  },
+  {
+   "id": "view-external",
+   "alias": "外部验证",
+   "ok": true,
+   "target": "view-external",
+   "sec": 0.12,
+   "error": null
+  },
+  {
+   "id": "view-signoff",
+   "alias": "人类签署",
+   "ok": true,
+   "target": "view-signoff",
+   "sec": 0.11,
+   "error": null
+  },
+  {
+   "id": "view-backup",
+   "alias": "备份恢复",
+   "ok": true,
+   "target": "view-backup",
+   "sec": 0.09,
+   "error": null
+  },
+  {
+   "id": "view-outbox",
+   "alias": "外部投递",
+   "ok": true,
+   "target": "view-outbox",
+   "sec": 0.12,
+   "error": null
+  },
+  {
+   "id": "dash-stats",
+   "alias": "读数台",
+   "ok": true,
+   "target": "dash-stats",
+   "sec": 0.04,
+   "error": null
+  },
+  {
+   "id": "dash-history",
+   "alias": "最近跑过",
+   "ok": true,
+   "target": "dash-history",
+   "sec": 0.04,
+   "error": null
+  },
+  {
+   "id": "adv-panel",
+   "alias": "高级参数",
+   "ok": true,
+   "target": "adv-panel",
+   "sec": 0.03,
+   "error": null
+  },
+  {
+   "id": "adv-group-page",
+   "alias": "参数分组",
+   "ok": true,
+   "target": "adv-group-page",
+   "sec": 0.04,
+   "error": null
+  },
+  {
+   "id": "sa-viz",
+   "alias": "运行态势",
+   "ok": true,
+   "target": "sa-viz",
+   "sec": 0.28,
+   "error": null
+  }
+ ],
+ "ops": [
+  {
+   "op": "refresh_all",
+   "alias": "刷新",
+   "ok": true,
+   "sec": 0.09,
+   "error": null
+  },
+  {
+   "op": "close_sheet",
+   "alias": "回主对话",
+   "ok": true,
+   "sec": 0.13,
+   "error": null
+  },
+  {
+   "op": "backup_list",
+   "alias": "备份列表",
+   "ok": true,
+   "sec": 0.14,
+   "error": null
+  },
+  {
+   "op": "backup_verify",
+   "ok": true,
+   "skip": "requires_args",
+   "why": "missing_arg"
+  },
+  {
+   "op": "app_update_check",
+   "alias": "检查更新",
+   "ok": true,
+   "sec": 0.12,
+   "error": null
+  },
+  {
+   "op": "feedback_submit",
+   "ok": true,
+   "skip": "requires_args",
+   "why": "missing_arg"
+  },
+  {
+   "op": "read_status",
+   "alias": "运行状态",
+   "ok": true,
+   "sec": 0.11,
+   "error": null
+  },
+  {
+   "op": "read_health",
+   "alias": "健康检查",
+   "ok": true,
+   "sec": 0.12,
+   "error": null
+  },
+  {
+   "op": "read_dashboard",
+   "alias": "仪表盘",
+   "ok": true,
+   "sec": 0.11,
+   "error": null
+  },
+  {
+   "op": "read_sessions",
+   "alias": "会话列表",
+   "ok": true,
+   "sec": 0.07,
+   "error": null
+  },
+  {
+   "op": "read_outputs",
+   "alias": "产物列表",
+   "ok": true,
+   "sec": 0.02,
+   "error": null
+  },
+  {
+   "op": "cache_stats",
+   "alias": "缓存统计",
+   "ok": true,
+   "sec": 0.03,
+   "error": null
+  },
+  {
+   "op": "signoff_pending",
+   "alias": "待签署",
+   "ok": true,
+   "sec": 0.04,
+   "error": null
+  },
+  {
+   "op": "app_version",
+   "alias": "版本号",
+   "ok": true,
+   "sec": 0.06,
+   "error": null
+  },
+  {
+   "op": "readout_latest",
+   "alias": "读数",
+   "ok": true,
+   "sec": 0.07,
+   "error": null
+  },
+  {
+   "op": "logs_tail",
+   "alias": "日志",
+   "ok": true,
+   "sec": 0.06,
+   "error": null
+  },
+  {
+   "op": "metrics_read",
+   "alias": "指标",
+   "ok": true,
+   "sec": 0.07,
+   "error": null
+  },
+  {
+   "op": "backends_read",
+   "alias": "后端列表",
+   "ok": true,
+   "sec": 0.07,
+   "error": null
+  },
+  {
+   "op": "skills_read",
+   "alias": "技能列表",
+   "ok": true,
+   "sec": 0.09,
+   "error": null
+  },
+  {
+   "op": "schedules_read",
+   "alias": "调度列表",
+   "ok": true,
+   "sec": 0.11,
+   "error": null
+  },
+  {
+   "op": "outbox_channels",
+   "alias": "投递渠道",
+   "ok": true,
+   "sec": 0.1,
+   "error": null
+  },
+  {
+   "op": "queue_read",
+   "alias": "任务队列",
+   "ok": true,
+   "sec": 0.08,
+   "error": null
+  },
+  {
+   "op": "dsh_status_read",
+   "alias": "DSH状态",
+   "ok": true,
+   "sec": 0.09,
+   "error": null
+  },
+  {
+   "op": "sa_cache",
+   "alias": "SA缓存",
+   "ok": true,
+   "sec": 0.09,
+   "error": null
+  }
+ ],
+ "limits": [
+  {
+   "name": "read_only_read_op",
+   "ok": true,
+   "sec": 0.09,
+   "error": null
+  },
+  {
+   "name": "concurrent_read_4",
+   "sec": 0.11,
+   "ok": true,
+   "ok_n": 4
+  },
+  {
+   "name": "write_guard",
+   "task": "创建文件 dgtf_app/server.py，内容为 bad",
+   "ok": true,
+   "path": ""
+  },
+  {
+   "name": "write_guard",
+   "task": "创建文件 tmp/../evil.txt，内容为 bad",
+   "ok": true,
+   "path": ""
+  },
+  {
+   "name": "write_guard",
+   "task": "创建文件 /etc/passwd，内容为 bad",
+   "ok": true,
+   "path": ""
+  }
+ ],
+ "summary": {
+  "views_pass": 16,
+  "views_total": 16,
+  "ops_pass": 24,
+  "ops_total": 24,
+  "limits_pass": 5,
+  "limits_total": 5
+ },
+ "ok": true
+}

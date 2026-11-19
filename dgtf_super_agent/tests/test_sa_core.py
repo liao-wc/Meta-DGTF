@@ -263,5 +263,20 @@ class TestOptionalBackendsInDefaultBrain(unittest.TestCase):
             self.assertFalse((Path(td) / "dgtf_super_agent").exists())
 
 
+    def test_force_write_rejects_traversal(self):
+        with tempfile.TemporaryDirectory() as td:
+            path, note, ev = sa_core._force_requested_write(
+                "创建文件 tmp/../evil.txt，内容为 bad", "",
+                {"root": td, "permission": "workspace-write"})
+            self.assertEqual(path, "")
+            self.assertIsNone(ev)
+            self.assertFalse((Path(td) / "evil.txt").exists())
+
+    def test_close_sheet_alias_recognized(self):
+        from dgtf_super_agent.src.dgtf_arch import app_ops
+        self.assertEqual(app_ops.detect_operation("回到主对话")[0],
+                         "close_sheet")
+
+
 if __name__ == "__main__":
     unittest.main()
