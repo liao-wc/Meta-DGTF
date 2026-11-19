@@ -338,7 +338,13 @@ def main():
             pass
         # Deterministic goal check: no LLM/remote call, always produces
         # verifiable local state and a next step.
-        if str((row.get("config") or {}).get("executor") or "") == "deterministic":
+        # ★ 2026-11-19：App 启动自检 mission（source=guard + “启动自检”）也走这里，
+        #   不再交给 11 层/模型（此前每轮 audit_blocked，累计 99+ 失败）。
+        _cfg_det = row.get("config") or {}
+        _is_det = (str(_cfg_det.get("executor") or "") == "deterministic"
+                   or (str(_cfg_det.get("source") or "") == "guard"
+                       and "启动自检" in str(row.get("goal") or "")))
+        if _is_det:
             try:
                 import json as _json_det
                 import time as _time_det

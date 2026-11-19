@@ -49,9 +49,10 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **证据覆盖**：app_version / file_integrity / app_audit / outputs_audit /
   proposals_self_review / fast_gate 的 ok 与新鲜度都进入全域快照；过期报
   `evidence_stale`，失败报 `evidence_failed`（low）。
-- **自检 mission 熔断**：`source=guard` 且 goal 含“启动自检”的 mission，6h 内失败≥3 且无成功
-  时生成一条 blocked `circuit_open_repeat_failures` 并复用，不再每次 App 启动重复入队；
-  项目健康报 `mission_circuit_open`（low），恢复成功或 6h 后自动放行。
+- **自检 mission 确定性执行**：`source=guard` 且 goal 含“启动自检”的 mission 在
+  mission_worker 中直接走 `deterministic_check`（本地检查 App/DSH/队列/待办动作/
+  版本/测试，零模型调用）；旧的“连续失败熔断”已退役，历史 blocked 记录不再阻塞新自检。
+  项目健康 `mission_circuit_open` 仅反映历史 blocked（本次已关闭）。
 
 ## 2. 接管与让位规则
 

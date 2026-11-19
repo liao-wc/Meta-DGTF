@@ -13,7 +13,7 @@ from dgtf_super_agent.src import mission
 GOAL = "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果"
 
 
-class TestMissionCircuit(unittest.TestCase):
+class TestSelfCheckRouting(unittest.TestCase):
     def _fail_three(self, root):
         for _ in range(3):
             row = mission.create(root, GOAL, max_attempts=1,
@@ -21,26 +21,14 @@ class TestMissionCircuit(unittest.TestCase):
             mission.update(root, row["id"], status="failed",
                            error="audit_blocked", updated=time.time())
 
-    def test_three_failures_open_circuit(self):
+    def test_selfcheck_is_queued_after_failures(self):
+        # 确定性执行上线后，旧失败不再阻塞新自检。
         with tempfile.TemporaryDirectory() as td:
             self._fail_three(td)
-            row = mission.create(td, GOAL, max_attempts=1,
-                                 config={"source": "guard"})
-            self.assertEqual(row["status"], "blocked")
-            self.assertTrue(str(row.get("error") or "").startswith("circuit_open"))
-            again = mission.create(td, GOAL, max_attempts=1,
-                                   config={"source": "guard"})
-            self.assertEqual(again["id"], row["id"])
-
-    def test_done_resets_circuit(self):
-        with tempfile.TemporaryDirectory() as td:
-            self._fail_three(td)
-            ok = mission.create(td, GOAL, max_attempts=1,
-                                config={"source": "guard"})
-            mission.update(td, ok["id"], status="done", updated=time.time())
             row = mission.create(td, GOAL, max_attempts=1,
                                  config={"source": "guard"})
             self.assertEqual(row["status"], "queued")
+            self.assertEqual(str(row.get("error") or ""), "")
 
     def test_ordinary_mission_not_affected(self):
         with tempfile.TemporaryDirectory() as td:

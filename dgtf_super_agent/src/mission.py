@@ -100,40 +100,9 @@ def create(root, goal, max_attempts=3, permission="read-only",
         raise ValueError("goal_required")
     now = time.time()
     cfg = dict(config or {})
-    # ★ 2026-11-19：自检 mission 连续失败熔断。
-    #   App 启动自检（source=guard）在过去 6h 内失败 >=3 且没有成功记录时，
-    #   不再重复入队（否则每次 App 启动/每 10min 都产生一条 audit_blocked 失败）。
-    if (str(cfg.get("source") or "") == "guard" and "启动自检" in text):
-        try:
-            same = [m for m in list_missions(root, 300)
-                    if str(m.get("goal") or "").strip() == text[:8000]]
-            recent = [m for m in same
-                      if now - float(m.get("updated") or 0) < 21600]
-            circuits = [m for m in recent
-                        if m.get("status") == "blocked"
-                        and str(m.get("error") or "").startswith("circuit_open")]
-            if circuits:
-                return circuits[0]
-            fails = [m for m in recent if m.get("status") == "failed"]
-            oks = [m for m in recent if m.get("status") == "done"]
-            if len(fails) >= 3 and not oks:
-                row = {"id": "mission-" + uuid.uuid4().hex[:10],
-                       "goal": text[:8000], "status": "blocked",
-                       "created": now, "updated": now, "attempts": 0,
-                       "max_attempts": 1,
-                       "permission": str(permission or "read-only"),
-                       "max_wall": float(max_wall or 180),
-                       "priority": int(priority or 0), "config": cfg,
-                       "steps": [{"title": "circuit_breaker",
-                                  "status": "done",
-                                  "detail": "recent_failed=%d" % len(fails),
-                                  "at": now}],
-                       "result": "",
-                       "error": "circuit_open_repeat_failures"}
-                _save(root, row)
-                return row
-        except Exception:
-            pass
+    # ★ 2026-11-19：自检 mission 已改走 mission_worker 的确定性执行
+    #   （source=guard + “启动自检”），不再需要用“连续失败熔断”压制；
+    #   熔断记录（blocked/circuit_open）保留为历史，不再阻塞新自检。
     row = {"id": "mission-" + uuid.uuid4().hex[:10], "goal": text[:8000],
            "status": "queued", "created": now, "updated": now,
            "attempts": 0, "max_attempts": max(1, int(max_attempts or 3)),
