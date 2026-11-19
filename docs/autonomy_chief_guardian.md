@@ -67,6 +67,8 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **自动化归因扫描**：flapping 时每 5min 只读扫描无头浏览器进程与 BGE 实例数，
   发现即告警 `headless_automation` / `bge_duplicate`（30min 冷却），
   state 暴露 headless_count/bge_procs/automation_scan_ts。
+- **前端刷新回归测试**：test_frontend_version_refresh 固定 app.js 自动 reload
+  marker 与 index 缓存串，防回退；系统检查总守护详情带 busy 重试数。
 - **busy 短退避**：进入新版本时若 App 有任务在跑（409/busy），只退避 30s 重试
   （version_busy_retries 计数，事件 auto_enter_version_busy），不把进入推迟 5min。
 - **版本进入确认**：POST 成功只置 version_enter_pending；下一轮 current==to
