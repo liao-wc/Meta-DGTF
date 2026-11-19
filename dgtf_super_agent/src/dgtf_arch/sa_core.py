@@ -650,8 +650,21 @@ def _extract_source_delivery_files(t: str):
 
 def _long_state_dir(root):
     from pathlib import Path
+    import time as _t
     d = Path(str(root)) / "dgtf_memory" / "long_tasks"
     d.mkdir(parents=True, exist_ok=True)
+    try:
+        files = sorted(d.glob("*.json"),
+                       key=lambda f: f.stat().st_mtime, reverse=True)
+        cutoff = _t.time() - 7 * 86400
+        for i, f in enumerate(files):
+            if i >= 200 or f.stat().st_mtime < cutoff:
+                try:
+                    f.unlink()
+                except Exception:
+                    pass
+    except Exception:
+        pass
     return d
 
 

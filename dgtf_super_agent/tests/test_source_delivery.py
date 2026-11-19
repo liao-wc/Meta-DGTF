@@ -11,7 +11,7 @@ from pathlib import Path
 from dgtf_super_agent.src.source_delivery import (
     deliver, list_deliveries, merge_delivery)
 from dgtf_super_agent.src.dgtf_arch.sa_core import (
-    _long_task_result, _source_deliver_result)
+    _long_state_dir, _long_task_result, _source_deliver_result)
 
 
 def _git(cwd, *args):
@@ -211,6 +211,23 @@ class TestSourceDelivery(unittest.TestCase):
         out2 = _long_task_result("长任务续跑 " + rid + " 确认执行", {
             "root": str(td), "permission": "danger-full-access"})
         self.assertTrue(out2.get("ok"), out2)
+
+
+    def test_long_state_cleanup_expired(self):
+        import os as _os
+        import time as _t
+        td = self._repo()
+        d = td / "dgtf_memory" / "long_tasks"
+        d.mkdir(parents=True, exist_ok=True)
+        old = d / "old.json"
+        new = d / "new.json"
+        old.write_text("{}", encoding="utf-8")
+        new.write_text("{}", encoding="utf-8")
+        past = _t.time() - 8 * 86400
+        _os.utime(old, (past, past))
+        _long_state_dir(td)
+        self.assertFalse(old.exists())
+        self.assertTrue(new.exists())
 
 
 if __name__ == "__main__":
