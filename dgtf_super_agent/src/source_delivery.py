@@ -53,7 +53,8 @@ def _run(cwd, argv, timeout=180):
 
 
 def deliver(root, task: str, files, test_commands=None,
-            merge: bool = False, confirm: str = "") -> dict:
+            merge: bool = False, confirm: str = "",
+            cleanup_on_failure: bool = True) -> dict:
     root = Path(root).resolve()
     if confirm != "DELIVER":
         return {"ok": False, "error": "confirm_required"}
@@ -132,6 +133,10 @@ def deliver(root, task: str, files, test_commands=None,
     if not out["ok"]:
         out["error"] = "tests_failed" if not tests_ok else "commit_failed"
         out["detail"] = commit.get("output") if not commit.get("ok") else ""
+        if cleanup_on_failure:
+            # 失败自动回滚：删 worktree + 分支，避免残留半成品源码树。
+            out["discard"] = wm.discard(wt)
+            out["cleaned_up"] = True
         return out
     if merge:
         status = _run(root, ["git", "status", "--porcelain"], 20)

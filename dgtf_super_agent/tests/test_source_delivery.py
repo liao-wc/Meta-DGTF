@@ -91,5 +91,41 @@ class TestSourceDelivery(unittest.TestCase):
         self.assertFalse((td / "dgtf_super_agent/src/natural_smoke.py").exists())
 
 
+    def test_multi_file_fenced_blocks(self):
+        from dgtf_super_agent.src.dgtf_arch.sa_core import (
+            _extract_source_delivery_files)
+        _bt = chr(96) * 3
+        _nl = chr(10)
+        task = ("源码交付" + _nl
+                + "dgtf_super_agent/src/multi_a.py" + _nl
+                + _bt + "python" + _nl + "A = 1" + _nl + _bt + _nl
+                + "dgtf_super_agent/src/multi_b.py" + _nl
+                + _bt + "python" + _nl + "B = 2" + _nl + _bt + _nl
+                + "确认交付")
+        rows = _extract_source_delivery_files(task)
+        self.assertEqual([r["path"] for r in rows],
+                         ["dgtf_super_agent/src/multi_a.py",
+                          "dgtf_super_agent/src/multi_b.py"])
+        td = self._repo()
+        out = _source_deliver_result(task, {
+            "root": str(td), "permission": "danger-full-access"})
+        self.assertTrue(out.get("ok"), out)
+        self.assertFalse((td / "dgtf_super_agent/src/multi_a.py").exists())
+
+    def test_failure_auto_rolls_back_worktree(self):
+        td = self._repo()
+        out = deliver(
+            td, "bad syntax",
+            [{"path": "dgtf_super_agent/src/broken.py",
+              "content": "def broken(:"}],
+            test_commands=[[sys.executable, "-m", "py_compile",
+                            "dgtf_super_agent/src/broken.py"]],
+            merge=False, confirm="DELIVER", cleanup_on_failure=True)
+        self.assertFalse(out.get("ok"), out)
+        self.assertTrue(out.get("cleaned_up"))
+        wt = (out.get("worktree") or {}).get("path") or ""
+        self.assertFalse(Path(wt).exists() if wt else False)
+
+
 if __name__ == "__main__":
     unittest.main()

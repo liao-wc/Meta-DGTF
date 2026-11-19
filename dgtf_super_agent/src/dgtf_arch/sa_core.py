@@ -704,7 +704,8 @@ def _source_deliver_result(task: str, c: dict, emit=None):
     try:
         from ..source_delivery import deliver as _deliver
         out = _deliver(str(c.get("root") or "."), t, files,
-                       merge=merge, confirm="DELIVER")
+                       merge=merge, confirm="DELIVER",
+                       cleanup_on_failure=True)
     except Exception as exc:  # noqa: BLE001
         out = {"ok": False, "error": "%s: %s" % (
             type(exc).__name__, str(exc)[:200])}

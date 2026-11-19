@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.54"
+APP_VERSION = "2.15.55"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -21838,7 +21838,9 @@ class Handler(BaseHTTPRequestHandler):
                     _sd.get("files") or [],
                     test_commands=_sd.get("test_commands") or [],
                     merge=bool(_sd.get("merge")),
-                    confirm=str(_sd.get("confirm") or ""))
+                    confirm=str(_sd.get("confirm") or ""),
+                    cleanup_on_failure=bool(
+                        _sd.get("cleanup_on_failure", True)))
                 return self._json(_out_sd, 200 if _out_sd.get("ok") else 400)
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)[:400]}, 500)
@@ -24331,7 +24333,9 @@ class Handler(BaseHTTPRequestHandler):
                     _sd.get("files") or [],
                     test_commands=_sd.get("test_commands") or [],
                     merge=bool(_sd.get("merge")),
-                    confirm=str(_sd.get("confirm") or ""))
+                    confirm=str(_sd.get("confirm") or ""),
+                    cleanup_on_failure=bool(
+                        _sd.get("cleanup_on_failure", True)))
                 return self._json(_out_sd, 200 if _out_sd.get("ok") else 400)
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)[:400]}, 500)
