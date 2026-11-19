@@ -54,6 +54,9 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **BGE 兜底**：项目健康报 `bge_down`、App 正常且 rag_embed worker 不存活时，
   总守护拉起 `dgtf_app/rag_embed_service.py`（离线环境、日志 `chief_bge.log`，
   600s 冷却）；worker 存活/模型加载中不重复启动。
+- **TSA 兜底**：项目健康报 `tsa_down`、App 正常且 tsa_lan worker 不存活时，
+  总守护复用 `dgtf_app.tsa_autostart.ensure_lan_tsa` 拉起 8788（日志
+  `chief_tsa.log`，600s 冷却）；worker 存活时不重复启动。
 - **本地 LLM 兜底**：项目健康报 `local_llm_down` 且 App 正常时，总守护直接拉起
   8772（离线环境、日志 `dgtf_memory/chief_local_llm.log`，300s 冷却）；
   BGE/TSA 仍由 App 侧 watchdog 管理。

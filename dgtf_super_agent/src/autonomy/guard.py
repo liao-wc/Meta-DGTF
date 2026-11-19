@@ -307,6 +307,32 @@ def _default_bge_launcher(root: Path) -> dict:
             type(exc).__name__, str(exc)[:200])}
 
 
+def _default_tsa_launcher(root: Path) -> dict:
+    """TSA LAN 8788 掉线兜底：复用 dgtf_app.tsa_autostart.ensure_lan_tsa。"""
+    script = root / "scripts" / "tsa_lan_server.py"
+    autostart = root / "dgtf_app" / "tsa_autostart.py"
+    if not script.is_file() or not autostart.is_file():
+        return {"ok": False, "error": "tsa_launcher_missing"}
+    code = ("import sys;sys.path.insert(0, 'dgtf_app');"
+            "from tsa_autostart import ensure_lan_tsa;"
+            "print(ensure_lan_tsa())")
+    log = root / "dgtf_memory" / "chief_tsa.log"
+    try:
+        log.parent.mkdir(parents=True, exist_ok=True)
+        f = log.open("a", encoding="utf-8", errors="replace")
+        f.write("\n[chief] tsa ensure " + time.strftime("%Y-%m-%d %H:%M:%S") + "\n")
+        f.flush()
+        p = subprocess.Popen(
+            [_pythonw(), "-c", code], cwd=str(root),
+            stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        return {"ok": True, "pid": int(getattr(p, "pid", 0) or 0),
+                "log": str(log)}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (
+            type(exc).__name__, str(exc)[:200])}
+
+
 def _default_dsh_launcher(root: Path) -> dict:
     if _dsh_process_running():
         return {"ok": False, "reason": "gui_running"}
@@ -329,7 +355,8 @@ def _default_dsh_launcher(root: Path) -> dict:
 def supervise(root=".", sensors: dict = None, launcher=None,
               cooldown_s: float = 300.0, repair_enabled=None,
               dsh_launcher=None, mission_launcher=None,
-              local_llm_launcher=None, bge_launcher=None) -> dict:
+              local_llm_launcher=None, bge_launcher=None,
+              tsa_launcher=None) -> dict:
     """Observe 11 layers + App; repair only the safe, reversible part.
 
     ★ 2026-11-19：App 总守护（chief guardian）契约。
@@ -607,6 +634,28 @@ def supervise(root=".", sensors: dict = None, launcher=None,
         actions.append({"action": "repair_bge", "result": _bres, "ts": now})
         _event(r, {"ts": now, "role": ROLE,
                    "event": "repair_bge", "result": _bres})
+    # TSA LAN 8788 掉线：TSA worker 不存活时兜底拉起（复用官方 autostart）。
+    _tsa_ok = False
+    try:
+        _workers = ((project.get("components") or {}).get("workers") or [])
+        _tsa_ok = any(w.get("name") == "tsa_lan" and w.get("ok")
+                      for w in _workers)
+    except Exception:  # noqa: BLE001
+        _tsa_ok = False
+    if (repair_enabled and app_ok and not _tsa_ok
+            and any(a.get("kind") == "tsa_down" for a in _proj_anoms)
+            and (now - float(st.get("last_tsa_repair") or 0)) >= 600):
+        _tsa = tsa_launcher or _default_tsa_launcher
+        try:
+            _tres = _tsa(r)
+        except Exception as exc:  # noqa: BLE001
+            _tres = {"ok": False, "error": "%s: %s" % (
+                type(exc).__name__, str(exc)[:200])}
+        st["last_tsa_repair"] = now
+        st["tsa_repairs"] = int(st.get("tsa_repairs") or 0) + 1
+        actions.append({"action": "repair_tsa", "result": _tres, "ts": now})
+        _event(r, {"ts": now, "role": ROLE,
+                   "event": "repair_tsa", "result": _tres})
     # 队列有 pending 但 mission_worker 不在：安全拉起一个（常驻锁防重复）。
     if (repair_enabled
             and any(a.get("kind") == "mission_worker_needed"
@@ -670,6 +719,7 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 "mission_worker_starts": int(st.get("mission_worker_starts") or 0),
                 "local_llm_repairs": int(st.get("local_llm_repairs") or 0),
                 "bge_repairs": int(st.get("bge_repairs") or 0),
+                "tsa_repairs": int(st.get("tsa_repairs") or 0),
                 "app_pid_changes_1h": int(st.get("app_pid_changes_1h") or 0),
                 "app_outages_1h": int(st.get("app_outages_1h") or 0),
                 "app_flapping": bool(st.get("app_flapping")),
@@ -748,6 +798,7 @@ def status(root=".") -> dict:
             "mission_worker_starts": int(st.get("mission_worker_starts") or 0),
             "local_llm_repairs": int(st.get("local_llm_repairs") or 0),
             "bge_repairs": int(st.get("bge_repairs") or 0),
+            "tsa_repairs": int(st.get("tsa_repairs") or 0),
             "app_pid_changes_1h": int(st.get("app_pid_changes_1h") or 0),
             "app_outages_1h": int(st.get("app_outages_1h") or 0),
             "app_flapping": bool(st.get("app_flapping")),
