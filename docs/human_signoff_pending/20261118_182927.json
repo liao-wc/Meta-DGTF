@@ -560,11 +560,11 @@
     "ai": {
       "dsh": {
         "label": "unsolved",
-        "reason": "答案仅拼接过程读数和失败记录，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
+        "reason": "答案仅拼接过程读数并显示模型综合失败，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
       },
       "qwen": {
         "label": "unsolved",
-        "reason": "答案仅拼接过程读数并显示综合失败，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
+        "reason": "答案仅拼接过程读数并报告模型综合失败，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
         "fallback": "dsh-deepseek",
         "fallback_reason": "review_failed"
       }
@@ -583,25 +583,25 @@
       "status": "fail",
       "self_eval": {
         "label": "unsolved",
-        "reason": "答案只是拼接了过程读数与失败记录，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
+        "reason": "答案只拼接了过程读数，没有实际检查 App/DSH 守护、待办任务与最近错误，也没有给出处理结果，属于模型综合失败后的回退产物。",
         "explicit": true
       },
-      "reason": "规则验证为 fail、AI 双评均为 unsolved、外部基准为 not_matched，三项验证完整且一致地指向失败，因此本次回退答案不成立。",
+      "reason": "规则验证 fail（evidence_n=0，没有外部证据），AI 双评均判 unsolved，外部基准 not_matched，三项验证结果相互一致；因此产物未解决问题，判定为 fail。",
       "authority": "dsh_agent_guardian",
       "runner": "app-dsh-headless",
-      "agent_session_id": "session-22193f23-8aa6-4f18-986e-eba151919479",
-      "completed_at": "2026-11-19T11:22:58"
+      "agent_session_id": "session-e88e1dbe-61e8-4b86-b480-b2d5230a6a28",
+      "completed_at": "2026-11-19T11:48:29"
     },
     "external_validation_completed": true,
-    "completed_at": "2026-11-19T11:22:58"
+    "completed_at": "2026-11-19T11:48:29"
   },
   "artifact_trace": {
     "schema": "dgtf.artifact_trace.v1",
     "run_id": "20261118_182927",
-    "md": "20261119_112246_SuperAgent启动自检检查.md",
+    "md": "20261119_114815_SuperAgent启动自检检查.md",
     "md_sha256": "75c69a66fd6d9ae42e29f8a3aefabceb5726c41620d5a1cdebb1c76b478df65e",
-    "packed": "20261119_112246_SuperAgent启动自检检查.packed.json",
-    "packed_sha256": "910900af735a63c89f46afb7644d0c5316939e68ef6e81d63ca856e256660537",
+    "packed": "20261119_114815_SuperAgent启动自检检查.packed.json",
+    "packed_sha256": "b5855fccdfd47dee94edae47c6a09d206a90b05f4bf4c6283e0c8e1584ac4ff9",
     "git_sha": "ed120292",
     "engine_version": "V2.4.1"
   },
@@ -620,11 +620,11 @@
       "ai": {
         "dsh": {
           "label": "unsolved",
-          "reason": "答案仅拼接过程读数和失败记录，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
+          "reason": "答案仅拼接过程读数并显示模型综合失败，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
         },
         "qwen": {
           "label": "unsolved",
-          "reason": "答案仅拼接过程读数并显示综合失败，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
+          "reason": "答案仅拼接过程读数并报告模型综合失败，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
           "fallback": "dsh-deepseek",
           "fallback_reason": "review_failed"
         }
@@ -643,17 +643,17 @@
         "status": "fail",
         "self_eval": {
           "label": "unsolved",
-          "reason": "答案只是拼接了过程读数与失败记录，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
+          "reason": "答案只拼接了过程读数，没有实际检查 App/DSH 守护、待办任务与最近错误，也没有给出处理结果，属于模型综合失败后的回退产物。",
           "explicit": true
         },
-        "reason": "规则验证为 fail、AI 双评均为 unsolved、外部基准为 not_matched，三项验证完整且一致地指向失败，因此本次回退答案不成立。",
+        "reason": "规则验证 fail（evidence_n=0，没有外部证据），AI 双评均判 unsolved，外部基准 not_matched，三项验证结果相互一致；因此产物未解决问题，判定为 fail。",
         "authority": "dsh_agent_guardian",
         "runner": "app-dsh-headless",
-        "agent_session_id": "session-22193f23-8aa6-4f18-986e-eba151919479",
-        "completed_at": "2026-11-19T11:22:58"
+        "agent_session_id": "session-e88e1dbe-61e8-4b86-b480-b2d5230a6a28",
+        "completed_at": "2026-11-19T11:48:29"
       },
       "external_validation_completed": true,
-      "completed_at": "2026-11-19T11:22:58"
+      "completed_at": "2026-11-19T11:48:29"
     },
     "ai": {
       "status": "fail",
@@ -661,11 +661,11 @@
       "ai": {
         "dsh": {
           "label": "unsolved",
-          "reason": "答案仅拼接过程读数和失败记录，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
+          "reason": "答案仅拼接过程读数并显示模型综合失败，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
         },
         "qwen": {
           "label": "unsolved",
-          "reason": "答案仅拼接过程读数并显示综合失败，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
+          "reason": "答案仅拼接过程读数并报告模型综合失败，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
           "fallback": "dsh-deepseek",
           "fallback_reason": "review_failed"
         }

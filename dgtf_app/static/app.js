@@ -1738,7 +1738,7 @@ function renderSaHistoryOptions() {
     opt.value = kind + ':' + x.id;
     opt.textContent = (kind === 'dsh' ? '[DSH] ' : '[SA] ')
       + ((x.title || x.last_task || x.id) + '').slice(0, 36)
-      + ' · ' + (x.n || x.turns || 0) + ' 轮';
+      + ' · ' + (x.n || x.turns || 0) + ' 轮 · ID ' + String(x.id || '').slice(0, 40);
     sel.appendChild(opt);
   });
   sel.onchange = function () { _saHistPick(String(sel.value || '')); };  sel.onmousedown = function () {
@@ -2082,8 +2082,9 @@ async function refreshDshHealth(deep) {
    其次本次 run 的问题原文，最后才回退到固定串。
    用户要求：头部不该永远写「Super Agent」。 */
 function _saViewTitle(run) {
+  let sid = "";
   try {
-    const sid = String((run && run.session_id) || window.__saCurrentSid || "");
+    sid = String((run && run.session_id) || window.__saCurrentSid || "");
     const rows = window.agentSaSessions || [];
     const hit = sid ? rows.find(function (x) {
       return String(x.id || x.sid || "") === sid;
@@ -2093,7 +2094,10 @@ function _saViewTitle(run) {
     const t2 = run && run.task;
     if (t2) return String(t2).slice(0, 60);
   } catch (_) {}
-  return "Super Agent";
+  /* 兜底不再显示固定「Super Agent」，优先会话 id。 */
+  if (sid) return sid;
+  if (run && run.id) return String(run.id);
+  return "会话";
 }
 
 async function openRunningUnifiedConversation(run) {
@@ -3148,6 +3152,9 @@ async function loadDgtfAgentTrace(sidArg) {
   if (!sid) { if (msg) msg.textContent = '请先选择一个历史会话'; return; }
   dgtfAgentSession = sid;
   try { localStorage.setItem('dgtf_agent_session', sid); } catch (_) {}
+  /* 视图标题直接显示会话 id（不再显示泛化的 Super Agent）。 */
+  const _sidTitle = document.getElementById('rl-question');
+  if (_sidTitle) _sidTitle.textContent = sid;
   try {
     let _hist = [];
     try {
@@ -3176,8 +3183,10 @@ async function loadDgtfAgentTrace(sidArg) {
     document.body.classList.add('stage-run');
     const _srow = (saHistoryRows || []).find(function (x) { return x.id === sid; });
     const _stitle = (_srow && (_srow.last_task || _srow.title)) || ('历史会话 · ' + sid);
-    const q = $('#rl-question'); if (q) q.textContent = _stitle;
-    const meta = $('#rl-meta'); if (meta) meta.textContent = 'Super Agent · 历史运行过程';
+    const q = $('#rl-question'); if (q) q.textContent = sid;
+    const meta = $('#rl-meta');
+    if (meta) meta.textContent = (_stitle.indexOf('历史会话 · ') === 0
+      ? _stitle : ('历史会话 · ' + _stitle));
     const bd = $('#rl-badge'); if (bd) { bd.className = 'badge done'; bd.textContent = '历史'; }
     if (_hist.length) {
       const _rows = _hist.slice(-12);
@@ -3201,7 +3210,7 @@ async function loadDgtfAgentTrace(sidArg) {
              + esc(encodeURIComponent(_task)) + '">重试</button> '
              + '<button class="ghost sa-hist-retry-fresh" data-task="'
              + esc(encodeURIComponent(_task)) + '">新会话重试</button></div>') : '';
-        return '<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 历史会话</div>'
+        return '<div class="rl-lane rl-boot"><div class="rl-lane-head">会话 ' + esc(sid) + ' · 历史会话</div>'
           + '<div class="rl-line"><span class="rl-lab">用户</span><span class="rl-txt">' + esc(_task) + '</span></div>'
           + (_final ? ('<div class="sa-main-reply"><div class="sa-main-body">' + esc(_final) + '</div></div>') : '')
           + _stepsHtml + _retry + '</div>';
@@ -3228,7 +3237,7 @@ async function loadDgtfAgentTrace(sidArg) {
       if (msg) msg.textContent = '已载入本地会话历史：' + _rows.length + ' 条';
       return;
     }
-    body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 历史运行</div><div id="auto-events"></div></div>';
+    body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">会话 ' + esc(sid) + ' · 历史运行</div><div id="auto-events"></div></div>';
     const evbox = document.getElementById('auto-events');
     const st = {tools: 0, tokens: 0, calls: 0, final: '', status: 'done', done: true, error: '', sessionId: sid, runId: ''};
     events.forEach(function (ev) { autoEvent(ev, evbox, st); });
@@ -7679,7 +7688,7 @@ function renderDshConversationView() {
   const _meta = document.querySelector('#rl-meta');
   if (_meta) _meta.textContent = '';
   const q = document.querySelector('#rl-question');
-  if (q) q.textContent = 'Super Agent 会话 · ' + (c.id || '');
+  if (q) q.textContent = String(c.id || '');
   const f = document.querySelector('#rl-files');
   if (f) f.innerHTML = '';
   let inner = '<div class="rl-lane rl-boot"><div class="rl-lane-head">DeepSeek Harness Agent · ' + esc(c.id || '') + '</div>';
@@ -8775,7 +8784,8 @@ function renderLib(items) {
               title="导出这一份产物">导出</button>
       <div class="t"><span class="t-t">${esc(r.title)} ${chipKind(r)} ${chipLayer(r)} ${chipState(r)}</span>
         <span class="t-r"><span class="num">入库 ${esc(when || '时间未知')}</span>
-          <span class="num">${(r.size / 1024).toFixed(0)} KB</span></span></div>
+          <span class="num">${(r.size / 1024).toFixed(0)} KB</span>
+          <span class="num" style="font-family:var(--f-mono)">ID ${esc(r.name || '')}</span></span></div>
       ${((chipDecid(m['可判定性']) + chip(m['取向']) + chip(m['并行模式'])).trim() || r.has_packed)
         ? `<div class="m">
         ${chipDecid(m['可判定性'])} ${chip(m['取向'])} ${chip(m['并行模式'])}
@@ -12529,7 +12539,7 @@ function agentRenderDsh() {
         + '<button type="button" data-sa-act="rename" data-sid="' + esc(x.id || '') + '">重命名</button>'
         + '<button type="button" data-sa-act="del" data-sid="' + esc(x.id || '') + '">删除</button>'
         + '</span></div>'
-        + '<div class="agent-meta"><span>' + esc(x.id || '') + '</span>'
+        + '<div class="agent-meta"><span>ID：' + esc(x.id || '') + '</span>'
         + (when ? '<span>更新 ' + esc(when) + '</span>' : '<span>时间未知</span>')
         + '<span>' + esc(String(x.n || 0)) + ' 轮</span></div>'
         + '<div class="agent-q">点此查看历史会话</div></div>';
@@ -12618,11 +12628,11 @@ function agentRenderDshArt() {
     const x = it.x || {};
     if (it.kind === 'output') {
       const when = fmtTs(it.ts);
-      return '<div class="item agent-dsh-art-item" data-name="' + esc(x.name || '') + '">'
+      return '<div class="agent-item agent-dsh-art-item" data-name="' + esc(x.name || '') + '">'
         + '<div class="agent-row"><span class="chip">历史产物</span>'
         + '<span class="chip">' + esc(x.kind || 'md') + '</span>'
         + '<span class="agent-t">' + esc(_saOutTitle(x)) + '</span></div>'
-        + '<div class="agent-meta"><span>' + esc(_saOutTitle({ name: x.name, title: '' }).slice(0, 48)) + '</span>'
+        + '<div class="agent-meta"><span>ID：' + esc(String(x.name || '').slice(0, 56)) + '</span>'
         + (when ? '<span>生成 ' + esc(when) + '</span>' : '')
         + '<span>' + esc(String(x.size || 0)) + ' B</span>'
         + (x.layer ? '<span>层 ' + esc(x.layer) + '</span>' : '')
@@ -12638,7 +12648,7 @@ function agentRenderDshArt() {
       + '<div class="agent-row"><span class="chip">产物</span>'
       + '<span class="chip">' + esc(st) + '</span>'
       + '<span class="agent-t">' + esc(x.title || x.task || x.id) + '</span></div>'
-      + '<div class="agent-meta"><span>' + esc(x.id || '') + '</span>'
+      + '<div class="agent-meta"><span>ID：' + esc(x.id || '') + '</span>'
       + (when ? '<span>生成 ' + esc(when) + '</span>' : '<span>生成时间未知</span>')
       + '<span>' + esc(String(x.size || 0)) + ' B</span>'
       + ((x.task_title || x.session_title) ? '<span>任务 ' + esc(x.task_title || x.session_title) + '</span>' : '')
@@ -18731,6 +18741,8 @@ function saSessRender() {
       + '<span style="' + S.meta + '">' + (x.n || 0) + " 轮 · " + saSessEsc(saSessAgo(x.updated_at)) + "</span>"
       + "</div>"
       + (x.preview ? '<div style="' + S.prev + '">' + saSessEsc(x.preview) + "</div>" : "")
+      + '<div style="font-size:10px;color:#9CA3AF;margin-top:2px;font-family:var(--f-mono)">ID：'
+      + saSessEsc(x.sid) + "</div>"
       + '<div style="' + S.acts + '">'
       + '<button data-act="load" style="' + S.btn + '">载入</button>'
       + '<button data-act="pin" style="' + S.btn + '">' + (x.pinned ? "取消置顶" : "置顶") + "</button>"

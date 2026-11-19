@@ -47,11 +47,12 @@ def app_action(task: str):
             target = value
             break
     if re.search(r"(打开|切换|进入|显示|回到|接管)", t):
-        if "刷新" in t or "刷新全部" in t:
-            return {"name": "refresh_all", "label": "刷新 App 全部数据"}
+        # 有明确目标时先给 open；runtime 自己会追加 refresh 形成 linked。
         if target:
             return {"name": "open_sheet", "target": target,
                     "label": "打开 App 视图"}
+        if "刷新" in t or "刷新全部" in t:
+            return {"name": "refresh_all", "label": "刷新 App 全部数据"}
     if "接管APP" in t.upper().replace(" ", "") or "接管 APP" in t:
         return {"name": "open_sheet", "target": "view-agent-config",
                 "label": "进入 Super Agent 总控"}

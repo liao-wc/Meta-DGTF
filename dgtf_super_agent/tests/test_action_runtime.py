@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from types import SimpleNamespace
 
-from dgtf_super_agent.src.dgtf_arch.action_runtime import ActionRuntime
+from dgtf_super_agent.src.dgtf_arch.action_runtime import ActionRuntime, trace_arch
 
 
 class _FakeLLM:
@@ -73,6 +73,39 @@ class TestActionRuntime(unittest.TestCase):
             out = rt.run("执行命令: python --version", mode="auto")
         self.assertTrue(out["ok"])
         self.assertFalse(out["results"][0].get("executed"))
+
+
+class TestMoreRuntime(unittest.TestCase):
+    def test_arch_trace(self):
+        with tempfile.TemporaryDirectory() as td:
+            arch = {"run_id": "r1", "task": "x", "status": "pass", "ms": 120,
+                    "engine": {"name": "dgtf_native", "backend": "remote",
+                               "meta": {"orchestration_plan": {
+                                   "mode": "native", "backends": ["remote"]}}},
+                    "tools": ["read_file"],
+                    "attempts": [{"backend": "remote", "ok": True}]}
+            tid = trace_arch(td, arch)
+            t = ActionRuntime(td).get_trace(tid)
+        self.assertEqual(t.get("mode_selected"), "native")
+        self.assertTrue(tid.startswith("arch-"))
+
+    def test_llm_multi_round(self):
+        class LLM:
+            def __init__(self):
+                self.i = 0
+            def chat(self, messages, **kw):
+                self.i += 1
+                if self.i == 1:
+                    return SimpleNamespace(content="", tool_calls=[
+                        _call("open_sheet", {"target": "view-agent"})])
+                return SimpleNamespace(content="", tool_calls=[
+                    _call("refresh_all", {})])
+        with tempfile.TemporaryDirectory() as td:
+            rt = ActionRuntime(td, llm=LLM())
+            out = rt.run("打开SA面板并刷新", mode="linked")
+        self.assertTrue(out["ok"])
+        names = [a.get("name") for a in out["actions"]]
+        self.assertIn("open_sheet", names)
 
 
 if __name__ == "__main__":

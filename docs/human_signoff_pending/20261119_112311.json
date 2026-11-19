@@ -1,0 +1,695 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261119_112311",
+  "answer_sha": "06efc832bbda364d",
+  "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+  "answer_excerpt": "自检结论：App/DSH 守护状态无法确认，待办任务与最近错误均无可用数据，因此未执行任何处理动作。建议按以下顺序恢复可观测性：1) 确认 App 与 DSH 守护进程是否在运行（查看进程/服务状态与端口监听）；2) 拉取待办任务队列快照，确认是否有积压或卡死任务；3) 读取最近错误日志（按时间倒序取最近若干条），定位是否有崩溃、超时或权限类错误；4) 若守护缺失则先重启守护并观察启动日志，若任务积压则按优先级重排或清理僵死任务，若存在重复错误则记录根因并加监控告警。在数据补齐前，不对任务做删除或重试等破坏性操作。\n\n保留的张力/未判定：自检所需的守护状态、待办队列与错误日志三类输入均未取得，无法区分“系统正常但无数据”与“系统异常导致数据不可读”两种情形。\n残余风险：若守护实际已停止而未被发现，待办任务可能持续积压或丢失；若错误日志中存在反复出现的故障，未及时处理可能扩大影响面。\n证伪条件：若后续能读取到 App/DSH 守护进程状态、待办任务列表与最近错误日志，且显示守护在线、队列为空、无近期错误，则本回答中“状态无法确认”的判断被证伪。",
+  "answer_summary": {
+    "answer": "自检结论：App/DSH 守护状态无法确认，待办任务与最近错误均无可用数据，因此未执行任何处理动作。建议按以下顺序恢复可观测性：1) 确认 App 与 DSH 守护进程是否在运行（查看进程/服务状态与端口监听）；2) 拉取待办任务队列快照，确认是否有积压或卡死任务；3) 读取最近错误日志（按时间倒序取最近若干条），定位是否有崩溃、超时或权限类错误；4) 若守护缺失则先重启守护并观察启动日志，若任务积压则按优先级重排或清理僵死任务，若存在重复错误则记录根因并加监控告警。在数据补齐前，不对任务做删除或重试等破坏性操作。\n\n保留的张力/未判定：自检所需的守护状态、待办队列与错误日志三类输入均未取得，无法区分“系统正常但无数据”与“系统异常导致数据不可读”两种情形。\n残余风险：若守护实际已停止而未被发现，待办任务可能持续积压或丢失；若错误日志中存在反复出现的故障，未及时处理可能扩大影响面。\n证伪条件：若后续能读取到 App/DSH 守护进程状态、待办任务列表与最近错误日志，且显示守护在线、队列为空、无近期错误，则本回答中“状态无法确认”的判断被证伪。",
+    "answer_source": "early_solve",
+    "answer_status": "early_solved_unverified",
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "自检所需的守护状态、待办队列与错误日志三类输入均未取得，无法区分“系统正常但无数据”与“系统异常导致数据不可读”两种情形。",
+      "residual_risk": "若守护实际已停止而未被发现，待办任务可能持续积压或丢失；若错误日志中存在反复出现的故障，未及时处理可能扩大影响面。",
+      "falsifier": "若后续能读取到 App/DSH 守护进程状态、待办任务列表与最近错误日志，且显示守护在线、队列为空、无近期错误，则本回答中“状态无法确认”的判断被证伪。"
+    },
+    "answer_ready_reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+    "answer_generated_at": "2026-11-19T11:47:18"
+  },
+  "answer_source": "early_solve",
+  "answer_status": "early_solved_unverified",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "自检所需的守护状态、待办队列与错误日志三类输入均未取得，无法区分“系统正常但无数据”与“系统异常导致数据不可读”两种情形。",
+    "residual_risk": "若守护实际已停止而未被发现，待办任务可能持续积压或丢失；若错误日志中存在反复出现的故障，未及时处理可能扩大影响面。",
+    "falsifier": "若后续能读取到 App/DSH 守护进程状态、待办任务列表与最近错误日志，且显示守护在线、队列为空、无近期错误，则本回答中“状态无法确认”的判断被证伪。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 11 · & 4 · 线头 1\n\n【锚点】当下要处理：给 Super Agent 做一次启动自检，把守护进程、待办任务、最近错误这三栏各自能读到什么、读不到什么摆出来，而不是先给一个「正常/异常」的结论\n\n【候选】\n  [0×0] 自检的输出可以拆成「项｜采集状态｜值」三段，读不到时状态栏写「读不到」、值栏留空，而不是把「读不到」填进值栏（池 & 第 4 条已记：缺席被格式化即被当成完成）  属性◈阴展开\n  [0×0] 若队列存事件序列，心跳项可改问「两次采样的待办计数增量」而非时间分位——增量有基线（前一次读数），秒数没有。卡在：W6 只交代 GET state，没交代 state 里有无历史计数  属性◈阴展开\n  [0×0] 报告首行放「启动前快照：已留/未留」布尔；未留时其余行不是照常输出，而是整份标「不可判读」——因为 exit 3 和「任务没动」都靠这份快照判，没有它两栏都读不出  属性◈阴展开\n  [0×0] 采集序和报告序方向相反：采集时快照最后做，报告时快照第一行。这个倒置不是排版偏好——它决定读者先拿到判读支点再读值  属性◈阴展开\n  [1×1] 自检只判到「进程在 + 启动前快照已留」为止；「已恢复」不放行，因为恢复要有变化，变化只能从事件序列里看出来  属性◈阳展开\n  [1×0] 判定分四类而不分两类：读不到 / 未运行 / 在运行但无变更 / 正常前进。四类里后两类在实际读数上会塌成同一格，除非队列存事件序列  ⚡& 属性◈阳展开\n  [1×1] 检查项是有序的四步，不是清单：读权限 → 进程状态 → 队列有无事件序列 → 启动前快照。顺序本身是内容，读权限排第一是因为它断了会污染后面所有项  属性◈阳展开\n  [1×0] 首次启动 `exit 3` 是正常等待配置，已有 profile 的机器上同一个码是配置错；判别不在码上，在启动前那次 profile 目录快照上  ⚡& 属性◈阳展开\n  [1×0] 心跳阈值不进检查项：目标机上没有连续时间戳序列做基线，写任何秒数都是编的；能定的只是该采 min/median/max 分位点，不是该是多少  ⚡& 属性◈阳展开\n  [1×1] 错误原文能否取到不是第三条读数，是前两栏成立的前提：读权限一断，任务栏会读成「没动」，而这个「没动」只是看不见  属性◈阳展开\n  [1×0] 待办任务的「最近」排序基准未定：按创建时间还是最后变更时间，两个候选都成立且偏向相反，需一次真实队列两字段并列比对，本轮无机器访问  ⚡& 属性◈阳展开\n\n【ing 对撞】\n一、先让 0 和 1 各自把话说完\n0 的话：三栏里本来就可能两栏是空的。守护进程没起来，待办和错误都没有主体，报空就是全部真相，而且是唯一不会被伪的真相。\n1 的话：只要进程在，三栏都有读数可采。读不到是采集方法的问题，不是世界的问题。\n依据：0 端的底是首次启动 `exit 3` 等待配置这件事（W4, conf 0.4）——此时系统确实什么都没发生。1 端的底是进程状态这一栏由操作系统侧产出，被检对象写不进去，所以这一位天然可信。\n\n二、各推到极端\n0 推到极端：整张表都写“读不到”，报告仍然成立——它陈述的是采集者的处境，主语从系统换成了采集者。这种报告一个字都不会错，也一个字都没用。\n1 推到极端：三栏全有值、一个不缺。这时的表最容易伪，因为它要求同一刻取到三种时态：进程是现在时、待办是窗口时、错误是过去时。一次采样只占一个时刻，横排把三种时态压成一行，这张表的整齐是靠抹掉时间轴换来的。\n\n三、反转点\n反转点在这里：把“读不到”从值栏挪到状态栏，看上去是把 0 和 1 分开了，实际是把 null 塞进了一个只装得下两个值的容器。值栏空着，和“读了、值是零”在表里长得一样，汇总时都被跳过或被当零吃进去。\n依据是候选第一条自己的写法——“状态栏写读不到、值栏留空”。留空没有逃脱二值，它只是给二值加了一个隐身格。真要分开得三态：0 / 1 / 无读数，且“无读数”不许参与任何计数或求平均。\n\n四、对撞生成的东西\n(1) 第一次自检的产出不是判断，是造出一个 0。1 要显形必须先有一个先前读数当基线，所以首轮跑完能交的只有",
+        "answer_sha": "d30373770ceda140",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 22,
+          "amps": 8,
+          "threads": 4,
+          "suspensions": 2
+        },
+        "stop_reason": "修行目标已达成（层面边际新增率 0.071 < 0.10，Heaps 饱和 ⇒ 挖到不能再挖） + 自省连续 2 圈点名同一批问题未消化（层内空转），螺旋停止\n  本轮显形：& 4 / 线头 1 / 悬置 1 / 探针 2\n  未生质量：real｜未消化点名：注入 2 条、可核对 1 条，违例 0 条",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 13 · & 3 · 线头 1\n\n【锚点】当下要处理：这次启动自检里，哪几栏能真正读出数、哪几栏只能记成没采到\n\n【候选】\n  [1×1] 自检的四个检查项不是并列清单，顺序本身就是判据：读权限先于进程状态，进程状态先于队列，队列先于快照，前一项不成立后一项的读数就是假数  属性◈阳展开\n  [1×0] 报告每一行先标「这一位是谁读的」，再谈值的对错；可分离、条件可分离、不可分离三级，第三级不进排法，也不该占值栏  ⚡& 属性◈阳展开\n  [1×1] 「在运行但无变更」与「正常前进」在只有当前状态的队列上读数完全相同，四类判定实际只能落三类，这一塌陷由队列存储形态决定，不由检查频率决定  属性◈阳展开\n  [1×0] 启动前 profile 目录快照是 `exit 3` 的唯一判读支点：同一码在目录缺失时是等待配置，在目录存在时是配置错，看码本身分不出  ⚡& 属性◈阳展开\n  [1×1] 权限断掉时，第二栏会写出「任务没动」，而这个「没动」只是看不见；报告上它和真没动长得一样，且不带任何提示  属性◈阳展开\n  [1×1] 首轮能交出的成立读数只有一位——进程在不在，由 OS 侧产出，被检对象写不进去；其余栏位的读数本轮都不成立  属性◈阳展开\n  [1×0] 查一次 GET state 的实际返回结构，看有没有历史计数或时间戳数组：有，队列侧第二位成立；没有，就只能停在「未采」，不能写成「无变更」  ⚡& 属性◈阳展开\n  [0×0] 待办队列若只存当前状态，改造点是存储形态而不是窗口长度；但改造前后「最近」的基准不同，得先定按创建还是按最后变更排  属性◈阴展开\n  [0×0] 「读不到」发生时由谁补读，责任人空缺；这一格空着时报告照常出，读者会把它读成阴性结果  属性◈阴展开\n  [0×0] 用非代理账号手敲 ps 与 state，与代理自读逐字段对照，看哪些字段不一致、不一致时以谁为准——这一步能实测出可分离度，本轮没做  属性◈阴展开\n  [0×0] GitHub 提交时间戳能不能当第二位，卡在「监听」与「不可被代理改写」之间；缺一次真实提交往返记录，本轮推不动  属性◈阴展开\n  [0×1] 报告里字面相同的两个空——确证的零与未证的零——当前只有一个格子容纳，判读必然混  ⚡& 属性◈阴展开\n  [0×0] 此处未生：写法规训能约束作者怎么填，管不了读者怎么读，这一格本轮撞不动  属性◈阴展开\n\n【ing 对撞】\n一、0 和 1 各自先把话说完：它们争论的其实不是同一个东西。\n\n把 0 理解成“没采到要写 0”的人，支撑点是**可加性**：一张表能加、能画趋势，才算一张表；写空会让整张表算不了。把 1 理解成“采到了写 1”的人，支撑点是**可验证性**：值必须由被检对象之外的一方写入，否则不叫读。\n\n这两个支撑点分别挂在不同东西上：可加性挂在表上，可验证性挂在写入方身上。所以这一圈我不谈竖排还是链排——排法改的是表，改不动写入方。\n\n二、把两端推到极端：它们失败的方式其实一样。\n\n0 推到极端，全表填 0，表能算、能出趋势，但一次读都没发生；而“0”在读者眼里就是“确证的零”。产出的是算术，不是读数。\n\n1 推到极端，全表填 1，要成立就得每一格的写入方都在被检对象之外。只有“进程在不在”这一格够格，其余格没有这个写入方，填出来的 1 是在替一个无人书写的位置代笔。产出的是代笔，不是读数。\n\n两端形态相同：一张每格都有值的表，且没有一格是被采到的。\n\n三、反转点不在 0 与 1 之间，在“值”与“格”之间。\n\n0 和 1 都预设这一格存在、只是值不同。但自检里有一部分失败，是“这格没有产出方”，不是“这格的值是 0”。\n\n依据：`GET state` 是单次只读的状态接口，面板各页和 SETUP.md 的自动化流程都靠它取当前状态。单次快照里没有前后两个时刻，差分不可能从它身上取出来。所以“队列有没有前进”这一格，填 0 或填 1 都是替这个接口代笔——塌的是格，不是值。\n\n四、对撞生成的东西：四栏其实只有两根支撑点，且三栏共一根。\n\n第一根是 OS 侧进程表，“进程在不在”挂在这根上，它不依赖读权限，代理也写不进去。\n\n第二根",
+        "answer_sha": "749f30da1c1924bd",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 41,
+          "amps": 10,
+          "threads": 5,
+          "suspensions": 0
+        },
+        "stop_reason": "体力耗尽（3 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 0 / 无线头 0 / 停滞 0",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 14 · & 4 · 线头 2\n\n【锚点】Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果\n\n【候选】\n  [0×1] 验权限那次读本身已经产出一份快照，view 0 要求首轮必拍快照、view 1 要求先验权限，两条在机器上不是先后关系而是同一次动作，谁都没承认这点（据池 & 第 1、2 条）  ⚡& 属性◈阴展开\n  [0×1] 「待判」占一行和「读不到」填进值栏是同一个毛病：占位即被读成已检查，view 0 承认格式掩盖全读不到，却没把自己的待判行算进去  ⚡& 属性◈阴展开\n  [0×1] 快照要证明采集者没瞎，但拍快照要读权限；权限断时这件事记不下来——记录读不到本身需要读权限，这是自指，不是缺数据  ⚡& 属性◈阴展开\n  [0×1] 快照自己也要采集人和时刻，追下去采集人是上一个快照，两边都要求标采集人却没给这一格封口（池 & 第 6 条）  ⚡& 属性◈阴展开\n  [0×1] 采集人由代理自己填算不算有效取值，两边都留了「标采集人」这一格，都没说代理填的算不算数；OS 侧的进程属主是一个现成的替代填法  ⚡& 属性◈阴展开\n  [0×both] view 0 按时间轴竖排是对三时态压行的药，但权限失败与进展失败在因果轴上仍同列；view 1 的并列表病没被这服药治到，两诊断不通约  属性◈阴展开\n  [0×1] blocked-app 待办接进四行哪一行，两处都没位置：研究层四行表里没有它，修行层说单列才使「最近」成真歧义，两边没对上  ⚡& 属性◈阴展开\n  [0×0] 「最近」按创建还是最后变更这条推法成立的前提是待办栏只答「有没有卡住」；这个前提两边都没定，所以争的是排序还是判据还没分清  属性◈阴展开\n  [0×0] 两边都把「进程在不在」交给操作系统侧，且都承认这是本次唯一一位读数成立；分歧不在这一位，在其余三栏怎么标缺口\n  [0×0] 两边共同不碰心跳秒数：能定的只是该采 min/median/max，具体数字谁都不写；这一条已经收口，不再是悬置\n  [0×0] 两边共同把 exit 3 挡在值栏外：它是分支不是读数，判读支点是启动前那次 profile 目录快照\n  [0×0] 两边共同判「任务是否向前」不可判：产出方和采信方是同一个进程，换窗口、换频率都不动这个支点\n  [1×1] 两边都把「队列是否存事件序列」挂在同一个待查上：W6 只交代 GET state，state 里有无历史计数没写，需一次真实返回结构  属性◈阳展开\n  [1×0] 两边共同把「已恢复」挡在本轮之外：恢复要有变化，变化只能从事件序列看出，没有序列就没有这个词的位置  ⚡& 属性◈阳展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n0 停在「三态里那个『无』由谁来写」。它没答。补完：写「无」的如果还是被检的那个进程，第三格也是自证——三态没解决自证，只把自证挪进了第三格。\n\n1 停在「验权限的人是代理还是人」。它没答。补完：链条第一环如果也是代理自己做的，整条链的起点不成立。而且「先验权限」和「拍启动前快照」在机器上是同一次动作，不是两个步骤——验权限那次读本身就已经产出了快照。\n\n二、各推到极端\n\n0 推到头：三栏全写「读不到」，报告一字不错，一字没用。更糟的一层是读者分不清「读了没读到」和「压根没读」——没有基线时，这两种在纸上一样。\n\n1 推到头：三栏全满，代理自己判「已恢复」。这张表最危险的地方不是它可能错，是它对了也不携带信息——一个卡死在自己循环里的进程，照样写得出「进程在、任务在动、无错误」。错和空在这里是同一种失败：值不是从被检对象身上取的，是从写表的人身上取的。\n\n三、找反转点\n\n0 的诊断是：三时态压行，排法是病根，要竖排。1 的诊断是：因果同列，排法是病根，要链排。两个诊断都说「排法错了」，但给出的排法互斥。正面放一起：竖排治不了同列，链排治不了压行。这张表同时患两个病，换排法换到哪一边，另一边都还在。\n\n反转点因此不在「哪种排法对」，在「排法是不是轴」。两种排法都默认每一格有值可排、有时态可标——第三格没有。\n\n四、让对撞生成新东西\n\n撞出来的东西：报告的第一",
+        "answer_sha": "0c2006e50ee5a64d",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 45,
+          "amps": 9,
+          "threads": 8,
+          "suspensions": 0
+        },
+        "stop_reason": "体力耗尽（3 圈走满；1 次停止判据被「未深入方向」推迟（结构饱和度判定连续无新维度 + 连续 3 轮无新结构维度（结构饱和度判定，不是新增停滞）），是被截断不是自然停止）",
+        "trace_id": "layer-both"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "自检结论：App/DSH 守护状态无法确认，待办任务与最近错误均无可用数据，因此未执行任何处理动作。建议按以下顺序恢复可观测性：1) 确认 App 与 DSH 守护进程是否在运行（查看进程/服务状态与端口监听）；2) 拉取待办任务队列快照，确认是否有积压或卡死任务；3) 读取最近错误日志（按时间倒序取最近若干条），定位是否有崩溃、超时或权限类错误；4) 若守护缺失则先重启守护并观察启动日志，若任务积压则按优先级重排或清理僵死任务，若存在重复错误则记录根因并加监控告警。在数据补齐前，不对任务做删除或重试等破坏性操作。\n\n保留的张力/未判定：自检所需的守护状态、待办队列与错误日志三类输入均未取得，无法区分“系统正常但无数据”与“系统异常导致数据不可读”两种情形。\n残余风险：若守护实际已停止而未被发现，待办任务可能持续积压或丢失；若错误日志中存在反复出现的故障，未及时处理可能扩大影响面。\n证伪条件：若后续能读取到 App/DSH 守护进程状态、待办任务列表与最近错误日志，且显示守护在线、队列为空、无近期错误，则本回答中“状态无法确认”的判断被证伪。",
+      "answer_sha": "ac218752c03c54c5",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 0.75,
+        "missing": [
+          "整合后的回答"
+        ],
+        "checked_chars": 478,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-19T11:49:04",
+      "trace_id": "route"
+    },
+    "convergence_answer": {
+      "answer": "自检结论：App/DSH 守护状态无法确认，待办任务与最近错误均无可用数据，因此未执行任何处理动作。建议按以下顺序恢复可观测性：1) 确认 App 与 DSH 守护进程是否在运行（查看进程/服务状态与端口监听）；2) 拉取待办任务队列快照，确认是否有积压或卡死任务；3) 读取最近错误日志（按时间倒序取最近若干条），定位是否有崩溃、超时或权限类错误；4) 若守护缺失则先重启守护并观察启动日志，若任务积压则按优先级重排或清理僵死任务，若存在重复错误则记录根因并加监控告警。在数据补齐前，不对任务做删除或重试等破坏性操作。\n\n保留的张力/未判定：自检所需的守护状态、待办队列与错误日志三类输入均未取得，无法区分“系统正常但无数据”与“系统异常导致数据不可读”两种情形。\n残余风险：若守护实际已停止而未被发现，待办任务可能持续积压或丢失；若错误日志中存在反复出现的故障，未及时处理可能扩大影响面。\n证伪条件：若后续能读取到 App/DSH 守护进程状态、待办任务列表与最近错误日志，且显示守护在线、队列为空、无近期错误，则本回答中“状态无法确认”的判断被证伪。",
+      "answer_sha": "ac218752c03c54c5",
+      "answer_source": "early_solve",
+      "status": "solved",
+      "solve_stop": true,
+      "converge_stop": false,
+      "thesis_converged": true,
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "问题已解决",
+      "completed_at": "2026-11-19T11:49:04",
+      "trace_id": "convergence"
+    },
+    "stop_answer": {},
+    "final": {
+      "answer": "自检结论：App/DSH 守护状态无法确认，待办任务与最近错误均无可用数据，因此未执行任何处理动作。建议按以下顺序恢复可观测性：1) 确认 App 与 DSH 守护进程是否在运行（查看进程/服务状态与端口监听）；2) 拉取待办任务队列快照，确认是否有积压或卡死任务；3) 读取最近错误日志（按时间倒序取最近若干条），定位是否有崩溃、超时或权限类错误；4) 若守护缺失则先重启守护并观察启动日志，若任务积压则按优先级重排或清理僵死任务，若存在重复错误则记录根因并加监控告警。在数据补齐前，不对任务做删除或重试等破坏性操作。\n\n保留的张力/未判定：自检所需的守护状态、待办队列与错误日志三类输入均未取得，无法区分“系统正常但无数据”与“系统异常导致数据不可读”两种情形。\n残余风险：若守护实际已停止而未被发现，待办任务可能持续积压或丢失；若错误日志中存在反复出现的故障，未及时处理可能扩大影响面。\n证伪条件：若后续能读取到 App/DSH 守护进程状态、待办任务列表与最近错误日志，且显示守护在线、队列为空、无近期错误，则本回答中“状态无法确认”的判断被证伪。",
+      "answer_sha": "ac218752c03c54c5",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-19T11:49:04",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-19T11:49:04",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-19T11:49:04",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-19T11:49:04",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 5,
+        "layer": "0",
+        "action": "jump_request",
+        "why": "强制入口前缀：dialectic 未完，先补 0",
+        "at": "2026-11-19T11:49:04",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": "0",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-19T11:49:04",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": "0",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-19T11:49:04",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 8,
+        "layer": "both",
+        "action": "jump_request",
+        "why": "0 后对撞线为空，回跳 both 补张力",
+        "at": "2026-11-19T11:49:04",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 9,
+        "layer": "both",
+        "action": "auto_reentry",
+        "why": "0 后对撞线为空，回跳 both 补张力",
+        "at": "2026-11-19T11:49:04",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 10,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-19T11:49:04",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 11,
+        "layer": "0",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-19T11:49:04",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 12,
+        "layer": "both",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-19T11:49:04",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 13,
+        "layer": "both",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-19T11:49:04",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 14,
+        "layer": "both",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-19T11:49:04",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 15,
+        "layer": "both",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-19T11:49:04",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 16,
+        "layer": "1",
+        "action": "jump_request",
+        "why": "强制入口前缀：dialectic 未完，先补 1",
+        "at": "2026-11-19T11:49:04",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 17,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-19T11:49:04",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 18,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-19T11:49:04",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 19,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-19T11:49:04",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 20,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "solved_at_layer",
+        "at": "2026-11-19T11:49:04",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 21,
+        "layer": "1",
+        "action": "early_solve_stop",
+        "why": "问题在层内已解决；立即停止，不再进入后续层/回跳",
+        "at": "2026-11-19T11:49:04",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 22,
+        "layer": null,
+        "action": "jump_policy",
+        "why": "dialectic：到达 0 后转 ascend 重建",
+        "at": "2026-11-19T11:49:04",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 23,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-19T11:49:04",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 24,
+        "layer": "both",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-19T11:49:04",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 25,
+        "layer": null,
+        "action": "jump_policy",
+        "why": "dialectic：到达 1 后转 descend 回看",
+        "at": "2026-11-19T11:49:04",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 26,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-19T11:49:04",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 27,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-19T11:49:04",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 28,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-19T11:49:04",
+        "answer_sha": "d30373770ceda140",
+        "counts": {
+          "candidates": 22,
+          "amps": 8,
+          "threads": 4,
+          "suspensions": 2
+        }
+      },
+      {
+        "seq": 29,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-19T11:49:04",
+        "answer_sha": "749f30da1c1924bd",
+        "counts": {
+          "candidates": 41,
+          "amps": 10,
+          "threads": 5,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 30,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-19T11:49:04",
+        "answer_sha": "0c2006e50ee5a64d",
+        "counts": {
+          "candidates": 45,
+          "amps": 9,
+          "threads": 8,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 31,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-19T11:49:04",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "ac218752c03c54c5"
+      },
+      {
+        "seq": 32,
+        "layer": null,
+        "action": "convergence_answer",
+        "why": "问题已解决",
+        "at": "2026-11-19T11:49:04",
+        "status": "solved",
+        "answer_sha": "ac218752c03c54c5"
+      }
+    ],
+    "trace_n": 32,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-19T11:49:04"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": true,
+    "solve_stop": true,
+    "converge_stop": false,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": false,
+    "action": "stop",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 0.75,
+    "thesis_converged": true,
+    "has_answer": true,
+    "reason": "问题已解决",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 478,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "partial",
+        "reason": "答案未实际完成自检，仅说明数据不可用并给出恢复建议，未检查或处理守护、待办与错误。"
+      },
+      "qwen": {
+        "label": "partial",
+        "reason": "回答说明了无法获取守护状态、待办任务和错误日志，并给出恢复步骤，但未实际完成自检或处理，仅提供建议。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "partial",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "partial",
+        "reason": "答案说明了守护状态、待办任务与错误日志均不可得并给出了恢复顺序，但未实际完成自检与处理，只能算部分解决。",
+        "explicit": true
+      },
+      "reason": "规则验证 fail（evidence_n=0）、AI 双评均 partial且qwen为同源回退、外部基准 not_matched，三项齐全但未形成一致通过，且答案只给恢复建议未实际自检处置，故判 partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-972d0660-f317-4838-b353-1152eb55bdaf",
+      "completed_at": "2026-11-19T11:49:04"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-19T11:49:04"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261119_112311",
+    "md": "20261119_114807_SuperAgent启动自检检查.md",
+    "md_sha256": "45463a63912ef4cd8f00a60fe0b1491d7a87ad84cb1044f6666be5e1275b7b29",
+    "packed": "20261119_114807_SuperAgent启动自检检查.packed.json",
+    "packed_sha256": "7d77df5a7b3a1739620eef1419e20cc23565900c46c16d6ca561c008bd6dea4c",
+    "git_sha": "0a0b84e0",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 478,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案未实际完成自检，仅说明数据不可用并给出恢复建议，未检查或处理守护、待办与错误。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "回答说明了无法获取守护状态、待办任务和错误日志，并给出恢复步骤，但未实际完成自检或处理，仅提供建议。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "partial",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "partial",
+          "reason": "答案说明了守护状态、待办任务与错误日志均不可得并给出了恢复顺序，但未实际完成自检与处理，只能算部分解决。",
+          "explicit": true
+        },
+        "reason": "规则验证 fail（evidence_n=0）、AI 双评均 partial且qwen为同源回退、外部基准 not_matched，三项齐全但未形成一致通过，且答案只给恢复建议未实际自检处置，故判 partial。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-972d0660-f317-4838-b353-1152eb55bdaf",
+        "completed_at": "2026-11-19T11:49:04"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-19T11:49:04"
+    },
+    "ai": {
+      "status": "partial",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案未实际完成自检，仅说明数据不可用并给出恢复建议，未检查或处理守护、待办与错误。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "回答说明了无法获取守护状态、待办任务和错误日志，并给出恢复步骤，但未实际完成自检或处理，仅提供建议。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

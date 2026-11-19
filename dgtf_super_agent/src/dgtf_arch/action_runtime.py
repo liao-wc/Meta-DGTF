@@ -106,13 +106,14 @@ class ActionRuntime:
                 "actions": actions, "command": command,
                 "reason": "deterministic_preflight"}
 
-    def _llm_plan(self, task: str) -> dict | None:
+    def _llm_plan(self, task: str, max_rounds: int = 1) -> dict | None:
         if self.llm is None:
             return None
         try:
             out = app_tools.plan_with_llm(
                 task, self.llm,
-                execute_commands=self.execute_commands)
+                execute_commands=self.execute_commands,
+                max_rounds=max_rounds)
         except Exception as exc:
             return {"ok": False, "source": "llm", "kind": "llm_error",
                     "error": str(exc)[:300]}
@@ -123,7 +124,8 @@ class ActionRuntime:
         actions = list(out.get("actions") or [])
         return {"ok": True, "source": "llm", "kind": "app_actions",
                 "actions": actions, "command": "",
-                "reason": "llm_tool_calling"}
+                "reason": "llm_tool_calling",
+                "rounds": int(out.get("rounds") or 1)}
 
     # ── selection ───────────────────────────────────────────────────
     def _score(self, plan: dict, mode: str, compound: bool) -> float:
@@ -156,7 +158,8 @@ class ActionRuntime:
             rule is None or mode in ("llm", "linked")
             or (mode == "auto" and compound and len(rule.get("actions") or []) < 2))
         if need_llm:
-            llm = self._llm_plan(task)
+            llm = self._llm_plan(
+                task, max_rounds=2 if (compound or mode == "linked") else 1)
             if llm:
                 plans.append(llm)
         if not plans:
@@ -253,3 +256,50 @@ class ActionRuntime:
             return json.loads(p.read_text(encoding="utf-8"))
         except Exception:
             return {}
+
+
+def trace_arch(root, arch: dict) -> str:
+    """把普通 SA run（backend/DAG/native）也纳入统一 action trace。"""
+    root = Path(root)
+    rid = str((arch or {}).get("run_id") or ("run-" + uuid.uuid4().hex[:10]))
+    tid = "arch-" + rid
+    eng = dict((arch or {}).get("engine") or {})
+    meta = dict(eng.get("meta") or {})
+    plan = dict(meta.get("orchestration_plan") or {})
+    mode = str(plan.get("mode") or eng.get("backend") or "")
+    backends = list(plan.get("backends") or [])
+    if not backends and eng.get("backend"):
+        backends = [str(eng.get("backend"))]
+    try:
+        ms = float(arch.get("ms") or eng.get("ms") or 0)
+    except (TypeError, ValueError):
+        ms = 0.0
+    status = str(arch.get("status") or "")
+    ok = status in ("pass", "warn", "degraded")
+    candidates = [{"source": "arch", "kind": b, "score": None,
+                   "reason": "backend_candidate"} for b in backends]
+    if not candidates:
+        candidates = [{"source": "arch", "kind": mode or "native",
+                       "score": None, "reason": "selected_plan"}]
+    trace = {
+        "schema": "dgtf.sa.action_trace.v1", "trace_id": tid,
+        "arch_run_id": rid, "task": str(arch.get("task") or ""),
+        "mode_requested": "auto", "mode_selected": mode,
+        "source": "arch", "selected": eng.get("name") or mode,
+        "candidates": candidates,
+        "actions": list(arch.get("tools") or []),
+        "steps": [{"step": "attempt", "backend": str(a.get("backend") or ""),
+                   "ok": bool(a.get("ok"))}
+                  for a in (arch.get("attempts") or [])],
+        "ok": ok, "status": status, "elapsed_ms": round(ms, 1),
+        "started": arch.get("created_at") or 0,
+        "finished": arch.get("finished_at") or 0,
+        "compound": False, "reason": "backend_orchestration",
+        "reward": (arch.get("feedback_memory") or {}).get("reward"),
+    }
+    _atomic_write(root / TRACE_DIR / (tid + ".json"), trace)
+    try:
+        ActionStats(root).record("arch", mode or "unknown", ok, ms)
+    except Exception:
+        pass
+    return tid

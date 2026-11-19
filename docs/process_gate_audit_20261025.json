@@ -1,6 +1,6 @@
 {
- "n_packs_with_trace": 202,
- "n_fixture_packs": 49,
+ "n_packs_with_trace": 203,
+ "n_fixture_packs": 50,
  "n_fact": 115,
  "n_four_layer": 103,
  "four_layer_standard_true": 82,
@@ -3971,6 +3971,26 @@
    "layers_fail": [
     "0",
     "both"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261119_114807_SuperAgent启动自检检查.packed.json",
+   "qtype": "boundary",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": true,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "all"
    ],
    "audit_bad": 0,
    "audit_repaired": 0

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.22"
+APP_VERSION = "2.15.23"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -5547,11 +5547,12 @@ def _super_agent_app_action(task):
             target = value
             break
     if _re.search(r"(打开|切换|进入|显示|回到|接管)", t):
-        if "刷新" in t or "刷新全部" in t:
-            return {"name": "refresh_all", "label": "刷新 App 全部数据"}
+        # 有明确目标时先给 open；runtime 自己会追加 refresh 形成 linked。
         if target:
             return {"name": "open_sheet", "target": target,
                     "label": "打开 App 视图"}
+        if "刷新" in t or "刷新全部" in t:
+            return {"name": "refresh_all", "label": "刷新 App 全部数据"}
     if "接管APP" in t.upper().replace(" ", "") or "接管 APP" in t:
         return {"name": "open_sheet", "target": "view-agent-config",
                 "label": "进入 Super Agent 总控"}
@@ -21462,10 +21463,12 @@ class Handler(BaseHTTPRequestHandler):
                                        timeout=25)
                     except Exception:
                         _llm = None
-                _rt = _ART(Path(__file__).resolve().parent.parent, llm=_llm)
+                _rt = _ART(Path(__file__).resolve().parent.parent, llm=_llm,
+                           command_mode=str(_ar.get("command_mode") or "auto"))
                 _out = _rt.run(str(_ar.get("task") or ""),
                                mode=str(_ar.get("mode") or "auto"),
-                               execute_commands=bool(_ar.get("execute_commands")))
+                               execute_commands=bool(_ar.get("execute_commands")),
+                               command_mode=str(_ar.get("command_mode") or "auto"))
                 return self._json(_out, 200 if _out.get("ok") else 400)
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
@@ -22531,12 +22534,16 @@ class Handler(BaseHTTPRequestHandler):
                             _llm_ctrl = None
                     _rt_ctrl = _ART_ur(
                         Path(__file__).resolve().parent.parent,
-                        llm=_llm_ctrl)
+                        llm=_llm_ctrl,
+                        command_mode=str(
+                            _payload_ur.get("command_mode") or "auto"))
                     _rout = _rt_ctrl.run(
                         _task_ctrl,
                         mode=str(_payload_ur.get("action_mode") or "auto"),
                         execute_commands=bool(
-                            _payload_ur.get("execute_commands")))
+                            _payload_ur.get("execute_commands")),
+                        command_mode=str(
+                            _payload_ur.get("command_mode") or "auto"))
                     if _rout.get("ok"):
                         import time as _t_ctrl
                         import uuid as _u_ctrl
@@ -23596,10 +23603,12 @@ class Handler(BaseHTTPRequestHandler):
                                        timeout=25)
                     except Exception:
                         _llm = None
-                _rt = _ART(Path(__file__).resolve().parent.parent, llm=_llm)
+                _rt = _ART(Path(__file__).resolve().parent.parent, llm=_llm,
+                           command_mode=str(_ar.get("command_mode") or "auto"))
                 _out = _rt.run(str(_ar.get("task") or ""),
                                mode=str(_ar.get("mode") or "auto"),
-                               execute_commands=bool(_ar.get("execute_commands")))
+                               execute_commands=bool(_ar.get("execute_commands")),
+                               command_mode=str(_ar.get("command_mode") or "auto"))
                 return self._json(_out, 200 if _out.get("ok") else 400)
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)

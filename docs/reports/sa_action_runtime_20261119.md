@@ -90,3 +90,31 @@ LLM：
   比较 "" === "" 直接 return，导致「已执行 App 控制」文字出现但面板没打开。
 - 修复：传入 `run.id#index` 作为动作 id。
 - 真实浏览器验证：scripts/ui_sa_control_check.py PASS。
+## 本轮继续完善 1-5
+
+### 1. 有限多轮 tool loop
+- app_tools.plan_with_llm 支持 max_rounds（默认1，联动/复合最多2）。
+- 每轮把 tool_calls 与 tool 结果回给模型，最多 4 个动作。
+- ActionRuntime trace.candidates 记录 rounds。
+
+### 2. 前端/后端执行边界
+- App 动作：frontend=true，由 _saControlExecuteAction 执行。
+- 命令动作：后端执行，记录 executed / command_mode / detail。
+- app_actions 每个动作有唯一 id，避免去重误判。
+
+### 3. 统一命令策略
+- 新增 command_policy.py：whitelist / sandbox 同入口。
+- ActionRuntime 支持 command_mode=auto|whitelist|sandbox。
+- /api/sa/action/run 可传 command_mode。
+- 白名单命令走 executor_port；其它走 DSec-lite 沙箱。
+
+### 4. 普通 SA run 纳入 action trace
+- 新增 trace_arch(root, arch)。
+- pipeline._finish 为每个 backend/DAG/native run 写 action_traces/arch-<run_id>.json。
+- arch 增加 action_trace_id；ActionStats 记录 arch|mode。
+- /api/sa/action/trace 可查普通 run 的 trace。
+
+### 5. 统一 envelope / 动态最优
+- ActionRuntime 作为控制面入口；普通 run 通过 trace_arch 进入同一追踪体系。
+- ActionStats 记录 rule/llm/arch 的成功率/延迟。
+- 后续可把 backend/DAG/native 候选也纳入同一评分器。

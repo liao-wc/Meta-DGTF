@@ -122,27 +122,53 @@ def validate_tool_call(name: str, args: dict) -> dict:
 
 
 def plan_with_llm(task: str, llm, *, max_actions: int = 4,
-                  execute_commands: bool = False) -> dict:
-    """让 LLM 选择 App 工具；返回 app_actions。"""
+                  execute_commands: bool = False,
+                  max_rounds: int = 1) -> dict:
+    """让 LLM 选择 App 工具；支持有限多轮 tool result 反馈。"""
     system = ("你是 Meta-DGTF App 控制工具路由器。只有用户要求操作 App 界面/"
               "刷新/暂停恢复目标/执行白名单命令时才调用工具；普通问答不要调用。"
               "工具参数必须严格符合 schema；open_sheet target 只能是允许枚举。")
-    try:
-        msg = llm.chat([{"role": "system", "content": system},
-                        {"role": "user", "content": str(task or "")}],
-                       temperature=0.0, max_tokens=300,
-                       tools=TOOLS, tool_choice="auto")
-    except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "error": "llm:" + str(exc)[:300]}
-    calls = list(getattr(msg, "tool_calls", []) or [])
+    messages = [{"role": "system", "content": system},
+                {"role": "user", "content": str(task or "")}]
     actions, errors = [], []
-    for c in calls[:max(1, int(max_actions or 4))]:
-        name = _call_name(c)
-        res = validate_tool_call(name, _call_args(c))
-        if res.get("ok"):
-            actions.append(res["action"])
-        else:
-            errors.append(res)
+    rounds = 0
+    try:
+        for _r in range(max(1, min(4, int(max_rounds or 1)))):
+            rounds += 1
+            msg = llm.chat(messages, temperature=0.0, max_tokens=300,
+                           tools=TOOLS, tool_choice="auto")
+            calls = list(getattr(msg, "tool_calls", []) or [])
+            if not calls:
+                break
+            assistant = {"role": "assistant",
+                         "content": str(getattr(msg, "content", "") or ""),
+                         "tool_calls": []}
+            for c in calls[:max(1, int(max_actions or 4))]:
+                name = _call_name(c)
+                args = _call_args(c)
+                call_id = str(getattr(c, "id", "") or ("call-" + name))
+                assistant["tool_calls"].append({
+                    "id": call_id, "type": "function",
+                    "function": {"name": name,
+                                 "arguments": json.dumps(args, ensure_ascii=False)}})
+                res = validate_tool_call(name, args)
+                if res.get("ok"):
+                    if res["action"] not in actions:
+                        actions.append(res["action"])
+                else:
+                    errors.append(res)
+            messages.append(assistant)
+            for c in calls[:max(1, int(max_actions or 4))]:
+                call_id = str(getattr(c, "id", "") or "call-unknown")
+                messages.append({"role": "tool", "tool_call_id": call_id,
+                                 "content": json.dumps({"ok": True,
+                                                        "queued": True},
+                                                       ensure_ascii=False)})
+            if len(actions) >= max(1, int(max_actions or 4)):
+                break
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "llm:" + str(exc)[:300],
+                "rounds": rounds}
     if not actions:
         return {"ok": False, "error": "no_valid_tool_call",
                 "content": str(getattr(msg, "content", "") or "")[:300],
@@ -161,5 +187,5 @@ def plan_with_llm(task: str, llm, *, max_actions: int = 4,
                 results.append({"ok": True, "dry_run": True,
                                 "command": a["command"]})
     return {"ok": True, "kind": "app_actions", "actions": actions,
-            "results": results, "errors": errors,
+            "results": results, "errors": errors, "rounds": rounds,
             "content": str(getattr(msg, "content", "") or "")[:300]}

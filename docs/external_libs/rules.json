@@ -3,6 +3,31 @@
   "results": [
     {
       "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261119_112311",
+      "run_id": "20261119_112311",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "自检结论：App/DSH 守护状态无法确认，待办任务与最近错误均无可用数据，因此未执行任何处理动作。建议按以下顺序恢复可观测性：1) 确认 App 与 DSH 守护进程是否在运行（查看进程/服务状态与端口监听）；2) 拉取待办任务队列快照，确认是否有积压或卡死任务；3) 读取最近错误日志（按时间倒序取最近若干条），定位是否有崩溃、超时或权限类错误；4) 若守护缺失则先重启守护并观察启动日志，若任务积压则按优先级重排或清理僵死任务，若存在重复错误则记录根因并加监控告警。在数据补齐前，不对任务做删除或重试等破坏性操作。\n\n保留的张力/未判定：自检所需的守护状态、待办队列与错误日志三类输入均未取得，无法区分“系统正常但无数据”与“系统异常导致数据不可读”两种情形。\n残余风险：若守护实际已停止而未被发现，待办任务可能持续积压或丢失；若错误日志中存在反复出现的故障，未及时处理可能扩大影响面。\n证伪条件：若后续能读取到 App/DSH 守护进程状态、待办任务列表与最近错误日志，且显示守护在线、队列为空、无近期错误，则本回答中“状态无法确认”的判断被证伪。",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "partial",
+          "reason": "答案未实际完成自检，仅说明数据不可用并给出恢复建议，未检查或处理守护、待办与错误。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "回答说明了无法获取守护状态、待办任务和错误日志，并给出恢复步骤，但未实际完成自检或处理，仅提供建议。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-19T11:49:04"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
       "case_id": "20261118_182927",
       "run_id": "20261118_182927",
       "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
@@ -14,17 +39,17 @@
       "ai": {
         "dsh": {
           "label": "unsolved",
-          "reason": "答案仅拼接过程读数和失败记录，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
+          "reason": "答案仅拼接过程读数并显示模型综合失败，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。"
         },
         "qwen": {
           "label": "unsolved",
-          "reason": "答案仅拼接过程读数并显示综合失败，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
+          "reason": "答案仅拼接过程读数并报告模型综合失败，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
           "fallback": "dsh-deepseek",
           "fallback_reason": "review_failed"
         }
       },
       "human_required": true,
-      "ingested_at": "2026-11-19T11:22:58"
+      "ingested_at": "2026-11-19T11:48:29"
     },
     {
       "schema": "dgtf.external_lib.rules.v1",
@@ -3476,8 +3501,8 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 148,
+    "n": 149,
     "source": "rules at generation"
   },
-  "updated_at": "2026-11-19T11:22:58"
+  "updated_at": "2026-11-19T11:49:04"
 }

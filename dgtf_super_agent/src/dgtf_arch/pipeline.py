@@ -208,6 +208,15 @@ def _finish(arch: dict, layers: dict, stage_reports: dict, engine_result: dict,
         arch["feedback_memory"] = {"error": "%s: %s" % (
             type(_fbe).__name__, str(_fbe)[:160])}
 
+    # 5.5) 统一 action trace：backend/DAG/native 的 run 也进入同一 trace 体系。
+    try:
+        from .action_runtime import trace_arch as _trace_arch
+        arch["action_trace_id"] = _trace_arch(root, arch)
+    except Exception as _ate:
+        arch["action_trace_id"] = ""
+        arch["action_trace_error"] = "%s: %s" % (
+            type(_ate).__name__, str(_ate)[:160])
+
     # 6) 侧车（run.json 最后写，包含最终 arch）
     try:
         run_directory.mkdir(parents=True, exist_ok=True)
