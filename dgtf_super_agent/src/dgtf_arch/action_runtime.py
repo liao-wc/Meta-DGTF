@@ -289,7 +289,7 @@ class ActionRuntime:
                 "results": executed}
 
     def ack(self, trace_id: str, index: int = 0, ok: bool = True,
-            source: str = "frontend") -> dict:
+            source: str = "frontend", approved: bool | None = None) -> dict:
         """前端执行回执：补齐 trace 并记录真实执行结果。"""
         p = self.root / TRACE_DIR / (str(trace_id or "") + ".json")
         try:
@@ -298,8 +298,11 @@ class ActionRuntime:
             trace = {"schema": "dgtf.sa.action_trace.v1",
                      "trace_id": str(trace_id or "")}
         acks = list(trace.get("acks") or [])
-        acks.append({"index": int(index or 0), "ok": bool(ok),
-                     "source": str(source or "frontend"), "ts": time.time()})
+        _ack = {"index": int(index or 0), "ok": bool(ok),
+                "source": str(source or "frontend"), "ts": time.time()}
+        if approved is not None:
+            _ack["approved"] = bool(approved)
+        acks.append(_ack)
         trace["acks"] = acks
         try:
             self.stats.record(str(source or "frontend"), "ack", bool(ok), 0.0)
@@ -387,3 +390,37 @@ def preferred_backend(root=".", min_n: int = 3) -> str:
         if best is None or score > best[0]:
             best = (score, name)
     return best[1] if best else ""
+
+
+def trace_route(root, task: str, ctx: dict, registry) -> dict:
+    """记录 backend/DAG/native 路由候选与选择（不执行）。"""
+    try:
+        from .. import backend_dispatch as _bd
+        p = _bd.plan(str(task or ""), dict(ctx or {}), registry)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300], "trace_id": ""}
+    tid = "route-" + uuid.uuid4().hex[:12]
+    chain = list(p.get("chain") or [])
+    trace = {
+        "schema": "dgtf.sa.action_trace.v1", "trace_id": tid,
+        "task": str(task or ""), "mode_requested": "auto",
+        "mode_selected": "backend_route", "source": "route",
+        "selected": chain[0] if chain else "",
+        "candidates": [{"source": "backend", "kind": name,
+                        "score": None, "reason": "plan_chain",
+                        "ordinal": i}
+                       for i, name in enumerate(chain)],
+        "unavailable": p.get("unavailable") or [],
+        "reasons": p.get("reasons") or [],
+        "actions": [], "steps": [], "ok": bool(chain),
+        "status": "ok" if chain else "no_backend",
+        "compound": False, "reason": "backend_route_plan",
+    }
+    _atomic_write(Path(root) / TRACE_DIR / (tid + ".json"), trace)
+    try:
+        ActionStats(root).record("route",
+                                 "backend" if chain else "none",
+                                 bool(chain), 0.0)
+    except Exception:
+        pass
+    return trace

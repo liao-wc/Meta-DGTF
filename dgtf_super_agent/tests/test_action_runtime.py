@@ -112,10 +112,11 @@ class TestMoreRuntime(unittest.TestCase):
             rt = ActionRuntime(td)
             out = rt.run("打开SA面板", mode="auto")
             tid = out["trace_id"]
-            rt.ack(tid, 0, True)
+            rt.ack(tid, 0, True, approved=True)
             t = rt.get_trace(tid)
         self.assertTrue(t.get("acks"))
         self.assertTrue(t["acks"][0].get("ok"))
+        self.assertTrue(t["acks"][0].get("approved"))
 
     def test_preferred_backend_from_stats(self):
         from dgtf_super_agent.src.dgtf_arch.action_runtime import (
@@ -147,6 +148,25 @@ class TestMoreRuntime(unittest.TestCase):
             rt = ActionRuntime(td)
             out = rt.run("创建备份", mode="auto")
         self.assertEqual(out.get("fallback"), "chat")
+
+    def test_high_risk_action_marks_confirm(self):
+        from types import SimpleNamespace
+        import json as _json
+        class LLM:
+            def chat(self, messages, **kw):
+                return SimpleNamespace(content="", tool_calls=[
+                    SimpleNamespace(function=SimpleNamespace(
+                        name="app_operation",
+                        arguments=_json.dumps({
+                            "operation": "backup_restore",
+                            "args": {"name": "b.dgtfbak", "password": "p",
+                                     "confirm": "RESTORE"}})))])
+        with tempfile.TemporaryDirectory() as td:
+            rt = ActionRuntime(td, llm=LLM())
+            out = rt.run("恢复备份", mode="llm")
+        self.assertTrue(out["ok"])
+        self.assertTrue(out["actions"][0].get("confirm"))
+        self.assertEqual(out["actions"][0].get("risk"), "critical")
 
 
 if __name__ == "__main__":

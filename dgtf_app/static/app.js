@@ -6544,9 +6544,10 @@ async function startUnifiedSaHome(question) {
              第二次比较 "" === "" 会直接 return，动作不执行。 */
           _saControlExecuteAction({
             id: String(run.id || "app_actions") + "#" + i,
-            kind: "app_action", action: a
+            kind: "app_action", action: a, index: i,
+            trace_id: run.trace_id || ""
           });
-          if (run.trace_id) _saControlAck(run.trace_id, i, true);
+          if (run.trace_id && !a.confirm) _saControlAck(run.trace_id, i, true);
         });
       } catch (_) {}
     }
@@ -17851,6 +17852,17 @@ function _saControlExecuteAction(run) {
     } else if (a.name === "app_operation") {
       const _op = String(a.operation || "");
       const _args = a.args || {};
+      if (a.confirm) {
+        const _okc = window.confirm("高风险 App 操作：" + String(a.label || _op)
+          + "。确认执行？");
+        if (!_okc) {
+          const _st0 = document.getElementById("sa-unified-status");
+          if (_st0) _st0.textContent = "已取消高风险操作：" + _op;
+          _saControlAck(run.trace_id || "", run.index || 0, false, false);
+          return;
+        }
+        _saControlAck(run.trace_id || "", run.index || 0, true, true);
+      }
       if (_op === "refresh_all") {
         const _rb = document.getElementById("agent-refresh");
         if (_rb) _rb.click();
@@ -17887,13 +17899,15 @@ function _saControlExecuteAction(run) {
     }
   } catch (_) {}
 }
-function _saControlAck(traceId, index, ok) {
+function _saControlAck(traceId, index, ok, approved) {
   try {
+    const _body = {trace_id: String(traceId || ""),
+                   index: Number(index || 0), ok: !!ok,
+                   source: "frontend"};
+    if (approved !== undefined) _body.approved = !!approved;
     api("/api/sa/action/ack", {
       method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({trace_id: String(traceId || ""),
-                            index: Number(index || 0), ok: !!ok,
-                            source: "frontend"}),
+      body: JSON.stringify(_body),
       timeout_ms: 8000
     }).catch(function () {});
   } catch (_) {}

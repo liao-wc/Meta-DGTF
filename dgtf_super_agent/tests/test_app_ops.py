@@ -52,6 +52,14 @@ class TestAppOps(unittest.TestCase):
         self.assertEqual(set(views[0]["function"]["parameters"]["properties"]["view"]["enum"]),
                          set(app_ops.VIEWS))
 
+    def test_high_risk_requires_confirm(self):
+        r = validate_tool_call("app_operation", {
+            "operation": "backup_restore",
+            "args": {"name": "x", "password": "p", "confirm": "RESTORE"}})
+        self.assertTrue(r.get("ok"))
+        self.assertTrue(r["action"].get("confirm"))
+        self.assertEqual(r["action"].get("risk"), "critical")
+
 
 if __name__ == "__main__":
     unittest.main()

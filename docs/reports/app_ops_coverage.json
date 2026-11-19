@@ -171,6 +171,20 @@
  ],
  "operations": [
   {
+   "id": "app_restart",
+   "title": "重启 App",
+   "method": "POST",
+   "risk": "critical",
+   "path": "/api/app/restart"
+  },
+  {
+   "id": "app_update_check",
+   "title": "检查 App 更新",
+   "method": "GET",
+   "risk": "low",
+   "path": "/api/app/update-check"
+  },
+  {
    "id": "app_version",
    "title": "App 版本",
    "method": "GET",
@@ -190,6 +204,13 @@
    "method": "GET",
    "risk": "low",
    "path": "/api/backup/list"
+  },
+  {
+   "id": "backup_restore",
+   "title": "恢复备份",
+   "method": "POST",
+   "risk": "critical",
+   "path": "/api/backup/restore"
   },
   {
    "id": "backup_verify",
@@ -281,6 +302,13 @@
    "method": "GET",
    "risk": "low",
    "path": "/api/signoff/pending"
+  },
+  {
+   "id": "signoff_sign",
+   "title": "人类签署",
+   "method": "POST",
+   "risk": "critical",
+   "path": "/api/signoff/sign"
   }
  ],
  "runtime_views": [
@@ -362,6 +390,14 @@
  ],
  "ops_schema": [
   {
+   "op": "app_restart",
+   "schema_ok": true
+  },
+  {
+   "op": "app_update_check",
+   "schema_ok": true
+  },
+  {
    "op": "app_version",
    "schema_ok": true
   },
@@ -371,6 +407,10 @@
   },
   {
    "op": "backup_list",
+   "schema_ok": true
+  },
+  {
+   "op": "backup_restore",
    "schema_ok": true
   },
   {
@@ -424,14 +464,18 @@
   {
    "op": "signoff_pending",
    "schema_ok": true
+  },
+  {
+   "op": "signoff_sign",
+   "schema_ok": true
   }
  ],
  "counts": {
   "sheet_pages": 15,
   "views": 15,
   "runtime_views_ok": 15,
-  "ops_schema_ok": 16,
-  "operations": 16,
+  "ops_schema_ok": 20,
+  "operations": 20,
   "coverage": 1.0
  },
  "missing_sheet_pages": [],
@@ -482,9 +526,12 @@
       "operation": {
        "type": "string",
        "enum": [
+        "app_restart",
+        "app_update_check",
         "app_version",
         "backup_create",
         "backup_list",
+        "backup_restore",
         "backup_verify",
         "cache_clear",
         "cache_stats",
@@ -497,7 +544,8 @@
         "read_status",
         "refresh_all",
         "sa_cache",
-        "signoff_pending"
+        "signoff_pending",
+        "signoff_sign"
        ]
       },
       "args": {

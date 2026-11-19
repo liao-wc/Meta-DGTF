@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.25"
+APP_VERSION = "2.15.26"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -22790,6 +22790,21 @@ class Handler(BaseHTTPRequestHandler):
                     _d_ctx["session_id"] = _d_sid
                     _d_events = []
                     _d_reg = _build_reg(_d_ctx)
+                    # ★ 路由 trace：backend/DAG/native 候选在选择前落盘，
+                    #   执行后再由 pipeline 的 arch trace 记录最终结果。
+                    _route_trace_id = ""
+                    try:
+                        if not bool(_payload_ur.get("dry_run")) and not bool(
+                                _payload_ur.get("perf_probe")):
+                            from dgtf_super_agent.src.dgtf_arch.action_runtime import (
+                                trace_route as _trace_route)
+                            _rt = _trace_route(
+                                Path(__file__).resolve().parent.parent,
+                                _d_task, _d_ctx, _d_reg)
+                            _route_trace_id = str(_rt.get("trace_id") or "")
+                            _d_ctx["route_trace_id"] = _route_trace_id
+                    except Exception:
+                        _route_trace_id = ""
 
                     # ★ dry_run 是健康检查/压测路径，直接同步返回，省掉后台线程与轮询。
                     if bool(_payload_ur.get("dry_run")):
@@ -22816,6 +22831,7 @@ class Handler(BaseHTTPRequestHandler):
                                "final": "", "backend": "", "stop_reason": "",
                                "attempts": [], "plan": {}, "timeline": [],
                                "dispatch_events": [], "arch": {},
+                               "route_trace_id": _route_trace_id,
                                "session_id": _d_sid,
                                "priority": _payload_ur.get("priority"),
                                "history_turns": (len(_d_ctx.get("history") or []) // 2)}
@@ -22924,6 +22940,7 @@ class Handler(BaseHTTPRequestHandler):
                         "arch": _d_out.get("arch") or {},
                         "timeline": _bd.timeline(_d_events),
                         "dispatch_events": _d_events[-40:],
+                        "route_trace_id": _route_trace_id,
                         "session_id": _d_sid,
                         "history_turns": (len(_d_ctx.get("history") or []) // 2)}
                     _d_run = _normalize_sa_run(_d_run)
@@ -23633,11 +23650,13 @@ class Handler(BaseHTTPRequestHandler):
                 _ak = self._read_json() or {}
                 from dgtf_super_agent.src.dgtf_arch.action_runtime import (
                     ActionRuntime as _ART_ack)
+                _approved = _ak.get("approved")
                 _tr = _ART_ack(Path(__file__).resolve().parent.parent).ack(
                     str(_ak.get("trace_id") or ""),
                     int(_ak.get("index") or 0),
                     bool(_ak.get("ok", True)),
-                    str(_ak.get("source") or "frontend"))
+                    str(_ak.get("source") or "frontend"),
+                    None if _approved is None else bool(_approved))
                 return self._json({"ok": True, "trace": _tr})
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)

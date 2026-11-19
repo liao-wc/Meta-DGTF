@@ -6,11 +6,11 @@
     "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
     "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
     "status": "fail",
-    "reason": "规则验证为 fail、AI 双评均为 unsolved、外部基准未匹配，三项完整且一致地指向未解决，因此判定为 fail。",
+    "reason": "规则验证 fail，原因是 evidence_n=0 且无证据；AI 双评均为 unsolved，但其中 qwen 的结果来自 fallback，因此双评独立性不足；外部基准 not_matched；三项结果一致指向未解决，所以整体判定为 fail。",
     "authority": "dsh_agent_guardian",
     "runner": "app-dsh-headless",
-    "agent_session_id": "session-ef48b7c9-c10b-4919-a30b-2b84fd31bdf9",
-    "completed_at": "2026-11-19T13:22:19",
+    "agent_session_id": "session-681f53eb-ee51-4c65-9e92-91b805dbf99d",
+    "completed_at": "2026-11-19T13:38:39",
     "validation_status": "fail",
     "validation_authority": "ai_dual_review",
     "rules": "fail",
@@ -18,12 +18,58 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "unsolved",
-      "reason": "答案明确承认未获取守护状态、待办队列和错误日志，自检未完成有效检查，属于未解决。",
+      "reason": "答案未获取任何实时数据，守护、待办与错误三项检查均未完成，仅建议重新执行，未解决自检请求。",
       "explicit": true
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261119_120034",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
+      "status": "fail",
+      "reason": "规则验证 fail，原因是 evidence_n=0 且无证据；AI 双评均为 unsolved，但其中 qwen 的结果来自 fallback，因此双评独立性不足；外部基准 not_matched；三项结果一致指向未解决，所以整体判定为 fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-681f53eb-ee51-4c65-9e92-91b805dbf99d",
+      "completed_at": "2026-11-19T13:38:39",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案未获取任何实时数据，守护、待办与错误三项检查均未完成，仅建议重新执行，未解决自检请求。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261119_120034",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
+      "status": "fail",
+      "reason": "规则验证判定 fail（evidence_n=0）、AI 双评均为 unsolved、外部基准未匹配，三项一致指向本次自检未完成有效检查。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-d488db79-8ef8-4fc0-9d7a-ab7d3de9216e",
+      "completed_at": "2026-11-19T13:38:13",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案未获取任何实时数据，守护、待办与错误三项检查均未实际完成，仅给出重新执行的建议，未解决自检请求。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261119_120034",
@@ -4518,52 +4564,6 @@
       "self_eval": {
         "label": "solved",
         "reason": "答案系统列出热量、压强、潜热与分子间作用力、凝结核及动力学等驱动因素，并区分主次，且声明了张力与残余风险，可判为解决。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "run_20261113_203413_13576_30d8ef3e",
-      "question": "2026 北京公众考古季闭幕式发布了哪些考古新发现？",
-      "answer_excerpt": "目前无法确认2026年北京公众考古季闭幕式已经举行，也无法给出该闭幕式发布的考古新发现清单。现有可核查材料中没有该闭幕式的举行时间、地点、主办方信息，也没有任何一项被公布的考古新发现记录；因此对“发布了哪些考古新发现”这一问题，当前可用的答案是：未见公开报道，清单暂缺，不能以推测或往届情况替代。\n\n保留的张力/未判定：问题预设闭幕式已举行并发布了新发现，但现有材料只支持“闭幕式是否举行、是否发布成果均未确认”，这一预设与可核查事实之间的张力保留，不强行填成一份清单。\n残余风险：存在两种可能：闭幕式尚未举行，或已举行但公开报道未被现有材料覆盖；若后续出现报道，清单内容可能与本回答的“暂缺”判断不同。此外“考古新发现”的范围（北京本地、京津冀或全国配合基建）未界定，也会影响清单边界。\n证伪条件：若出现可核查的官方或权威媒体报道，明确记载2026年北京公众考古季闭幕式的举行时间、地点，并列出其发布的考古新发现项目，则本回答被证伪。",
-      "status": "fail",
-      "reason": "三项验证完整且结论一致：规则验证因 evidence_n=0 判为 fail，AI 双评均为 unsolved，外部基准为 not_matched；产物答案未提供所问清单，总评 fail。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-f694c446-0cec-42e2-ab2a-52dc0293fe70",
-      "completed_at": "2026-11-13T20:37:31",
-      "validation_status": "fail",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "unsolved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "该答案仅说明无法确认闭幕式是否举行、是否发布成果，未给出任何考古新发现清单，因此没有解决用户问题。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261111_172605",
-      "question": "我国天文学家提出磁制动“刹车模型”，如何解释低质量X射线双星演化？",
-      "answer_excerpt": "磁制动“刹车模型”用于解释低质量X射线双星（LMXB）演化时，核心思路是：LMXB 由低质量供体星（通常≲1–2 M☉）与中子星或黑洞组成，供体星充满洛希瓣后经内拉格朗日点向致密星转移物质，形成吸积盘并发射X射线。问题在于，若只靠引力波辐射或磁星风等机制提取轨道角动量，许多 LMXB 的观测轨道周期（尤其数小时到数十天量级）和长期质量转移率难以在哈勃时间内匹配；磁制动模型引入供体星的对流包层与自身磁场的耦合：供体星自转与轨道同步时，星风携带角动量但被磁场强制共转，磁层把星风物质约束到较大有效力臂上，从而以远高于纯星风的方式损失轨道角动量。角动量损失使轨道收缩、洛希瓣缩小，维持或加速质量转移，使系统在较宽周期范围内保持稳定吸积，并可解释周期—质量转移率关系、部分 LMXB 的周期分布及毫秒脉冲星双星前身演化。模型还预言磁制动强度随供体星对流包层深度、自转—轨道同步程度和磁场强度变化：完全对流、快速同步的供体星制动强，演化快；部分对流或未同步时制动弱，系统可进入较长周期。对短周期毫秒脉冲星双星，磁制动在供体星变为简并或高度演化后减弱，让位于引力波辐射，从而形成观测到的周期下限。整体上，磁制",
-      "status": "partial",
-      "reason": "三项验证虽齐全但互不一致：规则因evidence_n=0判fail，AI双评名义solved但qwen实为同源dsh-deepseek fallback、独立性不足且漏判核心机制，外部基准GSM8K与题面不匹配，故只能partial。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-df3d88d7-5d01-40e0-a75e-6ec04cd61c70",
-      "completed_at": "2026-11-13T20:36:47",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "partial",
-        "reason": "答案只复述经典磁制动图像，未说明我国团队“吸积—星风—磁制动”动态反馈、超爱丁顿饱和及<80分钟极致密双星等核心机制，且全文零证据引用，不能视为已解决。",
         "explicit": true
       },
       "human_signoff_required": true

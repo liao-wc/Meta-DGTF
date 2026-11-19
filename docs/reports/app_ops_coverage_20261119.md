@@ -66,3 +66,21 @@ _saControlExecuteAction 新增：
 - 页面覆盖 100%，但页面内所有按钮尚未逐一代码化成 operation。
 - 高风险操作（恢复备份、签署、关停）仍需确认策略，未开放给 LLM 直接执行。
 - app_operation 执行结果目前显示在状态条，尚未做结构化结果面板。
+## 第二轮扩展（App 2.15.26）
+- 受控操作 16 → 20：
+  - backup_restore（高风险，confirm）
+  - signoff_sign（高风险，confirm）
+  - app_restart（高风险，confirm）
+  - app_update_check（只读）
+- ActionRuntime 高风险动作返回 confirm=true / risk=critical。
+- 前端 window.confirm 二次确认；取消写 ack approved=false。
+- ack 支持 approved；trace 保留审批结果。
+- 普通 run 新增 route_trace_id，路由候选先落盘再 dispatch。
+
+最新覆盖：
+```text
+views            15/15
+operations       20
+ops_schema       20/20
+UI all views     15/15
+```

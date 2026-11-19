@@ -38,6 +38,10 @@ OPS: dict[str, dict] = {
     "backup_create": {"title": "创建备份", "aliases": ["创建备份", "备份一下"], "method": "POST", "path": "/api/backup/create", "risk": "medium", "required": ["password"], "sensitive": True},
     "backup_list": {"title": "备份列表", "aliases": ["备份列表", "查看备份"], "method": "GET", "path": "/api/backup/list", "risk": "low"},
     "backup_verify": {"title": "校验备份", "aliases": ["校验备份", "验证备份"], "method": "POST", "path": "/api/backup/verify", "risk": "low", "required": ["name", "password"], "sensitive": True},
+    "backup_restore": {"title": "恢复备份", "aliases": ["恢复备份", "还原备份"], "method": "POST", "path": "/api/backup/restore", "risk": "critical", "required": ["name", "password", "confirm"], "sensitive": True, "confirm": True},
+    "signoff_sign": {"title": "人类签署", "aliases": ["签署", "签字"], "method": "POST", "path": "/api/signoff/sign", "risk": "critical", "required": ["run_id", "reviewer", "password"], "sensitive": True, "confirm": True},
+    "app_restart": {"title": "重启 App", "aliases": ["重启App", "重启应用", "重启"], "method": "POST", "path": "/api/app/restart", "risk": "critical", "required": ["confirm"], "confirm": True},
+    "app_update_check": {"title": "检查 App 更新", "aliases": ["检查更新", "更新检查"], "method": "GET", "path": "/api/app/update-check", "risk": "low"},
     "feedback_submit": {"title": "提交 SA 反馈", "aliases": ["提交反馈", "反馈"], "method": "POST", "path": "/api/sa/feedback", "risk": "low", "required": ["run_id", "rating"]},
     "read_status": {"title": "读取 App 状态", "aliases": ["运行状态", "App状态", "健康状态"], "method": "GET", "path": "/api/agent/status", "risk": "low"},
     "read_health": {"title": "健康检查", "aliases": ["健康检查", "health"], "method": "GET", "path": "/api/health", "risk": "low"},
@@ -57,7 +61,8 @@ READ_PREFIXES = (
     "/api/agent/status", "/api/agent/config", "/api/agent/capabilities",
     "/api/agent/skills", "/api/agent/backends", "/api/agent/stats",
     "/api/backup/list", "/api/outputs", "/api/llm/cache_stats",
-    "/api/signoff/pending", "/api/app/version", "/api/sa/cache",
+    "/api/signoff/pending", "/api/app/version", "/api/app/update-check",
+    "/api/sa/cache",
     "/api/super_agent/health", "/api/super_agent/metrics",
     "/api/super_agent/outbox", "/api/super_agent/sources",
     "/api/super_agent/tickets", "/api/super_agent/sessions",
@@ -81,7 +86,8 @@ def op_action(op: str, args: dict | None = None) -> dict:
          "path": meta.get("path") or "", "args": dict(args or {}),
          "risk": meta.get("risk") or "low",
          "required": list(meta.get("required") or []),
-         "sensitive": bool(meta.get("sensitive"))}
+         "sensitive": bool(meta.get("sensitive")),
+         "confirm": bool(meta.get("confirm"))}
     return a
 
 
