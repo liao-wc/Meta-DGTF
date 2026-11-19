@@ -131,13 +131,13 @@ class TestChiefGuardian(unittest.TestCase):
             root = Path(td)
             now = time.time()
             st = guard_mod._load_state(root)
-            st["app_pid_change_history"] = [now - 60 * i for i in range(7)]
+            st["app_pid_change_history"] = [now - 60 * i for i in range(4)]
             st["app_outage_history"] = [now - 60]
             guard_mod._save_state(root, st)
             supervise(td, {"app": {"ok": True, "pid": 123}},
                       cooldown_s=9999)
             snap = status(td)
-            self.assertEqual(snap["app_pid_changes_1h"], 7)
+            self.assertEqual(snap["app_pid_changes_1h"], 4)
             self.assertEqual(snap["app_outages_1h"], 1)
             self.assertTrue(snap["app_flapping"])
             events = (Path(td) / "dgtf_memory" / "autonomy" /

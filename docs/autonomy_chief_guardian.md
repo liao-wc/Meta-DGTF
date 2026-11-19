@@ -154,8 +154,9 @@ python scripts/app_system_check.py --repair    # 巡检：缺失时自动拉起�
 ## 9. 外部重启归因（2026-11-19）
 
 - **App flapping 指标**：state/heartbeat 记录最近 1h 的 `app_pid_changes_1h` 与
-  `app_outages_1h`；1h 内 pid 变化 ≥6 或 outage ≥3 标记 `app_flapping`，
-  进入/退出时写 `app_flapping` / `app_flapping_clear` 事件，系统检查展示。
+  `app_outages_1h`；1h 内 pid 变化 ≥4 或 outage ≥2 标记 `app_flapping`，
+  进入/退出时写 `app_flapping` / `app_flapping_clear` 事件；系统检查展示，
+  全域健康在 flapping 时追加 `app_flapping`(med) 风险项。
 - **延迟覆盖**：App `/api/health` 记录 `latency_ms`，>3000ms 报 `app_slow`(med)；
   BGE/LLM 健康探测记录延迟，>2000ms 报 `service_slow`(low)。
 - **内存/版本覆盖**：App 与常驻 worker 的 WorkingSet（MB）进入快照；

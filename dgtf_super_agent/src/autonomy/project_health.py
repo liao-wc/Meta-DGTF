@@ -151,6 +151,27 @@ def _chief(root: Path) -> dict:
                        and _pid_alive(hb.get("pid")))}
 
 
+def _restarts(root: Path) -> dict:
+    """总守护的重启/flapping 台账（读 guard.json），供全域风险视图使用。"""
+    try:
+        g = json.loads((root / "dgtf_memory" / "autonomy" / "guard.json")
+                       .read_text(encoding="utf-8", errors="replace"))
+    except Exception:  # noqa: BLE001
+        return {"available": False}
+    def _i(key):
+        try:
+            return int(g.get(key) or 0)
+        except Exception:  # noqa: BLE001
+            return 0
+    return {"available": True,
+            "pid_changes_1h": _i("app_pid_changes_1h"),
+            "outages_1h": _i("app_outages_1h"),
+            "flapping": bool(g.get("app_flapping")),
+            "external_pid_changes": _i("external_app_pid_changes"),
+            "app_pid_changes": _i("app_pid_changes"),
+            "app_outages": _i("app_outages")}
+
+
 def _missions(root: Path) -> dict:
     d = root / "dgtf_memory" / "super_agent_missions"
     counts = {"queued": 0, "running": 0, "done": 0, "failed": 0,
@@ -363,6 +384,14 @@ def snapshot(root=".", sensors: dict = None, force: bool = False) -> dict:
     if _wrss > 4000:
         anomalies.append({"kind": "workers_memory_high", "severity": "low",
                           "detail": "rss_mb=%s" % _wrss})
+    restarts = _restarts(r)
+    comps["restarts"] = restarts
+    if restarts.get("flapping"):
+        anomalies.append({
+            "kind": "app_flapping", "severity": "med",
+            "detail": "pid_changes_1h=%s outages_1h=%s" % (
+                restarts.get("pid_changes_1h"),
+                restarts.get("outages_1h"))})
     # mission_worker 是“按需启动、空闲退出”的 worker：空闲时锁文件里是死 pid
     # 属正常，不据此报警；只有队列里真有待办而 worker 不在时才报。
     missions = _missions(r)

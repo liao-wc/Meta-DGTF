@@ -349,8 +349,8 @@ def supervise(root=".", sensors: dict = None, launcher=None,
         st.get("app_pid_change_history"), now, 3600)
     st["app_outages_1h"] = _recent_count(
         st.get("app_outage_history"), now, 3600)
-    st["app_flapping"] = bool(st["app_pid_changes_1h"] >= 6
-                              or st["app_outages_1h"] >= 3)
+    st["app_flapping"] = bool(st["app_pid_changes_1h"] >= 4
+                              or st["app_outages_1h"] >= 2)
     if st["app_flapping"] and not _prev_flap:
         _event(r, {"ts": now, "role": ROLE, "event": "app_flapping",
                    "pid_changes_1h": st["app_pid_changes_1h"],

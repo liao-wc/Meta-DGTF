@@ -88,6 +88,22 @@ class TestProjectHealth(unittest.TestCase):
         if os.name == "nt":
             self.assertGreater(ph._rss_mb(os.getpid()), 0)
 
+    def test_app_flapping_is_reported(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, m = self._mk(td)
+            (m / "autonomy").mkdir(parents=True, exist_ok=True)
+            (m / "autonomy" / "guard.json").write_text(json.dumps({
+                "app_pid_changes_1h": 4, "app_outages_1h": 1,
+                "app_flapping": True, "external_app_pid_changes": 4,
+                "app_pid_changes": 29, "app_outages": 11}),
+                encoding="utf-8")
+            d = ph.snapshot(td, {"app": {"ok": True},
+                                 "dsh": {"ok": True},
+                                 "architecture": {"ok": True}}, force=True)
+        self.assertIn("app_flapping",
+                      {a.get("kind") for a in d["anomalies"]})
+        self.assertTrue(d["components"]["restarts"]["flapping"])
+
     def test_version_drift_is_reported(self):
         with tempfile.TemporaryDirectory() as td:
             root, m = self._mk(td)
