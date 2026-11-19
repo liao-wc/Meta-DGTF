@@ -36,6 +36,9 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **按需拉起**：项目健康出现 `mission_worker_needed`（queued>0 且 worker 不在）时，
   总守护安全拉起一个 mission_worker（120s 冷却，OS 锁防重复）。
 - **动态节拍**：正常 15s；项目异常 10s；degraded/App down 5s；心跳记录 next_interval。
+- **证据覆盖**：app_version / file_integrity / app_audit / outputs_audit /
+  proposals_self_review / fast_gate 的 ok 与新鲜度都进入全域快照；过期报
+  `evidence_stale`，失败报 `evidence_failed`（low）。
 - **自检 mission 熔断**：`source=guard` 且 goal 含“启动自检”的 mission，6h 内失败≥3 且无成功
   时生成一条 blocked `circuit_open_repeat_failures` 并复用，不再每次 App 启动重复入队；
   项目健康报 `mission_circuit_open`（low），恢复成功或 6h 后自动放行。

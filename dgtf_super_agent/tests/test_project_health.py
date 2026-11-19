@@ -39,10 +39,12 @@ class TestProjectHealth(unittest.TestCase):
         (m / "autonomy" / "guardian_heartbeat.json").write_text(json.dumps(
             {"pid": pid, "ts": time.time(), "stopped": False}),
             encoding="utf-8")
-        (root / "docs" / "app_version_latest.json").write_text(
-            json.dumps({"ok": True}), encoding="utf-8")
-        (root / "docs" / "file_integrity_latest.json").write_text(
-            json.dumps({"ok": True}), encoding="utf-8")
+        for rel in ("app_version_latest.json", "file_integrity_latest.json",
+                    "app_audit_latest.json", "outputs_audit_latest.json",
+                    "proposals_self_review_latest.json",
+                    "fast_gate_latest.json"):
+            (root / "docs" / rel).write_text(json.dumps({"ok": True}),
+                                             encoding="utf-8")
         return root, m
 
     def _mission(self, m, mid, status, heartbeat):
@@ -81,6 +83,17 @@ class TestProjectHealth(unittest.TestCase):
         # 常驻锁文件的旧 pid 不是异常
         self.assertNotIn("mission_claim_lock_stale", kinds)
         self.assertEqual(d["components"]["missions"]["stale_n"], 1)
+
+    def test_failed_audit_is_reported(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, m = self._mk(td)
+            (root / "docs" / "app_audit_latest.json").write_text(
+                json.dumps({"ok": False, "fails": ["x"]}), encoding="utf-8")
+            d = ph.snapshot(td, {"app": {"ok": True},
+                                 "dsh": {"ok": True},
+                                 "architecture": {"ok": True}}, force=True)
+        self.assertIn("evidence_failed",
+                      {a.get("kind") for a in d["anomalies"]})
 
     def test_blocked_circuit_is_reported(self):
         with tempfile.TemporaryDirectory() as td:

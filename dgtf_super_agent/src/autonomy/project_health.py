@@ -148,17 +148,26 @@ def _missions(root: Path) -> dict:
 
 def _evidence(root: Path) -> dict:
     out = {}
-    for rel, max_age in (("docs/app_version_latest.json", 7200),
-                         ("docs/file_integrity_latest.json", 21600)):
+    for rel, max_age in (
+            ("docs/app_version_latest.json", 7200),
+            ("docs/file_integrity_latest.json", 21600),
+            ("docs/app_audit_latest.json", 21600),
+            ("docs/outputs_audit_latest.json", 21600),
+            ("docs/proposals_self_review_latest.json", 21600),
+            ("docs/fast_gate_latest.json", 21600)):
         p = root / rel
         try:
             d = json.loads(p.read_text(encoding="utf-8", errors="replace"))
             age = time.time() - p.stat().st_mtime
-            out[rel] = {"ok": bool(d.get("ok")) and age <= max_age,
+            file_ok = bool(d.get("ok"))
+            fresh = age <= max_age
+            out[rel] = {"ok": bool(file_ok and fresh),
+                        "file_ok": file_ok, "fresh": fresh,
                         "age_s": round(age, 1)}
         except Exception as exc:  # noqa: BLE001
-            out[rel] = {"ok": False, "error": "%s: %s" % (
-                type(exc).__name__, str(exc)[:120])}
+            out[rel] = {"ok": False, "file_ok": False, "fresh": False,
+                        "error": "%s: %s" % (
+                            type(exc).__name__, str(exc)[:120])}
     return out
 
 
@@ -232,8 +241,11 @@ def snapshot(root=".", sensors: dict = None, force: bool = False) -> dict:
     evidence = _evidence(r)
     comps["evidence"] = evidence
     for rel, row in evidence.items():
-        if not row.get("ok"):
+        if not row.get("fresh", False):
             anomalies.append({"kind": "evidence_stale", "severity": "low",
+                              "detail": rel})
+        elif not row.get("file_ok", False):
+            anomalies.append({"kind": "evidence_failed", "severity": "low",
                               "detail": rel})
     try:
         free_gb = shutil.disk_usage(str(r)).free / (1024 ** 3)
