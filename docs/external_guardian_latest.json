@@ -2,28 +2,51 @@
   "schema": "dgtf.external_guardian.v1",
   "latest": {
     "schema": "dgtf.external_guardian.v1",
-    "run_id": "20261119_112311",
+    "run_id": "20261119_120034",
     "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
-    "answer_excerpt": "自检结论：App/DSH 守护状态无法确认，待办任务与最近错误均无可用数据，因此未执行任何处理动作。建议按以下顺序恢复可观测性：1) 确认 App 与 DSH 守护进程是否在运行（查看进程/服务状态与端口监听）；2) 拉取待办任务队列快照，确认是否有积压或卡死任务；3) 读取最近错误日志（按时间倒序取最近若干条），定位是否有崩溃、超时或权限类错误；4) 若守护缺失则先重启守护并观察启动日志，若任务积压则按优先级重排或清理僵死任务，若存在重复错误则记录根因并加监控告警。在数据补齐前，不对任务做删除或重试等破坏性操作。\n\n保留的张力/未判定：自检所需的守护状态、待办队列与错误日志三类输入均未取得，无法区分“系统正常但无数据”与“系统异常导致数据不可读”两种情形。\n残余风险：若守护实际已停止而未被发现，待办任务可能持续积压或丢失；若错误日志中存在反复出现的故障，未及时处理可能扩大影响面。\n证伪条件：若后续能读取到 App/DSH 守护进程状态、待办任务列表与最近错误日志，且显示守护在线、队列为空、无近期错误，则本回答中“状态无法确认”的判断被证伪。",
-    "status": "partial",
-    "reason": "规则验证 fail（evidence_n=0）、AI 双评均 partial且qwen为同源回退、外部基准 not_matched，三项齐全但未形成一致通过，且答案只给恢复建议未实际自检处置，故判 partial。",
+    "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
+    "status": "fail",
+    "reason": "App DSH headless 不可用/未返回有效 JSON；规则验证失败、AI双评均判unsolved、外部基准未匹配，三项一致指向未解决，无冲突。",
     "authority": "dsh_agent_guardian",
-    "runner": "app-dsh-headless",
-    "agent_session_id": "session-972d0660-f317-4838-b353-1152eb55bdaf",
-    "completed_at": "2026-11-19T11:49:04",
-    "validation_status": "partial",
+    "runner": "model-fallback",
+    "agent_session_id": "",
+    "completed_at": "2026-11-19T12:09:20",
+    "validation_status": "fail",
     "validation_authority": "ai_dual_review",
     "rules": "fail",
-    "ai": "partial",
+    "ai": "unsolved",
     "benchmark": "not_matched",
     "self_eval": {
-      "label": "partial",
-      "reason": "答案说明了守护状态、待办任务与错误日志均不可得并给出了恢复顺序，但未实际完成自检与处理，只能算部分解决。",
+      "label": "unsolved",
+      "reason": "答案未获取任何实时数据，未完成守护、待办与错误检查，仅建议重新执行，未解决自检请求。",
       "explicit": true
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261119_120034",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
+      "status": "fail",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；规则验证失败、AI双评均判unsolved、外部基准未匹配，三项一致指向未解决，无冲突。",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-11-19T12:09:20",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案未获取任何实时数据，未完成守护、待办与错误检查，仅建议重新执行，未解决自检请求。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261119_112311",
@@ -4541,29 +4564,6 @@
       "self_eval": {
         "label": "solved",
         "reason": "答案系统覆盖温度、压强、能量交换、成核界面、杂质、动力学与外场等因素，并区分热力学与动力学视角，完整回应问题。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261113_155220",
-      "question": "北京团队自研 Argus 机器学习模型上线，释放了哪些信号？",
-      "answer_excerpt": "北京团队自研 Argus 机器学习模型上线，通常释放出以下几层信号：一是技术自主化信号，表明团队在模型架构、训练流程或关键算法上具备自研能力，减少对外部模型或工具的依赖；二是工程落地信号，模型从研发走向上线，说明已跨过实验验证阶段，具备实际业务承载和持续迭代条件；三是组织能力信号，北京团队作为研发主体，体现本地人才、算力和协作体系的成熟，可能带动区域AI研发集群效应；四是战略投入信号，自研模型上线往往伴随资源倾斜和长期路线规划，暗示该方向被纳入重点布局；五是生态与合规信号，若模型面向特定行业或场景，上线也意味着在数据治理、安全评估和场景适配方面已有准备。具体信号强弱需结合模型参数规模、应用场景、开放程度和后续迭代节奏判断。\n\n保留的张力/未判定：自研上线既可能代表核心技术突破，也可能只是工程封装或微调后的产品化，二者信号强度差异很大；在缺乏模型架构、训练数据来源和性能基准的情况下，无法判定其自主化程度。\n残余风险：若将上线简单等同于技术领先，可能高估实际创新能力；若模型依赖开源基座或外部算力，自主化信号会被削弱。此外，上线不等于规模化验证，业务效果和稳定性仍待观察。\n证伪条件：若后续披",
-      "status": "partial",
-      "reason": "规则验证因 evidence_n=0 且在 require_evidence=true 条件下被判 fail；qwen 的评审实际由 dsh-deepseek 回退，并非独立第二评；外部基准 GSM8K 与本题不匹配，状态为 not_matched。三项验证不完整且互相冲突，规则验证 fail 被 AI 双评的 solved 结果掩盖，因此整体只能判为 partial。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-35ed8628-0dad-4d4c-b288-9ad35040ca5d",
-      "completed_at": "2026-11-13T16:13:06",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "partial",
-        "reason": "答案从技术自主、工程落地、组织能力、战略投入、生态合规五个层面给出信号框架，并声明了不确定性、残余风险与证伪条件；但它没有提供 Argus 模型的任何具体事实、来源或性能基准，只是泛化推演，因此只能算部分解决。",
         "explicit": true
       },
       "human_signoff_required": true
