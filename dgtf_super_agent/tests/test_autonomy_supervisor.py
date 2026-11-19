@@ -218,6 +218,22 @@ class TestArchitecturePolicy(unittest.TestCase):
             15, {"project_ok": True,
                  "project_anomalies": ["mission_circuit_open"]}), 15)
 
+    def test_local_llm_down_triggers_repair_once(self):
+        with tempfile.TemporaryDirectory() as td:
+            sensors = {"app": {"ok": True},
+                       "architecture": {"ok": True},
+                       "project": {"ok": True, "anomalies": [
+                           {"kind": "local_llm_down", "severity": "med"}]}}
+            calls = []
+            g = supervise(td, sensors, cooldown_s=9999,
+                          local_llm_launcher=lambda r: calls.append(1) or {"ok": True, "pid": 1})
+            supervise(td, sensors, cooldown_s=9999,
+                      local_llm_launcher=lambda r: calls.append(1) or {"ok": True, "pid": 1})
+            self.assertEqual(len(calls), 1)
+            self.assertIn("repair_local_llm",
+                          [a.get("action") for a in g.get("actions") or []])
+            self.assertEqual(g["state"]["local_llm_repairs"], 1)
+
     def test_mission_worker_needed_triggers_start_once(self):
         with tempfile.TemporaryDirectory() as td:
             sensors = {"app": {"ok": True}, "architecture": {"ok": True},

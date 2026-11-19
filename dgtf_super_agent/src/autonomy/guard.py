@@ -208,6 +208,32 @@ def _default_mission_launcher(root: Path) -> dict:
             type(exc).__name__, str(exc)[:200])}
 
 
+def _default_local_llm_launcher(root: Path) -> dict:
+    """本地 LLM 8772 掉线兜底拉起（App 侧 watchdog 之外的最后一道）。"""
+    py = root / "local_model" / "envs" / "dgtf_llm_env" / "Scripts" / "python.exe"
+    svc = root / "dgtf_local_llm" / "service.py"
+    if not py.is_file() or not svc.is_file():
+        return {"ok": False, "error": "local_llm_env_missing"}
+    log = root / "dgtf_memory" / "chief_local_llm.log"
+    env = dict(os.environ)
+    env.update({"PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8",
+                "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"})
+    try:
+        log.parent.mkdir(parents=True, exist_ok=True)
+        f = log.open("a", encoding="utf-8", errors="replace")
+        f.write("\n[chief] start " + time.strftime("%Y-%m-%d %H:%M:%S") + "\n")
+        f.flush()
+        p = subprocess.Popen(
+            [str(py), str(svc), "--port", "8772"], cwd=str(root), env=env,
+            stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        return {"ok": True, "pid": int(getattr(p, "pid", 0) or 0),
+                "log": str(log)}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (
+            type(exc).__name__, str(exc)[:200])}
+
+
 def _default_dsh_launcher(root: Path) -> dict:
     if _dsh_process_running():
         return {"ok": False, "reason": "gui_running"}
@@ -229,7 +255,8 @@ def _default_dsh_launcher(root: Path) -> dict:
 
 def supervise(root=".", sensors: dict = None, launcher=None,
               cooldown_s: float = 300.0, repair_enabled=None,
-              dsh_launcher=None, mission_launcher=None) -> dict:
+              dsh_launcher=None, mission_launcher=None,
+              local_llm_launcher=None) -> dict:
     """Observe 11 layers + App; repair only the safe, reversible part.
 
     ★ 2026-11-19：App 总守护（chief guardian）契约。
@@ -416,6 +443,22 @@ def supervise(root=".", sensors: dict = None, launcher=None,
     st["project_ok"] = project.get("ok")
     _proj_anoms = project.get("anomalies") or []
     st["project_anomalies"] = [a.get("kind") for a in _proj_anoms][:12]
+    # 本地 LLM 8772 掉线：App/local_chain watchdog 之外的安全兜底。
+    if (repair_enabled and app_ok
+            and any(a.get("kind") == "local_llm_down" for a in _proj_anoms)
+            and (now - float(st.get("last_local_llm_repair") or 0)) >= 300):
+        _llm = local_llm_launcher or _default_local_llm_launcher
+        try:
+            _lres = _llm(r)
+        except Exception as exc:  # noqa: BLE001
+            _lres = {"ok": False, "error": "%s: %s" % (
+                type(exc).__name__, str(exc)[:200])}
+        st["last_local_llm_repair"] = now
+        st["local_llm_repairs"] = int(st.get("local_llm_repairs") or 0) + 1
+        actions.append({"action": "repair_local_llm",
+                        "result": _lres, "ts": now})
+        _event(r, {"ts": now, "role": ROLE,
+                   "event": "repair_local_llm", "result": _lres})
     # 队列有 pending 但 mission_worker 不在：安全拉起一个（常驻锁防重复）。
     if (repair_enabled
             and any(a.get("kind") == "mission_worker_needed"
@@ -475,6 +518,7 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 "project_ok": st.get("project_ok"),
                 "project_anomalies": st.get("project_anomalies") or [],
                 "mission_worker_starts": int(st.get("mission_worker_starts") or 0),
+                "local_llm_repairs": int(st.get("local_llm_repairs") or 0),
                 "app_pid_changes_1h": int(st.get("app_pid_changes_1h") or 0),
                 "app_outages_1h": int(st.get("app_outages_1h") or 0),
                 "app_flapping": bool(st.get("app_flapping")),
@@ -544,6 +588,7 @@ def status(root=".") -> dict:
             "project_ok": st.get("project_ok"),
             "project_anomalies": st.get("project_anomalies") or [],
             "mission_worker_starts": int(st.get("mission_worker_starts") or 0),
+            "local_llm_repairs": int(st.get("local_llm_repairs") or 0),
             "app_pid_changes_1h": int(st.get("app_pid_changes_1h") or 0),
             "app_outages_1h": int(st.get("app_outages_1h") or 0),
             "app_flapping": bool(st.get("app_flapping")),

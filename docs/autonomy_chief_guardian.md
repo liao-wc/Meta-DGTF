@@ -50,6 +50,9 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **App 内部健康覆盖**：`/api/health` 的 ok、local_chain.ok、checks 失败项、
   warnings 数、stale 进入 `sensors.app`/全域快照；local_chain 降级、
   health 失败/检查项失败报 med，stale 报 low。
+- **本地 LLM 兜底**：项目健康报 `local_llm_down` 且 App 正常时，总守护直接拉起
+  8772（离线环境、日志 `dgtf_memory/chief_local_llm.log`，300s 冷却）；
+  BGE/TSA 仍由 App 侧 watchdog 管理。
 - **改进动作覆盖**：`improvement_actions.jsonl` 的 open/done 与最老 open 年龄进入
   全域快照；open>20 报 `actions_backlog`(low)，最老 open>7d 报 `actions_stale`(med)。
 - **队列覆盖**：`super_agent_queue.json` 的 queued/running/done/error 与最老
