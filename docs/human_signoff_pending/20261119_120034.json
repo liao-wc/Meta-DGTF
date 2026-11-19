@@ -456,25 +456,25 @@
       "status": "fail",
       "self_eval": {
         "label": "unsolved",
-        "reason": "答案承认未获取守护状态、待办队列与错误日志，自检未完成却仅建议重跑，未解决启动自检请求。",
+        "reason": "答案未获取任何实时数据，未完成守护、待办与错误检查，仅给出重试建议。",
         "explicit": true
       },
-      "reason": "三项验证与答案自述一致：规则验证fail、AI双评均为unsolved、外部基准未匹配，整体属未完成自检，判定fail。",
+      "reason": "规则验证 fail 且证据数为 0、AI 双评均判 unsolved（qwen 经 fallback 降级）、外部基准未匹配，三项一致指向自检未完成。",
       "authority": "dsh_agent_guardian",
       "runner": "app-dsh-headless",
-      "agent_session_id": "session-14de0648-ca6c-48c4-8de0-5c017d3ab72e",
-      "completed_at": "2026-11-19T14:10:38"
+      "agent_session_id": "session-2eface0a-db1f-4806-9220-63d6939e4468",
+      "completed_at": "2026-11-19T14:26:05"
     },
     "external_validation_completed": true,
-    "completed_at": "2026-11-19T14:10:38"
+    "completed_at": "2026-11-19T14:26:05"
   },
   "artifact_trace": {
     "schema": "dgtf.artifact_trace.v1",
     "run_id": "20261119_120034",
-    "md": "20261119_141029_SuperAgent启动自检检查.md",
+    "md": "20261119_142552_SuperAgent启动自检检查.md",
     "md_sha256": "ada83aee77f172098fcd7355d73bcb99a7469f2ca4e6c7dbd1a26825bf8764a0",
-    "packed": "20261119_141029_SuperAgent启动自检检查.packed.json",
-    "packed_sha256": "5549d333d4b11df9467384355dca87dbd64f05e3e33564ff3d8c2ea8e2b7df4d",
+    "packed": "20261119_142552_SuperAgent启动自检检查.packed.json",
+    "packed_sha256": "192368f31f05f0b702e5d945c8df8670bc972e0ee87239612117ae2b9f3a5280",
     "git_sha": "70b4c17f",
     "engine_version": "V2.4.1"
   },
@@ -516,17 +516,17 @@
         "status": "fail",
         "self_eval": {
           "label": "unsolved",
-          "reason": "答案承认未获取守护状态、待办队列与错误日志，自检未完成却仅建议重跑，未解决启动自检请求。",
+          "reason": "答案未获取任何实时数据，未完成守护、待办与错误检查，仅给出重试建议。",
           "explicit": true
         },
-        "reason": "三项验证与答案自述一致：规则验证fail、AI双评均为unsolved、外部基准未匹配，整体属未完成自检，判定fail。",
+        "reason": "规则验证 fail 且证据数为 0、AI 双评均判 unsolved（qwen 经 fallback 降级）、外部基准未匹配，三项一致指向自检未完成。",
         "authority": "dsh_agent_guardian",
         "runner": "app-dsh-headless",
-        "agent_session_id": "session-14de0648-ca6c-48c4-8de0-5c017d3ab72e",
-        "completed_at": "2026-11-19T14:10:38"
+        "agent_session_id": "session-2eface0a-db1f-4806-9220-63d6939e4468",
+        "completed_at": "2026-11-19T14:26:05"
       },
       "external_validation_completed": true,
-      "completed_at": "2026-11-19T14:10:38"
+      "completed_at": "2026-11-19T14:26:05"
     },
     "ai": {
       "status": "fail",

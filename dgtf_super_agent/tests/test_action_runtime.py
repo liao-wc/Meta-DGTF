@@ -204,9 +204,14 @@ class TestMoreRuntime(unittest.TestCase):
                   "approvals": [{"approver": "owner", "role": "owner",
                                  "approved": True}], "mtime": _time.time()}
             (d / "ap-1.json").write_text(_json.dumps(tr), encoding="utf-8")
-            rows = ActionRuntime(td).list_approvals(10)
+            rt = ActionRuntime(td)
+            rows = rt.list_approvals(10)
+            ap = rt.list_approvals(10, 0, "approved")
+            rj = rt.list_approvals(10, 0, "rejected")
         self.assertEqual(rows[0]["trace_id"], "ap-1")
         self.assertTrue(rows[0]["approved"])
+        self.assertEqual(len(ap), 1)
+        self.assertEqual(len(rj), 0)
 
 
 if __name__ == "__main__":

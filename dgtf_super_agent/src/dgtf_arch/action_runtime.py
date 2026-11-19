@@ -347,15 +347,18 @@ class ActionRuntime:
             pass
         return {"ok": True, "trace": trace}
 
-    def list_approvals(self, limit: int = 50) -> list[dict]:
-        """列出最近包含审批记录的 trace。"""
+    def list_approvals(self, limit: int = 50, offset: int = 0,
+                       status: str = "", q: str = "") -> list[dict]:
+        """列出最近包含审批记录的 trace，支持筛选/分页。"""
         rows = []
+        status = str(status or "").lower()
+        q = str(q or "").lower()
         try:
             files = sorted((self.root / TRACE_DIR).glob("*.json"),
                            key=lambda p: p.stat().st_mtime, reverse=True)
         except Exception:
             files = []
-        for f in files[:max(1, int(limit or 50)) * 3]:
+        for f in files:
             try:
                 t = json.loads(f.read_text(encoding="utf-8"))
             except Exception:
@@ -363,21 +366,33 @@ class ActionRuntime:
             aps = list(t.get("approvals") or [])
             if not aps:
                 continue
-            rows.append({
+            approved = bool(aps and aps[-1].get("approved"))
+            if status == "approved" and not approved:
+                continue
+            if status == "rejected" and approved:
+                continue
+            row = {
                 "trace_id": str(t.get("trace_id") or f.stem),
                 "task": str(t.get("task") or "")[:200],
                 "approvals": aps[-5:],
-                "approved": bool(aps and aps[-1].get("approved")),
+                "approved": approved,
                 "actions": [{"name": a.get("name"),
                              "operation": a.get("operation"),
                              "risk": a.get("risk"),
                              "approved": a.get("approved")}
                             for a in (t.get("actions") or [])],
                 "mtime": f.stat().st_mtime,
-            })
-            if len(rows) >= max(1, int(limit or 50)):
-                break
-        return rows
+            }
+            if q:
+                hay = (row["trace_id"] + " " + row["task"] + " "
+                       + " ".join(str(a.get("approver") or "") + " "
+                                  + str(a.get("reason") or "") for a in aps)).lower()
+                if q not in hay:
+                    continue
+            rows.append(row)
+        off = max(0, int(offset or 0))
+        lim = max(1, int(limit or 50))
+        return rows[off:off + lim]
 
     def _save_trace(self, trace: dict) -> None:
         _atomic_write(self.root / TRACE_DIR / (str(trace.get("trace_id")) + ".json"),
@@ -432,7 +447,13 @@ def trace_arch(root, arch: dict) -> str:
     }
     _atomic_write(root / TRACE_DIR / (tid + ".json"), trace)
     try:
-        ActionStats(root).record("arch", mode or "unknown", ok, ms)
+        _st = ActionStats(root)
+        _st.record("arch", mode or "unknown", ok, ms)
+        _brows = backends or [str(eng.get("backend") or mode or "unknown")]
+        for _b in _brows:
+            if _b:
+                _st.record("backend", str(_b), ok,
+                           ms / max(1, len(_brows)))
     except Exception:
         pass
     return tid

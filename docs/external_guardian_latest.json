@@ -6,11 +6,11 @@
     "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
     "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
     "status": "fail",
-    "reason": "三项验证与答案自述一致：规则验证fail、AI双评均为unsolved、外部基准未匹配，整体属未完成自检，判定fail。",
+    "reason": "规则验证 fail 且证据数为 0、AI 双评均判 unsolved（qwen 经 fallback 降级）、外部基准未匹配，三项一致指向自检未完成。",
     "authority": "dsh_agent_guardian",
     "runner": "app-dsh-headless",
-    "agent_session_id": "session-14de0648-ca6c-48c4-8de0-5c017d3ab72e",
-    "completed_at": "2026-11-19T14:10:38",
+    "agent_session_id": "session-2eface0a-db1f-4806-9220-63d6939e4468",
+    "completed_at": "2026-11-19T14:26:05",
     "validation_status": "fail",
     "validation_authority": "ai_dual_review",
     "rules": "fail",
@@ -18,12 +18,58 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "unsolved",
-      "reason": "答案承认未获取守护状态、待办队列与错误日志，自检未完成却仅建议重跑，未解决启动自检请求。",
+      "reason": "答案未获取任何实时数据，未完成守护、待办与错误检查，仅给出重试建议。",
       "explicit": true
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261119_120034",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
+      "status": "fail",
+      "reason": "规则验证 fail 且证据数为 0、AI 双评均判 unsolved（qwen 经 fallback 降级）、外部基准未匹配，三项一致指向自检未完成。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-2eface0a-db1f-4806-9220-63d6939e4468",
+      "completed_at": "2026-11-19T14:26:05",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案未获取任何实时数据，未完成守护、待办与错误检查，仅给出重试建议。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261119_120034",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
+      "status": "fail",
+      "reason": "核对账本与 external_libs 后可见：规则验证为 fail（evidence_n=0，require_evidence=true）、AI 双评均为 unsolved（其中 qwen 是 dsh-deepseek 的同源回退，独立性不足）、外部基准为 not_matched，并不覆盖本题；三项记录齐全且一致指向未解决，因此判 fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-2138cc9f-feb4-4613-96d3-12b6d3bc6bc2",
+      "completed_at": "2026-11-19T14:25:52",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案自己承认没有获取到守护状态、待办队列与错误日志，三项自检都没有实际完成，只建议重新运行，并未解决该请求。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261119_120034",
@@ -4518,52 +4564,6 @@
       "self_eval": {
         "label": "unsolved",
         "reason": "答案断言闭幕式尚未举行，但闭幕式已于2026年10月31日在延庆世园公园举办，发布了延庆南老君堂、密云西大桥、房山琉璃河、丰台汉晋沉船、昌平大岭沟隋代长城等新发现，因此核心结论与事实相反。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261113_211119",
-      "question": "2025年全球主要经济体的GDP增速分别是多少？",
-      "answer_excerpt": "截至2025年，全球主要经济体的GDP增速尚无统一的最终官方数值，因为2025年全年数据需待各统计机构在2026年陆续发布和修订。可提供的参考框架如下：美国2025年实际GDP增速大致在2%左右（受消费韧性与投资波动影响）；欧元区整体约1%上下，其中德国偏弱、南欧相对较好；中国2025年增速目标设定在5%左右，实际运行受内需与外部需求共同影响；日本约1%左右；印度仍是主要经济体中增速最高者，约6%—7%区间；英国、加拿大、澳大利亚等约1%—2%。上述均为区间性判断，不同机构（IMF、OECD、世界银行）预测值存在差异，且2025年数据后续会被修订，因此不应视为最终定值。\n\n保留的张力/未判定：预测值与最终核算值之间的差异、各机构口径与修订时点不一致，导致无法给出单一确定数字。\n残余风险：若将区间判断误读为确定统计结果，可能在引用时产生偏差；部分经济体数据后续修订幅度可能较大。\n证伪条件：若2026年各统计机构发布的2025年最终核算数据与上述区间显著不符，或某一经济体增速落在区间之外，则本回答的参考框架被证伪。",
-      "status": "partial",
-      "reason": "规则验证因无证据判 fail，AI 双评均为 partial，且 qwen 侧回退同源模型、独立性不足，外部基准又未匹配，三项均未支持 solved 且不完整一致，故整体判 partial。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-e2bf8832-d642-44be-b750-c18708176565",
-      "completed_at": "2026-11-13T21:21:49",
-      "validation_status": "partial",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "partial",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "partial",
-        "reason": "答案覆盖了主要经济体并给出区间与不确定性说明，但未提供用户要求的确定国别增速清单，只能算部分解决。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261113_204613",
-      "question": "2025年全球主要经济体的GDP增速分别是多少？",
-      "answer_excerpt": "截至当前可核验口径，2025年全球主要经济体的全年GDP增速尚不能给出一套完整、统一、终值的官方数字：2025年尚未结束或各国全年核算数据尚未全部发布，已发布的多为季度同比/环比、年度预测或国际机构估算，且不同来源（IMF、OECD、世界银行、各国统计部门）口径与版本不同。可用的框架是：美国按季度折年率与同比口径分别观察，2025年增速大致处于2%上下的温和扩张区间；欧元区整体偏弱，约1%左右或略低，成员国分化明显（德国接近停滞、南欧相对较好）；中国2025年增长目标与运行态势在5%左右；日本在1%附近波动；印度仍是主要经济体中增速最高者，约6%—7%区间；英国、加拿大、澳大利亚等约1%—2%；俄罗斯在战时财政与制裁环境下约1%—2%但统计口径争议大；巴西、墨西哥等拉美经济体约1%—2.5%。上述均为区间性、待终值确认的判断，不能作为精确的国别年度增速清单使用。\n\n保留的张力/未判定：用户要求的是“分别是多少”的确定性国别清单，而2025年全年终值在时间上尚不可得，预测值与季度实测值、同比与环比折年率、日历调整与非调整口径之间存在不可消除的差异；给出单一数字会制造虚假精度，给出区间又不",
-      "status": "partial",
-      "reason": "规则验证为fail（无证据）、AI双评均为partial、外部基准未匹配，三项结果一致表明答案部分满足但未通过完整验证。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-4da81f0c-cdc7-468c-85de-afe18db06d02",
-      "completed_at": "2026-11-13T21:02:33",
-      "validation_status": "partial",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "partial",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "partial",
-        "reason": "答案仅给出区间与不确定性说明，未提供用户要求的确定性国别增速清单。",
         "explicit": true
       },
       "human_signoff_required": true

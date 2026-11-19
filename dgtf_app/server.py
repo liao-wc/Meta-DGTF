@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.28"
+APP_VERSION = "2.15.29"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -21414,8 +21414,12 @@ class Handler(BaseHTTPRequestHandler):
                 from dgtf_super_agent.src.dgtf_arch.action_runtime import (
                     ActionRuntime as _ART_aps)
                 _lim = int((q.get("limit") or ["50"])[0] or 50)
+                _off = int((q.get("offset") or ["0"])[0] or 0)
+                _st = str((q.get("status") or [""])[0] or "")
+                _qq = str((q.get("q") or [""])[0] or "")
                 _rows = _ART_aps(
-                    Path(__file__).resolve().parent.parent).list_approvals(_lim)
+                    Path(__file__).resolve().parent.parent).list_approvals(
+                        _lim, _off, _st, _qq)
                 return self._json({"ok": True, "approvals": _rows})
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)

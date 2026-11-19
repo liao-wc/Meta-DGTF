@@ -17908,12 +17908,34 @@ function _saControlAck(traceId, index, ok, approved) {
     }).catch(function () {});
   } catch (_) {}
 }
+function _saOpSummary(op, d) {
+  d = d || {};
+  try {
+    if (op === "backup_list" && d.backups) {
+      const xs = d.backups || [];
+      const top = xs[0] ? (xs[0].name + " · " + Math.round((xs[0].bytes || 0) / 1024) + "KB") : "无";
+      return "备份 " + xs.length + " 个 · 最新：" + top;
+    }
+    if (op === "read_sessions" && d.sessions) return "会话 " + d.sessions.length + " 个";
+    if (op === "read_outputs" && d.items) return "产物 " + d.items.length + " 个";
+    if (op === "cache_stats" && d.llm) {
+      return "LLM 缓存 · calls " + (d.llm.calls || 0) + " · hit " + (d.llm.hit || 0)
+        + " · miss " + (d.llm.miss || 0);
+    }
+    if (op === "app_version") return "当前版本 " + String(d.current || d.version || "");
+    if (d.ok === true) return "操作成功";
+    if (d.error) return "失败：" + String(d.error).slice(0, 120);
+  } catch (_) {}
+  return "";
+}
 function _saShowOpResult(title, data) {
   const box = document.getElementById("sa-op-result");
   const t = document.getElementById("sa-op-result-title");
   const b = document.getElementById("sa-op-result-body");
+  const s = document.getElementById("sa-op-result-summary");
   if (!box || !b) return;
   if (t) t.textContent = "App 操作结果 · " + String(title || "");
+  if (s) s.textContent = _saOpSummary(String(title || ""), data);
   try { b.textContent = JSON.stringify(data || {}, null, 2).slice(0, 12000); }
   catch (_) { b.textContent = String(data || "").slice(0, 4000); }
   box.style.display = "block";
@@ -17970,12 +17992,15 @@ function _saApprovalDecision(approved) {
     if (msg) msg.textContent = "审批请求失败：" + String(e).slice(0, 180);
   });
 }
+window.__saApprovalsLast = [];
 async function loadSaApprovals() {
   const box = document.getElementById("sa-approvals-list");
   if (!box) return;
   try {
-    const d = await api("/api/sa/action/approvals?limit=30");
+    const f = (document.getElementById("sa-approvals-filter") || {}).value || "";
+    const d = await api("/api/sa/action/approvals?limit=30&status=" + encodeURIComponent(f));
     const rows = (d && d.approvals) || [];
+    window.__saApprovalsLast = rows;
     if (!rows.length) {
       box.innerHTML = '<span class="muted">暂无审批记录</span>';
       return;
@@ -17995,6 +18020,17 @@ async function loadSaApprovals() {
     box.innerHTML = '<span class="muted">审批历史加载失败：' + esc(String(e).slice(0, 120)) + '</span>';
   }
 }
+function _saExportApprovals() {
+  try {
+    const blob = new Blob([JSON.stringify(window.__saApprovalsLast || [], null, 2)],
+                          {type: "application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "sa_approvals_" + Date.now() + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  } catch (_) {}
+}
 function _saInitApproval() {
   const ok = document.getElementById("sa-approval-ok");
   const no = document.getElementById("sa-approval-reject");
@@ -18002,6 +18038,10 @@ function _saInitApproval() {
   if (no) no.addEventListener("click", function () { _saApprovalDecision(false); });
   const ar = document.getElementById("sa-approvals-refresh");
   if (ar) ar.addEventListener("click", function () { loadSaApprovals(); });
+  const af = document.getElementById("sa-approvals-filter");
+  if (af) af.addEventListener("change", function () { loadSaApprovals(); });
+  const ae = document.getElementById("sa-approvals-export");
+  if (ae) ae.addEventListener("click", function () { _saExportApprovals(); });
   const close = document.getElementById("sa-op-result-close");
   if (close) close.addEventListener("click", function () {
     const b = document.getElementById("sa-op-result");
