@@ -2584,28 +2584,71 @@ def main() -> int:
           and "/api/super_agent/plans" in js
           and "loadPendingPlans" in js,
           "")
-    check("SA 深度可视化页可打开",
-          'id="sa-viz"' in html and 'id="sa-viz-open"' in html
+    check("SA 可视化页可打开",
+          'id="sa-viz"' in html and 'id="sa-viz-toggle"' in html
           and "loadSaViz" in js,
           "")
-    check("SA 深度可视化图表可访问性",
+    check("SA 可视化图表可访问性",
           "aria-label" in js and "sa-viz-reuse" in js,
           "")
-    check("SA 深度可视化轮询去抖",
+    check("SA 可视化轮询去抖",
           "__saVizRenders" in js and "saVizLastHash" in js,
           "")
-    check("SA 深度可视化任务可下钻",
+    check("SA 可视化任务可下钻",
           'id="sa-viz-job-detail"' in html
           and "loadSaVizJobDetail" in js
           and "data-job-id" in js,
           "")
-    check("SA 深度可视化计划/工作流/团队可下钻",
+    check("SA 可视化计划/工作流/团队可下钻",
           "data-plan-id" in js and "data-wf-id" in js
           and "data-team-id" in js and "loadSaVizPlanDetail" in js,
           "")
-    check("SA 深度可视化审批可下钻并恢复焦点",
+    check("SA 可视化审批可下钻并恢复焦点",
           "data-approval-id" in js and "loadSaVizApprovalDetail" in js
           and "saVizDetailTrigger" in js,
+          "")
+    check("SA 可视化复用能力矩阵",
+          'id="sa-viz-matrix"' in html
+          and "data-cap-id" in js and "loadSaVizCapDetail" in js,
+          "")
+    check("SA 可视化整体运行拓扑",
+          'id="sa-viz-topology"' in html
+          and 'id="sa-viz-mission"' in html
+          and 'id="sa-viz-runtime"' in html
+          and "loadSaVizRuntime" in js,
+          "")
+    check("SA 可视化健康质量与使命历史",
+          'id="sa-viz-health"' in html and 'id="sa-viz-history"' in html
+          and "loadSaVizAnalytics" in js and "renderSaVizHealth" in js,
+          "")
+    check("SA 可视化统一分区与全局指标",
+          'id="sa-viz-global"' in html and 'id="sa-viz-governance"' in html
+          and 'id="sa-viz-delivery"' in html
+          and "data-sa-viz-tab" in html
+          and "loadSaVizGlobal" in js,
+          "")
+    check("SA 可视化主入口可见",
+          'id="sa-viz-toggle"' in html and "toggleSaViz" in js
+          and "SA可视化" in html,
+          "")
+    check("SA 可视化主屏快捷入口",
+          'id="viz-quick-btn"' in html,
+          "")
+    check("SA 可视化无侧边栏入口",
+          'data-sheet="sa-viz"' not in html,
+          "")
+    check("SA 可视化页面工具栏一致",
+          'id="sa-viz-refresh"' in html and 'class="searchbar tight"' in html,
+          "")
+    check("SA 可视化独立页面",
+          'id="sa-viz" class="panel sheet-page sa-viz-page"' in html,
+          "")
+    check("SA 可视化审批筛选",
+          'id="sa-viz-approval-filter"' in html
+          and "saVizApprovalFilter" in js,
+          "")
+    check("SA 可视化详情可复制",
+          "sa-viz-detail-copy" in js and "复制详情" in js,
           "")
     check("对话自动追踪最新消息：沿用跟随中/已暂停按钮 + 空闲跟随 + 用户滚动暂停",
           'id="dsh-follow-btn"' in html

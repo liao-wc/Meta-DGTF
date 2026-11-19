@@ -1,0 +1,4 @@
+{
+ "ok": true,
+ "text": "{\n  \"schema\": \"dgtf.sa.action_trace.v1\",\n  \"trace_id\": \"route-3641513463a2\",\n  \"task\": \"你好\",\n  \"mode_requested\": \"auto\",\n  \"mode_selected\": \"backend_route\",\n  \"source\": \"route\",\n  \"selected\": \"dsh\",\n  \"candidates\": [\n    {\n      \"source\": \"backend\",\n      \"kind\": \"dsh\",\n      \"score\": null,\n      \"n"
+}

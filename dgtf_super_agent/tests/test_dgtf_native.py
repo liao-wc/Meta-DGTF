@@ -178,8 +178,13 @@ class TestDGTFNative(unittest.TestCase):
         ctx = {"route": ["0", "1", "both", "all"],
                "native_executor": ReferenceExecutor(),
                "run_id": "native-cache"}
-        first = arch_engine.run_engine(plan, None, ctx, emit=None)
-        second = arch_engine.run_engine(plan, None, ctx, emit=None)
+        # 工作区文件指纹会被后台自主进程持续改写；缓存命中测试固定指纹，
+        # 避免把“外部文件变化”误判成缓存失败。
+        from unittest import mock as _mock
+        with _mock.patch.object(arch_engine, "cache_source_fingerprint",
+                                return_value="stable-test-fp"):
+            first = arch_engine.run_engine(plan, None, ctx, emit=None)
+            second = arch_engine.run_engine(plan, None, ctx, emit=None)
         self.assertFalse(bool(first["meta"]["native"].get("cached")))
         self.assertTrue(bool(second["meta"]["native"].get("cached")))
         self.assertTrue(second["ok"])

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.42">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.42">
-<link rel="stylesheet" href="/static/style.css?v=2.15.42">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.44">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.15.44">
+<link rel="stylesheet" href="/static/style.css?v=2.15.44">
 </head>
 <body class="stage-empty">
 <div id="star-sparkle" aria-hidden="true"></div>
@@ -34,6 +34,13 @@
       <path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3c-1.3 0-2.6-.3-3.7-.8L3 20.5l1.6-5.2a8.2 8.2 0 0 1-.9-3.8A8.4 8.4 0 0 1 12.5 3.2"
             stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M18 2.6v5.6M15.2 5.4h5.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <button id="viz-quick-btn" class="icon-btn" data-tip="SA可视化：运行态势 / 任务 / 计划 / 审批 / 工作流 / 复用矩阵" aria-label="SA可视化">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 19V9M10 19V4M16 19v-7M22 19H2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="7" cy="13.5" r="1.4" fill="currentColor"/>
+      <circle cx="13" cy="8.5" r="1.4" fill="currentColor"/>
     </svg>
   </button>
 
@@ -333,6 +340,7 @@
       <div class="searchbar tight agent-toolbar">
         <button id="agent-refresh" class="ghost" data-tip="刷新 Agent 面板全部库：队列/结果/知识/Super Agent会话/Super Agent产物/提案/运行/V2/审计/资料库/联网库">刷新全部库</button>
         <button id="dgtf-agent-config-btn" class="ghost" data-tip="Super Agent 配置：只保留真正生效的配置参数（后端/模型/执行/复核/DSH/记忆策略/本地并发）">Super Agent 配置</button>
+        <button id="sa-viz-toggle" class="ghost primary" data-tip="SA可视化：运行态势 / 任务 / 计划 / 审批 / 工作流 / 复用矩阵">SA可视化</button>
         <button id="agent-auto" class="ghost" data-tip="交由当前 DeepSeek Harness 对话执行：自动流程闭环 + 安全提案自动修复（Agent 面板不再提供输入框）">DSH 接管：闭环 + 修复</button>
         <button id="agent-autopilot-btn" class="ghost" data-tip="Super Agent 守护：由 Super Agent 接管，DSH 执行 App/DSH 自动巡检">Super Agent守护：关</button>
         <button id="agent-knowledge-btn" class="ghost" data-tip="统一知识检索：检索/爬取官方权威、最新、高置信、高相关资料，并在 DSH 会话中展示过程">知识检索</button>
@@ -602,6 +610,12 @@
             <button id="sa-dyn-refresh" class="ghost" style="font-size:12px">刷新动态诊断</button>
           </div>
           <pre id="sa-dyn-dump" style="max-height:220px;overflow:auto;font-size:10px;color:#94a3b8;white-space:pre-wrap"></pre>
+          <div class="sa-history-label" style="margin-top:12px">Trace 查询</div>
+          <div class="searchbar tight" style="display:flex;justify-content:flex-end;gap:8px">
+            <input id="sa-trace-id" class="pill" placeholder="route-... / act-..." style="font-size:11px;min-width:220px">
+            <button id="sa-trace-load" class="ghost" style="font-size:12px">读取 Trace</button>
+          </div>
+          <pre id="sa-trace-dump" style="max-height:220px;overflow:auto;font-size:10px;color:#94a3b8;white-space:pre-wrap"></pre>
 </section>
         <section class="sa-sec is-observe sa-config-view-hidden" id="sa-unified-control-sec">
           <div class="sa-sec-h">统一总控会话
@@ -730,9 +744,7 @@
         </section>
 
         <section class="sa-sec" id="sa-executor-sec">
-          <div class="sa-sec-h">执行器状态
-            <button id="sa-viz-open" class="ghost" style="margin-left:auto;font-size:10px;padding:1px 6px">深度可视化</button>
-          </div>
+          <div class="sa-sec-h">执行器状态</div>
           <div id="dgtf-agent-architecture" class="sa-exec-state" style="padding:7px 10px;border:0;border-radius:9px;font-size:10.5px;line-height:1.65;color:var(--t3);background:rgba(0,0,0,.03)">当前执行器状态：载入中…</div>
           <div id="sa-wf-jobs" class="muted" style="font-size:10.5px;line-height:1.55;margin-top:5px">最近后台工作流：载入中…</div>
           <div id="sa-dsh-reuse-status" class="muted" style="font-size:10.5px;line-height:1.55;margin-top:3px">DSH 复用状态：载入中…</div>
@@ -994,50 +1006,116 @@
       </div>
     </section>
 
+
+
     <section id="sa-viz" class="panel sheet-page sa-viz-page">
-      <section class="sa-sec">
-        <div class="sa-sec-h">运行态势 <span class="muted" style="font-weight:400;font-size:10px">实时</span></div>
-        <div id="sa-viz-kpis" class="sa-viz-kpis"><div class="sa-viz-empty">载入中…</div></div>
-        <div class="sa-viz-bar-label"><span>DSH 复用</span><span id="sa-viz-reuse-legend" class="muted"></span></div>
-        <div id="sa-viz-reuse" class="sa-viz-bar"></div>
-        <div class="sa-viz-bar-label"><span>后台任务</span><span id="sa-viz-jobs-legend" class="muted"></span></div>
-        <div id="sa-viz-jobs-bar" class="sa-viz-bar"></div>
-      </section>
+      <div class="searchbar tight">
+        <button id="sa-viz-refresh" class="ghost" data-tip="立即刷新可视化数据">刷新</button>
+        <span class="muted" style="font-size:10.5px">实时 · 5s 轮询</span>
+        <span class="muted" style="margin-left:auto;font-size:10.5px">运行态势 / 任务 / 计划 / 审批 / 工作流 / 复用矩阵</span>
+      </div>
+      <div class="agent-tabs sa-viz-tabs" role="tablist">
+        <button class="pill on" data-sa-viz-tab="overview" role="tab">总览</button>
+        <button class="pill" data-sa-viz-tab="exec" role="tab">执行</button>
+        <button class="pill" data-sa-viz-tab="quality" role="tab">质量与治理</button>
+        <button class="pill" data-sa-viz-tab="resources" role="tab">资源与交付</button>
+      </div>
+      <div class="scroll" style="padding:12px 18px">
+        <section class="sa-sec" data-viz-group="overview">
+          <div class="sa-sec-h">运行态势 <span class="muted" style="font-weight:400;font-size:10px">实时</span></div>
+          <div id="sa-viz-kpis" class="sa-viz-kpis"><div class="sa-viz-empty">载入中…</div></div>
+          <div class="sa-viz-bar-label"><span>DSH 复用</span><span id="sa-viz-reuse-legend" class="muted"></span></div>
+          <div id="sa-viz-reuse" class="sa-viz-bar"></div>
+          <div class="sa-viz-bar-label"><span>后台任务</span><span id="sa-viz-jobs-legend" class="muted"></span></div>
+          <div id="sa-viz-jobs-bar" class="sa-viz-bar"></div>
+        </section>
 
-      <section class="sa-sec">
-        <div class="sa-sec-h">统一后台任务 <span class="muted" style="font-weight:400;font-size:10px">点击查看详情</span></div>
-        <div id="sa-viz-jobs"></div>
-        <div id="sa-viz-job-detail" class="sa-viz-detail"></div>
-      </section>
+        <section class="sa-sec" data-viz-group="overview">
+          <div class="sa-sec-h">SA 控制面拓扑 <span class="muted" style="font-weight:400;font-size:10px">目标 → 执行器 → Agent → 能力面 → 输出</span></div>
+          <div id="sa-viz-topology" class="sa-viz-topology"><div class="sa-viz-empty">载入中…</div></div>
+        </section>
 
-      <section class="sa-sec">
-        <div class="sa-sec-h">计划与待批</div>
-        <div id="sa-viz-plans"></div>
-      </section>
+        <section class="sa-sec" data-viz-group="exec">
+          <div class="sa-sec-h">当前使命 · Goal Round</div>
+          <div id="sa-viz-mission"><div class="sa-viz-empty">载入中…</div></div>
+        </section>
 
-      <section class="sa-sec">
-        <div class="sa-sec-h">最近审批</div>
-        <div id="sa-viz-approvals"><div class="sa-viz-empty">载入中…</div></div>
-      </section>
+        <section class="sa-sec" data-viz-group="exec">
+          <div class="sa-sec-h">执行器 · 任务队列 · DSH</div>
+          <div id="sa-viz-runtime"><div class="sa-viz-empty">载入中…</div></div>
+        </section>
 
-      <section class="sa-sec">
-        <div class="sa-sec-h">会话 Token 分布 <span class="muted" style="font-weight:400;font-size:10px">估算</span></div>
-        <div id="sa-viz-tokens" class="sa-viz-spark"></div>
-      </section>
+        <section class="sa-sec" data-viz-group="overview">
+          <div class="sa-sec-h">运行健康 · 质量 · 成本</div>
+          <div id="sa-viz-health"><div class="sa-viz-empty">载入中…</div></div>
+        </section>
 
-      <section class="sa-sec">
-        <div class="sa-sec-h">工作流时间线</div>
-        <div id="sa-viz-workflow" class="sa-viz-timeline"></div>
-      </section>
+        <section class="sa-sec" data-viz-group="overview">
+          <div class="sa-sec-h">SA 全局指标 <span class="muted" style="font-weight:400;font-size:10px">任务 / 会话 / 产物 / 成本</span></div>
+          <div id="sa-viz-global"><div class="sa-viz-empty">载入中…</div></div>
+        </section>
 
-      <section class="sa-sec">
-        <div class="sa-sec-h">团队任务 DAG</div>
-        <div id="sa-viz-team"></div>
-      </section>
+        <section class="sa-sec" data-viz-group="quality">
+          <div class="sa-sec-h">使命历史 · Goal Round</div>
+          <div id="sa-viz-history"><div class="sa-viz-empty">载入中…</div></div>
+        </section>
 
-      <div id="sa-viz-foot" class="muted" style="font-size:10.5px;line-height:1.6"></div>
+        <section class="sa-sec" data-viz-group="exec">
+          <div class="sa-sec-h">统一后台任务 <span class="muted" style="font-weight:400;font-size:10px">点击查看详情</span></div>
+          <div id="sa-viz-jobs"></div>
+          <div id="sa-viz-job-detail" class="sa-viz-detail"></div>
+        </section>
+
+        <section class="sa-sec" data-viz-group="quality">
+          <div class="sa-sec-h">计划与待批</div>
+          <div id="sa-viz-plans"></div>
+        </section>
+
+        <section class="sa-sec" data-viz-group="quality">
+          <div class="sa-sec-h">最近审批
+            <select id="sa-viz-approval-filter" class="pill" style="margin-left:auto;font-size:10px;height:22px;padding:0 6px" aria-label="筛选审批状态">
+              <option value="">全部</option>
+              <option value="pending">待批</option>
+              <option value="approved">已批</option>
+              <option value="rejected">已拒</option>
+            </select>
+          </div>
+          <div id="sa-viz-approvals"><div class="sa-viz-empty">载入中…</div></div>
+        </section>
+
+        <section class="sa-sec" data-viz-group="quality">
+          <div class="sa-sec-h">调度 · 验证 · 签署 · 投递</div>
+          <div id="sa-viz-governance"><div class="sa-viz-empty">载入中…</div></div>
+        </section>
+
+        <section class="sa-sec" data-viz-group="resources">
+          <div class="sa-sec-h">会话 Token 分布 <span class="muted" style="font-weight:400;font-size:10px">估算</span></div>
+          <div id="sa-viz-tokens" class="sa-viz-spark"></div>
+        </section>
+
+        <section class="sa-sec" data-viz-group="exec">
+          <div class="sa-sec-h">工作流时间线</div>
+          <div id="sa-viz-workflow" class="sa-viz-timeline"></div>
+        </section>
+
+        <section class="sa-sec" data-viz-group="resources">
+          <div class="sa-sec-h">团队任务 DAG</div>
+          <div id="sa-viz-team"></div>
+        </section>
+
+        <section class="sa-sec" data-viz-group="resources">
+          <div class="sa-sec-h">复用能力矩阵 <span class="muted" style="font-weight:400;font-size:10px">点击查看</span></div>
+          <div id="sa-viz-matrix" class="sa-viz-matrix"><div class="sa-viz-empty">载入中…</div></div>
+        </section>
+
+        <section class="sa-sec" data-viz-group="resources">
+          <div class="sa-sec-h">交付与外部投递</div>
+          <div id="sa-viz-delivery"><div class="sa-viz-empty">载入中…</div></div>
+        </section>
+
+        <div id="sa-viz-foot" class="muted" style="font-size:10.5px;line-height:1.6"></div>
+      </div>
     </section>
-
   </div>
   <!-- ★★ R38：参数页的**共用底栏** —— 从 `#adv-group-page` 里提出来，放在 `.sheet-body`
        之外、`#sheet` 之内（`flex:0 0 auto` 的兄弟节点）⇒ 无论当前是「高级参数首页（分组
@@ -1263,7 +1341,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.15.42"></script>
+<script src="/static/app.js?v=2.15.44"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>

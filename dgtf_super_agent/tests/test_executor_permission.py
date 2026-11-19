@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import tempfile
+from pathlib import Path
 import unittest
 
 from dgtf_super_agent.src import executor_port
@@ -31,6 +32,21 @@ class TestExecutorPermission(unittest.TestCase):
                 td, {"op": "mkdir", "path": "tmp/d"},
                 permission="workspace-write")
         self.assertTrue(ok, note)
+
+    def test_delete_and_restore_trash(self):
+        with tempfile.TemporaryDirectory() as td:
+            ok, _ = executor_port.apply_action(
+                td, {"op": "write_file", "path": "tmp/a.txt",
+                     "content": "hello"})
+            self.assertTrue(ok)
+            ok, note = executor_port.apply_action(
+                td, {"op": "delete_file", "path": "tmp/a.txt"})
+            self.assertTrue(ok, note)
+            ok, note = executor_port.restore_trash(td, "a.txt")
+            self.assertTrue(ok, note)
+            self.assertEqual(
+                (Path(td) / "tmp" / "a.txt").read_text(encoding="utf-8"),
+                "hello")
 
 
 if __name__ == "__main__":

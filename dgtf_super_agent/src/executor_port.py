@@ -507,13 +507,22 @@ def apply_action(root, action: dict, detail: dict = None,
             target.write_bytes(src.read_bytes())
             return True, "copy %s -> %s" % (action["src"], action["path"])
         if op == "delete_file":
-            # 不硬删：移到 dgtf_memory/trash/，保留可追溯
+            # 不硬删：移到 dgtf_memory/trash/，保留可追溯 + 可回滚元数据
             if not target.exists():
                 return False, "目标不存在"
             trash = (base / "dgtf_memory" / "trash").resolve()
             trash.mkdir(parents=True, exist_ok=True)
             dest = trash / ("%d_%s" % (int(__import__("time").time()), target.name))
             target.replace(dest)
+            try:
+                import json as _json
+                meta = dest.with_name(dest.name + ".json")
+                meta.write_text(_json.dumps({
+                    "path": str(action["path"]),
+                    "ts": __import__("time").time(),
+                }, ensure_ascii=False), encoding="utf-8")
+            except Exception:
+                pass
             try:
                 cleanup_trash(base)
             except Exception:
@@ -524,6 +533,40 @@ def apply_action(root, action: dict, detail: dict = None,
         return True, "append %s" % action["path"]
     except Exception as exc:  # noqa: BLE001
         return False, "%s 失败：%s" % (op, str(exc)[:120])
+
+
+def restore_trash(root, target: str = "") -> tuple:
+    """从 trash 回滚最近一条删除，恢复原始路径。返回 (ok, note)。"""
+    import json as _json
+    from pathlib import Path as _P
+    base = _P(root).resolve()
+    trash = base / "dgtf_memory" / "trash"
+    if not trash.is_dir():
+        return False, "trash 不存在"
+    metas = sorted([f for f in trash.glob("*.json")],
+                   key=lambda f: f.stat().st_mtime, reverse=True)
+    for meta in metas:
+        try:
+            d = _json.loads(meta.read_text(encoding="utf-8"))
+            orig = str(d.get("path") or "")
+            if target and target not in orig:
+                continue
+            src = trash / meta.name[:-5]
+            if not src.is_file():
+                continue
+            dest = (base / orig.replace("\\", "/")).resolve()
+            try:
+                dest.relative_to(base)
+            except Exception:
+                continue
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(src.read_bytes())
+            src.unlink(missing_ok=True)
+            meta.unlink(missing_ok=True)
+            return True, "restore %s" % orig
+        except Exception:
+            continue
+    return False, "没有可恢复的 trash 记录"
 
 
 TRASH_KEEP_DAYS = 14

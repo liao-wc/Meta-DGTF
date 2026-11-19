@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.42"
+APP_VERSION = "2.15.44"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -19422,6 +19422,15 @@ class Handler(BaseHTTPRequestHandler):
                 from dgtf_super_agent.src.dsh_reuse import inventory as _dsh_inv
                 return self._json(_dsh_inv(
                     Path(__file__).resolve().parent.parent))
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p == "/api/super_agent/dsh/matrix":
+            try:
+                from dgtf_super_agent.src.dsh_reuse import inventory as _dsh_inv
+                _full = _dsh_inv(Path(__file__).resolve().parent.parent)
+                return self._json({"ok": True,
+                                   "reuse_matrix": _full.get("reuse_matrix") or [],
+                                   "next_actions": _full.get("next_actions") or []})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/sa_eml":

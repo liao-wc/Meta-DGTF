@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1795087787.700421,
+ "ts": 1795091615.823876,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -21,12 +21,12 @@
   {
    "name": "App 总守护（SA 自主层）",
    "ok": true,
-   "detail": "online=True role=app_chief_guardian age_s=5.0 stopped=False daemon_pid=15416 app_pid=22136 uptime_s=286.6 pid_changes=96 external_pid_changes=56 pid_changes_1h=8 outages=23 outages_1h=3 flapping=True last_outage_s=6.8 repairs=llm0/bge3/tsa1"
+   "detail": "online=True role=app_chief_guardian age_s=4.3 stopped=False daemon_pid=21160 app_pid=28128 uptime_s=2179.0 pid_changes=99 external_pid_changes=59 pid_changes_1h=3 outages=24 outages_1h=1 flapping=False last_outage_s=23.2 repairs=llm0/bge3/tsa1 automation=headless4/bge2"
   },
   {
    "name": "项目全域健康（总守护视角）",
-   "ok": false,
-   "detail": "project_ok=False anomalies=['app_restart_hot', 'mission_worker_needed', 'app_version_drift', 'evidence_stale', 'evidence_stale']"
+   "ok": true,
+   "detail": "project_ok=True anomalies=['headless_automation']"
   },
   {
    "name": "本地 LLM 8772 /health",
@@ -61,7 +61,7 @@
   {
    "name": "磁盘剩余 >= 2GB",
    "ok": true,
-   "detail": "free=262.4GB"
+   "detail": "free=262.3GB"
   },
   {
    "name": "tracked secret scan",
@@ -80,8 +80,8 @@
   },
   {
    "name": "无 running/queued 任务",
-   "ok": false,
-   "detail": "running=1"
+   "ok": true,
+   "detail": "running=0"
   },
   {
    "name": "提案 pending <= 20",
@@ -101,40 +101,37 @@
   {
    "name": "_audit_tmp 大小 < 100MB",
    "ok": true,
-   "detail": "size=30725536B"
+   "detail": "size=30718270B"
   },
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
-   "ok": false,
-   "detail": "age=22445s"
+   "ok": true,
+   "detail": "age=3570s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": false,
-   "detail": "age=15873s"
+   "detail": "age=19701s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
    "ok": false,
-   "detail": "age=120335s"
+   "detail": "age=124163s"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.15.42"
+   "detail": "2.15.44"
   }
  ],
  "fails": [],
  "warnings": [
-  "项目全域健康（总守护视角）: project_ok=False anomalies=['app_restart_hot', 'mission_worker_needed', 'app_version_drift', 'evidence_stale', 'evidence_stale']",
   "BGE 8771 /health: code=None URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>",
-  "无 running/queued 任务: running=1",
-  "docs/app_audit_latest.json 新鲜(<2h): age=22445s",
-  "docs/outputs_audit_latest.json 新鲜(<2h): age=15873s",
-  "docs/proposals_reassess_latest.json 新鲜(<2h): age=120335s"
+  "docs/outputs_audit_latest.json 新鲜(<2h): age=19701s",
+  "docs/proposals_reassess_latest.json 新鲜(<2h): age=124163s"
  ],
  "repairs": [],
- "free_gb": 262.4,
- "outputs_size_mb": 1570.4,
- "memory_size_mb": 10532.6
+ "free_gb": 262.3,
+ "outputs_size_mb": 1574.2,
+ "memory_size_mb": 10542.8
 }

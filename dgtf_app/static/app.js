@@ -2625,6 +2625,23 @@ let saVizWfCache = {};
 let saVizTeamCache = {};
 let saVizApprovalCache = {};
 let saVizDetailTrigger = null;
+let saVizReuseCache = {};
+let saVizMatrixAt = 0;
+let saVizRuntimeAt = 0;
+let saVizRuntimeData = {};
+let saVizRuntimeBusy = false;
+let saVizAnalyticsAt = 0;
+let saVizAnalyticsBusy = false;
+let saVizAnalyticsData = null;
+let saVizGlobalAt = 0;
+let saVizGlobalBusy = false;
+let saVizGlobalData = null;
+let saVizGlobalTimer = null;
+let saVizGovernanceAt = 0;
+let saVizGovernanceBusy = false;
+let saVizDeliveryAt = 0;
+let saVizDeliveryBusy = false;
+let saVizApprovalFilter = '';
 function clearSaVizDetail() {
   const el = $('#sa-viz-job-detail');
   if (el) el.innerHTML = '';
@@ -2648,6 +2665,36 @@ function showSaVizDetail(text, title) {
   const body = document.createElement('div');
   body.className = 'sa-viz-detail-body';
   body.textContent = String(text || '');
+  const copy = document.createElement('button');
+  copy.className = 'sa-viz-detail-close sa-viz-detail-copy';
+  copy.type = 'button';
+  copy.textContent = '复制';
+  copy.setAttribute('aria-label', '复制详情');
+  copy.onclick = async function () {
+    const txt = body.textContent || '';
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(txt);
+      ok = true;
+    } catch (_) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        ta.remove();
+      } catch (_) {
+        ok = false;
+      }
+    }
+    copy.textContent = ok ? '已复制' : '复制失败';
+    if (ok && window.__saToast) window.__saToast('详情已复制');
+    setTimeout(function () { copy.textContent = '复制'; }, 1200);
+  };
+  el.appendChild(copy);
   el.appendChild(close);
   if (title) {
     const h = document.createElement('div');
@@ -2693,6 +2740,458 @@ function renderSaVizSpark(tm) {
     const h = Math.max(4, Math.round(Number(v || 0) / mx * 100));
     return '<i style="height:' + h + '%" title="' + _vEsc(v) + ' tokens"></i>';
   }).join('') : '<div class="sa-viz-empty">当前会话暂无 token 记录</div>';
+}
+async function loadSaVizMatrix() {
+  const el = $('#sa-viz-matrix');
+  if (!el) return;
+  if (Date.now() - saVizMatrixAt < 30000) return;
+  try {
+    const d = await api('/api/super_agent/dsh/matrix');
+    const rows = (d && d.reuse_matrix) || [];
+    saVizReuseCache = {};
+    el.innerHTML = rows.length ? rows.map(function (x) {
+      const id = String(x.id || '');
+      saVizReuseCache[id] = x;
+      const st = String(x.status || 'planned');
+      return '<span class="sa-chip ' + (st === 'implemented' ? 'done'
+        : (st === 'partial' ? 'paused' : 'idle')) + '" data-cap-id="'
+        + _vEsc(id) + '" data-tip="' + _vEsc(x.title || id)
+        + '" tabindex="0" role="button" aria-label="查看能力详情 '
+        + _vEsc(x.title || id) + '">' + _vEsc(x.title || id) + '</span>';
+    }).join('') : '<div class="sa-viz-empty">暂无复用矩阵</div>';
+    saVizMatrixAt = Date.now();
+  } catch (_) {
+    el.innerHTML = '<div class="sa-viz-empty">复用矩阵读取失败</div>';
+  }
+}
+function _vizTimeout(p, ms) {
+  return Promise.race([
+    Promise.resolve(p).catch(function () { return null; }),
+    new Promise(function (r) { setTimeout(function () { r(null); }, ms); }),
+  ]);
+}
+function _vizRows(rows) {
+  return (rows || []).map(function (x) {
+    return '<div class="sa-viz-kvrow"><span>' + _vEsc(x[0])
+      + '</span><span title="' + _vEsc(x[1]) + '">' + _vEsc(x[1]) + '</span></div>';
+  }).join('');
+}
+function renderSaVizTopology(sc, mi, dh) {
+  const el = $('#sa-viz-topology');
+  if (!el) return;
+  sc = sc || {}; dh = dh || {};
+  const st = (mi && mi.state) || {};
+  const guard = sc.guard || {};
+  const nodes = [
+    ['目标', (sc.goal_phase || '-'), (sc.mode || '-') + ' · ' + (sc.dsh_takeover_super ? 'DSH 接管' : '本地执行')],
+    ['执行器', (sc.dsh_takeover_super ? 'DSH 接管' : '本地 SA'),
+      'DSH ' + ((dh.state || '-') === 'ok' ? 'OK' : (dh.state || '异常'))
+      + ' · App ' + (guard.app_ok ? 'OK' : '异常')],
+    ['Agent', (sc.workers_alive || 0) + '/' + (sc.workers_slots || 0) + ' workers', '队列 ' + (sc.queued || 0)],
+    ['能力面', (sc.skills || 0) + ' 技能', 'EML ' + (sc.eml_n || 0) + ' · 补丁 ' + (sc.code_patches || 0)],
+    ['输出', st.status || 'idle', (st.steps_done || 0) + ' 步'],
+  ];
+  el.innerHTML = nodes.map(function (x, i) {
+    return (i ? '<span class="sa-viz-arrow" aria-hidden="true">→</span>' : '')
+      + '<div class="sa-viz-node"><b>' + _vEsc(x[0]) + '</b>'
+      + '<span>' + _vEsc(x[1]) + '</span><span>' + _vEsc(x[2]) + '</span></div>';
+  }).join('');
+}
+function renderSaVizMission(mi) {
+  const el = $('#sa-viz-mission');
+  if (!el) return;
+  const st = (mi && mi.state) || {};
+  if (!st.mission_id) {
+    el.innerHTML = '<div class="sa-viz-empty">暂无运行中/最近使命</div>';
+    return;
+  }
+  const gr = st.goal_rounds || {};
+  const budget = Math.max(1, Number(st.budget_steps || gr.max_goal_rounds || 1));
+  const used = Number(st.step || gr.rounds_started || 0);
+  const pct = Math.min(100, Math.max(0, used / budget * 100));
+  const kv = _vizRows([
+    ['使命 ID', st.mission_id],
+    ['目标', st.goal || '-'],
+    ['状态', (st.status || '-') + (st.plan_only ? ' · Plan Only' : '')],
+    ['步数', used + ' / ' + budget],
+    ['计划状态', st.plan_status || '-'],
+    ['Goal Round', (gr.rounds_started || 0) + ' / ' + (gr.max_goal_rounds || '-')
+      + ' · ' + (gr.phase || '-')],
+    ['停止原因', st.stop_reason || '-'],
+    ['最后动作', st.last_action || st.last_note || '-'],
+    ['阻断', gr.blocker ? ((gr.blocker.code || '') + ' ' + (gr.blocker.message || '')) : '-'],
+  ]);
+  const hist = (mi.history || []).slice(-5).reverse();
+  const histHtml = hist.length ? hist.map(function (x, i) {
+    const txt = (x && (x.action || x.note || x.summary || x.tool || x.event
+      || JSON.stringify(x)));
+    return '<div class="sa-viz-row"><span class="sa-chip idle">'
+      + _vEsc(i + 1) + '</span><span class="grow">' + _vEsc(txt) + '</span></div>';
+  }).join('') : '<div class="sa-viz-empty">暂无步骤历史</div>';
+  el.innerHTML = '<div class="sa-viz-kv">' + kv + '</div>'
+    + '<div class="sa-viz-progress"><i style="width:' + pct.toFixed(1) + '%"></i></div>'
+    + '<div class="sa-viz-sub">最近步骤</div>' + histHtml;
+}
+function renderSaVizRuntime(sc, q, dh) {
+  const el = $('#sa-viz-runtime');
+  if (!el) return;
+  sc = sc || {}; q = q || {}; dh = dh || {};
+  const stats = q.stats || {};
+  const worker = q.worker || {};
+  const rpc = dh.rpc || {};
+  const circuit = dh.circuit || {};
+  const kv = _vizRows([
+    ['执行模式', (sc.mode || '-') + ' · ' + (sc.dsh_takeover_super ? 'DSH 接管' : '本地 SA')],
+    ['Goal Phase', sc.goal_phase || '-'],
+    ['Workers', (sc.workers_alive || 0) + ' / ' + (sc.workers_slots || 0)],
+    ['队列', 'queued ' + (sc.queued || 0) + ' · ' + Object.keys(stats).slice(0, 4)
+      .map(function (k) { return k + ' ' + stats[k]; }).join(' · ')],
+    ['DSH', (dh.state || '-') + ' · rpc ' + (rpc.ok ? 'OK ' + (rpc.ms || 0) + 'ms' : '异常')],
+    ['DSH 熔断', circuit.open ? 'OPEN' : '关闭'],
+    ['DSH 会话', ((dh.session || {}).id || '-').slice(0, 24)],
+    ['Worker 状态', worker.status || worker.state || '-'],
+    ['版本', sc.version || '-'],
+  ]);
+  const tasks = (q.tasks || []).slice(-5).reverse();
+  const taskHtml = tasks.length ? tasks.map(function (x) {
+    const s = String(x.status || '');
+    return '<div class="sa-viz-row"><span class="sa-chip '
+      + (s === 'done' ? 'done' : (s === 'failed' ? 'failed' : 'running'))
+      + '">' + _vEsc(s) + '</span><span class="grow">'
+      + _vEsc((x.task || x.id || '').slice(0, 90)) + '</span>'
+      + '<span class="muted">' + _vEsc(x.id || '') + '</span></div>';
+  }).join('') : '<div class="sa-viz-empty">暂无队列任务</div>';
+  el.innerHTML = '<div class="sa-viz-kv">' + kv + '</div>'
+    + '<div class="sa-viz-sub">最近队列任务</div>' + taskHtml;
+}
+async function loadSaVizRuntime(force) {
+  const el = $('#sa-viz-runtime');
+  if (!el) return;
+  if (!force && Date.now() - saVizRuntimeAt < 4000) return;
+  if (saVizRuntimeBusy) return;
+  saVizRuntimeBusy = true;
+  try {
+    const [sc, mi, q, dh] = await Promise.all([
+      _vizTimeout(api('/api/agent/self_check'), 8000),
+      _vizTimeout(api('/api/agent/mission'), 6000),
+      _vizTimeout(api('/api/agent/queue?limit=8'), 5000),
+      _vizTimeout(api('/api/dsh/health'), 3000),
+    ]);
+    const prev = saVizRuntimeData || {};
+    saVizRuntimeData = {
+      sc: sc || prev.sc, mi: mi || prev.mi,
+      q: q || prev.q, dh: dh || prev.dh,
+    };
+    renderSaVizTopology(saVizRuntimeData.sc, saVizRuntimeData.mi,
+                        saVizRuntimeData.dh);
+    renderSaVizMission(saVizRuntimeData.mi);
+    renderSaVizRuntime(saVizRuntimeData.sc, saVizRuntimeData.q,
+                       saVizRuntimeData.dh);
+    saVizRuntimeAt = Date.now();
+    loadSaVizAnalytics(false);
+  } finally {
+    saVizRuntimeBusy = false;
+  }
+}
+function _vizTrend(rows, field, label) {
+  const data = (rows || []).slice(-14);
+  if (!data.length) return '<div class="sa-viz-empty">暂无趋势</div>';
+  const mx = Math.max.apply(null, data.map(function (x) {
+    return Math.abs(Number(x[field] || 0));
+  }).concat([1]));
+  return '<div class="sa-viz-trend"><div class="sa-viz-trend-head"><span>'
+    + _vEsc(label) + '</span><span>' + _vEsc(data[data.length - 1][field] || 0)
+    + '</span></div><div class="sa-viz-trend-bars">'
+    + data.map(function (x) {
+      const v = Math.abs(Number(x[field] || 0));
+      const h = Math.max(3, Math.round(v / mx * 100));
+      return '<i style="height:' + h + '%" title="' + _vEsc(x.day || '')
+        + '：' + _vEsc(v) + '"></i>';
+    }).join('') + '</div></div>';
+}
+function renderSaVizHealth(st) {
+  const el = $('#sa-viz-health');
+  if (!el) return;
+  st = st || {};
+  if (!st.ok && !st.runs && st.runs !== 0) {
+    el.innerHTML = '<div class="sa-viz-empty">运行统计数据暂不可用</div>';
+    return;
+  }
+  const score = Number(st.health_score || 0);
+  const label = String(st.health_label || 'unknown');
+  const cls = label === 'ok' ? 'ok' : (label === 'watch' ? 'watch' : 'risk');
+  const pct = function (v) { return (Math.max(0, Math.min(1, Number(v || 0))) * 100).toFixed(1); };
+  el.innerHTML = '<div class="sa-viz-health-top">'
+    + '<div class="sa-viz-score ' + cls + '">' + _vEsc(score)
+    + '<small>健康分 · ' + _vEsc(label) + '</small></div>'
+    + '<div class="sa-viz-kv" style="flex:1;min-width:260px">'
+    + _vizRows([
+      ['运行次数', st.runs || 0],
+      ['完成率', pct(st.done_rate) + '%'],
+      ['阻塞率', pct(st.blocked_rate) + '%'],
+      ['错误率', pct(st.error_rate) + '%'],
+      ['缓存命中', pct(st.cache_rate) + '%'],
+      ['修复成功率', pct(st.repair_success_rate) + '%'],
+      ['Token / 调用', (st.avg_tokens || 0) + ' / ' + (st.avg_calls || 0)],
+      ['成本', '¥ ' + (st.cost_cny || 0)],
+    ]) + '</div></div>'
+    + '<div class="sa-viz-bar-label"><span>完成 / 阻塞 / 错误</span><span class="muted">'
+    + _vEsc(pct(st.done_rate)) + '% / ' + _vEsc(pct(st.blocked_rate))
+    + '% / ' + _vEsc(pct(st.error_rate)) + '%</span></div>'
+    + '<div class="sa-viz-bar">' + _vBar([
+      ['完成', Number(st.done || 0), 'ok'],
+      ['阻塞', Number(st.blocked || 0), 'part'],
+      ['错误', Math.max(0, Number(st.runs || 0) - Number(st.done || 0)
+        - Number(st.blocked || 0)), 'warn'],
+    ], '运行质量') + '</div>'
+    + '<div class="sa-viz-trends">'
+    + _vizTrend(st.cost_trend, 'cost_cny', '成本趋势')
+    + _vizTrend(st.cache_trend, 'rate', '缓存趋势')
+    + _vizTrend(st.review_trend, 'review_repairs', '修复趋势')
+    + '</div>';
+}
+function renderSaVizHistory(mi) {
+  const el = $('#sa-viz-history');
+  if (!el) return;
+  const rows = (mi && mi.missions) || [];
+  if (!rows.length) {
+    el.innerHTML = '<div class="sa-viz-empty">暂无使命历史</div>';
+    return;
+  }
+  el.innerHTML = rows.slice(0, 8).map(function (x) {
+    const s = String(x.status || '-');
+    const gr = x.goal_rounds || {};
+    const cls = s === 'done' ? 'done' : (s === 'blocked' ? 'failed'
+      : (s === 'running' ? 'running' : 'paused'));
+    return '<div class="sa-viz-row"><span class="sa-chip ' + cls + '">'
+      + _vEsc(s) + '</span><span class="grow">' + _vEsc(x.goal || x.mission_id || '')
+      + '</span><span class="muted">' + _vEsc((x.step || 0) + '/'
+        + (x.budget_steps || '-')) + '</span><span class="muted">R '
+      + _vEsc((gr.rounds_started || 0) + '/' + (gr.max_goal_rounds || '-'))
+      + '</span></div>';
+  }).join('');
+}
+function saVizKpiCard(label, value, unit, cls) {
+  return '<div class="sa-viz-kpi ' + (cls || '') + '"><b>'
+    + _vEsc(value) + '</b><span>' + _vEsc(label)
+    + (unit ? ' · ' + _vEsc(unit) : '') + '</span></div>';
+}
+function switchSaVizTab(name) {
+  const page = $('#sa-viz');
+  if (!page) return;
+  const tab = String(name || 'overview');
+  page.querySelectorAll('.sa-viz-tabs .pill').forEach(function (b) {
+    b.classList.toggle('on', b.dataset.saVizTab === tab);
+  });
+  page.querySelectorAll('.sa-sec[data-viz-group]').forEach(function (s) {
+    s.classList.toggle('sa-viz-group-hidden',
+      s.dataset.vizGroup !== tab);
+  });
+  if (tab === 'overview') scheduleSaVizGlobal(false);
+  if (tab === 'quality') loadSaVizGovernance(false);
+  if (tab === 'resources') loadSaVizDelivery(false);
+}
+function scheduleSaVizGlobal(force) {
+  const page = $('#sa-viz');
+  if (!page) return;
+  const active = page.querySelector('.sa-viz-tabs .pill.on');
+  if (!active || active.getAttribute('data-sa-viz-tab') !== 'overview') return;
+  clearTimeout(saVizGlobalTimer);
+  saVizGlobalTimer = setTimeout(function () {
+    try { loadSaVizGlobal(force); } catch (_) {}
+  }, 2600);
+}
+async function loadSaVizGlobal(force) {
+  const el = $('#sa-viz-global');
+  if (!el) return;
+  if (!force && Date.now() - saVizGlobalAt < 8000) return;
+  if (saVizGlobalBusy) return;
+  saVizGlobalBusy = true;
+  try {
+    const [dash, cost] = await Promise.all([
+      _vizTimeout(api('/api/dashboard'), 6000),
+      _vizTimeout(api('/api/llm/cost_dashboard'), 6000),
+    ]);
+    saVizGlobalData = {dash: dash || {}, cost: cost || {}};
+    const c = (dash && dash.counts) || {};
+    const p = (dash && dash.packed) || {};
+    const stop = (dash && dash.stop) || {};
+    const cu = (cost && cost.current) || {};
+    const cards = [
+      ['产物文件', (c.total_files || 0), ''],
+      ['占用空间', (c.total_mb || 0), 'MB'],
+      ['今日 / 7日 / 30日', (c.d7 || 0) + ' / ' + (c.d30 || 0), ''],
+      ['打包调用', (p.calls || 0), ''],
+      ['打包 Tokens', (p.tokens || 0), ''],
+      ['覆盖产物', (p.covered || 0), ''],
+      ['停止分布', (stop.known || 0) + ' / ' + (stop.shallow || 0)
+        + ' / ' + (stop.natural || 0), ''],
+      ['DSH 会话', ((dash || {}).dsh_sessions || []).length, ''],
+      ['今日调用', (cost.calls || 0), ''],
+      ['今日 Tokens', (cost.total_tokens || 0), ''],
+      ['缓存命中', ((Number(cu.cache_hit_rate || 0)) * 100).toFixed(1), '%'],
+      ['今日成本', '¥ ' + (cu.estimated_cost || 0), ''],
+    ];
+    const recent = ((dash || {}).history || []).slice(0, 5);
+    el.innerHTML = '<div class="sa-viz-kpis">'
+      + cards.map(function (x) { return saVizKpiCard(x[0], x[1], x[2]); }).join('')
+      + '</div><div class="sa-viz-kv">'
+      + _vizRows([
+        ['模型调用', (cost.models ? Object.keys(cost.models).map(function (k) {
+          return k + ' ' + cost.models[k]; }).join(' · ') : '-')],
+        ['预算', JSON.stringify(cost.budget || {})],
+        ['余额', JSON.stringify(cost.balance || {})],
+        ['最近停止', recent.map(function (x) {
+          return (x.status || '') + ' ' + String(x.id || '').slice(0, 12);
+        }).join(' · ') || '-'],
+      ]) + '</div>'
+      + recent.slice(0, 5).map(function (x) {
+        const st = String(x.status || '');
+        return '<div class="sa-viz-row"><span class="sa-chip '
+          + (st === 'done' ? 'done' : (st === 'interrupted' ? 'paused' : 'failed'))
+          + '">' + _vEsc(st) + '</span><span class="grow">'
+          + _vEsc(String(x.question || '').slice(0, 90)) + '</span>'
+          + '<span class="muted">' + _vEsc((x.duration_sec || 0) + 's')
+          + '</span></div>';
+      }).join('');
+    saVizGlobalAt = Date.now();
+  } catch (_) {
+    el.innerHTML = '<div class="sa-viz-empty">SA 全局指标读取失败</div>';
+  } finally {
+    saVizGlobalBusy = false;
+  }
+}
+async function loadSaVizGovernance(force) {
+  const el = $('#sa-viz-governance');
+  if (!el) return;
+  if (!force && Date.now() - saVizGovernanceAt < 10000) return;
+  if (saVizGovernanceBusy) return;
+  saVizGovernanceBusy = true;
+  try {
+    const [sch, ext, sig, outbox, props] = await Promise.all([
+      _vizTimeout(api('/api/schedule/v2'), 6000),
+      _vizTimeout(api('/api/external/validation'), 6000),
+      _vizTimeout(api('/api/signoff/pending'), 4000),
+      _vizTimeout(api('/api/super_agent/outbox?limit=20'), 5000),
+      _vizTimeout(api('/api/agent/proposals'), 4000),
+    ]);
+    const val = (ext && ext.validation) || {};
+    const rows = val.rows || [];
+    const pass = rows.filter(function (x) { return x.status === 'pass'; }).length;
+    const partial = rows.filter(function (x) { return x.status === 'partial'; }).length;
+    const out = ((outbox && outbox.outbox) || []);
+    const outPending = out.filter(function (x) { return x.status === 'pending'; }).length;
+    const outDone = out.filter(function (x) {
+      return x.status === 'delivered' || x.status === 'done'; }).length;
+    const propRows = (props && props.proposals) || [];
+    const cards = [
+      ['调度记录', (sch && sch.n) || 0, ''],
+      ['唯一结果', (sch && sch.unique_outcomes) || 0, ''],
+      ['外部验证', val.n || rows.length, ''],
+      ['验证通过 / 部分', pass + ' / ' + partial, ''],
+      ['签署待处理', ((sig || {}).pending || []).length, ''],
+      ['签署完成', ((sig || {}).signed || []).length, ''],
+      ['投递待处理', outPending, ''],
+      ['投递完成', outDone, ''],
+      ['修复提案', (props && props.n) || propRows.length, ''],
+    ];
+    el.innerHTML = '<div class="sa-viz-kpis">'
+      + cards.map(function (x) { return saVizKpiCard(x[0], x[1], x[2]); }).join('')
+      + '</div><div class="sa-viz-kv">'
+      + _vizRows([
+        ['调度类型', Object.keys((sch || {}).by_kind || {}).slice(0, 5)
+          .map(function (k) { return k + ' ' + sch.by_kind[k]; }).join(' · ') || '-'],
+        ['调度层', Object.keys((sch || {}).by_layer || {}).slice(0, 5).join(' · ') || '-'],
+        ['验证权威', (val.authority_order || []).join(' > ') || '-'],
+        ['提案状态', propRows.slice(0, 5).map(function (x) {
+          return x.status || ''; }).join(' · ') || '-'],
+      ]) + '</div>';
+    saVizGovernanceAt = Date.now();
+  } catch (_) {
+    el.innerHTML = '<div class="sa-viz-empty">治理数据读取失败</div>';
+  } finally {
+    saVizGovernanceBusy = false;
+  }
+}
+async function loadSaVizDelivery(force) {
+  const el = $('#sa-viz-delivery');
+  if (!el) return;
+  if (!force && Date.now() - saVizDeliveryAt < 10000) return;
+  if (saVizDeliveryBusy) return;
+  saVizDeliveryBusy = true;
+  try {
+    const [outbox, dash] = await Promise.all([
+      _vizTimeout(api('/api/super_agent/outbox?limit=20'), 5000),
+      _vizTimeout(api('/api/dashboard'), 5000),
+    ]);
+    const rows = ((outbox && outbox.outbox) || []);
+    const by = {};
+    rows.forEach(function (x) { by[x.status || 'unknown'] = (by[x.status || 'unknown'] || 0) + 1; });
+    const counts = (dash && dash.counts) || {};
+    el.innerHTML = '<div class="sa-viz-kpis">'
+      + [['投递记录', rows.length, ''], ['待处理', by.pending || 0, ''],
+         ['已完成', by.delivered || by.done || 0, ''],
+         ['主产物', counts.main || 0, ''], ['分层产物', counts.layer || 0, '']]
+        .map(function (x) { return saVizKpiCard(x[0], x[1], x[2]); }).join('')
+      + '</div>'
+      + (rows.length ? rows.slice(0, 8).map(function (x) {
+        const s = String(x.status || '');
+        return '<div class="sa-viz-row"><span class="sa-chip '
+          + (s === 'delivered' || s === 'done' ? 'done'
+            : (s === 'pending' ? 'paused' : 'failed')) + '">' + _vEsc(s)
+          + '</span><span class="grow">' + _vEsc((x.channel || 'app') + ' · '
+            + (x.kind || '')) + '</span><span class="muted">'
+          + _vEsc(x.ticket_id || '') + '</span></div>';
+      }).join('') : '<div class="sa-viz-empty">暂无外部投递记录</div>');
+    saVizDeliveryAt = Date.now();
+  } catch (_) {
+    el.innerHTML = '<div class="sa-viz-empty">交付数据读取失败</div>';
+  } finally {
+    saVizDeliveryBusy = false;
+  }
+}
+async function loadSaVizAnalytics(force) {  const el = $('#sa-viz-health');
+  if (!el) return;
+  if (!force && Date.now() - saVizAnalyticsAt < 5000) return;
+  if (saVizAnalyticsBusy) return;
+  saVizAnalyticsBusy = true;
+  try {
+    const [st, mi] = await Promise.all([
+      _vizTimeout(api('/api/agent/stats'), 8000),
+      (saVizRuntimeData.mi ? Promise.resolve(saVizRuntimeData.mi)
+        : _vizTimeout(api('/api/agent/mission'), 5000)),
+    ]);
+    if (st) {
+      saVizAnalyticsData = st;
+      renderSaVizHealth(saVizAnalyticsData);
+      renderSaVizHistory((mi && mi.missions) ? mi : saVizRuntimeData.mi);
+      saVizAnalyticsAt = Date.now();
+    } else {
+      saVizAnalyticsAt = 0;
+    }
+  } catch (_) {
+    saVizAnalyticsAt = 0;
+  } finally {
+    saVizAnalyticsBusy = false;
+  }
+}
+function loadSaVizCapDetail(id) {
+  const x = saVizReuseCache[String(id)] || {};
+  if (!x.id) {
+    showSaVizDetail('能力不存在：' + id, '复用能力详情');
+    return;
+  }
+  const lines = [
+    '能力：' + (x.title || x.id),
+    'ID：' + x.id,
+    '阶段/状态：' + (x.phase || '-') + ' · ' + (x.status || '-'),
+    'DSH 包：' + ((x.dsh_packages || []).join(', ') || '-'),
+    'SA 落点：' + ((x.sa_target || []).join(', ') || '-'),
+    '已落地：' + ((x.landed || []).join('\n  ') || '-'),
+    '复用点：' + (x.reuse || '-'),
+    '风险/边界：' + (x.risk || '-'),
+  ];
+  showSaVizDetail(lines.join('\n'), '复用能力详情');
 }
 function _vEsc(v) {
   return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) {
@@ -2813,9 +3312,26 @@ function loadSaVizApprovalDetail(key) {
   ];
   showSaVizDetail(lines.join('\n'), '审批详情');
 }
-async function loadSaViz() {
+function toggleSaViz(show) {
+  try { openSheet('sa-viz'); } catch (_) {}
+}
+async function loadSaViz(force) {
   const page = document.querySelector('#sa-viz');
   if (!page || !page.classList.contains('active')) return;
+  if (!window.__saVizTabBound) {
+    window.__saVizTabBound = true;
+    page.querySelectorAll('[data-sa-viz-tab]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        switchSaVizTab(b.getAttribute('data-sa-viz-tab'));
+      });
+    });
+    switchSaVizTab('overview');
+  }
+  const _vizTab = page.querySelector('.sa-viz-tabs .pill.on');
+  const _vizGroup = _vizTab ? _vizTab.getAttribute('data-sa-viz-tab') : 'overview';
+  if (_vizGroup === 'overview') scheduleSaVizGlobal(force);
+  else if (_vizGroup === 'quality') loadSaVizGovernance(force);
+  else if (_vizGroup === 'resources') loadSaVizDelivery(force);
   if (!window.__saVizJobBound) {
     window.__saVizJobBound = true;
     const openRow = function (target) {
@@ -2830,6 +3346,8 @@ async function loadSaViz() {
       if (team) { saVizDetailTrigger = team; loadSaVizTeamDetail(team.getAttribute('data-team-id')); return true; }
       const ap = target.closest('[data-approval-id]');
       if (ap) { saVizDetailTrigger = ap; loadSaVizApprovalDetail(ap.getAttribute('data-approval-id')); return true; }
+      const cap = target.closest('[data-cap-id]');
+      if (cap) { saVizDetailTrigger = cap; loadSaVizCapDetail(cap.getAttribute('data-cap-id')); return true; }
       return false;
     };
     page.addEventListener('click', function (e) { openRow(e.target); });
@@ -2862,8 +3380,9 @@ async function loadSaViz() {
     const vizHash = JSON.stringify({
       f: f, jobs: jobs.slice(0, 8), plans: plans.slice(0, 6),
       approval: approval, wf: wf.slice(0, 8), ready: team.ready || [],
+      af: saVizApprovalFilter,
     });
-    if (vizHash === saVizLastHash) {
+    if (vizHash === saVizLastHash && !force) {
       const foot0 = $('#sa-viz-foot');
       if (foot0) {
         foot0.textContent = 'DSH ' + (d.dsh_version || '?')
@@ -2872,6 +3391,10 @@ async function loadSaViz() {
           + ' · 更新 ' + new Date().toLocaleTimeString();
       }
       loadSaVizToken().then(applySaVizToken);
+      loadSaVizMatrix();
+      loadSaVizRuntime(force);
+    loadSaVizAnalytics(force);
+      loadSaVizAnalytics(force);
       saVizTimer = setTimeout(loadSaViz, 5000);
       return;
     }
@@ -2966,7 +3489,10 @@ async function loadSaViz() {
     }
     const approvalsEl = $('#sa-viz-approvals');
     if (approvalsEl) {
-      const ar = (ah && ah.items) || [];
+      const ar = ((ah && ah.items) || []).filter(function (x) {
+      return !saVizApprovalFilter
+        || String(x.status || '') === saVizApprovalFilter;
+    });
       approvalsEl.innerHTML = ar.length ? ar.map(function (x, i) {
         const s = String(x.status || '');
         const key = 'ap-' + i;
@@ -3025,6 +3551,9 @@ async function loadSaViz() {
         + ' · 更新 ' + new Date().toLocaleTimeString();
     }
     loadSaVizToken().then(applySaVizToken);
+    loadSaVizMatrix();
+    loadSaVizRuntime(force);
+    loadSaVizAnalytics(force);
   } catch (e) {
     const k = $('#sa-viz-kpis');
     if (k) k.innerHTML = '<div class="sa-viz-empty">可视化数据读取失败：'
@@ -5113,8 +5642,21 @@ function initDgtfAgentConfig() {
   if (safbFormBack) safbFormBack.addEventListener('click', agentSafbReturnToList);
   const save = $('#dgtf-agent-config-save');
   if (save) save.addEventListener('click', saveDgtfAgentConfig);
-  const vizOpen = $('#sa-viz-open');
-  if (vizOpen) vizOpen.addEventListener('click', function () { openSheet('sa-viz'); });
+  const vizOpen = $('#sa-viz-toggle');
+  if (vizOpen) vizOpen.addEventListener('click', function () {
+    try { toggleSaViz(); } catch (_) {}
+  });
+  const vizRefresh = $('#sa-viz-refresh');
+  if (vizRefresh) vizRefresh.addEventListener('click', function () {
+    try { loadSaViz(true); } catch (_) {}
+  });
+  const vizApFilter = $('#sa-viz-approval-filter');
+  if (vizApFilter) {
+    vizApFilter.addEventListener('change', function () {
+      saVizApprovalFilter = String(vizApFilter.value || '');
+      try { loadSaViz(true); } catch (_) {}
+    });
+  }
   const profSel = $('#dgtf-agent-profile');
   if (profSel) {
     profSel.addEventListener('change', function () {
@@ -12129,7 +12671,7 @@ const SHEET_TITLES = {
   'view-external': '外部验证',
   'view-agent': 'Super Agent 面板',
   'view-agent-config': 'Super Agent 配置',
-'sa-viz': '深度可视化',
+  'sa-viz': 'SA可视化',
   'view-agent-feedback-form': 'SA 反馈 · 填写',
   'view-outbox': '外部投递',
   'adv-group-page': '高级参数',      // 分组名由页内小标题承担，顶部不重复
@@ -12236,10 +12778,7 @@ function openSheet(key) {
     try { loadSaDiagnostics(); } catch (_) {}
     try { loadDshReuse(); } catch (_) {}
   }
-  if (key === 'sa-viz') {
-    try { loadSaViz(); } catch (_) {}
-  }
-  const sheet = $('#sheet');
+
   if (!sheet) return;
   /* ★ R27：面板不再是「另起一页的全屏浮层」，而是**本页的内容** ⇒
      进来时把抽屉收回去（给它让出整页），关闭时再弹回来（见 closeSheet）。
@@ -15630,6 +16169,10 @@ initDgtfAgentConfig();
       openSheet(b.dataset.sheet);
     });
   });
+  const _vizQuick = $('#viz-quick-btn');
+  if (_vizQuick) _vizQuick.addEventListener('click', function () {
+    try { openSheet('sa-viz'); } catch (_) {}
+  });
   const _shc = $('#sheet-close');
   if (_shc) _shc.addEventListener('click', closeSheet);
   /* 参数页底栏的**两个出口**（★ R38：底栏是 `.sheet` 的直接子项、参数两页共用）：
@@ -18777,6 +19320,20 @@ async function loadBackendCircuit() {
     box.textContent = "熔断状态加载失败：" + String(e).slice(0, 120);
   }
 }
+async function loadSaTrace() {
+  const inp = document.getElementById("sa-trace-id");
+  const box = document.getElementById("sa-trace-dump");
+  if (!box) return;
+  const tid = String((inp && inp.value) || "").trim();
+  if (!tid) { box.textContent = "请输入 trace_id"; return; }
+  try {
+    const d = await api("/api/sa/action/trace?trace_id=" + encodeURIComponent(tid));
+    const t = (d && d.trace) || {};
+    box.textContent = JSON.stringify(t, null, 2).slice(0, 20000);
+  } catch (e) {
+    box.textContent = "trace 读取失败：" + String(e).slice(0, 160);
+  }
+}
 async function loadSaDiagnostics() {
   const box = document.getElementById("sa-dyn-dump");
   if (!box) return;
@@ -18862,6 +19419,8 @@ function _saInitApproval() {
   if (_dr) _dr.addEventListener("click", function () { loadDshReuse(); });
   const _dy = document.getElementById("sa-dyn-refresh");
   if (_dy) _dy.addEventListener("click", function () { loadSaDiagnostics(); });
+  const _tl = document.getElementById("sa-trace-load");
+  if (_tl) _tl.addEventListener("click", function () { loadSaTrace(); });
   const close = document.getElementById("sa-op-result-close");
   if (close) close.addEventListener("click", function () {
     const b = document.getElementById("sa-op-result");

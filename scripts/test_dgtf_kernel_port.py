@@ -73,11 +73,26 @@ def main() -> int:
     py_files = sorted(PORT.glob("*.py")) + sorted((PORT / "formal").glob("*.py"))
     py_files += [PORT / "engine" / "Meta-DGTF-V2.4.1.py"]
     bad = []
+    import tempfile as _tempfile
+    _pyc_dir = Path(_tempfile.mkdtemp(prefix="dgtf_pyc_"))
     for p in py_files:
-        try:
-            py_compile.compile(str(p), doraise=True)
-        except Exception as exc:  # noqa: BLE001
-            bad.append((p.name, str(exc)[:120]))
+        _last = None
+        for _try in range(3):
+            try:
+                py_compile.compile(
+                    str(p), cfile=str(_pyc_dir / (p.stem + ".pyc")),
+                    doraise=True)
+                _last = None
+                break
+            except Exception as exc:  # noqa: BLE001
+                _last = exc
+                # Windows 上并行编译/杀软扫描可能短暂锁住 .pyc；重试即可
+                if getattr(exc, "winerror", None) == 5 or "WinError 5" in str(exc):
+                    _time.sleep(0.25 * (_try + 1))
+                    continue
+                break
+        if _last is not None:
+            bad.append((p.name, str(_last)[:120]))
     ck("all_modules_compile", not bad, bad[:3])
 
     key = ("contracts", "scheduler", "memory", "orchestrator", "dgtf_oracle",
