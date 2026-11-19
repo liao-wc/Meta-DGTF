@@ -1,0 +1,12 @@
+{
+ "schema": "dgtf.dialog_nl_multi_merge.v1",
+ "ts": 1795125260.7380073,
+ "text": "自然语言长任务：源码交付\ndgtf_super_agent/src/nl_merge_a.py\n```python\nA = 1\n```\ndgtf_super_agent/src/nl_merge_b.py\n```python\nB = 2\n```\n然后读取 docs/acceptance_latest.json。确认交付 确认合并 确认执行\n05:54\n查看执行过程\n长任务完成：2/2 步完成\n1. source_delivery ok branch=autonomy/20261120-055433-c5fac0 commit=5b192ce48158 merged=True\n2. read docs/acceptance_latest.json ok（4919 字）\n05:55",
+ "branches": [
+  "autonomy/20261120-055433-c5fac0"
+ ],
+ "a_exists": true,
+ "b_exists": true,
+ "a_content": "A = 1\n",
+ "ok": true
+}

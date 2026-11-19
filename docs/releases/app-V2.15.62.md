@@ -73,3 +73,10 @@
 - branch=autonomy/20261120-054929-8622de，commit=df96d446439c，主工作区无文件。
 - 单测：多文件合并步骤 PASS。
 - 证据：docs/reports/dialog_nl_multi_single_worktree_20261120.json、docs/ui_dialog_nl_multi_single_worktree.png
+
+## 自然语言多文件交付 + 确认合并（补充）
+- 一条自然语言任务：2 文件 fenced 交付 + read + 确认合并。
+- 实机：2/2 PASS，merged=True，主工作区 nl_merge_a.py / nl_merge_b.py 均存在。
+- branch=autonomy/20261120-055433-c5fac0，commit=5b192ce48158，merge=87880adc。
+- 单测：自然语言多文件 merge PASS。
+- 证据：docs/reports/dialog_nl_multi_merge_20261120.json、docs/ui_dialog_nl_multi_merge.png
