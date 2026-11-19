@@ -140,6 +140,7 @@ class TestChiefGuardian(unittest.TestCase):
             self.assertEqual(snap["app_pid"], 222)
             self.assertEqual(snap["app_pid_changes"], 1)
             self.assertEqual(snap["external_app_pid_changes"], 1)
+            self.assertEqual(snap["external_pid_changes_1h"], 1)
             events = (Path(td) / "dgtf_memory" / "autonomy" /
                       "guard_events.jsonl").read_text(encoding="utf-8")
             self.assertIn("app_pid_changed", events)

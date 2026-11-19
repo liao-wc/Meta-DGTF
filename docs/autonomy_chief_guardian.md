@@ -38,6 +38,9 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **Selenium 证据进全域健康**：restarts 组件带 selenium_procs；扫描 15min 内
   命中 driver 报 `selenium_automation`(low)；系统检查总守护详情
   automation=headless/selenium/bge。
+- **1h 外部重启分账**：guard 记录 external_pid_change_history 与
+  external_pid_changes_1h；项目 health restarts 组件与系统检查总守护详情同步展示，
+  区分外部重启与总守护自身重启。
 - **自动化证据进全域健康**：restarts 组件带 headless_count/bge_procs/
   automation_scan_age_s；扫描 15min 内命中无头浏览器报 `headless_automation`(low)，
   BGE 进程>2 报 `bge_duplicate`(low)，项目健康/总守护异常同步可见。

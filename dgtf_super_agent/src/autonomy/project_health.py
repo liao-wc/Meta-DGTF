@@ -222,6 +222,8 @@ def _restarts(root: Path) -> dict:
         _scan_ts = 0.0
     return {"available": True,
             "pid_changes_1h": _i("app_pid_changes_1h"),
+            "external_pid_changes_1h": _i(
+                "external_pid_changes_1h"),
             "outages_1h": _i("app_outages_1h"),
             "flapping": bool(g.get("app_flapping")),
             "external_pid_changes": _i("external_app_pid_changes"),

@@ -177,7 +177,8 @@ def main() -> int:
     ck("App 总守护（SA 自主层）", chief.get("online") or chief.get("stopped"),
        "online=%s role=%s age_s=%s stopped=%s daemon_pid=%s "
        "app_pid=%s uptime_s=%s pid_changes=%s external_pid_changes=%s "
-       "pid_changes_1h=%s outages=%s outages_1h=%s flapping=%s last_outage_s=%s"
+       "pid_changes_1h=%s external_1h=%s outages=%s outages_1h=%s "
+       "flapping=%s last_outage_s=%s"
        " repairs=llm%s/bge%s/tsa%s automation=headless%s/selenium%s/bge%s "
        "version_enters=%s latest=%s busy=%s"
        % (chief.get("online"), chief.get("role"), chief.get("age_s"),
@@ -185,6 +186,7 @@ def main() -> int:
           _cg.get("app_uptime_s"), _cg.get("app_pid_changes"),
           _cg.get("external_app_pid_changes") or 0,
           _cg.get("app_pid_changes_1h") or 0,
+          _cg.get("external_pid_changes_1h") or 0,
           _cg.get("app_outages"), _cg.get("app_outages_1h") or 0,
           _cg.get("app_flapping"), _cg.get("last_outage_s"),
           (chief.get("heartbeat") or {}).get("local_llm_repairs") or 0,

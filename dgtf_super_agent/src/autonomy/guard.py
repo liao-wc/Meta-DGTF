@@ -731,6 +731,8 @@ def supervise(root=".", sensors: dict = None, launcher=None,
             if _external:
                 st["external_app_pid_changes"] = int(
                     st.get("external_app_pid_changes") or 0) + 1
+                st["external_pid_change_history"] = list(
+                    st.get("external_pid_change_history") or [])[-99:] + [now]
                 st["last_external_app_pid_change_ts"] = now
                 # 外部重启来源：新 App 的父进程命令行（若父进程还活着）。
                 _app_info = _process_info(_pid) or {}
@@ -795,6 +797,8 @@ def supervise(root=".", sensors: dict = None, launcher=None,
         st.get("app_pid_change_history"), now, 3600)
     st["app_outages_1h"] = _recent_count(
         st.get("app_outage_history"), now, 3600)
+    st["external_pid_changes_1h"] = _recent_count(
+        st.get("external_pid_change_history"), now, 3600)
     st["app_flapping"] = bool(st["app_pid_changes_1h"] >= 4
                               or st["app_outages_1h"] >= 2)
     if st["app_flapping"] and not _prev_flap:
@@ -1301,6 +1305,8 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                     st.get("version_busy_retries") or 0),
                 "version_latest_seen": st.get("version_latest_seen") or "",
                 "app_pid_changes_1h": int(st.get("app_pid_changes_1h") or 0),
+                "external_pid_changes_1h": int(
+                    st.get("external_pid_changes_1h") or 0),
                 "app_outages_1h": int(st.get("app_outages_1h") or 0),
                 "app_flapping": bool(st.get("app_flapping")),
                 "alerts_total": int(st.get("alerts_total") or 0),
@@ -1389,6 +1395,8 @@ def status(root=".") -> dict:
                 st.get("version_busy_retries") or 0),
             "version_latest_seen": st.get("version_latest_seen") or "",
             "app_pid_changes_1h": int(st.get("app_pid_changes_1h") or 0),
+            "external_pid_changes_1h": int(
+                st.get("external_pid_changes_1h") or 0),
             "app_outages_1h": int(st.get("app_outages_1h") or 0),
             "app_flapping": bool(st.get("app_flapping")),
             "alerts_total": int(st.get("alerts_total") or 0),
