@@ -84,6 +84,22 @@ class TestProjectHealth(unittest.TestCase):
         self.assertNotIn("mission_claim_lock_stale", kinds)
         self.assertEqual(d["components"]["missions"]["stale_n"], 1)
 
+    def test_rss_mb_current_process(self):
+        if os.name == "nt":
+            self.assertGreater(ph._rss_mb(os.getpid()), 0)
+
+    def test_version_drift_is_reported(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, m = self._mk(td)
+            (root / "docs" / "app_version_latest.json").write_text(
+                json.dumps({"ok": True, "version": "9.9.9"}),
+                encoding="utf-8")
+            d = ph.snapshot(td, {"app": {"ok": True, "version": "2.0.0"},
+                                 "dsh": {"ok": True},
+                                 "architecture": {"ok": True}}, force=True)
+        self.assertIn("app_version_drift",
+                      {a.get("kind") for a in d["anomalies"]})
+
     def test_stale_open_action_is_reported(self):
         with tempfile.TemporaryDirectory() as td:
             root, m = self._mk(td)

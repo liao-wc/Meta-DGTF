@@ -151,6 +151,10 @@ python scripts/app_system_check.py --repair    # 巡检：缺失时自动拉起�
   进入/退出时写 `app_flapping` / `app_flapping_clear` 事件，系统检查展示。
 - **延迟覆盖**：App `/api/health` 记录 `latency_ms`，>3000ms 报 `app_slow`(med)；
   BGE/LLM 健康探测记录延迟，>2000ms 报 `service_slow`(low)。
+- **内存/版本覆盖**：App 与常驻 worker 的 WorkingSet（MB）进入快照；
+  App>2000MB 报 `app_memory_high`(med)，workers 合计>4000MB 报
+  `workers_memory_high`(low)；live App 版本与 docs/app_version_latest 不一致报
+  `app_version_drift`(med)。
 
 - guard state/status/heartbeat 增加 `external_app_pid_changes`：两次 tick 间 pid 变化，
   若 90s 内没有总守护自己的 `last_app_restart`，记为外部重启；`app_pid_changed`

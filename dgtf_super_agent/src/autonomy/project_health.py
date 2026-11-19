@@ -83,9 +83,51 @@ def _http_json(url: str, timeout: float = 1.8):
                 "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
 
 
+def _rss_mb(pid):
+    """Windows 进程 WorkingSet（MB）；拿不到返回 None。"""
+    try:
+        pid = int(pid or 0)
+    except Exception:  # noqa: BLE001
+        return None
+    if pid <= 0 or os.name != "nt":
+        return None
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class PMC(ctypes.Structure):
+            _fields_ = [
+                ("cb", wintypes.DWORD),
+                ("PageFaultCount", wintypes.DWORD),
+                ("PeakWorkingSetSize", ctypes.c_size_t),
+                ("WorkingSetSize", ctypes.c_size_t),
+                ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                ("PagefileUsage", ctypes.c_size_t),
+                ("PeakPagefileUsage", ctypes.c_size_t),
+            ]
+
+        h = ctypes.windll.kernel32.OpenProcess(0x0400 | 0x0010, False, pid)
+        if not h:
+            return None
+        pmc = PMC()
+        pmc.cb = ctypes.sizeof(PMC)
+        ok = ctypes.windll.psapi.GetProcessMemoryInfo(
+            h, ctypes.byref(pmc), pmc.cb)
+        ctypes.windll.kernel32.CloseHandle(h)
+        if not ok:
+            return None
+        return round(float(pmc.WorkingSetSize) / 1048576.0, 1)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def _worker(root: Path, name: str, pid_file: str) -> dict:
     pid = _read_pid(root / pid_file)
-    return {"name": name, "pid": pid, "ok": bool(pid and _pid_alive(pid))}
+    return {"name": name, "pid": pid, "ok": bool(pid and _pid_alive(pid)),
+            "rss_mb": _rss_mb(pid)}
 
 
 def _chief(root: Path) -> dict:
@@ -220,6 +262,8 @@ def _evidence(root: Path) -> dict:
             out[rel] = {"ok": bool(file_ok and fresh),
                         "file_ok": file_ok, "fresh": fresh,
                         "age_s": round(age, 1)}
+            if rel == "docs/app_version_latest.json":
+                out[rel]["version"] = str(d.get("version") or "")
         except Exception as exc:  # noqa: BLE001
             out[rel] = {"ok": False, "file_ok": False, "fresh": False,
                         "error": "%s: %s" % (
@@ -241,8 +285,17 @@ def snapshot(root=".", sensors: dict = None, force: bool = False) -> dict:
     app = dict(s.get("app") or {})
     dsh = dict(s.get("dsh") or {})
     arch = dict(s.get("architecture") or {})
+    _gpid = 0
+    try:
+        _gj = json.loads((r / "dgtf_memory" / "autonomy" / "guard.json")
+                         .read_text(encoding="utf-8", errors="replace"))
+        _gpid = int(_gj.get("app_pid") or 0)
+    except Exception:  # noqa: BLE001
+        _gpid = 0
+    _app_rss = _rss_mb(_gpid)
     comps["app"] = {
         "ok": app.get("ok"), "version": app.get("version"),
+        "rss_mb": _app_rss,
         "health_ok": app.get("health_ok"),
         "local_chain_ok": app.get("local_chain_ok"),
         "failed_checks": list(app.get("failed_checks") or [])[:8],
@@ -299,6 +352,14 @@ def snapshot(root=".", sensors: dict = None, force: bool = False) -> dict:
         _chief(r),
     ]
     comps["workers"] = workers
+    _wrss = round(sum(float(w.get("rss_mb") or 0) for w in workers), 1)
+    comps["workers_rss_mb"] = _wrss
+    if _app_rss and _app_rss > 2000:
+        anomalies.append({"kind": "app_memory_high", "severity": "med",
+                          "detail": "rss_mb=%s" % _app_rss})
+    if _wrss > 4000:
+        anomalies.append({"kind": "workers_memory_high", "severity": "low",
+                          "detail": "rss_mb=%s" % _wrss})
     # mission_worker 是“按需启动、空闲退出”的 worker：空闲时锁文件里是死 pid
     # 属正常，不据此报警；只有队列里真有待办而 worker 不在时才报。
     missions = _missions(r)
@@ -342,6 +403,12 @@ def snapshot(root=".", sensors: dict = None, force: bool = False) -> dict:
                               "detail": str(queue.get("queued"))})
     evidence = _evidence(r)
     comps["evidence"] = evidence
+    _live_ver = str(app.get("version") or "").strip()
+    _doc_ver = str((evidence.get("docs/app_version_latest.json") or {})
+                   .get("version") or "").strip()
+    if _live_ver and _doc_ver and _live_ver != _doc_ver:
+        anomalies.append({"kind": "app_version_drift", "severity": "med",
+                          "detail": "live=%s doc=%s" % (_live_ver, _doc_ver)})
     for rel, row in evidence.items():
         if not row.get("fresh", False):
             anomalies.append({"kind": "evidence_stale", "severity": "low",
