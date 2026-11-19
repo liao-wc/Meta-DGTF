@@ -1,0 +1,18 @@
+{
+ "schema": "dgtf.long_task_cancel_hard.v1",
+ "state": "lt-540aa214",
+ "elapsed": 0.51,
+ "progress": {
+  "status": "canceled",
+  "step": 0,
+  "total": 2,
+  "op": "canceled",
+  "lines": [
+   "1. test 已取消"
+  ],
+  "resume_id": "lt-540aa214",
+  "id": "lt-540aa214",
+  "updated": 1795118809.4680817
+ },
+ "ok": true
+}

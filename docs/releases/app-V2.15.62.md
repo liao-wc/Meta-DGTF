@@ -10,3 +10,8 @@
 ## 验证
 - UI 取消 E2E PASS
 - source_delivery tests 14 PASS
+## 步骤内硬取消（补充）
+- test / py_compile 改为可取消子进程，轮询 cancel 标记，命中立即 kill。
+- 实机：长任务第 1 个 test 执行中取消，progress 0.5s 内变为 canceled。
+- 单测：10s sleep 子进程被取消，耗时 <5s。
+- 证据：docs/reports/long_task_cancel_hard_20261120.json

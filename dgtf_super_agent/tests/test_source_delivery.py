@@ -12,6 +12,7 @@ from dgtf_super_agent.src.source_delivery import (
     deliver, list_deliveries, merge_delivery)
 from dgtf_super_agent.src.dgtf_arch.sa_core import (
     _long_progress_dir, _long_progress_get, _long_state_dir, _long_task_result,
+    _run_cancellable,
     cancel_long_task,
     _source_deliver_result)
 
@@ -277,6 +278,29 @@ class TestSourceDelivery(unittest.TestCase):
         self.assertTrue(_long_cancel_path(td, rid).exists())
         clear_long_cancel(td, rid)
         self.assertFalse(_long_cancel_path(td, rid).exists())
+
+
+    def test_run_cancellable_kills_child(self):
+        import sys as _sys
+        import threading
+        import time as _t
+        td = self._repo()
+        cancel = td / "cancel.flag"
+        res = {}
+
+        def _work():
+            res.update(_run_cancellable(
+                [_sys.executable, "-c", "import time;time.sleep(10)"],
+                str(td), 30, cancel))
+
+        th = threading.Thread(target=_work)
+        start = _t.time()
+        th.start()
+        _t.sleep(0.5)
+        cancel.write_text("1", encoding="utf-8")
+        th.join(10)
+        self.assertTrue(res.get("canceled"), res)
+        self.assertLess(_t.time() - start, 5)
 
 
 if __name__ == "__main__":

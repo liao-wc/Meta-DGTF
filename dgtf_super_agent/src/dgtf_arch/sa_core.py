@@ -800,6 +800,50 @@ def list_long_task_states(root, limit: int = 50) -> list:
     return rows
 
 
+def _run_cancellable(cmd, cwd, timeout_s, cancel_path):
+    """可取消子进程：轮询 cancel_path，命中则 kill 当前进程。"""
+    import subprocess
+    import time
+    started = time.time()
+    try:
+        pr = subprocess.Popen(
+            cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, encoding="utf-8", errors="replace")
+    except Exception as exc:  # noqa: BLE001
+        return {"code": -1, "out": "", "err": str(exc),
+                "canceled": False, "timed_out": False}
+    canceled = False
+    timed_out = False
+    while True:
+        if pr.poll() is not None:
+            break
+        if cancel_path is not None and cancel_path.exists():
+            canceled = True
+            try:
+                pr.kill()
+            except Exception:
+                pass
+            break
+        if time.time() - started > timeout_s:
+            timed_out = True
+            try:
+                pr.kill()
+            except Exception:
+                pass
+            break
+        time.sleep(0.2)
+    try:
+        out, err = pr.communicate(timeout=10)
+    except Exception:
+        try:
+            pr.kill()
+        except Exception:
+            pass
+        out, err = pr.communicate()
+    return {"code": pr.returncode, "out": out or "", "err": err or "",
+            "canceled": canceled, "timed_out": timed_out}
+
+
 def _long_task_result(task: str, c: dict, emit=None):
     """对话框长链路任务：read/write/verify/source_delivery/py_compile/test + 断点续跑。"""
     import json
@@ -962,15 +1006,24 @@ def _long_task_result(task: str, c: dict, emit=None):
                 parts = rel.split("/")
                 if (not rel or ".." in parts or not rel.startswith(allowed)):
                     raise ValueError("compile_path_not_allowed")
-                pr = subprocess.run(
+                pr = _run_cancellable(
                     [sys.executable, "-m", "py_compile", rel],
-                    cwd=str(root), capture_output=True, text=True,
-                    encoding="utf-8", errors="replace", timeout=120)
-                ok = pr.returncode == 0
+                    str(root), 120, _long_cancel_path(root, task_id))
+                if pr.get("canceled"):
+                    canceled = True
+                    ok_all = False
+                    failed_at = i
+                    evidence.append({"type": "long_task_step", "ok": False,
+                                     "step": i + 1, "op": op,
+                                     "error": "canceled"})
+                    lines.append("%d. py_compile 已取消" % (i + 1))
+                    _prog("canceled", i, "canceled")
+                    break
+                ok = pr.get("code") == 0
                 evidence.append({"type": "py_compile", "tool": "py_compile",
                                  "path": rel, "ok": ok,
-                                 "output": ((pr.stdout or "") + chr(10)
-                                            + (pr.stderr or ""))[-1000:]})
+                                 "output": ((pr.get("out") or "") + chr(10)
+                                            + (pr.get("err") or ""))[-1000:]})
                 lines.append("%d. py_compile %s %s" % (
                     i + 1, rel, "ok" if ok else "FAIL"))
                 if not ok:
@@ -980,16 +1033,25 @@ def _long_task_result(task: str, c: dict, emit=None):
                 if not target.startswith(("dgtf_super_agent.tests.",
                                           "scripts.")):
                     raise ValueError("test_target_not_allowed")
-                pr = subprocess.run(
+                pr = _run_cancellable(
                     [sys.executable, "-m", "unittest", target],
-                    cwd=str(root), capture_output=True, text=True,
-                    encoding="utf-8", errors="replace",
-                    timeout=int(step.get("timeout_s") or 300))
-                ok = pr.returncode == 0
+                    str(root), int(step.get("timeout_s") or 300),
+                    _long_cancel_path(root, task_id))
+                if pr.get("canceled"):
+                    canceled = True
+                    ok_all = False
+                    failed_at = i
+                    evidence.append({"type": "long_task_step", "ok": False,
+                                     "step": i + 1, "op": op,
+                                     "error": "canceled"})
+                    lines.append("%d. test 已取消" % (i + 1))
+                    _prog("canceled", i, "canceled")
+                    break
+                ok = pr.get("code") == 0
                 evidence.append({"type": "test", "tool": "unittest",
                                  "target": target, "ok": ok,
-                                 "output": ((pr.stdout or "") + chr(10)
-                                            + (pr.stderr or ""))[-1500:]})
+                                 "output": ((pr.get("out") or "") + chr(10)
+                                            + (pr.get("err") or ""))[-1500:]})
                 lines.append("%d. test %s %s" % (
                     i + 1, target, "ok" if ok else "FAIL"))
                 if not ok:
