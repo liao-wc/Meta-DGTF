@@ -1165,7 +1165,20 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                            "event": "auto_enter_version",
                            "from": _cur, "to": _latest,
                            "result": _vr})
-                if _vr.get("ok"):
+                _busy = bool(
+                    (_vr.get("data") or {}).get("busy")
+                    or int(_vr.get("status") or 0) == 409)
+                if _busy:
+                    # busy 时只短退避 30s，避免任务一忙就把进入新版本推迟 5min。
+                    st["last_version_enter"] = (
+                        now - VERSION_ENTER_COOLDOWN_S + 30.0)
+                    st["version_busy_retries"] = int(
+                        st.get("version_busy_retries") or 0) + 1
+                    _event(r, {"ts": now, "role": ROLE,
+                               "event": "auto_enter_version_busy",
+                               "from": _cur, "to": _latest,
+                               "active": (_vr.get("data") or {}).get("active")})
+                elif _vr.get("ok"):
                     st["version_enter_pending"] = {
                         "from": _cur, "to": _latest, "at": now}
     arch = dict(s.get("architecture") or {})
@@ -1222,6 +1235,8 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 "selenium_procs": int(st.get("selenium_procs") or 0),
                 "bge_procs": int(st.get("bge_procs") or 0),
                 "version_enters": int(st.get("version_enters") or 0),
+                "version_busy_retries": int(
+                    st.get("version_busy_retries") or 0),
                 "version_latest_seen": st.get("version_latest_seen") or "",
                 "app_pid_changes_1h": int(st.get("app_pid_changes_1h") or 0),
                 "app_outages_1h": int(st.get("app_outages_1h") or 0),
@@ -1308,6 +1323,8 @@ def status(root=".") -> dict:
             "selenium_procs": int(st.get("selenium_procs") or 0),
             "bge_procs": int(st.get("bge_procs") or 0),
             "version_enters": int(st.get("version_enters") or 0),
+            "version_busy_retries": int(
+                st.get("version_busy_retries") or 0),
             "version_latest_seen": st.get("version_latest_seen") or "",
             "app_pid_changes_1h": int(st.get("app_pid_changes_1h") or 0),
             "app_outages_1h": int(st.get("app_outages_1h") or 0),

@@ -400,6 +400,33 @@ class TestChiefGuardian(unittest.TestCase):
             self.assertEqual(_st["evidence_refresh_ts"][
                 "docs/app_version_latest.json"], 0.0)
 
+    def test_auto_enter_busy_retries_short_cooldown(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            calls = []
+            vc = lambda r: {"ok": True, "available": True,
+                            "current": "1.0.0", "latest": "1.0.1"}
+            rc = lambda r: calls.append(1) or {
+                "ok": False, "status": 409,
+                "data": {"busy": True, "active": 1}}
+            supervise(td, {"app": {"ok": True, "pid": 1}},
+                      cooldown_s=9999, version_client=vc,
+                      restart_client=rc)
+            self.assertEqual(len(calls), 1)
+            now = time.time()
+            st = guard_mod._load_state(root)
+            self.assertEqual(st.get("version_busy_retries"), 1)
+            _remain = guard_mod.VERSION_ENTER_COOLDOWN_S - (
+                now - float(st["last_version_enter"]))
+            self.assertLessEqual(_remain, 40.0)
+            st["last_version_check"] = 0
+            st["last_version_enter"] = 0
+            guard_mod._save_state(root, st)
+            supervise(td, {"app": {"ok": True, "pid": 1}},
+                      cooldown_s=9999, version_client=vc,
+                      restart_client=rc)
+            self.assertEqual(len(calls), 2)
+
     def test_auto_enter_skips_current_latest(self):
         with tempfile.TemporaryDirectory() as td:
             calls = []

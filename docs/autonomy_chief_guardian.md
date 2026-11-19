@@ -67,6 +67,8 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **自动化归因扫描**：flapping 时每 5min 只读扫描无头浏览器进程与 BGE 实例数，
   发现即告警 `headless_automation` / `bge_duplicate`（30min 冷却），
   state 暴露 headless_count/bge_procs/automation_scan_ts。
+- **busy 短退避**：进入新版本时若 App 有任务在跑（409/busy），只退避 30s 重试
+  （version_busy_retries 计数，事件 auto_enter_version_busy），不把进入推迟 5min。
 - **版本进入确认**：POST 成功只置 version_enter_pending；下一轮 current==to
   才计入 version_enters 并重置证据冷却（事件 auto_enter_version_ok），600s 未到
   记 auto_enter_version_timeout，避免“请求成功=已进入”的假计数。
