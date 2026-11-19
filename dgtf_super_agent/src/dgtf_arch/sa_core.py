@@ -648,6 +648,136 @@ def _extract_source_delivery_files(t: str):
     return []
 
 
+def _long_task_result(task: str, c: dict, emit=None):
+    """对话框长链路任务：read → source_delivery → read/py_compile 串行执行。"""
+    import json
+    import subprocess
+    import sys
+    from pathlib import Path
+    t = str(task or "")
+    if not any(k in t for k in ("长任务", "复杂任务", "多步任务")):
+        return None
+    if str(c.get("permission") or "") not in (
+            "danger-full-access", "full", "unrestricted"):
+        return None
+    if "确认执行" not in t:
+        return None
+    idx = t.find("{")
+    if idx < 0:
+        return None
+    try:
+        spec, _ = json.JSONDecoder().raw_decode(t[idx:])
+    except Exception:
+        return None
+    steps = spec.get("steps") if isinstance(spec, dict) else None
+    if not isinstance(steps, list) or not steps:
+        return None
+    root = Path(str(c.get("root") or ".")).resolve()
+    evidence = []
+    changed = []
+    lines = []
+    ok_all = True
+    allowed = ("docs/", "tmp/", "dgtf_super_agent/src/",
+               "dgtf_super_agent/tests/", "scripts/")
+    deny = ("token", "secret", "password", "api_key", "csrf")
+    for i, step in enumerate(steps, 1):
+        op = str((step or {}).get("op") or "")
+        try:
+            if op == "read":
+                rel = str(step.get("path") or "").replace("\\", "/").lstrip("/")
+                parts = rel.split("/")
+                if (not rel or ".." in parts or not rel.startswith(allowed)
+                        or any(d in rel.lower() for d in deny)):
+                    raise ValueError("read_path_not_allowed")
+                fp = (root / rel).resolve()
+                fp.relative_to(root)
+                text = fp.read_text(encoding="utf-8", errors="replace")
+                expect = str(step.get("expect_contains") or "")
+                ok = bool(expect in text) if expect else True
+                evidence.append({"type": "read", "tool": "read_file",
+                                 "path": rel, "ok": ok,
+                                 "chars": len(text),
+                                 "head": text[:500]})
+                lines.append("%d. read %s %s（%d 字）" % (
+                    i, rel, "ok" if ok else "FAIL", len(text)))
+                if not ok:
+                    ok_all = False
+                    break
+            elif op == "source_delivery":
+                if "确认交付" not in t:
+                    raise ValueError("delivery_confirm_required")
+                files = step.get("files") or []
+                merge = bool(step.get("merge")) and ("确认合并" in t)
+                from ..source_delivery import deliver as _deliver
+                d = _deliver(str(root), t, files, merge=merge,
+                             confirm="DELIVER", cleanup_on_failure=True)
+                ok = bool(d.get("ok"))
+                evidence.append({"type": "source_delivery",
+                                 "tool": "source_delivery", "ok": ok,
+                                 "branch": (d.get("worktree") or {}).get("branch"),
+                                 "commit": d.get("commit_hash"),
+                                 "merged": bool(d.get("merged")),
+                                 "files": d.get("files") or [],
+                                 "error": d.get("error")})
+                changed.extend(d.get("files") or [])
+                lines.append("%d. source_delivery %s branch=%s commit=%s merged=%s" % (
+                    i, "ok" if ok else "FAIL",
+                    (d.get("worktree") or {}).get("branch") or "",
+                    str(d.get("commit_hash") or "")[:12],
+                    bool(d.get("merged"))))
+                if not ok:
+                    ok_all = False
+                    break
+            elif op == "py_compile":
+                rel = str(step.get("path") or "").replace("\\", "/").lstrip("/")
+                parts = rel.split("/")
+                if (not rel or ".." in parts or not rel.startswith(allowed)):
+                    raise ValueError("compile_path_not_allowed")
+                pr = subprocess.run(
+                    [sys.executable, "-m", "py_compile", rel],
+                    cwd=str(root), capture_output=True, text=True,
+                    encoding="utf-8", errors="replace", timeout=120)
+                ok = pr.returncode == 0
+                evidence.append({"type": "py_compile", "tool": "py_compile",
+                                 "path": rel, "ok": ok,
+                                 "output": ((pr.stdout or "") + "\n"
+                                            + (pr.stderr or ""))[-1000:]})
+                lines.append("%d. py_compile %s %s" % (
+                    i, rel, "ok" if ok else "FAIL"))
+                if not ok:
+                    ok_all = False
+                    break
+            else:
+                raise ValueError("unknown_step:%s" % op)
+        except Exception as exc:  # noqa: BLE001
+            ok_all = False
+            evidence.append({"type": "long_task_step", "ok": False,
+                             "step": i, "op": op,
+                             "error": "%s: %s" % (
+                                 type(exc).__name__, str(exc)[:200])})
+            lines.append("%d. %s FAIL：%s" % (
+                i, op, str(exc)[:160]))
+            break
+    ans = ("长任务%s：%d/%d 步完成\n" % (
+        "完成" if ok_all else "失败", len([x for x in evidence if x.get("ok")]),
+        len(steps))) + "\n".join(lines)
+    return {
+        "schema": contracts.ENGINE_SCHEMA, "name": "sa_core", "ok": ok_all,
+        "answer": ans, "backend": "sa_core",
+        "stop_reason": "ok" if ok_all else "long_task_failed",
+        "lanes": {"1": {"lane": "1", "title": "长任务", "status":
+                        "done" if ok_all else "error", "output": ans,
+                        "tool_events": len(evidence), "summary": ""}},
+        "attempts": [{"backend": "sa_core", "ok": ok_all,
+                      "note": "long task", "ms": 0}],
+        "evidence": evidence, "tools": len(evidence),
+        "changed": changed, "tokens": 0, "plan": {},
+        "meta": {"engine": "sa_core", "capability_class": "tools",
+                 "native_control": "long_task", "steps": len(steps)},
+        "output": ans, "events": [], "fallback_from": "", "ms": 0,
+    }
+
+
 def _source_deliver_result(task: str, c: dict, emit=None):
     """对话框/内核源码交付：独立 worktree 改源码，默认只交付分支不合并。"""
     import json
@@ -773,6 +903,9 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
     cap = str(exec_plan.get("capability_class")
               or ((exec_plan.get("decision") or {}).get("capability_class"))
               or "tools")
+    _lt = _long_task_result(task, c, emit=emit)
+    if _lt is not None:
+        return _lt
     _sd = _source_deliver_result(task, c, emit=emit)
     if _sd is not None:
         return _sd

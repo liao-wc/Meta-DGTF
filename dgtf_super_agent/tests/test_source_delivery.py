@@ -10,7 +10,8 @@ from pathlib import Path
 
 from dgtf_super_agent.src.source_delivery import (
     deliver, list_deliveries, merge_delivery)
-from dgtf_super_agent.src.dgtf_arch.sa_core import _source_deliver_result
+from dgtf_super_agent.src.dgtf_arch.sa_core import (
+    _long_task_result, _source_deliver_result)
 
 
 def _git(cwd, *args):
@@ -145,6 +146,31 @@ class TestSourceDelivery(unittest.TestCase):
         self.assertTrue((td / rel).is_file())
         rows2 = list_deliveries(td)
         self.assertTrue((rows2[0] or {}).get("merged"))
+
+
+    def test_long_task_read_deliver_read(self):
+        import json as _json
+        td = self._repo()
+        (td / "docs").mkdir(exist_ok=True)
+        (td / "docs/base.md").write_text("readme-ok", encoding="utf-8")
+        _git(td, "add", "-A")
+        _git(td, "commit", "-qm", "docs")
+        spec = {"steps": [
+            {"op": "read", "path": "docs/base.md",
+             "expect_contains": "readme-ok"},
+            {"op": "source_delivery", "merge": True, "files": [{
+                "path": "dgtf_super_agent/src/long_demo.py",
+                "content": "VALUE = 1\n"}]},
+            {"op": "read", "path": "dgtf_super_agent/src/long_demo.py",
+             "expect_contains": "VALUE = 1"},
+        ]}
+        task = ("长任务：" + _json.dumps(spec)
+                + " 确认执行 确认交付 确认合并")
+        out = _long_task_result(task, {
+            "root": str(td), "permission": "danger-full-access"})
+        self.assertTrue(out.get("ok"), out)
+        self.assertEqual(out.get("meta", {}).get("native_control"), "long_task")
+        self.assertTrue((td / "dgtf_super_agent/src/long_demo.py").is_file())
 
 
 if __name__ == "__main__":
