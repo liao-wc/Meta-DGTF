@@ -6,11 +6,11 @@
     "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
     "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
     "status": "fail",
-    "reason": "三项验证结果一致表明没有有效产出：规则验证失败、AI双评均为unsolved、外部基准未匹配，并且答案本身仅为占位符。",
+    "reason": "规则验证失败、AI 双评均为 unsolved、外部基准未匹配，三项验证的结论一致，均指向该答案未解决。",
     "authority": "dsh_agent_guardian",
     "runner": "app-dsh-headless",
-    "agent_session_id": "session-916b1530-734f-4178-851e-d767ea7c91e0",
-    "completed_at": "2026-11-20T06:18:45",
+    "agent_session_id": "session-38174f42-da2b-4cfb-b964-d0c038dd05e6",
+    "completed_at": "2026-11-20T07:01:40",
     "validation_status": "fail",
     "validation_authority": "ai_dual_review",
     "rules": "fail",
@@ -18,12 +18,58 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "unsolved",
-      "reason": "答案全文仅为占位符，未包含任何研究证据、因果结论或干预措施。",
+      "reason": "答案仅包含 __BUDGET_STOP__ 占位符，未提供任何研究证据、因果结论或干预措施。",
       "explicit": true
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "run_20261119_221010_21056_be46c0f6",
+      "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
+      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "status": "fail",
+      "reason": "规则验证失败、AI 双评均为 unsolved、外部基准未匹配，三项验证的结论一致，均指向该答案未解决。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-38174f42-da2b-4cfb-b964-d0c038dd05e6",
+      "completed_at": "2026-11-20T07:01:40",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案仅包含 __BUDGET_STOP__ 占位符，未提供任何研究证据、因果结论或干预措施。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "run_20261119_221010_21056_be46c0f6",
+      "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
+      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "status": "fail",
+      "reason": "规则验证因零证据 fail、AI 双评均为 unsolved、外部基准 not_matched，三项一致指向答案未完成，故整体 fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-cb82ba0a-52f6-46ac-9d4c-e161365f651a",
+      "completed_at": "2026-11-20T07:01:26",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案正文全为 __BUDGET_STOP__ 占位符，未给出任何关于2026年因果结论或家庭、学校干预的有效内容。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "run_20261119_221010_21056_be46c0f6",
@@ -4518,52 +4564,6 @@
       "self_eval": {
         "label": "partial",
         "reason": "答案给出条件式结论，并声明需由加载位、切换位、停留位组合取证，但未判定各模式是否全部生效，核心问题仍悬置。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261115_113545",
-      "question": "如何理解创造与秩序的关系？",
-      "answer_excerpt": "0. 一句话回答：能判定的是，创造与秩序的关系在现有材料中只能落到“间隔由发声次序而非时间长度构成、秩序通过自保把创造安置为可管理的对立面、位置差使创造的代价不可见”这些有限判断上；不能判定的是位置互换以及破坏者成为重写者是否源于位置轮换，且在没有具体交付文本时不能检验“创造看起来不付代价”。\n\n1. 对原问题的直接回答：创造与秩序并非可被完整判定的单一因果关系；现有材料支持的理解是，创造的“先后”首先落在发声次序和单次动作上，而不是可定时间长度上；秩序则通过反复使用“新/旧”框架进行自保，把创造安置为可管理的对立面，并通过位置差使创造所付代价不可见。位置轮换这一层不能确认，“创造看起来不付代价”也只在有具体交付文本时才能检验记录删减。\n\n2. 已确定的部分：\n- 间隔由发声次序构成，而非时间长度；依据是“读法可数不可定时，先后只在单次动作上落地”。\n- “新/旧”框架的反复使用源于秩序自保，即把创造安置为可管理的对立面；依据是“追认是‘重复使用’被读成‘归入秩序’的读法本身”。\n- 秩序对创造的作用可拆为“使创造可被认出”和“使创造看起来不付代价”；后者可通过记录删减来检验，但需具体",
-      "status": "partial",
-      "reason": "规则验证因 evidence_n=0 判定为 fail，两项 AI 双评一致给出 partial，外部基准对开放哲思题不适用而显示 not_matched，三项未形成完整一致的通过链，故整体为 partial。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-1df5881b-8fdf-4b6d-bd70-c08ee129519a",
-      "completed_at": "2026-11-15T11:56:09",
-      "validation_status": "partial",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "partial",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "partial",
-        "reason": "答案给出了创造与秩序关系的有限理解，并标注了未判定项与证伪条件，但关键结论依赖缺失材料且零证据引用，属于部分解决而非完整解决。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261115_113211",
-      "question": "如何理解创造与秩序的关系？",
-      "answer_excerpt": "创造与秩序不是先后或对立的两极，而是互为条件的生成结构。可从三层理解：其一，秩序为创造提供可辨识的约束与背景，没有规则、边界和可重复结构，新异之物无法被识别、保存和传播，创造会退化为噪声；其二，创造是对既有秩序的局部重写，它往往在秩序的边缘、缝隙或张力处发生，通过重组、越界和变异产生新可能，随后又被制度化、规范化，转化为下一轮秩序；其三，二者存在动态平衡：秩序过强趋于僵化，压制试错；创造过强趋于失序，难以积累。健康的关系是“有约束的开放”——秩序提供稳定预期与筛选机制，创造提供变异与适应能力，二者通过反馈循环共同演化。因此更准确的说法是：秩序是创造的条件与沉淀，创造是秩序的更新机制，关系本质上是生成性的而非静态并列。\n\n保留的张力/未判定：创造的自发性与秩序的规范性之间保留张力：过度强调秩序会低估断裂式创新的价值，过度强调创造会忽视秩序对可理解性和可积累性的构成作用；二者谁更优先取决于具体领域与时间尺度，未作单一判定。\n残余风险：该回答偏重结构主义与演化视角，可能低估权力、偶然性和不可通约的范式转换在创造中的作用；在制度设计层面，'有约束的开放'仍缺乏可操作的边界标准，易被误读为折中主",
-      "status": "partial",
-      "reason": "三项验证并不完整一致：规则验证因 evidence_n=0（没有任何证据引用）判为 fail；外部基准为 GSM8K 数学集且未匹配题面，等同缺失；AI 双评中 qwen 因 review_failed 回退为 dsh-deepseek，与 dsh 的评语完全相同，不构成独立双评；因此整体只能判为 partial。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-2bfc0d7d-98db-4842-b2ab-9a636e4c6c4c",
-      "completed_at": "2026-11-15T11:34:56",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "solved",
-        "reason": "答案内容切题、三层结构完整，并明确保留张力、风险与证伪条件，作为思辨性回答已达到可交付水平。",
         "explicit": true
       },
       "human_signoff_required": true

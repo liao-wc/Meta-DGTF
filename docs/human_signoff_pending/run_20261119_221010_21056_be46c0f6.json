@@ -381,25 +381,25 @@
       "status": "fail",
       "self_eval": {
         "label": "unsolved",
-        "reason": "答案全文仅为占位符，未包含任何研究证据、因果结论或干预措施。",
+        "reason": "答案仅包含 __BUDGET_STOP__ 占位符，未提供任何研究证据、因果结论或干预措施。",
         "explicit": true
       },
-      "reason": "三项验证结果一致表明没有有效产出：规则验证失败、AI双评均为unsolved、外部基准未匹配，并且答案本身仅为占位符。",
+      "reason": "规则验证失败、AI 双评均为 unsolved、外部基准未匹配，三项验证的结论一致，均指向该答案未解决。",
       "authority": "dsh_agent_guardian",
       "runner": "app-dsh-headless",
-      "agent_session_id": "session-916b1530-734f-4178-851e-d767ea7c91e0",
-      "completed_at": "2026-11-20T06:18:45"
+      "agent_session_id": "session-38174f42-da2b-4cfb-b964-d0c038dd05e6",
+      "completed_at": "2026-11-20T07:01:40"
     },
     "external_validation_completed": true,
-    "completed_at": "2026-11-20T06:18:46"
+    "completed_at": "2026-11-20T07:01:40"
   },
   "artifact_trace": {
     "schema": "dgtf.artifact_trace.v1",
     "run_id": "run_20261119_221010_21056_be46c0f6",
-    "md": "20261120_061831_社交媒体与短视频使用对青少年心理健康的影.md",
+    "md": "20261120_070126_社交媒体与短视频使用对青少年心理健康的影.md",
     "md_sha256": "9ba24f3b33da9c700799aa58c6c9337525787d5b9f759ca3abef410866b3d133",
-    "packed": "20261120_061831_社交媒体与短视频使用对青少年心理健康的影.packed.json",
-    "packed_sha256": "d96b0ccd08b71893b86965ee703809107f8358bb12bc3056fc3f1d274e68f2e9",
+    "packed": "20261120_070126_社交媒体与短视频使用对青少年心理健康的影.packed.json",
+    "packed_sha256": "f2473f4719da014d6e1f56189d608b6d73cafebc8987d5121db8d5a659aa8ac5",
     "git_sha": "3e5981fc",
     "engine_version": "V2.4.1"
   },
@@ -441,17 +441,17 @@
         "status": "fail",
         "self_eval": {
           "label": "unsolved",
-          "reason": "答案全文仅为占位符，未包含任何研究证据、因果结论或干预措施。",
+          "reason": "答案仅包含 __BUDGET_STOP__ 占位符，未提供任何研究证据、因果结论或干预措施。",
           "explicit": true
         },
-        "reason": "三项验证结果一致表明没有有效产出：规则验证失败、AI双评均为unsolved、外部基准未匹配，并且答案本身仅为占位符。",
+        "reason": "规则验证失败、AI 双评均为 unsolved、外部基准未匹配，三项验证的结论一致，均指向该答案未解决。",
         "authority": "dsh_agent_guardian",
         "runner": "app-dsh-headless",
-        "agent_session_id": "session-916b1530-734f-4178-851e-d767ea7c91e0",
-        "completed_at": "2026-11-20T06:18:45"
+        "agent_session_id": "session-38174f42-da2b-4cfb-b964-d0c038dd05e6",
+        "completed_at": "2026-11-20T07:01:40"
       },
       "external_validation_completed": true,
-      "completed_at": "2026-11-20T06:18:46"
+      "completed_at": "2026-11-20T07:01:40"
     },
     "ai": {
       "status": "fail",
