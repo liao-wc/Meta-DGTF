@@ -17,3 +17,9 @@
 - 结果：branch=autonomy/20261120-012742-1d486a，commit=9ba48174202d，merge=74b2a952，UI 显示「已合并」。
 - 主工作区文件 dgtf_super_agent/src/dialog_merge_smoke.py 存在，内容逐字一致。
 - 证据：docs/reports/dialog_source_merge_20261120.json、docs/ui_dialog_source_merge.png
+
+## 自然语言 fenced code block 源码交付（补充）
+- 支持「源码交付 <path> + ```代码块 + 确认交付」，无需 JSON。
+- 实机对话框：branch=autonomy/20261120-013346-da642a，commit=0cc23e61f960，待合并；主文件不存在。
+- 单测：natural_language_fenced_block_delivery PASS。
+- 证据：docs/reports/dialog_source_natural_20261120.json、docs/ui_dialog_source_natural.png

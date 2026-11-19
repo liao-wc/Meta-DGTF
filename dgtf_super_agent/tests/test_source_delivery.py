@@ -77,5 +77,19 @@ class TestSourceDelivery(unittest.TestCase):
                          "source_delivery_confirm_required")
 
 
+    def test_natural_language_fenced_block_delivery(self):
+        _bt = chr(96) * 3
+        td = self._repo()
+        _nl = chr(10)
+        task = ("源码交付 dgtf_super_agent/src/natural_smoke.py" + _nl
+                + _bt + "python" + _nl + "VALUE = 9" + _nl + _bt + _nl
+                + "确认交付")
+        out = _source_deliver_result(task, {
+            "root": str(td), "permission": "danger-full-access"})
+        self.assertTrue(out.get("ok"), out)
+        self.assertTrue(out.get("evidence"))
+        self.assertFalse((td / "dgtf_super_agent/src/natural_smoke.py").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

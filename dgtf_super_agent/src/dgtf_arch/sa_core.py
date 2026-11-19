@@ -612,6 +612,42 @@ def _force_requested_write(task: str, answer: str, c: dict, emit=None):
     return "", "", None
 
 
+def _extract_source_delivery_files(t: str):
+    """自然语言源码交付解析：路径 + fenced code block / 内容如下。"""
+    import re
+    _bt = chr(96) * 3
+    path_re = (r"((?:dgtf_super_agent/(?:src|tests)|scripts|docs)/"
+               r"[A-Za-z0-9_./\-]+\.(?:py|js|md|json|txt))")
+    paths = list(re.finditer(path_re, t))
+    blocks = list(re.finditer(
+        re.escape(_bt) + r"[A-Za-z0-9_+.-]*\n(.*?)" + re.escape(_bt),
+        t, re.S))
+    files = []
+    if blocks and paths:
+        for b in blocks:
+            prev = [p for p in paths if p.start() < b.start()]
+            path = (prev[-1].group(1) if prev
+                    else (paths[0].group(1) if len(paths) == 1 else ""))
+            if not path:
+                continue
+            body = b.group(1).strip("\n")
+            if body:
+                files.append({"path": path, "content": body})
+        if files:
+            return files
+    if len(paths) == 1:
+        path = paths[0].group(1)
+        body = t[paths[0].end():]
+        body = re.split(r"确认交付|确认合并", body)[0]
+        body = re.sub(
+            r"^[^：:\n]*?(?:内容(?:为|如下|是)?|代码(?:为|如下)?)[：:]?",
+            "", body, count=1, flags=re.S)
+        body = body.replace(chr(96), "").strip("\n").strip()
+        if body:
+            return [{"path": path, "content": body}]
+    return []
+
+
 def _source_deliver_result(task: str, c: dict, emit=None):
     """对话框/内核源码交付：独立 worktree 改源码，默认只交付分支不合并。"""
     import json
@@ -653,13 +689,7 @@ def _source_deliver_result(task: str, c: dict, emit=None):
             payload = {}
     files = payload.get("files") if isinstance(payload, dict) else None
     if not files:
-        m = re.search(
-            r"(?:创建|写入|修改)源码文件\s*"
-            r"([A-Za-z0-9_./\-]+\.(?:py|js|md))[^\n]*?"
-            r"内容为(.+?)(?:确认交付|$)", t, re.S)
-        if m:
-            files = [{"path": m.group(1).strip(),
-                      "content": m.group(2).strip()}]
+        files = _extract_source_delivery_files(t)
     if not files:
         return {
             "schema": contracts.ENGINE_SCHEMA, "name": "sa_core",
