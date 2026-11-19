@@ -114,9 +114,26 @@ class TestChiefGuardian(unittest.TestCase):
             self.assertIn("app_up", events)
 
     def test_app_pid_change_is_tracked(self):
+        def _fake(pid):
+            if int(pid) == 222:
+                return {"ProcessId": 222, "ParentProcessId": 999,
+                        "Name": "pythonw.exe",
+                        "CommandLine": "pythonw dgtf_app/server.py --port 8765"}
+            if int(pid) == 999:
+                return {"ProcessId": 999, "Name": "powershell.exe",
+                        "CommandLine": "Stop-Process 8765; Start-Process pythonw server.py"}
+            return {}
+
         with tempfile.TemporaryDirectory() as td:
-            supervise(td, {"app": {"ok": True, "pid": 111}}, cooldown_s=9999)
-            supervise(td, {"app": {"ok": True, "pid": 222}}, cooldown_s=9999)
+            old = guard_mod._process_info
+            guard_mod._process_info = _fake
+            try:
+                supervise(td, {"app": {"ok": True, "pid": 111}},
+                          cooldown_s=9999)
+                supervise(td, {"app": {"ok": True, "pid": 222}},
+                          cooldown_s=9999)
+            finally:
+                guard_mod._process_info = old
             snap = status(td)
             self.assertEqual(snap["app_pid"], 222)
             self.assertEqual(snap["app_pid_changes"], 1)
@@ -125,6 +142,9 @@ class TestChiefGuardian(unittest.TestCase):
                       "guard_events.jsonl").read_text(encoding="utf-8")
             self.assertIn("app_pid_changed", events)
             self.assertIn('"external": true', events)
+            self.assertEqual(snap["last_external_app_source"]["ppid"], 999)
+            self.assertIn("Start-Process",
+                          snap["last_external_app_source"]["parent_cmd"])
 
     def test_app_flapping_metric(self):
         with tempfile.TemporaryDirectory() as td:

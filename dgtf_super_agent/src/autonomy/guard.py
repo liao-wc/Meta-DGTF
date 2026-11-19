@@ -190,6 +190,29 @@ def _dsh_process_running() -> bool:
         return False
 
 
+def _process_info(pid) -> dict:
+    """Windows 取进程 ParentProcessId/Name/CommandLine；只在外部重启时调用。"""
+    try:
+        pid = int(pid or 0)
+    except Exception:  # noqa: BLE001
+        return {}
+    if pid <= 0 or os.name != "nt":
+        return {}
+    ps = ("Get-CimInstance Win32_Process -Filter \"ProcessId=%d\" | "
+          "Select-Object ProcessId,ParentProcessId,Name,CommandLine | "
+          "ConvertTo-Json -Compress" % pid)
+    try:
+        r = subprocess.run(
+            ["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+            capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=8,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        out = (r.stdout or "").strip()
+        return json.loads(out) if out else {}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
 def _default_mission_launcher(root: Path) -> dict:
     """按需拉起 mission_worker（内核用常驻 OS 锁，重复启动会自行退出）。"""
     script = root / "scripts" / "mission_worker.py"
@@ -332,13 +355,30 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                              and 0 <= now - _last_restart <= 90)
             st["app_pid_change_history"] = list(
                 st.get("app_pid_change_history") or [])[-99:] + [now]
+            _src = {}
             if _external:
                 st["external_app_pid_changes"] = int(
                     st.get("external_app_pid_changes") or 0) + 1
                 st["last_external_app_pid_change_ts"] = now
+                # 外部重启来源：新 App 的父进程命令行（若父进程还活着）。
+                _app_info = _process_info(_pid) or {}
+                _ppid = 0
+                try:
+                    _ppid = int(_app_info.get("ParentProcessId") or 0)
+                except Exception:  # noqa: BLE001
+                    _ppid = 0
+                _parent = _process_info(_ppid) if _ppid else {}
+                _src = {"ppid": _ppid,
+                        "parent_name": str((_parent or {}).get("Name")
+                                           or "")[:120],
+                        "parent_cmd": str((_parent or {}).get("CommandLine")
+                                          or "")[:700]}
+                st["last_external_app_source"] = {
+                    "ts": now, "new_pid": _pid, **_src}
             _event(r, {"ts": now, "role": ROLE, "event": "app_pid_changed",
                        "old_pid": _old_pid, "new_pid": _pid,
                        "external": _external,
+                       "source": _src if _external else {},
                        "last_restart_age_s": (
                            round(now - _last_restart, 1)
                            if _last_restart else None)})
@@ -512,6 +552,8 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                     st.get("external_app_pid_changes") or 0),
                 "last_external_app_pid_change_ts": st.get(
                     "last_external_app_pid_change_ts"),
+                "last_external_app_source": st.get(
+                    "last_external_app_source"),
                 "app_uptime_s": st.get("app_uptime_s"),
                 "app_port_open": bool(st.get("app_port_open")),
                 "app_busy_ticks": int(st.get("app_busy_ticks") or 0),
@@ -582,6 +624,8 @@ def status(root=".") -> dict:
                 st.get("external_app_pid_changes") or 0),
             "last_external_app_pid_change_ts": st.get(
                 "last_external_app_pid_change_ts"),
+            "last_external_app_source": st.get(
+                "last_external_app_source"),
             "app_uptime_s": st.get("app_uptime_s"),
             "app_port_open": bool(st.get("app_port_open")),
             "app_busy_ticks": int(st.get("app_busy_ticks") or 0),
