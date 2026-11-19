@@ -1104,8 +1104,30 @@ def supervise(root=".", sensors: dict = None, launcher=None,
             _vi = {}
         _latest = str(_vi.get("latest") or "")
         _cur = str(_vi.get("current") or "")
+        _pend = dict(st.get("version_enter_pending") or {})
+        if _vi.get("ok") and _pend:
+            if _cur and str(_pend.get("to")) == _cur:
+                st["version_enters"] = int(
+                    st.get("version_enters") or 0) + 1
+                st["last_version_entered_at"] = now
+                st["version_enter_pending"] = {}
+                _rts = dict(st.get("evidence_refresh_ts") or {})
+                _rts["docs/app_version_latest.json"] = 0.0
+                st["evidence_refresh_ts"] = _rts
+                actions.append({"action": "auto_enter_version_ok",
+                                "from": _pend.get("from"), "to": _cur,
+                                "ts": now})
+                _event(r, {"ts": now, "role": ROLE,
+                           "event": "auto_enter_version_ok",
+                           "from": _pend.get("from"), "to": _cur})
+            elif (now - float(_pend.get("at") or 0) >= 600):
+                st["version_enter_pending"] = {}
+                _event(r, {"ts": now, "role": ROLE,
+                           "event": "auto_enter_version_timeout",
+                           "to": _pend.get("to"), "current": _cur})
         if (_vi.get("ok") and _vi.get("available")
-                and _latest and _latest != _cur):
+                and _latest and _latest != _cur
+                and not st.get("version_enter_pending")):
             st["version_latest_seen"] = _latest
             if (now - float(st.get("last_version_enter") or 0)
                     >= VERSION_ENTER_COOLDOWN_S):
@@ -1125,13 +1147,8 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                            "from": _cur, "to": _latest,
                            "result": _vr})
                 if _vr.get("ok"):
-                    st["version_enters"] = int(
-                        st.get("version_enters") or 0) + 1
-                    st["last_version_entered_at"] = now
-                    # 进入成功后立即允许 app_version 证据刷新，避免版本漂移停留。
-                    _rts = dict(st.get("evidence_refresh_ts") or {})
-                    _rts["docs/app_version_latest.json"] = 0.0
-                    st["evidence_refresh_ts"] = _rts
+                    st["version_enter_pending"] = {
+                        "from": _cur, "to": _latest, "at": now}
     arch = dict(s.get("architecture") or {})
     arch_bad = [a for a in (arch.get("anomalies") or [])
                 if str(a.get("kind") or "").startswith("arch_")]
