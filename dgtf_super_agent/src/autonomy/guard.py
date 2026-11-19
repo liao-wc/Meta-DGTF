@@ -490,6 +490,8 @@ _EVIDENCE_REFRESH = {
     "docs/proposals_self_review_latest.json": [
         "scripts/review_pending_proposals.py", "--json-out",
         "docs/proposals_self_review_latest.json"],
+    "docs/proposals_reassess_latest.json": [
+        "scripts/reassess_audit_proposals.py"],
     "docs/file_integrity_latest.json": ["scripts/file_integrity_check.py"],
     # 重证据：app_full_check 同时刷新 app_audit + ui_audit，12h 冷却。
     "docs/app_audit_latest.json": [
@@ -502,6 +504,7 @@ _EVIDENCE_COOLDOWN = {
     "docs/app_audit_latest.json": 43200.0,
     "docs/outputs_audit_latest.json": 7200.0,
     "docs/proposals_self_review_latest.json": 7200.0,
+    "docs/proposals_reassess_latest.json": 7200.0,
     "docs/file_integrity_latest.json": 7200.0,
 }
 
