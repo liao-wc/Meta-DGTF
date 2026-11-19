@@ -124,10 +124,55 @@ def _rss_mb(pid):
         return None
 
 
+_CPU_LAST = {}
+
+
+def _cpu_pct(pid):
+    """Windows 进程 CPU%（两次采样差分；首次用进程生命周期平均）。"""
+    try:
+        pid = int(pid or 0)
+    except Exception:  # noqa: BLE001
+        return None
+    if pid <= 0 or os.name != "nt":
+        return None
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        h = ctypes.windll.kernel32.OpenProcess(0x0400 | 0x0010, False, pid)
+        if not h:
+            return None
+        k = wintypes.FILETIME()
+        u = wintypes.FILETIME()
+        c = wintypes.FILETIME()
+        e = wintypes.FILETIME()
+        ok = ctypes.windll.kernel32.GetProcessTimes(
+            h, ctypes.byref(c), ctypes.byref(e),
+            ctypes.byref(k), ctypes.byref(u))
+        ctypes.windll.kernel32.CloseHandle(h)
+        if not ok:
+            return None
+        total = (((k.dwHighDateTime << 32) | k.dwLowDateTime)
+                 + ((u.dwHighDateTime << 32) | u.dwLowDateTime)) / 1e7
+        created = (((c.dwHighDateTime << 32) | c.dwLowDateTime) / 1e7
+                   - 11644473600)
+        now = time.time()
+        prev = _CPU_LAST.get(pid)
+        _CPU_LAST[pid] = (now, total)
+        if prev:
+            dt = now - prev[0]
+            if dt > 0:
+                return round(max(0.0, (total - prev[1]) / dt * 100.0), 1)
+        elapsed = max(0.1, now - created)
+        return round(max(0.0, total / elapsed * 100.0), 1)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def _worker(root: Path, name: str, pid_file: str) -> dict:
     pid = _read_pid(root / pid_file)
     return {"name": name, "pid": pid, "ok": bool(pid and _pid_alive(pid)),
-            "rss_mb": _rss_mb(pid)}
+            "rss_mb": _rss_mb(pid), "cpu_pct": _cpu_pct(pid)}
 
 
 def _chief(root: Path) -> dict:
@@ -319,9 +364,10 @@ def snapshot(root=".", sensors: dict = None, force: bool = False) -> dict:
     except Exception:  # noqa: BLE001
         _gpid = 0
     _app_rss = _rss_mb(_gpid)
+    _app_cpu = _cpu_pct(_gpid)
     comps["app"] = {
         "ok": app.get("ok"), "version": app.get("version"),
-        "rss_mb": _app_rss,
+        "rss_mb": _app_rss, "cpu_pct": _app_cpu,
         "health_ok": app.get("health_ok"),
         "health_busy": app.get("health_busy"),
         "local_chain_ok": app.get("local_chain_ok"),
@@ -382,10 +428,15 @@ def snapshot(root=".", sensors: dict = None, force: bool = False) -> dict:
     ]
     comps["workers"] = workers
     _wrss = round(sum(float(w.get("rss_mb") or 0) for w in workers), 1)
+    _wcpu = round(sum(float(w.get("cpu_pct") or 0) for w in workers), 1)
     comps["workers_rss_mb"] = _wrss
+    comps["workers_cpu_pct"] = _wcpu
     if _app_rss and _app_rss > 2000:
         anomalies.append({"kind": "app_memory_high", "severity": "med",
                           "detail": "rss_mb=%s" % _app_rss})
+    if _app_cpu is not None and float(_app_cpu) > 90:
+        anomalies.append({"kind": "app_cpu_high", "severity": "med",
+                          "detail": "cpu_pct=%s" % _app_cpu})
     if _wrss > 4000:
         anomalies.append({"kind": "workers_memory_high", "severity": "low",
                           "detail": "rss_mb=%s" % _wrss})

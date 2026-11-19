@@ -180,6 +180,9 @@ python scripts/app_system_check.py --repair    # 巡检：缺失时自动拉起�
   全域健康在 flapping 时追加 `app_flapping`(med) 风险项。
 - **延迟覆盖**：App `/api/health` 记录 `latency_ms`，>3000ms 报 `app_slow`(med)；
   BGE/LLM 健康探测记录延迟，>2000ms 报 `service_slow`(low)。
+- **CPU 覆盖**：App/worker 的 `cpu_pct`（两次采样差分）进入全域快照；
+  App CPU>90% 报 `app_cpu_high`(med)；heartbeat/系统检查展示
+  `local_llm_repairs/bge_repairs/tsa_repairs`。
 - **内存/版本覆盖**：App 与常驻 worker 的 WorkingSet（MB）进入快照；
   App>2000MB 报 `app_memory_high`(med)，workers 合计>4000MB 报
   `workers_memory_high`(low)；live App 版本与 docs/app_version_latest 不一致报

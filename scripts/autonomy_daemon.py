@@ -130,6 +130,10 @@ def main() -> int:
                         app_pid_changes=(g.get("state") or {}).get("app_pid_changes"),
                         external_app_pid_changes=(g.get("state") or {}).get(
                             "external_app_pid_changes"),
+                        bge_repairs=(g.get("state") or {}).get("bge_repairs"),
+                        tsa_repairs=(g.get("state") or {}).get("tsa_repairs"),
+                        local_llm_repairs=(g.get("state") or {}).get(
+                            "local_llm_repairs"),
                         app_pid_changes_1h=(g.get("state") or {}).get(
                             "app_pid_changes_1h"),
                         app_outages_1h=(g.get("state") or {}).get(

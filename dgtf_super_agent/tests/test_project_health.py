@@ -90,6 +90,23 @@ class TestProjectHealth(unittest.TestCase):
         if os.name == "nt":
             self.assertGreater(ph._rss_mb(os.getpid()), 0)
 
+    def test_app_cpu_high_is_reported(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, m = self._mk(td)
+            (m / "autonomy" / "guard.json").write_text(
+                json.dumps({"app_pid": os.getpid()}), encoding="utf-8")
+            old = ph._cpu_pct
+            ph._cpu_pct = lambda pid: 95.0
+            try:
+                d = ph.snapshot(td, {"app": {"ok": True},
+                                     "dsh": {"ok": True},
+                                     "architecture": {"ok": True}}, force=True)
+            finally:
+                ph._cpu_pct = old
+        self.assertIn("app_cpu_high",
+                      {a.get("kind") for a in d["anomalies"]})
+        self.assertEqual(d["components"]["app"]["cpu_pct"], 95.0)
+
     def test_app_flapping_is_reported(self):
         with tempfile.TemporaryDirectory() as td:
             root, m = self._mk(td)
