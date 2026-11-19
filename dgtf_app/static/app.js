@@ -21585,10 +21585,16 @@ function _saHistOpen(open) {
     _saHistRenderList();
     const qEl = document.getElementById("sa-hist-q");
     if (qEl) { qEl.value = ""; }
-    if (btn) btn.classList.add("on");
+    if (btn) {
+      btn.classList.add("on");
+      btn.setAttribute("aria-expanded", "true");
+    }
   } else {
     pop.classList.add("hidden");
-    if (btn) btn.classList.remove("on");
+    if (btn) {
+      btn.classList.remove("on");
+      btn.setAttribute("aria-expanded", "false");
+    }
   }
 }
 

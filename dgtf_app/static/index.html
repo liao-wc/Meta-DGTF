@@ -1193,8 +1193,8 @@
         <button type="button" id="dsh-follow-btn" class="ghost dsh-follow-btn" data-tip="跟随最新消息：蓝灯闪烁=跟随中，点击暂停" aria-label="跟随最新消息：跟随中" aria-pressed="true"><span class="follow-led" aria-hidden="true"></span></button>
         <span id="dsh-elapsed" class="dsh-elapsed hidden"></span><span id="rl-files" class="rl-files"></span>
         <span id="sa-history-wrap" class="hidden">
-          <button type="button" id="sa-hist-btn" class="history-badge" data-tip="打开会话列表（可搜索），选中即载入">载入历史会话</button>
-          <div id="sa-hist-pop" class="sa-hist-pop hidden">
+          <button type="button" id="sa-hist-btn" class="history-badge" data-tip="打开会话列表（可搜索），选中即载入" aria-haspopup="dialog" aria-controls="sa-hist-pop" aria-expanded="false">载入历史会话</button>
+          <div id="sa-hist-pop" class="sa-hist-pop hidden" role="dialog" aria-label="历史会话">
             <div class="sa-hist-head">
               <span class="sa-hist-title">会话</span>
               <button type="button" id="sa-hist-close" class="sa-hist-close">关闭</button>
