@@ -61,6 +61,9 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
   `_default_tsa_launcher`，约 3s 内 8788 恢复（新 pid 27860，日志
   `chief_tsa.log`），验证兜底 launch 路径可用；guardian 自动触发路径由
   `bge/tsa_down + worker 不存活` 单测覆盖。
+- **TSA 自动触发实测（2026-11-19 17:38）**：杀掉 TSA 27860 + 总守护 3288，新守护首轮
+  项目快照即见 `tsa_down` → 触发 `repair_tsa`，8788 恢复（pid 24364，
+  `tsa_repairs=1`），证明自动触发路径端到端可用（不止 launcher）。
 - **本地 LLM 兜底**：项目健康报 `local_llm_down` 且 App 正常时，总守护直接拉起
   8772（离线环境、日志 `dgtf_memory/chief_local_llm.log`，300s 冷却）；
   BGE/TSA 仍由 App 侧 watchdog 管理。
