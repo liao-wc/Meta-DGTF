@@ -60,6 +60,9 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **无头浏览器父进程归因**：扫描到 headless 时补父进程名/命令行（只多查 1 次），
   告警里能直接看到是哪个 shell/DSH 会话拉起的；系统检查“App 总守护”详情带
   automation=headlessN/bgeN。
+- **限流动作静默闭环**：外部风暴 1h 未再出现（last_restart_hot_seen 超 1h）时，
+  自动关闭 restart_rate_limit 动作（事件 restart_rate_limit_quiet_resolved）；
+  若风暴复现会重新创建。
 - **限流动作自动闭环**：每 5min 检查 server.py 是否含
   `DGTF_RESTART_LIMIT/rate_limited/restart_rate_limit` 标记；App 实现限流后
   自动关闭 `guardian:restart_rate_limit` 动作（事件 restart_rate_limit_implemented）。

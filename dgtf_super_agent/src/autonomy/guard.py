@@ -848,15 +848,29 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                            "event": "restart_rate_limit_implemented",
                            "result": _rlr})
     # 规则兜底：重启风暴无法自解时，升级为“App 重启端点限流”的可执行改进动作。
-    if (int(st.get("app_pid_changes_1h") or 0) >= 8 and (
-            now - float(st.get("last_rate_limit_action") or 0) >= 3600)):
-        st["last_rate_limit_action"] = now
-        _ensure_open_action(
-            r, "guardian:restart_rate_limit",
-            "App 1h 内重启 %d 次（外部自动化触发）。建议为 /api/app/restart "
-            "增加 1h 限流（如 3 次/h，保留 busy 409 语义），并停止外部 "
-            "Selenium/无头会话；需 App 版本协调。" % int(
-                st.get("app_pid_changes_1h") or 0))
+    _hot_now = int(st.get("app_pid_changes_1h") or 0) >= 8
+    if _hot_now:
+        st["last_restart_hot_seen"] = now
+        if now - float(st.get("last_rate_limit_action") or 0) >= 3600:
+            st["last_rate_limit_action"] = now
+            _ensure_open_action(
+                r, "guardian:restart_rate_limit",
+                "App 1h 内重启 %d 次（外部自动化触发）。建议为 /api/app/restart "
+                "增加 1h 限流（如 3 次/h，保留 busy 409 语义），并停止外部 "
+                "Selenium/无头会话；需 App 版本协调。" % int(
+                    st.get("app_pid_changes_1h") or 0))
+    elif (st.get("last_restart_hot_seen")
+          and (now - float(st.get("last_restart_hot_seen") or 0) >= 3600)
+          and "guardian:restart_rate_limit"
+          in _open_guardian_signatures(r)):
+        _rlq = _resolve_guardian_action(
+            r, "guardian:restart_rate_limit")
+        if _rlq.get("resolved"):
+            actions.append({"action": "resolve_restart_rate_limit_quiet",
+                            "result": _rlq, "ts": now})
+            _event(r, {"ts": now, "role": ROLE,
+                       "event": "restart_rate_limit_quiet_resolved",
+                       "result": _rlq})
     # 自动化归因：flapping 时每 5min 只读扫描无头浏览器/BGE 进程数。
     _scan_iv = (60.0 if (int(st.get("headless_count") or 0) > 0
                          or int(st.get("selenium_procs") or 0) > 0)

@@ -538,6 +538,27 @@ class TestChiefGuardian(unittest.TestCase):
             self.assertEqual(row["status"], "done")
             self.assertEqual(row.get("resolved_by"), "guardian_auto")
 
+    def test_restart_rate_limit_action_quiet_resolved(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            now = time.time()
+            (root / "dgtf_memory").mkdir(parents=True, exist_ok=True)
+            (root / "dgtf_memory" / "improvement_actions.jsonl").write_text(
+                json.dumps({"id": "r1",
+                            "signature": "guardian:restart_rate_limit",
+                            "action": "x", "status": "open",
+                            "at": now - 5000}) + "\n",
+                encoding="utf-8")
+            st = guard_mod._load_state(root)
+            st["last_restart_hot_seen"] = now - 4000
+            guard_mod._save_state(root, st)
+            supervise(td, {"app": {"ok": True, "pid": 1}},
+                      cooldown_s=9999, automation_scanner=lambda: {})
+            row = json.loads((root / "dgtf_memory" /
+                              "improvement_actions.jsonl").read_text(
+                                  encoding="utf-8").strip().splitlines()[-1])
+            self.assertEqual(row["status"], "done")
+
     def test_chief_restart_pid_change_is_not_external(self):
         with tempfile.TemporaryDirectory() as td:
             down = {"app": {"ok": False, "error": "down", "pid": 111,
