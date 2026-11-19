@@ -1,0 +1,8 @@
+{
+ "schema": "dgtf.dialog_nl_long_task.v1",
+ "ts": 1795123647.4767609,
+ "text": "自然语言长任务：读取 docs/acceptance_latest.json，然后写入 tmp/nl_dialog.txt 内容为 NL_DIALOG_OK，然后验证 tmp/nl_dialog.txt 包含 NL_DIALOG_OK。确认执行\n05:27\n查看执行过程\n长任务完成：3/3 步完成\n1. read docs/acceptance_latest.json ok（4919 字）\n2. write tmp/nl_dialog.txt ok（12 B）\n3. verify tmp/nl_dialog.txt ok\n05:27",
+ "file_exists": true,
+ "file_content": "NL_DIALOG_OK",
+ "ok": true
+}

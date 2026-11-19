@@ -844,6 +844,48 @@ def _run_cancellable(cmd, cwd, timeout_s, cancel_path):
             "canceled": canceled, "timed_out": timed_out}
 
 
+def _parse_nl_long_steps(t: str):
+    """自然语言长任务 → steps（受限模板，无法解析则返回空）。"""
+    import re
+    s = str(t or "").strip()
+    s = re.sub(r"^(?:自然语言)?长任务[：:]\s*", "", s)
+    s = re.split(r"确认执行|确认交付|确认合并", s)[0]
+    path = r"[A-Za-z0-9_./\\-]+\.(?:json|txt|py|js|md)(?![A-Za-z0-9_])"
+    steps = []
+    for raw in re.split(r"(?:然后|接着|之后|再|；|;|。|，|,)", s):
+        c = str(raw or "").strip()
+        if not c:
+            continue
+        m = re.search(r"(?:读取|读|查看|打开)\s*(?P<path>" + path + ")", c)
+        if m:
+            steps.append({"op": "read", "path": m.group("path")})
+            continue
+        m = re.search(r"(?:写入|写|生成)\s*(?P<path>" + path
+                      + r")\s*(?:内容(?:为|是)?\s*[：:]?)?\s*(?P<body>.*)$", c)
+        if m and m.group("body").strip():
+            steps.append({"op": "write", "path": m.group("path"),
+                          "content": m.group("body").strip()})
+            continue
+        m = re.search(r"(?:编译|py_compile)\s*(?P<path>" + path + ")", c)
+        if m:
+            steps.append({"op": "py_compile", "path": m.group("path")})
+            continue
+        m = re.search(r"(?:验证|检查|确认)\s*(?P<path>" + path
+                      + r")(?:\s*(?:包含|内容为)\s*(?P<exp>.+))?", c)
+        if m:
+            step = {"op": "verify", "path": m.group("path")}
+            if m.group("exp"):
+                step["expect_contains"] = m.group("exp").strip()
+            steps.append(step)
+            continue
+        m = re.search(r"(?:测试|运行测试|跑测试)\s*(?P<target>[A-Za-z0-9_.]+)", c)
+        if m:
+            steps.append({"op": "test", "target": m.group("target")})
+            continue
+        return []
+    return steps if len(steps) >= 2 else []
+
+
 def _long_task_result(task: str, c: dict, emit=None):
     """对话框长链路任务：read/write/verify/source_delivery/py_compile/test + 断点续跑。"""
     import json
@@ -875,13 +917,16 @@ def _long_task_result(task: str, c: dict, emit=None):
         spec = {"timeout_s": state.get("timeout_s") or 0}
     else:
         idx = t.find("{")
-        if idx < 0:
-            return None
-        try:
-            spec, _ = json.JSONDecoder().raw_decode(t[idx:])
-        except Exception:
-            return None
-        steps = spec.get("steps") if isinstance(spec, dict) else None
+        spec = {}
+        if idx >= 0:
+            try:
+                spec, _ = json.JSONDecoder().raw_decode(t[idx:])
+            except Exception:
+                return None
+            steps = spec.get("steps") if isinstance(spec, dict) else None
+        else:
+            spec = {}
+            steps = _parse_nl_long_steps(t)
         if not isinstance(steps, list) or not steps:
             return None
         start = 0

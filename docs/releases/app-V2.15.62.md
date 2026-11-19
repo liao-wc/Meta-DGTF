@@ -38,3 +38,10 @@
 - 同时 2 个源码交付并发执行，均 ok。
 - 期间 long/tasks API 68 次采样：mean 0.023s，max 0.103s。
 - 证据：docs/reports/long_task_concurrency_20261120.json
+
+## 自然语言长任务（补充）
+- 支持无 JSON 的自然语言步骤：读取/写入/验证/编译/测试/交付。
+- 解析失败一律拒绝，不做部分猜测；至少 2 步才执行。
+- 实机：读取 acceptance → 写入 tmp/nl_dialog.txt → 验证，3/3 PASS。
+- 单测：自然语言 3 步解析 + 执行 PASS。
+- 证据：docs/reports/dialog_nl_long_task_20261120.json、docs/ui_dialog_nl_long_task.png

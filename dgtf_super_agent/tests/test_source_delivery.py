@@ -12,6 +12,7 @@ from dgtf_super_agent.src.source_delivery import (
     deliver, list_deliveries, merge_delivery)
 from dgtf_super_agent.src.dgtf_arch.sa_core import (
     _long_progress_dir, _long_progress_get, _long_state_dir, _long_task_result,
+    _parse_nl_long_steps,
     _run_cancellable,
     cancel_long_task,
     _source_deliver_result)
@@ -318,6 +319,25 @@ class TestSourceDelivery(unittest.TestCase):
         rid = (out.get("meta") or {}).get("resume_id")
         pg = _long_progress_get(td, rid)
         self.assertEqual((pg or {}).get("status"), "canceled")
+
+
+    def test_natural_language_long_task(self):
+        td = self._repo()
+        (td / "docs").mkdir(exist_ok=True)
+        (td / "docs/base.md").write_text("base-ok", encoding="utf-8")
+        _git(td, "add", "-A")
+        _git(td, "commit", "-qm", "docs")
+        task = ("自然语言长任务：读取 docs/base.md，"
+                "然后写入 tmp/nl_out.txt 内容为 NL_OK，"
+                "然后验证 tmp/nl_out.txt 包含 NL_OK。确认执行")
+        steps = _parse_nl_long_steps(task)
+        self.assertEqual([x.get("op") for x in steps],
+                         ["read", "write", "verify"])
+        out = _long_task_result(task, {
+            "root": str(td), "permission": "danger-full-access"})
+        self.assertTrue(out.get("ok"), out)
+        self.assertEqual(
+            (td / "tmp/nl_out.txt").read_text(encoding="utf-8"), "NL_OK")
 
 
 if __name__ == "__main__":
