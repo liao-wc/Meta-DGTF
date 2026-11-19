@@ -41,6 +41,9 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **自适应归因频率**：上次扫描命中 headless 时，下一次扫描间隔缩到 60s（否则 300s），
   提高抓到外部短时自动化的概率；BGE 重复实例同时写 open 动作
   `guardian:bge_duplicate`。
+- **外部动作进全域健康**：actions 组件暴露 open_external/签名/最老年龄；
+  open guardian 动作报 `external_automation_action`(low)，超过 1h 报
+  `external_automation_unresolved`(med)；动作年龄兼容 at 字段。
 - **动作自动闭环**：外部 headless/BGE 重复条件消失 **30min** 后，总守护自动把对应
   open 动作置 done（resolved_by=guardian_auto，事件 action_auto_resolved）；复现时重新创建。
 - **外部自动化升级为改进动作**：检测到 headless 即写 `improvement_actions.jsonl`

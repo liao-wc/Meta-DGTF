@@ -306,6 +306,9 @@ def _actions(root: Path) -> dict:
     counts = {"open": 0, "done": 0, "other": 0}
     now = time.time()
     oldest = 0.0
+    ext_open = 0
+    ext_sigs = []
+    ext_oldest = 0.0
     try:
         lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
     except Exception:  # noqa: BLE001
@@ -319,12 +322,22 @@ def _actions(root: Path) -> dict:
         counts[st if st in counts else "other"] += 1
         if st == "open":
             try:
-                oldest = max(oldest, now - float(
-                    row.get("created") or row.get("updated") or now))
+                _age = now - float(
+                    row.get("created") or row.get("updated")
+                    or row.get("at") or now)
+                oldest = max(oldest, _age)
             except Exception:  # noqa: BLE001
-                pass
+                _age = 0.0
+            if str(row.get("signature") or "").startswith("guardian:"):
+                ext_open += 1
+                ext_sigs.append(str(row.get("signature"))[:80])
+                ext_oldest = max(ext_oldest, _age)
     return {"available": True, **counts,
-            "oldest_open_s": (round(oldest, 1) if oldest else 0.0)}
+            "oldest_open_s": (round(oldest, 1) if oldest else 0.0),
+            "open_external": ext_open,
+            "open_external_signatures": ext_sigs[-5:],
+            "oldest_external_open_s": (round(ext_oldest, 1)
+                                       if ext_oldest else 0.0)}
 
 
 def _evidence(root: Path) -> dict:
@@ -513,6 +526,19 @@ def snapshot(root=".", sensors: dict = None, force: bool = False) -> dict:
     # 内容仍是旧 pid 属正常，不做异常（claim_next 用 msvcrt/fcntl 锁）。
     actions = _actions(r)
     comps["actions"] = actions
+    try:
+        _ex = int(actions.get("open_external") or 0)
+        if _ex > 0:
+            _sev = "med" if float(
+                actions.get("oldest_external_open_s") or 0) >= 3600 else "low"
+            anomalies.append({
+                "kind": ("external_automation_unresolved" if _sev == "med"
+                         else "external_automation_action"),
+                "severity": _sev,
+                "detail": ",".join(
+                    actions.get("open_external_signatures") or [])})
+    except Exception:  # noqa: BLE001
+        pass
     if int(actions.get("open") or 0) > 20:
         anomalies.append({"kind": "actions_backlog", "severity": "low",
                           "detail": str(actions.get("open"))})

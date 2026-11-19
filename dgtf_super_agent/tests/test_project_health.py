@@ -250,6 +250,22 @@ class TestProjectHealth(unittest.TestCase):
                       {a.get("kind") for a in d["anomalies"]})
         self.assertEqual(d["components"]["actions"]["open"], 1)
 
+    def test_external_automation_action_is_reported(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, m = self._mk(td)
+            (m / "improvement_actions.jsonl").write_text(
+                json.dumps({"id": "g1", "status": "open",
+                            "signature": "guardian:headless_automation",
+                            "action": "x",
+                            "at": time.time() - 4000}) + "\n",
+                encoding="utf-8")
+            d = ph.snapshot(td, {"app": {"ok": True},
+                                 "dsh": {"ok": True},
+                                 "architecture": {"ok": True}}, force=True)
+        kinds = {a.get("kind") for a in d["anomalies"]}
+        self.assertIn("external_automation_unresolved", kinds)
+        self.assertEqual(d["components"]["actions"]["open_external"], 1)
+
     def test_slow_local_service_is_reported(self):
         with tempfile.TemporaryDirectory() as td:
             root, m = self._mk(td)
