@@ -228,6 +228,7 @@ def _restarts(root: Path) -> dict:
             "app_pid_changes": _i("app_pid_changes"),
             "app_outages": _i("app_outages"),
             "headless_count": _i("headless_count"),
+            "selenium_procs": _i("selenium_procs"),
             "bge_procs": _i("bge_procs"),
             "automation_scan_ts": _scan_ts,
             "automation_scan_age_s": (round(time.time() - _scan_ts, 1)
@@ -484,6 +485,12 @@ def snapshot(root=".", sensors: dict = None, force: bool = False) -> dict:
                               "severity": "low",
                               "detail": "count=%s" % restarts.get(
                                   "headless_count")})
+        if (int(restarts.get("selenium_procs") or 0) > 0
+                and _scan_age < 900):
+            anomalies.append({"kind": "selenium_automation",
+                              "severity": "low",
+                              "detail": "selenium=%s" % restarts.get(
+                                  "selenium_procs")})
         if int(restarts.get("bge_procs") or 0) > 2:
             anomalies.append({"kind": "bge_duplicate", "severity": "low",
                               "detail": "bge_procs=%s" % restarts.get(

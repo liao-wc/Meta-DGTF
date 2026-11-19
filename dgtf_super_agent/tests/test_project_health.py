@@ -223,6 +223,20 @@ class TestProjectHealth(unittest.TestCase):
         self.assertEqual(d["components"]["restarts"]["headless_count"], 2)
         self.assertEqual(d["components"]["restarts"]["bge_procs"], 4)
 
+    def test_selenium_automation_is_reported(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, m = self._mk(td)
+            (m / "autonomy").mkdir(parents=True, exist_ok=True)
+            (m / "autonomy" / "guard.json").write_text(json.dumps({
+                "selenium_procs": 2,
+                "automation_scan_ts": time.time()}), encoding="utf-8")
+            d = ph.snapshot(td, {"app": {"ok": True},
+                                 "dsh": {"ok": True},
+                                 "architecture": {"ok": True}}, force=True)
+        kinds = {a.get("kind") for a in d["anomalies"]}
+        self.assertIn("selenium_automation", kinds)
+        self.assertEqual(d["components"]["restarts"]["selenium_procs"], 2)
+
     def test_version_drift_is_reported(self):
         with tempfile.TemporaryDirectory() as td:
             root, m = self._mk(td)
