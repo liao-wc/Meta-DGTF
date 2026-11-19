@@ -43,6 +43,8 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **App 内部健康覆盖**：`/api/health` 的 ok、local_chain.ok、checks 失败项、
   warnings 数、stale 进入 `sensors.app`/全域快照；local_chain 降级、
   health 失败/检查项失败报 med，stale 报 low。
+- **改进动作覆盖**：`improvement_actions.jsonl` 的 open/done 与最老 open 年龄进入
+  全域快照；open>20 报 `actions_backlog`(low)，最老 open>7d 报 `actions_stale`(med)。
 - **队列覆盖**：`super_agent_queue.json` 的 queued/running/done/error 与最老
   queued 年龄进入全域快照；queued>0 且最老 >600s 报 `queue_stalled`(med)，
   queued>20 报 `queue_backlog`(low)。

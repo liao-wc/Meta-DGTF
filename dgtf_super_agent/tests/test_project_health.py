@@ -84,6 +84,22 @@ class TestProjectHealth(unittest.TestCase):
         self.assertNotIn("mission_claim_lock_stale", kinds)
         self.assertEqual(d["components"]["missions"]["stale_n"], 1)
 
+    def test_stale_open_action_is_reported(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, m = self._mk(td)
+            (m / "improvement_actions.jsonl").write_text(
+                json.dumps({"id": "a1", "status": "open",
+                            "action": "x",
+                            "created": time.time() - 8 * 86400},
+                           ensure_ascii=False) + "\n",
+                encoding="utf-8")
+            d = ph.snapshot(td, {"app": {"ok": True},
+                                 "dsh": {"ok": True},
+                                 "architecture": {"ok": True}}, force=True)
+        self.assertIn("actions_stale",
+                      {a.get("kind") for a in d["anomalies"]})
+        self.assertEqual(d["components"]["actions"]["open"], 1)
+
     def test_slow_local_service_is_reported(self):
         with tempfile.TemporaryDirectory() as td:
             root, m = self._mk(td)

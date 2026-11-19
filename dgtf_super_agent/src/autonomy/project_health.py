@@ -175,6 +175,33 @@ def _queue(root: Path) -> dict:
             "oldest_queued_s": (round(oldest, 1) if oldest else 0.0)}
 
 
+def _actions(root: Path) -> dict:
+    """改进动作积压：improvement_actions.jsonl 的 open/done 与最老 open 年龄。"""
+    p = root / "dgtf_memory" / "improvement_actions.jsonl"
+    counts = {"open": 0, "done": 0, "other": 0}
+    now = time.time()
+    oldest = 0.0
+    try:
+        lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
+    except Exception:  # noqa: BLE001
+        return {"available": False, **counts, "oldest_open_s": None}
+    for line in lines:
+        try:
+            row = json.loads(line)
+        except Exception:  # noqa: BLE001
+            continue
+        st = str(row.get("status") or "other")
+        counts[st if st in counts else "other"] += 1
+        if st == "open":
+            try:
+                oldest = max(oldest, now - float(
+                    row.get("created") or row.get("updated") or now))
+            except Exception:  # noqa: BLE001
+                pass
+    return {"available": True, **counts,
+            "oldest_open_s": (round(oldest, 1) if oldest else 0.0)}
+
+
 def _evidence(root: Path) -> dict:
     out = {}
     for rel, max_age in (
@@ -295,6 +322,14 @@ def snapshot(root=".", sensors: dict = None, force: bool = False) -> dict:
                           "detail": str((missions.get("counts") or {}).get("blocked"))})
     # claim.lock 是常驻 OS 锁文件，内容是最后一次持有者 pid；进程退出后
     # 内容仍是旧 pid 属正常，不做异常（claim_next 用 msvcrt/fcntl 锁）。
+    actions = _actions(r)
+    comps["actions"] = actions
+    if int(actions.get("open") or 0) > 20:
+        anomalies.append({"kind": "actions_backlog", "severity": "low",
+                          "detail": str(actions.get("open"))})
+    if float(actions.get("oldest_open_s") or 0) > 7 * 86400:
+        anomalies.append({"kind": "actions_stale", "severity": "med",
+                          "detail": "oldest_s=%s" % actions.get("oldest_open_s")})
     queue = _queue(r)
     comps["queue"] = queue
     if int(queue.get("queued") or 0) > 0:
