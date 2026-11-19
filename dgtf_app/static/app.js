@@ -20182,6 +20182,7 @@ async function loadSaDeliveries() {
   try {
     const d = await api("/api/super_agent/source/deliveries?limit=8");
     const rows = (d && d.deliveries) || [];
+    window.__saDeliveryRows = rows;
     if (!rows.length) { box.textContent = "暂无源码交付记录"; return; }
     box.textContent = rows.map(function (r) {
       return "id=" + String(r.id || "")
@@ -20216,6 +20217,39 @@ async function mergeSaDelivery() {
   } catch (e) {
     if (box) box.textContent = "合并失败：" + String(e).slice(0, 200);
   }
+}
+async function showSaDeliveryDetail() {
+  const inp = document.getElementById("sa-delivery-id");
+  const box = document.getElementById("sa-delivery-detail-dump");
+  if (!box) return;
+  const id = String((inp && inp.value) || "").trim();
+  let rows = window.__saDeliveryRows || [];
+  if (!rows.length) {
+    try {
+      const d = await api("/api/super_agent/source/deliveries?limit=8");
+      rows = (d && d.deliveries) || [];
+      window.__saDeliveryRows = rows;
+    } catch (_) { rows = []; }
+  }
+  const r = rows.find(function (x) { return String(x.id || "") === id; })
+    || rows[0];
+  if (!r) { box.textContent = "没有可查看的交付记录"; return; }
+  const lines = [];
+  lines.push("id=" + String(r.id || ""));
+  lines.push("branch=" + String((r.worktree || {}).branch || ""));
+  lines.push("commit=" + String(r.commit_hash || ""));
+  lines.push("status=" + (r.merged ? "已合并" : "待合并")
+    + " · tests=" + (r.tests_ok ? "ok" : "fail"));
+  lines.push("files=" + ((r.files || []).join(", ") || "-"));
+  if (r.error) lines.push("error=" + String(r.error));
+  if (r.diff) lines.push("----- diff -----\n" + String(r.diff).slice(0, 4000));
+  const tests = Array.isArray(r.tests) ? r.tests : [];
+  tests.forEach(function (t, i) {
+    lines.push("----- test " + (i + 1) + " ok=" + !!t.ok
+      + " -----\n" + String((t.argv || []).join(" "))
+      + "\n" + String(t.output || "").slice(0, 1200));
+  });
+  box.textContent = lines.join("\n");
 }
 async function loadSaTrace() {
   const inp = document.getElementById("sa-trace-id");
@@ -20324,6 +20358,8 @@ function _saInitApproval() {
   if (_dlr) _dlr.addEventListener("click", function () { loadSaDeliveries(); });
   const _dlm = document.getElementById("sa-delivery-merge");
   if (_dlm) _dlm.addEventListener("click", function () { mergeSaDelivery(); });
+  const _dld = document.getElementById("sa-delivery-detail");
+  if (_dld) _dld.addEventListener("click", function () { showSaDeliveryDetail(); });
   const close = document.getElementById("sa-op-result-close");
   if (close) close.addEventListener("click", function () {
     const b = document.getElementById("sa-op-result");

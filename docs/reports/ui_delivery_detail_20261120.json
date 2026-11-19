@@ -1,0 +1,4 @@
+{
+ "ok": true,
+ "text": "id=sd-3d64a673c322\nbranch=autonomy/20261120-014955-3543ca\ncommit=3d64a673c322c25e22fb7c777fd83ce4c4544ad5\nstatus=已合并 · tests=ok\nfiles=dgtf_super_agent/src/ui_delivery_smoke.py\n----- diff -----\n3d64a673 source delivery: UI delivery smoke\n dgtf_super_agent/src/ui_delivery_smoke.py | 4 ++++\n 1 file changed, 4 insertions(+)\n\n\n----- test 1 ok=true -----\nC:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\pythonw.exe -m py_compile dgtf_super_agent/src/ui_delivery_smoke.py\n\n"
+}
