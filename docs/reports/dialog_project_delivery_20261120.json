@@ -1,0 +1,11 @@
+{
+ "schema": "dgtf.dialog_project_delivery.v1",
+ "ts": 1795144225.5448797,
+ "task": "源码交付：{\"files\": [{\"path\": \"dgtf_super_agent/src/dialog_delivery_demo.py\", \"content\": \"DEMO = 1\\n\"}]} 确认交付",
+ "text": "源码交付：{\"files\": [{\"path\": \"dgtf_super_agent/src/dialog_delivery_demo.py\", \"content\": \"DEMO = 1\\n\"}]} 确认交付\n11:10\n查看执行过程\n源码交付完成：branch=autonomy/20261120-111038-a529de · commit=7cc283fbddde · worktree=C:\\Users\\18432\\AppData\\Local\\Temp\\sa_deliver_dip0vz9c\\20261120-111038-a529de · 待合并\n11:10",
+ "branch": "autonomy/20261120-111038-a529de",
+ "main_exists": false,
+ "ok": true,
+ "ui_marker": "源码交付完成",
+ "branch_commit": "7cc283fbddde"
+}

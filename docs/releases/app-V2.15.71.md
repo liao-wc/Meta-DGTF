@@ -13,3 +13,11 @@
 
 ## 测试
 - source_delivery tests 26 PASS（新增 explain guard / worktree cleanup）。
+## 全量验收 + 对话框源码交付（补充）
+- full acceptance：PASS 40 / SKIP 9 / FAIL 0。
+- 对话框输入源码交付 JSON（单文件）：
+  - 源码交付完成
+  - branch=autonomy/20261120-111038-a529de
+  - commit=7cc283fbddde
+  - 主仓未合并（main_exists=false）
+- 证据：docs/reports/dialog_project_delivery_20261120.json、docs/ui_dialog_project_delivery.png
