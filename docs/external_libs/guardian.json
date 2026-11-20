@@ -3,15 +3,130 @@
   "results": [
     {
       "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261120_204818",
+      "question": "成年人正常心率是多少次每分钟",
+      "answer_excerpt": "成年人安静状态下的正常心率通常为每分钟60～100次（窦性心律）。经常运动的人群静息心率可偏低，约50～60次/分且无不适，多属生理性；低于60次/分称心动过缓，高于100次/分称心动过速，需结合症状、心电图及基础疾病判断。测量应在安静休息5～10分钟后进行。\n\n保留的张力/未判定：60～100次/分是人群参考区间，个体“正常”基线存在差异，运动人群与老年人的合理范围可超出该区间。\n残余风险：未提供具体个体的年龄、体能、用药与症状信息，无法判断其心率是否属个体正常；单次测量可能受情绪、咖啡因、发热等影响。\n证伪条件：若出现经心电图证实的病理性心动过缓或心动过速（如持续<50次/分伴晕厥，或>100次/分伴心悸胸闷），或大规模人群研究显示健康成人静息心率参考区间显著偏离60～100次/分，则本回答的区间表述需修正。",
+      "status": "partial",
+      "reason": "对答案本身的评价成立，AI双评一致判为 solved，但确定性规则验证因证据数为0判为 fail、外部基准题面未匹配，三项验证未达到完整一致，故整体为 partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-a0b7d823-1f6a-4dd4-9cce-2d8bde09265c",
+      "completed_at": "2026-11-20T20:49:13",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "solved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案准确给出成人静息心率60～100次/分这一核心结论，并合理补充运动人群、心动过缓或过速及测量条件等必要说明，完整且无明显错误。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261120_204641",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "HTTP 404 状态码表示服务器无法找到客户端请求的资源。它是客户端错误类（4xx）状态码，常见含义是：请求的 URL 对应的页面、文件或接口在服务器上不存在，或已被移除、改名，或从未存在。服务器本身可以正常响应，只是没有匹配到该请求目标。常见触发场景包括：链接拼写错误、资源被删除、路由未配置、URL 大小写或路径不匹配。与 410 Gone 不同，404 不声明资源是永久消失；与 500 不同，404 不是服务器内部故障。实践中，网站常自定义 404 页面以引导用户返回首页或搜索，API 则用 404 表示端点或对象不存在。\n\n保留的张力/未判定：未判定：404 是否应严格只用于“资源不存在”，还是在安全场景下也可用于掩盖资源存在性（如返回 404 代替 403 以防枚举），两种用法在语义与安全实践之间存在张力。\n残余风险：可能把 404 与 410、403、500 混淆；对“服务器可达但资源缺失”这一前提表述不足时，可能被误解为网络或服务器故障。\n证伪条件：若某服务器对存在的资源也稳定返回 404，或对不存在的资源返回 200，则上述“404 表示请求资源未被找到”的表述在该实现",
+      "status": "partial",
+      "reason": "答案本身正确，且 AI 双评都判 solved；但规则验证因 evidence_n=0 判 fail，qwen 评审失败后回退到同源 dsh-deepseek，导致双评独立性不足，外部基准 not_matched 未覆盖本题，因此三项验证链不完整、不一致，只能判 partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-f6ace79b-3657-45f2-a5b4-f1fb2d1b291b",
+      "completed_at": "2026-11-20T20:48:02",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "solved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案准确解释了 HTTP 404 的含义、它所属的 4xx 类别、常见触发场景，以及它和 410、403、500 的区别，内容完整正确。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261120_204033",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "城市热岛效应夜间比白天更明显，核心原因是白天与夜间的热量收支机制不同。白天太阳辐射强，城市与郊区都受到大量短波辐射加热，地表温度主要由太阳辐射主导，建筑物、路面与植被的差异被强烈的辐射输入部分掩盖；城市反照率较低、热容量较大，吸热多但升温幅度相对被稀释。夜间太阳辐射消失后，差异由地表的长波辐射冷却和人为热释放主导：城市建筑材料（混凝土、沥青）热容量大、导热性好，白天储存的热量在夜间缓慢释放；城市天空视域因子小，建筑物相互遮挡，夜间向天空的长波辐射散热受阻（冠层陷阱效应）；同时交通、空调、工业等人为热排放在夜间相对占比上升；城市植被少、蒸发冷却弱，潜热通量小，显热占比高。这些因素叠加使城市夜间降温慢于郊区，温差增大。此外夜间大气边界层常稳定、风速小，湍流混合弱，热量不易扩散，进一步放大城郊温差。因此夜间热岛强度通常高于白天，尤其在晴朗无风的夜晚最显著。\n\n保留的张力/未判定：白天城市反照率低、储热多会增强热岛，但强辐射与湍流混合又会削弱城郊温差；夜间储热释放与冠层陷阱增强热岛，而稳定边界层既限制扩散也可能使局地差异更复杂，净效应取决于气候区、城市形态与天气条件。\n残余风险：不同气候带、季",
+      "status": "partial",
+      "reason": "规则验证因无证据条目（evidence_n=0）判 fail、外部基准题面未匹配、AI 双评中 qwen 评审失败回退为 dsh-deepseek 而非独立双评，三项验证不完整一致，故整体仅部分通过。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-9bfda44a-e5ca-4600-a9ef-dc9a31f641dc",
+      "completed_at": "2026-11-20T20:41:25",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "solved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案对储热释放、冠层陷阱、人为热与边界层稳定等机制的昼夜差异解释完整，并给出适用条件与证伪条件，问题已解决且不矛盾。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261120_203529",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "城市热岛效应夜间比白天更明显，核心原因是白天与夜间的热量收支机制不同。白天太阳辐射强，城市与郊区都受到大量短波辐射加热；城市建筑和路面吸收热量后升温，但城市中混凝土、沥青等材料热容量大、导热性好，能把热量向下传导并储存起来，同时城市绿地少、蒸发散热弱，热量更多以感热形式存在。郊区土壤和植被则通过蒸腾蒸发把相当一部分辐射能转化为潜热，地表升温相对受抑。因此白天城郊温差虽然存在，但被强烈的太阳辐射和湍流混合部分抹平。到了夜间，太阳辐射消失，郊区地表因植被蒸腾和长波辐射冷却迅速降温；城市则因白天储存的热量在夜间缓慢释放（人为热排放、建筑墙体与路面的热惯性、街道峡谷对长波辐射的截留和多次反射、风速降低减少湍流散热）而降温缓慢。城市夜间边界层更稳定、湍流弱，热量不易向上扩散，进一步维持近地面高温。所以夜间城郊温差往往大于白天，热岛强度在日落后数小时达到峰值。\n\n保留的张力/未判定：白天城郊温差是否总小于夜间，取决于气候区、城市规模、天气条件与测站位置；干热气候下白天感热加热可能使温差也很大，因此'夜间更明显'是统计规律而非普适定律。\n残余风险：未区分不同气候带、季节和城市形态的定量差异；未讨论云",
+      "status": "partial",
+      "reason": "规则因缺少检索证据（require_evidence=true、evidence_n=0）而被判为 fail，外部基准的题面未匹配，Qwen 评审失败后改由 DSH 同源回退，导致三项验证不完整且双评并非独立，因此只能判为 partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-30e466fe-3d33-4323-93d1-4c397d24111e",
+      "completed_at": "2026-11-20T20:40:59",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "solved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案从储热释放、材料热惯性、蒸发散热、边界层稳定与长波截留等机制正确解释了夜间热岛更强，并给出适用条件与证伪条件。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261120_203413",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "HTTP 404 状态码表示服务器无法找到客户端请求的资源。它是客户端错误类（4xx）响应，含义是：服务器已收到请求，但目标 URL 对应的资源不存在或不可用。常见原因包括网址拼写错误、页面已被删除或移动、链接失效、资源从未存在。与 410 Gone 不同，404 不声明资源是永久消失；服务器也可用 404 隐藏资源存在性（如出于安全考虑）。\n\n保留的张力/未判定：404 的语义边界：资源“暂时不可用”与“从未存在”在协议层面不作区分，且服务器可主动用 404 掩盖真实状态，因此“表示什么”在规范层明确、在具体响应中可能不可判定。\n残余风险：若请求实际命中了错误配置的路由、反向代理或权限过滤，返回 404 可能掩盖 500/403 等真实故障，仅凭状态码无法区分“资源确实不存在”与“服务端配置/权限问题”。\n证伪条件：若某服务器对确实存在且可正常访问的资源稳定返回 404，或对不存在的资源返回 200，则上述“404 表示服务器找不到所请求资源”的表述在该场景下被证伪。",
+      "status": "partial",
+      "reason": "AI双评均为solved，但规则验证因evidence_n=0判fail、外部基准未匹配，三项不完整一致，故整体为partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-7b939291-4415-4227-be60-8cc9f816c63d",
+      "completed_at": "2026-11-20T20:35:09",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "solved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案准确说明404表示服务器找不到请求资源，并补充4xx类别、常见原因、与410差异及语义边界，实质正确且完整。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
       "run_id": "run_20261119_221010_21056_be46c0f6",
       "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
       "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
       "status": "fail",
-      "reason": "规则验证未通过（answer_chars=70、evidence_n=0、status=fail），AI 双评均为 unsolved，外部基准 not_matched；三项验证方向一致，且共同指向无有效答案，因此判 fail。",
+      "reason": "三项验证完全一致地指向失败：规则校验为 fail，AI 双评均为 unsolved，外部基准未匹配；并且答案没有实质内容。",
       "authority": "dsh_agent_guardian",
       "runner": "app-dsh-headless",
-      "agent_session_id": "session-27cdd3e6-1b9c-44bb-9dd1-4eebac912410",
-      "completed_at": "2026-11-20T20:14:49",
+      "agent_session_id": "session-184ffcaa-d50c-4f87-ade4-d3f46390309d",
+      "completed_at": "2026-11-20T20:28:13",
       "validation_status": "fail",
       "validation_authority": "ai_dual_review",
       "rules": "fail",
@@ -19,7 +134,7 @@
       "benchmark": "not_matched",
       "self_eval": {
         "label": "unsolved",
-        "reason": "答案仅有 __BUDGET_STOP__ 占位符，没有提供任何关于因果结论或干预措施的实际内容。",
+        "reason": "答案正文全部为占位符，未给出任何因果结论或干预措施。",
         "explicit": true
       },
       "human_signoff_required": true
@@ -3339,7 +3454,7 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 146,
+    "n": 151,
     "authority": "dsh_agent_guardian"
   },
   "records": []
