@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.76"
+APP_VERSION = "2.15.77"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -13307,7 +13307,8 @@ def _conv_list(limit=50):
         # 隐藏 start_seq 超过当前 asOf 的陈旧记录（DSH session 重建残留）。
         _as_of = 0
         try:
-            _as_of = int((_dsh_current_asof() or {}).get("as_of") or 0)
+            # 列表过滤用非阻塞读数：冷启动不再为 DSH 发现等 8-11s。
+            _as_of = int((_dsh_asof_cheap() or {}).get("as_of") or 0)
         except Exception:
             _as_of = 0
         if _as_of:
@@ -13380,6 +13381,44 @@ def _dsh_active_save(rec):
         tmp.replace(p)
     except Exception:
         pass
+
+
+# ★ 性能（2026-11-20 第六轮）：_dsh_current_asof 冷启动会触发 DSH web base 发现
+#   （探测 40 个端口 + RPC，实测 8-11s）。列表页只需要 as_of 过滤陈旧会话，
+#   不该为它阻塞：有缓存即刻用，冷启动先返回 0 并后台预热。
+_DSH_ASOF_WARM = {"thread": None, "last_start": 0.0}
+
+
+def _dsh_asof_warm_async():
+    import threading as _th
+    import time as _t
+    w = _DSH_ASOF_WARM
+    th = w.get("thread")
+    if th is not None and th.is_alive():
+        return
+    if _t.time() - float(w.get("last_start") or 0) < 10.0:
+        return
+    w["last_start"] = _t.time()
+
+    def _run():
+        try:
+            _dsh_current_asof()
+        except Exception:  # noqa: BLE001
+            pass
+
+    th = _th.Thread(target=_run, daemon=True, name="dsh-asof-warm")
+    w["thread"] = th
+    th.start()
+
+
+def _dsh_asof_cheap():
+    """不阻塞的 as_of 读数：用缓存值（任意时限），冷启动返回 0 并后台预热。"""
+    _c = globals().get("_DSH_ASOF_CACHE") or {}
+    if isinstance(_c.get("val"), dict):
+        return dict(_c["val"])
+    _dsh_asof_warm_async()
+    return {"sid": "", "as_of": 0, "running": False, "updated_at": 0.0,
+            "warming": True}
 
 
 def _dsh_current_asof(extra=None):
@@ -21200,7 +21239,10 @@ class Handler(BaseHTTPRequestHandler):
                 "dsh_artifacts", 2.0,
                 lambda: {"artifacts": _list_dsh_artifacts()}))
         if p == "/api/dsh/sessions":
-            return self._json({"sessions": _list_dsh_sessions()})
+            # 3s 缓存：DSH session/list 是跨进程 RPC，面板轮询不必每次打。
+            return self._json(_fast_cached(
+                "dsh_sessions", 3.0,
+                lambda: {"sessions": _list_dsh_sessions()}))
         if p == "/api/dsh/idle_session":
             try:
                 _project = str(Path(__file__).resolve().parent.parent)
@@ -21934,19 +21976,27 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(st)
         if p == "/api/agent/results":
             try:
-                import sys as _sys
-                _sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-                from dgtf_v2.agent_worker import _read_results
-                return self._json({"results": _read_results(
-                    "dgtf_memory/agent_results.jsonl")[-200:]})
+                def _agent_results_payload():
+                    import sys as _sys
+                    _sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+                    from dgtf_v2.agent_worker import _read_results
+                    return {"results": _read_results(
+                        "dgtf_memory/agent_results.jsonl")[-200:]}
+
+                return self._json(_fast_cached(
+                    "agent_results", 3.0, _agent_results_payload))
             except Exception as exc:
                 return self._json({"results": [], "error": str(exc)})
         if p == "/api/agent/tasks":
             try:
-                import sys as _sys
-                _sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-                from dgtf_v2.agent_bridge import read_tasks
-                return self._json({"tasks": read_tasks(limit=200)})
+                def _agent_tasks_payload():
+                    import sys as _sys
+                    _sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+                    from dgtf_v2.agent_bridge import read_tasks
+                    return {"tasks": read_tasks(limit=200)}
+
+                return self._json(_fast_cached(
+                    "agent_tasks", 3.0, _agent_tasks_payload))
             except Exception as exc:
                 return self._json({"tasks": [], "error": str(exc)})
         if p == "/api/params":
@@ -25368,6 +25418,7 @@ class Handler(BaseHTTPRequestHandler):
                 import sys as _sys
                 _sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
                 from dgtf_v2.agent_bridge import append_task
+                _fast_cache_clear("agent_tasks")
                 task = {"kind": str(data.get("kind") or "user_task"),
                         "severity": str(data.get("severity") or "med"),
                         "title": str(data.get("title") or data.get("text") or ""),
@@ -27950,6 +28001,11 @@ def main() -> int:
                 _fast_cached("v2_online_summary", 8.0, lambda: (
                     v2_online.reconcile(runner.list_tasks(), oi.OUTPUTS_DIR),
                     v2_online.summary())[1])
+            except Exception:  # noqa: BLE001
+                pass
+            # DSH web base 发现冷启动要 8-11s：后台先做一次，列表页永不阻塞。
+            try:
+                _dsh_current_asof()
             except Exception:  # noqa: BLE001
                 pass
 

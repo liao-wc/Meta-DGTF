@@ -1,3 +1,5 @@
+【App 2.15.77（2026-11-20，PERF ROUND6 · DSH首查阻塞/面板缓存）】· 引擎 V2.4.1
+【性能】/api/dsh/chats 首查 10.7s→66ms（as_of 非阻塞 + 启动预热）；tasks/results/sessions 3s 缓存；POST 失效 tasks。
 【App 2.15.76（2026-11-20，PERF ROUND5 · 面板重活缓存/启动预热）】· 引擎 V2.4.1
 【性能】pareto 790→31ms、consistency 704→40ms、v2 363→25ms、outputs 190→18ms；提案列表 96→34ms；启动预热面板重活。
 【App 2.15.75（2026-11-20，PERF ROUND4 · 提案列表投影/验收工具安全）】· 引擎 V2.4.1

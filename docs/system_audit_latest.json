@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1795154728.7227361,
+ "ts": 1795155145.5486288,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -21,7 +21,7 @@
   {
    "name": "App 总守护（SA 自主层）",
    "ok": true,
-   "detail": "online=True role=app_chief_guardian age_s=3.6 stopped=False daemon_pid=31596 app_pid=30344 uptime_s=31.8 pid_changes=204 external_pid_changes=159 pid_changes_1h=10 external_1h=10 outages=47 outages_1h=0 flapping=True last_outage_s=7.7 repairs=llm0/bge3/tsa2 automation=headless0/selenium0/bge2 version_enters=13 latest=2.15.75 busy=0"
+   "detail": "online=True role=app_chief_guardian age_s=2.3 stopped=False daemon_pid=31596 app_pid=24364 uptime_s=152.0 pid_changes=205 external_pid_changes=160 pid_changes_1h=9 external_1h=9 outages=47 outages_1h=0 flapping=True last_outage_s=7.7 repairs=llm0/bge3/tsa2 automation=headless0/selenium0/bge2 version_enters=13 latest=2.15.76 busy=0"
   },
   {
    "name": "项目全域健康（总守护视角）",
@@ -116,22 +116,22 @@
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=20s"
+   "detail": "age=17s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=6496s"
+   "detail": "age=6913s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=6482s"
+   "detail": "age=6898s"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.15.76"
+   "detail": "2.15.77"
   }
  ],
  "fails": [],
@@ -140,6 +140,6 @@
  ],
  "repairs": [],
  "free_gb": 261.2,
- "outputs_size_mb": 1595.1,
- "memory_size_mb": 10732.1
+ "outputs_size_mb": 1595.4,
+ "memory_size_mb": 10736.2
 }
