@@ -3,6 +3,75 @@
   "results": [
     {
       "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261120_183855",
+      "question": "成年人正常心率是多少次每分钟",
+      "answer_excerpt": "成年人安静状态下的正常心率通常为每分钟60～100次（窦性心律）。经常运动的人群静息心率可偏低，约50～60次/分且无不适也常属正常；低于60次/分称心动过缓，高于100次/分称心动过速，但单次测量不能定论，需结合症状、节律及复测判断。\n\n保留的张力/未判定：60～100次/分是群体参考区间，个体“正常”边界（尤其运动员或老年人）存在弹性，未判定具体个体的最佳范围。\n残余风险：可能忽略发热、贫血、甲状腺功能异常、药物或心律失常等导致的偏离；单次读数受测量方式与情绪影响。\n证伪条件：若出现经心电图证实的窦性心律、无相关疾病且长期静息心率稳定超出60～100次/分而无任何症状，则“该区间为正常范围”的表述需按人群修正。",
+      "status": "partial",
+      "reason": "答案本身正确，但规则因证据数为0判fail、qwen评审失败回退到dsh同一模型致双评不独立、外部基准题面未匹配，三项验证不完整一致。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-ef458923-9aa2-437e-bf89-6e08b354a167",
+      "completed_at": "2026-11-20T18:40:45",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "solved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案准确给出成年人静息心率60～100次/分及运动员等常见例外，并说明单次测量与个体差异，实质回答了问题。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261120_182429",
+      "question": "成年人正常心率是多少次每分钟",
+      "answer_excerpt": "成年人安静状态下的正常心率通常为每分钟60～100次（窦性心律）。经常运动的人群静息心率可偏低（如50～60次/分）仍属正常；低于60次/分称心动过缓，高于100次/分称心动过速，但单次测量不能定论，需结合症状、节律及重复测量判断。\n\n保留的张力/未判定：60～100次/分是人群参考区间，个体“正常”基线差异大（运动员、老年人、服药者），界限值与个体化判断之间存在张力。\n残余风险：未区分静息/活动状态、测量方式（手动/设备）、心律是否窦性及有无症状，可能把生理性偏慢或偏快误判为异常。\n证伪条件：若出现大量健康成年人静息窦性心率长期稳定超出60～100次/分且无不良结局，或区间内人群出现明显症状相关风险，则该区间作为“正常”界限需修正。",
+      "status": "partial",
+      "reason": "答案本身正确且AI双评一致判为solved，但三项验证未形成完整一致链：规则验证因evidence_n=0判fail，qwen评审经fallback回退至dsh-deepseek（reason与dsh完全一致，独立性不足），外部基准not_matched未提供独立佐证，故不能判pass，只能判partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-8023101d-217f-43d4-85c6-80afb209f499",
+      "completed_at": "2026-11-20T18:38:44",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "solved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案准确给出成年人静息心率60～100次/分，并说明窦性心律、运动人群偏低、心动过缓/过速界限及需结合症状与重复测量判断，直接完整回应问题。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261120_181958",
+      "question": "成年人正常心率是多少次每分钟",
+      "answer_excerpt": "成年人安静状态下的正常心率通常为每分钟60～100次。这里的“正常”指静息心率，测量前应安静休息至少5分钟。经常进行耐力训练的人静息心率可低于60次/分（如50次/分左右）而无异常；心率持续高于100次/分（心动过速）或低于60次/分并伴头晕、乏力等症状（心动过缓）时需就医评估。心率受年龄、体温、情绪、体位、药物、咖啡因和甲状腺功能等因素影响，单次测量偏高或偏低不等于异常。\n\n保留的张力/未判定：60～100次/分是人群参考区间而非个体“正常值”；运动员或长期锻炼者的生理性心动过缓与病理性心动过缓在数值上重叠，仅凭心率数值无法区分。\n残余风险：若提问者实际想问的是运动时目标心率、儿童或老年人标准，或已存在心悸、晕厥等症状，则本回答的静息参考区间可能不适用，需结合具体情境判断。\n证伪条件：若权威指南（如最新版心血管病学教科书或学会共识）将成年人静息正常心率区间修订为不同于60～100次/分的范围，或证实该区间不适用于某特定人群，则本回答需修正。",
+      "status": "partial",
+      "reason": "答案本身正确，但三项验证未形成完整一致链：规则验证为fail（evidence_n=0）、qwen双评经fallback回退且reason与dsh完全相同、外部基准not_matched未提供独立佐证，故不能判定pass。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-a990a276-9509-4ac3-abfb-599a155af93f",
+      "completed_at": "2026-11-20T18:22:08",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "solved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案准确给出成年人静息心率60～100次/分，并说明影响因素、就医指征与个体化边界，直接且完整回应问题。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
       "run_id": "20261120_181515",
       "question": "成年人正常心率是多少次每分钟",
       "answer_excerpt": "成年人安静状态下的正常心率通常为每分钟60～100次（窦性心律）。经常运动的人静息心率可偏低（如50～60次/分）仍属正常；低于60次/分称心动过缓，高于100次/分称心动过速，需结合症状、是否运动、情绪、发热、药物等因素判断。测量以安静休息5分钟后坐位或卧位、计数60秒为准。\n\n保留的张力/未判定：60～100次/分是人群参考区间，个体“正常”基线存在差异（运动员、老年人、服药者），单次测量与持续心率的判定意义不同。\n残余风险：未区分静息与活动状态、未考虑年龄、体能、药物（如β受体阻滞剂）、甲状腺功能及心律失常等情况，可能把个体生理性偏离误判为异常或反之。\n证伪条件：若权威指南（如ACC/AHA或中国心律学会）将成人正常静息心率区间修订为不同于60～100次/分，或大样本证据显示该区间不适用于特定亚群，则本回答的区间表述需修正。",
@@ -3178,7 +3247,7 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 139,
+    "n": 142,
     "authority": "dsh_agent_guardian"
   },
   "records": []

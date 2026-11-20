@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1795162763.5058036,
+ "ts": 1795170035.7624023,
  "reviewed": 4,
  "updated": 4,
  "closed": 0,
@@ -24,15 +24,15 @@
   {
    "id": "prop-audit-b76c48149b",
    "category": "run",
-   "previous": 49,
-   "current": 52,
+   "previous": 52,
+   "current": 56,
    "verdict": "unchanged"
   },
   {
    "id": "prop-audit-ecf787090a",
    "category": "pairing",
-   "previous": 1263,
-   "current": 1265,
+   "previous": 1265,
+   "current": 1268,
    "verdict": "unchanged"
   }
  ],

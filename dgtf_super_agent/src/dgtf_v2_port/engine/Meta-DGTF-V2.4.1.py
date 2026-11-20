@@ -28592,7 +28592,14 @@ class MetaDGTF:
             _q_es["answer_contract"] = packed["answer_contract"]
             _q_es["answer_ready"] = False
             _q_es["answer_quality"] = "unverified"
-            _q_es["answer_ready_reason"] = str(_as_es.get("answer_ready_reason") or "")
+            _es_reason = str(_as_es.get("answer_ready_reason") or "")
+            _q_es["answer_ready_reason"] = _es_reason
+            # ★ 2026-11-20 第二十六轮（E10c）：early_solve 注入时同步 decision_trace
+            #   的就绪原因——此前 dt 会停留在兜底文案，quality/answer_summary 已是
+            #   层内原因 ⇒ e2e_app_local「三出口同源」判红。
+            _dt_es = packed.get("decision_trace")
+            if isinstance(_dt_es, dict) and _es_reason:
+                _dt_es["answer_ready_reason"] = _es_reason
             # ★ [Round 162] early_solve 答案同样在 finalize 门控之后注入；
             #   写入后必须重算 answer_gates，避免 relevance=empty 的假空答案。
             try:
@@ -33895,6 +33902,24 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
     try:
         from dgtf_super_agent.src.dgtf_v2_port.answer_hierarchy import build as _ah_final
         _ah_final(result)
+    except Exception:  # noqa: BLE001
+        pass
+    # ★ 2026-11-20 第二十六轮（E10c 导出前强一致）：三个 answer_ready_reason
+    #   出口在导出前统一成同一个非空值（早期 solve 注入与后段兜底可能分叉）。
+    try:
+        _dt_s = result.get("decision_trace")
+        _q_s = result.get("quality")
+        _as_s = result.get("answer_summary")
+        _r_s = ""
+        for _o_s in (_q_s, _dt_s, _as_s):
+            if isinstance(_o_s, dict):
+                _r_s = str(_o_s.get("answer_ready_reason") or "").strip()
+                if _r_s:
+                    break
+        if _r_s:
+            for _o_s in (_dt_s, _q_s, _as_s):
+                if isinstance(_o_s, dict):
+                    _o_s["answer_ready_reason"] = _r_s
     except Exception:  # noqa: BLE001
         pass
     try:
