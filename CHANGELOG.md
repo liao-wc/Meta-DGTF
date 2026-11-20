@@ -1,3 +1,5 @@
+【App 2.15.92（2026-11-20，PERF ROUND20 · 远程gzip）】· 引擎 V2.4.1
+【性能】_json 对远程客户端 ≥16KB 响应启用 gzip（本机回环不压缩，零本地开销）。
 【App 2.15.91（2026-11-20，PERF ROUND19 · DSH页缓存/消息降级）】· 引擎 V2.4.1
 【性能】session/page 2s 共享缓存；current/messages SWR（有快照秒回）；预热消息快照。
 【App 2.15.90（2026-11-20，PERF ROUND18 · 检索库引用化）】· 引擎 V2.4.1

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.91"
+APP_VERSION = "2.15.92"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -403,6 +403,19 @@ def _capture_region(x, y, w, h):
     return {"ok": True, "width": w, "height": h,
             "data_url": "data:image/png;base64," +
                         base64.b64encode(data).decode("ascii")}
+
+
+def _maybe_gzip_json(data: bytes, accept_encoding: str, remote: bool):
+    """按需 gzip：≥16KB 且客户端接受 gzip 且（远程或强制）才压缩。"""
+    if len(data) < 16384 or not remote:
+        return data, ""
+    if "gzip" not in str(accept_encoding or "").lower():
+        return data, ""
+    import gzip as _gz
+    try:
+        return _gz.compress(data, compresslevel=6), "gzip"
+    except Exception:  # noqa: BLE001
+        return data, ""
 
 
 _STATIC_ETAG_CACHE: dict = {}
@@ -19454,6 +19467,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def _json(self, obj, code: int = 200, headers=None):
         data = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        # ★ 2026-11-20 第二十轮：远程/局域网客户端启用 gzip（本机回环不压缩，
+        #   避免给本机延迟加 CPU）。手机/其它机器访问时 700KB 响应可降到 ~200KB。
+        try:
+            _remote = self.client_address[0] not in ("127.0.0.1", "::1")
+            data, _enc = _maybe_gzip_json(
+                data, self.headers.get("Accept-Encoding") or "", _remote)
+        except Exception:  # noqa: BLE001
+            _enc = ""
         try:
             self.send_response(code)
             self._send_cookies()
@@ -19461,6 +19482,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(data)))
             self.send_header("Cache-Control", "no-store")
+            if _enc:
+                self.send_header("Content-Encoding", _enc)
+                self.send_header("Vary", "Accept-Encoding")
             for _k, _v in (headers or {}).items():
                 self.send_header(str(_k), str(_v))
             self.end_headers()
