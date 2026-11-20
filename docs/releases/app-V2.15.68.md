@@ -14,3 +14,10 @@
 - 结果 done 90/90；期间 supervisor 未重启 App（长任务保护生效）。
 - 证据：docs/reports/long_task_soak_90_uninterrupted_20261120.json
 - 说明：LLM 规划器 source_delivery 扩展再次尝试，实机超时，未上线；已回滚。
+
+## 120 步 + App 自动重启恢复（补充）
+- 120 × test_sa_core；执行到 step 6 时 App 于 09:33:42 被外部重启。
+- recovery.log：09:33:50 auto-resume lt-267a41ef next=6 age=10s。
+- 自动续跑至 120/120 done（10:03:36）。
+- 实际墙钟约 31.5min，含一次 App 重启；任务本身 120 步全部完成。
+- 证据：docs/reports/long_task_soak_120_auto_recovered_20261120.json
