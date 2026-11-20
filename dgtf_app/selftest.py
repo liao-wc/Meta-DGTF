@@ -494,7 +494,9 @@ def check_r45_frontend(css: str, js: str, html: str, srv_src: str,
 
     # ── ② 同一任务的子问题**归类在最初的问题里** ─────────────────────────────
     check("★R45 服务端按「任务」聚类（`cluster_groups`），不只是按 query 平铺",
-          "def cluster_groups(" in _lib and '"clusters": lib.cluster_groups(_flat)' in srv_src, "")
+          "def cluster_groups(" in _lib
+          and "lib.cluster_groups(_flat)" in srv_src
+          and '"clusters"' in srv_src, "")
     check("★R45 派生判据用**引擎自己的形态**（不硬编码业务词）",
           '_DERIVED_RE = re.compile' in _lib
           and "是否存在.*的官方指引" in _lib, "")

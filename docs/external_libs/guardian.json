@@ -7,11 +7,11 @@
       "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
       "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
       "status": "fail",
-      "reason": "规则验证因答案仅含占位符、证据数为零而失败，AI双评均判 unsolved，外部基准未匹配，三项结论一致指向答案未解决用户问题。",
+      "reason": "规则验证状态为 fail（没有证据，答案仅含占位符），AI 双评（dsh 与 qwen）均一致判为 unsolved，外部基准 not_matched 无法提供支持；三项结论彼此一致，均指向未解决，因此最终判定为 fail。",
       "authority": "dsh_agent_guardian",
       "runner": "app-dsh-headless",
-      "agent_session_id": "session-b9b3d8fe-599e-4eb2-9469-b9f4bbbed5d8",
-      "completed_at": "2026-11-20T11:07:02",
+      "agent_session_id": "session-1824bf6d-ba70-46bc-ba9e-31cb841a3361",
+      "completed_at": "2026-11-20T15:46:06",
       "validation_status": "fail",
       "validation_authority": "ai_dual_review",
       "rules": "fail",
@@ -19,7 +19,7 @@
       "benchmark": "not_matched",
       "self_eval": {
         "label": "unsolved",
-        "reason": "答案正文仅由 __BUDGET_STOP__ 占位符构成，没有提供任何关于社交媒体与短视频影响青少年心理健康的因果研究证据或家庭、学校干预措施。",
+        "reason": "答案全文均为 __BUDGET_STOP__ 占位符，未提供任何 2026 年研究证据、因果结论或家庭和学校干预措施。",
         "explicit": true
       },
       "human_signoff_required": true

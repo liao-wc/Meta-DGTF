@@ -9,7 +9,7 @@
       "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
       "dsh": {
         "label": "unsolved",
-        "reason": "答案文本仅含占位符，未提供任何研究证据或干预措施，未回答问题。"
+        "reason": "答案仅含占位符，未提供任何研究证据或干预措施。"
       },
       "qwen": {
         "label": "unsolved",
@@ -21,7 +21,7 @@
       "authority": "ai_dual_review",
       "human_signoff_required": true,
       "mode": "current",
-      "ingested_at": "2026-11-20T11:07:02"
+      "ingested_at": "2026-11-20T15:46:06"
     },
     {
       "schema": "dgtf.ai_dual_review.v1",

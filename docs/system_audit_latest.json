@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1795160384.780618,
+ "ts": 1795162742.0908818,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -21,12 +21,12 @@
   {
    "name": "App 总守护（SA 自主层）",
    "ok": true,
-   "detail": "online=True role=app_chief_guardian age_s=4.1 stopped=False daemon_pid=31596 app_pid=32468 uptime_s=31.3 pid_changes=231 external_pid_changes=186 pid_changes_1h=21 external_1h=21 outages=49 outages_1h=2 flapping=True last_outage_s=6.1 repairs=llm0/bge3/tsa2 automation=headless0/selenium0/bge2 version_enters=13 latest=2.15.90 busy=0"
+   "detail": "online=True role=app_chief_guardian age_s=2.1 stopped=False daemon_pid=31596 app_pid=20944 uptime_s=0.0 pid_changes=233 external_pid_changes=188 pid_changes_1h=9 external_1h=9 outages=49 outages_1h=0 flapping=True last_outage_s=6.1 repairs=llm0/bge0/tsa0 automation=headless0/selenium0/bge2 version_enters=13 latest=2.15.92 busy=0"
   },
   {
    "name": "项目全域健康（总守护视角）",
    "ok": false,
-   "detail": "project_ok=False anomalies=['app_restart_hot', 'external_automation_unresolved', 'evidence_stale']"
+   "detail": "project_ok=False anomalies=['bge_down', 'app_restart_hot', 'worker_down', 'external_automation_unresolved', 'app_version_drift', 'evidence_stale']"
   },
   {
    "name": "本地 LLM 8772 /health",
@@ -116,30 +116,32 @@
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=17s"
+   "detail": "age=48s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
-   "ok": true,
-   "detail": "age=4888s"
+   "ok": false,
+   "detail": "age=7245s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
-   "ok": true,
-   "detail": "age=4884s"
+   "ok": false,
+   "detail": "age=7241s"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.15.92"
+   "detail": "2.15.93"
   }
  ],
  "fails": [],
  "warnings": [
-  "项目全域健康（总守护视角）: project_ok=False anomalies=['app_restart_hot', 'external_automation_unresolved', 'evidence_stale']"
+  "项目全域健康（总守护视角）: project_ok=False anomalies=['bge_down', 'app_restart_hot', 'worker_down', 'external_automation_unresolved', 'app_version_drift', 'evidence_stale']",
+  "docs/outputs_audit_latest.json 新鲜(<2h): age=7245s",
+  "docs/proposals_reassess_latest.json 新鲜(<2h): age=7241s"
  ],
  "repairs": [],
  "free_gb": 261.1,
- "outputs_size_mb": 1599.3,
- "memory_size_mb": 10782.2
+ "outputs_size_mb": 1600.0,
+ "memory_size_mb": 10785.4
 }
