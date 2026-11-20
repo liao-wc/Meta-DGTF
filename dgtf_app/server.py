@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.85"
+APP_VERSION = "2.15.86"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -22932,12 +22932,18 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/library/web":
             _flat = lib.web_hits_grouped()
             # ★ R45：`clusters` = 把同一任务的子问题挂到最初的问题下
-            # （用户要求「按同一任务的问题归类」）。前端优先用它渲染，
-            # 老前端拿 `groups` 也能照旧工作。
-            return self._json({"items": lib.web_results(),
-                               "hits": lib.web_hits(),
-                               "groups": _flat,
-                               "clusters": lib.cluster_groups(_flat)})
+            # （用户要求「按同一任务的问题归类」）。前端优先用它渲染。
+            # ★ 性能（2026-11-20 第十四轮）：`groups` 与 `clusters` 是同一批
+            #   分组的复制（2MB 响应里约 0.6MB 是重复），默认不再下发；
+            #   当前前端在缺少 groups 时用 groupHitsLocal(webHits) 本地重建，
+            #   行为一致。老调用方需要时带 ?groups=1 仍可拿到。
+            _payload = {"items": lib.web_results(),
+                        "hits": lib.web_hits(),
+                        "clusters": lib.cluster_groups(_flat)}
+            if str((q.get("groups") or [""])[0] or "").strip().lower() in (
+                    "1", "true", "yes", "on"):
+                _payload["groups"] = _flat
+            return self._json(_payload)
         m = re.match(r"^/api/library/local/(.+)$", p)
         if m:
             # ★ R47：先 unquote 再取文件名 —— 老写法把**编码串**当名字返回
@@ -28253,6 +28259,13 @@ def main() -> int:
             # 读数台冷启动全量扫描 ~2.4s：后台先扫一次，用户打开时只剩聚合。
             try:
                 dash.scan()
+            except Exception:  # noqa: BLE001
+                pass
+            # 资料库冷启动要解析 800 条联网命中 + 300 份产物（~0.7s）：后台预热。
+            try:
+                lib.web_hits_grouped()
+                lib.web_results()
+                lib.local_anchors()
             except Exception:  # noqa: BLE001
                 pass
             # DSH 未运行时第一次探测只计数；隔 2.2s 再探一次（绕过 2s 结果缓存）

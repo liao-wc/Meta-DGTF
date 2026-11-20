@@ -1,3 +1,5 @@
+【App 2.15.86（2026-11-20，PERF ROUND14 · 检索库瘦身）】· 引擎 V2.4.1
+【性能】/api/library/web 默认去掉重复的 groups（~0.6MB），?groups=1 兼容取回。
 【App 2.15.85（2026-11-20，PERF ROUND13 · 事件预热/读数台兜底）】· 引擎 V2.4.1
 【性能】DSH events 首快照 25s 后台预算；读数台聚合异常返回 JSON 500 而非断连。
 【App 2.15.84（2026-11-20，PERF ROUND12 · DSH事件降级）】· 引擎 V2.4.1
