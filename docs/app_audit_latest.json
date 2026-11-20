@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1795176510.0997076,
+ "ts": 1795177379.892794,
  "n": 55,
  "fails": [],
  "warnings": [
@@ -17,77 +17,77 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 22ms"
+   "detail": "code=200 9ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 1135ms"
+   "detail": "code=200 263ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 17ms"
+   "detail": "code=200 11ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 9ms"
+   "detail": "code=200 11ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 33ms"
+   "detail": "code=200 49ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 10ms"
+   "detail": "code=200 9ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 10ms"
+   "detail": "code=200 29ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 10ms"
+   "detail": "code=200 8ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 48ms"
+   "detail": "code=200 42ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 210ms"
+   "detail": "code=200 153ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 71ms"
+   "detail": "code=200 44ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 18ms"
+   "detail": "code=200 8ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 20ms"
+   "detail": "code=200 16ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 73ms"
+   "detail": "code=200 67ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 9ms"
+   "detail": "code=200 11ms"
   },
   {
    "name": "静态缓存版本一致",
@@ -267,7 +267,7 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "tic/style.css\",\n   \"ok\": true,\n   \"size\": 260010,\n   \"error\": \"\",\n   \"sha256\": \"e32363ad1c30196d2e85a381912437274e824ba3c15daf3118e5e1c92a4e2e26\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 104592,\n   \"error\": \"\",\n   \"sha256\": \"a1a5efe7c2fd019999972a85fd399ca6af230338"
+   "detail": "atic/style.css\",\n   \"ok\": true,\n   \"size\": 260010,\n   \"error\": \"\",\n   \"sha256\": \"e32363ad1c30196d2e85a381912437274e824ba3c15daf3118e5e1c92a4e2e26\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 104592,\n   \"error\": \"\",\n   \"sha256\": \"a1a5efe7c2fd019999972a85fd399ca6af23033"
   },
   {
    "name": "App 版本一致性",

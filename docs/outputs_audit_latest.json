@@ -1,10 +1,10 @@
 {
  "ok": true,
- "generated_at": 1795170022.5288763,
+ "generated_at": 1795177229.2767441,
  "counts": {
   "packed": 217,
-  "md": 1407,
-  "run_json": 484,
+  "md": 1410,
+  "run_json": 492,
   "verified": 48,
   "needs_evidence": 5,
   "unverified": 164,
@@ -110,22 +110,21 @@
   "1,0,1,both,all": 6
  },
  "run_status": {
-  "error": 22,
-  "done": 371,
-  "cancelled": 51,
-  "interrupted": 34,
+  "error": 24,
+  "done": 372,
+  "cancelled": 52,
+  "interrupted": 40,
   "?": 1,
-  "paused": 3,
-  "running": 2
+  "paused": 3
  },
  "duplicate_questions": 17,
  "missing_md_n": 39,
- "missing_pack_n": 1229,
+ "missing_pack_n": 1232,
  "issues": [],
  "warnings": [
   "packed 无 md：39 条",
-  "md 无 packed：1229 条",
-  "异常 run 状态：error=22, interrupted=34",
+  "md 无 packed：1232 条",
+  "异常 run 状态：error=24, interrupted=40",
   "重复题目：17 组",
   "needs_evidence：5",
   "answer_ready=false：178"

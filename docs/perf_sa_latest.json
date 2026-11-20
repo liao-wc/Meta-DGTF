@@ -4,12 +4,12 @@
   {
    "name": "chat p95",
    "ok": true,
-   "detail": "55.1ms (baseline 45.6, samples=[55.1])"
+   "detail": "96.8ms (baseline 45.6, samples=[96.8])"
   },
   {
    "name": "plan p95",
    "ok": true,
-   "detail": "0.040ms"
+   "detail": "0.020ms"
   },
   {
    "name": "run.json size",
@@ -24,41 +24,41 @@
   {
    "name": "cold import",
    "ok": true,
-   "detail": "179ms"
+   "detail": "160ms"
   },
   {
    "name": "app dry p95",
    "ok": true,
-   "detail": "40.4ms (samples=[40.4])"
+   "detail": "33.4ms (samples=[33.4])"
   }
  ],
  "current": {
   "schema": "meta_dgtf.super_agent.perf_baseline.v1",
-  "created": "2026-11-20T20:08:09",
+  "created": "2026-11-20T20:23:12",
   "python": "3.13.15",
   "platform": "Windows-11-10.0.26300-SP0",
   "pipeline_chat_ms": {
    "n": 20,
-   "p50": 49.22,
-   "p95": 55.13,
-   "min": 46.13,
-   "max": 111.91,
-   "mean": 52.53
+   "p50": 53.99,
+   "p95": 96.85,
+   "min": 39.66,
+   "max": 114.35,
+   "mean": 60.97
   },
   "plan_ms": {
    "n": 100,
-   "p50": 0.03,
-   "p95": 0.04,
-   "min": 0.03,
-   "max": 0.09,
-   "mean": 0.03
+   "p50": 0.02,
+   "p95": 0.02,
+   "min": 0.01,
+   "max": 0.03,
+   "mean": 0.02
   },
-  "plan_per_call_ms": 0.03,
+  "plan_per_call_ms": 0.016,
   "run_json_bytes": {
    "n": 20,
    "p50": 17531.0,
    "p95": 17533.0,
-   "min": 17527,
+   "min": 17529,
    "max": 17534,
    "mean": 17531.0
   },
@@ -74,20 +74,20 @@
    "n": 20,
    "p50": 25429.0,
    "p95": 25431.0,
-   "min": 25425,
+   "min": 25427,
    "max": 25432,
    "mean": 25429.0
   },
-  "cold_import_dgtf_arch_ms": 179.26,
-  "cold_import_backend_impls_ms": 145.05,
+  "cold_import_dgtf_arch_ms": 160.33,
+  "cold_import_backend_impls_ms": 130.02,
   "app_dry_run_ms": {
    "ok": true,
    "n": 5,
-   "p50": 15.44,
-   "p95": 40.35,
-   "min": 13.34,
-   "max": 40.35,
-   "mean": 22.19
+   "p50": 32.69,
+   "p95": 33.42,
+   "min": 11.88,
+   "max": 33.42,
+   "mean": 28.27
   }
  },
  "baseline": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\sa_baseline_perf.json"

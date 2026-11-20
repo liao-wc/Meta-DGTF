@@ -71,6 +71,9 @@ _POLICY_LABEL = {POLICY_STRICT: "必须通过", POLICY_SERVICE: "依赖本地服
 
 STEPS = [
     ("fast_gate", ["fast_gate.py"], POLICY_STRICT),
+    # [2026-11-20 §30] App 关键接口真实 HTTP 延迟预算（12 项）：把「性能不退化」
+    #   纳入验收证据。App 未运行 => 脚本打印 SKIP、exit 0 => 本步骤记 SKIP（不假绿）。
+    ("app_perf_budget", ["scripts/app_perf_budget_check.py"], POLICY_SERVICE),
     # [guard-fix 2026-11-12] 新增判据的有牙自检：变异体证明「坏文件必须判红」，
     #   防 compile_app / file_integrity_fresh 退化成恒绿。串行执行，避免争用
     #   docs/file_integrity_latest.json（fresh_selftest 会临时改写再还原）。

@@ -381,25 +381,25 @@
       "status": "fail",
       "self_eval": {
         "label": "unsolved",
-        "reason": "答案通篇为 __BUDGET_STOP__ 占位符，没有给出任何因果结论、研究证据或干预措施。",
+        "reason": "答案仅有 __BUDGET_STOP__ 占位符，没有提供任何关于因果结论或干预措施的实际内容。",
         "explicit": true
       },
-      "reason": "规则验证结果为 fail：evidence_n=0，answer_chars=70；AI 双评均为 unsolved；外部基准为 not_matched。三项验证结论完整且一致，共同表明产物没有有效内容，不可用。",
+      "reason": "规则验证未通过（answer_chars=70、evidence_n=0、status=fail），AI 双评均为 unsolved，外部基准 not_matched；三项验证方向一致，且共同指向无有效答案，因此判 fail。",
       "authority": "dsh_agent_guardian",
       "runner": "app-dsh-headless",
-      "agent_session_id": "session-83b7927e-a9ad-4124-b5e1-deb37991eb9e",
-      "completed_at": "2026-11-20T19:25:18"
+      "agent_session_id": "session-27cdd3e6-1b9c-44bb-9dd1-4eebac912410",
+      "completed_at": "2026-11-20T20:14:49"
     },
     "external_validation_completed": true,
-    "completed_at": "2026-11-20T19:25:18"
+    "completed_at": "2026-11-20T20:14:49"
   },
   "artifact_trace": {
     "schema": "dgtf.artifact_trace.v1",
     "run_id": "run_20261119_221010_21056_be46c0f6",
-    "md": "20261120_192507_社交媒体与短视频使用对青少年心理健康的影.md",
+    "md": "20261120_201439_社交媒体与短视频使用对青少年心理健康的影.md",
     "md_sha256": "9ba24f3b33da9c700799aa58c6c9337525787d5b9f759ca3abef410866b3d133",
-    "packed": "20261120_192507_社交媒体与短视频使用对青少年心理健康的影.packed.json",
-    "packed_sha256": "da91ac5d575eac0930278d5867093843e9ca08a9c61672e6b1defd24a7b60f08",
+    "packed": "20261120_201439_社交媒体与短视频使用对青少年心理健康的影.packed.json",
+    "packed_sha256": "db34c3df2f79042fca282dd401bb911d87e8be7ca98f0386e0c12018c93d5f76",
     "git_sha": "3e5981fc",
     "engine_version": "V2.4.1"
   },
@@ -441,17 +441,17 @@
         "status": "fail",
         "self_eval": {
           "label": "unsolved",
-          "reason": "答案通篇为 __BUDGET_STOP__ 占位符，没有给出任何因果结论、研究证据或干预措施。",
+          "reason": "答案仅有 __BUDGET_STOP__ 占位符，没有提供任何关于因果结论或干预措施的实际内容。",
           "explicit": true
         },
-        "reason": "规则验证结果为 fail：evidence_n=0，answer_chars=70；AI 双评均为 unsolved；外部基准为 not_matched。三项验证结论完整且一致，共同表明产物没有有效内容，不可用。",
+        "reason": "规则验证未通过（answer_chars=70、evidence_n=0、status=fail），AI 双评均为 unsolved，外部基准 not_matched；三项验证方向一致，且共同指向无有效答案，因此判 fail。",
         "authority": "dsh_agent_guardian",
         "runner": "app-dsh-headless",
-        "agent_session_id": "session-83b7927e-a9ad-4124-b5e1-deb37991eb9e",
-        "completed_at": "2026-11-20T19:25:18"
+        "agent_session_id": "session-27cdd3e6-1b9c-44bb-9dd1-4eebac912410",
+        "completed_at": "2026-11-20T20:14:49"
       },
       "external_validation_completed": true,
-      "completed_at": "2026-11-20T19:25:18"
+      "completed_at": "2026-11-20T20:14:49"
     },
     "ai": {
       "status": "fail",
