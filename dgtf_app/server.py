@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.97"
+APP_VERSION = "2.15.98"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -19786,6 +19786,14 @@ class Handler(BaseHTTPRequestHandler):
         if ctype.startswith("text/") or ctype in ("application/javascript", "application/json"):
             ctype += "; charset=utf-8"
         data = target.read_bytes()
+        # ★ 性能（2026-11-20 第三十二轮）：远程/局域网客户端对文本型静态资源
+        #   （app.js 1.06MB / style.css 254KB / index.html 102KB）启用 gzip：
+        #   首次加载 1.4MB → 约 350KB；本机回环不压缩（零本地开销）。
+        _ctype_l = ctype.lower()
+        _vary = bool(_ctype_l.startswith("text/")
+                     or "javascript" in _ctype_l
+                     or "json" in _ctype_l
+                     or "svg" in _ctype_l)
         # ★ 性能（2026-11-20 第九轮）：静态资源仍保持「每次取最新」，但用
         #   ETag + no-cache（而不是 no-store）：浏览器重载时发条件请求，未变化
         #   直接 304，省掉 app.js 1MB / css 245KB 的重复传输，改动后也不会拿到旧版。
@@ -19797,8 +19805,18 @@ class Handler(BaseHTTPRequestHandler):
             self._security_headers()
             self.send_header("ETag", etag)
             self.send_header("Cache-Control", "no-cache, must-revalidate")
+            if _vary:
+                self.send_header("Vary", "Accept-Encoding")
             self.end_headers()
             return
+        _enc = ""
+        if _vary:
+            try:
+                _remote = self.client_address[0] not in ("127.0.0.1", "::1")
+                data, _enc = _maybe_gzip_json(
+                    data, self.headers.get("Accept-Encoding") or "", _remote)
+            except Exception:  # noqa: BLE001
+                _enc = ""
         self.send_response(200)
         self._send_cookies()
         self._security_headers()
@@ -19806,6 +19824,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         if etag:
             self.send_header("ETag", etag)
+        if _enc:
+            self.send_header("Content-Encoding", _enc)
+        if _vary:
+            self.send_header("Vary", "Accept-Encoding")
         self.send_header("Cache-Control", "no-cache, must-revalidate")
         self.send_header("Pragma", "no-cache")
         self.end_headers()

@@ -1,3 +1,5 @@
+【App 2.15.98（2026-11-20，PERF ROUND32 · 静态资源远程gzip）】· 引擎 V2.4.1
+【性能】静态 JS/CSS/HTML 对非回环客户端 gzip：首次加载 1.4MB→约 350KB；本机零开销。
 【App 2.15.97（2026-11-20，ROUND26 · E10c 就绪原因三出口同源）】· 引擎 V2.4.1
 【修复】引擎早期 solve 注入 + 导出前强一致：quality/decision_trace/answer_summary 的 answer_ready_reason 恒同源；e2e_app_local E10c PASS。
 【App 2.15.96（2026-11-20，GUARD BINDING · 开关绑定SA总守护）】· 引擎 V2.4.1
