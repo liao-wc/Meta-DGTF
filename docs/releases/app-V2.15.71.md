@@ -21,3 +21,9 @@
   - commit=7cc283fbddde
   - 主仓未合并（main_exists=false）
 - 证据：docs/reports/dialog_project_delivery_20261120.json、docs/ui_dialog_project_delivery.png
+
+## 最终收束（GA）
+- 最终报告：docs/SA真实能力实机验收与发布报告_20261120.md
+- full acceptance：PASS 40 / SKIP 9 / FAIL 0
+- 对话框源码交付：PASS（branch/commit，主仓未合并）
+- 发布状态：可上线；边界见报告第 6 节

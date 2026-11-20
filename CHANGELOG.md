@@ -1,3 +1,4 @@
+【2026-11-20 最终收束】App 2.15.71 GA；全量验收 40/9/0；报告 docs/SA真实能力实机验收与发布报告_20261120.md。
 【App 2.15.71（2026-11-20，SOURCE DELIVER POST ROUTE）】· 引擎 V2.4.1
 【交付】source/deliver POST 路由修复；API 实机 worktree 写入+编译+提交。
 【App 2.15.52（2026-11-19，AUTO VERSION SYNC · 发版自动同步）】· 引擎 V2.4.1
