@@ -1,24 +1,24 @@
 {
  "schema": "dgtf.acceptance.v1",
- "ts": 1795154083.405004,
- "iso": "2026-11-20T13:54:43",
+ "ts": 1795175742.2724686,
+ "iso": "2026-11-20T19:55:42",
  "with_service": false,
- "skip_service": true,
+ "skip_service": false,
  "require_all": false,
- "passed": 40,
- "skipped": 9,
+ "passed": 48,
+ "skipped": 1,
  "failed": 0,
  "steps": [
   {
    "name": "fast_gate",
    "status": "PASS",
-   "sec": 45.3,
+   "sec": 38.7,
    "reason": ""
   },
   {
    "name": "guard_fix_selftest",
    "status": "PASS",
-   "sec": 2.5,
+   "sec": 3.3,
    "reason": ""
   },
   {
@@ -30,25 +30,25 @@
   {
    "name": "v2_tests",
    "status": "PASS",
-   "sec": 270.9,
+   "sec": 232.1,
    "reason": ""
   },
   {
    "name": "replay_guard",
    "status": "PASS",
-   "sec": 2.2,
+   "sec": 1.8,
    "reason": ""
   },
   {
    "name": "process_gate_guard",
    "status": "PASS",
-   "sec": 1.8,
+   "sec": 1.6,
    "reason": ""
   },
   {
    "name": "app_plan_matrix",
    "status": "PASS",
-   "sec": 0.6,
+   "sec": 0.5,
    "reason": ""
   },
   {
@@ -72,7 +72,7 @@
   {
    "name": "train_guard",
    "status": "PASS",
-   "sec": 27.6,
+   "sec": 25.4,
    "reason": ""
   },
   {
@@ -83,26 +83,26 @@
   },
   {
    "name": "judge_fastfail",
-   "status": "SKIP",
-   "sec": 0.0,
-   "reason": "--skip-service 显式跳过（未执行）"
+   "status": "PASS",
+   "sec": 49.3,
+   "reason": ""
   },
   {
    "name": "generate_batch",
-   "status": "SKIP",
-   "sec": 0.0,
-   "reason": "--skip-service 显式跳过（未执行）"
+   "status": "PASS",
+   "sec": 27.0,
+   "reason": ""
   },
   {
    "name": "graph_decode",
-   "status": "SKIP",
-   "sec": 0.0,
-   "reason": "--skip-service 显式跳过（未执行）"
+   "status": "PASS",
+   "sec": 24.5,
+   "reason": ""
   },
   {
    "name": "probe_cover_wide",
    "status": "PASS",
-   "sec": 3.4,
+   "sec": 3.6,
    "reason": ""
   },
   {
@@ -120,86 +120,86 @@
   {
    "name": "fx_anchor_replay",
    "status": "SKIP",
-   "sec": 0.3,
+   "sec": 0.2,
    "reason": "[SKIP 标记] SKIP: 找不到外汇题 packed（历史包缺失）"
   },
   {
    "name": "scenario_matrix_guard",
    "status": "PASS",
-   "sec": 0.3,
+   "sec": 0.2,
    "reason": ""
   },
   {
    "name": "openai_shim",
    "status": "PASS",
-   "sec": 1.5,
+   "sec": 0.9,
    "reason": ""
   },
   {
    "name": "graph_sampling",
    "status": "PASS",
-   "sec": 0.3,
+   "sec": 0.4,
    "reason": ""
   },
   {
    "name": "json_force",
    "status": "PASS",
-   "sec": 0.1,
+   "sec": 0.2,
    "reason": ""
   },
   {
    "name": "mem_reclaim",
    "status": "PASS",
-   "sec": 11.9,
+   "sec": 12.4,
    "reason": ""
   },
   {
    "name": "max_new_cap",
    "status": "PASS",
-   "sec": 1.5,
+   "sec": 1.4,
    "reason": ""
   },
   {
    "name": "app_selftest",
-   "status": "SKIP",
-   "sec": 0.0,
-   "reason": "--skip-service 显式跳过（未执行）"
+   "status": "PASS",
+   "sec": 68.8,
+   "reason": ""
   },
   {
    "name": "dynamic_opt",
    "status": "PASS",
-   "sec": 5.5,
+   "sec": 9.8,
    "reason": ""
   },
   {
    "name": "fused_optimal",
    "status": "PASS",
-   "sec": 3.1,
+   "sec": 2.9,
    "reason": ""
   },
   {
    "name": "fused_full_chain",
-   "status": "SKIP",
-   "sec": 0.0,
-   "reason": "--skip-service 显式跳过（未执行）"
+   "status": "PASS",
+   "sec": 1233.9,
+   "reason": ""
   },
   {
    "name": "daosheng_unified",
    "status": "PASS",
-   "sec": 0.6,
+   "sec": 0.7,
    "reason": ""
   },
   {
    "name": "auto_mode_local",
-   "status": "SKIP",
-   "sec": 0.0,
-   "reason": "--skip-service 显式跳过（未执行）"
+   "status": "PASS",
+   "sec": 114.7,
+   "reason": ""
   },
   {
    "name": "e2e_app_local",
-   "status": "SKIP",
-   "sec": 0.0,
-   "reason": "--skip-service 显式跳过（未执行）"
+   "status": "PASS",
+   "sec": 123.5,
+   "reason": ""
   },
   {
    "name": "sa_dispatch_policy",
@@ -216,25 +216,25 @@
   {
    "name": "sa_kernel_port",
    "status": "PASS",
-   "sec": 7.3,
+   "sec": 6.6,
    "reason": ""
   },
   {
    "name": "sa_chat_parity",
    "status": "PASS",
-   "sec": 1.6,
+   "sec": 1.5,
    "reason": ""
   },
   {
    "name": "sa_engine_takeover",
    "status": "PASS",
-   "sec": 1.8,
+   "sec": 1.6,
    "reason": ""
   },
   {
    "name": "sa_perf",
    "status": "PASS",
-   "sec": 2.5,
+   "sec": 2.6,
    "reason": ""
   },
   {
@@ -252,49 +252,49 @@
   {
    "name": "sa_full_power",
    "status": "PASS",
-   "sec": 2.3,
+   "sec": 2.4,
    "reason": ""
   },
   {
    "name": "sa_official_capability",
    "status": "PASS",
-   "sec": 0.3,
+   "sec": 0.2,
    "reason": ""
   },
   {
    "name": "sa_vision_pipeline",
    "status": "PASS",
-   "sec": 2.3,
+   "sec": 1.9,
    "reason": ""
   },
   {
    "name": "dsweb_flags",
    "status": "PASS",
-   "sec": 0.5,
+   "sec": 0.4,
    "reason": ""
   },
   {
    "name": "sa_all_capabilities",
    "status": "PASS",
-   "sec": 3.5,
+   "sec": 3.2,
    "reason": ""
   },
   {
    "name": "sa_voice_webtools",
    "status": "PASS",
-   "sec": 2.5,
+   "sec": 2.6,
    "reason": ""
   },
   {
    "name": "sa_arch_e2e",
-   "status": "SKIP",
-   "sec": 0.0,
-   "reason": "--skip-service 显式跳过（未执行）"
+   "status": "PASS",
+   "sec": 0.5,
+   "reason": ""
   },
   {
    "name": "zerocost_login_probe",
    "status": "PASS",
-   "sec": 0.3,
+   "sec": 0.4,
    "reason": ""
   },
   {
