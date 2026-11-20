@@ -12,6 +12,7 @@ from dgtf_super_agent.src.source_delivery import (
     deliver, list_deliveries, merge_delivery)
 from dgtf_super_agent.src.dgtf_arch.sa_core import (
     _long_progress_dir, _long_progress_get, _long_state_dir, _long_task_result,
+    _validate_plan_steps,
     _parse_nl_long_steps,
     _run_cancellable,
     cancel_long_task,
@@ -477,6 +478,24 @@ class TestSourceDelivery(unittest.TestCase):
                                   approver="alice", role="owner")
             self.assertTrue(good.get("ok"), good)
         self.assertTrue((td / rel).is_file())
+
+
+    def test_llm_plan_validator(self):
+        bad = [
+            {"op": "read", "path": "../secret.txt"},
+            {"op": "shell", "cmd": "rm -rf ."},
+            {"op": "write", "path": "dgtf_app/server.py", "content": "x"},
+            {"op": "test", "target": "os"},
+        ]
+        self.assertTrue(_validate_plan_steps(bad))
+        good = [
+            {"op": "read", "path": "docs/acceptance_latest.json"},
+            {"op": "write", "path": "tmp/x.txt", "content": "x"},
+            {"op": "verify", "path": "tmp/x.txt", "expect_contains": "x"},
+        ]
+        self.assertEqual(_validate_plan_steps(good), [])
+        self.assertTrue(_validate_plan_steps([{"op": "read",
+                                               "path": "docs/a.md"}]))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,8 @@
+{
+ "schema": "dgtf.dialog_llm_planner.v1",
+ "ts": 1795134243.9465125,
+ "text": "智能规划长任务：读取 docs/acceptance_latest.json，然后写入 tmp/llm_plan_dialog.txt 内容为 PLAN_DIALOG_OK，然后验证 tmp/llm_plan_dialog.txt 包含 PLAN_DIALOG_OK。确认执行\n08:24\n查看执行过程\nLLM 规划 3 步：\n长任务完成：3/3 步完成\n1. read docs/acceptance_latest.json ok（4919 字）\n2. write tmp/llm_plan_dialog.txt ok（14 B）\n3. verify tmp/llm_plan_dialog.txt ok\n08:24",
+ "file_exists": true,
+ "file_content": "PLAN_DIALOG_OK",
+ "ok": true
+}

@@ -927,6 +927,127 @@ def _parse_nl_long_steps(t: str):
     return merged if len(merged) >= 2 else []
 
 
+_PLAN_READ_PREFIX = ("docs/", "tmp/", "dgtf_super_agent/src/",
+                     "dgtf_super_agent/tests/", "scripts/")
+_PLAN_WRITE_PREFIX = ("tmp/", "docs/", "artifacts/")
+_PLAN_OPS = ("read", "verify", "write", "py_compile", "test")
+
+
+def _plan_error(reason, message, detail=None):
+    ev = [{"type": "llm_plan", "ok": False, "error": reason,
+           "detail": detail or message}]
+    ans = "LLM 规划被拒绝：" + str(message)
+    return {
+        "schema": contracts.ENGINE_SCHEMA, "name": "sa_core", "ok": False,
+        "answer": ans, "backend": "sa_core",
+        "stop_reason": "llm_plan_" + str(reason),
+        "lanes": {"1": {"lane": "1", "title": "LLM 规划", "status": "error",
+                        "output": ans, "tool_events": 1, "summary": ""}},
+        "attempts": [{"backend": "sa_core", "ok": False,
+                      "note": "llm plan rejected", "ms": 0}],
+        "evidence": ev, "tools": 1, "changed": [], "tokens": 0,
+        "plan": {}, "meta": {"engine": "sa_core", "native_control": "llm_plan"},
+        "output": ans, "events": [], "fallback_from": "", "ms": 0,
+    }
+
+
+def _validate_plan_steps(steps):
+    import re
+    errs = []
+    if not isinstance(steps, list):
+        return ["steps_not_list"]
+    if len(steps) < 2 or len(steps) > 8:
+        errs.append("steps_count")
+    deny = ("token", "secret", "password", "api_key", "csrf")
+    for i, st in enumerate(steps):
+        if not isinstance(st, dict):
+            errs.append("step_%d_not_dict" % (i + 1))
+            continue
+        op = str(st.get("op") or "")
+        if op not in _PLAN_OPS:
+            errs.append("step_%d_op" % (i + 1))
+            continue
+        if op == "test":
+            target = str(st.get("target") or "")
+            if not target.startswith(("dgtf_super_agent.tests.", "scripts.")):
+                errs.append("step_%d_test_target" % (i + 1))
+            continue
+        if op in ("read", "verify", "py_compile"):
+            rel = str(st.get("path") or "").replace(chr(92), "/").lstrip("/")
+            parts = rel.split("/")
+            if (not rel or ".." in parts or not rel.startswith(_PLAN_READ_PREFIX)
+                    or any(d in rel.lower() for d in deny)):
+                errs.append("step_%d_path" % (i + 1))
+        if op == "write":
+            rel = str(st.get("path") or "").replace(chr(92), "/").lstrip("/")
+            parts = rel.split("/")
+            if (not rel or ".." in parts or not rel.startswith(_PLAN_WRITE_PREFIX)
+                    or any(d in rel.lower() for d in deny)):
+                errs.append("step_%d_write_path" % (i + 1))
+            content = st.get("content")
+            if not isinstance(content, str) or len(content.encode("utf-8")) > 65536:
+                errs.append("step_%d_content" % (i + 1))
+    return errs
+
+
+def _llm_plan_long_task_result(task, c, emit=None):
+    import json
+    import re
+    t = str(task or "")
+    if not any(k in t for k in ("智能规划", "自动规划", "LLM规划")):
+        return None
+    if str(c.get("permission") or "") not in (
+            "danger-full-access", "full", "unrestricted"):
+        return _plan_error("permission", "需要 danger-full-access")
+    if "确认执行" not in t:
+        return _plan_error("confirm", "需要显式「确认执行」")
+    goal = re.sub(r"^(?:智能规划|自动规划|LLM规划)(?:长任务)?[：:]?\s*",
+                  "", t).strip()
+    system = (
+        "你是安全任务规划器。只输出一个 JSON 对象 {\"steps\": [...]}，"
+        "最多 8 步，至少 2 步。可用 op：\n"
+        "read {path}\nverify {path, expect_contains?}\n"
+        "write {path, content}\npy_compile {path}\n"
+        "test {target}\n"
+        "path 只允许 docs/ tmp/ dgtf_super_agent/src/ "
+        "dgtf_super_agent/tests/ scripts/；write 只允许 tmp/ docs/。\n"
+        "test target 只允许 dgtf_super_agent.tests.* 或 scripts.*。\n"
+        "禁止 shell、网络、merge、删除、读取密钥。只输出 JSON，不要解释。")
+    user = "用户目标：\n" + goal[:2000]
+    try:
+        from ..llm import OpenAICompatibleClient
+        client = OpenAICompatibleClient(timeout=45)
+        raw = client.complete(system, user, json_mode=True)
+    except Exception as exc:  # noqa: BLE001
+        return _plan_error("llm_failed", "%s: %s" % (
+            type(exc).__name__, str(exc)[:200]))
+    try:
+        i = str(raw).find("{")
+        obj, _ = json.JSONDecoder().raw_decode(str(raw)[i:])
+        steps = obj.get("steps")
+    except Exception as exc:  # noqa: BLE001
+        return _plan_error("json_invalid", "%s: %s" % (
+            type(exc).__name__, str(raw)[:200]))
+    errs = _validate_plan_steps(steps)
+    if errs:
+        return _plan_error("invalid_steps", ", ".join(errs[:6]),
+                           detail={"steps": steps, "errors": errs})
+    gen = ("长任务：" + json.dumps({"steps": steps}, ensure_ascii=False)
+           + " 确认执行")
+    out = _long_task_result(gen, c, emit=emit)
+    if not out:
+        return _plan_error("execute_none", "规划步骤无法执行")
+    plan_ev = {"type": "llm_plan", "ok": True, "steps": steps,
+               "goal": goal[:500]}
+    out["evidence"] = [plan_ev] + list(out.get("evidence") or [])
+    out["tools"] = len(out["evidence"])
+    out["answer"] = ("LLM 规划 %d 步：\n" % len(steps)) + str(
+        out.get("answer") or "")
+    out.setdefault("meta", {})["native_control"] = "llm_plan"
+    out["meta"]["planned_steps"] = len(steps)
+    return out
+
+
 def _long_task_result(task: str, c: dict, emit=None):
     """对话框长链路任务：read/write/verify/source_delivery/py_compile/test + 断点续跑。"""
     import json
@@ -1350,6 +1471,9 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
     cap = str(exec_plan.get("capability_class")
               or ((exec_plan.get("decision") or {}).get("capability_class"))
               or "tools")
+    _lp = _llm_plan_long_task_result(task, c, emit=emit)
+    if _lp is not None:
+        return _lp
     _lt = _long_task_result(task, c, emit=emit)
     if _lt is not None:
         return _lt
