@@ -162,6 +162,10 @@ App（server.py） ── 另起目标循环（app_repair=False，不能重启�
 - **队列覆盖**：`super_agent_queue.json` 的 queued/running/done/error 与最老
   queued 年龄进入全域快照；queued>0 且最老 >600s 报 `queue_stalled`(med)，
   queued>20 报 `queue_backlog`(low)。
+- **App 开关绑定（App 2.15.96）**：App「Super Agent守护」按钮同时控制 DSH 守护与
+  SA 总守护：关闭写 `autonomy/STOP`，开启清 STOP 并恢复/拉起 guard-only daemon；
+  `GET/POST /api/sa/chief_guardian` 提供状态与启停，`/api/dsh/guard` 响应带
+  `chief_guardian`；UI 按两者合并状态显示。
 - **启动链证据自动保鲜**：boot_readiness 证据过期（fresh=false）时，总守护
   只读重跑检查（6h 冷却，事件 refresh_boot_readiness，state boot_checks），
   不让启动链证据长期失真。

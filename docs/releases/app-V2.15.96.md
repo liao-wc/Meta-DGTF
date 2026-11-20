@@ -11,4 +11,7 @@
 
 ## 验证
 - `node --check app.js`、`py_compile server.py`；
-- 开关切换后总守护 STOP/心跳/在线状态实测。
+- 实测（2026-11-20 17:17）：
+  - 开关关闭 → `autonomy/STOP` 写入、`/api/sa/chief_guardian` enabled=false/online=false；
+  - 开关开启 → STOP 移除、1.5s 内总守护 online=true、DSH enabled=true；
+  - 按钮按 DSH+SA总守护合并状态显示，tooltip 展示总守护状态。
