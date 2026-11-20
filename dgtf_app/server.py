@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.77"
+APP_VERSION = "2.15.78"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20864,7 +20864,10 @@ class Handler(BaseHTTPRequestHandler):
             if _cc.get("payload") is not None and _t.time() - float(_cc.get("t") or 0) < 5.0:
                 return self._json(_cc["payload"])
             try:
-                oi.reap_mock()          # 顺手回收过期的演练/验收产物
+                if hasattr(oi, "reap_mock_async"):
+                    oi.reap_mock_async()  # 后台回收演练/验收产物，不阻塞配置页
+                else:
+                    oi.reap_mock()
             except Exception:  # noqa: BLE001
                 pass
             payload = {
@@ -22672,7 +22675,11 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/outputs":
             try:
-                oi.reap_mock()
+                # 回收 mock 产物是维护动作（冷启 ~758ms），放后台，不堵列表响应。
+                if hasattr(oi, "reap_mock_async"):
+                    oi.reap_mock_async()
+                else:
+                    oi.reap_mock()
             except Exception:  # noqa: BLE001
                 pass
             if (q.get("facets") or [""])[0] == "1":

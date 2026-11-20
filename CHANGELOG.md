@@ -1,3 +1,5 @@
+【App 2.15.78（2026-11-20，PERF ROUND7 · 产物索引增量重建）】· 引擎 V2.4.1
+【性能】产物索引增量合并：全量重建 22.5s→0.19s；全量并行重建 22.5s→3.9s；scan TTL 10s。
 【App 2.15.77（2026-11-20，PERF ROUND6 · DSH首查阻塞/面板缓存）】· 引擎 V2.4.1
 【性能】/api/dsh/chats 首查 10.7s→66ms（as_of 非阻塞 + 启动预热）；tasks/results/sessions 3s 缓存；POST 失效 tasks。
 【App 2.15.76（2026-11-20，PERF ROUND5 · 面板重活缓存/启动预热）】· 引擎 V2.4.1

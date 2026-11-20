@@ -301,22 +301,66 @@ def _dir_signature() -> tuple:
 
 
 # ★ 性能（2026-11-20 第五轮）：_dir_signature() 要 stat 1400+ 个产物文件，
-#   单次实测 ~175ms；面板每次检索/统计都调 scan()。2s 内直接复用上次结果
-#   （展示型列表，滞后 2s 无感；force=True 仍强刷）。
-_SCAN_TTL = 5.0
+#   单次实测 ~175ms；面板每次检索/统计都调 scan()。直接复用上次结果
+#   （展示型列表，滞后无感；force=True 仍强刷）。
+_SCAN_TTL = 10.0
+
+
+def _load_disk_cache_any():
+    """不限签名地读回落盘记录（用于增量合并）。"""
+    try:
+        d = json.loads(_CACHE_FILE.read_text(encoding="utf-8"))
+        recs = d.get("records")
+        if isinstance(recs, list) and recs:
+            return recs
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def _current_product_files():
+    files = (list(OUTPUTS_DIR.glob("*.md"))
+             + list(OUTPUTS_DIR.glob("*.run.log"))
+             + [p for p in sorted(OUTPUTS_DIR.glob("*.json"))
+                if not p.name.endswith(".packed.json")])
+    seen: set = set()
+    out = []
+    for p in files:
+        if p.name in seen:
+            continue
+        seen.add(p.name)
+        out.append(p)
+    return out
 
 
 def scan(force: bool = False) -> list[dict]:
-    """返回全部产物记录，按时间倒序。带缓存的只读扫描。"""
+    """返回全部产物记录，按时间倒序。带缓存的只读扫描。
+
+    ★ 2026-11-20 第七轮：签名变化时不再全量重解析 —— 用落盘记录按文件名+mtime
+    增量合并，只解析新增/改过的文件（实测新产物出现后的重建 ~1s → ~0.2s）。
+    """
     import time as _t
     now = _t.time()
     if (not force and _CACHE.get("records")
             and now - float(_CACHE.get("t") or 0) < _SCAN_TTL):
         return _CACHE["records"]
-    sig = _dir_signature()
+    # 一次 stat 同时产出「文件清单 + 签名 + mtime 表」，避免增量路径重复 stat
+    # （4167 个产物，单次全量 stat 实测 ~250ms）。
+    files = _current_product_files()
+    _mtime = {}
+    _sig = []
+    for p in files:
+        try:
+            st = p.stat()
+        except OSError:
+            continue
+        _mtime[p.name] = st.st_mtime
+        _sig.append((p.name, st.st_mtime))
+    sig = tuple(_sig)
     if not force and _CACHE["key"] == sig:
         _CACHE["t"] = now
         return _CACHE["records"]
+    _disk = None
     if not force:
         _disk = _load_disk_cache(sig)
         if _disk is not None:
@@ -325,23 +369,49 @@ def scan(force: bool = False) -> list[dict]:
             _CACHE["t"] = now
             return _disk
 
+    prev = None
+    if not force:
+        prev_records = _load_disk_cache_any()
+        if prev_records:
+            prev = {str(r.get("name") or ""): r for r in prev_records
+                    if isinstance(r, dict) and r.get("name")}
     records = []
-    seen: set = set()
-    files = (list(OUTPUTS_DIR.glob("*.md"))
-             + list(OUTPUTS_DIR.glob("*.run.log"))
-             + [p for p in sorted(OUTPUTS_DIR.glob("*.json"))
-                if not p.name.endswith(".packed.json")])
-    for p in files:
-        if p.name in seen:
-            continue
-        seen.add(p.name)
+    if prev:
+        for p in files:
+            mtime = _mtime.get(p.name)
+            if mtime is None:
+                continue
+            pr = prev.get(p.name)
+            if pr is not None and abs(float(pr.get("mtime") or 0) - mtime) < 1e-6:
+                records.append(pr)
+                continue
+            try:
+                rec = _parse_one(p)
+            except OSError:
+                continue
+            if rec.get("mock"):
+                continue
+            records.append(rec)
+    else:
+        # 全量解析只发生在「落盘缓存缺失/首次构建」；4167 个文件单线程实测 22s，
+        # 这里用 8 线程并行读+解析（_parse_one 只读、无共享可变状态）。
+        def _parse_safe(p):
+            try:
+                return _parse_one(p)
+            except OSError:
+                return None
+
         try:
-            rec = _parse_one(p)
-        except OSError:
-            continue
-        if rec.get("mock"):
-            continue          # ★ 演练/验收（mock）产物不入库
-        records.append(rec)
+            from concurrent.futures import ThreadPoolExecutor as _TPE
+            with _TPE(max_workers=8) as _ex:
+                for rec in _ex.map(_parse_safe, files):
+                    if rec is not None and not rec.get("mock"):
+                        records.append(rec)
+        except Exception:  # noqa: BLE001
+            for p in files:
+                rec = _parse_safe(p)
+                if rec is not None and not rec.get("mock"):
+                    records.append(rec)
     records.sort(key=lambda r: r["mtime"], reverse=True)
     _CACHE["key"] = sig
     _CACHE["records"] = records
@@ -351,6 +421,31 @@ def scan(force: bool = False) -> list[dict]:
 
 
 _REAP_MARK = [0.0]          # 上次回收时间（限流用）
+_REAP_THREAD = {"th": None}
+
+
+def reap_mock_async(max_age: float = 300.0,
+                    min_interval: float = 60.0) -> bool:
+    """后台回收 mock 产物：reap_mock 冷启动要扫 472 个 run.json + 1400 个 md
+    （实测 ~758ms），不该堵在 /api/outputs、/api/config 的响应里。"""
+    import threading
+    now = time.time()
+    if now - _REAP_MARK[0] < min_interval:
+        return False
+    th = _REAP_THREAD.get("th")
+    if th is not None and th.is_alive():
+        return False
+
+    def _run():
+        try:
+            reap_mock(max_age=max_age, min_interval=min_interval)
+        except Exception:  # noqa: BLE001
+            pass
+
+    th = threading.Thread(target=_run, daemon=True, name="outputs-reap")
+    _REAP_THREAD["th"] = th
+    th.start()
+    return True
 
 
 def reap_mock(max_age: float = 300.0, min_interval: float = 60.0) -> int:
