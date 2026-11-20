@@ -1,3 +1,5 @@
+【App 2.15.94（2026-11-20，ROUND22 · 架构E2E误路由修复）】· 引擎 V2.4.1
+【修复】looks_like_control 仅命中视图别名即判控制 → 改为需 UI 意图动词/短视图名；sa_arch_e2e 走回架构 dispatch。
 【App 2.15.93（2026-11-20，ROUND21 · 全量验收/R45自检适配）】· 引擎 V2.4.1
 【修复】app_selftest R45 聚类判据改为语义检查（clusters 引用化后旧字符串匹配失效）；复跑 582/0。
 【App 2.15.92（2026-11-20，PERF ROUND20 · 远程gzip）】· 引擎 V2.4.1

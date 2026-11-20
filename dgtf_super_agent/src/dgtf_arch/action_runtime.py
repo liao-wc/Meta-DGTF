@@ -27,11 +27,24 @@ CONTROL_HINTS = ("面板", "界面", "视图", "打开", "切换", "切到", "�
 COMPOUND_HINTS = ("并", "然后", "同时", "以及", "再")
 
 
+_UI_INTENT = ("打开", "查看", "切到", "切换到", "进入", "显示",
+              "看看", "看一下", "回到", "跳转", "返回", "刷新")
+
+
 def looks_like_control(task: str) -> bool:
     t = str(task or "")
     if any(x in t for x in CONTROL_HINTS):
         return True
-    return bool(app_ops.detect_view(t)) or bool(app_ops.detect_operation(t)[0])
+    # ★ 2026-11-20 第二十二轮：视图别名单命中不再直接判控制——否则
+    #   「架构E2E演练：确认 11 层与发布产物」因含「产物」被误判成打开产物库，
+    #   dry_run 走 ActionRuntime 而不走架构 dispatch（sa_arch_e2e 判红）。
+    #   规则：视图别名 + 明确 UI 意图动词，或任务本身是短促的纯视图名。
+    _view = app_ops.detect_view(t)
+    if _view:
+        if any(v in t for v in _UI_INTENT):
+            return True
+        return len(t.strip()) <= 8
+    return bool(app_ops.detect_operation(t)[0])
 
 
 def _is_compound(task: str) -> bool:
