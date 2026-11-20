@@ -11,6 +11,8 @@ import threading
 import time
 from pathlib import Path
 
+from . import state_io as _state
+
 FEEDBACK_CATEGORIES = (
     "quality", "tool", "speed", "ui", "bug", "other",
 )
@@ -94,19 +96,27 @@ class FeedbackMemory:
                     f.write(json.dumps(row, ensure_ascii=False) + chr(10))
             except Exception:
                 return {}
+            # ★ 行数缓存：每 append 后只更新计数，不再整文件重读（见 state_io）。
+            _state.note_append(self.episodes_path, 1)
             self._prune_episodes()
         return row
 
     def _prune_episodes(self):
         try:
+            if _state.line_count(self.episodes_path) <= MAX_EPISODES:
+                return
             lines = self.episodes_path.read_text(
                 encoding="utf-8", errors="replace").splitlines()
             if len(lines) > MAX_EPISODES:
                 self.episodes_path.write_text(
                     chr(10).join(lines[-MAX_EPISODES:]) + chr(10),
                     encoding="utf-8")
+                _state.set_line_count(self.episodes_path, MAX_EPISODES)
         except Exception:
             pass
+
+    def episode_count(self) -> int:
+        return _state.line_count(self.episodes_path)
 
     def episodes(self) -> list:
         rows = []
@@ -289,7 +299,7 @@ class FeedbackMemory:
               "lesson": lesson,
               "reward_hacking": hack_reasons,
               "run_id": str(a.get("run_id") or "")}
-        n = len(self.episodes())
+        n = self.episode_count()
         self.add_episode(ep)
         try:
             self._record_eml(ep)
@@ -398,37 +408,51 @@ class FeedbackMemory:
             return None
 
     def _record_eml(self, ep: dict) -> None:
+        # ★ 性能：EML 是追加型 JSONL，旧实现每次都把整份 memory.jsonl 回放成
+        #   MemoryLake 只为续 seq/clock；实测 48MB 湖 ~1.25s/run，而本函数每个
+        #   pipeline run 都会调用。改为只读尾行续号（append_direct），格式与
+        #   MemoryLake.append() 完全一致；快路径不可用时才回退整湖加载。
+        rid = str(ep.get("run_id") or "sa-feedback")
+        specs = [
+            {"run_id": rid,
+             "plane": "episodic", "layer": "meta", "kind": "run_outcome",
+             "key": "sa:run:" + str(ep.get("run_id") or ep.get("ts")),
+             "payload": {"task_class": ep.get("task_class"),
+                        "mode": ep.get("mode"),
+                        "backend": ep.get("backend"),
+                        "ok": ep.get("ok"),
+                        "quality": ep.get("quality"),
+                        "reward": ep.get("reward"),
+                        "summary": str(ep.get("summary") or "")[:800]},
+             "confidence": float(ep.get("quality") or 0.5),
+             "provenance": ["feedback_memory"]},
+            {"run_id": rid,
+             "plane": "semantic", "layer": "meta", "kind": "pattern",
+             "key": "sa:pattern:%s|%s" % (ep.get("task_class"),
+                                          ep.get("mode")),
+             "payload": {"task_class": ep.get("task_class"),
+                        "mode": ep.get("mode"),
+                        "last_reward": ep.get("reward"),
+                        "last_quality": ep.get("quality"),
+                        "last_ok": ep.get("ok")},
+             "confidence": float(ep.get("quality") or 0.5),
+             "support": [str(ep.get("run_id") or "")]},
+        ]
+        try:
+            from ..dgtf_v2_port.memory import MemoryLake as _Lake
+            _fn = getattr(_Lake, "append_direct", None)
+            if _fn is not None:
+                _fn(self.root / "dgtf_memory" / "native" / "memory.jsonl",
+                    specs)
+                return
+        except Exception:
+            pass
         lake = self._eml()
         if lake is None:
             return
         try:
-            lake.append(
-                run_id=str(ep.get("run_id") or "sa-feedback"),
-                plane="episodic", layer="meta", kind="run_outcome",
-                key="sa:run:" + str(ep.get("run_id") or ep.get("ts")),
-                payload={"task_class": ep.get("task_class"),
-                         "mode": ep.get("mode"),
-                         "backend": ep.get("backend"),
-                         "ok": ep.get("ok"),
-                         "quality": ep.get("quality"),
-                         "reward": ep.get("reward"),
-                         "summary": str(ep.get("summary") or "")[:800]},
-                confidence=float(ep.get("quality") or 0.5),
-                provenance=["feedback_memory"],
-            )
-            lake.append(
-                run_id=str(ep.get("run_id") or "sa-feedback"),
-                plane="semantic", layer="meta", kind="pattern",
-                key="sa:pattern:%s|%s" % (ep.get("task_class"),
-                                          ep.get("mode")),
-                payload={"task_class": ep.get("task_class"),
-                         "mode": ep.get("mode"),
-                         "last_reward": ep.get("reward"),
-                         "last_quality": ep.get("quality"),
-                         "last_ok": ep.get("ok")},
-                confidence=float(ep.get("quality") or 0.5),
-                support=[str(ep.get("run_id") or "")],
-            )
+            for s in specs:
+                lake.append(**s)
         except Exception:
             pass
 
@@ -454,18 +478,12 @@ class FeedbackMemory:
         return out
 
     def q_table(self) -> dict:
-        try:
-            return json.loads(self.q_path.read_text(encoding="utf-8"))
-        except Exception:
-            return {}
+        return _state.read_json(self.q_path) or {}
 
     def _save_q(self, q: dict):
         with self._lock:
             self._ensure()
-            tmp = self.q_path.with_name(self.q_path.name + ".tmp")
-            tmp.write_text(json.dumps(q, ensure_ascii=False, indent=1),
-                           encoding="utf-8")
-            os.replace(str(tmp), str(self.q_path))
+            _state.store_json(self.q_path, q)
 
     def update_q(self, task_class: str, cap: str, action: str,
                  reward: float) -> dict:
@@ -537,18 +555,13 @@ class FeedbackMemory:
                "patterns": patterns[:80]}
         try:
             self._ensure()
-            self.semantic_path.write_text(
-                json.dumps(out, ensure_ascii=False, indent=1),
-                encoding="utf-8")
+            _state.store_json(self.semantic_path, out)
         except Exception:
             pass
         return out
 
     def semantic(self) -> dict:
-        try:
-            return json.loads(self.semantic_path.read_text(encoding="utf-8"))
-        except Exception:
-            return {}
+        return _state.read_json(self.semantic_path) or {}
 
     def memory_block(self, task: str, k: int = 3,
                      max_chars: int = 1600) -> str:
@@ -595,11 +608,7 @@ class FeedbackMemory:
         return chr(10).join(lines)[:max(200, int(max_chars or 1600))]
 
     def human_count(self) -> int:
-        try:
-            return len(self.human_path.read_text(
-                encoding="utf-8", errors="replace").splitlines())
-        except Exception:
-            return 0
+        return _state.line_count(self.human_path)
 
     def compact(self) -> dict:
         """压缩 episodes/semantic/Q；EML 事件不在此删除。"""
@@ -626,18 +635,12 @@ class FeedbackMemory:
                 "semantic_patterns": len(sem.get("patterns") or [])}
 
     def backend_q_table(self) -> dict:
-        try:
-            return json.loads(self.backend_q_path.read_text(encoding="utf-8"))
-        except Exception:
-            return {}
+        return _state.read_json(self.backend_q_path) or {}
 
     def _save_backend_q(self, q: dict) -> None:
         with self._lock:
             self._ensure()
-            tmp = self.backend_q_path.with_name(self.backend_q_path.name + ".tmp")
-            tmp.write_text(json.dumps(q, ensure_ascii=False, indent=1),
-                           encoding="utf-8")
-            os.replace(str(tmp), str(self.backend_q_path))
+            _state.store_json(self.backend_q_path, q)
 
     def update_backend_q(self, task_class: str, cap: str,
                          backend: str, reward: float) -> dict:

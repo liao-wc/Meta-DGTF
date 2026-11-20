@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.71"
+APP_VERSION = "2.15.72"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1948,6 +1948,10 @@ def _save_proposal(rec):
     rec["id"] = pid
     _atomic_write_text(_proposal_dir() / (pid + ".json"),
                        _json.dumps(rec, ensure_ascii=False, indent=1))
+    try:
+        _proposal_triage_invalidate()
+    except Exception:
+        pass
     return rec
 
 
@@ -2054,13 +2058,28 @@ def _prop_classify(title, detail, severity):
     return "other", "P2"
 
 
-def _proposal_triage():
+# ★ 性能（2026-11-20）：分诊要遍历读全部提案文件（300+，实测 ~500ms），
+#   而 sidebar 每 3s、/api/dsh/guard 每次请求都会触发。分诊幂等且只写变更，
+#   10s TTL 不改变语义；提案保存/人工操作显式失效缓存。
+_PROPOSAL_TRIAGE_TTL = 10.0
+_PROPOSAL_TRIAGE_CACHE = {"t": 0.0}
+
+
+def _proposal_triage_invalidate():
+    _PROPOSAL_TRIAGE_CACHE["t"] = 0.0
+
+
+def _proposal_triage(force=False):
     """自动分诊：归类、优先级、过期原因、项目实时对账、历史留存。
 
     只改状态和 triage 元数据，不删除提案文件；每次分诊写 _index.json 留存。
     """
     import json as _json
     import time as _t
+    if (not force
+            and _t.time() - float(_PROPOSAL_TRIAGE_CACHE.get("t") or 0.0)
+            < _PROPOSAL_TRIAGE_TTL):
+        return
     now = _t.time()
     ctx = _proposal_project_context()
     per = _proposal_dir()
@@ -2214,6 +2233,7 @@ def _proposal_triage():
             _json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
     except Exception:
         pass
+    _PROPOSAL_TRIAGE_CACHE["t"] = now
 
 
 def _proposal_summary():
@@ -11038,10 +11058,24 @@ def _guard_autofix_run():
         lk.release()
 
 
+# ★ 性能（2026-11-20）：展示用 scan 需要读提案目录（~95ms），sidebar/guard
+#   会持续轮询。扫描结果 5s 内复用；真正执行 autofix 的工作流仍走
+#   _guard_autofix_scan() 新鲜计算，不会漏修。
+_GUARD_AUTOFIX_SCAN = {"t": 0.0, "val": None}
+
+
 def _guard_autofix_status():
+    import time as _t
     out = dict(_GUARD_AUTOFIX_STATE)
+    now = _t.time()
+    cached = _GUARD_AUTOFIX_SCAN.get("val")
+    if cached is not None and now - float(_GUARD_AUTOFIX_SCAN.get("t") or 0) < 5.0:
+        out["scan"] = cached
+        return out
     try:
         out["scan"] = _guard_autofix_scan()
+        _GUARD_AUTOFIX_SCAN["val"] = out["scan"]
+        _GUARD_AUTOFIX_SCAN["t"] = now
     except Exception as exc:
         out["scan"] = {"error": str(exc)}
     return out

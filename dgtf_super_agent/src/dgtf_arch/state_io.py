@@ -1,0 +1,145 @@
+# -*- coding: utf-8 -*-
+"""状态文件读缓存（按 stat 指纹失效）。
+
+背景：App/SA 是长驻进程，feedback Q 表、action stats、semantic 模式等
+小 JSON 每个 run 都要读；Windows 上单次 open 实测 4-6ms（安全软件扫描），
+一次 run 十几次 open 会吃掉几十毫秒，而文件内容大多没变。
+
+这里只做「按 (mtime_ns, size, ino) 判等」的解析结果缓存：
+  · 读：stat 命中返回深拷贝（调用方可安全修改），未命中才真正 open；
+  · 写：原子替换后同步刷新缓存，下一次读不再落盘；
+  · 追加：note_append 维护行数缓存，避免 _prune 每次整文件重读。
+跨进程写入会改变 stat，缓存自动失效，不改变任何数据语义。
+"""
+from __future__ import annotations
+
+import copy
+import json
+import os
+import threading
+from pathlib import Path
+
+_LOCK = threading.RLock()
+_JSON_CACHE: dict[str, tuple[tuple, object]] = {}
+_LINE_CACHE: dict[str, tuple[tuple, int]] = {}
+_HITS = {"json": 0, "line": 0, "miss": 0}
+
+
+def _fingerprint(st) -> tuple:
+    return (st.st_mtime_ns, st.st_size, getattr(st, "st_ino", 0) or 0)
+
+
+def read_json(path, default=None):
+    """读 JSON（缓存）；失败返回 default（默认 {}）。"""
+    p = Path(path)
+    empty = {} if default is None else default
+    try:
+        st = p.stat()
+    except OSError:
+        return empty
+    key = _fingerprint(st)
+    with _LOCK:
+        hit = _JSON_CACHE.get(str(p))
+    if hit is not None and hit[0] == key:
+        with _LOCK:
+            _HITS["json"] += 1
+        try:
+            return copy.deepcopy(hit[1])
+        except Exception:
+            return hit[1]
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return empty
+    with _LOCK:
+        _JSON_CACHE[str(p)] = (key, data)
+        _HITS["miss"] += 1
+    return copy.deepcopy(data)
+
+
+def store_json(path, data, *, indent: int = 1) -> None:
+    """原子写 JSON 并同步缓存。"""
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_name(p.name + ".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=indent),
+                   encoding="utf-8")
+    os.replace(tmp, p)
+    try:
+        key = _fingerprint(p.stat())
+    except OSError:
+        return
+    with _LOCK:
+        _JSON_CACHE[str(p)] = (key, data)
+
+
+def line_count(path) -> int:
+    """JSONL 行数（缓存）；用于 prune 阈值判断，避免每次整文件重读。"""
+    p = Path(path)
+    try:
+        st = p.stat()
+    except OSError:
+        return 0
+    key = _fingerprint(st)
+    with _LOCK:
+        hit = _LINE_CACHE.get(str(p))
+    if hit is not None and hit[0] == key:
+        with _LOCK:
+            _HITS["line"] += 1
+        return hit[1]
+    try:
+        text = p.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return 0
+    n = sum(1 for line in text.splitlines() if line.strip())
+    with _LOCK:
+        _LINE_CACHE[str(p)] = (key, n)
+        _HITS["miss"] += 1
+    return n
+
+
+def note_append(path, n: int = 1) -> int:
+    """记录「我方刚追加 n 行」：按新 stat 更新计数缓存，免下次重读。"""
+    p = Path(path)
+    try:
+        st = p.stat()
+    except OSError:
+        return 0
+    key = _fingerprint(st)
+    with _LOCK:
+        hit = _LINE_CACHE.get(str(p))
+    if hit is None or hit[0] != key:
+        # 冷缓存/外部已改动：整文件计数一次（每进程首次或外部写入后），
+        # 当前文件已包含本次追加，直接以实际行数为准，避免把历史行数漏算。
+        return line_count(p)
+    count = int(hit[1]) + int(n)
+    with _LOCK:
+        _LINE_CACHE[str(p)] = (key, count)
+    return count
+
+
+def set_line_count(path, n: int) -> None:
+    p = Path(path)
+    try:
+        key = _fingerprint(p.stat())
+    except OSError:
+        return
+    with _LOCK:
+        _LINE_CACHE[str(p)] = (key, max(0, int(n)))
+
+
+def invalidate(path=None) -> None:
+    with _LOCK:
+        if path is None:
+            _JSON_CACHE.clear()
+            _LINE_CACHE.clear()
+        else:
+            key = str(Path(path))
+            _JSON_CACHE.pop(key, None)
+            _LINE_CACHE.pop(key, None)
+
+
+def stats() -> dict:
+    with _LOCK:
+        return dict(_HITS, json_entries=len(_JSON_CACHE),
+                    line_entries=len(_LINE_CACHE))

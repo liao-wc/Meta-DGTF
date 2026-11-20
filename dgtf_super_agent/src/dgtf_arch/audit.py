@@ -196,9 +196,13 @@ def post_output(stage_dir, expected=None) -> dict:
     checks.append(_check("post.answer_exists", md.is_file(), md.name))
     checks.append(_check("post.run_json_exists", runj.is_file(), runj.name))
     run_data = {}
+    run_text = ""
     if runj.is_file():
         try:
-            run_data = json.loads(runj.read_text(encoding="utf-8"))
+            # ★ 只读一次：解析与后面的 secret/大小扫描复用同一份文本，
+            #   避免 staging run.json 在同一 run 内被 open 两次（实测各 ~4-5ms）。
+            run_text = runj.read_text(encoding="utf-8")
+            run_data = json.loads(run_text)
             checks.append(_check("post.run_json_parse", isinstance(run_data, dict),
                                  "type=%s" % type(run_data).__name__))
         except Exception as exc:  # noqa: BLE001
@@ -208,10 +212,10 @@ def post_output(stage_dir, expected=None) -> dict:
                          and bool((run_data or {}).get("created_at")),
                          "run_id=%s" % (run_data or {}).get("run_id")))
     try:
-        blob = ""
-        for p in (md, runj):
-            if p.is_file():
-                blob += p.read_text(encoding="utf-8", errors="replace")
+        md_text = ""
+        if md.is_file():
+            md_text = md.read_text(encoding="utf-8", errors="replace")
+        blob = md_text + run_text
         checks.append(_check("post.no_secret", _secret_re().search(blob) is None,
                              "secret_scan", warn_only=True))
         checks.append(_check("post.size", len(blob) <= 2_000_000,

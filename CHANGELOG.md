@@ -1,4 +1,7 @@
-【2026-11-20 最终收束】App 2.15.71 GA；全量验收 40/9/0；报告 docs/SA真实能力实机验收与发布报告_20261120.md。
+【App 2.15.72（2026-11-20，SA PERF · EML快追加/状态缓存/分诊缓存）】· 引擎 V2.4.1
+【性能】record_arch 466ms→6ms；EML 湖 48.1MB→7.9MB、加载 1250→313ms；chat p95 127.9→79.9ms；审计去重读；分诊/scan 缓存。
+【验证】SA 单测 669 passed/1 skipped；fast_gate 37/37；App 全检/系统检查全绿。
+【2026-11-20 最终收束】App 2.15.71 GA；全量验收 40/9/0；报告 docs/SA真实能力实机验收与发布报告_20261120.md。· 引擎 V2.4.1
 【App 2.15.71（2026-11-20，SOURCE DELIVER POST ROUTE）】· 引擎 V2.4.1
 【交付】source/deliver POST 路由修复；API 实机 worktree 写入+编译+提交。
 【App 2.15.52（2026-11-19，AUTO VERSION SYNC · 发版自动同步）】· 引擎 V2.4.1

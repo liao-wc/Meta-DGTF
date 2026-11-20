@@ -17,6 +17,7 @@ import uuid
 from pathlib import Path
 
 from . import app_ops, app_tools, preflight
+from . import state_io as _state
 
 TRACE_DIR = Path("dgtf_memory") / "action_traces"
 STATS_PATH = Path("dgtf_memory") / "sa_feedback" / "action_stats.json"
@@ -55,25 +56,35 @@ class ActionStats:
         self.path = self.root / STATS_PATH
 
     def load(self) -> dict:
-        try:
-            return json.loads(self.path.read_text(encoding="utf-8"))
-        except Exception:
-            return {"schema": "dgtf.sa.action_stats.v1", "rows": {}}
+        return _state.read_json(self.path) or {"schema": "dgtf.sa.action_stats.v1",
+                                              "rows": {}}
+
+    def record_many(self, items) -> None:
+        """一次 load + 一次写：同一次 run 的多条统计合并，减少 open 放大。
+
+        items: [(source, kind, ok, latency_ms), ...]
+        """
+        items = [x for x in (items or []) if x]
+        if not items:
+            return
+        d = self.load()
+        rows = dict(d.get("rows") or {})
+        for source, kind, ok, latency_ms in items:
+            key = "%s|%s" % (source, kind)
+            row = dict(rows.get(key) or {"n": 0, "ok": 0, "latency_ms": 0.0})
+            row["n"] = int(row.get("n") or 0) + 1
+            row["ok"] = int(row.get("ok") or 0) + (1 if ok else 0)
+            row["latency_ms"] = round(float(row.get("latency_ms") or 0) * 0.8
+                                      + float(latency_ms) * 0.2, 2)
+            rows[key] = row
+        _state.store_json(self.path, {"schema": "dgtf.sa.action_stats.v1",
+                                      "rows": rows, "updated_at": time.time()})
 
     def record(self, source: str, kind: str, ok: bool,
                latency_ms: float = 0.0) -> dict:
-        d = self.load()
-        rows = dict(d.get("rows") or {})
-        key = "%s|%s" % (source, kind)
-        row = dict(rows.get(key) or {"n": 0, "ok": 0, "latency_ms": 0.0})
-        row["n"] = int(row.get("n") or 0) + 1
-        row["ok"] = int(row.get("ok") or 0) + (1 if ok else 0)
-        row["latency_ms"] = round(float(row.get("latency_ms") or 0) * 0.8
-                                  + float(latency_ms) * 0.2, 2)
-        rows[key] = row
-        _atomic_write(self.path, {"schema": "dgtf.sa.action_stats.v1",
-                                  "rows": rows, "updated_at": time.time()})
-        return row
+        self.record_many([(source, kind, ok, latency_ms)])
+        return dict((self.load().get("rows") or {}).get(
+            "%s|%s" % (source, kind)) or {})
 
 
 class ActionRuntime:
@@ -462,16 +473,16 @@ def trace_arch(root, arch: dict) -> str:
     }
     _atomic_write(root / TRACE_DIR / (tid + ".json"), trace)
     try:
-        _st = ActionStats(root)
-        _st.record("arch", mode or "unknown", ok, ms)
+        _rows = [("arch", mode or "unknown", ok, ms)]
         _brows = backends or [str(eng.get("backend") or mode or "unknown")]
         for _b in _brows:
             if _b:
-                _st.record("backend", str(_b), ok,
-                           ms / max(1, len(_brows)))
-                _st.record("backend_class",
-                           "%s|%s" % (str(_b), _cls), ok,
-                           ms / max(1, len(_brows)))
+                _rows.append(("backend", str(_b), ok,
+                              ms / max(1, len(_brows))))
+                _rows.append(("backend_class",
+                              "%s|%s" % (str(_b), _cls), ok,
+                              ms / max(1, len(_brows))))
+        ActionStats(root).record_many(_rows)
     except Exception:
         pass
     return tid

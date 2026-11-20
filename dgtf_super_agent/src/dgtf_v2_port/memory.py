@@ -14,12 +14,18 @@ import json
 import math
 import os
 import re
+import threading
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Iterable, Optional
 
 
+
+
+# 尾行状态缓存：只缓存 (stat 指纹 -> (seq, clock))，一行一个键，成本极低。
+_TAIL_CACHE: dict[str, tuple[tuple, tuple[int, float]]] = {}
+_TAIL_LOCK = threading.Lock()
 
 
 @contextmanager
@@ -426,3 +432,121 @@ class MemoryLake:
             self.events.append(e)
             self._seq = max(self._seq, int(str(e.id).split("-")[-1]))
             self._clock = max(self._clock, e.tx_time, e.ingest_time)
+
+    # ── 高频追加快路径（不回放整湖）────────────────────────────
+    @staticmethod
+    def tail_state(path: str | Path) -> tuple[int, float]:
+        return MemoryLake._tail_state_cached(path)
+
+    @staticmethod
+    def _tail_state_cached(path: str | Path) -> tuple[int, float]:
+        """只读文件尾，返回 (最后事件序号, 逻辑时钟)；不把整份湖读进内存。
+
+        EML 是追加型 JSONL，id 形如 evt-000123。回放整个文件只为续一个
+        seq/clock 的代价随文件线性增长（实测 48MB 湖 1.25s/次），自反馈
+        每次 run 都要写两条事件，属于典型的高频小写放大。这里读尾部
+        256KB 找最后一条完整事件即可；极端长行时回退整文件。
+        """
+        p = Path(path)
+        try:
+            st = p.stat()
+        except OSError:
+            return 0, 0.0
+        size = st.st_size
+        if size <= 0:
+            return 0, 0.0
+        _ck = (st.st_mtime_ns, st.st_size, getattr(st, "st_ino", 0) or 0)
+        with _TAIL_LOCK:
+            _hit = _TAIL_CACHE.get(str(p))
+        if _hit is not None and _hit[0] == _ck:
+            return _hit[1]
+        chunk = 1 << 18
+        with p.open("rb") as f:
+            pos = max(0, size - chunk)
+            f.seek(pos)
+            data = f.read()
+        parts = data.decode("utf-8", "replace").splitlines()
+        if pos > 0 and parts:
+            parts = parts[1:]  # 首个分片可能是不完整行
+        if not parts and pos > 0:
+            try:
+                parts = p.read_text(encoding="utf-8",
+                                    errors="replace").splitlines()
+            except OSError:
+                return 0, 0.0
+        for raw in reversed(parts):
+            if not raw.strip():
+                continue
+            try:
+                d = json.loads(raw)
+            except Exception:
+                continue
+            try:
+                seq = int(str(d.get("id") or "").rsplit("-", 1)[-1])
+            except (TypeError, ValueError):
+                seq = 0
+            clock = 0.0
+            for k in ("tx_time", "ingest_time", "event_time"):
+                try:
+                    clock = max(clock, float(d.get(k) or 0.0))
+                except (TypeError, ValueError):
+                    continue
+            with _TAIL_LOCK:
+                _TAIL_CACHE[str(p)] = (_ck, (seq, clock))
+            return seq, clock
+        with _TAIL_LOCK:
+            _TAIL_CACHE[str(p)] = (_ck, (0, 0.0))
+        return 0, 0.0
+
+    @classmethod
+    def append_direct(cls, path: str | Path, specs: list[dict]) -> int:
+        """无需回放的追加：与 append() 同字段/同落盘格式，但只读尾行续 id。
+
+        用于自反馈这类「写完即走」的高频事件；写前用 memory_lock 串行化，
+        避免多进程同时续号导致 id 冲突。返回实际写入条数。
+        """
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        specs = [s for s in (specs or []) if isinstance(s, dict)]
+        if not specs:
+            return 0
+        with memory_lock(path):
+            seq, clock = cls.tail_state(path)
+            lines = []
+            for s in specs:
+                seq += 1
+                clock = max(clock + 1.0, 1.0)
+                ev = Event(
+                    id="evt-%06d" % seq,
+                    run_id=str(s.get("run_id") or ""),
+                    plane=str(s.get("plane") or "episodic"),
+                    layer=str(s.get("layer") or "meta"),
+                    kind=str(s.get("kind") or "event"),
+                    key=str(s.get("key") or ""),
+                    payload=dict(s.get("payload") or {}),
+                    event_time=float(s.get("event_time") or clock),
+                    ingest_time=float(s.get("ingest_time") or clock),
+                    valid_from=float(s.get("valid_from") or clock),
+                    valid_to=(float(s["valid_to"])
+                              if s.get("valid_to") is not None else None),
+                    tx_time=float(s.get("tx_time") or clock),
+                    provenance=list(s.get("provenance") or []),
+                    confidence=max(0.0, min(1.0,
+                                            float(s.get("confidence") or 0.5))),
+                    support=list(s.get("support") or []),
+                    defeaters=list(s.get("defeaters") or []),
+                    supersedes=s.get("supersedes"),
+                )
+                lines.append(json.dumps(ev.to_dict(), ensure_ascii=False))
+            if lines:
+                with path.open("a", encoding="utf-8") as f:
+                    f.write("\n".join(lines) + "\n")
+                try:
+                    _st = path.stat()
+                    _ck = (_st.st_mtime_ns, _st.st_size,
+                           getattr(_st, "st_ino", 0) or 0)
+                    with _TAIL_LOCK:
+                        _TAIL_CACHE[str(path)] = (_ck, (seq, clock))
+                except OSError:
+                    pass
+        return len(lines)
