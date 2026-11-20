@@ -1,0 +1,30 @@
+{
+ "schema": "dgtf.restart_caller_log.v1",
+ "entries": [
+  {
+   "ts": 1795141656.954981,
+   "iso": "2026-11-20T10:27:36",
+   "client": "('127.0.0.1', 65276)",
+   "ua": "Python-urllib/3.13",
+   "referer": "",
+   "origin": "",
+   "reason": "round78-test-blocked",
+   "active": 0,
+   "long_tasks": 1,
+   "allowed": false
+  },
+  {
+   "ts": 1795141670.0919552,
+   "iso": "2026-11-20T10:27:50",
+   "client": "('127.0.0.1', 65350)",
+   "ua": "Python-urllib/3.13",
+   "referer": "",
+   "origin": "",
+   "reason": "round78-test-allowed",
+   "active": 0,
+   "long_tasks": 0,
+   "allowed": true
+  }
+ ],
+ "ok": true
+}

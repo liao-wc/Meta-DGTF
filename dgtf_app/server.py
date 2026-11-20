@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.69"
+APP_VERSION = "2.15.70"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24976,11 +24976,40 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"ok": True, "cancelled": True})
         if p == "/api/app/restart":
             _SHUTDOWN_EVENT.clear()
+            _rc_body = {}
+            try:
+                _rc_body = self._read_json() or {}
+            except Exception:
+                _rc_body = {}
+            try:
+                _rc_rec = {
+                    "ts": __import__("time").time(),
+                    "iso": __import__("time").strftime(
+                        "%Y-%m-%dT%H:%M:%S"),
+                    "client": str(self.client_address),
+                    "ua": str(self.headers.get("User-Agent") or "")[:300],
+                    "referer": str(self.headers.get("Referer") or "")[:300],
+                    "origin": str(self.headers.get("Origin") or "")[:300],
+                    "reason": str(_rc_body.get("reason") or "")[:200],
+                }
+            except Exception:
+                _rc_rec = {}
             try:
                 _active = [t for t in runner.list_tasks()
                            if str(t.get("status") or "") in ("running", "queued")]
                 _lt_n = _active_long_tasks(
                     Path(__file__).resolve().parent.parent)
+                _rc_rec.update({"active": len(_active),
+                                "long_tasks": int(_lt_n)})
+                _rc_log = (Path(__file__).resolve().parent.parent
+                           / "dgtf_memory" / "app_restart_caller.log")
+                try:
+                    with _rc_log.open("a", encoding="utf-8") as _lf:
+                        _lf.write(__import__("json").dumps(
+                            dict(_rc_rec, allowed=not (_active or _lt_n)),
+                            ensure_ascii=False) + chr(10))
+                except Exception:
+                    pass
                 if _active or _lt_n:
                     return self._json({"ok": False, "busy": True,
                                        "active": len(_active),
