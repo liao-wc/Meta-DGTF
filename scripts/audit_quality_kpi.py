@@ -1,0 +1,140 @@
+# -*- coding: utf-8 -*-
+"""质量 KPI 口径分析（2026-11-20 Round 35）。只读 outputs/*.md + 同名 packed.json。"""
+import json, re, sys
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "outputs"
+DOCS = ROOT / "docs"
+
+
+def is_main(p):
+    if not re.match(r"^\d{8}_\d{6}_", p.name):
+        return False
+    return not re.search(r"\.(修行|研究|对撞|元)\.md$", p.name)
+
+
+ALL = sorted([p for p in OUT.glob("*.md") if is_main(p)],
+             key=lambda x: x.stat().st_mtime, reverse=True)
+
+
+def classify(reason):
+    r = str(reason or "")
+    if not r.strip():
+        return "无原因（应修）"
+    if "路线回答契约缺失" in r or "回答契约修复后仍缺失" in r or "回答契约已补齐" in r:
+        return "表达契约（缺失/修复）"
+    if "过程合同" in r or "过程标准" in r:
+        return "过程合同未达标"
+    if "逐层 solve gate" in r:
+        return "层内提前解答（待外部验证）"
+    if "外部验证" in r or "人类签署" in r:
+        return "需外部验证/签署（设计如此）"
+    if "截断" in r or "预算" in r:
+        return "预算截断"
+    if "未就绪" in r:
+        return "其他未就绪（兜底）"
+    return "其他"
+
+
+def scan(items):
+    ready = Counter(); quality = Counter(); cats = Counter(); reasons = Counter()
+    no_pack = 0; vr = 0; vnr = 0; partial = 0
+    for md in items:
+        pk = OUT / (md.stem + ".packed.json")
+        if not pk.is_file():
+            no_pack += 1
+            continue
+        try:
+            d = json.loads(pk.read_text(encoding="utf-8", errors="replace"))
+        except Exception:
+            no_pack += 1
+            continue
+        q = d.get("quality") or {}
+        r = bool(q.get("answer_ready"))
+        aq = str(q.get("answer_quality") or "") or "(空)"
+        ready[r] += 1
+        quality[aq] += 1
+        if aq == "verified":
+            if r:
+                vr += 1
+            else:
+                vnr += 1
+        if bool(q.get("partial")):
+            partial += 1
+        rs = str(q.get("answer_ready_reason") or "").strip()
+        cats[classify(rs)] += 1
+        reasons[rs[:60] or "(无原因)"] += 1
+    n = ready[True] + ready[False]
+    return dict(main=len(items), with_pack=n, no_pack=no_pack,
+                ready_true=ready[True], ready_false=ready[False],
+                ready_rate=round(100.0 * ready[True] / n, 1) if n else 0.0,
+                quality=dict(quality), cats=dict(cats), partial=partial,
+                vr=vr, vnr=vnr,
+                top=[(k, v) for k, v in reasons.most_common(15)])
+
+
+recent = scan(ALL[:200])
+allrun = scan(ALL)
+lines = ["# 质量 KPI 口径分析（2026-11-20，Round 35）", "",
+         "> 数据来源：outputs/*.md 主产物 + 同名 packed.json 的 quality 字段。",
+         "> 目的：确认 **verified 22.1% / answer_ready=false 82%** 口径是否虚警，",
+         "> 并把未就绪原因归类，区分「设计如此」与「可修」。", ""]
+for label, d in (("最近 200 份主产物", recent), ("全部主产物", allrun)):
+    lines += ["## " + label, "", "| 指标 | 数值 |", "|---|---|",
+              "| 主产物 | %d |" % d["main"],
+              "| 有 packed 记录 | %d |" % d["with_pack"],
+              "| 无 packed（旧/归档） | %d |" % d["no_pack"],
+              "| answer_ready=true / false | %d / %d |" % (d["ready_true"], d["ready_false"]),
+              "| **ready 率** | **%.1f%%** |" % d["ready_rate"],
+              "| partial | %d |" % d["partial"],
+              "| answer_quality 分布 | %s |" % json.dumps(d["quality"], ensure_ascii=False),
+              "| verified 且 ready / verified 未 ready | %d / %d |" % (d["vr"], d["vnr"]),
+              "", "### 未就绪原因分类", "", "| 类别 | 数量 |", "|---|---|"]
+    for k, v in sorted(d["cats"].items(), key=lambda x: -x[1]):
+        lines.append("| %s | %d |" % (k, v))
+    lines += ["", "### 高频原因（前 15，60 字截断）", "", "| 原因 | 数量 |", "|---|---|"]
+    for k, v in d["top"]:
+        lines.append("| %s | %d |" % (str(k).replace("|", "\\|"), v))
+    lines.append("")
+_c = recent["cats"]; _n = recent["with_pack"]
+_contract = _c.get("表达契约（缺失/修复）", 0)
+_process = _c.get("过程合同未达标", 0)
+_ext = (_c.get("需外部验证/签署（设计如此）", 0)
+        + _c.get("层内提前解答（待外部验证）", 0))
+_noreason = _c.get("无原因（应修）", 0)
+lines += ["## 结论（按数据自动归纳）", "",
+          "1. ready=false 共 **%d** 条（有 packed %d 条）：其中**表达契约 %d 条**、"
+          "**过程合同未达标 %d 条**，合计 **%d 条（%.1f%%）** —— 这是主要可修项"
+          "（引擎输出契约 / 过程门），不是「质量差」的同义词。"
+          % (recent["ready_false"], _n, _contract, _process,
+             _contract + _process,
+             round(100.0 * (_contract + _process) / max(1, _n), 1)),
+          "2. 「设计如此」类（需外部验证/签署/层内提前解答待验证）**%d 条**，"
+          "不应被当作缺陷；verified 需要外部 gold，本来就不会自动变绿。" % _ext,
+          "3. **无原因 %d 条** —— E10c 不变量（未就绪必须给原因、三出口同源）要求为 0。"
+          % _noreason,
+          "4. ready 率 **%.1f%%**（verified 且 ready %d；verified 但被表达/过程门拦下 %d）。"
+          % (recent["ready_rate"], recent["vr"], recent["vnr"]),
+          "",
+          "## 用法", "",
+          "    python -X utf8 scripts/audit_quality_kpi.py            # 刷新本报告",
+          "    python -X utf8 scripts/audit_quality_kpi.py --json-out docs/quality_kpi_latest.json",
+          ""]
+p = DOCS / "reports" / "quality_kpi_analysis_20261120.md"
+p.parent.mkdir(parents=True, exist_ok=True)
+p.write_text("\n".join(lines), encoding="utf-8")
+if "--json-out" in sys.argv:
+    _jp = Path(sys.argv[sys.argv.index("--json-out") + 1])
+    if not _jp.is_absolute():
+        _jp = ROOT / _jp
+    _jp.parent.mkdir(parents=True, exist_ok=True)
+    _jp.write_text(json.dumps({"recent": recent, "all": allrun},
+                              ensure_ascii=False, indent=1, default=str),
+                   encoding="utf-8")
+print(json.dumps({"recent": {k: recent[k] for k in ("main", "with_pack", "no_pack", "ready_true", "ready_false", "ready_rate", "partial", "vr", "vnr")},
+                  "recent_cats": recent["cats"], "recent_quality": recent["quality"],
+                  "all": {k: allrun[k] for k in ("main", "with_pack", "no_pack", "ready_true", "ready_false", "ready_rate", "partial", "vr", "vnr")},
+                  "all_cats": allrun["cats"], "all_quality": allrun["quality"]},
+                 ensure_ascii=True, indent=1)[:2600])
