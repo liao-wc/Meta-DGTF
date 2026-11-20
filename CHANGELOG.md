@@ -1,3 +1,5 @@
+【App 2.15.91（2026-11-20，PERF ROUND19 · DSH页缓存/消息降级）】· 引擎 V2.4.1
+【性能】session/page 2s 共享缓存；current/messages SWR（有快照秒回）；预热消息快照。
 【App 2.15.90（2026-11-20，PERF ROUND18 · 检索库引用化）】· 引擎 V2.4.1
 【性能】/api/library/web clusters.items 改为 hits 下标引用（前端解析），响应 1.37MB→约 0.7MB；cluster_full=1 兼容。
 【App 2.15.89（2026-11-20，PERF ROUND17 · 展示缓存）】· 引擎 V2.4.1

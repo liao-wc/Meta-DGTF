@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.90"
+APP_VERSION = "2.15.91"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -4056,6 +4056,83 @@ def _dsh_current_prompt(task: str, dry_run: bool = False, mode: str = "auto",
                      else "已立即提交到 DSH 本对话会话 " + sid + "。")}
 
 
+# ★ 2026-11-20 第十九轮：DSH session/page 单次 8-15s（高负载），而「当前会话
+#   消息 / 事件整段视图 / 会话消息」会各自重复调用。这里在 RPC 层做 2s 共享缓存，
+#   同一 (sid, through, maxMessages) 在 2s 内只打一次；配合 SWR 让轮询立即返回。
+_DSH_PAGE_CACHE: dict = {}
+_DSH_PAGE_TTL = 2.0
+
+
+def _dsh_session_page_cached(sid, through, max_messages=64, timeout=None):
+    key = (str(sid or ""), int(through or 0), int(max_messages or 1))
+    import time as _t
+    now = _t.time()
+    hit = _DSH_PAGE_CACHE.get(key)
+    if hit is not None and now - hit[0] <= _DSH_PAGE_TTL:
+        return hit[1]
+    req = {"address": {"kind": "session", "sessionId": str(sid or "")},
+           "throughSeq": max(0, int(through or 0)),
+           "maxMessages": max(1, int(max_messages or 1))}
+    recs = _dsh_current_rpc(
+        "session/page", {"request": req},
+        timeout=float(timeout or _DSH_PAGE_TIMEOUT.get("v") or 8.0)
+    ).get("records") or []
+    _DSH_PAGE_CACHE[key] = (now, recs)
+    if len(_DSH_PAGE_CACHE) > 8:
+        _DSH_PAGE_CACHE.clear()
+    return recs
+
+
+_DSH_MSG_LAST = {"key": None, "t": 0.0, "val": None, "thread": None}
+
+
+def _dsh_current_messages_swr(limit: int = 80) -> dict:
+    """当前会话消息：有历史快照立即返回（stale），后台刷新（最多一个线程）。"""
+    import threading as _th
+    import time as _t
+    key = int(limit)
+    c = _DSH_MSG_LAST
+    now = _t.time()
+    if c.get("val") is not None and c.get("key") == key and now - float(c.get("t") or 0) < 3.0:
+        return dict(c["val"])
+    if c.get("val") is not None and c.get("key") == key and now - float(c.get("t") or 0) < 120.0:
+        th = c.get("thread")
+        if not (th is not None and th.is_alive()):
+            def _run():
+                try:
+                    v = _dsh_current_messages(limit)
+                    c["val"] = dict(v)
+                    c["t"] = _t.time()
+                except Exception:  # noqa: BLE001
+                    pass
+
+            th = _th.Thread(target=_run, daemon=True, name="dsh-msg-refresh")
+            c["thread"] = th
+            th.start()
+        out = dict(c["val"])
+        out["stale"] = True
+        out["stale_ms"] = int((now - float(c.get("t") or 0)) * 1000)
+        return out
+    # 无快照：后台建，先返回 warming（不用等 DSH 8-15s）。
+    th0 = c.get("thread")
+    if not (th0 is not None and th0.is_alive()):
+        def _run0():
+            try:
+                v0 = _dsh_current_messages(limit)
+                c["val"] = dict(v0)
+                c["key"] = key
+                c["t"] = _t.time()
+            except Exception:  # noqa: BLE001
+                pass
+
+        th0 = _th.Thread(target=_run0, daemon=True, name="dsh-msg-first")
+        c["thread"] = th0
+        th0.start()
+    return {"ok": True, "warming": True, "session_id": "", "as_of": 0,
+            "running": False, "inbox_next_turn": 0, "inbox_next_step": 0,
+            "updated_at": 0, "messages": []}
+
+
 def _dsh_current_messages(limit: int = 80) -> dict:
     """读取当前 DSH 会话最近消息（只读，供 app 实时镜像）。"""
     try:
@@ -4064,15 +4141,12 @@ def _dsh_current_messages(limit: int = 80) -> dict:
         limit = 80
     limit = max(1, min(200, limit))
     sid = _dsh_current_session_id()
-    items = _dsh_current_rpc("session/list", {"_request": {}}).get("items") or []
+    items = _dsh_session_list_cached()
     cur = next((x for x in items if str(x.get("sessionId") or "") == sid), {})
     as_of = int((cur.get("projections") or {}).get("asOfSeq") or 0)
     # maxMessages 要大于展示条数，才能跨过「当前轮只有 reasoning/tool-call」的窗口；
     # 否则最近 40 条可能一条可显示的用户/助手文本都没有。
-    req = {"address": {"kind": "session", "sessionId": sid},
-           "throughSeq": as_of, "maxMessages": max(300, limit * 4)}
-    val = _dsh_current_rpc("session/page", {"request": req})
-    records = val.get("records") or []
+    records = _dsh_session_page_cached(sid, as_of, max(300, limit * 4))
 
     def _blocks_text(blocks) -> str:
         out = []
@@ -4140,12 +4214,10 @@ def _dsh_session_records(sid: str) -> dict:
     sid = str(sid or "")
     if not sid:
         raise ValueError("session_id_required")
-    items = _dsh_current_rpc("session/list", {"_request": {}}).get("items") or []
+    items = _dsh_session_list_cached()
     cur = next((x for x in items if str(x.get("sessionId") or "") == sid), {})
     as_of = int((cur.get("projections") or {}).get("asOfSeq") or 0)
-    req = {"address": {"kind": "session", "sessionId": sid},
-           "throughSeq": as_of, "maxMessages": 600}
-    records = _dsh_current_rpc("session/page", {"request": req}).get("records") or []
+    records = _dsh_session_page_cached(sid, as_of, 600)
     return {"ok": True, "session_id": sid, "as_of": as_of,
             "running": bool(cur.get("running")), "records": records}
 
@@ -4156,12 +4228,10 @@ def _dsh_session_messages(sid: str, limit: int = 80) -> dict:
     if not sid:
         raise ValueError("session_id_required")
     limit = max(1, min(200, int(limit or 80)))
-    items = _dsh_current_rpc("session/list", {"_request": {}}).get("items") or []
+    items = _dsh_session_list_cached()
     cur = next((x for x in items if str(x.get("sessionId") or "") == sid), {})
     as_of = int((cur.get("projections") or {}).get("asOfSeq") or 0)
-    req = {"address": {"kind": "session", "sessionId": sid},
-           "throughSeq": as_of, "maxMessages": max(300, limit * 4)}
-    records = _dsh_current_rpc("session/page", {"request": req}).get("records") or []
+    records = _dsh_session_page_cached(sid, as_of, max(300, limit * 4))
     msgs = []
     for rec in records:
         ev = (rec or {}).get("event") or {}
@@ -4191,12 +4261,10 @@ def _dsh_session_steps(sid: str, since_seq: int = 0) -> dict:
     sid = str(sid or "")
     if not sid:
         return {"steps": [], "last_seq": 0}
-    items = _dsh_current_rpc("session/list", {"_request": {}}).get("items") or []
+    items = _dsh_session_list_cached()
     cur = next((x for x in items if str(x.get("sessionId") or "") == sid), {})
     as_of = int((cur.get("projections") or {}).get("asOfSeq") or 0)
-    records = _dsh_current_rpc("session/page", {"request": {
-        "address": {"kind": "session", "sessionId": sid},
-        "throughSeq": as_of, "maxMessages": 400}}).get("records") or []
+    records = _dsh_session_page_cached(sid, as_of, 400)
     steps = []
     for rec in records:
         ev = (rec or {}).get("event") or {}
@@ -10788,13 +10856,9 @@ def _dsh_current_events(since: int = 0, limit: int = 300) -> dict:
             since = int(active.get("start_seq") or 0)
         except (TypeError, ValueError):
             since = 0
-    req = {"address": {"kind": "session", "sessionId": sid},
-           "throughSeq": as_of, "maxMessages": 400}
-    # ★ 第十二轮：DSH 高负载时 session/page 可到 2-20s；事件轮询给它 8s 预算，
-    #   超时由端点降级返回「最后一次成功快照」。
-    records = _dsh_current_rpc(
-        "session/page", {"request": req},
-        timeout=float(_DSH_PAGE_TIMEOUT.get("v") or 8.0)).get("records") or []
+    # ★ 第十二轮：DSH 高负载时 session/page 可到 2-20s；事件轮询给它 8s 预算。
+    # ★ 第十九轮：走 2s 共享缓存，和「当前消息/整段视图」复用同一次 RPC。
+    records = _dsh_session_page_cached(sid, as_of, 400)
     events = []
     for rec in records:
         ev = (rec or {}).get("event") or {}
@@ -10885,12 +10949,7 @@ _DSH_EVENT_TEXT_MAX = 12000
 
 def _dsh_session_page(sid, through, max_messages=64):
     """读 session/page：截止 throughSeq（含）、向前 maxMessages 条消息的记录（seq 升序）。"""
-    req = {"address": {"kind": "session", "sessionId": str(sid or "")},
-           "throughSeq": max(0, int(through or 0)),
-           "maxMessages": max(1, int(max_messages or 1))}
-    return _dsh_current_rpc(
-        "session/page", {"request": req},
-        timeout=float(_DSH_PAGE_TIMEOUT.get("v") or 8.0)).get("records") or []
+    return _dsh_session_page_cached(sid, through, max_messages)
 
 
 def _dsh_trim_text(txt, limit=None) -> str:
@@ -21509,7 +21568,8 @@ class Handler(BaseHTTPRequestHandler):
             except (TypeError, ValueError):
                 _lim = 80
             try:
-                return self._json(_dsh_current_messages(_lim))
+                # ★ 第十九轮：有快照立即返回（stale），后台刷新；DSH 慢不再阻塞。
+                return self._json(_dsh_current_messages_swr(_lim))
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 502)
         if p == "/api/dsh/network-policy":
@@ -28385,11 +28445,18 @@ def main() -> int:
                 _dsh_current_asof()
             except Exception:  # noqa: BLE001
                 pass
-            # DSH 高负载时 events 首次可能 ~10s；预热一个快照，之后超时可降级返回。
-            # 预热在后台，允许 25s 预算（用户请求侧仍 8s）。
+            # DSH 高负载时 events / current messages 首次可能 ~10s；预热快照，
+            # 之后超时可降级返回。预热在后台，允许 25s 预算（用户请求侧仍 8s）。
             try:
                 _DSH_PAGE_TIMEOUT["v"] = 25.0
-                _dsh_current_events(0, 120)
+                try:
+                    _dsh_current_events(0, 120)
+                except Exception:  # noqa: BLE001
+                    pass
+                try:
+                    _dsh_current_messages_swr(80)
+                except Exception:  # noqa: BLE001
+                    pass
             except Exception:  # noqa: BLE001
                 pass
             finally:
