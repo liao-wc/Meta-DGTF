@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.86"
+APP_VERSION = "2.15.87"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -19114,6 +19114,208 @@ def _sd_job_start(root, payload):
     return dict(_rec)
 
 
+
+
+def _router_status():
+    try:
+        import backend_router as _br
+        import daosheng_mode as _ds
+        _bal = runner.current_balance()
+        _lm = _ds.local_llm_metrics() or {}
+        _lp = _br.load_points()
+        def _btier(_b):
+            if _b is None:
+                return "unknown"
+            try:
+                _b = float(_b)
+            except (TypeError, ValueError):
+                return "unknown"
+            if _b < 0.5:
+                return "local_last"
+            if _b < 2.0:
+                return "local_first"
+            if _b < 5.0:
+                return "fast_degraded"
+            return "quality"
+
+        _base = {"balance": _bal, "budget_tier": _btier(_bal),
+                 "evidence": _lp.get("evidence"),
+                 "ts": _lp.get("ts"),
+                 "points": _lp.get("points") or {},
+                 "local_ok": bool(_lm.get("ok")),
+                 "local_busy": bool(_lm.get("busy"))}
+        _base["deep"] = _br.select_backend(
+            "quality", _bal, _base["local_ok"], _base["local_busy"],
+            deep_plan=True)
+        _base["shallow"] = _br.select_backend(
+            "quality", _bal, _base["local_ok"], _base["local_busy"],
+            deep_plan=False)
+        _base["ok"] = True
+        return _base
+    except Exception as _e:  # noqa: BLE001
+        return {"ok": False, "error": str(_e)}
+
+def _real_evidence():
+    try:
+        _p = (Path(__file__).resolve().parent.parent / "docs"
+              / "real_app_evidence_index_20261103.json")
+        if not _p.is_file():
+            return None
+        _d = json.loads(_p.read_text(encoding="utf-8", errors="replace"))
+        _out = {"note": _d.get("note") or "", "arms": {}}
+        for _name, _a in (_d.get("arms") or {}).items():
+            _caps = sorted(float(x) for x in (_a.get("caps") or []))
+            if not _caps:
+                continue
+            _n = len(_caps)
+            _med = (_caps[_n // 2] if _n % 2 else
+                    (_caps[_n // 2 - 1] + _caps[_n // 2]) / 2.0)
+            _walls = [float(x) for x in (_a.get("walls") or [])]
+            _ready = list(_a.get("ready") or [])
+            _out["arms"][_name] = {
+                "n": _n,
+                "mean": round(sum(_caps) / _n, 4),
+                "median": round(_med, 4),
+                "min": round(_caps[0], 4),
+                "max": round(_caps[-1], 4),
+                "ready_rate": (round(sum(1 for x in _ready if x) / len(_ready), 3)
+                               if _ready else None),
+                "wall_mean": round(sum(_walls) / len(_walls), 1) if _walls else None,
+            }
+        return _out
+    except Exception:  # noqa: BLE001
+        return None
+
+def _fidelity_status():
+    """初衷保真读数：IntentBench + DGTF-Core trace + 主张账本。"""
+    try:
+        root = Path(__file__).resolve().parent.parent
+        out = {"intent": None, "trace": None, "claims": {}}
+        pi = root / "docs" / "intent_fidelity_v1.json"
+        if pi.is_file():
+            d = json.loads(pi.read_text(encoding="utf-8", errors="replace"))
+            out["intent"] = {"n": d.get("n"), "pass": d.get("pass"),
+                             "fail": d.get("fail"),
+                             "by_suite": d.get("by_suite") or {}}
+        pt = root / "docs" / "dgtf_fidelity_30.json"
+        if pt.is_file():
+            d = json.loads(pt.read_text(encoding="utf-8", errors="replace"))
+            vals = [float(x) for x in (d.get("packed_fidelity") or []) if x is not None]
+            out["trace"] = {"n": d.get("n"),
+                            "hard_failures": d.get("hard_failures"),
+                            "legitimate_abstentions": d.get("legitimate_abstentions"),
+                            "fidelity_mean": (round(sum(vals) / len(vals), 4) if vals else None),
+                            "fidelity_min": (round(min(vals), 4) if vals else None)}
+        pg = root / "docs" / "fidelity_gate_latest.json"
+        if pg.is_file():
+            d = json.loads(pg.read_text(encoding="utf-8", errors="replace"))
+            out["gate"] = {"ts": d.get("ts"), "ok": d.get("ok"),
+                           "pass": d.get("pass"), "fail": d.get("fail"),
+                           "checks": [c.get("name") for c in (d.get("checks") or [])]}
+        pq = root / "docs" / "i6_quarantine_latest.json"
+        if pq.is_file():
+            d = json.loads(pq.read_text(encoding="utf-8", errors="replace"))
+            out["quarantine"] = {"n": d.get("n"),
+                                 "policy": d.get("policy")}
+        po = root / "docs" / "ontology" / "latest.json"
+        if po.is_file():
+            d = json.loads(po.read_text(encoding="utf-8", errors="replace"))
+            rows = d.get("rows") or []
+            if rows:
+                r0 = rows[0]
+                _ls0 = r0.get("layer_scheduler") or {}
+                out["ontology"] = {"policy": (r0.get("traversal") or {}).get("policy"),
+                                   "zero": (r0.get("zero") or {}).get("categories") or [],
+                                   "tension_kept": (r0.get("tension") or {}).get("unresolved_kept"),
+                                   "integration": (r0.get("integration") or {}).get("mode"),
+                                   "dao": (r0.get("dao") or {}).get("status"),
+                                   "semantic": r0.get("semantic_state") or {},
+                                   "layer_fidelity": r0.get("layer_fidelity") or {},
+                                   "cost": r0.get("cost") or {},
+                                   "answer_available": bool(r0.get("answer_available")),
+                                   "answer_hygiene": r0.get("answer_hygiene") or {},
+                                   "scheduler": {"present": _ls0.get("present"),
+                                                 "entry_policy": _ls0.get("entry_policy"),
+                                                 "shadow": _ls0.get("shadow"),
+                                                 "planned_skips": _ls0.get("planned_skips") or [],
+                                                 "goal": _ls0.get("goal") or {},
+                                                 "policy_source": _ls0.get("policy_source") or "",
+                                                 "policy_path": _ls0.get("policy_path") or [],
+                                                 "added": _ls0.get("added") or []}}
+        pdao = root / "docs" / "dao_audit" / "dao_audit_latest.json"
+        if pdao.is_file():
+            d = json.loads(pdao.read_text(encoding="utf-8", errors="replace"))
+            out["dao_audit"] = {"verdict": d.get("verdict"), "veto": d.get("veto"), "n": d.get("n")}
+        pag = root / "docs" / "research" / "agenda_latest.json"
+        if pag.is_file():
+            d = json.loads(pag.read_text(encoding="utf-8", errors="replace"))
+            out["research"] = {"n": d.get("n"), "all_not_started": d.get("all_not_started")}
+        pf = root / "docs" / "fullchain_latest.json"
+        if pf.is_file():
+            d = json.loads(pf.read_text(encoding="utf-8", errors="replace"))
+            st = d.get("stages") or []
+            out["fullchain"] = {"ok": d.get("ok"),
+                                "ok_n": sum(1 for x in st if x.get("ok")),
+                                "stages": len(st),
+                                "pack": d.get("pack")}
+        pr = root / "docs" / "blind_review_v1" / "scores_summary.json"
+        if pr.is_file():
+            d = json.loads(pr.read_text(encoding="utf-8", errors="replace"))
+            out["review"] = {"status": "scored", "n": d.get("n"), "mean": d.get("mean")}
+        else:
+            out["review"] = {"status": "pending"}
+        pc = root / "docs" / "claims_ledger.md"
+        if pc.is_file():
+            counts = {}
+            rows = []
+            for line in pc.read_text(encoding="utf-8", errors="replace").splitlines():
+                parts = [x.strip() for x in line.strip().strip("|").split("|")]
+                if len(parts) >= 5 and parts[0].startswith("C"):
+                    st = parts[-1].split()[0].strip("*").strip()
+                    st = st.split("（")[0].strip()
+                    if st:
+                        counts[st] = counts.get(st, 0) + 1
+                    rows.append({"id": parts[0], "claim": parts[1],
+                                 "op": parts[2], "evidence": parts[3],
+                                 "status": st})
+            out["claims"] = counts
+            out["claims_rows"] = rows
+        return out
+    except Exception:  # noqa: BLE001
+        return None
+
+
+_DASH_BUILD_LOCK = __import__("threading").Lock()
+
+
+def _dashboard_payload_build():
+    """读数台整页快照（只读聚合）。★ 第十五轮：辅助函数已提到模块级，
+    本函数可被启动预热与请求共用同一份 15s 缓存（首次打开不再现场聚合 2.4-3.7s）。"""
+    with _DASH_BUILD_LOCK:
+        _d = dash.scan()
+        _d["live_readout"] = _latest_readout_payload()
+        _d["engine"] = runner.find_engine().name
+        _d["creds"] = runner.credential_status()
+        _d["balance"] = runner.current_balance()
+        _d["tasks"] = runner.list_tasks()
+        _d["router"] = _router_status()
+        _d["real_evidence"] = _real_evidence()
+        _d["fidelity"] = _fidelity_status()
+        try:
+            _d["dsh_sessions"] = _list_dsh_sessions(20)
+        except Exception:
+            _d["dsh_sessions"] = []
+        try:
+            _cfp = (Path(__file__).resolve().parent.parent / "docs"
+                    / "capability_pareto_20261102.json")
+            _d["capability_pareto"] = (
+                json.loads(_cfp.read_text(encoding="utf-8", errors="replace"))
+                if _cfp.is_file() else None)
+        except Exception:
+            _d["capability_pareto"] = None
+    return _d
+
+
 class Handler(BaseHTTPRequestHandler):
     # ★ HTTP/1.1 = 默认**长连接**（HTTP/1.0 每请求一连接 ⇒ 关一次就进 TIME_WAIT）。
     #   前端 1.5s 轮询 + 验收台密集轮询会把 TIME_WAIT 堆到上千条、把端口耗光，
@@ -22186,174 +22388,6 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/chats":
             return self._json({"chats": dash.list_chats()})
 
-        def _router_status():
-            try:
-                import backend_router as _br
-                import daosheng_mode as _ds
-                _bal = runner.current_balance()
-                _lm = _ds.local_llm_metrics() or {}
-                _lp = _br.load_points()
-                def _btier(_b):
-                    if _b is None:
-                        return "unknown"
-                    try:
-                        _b = float(_b)
-                    except (TypeError, ValueError):
-                        return "unknown"
-                    if _b < 0.5:
-                        return "local_last"
-                    if _b < 2.0:
-                        return "local_first"
-                    if _b < 5.0:
-                        return "fast_degraded"
-                    return "quality"
-
-                _base = {"balance": _bal, "budget_tier": _btier(_bal),
-                         "evidence": _lp.get("evidence"),
-                         "ts": _lp.get("ts"),
-                         "points": _lp.get("points") or {},
-                         "local_ok": bool(_lm.get("ok")),
-                         "local_busy": bool(_lm.get("busy"))}
-                _base["deep"] = _br.select_backend(
-                    "quality", _bal, _base["local_ok"], _base["local_busy"],
-                    deep_plan=True)
-                _base["shallow"] = _br.select_backend(
-                    "quality", _bal, _base["local_ok"], _base["local_busy"],
-                    deep_plan=False)
-                _base["ok"] = True
-                return _base
-            except Exception as _e:  # noqa: BLE001
-                return {"ok": False, "error": str(_e)}
-
-        def _real_evidence():
-            try:
-                _p = (Path(__file__).resolve().parent.parent / "docs"
-                      / "real_app_evidence_index_20261103.json")
-                if not _p.is_file():
-                    return None
-                _d = json.loads(_p.read_text(encoding="utf-8", errors="replace"))
-                _out = {"note": _d.get("note") or "", "arms": {}}
-                for _name, _a in (_d.get("arms") or {}).items():
-                    _caps = sorted(float(x) for x in (_a.get("caps") or []))
-                    if not _caps:
-                        continue
-                    _n = len(_caps)
-                    _med = (_caps[_n // 2] if _n % 2 else
-                            (_caps[_n // 2 - 1] + _caps[_n // 2]) / 2.0)
-                    _walls = [float(x) for x in (_a.get("walls") or [])]
-                    _ready = list(_a.get("ready") or [])
-                    _out["arms"][_name] = {
-                        "n": _n,
-                        "mean": round(sum(_caps) / _n, 4),
-                        "median": round(_med, 4),
-                        "min": round(_caps[0], 4),
-                        "max": round(_caps[-1], 4),
-                        "ready_rate": (round(sum(1 for x in _ready if x) / len(_ready), 3)
-                                       if _ready else None),
-                        "wall_mean": round(sum(_walls) / len(_walls), 1) if _walls else None,
-                    }
-                return _out
-            except Exception:  # noqa: BLE001
-                return None
-
-        def _fidelity_status():
-            """初衷保真读数：IntentBench + DGTF-Core trace + 主张账本。"""
-            try:
-                root = Path(__file__).resolve().parent.parent
-                out = {"intent": None, "trace": None, "claims": {}}
-                pi = root / "docs" / "intent_fidelity_v1.json"
-                if pi.is_file():
-                    d = json.loads(pi.read_text(encoding="utf-8", errors="replace"))
-                    out["intent"] = {"n": d.get("n"), "pass": d.get("pass"),
-                                     "fail": d.get("fail"),
-                                     "by_suite": d.get("by_suite") or {}}
-                pt = root / "docs" / "dgtf_fidelity_30.json"
-                if pt.is_file():
-                    d = json.loads(pt.read_text(encoding="utf-8", errors="replace"))
-                    vals = [float(x) for x in (d.get("packed_fidelity") or []) if x is not None]
-                    out["trace"] = {"n": d.get("n"),
-                                    "hard_failures": d.get("hard_failures"),
-                                    "legitimate_abstentions": d.get("legitimate_abstentions"),
-                                    "fidelity_mean": (round(sum(vals) / len(vals), 4) if vals else None),
-                                    "fidelity_min": (round(min(vals), 4) if vals else None)}
-                pg = root / "docs" / "fidelity_gate_latest.json"
-                if pg.is_file():
-                    d = json.loads(pg.read_text(encoding="utf-8", errors="replace"))
-                    out["gate"] = {"ts": d.get("ts"), "ok": d.get("ok"),
-                                   "pass": d.get("pass"), "fail": d.get("fail"),
-                                   "checks": [c.get("name") for c in (d.get("checks") or [])]}
-                pq = root / "docs" / "i6_quarantine_latest.json"
-                if pq.is_file():
-                    d = json.loads(pq.read_text(encoding="utf-8", errors="replace"))
-                    out["quarantine"] = {"n": d.get("n"),
-                                         "policy": d.get("policy")}
-                po = root / "docs" / "ontology" / "latest.json"
-                if po.is_file():
-                    d = json.loads(po.read_text(encoding="utf-8", errors="replace"))
-                    rows = d.get("rows") or []
-                    if rows:
-                        r0 = rows[0]
-                        _ls0 = r0.get("layer_scheduler") or {}
-                        out["ontology"] = {"policy": (r0.get("traversal") or {}).get("policy"),
-                                           "zero": (r0.get("zero") or {}).get("categories") or [],
-                                           "tension_kept": (r0.get("tension") or {}).get("unresolved_kept"),
-                                           "integration": (r0.get("integration") or {}).get("mode"),
-                                           "dao": (r0.get("dao") or {}).get("status"),
-                                           "semantic": r0.get("semantic_state") or {},
-                                           "layer_fidelity": r0.get("layer_fidelity") or {},
-                                           "cost": r0.get("cost") or {},
-                                           "answer_available": bool(r0.get("answer_available")),
-                                           "answer_hygiene": r0.get("answer_hygiene") or {},
-                                           "scheduler": {"present": _ls0.get("present"),
-                                                         "entry_policy": _ls0.get("entry_policy"),
-                                                         "shadow": _ls0.get("shadow"),
-                                                         "planned_skips": _ls0.get("planned_skips") or [],
-                                                         "goal": _ls0.get("goal") or {},
-                                                         "policy_source": _ls0.get("policy_source") or "",
-                                                         "policy_path": _ls0.get("policy_path") or [],
-                                                         "added": _ls0.get("added") or []}}
-                pdao = root / "docs" / "dao_audit" / "dao_audit_latest.json"
-                if pdao.is_file():
-                    d = json.loads(pdao.read_text(encoding="utf-8", errors="replace"))
-                    out["dao_audit"] = {"verdict": d.get("verdict"), "veto": d.get("veto"), "n": d.get("n")}
-                pag = root / "docs" / "research" / "agenda_latest.json"
-                if pag.is_file():
-                    d = json.loads(pag.read_text(encoding="utf-8", errors="replace"))
-                    out["research"] = {"n": d.get("n"), "all_not_started": d.get("all_not_started")}
-                pf = root / "docs" / "fullchain_latest.json"
-                if pf.is_file():
-                    d = json.loads(pf.read_text(encoding="utf-8", errors="replace"))
-                    st = d.get("stages") or []
-                    out["fullchain"] = {"ok": d.get("ok"),
-                                        "ok_n": sum(1 for x in st if x.get("ok")),
-                                        "stages": len(st),
-                                        "pack": d.get("pack")}
-                pr = root / "docs" / "blind_review_v1" / "scores_summary.json"
-                if pr.is_file():
-                    d = json.loads(pr.read_text(encoding="utf-8", errors="replace"))
-                    out["review"] = {"status": "scored", "n": d.get("n"), "mean": d.get("mean")}
-                else:
-                    out["review"] = {"status": "pending"}
-                pc = root / "docs" / "claims_ledger.md"
-                if pc.is_file():
-                    counts = {}
-                    rows = []
-                    for line in pc.read_text(encoding="utf-8", errors="replace").splitlines():
-                        parts = [x.strip() for x in line.strip().strip("|").split("|")]
-                        if len(parts) >= 5 and parts[0].startswith("C"):
-                            st = parts[-1].split()[0].strip("*").strip()
-                            st = st.split("（")[0].strip()
-                            if st:
-                                counts[st] = counts.get(st, 0) + 1
-                            rows.append({"id": parts[0], "claim": parts[1],
-                                         "op": parts[2], "evidence": parts[3],
-                                         "status": st})
-                    out["claims"] = counts
-                    out["claims_rows"] = rows
-                return out
-            except Exception:  # noqa: BLE001
-                return None
-
         if p == "/api/router/status":
             return self._json(_router_status())
 
@@ -22374,36 +22408,11 @@ class Handler(BaseHTTPRequestHandler):
             # 不再对 fresh=1 强制 invalidate，避免每次打开读数台都全库扫描。
             # ★ 2026-11-20 第八轮：整页还要聚合 DSH 会话/路由/证据（~637ms），
             #   15s 展示缓存；读数是只读快照，滞后无感。
-            #   （_router_status/_real_evidence/_fidelity_status 是本方法内的局部
-            #    辅助函数，builder 必须留在同一作用域，不能提到模块级。）
-            def _dashboard_payload():
-                _d = dash.scan()
-                _d["live_readout"] = _latest_readout_payload()
-                _d["engine"] = runner.find_engine().name
-                _d["creds"] = runner.credential_status()
-                _d["balance"] = runner.current_balance()
-                _d["tasks"] = runner.list_tasks()
-                _d["router"] = _router_status()
-                _d["real_evidence"] = _real_evidence()
-                _d["fidelity"] = _fidelity_status()
-                try:
-                    _d["dsh_sessions"] = _list_dsh_sessions(20)
-                except Exception:
-                    _d["dsh_sessions"] = []
-                try:
-                    _cfp = (Path(__file__).resolve().parent.parent / "docs"
-                            / "capability_pareto_20261102.json")
-                    _d["capability_pareto"] = (
-                        json.loads(_cfp.read_text(encoding="utf-8",
-                                                  errors="replace"))
-                        if _cfp.is_file() else None)
-                except Exception:
-                    _d["capability_pareto"] = None
-                return _d
-
+            # ★ 第十五轮：builder/辅助函数已提到模块级，启动预热写入同一份缓存。
             try:
+                # TTL 45s：读数台是展示型快照；覆盖「启动预热→用户打开」窗口。
                 return self._json(_fast_cached(
-                    "dashboard_payload", 15.0, _dashboard_payload))
+                    "dashboard_payload", 45.0, _dashboard_payload_build))
             except Exception as _exc_dash:  # noqa: BLE001
                 # 兜底：整页聚合异常时返回 JSON 错误而不是直接断连接。
                 return self._json({"ok": False, "error": str(_exc_dash)}, 500)
@@ -28227,6 +28236,13 @@ def main() -> int:
                 _sidebar_status_cached()
             except Exception:  # noqa: BLE001
                 pass
+            # ★ 第十五轮：读数台整页快照最先预热（用户最常打开、冷启最重），
+            #   避免被后面的 DSH 探测/一致性等步骤拖到 20s 后才写入缓存。
+            try:
+                _fast_cached("dashboard_payload", 45.0,
+                             _dashboard_payload_build)
+            except Exception:  # noqa: BLE001
+                pass
             # 面板重活的后台预热：调度 Pareto（120 个 packed）、一致性、V2 事件、
             # 产物检索（各自有 2-10s 缓存），把首次点击的 0.2-0.8s 挪到后台。
             try:
@@ -28256,9 +28272,10 @@ def main() -> int:
                 _dsh_current_asof()
             except Exception:  # noqa: BLE001
                 pass
-            # 读数台冷启动全量扫描 ~2.4s：后台先扫一次，用户打开时只剩聚合。
+            # 读数台整页冷启动 ~2.4-3.7s：后台先生成快照写入 15s 缓存。
             try:
-                dash.scan()
+                _fast_cached("dashboard_payload", 45.0,
+                             _dashboard_payload_build)
             except Exception:  # noqa: BLE001
                 pass
             # 资料库冷启动要解析 800 条联网命中 + 300 份产物（~0.7s）：后台预热。
