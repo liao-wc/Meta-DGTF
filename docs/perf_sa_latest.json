@@ -4,12 +4,12 @@
   {
    "name": "chat p95",
    "ok": true,
-   "detail": "48.8ms (baseline 45.6, samples=[48.8])"
+   "detail": "42.5ms (baseline 45.6, samples=[42.5])"
   },
   {
    "name": "plan p95",
    "ok": true,
-   "detail": "0.040ms"
+   "detail": "0.010ms"
   },
   {
    "name": "run.json size",
@@ -24,42 +24,42 @@
   {
    "name": "cold import",
    "ok": true,
-   "detail": "135ms"
+   "detail": "110ms"
   },
   {
    "name": "app dry p95",
    "ok": true,
-   "detail": "32.9ms (samples=[32.9])"
+   "detail": "33.5ms (samples=[33.5])"
   }
  ],
  "current": {
   "schema": "meta_dgtf.super_agent.perf_baseline.v1",
-  "created": "2026-11-20T17:07:53",
+  "created": "2026-11-20T17:36:38",
   "python": "3.13.15",
   "platform": "Windows-11-10.0.26300-SP0",
   "pipeline_chat_ms": {
    "n": 20,
-   "p50": 38.59,
-   "p95": 48.77,
-   "min": 32.81,
-   "max": 91.8,
-   "mean": 41.25
+   "p50": 36.69,
+   "p95": 42.47,
+   "min": 24.83,
+   "max": 67.37,
+   "mean": 35.13
   },
   "plan_ms": {
    "n": 100,
-   "p50": 0.02,
-   "p95": 0.04,
-   "min": 0.02,
-   "max": 0.04,
-   "mean": 0.02
+   "p50": 0.01,
+   "p95": 0.01,
+   "min": 0.01,
+   "max": 0.02,
+   "mean": 0.01
   },
-  "plan_per_call_ms": 0.02,
+  "plan_per_call_ms": 0.012,
   "run_json_bytes": {
    "n": 20,
    "p50": 17531.0,
    "p95": 17533.0,
    "min": 17528,
-   "max": 17534,
+   "max": 17533,
    "mean": 17531.0
   },
   "artifact_files": {
@@ -75,19 +75,19 @@
    "p50": 25429.0,
    "p95": 25431.0,
    "min": 25426,
-   "max": 25432,
+   "max": 25431,
    "mean": 25429.0
   },
-  "cold_import_dgtf_arch_ms": 134.66,
-  "cold_import_backend_impls_ms": 125.63,
+  "cold_import_dgtf_arch_ms": 109.78,
+  "cold_import_backend_impls_ms": 110.37,
   "app_dry_run_ms": {
    "ok": true,
    "n": 5,
-   "p50": 23.27,
-   "p95": 32.88,
-   "min": 9.09,
-   "max": 32.88,
-   "mean": 23.54
+   "p50": 32.08,
+   "p95": 33.47,
+   "min": 29.88,
+   "max": 33.47,
+   "mean": 31.9
   }
  },
  "baseline": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\sa_baseline_perf.json"

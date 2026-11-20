@@ -3,6 +3,31 @@
   "results": [
     {
       "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "run_20261119_221010_21056_be46c0f6",
+      "run_id": "run_20261119_221010_21056_be46c0f6",
+      "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
+      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案仅含占位符，未提供任何研究证据或干预措施。"
+        },
+        "qwen": {
+          "label": "unsolved",
+          "reason": "答案仅含占位符，未提供任何研究证据或干预措施。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-20T17:30:40"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
       "case_id": "20261120_164846",
       "run_id": "20261120_164846",
       "question": "HTTP 404 状态码表示什么？",
@@ -50,31 +75,6 @@
       },
       "human_required": true,
       "ingested_at": "2026-11-20T16:43:10"
-    },
-    {
-      "schema": "dgtf.external_lib.rules.v1",
-      "case_id": "run_20261119_221010_21056_be46c0f6",
-      "run_id": "run_20261119_221010_21056_be46c0f6",
-      "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
-      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
-      "mode": "current",
-      "status": "fail",
-      "authority": "ai_dual_review",
-      "deterministic_status": "fail",
-      "ai": {
-        "dsh": {
-          "label": "unsolved",
-          "reason": "答案仅含占位符，未提供任何研究证据或干预措施。"
-        },
-        "qwen": {
-          "label": "unsolved",
-          "reason": "答案仅含占位符，未提供任何研究证据或干预措施。",
-          "fallback": "dsh-deepseek",
-          "fallback_reason": "review_failed"
-        }
-      },
-      "human_required": true,
-      "ingested_at": "2026-11-20T16:31:05"
     },
     {
       "schema": "dgtf.external_lib.rules.v1",
@@ -3629,5 +3629,5 @@
     "n": 154,
     "source": "rules at generation"
   },
-  "updated_at": "2026-11-20T16:54:32"
+  "updated_at": "2026-11-20T17:30:40"
 }

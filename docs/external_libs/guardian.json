@@ -3,6 +3,29 @@
   "results": [
     {
       "schema": "dgtf.external_guardian.v1",
+      "run_id": "run_20261119_221010_21056_be46c0f6",
+      "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
+      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "status": "fail",
+      "reason": "规则验证失败（正文只有占位符、没有任何证据条目）、AI双评均为 unsolved、外部基准未匹配，三项验证结果一致指向失败。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-3872f27b-aa95-4e84-a64b-5cd8d1706f3e",
+      "completed_at": "2026-11-20T17:30:40",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案正文被 __BUDGET_STOP__ 占位符替代，没有给出任何关于2026年研究证据的因果结论，也没有给出家庭或学校干预措施，实质上没有回答。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
       "run_id": "20261120_164846",
       "question": "HTTP 404 状态码表示什么？",
       "answer_excerpt": "HTTP 404 状态码表示“未找到”（Not Found）。它由服务器返回，说明服务器能够接收并处理该请求，但找不到与请求目标相匹配的资源。常见原因包括：URL 拼写错误或路径不存在、资源已被删除或移动且未设置重定向、链接过期、或请求指向了服务器上从未存在的端点。它不同于 410 Gone（资源曾存在且被明确永久移除）和 400 Bad Request（请求本身有误）。对客户端而言，收到 404 通常应检查 URL 是否正确、资源是否已迁移；对服务端而言，404 也常被用作不泄露资源存在性的通用响应。\n\n保留的张力/未判定：404 的语义边界：它表示“服务器找不到资源”，但实践中也常被用作隐藏敏感资源存在性的策略性响应，此时“未找到”并不完全等同于“不存在”。\n残余风险：可能将 404 与 410、403、400 等状态码的适用场景混淆；不同框架/服务器对 404 的默认响应体和缓存行为存在差异，未逐一覆盖。\n证伪条件：若发现某服务器在资源确实存在且可访问的情况下仍返回 404，或规范（RFC 9110）对 404 的定义与本回答所述语义不符，则本回答被证伪。",
@@ -43,29 +66,6 @@
       "self_eval": {
         "label": "solved",
         "reason": "答案准确解释了404表示未找到，并补充了常见成因、错误类别和语义边界，内容完整正确。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "run_20261119_221010_21056_be46c0f6",
-      "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
-      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
-      "status": "fail",
-      "reason": "规则验证为 fail、AI 双评均为 unsolved、外部基准为 not_matched，这三项验证相互一致，共同表明产物未完成。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-d6782d79-f3a8-4ecd-94b5-354ce6ea897a",
-      "completed_at": "2026-11-20T16:31:05",
-      "validation_status": "fail",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "unsolved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "答案仅含占位符 __BUDGET_STOP__，未给出任何研究证据或干预措施。",
         "explicit": true
       },
       "human_signoff_required": true

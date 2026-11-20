@@ -165,6 +165,9 @@ STEPS = [
 LOCAL_SERVICE_STEP = ("local_service", ["scripts/check_local_service.py"], POLICY_STRICT)
 
 STEP_TIMEOUT = 1800
+
+#: --fast 快速档跳过的真实引擎长跑步骤（本地 LLM 排队时单步可 10-20min）。
+FAST_SKIP_STEPS = {"fused_full_chain", "e2e_app_local", "auto_mode_local"}
 MAX_REASON = 160
 SKIP_LINE_RE = re.compile(r"^\s*(?:·\s*)?SKIP\b")
 
@@ -267,6 +270,10 @@ def _write_evidence(results, args, npass: int, nskip: int, nfail: int) -> None:
     """
     if os.environ.get("DGTF_ACCEPTANCE_NO_EVIDENCE") == "1":
         return
+    # ★ 第二十四轮：--fast 快速档不写验收证据（避免把带 SKIP 的快速跑覆盖成
+    #   docs/acceptance_latest.json，导致快照数字/发布门禁误判）。
+    if getattr(args, "fast", False):
+        return
     try:
         now = time.time()
         ev = {
@@ -343,6 +350,9 @@ def main(argv=None) -> int:
                       help="SKIP 也按失败处理（严格模式）")
     ap.add_argument("--list-steps", action="store_true",
                     help="只打印步骤清单与三态策略，不执行")
+    ap.add_argument("--fast", action="store_true",
+                    help="快速档：跳过真实引擎长跑步骤（记 SKIP，不更新验收证据），"
+                         "用于日常快速回归（~10min vs 完整 ~35min）")
     args = ap.parse_args(argv)
 
     steps = build_steps(args.with_service)
@@ -358,8 +368,13 @@ def main(argv=None) -> int:
 
     results = []
     for name, step_argv, policy in steps:
-        status, reason, cost = run_step(name, step_argv, policy,
-                                        args.with_service, args.skip_service)
+        if getattr(args, "fast", False) and name in FAST_SKIP_STEPS:
+            status, reason, cost = (SKIP,
+                                    "[--fast 快速档] 跳过真实引擎长跑（本地 LLM 排队时"
+                                    "会拖 10-20min；完整验收请去掉 --fast）", 0.0)
+        else:
+            status, reason, cost = run_step(name, step_argv, policy,
+                                            args.with_service, args.skip_service)
         results.append((name, status, cost, reason))
         print("%-4s  %-24s %6.1fs  %s" % (status, name, cost, reason))
 
