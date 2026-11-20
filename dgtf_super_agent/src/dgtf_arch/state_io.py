@@ -20,6 +20,7 @@ import threading
 from pathlib import Path
 
 _LOCK = threading.RLock()
+_DIR_CACHE: set = set()
 _JSON_CACHE: dict[str, tuple[tuple, object]] = {}
 _LINE_CACHE: dict[str, tuple[tuple, int]] = {}
 _HITS = {"json": 0, "line": 0, "miss": 0}
@@ -27,6 +28,28 @@ _HITS = {"json": 0, "line": 0, "miss": 0}
 
 def _fingerprint(st) -> tuple:
     return (st.st_mtime_ns, st.st_size, getattr(st, "st_ino", 0) or 0)
+
+
+def ensure_dir(path) -> None:
+    """建目录（进程内去重）；目录被外部删除时自动补建并重试。
+
+    一次 run 里同一目录会被多次 mkdir(exist_ok=True)（实测 19 次/run，
+    每次 ~0.2ms）。这里按路径去重；写入失败时调用方应 invalidate_dir。
+    """
+    p = Path(path)
+    key = str(p)
+    with _LOCK:
+        if key in _DIR_CACHE:
+            return
+    p.mkdir(parents=True, exist_ok=True)
+    with _LOCK:
+        _DIR_CACHE.add(key)
+
+
+def invalidate_dir(path) -> None:
+    with _LOCK:
+        _DIR_CACHE.discard(str(path))
+        _DIR_CACHE.discard(str(Path(path).parent))
 
 
 def read_json(path, default=None):
@@ -60,11 +83,16 @@ def read_json(path, default=None):
 def store_json(path, data, *, indent: int = 1) -> None:
     """原子写 JSON 并同步缓存。"""
     p = Path(path)
-    p.parent.mkdir(parents=True, exist_ok=True)
+    ensure_dir(p.parent)
     tmp = p.with_name(p.name + ".tmp")
-    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=indent),
-                   encoding="utf-8")
-    os.replace(tmp, p)
+    try:
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=indent),
+                       encoding="utf-8")
+        os.replace(tmp, p)
+    except FileNotFoundError:
+        invalidate_dir(p.parent)
+        ensure_dir(p.parent)
+        raise
     try:
         key = _fingerprint(p.stat())
     except OSError:

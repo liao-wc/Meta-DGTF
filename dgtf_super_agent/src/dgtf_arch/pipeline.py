@@ -106,7 +106,8 @@ def _finish(arch: dict, layers: dict, stage_reports: dict, engine_result: dict,
             "run.json": draft,
             "trace.ndjson": _trace_text(events),
         })
-        post = audit.post_output(stage_info["stage_dir"])
+        post = audit.post_output(stage_info["stage_dir"],
+                                 preloaded=stage_info.get("texts"))
         stage_reports["post_output"] = post
         _audit_event(events, post)
         audit_summary = audit.aggregate(stage_reports)
@@ -226,8 +227,17 @@ def _finish(arch: dict, layers: dict, stage_reports: dict, engine_result: dict,
         (run_directory / "acceptance.json").write_text(
             json.dumps(arch.get("acceptance") or {}, ensure_ascii=False, indent=1),
             encoding="utf-8")
+        # ★ 体积（2026-11-20 第二轮）：run.json 里 stages 与 audit.stages、
+        #   publication.audit 与顶层 audit 是同一份数据的两份拷贝（实测 6.7KB/27KB）。
+        #   落盘只保留一份，运行时 arch 保持完整（API/UI 语义不变）。
+        _disk_arch = dict(arch)
+        _disk_arch.pop("stages", None)
+        _pub_disk = dict(_disk_arch.get("publication") or {})
+        _pub_disk.pop("audit", None)
+        _disk_arch["publication"] = _pub_disk
         (run_directory / "run.json").write_text(
-            json.dumps(arch, ensure_ascii=False, indent=1), encoding="utf-8")
+            json.dumps(_disk_arch, ensure_ascii=False, indent=1),
+            encoding="utf-8")
     except Exception as exc:  # noqa: BLE001
         arch["write_error"] = str(exc)[:200]
     try:

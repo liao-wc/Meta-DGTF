@@ -25,15 +25,21 @@ def run_dir(root, run_id) -> Path:
     return runs_root(root) / contracts.sanitize_run_id(run_id)
 
 
-def _write_one(path: Path, data) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
+def _serialize(data) -> str:
     if isinstance(data, (dict, list)):
-        text = json.dumps(data, ensure_ascii=False, indent=1)
-    else:
-        text = str(data if data is not None else "")
+        return json.dumps(data, ensure_ascii=False, indent=1)
+    return str(data if data is not None else "")
+
+
+def _write_text(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(text, encoding="utf-8")
     os.replace(tmp, path)
+
+
+def _write_one(path: Path, data) -> None:
+    _write_text(path, _serialize(data))
 
 
 def stage(root, run_id: str, files: dict) -> dict:
@@ -44,15 +50,22 @@ def stage(root, run_id: str, files: dict) -> dict:
         shutil.rmtree(sd, ignore_errors=True)
     sd.mkdir(parents=True, exist_ok=True)
     written = []
+    texts = {}
     for name, data in dict(files or {}).items():
         safe = Path(str(name)).name
         if not safe or safe in (".", ".."):
             continue
-        _write_one(sd / safe, data)
+        text = _serialize(data)
+        _write_text(sd / safe, text)
+        # ★ 性能：把刚写出的文本随 stage 结果带回，audit.post_output 直接复用，
+        #   不再把 run.json/answer.md 从磁盘读一遍（实测 2 次 open ≈ 3-6ms）。
+        if len(text) <= 2_000_000:
+            texts[safe] = text
         written.append(safe)
     return {"schema": contracts.PUBLICATION_SCHEMA, "run_id": str(run_id),
             "stage_dir": str(sd), "final_dir": str(fd),
-            "files": sorted(written), "staged": bool(written)}
+            "files": sorted(written), "staged": bool(written),
+            "texts": texts}
 
 
 def _unique(dest: Path) -> Path:

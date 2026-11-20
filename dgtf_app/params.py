@@ -655,13 +655,34 @@ def _coerce_like(orig, val):
     return val
 
 
+# ★ 性能（2026-11-20 第二轮）：effective_flat() 每次调用都要 yaml.safe_load
+#   两份配置（实测 ~280ms），而侧栏/健康读数每 10s 就取一次。按 (mtime,size,ino)
+#   缓存摊平结果；用户改配置（文件变化）会自动失效。返回浅拷贝，调用方更新
+#   顶层键不会污染缓存。
+_YAML_FLAT_CACHE: dict = {}
+
+
 def _load_yaml_flat(path: Path) -> dict:
     """读一份 yaml 并摊平；读不到 / 坏掉一律当空（调用方按「兜底」语义处理）。"""
+    p = Path(path)
+    key = None
     try:
-        raw = yaml.safe_load(path.read_text(encoding="utf-8", errors="replace")) or {}
+        st = p.stat()
+        key = (int(st.st_mtime_ns), int(st.st_size),
+               getattr(st, "st_ino", 0) or 0)
+        hit = _YAML_FLAT_CACHE.get(str(p))
+        if hit is not None and hit[0] == key:
+            return dict(hit[1])
+    except OSError:
+        return {}
+    try:
+        raw = yaml.safe_load(p.read_text(encoding="utf-8", errors="replace")) or {}
     except Exception:  # noqa: BLE001
         return {}
-    return _flatten(raw) if isinstance(raw, dict) else {}
+    flat = _flatten(raw) if isinstance(raw, dict) else {}
+    if key is not None:
+        _YAML_FLAT_CACHE[str(p)] = (key, flat)
+    return dict(flat)
 
 
 def effective_flat() -> dict:

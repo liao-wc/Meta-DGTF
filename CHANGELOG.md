@@ -1,3 +1,5 @@
+【App 2.15.73（2026-11-20，PERF ROUND2 · 读缓存/体积去重）】· 引擎 V2.4.1
+【性能】统一控制文件/项目指纹/提案JSON/配置读取缓存；run.json 27KB→17.5KB；chat p95 79.9→64.4ms；面板启动预热。
 【App 2.15.72（2026-11-20，SA PERF · EML快追加/状态缓存/分诊缓存）】· 引擎 V2.4.1
 【性能】record_arch 466ms→6ms；EML 湖 48.1MB→7.9MB、加载 1250→313ms；chat p95 127.9→79.9ms；审计去重读；分诊/scan 缓存。
 【验证】SA 单测 669 passed/1 skipped；fast_gate 37/37；App 全检/系统检查全绿。

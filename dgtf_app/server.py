@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.72"
+APP_VERSION = "2.15.73"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1950,12 +1950,49 @@ def _save_proposal(rec):
                        _json.dumps(rec, ensure_ascii=False, indent=1))
     try:
         _proposal_triage_invalidate()
+        _prop_invalidate_cache(_proposal_dir() / (pid + ".json"))
     except Exception:
         pass
     return rec
 
 
 _PROP_TEXT_CACHE = {}
+# ★ 性能（2026-11-20 第二轮）：提案列表/分诊会遍历读 300+ 个提案 JSON（~96ms/次）。
+#   按 (mtime_ns,size) 缓存解析结果，返回深拷贝（分诊会改字段，不能污染缓存）；
+#   只有新增/被写过的提案才真正落盘读。
+_PROP_JSON_CACHE = {}
+
+
+def _prop_cached_json(path):
+    import copy as _copy
+    import json as _json
+    import os as _os
+    try:
+        st = _os.stat(str(path))
+        key = (int(st.st_mtime_ns), int(st.st_size))
+    except Exception:
+        return None
+    hit = _PROP_JSON_CACHE.get(str(path))
+    if hit and hit[0] == key:
+        try:
+            return _copy.deepcopy(hit[1])
+        except Exception:
+            return hit[1]
+    try:
+        rec = _json.loads(Path(path).read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    if not isinstance(rec, dict):
+        return None
+    _PROP_JSON_CACHE[str(path)] = (key, rec)
+    return _copy.deepcopy(rec)
+
+
+def _prop_invalidate_cache(path=None):
+    if path is None:
+        _PROP_JSON_CACHE.clear()
+    else:
+        _PROP_JSON_CACHE.pop(str(path), None)
 
 
 def _prop_cached_text(path):
@@ -1976,23 +2013,38 @@ def _prop_cached_text(path):
     return txt
 
 
-def _proposal_project_context():
+# ★ 性能（2026-11-20 第二轮）：项目指纹要跑 2 次 git 子进程（实测 ~280ms），
+#   而提案分诊每 10s 就会要一次。60s 内复用同一份指纹（HEAD/文件 mtime 变化
+#   以分钟级计，对「提案是否已被新版修掉」的判定无影响）；force=True 可强制刷新。
+_PROP_CTX_CACHE = {"t": 0.0, "val": None}
+_PROP_CTX_TTL = 60.0
+
+
+def _proposal_project_context(force: bool = False):
     """项目实时指纹：HEAD、关键文件 mtime、队列规模。用于判断提案是否已被新版本修掉。"""
     import hashlib as _hash
     import os as _os
     import subprocess as _sub
     import time as _t
     root = Path(__file__).resolve().parent.parent
+    now = _t.time()
+    _cached = _PROP_CTX_CACHE.get("val")
+    if (not force and _cached
+            and now - float(_PROP_CTX_CACHE.get("t") or 0.0) < _PROP_CTX_TTL):
+        out = dict(_cached)
+        out["checked_at"] = now
+        return out
     head = ""
     head_ts = 0
     try:
-        r = _sub.run(["git", "rev-parse", "HEAD"], cwd=str(root), text=True,
-                     encoding="utf-8", errors="replace", capture_output=True, timeout=5)
-        head = (r.stdout or "").strip()
-        r2 = _sub.run(["git", "log", "-1", "--format=%ct", "HEAD"], cwd=str(root),
-                      text=True, encoding="utf-8", errors="replace",
-                      capture_output=True, timeout=5)
-        head_ts = int((r2.stdout or "0").strip() or 0)
+        # 一次 git 调用同时拿 HEAD 与提交时间（原实现两次子进程）。
+        r = _sub.run(["git", "log", "-1", "--format=%H|%ct"], cwd=str(root),
+                     text=True, encoding="utf-8", errors="replace",
+                     capture_output=True, timeout=5)
+        raw = (r.stdout or "").strip()
+        if "|" in raw:
+            head, _ts = raw.split("|", 1)
+            head_ts = int((_ts or "0").strip() or 0)
     except Exception:
         pass
     files = ["dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.2.py",
@@ -2014,7 +2066,7 @@ def _proposal_project_context():
         qn = 0
     eng = _prop_cached_text(root / "dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.2.py")
     br = _prop_cached_text(root / "dgtf_engine/dgtf_v2/agent_bridge.py")
-    return {
+    out = {
         "head": head[:12],
         "head_ts": head_ts,
         "fingerprint": _hash.sha1("|".join(parts).encode("utf-8")).hexdigest()[:16],
@@ -2028,6 +2080,9 @@ def _proposal_project_context():
             "queue_gate": "_is_fixture_run" in br,
         },
     }
+    _PROP_CTX_CACHE["t"] = now
+    _PROP_CTX_CACHE["val"] = out
+    return out
 
 
 def _prop_classify(title, detail, severity):
@@ -2087,10 +2142,7 @@ def _proposal_triage(force=False):
     for p in per.glob("*.json"):
         if p.name.startswith("_"):
             continue
-        try:
-            rec = _json.loads(p.read_text(encoding="utf-8"))
-        except Exception:
-            continue
+        rec = _prop_cached_json(p)
         if not isinstance(rec, dict):
             continue
         rec["_path"] = p
@@ -2254,14 +2306,16 @@ def _list_proposals(limit=300):
     for p in _proposal_dir().glob("*.json"):
         if p.name.startswith("_"):
             continue
-        try:
-            rec = _json.loads(p.read_text(encoding="utf-8"))
-            # 老提案可能没有 ts；用文件 mtime 兜底，保证「修复提案」列表不出现空时间。
-            if isinstance(rec, dict) and not rec.get("ts"):
+        rec = _prop_cached_json(p)
+        if not isinstance(rec, dict):
+            continue
+        # 老提案可能没有 ts；用文件 mtime 兜底，保证「修复提案」列表不出现空时间。
+        if not rec.get("ts"):
+            try:
                 rec["ts"] = p.stat().st_mtime
-            rows.append(rec)
-        except Exception:
-            pass
+            except OSError:
+                pass
+        rows.append(rec)
     # 待处理/新建在前；其余按最近处理时间倒序（过期标记会更新 mtime，不能再用 mtime）
     def _latest(r):
         return max(float(r.get(k) or 0) for k in
@@ -5424,12 +5478,29 @@ def _unified_control_file():
     return _UNIFIED_CONTROL_PATH
 
 
-def _unified_control_load():
+# ★ 性能（2026-11-20 第二轮）：控制文件已 2.5MB（50 runs，arch 占 1.2MB），
+#   读+解析 ~125ms，而状态接口按秒级轮询。按 (mtime_ns,size) 缓存解析结果；
+#   会就地改写的 reconcile 用 force=True 取新对象，保存后回填缓存。
+_UNIFIED_CONTROL_CACHE = {"key": None, "val": None}
+
+
+def _unified_control_load(force: bool = False):
     import json as _json
     try:
         p = _unified_control_file()
-        if p.is_file():
-            return _json.loads(p.read_text(encoding="utf-8")) or {}
+        if not p.is_file():
+            return {}
+        st = p.stat()
+        key = (int(st.st_mtime_ns), int(st.st_size))
+        if (not force
+                and _UNIFIED_CONTROL_CACHE.get("key") == key
+                and isinstance(_UNIFIED_CONTROL_CACHE.get("val"), dict)):
+            return _UNIFIED_CONTROL_CACHE["val"]
+        data = _json.loads(p.read_text(encoding="utf-8")) or {}
+        if isinstance(data, dict):
+            _UNIFIED_CONTROL_CACHE["key"] = key
+            _UNIFIED_CONTROL_CACHE["val"] = data
+        return data
     except Exception:
         pass
     return {}
@@ -5503,6 +5574,14 @@ def _unified_control_save(data):
             _os2.replace(_tmp, p)
         except Exception:
             p.write_text(_body, encoding="utf-8")
+        try:
+            _st = p.stat()
+            _UNIFIED_CONTROL_CACHE["key"] = (int(_st.st_mtime_ns),
+                                             int(_st.st_size))
+            _UNIFIED_CONTROL_CACHE["val"] = data
+        except Exception:
+            _UNIFIED_CONTROL_CACHE["key"] = None
+            _UNIFIED_CONTROL_CACHE["val"] = None
         _total_store_sync_run(latest)
         try:
             from dgtf_app.experience import record as _exp_record
@@ -6717,7 +6796,9 @@ def _sa_audit_block_fields(out: dict) -> dict:
     if blocked:
         reason = "写入意图缺少工具执行证据，审计拒绝发布"
         try:
-            stages = ((o.get("arch") or {}).get("stages") or {})
+            _arch_o = o.get("arch") or {}
+            stages = (_arch_o.get("stages")
+                      or ((_arch_o.get("audit") or {}).get("stages") or {}))
             audit = stages.get("audit") or {}
             for st in (audit.get("stages") or {}).values():
                 for c in (st.get("checks") or []):
@@ -9161,7 +9242,8 @@ def _unified_team_reconcile(force=False):
         return 0
     _UNIFIED_TEAM_RECONCILE_AT[0] = now
     try:
-        data = _unified_control_load()
+        # 会就地 patch run 状态：取新对象，避免污染读缓存（保存后由 save 回填）。
+        data = _unified_control_load(force=True)
         runs = [r for r in (data.get("runs") or []) if isinstance(r, dict)]
         if not runs:
             return 0
@@ -14421,7 +14503,7 @@ def _local_chain_mode() -> str:
     return lchain.resolve_mode(_LOCAL_CHAIN_MODE.get("mode"))
 
 
-def _local_chain_snapshot(engine=None, version=""):
+def _local_chain_snapshot(engine=None, version="", max_age=None):
     """本地链路动态读数（/api/health 用）；读数失败绝不拖垮 health。"""
     try:
         base = ""
@@ -14432,7 +14514,8 @@ def _local_chain_snapshot(engine=None, version=""):
         base = base or os.environ.get("DGTF_BASE_URL", "")
         return lchain.health_snapshot(
             engine_path=str(engine or ""), engine_version=str(version or ""),
-            endpoint_kind=lchain.classify_endpoint(base))
+            endpoint_kind=lchain.classify_endpoint(base),
+            max_age=max_age)
     except Exception as exc:  # noqa: BLE001
         return {"ok": None, "endpoint_kind": "unknown",
                 "error": "%s: %s" % (type(exc).__name__, exc),
@@ -14458,7 +14541,9 @@ def _sidebar_llm_cached():
     now = _t.time()
     if _SIDEBAR_LLM["val"] is not None and now - float(_SIDEBAR_LLM["t"] or 0) < 10:
         return _SIDEBAR_LLM["val"]
-    snap = _local_chain_snapshot()
+    # 侧栏只是状态灯：允许复用 30s 内的读数，避免每 10s 触发两次本地探针
+    # （实测 ~120ms/次，且探针超时 1.2s 时会顶到侧栏 p95）。
+    snap = _local_chain_snapshot(max_age=30.0)
     ok = bool(snap.get("service_ok"))
     wd = snap.get("watchdog") or {}
     val = {"backends": ([{"ok": True, "name": "local-qwen05b"}] if ok else []),
@@ -27650,7 +27735,29 @@ def main() -> int:
                           ttl=2.0)
         except Exception:
             pass
-        print("  状态缓存：health / coordinator / session_permissions / unified 已后台预热")
+        def _warm_panel_status():
+            import time as _t_p
+            _t_p.sleep(1.5)   # 先让首屏 GET 不被预热抢 CPU
+            try:
+                _dsh_guard_status_cached()
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                _sidebar_llm_cached()
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                _sidebar_status_cached()
+            except Exception:  # noqa: BLE001
+                pass
+
+        try:
+            import threading as _th_panel
+            _th_panel.Thread(target=_warm_panel_status, daemon=True,
+                             name="panel-status-warm").start()
+        except Exception:  # noqa: BLE001
+            pass
+        print("  状态缓存：health / coordinator / session_permissions / unified / 面板 已后台预热")
     except Exception:  # noqa: BLE001
         pass
     # 预热首个 TLS 连接：OpenSSL 首次握手/会话初始化可能耗十几秒，

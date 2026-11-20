@@ -187,8 +187,9 @@ def _secret_re():
     return _SECRET_RE
 
 
-def post_output(stage_dir, expected=None) -> dict:
+def post_output(stage_dir, expected=None, preloaded=None) -> dict:
     d = Path(stage_dir)
+    pre = dict(preloaded or {})
     checks = []
     md = d / "answer.md"
     runj = d / "run.json"
@@ -196,12 +197,13 @@ def post_output(stage_dir, expected=None) -> dict:
     checks.append(_check("post.answer_exists", md.is_file(), md.name))
     checks.append(_check("post.run_json_exists", runj.is_file(), runj.name))
     run_data = {}
-    run_text = ""
+    run_text = str(pre.get("run.json") or "")
     if runj.is_file():
         try:
-            # ★ 只读一次：解析与后面的 secret/大小扫描复用同一份文本，
-            #   避免 staging run.json 在同一 run 内被 open 两次（实测各 ~4-5ms）。
-            run_text = runj.read_text(encoding="utf-8")
+            # ★ 只读一次：优先复用调用方刚写出的文本（preloaded），否则读盘；
+            #   解析与后面的 secret/大小扫描共用同一份文本（实测各 open ~4-5ms）。
+            if not run_text:
+                run_text = runj.read_text(encoding="utf-8")
             run_data = json.loads(run_text)
             checks.append(_check("post.run_json_parse", isinstance(run_data, dict),
                                  "type=%s" % type(run_data).__name__))
@@ -212,8 +214,8 @@ def post_output(stage_dir, expected=None) -> dict:
                          and bool((run_data or {}).get("created_at")),
                          "run_id=%s" % (run_data or {}).get("run_id")))
     try:
-        md_text = ""
-        if md.is_file():
+        md_text = str(pre.get("answer.md") or "")
+        if not md_text and md.is_file():
             md_text = md.read_text(encoding="utf-8", errors="replace")
         blob = md_text + run_text
         checks.append(_check("post.no_secret", _secret_re().search(blob) is None,
