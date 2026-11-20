@@ -17,6 +17,7 @@ import base64
 import json
 import os
 import re
+import time
 from pathlib import Path
 
 import docparse
@@ -45,8 +46,19 @@ def _anchor_items(obj) -> int:
     return 0
 
 
+_LOCAL_ANCHORS_CACHE: dict = {}
+
+
 def local_anchors(limit: int = 200) -> list[dict]:
-    """扫候选锚点文件。返回 [{name, path, size, items, mtime}]。"""
+    """扫候选锚点文件。返回 [{name, path, size, items, mtime}]。
+
+    ★ 2026-11-20 第八轮：要遍历并解析项目根/docs 的所有 JSON（实测 ~284ms），
+    资料库面板每次打开都会取；10s 内复用同一份结果（导入资料后最多滞后 10s）。
+    """
+    _key = int(limit)
+    _hit = _LOCAL_ANCHORS_CACHE.get(_key)
+    if _hit is not None and time.time() - float(_hit[0] or 0) < 10.0:
+        return [dict(x) for x in _hit[1]]
     out: list[dict] = []
     seen: set[str] = set()
     for root in (PROJECT_ROOT, PROJECT_ROOT / "docs"):
@@ -74,6 +86,7 @@ def local_anchors(limit: int = 200) -> list[dict]:
                 "items": n,
                 "mtime": st.st_mtime,
             })
+    _LOCAL_ANCHORS_CACHE[_key] = (time.time(), list(out))
     return out
 
 
@@ -339,11 +352,20 @@ def delete_imported(name: str) -> bool:
 WEB_HITS_FILE = OUTPUTS_DIR / "_web_hits.jsonl"
 
 
-def web_hits(limit: int = 800) -> list[dict]:
-    """读联网命中 JSONL（引擎 v1.23.22 起落盘）。倒序返回最近 limit 条。"""
-    if not WEB_HITS_FILE.is_file():
+_WEB_HITS_ROW_CACHE: dict = {}
+
+
+def _web_hit_rows() -> list[dict]:
+    """解析 _web_hits.jsonl（按 mtime/size 缓存；文件追加才重读）。"""
+    try:
+        st = WEB_HITS_FILE.stat()
+        key = (st.st_mtime_ns, st.st_size)
+    except OSError:
         return []
-    out: list[dict] = []
+    hit = _WEB_HITS_ROW_CACHE.get("k")
+    if hit is not None and hit[0] == key:
+        return hit[1]
+    rows: list[dict] = []
     try:
         for ln in WEB_HITS_FILE.read_text(encoding="utf-8", errors="replace").splitlines():
             ln = ln.strip()
@@ -354,11 +376,21 @@ def web_hits(limit: int = 800) -> list[dict]:
             except ValueError:
                 continue
             if isinstance(rec, dict):
-                out.append(rec)
+                rows.append(rec)
     except OSError:
         return []
-    out.sort(key=lambda r: r.get("ts") or 0, reverse=True)
-    return out[:limit]
+    rows.sort(key=lambda r: r.get("ts") or 0, reverse=True)
+    _WEB_HITS_ROW_CACHE["k"] = (key, rows)
+    return rows
+
+
+def web_hits(limit: int = 800) -> list[dict]:
+    """读联网命中 JSONL（引擎 v1.23.22 起落盘）。倒序返回最近 limit 条。"""
+    if not WEB_HITS_FILE.is_file():
+        return []
+    rows = _web_hit_rows()
+    lim = int(limit or 0)
+    return [dict(x) for x in (rows[:lim] if lim > 0 else rows)]
 
 
 def group_hits(records: list[dict]) -> list[dict]:
@@ -395,9 +427,18 @@ def group_hits(records: list[dict]) -> list[dict]:
     return out
 
 
+_WEB_GROUPED_CACHE: dict = {}
+
+
 def web_hits_grouped(limit: int = 800) -> list[dict]:
     """联网命中**结果库**：按问题/关键词聚合 + 同链接去重。"""
-    return group_hits(web_hits(limit))
+    _key = int(limit)
+    _hit = _WEB_GROUPED_CACHE.get(_key)
+    if _hit is not None and time.time() - float(_hit[0] or 0) < 5.0:
+        return _hit[1]
+    _val = group_hits(web_hits(limit))
+    _WEB_GROUPED_CACHE[_key] = (time.time(), _val)
+    return _val
 
 
 # ── ★ R45：把「同一任务」的检索问题归成一棵树 ─────────────────────────
@@ -464,8 +505,19 @@ def cluster_groups(groups: list[dict]) -> list[dict]:
     return out
 
 
+_WEB_RESULTS_CACHE: dict = {}
+
+
 def web_results(limit: int = 300) -> list[dict]:
-    """汇总历次产物的联网命中读数。"""
+    """汇总历次产物的联网命中读数。
+
+    ★ 2026-11-20 第八轮：要读最多 300 份产物头部（实测 ~257ms），
+    资料库面板每次打开都取；10s 内复用（新增产物最多滞后 10s）。
+    """
+    _key = int(limit)
+    _hit = _WEB_RESULTS_CACHE.get(_key)
+    if _hit is not None and time.time() - float(_hit[0] or 0) < 10.0:
+        return [dict(x) for x in _hit[1]]
     out: list[dict] = []
     for rec in oi.scan()[:limit]:
         head = oi.read_body(rec["name"], limit=8000)
@@ -484,4 +536,5 @@ def web_results(limit: int = 300) -> list[dict]:
             "open": m.group(1) == "开",
             "detail": m.group(2).strip().rstrip("；"),
         })
+    _WEB_RESULTS_CACHE[_key] = (time.time(), list(out))
     return out

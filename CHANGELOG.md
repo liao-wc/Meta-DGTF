@@ -1,3 +1,5 @@
+【App 2.15.79（2026-11-20，PERF ROUND8 · DSH状态非阻塞/资料库缓存）】· 引擎 V2.4.1
+【性能】app_state 9.8s→4ms；library/local 6.3s→毫秒；library/web 1s→毫秒；dashboard/v2main/autonomy/external 5-10s 缓存；DSH 失败黑名单 180s。
 【App 2.15.78（2026-11-20，PERF ROUND7 · 产物索引增量重建）】· 引擎 V2.4.1
 【性能】产物索引增量合并：全量重建 22.5s→0.19s；全量并行重建 22.5s→3.9s；scan TTL 10s。
 【App 2.15.77（2026-11-20，PERF ROUND6 · DSH首查阻塞/面板缓存）】· 引擎 V2.4.1

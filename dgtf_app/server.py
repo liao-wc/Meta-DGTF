@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.78"
+APP_VERSION = "2.15.79"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -2934,7 +2934,9 @@ def _dsh_rediscover(limit_rows=40):
     _fc = dict(globals().get("_DSH_FASTFAIL") or {"n": 0, "until": 0.0})
     _fc["n"] = int(_fc.get("n") or 0) + 1
     if _fc["n"] >= 2:
-        _fc["until"] = _t.time() + 30.0
+        # ★ 性能（2026-11-20 第八轮）：DSH 未运行时，扫描一次要 10s；30s 黑名单
+        #   意味着每半分钟就有一次 10s 阻塞。延长到 180s（用户点「重试 DSH」仍会清零）。
+        _fc["until"] = _t.time() + 180.0
     globals()["_DSH_FASTFAIL"] = _fc
     return "", rows
 
@@ -13643,13 +13645,41 @@ def _app_state_save(state):
     return saved
 
 
+# ★ 性能（2026-11-20 第八轮）：app_state 每次同步查 running 会话，DSH 不在时
+#   每 30s 就要吃一次 10s 发现超时。改为「缓存 + 后台刷新」：请求立即返回，
+#   后台线程用 RPC 更新（失败也记 5s 负缓存，避免风暴）。
+_DSH_RUNNING_CACHE = {"t": 0.0, "val": []}
+_DSH_RUNNING_WARM = {"thread": None, "last": 0.0}
+
+
 def _dsh_running_ids():
-    try:
-        _items = _dsh_current_rpc("session/list", {"_request": {}},
-                                 timeout=20).get("items") or []
-        return [str(x.get("sessionId") or "") for x in _items if x.get("running")]
-    except Exception:
-        return []
+    import threading as _th
+    import time as _t
+    now = _t.time()
+    _c = _DSH_RUNNING_CACHE
+    if now - float(_c.get("t") or 0) < 5.0:
+        return list(_c.get("val") or [])
+    _w = _DSH_RUNNING_WARM
+    _thr = _w.get("thread")
+    if (not (_thr is not None and _thr.is_alive())
+            and now - float(_w.get("last") or 0) >= 5.0):
+        _w["last"] = now
+
+        def _run():
+            try:
+                _items = _dsh_current_rpc("session/list", {"_request": {}},
+                                          timeout=20).get("items") or []
+                _c["val"] = [str(x.get("sessionId") or "")
+                             for x in _items if x.get("running")]
+            except Exception:  # noqa: BLE001
+                _c["val"] = []
+            finally:
+                _c["t"] = _t.time()
+
+        _thr = _th.Thread(target=_run, daemon=True, name="dsh-running-warm")
+        _w["thread"] = _thr
+        _thr.start()
+    return list(_c.get("val") or [])
 
 
 def _app_state_rename_gui(sid, title):
@@ -19344,7 +19374,13 @@ class Handler(BaseHTTPRequestHandler):
         if p.startswith("/api/autonomy/"):
             try:
                 from dgtf_app.autonomy_api import handle as _autonomy_handle
-                return self._json(_autonomy_handle(p, q, "GET"))
+                # ★ 2026-11-20 第八轮：status/goals 聚合要 ~470ms/1.4MB；
+                #   GET 是只读快照，5s 缓存（按路径+查询参数区分）。
+                _ak = "autonomy_get:%s?%s" % (
+                    p, repr(sorted((str(k), tuple(v or []))
+                                   for k, v in (q or {}).items())))
+                return self._json(_fast_cached(
+                    _ak, 5.0, lambda: _autonomy_handle(p, q, "GET")))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p in ("/", "/index.html"):
@@ -19411,19 +19447,22 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/agent/v2main/health":
             try:
                 from agent_console import v2main_health as _v2main_health
-                return self._json(_v2main_health())
+                return self._json(_fast_cached(
+                    "v2main_health", 5.0, _v2main_health))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/v2main/cost":
             try:
                 from agent_console import v2main_cost as _v2main_cost
-                return self._json(_v2main_cost())
+                return self._json(_fast_cached(
+                    "v2main_cost", 5.0, _v2main_cost))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/v2main/stats":
             try:
                 from agent_console import v2main_stats as _v2main_stats
-                return self._json(_v2main_stats())
+                return self._json(_fast_cached(
+                    "v2main_stats", 5.0, _v2main_stats))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/v2main/export":
@@ -19435,13 +19474,15 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/agent/v2main/cost/report":
             try:
                 from agent_console import v2main_cost_report as _v2main_cost_report
-                return self._json(_v2main_cost_report())
+                return self._json(_fast_cached(
+                    "v2main_cost_report", 5.0, _v2main_cost_report))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/v2main/history":
             try:
                 from agent_console import v2main_history as _v2main_history
-                return self._json(_v2main_history())
+                return self._json(_fast_cached(
+                    "v2main_history", 5.0, _v2main_history))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/fullchain/history":
@@ -19477,7 +19518,9 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/agent/fullchain":
             try:
                 from agent_console import fullchain_status as _fullchain_status
-                return self._json(_fullchain_status(APP_VERSION))
+                return self._json(_fast_cached(
+                    "fullchain_status", 5.0,
+                    lambda: _fullchain_status(APP_VERSION)))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/sessions/reviews":
@@ -19575,7 +19618,9 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/agent/stats":
             try:
                 from agent_console import agent_stats as _agent_stats
-                return self._json(_agent_stats(50))
+                return self._json(_fast_cached(
+                    "agent_stats", 5.0,
+                    lambda: _agent_stats(50)))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/skills":
@@ -19952,7 +19997,7 @@ class Handler(BaseHTTPRequestHandler):
                                          "total": None}
                     return _d
 
-                return self._json(_perf_cached(("cost_dashboard", _sid), 2.0,
+                return self._json(_perf_cached(("cost_dashboard", _sid), 10.0,
                                                _dash_with_balance))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
@@ -22194,19 +22239,25 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/dashboard":
             # scan() 自带目录签名缓存：产物变了会自动重扫，没变就复用；
             # 不再对 fresh=1 强制 invalidate，避免每次打开读数台都全库扫描。
-            d = dash.scan()
-            d["live_readout"] = _latest_readout_payload()
-            d["engine"] = runner.find_engine().name
-            d["creds"] = runner.credential_status()
-            d["balance"] = runner.current_balance()
-            d["tasks"] = runner.list_tasks()
-            d["router"] = _router_status()
-            d["real_evidence"] = _real_evidence()
-            d["fidelity"] = _fidelity_status()
-            try:
-                d["dsh_sessions"] = _list_dsh_sessions(20)
-            except Exception:
-                d["dsh_sessions"] = []
+            # ★ 2026-11-20 第八轮：整页还要聚合 DSH 会话/路由/证据（~637ms），
+            #   5s 展示缓存；读数是只读快照，滞后无感。
+            def _dashboard_payload():
+                _d = dash.scan()
+                _d["live_readout"] = _latest_readout_payload()
+                _d["engine"] = runner.find_engine().name
+                _d["creds"] = runner.credential_status()
+                _d["balance"] = runner.current_balance()
+                _d["tasks"] = runner.list_tasks()
+                _d["router"] = _router_status()
+                _d["real_evidence"] = _real_evidence()
+                _d["fidelity"] = _fidelity_status()
+                try:
+                    _d["dsh_sessions"] = _list_dsh_sessions(20)
+                except Exception:
+                    _d["dsh_sessions"] = []
+                return _d
+
+            d = _fast_cached("dashboard_payload", 15.0, _dashboard_payload)
             # ★ [App 2.0.95] 读数台「Meta-DGTF 能力帕累托（受控 A/B）」数据
             try:
                 _cfp = Path(__file__).resolve().parent.parent / "docs" / "capability_pareto_20261102.json"
@@ -22273,17 +22324,25 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/external/validation":
             try:
-                _root = APP_DIR.parent / "docs"
-                def _rj(name):
-                    fp = _root / name
-                    return json.loads(fp.read_text(encoding="utf-8")) if fp.is_file() else {}
-                _val = _rj("external_validation_latest.json")
-                _bench = _rj("external_benchmark_validation_latest.json")
-                _guard = _rj("external_guardian_latest.json")
-                _ledger = _rj("human_signoff_ledger.json")
-                _signed = _ledger if isinstance(_ledger, list) else []
-                return self._json({"ok": True, "validation": _val, "benchmark": _bench,
-                                   "guardian": _guard, "signed_n": len(_signed)})
+                def _external_validation_payload():
+                    _root = APP_DIR.parent / "docs"
+
+                    def _rj(name):
+                        fp = _root / name
+                        return (json.loads(fp.read_text(encoding="utf-8"))
+                                if fp.is_file() else {})
+
+                    _val = _rj("external_validation_latest.json")
+                    _bench = _rj("external_benchmark_validation_latest.json")
+                    _guard = _rj("external_guardian_latest.json")
+                    _ledger = _rj("human_signoff_ledger.json")
+                    _signed = _ledger if isinstance(_ledger, list) else []
+                    return {"ok": True, "validation": _val, "benchmark": _bench,
+                            "guardian": _guard, "signed_n": len(_signed)}
+
+                return self._json(_fast_cached(
+                    "external_validation", 10.0,
+                    _external_validation_payload))
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/sa/feedback/run":
