@@ -1,3 +1,5 @@
+【App 2.15.96（2026-11-20，GUARD BINDING · 开关绑定SA总守护）】· 引擎 V2.4.1
+【守护】Super Agent守护开关同步启停 app_chief_guardian；新增 /api/sa/chief_guardian；UI 合并状态。
 【App 2.15.95（2026-11-20，ROUND23 · 低频接口预热）】· 引擎 V2.4.1
 【性能】启动预热 git status / 分层卡 / 备份列表；三个首查冷 0.5s 移至后台。
 【App 2.15.94（2026-11-20，ROUND22 · 架构E2E误路由修复）】· 引擎 V2.4.1

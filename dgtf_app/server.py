@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.95"
+APP_VERSION = "2.15.96"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -11319,6 +11319,115 @@ def _dsh_guard_save(rec):
         pass
 
 
+def _chief_guardian_state():
+    import json as _json
+    import time as _t
+    root = Path(__file__).resolve().parent.parent
+    auto = root / "dgtf_memory" / "autonomy"
+    hb = {}
+    guard = {}
+    try:
+        hb = _json.loads((auto / "guardian_heartbeat.json").read_text(
+            encoding="utf-8", errors="replace")) or {}
+    except Exception:
+        hb = {}
+    try:
+        guard = _json.loads((auto / "guard.json").read_text(
+            encoding="utf-8", errors="replace")) or {}
+    except Exception:
+        guard = {}
+    stop = (auto / "STOP").exists()
+    try:
+        pid = int(hb.get("pid") or 0)
+    except Exception:
+        pid = 0
+    alive = bool(pid and _pid_alive(pid))
+    try:
+        ts = float(hb.get("ts") or 0)
+    except Exception:
+        ts = 0.0
+    age = (round(_t.time() - ts, 1) if ts else None)
+    online = bool(alive and not stop and not hb.get("stopped")
+                  and age is not None and age <= 120)
+    return {"enabled": not stop, "online": online, "alive": alive,
+            "stopped": bool(hb.get("stopped")), "pid": pid,
+            "heartbeat_age_s": age,
+            "ticks": int(hb.get("ticks") or 0),
+            "role": str(hb.get("role") or ""),
+            "next_interval": hb.get("next_interval"),
+            "project_ok": guard.get("project_ok")}
+
+
+def _chief_guardian_apply(enabled):
+    """与 DSH/SA 守护开关绑定：enabled 同步 SA 总守护 daemon。"""
+    import subprocess as _sp
+    import time as _t
+    root = Path(__file__).resolve().parent.parent
+    auto = root / "dgtf_memory" / "autonomy"
+    auto.mkdir(parents=True, exist_ok=True)
+    if not enabled:
+        try:
+            (auto / "STOP").write_text("stop", encoding="utf-8")
+        except Exception:
+            pass
+        return _chief_guardian_state()
+    for name in ("STOP", "PAUSE"):
+        try:
+            (auto / name).unlink()
+        except Exception:
+            pass
+    st = _chief_guardian_state()
+    if st.get("online") or st.get("alive"):
+        return st
+    daemon = root / "scripts" / "autonomy_daemon.py"
+    if not daemon.is_file():
+        return {**st, "enabled": True, "error": "autonomy_daemon_missing"}
+    exe = Path(sys.executable)
+    pyw = exe.with_name("pythonw.exe")
+    runner = str(pyw) if pyw.is_file() else str(exe)
+    log = root / "dgtf_memory" / "autonomy_guardian.log"
+    flags = 0
+    if os.name == "nt":
+        flags = (getattr(_sp, "CREATE_NO_WINDOW", 0)
+                 | getattr(_sp, "DETACHED_PROCESS", 0x00000008)
+                 | getattr(_sp, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
+                 | 0x01000000)
+    try:
+        log.parent.mkdir(parents=True, exist_ok=True)
+        fh = log.open("ab")
+    except Exception:
+        fh = _sp.DEVNULL
+    cmd = [runner, str(daemon), "--guard-only", "--interval", "15",
+           "--root", str(root)]
+    try:
+        try:
+            _sp.Popen(cmd, cwd=str(root), stdout=fh, stderr=fh,
+                      stdin=_sp.DEVNULL, creationflags=flags)
+        except OSError:
+            _sp.Popen(cmd, cwd=str(root), stdout=fh, stderr=fh,
+                      stdin=_sp.DEVNULL,
+                      creationflags=getattr(_sp, "CREATE_NO_WINDOW", 0))
+    except Exception as exc:
+        try:
+            if fh is not _sp.DEVNULL:
+                fh.close()
+        except Exception:
+            pass
+        return {**st, "enabled": True,
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}
+    try:
+        if fh is not _sp.DEVNULL:
+            fh.close()
+    except Exception:
+        pass
+    for _ in range(20):
+        _t.sleep(0.15)
+        st = _chief_guardian_state()
+        if st.get("online"):
+            break
+    return st
+
+
 _GUARD_AUTOFIX_LOCK = None
 _GUARD_AUTOFIX_STATE = {"running": False, "last_at": 0.0, "status": "", "result": "", "fixed": 0, "pending": 0, "manual": 0}
 
@@ -11668,6 +11777,10 @@ def _dsh_guard_status():
         rec["label"] = "Super Agent 守护"
     except Exception:
         rec["super_agent_guard"] = {}
+    try:
+        rec["chief_guardian"] = _chief_guardian_state()
+    except Exception:
+        rec["chief_guardian"] = {}
     return rec
 
 
@@ -11687,6 +11800,12 @@ def _dsh_guard_set(data):
     if not rec.get("enabled"):
         rec["last_result"] = "已关闭 DSH守护"
     _dsh_guard_save(rec)
+    try:
+        if "enabled" in data:
+            # 绑定：Super Agent守护开关同时启停 SA 总守护（app_chief_guardian）。
+            _chief_guardian_apply(bool(rec.get("enabled")))
+    except Exception:
+        pass
     try:
         _dsh_guard_ensure()
     except Exception:
@@ -21424,6 +21543,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"ok": True, "goal": _dsh_current_goal_state()})
         if p == "/api/dsh/guard":
             return self._json(_dsh_guard_status())
+        if p == "/api/sa/chief_guardian":
+            return self._json({"ok": True, **_chief_guardian_state()})
         if p == "/api/super_agent/guard":
             try:
                 from dgtf_super_agent.src.guard import (
@@ -26535,6 +26656,11 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/dsh/guard":
             data = self._read_json()
             return self._json(_dsh_guard_set(data))
+        if p == "/api/sa/chief_guardian":
+            data = self._read_json() or {}
+            return self._json({"ok": True,
+                               "chief_guardian": _chief_guardian_apply(
+                                   bool(data.get("enabled")))})
         if p == "/api/agent/goal/binding":
             try:
                 data = self._read_json() or {}
