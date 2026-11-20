@@ -1,9 +1,9 @@
 {
   "ok": true,
   "question": "成年人正常心率是多少次每分钟",
-  "wall_sec": 69.3,
+  "wall_sec": 60.8,
   "exit": 0,
-  "packed": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261120_204900_成年人正常心率是多少次每分钟.packed.json",
+  "packed": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261120_213407_成年人正常心率是多少次每分钟.packed.json",
   "quality_keys": [
     "alert",
     "answer_contract",
@@ -75,43 +75,43 @@
       "stage": "expand_pair_merged",
       "calls": 4,
       "tokens": 7302,
-      "ms": 72
+      "ms": 66
     },
     {
       "stage": "manifest",
       "calls": 4,
       "tokens": 5408,
-      "ms": 56
+      "ms": 55
     },
     {
       "stage": "he_amps",
       "calls": 3,
       "tokens": 5272,
-      "ms": 46
+      "ms": 68
     },
     {
       "stage": "ing",
       "calls": 3,
       "tokens": 5195,
-      "ms": 25
+      "ms": 24
     },
     {
       "stage": "expand_pair_merged_fixup",
       "calls": 3,
       "tokens": 5116,
-      "ms": 60
+      "ms": 26
     },
     {
       "stage": "dual_judge",
       "calls": 4,
       "tokens": 4934,
-      "ms": 266
+      "ms": 284
     },
     {
       "stage": "re_anchor",
       "calls": 4,
       "tokens": 4793,
-      "ms": 59
+      "ms": 67
     },
     {
       "stage": "self_check",
@@ -123,13 +123,13 @@
       "stage": "phase_probe",
       "calls": 1,
       "tokens": 1961,
-      "ms": 9
+      "ms": 6
     },
     {
       "stage": "adjudicate_sub_tristate_multi",
       "calls": 3,
       "tokens": 1494,
-      "ms": 34
+      "ms": 51
     },
     {
       "stage": "json_repair",
@@ -141,25 +141,25 @@
       "stage": "check_input_sanity",
       "calls": 1,
       "tokens": 671,
-      "ms": 1564
+      "ms": 1586
     },
     {
       "stage": "assess_decidability",
       "calls": 1,
       "tokens": 638,
-      "ms": 31
+      "ms": 12
     },
     {
       "stage": "re_evaluate_pool",
       "calls": 1,
       "tokens": 405,
-      "ms": 8
+      "ms": 7
     },
     {
       "stage": "decompose_koan",
       "calls": 1,
       "tokens": 363,
-      "ms": 6
+      "ms": 10
     }
   ],
   "llm_calls": 39,
