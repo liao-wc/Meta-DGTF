@@ -6,11 +6,11 @@
     "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
     "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
     "status": "fail",
-    "reason": "规则验证失败，AI 双评均为 unsolved，外部基准也未匹配，三项证据一致表明该产物不含有效答案。",
+    "reason": "规则验证为 fail，AI 双评均为 unsolved，外部基准未匹配，三项结论一致；并且产物没有实质内容，因此判定为 fail。",
     "authority": "dsh_agent_guardian",
     "runner": "app-dsh-headless",
-    "agent_session_id": "session-2dbded4f-2061-4d2c-8414-996ebe2d486c",
-    "completed_at": "2026-11-20T10:23:03",
+    "agent_session_id": "session-f442e63f-0222-4ff5-add8-f8f1e557d32d",
+    "completed_at": "2026-11-20T10:37:49",
     "validation_status": "fail",
     "validation_authority": "ai_dual_review",
     "rules": "fail",
@@ -18,12 +18,58 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "unsolved",
-      "reason": "答案仅含占位符 __BUDGET_STOP__，未提供任何 2026 年研究证据或家庭与学校干预措施。",
+      "reason": "答案正文全部为“__BUDGET_STOP__”占位符，未提供任何2026年研究证据、因果结论或家庭与学校干预措施。",
       "explicit": true
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "run_20261119_221010_21056_be46c0f6",
+      "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
+      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "status": "fail",
+      "reason": "规则验证为 fail，AI 双评均为 unsolved，外部基准未匹配，三项结论一致；并且产物没有实质内容，因此判定为 fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-f442e63f-0222-4ff5-add8-f8f1e557d32d",
+      "completed_at": "2026-11-20T10:37:49",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案正文全部为“__BUDGET_STOP__”占位符，未提供任何2026年研究证据、因果结论或家庭与学校干预措施。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "run_20261119_221010_21056_be46c0f6",
+      "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
+      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "status": "fail",
+      "reason": "规则验证为 fail、AI 双评为 unsolved、外部基准 not_matched，三项一致确认答案未提供任何有效内容。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-4fd2da97-87a0-4191-96e3-7b297b6570a6",
+      "completed_at": "2026-11-20T10:37:35",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案全部为占位符，未包含任何研究证据、因果结论或干预措施，实质未作答。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "run_20261119_221010_21056_be46c0f6",
@@ -4518,52 +4564,6 @@
       "self_eval": {
         "label": "solved",
         "reason": "答案系统列出了热量、温度、压强与分子间作用力等驱动因素，并区分宏观与微观层次，完整回应了问题。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261115_131117",
-      "question": "水的三态变化有哪些驱动因素",
-      "answer_excerpt": "水的三态变化（固态冰、液态水、气态水蒸气之间的相互转化）由热力学条件与外部环境共同驱动，核心可归纳为以下几类：\n\n1. 温度（热能输入/输出）：是最直接的驱动因素。吸热使冰融化为水（熔化）、水蒸发/沸腾为水蒸气（汽化）；放热使水蒸气凝结为水（液化）、水凝固为冰（凝固），以及水蒸气直接凝华为冰或冰直接升华为水蒸气。温度决定分子平均动能是否足以克服分子间作用力与氢键。\n\n2. 压力（尤其水蒸气分压）：相变方向取决于实际蒸气压与饱和蒸气压的比较。蒸气压低于饱和值则蒸发/升华占优，高于饱和值则凝结/凝华占优。总压变化还会移动熔点（冰的熔点随压力升高而略降，属反常特性）。\n\n3. 能量收支（潜热交换）：熔化热、汽化热、升华热等潜热的净输入或输出决定相变能否持续进行；蒸发与升华需要持续供能，凝结与凝华则释放能量。\n\n4. 水蒸气饱和度与相对湿度：空气相对湿度低于100%驱动蒸发，达到或超过饱和驱动凝结；露点与霜点温度是判断凝结/凝华发生的关键阈值。\n\n5. 成核条件：凝结需要凝结核（尘埃、气溶胶），凝固需要冰核；缺乏核时可能出现过冷水和过饱和蒸气等亚稳态，相变被延迟。\n\n6. 动力学与传输因素：风",
-      "status": "partial",
-      "reason": "规则验证因 evidence_n=0 判 fail，qwen 回退同源 dsh-deepseek 以致 AI 双评不独立，外部基准 GSM8K 与本题领域不匹配，三项验证不完整且不一致，故整体仅 partial。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-69bea20e-cbf8-4478-8b3b-3cf6904f4772",
-      "completed_at": "2026-11-15T13:38:46",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "solved",
-        "reason": "答案系统覆盖温度、压力、潜热、湿度、成核、动力学与杂质等驱动因素并给出综合机制，实质回应问题，仅升华吸热表述略含混。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261115_125951",
-      "question": "2025年全球主要经济体的GDP增速分别是多少？",
-      "answer_excerpt": "无法给出2025年全球主要经济体GDP增速的可靠逐项数值。可确认的是：2025年尚未结束，主要经济体2025年全年GDP增速属于预测值而非最终统计值，不同机构（IMF、世界银行、OECD等）的预测口径与发布时点不同，数值会随季度数据修订而变化。因此任何“分别是多少”的确定清单都只能是某一机构某一版本的预测快照，不能当作事实性答案。可提供的方向性判断：美国2025年增速预计在2%上下、欧元区在1%附近或略低、中国在4%—5%区间、日本在1%左右、印度在6%—7%区间，均为预测区间而非确定值。若需精确数字，应以IMF《世界经济展望》最新一期或各国统计部门最终核算数据为准，并注明版本与发布日期。\n\n保留的张力/未判定：问题要求“分别”给出确定数值，而2025年全年增速在当下只能是多版本预测，确定性与时效性之间存在不可消除的张力；同时“主要经济体”的名单边界未界定（G7、G20还是按GDP份额），不同名单会给出不同清单。\n残余风险：若强行给出单一数值清单，存在把预测当事实、把旧版本当最新数据、以及口径混用（实际增速与名义增速、日历年均值与同比）的风险，可能误导使用者。\n证伪条件：若IMF或世界",
-      "status": "fail",
-      "reason": "规则验证为fail且证据数为0，AI双评仅为partial，且Qwen回退DeepSeek后两次评价同源、独立性不足，外部基准GSM8K与本题领域不匹配；答案用预测区间替代具体数值并含时效性硬伤，因此三项验证未能形成有效且一致的通过结论。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-85cfb811-6a63-4c6d-b1bf-c8c2be440bc3",
-      "completed_at": "2026-11-15T13:11:09",
-      "validation_status": "partial",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "partial",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "答案未按要求逐项给出主要经济体2025年GDP增速，且“2025年尚未结束”这一前提在2026年11月已明显错误。",
         "explicit": true
       },
       "human_signoff_required": true
