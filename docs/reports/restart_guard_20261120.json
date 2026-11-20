@@ -1,0 +1,15 @@
+{
+ "schema": "dgtf.restart_guard.v1",
+ "state": "lt-78889855",
+ "restart_status": 409,
+ "restart_body": {
+  "ok": false,
+  "busy": true,
+  "active": 0,
+  "long_tasks": 1,
+  "error": "有任务运行中，未重启"
+ },
+ "pid_before": null,
+ "pid_after": null,
+ "ok": true
+}

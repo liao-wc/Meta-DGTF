@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.68"
+APP_VERSION = "2.15.69"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -18544,6 +18544,31 @@ def _sd_job_list(limit: int = 20):
     return _out[:max(1, min(100, int(limit or 20)))]
 
 
+def _active_long_tasks(root):
+    """返回最近仍在更新的长任务数量（用于阻止重启）。"""
+    import json as _json
+    import time as _t
+    d = Path(root) / "dgtf_memory" / "long_tasks" / "progress"
+    n = 0
+    try:
+        for f in d.glob("*.json"):
+            try:
+                rec = _json.loads(f.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            if rec.get("status") != "running":
+                continue
+            try:
+                age = _t.time() - float(rec.get("updated") or 0)
+            except Exception:
+                continue
+            if age < 180:
+                n += 1
+    except Exception:
+        return 0
+    return n
+
+
 def _recover_stale_long_tasks(root):
     """App 重启后自动续跑最近中断的长任务（仅 30s~15min 的 running 状态）。"""
     import json as _json
@@ -24954,9 +24979,12 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 _active = [t for t in runner.list_tasks()
                            if str(t.get("status") or "") in ("running", "queued")]
-                if _active:
+                _lt_n = _active_long_tasks(
+                    Path(__file__).resolve().parent.parent)
+                if _active or _lt_n:
                     return self._json({"ok": False, "busy": True,
                                        "active": len(_active),
+                                       "long_tasks": int(_lt_n),
                                        "error": "有任务运行中，未重启"}, 409)
                 import threading as _th
                 import time as _tm
