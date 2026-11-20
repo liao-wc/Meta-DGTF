@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.74"
+APP_VERSION = "2.15.75"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -2297,6 +2297,31 @@ def _proposal_summary():
         return {}
     return {k: d.get(k) for k in ("generated_at", "project", "counts",
                                    "by_category", "by_priority")}
+
+
+# ★ 性能（2026-11-20 第四轮）：列表接口原先返回每条提案的全部历史
+#   （self_reviews/triage_history/events/reassessments/知识元数据），300 条共
+#   ~900KB；UI 列表只用当前状态/计划/分诊摘要。列表默认投影，完整记录仍可
+#   通过 /api/dsh/proposals/<id> 或 ?full=1 取。
+_PROPOSAL_LIST_DROP = ("self_reviews", "triage_history", "events",
+                       "reopen_history", "plan_history", "knowledge_key",
+                       "knowledge_fingerprint", "knowledge_query",
+                       "knowledge_url", "reassessments")
+
+
+def _proposal_list_view(p):
+    if not isinstance(p, dict):
+        return p
+    out = {k: v for k, v in p.items() if k not in _PROPOSAL_LIST_DROP}
+    ra = p.get("reassessments")
+    if isinstance(ra, list) and ra:
+        out["reassessments"] = ra[-1:]
+    tri = p.get("triage")
+    if isinstance(tri, dict):
+        out["triage"] = {k: tri.get(k) for k in
+                         ("category", "priority", "action", "reason",
+                          "auto_decision", "plan_gap", "decided_ts")}
+    return out
 
 
 def _list_proposals(limit=300):
@@ -21028,10 +21053,14 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/proposals":
+            _want_full = str((q.get("full") or [""])[0] or "") in (
+                "1", "true", "yes")
             return self._json(_fast_cached(
-                "dsh_proposals", 2.0,
-                lambda: {"proposals": _list_proposals(),
-                         "summary": _proposal_summary()}))
+                "dsh_proposals_full" if _want_full else "dsh_proposals", 2.0,
+                lambda: {"proposals": (
+                    _list_proposals() if _want_full
+                    else [_proposal_list_view(x) for x in _list_proposals()]),
+                    "summary": _proposal_summary()}))
         if p == "/api/fs/file":
             rel = unquote((q.get("path") or [""])[0] or "")
             rec = _safe_workspace_file(rel)

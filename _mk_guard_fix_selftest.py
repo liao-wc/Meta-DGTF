@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 SERVER = ROOT / "dgtf_app" / "server.py"
 NEEDLE = "App 全方位检查"
+MARKER = "REMOVED_GUARD_MARKER"
 
 
 def _run() -> int:
@@ -28,13 +29,22 @@ def main() -> int:
         print("FAIL: 缺少测试锚点 %r" % NEEDLE)
         return 1
     try:
-        SERVER.write_bytes(text.replace(NEEDLE, "REMOVED_GUARD_MARKER", 1).encode("utf-8"))
+        SERVER.write_bytes(text.replace(NEEDLE, MARKER, 1).encode("utf-8"))
         bad_rc = _run()
         if bad_rc != 1:
             print("FAIL: 损坏文件未被判红 rc=%s" % bad_rc)
             return 1
     finally:
-        SERVER.write_bytes(backup)
+        # ★ 只回滚本测试改动的锚点，绝不整文件覆盖：
+        #   验收运行期间并发的源码编辑（用户/其它 Agent）必须保留。
+        try:
+            cur = SERVER.read_bytes().decode("utf-8", "replace")
+            if MARKER in cur:
+                SERVER.write_bytes(cur.replace(MARKER, NEEDLE, 1).encode("utf-8"))
+            elif NEEDLE not in cur:
+                SERVER.write_bytes(backup)
+        except Exception:
+            SERVER.write_bytes(backup)
     good_rc = _run()
     if good_rc != 0:
         print("FAIL: 恢复后仍判红 rc=%s" % good_rc)

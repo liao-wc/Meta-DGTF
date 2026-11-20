@@ -1,3 +1,5 @@
+【App 2.15.75（2026-11-20，PERF ROUND4 · 提案列表投影/验收工具安全）】· 引擎 V2.4.1
+【性能】/api/dsh/proposals 1123.6KB→538.1KB（-52%）；验收 selftest 不再整文件回写、保留并发编辑；全量验收 40/9/0。
 【App 2.15.74（2026-11-20，PERF ROUND3 · 控制文件瘦身/staging直写）】· 引擎 V2.4.1
 【性能】控制文件 2.43MB→0.71MB（arch 摘要），首读 125→15ms；staging 直写省 4 open+4 replace/run；chat p95 55.0ms。
 【App 2.15.73（2026-11-20，PERF ROUND2 · 读缓存/体积去重）】· 引擎 V2.4.1
