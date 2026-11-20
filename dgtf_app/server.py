@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.75"
+APP_VERSION = "2.15.76"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1964,7 +1964,9 @@ _PROP_JSON_CACHE = {}
 
 
 def _prop_cached_json(path):
-    import copy as _copy
+    # ★ 性能（2026-11-20 第五轮）：缓存「原文」而不是解析结果——每次返回新
+    #   json.loads 对象（调用方可安全修改，不共享状态），也避免深拷贝放大
+    #   （实测 300 条 deepcopy ~350ms，parse 仅 ~5ms）。
     import json as _json
     import os as _os
     try:
@@ -1975,17 +1977,19 @@ def _prop_cached_json(path):
     hit = _PROP_JSON_CACHE.get(str(path))
     if hit and hit[0] == key:
         try:
-            return _copy.deepcopy(hit[1])
+            rec = _json.loads(hit[1])
         except Exception:
-            return hit[1]
+            return None
+        return rec if isinstance(rec, dict) else None
     try:
-        rec = _json.loads(Path(path).read_text(encoding="utf-8"))
+        text = Path(path).read_text(encoding="utf-8")
+        rec = _json.loads(text)
     except Exception:
         return None
     if not isinstance(rec, dict):
         return None
-    _PROP_JSON_CACHE[str(path)] = (key, rec)
-    return _copy.deepcopy(rec)
+    _PROP_JSON_CACHE[str(path)] = (key, text)
+    return rec
 
 
 def _prop_invalidate_cache(path=None):
@@ -14264,7 +14268,25 @@ def _auto_job_get(jid, since=0):
                 "result": j.get("result"), "error": j.get("error")}
 
 
-def _eml_status():
+# ★ 性能（2026-11-20 第五轮）：EML 状态要读/解析 10 个 JSONL（近万行，~380ms），
+#   一致性页与 EML 面板都会取；10s 内复用同一份读数。
+_EML_STATUS_CACHE = {"t": 0.0, "val": None}
+
+
+def _eml_status(force: bool = False):
+    import time as _t
+    now = _t.time()
+    _c = _EML_STATUS_CACHE
+    if (not force and _c.get("val") is not None
+            and now - float(_c.get("t") or 0) < 10.0):
+        return _c["val"]
+    val = _eml_status_raw()
+    _EML_STATUS_CACHE["t"] = now
+    _EML_STATUS_CACHE["val"] = val
+    return val
+
+
+def _eml_status_raw():
     import json as _json
     from collections import Counter
     root = Path(__file__).resolve().parent.parent
@@ -14328,25 +14350,44 @@ def _v2_event_ts(x, fallback=None):
     return fallback
 
 
+# ★ 性能（2026-11-20 第五轮）：v2_events.jsonl 6.6MB，每次读+逐行解析 ~225ms；
+#   面板轮询频繁。按 (mtime_ns,size) 缓存解析结果，文件追加时才重读。
+_V2_EVENTS_ROWS_CACHE = {"key": None, "rows": None}
+
+
+def _v2_events_rows(p):
+    import json as _json
+    try:
+        st = p.stat()
+        key = (int(st.st_mtime_ns), int(st.st_size))
+    except OSError:
+        return []
+    cache = _V2_EVENTS_ROWS_CACHE
+    if cache.get("key") == key and isinstance(cache.get("rows"), list):
+        return cache["rows"]
+    rows = []
+    try:
+        for ln in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            try:
+                d = _json.loads(ln)
+                if isinstance(d, dict):
+                    rows.append(d)
+            except Exception:
+                pass
+    except Exception:
+        return []
+    cache["key"] = key
+    cache["rows"] = rows
+    return rows
+
+
 def _v2_shadow_status(limit=0):
     import json as _json
     from collections import Counter
     p = Path(__file__).resolve().parent.parent / "dgtf_memory" / "v2_events.jsonl"
-    rows = []
-    if p.exists():
-        try:
-            _lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
-            if isinstance(limit, int) and limit > 0:
-                _lines = _lines[-limit:]
-            for ln in _lines:
-                try:
-                    d = _json.loads(ln)
-                    if isinstance(d, dict):
-                        rows.append(d)
-                except Exception:
-                    pass
-        except Exception:
-            pass
+    rows = list(_v2_events_rows(p))
+    if isinstance(limit, int) and limit > 0:
+        rows = rows[-limit:]
     try:
         _fallback_ts = p.stat().st_mtime
     except OSError:
@@ -14529,6 +14570,28 @@ def _fast_cache_clear(*keys):
         return
     for k in keys:
         _FAST_CACHE.pop(k, None)
+
+
+def _outputs_search_payload(query="", with_body=False, filters=None):
+    """产物检索 + SA 会话旁路关联（结果可整体缓存；返回新 dict，不共享内部状态）。"""
+    recs = oi.search(query, with_body=with_body, filters=filters or {})
+    try:
+        _od = Path(oi.OUTPUTS_DIR)
+        for _r in recs:
+            try:
+                _stamp = str(_r.get("stamp") or "")
+                if not _stamp:
+                    continue
+                _lp = _od / (_stamp.replace(".md", "") + ".sa_link.json")
+                if _lp.is_file():
+                    _ld = json.loads(_lp.read_text(encoding="utf-8"))
+                    _r["session_id"] = str(_ld.get("session_id") or "")
+                    _r["session_task"] = str(_ld.get("question") or "")[:120]
+            except Exception:  # noqa: BLE001
+                continue
+    except Exception:  # noqa: BLE001
+        pass
+    return {"count": len(recs), "items": recs}
 
 
 def _sidebar_outputs_scan_worker():
@@ -15654,7 +15717,22 @@ def _v2_apply_best(min_n=5):
         return {"ok": False, "error": str(exc)}
 
 
+_V2_PAIRED_AB_CACHE = {}
+
+
 def _v2_paired_ab(left="", right=""):
+    """同 run 配对 Welch/配对 t：消除题目难度差异。"""
+    import time as _t
+    _k = (str(left), str(right))
+    _c = _V2_PAIRED_AB_CACHE.get(_k)
+    if _c is not None and _t.time() - float(_c[0] or 0) < 10.0:
+        return _c[1]
+    val = _v2_paired_ab_raw(left, right)
+    _V2_PAIRED_AB_CACHE[_k] = (_t.time(), val)
+    return val
+
+
+def _v2_paired_ab_raw(left="", right=""):
     """同 run 配对 Welch/配对 t：消除题目难度差异。"""
     import json as _json
     import math as _math
@@ -16266,7 +16344,21 @@ def _context_trace_save(task_id, ctx, question="", extra=None):
         return {}
 
 
+_CONTEXT_TRACE_CACHE = {}
+
+
 def _context_trace_list(limit=50):
+    import time as _t
+    _k = int(limit)
+    _c = _CONTEXT_TRACE_CACHE.get(_k)
+    if _c is not None and _t.time() - float(_c[0] or 0) < 5.0:
+        return list(_c[1])
+    val = _context_trace_list_raw(limit)
+    _CONTEXT_TRACE_CACHE[_k] = (_t.time(), list(val))
+    return list(val)
+
+
+def _context_trace_list_raw(limit=50):
     import json as _json
     rows = []
     try:
@@ -17469,13 +17561,67 @@ def _eml_replay(limit=60, dry_run=True):
             "note": "品质=四层覆盖数/4；不写答案正文"}
 
 
+# ★ 性能（2026-11-20 第五轮）：每次请求要读 120 个 packed.json（~790ms）。
+#   按 (mtime_ns,size) 缓存每个文件的聚合行；packed 是写后不再变的产物，
+#   只有新产物/回写才重读。
+_PARETO_ROW_CACHE = {}
+
+
+def _pareto_row(p):
+    import json as _json
+    try:
+        st = p.stat()
+        key = (int(st.st_mtime_ns), int(st.st_size))
+    except OSError:
+        return None
+    hit = _PARETO_ROW_CACHE.get(str(p))
+    if hit is not None and hit[0] == key:
+        return dict(hit[1])
+    try:
+        d = _json.loads(p.read_text(encoding="utf-8", errors="replace"))
+    except Exception:
+        return None
+    if not isinstance(d, dict):
+        return None
+    try:
+        tok = int(d.get("llm_tokens") or 0)
+    except Exception:
+        tok = 0
+    if tok <= 0:
+        return None
+    views = d.get("views") if isinstance(d.get("views"), dict) else {}
+    hits = 0
+    flags = 0
+    for _k, v in views.items():
+        if not isinstance(v, dict):
+            continue
+        if any(v.get(x) for x in ("candidates", "threads", "sub_questions",
+                                  "adjudications", "meta_closure")):
+            hits += 1
+        try:
+            flags += len(v.get("quality_flags") or [])
+        except Exception:
+            pass
+    coverage = round(hits / 4.0, 3)
+    rounds = d.get("rounds")
+    try:
+        rounds_key = _json.dumps(rounds, ensure_ascii=False, sort_keys=True)[:80]
+    except Exception:
+        rounds_key = str(rounds)[:80]
+    row = {"route": str(d.get("route") or "auto"),
+           "rounds": rounds_key, "tokens": tok,
+           "coverage": coverage, "flags": flags,
+           "output": p.name.replace(".packed.json", ".md")}
+    _PARETO_ROW_CACHE[str(p)] = (key, row)
+    return dict(row)
+
+
 def _schedule_pareto(limit=120, prefer="balanced"):
     """从真实 packed 产物聚合 token/层覆盖，返回调度帕累托点。
 
     指标：cost = llm_tokens（越低越好）；quality = 四层覆盖面（0..1，越高越好）。
     这是**可复核的经验前沿**，不是拍脑袋的权重表。
     """
-    import json as _json
     rows = []
     try:
         files = sorted(oi.OUTPUTS_DIR.glob("*.packed.json"),
@@ -17483,41 +17629,9 @@ def _schedule_pareto(limit=120, prefer="balanced"):
     except Exception:
         files = []
     for p in files:
-        try:
-            d = _json.loads(p.read_text(encoding="utf-8", errors="replace"))
-        except Exception:
-            continue
-        if not isinstance(d, dict):
-            continue
-        try:
-            tok = int(d.get("llm_tokens") or 0)
-        except Exception:
-            tok = 0
-        if tok <= 0:
-            continue
-        views = d.get("views") if isinstance(d.get("views"), dict) else {}
-        hits = 0
-        flags = 0
-        for _k, v in views.items():
-            if not isinstance(v, dict):
-                continue
-            if any(v.get(x) for x in ("candidates", "threads", "sub_questions",
-                                      "adjudications", "meta_closure")):
-                hits += 1
-            try:
-                flags += len(v.get("quality_flags") or [])
-            except Exception:
-                pass
-        coverage = round(hits / 4.0, 3)
-        rounds = d.get("rounds")
-        try:
-            rounds_key = _json.dumps(rounds, ensure_ascii=False, sort_keys=True)[:80]
-        except Exception:
-            rounds_key = str(rounds)[:80]
-        rows.append({"route": str(d.get("route") or "auto"),
-                     "rounds": rounds_key, "tokens": tok,
-                     "coverage": coverage, "flags": flags,
-                     "output": p.name.replace(".packed.json", ".md")})
+        row = _pareto_row(p)
+        if row is not None:
+            rows.append(row)
     if not rows:
         return {"ok": True, "points": [], "recommended": None,
                 "note": "暂无可统计的真实 packed 产物"}
@@ -20303,9 +20417,11 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/schedule/pareto":
             try:
-                return self._json(_schedule_pareto(
-                    limit=int((q.get("limit") or ["120"])[0] or 120),
-                    prefer=str((q.get("prefer") or ["balanced"])[0])))
+                _pl = int((q.get("limit") or ["120"])[0] or 120)
+                _pp = str((q.get("prefer") or ["balanced"])[0])
+                return self._json(_fast_cached(
+                    "sched_pareto:%d:%s" % (_pl, _pp), 15.0,
+                    lambda: _schedule_pareto(limit=_pl, prefer=_pp)))
             except Exception as exc:
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/schedule/profiles":
@@ -20330,7 +20446,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/consistency":
             try:
-                return self._json(_self_consistency())
+                return self._json(_fast_cached(
+                    "self_consistency", 15.0, _self_consistency))
             except Exception as exc:
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/schedule/v2/context-bandit":
@@ -20435,7 +20552,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/schedule/v2":
             try:
-                return self._json(_v2_shadow_status())
+                return self._json(_fast_cached(
+                    "v2_shadow_status", 8.0, _v2_shadow_status))
             except Exception as exc:
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/agent/auto/jobs":
@@ -20689,11 +20807,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"items": [], "count": 0, "error": str(exc)})
         if p == "/api/schedule/v2/online":
             try:
-                try:
-                    v2_online.reconcile(runner.list_tasks(), oi.OUTPUTS_DIR)
-                except Exception:
-                    pass
-                return self._json(v2_online.summary())
+                def _online_payload():
+                    try:
+                        v2_online.reconcile(runner.list_tasks(), oi.OUTPUTS_DIR)
+                    except Exception:  # noqa: BLE001
+                        pass
+                    return v2_online.summary()
+
+                return self._json(_fast_cached(
+                    "v2_online_summary", 8.0, _online_payload))
             except Exception as exc:
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/config":
@@ -22516,28 +22638,14 @@ class Handler(BaseHTTPRequestHandler):
                 filters["days"] = days
             if (q.get("packed") or [""])[0] == "1":
                 filters["has_packed"] = True
-            recs = oi.search((q.get("q") or [""])[0], with_body=body, filters=filters)
-            # ★ 2026-11-17：附上「这条产物由哪个 SA 会话触发」（旁路文件 .sa_link.json）。
-            #   引擎与 SA 保持两条线：关系不写进引擎产物，只放旁路，读不到就是没有。
-            try:
-                from pathlib import Path as _P
-                import json as _J
-                _od = Path(oi.OUTPUTS_DIR) if not isinstance(oi.OUTPUTS_DIR, _P) else oi.OUTPUTS_DIR
-                for _r in recs:
-                    try:
-                        _stamp = str(_r.get("stamp") or "")
-                        if not _stamp:
-                            continue
-                        _lp = _od / (_stamp.replace(".md", "") + ".sa_link.json")
-                        if _lp.is_file():
-                            _ld = _J.loads(_lp.read_text(encoding="utf-8"))
-                            _r["session_id"] = str(_ld.get("session_id") or "")
-                            _r["session_task"] = str(_ld.get("question") or "")[:120]
-                    except Exception:  # noqa: BLE001
-                        continue
-            except Exception:  # noqa: BLE001
-                pass
-            return self._json({"count": len(recs), "items": recs})
+            _q_txt = (q.get("q") or [""])[0]
+            # ★ 性能（2026-11-20 第五轮）：检索遍历 1400+ 产物并逐条做旁路关联，
+            #   实测 217ms；同参数 3s 内复用（展示型列表，滞后无感）。
+            _okey = "outputs:%r" % ((_q_txt, body,
+                                     sorted(filters.items())),)
+            return self._json(_fast_cached(
+                _okey, 10.0,
+                lambda: _outputs_search_payload(_q_txt, body, filters)))
 
         if p == "/api/outputs/facets":
             return self._json(oi.facets())
@@ -27818,6 +27926,30 @@ def main() -> int:
                 pass
             try:
                 _sidebar_status_cached()
+            except Exception:  # noqa: BLE001
+                pass
+            # 面板重活的后台预热：调度 Pareto（120 个 packed）、一致性、V2 事件、
+            # 产物检索（各自有 2-10s 缓存），把首次点击的 0.2-0.8s 挪到后台。
+            try:
+                _schedule_pareto(120, "balanced")
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                _v2_shadow_status()
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                _self_consistency()
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                _outputs_search_payload("", False, {})
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                _fast_cached("v2_online_summary", 8.0, lambda: (
+                    v2_online.reconcile(runner.list_tasks(), oi.OUTPUTS_DIR),
+                    v2_online.summary())[1])
             except Exception:  # noqa: BLE001
                 pass
 

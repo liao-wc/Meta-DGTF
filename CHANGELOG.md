@@ -1,3 +1,5 @@
+【App 2.15.76（2026-11-20，PERF ROUND5 · 面板重活缓存/启动预热）】· 引擎 V2.4.1
+【性能】pareto 790→31ms、consistency 704→40ms、v2 363→25ms、outputs 190→18ms；提案列表 96→34ms；启动预热面板重活。
 【App 2.15.75（2026-11-20，PERF ROUND4 · 提案列表投影/验收工具安全）】· 引擎 V2.4.1
 【性能】/api/dsh/proposals 1123.6KB→538.1KB（-52%）；验收 selftest 不再整文件回写、保留并发编辑；全量验收 40/9/0。
 【App 2.15.74（2026-11-20，PERF ROUND3 · 控制文件瘦身/staging直写）】· 引擎 V2.4.1

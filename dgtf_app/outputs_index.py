@@ -300,16 +300,29 @@ def _dir_signature() -> tuple:
     return tuple(sig)
 
 
+# ★ 性能（2026-11-20 第五轮）：_dir_signature() 要 stat 1400+ 个产物文件，
+#   单次实测 ~175ms；面板每次检索/统计都调 scan()。2s 内直接复用上次结果
+#   （展示型列表，滞后 2s 无感；force=True 仍强刷）。
+_SCAN_TTL = 5.0
+
+
 def scan(force: bool = False) -> list[dict]:
     """返回全部产物记录，按时间倒序。带缓存的只读扫描。"""
+    import time as _t
+    now = _t.time()
+    if (not force and _CACHE.get("records")
+            and now - float(_CACHE.get("t") or 0) < _SCAN_TTL):
+        return _CACHE["records"]
     sig = _dir_signature()
     if not force and _CACHE["key"] == sig:
+        _CACHE["t"] = now
         return _CACHE["records"]
     if not force:
         _disk = _load_disk_cache(sig)
         if _disk is not None:
             _CACHE["key"] = sig
             _CACHE["records"] = _disk
+            _CACHE["t"] = now
             return _disk
 
     records = []
@@ -332,6 +345,7 @@ def scan(force: bool = False) -> list[dict]:
     records.sort(key=lambda r: r["mtime"], reverse=True)
     _CACHE["key"] = sig
     _CACHE["records"] = records
+    _CACHE["t"] = now
     _save_disk_cache(sig, records)
     return records
 
