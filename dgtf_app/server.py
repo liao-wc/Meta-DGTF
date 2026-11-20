@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.99"
+APP_VERSION = "2.16.0"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20668,10 +20668,15 @@ class Handler(BaseHTTPRequestHandler):
                 from dgtf_super_agent.src.proposals import (list_actions as _act_list,
                                                            ensure_actions as _act_ensure)
                 _root = Path(__file__).resolve().parent.parent
-                _act_ensure(_root)
+
+                # ★ 第三十八轮：ensure_actions 会写文件，不能每请求跑（实测 23.6ms）；
+                #   与 list 一起进 30s 缓存。
+                def _act_payload():
+                    _act_ensure(_root)
+                    return _act_list(_root)
+
                 return self._json(_fast_cached(
-                    "improvement_actions", 5.0,
-                    lambda: _act_list(_root)))
+                    "improvement_actions", 30.0, _act_payload))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/critiques":
@@ -20686,8 +20691,9 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/agent/sa_skills":
             try:
                 from dgtf_super_agent.src.skill_library import summary as _sk_sum
-                return self._json(_sk_sum(
-                    Path(__file__).resolve().parent.parent))
+                _root_sk = Path(__file__).resolve().parent.parent
+                return self._json(_swr_cached(
+                    "sa_skills", 60.0, lambda: _sk_sum(_root_sk)))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/super_agent/dsh/reuse":
@@ -20726,8 +20732,9 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/agent/learning":
             try:
                 from dgtf_super_agent.src.self_learning import summary as _sl_sum
-                return self._json(_sl_sum(
-                    Path(__file__).resolve().parent.parent))
+                _root_sl = Path(__file__).resolve().parent.parent
+                return self._json(_swr_cached(
+                    "agent_learning", 60.0, lambda: _sl_sum(_root_sl)))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/workers":
@@ -28640,6 +28647,20 @@ def main() -> int:
                 from dgtf_super_agent.src.eml_bridge import status as _eml_pre
                 _root_pre = Path(__file__).resolve().parent.parent
                 _swr_cached("agent_eml", 30.0, lambda: _eml_pre(_root_pre))
+            except Exception:  # noqa: BLE001
+                pass
+            # ★ 第三十八轮：技能库/自学习摘要（30ms / 15ms，无缓存时每请求重算）预热。
+            try:
+                from dgtf_super_agent.src.skill_library import summary as _sk_pre
+                _root_pre2 = Path(__file__).resolve().parent.parent
+                _swr_cached("sa_skills", 60.0, lambda: _sk_pre(_root_pre2))
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                from dgtf_super_agent.src.self_learning import summary as _sl_pre
+                _root_pre3 = Path(__file__).resolve().parent.parent
+                _swr_cached("agent_learning", 60.0,
+                            lambda: _sl_pre(_root_pre3))
             except Exception:  # noqa: BLE001
                 pass
             # ★ 第二十三轮：低频只读接口首查冷（git status 0.58s / 分层卡 0.5s /
