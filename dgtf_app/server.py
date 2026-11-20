@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.84"
+APP_VERSION = "2.15.85"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -3612,6 +3612,10 @@ def _dsh_current_session_id() -> str:
         _dsh_pin_set(sid)
     return sid
 
+
+# ★ 性能（2026-11-20 第十二轮）：事件轮询的 session/page 预算 8s（超时降级），
+#   但启动预热可以用更长的 25s 在后台把「第一次快照」建出来。
+_DSH_PAGE_TIMEOUT = {"v": 8.0}
 
 # ★ 性能（2026-11-20 第十一轮）：DSH 当前有 2400+ 会话，session/list 单次 RPC
 #   实测 1-3s；多个面板端点各自调一次会放大成 3-9s。3s 内共享同一份结果。
@@ -10756,8 +10760,9 @@ def _dsh_current_events(since: int = 0, limit: int = 300) -> dict:
            "throughSeq": as_of, "maxMessages": 400}
     # ★ 第十二轮：DSH 高负载时 session/page 可到 2-20s；事件轮询给它 8s 预算，
     #   超时由端点降级返回「最后一次成功快照」。
-    records = _dsh_current_rpc("session/page", {"request": req},
-                               timeout=8).get("records") or []
+    records = _dsh_current_rpc(
+        "session/page", {"request": req},
+        timeout=float(_DSH_PAGE_TIMEOUT.get("v") or 8.0)).get("records") or []
     events = []
     for rec in records:
         ev = (rec or {}).get("event") or {}
@@ -10851,8 +10856,9 @@ def _dsh_session_page(sid, through, max_messages=64):
     req = {"address": {"kind": "session", "sessionId": str(sid or "")},
            "throughSeq": max(0, int(through or 0)),
            "maxMessages": max(1, int(max_messages or 1))}
-    return _dsh_current_rpc("session/page", {"request": req},
-                            timeout=8).get("records") or []
+    return _dsh_current_rpc(
+        "session/page", {"request": req},
+        timeout=float(_DSH_PAGE_TIMEOUT.get("v") or 8.0)).get("records") or []
 
 
 def _dsh_trim_text(txt, limit=None) -> str:
@@ -22367,7 +22373,9 @@ class Handler(BaseHTTPRequestHandler):
             # scan() 自带目录签名缓存：产物变了会自动重扫，没变就复用；
             # 不再对 fresh=1 强制 invalidate，避免每次打开读数台都全库扫描。
             # ★ 2026-11-20 第八轮：整页还要聚合 DSH 会话/路由/证据（~637ms），
-            #   5s 展示缓存；读数是只读快照，滞后无感。
+            #   15s 展示缓存；读数是只读快照，滞后无感。
+            #   （_router_status/_real_evidence/_fidelity_status 是本方法内的局部
+            #    辅助函数，builder 必须留在同一作用域，不能提到模块级。）
             def _dashboard_payload():
                 _d = dash.scan()
                 _d["live_readout"] = _latest_readout_payload()
@@ -22382,18 +22390,23 @@ class Handler(BaseHTTPRequestHandler):
                     _d["dsh_sessions"] = _list_dsh_sessions(20)
                 except Exception:
                     _d["dsh_sessions"] = []
+                try:
+                    _cfp = (Path(__file__).resolve().parent.parent / "docs"
+                            / "capability_pareto_20261102.json")
+                    _d["capability_pareto"] = (
+                        json.loads(_cfp.read_text(encoding="utf-8",
+                                                  errors="replace"))
+                        if _cfp.is_file() else None)
+                except Exception:
+                    _d["capability_pareto"] = None
                 return _d
 
-            d = _fast_cached("dashboard_payload", 15.0, _dashboard_payload)
-            # ★ [App 2.0.95] 读数台「Meta-DGTF 能力帕累托（受控 A/B）」数据
             try:
-                _cfp = Path(__file__).resolve().parent.parent / "docs" / "capability_pareto_20261102.json"
-                d["capability_pareto"] = (json.loads(_cfp.read_text(encoding="utf-8",
-                                                                       errors="replace"))
-                                         if _cfp.is_file() else None)
-            except Exception:
-                d["capability_pareto"] = None
-            return self._json(d)
+                return self._json(_fast_cached(
+                    "dashboard_payload", 15.0, _dashboard_payload))
+            except Exception as _exc_dash:  # noqa: BLE001
+                # 兜底：整页聚合异常时返回 JSON 错误而不是直接断连接。
+                return self._json({"ok": False, "error": str(_exc_dash)}, 500)
 
         if p.startswith("/api/external/module/"):
             try:
@@ -28251,10 +28264,14 @@ def main() -> int:
             except Exception:  # noqa: BLE001
                 pass
             # DSH 高负载时 events 首次可能 ~10s；预热一个快照，之后超时可降级返回。
+            # 预热在后台，允许 25s 预算（用户请求侧仍 8s）。
             try:
+                _DSH_PAGE_TIMEOUT["v"] = 25.0
                 _dsh_current_events(0, 120)
             except Exception:  # noqa: BLE001
                 pass
+            finally:
+                _DSH_PAGE_TIMEOUT["v"] = 8.0
 
         try:
             import threading as _th_panel
