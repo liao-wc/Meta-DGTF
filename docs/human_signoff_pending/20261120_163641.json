@@ -1,0 +1,515 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261120_163641",
+  "answer_sha": "d44f4f3a106425c8",
+  "question": "HTTP 404 状态码表示什么？",
+  "answer_excerpt": "HTTP 404 状态码表示“未找到”（Not Found）：服务器已收到请求，但找不到与请求 URI 匹配的资源。它通常意味着目标资源不存在、已被移除、URL 拼写错误，或服务器出于安全等原因不愿透露资源是否存在。404 属于客户端错误类（4xx），但实际中也可能由路由配置、权限隐藏或后端资源缺失导致。\n\n保留的张力/未判定：404 的语义是“资源不存在”，但服务器可能用 404 掩盖 403（存在但无权访问），因此“未找到”与“被隐藏”之间存在不可从状态码本身判定的张力。\n残余风险：将 404 一律解读为资源确实不存在可能误导排障；部分应用对不存在与无权限统一返回 404，需结合响应体、日志和服务端配置判断。\n证伪条件：若某服务器对同一 URI 在资源存在时返回 200、在资源被删除后返回 404，且无权限控制干扰，则可验证 404 表示资源未找到；若发现服务器对存在但无权限的资源也返回 404，则说明该状态码不能单独证明资源不存在。",
+  "answer_summary": {
+    "answer": "HTTP 404 状态码表示“未找到”（Not Found）：服务器已收到请求，但找不到与请求 URI 匹配的资源。它通常意味着目标资源不存在、已被移除、URL 拼写错误，或服务器出于安全等原因不愿透露资源是否存在。404 属于客户端错误类（4xx），但实际中也可能由路由配置、权限隐藏或后端资源缺失导致。\n\n保留的张力/未判定：404 的语义是“资源不存在”，但服务器可能用 404 掩盖 403（存在但无权访问），因此“未找到”与“被隐藏”之间存在不可从状态码本身判定的张力。\n残余风险：将 404 一律解读为资源确实不存在可能误导排障；部分应用对不存在与无权限统一返回 404，需结合响应体、日志和服务端配置判断。\n证伪条件：若某服务器对同一 URI 在资源存在时返回 200、在资源被删除后返回 404，且无权限控制干扰，则可验证 404 表示资源未找到；若发现服务器对存在但无权限的资源也返回 404，则说明该状态码不能单独证明资源不存在。",
+    "answer_source": "early_solve",
+    "answer_status": "early_solved_unverified",
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "404 的语义是“资源不存在”，但服务器可能用 404 掩盖 403（存在但无权访问），因此“未找到”与“被隐藏”之间存在不可从状态码本身判定的张力。",
+      "residual_risk": "将 404 一律解读为资源确实不存在可能误导排障；部分应用对不存在与无权限统一返回 404，需结合响应体、日志和服务端配置判断。",
+      "falsifier": "若某服务器对同一 URI 在资源存在时返回 200、在资源被删除后返回 404，且无权限控制干扰，则可验证 404 表示资源未找到；若发现服务器对存在但无权限的资源也返回 404，则说明该状态码不能单独证明资源不存在。"
+    },
+    "answer_ready_reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+    "answer_generated_at": "2026-11-20T16:42:27"
+  },
+  "answer_source": "early_solve",
+  "answer_status": "early_solved_unverified",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "404 的语义是“资源不存在”，但服务器可能用 404 掩盖 403（存在但无权访问），因此“未找到”与“被隐藏”之间存在不可从状态码本身判定的张力。",
+    "residual_risk": "将 404 一律解读为资源确实不存在可能误导排障；部分应用对不存在与无权限统一返回 404，需结合响应体、日志和服务端配置判断。",
+    "falsifier": "若某服务器对同一 URI 在资源存在时返回 200、在资源被删除后返回 404，且无权限控制干扰，则可验证 404 表示资源未找到；若发现服务器对存在但无权限的资源也返回 404，则说明该状态码不能单独证明资源不存在。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 0 · 线头 0\n\n【锚点】当下要处理：如何在动态里跟上进度\n\n【候选】\n  [0×1] [concept/event/person/object/startpoint/question/thread/other] 本层的问题是：\"HTTP 404 状态码表示什么？\"  ⚡& 属性◈阴展开\n  [1×1] [concept/event] HTTP 404 状态码表示服务器无法找到请求的资源  属性◈阳展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n我正在尝试解释如何在动态里跟上进度。\n\n二、各推到极端\n\n1. HTTP 404 状态码表示什么？\n2. 如果我们想要了解更多关于这种状态码的详情，可以做出哪些查询？\n\n三、找反转点\n\n3. 在这个特定的情境下，“HTTP 404”通常对应于哪个请求路径或操作呢？比如 \"GET /\" 或者更常见的“POST”。\n\n四、让对撞生成新东西（不是折中）\n\n4. 假设你是一名开发者或网络专家，在处理此类问题时会使用什么样的检索工具来查找相关信息并确定其含义和原因？\n\n五、标出撞不动的地方（用 '&' 标记）\n\n5. 给定选择项 [1×1] 中的内容如下：\n   - concept/event/开始点\n   - person/object/startpoint/question/thread/other  \n\n现在我可以更具体地帮助您解决这个问题。如果您有任何疑问，请随时告诉我！\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n明白了，我会按照你的要求和指引来处理这个任务。首先，我将回顾一下这一路看到了什么。\n\n### 一、这一路看到了什么\n\n1. **悬空线头**：不知道下一步往哪走。\n2. **印记**：碰到了但撞不动。\n\n### 二、哪些还没看清（只写两类）\n\n- 悬空线头\n- 印记\n\n### ★ 我决定不碰什么，为什么——逐条写主动悬置。\n\n#### 线头与 &：\n\n无法确定选择项 [1×1] 中的内容如下：\n```\n   - concept/event/开始点\n   - person/object/startpoint/question/thread/other  \n```\n\n保持了多久 + 状态(active/stable)？\n\n#### 找到反转点的线索是“HTTP 404”通常对应于哪个请求路径或操作呢？比如 \"GET /\" 或者更常见的“POST”。\n\n找到反转点的线索是因为在掌握了具体状态码后可以进一步识别资源是否存在。这样有助于定位问题的根本原因并找出解决问题的方法。\n\n### 四、与问题相处的姿态\n\n这里不需要总结答案，因为这个问题已经包含了各种可能的情况及其解决方法。\n\n---\n\n回到主线内容：\n\n- 这里需要查找的状态码 `HTTP 404` 最常指向的是哪种类型的请求？\n- 接下来，我们需要了解一下这种反向查询的具体过程是什么吗？\n- 如果我们理解了这一点，并且知道有哪些情况会导致服务器不能返回预期的结果，请告诉我这些信息如何帮助你更好地理解和应对这种情况。\n\n---\n\n如果遇到其他疑问或者有新的详情想要分享，欢迎随时告知！\n\n【元反思】\n  ∘ ...\n\n【质量线索】position_all_same_structural\n\n【质量评价】position 全同但 why_position 多样——结构性一致，非判断塌缩\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=0.9412、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.8028、chars=403）\n  · ",
+        "answer_sha": "8d712c3be3048f3f",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 2,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 1 / 无线头 1 / 停滞 1\n  本轮显形：& 0 / 线头 0 / 悬置 0 / 探针 0\n  未生质量：lazy",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】当下要处理：如何提高睡眠质量\n\n【候选】\n  [1×0] [concept/event/person] HTTP 404 状态码表示服务器无法找到请求的资源  ⚡& 属性◈阳展开\n\n【ing 对撞】\n### 一、让两端各自把话说完\n\n#### A：你叫什么名字？\n\nB：你好，我是Qwen。\n\nA：很高兴认识你。请问有什么我可以帮助你的吗？\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 [concept/event/person] HTTP 404 状态码表示服务器无法找到请求的资源（judge）\n\n【view】\n### 二、不需要知道什么\n\n#### A：你叫什么名字？\n\nB：你好，我是Qwen。\n\nA：很高兴认识你。请问有什么我可以帮助你的吗？\n## 回到过去\n\n---\n\n在**这里记不得了我为什么这样提问的细节**, **但我知道我们之间有未解之事, 我们可以随时交流**。\n---\n\n*稍后会讨论*\n\n---\n\n【质量线索】position_all_same_structural, expand_imbalanced, too_many_amp_candidates(100%)\n\n【质量评价】阴阳展开批次不均：某一边几乎没产出候选（单边输出也少，疑似 LLM 偷懒）\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：drifted（coverage=0.0、ratio=0.8235、fidelity=0.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · 候选产出率（candidate_yield）：ok（n=1、n_new=1、new_ratio=1.0、max_sim=0.0、collapsed=False）\n  · ing 语义密度（ing_density）：ok（value=0.7097、chars=70）\n  · 输出内复读率（output_repetition）：ok（value=0.0333、n=3）",
+        "answer_sha": "0e4dfd0a37a52af0",
+        "source": "layer_snapshot",
+        "status": "observed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 4,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        },
+        "stop_reason": "体力耗尽（3 圈走满；1 次停止判据被「未深入方向」推迟（连续 1 轮无新 &（沉淀完了） + 连续 1 轮无线头新增（方向走完了）），是被截断不是自然停止）",
+        "trace_id": "layer-1"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "HTTP 404 状态码表示“未找到”（Not Found）：服务器已收到请求，但找不到与请求 URI 匹配的资源。它通常意味着目标资源不存在、已被移除、URL 拼写错误，或服务器出于安全等原因不愿透露资源是否存在。404 属于客户端错误类（4xx），但实际中也可能由路由配置、权限隐藏或后端资源缺失导致。\n\n保留的张力/未判定：404 的语义是“资源不存在”，但服务器可能用 404 掩盖 403（存在但无权访问），因此“未找到”与“被隐藏”之间存在不可从状态码本身判定的张力。\n残余风险：将 404 一律解读为资源确实不存在可能误导排障；部分应用对不存在与无权限统一返回 404，需结合响应体、日志和服务端配置判断。\n证伪条件：若某服务器对同一 URI 在资源存在时返回 200、在资源被删除后返回 404，且无权限控制干扰，则可验证 404 表示资源未找到；若发现服务器对存在但无权限的资源也返回 404，则说明该状态码不能单独证明资源不存在。",
+      "answer_sha": "45686b795a836157",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "HTTP 404 状态码表示什么？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "profile": "direct_answer_with_boundary",
+        "groups": {
+          "直接回答": {
+            "ok": true,
+            "hit": "answer",
+            "keywords": [
+              "非空回答"
+            ]
+          },
+          "边界/不确定性": {
+            "ok": true,
+            "hit": "boundary",
+            "keywords": [
+              "边界",
+              "不确定",
+              "例外",
+              "风险",
+              "证伪",
+              "局限"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 425,
+        "note": "画像契约审计：简单直答题只要求直接回答+边界；不证明真实/正确"
+      },
+      "completed_at": "2026-11-20T16:43:10",
+      "trace_id": "route"
+    },
+    "convergence_answer": {
+      "answer": "HTTP 404 状态码表示“未找到”（Not Found）：服务器已收到请求，但找不到与请求 URI 匹配的资源。它通常意味着目标资源不存在、已被移除、URL 拼写错误，或服务器出于安全等原因不愿透露资源是否存在。404 属于客户端错误类（4xx），但实际中也可能由路由配置、权限隐藏或后端资源缺失导致。\n\n保留的张力/未判定：404 的语义是“资源不存在”，但服务器可能用 404 掩盖 403（存在但无权访问），因此“未找到”与“被隐藏”之间存在不可从状态码本身判定的张力。\n残余风险：将 404 一律解读为资源确实不存在可能误导排障；部分应用对不存在与无权限统一返回 404，需结合响应体、日志和服务端配置判断。\n证伪条件：若某服务器对同一 URI 在资源存在时返回 200、在资源被删除后返回 404，且无权限控制干扰，则可验证 404 表示资源未找到；若发现服务器对存在但无权限的资源也返回 404，则说明该状态码不能单独证明资源不存在。",
+      "answer_sha": "45686b795a836157",
+      "answer_source": "early_solve",
+      "status": "solved",
+      "solve_stop": true,
+      "converge_stop": true,
+      "thesis_converged": true,
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "问题已解决",
+      "completed_at": "2026-11-20T16:43:10",
+      "trace_id": "convergence"
+    },
+    "stop_answer": {},
+    "final": {
+      "answer": "HTTP 404 状态码表示“未找到”（Not Found）：服务器已收到请求，但找不到与请求 URI 匹配的资源。它通常意味着目标资源不存在、已被移除、URL 拼写错误，或服务器出于安全等原因不愿透露资源是否存在。404 属于客户端错误类（4xx），但实际中也可能由路由配置、权限隐藏或后端资源缺失导致。\n\n保留的张力/未判定：404 的语义是“资源不存在”，但服务器可能用 404 掩盖 403（存在但无权访问），因此“未找到”与“被隐藏”之间存在不可从状态码本身判定的张力。\n残余风险：将 404 一律解读为资源确实不存在可能误导排障；部分应用对不存在与无权限统一返回 404，需结合响应体、日志和服务端配置判断。\n证伪条件：若某服务器对同一 URI 在资源存在时返回 200、在资源被删除后返回 404，且无权限控制干扰，则可验证 404 表示资源未找到；若发现服务器对存在但无权限的资源也返回 404，则说明该状态码不能单独证明资源不存在。",
+      "answer_sha": "45686b795a836157",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-20T16:43:10",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-20T16:43:10",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-20T16:43:10",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-20T16:43:10",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 5,
+        "layer": "0",
+        "action": "jump_request",
+        "why": "强制入口前缀：dialectic 未完，先补 0",
+        "at": "2026-11-20T16:43:10",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": "0",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-20T16:43:10",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": "0",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-20T16:43:10",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 8,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-20T16:43:10",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 9,
+        "layer": "0",
+        "action": "early_solve_check",
+        "why": "solved_at_layer",
+        "at": "2026-11-20T16:43:10",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 10,
+        "layer": "0",
+        "action": "early_solve_stop",
+        "why": "问题在层内已解决；立即停止，不再进入后续层/回跳",
+        "at": "2026-11-20T16:43:10",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 11,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-20T16:43:10",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 12,
+        "layer": null,
+        "action": "jump_policy",
+        "why": "dialectic：到达 0 后转 ascend 重建",
+        "at": "2026-11-20T16:43:10",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 13,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-20T16:43:10",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 14,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-20T16:43:10",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 15,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-20T16:43:10",
+        "answer_sha": "8d712c3be3048f3f",
+        "counts": {
+          "candidates": 2,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 16,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-20T16:43:10",
+        "answer_sha": "0e4dfd0a37a52af0",
+        "counts": {
+          "candidates": 4,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 17,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-20T16:43:10",
+        "route": [
+          "0"
+        ],
+        "answer_sha": "45686b795a836157"
+      },
+      {
+        "seq": 18,
+        "layer": null,
+        "action": "convergence_answer",
+        "why": "问题已解决",
+        "at": "2026-11-20T16:43:10",
+        "status": "solved",
+        "answer_sha": "45686b795a836157"
+      }
+    ],
+    "trace_n": 18,
+    "route": [
+      "0"
+    ],
+    "built_at": "2026-11-20T16:43:10"
+  },
+  "route": [
+    "0"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": true,
+    "solve_stop": true,
+    "converge_stop": true,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": false,
+    "action": "stop",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": true,
+    "has_answer": true,
+    "reason": "问题已解决",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 425,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案准确解释了404表示未找到，并补充了常见原因、错误类别及语义歧义，完整回答了问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案准确解释了404表示未找到，并补充了常见原因及语义边界，完整回应了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "fail",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案准确解释了404表示未找到，并补充了常见成因、错误类别和语义边界，内容完整正确。",
+        "explicit": true
+      },
+      "reason": "确定性规则验证 status=fail（evidence_n=0），AI双评中qwen由dsh-deepseek回退，且基准未匹配，因此三项验证不一致且验证链不完整，虽答案本身正确仍不能通过。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-1e4babb8-9277-4753-be7b-e5e99872f0a7",
+      "completed_at": "2026-11-20T16:43:10"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-20T16:43:10"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261120_163641",
+    "md": "20261120_164256_HTTP404状态码表示什么.md",
+    "md_sha256": "e7f5322bea38af37cc6322173daea2b93e693fcb3071fc1e46f8138a7dd55274",
+    "packed": "20261120_164256_HTTP404状态码表示什么.packed.json",
+    "packed_sha256": "5e2dac41e1381d104ec5cd261aa6f968068f28986239e8590785c07fe4f75638",
+    "git_sha": "01f44ccc",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 425,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案准确解释了404表示未找到，并补充了常见原因、错误类别及语义歧义，完整回答了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案准确解释了404表示未找到，并补充了常见原因及语义边界，完整回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "fail",
+        "self_eval": {
+          "label": "solved",
+          "reason": "答案准确解释了404表示未找到，并补充了常见成因、错误类别和语义边界，内容完整正确。",
+          "explicit": true
+        },
+        "reason": "确定性规则验证 status=fail（evidence_n=0），AI双评中qwen由dsh-deepseek回退，且基准未匹配，因此三项验证不一致且验证链不完整，虽答案本身正确仍不能通过。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-1e4babb8-9277-4753-be7b-e5e99872f0a7",
+        "completed_at": "2026-11-20T16:43:10"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-20T16:43:10"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案准确解释了404表示未找到，并补充了常见原因、错误类别及语义歧义，完整回答了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案准确解释了404表示未找到，并补充了常见原因及语义边界，完整回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

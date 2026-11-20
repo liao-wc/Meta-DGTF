@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.94"
+APP_VERSION = "2.15.95"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1650,7 +1650,7 @@ def _git_status():
     import time as _tgs
     _now = _tgs.time()
     _c = _GIT_STATUS_CACHE
-    if _c.get("val") is not None and _now - float(_c.get("t") or 0) < 3.0:
+    if _c.get("val") is not None and _now - float(_c.get("t") or 0) < 15.0:
         return dict(_c["val"])
     br = _git(["rev-parse", "--abbrev-ref", "HEAD"])
     st = _git(["status", "--porcelain"])
@@ -28417,6 +28417,20 @@ def main() -> int:
             try:
                 _fast_cached("dashboard_payload", 45.0,
                              _dashboard_payload_build)
+            except Exception:  # noqa: BLE001
+                pass
+            # ★ 第二十三轮：低频只读接口首查冷（git status 0.58s / 分层卡 0.5s /
+            #   备份列表 0.1s）也放在最前面，避免被 DSH 探测拖到缓存过期后才预热。
+            try:
+                _git_status()
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                _latest_hierarchy_payload()
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                _fast_cached("backup_list", 10.0, _backup_list_payload)
             except Exception:  # noqa: BLE001
                 pass
             # 面板重活的后台预热：调度 Pareto（120 个 packed）、一致性、V2 事件、
