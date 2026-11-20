@@ -16146,6 +16146,8 @@ async function syncDshCurrentView() {
     if (firstLoad) _dshLiveFail(r.error || '读取 DSH 会话失败');
     return;
   }
+  /* DSH 首快照仍在后台构建（warming）：保持当前视图，下一轮轮询再取 */
+  if (r.warming) return;
   /* 后台子会话调度期间不跟着切视图，避免首屏乱跳 */
   if (r.dispatch_active) {
     window._saDispatchActive = true;

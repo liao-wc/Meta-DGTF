@@ -1,3 +1,5 @@
+【App 2.15.88（2026-11-20，PERF ROUND16 · DSH首快照warming）】· 引擎 V2.4.1
+【性能】dsh/current/events 无快照不再同步等 DSH：返回 warming + 后台建快照；前端保持视图轮询。
 【App 2.15.87（2026-11-20，PERF ROUND15 · 读数台整页预热）】· 引擎 V2.4.1
 【性能】读数台 builder 提到模块级 + 启动预热同一份 15s 缓存；并发 builder 加锁。
 【App 2.15.86（2026-11-20，PERF ROUND14 · 检索库瘦身）】· 引擎 V2.4.1

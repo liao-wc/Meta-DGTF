@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.87"
+APP_VERSION = "2.15.88"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -21399,15 +21399,40 @@ class Handler(BaseHTTPRequestHandler):
                     _ev["stale_ms"] = int((time.time()
                                            - float(_last.get("t") or 0)) * 1000)
                 else:
-                    _ev = dict(_perf_cached(
-                        _ekey, _ttl,
-                        lambda: (_dsh_current_events_full(_since, _evlim, _before)
-                                 if _full else _dsh_current_events(_since, _evlim))))
-                    try:
-                        globals()["_DSH_EVENTS_LAST"] = {"t": time.time(),
-                                                         "val": dict(_ev)}
-                    except Exception:  # noqa: BLE001
-                        pass
+                    # ★ 第十六轮：无快照时不再同步等 DSH（可能 17-27s）——
+                    #   后台建首快照，本次返回 warming，前端保持当前视图继续轮询。
+                    _ref0 = globals().get("_DSH_EVENTS_REFRESH") or {}
+                    _th0 = _ref0.get("thread")
+                    if not (_th0 is not None and _th0.is_alive()):
+                        def _refresh_events_first():
+                            try:
+                                _n = (_dsh_current_events_full(_since, _evlim, _before)
+                                      if _full else _dsh_current_events(_since, _evlim))
+                                globals()["_DSH_EVENTS_LAST"] = {
+                                    "t": time.time(), "val": dict(_n)}
+                                _PERF_CACHE[_ekey] = (time.time(), dict(_n))
+                            except Exception:  # noqa: BLE001
+                                pass
+
+                        import threading as _thr_ev0
+                        _t0 = _thr_ev0.Thread(target=_refresh_events_first,
+                                              daemon=True, name="dsh-events-first")
+                        globals()["_DSH_EVENTS_REFRESH"] = {"thread": _t0}
+                        _t0.start()
+                    if _full:
+                        _ev = {"ok": True, "full": True, "mode": "recent",
+                               "session_id": "", "as_of": 0, "since": 0,
+                               "before": 0, "limit": 0, "count": 0,
+                               "events": [], "first_seq": 0,
+                               "last_seq": _since, "has_more": False,
+                               "running": False, "queued": False,
+                               "turn": 0, "step": 0, "warming": True}
+                    else:
+                        _ev = {"ok": True, "warming": True, "session_id": "",
+                               "as_of": 0, "running": False,
+                               "inbox_next_turn": 0, "inbox_next_step": 0,
+                               "since": _since, "events": [],
+                               "last_seq": _since}
                 _ev["dispatch_active"] = bool(_CLOSED_LOOP_DISPATCH_ACTIVE)
                 return self._json(_ev)
             except Exception as exc:  # noqa: BLE001
