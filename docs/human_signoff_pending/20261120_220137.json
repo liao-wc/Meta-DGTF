@@ -1,0 +1,456 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261120_220137",
+  "answer_sha": "afa2413cf3f2867d",
+  "question": "为什么城市热岛效应在夜间比白天更明显？",
+  "answer_excerpt": "城市热岛效应夜间比白天更明显，核心原因是白天与夜间的热量收支机制不同。白天太阳辐射强，城市与郊区都受到大量短波辐射加热，地表温度主要受太阳辐射控制，城市建筑与道路吸收热量、郊区植被蒸腾和土壤蒸发消耗热量，两者温差被强烈的太阳辐射和湍流混合部分掩盖；城市反照率较低、热容量较大，白天升温并不比郊区突出很多。夜间太阳辐射消失后，差异由“蓄热释放”和“冷却效率”主导：城市建筑材料（混凝土、沥青、砖石）热容量大、导热性好，白天储存的大量热量在夜间缓慢释放，使近地面气温下降变慢；郊区植被和土壤热容量小、夜间长波辐射冷却快，且植被蒸腾在夜间减弱但地表仍能有效向天空辐射散热，因此降温更快。同时，城市夜间人为热排放（交通、空调、照明、工业）相对白天的太阳辐射占比更高，对近地面增温的贡献更突出；城市建筑密集、天空视域因子小，夜间长波辐射向天空的散失被建筑遮挡削弱，形成“辐射陷阱”；夜间边界层稳定、风速常较小，湍流混合弱，城市与郊区空气交换减少，使得温差得以维持和累积。此外城市几何结构使夜间冠层内热量不易散出，污染物和气溶胶也可能影响长波辐射。综合结果是：白天太阳辐射这一共同强强迫削弱了城郊差异，夜间蓄热释放、人为热、辐射遮挡和弱混合共同放大城郊温差，所以热岛强度夜间更明显。\n\n保留的张力/未判定：夜间热岛更强并非绝对普适：在干旱城市、强风夜间或冬季高纬度城市，白天热岛可能更强或夜间差异减弱；人为热与蓄热释放的相对贡献随气候区和季节变化，未在本回答中定量区分。\n残余风险：回答基于机制性解释，未给出具体城市观测数据或数值；不同城市形态、气候背景和天气条件下机制权重不同，可能存在以温带湿润城市为主的偏差。\n证伪条件：若在多个城市同时观测到白天热岛强度系统性高于夜间，且夜间城郊温差与建筑蓄热释放、人为热排放、天空视域因子无显著相关，则本解释被证伪。",
+  "answer_summary": {
+    "question_type": "reasoning",
+    "answer": "城市热岛效应夜间比白天更明显，核心原因是白天与夜间的热量收支机制不同。白天太阳辐射强，城市与郊区都受到大量短波辐射加热，地表温度主要受太阳辐射控制，城市建筑与道路吸收热量、郊区植被蒸腾和土壤蒸发消耗热量，两者温差被强烈的太阳辐射和湍流混合部分掩盖；城市反照率较低、热容量较大，白天升温并不比郊区突出很多。夜间太阳辐射消失后，差异由“蓄热释放”和“冷却效率”主导：城市建筑材料（混凝土、沥青、砖石）热容量大、导热性好，白天储存的大量热量在夜间缓慢释放，使近地面气温下降变慢；郊区植被和土壤热容量小、夜间长波辐射冷却快，且植被蒸腾在夜间减弱但地表仍能有效向天空辐射散热，因此降温更快。同时，城市夜间人为热排放（交通、空调、照明、工业）相对白天的太阳辐射占比更高，对近地面增温的贡献更突出；城市建筑密集、天空视域因子小，夜间长波辐射向天空的散失被建筑遮挡削弱，形成“辐射陷阱”；夜间边界层稳定、风速常较小，湍流混合弱，城市与郊区空气交换减少，使得温差得以维持和累积。此外城市几何结构使夜间冠层内热量不易散出，污染物和气溶胶也可能影响长波辐射。综合结果是：白天太阳辐射这一共同强强迫削弱了城郊差异，夜间蓄热释放、人为热、辐射遮挡和弱混合共同放大城郊温差，所以热岛强度夜间更明显。\n\n保留的张力/未判定：夜间热岛更强并非绝对普适：在干旱城市、强风夜间或冬季高纬度城市，白天热岛可能更强或夜间差异减弱；人为热与蓄热释放的相对贡献随气候区和季节变化，未在本回答中定量区分。\n残余风险：回答基于机制性解释，未给出具体城市观测数据或数值；不同城市形态、气候背景和天气条件下机制权重不同，可能存在以温带湿润城市为主的偏差。\n证伪条件：若在多个城市同时观测到白天热岛强度系统性高于夜间，且夜间城郊温差与建筑蓄热释放、人为热排放、天空视域因子无显著相关，则本解释被证伪。",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": false,
+    "answer_quality": "unverified",
+    "stop_reason": "",
+    "depth": {
+      "structured_chars": 75,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 1,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "路线回答契约缺失：整合后的回答",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_contract": {
+      "tension": "夜间热岛更强并非绝对普适：在干旱城市、强风夜间或冬季高纬度城市，白天热岛可能更强或夜间差异减弱；人为热与蓄热释放的相对贡献随气候区和季节变化，未在本回答中定量区分。",
+      "residual_risk": "回答基于机制性解释，未给出具体城市观测数据或数值；不同城市形态、气候背景和天气条件下机制权重不同，可能存在以温带湿润城市为主的偏差。",
+      "falsifier": "若在多个城市同时观测到白天热岛强度系统性高于夜间，且夜间城郊温差与建筑蓄热释放、人为热排放、天空视域因子无显著相关，则本解释被证伪。"
+    },
+    "answer_generated_at": "2026-11-20T22:02:12"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "夜间热岛更强并非绝对普适：在干旱城市、强风夜间或冬季高纬度城市，白天热岛可能更强或夜间差异减弱；人为热与蓄热释放的相对贡献随气候区和季节变化，未在本回答中定量区分。",
+    "residual_risk": "回答基于机制性解释，未给出具体城市观测数据或数值；不同城市形态、气候背景和天气条件下机制权重不同，可能存在以温带湿润城市为主的偏差。",
+    "falsifier": "若在多个城市同时观测到白天热岛强度系统性高于夜间，且夜间城郊温差与建筑蓄热释放、人为热排放、天空视域因子无显著相关，则本解释被证伪。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n我决定不碰什么，为什么？\n\n未看清：此处未生\n\n撞不动：这里确实需要外部事实来判断\n原因：这涉及到动态检索知识的过程，可能还需要其他信息才能做出决策。\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=True、why=阴阳已合并成一次调用（merge_expand）⇒ 分歧度不适用（不表态））\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）",
+        "answer_sha": "d62261a620f89e95",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "体力耗尽（1 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 1 / 无线头 1 / 停滞 1\n  本轮显形：& 0 / 线头 0 / 悬置 0 / 探针 0\n  未生质量：lazy",
+        "trace_id": "layer-0"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "城市热岛效应夜间比白天更明显，核心原因是白天与夜间的热量收支机制不同。白天太阳辐射强，城市与郊区都受到大量短波辐射加热，地表温度主要受太阳辐射控制，城市建筑与道路吸收热量、郊区植被蒸腾和土壤蒸发消耗热量，两者温差被强烈的太阳辐射和湍流混合部分掩盖；城市反照率较低、热容量较大，白天升温并不比郊区突出很多。夜间太阳辐射消失后，差异由“蓄热释放”和“冷却效率”主导：城市建筑材料（混凝土、沥青、砖石）热容量大、导热性好，白天储存的大量热量在夜间缓慢释放，使近地面气温下降变慢；郊区植被和土壤热容量小、夜间长波辐射冷却快，且植被蒸腾在夜间减弱但地表仍能有效向天空辐射散热，因此降温更快。同时，城市夜间人为热排放（交通、空调、照明、工业）相对白天的太阳辐射占比更高，对近地面增温的贡献更突出；城市建筑密集、天空视域因子小，夜间长波辐射向天空的散失被建筑遮挡削弱，形成“辐射陷阱”；夜间边界层稳定、风速常较小，湍流混合弱，城市与郊区空气交换减少，使得温差得以维持和累积。此外城市几何结构使夜间冠层内热量不易散出，污染物和气溶胶也可能影响长波辐射。综合结果是：白天太阳辐射这一共同强强迫削弱了城郊差异，夜间蓄热释放、人为热、辐射遮挡和弱混合共同放大城郊温差，所以热岛强度夜间更明显。\n\n保留的张力/未判定：夜间热岛更强并非绝对普适：在干旱城市、强风夜间或冬季高纬度城市，白天热岛可能更强或夜间差异减弱；人为热与蓄热释放的相对贡献随气候区和季节变化，未在本回答中定量区分。\n残余风险：回答基于机制性解释，未给出具体城市观测数据或数值；不同城市形态、气候背景和天气条件下机制权重不同，可能存在以温带湿润城市为主的偏差。\n证伪条件：若在多个城市同时观测到白天热岛强度系统性高于夜间，且夜间城郊温差与建筑蓄热释放、人为热排放、天空视域因子无显著相关，则本解释被证伪。",
+      "answer_sha": "be264a12a38f3381",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "partial_route",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "为什么城市热岛效应在夜间比白天更明显？",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 0.75,
+        "missing": [
+          "整合后的回答"
+        ],
+        "checked_chars": 773,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-20T22:02:43",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {
+      "answer": "城市热岛效应夜间比白天更明显，核心原因是白天与夜间的热量收支机制不同。白天太阳辐射强，城市与郊区都受到大量短波辐射加热，地表温度主要受太阳辐射控制，城市建筑与道路吸收热量、郊区植被蒸腾和土壤蒸发消耗热量，两者温差被强烈的太阳辐射和湍流混合部分掩盖；城市反照率较低、热容量较大，白天升温并不比郊区突出很多。夜间太阳辐射消失后，差异由“蓄热释放”和“冷却效率”主导：城市建筑材料（混凝土、沥青、砖石）热容量大、导热性好，白天储存的大量热量在夜间缓慢释放，使近地面气温下降变慢；郊区植被和土壤热容量小、夜间长波辐射冷却快，且植被蒸腾在夜间减弱但地表仍能有效向天空辐射散热，因此降温更快。同时，城市夜间人为热排放（交通、空调、照明、工业）相对白天的太阳辐射占比更高，对近地面增温的贡献更突出；城市建筑密集、天空视域因子小，夜间长波辐射向天空的散失被建筑遮挡削弱，形成“辐射陷阱”；夜间边界层稳定、风速常较小，湍流混合弱，城市与郊区空气交换减少，使得温差得以维持和累积。此外城市几何结构使夜间冠层内热量不易散出，污染物和气溶胶也可能影响长波辐射。综合结果是：白天太阳辐射这一共同强强迫削弱了城郊差异，夜间蓄热释放、人为热、辐射遮挡和弱混合共同放大城郊温差，所以热岛强度夜间更明显。\n\n保留的张力/未判定：夜间热岛更强并非绝对普适：在干旱城市、强风夜间或冬季高纬度城市，白天热岛可能更强或夜间差异减弱；人为热与蓄热释放的相对贡献随气候区和季节变化，未在本回答中定量区分。\n残余风险：回答基于机制性解释，未给出具体城市观测数据或数值；不同城市形态、气候背景和天气条件下机制权重不同，可能存在以温带湿润城市为主的偏差。\n证伪条件：若在多个城市同时观测到白天热岛强度系统性高于夜间，且夜间城郊温差与建筑蓄热释放、人为热排放、天空视域因子无显著相关，则本解释被证伪。",
+      "answer_sha": "be264a12a38f3381",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": false,
+      "budget_hit": false,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "城市热岛效应夜间比白天更明显，核心原因是白天与夜间的热量收支机制不同。白天太阳辐射强，城市与郊区都受到大量短波辐射加热，地表温度主要受太阳辐射控制，城市建筑与道路吸收热量、郊区植被蒸腾和土壤蒸发消耗热量，两者温差被强烈的太阳辐射和湍流混合部分掩盖；城市反照率较低、热容量较大，白天升温并不比郊区突出很多。夜间太阳辐射消失后，差异由“蓄热释放”和“冷却效率”主导：城市建筑材料（混凝土、沥青、砖石）热容量大、导热性好，白天储存的大量热量在夜间缓慢释放，使近地面气温下降变慢；郊区植被和土壤热容量小、夜间长波辐射冷却快，且植被蒸腾在夜间减弱但地表仍能有效向天空辐射散热，因此降温更快。同时，城市夜间人为热排放（交通、空调、照明、工业）相对白天的太阳辐射占比更高，对近地面增温的贡献更突出；城市建筑密集、天空视域因子小，夜间长波辐射向天空的散失被建筑遮挡削弱，形成“辐射陷阱”；夜间边界层稳定、风速常较小，湍流混合弱，城市与郊区空气交换减少，使得温差得以维持和累积。此外城市几何结构使夜间冠层内热量不易散出，污染物和气溶胶也可能影响长波辐射。综合结果是：白天太阳辐射这一共同强强迫削弱了城郊差异，夜间蓄热释放、人为热、辐射遮挡和弱混合共同放大城郊温差，所以热岛强度夜间更明显。\n\n保留的张力/未判定：夜间热岛更强并非绝对普适：在干旱城市、强风夜间或冬季高纬度城市，白天热岛可能更强或夜间差异减弱；人为热与蓄热释放的相对贡献随气候区和季节变化，未在本回答中定量区分。\n残余风险：回答基于机制性解释，未给出具体城市观测数据或数值；不同城市形态、气候背景和天气条件下机制权重不同，可能存在以温带湿润城市为主的偏差。\n证伪条件：若在多个城市同时观测到白天热岛强度系统性高于夜间，且夜间城郊温差与建筑蓄热释放、人为热排放、天空视域因子无显著相关，则本解释被证伪。",
+      "answer_sha": "be264a12a38f3381",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "0",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-20T22:02:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "0",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-20T22:02:43",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "jump_request",
+        "why": "0 后研究层无答案候选，回跳 1",
+        "at": "2026-11-20T22:02:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "1",
+        "action": "auto_reentry",
+        "why": "0 后研究层无答案候选，回跳 1",
+        "at": "2026-11-20T22:02:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 5,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-20T22:02:43",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-20T22:02:43",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 7,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-20T22:02:43",
+        "answer_sha": "d62261a620f89e95",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 8,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-20T22:02:43",
+        "route": [
+          "0"
+        ],
+        "answer_sha": "be264a12a38f3381"
+      },
+      {
+        "seq": 9,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-20T22:02:43",
+        "source": "native_at_stop",
+        "answer_sha": "be264a12a38f3381"
+      }
+    ],
+    "trace_n": 9,
+    "route": [
+      "0"
+    ],
+    "built_at": "2026-11-20T22:02:43"
+  },
+  "route": [
+    "0"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": false,
+    "action": "continue",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 0.75,
+    "thesis_converged": false,
+    "has_answer": true,
+    "reason": "尚未到终点，继续",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 773,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案系统解释了夜间热岛更强的蓄热释放、人为热、辐射遮挡和弱混合等机制，并说明了白天差异被太阳辐射掩盖的原因，同时指出适用条件与不确定性，完整回应了问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案系统解释了夜间热岛更强的蓄热释放、人为热、辐射遮挡和弱混合等机制，并说明了白天差异被太阳辐射掩盖，同时指出适用条件与不确定性，完整回应了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "solved",
+        "reason": "该答案完整解释了夜间热岛更强的蓄热释放、人为热、天空视域受限与弱湍流机制，也说明了白天差异被太阳辐射和混合掩盖，并给出适用边界，实质回答了问题。",
+        "explicit": true
+      },
+      "reason": "规则验证因 evidence_n=0 判为 fail；虽然 AI 双评都判为 solved，但 Qwen 的评审由 DSH 回退生成，并非独立双评审；外部基准为 not_matched；三项验证不完整且不完全一致，因此整体判为 partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-94bc074e-dc66-45c4-b89f-7b1cb5fb1933",
+      "completed_at": "2026-11-20T22:02:43"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-20T22:02:43"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261120_220137",
+    "md": "20261120_220212_为什么城市热岛效应在夜间比白天更明显.md",
+    "md_sha256": "31be9be13a4865ffc509f54be3116a4b578e25c363c9cd80df2c006434e335ed",
+    "packed": "20261120_220212_为什么城市热岛效应在夜间比白天更明显.packed.json",
+    "packed_sha256": "4855c4aec57ef0cd3b24b4f3b5af976a00d4549c9dadf9f2edd5879b4b6aca48",
+    "git_sha": "23903128",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 773,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案系统解释了夜间热岛更强的蓄热释放、人为热、辐射遮挡和弱混合等机制，并说明了白天差异被太阳辐射掩盖的原因，同时指出适用条件与不确定性，完整回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案系统解释了夜间热岛更强的蓄热释放、人为热、辐射遮挡和弱混合等机制，并说明了白天差异被太阳辐射掩盖，同时指出适用条件与不确定性，完整回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "solved",
+          "reason": "该答案完整解释了夜间热岛更强的蓄热释放、人为热、天空视域受限与弱湍流机制，也说明了白天差异被太阳辐射和混合掩盖，并给出适用边界，实质回答了问题。",
+          "explicit": true
+        },
+        "reason": "规则验证因 evidence_n=0 判为 fail；虽然 AI 双评都判为 solved，但 Qwen 的评审由 DSH 回退生成，并非独立双评审；外部基准为 not_matched；三项验证不完整且不完全一致，因此整体判为 partial。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-94bc074e-dc66-45c4-b89f-7b1cb5fb1933",
+        "completed_at": "2026-11-20T22:02:43"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-20T22:02:43"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案系统解释了夜间热岛更强的蓄热释放、人为热、辐射遮挡和弱混合等机制，并说明了白天差异被太阳辐射掩盖的原因，同时指出适用条件与不确定性，完整回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案系统解释了夜间热岛更强的蓄热释放、人为热、辐射遮挡和弱混合等机制，并说明了白天差异被太阳辐射掩盖，同时指出适用条件与不确定性，完整回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

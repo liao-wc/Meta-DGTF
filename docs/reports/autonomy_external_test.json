@@ -26,22 +26,22 @@
   {
    "name": "port:mail_delivered",
    "ok": true,
-   "detail": "[{'ts': 1795181725.3854342, 'channel': 'mock-mail', 'kind': 'mail', 'event': 'mail', 'payload': {'x': 'mail'}, 'ok': True, 'error': ''}]"
+   "detail": "[{'ts': 1795183917.531064, 'channel': 'mock-mail', 'kind': 'mail', 'event': 'mail', 'payload': {'x': 'mail'}, 'ok': True, 'error': ''}]"
   },
   {
    "name": "port:im_delivered",
    "ok": true,
-   "detail": "[{'ts': 1795181725.387097, 'channel': 'mock-im', 'kind': 'im', 'event': 'im', 'payload': {'x': 'im'}, 'ok': True, 'error': ''}]"
+   "detail": "[{'ts': 1795183917.5330367, 'channel': 'mock-im', 'kind': 'im', 'event': 'im', 'payload': {'x': 'im'}, 'ok': True, 'error': ''}]"
   },
   {
    "name": "port:ci_delivered",
    "ok": true,
-   "detail": "[{'ts': 1795181725.3879635, 'channel': 'mock-ci', 'kind': 'ci', 'event': 'ci', 'payload': {'x': 'ci'}, 'ok': True, 'error': ''}]"
+   "detail": "[{'ts': 1795183917.5339944, 'channel': 'mock-ci', 'kind': 'ci', 'event': 'ci', 'payload': {'x': 'ci'}, 'ok': True, 'error': ''}]"
   },
   {
    "name": "port:alert_delivered",
    "ok": true,
-   "detail": "[{'ts': 1795181725.3888054, 'channel': 'mock-alert', 'kind': 'alert', 'event': 'alert', 'payload': {'x': 'alert'}, 'ok': True, 'error': ''}]"
+   "detail": "[{'ts': 1795183917.5349162, 'channel': 'mock-alert', 'kind': 'alert', 'event': 'alert', 'payload': {'x': 'alert'}, 'ok': True, 'error': ''}]"
   },
   {
    "name": "port:all_4_written_to_disk",
@@ -51,12 +51,12 @@
   {
    "name": "port:all_4_kinds_present",
    "ok": true,
-   "detail": "{'im', 'alert', 'mail', 'ci'}"
+   "detail": "{'ci', 'im', 'alert', 'mail'}"
   },
   {
    "name": "mock:injected_failure_marked",
    "ok": true,
-   "detail": "{'ts': 1795181725.40247, 'channel': 'mock-fail', 'kind': 'mail', 'event': 'alert', 'payload': {'msg': 'x'}, 'ok': False, 'error': 'injected_failure'}"
+   "detail": "{'ts': 1795183917.5516307, 'channel': 'mock-fail', 'kind': 'mail', 'event': 'alert', 'payload': {'msg': 'x'}, 'ok': False, 'error': 'injected_failure'}"
   },
   {
    "name": "mock:failure_also_logged",
@@ -81,12 +81,12 @@
   {
    "name": "route:question_requested_delivered",
    "ok": true,
-   "detail": "{'question_requested', 'awaiting_human'}"
+   "detail": "{'awaiting_human', 'question_requested'}"
   },
   {
    "name": "route:awaiting_human_delivered",
    "ok": true,
-   "detail": "{'question_requested', 'awaiting_human'}"
+   "detail": "{'awaiting_human', 'question_requested'}"
   },
   {
    "name": "route:at_least_2_deliveries",

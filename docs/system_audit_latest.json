@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1795182464.4183078,
+ "ts": 1795184047.650881,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -21,12 +21,12 @@
   {
    "name": "App 总守护（SA 自主层）",
    "ok": true,
-   "detail": "online=True role=app_chief_guardian age_s=0.8 stopped=False daemon_pid=31596 app_pid=24896 uptime_s=48.2 pid_changes=258 external_pid_changes=213 pid_changes_1h=12 external_1h=12 outages=51 outages_1h=0 flapping=True last_outage_s=28.1 repairs=llm4/bge3/tsa2 automation=headless2/selenium1/bge2 version_enters=19 latest=2.15.99 busy=0"
+   "detail": "online=True role=app_chief_guardian age_s=1.6 stopped=False daemon_pid=31596 app_pid=12608 uptime_s=0.0 pid_changes=259 external_pid_changes=213 pid_changes_1h=4 external_1h=3 outages=52 outages_1h=1 flapping=True last_outage_s=28.1 repairs=llm4/bge3/tsa2 automation=headless2/selenium1/bge2 version_enters=19 latest=2.16.1 busy=0"
   },
   {
    "name": "项目全域健康（总守护视角）",
-   "ok": false,
-   "detail": "project_ok=False anomalies=['headless_automation', 'selenium_automation', 'app_restart_hot', 'external_automation_action', 'evidence_stale']"
+   "ok": true,
+   "detail": "project_ok=True anomalies=['headless_automation', 'selenium_automation', 'external_automation_unresolved', 'evidence_stale']"
   },
   {
    "name": "本地 LLM 8772 /health",
@@ -61,7 +61,7 @@
   {
    "name": "磁盘剩余 >= 2GB",
    "ok": true,
-   "detail": "free=261.1GB"
+   "detail": "free=261.0GB"
   },
   {
    "name": "tracked secret scan",
@@ -116,17 +116,17 @@
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=3s"
+   "detail": "age=39s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=5235s"
+   "detail": "age=6818s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=5175s"
+   "detail": "age=6758s"
   },
   {
    "name": "静态缓存版本一致",
@@ -135,11 +135,9 @@
   }
  ],
  "fails": [],
- "warnings": [
-  "项目全域健康（总守护视角）: project_ok=False anomalies=['headless_automation', 'selenium_automation', 'app_restart_hot', 'external_automation_action', 'evidence_stale']"
- ],
+ "warnings": [],
  "repairs": [],
- "free_gb": 261.1,
- "outputs_size_mb": 1615.3,
- "memory_size_mb": 10814.8
+ "free_gb": 261.0,
+ "outputs_size_mb": 1617.0,
+ "memory_size_mb": 10815.8
 }

@@ -362,7 +362,7 @@
       },
       "qwen": {
         "label": "unsolved",
-        "reason": "答案文本仅含占位符，未提供任何研究证据或干预措施，未回答问题。",
+        "reason": "答案仅含占位符，未提供任何研究证据或干预措施。",
         "fallback": "dsh-deepseek",
         "fallback_reason": "review_failed"
       }
@@ -381,25 +381,25 @@
       "status": "fail",
       "self_eval": {
         "label": "unsolved",
-        "reason": "答案只由 __BUDGET_STOP__ 占位符组成，未给出任何因果结论或家庭、学校干预措施，且预算截断，因此不能视为已解决。",
+        "reason": "答案只包含预算停止占位符，没有研究证据、因果结论或干预措施，无法回答用户问题。",
         "explicit": true
       },
-      "reason": "规则验证 fail（70 字符、证据 0 条）、AI 双评均 unsolved、外部基准 not_matched，三项齐备且互相一致，均表明答案缺失，因此综合判定为 fail。",
+      "reason": "规则验证为 fail，AI 双评均为 unsolved，外部基准未匹配，三项结果一致指向答案无效。",
       "authority": "dsh_agent_guardian",
       "runner": "app-dsh-headless",
-      "agent_session_id": "session-5a144c97-f894-46de-b8d5-ca747519c485",
-      "completed_at": "2026-11-20T21:19:13"
+      "agent_session_id": "session-381a32db-61bc-4317-8d9f-58d42e38b09d",
+      "completed_at": "2026-11-20T21:53:52"
     },
     "external_validation_completed": true,
-    "completed_at": "2026-11-20T21:19:13"
+    "completed_at": "2026-11-20T21:53:52"
   },
   "artifact_trace": {
     "schema": "dgtf.artifact_trace.v1",
     "run_id": "run_20261119_221010_21056_be46c0f6",
-    "md": "20261120_211822_社交媒体与短视频使用对青少年心理健康的影.md",
+    "md": "20261120_215341_社交媒体与短视频使用对青少年心理健康的影.md",
     "md_sha256": "9ba24f3b33da9c700799aa58c6c9337525787d5b9f759ca3abef410866b3d133",
-    "packed": "20261120_211822_社交媒体与短视频使用对青少年心理健康的影.packed.json",
-    "packed_sha256": "644e71474a20959cd2299da3ca8389609450f098080b37f345a506c29feb8f6e",
+    "packed": "20261120_215341_社交媒体与短视频使用对青少年心理健康的影.packed.json",
+    "packed_sha256": "47df82c458d9fe89da6ef300c03ba96abf65d3fbf40ff94f7065a8122e142d05",
     "git_sha": "3e5981fc",
     "engine_version": "V2.4.1"
   },
@@ -422,7 +422,7 @@
         },
         "qwen": {
           "label": "unsolved",
-          "reason": "答案文本仅含占位符，未提供任何研究证据或干预措施，未回答问题。",
+          "reason": "答案仅含占位符，未提供任何研究证据或干预措施。",
           "fallback": "dsh-deepseek",
           "fallback_reason": "review_failed"
         }
@@ -441,17 +441,17 @@
         "status": "fail",
         "self_eval": {
           "label": "unsolved",
-          "reason": "答案只由 __BUDGET_STOP__ 占位符组成，未给出任何因果结论或家庭、学校干预措施，且预算截断，因此不能视为已解决。",
+          "reason": "答案只包含预算停止占位符，没有研究证据、因果结论或干预措施，无法回答用户问题。",
           "explicit": true
         },
-        "reason": "规则验证 fail（70 字符、证据 0 条）、AI 双评均 unsolved、外部基准 not_matched，三项齐备且互相一致，均表明答案缺失，因此综合判定为 fail。",
+        "reason": "规则验证为 fail，AI 双评均为 unsolved，外部基准未匹配，三项结果一致指向答案无效。",
         "authority": "dsh_agent_guardian",
         "runner": "app-dsh-headless",
-        "agent_session_id": "session-5a144c97-f894-46de-b8d5-ca747519c485",
-        "completed_at": "2026-11-20T21:19:13"
+        "agent_session_id": "session-381a32db-61bc-4317-8d9f-58d42e38b09d",
+        "completed_at": "2026-11-20T21:53:52"
       },
       "external_validation_completed": true,
-      "completed_at": "2026-11-20T21:19:13"
+      "completed_at": "2026-11-20T21:53:52"
     },
     "ai": {
       "status": "fail",
@@ -463,7 +463,7 @@
         },
         "qwen": {
           "label": "unsolved",
-          "reason": "答案文本仅含占位符，未提供任何研究证据或干预措施，未回答问题。",
+          "reason": "答案仅含占位符，未提供任何研究证据或干预措施。",
           "fallback": "dsh-deepseek",
           "fallback_reason": "review_failed"
         }
