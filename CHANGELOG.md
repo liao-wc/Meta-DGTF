@@ -1,3 +1,5 @@
+【App 2.16.1（2026-11-20，PERF ROUND39 · goals瘦身）】· 引擎 V2.4.1
+【性能】/api/autonomy/goals 新增 slim=1（1.4MB→约35KB，result 字段约80%）；面板改用 slim。
 【App 2.16.0（2026-11-20，PERF ROUND38 · 小接口缓存补齐）】· 引擎 V2.4.1
 【性能】sa_skills/learning 改 SWR 60s、improvement_actions 的 ensure 移入缓存；keep-alive 复测 29 接口 ≤33ms。
 【App 2.15.99（2026-11-20，PERF ROUND33 · 慢聚合SWR）】· 引擎 V2.4.1

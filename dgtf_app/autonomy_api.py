@@ -67,9 +67,19 @@ def status() -> dict:
             "last": st, "ts": time.strftime("%Y-%m-%dT%H:%M:%S")}
 
 
-def goals() -> dict:
+# 目标列表字段白名单：result 字段（历史执行结果）曾占 1.4MB 的 80%，
+# 而 UI 只渲染 id/title/status；slim=1 用于列表，全量默认保留给排障/自动化。
+_GOAL_SLIM_KEYS = ("id", "title", "status", "priority", "source", "parent",
+                   "attempts", "max_attempts", "created_at", "updated_at",
+                   "started_at", "finished_at", "last_error")
+
+
+def goals(slim: bool = False) -> dict:
     st = _store()
-    return {"ok": True, "stats": st.stats(), "goals": st.goals()}
+    rows = st.goals()
+    if slim:
+        rows = [{k: g.get(k) for k in _GOAL_SLIM_KEYS} for g in rows]
+    return {"ok": True, "stats": st.stats(), "goals": rows}
 
 
 def sensors() -> dict:
@@ -174,7 +184,9 @@ def handle(p: str, q: dict, method: str = "GET", data: dict = None) -> dict:
     if p == "/api/autonomy/status":
         return status()
     if p == "/api/autonomy/goals":
-        return goals()
+        _slim = str((q.get("slim") or [""])[0]).strip().lower() in (
+            "1", "true", "yes")
+        return goals(slim=_slim)
     if p == "/api/autonomy/sensors":
         return sensors()
     try:

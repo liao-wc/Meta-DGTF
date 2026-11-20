@@ -21991,7 +21991,7 @@ function _saHistSearchRemote(q, showTest) {
     if (!$sec()) return;
     try {
       const d = await api('/api/autonomy/status');
-      const g = await api('/api/autonomy/goals');
+      const g = await api('/api/autonomy/goals?slim=1');
       const st = d.running ? '运行中' : (d.state || 'idle');
       const c = d.goals || {};
       if ($state()) {
