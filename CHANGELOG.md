@@ -1,3 +1,5 @@
+【App 2.15.84（2026-11-20，PERF ROUND12 · DSH事件降级）】· 引擎 V2.4.1
+【性能】dsh/current/events: session/page 8s 预算 + 最后快照降级（stale），轮询不再被 DSH 负载卡住。
 【App 2.15.83（2026-11-20，PERF ROUND11 · 读数台增量重扫/DSH首请）】· 引擎 V2.4.1
 【性能】dashboard 重扫 2.4s→0.30s（per-file JSON 缓存）；DSH 失败黑名单 600s + 启动双探测。
 【App 2.15.82（2026-11-20，PERF ROUND10 补丁 · 导出zip缓存）】· 引擎 V2.4.1

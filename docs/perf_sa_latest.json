@@ -4,7 +4,7 @@
   {
    "name": "chat p95",
    "ok": true,
-   "detail": "44.1ms (baseline 45.6, samples=[44.1])"
+   "detail": "43.2ms (baseline 45.6, samples=[43.2])"
   },
   {
    "name": "plan p95",
@@ -24,42 +24,42 @@
   {
    "name": "cold import",
    "ok": true,
-   "detail": "114ms"
+   "detail": "142ms"
   },
   {
    "name": "app dry p95",
    "ok": true,
-   "detail": "34.3ms (samples=[34.3])"
+   "detail": "32.7ms (samples=[32.7])"
   }
  ],
  "current": {
   "schema": "meta_dgtf.super_agent.perf_baseline.v1",
-  "created": "2026-11-20T14:53:07",
+  "created": "2026-11-20T15:01:22",
   "python": "3.13.15",
   "platform": "Windows-11-10.0.26300-SP0",
   "pipeline_chat_ms": {
    "n": 20,
-   "p50": 36.28,
-   "p95": 44.07,
-   "min": 33.91,
-   "max": 77.72,
-   "mean": 39.02
+   "p50": 34.83,
+   "p95": 43.24,
+   "min": 29.31,
+   "max": 82.37,
+   "mean": 37.35
   },
   "plan_ms": {
    "n": 100,
    "p50": 0.02,
    "p95": 0.02,
    "min": 0.01,
-   "max": 0.02,
+   "max": 0.03,
    "mean": 0.02
   },
-  "plan_per_call_ms": 0.015,
+  "plan_per_call_ms": 0.016,
   "run_json_bytes": {
    "n": 20,
-   "p50": 17532.0,
+   "p50": 17531.0,
    "p95": 17533.0,
    "min": 17528,
-   "max": 17533,
+   "max": 17534,
    "mean": 17531.0
   },
   "artifact_files": {
@@ -72,22 +72,22 @@
   },
   "artifact_bytes": {
    "n": 20,
-   "p50": 25430.0,
+   "p50": 25429.0,
    "p95": 25431.0,
    "min": 25426,
-   "max": 25431,
+   "max": 25432,
    "mean": 25429.0
   },
-  "cold_import_dgtf_arch_ms": 113.57,
-  "cold_import_backend_impls_ms": 117.79,
+  "cold_import_dgtf_arch_ms": 141.5,
+  "cold_import_backend_impls_ms": 116.63,
   "app_dry_run_ms": {
    "ok": true,
    "n": 5,
-   "p50": 20.31,
-   "p95": 34.28,
-   "min": 10.33,
-   "max": 34.28,
-   "mean": 21.57
+   "p50": 27.37,
+   "p95": 32.72,
+   "min": 10.15,
+   "max": 32.72,
+   "mean": 25.82
   }
  },
  "baseline": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\sa_baseline_perf.json"

@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1795157577.3844874,
+ "ts": 1795158073.2022066,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -21,12 +21,12 @@
   {
    "name": "App 总守护（SA 自主层）",
    "ok": true,
-   "detail": "online=True role=app_chief_guardian age_s=2.4 stopped=False daemon_pid=31596 app_pid=30680 uptime_s=42.7 pid_changes=215 external_pid_changes=170 pid_changes_1h=14 external_1h=14 outages=48 outages_1h=1 flapping=True last_outage_s=9.3 repairs=llm0/bge3/tsa2 automation=headless0/selenium0/bge2 version_enters=13 latest=2.15.81 busy=0"
+   "detail": "online=True role=app_chief_guardian age_s=3.8 stopped=False daemon_pid=31596 app_pid=31152 uptime_s=79.9 pid_changes=218 external_pid_changes=173 pid_changes_1h=16 external_1h=16 outages=48 outages_1h=1 flapping=True last_outage_s=9.3 repairs=llm0/bge3/tsa2 automation=headless0/selenium0/bge2 version_enters=13 latest=2.15.81 busy=0"
   },
   {
    "name": "项目全域健康（总守护视角）",
    "ok": false,
-   "detail": "project_ok=False anomalies=['app_restart_hot', 'external_automation_action', 'evidence_stale']"
+   "detail": "project_ok=False anomalies=['app_restart_hot', 'external_automation_unresolved', 'evidence_stale']"
   },
   {
    "name": "本地 LLM 8772 /health",
@@ -121,25 +121,25 @@
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=2080s"
+   "detail": "age=2576s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=2076s"
+   "detail": "age=2572s"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.15.83"
+   "detail": "2.15.84"
   }
  ],
  "fails": [],
  "warnings": [
-  "项目全域健康（总守护视角）: project_ok=False anomalies=['app_restart_hot', 'external_automation_action', 'evidence_stale']"
+  "项目全域健康（总守护视角）: project_ok=False anomalies=['app_restart_hot', 'external_automation_unresolved', 'evidence_stale']"
  ],
  "repairs": [],
  "free_gb": 261.2,
- "outputs_size_mb": 1596.8,
- "memory_size_mb": 10754.7
+ "outputs_size_mb": 1597.0,
+ "memory_size_mb": 10757.6
 }

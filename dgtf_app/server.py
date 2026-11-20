@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.83"
+APP_VERSION = "2.15.84"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -3618,13 +3618,14 @@ def _dsh_current_session_id() -> str:
 _DSH_SESSION_LIST_CACHE = {"t": 0.0, "items": []}
 
 
-def _dsh_session_list_cached(ttl: float = 3.0) -> list:
+def _dsh_session_list_cached(ttl: float = 3.0, timeout: float = 6.0) -> list:
     import time as _t
     _c = _DSH_SESSION_LIST_CACHE
     now = _t.time()
     if _c.get("items") and now - float(_c.get("t") or 0) < float(ttl):
         return _c["items"]
-    items = _dsh_current_rpc("session/list", {"_request": {}}).get("items") or []
+    items = _dsh_current_rpc("session/list", {"_request": {}},
+                             timeout=timeout).get("items") or []
     _DSH_SESSION_LIST_CACHE["t"] = now
     _DSH_SESSION_LIST_CACHE["items"] = items
     return items
@@ -10740,7 +10741,7 @@ def _dsh_current_events(since: int = 0, limit: int = 300) -> dict:
     except (TypeError, ValueError):
         limit = 300
     sid = _dsh_current_session_id()
-    items = _dsh_current_rpc("session/list", {"_request": {}}).get("items") or []
+    items = _dsh_session_list_cached()
     cur = next((x for x in items if str(x.get("sessionId") or "") == sid), {})
     as_of = int((cur.get("projections") or {}).get("asOfSeq") or 0)
     vals = (cur.get("projections") or {}).get("values") or {}
@@ -10753,7 +10754,10 @@ def _dsh_current_events(since: int = 0, limit: int = 300) -> dict:
             since = 0
     req = {"address": {"kind": "session", "sessionId": sid},
            "throughSeq": as_of, "maxMessages": 400}
-    records = _dsh_current_rpc("session/page", {"request": req}).get("records") or []
+    # ★ 第十二轮：DSH 高负载时 session/page 可到 2-20s；事件轮询给它 8s 预算，
+    #   超时由端点降级返回「最后一次成功快照」。
+    records = _dsh_current_rpc("session/page", {"request": req},
+                               timeout=8).get("records") or []
     events = []
     for rec in records:
         ev = (rec or {}).get("event") or {}
@@ -10847,7 +10851,8 @@ def _dsh_session_page(sid, through, max_messages=64):
     req = {"address": {"kind": "session", "sessionId": str(sid or "")},
            "throughSeq": max(0, int(through or 0)),
            "maxMessages": max(1, int(max_messages or 1))}
-    return _dsh_current_rpc("session/page", {"request": req}).get("records") or []
+    return _dsh_current_rpc("session/page", {"request": req},
+                            timeout=8).get("records") or []
 
 
 def _dsh_trim_text(txt, limit=None) -> str:
@@ -11305,7 +11310,7 @@ def _dsh_guard_loop(stop_event):
         busy = False
         dsh_down = False
         try:
-            items = _dsh_current_rpc("session/list", {"_request": {}}).get("items") or []
+            items = _dsh_session_list_cached()
             sid = _dsh_current_session_id()
             cur = next((x for x in items if str(x.get("sessionId") or "") == sid), {})
             vals = (cur.get("projections") or {}).get("values") or {}
@@ -21150,16 +21155,62 @@ class Handler(BaseHTTPRequestHandler):
                 _before = 0
             _ekey = ("dsh_events", _since, _evlim, bool(_full), _before)
             try:
-                # ★ 第十一轮：DSH 负载高时 session/page 单次 2-20s；前端轮询 1.5-2s，
-                #   缓存略长于轮询间隔可避免「每次都打 RPC」。
+                # ★ 第十二轮：DSH 高负载时 session/page 单次可超 15s（socket 分段读，
+                #   urllib timeout 不等于总时长）。改成 stale-while-revalidate：
+                #   有历史快照就立即返回旧数据并在后台刷新（最多一个刷新线程），
+                #   UI 轮询不再被 DSH 拖住；首次没有快照才同步构建。
                 _ttl = 6.0 if _full else 3.0
-                _ev = dict(_perf_cached(
-                    _ekey, _ttl,
-                    lambda: (_dsh_current_events_full(_since, _evlim, _before)
-                             if _full else _dsh_current_events(_since, _evlim))))
+                _hit = _PERF_CACHE.get(_ekey)
+                _last = globals().get("_DSH_EVENTS_LAST") or {}
+                _last_val = _last.get("val") if isinstance(_last.get("val"), dict) else None
+                _last_ok = (_last_val is not None
+                            and (time.time() - float(_last.get("t") or 0)) < 120.0)
+                if _hit and (time.time() - _hit[0]) <= _ttl:
+                    _ev = dict(_hit[1])
+                elif _last_ok:
+                    _ref = globals().get("_DSH_EVENTS_REFRESH") or {}
+                    _th = _ref.get("thread")
+                    if not (_th is not None and _th.is_alive()):
+                        def _refresh_events():
+                            try:
+                                _n = (_dsh_current_events_full(_since, _evlim, _before)
+                                      if _full else _dsh_current_events(_since, _evlim))
+                                globals()["_DSH_EVENTS_LAST"] = {
+                                    "t": time.time(), "val": dict(_n)}
+                                _PERF_CACHE[_ekey] = (time.time(), dict(_n))
+                            except Exception:  # noqa: BLE001
+                                pass
+
+                        import threading as _thr_ev
+                        _t2 = _thr_ev.Thread(target=_refresh_events, daemon=True,
+                                             name="dsh-events-refresh")
+                        globals()["_DSH_EVENTS_REFRESH"] = {"thread": _t2}
+                        _t2.start()
+                    _ev = dict(_last_val)
+                    _ev["stale"] = True
+                    _ev["stale_ms"] = int((time.time()
+                                           - float(_last.get("t") or 0)) * 1000)
+                else:
+                    _ev = dict(_perf_cached(
+                        _ekey, _ttl,
+                        lambda: (_dsh_current_events_full(_since, _evlim, _before)
+                                 if _full else _dsh_current_events(_since, _evlim))))
+                    try:
+                        globals()["_DSH_EVENTS_LAST"] = {"t": time.time(),
+                                                         "val": dict(_ev)}
+                    except Exception:  # noqa: BLE001
+                        pass
                 _ev["dispatch_active"] = bool(_CLOSED_LOOP_DISPATCH_ACTIVE)
                 return self._json(_ev)
             except Exception as exc:  # noqa: BLE001
+                _last = globals().get("_DSH_EVENTS_LAST") or {}
+                if _last.get("val") is not None:
+                    _st = dict(_last["val"])
+                    _st["stale"] = True
+                    _st["stale_ms"] = int((time.time()
+                                           - float(_last.get("t") or 0)) * 1000)
+                    _st["dispatch_active"] = bool(_CLOSED_LOOP_DISPATCH_ACTIVE)
+                    return self._json(_st)
                 return self._json({"ok": False, "error": str(exc)}, 502)
         _m_rec = re.match(r"^/api/dsh/sessions/([^/]+)/records$", p)
         if _m_rec:
@@ -28197,6 +28248,11 @@ def main() -> int:
                 import time as _t_pre
                 _t_pre.sleep(2.2)
                 _dsh_current_asof()
+            except Exception:  # noqa: BLE001
+                pass
+            # DSH 高负载时 events 首次可能 ~10s；预热一个快照，之后超时可降级返回。
+            try:
+                _dsh_current_events(0, 120)
             except Exception:  # noqa: BLE001
                 pass
 
