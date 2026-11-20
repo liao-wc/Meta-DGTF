@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.98"
+APP_VERSION = "2.15.99"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -14921,6 +14921,40 @@ def _fast_cached(key: str, ttl: float, fn):
     return val
 
 
+# ★ 2026-11-20 第三十三轮：慢只读聚合（v2main health/history ~0.7-1.2s、
+#   EML 摘要、fullchain 历史、会话列表）改「stale-while-revalidate」：
+#   有旧值立即返回并后台刷新，冷启动由启动预热建首值；请求路径不再等聚合。
+_SWR_CACHE: dict = {}
+_SWR_THREADS: dict = {}
+
+
+def _swr_cached(key: str, ttl: float, fn):
+    import threading as _th
+    import time as _t
+    now = _t.time()
+    rec = _SWR_CACHE.get(key)
+    if rec is not None and now - float(rec.get("t") or 0) < float(ttl):
+        return rec.get("val")
+    if rec is not None and rec.get("val") is not None:
+        th = _SWR_THREADS.get(key)
+        if not (th is not None and th.is_alive()):
+            def _refresh(_k=key, _f=fn):
+                try:
+                    _v = _f()
+                    _SWR_CACHE[_k] = {"t": _t.time(), "val": _v}
+                except Exception:  # noqa: BLE001
+                    pass
+
+            th = _th.Thread(target=_refresh, daemon=True,
+                            name="swr-" + str(key)[:24])
+            _SWR_THREADS[key] = th
+            th.start()
+        return rec.get("val")
+    val = fn()
+    _SWR_CACHE[key] = {"t": now, "val": val}
+    return val
+
+
 def _fast_cache_clear(*keys):
     """写操作后清缓存；不传 key 就全清。"""
     if not keys:
@@ -19983,8 +20017,9 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/agent/v2main/health":
             try:
                 from agent_console import v2main_health as _v2main_health
-                return self._json(_fast_cached(
-                    "v2main_health", 5.0, _v2main_health))
+                # 1.2s 聚合：stale-while-revalidate（有旧值立即返回，后台刷新）
+                return self._json(_swr_cached(
+                    "v2main_health", 60.0, _v2main_health))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/v2main/cost":
@@ -20017,14 +20052,15 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/agent/v2main/history":
             try:
                 from agent_console import v2main_history as _v2main_history
-                return self._json(_fast_cached(
-                    "v2main_history", 5.0, _v2main_history))
+                return self._json(_swr_cached(
+                    "v2main_history", 60.0, _v2main_history))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/fullchain/history":
             try:
                 from agent_console import unified_history as _unified_history
-                return self._json(_unified_history())
+                return self._json(_swr_cached(
+                    "fullchain_history", 60.0, _unified_history))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/fullchain/mainchain":
@@ -20682,8 +20718,9 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/agent/eml":
             try:
                 from dgtf_super_agent.src.eml_bridge import status as _eml_status
-                return self._json(_eml_status(
-                    Path(__file__).resolve().parent.parent))
+                return self._json(_swr_cached(
+                    "agent_eml", 30.0,
+                    lambda: _eml_status(Path(__file__).resolve().parent.parent)))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/learning":
@@ -20968,17 +21005,23 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 from dgtf_super_agent.src import backend_dispatch as _bd_bg
                 from dgtf_super_agent.src import backend_impls as _bi_bg
-                _st_bg = _bi_bg.wb_login_state()
-                _reg_bg = _bi_bg.build_registry({})
-                _ctx_bg = {"root": str(Path(__file__).resolve().parent.parent)}
-                _rows_bg = []
-                for _b_bg in _reg_bg.all():
-                    _ok_bg, _why_bg = _b_bg.available(_ctx_bg)
-                    _rows_bg.append({"name": _b_bg.name, "kind": _b_bg.kind,
-                                     "cost": _b_bg.cost, "available": bool(_ok_bg),
-                                     "why": str(_why_bg or "")})
-                return self._json({"ok": True, "backends": _rows_bg,
-                                   "workbuddy_login": _st_bg})
+
+                def _backends_payload():
+                    _st_bg = _bi_bg.wb_login_state()
+                    _reg_bg = _bi_bg.build_registry({})
+                    _ctx_bg = {"root": str(Path(__file__).resolve().parent.parent)}
+                    _rows_bg = []
+                    for _b_bg in _reg_bg.all():
+                        _ok_bg, _why_bg = _b_bg.available(_ctx_bg)
+                        _rows_bg.append({"name": _b_bg.name, "kind": _b_bg.kind,
+                                         "cost": _b_bg.cost,
+                                         "available": bool(_ok_bg),
+                                         "why": str(_why_bg or "")})
+                    return {"ok": True, "backends": _rows_bg,
+                            "workbuddy_login": _st_bg}
+
+                return self._json(_swr_cached(
+                    "agent_backends", 30.0, _backends_payload))
             except Exception as _exc_bg:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_bg)[:200]}, 500)
@@ -21064,7 +21107,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/agent/eml":
             try:
-                return self._json(_eml_status())
+                return self._json(_swr_cached("agent_eml", 30.0, _eml_status))
             except Exception as exc:
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/consistency/history":
@@ -22662,7 +22705,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(prm.load_params())
 
         if p == "/api/chats":
-            return self._json({"chats": dash.list_chats()})
+            # 会话列表内部有质量索引缓存，但失效重建 ~0.57s；SWR 让用户不等重建。
+            return self._json(_swr_cached(
+                "chats_list", 10.0,
+                lambda: {"chats": dash.list_chats()}))
 
         if p == "/api/router/status":
             return self._json(_router_status())
@@ -28565,6 +28611,35 @@ def main() -> int:
             try:
                 _fast_cached("dashboard_payload", 45.0,
                              _dashboard_payload_build)
+            except Exception:  # noqa: BLE001
+                pass
+            # ★ 第三十三轮：慢只读聚合的 SWR 首值预热（v2main health 1.2s /
+            #   history 0.7s / EML 0.07s / fullchain 历史 0.07s / 会话列表 0.57-8s）。
+            #   会话列表最慢，优先预热；首次打开命中旧值即可，后台再刷新。
+            try:
+                _swr_cached("chats_list", 10.0,
+                            lambda: {"chats": dash.list_chats()})
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                from agent_console import v2main_health as _vh_pre
+                _swr_cached("v2main_health", 60.0, _vh_pre)
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                from agent_console import v2main_history as _vhh_pre
+                _swr_cached("v2main_history", 60.0, _vhh_pre)
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                from agent_console import unified_history as _uh_pre
+                _swr_cached("fullchain_history", 60.0, _uh_pre)
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                from dgtf_super_agent.src.eml_bridge import status as _eml_pre
+                _root_pre = Path(__file__).resolve().parent.parent
+                _swr_cached("agent_eml", 30.0, lambda: _eml_pre(_root_pre))
             except Exception:  # noqa: BLE001
                 pass
             # ★ 第二十三轮：低频只读接口首查冷（git status 0.58s / 分层卡 0.5s /

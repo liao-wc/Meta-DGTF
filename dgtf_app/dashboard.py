@@ -271,8 +271,25 @@ def _quality_index(force: bool = False) -> dict:
         return _quality_index_locked(_key)
 
 
+_QI_DISK = OUTPUTS_DIR.parent / "dgtf_memory" / "dashboard_qi_cache.json"
+
+
 def _quality_index_locked(_key: tuple) -> dict:
-    """真正的全量解析（调用方已持 _QI_LOCK）。"""
+    """真正的全量解析（调用方已持 _QI_LOCK）。★ 第三十三轮：落盘缓存。
+
+    质量索引要 rglob 全部 packed（~2465 个）并逐个解析，冷启动 7-8s；指纹
+    （数量+最大 mtime）不变时无意义。把结果按指纹落盘，App 重启后直接复用。
+    """
+    try:
+        _d = json.loads(_QI_DISK.read_text(encoding="utf-8"))
+        if list(_d.get("key") or []) == list(_key):
+            _idx_c = _d.get("idx") or {}
+            if isinstance(_idx_c, dict) and _idx_c:
+                _QI_CACHE.update({"key": _key, "val": _idx_c,
+                                  "t": time.time()})
+                return _idx_c
+    except Exception:  # noqa: BLE001
+        pass
     idx: dict = {}
     try:
         import json as _j
@@ -294,6 +311,12 @@ def _quality_index_locked(_key: tuple) -> dict:
     except Exception:  # noqa: BLE001
         pass
     _QI_CACHE.update({"key": _key, "val": idx, "t": time.time()})
+    try:
+        _QI_DISK.parent.mkdir(parents=True, exist_ok=True)
+        _QI_DISK.write_text(json.dumps({"key": list(_key), "idx": idx},
+                                       ensure_ascii=False), encoding="utf-8")
+    except Exception:  # noqa: BLE001
+        pass
     return idx
 
 
