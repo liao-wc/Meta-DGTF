@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.88"
+APP_VERSION = "2.15.89"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -244,7 +244,7 @@ def _latest_hierarchy_payload(force: bool = False) -> dict:
     import time as _ht
     now = _ht.time()
     if (not force and isinstance(_HIER_CACHE.get("payload"), dict)
-            and now - float(_HIER_CACHE.get("ts") or 0.0) < 15.0):
+            and now - float(_HIER_CACHE.get("ts") or 0.0) < 120.0):
         return _HIER_CACHE["payload"]
     try:
         root = Path(__file__).resolve().parent.parent / "outputs"
@@ -1609,16 +1609,48 @@ def _git_fingerprints():
     return fp
 
 
+def _backup_list_payload():
+    """备份列表（含每个文件 sha256；10s 展示缓存由调用方加）。"""
+    import hashlib as _h
+    _bd = Path(__file__).resolve().parent.parent / "artifacts" / "backups"
+    _rows = []
+    if _bd.is_dir():
+        for _f in sorted(_bd.glob("*.dgtfbak")) + sorted(_bd.glob("*.zip")):
+            if not _f.is_file():
+                continue
+            try:
+                _st = _f.stat()
+                _rows.append({"name": _f.name, "bytes": _st.st_size,
+                              "mtime": _st.st_mtime,
+                              "sha256": _h.sha256(_f.read_bytes()).hexdigest()})
+            except OSError:
+                continue
+    return {"ok": True, "backups": _rows[-50:]}
+
+
+_GIT_STATUS_CACHE = {"t": 0.0, "val": None}
+
+
 def _git_status():
+    # ★ 第十七轮：git status 在大仓要 0.5s，面板轮询/多处调用会重复跑；
+    #   3s 内复用（提交/切换分支后最多滞后 3s，UI 可手动刷新）。
+    import time as _tgs
+    _now = _tgs.time()
+    _c = _GIT_STATUS_CACHE
+    if _c.get("val") is not None and _now - float(_c.get("t") or 0) < 3.0:
+        return dict(_c["val"])
     br = _git(["rev-parse", "--abbrev-ref", "HEAD"])
     st = _git(["status", "--porcelain"])
     rem = _git(["remote", "-v"])
     last = _git(["log", "-1", "--oneline"])
-    return {"branch": (br.get("out") or "").strip(),
+    _val = {"branch": (br.get("out") or "").strip(),
             "changes": len([x for x in (st.get("out") or "").splitlines()
                             if x.strip()]),
             "remote": (rem.get("out") or "").splitlines()[:2],
             "last": (last.get("out") or "").strip()}
+    _GIT_STATUS_CACHE["t"] = _tgs.time()
+    _GIT_STATUS_CACHE["val"] = dict(_val)
+    return _val
 
 
 def _open_github_desktop():
@@ -20979,19 +21011,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/backup/list":
             try:
-                import json as _j, hashlib as _h
-                _bd = Path(__file__).resolve().parent.parent / "artifacts" / "backups"
-                _rows = []
-                if _bd.is_dir():
-                    for _f in sorted(_bd.glob("*.dgtfbak")) + sorted(_bd.glob("*.zip")):
-                        if not _f.is_file():
-                            continue
-                        _rows.append({"name": _f.name, "bytes": _f.stat().st_size,
-                                      "mtime": _f.stat().st_mtime,
-                                      "sha256": _h.sha256(_f.read_bytes()).hexdigest()})
-                return self._json({"ok": True, "backups": _rows[-50:]})
-            except Exception as exc:
-                return self._json({"ok": False, "error": str(exc)}, 500)
+                return self._json(_fast_cached(
+                    "backup_list", 10.0, _backup_list_payload))
+            except Exception as _exc_bk:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_bk)}, 500)
+
         if p == "/api/users":
             try:
                 from dgtf_v2.users import list_users as _list_users, load as _load_users
@@ -21194,7 +21218,7 @@ class Handler(BaseHTTPRequestHandler):
             # 5s 缓存：oi.stats() 要扫几千份产物，避免 App 检查/页面首屏反复阻塞。
             import time as _t
             _cc = globals().get("_CONFIG_PAYLOAD_CACHE") or {}
-            if _cc.get("payload") is not None and _t.time() - float(_cc.get("t") or 0) < 5.0:
+            if _cc.get("payload") is not None and _t.time() - float(_cc.get("t") or 0) < 30.0:
                 return self._json(_cc["payload"])
             try:
                 if hasattr(oi, "reap_mock_async"):

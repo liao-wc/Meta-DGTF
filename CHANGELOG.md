@@ -1,3 +1,5 @@
+【App 2.15.89（2026-11-20，PERF ROUND17 · 展示缓存）】· 引擎 V2.4.1
+【性能】git/status 500ms→缓存；config 5s→30s；hierarchy 15s→120s；backup/list 94ms→缓存。
 【App 2.15.88（2026-11-20，PERF ROUND16 · DSH首快照warming）】· 引擎 V2.4.1
 【性能】dsh/current/events 无快照不再同步等 DSH：返回 warming + 后台建快照；前端保持视图轮询。
 【App 2.15.87（2026-11-20，PERF ROUND15 · 读数台整页预热）】· 引擎 V2.4.1
