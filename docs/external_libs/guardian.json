@@ -7,11 +7,11 @@
       "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
       "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
       "status": "fail",
-      "reason": "规则验证 fail（答案仅 70 个字符、证据 0 条）；AI 双评一致判定 unsolved；外部基准 not_matched 且选用的 GSM8K 是数学基准，与本题社会科学议题不匹配；三项验证结果一致指向答案不可用。",
+      "reason": "规则验证失败，AI 双评均为 unsolved，外部基准也未匹配，三项证据一致表明该产物不含有效答案。",
       "authority": "dsh_agent_guardian",
       "runner": "app-dsh-headless",
-      "agent_session_id": "session-e30d586a-6c4a-4eae-baa1-bc2486527cca",
-      "completed_at": "2026-11-20T08:58:22",
+      "agent_session_id": "session-2dbded4f-2061-4d2c-8414-996ebe2d486c",
+      "completed_at": "2026-11-20T10:23:03",
       "validation_status": "fail",
       "validation_authority": "ai_dual_review",
       "rules": "fail",
@@ -19,7 +19,7 @@
       "benchmark": "not_matched",
       "self_eval": {
         "label": "unsolved",
-        "reason": "答案正文全是 __BUDGET_STOP__ 占位符，未给出任何 2026 年研究证据、因果结论或家庭与学校干预措施。",
+        "reason": "答案仅含占位符 __BUDGET_STOP__，未提供任何 2026 年研究证据或家庭与学校干预措施。",
         "explicit": true
       },
       "human_signoff_required": true

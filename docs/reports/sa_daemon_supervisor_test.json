@@ -11,12 +11,12 @@
   {
    "name": "verdict:running",
    "ok": true,
-   "detail": "{'verdict': 'running', 'ok': True, 'actionable': False, 'pid': 21428, 'age_s': 2.0, 'hb': {'pid': 21428, 'ts': 1000.0, 'ticks': 3}}"
+   "detail": "{'verdict': 'running', 'ok': True, 'actionable': False, 'pid': 23928, 'age_s': 2.0, 'hb': {'pid': 23928, 'ts': 1000.0, 'ticks': 3}}"
   },
   {
    "name": "verdict:stale_heartbeat",
    "ok": true,
-   "detail": "{'verdict': 'stale_heartbeat', 'ok': False, 'age_s': 20.0, 'hb': {'pid': 21428, 'ts': 1000.0, 'ticks': 3}, 'actionable': True}"
+   "detail": "{'verdict': 'stale_heartbeat', 'ok': False, 'age_s': 20.0, 'hb': {'pid': 23928, 'ts': 1000.0, 'ticks': 3}, 'actionable': True}"
   },
   {
    "name": "verdict:bad_heartbeat",
@@ -36,7 +36,7 @@
   {
    "name": "verdict:paused",
    "ok": true,
-   "detail": "{'verdict': 'paused', 'ok': True, 'actionable': False, 'pid': 21428, 'hb': {'pid': 21428, 'ts': 1000.0}}"
+   "detail": "{'verdict': 'paused', 'ok': True, 'actionable': False, 'pid': 23928, 'hb': {'pid': 23928, 'ts': 1000.0}}"
   },
   {
    "name": "spawn:returns_pid",
@@ -46,17 +46,17 @@
   {
    "name": "spawn:argv_forever",
    "ok": true,
-   "detail": "['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\python.exe', '-u', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\autonomy_daemon.py', '--root', 'C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Temp\\\\tmpesy5nru7', '--forever', '--interval', '11.0', '--allow-rollback']"
+   "detail": "['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\python.exe', '-u', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\autonomy_daemon.py', '--root', 'C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Temp\\\\tmpsza9uwi_', '--forever', '--interval', '11.0', '--allow-rollback']"
   },
   {
    "name": "spawn:argv_root",
    "ok": true,
-   "detail": "['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\python.exe', '-u', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\autonomy_daemon.py', '--root', 'C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Temp\\\\tmpesy5nru7', '--forever', '--interval', '11.0', '--allow-rollback']"
+   "detail": "['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\python.exe', '-u', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\autonomy_daemon.py', '--root', 'C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Temp\\\\tmpsza9uwi_', '--forever', '--interval', '11.0', '--allow-rollback']"
   },
   {
    "name": "spawn:cwd_is_root",
    "ok": true,
-   "detail": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpesy5nru7"
+   "detail": "C:\\Users\\18432\\AppData\\Local\\Temp\\tmpsza9uwi_"
   },
   {
    "name": "spawn:detached_process_flag",
@@ -96,7 +96,7 @@
   {
    "name": "tick:backoff_set",
    "ok": true,
-   "detail": "{'verdict': 'no_heartbeat', 'fails': 1, 'next_try_at': 1015.0, 'last_pid': 424242, 'last_check': 1000.0, 'last_action': 'spawn', 'ts': 1795136505.285074}"
+   "detail": "{'verdict': 'no_heartbeat', 'fails': 1, 'next_try_at': 1015.0, 'last_pid': 424242, 'last_check': 1000.0, 'last_action': 'spawn', 'ts': 1795141579.7185462}"
   },
   {
    "name": "tick:backoff_blocks_second_spawn",
@@ -111,12 +111,12 @@
   {
    "name": "chain:spawn_produced_heartbeat",
    "ok": true,
-   "detail": "{'verdict': 'running', 'ok': True, 'age_s': 0.0, 'hb': {'pid': 21428, 'ts': 1795136505.32522, 'ticks': 1}}"
+   "detail": "{'verdict': 'running', 'ok': True, 'age_s': 0.0, 'hb': {'pid': 23928, 'ts': 1795141579.7610445, 'ticks': 1}}"
   },
   {
    "name": "chain:heartbeat_consumed",
    "ok": true,
-   "detail": "{'verdict': 'running', 'ok': True, 'actionable': False, 'pid': 21428, 'age_s': 0.0, 'hb': {'pid': 21428, 'ts': 1795136505.32522, 'ticks': 1}}"
+   "detail": "{'verdict': 'running', 'ok': True, 'actionable': False, 'pid': 23928, 'age_s': 0.0, 'hb': {'pid': 23928, 'ts': 1795141579.7610445, 'ticks': 1}}"
   }
  ],
  "degraded": [

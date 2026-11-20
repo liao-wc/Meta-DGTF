@@ -4,12 +4,12 @@
   {
    "name": "chat p95",
    "ok": true,
-   "detail": "166.5ms (baseline 45.6, samples=[166.5])"
+   "detail": "186.4ms (baseline 45.6, samples=[186.4])"
   },
   {
    "name": "plan p95",
    "ok": true,
-   "detail": "0.040ms"
+   "detail": "0.030ms"
   },
   {
    "name": "run.json size",
@@ -24,42 +24,42 @@
   {
    "name": "cold import",
    "ok": true,
-   "detail": "151ms"
+   "detail": "125ms"
   },
   {
    "name": "app dry p95",
    "ok": true,
-   "detail": "40.6ms (samples=[40.6])"
+   "detail": "16.6ms (samples=[16.6])"
   }
  ],
  "current": {
   "schema": "meta_dgtf.super_agent.perf_baseline.v1",
-  "created": "2026-11-20T09:01:22",
+  "created": "2026-11-20T10:25:57",
   "python": "3.13.15",
   "platform": "Windows-11-10.0.26300-SP0",
   "pipeline_chat_ms": {
    "n": 20,
-   "p50": 132.1,
-   "p95": 166.47,
-   "min": 112.68,
-   "max": 166.82,
-   "mean": 134.72
+   "p50": 145.76,
+   "p95": 186.4,
+   "min": 121.54,
+   "max": 193.78,
+   "mean": 152.45
   },
   "plan_ms": {
    "n": 100,
    "p50": 0.02,
-   "p95": 0.04,
+   "p95": 0.03,
    "min": 0.02,
-   "max": 0.09,
+   "max": 0.03,
    "mean": 0.02
   },
-  "plan_per_call_ms": 0.019,
+  "plan_per_call_ms": 0.017,
   "run_json_bytes": {
    "n": 20,
    "p50": 27053.0,
    "p95": 27055.0,
-   "min": 27050,
-   "max": 27055,
+   "min": 27049,
+   "max": 27056,
    "mean": 27053.0
   },
   "artifact_files": {
@@ -74,20 +74,20 @@
    "n": 20,
    "p50": 34951.0,
    "p95": 34953.0,
-   "min": 34948,
-   "max": 34953,
+   "min": 34947,
+   "max": 34954,
    "mean": 34951.0
   },
-  "cold_import_dgtf_arch_ms": 150.59,
-  "cold_import_backend_impls_ms": 181.58,
+  "cold_import_dgtf_arch_ms": 124.82,
+  "cold_import_backend_impls_ms": 131.46,
   "app_dry_run_ms": {
    "ok": true,
    "n": 5,
-   "p50": 19.34,
-   "p95": 40.58,
-   "min": 14.55,
-   "max": 40.58,
-   "mean": 24.04
+   "p50": 15.27,
+   "p95": 16.59,
+   "min": 14.45,
+   "max": 16.59,
+   "mean": 15.38
   }
  },
  "baseline": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\sa_baseline_perf.json"

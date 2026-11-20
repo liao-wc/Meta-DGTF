@@ -6,11 +6,11 @@
     "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
     "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
     "status": "fail",
-    "reason": "规则验证 fail（答案仅 70 个字符、证据 0 条）；AI 双评一致判定 unsolved；外部基准 not_matched 且选用的 GSM8K 是数学基准，与本题社会科学议题不匹配；三项验证结果一致指向答案不可用。",
+    "reason": "规则验证失败，AI 双评均为 unsolved，外部基准也未匹配，三项证据一致表明该产物不含有效答案。",
     "authority": "dsh_agent_guardian",
     "runner": "app-dsh-headless",
-    "agent_session_id": "session-e30d586a-6c4a-4eae-baa1-bc2486527cca",
-    "completed_at": "2026-11-20T08:58:22",
+    "agent_session_id": "session-2dbded4f-2061-4d2c-8414-996ebe2d486c",
+    "completed_at": "2026-11-20T10:23:03",
     "validation_status": "fail",
     "validation_authority": "ai_dual_review",
     "rules": "fail",
@@ -18,12 +18,58 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "unsolved",
-      "reason": "答案正文全是 __BUDGET_STOP__ 占位符，未给出任何 2026 年研究证据、因果结论或家庭与学校干预措施。",
+      "reason": "答案仅含占位符 __BUDGET_STOP__，未提供任何 2026 年研究证据或家庭与学校干预措施。",
       "explicit": true
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "run_20261119_221010_21056_be46c0f6",
+      "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
+      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "status": "fail",
+      "reason": "规则验证失败，AI 双评均为 unsolved，外部基准也未匹配，三项证据一致表明该产物不含有效答案。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-2dbded4f-2061-4d2c-8414-996ebe2d486c",
+      "completed_at": "2026-11-20T10:23:03",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案仅含占位符 __BUDGET_STOP__，未提供任何 2026 年研究证据或家庭与学校干预措施。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "run_20261119_221010_21056_be46c0f6",
+      "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
+      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "status": "fail",
+      "reason": "规则验证的 status 为 fail、AI 双评均判为 unsolved、外部基准未匹配，这三项与产物实际质量完全一致，因此判定 fail。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-260b7035-7ea2-4d2a-a5f9-6bcfa2195d4a",
+      "completed_at": "2026-11-20T10:22:51",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案通篇为 __BUDGET_STOP__ 占位符，未提供任何研究证据、因果结论或干预措施。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "run_20261119_221010_21056_be46c0f6",
@@ -4518,52 +4564,6 @@
       "self_eval": {
         "label": "unsolved",
         "reason": "答案未按要求逐项给出主要经济体2025年GDP增速，且“2025年尚未结束”这一前提在2026年11月已明显错误。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261115_124959",
-      "question": "水的三态变化有哪些驱动因素",
-      "answer_excerpt": "水的三态变化（固态冰、液态水、气态水蒸气）的驱动因素可从能量、环境约束与物质本身三个层面理解。\n\n1. 温度（热能输入/输出）是最直接的驱动因素。升温使分子平均动能增大，冰的晶格被破坏而熔化、液态水分子挣脱液面束缚而汽化；降温则相反，水蒸气凝华或凝结、水凝固成冰。温度本质上通过改变分子动能分布来驱动相变。\n\n2. 压力（尤其水蒸气分压/外压）决定相变的平衡点。降低外压会使沸点下降、促进汽化；增大压力则抑制汽化、利于凝结。水的相图（温度—压力平面）把三态共存与转变的边界定量刻画出来，三相点与临界点是其关键节点。\n\n3. 能量传递方式（加热、冷却、蒸发吸热、凝结放热）是温度与压力变化的具体实现途径；潜热的吸收或释放是相变本身的能量标志。\n\n4. 杂质与凝结核影响相变的难易与路径：凝结核降低水蒸气凝结的势垒，杂质改变冰点/沸点（如盐降低冰点），属于动力学与溶液效应层面的驱动/调制因素。\n\n5. 其他调制因素：表面积（影响蒸发速率）、气流与湿度（影响净蒸发/凝结方向）、容器与扰动等，改变的是相变速率而非热力学平衡位置。\n\n概括而言：温度与压力是热力学层面的根本驱动因素，能量传递是机制，杂质/凝",
-      "status": "partial",
-      "reason": "AI双评虽均判solved，但规则验证因evidence_n=0判fail，qwen由同源dsh-deepseek回退而并非独立双评，外部基准not_matched，三项验证不完整且不一致，故整体为partial。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-910a6711-ebbe-4cbc-9768-79105ccd46a5",
-      "completed_at": "2026-11-15T12:59:43",
-      "validation_status": "pass",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "solved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "solved",
-        "reason": "答案系统覆盖了温度、压力、能量传递以及动力学调制因素，实质回应了水的三态变化驱动因素。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "run_20261115_083509_9040_d5f7a3c2",
-      "question": "第五届社会认知前沿问题暨人工智能与未来哲学研讨会主题是什么？",
-      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
-      "status": "fail",
-      "reason": "规则验证失败、AI双评均判 unsolved、外部基准未匹配，三项一致指向答案无效，故整体不通过。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-18b2ca85-c921-40c2-9548-5ee2612787ef",
-      "completed_at": "2026-11-15T12:43:21",
-      "validation_status": "fail",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "unsolved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "答案正文全部为 __BUDGET_STOP__ 占位符，未给出研讨会主题的任何实质内容。",
         "explicit": true
       },
       "human_signoff_required": true
