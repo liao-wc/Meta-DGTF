@@ -4,12 +4,12 @@
   {
    "name": "chat p95",
    "ok": true,
-   "detail": "143.9ms (baseline 45.6, samples=[143.9])"
+   "detail": "166.5ms (baseline 45.6, samples=[166.5])"
   },
   {
    "name": "plan p95",
    "ok": true,
-   "detail": "0.030ms"
+   "detail": "0.040ms"
   },
   {
    "name": "run.json size",
@@ -24,41 +24,41 @@
   {
    "name": "cold import",
    "ok": true,
-   "detail": "170ms"
+   "detail": "151ms"
   },
   {
    "name": "app dry p95",
    "ok": true,
-   "detail": "47.4ms (samples=[47.4])"
+   "detail": "40.6ms (samples=[40.6])"
   }
  ],
  "current": {
   "schema": "meta_dgtf.super_agent.perf_baseline.v1",
-  "created": "2026-11-20T07:35:36",
+  "created": "2026-11-20T09:01:22",
   "python": "3.13.15",
   "platform": "Windows-11-10.0.26300-SP0",
   "pipeline_chat_ms": {
    "n": 20,
-   "p50": 121.35,
-   "p95": 143.93,
-   "min": 105.15,
-   "max": 145.86,
-   "mean": 124.82
+   "p50": 132.1,
+   "p95": 166.47,
+   "min": 112.68,
+   "max": 166.82,
+   "mean": 134.72
   },
   "plan_ms": {
    "n": 100,
-   "p50": 0.03,
-   "p95": 0.03,
+   "p50": 0.02,
+   "p95": 0.04,
    "min": 0.02,
-   "max": 0.11,
-   "mean": 0.03
+   "max": 0.09,
+   "mean": 0.02
   },
-  "plan_per_call_ms": 0.027,
+  "plan_per_call_ms": 0.019,
   "run_json_bytes": {
    "n": 20,
    "p50": 27053.0,
    "p95": 27055.0,
-   "min": 27051,
+   "min": 27050,
    "max": 27055,
    "mean": 27053.0
   },
@@ -74,20 +74,20 @@
    "n": 20,
    "p50": 34951.0,
    "p95": 34953.0,
-   "min": 34949,
+   "min": 34948,
    "max": 34953,
    "mean": 34951.0
   },
-  "cold_import_dgtf_arch_ms": 170.43,
-  "cold_import_backend_impls_ms": 225.81,
+  "cold_import_dgtf_arch_ms": 150.59,
+  "cold_import_backend_impls_ms": 181.58,
   "app_dry_run_ms": {
    "ok": true,
    "n": 5,
-   "p50": 41.09,
-   "p95": 47.39,
-   "min": 21.43,
-   "max": 47.39,
-   "mean": 35.83
+   "p50": 19.34,
+   "p95": 40.58,
+   "min": 14.55,
+   "max": 40.58,
+   "mean": 24.04
   }
  },
  "baseline": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\sa_baseline_perf.json"

@@ -6,11 +6,11 @@
     "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
     "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
     "status": "fail",
-    "reason": "规则验证、AI双评和外部基准三项结果一致失败：规则验证因答案仅70字符且零证据判fail，双评均为unsolved，基准未匹配，故整体判fail。",
+    "reason": "规则验证 fail（答案仅 70 个字符、证据 0 条）；AI 双评一致判定 unsolved；外部基准 not_matched 且选用的 GSM8K 是数学基准，与本题社会科学议题不匹配；三项验证结果一致指向答案不可用。",
     "authority": "dsh_agent_guardian",
     "runner": "app-dsh-headless",
-    "agent_session_id": "session-a070e74c-feb3-43f6-a496-bd46bee6196f",
-    "completed_at": "2026-11-20T07:32:40",
+    "agent_session_id": "session-e30d586a-6c4a-4eae-baa1-bc2486527cca",
+    "completed_at": "2026-11-20T08:58:22",
     "validation_status": "fail",
     "validation_authority": "ai_dual_review",
     "rules": "fail",
@@ -18,12 +18,58 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "unsolved",
-      "reason": "产物答案全部为__BUDGET_STOP__占位符，未包含任何研究证据、因果结论或干预措施。",
+      "reason": "答案正文全是 __BUDGET_STOP__ 占位符，未给出任何 2026 年研究证据、因果结论或家庭与学校干预措施。",
       "explicit": true
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "run_20261119_221010_21056_be46c0f6",
+      "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
+      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "status": "fail",
+      "reason": "规则验证 fail（答案仅 70 个字符、证据 0 条）；AI 双评一致判定 unsolved；外部基准 not_matched 且选用的 GSM8K 是数学基准，与本题社会科学议题不匹配；三项验证结果一致指向答案不可用。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-e30d586a-6c4a-4eae-baa1-bc2486527cca",
+      "completed_at": "2026-11-20T08:58:22",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案正文全是 __BUDGET_STOP__ 占位符，未给出任何 2026 年研究证据、因果结论或家庭与学校干预措施。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "run_20261119_221010_21056_be46c0f6",
+      "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
+      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "status": "fail",
+      "reason": "产物为空，规则验证失败，AI 双评均为未解决，且没有匹配的外部基准，因此三项都指向未完成。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-18d39831-26bd-43d7-b7cd-c83e4f6885c0",
+      "completed_at": "2026-11-20T08:58:12",
+      "validation_status": "fail",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "unsolved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案只有占位符，没有研究证据或干预措施",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "run_20261119_221010_21056_be46c0f6",
@@ -4518,52 +4564,6 @@
       "self_eval": {
         "label": "unsolved",
         "reason": "答案正文全部为 __BUDGET_STOP__ 占位符，未给出研讨会主题的任何实质内容。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "run_20261115_083509_9040_d5f7a3c2",
-      "question": "第五届社会认知前沿问题暨人工智能与未来哲学研讨会主题是什么？",
-      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
-      "status": "fail",
-      "reason": "规则验证失败、AI 双评均为 unsolved、外部基准未匹配，三项验证一致指向未解决。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-e1ec99ea-786a-4703-8b20-224594093d57",
-      "completed_at": "2026-11-15T12:43:11",
-      "validation_status": "fail",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "unsolved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "答案正文仅含占位符 __BUDGET_STOP__，未提供研讨会主题，问题未得到解答。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "run_20261115_083509_9040_d5f7a3c2",
-      "question": "第五届社会认知前沿问题暨人工智能与未来哲学研讨会主题是什么？",
-      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
-      "status": "fail",
-      "reason": "三项验证结论一致且完整：规则验证 fail（无证据、答案为空壳）、AI 双评均为 unsolved、外部基准未匹配，与占位符答案吻合，故整体判定失败。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-b46221b0-ee70-44f2-92f8-274ff6d7ff78",
-      "completed_at": "2026-11-15T12:38:58",
-      "validation_status": "fail",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "unsolved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "答案正文仅含 __BUDGET_STOP__ 占位符，未给出任何研讨会主题内容，属实质性缺失。",
         "explicit": true
       },
       "human_signoff_required": true
