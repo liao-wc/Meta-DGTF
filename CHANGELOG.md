@@ -1,3 +1,5 @@
+【App 2.15.90（2026-11-20，PERF ROUND18 · 检索库引用化）】· 引擎 V2.4.1
+【性能】/api/library/web clusters.items 改为 hits 下标引用（前端解析），响应 1.37MB→约 0.7MB；cluster_full=1 兼容。
 【App 2.15.89（2026-11-20，PERF ROUND17 · 展示缓存）】· 引擎 V2.4.1
 【性能】git/status 500ms→缓存；config 5s→30s；hierarchy 15s→120s；backup/list 94ms→缓存。
 【App 2.15.88（2026-11-20，PERF ROUND16 · DSH首快照warming）】· 引擎 V2.4.1

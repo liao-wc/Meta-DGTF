@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.89"
+APP_VERSION = "2.15.90"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -22988,16 +22988,59 @@ class Handler(BaseHTTPRequestHandler):
                 "anchor_items": _n,
             })
         if p == "/api/library/web":
-            _flat = lib.web_hits_grouped()
+            # 同一次快照里构建 hits/groups/clusters：group_hits 直接引用 hits 的
+            # 同一批 dict 对象，引用下标才能按 id 稳定映射（避免两次读取间文件
+            # 变化导致 hits 重复膨胀）。
+            _hits = lib.web_hits()
+            _flat = lib.group_hits(_hits)
             # ★ R45：`clusters` = 把同一任务的子问题挂到最初的问题下
             # （用户要求「按同一任务的问题归类」）。前端优先用它渲染。
             # ★ 性能（2026-11-20 第十四轮）：`groups` 与 `clusters` 是同一批
             #   分组的复制（2MB 响应里约 0.6MB 是重复），默认不再下发；
             #   当前前端在缺少 groups 时用 groupHitsLocal(webHits) 本地重建，
             #   行为一致。老调用方需要时带 ?groups=1 仍可拿到。
-            _payload = {"items": lib.web_results(),
-                        "hits": lib.web_hits(),
-                        "clusters": lib.cluster_groups(_flat)}
+            # ★ 第十八轮：clusters 与 hits 各带一份完整命中（claim 很长）→ 1.37MB。
+            #   默认 clusters 的 items 用 hits 下标引用（前端解析），响应减半；
+            #   ?cluster_full=1 仍返回完整对象（老调用方兼容）。
+            _clusters = lib.cluster_groups(_flat)
+            _items_full = str((q.get("cluster_full") or [""])[0] or "").strip(
+            ).lower() in ("1", "true", "yes", "on")
+            _index = {id(h): i for i, h in enumerate(_hits)}
+
+            def _hit_idx(h):
+                i = _index.get(id(h))
+                if i is not None:
+                    return i
+                key = (h.get("ts"), str(h.get("url") or ""),
+                       str(h.get("claim") or "")[:120])
+                for j, x in enumerate(_hits):
+                    if key == (x.get("ts"), str(x.get("url") or ""),
+                               str(x.get("claim") or "")[:120]):
+                        _index[id(h)] = j
+                        return j
+                _hits.append(dict(h))
+                _index[id(h)] = len(_hits) - 1
+                return _index[id(h)]
+
+            def _ref_groups(gs):
+                out = []
+                for g in gs or []:
+                    gg = {k: g.get(k) for k in
+                          ("query", "total", "uniq", "latest",
+                           "derived", "parent")
+                          if g.get(k) is not None}
+                    gg["items"] = [_hit_idx(x) for x in (g.get("items") or [])]
+                    if g.get("children"):
+                        gg["children"] = _ref_groups(g["children"])
+                    out.append(gg)
+                return out
+
+            _payload = {"items": lib.web_results(), "hits": _hits}
+            if _items_full:
+                _payload["clusters"] = _clusters
+            else:
+                _payload["clusters"] = _ref_groups(_clusters)
+                _payload["cluster_items"] = "refs"
             if str((q.get("groups") or [""])[0] or "").strip().lower() in (
                     "1", "true", "yes", "on"):
                 _payload["groups"] = _flat

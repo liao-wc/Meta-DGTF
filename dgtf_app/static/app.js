@@ -11745,6 +11745,20 @@ function publicUrl(u) {
   } catch (_) { return ''; }
 }
 
+/* ★ 第十八轮：服务端为瘦身把 clusters.items 改成 hits 下标引用；
+   这里解析回命中对象（含 children 递归）。 */
+function resolveClusterItems(clusters, hits) {
+  (clusters || []).forEach(g => {
+    if (!g) return;
+    if (Array.isArray(g.items) && g.items.length
+        && typeof g.items[0] === 'number') {
+      g.items = g.items.map(i => hits[i]).filter(Boolean);
+    }
+    resolveClusterItems(g.children, hits);
+  });
+  return clusters;
+}
+
 function clusterLocal(groups) {
   const gs = (groups || []).map(g => Object.assign({}, g, {
     derived: webIsDerived(g.query), parent: null, children: []
@@ -11896,6 +11910,7 @@ async function loadWeb() {
   try {
     const r = await api('/api/library/web');
     webHits = r.hits || [];
+    resolveClusterItems(r.clusters, webHits);
     webGroups = (r.groups && r.groups.length) ? r.groups : groupHitsLocal(webHits);
     /* ★ R45：服务端给的**任务树**（同任务的子问题挂在最初的问题下）。
        老后端没有这个字段 ⇒ 前端自己用同一套判据现算（`clusterLocal`），
