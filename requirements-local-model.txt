@@ -2,7 +2,7 @@
 # CUDA 版 torch 请按 https://pytorch.org 的 cu126 wheel 安装；此处锁版本号。
 torch==2.14.1
 transformers==5.20.2
-accelerate==1.15.0
+accelerate==1.16.0
 numpy==2.5.4
 peft==0.21.2
 datasets==5.1.0
