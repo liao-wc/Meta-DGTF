@@ -3,7 +3,8 @@
 
 背景：2026-11-20 的 26 轮优化把面板接口从 0.1-0.8s 降到毫秒级，但此前没有
 「预算门」——以后任何一次改动只要把某接口拖回百毫秒级，没有任何门会红。
-本脚本用固定预算检查真实 HTTP 延迟（每个接口取 2 次中较小值），逐项列出。
+本脚本用固定预算检查真实 HTTP 延迟（每接口 3 次取较小值）与响应体积上限，
+逐项列出；预算取 2026-11-20 第三轮优化后实测的 4-6 倍，只拦实质回归。
 
 用法：
     python scripts/app_perf_budget_check.py                 # 人读 + 判红/绿
@@ -24,20 +25,28 @@ ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://127.0.0.1:8765"
 CTX = ssl._create_unverified_context()
 
-# (path, budget_ms) —— 预算取当前实测的 3-10 倍，只拦「数量级回归」。
+# (path, budget_ms, size_cap_kb) —— 预算/体积取优化后实测的 4-6 倍（体积约 1.2-1.7 倍）。
+# 2026-11-20 第三十四轮收紧：从「3-10 倍」收紧到「4-6 倍」，并补 6 个 SWR 后转快的接口。
 BUDGETS = [
-    ("/api/health", 150),
-    ("/api/status/sidebar", 200),
-    ("/api/schedule/pareto", 200),
-    ("/api/consistency", 250),
-    ("/api/schedule/v2", 200),
-    ("/api/outputs?limit=40", 250),
-    ("/api/dashboard", 300),
-    ("/api/dsh/proposals", 350),
-    ("/api/library/web", 400),
-    ("/api/library/local", 200),
-    ("/api/git/status", 200),
-    ("/api/config", 200),
+    ("/api/health", 60, 64),
+    ("/api/status/sidebar", 80, 64),
+    ("/api/schedule/pareto", 90, 64),
+    ("/api/consistency", 120, 64),
+    ("/api/schedule/v2", 120, 64),
+    ("/api/outputs?limit=40", 80, 320),
+    ("/api/dashboard", 80, 400),
+    ("/api/dsh/proposals", 100, 900),
+    ("/api/library/web", 160, 1200),
+    ("/api/library/local", 60, 64),
+    ("/api/git/status", 60, 64),
+    ("/api/config", 80, 64),
+    # 第三十三轮 SWR 后转快的只读聚合（此前 0.04-1.2s）
+    ("/api/agent/v2main/health", 150, 64),
+    ("/api/agent/v2main/history", 180, 64),
+    ("/api/agent/eml", 120, 64),
+    ("/api/agent/fullchain/history", 150, 64),
+    ("/api/agent/backends", 150, 64),
+    ("/api/chats", 200, 128),
 ]
 
 
@@ -72,11 +81,11 @@ def main() -> int:
 
     rows = []
     fails = []
-    for path, budget in BUDGETS:
+    for path, budget, cap_kb in BUDGETS:
         best = None
         size = 0
         err = ""
-        for _ in range(2):
+        for _ in range(3):
             try:
                 st, ms, n = _get(path, token)
                 if st != 200:
@@ -86,18 +95,23 @@ def main() -> int:
                 best = ms if best is None else min(best, ms)
             except Exception as exc:  # noqa: BLE001
                 err = "%s: %s" % (type(exc).__name__, str(exc)[:100])
-        ok = (best is not None) and (best <= float(budget))
-        row = {"path": path, "budget_ms": budget,
+        ok = ((best is not None) and (best <= float(budget))
+              and (size / 1024.0 <= float(cap_kb)))
+        if best is not None and best > float(budget):
+            err = (err + " " if err else "") + "超过延迟预算"
+        if size / 1024.0 > float(cap_kb):
+            err = (err + " " if err else "") + "超过体积上限"
+        row = {"path": path, "budget_ms": budget, "size_cap_kb": cap_kb,
                "ms": (round(best, 1) if best is not None else None),
                "size_kb": round(size / 1024.0, 1),
                "ok": bool(ok), "error": err}
         rows.append(row)
         if not ok:
             fails.append(row)
-        print(("%-4s %-32s %8s ms / budget %5s ms  %8.1fKB  %s")
+        print(("%-4s %-36s %7s ms / %4s ms  %7.1fKB / %4dKB  %s")
               % ("PASS" if ok else "FAIL", path,
                  ("%.1f" % best) if best is not None else "-",
-                 budget, size / 1024.0, err))
+                 budget, size / 1024.0, cap_kb, err))
     out = {"schema": "dgtf.app_perf_budget.v1", "ts": time.time(),
            "base": BASE, "ok": not fails, "rows": rows,
            "fails": [r["path"] for r in fails]}
