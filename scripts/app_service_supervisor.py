@@ -301,6 +301,30 @@ def _state_save(st):
         pass
 
 
+def _long_task_active():
+    """有进度持续更新的长任务时，健康探测失败先不杀 App。"""
+    d = ROOT / "dgtf_memory" / "long_tasks" / "progress"
+    try:
+        files = list(d.glob("*.json"))
+    except Exception:
+        return False
+    now = time.time()
+    for f in files:
+        try:
+            rec = json.loads(f.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if rec.get("status") != "running":
+            continue
+        try:
+            age = now - float(rec.get("updated") or 0)
+        except Exception:
+            continue
+        if age < 180:
+            return True
+    return False
+
+
 def tick():
     st = _state_load()
     now = time.time()
@@ -330,6 +354,10 @@ def tick():
         _log("autonomy chief online but app still down after %ds; "
              "supervisor fallback" % int(now - defer_since))
     st["chief_defer_since"] = 0
+    if _long_task_active():
+        _log("health fail but long task active -> defer kill")
+        return {"ok": False, "action": "defer_long_task",
+                "reason": "long_task_active"}
     if port_open:
         busy = int(st.get("busy_ticks") or 0) + 1
         if busy >= 18:

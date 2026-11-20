@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1795124335.814141,
+ "ts": 1795131571.962115,
  "n": 55,
  "fails": [],
  "warnings": [
@@ -17,32 +17,32 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 15ms"
+   "detail": "code=200 13ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 2524ms"
+   "detail": "code=200 1556ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 5511ms"
+   "detail": "code=200 3513ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 12ms"
+   "detail": "code=200 9ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 55ms"
+   "detail": "code=200 61ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 14ms"
+   "detail": "code=200 12ms"
   },
   {
    "name": "GET /api/status/activity",
@@ -52,47 +52,47 @@
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 1721ms"
+   "detail": "code=200 931ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 526ms"
+   "detail": "code=200 327ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 235ms"
+   "detail": "code=200 140ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 737ms"
+   "detail": "code=200 292ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 18ms"
+   "detail": "code=200 25ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 1219ms"
+   "detail": "code=200 524ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 780ms"
+   "detail": "code=200 543ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 11ms"
+   "detail": "code=200 32ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.15.62"
+   "detail": "2.15.67"
   },
   {
    "name": "GET /static/index.html",
@@ -267,12 +267,12 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "tic/style.css\",\n   \"ok\": true,\n   \"size\": 260010,\n   \"error\": \"\",\n   \"sha256\": \"e32363ad1c30196d2e85a381912437274e824ba3c15daf3118e5e1c92a4e2e26\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 104355,\n   \"error\": \"\",\n   \"sha256\": \"d4feaab8c5d1f427208bad8b923ba47d9bdf88f4"
+   "detail": "tic/style.css\",\n   \"ok\": true,\n   \"size\": 260010,\n   \"error\": \"\",\n   \"sha256\": \"e32363ad1c30196d2e85a381912437274e824ba3c15daf3118e5e1c92a4e2e26\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 104592,\n   \"error\": \"\",\n   \"sha256\": \"fdead1fcd71203dc1eefc7f6cd1875bdd43f64ae"
   },
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": "ok\": true,\n   \"detail\": \"['2.15.62']\"\n  },\n  {\n   \"name\": \"�� README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.62\"\n  },\n  {\n   \"name\": \"App README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.62\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.62\"\n  },\n  {\n   \"name\": \"����"
+   "detail": "ok\": true,\n   \"detail\": \"['2.15.67']\"\n  },\n  {\n   \"name\": \"�� README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.67\"\n  },\n  {\n   \"name\": \"App README ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.67\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT ��ǰ�汾\",\n   \"ok\": true,\n   \"detail\": \"2.15.67\"\n  },\n  {\n   \"name\": \"����"
   },
   {
    "name": "UI 自动化回归",
