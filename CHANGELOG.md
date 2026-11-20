@@ -1,3 +1,7 @@
+【App 2.15.82（2026-11-20，PERF ROUND10 补丁 · 导出zip缓存）】· 引擎 V2.4.1
+【性能】/api/export/outputs 相同筛选 60s 内复用 zip（6.7MB，重复导出毫秒级）。
+【App 2.15.81（2026-11-20，PERF ROUND10 · 批量导出/聚合缓存）】· 引擎 V2.4.1
+【性能】export/outputs 6.9s→? (scandir+bisect)；closed_loop/queue 320ms、sa_eml 99ms 缓存；missions/critiques/workers/improvement 5s 缓存。
 【App 2.15.80（2026-11-20，PERF ROUND9 · 静态304/读数台预热）】· 引擎 V2.4.1
 【性能】静态资源 ETag+no-cache（重载 304，省 ~1.4MB）；dash.scan 冷启 2.4s 移入启动预热。
 【App 2.15.79（2026-11-20，PERF ROUND8 · DSH状态非阻塞/资料库缓存）】· 引擎 V2.4.1

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.80"
+APP_VERSION = "2.15.82"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -19672,7 +19672,8 @@ class Handler(BaseHTTPRequestHandler):
                 _p = self._read_json() or {}
                 _task = str(_p.get("task") or "").strip()
                 if not _task:
-                    _rows = _closed_loop_queue_read()
+                    _rows = _fast_cached("closed_loop_queue", 3.0,
+                                         _closed_loop_queue_read)
                     return self._json({"ok": True, "rows": _rows,
                                        "pending": len([r for r in _rows
                                                        if r.get("status") == "pending"])})
@@ -20129,14 +20130,18 @@ class Handler(BaseHTTPRequestHandler):
                                                            ensure_actions as _act_ensure)
                 _root = Path(__file__).resolve().parent.parent
                 _act_ensure(_root)
-                return self._json(_act_list(_root))
+                return self._json(_fast_cached(
+                    "improvement_actions", 5.0,
+                    lambda: _act_list(_root)))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/critiques":
             try:
                 from dgtf_super_agent.src.critique import summary as _crit_sum
-                return self._json(_crit_sum(
-                    Path(__file__).resolve().parent.parent))
+                return self._json(_fast_cached(
+                    "critiques", 5.0,
+                    lambda: _crit_sum(
+                        Path(__file__).resolve().parent.parent)))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/sa_skills":
@@ -20167,7 +20172,7 @@ class Handler(BaseHTTPRequestHandler):
                 from dgtf_super_agent.src.sa_eml import summary as _sa_sum
                 _root_em = Path(__file__).resolve().parent.parent
                 return self._json(_perf_cached(
-                    ("sa_eml_summary",), 2.0,
+                    ("sa_eml_summary",), 10.0,
                     lambda: _sa_sum(_root_em)))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
@@ -20188,8 +20193,9 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/agent/workers":
             try:
                 from dgtf_super_agent.src.worker_audit import workers_status as _ws
-                return self._json(_ws(
-                    Path(__file__).resolve().parent.parent))
+                return self._json(_fast_cached(
+                    "workers_status", 5.0,
+                    lambda: _ws(Path(__file__).resolve().parent.parent)))
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/agent/goal/budget":
@@ -20330,7 +20336,9 @@ class Handler(BaseHTTPRequestHandler):
             _legacy_touch("missions")
             try:
                 from dgtf_super_agent.src.mission import list_missions as _m_list
-                _ms = _m_list(Path(__file__).resolve().parent.parent)
+                _ms = _fast_cached(
+                    "missions_list", 5.0,
+                    lambda: _m_list(Path(__file__).resolve().parent.parent))
                 try:
                     _need = sum(1 for _m in _ms
                                 if _m.get("status") in ("queued", "running"))
@@ -22882,18 +22890,54 @@ class Handler(BaseHTTPRequestHandler):
                 filters["days"] = days
             recs = oi.search((q.get("q") or [""])[0], with_body=body,
                              filters=filters)
+            # ★ 性能（2026-11-20 第十轮）：原来每条记录都 glob 一次 outputs/
+            #   （4167 个文件 × 300 条 ⇒ 实测 6.9s）。改为一次 os.scandir 建
+            #   排序名字表，用 bisect 前缀区间找同名旁挂文件（日志/run.json/
+            #   packed 等），匹配语义与 glob(stamp+"*") 一致。
+            import bisect as _bisect
+            _names = []
+            try:
+                with os.scandir(str(oi.OUTPUTS_DIR)) as _it:
+                    for _ent in _it:
+                        try:
+                            if _ent.is_file():
+                                _names.append(_ent.name)
+                        except OSError:
+                            continue
+            except OSError:
+                _names = []
+            _names.sort()
+            _od_base = str(oi.OUTPUTS_DIR)
+            # ★ 性能（2026-11-20 第十轮）：同样筛选条件下 60s 内复用已打好的 zip
+            #   （6.7MB/1.1s 的压缩是纯重复计算；只缓存一份，内存可控）。
+            _zkey = (bool(body), tuple(sorted(filters.items())),
+                     str((q.get("q") or [""])[0]))
+            _zc = globals().get("_EXPORT_ZIP_CACHE") or {}
+            if (_zc.get("key") == _zkey and _zc.get("data")
+                    and time.time() - float(_zc.get("t") or 0) < 60.0):
+                ts_c = time.strftime("%Y%m%d_%H%M%S")
+                return self._download(_zc["data"], "application/zip",
+                                      "Meta-DGTF_产物_%s.zip" % ts_c)
             buf = io.BytesIO()
             with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
                 for r in recs:
                     stamp = r["name"][:-3] if r["name"].endswith(".md") else r["name"]
-                    for f in sorted(oi.OUTPUTS_DIR.glob(stamp + "*")):
-                        if f.is_file():
-                            try:
-                                z.write(f, arcname=f.name)
-                            except OSError:
-                                pass
+                    _i = _bisect.bisect_left(_names, stamp)
+                    while _i < len(_names) and _names[_i].startswith(stamp):
+                        try:
+                            z.write(os.path.join(_od_base, _names[_i]),
+                                    arcname=_names[_i])
+                        except OSError:
+                            pass
+                        _i += 1
             if not buf.getvalue():
                 return self._json({"error": "没有可导出的产物"}, 404)
+            try:
+                globals()["_EXPORT_ZIP_CACHE"] = {"t": time.time(),
+                                                  "key": _zkey,
+                                                  "data": buf.getvalue()}
+            except Exception:  # noqa: BLE001
+                pass
             ts = time.strftime("%Y%m%d_%H%M%S")
             return self._download(buf.getvalue(), "application/zip",
                                   "Meta-DGTF_产物_%s.zip" % ts)
