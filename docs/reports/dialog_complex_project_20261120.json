@@ -1,0 +1,10 @@
+{
+ "schema": "dgtf.dialog_complex_project.v1",
+ "ts": 1795146206.1319833,
+ "task": "源码交付：{\"files\": [{\"path\": \"dgtf_super_agent/src/proj_calc.py\", \"content\": \"def add(a, b):\\n    return a + b\\n\"}, {\"path\": \"dgtf_super_agent/tests/test_proj_calc.py\", \"content\": \"import unittest\\nfrom dgtf_super_agent.src.proj_calc import add\\n\\nclass T(unittest.TestCase):\\n    def test_add(self):\\n        self.assertEqual(add(1, 2), 3)\\n\"}, {\"path\": \"scripts/proj_cli.py\", \"content\": \"from dgtf_super_agent.src.proj_calc import add\\nprint(add(1, 2))\\n\"}], \"tests\": [\"python -m unittest dgtf_super_agent.tests.test_proj_calc -q\"]} 确认交付",
+ "text": "源码交付：{\"files\": [{\"path\": \"dgtf_super_agent/src/proj_calc.py\", \"content\": \"def add(a, b):\\n    return a + b\\n\"}, {\"path\": \"dgtf_super_agent/tests/test_proj_calc.py\", \"content\": \"import unittest\\nfrom dgtf_super_agent.src.proj_calc import add\\n\\nclass T(unittest.TestCase):\\n    def test_add(self):\\n        self.assertEqual(add(1, 2), 3)\\n\"}, {\"path\": \"scripts/proj_cli.py\", \"content\": \"from dgtf_super_agent.src.proj_calc import add\\nprint(add(1, 2))\\n\"}], \"tests\": [\"python -m unittest dgtf_super_agent.tests.test_proj_calc -q\"]} 确认交付\n11:43\n查看执行过程\n源码交付完成：branch=autonomy/20261120-114337-0272fb · commit=43de66455dff · worktree=C:\\Users\\18432\\AppData\\Local\\Temp\\sa_deliver_asrwite0\\20261120-114337-0272fb · 待合并\n11:43",
+ "branch": "autonomy/20261120-114337-0272fb",
+ "commit": "43de66455dff",
+ "main_exists": false,
+ "ok": true
+}

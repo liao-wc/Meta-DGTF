@@ -27,3 +27,9 @@
 - full acceptance：PASS 40 / SKIP 9 / FAIL 0
 - 对话框源码交付：PASS（branch/commit，主仓未合并）
 - 发布状态：可上线；边界见报告第 6 节
+
+
+## 复杂项目补充验收
+- 3 文件（src + tests + scripts）+ 单测，对话框源码交付 PASS。
+- branch=autonomy/20261120-114337-0272fb / commit=43de66455dff / main 未合并。
+- 证据：docs/reports/dialog_complex_project_20261120.json
