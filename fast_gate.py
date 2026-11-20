@@ -335,6 +335,10 @@ def build_checks(engine=None) -> list:
         # task-3 判据：快速门禁自身的语义（动态发现 + 对齐 + acceptance 三态）
         ("acceptance_semantics", [sys.executable,
          str(ROOT / "scripts" / "tests_acceptance_semantics.py")]),
+        # [2026-11-20 §28] App 关键接口性能预算（真实 HTTP；App 未运行则 SKIP 不判红）：
+        #   26 轮优化后若无预算门，任何一次改动都能把接口悄悄拖回百毫秒级而全绿。
+        ("app_perf_budget", [sys.executable,
+         str(ROOT / "scripts" / "app_perf_budget_check.py")]),
         # [V2.2.18] 发布流程门自检：版本/文档/证据/标签/N-A 分类的构造性判据
         ("release_process_selftest", [sys.executable,
          str(ROOT / "scripts" / "tests_release_process.py")]),

@@ -1,0 +1,105 @@
+{
+ "schema": "dgtf.app_perf_budget.v1",
+ "ts": 1795176084.9924755,
+ "base": "https://127.0.0.1:8765",
+ "ok": true,
+ "rows": [
+  {
+   "path": "/api/health",
+   "budget_ms": 150,
+   "ms": 6.5,
+   "size_kb": 7.6,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "path": "/api/status/sidebar",
+   "budget_ms": 200,
+   "ms": 16.7,
+   "size_kb": 8.9,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "path": "/api/schedule/pareto",
+   "budget_ms": 200,
+   "ms": 18.1,
+   "size_kb": 2.3,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "path": "/api/consistency",
+   "budget_ms": 250,
+   "ms": 22.1,
+   "size_kb": 6.0,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "path": "/api/schedule/v2",
+   "budget_ms": 200,
+   "ms": 29.6,
+   "size_kb": 7.1,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "path": "/api/outputs?limit=40",
+   "budget_ms": 250,
+   "ms": 10.5,
+   "size_kb": 167.3,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "path": "/api/dashboard",
+   "budget_ms": 300,
+   "ms": 10.8,
+   "size_kb": 221.3,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "path": "/api/dsh/proposals",
+   "budget_ms": 350,
+   "ms": 16.0,
+   "size_kb": 538.1,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "path": "/api/library/web",
+   "budget_ms": 400,
+   "ms": 32.1,
+   "size_kb": 700.1,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "path": "/api/library/local",
+   "budget_ms": 200,
+   "ms": 8.7,
+   "size_kb": 1.4,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "path": "/api/git/status",
+   "budget_ms": 200,
+   "ms": 8.0,
+   "size_kb": 0.3,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "path": "/api/config",
+   "budget_ms": 200,
+   "ms": 16.9,
+   "size_kb": 0.3,
+   "ok": true,
+   "error": ""
+  }
+ ],
+ "fails": []
+}
