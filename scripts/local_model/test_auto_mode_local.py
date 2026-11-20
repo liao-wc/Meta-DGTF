@@ -43,6 +43,38 @@ def _up(port: int, path: str) -> bool:
 if not _up(8772, "/health") or not _up(8773, "/v1/models"):
     print("SKIP: 服务不可达（8772/8773 未起，本判据没跑）")
     raise SystemExit(2)
+# ───── 资源独占前置（2026-11-20 第二十七轮）─────
+# 本地 LLM 被其它真实引擎/巡检占用时，墙钟预算失真；按三态语义记「没跑」。
+def _local_contention() -> str:
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:8772/health", timeout=4) as r:
+            _d = (json.loads(r.read().decode("utf-8", "replace")) or {}).get("detail") or {}
+        _qd = int(_d.get("queue_depth") or 0)
+        if _qd > 0:
+            return "本地 LLM 队列忙（queue_depth=%d）" % _qd
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        _out = subprocess.run(
+            ["powershell", "-NoProfile", "-Command",
+             "Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | "
+             "Select-Object -ExpandProperty CommandLine"],
+            capture_output=True, text=True, timeout=15,
+            encoding="utf-8", errors="replace").stdout or ""
+    except Exception:  # noqa: BLE001
+        _out = ""
+    _others = [ln for ln in _out.splitlines()
+               if "Meta-DGTF-V" in ln and ".py" in ln]
+    if _others:
+        return "已有其它真实引擎在运行（%d 个），本地 LLM 会争用" % len(_others)
+    return ""
+
+
+_contention = _local_contention()
+if _contention:
+    print("SKIP: " + _contention + "（本判据未执行，避免把资源争用误判为红）")
+    raise SystemExit(2)
+
 
 import params  # noqa: E402
 import engine_runner as er  # noqa: E402

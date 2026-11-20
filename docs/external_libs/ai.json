@@ -3,6 +3,72 @@
   "results": [
     {
       "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261120_190128",
+      "case_id": "20261120_190128",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "HTTP 404 状态码表示服务器已成功接收请求，但找不到与请求 URL 对应的资源。它是客户端错误类状态码（4xx），常见原因包括：URL 拼写错误、页面已被删除或移动且未设置重定向、链接过期、资源权限或路由配置问题。服务器通常可返回自定义 404 页面，但不应将其用于表示服务器故障（那属于 5xx）或永久重定向（应使用 301/308）。\n\n保留的张力/未判定：未区分「资源从未存在」与「资源曾存在但已删除」——两者在 HTTP 语义上都用 404，仅在运维/SEO 层面有差别（后者宜配 410 或重定向）。\n残余风险：若实际场景是 API 或单页应用，404 可能被前端路由或反向代理改写，导致语义与标准不一致；本回答按 RFC 9110 的标准语义给出。\n证伪条件：若发现某服务器对不存在的资源返回 200 加错误页（软 404），或对服务器内部错误返回 404，则说明该实现偏离标准语义，本回答的通用性需按该实现修正。",
+      "dsh": {
+        "label": "solved",
+        "reason": "答案准确解释了404的语义、类别和常见原因，并补充了边界说明，完整回答了问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案准确解释了HTTP 404状态码的含义、类别和常见原因，并补充了相关语义细节。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      },
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-20T19:03:09"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261120_185409",
+      "case_id": "20261120_185409",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "HTTP 404 状态码表示服务器无法找到客户端请求的资源，即“未找到”。它说明服务器已收到请求，但目标 URI 对应的资源不存在或不可用；这可能是资源已被删除、URL 拼写错误、链接失效，或服务器出于安全等原因不愿确认资源是否存在。404 是客户端错误类（4xx）状态码，与表示服务器自身故障的 5xx 不同。\n\n保留的张力/未判定：404 在语义上表示“未找到”，但服务器也可能用 404 掩盖本应返回 403 的未授权资源，因此“资源不存在”与“资源存在但被隐藏”之间存在无法从状态码本身区分的张力。\n残余风险：仅凭 404 无法判断资源是永久移除、临时不可用还是被策略性隐藏；若客户端或缓存据此做永久性处理，可能误判临时故障。\n证伪条件：若某服务器对同一 URI 在资源确实存在且客户端有权限时仍稳定返回 404，或对不存在的 URI 返回 200，则上述对 404 语义的表述被证伪。",
+      "dsh": {
+        "label": "solved",
+        "reason": "答案准确解释了HTTP 404状态码的含义、原因和类别，并补充了语义边界，完整回答了问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案准确解释了404状态码的含义、原因和类别，并补充了语义张力与风险，完整回应了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      },
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-20T18:55:51"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "run_20261119_221010_21056_be46c0f6",
+      "case_id": "run_20261119_221010_21056_be46c0f6",
+      "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
+      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
+      "dsh": {
+        "label": "unsolved",
+        "reason": "答案仅含占位符，未提供任何研究证据或干预措施。"
+      },
+      "qwen": {
+        "label": "unsolved",
+        "reason": "答案仅含占位符，未提供任何研究证据或干预措施。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-20T18:48:06"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
       "run_id": "20261120_183855",
       "case_id": "20261120_183855",
       "question": "成年人正常心率是多少次每分钟",
@@ -132,28 +198,6 @@
       "human_signoff_required": true,
       "mode": "current",
       "ingested_at": "2026-11-20T18:08:18"
-    },
-    {
-      "schema": "dgtf.ai_dual_review.v1",
-      "run_id": "run_20261119_221010_21056_be46c0f6",
-      "case_id": "run_20261119_221010_21056_be46c0f6",
-      "question": "社交媒体与短视频使用对青少年心理健康的影响：2026年的研究证据支持哪些因果结论，家庭与学校可以采取哪些有效干预？",
-      "answer_excerpt": "【整体命题】__BUDGET_STOP__\n\n__BUDGET_STOP__\n\n【整合后的回答（二次修复）】\n__BUDGET_STOP__",
-      "dsh": {
-        "label": "unsolved",
-        "reason": "答案仅含占位符，未提供任何研究证据或干预措施。"
-      },
-      "qwen": {
-        "label": "unsolved",
-        "reason": "答案仅含占位符，未提供任何研究证据或干预措施。",
-        "fallback": "dsh-deepseek",
-        "fallback_reason": "review_failed"
-      },
-      "status": "fail",
-      "authority": "ai_dual_review",
-      "human_signoff_required": true,
-      "mode": "current",
-      "ingested_at": "2026-11-20T17:41:32"
     },
     {
       "schema": "dgtf.ai_dual_review.v1",
@@ -3468,7 +3512,7 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 166,
+    "n": 168,
     "sources": [
       "dsh:deepseek-chat",
       "qwen:qwen-plus"
