@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.73"
+APP_VERSION = "2.15.74"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -5511,14 +5511,55 @@ _UNIFIED_SLIM_DROP = ("recent_runs", "steps", "unified", "four_loop",
                       "source_context", "worker_dir")
 
 
-def _unified_control_slim(run):
-    """压缩单条 run，避免控制文件膨胀（曾达 1GB，拖慢所有请求）。"""
+# ★ 性能（2026-11-20 第三轮）：50 条 runs 的 arch 合计 1.2MB（占控制文件一半），
+#   而列表/详情只用到其中极少字段。历史 run 的 arch 落「摘要」，完整 arch 仍在
+#   run.json / async store；latest 保持完整供架构面板使用。
+_ARCH_DIGEST_KEYS = ("run_id", "task", "status", "legacy", "degraded",
+                     "created_at", "finished_at")
+
+
+def _arch_digest(arch):
+    if not isinstance(arch, dict):
+        return arch
+    if arch.get("digest") and arch.get("schema") == "dgtf.arch.digest.v1":
+        return arch
+    layers = arch.get("layers")
+    layer_rows = None
+    if isinstance(layers, list):
+        layer_rows = [{"layer": str((x or {}).get("layer")),
+                       "status": str((x or {}).get("status"))}
+                      for x in layers if isinstance(x, dict)]
+    pub = arch.get("publication") or {}
+    out = {k: arch.get(k) for k in _ARCH_DIGEST_KEYS}
+    out.update({
+        "schema": "dgtf.arch.digest.v1", "digest": True,
+        "layers": layer_rows,
+        "audit": {"status": (arch.get("audit") or {}).get("status")},
+        "publication": {k: pub.get(k) for k in
+                        ("published", "files", "final_dir")},
+        "external": {"status": (arch.get("external") or {}).get("status")},
+        "acceptance": {"status": (arch.get("acceptance") or {}).get("status")},
+        "native": arch.get("native"),
+        "orchestration": arch.get("orchestration"),
+        "artifacts": arch.get("artifacts"),
+    })
+    return out
+
+
+def _unified_control_slim(run, full=False):
+    """压缩单条 run，避免控制文件膨胀（曾达 1GB，拖慢所有请求）。
+
+    full=False 时 arch 落摘要（arch 明细在 run.json / async store）；
+    latest 用 full=True 保留完整 arch。
+    """
     if not isinstance(run, dict):
         return run
     out = {k: v for k, v in run.items() if k not in _UNIFIED_SLIM_DROP}
     txt = str(out.get("final") or "")
     if len(txt) > 1200:
         out["final"] = txt[:1200] + "..."
+    out["arch"] = (_arch_digest(out.get("arch"))
+                   if full is False else out.get("arch"))
     return out
 
 
@@ -5560,7 +5601,7 @@ def _unified_control_save(data):
             if (not _old_id or rid == _old_id
                     or _new_created >= _old_created):
                 _effective_latest = latest
-        data["latest"] = _unified_control_slim(_effective_latest)
+        data["latest"] = _unified_control_slim(_effective_latest, full=True)
         data["runs"] = [_unified_control_slim(r) for r in runs[-50:]]
         p = _unified_control_file()
         p.parent.mkdir(parents=True, exist_ok=True)

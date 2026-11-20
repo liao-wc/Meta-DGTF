@@ -1,3 +1,5 @@
+【App 2.15.74（2026-11-20，PERF ROUND3 · 控制文件瘦身/staging直写）】· 引擎 V2.4.1
+【性能】控制文件 2.43MB→0.71MB（arch 摘要），首读 125→15ms；staging 直写省 4 open+4 replace/run；chat p95 55.0ms。
 【App 2.15.73（2026-11-20，PERF ROUND2 · 读缓存/体积去重）】· 引擎 V2.4.1
 【性能】统一控制文件/项目指纹/提案JSON/配置读取缓存；run.json 27KB→17.5KB；chat p95 79.9→64.4ms；面板启动预热。
 【App 2.15.72（2026-11-20，SA PERF · EML快追加/状态缓存/分诊缓存）】· 引擎 V2.4.1
