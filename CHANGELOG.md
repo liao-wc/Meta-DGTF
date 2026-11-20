@@ -1,3 +1,5 @@
+【App 2.15.83（2026-11-20，PERF ROUND11 · 读数台增量重扫/DSH首请）】· 引擎 V2.4.1
+【性能】dashboard 重扫 2.4s→0.30s（per-file JSON 缓存）；DSH 失败黑名单 600s + 启动双探测。
 【App 2.15.82（2026-11-20，PERF ROUND10 补丁 · 导出zip缓存）】· 引擎 V2.4.1
 【性能】/api/export/outputs 相同筛选 60s 内复用 zip（6.7MB，重复导出毫秒级）。
 【App 2.15.81（2026-11-20，PERF ROUND10 · 批量导出/聚合缓存）】· 引擎 V2.4.1

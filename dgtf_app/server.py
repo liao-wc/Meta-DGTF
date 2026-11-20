@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.82"
+APP_VERSION = "2.15.83"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -2955,9 +2955,11 @@ def _dsh_rediscover(limit_rows=40):
     _fc = dict(globals().get("_DSH_FASTFAIL") or {"n": 0, "until": 0.0})
     _fc["n"] = int(_fc.get("n") or 0) + 1
     if _fc["n"] >= 2:
-        # ★ 性能（2026-11-20 第八轮）：DSH 未运行时，扫描一次要 10s；30s 黑名单
-        #   意味着每半分钟就有一次 10s 阻塞。延长到 180s（用户点「重试 DSH」仍会清零）。
-        _fc["until"] = _t.time() + 180.0
+        # ★ 性能（2026-11-20 第八轮起）：DSH 未运行时，扫描一次要 10s；30s 黑名单
+        #   意味着每半分钟就有一次 10s 阻塞。第十一轮延长到 600s，并让启动预热
+        #   连续探测两次（第二次失败即进黑名单），用户前 10 分钟不再吃 10s 阻塞；
+        #   「重试 DSH」按钮仍会清零。
+        _fc["until"] = _t.time() + 600.0
     globals()["_DSH_FASTFAIL"] = _fc
     return "", rows
 
@@ -3475,7 +3477,18 @@ def _dsh_current_cookie(base: str):
 
 def _dsh_current_rpc(endpoint: str, args: dict, timeout: float = 25) -> dict:
     import json as _json
+    import time as _t
     import urllib.request as _url
+    # ★ 性能（2026-11-20 第十一轮）：DSH 当前有 2400+ 会话，session/list 单次
+    #   RPC 实测 1-3s，且多个面板端点各自调一次（叠加成 3-9s）。这里在 RPC
+    #   入口统一做 3s 结果缓存，所有调用点共享（事件/状态/探活）。
+    _list_cached = (endpoint == "session/list"
+                    and args == {"_request": {}})
+    if _list_cached:
+        _lc = globals().get("_DSH_RPC_LIST_CACHE") or {}
+        if (_lc.get("items") is not None
+                and _t.time() - float(_lc.get("t") or 0) < 3.0):
+            return {"items": _lc["items"]}
     base = _dsh_current_web_base()
     cookie_name, cookie_value = _dsh_current_cookie(base)
     envelope = {
@@ -3497,7 +3510,11 @@ def _dsh_current_rpc(endpoint: str, args: dict, timeout: float = 25) -> dict:
         err = result.get("error") or {}
         raise RuntimeError("DSH %s 失败: %s %s" % (
             endpoint, err.get("code") or "error", err.get("message") or ""))
-    return result.get("value") or {}
+    value = result.get("value") or {}
+    if _list_cached:
+        globals()["_DSH_RPC_LIST_CACHE"] = {
+            "t": _t.time(), "items": value.get("items") or []}
+    return value
 
 
 def _dsh_session_is_subagent(item) -> bool:
@@ -3596,9 +3613,26 @@ def _dsh_current_session_id() -> str:
     return sid
 
 
+# ★ 性能（2026-11-20 第十一轮）：DSH 当前有 2400+ 会话，session/list 单次 RPC
+#   实测 1-3s；多个面板端点各自调一次会放大成 3-9s。3s 内共享同一份结果。
+_DSH_SESSION_LIST_CACHE = {"t": 0.0, "items": []}
+
+
+def _dsh_session_list_cached(ttl: float = 3.0) -> list:
+    import time as _t
+    _c = _DSH_SESSION_LIST_CACHE
+    now = _t.time()
+    if _c.get("items") and now - float(_c.get("t") or 0) < float(ttl):
+        return _c["items"]
+    items = _dsh_current_rpc("session/list", {"_request": {}}).get("items") or []
+    _DSH_SESSION_LIST_CACHE["t"] = now
+    _DSH_SESSION_LIST_CACHE["items"] = items
+    return items
+
+
 def _dsh_current_session_item():
     """一次 session/list 同时取出当前会话 id 与投影条目（full 视图轮询省一次 RPC）。"""
-    items = _dsh_current_rpc("session/list", {"_request": {}}).get("items") or []
+    items = _dsh_session_list_cached()
     # App 当前逻辑会话优先：pin 了哪个 session，就读哪个 session 的事件。
     sid = _dsh_current_session_id()
     cur = next((x for x in items if str(x.get("sessionId") or "") == sid), None)
@@ -21116,7 +21150,9 @@ class Handler(BaseHTTPRequestHandler):
                 _before = 0
             _ekey = ("dsh_events", _since, _evlim, bool(_full), _before)
             try:
-                _ttl = 3.0 if _full else 1.0
+                # ★ 第十一轮：DSH 负载高时 session/page 单次 2-20s；前端轮询 1.5-2s，
+                #   缓存略长于轮询间隔可避免「每次都打 RPC」。
+                _ttl = 6.0 if _full else 3.0
                 _ev = dict(_perf_cached(
                     _ekey, _ttl,
                     lambda: (_dsh_current_events_full(_since, _evlim, _before)
@@ -21145,7 +21181,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(exc)}, 502)
         if p == "/api/dsh/current/status":
             try:
-                _sid, _cur, _items = _dsh_current_session_item()
+                _sid, _cur, _items = _fast_cached(
+                    "dsh_current_status", 3.0,
+                    _dsh_current_session_item)
                 _vals = ((_cur.get("projections") or {}).get("values") or {})
                 return self._json({
                     "ok": True, "session_id": _sid,
@@ -21202,11 +21240,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(rec)
         if p == "/api/dsh/running_sessions":
             try:
-                _its = _dsh_current_rpc("session/list", {"_request": {}},
-                                        timeout=20).get("items") or []
-                return self._json({"ok": True,
-                                   "running": [str(x.get("sessionId") or "")
-                                               for x in _its if x.get("running")]})
+                # 非阻塞：复用后台刷新的 running 集合（session/list 单次 1-3s）。
+                return self._json({"ok": True, "running": _dsh_running_ids()})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/child_session":
@@ -28154,6 +28189,14 @@ def main() -> int:
             # 读数台冷启动全量扫描 ~2.4s：后台先扫一次，用户打开时只剩聚合。
             try:
                 dash.scan()
+            except Exception:  # noqa: BLE001
+                pass
+            # DSH 未运行时第一次探测只计数；隔 2.2s 再探一次（绕过 2s 结果缓存）
+            # 让快速失败黑名单在启动阶段就生效，用户请求不再等 8-11s。
+            try:
+                import time as _t_pre
+                _t_pre.sleep(2.2)
+                _dsh_current_asof()
             except Exception:  # noqa: BLE001
                 pass
 

@@ -54,12 +54,32 @@ _QI_LOCK = threading.Lock()
 _QI_TTL = 600.0
 
 
+# ★ 性能（2026-11-20 第十一轮）：读数台重扫要解析 217 个 packed.json（1.6s）+
+#   472 个 run.json（0.3s）+ 494 次读头部；按 (mtime_ns,size) 缓存解析结果，
+#   产物新增时只解析变化的文件（实测冷扫 2.49s → 增量 ~0.2s）。
+_PACKED_JSON_CACHE: dict = {}
+_RUN_JSON_CACHE: dict = {}
+_HEAD_TEXT_CACHE: dict = {}
+
+
 def _read_head(path: Path, n: int = _HEADER_SCAN_BYTES) -> str:
     try:
-        with open(path, "r", encoding="utf-8", errors="replace") as f:
-            return f.read(n)
+        st = path.stat()
+        key = (str(path), int(n), int(st.st_mtime_ns), int(st.st_size))
     except OSError:
         return ""
+    hit = _HEAD_TEXT_CACHE.get(key)
+    if hit is not None:
+        return hit
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
+            text = f.read(n)
+    except OSError:
+        return ""
+    if len(_HEAD_TEXT_CACHE) > 6000:
+        _HEAD_TEXT_CACHE.clear()
+    _HEAD_TEXT_CACHE[key] = text
+    return text
 
 
 def _sig() -> tuple:
@@ -127,24 +147,33 @@ def sum_packed(records: list[dict]) -> dict:
     return {"calls": calls, "tokens": tokens, "covered": covered}
 
 
-def _load_packed(name: str) -> dict:
-    p = OUTPUTS_DIR / Path(name).name
+def _load_json_cached(p: Path, cache: dict) -> dict:
+    try:
+        st = p.stat()
+        key = (int(st.st_mtime_ns), int(st.st_size))
+    except OSError:
+        return {}
+    hit = cache.get(str(p))
+    if hit is not None and hit[0] == key:
+        return hit[1]
     try:
         with open(p, "r", encoding="utf-8", errors="replace") as f:
             d = json.load(f)
     except (OSError, ValueError):
         return {}
-    return d if isinstance(d, dict) else {}
+    val = d if isinstance(d, dict) else {}
+    if len(cache) > 4000:
+        cache.clear()
+    cache[str(p)] = (key, val)
+    return val
+
+
+def _load_packed(name: str) -> dict:
+    return _load_json_cached(OUTPUTS_DIR / Path(name).name, _PACKED_JSON_CACHE)
 
 
 def _load_run(name: str) -> dict:
-    p = OUTPUTS_DIR / Path(name).name
-    try:
-        with open(p, "r", encoding="utf-8", errors="replace") as f:
-            d = json.load(f)
-    except (OSError, ValueError):
-        return {}
-    return d if isinstance(d, dict) else {}
+    return _load_json_cached(OUTPUTS_DIR / Path(name).name, _RUN_JSON_CACHE)
 
 
 def _to_ts(v, default: float = 0.0) -> float:
