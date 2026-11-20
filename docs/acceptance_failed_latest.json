@@ -1,120 +1,120 @@
 {
  "schema": "dgtf.acceptance.v1",
- "ts": 1795162410.0273054,
- "iso": "2026-11-20T16:13:30",
+ "ts": 1795169572.3586135,
+ "iso": "2026-11-20T18:12:52",
  "with_service": false,
  "skip_service": false,
  "require_all": false,
- "passed": 44,
- "skipped": 3,
- "failed": 2,
+ "passed": 47,
+ "skipped": 1,
+ "failed": 1,
  "steps": [
   {
    "name": "fast_gate",
    "status": "PASS",
-   "sec": 39.4,
+   "sec": 29.5,
    "reason": ""
   },
   {
    "name": "guard_fix_selftest",
    "status": "PASS",
-   "sec": 2.6,
+   "sec": 1.8,
    "reason": ""
   },
   {
    "name": "fresh_selftest",
    "status": "PASS",
-   "sec": 0.5,
+   "sec": 0.4,
    "reason": ""
   },
   {
    "name": "v2_tests",
    "status": "PASS",
-   "sec": 261.4,
+   "sec": 175.2,
    "reason": ""
   },
   {
    "name": "replay_guard",
    "status": "PASS",
-   "sec": 1.8,
+   "sec": 1.6,
    "reason": ""
   },
   {
    "name": "process_gate_guard",
    "status": "PASS",
-   "sec": 1.5,
+   "sec": 1.3,
    "reason": ""
   },
   {
    "name": "app_plan_matrix",
    "status": "PASS",
-   "sec": 0.6,
+   "sec": 0.4,
    "reason": ""
   },
   {
    "name": "app_dual_judge_guard",
    "status": "PASS",
-   "sec": 0.6,
+   "sec": 0.4,
    "reason": ""
   },
   {
    "name": "compare_eval_selftest",
    "status": "PASS",
-   "sec": 0.9,
+   "sec": 0.6,
    "reason": ""
   },
   {
    "name": "local_ranks_last",
    "status": "PASS",
-   "sec": 0.8,
+   "sec": 0.7,
    "reason": ""
   },
   {
    "name": "train_guard",
    "status": "PASS",
-   "sec": 49.7,
+   "sec": 19.8,
    "reason": ""
   },
   {
    "name": "app_cache_bypass",
    "status": "PASS",
-   "sec": 0.3,
+   "sec": 0.2,
    "reason": ""
   },
   {
    "name": "judge_fastfail",
    "status": "PASS",
-   "sec": 49.1,
+   "sec": 39.5,
    "reason": ""
   },
   {
    "name": "generate_batch",
    "status": "PASS",
-   "sec": 27.3,
+   "sec": 18.0,
    "reason": ""
   },
   {
    "name": "graph_decode",
    "status": "PASS",
-   "sec": 14.6,
+   "sec": 10.8,
    "reason": ""
   },
   {
    "name": "probe_cover_wide",
    "status": "PASS",
-   "sec": 4.3,
+   "sec": 2.7,
    "reason": ""
   },
   {
    "name": "ab_repeat_guard",
    "status": "PASS",
-   "sec": 0.2,
+   "sec": 0.1,
    "reason": ""
   },
   {
    "name": "outputs_consistency",
    "status": "PASS",
-   "sec": 1.8,
+   "sec": 1.4,
    "reason": ""
   },
   {
@@ -126,19 +126,19 @@
   {
    "name": "scenario_matrix_guard",
    "status": "PASS",
-   "sec": 0.3,
+   "sec": 0.1,
    "reason": ""
   },
   {
    "name": "openai_shim",
    "status": "PASS",
-   "sec": 1.1,
+   "sec": 1.0,
    "reason": ""
   },
   {
    "name": "graph_sampling",
    "status": "PASS",
-   "sec": 0.3,
+   "sec": 0.2,
    "reason": ""
   },
   {
@@ -150,109 +150,109 @@
   {
    "name": "mem_reclaim",
    "status": "PASS",
-   "sec": 16.8,
+   "sec": 9.8,
    "reason": ""
   },
   {
    "name": "max_new_cap",
    "status": "PASS",
-   "sec": 1.6,
+   "sec": 1.4,
    "reason": ""
   },
   {
    "name": "app_selftest",
-   "status": "FAIL",
-   "sec": 71.3,
-   "reason": "exit=1：失败项：★R45 服务端按「任务」聚类（`cluster_groups`），不只是按 query 平铺"
+   "status": "PASS",
+   "sec": 58.6,
+   "reason": ""
   },
   {
    "name": "dynamic_opt",
    "status": "PASS",
-   "sec": 10.3,
+   "sec": 8.8,
    "reason": ""
   },
   {
    "name": "fused_optimal",
    "status": "PASS",
-   "sec": 3.1,
+   "sec": 2.2,
    "reason": ""
   },
   {
    "name": "fused_full_chain",
    "status": "PASS",
-   "sec": 1232.3,
+   "sec": 1232.1,
    "reason": ""
   },
   {
    "name": "daosheng_unified",
    "status": "PASS",
-   "sec": 1.5,
+   "sec": 0.8,
    "reason": ""
   },
   {
    "name": "auto_mode_local",
-   "status": "SKIP",
-   "sec": 2.5,
-   "reason": "exit=2 前置服务未起/不可达（没跑）：SKIP: 服务不可达（8772/8773 未起，本判据没跑）"
+   "status": "PASS",
+   "sec": 148.6,
+   "reason": ""
   },
   {
    "name": "e2e_app_local",
-   "status": "SKIP",
-   "sec": 2.6,
-   "reason": "exit=2 前置服务未起/不可达（没跑）：⚠ 本地推理服务 8772 未起，本判据无法执行（不是判红，是没跑）"
+   "status": "FAIL",
+   "sec": 217.0,
+   "reason": "exit=1：17/18 通过，1 项判红"
   },
   {
    "name": "sa_dispatch_policy",
    "status": "PASS",
-   "sec": 0.7,
+   "sec": 0.5,
    "reason": ""
   },
   {
    "name": "sa_architecture_contract",
    "status": "PASS",
-   "sec": 1.2,
+   "sec": 0.7,
    "reason": ""
   },
   {
    "name": "sa_kernel_port",
    "status": "PASS",
-   "sec": 9.7,
+   "sec": 7.1,
    "reason": ""
   },
   {
    "name": "sa_chat_parity",
    "status": "PASS",
-   "sec": 2.2,
+   "sec": 1.8,
    "reason": ""
   },
   {
    "name": "sa_engine_takeover",
    "status": "PASS",
-   "sec": 2.4,
+   "sec": 1.9,
    "reason": ""
   },
   {
    "name": "sa_perf",
    "status": "PASS",
-   "sec": 3.4,
+   "sec": 2.6,
    "reason": ""
   },
   {
    "name": "dgtf_native",
    "status": "PASS",
-   "sec": 5.4,
+   "sec": 3.6,
    "reason": ""
   },
   {
    "name": "sa_process_view",
    "status": "PASS",
-   "sec": 0.2,
+   "sec": 0.1,
    "reason": ""
   },
   {
    "name": "sa_full_power",
    "status": "PASS",
-   "sec": 3.0,
+   "sec": 2.5,
    "reason": ""
   },
   {
@@ -264,43 +264,43 @@
   {
    "name": "sa_vision_pipeline",
    "status": "PASS",
-   "sec": 2.5,
+   "sec": 2.4,
    "reason": ""
   },
   {
    "name": "dsweb_flags",
    "status": "PASS",
-   "sec": 0.7,
+   "sec": 0.4,
    "reason": ""
   },
   {
    "name": "sa_all_capabilities",
    "status": "PASS",
-   "sec": 3.3,
+   "sec": 3.0,
    "reason": ""
   },
   {
    "name": "sa_voice_webtools",
    "status": "PASS",
-   "sec": 2.7,
+   "sec": 2.2,
    "reason": ""
   },
   {
    "name": "sa_arch_e2e",
-   "status": "FAIL",
-   "sec": 0.3,
-   "reason": "exit=1：}"
+   "status": "PASS",
+   "sec": 0.7,
+   "reason": ""
   },
   {
    "name": "zerocost_login_probe",
    "status": "PASS",
-   "sec": 0.6,
+   "sec": 0.3,
    "reason": ""
   },
   {
    "name": "sa_autonomy_gaps",
    "status": "PASS",
-   "sec": 44.9,
+   "sec": 26.2,
    "reason": ""
   }
  ],
