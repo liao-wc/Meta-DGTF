@@ -8,6 +8,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from dgtf_super_agent.src.autonomy.worktree import (
+    _cleanup_stale_worktrees)
+from dgtf_super_agent.src.dgtf_arch.oracle import (
+    _is_explain_question)
 from dgtf_super_agent.src.source_delivery import (
     deliver, list_deliveries, merge_delivery)
 from dgtf_super_agent.src.dgtf_arch.sa_core import (
@@ -496,6 +500,39 @@ class TestSourceDelivery(unittest.TestCase):
         self.assertEqual(_validate_plan_steps(good), [])
         self.assertTrue(_validate_plan_steps([{"op": "read",
                                                "path": "docs/a.md"}]))
+
+
+    def test_explain_question_guard(self):
+        self.assertTrue(_is_explain_question("介绍下你执行任务的流程"))
+        self.assertTrue(_is_explain_question("解释什么是 DGTF"))
+        self.assertFalse(_is_explain_question("介绍并修改 dgtf_app/server.py"))
+        self.assertFalse(_is_explain_question("修改代码并测试"))
+        self.assertFalse(_is_explain_question("介绍一下最近的项目"))
+
+    def test_worktree_stale_cleanup(self):
+        import os
+        import tempfile as _tf
+        import time as _tm
+        temp = Path(_tf.gettempdir())
+        tag = str(os.getpid())
+        old = temp / ("sa_deliver_test_old_" + tag)
+        fresh = temp / ("sa_deliver_test_fresh_" + tag)
+        for d in (old, fresh):
+            if d.exists():
+                import shutil
+                shutil.rmtree(d, ignore_errors=True)
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "x.txt").write_text("x", encoding="utf-8")
+        ts = _tm.time() - 10000
+        os.utime(old, (ts, ts))
+        try:
+            _cleanup_stale_worktrees(".", ttl_s=60)
+            self.assertFalse(old.exists())
+            self.assertTrue(fresh.exists())
+        finally:
+            import shutil
+            shutil.rmtree(old, ignore_errors=True)
+            shutil.rmtree(fresh, ignore_errors=True)
 
 
 if __name__ == "__main__":

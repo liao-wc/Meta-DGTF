@@ -63,6 +63,50 @@ def _run_cancellable(root, args, timeout=120, cancel_path=None):
             "output": ((out or "") + "\n" + (err or ""))[-4000:]}
 
 
+def _cleanup_stale_worktrees(root, ttl_s: float = 21600.0,
+                             max_remove: int = 80) -> dict:
+    """清理超过 TTL 的源码交付/池 worktree 临时目录，防止 git 元数据膨胀。"""
+    import tempfile
+    removed = 0
+    temp = Path(tempfile.gettempdir())
+    try:
+        dirs = []
+        for pat in ("sa_deliver_*", "sa_pool_*"):
+            dirs.extend(temp.glob(pat))
+        base = Path(root) / ".autonomy_worktrees"
+        if base.is_dir():
+            dirs.extend(base.glob("*"))
+        now = time.time()
+        for d in dirs[:max_remove]:
+            try:
+                if not d.is_dir():
+                    continue
+                if now - d.stat().st_mtime < ttl_s:
+                    continue
+            except Exception:
+                continue
+            try:
+                _run(root, ["worktree", "unlock", str(d)], 20)
+            except Exception:
+                pass
+            try:
+                _run(root, ["worktree", "remove", "--force", str(d)], 30)
+            except Exception:
+                pass
+            try:
+                shutil.rmtree(d, ignore_errors=True)
+                removed += 1
+            except Exception:
+                pass
+        _run(root, ["worktree", "prune"], 60)
+    except Exception:
+        pass
+    return {"removed": removed}
+
+
+_LAST_CLEAN_TS = 0.0
+
+
 class WorktreeManager:
     def __init__(self, root=".", base_dir: str = ""):
         self.root = Path(root).resolve()
@@ -72,6 +116,13 @@ class WorktreeManager:
 
     def create(self, label: str = "", cancel_path=None,
                sparse: bool = False) -> dict:
+        global _LAST_CLEAN_TS
+        try:
+            if time.time() - _LAST_CLEAN_TS > 600:
+                _LAST_CLEAN_TS = time.time()
+                _cleanup_stale_worktrees(self.root)
+        except Exception:
+            pass
         wid = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:6]
         branch = "autonomy/" + wid
         path = self.base / wid

@@ -13,6 +13,23 @@ from . import contracts, symbolic
 
 _DEEP_WORDS = ("完整研究", "深度研究", "深度分析", "全面调研", "整跑引擎",
                "生产链", "四层推理", "full research", "deep research")
+_EXPLAIN_PREFIX = ("介绍", "解释", "说明", "讲讲", "聊聊", "说说",
+                   "什么是", "怎么理解", "如何理解", "描述一下", "介绍一下")
+_TOOL_VERBS = ("修改", "新建", "创建", "删除", "写入", "写入文件", "运行命令",
+               "执行命令", "安装", "部署", "交付", "修复", "测试项目",
+               "检查项", "读取文件", "打开文件", "发邮件", "搜索网页")
+
+
+def _is_explain_question(task: str) -> bool:
+    t = str(task or "").strip()
+    low = t.lower()
+    if not any(low.startswith(p) for p in _EXPLAIN_PREFIX):
+        return False
+    if any(v in t for v in _TOOL_VERBS):
+        return False
+    if any(v in t for v in ("最新", "最近", "实时", "本周", "本月")):
+        return False
+    return True
 
 
 def _remote_key(root: str) -> bool:
@@ -70,6 +87,11 @@ def decide(request: dict, registry, feedback=None) -> dict:
 
     want_tools = bd.needs_tools(task, ctx)
     write_intent = bd.write_intent(task, ctx)
+    _explain = _is_explain_question(task)
+    if _explain:
+        want_tools = False
+        write_intent = False
+        why.append("解释型问题：强制对话回答")
     images = bool(ctx.get("images"))
     explicit_backend = str(ctx.get("backend") or "").strip()
     prefer = str(ctx.get("prefer_backend") or "").strip()
@@ -125,10 +147,10 @@ def decide(request: dict, registry, feedback=None) -> dict:
         _fresh = any(w in low for w in (
             "最新", "实时", "天气", "新闻", "股价", "汇率", "本周", "本月",
             "最近发布", "刚刚"))
-        if _greet:
+        if _greet or _explain:
             engine = "backend_chain"
             _class = "chat"
-            why.append("full_autonomy：纯寒暄→chat，走快速回答")
+            why.append("full_autonomy：寒暄/解释→chat，走快速回答")
         elif want_tools or write_intent or _fresh:
             engine = "agent_loop"
             _class = "tools"
@@ -162,6 +184,9 @@ def decide(request: dict, registry, feedback=None) -> dict:
     elif _native_policy in ("takeover", "on", "true", "auto", "canary") and _native_eligible:
         engine = "dgtf_native"
         why.append("native_policy=%s：只读/研究任务走 DGTF native" % _native_policy)
+    elif _explain:
+        engine = "backend_chain"
+        why.append("解释型问题：对话直答")
     elif prefer == "engine" or any(w in low for w in _DEEP_WORDS):
         engine = "kernel_engine"
         why.append("深度研究/满血引擎：kernel_engine（移植 V2.4.1）")
