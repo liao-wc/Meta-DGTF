@@ -1,0 +1,25 @@
+{
+ "schema": "dgtf.long_task_auto_recovery.v1",
+ "state": "lt-2ef23da4",
+ "progress": {
+  "status": "done",
+  "step": 10,
+  "total": 10,
+  "op": "done",
+  "lines": [
+   "2. test dgtf_super_agent.tests.test_sa_core ok",
+   "3. test dgtf_super_agent.tests.test_sa_core ok",
+   "4. test dgtf_super_agent.tests.test_sa_core ok",
+   "5. test dgtf_super_agent.tests.test_sa_core ok",
+   "6. test dgtf_super_agent.tests.test_sa_core ok",
+   "7. test dgtf_super_agent.tests.test_sa_core ok",
+   "8. test dgtf_super_agent.tests.test_sa_core ok",
+   "9. test dgtf_super_agent.tests.test_sa_core ok",
+   "10. test dgtf_super_agent.tests.test_sa_core ok"
+  ],
+  "resume_id": "lt-2ef23da4",
+  "id": "lt-2ef23da4",
+  "updated": 1795135756.1756144
+ },
+ "ok": true
+}

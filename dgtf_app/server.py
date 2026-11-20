@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.67"
+APP_VERSION = "2.15.68"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -18544,6 +18544,61 @@ def _sd_job_list(limit: int = 20):
     return _out[:max(1, min(100, int(limit or 20)))]
 
 
+def _recover_stale_long_tasks(root):
+    """App 重启后自动续跑最近中断的长任务（仅 30s~15min 的 running 状态）。"""
+    import json as _json
+    import time as _t
+    _t.sleep(5.0)
+    logp = Path(root) / "dgtf_memory" / "long_tasks" / "recovery.log"
+    try:
+        from dgtf_super_agent.src.dgtf_arch.sa_core import (
+            _long_state_load, _long_task_result)
+    except Exception:
+        return
+    d = Path(root) / "dgtf_memory" / "long_tasks" / "progress"
+    try:
+        files = list(d.glob("*.json"))
+    except Exception:
+        return
+    for f in files:
+        try:
+            rec = _json.loads(f.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if rec.get("status") != "running":
+            continue
+        try:
+            age = _t.time() - float(rec.get("updated") or 0)
+        except Exception:
+            continue
+        if age < 3 or age > 900:
+            continue
+        rid = f.stem
+        st = _long_state_load(root, rid)
+        if not st:
+            continue
+        if int(st.get("next") or 0) >= len(st.get("steps") or []):
+            continue
+        line = ("%s auto-resume %s next=%s age=%.0fs" % (
+            _t.strftime("%Y-%m-%d %H:%M:%S"), rid, st.get("next"), age))
+        try:
+            with logp.open("a", encoding="utf-8") as lf:
+                lf.write(line + "\n")
+        except Exception:
+            pass
+        try:
+            _long_task_result(
+                "长任务续跑 " + rid + " 确认执行",
+                {"root": str(root), "permission": "danger-full-access"})
+        except Exception as exc:  # noqa: BLE001
+            try:
+                with logp.open("a", encoding="utf-8") as lf:
+                    lf.write("  error %s: %s\n" % (
+                        type(exc).__name__, str(exc)[:200]))
+            except Exception:
+                pass
+
+
 _SD_JOBS = {}
 _SD_JOBS_LOCK = _threading.Lock()
 
@@ -27543,6 +27598,12 @@ def main() -> int:
             print("  Super Agent 自主循环：已启动（无需进入面板）")
         except Exception as _e_auto:  # noqa: BLE001
             print(f"  Super Agent 自主循环启动失败（忽略）：{_e_auto}")
+    try:
+        _threading.Thread(target=_recover_stale_long_tasks,
+                          args=(Path(__file__).resolve().parent.parent,),
+                          daemon=True, name="long-task-recover").start()
+    except Exception:
+        pass
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
