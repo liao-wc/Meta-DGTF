@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.15.79"
+APP_VERSION = "2.15.80"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -403,6 +403,27 @@ def _capture_region(x, y, w, h):
     return {"ok": True, "width": w, "height": h,
             "data_url": "data:image/png;base64," +
                         base64.b64encode(data).decode("ascii")}
+
+
+_STATIC_ETAG_CACHE: dict = {}
+
+
+def _static_etag(path, data: bytes) -> str:
+    import hashlib as _h
+    try:
+        st = path.stat()
+        key = (int(st.st_mtime_ns), int(st.st_size))
+    except OSError:
+        key = None
+    hit = _STATIC_ETAG_CACHE.get(str(path)) if key else None
+    if hit is not None and hit[0] == key:
+        return hit[1]
+    etag = '"%s"' % _h.md5(data).hexdigest()
+    if key is not None:
+        if len(_STATIC_ETAG_CACHE) > 64:
+            _STATIC_ETAG_CACHE.clear()
+        _STATIC_ETAG_CACHE[str(path)] = (key, etag)
+    return etag
 
 
 def _header_safe(value):
@@ -19284,15 +19305,27 @@ class Handler(BaseHTTPRequestHandler):
         if ctype.startswith("text/") or ctype in ("application/javascript", "application/json"):
             ctype += "; charset=utf-8"
         data = target.read_bytes()
+        # ★ 性能（2026-11-20 第九轮）：静态资源仍保持「每次取最新」，但用
+        #   ETag + no-cache（而不是 no-store）：浏览器重载时发条件请求，未变化
+        #   直接 304，省掉 app.js 1MB / css 245KB 的重复传输，改动后也不会拿到旧版。
+        etag = _static_etag(target, data)
+        inm = str(self.headers.get("If-None-Match") or "").strip()
+        if inm and etag and inm == etag:
+            self.send_response(304)
+            self._send_cookies()
+            self._security_headers()
+            self.send_header("ETag", etag)
+            self.send_header("Cache-Control", "no-cache, must-revalidate")
+            self.end_headers()
+            return
         self.send_response(200)
         self._send_cookies()
         self._security_headers()
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
-        # ★ 静态资源**必须**禁缓存：这些文件是「每次请求现读磁盘」的开发产物，
-        #   浏览器一缓存，改完 CSS/JS 用户刷新拿到的还是旧版（改了半天看不到效果）。
-        #   API 那边本来就有 no-store，静态资源这里以前漏了。
-        self.send_header("Cache-Control", "no-store, must-revalidate")
+        if etag:
+            self.send_header("ETag", etag)
+        self.send_header("Cache-Control", "no-cache, must-revalidate")
         self.send_header("Pragma", "no-cache")
         self.end_headers()
         self.wfile.write(data)
@@ -28072,6 +28105,11 @@ def main() -> int:
             # DSH web base 发现冷启动要 8-11s：后台先做一次，列表页永不阻塞。
             try:
                 _dsh_current_asof()
+            except Exception:  # noqa: BLE001
+                pass
+            # 读数台冷启动全量扫描 ~2.4s：后台先扫一次，用户打开时只剩聚合。
+            try:
+                dash.scan()
             except Exception:  # noqa: BLE001
                 pass
 

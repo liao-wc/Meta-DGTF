@@ -1,3 +1,5 @@
+【App 2.15.80（2026-11-20，PERF ROUND9 · 静态304/读数台预热）】· 引擎 V2.4.1
+【性能】静态资源 ETag+no-cache（重载 304，省 ~1.4MB）；dash.scan 冷启 2.4s 移入启动预热。
 【App 2.15.79（2026-11-20，PERF ROUND8 · DSH状态非阻塞/资料库缓存）】· 引擎 V2.4.1
 【性能】app_state 9.8s→4ms；library/local 6.3s→毫秒；library/web 1s→毫秒；dashboard/v2main/autonomy/external 5-10s 缓存；DSH 失败黑名单 180s。
 【App 2.15.78（2026-11-20，PERF ROUND7 · 产物索引增量重建）】· 引擎 V2.4.1
