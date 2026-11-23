@@ -1,3 +1,8 @@
+【引擎 V2.4.1（2026-11-23，BUDGET RESERVE/SENTINEL · 预算预留+哨兵出口闸）】
+【预算】ops/eval 在 effective_stop-answer_reserve 先停；答案装配/二次修复可用到 raw，至少保留一次生成机会。
+【哨兵】__BUDGET_STOP__ 不进正文/产物；answer_summary 统一 no_answer/has_answer=false/answer_ready=false，stop_reason 带 used/effective_stop/raw；前端与巡检按「未就绪」展示。
+【测试】新增 scripts/test_budget_stop_contract.py 并接入 fidelity_gate；45k 复现/90k 对照与全量门禁由工作台执行复核。
+【审计】K4 修复：`answer_assembly` 已登记进 DEFAULT_CONFIG 与 dgtf_config.yaml（disabled，= default），不再静默掉回 default；file_integrity 记录待工作台刷新。
 【App 2.16.4（2026-11-23，TASK CONSUMPTION · 任务消费可见性+自动消费）】· 引擎 V2.4.1
 【闭环】恢复运行消费者按钮；任务队列联动结果判已消费；总守护巡检先消费任务再做安全提案修复。
 【App 2.16.3（2026-11-23，AUTOPILOT PATROL · 总守护巡检自动闭环+安全提案修复）】· 引擎 V2.4.1
