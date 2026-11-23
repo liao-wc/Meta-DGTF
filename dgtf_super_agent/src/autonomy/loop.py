@@ -157,6 +157,11 @@ class AutonomyLoop:
                 except Exception as _fe:
                     self.last_feedback = {"ok": False,
                                           "error": str(_fe)[:200]}
+                try:
+                    from ..hardware_body import tick as _body_tick
+                    self.last_body = _body_tick()
+                except Exception as _be:
+                    self.last_body = {"ok": False, "error": str(_be)[:200]}
         except Exception as _le:
             self.last_learning = {"ok": False,
                                   "error": "%s: %s" % (type(_le).__name__,
