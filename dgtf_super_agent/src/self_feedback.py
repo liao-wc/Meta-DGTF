@@ -164,6 +164,11 @@ def practice() -> dict:
                               "ocr_text": str(lh.get("ocr_text") or "")[:80]})
         out["checks"].append({"name": "local_hands",
                               "ok": bool((lh.get("hands") or {}).get("ok"))})
+        _typing = lh.get("window_typing")
+        if _typing:
+            out["checks"].append({"name": "local_window_typing",
+                                  "ok": bool((_typing or {}).get("ok")),
+                                  "readback": str((_typing or {}).get("readback") or "")[:80]})
     except Exception as exc:  # noqa: BLE001
         out["checks"].append({"name": "local_eyes_hands", "ok": False,
                               "error": str(exc)[:200]})
