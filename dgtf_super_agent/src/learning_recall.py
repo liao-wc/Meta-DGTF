@@ -64,10 +64,25 @@ def _domain_examples(d: str) -> str:
 
 def answer(text: str) -> dict:
     t = str(text or "")
-    if not re.search(r"(学过什么|学习进度|学完|学过|会什么|会用|会用什么|会不会|能不能用|怎么用|掌握|知识范围|你知道什么|能用来)",
+    if not re.search(r"(学过什么|学习进度|学完|学过|会什么|会用|会用什么|会不会|能不能用|怎么用|掌握|知识范围|你知道什么|能用来|长期记忆|记忆摘要|记得什么|你记得)",
                      t):
         return {"handled": False}
     s = snapshot()
+    if re.search(r"(长期记忆|记忆摘要|记得什么|你记得)", t):
+        try:
+            mem = _load(ROOT / "dgtf_memory" / "self" / "memory_summary.json")
+        except Exception:
+            mem = {}
+        if mem:
+            return {"handled": True, "kind": "learning_recall",
+                    "answer": ("我的长期记忆摘要里有 %s 条事实、%s 个知识域、"
+                               "%s 个 active 技能；最近自测 %s/%s。"
+                               % (mem.get("facts"), len(mem.get("domains") or {}),
+                                  len([x for x in (mem.get("skills") or [])
+                                       if x.get("status") == "active"]),
+                                  ((mem.get("last_quiz") or {}).get("score") or "?"),
+                                  ((mem.get("last_quiz") or {}).get("total") or "?"))),
+                    "evidence": [str(ROOT / "dgtf_memory" / "self" / "memory_summary.json")]}
     # specific applicability
     if re.search(r"(本机|电脑|硬件|配置)", t):
         ans = ("我学过本机硬件/系统档案，能用来回答配置、磁盘、显卡、系统版本、软件清单，"
