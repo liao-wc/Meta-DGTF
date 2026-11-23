@@ -18,7 +18,8 @@ class TestActionGovernor(unittest.TestCase):
             "browser_open", "browser_goto", "browser_snapshot",
             "browser_click", "browser_fill", "browser_press",
             "browser_screenshot", "browser_eval", "browser_close",
-            "click_target"})
+            "click_target", "record_start", "record_stop",
+            "record_replay", "record_list"})
         self.assertNotIn("python_exec", ag.TOOLS)
 
     def test_schema_rejects_wrong_type(self):

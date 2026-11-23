@@ -64,6 +64,11 @@ TOOLS = {
     "browser_close": {"args": {}},
     "click_target": {"args": {"window": "str", "target": "str",
                               "control_type": "str"}},
+    "record_start": {"args": {"name": "str"}},
+    "record_stop": {"args": {"name": "str"}},
+    "record_replay": {"args": {"name": "str", "path": "str",
+                               "speed": "float"}},
+    "record_list": {"args": {}},
 }
 _DESTRUCTIVE = re.compile(
     r"(rm\s+-[a-z]*r|rmdir\s+/s|del\s+/[a-z]*[fqs]|format\s+[a-z]:|"
@@ -163,6 +168,10 @@ def classify(tool: str, args: dict, task: str) -> str:
         return "interactive"
     if tool == "browser_eval":
         return "execute"
+    if tool == "record_list":
+        return "read"
+    if tool in ("record_start", "record_stop", "record_replay"):
+        return "interactive"
     if tool == "click_target":
         _t = str(args.get("target") or "")
         if any(k in _t for k in ("删除", "关闭", "卸载", "格式化", "关机",
@@ -214,6 +223,19 @@ def fast_plan(task: str):
     t = str(task or "").strip()
     if not t or len(t) > 800:
         return None
+    # 操作录制/回放
+    if re.search(r"(停止录制|结束录制|停止录像)", t):
+        return {"tool": "record_stop", "args": {}, "reason": "fast:record_stop"}
+    m = re.search(r"(?:开始录制|开始录像|录制操作)\s*[：:]?\s*(.*)$", t)
+    if m:
+        return {"tool": "record_start", "args": {"name": m.group(1).strip()[:60]},
+                "reason": "fast:record_start"}
+    m = re.search(r"(?:回放录制|回放操作|回放录像)\s*[：:]?\s*(.*)$", t)
+    if m:
+        return {"tool": "record_replay", "args": {"name": m.group(1).strip()[:80]},
+                "reason": "fast:record_replay"}
+    if re.search(r"(列出录制|录制列表|有哪些录制)", t):
+        return {"tool": "record_list", "args": {}, "reason": "fast:record_list"}
     # 多策略点击：UIA → 视觉
     m = re.search(r"在\s*([^，,。]+?)\s*智能点击\s*([^，,。]+?)\s*$", t)
     if m:
@@ -494,7 +516,7 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
         ok = 200 <= status < 400
         return ok, "HTTP %d\n%s" % (status, txt[:5000]), [
             {"type": "http", "url": url, "method": method, "status": status}], [], risk
-    if tool.startswith("screen_") or tool.startswith("window_") or tool.startswith("mouse_") or tool.startswith("keyboard_") or tool == "click_target" or tool.startswith("ui_") or tool.startswith("vision_") or tool.startswith("browser_") or tool == "app_launch":
+    if tool.startswith("screen_") or tool.startswith("window_") or tool.startswith("mouse_") or tool.startswith("keyboard_") or tool == "click_target" or tool.startswith("record_") or tool.startswith("ui_") or tool.startswith("vision_") or tool.startswith("browser_") or tool == "app_launch":
         from .. import desktop as _desk
         if tool == "screen_capture":
             r = _desk.capture(str(args.get("path") or ""))
@@ -609,6 +631,38 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
                 args.get("target"), r.get("method"))), [{
                 "type": "click_target", "method": r.get("method"),
                 "target": args.get("target")}], [], risk
+        if tool == "record_start":
+            from .. import recorder as _rec
+            r = _rec.start(str(args.get("name") or ""))
+            return bool(r.get("ok")), ("开始录制" if r.get("ok")
+                    else str(r.get("error") or "record_failed")), [{
+                    "type": "record_start"}], [], risk
+        if tool == "record_stop":
+            from .. import recorder as _rec
+            r = _rec.stop(str(args.get("name") or ""))
+            if not r.get("ok"):
+                return False, str(r.get("error") or "record_stop_failed"), [], [], risk
+            return True, (("录制已保存：%s" + chr(10) + "事件 %s 个，时长 %ss") % (
+                r.get("path"), r.get("events"), r.get("duration_s"))), [{
+                "type": "record_stop", "path": r.get("path"),
+                "events": r.get("events")}], [], risk
+        if tool == "record_replay":
+            from .. import recorder as _rec
+            _name = str(args.get("path") or args.get("name") or "")
+            r = _rec.replay(_name, float(args.get("speed") or 1.0))
+            if not r.get("ok"):
+                return False, str(r.get("error") or "replay_failed"), [], [], risk
+            return True, (("已回放：%s" + chr(10) + "事件 %s 个，耗时 %ss") % (
+                r.get("path"), r.get("events"), r.get("duration_s"))), [{
+                "type": "record_replay", "path": r.get("path"),
+                "events": r.get("events")}], [], risk
+        if tool == "record_list":
+            from .. import recorder as _rec
+            r = _rec.list_recordings()
+            txt = chr(10).join("- %s（%s 事件, %ss）" % (
+                x.get("name"), x.get("events"), x.get("duration_s"))
+                for x in (r.get("recordings") or [])) or "（暂无录制）"
+            return True, txt, [{"type": "record_list", "n": r.get("n")}], [], risk
         if tool == "vision_locate":
             r = _desk.vision_locate(str(args.get("target") or ""),
                                     str(args.get("path") or ""))
@@ -765,7 +819,7 @@ def handle(task: str, ctx: dict):
             "启动", "停止", "访问", "调用", "抓取", "打开", "搜索", "读取", "查看", "发送",
             "部署", "构建", "编译", "测试", "整理", "清理", "批量", "查一下",
             "截屏", "截图", "屏幕", "窗口", "点击", "单击", "双击",
-            "输入文字", "输入", "键入", "打字", "按键", "快捷键", "启动应用", "列出", "控件", "按钮", "界面", "视觉", "找到", "关闭浏览器",
+            "输入文字", "输入", "键入", "打字", "按键", "快捷键", "启动应用", "列出", "控件", "按钮", "界面", "视觉", "找到", "关闭浏览器", "录制", "回放",
             "打开应用", "桌面")):
         return None
     if any(k in text for k in ("源码交付", "自动项目", "长任务", "智能规划")):

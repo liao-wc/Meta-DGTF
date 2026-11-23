@@ -1,0 +1,102 @@
+{
+ "schema": "dgtf.recorder_replay.v1",
+ "ts": "2026-11-23T19:45:00+08:00",
+ "app": "2.16.15",
+ "e2e": [
+  {
+   "stage": "start",
+   "elapsed_s": 1.31,
+   "stop": "ok",
+   "text": "",
+   "exists": null
+  },
+  {
+   "stage": "launch",
+   "elapsed_s": 0.27,
+   "stop": "ok",
+   "text": "",
+   "exists": null
+  },
+  {
+   "stage": "focus",
+   "elapsed_s": 0.15,
+   "stop": "ok",
+   "text": "",
+   "exists": null
+  },
+  {
+   "stage": "clicktxt",
+   "elapsed_s": 1.09,
+   "stop": "ok",
+   "text": "",
+   "exists": null
+  },
+  {
+   "stage": "type",
+   "elapsed_s": 0.33,
+   "stop": "ok",
+   "text": "",
+   "exists": null
+  },
+  {
+   "stage": "clickbtn",
+   "elapsed_s": 0.45,
+   "stop": "ok",
+   "text": "",
+   "exists": null
+  },
+  {
+   "stage": "stop",
+   "elapsed_s": 0.18,
+   "stop": "ok",
+   "text": "",
+   "exists": null
+  },
+  {
+   "stage": "output1",
+   "elapsed_s": null,
+   "stop": null,
+   "text": "clicked:APP RECORDREPLAY 123",
+   "exists": true
+  },
+  {
+   "stage": "launch2",
+   "elapsed_s": 0.15,
+   "stop": "ok",
+   "text": "",
+   "exists": null
+  },
+  {
+   "stage": "focus2",
+   "elapsed_s": 0.1,
+   "stop": "ok",
+   "text": "",
+   "exists": null
+  },
+  {
+   "stage": "replay",
+   "elapsed_s": 7.85,
+   "stop": "ok",
+   "text": "",
+   "exists": null
+  },
+  {
+   "stage": "output2",
+   "elapsed_s": null,
+   "stop": null,
+   "text": "clicked:APP RECORDREPLAY 123",
+   "exists": true
+  }
+ ],
+ "recorded_events": 105,
+ "duration_s": 6.31,
+ "replay_duration_s": 7.74,
+ "output1": "clicked:APP RECORDREPLAY 123",
+ "output2": "clicked:APP RECORDREPLAY 123",
+ "audit": {
+  "ok": true,
+  "rows": 250,
+  "broken": []
+ },
+ "ok": true
+}
