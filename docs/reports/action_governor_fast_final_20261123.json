@@ -1,0 +1,36 @@
+{
+ "schema": "dgtf.action_governor_fast_final.v1",
+ "ts": "2026-11-23T18:30:00+08:00",
+ "app": "2.16.4",
+ "natural_language_fast_path": {
+  "create": {
+   "elapsed_s": 0.12,
+   "status": "done"
+  },
+  "read": {
+   "elapsed_s": 0.12,
+   "status": "done"
+  },
+  "shell": {
+   "elapsed_s": 0.18,
+   "status": "done"
+  },
+  "destructive_delete_absolute": {
+   "elapsed_s": 0.13,
+   "status": "done",
+   "stop": "approval_required",
+   "file_still_exists": true
+  },
+  "approve": {
+   "status": "done",
+   "file_deleted": true
+  }
+ },
+ "audit": {
+  "ok": true,
+  "rows": 62,
+  "broken": []
+ },
+ "tests": "test_action_governor 6 PASS",
+ "ok": true
+}

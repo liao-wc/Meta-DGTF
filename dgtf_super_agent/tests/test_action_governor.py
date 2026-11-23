@@ -42,5 +42,18 @@ class TestActionGovernor(unittest.TestCase):
         self.assertIn("rows", v)
 
 
+    def test_fast_plan_common_actions(self):
+        p = ag.fast_plan("帮我创建一个文件 tmp/a.txt，内容写 OK")
+        self.assertEqual(p["tool"], "file_write")
+        self.assertEqual(p["args"]["path"], "tmp/a.txt")
+        p = ag.fast_plan("读取文件 tmp/a.txt")
+        self.assertEqual(p["tool"], "file_read")
+        p = ag.fast_plan("帮我执行 echo X 并告诉我输出")
+        self.assertEqual(p["tool"], "shell")
+        self.assertEqual(p["args"]["command"], "echo X")
+        p = ag.fast_plan("删除文件 tmp/a.txt")
+        self.assertEqual(p["tool"], "file_delete")
+
+
 if __name__ == "__main__":
     unittest.main()
