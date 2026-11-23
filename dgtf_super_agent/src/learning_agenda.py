@@ -234,6 +234,12 @@ def _put_facts(domain: str, facts: dict, evidence=None, confidence=0.9) -> int:
     return n
 
 
+def record_facts(domain: str, facts: dict, evidence=None, confidence=0.9) -> int:
+    """Public, explicit fact recording used by other self modules."""
+    return _put_facts(str(domain or "tools_practice"), facts or {},
+                      evidence=evidence, confidence=confidence)
+
+
 def _stale(rec: dict, ttl: float) -> bool:
     try:
         return time.time() - float(rec.get("observed_at") or 0) > ttl
