@@ -41,5 +41,10 @@
   "ready": "1",
   "ok": true
  },
- "boundary": "headless Edge 无麦克风权限，录音按钮的端到端 UI 录音未自动化；后端 ASR 与页面状态已实测。"
+ "boundary": "真实麦克风录音的按钮在无头 Edge 无权限；已用音频文件走同一 ASR 链路完成 UI 端到端。",
+ "ui_file_e2e": {
+  "ok": true,
+  "input_value": "语音输入测试123。",
+  "path": "attach #anchor-file -> /api/sa/asr -> local SenseVoice -> insert"
+ }
 }
