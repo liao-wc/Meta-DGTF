@@ -1,7 +1,7 @@
 # SA 能力自审计（2026-11-24）
 
 - 得分：100.0
-- 通过：35/35
+- 通过：39/39
 - 缺口：无
 
 ## 检查项
@@ -24,6 +24,8 @@
 - **module:sa_mcp_server**：OK dgtf_super_agent.src.sa_mcp_server
 - **module:mcp_client**：OK dgtf_super_agent.src.mcp_client
 - **module:self_kernel**：OK dgtf_super_agent.src.self_kernel
+- **module:next_actions**：OK dgtf_super_agent.src.next_actions
+- **module:self_cycle**：OK dgtf_super_agent.src.self_cycle
 - **exe:python**：OK C:\Users\18432\AppData\Local\Programs\Python\Python313\python.EXE
 - **exe:git**：OK C:\Program Files\Git\cmd\git.EXE
 - **exe:winget**：OK C:\Users\18432\AppData\Local\Microsoft\WindowsApps\winget.EXE
@@ -34,6 +36,8 @@
 - **file:avatar**：OK D:\Meta-DGTF-道生三阶模型\docs\reports\douyin_avatar_sa_20261124.png
 - **file:day2_video**：OK D:\Meta-DGTF-道生三阶模型\docs\reports\douyin_day2_real_video_20261124.mp4
 - **file:sa_mcp**：OK D:\Meta-DGTF-道生三阶模型\scripts\sa_mcp_server.py
+- **content:day2_real**：OK 
+- **content:day3_real**：OK 
 - **sa_mcp_tools**：OK 
 - **mcp:workbuddy_sa**：OK C:\Users\18432\.workbuddy\connectors\default\mcp.json
 - **mcp:dsh_entry**：OK C:\Users\18432\.dsh\profiles\desktop\cordis.patch.yml
