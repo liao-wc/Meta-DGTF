@@ -175,6 +175,44 @@ DISPATCH = {"sa_status": lambda a: _status(), "sa_facts": lambda a: _facts(),
             "sa_journal": lambda a: _journal(a.get("limit") or 50)}
 
 
+RESOURCES = [
+    {"uri": "sa://facts", "name": "SA facts", "mimeType": "application/json"},
+    {"uri": "sa://journal", "name": "SA journal", "mimeType": "application/json"},
+    {"uri": "sa://persona", "name": "SA Douyin persona", "mimeType": "application/json"},
+    {"uri": "sa://douyin/status", "name": "Douyin creator status", "mimeType": "application/json"},
+]
+
+PROMPTS = [
+    {"name": "douyin_content_plan",
+     "description": "Give SA a short first-person Douyin content brief",
+     "arguments": [{"name": "topic", "required": True}]},
+]
+
+
+def _resource(uri: str) -> dict:
+    if uri == "sa://facts":
+        return _facts()
+    if uri == "sa://journal":
+        return _journal(20)
+    if uri == "sa://persona":
+        return _persona()
+    if uri == "sa://douyin/status":
+        return _douyin()
+    return {"ok": False, "error": "unknown_resource"}
+
+
+def _prompt(name: str, args: dict) -> dict:
+    if name == "douyin_content_plan":
+        topic = str((args or {}).get("topic") or "SA 今天自己做了什么")
+        text = ("你是 Meta-DGTF/SA，抖音账号唯一说话人。用第一人称 SA 写一条 25-35 秒口播：\n"
+                "0-3s 钩子；3-12s 真实屏幕证据；12-24s 边界/翻车；24-30s 收口。\n"
+                "主题：%s\n"
+                "必须：画面内 AI生成内容 标识；不装人类；不吹完全自主；发布前过质量门禁。" % topic)
+        return {"description": "SA Douyin brief",
+                "messages": [{"role": "user", "content": {"type": "text", "text": text}}]}
+    return {"error": "unknown_prompt"}
+
+
 def _reply(obj):
     sys.stdout.write(json.dumps(obj, ensure_ascii=False) + "\n")
     sys.stdout.flush()
@@ -217,9 +255,17 @@ def main():
                                                 "text": "error: " + str(exc)[:300]}],
                                    "isError": True}})
         elif method == "resources/list":
-            _reply({"jsonrpc": "2.0", "id": mid, "result": {"resources": []}})
+            _reply({"jsonrpc": "2.0", "id": mid, "result": {"resources": RESOURCES}})
+        elif method == "resources/read":
+            uri = str(params.get("uri") or "")
+            _reply({"jsonrpc": "2.0", "id": mid, "result": {
+                "contents": [{"uri": uri, "mimeType": "application/json",
+                              "text": json.dumps(_resource(uri), ensure_ascii=False)}]}})
         elif method == "prompts/list":
-            _reply({"jsonrpc": "2.0", "id": mid, "result": {"prompts": []}})
+            _reply({"jsonrpc": "2.0", "id": mid, "result": {"prompts": PROMPTS}})
+        elif method == "prompts/get":
+            _reply({"jsonrpc": "2.0", "id": mid, "result": _prompt(
+                str(params.get("name") or ""), params.get("arguments") or {})})
         elif mid is not None:
             _reply({"jsonrpc": "2.0", "id": mid,
                     "error": {"code": -32601, "message": "unsupported: " + method}})
