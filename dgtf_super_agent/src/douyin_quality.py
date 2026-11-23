@@ -95,7 +95,7 @@ def inspect_video(path: str) -> dict:
         pass
     label = ("AI生成" in label_text.replace(" ", "")
              or "AI 生成" in label_text or "AI生成内容" in label_text
-             or label_pixels >= 0.02)
+             or label_pixels >= 0.01)
     score = 0
     score += 20 if meta["duration"] >= 15 else 10
     score += 20 if motion >= 0.5 else 5
