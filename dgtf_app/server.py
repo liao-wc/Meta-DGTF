@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.2"
+APP_VERSION = "2.16.3"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1374,9 +1374,13 @@ def _autopilot_self_propose():
         return None
 
 
-def _autopilot_cycle():
-    """一轮常驻：安全提案自动确认并修复；不确定项留人工。"""
-    if not _autopilot_cfg_load().get("enabled", True):
+def _autopilot_cycle(force=False):
+    """一轮常驻：安全提案自动确认并修复；不确定项留人工。
+
+    force=True 时由总守护巡检/手动触发，即使 App autopilot 线程关闭也执行本
+    轮安全闭环+提案修复。
+    """
+    if not force and not _autopilot_cfg_load().get("enabled", True):
         return
     import time as _t
     props = [p for p in _list_proposals(300)
@@ -1494,8 +1498,26 @@ def _autopilot_action(action):
         return {"ok": prop is not None, "action": action,
                 "proposal": prop, "last_error": _AUTOPILOT.get("last_error", "")}
     if action == "cycle":
-        _autopilot_cycle()
-        return {"ok": True, "action": action,
+        # 手动/总守护触发放到后台线程，HTTP 立即返回，避免长修复阻塞巡检。
+        import threading as _th
+        if _AUTOPILOT.get("manual_cycle_running"):
+            return {"ok": True, "action": action, "started": False,
+                    "running": True,
+                    "last_error": _AUTOPILOT.get("last_error", "")}
+
+        def _run_cycle():
+            _AUTOPILOT["manual_cycle_running"] = True
+            try:
+                _autopilot_cycle(force=True)
+                _AUTOPILOT["last_manual_cycle"] = _t.time()
+            except Exception as _exc:
+                _AUTOPILOT["last_error"] = "%s: %s" % (
+                    type(_exc).__name__, str(_exc)[:200])
+            finally:
+                _AUTOPILOT["manual_cycle_running"] = False
+
+        _th.Thread(target=_run_cycle, daemon=True).start()
+        return {"ok": True, "action": action, "started": True,
                 "last_error": _AUTOPILOT.get("last_error", "")}
     return {"ok": False, "error": "未知常驻动作"}
 

@@ -588,6 +588,24 @@ class TestChiefGuardian(unittest.TestCase):
                                   encoding="utf-8").strip().splitlines()[-1])
             self.assertEqual(row["status"], "done")
 
+    def test_autopilot_cycle_runs_in_patrol(self):
+        with tempfile.TemporaryDirectory() as td:
+            calls = []
+            g = supervise(
+                td, {"app": {"ok": True, "pid": 1}},
+                cooldown_s=9999,
+                autopilot_client=lambda r: calls.append(1) or {
+                    "ok": True, "started": True})
+            supervise(
+                td, {"app": {"ok": True, "pid": 1}},
+                cooldown_s=9999,
+                autopilot_client=lambda r: calls.append(1) or {
+                    "ok": True, "started": True})
+            self.assertEqual(len(calls), 1)
+            self.assertIn("autopilot_cycle",
+                          [a.get("action") for a in g.get("actions") or []])
+            self.assertEqual(g["state"]["autopilot_cycles"], 1)
+
     def test_chief_restart_pid_change_is_not_external(self):
         with tempfile.TemporaryDirectory() as td:
             down = {"app": {"ok": False, "error": "down", "pid": 111,

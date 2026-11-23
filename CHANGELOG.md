@@ -1,3 +1,5 @@
+【App 2.16.3（2026-11-23，AUTOPILOT PATROL · 总守护巡检自动闭环+安全提案修复）】· 引擎 V2.4.1
+【巡检】移除 DSH 接管按钮；总守护每 10min 触发 autopilot cycle（后台线程，安全提案修复）；修复提案 tab 移到消费者结果后。
 【App 2.16.2（2026-11-23，LIBRARY OCR/RAG FIX）】· 引擎 V2.4.1
 【资料库】PDF 文本层/扫描件 OCR + 导入资料 RAG 命中修复。
 【App 2.16.1（2026-11-20，PERF ROUND39 · goals瘦身）】· 引擎 V2.4.1

@@ -16,7 +16,7 @@ let dgtfAgentStreaming = false;
 let dgtfAgentRunId = '';
 let dgtfAgentLastTask = '';
 let dgtfAgentHasUI = false;
-let modeView = {active: '', sa: null, dsh: null};
+let modeView = {active: '', sa: null, dsh: null, normal: null};
 let historyView = {sa: false, dsh: false};
 let historyReturn = {sa: null, dsh: null};
 let dgtfAgentSession = '';
@@ -1368,8 +1368,7 @@ function renderMeta() {
           verified: t.quality_retry_verified
         })) + '">' + esc("质量重试 · " + _qrLabel) + '</span>');
     }
-    bits.push(`<span class="rl-mode" data-mode="${esc(_mode.id)}" title="${esc(_hint)}">`
-      + `模式 · ${esc(_label)}${_eng ? ' / ' + esc(_eng) : ''}</span>`);
+    /* 模式/引擎标签按用户要求不再显示，只保留质量预期与耗时等运行信息。 */
   }
   /* ★ 起始用**任务自己的** started_at：与 ended_at 同源。
      之前写的是 「m.started_at || t.started_at」，而 lanes 是异步刷新的 ——
@@ -1761,6 +1760,25 @@ async function saveDgtfAgentConfig() {
 
 
 let saHistoryRows = null;
+let saHistoryDshRows = [];
+let saHistoryNormalRows = [];
+
+function saHistoryAllRows() {
+  const out = [];
+  const seen = {};
+  (saHistoryRows || []).concat(saHistoryDshRows || [], saHistoryNormalRows || [])
+    .forEach(function (x) {
+      if (!x) return;
+      const k = String(x.kind || '') + ':' + String(x.id || '');
+      if (!x.id || seen[k]) return;
+      seen[k] = 1;
+      out.push(x);
+    });
+  out.sort(function (a, b) {
+    return Number(b.updated_at || 0) - Number(a.updated_at || 0);
+  });
+  return out;
+}
 
 function _saHistPick(v) {
   v = String(v || '');
@@ -1780,10 +1798,23 @@ function _saHistPick(v) {
     switchSaSessionLive(_csid, 'child', saSessionHeaderLabel('child', _csid));
     return;
   }
-  const kind = v.indexOf('dsh:') === 0 ? 'dsh' : 'sa';
-  const id = v.slice(kind === 'dsh' ? 4 : 3);
-  if (kind === 'dsh') { resumeDshChat(id).catch(function () {}); }
-  else {
+  const kind = v.indexOf('dsh:') === 0 ? 'dsh'
+    : (v.indexOf('normal:') === 0 ? 'normal' : 'sa');
+  const id = v.slice(kind === 'dsh' ? 4 : (kind === 'normal' ? 7 : 3));
+  if (kind === 'dsh') { resumeDshChat(id).catch(function () {}); return; }
+  if (kind === 'normal') {
+    const row = saHistoryAllRows().find(function (x) {
+      return x.kind === 'normal' && String(x.id) === id;
+    });
+    try { _saHistOpen(false); } catch (_) {}
+    try {
+      if (dshMode) toggleDshMode(false, true);
+      if (dgtfAgentMode) setDgtfAgentMode(false);
+      if (row && row.chat && typeof openChat === 'function') openChat(row.chat);
+    } catch (_) {}
+    return;
+  }
+  {
     /* 选中历史后立即给出可见反馈，避免停在首屏像“没反应” */
     try {
       const rl = document.querySelector('#runlog');
@@ -1804,7 +1835,7 @@ function _saHistPick(v) {
 function renderSaHistoryOptions() {
   const sel = $('#sa-history-select');
   if (!sel) return;
-  const rows = saHistoryRows;
+  const rows = saHistoryAllRows();
   const _childOpts = Object.keys(window.__saChildNames || {})
     .sort(function (a, b) {
       const na = Number(String(window.__saChildNames[a] || "").replace(/\D/g, "")) || 0;
@@ -1847,15 +1878,62 @@ function renderSaHistoryOptions() {
   }, ms);
 });
 
+let saHistoryNormalLoading = false;
+let saHistoryNormalLoaded = false;
+async function loadNormalChatsForHistory() {
+  if (saHistoryNormalLoading || saHistoryNormalLoaded) return;
+  saHistoryNormalLoading = true;
+  try {
+    const d = await api('/api/chats');
+    const chats = (d && d.chats) || [];
+    const seen = {};
+    (saHistoryRows || []).forEach(function (x) {
+      seen[String(x.kind || '') + ':' + String(x.id || '')] = 1;
+    });
+    const extra = chats.map(function (c) {
+      const ts = Number(c.ended_at || c.started_at || c.created_at || 0);
+      return {
+        kind: 'normal', id: String(c.id || ''),
+        title: String(c.question || c.id || '普通对话'),
+        n: 0,
+        updated_at: ts > 1e12 ? ts / 1000 : ts,
+        status: String(c.status || ''),
+        running: String(c.status || '') === 'running',
+        chat: c,
+      };
+    }).filter(function (x) { return !!x.id; });
+    saHistoryNormalRows = extra;
+    renderSaHistoryOptions();
+    _saHistRenderList();
+    saHistoryNormalLoaded = true;
+  } catch (_) {
+    saHistoryNormalLoaded = false;
+  } finally {
+    saHistoryNormalLoading = false;
+  }
+}
+
 async function loadSaHistoryOptions() {
   const sel = $('#sa-history-select');
   if (!sel) return;
   try {
     const d = await api('/api/super_agent/sessions?include_dsh=0&limit=80');
-    saHistoryRows = (d && d.sessions) || [];
+    const incoming = (d && d.sessions) || [];
+    const keep = (saHistoryRows || []).filter(function (x) {
+      return x && x.kind && x.kind !== 'sa';
+    });
+    const seen = {};
+    incoming.forEach(function (x) { seen['sa:' + x.id] = 1; });
+    saHistoryRows = incoming.concat(keep.filter(function (x) {
+      return !seen[String(x.kind) + ':' + String(x.id)];
+    }));
+    saHistoryRows.sort(function (a, b) {
+      return Number(b.updated_at || 0) - Number(a.updated_at || 0);
+    });
     renderSaHistoryOptions();
     try { _saHistRenderList(); } catch (_) {}
     try { loadSaDshHistoryOptions(); } catch (_) {}
+    try { loadNormalChatsForHistory(); } catch (_) {}
   } catch (_) {
     if (saHistoryRows === null) saHistoryRows = [];
     try { _saHistRenderList(); } catch (_) {}
@@ -1882,17 +1960,10 @@ async function loadSaDshHistoryOptions() {
         updated_at: ts > 1e12 ? ts / 1000 : ts,
         running: !!x.running,
       };
-    }).filter(function (x) {
-      return x.id && !seen['dsh:' + x.id];
-    });
-    if (extra.length) {
-      saHistoryRows = (saHistoryRows || []).concat(extra);
-      saHistoryRows.sort(function (a, b) {
-        return Number(b.updated_at || 0) - Number(a.updated_at || 0);
-      });
-      renderSaHistoryOptions();
-      _saHistRenderList();
-    }
+    }).filter(function (x) { return !!x.id; });
+    saHistoryDshRows = extra;
+    renderSaHistoryOptions();
+    _saHistRenderList();
     saHistoryDshLoaded = true;
   } catch (_) {
     saHistoryDshLoaded = false;
@@ -2014,6 +2085,7 @@ async function loadDgtfAgentProposals() {
 let goalExecAutoShown = false;
 
 async function maybeAutoShowGoalExecution() {
+  if (window.__saFirstScreenHold) return;
   if (Date.now() < (window.__suppressAutoConversationUntil || 0)) return;
   if (goalExecTimer) return;
   if (Date.now() < (window.__goalStoppedUntil || 0)) return;
@@ -4890,6 +4962,7 @@ async function loadDgtfAgentTrace(sidArg) {
     box.classList.remove('hidden', 'fading');
     document.body.classList.remove('stage-empty');
     document.body.classList.add('stage-run');
+    try { renderSaFilesLinks(); } catch (_) {}
     const _srow = (saHistoryRows || []).find(function (x) { return x.id === sid; });
     const _stitle = (_srow && (_srow.last_task || _srow.title)) || ('历史会话 · ' + sid);
     const q = $('#rl-question'); if (q) q.textContent = _viewId;
@@ -6348,7 +6421,7 @@ function showDgtfAgentShell(question) {
   if (bd) { bd.className = 'badge running'; bd.textContent = '运行中'; }
   const retry = $('#rl-retry'); if (retry) retry.classList.add('hidden');
   const earlier = $('#rl-earlier'); if (earlier) earlier.classList.add('hidden');
-  const files = $('#rl-files'); if (files) files.innerHTML = '';
+  try { renderSaFilesLinks(); } catch (_) {}
   body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">Super Agent · 运行中</div>'
     + '<div class="rl-line"><span class="rl-txt">运行中…（dry 秒级；v2 真实 LLM 可能需要数十秒）</span></div></div>';
   body.dataset.html = body.innerHTML;
@@ -6356,6 +6429,72 @@ function showDgtfAgentShell(question) {
   updateRlBar();
   return body;
 }
+
+/* ── SA 模式：产物 / 运行日志 / json 三个右侧入口（与普通模式一致）── */
+function _saFilesDownload(name, text, mime) {
+  try {
+    const blob = new Blob([String(text == null ? '' : text)],
+      {type: mime || 'application/octet-stream'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    return true;
+  } catch (_) { return false; }
+}
+function renderSaFilesLinks() {
+  if (!dgtfAgentMode) return;
+  const f = document.getElementById('rl-files');
+  if (!f) return;
+  const bd = document.getElementById('rl-badge');
+  const st = (bd && bd.classList.contains('done')) ? 'done'
+    : ((bd && bd.classList.contains('error')) ? 'error' : 'running');
+  f.className = 'rl-files st-' + st;
+  f.innerHTML =
+    '<a href="#" class="rl-file sa-file" data-sa-file="outputs"><span>产物</span></a>'
+    + '<a href="#" class="rl-file sa-file" data-sa-file="log"><span>运行日志</span></a>'
+    + '<a href="#" class="rl-file sa-file" data-sa-file="json"><span>json</span></a>';
+}
+if (!window.__saFilesBound) {
+  window.__saFilesBound = true;
+  document.addEventListener('click', function (e) {
+    const a = e.target && e.target.closest
+      && e.target.closest('.sa-file[data-sa-file]');
+    if (!a) return;
+    e.preventDefault();
+    const kind = a.getAttribute('data-sa-file');
+    const sid = String(window.__saCurrentSid || '').trim();
+    const stamp = sid || ('sa-' + Date.now().toString(36));
+    const body = document.getElementById('runlog-body');
+    const text = String(body ? body.innerText : '');
+    if (kind === 'outputs') {
+      try { openSheet('view-lib'); } catch (_) {}
+      return;
+    }
+    if (kind === 'log') {
+      const ok = _saFilesDownload(stamp + '.run.log', text, 'text/plain;charset=utf-8');
+      if (window.__saToast) window.__saToast(ok ? '运行日志已导出' : '导出失败');
+      return;
+    }
+    if (kind === 'json') {
+      const data = {
+        session_id: sid,
+        question: (document.getElementById('rl-question') || {}).textContent || '',
+        meta: (document.getElementById('rl-meta') || {}).textContent || '',
+        badge: (document.getElementById('rl-badge') || {}).textContent || '',
+        text: text,
+        exported_at: new Date().toISOString(),
+      };
+      const ok = _saFilesDownload(stamp + '.json',
+        JSON.stringify(data, null, 2), 'application/json;charset=utf-8');
+      if (window.__saToast) window.__saToast(ok ? 'json 已导出' : '导出失败');
+    }
+  });
+}
+
 
 function renderDgtfAgentResult(question, d) {
   const team = (d && d.team) || {};
@@ -7692,6 +7831,7 @@ function enterDgtfAgentConversation() {
   document.body.classList.remove("stage-empty");
   document.body.classList.add("stage-run");
   if (rl) rl.classList.remove("hidden");
+  try { renderSaFilesLinks(); } catch (_) {}
   /* 只有 DSH 接管模式才轮询 DSH 会话；本地自主循环模式不拉 DSH transcript。 */
   if (dgtfAgentCfg && dgtfAgentCfg.dsh_super_agent_takeover === true) {
     try { startSaDshEmbed(); } catch (_) {}
@@ -8922,9 +9062,11 @@ function snapshotRlView() {
   const rl = $('#runlog');
   if (!body || !rl || !body.innerHTML.trim()) return null;
   const q = $('#rl-question'), meta = $('#rl-meta'), bd = $('#rl-badge');
-  const bar = $('#dsh-conv-bar');
+  const bar = $('#dsh-conv-bar'), files = $('#rl-files');
   return {
     body: body.innerHTML,
+    files: files ? files.innerHTML : '',
+    filesClass: files ? files.className : '',
     question: q ? q.textContent : '',
     meta: meta ? meta.textContent : '',
     badgeClass: bd ? bd.className : '',
@@ -8946,6 +9088,11 @@ function restoreSnapshot(mode, v) {
   if (q) q.textContent = v.question;
   if (meta) meta.textContent = v.meta;
   if (bd) { bd.className = v.badgeClass; bd.textContent = v.badgeText; }
+  const files = $('#rl-files');
+  if (files && typeof v.files === 'string') {
+    files.innerHTML = v.files;
+    if (v.filesClass) files.className = v.filesClass;
+  }
   const bar = $('#dsh-conv-bar');
   if (bar) {
     bar.className = v.barClass;
@@ -9098,7 +9245,7 @@ function setDgtfAgentMode(on) {
   const p = $('#pill-dgtf-agent');
   if (p) p.classList.toggle('on', dgtfAgentMode);
   const hwrap = $('#sa-history-wrap');
-  if (hwrap) hwrap.classList.toggle('hidden', !dgtfAgentMode);
+  if (hwrap) hwrap.classList.toggle('hidden', !!dshMode);
   if (dgtfAgentMode) showSaHistoryOptions();
 
   const q = $('#question');
@@ -9123,13 +9270,46 @@ function setDgtfAgentMode(on) {
       if (rlSa) rlSa.classList.add('hidden');
     }
     if (q) applyPlaceholder('Super Agent：输入任务后按回车/发送，自动调度本地 / DSH / 团队并显示过程与结果', false);
+    /* 模式隔离：进入 SA 前把普通模式的对话快照存起来；再切回普通模式时原样恢复。 */
+    if (!_was && !dshMode) {
+      const _rl = document.getElementById('runlog');
+      if (modeView.active !== 'sa' && _rl && !_rl.classList.contains('hidden')
+          && !document.body.classList.contains('stage-empty')) {
+        captureModeView('normal');
+      }
+      if (modeView.sa) {
+        restoreModeView('sa');
+      } else {
+        const _b = document.getElementById('runlog-body');
+        if (_b) _b.innerHTML = '';
+        if (_rl) _rl.classList.add('hidden');
+        document.body.classList.add('stage-empty');
+        document.body.classList.remove('stage-run');
+      }
+    }
   } else {
     stopSaDshEmbed();
     stopUnifiedSaHomeView();
+    const _dshBar = document.querySelector('#dsh-conv-bar');
+    if (_dshBar) _dshBar.className = 'dsh-conv-bar hidden';
+    /* 模式隔离：退出 SA 时恢复普通模式最后一段对话，绝不把 SA 内容留在普通视图。 */
+    if (_was && !dshMode) {
+      if (modeView.normal) {
+        restoreModeView('normal');
+      } else if (!document.body.classList.contains('stage-empty')) {
+        const _rl = document.getElementById('runlog');
+        const _b = document.getElementById('runlog-body');
+        if (_b) _b.innerHTML = '';
+        if (_rl) _rl.classList.add('hidden');
+        document.body.classList.add('stage-empty');
+        document.body.classList.remove('stage-run');
+      }
+    }
   }
   if (!dgtfAgentMode && !dshMode) {
     if (q) applyPlaceholder(Q_PLACEHOLDER, false);
   }
+  if (dgtfAgentMode) { try { renderSaFilesLinks(); } catch (_) {} }
 }
 
 function toggleDshMode(on, silent) {
@@ -9156,7 +9336,7 @@ function toggleDshMode(on, silent) {
   const dhw = $('#dsh-history-wrap');
   if (dhw) dhw.classList.toggle('hidden', !dshMode);
   const shw = $('#sa-history-wrap');
-  if (shw) shw.classList.toggle('hidden', dshMode || !dgtfAgentMode);
+  if (shw) shw.classList.toggle('hidden', !!dshMode);
   dshAttachTaskId = null;  // 模式隔离：不再把普通任务自动挂到 DSH 会话
   if (q) applyPlaceholder(dshMode
     ? 'DSH Agent：输入任务，读取项目文件 / outputs 产物 / app 导入文件…'
@@ -9256,9 +9436,9 @@ async function loadDshChats() {
 function updateDshConvBar() {
   const bar = document.querySelector('#dsh-conv-bar');
   if (!bar) return;
-  const _liveView = !!(dshCurrent && dshCurrent.live);
-  bar.classList.toggle('hidden', !(dshMode || _liveView));
-  if (!(dshMode || _liveView)) return;
+  /* 这句是 DSH 模式专属状态栏：普通/SA 会话绝不允许残留。 */
+  bar.classList.toggle('hidden', !dshMode);
+  if (!dshMode) return;
   const cur = document.querySelector('#dsh-conv-current');
   const run = document.querySelector('#dsh-conv-running');
   const turns = (dshConversation && dshConversation.turns) || [];
@@ -10116,6 +10296,7 @@ async function submitAgentTaskFromComposer(question) {
 
 async function startRun() {
   dgtfAgentViewActive = false;
+  if (!dgtfAgentMode && !dshMode) modeView.active = 'normal';
   logFollow = true;
   const question = $('#question').value.trim();
   if (!question) { alert('请先输入问题'); return; }
@@ -12723,6 +12904,8 @@ function renderChats(items) {
 }
 
 async function openChat(c) {
+  const _dshBar = document.querySelector('#dsh-conv-bar');
+  if (_dshBar) { _dshBar.className = 'dsh-conv-bar hidden'; }
   if (!c) return;
   if (c.live) {
     if (!taskData[c.id]) {
@@ -12996,6 +13179,7 @@ async function finishSaConversationHome(skipServer) {
   window.__saPendingEntry = null;
   window.__saPendingPromise = null;
   window.__saFirstScreenHold = true;
+  window.__suppressAutoConversationUntil = Date.now() + 30000;
   dgtfAgentStreaming = false;
   dgtfAgentViewActive = false;
   try { setRunBtn("send"); } catch (_) {}
@@ -13003,6 +13187,15 @@ async function finishSaConversationHome(skipServer) {
   window.__saViewGen = (window.__saViewGen || 0) + 1;
   try { if (typeof stopSaDshEmbed === "function") stopSaDshEmbed(); } catch (_) {}
   historyView.sa = false; historyReturn.sa = null; showHistoryBack("sa", false);
+  /* 普通模式任务也一并清空锁定，避免轮询把刚清掉的会话重新铺回首屏。 */
+  try {
+    chatMode = 'live';
+    activeChat = null;
+    followLatest = false;
+    archivedTask = null;
+    archiveLanes = { text: {}, stats: {}, meta: {} };
+    lanes.tid = null; lanes.text = {}; lanes.stats = {}; lanes.meta = {};
+  } catch (_) {}
   const rb = document.getElementById("runlog-body");
   if (rb) { rb.innerHTML = ""; delete rb.dataset.html; }
   const rl = document.getElementById("runlog");
@@ -15231,10 +15424,10 @@ async function refreshAgentAll() {
    改成「打开面板只拉当前标签页需要的组，切标签再补」；「刷新全部库」和各类写操作
    之后的刷新仍然全量（它们本来就是要全量对齐），传 scope 才走懒加载。 */
 const AGENT_GROUPS_BY_TAB = {
-  0: ['tasks'], 1: ['results'], 2: ['knowledge', 'hot'],
-  3: ['chats', 'sessions'], 4: ['artifacts', 'outputs'],
-  5: ['proposals'], 6: [], 7: ['schedule'], 8: ['schedule'], 9: ['hot'],
-  10: [],
+  0: ['tasks'], 1: ['results'], 2: ['proposals'],
+  3: ['knowledge', 'hot'], 4: ['chats', 'sessions'],
+  5: ['artifacts', 'outputs'], 6: [], 7: ['schedule'], 8: ['schedule'],
+  9: ['hot'], 10: [],
 };
 function agentTabScope(idx) {
   const g = AGENT_GROUPS_BY_TAB[Number(idx) || 0] || [];
@@ -15786,7 +15979,7 @@ async function refreshAgentKnowledge(mode) {
       await resumeDshChat(r.conversation_id);
     }
     if (items.length) {
-      const tab = document.querySelector('[data-agent-tab="2"]');
+      const tab = document.querySelector('[data-agent-tab="3"]');
       if (tab) tab.click();
     }
   } catch (e) {
@@ -16930,10 +17123,6 @@ initDgtfAgentConfig();
       openSheet(b.dataset.sheet);
     });
   });
-  const _vizQuick = $('#viz-quick-btn');
-  if (_vizQuick) _vizQuick.addEventListener('click', function () {
-    try { openSheet('sa-viz'); } catch (_) {}
-  });
   const _shc = $('#sheet-close');
   if (_shc) _shc.addEventListener('click', closeSheet);
   /* 参数页底栏的**两个出口**（★ R38：底栏是 `.sheet` 的直接子项、参数两页共用）：
@@ -17370,8 +17559,6 @@ initDgtfAgentConfig();
   }
   const _agentNew = $('#agent-new');
   if (_agentNew) _agentNew.addEventListener('click', () => autoAgent('task'));
-  const _agentAuto = $('#agent-auto');
-  if (_agentAuto) _agentAuto.addEventListener('click', () => autoAgent('full'));
   const _dshPill = $('#pill-dsh');
   if (_dshPill) _dshPill.addEventListener('click', async () => {
     if (dshMode) { toggleDshMode(false, true); return; }
@@ -21719,7 +21906,7 @@ function _saHistRenderList() {
     box.innerHTML = '<div class="sa-hist-empty">正在载入历史会话…</div>';
     return;
   }
-  let rows = (saHistoryRows || []);
+  let rows = saHistoryAllRows();
   // 默认隐藏自检/测试会话（约 14%），否则真实对话会被淹没
   if (!showTest) rows = rows.filter(function (x) { return !x.is_test; });
   rows = rows.filter(function (x) {
@@ -21733,7 +21920,8 @@ function _saHistRenderList() {
     return;
   }
   box.innerHTML = rows.map(function (x) {
-    const kind = x.kind === "dsh" ? "dsh" : "sa";
+    const kind = x.kind === "dsh" ? "dsh"
+      : (x.kind === "normal" ? "normal" : "sa");
     const val = kind + ":" + String(x.id || "");
     const title = String(x.title || x.last_task || x.id || "");
     const n = Number(x.n || x.turns || 0);
@@ -21741,7 +21929,8 @@ function _saHistRenderList() {
     return '<div class="sa-hist-item" data-v="' + esc(val) + '">'
       + '<span class="sa-hist-dot' + (running ? " run" : "") + '" title="'
       + (running ? "进行中" : "已完成") + '"></span>'
-      + '<span class="sa-hist-kind k-' + kind + '">' + (kind === "dsh" ? "DSH" : "SA") + "</span>"
+      + '<span class="sa-hist-kind k-' + kind + '">'
+      + (kind === "dsh" ? "DSH" : (kind === "normal" ? "对话" : "SA")) + "</span>"
       + (x.is_test ? '<span class="sa-hist-test">测试</span>' : "")
       + '<span class="sa-hist-t">' + esc(title) + "</span>"
       + '<span class="sa-hist-n">' + (n ? n + " 轮" : "") + "</span></div>";
@@ -22844,5 +23033,20 @@ function _saHistSearchRemote(q, showTest) {
     document.addEventListener('DOMContentLoaded', bind);
   } else {
     bind();
+  }
+})();
+
+/* 普通模式也提供统一历史会话入口 */
+(function initUnifiedHistoryEntry() {
+  'use strict';
+  function show() {
+    if (document.body.classList.contains('dsh-mode')) return;
+    const w = document.querySelector('#sa-history-wrap');
+    if (w) w.classList.remove('hidden');
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(show, 300); });
+  } else {
+    setTimeout(show, 300);
   }
 })();
