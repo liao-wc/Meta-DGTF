@@ -1,0 +1,45 @@
+{
+ "schema": "dgtf.local_sensevoice_asr.v1",
+ "ts": "2026-11-23T18:40:00+08:00",
+ "app": "2.16.4",
+ "dsh_config_same": {
+  "providerId": "sensevoice-local",
+  "precision": "int8",
+  "model": "model.int8.onnx",
+  "tokens": "tokens.txt",
+  "threads": 2,
+  "use_itn": true,
+  "segmentSeconds": 30
+ },
+ "status": {
+  "ok": true,
+  "provider": "sensevoice-local",
+  "model_dir": "C:\\Users\\18432\\.dsh\\speech-to-text\\sensevoice\\models\\sensevoice-onnx",
+  "ready": true,
+  "threads": 2,
+  "use_itn": true,
+  "official_fallback": true
+ },
+ "e2e": {
+  "tts_text": "语音输入测试一二三",
+  "asr_text": "语音输入测试123。",
+  "elapsed_s": 6.9,
+  "provider": "sensevoice-local",
+  "elapsed_warm_s": 0.4,
+  "api_warm_s": 0.4
+ },
+ "frontend": [
+  "点击录音/再点结束",
+  "转写插入光标位置",
+  "页面加载读取 /api/sa/asr/status",
+  "本地模型未就绪回退官方 ASR"
+ ],
+ "ok": true,
+ "ui": {
+  "data_tip": "点击录音：本地 SenseVoice（再点结束）",
+  "provider": "sensevoice-local",
+  "ready": "1",
+  "ok": true
+ },
+ "boundary": "headless Edge 无麦克风权限，录音按钮的端到端 UI 录音未自动化；后端 ASR 与页面状态已实测。"
+}

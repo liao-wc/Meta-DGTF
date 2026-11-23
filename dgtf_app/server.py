@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.4"
+APP_VERSION = "2.16.5"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20235,6 +20235,16 @@ class Handler(BaseHTTPRequestHandler):
             return self._serve_static("long_task.html")
         if p == "/api/csrf":
             return self._json({"csrf": _CSRF_TOKEN})
+        if p == "/api/sa/asr/status":
+            try:
+                from dgtf_super_agent.src import local_asr as _lasr
+                _st = _lasr.status()
+                _st["official_fallback"] = str(os.getenv(
+                    "DGTF_ASR_FALLBACK", "1")).lower() not in (
+                    "0", "false", "off", "no")
+                return self._json({"ok": True, **_st})
+            except Exception as _exc_st:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_st)[:200]}, 500)
         if p.startswith("/static/"):
             return self._serve_static(p[len("/static/"):])
 
@@ -24458,6 +24468,16 @@ class Handler(BaseHTTPRequestHandler):
                                    "mime": "audio/wav", "bytes": len(_raw)})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)[:200]}, 500)
+        if p == "/api/sa/asr/status":
+            try:
+                from dgtf_super_agent.src import local_asr as _lasr
+                _st = _lasr.status()
+                _st["official_fallback"] = str(os.getenv(
+                    "DGTF_ASR_FALLBACK", "1")).lower() not in (
+                    "0", "false", "off", "no")
+                return self._json({"ok": True, **_st})
+            except Exception as _exc_st:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_st)[:200]}, 500)
         if p == "/api/sa/asr":
             try:
                 _ap = self._read_json() or {}
@@ -24473,17 +24493,42 @@ class Handler(BaseHTTPRequestHandler):
                 _fd, _tmp = _tf.mkstemp(suffix=".wav")
                 with __import__("os").fdopen(_fd, "wb") as _fh:
                     _fh.write(_raw)
+                _local_err = ""
                 try:
+                    _provider = str(os.getenv("DGTF_ASR_PROVIDER",
+                                              "sensevoice-local")).strip().lower()
+                    if _provider not in ("official", "remote"):
+                        try:
+                            from dgtf_super_agent.src import local_asr as _lasr
+                            _lr = _lasr.transcribe_file(_tmp)
+                            if _lr.get("ok") and str(_lr.get("text") or "").strip():
+                                return self._json({
+                                    "ok": True, "text": str(_lr["text"]).strip(),
+                                    "provider": "sensevoice-local",
+                                    "model": _lasr.status().get("model", "")})
+                            _local_err = str(_lr.get("error") or "")
+                        except Exception as _le:  # noqa: BLE001
+                            _local_err = "%s: %s" % (
+                                type(_le).__name__, str(_le)[:160])
+                    _fallback = os.getenv("DGTF_ASR_FALLBACK", "1").lower() not in (
+                        "0", "false", "off", "no")
+                    if not _fallback:
+                        return self._json({"ok": False,
+                                           "error": _local_err or "local ASR empty",
+                                           "provider": "sensevoice-local"}, 502)
                     from dgtf_super_agent.src import official_tools as _ot2
                     _text, _st2 = _ot2.asr(_tmp)
+                    if _st2 != "ok":
+                        return self._json({"ok": False, "error": _st2,
+                                           "provider": "official"}, 502)
+                    return self._json({"ok": True, "text": _text,
+                                       "provider": "official",
+                                       "local_error": _local_err[:200]})
                 finally:
                     try:
                         __import__("os").unlink(_tmp)
                     except Exception:
                         pass
-                if _st2 != "ok":
-                    return self._json({"ok": False, "error": _st2}, 502)
-                return self._json({"ok": True, "text": _text})
             except Exception as _exc2:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc2)[:200]}, 500)
         if p == "/api/super_agent/route":
