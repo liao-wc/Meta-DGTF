@@ -329,6 +329,8 @@ def capabilities() -> list:
          "available": True, "evidence": "self_narrative.build"},
         {"id": "jq_cli", "label": "jq 1.8.1 CLI",
          "available": True, "evidence": "D:/DGTF_runtime_deps/bin/jq.exe"},
+        {"id": "ffmpeg_cli", "label": "ffmpeg 9.0.2 CLI",
+         "available": True, "evidence": "D:/DGTF_runtime_deps/bin/ffmpeg.exe"},
         {"id": "memory_search", "label": "长期记忆检索",
          "available": True, "evidence": "memory_search.search"},
         {"id": "memory_maintenance", "label": "记忆健康/重复检查",
