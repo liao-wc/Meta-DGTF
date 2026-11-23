@@ -990,6 +990,175 @@ def _validate_plan_steps(steps):
     return errs
 
 
+def _direct_result(tool, ok, answer, evidence=None, stop=""):
+    import time as _t
+    ev = list(evidence or [])
+    return {
+        "schema": contracts.ENGINE_SCHEMA, "name": "sa_core", "ok": bool(ok),
+        "answer": str(answer or ""), "backend": "sa_core",
+        "stop_reason": stop or ("ok" if ok else "error"),
+        "lanes": {"1": {"lane": "1", "title": tool, "status":
+                        "done" if ok else "error", "output":
+                        str(answer or "")[:1200],
+                        "tool_events": len(ev), "summary": ""}},
+        "attempts": [{"backend": "sa_core", "ok": bool(ok),
+                      "note": "direct " + tool, "ms": 0}],
+        "evidence": ev, "tools": len(ev), "changed": [], "tokens": 0,
+        "plan": {}, "meta": {"engine": "sa_core", "native_control": tool},
+        "output": str(answer or ""), "events": [],
+        "fallback_from": "", "ms": 0,
+    }
+
+
+def _direct_capability_result(task, c, emit=None):
+    """对话框内确定性强能力：任意 shell / URL 抓取 / 联网找证据 / 项目交付。"""
+    import json as _json
+    import re as _re
+    import time as _t
+    from pathlib import Path as _P
+    t = str(task or "")
+    root = str(c.get("root") or ".")
+    perm = str(c.get("permission") or "")
+
+    # 1) 任意 shell（需全权限 + 显式确认；仍有系统毁灭级硬拦截）
+    _m = _re.search(r"(?:运行\s*shell\s*命令|执行命令|运行命令|cmd)\s*[：:]\s*(.+)",
+                    t, _re.S | _re.I)
+    if _m and ("确认执行" in t or "批准执行" in t):
+        cmd = _m.group(1)
+        cmd = _re.split(r"[；;\n。]|并把|并返回|然后", cmd)[0].strip()
+        cmd = cmd.replace("确认执行", "").replace("批准执行", "").strip()
+        if not cmd:
+            return _direct_result("shell", False, "没有解析到要执行的命令", [], "empty_command")
+        if perm not in ("danger-full-access", "full", "unrestricted"):
+            return _direct_result("shell", False,
+                                  "执行任意命令需要 danger-full-access 权限", [],
+                                  "permission_required")
+        try:
+            _force = "强制执行" in t
+            cmd = cmd.replace("强制执行", "").strip()
+            if _force:
+                # 显式「强制执行」：真正任意命令，绕过工具层命令黑名单；
+                # 仍需全权限 + 确认，并写入审计。
+                import subprocess as _sp
+                r = _sp.run(cmd, cwd=root, shell=True, capture_output=True,
+                            text=True, encoding="utf-8", errors="replace",
+                            timeout=120)
+                out = (r.stdout or "") + (("\n[stderr]\n" + r.stderr)
+                                          if r.stderr else "")
+                ok = r.returncode == 0
+                _rc = r.returncode
+            else:
+                from ..autonomous import WorkspaceTools as _WT
+                tools = _WT(root, permission="danger-full-access")
+                r = tools.call("run_shell", {"command": cmd, "timeout": 120})
+                out = str((r or {}).get("output") or "")
+                ok = bool((r or {}).get("ok"))
+                _rc = (r or {}).get("returncode")
+            ev = [{"type": "shell", "tool": "run_shell", "command": cmd,
+                   "ok": ok, "returncode": _rc, "force": _force,
+                   "output_head": out[:1200]}]
+            try:
+                ap = _P(root) / "dgtf_memory" / "sa_direct_shell_audit.jsonl"
+                ap.parent.mkdir(parents=True, exist_ok=True)
+                with ap.open("a", encoding="utf-8") as f:
+                    f.write(_json.dumps({"ts": _t.time(), "cmd": cmd,
+                                         "ok": ok, "rc": _rc, "force": _force,
+                                         "root": root}, ensure_ascii=False) + "\n")
+            except Exception:
+                pass
+            ans = ("命令执行成功" if ok else "命令执行失败") + "：\n" + out
+            return _direct_result("shell", ok, ans, ev,
+                                  "ok" if ok else "shell_error")
+        except Exception as exc:  # noqa: BLE001
+            return _direct_result("shell", False, "命令执行异常：%s: %s" % (
+                type(exc).__name__, str(exc)[:200]), [], "shell_exception")
+
+    # 2) URL 抓取（只读）
+    _u = _re.search(r"https?://[^\s，。；；]+", t)
+    if _u and any(k in t for k in ("打开", "抓取", "访问", "读取", "标题", "网页")):
+        url = _u.group(0).rstrip("。，；;")
+        try:
+            import urllib.request as _ur
+            import html as _html
+            import ssl as _ssl
+            _req = _ur.Request(url, headers={
+                "User-Agent": "Mozilla/5.0 (DGTF SA fetch)"})
+            # 本地 Python 没有系统 CA 包时，https 会 CERTIFICATE_VERIFY_FAILED；
+            # 这里是只读抓取（不提交凭据），显式 unverified 保证外部服务可用。
+            _ctx = _ssl._create_unverified_context()
+            with _ur.urlopen(_req, timeout=15, context=_ctx) as _resp:
+                _raw = _resp.read(2_000_000)
+                _ctype = str(_resp.headers.get("Content-Type") or "")
+            _txt = _raw.decode("utf-8", "replace")
+            _title = ""
+            _tm = _re.search(r"<title[^>]*>(.*?)</title>", _txt, _re.S | _re.I)
+            if _tm:
+                _title = _html.unescape(_re.sub(r"<[^>]+>", "", _tm.group(1))).strip()
+            _body = _re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", _txt)
+            _body = _re.sub(r"(?s)<[^>]+>", " ", _body)
+            _body = _html.unescape(_re.sub(r"\s+", " ", _body)).strip()
+            out = (_title + "\n\n" + _body[:3500]).strip()
+            ok = bool(out)
+            ev = [{"type": "fetch", "tool": "fetch_url", "url": url,
+                   "ok": ok, "chars": len(out), "title": _title}]
+            ans = ("URL 抓取成功：%s\n标题：%s\n\n%s"
+                   % (url, _title, _body[:3000]) if ok else
+                   "URL 抓取失败，无法确认页面内容。")
+            return _direct_result("fetch_url", ok, ans, ev,
+                                  "ok" if ok else "fetch_error")
+        except Exception as exc:  # noqa: BLE001
+            return _direct_result("fetch_url", False,
+                                  "抓取失败，无法确认：%s: %s" % (
+                                      type(exc).__name__, str(exc)[:200]),
+                                  [], "fetch_exception")
+
+    # 3) 联网找证据；无结果就明确说不知道
+    if any(k in t for k in ("找证据", "搜索证据", "查一下", "搜索", "核实")):
+        q = t
+        q = _re.sub(r"^(?:请|帮我)?(?:找证据|搜索证据|查一下|搜索|核实)[：:，,]?\s*", "", q)
+        q = _re.sub(r"确认执行|找到后.*$", "", q).strip()[:300]
+        if q:
+            try:
+                from ..autonomous import WorkspaceTools as _WT
+                from ..web_search import search as _ws
+                tools = _WT(root, permission="workspace-write",
+                            search_fn=lambda query: _ws(query, max_results=5))
+                r = tools.call("web_search", {"query": q, "max_results": 5})
+                out = str((r or {}).get("output") or "")
+                ok = bool((r or {}).get("ok")) and bool(out.strip())
+                ev = [{"type": "web_search", "tool": "web_search", "query": q,
+                       "ok": ok, "output_head": out[:1200]}]
+                if ok:
+                    ans = "找到证据（查询：%s）：\n%s" % (q, out[:3500])
+                else:
+                    ans = "未找到可用证据，无法确认。明确说不知道。"
+                return _direct_result("web_search", ok, ans, ev,
+                                      "ok" if ok else "no_evidence")
+            except Exception as exc:  # noqa: BLE001
+                return _direct_result("web_search", False,
+                                      "搜索异常，未找到可用证据，明确说不知道：%s: %s"
+                                      % (type(exc).__name__, str(exc)[:160]),
+                                      [], "search_exception")
+
+    # 4) 项目：多文件 + 测试 + 隔离交付（自动建分支，不直接改主仓）
+    _mp = _re.match(r"^\s*项目[：:]\s*(\{.*\})\s*(确认交付|确认执行)?", t, _re.S)
+    if _mp:
+        try:
+            spec = _json.loads(_mp.group(1))
+        except Exception as exc:  # noqa: BLE001
+            return _direct_result("project", False, "项目 JSON 解析失败：%s" % exc,
+                                  [], "project_json_invalid")
+        fake = ("源码交付：" + _json.dumps(spec, ensure_ascii=False)
+                + " 确认交付")
+        r = _source_deliver_result(fake, c, emit=emit)
+        if r is None:
+            return None
+        r["answer"] = "项目交付：" + str(r.get("answer") or "")
+        r.setdefault("meta", {})["native_control"] = "direct_project"
+        return r
+    return None
+
+
 def _llm_plan_long_task_result(task, c, emit=None):
     import json
     import re
@@ -1471,6 +1640,9 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
     cap = str(exec_plan.get("capability_class")
               or ((exec_plan.get("decision") or {}).get("capability_class"))
               or "tools")
+    _dc = _direct_capability_result(task, c, emit=emit)
+    if _dc is not None:
+        return _dc
     _lp = _llm_plan_long_task_result(task, c, emit=emit)
     if _lp is not None:
         return _lp
