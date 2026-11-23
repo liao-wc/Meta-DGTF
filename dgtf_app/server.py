@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.38"
+APP_VERSION = "2.16.39"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1447,6 +1447,16 @@ def _autopilot_self_propose():
         return None
 
 
+def _sa_guard_feedback(summary, refs=None, kind="SA守护"):
+    """把 SA 守护/autopilot 的活动反馈到 SA 消息窗口。"""
+    try:
+        from dgtf_super_agent.src import self_messages, self_voice
+        msg = self_voice.guard_message(str(summary or ""), kind=kind)
+        self_messages.push_sa(msg, kind="guard", refs=refs or [])
+    except Exception:
+        pass
+
+
 def _autopilot_cycle(force=False):
     """一轮常驻：安全提案自动确认并修复；不确定项留人工。
 
@@ -1472,7 +1482,9 @@ def _autopilot_cycle(force=False):
         pass
     props = [p for p in _list_proposals(300)
              if str(p.get("status")) in ("pending", "confirmed")]
+    _guard_actions = []
     # 1) 安全 pending 自动确认；不确定的保留人工
+    _auto_n = 0
     for p in props:
         if str(p.get("status")) != "pending":
             continue
@@ -1486,7 +1498,10 @@ def _autopilot_cycle(force=False):
             p["approver"] = "autopilot"
             import time as _tt
             p["approved_ts"] = _tt.time()
+            _auto_n += 1
         _save_proposal(p)
+    if _auto_n:
+        _guard_actions.append("自动确认了 %d 个安全提案" % _auto_n)
     # 2) 只修 confirmed；自动修复内部仍会 fast_gate + 针对性验收
     confirmed = [p for p in _list_proposals(300)
                  if str(p.get("status")) == "confirmed"]
@@ -1497,6 +1512,7 @@ def _autopilot_cycle(force=False):
                 _autofix_workflow({"autopilot": True, "model": "deepseek-flash"},
                                   lambda _m: None)
                 _AUTOPILOT["last_cycle"] = _t.time()
+                _guard_actions.append("执行了自动修复（%d 个已确认提案）" % len(confirmed))
             finally:
                 lk.release()
     # 3) 按配置周期：从队列自发提案 / 学习 / 项目审视；手动触发的记录同样计入节流
@@ -1517,6 +1533,15 @@ def _autopilot_cycle(force=False):
         _autopilot_learn()
     if not self_made and now - float(_AUTOPILOT.get("last_scan") or 0) > scan_every:
         _autopilot_scan()
+    if self_made:
+        _guard_actions.append("生成了一个自我改进提案")
+    _AUTOPILOT["guard_cycles"] = int(_AUTOPILOT.get("guard_cycles") or 0) + 1
+    _gc = _AUTOPILOT["guard_cycles"]
+    if _guard_actions:
+        _sa_guard_feedback("；".join(_guard_actions)[:1200])
+    elif _gc % 5 == 0:
+        _sa_guard_feedback("守护巡检已完成 %d 轮；当前没有需要自动修复的提案。"
+                           % _gc)
 
 
 def _autopilot_loop():
@@ -1645,6 +1670,11 @@ def _autopilot_start(interval=None, knowledge_every=None, start_daemon=True):
         th = _th.Thread(target=_autopilot_loop, daemon=True)
         _AUTOPILOT["thread"] = th
         th.start()
+    try:
+        _sa_guard_feedback("已开启 Super Agent 守护：%s 秒巡检、安全提案自动确认/修复，高风险留人工。"
+                           % int(cfg.get("interval") or 120), kind="SA守护启动")
+    except Exception:
+        pass
     return _autopilot_status() | {"ok": True, "daemon_start": st}
 
 
@@ -1672,6 +1702,11 @@ def _autopilot_stop():
         pass
     try:
         stop_agent_daemon()
+    except Exception:
+        pass
+    try:
+        _sa_guard_feedback("已停止 Super Agent 守护；自主循环/学习不受影响。",
+                           kind="SA守护停止")
     except Exception:
         pass
     return _autopilot_status() | {"ok": True, "stopped": True}
