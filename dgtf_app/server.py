@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.73"
+APP_VERSION = "2.16.76"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20519,6 +20519,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/douyin_publisher":
+            try:
+                from dgtf_super_agent.src import douyin_publisher as _dyp
+                return self._json(_dyp.state())
+            except Exception as _exc_dyp:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dyp)[:300]}, 500)
         if p == "/api/self/sa_mcp":
             try:
                 from dgtf_super_agent.src import sa_mcp_server as _sams
@@ -25043,6 +25049,18 @@ class Handler(BaseHTTPRequestHandler):
                                             (_fr.get("quiz") or {}).get("total"))}
                 except Exception:
                     _feedback_msg = {"handled": False}
+                _publisher_msg = {"handled": False}
+                try:
+                    import re as _re_pub
+                    if _re_pub.search(r"(抖音发布流程|发布器|发布页面|publish_page)", _text, _re_pub.I):
+                        from dgtf_super_agent.src import douyin_publisher as _dyp2
+                        _ps = _dyp2.state()
+                        _publisher_msg = {"handled": True,
+                                          "answer": "抖音发布页：%s；短信验证：%s；作品页：%s"
+                                          % ("已打开" if _ps.get("ok") else "未打开",
+                                             _ps.get("sms"), _ps.get("post_page"))}
+                except Exception:
+                    _publisher_msg = {"handled": False}
                 _sa_mcp_msg = {"handled": False}
                 try:
                     import re as _re_samcp
@@ -25234,6 +25252,8 @@ class Handler(BaseHTTPRequestHandler):
                     _reply = str(_feedback_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
+                elif _publisher_msg.get("handled"):
+                    _reply = str(_publisher_msg.get("answer") or "")
                 elif _sa_mcp_msg.get("handled"):
                     _reply = str(_sa_mcp_msg.get("answer") or "")
                 elif _mcp_msg.get("handled"):

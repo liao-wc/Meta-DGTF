@@ -315,6 +315,8 @@ def capabilities() -> list:
          "available": True, "evidence": "browser_mcp.status/creator_tab"},
         {"id": "sa_mcp_server", "label": "SA 自己的 MCP server",
          "available": True, "evidence": "sa_mcp_server.TOOLS"},
+        {"id": "douyin_publisher", "label": "抖音创作者中心发布流程封装",
+         "available": True, "evidence": "douyin_publisher.state/prepare"},
     ]
     out.append({"id": "tool_registry", "label": "工具注册表",
                 "available": tool_count > 0,
