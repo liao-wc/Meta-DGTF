@@ -35,12 +35,19 @@ def report(write: bool = True) -> dict:
         except Exception:
             pass
     dup_values = [{"count": n, "value": v[:300]} for v, n in values.items() if n > 1]
+    benign = {"", "\"\"", "pass", "\"pass\"", "ok", "\"ok\"", "ready", "\"ready\"",
+              "repaired", "\"repaired\"", "true", "\"true\"", "已发布", "\"已发布\"",
+              "ready_not_published", "\"ready_not_published\"", "[]", "0", "6", "15", "100.0"}
+    meaningful = [d for d in dup_values if d.get("value") not in benign]
     out = {"ok": True, "schema": "dgtf.memory_health.v1",
            "at": time.strftime("%Y-%m-%dT%H:%M:%S+08:00"),
            "facts": len(facts), "domains": dict(domains.most_common()),
            "missing_evidence": len(missing_evidence),
            "missing_evidence_keys": missing_evidence[:20],
            "duplicate_value_groups": len(dup_values),
+           "benign_duplicate_groups": len(dup_values) - len(meaningful),
+           "meaningful_duplicate_groups": len(meaningful),
+           "meaningful_duplicates": meaningful[:20],
            "duplicate_values": dup_values[:20],
            "updated_at": data.get("updated_at")}
     if write:

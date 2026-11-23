@@ -1,11 +1,11 @@
 {
  "ok": true,
  "schema": "dgtf.memory_health.v1",
- "at": "2026-11-24T04:38:26+08:00",
- "facts": 159,
+ "at": "2026-11-24T05:08:04+08:00",
+ "facts": 173,
  "domains": {
-  "douyin": 34,
-  "self": 15,
+  "douyin": 45,
+  "self": 18,
   "code_deep": 12,
   "project": 9,
   "hardware": 8,
@@ -39,8 +39,24 @@
  },
  "missing_evidence": 0,
  "missing_evidence_keys": [],
- "duplicate_value_groups": 13,
+ "duplicate_value_groups": 14,
+ "benign_duplicate_groups": 12,
+ "meaningful_duplicate_groups": 2,
+ "meaningful_duplicates": [
+  {
+   "count": 2,
+   "value": "0"
+  },
+  {
+   "count": 2,
+   "value": "[{\"command\": \"\\\"C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Microsoft\\\\OneDrive\\\\OneDrive.exe\\\" /background\", \"name\": \"OneDrive\"}, {\"command\": \"\\\"C:\\\\Users\\\\18432\\\\AppData\\\\Roaming\\\\baidu\\\\BaiduNetdisk\\\\YunDetectService.exe\\\"\", \"name\": \"BaiduYunDetect\"}, {\"command\": \"\\\"C:\\\\Program Files (x86)\\\\Steam\\\\steam.ex"
+  }
+ ],
  "duplicate_values": [
+  {
+   "count": 2,
+   "value": "0"
+  },
   {
    "count": 2,
    "value": "\"\""
@@ -66,7 +82,7 @@
    "value": "\"pass\""
   },
   {
-   "count": 2,
+   "count": 3,
    "value": "\"ready\""
   },
   {
@@ -90,9 +106,9 @@
    "value": "\"ready_not_published\""
   },
   {
-   "count": 2,
+   "count": 6,
    "value": "true"
   }
  ],
- "updated_at": "2026-11-24T04:38:19+08:00"
+ "updated_at": "2026-11-24T05:07:10"
 }
