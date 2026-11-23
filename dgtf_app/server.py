@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.98"
+APP_VERSION = "2.16.100"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20519,6 +20519,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/memory_health":
+            try:
+                from dgtf_super_agent.src import memory_maintenance as _mmh
+                return self._json(_mmh.report())
+            except Exception as _exc_mmh:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_mmh)[:300]}, 500)
         if p == "/api/self/memory_search":
             try:
                 from dgtf_super_agent.src import memory_search as _ms
@@ -25096,6 +25102,18 @@ class Handler(BaseHTTPRequestHandler):
                                             (_fr.get("quiz") or {}).get("total"))}
                 except Exception:
                     _feedback_msg = {"handled": False}
+                _memhealth_msg = {"handled": False}
+                try:
+                    import re as _re_memh
+                    if _re_memh.search(r"(记忆健康|记忆体检|memory health)", _text, _re_memh.I):
+                        from dgtf_super_agent.src import memory_maintenance as _mmh2
+                        _mhr = _mmh2.report()
+                        _memhealth_msg = {"handled": True,
+                                          "answer": "记忆健康：%s 条事实，%s 个域，%s 条缺证据，%s 组重复值。"
+                                          % (_mhr.get("facts"), len(_mhr.get("domains") or {}),
+                                             _mhr.get("missing_evidence"), _mhr.get("duplicate_value_groups"))}
+                except Exception:
+                    _memhealth_msg = {"handled": False}
                 _memory_msg = {"handled": False}
                 try:
                     import re as _re_mem
@@ -25373,6 +25391,8 @@ class Handler(BaseHTTPRequestHandler):
                     _reply = str(_feedback_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
+                elif _memhealth_msg.get("handled"):
+                    _reply = str(_memhealth_msg.get("answer") or "")
                 elif _memory_msg.get("handled"):
                     _reply = str(_memory_msg.get("answer") or "")
                 elif _narrative_msg.get("handled"):

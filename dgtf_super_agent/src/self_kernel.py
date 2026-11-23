@@ -331,6 +331,8 @@ def capabilities() -> list:
          "available": True, "evidence": "D:/DGTF_runtime_deps/bin/jq.exe"},
         {"id": "memory_search", "label": "长期记忆检索",
          "available": True, "evidence": "memory_search.search"},
+        {"id": "memory_maintenance", "label": "记忆健康/重复检查",
+         "available": True, "evidence": "memory_maintenance.report"},
     ]
     out.append({"id": "tool_registry", "label": "工具注册表",
                 "available": tool_count > 0,
