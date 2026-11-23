@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.1"
+APP_VERSION = "2.16.2"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -16993,9 +16993,23 @@ _PROJECT_CTX_MARKS = ("meta-dgtf", "dgtf", "道生三阶", "四层", "修行", "
 
 
 def _project_context_relevant(question: str) -> bool:
-    """只有问题确实涉及本项目时才注入权威背景；通用任务不再被背景拖慢。"""
+    """只有问题确实涉及本项目/导入资料时才注入权威背景；通用任务不注入。"""
     q = str(question or "").lower()
-    return any(k in q for k in _PROJECT_CTX_MARKS)
+    if any(k in q for k in _PROJECT_CTX_MARKS):
+        return True
+    try:
+        files = lib.imported_files()
+    except Exception:
+        files = []
+    if not files:
+        return False
+    for f in files[:30]:
+        stem = Path(str(f.get("name") or "")).stem.lower()
+        if stem and (stem in q or (len(stem) >= 2 and stem[:20] in q)):
+            return True
+    # 用户在问导入资料本身（简历/文档/总结/我的资料等）。
+    return any(k in q for k in (
+        "资料", "导入", "简历", "文档", "文件", "内容", "总结", "我的", "pdf"))
 
 
 _PROJECT_CTX_CACHE: dict = {}
@@ -17030,8 +17044,14 @@ def _project_context(question="", limit=6):
                         "DSH", "调度", "LoRA", "app", "映射", "自洽", "边界",
                         "route", "rounds") if k in q]
     import re as _re_q
-    qterms = [x.lower() for x in _re_q.findall(
-        r"[A-Za-z]{3,}|[\u4e00-\u9fff]{2,4}", q)][:20]
+    _terms = [x.lower() for x in _re_q.findall(
+        r"[A-Za-z]{3,}|[\u4e00-\u9fff]{2,4}", q)]
+    # ★ 2026-11-23：中文按 2 字滑窗补 bigram（"我的简历" → "我的/的简/简历"），
+    #   否则「简历」这类关键词会被 4 字贪婪分组吞掉，导入资料永远不命中。
+    for _seg in _re_q.findall(r"[\u4e00-\u9fff]+", q):
+        for _i in range(len(_seg) - 1):
+            _terms.append(_seg[_i:_i + 2])
+    qterms = list(dict.fromkeys(_terms))[:40]
     chunks = []
     for rel in _PROJECT_DOCS:
         for para in _project_doc_paras(rel):
@@ -17082,12 +17102,28 @@ def _project_context(question="", limit=6):
         cands = []
         for it in _imported_anchor_items():
             low = it["text"].lower()
+            src_low = str(it.get("source") or "").lower()
             score = sum(it["text"].count(k) for k in keys) if keys else 0
             score += sum(1 for t in qterms if t in low)
+            score += 2 * sum(1 for t in qterms if t in src_low)
             if score > 0:
                 cands.append((score, it))
         cands.sort(key=lambda x: x[0], reverse=True)
         imported = [it for _s, it in cands[:3]]
+        if not imported and any(
+                k in str(question or "").lower() for k in (
+                    "资料", "导入", "文档", "文件", "简历", "总结",
+                    "我的", "这份", "这份资料")):
+            # 泛问「这份资料/导入的文档」时，按来源取每份文件的首块。
+            _seen_src = set()
+            for it in _imported_anchor_items():
+                _src = str(it.get("source") or "")
+                if _src in _seen_src:
+                    continue
+                _seen_src.add(_src)
+                imported.append(it)
+                if len(imported) >= 2:
+                    break
     except Exception:
         imported = []
     external = _context_external_allowed()
@@ -26031,7 +26067,12 @@ class Handler(BaseHTTPRequestHandler):
             files = data.get("files")
             if not isinstance(files, list) or not files:
                 return self._json({"error": "files 不能为空"}, 400)
-            return self._json(lib.import_files(files))
+            _imp_res = lib.import_files(files)
+            try:
+                _PROJECT_CTX_CACHE.clear()
+            except Exception:
+                pass
+            return self._json(_imp_res)
 
         if p == "/api/library/delete":
             data = self._read_json()

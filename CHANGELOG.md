@@ -1,3 +1,5 @@
+【App 2.16.2（2026-11-23，LIBRARY OCR/RAG FIX）】· 引擎 V2.4.1
+【资料库】PDF 文本层/扫描件 OCR + 导入资料 RAG 命中修复。
 【App 2.16.1（2026-11-20，PERF ROUND39 · goals瘦身）】· 引擎 V2.4.1
 【性能】/api/autonomy/goals 新增 slim=1（1.4MB→约35KB，result 字段约80%）；面板改用 slim。
 【App 2.16.0（2026-11-20，PERF ROUND38 · 小接口缓存补齐）】· 引擎 V2.4.1

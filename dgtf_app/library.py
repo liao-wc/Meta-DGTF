@@ -227,6 +227,61 @@ def _decode_entry(f: dict) -> tuple[bytes, str]:
     return b"", "既没给 b64 也没给 content"
 
 
+def _vision_ocr(paths, hint=""):
+    """本地文档/图片 → DeepSeek Vision OCR 文本；失败返回空串。"""
+    try:
+        from dgtf_super_agent.src.llm import OpenAICompatibleClient
+        from dgtf_app import llm_credentials as _lc
+        client = OpenAICompatibleClient(
+            base_url=_lc.base_url(), model="deepseek-flash",
+            api_key_env="Super_Agent_API_KEY", timeout=180)
+        prompt = ("你是 OCR 工具。把图片中的文字完整、按原顺序提取为纯文本；"
+                  "保留段落与换行；不要总结、不要翻译、不要解释。"
+                  + ((" 文档名：" + hint) if hint else ""))
+        txt = client.vision(prompt, image_paths=list(paths), thinking="disabled")
+        return str(txt or "").strip()[:300000]
+    except Exception:
+        return ""
+
+
+def _ocr_pdf(data: bytes, name: str) -> str:
+    """扫描件 PDF：PyMuPDF 渲染前 10 页 → Vision OCR。"""
+    try:
+        import tempfile
+        import pymupdf
+        doc = pymupdf.open(stream=data, filetype="pdf")
+        td = Path(tempfile.mkdtemp(prefix="dgtf_ocr_"))
+        paths = []
+        try:
+            for i, page in enumerate(doc):
+                if i >= 10:
+                    break
+                pix = page.get_pixmap(dpi=150)
+                p = td / ("page_%02d.png" % (i + 1))
+                pix.save(str(p))
+                paths.append(str(p))
+        finally:
+            doc.close()
+        if not paths:
+            return ""
+        return _vision_ocr(paths, name)
+    except Exception:
+        return ""
+
+
+def _ocr_image(data: bytes, name: str) -> str:
+    """图片资料：落临时文件 → Vision OCR。"""
+    try:
+        import tempfile
+        ext = Path(name).suffix.lower() or ".png"
+        td = Path(tempfile.mkdtemp(prefix="dgtf_ocr_img_"))
+        p = td / ("img" + ext)
+        p.write_bytes(data)
+        return _vision_ocr([str(p)], name)
+    except Exception:
+        return ""
+
+
 def import_files(files: list[dict]) -> dict:
     """导入本地资料：**解析成文本** → 存进锚点目录 → 重建合并快照。
 
@@ -269,6 +324,19 @@ def import_files(files: list[dict]) -> dict:
         ext = Path(n).suffix.lower()
         textish = ext in docparse.TEXT_EXT or not ext
         parsed = docparse.extract(n, data)
+        # ★ 2026-11-23：扫描件 PDF / 图片没有文本层时，走 Vision OCR 回退。
+        if not parsed.get("ok"):
+            _ext_low = ext.lower()
+            _ocr_txt = ""
+            if _ext_low in docparse.PDF_EXT:
+                _ocr_txt = _ocr_pdf(data, n)
+            elif _ext_low in docparse.IMAGE_EXT:
+                _ocr_txt = _ocr_image(data, n)
+            if _ocr_txt:
+                parsed = {"ok": True, "text": _ocr_txt,
+                          "kind": ("pdf（OCR）" if _ext_low in docparse.PDF_EXT
+                                   else "图片（OCR）"),
+                          "chars": len(_ocr_txt), "error": ""}
         # 原件留档（解析失败也留 —— 「失败留痕」且可回退）
         try:
             (RAW_DIR / n).write_bytes(data)

@@ -1,0 +1,32 @@
+{
+ "schema": "dgtf.library_import_ocr_fix.v1",
+ "ts": "2026-11-23T13:45:00+08:00",
+ "import": {
+  "name": "廖威程-简历.pdf",
+  "kind": "pdf（OCR）",
+  "chars": 2446,
+  "saved_as": "廖威程-简历.pdf.txt"
+ },
+ "context_checks": {
+  "我的简历有哪些技能": {
+   "relevant": true,
+   "imported_injected": true
+  },
+  "总结一下廖威程-简历.pdf": {
+   "relevant": true,
+   "imported_injected": true
+  },
+  "这份资料说了什么": {
+   "relevant": true,
+   "imported_injected": true
+  }
+ },
+ "query": {
+  "task": "我的简历有哪些技能",
+  "elapsed_s": 68.4,
+  "status": "done",
+  "chars": 1205,
+  "answer_head": "研究结论：简历（dgtf_app/anchors/廖威程-简历.pdf.txt）显式列出的技能可归为五类：①数字IC设计全流程——RTL设计、DC综合、时序仿真分析、功耗/面积评估、ICC后端物理实现、Verilog HDL（芯片设计+FPGA逻辑设计）、DFT流程与测试数据生成、STA与测试程序编写；②EDA与开发工具——Synopsys（VCS、Verdi、DC、STA、DFT、ICC、ModelSim）、Cadence Virtuoso、FPGA（Quartus、Tcl）、Calibre DRC/LVS、Sentaurus TCAD、Matlab、Git、Linux；③模拟电路与器件——模拟电路设计/仿真、模拟IC版图设计（DRC、LVS通过）、TCAD器件仿真；④嵌入式与硬件底层——STM32/51单片机（C语言）、PCB版图设计/流片/测试（Altium Designer、Protel 99）、硬件设计/调试、元器件组装焊接与参数调试；⑤复合/软技能——技术兼销售能力、市场调研与推广策略、跨部门资源协调、独立设计与创新能力、抗压肯钻研、技术文档撰写。限定说明：简历仅以“熟悉/掌握”罗列，未标注熟练度层级、使用年限或项目规模；技能横跨数字IC、模拟IC、嵌入式、PCB、销售五条线；软技能为自述性表述，无法从文本客观核验。\n\n辩证综合：1 的答案给出了简历文本中可核验的技能清单（五类：数字IC全流程、EDA工具、模拟电路与器件、嵌入式与硬件底层、复合/软技能），这一事实性主张在单一 PDF 锚点内成立，且被 0 的 a4（工具链可迁移性）部分支持。但 0 的 a1/a2/a3/a5/a6/a7/a8 构成对“技能”一词解释边界的系统性挑战：清单只回答“文本里写了什么”，未回答“技能处于什么层级、面向什么岗位、是否仍有效、软技能是否可信”。因此综合结论是：可确认的是技能条目集合（显式罗列 + 经历隐含需分列），不可确认的是熟练度、时效性、岗位匹配优先级与软技能可信度；这些张力不被消解，作为未决保留。1 的答案不被击败，但其“技能”外延被限定为文本显式项，隐含项与量化层级降级为待补证。\n\n最终决策：闭合：以简历锚点 dgtf_app/anchors/廖威程-简历.pdf.txt 为唯一证据源，按前序层五类技能清单作答（数字IC/EDA、模拟/器件、FPGA/嵌入式、硬件与系统、软技能），并显式标注熟练度层级、目标岗位匹配、软技能可验证性、时效性四项为未决悬置，不作推断性补全。\n\n## 补充证据\n\n- tool://find_files\n- tool://find_files\n- tool://find_files\n- tool://read_file\n- tool://find_files\n- tool://find_files\n- tool://read"
+ },
+ "ok": true
+}
