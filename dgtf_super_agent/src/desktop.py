@@ -183,3 +183,160 @@ def launch(app: str) -> dict:
 
 __all__ = ["capture", "ocr", "list_windows", "focus_window", "close_window",
            "move", "click", "type_text", "hotkey", "scroll", "launch"]
+
+
+def _uia():
+    import uiautomation as auto
+    return auto
+
+
+def _find_window(title: str):
+    auto = _uia()
+    t = str(title or "").strip()
+    if not t:
+        h = auto.GetForegroundWindow()
+        try:
+            return auto.ControlFromHandle(h)
+        except Exception:
+            return None
+    try:
+        return auto.WindowControl(searchDepth=1, RegexName=".*" + t + ".*")
+    except Exception:
+        return None
+
+
+def ui_tree(window_title: str = "", depth: int = 4, limit: int = 300) -> dict:
+    auto = _uia()
+    win = _find_window(window_title)
+    if win is None:
+        return {"ok": False, "error": "window_not_found", "title": window_title}
+    rows = []
+
+    def walk(ctrl, level=0):
+        if len(rows) >= max(10, min(600, int(limit or 300))):
+            return
+        name = str(getattr(ctrl, "Name", "") or "").strip()
+        ctype = str(getattr(ctrl, "ControlTypeName", "") or "").strip()
+        try:
+            rect = ctrl.BoundingRectangle
+            box = [int(rect.left), int(rect.top), int(rect.width()),
+                   int(rect.height())]
+        except Exception:
+            box = [0, 0, 0, 0]
+        if name or ctype in ("ButtonControl", "EditControl", "MenuItemControl",
+                            "HyperlinkControl", "TabItemControl", "ListItemControl"):
+            rows.append({"depth": level, "name": name[:200],
+                         "type": ctype, "box": box,
+                         "automation_id": str(getattr(ctrl, "AutomationId", "") or "")[:120],
+                         "class": str(getattr(ctrl, "ClassName", "") or "")[:120]})
+        if level >= max(1, min(10, int(depth or 4))):
+            return
+        try:
+            children = ctrl.GetChildren()
+        except Exception:
+            children = []
+        for ch in children:
+            walk(ch, level + 1)
+
+    walk(win, 0)
+    return {"ok": True, "title": str(win.Name), "n": len(rows),
+            "controls": rows}
+
+
+def _find_controls(window_title, name, control_type=""):
+    auto = _uia()
+    win = _find_window(window_title)
+    if win is None:
+        return []
+    want = str(name or "").strip().lower()
+    wt = str(control_type or "").strip().lower()
+    out = []
+
+    def walk(ctrl, level=0):
+        if len(out) >= 20 or level > 10:
+            return
+        try:
+            n = str(ctrl.Name or "").strip()
+            t = str(ctrl.ControlTypeName or "")
+        except Exception:
+            n, t = "", ""
+        if ((not want or want in n.lower())
+                and (not wt or wt in t.lower())):
+            out.append(ctrl)
+        try:
+            children = ctrl.GetChildren()
+        except Exception:
+            children = []
+        for ch in children:
+            walk(ch, level + 1)
+
+    walk(win)
+    return out
+
+
+def ui_click(window_title: str, name: str, control_type: str = "",
+             index: int = 0) -> dict:
+    controls = _find_controls(window_title, name, control_type)
+    if not controls:
+        return {"ok": False, "error": "control_not_found",
+                "name": name, "window": window_title}
+    ctrl = controls[max(0, min(len(controls) - 1, int(index or 0)))]
+    label = str(ctrl.Name or "")[:160]
+    try:
+        ctrl.SetFocus()
+    except Exception:
+        pass
+    _ctype = str(getattr(ctrl, "ControlTypeName", "") or "")
+    if any(x in _ctype for x in ("Button", "MenuItem", "Hyperlink", "TabItem")):
+        try:
+            ctrl.GetInvokePattern().Invoke()
+            return {"ok": True, "clicked": label, "method": "invoke"}
+        except Exception:
+            pass
+    try:
+        ctrl.Click(simulateMove=False)
+        return {"ok": True, "clicked": label,
+                "type": _ctype}
+    except Exception:
+        pass
+    try:
+        ctrl.GetInvokePattern().Invoke()
+        return {"ok": True, "clicked": label, "method": "invoke"}
+    except Exception:
+        try:
+            rect = ctrl.BoundingRectangle
+            x = int(rect.left + rect.width() / 2)
+            y = int(rect.top + rect.height() / 2)
+            pg = _pyautogui()
+            pg.click(x, y)
+            return {"ok": True, "clicked": label, "method": "mouse",
+                    "x": x, "y": y}
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "%s: %s" % (
+                type(exc).__name__, str(exc)[:200]), "name": label}
+
+
+def ui_type(window_title: str, name: str, text: str,
+            control_type: str = "") -> dict:
+    controls = _find_controls(window_title, name, control_type)
+    if not controls:
+        return {"ok": False, "error": "control_not_found",
+                "name": name, "window": window_title}
+    ctrl = controls[0]
+    label = str(ctrl.Name or "")[:120]
+    txt = str(text or "")
+    try:
+        ctrl.GetValuePattern().SetValue(txt)
+        return {"ok": True, "typed": label, "chars": len(txt),
+                "method": "value_pattern"}
+    except Exception:
+        pass
+    try:
+        ctrl.Click(simulateMove=False)
+        ctrl.SendKeys("{Ctrl}a" + txt.replace("{", "{{").replace("}", "}}"),
+                      waitTime=0.05)
+        return {"ok": True, "typed": label, "chars": len(txt),
+                "method": "sendkeys"}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (
+            type(exc).__name__, str(exc)[:200]), "name": label}
