@@ -1,0 +1,14 @@
+{
+ "schema": "dgtf.library_engine_anchor_fix.v1",
+ "ts": "2026-11-23T14:10:30+08:00",
+ "task": "20261123_140954_b86864",
+ "question": "我的简历有哪些技能",
+ "engine_config": "external_anchor.path=dgtf_app/anchors/external_anchor.json (auto-wired)",
+ "anchors_loaded": 6,
+ "evidence": [
+  "外部锚点：载入 6 条（external_anchor.json）",
+  "可判定：EDA工具（Cadence、Synopsys VCS/Verdi/DC/STA/DFT/ICC/ModelSim）",
+  "可判定：FPGA开发（Quartus、tcl）与Verilog HDL"
+ ],
+ "ok": true
+}

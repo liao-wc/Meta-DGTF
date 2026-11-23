@@ -776,6 +776,27 @@ def start_task(question: str, opts: dict | None = None,
     if not question:
         raise ValueError("question 不能为空")
     opts = dict(opts or {})
+    # ★ 2026-11-23：本地资料库导入的锚点自动接入 DGTF 引擎（普通模式）。
+    #   生效配置里 external_anchor.path 为空时，指向 app 导入生成的合并锚点。
+    try:
+        _anchor = PROJECT_ROOT / "dgtf_app" / "anchors" / "external_anchor.json"
+        if _anchor.is_file() and _anchor.stat().st_size > 20:
+            _cur_path = ""
+            try:
+                import params as _P_anchor
+                _cur_path = str((_P_anchor.effective_flat() or {}).get(
+                    "external_anchor.path") or "")
+            except Exception:
+                _cur_path = ""
+            if not _cur_path:
+                _ov = opts.get("overrides")
+                if not isinstance(_ov, dict):
+                    _ov = {}
+                _ov.setdefault("external_anchor.enabled", True)
+                _ov.setdefault("external_anchor.path", str(_anchor.resolve()))
+                opts["overrides"] = _ov
+    except Exception:
+        pass
 
     running = sum(1 for t in _tasks.values() if t["status"] in ("running", "queued"))
     tid = time.strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:6]

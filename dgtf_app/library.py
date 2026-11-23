@@ -157,7 +157,7 @@ RAW_DIR = ANCHORS_DIR / "_raw"                      # 原始文件留档（解�
 MAX_FILES = 50
 MAX_FILE_BYTES = 100 * 1024 * 1024
 # 长文档按块进锚点（引擎一次能读的量有限；分块后长文的覆盖面才够）
-CHUNK_CHARS = 2000
+CHUNK_CHARS = 400
 MAX_CHUNKS_PER_FILE = 40
 
 
@@ -200,7 +200,9 @@ def _rebuild_anchor() -> None:
             for k, ch in enumerate(chunks, 1):
                 items.append({
                     "id": f"L{i}-{k}" if len(chunks) > 1 else f"L{i}",
-                    "claim": ch.strip()[:400],
+                    # ★ 2026-11-23：引擎加载时 claim 截 400 字；把块缩到 400，
+                    #   每条锚点 claim 都是完整可引用的正文，不再丢技能条目。
+                    "claim": ch.strip(),
                     "content": ch,
                     "source": p.name,
                     "part": k,

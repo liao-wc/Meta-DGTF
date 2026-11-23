@@ -11,3 +11,8 @@
 - 导入扫描件「廖威程-简历.pdf」：OCR 2446 字，kind=pdf（OCR）。
 - 查询「我的简历有哪些技能」：引擎引用 dgtf_app/anchors/廖威程-简历.pdf.txt，返回集成电路/EDA 技能清单。
 - 证据：docs/reports/library_import_ocr_fix_20261123.json
+## 普通模式 DGTF 引擎接入（补充）
+- 普通模式 /api/tasks 启动引擎时，external_anchor.path 自动指向 app 导入锚点。
+- 锚点块改为 400 字、tier=2，claim 不再被引擎截断丢失技能条目。
+- 实机：引擎日志「外部锚点：载入 6 条」，可判定 EDA/Verilog/FPGA 条目。
+- 证据：docs/reports/library_engine_anchor_fix_20261123.json
