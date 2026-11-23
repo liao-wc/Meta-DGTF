@@ -35,6 +35,17 @@ TOOLS = {
                       "body": "str", "timeout": "int"}},
     "search": {"args": {"query": "str", "max_results": "int"}},
     "browser": {"args": {"url": "str"}},
+    "screen_capture": {"args": {"path": "str"}},
+    "screen_ocr": {"args": {"path": "str", "max_chars": "int"}},
+    "window_list": {"args": {"limit": "int"}},
+    "window_focus": {"args": {"title": "str"}},
+    "window_close": {"args": {"title": "str"}},
+    "mouse_click": {"args": {"x": "int", "y": "int", "button": "str",
+                             "clicks": "int"}},
+    "mouse_move": {"args": {"x": "int", "y": "int"}},
+    "keyboard_type": {"args": {"text": "str", "interval": "float"}},
+    "keyboard_hotkey": {"args": {"keys": "list"}},
+    "app_launch": {"args": {"app": "str"}},
 }
 _DESTRUCTIVE = re.compile(
     r"(rm\s+-[a-z]*r|rmdir\s+/s|del\s+/[a-z]*[fqs]|format\s+[a-z]:|"
@@ -109,6 +120,10 @@ def _safe_args(tool: str, args: dict):
             errs.append(k + " 必须是布尔")
         elif typ == "dict" and not isinstance(v, dict):
             errs.append(k + " 必须是对象")
+        elif typ == "float" and not isinstance(v, (int, float)):
+            errs.append(k + " 必须是数字")
+        elif typ == "list" and not isinstance(v, list):
+            errs.append(k + " 必须是数组")
         else:
             out[k] = v
     return out, errs
@@ -117,6 +132,19 @@ def _safe_args(tool: str, args: dict):
 def classify(tool: str, args: dict, task: str) -> str:
     if tool in ("file_read", "search"):
         return "read"
+    if tool in ("screen_capture", "screen_ocr", "window_list"):
+        return "read"
+    if tool == "window_close":
+        return "destructive"
+    if tool in ("window_focus", "mouse_click", "mouse_move",
+                "keyboard_type", "keyboard_hotkey"):
+        if tool == "keyboard_hotkey":
+            keys = [str(k).lower() for k in (args.get("keys") or [])]
+            if "alt" in keys and "f4" in keys:
+                return "destructive"
+        return "interactive"
+    if tool == "app_launch":
+        return "execute"
     if tool == "shell":
         return "destructive" if _DESTRUCTIVE.search(str(args.get("command") or "")) else "execute"
     if tool == "file_delete":
@@ -136,6 +164,52 @@ def fast_plan(task: str):
     t = str(task or "").strip()
     if not t or len(t) > 800:
         return None
+    # 桌面截屏/OCR
+    if re.search(r"(识别屏幕|屏幕文字|OCR|读取屏幕)", t, re.I):
+        return {"tool": "screen_ocr", "args": {}, "reason": "fast:screen_ocr"}
+    if re.search(r"(截屏|截图|看一下屏幕|屏幕截图|看看屏幕)", t):
+        return {"tool": "screen_capture", "args": {}, "reason": "fast:screen_capture"}
+    if re.search(r"(列出窗口|窗口列表|有哪些窗口)", t):
+        return {"tool": "window_list", "args": {}, "reason": "fast:window_list"}
+    m = re.search(r"(?:切换到|切到|激活)窗口\s*[：:]?\s*(.+)$", t)
+    if m:
+        return {"tool": "window_focus", "args": {"title": m.group(1).strip()},
+                "reason": "fast:window_focus"}
+    m = re.search(r"(?:关闭|关掉)窗口\s*[：:]?\s*(.+)$", t)
+    if m:
+        return {"tool": "window_close", "args": {"title": m.group(1).strip()},
+                "reason": "fast:window_close"}
+    m = re.search(r"(?:双击|右键|点击|单击|click)\s*[（(]?\s*(\d+)\s*[,， ]\s*(\d+)\s*[）)]?", t, re.I)
+    if m:
+        return {"tool": "mouse_click",
+                "args": {"x": int(m.group(1)), "y": int(m.group(2)),
+                         "button": "right" if "右键" in t else "left",
+                         "clicks": 2 if "双击" in t else 1},
+                "reason": "fast:mouse_click"}
+    m = re.search(r"(?:输入文字|键入|打字)\s*[：:]?\s*(.+)$", t, re.S)
+    if m:
+        return {"tool": "keyboard_type",
+                "args": {"text": m.group(1).strip()[:2000]},
+                "reason": "fast:keyboard_type"}
+    m = re.search(r"(?:按下|按键|快捷键)\s*[：:]?\s*([A-Za-z0-9+＋ ]+)$", t)
+    if m:
+        keys = [x.strip().lower().replace("＋", "+") for x in
+                re.split(r"[+＋]", m.group(1)) if x.strip()]
+        if keys:
+            return {"tool": "keyboard_hotkey", "args": {"keys": keys},
+                    "reason": "fast:keyboard_hotkey"}
+    m = re.search(r"(?:启动应用|打开应用)\s*[：:]?\s*(.+)$", t, re.S)
+    if m:
+        return {"tool": "app_launch", "args": {"app": m.group(1).strip()[:500]},
+                "reason": "fast:app_launch"}
+    m = re.search(r"(?:打开|启动|运行)\s*(记事本|计算器|画图|资源管理器|cmd|powershell|浏览器|任务管理器)", t, re.I)
+    if m:
+        app = {"记事本": "notepad", "计算器": "calc", "画图": "mspaint",
+               "资源管理器": "explorer", "cmd": "cmd",
+               "powershell": "powershell", "浏览器": "msedge",
+               "任务管理器": "taskmgr"}.get(m.group(1).lower(), m.group(1))
+        return {"tool": "app_launch", "args": {"app": app},
+                "reason": "fast:app_launch"}
     # 文件写入：创建/新建/写入/写 一个文件 <path>，内容 <text>
     m = re.search(
         r"(?:创建|新建|写入|写)(?:一个|个)?(?:文件|文本)?\s*[：:]?\s*"
@@ -290,6 +364,78 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
         ok = 200 <= status < 400
         return ok, "HTTP %d\n%s" % (status, txt[:5000]), [
             {"type": "http", "url": url, "method": method, "status": status}], [], risk
+    if tool.startswith("screen_") or tool.startswith("window_") or tool.startswith("mouse_") or tool.startswith("keyboard_") or tool == "app_launch":
+        from .. import desktop as _desk
+        if tool == "screen_capture":
+            r = _desk.capture(str(args.get("path") or ""))
+            if not r.get("ok"):
+                return False, str(r.get("error") or "capture_failed"), [], [], risk
+            return True, ("截屏已保存：%s（%dx%d, %d bytes）" % (
+                r["path"], r["width"], r["height"], r["bytes"])), [{
+                "type": "screenshot", "path": r["path"],
+                "width": r["width"], "height": r["height"]}], [], risk
+        if tool == "screen_ocr":
+            _path = str(args.get("path") or "")
+            if not _path:
+                _c = _desk.capture("")
+                if not _c.get("ok"):
+                    return False, str(_c.get("error") or "capture_failed"), [], [], risk
+                _path = str(_c["path"])
+            _r = _desk.ocr(_path, int(args.get("max_chars") or 12000))
+            if not _r.get("ok"):
+                return False, str(_r.get("error") or "ocr_failed"), [], [], risk
+            return True, str(_r.get("text") or ""), [{
+                "type": "screenshot_ocr", "path": _path,
+                "chars": len(str(_r.get("text") or ""))}], [], risk
+        if tool == "window_list":
+            r = _desk.list_windows(int(args.get("limit") or 30))
+            if not r.get("ok"):
+                return False, str(r.get("error") or "window_list_failed"), [], [], risk
+            txt = chr(10).join("- %s [%d,%d,%d,%d]%s" % (
+                w["title"], w["left"], w["top"], w["width"], w["height"],
+                "（当前）" if w.get("active") else "") for w in r["windows"]) or "（无可见窗口）"
+            return True, txt, [{"type": "window_list", "n": r.get("n")}], [], risk
+        if tool == "window_focus":
+            r = _desk.focus_window(str(args.get("title") or ""))
+            msg = (("已切换到窗口：%s" % r.get("title")) if r.get("ok")
+                   else str(r.get("error") or "focus_failed"))
+            return bool(r.get("ok")), msg, [{
+                "type": "window_focus", "title": str(r.get("title") or "")}], [], risk
+        if tool == "window_close":
+            r = _desk.close_window(str(args.get("title") or ""))
+            msg = (("已关闭窗口：%s" % r.get("title")) if r.get("ok")
+                   else str(r.get("error") or "close_failed"))
+            return bool(r.get("ok")), msg, [{
+                "type": "window_close", "title": str(r.get("title") or "")}], [], risk
+        if tool == "mouse_move":
+            r = _desk.move(int(args.get("x") or 0), int(args.get("y") or 0))
+            return True, "鼠标移动到 (%s,%s)" % (r["x"], r["y"]), [
+                {"type": "mouse_move", "x": r["x"], "y": r["y"]}], [], risk
+        if tool == "mouse_click":
+            r = _desk.click(int(args.get("x") or 0), int(args.get("y") or 0),
+                            str(args.get("button") or "left"),
+                            int(args.get("clicks") or 1))
+            return True, "已点击 (%s,%s) %s×%s" % (
+                r["x"], r["y"], r["button"], r["clicks"]), [{
+                "type": "mouse_click", "x": r["x"], "y": r["y"],
+                "button": r["button"], "clicks": r["clicks"]}], [], risk
+        if tool == "keyboard_type":
+            r = _desk.type_text(str(args.get("text") or ""),
+                                float(args.get("interval") or 0.02))
+            return True, "已输入 %d 字：%s" % (r["chars"], r["head"]), [{
+                "type": "keyboard_type", "chars": r["chars"]}], [], risk
+        if tool == "keyboard_hotkey":
+            r = _desk.hotkey(args.get("keys") or [])
+            msg = (("已按键：" + "+".join(r.get("keys") or [])) if r.get("ok")
+                   else str(r.get("error") or "hotkey_failed"))
+            return bool(r.get("ok")), msg, [{
+                "type": "keyboard_hotkey", "keys": args.get("keys") or []}], [], risk
+        if tool == "app_launch":
+            r = _desk.launch(str(args.get("app") or ""))
+            msg = (("已启动：" + str(r.get("launched"))) if r.get("ok")
+                   else str(r.get("error") or "launch_failed"))
+            return bool(r.get("ok")), msg, [{
+                "type": "app_launch", "app": str(args.get("app") or "")}], [], risk
     if tool == "search":
         from ..web_search import search
         rows, status = search(str(args.get("query") or ""),
@@ -384,7 +530,10 @@ def handle(task: str, ctx: dict):
             "帮我", "给我", "请", "麻烦", "执行", "运行", "创建", "新建",
             "写入", "删除", "修改", "移动", "复制", "下载", "上传", "安装",
             "启动", "停止", "访问", "调用", "抓取", "打开", "搜索", "读取", "查看", "发送",
-            "部署", "构建", "编译", "测试", "整理", "清理", "批量", "查一下")):
+            "部署", "构建", "编译", "测试", "整理", "清理", "批量", "查一下",
+            "截屏", "截图", "屏幕", "窗口", "点击", "单击", "双击",
+            "输入文字", "键入", "打字", "按键", "快捷键", "启动应用",
+            "打开应用", "桌面")):
         return None
     if any(k in text for k in ("源码交付", "自动项目", "长任务", "智能规划")):
         return None

@@ -1,0 +1,75 @@
+{
+ "schema": "dgtf.desktop_takeover.v1",
+ "ts": "2026-11-23T19:15:00+08:00",
+ "app": "2.16.8",
+ "tools": [
+  "screen_capture",
+  "screen_ocr",
+  "window_list",
+  "window_focus",
+  "window_close",
+  "mouse_click",
+  "mouse_move",
+  "keyboard_type",
+  "keyboard_hotkey",
+  "app_launch"
+ ],
+ "e2e": {
+  "launch": "python tmp/_desktop_test_window.py -> true",
+  "window_list": "SA Desktop Test [200,150,516,339]",
+  "focus": "SA Desktop Test",
+  "mouse_click": "450,300 left x1",
+  "keyboard_type": "SA DESKTOP 中文 123 (17 chars)",
+  "screen_capture": "1920x1080 PNG saved under dgtf_memory/desktop",
+  "screen_ocr": "3.0s，识别出屏幕文本",
+  "window_close": "approval_required -> 批准 -> 已关闭",
+  "typed_file": "SA DESKTOP 中文 123"
+ },
+ "governance": {
+  "interactive": "需要 full permission；每次审计",
+  "destructive": "window_close / alt+f4 需 approval token",
+  "fail_close": "鼠标移到左上角可紧急中断"
+ },
+ "api": [
+  "/api/desktop/windows",
+  "/api/desktop/screenshot"
+ ],
+ "ok": true,
+ "app_e2e": {
+  "launch": {
+   "elapsed_s": 0.19,
+   "stop": "ok"
+  },
+  "focus": {
+   "elapsed_s": 0.18,
+   "stop": "ok"
+  },
+  "click": {
+   "elapsed_s": 0.51,
+   "stop": "ok"
+  },
+  "type": {
+   "elapsed_s": 0.38,
+   "stop": "ok"
+  },
+  "shot": {
+   "elapsed_s": 0.34,
+   "stop": "ok"
+  },
+  "close": {
+   "elapsed_s": 0.25,
+   "stop": "approval_required"
+  },
+  "approve": {
+   "elapsed_s": 0.19,
+   "stop": "ok"
+  },
+  "typed_file": "SA APP DESKTOP 中文 123",
+  "screenshot": "1920x1080 PNG"
+ },
+ "audit": {
+  "ok": true,
+  "rows": 126,
+  "broken": []
+ }
+}
