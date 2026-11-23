@@ -327,6 +327,8 @@ def capabilities() -> list:
          "available": True, "evidence": "outcomes.summary"},
         {"id": "self_narrative", "label": "SA 有证据的自我叙事",
          "available": True, "evidence": "self_narrative.build"},
+        {"id": "jq_cli", "label": "jq 1.8.1 CLI",
+         "available": True, "evidence": "D:/DGTF_runtime_deps/bin/jq.exe"},
     ]
     out.append({"id": "tool_registry", "label": "工具注册表",
                 "available": tool_count > 0,

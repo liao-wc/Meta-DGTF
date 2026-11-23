@@ -76,6 +76,14 @@ def audit() -> dict:
     checks["file:day2_video"] = _file("docs/reports/douyin_day2_real_video_20261124.mp4")
     checks["file:sa_mcp"] = _file("scripts/sa_mcp_server.py")
     try:
+        import subprocess as _sp_jq
+        _jq = Path(r"D:\\DGTF_runtime_deps\\bin\\jq.exe")
+        _jr = _sp_jq.run([str(_jq), "--version"], capture_output=True, text=True, timeout=10) if _jq.is_file() else None
+        checks["jq:cli"] = {"ok": bool(_jr and _jr.returncode == 0 and "jq-" in (_jr.stdout or "")),
+                            "path": str(_jq), "version": (_jr.stdout or "").strip() if _jr else ""}
+    except Exception as exc:  # noqa: BLE001
+        checks["jq:cli"] = {"ok": False, "error": str(exc)[:200]}
+    try:
         from . import douyin_quality
         for name, path in (("day2_real", "docs/reports/douyin_day2_real_video_20261124.mp4"),
                            ("day3_real", "docs/reports/douyin_day3_real_video_20261124.mp4")):
