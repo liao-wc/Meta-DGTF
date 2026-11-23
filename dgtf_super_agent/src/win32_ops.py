@@ -305,9 +305,14 @@ def control_practice() -> dict:
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     out = {"ok": False, "checks": []}
     try:
-        time.sleep(3.5)
-        wins = list_windows(150)
-        top = next((w for w in wins if "SA WIN32 MESSAGE TEST" in w["title"]), None)
+        top = None
+        _deadline = time.time() + 9.0
+        while time.time() < _deadline:
+            wins = list_windows(150)
+            top = next((w for w in wins if "SA WIN32 MESSAGE TEST" in w["title"]), None)
+            if top:
+                break
+            time.sleep(0.4)
         out["checks"].append({"name": "find_top_window", "ok": bool(top)})
         if not top:
             out["error"] = "message_test_window_not_found"
