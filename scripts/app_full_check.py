@@ -162,10 +162,15 @@ def main() -> int:
     except Exception as _exc:
         ck("App 版本一致性", False, "%s: %s" % (type(_exc).__name__, _exc))
     try:
+        _sp_run = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "app_startup_budget_check.py"),
+             "--budget", "10", "--json-out", "docs/app_startup_latest.json"],
+            capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=60)
         _st = json.loads((ROOT / "docs" / "app_startup_latest.json")
                          .read_text(encoding="utf-8", errors="replace"))
-        ck("App 冷启动预算 ≤ 10s", bool(_st.get("ok")) and
-           float(_st.get("startup_s") or 999) <= float(_st.get("budget_s") or 10),
+        ck("App 冷启动预算 ≤ 10s",
+           _sp_run.returncode == 0 and bool(_st.get("ok")),
            "startup=%ss" % _st.get("startup_s"))
     except Exception as _exc_st:
         ck("App 冷启动预算 ≤ 10s", False, str(_exc_st)[:160])

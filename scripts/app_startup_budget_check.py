@@ -30,6 +30,12 @@ def main() -> int:
            "--port", str(port), "--http", "--no-agent-daemon",
            "--local-chain-watchdog", "off", "--token", token]
     env = dict(os.environ); env.update({"PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"})
+    _tok_path = ROOT / "dgtf_memory" / ".access_token"
+    _saved_tok = None
+    try:
+        _saved_tok = _tok_path.read_bytes()
+    except Exception:
+        _saved_tok = None
     t0 = time.time(); p = subprocess.Popen(cmd, cwd=str(ROOT), env=env,
                                            stdout=subprocess.DEVNULL,
                                            stderr=subprocess.DEVNULL)
@@ -51,6 +57,14 @@ def main() -> int:
         except Exception:
             try: p.kill()
             except Exception: pass
+        # 临时 server 会写 .access_token；必须恢复主 App 的 token，避免 401。
+        try:
+            if _saved_tok is not None:
+                _tok_path.write_bytes(_saved_tok)
+            else:
+                _tok_path.unlink(missing_ok=True)
+        except Exception:
+            pass
     ok = ready is not None and ready <= a.budget
     out = {"schema": "dgtf.app_startup_budget.v1", "ok": ok,
            "startup_s": round(ready, 2) if ready else None,

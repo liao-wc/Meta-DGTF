@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1795471610.169285,
+ "ts": 1795471798.6382096,
  "n": 59,
  "fails": [],
  "warnings": [
@@ -16,52 +16,52 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 27ms"
+   "detail": "code=200 12ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 497ms"
+   "detail": "code=200 35ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 635ms"
+   "detail": "code=200 20ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 10ms"
+   "detail": "code=200 12ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 42ms"
+   "detail": "code=200 52ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 26ms"
+   "detail": "code=200 14ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 11ms"
+   "detail": "code=200 36ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 295ms"
+   "detail": "code=200 266ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 57ms"
+   "detail": "code=200 502ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 182ms"
+   "detail": "code=200 199ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
@@ -71,22 +71,22 @@
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 11ms"
+   "detail": "code=200 14ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 23ms"
+   "detail": "code=200 45ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 96ms"
+   "detail": "code=200 326ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 27ms"
+   "detail": "code=200 14ms"
   },
   {
    "name": "静态缓存版本一致",
@@ -276,7 +276,7 @@
   {
    "name": "App 冷启动预算 ≤ 10s",
    "ok": true,
-   "detail": "startup=4.41s"
+   "detail": "startup=5.74s"
   },
   {
    "name": "App 启动预算检查脚本存在",
