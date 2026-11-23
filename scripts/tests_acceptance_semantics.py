@@ -183,10 +183,12 @@ def test_discovery():
                     "app_perf_budget",
                     # App 冷启动预算（SA 全权限授权不得阻塞 serve）
                     "app_startup_budget",
+                    # App 首屏静态资源预算
+                    "app_static_budget",
                     # 配置页遮罩透明度锁定（用户要求：不得改背景透明度）
                     "ui_theme_invariants"}
         got_names = {n for n, _ in FG.build_checks(real)}
-        ck("A5f 检查清单完整（40 项；防重构时静默丢检查项，如 agent_daemon/engine_header_clean/"
+        ck("A5f 检查清单完整（41 项；防重构时静默丢检查项，如 agent_daemon/engine_header_clean/"
            "release_process_selftest/readme_numbers/stability_guard/dynamic_matrix/"
            "outputs_consistency/v2_quality_consistency/v2_online_contract/"
            "plan_pipeline_contract/flag_alignment/evidence_naming/config_keys/snapshot_numbers/evidence_health）",

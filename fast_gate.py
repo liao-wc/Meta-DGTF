@@ -342,6 +342,9 @@ def build_checks(engine=None) -> list:
         # [2026-11-24] 冷启动预算：SA 全权限授权不得再同步阻塞 serve。
         ("app_startup_budget", [sys.executable,
          str(ROOT / "scripts" / "app_startup_budget_check.py")]),
+        # [2026-11-24] 首屏静态资源预算：app.js/style/index 不得无限膨胀。
+        ("app_static_budget", [sys.executable,
+         str(ROOT / "scripts" / "app_static_budget_check.py")]),
         # [2026-11-23] 用户要求：配置页遮罩透明度锁定 rgba(3,6,16,.40)，
         #   任何后续 UI 改动不得把背景改成不透明/其他 alpha。
         ("ui_theme_invariants", [sys.executable,
