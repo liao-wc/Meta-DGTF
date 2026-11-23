@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.65">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.65">
-<link rel="stylesheet" href="/static/style.css?v=2.16.65">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.111">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.111">
+<link rel="stylesheet" href="/static/style.css?v=2.16.111">
 </head>
 <body class="stage-empty">
 <div id="star-sparkle" aria-hidden="true"></div>
@@ -197,6 +197,7 @@
     </section>
 
     <!-- ★ R28：面板里**不再重复一条标题行**（标题与计数在上面的 sheet-head），点开即内容 -->
+    <div id="dash-history" class="hidden"></div>
     <section id="dash-stats" class="panel sheet-page">
       <div id="stats-body" class="stats-body scroll"></div>
     </section>
@@ -321,6 +322,7 @@
       <div class="searchbar tight agent-toolbar">
         <button id="agent-refresh" class="ghost" data-tip="刷新 Agent 面板全部库：队列/结果/知识/Super Agent会话/Super Agent产物/提案/运行/V2/审计/资料库/联网库">刷新全部库</button>
         <button id="dgtf-agent-config-btn" class="ghost" data-tip="Super Agent 配置：只保留真正生效的配置参数（后端/模型/执行/复核/DSH/记忆策略/本地并发）">Super Agent 配置</button>
+        <button id="viz-quick-btn" class="ghost" data-tip="SA 可视化概览" onclick="toggleSaViz()">概览</button>
         <button id="sa-viz-toggle" class="ghost primary" data-tip="SA可视化：运行态势 / 任务 / 计划 / 审批 / 工作流 / 复用矩阵">SA可视化</button>
         <button id="agent-autopilot-btn" class="ghost" data-tip="Super Agent 守护：由 Super Agent 接管，DSH 执行 App/DSH 自动巡检">Super Agent守护：关</button>
         <button id="agent-knowledge-btn" class="ghost" data-tip="统一知识检索：检索/爬取官方权威、最新、高置信、高相关资料，并在 DSH 会话中展示过程">知识检索</button>
@@ -1214,8 +1216,8 @@
   <div id="runlog" class="runlog hidden">
     <!-- ★ R28：徽章贴左 · **题目与元信息同一栏、一起居中**（题目蓝色、与元信息同字号）· 链接贴右 -->
     <div id="runlog-head" class="runlog-head">
-      <span class="rl-head-l"><span id="rl-badge" class="badge"></span><button type="button" id="dgtf-agent-stop" class="rl-retry hidden" data-tip="停止当前Super Agent">停止 Agent</button><button type="button" id="rl-retry" class="rl-retry hidden" data-tip="用同一个问题新开一次跑次（新任务，不改旧任务）">重试</button><span id="rl-question" class="rl-head-title"></span></span>
-      <span class="rl-head-c"><span id="rl-meta" class="rl-meta"></span><span id="rl-governance" class="rl-governance"></span></span>
+      <span class="rl-head-l"><span id="rl-badge" class="badge"></span><button type="button" id="dgtf-agent-stop" class="rl-retry hidden" data-tip="停止当前Super Agent">停止 Agent</button><button type="button" id="rl-retry" class="rl-retry hidden" data-tip="用同一个问题新开一次跑次（新任务，不改旧任务）">重试</button></span>
+      <span class="rl-head-c"><span id="rl-question"></span><span id="rl-meta" class="rl-meta"></span><span id="rl-governance" class="rl-governance"></span></span>
       <span class="rl-head-r">
         <button type="button" id="rl-copy-all" class="ghost" data-tip="复制当前对话全部文本">复制</button>
         <button type="button" id="dsh-follow-btn" class="ghost dsh-follow-btn" data-tip="跟随最新消息：蓝灯闪烁=跟随中，点击暂停" aria-label="跟随最新消息：跟随中" aria-pressed="true"><span class="follow-led" aria-hidden="true"></span></button>
@@ -1410,7 +1412,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.16.65"></script>
+<script src="/static/app.js?v=2.16.111"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>

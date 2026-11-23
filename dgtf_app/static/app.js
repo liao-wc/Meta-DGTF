@@ -1316,6 +1316,8 @@ function renderMeta() {
                    _budget ? ('预算守卫 ' + _budget) : '',
                    _mode.preset ? ('预设 ' + _mode.preset) : '']
                   .filter(Boolean).join('；');
+    bits.push('<span class="rl-mode" data-mode="' + esc(_mode.id || '') + '"'
+      + ' title="' + esc(_hint) + '">模式 · ' + esc(_label) + '</span>');
     /* ★ [V2.2.48] 创建前综合预期（quality_forecast）只读展示：
        预期验证率 / 续航（safe_runs）/ 缓存省（expected_saving_pct）。 */
     const _qf = (_mode.quality_forecast && typeof _mode.quality_forecast === "object")
