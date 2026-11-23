@@ -1,0 +1,7 @@
+{
+ "schema": "dgtf.continue_failed_task_ui.v1",
+ "ts": 1795430785.839453,
+ "continue_visible": true,
+ "focus_after_click": "question",
+ "ok": true
+}

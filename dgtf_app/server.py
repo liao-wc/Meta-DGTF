@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.5"
+APP_VERSION = "2.16.6"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -5140,6 +5140,37 @@ def _local_history_update(local_sid, matcher=None, mutator=None,
             except Exception:
                 pass
         return target
+
+
+def _local_chat_reconcile() -> int:
+    """服务启动时释放「失败/重启遗留」的本地会话状态，允许继续对话。"""
+    try:
+        from agent_console import list_sessions as _ls, set_run_status as _srs
+    except Exception:
+        return 0
+    try:
+        active = set(str(x) for x in _LOCAL_CHAT_JOB_LOCAL.values() if x)
+    except Exception:
+        active = set()
+    n = 0
+    try:
+        rows = _ls(300)
+    except Exception:
+        rows = []
+    for row in rows or []:
+        try:
+            sid = str(row.get("id") or "")
+            st = str(row.get("status") or "")
+        except Exception:
+            continue
+        if not sid or st not in ("running", "queued") or sid in active:
+            continue
+        try:
+            _srs(sid, "interrupted")
+            n += 1
+        except Exception:
+            pass
+    return n
 
 
 def _local_chat_chain_or_remove(job_key):
@@ -28712,6 +28743,12 @@ def main() -> int:
                   "、".join(str(o.get("question") or o.get("id"))[:18] for o in orphans))
     except Exception as e:  # noqa: BLE001    回填失败不该拖垮启动
         print(f"  回填中断任务失败（忽略）：{type(e).__name__}: {e}")
+    try:
+        _lc_n = _local_chat_reconcile()
+        if _lc_n:
+            print(f"  释放失败/重启遗留会话：{_lc_n} 条 → interrupted（可继续对话）")
+    except Exception as _lc_e:  # noqa: BLE001
+        print(f"  本地会话状态释放失败（忽略）：{_lc_e}")
 
     try:
         if _autopilot_cfg_load().get("enabled", True):

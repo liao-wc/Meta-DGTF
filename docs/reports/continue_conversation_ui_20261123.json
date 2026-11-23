@@ -1,0 +1,7 @@
+{
+ "schema": "dgtf.continue_conversation_ui.v1",
+ "ts": 1795430776.4692736,
+ "has_continue_fn": "function",
+ "ok": true,
+ "input_focused": "question"
+}

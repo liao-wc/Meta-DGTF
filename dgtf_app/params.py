@@ -99,6 +99,7 @@ _KEY_CN: dict[str, str] = {
     "api.thinking.stages.adjudicate_sub_tristate": "思考档 · adjudicate_sub_tristate（enabled/disabled；显式 > 本表 > default）",
     "api.thinking.stages.adjudicate_sub_tristate_multi": "思考档 · adjudicate_sub_tristate_multi（enabled/disabled；显式 > 本表 > default）",
     "api.thinking.stages.anchor_crosscheck": "思考档 · anchor_crosscheck（enabled/disabled；显式 > 本表 > default）",
+    "api.thinking.stages.answer_assembly": "思考档 · 答案装配阶段",
     "api.thinking.stages.ask_missing_polarity": "思考档 · ask_missing_polarity（enabled/disabled；显式 > 本表 > default）",
     "api.thinking.stages.assess_decidability": "思考档 · assess_decidability（enabled/disabled；显式 > 本表 > default）",
     "api.thinking.stages.assess_decidability_from_pool_view": "思考档 · assess_decidability_from_pool_view（enabled/disabled；显式 > 本表 > default）",
