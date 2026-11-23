@@ -10,13 +10,18 @@
 - FastGate：python fast_gate.py
 
 ## 关键门禁
-- APP 完整检查：61 项
+- APP 完整检查：62 项
 - FastGate：41 项
 - App selftest：582/0
 - 冷启动预算：≤10s
 - 静态资源预算：app.js ≤1.4MB
 - 20 分钟 soak：40/0
 - 30 分钟 soak：进行中
+
+## 外部工具
+- ffmpeg 9.1 / ffprobe：视频与元数据
+- jq 1.8.2：JSON 处理
+- Day03 v2：1080x1920 / 29.05s
 
 ## 在线
 - Agent daemon：pid 4564
