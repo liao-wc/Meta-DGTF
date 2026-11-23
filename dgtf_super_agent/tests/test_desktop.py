@@ -14,7 +14,8 @@ class TestDesktopTakeover(unittest.TestCase):
                   "vision_locate", "vision_click",
                   "browser_open", "browser_snapshot", "browser_click",
                   "browser_fill", "browser_press", "browser_close",
-                  "click_target"):
+                  "click_target", "record_start", "record_stop",
+                  "record_replay", "record_list"):
             self.assertIn(t, ag.TOOLS)
 
     def test_risk(self):
@@ -38,6 +39,8 @@ class TestDesktopTakeover(unittest.TestCase):
                          "interactive")
         self.assertEqual(ag.classify("click_target", {"target": "删除"}, ""),
                          "destructive")
+        self.assertEqual(ag.classify("record_start", {}, ""), "interactive")
+        self.assertEqual(ag.classify("record_list", {}, ""), "read")
         self.assertEqual(ag.classify("browser_snapshot", {}, ""), "read")
         self.assertEqual(ag.classify("browser_click", {"text": "OK"}, ""),
                          "interactive")
@@ -68,6 +71,8 @@ class TestDesktopTakeover(unittest.TestCase):
         p = ag.fast_plan("在 SA UIA Test 智能点击 Click Me")
         self.assertEqual((p["tool"], p["args"]["target"]),
                          ("click_target", "Click Me"))
+        self.assertEqual(ag.fast_plan("开始录制 demo")["tool"], "record_start")
+        self.assertEqual(ag.fast_plan("停止录制")["tool"], "record_stop")
         p = ag.fast_plan("用浏览器打开 https://example.com")
         self.assertEqual((p["tool"], p["args"]["url"]),
                          ("browser_open", "https://example.com"))
