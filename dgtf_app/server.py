@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.81"
+APP_VERSION = "2.16.82"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -25378,6 +25378,16 @@ class Handler(BaseHTTPRequestHandler):
                                    "message": {"role": "sa", "text": _reply}})
             except Exception as _exc_chat:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_chat)[:300]}, 500)
+        if p == "/api/self/self_cycle":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import self_cycle as _sc_p
+                _rp_p = self._read_json() or {}
+                return self._json(_sc_p.run(light=bool(_rp_p.get("light", True))))
+            except Exception as _exc_sc_p:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_sc_p)[:300]}, 500)
         if p == "/api/self/sa_mcp":
             if not self._guard(mutate=True):
                 return
