@@ -27472,6 +27472,13 @@ class Handler(BaseHTTPRequestHandler):
                                 and _project_context_relevant(question))
             else:
                 _project_ctx = bool(_pctx_opt)
+            # ★ 2026-11-23：道生 plan 可能把「我的简历」判成 project_context=False；
+            #   只要导入了资料且问题指向资料，就强制注入，否则普通模式引擎拿不到正文。
+            if not _project_ctx:
+                try:
+                    _project_ctx = bool(_project_context_relevant(question))
+                except Exception:
+                    _project_ctx = False
             _pc = {}
             _mem_info = {}
             if _project_ctx:

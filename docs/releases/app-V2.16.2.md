@@ -16,3 +16,9 @@
 - 锚点块改为 400 字、tier=2，claim 不再被引擎截断丢失技能条目。
 - 实机：引擎日志「外部锚点：载入 6 条」，可判定 EDA/Verilog/FPGA 条目。
 - 证据：docs/reports/library_engine_anchor_fix_20261123.json
+
+## 普通模式简历注入（补充 2）
+- 道生 plan 把「我的简历」判 project_context=false，导致 _prompt_prefix 为空。
+- 已改为：导入资料相关时强制 project_context=true，前缀 7009 字含廖威程简历。
+- 实机任务 20261123_145544_88dd5f：project_context=True。
+- 证据：docs/reports/normal_mode_resume_injection_20261123.json
