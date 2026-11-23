@@ -176,6 +176,23 @@ def main() -> int:
         ck("App 冷启动预算 ≤ 10s", False, str(_exc_st)[:160])
     ck("App 启动预算检查脚本存在",
        (ROOT / "scripts" / "app_startup_budget_check.py").is_file())
+    try:
+        _sb_run = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "app_static_budget_check.py"),
+             "--json-out", "docs/app_static_budget_latest.json"],
+            capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=60)
+        _sb = json.loads((ROOT / "docs" / "app_static_budget_latest.json")
+                         .read_text(encoding="utf-8", errors="replace"))
+        _js = next((x for x in (_sb.get("checks") or [])
+                    if x.get("path") == "/static/app.js"), {})
+        ck("App 静态资源预算",
+           _sb_run.returncode == 0 and bool(_sb.get("ok")),
+           "app.js=%sB/%sms" % (_js.get("bytes"), _js.get("ms")))
+    except Exception as _exc_sb:
+        ck("App 静态资源预算", False, str(_exc_sb)[:160])
+    ck("App 静态预算检查脚本存在",
+       (ROOT / "scripts" / "app_static_budget_check.py").is_file())
     if os.environ.get("DGTF_UI_TEST", "1").strip().lower() not in ("0", "false", "off", "no"):
         try:
             _ui = subprocess.run([sys.executable, str(ROOT / "scripts" / "ui_automation_check.py"),

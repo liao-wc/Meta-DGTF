@@ -1,8 +1,8 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1795471798.6382096,
- "n": 59,
+ "ts": 1795473043.9988525,
+ "n": 61,
  "fails": [],
  "warnings": [
   "V2 自动策略按设计冻结：自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
@@ -16,82 +16,82 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 12ms"
+   "detail": "code=200 11ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 35ms"
+   "detail": "code=200 894ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 20ms"
+   "detail": "code=200 559ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 12ms"
+   "detail": "code=200 9ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 52ms"
+   "detail": "code=200 37ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 14ms"
+   "detail": "code=200 11ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 36ms"
+   "detail": "code=200 9ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 266ms"
+   "detail": "code=200 109ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 502ms"
+   "detail": "code=200 38ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 199ms"
+   "detail": "code=200 108ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 52ms"
+   "detail": "code=200 41ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 14ms"
+   "detail": "code=200 9ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 45ms"
+   "detail": "code=200 21ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 326ms"
+   "detail": "code=200 101ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 14ms"
+   "detail": "code=200 10ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.16.116"
+   "detail": "2.16.119"
   },
   {
    "name": "GET /static/index.html",
@@ -266,20 +266,30 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "tic/style.css\",\n   \"ok\": true,\n   \"size\": 270298,\n   \"error\": \"\",\n   \"sha256\": \"af2ee20d6c7ddaa98508dc21c5136675d5a3d0e1145f6c7539018c6b7bda1f6f\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 105990,\n   \"error\": \"\",\n   \"sha256\": \"e33a7f2ee284d91a7333ccd7cbb31edf804089f0"
+   "detail": "atic/style.css\",\n   \"ok\": true,\n   \"size\": 270298,\n   \"error\": \"\",\n   \"sha256\": \"af2ee20d6c7ddaa98508dc21c5136675d5a3d0e1145f6c7539018c6b7bda1f6f\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 105990,\n   \"error\": \"\",\n   \"sha256\": \"2ecb7ba02c06a1c4450923d025b72ab97459142"
   },
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.116\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.116\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.116\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
+   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.119\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.119\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.119\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
   },
   {
    "name": "App 冷启动预算 ≤ 10s",
    "ok": true,
-   "detail": "startup=5.74s"
+   "detail": "startup=4.26s"
   },
   {
    "name": "App 启动预算检查脚本存在",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "App 静态资源预算",
+   "ok": true,
+   "detail": "app.js=1118116B/18.5ms"
+  },
+  {
+   "name": "App 静态预算检查脚本存在",
    "ok": true,
    "detail": ""
   },
@@ -291,12 +301,12 @@
   {
    "name": "_app_err_8765.log 无 Traceback",
    "ok": true,
-   "detail": "traceback found"
+   "detail": "clean"
   },
   {
    "name": "_app_out_8765.log 无 Traceback",
    "ok": true,
-   "detail": "traceback found"
+   "detail": "clean"
   },
   {
    "name": "V2 auto-apply dry-run",
