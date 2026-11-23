@@ -1456,6 +1456,12 @@ def _autopilot_cycle(force=False):
     if not force and not _autopilot_cfg_load().get("enabled", True):
         return
     import time as _t
+    if force:
+        _sa_enqueue_task(
+            "sa_patrol",
+            "[SA巡检] 自动闭环 %s" % _t.strftime("%Y-%m-%d %H:%M:%S"),
+            "总守护巡检触发 autopilot cycle：任务消费 + 安全提案修复。",
+            ref="autopilot_cycle")
     # 0) 先消费 Agent 任务队列（agent_worker 按结果去重，和 agent_daemon 并行安全）。
     try:
         from dgtf_v2.agent_worker import run_once as _aw_run_once
@@ -2028,6 +2034,9 @@ def _dsh_is_system_task(text) -> bool:
 
 def _dsh_title_from_record(rec, fallback: str = "") -> str:
     rec = rec or {}
+    _override = str(rec.get("title_override") or "").strip()
+    if _override:
+        return _override[:200]
     cands = [rec.get("title"), rec.get("task")]
     for t in (rec.get("turns") or []):
         if isinstance(t, dict):
@@ -7253,6 +7262,67 @@ def _sa_arch_run(task, ctx, registry, emit=None):
                      registry=registry,
                      root=Path(__file__).resolve().parent.parent,
                      emit=emit)
+
+
+def _sa_direct_capability_run(payload: dict):
+    """对话框强能力直连：shell / URL / 证据 / 自动项目，绕过行动运行时。"""
+    import time as _t
+    import uuid as _u
+    task = str((payload or {}).get("task") or "").strip()
+    low = task
+    _markers = ("自动项目", "全自动项目", "运行 shell 命令", "执行命令",
+                "运行命令", "搜索证据", "找证据", "查一下")
+    _is_direct = any(k in low for k in _markers)
+    if not _is_direct:
+        import re as _re
+        _u_m = _re.search(r"https?://", low)
+        _is_direct = bool(_u_m and any(k in low for k in (
+            "打开", "抓取", "访问", "读取", "网页", "标题")))
+    if not _is_direct:
+        return None
+    try:
+        from dgtf_super_agent.src.dgtf_arch.sa_core import (
+            _auto_project_result, _direct_capability_result)
+    except Exception:
+        return None
+    _root = str(Path(__file__).resolve().parent.parent)
+    _perm = str((payload or {}).get("permission") or "danger-full-access")
+    c = {"root": _root, "permission": _perm,
+         "session_id": str((payload or {}).get("local_session_id") or "current")}
+    r = None
+    try:
+        if any(k in low for k in ("自动项目", "全自动项目")):
+            r = _auto_project_result(task, c)
+        if r is None:
+            r = _direct_capability_result(task, c)
+    except Exception as exc:  # noqa: BLE001
+        r = {"ok": False, "answer": "直连能力异常：%s: %s" % (
+            type(exc).__name__, str(exc)[:200]), "stop_reason": "direct_exception",
+            "evidence": [], "attempts": []}
+    if r is None:
+        return None
+    _rid = "sa-" + _u.uuid4().hex[:10]
+    _now = _t.time()
+    _run = {
+        "id": _rid, "task": task, "mode": "dispatch", "kind": "dispatch",
+        "created": _now, "finished_at": _now,
+        "status": "done" if r.get("ok") else "error",
+        "ticket_stage": "done", "owner": "sa_core_direct",
+        "final": str(r.get("answer") or ""),
+        "backend": "sa_core", "stop_reason": str(r.get("stop_reason") or ""),
+        "attempts": r.get("attempts") or [],
+        "plan": {"chain": ["sa_core_direct"], "chosen": "sa_core_direct",
+                 "reasons": ["显式强能力直连"]},
+        "arch": {}, "timeline": [], "dispatch_events": [],
+        "evidence": r.get("evidence") or [],
+        "session_id": c["session_id"],
+    }
+    try:
+        _sa_async_save(_normalize_sa_run(_run))
+        _unified_control_save({"latest": _normalize_sa_run(_run)})
+    except Exception:
+        pass
+    return {"ok": bool(r.get("ok")), "run": _run}
 
 
 def _super_agent_unified_run_impl(payload: dict) -> dict:
@@ -12481,6 +12551,12 @@ def _targeted_acceptance(changed):
     env = dict(os.environ)
     env["PYTHONUTF8"] = "1"
     env["PYTHONIOENCODING"] = "utf-8"
+    # 验收 app-selftest 需要访问本机 App；补上持久化访问口令，避免 401 误红。
+    try:
+        env.setdefault("DGTF_ACCESS_TOKEN", (root / "dgtf_memory" / ".access_token")
+                       .read_text(encoding="utf-8").strip())
+    except Exception:
+        pass
     for cmd in cmds:
         try:
             p = _sp.run(cmd[:2], cwd=str(root), text=True, encoding="utf-8",
@@ -12686,6 +12762,8 @@ def _repair_with_acceptance(prop, model="", emit=None, max_attempts=3,
     convs, attempts = [], []
     prompt = ("按以下已确认提案执行修复：" + plan +
               "。先读取相关项目文件核对；只修改方案涉及的文件；"
+              "编辑前确认 old_string 在文件中唯一；若 edit 报“matched N times/不唯一”，"
+              "必须扩大上下文或使用 replace_all 重试，不得跳过该修复；"
               "权限已放开为完全访问，可直接运行仓库内命令/测试；"
               "自检优先用 python dgtf_app/dsh_tool.py fast_gate "
               "或 python dgtf_app/dsh_tool.py acceptance 查看工作台结果；"
@@ -13640,7 +13718,7 @@ def _conv_list(limit=50):
                        key=lambda p: p.stat().st_mtime, reverse=True)[:max(1, int(limit))]
         for p in files:
             c = _conv_read_cached(p)
-            if c is None:
+            if c is None or c.get("deleted"):
                 continue
             turns = c.get("turns") or []
             _cid = c.get("id") or p.stem
@@ -13676,6 +13754,7 @@ def _conv_list(limit=50):
                          "created_at": c.get("created_at"),
                          "updated_at": c.get("updated_at"),
                          "turns": len(turns),
+                         "pinned": bool(c.get("pinned")),
                          "running": running, "stale": stale,
                          "last_status": last.get("status") or "",
                          "last_task": str(last.get("task") or "")[:200]})
@@ -13699,7 +13778,10 @@ def _conv_list(limit=50):
             if cur is None or float(r.get("created_at") or 0) > float(cur.get("created_at") or 0):
                 keep[key] = r
         other.extend(keep.values())
-        other.sort(key=lambda x: float(x.get("created_at") or 0), reverse=True)
+        # 用户要求：活跃在前；同活跃度下置顶优先，再按最近更新。
+        other.sort(key=lambda x: (0 if x.get("running") else 1,
+                                  0 if x.get("pinned") else 1,
+                                  -float(x.get("created_at") or 0)))
         # 隐藏 start_seq 超过当前 asOf 的陈旧记录（DSH session 重建残留）。
         _as_of = 0
         try:
@@ -14574,6 +14656,13 @@ def _autofix_workflow(data, write):
     done = []
     for prop in confs:
         pid = str(prop.get("id") or "")
+        _sa_enqueue_task(
+            "sa_repair",
+            "[SA修复] %s · %s · %s" % (
+                str((prop.get("task") or {}).get("title") or "")[:60],
+                pid, _t.strftime("%H:%M:%S")),
+            "proposal=%s；由 SA autofix 执行修复+验收。" % pid,
+            ref=pid)
         write({"type": "stage", "stage": "proposal:" + pid})
 
         def _emit_fix(ev, _pid=pid):
@@ -14634,6 +14723,25 @@ def _autofix_workflow(data, write):
                                         "manual_pending": manual}})
 
 
+def _sa_enqueue_task(kind, title, detail, ref=""):
+    """所有 SA 任务统一入 Agent 任务队列，标题唯一、带 sa_ref 可追溯。"""
+    try:
+        import sys as _sys
+        _sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+        from dgtf_v2.agent_bridge import append_task
+        task = {"kind": str(kind or "sa_task"), "severity": "med",
+                "title": str(title or "")[:200],
+                "detail": str(detail or "")[:4000],
+                "source_run": "sa", "sa_ref": str(ref or "")[:120],
+                "sa_ts": __import__("time").time()}
+        saved = append_task(task)
+        if isinstance(saved, dict) and not saved.get("rejected"):
+            return saved
+        return {}
+    except Exception:
+        return {}
+
+
 def _autofix_job_start(data):
     import threading as _th
     import time as _t
@@ -14643,6 +14751,15 @@ def _autofix_job_start(data):
                            "events": [], "result": None, "ts": _t.time()}
         for k in sorted(list(_AUTO_JOBS), key=lambda x: _AUTO_JOBS[x].get("ts") or 0)[:-20]:
             _AUTO_JOBS.pop(k, None)
+    _sa_task = _sa_enqueue_task(
+        "sa_autofix", "[SA批处理] " + jid,
+        "SA 自动修复批处理 job=%s；提案修复/验收结果见对应提案记录。" % jid,
+        ref=jid)
+    with _auto_jobs_lock():
+        jj = _AUTO_JOBS.get(jid) or {}
+        jj["sa_task_id"] = str((_sa_task or {}).get("id") or "")
+        jj["sa_ref"] = jid
+        _AUTO_JOBS[jid] = jj
     _auto_jobs_save()
 
     def worker():
@@ -24388,6 +24505,9 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 _payload_ur = {}
             # 统一行动运行时：规则/LLM/联动/fallback + trace。
+            _dir_run = _sa_direct_capability_run(_payload_ur)
+            if _dir_run is not None:
+                return self._json(_dir_run)
             try:
                 from dgtf_super_agent.src.dgtf_arch.action_runtime import (
                     ActionRuntime as _ART_ur, looks_like_control as _looks_ctrl)
@@ -26467,9 +26587,40 @@ class Handler(BaseHTTPRequestHandler):
                 out = _autopilot_stop()
             return self._json(out)
         if p == "/api/dsh/proposals/autofix/start":
-            data = self._read_json()
+            data = self._read_json() or {}
+            # 默认走 worktree 隔离并行；显式 parallel=False 才用串行。
+            if data.get("parallel", True):
+                try:
+                    import subprocess as _sp
+                    import sys as _sys
+                    _root = Path(__file__).resolve().parent.parent
+                    _script = _root / "_autofix_parallel_worktree.py"
+                    if not _script.is_file():
+                        raise RuntimeError("parallel_worker_missing")
+                    _jid = "parallel-" + str(int(time.time() * 1000))
+                    _log = _root / "dgtf_memory" / "parallel_autofix.log"
+                    _log.parent.mkdir(parents=True, exist_ok=True)
+                    _flags = 0
+                    if os.name == "nt":
+                        _flags = (getattr(_sp, "CREATE_NO_WINDOW", 0)
+                                  | getattr(_sp, "DETACHED_PROCESS", 0x00000008)
+                                  | getattr(_sp, "CREATE_NEW_PROCESS_GROUP", 0x00000200))
+                    _fh = _log.open("ab")
+                    try:
+                        _proc = _sp.Popen([_sys.executable, str(_script)],
+                                          cwd=str(_root), stdin=_sp.DEVNULL,
+                                          stdout=_fh, stderr=_fh,
+                                          creationflags=_flags)
+                    finally:
+                        _fh.close()
+                    return self._json({"ok": True, "job_id": _jid,
+                                       "parallel": True,
+                                       "pid": int(getattr(_proc, "pid", 0) or 0)})
+                except Exception as _exc:
+                    return self._json({"ok": False,
+                                       "error": "parallel_start_failed: %s" % str(_exc)[:300]}, 500)
             jid = _autofix_job_start(data)
-            return self._json({"ok": True, "job_id": jid})
+            return self._json({"ok": True, "job_id": jid, "parallel": False})
         if p == "/api/dsh/proposals/autofix/stream":
             data = self._read_json()
             self._stream_open()
@@ -26725,6 +26876,36 @@ class Handler(BaseHTTPRequestHandler):
             data = self._read_json()
             res = _dsh_net_policy_save(data)
             return self._json(res, 200 if res.get("ok") else 400)
+        if p == "/api/dsh/chats/meta":
+            try:
+                data = self._read_json() or {}
+                cid = str(data.get("id") or data.get("conversation_id") or "").strip()
+                act = str(data.get("action") or "").strip()
+                conv = _conv_load(cid) if cid else None
+                if not conv:
+                    return self._json({"ok": False, "error": "conversation not found"}, 404)
+                if act == "rename":
+                    title = str(data.get("title") or "").strip()
+                    if not title:
+                        return self._json({"ok": False, "error": "title 不能为空"}, 400)
+                    conv["title_override"] = title[:200]
+                elif act == "pin":
+                    conv["pinned"] = bool(data.get("pinned"))
+                elif act == "delete":
+                    # 软删除：保留文件以便审计/恢复，只在列表隐藏。
+                    conv["deleted"] = True
+                    conv["deleted_ts"] = __import__("time").time()
+                else:
+                    return self._json({"ok": False, "error": "未知操作"}, 400)
+                _conv_save(conv)
+                _CONV_LIST_CACHE["t"] = 0.0
+                try:
+                    _CONV_ROW_CACHE.pop(str(_conv_path(cid)), None)
+                except Exception:
+                    pass
+                return self._json({"ok": True, "id": cid, "action": act})
+            except Exception as _exc:
+                return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/chat":
             data = self._read_json()
             task = str(data.get("task") or "").strip()

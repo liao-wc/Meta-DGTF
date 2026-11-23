@@ -1,0 +1,65 @@
+{
+ "schema": "dgtf.sa_direct_capabilities_final.v1",
+ "ts": "2026-11-23T17:58:30+08:00",
+ "app": "2.16.4",
+ "direct_actions": [
+  {
+   "elapsed": 0.2,
+   "ok": true,
+   "status": "done",
+   "stop": "ok",
+   "head": "命令执行成功：\nSA_SHELL_OK\n",
+   "name": "shell"
+  },
+  {
+   "elapsed": 0.4,
+   "ok": true,
+   "status": "done",
+   "stop": "ok",
+   "head": "命令执行成功：\n M .gitignore\n M dgtf_app/anchors/external_anchor.json\n D dgtf_app/anchors/test_fastlove.lrc.txt\n D \"dgtf_app/anchors/李飘飘 - 快餐爱情.lrc.txt\"\n M dgtf_app/params.py\n M dgtf_app/selftest.py\n M dgtf_app/server.py\n M dgtf_app/static/app.js\n M dgtf_app/static/index.html\n M dgtf_app/static/style.css\n M dgtf_engine/dgtf_v2/agent_worker.py\n M dgtf_engine/dgtf_v2/answer_hierarchy.py\n M dgtf_super_agent/src/dgtf_arch/action_runtime.py\n M dgtf_super_agent/src/dgtf_arch/sa_core.py\n M dgtf_super_agent/src/dgtf_v2_port/engine/Meta-DGTF-V2.4.1.py\n M docs/APP_SA可视化界面_20261119.md\n M docs/app_audit_latest.json\n M docs/app_version_latest.json\n M docs/boot_readiness_latest.json\n M docs/external_guardian_latest.json\n M docs/external_libs/ai.json\n M docs/external_libs/guardian.json\n M docs/external_libs/rul",
+   "name": "shell_force"
+  },
+  {
+   "elapsed": 0.8,
+   "ok": true,
+   "status": "done",
+   "stop": "ok",
+   "head": "URL 抓取成功：https://example.com\n标题：Example Domain\n\nExample Domain This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.",
+   "name": "fetch"
+  },
+  {
+   "elapsed": 0.6,
+   "ok": true,
+   "status": "done",
+   "stop": "ok",
+   "head": "找到 5 条相关证据（查询：DeepSeek 最新模型是什么。）：\n[1] DeepSeek\n    https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards-deepseek.html\n    # DeepSeek\n\nThe following DeepSeek models are available in Amazon Bedrock:\n\nModel | Description \n---|---\nDeepSeek V3.2 | DeepSeek V3.2 is DeepSeek's mixture-of-experts model with improved reasoning, coding, and instruction following capabilities. \nDeepSeek-V3.1 | DeepSeek-V3.1 is DeepSeek's 685B parameter mixture-of-experts model with strong performance across coding, math, and general reasoning tasks. \nDeepSeek-R1 | DeepSeek-R1 is DeepSeek's reasoning model that uses chain-of-thought to solve c\n[2] DeepSeek V3.2\n    https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-deepseek-deepseek-v3-2.html\n    DeepSeek V3.2 - Amazon Bedrock\n...\n# DeepSeek V",
+   "name": "search"
+  },
+  {
+   "elapsed": 0.5,
+   "ok": false,
+   "status": "error",
+   "stop": "no_evidence",
+   "head": "未找到与「zzzz_no_such_topic_9f8a7c6b 是否存在。」相关的可用证据，无法确认。明确说不知道。",
+   "name": "no_evidence"
+  }
+ ],
+ "auto_project": {
+  "elapsed_s": 15.6,
+  "status": "done",
+  "final": "全自动项目生成 5 个文件：\n源码交付完成：branch=autonomy/20261123-175755-826520 · commit=4a00abf415d7 · worktree=C:\\Users\\18432\\AppData\\Local\\Temp\\sa_deliver_82to5uft\\20261123-175755-826520 · 待合并"
+ },
+ "multi_file_project": {
+  "files": 6,
+  "elapsed_s": 14.4,
+  "status": "done",
+  "final": "项目交付：源码交付完成：branch=autonomy/20261123-175248-f30e34 · commit=7fc20f5da349 · worktree=C:\\Users\\18432\\AppData\\Local\\Temp\\sa_deliver_7ae8k8x1\\20261123-175248-f30e34 · 待合并"
+ },
+ "conditions": [
+  "shell 需 danger-full-access + 确认执行；强制执行仍写审计",
+  "URL 抓取只读；私有 API 仍需配置凭据",
+  "证据检索无相关结果时明确说不知道",
+  "自动项目由 LLM 生成 files/tests，仍限允许路径与测试命令"
+ ],
+ "ok": true
+}
