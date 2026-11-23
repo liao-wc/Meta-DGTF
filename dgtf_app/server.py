@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.24"
+APP_VERSION = "2.16.27"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20464,6 +20464,18 @@ class Handler(BaseHTTPRequestHandler):
                                    "paths": _rdb.paths()})
             except Exception as _exc_body:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_body)[:300]}, 500)
+        if p == "/api/self/host":
+            try:
+                from dgtf_super_agent.src import host_profile as _hp
+                _p = _hp.load()
+                return self._json({"ok": True, "summary": _p.get("summary")
+                                   or _hp.summary(_p),
+                                   "collected_at": _p.get("collected_at"),
+                                   "scans": int(_p.get("scans") or 0),
+                                   "errors": _p.get("errors") or [],
+                                   "path": str(_hp.PROFILE_PATH)})
+            except Exception as _exc_hp:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_hp)[:300]}, 500)
         if p == "/api/self/messages":
             try:
                 from dgtf_super_agent.src import self_messages as _sm
@@ -24579,6 +24591,21 @@ class Handler(BaseHTTPRequestHandler):
                     str(_rp.get("control_token") or "")))
             except Exception as _exc_rc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rc)[:300]}, 500)
+        if p == "/api/self/host/refresh":
+            if not self._guard():
+                return
+            try:
+                from dgtf_super_agent.src import host_profile as _hp
+                from dgtf_super_agent.src import self_kernel as _skh
+                _res = _hp.refresh(record=True)
+                _skh.refresh_state()
+                return self._json({"ok": bool(_res.get("ok")),
+                                   "summary": _res.get("summary"),
+                                   "scans": (_res.get("profile") or {}).get("scans"),
+                                   "skill": _res.get("skill"),
+                                   "path": _res.get("path")})
+            except Exception as _exc_hr:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_hr)[:300]}, 500)
         if p == "/api/self/messages/push":
             if not self._guard():
                 return
