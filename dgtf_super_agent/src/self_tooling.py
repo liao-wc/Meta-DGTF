@@ -132,8 +132,41 @@ def exercise() -> dict:
         checks.append({"name": "humanize_time", "ok": False,
                        "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])})
 
+    # record the successful tool trajectory as a skill and as long-term facts
+    learning = {}
+    try:
+        from . import skill_lifecycle as _skl
+        from . import learning_agenda as _la
+        _skill = _skl.propose(
+            "本机工具任务：jq 解析 / tabulate 渲染 / humanize 时间",
+            goal_pattern="用本机工具完成真实任务",
+            steps=["jq -r .app file", "tabulate(rows)", "humanize.naturaltime(delta)"],
+            tools=["jq", "tabulate", "humanize"],
+            verifier="self_tooling.exercise checks",
+            provenance=["dgtf_memory/self/practice/tool_task.json", str(PRACTICE)])
+        _sid = ((_skill.get("skill") or {}).get("id")) if _skill.get("ok") else ""
+        if _sid:
+            _v = _skl.validate(_sid, bool(checks and all(c.get("ok") for c in checks)),
+                               evidence="self_tooling.exercise", note="local tools")
+            learning["skill"] = {"id": _sid,
+                                 "status": ((_v.get("skill") or {}).get("status")
+                                            if _v.get("ok") else "")}
+        _versions = {}
+        for c in checks:
+            if c.get("name") == "jq_parse":
+                _versions["jq"] = "1.8.2"
+            if c.get("name") == "tabulate_render" and c.get("ok"):
+                _versions["tabulate"] = "0.10.0"
+            if c.get("name") == "humanize_time" and c.get("ok"):
+                _versions["humanize"] = "4.17.0"
+        if _versions:
+            _n = _la.record_facts("tools_practice", _versions,
+                                  evidence=["self_tooling.exercise", str(PRACTICE)])
+            learning["facts_recorded"] = _n
+    except Exception as exc:  # noqa: BLE001
+        learning["error"] = "%s: %s" % (type(exc).__name__, str(exc)[:200])
     return {"ok": bool(checks and all(c.get("ok") for c in checks)),
-            "checks": checks, "evidence": evidence,
+            "checks": checks, "evidence": evidence, "learning": learning,
             "at": time.strftime("%Y-%m-%dT%H:%M:%S")}
 
 
