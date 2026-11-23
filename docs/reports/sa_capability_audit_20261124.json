@@ -1,0 +1,184 @@
+{
+ "ok": true,
+ "schema": "dgtf.capability_audit.v1",
+ "checks": {
+  "module:win32_ops": {
+   "ok": true,
+   "module": "dgtf_super_agent.src.win32_ops",
+   "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_super_agent\\src\\win32_ops.py"
+  },
+  "module:local_vision": {
+   "ok": true,
+   "module": "dgtf_super_agent.src.local_vision",
+   "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_super_agent\\src\\local_vision.py"
+  },
+  "module:uia_ops": {
+   "ok": true,
+   "module": "dgtf_super_agent.src.uia_ops",
+   "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_super_agent\\src\\uia_ops.py"
+  },
+  "module:local_trust": {
+   "ok": true,
+   "module": "dgtf_super_agent.src.local_trust",
+   "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_super_agent\\src\\local_trust.py"
+  },
+  "module:self_feedback": {
+   "ok": true,
+   "module": "dgtf_super_agent.src.self_feedback",
+   "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_super_agent\\src\\self_feedback.py"
+  },
+  "module:learning_agenda": {
+   "ok": true,
+   "module": "dgtf_super_agent.src.learning_agenda",
+   "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_super_agent\\src\\learning_agenda.py"
+  },
+  "module:skill_lifecycle": {
+   "ok": true,
+   "module": "dgtf_super_agent.src.skill_lifecycle",
+   "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_super_agent\\src\\skill_lifecycle.py"
+  },
+  "module:software_manager": {
+   "ok": true,
+   "module": "dgtf_super_agent.src.software_manager",
+   "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_super_agent\\src\\software_manager.py"
+  },
+  "module:failure_repair": {
+   "ok": true,
+   "module": "dgtf_super_agent.src.failure_repair",
+   "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_super_agent\\src\\failure_repair.py"
+  },
+  "module:hardware_body": {
+   "ok": true,
+   "module": "dgtf_super_agent.src.hardware_body",
+   "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_super_agent\\src\\hardware_body.py"
+  },
+  "module:hardware_scheduler": {
+   "ok": true,
+   "module": "dgtf_super_agent.src.hardware_scheduler",
+   "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_super_agent\\src\\hardware_scheduler.py"
+  },
+  "module:deepseek_official": {
+   "ok": true,
+   "module": "dgtf_super_agent.src.deepseek_official",
+   "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_super_agent\\src\\deepseek_official.py"
+  },
+  "module:browser_mcp": {
+   "ok": true,
+   "module": "dgtf_super_agent.src.browser_mcp",
+   "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_super_agent\\src\\browser_mcp.py"
+  },
+  "module:douyin_quality": {
+   "ok": true,
+   "module": "dgtf_super_agent.src.douyin_quality",
+   "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_super_agent\\src\\douyin_quality.py"
+  },
+  "module:douyin_publisher": {
+   "ok": true,
+   "module": "dgtf_super_agent.src.douyin_publisher",
+   "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_super_agent\\src\\douyin_publisher.py"
+  },
+  "module:sa_mcp_server": {
+   "ok": true,
+   "module": "dgtf_super_agent.src.sa_mcp_server",
+   "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_super_agent\\src\\sa_mcp_server.py"
+  },
+  "module:mcp_client": {
+   "ok": true,
+   "module": "dgtf_super_agent.src.mcp_client",
+   "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_super_agent\\src\\mcp_client.py"
+  },
+  "module:self_kernel": {
+   "ok": true,
+   "module": "dgtf_super_agent.src.self_kernel",
+   "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_super_agent\\src\\self_kernel.py"
+  },
+  "exe:python": {
+   "ok": true,
+   "name": "python",
+   "path": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.EXE"
+  },
+  "exe:git": {
+   "ok": true,
+   "name": "git",
+   "path": "C:\\Program Files\\Git\\cmd\\git.EXE"
+  },
+  "exe:winget": {
+   "ok": true,
+   "name": "winget",
+   "path": "C:\\Users\\18432\\AppData\\Local\\Microsoft\\WindowsApps\\winget.EXE"
+  },
+  "exe:edge": {
+   "ok": true,
+   "path": "C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe"
+  },
+  "exe:powershell": {
+   "ok": true,
+   "path": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe"
+  },
+  "exe:ffmpeg": {
+   "ok": true,
+   "path": "D:\\DGTF_runtime_deps\\sa_packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe"
+  },
+  "module:jq": {
+   "ok": false,
+   "error": "No module named 'jq'"
+  },
+  "file:avatar": {
+   "ok": true,
+   "path": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\douyin_avatar_sa_20261124.png",
+   "bytes": 35937
+  },
+  "file:day2_video": {
+   "ok": true,
+   "path": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\douyin_day2_real_video_20261124.mp4",
+   "bytes": 968425
+  },
+  "file:sa_mcp": {
+   "ok": true,
+   "path": "D:\\Meta-DGTF-道生三阶模型\\scripts\\sa_mcp_server.py",
+   "bytes": 332
+  },
+  "sa_mcp_tools": {
+   "ok": true,
+   "count": 12,
+   "resources": 4,
+   "prompts": 1
+  },
+  "browser_mcp": {
+   "ok": true,
+   "exe": "C:\\Users\\18432\\.workbuddy\\plugins\\cache\\workbuddy-browser-use\\browser-use\\1.2.1\\bin\\browser-mcp.exe"
+  },
+  "douyin_publisher_state": {
+   "ok": true,
+   "sms": true,
+   "post_page": true
+  },
+  "local_ocr": {
+   "ok": true,
+   "modules": {
+    "pyautogui": true,
+    "PIL": true,
+    "mss": true,
+    "cv2": true,
+    "rapidocr_onnxruntime": true,
+    "pytesseract": false,
+    "uiautomation": true,
+    "pynput": true
+   },
+   "eyes": true,
+   "local_ocr": true,
+   "hands": true,
+   "at": "2026-11-24T02:38:57"
+  },
+  "network": {
+   "ok": true,
+   "target": "api.deepseek.com:443"
+  }
+ },
+ "total": 33,
+ "passed": 32,
+ "missing": [
+  "module:jq"
+ ],
+ "score": 97.0
+}

@@ -1,0 +1,122 @@
+# -*- coding: utf-8 -*-
+"""SA capability audit: report what is actually available on this machine.
+
+Read-only. Used by /api/self/capability_audit and chat "能力审计".
+"""
+from __future__ import annotations
+
+import importlib
+import json
+import shutil
+import socket
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def _module(name: str) -> dict:
+    try:
+        m = importlib.import_module(name)
+        return {"ok": True, "module": name, "file": str(getattr(m, "__file__", "") or "")}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "module": name, "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+
+
+def _exe(name: str) -> dict:
+    p = shutil.which(name)
+    return {"ok": bool(p), "name": name, "path": p or ""}
+
+
+def _candidate(*paths: str) -> dict:
+    for p in paths:
+        if p and Path(p).is_file():
+            return {"ok": True, "path": p}
+    return {"ok": False, "tried": [p for p in paths if p]}
+
+
+def _file(p: str) -> dict:
+    q = Path(p)
+    if not q.is_absolute():
+        q = ROOT / q
+    return {"ok": q.is_file(), "path": str(q), "bytes": q.stat().st_size if q.is_file() else 0}
+
+
+def audit() -> dict:
+    checks = {}
+    for m in ("win32_ops", "local_vision", "uia_ops", "local_trust",
+              "self_feedback", "learning_agenda", "skill_lifecycle",
+              "software_manager", "failure_repair", "hardware_body",
+              "hardware_scheduler", "deepseek_official", "browser_mcp",
+              "douyin_quality", "douyin_publisher", "sa_mcp_server",
+              "mcp_client", "self_kernel"):
+        checks["module:" + m] = _module("dgtf_super_agent.src." + m)
+    for e in ("python", "git", "winget"):
+        checks["exe:" + e] = _exe(e)
+    checks["exe:edge"] = _candidate(
+        r"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+        r"C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe")
+    checks["exe:powershell"] = _candidate(
+        r"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        r"C:\\Program Files\\PowerShell\\7\\pwsh.exe")
+    try:
+        sys.path.insert(0, r"D:\\DGTF_runtime_deps\\sa_packages")
+        import imageio_ffmpeg
+        checks["exe:ffmpeg"] = {"ok": Path(imageio_ffmpeg.get_ffmpeg_exe()).is_file(),
+                               "path": imageio_ffmpeg.get_ffmpeg_exe()}
+    except Exception as exc:  # noqa: BLE001
+        checks["exe:ffmpeg"] = {"ok": False, "error": str(exc)[:160]}
+    try:
+        import jq  # noqa: F401
+        checks["module:jq"] = {"ok": True, "module": "jq"}
+    except Exception as exc:  # noqa: BLE001
+        checks["module:jq"] = {"ok": False, "error": str(exc)[:160]}
+    checks["file:avatar"] = _file("docs/reports/douyin_avatar_sa_20261124.png")
+    checks["file:day2_video"] = _file("docs/reports/douyin_day2_real_video_20261124.mp4")
+    checks["file:sa_mcp"] = _file("scripts/sa_mcp_server.py")
+    try:
+        from . import sa_mcp_server
+        checks["sa_mcp_tools"] = {"ok": True, "count": len(sa_mcp_server.TOOLS),
+                                  "resources": len(sa_mcp_server.RESOURCES),
+                                  "prompts": len(sa_mcp_server.PROMPTS)}
+    except Exception as exc:  # noqa: BLE001
+        checks["sa_mcp_tools"] = {"ok": False, "error": str(exc)[:200]}
+    try:
+        from . import browser_mcp
+        checks["browser_mcp"] = browser_mcp.available()
+    except Exception as exc:  # noqa: BLE001
+        checks["browser_mcp"] = {"ok": False, "error": str(exc)[:200]}
+    try:
+        from . import douyin_publisher
+        st = douyin_publisher.state("capability_audit_publisher")
+        checks["douyin_publisher_state"] = {"ok": bool(st.get("ok")),
+                                            "sms": st.get("sms"),
+                                            "post_page": st.get("post_page")}
+    except Exception as exc:  # noqa: BLE001
+        checks["douyin_publisher_state"] = {"ok": False, "error": str(exc)[:200]}
+    try:
+        from . import local_vision
+        checks["local_ocr"] = local_vision.available()
+    except Exception as exc:  # noqa: BLE001
+        checks["local_ocr"] = {"ok": False, "error": str(exc)[:200]}
+    try:
+        s = socket.create_connection(("api.deepseek.com", 443), timeout=5)
+        s.close()
+        checks["network"] = {"ok": True, "target": "api.deepseek.com:443"}
+    except Exception as exc:  # noqa: BLE001
+        checks["network"] = {"ok": False, "error": str(exc)[:160]}
+    missing = [k for k, v in checks.items() if not v.get("ok")]
+    total = len(checks)
+    passed = total - len(missing)
+    return {"ok": True, "schema": "dgtf.capability_audit.v1",
+            "checks": checks, "total": total, "passed": passed,
+            "missing": missing, "score": round(100.0 * passed / max(1, total), 1)}
+
+
+def brief() -> dict:
+    r = audit()
+    return {"ok": True, "score": r["score"], "passed": r["passed"],
+            "total": r["total"], "missing": r["missing"]}
+
+
+__all__ = ["audit", "brief"]
