@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.fullchain.v1",
  "ok": false,
- "wall_s": 1.335,
+ "wall_s": 0.735,
  "pack": "20261123_032435_你好.packed.json",
  "stages": [
   {

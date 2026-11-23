@@ -13,9 +13,12 @@ checks = []
 # 关键风险是“重写整个 PENDING_RELEASE 覆盖人工批注”，因此逐字校验区外内容。
 try:
     sys.path.insert(0, str(ROOT / "scripts"))
-    from app_release import render_pending_release  # noqa: E402
+    from app_release import (  # noqa: E402
+        render_pending_release, render_changelog_entry, run_release_checks)
 except Exception:  # noqa: BLE001
     render_pending_release = None
+    render_changelog_entry = None
+    run_release_checks = None
 
 
 def ck(name, cond, detail=""):
@@ -33,7 +36,11 @@ def main() -> int:
     ck("app_version_check_ok", v.get("ok") is True, v.get("ok"))
     ck("app_version_consistent", str(v.get("version")) == ver, v.get("version"))
     tags = v.get("cache_tags") or []
-    ck("cache_tags_prefixed", bool(tags) and all(str(x).startswith(ver + "-") for x in tags), tags)
+    # 口径与 app_version_check 单源一致：允许裸版本（历史证据就是 ?v=2.16.66）
+    # 或带发布后缀（app_release 默认 <ver>-release）；只要求同属当前版本。
+    ck("cache_tags_prefixed",
+       bool(tags) and all(str(x) == ver or str(x).startswith(ver + "-")
+                          for x in tags), tags)
 
     ck("release_note_exists", (ROOT / "docs/releases" / ("app-V%s.md" % ver)).is_file(),
        "app-V%s.md" % ver)
@@ -88,6 +95,49 @@ def main() -> int:
            migrated.count("最后发布：") == 1
            and "<!-- AUTO:RELEASE_STATUS:BEGIN -->" in migrated
            and "- keep" in migrated, migrated)
+
+    # CHANGELOG 幂等补条目回归：同版本只允许一条；插在首个 App 条目前，
+    # 保留头部引擎声明；标题换行必须压平，避免写坏 Markdown 结构。
+    if render_changelog_entry is None:
+        ck("changelog_render_import", False, "scripts/app_release.py 无法导入")
+    else:
+        base = "【引擎 V2.4.1】\n\n正文\n"
+        added = render_changelog_entry(base, "9.9.9", "2026-01-01", "主题")
+        ck("changelog_insert_before_first_app",
+           added.startswith("【引擎 V2.4.1】\n【App 9.9.9｜2026-01-01｜主题】\n")
+           and added.count("【App 9.9.9") == 1, added)
+        ck("changelog_idempotent_same_version",
+           render_changelog_entry(added, "9.9.9", "2026-01-01", "主题") == added,
+           added)
+        ck("changelog_idempotent_bracket_form",
+           render_changelog_entry("【App 9.9.9】\n正文\n", "9.9.9",
+                                  "2026-01-01", "主题")
+           == "【App 9.9.9】\n正文\n", "无分隔符旧格式也不重复插入")
+        flat = render_changelog_entry("", "9.9.9", "2026-01-01", "a\nb")
+        ck("changelog_title_flattened",
+           flat == "【App 9.9.9｜2026-01-01｜a b】\n", flat)
+
+    # 发版阻断：README 同步/版本检查任一失败都必须让 run_release_checks 返回 False。
+    if run_release_checks is None:
+        ck("release_checks_import", False, "scripts/app_release.py 无法导入")
+    else:
+        import app_version_check as _avc  # noqa: PLC0415
+        import sync_readme_numbers as _srn  # noqa: PLC0415
+        _orig = (_srn.main, _avc.main)
+        try:
+            _srn.main = lambda argv=None: 0
+            _avc.main = lambda: 0
+            ok, _ = run_release_checks()
+            ck("release_checks_all_pass", ok, ok)
+            _avc.main = lambda: 1
+            ok, _ = run_release_checks()
+            ck("release_checks_block_on_version_failure", not ok, ok)
+            _avc.main = lambda: 0
+            _srn.main = lambda argv=None: 1
+            ok, _ = run_release_checks()
+            ck("release_checks_block_on_readme_failure", not ok, ok)
+        finally:
+            _srn.main, _avc.main = _orig
 
     passed = sum(1 for _, ok, _ in checks if ok)
     failed = len(checks) - passed
