@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.61"
+APP_VERSION = "2.16.62"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -25013,6 +25013,13 @@ class Handler(BaseHTTPRequestHandler):
                                       % ("通过" if _wr.get("ok") else "失败",
                                          (_wr.get("window") or {}).get("title"),
                                          str(_wr.get("readback") or "")[:60])}
+                    elif _re_w32.search(r"(发.*窗口消息|底层发送消息|SendMessage|控件消息)", _text):
+                        from dgtf_super_agent.src import win32_ops as _w32d
+                        _wr2 = _w32d.control_practice()
+                        _win32_msg = {"handled": True,
+                                      "answer": "Win32 SendMessage：%s；回读 %s"
+                                      % ("通过" if _wr2.get("ok") else "失败",
+                                         str(_wr2.get("readback") or "")[:80])}
                 except Exception:
                     _win32_msg = {"handled": False}
                 _repair_msg = {"handled": False}
@@ -25152,8 +25159,11 @@ class Handler(BaseHTTPRequestHandler):
                 self._post_body_read = False
                 from dgtf_super_agent.src import win32_ops as _w32b
                 _rp = self._read_json() or {}
-                if str(_rp.get("action") or "practice").lower() in ("run", "practice"):
+                _act = str(_rp.get("action") or "practice").lower()
+                if _act in ("run", "practice"):
                     return self._json(_w32b.practice(force=True))
+                if _act in ("control", "message", "sendmessage"):
+                    return self._json(_w32b.control_practice())
                 return self._json(_w32b.status())
             except Exception as _exc_w32b:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_w32b)[:300]}, 500)

@@ -30,6 +30,9 @@ MOUSEEVENTF_ABSOLUTE = 0x8000
 MOUSEEVENTF_LEFTDOWN = 0x0002
 MOUSEEVENTF_LEFTUP = 0x0004
 WM_CLOSE = 0x0010
+WM_SETTEXT = 0x000C
+WM_GETTEXT = 0x000D
+WM_GETTEXTLENGTH = 0x000E
 SW_RESTORE = 9
 VK_CONTROL = 0x11
 
@@ -260,6 +263,93 @@ def practice(force: bool = False) -> dict:
     return out
 
 
+USER32.SendMessageW.argtypes = (wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM)
+USER32.SendMessageW.restype = ctypes.c_ssize_t
+USER32.PostMessageW.argtypes = (wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM)
+USER32.PostMessageW.restype = wt.BOOL
+USER32.EnumChildWindows.argtypes = (wt.HWND, ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM), wt.LPARAM)
+
+
+def child_windows(hwnd) -> list:
+    rows = []
+
+    @ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
+    def _cb(ch, _lp):
+        rows.append({"hwnd": int(ch), "class": _cls(ch), "title": _title(ch)})
+        return True
+
+    USER32.EnumChildWindows(hwnd, _cb, 0)
+    return rows
+
+
+def send_text_message(hwnd, text: str) -> dict:
+    buf = ctypes.create_unicode_buffer(str(text))
+    ok = USER32.SendMessageW(hwnd, WM_SETTEXT, 0, ctypes.addressof(buf))
+    n = int(USER32.SendMessageW(hwnd, WM_GETTEXTLENGTH, 0, 0) or 0)
+    out = ctypes.create_unicode_buffer(max(16, n + 2))
+    got = int(USER32.SendMessageW(hwnd, WM_GETTEXT, len(out), ctypes.addressof(out)) or 0)
+    return {"ok": int(ok or 0) != 0 or got > 0, "set_ret": int(ok or 0),
+            "readback": out.value, "chars": got}
+
+
+def control_practice() -> dict:
+    script = (
+        "Add-Type -AssemblyName System.Windows.Forms;"
+        "$f=New-Object System.Windows.Forms.Form;"
+        "$f.Text='SA WIN32 MESSAGE TEST';$f.Width=520;$f.Height=180;"
+        "$t=New-Object System.Windows.Forms.TextBox;"
+        "$t.Name='saTextBox';$t.Multiline=$true;$t.Width=470;$t.Height=90;"
+        "$f.Controls.Add($t);[void]$f.ShowDialog()"
+    )
+    proc = subprocess.Popen(["powershell", "-NoProfile", "-STA", "-Command", script],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    out = {"ok": False, "checks": []}
+    try:
+        time.sleep(3.5)
+        wins = list_windows(150)
+        top = next((w for w in wins if "SA WIN32 MESSAGE TEST" in w["title"]), None)
+        out["checks"].append({"name": "find_top_window", "ok": bool(top)})
+        if not top:
+            out["error"] = "message_test_window_not_found"
+            return out
+        kids = child_windows(top["hwnd"])
+        out["children"] = kids
+        edit = next((c for c in kids if "EDIT" in str(c["class"]).upper()), None)
+        out["checks"].append({"name": "enum_child_control", "ok": bool(edit),
+                              "children": len(kids),
+                              "class": edit["class"] if edit else ""})
+        if not edit:
+            out["error"] = "edit_child_not_found"
+            return out
+        phrase = "SA SENDMESSAGE 2026"
+        res = send_text_message(edit["hwnd"], phrase)
+        out["readback"] = res.get("readback")
+        out["checks"].append({"name": "sendmessage_settext", "ok": bool(res.get("ok"))})
+        out["checks"].append({"name": "readback_gettext",
+                              "ok": phrase in str(res.get("readback") or "")})
+        # close via WM_CLOSE (low-level message)
+        USER32.PostMessageW(top["hwnd"], WM_CLOSE, 0, 0)
+        out["checks"].append({"name": "postmessage_close", "ok": True})
+        out["ok"] = all(c.get("ok") for c in out["checks"])
+    except Exception as exc:  # noqa: BLE001
+        out["error"] = "%s: %s" % (type(exc).__name__, str(exc)[:300])
+    finally:
+        try:
+            if proc.poll() is None:
+                subprocess.run(["taskkill", "/PID", str(proc.pid), "/F"],
+                               capture_output=True, timeout=10)
+        except Exception:
+            pass
+        try:
+            STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+            out["_at_epoch"] = time.time()
+            STATE_PATH.write_text(json.dumps(out, ensure_ascii=False, indent=1),
+                                  encoding="utf-8")
+        except Exception:
+            pass
+    return out
+
+
 def status() -> dict:
     try:
         d = json.loads(STATE_PATH.read_text(encoding="utf-8"))
@@ -268,5 +358,6 @@ def status() -> dict:
     return {"ok": True, "last": d, "windows": len(list_windows(200))}
 
 
-__all__ = ["list_windows", "key_unicode", "ctrl_key", "mouse_move",
-           "cursor_pos", "click", "practice", "status"]
+__all__ = ["list_windows", "child_windows", "send_text_message", "key_unicode",
+           "ctrl_key", "mouse_move", "cursor_pos", "click", "practice",
+           "control_practice", "status"]
