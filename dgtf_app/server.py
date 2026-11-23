@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.17"
+APP_VERSION = "2.16.18"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20449,6 +20449,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "journal": _sk.journal(_lim)})
             except Exception as _exc_sj:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_sj)[:300]}, 500)
+        if p == "/api/self/skills":
+            try:
+                from dgtf_super_agent.src import skill_lifecycle as _sl
+                return self._json(_sl.summary(100))
+            except Exception as _exc_ssk:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_ssk)[:300]}, 500)
         if p == "/api/self/capabilities":
             try:
                 from dgtf_super_agent.src import self_kernel as _sk
@@ -24543,6 +24549,38 @@ class Handler(BaseHTTPRequestHandler):
                     str(_rp.get("control_token") or "")))
             except Exception as _exc_rc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rc)[:300]}, 500)
+        if p == "/api/self/learn":
+            if not self._guard():
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import skill_lifecycle as _sl
+                _rp = self._read_json() or {}
+                _a = str(_rp.get("action") or "").lower()
+                if _a == "propose":
+                    return self._json(_sl.propose(
+                        str(_rp.get("name") or ""),
+                        str(_rp.get("goal_pattern") or ""),
+                        _rp.get("steps") or [], _rp.get("tools") or [],
+                        str(_rp.get("verifier") or ""),
+                        _rp.get("provenance") or [],
+                        _rp.get("preconditions") or []))
+                if _a == "validate":
+                    return self._json(_sl.validate(
+                        str(_rp.get("skill_id") or ""),
+                        bool(_rp.get("passed")),
+                        str(_rp.get("evidence") or ""),
+                        str(_rp.get("note") or "")))
+                if _a in ("promote", "retire"):
+                    return self._json(_sl.set_status(
+                        str(_rp.get("skill_id") or ""),
+                        "active" if _a == "promote" else "retired"))
+                if _a == "observe":
+                    return self._json(_sl.observe_run(_rp.get("run") or {})
+                )
+                return self._json({"ok": False, "error": "bad_action"}, 400)
+            except Exception as _exc_sl:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_sl)[:300]}, 500)
         if p == "/api/self/reflect":
             if not self._guard():
                 return

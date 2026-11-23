@@ -1,0 +1,65 @@
+{
+ "schema": "dgtf.skill_lifecycle_m2.v1",
+ "ts": "2026-11-23T20:20:00+08:00",
+ "app": "2.16.18",
+ "proposed": {
+  "ok": true,
+  "skill_id": "skill-bafd5a44af",
+  "name": "桌面表单填写与提交"
+ },
+ "validated": [
+  "candidate",
+  "active"
+ ],
+ "active": 1,
+ "candidate": 0,
+ "query": "生命周期技能：active 1，candidate 0。\nactive：桌面表单填写与提交\n最近类别：general、file、file、arithmetic、file、general、dsh、browser、browser、browser",
+ "prompt_injection": "super_agent_governor.build 包含 active 技能、工具与步骤，并标注必须重新验证",
+ "evidence_sources": [
+  "docs/reports/desktop_takeover_20261123.json",
+  "docs/reports/multi_strategy_click_20261123.json"
+ ],
+ "tests": "test_skill_lifecycle 3 PASS",
+ "ok": true,
+ "final": {
+  "health": {
+   "name": "Meta-DGTF",
+   "version": "2.16.18",
+   "commit": "a28ec17a22a2"
+  },
+  "skills": {
+   "total": 1,
+   "active": 1,
+   "candidate": 0
+  },
+  "query": {
+   "owner": "sa_self_kernel",
+   "answer": "生命周期技能：active 1，candidate 0。\nactive：桌面表单填写与提交\n最近类别：general、file、file、arithmetic、file、general、dsh、browser、browser、browser、general、browser"
+  },
+  "state_skills": {
+   "count": 25,
+   "active": 1,
+   "candidate": 0,
+   "recent": [
+    "general",
+    "file",
+    "file",
+    "arithmetic",
+    "file",
+    "general",
+    "dsh",
+    "browser",
+    "browser",
+    "browser",
+    "general",
+    "browser"
+   ],
+   "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\sa_skills.jsonl"
+  }
+ },
+ "audit": {
+  "ok": true,
+  "rows": 276,
+  "broken": []
+ }
+}
