@@ -13,7 +13,8 @@ class TestActionGovernor(unittest.TestCase):
             "search", "browser", "screen_capture", "screen_ocr",
             "window_list", "window_focus", "window_close", "mouse_click",
             "mouse_move", "keyboard_type", "keyboard_hotkey", "app_launch",
-            "ui_tree", "ui_click", "ui_type"})
+            "ui_tree", "ui_click", "ui_type",
+            "vision_locate", "vision_click"})
         self.assertNotIn("python_exec", ag.TOOLS)
 
     def test_schema_rejects_wrong_type(self):

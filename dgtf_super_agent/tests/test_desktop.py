@@ -10,7 +10,8 @@ class TestDesktopTakeover(unittest.TestCase):
         for t in ("screen_capture", "screen_ocr", "window_list",
                   "window_focus", "window_close", "mouse_click",
                   "keyboard_type", "keyboard_hotkey", "app_launch",
-                  "ui_tree", "ui_click", "ui_type"):
+                  "ui_tree", "ui_click", "ui_type",
+                  "vision_locate", "vision_click"):
             self.assertIn(t, ag.TOOLS)
 
     def test_risk(self):
@@ -23,6 +24,12 @@ class TestDesktopTakeover(unittest.TestCase):
         self.assertEqual(ag.classify("ui_click", {"name": "OK"}, ""),
                          "interactive")
         self.assertEqual(ag.classify("ui_click", {"name": "删除"}, ""),
+                         "destructive")
+        self.assertEqual(ag.classify("vision_locate", {"target": "OK"}, ""),
+                         "read")
+        self.assertEqual(ag.classify("vision_click", {"target": "OK"}, ""),
+                         "interactive")
+        self.assertEqual(ag.classify("vision_click", {"target": "删除"}, ""),
                          "destructive")
         self.assertEqual(ag.classify("keyboard_hotkey",
                                      {"keys": ["alt", "f4"]}, ""),
@@ -44,6 +51,8 @@ class TestDesktopTakeover(unittest.TestCase):
         p = ag.fast_plan("在 SA UIA Test 输入 HELLO")
         self.assertEqual((p["tool"], p["args"]["text"]),
                          ("ui_type", "HELLO"))
+        p = ag.fast_plan("视觉点击 按钮 Click Me")
+        self.assertEqual(p["tool"], "vision_click")
 
     def test_screen_size(self):
         import pyautogui

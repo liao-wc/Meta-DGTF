@@ -93,14 +93,29 @@ def focus_window(title: str) -> dict:
             continue
     if match is None:
         return {"ok": False, "error": "window_not_found", "title": t}
+    err = ""
     try:
         if getattr(match, "isMinimized", False):
             match.restore()
         match.activate()
         return {"ok": True, "title": str(match.title)[:160]}
     except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "error": "%s: %s" % (type(exc).__name__,
-                                                    str(exc)[:200])}
+        err = "%s: %s" % (type(exc).__name__, str(exc)[:160])
+    # pygetwindow 在前台锁/管理员窗口上会报 "Error code 0"，改用 Win32 API。
+    try:
+        import ctypes
+        hwnd = int(getattr(match, "_hWnd", 0) or 0)
+        if hwnd:
+            u = ctypes.windll.user32
+            u.ShowWindow(hwnd, 9)       # SW_RESTORE
+            u.BringWindowToTop(hwnd)
+            u.SetForegroundWindow(hwnd)
+            time.sleep(0.2)
+            return {"ok": True, "title": str(match.title)[:160],
+                    "method": "win32"}
+    except Exception as exc2:  # noqa: BLE001
+        err = err or "%s: %s" % (type(exc2).__name__, str(exc2)[:160])
+    return {"ok": False, "error": err or "focus_failed"}
 
 
 def close_window(title: str) -> dict:
@@ -340,3 +355,49 @@ def ui_type(window_title: str, name: str, text: str,
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": "%s: %s" % (
             type(exc).__name__, str(exc)[:200]), "name": label}
+
+
+def vision_locate(target: str, path: str = "", detail: str = "high") -> dict:
+    """视觉定位：截图 + 视觉模型返回 0-1000 归一化框，转成实际像素坐标。"""
+    import json as _json
+    try:
+        from .llm import OpenAICompatibleClient
+        cap = capture(path)
+        if not cap.get("ok"):
+            return cap
+        prompt = (
+            "只输出 JSON：{\"found\":true/false,\"x\":0-1000整数,"
+            "\"y\":0-1000整数,\"width\":0-1000整数,\"height\":0-1000整数,"
+            "\"label\":\"...\"}。x/y/width/height 都相对图像宽高归一化到 "
+            "0-1000；x,y 是目标左上角。找不到时 found=false。目标："
+            + str(target or "")[:600])
+        c = OpenAICompatibleClient(timeout=90)
+        raw = c.vision(prompt, image_paths=[cap["path"]], detail=detail)
+        i = str(raw).find("{")
+        obj, _ = _json.JSONDecoder().raw_decode(str(raw)[i:])
+        W, H = int(cap["width"]), int(cap["height"])
+        found = bool(obj.get("found"))
+        x = int(float(obj.get("x") or 0) * W / 1000.0)
+        y = int(float(obj.get("y") or 0) * H / 1000.0)
+        w = int(float(obj.get("width") or 0) * W / 1000.0)
+        h = int(float(obj.get("height") or 0) * H / 1000.0)
+        return {"ok": True, "found": found, "x": x, "y": y,
+                "width": w, "height": h,
+                "center_x": int(x + w / 2), "center_y": int(y + h / 2),
+                "label": str(obj.get("label") or "")[:200],
+                "path": cap["path"], "image_width": W, "image_height": H,
+                "raw": str(raw)[:1000]}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (type(exc).__name__,
+                                                    str(exc)[:300])}
+
+
+def vision_click(target: str, path: str = "") -> dict:
+    r = vision_locate(target, path)
+    if not r.get("ok") or not r.get("found"):
+        return {"ok": False, "error": "target_not_found",
+                "detail": r}
+    pg = _pyautogui()
+    pg.click(int(r["center_x"]), int(r["center_y"]))
+    return {"ok": True, "clicked": r.get("label"), "x": r["center_x"],
+            "y": r["center_y"], "path": r.get("path")}
