@@ -22521,6 +22521,78 @@ function _saHistSearchRemote(q, showTest) {
       if ($body()) $body().textContent = '操作失败：' + String((e && e.message) || e).slice(0, 160);
     }
   }
+  let selfChatLast = 0;
+  let selfChatBusy = false;
+  function selfChatRender(rows) {
+    const box = document.getElementById('sa-self-chat-list');
+    if (!box) return;
+    if (!rows.length) return;
+    if (box.querySelector('.muted') && box.children.length === 1
+        && !box.dataset.ready) box.textContent = '';
+    box.dataset.ready = '1';
+    rows.forEach(function (m) {
+      const div = document.createElement('div');
+      const mine = m.role === 'user';
+      div.style.cssText = 'padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);text-align:left';
+      div.innerHTML = '<span style="color:' + (mine ? 'var(--t3)' : 'var(--ok,#48d597)')
+        + ';font-size:10px">' + (mine ? '我' : 'SA') + '</span>'
+        + '<span class="muted" style="font-size:9px;margin-left:6px">'
+        + esc(String(m.ts || '').slice(11, 16)) + '</span><br>'
+        + '<span>' + esc(String(m.text || '')).replace(/\n/g, '<br>') + '</span>';
+      box.appendChild(div);
+    });
+    while (box.children.length > 60) box.removeChild(box.firstChild);
+    box.scrollTop = box.scrollHeight;
+  }
+  async function refreshSelfChat() {
+    const box = document.getElementById('sa-self-chat');
+    if (!box) return;
+    try {
+      const r = await api('/api/self/messages?after=' + selfChatLast + '&limit=50');
+      const rows = (r && r.messages) || [];
+      if (rows.length) {
+        selfChatLast = Math.max(selfChatLast, Number(rows[rows.length - 1].seq || 0));
+        selfChatRender(rows);
+      }
+      const st = document.getElementById('sa-self-chat-state');
+      if (st) st.textContent = selfChatBusy ? 'SA 思考中…' : '已连接';
+    } catch (e) {
+      const st = document.getElementById('sa-self-chat-state');
+      if (st) st.textContent = '消息读取失败';
+    }
+  }
+  async function sendSelfChat() {
+    const inp = document.getElementById('sa-self-chat-input');
+    const text = String((inp && inp.value) || '').trim();
+    if (!text || selfChatBusy) return;
+    selfChatBusy = true;
+    if (inp) inp.value = '';
+    const box = document.getElementById('sa-self-chat-list');
+    if (box) {
+      const d = document.createElement('div');
+      d.style.cssText = 'padding:4px 0;color:var(--t3)';
+      d.textContent = '我：' + text;
+      box.appendChild(d);
+      box.scrollTop = box.scrollHeight;
+    }
+    const st = document.getElementById('sa-self-chat-state');
+    if (st) st.textContent = 'SA 思考中…';
+    try {
+      const r = await api('/api/self/chat', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: text, permission: 'danger-full-access' }),
+        timeout_ms: 180000
+      });
+      if (!r || !r.ok) throw new Error((r && r.error) || 'chat_failed');
+      await refreshSelfChat();
+    } catch (e) {
+      if (st) st.textContent = '发送失败：' + String((e && e.message) || e).slice(0, 120);
+    } finally {
+      selfChatBusy = false;
+      if (st) st.textContent = '已连接';
+    }
+  }
+
   async function selfIterationDecide(id, approve) {
     try {
       const r = await api('/api/self/iterate', {
@@ -22542,6 +22614,18 @@ function _saHistSearchRemote(q, showTest) {
     if (u) u.addEventListener('click', function () { selfControl('resume'); });
     const s = document.getElementById('sa-self-stop');
     if (s) s.addEventListener('click', function () { selfControl('stop'); });
+    const chatSend = document.getElementById('sa-self-chat-send');
+    if (chatSend) chatSend.addEventListener('click', sendSelfChat);
+    const chatInp = document.getElementById('sa-self-chat-input');
+    if (chatInp) chatInp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendSelfChat(); }
+    });
+    const chatRef = document.getElementById('sa-self-chat-refresh');
+    if (chatRef) chatRef.addEventListener('click', refreshSelfChat);
+    refreshSelfChat();
+    setInterval(function () {
+      if (document.querySelector('#view-agent-config.active')) refreshSelfChat();
+    }, 4000);
     document.addEventListener('click', function (e) {
       const b = e.target && e.target.closest && e.target.closest('[data-self-iter]');
       if (!b) return;
