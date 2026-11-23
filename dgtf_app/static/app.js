@@ -23544,3 +23544,16 @@ function _saHistSearchRemote(q, showTest) {
 })();
 
 setTimeout(function(){ try { saLoadAsrStatus(); } catch (_) {} }, 1200);
+
+/* Meta-DGTF: DeepSeek Chatbot entry */
+(function(){
+  if (document.getElementById('chatbot-fab')) return;
+  var t = new URLSearchParams(location.search).get('t') || '';
+  var a = document.createElement('a');
+  a.id = 'chatbot-fab';
+  a.textContent = 'DeepSeek Chatbot';
+  a.href = '/chatbot' + (t ? ('?t=' + encodeURIComponent(t)) : '');
+  a.title = '官方 Chat Completions / 工具 / 联网 / 模型能力';
+  a.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:2147483000;padding:9px 14px;border-radius:999px;background:linear-gradient(135deg,#145c96,#1b8bd1);color:#eff9ff;font:600 12px/1.2 Segoe UI,Microsoft YaHei,sans-serif;text-decoration:none;box-shadow:0 6px 22px rgba(0,0,0,.45),0 0 0 1px rgba(90,180,255,.35)';
+  document.body.appendChild(a);
+})();

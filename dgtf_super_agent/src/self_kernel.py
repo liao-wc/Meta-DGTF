@@ -218,6 +218,11 @@ def _has_module(name: str) -> bool:
 
 def capabilities() -> list:
     try:
+        # ensure local eyes/OCR target is on sys.path before probing modules
+        from . import local_vision as _lv_caps  # noqa: F401
+    except Exception:
+        pass
+    try:
         from .dgtf_arch.action_governor import TOOLS
         tool_count = len(TOOLS)
         tool_names = sorted(TOOLS)
