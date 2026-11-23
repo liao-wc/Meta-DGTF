@@ -109,10 +109,16 @@ def main() -> int:
         tr = build_trace(d)
         vr = validate_pack(d)
         ok = bool(tr.get("ontology")) and not vr.get("hard_failures")
+        _bd = d.get("budget") if isinstance(d.get("budget"), dict) else {}
         stages.append({"stage": "dgtf_trace", "ok": ok,
                        "detail": {"fidelity": vr.get("fidelity"),
                                   "hard": vr.get("hard_failures"),
-                                  "ontology": bool(tr.get("ontology"))}})
+                                  "ontology": bool(tr.get("ontology")),
+                                  "budget": {"used": _bd.get("used_tokens"),
+                                             "effective_stop": _bd.get("effective_stop"),
+                                             "ops_stop": _bd.get("ops_stop"),
+                                             "stop_reason": _bd.get("stop_reason"),
+                                             "stop_stage": _bd.get("stop_stage")}}})
     except Exception as e:  # noqa: BLE001
         stages.append({"stage": "dgtf_trace", "ok": False, "detail": repr(e)[:160]})
 
