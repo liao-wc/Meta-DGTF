@@ -4,7 +4,7 @@
   "status": "ots_pending",
   "trusted": false,
   "calendars": [
-    "https://a.pool.eternitywall.com"
+    "https://a.pool.opentimestamps.org"
   ],
-  "proof_len": 388
+  "proof_len": 316
 }
