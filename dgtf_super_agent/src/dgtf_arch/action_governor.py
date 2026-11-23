@@ -62,6 +62,8 @@ TOOLS = {
     "browser_screenshot": {"args": {"path": "str"}},
     "browser_eval": {"args": {"js": "str"}},
     "browser_close": {"args": {}},
+    "click_target": {"args": {"window": "str", "target": "str",
+                              "control_type": "str"}},
 }
 _DESTRUCTIVE = re.compile(
     r"(rm\s+-[a-z]*r|rmdir\s+/s|del\s+/[a-z]*[fqs]|format\s+[a-z]:|"
@@ -161,6 +163,13 @@ def classify(tool: str, args: dict, task: str) -> str:
         return "interactive"
     if tool == "browser_eval":
         return "execute"
+    if tool == "click_target":
+        _t = str(args.get("target") or "")
+        if any(k in _t for k in ("删除", "关闭", "卸载", "格式化", "关机",
+                                 "重启", "退出", "清空", "注销", "支付",
+                                 "购买")):
+            return "destructive"
+        return "interactive"
     if tool == "vision_click":
         _t = str(args.get("target") or "")
         if any(k in _t for k in ("删除", "关闭", "卸载", "格式化", "关机",
@@ -205,6 +214,18 @@ def fast_plan(task: str):
     t = str(task or "").strip()
     if not t or len(t) > 800:
         return None
+    # 多策略点击：UIA → 视觉
+    m = re.search(r"在\s*([^，,。]+?)\s*智能点击\s*([^，,。]+?)\s*$", t)
+    if m:
+        return {"tool": "click_target",
+                "args": {"window": m.group(1).strip(),
+                         "target": m.group(2).strip()},
+                "reason": "fast:click_target"}
+    m = re.search(r"智能点击\s*([^，,。]+?)\s*$", t)
+    if m:
+        return {"tool": "click_target",
+                "args": {"window": "", "target": m.group(1).strip()},
+                "reason": "fast:click_target"}
     # 视觉定位/视觉点击必须先于通用「点击」匹配
     m = re.search(r"(?:视觉点击|找到并点击|看屏幕点击)\s*[：:]?\s*(.+)$", t)
     if m:
@@ -473,7 +494,7 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
         ok = 200 <= status < 400
         return ok, "HTTP %d\n%s" % (status, txt[:5000]), [
             {"type": "http", "url": url, "method": method, "status": status}], [], risk
-    if tool.startswith("screen_") or tool.startswith("window_") or tool.startswith("mouse_") or tool.startswith("keyboard_") or tool.startswith("ui_") or tool.startswith("vision_") or tool.startswith("browser_") or tool == "app_launch":
+    if tool.startswith("screen_") or tool.startswith("window_") or tool.startswith("mouse_") or tool.startswith("keyboard_") or tool == "click_target" or tool.startswith("ui_") or tool.startswith("vision_") or tool.startswith("browser_") or tool == "app_launch":
         from .. import desktop as _desk
         if tool == "screen_capture":
             r = _desk.capture(str(args.get("path") or ""))
@@ -578,6 +599,16 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
             return bool(r.get("ok")), msg, [{
                 "type": "ui_type", "window": args.get("window"),
                 "name": args.get("name"), "ok": bool(r.get("ok"))}], [], risk
+        if tool == "click_target":
+            r = _desk.click_target(str(args.get("window") or ""),
+                                   str(args.get("target") or ""),
+                                   str(args.get("control_type") or ""))
+            if not r.get("ok"):
+                return False, str(r.get("error") or "click_target_failed"), [], [], risk
+            return True, ("多策略点击成功：%s（方式 %s）" % (
+                args.get("target"), r.get("method"))), [{
+                "type": "click_target", "method": r.get("method"),
+                "target": args.get("target")}], [], risk
         if tool == "vision_locate":
             r = _desk.vision_locate(str(args.get("target") or ""),
                                     str(args.get("path") or ""))

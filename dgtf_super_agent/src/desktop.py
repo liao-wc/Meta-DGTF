@@ -401,3 +401,20 @@ def vision_click(target: str, path: str = "") -> dict:
     pg.click(int(r["center_x"]), int(r["center_y"]))
     return {"ok": True, "clicked": r.get("label"), "x": r["center_x"],
             "y": r["center_y"], "path": r.get("path")}
+
+
+def click_target(window: str, target: str, control_type: str = "") -> dict:
+    """多策略点击目标：先 UIA 控件名，失败再视觉定位；失败回退坐标需显式提供。"""
+    uia = ui_click(window, target, control_type)
+    if uia.get("ok"):
+        return {"ok": True, "method": "uia", "detail": uia}
+    if window:
+        try:
+            focus_window(window)
+        except Exception:
+            pass
+    vis = vision_click(target)
+    if vis.get("ok"):
+        return {"ok": True, "method": "vision", "detail": vis}
+    return {"ok": False, "error": "target_not_found",
+            "uia": uia, "vision": vis}
