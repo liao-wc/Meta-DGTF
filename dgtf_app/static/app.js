@@ -22495,7 +22495,7 @@ function _saHistSearchRemote(q, showTest) {
           '本机：' + (String(((st.host || {}).summary) || '尚未学习').split(String.fromCharCode(10))[0])
             + '（扫描 ' + (((st.host || {}).scans) || 0) + ' 次）',
           '自主学习：' + (((st.learning || {}).enabled) === false ? '已关闭' : '开启')
-            + ' · 范围：' + (((st.learning || {}).scope_labels) || '默认')
+            + ' · 阶段：' + ((((st.learning || {}).stage || {}).label) || '?')
             + ' · 事实 ' + (((st.learning || {}).facts_count) || 0)
             + ' · 下一目标：' + ((((st.learning || {}).next_plan || {}).title) || '寻找缺口')
             + ' · 已运行 ' + (((st.learning || {}).runs) || 0) + ' 次',

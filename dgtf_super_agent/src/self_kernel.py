@@ -392,6 +392,15 @@ def answer_query(text: str) -> dict:
     caps = data.get("capabilities") or capabilities()
     jr = journal(12)
     try:
+        from . import project_learning as _project_ans
+        _p = _project_ans.answer(t)
+        if _p.get("handled"):
+            return {"handled": True, "kind": "project",
+                    "answer": str(_p.get("answer") or ""),
+                    "evidence": _p.get("evidence") or []}
+    except Exception:
+        pass
+    try:
         from . import code_learning as _code_ans
         _c = _code_ans.answer(t)
         if _c.get("handled"):

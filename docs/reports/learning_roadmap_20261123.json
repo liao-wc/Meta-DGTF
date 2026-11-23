@@ -1,0 +1,143 @@
+{
+ "schema": "dgtf.learning_roadmap.v1",
+ "ts": "2026-11-23T21:50:00+08:00",
+ "app": "2.16.32",
+ "order": [
+  "项目全貌",
+  "本机底层代码",
+  "系统软硬件"
+ ],
+ "stages": [
+  {
+   "id": "project",
+   "label": "项目全貌",
+   "domains": [
+    "project"
+   ]
+  },
+  {
+   "id": "code",
+   "label": "本机底层代码",
+   "domains": [
+    "code"
+   ]
+  },
+  {
+   "id": "system",
+   "label": "系统软硬件",
+   "domains": [
+    "hardware",
+    "software",
+    "dev",
+    "files",
+    "services",
+    "processes",
+    "network"
+   ]
+  }
+ ],
+ "current_stage": {
+  "index": 2,
+  "id": "system",
+  "label": "系统软硬件",
+  "domains": [
+   "hardware",
+   "software",
+   "dev",
+   "files",
+   "services",
+   "processes",
+   "network"
+  ],
+  "complete": false,
+  "missing": [
+   "software.installed_apps",
+   "software.startup",
+   "software.browsers",
+   "dev.python",
+   "dev.git",
+   "dev.node",
+   "dev.npm",
+   "files.desktop",
+   "files.documents",
+   "files.downloads",
+   "services.services_total",
+   "services.services_running",
+   "processes.top_processes",
+   "network.adapters"
+  ],
+  "total_stages": 3
+ },
+ "runs": 3,
+ "facts_count": 22,
+ "project": {
+  "stats": {
+   "files": 359,
+   "docs": 205,
+   "reports": 222,
+   "api": 417,
+   "tests": 116
+  },
+  "report": "docs/reports/SA项目全貌学习_20261123.md"
+ },
+ "code": {
+  "stats": {
+   "files": 359,
+   "classes": 186,
+   "functions": 3332,
+   "entrypoints": 200,
+   "errors": 0
+  },
+  "report": "docs/reports/SA底层代码学习_20261123.md"
+ },
+ "skills": {
+  "DGTF 底层代码地图": {
+   "status": "active",
+   "success": 5
+  },
+  "DGTF 项目全貌地图": {
+   "status": "active",
+   "success": 4
+  }
+ },
+ "sequence": [
+  {
+   "round": 1,
+   "goal": "学习项目全貌",
+   "result": "项目全貌报告",
+   "advance": "项目全貌 → 本机底层代码"
+  },
+  {
+   "round": 2,
+   "goal": "学习底层代码",
+   "result": "代码地图报告",
+   "advance": "本机底层代码 → 系统软硬件"
+  },
+  {
+   "round": 3,
+   "goal": "学习本机硬件",
+   "result": "6 个硬件事实补齐",
+   "next": "学习开发环境"
+  }
+ ],
+ "ui": {
+  "ok": true,
+  "line": [
+   "自主学习：开启 · 阶段：系统软硬件 · 事实 22 · 下一目标：学习开发环境 · 已运行 3 次"
+  ]
+ },
+ "next_plan": {
+  "domain": "dev",
+  "title": "学习开发环境",
+  "action": "probe_dev",
+  "reason": "缺少 python、git、node、npm",
+  "score": 40,
+  "keys": [
+   "python",
+   "git",
+   "node",
+   "npm"
+  ]
+ },
+ "ok": true
+}
