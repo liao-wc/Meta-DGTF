@@ -307,6 +307,8 @@ def capabilities() -> list:
          "available": True, "evidence": "uia_ops.practice"},
         {"id": "douyin_operator", "label": "抖音桌面账号只读检查/内容计划",
          "available": True, "evidence": "douyin_operator.inspect/content_plan"},
+        {"id": "douyin_creator", "label": "抖音创作者中心/CDP 发布",
+         "available": True, "evidence": "douyin_creator.status/record_publish"},
     ]
     out.append({"id": "tool_registry", "label": "工具注册表",
                 "available": tool_count > 0,
