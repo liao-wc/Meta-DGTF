@@ -53,13 +53,14 @@ def build(write: bool = True) -> dict:
     return out
 
 
-def summary() -> dict:
+def summary(max_age_s: int = 300) -> dict:
     p = OUT
     if p.is_file():
         try:
-            d = json.loads(p.read_text(encoding="utf-8"))
-            return {"ok": True, "actions": d.get("actions") or [],
-                    "audit": d.get("audit"), "douyin": d.get("douyin")}
+            if (time.time() - p.stat().st_mtime) <= max(1, int(max_age_s)):
+                d = json.loads(p.read_text(encoding="utf-8"))
+                return {"ok": True, "actions": d.get("actions") or [],
+                        "audit": d.get("audit"), "douyin": d.get("douyin")}
         except Exception:
             pass
     return build(write=True)
