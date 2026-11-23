@@ -1025,18 +1025,19 @@ def _direct_capability_result(task, c, emit=None):
     # 1) 任意 shell（需全权限 + 显式确认；仍有系统毁灭级硬拦截）
     _m = _re.search(r"(?:运行\s*shell\s*命令|执行命令|运行命令|cmd)\s*[：:]\s*(.+)",
                     t, _re.S | _re.I)
-    if _m and ("确认执行" in t or "批准执行" in t):
+    _absolute = "绝对强制" in t
+    if _m and ("确认执行" in t or "批准执行" in t or _absolute):
         cmd = _m.group(1)
         cmd = _re.split(r"[；;\n。]|并把|并返回|然后", cmd)[0].strip()
         cmd = cmd.replace("确认执行", "").replace("批准执行", "").strip()
         if not cmd:
             return _direct_result("shell", False, "没有解析到要执行的命令", [], "empty_command")
-        if perm not in ("danger-full-access", "full", "unrestricted"):
+        if perm not in ("danger-full-access", "full", "unrestricted") and not _absolute:
             return _direct_result("shell", False,
-                                  "执行任意命令需要 danger-full-access 权限", [],
+                                  "执行任意命令需要 danger-full-access；如需绕过权限请写绝对强制", [],
                                   "permission_required")
         try:
-            _force = "强制执行" in t
+            _force = ("强制执行" in t) or _absolute
             cmd = cmd.replace("强制执行", "").strip()
             if _force:
                 # 显式「强制执行」：真正任意命令，绕过工具层命令黑名单；
@@ -1074,6 +1075,63 @@ def _direct_capability_result(task, c, emit=None):
         except Exception as exc:  # noqa: BLE001
             return _direct_result("shell", False, "命令执行异常：%s: %s" % (
                 type(exc).__name__, str(exc)[:200]), [], "shell_exception")
+
+    # 2b) 通用 HTTP/API 调用（无需预先配置 provider；鉴权头可由任务提供）
+    _mapi = _re.search(r"(?:调用\s*API|HTTP\s*请求)\s*[：:]\s*(.+)",
+                       t, _re.S | _re.I)
+    if _mapi:
+        raw = _mapi.group(1).strip()
+        spec = {}
+        if raw.startswith("{"):
+            try:
+                spec = _json.loads(raw)
+            except Exception as exc:  # noqa: BLE001
+                return _direct_result("http_api", False,
+                                      "API JSON 解析失败：%s" % exc, [],
+                                      "api_json_invalid")
+        else:
+            spec = {"url": raw.split()[0]}
+        url = str(spec.get("url") or "").strip()
+        method = str(spec.get("method") or "GET").upper()
+        if not url.startswith(("http://", "https://")):
+            return _direct_result("http_api", False, "API URL 非法", [],
+                                  "api_url_invalid")
+        if method != "GET" and perm not in (
+                "danger-full-access", "full", "unrestricted"):
+            return _direct_result("http_api", False,
+                                  "非 GET API 调用需要 danger-full-access", [],
+                                  "permission_required")
+        try:
+            import urllib.request as _ur
+            import ssl as _ssl
+            _headers = dict(spec.get("headers") or {})
+            _body = spec.get("body")
+            if _body is not None and not isinstance(_body, (str, bytes)):
+                _body = _json.dumps(_body, ensure_ascii=False).encode("utf-8")
+            elif isinstance(_body, str):
+                _body = _body.encode("utf-8")
+            _req = _ur.Request(url, data=_body, headers=_headers, method=method)
+            _ctx = _ssl._create_unverified_context()
+            with _ur.urlopen(_req, timeout=min(max(int(spec.get("timeout") or 20), 1), 60),
+                             context=_ctx) as _resp:
+                _status = int(getattr(_resp, "status", 0) or 0)
+                _raw = _resp.read(300_000)
+            _txt = _raw.decode("utf-8", "replace")
+            _ok = 200 <= _status < 400
+            ev = [{"type": "http_api", "tool": "http_request", "url": url,
+                   "method": method, "status": _status, "ok": _ok,
+                   "response_head": _txt[:1200]}]
+            ans = ("HTTP %s %s → %d\n%s" % (method, url, _status, _txt[:5000])
+                   if _ok else
+                   "HTTP %s %s → %d（失败，无法确认）\n%s"
+                   % (method, url, _status, _txt[:1000]))
+            return _direct_result("http_api", _ok, ans, ev,
+                                  "ok" if _ok else "http_error")
+        except Exception as exc:  # noqa: BLE001
+            return _direct_result("http_api", False,
+                                  "HTTP 调用失败，无法确认：%s: %s"
+                                  % (type(exc).__name__, str(exc)[:200]), [],
+                                  "http_exception")
 
     # 2) URL 抓取（只读）
     _u = _re.search(r"https?://[^\s，。；；]+", t)

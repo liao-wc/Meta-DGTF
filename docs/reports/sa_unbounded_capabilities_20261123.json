@@ -1,0 +1,48 @@
+{
+ "schema": "dgtf.sa_unbounded_capabilities.v1",
+ "ts": "2026-11-23T18:10:00+08:00",
+ "app": "2.16.4",
+ "absolute_shell": {
+  "elapsed": 0.2,
+  "ok": true,
+  "status": "done",
+  "stop": "ok",
+  "head": "命令执行成功：\nABS_OK\n",
+  "name": "abs_shell"
+ },
+ "generic_http": [
+  {
+   "elapsed": 0.8,
+   "ok": true,
+   "status": "done",
+   "stop": "ok",
+   "head": "HTTP GET https://example.com → 200\n<!doctype html><html lang=en><head><meta charset=utf-8><link rel=icon href=data:,><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Example Domain</title><style>html{color-scheme:light dark;background:light-dark(#eee,#222)}body{font:16px/1.6 system-ui,sans-serif;max-width:26em;margin:auto;padding:25vh 2em 2em;text-align:center}</style></head><body><p>This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</p><script src=/s.js></script></body></html>\n",
+   "name": "http_get"
+  },
+  {
+   "elapsed": 0.7,
+   "ok": true,
+   "status": "done",
+   "stop": "ok",
+   "head": "HTTP GET https://example.com → 200\n<!doctype html><html lang=en><head><meta charset=utf-8><link rel=icon href=data:,><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Example Domain</title><style>html{color-scheme:light dark;background:light-dark(#eee,#222)}body{font:16px/1.6 system-ui,sans-serif;max-width:26em;margin:auto;padding:25vh 2em 2em;text-align:center}</style></head><body><p>This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</p><script src=/s.js></script></body></html>\n",
+   "name": "http_spec"
+  }
+ ],
+ "auto_project": {
+  "elapsed_s": 15.6,
+  "status": "done",
+  "final": "全自动项目生成 5 个文件：\n源码交付完成：branch=autonomy/20261123-175755-826520 · commit=4a00abf415d7 · worktree=C:\\Users\\18432\\AppData\\Local\\Temp\\sa_deliver_82to5uft\\20261123-175755-826520 · 待合并"
+ },
+ "multi_file_project": {
+  "files": 6,
+  "elapsed_s": 14.4,
+  "status": "done",
+  "final": "项目交付：源码交付完成：branch=autonomy/20261123-175248-f30e34 · commit=7fc20f5da349 · worktree=C:\\Users\\18432\\AppData\\Local\\Temp\\sa_deliver_7ae8k8x1\\20261123-175248-f30e34 · 待合并"
+ },
+ "notes": [
+  "绝对强制会绕过权限/工具黑名单，仍写 sa_direct_shell_audit.jsonl",
+  "通用 HTTP 支持任意公开 URL；私有服务仍需任务内提供鉴权头/凭据",
+  "自动项目由 LLM 生成 files/tests；不保证任意大型项目一次成功"
+ ],
+ "ok": true
+}
