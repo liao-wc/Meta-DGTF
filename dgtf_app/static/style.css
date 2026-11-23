@@ -1,4 +1,4 @@
-/* 元DGTF 工作台 — 视觉语言：Modern Tool（anchor: Linear）
+﻿/* 元DGTF 工作台 — 视觉语言：Modern Tool（anchor: Linear）
 
    warm near-black · hairline 分隔 · 单一 accent · 等宽数字 · 克制动效 */
 
@@ -4400,7 +4400,11 @@ body.sa-mode #pill-dgtf-agent{outline:1px solid rgba(94,106,210,.55)}
 
 /* Super-Agent 配置页：分区布局 + 70% 透明背景 */
 
-body.sa-config-open #sheet { background:rgba(3,6,16,.40) !important; }
+body.sa-config-open #sheet {
+  background:rgba(4,8,18,.86) !important;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
 
 #view-agent-config { background: transparent; }
 
@@ -8585,3 +8589,8 @@ html body .app-logo:hover{
   html body .app-logo,
   html body .app-logo:hover{animation:none}
 }
+
+/* Self panel/config readability: opaque page-style sheet, avoid underlying composer showing through */
+html[data-theme] body.sa-config-open #sheet { background:#040812 !important; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+
+

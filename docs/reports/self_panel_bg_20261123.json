@@ -1,0 +1,5 @@
+{
+ "schema": "dgtf.self_panel_bg.v2",
+ "bg": "rgba(4, 8, 18, 0.9)",
+ "filter": "none"
+}
