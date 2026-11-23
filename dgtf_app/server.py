@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.109"
+APP_VERSION = "2.16.110"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1363,8 +1363,9 @@ def _autopilot_spawn_proposal():
         tasks = [x for x in read_tasks(limit=80) if x.get("title")]
         if not tasks:
             return None
+        # 去重集合必须全量：300 截断会让旧标题被遗忘，重复生成同质提案。
         have = {str((p.get("task") or {}).get("title") or "").strip()
-                for p in _list_proposals(300)}
+                for p in _list_proposals(None)}
         task = next((x for x in reversed(tasks)
                      if str(x.get("title") or "").strip() not in have), None)
         if not task:
@@ -1419,19 +1420,18 @@ def _autopilot_self_propose():
     except Exception:
         learn = ""
     try:
-        props = _list_proposals(300)
-        counts = {}
-        for p in props:
-            st = str(p.get("status") or "")
-            counts[st] = counts.get(st, 0) + 1
+        # 统计口径走全量：300 只是列表展示上限，不能用于 total/状态分布。
+        _stats = _proposal_status_counts(_list_proposals(None))
+        counts = dict(_stats["counts"])
         head = (_git(["rev-parse", "HEAD"]).get("out") or "").strip()[:12]
         detail = ("项目自学习模式：当前没有待处理提案。请只读取项目现状（源码、docs、最近质量线索、"
                   "队列与产物）并结合下面学习材料，提出 1-3 条可验证的优化或修复提案；"
                   "每条写清涉及文件、步骤、风险、验证命令。不要修改源码。\n"
-                  "项目 HEAD：%s；队列数：%s；提案统计：%s。\n"
+                  "项目 HEAD：%s；队列数：%s；提案统计：total=%s %s。\n"
                   "学习材料：\n%s"
                   % (head or "—", len(_agent_queue_snapshot()),
-                     str(counts)[:300], (learn or "（本次未检索到新材料，可按项目现状提出）")[:2500]))
+                     _stats["total"], str(counts)[:300],
+                     (learn or "（本次未检索到新材料，可按项目现状提出）")[:2500]))
         title = "自学习优化提案：docs/项目自检 " + _t.strftime("%Y-%m-%d %H:%M")
         res = _auto_proposal(task_text=detail, title=title, model="deepseek-flash")
         prop = res.get("proposal") if isinstance(res, dict) else None
@@ -13524,7 +13524,8 @@ def _auto_cycle_all(emit=None, model=""):
         all_results += list(rr.get("results") or [])
     prop_file = write_proposals()
     existing = set()
-    for p in _list_proposals(300):
+    # 去重集合必须全量，避免 300 截断后给已提案任务重复生成提案。
+    for p in _list_proposals(None):
         tid = str(((p.get("task") or {}).get("id")) or "")
         # confirmed 也算已提案；否则已确认的占位提案会被重复生成。
         if tid and p.get("status") in ("pending", "confirmed", "applied"):
@@ -15142,7 +15143,8 @@ def _eml_status_raw():
     knowledge = _jsonl("agent_knowledge.jsonl")[1]
     proposals = []
     try:
-        proposals = [x for x in _list_proposals(300) if x]
+        # 全量统计：300 只是列表展示上限，会截断 total/状态分布。
+        proposals = [x for x in _list_proposals(None) if x]
     except Exception:
         pass
     by_kind = Counter(str(x.get("kind") or "") for x in pb)
@@ -15157,6 +15159,7 @@ def _eml_status_raw():
                       "last": v2[-1] if v2 else None},
         "agent": {"tasks": len(tasks), "results": len(results),
                   "knowledge": len(knowledge), "proposals": len(proposals)},
+        "proposal_total": len(proposals),
         "proposal_status": dict(Counter(str(x.get("status") or "") for x in proposals)),
         "self_feedback": {"engine_module": True,
                           "app_tasks": len(tasks),

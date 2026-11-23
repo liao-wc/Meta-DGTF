@@ -3394,12 +3394,16 @@ function saVizRadarScores() {
   const _execFallback = totalFeat ? _featureRatio : 85;
   const _qualityFallback = Math.max(0, Math.min(100,
     100 - Number(st.error_rate || 0) * 100 - Number(st.blocked_rate || 0) * 50));
-  const exec = _meaningful > 0
-    ? Math.min(100, Number(st.done_rate || 0) * 100)
-    : Math.min(100, _execFallback);
-  const quality = _meaningful > 0
-    ? Math.min(100, Number(st.health_score || 0))
-    : Math.min(100, _qualityFallback);
+  const exec = (st.execution_score != null)
+    ? Math.min(100, Number(st.execution_score || 0))
+    : (_meaningful > 0
+      ? Math.min(100, Number(st.done_rate || 0) * 100)
+      : Math.min(100, _execFallback));
+  const quality = (st.quality_score != null)
+    ? Math.min(100, Number(st.quality_score || 0))
+    : (_meaningful > 0
+      ? Math.min(100, Number(st.health_score || 0))
+      : Math.min(100, _qualityFallback));
   return [
     ['执行', exec], ['质量', quality], ['使命', mission],
     ['资源', resources], ['成本', costScore], ['交付', delivery],
