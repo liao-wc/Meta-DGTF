@@ -68,10 +68,16 @@ def learning_message(topic: str = "", summary: str = "", facts=None,
     return chr(10).join(parts)
 
 
+def guard_message(summary: str, kind: str = "巡检") -> str:
+    s = str(summary or "").strip()
+    return ("我刚做完一轮" + str(kind) + "。" + s
+            + "\n如果发现需要你决定的事，我会单独再说明。")
+
+
 def ask_message(question: str, context: str = "") -> str:
     q = str(question or "").strip()
     ctx = ("我最近在学" + str(context) + "。") if context else ""
     return ctx + "我想问你一下：" + q
 
 
-__all__ = ["learning_message", "ask_message"]
+__all__ = ["learning_message", "guard_message", "ask_message"]
