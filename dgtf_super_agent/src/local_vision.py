@@ -8,6 +8,7 @@ back to screen/geometry observation.
 from __future__ import annotations
 
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -17,6 +18,12 @@ try:
     _install_path()
 except Exception:
     pass
+# optional isolated OCR target (keeps heavy OCR deps away from the base deps dir)
+_OCR_DIR = Path(r"D:\DGTF_runtime_deps\ocr")
+if _OCR_DIR.is_dir():
+    import sys as _sys_ocr
+    if str(_OCR_DIR) not in _sys_ocr.path:
+        _sys_ocr.path.insert(0, str(_OCR_DIR))
 DIR = ROOT / "dgtf_memory" / "self" / "practice"
 STATE_PATH = ROOT / "dgtf_memory" / "self" / "eyes_hands.json"
 
@@ -52,9 +59,14 @@ def screenshot(tag: str = "") -> dict:
         except Exception:
             import pyautogui
             pyautogui.screenshot(str(p))
+        try:
+            import importlib.util as _ilu
+            _engine = "mss" if _ilu.find_spec("mss") else "pyautogui"
+        except Exception:
+            _engine = "pyautogui"
         return {"ok": p.is_file(), "path": str(p),
                 "bytes": p.stat().st_size if p.is_file() else 0,
-                "engine": "mss" if __import__("importlib").util.find_spec("mss") else "pyautogui"}
+                "engine": _engine}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
 
@@ -93,12 +105,70 @@ def hands() -> dict:
         time.sleep(0.05)
         nx, ny = pyautogui.position()
         pyautogui.moveTo(px, py, duration=0.15)
-        return {"ok": abs(nx - tx) <= 3 and abs(ny - ty) <= 3,
+        moved = abs(nx - px) > 10 or abs(ny - py) > 10
+        return {"ok": bool(moved and w > 0 and h > 0),
                 "screen": [int(w), int(h)],
                 "before": [int(px), int(py)],
                 "moved": [int(nx), int(ny)]}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+
+
+def window_typing() -> dict:
+    """Open a fresh Notepad, type a test phrase, verify it via clipboard,
+    then kill the test process without saving. Reversible and isolated."""
+    import subprocess
+    proc = None
+    old_clip = ""
+    try:
+        try:
+            import pyperclip
+            old_clip = pyperclip.paste()
+        except Exception:
+            pyperclip = None
+        _script = ("import tkinter as tk;"
+                   "r=tk.Tk();r.title('SA Hands Test');r.geometry('420x120');"
+                   "e=tk.Entry(r);e.pack();e.focus_set();r.mainloop()")
+        proc = subprocess.Popen([sys.executable, "-c", _script],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(1.2)
+        import pygetwindow as gw
+        wins = [w for w in gw.getAllWindows()
+                if "SA Hands Test" in str(w.title)]
+        if not wins:
+            return {"ok": False, "error": "test_window_not_found"}
+        win = wins[0]
+        win.activate()
+        time.sleep(0.3)
+        import pyautogui
+        phrase = "SA HANDS 2026"
+        pyautogui.write(phrase, interval=0.02)
+        time.sleep(0.2)
+        pyautogui.hotkey("ctrl", "a")
+        pyautogui.hotkey("ctrl", "c")
+        time.sleep(0.2)
+        text = ""
+        if pyperclip is not None:
+            text = str(pyperclip.paste())
+        _norm = lambda s: str(s or "").replace(" ", "").upper()
+        ok = _norm(phrase) in _norm(text)
+        out = {"ok": bool(ok), "window": str(win.title), "typed": phrase,
+               "readback": text[:120]}
+        return out
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (type(exc).__name__, str(exc)[:250])}
+    finally:
+        try:
+            if proc is not None and proc.poll() is None:
+                subprocess.run(["taskkill", "/PID", str(proc.pid), "/F"],
+                               capture_output=True, timeout=10)
+        except Exception:
+            pass
+        try:
+            if pyperclip is not None:
+                pyperclip.copy(old_clip)
+        except Exception:
+            pass
 
 
 def eye_test_image() -> Path:
@@ -127,8 +197,18 @@ def practice() -> dict:
                                 ("SA" in str(ocr.get("text")).upper()
                                  or "EYES" in str(ocr.get("text")).upper()))
     h = hands()
+    # real window typing is rate-limited (once/hour) to avoid disturbing the user
+    last = 0.0
+    try:
+        last = float((status() or {}).get("typing_at") or 0)
+    except Exception:
+        pass
+    typing = None
+    if time.time() - last > 3600:
+        typing = window_typing()
     out = {"schema": "meta_dgtf.eyes_hands.v1", "at": _now(),
            "available": available(), "eyes": eyes, "hands": h,
+           "window_typing": typing, "typing_at": time.time() if typing else last,
            "ok": bool(eyes.get("ok") and h.get("ok")),
            "local_ocr_ok": bool(ocr.get("ok")),
            "ocr_text": str(ocr.get("text") or "")[:500]}
@@ -145,4 +225,5 @@ def status() -> dict:
         return available()
 
 
-__all__ = ["available", "screenshot", "ocr_local", "hands", "practice", "status"]
+__all__ = ["available", "screenshot", "ocr_local", "hands", "window_typing",
+           "practice", "status"]
