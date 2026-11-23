@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.78"
+APP_VERSION = "2.16.80"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20519,6 +20519,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/next_actions":
+            try:
+                from dgtf_super_agent.src import next_actions as _na
+                return self._json(_na.summary())
+            except Exception as _exc_na:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_na)[:300]}, 500)
         if p == "/api/self/capability_audit":
             try:
                 from dgtf_super_agent.src import capability_audit as _ca
@@ -25055,6 +25061,18 @@ class Handler(BaseHTTPRequestHandler):
                                             (_fr.get("quiz") or {}).get("total"))}
                 except Exception:
                     _feedback_msg = {"handled": False}
+                _next_msg = {"handled": False}
+                try:
+                    import re as _re_next
+                    if _re_next.search(r"(下一步|接下来做什么|行动清单|next actions)", _text, _re_next.I):
+                        from dgtf_super_agent.src import next_actions as _na2
+                        _nr = _na2.summary()
+                        _next_msg = {"handled": True,
+                                     "answer": "下一步：" + "；".join(
+                                         "%s%s" % (a.get("title"), "（等人）" if a.get("owner")=="user" else "")
+                                         for a in (_nr.get("actions") or [])[:6])}
+                except Exception:
+                    _next_msg = {"handled": False}
                 _audit_msg = {"handled": False}
                 try:
                     import re as _re_audit
@@ -25270,6 +25288,8 @@ class Handler(BaseHTTPRequestHandler):
                     _reply = str(_feedback_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
+                elif _next_msg.get("handled"):
+                    _reply = str(_next_msg.get("answer") or "")
                 elif _audit_msg.get("handled"):
                     _reply = str(_audit_msg.get("answer") or "")
                 elif _publisher_msg.get("handled"):

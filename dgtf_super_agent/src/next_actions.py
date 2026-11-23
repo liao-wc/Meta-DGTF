@@ -1,0 +1,68 @@
+# -*- coding: utf-8 -*-
+"""SA next-action planner: turn audit/journal/current blockers into a plan."""
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "dgtf_memory" / "self" / "next_actions.json"
+
+
+def build(write: bool = True) -> dict:
+    from . import capability_audit, douyin_publisher, self_kernel, learning_agenda
+    audit = capability_audit.brief()
+    facts = (learning_agenda.get_facts().get("facts") or {})
+    try:
+        dstate = douyin_publisher.state("next_actions_publisher")
+    except Exception:
+        dstate = {}
+    try:
+        journal = self_kernel.journal(8)
+    except Exception:
+        journal = []
+    actions = []
+    if dstate.get("sms"):
+        actions.append({"id": "day2_sms", "priority": 0, "status": "blocked",
+                        "owner": "user", "title": "抖音本人短信验证 Day 02",
+                        "why": "平台要求本人操作，SA 不代填验证码"})
+    if dstate.get("post_page") and not dstate.get("sms"):
+        actions.append({"id": "day2_status", "priority": 1, "status": "ready",
+                        "owner": "sa", "title": "读取 Day 02 审核状态并记录"})
+    actions += [
+        {"id": "post_data", "priority": 2, "status": "pending", "owner": "sa",
+         "title": "读取第一条作品数据（播放/完播/互动）并写入记忆"},
+        {"id": "dsh_mcp_restart", "priority": 3, "status": "pending", "owner": "user",
+         "title": "重启 DSH 后确认 sa_* MCP 工具进入工具列表"},
+        {"id": "day3_content", "priority": 4, "status": "pending", "owner": "sa",
+         "title": "按真实录屏 + AI 标识 + 3秒动作准备 Day 03"},
+    ]
+    for k in audit.get("missing") or []:
+        actions.append({"id": "gap:" + k, "priority": 5, "status": "pending",
+                        "owner": "sa", "title": "补齐能力缺口 " + k})
+    out = {"ok": True, "schema": "dgtf.next_actions.v1",
+           "at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+           "audit": {"score": audit.get("score"), "missing": audit.get("missing")},
+           "douyin": {"sms": dstate.get("sms"), "post_page": dstate.get("post_page")},
+           "facts": len(facts), "journal": journal[-5:],
+           "actions": actions}
+    if write:
+        OUT.parent.mkdir(parents=True, exist_ok=True)
+        OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    return out
+
+
+def summary() -> dict:
+    p = OUT
+    if p.is_file():
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+            return {"ok": True, "actions": d.get("actions") or [],
+                    "audit": d.get("audit"), "douyin": d.get("douyin")}
+        except Exception:
+            pass
+    return build(write=True)
+
+
+__all__ = ["build", "summary"]

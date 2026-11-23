@@ -319,6 +319,8 @@ def capabilities() -> list:
          "available": True, "evidence": "douyin_publisher.state/prepare"},
         {"id": "capability_audit", "label": "SA 能力自审计",
          "available": True, "evidence": "capability_audit.audit"},
+        {"id": "next_actions", "label": "SA 下一步行动规划",
+         "available": True, "evidence": "next_actions.summary"},
     ]
     out.append({"id": "tool_registry", "label": "工具注册表",
                 "available": tool_count > 0,
