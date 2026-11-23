@@ -38,14 +38,18 @@ def build(write: bool = True) -> dict:
             day3_ready = bool(_d3d.get("gate_pass"))
     except Exception:
         day3_ready = False
+    day2_block = bool(dstate.get("sms"))
     actions += [
-        {"id": "post_data", "priority": 2, "status": "pending", "owner": "sa",
+        {"id": "post_data", "priority": 2,
+         "status": "blocked" if day2_block else "pending", "owner": "sa",
+         "blocked_by": ("day2_sms" if day2_block else ""),
          "title": "读取第一条作品数据（播放/完播/互动）并写入记忆"},
         {"id": "dsh_mcp_restart", "priority": 3, "status": "pending", "owner": "user",
          "title": "重启 DSH 后确认 sa_* MCP 工具进入工具列表"},
         {"id": "day3_content", "priority": 4,
-         "status": "ready" if day3_ready else "pending", "owner": "sa",
-         "title": ("Day 03 真实屏幕版已过门禁，等待发布" if day3_ready
+         "status": ("waiting_day2" if day2_block else ("ready" if day3_ready else "pending")),
+         "owner": "sa", "blocked_by": ("day2_sms" if day2_block else ""),
+         "title": ("Day 03 真实屏幕版已过门禁，等 Day 02 收尾后发布" if day3_ready
                    else "按真实录屏 + AI 标识 + 3秒动作准备 Day 03")},
     ]
     for k in audit.get("missing") or []:
