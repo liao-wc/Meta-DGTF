@@ -79,6 +79,8 @@ def _safe(path: str) -> bool:
         return False
     if any(x in path for x in DENY_PARTS):
         return False
+    if "docs/human_signoff" in path:
+        return False
     if not any(path == p or path.startswith(p) for p in ALLOW_PREFIXES):
         return False
     if path.endswith((".png", ".jpg", ".ico", ".log")):
