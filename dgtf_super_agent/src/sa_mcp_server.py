@@ -50,7 +50,9 @@ TOOLS = [
     {"name": "sa_journal", "description": "Read SA self-kernel journal entries",
      "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer"}},
                      "additionalProperties": False}},
-    {"name": "sa_capability_audit", "description": "Run SA capability audit (33 checks)",
+    {"name": "sa_capability_audit", "description": "Run SA capability audit (35 checks)",
+     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
+    {"name": "sa_next_actions", "description": "Read SA prioritized next actions",
      "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
 ]
 
@@ -140,6 +142,14 @@ def _audit() -> dict:
         return {"ok": False, "error": str(exc)[:300]}
 
 
+def _next_actions() -> dict:
+    try:
+        from . import next_actions
+        return next_actions.summary()
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
 def _journal(limit=50) -> dict:
     try:
         from . import self_kernel
@@ -183,7 +193,8 @@ DISPATCH = {"sa_status": lambda a: _status(), "sa_facts": lambda a: _facts(),
             "sa_remember": lambda a: _remember(a.get("domain") or "general",
                                                a.get("facts") or {}, a.get("evidence") or []),
             "sa_journal": lambda a: _journal(a.get("limit") or 50),
-            "sa_capability_audit": lambda a: _audit()}
+            "sa_capability_audit": lambda a: _audit(),
+            "sa_next_actions": lambda a: _next_actions()}
 
 
 RESOURCES = [
