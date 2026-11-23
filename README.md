@@ -165,7 +165,7 @@ python dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py -c configs/方案Q-可判�
 
 | 门 | 结果 |
 |---|---|
-| fast_gate | **40 / 40 PASS**（动态选最高版引擎 + engine_alignment + release_process_selftest + compile_app 覆盖 App py 与 static JS 语法；audit70 71/0；app_perf_budget 接口延迟预算） |
+| fast_gate | **41 / 41 PASS**（动态选最高版引擎 + engine_alignment + release_process_selftest + compile_app 覆盖 App py 与 static JS 语法；audit70 71/0；app_perf_budget 接口延迟预算） |
 | V2 tests_*.py | **73 / 73 PASS（1243 项检查，SKIP 0）** |
 | App selftest | **PASS 582 / FAIL 0**（含本地链路 11 项） |
 | 一键验收 `scripts/final_acceptance.py` | **PASS 49 / SKIP 1 / FAIL 0**（50 步；含 dynamic_opt、fused_optimal、fused_full_chain、daosheng_unified、auto_mode_local） |
