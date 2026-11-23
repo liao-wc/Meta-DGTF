@@ -1,0 +1,128 @@
+{
+ "schema": "dgtf.broad_learning.v1",
+ "ts": "2026-11-23T22:00:00+08:00",
+ "app": "2.16.35",
+ "stages": [
+  {
+   "id": "project",
+   "label": "项目全貌",
+   "domains": [
+    "project"
+   ]
+  },
+  {
+   "id": "code",
+   "label": "本机底层代码",
+   "domains": [
+    "code"
+   ]
+  },
+  {
+   "id": "deep_code",
+   "label": "底层原理",
+   "domains": [
+    "code_deep"
+   ]
+  },
+  {
+   "id": "system",
+   "label": "系统软硬件",
+   "domains": [
+    "hardware",
+    "software",
+    "dev",
+    "files",
+    "services",
+    "processes",
+    "network"
+   ]
+  },
+  {
+   "id": "broad",
+   "label": "全机扩展",
+   "domains": [
+    "apps_catalog",
+    "fs_inventory",
+    "docs_inventory",
+    "tools_detail",
+    "services_detail",
+    "hardware_detail"
+   ]
+  }
+ ],
+ "stage": {
+  "index": 4,
+  "id": "broad",
+  "label": "全机扩展",
+  "domains": [
+   "apps_catalog",
+   "fs_inventory",
+   "docs_inventory",
+   "tools_detail",
+   "services_detail",
+   "hardware_detail"
+  ],
+  "complete": true,
+  "missing": [],
+  "total_stages": 5
+ },
+ "runs": 30,
+ "facts_count": 61,
+ "facts_by_domain": {
+  "project": 9,
+  "code": 7,
+  "hardware": 6,
+  "dev": 4,
+  "code_deep": 12,
+  "software": 4,
+  "files": 3,
+  "services": 2,
+  "processes": 1,
+  "network": 1,
+  "docs_inventory": 3,
+  "hardware_detail": 3,
+  "fs_inventory": 2,
+  "tools_detail": 2,
+  "apps_catalog": 1,
+  "services_detail": 1
+ },
+ "domain_labels": {
+  "project": "项目全貌",
+  "code": "底层代码",
+  "hardware": "本机硬件",
+  "dev": "开发环境",
+  "code_deep": "底层原理",
+  "software": "系统软件",
+  "files": "用户目录",
+  "services": "系统服务",
+  "processes": "运行进程",
+  "network": "网络接口",
+  "docs_inventory": "文档清点",
+  "hardware_detail": "硬件细节",
+  "fs_inventory": "目录清点",
+  "tools_detail": "工具细节",
+  "apps_catalog": "应用目录",
+  "services_detail": "服务细节"
+ },
+ "broad_inventory": {
+  "apps": 139,
+  "docs": 205,
+  "reports": 226,
+  "release_notes": 80,
+  "services_running": 134,
+  "tools": 36,
+  "capabilities": 13
+ },
+ "project_report": "docs/reports/SA项目全貌学习_20261123.md",
+ "code_report": "docs/reports/SA底层代码学习_20261123.md",
+ "deep_report": "docs/reports/SA底层原理深读_20261123.md",
+ "human_message_sample": "我又往目录清点里走了一步。\n这一块我多确认了几项：home_top、workspace_top。\n我看到的情况是：已清点用户主目录与工作区顶层\n接下来我想去复核工具细节看看。\n你要是看到我走偏了，提醒我一下。",
+ "ui": {
+  "ok": true,
+  "line": [
+   "自主学习：开启 · 阶段：全机扩展 · 事实 61 · 下一目标：复核工具细节 · 已运行 30 次"
+  ]
+ },
+ "note": "自主学习消息为第一人称自然汇报；每 3 轮邀请用户指方向。范围限定只读观察。",
+ "ok": true
+}

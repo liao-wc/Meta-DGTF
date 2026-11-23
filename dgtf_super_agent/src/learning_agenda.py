@@ -62,6 +62,18 @@ DOMAINS = {
                            "policy", "action_governor", "self_kernel",
                            "self_iteration", "learning_agenda",
                            "host_profile", "server", "governor"]},
+    "apps_catalog": {"label": "应用目录", "ttl": 604800,
+                     "keys": ["catalog"]},
+    "fs_inventory": {"label": "目录清点", "ttl": 86400,
+                     "keys": ["home_top", "workspace_top"]},
+    "docs_inventory": {"label": "文档清点", "ttl": 43200,
+                       "keys": ["docs", "reports", "release_notes"]},
+    "tools_detail": {"label": "工具细节", "ttl": 43200,
+                     "keys": ["capabilities", "action_tools"]},
+    "services_detail": {"label": "服务细节", "ttl": 21600,
+                        "keys": ["running_services"]},
+    "hardware_detail": {"label": "硬件细节", "ttl": 86400,
+                        "keys": ["gpu_driver", "battery", "network_detail"]},
 }
 
 # User-required order: whole project -> source-code level -> system software/hardware.
@@ -70,6 +82,7 @@ ROADMAP = [
     {"id": "code", "label": "本机底层代码", "domains": ["code"]},
     {"id": "deep_code", "label": "底层原理", "domains": ["code_deep"]},
     {"id": "system", "label": "系统软硬件", "domains": ["hardware", "software", "dev", "files", "services", "processes", "network"]},
+    {"id": "broad", "label": "全机扩展", "domains": ["apps_catalog", "fs_inventory", "docs_inventory", "tools_detail", "services_detail", "hardware_detail"]},
 ]
 DEFAULT_SCOPE = list(DOMAINS)
 
@@ -467,10 +480,115 @@ def _probe_code() -> dict:
             "summary": r.get("summary")}
 
 
+def _probe_apps_catalog() -> dict:
+    from . import host_profile
+    p = host_profile.collect()
+    apps = (p.get("facts") or {}).get("apps") or []
+    cat = [{"name": a.get("name"), "version": a.get("version"),
+            "publisher": a.get("publisher")} for a in apps[:300]]
+    return {"facts": {"catalog": cat}, "evidence": ["winreg"],
+            "summary": "已建立应用目录：%d 个已安装软件" % len(cat)}
+
+
+def _dir_count(p: Path, limit: int = 200) -> dict:
+    out = {"path": str(p), "exists": p.is_dir(), "entries": []}
+    if not p.is_dir():
+        return out
+    try:
+        with os.scandir(str(p)) as it:
+            for e in it:
+                if len(out["entries"]) >= limit:
+                    break
+                try:
+                    out["entries"].append({"name": e.name,
+                                           "is_dir": e.is_dir(follow_symlinks=False)})
+                except Exception:
+                    pass
+    except Exception:
+        pass
+    return out
+
+
+def _probe_fs_inventory() -> dict:
+    home = Path(os.environ.get("USERPROFILE") or str(Path.home()))
+    return {"facts": {"home_top": _dir_count(home, 120),
+                      "workspace_top": _dir_count(ROOT, 120)},
+            "evidence": [str(home), str(ROOT)],
+            "summary": "已清点用户主目录与工作区顶层"}
+
+
+def _probe_docs_inventory() -> dict:
+    docs = sorted((ROOT / "docs").glob("*.md")) if (ROOT / "docs").is_dir() else []
+    reports = sorted((ROOT / "docs" / "reports").glob("*.json")) if (ROOT / "docs" / "reports").is_dir() else []
+    releases = sorted((ROOT / "docs" / "releases").glob("*.md")) if (ROOT / "docs" / "releases").is_dir() else []
+    return {"facts": {"docs": [x.name for x in docs[:300]],
+                      "reports": len(reports),
+                      "release_notes": [x.name for x in releases[-80:]]},
+            "evidence": [str(ROOT / "docs")],
+            "summary": "已清点文档 %d、报告 %d、发布说明 %d"
+                       % (len(docs), len(reports), len(releases))}
+
+
+def _probe_tools_detail() -> dict:
+    from . import self_kernel
+    caps = self_kernel.capabilities()
+    try:
+        from .dgtf_arch.action_governor import TOOLS
+        action_tools = sorted(TOOLS)
+    except Exception:
+        action_tools = []
+    return {"facts": {"capabilities": [{"id": c.get("id"),
+                                             "label": c.get("label"),
+                                             "available": c.get("available"),
+                                             "evidence": c.get("evidence")}
+                                            for c in (caps or [])],
+                      "action_tools": action_tools},
+            "evidence": ["self_kernel.capabilities", "action_governor.TOOLS"],
+            "summary": "已清理工具细节：%d 能力 / %d 动作"
+                       % (len(caps or []), len(action_tools))}
+
+
+def _probe_services_detail() -> dict:
+    rows = []
+    try:
+        import psutil
+        for s in psutil.win_service_iter():
+            try:
+                if s.status() == "running":
+                    rows.append(s.name())
+            except Exception:
+                pass
+    except Exception:
+        pass
+    return {"facts": {"running_services": rows[:400]},
+            "evidence": ["psutil.win_service_iter"],
+            "summary": "已读取运行服务 %d 个" % len(rows)}
+
+
+def _probe_hardware_detail() -> dict:
+    from . import host_profile
+    p = host_profile.collect()
+    f = p.get("facts") or {}
+    plat = f.get("platform") or {}
+    return {"facts": {"gpu_driver": [{"name": g.get("Name"),
+                                         "driver": g.get("DriverVersion")}
+                                        for g in (plat.get("gpu") or [])],
+                      "battery": plat.get("battery") or {},
+                      "network_detail": plat.get("network") or []},
+            "evidence": [str(host_profile.PROFILE_PATH)],
+            "summary": "已读取 GPU 驱动/电池/网络细节"}
+
+
 PROBES = {
     "hardware": _probe_hardware, "software": _probe_software,
     "code": _probe_code, "project": _probe_project,
     "code_deep": _probe_code_deep,
+    "apps_catalog": _probe_apps_catalog,
+    "fs_inventory": _probe_fs_inventory,
+    "docs_inventory": _probe_docs_inventory,
+    "tools_detail": _probe_tools_detail,
+    "services_detail": _probe_services_detail,
+    "hardware_detail": _probe_hardware_detail,
     "dev": _probe_dev, "files": _probe_files, "services": _probe_services,
     "processes": _probe_processes, "network": _probe_network,
     "dgtf": _probe_dgtf, "tools": _probe_tools,
@@ -591,14 +709,21 @@ def run_once(force: bool = False) -> dict:
     except Exception:
         pass
     next_title = str((nxt.get("selected") or {}).get("title") or "继续寻找知识缺口")
-    msg = ("【自主学习】第 %d 轮\n目标：%s\n依据：%s\n动作：%s\n结果：%s\n新事实：%s\n下一步：%s"
-           % (d["runs"], goal.get("title"), goal.get("reason"),
-              goal.get("action"), str(got.get("summary") or ""),
-              "、".join(list(facts)[:10]) or "无",
-              next_title + (("\n阶段推进：" + _stage_advanced) if _stage_advanced else "")))
+    topic_label = str((DOMAINS.get(domain) or {}).get("label") or goal.get("title"))
+    try:
+        from . import self_voice
+        msg = self_voice.learning_message(
+            topic=topic_label, summary=str(got.get("summary") or ""),
+            facts=list(facts), next_title=next_title, run=d["runs"],
+            advanced=_stage_advanced, scope_label=_scope_labels(
+                (ROADMAP[_idx].get("domains") or [])))
+    except Exception:
+        msg = ("我刚把" + topic_label + "看了一遍。"
+               + chr(10) + str(got.get("summary") or "")[:500]
+               + chr(10) + "接下来我想去" + next_title + "。")
     try:
         from . import self_messages
-        self_messages.push_sa(msg, kind="learning",
+        self_messages.push_sa(msg, kind="learning_chat",
                               refs=got.get("evidence") or [])
     except Exception:
         pass
