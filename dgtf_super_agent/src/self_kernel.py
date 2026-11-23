@@ -321,6 +321,8 @@ def capabilities() -> list:
          "available": True, "evidence": "capability_audit.audit"},
         {"id": "next_actions", "label": "SA 下一步行动规划",
          "available": True, "evidence": "next_actions.summary"},
+        {"id": "watchdog", "label": "SA 在线守护/自动重启 App",
+         "available": True, "evidence": "watchdog.status/ensure_online"},
     ]
     out.append({"id": "tool_registry", "label": "工具注册表",
                 "available": tool_count > 0,
