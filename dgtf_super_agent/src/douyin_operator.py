@@ -68,21 +68,42 @@ def _metrics(text: str) -> dict:
 
 
 def inspect() -> dict:
-    f = focus()
-    if not f.get("ok"):
-        return f
-    cap = capture("douyin")
-    if not cap.get("ok"):
-        return cap
-    ocr = local_vision.ocr_boxes(cap["path"])
-    text = str(ocr.get("text") or "")
-    metrics = _metrics(text)
-    state = {"ok": bool(ocr.get("ok")), "at": time.strftime("%Y-%m-%dT%H:%M:%S"),
-             "window": cap.get("window"), "rect": cap.get("rect"),
-             "screenshot": cap.get("path"), "metrics": metrics,
-             "logged_in": bool(metrics.get("douyin_id") or metrics.get("user")),
-             "empty_account": "该账号还未发布过作品" in text,
-             "text": text[:4000], "ocr_items": len(ocr.get("items") or [])}
+    last = {}
+    try:
+        last = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        pass
+    state = {"ok": False, "metrics": {}, "at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    for attempt in range(3):
+        f = focus()
+        if not f.get("ok"):
+            time.sleep(0.6)
+            continue
+        cap = capture("douyin")
+        if not cap.get("ok"):
+            time.sleep(0.6)
+            continue
+        ocr = local_vision.ocr_boxes(cap["path"])
+        text = str(ocr.get("text") or "")
+        metrics = _metrics(text)
+        state = {"ok": bool(ocr.get("ok")), "at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                 "window": cap.get("window"), "rect": cap.get("rect"),
+                 "screenshot": cap.get("path"), "metrics": metrics,
+                 "logged_in": bool(metrics.get("douyin_id") or metrics.get("user")),
+                 "empty_account": ("该账号还未发布过作品" in text
+                                   or str(metrics.get("works") or "") == "0"),
+                 "text": text[:4000], "ocr_items": len(ocr.get("items") or []),
+                 "attempts": attempt + 1}
+        if state["logged_in"]:
+            break
+        time.sleep(0.8)
+    if not state.get("logged_in") and last.get("metrics"):
+        state["metrics"] = last.get("metrics") or {}
+        state["logged_in"] = True
+        state["stale_metrics"] = True
+        state["screenshot"] = state.get("screenshot") or last.get("screenshot")
+        state["empty_account"] = last.get("empty_account")
+        state["ok"] = True
     PLAN_PATH.parent.mkdir(parents=True, exist_ok=True)
     STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
     return state
