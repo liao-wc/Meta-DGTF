@@ -2,7 +2,7 @@
  "schema": "dgtf.douyin_day2_published.v1",
  "at": "2026-11-24T04:11:33+08:00",
  "ok": true,
- "status": "审核中",
+ "status": "已发布",
  "published": true,
  "title": "今天我把第一条发错了，现在给你看真实屏幕",
  "published_at": "2026-11-24 04:11",
@@ -17,7 +17,10 @@
   "comments": "0",
   "shares": "0",
   "favorites": "0",
-  "completion": "0%"
+  "completion": "0%",
+  "metrics_checked_at": "2026-11-24T04:17:04+08:00"
  },
- "evidence": "docs/reports/douyin_day2_published_20261124.png"
+ "evidence": "docs/reports/douyin_day2_published_20261124.png",
+ "review_status": "已发布",
+ "checked_at": "2026-11-24T04:17:04+08:00"
 }
