@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.76"
+APP_VERSION = "2.16.77"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20519,6 +20519,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/capability_audit":
+            try:
+                from dgtf_super_agent.src import capability_audit as _ca
+                return self._json(_ca.audit())
+            except Exception as _exc_ca:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_ca)[:300]}, 500)
         if p == "/api/self/douyin_publisher":
             try:
                 from dgtf_super_agent.src import douyin_publisher as _dyp
@@ -25049,6 +25055,18 @@ class Handler(BaseHTTPRequestHandler):
                                             (_fr.get("quiz") or {}).get("total"))}
                 except Exception:
                     _feedback_msg = {"handled": False}
+                _audit_msg = {"handled": False}
+                try:
+                    import re as _re_audit
+                    if _re_audit.search(r"(能力审计|缺什么补什么|能力清单|capability audit)", _text, _re_audit.I):
+                        from dgtf_super_agent.src import capability_audit as _ca2
+                        _ar = _ca2.brief()
+                        _audit_msg = {"handled": True,
+                                      "answer": "能力审计：%s/%s，得分 %s；缺口：%s"
+                                      % (_ar.get("passed"), _ar.get("total"), _ar.get("score"),
+                                         ", ".join(_ar.get("missing") or []) or "无")}
+                except Exception:
+                    _audit_msg = {"handled": False}
                 _publisher_msg = {"handled": False}
                 try:
                     import re as _re_pub
@@ -25252,6 +25270,8 @@ class Handler(BaseHTTPRequestHandler):
                     _reply = str(_feedback_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
+                elif _audit_msg.get("handled"):
+                    _reply = str(_audit_msg.get("answer") or "")
                 elif _publisher_msg.get("handled"):
                     _reply = str(_publisher_msg.get("answer") or "")
                 elif _sa_mcp_msg.get("handled"):

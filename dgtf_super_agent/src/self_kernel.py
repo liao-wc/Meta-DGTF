@@ -317,6 +317,8 @@ def capabilities() -> list:
          "available": True, "evidence": "sa_mcp_server.TOOLS"},
         {"id": "douyin_publisher", "label": "抖音创作者中心发布流程封装",
          "available": True, "evidence": "douyin_publisher.state/prepare"},
+        {"id": "capability_audit", "label": "SA 能力自审计",
+         "available": True, "evidence": "capability_audit.audit"},
     ]
     out.append({"id": "tool_registry", "label": "工具注册表",
                 "available": tool_count > 0,
