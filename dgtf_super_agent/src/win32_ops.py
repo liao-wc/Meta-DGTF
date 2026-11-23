@@ -30,6 +30,7 @@ MOUSEEVENTF_ABSOLUTE = 0x8000
 MOUSEEVENTF_LEFTDOWN = 0x0002
 MOUSEEVENTF_LEFTUP = 0x0004
 WM_CLOSE = 0x0010
+BM_CLICK = 0x00F5
 WM_SETTEXT = 0x000C
 WM_GETTEXT = 0x000D
 WM_GETTEXTLENGTH = 0x000E
@@ -270,6 +271,14 @@ USER32.PostMessageW.restype = wt.BOOL
 USER32.EnumChildWindows.argtypes = (wt.HWND, ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM), wt.LPARAM)
 
 
+class _RECT(ctypes.Structure):
+    _fields_ = [("left", wt.LONG), ("top", wt.LONG), ("right", wt.LONG), ("bottom", wt.LONG)]
+
+
+USER32.GetWindowRect.argtypes = (wt.HWND, ctypes.POINTER(_RECT))
+USER32.GetWindowRect.restype = wt.BOOL
+
+
 def child_windows(hwnd) -> list:
     rows = []
 
@@ -355,6 +364,97 @@ def control_practice() -> dict:
     return out
 
 
+def _wait_title(substring: str, timeout: float = 5.0) -> dict:
+    end = time.time() + timeout
+    while time.time() < end:
+        for w in list_windows(200):
+            if substring in w["title"]:
+                return {"ok": True, "window": w}
+        time.sleep(0.15)
+    return {"ok": False, "error": "title_not_found", "want": substring}
+
+
+def click_practice() -> dict:
+    script = (
+        "Add-Type -AssemblyName System.Windows.Forms;"
+        "$f=New-Object System.Windows.Forms.Form;"
+        "$f.Text='SA WIN32 CLICK TEST';$f.Width=420;$f.Height=220;"
+        "$b1=New-Object System.Windows.Forms.Button;"
+        "$b1.Text='MSG CLICK';$b1.Left=40;$b1.Top=30;$b1.Width=140;$b1.Height=50;"
+        "$b1.Add_Click({$f.Text='SA MSG CLICK OK'});"
+        "$b2=New-Object System.Windows.Forms.Button;"
+        "$b2.Text='MOUSE CLICK';$b2.Left=210;$b2.Top=30;$b2.Width=140;$b2.Height=50;"
+        "$b2.Add_Click({$f.Text='SA MOUSE CLICK OK'});"
+        "$f.Controls.Add($b1);$f.Controls.Add($b2);[void]$f.ShowDialog()"
+    )
+    proc = subprocess.Popen(["powershell", "-NoProfile", "-STA", "-Command", script],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    out = {"ok": False, "checks": []}
+    try:
+        top = None
+        end = time.time() + 9
+        while time.time() < end and not top:
+            top = next((w for w in list_windows(150)
+                        if "SA WIN32 CLICK TEST" in w["title"]), None)
+            if not top:
+                time.sleep(0.4)
+        out["checks"].append({"name": "find_click_window", "ok": bool(top)})
+        if not top:
+            out["error"] = "click_test_window_not_found"
+            return out
+        _focus(top["hwnd"])
+        kids = child_windows(top["hwnd"])
+        buttons = [c for c in kids if "BUTTON" in str(c["class"]).upper()]
+        out["buttons"] = buttons
+        out["checks"].append({"name": "find_native_buttons", "ok": len(buttons) >= 2,
+                              "count": len(buttons)})
+        if len(buttons) < 2:
+            out["error"] = "buttons_not_found"
+            return out
+        # 1) control-level BM_CLICK message
+        USER32.SendMessageW(buttons[0]["hwnd"], BM_CLICK, 0, 0)
+        got1 = _wait_title("SA MSG CLICK OK", 4)
+        out["checks"].append({"name": "bm_click_message", "ok": bool(got1.get("ok"))})
+        # reset focus/title by finding current form (title changed)
+        cur = next((w for w in list_windows(150) if "SA MSG CLICK OK" in w["title"]), None)
+        if cur:
+            _focus(cur["hwnd"])
+        # 2) low-level SendInput mouse click on second button
+        rect = _RECT()
+        USER32.GetWindowRect(buttons[1]["hwnd"], ctypes.byref(rect))
+        cx = (rect.left + rect.right) // 2
+        cy = (rect.top + rect.bottom) // 2
+        before = cursor_pos()
+        mouse_move(cx, cy)
+        time.sleep(0.15)
+        clicked = click()
+        out["checks"].append({"name": "sendinput_mouse_click", "ok": bool(clicked.get("ok"))})
+        got2 = _wait_title("SA MOUSE CLICK OK", 4)
+        out["checks"].append({"name": "mouse_click_effect", "ok": bool(got2.get("ok"))})
+        mouse_move(*before)
+        if cur:
+            USER32.PostMessageW(cur["hwnd"], WM_CLOSE, 0, 0)
+        out["checks"].append({"name": "postmessage_close", "ok": True})
+        out["ok"] = all(c.get("ok") for c in out["checks"])
+    except Exception as exc:  # noqa: BLE001
+        out["error"] = "%s: %s" % (type(exc).__name__, str(exc)[:300])
+    finally:
+        try:
+            if proc.poll() is None:
+                subprocess.run(["taskkill", "/PID", str(proc.pid), "/F"],
+                               capture_output=True, timeout=10)
+        except Exception:
+            pass
+        try:
+            STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+            out["_at_epoch"] = time.time()
+            STATE_PATH.write_text(json.dumps(out, ensure_ascii=False, indent=1),
+                                  encoding="utf-8")
+        except Exception:
+            pass
+    return out
+
+
 def status() -> dict:
     try:
         d = json.loads(STATE_PATH.read_text(encoding="utf-8"))
@@ -365,4 +465,4 @@ def status() -> dict:
 
 __all__ = ["list_windows", "child_windows", "send_text_message", "key_unicode",
            "ctrl_key", "mouse_move", "cursor_pos", "click", "practice",
-           "control_practice", "status"]
+           "control_practice", "click_practice", "status"]
