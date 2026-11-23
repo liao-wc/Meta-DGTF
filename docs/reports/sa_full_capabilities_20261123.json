@@ -1,0 +1,60 @@
+{
+ "schema": "dgtf.sa_full_capabilities.v1",
+ "ts": "2026-11-23T17:53:00+08:00",
+ "app": "2.16.4",
+ "capabilities": [
+  {
+   "name": "arbitrary_shell",
+   "task": "echo",
+   "result": {
+    "elapsed": 1.9,
+    "ok": true,
+    "status": "done",
+    "stop": "ok",
+    "final": "命令执行成功：\nSA_SHELL_OK",
+    "name": "shell"
+   }
+  },
+  {
+   "name": "force_shell",
+   "task": "git status --short",
+   "result": {
+    "elapsed": 1.6,
+    "ok": true,
+    "status": "done",
+    "stop": "ok",
+    "final": "命令执行成功：\n M .gitignore\n M dgtf_app/anchors/external_anchor.json\n D dgtf_app/anchors/test_fastlove.lrc.txt\n D \"dgtf_app/anchors/李飘飘 - 快餐爱情.lrc.txt\"\n M dgtf_app/params.py\n M dgtf_app/selftest.py\n M dgtf_app/server.py\n M dgtf_app/static/app.js\n M dgtf_app/static/index.html\n M dgtf_app/static/style.css\n M dgtf_engine/dgtf_v2/agent_worker.py\n M dgtf_engine/dgtf_v2/answer_hierarchy.py\n M dgtf_super_agent/src/dgtf_arch/action_runtime.py\n M dgtf_super_agent/src/dgtf_arch/preflight.py\n M dgtf_super_agent/src/dgtf_arch/sa_core.py\n M dgtf_super_agent/src/dgtf_v2_port/engine/Meta-DGTF-V2.4.1.py\n M docs/APP_SA可视化界面_20261119.md\n M docs/app_audit_latest.json\n M docs/app_version_latest.json\n M docs/boot_readiness_latest.json\n M docs/external_guardian_latest.json\n M docs/external_libs/ai.json\n M docs/external_libs/guardian.json\n M docs/external_libs/rules.json\n M docs/fast_gate_latest.json\n M docs/file_integrity_latest.json\n M docs/human_signoff_ledger.json\n D docs/human_signoff_pending/20261120_220807.json\n D docs/human_signoff_pending/20261120_220930.json\n D docs/releases/app-V2.15.97.md\n M docs/releases/app-V2.16.2.md\n M docs/system_audit_latest.json\n M docs/ui_audit_latest.json\n M docs/v2_online",
+    "name": "shell_force"
+   }
+  },
+  {
+   "name": "web_search_evidence",
+   "task": "DeepSeek 最新模型",
+   "result": {
+    "elapsed": 2.5,
+    "ok": true,
+    "status": "done",
+    "stop": "ok",
+    "final": "找到证据（查询：DeepSeek 最新模型是什么。）：\n[{'title': 'DeepSeek V3.2', 'url': 'https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-deepseek-deepseek-v3-2.html', 'claim': \"DeepSeek V3.2 - Amazon Bedrock\\n...\\n# DeepSeek V3.2\\n\\n## DeepSeek — DeepSeek V3.2\\n\\n## Model Details\\n\\nDeepSeek V3.2 is DeepSeek's mixture-of-experts model with improved reasoning, coding, and instruction following capabilities.\\n...\\n- Model launch date: Dec 01, 2025\\n- EOL no sooner than: Dec 01, 2026\\n- Legacy period: at least 6 months\\n- Model lifecycle policy: Model lifecycle (For Models Launched Prior to Sept 7 2026)\\n- Model EOL date: N/A\\n...\\n- Model lifecycle: Active\\n- Context window: 164K tokens\\n- Max output tokens: 8K\\n- Knowledge cutoff: Mar 2025\", 'date': '2026-11-13T16:00:00+00:00'}, {'title': 'DeepSeek Pushes Out Updated AI Model It Says Is Faster, Leaner', 'url': 'https://www.bloomberg.com/news/articles/2026-10-17/deepseek-pushes-out-updated-ai-model-it-says-is-faster-leaner?srnd=homepage-asia', 'claim': '# DeepSeek Pushes Out Updated AI Model It Says Is Faster, Leaner\\n...\\nDeepSeek released an update of its AI model this weekend that it says is faster and leaner, ramping up the Chinese compan",
+    "name": "search"
+   }
+  },
+  {
+   "name": "multi_file_project",
+   "files": 6,
+   "branch_commit": "项目交付：源码交付完成：branch=autonomy/20261123-175248-f30e34 · commit=7fc20f5da349 · worktree=C:\\Users\\18432\\AppData\\Local\\Temp\\sa_deliver_7ae8k8x1\\20261123-175248-f30e34 · 待合并",
+   "result": {
+    "elapsed": 14.4,
+    "ok": true,
+    "status": "done",
+    "stop": "ok",
+    "final": "项目交付：源码交付完成：branch=autonomy/20261123-175248-f30e34 · commit=7fc20f5da349 · worktree=C:\\Users\\18432\\AppData\\Local\\Temp\\sa_deliver_7ae8k8x1\\20261123-175248-f30e34 · 待合并"
+   }
+  }
+ ],
+ "conditions": [
+  "shell 需 danger-full-access + 确认执行",
+  "强制执行才绕过工具层黑名单，仍写审计"
+ ],
+ "ok": true
+}

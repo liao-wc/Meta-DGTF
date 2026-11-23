@@ -22,3 +22,16 @@
 - 已改为：导入资料相关时强制 project_context=true，前缀 7009 字含廖威程简历。
 - 实机任务 20261123_145544_88dd5f：project_context=True。
 - 证据：docs/reports/normal_mode_resume_injection_20261123.json
+
+## 长任务日志定格修复（补充 3）
+- 现象：UI 日志停在 [layer-sched] 任意跳转，但引擎日志仍在继续。
+- 原因：运行中任务每次 1.5s 轮询都计算 quality_actual，产物/日志变大后超时；前端 catch 后不再重试。
+- 修复：运行中跳过 quality_actual；前端轮询瞬时失败退避重试（最多 12 次）。
+- 证据：docs/reports/task_log_stream_fix_20261123.json
+
+## SA 直连强能力（补充 4）
+- 对话框直连任意 shell（需全权限 + 确认；强制执行可绕过工具黑名单，写审计）。
+- URL 抓取（https，只读；本地 CA 缺失时显式 unverified）。
+- 搜索证据：返回来源；无结果明确“不知道”。
+- 项目：多文件 + 测试 + 隔离分支交付；实测 6 文件项目 14.4s。
+- 证据：docs/reports/sa_full_capabilities_20261123.json

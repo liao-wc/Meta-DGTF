@@ -20,6 +20,10 @@ def app_action(task: str):
     t = str(task or "").strip()
     if not t:
         return None
+    # ★ 2026-11-23：带 URL / 网页抓取的任务不是 App 控制，交给 SA 直连能力。
+    if re.search(r"https?://", t) or any(k in t for k in (
+            "网页", "网站", "抓取", "访问 http", "打开 http", "下载 http")):
+        return None
     if "暂停目标" in t or "暂停 DSH 目标" in t or "暂停DSH目标" in t:
         return {"name": "goal_pause", "label": "暂停 DSH 目标"}
     if "恢复目标" in t or "继续目标" in t or "恢复 DSH 目标" in t or "恢复DSH目标" in t:

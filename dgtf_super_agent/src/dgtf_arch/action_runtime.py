@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 import uuid
 from pathlib import Path
@@ -33,6 +34,13 @@ _UI_INTENT = ("打开", "查看", "切到", "切换到", "进入", "显示",
 
 def looks_like_control(task: str) -> bool:
     t = str(task or "")
+    # ★ 2026-11-23：URL 抓取/显式 shell 任务不是 App 控制，交给 SA 直连能力。
+    if re.search(r"https?://", t) or any(k in t for k in (
+            "网页", "网站", "抓取", "下载 http")):
+        return False
+    if re.search(r"(?:shell\s*命令|执行命令|运行命令)\s*[：:]", t) \
+            and ("确认执行" in t or "批准执行" in t):
+        return False
     if any(x in t for x in CONTROL_HINTS):
         return True
     # ★ 2026-11-20 第二十二轮：视图别名单命中不再直接判控制——否则
