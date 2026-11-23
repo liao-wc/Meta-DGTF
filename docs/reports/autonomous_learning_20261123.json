@@ -1,0 +1,63 @@
+{
+ "schema": "dgtf.autonomous_learning.v1",
+ "ts": "2026-11-23T21:30:00+08:00",
+ "app": "2.16.29",
+ "enabled": true,
+ "interval_s": 180.0,
+ "runs": 7,
+ "last_topic": "host",
+ "topics": [
+  "host",
+  "tools",
+  "code",
+  "memory",
+  "skills",
+  "environment"
+ ],
+ "learning_notes": [
+  {
+   "topic": "tools",
+   "summary": "工具/能力复查：0 项可用；"
+  },
+  {
+   "topic": "code",
+   "summary": "代码/证据复查：310 个 SA 源码文件、215 份报告；最近提交 41ab42e5 feat(self): 发消息即可触发本机学习；App 2.16.28 | ec1b7ea6 feat(self): SA 学习本机电脑（只读资产档案/技能/问答）；App 2.16.27 | 3ec4414d fix(ui): 恢复配置页 40% 透明度并加入 fast_gate 自检锁；App 2.16.26"
+  },
+  {
+   "topic": "memory",
+   "summary": "记忆复查：最近 12 条 journal；类型 {\"control\": 1, \"reflection\": 1, \"host_learning\": 7, \"autonomous_learning\": 3}"
+  },
+  {
+   "topic": "skills",
+   "summary": "技能复查：active 2（桌面表单填写与提交、本机电脑资产盘点）；candidate 0（无）"
+  },
+  {
+   "topic": "environment",
+   "summary": "环境复查：D 盘依赖=D:\\DGTF_runtime_deps；缓存=D:\\DGTF_cache；预算剩余={\"self_iterations\": 20.0, \"deps_installs\": 8.0, \"tokens\": 2000000.0, \"wall_seconds\": 7200.0}"
+  },
+  {
+   "topic": "host",
+   "summary": "本机盘点：这台电脑：Microsoft Windows 11 家庭版 中文版 / LAPTOP-FP7TLH4O / HONOR FRD-WX9\nCPU：6 核 / 12 线程；内存约 34.23 GB\n显卡：IddDesk Device、NVIDIA GeForce GTX 1660 Ti、Honor Virtual Display Device\n磁盘：C:\\ 29.4GB 可用/128.8GB；D:\\ 273.4GB 可用/368.6GB；E:\\ 166.5GB 可用/500.1GB\n开发环境：Python 3.13.15 | git version 2.55.0.windows.5\n浏览"
+  }
+ ],
+ "chat_feedback": [
+  {
+   "kind": "learning",
+   "text": "【自主学习】第 6 次 · environment\n环境复查：D 盘依赖=D:\\DGTF_runtime_deps；缓存=D:\\DGTF_cache；预算剩余={\"self_iterations\": 20.0, \"deps_installs\": 8.0, \"tokens\": 2000000.0, \"wall_seconds\": 7200.0}"
+  },
+  {
+   "kind": "learning",
+   "text": "【自主学习】第 7 次 · host\n本机盘点：这台电脑：Microsoft Windows 11 家庭版 中文版 / LAPTOP-FP7TLH4O / HONOR FRD-WX9\nCPU：6 核 / 12 线程；内存约 34.23 GB\n显卡：IddDesk Device、NVIDIA GeForce GTX 1660 Ti、Honor Virtual Display Device\n磁盘：C:\\ 29.4GB 可用/128.8GB；D:\\ 273.4GB 可用/368.6GB；E:\\ 166.5GB 可用/500.1GB\n开发环境：Python 3.13.15 | git version 2.55.0.windows.5\n浏览器：Microsoft Edge、Mozilla Firefox\n已安装软件：139 个（登记前 80）；启动项 6 个\n屏幕：1920x1080\nDGTF：工作区 True；D 盘依赖 True；缓存 True\n边界：这是只读盘点；凭据未采集，安装/修改类操作仍需执行前验证。"
+  }
+ ],
+ "ui": {
+  "ok": true,
+  "learning_line": [
+   "自主学习：开启 · 每 180s · 最近 host · 已运行 7 次"
+  ],
+  "has_activity": true
+ },
+ "autonomy_triggered_run7": true,
+ "boundary": "自主学习限定为只读观察/能力复查/代码证据阅读/技能状态复查；写系统和装软件仍需批准。",
+ "ok": true
+}

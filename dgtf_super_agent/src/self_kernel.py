@@ -314,6 +314,11 @@ def refresh_state() -> dict:
     data["health"] = _health()
     data["body"] = _body_info()
     try:
+        from . import self_curriculum as _curr
+        data["learning"] = _curr.status()
+    except Exception:
+        data.setdefault("learning", {})
+    try:
         from . import host_profile as _host
         _hp = _host.load()
         data["host"] = {"summary": _hp.get("summary")
