@@ -223,6 +223,11 @@ def capabilities() -> list:
     except Exception:
         pass
     try:
+        from .deepseek_official import available as _official_available
+    except Exception:
+        def _official_available():
+            return False
+    try:
         from .dgtf_arch.action_governor import TOOLS
         tool_count = len(TOOLS)
         tool_names = sorted(TOOLS)
@@ -267,6 +272,13 @@ def capabilities() -> list:
         {"id": "local_hands", "label": "本地手（鼠标/键盘）",
          "available": all(_has_module(m) for m in ("pyautogui", "uiautomation")),
          "evidence": "local_vision.hands"},
+        {"id": "official_brain", "label": "DeepSeek 官方大脑",
+         "available": bool(_official_available()),
+         "evidence": "deepseek_official.chat/completions"},
+        {"id": "official_web", "label": "官方联网搜索/阅读链接",
+         "available": True, "evidence": "deepseek_web_search/deepseek_read_url"},
+        {"id": "official_vision", "label": "官方视觉理解",
+         "available": True, "evidence": "deepseek-flash image input"},
     ]
     out.append({"id": "tool_registry", "label": "工具注册表",
                 "available": tool_count > 0,
