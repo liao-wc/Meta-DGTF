@@ -392,6 +392,15 @@ def answer_query(text: str) -> dict:
     caps = data.get("capabilities") or capabilities()
     jr = journal(12)
     try:
+        from . import code_learning as _code_ans
+        _c = _code_ans.answer(t)
+        if _c.get("handled"):
+            return {"handled": True, "kind": "code",
+                    "answer": str(_c.get("answer") or ""),
+                    "evidence": _c.get("evidence") or []}
+    except Exception:
+        pass
+    try:
         from . import host_profile as _host_ans
         _h = _host_ans.answer(t)
         if _h.get("handled"):

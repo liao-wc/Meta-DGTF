@@ -1,0 +1,61 @@
+{
+ "schema": "dgtf.code_learning.v1",
+ "ts": "2026-11-23T21:44:00+08:00",
+ "app": "2.16.31",
+ "knowledge": {
+  "file_count": 358,
+  "classes": 186,
+  "functions": 3320,
+  "entrypoints": 200,
+  "tests": 116,
+  "syntax_errors": 0,
+  "core_modules": [
+   "dgtf_super_agent/src/autonomy/loop.py",
+   "dgtf_super_agent/src/autonomy/goal_store.py",
+   "dgtf_super_agent/src/autonomy/safety.py",
+   "dgtf_super_agent/src/autonomy/worktree.py",
+   "dgtf_super_agent/src/autonomy/policy.py",
+   "dgtf_super_agent/src/dgtf_arch/action_governor.py",
+   "dgtf_super_agent/src/self_kernel.py",
+   "dgtf_super_agent/src/self_iteration.py",
+   "dgtf_super_agent/src/learning_agenda.py",
+   "dgtf_super_agent/src/host_profile.py",
+   "dgtf_app/server.py",
+   "dgtf_app/super_agent_governor.py"
+  ],
+  "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\SA底层代码学习_20261123.md",
+  "json_path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\code_knowledge.json"
+ },
+ "skill": {
+  "name": "DGTF 底层代码地图",
+  "status": "active",
+  "success": 3
+ },
+ "scope": {
+  "domains": [
+   "code"
+  ],
+  "raw": "用户指定：先学底层代码",
+  "updated_at": "2026-11-23T21:43:42"
+ },
+ "learning_runs": 5,
+ "facts_count": 21,
+ "chat": {
+  "code_learn_ok": true,
+  "elapsed_s": 11.0,
+  "reply": "已按你的要求先学底层代码。\n范围：底层代码\n【自主学习】第 5 轮\n目标：复核底层代码\n依据：范围内事实均已覆盖，按最旧事实做变化复核\n动作：probe_code\n结果：本机 DGTF 底层代码：358 个 Python 文件，186 个类，3320 个函数，200 个 HTTP 入口，0 个语法错误；核心模块 12 个。报告：D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\SA底层代码学习_20261123.md\n新事实：file_count、classes、functions、entrypoints、core_modules、tests、syntax_errors\n下一步：复核底层代码",
+  "code_question": "底层代码知识：358 个 Python 文件、186 个类、3320 个函数、200 个入口；核心模块 12 个。报告：D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\SA底层代码学习_20261123.md\n核心模块：loop.py、goal_store.py、safety.py、worktree.py、policy.py、action_governor.py、self_kernel.py、self_iteration.py、learning_agenda.py、host_profile.py"
+ },
+ "host_scans": {
+  "before": 10,
+  "after": 10
+ },
+ "ui": {
+  "ok": true,
+  "learning_line": [
+   "自主学习：开启 · 范围：底层代码 · 事实 21 · 下一目标：复核底层代码 · 已运行 5 次"
+  ]
+ },
+ "boundary": "只读 AST/结构学习，不执行/不修改源码。",
+ "ok": true
+}

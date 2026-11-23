@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.30"
+APP_VERSION = "2.16.31"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24661,19 +24661,28 @@ class Handler(BaseHTTPRequestHandler):
                 _um = _sm.append("user", _text, kind="chat")
                 _reply = ""
                 _learned = {"handled": False}
-                try:
-                    from dgtf_super_agent.src import host_profile as _hpl
-                    _learned = _hpl.maybe_learn(_text)
-                except Exception:
-                    _learned = {"handled": False}
                 _scope_msg = {"handled": False}
                 try:
                     from dgtf_super_agent.src import learning_agenda as _lag
                     _scope_msg = _lag.maybe_scope(_text)
                 except Exception:
                     _scope_msg = {"handled": False}
+                _code_msg = {"handled": False}
+                try:
+                    from dgtf_super_agent.src import learning_agenda as _lag2
+                    _code_msg = _lag2.maybe_learn(_text)
+                except Exception:
+                    _code_msg = {"handled": False}
+                if not _scope_msg.get("handled") and not _code_msg.get("handled"):
+                    try:
+                        from dgtf_super_agent.src import host_profile as _hpl
+                        _learned = _hpl.maybe_learn(_text)
+                    except Exception:
+                        _learned = {"handled": False}
                 if _scope_msg.get("handled"):
                     _reply = str(_scope_msg.get("answer") or "")
+                elif _code_msg.get("handled"):
+                    _reply = str(_code_msg.get("answer") or "")
                 elif _learned.get("handled"):
                     _reply = str(_learned.get("answer") or "")
                 else:
