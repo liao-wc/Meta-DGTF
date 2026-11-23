@@ -1060,7 +1060,7 @@ def supervise(root=".", sensors: dict = None, launcher=None,
     _auto_cycle_client = autopilot_client
     _auto_cycle_ok = bool(
         _auto_cycle_client or (r / "dgtf_app" / "server.py").is_file())
-    if (repair_enabled and app_ok and not _hot and _auto_cycle_ok
+    if (repair_enabled and app_ok and _auto_cycle_ok
             and (now - float(st.get("last_autopilot_cycle") or 0))
             >= AUTOPILOT_CYCLE_INTERVAL_S):
         st["last_autopilot_cycle"] = now
