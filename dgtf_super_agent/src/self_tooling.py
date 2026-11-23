@@ -257,8 +257,25 @@ def tick(force: bool = False) -> dict:
     dep = ensure_required(auto_install=True)
     inv = inventory()
     ex = exercise()
+    repair_attempts = []
+    if not ex.get("ok"):
+        try:
+            from .failure_repair import repair as _repair
+            for c in ex.get("checks") or []:
+                if c.get("ok"):
+                    continue
+                err = str(c.get("error") or c.get("name") or "")
+                rr = _repair(err)
+                repair_attempts.append({"check": c.get("name"), "ok": rr.get("ok"),
+                                        "diagnosis": rr.get("diagnosis"),
+                                        "installed": rr.get("installed")})
+            if any(x.get("ok") for x in repair_attempts):
+                ex = exercise()
+        except Exception as exc:  # noqa: BLE001
+            repair_attempts.append({"ok": False, "error": str(exc)[:200]})
     d.update({"runs": int(d.get("runs") or 0) + 1, "last_run": time.time(),
-              "last": {"dependency": dep, "inventory": inv, "exercise": ex},
+              "last": {"dependency": dep, "inventory": inv, "exercise": ex,
+                       "repairs": repair_attempts},
               "updated": time.strftime("%Y-%m-%dT%H:%M:%S")})
     _save(d)
     try:
@@ -270,7 +287,8 @@ def tick(force: bool = False) -> dict:
     except Exception:
         pass
     return {"ok": True, "run": d["runs"], "dependency": dep,
-            "inventory": inv, "exercise": ex, "state": d}
+            "inventory": inv, "exercise": ex, "repairs": repair_attempts,
+            "state": d}
 
 
 def status() -> dict:

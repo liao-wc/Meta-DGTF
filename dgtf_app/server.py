@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.57"
+APP_VERSION = "2.16.58"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20519,6 +20519,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/body_profile":
+            try:
+                from dgtf_super_agent.src import hardware_body as _hb
+                return self._json(_hb.status())
+            except Exception as _exc_hb:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_hb)[:300]}, 500)
         if p == "/api/self/repair":
             try:
                 from dgtf_super_agent.src import failure_repair as _fr_st
@@ -20573,6 +20579,12 @@ class Handler(BaseHTTPRequestHandler):
                     "local": {"eyes": _lv.get("eyes"),
                               "local_ocr": _lv.get("local_ocr"),
                               "hands": _lv.get("hands")},
+                    "body": (lambda _b: {"cpu": _b.get("cpu_count"),
+                                         "memory_gb": _b.get("memory_gb"),
+                                         "recommended_workers": _b.get("recommended_workers"),
+                                         "gpu": ((_b.get("gpu") or [{}])[0].get("name")),
+                                         "screen": _b.get("screen")})(
+                        (__import__("dgtf_super_agent.src.hardware_body", fromlist=["status"]).status().get("profile") or {})),
                     "learning": {"facts": _la_hb.status().get("facts_count")},
                 })
             except Exception as _exc_hb:  # noqa: BLE001

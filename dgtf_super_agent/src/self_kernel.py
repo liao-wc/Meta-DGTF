@@ -293,6 +293,8 @@ def capabilities() -> list:
          "available": True, "evidence": "self_tooling.ensure_required"},
         {"id": "failure_repair", "label": "根据失败选择 pip/winget 修复",
          "available": True, "evidence": "failure_repair.repair"},
+        {"id": "hardware_body", "label": "硬件身体测量/算力画像",
+         "available": True, "evidence": "hardware_body.profile"},
     ]
     out.append({"id": "tool_registry", "label": "工具注册表",
                 "available": tool_count > 0,
