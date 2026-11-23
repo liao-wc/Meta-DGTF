@@ -97,6 +97,8 @@ DOMAINS = {
                "keys": ["facts", "search", "graph"]},
     "mcp": {"label": "MCP 体系", "ttl": 3600,
             "keys": ["sa_tools", "browser", "workbuddy", "dsh_entry"]},
+    "ops": {"label": "运营结果", "ttl": 1800,
+            "keys": ["account", "outcomes", "plan", "metrics"]},
 }
 
 # User-required order: whole project -> source-code level -> system software/hardware.
@@ -111,6 +113,7 @@ ROADMAP = [
     {"id": "workflow", "label": "项目与工具链", "domains": ["dgtf", "tools"]},
     {"id": "memory", "label": "长期记忆", "domains": ["memory"]},
     {"id": "mcp", "label": "MCP 体系", "domains": ["mcp"]},
+    {"id": "ops", "label": "运营结果", "domains": ["ops"]},
 ]
 DEFAULT_SCOPE = list(DOMAINS)
 
@@ -799,6 +802,32 @@ def _probe_mcp() -> dict:
                    % (len(tools), bool(browser_mcp.available().get("ok")), wb_has, dsh_has)}
 
 
+
+def _probe_ops() -> dict:
+    from . import outcomes, daily_brief
+    import json as _json
+    from pathlib import Path as _P
+    out = outcomes.summary()
+    plan = {}
+    try:
+        plan = _json.loads((ROOT / "dgtf_memory" / "self" / "douyin_plan.json")
+                           .read_text(encoding="utf-8"))
+    except Exception:
+        pass
+    return {"facts": {
+        "account": (out.get("first_post") or {}).get("title"),
+        "outcomes": out.get("kpi"),
+        "plan": {"day2": (plan.get("day2") or {}).get("status"),
+                 "day3": (plan.get("day3_v2") or {}).get("status")},
+        "metrics": (out.get("first_post") or {}).get("metrics"),
+    }, "evidence": ["docs/reports/douyin_day2_published_20261124.json",
+                    "docs/reports/sa_daily_brief_20261124.md"],
+        "summary": "已复查运营：发布 %s 条，待发布 %s，人工阻塞 %s"
+                   % (((out.get("kpi") or {}).get("published_works")),
+                      ((out.get("kpi") or {}).get("pending_publish")),
+                      ((out.get("kpi") or {}).get("human_verification_blocked")))}
+
+
 PROBES = {
     "hardware": _probe_hardware, "software": _probe_software,
     "code": _probe_code, "project": _probe_project,
@@ -819,6 +848,7 @@ PROBES = {
     "env_profile": _probe_env_profile,
     "memory": _probe_memory,
     "mcp": _probe_mcp,
+    "ops": _probe_ops,
     "dev": _probe_dev, "files": _probe_files, "services": _probe_services,
     "processes": _probe_processes, "network": _probe_network,
     "dgtf": _probe_dgtf, "tools": _probe_tools,
