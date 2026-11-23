@@ -1,13 +1,13 @@
 {
  "schema": "dgtf.fullchain.v1",
- "ok": false,
- "wall_s": 0.735,
- "pack": "20261123_032435_你好.packed.json",
+ "ok": true,
+ "wall_s": 0.569,
+ "pack": "20261124_064405_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
  "stages": [
   {
    "stage": "find_pack",
    "ok": true,
-   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261123_032435_你好.packed.json"
+   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261124_064405_本地开发时遇到依赖缺失应该先安装还是先.packed.json"
   },
   {
    "stage": "local_service",
@@ -36,16 +36,14 @@
   {
    "stage": "app_sidecar",
    "ok": true,
-   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261123_032435_你好.ontology.json"
+   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261124_064405_本地开发时遇到依赖缺失应该先安装还是先.ontology.json"
   },
   {
    "stage": "dgtf_trace",
-   "ok": false,
+   "ok": true,
    "detail": {
-    "fidelity": 0.8333,
-    "hard": [
-     "I3"
-    ],
+    "fidelity": 1.0,
+    "hard": [],
     "ontology": true
    }
   },
