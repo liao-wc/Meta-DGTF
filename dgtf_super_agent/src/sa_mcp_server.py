@@ -67,6 +67,8 @@ TOOLS = [
     {"name": "sa_memory_search", "description": "Search SA long-term facts/plan/journal",
      "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}},
                      "required": ["query"], "additionalProperties": False}},
+    {"name": "sa_memory_health", "description": "Inspect memory duplicates/missing evidence/domains",
+     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
 ]
 
 
@@ -163,6 +165,14 @@ def _self_cycle(light=True) -> dict:
         return {"ok": False, "error": str(exc)[:300]}
 
 
+def _memory_health() -> dict:
+    try:
+        from . import memory_maintenance
+        return memory_maintenance.report()
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
 def _memory_search(query: str) -> dict:
     try:
         from . import memory_search
@@ -252,7 +262,8 @@ DISPATCH = {"sa_status": lambda a: _status(), "sa_facts": lambda a: _facts(),
             "sa_self_cycle": lambda a: _self_cycle(a.get("light", True)),
             "sa_outcomes": lambda a: _outcomes(),
             "sa_self_narrative": lambda a: _self_narrative(),
-            "sa_memory_search": lambda a: _memory_search(a.get("query") or "")}
+            "sa_memory_search": lambda a: _memory_search(a.get("query") or ""),
+            "sa_memory_health": lambda a: _memory_health()}
 
 
 RESOURCES = [
