@@ -140,6 +140,39 @@ def creator_type(text: str) -> dict:
         c.close()
 
 
+
+
+def creator_click_text(text: str, timeout: int = 60) -> dict:
+    """Capture DOM and click the node whose visible text exactly contains text, in one session."""
+    import re
+    c = _client(timeout)
+    try:
+        c.start()
+        tab = _claim_in(c)
+        if not tab.get("ok"):
+            return tab
+        r = c.call_tool("dom_cua_get_visible_dom",
+                        {"browser_id": 1, "tab_id": tab["tab_id"]})
+        d = _parse(r) or {}
+        snap = str((d or {}).get("snapshot") or "")
+        target = None
+        for m in re.finditer(r"<[^>]*node_id=(\d+)[^>]*>(.*?)</[^>]+>", snap, re.S):
+            body = re.sub(r"<[^>]+>", "", m.group(2)).strip()
+            if text and text in body:
+                target = m.group(1)
+                break
+        if not target:
+            return {"ok": False, "error": "text_not_found", "text": text,
+                    "snapshot": snap[:1600]}
+        r2 = c.call_tool("dom_cua_click", {"browser_id": 1,
+                                           "tab_id": tab["tab_id"],
+                                           "node_id": target})
+        return {"ok": bool(r2.get("ok")), "node_id": target, "text": text,
+                "result": _parse(r2), "raw": r2.get("output", "")[:3000]}
+    finally:
+        c.close()
+
+
 def goto(url: str, browser_id: int = 1, tab_id: int = 1) -> dict:
     return call("tab_goto", {"browser_id": browser_id, "tab_id": tab_id,
                              "url": str(url)})
@@ -173,5 +206,5 @@ def status() -> dict:
 
 
 __all__ = ["available", "call", "browsers", "creator_tab", "creator_dom",
-           "creator_click", "creator_type", "goto", "dom", "click",
+           "creator_click", "creator_click_text", "creator_type", "goto", "dom", "click",
            "type_text", "status", "EXE"]
