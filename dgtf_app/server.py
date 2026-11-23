@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.42"
+APP_VERSION = "2.16.43"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1221,9 +1221,15 @@ _AUTOPILOT = {
     "last_learn": 0.0, "last_scan": 0.0, "last_self": 0.0,
 }
 _AUTOPILOT_CFG_PATH = Path(__file__).resolve().parent.parent / "dgtf_memory" / "agent_autopilot.json"
-_AUTOPILOT_SAFE_CATS = {"agent_runtime", "docs", "verification", "process_gap", "quality_signal"}
-_AUTOPILOT_MANUAL_CATS = {"fact_correctness", "input_sanity", "probe_quality",
-                          "eml_experiment", "noise", "other"}
+_AUTOPILOT_SAFE_CATS = {"agent_runtime", "docs", "verification", "process_gap",
+                       "quality_signal", "fact_correctness", "input_sanity",
+                       "probe_quality", "eml_experiment", "noise", "other"}
+_AUTOPILOT_MANUAL_CATS = {"security", "credentials", "permission",
+                          "destructive", "system_config"}
+_HIGH_RISK_PLAN_WORDS = ("rm -rf", "del /f", "format ", "diskpart",
+                         "bcdedit", "reg delete", "shutdown", "reboot",
+                         "disable firewall", "密码", "凭据", "裸磁盘",
+                         "删除所有", "提权", "credential", "password")
 
 
 def _autopilot_lock():
@@ -1270,19 +1276,17 @@ def _autopilot_decision(prop):
     plan = str(prop.get("plan") or "")
     if _is_placeholder_plan(plan):
         return False, "manual_plan_placeholder"
+    # 用户策略：除高风险外，所有提案都自动确认/修复。
     if cat in _AUTOPILOT_MANUAL_CATS:
-        return False, "manual_category:" + cat
+        return False, "manual_high_risk_category:" + cat
     if prio == "P0":
-        return False, "manual_priority:P0"
-    if cat not in _AUTOPILOT_SAFE_CATS:
-        return False, "manual_unknown_category"
-    if len(plan) < 80 or not any(k in plan for k in
-                                ("文件", "验证", "测试", "fast_gate", "验收", "test")):
-        return False, "manual_plan_too_weak"
+        return False, "manual_high_risk_priority:P0"
+    if any(w.lower() in plan.lower() for w in _HIGH_RISK_PLAN_WORDS):
+        return False, "manual_high_risk_plan_keyword"
     sec = _security_review_proposal(prop)
     if not sec.get("ok"):
         return False, "security_review:" + str(sec.get("reason") or "risk")
-    return True, "safe_auto"
+    return True, "auto_all_except_high_risk"
 
 
 def _autopilot_knowledge(prop):
@@ -1590,6 +1594,7 @@ def _autopilot_status():
         "policy": {
             "auto_categories": sorted(_AUTOPILOT_SAFE_CATS),
             "human_categories": sorted(_AUTOPILOT_MANUAL_CATS),
+            "policy": "all_proposals_auto_except_high_risk",
             "high_risk_manual": True,
             "requires_fast_gate": True,
             "requires_acceptance": True,
@@ -1682,7 +1687,7 @@ def _autopilot_start(interval=None, knowledge_every=None, start_daemon=True):
         _AUTOPILOT["thread"] = th
         th.start()
     try:
-        _sa_guard_feedback("已开启 Super Agent 守护：%s 秒巡检、安全提案自动确认/修复，高风险留人工。"
+        _sa_guard_feedback("已开启 Super Agent 守护：%s 秒巡检、所有提案自动确认/修复，高风险留人工。"
                            % int(cfg.get("interval") or 120), kind="SA守护启动")
     except Exception:
         pass
