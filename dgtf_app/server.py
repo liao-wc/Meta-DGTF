@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.16"
+APP_VERSION = "2.16.17"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -7295,6 +7295,61 @@ def _sa_arch_run(task, ctx, registry, emit=None):
                      emit=emit)
 
 
+def _sa_self_query_run(payload: dict):
+    """Self-model questions are answered from persisted state, never invented."""
+    import time as _t
+    import uuid as _u
+    task = str((payload or {}).get("task") or "").strip()
+    if not task:
+        return None
+    try:
+        from dgtf_super_agent.src.self_kernel import answer_query as _self_q
+        _q = _self_q(task)
+    except Exception:
+        return None
+    if not isinstance(_q, dict) or not _q.get("handled"):
+        return None
+    try:
+        from dgtf_super_agent.src.self_kernel import append_journal as _sj
+        _sj({"type": "self_query", "kind": str(_q.get("kind") or ""),
+             "task": task[:300], "outcome": "answered"})
+    except Exception:
+        pass
+    try:
+        from dgtf_super_agent.src.dgtf_arch.sa_core import _direct_result as _dr
+        _r = _dr("self", True, str(_q.get("answer") or ""),
+                 [{"type": "self", "kind": str(_q.get("kind") or ""),
+                   "evidence": _q.get("evidence") or []}], "ok")
+        _r.setdefault("meta", {})["self_kind"] = str(_q.get("kind") or "")
+        _r["meta"]["self_evidence"] = _q.get("evidence") or []
+    except Exception:
+        _r = {"ok": True, "answer": str(_q.get("answer") or ""),
+              "stop_reason": "ok", "evidence": _q.get("evidence") or [],
+              "attempts": [], "backend": "sa_core"}
+    _rid = "sa-" + _u.uuid4().hex[:10]
+    _now = _t.time()
+    _run = {
+        "id": _rid, "task": task, "mode": "self", "kind": "self",
+        "created": _now, "finished_at": _now, "status": "done",
+        "ticket_stage": "done", "owner": "sa_self_kernel",
+        "final": str(_r.get("answer") or ""),
+        "backend": "sa_core", "stop_reason": "ok",
+        "attempts": _r.get("attempts") or [],
+        "plan": {"chain": ["self_kernel"], "chosen": "self_kernel",
+                 "reasons": ["自我模型问答（持久状态）"]},
+        "arch": {}, "timeline": [], "dispatch_events": [],
+        "evidence": _r.get("evidence") or [],
+        "session_id": str((payload or {}).get("session_id")
+                          or (payload or {}).get("local_session_id") or "current"),
+    }
+    try:
+        _sa_async_save(_normalize_sa_run(_run))
+        _unified_control_save({"latest": _normalize_sa_run(_run)})
+    except Exception:
+        pass
+    return {"ok": True, "run": _run}
+
+
 def _sa_direct_capability_run(payload: dict):
     """对话框强能力直连：shell / URL / 证据 / 自动项目，绕过行动运行时。"""
     import time as _t
@@ -7551,6 +7606,11 @@ def _super_agent_unified_run_impl(payload: dict) -> dict:
             "timeline": _timeline, "dispatch_events": _events[-40:],
             "session_id": _sid,
             "history_turns": (len(_ctx.get("history") or []) // 2)}
+    try:
+        from dgtf_super_agent.src import self_kernel as _sk_run
+        _sk_run.reflect_run(_run, verdict=_out, tool_events=_out.get("evidence") or [])
+    except Exception:
+        pass
     try:
         if _sa_hist is not None and bool(_out.get("ok")):
             _sa_hist.append(text, str(_out.get("answer") or ""), session_id=_sid)
@@ -20376,6 +20436,26 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/status":
+            try:
+                from dgtf_super_agent.src import self_kernel as _sk
+                return self._json(_sk.status())
+            except Exception as _exc_ss:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_ss)[:300]}, 500)
+        if p == "/api/self/journal":
+            try:
+                from dgtf_super_agent.src import self_kernel as _sk
+                _lim = int((q.get("limit") or ["50"])[0] or 50)
+                return self._json({"ok": True, "journal": _sk.journal(_lim)})
+            except Exception as _exc_sj:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_sj)[:300]}, 500)
+        if p == "/api/self/capabilities":
+            try:
+                from dgtf_super_agent.src import self_kernel as _sk
+                return self._json({"ok": True, "capabilities": _sk.capabilities(),
+                                   "health": _sk.refresh_state().get("health") or {}})
+            except Exception as _exc_sc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_sc)[:300]}, 500)
         if p == "/api/browser/status":
             try:
                 from dgtf_super_agent.src import browser_auto as _ba
@@ -24463,6 +24543,35 @@ class Handler(BaseHTTPRequestHandler):
                     str(_rp.get("control_token") or "")))
             except Exception as _exc_rc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rc)[:300]}, 500)
+        if p == "/api/self/reflect":
+            if not self._guard():
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import self_kernel as _sk
+                _rp = self._read_json() or {}
+                return self._json(_sk.reflect_run(_rp.get("run") or _rp,
+                                                   _rp.get("verdict") or {},
+                                                   _rp.get("tool_events") or []))
+            except Exception as _exc_sr:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_sr)[:300]}, 500)
+        if p == "/api/self/control":
+            if not self._guard():
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import self_kernel as _sk
+                _rp = self._read_json() or {}
+                _a = str(_rp.get("action") or "").lower()
+                if _a == "pause":
+                    return self._json(_sk.pause())
+                if _a == "resume":
+                    return self._json(_sk.resume())
+                if _a == "stop":
+                    return self._json(_sk.stop())
+                return self._json({"ok": False, "error": "bad_action"}, 400)
+            except Exception as _exc_sctl:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_sctl)[:300]}, 500)
         if p == "/api/agent/local/chat/cancel":
             if not self._guard():
                 return
@@ -24801,6 +24910,10 @@ class Handler(BaseHTTPRequestHandler):
                 _payload_ur = self._read_json() or {}
             except Exception:
                 _payload_ur = {}
+            # 自我模型问答：从持久状态直接回答，避免被当成普通对话编造。
+            _self_run = _sa_self_query_run(_payload_ur)
+            if _self_run is not None:
+                return self._json(_self_run)
             # 统一行动运行时：规则/LLM/联动/fallback + trace。
             _dir_run = _sa_direct_capability_run(_payload_ur)
             if _dir_run is not None:
