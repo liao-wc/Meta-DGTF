@@ -39,13 +39,23 @@ def build(write: bool = True) -> dict:
     except Exception:
         day2_pub = {}
     if day2_pub.get("published"):
+        d3v2 = {}
+        try:
+            _p3 = ROOT / "docs" / "reports" / "douyin_day3_v2_real_video_20261124.json"
+            if _p3.is_file():
+                d3v2 = json.loads(_p3.read_text(encoding="utf-8"))
+        except Exception:
+            d3v2 = {}
+        d3_status = "scheduled" if d3v2.get("gate_pass") else "waiting_review"
+        d3_title = ("Day 03 v2 已过门禁，计划 2026-11-25 20:30" if d3v2.get("gate_pass")
+                    else "Day 03 已备，等今天这条审核结果后再发")
         actions += [
             {"id": "post_data", "priority": 2, "status": "done", "owner": "sa",
              "title": "已读取第一条作品数据：播放 0 / 点赞 0 / 评论 0"},
             {"id": "dsh_mcp_restart", "priority": 3, "status": "pending", "owner": "user",
              "title": "重启 DSH 后确认 sa_* MCP 工具进入工具列表"},
-            {"id": "day3_content", "priority": 4, "status": "waiting_review", "owner": "sa",
-             "title": "Day 03 已备，等今天这条审核结果后再发"},
+            {"id": "day3_content", "priority": 4, "status": d3_status, "owner": "sa",
+             "title": d3_title},
         ]
     else:
         if dstate.get("sms"):
