@@ -23,6 +23,13 @@ class TestRemoteControl(unittest.TestCase):
         self.assertTrue(st.get("ok"))
         self.assertIn("active", st)
 
+    def test_rate_limit(self):
+        rec = {}
+        self.assertTrue(rc._rate_check(rec, 30).get("ok"))
+        r = rc._rate_check(rec, 1)
+        self.assertFalse(r.get("ok"))
+        self.assertEqual(r.get("error"), "rate_limited")
+
 
 if __name__ == "__main__":
     unittest.main()
