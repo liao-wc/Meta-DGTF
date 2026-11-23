@@ -17,6 +17,7 @@ from pathlib import Path
 from . import deepseek_official as ds
 
 ROOT = Path(__file__).resolve().parents[2]
+MEMORY_PATH = ROOT / "dgtf_memory" / "self" / "memory_summary.json"
 SYSTEM = (
     "你是 Meta-DGTF Super Agent（SA）本体，运行在用户授权的本机 Windows 电脑上。"
     "你的身体是 Meta-DGTF-道生三阶模型 App + DSH 工具链。"
@@ -50,6 +51,27 @@ def _history(history) -> list:
     return out
 
 
+def memory_context() -> dict:
+    try:
+        m = json.loads(MEMORY_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        m = {}
+    facts = m.get("facts")
+    domains = m.get("domains") or {}
+    quiz = m.get("last_quiz") or {}
+    skills = m.get("skills") or []
+    text = ("SA 自己的长期记忆摘要：已学事实 %s 条，知识域 %s 个，"
+            "active 技能 %s 个，最近自测 %s/%s。"
+            % (facts, len(domains),
+               len([x for x in skills if isinstance(x, dict) and x.get("status") == "active"]),
+               quiz.get("score") or "?", quiz.get("total") or "?"))
+    if domains:
+        top = sorted(domains.items(), key=lambda kv: -int(kv[1] or 0))[:6]
+        text += " 主要知识域：" + "、".join("%s(%s)" % (k, v) for k, v in top) + "。"
+    return {"ok": bool(m), "text": text, "facts": facts, "domains": domains,
+            "quiz": quiz, "path": str(MEMORY_PATH)}
+
+
 def _need_web(text: str) -> bool:
     return bool(re.search(r"(最新|今天|现在|新闻|实时|价格|查一下|搜一下|搜索|发布|版本|2026)", text or ""))
 
@@ -59,7 +81,11 @@ def answer(text: str, history=None, web: bool | None = None,
     if not available():
         return {"ok": False, "error": "DEEPSEEK_API_KEY 未配置"}
     web = _need_web(text) if web is None else bool(web)
-    msgs = [{"role": "system", "content": SYSTEM}]
+    mem = memory_context()
+    system = SYSTEM
+    if mem.get("ok"):
+        system += "\n\n" + mem["text"] + " 回答时优先使用这些已确认的记忆，不要编造未记录的内容。"
+    msgs = [{"role": "system", "content": system}]
     msgs.extend(_history(history))
     msgs.append({"role": "user", "content": str(text or "")})
     t0 = time.time()
@@ -69,7 +95,10 @@ def answer(text: str, history=None, web: bool | None = None,
            "model": r.get("model") or model, "reply": r.get("content") or "",
            "reasoning": r.get("reasoning_content") or "",
            "usage": r.get("usage") or {}, "rounds": r.get("rounds") or [],
-           "web_search": web, "elapsed_s": round(time.time() - t0, 2),
+           "web_search": web, "memory": {"facts": mem.get("facts"),
+                                            "domains": len(mem.get("domains") or {}),
+                                            "path": mem.get("path")},
+           "elapsed_s": round(time.time() - t0, 2),
            "error": r.get("error")}
     return out
 
@@ -118,4 +147,5 @@ def screen_answer(prompt: str = "看看当前屏幕，用中文说明你看到�
             "error": r.get("error")}
 
 
-__all__ = ["available", "status", "answer", "screen_answer", "screenshot_data_url"]
+__all__ = ["available", "status", "answer", "screen_answer", "screenshot_data_url",
+           "memory_context"]

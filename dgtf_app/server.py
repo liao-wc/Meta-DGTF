@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.51"
+APP_VERSION = "2.16.52"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20519,6 +20519,46 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/heartbeat":
+            try:
+                import os as _os_hb
+                from dgtf_super_agent.src import self_feedback as _sfb_hb
+                from dgtf_super_agent.src import deepseek_sa as _dsa_hb
+                from dgtf_super_agent.src import local_vision as _lv_hb
+                from dgtf_super_agent.src import learning_agenda as _la_hb
+                try:
+                    from dgtf_app.autonomy_api import status as _auto_status_hb
+                    _auto = _auto_status_hb()
+                except Exception:
+                    _auto = {}
+                _ap = _autopilot_status()
+                _fb = _sfb_hb.status()
+                _lv = _lv_hb.available()
+                return self._json({
+                    "ok": True, "at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                    "pid": _os_hb.getpid(), "app": {"version": APP_VERSION},
+                    "autonomy": {"running": _auto.get("running"),
+                                 "state": _auto.get("state"),
+                                 "last_error": _auto.get("last_error")},
+                    "autopilot": {"enabled": _ap.get("enabled"),
+                                  "thread": _ap.get("thread_running"),
+                                  "daemon": (_ap.get("daemon") or {}).get("state"),
+                                  "last_cycle": _ap.get("last_cycle"),
+                                  "last_error": _ap.get("last_error")},
+                    "feedback": {"runs": _fb.get("runs"),
+                                 "last_run": _fb.get("last_run"),
+                                 "interval_s": _fb.get("interval_s"),
+                                 "quiz": (_fb.get("last_quiz") or {}).get("score"),
+                                 "quiz_total": (_fb.get("last_quiz") or {}).get("total")},
+                    "official": {"configured": _dsa_hb.available(),
+                                 "memory": _dsa_hb.memory_context()},
+                    "local": {"eyes": _lv.get("eyes"),
+                              "local_ocr": _lv.get("local_ocr"),
+                              "hands": _lv.get("hands")},
+                    "learning": {"facts": _la_hb.status().get("facts_count")},
+                })
+            except Exception as _exc_hb:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_hb)[:300]}, 500)
         if p == "/api/self/official":
             try:
                 from dgtf_super_agent.src import deepseek_sa as _dsa_st
