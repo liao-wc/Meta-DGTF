@@ -1,7 +1,10 @@
 {
  "schema": "dgtf.app_startup_budget.v1",
  "ok": true,
- "startup_s": 4.37,
+ "startup_s": 4.49,
+ "attempts": [
+  4.49
+ ],
  "budget_s": 10.0,
- "at": "2026-11-24T06:40:17"
+ "at": "2026-11-24T07:07:33"
 }
