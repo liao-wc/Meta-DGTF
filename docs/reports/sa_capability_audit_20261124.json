@@ -92,6 +92,16 @@
    "module": "dgtf_super_agent.src.self_kernel",
    "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_super_agent\\src\\self_kernel.py"
   },
+  "module:next_actions": {
+   "ok": true,
+   "module": "dgtf_super_agent.src.next_actions",
+   "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_super_agent\\src\\next_actions.py"
+  },
+  "module:self_cycle": {
+   "ok": true,
+   "module": "dgtf_super_agent.src.self_cycle",
+   "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_super_agent\\src\\self_cycle.py"
+  },
   "exe:python": {
    "ok": true,
    "name": "python",
@@ -138,9 +148,19 @@
    "path": "D:\\Meta-DGTF-道生三阶模型\\scripts\\sa_mcp_server.py",
    "bytes": 332
   },
+  "content:day2_real": {
+   "ok": true,
+   "score": 85,
+   "reasons": []
+  },
+  "content:day3_real": {
+   "ok": true,
+   "score": 85,
+   "reasons": []
+  },
   "sa_mcp_tools": {
    "ok": true,
-   "count": 13,
+   "count": 15,
    "resources": 4,
    "prompts": 1
   },
@@ -176,15 +196,15 @@
    "eyes": true,
    "local_ocr": true,
    "hands": true,
-   "at": "2026-11-24T02:46:49"
+   "at": "2026-11-24T03:08:38"
   },
   "network": {
    "ok": true,
    "target": "api.deepseek.com:443"
   }
  },
- "total": 35,
- "passed": 35,
+ "total": 39,
+ "passed": 39,
  "missing": [],
  "score": 100.0
 }

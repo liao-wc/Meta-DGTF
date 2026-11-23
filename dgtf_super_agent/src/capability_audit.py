@@ -49,7 +49,7 @@ def audit() -> dict:
               "software_manager", "failure_repair", "hardware_body",
               "hardware_scheduler", "deepseek_official", "browser_mcp",
               "douyin_quality", "douyin_publisher", "sa_mcp_server",
-              "mcp_client", "self_kernel"):
+              "mcp_client", "self_kernel", "next_actions", "self_cycle"):
         checks["module:" + m] = _module("dgtf_super_agent.src." + m)
     for e in ("python", "git", "winget"):
         checks["exe:" + e] = _exe(e)
@@ -74,6 +74,16 @@ def audit() -> dict:
     checks["file:avatar"] = _file("docs/reports/douyin_avatar_sa_20261124.png")
     checks["file:day2_video"] = _file("docs/reports/douyin_day2_real_video_20261124.mp4")
     checks["file:sa_mcp"] = _file("scripts/sa_mcp_server.py")
+    try:
+        from . import douyin_quality
+        for name, path in (("day2_real", "docs/reports/douyin_day2_real_video_20261124.mp4"),
+                           ("day3_real", "docs/reports/douyin_day3_real_video_20261124.mp4")):
+            g = douyin_quality.gate(str(ROOT / path))
+            checks["content:" + name] = {"ok": bool(g.get("pass")),
+                                        "score": g.get("score"),
+                                        "reasons": g.get("reasons")}
+    except Exception as exc:  # noqa: BLE001
+        checks["content:gate"] = {"ok": False, "error": str(exc)[:200]}
     try:
         from . import sa_mcp_server
         checks["sa_mcp_tools"] = {"ok": True, "count": len(sa_mcp_server.TOOLS),
