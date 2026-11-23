@@ -6372,6 +6372,10 @@ function initDgtfAgentConfig() {
   if (vizOpen) vizOpen.addEventListener('click', function () {
     try { toggleSaViz(); } catch (_) {}
   });
+  const vizQuick = $('#viz-quick-btn');
+  if (vizQuick) vizQuick.addEventListener('click', function () {
+    try { toggleSaViz(); } catch (_) {}
+  });
   const vizRefresh = $('#sa-viz-refresh');
   if (vizRefresh) vizRefresh.addEventListener('click', function () {
     try { loadSaViz(true); } catch (_) {}

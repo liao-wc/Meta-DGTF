@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.111">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.111">
-<link rel="stylesheet" href="/static/style.css?v=2.16.111">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.113">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.113">
+<link rel="stylesheet" href="/static/style.css?v=2.16.113">
 </head>
 <body class="stage-empty">
 <div id="star-sparkle" aria-hidden="true"></div>
@@ -322,7 +322,7 @@
       <div class="searchbar tight agent-toolbar">
         <button id="agent-refresh" class="ghost" data-tip="刷新 Agent 面板全部库：队列/结果/知识/Super Agent会话/Super Agent产物/提案/运行/V2/审计/资料库/联网库">刷新全部库</button>
         <button id="dgtf-agent-config-btn" class="ghost" data-tip="Super Agent 配置：只保留真正生效的配置参数（后端/模型/执行/复核/DSH/记忆策略/本地并发）">Super Agent 配置</button>
-        <button id="viz-quick-btn" class="ghost" data-tip="SA 可视化概览" onclick="toggleSaViz()">概览</button>
+        <button id="viz-quick-btn" class="ghost" data-tip="SA 可视化概览">概览</button>
         <button id="sa-viz-toggle" class="ghost primary" data-tip="SA可视化：运行态势 / 任务 / 计划 / 审批 / 工作流 / 复用矩阵">SA可视化</button>
         <button id="agent-autopilot-btn" class="ghost" data-tip="Super Agent 守护：由 Super Agent 接管，DSH 执行 App/DSH 自动巡检">Super Agent守护：关</button>
         <button id="agent-knowledge-btn" class="ghost" data-tip="统一知识检索：检索/爬取官方权威、最新、高置信、高相关资料，并在 DSH 会话中展示过程">知识检索</button>
@@ -1412,7 +1412,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.16.111"></script>
+<script src="/static/app.js?v=2.16.113"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>
