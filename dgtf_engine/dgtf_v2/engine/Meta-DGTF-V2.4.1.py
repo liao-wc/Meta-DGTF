@@ -3085,6 +3085,190 @@ def cost_bucket(stage) -> str:
     return "eval" if str(stage or "") in _LLM_EVAL_STAGES else "ops"
 
 
+#: 预算硬停哨兵：`LLM.call` 在预算到点时返回这个字符串。
+#: ★ 它只允许存在于**控制流**里；任何答案正文/产物正文都必须过滤掉。
+BUDGET_STOP_SENTINEL = "__BUDGET_STOP__"
+
+#: 答案装配/二次修复阶段：这些调用可以使用为答案段预留的预算。
+#: 其余（ops/eval）在触及预留线时先停，保证答案段至少有一次生成机会。
+_ANSWER_ASSEMBLY_STAGES = frozenset({
+    "answer", "answer_assembly", "answer_synthesis", "final_answer",
+    "contract_repair", "contract_repair2", "thesis_repair",
+    "answer_at_stop", "standalone_answer",
+})
+
+
+def _is_answer_stage(stage) -> bool:
+    """该 stage 是否属于答案装配/二次修复（可用答案预留预算）。"""
+    return str(stage or "").strip() in _ANSWER_ASSEMBLY_STAGES
+
+
+def _strip_budget_stop(text) -> Tuple[str, bool]:
+    """从文本中剥离预算哨兵，返回 `(clean_text, hit)`。
+
+    ★ 不能简单 `replace(sentinel, "")` 就完事：复现产物里哨兵是被
+      「【整体命题】/【整合后的回答（二次修复）】」标题包裹的，直接替换会留下
+      空标题壳，看起来仍像答案。这里按行处理：整行只有哨兵/标题壳的丢掉，
+      行内混合的只保留有效文字。
+    """
+    raw = str(text or "")
+    if BUDGET_STOP_SENTINEL not in raw:
+        return raw.strip(), False
+    out: List[str] = []
+    for line in raw.splitlines():
+        s = line.strip()
+        if not s:
+            if out:
+                out.append("")
+            continue
+        if BUDGET_STOP_SENTINEL in s:
+            s2 = s.replace(BUDGET_STOP_SENTINEL, "").strip()
+            # 「【整体命题】」「【整合后的回答（二次修复）】」这类只剩标题壳的行
+            # 不是正文；丢掉，避免把空壳当答案。
+            if not s2 or re.fullmatch(r"【[^】]{1,30}】", s2):
+                continue
+            out.append(s2)
+        else:
+            out.append(line.rstrip())
+    return "\n".join(out).strip(), True
+
+
+def budget_gate(stage, used_tokens, budget_tokens, reserve_tokens, hard_tokens):
+    """预算门（纯函数，便于单测）。
+
+    返回 `(allowed, code)`：
+    - 预算 <= 0：不设限 ⇒ `(True, "unlimited")`
+    - 答案装配阶段：允许用到 `hard_tokens`（= raw 预算），保证至少一次机会
+    - 其他阶段：只允许用到 `budget_tokens - reserve_tokens`，把预留额度留给答案
+    """
+    try:
+        used = int(used_tokens or 0)
+        budget = int(budget_tokens or 0)
+        reserve = max(0, int(reserve_tokens or 0))
+        hard = int(hard_tokens or budget or 0)
+    except (TypeError, ValueError):
+        return True, "bad_budget"
+    if budget <= 0:
+        return True, "unlimited"
+    if _is_answer_stage(stage):
+        if hard > 0 and used >= hard:
+            return False, "hard_budget_exhausted"
+        return True, "answer_reserve"
+    stop_at = max(0, budget - reserve)
+    if used >= stop_at:
+        return False, "ops_budget_reserved"
+    return True, "ops"
+
+
+def _budget_stop_reason(packed, llm=None) -> str:
+    """生成可追溯的预算截断原因（用于 answer_summary.stop_reason）。"""
+    b = packed.get("budget") if isinstance(packed, dict) else {}
+    if not isinstance(b, dict):
+        b = {}
+    used = int(b.get("used_tokens") or 0)
+    eff = int(b.get("effective_stop") or 0)
+    raw = int(b.get("raw_max_tokens") or 0)
+    code = str(getattr(llm, "budget_stop_reason", "") or b.get("stop_reason") or "")
+    tail = "（used=%d / effective_stop=%d / raw=%d）" % (used, eff, raw)
+    if code == "ops_budget_reserved":
+        return "预算截断：ops/eval 阶段已触及答案预留线，答案段未生成可用内容" + tail
+    if code == "hard_budget_exhausted" or b.get("hard_hit"):
+        return "预算截断：答案装配阶段无可用预算" + tail
+    return "预算截断：本次运行未生成可用答案" + tail
+
+
+def sanitize_answer_summary(packed, reason: str = ""):
+    """清掉 answer_summary / quality.answer_summary 里的预算哨兵。
+
+    只做「不把哨兵写进正文」这一件事；`has_answer/no_answer/answer_ready`
+    等标记统一交给 `finalize_answer_flags()`，避免两处各写一套口径。
+    """
+    if not isinstance(packed, dict):
+        return packed
+    targets = []
+    _as = packed.get("answer_summary")
+    if isinstance(_as, dict):
+        targets.append(_as)
+    _q = packed.get("quality")
+    if isinstance(_q, dict):
+        _qas = _q.get("answer_summary")
+        if isinstance(_qas, dict) and _qas is not _as:
+            targets.append(_qas)
+    for obj in targets:
+        clean, hit = _strip_budget_stop(obj.get("answer"))
+        if hit:
+            obj["answer"] = clean
+            obj["budget_stop_detected"] = True
+        if hit or not clean:
+            obj["stop_reason"] = str(
+                obj.get("stop_reason") or reason or "")
+    return packed
+
+
+def finalize_answer_flags(packed, reason: str = ""):
+    """统一 `answer_summary / quality / decision_trace` 的「未就绪」三出口。
+
+    ★ 只要正文为空或含哨兵：answer 清空、has_answer=False、no_answer=True、
+      answer_ready=False，并保留截断原因。前端/巡检按「未就绪」展示。
+    """
+    if not isinstance(packed, dict):
+        return packed
+    q = packed.get("quality")
+    if not isinstance(q, dict):
+        q = {}
+        packed["quality"] = q
+    _pa = packed.get("answer_summary")
+    _qa = q.get("answer_summary")
+    if not isinstance(_pa, dict):
+        _pa = None
+    if not isinstance(_qa, dict):
+        _qa = None
+    _pc = _strip_budget_stop(_pa.get("answer"))[0] if _pa else ""
+    _qc = _strip_budget_stop(_qa.get("answer"))[0] if _qa else ""
+    # ★ 两个出口可能一新一旧：选**清洗后正文更长**的那份，避免拿空壳
+    #   覆盖掉另一处已经生成的答案。
+    asum = _qa if (_qa is not None and len(_qc) >= len(_pc)) else _pa
+    if not isinstance(asum, dict):
+        asum = {}
+    packed["answer_summary"] = asum
+    q["answer_summary"] = asum
+    clean, hit = _strip_budget_stop(asum.get("answer"))
+    asum["answer"] = clean
+    has_answer = bool(clean) and not hit
+    asum["has_answer"] = has_answer
+    asum["no_answer"] = not has_answer
+    if hit:
+        asum["budget_stop_detected"] = True
+    if not has_answer:
+        asum["answer_ready"] = False
+        asum["raw_answer_ready"] = False
+        asum["answer_status"] = "no_answer"
+        rr = str(reason or "").strip() or _budget_stop_reason(packed, None)
+        if not str(asum.get("stop_reason") or "").strip():
+            asum["stop_reason"] = rr
+        if not str(asum.get("answer_ready_reason") or "").strip():
+            asum["answer_ready_reason"] = asum["stop_reason"]
+        q["answer_ready"] = False
+        q["answer_status"] = "no_answer"
+        q["answer_ready_reason"] = asum["answer_ready_reason"]
+        q["has_answer"] = False
+        q["stop_reason"] = asum["stop_reason"]
+        dt = packed.get("decision_trace")
+        if isinstance(dt, dict):
+            dt["answer_ready"] = False
+            dt["answer_ready_reason"] = asum["answer_ready_reason"]
+    else:
+        q["has_answer"] = True
+        asum["no_answer"] = False
+        if not str(q.get("answer_ready_reason") or "").strip():
+            q["answer_ready_reason"] = str(asum.get("answer_ready_reason") or "")
+    packed["has_answer"] = has_answer
+    packed["no_answer"] = not has_answer
+    if not has_answer:
+        packed["stop_reason"] = asum["stop_reason"]
+    return packed
+
+
 #: [成本两分] **自测量（判定类）** stage 名单 —— 这些调用不产出任务内容，
 #:   产出的是「对内容的判定/评估」。未登记的一律计入「跑本身」（宁少算自测量）。
 _LLM_EVAL_STAGES = frozenset({
@@ -10472,6 +10656,18 @@ class LLM:
         #   读的人分不清「模型不配合」与「题本身没什么可写」。
         self.bad_json = 0
         self.total_tokens = 0
+        # ★ [答案段预算预留] 由 `MetaDGTF.run()` 设置；默认 0 ⇒ 旧行为（不预留）。
+        #   budget_tokens = effective_stop（总停点）
+        #   budget_hard_tokens = raw 上限（答案装配阶段可用到这里）
+        #   budget_reserve_tokens = 只留给答案装配/二次修复的额度
+        self.budget_tokens = 0
+        self.budget_hard_tokens = 0
+        self.budget_reserve_tokens = 0
+        self.budget_ops_tokens = 0
+        self.budget_hit = False
+        self.budget_reserved_hit = False
+        self.budget_stop_reason = ""
+        self.budget_stop_stage = ""
         # [官方计费] 记录 prompt/completion 与 cache hit/miss，供 packed.api_usage 精确计价。
         self.usage_prompt_tokens = 0
         self.usage_completion_tokens = 0
@@ -10843,11 +11039,30 @@ class LLM:
         self._tls.served = None
         last_err = None
         _bt = int(getattr(self, "budget_tokens", 0) or 0)
-        if _bt > 0 and int(getattr(self, "total_tokens", 0) or 0) >= _bt:
-            self.budget_hit = True
-            logger.warning("[BUDGET-HARD] 已用 %d >= 阈值 %d，拒绝新调用",
-                           int(self.total_tokens or 0), _bt)
-            return "__BUDGET_STOP__"
+        _used_tok = int(getattr(self, "total_tokens", 0) or 0)
+        _stage_key = str(cost_stage or stage or "unknown")
+        _allowed, _gate_code = budget_gate(
+            _stage_key, _used_tok, _bt,
+            int(getattr(self, "budget_reserve_tokens", 0) or 0),
+            int(getattr(self, "budget_hard_tokens", 0) or 0))
+        if not _allowed:
+            # ★ [预留语义] ops/eval 先停在预留线之前，不把 budget_hit 打满：
+            #   `hard_hit` 只表示真的碰到 raw 硬上限；`budget_reserved_hit`
+            #   表示「为了给答案段留额度而提前停」。两者都留痕，但含义不同。
+            if _gate_code == "ops_budget_reserved":
+                self.budget_reserved_hit = True
+            else:
+                self.budget_hit = True
+            self.budget_stop_reason = _gate_code
+            self.budget_stop_stage = _stage_key
+            logger.warning(
+                "[BUDGET-STOP] %s：已用 %d，effective_stop=%d，reserve=%d，"
+                "raw=%d，stage=%s，拒绝新调用",
+                _gate_code, _used_tok, _bt,
+                int(getattr(self, "budget_reserve_tokens", 0) or 0),
+                int(getattr(self, "budget_hard_tokens", 0) or 0),
+                _stage_key)
+            return BUDGET_STOP_SENTINEL
         _t0 = time.monotonic()
         # ★ [脚枪] 原来是 `range(1, self.max_retries + 1)`：配 `max_retries=0`
         #   等于**一次都不尝试**（空循环 ⇒ 直接抛 "连续 0 次失败: None"），
@@ -10903,6 +11118,12 @@ class LLM:
                     with self._lock:
                         self.total_tokens += (
                             getattr(usage, "total_tokens", 0) or 0)
+                        # ★ [硬上限留痕] 答案装配阶段被允许越过 effective_stop，
+                        #   但一旦实际用满 raw 上限，下一调用就应硬停并留下 hard_hit。
+                        _hard = int(getattr(self, "budget_hard_tokens", 0) or 0)
+                        if _hard > 0 and self.total_tokens >= _hard:
+                            self.budget_hit = True
+                            self.budget_stop_reason = "hard_budget_exhausted"
                         try:
                             self.usage_prompt_tokens += int(
                                 getattr(usage, "prompt_tokens", 0) or 0)
@@ -20392,7 +20613,13 @@ class MetaDGTF:
             return False
         used = int(getattr(self.llm, "total_tokens", 0) or 0)
         used += int((getattr(self, "_ck_base", None) or {}).get("tokens", 0) or 0)
-        return used >= b or bool(getattr(self.llm, "budget_hit", False))
+        # ★ [预留] ops/eval 先停在预留线之前；答案装配阶段用 raw 上限
+        #   （见 LLM.call 的 budget_gate），这里只负责圈/层边界提前收尾。
+        _ops_stop = int(getattr(self, "_token_budget_ops", 0) or 0)
+        if _ops_stop <= 0 or _ops_stop >= b:
+            _ops_stop = b
+        return (used >= _ops_stop
+                or bool(getattr(self.llm, "budget_hit", False)))
 
     def _note_budget_stop(self, where: str = "") -> None:
         """记下"因为预算而提前收尾"，并打进日志。"""
@@ -20406,6 +20633,9 @@ class MetaDGTF:
             bits.append(f"{used}/{b} 次调用")
         if tb > 0:
             bits.append(f"{tok}/{tb} tokens")
+            _ar = int(getattr(self, "_token_budget_answer_reserve", 0) or 0)
+            if _ar > 0:
+                bits.append(f"答案预留 {_ar} tokens")
         detail = "；".join(bits) if bits else f"{used} 次调用"
         self._budget_stop_note = (
             f"预算用尽（已用 {detail}"
@@ -25634,7 +25864,17 @@ class MetaDGTF:
             from dgtf_v2.visit_contract import audit_answer_text, route_answer_contract
             q = packed.setdefault("quality", {})
             summ = q.setdefault("answer_summary", {})
-            ans = str(summ.get("answer") or "").strip()
+            ans_raw = str(summ.get("answer") or "").strip()
+            ans, _ans_hit = _strip_budget_stop(ans_raw)
+            _budget_reason = ""
+            if _ans_hit:
+                summ["answer"] = ans
+                summ["budget_stop_detected"] = True
+                _budget_reason = _budget_stop_reason(
+                    packed, getattr(self, "llm", None))
+                summ["stop_reason"] = str(
+                    summ.get("stop_reason") or _budget_reason)
+                logger.warning("答案装配层检测到预算哨兵：已丢弃，不写入正文")
             goal = ((packed.get("layer_scheduler") or {}).get("goal") or {})
             policy = str(goal.get("policy") or "dialectic")
             try:
@@ -25643,7 +25883,87 @@ class MetaDGTF:
             except Exception:  # noqa: BLE001
                 audit = audit_answer_text(policy, ans)
             packed["route_answer_audit"] = audit
-            if not ans or not audit.get("missing"):
+            if not ans:
+                # ★ [答案段最后机会] 原答案为空/只剩哨兵时，用预留预算生成一次；
+                #   失败则统一标记 no_answer（save_result 的停止点答案仍可兜底）。
+                if _ans_hit or _budget_reason:
+                    try:
+                        _ans_sys = (
+                            "你是 DGTF 答案装配器。只输出答案正文，不要解释过程。\n"
+                            "直接回答原问题；能判定到哪一步就说到哪一步，"
+                            "并明确区分已确定、未判定、残余风险与证伪条件。\n"
+                            "不得提及预算、系统或过程状态。")
+                        _parts = ["【原问题】\n"
+                                  + str(packed.get("question") or "")]
+                        _views = packed.get("views") or {}
+                        _mats = []
+                        if isinstance(_views, dict):
+                            for _v in _views.values():
+                                if not isinstance(_v, dict):
+                                    continue
+                                for _k in ("rendered", "l0_v2",
+                                           "meta_closure", "manifest"):
+                                    _x = _v.get(_k)
+                                    if isinstance(_x, str) and _x.strip():
+                                        _mats.append(_x.strip()[:1200])
+                                        break
+                        if _mats:
+                            _parts.append("【当前可用材料】\n"
+                                          + "\n".join(_mats[:4]))
+                        _ans_user = "\n\n".join(_parts)[:8000]
+                        _ans_raw = self.llm.call(
+                            _ans_sys, _ans_user, 0.2, 1800,
+                            stage="answer_assembly",
+                            cost_stage="answer_assembly")
+                        _ans_new, _new_hit = _strip_budget_stop(_ans_raw)
+                        if _new_hit:
+                            summ["budget_stop_detected"] = True
+                            _budget_reason = _budget_stop_reason(
+                                packed, getattr(self, "llm", None))
+                            summ["stop_reason"] = str(
+                                summ.get("stop_reason") or _budget_reason)
+                        if _ans_new:
+                            ans = _ans_new
+                            summ["answer"] = ans
+                            summ["answer_source"] = "answer_assembly"
+                            summ["answer_status"] = "partial_at_stop"
+                            summ["raw_answer_ready"] = True
+                            if _budget_reason:
+                                summ["stop_reason"] = str(
+                                    summ.get("stop_reason") or _budget_reason)
+                            new_audit = audit_answer_text(policy, ans)
+                            packed["route_answer_audit"] = new_audit
+                            q["answer_contract_missing"] = list(
+                                new_audit.get("missing") or [])
+                            q["answer_ready"] = False
+                            q["answer_quality"] = "unverified"
+                            q["answer_ready_reason"] = (
+                                "回答契约修复后仍缺失：" + "、".join(
+                                    map(str, q["answer_contract_missing"]))
+                                if q["answer_contract_missing"]
+                                else "回答契约已补齐；内容仍需外部验证")
+                            packed["route_answer_repair"] = {
+                                "schema": "dgtf.answer_contract_repair.v1",
+                                "missing_before": [],
+                                "missing_after": list(
+                                    new_audit.get("missing") or []),
+                                "coverage_before": audit.get("coverage"),
+                                "coverage_after": new_audit.get("coverage"),
+                                "attempts": 1,
+                                "llm_stage": "answer_assembly",
+                                "budget_stop": bool(_budget_reason),
+                                "stop_reason": str(
+                                    summ.get("stop_reason") or ""),
+                                "has_answer": True,
+                            }
+                            finalize_answer_flags(packed)
+                            return packed
+                    except Exception as _ase:  # noqa: BLE001
+                        logger.warning("答案段生成失败（不阻断）：%s", _ase)
+                finalize_answer_flags(packed, _budget_reason)
+                return packed
+            if not audit.get("missing"):
+                finalize_answer_flags(packed)
                 return packed
             contract = route_answer_contract(policy, str(packed.get("question") or ""))
             need = "、".join(map(str, audit.get("missing") or []))
@@ -25670,8 +25990,17 @@ class MetaDGTF:
             new_text = self.llm.call(system, user, 0.2, 2200,
                                      stage="contract_repair",
                                      cost_stage="contract_repair")
-            new_text = str(new_text or "").strip()
+            _new_hit = BUDGET_STOP_SENTINEL in str(new_text or "")
+            new_text, _ = _strip_budget_stop(new_text)
+            if _new_hit:
+                summ["budget_stop_detected"] = True
+                _budget_reason = _budget_stop_reason(
+                    packed, getattr(self, "llm", None))
+                summ["stop_reason"] = str(
+                    summ.get("stop_reason") or _budget_reason)
+                logger.warning("契约修复返回预算哨兵：丢弃，不写入正文")
             if not new_text:
+                finalize_answer_flags(packed, _budget_reason)
                 return packed
             summ["answer"] = new_text
             new_audit = audit_answer_text(policy, new_text)
@@ -25689,7 +26018,15 @@ class MetaDGTF:
                     _extra = self.llm.call(_sys2, _user2, 0.2, 1200,
                                            stage="contract_repair2",
                                            cost_stage="contract_repair2")
-                    _extra = str(_extra or "").strip()
+                    _extra_hit = BUDGET_STOP_SENTINEL in str(_extra or "")
+                    _extra, _ = _strip_budget_stop(_extra)
+                    if _extra_hit:
+                        summ["budget_stop_detected"] = True
+                        _budget_reason = _budget_stop_reason(
+                            packed, getattr(self, "llm", None))
+                        summ["stop_reason"] = str(
+                            summ.get("stop_reason") or _budget_reason)
+                        logger.warning("二次修复返回预算哨兵：丢弃，不拼接")
                     if _extra:
                         new_text = (new_text + "\n\n【整合后的回答（二次修复）】\n" + _extra).strip()
                         summ["answer"] = new_text
@@ -25717,7 +26054,15 @@ class MetaDGTF:
                     _thesis = self.llm.call(_tsys, _tuser, 0.2, 500,
                                             stage="thesis_repair",
                                             cost_stage="thesis_repair")
-                    _thesis = str(_thesis or "").strip()
+                    _thesis_hit = BUDGET_STOP_SENTINEL in str(_thesis or "")
+                    _thesis, _ = _strip_budget_stop(_thesis)
+                    if _thesis_hit:
+                        summ["budget_stop_detected"] = True
+                        _budget_reason = _budget_stop_reason(
+                            packed, getattr(self, "llm", None))
+                        summ["stop_reason"] = str(
+                            summ.get("stop_reason") or _budget_reason)
+                        logger.warning("整体命题修复返回预算哨兵：丢弃，不写入")
                     if _thesis:
                         new_text = ("【整体命题】" + _thesis + "\n\n" + new_text).strip()
                         summ["answer"] = new_text
@@ -25741,6 +26086,9 @@ class MetaDGTF:
                 "coverage_after": new_audit.get("coverage"),
                 "attempts": _attempts,
                 "llm_stage": "contract_repair" if _attempts == 1 else "contract_repair+2",
+                "budget_stop": bool(summ.get("budget_stop_detected")),
+                "stop_reason": str(summ.get("stop_reason") or ""),
+                "has_answer": bool(str(summ.get("answer") or "").strip()),
             }
             try:
                 packed["llm_calls"] = int(getattr(self.llm, "total_calls", 0) or packed.get("llm_calls") or 0)
@@ -25749,6 +26097,32 @@ class MetaDGTF:
                 pass
         except Exception as exc:  # noqa: BLE001
             packed.setdefault("route_answer_repair", {"error": type(exc).__name__})
+        # ★ [二次修复后的预算读数] repair 自身也会花 token；把最新用量/停因
+        #   写回 packed.budget，产物里的 used/hard_hit 才是本跑真实的收尾读数。
+        try:
+            _b = packed.get("budget")
+            if isinstance(_b, dict):
+                _b["used_tokens"] = int(
+                    getattr(self.llm, "total_tokens", 0)
+                    or _b.get("used_tokens") or 0)
+                _b["hard_hit"] = bool(
+                    getattr(self.llm, "budget_hit", False)
+                    or _b.get("hard_hit"))
+                _b["ops_stop_hit"] = bool(
+                    getattr(self.llm, "budget_reserved_hit", False)
+                    or _b.get("ops_stop_hit"))
+                _b["stop_reason"] = str(
+                    getattr(self.llm, "budget_stop_reason", "")
+                    or _b.get("stop_reason") or "")
+                _b["stop_stage"] = str(
+                    getattr(self.llm, "budget_stop_stage", "")
+                    or _b.get("stop_stage") or "")
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            finalize_answer_flags(packed)
+        except Exception:  # noqa: BLE001
+            pass
         return packed
 
     # ============================================================
@@ -26397,9 +26771,26 @@ class MetaDGTF:
                     if _raw_budget > 0 else 0)
         self._token_budget = (max(0, _raw_budget - _reserve)
                               if _raw_budget > 0 else 0)
+        # ★ [答案段预留] 从 effective_stop 里再划出一段**只给答案装配/二次修复**：
+        #   ops/eval 触及 `ops_stop` 就先停，答案段仍可用到 raw 上限。
+        #   最少 4k，最多占 raw 的 40%（小预算不会被 4k 直接吃光）。
+        _answer_reserve = 0
+        if _raw_budget > 0:
+            _answer_reserve = min(
+                max(4000, int(_raw_budget * 0.15)),
+                max(1, int(_raw_budget * 0.4)))
+        self._token_budget_answer_reserve = int(_answer_reserve)
+        self._token_budget_ops = max(
+            0, int(self._token_budget) - int(_answer_reserve))
         try:
             self.llm.budget_tokens = int(self._token_budget or 0)
+            self.llm.budget_hard_tokens = int(_raw_budget or 0)
+            self.llm.budget_reserve_tokens = int(_answer_reserve or 0)
+            self.llm.budget_ops_tokens = int(self._token_budget_ops or 0)
             self.llm.budget_hit = False
+            self.llm.budget_reserved_hit = False
+            self.llm.budget_stop_reason = ""
+            self.llm.budget_stop_stage = ""
         except Exception:
             pass
         # ★ [跨圈携带] 每层目标读数历史（`_layer_goal_now` 追加）；同一实例可能
@@ -27621,8 +28012,19 @@ class MetaDGTF:
             packed["budget"] = {
                 "raw_max_tokens": int(getattr(self, "_token_budget_raw", 0) or 0),
                 "effective_stop": int(getattr(self, "_token_budget", 0) or 0),
+                "ops_stop": int(getattr(self, "_token_budget_ops", 0) or 0),
+                "answer_reserve": int(
+                    getattr(self, "_token_budget_answer_reserve", 0) or 0),
+                "answer_hard_stop": int(
+                    getattr(self, "_token_budget_raw", 0) or 0),
                 "used_tokens": int(getattr(self.llm, "total_tokens", 0) or 0),
                 "hard_hit": bool(getattr(self.llm, "budget_hit", False)),
+                "ops_stop_hit": bool(
+                    getattr(self.llm, "budget_reserved_hit", False)),
+                "stop_reason": str(
+                    getattr(self.llm, "budget_stop_reason", "") or ""),
+                "stop_stage": str(
+                    getattr(self.llm, "budget_stop_stage", "") or ""),
             }
         except Exception:
             pass
@@ -32303,6 +32705,22 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
         _restore_es(result)
     except Exception:  # noqa: BLE001
         pass
+    # ★ [预算哨兵出口闸] 任何路径写入的哨兵都不能进正文/产物。
+    #   这里在停止点答案生成**之前**清空，后续 answer_at_stop 仍可正常兜底；
+    #   生成之后还会再 finalize 一次，保证三出口一致。
+    try:
+        _bd0 = result.get("budget") if isinstance(result.get("budget"), dict) else {}
+        _bs_reason0 = ""
+        if _bd0.get("hard_hit") or _bd0.get("ops_stop_hit"):
+            _bs_reason0 = (
+                "预算截断：答案装配阶段未生成可用答案"
+                "（used=%s / effective_stop=%s / raw=%s）"
+                % (_bd0.get("used_tokens"), _bd0.get("effective_stop"),
+                   _bd0.get("raw_max_tokens")))
+        sanitize_answer_summary(result, _bs_reason0)
+        finalize_answer_flags(result, _bs_reason0)
+    except Exception as _bs_e:  # noqa: BLE001
+        logger.warning("预算哨兵出口闸失败（不阻断）：%s", _bs_e)
     _final_dir = Path(save_dir)
     _stage_id = str(result.get("id") or __import__("os").environ.get("DGTF_RUN_ID")
                     or __import__("time").strftime("%Y%m%d_%H%M%S"))
@@ -32371,6 +32789,12 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
             result["answer_at_stop"] = _aat_syn(result)
     except Exception as _aat_e:  # noqa: BLE001
         logger.warning("停止点答案生成失败（不阻断）：%s", _aat_e)
+    # ★ [停止点答案后复核] answer_at_stop 可能把空答案补成真实答案；
+    #   重新统一三出口，避免 no_answer 标记与正文互相矛盾。
+    try:
+        finalize_answer_flags(result)
+    except Exception:  # noqa: BLE001
+        pass
     # ★ [可选外部综合] 默认关；只加答案，不改 verified/ready。
     if (os.getenv("DGTF_STANDALONE_ANSWER", "") == "1"
             and not result.get("standalone_answer")):
@@ -34187,6 +34611,9 @@ DEFAULT_CONFIG = {
                 "contract_repair": "enabled",
                 "contract_repair2": "enabled",
                 "thesis_repair": "enabled",
+                # ★ [预算哨兵修复] 答案装配是预算兜底段，显式登记且**关思考**
+                #   （= default），避免兜底调用再把预留额度烧在推理 token 上。
+                "answer_assembly": "disabled",
             },
         },
         "timeout": 240,

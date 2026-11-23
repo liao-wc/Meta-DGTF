@@ -433,6 +433,8 @@ def main() -> int:
                           "result": _run([PY, "scripts/test_answer_at_stop.py"])})
     out["checks"].append({"name": "token_budget_reserve",
                           "result": _run([PY, "scripts/test_token_budget_reserve.py"])})
+    out["checks"].append({"name": "budget_stop_contract",
+                          "result": _run([PY, "scripts/test_budget_stop_contract.py"])})
     out["checks"].append({"name": "external_module_pages",
                           "result": _run([PY, "scripts/test_external_module_pages.py"])})
     out["checks"].append({"name": "dsh_agent_guardian",

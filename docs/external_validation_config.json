@@ -19,7 +19,7 @@
   "benchmark": {
     "enabled": true,
     "min_records": 5,
-    "source": "external:custom",
+    "source": "ai-proxy",
     "authority": "external_reference"
   },
   "guardian": {

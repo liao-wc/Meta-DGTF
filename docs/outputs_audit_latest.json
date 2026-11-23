@@ -1,30 +1,30 @@
 {
  "ok": true,
- "generated_at": 1795177229.2767441,
+ "generated_at": 1795421141.485993,
  "counts": {
-  "packed": 217,
-  "md": 1410,
-  "run_json": 492,
+  "packed": 220,
+  "md": 1434,
+  "run_json": 507,
   "verified": 48,
   "needs_evidence": 5,
-  "unverified": 164,
-  "answer_ready_false": 178,
+  "unverified": 167,
+  "answer_ready_false": 181,
   "missing_quality": 0,
   "stale_30d": 0
  },
  "qualities": {
   "verified": 48,
-  "unverified": 164,
+  "unverified": 167,
   "needs_evidence": 5
  },
  "top_flags": [
   [
    "duty_short",
-   118
+   119
   ],
   [
    "all_closure_unavailable",
-   114
+   116
   ],
   [
    "core_audit_gaps",
@@ -32,7 +32,7 @@
   ],
   [
    "all_closure_gaps",
-   36
+   37
   ],
   [
    "probe_no_target_covered",
@@ -101,7 +101,7 @@
  ],
  "top_stops": [],
  "routes": {
-  "0,1,both,all": 112,
+  "0,1,both,all": 115,
   "1": 1,
   "0": 1,
   "0,1": 20,
@@ -111,23 +111,23 @@
  },
  "run_status": {
   "error": 24,
-  "done": 372,
-  "cancelled": 52,
-  "interrupted": 40,
+  "done": 379,
+  "cancelled": 55,
+  "interrupted": 45,
   "?": 1,
   "paused": 3
  },
  "duplicate_questions": 17,
  "missing_md_n": 39,
- "missing_pack_n": 1232,
+ "missing_pack_n": 1253,
  "issues": [],
  "warnings": [
   "packed 无 md：39 条",
-  "md 无 packed：1232 条",
-  "异常 run 状态：error=24, interrupted=40",
+  "md 无 packed：1253 条",
+  "异常 run 状态：error=24, interrupted=45",
   "重复题目：17 组",
   "needs_evidence：5",
-  "answer_ready=false：178"
+  "answer_ready=false：181"
  ],
  "recommendations": [
   "优先复核 needs_evidence：按官方源/联网策略补证，不要只改分类",

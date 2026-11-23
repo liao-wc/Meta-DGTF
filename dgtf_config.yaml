@@ -1396,6 +1396,8 @@ api:
       contract_repair: "enabled"
       contract_repair2: "enabled"
       thesis_repair: "enabled"
+      # [V2.4.1] 答案装配/预算兜底段：显式登记并关思考（省预留额度）。
+      answer_assembly: "disabled"
 
   # 【建议】≥ 180。
   #   reasoner 输出长，单次可能 60-120 秒。
