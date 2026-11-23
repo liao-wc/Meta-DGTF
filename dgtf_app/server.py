@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.27"
+APP_VERSION = "2.16.28"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24632,20 +24632,29 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"ok": False, "error": "text_required"}, 400)
                 _um = _sm.append("user", _text, kind="chat")
                 _reply = ""
-                _answer = _skc.answer_query(_text)
-                if _answer.get("handled"):
-                    _reply = str(_answer.get("answer") or "")
+                _learned = {"handled": False}
+                try:
+                    from dgtf_super_agent.src import host_profile as _hpl
+                    _learned = _hpl.maybe_learn(_text)
+                except Exception:
+                    _learned = {"handled": False}
+                if _learned.get("handled"):
+                    _reply = str(_learned.get("answer") or "")
                 else:
-                    try:
-                        _rr = _super_agent_unified_run_impl({
-                            "task": _text, "mode": "auto", "async": False,
-                            "dispatch": True,
-                            "permission": str(_rp.get("permission") or "danger-full-access"),
-                            "local_session_id": "self-chat", "_skip_save": True})
-                    except Exception as _exc_chat_run:  # noqa: BLE001
-                        _rr = {"ok": False, "error": str(_exc_chat_run)[:300]}
-                    _run = (_rr or {}).get("run") or {}
-                    _reply = str(_run.get("final") or (_rr or {}).get("error") or "").strip()
+                    _answer = _skc.answer_query(_text)
+                    if _answer.get("handled"):
+                        _reply = str(_answer.get("answer") or "")
+                    else:
+                        try:
+                            _rr = _super_agent_unified_run_impl({
+                                "task": _text, "mode": "auto", "async": False,
+                                "dispatch": True,
+                                "permission": str(_rp.get("permission") or "danger-full-access"),
+                                "local_session_id": "self-chat", "_skip_save": True})
+                        except Exception as _exc_chat_run:  # noqa: BLE001
+                            _rr = {"ok": False, "error": str(_exc_chat_run)[:300]}
+                        _run = (_rr or {}).get("run") or {}
+                        _reply = str(_run.get("final") or (_rr or {}).get("error") or "").strip()
                 if not _reply:
                     _reply = "我没有得到可用回复；请稍后重试。"
                 _sm.append("sa", _reply, kind="chat", refs=["self-chat"])
