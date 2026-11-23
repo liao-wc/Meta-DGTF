@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.59"
+APP_VERSION = "2.16.60"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20519,6 +20519,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/compute":
+            try:
+                from dgtf_super_agent.src import hardware_scheduler as _hcs
+                return self._json(_hcs.status())
+            except Exception as _exc_hc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_hc)[:300]}, 500)
         if p == "/api/self/body_profile":
             try:
                 from dgtf_super_agent.src import hardware_body as _hb
@@ -20579,6 +20585,11 @@ class Handler(BaseHTTPRequestHandler):
                     "local": {"eyes": _lv.get("eyes"),
                               "local_ocr": _lv.get("local_ocr"),
                               "hands": _lv.get("hands")},
+                    "compute": (lambda _c: {"workers": _c.get("workers"),
+                                           "speedup": _c.get("speedup"),
+                                           "serial_s": _c.get("serial_s"),
+                                           "parallel_s": _c.get("parallel_s")})(
+                        (__import__("dgtf_super_agent.src.hardware_scheduler", fromlist=["status"]).status().get("last") or {})),
                     "body": (lambda _b: {"cpu": _b.get("cpu_count"),
                                          "memory_gb": _b.get("memory_gb"),
                                          "recommended_workers": _b.get("recommended_workers"),
@@ -25113,6 +25124,19 @@ class Handler(BaseHTTPRequestHandler):
                                    "message": {"role": "sa", "text": _reply}})
             except Exception as _exc_chat:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_chat)[:300]}, 500)
+        if p == "/api/self/compute":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import hardware_scheduler as _hcs2
+                _rp = self._read_json() or {}
+                _a = str(_rp.get("action") or "status").lower()
+                if _a in ("run", "benchmark", "tick"):
+                    return self._json(_hcs2.tick(force=True))
+                return self._json(_hcs2.status())
+            except Exception as _exc_hc2:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_hc2)[:300]}, 500)
         if p == "/api/self/repair":
             if not self._guard(mutate=True):
                 return
