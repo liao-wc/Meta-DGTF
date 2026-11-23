@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.3-serialized">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.3-serialized">
-<link rel="stylesheet" href="/static/style.css?v=2.16.3-serialized">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.4-serialized">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.4-serialized">
+<link rel="stylesheet" href="/static/style.css?v=2.16.4-serialized">
 </head>
 <body class="stage-empty">
 <div id="star-sparkle" aria-hidden="true"></div>
@@ -90,13 +90,6 @@
         </svg>
         <span class="nb-name">读数台</span>
       </button>
-      <button class="nav-btn" data-sheet="dash-history" data-tip="历次任务 / 状态 / 耗时">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="12" cy="12" r="8.4" stroke="currentColor" stroke-width="1.7"/>
-          <path d="M12 7.6V12l3 1.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-        </svg>
-        <span class="nb-name">最近跑过</span>
-      </button>
       <button class="nav-btn" data-sheet="view-chats" data-tip="历次会话 · 可回到当时的原始运行日志">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M21 12a8.4 8.4 0 0 1-8.5 8.3c-1.3 0-2.6-.3-3.7-.8L3 20.5l1.6-5.2a8.2 8.2 0 0 1-.9-3.8A8.4 8.4 0 0 1 12.5 3.2"
@@ -172,7 +165,6 @@
     <!-- ★ R28：各页的「计数 / 时间 / 说明」挪到标题旁当**描述**（面板内不再重复一条标题行） -->
     <span id="sheet-desc" class="sheet-desc">
       <span class="sd" data-for="dash-stats">更新时间 <span id="stats-asof"></span></span>
-      <span class="sd" data-for="dash-history">共 <span id="history-count"></span></span>
       <span class="sd" data-for="view-chats"><span id="chats-count"></span> · 每次提交都是一次独立会话 —— 点开任意一条即可回到它当时的运行日志窗口与内容（归档的那份在服务重启后依然在）。</span>
       <span class="sd" data-for="view-lib"><span id="lib-count"></span></span>
       <span class="sd" data-for="view-local"><span id="local-count"></span></span>
@@ -207,10 +199,6 @@
     <!-- ★ R28：面板里**不再重复一条标题行**（标题与计数在上面的 sheet-head），点开即内容 -->
     <section id="dash-stats" class="panel sheet-page">
       <div id="stats-body" class="stats-body scroll"></div>
-    </section>
-
-    <section id="dash-history" class="panel sheet-page">
-      <div id="history-list" class="hist-list scroll"></div>
     </section>
 
     <section id="view-chats" class="panel sheet-page">
@@ -375,7 +363,9 @@
           <div id="agent-tasks" class="agent-list"></div>
         </div>
         <div class="agent-sec">
-          <div class="agent-sec-h">消费者结果 <span class="chip" id="agent-result-n">0</span><span class="muted lib-stamp" id="agent-result-stamp">未刷新</span></div>
+          <div class="agent-sec-h">消费者结果 <span class="chip" id="agent-result-n">0</span><span class="muted lib-stamp" id="agent-result-stamp">未刷新</span>
+            <button id="agent-run" class="ghost agent-tool" data-tip="立即消费任务队列并刷新消费者结果">运行消费者</button>
+          </div>
           <div id="agent-results" class="agent-list"></div>
         </div>
         <div class="agent-sec">
@@ -1393,7 +1383,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.16.3-serialized"></script>
+<script src="/static/app.js?v=2.16.4-serialized"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>
