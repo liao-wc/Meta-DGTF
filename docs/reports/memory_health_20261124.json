@@ -1,10 +1,10 @@
 {
  "ok": true,
  "schema": "dgtf.memory_health.v1",
- "at": "2026-11-24T05:08:04+08:00",
- "facts": 173,
+ "at": "2026-11-24T05:15:45+08:00",
+ "facts": 181,
  "domains": {
-  "douyin": 45,
+  "douyin": 46,
   "self": 18,
   "code_deep": 12,
   "project": 9,
@@ -22,6 +22,8 @@
   "hardware_detail": 3,
   "tools_practice": 3,
   "failure_repair": 3,
+  "dgtf": 3,
+  "memory": 3,
   "services": 2,
   "fs_inventory": 2,
   "tools_detail": 2,
@@ -35,18 +37,15 @@
   "apps_catalog": 1,
   "services_detail": 1,
   "env_profile": 1,
-  "mcp": 1
+  "mcp": 1,
+  "tools": 1
  },
  "missing_evidence": 0,
  "missing_evidence_keys": [],
  "duplicate_value_groups": 14,
- "benign_duplicate_groups": 12,
- "meaningful_duplicate_groups": 2,
+ "benign_duplicate_groups": 13,
+ "meaningful_duplicate_groups": 1,
  "meaningful_duplicates": [
-  {
-   "count": 2,
-   "value": "0"
-  },
   {
    "count": 2,
    "value": "[{\"command\": \"\\\"C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Microsoft\\\\OneDrive\\\\OneDrive.exe\\\" /background\", \"name\": \"OneDrive\"}, {\"command\": \"\\\"C:\\\\Users\\\\18432\\\\AppData\\\\Roaming\\\\baidu\\\\BaiduNetdisk\\\\YunDetectService.exe\\\"\", \"name\": \"BaiduYunDetect\"}, {\"command\": \"\\\"C:\\\\Program Files (x86)\\\\Steam\\\\steam.ex"
@@ -110,5 +109,5 @@
    "value": "true"
   }
  ],
- "updated_at": "2026-11-24T05:07:10"
+ "updated_at": "2026-11-24T05:15:30"
 }
