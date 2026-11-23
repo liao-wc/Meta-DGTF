@@ -113,7 +113,11 @@ def profile() -> dict:
             facts["disk_write_mb_s"] = out["disk_bench"].get("write_mb_s")
             facts["disk_read_mb_s"] = out["disk_bench"].get("read_mb_s")
         if out.get("gpu"):
-            facts["gpu"] = out["gpu"][0].get("name")
+            _gpus = [g for g in out["gpu"] if isinstance(g, dict)]
+            _best = max(_gpus, key=lambda x: (int(x.get("vram_mb") or 0),
+                                              "nvidia" in str(x.get("name") or "").lower()))
+            facts["gpu"] = _best.get("name")
+            out["primary_gpu"] = _best
         if facts:
             out["facts_recorded"] = la.record_facts("body", facts,
                                                     evidence=["hardware_body.profile"])

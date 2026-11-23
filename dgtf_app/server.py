@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.58"
+APP_VERSION = "2.16.59"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20582,7 +20582,7 @@ class Handler(BaseHTTPRequestHandler):
                     "body": (lambda _b: {"cpu": _b.get("cpu_count"),
                                          "memory_gb": _b.get("memory_gb"),
                                          "recommended_workers": _b.get("recommended_workers"),
-                                         "gpu": ((_b.get("gpu") or [{}])[0].get("name")),
+                                         "gpu": ((_b.get("primary_gpu") or (max(_b.get("gpu") or [{}], key=lambda x: int(x.get("vram_mb") or 0)) if _b.get("gpu") else {})).get("name")),
                                          "screen": _b.get("screen")})(
                         (__import__("dgtf_super_agent.src.hardware_body", fromlist=["status"]).status().get("profile") or {})),
                     "learning": {"facts": _la_hb.status().get("facts_count")},
