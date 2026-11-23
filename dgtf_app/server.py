@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.66"
+APP_VERSION = "2.16.69"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20519,6 +20519,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/douyin_creator":
+            try:
+                from dgtf_super_agent.src import douyin_creator as _dyc
+                return self._json(_dyc.status())
+            except Exception as _exc_dyc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dyc)[:300]}, 500)
         if p == "/api/self/douyin":
             try:
                 from dgtf_super_agent.src import douyin_operator as _dy
@@ -25014,6 +25020,18 @@ class Handler(BaseHTTPRequestHandler):
                                             (_fr.get("quiz") or {}).get("total"))}
                 except Exception:
                     _feedback_msg = {"handled": False}
+                _creator_msg = {"handled": False}
+                try:
+                    import re as _re_creator
+                    if _re_creator.search(r"(抖音发布状态|作品审核|审核状态|创作者中心)", _text):
+                        from dgtf_super_agent.src import douyin_creator as _dc
+                        _cs = _dc.status()
+                        _creator_msg = {"handled": True,
+                                        "answer": "创作者中心：%s；状态：%s；页面：%s"
+                                        % ("连接" if _cs.get("connected") else "未连接",
+                                           _cs.get("publish_status"), _cs.get("url"))}
+                except Exception:
+                    _creator_msg = {"handled": False}
                 _douyin_msg = {"handled": False}
                 try:
                     import re as _re_dy
@@ -25159,6 +25177,8 @@ class Handler(BaseHTTPRequestHandler):
                     _reply = str(_feedback_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
+                elif _creator_msg.get("handled"):
+                    _reply = str(_creator_msg.get("answer") or "")
                 elif _douyin_msg.get("handled"):
                     _reply = str(_douyin_msg.get("answer") or "")
                 elif _uia_msg.get("handled"):
@@ -25210,6 +25230,21 @@ class Handler(BaseHTTPRequestHandler):
                                    "message": {"role": "sa", "text": _reply}})
             except Exception as _exc_chat:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_chat)[:300]}, 500)
+        if p == "/api/self/douyin_creator":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import douyin_creator as _dyc2
+                _rp = self._read_json() or {}
+                _a = str(_rp.get("action") or "status").lower()
+                if _a in ("record", "record_publish"):
+                    return self._json(_dyc2.record_publish())
+                if _a == "manage":
+                    return self._json({"ok": True, "body": _dyc2.open_manage()})
+                return self._json(_dyc2.status())
+            except Exception as _exc_dyc2:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dyc2)[:300]}, 500)
         if p == "/api/self/douyin":
             if not self._guard(mutate=True):
                 return

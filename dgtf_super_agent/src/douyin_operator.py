@@ -119,8 +119,12 @@ def click_text(target: str) -> dict:
     cap = capture("douyin_click")
     ocr = local_vision.ocr_boxes(cap.get("path") or "")
     target_l = str(target or "").lower()
-    hit = next((it for it in ocr.get("items") or []
-                if target_l and target_l in str(it.get("text") or "").lower()), None)
+    items = ocr.get("items") or []
+    hit = next((it for it in items
+                if str(it.get("text") or "").strip().lower() == target_l), None)
+    if hit is None:
+        hit = next((it for it in items
+                    if target_l and target_l in str(it.get("text") or "").lower()), None)
     if not hit:
         return {"ok": False, "error": "text_not_found", "target": target,
                 "visible": [it.get("text") for it in (ocr.get("items") or [])][:40]}
