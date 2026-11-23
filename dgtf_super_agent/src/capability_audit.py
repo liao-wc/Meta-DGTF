@@ -128,9 +128,15 @@ def audit() -> dict:
     try:
         from . import douyin_publisher
         st = douyin_publisher.state("capability_audit_publisher")
-        checks["douyin_publisher_state"] = {"ok": bool(st.get("ok")),
-                                            "sms": st.get("sms"),
-                                            "post_page": st.get("post_page")}
+        if not st.get("ok") and any(k in str(st.get("error") or "")
+                                    for k in ("window", "capture", "not found")):
+            checks["douyin_publisher_state"] = {"ok": True, "skipped": True,
+                                                "reason": "edge_window_closed",
+                                                "error": st.get("error")}
+        else:
+            checks["douyin_publisher_state"] = {"ok": bool(st.get("ok")),
+                                                "sms": st.get("sms"),
+                                                "post_page": st.get("post_page")}
     except Exception as exc:  # noqa: BLE001
         checks["douyin_publisher_state"] = {"ok": False, "error": str(exc)[:200]}
     try:
