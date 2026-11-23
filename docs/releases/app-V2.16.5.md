@@ -14,3 +14,8 @@
 
 ## 依赖
 - sherpa-onnx==2.0.3
+## UI 端到端（附件音频）
+- 通过 #anchor-file 选择 TTS 生成的 WAV。
+- 前端 → /api/sa/asr → 本地 SenseVoice → 插入输入框。
+- 输入框得到「语音输入测试123。」，ok=true。
+- 证据：docs/reports/ui_voice_file_e2e_20261123.json + docs/ui_voice_file_e2e_20261123.png
