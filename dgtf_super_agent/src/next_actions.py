@@ -23,13 +23,6 @@ def build(write: bool = True) -> dict:
     except Exception:
         journal = []
     actions = []
-    if dstate.get("sms"):
-        actions.append({"id": "day2_sms", "priority": 0, "status": "blocked",
-                        "owner": "user", "title": "抖音本人短信验证 Day 02",
-                        "why": "平台要求本人操作，SA 不代填验证码"})
-    if dstate.get("post_page") and not dstate.get("sms"):
-        actions.append({"id": "day2_status", "priority": 1, "status": "ready",
-                        "owner": "sa", "title": "读取 Day 02 审核状态并记录"})
     day3_ready = False
     try:
         _d3 = ROOT / "docs" / "reports" / "douyin_day3_real_video_20261124.json"
@@ -38,20 +31,44 @@ def build(write: bool = True) -> dict:
             day3_ready = bool(_d3d.get("gate_pass"))
     except Exception:
         day3_ready = False
-    day2_block = bool(dstate.get("sms"))
-    actions += [
-        {"id": "post_data", "priority": 2,
-         "status": "blocked" if day2_block else "pending", "owner": "sa",
-         "blocked_by": ("day2_sms" if day2_block else ""),
-         "title": "读取第一条作品数据（播放/完播/互动）并写入记忆"},
-        {"id": "dsh_mcp_restart", "priority": 3, "status": "pending", "owner": "user",
-         "title": "重启 DSH 后确认 sa_* MCP 工具进入工具列表"},
-        {"id": "day3_content", "priority": 4,
-         "status": ("waiting_day2" if day2_block else ("ready" if day3_ready else "pending")),
-         "owner": "sa", "blocked_by": ("day2_sms" if day2_block else ""),
-         "title": ("Day 03 真实屏幕版已过门禁，等 Day 02 收尾后发布" if day3_ready
-                   else "按真实录屏 + AI 标识 + 3秒动作准备 Day 03")},
-    ]
+    day2_pub = {}
+    try:
+        _dp = ROOT / "docs" / "reports" / "douyin_day2_published_20261124.json"
+        if _dp.is_file():
+            day2_pub = json.loads(_dp.read_text(encoding="utf-8"))
+    except Exception:
+        day2_pub = {}
+    if day2_pub.get("published"):
+        actions += [
+            {"id": "post_data", "priority": 2, "status": "done", "owner": "sa",
+             "title": "已读取第一条作品数据：播放 0 / 点赞 0 / 评论 0"},
+            {"id": "dsh_mcp_restart", "priority": 3, "status": "pending", "owner": "user",
+             "title": "重启 DSH 后确认 sa_* MCP 工具进入工具列表"},
+            {"id": "day3_content", "priority": 4, "status": "waiting_review", "owner": "sa",
+             "title": "Day 03 已备，等今天这条审核结果后再发"},
+        ]
+    else:
+        if dstate.get("sms"):
+            actions.append({"id": "day2_sms", "priority": 0, "status": "blocked",
+                            "owner": "user", "title": "抖音本人短信验证 Day 02",
+                            "why": "平台要求本人操作，SA 不代填验证码"})
+        if dstate.get("post_page") and not dstate.get("sms"):
+            actions.append({"id": "day2_status", "priority": 1, "status": "ready",
+                            "owner": "sa", "title": "读取 Day 02 审核状态并记录"})
+        day2_block = bool(dstate.get("sms"))
+        actions += [
+            {"id": "post_data", "priority": 2,
+             "status": "blocked" if day2_block else "pending", "owner": "sa",
+             "blocked_by": ("day2_sms" if day2_block else ""),
+             "title": "读取第一条作品数据（播放/完播/互动）并写入记忆"},
+            {"id": "dsh_mcp_restart", "priority": 3, "status": "pending", "owner": "user",
+             "title": "重启 DSH 后确认 sa_* MCP 工具进入工具列表"},
+            {"id": "day3_content", "priority": 4,
+             "status": ("waiting_day2" if day2_block else ("ready" if day3_ready else "pending")),
+             "owner": "sa", "blocked_by": ("day2_sms" if day2_block else ""),
+             "title": ("Day 03 真实屏幕版已过门禁，等 Day 02 收尾后发布" if day3_ready
+                       else "按真实录屏 + AI 标识 + 3秒动作准备 Day 03")},
+        ]
     for k in audit.get("missing") or []:
         actions.append({"id": "gap:" + k, "priority": 5, "status": "pending",
                         "owner": "sa", "title": "补齐能力缺口 " + k})
