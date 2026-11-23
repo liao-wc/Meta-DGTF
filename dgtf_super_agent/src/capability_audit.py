@@ -85,6 +85,14 @@ def audit() -> dict:
     except Exception as exc:  # noqa: BLE001
         checks["jq:cli"] = {"ok": False, "error": str(exc)[:200]}
     try:
+        import subprocess as _sp_ff
+        _ff = Path(r"D:\\DGTF_runtime_deps\\bin\\ffmpeg.exe")
+        _fr = _sp_ff.run([str(_ff), "-version"], capture_output=True, text=True, timeout=10) if _ff.is_file() else None
+        checks["ffmpeg:cli"] = {"ok": bool(_fr and _fr.returncode == 0 and "ffmpeg version" in (_fr.stdout or "")),
+                                "path": str(_ff)}
+    except Exception as exc:  # noqa: BLE001
+        checks["ffmpeg:cli"] = {"ok": False, "error": str(exc)[:200]}
+    try:
         from . import douyin_quality
         for name, path in (("day2_real", "docs/reports/douyin_day2_real_video_20261124.mp4"),
                            ("day3_real", "docs/reports/douyin_day3_real_video_20261124.mp4")):
