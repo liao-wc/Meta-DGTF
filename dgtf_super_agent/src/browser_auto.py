@@ -15,14 +15,22 @@ _DRIVER = None
 _EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 
 
+PROFILE_DIR = Path(__file__).resolve().parents[2] / "dgtf_memory" / "browser_profile"
+
+
 def _options(headless=False):
     from selenium.webdriver.edge.options import Options
     o = Options()
     if Path(_EDGE).is_file():
         o.binary_location = _EDGE
+    try:
+        PROFILE_DIR.mkdir(parents=True, exist_ok=True)
+    except Exception:
+        pass
     for a in ("--start-maximized", "--ignore-certificate-errors",
               "--no-first-run", "--disable-search-engine-choice-screen",
-              "--remote-allow-origins=*"):
+              "--remote-allow-origins=*",
+              "--user-data-dir=" + str(PROFILE_DIR)):
         o.add_argument(a)
     if headless:
         for a in ("--headless=new", "--disable-gpu", "--window-size=1400,900"):

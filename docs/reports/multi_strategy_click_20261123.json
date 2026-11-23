@@ -1,0 +1,83 @@
+{
+ "schema": "dgtf.multi_strategy_click.v1",
+ "ts": "2026-11-23T19:38:00+08:00",
+ "app": "2.16.14",
+ "uia": {
+  "target": "Click Me",
+  "method": "uia",
+  "output": "clicked:"
+ },
+ "vision_fallback": {
+  "target": "白色的 Click Me 按钮",
+  "method": "vision",
+  "output": "clicked:"
+ },
+ "browser_profile": {
+  "persistent": "localStorage sa_persist=1 重开后仍为 1",
+  "profile_dir": "dgtf_memory/browser_profile"
+ },
+ "audit": {
+  "ok": true,
+  "rows": 224,
+  "broken": []
+ },
+ "ok": true,
+ "app_e2e": [
+  {
+   "stage": "launch",
+   "target": "Click Me",
+   "elapsed_s": 0.33,
+   "stop": "ok",
+   "final": "已执行 app_launch：\n已启动：powershell -NoProfile -STA -ExecutionPolicy Bypass -File tmp/_uia_test_form.ps1"
+  },
+  {
+   "stage": "focus",
+   "target": "Click Me",
+   "elapsed_s": 1.54,
+   "stop": "ok",
+   "final": "已执行 window_focus：\n已切换到窗口：SA UIA Test"
+  },
+  {
+   "stage": "click",
+   "target": "Click Me",
+   "elapsed_s": 1.75,
+   "stop": "ok",
+   "final": "已执行 click_target：\n多策略点击成功：Click Me（方式 uia）"
+  },
+  {
+   "stage": "output",
+   "target": "Click Me",
+   "elapsed_s": null,
+   "stop": null,
+   "final": ""
+  },
+  {
+   "stage": "launch",
+   "target": "白色的 Click Me 按钮",
+   "elapsed_s": 0.16,
+   "stop": "ok",
+   "final": "已执行 app_launch：\n已启动：powershell -NoProfile -STA -ExecutionPolicy Bypass -File tmp/_uia_test_form.ps1"
+  },
+  {
+   "stage": "focus",
+   "target": "白色的 Click Me 按钮",
+   "elapsed_s": 0.12,
+   "stop": "ok",
+   "final": "已执行 window_focus：\n已切换到窗口：SA UIA Test"
+  },
+  {
+   "stage": "click",
+   "target": "白色的 Click Me 按钮",
+   "elapsed_s": 2.82,
+   "stop": "ok",
+   "final": "已执行 click_target：\n多策略点击成功：白色的 Click Me 按钮（方式 vision）"
+  },
+  {
+   "stage": "output",
+   "target": "白色的 Click Me 按钮",
+   "elapsed_s": null,
+   "stop": null,
+   "final": ""
+  }
+ ]
+}
