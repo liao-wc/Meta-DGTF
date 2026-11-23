@@ -1,8 +1,8 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1795475811.7212667,
- "n": 62,
+ "ts": 1795476232.0306547,
+ "n": 65,
  "fails": [],
  "warnings": [
   "V2 自动策略按设计冻结：自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
@@ -16,77 +16,77 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 7ms"
+   "detail": "code=200 26ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 892ms"
+   "detail": "code=200 31ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 639ms"
+   "detail": "code=200 19ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 10ms"
+   "detail": "code=200 8ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 54ms"
+   "detail": "code=200 32ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 8ms"
+   "detail": "code=200 27ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 10ms"
+   "detail": "code=200 30ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 121ms"
+   "detail": "code=200 88ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 52ms"
+   "detail": "code=200 48ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 130ms"
+   "detail": "code=200 143ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 35ms"
+   "detail": "code=200 40ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 8ms"
+   "detail": "code=200 28ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 20ms"
+   "detail": "code=200 15ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 107ms"
+   "detail": "code=200 102ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 11ms"
+   "detail": "code=200 8ms"
   },
   {
    "name": "静态缓存版本一致",
@@ -276,7 +276,7 @@
   {
    "name": "App 冷启动预算 ≤ 10s",
    "ok": true,
-   "detail": "startup=3.96s"
+   "detail": "startup=4.15s"
   },
   {
    "name": "App 启动预算检查脚本存在",
@@ -286,7 +286,7 @@
   {
    "name": "App 静态资源预算",
    "ok": true,
-   "detail": "app.js=1118116B/13.7ms"
+   "detail": "app.js=1118116B/24.4ms"
   },
   {
    "name": "App 静态预算检查脚本存在",
@@ -297,6 +297,21 @@
    "name": "雷达质量轴 = 真实 ready_rate",
    "ok": true,
    "detail": "quality=13.1 ready=13.1"
+  },
+  {
+   "name": "外部工具 ffmpeg",
+   "ok": true,
+   "detail": "C:\\Users\\18432\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-9.1-full_build\\bin\\ffmpeg.exe"
+  },
+  {
+   "name": "外部工具 ffprobe",
+   "ok": true,
+   "detail": "C:\\Users\\18432\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-9.1-full_build\\bin\\ffprobe.exe"
+  },
+  {
+   "name": "外部工具 jq",
+   "ok": true,
+   "detail": "C:\\Users\\18432\\AppData\\Local\\Microsoft\\WinGet\\Packages\\jqlang.jq_Microsoft.Winget.Source_8wekyb3d8bbwe\\jq.exe"
   },
   {
    "name": "UI 自动化回归",
