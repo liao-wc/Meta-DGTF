@@ -23270,10 +23270,15 @@ class Handler(BaseHTTPRequestHandler):
             t = runner.get_task(m.group(1))
             if t:
                 t = dict(t)
-                try:
-                    t["quality_actual"] = _task_quality_actual(t)
-                except Exception:  # noqa: BLE001
-                    t["quality_actual"] = {"source": "none"}
+                # ★ 2026-11-23：运行中的任务不计算 quality_actual（要扫产物，
+                #   日志/产物越多越慢，UI 1.5s 轮询会被拖到超时→日志停止刷新）。
+                if str(t.get("status") or "") in ("running", "queued"):
+                    t["quality_actual"] = {"source": "pending"}
+                else:
+                    try:
+                        t["quality_actual"] = _task_quality_actual(t)
+                    except Exception:  # noqa: BLE001
+                        t["quality_actual"] = {"source": "none"}
             return self._json(t) if t else self._json({"error": "not found"}, 404)
 
         if p == "/api/outputs":
