@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.89"
+APP_VERSION = "2.16.91"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -25083,6 +25083,20 @@ class Handler(BaseHTTPRequestHandler):
                                             (_fr.get("quiz") or {}).get("total"))}
                 except Exception:
                     _feedback_msg = {"handled": False}
+                _outcomes_msg = {"handled": False}
+                try:
+                    import re as _re_outcome
+                    if _re_outcome.search(r"(运营结果|发布数据|业务结果|outcomes)", _text, _re_outcome.I):
+                        from dgtf_super_agent.src import outcomes as _oc3
+                        _okp = _oc3.summary()
+                        _okk = _okp.get("kpi") or {}
+                        _outcomes_msg = {"handled": True,
+                                         "answer": "运营结果：已发布 %s，待发布 %s，人工验证阻塞 %s，内容门禁 %s/%s，能力分 %s"
+                                         % (_okk.get("published_works"), _okk.get("pending_publish"),
+                                            _okk.get("human_verification_blocked"), _okk.get("content_gate_pass"),
+                                            _okk.get("content_gate_total"), _okk.get("capability_audit"))}
+                except Exception:
+                    _outcomes_msg = {"handled": False}
                 _cycle_msg = {"handled": False}
                 try:
                     import re as _re_cycle
@@ -25323,6 +25337,8 @@ class Handler(BaseHTTPRequestHandler):
                     _reply = str(_feedback_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
+                elif _outcomes_msg.get("handled"):
+                    _reply = str(_outcomes_msg.get("answer") or "")
                 elif _cycle_msg.get("handled"):
                     _reply = str(_cycle_msg.get("answer") or "")
                 elif _next_msg.get("handled"):
