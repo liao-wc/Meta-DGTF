@@ -1315,6 +1315,66 @@ def _auto_project_result(task, c, emit=None):
     return r
 
 
+def _evidence_first_result(task, c, emit=None):
+    """事实型问题先找证据；只按证据回答，找不到明确说不知道。"""
+    import re as _re
+    t = str(task or "").strip()
+    if len(t) < 4 or len(t) > 500:
+        return None
+    if any(k in t for k in ("运行 shell", "执行命令", "源码交付", "自动项目",
+                            "项目：", "写文件", "修改文件", "创建文件",
+                            "删除文件", "上传", "下载 http")):
+        return None
+    _fact = ("?" in t or "？" in t or any(k in t for k in (
+        "是谁", "是什么", "多少", "哪一年", "什么时候", "最新", "是否",
+        "求证", "真的吗", "事实", "哪位", "哪个", "为什么")))
+    if not _fact:
+        return None
+    try:
+        from ..web_search import search as _ws
+        _rows, _status = _ws(t[:300], max_results=5)
+        _rows = list(_rows or [])
+    except Exception:
+        _rows = []
+    _toks = [_x.lower() for _x in _re.findall(
+        r"[A-Za-z0-9_]{3,}|[\u4e00-\u9fff]{2,4}", t)]
+    _hits = []
+    for _row in _rows:
+        _blob = (str(_row.get("title") or "") + " "
+                 + str(_row.get("claim") or "") + " "
+                 + str(_row.get("url") or "")).lower()
+        if not _toks or any(_x in _blob for _x in _toks):
+            _hits.append(_row)
+    if not _hits:
+        return _direct_result("evidence_first", True,
+                              "未找到可用证据，无法确认。明确说不知道。",
+                              [{"type": "web_search", "ok": False,
+                                "query": t[:200]}], "no_evidence")
+    _ev_text = []
+    for _i, _row in enumerate(_hits[:4], 1):
+        _ev_text.append("[%d] %s\n%s\n%s" % (
+            _i, str(_row.get("title") or "")[:160],
+            str(_row.get("url") or "")[:300],
+            str(_row.get("claim") or "")[:700]))
+    _ev = [{"type": "web_search", "tool": "web_search", "ok": True,
+            "query": t[:200], "hits": len(_hits),
+            "top": [{"title": str(x.get("title") or "")[:160],
+                     "url": str(x.get("url") or "")[:300]} for x in _hits[:4]]}]
+    try:
+        from ..llm import OpenAICompatibleClient
+        _client = OpenAICompatibleClient(timeout=45)
+        _sys = ("你是证据约束型助手。只能依据给出的证据回答；"
+                "每个结论后用 [1][2] 标注来源；证据不足时明确说"
+                "「证据不足，无法确认」。不要编造。")
+        _user = ("问题：\n" + t + "\n\n证据：\n" + "\n\n".join(_ev_text))
+        _ans = _client.complete(_sys, _user).strip()
+    except Exception:
+        _ans = "根据检索到的证据：\n" + "\n\n".join(_ev_text)
+    _ans = _ans + "\n\n来源：\n" + "\n".join(
+        "- " + str(x.get("url") or "") for x in _hits[:4])
+    return _direct_result("evidence_first", True, _ans, _ev, "ok")
+
+
 def _llm_plan_long_task_result(task, c, emit=None):
     import json
     import re
@@ -1802,6 +1862,9 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
     _ap = _auto_project_result(task, c, emit=emit)
     if _ap is not None:
         return _ap
+    _ef = _evidence_first_result(task, c, emit=emit)
+    if _ef is not None:
+        return _ef
     _lp = _llm_plan_long_task_result(task, c, emit=emit)
     if _lp is not None:
         return _lp
