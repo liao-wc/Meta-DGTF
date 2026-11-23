@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.103"
+APP_VERSION = "2.16.104"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20519,6 +20519,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/daily_brief":
+            try:
+                from dgtf_super_agent.src import daily_brief as _db
+                return self._json(_db.build())
+            except Exception as _exc_db:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_db)[:300]}, 500)
         if p == "/api/self/douyin_open":
             try:
                 from dgtf_super_agent.src import douyin_publisher as _dp_open
@@ -25114,6 +25120,15 @@ class Handler(BaseHTTPRequestHandler):
                                             (_fr.get("quiz") or {}).get("total"))}
                 except Exception:
                     _feedback_msg = {"handled": False}
+                _daily_msg = {"handled": False}
+                try:
+                    import re as _re_daily
+                    if _re_daily.search(r"(日报|今天怎么样|今日简报|daily brief)", _text, _re_daily.I):
+                        from dgtf_super_agent.src import daily_brief as _db2
+                        _dbr = _db2.build()
+                        _daily_msg = {"handled": True, "answer": (_dbr.get("text") or "")[:1500]}
+                except Exception:
+                    _daily_msg = {"handled": False}
                 _douyinopen_msg = {"handled": False}
                 try:
                     import re as _re_dpo
@@ -25426,6 +25441,8 @@ class Handler(BaseHTTPRequestHandler):
                     _reply = str(_feedback_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
+                elif _daily_msg.get("handled"):
+                    _reply = str(_daily_msg.get("answer") or "")
                 elif _douyinopen_msg.get("handled"):
                     _reply = str(_douyinopen_msg.get("answer") or "")
                 elif _memgraph_msg.get("handled"):
