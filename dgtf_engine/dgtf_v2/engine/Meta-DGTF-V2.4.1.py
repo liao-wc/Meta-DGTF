@@ -1980,12 +1980,15 @@ def _sent_is_rephrase(s: str, u: str, corpus=None) -> bool:
 
 
 def _detect_ing_rephrase(ing_text: str,
-                         upstream_texts: List[str]) -> Optional[float]:
+                         upstream_texts: List[str],
+                         stats: Optional[dict] = None) -> Optional[float]:
     """检测 ing 输出是否复述了上游的话。
 
     ★ upstream_texts 里**只放上游 view 的 manifest / collision**。
     本层候选不是上游：ing 本来就是吃候选的，把候选算进"上游"会让
     正常对撞被误判成复述（v1.21.54 的错误，[P2-3] 已修）。
+    ★ stats 非 None 时回填 {"hits": 命中句数, "total": 参与判定句数}，
+      供质量旗标标注命中数（如 20/29），复核时不必再猜比例的分母。
     """
     if not ing_text or not upstream_texts:
         return None
@@ -2012,7 +2015,11 @@ def _detect_ing_rephrase(ing_text: str,
         if any(_sent_is_rephrase(s, u, corpus=corpus)
                for u in upstream_sents):
             hits += 1
-    return hits / len(ing_sents)
+    total = len(ing_sents)
+    if stats is not None:
+        stats["hits"] = hits
+        stats["total"] = total
+    return hits / total
 
 
 def _overlap_coef(a: str, b: str, top_n: int = 8) -> float:
@@ -12134,9 +12141,14 @@ class DGTF:
                 except Exception:
                     pass
                 if _upstream_texts:
+                    _rr_stats: dict = {}
                     _rr = _detect_ing_rephrase(
-                        view.collision, _upstream_texts)
+                        view.collision, _upstream_texts, stats=_rr_stats)
                     if _rr is not None:
+                        _rr_hits = int(_rr_stats.get("hits", 0) or 0)
+                        _rr_total = int(_rr_stats.get("total", 0) or 0)
+                        _rr_hits_str = (f"{_rr_hits}/{_rr_total}"
+                                        if _rr_total > 0 else "n/a")
                         # [P2-9] 复述率原来只挂在私有属性上，进不了 md。
                         # 模型在自省里说「没复述」、代码说 50% 复述时，
                         # 读产物的人要有这个数字才能自己判断谁对。
@@ -12153,11 +12165,20 @@ class DGTF:
                             # ★ 两个都要留：_apply_view_to_pool 的 culture/idle
                             #   判据读的是这个私有属性，别只留公有字段。
                             view._ing_rephrase_ratio = _rr
+                            view._ing_rephrase_hits = _rr_hits
+                            view._ing_rephrase_total = _rr_total
                         except Exception:
                             pass
-                        if _rr >= 0.5:
+                        # ★ 阈值只认 spiral.qc_rephrase_ratio（当前 0.7）：
+                        #   与质量旗标、idle/streak 用同一把尺子。0.5~阈值
+                        #   之间只留 rephrase_ratio 读数，不再按旧的 0.5
+                        #   硬编码报警（69% < 0.70 属读数，不是质量线索）。
+                        _rr_thr = _spiral_num(
+                            self.config, "qc_rephrase_ratio", 0.7)
+                        if _rr >= _rr_thr:
                             self.vp(f"   ⚠️ ing 复述率 {_rr:.0%}"
-                                    f"（超过 0.5，直接检测）")
+                                    f"（{_rr_hits_str} 句，>= "
+                                    f"{_rr_thr:.2f}，直接检测）")
                 if self.config.get("output", {}).get("show_ing", False):
                     self.vp("")
                     self.vp("┌" + "─" * 58)
@@ -12381,15 +12402,22 @@ class DGTF:
             return base[:120], [], []
 
     # ---------- 阴阳展开 ----------
-    def _expand(self, inp: Input, pool: Pool, anchor: str) -> List[Candidate]:
+    def _expand(self, inp: Input, pool: Pool, anchor: str,
+                extra_hint: str = "") -> List[Candidate]:
+        """阴阳展开。
+
+         [v2.4.2 自指复检] `extra_hint` 是**可选**的追加硬提示，只服务
+        all 层自指超阈后的重采样：默认空串 ⇒ 原 prompt 逐字不变。
+        """
         seeds = inp.seed_probes or []
         role, rno = inp.round_role, inp.round_no
         if inp.is_base:
             return self._expand_from_question(
-                inp.question, pool, anchor, seeds, role, rno, inp)
+                inp.question, pool, anchor, seeds, role, rno, inp,
+                extra_hint=extra_hint)
         return self._expand_from_views(
             inp.upstream_views, pool, anchor, seeds, inp.context,
-            inp.upstream_pools, role, rno, inp)
+            inp.upstream_pools, role, rno, inp, extra_hint=extra_hint)
 
     def _drop_banned(self, candidates: List["Candidate"], inp: "Input",
                      view: "View") -> List["Candidate"]:
@@ -12724,7 +12752,8 @@ class DGTF:
 
     def _expand_from_question(self, question, pool, anchor,
                               seeds=(), role="", round_no=0,
-                              inp=None) -> List[Candidate]:
+                              inp=None,
+                              extra_hint: str = "") -> List[Candidate]:
         if self.entry == "both":
             pair = (self._both_yin_prompt(), self._both_yang_prompt())
         elif self.entry == "all":
@@ -12749,7 +12778,8 @@ class DGTF:
         def build_user(label):
             return (
                 f"{carry_block}\n"
-                f"【原始问题】\n{question}\n\n"
+                + (f"{extra_hint}\n" if extra_hint else "")
+                + f"【原始问题】\n{question}\n\n"
                 f"【锚点重述】\n{anchor}\n"
                 f"{self._role_text(role, round_no)}\n"
                 f"{goal_hint}\n"
@@ -12763,7 +12793,8 @@ class DGTF:
     def _expand_from_views(self, views, pool, anchor,
                            seeds=(), context="",
                            upstream_pools=(), role="",
-                           round_no=0, inp=None) -> List[Candidate]:
+                           round_no=0, inp=None,
+                           extra_hint: str = "") -> List[Candidate]:
         # ★ [P-1] 上游 view 形状按 `spiral.shape_limit` **窗口化**
         #   （默认 0 = 不限 ⇒ 逐字不变）。真跑实测：`shape_of` 无窗口
         #   渲染整个 view，而它每圈当 `views_text` 重灌 ⇒ 后段圈单次
@@ -12831,7 +12862,8 @@ class DGTF:
         def build_user(label):
             return (
                 f"{carry_block}\n"
-                f"{anchor_block}\n"
+                + (f"{extra_hint}\n" if extra_hint else "")
+                + f"{anchor_block}\n"
                 f"{self._role_text(role, round_no)}\n"
                 f"{goal_hint}\n"
                 f"{dec_block}\n\n"
@@ -12922,6 +12954,11 @@ class DGTF:
             "对撞层 / 研究层 / 修行层 为主语或宾语，\n"
             "它不是 all 的候选——这种候选应被丢弃，不要写。\n"
             "all 的候选必须回答：作为整体，all 自身是什么。\n"
+            "【★ 硬约束 · 禁止自指主语】\n"
+            "不许以「本层候选 / 这条候选 / 本句 / 这句话」作主语，\n"
+            "也不许用「这个说法 / 上述说法 / 本圈」指代候选自己。\n"
+            "每条候选必须指向具体对象（具体的人 / 事 / 机制 / 文本里的东西），\n"
+            "说的是那个对象是什么，不是这条候选怎么说自己。\n"
             + EXPLORE_FORMAT
             + VOICE
             + EVIDENCE
@@ -12946,6 +12983,11 @@ class DGTF:
             "对撞层 / 研究层 / 修行层 为主语或宾语，\n"
             "它不是 all 的候选——这种候选应被丢弃，不要写。\n"
             "all 的候选必须回答：作为整体，all 自身是什么。\n"
+            "【★ 硬约束 · 禁止自指主语】\n"
+            "不许以「本层候选 / 这条候选 / 本句 / 这句话」作主语，\n"
+            "也不许用「这个说法 / 上述说法 / 本圈」指代候选自己。\n"
+            "每条候选必须指向具体对象（具体的人 / 事 / 机制 / 文本里的东西），\n"
+            "说的是那个对象是什么，不是这条候选怎么说自己。\n"
             + EXPLORE_FORMAT
             + VOICE
             + EVIDENCE
@@ -15663,28 +15705,69 @@ class DGTF:
             "这是复检提示，不是要求你凑多样性；证据仍单一时照实填。"
         )
 
-    def _maybe_structural_resample(self, candidates, inp,
-                                   view: View) -> List[Candidate]:
-        """立场/论据类型同构 → 最多一次带提示的复检重采样。
+    @staticmethod
+    def _selfref_resample_hint(rate: float, n: int) -> str:
+        """自指复检提示：把「候选在议论候选自己」压回具体对象。
 
-        只做两件事：
+        与 `_structural_resample_hint` 分开：那条说位置/论据，这条说
+        **主语**。只描述上一批的问题 + 重写规则，不改判定阈值。
+        """
+        return (
+            f"自指复检提示：上一轮 {int(n)} 条候选里有 {float(rate):.0%} "
+            "把「本层候选 / 这条候选 / 本句 / 这句话」当作主语，"
+            "说的是候选自己，不是具体对象。\n"
+            "请重新展开，并且逐条守住：\n"
+            "- 每条候选的主语必须是具体对象（具体的人 / 事 / 机制 / "
+            "文本里的东西），不是「本层 / 本句 / 这条候选」；\n"
+            "- 不许用「本层候选 / 这条候选 / 本句 / 这句话 / 这个说法 / "
+            "上述说法」开头或作主语；\n"
+            "- 只换名不算生成：换掉自指说法之后，仍要说出那个对象是什么。\n"
+            "这是复检提示，不是要求你凑条数。"
+        )
+
+    def _maybe_structural_resample(self, candidates, inp,
+                                   view: View,
+                                   selfref_rate: Optional[float] = None,
+                                   ) -> List[Candidate]:
+        """立场/论据类型同构 或 all 层自指超阈 → 最多一次带提示的复检重采样。
+
+        只做三件事：
           1. 把结构诊断记进 `view.structural_diversity`；
           2. 命中「立场全同 且（论据类型单一 或 模板重复高）」时，带提示
-             重判**一次**（`allow_retry=False`，不再嵌套降级重试）。
-        **不改判定逻辑**：`_quality_check` 的 flag 规则一行不动；重采样
-        只在结构确实变多样（且命中率够）时采用，否则原判逐字保留，只留痕。
+             重判**一次**（`allow_retry=False`，不再嵌套降级重试）；
+          3. `selfref_rate` 非 None（调用方已判定自指率超阈）时走**自指
+             分支**：自指是 `desc` 层的问题，重判只改位置、不改描述，所以
+             带提示**重新展开一次**再判一次；只采用自指率确实更低、且候选
+             数没有腰斩的那一批。**不改判定阈值**：
+             `_all_candidate_selfref_rate` 与 `spiral.all_selfref_threshold`
+             一行不动。
+        两条分支共用预算（`structural_resample_max`）与开关，但自指分支
+        单独记账（`_selfref_resample_used`），不与结构复检抢同一次额度。
+        未采用时原判逐字保留，只留痕到 `view.structural_resample`。
         """
         from dgtf_v2.structural_diversity import (
             analyze_structural_diversity)
         rec = {
+            "trigger": "selfref" if selfref_rate is not None else "structural",
             "triggered": False, "reason": "", "budget": 0, "used": 0,
             "before": {}, "after": {}, "improved": False,
             "adopted": False, "hint": "",
+            "selfref_before": None, "selfref_after": None,
+            "count_before": 0, "count_after": 0,
         }
         try:
             cands = list(candidates or [])
-            if len(cands) < 2:
+            _is_selfref = selfref_rate is not None
+            rec["count_before"] = len(cands)
+            if _is_selfref:
+                rec["selfref_before"] = float(selfref_rate)
+            # 结构分支要 ≥2 条才谈得上「多样」；自指分支 1 条也能重采样
+            # ——历史现场 all 层常常就只有 1 条自指候选，早退会让修复失效。
+            if not _is_selfref and len(cands) < 2:
                 rec["reason"] = "candidates_lt_2"
+                return candidates
+            if _is_selfref and not cands:
+                rec["reason"] = "candidates_empty"
                 return candidates
             sp = getattr(self, "sp", None) or \
                 (self.config.get("spiral") or {})
@@ -15702,14 +15785,19 @@ class DGTF:
                 [c.to_dict() for c in cands])
             rec["before"] = before
             view.structural_diversity = before
-            if not before.get("homogeneous"):
+            if not _is_selfref and not before.get("homogeneous"):
                 rec["reason"] = "diversity_ok"
                 return candidates
             _pool = getattr(inp, "pool", None)
-            used = int(getattr(
-                _pool, "_structural_resample_used", 0) or 0)
+            _used_key = ("_selfref_resample_used" if _is_selfref
+                         else "_structural_resample_used")
+            used = int(getattr(_pool, _used_key, 0) or 0)
             rec["used"] = used
-            hint = self._structural_resample_hint(before)
+            if _is_selfref:
+                hint = self._selfref_resample_hint(
+                    rec["selfref_before"], len(cands))
+            else:
+                hint = self._structural_resample_hint(before)
             if rec["budget"] <= 0:
                 rec["reason"] = "budget_zero"
                 rec["hint"] = hint
@@ -15724,7 +15812,7 @@ class DGTF:
             # 先记账再调用：即使调用失败，本层也最多触发一次。
             if _pool is not None:
                 try:
-                    setattr(_pool, "_structural_resample_used", used + 1)
+                    setattr(_pool, _used_key, used + 1)
                 except Exception:
                     pass
             rec["used"] = used + 1
@@ -15737,32 +15825,75 @@ class DGTF:
                         getattr(_pool, "_amp_both_release", 0) or 0)
                 except (TypeError, ValueError):
                     _release_before = 0
-            # 在副本上重判：未改善时原候选一个字段都不动。
-            _copies = [Candidate(**asdict(c)) for c in cands]
-            retried = self._dual_judge(
-                _copies, inp, view.anchor, None,
-                diversity_hint=hint, allow_retry=False)
-            after = analyze_structural_diversity(
-                [c.to_dict() for c in (retried or [])])
+            if _is_selfref:
+                # 自指是 desc 的问题：复用 `_expand` 重新展开（prompt 里已
+                # 有禁止自指主语的硬约束），`extra_hint` 把上一批的问题
+                # 压到生成现场。圈级阴阳分歧读数先存后还。
+                _yy_keep = getattr(self, "_quant_pending_yy", None)
+                try:
+                    retried = (self._expand(
+                        inp, _pool, view.anchor, extra_hint=hint)
+                        if _pool is not None else [])
+                finally:
+                    try:
+                        self._quant_pending_yy = _yy_keep
+                    except Exception:
+                        pass
+                if not retried:
+                    rec["reason"] = "resample_empty"
+                    logger.info("selfref_resample empty %s",
+                                json.dumps(rec, ensure_ascii=False))
+                    self.vp("   🧬 自指复检：重采样没有产出候选，保留原判")
+                    return cands
+                retried = self._dual_judge(
+                    retried, inp, view.anchor, view, allow_retry=False)
+            else:
+                # 在副本上重判：未改善时原候选一个字段都不动。
+                _copies = [Candidate(**asdict(c)) for c in cands]
+                retried = self._dual_judge(
+                    _copies, inp, view.anchor, None,
+                    diversity_hint=hint, allow_retry=False)
+            _after_dicts = [c.to_dict() for c in (retried or [])]
+            after = analyze_structural_diversity(_after_dicts)
             rec["after"] = after
-            _min_hit = max(2, (len(cands) + 1) // 2)
-            _enough = int(after.get("why_present") or 0) >= _min_hit
-            improved = bool(_enough and after.get("n")) and (
-                after.get("position_kinds", 0) > before.get("position_kinds", 0)
-                or after.get("argument_kinds", 0) > before.get("argument_kinds", 0)
-                or float(after.get("template_repeat_ratio") or 0.0)
-                < float(before.get("template_repeat_ratio") or 0.0))
+            rec["count_after"] = len(retried or [])
+            if _is_selfref:
+                # 自指分支不看结构命中数：单条候选时 why_present 上限就是
+                # 1，沿用结构阈值会把「自指率已降、条数没腰斩」误判为无效。
+                _after_rate = _all_candidate_selfref_rate(_after_dicts)
+                rec["selfref_after"] = _after_rate
+                _count_ok = len(retried or []) >= max(
+                    1, (len(cands) + 1) // 2)
+                _rate_drop = _after_rate < (rec["selfref_before"] - 1e-9)
+                _enough = bool(_count_ok and _rate_drop)
+                improved = _enough
+            else:
+                _min_hit = max(2, (len(cands) + 1) // 2)
+                _enough = int(after.get("why_present") or 0) >= _min_hit
+                improved = bool(_enough and after.get("n")) and (
+                    after.get("position_kinds", 0) > before.get("position_kinds", 0)
+                    or after.get("argument_kinds", 0) > before.get("argument_kinds", 0)
+                    or float(after.get("template_repeat_ratio") or 0.0)
+                    < float(before.get("template_repeat_ratio") or 0.0))
             rec["improved"] = improved
             if improved:
                 rec["adopted"] = True
                 view.structural_diversity = after
                 logger.info("structural_resample adopted %s",
                             json.dumps(rec, ensure_ascii=False))
-                self.vp(
-                    f"   🧬 结构复检：立场 {before['position_kinds']}→"
-                    f"{after['position_kinds']} 种、论据 "
-                    f"{before['argument_kinds']}→"
-                    f"{after['argument_kinds']} 类，采用复检结果")
+                if _is_selfref:
+                    self.vp(
+                        f"   🧬 自指复检：自指率 "
+                        f"{rec['selfref_before']:.0%} → "
+                        f"{rec['selfref_after']:.0%}，候选 "
+                        f"{rec['count_before']}→{rec['count_after']} 条，"
+                        f"采用复检结果")
+                else:
+                    self.vp(
+                        f"   🧬 结构复检：立场 {before['position_kinds']}→"
+                        f"{after['position_kinds']} 种、论据 "
+                        f"{before['argument_kinds']}→"
+                        f"{after['argument_kinds']} 类，采用复检结果")
                 return retried
             # 未改善：撤销 AMP 校准的副作用，保留原判，只留痕。
             if _pool is not None and hasattr(_pool, "_amp_both_release"):
@@ -15770,13 +15901,27 @@ class DGTF:
                     _pool._amp_both_release = _release_before
                 except Exception:
                     pass
-            rec["reason"] = ("low_hit" if not _enough
-                             else "no_improvement")
+            if _is_selfref and not _rate_drop:
+                rec["reason"] = "selfref_not_lower"
+            elif _is_selfref and not _count_ok:
+                rec["reason"] = "too_few"
+            elif not _enough:
+                rec["reason"] = "low_hit"
+            else:
+                rec["reason"] = "no_improvement"
             logger.info("structural_resample not_adopted %s",
                         json.dumps(rec, ensure_ascii=False))
-            self.vp(f"   🧬 结构复检：重采样未改善"
-                    f"（{'命中不足' if not _enough else '结构未变多样'}），"
+            if _is_selfref:
+                self.vp(
+                    f"   🧬 自指复检：未采用"
+                    f"（自指率 {rec['selfref_before']:.0%} → "
+                    f"{rec['selfref_after']:.0%}，"
+                    f"候选 {rec['count_before']}→{rec['count_after']}），"
                     f"保留原判，仅留痕")
+            else:
+                self.vp(f"   🧬 结构复检：重采样未改善"
+                        f"（{'命中不足' if not _enough else '结构未变多样'}），"
+                        f"保留原判，仅留痕")
             return cands
         except Exception as e:
             rec["reason"] = "error:%s" % type(e).__name__
@@ -15784,6 +15929,16 @@ class DGTF:
             return candidates
         finally:
             try:
+                # 自指复检记录挂在 `view.structural_resample`；同一层若已
+                # 有生成阶段的结构复检记录，只留关键字段，不整份丢失。
+                _prev = getattr(view, "structural_resample", None)
+                if (rec.get("trigger") == "selfref"
+                        and isinstance(_prev, dict) and _prev
+                        and _prev.get("trigger") != "selfref"):
+                    rec["prev_structural"] = {
+                        k: _prev.get(k) for k in (
+                            "trigger", "reason", "adopted",
+                            "before", "after") if k in _prev}
                 view.structural_resample = rec
             except Exception:
                 pass
@@ -16082,9 +16237,20 @@ class DGTF:
                             threshold=_bf_thr,
                             threshold_kind="ratio", phase=_bf_stage)
         _ing_rr = getattr(view, "_ing_rephrase_ratio", 0.0)
-        _qc_rr = _spiral_num(self.config, "qc_rephrase_ratio", 0.5)
+        _qc_rr = _spiral_num(self.config, "qc_rephrase_ratio", 0.7)
+        _rr_hits = int(getattr(view, "_ing_rephrase_hits", 0) or 0)
+        _rr_total = int(getattr(view, "_ing_rephrase_total", 0) or 0)
+        _rr_n = (f" {_rr_hits}/{_rr_total}" if _rr_total > 0 else "")
         if _ing_rr >= _qc_rr:
-            flags.append(f"ing_rephrased_direct({_ing_rr:.0%})")
+            flags.append(
+                f"ing_rephrased_direct({_ing_rr:.0%}{_rr_n})")
+        elif _ing_rr >= 0.5:
+            # ★ 0.5~阈值之间**只记录读数**：不挂质量旗、不判 idle。
+            #   0.5 是读数留痕下界，不是判定阈值；判定只认 qc_rephrase_ratio。
+            _msg = (f"[QC] ing 复述率 {_ing_rr:.0%}{_rr_n} "
+                    f"< {_qc_rr:.2f}：仅留读数，不挂旗、不判 idle")
+            if _msg not in view.meta:
+                view.meta.append(_msg)
         # ★ 结构诊断始终落 view：即使不命中同构，也留下 n/立场种类/论据类型。
         try:
             from dgtf_v2.structural_diversity import analyze_structural_diversity
@@ -16391,7 +16557,7 @@ class DGTF:
             return "对偶判断塌缩（机械全反）：& 候选比例是假象，不是真实错位"
         if has("too_many_amp_candidates"):
             return ("& 候选占比偏高（0/1 层锚点收敛时为正常现象；"
-                    "both/all 层超过 0.5 需留意）")
+                    "both/all 层占比过半需留意）")
         if collapse:
             dims = "、".join(f.split("_")[0] for f in collapse)
             return f"对偶判断塌缩（机械全同）：{dims} 维度全同，判断没起作用"
@@ -18466,23 +18632,79 @@ class MetaDGTF:
                     return True
         return False
 
-    def _flag_all_drift(self, view) -> None:
+    def _flag_all_drift(self, view, inp=None) -> None:
         """all 层的两条漂移标记（跨层描述 + 本层自指）。
 
         [v1.21.56 P2-2] 这两条原来只在 _run_layer 里算，B/C/D-H 通道
         没有。放在这里两条通道共用，避免再出现一边有一边没有。
-        只加标记不改产物：悬置不打分，这里也不替模型删候选。
         [v1.21.56 配置化] 触发线读 spiral.all_drift_threshold /
         all_selfref_threshold。
+        [v2.4.2 自指修复] 自指率超阈时不再只挂旗：复用
+        `_maybe_structural_resample` 的**自指分支**重采样一次，取其中
+        自指率更低的一批（`_all_candidate_selfref_rate` 与阈值一行不动）。
+        重采样未采用、或采用后仍超阈，才按**最终这批**挂旗 —— 旗子上的
+        数始终对得上产物里的候选；重采样过程留在 `view.structural_resample`。
         """
         _drift_thr = _spiral_num(self.config, "all_drift_threshold", 0.5)
         _selfref_thr = _spiral_num(self.config, "all_selfref_threshold", 0.4)
+        # 本方法对同一 view 可能被重复调用（B/C/D-H 通道与收尾通道共用），
+        # 先摘掉上一轮由本方法挂上的两类旗/判词，再按最终候选重算：
+        # 否则「重采样已采用、自指率已降」时旧旗仍会留在产物里，
+        # 或未采用时同一旗被 append 两次。其他来源的旗一律不动。
+        view.quality_flags = [
+            f for f in (view.quality_flags or [])
+            if not (str(f).startswith("all_candidate_drift(")
+                    or str(f).startswith("all_candidate_selfref("))]
+        if str(view.quality_verdict or "").startswith(
+                ("all 层候选自指", "all 层候选漂移")):
+            view.quality_verdict = ""
         _drift = _all_candidate_drift_rate(view.candidates)
         if _drift > _drift_thr:
             view.quality_flags.append(
                 f"all_candidate_drift({_drift:.0%})")
             view.quality_verdict = f"all 层候选漂移：{_drift:.0%}"
         _selfref = _all_candidate_selfref_rate(view.candidates)
+        if _selfref > _selfref_thr:
+            if view.candidates and inp is not None:
+                try:
+                    _cands = [
+                        Candidate(**{k: v for k, v in dict(d).items()
+                                     if k in Candidate.__dataclass_fields__})
+                        for d in view.candidates if isinstance(d, dict)]
+                    # ★ 这里是 MetaDGTF（收尾编排类），而
+                    #   `_maybe_structural_resample` / `_expand` / `_dual_judge`
+                    #   都定义在 DGTF（单层类）上 —— 直接 self. 调用会
+                    #   AttributeError，被下面的 except 静默吞掉（实测
+                    #   hasattr(MetaDGTF, "_maybe_structural_resample") = False）。
+                    #   用一个短命 DGTF 实例当重采样器：展开、双判、all 层
+                    #   prompt 全走既有实现，不复制一份逻辑。
+                    _resampler = DGTF(
+                        "all", getattr(self, "llm", None), self.config)
+                    _resampler.verbose = bool(
+                        getattr(self, "verbose", False))
+                    _ret = _resampler._maybe_structural_resample(
+                        _cands, inp, view, selfref_rate=_selfref)
+                    if _ret:
+                        _after = _all_candidate_selfref_rate(
+                            [c.to_dict() for c in _ret])
+                        if _after < _selfref:
+                            view.candidates = [c.to_dict() for c in _ret]
+                            _selfref = _after
+                            self.vp(
+                                "   🧬 all 层自指修复：采用重采样候选"
+                                f"（{len(_cands)}→{len(_ret)} 条）")
+                except Exception as _e:  # noqa: BLE001
+                    logger.warning(
+                        "all 自指重采样失败（保留原判）：%s", _e)
+            elif inp is None and not getattr(
+                    view, "structural_resample", None):
+                # 没有圈级 Input（单测/直调）时不重采样，但把「为什么没做」
+                # 留痕，免得跟「做了但没改善」混成一种。
+                view.structural_resample = {
+                    "trigger": "selfref", "triggered": False,
+                    "reason": "no_inp", "adopted": False,
+                    "selfref_before": _selfref, "selfref_after": None,
+                }
         if _selfref > _selfref_thr:
             view.quality_flags.append(
                 f"all_candidate_selfref({_selfref:.0%})")
@@ -18852,7 +19074,9 @@ class MetaDGTF:
             elif kind == "ing":
                 checked += 1
                 rr = getattr(view, "_ing_rephrase_ratio", None)
-                if rr is not None and float(rr) >= 0.5:
+                _rr_thr = _spiral_num(
+                    self.config, "qc_rephrase_ratio", 0.7)
+                if rr is not None and float(rr) >= _rr_thr:
                     violations.append(f"ing 复述率仍 {float(rr):.0%}")
                 elif (view.self_check or {}).get("ing_rephrased"):
                     violations.append("ing 仍被自省判为复述")
@@ -18913,11 +19137,20 @@ class MetaDGTF:
                     print(f"   📝 self-check 反馈写入池：{_msg[:120]}")
 
         _sc_rephrase = (bool(_sc.get("ing_rephrased")) if _sc else False)
+        # ★ 与质量旗标同一把尺子：spiral.qc_rephrase_ratio（当前 0.7）。
+        #   旧代码这里硬编码 0.5，于是 69% 会先被判 idle、旗标却不亮
+        #   （旗标读配置 0.7）——同一条读数两套判据。统一后 0.5~阈值
+        #   只留 rephrase_ratio 读数，不判 idle。
+        _rr_thr = _spiral_num(self.config, "qc_rephrase_ratio", 0.7)
         _direct_rephrase = (getattr(view, "_ing_rephrase_ratio", 0.0)
-                            >= 0.5)
+                            >= _rr_thr)
         _rr_ratio = getattr(view, "_ing_rephrase_ratio", None)
-        _rr_str = (f"{_rr_ratio:.0%}"
-                   if _rr_ratio is not None else "n/a")
+        _rr_hits = int(getattr(view, "_ing_rephrase_hits", 0) or 0)
+        _rr_total = int(getattr(view, "_ing_rephrase_total", 0) or 0)
+        _rr_str = (f"{_rr_ratio:.0%} ({_rr_hits}/{_rr_total})"
+                   if _rr_ratio is not None and _rr_total > 0
+                   else (f"{_rr_ratio:.0%}"
+                         if _rr_ratio is not None else "n/a"))
         _is_meta_or_duel = (entry in ("all", "both"))
         _rephrase_detected = _direct_rephrase or _sc_rephrase
 
@@ -21481,6 +21714,7 @@ class MetaDGTF:
                 "r": view.rounds_run or rounds_n,
                 "rounds_n": rounds_n,
                 "sp": sp,
+                "inp": inp,
             })
 
         # [fix-99] self 记忆：按层写各自的桶，不再 4 个线程抢同一个 list。
@@ -22632,6 +22866,9 @@ class MetaDGTF:
             self._append_self_text(entry, view)
 
         state["view"] = view
+        # ★ [v2.4.2 自指修复] 层收尾需要最后一圈的 Input 才能重采样；
+        #   两条通道（serial / B/C/D-H）共用 `_finalize_layer_common`。
+        state["inp"] = inp
         return view
 
     def _b_pre_layer(self, entry: str, r: int):
@@ -23697,7 +23934,9 @@ class MetaDGTF:
         view.quality_verdict = _dg._quality_verdict(
             view.quality_flags, view)
         if entry == "all":
-            self._flag_all_drift(view)
+            # 自指超阈时用**最后一圈的 Input** 重采样一次（跨圈合并后，
+            # 候选描述是自指率的唯一来源）；两条通道都把 inp 打包进 state。
+            self._flag_all_drift(view, state.get("inp"))
         if view.quality_flags:
             self.vp("   ⚑ 合并后质量线索："
                     + ", ".join(view.quality_flags))
@@ -34969,7 +35208,7 @@ DEFAULT_CONFIG = {
         "dedup_candidate_similarity": 0.70,
         "dedup_amp_overlap": 0.60,
         "dedup_amp_similarity": 0.62,
-        "qc_rephrase_ratio": 0.5,
+        "qc_rephrase_ratio": 0.7,
         "qc_both_ratio": 0.6,
         # ★ 结构复检：立场全同且论据类型单一/模板重复高时，
         #   带提示重判**一次**；只在结构变多样时采用，否则保留原判。

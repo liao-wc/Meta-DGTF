@@ -1,0 +1,30 @@
+{
+ "schema": "dgtf.sa_dialog_capability_probe.v1",
+ "ts": "2026-11-23T17:33:00+08:00",
+ "app": "2.16.4",
+ "endpoint": "/api/super_agent/unified/run",
+ "results": [
+  {
+   "name": "chat",
+   "elapsed": 4.1,
+   "status": "done",
+   "chars": 12,
+   "head": "你好！有什么可以帮你的？"
+  },
+  {
+   "name": "long",
+   "elapsed": 3.1,
+   "status": "done",
+   "chars": 77,
+   "head": "长任务完成：2/2 步完成\n1. write tmp/sa_probe.txt ok（2 B）\n2. verify tmp/sa_probe.txt ok"
+  },
+  {
+   "name": "delivery",
+   "elapsed": 16.4,
+   "status": "done",
+   "chars": 161,
+   "head": "源码交付完成：branch=autonomy/20261123-173231-f2b92f · commit=63e4aba4fe7e · worktree=C:\\Users\\18432\\AppData\\Local\\Temp\\sa_deliver_6fz80gip\\20261123-173231-f2b92f · 待合并"
+  }
+ ],
+ "ok": true
+}
