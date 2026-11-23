@@ -1,8 +1,8 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1795471472.242414,
- "n": 57,
+ "ts": 1795471610.169285,
+ "n": 59,
  "fails": [],
  "warnings": [
   "V2 自动策略按设计冻结：自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
@@ -16,17 +16,17 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 9ms"
+   "detail": "code=200 27ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 21ms"
+   "detail": "code=200 497ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 14ms"
+   "detail": "code=200 635ms"
   },
   {
    "name": "GET /api/tasks",
@@ -36,57 +36,57 @@
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 49ms"
+   "detail": "code=200 42ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 17ms"
+   "detail": "code=200 26ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 15ms"
+   "detail": "code=200 11ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 338ms"
+   "detail": "code=200 295ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 67ms"
+   "detail": "code=200 57ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 250ms"
+   "detail": "code=200 182ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 73ms"
+   "detail": "code=200 52ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 14ms"
+   "detail": "code=200 11ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 34ms"
+   "detail": "code=200 23ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 216ms"
+   "detail": "code=200 96ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 15ms"
+   "detail": "code=200 27ms"
   },
   {
    "name": "静态缓存版本一致",
@@ -272,6 +272,16 @@
    "name": "App 版本一致性",
    "ok": true,
    "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.116\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.116\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.116\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
+  },
+  {
+   "name": "App 冷启动预算 ≤ 10s",
+   "ok": true,
+   "detail": "startup=4.41s"
+  },
+  {
+   "name": "App 启动预算检查脚本存在",
+   "ok": true,
+   "detail": ""
   },
   {
    "name": "UI 自动化回归",

@@ -161,6 +161,16 @@ def main() -> int:
         ck("App 版本一致性", _vr.returncode == 0, (_vr.stderr or _vr.stdout or "")[-600:])
     except Exception as _exc:
         ck("App 版本一致性", False, "%s: %s" % (type(_exc).__name__, _exc))
+    try:
+        _st = json.loads((ROOT / "docs" / "app_startup_latest.json")
+                         .read_text(encoding="utf-8", errors="replace"))
+        ck("App 冷启动预算 ≤ 10s", bool(_st.get("ok")) and
+           float(_st.get("startup_s") or 999) <= float(_st.get("budget_s") or 10),
+           "startup=%ss" % _st.get("startup_s"))
+    except Exception as _exc_st:
+        ck("App 冷启动预算 ≤ 10s", False, str(_exc_st)[:160])
+    ck("App 启动预算检查脚本存在",
+       (ROOT / "scripts" / "app_startup_budget_check.py").is_file())
     if os.environ.get("DGTF_UI_TEST", "1").strip().lower() not in ("0", "false", "off", "no"):
         try:
             _ui = subprocess.run([sys.executable, str(ROOT / "scripts" / "ui_automation_check.py"),
