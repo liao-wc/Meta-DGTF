@@ -1433,6 +1433,7 @@ async function pollLanes() {
 async function pollTask(id) {
   if (!polls[id]) polls[id] = { offset: 0, final: false };
   const p = polls[id];
+  p.fail = 0;
   try {
     const st = await api('/api/tasks/' + id);
     taskData[id] = st;
@@ -1469,6 +1470,19 @@ async function pollTask(id) {
       }
     }
   } catch (e) {
+    // ★ 2026-11-23：长任务日志/质量计算变重时，单次轮询超时不应让日志永久定格。
+    //   运行中遇到瞬时错误：退避重试（最多 12 次），不把任务误标成 error。
+    const _cur = taskData[id] || {};
+    const _curRun = String(_cur.status || '') === 'running'
+      || String(_cur.status || '') === 'queued';
+    if (_curRun) {
+      p.fail = Number(p.fail || 0) + 1;
+      if (p.fail <= 12) {
+        clearTimeout(p.timer);
+        p.timer = setTimeout(function () { pollTask(id); }, 2500);
+        return;
+      }
+    }
     if (taskData[id]) { taskData[id].status = 'error'; taskData[id].error = e.message; renderTasks(); }
   }
 }
@@ -1774,7 +1788,23 @@ function saHistoryAllRows() {
       seen[k] = 1;
       out.push(x);
     });
+  function _histActive(x) {
+    if (!x) return 0;
+    const st = String(x.status || '').toLowerCase();
+    if (x.running || st === 'running' || st === 'queued' || st === 'pending') return 1;
+    const ids = [String(window.__saCurrentSid || ''),
+                 String(window.__saCurrentRunId || ''),
+                 String(window.__mainSaSession || ''),
+                 String(window.__childSaSession || '')];
+    try {
+      if (typeof activeChat !== 'undefined' && activeChat) ids.push(String(activeChat));
+      if (typeof dshConversationId !== 'undefined' && dshConversationId) ids.push(String(dshConversationId));
+    } catch (_) {}
+    return ids.indexOf(String(x.id || '')) >= 0 ? 1 : 0;
+  }
   out.sort(function (a, b) {
+    const _act = _histActive(b) - _histActive(a);
+    if (_act) return _act;
     return Number(b.updated_at || 0) - Number(a.updated_at || 0);
   });
   return out;
@@ -10483,6 +10513,7 @@ async function startRun() {
    ★ 覆盖率必须一起显示：packed.json 与 run.json 都是后来才加的，历史产物大量缺失。
      把「3/296 轮有读数」印出来，别拿部分当全体报累计值。 */
 let dashData = null;
+let dashBusy = false;
 
 function fmtTok(n) {
   const v = Number(n) || 0;
@@ -10862,6 +10893,8 @@ function _dashSignature(d) {
 }
 
 async function loadDash() {
+  if (dashBusy) return;
+  dashBusy = true;
   try {
     const _sb = $('#stats-body');
     if (_sb && !_sb.querySelector('#dash-hierarchy-readout') && !_sb.querySelector('.dash-readout')) {
@@ -10872,6 +10905,8 @@ async function loadDash() {
     const d = await api('/api/dashboard' + _fresh);
     window.__dashLoaded = true;
     dashData = d;
+    const _asof = $('#stats-asof');
+    if (_asof) _asof.textContent = new Date().toLocaleTimeString('zh-CN', {hour12: false});
     const _sig = _dashSignature(d);
     if (_sb && window.__dashSig === _sig && _sb.children.length) {
       loadLatestReadout();
@@ -10892,6 +10927,8 @@ async function loadDash() {
   } catch (e) {
     const box = $('#stats-body');
     if (box) box.innerHTML = `<div class="muted">读取失败：${esc(e.message)}</div>`;
+  } finally {
+    dashBusy = false;
   }
 }
 
@@ -17113,8 +17150,11 @@ initDgtfAgentConfig();
      接口侧不用怕：`dashboard.scan()` 有**目录签名缓存**，余额自带 **15s 缓存** ⇒ 不会打爆。 */
   setInterval(() => {
     const p = $('#dash-stats');
-    if (p && p.classList.contains('active') && document.visibilityState !== 'hidden') loadDash();
-  }, 30000);
+    const sheet = document.getElementById('sheet');
+    if (p && p.classList.contains('active') && sheet
+        && !sheet.classList.contains('hidden')
+        && document.visibilityState !== 'hidden') loadDash();
+  }, 5000);
 
   paintWelcome();                    // ★ R40：首屏欢迎语按时段写一次
   refreshHotTopics();                // ★ DSH Agent 追踪分析热门领域

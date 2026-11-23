@@ -523,13 +523,46 @@ def recover_orphans() -> list[dict]:
                     float(meta["ended_at"]) - float(meta["started_at"]), 1)
         except (TypeError, ValueError):
             pass
+        # ★ 2026-11-23：孤儿任务也要留产物/日志/json，不能只剩一个 interrupted 标记。
+        _logp = oi.OUTPUTS_DIR / (tid + ".run.log")
+        _task = {
+            "id": tid, "question": meta.get("question") or "",
+            "log": str(_logp), "status": "interrupted",
+            "exit_code": meta.get("exit_code"),
+            "partial": bool(meta.get("partial")), "mock": bool(meta.get("mock")),
+            "opts": meta.get("opts") or {}, "mode": meta.get("mode") or {},
+            "created_at": meta.get("created_at"), "started_at": meta.get("started_at"),
+            "ended_at": meta.get("ended_at"), "error": meta.get("error", ""),
+            "cmd": meta.get("cmd") or [], "cancelled": False, "timeout": False,
+        }
+        try:
+            _raw = _logp.read_text(encoding="utf-8", errors="replace") if _logp.is_file() else ""
+            _partial = _build_partial_md(_task, _raw)
+            if _partial:
+                _name = (time.strftime("%Y%m%d_%H%M%S") + "_"
+                         + _safe_name(str(_task.get("question") or "")) + ".md")
+                (oi.OUTPUTS_DIR / _name).write_text(
+                    _partial, encoding="utf-8", newline="")
+                _task["output_name"] = _name
+                _task["partial"] = True
+            _archive(_task, "interrupted")
+            meta.update({
+                "status": "interrupted", "partial": bool(_task.get("partial")),
+                "output_name": _task.get("output_name"),
+                "archive_log": _task.get("archive_log", ""),
+                "archive_json": _task.get("archive_json", ""),
+                "live": False,
+            })
+        except Exception:  # noqa: BLE001
+            pass
         try:
             jp.write_text(json.dumps(meta, ensure_ascii=False, indent=2),
                           encoding="utf-8")
         except OSError:
             continue
         out.append({"id": tid, "question": meta.get("question"),
-                    "status": "interrupted"})
+                    "status": "interrupted",
+                    "output_name": meta.get("output_name") or ""})
     return out
 
 

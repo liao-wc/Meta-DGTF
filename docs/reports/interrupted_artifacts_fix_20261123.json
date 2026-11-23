@@ -1,0 +1,17 @@
+{
+ "schema": "dgtf.interrupted_artifacts_fix.v1",
+ "ts": "2026-11-23T15:45:00+08:00",
+ "task": "20261123_145544_88dd5f",
+ "status": "interrupted",
+ "preserved": {
+  "md": "outputs/20261123_154335_我的简历有哪些技能.md（291708 B）",
+  "log": "outputs/20261123_154335_我的简历有哪些技能.run.log（324812 B）",
+  "json": "outputs/20261123_154335_我的简历有哪些技能.run.json",
+  "layers": "修行/研究/对撞 各自 .md/.run.log/.json"
+ },
+ "fix": [
+  "recover_orphans 现在按日志重建部分产物并归档日志/json/分层",
+  "手动终止沿用 _finalize 归档部分产物"
+ ],
+ "ok": true
+}

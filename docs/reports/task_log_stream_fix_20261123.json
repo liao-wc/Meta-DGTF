@@ -1,0 +1,18 @@
+{
+ "schema": "dgtf.task_log_stream_fix.v1",
+ "ts": "2026-11-23T15:40:00+08:00",
+ "task": "20261123_145544_88dd5f",
+ "symptom": "UI 日志停在 [layer-sched] 任意跳转",
+ "root_cause": "运行中 /api/tasks/<id> 每次轮询计算 quality_actual，日志/产物增大后超时；前端 catch 后不再重试，日志永久定格",
+ "engine_continues": true,
+ "post_sched_log_examples": [
+  "↪ [layer-sched] 任意跳转 → all",
+  "【0】修行 DGTF（螺旋上限 2 圈）",
+  "15:37:33 圈 1/2 展开"
+ ],
+ "fix": [
+  "运行中任务跳过 quality_actual",
+  "前端瞬时轮询失败退避重试 12 次"
+ ],
+ "ok": true
+}
