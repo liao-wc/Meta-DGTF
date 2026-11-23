@@ -5,12 +5,12 @@
 一个**单文件四层螺旋推理引擎** + **V2 三平面核心** + **本地 Web 工作台**：
 修行 / 研究 / 对撞 / 元，跑出可审计、可回放、可融合的产物。
 
-- **当前版本**：V2.4.1（引擎 V2.4.1 / App 2.16.106；DSH 韧性（健康状态 + 熔断降级 + profile 预检）；本地语音输入（SenseVoice，本地失败回退官方 ASR）+ 本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫）
+- **当前版本**：V2.4.1（引擎 V2.4.1 / App 2.16.107；DSH 韧性（健康状态 + 熔断降级 + profile 预检）；本地语音输入（SenseVoice，本地失败回退官方 ASR）+ 本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫）
 - **生产引擎**：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py
 - **发布说明**：docs/releases/V2.4.1.md
 - **状态快照**：docs/项目状态快照_20261114.md
 - **V2 核心**：dgtf_engine/dgtf_v2/
-- **人用界面**：dgtf_app/（App 2.16.106，DSH 健康可见 + 连续失败切本地 + 自动拉起 + profile 预检 + 发送提速 + 读数台 + 本地链路两段守护 + 道生专属模式 + DSH 本对话实时镜像 + 健康读数缓存）
+- **人用界面**：dgtf_app/（App 2.16.107，DSH 健康可见 + 连续失败切本地 + 自动拉起 + profile 预检 + 发送提速 + 读数台 + 本地链路两段守护 + 道生专属模式 + DSH 本对话实时镜像 + 健康读数缓存）
 - **本地链路**：dgtf_local_llm/（8772 推理服务，fp32 底座 + CUDA graph 采样/复用）+ scripts/local_model/openai_shim.py（8773 OpenAI 适配层）
 - **融合实现**：单引擎内联（Meta-DGTF-V2.4.1.py）；V2.1 外部模块仅作回滚参考
 - **历史清单**：dgtf_engine/dgtf_v2/history_manifest.json
@@ -278,7 +278,7 @@ local_model\envs\dgtf_llm_env\Scripts\python.exe -m pip check
 
 | 路径 | 是什么 |
 |---|---|
-| dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py | 当前生产引擎（App 2.16.106 冻结） |
+| dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py | 当前生产引擎（App 2.16.107 冻结） |
 | dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.19.py | 上一基线（输入驱动自动模式 + 动态调整） |
 | dgtf_local_llm/ + scripts/local_model/openai_shim.py | 本地链路：8772 推理服务 / 8773 OpenAI 适配层 |
 | configs/本地模型-全链路.yaml | App 本地档预设（零 API 成本链路） |
@@ -340,11 +340,11 @@ local_model\envs\dgtf_llm_env\Scripts\python.exe -m pip check
 
 ## 九、当前收束
 
-- 版本：引擎 V2.4.1（App 2.16.106 最终冻结）
+- 版本：引擎 V2.4.1（App 2.16.107 最终冻结）
 - 历史版本：178 个快照（V1.0 → V2.0.0）
 - 能力轴：17 条，readiness=1.00
 - 行为臂：5 个（v1_spiral / v1_frontier / v2_contract / v2_pareto / fusion_full）
-- 当前状态：App 2.16.106 私有冻结；引擎 V2.4.1；门禁 395/395
+- 当前状态：App 2.16.107 私有冻结；引擎 V2.4.1；门禁 395/395
 - 历史发布说明：docs/releases/ 仅作历史归档；App 不再发版
 - **优化交付（Round 1–83）**：`docs/最终交付说明-20261026.md`、
   `docs/验收总览-20261026.md`、`docs/ab_evidence_20261025.md`（§1–§78）
