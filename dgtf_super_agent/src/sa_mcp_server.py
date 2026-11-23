@@ -50,6 +50,8 @@ TOOLS = [
     {"name": "sa_journal", "description": "Read SA self-kernel journal entries",
      "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer"}},
                      "additionalProperties": False}},
+    {"name": "sa_capability_audit", "description": "Run SA capability audit (33 checks)",
+     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
 ]
 
 
@@ -130,6 +132,14 @@ def _remember(domain: str, facts: dict, evidence=None) -> dict:
         return {"ok": False, "error": str(exc)[:300]}
 
 
+def _audit() -> dict:
+    try:
+        from . import capability_audit
+        return capability_audit.audit()
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
 def _journal(limit=50) -> dict:
     try:
         from . import self_kernel
@@ -172,7 +182,8 @@ DISPATCH = {"sa_status": lambda a: _status(), "sa_facts": lambda a: _facts(),
             "sa_browser_type": lambda a: _browser_type(a.get("text") or ""),
             "sa_remember": lambda a: _remember(a.get("domain") or "general",
                                                a.get("facts") or {}, a.get("evidence") or []),
-            "sa_journal": lambda a: _journal(a.get("limit") or 50)}
+            "sa_journal": lambda a: _journal(a.get("limit") or 50),
+            "sa_capability_audit": lambda a: _audit()}
 
 
 RESOURCES = [

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.77"
+APP_VERSION = "2.16.78"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -25333,6 +25333,31 @@ class Handler(BaseHTTPRequestHandler):
                                    "message": {"role": "sa", "text": _reply}})
             except Exception as _exc_chat:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_chat)[:300]}, 500)
+        if p == "/api/self/sa_mcp":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                _rp_mcp = self._read_json() or {}
+                _tool = str(_rp_mcp.get("tool") or "sa_status")
+                _args = dict(_rp_mcp.get("args") or {})
+                import subprocess as _sp_mcp
+                from dgtf_super_agent.src.mcp_client import MCPClient as _MC
+                _root_mcp = Path(__file__).resolve().parent.parent
+                _c_mcp = _MC("sa", [sys.executable, "-m",
+                                     "dgtf_super_agent.src.sa_mcp_server"],
+                             cwd=str(_root_mcp), timeout=90,
+                             env={"PYTHONIOENCODING": "utf-8"})
+                try:
+                    _c_mcp.start()
+                    _res_mcp = _c_mcp.call_tool(_tool, _args)
+                    return self._json({"ok": bool(_res_mcp.get("ok")),
+                                       "tool": _tool,
+                                       "output": _res_mcp.get("output", "")[:12000]})
+                finally:
+                    _c_mcp.close()
+            except Exception as _exc_mcp_post:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_mcp_post)[:300]}, 500)
         if p == "/api/self/douyin_creator":
             if not self._guard(mutate=True):
                 return
