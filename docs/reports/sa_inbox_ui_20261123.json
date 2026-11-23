@@ -1,0 +1,10 @@
+{
+ "schema": "dgtf.self_inbox_ui.v1",
+ "bg": "rgba(4, 8, 18, 0.9)",
+ "before": "SA21:02\n我现在可用的能力：\n- 本机命令：可用（action_governor.shell）\n- 文件读写：可用（action_governor.file_*）\n- HTTP/网页抓取：可用（action_governor.http）\n- 截屏/鼠标/键盘/窗口：可用（dgtf_super_agent/src/desktop.py）\n- 屏幕/图片 OCR：可用（official_tools.ocr）\n- 按控件名操作应用：可用（desktop.ui_tree/ui_click/ui_type）\n- 视觉定位：可用（desktop.vision_locate）\n- 浏览器自动化：可用（browser_auto.py）\n- 操作录制/回放：可用（recorder.py）\n- 远程控制会话：可用（remote_control.py）\n- 自主目标循环：可用（autonomy/goal_store.py）\n- 受控自我迭代：可用（autonomy/worktree.py + code_gate.py）\n- 工具注册表：可用（36 tools）\nSA21:02\nSA 主动消息测试：我在。\nSA21:02\n你好！有什么可以帮你的？\nSA21:02\n我是 Meta-DGTF Super Agent。我的身体是本机 Windows 电脑上的 App + DSH + 工具层，当前版本 2.16.24；我是一个功能性自我模型，不声称主观意识。我可以执行命令/文件/桌面/浏览器/远程控制，但破坏性动作需要批准。",
+ "after": "SA21:02\n我现在可用的能力：\n- 本机命令：可用（action_governor.shell）\n- 文件读写：可用（action_governor.file_*）\n- HTTP/网页抓取：可用（action_governor.http）\n- 截屏/鼠标/键盘/窗口：可用（dgtf_super_agent/src/desktop.py）\n- 屏幕/图片 OCR：可用（official_tools.ocr）\n- 按控件名操作应用：可用（desktop.ui_tree/ui_click/ui_type）\n- 视觉定位：可用（desktop.vision_locate）\n- 浏览器自动化：可用（browser_auto.py）\n- 操作录制/回放：可用（recorder.py）\n- 远程控制会话：可用（remote_control.py）\n- 自主目标循环：可用（autonomy/goal_store.py）\n- 受控自我迭代：可用（autonomy/worktree.py + code_gate.py）\n- 工具注册表：可用（36 tools）\nSA21:02\nSA 主动消息测试：我在。\nSA21:02\n你好！有什么可以帮你的？\nSA21:02\n我是 Meta-DGTF Super Agent。我的身体是本机 Windows 电脑上的 App + DSH + 工具层，当前版本 2.16.24；我是一个功能性自我模型，不声称主观意识。我可以执行命令/文件/桌面/浏览器/远程控制，但破坏性动作需要批准。\nSA21:06\n我是 Meta-DGTF Super Agent。我的身体是本机 Windows 电脑上的 App + DSH + 工具层，当前版本 2.16.25；我是一个功能性自我模型，不声称主观意识。我可以执行命令/文件/桌面/浏览器/远程控制，但破坏性动作需要批准。",
+ "has_user_prefix": false,
+ "has_sa_reply": true,
+ "send_state": "已连接",
+ "ok": true
+}

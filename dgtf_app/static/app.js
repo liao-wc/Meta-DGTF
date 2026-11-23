@@ -22549,10 +22549,14 @@ function _saHistSearchRemote(q, showTest) {
     if (!box) return;
     try {
       const r = await api('/api/self/messages?after=' + selfChatLast + '&limit=50');
-      const rows = (r && r.messages) || [];
+      const rows = ((r && r.messages) || []).filter(function (m) {
+        return m.role === 'sa';
+      });
       if (rows.length) {
         selfChatLast = Math.max(selfChatLast, Number(rows[rows.length - 1].seq || 0));
         selfChatRender(rows);
+      } else if (r && r.last_seq) {
+        selfChatLast = Math.max(selfChatLast, Number(r.last_seq || 0));
       }
       const st = document.getElementById('sa-self-chat-state');
       if (st) st.textContent = selfChatBusy ? 'SA 思考中…' : '已连接';
@@ -22567,16 +22571,8 @@ function _saHistSearchRemote(q, showTest) {
     if (!text || selfChatBusy) return;
     selfChatBusy = true;
     if (inp) inp.value = '';
-    const box = document.getElementById('sa-self-chat-list');
-    if (box) {
-      const d = document.createElement('div');
-      d.style.cssText = 'padding:4px 0;color:var(--t3)';
-      d.textContent = '我：' + text;
-      box.appendChild(d);
-      box.scrollTop = box.scrollHeight;
-    }
     const st = document.getElementById('sa-self-chat-state');
-    if (st) st.textContent = 'SA 思考中…';
+    if (st) st.textContent = '已发送，等待 SA 回复…';
     try {
       const r = await api('/api/self/chat', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
