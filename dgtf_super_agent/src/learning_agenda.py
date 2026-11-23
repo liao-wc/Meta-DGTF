@@ -57,12 +57,18 @@ DOMAINS = {
                 "keys": ["overview", "architecture", "features",
                          "api_map", "workflows", "tests", "evidence",
                          "limitations", "docs_index"]},
+    "code_deep": {"label": "底层原理", "ttl": 2592000,
+                  "keys": ["loop", "goal_store", "safety", "worktree",
+                           "policy", "action_governor", "self_kernel",
+                           "self_iteration", "learning_agenda",
+                           "host_profile", "server", "governor"]},
 }
 
 # User-required order: whole project -> source-code level -> system software/hardware.
 ROADMAP = [
     {"id": "project", "label": "项目全貌", "domains": ["project"]},
     {"id": "code", "label": "本机底层代码", "domains": ["code"]},
+    {"id": "deep_code", "label": "底层原理", "domains": ["code_deep"]},
     {"id": "system", "label": "系统软硬件", "domains": ["hardware", "software", "dev", "files", "services", "processes", "network"]},
 ]
 DEFAULT_SCOPE = list(DOMAINS)
@@ -427,6 +433,23 @@ def _probe_project() -> dict:
             "summary": r.get("summary")}
 
 
+def _probe_code_deep() -> dict:
+    from . import deep_code
+    facts = get_facts().get("facts") or {}
+    mid = deep_code.pick_next(facts)
+    if not mid:
+        return {"facts": {}, "evidence": [], "summary": "底层原理已全部覆盖"}
+    r = deep_code.learn(mid)
+    k = r.get("knowledge") or {}
+    return {"facts": {mid: {"role": k.get("role"),
+                            "lines": k.get("lines"),
+                            "classes": [c.get("name") for c in (k.get("classes") or [])],
+                            "functions": [f.get("name") for f in (k.get("functions") or [])][:20],
+                            "invariants": k.get("invariants"),
+                            "compiled": k.get("compiled")}},
+            "evidence": [r.get("report")], "summary": r.get("summary")}
+
+
 def _probe_code() -> dict:
     from . import code_learning
     r = code_learning.learn()
@@ -447,6 +470,7 @@ def _probe_code() -> dict:
 PROBES = {
     "hardware": _probe_hardware, "software": _probe_software,
     "code": _probe_code, "project": _probe_project,
+    "code_deep": _probe_code_deep,
     "dev": _probe_dev, "files": _probe_files, "services": _probe_services,
     "processes": _probe_processes, "network": _probe_network,
     "dgtf": _probe_dgtf, "tools": _probe_tools,
@@ -472,6 +496,9 @@ def status() -> dict:
     scope = get_scope()
     _idx = max(0, min(len(ROADMAP) - 1, int(d.get("stage_index") or 0)))
     _st = _stage_info(_idx)
+    _np = d.get("next_plan") or _plan(_idx).get("selected")
+    if _st.get("domains") and (_np or {}).get("domain") not in _st.get("domains"):
+        _np = _plan(_idx).get("selected")
     return {"ok": True, "enabled": bool(d.get("enabled", True)),
             "interval_s": float(d.get("interval_s") or INTERVAL),
             "runs": int(d.get("runs") or 0),
@@ -483,7 +510,7 @@ def status() -> dict:
             "scope": scope, "scope_labels": _scope_labels(scope.get("domains") or []),
             "last_plan": d.get("last_plan") or {},
             "last_result": d.get("last_result") or "",
-            "next_plan": d.get("next_plan") or _plan(_idx).get("selected"),
+            "next_plan": _np,
             "facts_count": len((get_facts().get("facts") or {})),
             "mode": "knowledge-gap-planner",
             "stage": _st, "stages": [{"id": x.get("id"), "label": x.get("label"), "domains": x.get("domains")} for x in ROADMAP],

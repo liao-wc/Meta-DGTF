@@ -1,0 +1,352 @@
+{
+ "schema": "dgtf.deep_code_learning.v1",
+ "ts": "2026-11-23T21:55:00+08:00",
+ "app": "2.16.33",
+ "modules_total": 12,
+ "modules": [
+  {
+   "id": "loop",
+   "file": "dgtf_super_agent/src/autonomy/loop.py",
+   "lines": 401,
+   "role": "自主循环调度器：传感器→策略→安全门/人类门→执行→校验→评审→写入记忆",
+   "classes": [
+    "AutonomyLoop"
+   ],
+   "functions": [
+    "_wants_self_modify",
+    "run_once"
+   ],
+   "invariants": [
+    "安全门在 store.start 之前裁决",
+    "审批只消费一次",
+    "校验失败不落 done",
+    "人类问题挂起后下一 tick 可恢复"
+   ],
+   "compiled": true
+  },
+  {
+   "id": "goal_store",
+   "file": "dgtf_super_agent/src/autonomy/goal_store.py",
+   "lines": 298,
+   "role": "目标账本：持久目标、状态迁移、owner/heartbeat/lease、stale 恢复与证据",
+   "classes": [
+    "GoalStore"
+   ],
+   "functions": [
+    "_pid_alive",
+    "_now",
+    "_atomic_write",
+    "seed_phases"
+   ],
+   "invariants": [
+    "状态迁移原子写",
+    "owner_pid/heartbeat 用于 stale 判定",
+    "失败保留 last_error/证据，不静默删除"
+   ],
+   "compiled": true
+  },
+  {
+   "id": "safety",
+   "file": "dgtf_super_agent/src/autonomy/safety.py",
+   "lines": 203,
+   "role": "安全/审批层：不可逆动作分类、ApprovalStore 幂等审批、SafetyGate 裁决",
+   "classes": [
+    "ApprovalStore",
+    "SafetyGate"
+   ],
+   "functions": [
+    "_text_of",
+    "classify",
+    "_atomic_write"
+   ],
+   "invariants": [
+    "同 goal+签名 pending/approved 幂等",
+    "rejected 绝不调用 runner",
+    "批准后 consume 防重复执行"
+   ],
+   "compiled": true
+  },
+  {
+   "id": "worktree",
+   "file": "dgtf_super_agent/src/autonomy/worktree.py",
+   "lines": 238,
+   "role": "隔离工作区：git worktree 创建/清理/合并；主工作区脏时拒绝合并",
+   "classes": [
+    "WorktreeManager"
+   ],
+   "functions": [
+    "_run",
+    "_run_cancellable",
+    "_cleanup_stale_worktrees"
+   ],
+   "invariants": [
+    "主工作区 dirty 时拒绝 merge",
+    "合并失败 abort",
+    "临时分支/worktree 必须清理"
+   ],
+   "compiled": true
+  },
+  {
+   "id": "policy",
+   "file": "dgtf_super_agent/src/autonomy/policy.py",
+   "lines": 198,
+   "role": "目标策略：显式来源、积压/传感器异常提议、失败冷却、任务构建",
+   "classes": [
+    "Policy"
+   ],
+   "functions": [],
+   "invariants": [
+    "目标来源显式记录",
+    "6 小时内同名失败抑制",
+    "不隐藏策略新增目标"
+   ],
+   "compiled": true
+  },
+  {
+   "id": "action_governor",
+   "file": "dgtf_super_agent/src/dgtf_arch/action_governor.py",
+   "lines": 895,
+   "role": "执行体：工具注册、计划/风险分类、审批/审计、shell/文件/桌面/HTTP 执行",
+   "classes": [],
+   "functions": [
+    "_audit",
+    "_res",
+    "_safe_args",
+    "classify",
+    "fast_plan",
+    "plan_action",
+    "_exec",
+    "_pending_path",
+    "verify_audit",
+    "handle"
+   ],
+   "invariants": [
+    "执行前 plan/approval/audit",
+    "工具参数安全裁剪",
+    "破坏性动作需审批"
+   ],
+   "compiled": true
+  },
+  {
+   "id": "self_kernel",
+   "file": "dgtf_super_agent/src/self_kernel.py",
+   "lines": 543,
+   "role": "自我模型：state/journal、能力/限制/目标/技能/健康快照、确定性自指问答",
+   "classes": [],
+   "functions": [
+    "_now",
+    "_app_version",
+    "_default_state",
+    "load_state",
+    "_atomic_write",
+    "save_state",
+    "journal",
+    "append_journal",
+    "_json_rows",
+    "_goal_snapshot",
+    "_skills_snapshot",
+    "_memory_snapshot"
+   ],
+   "invariants": [
+    "state/journal 原子写",
+    "能力按真实探测报告",
+    "自指问答不编造，未知明确说未知"
+   ],
+   "compiled": true
+  },
+  {
+   "id": "self_iteration",
+   "file": "dgtf_super_agent/src/self_iteration.py",
+   "lines": 266,
+   "role": "受控自我修改：worktree→测试→审批→合并/回滚；保护敏感路径",
+   "classes": [],
+   "functions": [
+    "_now",
+    "_ensure",
+    "_path",
+    "_load",
+    "_save",
+    "_run",
+    "_safe_rel",
+    "_apply_change",
+    "propose",
+    "decide",
+    "rollback",
+    "list_iterations"
+   ],
+   "invariants": [
+    "主分支只经人工批准合并",
+    "敏感文件禁止自动改",
+    "回滚使用 git revert -m 1"
+   ],
+   "compiled": true
+  },
+  {
+   "id": "learning_agenda",
+   "file": "dgtf_super_agent/src/learning_agenda.py",
+   "lines": 621,
+   "role": "自主学习：事实/TTL/缺口评分/阶段门控/只读探针/聊天反馈",
+   "classes": [],
+   "functions": [
+    "_now",
+    "_today",
+    "_load",
+    "_save",
+    "get_scope",
+    "set_scope",
+    "_scope_labels",
+    "_scope_parse",
+    "maybe_scope",
+    "maybe_learn",
+    "get_facts",
+    "_put_facts"
+   ],
+   "invariants": [
+    "自主学习限定只读探针",
+    "用户范围/阶段为硬边界",
+    "事实必须带证据/时间/置信度"
+   ],
+   "compiled": true
+  },
+  {
+   "id": "host_profile",
+   "file": "dgtf_super_agent/src/host_profile.py",
+   "lines": 380,
+   "role": "本机档案：只读采集 OS/硬件/软件/开发环境/目录/DGTF 路径，不采集凭据",
+   "classes": [],
+   "functions": [
+    "_now",
+    "_ps_json",
+    "_cmd_version",
+    "_platform_facts",
+    "_installed_apps",
+    "_startup",
+    "_browsers",
+    "_dev_tools",
+    "_dgtf_facts",
+    "collect",
+    "summary",
+    "load"
+   ],
+   "invariants": [
+    "只读采集",
+    "不采集凭据",
+    "事实/摘要与证据分离"
+   ],
+   "compiled": true
+  },
+  {
+   "id": "server",
+   "file": "dgtf_app/server.py",
+   "lines": 29852,
+   "role": "本地 App/HTTP 入口：API 路由、守卫、服务启动、面板与自治线程接线",
+   "classes": [
+    "_QuietThreadingHTTPServer",
+    "_TimedLock",
+    "Handler"
+   ],
+   "functions": [
+    "_file_mtime",
+    "_note_shutdown",
+    "_latest_readout_payload",
+    "_latest_hierarchy_payload",
+    "_display_answer_state",
+    "_display_safe_packed",
+    "_pack_only_payload",
+    "_safe_id",
+    "_safe_basename",
+    "_capture_screenshot",
+    "_capture_region",
+    "_maybe_gzip_json"
+   ],
+   "invariants": [
+    "写接口过 _guard",
+    "静态资源/API 版本一致",
+    "长任务异步/超时保护"
+   ],
+   "compiled": true
+  },
+  {
+   "id": "governor",
+   "file": "dgtf_app/super_agent_governor.py",
+   "lines": 101,
+   "role": "Super Agent 治理提示：路由、预算、记忆/技能召回与系统提示构建",
+   "classes": [],
+   "functions": [
+    "_safe",
+    "classify",
+    "_memory_block",
+    "build"
+   ],
+   "invariants": [
+    "记忆/技能仅作提示需重验",
+    "token/调用预算约束",
+    "危险操作提示审批"
+   ],
+   "compiled": true
+  }
+ ],
+ "reports": {
+  "combined": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\SA底层原理深读_20261123.md",
+  "per_module_dir": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\deep_code"
+ },
+ "skill": {
+  "name": "DGTF 底层原理深读",
+  "status": "active",
+  "success": 13
+ },
+ "stage": {
+  "index": 3,
+  "id": "system",
+  "label": "系统软硬件",
+  "domains": [
+   "hardware",
+   "software",
+   "dev",
+   "files",
+   "services",
+   "processes",
+   "network"
+  ],
+  "complete": false,
+  "missing": [
+   "software.installed_apps",
+   "software.startup",
+   "software.browsers",
+   "files.desktop",
+   "files.documents",
+   "files.downloads",
+   "services.services_total",
+   "services.services_running",
+   "processes.top_processes",
+   "network.adapters"
+  ],
+  "total_stages": 4
+ },
+ "next_plan": {
+  "domain": "software",
+  "title": "学习系统软件",
+  "action": "probe_software",
+  "reason": "缺少 installed_apps、startup、browsers",
+  "score": 30,
+  "keys": [
+   "installed_apps",
+   "startup",
+   "browsers"
+  ]
+ },
+ "chat_answers": {
+  "自主循环怎么保证审批不重复执行": "loop：自主循环调度器：传感器→策略→安全门/人类门→执行→校验→评审→写入记忆\n不变量：安全门在 store.start 之前裁决；审批只消费一次；校验失败不落 done；人类问题挂起后下一 tick 可恢复\n关键符号：AutonomyLoop、_wants_self_modify、run_once",
+  "安全审批的不变量是什么": "safety：安全/审批层：不可逆动作分类、ApprovalStore 幂等审批、SafetyGate 裁决\n不变量：同 goal+签名 pending/approved 幂等；rejected 绝不调用 runner；批准后 consume 防重复执行\n关键符号：ApprovalStore、SafetyGate、_text_of、classify、_atomic_write",
+  "自我模型状态怎么写入": "self_kernel：自我模型：state/journal、能力/限制/目标/技能/健康快照、确定性自指问答\n不变量：state/journal 原子写；能力按真实探测报告；自指问答不编造，未知明确说未知\n关键符号：_now、_app_version、_default_state、load_state、_atomic_write、save_state、journal、append_journal",
+  "工作区合并失败怎么办": "worktree：隔离工作区：git worktree 创建/清理/合并；主工作区脏时拒绝合并\n不变量：主工作区 dirty 时拒绝 merge；合并失败 abort；临时分支/worktree 必须清理\n关键符号：WorktreeManager、_run、_run_cancellable、_cleanup_stale_worktrees"
+ },
+ "ui": {
+  "ok": true,
+  "line": [
+   "自主学习：开启 · 阶段：系统软硬件 · 事实 38 · 下一目标：学习系统软件 · 已运行 16 次"
+  ]
+ },
+ "boundary": "只读 AST/静态分析 + py_compile；不执行/不修改源码。",
+ "ok": true
+}
