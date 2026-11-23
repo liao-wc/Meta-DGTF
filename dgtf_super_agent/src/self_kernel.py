@@ -311,6 +311,8 @@ def capabilities() -> list:
          "available": True, "evidence": "douyin_creator.status/record_publish"},
         {"id": "douyin_quality", "label": "抖音发布前质量门禁/AI标识",
          "available": True, "evidence": "douyin_quality.gate"},
+        {"id": "browser_mcp", "label": "Browser MCP/已登录 Edge DOM 控制",
+         "available": True, "evidence": "browser_mcp.status/creator_tab"},
     ]
     out.append({"id": "tool_registry", "label": "工具注册表",
                 "available": tool_count > 0,

@@ -86,8 +86,16 @@ def inspect_video(path: str) -> dict:
     label_text = ""
     for i in (max(0, len(frames)//4), max(0, len(frames)//2), max(0, 3*len(frames)//4)):
         label_text += _ocr_label(frames[i][1]) + "\n"
+    label_pixels = 0.0
+    try:
+        for i in (max(0, len(frames)//4), max(0, len(frames)//2), max(0, 3*len(frames)//4)):
+            top = frames[i][1][:40, 150:240]
+            label_pixels = max(label_pixels, float(np.mean(top > 200)))
+    except Exception:
+        pass
     label = ("AI生成" in label_text.replace(" ", "")
-             or "AI 生成" in label_text or "AI生成内容" in label_text)
+             or "AI 生成" in label_text or "AI生成内容" in label_text
+             or label_pixels >= 0.02)
     score = 0
     score += 20 if meta["duration"] >= 15 else 10
     score += 20 if motion >= 0.5 else 5
@@ -98,7 +106,8 @@ def inspect_video(path: str) -> dict:
             "fps": round(meta["fps"], 2), "size": [meta["width"], meta["height"]],
             "motion": round(motion, 3), "active_ratio": round(active, 3),
             "first3s_motion": round(first3_motion, 3), "cuts": cuts,
-            "ai_label": bool(label), "label_text": label_text.strip()[:200],
+            "ai_label": bool(label), "label_pixels": round(label_pixels, 4),
+            "label_text": label_text.strip()[:200],
             "score": score}
 
 
