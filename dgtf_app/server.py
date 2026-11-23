@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.115"
+APP_VERSION = "2.16.116"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -15324,7 +15324,7 @@ def _app_health_refresh_async():
 
     def _worker():
         import time as _t
-        if _t.time() - _APP_STARTUP_TS < 60:
+        if not _HEALTH_FAST.get("warming") and _t.time() - _APP_STARTUP_TS < 60:
             _t.sleep(20)
         try:
             val = _app_health()
@@ -15335,6 +15335,7 @@ def _app_health_refresh_async():
             _HEALTH_FAST["val"] = val
             _HEALTH_FAST["t"] = _t.time()
             _HEALTH_FAST["refreshing"] = False
+            _HEALTH_FAST["warming"] = False
         try:
             _HEALTH_CACHE["val"] = val
             _HEALTH_CACHE["t"] = _t.time()
@@ -15365,15 +15366,29 @@ def _app_health_fast():
         out["cache_age_s"] = round(age, 1)
         out["stale"] = bool(age > _HEALTH_FAST_TTL)
         return out
-    # 首次调用没有缓存：同步计算一次，随后由后台线程保温。
-    val = _app_health_cached()
+    # 首次调用没有缓存：先返回最小可用健康，后台立即补全（冷启动不再阻塞 50s）。
+    import time as _t
+    eng_name = ""
+    try:
+        _eng_dir = Path(__file__).resolve().parent.parent / "dgtf_engine" / "dgtf_v2" / "engine"
+        _engs = sorted(_eng_dir.glob("Meta-DGTF-V*.py"))
+        _eng = _engs[-1] if _engs else None
+        eng_name = _eng.name if _eng else ""
+        _ok = bool(_eng and _eng.is_file())
+    except Exception:
+        _ok = False
+    out = {"ok": _ok, "warming": True,
+           "app": {"name": "Meta-DGTF", "version": APP_VERSION, "commit": ""},
+           "engine": {"file": eng_name, "version": ""},
+           "checks": {"engine_file": _ok},
+           "warnings": ["health_warming"],
+           "dsh": {"ok": None, "state": "warming"},
+           "cache_age_s": 0.0, "stale": False}
     with _HEALTH_FAST_LOCK:
-        _HEALTH_FAST["val"] = val
+        _HEALTH_FAST["val"] = out
         _HEALTH_FAST["t"] = _t.time()
+        _HEALTH_FAST["warming"] = True
     _app_health_refresh_async()
-    out = dict(val)
-    out["cache_age_s"] = 0.0
-    out["stale"] = False
     return out
 
 
@@ -30872,13 +30887,22 @@ def main() -> int:
                        name="tls-warm").start()
     except Exception:
         pass
-    # ★ 全本地权限模式：owner 已授权时，启动即对全部受管 SA 会话应用 full access。
+    # ★ 全本地权限模式：owner 已授权时应用 full access。
+    #   [性能] DSH 全量授权应用可能要 30-60s，绝不能在 serve 前阻塞；后台线程执行。
     try:
         from dgtf_super_agent.src.local_trust import status as _lt_status
         if (_lt_status() or {}).get("enabled"):
-            _spa = _sa_full_access_bootstrap(force=True)
-            print("  SA 全本地权限：已应用（%s）" %
-                  ("applied" if (_spa or {}).get("ok") else (_spa or {}).get("error", "fail")))
+            def _warm_sa_access():
+                try:
+                    _spa = _sa_full_access_bootstrap(force=True)
+                    print("  SA 全本地权限：已应用（%s）" %
+                          ("applied" if (_spa or {}).get("ok")
+                           else (_spa or {}).get("error", "fail")), flush=True)
+                except Exception as _e_trust2:  # noqa: BLE001
+                    print(f"  SA 全本地权限应用失败（忽略）：{_e_trust2}", flush=True)
+            import threading as _th_sa_access
+            _th_sa_access.Thread(target=_warm_sa_access, daemon=True,
+                                 name="sa-full-access-warm").start()
     except Exception as _e_trust:  # noqa: BLE001
         print(f"  SA 全本地权限应用失败（忽略）：{_e_trust}")
     # ★ 自主循环自启动 + 看门狗：不依赖用户进入 Super Agent 面板。
