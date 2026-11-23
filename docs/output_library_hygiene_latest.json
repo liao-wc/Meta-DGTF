@@ -1,12 +1,12 @@
 {
   "schema": "dgtf.data_hygiene.v1",
-  "generated_at": "2026-11-16T15:43:59",
+  "generated_at": "2026-11-24T01:13:46",
   "note": "只读盘点；不删除、不改写历史产物/已签记录。建议动作需人工确认。",
   "outputs": {
-    "packed": 207,
-    "md": 1386,
-    "pack_only_n": 36,
-    "md_only_n": 1215,
+    "packed": 223,
+    "md": 1442,
+    "pack_only_n": 39,
+    "md_only_n": 1258,
     "pack_only_sample": [
       "20261027_061718_HTTP201状态码表示什么",
       "20261027_082757_HTTP304状态码表示什么",
@@ -21,8 +21,8 @@
       "20260928_225014_PPN",
       "20260928_231908_PNP"
     ],
-    "duplicate_groups_n": 13,
-    "duplicate_extra_files_n": 65,
+    "duplicate_groups_n": 18,
+    "duplicate_extra_files_n": 72,
     "duplicate_groups_sample": [
       {
         "question": "如何理解创造与秩序的关系？",
@@ -79,7 +79,7 @@
         ]
       }
     ],
-    "answer_ready_false_n": 168,
+    "answer_ready_false_n": 184,
     "answer_ready_false_reasons": [
       {
         "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
@@ -87,7 +87,7 @@
       },
       {
         "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
-        "n": 23
+        "n": 25
       },
       {
         "reason": "回答契约已补齐；内容仍需外部验证",
@@ -95,10 +95,18 @@
       },
       {
         "reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+        "n": 16
+      },
+      {
+        "reason": "路线回答契约缺失：整合后的回答",
         "n": 13
       },
       {
         "reason": "答案未针对本题（答案为空）",
+        "n": 10
+      },
+      {
+        "reason": "路线回答契约缺失：保留的张力/未判定、残余风险、证伪条件",
         "n": 10
       },
       {
@@ -116,14 +124,6 @@
       {
         "reason": "路线回答契约缺失：构造出的结构、证据/可检验动作、仍然空白的部分、证伪条件",
         "n": 7
-      },
-      {
-        "reason": "路线回答契约缺失：整合后的回答",
-        "n": 6
-      },
-      {
-        "reason": "路线回答契约缺失：保留的张力/未判定、残余风险、证伪条件",
-        "n": 6
       },
       {
         "reason": "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=decision",
@@ -175,7 +175,7 @@
     "note": "历史签署记录只读注解；不改签名/账本。"
   },
   "audit_tmp": {
-    "bytes": 30713364
+    "bytes": 30883596
   },
   "duplicate_archive": {
     "schema": "dgtf.output_duplicates_archive.v1",

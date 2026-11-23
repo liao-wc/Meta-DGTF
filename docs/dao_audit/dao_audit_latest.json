@@ -1,27 +1,27 @@
 {
  "schema": "dgtf.dao_audit.v0",
- "ts": "2026-11-16 15:43:17",
+ "ts": "2026-11-24 01:12:23",
  "charter_hash": "34bab8ceb08b90e581d90a49f36a0cb404dacc6d835f3b42d5e088404aa8c1f6",
  "charter_version": "0.1",
  "n": 10,
  "packs": [
-  "patrol_20261116_ai.packed.json",
-  "run_20261116_084102_18088_43df5ea0_2026年11月我国人工智能行动重点拓.packed.json",
-  "patrol_20261115_future.packed.json",
-  "run_20261115_203712_4708_ec70270d_十五五时期保障和改善民生有哪些重点举措.packed.json",
-  "20261115_184054_质量重试是否应从事实题扩展到推理题.packed.json",
-  "20261115_183036_2026年11月中国疾控健康防护提示重点.packed.json",
-  "20261115_181724_HTTP201状态码表示什么.packed.json",
-  "20261115_175306_HTTP200状态码表示什么.packed.json",
-  "20261115_171328_HTTP200状态码表示什么.packed.json",
-  "20261115_165728_HTTP200状态码表示什么.packed.json"
+  "20261123_175418_为什么晚上总是有星星.packed.json",
+  "20261123_171437_AccordingtoTimothy.packed.json",
+  "20261123_171025_你好.packed.json",
+  "20261123_142825_我的简历有哪些技能.packed.json",
+  "20261123_133111_分析一下廖威程的这份简历并给出适合他的职.packed.json",
+  "20261123_032435_你好.packed.json",
+  "patrol_20261119_psych.packed.json",
+  "run_20261119_221010_21056_be46c0f6_社交媒体与短视频使用对青少年心理健康的影.packed.json",
+  "20261119_134232_SuperAgent启动自检检查.packed.json",
+  "20261119_120908_SuperAgent启动自检检查.packed.json"
  ],
  "questions": [
   {
    "q": "当前指标是否在遮蔽问题？",
    "answer": "pending_human",
    "signal": {
-    "closure_candidate": 9
+    "closure_candidate": 10
    }
   },
   {
@@ -32,7 +32,7 @@
    "q": "当前闭合是否过早？",
    "answer": "warnings",
    "signal": {
-    "closure_candidate": 9
+    "closure_candidate": 10
    }
   },
   {
@@ -46,14 +46,14 @@
    "q": "& 是否被强行消解？",
    "answer": "warnings",
    "signal": {
-    "both_entered_but_no_tension": 4
+    "both_entered_but_no_tension": 2
    }
   },
   {
    "q": "all 是否只是清空 leftover？",
    "answer": "warnings",
    "signal": {
-    "closure_candidate": 9
+    "closure_candidate": 10
    }
   },
   {
