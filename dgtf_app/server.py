@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.80"
+APP_VERSION = "2.16.81"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20519,6 +20519,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/self_cycle":
+            if not self._guard(mutate=True):
+                return
+            try:
+                from dgtf_super_agent.src import self_cycle as _sc
+                self._post_body_read = False
+                _rp_sc = self._read_json() or {}
+                return self._json(_sc.run(light=bool(_rp_sc.get("light", True))))
+            except Exception as _exc_sc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_sc)[:300]}, 500)
         if p == "/api/self/next_actions":
             try:
                 from dgtf_super_agent.src import next_actions as _na
@@ -25061,6 +25071,19 @@ class Handler(BaseHTTPRequestHandler):
                                             (_fr.get("quiz") or {}).get("total"))}
                 except Exception:
                     _feedback_msg = {"handled": False}
+                _cycle_msg = {"handled": False}
+                try:
+                    import re as _re_cycle
+                    if _re_cycle.search(r"(自迭代|自我迭代|跑一轮|self cycle)", _text, _re_cycle.I):
+                        from dgtf_super_agent.src import self_cycle as _sc2
+                        _cr = _sc2.run(light=True)
+                        _cycle_msg = {"handled": True,
+                                      "answer": "自迭代一轮完成：审计 %s/100，事实写入 %s，下一步 %s"
+                                      % ((_cr.get("audit") or {}).get("score"),
+                                         _cr.get("facts_written"),
+                                         ", ".join(a.get("id") for a in _cr.get("actions") or []))}
+                except Exception:
+                    _cycle_msg = {"handled": False}
                 _next_msg = {"handled": False}
                 try:
                     import re as _re_next
@@ -25288,6 +25311,8 @@ class Handler(BaseHTTPRequestHandler):
                     _reply = str(_feedback_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
+                elif _cycle_msg.get("handled"):
+                    _reply = str(_cycle_msg.get("answer") or "")
                 elif _next_msg.get("handled"):
                     _reply = str(_next_msg.get("answer") or "")
                 elif _audit_msg.get("handled"):

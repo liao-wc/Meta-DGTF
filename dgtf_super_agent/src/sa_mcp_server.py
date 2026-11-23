@@ -54,6 +54,9 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
     {"name": "sa_next_actions", "description": "Read SA prioritized next actions",
      "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
+    {"name": "sa_self_cycle", "description": "Run one SA self-iteration cycle (audit -> plan -> remember)",
+     "inputSchema": {"type": "object", "properties": {"light": {"type": "boolean"}},
+                     "additionalProperties": False}},
 ]
 
 
@@ -142,6 +145,14 @@ def _audit() -> dict:
         return {"ok": False, "error": str(exc)[:300]}
 
 
+def _self_cycle(light=True) -> dict:
+    try:
+        from . import self_cycle
+        return self_cycle.run(light=bool(light))
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
 def _next_actions() -> dict:
     try:
         from . import next_actions
@@ -194,7 +205,8 @@ DISPATCH = {"sa_status": lambda a: _status(), "sa_facts": lambda a: _facts(),
                                                a.get("facts") or {}, a.get("evidence") or []),
             "sa_journal": lambda a: _journal(a.get("limit") or 50),
             "sa_capability_audit": lambda a: _audit(),
-            "sa_next_actions": lambda a: _next_actions()}
+            "sa_next_actions": lambda a: _next_actions(),
+            "sa_self_cycle": lambda a: _self_cycle(a.get("light", True))}
 
 
 RESOURCES = [
