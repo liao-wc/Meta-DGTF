@@ -55,8 +55,21 @@ def state(tag="publisher_state") -> dict:
     try:
         c = _capture(tag)
         b = c["text"]
+        pink = 0
+        try:
+            from PIL import Image
+            import numpy as np
+            arr = np.array(Image.open(c["path"]).convert("RGB"))
+            r_, g_, b_ = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
+            mask = (r_ > 220) & (g_ > 110) & (g_ < 210) & (b_ > 130) & (b_ < 220)
+            pink = int(mask.sum())
+        except Exception:
+            pink = 0
+        sms = (any(k in b for k in ("短信验证码", "获取验证码", "本人操作",
+                                    "请输入验证码")) or pink >= 800)
         return {"ok": True, "rect": c["rect"], "text": b[-4000:],
-                "sms": "短信验证码" in b, "manage": "内容管理" in b,
+                "sms": bool(sms), "pink_px": pink,
+                "manage": "content/manage" in b,
                 "upload_page": "content/upload" in b,
                 "post_page": "content/post/video" in b,
                 "reviewing": "审核中" in b}
