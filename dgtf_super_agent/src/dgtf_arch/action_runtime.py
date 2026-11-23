@@ -38,6 +38,8 @@ def looks_like_control(task: str) -> bool:
     if re.search(r"https?://", t) or any(k in t for k in (
             "网页", "网站", "抓取", "下载 http")):
         return False
+    if any(k in t for k in ("自动项目", "全自动项目")):
+        return False
     if re.search(r"(?:shell\s*命令|执行命令|运行命令)\s*[：:]", t) \
             and ("确认执行" in t or "批准执行" in t):
         return False

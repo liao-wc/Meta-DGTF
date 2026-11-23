@@ -35,3 +35,10 @@
 - 搜索证据：返回来源；无结果明确“不知道”。
 - 项目：多文件 + 测试 + 隔离分支交付；实测 6 文件项目 14.4s。
 - 证据：docs/reports/sa_full_capabilities_20261123.json
+
+## 对话框强能力直连（最终）
+- server 层直连分发：shell / URL 抓取 / 搜索证据 / 自动项目，绕过行动运行时误判。
+- 实测：shell 0.2s、强制执行 0.4s、URL 0.8s、搜索 0.6s、无证据 0.5s。
+- 自动项目：LLM 生成 files/tests → 隔离分支交付；实测 5 文件 15.6s。
+- 多文件项目：6 文件 + 单测 14.4s。
+- 证据：docs/reports/sa_direct_capabilities_final_20261123.json

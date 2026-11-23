@@ -993,6 +993,8 @@ def _validate_plan_steps(steps):
 def _direct_result(tool, ok, answer, evidence=None, stop=""):
     import time as _t
     ev = list(evidence or [])
+    if not ev:
+        ev = [{"type": tool, "ok": bool(ok), "note": str(answer or "")[:300]}]
     return {
         "schema": contracts.ENGINE_SCHEMA, "name": "sa_core", "ok": bool(ok),
         "answer": str(answer or ""), "backend": "sa_core",
@@ -1173,6 +1175,86 @@ def _direct_capability_result(task, c, emit=None):
         r.setdefault("meta", {})["native_control"] = "direct_project"
         return r
     return None
+
+
+def _auto_project_result(task, c, emit=None):
+    """自然语言 → 多文件项目（LLM 生成 files/tests）→ 隔离交付。"""
+    import json as _json
+    import re as _re
+    t = str(task or "")
+    if not any(k in t for k in ("自动项目", "全自动项目")):
+        return None
+    root = str(c.get("root") or ".")
+    if str(c.get("permission") or "") not in (
+            "danger-full-access", "full", "unrestricted"):
+        return _direct_result("auto_project", False,
+                              "自动项目需要 danger-full-access", [],
+                              "permission_required")
+    if not any(k in t for k in ("确认执行", "确认交付")):
+        return _direct_result("auto_project", False,
+                              "自动项目需要显式确认（确认交付/确认执行）", [],
+                              "confirm_required")
+    goal = _re.sub(r"^(?:请|帮我)?(?:全自动|自动)项目[：:]?", "", t).strip()
+    goal = _re.sub(r"确认执行|确认交付", "", goal).strip()[:2000]
+    system = (
+        "你是项目生成器。只输出 JSON：{\"files\":[{\"path\":\"...\","
+        "\"content\":\"...\"}],\"tests\":[\"命令\"]}。"
+        "1-12 个文件；路径仅允许 dgtf_super_agent/src/、dgtf_super_agent/tests/、"
+        "scripts/、docs/；扩展名仅允许 .py/.js/.md/.json/.txt；"
+        "测试命令仅允许 python -m unittest ... 或 "
+        "python -m py_compile ...；文件内容为完整源码，不要省略。")
+    try:
+        from ..llm import OpenAICompatibleClient
+        client = OpenAICompatibleClient(timeout=60)
+        raw = client.complete(system, "需求：\n" + goal, json_mode=True)
+        _i = str(raw).find("{")
+        spec, _ = _json.JSONDecoder().raw_decode(str(raw)[_i:])
+    except Exception as exc:  # noqa: BLE001
+        return _direct_result("auto_project", False,
+                              "自动项目生成失败：%s: %s" % (
+                                  type(exc).__name__, str(exc)[:200]), [],
+                              "llm_failed")
+    files = spec.get("files") if isinstance(spec, dict) else None
+    tests = spec.get("tests") if isinstance(spec, dict) else []
+    errs = []
+    if not isinstance(files, list) or not (1 <= len(files) <= 12):
+        errs.append("files 数量必须 1-12")
+        files = []
+    for f in files:
+        if not isinstance(f, dict):
+            errs.append("file 不是对象")
+            continue
+        rel = str(f.get("path") or "").replace("\\", "/").lstrip("/")
+        if (not rel or ".." in rel.split("/")
+                or not rel.startswith(("dgtf_super_agent/src/",
+                                       "dgtf_super_agent/tests/",
+                                       "scripts/", "docs/"))):
+            errs.append("非法路径：" + rel[:80])
+        elif not rel.endswith((".py", ".js", ".md", ".json", ".txt")):
+            errs.append("非法扩展名：" + rel[:80])
+        content = f.get("content")
+        if not isinstance(content, str) or len(content.encode("utf-8")) > 131072:
+            errs.append("文件内容非法：" + rel[:80])
+    if not isinstance(tests, list):
+        tests = []
+    tests = [str(x) for x in tests[:5]]
+    for cmd in tests:
+        if not cmd.startswith(("python -m unittest ", "python -m py_compile ")):
+            errs.append("非法测试命令：" + cmd[:80])
+    if errs:
+        return _direct_result("auto_project", False,
+                              "自动项目方案被拒绝：" + "；".join(errs[:5]), [],
+                              "plan_invalid")
+    fake = ("源码交付：" + _json.dumps({"files": files, "tests": tests},
+                                      ensure_ascii=False) + " 确认交付")
+    r = _source_deliver_result(fake, c, emit=emit)
+    if r is None:
+        return _direct_result("auto_project", False, "项目交付无法执行", [],
+                              "delivery_none")
+    r["answer"] = ("全自动项目生成 %d 个文件：\n" % len(files)) + str(
+        r.get("answer") or "")
+    r.setdefault("meta", {})["native_control"] = "auto_project"
+    return r
 
 
 def _llm_plan_long_task_result(task, c, emit=None):
@@ -1659,6 +1741,9 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
     _dc = _direct_capability_result(task, c, emit=emit)
     if _dc is not None:
         return _dc
+    _ap = _auto_project_result(task, c, emit=emit)
+    if _ap is not None:
+        return _ap
     _lp = _llm_plan_long_task_result(task, c, emit=emit)
     if _lp is not None:
         return _lp
