@@ -1,5 +1,5 @@
 {
- "ok": false,
+ "ok": true,
  "version": "2.16.50",
  "cache_tags": [
   "2.16.50"
@@ -37,7 +37,7 @@
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
-   "ok": false,
+   "ok": true,
    "detail": "2.16.50"
   },
   {
