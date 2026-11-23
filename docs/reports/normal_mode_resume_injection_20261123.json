@@ -1,0 +1,11 @@
+{
+ "schema": "dgtf.normal_mode_resume_injection.v1",
+ "ts": "2026-11-23T14:56:00+08:00",
+ "task": "20261123_145544_88dd5f",
+ "question": "我的简历有哪些技能",
+ "project_context": true,
+ "prompt_prefix_chars": 7009,
+ "prefix_has_resume": true,
+ "note": "普通模式 daosheng plan 原先 project_context=false；现在导入资料相关时强制注入简历前缀",
+ "ok": true
+}
