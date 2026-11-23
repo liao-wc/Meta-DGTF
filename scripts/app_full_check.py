@@ -193,6 +193,18 @@ def main() -> int:
         ck("App 静态资源预算", False, str(_exc_sb)[:160])
     ck("App 静态预算检查脚本存在",
        (ROOT / "scripts" / "app_static_budget_check.py").is_file())
+    try:
+        _code_st, _body_st, _ = _req(BASE + "/api/agent/stats?t=" + tok,
+                                     {"X-DGTF-Token": tok}, timeout=60)
+        _stt = json.loads(_body_st) if _code_st == 200 else {}
+        _qs = _stt.get("quality_score")
+        _rr = _stt.get("answer_ready_rate")
+        ck("雷达质量轴 = 真实 ready_rate",
+           _qs is not None and _rr is not None
+           and abs(float(_qs) - float(_rr)) <= 0.2,
+           "quality=%s ready=%s" % (_qs, _rr))
+    except Exception as _exc_q:
+        ck("雷达质量轴 = 真实 ready_rate", False, str(_exc_q)[:160])
     if os.environ.get("DGTF_UI_TEST", "1").strip().lower() not in ("0", "false", "off", "no"):
         try:
             _ui = subprocess.run([sys.executable, str(ROOT / "scripts" / "ui_automation_check.py"),
