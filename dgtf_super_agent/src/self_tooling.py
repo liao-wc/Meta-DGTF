@@ -68,6 +68,66 @@ def _save(d: dict):
     tmp.replace(STATE_PATH)
 
 
+REQUIRED_PY = {"rich": "rich", "tabulate": "tabulate", "humanize": "humanize"}
+
+
+def dependency_status() -> dict:
+    _ensure_paths()
+    import importlib.util
+    missing = []
+    present = {}
+    for mod, pkg in REQUIRED_PY.items():
+        ok = bool(importlib.util.find_spec(mod))
+        present[mod] = ok
+        if not ok:
+            missing.append(pkg)
+    try:
+        from . import software_manager as _sm
+        env = _sm.env()
+    except Exception:
+        env = {}
+    if not env.get("winget"):
+        missing.append("winget")
+    if not _find_jq():
+        missing.append("jq")
+    return {"ok": True, "missing": missing, "present": present,
+            "env": env, "package_dir": str(PKG_DIR)}
+
+
+def ensure_required(auto_install: bool = True) -> dict:
+    st = dependency_status()
+    missing = list(st.get("missing") or [])
+    installed = []
+    if not missing:
+        return {"ok": True, "missing": [], "installed": [], "already_ok": True}
+    if not auto_install:
+        return {"ok": False, "missing": missing, "installed": [],
+                "error": "missing_requires_install"}
+    py = [x for x in missing if x in REQUIRED_PY.values()]
+    if py:
+        try:
+            from . import software_manager as _sm
+            res = _sm.pip_install(py, timeout=300)
+            installed.append({"kind": "pip", "specs": py, "ok": res.get("ok"),
+                              "checks": res.get("checks")})
+        except Exception as exc:  # noqa: BLE001
+            installed.append({"kind": "pip", "specs": py, "ok": False,
+                              "error": str(exc)[:200]})
+    if "jq" in missing:
+        try:
+            from . import software_manager as _sm
+            res = _sm.winget_install("jqlang.jq", scope="user")
+            installed.append({"kind": "winget", "id": "jqlang.jq", "ok": res.get("ok"),
+                              "output": (res.get("output") or "")[-500:]})
+        except Exception as exc:  # noqa: BLE001
+            installed.append({"kind": "winget", "id": "jqlang.jq", "ok": False,
+                              "error": str(exc)[:200]})
+    after = dependency_status()
+    return {"ok": not after.get("missing"), "before_missing": missing,
+            "installed": installed, "after_missing": after.get("missing") or [],
+            "already_ok": False}
+
+
 def inventory() -> dict:
     _ensure_paths()
     import importlib.util
@@ -75,6 +135,7 @@ def inventory() -> dict:
     out = {"jq": {"available": bool(jq), "path": jq},
            "tabulate": {"available": bool(importlib.util.find_spec("tabulate"))},
            "humanize": {"available": bool(importlib.util.find_spec("humanize"))},
+           "rich": {"available": bool(importlib.util.find_spec("rich"))},
            "rapidocr": {"available": bool(importlib.util.find_spec("rapidocr_onnxruntime"))},
            "mss": {"available": bool(importlib.util.find_spec("mss"))},
            "pyautogui": {"available": bool(importlib.util.find_spec("pyautogui"))},
@@ -132,6 +193,25 @@ def exercise() -> dict:
         checks.append({"name": "humanize_time", "ok": False,
                        "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])})
 
+    # 4) rich: render a real local console table
+    try:
+        import io as _io
+        from rich.console import Console
+        from rich.table import Table
+        t = Table(title="SA tool check")
+        t.add_column("tool"); t.add_column("ok")
+        for c in checks:
+            t.add_row(str(c.get("name")), "yes" if c.get("ok") else "no")
+        buf = _io.StringIO()
+        Console(file=buf, force_terminal=False, width=80).print(t)
+        text = buf.getvalue()
+        checks.append({"name": "rich_render", "ok": "SA tool check" in text,
+                       "preview": text[:300]})
+        evidence["rich"] = text[:600]
+    except Exception as exc:  # noqa: BLE001
+        checks.append({"name": "rich_render", "ok": False,
+                       "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])})
+
     # record the successful tool trajectory as a skill and as long-term facts
     learning = {}
     try:
@@ -174,10 +254,11 @@ def tick(force: bool = False) -> dict:
     d = _state()
     if not force and d.get("last_run") and time.time() - float(d["last_run"]) < INTERVAL:
         return {"ok": True, "skipped": "not_due"}
+    dep = ensure_required(auto_install=True)
     inv = inventory()
     ex = exercise()
     d.update({"runs": int(d.get("runs") or 0) + 1, "last_run": time.time(),
-              "last": {"inventory": inv, "exercise": ex},
+              "last": {"dependency": dep, "inventory": inv, "exercise": ex},
               "updated": time.strftime("%Y-%m-%dT%H:%M:%S")})
     _save(d)
     try:
@@ -188,7 +269,8 @@ def tick(force: bool = False) -> dict:
                                                for c in ex.get("checks") or []]})
     except Exception:
         pass
-    return {"ok": True, "run": d["runs"], "inventory": inv, "exercise": ex, "state": d}
+    return {"ok": True, "run": d["runs"], "dependency": dep,
+            "inventory": inv, "exercise": ex, "state": d}
 
 
 def status() -> dict:
@@ -198,4 +280,5 @@ def status() -> dict:
             "interval_s": INTERVAL, "path": str(STATE_PATH)}
 
 
-__all__ = ["inventory", "exercise", "tick", "status"]
+__all__ = ["dependency_status", "ensure_required", "inventory", "exercise",
+           "tick", "status"]

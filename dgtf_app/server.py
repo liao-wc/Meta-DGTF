@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.55"
+APP_VERSION = "2.16.56"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24970,7 +24970,14 @@ class Handler(BaseHTTPRequestHandler):
                 _tooling_msg = {"handled": False}
                 try:
                     import re as _re_tool
-                    if _re_tool.search(r"(用工具做任务|工具练习|用\s*jq|用\s*tabulate|工具实测)", _text):
+                    if _re_tool.search(r"(缺什么工具|自动补依赖|检查依赖|补齐依赖)", _text):
+                        from dgtf_super_agent.src import self_tooling as _st_dep
+                        _dr = _st_dep.ensure_required(True)
+                        _tooling_msg = {"handled": True,
+                                        "answer": "依赖检查：安装 %s；剩余缺失 %s"
+                                        % ([x.get("kind") for x in _dr.get("installed") or []],
+                                           _dr.get("after_missing") or [])}
+                    elif _re_tool.search(r"(用工具做任务|工具练习|用\s*jq|用\s*tabulate|工具实测)", _text):
                         from dgtf_super_agent.src import self_tooling as _st_c
                         _tr = _st_c.tick(force=True)
                         _ex = _tr.get("exercise") or {}
@@ -25083,6 +25090,8 @@ class Handler(BaseHTTPRequestHandler):
                 _a = str(_rp.get("action") or "run").lower()
                 if _a == "inventory":
                     return self._json(_st_tool2.inventory())
+                if _a in ("ensure", "ensure_required", "deps"):
+                    return self._json(_st_tool2.ensure_required(True))
                 if _a in ("run", "exercise", "tick"):
                     return self._json(_st_tool2.tick(force=True))
                 return self._json(_st_tool2.status())
