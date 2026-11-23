@@ -8,6 +8,7 @@ invented.
 from __future__ import annotations
 
 import json
+import time
 from pathlib import Path
 
 
@@ -29,8 +30,26 @@ class Policy:
         return {str(g.get("title")) for g in store.goals()
                 if str(g.get("status")) in ("pending", "active")}
 
+    def _failed_titles(self, store, cooldown_s: float = 21600.0) -> set:
+        now = time.time()
+        out = set()
+        for g in store.goals():
+            if str(g.get("status")) != "failed":
+                continue
+            ts = 0.0
+            try:
+                ts = time.mktime(time.strptime(
+                    str(g.get("updated_at") or g.get("finished_at") or ""),
+                    "%Y-%m-%dT%H:%M:%S"))
+            except Exception:
+                ts = 0.0
+            if not ts or now - ts <= cooldown_s:
+                out.add(str(g.get("title") or ""))
+        return out
+
     def propose(self, store, sensors: dict, memory=None) -> list:
         existing = self._pending_titles(store)
+        failed = self._failed_titles(store)
         out = []
         ideas = []
         kinds = {str(a.get("kind")) for a in (sensors.get("anomalies") or [])}
@@ -80,7 +99,7 @@ class Policy:
                           str(item.get("objective") or item.get("title") or ""),
                           int(item.get("priority") or 5)))
         for title, obj, pri in ideas:
-            if not title or title in existing:
+            if not title or title in existing or title in failed:
                 continue
             if len(out) >= self.max_proposals:
                 break
