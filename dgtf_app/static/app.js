@@ -3372,8 +3372,9 @@ function saVizRadarScores() {
   const feats = core.features || {};
   const mi = (rt.mi && rt.mi.state) || {};
   const status = String(mi.status || '');
+  const missionNoData = !status;
   const mission = status === 'done' ? 100
-    : (status === 'blocked' ? 40 : (status === 'running' ? 85 : 60));
+    : (status === 'blocked' ? 40 : (status === 'running' ? 85 : (missionNoData ? 100 : 60)));
   const resources = Math.min(100,
     (Number(counts.total_files || 0) / 20)
     + Number((rt.sc || {}).skills || 0) * 2
@@ -3384,10 +3385,12 @@ function saVizRadarScores() {
   const delivered = outRows.filter(function (x) {
     return x.status === 'delivered' || x.status === 'done';
   }).length;
-  const delivery = outRows.length ? (delivered / outRows.length * 100) : 70;
+  const deliveryNoData = !outRows.length;
+  const delivery = outRows.length ? (delivered / outRows.length * 100) : 100;
   const sch = gov.schedule || {};
+  const scheduleNoData = !sch.n;
   const schedule = sch.n ? Math.min(100,
-    Number(sch.unique_outcomes || 0) / Number(sch.n || 1) * 100) : 50;
+    Number(sch.unique_outcomes || 0) / Number(sch.n || 1) * 100) : 100;
   const totalFeat = Number(feats.implemented || 0) + Number(feats.partial || 0)
     + Number(feats.planned || 0);
   const capability = totalFeat ? Number(feats.implemented || 0) / totalFeat * 100 : 50;
@@ -3407,9 +3410,10 @@ function saVizRadarScores() {
       ? Math.min(100, Number(st.health_score || 0))
       : Math.min(100, _qualityFallback));
   return [
-    ['执行', exec], ['质量', quality], ['使命', mission],
-    ['资源', resources], ['成本', costScore], ['交付', delivery],
-    ['调度', schedule], ['能力', capability],
+    ['执行', exec, false], ['质量', quality, false],
+    ['使命', mission, missionNoData], ['资源', resources, false],
+    ['成本', costScore, false], ['交付', delivery, deliveryNoData],
+    ['调度', schedule, scheduleNoData], ['能力', capability, false],
   ];
 }
 function renderSaVizRadar() {
@@ -3452,11 +3456,13 @@ function renderSaVizRadar() {
     const p = pt(i, R * Math.max(0, Math.min(100, x[1])) / 100);
     return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1)
       + '" r="2.4" fill="#7CD9A0"><title>' + _vEsc(x[0]) + '：'
-      + _vEsc(Math.round(x[1])) + '</title></circle>';
+      + (x[2] ? '无数据' : _vEsc(Math.round(x[1]))) + '</title></circle>';
   }).join('');
   const legend = scores.map(function (x) {
-    return '<div class="row"><span>' + _vEsc(x[0]) + '</span><span>'
-      + _vEsc(Math.round(x[1])) + '</span></div>';
+    return '<div class="row"><span>' + _vEsc(x[0])
+      + (x[2] ? ' <em style="opacity:.55;font-style:normal">无数据</em>' : '')
+      + '</span><span>' + (x[2] ? '—' : _vEsc(Math.round(x[1])))
+      + '</span></div>';
   }).join('');
   el.innerHTML = '<svg viewBox="0 0 240 240" role="img" aria-label="SA 全局健康雷达">'
     + grid + axes

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.111"
+APP_VERSION = "2.16.112"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1495,7 +1495,8 @@ def _autopilot_cycle(force=False):
         _aw_write()
     except Exception:
         pass
-    props = [p for p in _list_proposals(300)
+    # 全量筛选：300 只是列表展示上限，待处理项超过 300 时会被静默截断。
+    props = [p for p in _list_proposals(None)
              if str(p.get("status")) in ("pending", "confirmed")]
     _guard_actions = []
     # 1) 安全 pending 自动确认；不确定的保留人工
@@ -1518,7 +1519,7 @@ def _autopilot_cycle(force=False):
     if _auto_n:
         _guard_actions.append("自动确认了 %d 个安全提案" % _auto_n)
     # 2) 只修 confirmed；自动修复内部仍会 fast_gate + 针对性验收
-    confirmed = [p for p in _list_proposals(300)
+    confirmed = [p for p in _list_proposals(None)
                  if str(p.get("status")) == "confirmed"]
     if confirmed:
         lk = _autopilot_lock()
@@ -1537,7 +1538,7 @@ def _autopilot_cycle(force=False):
     learn_every = float(cfg.get("learn_every") or cfg.get("knowledge_every") or 21600)
     scan_every = float(cfg.get("scan_every") or 21600)
     self_every = float(cfg.get("self_every") or 21600)
-    live = [p for p in _list_proposals(300)
+    live = [p for p in _list_proposals(None)
             if str(p.get("status")) in ("pending", "confirmed")]
     self_made = False
     if (not live and now - float(_AUTOPILOT.get("last_self") or 0) > self_every):
@@ -11863,7 +11864,8 @@ def _guard_autofix_lock():
 
 def _guard_autofix_scan():
     """守卫联动：只统计 pending/confirmed 中 Autopilot 判为安全的提案。"""
-    props = [p for p in _list_proposals(300)
+    # 全量筛选：300 只是列表展示上限，待处理项超过 300 时会被静默截断。
+    props = [p for p in _list_proposals(None)
              if str(p.get("status")) in ("pending", "confirmed")]
     safe = []
     manual = 0
@@ -14853,7 +14855,7 @@ def _demote_placeholder_confirmations():
     不调用 DSH、不删除记录；用户仍可在界面上「补充方案」后重新确认。
     """
     confs, demoted = [], []
-    for p in _list_proposals(300):
+    for p in _list_proposals(None):
         if str(p.get("status")) != "confirmed":
             continue
         plan_text = str(p.get("plan") or "").strip()
@@ -14884,7 +14886,7 @@ def _autofix_workflow(data, write):
     # ★ 自动修复前先做风险分流：
     #   拿得准的 pending 自动确认；高风险/弱计划保留 pending 等人工。
     manual = []
-    for p in _list_proposals(300):
+    for p in _list_proposals(None):
         if str(p.get("status")) != "pending":
             continue
         auto, reason = _autopilot_decision(p)
