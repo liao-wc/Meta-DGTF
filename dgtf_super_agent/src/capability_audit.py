@@ -10,6 +10,7 @@ import json
 import shutil
 import socket
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -42,7 +43,12 @@ def _file(p: str) -> dict:
     return {"ok": q.is_file(), "path": str(q), "bytes": q.stat().st_size if q.is_file() else 0}
 
 
-def audit() -> dict:
+_CACHE = {"at": 0.0, "data": None}
+
+
+def audit(force: bool = False) -> dict:
+    if not force and _CACHE.get("data") is not None and (time.time() - _CACHE["at"]) < 30:
+        return _CACHE["data"]
     checks = {}
     for m in ("win32_ops", "local_vision", "uia_ops", "local_trust",
               "self_feedback", "learning_agenda", "skill_lifecycle",
@@ -162,13 +168,16 @@ def audit() -> dict:
     missing = [k for k, v in checks.items() if not v.get("ok")]
     total = len(checks)
     passed = total - len(missing)
-    return {"ok": True, "schema": "dgtf.capability_audit.v1",
-            "checks": checks, "total": total, "passed": passed,
-            "missing": missing, "score": round(100.0 * passed / max(1, total), 1)}
+    out = {"ok": True, "schema": "dgtf.capability_audit.v1",
+           "checks": checks, "total": total, "passed": passed,
+           "missing": missing, "score": round(100.0 * passed / max(1, total), 1)}
+    _CACHE["at"] = time.time()
+    _CACHE["data"] = out
+    return out
 
 
-def brief() -> dict:
-    r = audit()
+def brief(force: bool = False) -> dict:
+    r = audit(force=force)
     return {"ok": True, "score": r["score"], "passed": r["passed"],
             "total": r["total"], "missing": r["missing"]}
 
