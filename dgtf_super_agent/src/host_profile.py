@@ -329,6 +329,25 @@ def refresh(record: bool = True) -> dict:
     return result
 
 
+def maybe_learn(text: str) -> dict:
+    """Explicit learn/refresh intent from chat. Questions do not trigger a scan."""
+    t = str(text or "")
+    if not re.search(r"(学习|刷新|更新|扫描|盘点)", t):
+        return {"handled": False}
+    if not re.search(r"(本机|电脑|硬件|系统|配置|设备)", t):
+        return {"handled": False}
+    res = refresh(record=True)
+    prof = res.get("profile") or {}
+    skill = res.get("skill")
+    line = ("已完成本机学习：第 %s 次扫描；技能「本机电脑资产盘点」%s。\n\n"
+            % (prof.get("scans") or "?",
+               "已登记" if skill else "未登记"))
+    return {"handled": True, "kind": "host_learning",
+            "answer": line + str(res.get("summary") or ""),
+            "scans": prof.get("scans"), "skill": skill,
+            "evidence": [str(PROFILE_PATH)]}
+
+
 def answer(text: str) -> dict:
     t = str(text or "")
     if not re.search(r"(本机|电脑|电脑配置|硬件|系统|显卡|内存|硬盘|磁盘|软件|浏览器|屏幕|开发环境|设备)", t):
