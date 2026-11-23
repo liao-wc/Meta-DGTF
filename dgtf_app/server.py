@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.114"
+APP_VERSION = "2.16.115"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -12724,6 +12724,16 @@ def _auto_submit_task(emit=None, model=""):
             "session_id": res.get("session_id") or ""}
 
 
+def _proposal_fingerprint(task: dict) -> str:
+    import hashlib as _hl
+    import re as _re
+    txt = (str((task or {}).get("title") or "") + "|"
+           + str((task or {}).get("detail") or ""))
+    txt = _re.sub(r"\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?", "", txt)
+    txt = _re.sub(r"\s+", " ", txt).strip().lower()[:2000]
+    return _hl.sha1(txt.encode("utf-8")).hexdigest()
+
+
 def _auto_proposal(task_text="", title="", emit=None, model=""):
     import time as _tm
     import sys as _sys
@@ -12741,6 +12751,19 @@ def _auto_proposal(task_text="", title="", emit=None, model=""):
         if not rows:
             return {"ok": False, "text": "没有可自审的任务"}
         t = rows[0]
+    # 同源同任务指纹的 pending 提案 6 小时内去重，避免同一问题每轮新落一条。
+    _fp = _proposal_fingerprint(t)
+    for _old in _list_proposals(None):
+        try:
+            if str(_old.get("status")) not in ("pending", "confirmed"):
+                continue
+            if _tm.time() - float(_old.get("ts") or 0) > 6 * 3600:
+                continue
+            if _proposal_fingerprint(_old.get("task") or {}) == _fp:
+                return {"ok": False, "skipped": "duplicate_pending",
+                        "proposal_id": _old.get("id")}
+        except Exception:
+            continue
     prompt = ("提案模式：允许读取项目文件核对现状，但不要修改源码。只根据下面任务详情"
               "输出简短修复提案（≤200字）：涉及文件、步骤、风险、验证命令。"
               "任务：" + str(t.get("title") or "") + "。详情："
