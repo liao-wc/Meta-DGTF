@@ -303,6 +303,8 @@ def capabilities() -> list:
          "available": True, "evidence": "win32_ops.control_practice"},
         {"id": "win32_click", "label": "底层消息点击 + 鼠标点击",
          "available": True, "evidence": "win32_ops.click_practice"},
+        {"id": "uia_control", "label": "UIA 控件树/Invoke",
+         "available": True, "evidence": "uia_ops.practice"},
     ]
     out.append({"id": "tool_registry", "label": "工具注册表",
                 "available": tool_count > 0,

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.64"
+APP_VERSION = "2.16.65"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20519,6 +20519,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/uia":
+            try:
+                from dgtf_super_agent.src import uia_ops as _uia
+                return self._json(_uia.status())
+            except Exception as _exc_uia:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_uia)[:300]}, 500)
         if p == "/api/self/win32":
             try:
                 from dgtf_super_agent.src import win32_ops as _w32
@@ -25002,6 +25008,18 @@ class Handler(BaseHTTPRequestHandler):
                                             (_fr.get("quiz") or {}).get("total"))}
                 except Exception:
                     _feedback_msg = {"handled": False}
+                _uia_msg = {"handled": False}
+                try:
+                    import re as _re_uia
+                    if _re_uia.search(r"(UIA|控件树|控件\s*Invoke|UIAutomation)", _text, re.I):
+                        from dgtf_super_agent.src import uia_ops as _uia_c
+                        _ur = _uia_c.practice()
+                        _uia_msg = {"handled": True,
+                                    "answer": "UIA 控件级操作：%s；控件树 %s 个节点"
+                                    % ("通过" if _ur.get("ok") else "失败",
+                                       ((_ur.get("tree") or {}).get("count")))}
+                except Exception:
+                    _uia_msg = {"handled": False}
                 _win32_msg = {"handled": False}
                 try:
                     import re as _re_w32
@@ -25113,6 +25131,8 @@ class Handler(BaseHTTPRequestHandler):
                     _reply = str(_feedback_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
+                elif _uia_msg.get("handled"):
+                    _reply = str(_uia_msg.get("answer") or "")
                 elif _win32_msg.get("handled"):
                     _reply = str(_win32_msg.get("answer") or "")
                 elif _repair_msg.get("handled"):
@@ -25160,6 +25180,22 @@ class Handler(BaseHTTPRequestHandler):
                                    "message": {"role": "sa", "text": _reply}})
             except Exception as _exc_chat:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_chat)[:300]}, 500)
+        if p == "/api/self/uia":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import uia_ops as _uia2
+                _rp = self._read_json() or {}
+                _a = str(_rp.get("action") or "practice").lower()
+                if _a == "tree":
+                    return self._json(_uia2.dump_tree(str(_rp.get("window") or "")))
+                if _a == "invoke":
+                    return self._json(_uia2.invoke_button(str(_rp.get("window") or ""),
+                                                         str(_rp.get("button") or "")))
+                return self._json(_uia2.practice())
+            except Exception as _exc_uia2:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_uia2)[:300]}, 500)
         if p == "/api/self/win32":
             if not self._guard(mutate=True):
                 return
