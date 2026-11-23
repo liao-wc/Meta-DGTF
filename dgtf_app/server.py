@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.56"
+APP_VERSION = "2.16.57"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20519,6 +20519,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/repair":
+            try:
+                from dgtf_super_agent.src import failure_repair as _fr_st
+                return self._json(_fr_st.status())
+            except Exception as _exc_fr:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_fr)[:300]}, 500)
         if p == "/api/self/tooling":
             try:
                 from dgtf_super_agent.src import self_tooling as _st_tool
@@ -24967,6 +24973,19 @@ class Handler(BaseHTTPRequestHandler):
                                             (_fr.get("quiz") or {}).get("total"))}
                 except Exception:
                     _feedback_msg = {"handled": False}
+                _repair_msg = {"handled": False}
+                try:
+                    import re as _re_rep
+                    if _re_rep.search(r"(修复失败|自动修复依赖|修复依赖|依赖修复)", _text):
+                        from dgtf_super_agent.src import failure_repair as _fr_c
+                        _rr = _fr_c.repair(_text)
+                        _repair_msg = {"handled": True,
+                                       "answer": "失败修复：%s；诊断 %s；安装 %s"
+                                       % ("成功" if _rr.get("ok") else "未完成",
+                                          (_rr.get("diagnosis") or {}).get("kind"),
+                                          [x.get("kind") for x in _rr.get("installed") or []])}
+                except Exception:
+                    _repair_msg = {"handled": False}
                 _tooling_msg = {"handled": False}
                 try:
                     import re as _re_tool
@@ -25037,6 +25056,8 @@ class Handler(BaseHTTPRequestHandler):
                     _reply = str(_feedback_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
+                elif _repair_msg.get("handled"):
+                    _reply = str(_repair_msg.get("answer") or "")
                 elif _tooling_msg.get("handled"):
                     _reply = str(_tooling_msg.get("answer") or "")
                 elif _software_msg.get("handled"):
@@ -25080,6 +25101,18 @@ class Handler(BaseHTTPRequestHandler):
                                    "message": {"role": "sa", "text": _reply}})
             except Exception as _exc_chat:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_chat)[:300]}, 500)
+        if p == "/api/self/repair":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import failure_repair as _fr2
+                _rp = self._read_json() or {}
+                return self._json(_fr2.repair(str(_rp.get("error") or ""),
+                                              str(_rp.get("command") or ""),
+                                              bool(_rp.get("auto_install", True))))
+            except Exception as _exc_fr2:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_fr2)[:400]}, 500)
         if p == "/api/self/tooling":
             if not self._guard(mutate=True):
                 return

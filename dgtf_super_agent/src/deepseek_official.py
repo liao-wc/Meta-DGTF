@@ -340,6 +340,12 @@ def _tool_search_software(args):
     return software_manager.winget_search(str((args or {}).get("query") or ""))
 
 
+def _tool_repair_dependency(args):
+    from . import failure_repair
+    return failure_repair.repair(str((args or {}).get("error") or ""),
+                                 str((args or {}).get("command") or ""))
+
+
 def tools_schema() -> list:
     return [
         {"type": "function", "function": {
@@ -387,6 +393,12 @@ def tools_schema() -> list:
             "name": "search_software", "description": "用 winget 搜索可安装的软件包",
             "parameters": {"type": "object", "properties": {
                 "query": {"type": "string"}}, "required": ["query"]}}},
+        {"type": "function", "function": {
+            "name": "repair_dependency",
+            "description": "根据真实错误自动诊断缺失 Python 模块/命令/网络并安装依赖",
+            "parameters": {"type": "object", "properties": {
+                "error": {"type": "string"},
+                "command": {"type": "string"}}, "required": ["error"]}}},
     ]
 
 
@@ -397,7 +409,8 @@ def run_tool(name: str, args: dict) -> dict:
           "get_system_info": _tool_system_info, "deepseek_search": _tool_web_search,
           "deepseek_fetch": _tool_fetch_url, "check_network": _tool_check_network,
           "install_python_package": _tool_install_python,
-          "search_software": _tool_search_software}.get(name)
+          "search_software": _tool_search_software,
+          "repair_dependency": _tool_repair_dependency}.get(name)
     if not fn:
         return {"ok": False, "error": "unknown_tool:" + name}
     try:
