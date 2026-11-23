@@ -314,6 +314,16 @@ def refresh_state() -> dict:
     data["health"] = _health()
     data["body"] = _body_info()
     try:
+        from . import host_profile as _host
+        _hp = _host.load()
+        data["host"] = {"summary": _hp.get("summary")
+                        or _host.summary(_hp),
+                        "collected_at": _hp.get("collected_at"),
+                        "scans": int(_hp.get("scans") or 0),
+                        "path": str(_host.PROFILE_PATH)}
+    except Exception:
+        data.setdefault("host", {})
+    try:
         from .self_budget import status as _budget_status
         data["budget"] = _budget_status(ROOT)
     except Exception:
@@ -372,6 +382,15 @@ def answer_query(text: str) -> dict:
     data = load_state()
     caps = data.get("capabilities") or capabilities()
     jr = journal(12)
+    try:
+        from . import host_profile as _host_ans
+        _h = _host_ans.answer(t)
+        if _h.get("handled"):
+            return {"handled": True, "kind": "host",
+                    "answer": str(_h.get("answer") or ""),
+                    "evidence": _h.get("evidence") or []}
+    except Exception:
+        pass
     if re.search(r"(你是谁|你叫什么|介绍一下你自己|自我介绍)", t):
         ident = data.get("identity") or {}
         ans = ("我是 %s。我的身体是本机 Windows 电脑上的 App + DSH + 工具层，"

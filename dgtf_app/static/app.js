@@ -22492,6 +22492,8 @@ function _saHistSearchRemote(q, showTest) {
       if ($body()) {
         $body().textContent = [
           '身体：' + ((st.identity || {}).body || '?'),
+          '本机：' + (String(((st.host || {}).summary) || '尚未学习').split(String.fromCharCode(10))[0])
+            + '（扫描 ' + (((st.host || {}).scans) || 0) + ' 次）',
           '权限：' + ((st.health || {}).permissions || '?'),
           '自主循环：' + ((st.health || {}).autonomy_state || '?'),
           '目标：pending ' + (gs.pending || 0) + ' / active ' + (gs.active || 0)
