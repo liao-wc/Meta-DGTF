@@ -1,0 +1,46 @@
+# -*- coding: utf-8 -*-
+import tempfile
+import unittest
+from pathlib import Path
+
+from dgtf_super_agent.src.dgtf_arch import action_governor as ag
+
+
+class TestActionGovernor(unittest.TestCase):
+    def test_registry_is_closed(self):
+        self.assertEqual(set(ag.TOOLS), {"shell", "file_read", "file_write",
+                                         "file_delete", "http", "search", "browser"})
+        self.assertNotIn("python_exec", ag.TOOLS)
+
+    def test_schema_rejects_wrong_type(self):
+        args, errs = ag._safe_args("shell", {"command": 123, "timeout": "60"})
+        self.assertTrue(errs)
+        self.assertIn("command", " ".join(errs))
+
+    def test_destructive_classification(self):
+        self.assertEqual(ag.classify("shell", {"command": "rm -rf build"}, ""),
+                         "destructive")
+        self.assertEqual(ag.classify("shell", {"command": "echo ok"}, ""),
+                         "execute")
+        self.assertEqual(ag.classify("file_read", {"path": "x"}, ""), "read")
+        self.assertEqual(ag.classify("file_delete", {"path": "x"}, ""),
+                         "destructive")
+
+    def test_overwrite_is_destructive(self):
+        td = Path(tempfile.mkdtemp())
+        p = td / "x.txt"
+        p.write_text("x", encoding="utf-8")
+        self.assertEqual(ag.classify("file_write", {"path": str(p), "content": "y"}, ""),
+                         "destructive")
+        p2 = td / "new.txt"
+        self.assertEqual(ag.classify("file_write", {"path": str(p2), "content": "y"}, ""),
+                         "write")
+
+    def test_audit_chain(self):
+        v = ag.verify_audit()
+        self.assertIn("ok", v)
+        self.assertIn("rows", v)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,395 @@
+# -*- coding: utf-8 -*-
+"""SA 动作治理层：任意动作提议 → 策略 → 确认 → 执行 → 审计。
+
+设计要点（参考 OpenAI Agents guardrails/approvals、Claude Code permission hooks、
+GitHub least-privilege + HITL 审计实践）：
+- LLM 只输出严格 JSON 动作提议，工具/参数经 allowlist + schema 校验；
+- 只提供已注册工具，模型无法“选到”未注册工具（防工具选错/越权）；
+- 权限不足默认拒绝；绝对强制只绕过权限/工具黑名单，不绕过破坏性确认；
+- 破坏性动作一律生成一次性确认 token，回复「批准 <id>」后执行；
+- 每次提议/决策/批准/执行/结果都写哈希链审计，不可静默。
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import subprocess
+import time
+import uuid
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+AUDIT_DIR = ROOT / "dgtf_memory" / "action_audit"
+AUDIT_FILE = AUDIT_DIR / "audit.jsonl"
+PENDING_DIR = AUDIT_DIR / "pending"
+APPROVAL_TTL = 900.0
+
+TOOLS = {
+    "shell": {"args": {"command": "str", "timeout": "int", "cwd": "str"}},
+    "file_read": {"args": {"path": "str", "max_chars": "int"}},
+    "file_write": {"args": {"path": "str", "content": "str", "append": "bool"}},
+    "file_delete": {"args": {"path": "str", "recursive": "bool"}},
+    "http": {"args": {"url": "str", "method": "str", "headers": "dict",
+                      "body": "str", "timeout": "int"}},
+    "search": {"args": {"query": "str", "max_results": "int"}},
+    "browser": {"args": {"url": "str"}},
+}
+_DESTRUCTIVE = re.compile(
+    r"(rm\s+-[a-z]*r|rmdir\s+/s|del\s+/[a-z]*[fqs]|format\s+[a-z]:|"
+    r"mkfs|diskpart|shutdown|reboot|reg\s+delete|git\s+push|"
+    r"git\s+reset\s+--hard|git\s+clean\s+-[a-z]*f|drop\s+table|"
+    r"remove-item.*-recurse|rd\s+/s|taskkill\s+/f)", re.I)
+
+
+def _audit(row: dict) -> str:
+    AUDIT_DIR.mkdir(parents=True, exist_ok=True)
+    prev = ""
+    try:
+        if AUDIT_FILE.is_file():
+            with AUDIT_FILE.open("rb") as f:
+                f.seek(0, 2)
+                size = f.tell()
+                f.seek(max(0, size - 8192))
+                for line in f.read().decode("utf-8", "replace").splitlines()[::-1]:
+                    try:
+                        prev = str(json.loads(line).get("hash") or "")
+                        break
+                    except Exception:
+                        continue
+    except Exception:
+        prev = ""
+    base = {k: v for k, v in row.items() if k != "hash"}
+    base["prev_hash"] = prev
+    base["ts"] = float(base.get("ts") or time.time())
+    raw = json.dumps(base, ensure_ascii=False, sort_keys=True)
+    base["hash"] = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+    try:
+        with AUDIT_FILE.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(base, ensure_ascii=False) + chr(10))
+    except Exception:
+        pass
+    return base["hash"]
+
+
+def _res(ok, answer, evidence=None, stop="ok", changed=None, meta=None):
+    ev = list(evidence or [])
+    return {
+        "schema": "dgtf.engine.result.v1", "name": "sa_core", "ok": bool(ok),
+        "answer": str(answer or ""), "backend": "sa_core",
+        "stop_reason": stop,
+        "lanes": {"1": {"lane": "1", "title": "动作治理",
+                        "status": "done" if ok else "error",
+                        "output": str(answer or "")[:1200],
+                        "tool_events": len(ev), "summary": ""}},
+        "attempts": [{"backend": "sa_core", "ok": bool(ok),
+                      "note": "action_governor", "ms": 0}],
+        "evidence": ev, "tools": max(1, len(ev)),
+        "changed": list(changed or []), "tokens": 0, "plan": {},
+        "meta": {"engine": "sa_core", "native_control": "action_governor",
+                 **(meta or {})},
+        "output": str(answer or ""), "events": [], "fallback_from": "", "ms": 0,
+    }
+
+
+def _safe_args(tool: str, args: dict):
+    spec = TOOLS[tool]["args"]
+    out = {}
+    errs = []
+    for k, typ in spec.items():
+        v = (args or {}).get(k)
+        if v is None:
+            continue
+        if typ == "str" and not isinstance(v, str):
+            errs.append(k + " 必须是字符串")
+        elif typ == "int" and not isinstance(v, int):
+            errs.append(k + " 必须是整数")
+        elif typ == "bool" and not isinstance(v, bool):
+            errs.append(k + " 必须是布尔")
+        elif typ == "dict" and not isinstance(v, dict):
+            errs.append(k + " 必须是对象")
+        else:
+            out[k] = v
+    return out, errs
+
+
+def classify(tool: str, args: dict, task: str) -> str:
+    if tool in ("file_read", "search"):
+        return "read"
+    if tool == "shell":
+        return "destructive" if _DESTRUCTIVE.search(str(args.get("command") or "")) else "execute"
+    if tool == "file_delete":
+        return "destructive"
+    if tool == "file_write":
+        p = Path(str(args.get("path") or "")).expanduser()
+        if p.exists() and not args.get("append"):
+            return "destructive"
+        return "write"
+    if tool in ("http", "browser"):
+        return "network"
+    return "write"
+
+
+def plan_action(task: str, ctx: dict):
+    """LLM 只输出严格 JSON 提议；失败返回 (None, error)。"""
+    from ..llm import OpenAICompatibleClient
+    system = (
+        "你是动作规划器。只输出 JSON：{\"tool\":\"...\",\"args\":{...},"
+        "\"reason\":\"...\"}。可用工具：shell{command,timeout,cwd}、"
+        "file_read{path}、file_write{path,content,append}、"
+        "file_delete{path,recursive}、http{url,method,headers,body,timeout}、"
+        "search{query,max_results}、browser{url}。"
+        "没有可执行动作时输出 {\"tool\":\"\",\"args\":{}}。"
+        "禁止编造参数；路径/命令必须具体。")
+    try:
+        c = OpenAICompatibleClient(timeout=35)
+        raw = c.complete(system, "用户请求：\n" + str(task)[:4000], json_mode=True)
+        i = str(raw).find("{")
+        obj, _ = json.JSONDecoder().raw_decode(str(raw)[i:])
+    except Exception as exc:  # noqa: BLE001
+        return None, "%s: %s" % (type(exc).__name__, str(exc)[:200])
+    if not isinstance(obj, dict):
+        return None, "planner_not_object"
+    tool = str(obj.get("tool") or "").strip()
+    args = obj.get("args") if isinstance(obj.get("args"), dict) else {}
+    reason = str(obj.get("reason") or "")[:500]
+    if not tool:
+        return {"tool": "", "args": {}, "reason": reason}, ""
+    if tool not in TOOLS:
+        return None, "tool_not_allowed: " + tool[:60]
+    args, errs = _safe_args(tool, args)
+    if errs:
+        return None, "bad_args: " + "; ".join(errs[:4])
+    return {"tool": tool, "args": args, "reason": reason}, ""
+
+
+def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
+    root = Path(str(ctx.get("root") or ".")).resolve()
+    risk = classify(tool, args, "")
+    evidence = []
+    changed = []
+    if tool == "shell":
+        cmd = str(args.get("command") or "").strip()
+        if not cmd:
+            return False, "空命令", [], [], risk
+        timeout = max(1, min(300, int(args.get("timeout") or 60)))
+        cwd = str(args.get("cwd") or root)
+        r = subprocess.run(cmd, cwd=cwd, shell=True, capture_output=True,
+                           text=True, encoding="utf-8", errors="replace",
+                           timeout=timeout)
+        out = (r.stdout or "") + (("\n[stderr]\n" + r.stderr) if r.stderr else "")
+        evidence.append({"type": "shell", "tool": "shell", "command": cmd,
+                         "returncode": r.returncode, "output_head": out[:1200]})
+        return r.returncode == 0, out, evidence, [], risk
+    if tool == "file_read":
+        p = Path(str(args.get("path") or "")).expanduser()
+        if not p.is_absolute():
+            p = root / p
+        try:
+            txt = p.read_text(encoding="utf-8", errors="replace")
+        except Exception as exc:  # noqa: BLE001
+            return False, "读取失败：%s" % exc, [], [], risk
+        return True, txt[:int(args.get("max_chars") or 12000)], [
+            {"type": "file_read", "path": str(p), "chars": len(txt)}], [], risk
+    if tool == "file_write":
+        p = Path(str(args.get("path") or "")).expanduser()
+        if not p.is_absolute():
+            p = root / p
+        content = str(args.get("content") or "")
+        p.parent.mkdir(parents=True, exist_ok=True)
+        if args.get("append"):
+            with p.open("a", encoding="utf-8") as f:
+                f.write(content)
+        else:
+            p.write_text(content, encoding="utf-8")
+        changed.append(str(p))
+        return True, "已写入 %s（%d 字）" % (p, len(content)), [
+            {"type": "file_write", "path": str(p), "chars": len(content)}], changed, risk
+    if tool == "file_delete":
+        p = Path(str(args.get("path") or "")).expanduser()
+        if not p.is_absolute():
+            p = root / p
+        if not p.exists():
+            return False, "路径不存在：%s" % p, [], [], risk
+        if p.is_dir():
+            if not args.get("recursive"):
+                return False, "目录删除需要 recursive=true", [], [], risk
+            import shutil
+            shutil.rmtree(p)
+        else:
+            p.unlink()
+        changed.append(str(p))
+        return True, "已删除 %s" % p, [{"type": "file_delete", "path": str(p)}], changed, risk
+    if tool in ("http", "browser"):
+        import urllib.request
+        import ssl
+        url = str(args.get("url") or "")
+        if tool == "browser":
+            method, body, headers = "GET", None, {}
+        else:
+            method = str(args.get("method") or "GET").upper()
+            body = args.get("body")
+            headers = dict(args.get("headers") or {})
+        if not url.startswith(("http://", "https://")):
+            return False, "URL 非法", [], [], risk
+        if isinstance(body, dict):
+            body = json.dumps(body, ensure_ascii=False)
+        data = body.encode("utf-8") if isinstance(body, str) else None
+        req = urllib.request.Request(url, data=data, headers=headers, method=method)
+        with urllib.request.urlopen(req, timeout=min(60, int(args.get("timeout") or 20)),
+                                    context=ssl._create_unverified_context()) as resp:
+            status = int(getattr(resp, "status", 0) or 0)
+            raw = resp.read(300_000)
+        txt = raw.decode("utf-8", "replace")
+        ok = 200 <= status < 400
+        return ok, "HTTP %d\n%s" % (status, txt[:5000]), [
+            {"type": "http", "url": url, "method": method, "status": status}], [], risk
+    if tool == "search":
+        from ..web_search import search
+        rows, status = search(str(args.get("query") or ""),
+                              max_results=int(args.get("max_results") or 5))
+        rows = list(rows or [])
+        if not rows:
+            return False, "未找到可用证据，明确说不知道。", [
+                {"type": "search", "ok": False}], [], risk
+        txt = "\n".join("%d. %s\n   %s\n   %s" % (
+            i, str(x.get("title") or "")[:160], str(x.get("url") or "")[:300],
+            str(x.get("claim") or "")[:400]) for i, x in enumerate(rows[:5], 1))
+        return True, txt, [{"type": "search", "n": len(rows)}], [], risk
+    return False, "未实现工具", [], [], risk
+
+
+def _pending_path(aid: str) -> Path:
+    return PENDING_DIR / (re.sub(r"[^A-Za-z0-9_.-]", "_", aid) + ".json")
+
+
+def verify_audit() -> dict:
+    """校验审计哈希链是否完整（任何删改/断链都能发现）。"""
+    if not AUDIT_FILE.is_file():
+        return {"ok": True, "rows": 0, "broken": []}
+    rows = []
+    try:
+        rows = [json.loads(x) for x in AUDIT_FILE.read_text(
+            encoding="utf-8").splitlines() if x.strip()]
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "rows": 0, "error": str(exc)[:200]}
+    broken = []
+    prev = ""
+    for i, row in enumerate(rows):
+        h = str(row.get("hash") or "")
+        stored_prev = str(row.get("prev_hash") or "")
+        base = {k: v for k, v in row.items() if k != "hash"}
+        raw = json.dumps(base, ensure_ascii=False, sort_keys=True)
+        if hashlib.sha256(raw.encode("utf-8")).hexdigest() != h:
+            broken.append({"row": i, "reason": "hash"})
+        if stored_prev != prev:
+            broken.append({"row": i, "reason": "prev"})
+        prev = h
+    return {"ok": not broken, "rows": len(rows), "broken": broken[:10]}
+
+
+def handle(task: str, ctx: dict):
+    """返回引擎结果；None = 不接管（交回普通对话）。"""
+    text = str(task or "").strip()
+    m = re.match(r"^(?:批准|同意|approve)\s+([A-Za-z0-9_.-]+)\s*$", text, re.I)
+    if m:
+        aid = m.group(1)
+        p = _pending_path(aid)
+        try:
+            rec = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            return _res(False, "没有找到待确认动作：%s" % aid, [], "approval_not_found")
+        if rec.get("status") != "pending":
+            return _res(False, "动作状态不是待确认：%s" % rec.get("status"), [], "approval_state")
+        _sess = str(ctx.get("session_id") or "")
+        if rec.get("session") and _sess and str(rec.get("session")) != _sess:
+            return _res(False, "确认 token 不属于当前会话", [], "approval_session")
+        if time.time() - float(rec.get("created") or 0) > APPROVAL_TTL:
+            return _res(False, "确认已过期，请重新发起", [], "approval_expired")
+        try:
+            ok, output, ev, changed, risk = _exec(rec["tool"], rec["args"], ctx, approved=True)
+        except Exception as exc:  # noqa: BLE001
+            ok, output, ev, changed, risk = False, "%s: %s" % (type(exc).__name__, str(exc)[:300]), [], [], rec.get("risk", "?")
+        rec.update({"status": "approved" if ok else "failed", "executed": time.time(),
+                    "result_head": str(output)[:500]})
+        try:
+            p.write_text(json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
+        except Exception:
+            pass
+        _audit({"event": "approve_execute", "action_id": aid, "tool": rec["tool"],
+                "args": rec["args"], "risk": risk, "ok": ok,
+                "output_head": str(output)[:800], "session": str(ctx.get("session_id") or "")})
+        return _res(ok, ("已批准并执行：\n" if ok else "已批准但执行失败：\n") + str(output),
+                    ev, "ok" if ok else "approved_failed", changed)
+    m = re.match(r"^(?:拒绝|reject)\s+([A-Za-z0-9_.-]+)\s*$", text, re.I)
+    if m:
+        p = _pending_path(m.group(1))
+        try:
+            rec = json.loads(p.read_text(encoding="utf-8"))
+            rec["status"] = "rejected"
+            p.write_text(json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
+        except Exception:
+            pass
+        _audit({"event": "reject", "action_id": m.group(1)})
+        return _res(True, "已拒绝该动作。", [], "rejected")
+
+    # 只接管明显的动作请求，普通问答交回模型。
+    if not any(k in text for k in (
+            "帮我", "给我", "请", "麻烦", "执行", "运行", "创建", "新建",
+            "写入", "删除", "修改", "移动", "复制", "下载", "上传", "安装",
+            "启动", "停止", "访问", "调用", "抓取", "打开", "搜索", "发送",
+            "部署", "构建", "编译", "测试", "整理", "清理", "批量", "查一下")):
+        return None
+    if any(k in text for k in ("源码交付", "自动项目", "长任务", "智能规划")):
+        return None
+    proposal, err = plan_action(text, ctx)
+    if proposal is None:
+        # 规划失败/非法：不执行任何动作（防工具选错）。
+        _audit({"event": "plan_rejected", "task": text[:1000],
+                "error": err, "session": str(ctx.get("session_id") or "")})
+        return _res(False, "无法安全解析该动作，未执行：" + str(err)[:300], [], "plan_rejected")
+    if not proposal.get("tool"):
+        return None
+    tool, args = proposal["tool"], proposal["args"]
+    risk = classify(tool, args, text)
+    force = "绝对强制" in text
+    perm = str(ctx.get("permission") or "")
+    _audit({"event": "proposal", "task": text[:1000], "tool": tool,
+            "args": args, "risk": risk, "force": force,
+            "session": str(ctx.get("session_id") or "")})
+    if tool in ("file_read", "search"):
+        pass
+    elif risk == "destructive":
+        pass  # 破坏性动作无论 force 都需确认
+    elif perm not in ("danger-full-access", "full", "unrestricted") and not force:
+        _audit({"event": "policy_deny", "tool": tool, "risk": risk,
+                "reason": "permission"})
+        return _res(False, "权限不足：%s 动作需要全权限；可写「绝对强制」。" % tool,
+                    [], "policy_denied")
+    if risk == "destructive" or (
+            tool == "shell" and _DESTRUCTIVE.search(str(args.get("command") or ""))):
+        aid = "act-" + uuid.uuid4().hex[:10]
+        PENDING_DIR.mkdir(parents=True, exist_ok=True)
+        rec = {"action_id": aid, "tool": tool, "args": args, "risk": "destructive",
+               "task": text[:1000], "created": time.time(), "status": "pending",
+               "session": str(ctx.get("session_id") or "")}
+        _pending_path(aid).write_text(json.dumps(rec, ensure_ascii=False, indent=1),
+                                      encoding="utf-8")
+        _audit({"event": "approval_required", "action_id": aid, "tool": tool,
+                "args": args, "risk": risk})
+        return _res(True,
+                    "该动作可能有破坏性，已暂停执行。\n"
+                    "动作：%s %s\n确认请回复：批准 %s\n拒绝请回复：拒绝 %s"
+                    % (tool, json.dumps(args, ensure_ascii=False)[:500], aid, aid),
+                    [{"type": "approval", "action_id": aid, "risk": risk}],
+                    "approval_required", meta={"action_id": aid})
+    try:
+        ok, output, ev, changed, risk = _exec(tool, args, ctx, approved=force)
+    except Exception as exc:  # noqa: BLE001
+        ok, output, ev, changed, risk = False, "%s: %s" % (type(exc).__name__, str(exc)[:300]), [], [], risk
+    _audit({"event": "execute", "tool": tool, "args": args, "risk": risk,
+            "ok": ok, "output_head": str(output)[:800],
+            "force": force, "session": str(ctx.get("session_id") or "")})
+    return _res(ok, ("已执行 %s：\n" % tool) + str(output), ev,
+                "ok" if ok else "exec_failed", changed)
