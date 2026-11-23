@@ -1,0 +1,300 @@
+{
+ "ok": false,
+ "app": "https://127.0.0.1:8765",
+ "ts": 1795470293.8635523,
+ "n": 57,
+ "fails": [
+  "UI 自动化回归: 02.json · 2026-11-02 19:05 · n 15/15 · 预算档 quality · 本地健康\\n深链\"\n  },\n  {\n   \"name\": \"读数台首行未被滚动容器裁掉\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"无浏览器 SEVERE 错误\",\n   \"ok\": fa"
+ ],
+ "warnings": [
+  "无待处理提案（知识复评除外）: pending=7 knowledge=0",
+  "V2 自动策略按设计冻结：自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
+ ],
+ "checks": [
+  {
+   "name": "无 token /api/health 被拒绝",
+   "ok": true,
+   "detail": "code=401"
+  },
+  {
+   "name": "GET /api/health",
+   "ok": true,
+   "detail": "code=200 17ms"
+  },
+  {
+   "name": "GET /api/config",
+   "ok": true,
+   "detail": "code=200 39ms"
+  },
+  {
+   "name": "GET /api/dashboard",
+   "ok": true,
+   "detail": "code=200 1631ms"
+  },
+  {
+   "name": "GET /api/tasks",
+   "ok": true,
+   "detail": "code=200 15ms"
+  },
+  {
+   "name": "GET /api/agent/knowledge",
+   "ok": true,
+   "detail": "code=200 61ms"
+  },
+  {
+   "name": "GET /api/agent/hot-topics",
+   "ok": true,
+   "detail": "code=200 16ms"
+  },
+  {
+   "name": "GET /api/status/activity",
+   "ok": true,
+   "detail": "code=200 16ms"
+  },
+  {
+   "name": "GET /api/status/sidebar",
+   "ok": true,
+   "detail": "code=200 187ms"
+  },
+  {
+   "name": "GET /api/schedule/v2",
+   "ok": true,
+   "detail": "code=200 64ms"
+  },
+  {
+   "name": "GET /api/schedule/v2/online",
+   "ok": true,
+   "detail": "code=200 225ms"
+  },
+  {
+   "name": "GET /api/schedule/v2/pareto",
+   "ok": true,
+   "detail": "code=200 77ms"
+  },
+  {
+   "name": "GET /api/schedule/policy",
+   "ok": true,
+   "detail": "code=200 16ms"
+  },
+  {
+   "name": "GET /api/dsh/guard",
+   "ok": true,
+   "detail": "code=200 39ms"
+  },
+  {
+   "name": "GET /api/dsh/proposals",
+   "ok": true,
+   "detail": "code=200 199ms"
+  },
+  {
+   "name": "GET /api/dsh/health",
+   "ok": true,
+   "detail": "code=200 144ms"
+  },
+  {
+   "name": "静态缓存版本一致",
+   "ok": true,
+   "detail": "2.16.112"
+  },
+  {
+   "name": "GET /static/index.html",
+   "ok": true,
+   "detail": "code=200"
+  },
+  {
+   "name": "GET /static/app.js",
+   "ok": true,
+   "detail": "code=200"
+  },
+  {
+   "name": "GET /static/style.css",
+   "ok": true,
+   "detail": "code=200"
+  },
+  {
+   "name": "GET /static/desktop-icon-64.png",
+   "ok": true,
+   "detail": "code=200"
+  },
+  {
+   "name": "路径穿越拦截 /api/agent/knowledge/pdf",
+   "ok": true,
+   "detail": "code=404"
+  },
+  {
+   "name": "路径穿越拦截 /api/agent/knowledge/pdf",
+   "ok": true,
+   "detail": "code=404"
+  },
+  {
+   "name": "路径穿越拦截 /api/archive/..%2FREADME.md",
+   "ok": true,
+   "detail": "code=404"
+  },
+  {
+   "name": "无 running/queued 任务",
+   "ok": true,
+   "detail": "running=0"
+  },
+  {
+   "name": "无待处理提案（知识复评除外）",
+   "ok": false,
+   "detail": "pending=7 knowledge=0"
+  },
+  {
+   "name": "本地模型服务 /health",
+   "ok": true,
+   "detail": "code=200"
+  },
+  {
+   "name": "本地模型服务 ready",
+   "ok": true,
+   "detail": "ready"
+  },
+  {
+   "name": "守护提示包含 App 全方位检查",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "App 检查脚本存在",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "守护提示包含全产物库分析",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "产物库审计脚本存在",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "人工确认提案脚本存在",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "提案详细说明脚本存在",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "提案复评脚本存在",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "通用人工确认提案脚本存在",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "App 系统整体检查脚本存在",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "守护提示要求系统整体检查",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "守护提示要求每轮复评提案",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "守护提示要求人工确认落提案",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "安全文件操作脚本存在",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "文件完整性检查脚本存在",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "守卫完成回执脚本存在",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "守护提示要求完成回执",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "守护提示要求安全文件操作",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "守护提示包含热点抓取",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "守护提示包含技术知识学习",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "守护提示包含真跑轮换",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "守护提示包含报告留存",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "守护提示包含 App 版本同步",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "App 发布工具存在",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "关键文件完整性",
+   "ok": true,
+   "detail": "atic/style.css\",\n   \"ok\": true,\n   \"size\": 270298,\n   \"error\": \"\",\n   \"sha256\": \"af2ee20d6c7ddaa98508dc21c5136675d5a3d0e1145f6c7539018c6b7bda1f6f\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 106014,\n   \"error\": \"\",\n   \"sha256\": \"22de935b6952c2fa53e18f4b0bd3a5a0e3b577e"
+  },
+  {
+   "name": "App 版本一致性",
+   "ok": true,
+   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.112\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.112\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.112\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
+  },
+  {
+   "name": "UI 自动化回归",
+   "ok": false,
+   "detail": "02.json · 2026-11-02 19:05 · n 15/15 · 预算档 quality · 本地健康\\n深链\"\n  },\n  {\n   \"name\": \"读数台首行未被滚动容器裁掉\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"无浏览器 SEVERE 错误\",\n   \"ok\": false,\n   \"detail\": \"[{\\\"level\\\": \\\"SEVERE\\\", \\\"message\\\": \\\"https://127.0.0.1:8765/?t=Jv2fRe7lk5FvDBhT6KDp6NxyTRhdzh4n - "
+  },
+  {
+   "name": "_app_err_8765.log 无 Traceback",
+   "ok": true,
+   "detail": "traceback found"
+  },
+  {
+   "name": "_app_out_8765.log 无 Traceback",
+   "ok": true,
+   "detail": "traceback found"
+  },
+  {
+   "name": "V2 auto-apply dry-run",
+   "ok": true,
+   "detail": "自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
+  }
+ ]
+}
