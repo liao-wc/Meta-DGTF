@@ -1,3 +1,6 @@
+【引擎 V2.4.1｜2026-11-23｜当前生产引擎】
+【App 2.16.40｜2026-11-23｜版本同步与提交门修复】
+【发布】修复 release-gate 的 APP_VERSION 未递增阻断；对齐 App 2.16.40 与静态缓存版本。
 【引擎 V2.4.1（2026-11-23，BUDGET RESERVE/SENTINEL · 预算预留+哨兵出口闸）】
 【预算】ops/eval 在 effective_stop-answer_reserve 先停；答案装配/二次修复可用到 raw，至少保留一次生成机会。
 【哨兵】__BUDGET_STOP__ 不进正文/产物；answer_summary 统一 no_answer/has_answer=false/answer_ready=false，stop_reason 带 used/effective_stop/raw；前端与巡检按「未就绪」展示。
