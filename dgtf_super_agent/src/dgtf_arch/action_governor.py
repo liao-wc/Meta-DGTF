@@ -131,6 +131,48 @@ def classify(tool: str, args: dict, task: str) -> str:
     return "write"
 
 
+def fast_plan(task: str):
+    """确定性快路径：常见自然语言直接映射工具，避免 LLM 误选 + 降低延迟。"""
+    t = str(task or "").strip()
+    if not t or len(t) > 800:
+        return None
+    # 文件写入：创建/新建/写入/写 一个文件 <path>，内容 <text>
+    m = re.search(
+        r"(?:创建|新建|写入|写)(?:一个|个)?(?:文件|文本)?\s*[：:]?\s*"
+        r"([^\s，,。；;]+)\s*[，,]?\s*(?:内容(?:是|写|为|：|:)?\s*)(.+)",
+        t, re.S)
+    if m:
+        path = m.group(1).strip().strip('"')
+        content = m.group(2).strip()
+        content = re.sub(r"[。；;]\s*(?:确认执行|确认交付)?\s*$", "", content).strip()
+        if path and content:
+            return {"tool": "file_write",
+                    "args": {"path": path, "content": content},
+                    "reason": "fast:file_write"}
+    # 文件读取
+    m = re.search(r"(?:读取|查看|打开)文件\s*[：:]?\s*([^\s，,。；;]+)", t)
+    if m:
+        return {"tool": "file_read", "args": {"path": m.group(1).strip()},
+                "reason": "fast:file_read"}
+    # 删除
+    m = re.search(r"(?:删除|移除)(?:文件|目录|文件夹)\s*[：:]?\s*([^\s，,。；;]+)", t)
+    if m:
+        return {"tool": "file_delete",
+                "args": {"path": m.group(1).strip(), "recursive": "目录" in t or "文件夹" in t},
+                "reason": "fast:file_delete"}
+    # 执行/运行命令
+    m = re.search(r"^(?:请|帮我|给我|麻烦)?\s*(?:执行|运行|跑)(?:一下)?\s*"
+                  r"(?:命令)?\s*[：:]?\s*(.+)$", t, re.S)
+    if m:
+        cmd = m.group(1).strip()
+        cmd = re.split(r"[；;。]|并把|并返回|然后|，并|\s+并", cmd)[0].strip()
+        cmd = re.sub(r"(?:确认执行|绝对强制|强制执行)+\s*$", "", cmd).strip()
+        if cmd:
+            return {"tool": "shell", "args": {"command": cmd, "timeout": 60},
+                    "reason": "fast:shell"}
+    return None
+
+
 def plan_action(task: str, ctx: dict):
     """LLM 只输出严格 JSON 提议；失败返回 (None, error)。"""
     from ..llm import OpenAICompatibleClient
@@ -338,12 +380,19 @@ def handle(task: str, ctx: dict):
     if not any(k in text for k in (
             "帮我", "给我", "请", "麻烦", "执行", "运行", "创建", "新建",
             "写入", "删除", "修改", "移动", "复制", "下载", "上传", "安装",
-            "启动", "停止", "访问", "调用", "抓取", "打开", "搜索", "发送",
+            "启动", "停止", "访问", "调用", "抓取", "打开", "搜索", "读取", "查看", "发送",
             "部署", "构建", "编译", "测试", "整理", "清理", "批量", "查一下")):
         return None
     if any(k in text for k in ("源码交付", "自动项目", "长任务", "智能规划")):
         return None
-    proposal, err = plan_action(text, ctx)
+    proposal = fast_plan(text)
+    _planner = "fast" if proposal is not None else "llm"
+    if proposal is None:
+        proposal, err = plan_action(text, ctx)
+        if proposal is not None:
+            err = ""
+    else:
+        err = ""
     if proposal is None:
         # 规划失败/非法：不执行任何动作（防工具选错）。
         _audit({"event": "plan_rejected", "task": text[:1000],
@@ -357,6 +406,7 @@ def handle(task: str, ctx: dict):
     perm = str(ctx.get("permission") or "")
     _audit({"event": "proposal", "task": text[:1000], "tool": tool,
             "args": args, "risk": risk, "force": force,
+            "planner": _planner,
             "session": str(ctx.get("session_id") or "")})
     if tool in ("file_read", "search"):
         pass
