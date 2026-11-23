@@ -95,6 +95,8 @@ DOMAINS = {
                     "keys": ["env_names"]},
     "memory": {"label": "长期记忆", "ttl": 3600,
                "keys": ["facts", "search", "graph"]},
+    "mcp": {"label": "MCP 体系", "ttl": 3600,
+            "keys": ["sa_tools", "browser", "workbuddy", "dsh_entry"]},
 }
 
 # User-required order: whole project -> source-code level -> system software/hardware.
@@ -108,6 +110,7 @@ ROADMAP = [
     {"id": "explore", "label": "开放探索", "domains": ["process_detail", "network_use", "startup_tasks", "disk_usage", "env_profile"]},
     {"id": "workflow", "label": "项目与工具链", "domains": ["dgtf", "tools"]},
     {"id": "memory", "label": "长期记忆", "domains": ["memory"]},
+    {"id": "mcp", "label": "MCP 体系", "domains": ["mcp"]},
 ]
 DEFAULT_SCOPE = list(DOMAINS)
 
@@ -769,6 +772,33 @@ def _probe_memory() -> dict:
                    (m.get("facts"), len(m.get("domains") or {}), s.get("count"))}
 
 
+
+def _probe_mcp() -> dict:
+    from . import sa_mcp_server, browser_mcp
+    import json as _json
+    from pathlib import Path as _P
+    tools = [t.get("name") for t in sa_mcp_server.TOOLS]
+    wb = _P(r"C:\Users\18432\.workbuddy\connectors\default\mcp.json")
+    dsh = _P(r"C:\Users\18432\.dsh\profiles\desktop\cordis.patch.yml")
+    try:
+        wb_has = "sa-meta-dgtf" in wb.read_text(encoding="utf-8")
+    except Exception:
+        wb_has = False
+    try:
+        dsh_has = "mcp-sa" in dsh.read_text(encoding="utf-8")
+    except Exception:
+        dsh_has = False
+    return {"facts": {
+        "sa_tools": len(tools),
+        "browser": bool(browser_mcp.available().get("ok")),
+        "workbuddy": wb_has,
+        "dsh_entry": dsh_has,
+    }, "evidence": ["dgtf_super_agent/src/sa_mcp_server.py",
+                    str(wb), str(dsh)],
+        "summary": "已复查 MCP：SA %d tools / Browser %s / WorkBuddy %s / DSH %s"
+                   % (len(tools), bool(browser_mcp.available().get("ok")), wb_has, dsh_has)}
+
+
 PROBES = {
     "hardware": _probe_hardware, "software": _probe_software,
     "code": _probe_code, "project": _probe_project,
@@ -788,6 +818,7 @@ PROBES = {
     "disk_usage": _probe_disk_usage,
     "env_profile": _probe_env_profile,
     "memory": _probe_memory,
+    "mcp": _probe_mcp,
     "dev": _probe_dev, "files": _probe_files, "services": _probe_services,
     "processes": _probe_processes, "network": _probe_network,
     "dgtf": _probe_dgtf, "tools": _probe_tools,
