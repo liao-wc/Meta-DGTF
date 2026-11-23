@@ -8,8 +8,11 @@ from dgtf_super_agent.src.dgtf_arch import action_governor as ag
 
 class TestActionGovernor(unittest.TestCase):
     def test_registry_is_closed(self):
-        self.assertEqual(set(ag.TOOLS), {"shell", "file_read", "file_write",
-                                         "file_delete", "http", "search", "browser"})
+        self.assertEqual(set(ag.TOOLS), {
+            "shell", "file_read", "file_write", "file_delete", "http",
+            "search", "browser", "screen_capture", "screen_ocr",
+            "window_list", "window_focus", "window_close", "mouse_click",
+            "mouse_move", "keyboard_type", "keyboard_hotkey", "app_launch"})
         self.assertNotIn("python_exec", ag.TOOLS)
 
     def test_schema_rejects_wrong_type(self):

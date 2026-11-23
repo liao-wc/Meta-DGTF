@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.7"
+APP_VERSION = "2.16.8"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -7314,7 +7314,9 @@ def _sa_direct_capability_run(payload: dict):
                      "写入", "删除", "修改", "移动", "复制", "下载", "上传",
                      "安装", "启动", "停止", "访问", "调用", "抓取", "打开",
                      "读取", "查看", "搜索", "发送", "部署", "构建", "编译", "测试", "整理",
-                     "清理", "批量", "批准", "拒绝", "绝对强制")
+                     "清理", "批量", "批准", "拒绝", "绝对强制", "截屏", "截图", "屏幕",
+                     "窗口", "点击", "单击", "双击", "输入文字", "键入",
+                     "打字", "按键", "快捷键", "启动应用", "打开应用", "桌面")
     _maybe_action = _is_direct or any(k in low for k in _action_words)
     if not _maybe_action:
         return None
@@ -20347,6 +20349,32 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, **_st})
             except Exception as _exc_st:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_st)[:200]}, 500)
+        if p == "/api/desktop/windows":
+            try:
+                from dgtf_super_agent.src import desktop as _desk
+                return self._json(_desk.list_windows(40))
+            except Exception as _exc_dw:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dw)[:300]}, 500)
+        if p == "/api/desktop/screenshot":
+            try:
+                import base64 as _b64d
+                from dgtf_super_agent.src import desktop as _desk
+                _path = str((q.get("path") or [""])[0] or "")
+                _r = _desk.capture(_path)
+                if not _r.get("ok"):
+                    return self._json(_r, 500)
+                try:
+                    from dgtf_super_agent.src.dgtf_arch.action_governor import _audit as _aud
+                    _aud({"event": "api_screen_capture", "path": _r["path"],
+                          "client": str(self.client_address)})
+                except Exception:
+                    pass
+                _raw = Path(_r["path"]).read_bytes()
+                _r["b64"] = _b64d.b64encode(_raw).decode("ascii")
+                _r["mime"] = "image/png"
+                return self._json(_r)
+            except Exception as _exc_ds:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_ds)[:300]}, 500)
         if p.startswith("/static/"):
             return self._serve_static(p[len("/static/"):])
 
