@@ -1,0 +1,429 @@
+{
+ "ts": "2026-11-24T06:38:49",
+ "app": {
+  "name": "Meta-DGTF",
+  "version": "2.16.119",
+  "commit": "d47bd4dad1bf"
+ },
+ "app_ok": true,
+ "warming": null,
+ "agent_daemon": {
+  "pid": 4564,
+  "running": true
+ },
+ "watchdog": {
+  "ok": true,
+  "online": true,
+  "health": {
+   "ok": true,
+   "app": {
+    "name": "Meta-DGTF",
+    "version": "2.16.119",
+    "commit": "d47bd4dad1bf"
+   },
+   "engine": {
+    "file": "Meta-DGTF-V2.4.1.py",
+    "version": "2.4.1",
+    "layers": [
+     "0",
+     "1",
+     "both",
+     "all"
+    ],
+    "eml": true,
+    "scheduler": true
+   },
+   "checks": {
+    "engine_file": true,
+    "engine_version": "2.4.1",
+    "dgtf_v2_modules": true,
+    "self_feedback_loop": true,
+    "eml_memory": true,
+    "fact_flow": true,
+    "scheduler": true,
+    "api_key": true,
+    "dsh_headless": true,
+    "dsh_web": true,
+    "agent_daemon": true,
+    "local_autonomy": true,
+    "outputs_dir": true
+   },
+   "warnings": [],
+   "dsh": {
+    "ok": true,
+    "state": "ok",
+    "base": "http://127.0.0.1:59071",
+    "base_source": "cache",
+    "port_ok": true,
+    "rpc": {
+     "ok": true,
+     "ms": 3425,
+     "error": ""
+    },
+    "session": {
+     "id": "session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925"
+    },
+    "checked_at": 1795473517.846687,
+    "age_s": 1.8,
+    "stale": false,
+    "deep": false,
+    "consecutive_fail": 0,
+    "last_error": {
+     "code": "",
+     "msg": "",
+     "at": 0.0
+    },
+    "circuit": {
+     "open": false,
+     "open_until": 0.0,
+     "trips": 0
+    },
+    "autostart": {
+     "last_kick_at": 1795358873.9448047,
+     "last_result": "ok",
+     "kicks": 3
+    },
+    "watchdog": {
+     "last_at": 0.0,
+     "ok": false,
+     "error": ""
+    },
+    "profile": {
+     "ok": true,
+     "profile_dir": "C:\\Users\\18432\\.dsh\\profiles\\desktop",
+     "checked_at": 1795473494.390774,
+     "node_modules": false,
+     "node_modules_off": true,
+     "deps_count": 0,
+     "bundle_count": 12,
+     "bundles_ok": false,
+     "suspects": [],
+     "reason": ""
+    }
+   },
+   "modules": {
+    "self_feedback": true,
+    "llm_feedback": true,
+    "online_adapt": true,
+    "frontier_feedback": true,
+    "unified_memory": true,
+    "scheduler": true,
+    "orchestrator": true,
+    "facet_flow": true,
+    "fact_flow": true,
+    "evidence": true,
+    "process_ledger": true,
+    "shadow": true
+   },
+   "config": {
+    "auto_enabled": true,
+    "history_limit": 200,
+    "v2_shadow": false,
+    "parallel_mode": "serial",
+    "max_tokens": 2000000
+   },
+   "daemon": {
+    "running": true,
+    "pid": 4564,
+    "last_log": "2026-11-24T06:38:33 [INFO] cycle cycle=448 triaged=0 proposals=200 knowledge=0 elapsed_s=0.102"
+   },
+   "local_chain": {
+    "endpoint_kind": "cloud",
+    "ok": true,
+    "service_ok": true,
+    "shim_ok": true,
+    "service_reachable": true,
+    "shim_reachable": true,
+    "service_status": "ready",
+    "service_queue_depth": 0,
+    "service_gpu_mem_mb": 5103,
+    "service_model": "D:\\Meta-DGTF-道生三阶模型\\local_model\\models\\Qwen2.5-0.5B-Instruct",
+    "service_adapters": {
+     "self_check": true,
+     "self_check_min": true,
+     "dual_judge": true,
+     "route": true
+    },
+    "shim_status": "up",
+    "shim_upstream": "http://127.0.0.1:8772",
+    "shim_stage_channel": {},
+    "engine_path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py",
+    "engine_version": "2.4.1",
+    "checked_at": 1795473527.853221,
+    "age_sec": 0.2,
+    "reasons": {},
+    "probe": {
+     "on_demand": false,
+     "timeout_sec": 1.2,
+     "max_age_sec": 8.0
+    },
+    "watchdog": {
+     "mode": "auto",
+     "enabled": true,
+     "ticks": 26,
+     "last_tick": 1795473506.7009847,
+     "failures": {
+      "service": 0,
+      "shim": 0
+     },
+     "restarts": {
+      "service": 0,
+      "shim": 0
+     },
+     "next_restart_in": {
+      "service": 0.0,
+      "shim": 0.0
+     },
+     "backoff_seconds": [
+      120.0,
+      300.0,
+      600.0,
+      900.0,
+      1800.0
+     ],
+     "restart_capable": {
+      "service": true,
+      "shim": true
+     },
+     "log": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_lead_audit\\local_chain_watchdog.log",
+     "spawn_errors": 0
+    },
+    "preset": {
+     "name": "本地模型-全链路.yaml",
+     "path": "D:\\Meta-DGTF-道生三阶模型\\configs\\本地模型-全链路.yaml",
+     "exists": true,
+     "endpoint": "http://127.0.0.1:8773/v1"
+    }
+   },
+   "local_autonomy": {
+    "ok": false,
+    "by_design": true,
+    "reason": "部署形态为 DSH 接管 + 远程 API（配置显式开启），本地自主不适用",
+    "schema": "meta_dgtf.local_autonomy.v1",
+    "backend": "dgtf_super_agent",
+    "model": "deepseek-reasoner",
+    "llm_base_url": "http://127.0.0.1:8773/v1",
+    "llm_model": "local",
+    "local_llm": true,
+    "remote_api_enabled": true,
+    "dsh_required": true,
+    "local_chain": {
+     "endpoint_kind": "unknown",
+     "ok": true,
+     "service_ok": true,
+     "shim_ok": true,
+     "service_reachable": true,
+     "shim_reachable": true,
+     "service_status": "ready",
+     "service_queue_depth": 0,
+     "service_gpu_mem_mb": 5103,
+     "service_model": "D:\\Meta-DGTF-道生三阶模型\\local_model\\models\\Qwen2.5-0.5B-Instruct",
+     "service_adapters": {
+      "self_check": true,
+      "self_check_min": true,
+      "dual_judge": true,
+      "route": true
+     },
+     "shim_status": "up",
+     "shim_upstream": "http://127.0.0.1:8772",
+     "shim_stage_channel": {},
+     "engine_path": "",
+     "engine_version": "",
+     "checked_at": 1795473527.853221,
+     "age_sec": 0.0,
+     "reasons": {},
+     "probe": {
+      "on_demand": true,
+      "timeout_sec": 1.2,
+      "max_age_sec": 8.0
+     },
+     "watchdog": {
+      "mode": "auto",
+      "enabled": true,
+      "ticks": 26,
+      "last_tick": 1795473506.7009847,
+      "failures": {
+       "service": 0,
+       "shim": 0
+      },
+      "restarts": {
+       "service": 0,
+       "shim": 0
+      },
+      "next_restart_in": {
+       "service": 0.0,
+       "shim": 0.0
+      },
+      "backoff_seconds": [
+       120.0,
+       300.0,
+       600.0,
+       900.0,
+       1800.0
+      ],
+      "restart_capable": {
+       "service": true,
+       "shim": true
+      },
+      "log": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_lead_audit\\local_chain_watchdog.log",
+      "spawn_errors": 0
+     },
+     "preset": {
+      "name": "本地模型-全链路.yaml",
+      "path": "D:\\Meta-DGTF-道生三阶模型\\configs\\本地模型-全链路.yaml",
+      "exists": true,
+      "endpoint": "http://127.0.0.1:8773/v1"
+     }
+    },
+    "missions": {
+     "total": 0,
+     "counts": {},
+     "last": null,
+     "done": 0,
+     "failed": 0
+    },
+    "checks": {
+     "local_chain": true,
+     "local_llm": true,
+     "no_dsh_dependency": false,
+     "no_remote_dependency": false
+    }
+   },
+   "eml": {
+    "ok": true,
+    "playbook": {
+     "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\playbook.jsonl",
+     "n": 528,
+     "by_kind": {
+      "schedule": 498,
+      "probe": 21,
+      "guard": 9
+     },
+     "last": {
+      "id": "L0528",
+      "kind": "schedule",
+      "cond": {
+       "issue": "cost_no_gain"
+      },
+      "action": {
+       "key": "note_cost_no_gain",
+       "tokens": 244092,
+       "duty_med": 0.1781
+      },
+      "readings": {
+       "before": {
+        "tokens": 244092,
+        "duty_med": 0.1781
+       },
+       "after": {
+        "duty_med": "期望上升"
+       }
+      },
+      "why": "成本超过历史 p75 而职责未升（只贵不好）",
+      "evidence": [
+       "20261123_170333"
+      ],
+      "n_evidence": 1,
+      "status": "shadow",
+      "weight": 1.0,
+      "contra": 0,
+      "t_written": 1795425002.271315,
+      "t_last": 1795425002.271315,
+      "t_used": [],
+      "source": "engine",
+      "cost_delta": 0.0,
+      "quality_delta": 0.0,
+      "arg_status": "defeated",
+      "defeated_by": "L0214",
+      "arg_burden": 22.5737
+     }
+    },
+    "v2_shadow": {
+     "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\v2_events.jsonl",
+     "n": 2000,
+     "by_kind": {
+      "schedule_outcome": 984,
+      "structure": 983,
+      "run": 33
+     },
+     "last": {
+      "id": "evt-010549",
+      "run_id": "20261109_061425",
+      "plane": "procedural",
+      "layer": "scheduler",
+      "kind": "schedule_outcome",
+      "key": "schedule:1:r1",
+      "payload": {
+       "template": "1:r1",
+       "quality": 0.3745,
+       "calls": 1,
+       "tokens": 149252,
+       "success": true,
+       "quality_overall": 0.4345,
+       "quality_source": "layer_signals_v1",
+       "layer_flags": [
+        "no_amp_candidates"
+       ],
+       "layer_quality_verdict": "对偶判断塌缩（机械全同）：属性与位置全同，& 未出生",
+       "covered_aspects": 4,
+       "uncovered_aspects": 3,
+       "untouched": 7,
+       "decidable": 1,
+       "undecidable": 1
+      },
+      "event_time": 10549.0,
+      "ingest_time": 10549.0,
+      "valid_from": 10549.0,
+      "valid_to": null,
+      "tx_time": 10549.0,
+      "provenance": [],
+      "confidence": 0.6,
+      "support": [],
+      "defeaters": [],
+      "supersedes": null
+     }
+    },
+    "agent": {
+     "tasks": 285,
+     "results": 308,
+     "knowledge": 156,
+     "proposals": 352
+    },
+    "proposal_total": 352,
+    "proposal_status": {
+     "superseded": 33,
+     "applied": 14,
+     "failed": 1,
+     "expired": 207,
+     "rejected": 19,
+     "closed": 78
+    },
+    "self_feedback": {
+     "engine_module": true,
+     "app_tasks": 285,
+     "app_proposals": 352
+    }
+   },
+   "mapping": {
+    "engine_layers": "→ /api/chats /api/tasks /api/outputs/layers",
+    "EML_self_feedback": "→ /api/tasks 产物 + /api/agent/* + eML/反馈",
+    "scheduler": "→ /api/tasks opts + /api/params + /api/schedule/preview",
+    "outputs": "→ /api/outputs /api/outputs/facets /api/export/*",
+    "knowledge": "→ /api/agent/knowledge*",
+    "DSH": "→ /api/dsh/* /api/agent/auto*"
+   },
+   "cache_age_s": 0.5,
+   "stale": false
+  },
+  "error": null,
+  "state_path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\watchdog_state.json"
+ },
+ "self_feedback": {
+  "runs": 50
+ },
+ "facts": 206,
+ "mcp": {
+  "sa_tools": 23,
+  "browser": true
+ }
+}
