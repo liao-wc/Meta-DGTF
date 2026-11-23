@@ -314,6 +314,11 @@ def refresh_state() -> dict:
     data["health"] = _health()
     data["body"] = _body_info()
     try:
+        from . import local_trust as _trust
+        data["permissions"] = _trust.status()
+    except Exception:
+        data.setdefault("permissions", {})
+    try:
         from . import learning_agenda as _agenda
         data["learning"] = _agenda.status()
     except Exception:

@@ -28,7 +28,7 @@ FACTS_PATH = ROOT / "dgtf_memory" / "self" / "learning_facts.json"
 STATE_PATH = ROOT / "dgtf_memory" / "self" / "learning_agenda.json"
 NOTES_PATH = ROOT / "dgtf_memory" / "self" / "learning_notes.jsonl"
 INTERVAL = 180.0
-MAX_PER_DAY = 48
+MAX_PER_DAY = 240
 
 DOMAINS = {
     "hardware": {"label": "本机硬件", "ttl": 86400,
@@ -83,6 +83,16 @@ DOMAINS = {
                               "learning_budget", "policy_suppression"]},
     "api_semantics": {"label": "入口语义", "ttl": 604800,
                       "keys": ["routes", "groups"]},
+    "process_detail": {"label": "进程细节", "ttl": 3600,
+                       "keys": ["top_cpu", "command_lines"]},
+    "network_use": {"label": "网络使用", "ttl": 3600,
+                    "keys": ["listening_ports", "connections"]},
+    "startup_tasks": {"label": "启动任务", "ttl": 43200,
+                      "keys": ["startup_entries", "scheduled_tasks"]},
+    "disk_usage": {"label": "磁盘占用", "ttl": 21600,
+                   "keys": ["drives", "top_dirs"]},
+    "env_profile": {"label": "环境变量", "ttl": 86400,
+                    "keys": ["env_names"]},
 }
 
 # User-required order: whole project -> source-code level -> system software/hardware.
@@ -93,6 +103,7 @@ ROADMAP = [
     {"id": "system", "label": "系统软硬件", "domains": ["hardware", "software", "dev", "files", "services", "processes", "network"]},
     {"id": "broad", "label": "全机扩展", "domains": ["apps_catalog", "fs_inventory", "docs_inventory", "tools_detail", "services_detail", "hardware_detail"]},
     {"id": "deepening", "label": "深度应用", "domains": ["cross_flow", "verification", "api_semantics"]},
+    {"id": "explore", "label": "开放探索", "domains": ["process_detail", "network_use", "startup_tasks", "disk_usage", "env_profile"]},
 ]
 DEFAULT_SCOPE = list(DOMAINS)
 
@@ -626,6 +637,111 @@ def _probe_api_semantics() -> dict:
             "evidence": [], "summary": r.get("summary")}
 
 
+def _probe_process_detail() -> dict:
+    rows = []
+    try:
+        import psutil
+        for p in psutil.process_iter(["pid", "name", "cmdline", "memory_info"]):
+            try:
+                cmds = p.info.get("cmdline") or []
+                rows.append({"pid": p.info.get("pid"), "name": p.info.get("name"),
+                             "cmd": " ".join(cmds)[:300]})
+            except Exception:
+                pass
+    except Exception:
+        pass
+    return {"facts": {"top_cpu": rows[:20],
+                      "command_lines": [x.get("cmd") for x in rows[:30] if x.get("cmd")]},
+            "evidence": ["psutil.process_iter"],
+            "summary": "已读取进程命令与采样（%d 个）" % len(rows)}
+
+
+def _probe_network_use() -> dict:
+    listen = []
+    conns = []
+    try:
+        import psutil
+        for c in psutil.net_connections(kind="inet"):
+            rec = {"laddr": str(c.laddr), "raddr": str(c.raddr),
+                   "status": c.status, "pid": c.pid}
+            if c.status == "LISTEN":
+                listen.append(rec)
+            elif c.status in ("ESTABLISHED", "SYN_SENT"):
+                conns.append(rec)
+    except Exception:
+        pass
+    return {"facts": {"listening_ports": listen[:120],
+                      "connections": conns[:120]},
+            "evidence": ["psutil.net_connections"],
+            "summary": "已读取监听端口 %d / 活动连接 %d" % (len(listen), len(conns))}
+
+
+def _probe_startup_tasks() -> dict:
+    entries = []
+    try:
+        import winreg
+        for hive, sub in [(winreg.HKEY_CURRENT_USER,
+                           r"Software\Microsoft\Windows\CurrentVersion\Run"),
+                          (winreg.HKEY_LOCAL_MACHINE,
+                           r"Software\Microsoft\Windows\CurrentVersion\Run")]:
+            try:
+                k = winreg.OpenKey(hive, sub)
+                for i in range(80):
+                    try:
+                        n, v, _ = winreg.EnumValue(k, i)
+                        entries.append({"name": n, "command": str(v)[:300]})
+                    except Exception:
+                        break
+            except Exception:
+                pass
+    except Exception:
+        pass
+    tasks = []
+    try:
+        r = subprocess.run(["schtasks", "/query", "/fo", "csv", "/nh"],
+                           capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=30)
+        for line in (r.stdout or "").splitlines()[:300]:
+            parts = [x.strip('"') for x in line.split('","')]
+            if parts and parts[0]:
+                tasks.append(parts[0][:240])
+    except Exception:
+        pass
+    return {"facts": {"startup_entries": entries, "scheduled_tasks": tasks},
+            "evidence": ["winreg", "schtasks"],
+            "summary": "已读取启动项 %d / 计划任务 %d" % (len(entries), len(tasks))}
+
+
+def _probe_disk_usage() -> dict:
+    drives = []
+    try:
+        import psutil
+        for part in psutil.disk_partitions(all=False):
+            try:
+                u = shutil.disk_usage(part.mountpoint)
+                drives.append({"device": part.device,
+                               "total_gb": round(u.total / 1e9, 1),
+                               "free_gb": round(u.free / 1e9, 1)})
+            except Exception:
+                pass
+    except Exception:
+        pass
+    tops = []
+    for base in (Path("D:/"), Path(os.environ.get("USERPROFILE") or str(Path.home()))):
+        if base.is_dir():
+            tops.append(_dir_count(base, 80))
+    return {"facts": {"drives": drives, "top_dirs": tops},
+            "evidence": ["psutil.disk_partitions"],
+            "summary": "已读取磁盘用量与顶层目录"}
+
+
+def _probe_env_profile() -> dict:
+    names = sorted(os.environ.keys())
+    return {"facts": {"env_names": names[:400]},
+            "evidence": ["os.environ keys only; values not stored"],
+            "summary": "已读取环境变量名 %d 个（不保存值）" % len(names)}
+
+
 PROBES = {
     "hardware": _probe_hardware, "software": _probe_software,
     "code": _probe_code, "project": _probe_project,
@@ -639,6 +755,11 @@ PROBES = {
     "cross_flow": _probe_cross_flow,
     "verification": _probe_verification,
     "api_semantics": _probe_api_semantics,
+    "process_detail": _probe_process_detail,
+    "network_use": _probe_network_use,
+    "startup_tasks": _probe_startup_tasks,
+    "disk_usage": _probe_disk_usage,
+    "env_profile": _probe_env_profile,
     "dev": _probe_dev, "files": _probe_files, "services": _probe_services,
     "processes": _probe_processes, "network": _probe_network,
     "dgtf": _probe_dgtf, "tools": _probe_tools,
