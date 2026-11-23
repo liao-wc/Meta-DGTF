@@ -193,7 +193,20 @@ def exercise() -> dict:
         checks.append({"name": "humanize_time", "ok": False,
                        "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])})
 
-    # 4) rich: render a real local console table
+    # 4) low-level Win32 (window enum + SendInput + cursor)
+    try:
+        from . import win32_ops
+        w = win32_ops.practice()
+        checks.append({"name": "win32_native", "ok": bool(w.get("ok")),
+                       "cached": bool(w.get("cached")),
+                       "checks": [(c.get("name"), c.get("ok"))
+                                  for c in w.get("checks") or []]})
+        evidence["win32"] = {k: w.get(k) for k in ("window", "readback")}
+    except Exception as exc:  # noqa: BLE001
+        checks.append({"name": "win32_native", "ok": False,
+                       "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])})
+
+    # 5) rich: render a real local console table
     try:
         import io as _io
         from rich.console import Console
