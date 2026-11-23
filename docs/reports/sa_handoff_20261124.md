@@ -1,64 +1,45 @@
-# SA 当前交接单（2026-11-24 03:4x）
+# SA 交接说明 2026-11-24
 
-## 一句话
+## App
+- 版本：2.16.120
+- 启动：pythonw dgtf_app/server.py --port 8765
+- 访问 token：dgtf_memory/.access_token
+- 取访问链接：python scripts/show_access_url.ps1
+- 健康：/api/health
+- 完整检查：python scripts/app_full_check.py
+- FastGate：python fast_gate.py
 
-能力链已搭好，抖音 Day 02 只差一次本人短信验证；SA 不代填。
+## 关键门禁
+- APP 完整检查：61 项
+- FastGate：41 项
+- App selftest：582/0
+- 冷启动预算：≤10s
+- 静态资源预算：app.js ≤1.4MB
+- 20 分钟 soak：40/0
+- 30 分钟 soak：进行中
 
-## 你需要做的唯一一步
+## 在线
+- Agent daemon：pid 4564
+- watchdog：online
+- DSH RPC：ok
+- SA MCP：23 tools
+- Browser MCP：ok
 
-在固定 Edge 页面：
+## 真实短板
+- answer_ready_rate：13.1%
+- 缺证伪条件：31
+- 缺整合后的回答：20
+- 缺残余风险：14
+- fullchain all_closure：__BUDGET_STOP__
 
-```
-https://creator.douyin.com/creator-micro/home?enter_from=dou_web
-→ Day 02 发布验证弹窗
-→ 获取验证码
-→ 输入手机收到的验证码
-→ 验证
-```
+## 抖音
+- 作品 2
+- 两条均 0 播放
+- 不删、不改、不重复发
+- Day03 v2：计划 2026-11-25 20:30
 
-验证完成后，后台 watcher 会自动：
+## 余额
+- 4.79 元
 
-- 重建 next_actions
-- 写长期事实
-- 写 journal
-- 保存截图
-- 解锁 post_data / day3_content
-
-## 当前阻塞
-
-```
-day2_sms        blocked      owner=user
-post_data       blocked      blocked_by=day2_sms
-day3_content    waiting_day2 blocked_by=day2_sms
-dsh_mcp_restart pending      owner=user
-```
-
-## 当前已完成
-
-- 抖音资料：名字 SA·Meta-DGTF、签名、SA 头像
-- 第一条作品已发布（流量减少，样本太小，先记录）
-- Day 02 真实屏幕版已上传/填表/选 AI 声明/点发布
-- Day 03 真实屏幕版已过质量门禁（score 85）
-- SA MCP 16 tools + 4 resources + 1 prompt
-- Browser MCP 已登录 Edge DOM 控制
-- watchdog 自动重启实测通过
-- 能力审计 41/41，100 分
-- 长期事实 147+ 条
-- 外部评审已采纳：不再用能力分冒充业务结果
-
-## 当前版本
-
-```
-App 2.16.90
-HEAD 1da28de0
-watchdog running
-Day02 watcher running
-10-minute soak running: pwsh-b6fe6465a4514bf1
-```
-
-## 不要做
-
-- 不反复重试验证码
-- 不删/频繁改第一条作品
-- 不因小样本流量减少继续堆功能
-- 不把审计满分当业务成功
+## 停止
+- 09:00 或余额不足
