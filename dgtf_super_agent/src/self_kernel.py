@@ -291,6 +291,8 @@ def capabilities() -> list:
          "available": True, "evidence": "self_tooling.exercise"},
         {"id": "dependency_autofix", "label": "发现缺失依赖并自动安装",
          "available": True, "evidence": "self_tooling.ensure_required"},
+        {"id": "failure_repair", "label": "根据失败选择 pip/winget 修复",
+         "available": True, "evidence": "failure_repair.repair"},
     ]
     out.append({"id": "tool_registry", "label": "工具注册表",
                 "available": tool_count > 0,
