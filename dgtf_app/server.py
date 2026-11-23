@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.9"
+APP_VERSION = "2.16.11"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -7317,7 +7317,7 @@ def _sa_direct_capability_run(payload: dict):
                      "清理", "批量", "批准", "拒绝", "绝对强制", "截屏", "截图", "屏幕",
                      "窗口", "点击", "单击", "双击", "输入文字", "键入",
                      "打字", "输入", "按键", "快捷键", "启动应用", "打开应用", "桌面",
-                     "列出", "控件", "按钮", "界面")
+                     "列出", "控件", "按钮", "界面", "视觉", "找到")
     _maybe_action = _is_direct or any(k in low for k in _action_words)
     if not _maybe_action:
         return None
@@ -20356,6 +20356,23 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_desk.list_windows(40))
             except Exception as _exc_dw:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_dw)[:300]}, 500)
+        if p == "/api/desktop/vision_locate":
+            try:
+                from dgtf_super_agent.src import desktop as _desk
+                _target = str((q.get("target") or [""])[0] or "")
+                if not _target:
+                    return self._json({"ok": False, "error": "target_required"}, 400)
+                _vr = _desk.vision_locate(_target, str((q.get("path") or [""])[0] or ""))
+                try:
+                    from dgtf_super_agent.src.dgtf_arch.action_governor import _audit as _aud
+                    _aud({"event": "api_vision_locate", "target": _target[:200],
+                          "found": bool(_vr.get("found")),
+                          "client": str(self.client_address)})
+                except Exception:
+                    pass
+                return self._json(_vr)
+            except Exception as _exc_vl:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_vl)[:300]}, 500)
         if p == "/api/desktop/ui_tree":
             try:
                 from dgtf_super_agent.src import desktop as _desk

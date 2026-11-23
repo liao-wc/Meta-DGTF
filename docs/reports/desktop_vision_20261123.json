@@ -1,0 +1,37 @@
+{
+ "schema": "dgtf.desktop_vision.v1",
+ "ts": "2026-11-23T19:30:00+08:00",
+ "app": "2.16.11",
+ "e2e": {
+  "launch": {
+   "elapsed_s": 0.15,
+   "stop": "ok",
+   "ok": true
+  },
+  "focus": {
+   "elapsed_s": 0.12,
+   "stop": "ok",
+   "ok": true
+  },
+  "locate": {
+   "elapsed_s": 2.06,
+   "stop": "ok",
+   "ok": true
+  },
+  "click": {
+   "elapsed_s": 1.77,
+   "stop": "ok",
+   "ok": true
+  }
+ },
+ "locate_coordinates": "670,461 149x27",
+ "click_coordinates": "746,474",
+ "output_file": "clicked:",
+ "audit": {
+  "ok": true,
+  "rows": 166,
+  "broken": []
+ },
+ "note": "视觉模型返回 0-1000 归一化框，转实际像素后点击命中；与 UIA 坐标一致。",
+ "ok": true
+}
