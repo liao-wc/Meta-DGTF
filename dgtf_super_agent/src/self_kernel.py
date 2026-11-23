@@ -287,6 +287,8 @@ def capabilities() -> list:
          "evidence": "software_manager.winget_search"},
         {"id": "network_probe", "label": "联网检查",
          "available": True, "evidence": "software_manager.network"},
+        {"id": "tooling_use", "label": "实际使用本机工具（jq/tabulate/humanize）",
+         "available": True, "evidence": "self_tooling.exercise"},
     ]
     out.append({"id": "tool_registry", "label": "工具注册表",
                 "available": tool_count > 0,

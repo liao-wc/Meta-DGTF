@@ -169,6 +169,17 @@ def practice() -> dict:
             out["checks"].append({"name": "local_window_typing",
                                   "ok": bool((_typing or {}).get("ok")),
                                   "readback": str((_typing or {}).get("readback") or "")[:80]})
+        try:
+            from . import self_tooling
+            _tool = self_tooling.tick(force=True)
+            out["tooling"] = _tool.get("exercise") or _tool
+            out["checks"].append({"name": "local_tool_task",
+                                  "ok": bool(_tool.get("ok")),
+                                  "checks": [(c.get("name"), c.get("ok"))
+                                             for c in _tool.get("checks") or []]})
+        except Exception as exc:  # noqa: BLE001
+            out["checks"].append({"name": "local_tool_task", "ok": False,
+                                  "error": str(exc)[:200]})
     except Exception as exc:  # noqa: BLE001
         out["checks"].append({"name": "local_eyes_hands", "ok": False,
                               "error": str(exc)[:200]})

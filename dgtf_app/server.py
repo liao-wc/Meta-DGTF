@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.53"
+APP_VERSION = "2.16.54"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20519,6 +20519,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/tooling":
+            try:
+                from dgtf_super_agent.src import self_tooling as _st_tool
+                return self._json(_st_tool.status())
+            except Exception as _exc_tool:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_tool)[:300]}, 500)
         if p == "/api/self/software":
             try:
                 from dgtf_super_agent.src import software_manager as _sw
@@ -24961,6 +24967,20 @@ class Handler(BaseHTTPRequestHandler):
                                             (_fr.get("quiz") or {}).get("total"))}
                 except Exception:
                     _feedback_msg = {"handled": False}
+                _tooling_msg = {"handled": False}
+                try:
+                    import re as _re_tool
+                    if _re_tool.search(r"(用工具做任务|工具练习|用\s*jq|用\s*tabulate|工具实测)", _text):
+                        from dgtf_super_agent.src import self_tooling as _st_c
+                        _tr = _st_c.tick(force=True)
+                        _ex = _tr.get("exercise") or {}
+                        _tooling_msg = {"handled": True,
+                                        "answer": "本机工具实测：%s；检查 %s"
+                                        % ("全部通过" if _ex.get("ok") else "有失败",
+                                           "、".join("%s=%s" % (c.get("name"), "ok" if c.get("ok") else "fail")
+                                                     for c in _ex.get("checks") or []))}
+                except Exception:
+                    _tooling_msg = {"handled": False}
                 _software_msg = {"handled": False}
                 try:
                     import re as _re_sw
@@ -25010,6 +25030,8 @@ class Handler(BaseHTTPRequestHandler):
                     _reply = str(_feedback_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
+                elif _tooling_msg.get("handled"):
+                    _reply = str(_tooling_msg.get("answer") or "")
                 elif _software_msg.get("handled"):
                     _reply = str(_software_msg.get("answer") or "")
                 elif _learned.get("handled"):
@@ -25051,6 +25073,21 @@ class Handler(BaseHTTPRequestHandler):
                                    "message": {"role": "sa", "text": _reply}})
             except Exception as _exc_chat:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_chat)[:300]}, 500)
+        if p == "/api/self/tooling":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import self_tooling as _st_tool2
+                _rp = self._read_json() or {}
+                _a = str(_rp.get("action") or "run").lower()
+                if _a == "inventory":
+                    return self._json(_st_tool2.inventory())
+                if _a in ("run", "exercise", "tick"):
+                    return self._json(_st_tool2.tick(force=True))
+                return self._json(_st_tool2.status())
+            except Exception as _exc_tool2:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_tool2)[:300]}, 500)
         if p == "/api/self/software":
             if not self._guard(mutate=True):
                 return
