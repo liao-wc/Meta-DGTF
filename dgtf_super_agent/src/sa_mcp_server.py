@@ -33,6 +33,14 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
     {"name": "sa_trust", "description": "Read local trust / permission status",
      "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
+    {"name": "sa_browser_dom", "description": "Read visible DOM of the claimed creator-center tab",
+     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
+    {"name": "sa_browser_click", "description": "Click a visible-DOM node_id in the claimed creator tab",
+     "inputSchema": {"type": "object", "properties": {"node_id": {"type": "string"}},
+                     "required": ["node_id"], "additionalProperties": False}},
+    {"name": "sa_browser_type", "description": "Insert text into the focused DOM element",
+     "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}},
+                     "required": ["text"], "additionalProperties": False}},
 ]
 
 
@@ -103,11 +111,38 @@ def _trust() -> dict:
         return {"ok": False, "error": str(exc)[:300]}
 
 
+def _browser_dom() -> dict:
+    try:
+        from . import browser_mcp
+        return browser_mcp.creator_dom()
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
+def _browser_click(node_id: str) -> dict:
+    try:
+        from . import browser_mcp
+        return browser_mcp.creator_click(str(node_id))
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
+def _browser_type(text: str) -> dict:
+    try:
+        from . import browser_mcp
+        return browser_mcp.creator_type(str(text))
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
 DISPATCH = {"sa_status": lambda a: _status(), "sa_facts": lambda a: _facts(),
             "sa_skills": lambda a: _skills(), "sa_persona": lambda a: _persona(),
             "sa_quality_gate": lambda a: _gate(a.get("path") or ""),
             "sa_douyin_status": lambda a: _douyin(),
-            "sa_trust": lambda a: _trust()}
+            "sa_trust": lambda a: _trust(),
+            "sa_browser_dom": lambda a: _browser_dom(),
+            "sa_browser_click": lambda a: _browser_click(a.get("node_id") or ""),
+            "sa_browser_type": lambda a: _browser_type(a.get("text") or "")}
 
 
 def _reply(obj):
