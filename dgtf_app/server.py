@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.40"
+APP_VERSION = "2.16.41"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1472,7 +1472,18 @@ def _autopilot_cycle(force=False):
             "[SA巡检] 自动闭环 %s" % _t.strftime("%Y-%m-%d %H:%M:%S"),
             "总守护巡检触发 autopilot cycle：任务消费 + 安全提案修复。",
             ref="autopilot_cycle")
-    # 0) 先消费 Agent 任务队列（agent_worker 按结果去重，和 agent_daemon 并行安全）。
+    # 0) GitHub Desktop 暂存区护栏：自动生成的临时文件被误 stage 时清掉，
+    #    避免用户点 Commit 被 release-gate/临时产物反复卡住。
+    try:
+        from dgtf_super_agent.src import github_desktop_guard as _gdh
+        _gp = _gdh.preview()
+        if int(_gp.get("staged") or 0) > 0 and (_gp.get("gh") or {}).get("running"):
+            _gdh.unstage_junk()
+            _sa_guard_feedback("发现 GitHub Desktop 暂存区里有自动生成文件，已自动清理；"
+                               "请只勾选源码/文档后提交。", kind="GitHub Desktop 自动处理")
+    except Exception:
+        pass
+    # 0b) 先消费 Agent 任务队列（agent_worker 按结果去重，和 agent_daemon 并行安全）。
     try:
         from dgtf_v2.agent_worker import run_once as _aw_run_once
         from dgtf_v2.agent_worker import write_proposals as _aw_write
