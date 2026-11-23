@@ -1,0 +1,8 @@
+{
+ "schema": "dgtf.ui_voice_dsh_asr.v1",
+ "ts": 1795429507.352011,
+ "data_tip": "点击录音：本地 SenseVoice（再点结束）",
+ "asr_ready": "1",
+ "provider": "sensevoice-local",
+ "ok": true
+}

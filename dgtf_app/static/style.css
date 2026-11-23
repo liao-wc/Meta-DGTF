@@ -220,9 +220,9 @@ body.stage-empty #rl-bar,
 
 body.panel-open #rl-bar{opacity:0 !important;pointer-events:none !important}
 
-/* 首屏 logo/标语同理：面板是半透明底，不藏起来就会透上来压在内容上 */
+/* 面板打开时首屏 logo/标语保持正常显示，仅禁用点击避免穿透 */
 
-body.panel-open #welcome{opacity:0 !important;pointer-events:none !important}
+body.panel-open #welcome{opacity:1 !important;pointer-events:none !important}
 
 /* ★ 20261112：首屏 / 全屏面板下**日志区整体**也不可见。
 
@@ -236,9 +236,9 @@ body.panel-open #welcome{opacity:0 !important;pointer-events:none !important}
 
 body.stage-empty #runlog{display:none !important}
 
-/* 20261112：面板打开时背景首屏不再透出，避免输入框/欢迎语看起来跳到面板上方 */
+/* 面板打开时背景首屏正常透出（60% 透明背景） */
 
-body.panel-open #sheet{background:rgba(3,6,16,.15) !important;backdrop-filter:none !important;
+body.panel-open #sheet{background:rgba(3,6,16,.40) !important;backdrop-filter:none !important;
 
   -webkit-backdrop-filter:none !important}
 
@@ -780,7 +780,7 @@ h1,h2,h3,.task-q,.item .t,.md p{text-wrap:pretty}
 
 .sheet{position:fixed;inset:0;z-index:65;display:flex;flex-direction:column;
 
-  /* ★ R33：整体改成 **85% 不透明**。
+  /* 面板背景：60% 透明（rgba alpha=.40，首屏透出）。
 
      ★★ R37：用户要求「背景改成**漆黑透明**，透明度不变，字体改成白色加粗高亮」——
 
@@ -788,7 +788,7 @@ h1,h2,h3,.task-q,.item .t,.md p{text-wrap:pretty}
 
      内容整体改**白字 + 加粗**（--t 系列翻成浅色；正文用 500 字重、强调用 700）。 */
 
-  background:rgba(8,9,10,.85);
+  background:rgba(8,9,10,.40);
 
   animation:rise .22s var(--ease) both;
 
@@ -4400,7 +4400,7 @@ body.sa-mode #pill-dgtf-agent{outline:1px solid rgba(94,106,210,.55)}
 
 /* Super-Agent 配置页：分区布局 + 70% 透明背景 */
 
-body.sa-config-open #sheet { background:rgba(3,6,16,.15) !important; }
+body.sa-config-open #sheet { background:rgba(3,6,16,.40) !important; }
 
 #view-agent-config { background: transparent; }
 
@@ -7294,11 +7294,8 @@ html[data-theme] body #rl-files.st-interrupted a{color:#F0CF8A !important;}
 
 html[data-theme] body #rl-files.st-error a{color:#FFB3B3 !important;}
 
-/* 面板背景：85% 透明（alpha=.15，星空大量透出）。主舞台在面板打开时隐藏，
+/* 面板背景：85% 透明（alpha=.15）；主舞台保持可见，首屏透过面板可见。 */
 
-   避免输入框/对话文字透成一团重影；星空的 ::before/::after 是 body 伪元素，仍可见。 */
-
-body.panel-open main.stage{visibility:hidden !important}
 
 html[data-theme="native"] body.panel-open #sheet,
 
@@ -7306,7 +7303,7 @@ html[data-theme="native"] body.sa-config-open #sheet,
 
 html[data-theme="native"] #sheet{
 
-  background:rgba(3,6,16,.15) !important;
+  background:rgba(3,6,16,.40) !important;
 
   backdrop-filter:none !important;
 
@@ -8298,4 +8295,291 @@ body.sa-agent-mode #runlog .rl-meta{
   white-space:nowrap !important;
   line-height:1.25 !important;
   margin:0 auto !important;
+}
+
+/* 普通模式对话头：标题/元信息分两行，右侧操作组独立换行，避免互相压字 */
+body:not(.sa-agent-mode) #runlog .runlog-head{
+  align-items:flex-start !important;
+  gap:8px !important;
+}
+body:not(.sa-agent-mode) #runlog .rl-head-l{
+  flex:0 0 auto !important;
+  min-width:0 !important;
+}
+body:not(.sa-agent-mode) #runlog .rl-head-c{
+  flex:1 1 0 !important;
+  min-width:0 !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:2px !important;
+  overflow:visible !important;
+}
+body:not(.sa-agent-mode) #runlog #rl-question{
+  max-width:min(60vw,900px) !important;
+  white-space:nowrap !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+}
+body:not(.sa-agent-mode) #runlog .rl-meta{
+  flex:0 1 auto !important;
+  max-width:min(60vw,900px) !important;
+  white-space:normal !important;
+  flex-wrap:wrap !important;
+  justify-content:center !important;
+  row-gap:2px !important;
+  font-size:12px !important;
+  line-height:1.35 !important;
+}
+body:not(.sa-agent-mode) #runlog .rl-head-r{
+  flex:0 1 auto !important;
+  min-width:0 !important;
+  max-width:36vw !important;
+  flex-wrap:wrap !important;
+  justify-content:flex-end !important;
+  gap:5px !important;
+  row-gap:2px !important;
+}
+
+.sa-hist-kind.k-normal{background:rgba(37,99,235,.12);color:#1D4ED8}
+/* 普通模式也显示统一历史会话入口 */
+body:not(.sa-agent-mode) #sa-history-wrap{display:inline-flex !important;visibility:visible !important;pointer-events:auto !important}
+
+/* 对话头三栏：左标题 / 中状态两行 / 右操作 */
+html body #runlog .runlog-head{
+  display:grid !important;
+  grid-template-columns:minmax(0,1.15fr) minmax(240px,1fr) max-content !important;
+  column-gap:14px !important;
+  align-items:center !important;
+}
+html body #runlog .rl-head-l{
+  grid-column:1 !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  flex:none !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  gap:8px !important;
+}
+html body #runlog .rl-head-title{
+  flex:1 1 auto !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  margin:0 !important;
+  text-align:left !important;
+  color:var(--log-blue) !important;
+  display:-webkit-box !important;
+  -webkit-line-clamp:2 !important;
+  -webkit-box-orient:vertical !important;
+  overflow:hidden !important;
+  white-space:normal !important;
+  text-overflow:clip !important;
+  line-height:1.3 !important;
+  font-size:14px !important;
+  font-weight:700 !important;
+}
+html body #runlog .rl-head-c{
+  grid-column:2 !important;
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:2px !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  overflow:visible !important;
+}
+html body #runlog .rl-meta{
+  max-width:100% !important;
+  white-space:normal !important;
+  flex-wrap:wrap !important;
+  justify-content:center !important;
+  text-align:center !important;
+  font-size:12px !important;
+  line-height:1.35 !important;
+  row-gap:2px !important;
+}
+html body #runlog .rl-head-r{
+  grid-column:3 !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:flex-end !important;
+  flex-wrap:wrap !important;
+  gap:6px !important;
+  row-gap:3px !important;
+  min-width:0 !important;
+  max-width:none !important;
+  padding-right:0 !important;
+}
+html body #runlog .rl-governance{margin:0 auto !important}
+@media (max-width:900px){
+  html body #runlog .runlog-head{
+    grid-template-columns:minmax(0,1fr) max-content !important;
+    row-gap:4px !important;
+  }
+  html body #runlog .rl-head-l{grid-column:1 !important}
+  html body #runlog .rl-head-r{grid-column:2 !important}
+  html body #runlog .rl-head-c{grid-column:1 / -1 !important; grid-row:2 !important}
+}
+
+/* 标题优先：隐藏的停止/重试不再占标题宽度；中栏给足两行状态 */
+html body #runlog .rl-head-l .rl-retry.hidden,
+html body #runlog .rl-head-l #dgtf-agent-stop.hidden{
+  display:none !important;
+  visibility:hidden !important;
+  width:0 !important;
+  min-width:0 !important;
+  padding:0 !important;
+  margin:0 !important;
+  border:0 !important;
+}
+html body #runlog .runlog-head{
+  grid-template-columns:minmax(200px,.9fr) minmax(360px,1.4fr) minmax(260px,360px) !important;
+}
+html body #runlog .rl-head-r{
+  max-width:360px !important;
+  flex-wrap:wrap !important;
+  justify-content:flex-end !important;
+}
+html body #runlog .rl-meta{
+  max-width:100% !important;
+}
+
+/* 中栏状态压到两行：加宽中栏、缩小状态字号，右侧操作允许换行 */
+html body #runlog .runlog-head{
+  grid-template-columns:minmax(210px,.8fr) minmax(500px,1.8fr) minmax(220px,260px) !important;
+}
+html body #runlog .rl-meta{
+  font-size:11px !important;
+  line-height:1.3 !important;
+}
+html body #runlog .rl-head-r{
+  max-width:260px !important;
+  gap:5px !important;
+  row-gap:2px !important;
+}
+
+/* 右栏固定顺序：复制/跟随/历史 → 产物/运行日志/json，文件组永远最右 */
+html body #runlog .rl-head-r #rl-copy-all{order:1 !important}
+html body #runlog .rl-head-r #dsh-follow-btn{order:2 !important}
+html body #runlog .rl-head-r #dsh-elapsed{order:3 !important}
+html body #runlog .rl-head-r #sa-history-wrap{order:4 !important}
+html body #runlog .rl-head-r #dsh-history-wrap{order:5 !important}
+html body #runlog .rl-head-r #rl-files{order:10 !important;margin-left:auto !important;white-space:nowrap !important;text-align:right}
+body.sa-agent-mode #sa-history-wrap{
+  position:static !important;right:auto !important;top:auto !important;
+  transform:none !important;
+}
+
+/* 右栏单行：复制/跟随/历史 → 产物组最右 */
+html body #runlog .runlog-head{
+  grid-template-columns:minmax(200px,.8fr) minmax(380px,1.5fr) minmax(320px,390px) !important;
+}
+html body #runlog .rl-head-r{
+  max-width:390px !important;
+  flex-wrap:nowrap !important;
+  justify-content:flex-end !important;
+  gap:5px !important;
+}
+html body #runlog .rl-files a{
+  font-size:10px !important;
+  padding:1px 6px !important;
+  margin-left:3px !important;
+}
+html body #runlog .rl-meta{
+  font-size:10.5px !important;
+  line-height:1.25 !important;
+}
+
+/* 历史返回键/DSH 历史隐藏时不再占用右栏宽度，保证单行顺序 */
+html body #sa-history-back.hidden,
+html body #dsh-history-wrap.hidden,
+html body #dsh-elapsed.hidden{
+  display:none !important;
+  visibility:hidden !important;
+  width:0 !important; min-width:0 !important;
+  padding:0 !important; margin:0 !important; border:0 !important;
+}
+
+/* 左标题留宽、中栏两行、右栏单行 */
+html body #runlog .runlog-head{
+  grid-template-columns:minmax(240px,.95fr) minmax(360px,1.2fr) minmax(300px,340px) !important;
+}
+html body #runlog .rl-meta{
+  font-size:10px !important;
+  line-height:1.2 !important;
+}
+html body #runlog .rl-files a{
+  font-size:9.5px !important;
+  padding:0 4px !important;
+  margin-left:2px !important;
+}
+html body #runlog .rl-head-r{max-width:340px !important}
+
+html body #runlog #sa-history-wrap{flex:0 0 auto !important}
+html body #runlog #sa-hist-btn{white-space:nowrap !important;flex:0 0 auto !important;min-width:82px !important}
+
+/* 深色星空中日志数字统一亮色（普通/SA 会话都清晰可读；浅色 native 主题不覆盖） */
+html:not([data-theme="native"]) body #runlog-body .rl-line b,
+html:not([data-theme="native"]) body #runlog-body .rl-lab b,
+html:not([data-theme="native"]) body #runlog-body .rl-txt b,
+html:not([data-theme="native"]) body #runlog-body .rl-mark b,
+html:not([data-theme="native"]) body #runlog-body .rl-summary b,
+html:not([data-theme="native"]) body #runlog-body .rl-round b,
+html:not([data-theme="native"]) body #runlog-body .rl-step b,
+html:not([data-theme="native"]) body #runlog-body .rl-title b{
+  color:#FFFFFF !important;
+}
+
+html:not([data-theme="native"]) body #runlog-body b,
+html:not([data-theme="native"]) body #runlog-body .rl-lane-head b,
+html:not([data-theme="native"]) body #runlog-body .rl-line b{
+  color:#FFFFFF !important;
+}
+
+/* 普通模式会话日志数字统一白色（用户明确要求，覆盖 native 的黑色数字） */
+body:not(.sa-agent-mode):not(.dsh-mode) #runlog-body b,
+body:not(.sa-agent-mode):not(.dsh-mode) #runlog-body .rl-lane-head b,
+body:not(.sa-agent-mode):not(.dsh-mode) #runlog-body .rl-lab b,
+body:not(.sa-agent-mode):not(.dsh-mode) #runlog-body .rl-txt b{
+  color:#FFFFFF !important;
+}
+
+/* DSH 当前会话灰色状态条：只在 DSH 模式显示，任何普通/SA 视图一律不显示 */
+body:not(.dsh-mode) #dsh-conv-bar{display:none !important}
+
+/* 普通模式会话日志正文左对齐（lane 标题仍保留居中） */
+body:not(.sa-agent-mode):not(.dsh-mode) #runlog-body .rl-line,
+body:not(.sa-agent-mode):not(.dsh-mode) #runlog-body .rl-round,
+body:not(.sa-agent-mode):not(.dsh-mode) #runlog-body .rl-title,
+body:not(.sa-agent-mode):not(.dsh-mode) #runlog-body .rl-step,
+body:not(.sa-agent-mode):not(.dsh-mode) #runlog-body .rl-summary,
+body:not(.sa-agent-mode):not(.dsh-mode) #runlog-body .rl-diag,
+body:not(.sa-agent-mode):not(.dsh-mode) #runlog-body .rl-susp{
+  justify-content:flex-start !important;
+  align-self:stretch !important;
+  text-align:left !important;
+}
+body:not(.sa-agent-mode):not(.dsh-mode) #runlog-body .rl-line .rl-txt,
+body:not(.sa-agent-mode):not(.dsh-mode) #runlog-body .rl-line .rl-lab{
+  text-align:left !important;
+}
+
+/* 太极 logo：圆形、悬停旋转 */
+html body .app-logo{
+  border-radius:50% !important;
+  box-shadow:0 0 0 1px rgba(120,190,255,.28), 0 0 14px rgba(90,169,255,.35);
+  transition:filter .25s ease, box-shadow .25s ease;
+  transform-origin:50% 50%;
+  will-change:transform;
+}
+html body .app-logo:hover{
+  animation:taijiSpin 3.2s linear infinite;
+  filter:drop-shadow(0 0 9px rgba(120,210,255,.75)) brightness(1.06);
+  box-shadow:0 0 0 1px rgba(150,215,255,.55), 0 0 22px rgba(90,169,255,.55);
+}
+@keyframes taijiSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){
+  html body .app-logo:hover{animation:none}
 }

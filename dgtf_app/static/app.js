@@ -4939,6 +4939,7 @@ async function loadDgtfAgentSessions() {
 
 
 async function loadDgtfAgentTrace(sidArg) {
+  window.__saProcessUserOpen = false;
   const sel = $('#dgtf-agent-session');
   const sid = String(sidArg || (sel && sel.value) || dgtfAgentSession || '');
   const msg = $('#dgtf-agent-config-msg');
@@ -6900,9 +6901,10 @@ function autoEvent(ev, box, st) {
     if (_pdRun) {
       const _pd = _pdRun.querySelector('.sa-process-details');
       if (_pd) {
-        _pd.open = false;
+        if (!window.__saProcessUserOpen) _pd.open = false;
         const _sm = _pd.querySelector('summary');
-        if (_sm) _sm.textContent = '处理过程（已完成，点击展开）';
+        if (_sm) _sm.textContent = window.__saProcessUserOpen
+          ? '处理过程（已完成）' : '处理过程（已完成，点击展开）';
       }
     }
   } else if (ev.type === 'delta') {
@@ -6935,9 +6937,10 @@ function autoEvent(ev, box, st) {
     if (_runFinal) {
       const _pd = _runFinal.querySelector('.sa-process-details');
       if (_pd) {
-        _pd.open = false;
+        if (!window.__saProcessUserOpen) _pd.open = false;
         const _sm = _pd.querySelector('summary');
-        if (_sm) _sm.textContent = '处理过程（已完成，点击展开）';
+        if (_sm) _sm.textContent = window.__saProcessUserOpen
+          ? '处理过程（已完成）' : '处理过程（已完成，点击展开）';
       }
     }
     const _oldStream = _finalHost.querySelector('.rl-summary.sa-streaming');
@@ -8265,6 +8268,7 @@ function insertSaUserBubble(text) {
   window.__newChatToken = (window.__newChatToken || 0) + 1;
   enterDgtfAgentConversation();
   _saOptimisticText = _txt;
+  window.__saProcessUserOpen = false;
   window.__saLastQuestion = _txt;
   window.__saCurrentRunInfo = {sid: window.__saCurrentSid || '', runId: '',
     ts: _now / 1000, question: _txt};
@@ -9190,7 +9194,7 @@ function snapshotRlView() {
     meta: meta ? meta.textContent : '',
     badgeClass: bd ? bd.className : '',
     badgeText: bd ? bd.textContent : '',
-    barClass: bar ? bar.className : '',
+    barClass: (typeof dshMode !== 'undefined' && dshMode && bar) ? bar.className : 'dsh-conv-bar hidden',
     barCurrent: ($('#dsh-conv-current') || {}).textContent || '',
     barRunning: ($('#dsh-conv-running') || {}).textContent || '',
     hidden: rl.classList.contains('hidden')
@@ -9214,7 +9218,8 @@ function restoreSnapshot(mode, v) {
   }
   const bar = $('#dsh-conv-bar');
   if (bar) {
-    bar.className = v.barClass;
+    const _dshOn = (typeof dshMode !== 'undefined' && dshMode);
+    bar.className = (_dshOn && v.barClass) ? v.barClass : 'dsh-conv-bar hidden';
     const c1 = $('#dsh-conv-current'), c2 = $('#dsh-conv-running');
     if (c1) c1.textContent = v.barCurrent;
     if (c2) c2.textContent = v.barRunning;
@@ -11042,11 +11047,21 @@ async function showPackOnly(name) {
     const r = await api('/api/outputs/' + encodeURIComponent(name) + '/packed');
     const d = (r && r.packed) || {};
     const q = d.quality || {};
+    const _as = d.answer_summary || {};
+    const _ansTxt = String(_as.answer || '');
+    const _noAnswer = (_as.has_answer === false) || (_as.no_answer === true)
+      || (_as.answer_status === 'no_answer')
+      || _ansTxt.indexOf('__BUDGET_STOP__') >= 0;
+    const _ansLine = _noAnswer
+      ? ('<p><b>答案：</b><span class="muted">未就绪 — '
+         + esc(String(_as.stop_reason || _as.answer_ready_reason
+                      || '预算截断，未生成可用答案')) + '</span></p>')
+      : ('<p><b>答案：</b>' + esc(_ansTxt || '（空）') + '</p>');
     body.innerHTML = '<h3>pack-only 只读结构化产物</h3>'
       + '<p><b>问题：</b>' + esc(String(d.question || '')) + '</p>'
       + '<p><b>run_id：</b>' + esc(String(d.id || '')) + '　<b>路线：</b>'
       + esc((d.route || []).join('→')) + '　<b>质量：</b>' + esc(String(q.answer_quality || '-')) + '</p>'
-      + '<p><b>答案：</b>' + esc(String((d.answer_summary || {}).answer || '（空）')) + '</p>'
+      + _ansLine
       + _sigHierarchyHtml(d)
       + '<p class="signoff-hint">只读展示 packed；未生成 md，不伪造正文。</p>';
   } catch (e) {
@@ -11705,15 +11720,35 @@ async function saTranscribeAudioFile(file) {
     if (!r || !r.ok) throw new Error((r && r.error) || 'asr_failed');
     const txt = String(r.text || '').trim();
     if (!txt) { window.__saToast('这段音频里没识别出文字', 'err'); return; }
-    if (ta) {
-      ta.value = (ta.value ? ta.value + ' ' : '') + txt;
-      ta.dispatchEvent(new Event('input', { bubbles: true }));
-      try { ta.focus(); } catch (_) {}
-    }
+    saInsertAtCursor(txt);
     window.__saToast('已填入：' + txt.slice(0, 40), 'ok');
   } catch (e) {
     window.__saToast('转写失败：' + String(e.message || e).slice(0, 80), 'err');
   }
+}
+
+function saInsertAtCursor(text) {
+  const ta = $('#question');
+  if (!ta || !text) return;
+  const s = (typeof ta.selectionStart === 'number') ? ta.selectionStart : ta.value.length;
+  const e = (typeof ta.selectionEnd === 'number') ? ta.selectionEnd : s;
+  ta.value = ta.value.slice(0, s) + text + ta.value.slice(e);
+  ta.selectionStart = ta.selectionEnd = s + String(text).length;
+  ta.dispatchEvent(new Event('input', { bubbles: true }));
+  try { ta.focus(); } catch (_) {}
+}
+
+async function saLoadAsrStatus() {
+  try {
+    const r = await api('/api/sa/asr/status', { timeout_ms: 15000 });
+    const b = $('#sa-asr-btn');
+    if (!b || !r || !r.ok) return;
+    b.dataset.asrProvider = String(r.provider || '');
+    b.dataset.asrReady = r.ready ? '1' : '0';
+    b.setAttribute('data-tip', r.ready
+      ? ('点击录音：本地 SenseVoice（再点结束）')
+      : '点击录音：本地模型未就绪，将回退官方 ASR');
+  } catch (_) {}
 }
 
 async function saToggleRecord() {
@@ -11754,7 +11789,7 @@ async function saToggleRecord() {
         try { stream.getTracks().forEach(t => t.stop()); } catch (_) {}
         try { await ctx.close(); } catch (_) {}
         __saRec = null;
-        if (btn) { btn.classList.remove('rec-on'); btn.setAttribute('data-tip', '按住说话：录音转文字（官方 ASR）'); }
+        if (btn) { btn.classList.remove('rec-on'); btn.setAttribute('data-tip', '点击录音：本地 SenseVoice（再点结束）'); }
         let total = 0; chunks.forEach(c => total += c.length);
         if (!total) { if (window.__saToast) window.__saToast('没录到声音'); return; }
         const all = new Float32Array(total);
@@ -11770,10 +11805,7 @@ async function saToggleRecord() {
           if (!r || !r.ok) throw new Error((r && r.error) || 'asr_failed');
           const txt = String(r.text || '').trim();
           if (!txt) { if (window.__saToast) window.__saToast('没识别出文字'); return; }
-          if (ta) {
-            ta.value = (ta.value ? ta.value + ' ' : '') + txt;
-            ta.dispatchEvent(new Event('input', { bubbles: true }));
-          }
+          saInsertAtCursor(txt);
           if (window.__saToast) window.__saToast('已填入：' + txt.slice(0, 30));
         } catch (e) {
           if (window.__saToast) window.__saToast('识别失败：' + String(e.message || e).slice(0, 60));
@@ -11783,10 +11815,10 @@ async function saToggleRecord() {
     // 60s 自动停止（防忘记点结束；官方 ASR 上限 120s，8MiB）
     _autoStop = setTimeout(function () {
       if (__saRec) {
-        window.__saToast('已录满 60 秒，自动结束', 'ok');
+        window.__saToast('已录满 30 秒，自动结束', 'ok');
         __saRec.stop();
       }
-    }, 60000);
+    }, 30000);
   } catch (e) {
     const _n = String((e && e.name) || '');
     let _msg = '无法录音：' + String((e && e.message) || e).slice(0, 60);
@@ -14590,6 +14622,7 @@ function agentRenderTasks() {
     const sev = String(t.severity || 'med');
     const title = String(t.title || t.id || '(无标题)');
     const src = t.source_run ? ('源跑次 ' + String(t.source_run)) : '无源跑次';
+    const sref = t.sa_ref ? (' · 追溯 ' + String(t.sa_ref)) : '';
     const st = doneIds.has(String(t.id || '')) ? '已消费' : '待消费';
     const when = fmtTs(t.ts);
     return '<div class="agent-item">'
@@ -14598,7 +14631,7 @@ function agentRenderTasks() {
       + '<span class="chip">' + esc(st) + '</span>'
       + '<span class="agent-t">' + esc(title) + '</span></div>'
       + '<div class="agent-meta"><span>' + esc(String(t.id || '—'))
-      + '</span><span>' + esc(src) + '</span>'
+      + '</span><span>' + esc(src + sref) + '</span>'
       + '<span>' + (when ? ('创建 ' + esc(when)) : '创建时间未知') + '</span>'
       + '</div>'
       + agentDetailHtml(t.detail)
@@ -14794,7 +14827,13 @@ function agentRenderDsh() {
       }
     });
   });
-  dshRows.sort(function (a, b) { return b.ts - a.ts; });
+  dshRows.sort(function (a, b) {
+    const ra = a.x.running ? 1 : 0, rb = b.x.running ? 1 : 0;
+    if (ra !== rb) return rb - ra;
+    const pa = a.x.pinned ? 1 : 0, pb = b.x.pinned ? 1 : 0;
+    if (pa !== pb) return pb - pa;
+    return b.ts - a.ts;
+  });
   dshRows.forEach(function (dr) {
     // orphan = 没有任何 Super Agent 会话绑定它（数据现实，不是缺陷）
     if (!_usedDsh[dr.x.id]) {
@@ -14842,7 +14881,13 @@ function agentRenderDsh() {
       + (it.shared ? '<span class="chip" title="多个 Super Agent 会话共用这个执行会话">共享执行</span>' : '')
       + (x.system ? '<span class="chip" title="系统任务：自动巡检/入口包装消息，不是用户自然对话">系统任务</span>' : '')
       + '<span class="chip' + (x.running ? ' gh-bad' : '') + '">' + esc(label) + '</span>'
-      + '<span class="agent-t">' + esc(x.title || x.last_task || x.id) + '</span></div>'
+      + '<span class="agent-t">' + esc(x.title || x.last_task || x.id) + '</span>'
+      + '<span class="agent-acts">'
+      + '<button type="button" data-dsh-act="pin" data-dchat="' + esc(x.id || '') + '">'
+      + (x.pinned ? '取消置顶' : '置顶') + '</button>'
+      + '<button type="button" data-dsh-act="rename" data-dchat="' + esc(x.id || '') + '">重命名</button>'
+      + '<button type="button" data-dsh-act="del" data-dchat="' + esc(x.id || '') + '">删除</button>'
+      + '</span></div>'
       + '<div class="agent-meta"><span>' + esc(x.id || '') + '</span>'
       + (when ? '<span>更新 ' + esc(when) + '</span>' : '<span>时间未知</span>')
       + (x.start_seq ? '<span>入口 ' + esc(String(x.start_seq)) + '</span>' : '')
@@ -15477,8 +15522,38 @@ function agentRenderHotTopics() {
   box.innerHTML = rows.join('');
 }
 
+let agentAutoJobs = [];
+async function loadAgentAutoJobs() {
+  try {
+    const r = await api('/api/agent/auto/jobs');
+    agentAutoJobs = (r && r.jobs) || [];
+  } catch (_) { agentAutoJobs = []; }
+  agentRenderAutoJobs();
+}
+function agentRenderAutoJobs() {
+  const box = $('#agent-running');
+  const n = $('#agent-running-n');
+  const stamp = $('#agent-running-stamp');
+  if (stamp) stamp.textContent = '更新于 ' + new Date().toLocaleTimeString();
+  const rows = (agentAutoJobs || []).filter(x => ['running','pending'].indexOf(String(x.status)) >= 0);
+  if (n) n.textContent = String(rows.length);
+  if (!box) return;
+  if (!rows.length) {
+    box.innerHTML = agentEmpty('当前没有运行中的 SA 后台任务。');
+    return;
+  }
+  box.innerHTML = rows.map(x => '<div class="agent-item">'
+    + '<div class="agent-row"><span class="chip">SA</span>'
+    + '<span class="chip">' + esc(String(x.status || '')) + '</span>'
+    + '<span class="agent-t">' + esc(String(x.stage || x.kind || 'job')) + '</span></div>'
+    + '<div class="agent-meta"><span>' + esc(String(x.id || '—')) + '</span>'
+    + '<span>事件 ' + esc(String(x.events || 0)) + '</span>'
+    + '<span>' + esc(x.ts ? fmtTs(x.ts) : '') + '</span></div></div>').join('');
+}
+
 function agentRenderAll() {
   agentRenderAutopilot();
+  agentRenderAutoJobs();
   agentRenderTasks();
   agentRenderResults();
   agentRenderKnowledge();
@@ -15618,6 +15693,7 @@ async function loadAgent(scope) {
   if (r) agentResults = r.results || [];
   if (k) agentKnowledge = k.items || [];
   if (ds) agentDsh = ds.chats || [];
+  loadAgentAutoJobs();
   if (da) agentDshArt = da.artifacts || [];
   if (pr) { agentProps = pr.proposals || []; agentPropSummary = pr.summary || null; }
   agentAutopilot = ap || null;
@@ -21987,6 +22063,32 @@ async function _saTabAct(sid, act) {
   }
 }
 
+async function _dshMetaAct(cid, act) {
+  try {
+    const cur = (agentDsh || []).find(function (x) {
+      return String(x.id || '') === String(cid || '');
+    }) || {};
+    const body = { id: cid, action: act };
+    if (act === 'pin') body.pinned = !cur.pinned;
+    if (act === 'rename') {
+      const nv = window.prompt('重命名 DSH 会话', String(cur.title || cur.last_task || ''));
+      if (nv == null) return;
+      if (!nv.trim()) { window.alert('名称不能为空'); return; }
+      body.title = nv.trim();
+    }
+    if (act === 'del') {
+      if (!window.confirm('删除这个 DSH 会话？（软删除，保留文件供审计/恢复）')) return;
+    }
+    const r = await api('/api/dsh/chats/meta', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body)
+    });
+    if (!r || !r.ok) throw new Error((r && r.error) || '操作失败');
+    await refreshAgentDshLive();
+  } catch (e) {
+    window.alert('DSH 会话操作失败：' + (e && e.message ? e.message : e));
+  }
+}
 let __saTabTimer = null;
 document.addEventListener("input", function (e) {
   const el = e.target;
@@ -22004,6 +22106,15 @@ document.addEventListener("click", function (e) {
   if (!el || !el.closest) return;
   const more = el.closest("#agent-sess-more");
   if (more) { e.preventDefault(); _saTabLoad(false); return; }
+  const _dact = el.closest("[data-dsh-act]");
+  if (_dact) {
+    e.preventDefault();
+    e.stopPropagation();
+    const did = _dact.getAttribute("data-dchat");
+    const dact = _dact.getAttribute("data-dsh-act");
+    if (did && dact) _dshMetaAct(did, dact);
+    return;
+  }
   const b2 = el.closest("[data-sa-act]");
   if (b2) {
     e.preventDefault();
@@ -23178,3 +23289,18 @@ function _saHistSearchRemote(q, showTest) {
     setTimeout(show, 300);
   }
 })();
+
+/* 记录用户主动展开执行过程：完成后不得再自动收起 */
+(function initProcessUserLock() {
+  'use strict';
+  document.addEventListener('click', function (e) {
+    const b = e.target && e.target.closest && e.target.closest('.sa-toggle-process');
+    if (!b) return;
+    setTimeout(function () {
+      const txt = String(b.textContent || '');
+      window.__saProcessUserOpen = txt.indexOf('收起') >= 0;
+    }, 0);
+  }, true);
+})();
+
+setTimeout(function(){ try { saLoadAsrStatus(); } catch (_) {} }, 1200);
