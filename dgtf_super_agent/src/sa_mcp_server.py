@@ -41,6 +41,15 @@ TOOLS = [
     {"name": "sa_browser_type", "description": "Insert text into the focused DOM element",
      "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}},
                      "required": ["text"], "additionalProperties": False}},
+    {"name": "sa_remember", "description": "Write facts into SA long-term memory",
+     "inputSchema": {"type": "object", "properties": {
+         "domain": {"type": "string"},
+         "facts": {"type": "object"},
+         "evidence": {"type": "array", "items": {"type": "string"}}},
+         "required": ["domain", "facts"], "additionalProperties": False}},
+    {"name": "sa_journal", "description": "Read SA self-kernel journal entries",
+     "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer"}},
+                     "additionalProperties": False}},
 ]
 
 
@@ -111,6 +120,24 @@ def _trust() -> dict:
         return {"ok": False, "error": str(exc)[:300]}
 
 
+def _remember(domain: str, facts: dict, evidence=None) -> dict:
+    try:
+        from . import learning_agenda
+        n = learning_agenda.record_facts(str(domain or "general"), dict(facts or {}),
+                                         evidence=list(evidence or []))
+        return {"ok": True, "domain": str(domain or "general"), "facts": n}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
+def _journal(limit=50) -> dict:
+    try:
+        from . import self_kernel
+        return {"ok": True, "entries": self_kernel.journal(int(limit or 50))}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
 def _browser_dom() -> dict:
     try:
         from . import browser_mcp
@@ -142,7 +169,10 @@ DISPATCH = {"sa_status": lambda a: _status(), "sa_facts": lambda a: _facts(),
             "sa_trust": lambda a: _trust(),
             "sa_browser_dom": lambda a: _browser_dom(),
             "sa_browser_click": lambda a: _browser_click(a.get("node_id") or ""),
-            "sa_browser_type": lambda a: _browser_type(a.get("text") or "")}
+            "sa_browser_type": lambda a: _browser_type(a.get("text") or ""),
+            "sa_remember": lambda a: _remember(a.get("domain") or "general",
+                                               a.get("facts") or {}, a.get("evidence") or []),
+            "sa_journal": lambda a: _journal(a.get("limit") or 50)}
 
 
 def _reply(obj):
