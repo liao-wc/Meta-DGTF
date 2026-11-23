@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.37"
+APP_VERSION = "2.16.38"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20464,6 +20464,12 @@ class Handler(BaseHTTPRequestHandler):
                                    "paths": _rdb.paths()})
             except Exception as _exc_body:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_body)[:300]}, 500)
+        if p == "/api/self/permissions":
+            try:
+                from dgtf_super_agent.src import local_trust as _lt
+                return self._json({"ok": True, "permissions": _lt.status()})
+            except Exception as _exc_lp2:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_lp2)[:300]}, 500)
         if p == "/api/self/knowledge":
             try:
                 from dgtf_super_agent.src import learning_recall as _lr
@@ -24603,6 +24609,14 @@ class Handler(BaseHTTPRequestHandler):
                     str(_rp.get("control_token") or "")))
             except Exception as _exc_rc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rc)[:300]}, 500)
+        if p == "/api/self/permissions":
+            if not self._guard(mutate=True):
+                return
+            try:
+                from dgtf_super_agent.src import local_trust as _lt2
+                return self._json({"ok": True, "permissions": _lt2.enable()})
+            except Exception as _exc_lp3:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_lp3)[:300]}, 500)
         if p == "/api/self/learning":
             if not self._guard():
                 return
@@ -29812,6 +29826,15 @@ def main() -> int:
                        name="tls-warm").start()
     except Exception:
         pass
+    # ★ 全本地权限模式：owner 已授权时，启动即对全部受管 SA 会话应用 full access。
+    try:
+        from dgtf_super_agent.src.local_trust import status as _lt_status
+        if (_lt_status() or {}).get("enabled"):
+            _spa = _sa_full_access_bootstrap(force=True)
+            print("  SA 全本地权限：已应用（%s）" %
+                  ("applied" if (_spa or {}).get("ok") else (_spa or {}).get("error", "fail")))
+    except Exception as _e_trust:  # noqa: BLE001
+        print(f"  SA 全本地权限应用失败（忽略）：{_e_trust}")
     # ★ 自主循环自启动 + 看门狗：不依赖用户进入 Super Agent 面板。
     # --no-agent-daemon 是验收/测试模式，同时不启动自主循环，避免压测干扰。
     if not args.no_autonomy_daemon and not args.no_agent_daemon:
