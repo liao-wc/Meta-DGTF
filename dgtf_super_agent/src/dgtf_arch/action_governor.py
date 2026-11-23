@@ -53,6 +53,15 @@ TOOLS = {
                          "text": "str", "control_type": "str"}},
     "vision_locate": {"args": {"target": "str", "path": "str"}},
     "vision_click": {"args": {"target": "str", "path": "str"}},
+    "browser_open": {"args": {"url": "str", "headless": "bool"}},
+    "browser_goto": {"args": {"url": "str"}},
+    "browser_snapshot": {"args": {"max_chars": "int"}},
+    "browser_click": {"args": {"selector": "str", "text": "str"}},
+    "browser_fill": {"args": {"selector": "str", "text": "str"}},
+    "browser_press": {"args": {"key": "str"}},
+    "browser_screenshot": {"args": {"path": "str"}},
+    "browser_eval": {"args": {"js": "str"}},
+    "browser_close": {"args": {}},
 }
 _DESTRUCTIVE = re.compile(
     r"(rm\s+-[a-z]*r|rmdir\s+/s|del\s+/[a-z]*[fqs]|format\s+[a-z]:|"
@@ -140,8 +149,18 @@ def classify(tool: str, args: dict, task: str) -> str:
     if tool in ("file_read", "search"):
         return "read"
     if tool in ("screen_capture", "screen_ocr", "window_list", "ui_tree",
-                "vision_locate"):
+                "vision_locate", "browser_snapshot", "browser_status",
+                "browser_screenshot", "browser_open", "browser_goto"):
         return "read"
+    if tool in ("browser_click", "browser_fill", "browser_press"):
+        _txt = str(args.get("text") or args.get("key") or "") + str(
+            args.get("selector") or "")
+        if any(k in _txt for k in ("删除", "购买", "支付", "发送", "提交",
+                                   "确认", "注销", "解绑")):
+            return "destructive"
+        return "interactive"
+    if tool == "browser_eval":
+        return "execute"
     if tool == "vision_click":
         _t = str(args.get("target") or "")
         if any(k in _t for k in ("删除", "关闭", "卸载", "格式化", "关机",
@@ -195,6 +214,29 @@ def fast_plan(task: str):
     if m:
         return {"tool": "vision_locate", "args": {"target": m.group(1).strip()},
                 "reason": "fast:vision_locate"}
+    # 浏览器自动化
+    if re.search(r"(关闭浏览器|关掉浏览器)", t):
+        return {"tool": "browser_close", "args": {}, "reason": "fast:browser_close"}
+    if re.search(r"(浏览器截图|网页截图)", t):
+        return {"tool": "browser_screenshot", "args": {}, "reason": "fast:browser_screenshot"}
+    m = re.search(r"(?:用浏览器打开|浏览器访问|浏览器打开|打开浏览器访问)\s*[：:]?\s*(https?://\S+)", t)
+    if m:
+        return {"tool": "browser_open", "args": {"url": m.group(1).strip()},
+                "reason": "fast:browser_open"}
+    if re.search(r"(?:打开浏览器)$", t.strip()):
+        return {"tool": "browser_open", "args": {}, "reason": "fast:browser_open"}
+    m = re.search(r"(?:网页点击|点击网页上的|浏览器点击)\s*[：:]?\s*(.+)$", t)
+    if m:
+        return {"tool": "browser_click", "args": {"text": m.group(1).strip()},
+                "reason": "fast:browser_click"}
+    m = re.search(r"(?:网页输入|浏览器输入)\s*([^\s，,。]+)\s*[：:]\s*(.+)$", t)
+    if m:
+        return {"tool": "browser_fill",
+                "args": {"selector": m.group(1).strip(), "text": m.group(2).strip()},
+                "reason": "fast:browser_fill"}
+    if re.search(r"(读取网页|网页内容|网页标题|当前网页)", t):
+        return {"tool": "browser_snapshot", "args": {"max_chars": 8000},
+                "reason": "fast:browser_snapshot"}
     # UI Automation：读取控件 / 按控件名点击 / 写入输入框
     if re.search(r"(列出|读取|查看).*(控件|界面|按钮)", t):
         m = re.search(r"(?:列出|读取|查看)\s*(.+?)\s*(?:的)?(?:控件|界面|按钮)", t)
@@ -431,7 +473,7 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
         ok = 200 <= status < 400
         return ok, "HTTP %d\n%s" % (status, txt[:5000]), [
             {"type": "http", "url": url, "method": method, "status": status}], [], risk
-    if tool.startswith("screen_") or tool.startswith("window_") or tool.startswith("mouse_") or tool.startswith("keyboard_") or tool.startswith("ui_") or tool.startswith("vision_") or tool == "app_launch":
+    if tool.startswith("screen_") or tool.startswith("window_") or tool.startswith("mouse_") or tool.startswith("keyboard_") or tool.startswith("ui_") or tool.startswith("vision_") or tool.startswith("browser_") or tool == "app_launch":
         from .. import desktop as _desk
         if tool == "screen_capture":
             r = _desk.capture(str(args.get("path") or ""))
@@ -557,6 +599,45 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
                 r.get("clicked"), r["x"], r["y"])), [{
                 "type": "vision_click", "x": r["x"], "y": r["y"],
                 "target": args.get("target")}], [], risk
+        if tool.startswith("browser_"):
+            from .. import browser_auto as _ba
+            if tool == "browser_open":
+                r = _ba.open_browser(str(args.get("url") or ""),
+                                     bool(args.get("headless")))
+            elif tool == "browser_goto":
+                r = _ba.goto(str(args.get("url") or ""))
+            elif tool == "browser_snapshot":
+                r = _ba.snapshot(int(args.get("max_chars") or 8000))
+            elif tool == "browser_click":
+                r = _ba.click(str(args.get("selector") or ""),
+                              str(args.get("text") or ""))
+            elif tool == "browser_fill":
+                r = _ba.fill(str(args.get("selector") or ""),
+                             str(args.get("text") or ""))
+            elif tool == "browser_press":
+                r = _ba.press(str(args.get("key") or ""))
+            elif tool == "browser_screenshot":
+                r = _ba.screenshot(str(args.get("path") or ""))
+            elif tool == "browser_eval":
+                r = _ba.eval_js(str(args.get("js") or ""))
+            elif tool == "browser_close":
+                r = _ba.close()
+            else:
+                r = {"ok": False, "error": "unknown_browser_tool"}
+            if tool == "browser_snapshot" and r.get("ok"):
+                _txt = (("标题：%s" + chr(10) + "URL：%s" + chr(10) + chr(10) + "%s") % (
+                    r.get("title"), r.get("url"), r.get("text") or ""))
+                return True, _txt, [{"type": "browser_snapshot",
+                                     "url": r.get("url"),
+                                     "links": len(r.get("links") or [])}], [], risk
+            if not r.get("ok"):
+                return False, str(r.get("error") or "browser_failed"), [], [], risk
+            if tool == "browser_close":
+                return True, "浏览器已关闭", [{"type": "browser_close",
+                                               "ok": True}], [], risk
+            return True, (("浏览器：%s" + chr(10) + "URL：%s") % (
+                r.get("title"), r.get("url"))), [{
+                "type": tool, "url": r.get("url"), "ok": True}], [], risk
     if tool == "search":
         from ..web_search import search
         rows, status = search(str(args.get("query") or ""),
@@ -653,7 +734,7 @@ def handle(task: str, ctx: dict):
             "启动", "停止", "访问", "调用", "抓取", "打开", "搜索", "读取", "查看", "发送",
             "部署", "构建", "编译", "测试", "整理", "清理", "批量", "查一下",
             "截屏", "截图", "屏幕", "窗口", "点击", "单击", "双击",
-            "输入文字", "输入", "键入", "打字", "按键", "快捷键", "启动应用", "列出", "控件", "按钮", "界面", "视觉", "找到",
+            "输入文字", "输入", "键入", "打字", "按键", "快捷键", "启动应用", "列出", "控件", "按钮", "界面", "视觉", "找到", "关闭浏览器",
             "打开应用", "桌面")):
         return None
     if any(k in text for k in ("源码交付", "自动项目", "长任务", "智能规划")):

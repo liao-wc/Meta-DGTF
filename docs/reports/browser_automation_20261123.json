@@ -1,0 +1,44 @@
+{
+ "schema": "dgtf.browser_automation.v1",
+ "ts": "2026-11-23T19:33:00+08:00",
+ "app": "2.16.13",
+ "e2e": [
+  {
+   "task": "用浏览器打开 https://example.com",
+   "elapsed_s": 3.05,
+   "stop": "ok",
+   "ok": true
+  },
+  {
+   "task": "读取网页",
+   "elapsed_s": 0.16,
+   "stop": "ok",
+   "ok": true
+  },
+  {
+   "task": "网页点击 Learn more",
+   "elapsed_s": 4.25,
+   "stop": "ok",
+   "ok": true
+  },
+  {
+   "task": "读取网页",
+   "elapsed_s": 0.92,
+   "stop": "ok",
+   "ok": true
+  },
+  {
+   "task": "关闭浏览器",
+   "elapsed_s": 2.78,
+   "stop": "ok",
+   "ok": true
+  }
+ ],
+ "flow": "example.com -> click Learn more -> iana.org -> close",
+ "audit": {
+  "ok": true,
+  "rows": 204,
+  "broken": []
+ },
+ "ok": true
+}
