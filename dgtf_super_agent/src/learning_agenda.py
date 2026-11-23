@@ -104,6 +104,7 @@ ROADMAP = [
     {"id": "broad", "label": "全机扩展", "domains": ["apps_catalog", "fs_inventory", "docs_inventory", "tools_detail", "services_detail", "hardware_detail"]},
     {"id": "deepening", "label": "深度应用", "domains": ["cross_flow", "verification", "api_semantics"]},
     {"id": "explore", "label": "开放探索", "domains": ["process_detail", "network_use", "startup_tasks", "disk_usage", "env_profile"]},
+    {"id": "workflow", "label": "项目与工具链", "domains": ["dgtf", "tools"]},
 ]
 DEFAULT_SCOPE = list(DOMAINS)
 
