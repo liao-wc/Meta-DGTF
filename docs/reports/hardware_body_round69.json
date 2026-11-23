@@ -1,0 +1,51 @@
+{
+ "ok": true,
+ "profile": {
+  "schema": "meta_dgtf.body_profile.v1",
+  "at": "2026-11-24T03:47:38",
+  "cpu_count": 12,
+  "cpu_physical": 6,
+  "memory_gb": 31.88,
+  "memory_available_gb": 13.87,
+  "disk_d_free_gb": 252.24,
+  "recommended_workers": 6,
+  "cpu_bench": {
+   "sha256_per_s": 416004,
+   "elapsed_s": 0.25
+  },
+  "disk_bench": {
+   "size_mb": 16,
+   "write_mb_s": 1567.9,
+   "read_mb_s": 600.4,
+   "verified": true
+  },
+  "gpu": [
+   {
+    "name": "IddDesk Device",
+    "vram_mb": 0.0,
+    "driver": "25.0.0.4"
+   },
+   {
+    "name": "NVIDIA GeForce GTX 1660 Ti",
+    "vram_mb": 4095.0,
+    "driver": "32.0.15.8129"
+   },
+   {
+    "name": "Honor Virtual Display Device",
+    "vram_mb": 0.0,
+    "driver": "1.0.23.3"
+   }
+  ],
+  "screen": {
+   "width": 1920,
+   "height": 1080
+  },
+  "primary_gpu": {
+   "name": "NVIDIA GeForce GTX 1660 Ti",
+   "vram_mb": 4095.0,
+   "driver": "32.0.15.8129"
+  },
+  "facts_recorded": 8,
+  "_measured_epoch": 1795463261.0297308
+ }
+}
