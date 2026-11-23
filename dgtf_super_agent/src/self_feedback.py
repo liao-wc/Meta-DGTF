@@ -153,6 +153,20 @@ def practice() -> dict:
     except Exception as exc:  # noqa: BLE001
         out["checks"].append({"name": "command_probe", "ok": False,
                               "error": str(exc)[:200]})
+    # 4. local eyes/hands: screenshot + local OCR test + short mouse move
+    try:
+        from . import local_vision
+        lh = local_vision.practice()
+        out["eyes_hands"] = lh
+        out["checks"].append({"name": "local_eyes",
+                              "ok": bool((lh.get("eyes") or {}).get("ok")),
+                              "local_ocr": bool(lh.get("local_ocr_ok")),
+                              "ocr_text": str(lh.get("ocr_text") or "")[:80]})
+        out["checks"].append({"name": "local_hands",
+                              "ok": bool((lh.get("hands") or {}).get("ok"))})
+    except Exception as exc:  # noqa: BLE001
+        out["checks"].append({"name": "local_eyes_hands", "ok": False,
+                              "error": str(exc)[:200]})
     out["ok"] = all(x.get("ok") for x in out["checks"])
     return out
 
