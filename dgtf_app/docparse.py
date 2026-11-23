@@ -168,6 +168,23 @@ def _pdf_unescape(b: bytes) -> str:
 
 
 def parse_pdf(data: bytes) -> tuple[str, str]:
+    # ★ 2026-11-23：优先用 PyMuPDF（文本层准确；无文本 = 扫描件，明确报错）。
+    try:
+        import pymupdf as _fitz
+        doc = _fitz.open(stream=data, filetype="pdf")
+        try:
+            parts = [page.get_text() for page in doc]
+        finally:
+            doc.close()
+        text = _clean("\n".join(parts))
+        ratio = _printable_ratio(text)
+        if len(text) >= 40 and ratio >= MIN_GOOD_RATIO:
+            return text, "pdf（PyMuPDF 文本层）"
+        raise ValueError(
+            "PDF 没有文本层（扫描件/图片型，或字体无法解析）；"
+            "已尝试 OCR 回退，失败则需要先转成文本/图片再导入")
+    except ImportError:
+        pass  # 无 PyMuPDF 时退回标准库尽力解析
     chunks: list[str] = []
     for m in re.finditer(rb"stream\r?\n", data):
         start = m.end()
