@@ -51,6 +51,36 @@ def _activate():
     return w["hwnd"]
 
 
+def ensure_open(url: str = "https://creator.douyin.com/creator-micro/content/manage?enter_from=publish_page") -> dict:
+    """Ensure the creator-center Edge window exists; open it if closed."""
+    import subprocess
+    try:
+        w = _window()
+        _activate()
+        return {"ok": True, "action": "already_open", "title": w.get("title")}
+    except Exception:
+        pass
+    edge = Path(r"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe")
+    if not edge.is_file():
+        edge = Path(r"C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe")
+    if not edge.is_file():
+        return {"ok": False, "error": "edge_not_found"}
+    try:
+        subprocess.Popen([str(edge), str(url)])
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+    import time as _t
+    for _ in range(20):
+        _t.sleep(1)
+        try:
+            w = _window()
+            _activate()
+            return {"ok": True, "action": "opened", "title": w.get("title")}
+        except Exception:
+            continue
+    return {"ok": False, "error": "window_not_found_after_open"}
+
+
 def state(tag="publisher_state") -> dict:
     try:
         c = _capture(tag)
@@ -66,7 +96,7 @@ def state(tag="publisher_state") -> dict:
         except Exception:
             pink = 0
         sms = (any(k in b for k in ("短信验证码", "获取验证码", "本人操作",
-                                    "请输入验证码")) or pink >= 800)
+                                    "请输入验证码")) or pink >= 500)
         return {"ok": True, "rect": c["rect"], "text": b[-4000:],
                 "sms": bool(sms), "pink_px": pink,
                 "manage": "content/manage" in b,
