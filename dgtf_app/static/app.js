@@ -8683,7 +8683,9 @@ async function startUnifiedSaHome(question) {
   try {
     const _saBackendEl = document.getElementById("sa-dispatch-backend");
     const _saBackend = _saBackendEl ? String(_saBackendEl.value || "").trim() : "";
-    const _saBody = {task: task, mode: "auto", async: true, dispatch: true};
+    const _saBody = {task: task, mode: "auto", async: true, dispatch: true,
+                     permission: (dgtfAgentCfg && dgtfAgentCfg.permission)
+                       || (localStorage.getItem('dgtf_agent_permission') || 'danger-full-access')};
     /* ★ 带图 → 后端走官方 Vision（deepseek-flash），并把任务类型标成多模态 */
     var _saImgs = (window.__saPendingImages || []).map(function (x) {
       return {name: x.name, b64: x.b64};

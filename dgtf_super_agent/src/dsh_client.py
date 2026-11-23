@@ -127,6 +127,19 @@ def available(timeout=3):
         return False
 
 
+def healthy(timeout=4.0):
+    """Deep health: RPC 真正可用才允许把任务交给 DSH。"""
+    try:
+        d = _get("/api/dsh/health?deep=1", timeout=timeout, retries=1)
+    except Exception:
+        return False
+    if not isinstance(d, dict) or not d.get("ok"):
+        return False
+    rpc = d.get("rpc") or {}
+    return bool(rpc.get("ok")) or str(d.get("state") or "") in (
+        "ok", "ready", "degraded")
+
+
 def session_info():
     try:
         return _get("/api/dsh/current/conversation", timeout=5)

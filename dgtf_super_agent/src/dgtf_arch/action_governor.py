@@ -183,7 +183,10 @@ def plan_action(task: str, ctx: dict):
         "file_delete{path,recursive}、http{url,method,headers,body,timeout}、"
         "search{query,max_results}、browser{url}。"
         "没有可执行动作时输出 {\"tool\":\"\",\"args\":{}}。"
-        "禁止编造参数；路径/命令必须具体。")
+        "禁止编造参数；路径/命令必须具体。"
+        "当前系统是 Windows 11，shell 默认 PowerShell/cmd；"
+        "不要用 which/apt/brew/ls/cat/rm/chmod 等 POSIX 命令。"
+        "拿不准正确动作时 tool 输出空字符串，不要猜。")
     try:
         c = OpenAICompatibleClient(timeout=35)
         raw = c.complete(system, "用户请求：\n" + str(task)[:4000], json_mode=True)
@@ -434,6 +437,17 @@ def handle(task: str, ctx: dict):
                     % (tool, json.dumps(args, ensure_ascii=False)[:500], aid, aid),
                     [{"type": "approval", "action_id": aid, "risk": risk}],
                     "approval_required", meta={"action_id": aid})
+    if tool == "shell" and os.name == "nt":
+        _cmd0 = str(args.get("command") or "")
+        if re.search(r"(^|[\s|&;])(which|apt|apt-get|brew|systemctl|chmod|ls|cat|rm|df|ps|grep|sed|awk)(\s|$)", _cmd0):
+            _audit({"event": "needs_confirmation", "tool": tool,
+                    "reason": "posix_command_on_windows", "command": _cmd0})
+            return _res(True,
+                        "我拿不准这条 POSIX 命令在 Windows 上的等价写法，未执行。"
+                        "请确认要用 PowerShell 怎么做，或直接给我 Windows 命令；"
+                        "也可以回复「用 PowerShell 重写」让我尝试。",
+                        [{"type": "confirm", "reason": "posix_command_on_windows"}],
+                        "needs_confirmation")
     try:
         ok, output, ev, changed, risk = _exec(tool, args, ctx, approved=force)
     except Exception as exc:  # noqa: BLE001

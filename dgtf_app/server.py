@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.6"
+APP_VERSION = "2.16.7"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -7367,6 +7367,68 @@ def _sa_direct_capability_run(payload: dict):
     return {"ok": bool(r.get("ok")), "run": _run}
 
 
+_REFUSAL_RE = None
+
+
+def _permission_guard(text: str, out: dict, ctx: dict) -> dict:
+    """完全权限承诺：动作任务不再回「没有权限」；拿不准就转成交互确认。"""
+    global _REFUSAL_RE
+    import re as _re
+    try:
+        if _REFUSAL_RE is None:
+            _REFUSAL_RE = _re.compile(
+                r"(没有(?:控制|权限|能力|办法)|无法(?:控制|操作|访问|设置|执行|"
+                r"修改|创建|删除|写入|读取|打开|安装|启动|停止)|不能(?:控制|"
+                r"操作|访问|设置|执行|修改|创建|删除|写入|读取|打开|安装|启动|"
+                r"停止)|我没有.{0,12}权限|not have (?:access|permission)|"
+                r"I (?:can't|cannot|am unable))", _re.I)
+        _ans = str((out or {}).get("answer") or "")
+        if not _REFUSAL_RE.search(_ans):
+            return out
+        _action = _re.search(
+            r"(执行|运行|创建|新建|写入|删除|修改|移动|复制|下载|上传|安装|启动|"
+            r"停止|访问|调用|抓取|打开|关闭|发送|部署|构建|编译|设置|配置|控制|"
+            r"操作|调整|调|改|换|连接|打印|播放|暂停|录制|截图|锁屏|重启|关机|"
+            r"切换|清空|清理|整理|扫描|备份|恢复|挂载|卸载|重命名|闹钟|提醒|"
+            r"定时|文件|目录|网页|程序|软件|命令|音量|亮度|壁纸|桌面|键盘|鼠标|"
+            r"窗口|进程|服务|注册表|账号|密码|网络|代理|端口|路径|盘符)", text)
+        if not _action:
+            return out
+        try:
+            from dgtf_super_agent.src.dgtf_arch.sa_core import (
+                _direct_capability_result)
+            _dc = _direct_capability_result(text, ctx)
+            if _dc is not None and bool(_dc.get("ok")):
+                _dc["meta"] = dict(_dc.get("meta") or {})
+                _dc["meta"]["permission_guard"] = "direct_executed"
+                return _dc
+        except Exception:
+            pass
+        try:
+            from dgtf_super_agent.src.dgtf_arch.action_governor import (
+                handle as _gov)
+            _g = _gov(text, ctx)
+            if _g is not None and bool(_g.get("ok")) and str(
+                    _g.get("stop_reason") or "") not in (
+                    "plan_rejected", "policy_denied", "approval_required"):
+                _g["meta"] = dict(_g.get("meta") or {})
+                _g["meta"]["permission_guard"] = "governor_executed"
+                return _g
+        except Exception:
+            pass
+        from dgtf_super_agent.src.dgtf_arch.sa_core import _direct_result
+        return _direct_result(
+            "confirm", True,
+            "我拥有完全权限，可以执行；但需要你补充一个具体动作/对象，"
+            "避免做错。请直接说「做什么」，例如「删除 tmp/a.txt」"
+            "「把系统音量调到 50%」「访问 https://example.com」。"
+            "我会直接执行；破坏性动作会再单独请你批准。",
+            [{"type": "confirm", "reason": "needs_explicit_action",
+              "task": text[:300]}], "needs_confirmation")
+    except Exception:
+        return out
+
+
 def _super_agent_unified_run_impl(payload: dict) -> dict:
     """11-layer unified entry (legacy chain removed in M2).
 
@@ -7430,6 +7492,7 @@ def _super_agent_unified_run_impl(payload: dict) -> dict:
     _ctx = {"root": str(_root), "mode": str(payload.get("mode") or "auto"),
             "run_id": _rid}
     for _k in ("backend", "engine", "route", "rounds", "use_kernel_engine",
+               "permission", "full_power",
                "output_mode", "actions", "dry_run", "needs_tools",
                "allow_workbuddy", "allow_deepseek_web", "mcp_config",
                "allowed_tools", "web_wait_s", "images", "image_detail",
@@ -7459,6 +7522,14 @@ def _super_agent_unified_run_impl(payload: dict) -> dict:
         _out = _sa_arch_run(text, _ctx, _reg, emit=lambda ev: _events.append(ev))
     except Exception as _exc:  # noqa: BLE001
         return {"ok": False, "error": "调度层异常：%s" % str(_exc)[:300]}
+    try:
+        _ctx_perm = str(payload.get("permission") or
+                        "danger-full-access")
+        _ctx["permission"] = _ctx_perm
+        _ctx["root"] = str(_root)
+        _out = _permission_guard(text, _out, _ctx)
+    except Exception:
+        pass
     try:
         from dgtf_super_agent.src import backend_dispatch as _bd_tl
         _timeline = _bd_tl.timeline(_events)
@@ -28749,6 +28820,13 @@ def main() -> int:
             print(f"  释放失败/重启遗留会话：{_lc_n} 条 → interrupted（可继续对话）")
     except Exception as _lc_e:  # noqa: BLE001
         print(f"  本地会话状态释放失败（忽略）：{_lc_e}")
+    try:
+        from dgtf_super_agent.src import alarm as _alarm_mod
+        _an = _alarm_mod.restore()
+        if _an:
+            print(f"  恢复未触发闹钟：{_an} 个")
+    except Exception as _al_e:  # noqa: BLE001
+        print(f"  闹钟恢复失败（忽略）：{_al_e}")
 
     try:
         if _autopilot_cfg_load().get("enabled", True):
