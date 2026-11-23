@@ -22497,7 +22497,8 @@ function _saHistSearchRemote(q, showTest) {
           '自主学习：' + (((st.learning || {}).enabled) === false ? '已关闭' : '开启')
             + ' · 阶段：' + ((((st.learning || {}).stage || {}).label) || '?')
             + ' · 事实 ' + (((st.learning || {}).facts_count) || 0)
-            + ' · 下一目标：' + ((((st.learning || {}).next_plan || {}).title) || '寻找缺口')
+            + ' · 下一目标：' + ((((st.learning || {}).next_plan || {}).title)
+              || ((((st.learning || {}).stage || {}).complete) ? '已覆盖，等待变化复核' : '寻找缺口'))
             + ' · 已运行 ' + (((st.learning || {}).runs) || 0) + ' 次',
           '权限：' + ((st.health || {}).permissions || '?'),
           '自主循环：' + ((st.health || {}).autonomy_state || '?'),
