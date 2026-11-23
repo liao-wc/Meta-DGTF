@@ -71,6 +71,32 @@ def screenshot(tag: str = "") -> dict:
         return {"ok": False, "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
 
 
+def ocr_boxes(path: str) -> dict:
+    p = Path(str(path or ""))
+    if not p.is_file():
+        return {"ok": False, "error": "file_not_found"}
+    try:
+        from rapidocr_onnxruntime import RapidOCR
+        engine = RapidOCR()
+        result, _elapsed = engine(str(p))
+        rows = []
+        for item in result or []:
+            try:
+                box, text, score = item[0], item[1], item[2]
+                xs = [float(pt[0]) for pt in box]
+                ys = [float(pt[1]) for pt in box]
+                rows.append({"text": str(text), "score": round(float(score), 3),
+                             "box": [[int(x), int(y)] for x, y in box],
+                             "center": [int(sum(xs) / len(xs)), int(sum(ys) / len(ys))]})
+            except Exception:
+                continue
+        return {"ok": True, "engine": "rapidocr", "items": rows,
+                "text": chr(10).join(r["text"] for r in rows), "path": str(p)}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "engine": "rapidocr",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:300])}
+
+
 def ocr_local(path: str) -> dict:
     p = Path(str(path or ""))
     if not p.is_file():
@@ -225,5 +251,5 @@ def status() -> dict:
         return available()
 
 
-__all__ = ["available", "screenshot", "ocr_local", "hands", "window_typing",
+__all__ = ["available", "screenshot", "ocr_local", "ocr_boxes", "hands", "window_typing",
            "practice", "status"]

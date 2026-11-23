@@ -455,6 +455,88 @@ def click_practice() -> dict:
     return out
 
 
+
+
+GDI32 = ctypes.WinDLL("gdi32", use_last_error=True)
+
+
+class _BITMAPINFOHEADER(ctypes.Structure):
+    _fields_ = [("biSize", wt.DWORD), ("biWidth", wt.LONG), ("biHeight", wt.LONG),
+                ("biPlanes", wt.WORD), ("biBitCount", wt.WORD),
+                ("biCompression", wt.DWORD), ("biSizeImage", wt.DWORD),
+                ("biXPelsPerMeter", wt.LONG), ("biYPelsPerMeter", wt.LONG),
+                ("biClrUsed", wt.DWORD), ("biClrImportant", wt.DWORD)]
+
+
+class _BITMAPINFO(ctypes.Structure):
+    _fields_ = [("bmiHeader", _BITMAPINFOHEADER), ("bmiColors", wt.DWORD * 3)]
+
+
+USER32.GetWindowDC.argtypes = (wt.HWND,)
+USER32.GetWindowDC.restype = wt.HDC
+USER32.ReleaseDC.argtypes = (wt.HWND, wt.HDC)
+USER32.PrintWindow.argtypes = (wt.HWND, wt.HDC, wt.UINT)
+USER32.PrintWindow.restype = wt.BOOL
+GDI32.CreateCompatibleDC.argtypes = (wt.HDC,)
+GDI32.CreateCompatibleDC.restype = wt.HDC
+GDI32.CreateCompatibleBitmap.argtypes = (wt.HDC, ctypes.c_int, ctypes.c_int)
+GDI32.CreateCompatibleBitmap.restype = wt.HBITMAP
+GDI32.SelectObject.argtypes = (wt.HDC, wt.HGDIOBJ)
+GDI32.SelectObject.restype = wt.HGDIOBJ
+GDI32.GetDIBits.argtypes = (wt.HDC, wt.HBITMAP, wt.UINT, wt.UINT,
+                            ctypes.c_void_p, ctypes.POINTER(_BITMAPINFO), wt.UINT)
+GDI32.GetDIBits.restype = ctypes.c_int
+GDI32.DeleteObject.argtypes = (wt.HGDIOBJ,)
+GDI32.DeleteDC.argtypes = (wt.HDC,)
+
+
+def capture_window(hwnd: int, path: str) -> dict:
+    """Capture a window even when it is occluded, using PrintWindow + GDI."""
+    hwnd = int(hwnd)
+    r = _RECT()
+    if not USER32.GetWindowRect(hwnd, ctypes.byref(r)):
+        return {"ok": False, "error": "get_window_rect_failed"}
+    w = max(1, int(r.right - r.left))
+    h = max(1, int(r.bottom - r.top))
+    hdc = USER32.GetWindowDC(hwnd)
+    if not hdc:
+        return {"ok": False, "error": "get_window_dc_failed"}
+    mdc = GDI32.CreateCompatibleDC(hdc)
+    bmp = GDI32.CreateCompatibleBitmap(hdc, w, h)
+    old = GDI32.SelectObject(mdc, bmp)
+    try:
+        ok = USER32.PrintWindow(hwnd, mdc, 2)
+        if not ok:
+            return {"ok": False, "error": "printwindow_failed"}
+        bi = _BITMAPINFO()
+        bi.bmiHeader.biSize = ctypes.sizeof(_BITMAPINFOHEADER)
+        bi.bmiHeader.biWidth = w
+        bi.bmiHeader.biHeight = -h
+        bi.bmiHeader.biPlanes = 1
+        bi.bmiHeader.biBitCount = 32
+        bi.bmiHeader.biCompression = 0
+        buf = ctypes.create_string_buffer(w * h * 4)
+        got = GDI32.GetDIBits(mdc, bmp, 0, h, buf, ctypes.byref(bi), 0)
+        if not got:
+            return {"ok": False, "error": "getdibits_failed"}
+        from PIL import Image
+        img = Image.frombuffer("RGBA", (w, h), buf, "raw", "BGRA", 0, 1)
+        img = img.convert("RGB")
+        img.save(path)
+        return {"ok": True, "path": str(path), "width": w, "height": h,
+                "rect": [int(r.left), int(r.top), int(r.right), int(r.bottom)]}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (type(exc).__name__, str(exc)[:300])}
+    finally:
+        try:
+            GDI32.SelectObject(mdc, old)
+            GDI32.DeleteObject(bmp)
+            GDI32.DeleteDC(mdc)
+            USER32.ReleaseDC(hwnd, hdc)
+        except Exception:
+            pass
+
+
 def status() -> dict:
     try:
         d = json.loads(STATE_PATH.read_text(encoding="utf-8"))
@@ -463,6 +545,6 @@ def status() -> dict:
     return {"ok": True, "last": d, "windows": len(list_windows(200))}
 
 
-__all__ = ["list_windows", "child_windows", "send_text_message", "key_unicode",
+__all__ = ["capture_window", "list_windows", "child_windows", "send_text_message", "key_unicode",
            "ctrl_key", "mouse_move", "cursor_pos", "click", "practice",
            "control_practice", "click_practice", "status"]
