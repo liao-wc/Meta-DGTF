@@ -29,7 +29,7 @@ Meta-DGTF/SA 现在可以作为 MCP server 被其他 agent 调用。
 ## 实测
 
 - `MCPClient` initialize：通过
-- tools/list：12 个工具
+- tools/list：15 个工具
 - sa_remember / sa_journal：实测通过
 - sa_browser_dom：同一 MCP 会话内认领 + 读取可见 DOM，通过
 - sa_quality_gate：Day 02 带 AI 标识版通过（score 85）
