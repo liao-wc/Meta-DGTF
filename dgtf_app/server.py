@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.71"
+APP_VERSION = "2.16.72"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20519,6 +20519,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/sa_mcp":
+            try:
+                from dgtf_super_agent.src import sa_mcp_server as _sams
+                return self._json({"ok": True, "name": "meta-dgtf-sa",
+                                   "entry": "scripts/sa_mcp_server.py",
+                                   "module": "dgtf_super_agent.src.sa_mcp_server",
+                                   "tools": [t.get("name") for t in _sams.TOOLS],
+                                   "dsh_profile": "~/.dsh/profiles/desktop/cordis.patch.yml"})
+            except Exception as _exc_sams:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_sams)[:300]}, 500)
         if p == "/api/self/browser_mcp":
             try:
                 from dgtf_super_agent.src import browser_mcp as _bmcp
@@ -25033,6 +25043,16 @@ class Handler(BaseHTTPRequestHandler):
                                             (_fr.get("quiz") or {}).get("total"))}
                 except Exception:
                     _feedback_msg = {"handled": False}
+                _sa_mcp_msg = {"handled": False}
+                try:
+                    import re as _re_samcp
+                    if _re_samcp.search(r"(自己的MCP|SA MCP|sa_mcp|DGTF MCP)", _text, _re_samcp.I):
+                        from dgtf_super_agent.src import sa_mcp_server as _sams2
+                        _sa_mcp_msg = {"handled": True,
+                                       "answer": "SA MCP 已就绪：%s 个工具（%s）；入口 scripts/sa_mcp_server.py"
+                                       % (len(_sams2.TOOLS), ", ".join(t.get("name") for t in _sams2.TOOLS[:7]))}
+                except Exception:
+                    _sa_mcp_msg = {"handled": False}
                 _mcp_msg = {"handled": False}
                 try:
                     import re as _re_mcp
@@ -25214,6 +25234,8 @@ class Handler(BaseHTTPRequestHandler):
                     _reply = str(_feedback_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
+                elif _sa_mcp_msg.get("handled"):
+                    _reply = str(_sa_mcp_msg.get("answer") or "")
                 elif _mcp_msg.get("handled"):
                     _reply = str(_mcp_msg.get("answer") or "")
                 elif _quality_msg.get("handled"):

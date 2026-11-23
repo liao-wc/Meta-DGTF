@@ -313,6 +313,8 @@ def capabilities() -> list:
          "available": True, "evidence": "douyin_quality.gate"},
         {"id": "browser_mcp", "label": "Browser MCP/已登录 Edge DOM 控制",
          "available": True, "evidence": "browser_mcp.status/creator_tab"},
+        {"id": "sa_mcp_server", "label": "SA 自己的 MCP server",
+         "available": True, "evidence": "sa_mcp_server.TOOLS"},
     ]
     out.append({"id": "tool_registry", "label": "工具注册表",
                 "available": tool_count > 0,

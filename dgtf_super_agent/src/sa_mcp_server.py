@@ -1,0 +1,164 @@
+# -*- coding: utf-8 -*-
+"""Meta-DGTF SA MCP server (stdio JSON-RPC).
+
+Exposes SA's own read-only capabilities as MCP tools so other agents and
+clients can ask SA what it knows, how it is running, and whether a Douyin
+video passes the publish gate.
+
+Run:  python -m dgtf_super_agent.src.sa_mcp_server
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+TOOLS = [
+    {"name": "sa_status", "description": "SA online / autonomy / autopilot / feedback status",
+     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
+    {"name": "sa_facts", "description": "Read SA long-term facts (facts.json)",
+     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
+    {"name": "sa_skills", "description": "List SA skills and statuses",
+     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
+    {"name": "sa_persona", "description": "Read the Douyin persona / content rules",
+     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
+    {"name": "sa_quality_gate", "description": "Run Douyin pre-publish quality gate on a local video",
+     "inputSchema": {"type": "object", "properties": {"path": {"type": "string"}},
+                     "required": ["path"], "additionalProperties": False}},
+    {"name": "sa_douyin_status", "description": "Read the current Douyin creator tab via Browser MCP",
+     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
+    {"name": "sa_trust", "description": "Read local trust / permission status",
+     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
+]
+
+
+def _text(value) -> dict:
+    return {"content": [{"type": "text", "text": json.dumps(value, ensure_ascii=False, indent=1)}]}
+
+
+def _status() -> dict:
+    try:
+        from . import self_feedback
+        from . import learning_agenda
+        facts = learning_agenda.get_facts().get("facts") or {}
+        return {"ok": True, "feedback": self_feedback.status(),
+                "facts_count": len(facts), "app": "Meta-DGTF 2.16.71"}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
+def _facts() -> dict:
+    try:
+        from . import learning_agenda
+        return {"ok": True, "facts": (learning_agenda.get_facts().get("facts") or {})}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
+def _skills() -> dict:
+    try:
+        from . import skill_lifecycle
+        return {"ok": True, "skills": skill_lifecycle.summary(100).get("skills") or []}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
+def _persona() -> dict:
+    p = ROOT / "dgtf_memory" / "self" / "douyin_persona.json"
+    try:
+        return {"ok": True, "persona": json.loads(p.read_text(encoding="utf-8"))}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
+def _gate(path: str) -> dict:
+    try:
+        from . import douyin_quality
+        p = Path(str(path))
+        if not p.is_absolute():
+            p = ROOT / p
+        return douyin_quality.gate(str(p))
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
+def _douyin() -> dict:
+    try:
+        from . import browser_mcp
+        return {"ok": True, "mcp": browser_mcp.status(),
+                "creator_tab": browser_mcp.creator_tab()}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
+def _trust() -> dict:
+    try:
+        from . import local_trust
+        return {"ok": True, "permissions": local_trust.status()}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
+DISPATCH = {"sa_status": lambda a: _status(), "sa_facts": lambda a: _facts(),
+            "sa_skills": lambda a: _skills(), "sa_persona": lambda a: _persona(),
+            "sa_quality_gate": lambda a: _gate(a.get("path") or ""),
+            "sa_douyin_status": lambda a: _douyin(),
+            "sa_trust": lambda a: _trust()}
+
+
+def _reply(obj):
+    sys.stdout.write(json.dumps(obj, ensure_ascii=False) + "\n")
+    sys.stdout.flush()
+
+
+def main():
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            msg = json.loads(line)
+        except Exception:
+            continue
+        mid = msg.get("id")
+        method = str(msg.get("method") or "")
+        params = msg.get("params") or {}
+        if method == "initialize":
+            _reply({"jsonrpc": "2.0", "id": mid, "result": {
+                "protocolVersion": "2024-11-05",
+                "capabilities": {"tools": {}},
+                "serverInfo": {"name": "meta-dgtf-sa", "version": "0.1.0"}}})
+        elif method == "notifications/initialized":
+            continue
+        elif method == "tools/list":
+            _reply({"jsonrpc": "2.0", "id": mid, "result": {"tools": TOOLS}})
+        elif method == "tools/call":
+            name = str(params.get("name") or "")
+            args = params.get("arguments") or {}
+            fn = DISPATCH.get(name)
+            if fn is None:
+                _reply({"jsonrpc": "2.0", "id": mid,
+                        "error": {"code": -32602, "message": "unknown tool: " + name}})
+                continue
+            try:
+                _reply({"jsonrpc": "2.0", "id": mid, "result": _text(fn(args))})
+            except Exception as exc:  # noqa: BLE001
+                _reply({"jsonrpc": "2.0", "id": mid,
+                        "result": {"content": [{"type": "text",
+                                                "text": "error: " + str(exc)[:300]}],
+                                   "isError": True}})
+        elif method == "resources/list":
+            _reply({"jsonrpc": "2.0", "id": mid, "result": {"resources": []}})
+        elif method == "prompts/list":
+            _reply({"jsonrpc": "2.0", "id": mid, "result": {"prompts": []}})
+        elif mid is not None:
+            _reply({"jsonrpc": "2.0", "id": mid,
+                    "error": {"code": -32601, "message": "unsupported: " + method}})
+
+
+if __name__ == "__main__":
+    main()
