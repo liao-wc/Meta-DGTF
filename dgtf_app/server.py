@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.47"
+APP_VERSION = "2.16.48"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20447,6 +20447,38 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p in ("/", "/index.html"):
             return self._serve_static("index.html")
+        if p == "/chatbot":
+            return self._serve_static("chatbot.html")
+        if p == "/api/deepseek/status":
+            try:
+                from dgtf_super_agent.src import deepseek_official as _ds_st
+                return self._json(_ds_st.status())
+            except Exception as _exc_ds:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_ds)[:300]}, 500)
+        if p == "/api/deepseek/tools":
+            try:
+                from dgtf_super_agent.src import deepseek_official as _ds_tl
+                return self._json({"ok": True, "tools": _ds_tl.tools_schema(),
+                                   "server_tools": [
+                                       {"type": "deepseek_web_search", "label": "联网搜索"},
+                                       {"type": "deepseek_read_url", "label": "阅读链接"}]})
+            except Exception as _exc_dst:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dst)[:300]}, 500)
+        if p == "/api/deepseek/search":
+            try:
+                from dgtf_super_agent.src import deepseek_official as _ds_se
+                _q = str((q.get("q") or q.get("query") or [""])[0])
+                _c = int((q.get("count") or ["10"])[0])
+                return self._json(_ds_se.search(_q, count=_c,
+                                                need_content=str((q.get("need_content") or ["0"])[0]).lower() in ("1", "true", "yes")))
+            except Exception as _exc_dse:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dse)[:300]}, 500)
+        if p == "/api/deepseek/fetch":
+            try:
+                from dgtf_super_agent.src import deepseek_official as _ds_fe
+                return self._json(_ds_fe.fetch(str((q.get("url") or [""])[0])))
+            except Exception as _exc_dsf:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dsf)[:300]}, 500)
         if p == "/long_task.html":
             return self._serve_static("long_task.html")
         if p == "/api/csrf":
@@ -24758,6 +24790,61 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_res)
             except Exception as _exc_push:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_push)[:300]}, 500)
+        if p == "/api/deepseek/chat" or p == "/api/deepseek/chat_stream":
+            if not self._guard(mutate=True):
+                return
+            try:
+                _d = self._read_json() or {}
+                from dgtf_super_agent.src import deepseek_official as _ds
+                _msgs = list(_d.get("messages") or [])
+                _model = str(_d.get("model") or _ds.DEFAULT_MODEL)
+                _thinking = bool(_d.get("thinking", True))
+                _effort = str(_d.get("effort") or _d.get("reasoning_effort") or "high")
+                _web = bool(_d.get("web_search"))
+                _read = bool(_d.get("read_url"))
+                _local = bool(_d.get("local_tools", True))
+                _json_mode = bool(_d.get("json_mode"))
+                _max = int(_d.get("max_tokens") or 0)
+                _image = str(_d.get("image_data_url") or "")
+                if p == "/api/deepseek/chat_stream":
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+                    self.send_header("Cache-Control", "no-cache")
+                    self.send_header("Connection", "close")
+                    self.end_headers()
+                    try:
+                        for _ev in _ds.stream_chat(
+                                _msgs, model=_model, thinking=_thinking,
+                                reasoning_effort=_effort, web_search=_web,
+                                read_url=_read, max_tokens=_max or None):
+                            self.wfile.write(("data: " + json.dumps(_ev, ensure_ascii=False) + "\n\n").encode("utf-8"))
+                            self.wfile.flush()
+                    except Exception as _exc_sse:  # noqa: BLE001
+                        try:
+                            self.wfile.write(("data: " + json.dumps({"type": "error", "error": str(_exc_sse)[:300]}, ensure_ascii=False) + "\n\n").encode("utf-8"))
+                            self.wfile.flush()
+                        except Exception:
+                            pass
+                    self.close_connection = True
+                    return
+                _res = _ds.chatbot(_msgs, model=_model, thinking=_thinking,
+                                   reasoning_effort=_effort, web_search=_web,
+                                   read_url=_read, include_local_tools=_local,
+                                   json_mode=_json_mode,
+                                   image_data_url=_image, max_tokens=_max or None)
+                return self._json(_res)
+            except Exception as _exc_dc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dc)[:500]}, 500)
+        if p == "/api/deepseek/tools/execute":
+            if not self._guard(mutate=True):
+                return
+            try:
+                _d = self._read_json() or {}
+                from dgtf_super_agent.src import deepseek_official as _ds_ex
+                return self._json(_ds_ex.run_tool(str(_d.get("name") or ""),
+                                                  _d.get("args") or {}))
+            except Exception as _exc_dx:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dx)[:300]}, 500)
         if p == "/api/self/chat":
             if not self._guard():
                 return
