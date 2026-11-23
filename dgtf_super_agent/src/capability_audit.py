@@ -49,7 +49,8 @@ def audit() -> dict:
               "software_manager", "failure_repair", "hardware_body",
               "hardware_scheduler", "deepseek_official", "browser_mcp",
               "douyin_quality", "douyin_publisher", "sa_mcp_server",
-              "mcp_client", "self_kernel", "next_actions", "self_cycle"):
+              "mcp_client", "self_kernel", "next_actions", "self_cycle",
+              "watchdog"):
         checks["module:" + m] = _module("dgtf_super_agent.src." + m)
     for e in ("python", "git", "winget"):
         checks["exe:" + e] = _exe(e)
@@ -104,6 +105,13 @@ def audit() -> dict:
         checks["mcp:dsh_entry"] = {"ok": "mcp-sa" in _dt, "path": str(dsh)}
     except Exception as exc:  # noqa: BLE001
         checks["mcp:dsh_entry"] = {"ok": False, "error": str(exc)[:200]}
+    try:
+        from . import watchdog
+        _ws = watchdog.status()
+        checks["watchdog:online"] = {"ok": bool(_ws.get("online")),
+                                     "health": bool(_ws.get("health"))}
+    except Exception as exc:  # noqa: BLE001
+        checks["watchdog:online"] = {"ok": False, "error": str(exc)[:200]}
     try:
         from . import browser_mcp
         checks["browser_mcp"] = browser_mcp.available()

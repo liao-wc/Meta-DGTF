@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import ssl
 import subprocess
 import time
@@ -44,12 +45,39 @@ def _write_state(d: dict):
         pass
 
 
+def _stale_pids() -> list:
+    try:
+        cmd = ("Get-CimInstance Win32_Process | Where-Object {$_.Name -eq 'pythonw.exe' "
+               "-and $_.CommandLine -match 'dgtf_app[\\\\/]server.py'} | "
+               "ForEach-Object { $_.ProcessId }")
+        r = subprocess.run(["powershell", "-NoProfile", "-Command", cmd],
+                           capture_output=True, text=True, timeout=15)
+        return [int(x) for x in (r.stdout or "").split() if x.strip().isdigit()]
+    except Exception:
+        return []
+
+
+def _kill_stale() -> list:
+    killed = []
+    for pid in _stale_pids():
+        if pid == os.getpid():
+            continue
+        try:
+            subprocess.run(["taskkill", "/PID", str(pid), "/F"],
+                           capture_output=True, timeout=10)
+            killed.append(pid)
+        except Exception:
+            pass
+    return killed
+
+
 def ensure_online(wait_s: int = 45) -> dict:
     h = health()
     if h.get("ok"):
         out = {"ok": True, "action": "none", "health": h.get("health")}
         _write_state({"at": time.strftime("%Y-%m-%dT%H:%M:%S"), **out})
         return out
+    killed = _kill_stale()
     p = subprocess.Popen([PYTHONW, "dgtf_app/server.py", "--port", "8765"], cwd=str(ROOT),
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     deadline = time.time() + max(10, int(wait_s))
@@ -58,7 +86,7 @@ def ensure_online(wait_s: int = 45) -> dict:
         h = health()
         if h.get("ok"):
             out = {"ok": True, "action": "restarted", "pid": p.pid,
-                   "health": h.get("health")}
+                   "killed_stale": killed, "health": h.get("health")}
             _write_state({"at": time.strftime("%Y-%m-%dT%H:%M:%S"), **out})
             return out
     out = {"ok": False, "action": "restart_failed", "pid": p.pid,
