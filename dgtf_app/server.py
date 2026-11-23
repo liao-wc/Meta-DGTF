@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.48"
+APP_VERSION = "2.16.49"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20519,6 +20519,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/official":
+            try:
+                from dgtf_super_agent.src import deepseek_sa as _dsa_st
+                return self._json(_dsa_st.status())
+            except Exception as _exc_os:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_os)[:300]}, 500)
         if p == "/api/self/status":
             try:
                 from dgtf_super_agent.src import self_kernel as _sk
@@ -24878,6 +24884,20 @@ class Handler(BaseHTTPRequestHandler):
                                           "成功" if (_vr.get("hands") or {}).get("ok") else "失败")}
                 except Exception:
                     _vision_msg = {"handled": False}
+                _official_msg = {"handled": False, "meta": {}}
+                try:
+                    import re as _re_off
+                    if _re_off.search(r"(官方大脑|DeepSeek\s*官方|用官方能力|官方API|官方视觉)", _text):
+                        from dgtf_super_agent.src import deepseek_sa as _dsa
+                        if _re_off.search(r"(屏幕|视觉|看看)", _text):
+                            _orr = _dsa.screen_answer(_text)
+                        else:
+                            _orr = _dsa.answer(_text)
+                        _official_msg = {"handled": True,
+                                         "answer": str(_orr.get("reply") or _orr.get("error") or "官方 API 无回复"),
+                                         "meta": {k: _orr.get(k) for k in ("engine", "model", "usage", "rounds", "web_search", "screenshot")}}
+                except Exception:
+                    _official_msg = {"handled": False, "meta": {}}
                 _feedback_msg = {"handled": False}
                 try:
                     import re as _re_fb
@@ -24909,6 +24929,8 @@ class Handler(BaseHTTPRequestHandler):
                     _reply = str(_vision_msg.get("answer") or "")
                 elif _feedback_msg.get("handled"):
                     _reply = str(_feedback_msg.get("answer") or "")
+                elif _official_msg.get("handled"):
+                    _reply = str(_official_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
                 elif _learned.get("handled"):
@@ -24918,21 +24940,35 @@ class Handler(BaseHTTPRequestHandler):
                     if _answer.get("handled"):
                         _reply = str(_answer.get("answer") or "")
                     else:
+                        # SA 自身大脑：优先用 DeepSeek 官方能力（思考/工具/联网/视觉）
                         try:
-                            _rr = _super_agent_unified_run_impl({
+                            from dgtf_super_agent.src import deepseek_sa as _dsa2
+                            _oa = _dsa2.answer(_text)
+                            if _oa.get("ok") and _oa.get("reply"):
+                                _reply = str(_oa.get("reply"))
+                                _official_msg = {"handled": True,
+                                                 "meta": {k: _oa.get(k) for k in ("engine", "model", "usage", "rounds", "web_search", "reasoning")}}
+                        except Exception:
+                            _oa = {"ok": False}
+                        if _reply:
+                            pass
+                        else:
+                            try:
+                                _rr = _super_agent_unified_run_impl({
                                 "task": _text, "mode": "auto", "async": False,
                                 "dispatch": True,
                                 "permission": str(_rp.get("permission") or "danger-full-access"),
                                 "local_session_id": "self-chat", "_skip_save": True})
-                        except Exception as _exc_chat_run:  # noqa: BLE001
-                            _rr = {"ok": False, "error": str(_exc_chat_run)[:300]}
-                        _run = (_rr or {}).get("run") or {}
-                        _reply = str(_run.get("final") or (_rr or {}).get("error") or "").strip()
+                            except Exception as _exc_chat_run:  # noqa: BLE001
+                                _rr = {"ok": False, "error": str(_exc_chat_run)[:300]}
+                            _run = (_rr or {}).get("run") or {}
+                            _reply = str(_run.get("final") or (_rr or {}).get("error") or "").strip()
                 if not _reply:
                     _reply = "我没有得到可用回复；请稍后重试。"
                 _sm.append("sa", _reply, kind="chat", refs=["self-chat"])
                 return self._json({"ok": True, "user": _um.get("message"),
                                    "reply": _reply,
+                                   "official": _official_msg.get("meta") or {},
                                    "message": {"role": "sa", "text": _reply}})
             except Exception as _exc_chat:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_chat)[:300]}, 500)
