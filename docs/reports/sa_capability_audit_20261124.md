@@ -1,7 +1,7 @@
 # SA 能力自审计（2026-11-24）
 
 - 得分：100.0
-- 通过：33/33
+- 通过：35/35
 - 缺口：无
 
 ## 检查项
@@ -35,6 +35,8 @@
 - **file:day2_video**：OK D:\Meta-DGTF-道生三阶模型\docs\reports\douyin_day2_real_video_20261124.mp4
 - **file:sa_mcp**：OK D:\Meta-DGTF-道生三阶模型\scripts\sa_mcp_server.py
 - **sa_mcp_tools**：OK 
+- **mcp:workbuddy_sa**：OK C:\Users\18432\.workbuddy\connectors\default\mcp.json
+- **mcp:dsh_entry**：OK C:\Users\18432\.dsh\profiles\desktop\cordis.patch.yml
 - **browser_mcp**：OK 
 - **douyin_publisher_state**：OK 
 - **local_ocr**：OK 

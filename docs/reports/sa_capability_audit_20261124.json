@@ -140,9 +140,17 @@
   },
   "sa_mcp_tools": {
    "ok": true,
-   "count": 12,
+   "count": 13,
    "resources": 4,
    "prompts": 1
+  },
+  "mcp:workbuddy_sa": {
+   "ok": true,
+   "path": "C:\\Users\\18432\\.workbuddy\\connectors\\default\\mcp.json"
+  },
+  "mcp:dsh_entry": {
+   "ok": true,
+   "path": "C:\\Users\\18432\\.dsh\\profiles\\desktop\\cordis.patch.yml"
   },
   "browser_mcp": {
    "ok": true,
@@ -168,15 +176,15 @@
    "eyes": true,
    "local_ocr": true,
    "hands": true,
-   "at": "2026-11-24T02:40:58"
+   "at": "2026-11-24T02:46:49"
   },
   "network": {
    "ok": true,
    "target": "api.deepseek.com:443"
   }
  },
- "total": 33,
- "passed": 33,
+ "total": 35,
+ "passed": 35,
  "missing": [],
  "score": 100.0
 }
