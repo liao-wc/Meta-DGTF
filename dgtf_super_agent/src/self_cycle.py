@@ -1,0 +1,44 @@
+# -*- coding: utf-8 -*-
+"""SA self-iteration cycle: audit -> plan -> remember -> consolidate."""
+from __future__ import annotations
+
+import time
+
+from . import capability_audit, next_actions, learning_agenda, self_feedback, self_kernel
+
+
+def run(light: bool = True) -> dict:
+    audit = capability_audit.brief()
+    actions = next_actions.build(write=True)
+    try:
+        n = learning_agenda.record_facts("self", {
+            "cycle_audit_score": audit.get("score"),
+            "cycle_missing": audit.get("missing") or [],
+            "cycle_actions": [a.get("id") for a in actions.get("actions") or []],
+        }, evidence=["self_cycle"])
+    except Exception as exc:  # noqa: BLE001
+        n = 0
+        err = str(exc)[:200]
+    else:
+        err = ""
+    try:
+        self_kernel.append_journal({"type": "self_cycle",
+                                    "audit": audit.get("score"),
+                                    "facts": n,
+                                    "actions": [a.get("id") for a in actions.get("actions") or []]})
+    except Exception:
+        pass
+    summary = None
+    if not light:
+        try:
+            summary = self_feedback.consolidate()
+        except Exception as exc:  # noqa: BLE001
+            summary = {"ok": False, "error": str(exc)[:200]}
+    return {"ok": True, "schema": "dgtf.self_cycle.v1",
+            "at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+            "audit": audit, "facts_written": n, "facts_error": err,
+            "actions": actions.get("actions") or [],
+            "memory_summary": summary}
+
+
+__all__ = ["run"]
