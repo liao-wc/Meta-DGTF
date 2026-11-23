@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-FACTS = ROOT / "dgtf_memory" / "self" / "facts.json"
+FACTS = ROOT / "dgtf_memory" / "self" / "learning_facts.json"
 PLAN = ROOT / "dgtf_memory" / "self" / "douyin_plan.json"
 
 
@@ -23,10 +23,21 @@ def _tokens(q: str) -> list:
     q = (q or "").strip().lower()
     raw = re.findall(r"[a-z0-9_\-./]+|[\u4e00-\u9fff]{1,4}", q)
     out = []
+    aliases = {
+        "硬件": ["body", "hardware"], "显卡": ["gpu", "body"],
+        "内存": ["memory", "body"], "抖音": ["douyin"],
+        "作品": ["douyin", "work"], "发布": ["publish", "day2", "day3"],
+        "记忆": ["facts", "memory"], "能力": ["capability"],
+        "自反馈": ["feedback", "self"], "审计": ["audit", "capability"],
+        "浏览器": ["browser", "mcp"], "发布页": ["publisher", "post"],
+    }
     for t in raw:
         if len(t) >= 2 and t not in out:
             out.append(t)
-    return out[:8]
+            for a in aliases.get(t, []):
+                if a not in out:
+                    out.append(a)
+    return out[:14]
 
 
 def _flatten(obj, prefix=""):
@@ -44,14 +55,17 @@ def search(query: str, limit: int = 8) -> dict:
     toks = _tokens(query)
     rows = []
     facts = _load(FACTS)
-    for domain, body in (facts.get("facts") or {}).items():
-        for path, val in _flatten(body):
-            text = "%s %s %s" % (domain, path, val)
-            low = text.lower()
-            score = sum(low.count(t) for t in toks)
-            if score:
-                rows.append({"score": score, "source": "fact", "domain": domain,
-                             "key": path, "text": str(val)[:600]})
+    for key, rec in (facts.get("facts") or {}).items():
+        if not isinstance(rec, dict):
+            rec = {"value": rec}
+        domain = rec.get("domain") or str(key).split(".")[0]
+        val = rec.get("value", rec)
+        text = "%s %s %s" % (key, domain, json.dumps(val, ensure_ascii=False))
+        low = text.lower()
+        score = sum(low.count(t) for t in toks)
+        if score:
+            rows.append({"score": score, "source": "fact", "domain": domain,
+                         "key": key, "text": str(val)[:600]})
     plan = _load(PLAN)
     for path, val in _flatten(plan):
         text = "%s %s" % (path, val)
