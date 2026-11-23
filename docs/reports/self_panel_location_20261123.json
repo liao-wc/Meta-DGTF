@@ -1,0 +1,5 @@
+{
+ "schema": "dgtf.self_panel_location.v4",
+ "self_visible": true,
+ "section_text": "自我模型 身份：Meta-DGTF Super Agent · 版本 2.16.23 · 能力 13/13\n刷新\n暂停自主\n恢复自主\n停止自主\n身体：Windows computer / local App + DSH + tools\n权限：danger-full-access\n自主循环：idle\n目标：pending 0 / active 0 / done 22 / failed 104\n技能库：25 条 · active 1 · candidate 0\n最近 journal：#41 self_iteration  | #42 self_iteration  | #43 self_iteration  | #44 self_iteration  | #45 self_query 你是谁\n预算：迭代 20 / 依赖 8\n依赖目录：D:\\DGTF_runtime_deps\n[rejected] M3 API probe: add harmless evidence note\n[failed] M3 API probe: add harmless evidence note\n[failed] M3 API probe: add harmless evidence note"
+}
