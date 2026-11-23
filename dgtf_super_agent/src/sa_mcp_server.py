@@ -64,6 +64,9 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
     {"name": "sa_self_narrative", "description": "Read SA grounded self-model/narrative",
      "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
+    {"name": "sa_memory_search", "description": "Search SA long-term facts/plan/journal",
+     "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}},
+                     "required": ["query"], "additionalProperties": False}},
 ]
 
 
@@ -160,6 +163,14 @@ def _self_cycle(light=True) -> dict:
         return {"ok": False, "error": str(exc)[:300]}
 
 
+def _memory_search(query: str) -> dict:
+    try:
+        from . import memory_search
+        return memory_search.search(str(query))
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
 def _self_narrative() -> dict:
     try:
         from . import self_narrative
@@ -240,7 +251,8 @@ DISPATCH = {"sa_status": lambda a: _status(), "sa_facts": lambda a: _facts(),
             "sa_next_actions": lambda a: _next_actions(),
             "sa_self_cycle": lambda a: _self_cycle(a.get("light", True)),
             "sa_outcomes": lambda a: _outcomes(),
-            "sa_self_narrative": lambda a: _self_narrative()}
+            "sa_self_narrative": lambda a: _self_narrative(),
+            "sa_memory_search": lambda a: _memory_search(a.get("query") or "")}
 
 
 RESOURCES = [

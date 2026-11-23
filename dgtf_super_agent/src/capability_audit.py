@@ -50,7 +50,7 @@ def audit() -> dict:
               "hardware_scheduler", "deepseek_official", "browser_mcp",
               "douyin_quality", "douyin_publisher", "sa_mcp_server",
               "mcp_client", "self_kernel", "next_actions", "self_cycle",
-              "watchdog"):
+              "watchdog", "self_narrative", "memory_search"):
         checks["module:" + m] = _module("dgtf_super_agent.src." + m)
     for e in ("python", "git", "winget"):
         checks["exe:" + e] = _exe(e)
