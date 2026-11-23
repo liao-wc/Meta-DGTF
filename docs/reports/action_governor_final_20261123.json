@@ -1,0 +1,42 @@
+{
+ "schema": "dgtf.action_governor_final.v1",
+ "ts": "2026-11-23T18:20:00+08:00",
+ "app": "2.16.4",
+ "pipeline": "NL -> strict JSON proposal -> allowlist/schema -> risk -> policy -> approval/execute -> hash-chain audit",
+ "natural_language": {
+  "create": {
+   "elapsed_s": 1.1,
+   "status": "done",
+   "stop": "ok"
+  },
+  "shell": {
+   "elapsed_s": 0.9,
+   "status": "done",
+   "stop": "ok"
+  },
+  "destructive_delete_absolute": {
+   "elapsed_s": 0.9,
+   "status": "done",
+   "stop": "approval_required",
+   "file_still_exists": true
+  },
+  "approve": {
+   "status": "done",
+   "stop": "ok",
+   "file_deleted": true
+  }
+ },
+ "audit": {
+  "ok": true,
+  "rows": 34,
+  "broken": []
+ },
+ "research": [
+  "OpenAI Agents guardrails/approvals",
+  "GitHub HITL/least privilege/audit",
+  "by-construction tool allowlist",
+  "Claude Code permission hooks",
+  "Cedar policy"
+ ],
+ "ok": true
+}

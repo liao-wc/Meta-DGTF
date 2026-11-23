@@ -7279,7 +7279,13 @@ def _sa_direct_capability_run(payload: dict):
         _u_m = _re.search(r"https?://", low)
         _is_direct = bool(_u_m and any(k in low for k in (
             "打开", "抓取", "访问", "读取", "网页", "标题")))
-    if not _is_direct:
+    _action_words = ("帮我", "给我", "麻烦", "执行", "运行", "创建", "新建",
+                     "写入", "删除", "修改", "移动", "复制", "下载", "上传",
+                     "安装", "启动", "停止", "访问", "调用", "抓取", "打开",
+                     "搜索", "发送", "部署", "构建", "编译", "测试", "整理",
+                     "清理", "批量", "批准", "拒绝", "绝对强制")
+    _maybe_action = _is_direct or any(k in low for k in _action_words)
+    if not _maybe_action:
         return None
     try:
         from dgtf_super_agent.src.dgtf_arch.sa_core import (
@@ -7296,6 +7302,10 @@ def _sa_direct_capability_run(payload: dict):
             r = _auto_project_result(task, c)
         if r is None:
             r = _direct_capability_result(task, c)
+        if r is None:
+            from dgtf_super_agent.src.dgtf_arch.action_governor import (
+                handle as _gov_handle)
+            r = _gov_handle(task, c)
     except Exception as exc:  # noqa: BLE001
         r = {"ok": False, "answer": "直连能力异常：%s: %s" % (
             type(exc).__name__, str(exc)[:200]), "stop_reason": "direct_exception",
@@ -20733,6 +20743,24 @@ class Handler(BaseHTTPRequestHandler):
                                    "limit": _limit, "stale": _stale})
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
+        if p.startswith("/api/super_agent/action_audit"):
+            try:
+                from dgtf_super_agent.src.dgtf_arch import action_governor as _ag
+                _verify = _ag.verify_audit()
+                if p.rstrip("/").endswith("/verify"):
+                    return self._json(_verify)
+                _rows = []
+                try:
+                    if _ag.AUDIT_FILE.is_file():
+                        _rows = [__import__("json").loads(x) for x in
+                                 _ag.AUDIT_FILE.read_text(
+                                     encoding="utf-8").splitlines()[-50:]
+                                 if x.strip()]
+                except Exception:
+                    _rows = []
+                return self._json({"ok": True, "verify": _verify, "rows": _rows})
+            except Exception as _exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc)[:300]}, 500)
         if p == "/api/super_agent/retention":
             try:
                 from dgtf_super_agent.src.retention import state as _ret_state

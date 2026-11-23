@@ -1865,6 +1865,13 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
     _ef = _evidence_first_result(task, c, emit=emit)
     if _ef is not None:
         return _ef
+    try:
+        from .action_governor import handle as _gov_handle
+        _gov = _gov_handle(task, c)
+        if _gov is not None:
+            return _gov
+    except Exception:
+        pass
     _lp = _llm_plan_long_task_result(task, c, emit=emit)
     if _lp is not None:
         return _lp
