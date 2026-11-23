@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.70"
+APP_VERSION = "2.16.71"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20519,6 +20519,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/browser_mcp":
+            try:
+                from dgtf_super_agent.src import browser_mcp as _bmcp
+                return self._json(_bmcp.status())
+            except Exception as _exc_bmcp:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_bmcp)[:300]}, 500)
         if p == "/api/self/douyin_quality":
             try:
                 from dgtf_super_agent.src import douyin_quality as _dyq
@@ -25027,6 +25033,18 @@ class Handler(BaseHTTPRequestHandler):
                                             (_fr.get("quiz") or {}).get("total"))}
                 except Exception:
                     _feedback_msg = {"handled": False}
+                _mcp_msg = {"handled": False}
+                try:
+                    import re as _re_mcp
+                    if _re_mcp.search(r"(MCP|浏览器工具|Browser MCP|网页控制)", _text, _re_mcp.I):
+                        from dgtf_super_agent.src import browser_mcp as _bm2
+                        _ms = _bm2.status()
+                        _mcp_msg = {"handled": True,
+                                    "answer": "Browser MCP：%s；浏览器 %s；工具 %s"
+                                    % ("可用" if _ms.get("ok") else "不可用",
+                                       len(_ms.get("browsers") or []), _ms.get("tool_count"))}
+                except Exception:
+                    _mcp_msg = {"handled": False}
                 _quality_msg = {"handled": False}
                 try:
                     import re as _re_quality
@@ -25196,6 +25214,8 @@ class Handler(BaseHTTPRequestHandler):
                     _reply = str(_feedback_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
+                elif _mcp_msg.get("handled"):
+                    _reply = str(_mcp_msg.get("answer") or "")
                 elif _quality_msg.get("handled"):
                     _reply = str(_quality_msg.get("answer") or "")
                 elif _creator_msg.get("handled"):
