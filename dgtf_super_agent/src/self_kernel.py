@@ -337,6 +337,8 @@ def capabilities() -> list:
          "available": True, "evidence": "memory_maintenance.report"},
         {"id": "memory_graph", "label": "记忆图谱",
          "available": True, "evidence": "memory_graph.build"},
+        {"id": "douyin_open", "label": "自动打开抖音创作者中心",
+         "available": True, "evidence": "douyin_publisher.ensure_open"},
     ]
     out.append({"id": "tool_registry", "label": "工具注册表",
                 "available": tool_count > 0,

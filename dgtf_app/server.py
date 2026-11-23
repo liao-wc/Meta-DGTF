@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.101"
+APP_VERSION = "2.16.103"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20519,6 +20519,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/douyin_open":
+            try:
+                from dgtf_super_agent.src import douyin_publisher as _dp_open
+                return self._json(_dp_open.ensure_open())
+            except Exception as _exc_dpo:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dpo)[:300]}, 500)
         if p == "/api/self/memory_graph":
             try:
                 from dgtf_super_agent.src import memory_graph as _mg
@@ -25108,6 +25114,17 @@ class Handler(BaseHTTPRequestHandler):
                                             (_fr.get("quiz") or {}).get("total"))}
                 except Exception:
                     _feedback_msg = {"handled": False}
+                _douyinopen_msg = {"handled": False}
+                try:
+                    import re as _re_dpo
+                    if _re_dpo.search(r"(打开抖音创作者中心|打开创作者中心|打开抖音后台)", _text, _re_dpo.I):
+                        from dgtf_super_agent.src import douyin_publisher as _dpo2
+                        _dor = _dpo2.ensure_open()
+                        _douyinopen_msg = {"handled": True,
+                                           "answer": "抖音创作者中心：%s（%s）"
+                                           % ("已打开" if _dor.get("ok") else "打开失败", _dor.get("action") or _dor.get("error"))}
+                except Exception:
+                    _douyinopen_msg = {"handled": False}
                 _memgraph_msg = {"handled": False}
                 try:
                     import re as _re_mg
@@ -25409,6 +25426,8 @@ class Handler(BaseHTTPRequestHandler):
                     _reply = str(_feedback_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
+                elif _douyinopen_msg.get("handled"):
+                    _reply = str(_douyinopen_msg.get("answer") or "")
                 elif _memgraph_msg.get("handled"):
                     _reply = str(_memgraph_msg.get("answer") or "")
                 elif _memhealth_msg.get("handled"):
