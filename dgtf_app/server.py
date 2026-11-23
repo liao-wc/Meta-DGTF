@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.8"
+APP_VERSION = "2.16.9"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -7316,7 +7316,8 @@ def _sa_direct_capability_run(payload: dict):
                      "读取", "查看", "搜索", "发送", "部署", "构建", "编译", "测试", "整理",
                      "清理", "批量", "批准", "拒绝", "绝对强制", "截屏", "截图", "屏幕",
                      "窗口", "点击", "单击", "双击", "输入文字", "键入",
-                     "打字", "按键", "快捷键", "启动应用", "打开应用", "桌面")
+                     "打字", "输入", "按键", "快捷键", "启动应用", "打开应用", "桌面",
+                     "列出", "控件", "按钮", "界面")
     _maybe_action = _is_direct or any(k in low for k in _action_words)
     if not _maybe_action:
         return None
@@ -20355,6 +20356,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_desk.list_windows(40))
             except Exception as _exc_dw:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_dw)[:300]}, 500)
+        if p == "/api/desktop/ui_tree":
+            try:
+                from dgtf_super_agent.src import desktop as _desk
+                _w = str((q.get("window") or [""])[0] or "")
+                return self._json(_desk.ui_tree(_w, 5, 300))
+            except Exception as _exc_ut:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_ut)[:300]}, 500)
         if p == "/api/desktop/screenshot":
             try:
                 import base64 as _b64d

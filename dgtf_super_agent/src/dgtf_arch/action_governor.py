@@ -46,6 +46,11 @@ TOOLS = {
     "keyboard_type": {"args": {"text": "str", "interval": "float"}},
     "keyboard_hotkey": {"args": {"keys": "list"}},
     "app_launch": {"args": {"app": "str"}},
+    "ui_tree": {"args": {"window": "str", "depth": "int", "limit": "int"}},
+    "ui_click": {"args": {"window": "str", "name": "str",
+                          "control_type": "str", "index": "int"}},
+    "ui_type": {"args": {"window": "str", "name": "str",
+                         "text": "str", "control_type": "str"}},
 }
 _DESTRUCTIVE = re.compile(
     r"(rm\s+-[a-z]*r|rmdir\s+/s|del\s+/[a-z]*[fqs]|format\s+[a-z]:|"
@@ -132,10 +137,18 @@ def _safe_args(tool: str, args: dict):
 def classify(tool: str, args: dict, task: str) -> str:
     if tool in ("file_read", "search"):
         return "read"
-    if tool in ("screen_capture", "screen_ocr", "window_list"):
+    if tool in ("screen_capture", "screen_ocr", "window_list", "ui_tree"):
         return "read"
     if tool == "window_close":
         return "destructive"
+    if tool == "ui_click":
+        _n = str(args.get("name") or "")
+        if any(k in _n for k in ("删除", "关闭", "卸载", "格式化", "关机",
+                                 "重启", "退出", "清空", "注销")):
+            return "destructive"
+        return "interactive"
+    if tool == "ui_type":
+        return "interactive"
     if tool in ("window_focus", "mouse_click", "mouse_move",
                 "keyboard_type", "keyboard_hotkey"):
         if tool == "keyboard_hotkey":
@@ -164,6 +177,33 @@ def fast_plan(task: str):
     t = str(task or "").strip()
     if not t or len(t) > 800:
         return None
+    # UI Automation：读取控件 / 按控件名点击 / 写入输入框
+    if re.search(r"(列出|读取|查看).*(控件|界面|按钮)", t):
+        m = re.search(r"(?:列出|读取|查看)\s*(.+?)\s*(?:的)?(?:控件|界面|按钮)", t)
+        _w = m.group(1).strip() if m else ""
+        _w = _w.replace("窗口", "").strip().rstrip("的").strip()
+        return {"tool": "ui_tree",
+                "args": {"window": _w, "depth": 5, "limit": 300},
+                "reason": "fast:ui_tree"}
+    m = re.search(r"在\s*([^，,。]+?)\s*(?:窗口)?(?:中|里)?\s*点击\s*([^，,。]+?)\s*$", t)
+    if m:
+        return {"tool": "ui_click",
+                "args": {"window": m.group(1).strip(),
+                         "name": m.group(2).strip(),
+                         "control_type": "Button"},
+                "reason": "fast:ui_click"}
+    m = re.search(r"点击(?:按钮)?\s*([^，,。]+?)\s*(?:按钮)?\s*$", t)
+    if m:
+        return {"tool": "ui_click",
+                "args": {"window": "", "name": m.group(1).strip(),
+                         "control_type": "Button"},
+                "reason": "fast:ui_click"}
+    m = re.search(r"在\s*([^，,。]+?)\s*(?:窗口)?(?:中|里)?\s*输入\s*[：:]?\s*(.+)$", t)
+    if m:
+        return {"tool": "ui_type",
+                "args": {"window": m.group(1).strip(), "name": "",
+                         "control_type": "Edit", "text": m.group(2).strip()},
+                "reason": "fast:ui_type"}
     # 桌面截屏/OCR
     if re.search(r"(识别屏幕|屏幕文字|OCR|读取屏幕)", t, re.I):
         return {"tool": "screen_ocr", "args": {}, "reason": "fast:screen_ocr"}
@@ -364,7 +404,7 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
         ok = 200 <= status < 400
         return ok, "HTTP %d\n%s" % (status, txt[:5000]), [
             {"type": "http", "url": url, "method": method, "status": status}], [], risk
-    if tool.startswith("screen_") or tool.startswith("window_") or tool.startswith("mouse_") or tool.startswith("keyboard_") or tool == "app_launch":
+    if tool.startswith("screen_") or tool.startswith("window_") or tool.startswith("mouse_") or tool.startswith("keyboard_") or tool.startswith("ui_") or tool == "app_launch":
         from .. import desktop as _desk
         if tool == "screen_capture":
             r = _desk.capture(str(args.get("path") or ""))
@@ -436,6 +476,39 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
                    else str(r.get("error") or "launch_failed"))
             return bool(r.get("ok")), msg, [{
                 "type": "app_launch", "app": str(args.get("app") or "")}], [], risk
+        if tool == "ui_tree":
+            r = _desk.ui_tree(str(args.get("window") or ""),
+                              int(args.get("depth") or 4),
+                              int(args.get("limit") or 300))
+            if not r.get("ok"):
+                return False, str(r.get("error") or "ui_tree_failed"), [], [], risk
+            txt = chr(10).join("- %s%s [%d,%d,%d,%d] id=%s" % (
+                ("  " * int(c.get("depth") or 0)), c.get("name") or c.get("type"),
+                c["box"][0], c["box"][1], c["box"][2], c["box"][3],
+                c.get("automation_id") or "") for c in r.get("controls") or [])
+            return True, (("窗口：%s" + chr(10) + "%s") % (r.get("title"), txt or "（无控件）")), [{
+                "type": "ui_tree", "window": r.get("title"),
+                "n": r.get("n")}], [], risk
+        if tool == "ui_click":
+            r = _desk.ui_click(str(args.get("window") or ""),
+                               str(args.get("name") or ""),
+                               str(args.get("control_type") or ""),
+                               int(args.get("index") or 0))
+            msg = (("已点击控件：%s" % r.get("clicked")) if r.get("ok")
+                   else str(r.get("error") or "ui_click_failed"))
+            return bool(r.get("ok")), msg, [{
+                "type": "ui_click", "window": args.get("window"),
+                "name": args.get("name"), "ok": bool(r.get("ok"))}], [], risk
+        if tool == "ui_type":
+            r = _desk.ui_type(str(args.get("window") or ""),
+                              str(args.get("name") or ""),
+                              str(args.get("text") or ""),
+                              str(args.get("control_type") or ""))
+            msg = (("已写入控件：%s（%d 字）" % (r.get("typed"), r.get("chars")))
+                   if r.get("ok") else str(r.get("error") or "ui_type_failed"))
+            return bool(r.get("ok")), msg, [{
+                "type": "ui_type", "window": args.get("window"),
+                "name": args.get("name"), "ok": bool(r.get("ok"))}], [], risk
     if tool == "search":
         from ..web_search import search
         rows, status = search(str(args.get("query") or ""),
@@ -532,7 +605,7 @@ def handle(task: str, ctx: dict):
             "启动", "停止", "访问", "调用", "抓取", "打开", "搜索", "读取", "查看", "发送",
             "部署", "构建", "编译", "测试", "整理", "清理", "批量", "查一下",
             "截屏", "截图", "屏幕", "窗口", "点击", "单击", "双击",
-            "输入文字", "键入", "打字", "按键", "快捷键", "启动应用",
+            "输入文字", "输入", "键入", "打字", "按键", "快捷键", "启动应用", "列出", "控件", "按钮", "界面",
             "打开应用", "桌面")):
         return None
     if any(k in text for k in ("源码交付", "自动项目", "长任务", "智能规划")):

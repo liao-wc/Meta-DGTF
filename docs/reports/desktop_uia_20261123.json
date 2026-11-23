@@ -1,0 +1,36 @@
+{
+ "schema": "dgtf.uia_takeover.v1",
+ "ts": "2026-11-23T19:20:00+08:00",
+ "app": "2.16.9",
+ "tools": [
+  "ui_tree",
+  "ui_click",
+  "ui_type"
+ ],
+ "app_e2e": {
+  "launch": {
+   "elapsed_s": 0.24,
+   "stop": "ok"
+  },
+  "tree": {
+   "elapsed_s": 0.71,
+   "stop": "ok"
+  },
+  "type": {
+   "elapsed_s": 0.64,
+   "stop": "ok"
+  },
+  "click": {
+   "elapsed_s": 0.89,
+   "stop": "ok"
+  }
+ },
+ "output_file": "clicked:APP UIA 123",
+ "note": "WinForms 控件树 8 项；按控件名输入与点击，输出 clicked:APP UIA 123",
+ "audit": {
+  "ok": true,
+  "rows": 146,
+  "broken": []
+ },
+ "ok": true
+}
