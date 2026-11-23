@@ -1,0 +1,13 @@
+{
+ "schema": "dgtf.ui_theme_invariant.v1",
+ "ts": "2026-11-23T21:13:30+08:00",
+ "app": "2.16.26",
+ "rule": "body.sa-config-open #sheet { background:rgba(3,6,16,.40) !important; }",
+ "expected_bg": "rgba(3, 6, 16, 0.4)",
+ "computed_bg": "rgba(3, 6, 16, 0.4)",
+ "guard": "scripts/ui_theme_invariants.py",
+ "fast_gate": "39 PASS / 0 FAIL",
+ "negative_test": "replace .40 with #040812 -> guard FAIL (verified)",
+ "ui": "docs/ui_sa_inbox_2.16.26.png",
+ "ok": true
+}
