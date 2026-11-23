@@ -62,6 +62,8 @@ TOOLS = [
                      "additionalProperties": False}},
     {"name": "sa_outcomes", "description": "Read business outcomes (published/pending/gate), not capability score",
      "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
+    {"name": "sa_self_narrative", "description": "Read SA grounded self-model/narrative",
+     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
 ]
 
 
@@ -158,6 +160,14 @@ def _self_cycle(light=True) -> dict:
         return {"ok": False, "error": str(exc)[:300]}
 
 
+def _self_narrative() -> dict:
+    try:
+        from . import self_narrative
+        return self_narrative.build()
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
 def _outcomes() -> dict:
     try:
         from . import outcomes
@@ -229,7 +239,8 @@ DISPATCH = {"sa_status": lambda a: _status(), "sa_facts": lambda a: _facts(),
             "sa_capability_audit": lambda a: _audit(),
             "sa_next_actions": lambda a: _next_actions(),
             "sa_self_cycle": lambda a: _self_cycle(a.get("light", True)),
-            "sa_outcomes": lambda a: _outcomes()}
+            "sa_outcomes": lambda a: _outcomes(),
+            "sa_self_narrative": lambda a: _self_narrative()}
 
 
 RESOURCES = [

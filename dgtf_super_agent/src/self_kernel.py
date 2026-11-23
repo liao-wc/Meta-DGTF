@@ -325,6 +325,8 @@ def capabilities() -> list:
          "available": True, "evidence": "watchdog.status/ensure_online"},
         {"id": "outcomes", "label": "抖音业务结果 KPI",
          "available": True, "evidence": "outcomes.summary"},
+        {"id": "self_narrative", "label": "SA 有证据的自我叙事",
+         "available": True, "evidence": "self_narrative.build"},
     ]
     out.append({"id": "tool_registry", "label": "工具注册表",
                 "available": tool_count > 0,

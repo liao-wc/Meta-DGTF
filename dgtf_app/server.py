@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.91"
+APP_VERSION = "2.16.95"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20519,6 +20519,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/narrative":
+            try:
+                from dgtf_super_agent.src import self_narrative as _sn
+                return self._json(_sn.build())
+            except Exception as _exc_sn:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_sn)[:300]}, 500)
         if p == "/api/self/outcomes":
             try:
                 from dgtf_super_agent.src import outcomes as _oc
@@ -25083,6 +25089,15 @@ class Handler(BaseHTTPRequestHandler):
                                             (_fr.get("quiz") or {}).get("total"))}
                 except Exception:
                     _feedback_msg = {"handled": False}
+                _narrative_msg = {"handled": False}
+                try:
+                    import re as _re_narr
+                    if _re_narr.search(r"(你是谁|自我介绍|自我叙事|自画像|self narrative)", _text, _re_narr.I):
+                        from dgtf_super_agent.src import self_narrative as _sn2
+                        _nr2 = _sn2.build()
+                        _narrative_msg = {"handled": True, "answer": (_nr2.get("text") or "")[:1500]}
+                except Exception:
+                    _narrative_msg = {"handled": False}
                 _outcomes_msg = {"handled": False}
                 try:
                     import re as _re_outcome
@@ -25337,6 +25352,8 @@ class Handler(BaseHTTPRequestHandler):
                     _reply = str(_feedback_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
+                elif _narrative_msg.get("handled"):
+                    _reply = str(_narrative_msg.get("answer") or "")
                 elif _outcomes_msg.get("handled"):
                     _reply = str(_outcomes_msg.get("answer") or "")
                 elif _cycle_msg.get("handled"):
