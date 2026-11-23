@@ -1,0 +1,182 @@
+{
+ "schema": "dgtf.self_soak.v1",
+ "started": "2026-11-23T20:41:18",
+ "duration_s": 132.2,
+ "requested_s": 132.0,
+ "interval_s": 3.0,
+ "samples": 38,
+ "errors": 0,
+ "max_active": 0,
+ "min_pending": 0,
+ "failed_start": 104,
+ "failed_end": 104,
+ "failed_delta": 0,
+ "audit": {
+  "ok": true,
+  "rows": 326,
+  "broken": []
+ },
+ "tail": [
+  {
+   "t": 99.8,
+   "state": "idle",
+   "running": true,
+   "pending": 0,
+   "active": 0,
+   "failed": 104,
+   "done": 22,
+   "budget": {
+    "self_iterations": 0,
+    "deps_installs": 0,
+    "tokens": 0,
+    "wall_seconds": 0
+   },
+   "journal": 20
+  },
+  {
+   "t": 103.1,
+   "state": "idle",
+   "running": true,
+   "pending": 0,
+   "active": 0,
+   "failed": 104,
+   "done": 22,
+   "budget": {
+    "self_iterations": 0,
+    "deps_installs": 0,
+    "tokens": 0,
+    "wall_seconds": 0
+   },
+   "journal": 20
+  },
+  {
+   "t": 106.9,
+   "state": "idle",
+   "running": true,
+   "pending": 0,
+   "active": 0,
+   "failed": 104,
+   "done": 22,
+   "budget": {
+    "self_iterations": 0,
+    "deps_installs": 0,
+    "tokens": 0,
+    "wall_seconds": 0
+   },
+   "journal": 20
+  },
+  {
+   "t": 110.1,
+   "state": "idle",
+   "running": true,
+   "pending": 0,
+   "active": 0,
+   "failed": 104,
+   "done": 22,
+   "budget": {
+    "self_iterations": 0,
+    "deps_installs": 0,
+    "tokens": 0,
+    "wall_seconds": 0
+   },
+   "journal": 20
+  },
+  {
+   "t": 114.4,
+   "state": "idle",
+   "running": true,
+   "pending": 0,
+   "active": 0,
+   "failed": 104,
+   "done": 22,
+   "budget": {
+    "self_iterations": 0,
+    "deps_installs": 0,
+    "tokens": 0,
+    "wall_seconds": 0
+   },
+   "journal": 20
+  },
+  {
+   "t": 117.6,
+   "state": "idle",
+   "running": true,
+   "pending": 0,
+   "active": 0,
+   "failed": 104,
+   "done": 22,
+   "budget": {
+    "self_iterations": 0,
+    "deps_installs": 0,
+    "tokens": 0,
+    "wall_seconds": 0
+   },
+   "journal": 20
+  },
+  {
+   "t": 121.4,
+   "state": "idle",
+   "running": true,
+   "pending": 0,
+   "active": 0,
+   "failed": 104,
+   "done": 22,
+   "budget": {
+    "self_iterations": 0,
+    "deps_installs": 0,
+    "tokens": 0,
+    "wall_seconds": 0
+   },
+   "journal": 20
+  },
+  {
+   "t": 124.6,
+   "state": "idle",
+   "running": true,
+   "pending": 0,
+   "active": 0,
+   "failed": 104,
+   "done": 22,
+   "budget": {
+    "self_iterations": 0,
+    "deps_installs": 0,
+    "tokens": 0,
+    "wall_seconds": 0
+   },
+   "journal": 20
+  },
+  {
+   "t": 128.4,
+   "state": "idle",
+   "running": true,
+   "pending": 0,
+   "active": 0,
+   "failed": 104,
+   "done": 22,
+   "budget": {
+    "self_iterations": 0,
+    "deps_installs": 0,
+    "tokens": 0,
+    "wall_seconds": 0
+   },
+   "journal": 20
+  },
+  {
+   "t": 131.6,
+   "state": "idle",
+   "running": true,
+   "pending": 0,
+   "active": 0,
+   "failed": 104,
+   "done": 22,
+   "budget": {
+    "self_iterations": 0,
+    "deps_installs": 0,
+    "tokens": 0,
+    "wall_seconds": 0
+   },
+   "journal": 20
+  }
+ ],
+ "ok": true
+}

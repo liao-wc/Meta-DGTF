@@ -1,0 +1,175 @@
+{
+ "schema": "dgtf.self_system_acceptance.v1",
+ "ts": "2026-11-23T20:44:54",
+ "app": {
+  "name": "Meta-DGTF",
+  "version": "2.16.21",
+  "commit": "6245617bf25d"
+ },
+ "checks": [
+  {
+   "name": "self_status",
+   "ok": true,
+   "detail": {
+    "identity": {
+     "name": "Meta-DGTF Super Agent",
+     "version": "2.16.21",
+     "soul": "mate-dgtf-0-1-ing-v1",
+     "creator": "user",
+     "body": "Windows computer / local App + DSH + tools",
+     "purpose": "在用户授权的本机上执行、验证、学习并受控地改进自己"
+    },
+    "caps": 13
+   }
+  },
+  {
+   "name": "self_capabilities",
+   "ok": true,
+   "detail": {
+    "n": 13
+   }
+  },
+  {
+   "name": "self_skills",
+   "ok": true,
+   "detail": {
+    "count": 25,
+    "active": 1,
+    "candidate": 0,
+    "recent": [
+     "general",
+     "file",
+     "file",
+     "arithmetic",
+     "file",
+     "general",
+     "dsh",
+     "browser",
+     "browser",
+     "browser",
+     "general",
+     "browser"
+    ],
+    "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\sa_skills.jsonl"
+   }
+  },
+  {
+   "name": "self_budget",
+   "ok": true,
+   "detail": {
+    "self_iterations": 20,
+    "deps_installs": 8,
+    "tokens": 2000000,
+    "wall_seconds": 7200
+   }
+  },
+  {
+   "name": "d_drive_deps",
+   "ok": true,
+   "detail": {
+    "deps": "D:\\DGTF_runtime_deps",
+    "cache": "D:\\DGTF_cache",
+    "pip_cache": "D:\\DGTF_cache\\pip",
+    "downloads": "D:\\DGTF_cache\\downloads",
+    "temp": "D:\\DGTF_cache\\temp",
+    "browser": "D:\\DGTF_cache\\browser"
+   }
+  },
+  {
+   "name": "body_info",
+   "ok": true,
+   "detail": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.15",
+    "cwd": "D:\\Meta-DGTF-道生三阶模型",
+    "screen": {
+     "width": 1920,
+     "height": 1080
+    },
+    "disk": {
+     "D": {
+      "total_gb": 368.6,
+      "free_gb": 273.5
+     },
+     "project": {
+      "total_gb": 368.6,
+      "free_gb": 273.5
+     }
+    }
+   }
+  },
+  {
+   "name": "self_iterations",
+   "ok": true,
+   "detail": {
+    "n": 3
+   }
+  },
+  {
+   "name": "autonomy_running",
+   "ok": true,
+   "detail": {
+    "state": "idle"
+   }
+  },
+  {
+   "name": "no_active_leak",
+   "ok": true,
+   "detail": {
+    "pending": 0,
+    "active": 0,
+    "done": 22,
+    "blocked": 0,
+    "failed": 104,
+    "total": 126,
+    "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\autonomy\\goals.json",
+    "updated_at": "2026-11-23T20:31:27"
+   }
+  },
+  {
+   "name": "audit_chain",
+   "ok": true,
+   "detail": {
+    "ok": true,
+    "rows": 326,
+    "broken": []
+   }
+  },
+  {
+   "name": "unit_and_fast_gate",
+   "ok": true,
+   "detail": [
+    {
+     "cmd": "-m unittest",
+     "ok": true,
+     "elapsed_s": 13.8,
+     "tail": "----------------------------------------------------------------------\nRan 21 tests in 13.202s\n\nOK\n"
+    },
+    {
+     "cmd": "fast_gate.py",
+     "ok": true,
+     "elapsed_s": 55.3,
+     "tail": "ENGINE D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py  (V2.4.1, source=glob)\nPASS file_integrity_fresh\nPASS engine_alignment\nPASS engine_discovery\nPASS sa_architecture_contract\nPASS input_sanity\nPASS facet\nPASS sa_engine_takeover\nPASS self_feedback\nPASS sa_chat_parity\nPASS compile_app\nPASS api_policy\nPASS vision\nPASS agent_bridge\nPASS agent_worker\nPASS agent_repair\nPASS compile\nPASS agent_daemon\nPASS readme_numbers\nPASS llm_credentials\nPASS stability_guard\nPASS dgtf_native\nPASS app_perf_budget\nPASS outputs_consistency\nPASS v2_online_contract\nPASS v2_quality_consistency\nPASS flag_alignment\nPASS evidence_naming\nPASS structural_diversity\nPASS snapshot_numbers\nPASS evidence_health\nPASS sa_kernel_port\nPASS engine_header_clean\nPASS plan_pipeline_contract\nPASS dynamic_matrix\nPASS release_process_selftest\nPASS config_keys\nPASS audit70\nPASS acceptance_semantics\n\nFAST GATE PASS 38 / FAIL 0\n"
+    }
+   ]
+  },
+  {
+   "name": "soak",
+   "ok": true,
+   "detail": {
+    "2h": {
+     "pending": true
+    },
+    "min": {
+     "duration_s": 132.2,
+     "samples": 38,
+     "errors": 0,
+     "failed_delta": 0,
+     "max_active": 0
+    }
+   }
+  }
+ ],
+ "ok": true,
+ "soak_pending": true
+}
