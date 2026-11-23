@@ -1677,6 +1677,14 @@ def agent_stats(limit: int = 50) -> dict:
         _ct["hits"] += int(r.get("cache_hits") or 0)
         _ct["calls"] += int(r.get("calls") or 0)
         _review_trend[_day] = _review_trend.get(_day, 0) + int(r.get("review_repairs") or 0)
+    _ready_rate = None
+    try:
+        _kq = json.loads((ROOT / "docs" / "quality_kpi_latest.json")
+                         .read_text(encoding="utf-8"))
+        _ready_rate = float((_kq.get("recent") or _kq.get("all") or {})
+                            .get("ready_rate"))
+    except Exception:
+        _ready_rate = None
     return {"ok": True, "runs": len(rows), "meaningful_runs": len(meaningful),
             "done": len(done),
             "blocked": sum(1 for r in rows if r["status"] == "blocked"),
@@ -1697,7 +1705,9 @@ def agent_stats(limit: int = 50) -> dict:
             "health_label": ("good" if _health >= 80 else "warn" if _health >= 60 else "risk"),
             "data_quality": ("live" if meaningful else "no_recent_meaningful_runs"),
             "execution_score": round(100 * _effective_done_rate, 1),
-            "quality_score": (_health if meaningful else 100),
+            "answer_ready_rate": _ready_rate,
+            "quality_score": (round(_ready_rate, 1) if _ready_rate is not None
+                              else (_health if meaningful else 100)),
             "avg_tokens": round(tokens / max(1, len(rows)), 1),
             "avg_calls": round(calls / max(1, len(rows)), 2),
             "top_cache_tool": (max(cache_tools.items(), key=lambda kv: kv[1])[0]
