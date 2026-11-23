@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.15"
+APP_VERSION = "2.16.16"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20362,6 +20362,20 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rec.list_recordings())
             except Exception as _exc_rl:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rl)[:300]}, 500)
+        if p == "/api/desktop/remote/status":
+            try:
+                from dgtf_super_agent.src import remote_control as _rc
+                _tok = str((q.get("control_token") or [""])[0] or "")
+                return self._json(_rc.status(_tok))
+            except Exception as _exc_rs:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_rs)[:300]}, 500)
+        if p == "/api/desktop/remote/screenshot":
+            try:
+                from dgtf_super_agent.src import remote_control as _rc
+                _tok = str((q.get("control_token") or [""])[0] or "")
+                return self._json(_rc.screenshot(_tok))
+            except Exception as _exc_rp:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
         if p == "/api/browser/status":
             try:
                 from dgtf_super_agent.src import browser_auto as _ba
@@ -24414,6 +24428,41 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_bind:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_bind)}, 502)
+        if p == "/api/desktop/remote/session":
+            if not self._guard():
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import remote_control as _rc
+                _rp = self._read_json() or {}
+                return self._json(_rc.create_session(
+                    float(_rp.get("ttl") or 900),
+                    str(_rp.get("label") or "")))
+            except Exception as _exc_rn:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_rn)[:300]}, 500)
+        if p == "/api/desktop/remote/input":
+            if not self._guard():
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import remote_control as _rc
+                _rp = self._read_json() or {}
+                return self._json(_rc.input_actions(
+                    str(_rp.get("control_token") or ""),
+                    _rp.get("actions") or []))
+            except Exception as _exc_ri:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_ri)[:300]}, 500)
+        if p == "/api/desktop/remote/close":
+            if not self._guard():
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import remote_control as _rc
+                _rp = self._read_json() or {}
+                return self._json(_rc.close(
+                    str(_rp.get("control_token") or "")))
+            except Exception as _exc_rc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_rc)[:300]}, 500)
         if p == "/api/agent/local/chat/cancel":
             if not self._guard():
                 return

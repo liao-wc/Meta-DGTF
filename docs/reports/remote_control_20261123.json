@@ -1,0 +1,38 @@
+{
+ "schema": "dgtf.remote_control.v1",
+ "ts": "2026-11-23T19:50:00+08:00",
+ "app": "2.16.16",
+ "session": {
+  "ttl_s": 900,
+  "status_valid": true
+ },
+ "screenshot": {
+  "width": 1920,
+  "height": 1080,
+  "b64_bytes": 337996
+ },
+ "input": [
+  {
+   "op": "click",
+   "ok": true
+  },
+  {
+   "op": "type",
+   "text": "REMOTE APP INPUT",
+   "ok": true
+  },
+  {
+   "op": "click",
+   "ok": true
+  }
+ ],
+ "output": "clicked:REMOTE APP INPUT",
+ "close": "token invalid after close",
+ "note": "App 默认 127.0.0.1；真远程需隧道。所有远程输入写审计。",
+ "ok": true,
+ "audit": {
+  "ok": true,
+  "rows": 259,
+  "broken": []
+ }
+}
