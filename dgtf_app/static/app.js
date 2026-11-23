@@ -6091,7 +6091,8 @@ function bindDgtfAgentSessions() {
    ═════════════════════════════════════════════════════════════════════ */
 const SA_CONFIG_SECTION_IDS = [
   'sa-backend-model-sec', 'sa-exec-sec', 'sa-local-config-sec',
-  'sa-instructions-sec', 'sa-dsh-config-sec', 'sa-memory-policy-sec'
+  'sa-instructions-sec', 'sa-dsh-config-sec', 'sa-memory-policy-sec',
+  'sa-self-sec'
 ];
 
 function _saMakeSection(id, title, hint) {
