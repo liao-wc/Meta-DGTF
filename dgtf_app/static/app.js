@@ -4933,6 +4933,14 @@ async function loadDgtfAgentTrace(sidArg) {
       .filter(Boolean).slice(-1)[0]) || '';
     const _viewId = _ridHist || _ridEvt || sid;
     window.__saCurrentRunId = _ridHist || _ridEvt || '';
+    try {
+      const _lastH = _hist.length ? _hist[_hist.length - 1] : {};
+      window.__saCurrentRunInfo = {
+        sid: sid, runId: _viewId,
+        ts: Number(_lastH.ts || _lastH.created || _lastH.created_at || 0),
+        question: String(_lastH.task || ''),
+      };
+    } catch (_) {}
     if (_sidTitle) _sidTitle.textContent = _viewId;
     if (!events.length && !_hist.length) {
       const _box0 = $('#runlog'), _body0 = $('#runlog-body');
@@ -6431,6 +6439,87 @@ function showDgtfAgentShell(question) {
 }
 
 /* ── SA 模式：产物 / 运行日志 / json 三个右侧入口（与普通模式一致）── */
+function _saCurrentQuestion() {
+  let q = '';
+  const bubbles = document.querySelectorAll('#runlog-body .sa-msg.sa-user .sa-bubble');
+  if (bubbles.length) {
+    const b = bubbles[bubbles.length - 1].cloneNode(true);
+    b.querySelectorAll('.sa-bubble-time').forEach(function (n) { n.remove(); });
+    q = String(b.textContent || '').trim();
+  }
+  if (!q) {
+    const lines = document.querySelectorAll('#runlog-body .sa-user-line');
+    if (lines.length) q = String(lines[lines.length - 1].textContent || '').trim();
+  }
+  if (!q) q = String(window.__saLastQuestion || '').trim();
+  if (!q) {
+    const lines = document.querySelectorAll('#runlog-body .rl-line');
+    for (let i = lines.length - 1; i >= 0; i--) {
+      const lab = String((lines[i].querySelector('.rl-lab') || {}).textContent || '').trim();
+      const txt = String((lines[i].querySelector('.rl-txt') || {}).textContent || '').trim();
+      if (txt && /^(用户|问题)[:：]?$/.test(lab)) { q = txt; break; }
+    }
+  }
+  if (!q) {
+    const meta = String((document.getElementById('rl-meta') || {}).textContent || '').trim();
+    const m = meta.match(/历史会话\s*·\s*(.+)$/);
+    if (m && m[1]) q = m[1].trim();
+  }
+  if (!q) {
+    const t = String((document.getElementById('rl-question') || {}).textContent || '').trim();
+    if (t && t.indexOf('sa-') !== 0) q = t;
+  }
+  return q;
+}
+async function _openSaJsonFiles() {
+  const question = _saCurrentQuestion();
+  const det = document.getElementById('detail');
+  const title = document.getElementById('detail-title');
+  const body = document.getElementById('detail-body');
+  if (!det || !body) return;
+  det.classList.remove('hidden');
+  if (title) title.textContent = 'JSON 文件 · ' + (question || '当前对话');
+  if (body) body.innerHTML = '<div class="muted">读取 JSON 文件…</div>';
+  try {
+    const params = new URLSearchParams();
+    params.set('kind', 'json');
+    params.set('limit', '100');
+    if (question) params.set('q', question);
+    const d = await api('/api/outputs?' + params.toString());
+    let items = (d && d.items) || [];
+    const _ri = window.__saCurrentRunInfo || {};
+    if (_ri.ts) {
+      const _start = Number(_ri.ts) - 300;
+      const _end = Number(_ri.ts) + 3600;
+      items = items.filter(function (it) {
+        const mt = Number(it.mtime || 0);
+        return mt >= _start && mt <= _end;
+      });
+    }
+    if (!items.length) {
+      body.innerHTML = '<div class="muted">当前对话没有 JSON 文件。</div>';
+      return;
+    }
+    body.innerHTML = '<div class="muted" style="margin-bottom:8px">共 '
+      + items.length + ' 个 JSON 文件（点击打开）</div>'
+      + items.map(function (it) {
+        return '<div class="item" data-json-file="' + esc(it.name) + '" '
+          + 'style="cursor:pointer;border-bottom:1px solid var(--hair);padding:7px 2px">'
+          + '<div class="item-title"><b>' + esc(it.name) + '</b></div>'
+          + '<div class="item-meta">' + esc(it.title || it.question || '')
+          + ' · ' + esc(String(it.size || 0)) + ' B'
+          + (it.time ? ' · ' + esc(it.time) : '') + '</div></div>';
+      }).join('');
+    body.querySelectorAll('[data-json-file]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        try { openDetail(el.getAttribute('data-json-file')); } catch (_) {}
+      });
+    });
+  } catch (e) {
+    if (body) body.innerHTML = '<div class="muted">读取失败：' + esc(e.message || e) + '</div>';
+  }
+}
+
 function _saFilesDownload(name, text, mime) {
   try {
     const blob = new Blob([String(text == null ? '' : text)],
@@ -6471,7 +6560,13 @@ if (!window.__saFilesBound) {
     const body = document.getElementById('runlog-body');
     const text = String(body ? body.innerText : '');
     if (kind === 'outputs') {
-      try { openSheet('view-lib'); } catch (_) {}
+      try {
+        openSheet('view-agent');
+        setTimeout(function () {
+          const tab = document.querySelector('#view-agent [data-agent-tab="5"]');
+          if (tab) tab.click();
+        }, 160);
+      } catch (_) {}
       return;
     }
     if (kind === 'log') {
@@ -6480,17 +6575,8 @@ if (!window.__saFilesBound) {
       return;
     }
     if (kind === 'json') {
-      const data = {
-        session_id: sid,
-        question: (document.getElementById('rl-question') || {}).textContent || '',
-        meta: (document.getElementById('rl-meta') || {}).textContent || '',
-        badge: (document.getElementById('rl-badge') || {}).textContent || '',
-        text: text,
-        exported_at: new Date().toISOString(),
-      };
-      const ok = _saFilesDownload(stamp + '.json',
-        JSON.stringify(data, null, 2), 'application/json;charset=utf-8');
-      if (window.__saToast) window.__saToast(ok ? 'json 已导出' : '导出失败');
+      _openSaJsonFiles();
+      return;
     }
   });
 }
@@ -8149,6 +8235,9 @@ function insertSaUserBubble(text) {
   window.__newChatToken = (window.__newChatToken || 0) + 1;
   enterDgtfAgentConversation();
   _saOptimisticText = _txt;
+  window.__saLastQuestion = _txt;
+  window.__saCurrentRunInfo = {sid: window.__saCurrentSid || '', runId: '',
+    ts: _now / 1000, question: _txt};
   body.insertAdjacentHTML("beforeend",
     '<div class="sa-msg sa-user" data-text="' + esc(_txt)
     + '" data-ts="' + _now + '"><div class="sa-bubble">' + esc(_txt)
@@ -13527,7 +13616,6 @@ function playSendFx(question, onDone, targetEl) {
 const SHEET_TITLES = {
   'adv-panel': '高级参数',
   'dash-stats': '读数台',
-  'dash-history': '最近跑过',
   'view-chats': '历史对话',
   'view-lib': '产物库',
   'view-local': '本地资料库',
@@ -15424,7 +15512,7 @@ async function refreshAgentAll() {
    改成「打开面板只拉当前标签页需要的组，切标签再补」；「刷新全部库」和各类写操作
    之后的刷新仍然全量（它们本来就是要全量对齐），传 scope 才走懒加载。 */
 const AGENT_GROUPS_BY_TAB = {
-  0: ['tasks'], 1: ['results'], 2: ['proposals'],
+  0: ['tasks', 'results'], 1: ['results'], 2: ['proposals'],
   3: ['knowledge', 'hot'], 4: ['chats', 'sessions'],
   5: ['artifacts', 'outputs'], 6: [], 7: ['schedule'], 8: ['schedule'],
   9: ['hot'], 10: [],
@@ -17829,7 +17917,7 @@ initDgtfAgentConfig();
     } catch (err) { const m = document.querySelector('#agent-msg'); if (m) m.textContent = '回溯失败：' + err.message; }
   });
   const _agentRun = $('#agent-run');
-  if (_agentRun) _agentRun.addEventListener('click', () => autoAgent('consumer'));
+  if (_agentRun) _agentRun.addEventListener('click', () => runAgentConsumer());
   const _agentKnowledge = $('#agent-knowledge-btn');
   if (_agentKnowledge) _agentKnowledge.addEventListener('click', () => refreshAgentKnowledge('refresh'));
   const _agentKnSearch = $('#agent-kn-search');

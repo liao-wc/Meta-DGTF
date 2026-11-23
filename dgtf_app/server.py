@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.3"
+APP_VERSION = "2.16.4"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1383,6 +1383,14 @@ def _autopilot_cycle(force=False):
     if not force and not _autopilot_cfg_load().get("enabled", True):
         return
     import time as _t
+    # 0) 先消费 Agent 任务队列（agent_worker 按结果去重，和 agent_daemon 并行安全）。
+    try:
+        from dgtf_v2.agent_worker import run_once as _aw_run_once
+        from dgtf_v2.agent_worker import write_proposals as _aw_write
+        _aw_run_once()
+        _aw_write()
+    except Exception:
+        pass
     props = [p for p in _list_proposals(300)
              if str(p.get("status")) in ("pending", "confirmed")]
     # 1) 安全 pending 自动确认；不确定的保留人工
