@@ -38,6 +38,7 @@ BGE_REPAIR_COOLDOWN_S = 180.0
 TSA_REPAIR_COOLDOWN_S = 180.0
 VERSION_CHECK_INTERVAL_S = 60.0
 VERSION_ENTER_COOLDOWN_S = 300.0
+AUTOPILOT_CYCLE_INTERVAL_S = 600.0
 
 
 def _state_path(root: Path) -> Path:
@@ -607,6 +608,36 @@ def _default_app_restart(root: Path) -> dict:
             type(exc).__name__, str(exc)[:160])}
 
 
+def _default_autopilot_cycle(root: Path) -> dict:
+    """总守护巡检触发 App 安全闭环 + 提案修复（App 侧后台线程执行）。"""
+    url = "https://127.0.0.1:8765/api/agent/autopilot/action"
+    tok = _app_token(root)
+    if tok:
+        url += "?t=" + tok
+    req = urllib.request.Request(
+        url, data=json.dumps({"action": "cycle"}).encode("utf-8"),
+        method="POST", headers={"Content-Type": "application/json"})
+    try:
+        ctx = ssl._create_unverified_context()
+        with urllib.request.urlopen(req, timeout=8, context=ctx) as r:
+            body = r.read().decode("utf-8", "replace")
+            try:
+                data = json.loads(body)
+            except Exception:  # noqa: BLE001
+                data = {"raw": body[:200]}
+            return {"ok": bool(data.get("ok")), "status": int(r.status),
+                    "started": bool(data.get("started")), "data": data}
+    except urllib.error.HTTPError as exc:
+        try:
+            data = json.loads(exc.read().decode("utf-8", "replace"))
+        except Exception:  # noqa: BLE001
+            data = {}
+        return {"ok": False, "status": int(exc.code), "data": data}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "status": 0, "error": "%s: %s" % (
+            type(exc).__name__, str(exc)[:160])}
+
+
 def _default_boot_check_launcher(root: Path) -> dict:
     """启动链证据过期时只读刷新 docs/boot_readiness_latest.json。"""
     script = root / "scripts" / "boot_readiness_check.py"
@@ -651,7 +682,7 @@ def supervise(root=".", sensors: dict = None, launcher=None,
               tsa_launcher=None, boot_check_launcher=None,
               bge_probe=None, evidence_launcher=None,
               automation_scanner=None, version_client=None,
-              restart_client=None) -> dict:
+              restart_client=None, autopilot_client=None) -> dict:
     """Observe 11 layers + App; repair only the safe, reversible part.
 
     ★ 2026-11-19：App 总守护（chief guardian）契约。
@@ -1025,6 +1056,24 @@ def supervise(root=".", sensors: dict = None, launcher=None,
     st["project_ok"] = project.get("ok")
     _proj_anoms = project.get("anomalies") or []
     st["project_anomalies"] = [a.get("kind") for a in _proj_anoms][:12]
+    # 总守护巡检：安全闭环 + 提案修复（与 App autopilot 同一套安全策略）。
+    _auto_cycle_client = autopilot_client
+    _auto_cycle_ok = bool(
+        _auto_cycle_client or (r / "dgtf_app" / "server.py").is_file())
+    if (repair_enabled and app_ok and not _hot and _auto_cycle_ok
+            and (now - float(st.get("last_autopilot_cycle") or 0))
+            >= AUTOPILOT_CYCLE_INTERVAL_S):
+        st["last_autopilot_cycle"] = now
+        try:
+            _ac = (_auto_cycle_client or _default_autopilot_cycle)(r)
+        except Exception as exc:  # noqa: BLE001
+            _ac = {"ok": False, "error": "%s: %s" % (
+                type(exc).__name__, str(exc)[:160])}
+        st["autopilot_cycles"] = int(st.get("autopilot_cycles") or 0) + 1
+        actions.append({"action": "autopilot_cycle", "result": _ac,
+                        "ts": now})
+        _event(r, {"ts": now, "role": ROLE,
+                   "event": "autopilot_cycle", "result": _ac})
     # 本地 LLM 8772 掉线：App/local_chain watchdog 之外的安全兜底。
     if (repair_enabled and app_ok
             and any(a.get("kind") == "local_llm_down" for a in _proj_anoms)
@@ -1303,6 +1352,8 @@ def supervise(root=".", sensors: dict = None, launcher=None,
                 "bge_repairs": int(st.get("bge_repairs") or 0),
                 "tsa_repairs": int(st.get("tsa_repairs") or 0),
                 "boot_checks": int(st.get("boot_checks") or 0),
+                "autopilot_cycles": int(
+                    st.get("autopilot_cycles") or 0),
                 "evidence_refreshes": int(
                     st.get("evidence_refreshes") or 0),
                 "headless_count": int(st.get("headless_count") or 0),
@@ -1394,6 +1445,8 @@ def status(root=".") -> dict:
             "bge_repairs": int(st.get("bge_repairs") or 0),
             "tsa_repairs": int(st.get("tsa_repairs") or 0),
             "boot_checks": int(st.get("boot_checks") or 0),
+            "autopilot_cycles": int(
+                st.get("autopilot_cycles") or 0),
             "evidence_refreshes": int(st.get("evidence_refreshes") or 0),
             "headless_count": int(st.get("headless_count") or 0),
             "selenium_procs": int(st.get("selenium_procs") or 0),
