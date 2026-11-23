@@ -61,6 +61,13 @@ Meta-DGTF/SA 现在可以作为 MCP server 被其他 agent 调用。
 
 旧的 mcp-dgtf 条目保持注释，避免重复注册实验干扰；新的 serverName 为 `sa`。
 
+## Resources / Prompts
+
+- resources：sa://facts、sa://journal、sa://persona、sa://douyin/status
+- prompts：douyin_content_plan
+
+实测 MCP resources/list、resources/read、prompts/list、prompts/get 全部通过。
+
 ## API
 
 - `GET /api/self/sa_mcp`
