@@ -93,6 +93,8 @@ DOMAINS = {
                    "keys": ["drives", "top_dirs"]},
     "env_profile": {"label": "环境变量", "ttl": 86400,
                     "keys": ["env_names"]},
+    "memory": {"label": "长期记忆", "ttl": 3600,
+               "keys": ["facts", "search", "graph"]},
 }
 
 # User-required order: whole project -> source-code level -> system software/hardware.
@@ -105,6 +107,7 @@ ROADMAP = [
     {"id": "deepening", "label": "深度应用", "domains": ["cross_flow", "verification", "api_semantics"]},
     {"id": "explore", "label": "开放探索", "domains": ["process_detail", "network_use", "startup_tasks", "disk_usage", "env_profile"]},
     {"id": "workflow", "label": "项目与工具链", "domains": ["dgtf", "tools"]},
+    {"id": "memory", "label": "长期记忆", "domains": ["memory"]},
 ]
 DEFAULT_SCOPE = list(DOMAINS)
 
@@ -749,6 +752,23 @@ def _probe_env_profile() -> dict:
             "summary": "已读取环境变量名 %d 个（不保存值）" % len(names)}
 
 
+
+def _probe_memory() -> dict:
+    from . import memory_maintenance, memory_search, memory_graph
+    m = memory_maintenance.report(write=False)
+    s = memory_search.search("抖音", 5)
+    g = memory_graph.build(write=False)
+    return {"facts": {
+        "facts": m.get("facts"),
+        "search": s.get("count"),
+        "graph": {"nodes": g.get("nodes"), "edges": g.get("edges"),
+                  "evidence_files": g.get("evidence_files")},
+    }, "evidence": ["docs/reports/memory_health_20261124.json",
+                    "dgtf_memory/self/memory_graph.json"],
+        "summary": "已复查长期记忆：%s 条事实 / %s 个域 / 搜索 %s 命中" %
+                   (m.get("facts"), len(m.get("domains") or {}), s.get("count"))}
+
+
 PROBES = {
     "hardware": _probe_hardware, "software": _probe_software,
     "code": _probe_code, "project": _probe_project,
@@ -767,6 +787,7 @@ PROBES = {
     "startup_tasks": _probe_startup_tasks,
     "disk_usage": _probe_disk_usage,
     "env_profile": _probe_env_profile,
+    "memory": _probe_memory,
     "dev": _probe_dev, "files": _probe_files, "services": _probe_services,
     "processes": _probe_processes, "network": _probe_network,
     "dgtf": _probe_dgtf, "tools": _probe_tools,
