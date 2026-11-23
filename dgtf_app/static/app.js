@@ -22499,6 +22499,9 @@ function _saHistSearchRemote(q, showTest) {
             + (((st.skills || {}).active) || 0) + ' · candidate '
             + (((st.skills || {}).candidate) || 0),
           '最近 journal：' + (jr.length ? jr.join(' | ') : '暂无'),
+          '预算：迭代 ' + ((((st.budget || {}).remaining || {}).self_iterations))
+            + ' / 依赖 ' + ((((st.budget || {}).remaining || {}).deps_installs)),
+          '依赖目录：' + (((st.deps || {}).dir) || '?'),
         ].join('\n');
       }
     } catch (e) {

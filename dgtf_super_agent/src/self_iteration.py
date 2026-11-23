@@ -115,6 +115,13 @@ def propose(root=None, hypothesis: str = "", changes=None,
     if not changes:
         return {"ok": False, "error": "changes_required"}
     hypothesis = str(hypothesis or "self iteration")[:500]
+    try:
+        from .self_budget import consume as _budget_consume
+        _b = _budget_consume("self_iterations", 1, root)
+        if not _b.get("ok"):
+            return {"ok": False, "error": "budget_exceeded", "budget": _b}
+    except Exception:
+        pass
     iid = "iter-" + time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:6]
     manager = WorktreeManager(root)
     _paths = [str(x.get("file") or "") for x in changes if x.get("file")]

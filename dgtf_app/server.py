@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.19"
+APP_VERSION = "2.16.20"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20449,6 +20449,21 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "journal": _sk.journal(_lim)})
             except Exception as _exc_sj:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_sj)[:300]}, 500)
+        if p == "/api/self/body":
+            try:
+                from dgtf_super_agent.src import self_kernel as _skb
+                from dgtf_super_agent.src import runtime_deps as _rdb
+                from dgtf_super_agent.src import self_budget as _sbb
+                _stb = _skb.refresh_state()
+                return self._json({"ok": True,
+                                   "capabilities": _stb.get("capabilities") or [],
+                                   "health": _stb.get("health") or {},
+                                   "body": _stb.get("body") or {},
+                                   "deps": _rdb.status(),
+                                   "budget": _sbb.status(),
+                                   "paths": _rdb.paths()})
+            except Exception as _exc_body:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_body)[:300]}, 500)
         if p == "/api/self/iterations":
             try:
                 from dgtf_super_agent.src import self_iteration as _si
@@ -24556,6 +24571,36 @@ class Handler(BaseHTTPRequestHandler):
                     str(_rp.get("control_token") or "")))
             except Exception as _exc_rc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rc)[:300]}, 500)
+        if p == "/api/self/deps":
+            if not self._guard():
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import runtime_deps as _rd
+                from dgtf_super_agent.src import self_budget as _sb
+                _rp = self._read_json() or {}
+                _a = str(_rp.get("action") or "status").lower()
+                if _a == "status":
+                    return self._json(_rd.status())
+                if _a == "install":
+                    _b = _sb.consume("deps_installs", 1)
+                    if not _b.get("ok"):
+                        return self._json({"ok": False, "error": "budget_exceeded",
+                                           "budget": _b}, 429)
+                    _r = _rd.ensure_install(_rp.get("specs") or [],
+                                             int(_rp.get("timeout") or 600))
+                    try:
+                        from dgtf_super_agent.src import self_kernel as _skd
+                        _skd.append_journal({"type": "dependency_install",
+                                             "specs": _rp.get("specs") or [],
+                                             "ok": bool(_r.get("ok")),
+                                             "target": _r.get("target")})
+                    except Exception:
+                        pass
+                    return self._json(_r, 200 if _r.get("ok") else 500)
+                return self._json({"ok": False, "error": "bad_action"}, 400)
+            except Exception as _exc_dep:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dep)[:300]}, 500)
         if p == "/api/self/iterate":
             if not self._guard():
                 return

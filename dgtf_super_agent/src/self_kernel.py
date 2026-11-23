@@ -261,6 +261,28 @@ def capabilities() -> list:
     return out
 
 
+def _body_info() -> dict:
+    import platform
+    import shutil
+    import sys
+    out = {"os": platform.platform(), "python": sys.version.split()[0],
+           "cwd": str(ROOT), "screen": None, "disk": {}}
+    try:
+        import pyautogui
+        _w, _h = pyautogui.size()
+        out["screen"] = {"width": int(_w), "height": int(_h)}
+    except Exception:
+        pass
+    for name, path in (("D", "D:/"), ("project", str(ROOT))):
+        try:
+            u = shutil.disk_usage(path)
+            out["disk"][name] = {"total_gb": round(u.total / 1e9, 1),
+                                 "free_gb": round(u.free / 1e9, 1)}
+        except Exception:
+            pass
+    return out
+
+
 def _health() -> dict:
     auto = {}
     try:
@@ -290,6 +312,17 @@ def refresh_state() -> dict:
     data["skills"] = _skills_snapshot()
     data["memory"] = _memory_snapshot()
     data["health"] = _health()
+    data["body"] = _body_info()
+    try:
+        from .self_budget import status as _budget_status
+        data["budget"] = _budget_status(ROOT)
+    except Exception:
+        data.setdefault("budget", {})
+    try:
+        from .runtime_deps import status as _deps_status
+        data["deps"] = _deps_status()
+    except Exception:
+        data.setdefault("deps", {})
     return save_state(data)
 
 
