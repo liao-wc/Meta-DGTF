@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.95"
+APP_VERSION = "2.16.98"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20519,6 +20519,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/memory_search":
+            try:
+                from dgtf_super_agent.src import memory_search as _ms
+                _q = str((q.get("q") or q.get("query") or [""])[0] or "")
+                return self._json(_ms.search(_q))
+            except Exception as _exc_ms:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_ms)[:300]}, 500)
         if p == "/api/self/narrative":
             try:
                 from dgtf_super_agent.src import self_narrative as _sn
@@ -25089,6 +25096,20 @@ class Handler(BaseHTTPRequestHandler):
                                             (_fr.get("quiz") or {}).get("total"))}
                 except Exception:
                     _feedback_msg = {"handled": False}
+                _memory_msg = {"handled": False}
+                try:
+                    import re as _re_mem
+                    _mm = _re_mem.search(r"(?:还记得|记得|搜索记忆|记忆搜索|memory\s*search)[:：\s]*(.*)", _text, _re_mem.I)
+                    if _mm:
+                        from dgtf_super_agent.src import memory_search as _ms2
+                        _mq = (_mm.group(1) or _text).strip()[:80]
+                        _mr = _ms2.search(_mq, 6)
+                        _top = _mr.get("results") or []
+                        _memory_msg = {"handled": True,
+                                       "answer": ("我记得 %s 条相关：" % _mr.get("count")) +
+                                       "；".join("[%s] %s" % (x.get("domain"), x.get("text", "")[:90]) for x in _top[:4])}
+                except Exception:
+                    _memory_msg = {"handled": False}
                 _narrative_msg = {"handled": False}
                 try:
                     import re as _re_narr
@@ -25352,6 +25373,8 @@ class Handler(BaseHTTPRequestHandler):
                     _reply = str(_feedback_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
+                elif _memory_msg.get("handled"):
+                    _reply = str(_memory_msg.get("answer") or "")
                 elif _narrative_msg.get("handled"):
                     _reply = str(_narrative_msg.get("answer") or "")
                 elif _outcomes_msg.get("handled"):

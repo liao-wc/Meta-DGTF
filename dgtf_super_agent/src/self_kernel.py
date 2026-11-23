@@ -329,6 +329,8 @@ def capabilities() -> list:
          "available": True, "evidence": "self_narrative.build"},
         {"id": "jq_cli", "label": "jq 1.8.1 CLI",
          "available": True, "evidence": "D:/DGTF_runtime_deps/bin/jq.exe"},
+        {"id": "memory_search", "label": "长期记忆检索",
+         "available": True, "evidence": "memory_search.search"},
     ]
     out.append({"id": "tool_registry", "label": "工具注册表",
                 "available": tool_count > 0,
