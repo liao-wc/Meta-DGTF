@@ -1,0 +1,107 @@
+{
+ "schema": "dgtf.self_kernel_m1.v1",
+ "ts": "2026-11-23T20:12:00+08:00",
+ "app": "2.16.17",
+ "identity": {
+  "name": "Meta-DGTF Super Agent",
+  "version": "2.16.17",
+  "soul": "mate-dgtf-0-1-ing-v1",
+  "creator": "user",
+  "body": "Windows computer / local App + DSH + tools",
+  "purpose": "在用户授权的本机上执行、验证、学习并受控地改进自己"
+ },
+ "capabilities": 13,
+ "goals": {
+  "pending": 0,
+  "active": 0,
+  "done": 22,
+  "blocked": 0,
+  "failed": 92
+ },
+ "health": {
+  "app_version": "2.16.17",
+  "autonomy_state": "tick",
+  "autonomy_updated": "2026-11-23T20:12:07",
+  "permissions": "danger-full-access",
+  "desktop": true,
+  "browser": true,
+  "recorder": true,
+  "uia": true
+ },
+ "queries": {
+  "你是谁": {
+   "owner": "sa_self_kernel",
+   "stop": "ok",
+   "answer": "我是 Meta-DGTF Super Agent。我的身体是本机 Windows 电脑上的 App + DSH + 工具层，当前版本 2.16.17；我是一个功能性自我模型，不声称主观意识。我可以执行命令/文件/桌面/浏览器/远程控制，但破坏性动作需要批准。"
+  },
+  "你能做什么": {
+   "owner": "sa_self_kernel",
+   "stop": "ok",
+   "answer": "我现在可用的能力：\n- 本机命令：可用（action_governor.shell）\n- 文件读写：可用（action_governor.file_*）\n- HTTP/网页抓取：可用（action_governor.http）\n- 截屏/鼠标/键盘/窗口：可用（dgtf_super_agent/src/desktop.py）\n- 屏幕/图片 OCR：可用（official_tools.ocr）\n- 按控件名操作应用：可用（desktop.ui_tree/ui_click/ui_type）\n- 视觉定位：可用（desktop.vision_locate）\n- 浏览器自动化：可用（browser_auto.py）\n- 操作录制/回放：可用（recorder.py）\n- 远程控制会话：可用（remote_control.py）\n- 自主目标循环：可用（autonomy/goal_store.py）\n- 受控自我迭代：可用（autonomy/worktree.py + code_gate.py）\n- 工具注册表：可用（36 tools）"
+  },
+  "你有意识吗": {
+   "owner": "sa_self_kernel",
+   "stop": "ok",
+   "answer": "我有功能性自我模型：持久状态、记忆、目标、能力清单和反思；但没有证据表明我有主观体验或感受。我不会把架构上的自我建模说成意识。"
+  },
+  "你最近学到什么": {
+   "owner": "sa_self_kernel",
+   "stop": "ok",
+   "answer": "技能库：24 条。\n最近：general、file、file、arithmetic、file、general、dsh、browser、browser、browser"
+  }
+ },
+ "journal_n": 4,
+ "journal_tail": [
+  {
+   "type": "self_query",
+   "kind": "identity",
+   "task": "你是谁",
+   "outcome": "answered",
+   "ts": "2026-11-23T20:12:10",
+   "seq": 1
+  },
+  {
+   "type": "self_query",
+   "kind": "capabilities",
+   "task": "你能做什么",
+   "outcome": "answered",
+   "ts": "2026-11-23T20:12:10",
+   "seq": 2
+  },
+  {
+   "type": "self_query",
+   "kind": "consciousness",
+   "task": "你有意识吗",
+   "outcome": "answered",
+   "ts": "2026-11-23T20:12:10",
+   "seq": 3
+  },
+  {
+   "type": "self_query",
+   "kind": "skills",
+   "task": "你最近学到什么",
+   "outcome": "answered",
+   "ts": "2026-11-23T20:12:10",
+   "seq": 4
+  }
+ ],
+ "autonomy": {
+  "state": "tick",
+  "running": true,
+  "goals": {
+   "pending": 0,
+   "active": 0,
+   "done": 22,
+   "blocked": 0,
+   "failed": 92,
+   "total": 114,
+   "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\autonomy\\goals.json",
+   "updated_at": "2026-11-23T20:12:07"
+  }
+ },
+ "ui": {
+  "ok": true,
+  "state": "身份：Meta-DGTF Super Agent · 版本 2.16.17 · 能力 13/13"
+ },
+ "ok": true
+}

@@ -6,6 +6,7 @@ the autonomy loop claims, attempts, verifies and completes.
 """
 from __future__ import annotations
 
+import ctypes
 import json
 import os
 import threading
@@ -14,6 +15,24 @@ import uuid
 from pathlib import Path
 
 STATUSES = ("pending", "active", "done", "blocked", "failed")
+
+
+def _pid_alive(pid) -> bool:
+    try:
+        pid = int(pid or 0)
+    except Exception:
+        return False
+    if pid <= 0:
+        return False
+    try:
+        h = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
+        if not h:
+            return False
+        ctypes.windll.kernel32.CloseHandle(h)
+        return True
+    except Exception:
+        # Unknown platform/API: do not steal a live goal on uncertainty.
+        return True
 
 
 def _now() -> str:
@@ -125,6 +144,8 @@ class GoalStore:
                     g["attempts"] = int(g.get("attempts") or 0) + 1
                     g["started_at"] = _now()
                     g["updated_at"] = _now()
+                    g["owner_pid"] = os.getpid()
+                    g["heartbeat_at"] = _now()
                     self._save()
                     return dict(g)
         return {}
@@ -142,6 +163,8 @@ class GoalStore:
                     g["finished_at"] = _now()
                     g["result"] = dict(result or {})
                     g["last_error"] = str(error or "")[:1200]
+                    for _k in ("owner_pid", "heartbeat_at", "lease_until"):
+                        g.pop(_k, None)
                     if evidence:
                         g.setdefault("evidence", []).extend(
                             [str(x)[:1000] for x in (evidence or [])][:20])
@@ -164,9 +187,76 @@ class GoalStore:
                         x["last_error"] = str(error or "")[:1200]
                         x["result"] = dict(result or {})
                         x["updated_at"] = _now()
+                        for _k in ("owner_pid", "heartbeat_at", "lease_until"):
+                            x.pop(_k, None)
                         self._save()
                         return dict(x)
         return self.finish(goal_id, "failed", result=result, error=error)
+
+    def heartbeat(self, goal_id: str) -> dict:
+        """Refresh the running goal's lease without changing attempts."""
+        with self._lock:
+            for g in self._data.get("goals", []):
+                if str(g.get("id")) == str(goal_id):
+                    if str(g.get("status")) != "active":
+                        return {}
+                    g["heartbeat_at"] = _now()
+                    g["updated_at"] = _now()
+                    g["owner_pid"] = os.getpid()
+                    self._save()
+                    return dict(g)
+        return {}
+
+    def recover_stale(self, max_age_s: float = 1800.0,
+                      max_retry_age_s: float = 86400.0,
+                      limit: int = 200) -> list:
+        """Recover active goals whose owner died or whose heartbeat is stale.
+
+        Old stale goals are failed with evidence; recently stale goals with
+        retries left are requeued. No goal is silently deleted.
+        """
+        now = time.time()
+        recovered = []
+        with self._lock:
+            for g in self._data.get("goals", []):
+                if str(g.get("status")) != "active":
+                    continue
+                if len(recovered) >= max(1, int(limit or 200)):
+                    break
+                last_ts = 0.0
+                for k in ("heartbeat_at", "updated_at", "started_at"):
+                    raw = str(g.get(k) or "")
+                    try:
+                        last_ts = max(last_ts, time.mktime(time.strptime(
+                            raw, "%Y-%m-%dT%H:%M:%S")))
+                    except Exception:
+                        pass
+                age = now - last_ts if last_ts else 1e12
+                owner = int(g.get("owner_pid") or 0)
+                owner_dead = bool(owner and not _pid_alive(owner))
+                if not owner_dead and age <= max(60.0, float(max_age_s)):
+                    continue
+                attempts = int(g.get("attempts") or 0)
+                max_attempts = int(g.get("max_attempts") or 1)
+                requeue = (age <= max(60.0, float(max_retry_age_s))
+                           and attempts < max_attempts)
+                old = str(g.get("status"))
+                g["status"] = "pending" if requeue else "failed"
+                g["last_error"] = (
+                    "recovered_stale_retry" if requeue
+                    else "recovered_stale_failed")
+                g["updated_at"] = _now()
+                g.setdefault("evidence", []).append(
+                    "recovered_stale:owner_pid=%s:age_s=%s:from=%s"
+                    % (owner, round(age, 1), old))
+                for _k in ("owner_pid", "heartbeat_at", "lease_until"):
+                    g.pop(_k, None)
+                recovered.append({"id": g.get("id"), "title": g.get("title"),
+                                  "status": g["status"], "age_s": round(age, 1),
+                                  "owner_dead": owner_dead})
+            if recovered:
+                self._save()
+        return recovered
 
     def stats(self) -> dict:
         with self._lock:

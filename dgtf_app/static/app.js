@@ -22444,6 +22444,72 @@ function _saHistSearchRemote(q, showTest) {
 
 
 
+/* ── 自我模型面板 ─────────────────────────────── */
+(function () {
+  const $sec = () => document.getElementById('sa-self-sec');
+  const $st = () => document.getElementById('sa-self-state');
+  const $body = () => document.getElementById('sa-self-body');
+  async function refreshSelfPanel() {
+    if (!$sec()) return;
+    try {
+      const d = await api('/api/self/status');
+      const st = (d && d.state) || {};
+      const caps = st.capabilities || [];
+      const avail = caps.filter(function (c) { return c.available; });
+      const goals = st.goals || {};
+      const gs = goals.stats || {};
+      const jr = (d.journal || []).slice(-5).map(function (x) {
+        return '#' + (x.seq || '?') + ' ' + (x.type || '') + ' '
+          + String(x.summary || x.task || '').slice(0, 90);
+      });
+      if ($st()) $st().textContent = '身份：' + ((st.identity || {}).name || '?')
+        + ' · 版本 ' + ((st.identity || {}).version || '?')
+        + ' · 能力 ' + avail.length + '/' + caps.length;
+      if ($body()) {
+        $body().textContent = [
+          '身体：' + ((st.identity || {}).body || '?'),
+          '权限：' + ((st.health || {}).permissions || '?'),
+          '自主循环：' + ((st.health || {}).autonomy_state || '?'),
+          '目标：pending ' + (gs.pending || 0) + ' / active ' + (gs.active || 0)
+            + ' / done ' + (gs.done || 0) + ' / failed ' + (gs.failed || 0),
+          '技能库：' + (((st.skills || {}).count) || 0) + ' 条',
+          '最近 journal：' + (jr.length ? jr.join(' | ') : '暂无'),
+        ].join('\n');
+      }
+    } catch (e) {
+      if ($st()) $st().textContent = '状态：读取失败';
+      if ($body()) $body().textContent = String((e && e.message) || e).slice(0, 200);
+    }
+  }
+  async function selfControl(action) {
+    try {
+      await api('/api/self/control', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: action })
+      });
+      await refreshSelfPanel();
+    } catch (e) {
+      if ($body()) $body().textContent = '操作失败：' + String((e && e.message) || e).slice(0, 160);
+    }
+  }
+  function wire() {
+    const r = document.getElementById('sa-self-refresh');
+    if (r) r.addEventListener('click', refreshSelfPanel);
+    const p = document.getElementById('sa-self-pause');
+    if (p) p.addEventListener('click', function () { selfControl('pause'); });
+    const u = document.getElementById('sa-self-resume');
+    if (u) u.addEventListener('click', function () { selfControl('resume'); });
+    const s = document.getElementById('sa-self-stop');
+    if (s) s.addEventListener('click', function () { selfControl('stop'); });
+    refreshSelfPanel();
+    setInterval(function () {
+      if (document.querySelector('#view-agent.active')) refreshSelfPanel();
+    }, 5000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+  else wire();
+})();
+
 /* ── 自主循环控制面 ─────────────────────────────── */
 (function () {
   const chr_n = String.fromCharCode(10);

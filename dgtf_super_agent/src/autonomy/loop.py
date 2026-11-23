@@ -68,6 +68,8 @@ class AutonomyLoop:
         self.stop_file = self.dir / "STOP"
         self.pause_file = self.dir / "PAUSE"
         self.status_file = self.dir / "status.json"
+        self.recovery_file = self.dir / "recovery.jsonl"
+        self._last_recover = 0.0
         self.last_report = {}
 
     def _user_runner(self, action: dict = None):
@@ -118,6 +120,24 @@ class AutonomyLoop:
         except Exception:
             pass
 
+    def _recover_stale_goals(self) -> list:
+        now = time.time()
+        if now - float(self._last_recover or 0) < 60.0:
+            return []
+        self._last_recover = now
+        try:
+            rows = self.store.recover_stale()
+        except Exception as exc:  # noqa: BLE001
+            rows = [{"error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}]
+        if rows:
+            try:
+                with self.recovery_file.open("a", encoding="utf-8") as fh:
+                    fh.write(json.dumps({"ts": now, "recovered": rows},
+                                        ensure_ascii=False) + chr(10))
+            except Exception:
+                pass
+        return rows
+
     def tick(self) -> dict:
         if self.stopped():
             self._write_status({"state": "stopped", "goal": {}})
@@ -125,6 +145,7 @@ class AutonomyLoop:
         if self.paused():
             self._write_status({"state": "paused", "goal": {}})
             return self.last_report
+        self._recover_stale_goals()
         sensors = collect_sensors(self.root)
         # 外围自主层不仅跑目标，也负责 11 层与 App 的存活/健康：
         # App 掉线时按冷却重启；11 层异常进入 policy 生成修复目标。

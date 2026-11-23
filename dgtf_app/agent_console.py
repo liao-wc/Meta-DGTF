@@ -2175,6 +2175,17 @@ def stream_autonomous(task: str, cfg: dict | None = None, session_id: str = "", 
                 encoding="utf-8")
         except Exception:  # noqa: BLE001
             pass
+        try:
+            from dgtf_super_agent.src import self_kernel as _sk_reflect
+            _sk_reflect.reflect_run({
+                "id": rid, "task": task,
+                "status": "done" if run_ok else "failed",
+                "final": str(final_text or "")[:1000],
+                "backend": "agent_console",
+                "tool_events": [{"name": str(x)[:80]} for x in (final_executed or [])],
+            })
+        except Exception:
+            pass
         if final_text:
             history.append({"task": task, "final": final_text,
                             "ts": time.time(), "session_id": sid})

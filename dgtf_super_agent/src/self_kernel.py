@@ -1,0 +1,422 @@
+# -*- coding: utf-8 -*-
+"""Functional self-model, continuity journal and honest introspection.
+
+This is not a claim of consciousness. It is a persistent, inspectable model of
+the agent's body, capabilities, limits, goals, recent history and uncertainty.
+All answers are derived from local state/evidence; unknown is preferred over
+confabulation.
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import re
+import threading
+import time
+import uuid
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SELF_DIR = ROOT / "dgtf_memory" / "self"
+STATE_PATH = SELF_DIR / "state.json"
+JOURNAL_PATH = SELF_DIR / "journal.jsonl"
+AUTONOMY_DIR = ROOT / "dgtf_memory" / "autonomy"
+_LOCK = threading.RLock()
+MAX_JOURNAL = 5000
+
+
+def _now() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%S")
+
+
+def _app_version() -> str:
+    try:
+        txt = (ROOT / "dgtf_app" / "server.py").read_text(
+            encoding="utf-8", errors="replace")
+        m = re.search(r"APP_VERSION\s*=\s*[\"']([^\"']+)", txt)
+        return m.group(1) if m else ""
+    except Exception:
+        return ""
+
+
+def _default_state() -> dict:
+    return {
+        "schema": "meta_dgtf.self.v1",
+        "revision": 1,
+        "identity": {
+            "name": "Meta-DGTF Super Agent",
+            "version": _app_version(),
+            "soul": "mate-dgtf-0-1-ing-v1",
+            "creator": "user",
+            "body": "Windows computer / local App + DSH + tools",
+            "purpose": "在用户授权的本机上执行、验证、学习并受控地改进自己",
+        },
+        "capabilities": [],
+        "limits": [
+            {"id": "no_consciousness_claim", "rule": "这是功能性自我模型，不声称主观体验"},
+            {"id": "no_destructive_without_approval", "rule": "破坏性操作必须人工批准"},
+            {"id": "no_unaudited_selfmod", "rule": "自我修改必须在 worktree 中测试并留痕"},
+            {"id": "no_credentials", "rule": "不读取或外传密钥/凭据"},
+        ],
+        "goals": {},
+        "skills": {},
+        "memory": {},
+        "health": {},
+        "recent_tasks": [],
+        "stats": {"runs": 0, "done": 0, "failed": 0, "reflections": 0},
+        "uncertainty": [],
+        "updated_at": _now(),
+    }
+
+
+def load_state() -> dict:
+    SELF_DIR.mkdir(parents=True, exist_ok=True)
+    with _LOCK:
+        try:
+            d = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+            if not isinstance(d, dict):
+                raise ValueError("not object")
+        except Exception:
+            d = _default_state()
+        d.setdefault("schema", "meta_dgtf.self.v1")
+        d.setdefault("revision", 1)
+        d.setdefault("identity", _default_state()["identity"])
+        for k in ("capabilities", "limits", "recent_tasks", "uncertainty"):
+            d.setdefault(k, [])
+        for k in ("goals", "skills", "memory", "health"):
+            d.setdefault(k, {})
+        d.setdefault("stats", _default_state()["stats"])
+        return d
+
+
+def _atomic_write(path: Path, data: dict) -> None:
+    tmp = path.with_name(path.name + ".tmp-" + uuid.uuid4().hex[:8])
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1),
+                   encoding="utf-8")
+    os.replace(str(tmp), str(path))
+
+
+def save_state(data: dict) -> dict:
+    with _LOCK:
+        data = dict(data or {})
+        data["revision"] = int(data.get("revision") or 1) + 1
+        data["updated_at"] = _now()
+        data["schema"] = "meta_dgtf.self.v1"
+        SELF_DIR.mkdir(parents=True, exist_ok=True)
+        _atomic_write(STATE_PATH, data)
+        return data
+
+
+def journal(limit: int = 50) -> list:
+    rows = []
+    try:
+        if JOURNAL_PATH.is_file():
+            for line in JOURNAL_PATH.read_text(
+                    encoding="utf-8", errors="replace").splitlines()[-max(1, int(limit or 50)):]:
+                try:
+                    rows.append(json.loads(line))
+                except Exception:
+                    pass
+    except Exception:
+        pass
+    return rows
+
+
+def append_journal(event: dict) -> dict:
+    with _LOCK:
+        rows = journal(1)
+        seq = int(rows[-1].get("seq") or 0) + 1 if rows else 1
+        rec = dict(event or {})
+        rec.setdefault("ts", _now())
+        rec["seq"] = seq
+        SELF_DIR.mkdir(parents=True, exist_ok=True)
+        try:
+            with JOURNAL_PATH.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(rec, ensure_ascii=False) + chr(10))
+        except Exception:
+            pass
+        return rec
+
+
+def _json_rows(path: Path, limit: int = 500) -> list:
+    rows = []
+    try:
+        if path.is_file():
+            for line in path.read_text(encoding="utf-8",
+                                       errors="replace").splitlines()[-limit:]:
+                try:
+                    rows.append(json.loads(line))
+                except Exception:
+                    pass
+    except Exception:
+        pass
+    return rows
+
+
+def _goal_snapshot() -> dict:
+    try:
+        data = json.loads((AUTONOMY_DIR / "goals.json").read_text(
+            encoding="utf-8"))
+        rows = data.get("goals") or []
+    except Exception:
+        rows = []
+    stats = {s: 0 for s in ("pending", "active", "done", "blocked", "failed")}
+    active = []
+    pending = []
+    for g in rows:
+        s = str(g.get("status") or "pending")
+        stats[s] = stats.get(s, 0) + 1
+        if s == "active":
+            active.append({"id": g.get("id"), "title": g.get("title")})
+        elif s == "pending":
+            pending.append({"id": g.get("id"), "title": g.get("title")})
+    return {"stats": stats, "active": active[:10], "pending": pending[:10],
+            "path": str(AUTONOMY_DIR / "goals.json")}
+
+
+def _skills_snapshot() -> dict:
+    rows = _json_rows(ROOT / "dgtf_memory" / "sa_skills.jsonl", 500)
+    names = []
+    for r in rows[-20:]:
+        names.append(str(r.get("category") or r.get("goal") or r.get("name") or "")[:100])
+    return {"count": len(rows), "recent": [x for x in names if x][:10],
+            "path": str(ROOT / "dgtf_memory" / "sa_skills.jsonl")}
+
+
+def _memory_snapshot() -> dict:
+    gm = ROOT / "runs" / "v2main" / "global_memory.json"
+    exp = ROOT / "dgtf_memory" / "agent_console" / "experience_journal.jsonl"
+    n_gm = 0
+    try:
+        d = json.loads(gm.read_text(encoding="utf-8"))
+        n_gm = len(d.get("items") or d if isinstance(d, list) else d.get("items") or [])
+    except Exception:
+        pass
+    return {"global_memory": n_gm, "experience": len(_json_rows(exp, 500)),
+            "self_learning": _json_rows(ROOT / "dgtf_memory" / "self_learning.json", 1)}
+
+
+def _has_module(name: str) -> bool:
+    try:
+        return importlib.util.find_spec(name) is not None
+    except Exception:
+        return False
+
+
+def capabilities() -> list:
+    try:
+        from .dgtf_arch.action_governor import TOOLS
+        tool_count = len(TOOLS)
+        tool_names = sorted(TOOLS)
+    except Exception:
+        tool_count = 0
+        tool_names = []
+    out = [
+        {"id": "shell", "label": "本机命令", "available": True,
+         "evidence": "action_governor.shell"},
+        {"id": "files", "label": "文件读写", "available": True,
+         "evidence": "action_governor.file_*"},
+        {"id": "http", "label": "HTTP/网页抓取", "available": True,
+         "evidence": "action_governor.http"},
+        {"id": "desktop", "label": "截屏/鼠标/键盘/窗口",
+         "available": all(_has_module(m) for m in ("pyautogui", "PIL")),
+         "evidence": "dgtf_super_agent/src/desktop.py"},
+        {"id": "ocr", "label": "屏幕/图片 OCR", "available": True,
+         "evidence": "official_tools.ocr"},
+        {"id": "uia", "label": "按控件名操作应用",
+         "available": _has_module("uiautomation"),
+         "evidence": "desktop.ui_tree/ui_click/ui_type"},
+        {"id": "vision", "label": "视觉定位", "available": True,
+         "evidence": "desktop.vision_locate"},
+        {"id": "browser", "label": "浏览器自动化",
+         "available": _has_module("selenium"),
+         "evidence": "browser_auto.py"},
+        {"id": "record", "label": "操作录制/回放",
+         "available": _has_module("pynput"),
+         "evidence": "recorder.py"},
+        {"id": "remote", "label": "远程控制会话", "available": True,
+         "evidence": "remote_control.py"},
+        {"id": "autonomy", "label": "自主目标循环", "available": True,
+         "evidence": "autonomy/goal_store.py"},
+        {"id": "self_iteration", "label": "受控自我迭代", "available": True,
+         "evidence": "autonomy/worktree.py + code_gate.py"},
+    ]
+    out.append({"id": "tool_registry", "label": "工具注册表",
+                "available": tool_count > 0,
+                "evidence": "%d tools" % tool_count,
+                "tools": tool_names[:60]})
+    return out
+
+
+def _health() -> dict:
+    auto = {}
+    try:
+        auto = json.loads((AUTONOMY_DIR / "status.json").read_text(
+            encoding="utf-8"))
+    except Exception:
+        pass
+    return {
+        "app_version": _app_version(),
+        "autonomy_state": auto.get("state") or "unknown",
+        "autonomy_updated": auto.get("ts") or "",
+        "permissions": (json.loads((ROOT / "dgtf_memory" / "dsh_config.json").read_text(
+            encoding="utf-8")).get("permission")
+            if (ROOT / "dgtf_memory" / "dsh_config.json").is_file() else ""),
+        "desktop": all(_has_module(m) for m in ("pyautogui", "PIL")),
+        "browser": _has_module("selenium"),
+        "recorder": _has_module("pynput"),
+        "uia": _has_module("uiautomation"),
+    }
+
+
+def refresh_state() -> dict:
+    data = load_state()
+    data["identity"]["version"] = _app_version() or data["identity"].get("version", "")
+    data["capabilities"] = capabilities()
+    data["goals"] = _goal_snapshot()
+    data["skills"] = _skills_snapshot()
+    data["memory"] = _memory_snapshot()
+    data["health"] = _health()
+    return save_state(data)
+
+
+def reflect_run(run: dict, verdict: dict = None, tool_events: list = None) -> dict:
+    run = dict(run or {})
+    rid = str(run.get("id") or run.get("run_id") or "")
+    if not rid:
+        rid = "run-" + uuid.uuid4().hex[:10]
+    data = load_state()
+    recent = list(data.get("recent_tasks") or [])
+    if any(str(x.get("id")) == rid for x in recent):
+        return {"ok": True, "idempotent": True, "id": rid}
+    status = str(run.get("status") or (verdict or {}).get("status") or "")
+    ok = status in ("done", "ok", "success")
+    rec = {"id": rid, "task": str(run.get("task") or "")[:500],
+           "status": status or ("done" if ok else "unknown"),
+           "backend": str(run.get("backend") or "")[:80],
+           "answer": str(run.get("final") or run.get("answer") or "")[:800],
+           "tool_events": len(tool_events or []),
+           "at": _now()}
+    recent.append(rec)
+    recent = recent[-20:]
+    data["recent_tasks"] = recent
+    st = dict(data.get("stats") or {})
+    st["runs"] = int(st.get("runs") or 0) + 1
+    st["reflections"] = int(st.get("reflections") or 0) + 1
+    st["done" if ok else "failed"] = int(st.get("done" if ok else "failed") or 0) + 1
+    data["stats"] = st
+    append_journal({"type": "reflection", "ref": rid, "task": rec["task"],
+                    "outcome": rec["status"], "backend": rec["backend"],
+                    "evidence": [str(run.get("evidence_path") or "")[:300]]})
+    save_state(data)
+    return {"ok": True, "id": rid}
+
+
+def answer_query(text: str) -> dict:
+    t = str(text or "").strip()
+    low = t.lower()
+    if not t:
+        return {"handled": False}
+    data = load_state()
+    caps = data.get("capabilities") or capabilities()
+    jr = journal(12)
+    if re.search(r"(你是谁|你叫什么|介绍一下你自己|自我介绍)", t):
+        ident = data.get("identity") or {}
+        ans = ("我是 %s。我的身体是本机 Windows 电脑上的 App + DSH + 工具层，"
+               "当前版本 %s；我是一个功能性自我模型，不声称主观意识。"
+               "我可以执行命令/文件/桌面/浏览器/远程控制，但破坏性动作需要批准。"
+               % (ident.get("name") or "Meta-DGTF Super Agent",
+                  ident.get("version") or "unknown"))
+        return {"handled": True, "kind": "identity", "answer": ans,
+                "evidence": [str(STATE_PATH)]}
+    if re.search(r"(意识|conscious|有感受|自我意识)", t):
+        return {"handled": True, "kind": "consciousness",
+                "answer": ("我有功能性自我模型：持久状态、记忆、目标、能力清单和反思；"
+                           "但没有证据表明我有主观体验或感受。我不会把架构上的自我建模说成意识。"),
+                "evidence": [str(STATE_PATH)]}
+    if re.search(r"(你能做什么|会做什么|有什么能力|能力清单|你能干什么)", t):
+        avail = [c for c in caps if c.get("available")]
+        lines = ["我现在可用的能力："] + [
+            "- %s：%s（%s）" % (c.get("label") or c.get("id"),
+                              "可用" if c.get("available") else "不可用",
+                              c.get("evidence") or "") for c in caps]
+        return {"handled": True, "kind": "capabilities",
+                "answer": chr(10).join(lines),
+                "evidence": [str(STATE_PATH)]}
+    if re.search(r"(你不能做什么|限制|边界|做不到)", t):
+        lines = ["我的明确限制："] + [
+            "- %s" % x.get("rule") for x in (data.get("limits") or [])]
+        return {"handled": True, "kind": "limits",
+                "answer": chr(10).join(lines),
+                "evidence": [str(STATE_PATH)]}
+    if re.search(r"(最近学到|学习|技能|会了)", t):
+        sk = data.get("skills") or {}
+        lines = ["技能库：%s 条。" % (sk.get("count") or 0),
+                 "最近：%s" % ("、".join(sk.get("recent") or []) or "暂无")]
+        return {"handled": True, "kind": "skills",
+                "answer": chr(10).join(lines),
+                "evidence": [sk.get("path") or str(STATE_PATH)]}
+    if re.search(r"(你现在做什么|当前目标|下一步|目标是什么|在干什么)", t):
+        g = data.get("goals") or {}
+        lines = ["目标统计：%s" % json.dumps(g.get("stats") or {}, ensure_ascii=False),
+                 "当前 active：%s" % ("、".join(
+                     x.get("title") or x.get("id") for x in (g.get("active") or [])) or "无"),
+                 "待执行 pending：%s" % ("、".join(
+                     x.get("title") or x.get("id") for x in (g.get("pending") or [])) or "无")]
+        return {"handled": True, "kind": "goals", "answer": chr(10).join(lines),
+                "evidence": [g.get("path") or str(STATE_PATH)]}
+    if re.search(r"(为什么做|为什么刚才|原因|理由|why)", low):
+        if jr:
+            last = jr[-1]
+            return {"handled": True, "kind": "why",
+                    "answer": "我最近记录的动作/反思是：%s。更早的原因需要具体任务 id；"
+                              "没有记录的部分我不会编造。" % json.dumps(
+                                  {k: last.get(k) for k in ("seq", "type", "summary", "task", "outcome")},
+                                  ensure_ascii=False)[:800],
+                    "evidence": [str(JOURNAL_PATH)]}
+        return {"handled": True, "kind": "why",
+                "answer": "我没有足够的 journal 记录解释“为什么”；请给出任务 id 或时间范围。",
+                "evidence": [str(JOURNAL_PATH)]}
+    if re.search(r"(最近经历|最近发生|最近做了什么|journal|日志)", t):
+        lines = ["最近自我 journal："] + [
+            "%s %s %s" % (r.get("seq"), r.get("type"), str(r.get("summary") or r.get("task") or "")[:160])
+            for r in jr[-10:]]
+        return {"handled": True, "kind": "journal", "answer": chr(10).join(lines),
+                "evidence": [str(JOURNAL_PATH)]}
+    return {"handled": False}
+
+
+def status() -> dict:
+    data = refresh_state()
+    return {"ok": True, "state": data, "journal": journal(20),
+            "path": str(STATE_PATH), "journal_path": str(JOURNAL_PATH)}
+
+
+def pause() -> dict:
+    AUTONOMY_DIR.mkdir(parents=True, exist_ok=True)
+    (AUTONOMY_DIR / "PAUSE").write_text("pause", encoding="utf-8")
+    append_journal({"type": "control", "action": "pause"})
+    return {"ok": True, "paused": True}
+
+
+def resume() -> dict:
+    for name in ("STOP", "PAUSE"):
+        try:
+            (AUTONOMY_DIR / name).unlink()
+        except Exception:
+            pass
+    append_journal({"type": "control", "action": "resume"})
+    return {"ok": True, "paused": False}
+
+
+def stop() -> dict:
+    AUTONOMY_DIR.mkdir(parents=True, exist_ok=True)
+    (AUTONOMY_DIR / "STOP").write_text("stop", encoding="utf-8")
+    append_journal({"type": "control", "action": "stop"})
+    return {"ok": True, "stopped": True}
+
+
+__all__ = ["load_state", "save_state", "refresh_state", "journal",
+           "append_journal", "reflect_run", "answer_query", "capabilities",
+           "status", "pause", "resume", "stop", "STATE_PATH", "JOURNAL_PATH"]
