@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.45"
+APP_VERSION = "2.16.46"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20527,6 +20527,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_sfb.status())
             except Exception as _exc_fb:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_fb)[:300]}, 500)
+        if p == "/api/self/vision":
+            try:
+                from dgtf_super_agent.src import local_vision as _lv
+                return self._json(_lv.status())
+            except Exception as _exc_lv:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_lv)[:300]}, 500)
         if p == "/api/self/knowledge":
             try:
                 from dgtf_super_agent.src import learning_recall as _lr
@@ -24666,6 +24672,21 @@ class Handler(BaseHTTPRequestHandler):
                     str(_rp.get("control_token") or "")))
             except Exception as _exc_rc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rc)[:300]}, 500)
+        if p == "/api/self/vision":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import local_vision as _lv2
+                _rp = self._read_json() or {}
+                _a = str(_rp.get("action") or "practice").lower()
+                if _a in ("practice", "look", "run"):
+                    return self._json(_lv2.practice())
+                if _a == "screenshot":
+                    return self._json(_lv2.screenshot("api"))
+                return self._json(_lv2.status())
+            except Exception as _exc_lv2:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_lv2)[:300]}, 500)
         if p == "/api/self/feedback":
             if not self._guard(mutate=True):
                 return
@@ -24757,6 +24778,19 @@ class Handler(BaseHTTPRequestHandler):
                     _scope_msg = _lag.maybe_scope(_text)
                 except Exception:
                     _scope_msg = {"handled": False}
+                _vision_msg = {"handled": False}
+                try:
+                    import re as _re_vis
+                    if _re_vis.search(r"(用眼睛|看看屏幕|本地OCR|本地视觉|眼睛看看|手动一下)", _text):
+                        from dgtf_super_agent.src import local_vision as _lv_c
+                        _vr = _lv_c.practice()
+                        _vision_msg = {"handled": True,
+                                       "answer": "我用本地眼睛/手做了一轮：截图%s，本地OCR %s，鼠标动作%s。"
+                                       % ("成功" if (_vr.get("eyes") or {}).get("ok") else "失败",
+                                          "可用" if _vr.get("local_ocr_ok") else "未就绪",
+                                          "成功" if (_vr.get("hands") or {}).get("ok") else "失败")}
+                except Exception:
+                    _vision_msg = {"handled": False}
                 _feedback_msg = {"handled": False}
                 try:
                     import re as _re_fb
@@ -24784,6 +24818,8 @@ class Handler(BaseHTTPRequestHandler):
                         _learned = {"handled": False}
                 if _scope_msg.get("handled"):
                     _reply = str(_scope_msg.get("answer") or "")
+                elif _vision_msg.get("handled"):
+                    _reply = str(_vision_msg.get("answer") or "")
                 elif _feedback_msg.get("handled"):
                     _reply = str(_feedback_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
