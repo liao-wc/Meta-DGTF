@@ -1,0 +1,484 @@
+# -*- coding: utf-8 -*-
+"""Genuine autonomous learning agenda within a user-approved scope.
+
+Unlike a fixed topic rotator, this engine:
+1. stores what it knows as facts with confidence/evidence/TTL;
+2. detects missing or stale facts (knowledge gaps);
+3. chooses the next learning objective itself from those gaps;
+4. executes a real read-only probe, verifies the result, updates facts;
+5. reports the objective, reasoning, result, new facts and next plan in chat.
+
+User scope is a hard boundary. No software installation, system setting change
+or code merge happens in this loop.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import time
+import uuid
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SCOPE_PATH = ROOT / "dgtf_memory" / "self" / "learning_scope.json"
+FACTS_PATH = ROOT / "dgtf_memory" / "self" / "learning_facts.json"
+STATE_PATH = ROOT / "dgtf_memory" / "self" / "learning_agenda.json"
+NOTES_PATH = ROOT / "dgtf_memory" / "self" / "learning_notes.jsonl"
+INTERVAL = 180.0
+MAX_PER_DAY = 48
+
+DOMAINS = {
+    "hardware": {"label": "本机硬件", "ttl": 86400,
+                 "keys": ["os", "cpu", "memory", "gpu", "disks", "screen"]},
+    "software": {"label": "系统软件", "ttl": 43200,
+                 "keys": ["installed_apps", "startup", "browsers"]},
+    "dev": {"label": "开发环境", "ttl": 86400,
+            "keys": ["python", "git", "node", "npm"]},
+    "files": {"label": "用户目录", "ttl": 86400,
+              "keys": ["desktop", "documents", "downloads"]},
+    "services": {"label": "系统服务", "ttl": 43200,
+                 "keys": ["services_total", "services_running"]},
+    "processes": {"label": "运行进程", "ttl": 1800,
+                  "keys": ["top_processes"]},
+    "network": {"label": "网络接口", "ttl": 3600,
+                "keys": ["adapters"]},
+    "dgtf": {"label": "DGTF 工程", "ttl": 86400,
+             "keys": ["code_files", "reports", "git_log"]},
+    "tools": {"label": "工具能力", "ttl": 43200,
+              "keys": ["capabilities"]},
+}
+DEFAULT_SCOPE = list(DOMAINS)
+
+
+def _now() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%S")
+
+
+def _today() -> str:
+    return time.strftime("%Y-%m-%d")
+
+
+def _load(path: Path, default: dict) -> dict:
+    try:
+        d = json.loads(path.read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else dict(default)
+    except Exception:
+        return dict(default)
+
+
+def _save(path: Path, data: dict) -> dict:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data["updated_at"] = _now()
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1),
+                   encoding="utf-8")
+    tmp.replace(path)
+    return data
+
+
+def get_scope() -> dict:
+    d = _load(SCOPE_PATH, {"domains": DEFAULT_SCOPE, "raw": "默认安全范围"})
+    ds = [x for x in (d.get("domains") or []) if x in DOMAINS]
+    if not ds:
+        ds = list(DEFAULT_SCOPE)
+    d["domains"] = ds
+    return d
+
+
+def set_scope(domains=None, raw: str = "") -> dict:
+    ds = [x for x in (domains or []) if x in DOMAINS]
+    if not ds:
+        ds = list(DEFAULT_SCOPE)
+    return _save(SCOPE_PATH, {"domains": ds, "raw": str(raw or "")[:500]})
+
+
+def _scope_labels(ds) -> str:
+    return "、".join(DOMAINS[d]["label"] for d in ds if d in DOMAINS)
+
+
+def _scope_parse(text: str):
+    t = str(text or "")
+    if not re.search(r"(学习范围|主题范围|只学|专注|范围)", t):
+        return None
+    raw = re.sub(r"^.*?(学习范围|主题范围|范围|只学|专注)\s*[:：]?", "", t).strip()
+    ds = []
+    for d, meta in DOMAINS.items():
+        kws = {"hardware": ["硬件", "配置", "cpu", "显卡", "内存", "磁盘"],
+               "software": ["软件", "应用", "安装"],
+               "dev": ["开发", "编程", "python", "git", "node"],
+               "files": ["文件", "目录", "桌面", "下载"],
+               "services": ["服务"],
+               "processes": ["进程", "运行"],
+               "network": ["网络", "网卡", "ip"],
+               "dgtf": ["dgtf", "工程", "代码", "仓库"],
+               "tools": ["工具", "能力"]}[d]
+        if any(k in raw.lower() for k in kws):
+            ds.append(d)
+    if not ds and ("全部" in raw or "所有" in raw or not raw):
+        ds = list(DEFAULT_SCOPE)
+    return {"domains": ds, "raw": raw}
+
+
+def maybe_scope(text: str) -> dict:
+    parsed = _scope_parse(text)
+    if parsed is None:
+        return {"handled": False}
+    if not parsed.get("domains"):
+        return {"handled": True, "kind": "learning_scope",
+                "answer": "我没有识别出范围。可用范围：" + _scope_labels(DEFAULT_SCOPE)}
+    scope = set_scope(parsed["domains"], parsed.get("raw") or "")
+    return {"handled": True, "kind": "learning_scope",
+            "answer": "已设置自主学习范围：" + _scope_labels(scope["domains"])
+                      + "。下次学习只在此范围内自主选题。",
+            "scope": scope}
+
+
+def get_facts() -> dict:
+    d = _load(FACTS_PATH, {"facts": {}})
+    d.setdefault("facts", {})
+    return d
+
+
+def _put_facts(domain: str, facts: dict, evidence=None, confidence=0.9) -> int:
+    store = get_facts()
+    n = 0
+    for k, v in (facts or {}).items():
+        key = domain + "." + str(k)
+        store["facts"][key] = {"value": v, "confidence": confidence,
+                               "evidence": [str(x)[:400] for x in (evidence or [])][:8],
+                               "observed_at": time.time(),
+                               "observed_iso": _now(), "domain": domain}
+        n += 1
+    _save(FACTS_PATH, store)
+    return n
+
+
+def _stale(rec: dict, ttl: float) -> bool:
+    try:
+        return time.time() - float(rec.get("observed_at") or 0) > ttl
+    except Exception:
+        return True
+
+
+def _plan() -> dict:
+    scope = get_scope().get("domains") or list(DEFAULT_SCOPE)
+    facts = get_facts().get("facts") or {}
+    candidates = []
+    for domain in scope:
+        meta = DOMAINS.get(domain) or {}
+        keys = meta.get("keys") or []
+        missing = [k for k in keys if (domain + "." + k) not in facts]
+        stale = [k for k in keys
+                 if (domain + "." + k) in facts
+                 and _stale(facts[domain + "." + k], float(meta.get("ttl") or 86400))]
+        if missing or stale:
+            reason = []
+            if missing:
+                reason.append("缺少 " + "、".join(missing))
+            if stale:
+                reason.append("过期 " + "、".join(stale))
+            candidates.append({
+                "domain": domain,
+                "title": "学习" + str(meta.get("label") or domain),
+                "action": "probe_" + domain,
+                "reason": "；".join(reason),
+                "score": len(missing) * 10 + len(stale) * 5,
+                "keys": missing + stale,
+            })
+    if not candidates:
+        oldest = None
+        for domain in scope:
+            for k, rec in facts.items():
+                if not k.startswith(domain + "."):
+                    continue
+                if oldest is None or float(rec.get("observed_at") or 0) < oldest[0]:
+                    oldest = (float(rec.get("observed_at") or 0), domain, k)
+        if oldest:
+            candidates.append({
+                "domain": oldest[1],
+                "title": "复核" + str((DOMAINS.get(oldest[1]) or {}).get("label") or oldest[1]),
+                "action": "probe_" + oldest[1],
+                "reason": "范围内事实均已覆盖，按最旧事实做变化复核",
+                "score": 1, "keys": [],
+            })
+    candidates.sort(key=lambda x: -int(x.get("score") or 0))
+    plan = {"selected": candidates[0] if candidates else None,
+            "considered": [{k: c.get(k) for k in ("domain", "title", "reason", "score")}
+                           for c in candidates[:6]],
+            "created_at": _now()}
+    return plan
+
+
+def _probe_hardware() -> dict:
+    from . import host_profile
+    p = host_profile.collect()
+    f = p.get("facts") or {}
+    plat = f.get("platform") or {}
+    return {"facts": {
+        "os": (plat.get("os") or {}).get("Caption") or plat.get("platform"),
+        "cpu": plat.get("cpu"),
+        "memory": plat.get("memory"),
+        "gpu": [g.get("Name") for g in (plat.get("gpu") or [])],
+        "disks": [{"device": x.get("device"), "total_gb": x.get("total_gb"),
+                   "free_gb": x.get("free_gb")} for x in (plat.get("disks") or [])],
+        "screen": plat.get("screen"),
+    }, "evidence": [str(host_profile.PROFILE_PATH)], "summary": "已读取本机硬件"}
+
+
+def _probe_software() -> dict:
+    from . import host_profile
+    p = host_profile.collect()
+    f = p.get("facts") or {}
+    apps = f.get("apps") or []
+    return {"facts": {"installed_apps": len(apps),
+                      "installed_sample": [a.get("name") for a in apps[:20]],
+                      "startup": f.get("startup") or [],
+                      "browsers": [b.get("name") for b in (f.get("browsers") or [])]},
+            "evidence": ["winreg"], "summary": "已读取系统软件与启动项"}
+
+
+def _probe_dev() -> dict:
+    from . import host_profile
+    d = host_profile._dev_tools()  # read-only
+    return {"facts": {"python": d.get("python"), "git": d.get("git"),
+                      "node": d.get("node"), "npm": d.get("npm")},
+            "evidence": ["subprocess:--version"], "summary": "已复查开发工具版本"}
+
+
+def _dir_facts(p: Path) -> dict:
+    out = {"path": str(p), "exists": p.is_dir(), "entries": 0, "files": 0}
+    if not p.is_dir():
+        return out
+    try:
+        with os.scandir(str(p)) as it:
+            for e in it:
+                out["entries"] += 1
+                try:
+                    if e.is_file(follow_symlinks=False):
+                        out["files"] += 1
+                except Exception:
+                    pass
+    except Exception:
+        pass
+    return out
+
+
+def _probe_files() -> dict:
+    home = Path(os.environ.get("USERPROFILE") or str(Path.home()))
+    return {"facts": {"desktop": _dir_facts(home / "Desktop"),
+                      "documents": _dir_facts(home / "Documents"),
+                      "downloads": _dir_facts(home / "Downloads")},
+            "evidence": [str(home)], "summary": "已盘点桌面/文档/下载目录"}
+
+
+def _probe_services() -> dict:
+    total = running = 0
+    try:
+        import psutil
+        for s in psutil.win_service_iter():
+            total += 1
+            try:
+                if s.status() == "running":
+                    running += 1
+            except Exception:
+                pass
+    except Exception:
+        pass
+    return {"facts": {"services_total": total, "services_running": running},
+            "evidence": ["psutil.win_service_iter"], "summary": "已盘点系统服务"}
+
+
+def _probe_processes() -> dict:
+    rows = []
+    try:
+        import psutil
+        for p in psutil.process_iter(["pid", "name", "memory_info"]):
+            try:
+                mi = p.info.get("memory_info")
+                rows.append({"pid": p.info.get("pid"), "name": p.info.get("name"),
+                             "rss_mb": round((mi.rss if mi else 0) / 1024 / 1024, 1)})
+            except Exception:
+                pass
+    except Exception:
+        pass
+    rows.sort(key=lambda x: -float(x.get("rss_mb") or 0))
+    return {"facts": {"top_processes": rows[:8]},
+            "evidence": ["psutil.process_iter"], "summary": "已读取高内存进程"}
+
+
+def _probe_network() -> dict:
+    rows = []
+    try:
+        import psutil
+        for name, addrs in psutil.net_if_addrs().items():
+            ips = []
+            for a in addrs:
+                if a.family.name in ("AF_INET", "AF_INET6"):
+                    ips.append(a.address)
+            rows.append({"name": name, "ips": ips[:4]})
+    except Exception:
+        pass
+    return {"facts": {"adapters": rows}, "evidence": ["psutil.net_if_addrs"],
+            "summary": "已读取网络接口"}
+
+
+def _probe_dgtf() -> dict:
+    py = len(list((ROOT / "dgtf_super_agent" / "src").rglob("*.py")))
+    reports = len(list((ROOT / "docs" / "reports").glob("*.json")))
+    log = ""
+    try:
+        r = subprocess.run(["git", "log", "--oneline", "-3"], cwd=str(ROOT),
+                           capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=10)
+        log = (r.stdout or "").strip().replace(chr(10), " | ")
+    except Exception:
+        pass
+    return {"facts": {"code_files": py, "reports": reports, "git_log": log[:800]},
+            "evidence": [str(ROOT)], "summary": "已复查 DGTF 工程与证据"}
+
+
+def _probe_tools() -> dict:
+    from . import self_kernel
+    caps = self_kernel.capabilities()
+    names = [c.get("label") or c.get("id") for c in (caps or [])
+             if c.get("available")]
+    return {"facts": {"capabilities": names}, "evidence": ["self_kernel.capabilities"],
+            "summary": "已复查工具能力"}
+
+
+PROBES = {
+    "hardware": _probe_hardware, "software": _probe_software,
+    "dev": _probe_dev, "files": _probe_files, "services": _probe_services,
+    "processes": _probe_processes, "network": _probe_network,
+    "dgtf": _probe_dgtf, "tools": _probe_tools,
+}
+
+
+def _state() -> dict:
+    return _load(STATE_PATH, {"enabled": True, "interval_s": INTERVAL,
+                              "last_run": 0, "runs": 0, "day": _today(),
+                              "day_runs": 0, "last_plan": {},
+                              "last_result": "", "next_plan": {}})
+
+
+def _save_state(d: dict) -> dict:
+    if d.get("day") != _today():
+        d["day"] = _today()
+        d["day_runs"] = 0
+    return _save(STATE_PATH, d)
+
+
+def status() -> dict:
+    d = _state()
+    scope = get_scope()
+    return {"ok": True, "enabled": bool(d.get("enabled", True)),
+            "interval_s": float(d.get("interval_s") or INTERVAL),
+            "runs": int(d.get("runs") or 0),
+            "day_runs": int(d.get("day_runs") or 0),
+            "last_run": d.get("last_run") or 0,
+            "last_run_iso": (time.strftime("%Y-%m-%dT%H:%M:%S",
+                                           time.localtime(d["last_run"]))
+                             if d.get("last_run") else ""),
+            "scope": scope, "scope_labels": _scope_labels(scope.get("domains") or []),
+            "last_plan": d.get("last_plan") or {},
+            "last_result": d.get("last_result") or "",
+            "next_plan": d.get("next_plan") or _plan().get("selected"),
+            "facts_count": len((get_facts().get("facts") or {})),
+            "mode": "knowledge-gap-planner",
+            "path": str(STATE_PATH)}
+
+
+def set_enabled(enabled: bool) -> dict:
+    d = _state()
+    d["enabled"] = bool(enabled)
+    _save_state(d)
+    return status()
+
+
+def run_once(force: bool = False) -> dict:
+    d = _state()
+    if not d.get("enabled", True):
+        return {"ok": True, "skipped": "disabled"}
+    now = time.time()
+    interval = float(d.get("interval_s") or INTERVAL)
+    if not force and d.get("last_run") and now - float(d["last_run"]) < interval:
+        return {"ok": True, "skipped": "not_due"}
+    if int(d.get("day_runs") or 0) >= MAX_PER_DAY:
+        return {"ok": True, "skipped": "daily_limit"}
+    plan = _plan()
+    goal = plan.get("selected")
+    if not goal:
+        return {"ok": True, "skipped": "no_candidate"}
+    domain = goal.get("domain")
+    fn = PROBES.get(domain)
+    if not fn:
+        return {"ok": False, "error": "unknown_domain:" + str(domain)}
+    try:
+        got = fn()
+    except Exception as exc:  # noqa: BLE001
+        got = {"facts": {}, "evidence": [],
+               "summary": "学习失败：%s: %s" % (type(exc).__name__,
+                                              str(exc)[:300])}
+    facts = got.get("facts") or {}
+    ok = bool(facts)
+    if ok:
+        _put_facts(domain, facts, got.get("evidence"), confidence=0.9)
+    d["runs"] = int(d.get("runs") or 0) + 1
+    d["day_runs"] = int(d.get("day_runs") or 0) + 1
+    d["last_run"] = now
+    d["last_plan"] = plan
+    d["last_result"] = ("成功" if ok else "失败") + "：" + str(got.get("summary") or "")
+    nxt = _plan()
+    d["next_plan"] = nxt.get("selected") or {}
+    _save_state(d)
+    try:
+        NOTES_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with NOTES_PATH.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"ts": _now(), "goal": goal, "ok": ok,
+                                 "summary": got.get("summary"),
+                                 "facts": list(facts)[:20],
+                                 "next": (nxt.get("selected") or {}).get("title")},
+                                ensure_ascii=False) + chr(10))
+    except Exception:
+        pass
+    try:
+        from . import self_kernel
+        self_kernel.append_journal({"type": "autonomous_learning",
+                                    "goal": goal.get("title"),
+                                    "reason": goal.get("reason"),
+                                    "ok": ok, "facts": list(facts)[:20],
+                                    "next": (nxt.get("selected") or {}).get("title")})
+    except Exception:
+        pass
+    next_title = str((nxt.get("selected") or {}).get("title") or "继续寻找知识缺口")
+    msg = ("【自主学习】第 %d 轮\n目标：%s\n依据：%s\n动作：%s\n结果：%s\n新事实：%s\n下一步：%s"
+           % (d["runs"], goal.get("title"), goal.get("reason"),
+              goal.get("action"), str(got.get("summary") or ""),
+              "、".join(list(facts)[:10]) or "无",
+              next_title))
+    try:
+        from . import self_messages
+        self_messages.push_sa(msg, kind="learning",
+                              refs=got.get("evidence") or [])
+    except Exception:
+        pass
+    return {"ok": True, "run": d["runs"], "goal": goal, "probe": domain,
+            "probe_ok": ok, "facts": list(facts),
+            "summary": got.get("summary"), "next": nxt.get("selected"),
+            "considered": plan.get("considered"), "message": msg,
+            "scope": get_scope(), "state": status()}
+
+
+def tick_if_due() -> dict:
+    try:
+        return run_once(force=False)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (type(exc).__name__,
+                                                   str(exc)[:300])}
+
+
+__all__ = ["status", "run_once", "tick_if_due", "set_enabled", "set_scope",
+           "maybe_scope", "get_scope", "get_facts", "DOMAINS"]

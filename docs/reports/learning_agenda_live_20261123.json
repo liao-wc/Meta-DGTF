@@ -1,0 +1,120 @@
+{
+ "schema": "dgtf.learning_agenda_live.v1",
+ "ts": "2026-11-23T21:37:00+08:00",
+ "app": "2.16.30",
+ "mode": "knowledge-gap-planner",
+ "enabled": true,
+ "scope": {
+  "domains": [
+   "hardware",
+   "software",
+   "dev",
+   "files",
+   "services",
+   "processes",
+   "network",
+   "dgtf",
+   "tools"
+  ],
+  "raw": "默认安全范围",
+  "updated_at": "2026-11-23T21:36:35"
+ },
+ "scope_labels": "本机硬件、系统软件、开发环境、用户目录、系统服务、运行进程、网络接口、DGTF 工程、工具能力",
+ "runs": 1,
+ "facts_count": 6,
+ "next_plan": {
+  "domain": "dev",
+  "title": "学习开发环境",
+  "action": "probe_dev",
+  "reason": "缺少 python、git、node、npm",
+  "score": 40,
+  "keys": [
+   "python",
+   "git",
+   "node",
+   "npm"
+  ]
+ },
+ "live_loop": {
+  "runs": 1,
+  "last_plan": {
+   "selected": {
+    "domain": "hardware",
+    "title": "学习本机硬件",
+    "action": "probe_hardware",
+    "reason": "缺少 os、cpu、memory、gpu、disks、screen",
+    "score": 60,
+    "keys": [
+     "os",
+     "cpu",
+     "memory",
+     "gpu",
+     "disks",
+     "screen"
+    ]
+   },
+   "considered": [
+    {
+     "domain": "hardware",
+     "title": "学习本机硬件",
+     "reason": "缺少 os、cpu、memory、gpu、disks、screen",
+     "score": 60
+    },
+    {
+     "domain": "dev",
+     "title": "学习开发环境",
+     "reason": "缺少 python、git、node、npm",
+     "score": 40
+    },
+    {
+     "domain": "software",
+     "title": "学习系统软件",
+     "reason": "缺少 installed_apps、startup、browsers",
+     "score": 30
+    },
+    {
+     "domain": "files",
+     "title": "学习用户目录",
+     "reason": "缺少 desktop、documents、downloads",
+     "score": 30
+    },
+    {
+     "domain": "dgtf",
+     "title": "学习DGTF 工程",
+     "reason": "缺少 code_files、reports、git_log",
+     "score": 30
+    },
+    {
+     "domain": "services",
+     "title": "学习系统服务",
+     "reason": "缺少 services_total、services_running",
+     "score": 20
+    }
+   ],
+   "created_at": "2026-11-23T21:35:29"
+  },
+  "next_plan": {
+   "domain": "dev",
+   "title": "学习开发环境",
+   "action": "probe_dev",
+   "reason": "缺少 python、git、node、npm",
+   "score": 40,
+   "keys": [
+    "python",
+    "git",
+    "node",
+    "npm"
+   ]
+  },
+  "autonomy_state": "idle"
+ },
+ "scope_chat_test": "已设置自主学习范围：本机硬件、系统软件、开发环境。下次学习只在此范围内自主选题。",
+ "ui": {
+  "ok": true,
+  "learning_line": [
+   "自主学习：开启 · 范围：本机硬件、系统软件、开发环境、用户目录、系统服务、运行进程、网络接口、DGTF 工程、工具能力 · 事实 6 · 下一目标：学习开发环境 · 已运行 1 次"
+  ]
+ },
+ "note": "首轮自主目标由空白事实库缺口生成：学习本机硬件；下一轮缺口评分选开发环境。",
+ "ok": true
+}
