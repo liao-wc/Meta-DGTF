@@ -1119,19 +1119,35 @@ def _direct_capability_result(task, c, emit=None):
         q = _re.sub(r"确认执行|找到后.*$", "", q).strip()[:300]
         if q:
             try:
-                from ..autonomous import WorkspaceTools as _WT
                 from ..web_search import search as _ws
-                tools = _WT(root, permission="workspace-write",
-                            search_fn=lambda query: _ws(query, max_results=5))
-                r = tools.call("web_search", {"query": q, "max_results": 5})
-                out = str((r or {}).get("output") or "")
-                ok = bool((r or {}).get("ok")) and bool(out.strip())
+                _rows, _status = _ws(q, max_results=5)
+                _rows = list(_rows or [])
+                _toks = [_x.lower() for _x in _re.findall(
+                    r"[A-Za-z0-9_]{4,}|[\u4e00-\u9fff]{2,4}", q)]
+                _hits = []
+                for _row in _rows:
+                    _blob = (str(_row.get("title") or "") + " "
+                             + str(_row.get("claim") or "") + " "
+                             + str(_row.get("url") or "")).lower()
+                    if not _toks or any(_t in _blob for _t in _toks):
+                        _hits.append(_row)
+                ok = bool(_hits)
                 ev = [{"type": "web_search", "tool": "web_search", "query": q,
-                       "ok": ok, "output_head": out[:1200]}]
+                       "ok": ok, "hits": len(_hits), "status": str(_status)[:120],
+                       "top": [{"title": str(x.get("title") or "")[:160],
+                                "url": str(x.get("url") or "")[:300]}
+                               for x in _hits[:5]]}]
                 if ok:
-                    ans = "找到证据（查询：%s）：\n%s" % (q, out[:3500])
+                    _lines = ["找到 %d 条相关证据（查询：%s）：" % (len(_hits), q)]
+                    for _i, _x in enumerate(_hits[:5], 1):
+                        _lines.append("[%d] %s\n    %s\n    %s" % (
+                            _i, str(_x.get("title") or "")[:200],
+                            str(_x.get("url") or "")[:300],
+                            str(_x.get("claim") or "")[:500]))
+                    ans = "\n".join(_lines)
                 else:
-                    ans = "未找到可用证据，无法确认。明确说不知道。"
+                    ans = ("未找到与「%s」相关的可用证据，无法确认。明确说不知道。"
+                           % q[:120])
                 return _direct_result("web_search", ok, ans, ev,
                                       "ok" if ok else "no_evidence")
             except Exception as exc:  # noqa: BLE001
