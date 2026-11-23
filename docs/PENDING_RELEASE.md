@@ -1,10 +1,14 @@
 # 待发布变更
 
-最后发布：App 2.10.60（2026-11-11）
+<!-- AUTO:RELEASE_STATUS:BEGIN -->
+最后发布：App 2.16.4（2026-11-23）
+<!-- AUTO:RELEASE_STATUS:END -->
+
+> 当前发布状态以上方自动区为准（由 `scripts/app_release.py` 写入）；以下历史条目的版本号为记录时点，不再手写更新。
 
 ## 待发布
 
-暂无。下一小批量节点：2.10.70。
+暂无。下一小批量节点按发布策略确定。
 
 ## 发布策略
 
@@ -13,7 +17,7 @@
 - 大改动：单独批量发布
 - 日常只提交代码，不每版发布
 - 不自动 git push
-- App 状态条显示当前版本 v2.10.60
+- App 状态条显示当前版本（版本号取自 APP_VERSION，不手写）
 - Super Agent 接管 DSH 守护：统一守护 App/DSH 状态，MALFORMED_RESPONSE 自动记录并标记重试
 - Super Agent 守护：DSH MALFORMED_RESPONSE 自动检测并重述（repairs=1 实机）
 - DSH 本对话入口任务强制由 Super Agent 接管（配置或前缀触发）

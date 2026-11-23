@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""App 版本一致性检查：APP_VERSION / 静态缓存串 / README / 发布说明 / CHANGELOG。"""
+"""App 版本一致性检查：APP_VERSION / 静态缓存串 / README / 发布说明 / CHANGELOG / PENDING_RELEASE。"""
 from __future__ import annotations
 import json, re, sys
 from pathlib import Path
@@ -31,6 +31,23 @@ def main():
     _naming = _read("dgtf_engine/dgtf_v2/NAMING.md")
     ck("NAMING 当前 App 版本", ("App | " + version) in _naming, version)
     ck("NAMING App 发布标签", ("app-V" + version) in _naming, version)
+    # 发布状态单源化：app_release 只重写自动标记区，这里校验其与 APP_VERSION 同步
+    pending = _read("docs/PENDING_RELEASE.md")
+    auto = re.search(
+        r"<!-- AUTO:RELEASE_STATUS:BEGIN -->(.*?)<!-- AUTO:RELEASE_STATUS:END -->",
+        pending, re.S)
+    released = ""
+    if auto:
+        rm = re.search(r"最后发布：App\s*([0-9]+\.[0-9]+\.[0-9]+)", auto.group(1))
+        released = rm.group(1) if rm else ""
+    ck("PENDING_RELEASE 自动区存在", bool(auto), "docs/PENDING_RELEASE.md")
+    # 单源化：整个文件只允许一处“最后发布”，且必须落在自动标记区内。
+    # 否则人工区残留的旧版本号会与自动区并存，单源校验形同虚设。
+    released_lines = re.findall(r"最后发布：App\s*([0-9]+\.[0-9]+\.[0-9]+)", pending)
+    ck("PENDING_RELEASE 发布状态仅一处", len(released_lines) == 1, released_lines)
+    ck("PENDING_RELEASE 最后发布=当前版本",
+       bool(released) and released == version,
+       "released=%s current=%s" % (released or "?", version))
     doc = {"ok": all(x["ok"] for x in checks), "version": version,
            "cache_tags": tags, "checks": checks}
     dst = ROOT / "docs" / "app_version_latest.json"
