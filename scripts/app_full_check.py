@@ -205,6 +205,23 @@ def main() -> int:
            "quality=%s ready=%s" % (_qs, _rr))
     except Exception as _exc_q:
         ck("雷达质量轴 = 真实 ready_rate", False, str(_exc_q)[:160])
+    def _which_tool(_name):
+        _exe = _name + ".exe"
+        for _part in os.environ.get("PATH", "").split(os.pathsep):
+            _p2 = Path(_part) / _exe
+            if _part and _p2.is_file():
+                return str(_p2)
+        for _base in (ROOT / "DGTF_runtime_deps" / "bin",
+                      Path(os.environ.get("LOCALAPPDATA", ""))
+                      / "Microsoft" / "WinGet" / "Packages"):
+            if not _base.is_dir():
+                continue
+            for _p2 in _base.rglob(_exe):
+                return str(_p2)
+        return ""
+    for _tool in ("ffmpeg", "ffprobe", "jq"):
+        _found = _which_tool(_tool)
+        ck("外部工具 " + _tool, bool(_found), _found or "not found")
     if os.environ.get("DGTF_UI_TEST", "1").strip().lower() not in ("0", "false", "off", "no"):
         try:
             _ui = subprocess.run([sys.executable, str(ROOT / "scripts" / "ui_automation_check.py"),

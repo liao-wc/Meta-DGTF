@@ -10,7 +10,7 @@
 - FastGate：python fast_gate.py
 
 ## 关键门禁
-- APP 完整检查：62 项
+- APP 完整检查：65 项
 - FastGate：41 项
 - App selftest：582/0
 - 冷启动预算：≤10s
