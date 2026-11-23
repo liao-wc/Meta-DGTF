@@ -82,6 +82,19 @@ def audit() -> dict:
     except Exception as exc:  # noqa: BLE001
         checks["sa_mcp_tools"] = {"ok": False, "error": str(exc)[:200]}
     try:
+        wb = Path(r"C:\\Users\\18432\\.workbuddy\\connectors\\default\\mcp.json")
+        _wb = json.loads(wb.read_text(encoding="utf-8")) if wb.is_file() else {}
+        checks["mcp:workbuddy_sa"] = {"ok": "sa-meta-dgtf" in (_wb.get("mcpServers") or {}),
+                                        "path": str(wb)}
+    except Exception as exc:  # noqa: BLE001
+        checks["mcp:workbuddy_sa"] = {"ok": False, "error": str(exc)[:200]}
+    try:
+        dsh = Path(r"C:\\Users\\18432\\.dsh\\profiles\\desktop\\cordis.patch.yml")
+        _dt = dsh.read_text(encoding="utf-8") if dsh.is_file() else ""
+        checks["mcp:dsh_entry"] = {"ok": "mcp-sa" in _dt, "path": str(dsh)}
+    except Exception as exc:  # noqa: BLE001
+        checks["mcp:dsh_entry"] = {"ok": False, "error": str(exc)[:200]}
+    try:
         from . import browser_mcp
         checks["browser_mcp"] = browser_mcp.available()
     except Exception as exc:  # noqa: BLE001
