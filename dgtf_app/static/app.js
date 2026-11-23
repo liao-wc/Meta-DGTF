@@ -22465,6 +22465,29 @@ function _saHistSearchRemote(q, showTest) {
       if ($st()) $st().textContent = '身份：' + ((st.identity || {}).name || '?')
         + ' · 版本 ' + ((st.identity || {}).version || '?')
         + ' · 能力 ' + avail.length + '/' + caps.length;
+      let iter = [];
+      try {
+        const ir = await api('/api/self/iterations?limit=5');
+        iter = (ir && ir.iterations) || [];
+      } catch (e2) {}
+      const ib = document.getElementById('sa-self-iterations');
+      if (ib) {
+        if (!iter.length) {
+          ib.textContent = '自我迭代：暂无记录（worktree → 测试 → 人工批准 → 合并/回滚）';
+        } else {
+          ib.innerHTML = iter.map(function (x) {
+            const id = esc(x.id || '');
+            const pending = x.status === 'pending_approval';
+            return '<div style="padding:2px 0;border-bottom:1px solid var(--hair)">['
+              + esc(x.status || '?') + '] ' + esc(String(x.hypothesis || '').slice(0, 100))
+              + (pending ? ' <button class="ghost" data-self-iter="' + id
+                  + '" data-ok="1" style="font-size:10px;padding:0 5px">批准</button>'
+                  + ' <button class="ghost" data-self-iter="' + id
+                  + '" data-ok="0" style="font-size:10px;padding:0 5px">拒绝</button>' : '')
+              + '</div>';
+          }).join('');
+        }
+      }
       if ($body()) {
         $body().textContent = [
           '身体：' + ((st.identity || {}).body || '?'),
@@ -22494,6 +22517,18 @@ function _saHistSearchRemote(q, showTest) {
       if ($body()) $body().textContent = '操作失败：' + String((e && e.message) || e).slice(0, 160);
     }
   }
+  async function selfIterationDecide(id, approve) {
+    try {
+      const r = await api('/api/self/iterate', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'decide', iteration_id: id, approve: !!approve })
+      });
+      if (window.__saToast) window.__saToast(r && r.ok ? (approve ? '已批准并合并' : '已拒绝') : '操作失败', r && r.ok ? 'ok' : 'err');
+    } catch (e) {
+      if (window.__saToast) window.__saToast('迭代操作失败', 'err');
+    }
+    refreshSelfPanel();
+  }
   function wire() {
     const r = document.getElementById('sa-self-refresh');
     if (r) r.addEventListener('click', refreshSelfPanel);
@@ -22503,6 +22538,12 @@ function _saHistSearchRemote(q, showTest) {
     if (u) u.addEventListener('click', function () { selfControl('resume'); });
     const s = document.getElementById('sa-self-stop');
     if (s) s.addEventListener('click', function () { selfControl('stop'); });
+    document.addEventListener('click', function (e) {
+      const b = e.target && e.target.closest && e.target.closest('[data-self-iter]');
+      if (!b) return;
+      e.preventDefault();
+      selfIterationDecide(b.getAttribute('data-self-iter'), b.getAttribute('data-ok') === '1');
+    });
     refreshSelfPanel();
     setInterval(function () {
       if (document.querySelector('#view-agent.active')) refreshSelfPanel();

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.18"
+APP_VERSION = "2.16.19"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20449,6 +20449,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "journal": _sk.journal(_lim)})
             except Exception as _exc_sj:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_sj)[:300]}, 500)
+        if p == "/api/self/iterations":
+            try:
+                from dgtf_super_agent.src import self_iteration as _si
+                _lim = int((q.get("limit") or ["30"])[0] or 30)
+                return self._json(_si.list_iterations(limit=_lim))
+            except Exception as _exc_sit:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_sit)[:300]}, 500)
         if p == "/api/self/skills":
             try:
                 from dgtf_super_agent.src import skill_lifecycle as _sl
@@ -24549,6 +24556,34 @@ class Handler(BaseHTTPRequestHandler):
                     str(_rp.get("control_token") or "")))
             except Exception as _exc_rc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rc)[:300]}, 500)
+        if p == "/api/self/iterate":
+            if not self._guard():
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import self_iteration as _si
+                _rp = self._read_json() or {}
+                _a = str(_rp.get("action") or "").lower()
+                if _a == "propose":
+                    return self._json(_si.propose(
+                        hypothesis=str(_rp.get("hypothesis") or ""),
+                        changes=_rp.get("changes") or [],
+                        test_cmd=str(_rp.get("test_cmd") or ""),
+                        label=str(_rp.get("label") or "")))
+                if _a == "decide":
+                    return self._json(_si.decide(
+                        iteration_id=str(_rp.get("iteration_id") or ""),
+                        approve=bool(_rp.get("approve")),
+                        decided_by=str(_rp.get("decided_by") or "human")))
+                if _a == "rollback":
+                    return self._json(_si.rollback(
+                        iteration_id=str(_rp.get("iteration_id") or "")))
+                if _a == "list":
+                    return self._json(_si.list_iterations(
+                        limit=int(_rp.get("limit") or 30)))
+                return self._json({"ok": False, "error": "bad_action"}, 400)
+            except Exception as _exc_si:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_si)[:300]}, 500)
         if p == "/api/self/learn":
             if not self._guard():
                 return

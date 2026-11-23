@@ -1,0 +1,48 @@
+{
+ "schema": "dgtf.self_iteration_m3.v1",
+ "ts": "2026-11-23T20:30:00+08:00",
+ "app": "2.16.19",
+ "api_probe": {
+  "propose": true,
+  "status": "pending_approval",
+  "main_file": false,
+  "reject": true,
+  "reject_status": "rejected"
+ },
+ "lab_isolated_clone": {
+  "propose": {
+   "ok": true,
+   "status": "pending_approval"
+  },
+  "main_before": false,
+  "decide": {
+   "ok": true,
+   "status": "merged",
+   "merge_head": "42f319e14d1a9e7a5d8ba8e5a4a698a32c2de427"
+  },
+  "main_after": true,
+  "rollback": {
+   "ok": true,
+   "status": "rolled_back"
+  },
+  "main_after_rollback": false
+ },
+ "controller": {
+  "worktree": "sparse",
+  "approval": "ApprovalStore pending",
+  "main_dirty": "blocked",
+  "rollback": "git revert -m 1"
+ },
+ "tests": "test_self_iteration 5 PASS",
+ "note": "实际主工作区当前有未提交改动，merge 会拒绝 main_dirty；在隔离干净 clone 中完成 propose→merge→rollback 全链路。",
+ "audit": {
+  "ok": true,
+  "rows": 300,
+  "broken": []
+ },
+ "ok": true,
+ "ui": {
+  "ok": true,
+  "text": "[rejected] M3 API probe: add harmless evidence note[failed] M3 API probe: add harmless evidence note[failed] M3 API probe: add harmless evidence note"
+ }
+}
