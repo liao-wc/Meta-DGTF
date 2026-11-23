@@ -99,6 +99,8 @@ DOMAINS = {
             "keys": ["sa_tools", "browser", "workbuddy", "dsh_entry"]},
     "ops": {"label": "运营结果", "ttl": 1800,
             "keys": ["account", "outcomes", "plan", "metrics"]},
+    "self": {"label": "自我状态", "ttl": 1800,
+             "keys": ["narrative", "feedback", "watchdog", "startup"]},
 }
 
 # User-required order: whole project -> source-code level -> system software/hardware.
@@ -114,6 +116,7 @@ ROADMAP = [
     {"id": "memory", "label": "长期记忆", "domains": ["memory"]},
     {"id": "mcp", "label": "MCP 体系", "domains": ["mcp"]},
     {"id": "ops", "label": "运营结果", "domains": ["ops"]},
+    {"id": "self", "label": "自我状态", "domains": ["self"]},
 ]
 DEFAULT_SCOPE = list(DOMAINS)
 
@@ -828,6 +831,32 @@ def _probe_ops() -> dict:
                       ((out.get("kpi") or {}).get("human_verification_blocked")))}
 
 
+
+def _probe_self() -> dict:
+    from . import self_narrative, self_feedback, watchdog
+    import json as _json
+    from pathlib import Path as _P
+    n = self_narrative.build(write=False)
+    fb = self_feedback.status() or {}
+    wd = watchdog.status() or {}
+    try:
+        startup = _json.loads((ROOT / "docs" / "app_startup_latest.json")
+                              .read_text(encoding="utf-8"))
+    except Exception:
+        startup = {}
+    return {"facts": {
+        "narrative": {"facts": n.get("facts"), "feedback_runs": n.get("feedback_runs")},
+        "feedback": {"runs": fb.get("runs"),
+                     "quiz": (fb.get("last_quiz") or {}).get("score")},
+        "watchdog": bool(wd.get("online")),
+        "startup": startup.get("startup_s"),
+    }, "evidence": ["docs/reports/sa_self_narrative.md",
+                    "docs/app_startup_latest.json"],
+        "summary": "已复查自我：叙事 %s 条事实 / 反馈 %s 轮 / watchdog %s / 启动 %ss"
+                   % (n.get("facts"), fb.get("runs"), bool(wd.get("online")),
+                      startup.get("startup_s"))}
+
+
 PROBES = {
     "hardware": _probe_hardware, "software": _probe_software,
     "code": _probe_code, "project": _probe_project,
@@ -849,6 +878,7 @@ PROBES = {
     "memory": _probe_memory,
     "mcp": _probe_mcp,
     "ops": _probe_ops,
+    "self": _probe_self,
     "dev": _probe_dev, "files": _probe_files, "services": _probe_services,
     "processes": _probe_processes, "network": _probe_network,
     "dgtf": _probe_dgtf, "tools": _probe_tools,
