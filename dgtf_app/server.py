@@ -7271,7 +7271,8 @@ def _sa_direct_capability_run(payload: dict):
     task = str((payload or {}).get("task") or "").strip()
     low = task
     _markers = ("自动项目", "全自动项目", "运行 shell 命令", "执行命令",
-                "运行命令", "搜索证据", "找证据", "查一下")
+                "运行命令", "搜索证据", "找证据", "查一下",
+                "调用 API", "调用API", "HTTP 请求", "HTTP请求")
     _is_direct = any(k in low for k in _markers)
     if not _is_direct:
         import re as _re
