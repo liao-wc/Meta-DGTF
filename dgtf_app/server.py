@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.69"
+APP_VERSION = "2.16.70"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20519,6 +20519,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/douyin_quality":
+            try:
+                from dgtf_super_agent.src import douyin_quality as _dyq
+                _qp = str((q.get("path") or ["docs/reports/douyin_day2_video_labeled_20261124.mp4"])[0] or "")
+                return self._json(_dyq.gate(_qp))
+            except Exception as _exc_dyq:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dyq)[:300]}, 500)
         if p == "/api/self/douyin_creator":
             try:
                 from dgtf_super_agent.src import douyin_creator as _dyc
@@ -25020,6 +25027,18 @@ class Handler(BaseHTTPRequestHandler):
                                             (_fr.get("quiz") or {}).get("total"))}
                 except Exception:
                     _feedback_msg = {"handled": False}
+                _quality_msg = {"handled": False}
+                try:
+                    import re as _re_quality
+                    if _re_quality.search(r"(抖音质量|发布门禁|质量门禁|AI标识)", _text):
+                        from dgtf_super_agent.src import douyin_quality as _dq2
+                        _qr = _dq2.gate("docs/reports/douyin_day2_video_labeled_20261124.mp4")
+                        _quality_msg = {"handled": True,
+                                        "answer": "抖音质量门禁：%s；分数 %s；原因 %s"
+                                        % ("通过" if _qr.get("pass") else "不通过",
+                                           _qr.get("score"), ",".join(_qr.get("reasons") or []) or "无")}
+                except Exception:
+                    _quality_msg = {"handled": False}
                 _creator_msg = {"handled": False}
                 try:
                     import re as _re_creator
@@ -25177,6 +25196,8 @@ class Handler(BaseHTTPRequestHandler):
                     _reply = str(_feedback_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
+                elif _quality_msg.get("handled"):
+                    _reply = str(_quality_msg.get("answer") or "")
                 elif _creator_msg.get("handled"):
                     _reply = str(_creator_msg.get("answer") or "")
                 elif _douyin_msg.get("handled"):
