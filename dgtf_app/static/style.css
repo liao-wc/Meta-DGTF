@@ -290,7 +290,7 @@ h1,h2,h3,.task-q,.item .t,.md p{text-wrap:pretty}
 
 .app-logo{display:block;width:24px;height:24px;object-fit:contain;flex:0 0 auto;border-radius:4px}
 
-.app-logo.big{width:46px;height:46px;border-radius:9px}
+.app-logo.big{width:40px;height:40px;border-radius:9px}
 
 .brand .sub{color:var(--t3);font-weight:500;font-size:12px;letter-spacing:.02em}
 
@@ -8573,13 +8573,15 @@ html body .app-logo{
   transition:filter .25s ease, box-shadow .25s ease;
   transform-origin:50% 50%;
   will-change:transform;
+  animation:taijiSpin 3.2s linear infinite;
 }
 html body .app-logo:hover{
-  animation:taijiSpin 3.2s linear infinite;
+  animation-play-state:paused;
   filter:drop-shadow(0 0 9px rgba(120,210,255,.75)) brightness(1.06);
   box-shadow:0 0 0 1px rgba(150,215,255,.55), 0 0 22px rgba(90,169,255,.55);
 }
 @keyframes taijiSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){
+  html body .app-logo,
   html body .app-logo:hover{animation:none}
 }
