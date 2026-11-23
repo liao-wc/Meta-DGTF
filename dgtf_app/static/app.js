@@ -1172,6 +1172,17 @@ function renderTasks() {
     retryBtn.dataset.retry = canRetry ? tid : '';
     retryBtn.textContent = (retryPending === tid) ? '重试中…' : '重试';
     retryBtn.disabled = !!retryPending;
+    /* 失败/终止后也允许直接继续新对话（不必先重试旧任务）。 */
+    let _cont = document.getElementById('rl-continue');
+    if (!_cont && retryBtn.parentNode) {
+      _cont = document.createElement('button');
+      _cont.id = 'rl-continue';
+      _cont.className = 'ghost';
+      _cont.textContent = '继续对话';
+      _cont.addEventListener('click', function () { saContinueConversation(false); });
+      retryBtn.parentNode.insertBefore(_cont, retryBtn.nextSibling);
+    }
+    if (_cont) _cont.classList.toggle('hidden', !canRetry);
   }
   const earlierBtn = $('#rl-earlier');
   if (earlierBtn) earlierBtn.classList.add('hidden');   // 只有 DSH 实时视图用
@@ -8504,6 +8515,18 @@ function showUnifiedSaHomeView() {
     + '</div>'
     + '</div>';
 }
+function saContinueConversation(newSession) {
+  try { setRunBtn('send'); } catch (_) {}
+  stopRequested = null;
+  retryPending = null;
+  if (newSession) {
+    try { dgtfAgentSession = ''; localStorage.removeItem('dgtf_agent_session'); } catch (_) {}
+  }
+  const q = $('#question');
+  if (q) { q.disabled = false; q.readOnly = false; q.focus(); }
+  if (window.__saToast) window.__saToast(newSession ? '已切换新会话，可继续输入' : '可以继续输入新消息', 'ok');
+}
+
 async function startUnifiedSaHome(question) {
   const task = String(question || "").trim();
   if (!task) return;
@@ -8744,9 +8767,16 @@ async function startUnifiedSaHome(question) {
     if (latest.status !== "done") {
       if (finalEl && !latest.final) {
         finalEl.innerHTML = '<div class="rl-line"><span class="rl-txt">任务未完成：'
-          + esc(String(latest.error || latest.status || "")) + "</span></div>";
+          + esc(String(latest.error || latest.status || "")) + "</span></div>"
+          + '<div class="rl-line"><span class="rl-txt">可以继续发送新消息；失败记录与产物保留。</span> '
+          + '<button id="sa-home-continue" class="ghost">继续对话</button> '
+          + '<button id="sa-home-new" class="ghost">换新会话</button></div>';
         const _rl2 = document.getElementById("sa-home-result-label");
         if (_rl2) _rl2.classList.remove("hidden");
+        const _c1 = document.getElementById("sa-home-continue");
+        if (_c1) _c1.addEventListener('click', function () { saContinueConversation(false); });
+        const _c2 = document.getElementById("sa-home-new");
+        if (_c2) _c2.addEventListener('click', function () { saContinueConversation(true); });
       }
     }
   } catch (e) {
@@ -8759,6 +8789,9 @@ async function startUnifiedSaHome(question) {
     clearInterval(window.__saHomeTimelineTimer);
     window.__saHomeTimelineTimer = null;
   }
+  try { setRunBtn('send'); } catch (_) {}
+  const _qfin = document.getElementById('question');
+  if (_qfin) { _qfin.disabled = false; _qfin.readOnly = false; }
   body.scrollTop = body.scrollHeight;
 }
 async function startDgtfAgentRun(question) {
