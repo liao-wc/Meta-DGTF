@@ -1,0 +1,5109 @@
+{
+ "ok": true,
+ "generated_at": 1795425063.1141772,
+ "counts": {
+  "packed": 195,
+  "md": 729,
+  "run_json": 216,
+  "verified": 26,
+  "needs_evidence": 5,
+  "unverified": 164,
+  "answer_ready_false": 177,
+  "missing_quality": 0,
+  "stale_30d": 0
+ },
+ "qualities": {
+  "unverified": 164,
+  "verified": 26,
+  "needs_evidence": 5
+ },
+ "top_flags": [
+  [
+   "duty_short",
+   117
+  ],
+  [
+   "all_closure_unavailable",
+   115
+  ],
+  [
+   "core_audit_gaps",
+   93
+  ],
+  [
+   "all_closure_gaps",
+   37
+  ],
+  [
+   "probe_no_target_covered",
+   25
+  ],
+  [
+   "position_all_same_structural",
+   21
+  ],
+  [
+   "lazy_empty",
+   20
+  ],
+  [
+   "action_incomplete",
+   16
+  ],
+  [
+   "expand_imbalanced_benign",
+   15
+  ],
+  [
+   "not_do_missing",
+   14
+  ],
+  [
+   "no_amp_at_all",
+   9
+  ],
+  [
+   "no_amp_candidates",
+   8
+  ],
+  [
+   "expand_imbalanced",
+   5
+  ],
+  [
+   "unsaid_overused(3)",
+   4
+  ],
+  [
+   "unsaid_overused(4)",
+   4
+  ],
+  [
+   "too_many_amp_candidates(73%)",
+   3
+  ],
+  [
+   "too_many_amp_candidates(100%)",
+   3
+  ],
+  [
+   "candidates_backfilled(sc:8)",
+   2
+  ],
+  [
+   "unsaid_overused(5)",
+   2
+  ],
+  [
+   "position_all_same",
+   2
+  ]
+ ],
+ "top_stops": [],
+ "routes": {
+  "0,1,both,all": 92,
+  "0,1": 20,
+  "1,0": 62,
+  "0,1,0,both,all": 4,
+  "1,0,1,both,all": 6
+ },
+ "run_status": {
+  "done": 150,
+  "interrupted": 33,
+  "cancelled": 12,
+  "paused": 3,
+  "error": 18
+ },
+ "duplicate_questions": 17,
+ "missing_md_n": 15,
+ "missing_pack_n": 549,
+ "filters": {
+  "since": "2026-11-01",
+  "limit": 200,
+  "first_pack_ts": "2026-10-27T06:17:18",
+  "window": {
+   "packed": 195,
+   "md": 729,
+   "run": 216
+  }
+ },
+ "strata": {
+  "by_year": {
+   "packed": {
+    "2026": 195
+   },
+   "md": {
+    "2026": 729
+   },
+   "run": {
+    "2026": 216
+   }
+  },
+  "by_origin": {
+   "packed": {
+    "root": 195
+   },
+   "md": {
+    "root": 729
+   },
+   "run": {
+    "root": 216
+   }
+  },
+  "by_source": {
+   "packed": {
+    "direct": 89,
+    "other": 1,
+    "patrol": 11,
+    "run:Meta-DGTF-V2.2.120.py/daosheng": 2,
+    "run:Meta-DGTF-V2.2.123.py/daosheng": 5,
+    "run:Meta-DGTF-V2.2.124.py": 1,
+    "run:Meta-DGTF-V2.2.124.py/daosheng": 5,
+    "run:Meta-DGTF-V2.2.125.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.126.py/daosheng": 1,
+    "run:Meta-DGTF-V2.3.0.py": 19,
+    "run:Meta-DGTF-V2.3.1.py/daosheng": 4,
+    "run:Meta-DGTF-V2.4.0.py": 1,
+    "run:Meta-DGTF-V2.4.1.py": 3,
+    "run:Meta-DGTF-V2.4.1.py/daosheng": 1,
+    "run:_dev_Meta-DGTF-V2.4.0.py": 1,
+    "run_task": 50
+   },
+   "md": {
+    "direct": 541,
+    "other": 2,
+    "run:Meta-DGTF-V2.2.120.py/daosheng": 2,
+    "run:Meta-DGTF-V2.2.123.py/daosheng": 5,
+    "run:Meta-DGTF-V2.2.124.py": 1,
+    "run:Meta-DGTF-V2.2.124.py/daosheng": 5,
+    "run:Meta-DGTF-V2.2.125.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.126.py/daosheng": 1,
+    "run:Meta-DGTF-V2.3.0.py": 20,
+    "run:Meta-DGTF-V2.3.1.py/daosheng": 8,
+    "run:Meta-DGTF-V2.4.0.py": 1,
+    "run:Meta-DGTF-V2.4.1.py": 3,
+    "run:Meta-DGTF-V2.4.1.py/daosheng": 11,
+    "run:_dev_Meta-DGTF-V2.4.0.py": 1,
+    "run_task": 127
+   },
+   "run": {
+    "run:Meta-DGTF-V2.2.120.py/daosheng": 4,
+    "run:Meta-DGTF-V2.2.121.py/daosheng": 2,
+    "run:Meta-DGTF-V2.2.122.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.123.py/daosheng": 12,
+    "run:Meta-DGTF-V2.2.124.py": 31,
+    "run:Meta-DGTF-V2.2.124.py/daosheng": 41,
+    "run:Meta-DGTF-V2.2.125.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.126.py/daosheng": 3,
+    "run:Meta-DGTF-V2.3.0.py": 25,
+    "run:Meta-DGTF-V2.3.0.py/daosheng": 6,
+    "run:Meta-DGTF-V2.3.1.py/daosheng": 14,
+    "run:Meta-DGTF-V2.4.0.py": 1,
+    "run:Meta-DGTF-V2.4.0.py/daosheng": 2,
+    "run:Meta-DGTF-V2.4.1.py": 6,
+    "run:Meta-DGTF-V2.4.1.py/daosheng": 65,
+    "run:_dev_Meta-DGTF-V2.4.0.py": 2
+   }
+  },
+  "by_engine": {
+   "unknown": 151,
+   "Meta-DGTF-V2.3.0.py": 19,
+   "Meta-DGTF-V2.2.124.py": 6,
+   "Meta-DGTF-V2.2.123.py": 5,
+   "Meta-DGTF-V2.3.1.py": 4,
+   "Meta-DGTF-V2.4.1.py": 4,
+   "Meta-DGTF-V2.2.120.py": 2,
+   "Meta-DGTF-V2.2.125.py": 1,
+   "Meta-DGTF-V2.2.126.py": 1,
+   "_dev_Meta-DGTF-V2.4.0.py": 1,
+   "Meta-DGTF-V2.4.0.py": 1
+  },
+  "by_pairing": {
+   "both": 180,
+   "md_only": 549,
+   "packed_only": 15
+  },
+  "gap_reasons": {
+   "packed_missing_current": 534,
+   "run_without_packed": 15,
+   "answer_not_ready": 15
+  },
+  "gap_by_year": {
+   "packed_missing_current": {
+    "2026": 534
+   },
+   "run_without_packed": {
+    "2026": 15
+   },
+   "answer_not_ready": {
+    "2026": 15
+   }
+  },
+  "gap_by_source": {
+   "packed_missing_current": {
+    "direct": 456,
+    "other": 1,
+    "run_task": 77
+   },
+   "run_without_packed": {
+    "run:Meta-DGTF-V2.3.0.py": 1,
+    "run:Meta-DGTF-V2.3.1.py/daosheng": 4,
+    "run:Meta-DGTF-V2.4.1.py/daosheng": 10
+   },
+   "answer_not_ready": {
+    "direct": 4,
+    "patrol": 11
+   }
+  },
+  "answer_ready_false_by_year": {
+   "2026": 177
+  },
+  "answer_ready_false_by_source": {
+   "direct": 85,
+   "other": 1,
+   "patrol": 11,
+   "run:Meta-DGTF-V2.2.120.py/daosheng": 2,
+   "run:Meta-DGTF-V2.2.123.py/daosheng": 3,
+   "run:Meta-DGTF-V2.2.124.py/daosheng": 2,
+   "run:Meta-DGTF-V2.2.125.py/daosheng": 1,
+   "run:Meta-DGTF-V2.2.126.py/daosheng": 1,
+   "run:Meta-DGTF-V2.3.0.py": 12,
+   "run:Meta-DGTF-V2.3.1.py/daosheng": 4,
+   "run:Meta-DGTF-V2.4.1.py": 3,
+   "run:Meta-DGTF-V2.4.1.py/daosheng": 1,
+   "run:_dev_Meta-DGTF-V2.4.0.py": 1,
+   "run_task": 50
+  },
+  "answer_ready_false_reasons": {
+   "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件": 35,
+   "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。": 25,
+   "回答契约已补齐；内容仍需外部验证": 16,
+   "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。": 16,
+   "路线回答契约缺失：整合后的回答": 11,
+   "答案未针对本题（答案为空）": 10,
+   "路线回答契约缺失：保留的张力/未判定、残余风险、证伪条件": 10,
+   "未就绪：过程合同=通过，原始就绪=否，答案质量=unverified，题型=fact": 8,
+   "路线回答契约缺失：整合后的回答、保留的张力/未判定、残余风险、证伪条件": 7,
+   "路线回答契约缺失：构造出的结构、证据/可检验动作、仍然空白的部分、证伪条件": 7,
+   "体力耗尽（预算截断），不视为 ready": 6,
+   "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=decision": 5,
+   "事实证据未覆盖题面/无官方依据": 4,
+   "V2 composer：已组装，尚未做外部事实核验": 4,
+   "事实未 answered 或四层不齐": 3,
+   "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=reasoning": 2,
+   "尚未到终点，继续": 2,
+   "未就绪：过程合同=通过，原始就绪=否，答案质量=unverified，题型=boundary": 1,
+   "答案未针对本题（答案为空）；跨视角一致性不足（α=0.200 < 0.667（低于 Krippendorff 下限））": 1,
+   "答案未针对本题（答案为空）；跨视角一致性不足（α=-0.500 < 0.667（低于 Krippendorff 下限））": 1
+  },
+  "answer_ready_false_flags": {
+   "all_closure_unavailable": 113,
+   "duty_short": 103,
+   "core_audit_gaps": 91,
+   "all_closure_gaps": 37,
+   "probe_no_target_covered": 23,
+   "position_all_same_structural": 19,
+   "lazy_empty": 19,
+   "action_incomplete": 15,
+   "not_do_missing": 14,
+   "expand_imbalanced_benign": 13,
+   "no_amp_at_all": 9,
+   "no_amp_candidates": 8,
+   "expand_imbalanced": 5,
+   "unsaid_overused(4)": 4,
+   "unsaid_overused(3)": 3,
+   "too_many_amp_candidates(100%)": 3,
+   "position_all_same": 2,
+   "unsaid_overused(7)": 2,
+   "candidates_backfilled(sc:8)": 1,
+   "ing_rephrased_direct(85%)": 1
+  }
+ },
+ "answer_ready_false_samples": [
+  {
+   "file": "20261101_125659_前三季度规上工业企业利润同比增长155.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.2.120.py/daosheng",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=reasoning",
+   "flags": [
+    "duty_short"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261101_143046_生态环境部发布中国应对气候变化的政策与.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.2.120.py/daosheng",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "事实未 answered 或四层不齐",
+   "flags": [
+    "probe_no_target_covered"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261101_210941_20261101版本探针33等于几.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.2.123.py/daosheng",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "事实未 answered 或四层不齐",
+   "flags": [
+    "duty_short"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261101_211802_水的沸点在标准大气压下是多少摄氏度.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "答案未针对本题（答案为空）",
+   "flags": [
+    "duty_short",
+    "position_all_same_structural",
+    "probe_no_target_covered",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261101_232812_下一个改变生活的科技是什么.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.2.123.py/daosheng",
+   "engine": "unknown",
+   "quality": "needs_evidence",
+   "reason": "事实证据未覆盖题面/无官方依据",
+   "flags": [
+    "duty_short"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261101_233620_记忆到底存储在大脑的哪里.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.2.123.py/daosheng",
+   "engine": "unknown",
+   "quality": "needs_evidence",
+   "reason": "事实证据未覆盖题面/无官方依据",
+   "flags": [
+    "duty_short"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261102_071359_2025年全球主要经济体的GDP增速分别.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "verified",
+   "reason": "事实未 answered 或四层不齐",
+   "flags": [
+    "probe_no_target_covered",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261102_191805_考古工作“十五五”规划将重点推进哪些项目.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.2.124.py/daosheng",
+   "engine": "unknown",
+   "quality": "verified",
+   "reason": "体力耗尽（预算截断），不视为 ready",
+   "flags": [
+    "duty_short"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261103_070416_为什么城市热岛效应在夜间比白天更明显.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=reasoning",
+   "flags": [
+    "candidates_backfilled(sc:8)",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261103_071430_11月3日火木伴月天象如何观测.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.2.124.py/daosheng",
+   "engine": "unknown",
+   "quality": "verified",
+   "reason": "体力耗尽（预算截断），不视为 ready",
+   "flags": [
+    "duty_short"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261103_130938_最具有价值的AI应用场景有哪些.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "未就绪：过程合同=通过，原始就绪=否，答案质量=unverified，题型=fact",
+   "flags": [
+    "duty_short",
+    "ing_rephrased_direct(85%)"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261103_134214_成本字段验证22等于几.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.2.125.py/daosheng",
+   "engine": "unknown",
+   "quality": "needs_evidence",
+   "reason": "事实证据未覆盖题面/无官方依据",
+   "flags": [
+    "duty_short",
+    "ing_rephrased_direct(73%)"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261103_145610_V22126自反馈信号验证22.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.2.126.py/daosheng",
+   "engine": "unknown",
+   "quality": "needs_evidence",
+   "reason": "事实证据未覆盖题面/无官方依据",
+   "flags": [
+    "duty_short"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261104_010923_研发是否允许使用外部云API处理非敏.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.3.0.py",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "未就绪：过程合同=通过，原始就绪=否，答案质量=unverified，题型=boundary",
+   "flags": [
+    "duty_short"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261104_012039_质量重试是否应从事实题扩展到推理题.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.3.0.py",
+   "engine": "unknown",
+   "quality": "verified",
+   "reason": "体力耗尽（预算截断），不视为 ready",
+   "flags": [
+    "all_candidate_drift(71%)",
+    "duty_short"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261104_012923_DGTF深度分析应保留独立dgtf.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.3.0.py",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "未就绪：过程合同=通过，原始就绪=否，答案质量=unverified，题型=fact",
+   "flags": [
+    "all_candidate_drift(67%)",
+    "ing_rephrased_direct(78%)",
+    "position_all_same_structural"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261104_014942_EML的元认知记忆是否应影响laye.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.3.0.py",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=decision",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261104_020648_产物索引继续签名缓存还是改为增量索引.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.3.0.py",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "未就绪：过程合同=通过，原始就绪=否，答案质量=unverified，题型=fact",
+   "flags": [
+    "too_many_amp_candidates(73%)"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261104_023254_DSH守护巡检间隔应固定还是自适应.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.3.0.py",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "未就绪：过程合同=通过，原始就绪=否，答案质量=unverified，题型=fact",
+   "flags": [],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261104_024853_EML应继续学习调度策略还是扩展到认.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.3.0.py",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "未就绪：过程合同=通过，原始就绪=否，答案质量=unverified，题型=fact",
+   "flags": [],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261104_025316_远程访问默认开放还是显式白名单.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.3.0.py",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "未就绪：过程合同=通过，原始就绪=否，答案质量=unverified，题型=fact",
+   "flags": [
+    "all_candidate_drift(72%)",
+    "duty_short",
+    "all_closure_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261104_031339_App是否应内置本地模型下载与校验.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.3.0.py",
+   "engine": "unknown",
+   "quality": "verified",
+   "reason": "体力耗尽（预算截断），不视为 ready",
+   "flags": [
+    "duty_short",
+    "probe_no_target_covered"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261104_032434_决策备忘是否应支持Markdown导.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.3.0.py",
+   "engine": "unknown",
+   "quality": "verified",
+   "reason": "体力耗尽（预算截断），不视为 ready",
+   "flags": [
+    "all_candidate_drift(54%)",
+    "duty_short",
+    "unsaid_overused(4)"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261104_032953_App静态资源应使用构建产物还是手工维.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.3.0.py",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "未就绪：过程合同=通过，原始就绪=否，答案质量=unverified，题型=fact",
+   "flags": [
+    "ing_rephrased_direct(50%)",
+    "ing_rephrased_direct(77%)",
+    "position_all_same_structural"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261104_034859_报告是否应强制引用evidence_i.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.3.0.py",
+   "engine": "unknown",
+   "quality": "verified",
+   "reason": "体力耗尽（预算截断），不视为 ready",
+   "flags": [
+    "expand_imbalanced_benign",
+    "too_many_amp_candidates(67%)",
+    "too_many_amp_candidates(88%)"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261104_053142_本地推理链路应继续使用torch还是.packed.json",
+   "year": "2026",
+   "source": "run:_dev_Meta-DGTF-V2.4.0.py",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "未就绪：过程合同=通过，原始就绪=否，答案质量=unverified，题型=fact",
+   "flags": [
+    "expand_imbalanced_benign"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261104_233432_濡備綍鐞嗚В鍒涢犱笌绉簭鐨勫叧绯伙紵.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "答案未针对本题（答案为空）；跨视角一致性不足（α=0.200 < 0.667（低于 Krippendorff 下限））",
+   "flags": [
+    "duty_short",
+    "probe_no_target_covered",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_020043_如何理解创造与秩序的关系.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=decision",
+   "flags": [
+    "duty_short",
+    "probe_no_target_covered",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_021125_如何理解创造与秩序的关系.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=decision",
+   "flags": [
+    "lazy_empty",
+    "probe_no_target_covered",
+    "too_many_amp_candidates(79%)",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_023906_如何理解创造与秩序的关系.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=decision",
+   "flags": [
+    "duty_short",
+    "probe_no_target_covered",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_025521_如何理解创造与秩序的关系.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "答案未针对本题（答案为空）；跨视角一致性不足（α=-0.500 < 0.667（低于 Krippendorff 下限））",
+   "flags": [
+    "action_incomplete",
+    "duty_short",
+    "lazy_empty",
+    "not_do_missing",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_055659_如何理解创造与秩序的关系.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "答案未针对本题（答案为空）；跨视角一致性不足（α=-0.403 < 0.667（低于 Krippendorff 下限））",
+   "flags": [
+    "action_incomplete",
+    "duty_short",
+    "expand_imbalanced_benign",
+    "no_amp_candidates",
+    "not_do_missing",
+    "position_all_same_structural",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_062957_如何理解创造与秩序的关系.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=decision",
+   "flags": [
+    "action_incomplete",
+    "lazy_empty",
+    "not_do_missing",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_072501_如何理解创造与秩序的关系.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "verified",
+   "reason": "答案是子问题清单，不是关系综合答案；跨视角一致性不足（α=-0.200 < 0.667（低于 Krippendorff 下限））",
+   "flags": [
+    "action_incomplete",
+    "lazy_empty",
+    "not_do_missing",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_122901_路由矩阵验收-dialectic_asc.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "答案未针对本题（答案为空）",
+   "flags": [
+    "duty_short",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_122941_路由矩阵验收-descend.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "答案未针对本题（答案为空）",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_123010_路由矩阵验收-ascend.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "答案未针对本题（答案为空）",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_123043_路由矩阵验收-dialectic_des.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "答案未针对本题（答案为空）",
+   "flags": [
+    "duty_short",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_125210_访问契约验收.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "答案未针对本题（答案为空）",
+   "flags": [
+    "duty_short",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_125307_访问契约验收2.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "答案未针对本题（答案为空）",
+   "flags": [
+    "duty_short",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_131818_回答契约审计验收.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "答案未针对本题（答案为空）",
+   "flags": [
+    "duty_short",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_132140_回答契约门验收.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "答案未针对本题（答案为空）",
+   "flags": [
+    "duty_short",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_132522_证伪要求验收.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "答案未针对本题（答案为空）",
+   "flags": [
+    "duty_short",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_134202_最终契约门验收.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_144039_如何理解创造与秩序的关系.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "回答契约已补齐；内容仍需外部验证",
+   "flags": [
+    "probe_no_target_covered",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_151418_App 全链路真跑：规则如何影响创新？.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.3.1.py/daosheng",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：整合后的回答",
+   "flags": [
+    "duty_short",
+    "probe_no_target_covered",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_154533_如何理解创造与秩序的关系.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "回答契约已补齐；内容仍需外部验证",
+   "flags": [
+    "unsaid_overused(3)"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_165234_运行状态跳层零成本验证.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：整合后的回答、保留的张力/未判定、残余风险、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_173812_如何理解创造与秩序的关系.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "回答契约已补齐；内容仍需外部验证",
+   "flags": [
+    "probe_no_target_covered",
+    "too_many_amp_candidates(85%)",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_174827_路线契约审计验收.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：整合后的回答、保留的张力/未判定、残余风险、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_175732_自动policy零成本验证.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：整合后的回答、保留的张力/未判定、残余风险、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_182308_如何理解创造与秩序的关系.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：整合后的回答、保留的张力/未判定、残余风险、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_190800_规则如何影响创新.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "回答契约已补齐；内容仍需外部验证",
+   "flags": [
+    "action_incomplete",
+    "probe_no_target_covered",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_205035_大螺旋外层零成本验证.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：整合后的回答、保留的张力/未判定、残余风险、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_205913_宇宙为什么存在.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "probe_no_target_covered",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_210056_宇宙为什么存在.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：构造出的结构、证据/可检验动作、仍然空白的部分、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_212055_宇宙为什么存在.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_212250_宇宙为什么存在.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：构造出的结构、证据/可检验动作、仍然空白的部分、证伪条件",
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_212448_宇宙为什么存在.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：保留的张力/未判定、残余风险、证伪条件",
+   "flags": [
+    "probe_no_target_covered",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_212622_宇宙为什么存在.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：整合后的回答、保留的张力/未判定、残余风险、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_213533_宇宙为什么存在.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "probe_no_target_covered",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_213740_宇宙为什么存在.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：保留的张力/未判定、残余风险、证伪条件",
+   "flags": [
+    "probe_no_target_covered",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_213941_宇宙为什么存在.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：保留的张力/未判定、残余风险、证伪条件",
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_214146_宇宙为什么存在.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：保留的张力/未判定、残余风险、证伪条件",
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_220018_宇宙为什么存在.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_220753_宇宙为什么存在.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_220820_宇宙为什么存在.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_221329_宇宙为什么存在.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261105_221716_宇宙为什么存在.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "回答契约已补齐；内容仍需外部验证",
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261106_000920_宇宙为什么存在.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261106_000942_宇宙为什么存在.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261106_001005_宇宙为什么存在.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261106_004448_宇宙为什么存在.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "回答契约已补齐；内容仍需外部验证",
+   "flags": [
+    "probe_no_target_covered",
+    "unsaid_overused(3)"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261106_053200_宇宙为什么存在.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "回答契约已补齐；内容仍需外部验证",
+   "flags": [
+    "unsaid_overused(4)"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261106_073451_宇宙为什么存在.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "回答契约已补齐；内容仍需外部验证",
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261106_092409_PausedUIE2E.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.3.1.py/daosheng",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：构造出的结构、证据/可检验动作、仍然空白的部分、证伪条件",
+   "flags": [
+    "duty_short",
+    "lazy_empty",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261106_124839_帧栈暂停恢复E2E.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.3.1.py/daosheng",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：构造出的结构、证据/可检验动作、仍然空白的部分、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261106_130100_帧栈修复后E2E.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.3.1.py/daosheng",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：构造出的结构、证据/可检验动作、仍然空白的部分、证伪条件",
+   "flags": [
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261106_130455_帧栈settle后E2E.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：构造出的结构、证据/可检验动作、仍然空白的部分、证伪条件",
+   "flags": [
+    "lazy_empty",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261108_181812_2024年中国GDP总量是多少亿元.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "duty_short",
+    "expand_imbalanced",
+    "position_all_same_structural",
+    "too_many_amp_candidates(100%)",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261108_181935_长江的长度是多少千米.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "needs_evidence",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "duty_short",
+    "expand_imbalanced",
+    "no_amp_at_all",
+    "no_amp_candidates",
+    "position_all_same_structural",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "duty_short",
+    "position_all_same",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261108_221201_如何理解创造与秩序的关系.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：整合后的回答",
+   "flags": [
+    "action_incomplete",
+    "duty_short",
+    "not_do_missing",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261108_221356_如何理解创造与秩序的关系.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：保留的张力/未判定、残余风险、证伪条件",
+   "flags": [
+    "action_incomplete",
+    "duty_short",
+    "not_do_missing",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261108_221507_如何理解创造与秩序的关系.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "V2 composer：已组装，尚未做外部事实核验",
+   "flags": [
+    "action_incomplete",
+    "duty_short",
+    "not_do_missing",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261108_221646_如何理解创造与秩序的关系.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "V2 composer：已组装，尚未做外部事实核验",
+   "flags": [
+    "action_incomplete",
+    "duty_short",
+    "not_do_missing",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261108_221734_如何理解创造与秩序的关系.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "V2 composer：已组装，尚未做外部事实核验",
+   "flags": [
+    "action_incomplete",
+    "duty_short",
+    "not_do_missing",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261108_222440_如何理解创造与秩序的关系.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：整合后的回答",
+   "flags": [
+    "action_incomplete",
+    "duty_short",
+    "expand_imbalanced_benign",
+    "no_amp_candidates",
+    "not_do_missing",
+    "position_all_same_structural",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261108_222556_如何理解创造与秩序的关系.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：整合后的回答",
+   "flags": [
+    "action_incomplete",
+    "duty_short",
+    "expand_imbalanced_benign",
+    "no_amp_candidates",
+    "not_do_missing",
+    "position_all_same_structural",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261109_052802_B模式自检道是什么.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "V2 composer：已组装，尚未做外部事实核验",
+   "flags": [
+    "probe_no_target_covered"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261109_054803_V1生成链自检你好.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "probe_no_target_covered",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261109_173752_北京首次发现隋代长城遗存对长城史研究意.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "position_all_same_structural",
+    "all_closure_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261109_233837_截至10月末我国外汇储备34052亿美元.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "action_incomplete",
+    "duty_short",
+    "expand_imbalanced_benign",
+    "no_amp_at_all",
+    "not_do_missing",
+    "position_all_same_structural",
+    "all_closure_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261110_053559_前三季度全国地表水ⅠⅢ类水质861.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "duty_short",
+    "expand_imbalanced_benign",
+    "no_amp_at_all",
+    "position_all_same_structural",
+    "all_closure_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261110_114247_什么是心医融合请用一句话说明.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "duty_short",
+    "no_amp_at_all",
+    "all_closure_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261111_002922_中国在希腊首个联合考古项目取得哪些阶段性.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "duty_short",
+    "lazy_empty",
+    "all_closure_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261111_062906_北京团队自研Argus机器学习模型上.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "duty_short",
+    "lazy_empty",
+    "too_many_amp_candidates(70%)",
+    "all_closure_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261111_092852_深度分析SuperAgent如何集.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：整合后的回答",
+   "flags": [
+    "action_incomplete",
+    "duty_short",
+    "no_amp_at_all",
+    "not_do_missing",
+    "position_all_same_structural",
+    "all_closure_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261111_172748_我国天文学家提出磁制动刹车模型如何.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "action_incomplete",
+    "duty_short",
+    "not_do_missing",
+    "too_many_amp_candidates(100%)",
+    "all_closure_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261113_212205_2026北京公众考古季闭幕式发布了哪些.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "probe_no_target_covered",
+    "unsaid_overused(7)",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261115_162913_HTTP200状态码表示什么.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261115_165728_HTTP200状态码表示什么.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261115_171328_HTTP200状态码表示什么.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261115_175306_HTTP200状态码表示什么.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "回答契约修复后仍缺失：构造出的结构、仍然空白的部分",
+   "flags": [
+    "duty_short",
+    "expand_imbalanced",
+    "expand_imbalanced_benign",
+    "lazy_empty",
+    "no_amp_at_all",
+    "position_all_same_structural",
+    "all_closure_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261115_181724_HTTP201状态码表示什么.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "回答契约已补齐；内容仍需外部验证",
+   "flags": [
+    "expand_imbalanced",
+    "expand_imbalanced_benign",
+    "lazy_empty",
+    "no_amp_at_all",
+    "no_amp_candidates",
+    "position_all_same_structural",
+    "all_closure_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261115_183036_2026年11月中国疾控健康防护提示重点.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "duty_short",
+    "expand_imbalanced_benign",
+    "no_amp_at_all",
+    "position_all_same_structural",
+    "too_many_amp_candidates(100%)",
+    "all_closure_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261115_184054_质量重试是否应从事实题扩展到推理题.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：整合后的回答",
+   "flags": [
+    "duty_short",
+    "expand_imbalanced",
+    "ing_rephrased_direct(100%)",
+    "lazy_empty",
+    "no_amp_at_all",
+    "position_all_same",
+    "position_all_same_structural",
+    "all_closure_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261118_183054_SuperAgent启动自检检查.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.4.1.py",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "duty_short",
+    "all_closure_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261119_114807_SuperAgent启动自检检查.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：整合后的回答",
+   "flags": [
+    "unsaid_overused(3)",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261119_120908_SuperAgent启动自检检查.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.4.1.py",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：整合后的回答",
+   "flags": [
+    "unsaid_overused(5)",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261119_134232_SuperAgent启动自检检查.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：整合后的回答",
+   "flags": [
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261123_032435_你好.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.4.1.py/daosheng",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "duty_short",
+    "all_closure_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261123_133111_分析一下廖威程的这份简历并给出适合他的职.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "unsaid_overused(7)",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261123_142825_我的简历有哪些技能.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261123_171025_你好.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.4.1.py",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "lazy_empty",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "js_final_verify_规则如何影响创新.packed.json",
+   "year": "2026",
+   "source": "other",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "回答契约已补齐；内容仍需外部验证",
+   "flags": [
+    "probe_no_target_covered",
+    "unsaid_overused(4)",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "mtime"
+  },
+  {
+   "file": "patrol_20261114_env.packed.json",
+   "year": "2026",
+   "source": "patrol",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "duty_short",
+    "expand_imbalanced_benign",
+    "no_amp_candidates",
+    "position_all_same_structural",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "patrol_20261114_env_web.packed.json",
+   "year": "2026",
+   "source": "patrol",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "duty_short",
+    "expand_imbalanced_benign",
+    "no_amp_candidates",
+    "position_all_same_structural",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "patrol_20261114_health_web.packed.json",
+   "year": "2026",
+   "source": "patrol",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "patrol_20261114_health_web2.packed.json",
+   "year": "2026",
+   "source": "patrol",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "patrol_20261115_future.packed.json",
+   "year": "2026",
+   "source": "patrol",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "patrol_20261115_philosophy.packed.json",
+   "year": "2026",
+   "source": "patrol",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "尚未到终点，继续",
+   "flags": [],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "patrol_20261115_philosophy2.packed.json",
+   "year": "2026",
+   "source": "patrol",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "尚未到终点，继续",
+   "flags": [],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "patrol_20261116_ai.packed.json",
+   "year": "2026",
+   "source": "patrol",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "lazy_empty",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "patrol_20261117_universe.packed.json",
+   "year": "2026",
+   "source": "patrol",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：保留的张力/未判定、残余风险、证伪条件",
+   "flags": [
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "patrol_20261118_health.packed.json",
+   "year": "2026",
+   "source": "patrol",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：整合后的回答",
+   "flags": [
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "patrol_20261119_psych.packed.json",
+   "year": "2026",
+   "source": "patrol",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：保留的张力/未判定、残余风险、证伪条件",
+   "flags": [
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261106_082617_7612_4b28fdb2_并发场景A.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261106_083518_18196_5a5110e4_并发场景B.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261106_084134_5260_ca3db916_并发B验证.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261106_084134_7612_97745e85_并发A验证.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261106_085514_18256_ede5430e_规则如何影响创新.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "回答契约已补齐；内容仍需外部验证",
+   "flags": [
+    "probe_no_target_covered",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261106_094252_25664_907bb402_MD设计验证.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261106_095245_23268_b5efc922_MD分层验证.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261106_100149_26200_6b23f49b_V2报告验证.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261106_100243_11400_4fcff7ab_V2报告验证2.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261106_112344_11232_5d845c28_规则与创新如何相互塑造.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "回答契约已补齐；内容仍需外部验证",
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261106_112344_21900_edfb4aa5_为什么会出现群体极化.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "回答契约已补齐；内容仍需外部验证",
+   "flags": [
+    "unsaid_overused(4)",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261106_113616_13152_bdff1cd0_如何设计有效的反馈循环.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "回答契约已补齐；内容仍需外部验证",
+   "flags": [
+    "too_many_amp_candidates(80%)",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261106_113616_25664_ac6a88a7_如何减少认知偏差.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "回答契约已补齐；内容仍需外部验证",
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261106_113616_26736_8c32de29_城市热岛效应为何夜间更强.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "回答契约已补齐；内容仍需外部验证",
+   "flags": [
+    "candidates_backfilled(sc:15)",
+    "probe_no_target_covered",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261106_141212_15872_cf19efd2_DeepSeekHarness是什么.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：整合后的回答、保留的张力/未判定、残余风险、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_gaps",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261106_141708_24476_deaae367_如何设计DeepSeekHarnes.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：构造出的结构、证据/可检验动作、仍然空白的部分、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261106_142101_4784_7bd8bfb7_桥接验证.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261106_142147_25292_f7e94740_桥接验证2.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261107_074733_7984_da7ffa3f_审计三段验证.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261107_074953_2704_9873c2a3_五段审计验证.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261107_080836_20488_ad7d3e96_暂存发布验证.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261107_081409_10080_90eeb62c_输出调度验证.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261107_083458_4112_e6ba27c9_架构三处一致性验证.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261107_084049_8052_41e3ad62_输出模式replace验证.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261107_084204_6608_87eeb60c_默认hybrid直接应用验证.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261107_084631_17208_743d174e_模式replace端到端.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261107_084704_22096_0dc20136_模式full端到端.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261107_084740_3336_f6d7a02d_模式hybrid端到端.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261107_094724_12904_eb5138c0_外部验证接入验证.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261107_095618_9244_ce64f6b1_引擎240验证.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261107_110031_8800_ca49420b_自动验证后进入待签署.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261107_124712_24616_38b3968d_强追溯验证.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261113_203413_13576_30d8ef3e_2026北京公众考古季闭幕式发布了哪些.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "lazy_empty",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261114_210318_20256_59b78dc9_生态环境部在COP31中国角边会的主题是.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "lazy_empty",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261114_212708_9152_ef5d2851_生态环境部在COP31中国角边会的主题是.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261114_213206_16588_089e0c6f_生态环境部在COP31中国角边会的主题是.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261114_213457_11800_31ab3fda_生态环境部在COP31中国角边会的主题是.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261114_214213_15072_a61359a5_生态环境部在COP31中国角边会的主题是.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "lazy_empty",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261114_214453_16916_72161f81_生态环境部在COP31中国角边会的主题是.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "duty_short",
+    "expand_imbalanced_benign",
+    "no_amp_candidates",
+    "position_all_same_structural",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261114_215931_10128_9a9e8260_drysanity.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261114_220136_10128_184113be_drysanity.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261114_220400_22776_848c931b_2026年11月中国疾控健康防护提示重点.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "lazy_empty",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261114_221409_17240_76cb7cad_2026年11月中国疾控健康防护提示重点.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261114_221938_16312_949d2132_2026年11月中国疾控健康防护提示重点.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261115_083509_9040_d5f7a3c2_第五届社会认知前沿问题暨人工智能与未来哲.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：保留的张力/未判定、残余风险、证伪条件",
+   "flags": [
+    "lazy_empty",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261115_203712_4708_ec70270d_十五五时期保障和改善民生有哪些重点举措.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261116_084102_18088_43df5ea0_2026年11月我国人工智能行动重点拓.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+   "flags": [
+    "lazy_empty",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261117_095434_23496_55628e51_LAMOST等联合发现超大质量中子星系统.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：保留的张力/未判定、残余风险、证伪条件",
+   "flags": [
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261118_100433_28732_34f21fcd_2026年流感季重点人群应如何防护现在.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：整合后的回答",
+   "flags": [
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "run_20261119_221010_21056_be46c0f6_社交媒体与短视频使用对青少年心理健康的影.packed.json",
+   "year": "2026",
+   "source": "run_task",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "路线回答契约缺失：保留的张力/未判定、残余风险、证伪条件",
+   "flags": [
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  }
+ ],
+ "gap_samples": {
+  "packed_missing_current": [
+   {
+    "file": "20261101_125105_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T12:51:05",
+    "mtime": "2026-11-01T12:51:05",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_125154_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T12:51:54",
+    "mtime": "2026-11-01T12:51:55",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_125659_前三季度规上工业企业利润同比增长155.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T12:56:59",
+    "mtime": "2026-11-01T12:57:00",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_125659_前三季度规上工业企业利润同比增长155.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T12:56:59",
+    "mtime": "2026-11-01T12:57:00",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_125659_前三季度规上工业企业利润同比增长155.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T12:56:59",
+    "mtime": "2026-11-01T12:57:00",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_125659_前三季度规上工业企业利润同比增长155.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T12:56:59",
+    "mtime": "2026-11-01T12:57:00",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_130117_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T13:01:17",
+    "mtime": "2026-11-01T13:01:17",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_130200_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T13:02:00",
+    "mtime": "2026-11-01T13:02:01",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_143046_生态环境部发布中国应对气候变化的政策与.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T14:30:46",
+    "mtime": "2026-11-01T14:30:46",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_143046_生态环境部发布中国应对气候变化的政策与.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T14:30:46",
+    "mtime": "2026-11-01T14:30:46",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_143046_生态环境部发布中国应对气候变化的政策与.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T14:30:46",
+    "mtime": "2026-11-01T14:30:46",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_143046_生态环境部发布中国应对气候变化的政策与.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T14:30:46",
+    "mtime": "2026-11-01T14:30:46",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_155154_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T15:51:54",
+    "mtime": "2026-11-01T15:51:55",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_155228_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T15:52:28",
+    "mtime": "2026-11-01T15:52:28",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_160532_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T16:05:32",
+    "mtime": "2026-11-01T16:05:33",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_160616_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T16:06:16",
+    "mtime": "2026-11-01T16:06:17",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_194733_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T19:47:33",
+    "mtime": "2026-11-01T19:47:34",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_194806_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T19:48:06",
+    "mtime": "2026-11-01T19:48:06",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_210941_20261101版本探针33等于几.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T21:09:41",
+    "mtime": "2026-11-01T21:09:41",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_210941_20261101版本探针33等于几.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T21:09:41",
+    "mtime": "2026-11-01T21:09:41",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_210941_20261101版本探针33等于几.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T21:09:41",
+    "mtime": "2026-11-01T21:09:41",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_210941_20261101版本探针33等于几.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T21:09:41",
+    "mtime": "2026-11-01T21:09:41",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_212357_11月起这些医药健康新规将实施重点是什.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T21:23:57",
+    "mtime": "2026-11-01T21:23:58",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_212357_11月起这些医药健康新规将实施重点是什.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T21:23:57",
+    "mtime": "2026-11-01T21:23:58",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_212357_11月起这些医药健康新规将实施重点是什.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T21:23:57",
+    "mtime": "2026-11-01T21:23:58",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_212357_11月起这些医药健康新规将实施重点是什.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T21:23:57",
+    "mtime": "2026-11-01T21:23:58",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_220736_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T22:07:36",
+    "mtime": "2026-11-01T22:07:37",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_220918_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T22:09:18",
+    "mtime": "2026-11-01T22:09:18",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_224905_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T22:49:05",
+    "mtime": "2026-11-01T22:49:06",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_225017_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T22:50:17",
+    "mtime": "2026-11-01T22:50:18",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_230050_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T23:00:50",
+    "mtime": "2026-11-01T23:00:51",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_230158_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T23:01:58",
+    "mtime": "2026-11-01T23:01:59",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_230718_全国睡眠医学领域盛会在成都举行说明了什.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T23:07:18",
+    "mtime": "2026-11-01T23:07:19",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_230718_全国睡眠医学领域盛会在成都举行说明了什.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T23:07:18",
+    "mtime": "2026-11-01T23:07:19",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_230718_全国睡眠医学领域盛会在成都举行说明了什.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T23:07:18",
+    "mtime": "2026-11-01T23:07:19",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_230718_全国睡眠医学领域盛会在成都举行说明了什.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T23:07:18",
+    "mtime": "2026-11-01T23:07:19",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_231539_还有多久能够实现大同世界.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T23:15:39",
+    "mtime": "2026-11-01T23:15:39",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_231539_还有多久能够实现大同世界.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T23:15:39",
+    "mtime": "2026-11-01T23:15:39",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_231539_还有多久能够实现大同世界.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T23:15:39",
+    "mtime": "2026-11-01T23:15:39",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_231539_还有多久能够实现大同世界.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T23:15:39",
+    "mtime": "2026-11-01T23:15:39",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_232812_下一个改变生活的科技是什么.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T23:28:12",
+    "mtime": "2026-11-01T23:28:13",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_232812_下一个改变生活的科技是什么.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T23:28:12",
+    "mtime": "2026-11-01T23:28:13",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_232812_下一个改变生活的科技是什么.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T23:28:12",
+    "mtime": "2026-11-01T23:28:13",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_232812_下一个改变生活的科技是什么.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T23:28:12",
+    "mtime": "2026-11-01T23:28:13",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_233620_记忆到底存储在大脑的哪里.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T23:36:20",
+    "mtime": "2026-11-01T23:36:21",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_233620_记忆到底存储在大脑的哪里.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T23:36:20",
+    "mtime": "2026-11-01T23:36:21",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_233620_记忆到底存储在大脑的哪里.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T23:36:20",
+    "mtime": "2026-11-01T23:36:21",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261101_233620_记忆到底存储在大脑的哪里.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-01T23:36:20",
+    "mtime": "2026-11-01T23:36:21",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_004147_为什么城市热岛效应在夜间比白天更明显.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T00:41:47",
+    "mtime": "2026-11-02T00:41:47",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_004847_一个团队应该先做用户增长还是先做收入.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T00:48:47",
+    "mtime": "2026-11-02T00:48:47",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_010413_为什么城市热岛效应在夜间比白天更明显.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T01:04:13",
+    "mtime": "2026-11-02T01:04:13",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_011254_一个团队应该先做用户增长还是先做收入.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T01:12:54",
+    "mtime": "2026-11-02T01:12:54",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_011456_为什么城市热岛效应在夜间比白天更明显.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T01:14:56",
+    "mtime": "2026-11-02T01:14:56",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_011623_一个团队应该先做用户增长还是先做收入.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T01:16:23",
+    "mtime": "2026-11-02T01:16:24",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_013851_为什么城市热岛效应在夜间比白天更明显.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T01:38:51",
+    "mtime": "2026-11-02T01:38:51",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_014041_为什么城市热岛效应在夜间比白天更明显.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T01:40:41",
+    "mtime": "2026-11-02T01:40:42",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_014307_为什么城市热岛效应在夜间比白天更明显.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T01:43:07",
+    "mtime": "2026-11-02T01:43:07",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_014956_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T01:49:56",
+    "mtime": "2026-11-02T01:49:57",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_015101_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T01:51:01",
+    "mtime": "2026-11-02T01:51:02",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_025701_一个团队应该先做用户增长还是先做收入.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T02:57:01",
+    "mtime": "2026-11-02T02:57:01",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_025705_一个团队应该先做用户增长还是先做收入.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T02:57:05",
+    "mtime": "2026-11-02T02:57:06",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_025926_一个团队应该先做用户增长还是先做收入.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T02:59:26",
+    "mtime": "2026-11-02T02:59:26",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_064834_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T06:48:34",
+    "mtime": "2026-11-02T06:48:35",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_064922_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T06:49:22",
+    "mtime": "2026-11-02T06:49:23",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_082610_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T08:26:10",
+    "mtime": "2026-11-02T08:26:11",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_082741_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T08:27:41",
+    "mtime": "2026-11-02T08:27:42",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_095357_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T09:53:57",
+    "mtime": "2026-11-02T09:53:58",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_095528_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T09:55:28",
+    "mtime": "2026-11-02T09:55:29",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_102827_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T10:28:27",
+    "mtime": "2026-11-02T10:28:28",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_103134_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T10:31:34",
+    "mtime": "2026-11-02T10:31:35",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_104431_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T10:44:31",
+    "mtime": "2026-11-02T10:44:32",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_104558_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T10:45:58",
+    "mtime": "2026-11-02T10:45:59",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_130104_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T13:01:04",
+    "mtime": "2026-11-02T13:01:05",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_130253_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T13:02:53",
+    "mtime": "2026-11-02T13:02:54",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_133103_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T13:31:03",
+    "mtime": "2026-11-02T13:31:04",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_133238_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T13:32:38",
+    "mtime": "2026-11-02T13:32:39",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_135348_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T13:53:48",
+    "mtime": "2026-11-02T13:53:49",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_135602_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T13:56:02",
+    "mtime": "2026-11-02T13:56:03",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_140837_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T14:08:37",
+    "mtime": "2026-11-02T14:08:38",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_140927_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T14:09:27",
+    "mtime": "2026-11-02T14:09:28",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_150657_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T15:06:57",
+    "mtime": "2026-11-02T15:06:58",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_150738_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T15:07:38",
+    "mtime": "2026-11-02T15:07:39",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_155439_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T15:54:39",
+    "mtime": "2026-11-02T15:54:40",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_155751_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T15:57:51",
+    "mtime": "2026-11-02T15:57:52",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_161236_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T16:12:36",
+    "mtime": "2026-11-02T16:12:36",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_161357_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T16:13:57",
+    "mtime": "2026-11-02T16:13:58",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_171101_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T17:11:01",
+    "mtime": "2026-11-02T17:11:01",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_171208_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T17:12:08",
+    "mtime": "2026-11-02T17:12:09",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_172112_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T17:21:12",
+    "mtime": "2026-11-02T17:21:13",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_172112_为什么城市热岛效应在夜间比白天更明显.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T17:21:12",
+    "mtime": "2026-11-02T17:21:13",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_172112_为什么城市热岛效应在夜间比白天更明显.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T17:21:12",
+    "mtime": "2026-11-02T17:21:13",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_172112_为什么城市热岛效应在夜间比白天更明显.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T17:21:12",
+    "mtime": "2026-11-02T17:21:13",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_173324_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T17:33:24",
+    "mtime": "2026-11-02T17:33:24",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_173324_为什么城市热岛效应在夜间比白天更明显.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T17:33:24",
+    "mtime": "2026-11-02T17:33:24",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_173324_为什么城市热岛效应在夜间比白天更明显.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T17:33:24",
+    "mtime": "2026-11-02T17:33:24",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_173324_为什么城市热岛效应在夜间比白天更明显.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T17:33:24",
+    "mtime": "2026-11-02T17:33:24",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_191805_考古工作“十五五”规划将重点推进哪些项目.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T19:18:05",
+    "mtime": "2026-11-02T19:18:05",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_191805_考古工作“十五五”规划将重点推进哪些项目.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T19:18:05",
+    "mtime": "2026-11-02T19:18:05",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_191805_考古工作“十五五”规划将重点推进哪些项目.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T19:18:05",
+    "mtime": "2026-11-02T19:18:05",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_191805_考古工作“十五五”规划将重点推进哪些项目.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T19:18:05",
+    "mtime": "2026-11-02T19:18:05",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_193915_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T19:39:15",
+    "mtime": "2026-11-02T19:39:16",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_194229_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T19:42:29",
+    "mtime": "2026-11-02T19:42:30",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_195532_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T19:55:32",
+    "mtime": "2026-11-02T19:55:32",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_195532_为什么城市热岛效应在夜间比白天更明显.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T19:55:32",
+    "mtime": "2026-11-02T19:55:32",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_195532_为什么城市热岛效应在夜间比白天更明显.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T19:55:32",
+    "mtime": "2026-11-02T19:55:32",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_195532_为什么城市热岛效应在夜间比白天更明显.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T19:55:32",
+    "mtime": "2026-11-02T19:55:32",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_200629_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T20:06:29",
+    "mtime": "2026-11-02T20:06:29",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_200629_为什么城市热岛效应在夜间比白天更明显.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T20:06:29",
+    "mtime": "2026-11-02T20:06:29",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_200629_为什么城市热岛效应在夜间比白天更明显.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T20:06:29",
+    "mtime": "2026-11-02T20:06:29",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_200629_为什么城市热岛效应在夜间比白天更明显.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T20:06:29",
+    "mtime": "2026-11-02T20:06:29",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_202848_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T20:28:48",
+    "mtime": "2026-11-02T20:28:48",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_202848_为什么城市热岛效应在夜间比白天更明显.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T20:28:48",
+    "mtime": "2026-11-02T20:28:48",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_202848_为什么城市热岛效应在夜间比白天更明显.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T20:28:48",
+    "mtime": "2026-11-02T20:28:48",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_202848_为什么城市热岛效应在夜间比白天更明显.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T20:28:48",
+    "mtime": "2026-11-02T20:28:48",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_203520_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T20:35:20",
+    "mtime": "2026-11-02T20:35:21",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_203520_为什么城市热岛效应在夜间比白天更明显.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T20:35:20",
+    "mtime": "2026-11-02T20:35:21",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_203520_为什么城市热岛效应在夜间比白天更明显.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T20:35:20",
+    "mtime": "2026-11-02T20:35:21",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_203520_为什么城市热岛效应在夜间比白天更明显.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T20:35:20",
+    "mtime": "2026-11-02T20:35:21",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_204528_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T20:45:28",
+    "mtime": "2026-11-02T20:45:28",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_204915_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T20:49:15",
+    "mtime": "2026-11-02T20:49:16",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_210654_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T21:06:54",
+    "mtime": "2026-11-02T21:06:55",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_210822_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T21:08:22",
+    "mtime": "2026-11-02T21:08:23",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_211706_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T21:17:06",
+    "mtime": "2026-11-02T21:17:06",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_211706_为什么城市热岛效应在夜间比白天更明显.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T21:17:06",
+    "mtime": "2026-11-02T21:17:06",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_211706_为什么城市热岛效应在夜间比白天更明显.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T21:17:06",
+    "mtime": "2026-11-02T21:17:06",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_211706_为什么城市热岛效应在夜间比白天更明显.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T21:17:06",
+    "mtime": "2026-11-02T21:17:06",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_212746_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T21:27:46",
+    "mtime": "2026-11-02T21:27:47",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_212746_为什么城市热岛效应在夜间比白天更明显.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T21:27:46",
+    "mtime": "2026-11-02T21:27:47",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_212746_为什么城市热岛效应在夜间比白天更明显.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T21:27:46",
+    "mtime": "2026-11-02T21:27:47",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_212746_为什么城市热岛效应在夜间比白天更明显.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T21:27:46",
+    "mtime": "2026-11-02T21:27:47",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_223248_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T22:32:48",
+    "mtime": "2026-11-02T22:32:49",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_223458_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T22:34:58",
+    "mtime": "2026-11-02T22:34:59",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_230409_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T23:04:09",
+    "mtime": "2026-11-02T23:04:10",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_230409_为什么城市热岛效应在夜间比白天更明显.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T23:04:09",
+    "mtime": "2026-11-02T23:04:10",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_230409_为什么城市热岛效应在夜间比白天更明显.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T23:04:09",
+    "mtime": "2026-11-02T23:04:10",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_230409_为什么城市热岛效应在夜间比白天更明显.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T23:04:09",
+    "mtime": "2026-11-02T23:04:10",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_231651_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T23:16:51",
+    "mtime": "2026-11-02T23:16:52",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_231651_为什么城市热岛效应在夜间比白天更明显.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T23:16:51",
+    "mtime": "2026-11-02T23:16:52",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_231651_为什么城市热岛效应在夜间比白天更明显.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T23:16:51",
+    "mtime": "2026-11-02T23:16:52",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_231651_为什么城市热岛效应在夜间比白天更明显.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T23:16:51",
+    "mtime": "2026-11-02T23:16:52",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_233338_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T23:33:38",
+    "mtime": "2026-11-02T23:33:39",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_233338_为什么城市热岛效应在夜间比白天更明显.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T23:33:38",
+    "mtime": "2026-11-02T23:33:39",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_233338_为什么城市热岛效应在夜间比白天更明显.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T23:33:38",
+    "mtime": "2026-11-02T23:33:39",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_235327_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T23:53:27",
+    "mtime": "2026-11-02T23:53:28",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_235327_为什么城市热岛效应在夜间比白天更明显.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T23:53:27",
+    "mtime": "2026-11-02T23:53:28",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_235327_为什么城市热岛效应在夜间比白天更明显.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T23:53:27",
+    "mtime": "2026-11-02T23:53:28",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261102_235327_为什么城市热岛效应在夜间比白天更明显.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-02T23:53:27",
+    "mtime": "2026-11-02T23:53:28",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_000112_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T00:01:12",
+    "mtime": "2026-11-03T00:01:12",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_000112_为什么城市热岛效应在夜间比白天更明显.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T00:01:12",
+    "mtime": "2026-11-03T00:01:12",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_000112_为什么城市热岛效应在夜间比白天更明显.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T00:01:12",
+    "mtime": "2026-11-03T00:01:12",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_000112_为什么城市热岛效应在夜间比白天更明显.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T00:01:12",
+    "mtime": "2026-11-03T00:01:12",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_000911_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T00:09:11",
+    "mtime": "2026-11-03T00:09:12",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_000911_为什么城市热岛效应在夜间比白天更明显.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T00:09:11",
+    "mtime": "2026-11-03T00:09:12",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_000911_为什么城市热岛效应在夜间比白天更明显.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T00:09:11",
+    "mtime": "2026-11-03T00:09:12",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_000911_为什么城市热岛效应在夜间比白天更明显.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T00:09:11",
+    "mtime": "2026-11-03T00:09:12",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_002152_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T00:21:52",
+    "mtime": "2026-11-03T00:21:52",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_002152_为什么城市热岛效应在夜间比白天更明显.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T00:21:52",
+    "mtime": "2026-11-03T00:21:52",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_002152_为什么城市热岛效应在夜间比白天更明显.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T00:21:52",
+    "mtime": "2026-11-03T00:21:52",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_002152_为什么城市热岛效应在夜间比白天更明显.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T00:21:52",
+    "mtime": "2026-11-03T00:21:52",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_005259_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T00:52:59",
+    "mtime": "2026-11-03T00:52:59",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_005259_为什么城市热岛效应在夜间比白天更明显.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T00:52:59",
+    "mtime": "2026-11-03T00:52:59",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_005259_为什么城市热岛效应在夜间比白天更明显.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T00:52:59",
+    "mtime": "2026-11-03T00:52:59",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_005259_为什么城市热岛效应在夜间比白天更明显.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T00:52:59",
+    "mtime": "2026-11-03T00:52:59",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_010420_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T01:04:20",
+    "mtime": "2026-11-03T01:04:21",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_010420_为什么城市热岛效应在夜间比白天更明显.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T01:04:20",
+    "mtime": "2026-11-03T01:04:21",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_010420_为什么城市热岛效应在夜间比白天更明显.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T01:04:20",
+    "mtime": "2026-11-03T01:04:21",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_010420_为什么城市热岛效应在夜间比白天更明显.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T01:04:20",
+    "mtime": "2026-11-03T01:04:21",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_011521_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T01:15:21",
+    "mtime": "2026-11-03T01:15:21",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_011521_为什么城市热岛效应在夜间比白天更明显.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T01:15:21",
+    "mtime": "2026-11-03T01:15:21",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_011521_为什么城市热岛效应在夜间比白天更明显.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T01:15:21",
+    "mtime": "2026-11-03T01:15:21",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_011521_为什么城市热岛效应在夜间比白天更明显.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T01:15:21",
+    "mtime": "2026-11-03T01:15:21",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_012637_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T01:26:37",
+    "mtime": "2026-11-03T01:26:38",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_012637_为什么城市热岛效应在夜间比白天更明显.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T01:26:37",
+    "mtime": "2026-11-03T01:26:38",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_012637_为什么城市热岛效应在夜间比白天更明显.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T01:26:37",
+    "mtime": "2026-11-03T01:26:38",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_012637_为什么城市热岛效应在夜间比白天更明显.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T01:26:37",
+    "mtime": "2026-11-03T01:26:38",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_015512_一个团队应该先做用户增长还是先做收入.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T01:55:12",
+    "mtime": "2026-11-03T01:55:13",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_015512_一个团队应该先做用户增长还是先做收入.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T01:55:12",
+    "mtime": "2026-11-03T01:55:13",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_015512_一个团队应该先做用户增长还是先做收入.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T01:55:12",
+    "mtime": "2026-11-03T01:55:13",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_015512_一个团队应该先做用户增长还是先做收入.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T01:55:12",
+    "mtime": "2026-11-03T01:55:13",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_022556_2025年全球主要经济体的GDP增速分别.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T02:25:56",
+    "mtime": "2026-11-03T02:25:56",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_022556_2025年全球主要经济体的GDP增速分别.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T02:25:56",
+    "mtime": "2026-11-03T02:25:56",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_022916_2025年全球主要经济体的GDP增速分别.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T02:29:16",
+    "mtime": "2026-11-03T02:29:17",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_022916_2025年全球主要经济体的GDP增速分别.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T02:29:16",
+    "mtime": "2026-11-03T02:29:17",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_022916_2025年全球主要经济体的GDP增速分别.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T02:29:16",
+    "mtime": "2026-11-03T02:29:17",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_023417_2025年全球主要经济体的GDP增速分别.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T02:34:17",
+    "mtime": "2026-11-03T02:34:18",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_023417_2025年全球主要经济体的GDP增速分别.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T02:34:17",
+    "mtime": "2026-11-03T02:34:18",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_023417_2025年全球主要经济体的GDP增速分别.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T02:34:17",
+    "mtime": "2026-11-03T02:34:18",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_023417_2025年全球主要经济体的GDP增速分别.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T02:34:17",
+    "mtime": "2026-11-03T02:34:18",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_041007_AI科学家加速进化安全防线应如何升.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T04:10:07",
+    "mtime": "2026-11-03T04:10:08",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_041007_AI科学家加速进化安全防线应如何升.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T04:10:07",
+    "mtime": "2026-11-03T04:10:08",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_041007_AI科学家加速进化安全防线应如何升.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T04:10:07",
+    "mtime": "2026-11-03T04:10:08",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_041007_AI科学家加速进化安全防线应如何升.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T04:10:07",
+    "mtime": "2026-11-03T04:10:08",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_063137_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T06:31:37",
+    "mtime": "2026-11-03T06:31:38",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_063137_为什么城市热岛效应在夜间比白天更明显.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T06:31:37",
+    "mtime": "2026-11-03T06:31:38",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_063137_为什么城市热岛效应在夜间比白天更明显.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T06:31:37",
+    "mtime": "2026-11-03T06:31:38",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_063137_为什么城市热岛效应在夜间比白天更明显.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T06:31:37",
+    "mtime": "2026-11-03T06:31:38",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_064325_为什么城市热岛效应在夜间比白天更明显.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T06:43:25",
+    "mtime": "2026-11-03T06:43:26",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_064325_为什么城市热岛效应在夜间比白天更明显.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T06:43:25",
+    "mtime": "2026-11-03T06:43:26",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_064325_为什么城市热岛效应在夜间比白天更明显.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T06:43:25",
+    "mtime": "2026-11-03T06:43:26",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_064325_为什么城市热岛效应在夜间比白天更明显.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-03T06:43:25",
+    "mtime": "2026-11-03T06:43:26",
+    "file_ts_basis": "name"
+   }
+  ],
+  "run_without_packed": [
+   {
+    "file": "20261103_235911_本地推理链路应继续使用 torch，还是.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.3.0.py",
+    "file_ts": "2026-11-03T23:59:11",
+    "mtime": "2026-11-03T23:59:11",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261105_110509_考古工作“十五五”规划将重点推进哪些项目.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.3.1.py/daosheng",
+    "file_ts": "2026-11-05T11:05:09",
+    "mtime": "2026-11-05T11:05:09",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261106_092830_Paused UI E2E.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.3.1.py/daosheng",
+    "file_ts": "2026-11-06T09:28:30",
+    "mtime": "2026-11-06T09:28:30",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261106_130455_帧栈settle后E2E.legacy.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.3.1.py/daosheng",
+    "file_ts": "2026-11-06T13:04:55",
+    "mtime": "2026-11-06T13:04:55",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261106_183417_宇宙为什么存在.legacy.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.3.1.py/daosheng",
+    "file_ts": "2026-11-06T18:34:17",
+    "mtime": "2026-11-06T18:34:17",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261109_054242_你好.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.4.1.py/daosheng",
+    "file_ts": "2026-11-09T05:42:42",
+    "mtime": "2026-11-09T05:42:42",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261120_160634_HTTP 404 状态码表示什么？.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.4.1.py/daosheng",
+    "file_ts": "2026-11-20T16:06:34",
+    "mtime": "2026-11-20T16:06:34",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261120_180023_HTTP 404 状态码表示什么？.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.4.1.py/daosheng",
+    "file_ts": "2026-11-20T18:00:23",
+    "mtime": "2026-11-20T18:00:23",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261120_194521_HTTP 404 状态码表示什么？.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.4.1.py/daosheng",
+    "file_ts": "2026-11-20T19:45:21",
+    "mtime": "2026-11-20T19:45:21",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261120_220212_为什么城市热岛效应在夜间比白天更明显.legacy.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.4.1.py/daosheng",
+    "file_ts": "2026-11-20T22:02:12",
+    "mtime": "2026-11-20T22:02:43",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261123_133111_分析一下廖威程的这份简历并给出适合他的职.legacy.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.4.1.py/daosheng",
+    "file_ts": "2026-11-23T13:31:11",
+    "mtime": "2026-11-23T13:31:58",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261123_135638_分析一下廖威程的这份简历，并给出合适他的.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.4.1.py/daosheng",
+    "file_ts": "2026-11-23T13:56:38",
+    "mtime": "2026-11-23T13:56:38",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261123_140356_我的简历有哪些技能.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.4.1.py/daosheng",
+    "file_ts": "2026-11-23T14:03:56",
+    "mtime": "2026-11-23T14:03:56",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261123_142825_我的简历有哪些技能.legacy.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.4.1.py/daosheng",
+    "file_ts": "2026-11-23T14:28:25",
+    "mtime": "2026-11-23T14:28:36",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261123_154335_我的简历有哪些技能.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.4.1.py/daosheng",
+    "file_ts": "2026-11-23T15:43:35",
+    "mtime": "2026-11-23T15:43:35",
+    "file_ts_basis": "name"
+   }
+  ],
+  "answer_not_ready": [
+   {
+    "file": "20261108_181812_2024年中国GDP总量是多少亿元.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-08T18:18:12",
+    "mtime": "2026-11-08T18:18:21",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261108_181935_长江的长度是多少千米.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-08T18:19:35",
+    "mtime": "2026-11-08T18:20:03",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-08T18:25:48",
+    "mtime": "2026-11-08T18:26:03",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261113_212205_2026北京公众考古季闭幕式发布了哪些.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-13T21:22:05",
+    "mtime": "2026-11-13T21:22:26",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "patrol_20261114_env.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "patrol",
+    "file_ts": "2026-11-14T00:00:00",
+    "mtime": "2026-11-14T21:48:25",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "patrol_20261114_env_web.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "patrol",
+    "file_ts": "2026-11-14T00:00:00",
+    "mtime": "2026-11-14T21:59:01",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "patrol_20261114_health_web.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "patrol",
+    "file_ts": "2026-11-14T00:00:00",
+    "mtime": "2026-11-14T22:15:49",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "patrol_20261114_health_web2.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "patrol",
+    "file_ts": "2026-11-14T00:00:00",
+    "mtime": "2026-11-14T22:21:26",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "patrol_20261115_future.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "patrol",
+    "file_ts": "2026-11-15T00:00:00",
+    "mtime": "2026-11-15T20:40:08",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "patrol_20261115_philosophy.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "patrol",
+    "file_ts": "2026-11-15T00:00:00",
+    "mtime": "2026-11-15T08:34:44",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "patrol_20261115_philosophy2.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "patrol",
+    "file_ts": "2026-11-15T00:00:00",
+    "mtime": "2026-11-15T08:45:36",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "patrol_20261116_ai.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "patrol",
+    "file_ts": "2026-11-16T00:00:00",
+    "mtime": "2026-11-16T08:43:56",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "patrol_20261117_universe.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "patrol",
+    "file_ts": "2026-11-17T00:00:00",
+    "mtime": "2026-11-17T09:57:20",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "patrol_20261118_health.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "patrol",
+    "file_ts": "2026-11-18T00:00:00",
+    "mtime": "2026-11-18T10:07:01",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "patrol_20261119_psych.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "patrol",
+    "file_ts": "2026-11-19T00:00:00",
+    "mtime": "2026-11-19T22:14:12",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   }
+  ]
+ },
+ "issues": [],
+ "warnings": [
+  "packed 无 md：15 条",
+  "md 无 packed：549 条",
+  "异常 run 状态：interrupted=33, error=18",
+  "重复题目：17 组",
+  "needs_evidence：5",
+  "answer_ready=false：177"
+ ],
+ "recommendations": [
+  "优先复核 needs_evidence：按官方源/联网策略补证，不要只改分类",
+  "重复题可走缓存/语义去重，减少无效真跑",
+  "为 packed 生成/恢复对应 md，保证产物可读",
+  "md 无 packed 按原因分层：legacy 标历史豁免，packed_missing_current 才补包",
+  "排查异常 run 日志与中断原因，避免重复失败"
+ ]
+}
