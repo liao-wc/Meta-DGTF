@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.35"
+APP_VERSION = "2.16.37"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20464,6 +20464,12 @@ class Handler(BaseHTTPRequestHandler):
                                    "paths": _rdb.paths()})
             except Exception as _exc_body:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_body)[:300]}, 500)
+        if p == "/api/self/knowledge":
+            try:
+                from dgtf_super_agent.src import learning_recall as _lr
+                return self._json({"ok": True, "snapshot": _lr.snapshot()})
+            except Exception as _exc_kn:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_kn)[:300]}, 500)
         if p == "/api/self/learning":
             try:
                 from dgtf_super_agent.src import learning_agenda as _la

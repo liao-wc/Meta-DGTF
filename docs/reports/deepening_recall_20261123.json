@@ -1,0 +1,334 @@
+{
+ "schema": "dgtf.deepening_recall.v1",
+ "ts": "2026-11-23T22:09:00+08:00",
+ "app": "2.16.37",
+ "stages": [
+  {
+   "id": "project",
+   "label": "项目全貌",
+   "domains": [
+    "project"
+   ]
+  },
+  {
+   "id": "code",
+   "label": "本机底层代码",
+   "domains": [
+    "code"
+   ]
+  },
+  {
+   "id": "deep_code",
+   "label": "底层原理",
+   "domains": [
+    "code_deep"
+   ]
+  },
+  {
+   "id": "system",
+   "label": "系统软硬件",
+   "domains": [
+    "hardware",
+    "software",
+    "dev",
+    "files",
+    "services",
+    "processes",
+    "network"
+   ]
+  },
+  {
+   "id": "broad",
+   "label": "全机扩展",
+   "domains": [
+    "apps_catalog",
+    "fs_inventory",
+    "docs_inventory",
+    "tools_detail",
+    "services_detail",
+    "hardware_detail"
+   ]
+  },
+  {
+   "id": "deepening",
+   "label": "深度应用",
+   "domains": [
+    "cross_flow",
+    "verification",
+    "api_semantics"
+   ]
+  }
+ ],
+ "stage": {
+  "index": 5,
+  "id": "deepening",
+  "label": "深度应用",
+  "domains": [
+   "cross_flow",
+   "verification",
+   "api_semantics"
+  ],
+  "complete": true,
+  "missing": [],
+  "total_stages": 6
+ },
+ "facts_count": 74,
+ "runs": 44,
+ "deepening": {
+  "cross_flows": [
+   {
+    "id": "autonomy_flow",
+    "title": "自主循环端到端",
+    "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\deepen_flows\\autonomy_flow.md"
+   },
+   {
+    "id": "self_model_flow",
+    "title": "自我模型闭环",
+    "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\deepen_flows\\self_model_flow.md"
+   },
+   {
+    "id": "iteration_flow",
+    "title": "受控自我迭代闭环",
+    "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\deepen_flows\\iteration_flow.md"
+   },
+   {
+    "id": "learning_flow",
+    "title": "自主学习闭环",
+    "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\deepen_flows\\learning_flow.md"
+   },
+   {
+    "id": "tool_flow",
+    "title": "工具执行与治理闭环",
+    "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\deepen_flows\\tool_flow.md"
+   }
+  ],
+  "verifications": [
+   {
+    "id": "goal_recovery",
+    "ok": true,
+    "claim": "stale active goals recover without silent deletion",
+    "test": "dgtf_super_agent.tests.test_goal_recovery"
+   },
+   {
+    "id": "self_state_atomic",
+    "ok": true,
+    "claim": "self state revision/journal/answer honesty",
+    "test": "dgtf_super_agent.tests.test_self_kernel"
+   },
+   {
+    "id": "skill_lifecycle",
+    "ok": true,
+    "claim": "candidate validates to active and failures retire",
+    "test": "dgtf_super_agent.tests.test_skill_lifecycle"
+   },
+   {
+    "id": "worktree_rollback",
+    "ok": true,
+    "claim": "worktree approval merge and rollback",
+    "test": "dgtf_super_agent.tests.test_self_iteration"
+   },
+   {
+    "id": "learning_budget",
+    "ok": true,
+    "claim": "daily learning/iteration budgets hard-stop",
+    "test": "dgtf_super_agent.tests.test_self_budget"
+   },
+   {
+    "id": "policy_suppression",
+    "ok": true,
+    "claim": "failed goals are not immediately reproposed",
+    "test": "dgtf_super_agent.tests.test_policy_suppression"
+   }
+  ],
+  "verification_pass": 6,
+  "verification_total": 6,
+  "api": {
+   "api:semantics": {
+    "kind": "api",
+    "routes": 418,
+    "groups": 248,
+    "sample": {
+     "api/agent/local": [
+      "/api/agent/local/bind",
+      "/api/agent/local/chat",
+      "/api/agent/local/chat/async",
+      "/api/agent/local/chat/cancel",
+      "/api/agent/local/chat/status",
+      "/api/agent/local/cleanup",
+      "/api/agent/local/config",
+      "/api/agent/local/health"
+     ],
+     "api/schedule/v2": [
+      "/api/schedule/v2",
+      "/api/schedule/v2/ab",
+      "/api/schedule/v2/apply-bandit",
+      "/api/schedule/v2/apply-best",
+      "/api/schedule/v2/apply-context-bandit",
+      "/api/schedule/v2/apply-pareto",
+      "/api/schedule/v2/auto-apply",
+      "/api/schedule/v2/bandit"
+     ],
+     "api/agent/v2main": [
+      "/api/agent/v2main/cost",
+      "/api/agent/v2main/cost/report",
+      "/api/agent/v2main/detail",
+      "/api/agent/v2main/export",
+      "/api/agent/v2main/health",
+      "/api/agent/v2main/history",
+      "/api/agent/v2main/llm_status",
+      "/api/agent/v2main/run"
+     ],
+     "api/dsh/current": [
+      "/api/dsh/current",
+      "/api/dsh/current/cancel",
+      "/api/dsh/current/conversation",
+      "/api/dsh/current/events",
+      "/api/dsh/current/goal",
+      "/api/dsh/current/messages",
+      "/api/dsh/current/status",
+      "/api/dsh/current/stream"
+     ],
+     "api/dsh/learning": [
+      "/api/dsh/learning/audit",
+      "/api/dsh/learning/evaluation",
+      "/api/dsh/learning/maintain",
+      "/api/dsh/learning/recent",
+      "/api/dsh/learning/sample",
+      "/api/dsh/learning/search",
+      "/api/dsh/learning/stats",
+      "/api/dsh/learning/trend"
+     ],
+     "api/agent/goal": [
+      "/api/agent/goal",
+      "/api/agent/goal/binding",
+      "/api/agent/goal/budget",
+      "/api/agent/goal/control",
+      "/api/agent/goal/execute",
+      "/api/agent/goal/execution",
+      "/api/agent/goal/stop"
+     ],
+     "api/super_agent/unified": [
+      "/api/super_agent/unified/cancel",
+      "/api/super_agent/unified/heal",
+      "/api/super_agent/unified/recover",
+      "/api/super_agent/unified/retry",
+      "/api/super_agent/unified/run",
+      "/api/super_agent/unified/status",
+      "/api/super_agent/unified/timeline"
+     ],
+     "api/agent/fullchain": [
+      "/api/agent/fullchain",
+      "/api/agent/fullchain/execution",
+      "/api/agent/fullchain/history",
+      "/api/agent/fullchain/mainchain",
+      "/api/agent/fullchain/production/latest",
+      "/api/agent/fullchain/unified"
+     ],
+     "api/super_agent/outbox": [
+      "/api/super_agent/outbox",
+      "/api/super_agent/outbox/channels",
+      "/api/super_agent/outbox/credentials",
+      "/api/super_agent/outbox/credentials/configure",
+      "/api/super_agent/outbox/preflight",
+      "/api/super_agent/outbox/test"
+     ],
+     "api/super_agent/source": [
+      "/api/super_agent/source/deliver",
+      "/api/super_agent/source/deliveries",
+      "/api/super_agent/source/delivery/cancel",
+      "/api/super_agent/source/delivery/status",
+      "/api/super_agent/source/jobs",
+      "/api/super_agent/source/merge"
+     ],
+     "api/agent/closed_loop": [
+      "/api/agent/closed_loop/latest",
+      "/api/agent/closed_loop/queue",
+      "/api/agent/closed_loop/queue/diag",
+      "/api/agent/closed_loop/run",
+      "/api/agent/closed_loop/state"
+     ],
+     "api/agent/knowledge": [
+      "/api/agent/knowledge",
+      "/api/agent/knowledge/agent-search",
+      "/api/agent/knowledge/dedupe",
+      "/api/agent/knowledge/pdf",
+      "/api/agent/knowledge/refresh"
+     ],
+     "api/desktop/remote": [
+      "/api/desktop/remote/close",
+      "/api/desktop/remote/input",
+      "/api/desktop/remote/screenshot",
+      "/api/desktop/remote/session",
+      "/api/desktop/remote/status"
+     ],
+     "api/sa/action": [
+      "/api/sa/action/ack",
+      "/api/sa/action/approvals",
+      "/api/sa/action/approve",
+      "/api/sa/action/run",
+      "/api/sa/action/trace"
+     ],
+     "api/agent/auto": [
+      "/api/agent/auto",
+      "/api/agent/auto/jobs",
+      "/api/agent/auto/start",
+      "/api/agent/auto/stream"
+     ],
+     "api/agent/autonomous": [
+      "/api/agent/autonomous/approve",
+      "/api/agent/autonomous/cancel",
+      "/api/agent/autonomous/elicitate",
+      "/api/agent/autonomous/stream"
+     ],
+     "api/agent/eml": [
+      "/api/agent/eml",
+      "/api/agent/eml/dataset",
+      "/api/agent/eml/export",
+      "/api/agent/eml/replay"
+     ],
+     "api/agent/queue": [
+      "/api/agent/queue",
+      "/api/agent/queue/cancel",
+      "/api/agent/queue/recover",
+      "/api/agent/queue/retry"
+     ],
+     "api/agent/sa_eml": [
+      "/api/agent/sa_eml",
+      "/api/agent/sa_eml/mode",
+      "/api/agent/sa_eml/policy",
+      "/api/agent/sa_eml/recommend"
+     ],
+     "api/agent/sessions": [
+      "/api/agent/sessions",
+      "/api/agent/sessions/",
+      "/api/agent/sessions/delete",
+      "/api/agent/sessions/reviews"
+     ]
+    },
+    "at": "2026-11-23T22:06:28"
+   }
+  }
+ },
+ "recall": {
+  "snapshot_facts": 74,
+  "answers": {
+   "你学过什么": "我已经积累了 74 条学习事实，当前阶段「深度应用」。覆盖：入口语义、应用目录、底层代码、底层原理、跨模块闭环、开发环境、文档清点、用户目录、目录清点、本机硬件、硬件细节、网络接口、运行进程、项目全貌、系统服务、服务细节、系统软件、工具细节、原理验证。已深读 12 个核心模块。",
+   "你会用本机配置吗": "我学过本机硬件/系统档案，能用来回答配置、磁盘、显卡、系统版本、软件清单，也能据此做只读判断；证据是本机档案和学习事实。",
+   "你学过的东西怎么用": "我已掌握 active 技能：桌面表单填写与提交、本机电脑资产盘点、DGTF 底层代码地图、DGTF 项目全貌地图、DGTF 底层原理深读。使用时仍需重新验证，不盲信记忆。",
+   "你会不会分析底层原理": "我学过项目源码与底层原理：359 个 Python 文件、12 个核心模块深读；能回答模块职责、调用链、状态/IO、安全不变量和失败/回滚路径。"
+  }
+ },
+ "no_repeat": {
+  "run_now_skipped": "no_candidate",
+  "run_now_goal": null,
+  "cooldown": "6h change recheck after full coverage"
+ },
+ "ui": {
+  "ok": true,
+  "line": [
+   "自主学习：开启 · 阶段：深度应用 · 事实 74 · 下一目标：已覆盖，等待变化复核 · 已运行 44 次"
+  ]
+ },
+ "boundary": "自主学习只读；验证调用现有单测；不修改系统。",
+ "ok": true
+}

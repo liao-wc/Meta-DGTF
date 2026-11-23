@@ -74,6 +74,15 @@ DOMAINS = {
                         "keys": ["running_services"]},
     "hardware_detail": {"label": "硬件细节", "ttl": 86400,
                         "keys": ["gpu_driver", "battery", "network_detail"]},
+    "cross_flow": {"label": "跨模块闭环", "ttl": 604800,
+                   "keys": ["autonomy_flow", "self_model_flow",
+                            "iteration_flow", "learning_flow", "tool_flow"]},
+    "verification": {"label": "原理验证", "ttl": 604800,
+                     "keys": ["goal_recovery", "self_state_atomic",
+                              "skill_lifecycle", "worktree_rollback",
+                              "learning_budget", "policy_suppression"]},
+    "api_semantics": {"label": "入口语义", "ttl": 604800,
+                      "keys": ["routes", "groups"]},
 }
 
 # User-required order: whole project -> source-code level -> system software/hardware.
@@ -83,6 +92,7 @@ ROADMAP = [
     {"id": "deep_code", "label": "底层原理", "domains": ["code_deep"]},
     {"id": "system", "label": "系统软硬件", "domains": ["hardware", "software", "dev", "files", "services", "processes", "network"]},
     {"id": "broad", "label": "全机扩展", "domains": ["apps_catalog", "fs_inventory", "docs_inventory", "tools_detail", "services_detail", "hardware_detail"]},
+    {"id": "deepening", "label": "深度应用", "domains": ["cross_flow", "verification", "api_semantics"]},
 ]
 DEFAULT_SCOPE = list(DOMAINS)
 
@@ -275,6 +285,11 @@ def _plan(stage_idx: int = 0) -> dict:
                 "keys": missing + stale,
             })
     if not candidates:
+        _last_recheck = float(_state().get("last_recheck") or 0)
+        if _last_recheck and (time.time() - _last_recheck) < 21600:
+            return {"selected": None, "considered": [],
+                    "reason": "coverage complete; next change recheck after cooldown",
+                    "created_at": _now()}
         oldest = None
         for domain in scope:
             for k, rec in facts.items():
@@ -288,7 +303,7 @@ def _plan(stage_idx: int = 0) -> dict:
                 "title": "复核" + str((DOMAINS.get(oldest[1]) or {}).get("label") or oldest[1]),
                 "action": "probe_" + oldest[1],
                 "reason": "范围内事实均已覆盖，按最旧事实做变化复核",
-                "score": 1, "keys": [],
+                "score": 1, "keys": [], "fallback": True,
             })
     candidates.sort(key=lambda x: -int(x.get("score") or 0))
     plan = {"selected": candidates[0] if candidates else None,
@@ -579,6 +594,38 @@ def _probe_hardware_detail() -> dict:
             "summary": "已读取 GPU 驱动/电池/网络细节"}
 
 
+def _probe_cross_flow() -> dict:
+    from . import self_deepen
+    facts = get_facts().get("facts") or {}
+    fid = self_deepen.pick_flow(facts)
+    if not fid:
+        return {"facts": {}, "evidence": [], "summary": "跨模块闭环已全部覆盖"}
+    r = self_deepen.learn_flow(fid)
+    return {"facts": {fid: {"summary": r.get("summary"),
+                            "report": r.get("report")}},
+            "evidence": [r.get("report")], "summary": r.get("summary")}
+
+
+def _probe_verification() -> dict:
+    from . import self_deepen
+    facts = get_facts().get("facts") or {}
+    tid = self_deepen.pick_verification(facts)
+    if not tid:
+        return {"facts": {}, "evidence": [], "summary": "原理验证已全部覆盖"}
+    r = self_deepen.verify(tid)
+    return {"facts": {tid: {"ok": bool(r.get("ok")),
+                            "summary": r.get("summary")}},
+            "evidence": [], "summary": r.get("summary")}
+
+
+def _probe_api_semantics() -> dict:
+    from . import self_deepen
+    r = self_deepen.api_semantics()
+    return {"facts": {"routes": r.get("routes"),
+                      "groups": r.get("groups")},
+            "evidence": [], "summary": r.get("summary")}
+
+
 PROBES = {
     "hardware": _probe_hardware, "software": _probe_software,
     "code": _probe_code, "project": _probe_project,
@@ -589,6 +636,9 @@ PROBES = {
     "tools_detail": _probe_tools_detail,
     "services_detail": _probe_services_detail,
     "hardware_detail": _probe_hardware_detail,
+    "cross_flow": _probe_cross_flow,
+    "verification": _probe_verification,
+    "api_semantics": _probe_api_semantics,
     "dev": _probe_dev, "files": _probe_files, "services": _probe_services,
     "processes": _probe_processes, "network": _probe_network,
     "dgtf": _probe_dgtf, "tools": _probe_tools,
@@ -678,6 +728,8 @@ def run_once(force: bool = False) -> dict:
     d["day_runs"] = int(d.get("day_runs") or 0) + 1
     d["last_run"] = now
     d["last_plan"] = plan
+    if goal.get("fallback"):
+        d["last_recheck"] = now
     d["last_result"] = ("成功" if ok else "失败") + "：" + str(got.get("summary") or "")
     _stage_advanced = ""
     if ok and _stage_complete(_idx):
@@ -686,6 +738,9 @@ def run_once(force: bool = False) -> dict:
             _stage_advanced = ("%s → %s" % (ROADMAP[_idx].get("label"),
                                               ROADMAP[_next_stage].get("label")))
             d["stage_index"] = _next_stage
+        else:
+            # All planned coverage is learned: do not immediately re-read it.
+            d["last_recheck"] = now
     nxt = _plan(int(d.get("stage_index") or 0))
     d["next_plan"] = nxt.get("selected") or {}
     _save_state(d)
