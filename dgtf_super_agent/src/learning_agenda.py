@@ -49,6 +49,10 @@ DOMAINS = {
              "keys": ["code_files", "reports", "git_log"]},
     "tools": {"label": "工具能力", "ttl": 43200,
               "keys": ["capabilities"]},
+    "code": {"label": "底层代码", "ttl": 21600,
+             "keys": ["file_count", "classes", "functions",
+                      "entrypoints", "core_modules", "tests",
+                      "syntax_errors"]},
 }
 DEFAULT_SCOPE = list(DOMAINS)
 
@@ -114,7 +118,8 @@ def _scope_parse(text: str):
                "processes": ["进程", "运行"],
                "network": ["网络", "网卡", "ip"],
                "dgtf": ["dgtf", "工程", "代码", "仓库"],
-               "tools": ["工具", "能力"]}[d]
+               "tools": ["工具", "能力"],
+               "code": ["底层代码", "源码", "代码结构", "代码", "架构"]}[d]
         if any(k in raw.lower() for k in kws):
             ds.append(d)
     if not ds and ("全部" in raw or "所有" in raw or not raw):
@@ -134,6 +139,21 @@ def maybe_scope(text: str) -> dict:
             "answer": "已设置自主学习范围：" + _scope_labels(scope["domains"])
                       + "。下次学习只在此范围内自主选题。",
             "scope": scope}
+
+
+def maybe_learn(text: str) -> dict:
+    t = str(text or "")
+    if re.search(r"(学习范围|主题范围|只学|范围)", t):
+        return {"handled": False}
+    if not re.search(r"(学习|学|研究|阅读|分析).*(底层代码|源码|代码结构|代码地图)", t):
+        return {"handled": False}
+    scope = set_scope(["code"], "用户指定：先学底层代码")
+    res = run_once(force=True)
+    ans = ("已按你的要求先学底层代码。\n范围：%s\n%s"
+           % (_scope_labels(scope.get("domains") or []),
+              str(res.get("message") or res.get("summary") or "")))
+    return {"handled": True, "kind": "learning_code", "answer": ans,
+            "result": res, "scope": scope}
 
 
 def get_facts() -> dict:
@@ -349,8 +369,26 @@ def _probe_tools() -> dict:
             "summary": "已复查工具能力"}
 
 
+def _probe_code() -> dict:
+    from . import code_learning
+    r = code_learning.learn()
+    k = r.get("knowledge") or {}
+    facts = {"file_count": k.get("file_count"),
+             "classes": k.get("classes"),
+             "functions": k.get("functions"),
+             "entrypoints": k.get("entrypoints_count"),
+             "core_modules": [m.get("file") for m in
+                              (k.get("core_modules") or [])],
+             "tests": len(k.get("tests") or []),
+             "syntax_errors": len(k.get("syntax_errors") or [])}
+    return {"facts": facts,
+            "evidence": [r.get("report"), r.get("path")],
+            "summary": r.get("summary")}
+
+
 PROBES = {
     "hardware": _probe_hardware, "software": _probe_software,
+    "code": _probe_code,
     "dev": _probe_dev, "files": _probe_files, "services": _probe_services,
     "processes": _probe_processes, "network": _probe_network,
     "dgtf": _probe_dgtf, "tools": _probe_tools,
@@ -481,4 +519,4 @@ def tick_if_due() -> dict:
 
 
 __all__ = ["status", "run_once", "tick_if_due", "set_enabled", "set_scope",
-           "maybe_scope", "get_scope", "get_facts", "DOMAINS"]
+           "maybe_scope", "maybe_learn", "get_scope", "get_facts", "DOMAINS"]
