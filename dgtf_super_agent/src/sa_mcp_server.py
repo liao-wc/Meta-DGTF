@@ -57,6 +57,8 @@ TOOLS = [
     {"name": "sa_self_cycle", "description": "Run one SA self-iteration cycle (audit -> plan -> remember)",
      "inputSchema": {"type": "object", "properties": {"light": {"type": "boolean"}},
                      "additionalProperties": False}},
+    {"name": "sa_outcomes", "description": "Read business outcomes (published/pending/gate), not capability score",
+     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
 ]
 
 
@@ -153,6 +155,14 @@ def _self_cycle(light=True) -> dict:
         return {"ok": False, "error": str(exc)[:300]}
 
 
+def _outcomes() -> dict:
+    try:
+        from . import outcomes
+        return outcomes.summary()
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
 def _next_actions() -> dict:
     try:
         from . import next_actions
@@ -206,7 +216,8 @@ DISPATCH = {"sa_status": lambda a: _status(), "sa_facts": lambda a: _facts(),
             "sa_journal": lambda a: _journal(a.get("limit") or 50),
             "sa_capability_audit": lambda a: _audit(),
             "sa_next_actions": lambda a: _next_actions(),
-            "sa_self_cycle": lambda a: _self_cycle(a.get("light", True))}
+            "sa_self_cycle": lambda a: _self_cycle(a.get("light", True)),
+            "sa_outcomes": lambda a: _outcomes()}
 
 
 RESOURCES = [
