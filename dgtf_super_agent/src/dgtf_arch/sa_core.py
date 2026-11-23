@@ -1173,7 +1173,8 @@ def _direct_capability_result(task, c, emit=None):
 
     # 2) URL 抓取（只读）
     _u = _re.search(r"https?://[^\s，。；；]+", t)
-    if _u and any(k in t for k in ("打开", "抓取", "访问", "读取", "标题", "网页")):
+    if (_u and any(k in t for k in ("打开", "抓取", "访问", "读取", "标题", "网页"))
+            and not any(k in t for k in ("浏览器", "网页点击", "读取网页", "当前网页"))):
         url = _u.group(0).rstrip("。，；;")
         try:
             import urllib.request as _ur

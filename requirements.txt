@@ -12,3 +12,4 @@ sherpa-onnx==2.0.3
 pyautogui==0.9.54
 pillow==13.0.0
 pygetwindow==0.0.9
+selenium==4.51.0
