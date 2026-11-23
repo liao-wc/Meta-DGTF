@@ -1,54 +1,54 @@
 {
  "ok": false,
- "version": "2.16.49",
+ "version": "2.16.50",
  "cache_tags": [
-  "2.16.49"
+  "2.16.50"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.16.49"
+   "detail": "2.16.50"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.16.49']"
+   "detail": "['2.16.50']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.16.49"
+   "detail": "2.16.50"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.16.49"
+   "detail": "2.16.50"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.16.49"
+   "detail": "2.16.50"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.16.49"
+   "detail": "2.16.50"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": false,
-   "detail": "2.16.49"
+   "detail": "2.16.50"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.16.49"
+   "detail": "2.16.50"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.16.49"
+   "detail": "2.16.50"
   },
   {
    "name": "PENDING_RELEASE 自动区存在",
@@ -58,12 +58,12 @@
   {
    "name": "PENDING_RELEASE 发布状态仅一处",
    "ok": true,
-   "detail": "['2.16.49']"
+   "detail": "['2.16.50']"
   },
   {
    "name": "PENDING_RELEASE 最后发布=当前版本",
    "ok": true,
-   "detail": "released=2.16.49 current=2.16.49"
+   "detail": "released=2.16.50 current=2.16.50"
   }
  ]
 }
