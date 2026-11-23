@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.60"
+APP_VERSION = "2.16.61"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20519,6 +20519,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/win32":
+            try:
+                from dgtf_super_agent.src import win32_ops as _w32
+                return self._json(_w32.status())
+            except Exception as _exc_w32:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_w32)[:300]}, 500)
         if p == "/api/self/compute":
             try:
                 from dgtf_super_agent.src import hardware_scheduler as _hcs
@@ -24996,6 +25002,19 @@ class Handler(BaseHTTPRequestHandler):
                                             (_fr.get("quiz") or {}).get("total"))}
                 except Exception:
                     _feedback_msg = {"handled": False}
+                _win32_msg = {"handled": False}
+                try:
+                    import re as _re_w32
+                    if _re_w32.search(r"(底层代码操作|底层操作窗口|用\s*win32|Win32\s*操作|原生窗口操作)", _text):
+                        from dgtf_super_agent.src import win32_ops as _w32c
+                        _wr = _w32c.practice(force=True)
+                        _win32_msg = {"handled": True,
+                                      "answer": "底层 Win32 操作：%s；窗口 %s；回读 %s"
+                                      % ("通过" if _wr.get("ok") else "失败",
+                                         (_wr.get("window") or {}).get("title"),
+                                         str(_wr.get("readback") or "")[:60])}
+                except Exception:
+                    _win32_msg = {"handled": False}
                 _repair_msg = {"handled": False}
                 try:
                     import re as _re_rep
@@ -25079,6 +25098,8 @@ class Handler(BaseHTTPRequestHandler):
                     _reply = str(_feedback_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
+                elif _win32_msg.get("handled"):
+                    _reply = str(_win32_msg.get("answer") or "")
                 elif _repair_msg.get("handled"):
                     _reply = str(_repair_msg.get("answer") or "")
                 elif _tooling_msg.get("handled"):
@@ -25124,6 +25145,18 @@ class Handler(BaseHTTPRequestHandler):
                                    "message": {"role": "sa", "text": _reply}})
             except Exception as _exc_chat:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_chat)[:300]}, 500)
+        if p == "/api/self/win32":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import win32_ops as _w32b
+                _rp = self._read_json() or {}
+                if str(_rp.get("action") or "practice").lower() in ("run", "practice"):
+                    return self._json(_w32b.practice(force=True))
+                return self._json(_w32b.status())
+            except Exception as _exc_w32b:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_w32b)[:300]}, 500)
         if p == "/api/self/compute":
             if not self._guard(mutate=True):
                 return

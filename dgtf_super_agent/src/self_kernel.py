@@ -297,6 +297,8 @@ def capabilities() -> list:
          "available": True, "evidence": "hardware_body.profile"},
         {"id": "compute_scheduler", "label": "按硬件负载并行调度",
          "available": True, "evidence": "hardware_scheduler.benchmark"},
+        {"id": "win32_native", "label": "底层 Win32 窗口/键鼠",
+         "available": True, "evidence": "win32_ops.SendInput/EnumWindows"},
     ]
     out.append({"id": "tool_registry", "label": "工具注册表",
                 "available": tool_count > 0,

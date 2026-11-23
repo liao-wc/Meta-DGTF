@@ -1,0 +1,272 @@
+# -*- coding: utf-8 -*-
+"""Low-level Windows API operations (ctypes), the base beneath mouse/keyboard.
+
+This module talks to Win32 directly: EnumWindows, SetForegroundWindow,
+SendInput (Unicode keyboard + mouse), SetCursorPos. It verifies a real typed
+text into a disposable Tk window and restores/cleans everything.
+"""
+from __future__ import annotations
+
+import ctypes
+import ctypes.wintypes as wt
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+STATE_PATH = ROOT / "dgtf_memory" / "self" / "win32_state.json"
+USER32 = ctypes.WinDLL("user32", use_last_error=True)
+KERNEL32 = ctypes.WinDLL("kernel32", use_last_error=True)
+
+INPUT_MOUSE = 0
+INPUT_KEYBOARD = 1
+KEYEVENTF_KEYUP = 0x0002
+KEYEVENTF_UNICODE = 0x0004
+MOUSEEVENTF_MOVE = 0x0001
+MOUSEEVENTF_ABSOLUTE = 0x8000
+MOUSEEVENTF_LEFTDOWN = 0x0002
+MOUSEEVENTF_LEFTUP = 0x0004
+WM_CLOSE = 0x0010
+SW_RESTORE = 9
+VK_CONTROL = 0x11
+
+
+class _MOUSEINPUT(ctypes.Structure):
+    _fields_ = [("dx", wt.LONG), ("dy", wt.LONG), ("mouseData", wt.DWORD),
+                ("dwFlags", wt.DWORD), ("time", wt.DWORD),
+                ("dwExtraInfo", ctypes.POINTER(wt.ULONG))]
+
+
+class _KEYBDINPUT(ctypes.Structure):
+    _fields_ = [("wVk", wt.WORD), ("wScan", wt.WORD), ("dwFlags", wt.DWORD),
+                ("time", wt.DWORD), ("dwExtraInfo", ctypes.POINTER(wt.ULONG))]
+
+
+class _HARDWAREINPUT(ctypes.Structure):
+    _fields_ = [("uMsg", wt.DWORD), ("wParamL", wt.WORD), ("wParamH", wt.WORD)]
+
+
+class _INPUTUNION(ctypes.Union):
+    _fields_ = [("mi", _MOUSEINPUT), ("ki", _KEYBDINPUT), ("hi", _HARDWAREINPUT)]
+
+
+class _INPUT(ctypes.Structure):
+    _fields_ = [("type", wt.DWORD), ("union", _INPUTUNION)]
+
+
+USER32.SendInput.argtypes = (wt.UINT, ctypes.POINTER(_INPUT), ctypes.c_int)
+USER32.SendInput.restype = wt.UINT
+USER32.EnumWindows.argtypes = (ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM), wt.LPARAM)
+USER32.GetWindowTextW.argtypes = (wt.HWND, wt.LPWSTR, ctypes.c_int)
+USER32.GetClassNameW.argtypes = (wt.HWND, wt.LPWSTR, ctypes.c_int)
+USER32.IsWindowVisible.argtypes = (wt.HWND,)
+USER32.IsWindowVisible.restype = wt.BOOL
+USER32.SetForegroundWindow.argtypes = (wt.HWND,)
+USER32.SetForegroundWindow.restype = wt.BOOL
+USER32.ShowWindow.argtypes = (wt.HWND, ctypes.c_int)
+USER32.GetForegroundWindow.restype = wt.HWND
+USER32.SetCursorPos.argtypes = (ctypes.c_int, ctypes.c_int)
+USER32.SetCursorPos.restype = wt.BOOL
+USER32.GetCursorPos.argtypes = (ctypes.POINTER(wt.POINT),)
+USER32.GetCursorPos.restype = wt.BOOL
+USER32.GetWindowThreadProcessId.argtypes = (wt.HWND, ctypes.POINTER(wt.DWORD))
+USER32.GetWindowThreadProcessId.restype = wt.DWORD
+USER32.AttachThreadInput.argtypes = (wt.DWORD, wt.DWORD, wt.BOOL)
+USER32.AttachThreadInput.restype = wt.BOOL
+
+
+def _title(hwnd) -> str:
+    buf = ctypes.create_unicode_buffer(512)
+    USER32.GetWindowTextW(hwnd, buf, 512)
+    return buf.value
+
+
+def _cls(hwnd) -> str:
+    buf = ctypes.create_unicode_buffer(256)
+    USER32.GetClassNameW(hwnd, buf, 256)
+    return buf.value
+
+
+def list_windows(limit: int = 80) -> list:
+    rows = []
+
+    @ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
+    def _cb(hwnd, _lp):
+        if len(rows) >= limit:
+            return True
+        if not USER32.IsWindowVisible(hwnd):
+            return True
+        t = _title(hwnd)
+        if not t:
+            return True
+        pid = wt.DWORD()
+        USER32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        rows.append({"hwnd": int(hwnd), "title": t[:200], "class": _cls(hwnd),
+                     "pid": int(pid.value)})
+        return True
+
+    USER32.EnumWindows(_cb, 0)
+    return rows
+
+
+def _send(inp) -> int:
+    return int(USER32.SendInput(1, ctypes.byref(inp), ctypes.sizeof(_INPUT)))
+
+
+def key_unicode(text: str) -> dict:
+    n = 0
+    for ch in str(text):
+        for flags in (KEYEVENTF_UNICODE, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP):
+            inp = _INPUT(type=INPUT_KEYBOARD)
+            inp.union.ki = _KEYBDINPUT(0, ord(ch), flags, 0, None)
+            n += _send(inp)
+    return {"ok": n > 0, "sent": n}
+
+
+def _vk(vk: int, up: bool = False) -> int:
+    inp = _INPUT(type=INPUT_KEYBOARD)
+    inp.union.ki = _KEYBDINPUT(vk, 0, KEYEVENTF_KEYUP if up else 0, 0, None)
+    return _send(inp)
+
+
+def ctrl_key(vk: int) -> dict:
+    n = _vk(VK_CONTROL) + _vk(vk) + _vk(vk, True) + _vk(VK_CONTROL, True)
+    return {"ok": n >= 4, "sent": n}
+
+
+def mouse_move(x: int, y: int) -> dict:
+    return {"ok": bool(USER32.SetCursorPos(int(x), int(y)))}
+
+
+def cursor_pos() -> tuple:
+    p = wt.POINT()
+    USER32.GetCursorPos(ctypes.byref(p))
+    return int(p.x), int(p.y)
+
+
+def click() -> dict:
+    sw, sh = USER32.GetSystemMetrics(0), USER32.GetSystemMetrics(1)
+    inp = _INPUT(type=INPUT_MOUSE)
+    inp.union.mi = _MOUSEINPUT(0, 0, 0, MOUSEEVENTF_LEFTDOWN, 0, None)
+    a = _send(inp)
+    inp.union.mi = _MOUSEINPUT(0, 0, 0, MOUSEEVENTF_LEFTUP, 0, None)
+    b = _send(inp)
+    return {"ok": a == 1 and b == 1, "screen": [sw, sh]}
+
+
+def _focus(hwnd) -> bool:
+    USER32.ShowWindow(hwnd, SW_RESTORE)
+    fg = USER32.GetForegroundWindow()
+    tid = USER32.GetWindowThreadProcessId(fg, None)
+    tid2 = USER32.GetWindowThreadProcessId(hwnd, None)
+    USER32.AttachThreadInput(tid, tid2, True)
+    ok = bool(USER32.SetForegroundWindow(hwnd))
+    USER32.AttachThreadInput(tid, tid2, False)
+    time.sleep(0.2)
+    return ok
+
+
+def practice(force: bool = False) -> dict:
+    try:
+        _prev = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+        if not force and _prev.get("_at_epoch") and time.time() - float(_prev["_at_epoch"]) < 1800:
+            _prev["cached"] = True
+            return _prev
+    except Exception:
+        pass
+    try:
+        import pyperclip
+    except Exception:
+        pyperclip = None
+    old_clip = ""
+    if pyperclip is not None:
+        try:
+            old_clip = pyperclip.paste()
+        except Exception:
+            pass
+    script = ("import tkinter as tk;"
+              "r=tk.Tk();r.title('SA WIN32 TEST');r.geometry('460x110');"
+              "e=tk.Entry(r);e.pack();e.focus_set();r.mainloop()")
+    proc = subprocess.Popen([sys.executable, "-c", script],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    out = {"ok": False, "checks": []}
+    try:
+        time.sleep(1.2)
+        wins = list_windows(120)
+        target = next((w for w in wins if "SA WIN32 TEST" in w["title"]), None)
+        out["checks"].append({"name": "enum_windows", "ok": len(wins) > 0,
+                              "count": len(wins)})
+        if not target:
+            out["error"] = "test_window_not_found"
+            return out
+        out["window"] = target
+        out["checks"].append({"name": "find_by_win32", "ok": True,
+                              "hwnd": target["hwnd"]})
+        out["checks"].append({"name": "set_foreground",
+                              "ok": _focus(target["hwnd"])})
+        phrase = "SA WIN32 2026"
+        sent = key_unicode(phrase)
+        out["checks"].append({"name": "sendinput_unicode", "ok": bool(sent.get("ok")),
+                              "sent": sent.get("sent")})
+        time.sleep(0.2)
+        ctrl_key(ord("A")); ctrl_key(ord("C")); time.sleep(0.2)
+        text = ""
+        if pyperclip is not None:
+            try:
+                text = str(pyperclip.paste())
+            except Exception:
+                pass
+        norm = lambda s: str(s or "").replace(" ", "").upper()
+        out["readback"] = text[:200]
+        out["checks"].append({"name": "readback_clipboard",
+                              "ok": norm(phrase) in norm(text)})
+        px, py = cursor_pos()
+        user32 = USER32.GetSystemMetrics(0), USER32.GetSystemMetrics(1)
+        tx, ty = int(user32[0] // 2), int(user32[1] // 2)
+        out["checks"].append({"name": "set_cursor_pos",
+                              "ok": bool(mouse_move(tx, ty).get("ok"))})
+        nx, ny = cursor_pos()
+        out["checks"].append({"name": "verify_cursor",
+                              "ok": abs(nx - tx) <= 5 and abs(ny - ty) <= 5,
+                              "pos": [nx, ny]})
+        mouse_move(px, py)
+        out["screenshot"] = "win32"
+        out["ok"] = all(c.get("ok") for c in out["checks"])
+    except Exception as exc:  # noqa: BLE001
+        out["error"] = "%s: %s" % (type(exc).__name__, str(exc)[:300])
+    finally:
+        try:
+            if proc.poll() is None:
+                subprocess.run(["taskkill", "/PID", str(proc.pid), "/F"],
+                               capture_output=True, timeout=10)
+        except Exception:
+            pass
+        if pyperclip is not None:
+            try:
+                pyperclip.copy(old_clip)
+            except Exception:
+                pass
+        try:
+            import shutil
+            STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+            out["_at_epoch"] = time.time()
+            STATE_PATH.write_text(json.dumps(out, ensure_ascii=False, indent=1),
+                                  encoding="utf-8")
+        except Exception:
+            pass
+    return out
+
+
+def status() -> dict:
+    try:
+        d = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        d = {"ok": False, "message": "not_run"}
+    return {"ok": True, "last": d, "windows": len(list_windows(200))}
+
+
+__all__ = ["list_windows", "key_unicode", "ctrl_key", "mouse_move",
+           "cursor_pos", "click", "practice", "status"]
