@@ -339,6 +339,10 @@ def build_checks(engine=None) -> list:
         #   26 轮优化后若无预算门，任何一次改动都能把接口悄悄拖回百毫秒级而全绿。
         ("app_perf_budget", [sys.executable,
          str(ROOT / "scripts" / "app_perf_budget_check.py")]),
+        # [2026-11-23] 用户要求：配置页遮罩透明度锁定 rgba(3,6,16,.40)，
+        #   任何后续 UI 改动不得把背景改成不透明/其他 alpha。
+        ("ui_theme_invariants", [sys.executable,
+         str(ROOT / "scripts" / "ui_theme_invariants.py")]),
         # [V2.2.18] 发布流程门自检：版本/文档/证据/标签/N-A 分类的构造性判据
         ("release_process_selftest", [sys.executable,
          str(ROOT / "scripts" / "tests_release_process.py")]),
