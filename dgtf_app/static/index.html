@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.23">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.23">
-<link rel="stylesheet" href="/static/style.css?v=2.16.23">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.24">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.24">
+<link rel="stylesheet" href="/static/style.css?v=2.16.24">
 </head>
 <body class="stage-empty">
 <div id="star-sparkle" aria-hidden="true"></div>
@@ -671,8 +671,21 @@
             <button id="sa-self-resume" class="ghost">恢复自主</button>
             <button id="sa-self-stop" class="ghost">停止自主</button>
           </div>
-          <div id="sa-self-body" class="muted" style="padding:8px 10px;background:var(--s1);border:1px solid var(--hair);border-radius:10px;white-space:pre-wrap;line-height:1.6;font-size:11px;max-height:220px;overflow:auto">自我模型：载入中…</div>
-          <div id="sa-self-iterations" class="muted" style="padding:8px 10px;background:var(--s1);border:1px solid var(--hair);border-radius:10px;white-space:pre-wrap;line-height:1.6;font-size:11px;max-height:160px;overflow:auto;margin-top:6px">自我迭代：载入中…</div>
+          <div id="sa-self-body" class="muted" style="padding:6px 2px;background:transparent;border:0;white-space:pre-wrap;line-height:1.6;font-size:11px;max-height:220px;overflow:auto">自我模型：载入中…</div>
+          <div id="sa-self-iterations" class="muted" style="padding:4px 2px;background:transparent;border:0;white-space:pre-wrap;line-height:1.6;font-size:11px;max-height:160px;overflow:auto;margin-top:4px">自我迭代：载入中…</div>
+          <div id="sa-self-chat" style="background:transparent;border-top:1px solid var(--hair);margin-top:8px;padding-top:8px">
+            <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--t2);margin-bottom:5px">
+              <strong>SA 消息</strong><span class="muted" id="sa-self-chat-state" style="font-size:10px">连接中…</span>
+              <button id="sa-self-chat-refresh" class="ghost" style="font-size:10px;padding:0 5px;margin-left:auto">刷新</button>
+            </div>
+            <div id="sa-self-chat-list" style="max-height:220px;overflow:auto;font-size:11px;line-height:1.55;background:transparent">
+              <div class="muted">还没有消息。你可以在这里和 SA 说话，SA 也可以主动发消息。</div>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:6px">
+              <input id="sa-self-chat-input" class="pill" style="flex:1 1 auto;min-width:0" placeholder="给 SA 发消息…">
+              <button id="sa-self-chat-send" class="ghost" style="white-space:nowrap">发送</button>
+            </div>
+          </div>
         </section>
         <section class="sa-sec" id="sa-autonomy-sec">
           <div class="sa-sec-h">自主循环 <span class="muted" id="sa-autonomy-state">状态：读取中…</span></div>
@@ -1396,7 +1409,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.16.23"></script>
+<script src="/static/app.js?v=2.16.24"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>

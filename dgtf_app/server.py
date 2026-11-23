@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.23"
+APP_VERSION = "2.16.24"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20464,6 +20464,14 @@ class Handler(BaseHTTPRequestHandler):
                                    "paths": _rdb.paths()})
             except Exception as _exc_body:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_body)[:300]}, 500)
+        if p == "/api/self/messages":
+            try:
+                from dgtf_super_agent.src import self_messages as _sm
+                _after = int((q.get("after") or ["0"])[0] or 0)
+                _lim = int((q.get("limit") or ["50"])[0] or 50)
+                return self._json(_sm.listing(_after, _lim))
+            except Exception as _exc_msgs:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_msgs)[:300]}, 500)
         if p == "/api/self/iterations":
             try:
                 from dgtf_super_agent.src import self_iteration as _si
@@ -24571,6 +24579,54 @@ class Handler(BaseHTTPRequestHandler):
                     str(_rp.get("control_token") or "")))
             except Exception as _exc_rc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rc)[:300]}, 500)
+        if p == "/api/self/messages/push":
+            if not self._guard():
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import self_messages as _sm
+                _rp = self._read_json() or {}
+                _res = _sm.push_sa(str(_rp.get("text") or ""),
+                                   str(_rp.get("kind") or "proactive"),
+                                   _rp.get("refs") or [])
+                return self._json(_res)
+            except Exception as _exc_push:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_push)[:300]}, 500)
+        if p == "/api/self/chat":
+            if not self._guard():
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import self_messages as _sm
+                from dgtf_super_agent.src import self_kernel as _skc
+                _rp = self._read_json() or {}
+                _text = str(_rp.get("text") or "").strip()
+                if not _text:
+                    return self._json({"ok": False, "error": "text_required"}, 400)
+                _um = _sm.append("user", _text, kind="chat")
+                _reply = ""
+                _answer = _skc.answer_query(_text)
+                if _answer.get("handled"):
+                    _reply = str(_answer.get("answer") or "")
+                else:
+                    try:
+                        _rr = _super_agent_unified_run_impl({
+                            "task": _text, "mode": "auto", "async": False,
+                            "dispatch": True,
+                            "permission": str(_rp.get("permission") or "danger-full-access"),
+                            "local_session_id": "self-chat", "_skip_save": True})
+                    except Exception as _exc_chat_run:  # noqa: BLE001
+                        _rr = {"ok": False, "error": str(_exc_chat_run)[:300]}
+                    _run = (_rr or {}).get("run") or {}
+                    _reply = str(_run.get("final") or (_rr or {}).get("error") or "").strip()
+                if not _reply:
+                    _reply = "我没有得到可用回复；请稍后重试。"
+                _sm.append("sa", _reply, kind="chat", refs=["self-chat"])
+                return self._json({"ok": True, "user": _um.get("message"),
+                                   "reply": _reply,
+                                   "message": {"role": "sa", "text": _reply}})
+            except Exception as _exc_chat:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_chat)[:300]}, 500)
         if p == "/api/self/deps":
             if not self._guard():
                 return
