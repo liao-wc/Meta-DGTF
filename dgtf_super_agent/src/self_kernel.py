@@ -401,6 +401,15 @@ def answer_query(text: str) -> dict:
     except Exception:
         pass
     try:
+        from . import deep_code as _deep_ans
+        _dp = _deep_ans.answer(t)
+        if _dp.get("handled"):
+            return {"handled": True, "kind": "deep_code",
+                    "answer": str(_dp.get("answer") or ""),
+                    "evidence": _dp.get("evidence") or []}
+    except Exception:
+        pass
+    try:
         from . import code_learning as _code_ans
         _c = _code_ans.answer(t)
         if _c.get("handled"):
