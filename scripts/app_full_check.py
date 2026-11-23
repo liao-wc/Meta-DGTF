@@ -190,7 +190,9 @@ def main() -> int:
         p = ROOT / name
         if p.is_file():
             txt = p.read_text(encoding="utf-8", errors="replace")
-            ck(name + " 无 Traceback", "Traceback" not in txt, "traceback found")
+            _clean = "Traceback" not in txt
+            ck(name + " 无 Traceback", _clean,
+               "clean" if _clean else "traceback found")
     # 8 V2 auto-apply dry-run (only if endpoint exists)
     try:
         body = json.dumps({"prefer": "balanced", "dry_run": True}).encode()
