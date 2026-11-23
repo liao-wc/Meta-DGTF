@@ -146,6 +146,15 @@ class AutonomyLoop:
             self._write_status({"state": "paused", "goal": {}})
             return self.last_report
         self._recover_stale_goals()
+        # 自主学习：只在真实工作区运行；temp 测试根目录不触发聊天/扫描。
+        try:
+            from ..self_curriculum import ROOT as _CROOT, tick_if_due as _learn_tick
+            if Path(self.root).resolve() == _CROOT:
+                self.last_learning = _learn_tick()
+        except Exception as _le:
+            self.last_learning = {"ok": False,
+                                  "error": "%s: %s" % (type(_le).__name__,
+                                                        str(_le)[:200])}
         sensors = collect_sensors(self.root)
         # 外围自主层不仅跑目标，也负责 11 层与 App 的存活/健康：
         # App 掉线时按冷却重启；11 层异常进入 policy 生成修复目标。

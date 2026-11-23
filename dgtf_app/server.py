@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.28"
+APP_VERSION = "2.16.29"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20464,6 +20464,12 @@ class Handler(BaseHTTPRequestHandler):
                                    "paths": _rdb.paths()})
             except Exception as _exc_body:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_body)[:300]}, 500)
+        if p == "/api/self/learning":
+            try:
+                from dgtf_super_agent.src import self_curriculum as _sc
+                return self._json(_sc.status())
+            except Exception as _exc_ls:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_ls)[:300]}, 500)
         if p == "/api/self/host":
             try:
                 from dgtf_super_agent.src import host_profile as _hp
@@ -24591,6 +24597,23 @@ class Handler(BaseHTTPRequestHandler):
                     str(_rp.get("control_token") or "")))
             except Exception as _exc_rc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rc)[:300]}, 500)
+        if p == "/api/self/learning":
+            if not self._guard():
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import self_curriculum as _sc
+                _rp = self._read_json() or {}
+                _a = str(_rp.get("action") or "status").lower()
+                if _a in ("start", "enable"):
+                    return self._json(_sc.set_enabled(True))
+                if _a in ("stop", "disable"):
+                    return self._json(_sc.set_enabled(False))
+                if _a in ("run_now", "run"):
+                    return self._json(_sc.run_once(force=True))
+                return self._json(_sc.status())
+            except Exception as _exc_lp:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_lp)[:300]}, 500)
         if p == "/api/self/host/refresh":
             if not self._guard():
                 return

@@ -22494,6 +22494,10 @@ function _saHistSearchRemote(q, showTest) {
           '身体：' + ((st.identity || {}).body || '?'),
           '本机：' + (String(((st.host || {}).summary) || '尚未学习').split(String.fromCharCode(10))[0])
             + '（扫描 ' + (((st.host || {}).scans) || 0) + ' 次）',
+          '自主学习：' + (((st.learning || {}).enabled) === false ? '已关闭' : '开启')
+            + ' · 每 ' + (((st.learning || {}).interval_s) || '?') + 's'
+            + ' · 最近 ' + (((st.learning || {}).last_topic) || '暂无')
+            + ' · 已运行 ' + (((st.learning || {}).runs) || 0) + ' 次',
           '权限：' + ((st.health || {}).permissions || '?'),
           '自主循环：' + ((st.health || {}).autonomy_state || '?'),
           '目标：pending ' + (gs.pending || 0) + ' / active ' + (gs.active || 0)
