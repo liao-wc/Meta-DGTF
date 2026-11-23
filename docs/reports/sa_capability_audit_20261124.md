@@ -1,8 +1,8 @@
 # SA 能力自审计（2026-11-24）
 
-- 得分：97.0
-- 通过：32/33
-- 缺口：module:jq
+- 得分：100.0
+- 通过：33/33
+- 缺口：无
 
 ## 检查项
 
@@ -30,7 +30,7 @@
 - **exe:edge**：OK C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe
 - **exe:powershell**：OK C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe
 - **exe:ffmpeg**：OK D:\DGTF_runtime_deps\sa_packages\imageio_ffmpeg\binaries\ffmpeg-win-x86_64-v9.0.2.exe
-- **module:jq**：MISSING No module named 'jq'
+- **module:jq**：OK jq
 - **file:avatar**：OK D:\Meta-DGTF-道生三阶模型\docs\reports\douyin_avatar_sa_20261124.png
 - **file:day2_video**：OK D:\Meta-DGTF-道生三阶模型\docs\reports\douyin_day2_real_video_20261124.mp4
 - **file:sa_mcp**：OK D:\Meta-DGTF-道生三阶模型\scripts\sa_mcp_server.py

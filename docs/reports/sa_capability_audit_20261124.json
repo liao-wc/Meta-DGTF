@@ -120,8 +120,8 @@
    "path": "D:\\DGTF_runtime_deps\\sa_packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe"
   },
   "module:jq": {
-   "ok": false,
-   "error": "No module named 'jq'"
+   "ok": true,
+   "module": "jq"
   },
   "file:avatar": {
    "ok": true,
@@ -168,7 +168,7 @@
    "eyes": true,
    "local_ocr": true,
    "hands": true,
-   "at": "2026-11-24T02:38:57"
+   "at": "2026-11-24T02:40:58"
   },
   "network": {
    "ok": true,
@@ -176,9 +176,7 @@
   }
  },
  "total": 33,
- "passed": 32,
- "missing": [
-  "module:jq"
- ],
- "score": 97.0
+ "passed": 33,
+ "missing": [],
+ "score": 100.0
 }
