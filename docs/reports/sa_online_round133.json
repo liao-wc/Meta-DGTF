@@ -1,9 +1,9 @@
 {
- "ts": "2026-11-24T06:38:49",
+ "ts": "2026-11-24T07:09:32",
  "app": {
   "name": "Meta-DGTF",
   "version": "2.16.119",
-  "commit": "d47bd4dad1bf"
+  "commit": "d3914d77bc1f"
  },
  "app_ok": true,
  "warming": null,
@@ -19,7 +19,7 @@
    "app": {
     "name": "Meta-DGTF",
     "version": "2.16.119",
-    "commit": "d47bd4dad1bf"
+    "commit": "d3914d77bc1f"
    },
    "engine": {
     "file": "Meta-DGTF-V2.4.1.py",
@@ -57,14 +57,14 @@
     "port_ok": true,
     "rpc": {
      "ok": true,
-     "ms": 3425,
+     "ms": 3520,
      "error": ""
     },
     "session": {
      "id": "session-e1e0aa52-f10b-4dbf-b12a-67c1ae9f4925"
     },
-    "checked_at": 1795473517.846687,
-    "age_s": 1.8,
+    "checked_at": 1795475325.9845266,
+    "age_s": 44.3,
     "stale": false,
     "deep": false,
     "consecutive_fail": 0,
@@ -91,7 +91,7 @@
     "profile": {
      "ok": true,
      "profile_dir": "C:\\Users\\18432\\.dsh\\profiles\\desktop",
-     "checked_at": 1795473494.390774,
+     "checked_at": 1795475334.4304526,
      "node_modules": false,
      "node_modules_off": true,
      "deps_count": 0,
@@ -125,7 +125,7 @@
    "daemon": {
     "running": true,
     "pid": 4564,
-    "last_log": "2026-11-24T06:38:33 [INFO] cycle cycle=448 triaged=0 proposals=200 knowledge=0 elapsed_s=0.102"
+    "last_log": "2026-11-24T07:09:21 [INFO] cycle cycle=497 triaged=0 proposals=200 knowledge=0 elapsed_s=0.09"
    },
    "local_chain": {
     "endpoint_kind": "cloud",
@@ -136,7 +136,7 @@
     "shim_reachable": true,
     "service_status": "ready",
     "service_queue_depth": 0,
-    "service_gpu_mem_mb": 5103,
+    "service_gpu_mem_mb": 4120,
     "service_model": "D:\\Meta-DGTF-道生三阶模型\\local_model\\models\\Qwen2.5-0.5B-Instruct",
     "service_adapters": {
      "self_check": true,
@@ -149,8 +149,8 @@
     "shim_stage_channel": {},
     "engine_path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py",
     "engine_version": "2.4.1",
-    "checked_at": 1795473527.853221,
-    "age_sec": 0.2,
+    "checked_at": 1795475367.6714098,
+    "age_sec": 2.6,
     "reasons": {},
     "probe": {
      "on_demand": false,
@@ -160,8 +160,8 @@
     "watchdog": {
      "mode": "auto",
      "enabled": true,
-     "ticks": 26,
-     "last_tick": 1795473506.7009847,
+     "ticks": 88,
+     "last_tick": 1795475367.6714098,
      "failures": {
       "service": 0,
       "shim": 0
@@ -216,7 +216,7 @@
      "shim_reachable": true,
      "service_status": "ready",
      "service_queue_depth": 0,
-     "service_gpu_mem_mb": 5103,
+     "service_gpu_mem_mb": 4120,
      "service_model": "D:\\Meta-DGTF-道生三阶模型\\local_model\\models\\Qwen2.5-0.5B-Instruct",
      "service_adapters": {
       "self_check": true,
@@ -229,19 +229,19 @@
      "shim_stage_channel": {},
      "engine_path": "",
      "engine_version": "",
-     "checked_at": 1795473527.853221,
-     "age_sec": 0.0,
+     "checked_at": 1795475367.6714098,
+     "age_sec": 2.4,
      "reasons": {},
      "probe": {
-      "on_demand": true,
+      "on_demand": false,
       "timeout_sec": 1.2,
       "max_age_sec": 8.0
      },
      "watchdog": {
       "mode": "auto",
       "enabled": true,
-      "ticks": 26,
-      "last_tick": 1795473506.7009847,
+      "ticks": 88,
+      "last_tick": 1795475367.6714098,
       "failures": {
        "service": 0,
        "shim": 0
@@ -293,27 +293,27 @@
     "ok": true,
     "playbook": {
      "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\playbook.jsonl",
-     "n": 528,
+     "n": 530,
      "by_kind": {
-      "schedule": 498,
+      "schedule": 500,
       "probe": 21,
       "guard": 9
      },
      "last": {
-      "id": "L0528",
+      "id": "L0530",
       "kind": "schedule",
       "cond": {
        "issue": "cost_no_gain"
       },
       "action": {
        "key": "note_cost_no_gain",
-       "tokens": 244092,
-       "duty_med": 0.1781
+       "tokens": 143217,
+       "duty_med": 0.1386
       },
       "readings": {
        "before": {
-        "tokens": 244092,
-        "duty_med": 0.1781
+        "tokens": 143217,
+        "duty_med": 0.1386
        },
        "after": {
         "duty_med": "期望上升"
@@ -321,21 +321,21 @@
       },
       "why": "成本超过历史 p75 而职责未升（只贵不好）",
       "evidence": [
-       "20261123_170333"
+       "20261124_070006"
       ],
       "n_evidence": 1,
       "status": "shadow",
       "weight": 1.0,
       "contra": 0,
-      "t_written": 1795425002.271315,
-      "t_last": 1795425002.271315,
+      "t_written": 1795475074.9688492,
+      "t_last": 1795475074.9688492,
       "t_used": [],
       "source": "engine",
       "cost_delta": 0.0,
       "quality_delta": 0.0,
       "arg_status": "defeated",
       "defeated_by": "L0214",
-      "arg_burden": 22.5737
+      "arg_burden": 22.619
      }
     },
     "v2_shadow": {
@@ -384,8 +384,8 @@
      }
     },
     "agent": {
-     "tasks": 285,
-     "results": 308,
+     "tasks": 288,
+     "results": 312,
      "knowledge": 156,
      "proposals": 352
     },
@@ -400,7 +400,7 @@
     },
     "self_feedback": {
      "engine_module": true,
-     "app_tasks": 285,
+     "app_tasks": 288,
      "app_proposals": 352
     }
    },
@@ -412,16 +412,16 @@
     "knowledge": "→ /api/agent/knowledge*",
     "DSH": "→ /api/dsh/* /api/agent/auto*"
    },
-   "cache_age_s": 0.5,
+   "cache_age_s": 2.2,
    "stale": false
   },
   "error": null,
   "state_path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\watchdog_state.json"
  },
  "self_feedback": {
-  "runs": 50
+  "runs": 53
  },
- "facts": 206,
+ "facts": 221,
  "mcp": {
   "sa_tools": 23,
   "browser": true
