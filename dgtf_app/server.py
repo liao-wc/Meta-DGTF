@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.52"
+APP_VERSION = "2.16.53"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20519,6 +20519,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/software":
+            try:
+                from dgtf_super_agent.src import software_manager as _sw
+                return self._json(_sw.status())
+            except Exception as _exc_sw:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_sw)[:300]}, 500)
         if p == "/api/self/heartbeat":
             try:
                 import os as _os_hb
@@ -24955,6 +24961,33 @@ class Handler(BaseHTTPRequestHandler):
                                             (_fr.get("quiz") or {}).get("total"))}
                 except Exception:
                     _feedback_msg = {"handled": False}
+                _software_msg = {"handled": False}
+                try:
+                    import re as _re_sw
+                    _low = _text.lower()
+                    if _re_sw.search(r"(检查网络|联网检查|网络通不通|能上网吗|测试网络)", _low):
+                        from dgtf_super_agent.src import software_manager as _sm_c
+                        _swr = _sm_c.network()
+                        _software_msg = {"handled": True,
+                                         "answer": "网络检查：%s" % ("全部可达" if _swr.get("ok") else "有失败")}
+                    elif _re_sw.search(r"(安装|装)(python|依赖|包|工具)", _low):
+                        from dgtf_super_agent.src import software_manager as _sm_c
+                        _specs = [x for x in _re_sw.findall(r"[A-Za-z][A-Za-z0-9_.\-]{1,60}", _text)
+                                  if x.lower() not in {"python", "ai", "sa", "api"}][:8]
+                        if _specs:
+                            _swr = _sm_c.pip_install(_specs, timeout=600)
+                            _software_msg = {"handled": True,
+                                             "answer": "安装 Python 依赖 %s：%s"
+                                             % (", ".join(_specs), "成功" if _swr.get("ok") else "失败")}
+                    elif _re_sw.search(r"(搜索|查找).{0,8}(软件|工具)", _low):
+                        from dgtf_super_agent.src import software_manager as _sm_c
+                        _q = _re_sw.sub(r"(搜索|查找).{0,8}(软件|工具)", "", _text).strip() or _text
+                        _swr = _sm_c.winget_search(_q[:80])
+                        _software_msg = {"handled": True,
+                                         "answer": "winget 搜索 %s：%s"
+                                         % (_q[:60], "成功" if _swr.get("ok") else "失败")}
+                except Exception:
+                    _software_msg = {"handled": False}
                 _code_msg = {"handled": False}
                 try:
                     from dgtf_super_agent.src import learning_agenda as _lag2
@@ -24977,6 +25010,8 @@ class Handler(BaseHTTPRequestHandler):
                     _reply = str(_feedback_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
+                elif _software_msg.get("handled"):
+                    _reply = str(_software_msg.get("answer") or "")
                 elif _learned.get("handled"):
                     _reply = str(_learned.get("answer") or "")
                 else:
@@ -25016,6 +25051,36 @@ class Handler(BaseHTTPRequestHandler):
                                    "message": {"role": "sa", "text": _reply}})
             except Exception as _exc_chat:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_chat)[:300]}, 500)
+        if p == "/api/self/software":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import software_manager as _sw2
+                _rp = self._read_json() or {}
+                _a = str(_rp.get("action") or "status").lower()
+                if _a == "status":
+                    return self._json(_sw2.status())
+                if _a == "env":
+                    return self._json(_sw2.env())
+                if _a == "network":
+                    return self._json(_sw2.network(_rp.get("urls") or None))
+                if _a in ("install_python", "pip_install"):
+                    return self._json(_sw2.pip_install(_rp.get("specs") or [],
+                                                       int(_rp.get("timeout") or 600)))
+                if _a == "pip_list":
+                    return self._json(_sw2.pip_list())
+                if _a == "winget_search":
+                    return self._json(_sw2.winget_search(str(_rp.get("query") or "")))
+                if _a == "winget_install":
+                    return self._json(_sw2.winget_install(str(_rp.get("id") or ""),
+                                                          str(_rp.get("scope") or "user")))
+                if _a == "download":
+                    return self._json(_sw2.download(str(_rp.get("url") or ""),
+                                                    str(_rp.get("name") or "")))
+                return self._json({"ok": False, "error": "bad_action"}, 400)
+            except Exception as _exc_sw2:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_sw2)[:400]}, 500)
         if p == "/api/self/deps":
             if not self._guard():
                 return

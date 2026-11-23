@@ -325,6 +325,21 @@ def _tool_fetch_url(args):
     return fetch(str((args or {}).get("url") or ""))
 
 
+def _tool_check_network(args=None):
+    from . import software_manager
+    return software_manager.network()
+
+
+def _tool_install_python(args):
+    from . import software_manager
+    return software_manager.pip_install((args or {}).get("specs") or [], timeout=600)
+
+
+def _tool_search_software(args):
+    from . import software_manager
+    return software_manager.winget_search(str((args or {}).get("query") or ""))
+
+
 def tools_schema() -> list:
     return [
         {"type": "function", "function": {
@@ -358,6 +373,20 @@ def tools_schema() -> list:
             "name": "deepseek_fetch", "description": "调用 DeepSeek 官方网页抓取 API 读取链接",
             "parameters": {"type": "object", "properties": {
                 "url": {"type": "string"}}, "required": ["url"]}}},
+        {"type": "function", "function": {
+            "name": "check_network", "description": "检查本机能否访问 PyPI/DeepSeek 等网站",
+            "parameters": {"type": "object", "properties": {},
+                            "required": []}}},
+        {"type": "function", "function": {
+            "name": "install_python_package",
+            "description": "把 Python 包安装到隔离目录 D:\\DGTF_runtime_deps\\sa_packages 并验证导入",
+            "parameters": {"type": "object", "properties": {
+                "specs": {"type": "array", "items": {"type": "string"}}},
+                "required": ["specs"]}}},
+        {"type": "function", "function": {
+            "name": "search_software", "description": "用 winget 搜索可安装的软件包",
+            "parameters": {"type": "object", "properties": {
+                "query": {"type": "string"}}, "required": ["query"]}}},
     ]
 
 
@@ -366,7 +395,9 @@ def run_tool(name: str, args: dict) -> dict:
     fn = {"dgtf_status": _tool_dgtf_status, "read_text_file": _tool_read_file,
           "list_directory": _tool_list_dir, "search_local_text": _tool_search_text,
           "get_system_info": _tool_system_info, "deepseek_search": _tool_web_search,
-          "deepseek_fetch": _tool_fetch_url}.get(name)
+          "deepseek_fetch": _tool_fetch_url, "check_network": _tool_check_network,
+          "install_python_package": _tool_install_python,
+          "search_software": _tool_search_software}.get(name)
     if not fn:
         return {"ok": False, "error": "unknown_tool:" + name}
     try:
