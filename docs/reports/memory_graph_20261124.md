@@ -6,3 +6,7 @@
 - 聊天：“记忆图谱”
 - MCP：sa_memory_graph
 - 能力审计 46/46。
+
+## 可视化
+
+![SA 记忆图谱](sa_memory_graph_20261124.png)
