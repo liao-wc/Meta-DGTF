@@ -14,6 +14,25 @@ from pathlib import Path
 
 _TTL = 900.0
 _SESSIONS = {}
+_RATE_WINDOW_S = 60.0
+_RATE_MAX_ACTIONS = 30
+
+
+def _rate_check(rec: dict, cost: int = 1) -> dict:
+    now = time.time()
+    win = float(rec.get("rate_window") or 0)
+    used = int(rec.get("rate_count") or 0)
+    if now - win >= _RATE_WINDOW_S:
+        rec["rate_window"] = now
+        used = 0
+    used += max(0, int(cost))
+    rec["rate_count"] = used
+    if used > _RATE_MAX_ACTIONS:
+        return {"ok": False, "error": "rate_limited",
+                "limit": _RATE_MAX_ACTIONS,
+                "window_s": int(_RATE_WINDOW_S),
+                "retry_after_s": max(1, int(_RATE_WINDOW_S - (now - rec["rate_window"])))}
+    return {"ok": True, "used": used, "limit": _RATE_MAX_ACTIONS}
 
 
 def _hash(tok: str) -> str:
@@ -80,6 +99,9 @@ def screenshot(tok: str) -> dict:
     r = desktop.capture("")
     if not r.get("ok"):
         return r
+    _rl = _rate_check(rec, 1)
+    if not _rl.get("ok"):
+        return _rl
     rec["calls"] = int(rec.get("calls") or 0) + 1
     try:
         from .dgtf_arch.action_governor import _audit
@@ -100,6 +122,9 @@ def input_actions(tok: str, actions: list) -> dict:
     if not isinstance(actions, list):
         return {"ok": False, "error": "actions_required"}
     actions = actions[:80]
+    _rl = _rate_check(rec, max(0, len(actions)))
+    if not _rl.get("ok"):
+        return _rl
     done = []
     for a in actions:
         if not isinstance(a, dict):
