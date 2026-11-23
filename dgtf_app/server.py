@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.49"
+APP_VERSION = "2.16.50"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24893,9 +24893,13 @@ class Handler(BaseHTTPRequestHandler):
                             _orr = _dsa.screen_answer(_text)
                         else:
                             _orr = _dsa.answer(_text)
+                        _shot = _orr.get("screenshot") or {}
                         _official_msg = {"handled": True,
                                          "answer": str(_orr.get("reply") or _orr.get("error") or "官方 API 无回复"),
-                                         "meta": {k: _orr.get(k) for k in ("engine", "model", "usage", "rounds", "web_search", "screenshot")}}
+                                         "meta": {k: _orr.get(k) for k in ("engine", "model", "usage", "rounds", "web_search")}}
+                        if _shot:
+                            _official_msg["meta"]["screenshot"] = {
+                                k: _shot.get(k) for k in ("ok", "path", "width", "height", "bytes")}
                 except Exception:
                     _official_msg = {"handled": False, "meta": {}}
                 _feedback_msg = {"handled": False}
@@ -24925,12 +24929,12 @@ class Handler(BaseHTTPRequestHandler):
                         _learned = {"handled": False}
                 if _scope_msg.get("handled"):
                     _reply = str(_scope_msg.get("answer") or "")
+                elif _official_msg.get("handled"):
+                    _reply = str(_official_msg.get("answer") or "")
                 elif _vision_msg.get("handled"):
                     _reply = str(_vision_msg.get("answer") or "")
                 elif _feedback_msg.get("handled"):
                     _reply = str(_feedback_msg.get("answer") or "")
-                elif _official_msg.get("handled"):
-                    _reply = str(_official_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
                 elif _learned.get("handled"):
