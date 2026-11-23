@@ -69,6 +69,8 @@ TOOLS = [
                      "required": ["query"], "additionalProperties": False}},
     {"name": "sa_memory_health", "description": "Inspect memory duplicates/missing evidence/domains",
      "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
+    {"name": "sa_memory_graph", "description": "Build/read SA memory graph (domains/facts/evidence)",
+     "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
 ]
 
 
@@ -161,6 +163,14 @@ def _self_cycle(light=True) -> dict:
     try:
         from . import self_cycle
         return self_cycle.run(light=bool(light))
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
+def _memory_graph() -> dict:
+    try:
+        from . import memory_graph
+        return memory_graph.build()
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
 
@@ -263,7 +273,8 @@ DISPATCH = {"sa_status": lambda a: _status(), "sa_facts": lambda a: _facts(),
             "sa_outcomes": lambda a: _outcomes(),
             "sa_self_narrative": lambda a: _self_narrative(),
             "sa_memory_search": lambda a: _memory_search(a.get("query") or ""),
-            "sa_memory_health": lambda a: _memory_health()}
+            "sa_memory_health": lambda a: _memory_health(),
+            "sa_memory_graph": lambda a: _memory_graph()}
 
 
 RESOURCES = [

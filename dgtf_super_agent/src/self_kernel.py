@@ -333,6 +333,8 @@ def capabilities() -> list:
          "available": True, "evidence": "memory_search.search"},
         {"id": "memory_maintenance", "label": "记忆健康/重复检查",
          "available": True, "evidence": "memory_maintenance.report"},
+        {"id": "memory_graph", "label": "记忆图谱",
+         "available": True, "evidence": "memory_graph.build"},
     ]
     out.append({"id": "tool_registry", "label": "工具注册表",
                 "available": tool_count > 0,

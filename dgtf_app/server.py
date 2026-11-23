@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.100"
+APP_VERSION = "2.16.101"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20519,6 +20519,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/memory_graph":
+            try:
+                from dgtf_super_agent.src import memory_graph as _mg
+                return self._json(_mg.build())
+            except Exception as _exc_mg:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_mg)[:300]}, 500)
         if p == "/api/self/memory_health":
             try:
                 from dgtf_super_agent.src import memory_maintenance as _mmh
@@ -25102,6 +25108,18 @@ class Handler(BaseHTTPRequestHandler):
                                             (_fr.get("quiz") or {}).get("total"))}
                 except Exception:
                     _feedback_msg = {"handled": False}
+                _memgraph_msg = {"handled": False}
+                try:
+                    import re as _re_mg
+                    if _re_mg.search(r"(记忆图谱|知识图谱|memory graph)", _text, _re_mg.I):
+                        from dgtf_super_agent.src import memory_graph as _mg2
+                        _mgr = _mg2.build()
+                        _memgraph_msg = {"handled": True,
+                                         "answer": "记忆图谱：%s 条事实，%s 个域，%s 个证据文件，%s 节点 / %s 边。"
+                                         % (_mgr.get("facts"), len(_mgr.get("domains") or {}),
+                                            _mgr.get("evidence_files"), _mgr.get("nodes"), _mgr.get("edges"))}
+                except Exception:
+                    _memgraph_msg = {"handled": False}
                 _memhealth_msg = {"handled": False}
                 try:
                     import re as _re_memh
@@ -25391,6 +25409,8 @@ class Handler(BaseHTTPRequestHandler):
                     _reply = str(_feedback_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
+                elif _memgraph_msg.get("handled"):
+                    _reply = str(_memgraph_msg.get("answer") or "")
                 elif _memhealth_msg.get("handled"):
                     _reply = str(_memhealth_msg.get("answer") or "")
                 elif _memory_msg.get("handled"):
