@@ -53,7 +53,18 @@ DOMAINS = {
              "keys": ["file_count", "classes", "functions",
                       "entrypoints", "core_modules", "tests",
                       "syntax_errors"]},
+    "project": {"label": "项目全貌", "ttl": 43200,
+                "keys": ["overview", "architecture", "features",
+                         "api_map", "workflows", "tests", "evidence",
+                         "limitations", "docs_index"]},
 }
+
+# User-required order: whole project -> source-code level -> system software/hardware.
+ROADMAP = [
+    {"id": "project", "label": "项目全貌", "domains": ["project"]},
+    {"id": "code", "label": "本机底层代码", "domains": ["code"]},
+    {"id": "system", "label": "系统软硬件", "domains": ["hardware", "software", "dev", "files", "services", "processes", "network"]},
+]
 DEFAULT_SCOPE = list(DOMAINS)
 
 
@@ -147,6 +158,13 @@ def maybe_learn(text: str) -> dict:
         return {"handled": False}
     if not re.search(r"(学习|学|研究|阅读|分析).*(底层代码|源码|代码结构|代码地图)", t):
         return {"handled": False}
+    _d = _state()
+    _idx = max(0, min(len(ROADMAP) - 1, int(_d.get("stage_index") or 0)))
+    if ROADMAP[_idx].get("id") != "code":
+        return {"handled": True, "kind": "learning_order",
+                "answer": ("按你定的顺序，当前阶段是「%s」。"
+                           "完成本阶段后会自动进入「底层代码」，届时再学。"
+                           % ROADMAP[_idx].get("label"))}
     scope = set_scope(["code"], "用户指定：先学底层代码")
     res = run_once(force=True)
     ans = ("已按你的要求先学底层代码。\n范围：%s\n%s"
@@ -183,8 +201,37 @@ def _stale(rec: dict, ttl: float) -> bool:
         return True
 
 
-def _plan() -> dict:
-    scope = get_scope().get("domains") or list(DEFAULT_SCOPE)
+def _stage_index() -> int:
+    d = _state()
+    return max(0, min(len(ROADMAP) - 1, int(d.get("stage_index") or 0)))
+
+
+def _stage_complete(idx: int, facts=None) -> bool:
+    facts = facts if facts is not None else (get_facts().get("facts") or {})
+    stage = ROADMAP[idx]
+    for domain in stage.get("domains") or []:
+        for key in (DOMAINS.get(domain) or {}).get("keys") or []:
+            if (domain + "." + key) not in facts:
+                return False
+    return True
+
+
+def _stage_info(idx: int) -> dict:
+    st = ROADMAP[idx]
+    facts = get_facts().get("facts") or {}
+    missing = []
+    for domain in st.get("domains") or []:
+        for key in (DOMAINS.get(domain) or {}).get("keys") or []:
+            if (domain + "." + key) not in facts:
+                missing.append(domain + "." + key)
+    return {"index": idx, "id": st.get("id"), "label": st.get("label"),
+            "domains": st.get("domains"), "complete": not missing,
+            "missing": missing[:20], "total_stages": len(ROADMAP)}
+
+
+def _plan(stage_idx: int = 0) -> dict:
+    stage_idx = max(0, min(len(ROADMAP) - 1, int(stage_idx or 0)))
+    scope = ROADMAP[stage_idx].get("domains") or list(DEFAULT_SCOPE)
     facts = get_facts().get("facts") or {}
     candidates = []
     for domain in scope:
@@ -369,6 +416,17 @@ def _probe_tools() -> dict:
             "summary": "已复查工具能力"}
 
 
+def _probe_project() -> dict:
+    from . import project_learning
+    r = project_learning.learn()
+    k = r.get("knowledge") or {}
+    facts = {key: k.get(key) for key in
+             ["overview", "architecture", "features", "api_map",
+              "workflows", "tests", "evidence", "limitations", "docs_index"]}
+    return {"facts": facts, "evidence": [r.get("report"), r.get("path")],
+            "summary": r.get("summary")}
+
+
 def _probe_code() -> dict:
     from . import code_learning
     r = code_learning.learn()
@@ -388,7 +446,7 @@ def _probe_code() -> dict:
 
 PROBES = {
     "hardware": _probe_hardware, "software": _probe_software,
-    "code": _probe_code,
+    "code": _probe_code, "project": _probe_project,
     "dev": _probe_dev, "files": _probe_files, "services": _probe_services,
     "processes": _probe_processes, "network": _probe_network,
     "dgtf": _probe_dgtf, "tools": _probe_tools,
@@ -412,6 +470,8 @@ def _save_state(d: dict) -> dict:
 def status() -> dict:
     d = _state()
     scope = get_scope()
+    _idx = max(0, min(len(ROADMAP) - 1, int(d.get("stage_index") or 0)))
+    _st = _stage_info(_idx)
     return {"ok": True, "enabled": bool(d.get("enabled", True)),
             "interval_s": float(d.get("interval_s") or INTERVAL),
             "runs": int(d.get("runs") or 0),
@@ -423,9 +483,10 @@ def status() -> dict:
             "scope": scope, "scope_labels": _scope_labels(scope.get("domains") or []),
             "last_plan": d.get("last_plan") or {},
             "last_result": d.get("last_result") or "",
-            "next_plan": d.get("next_plan") or _plan().get("selected"),
+            "next_plan": d.get("next_plan") or _plan(_idx).get("selected"),
             "facts_count": len((get_facts().get("facts") or {})),
             "mode": "knowledge-gap-planner",
+            "stage": _st, "stages": [{"id": x.get("id"), "label": x.get("label"), "domains": x.get("domains")} for x in ROADMAP],
             "path": str(STATE_PATH)}
 
 
@@ -446,7 +507,11 @@ def run_once(force: bool = False) -> dict:
         return {"ok": True, "skipped": "not_due"}
     if int(d.get("day_runs") or 0) >= MAX_PER_DAY:
         return {"ok": True, "skipped": "daily_limit"}
-    plan = _plan()
+    _idx = max(0, min(len(ROADMAP) - 1, int(d.get("stage_index") or 0)))
+    while _idx < len(ROADMAP) - 1 and _stage_complete(_idx):
+        _idx += 1
+    d["stage_index"] = _idx
+    plan = _plan(_idx)
     goal = plan.get("selected")
     if not goal:
         return {"ok": True, "skipped": "no_candidate"}
@@ -469,7 +534,14 @@ def run_once(force: bool = False) -> dict:
     d["last_run"] = now
     d["last_plan"] = plan
     d["last_result"] = ("成功" if ok else "失败") + "：" + str(got.get("summary") or "")
-    nxt = _plan()
+    _stage_advanced = ""
+    if ok and _stage_complete(_idx):
+        if _idx < len(ROADMAP) - 1:
+            _next_stage = _idx + 1
+            _stage_advanced = ("%s → %s" % (ROADMAP[_idx].get("label"),
+                                              ROADMAP[_next_stage].get("label")))
+            d["stage_index"] = _next_stage
+    nxt = _plan(int(d.get("stage_index") or 0))
     d["next_plan"] = nxt.get("selected") or {}
     _save_state(d)
     try:
@@ -496,7 +568,7 @@ def run_once(force: bool = False) -> dict:
            % (d["runs"], goal.get("title"), goal.get("reason"),
               goal.get("action"), str(got.get("summary") or ""),
               "、".join(list(facts)[:10]) or "无",
-              next_title))
+              next_title + (("\n阶段推进：" + _stage_advanced) if _stage_advanced else "")))
     try:
         from . import self_messages
         self_messages.push_sa(msg, kind="learning",
