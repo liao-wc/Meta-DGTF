@@ -1,4 +1,5 @@
 【引擎 V2.4.1｜2026-11-23｜当前生产引擎】
+【App 2.16.44｜2026-11-23｜深度自反馈学习闭环：本机操作+记忆自测】
 【App 2.16.43｜2026-11-23｜Autopilot 所有提案自动确认/修复，高风险留人工】
 【App 2.16.42｜2026-11-23｜GitHub Desktop 护栏测试与 human_signoff 拦截修复】
 【App 2.16.41｜2026-11-23｜SA 自我迭代接管 GitHub Desktop 暂存区】
@@ -9,6 +10,9 @@
 【哨兵】__BUDGET_STOP__ 不进正文/产物；answer_summary 统一 no_answer/has_answer=false/answer_ready=false，stop_reason 带 used/effective_stop/raw；前端与巡检按「未就绪」展示。
 【测试】新增 scripts/test_budget_stop_contract.py 并接入 fidelity_gate；45k 复现/90k 对照与全量门禁由工作台执行复核。
 【审计】K4 修复：`answer_assembly` 已登记进 DEFAULT_CONFIG 与 dgtf_config.yaml（disabled，= default），不再静默掉回 default；file_integrity 记录待工作台刷新。
+【App 2.16.5｜2026-11-23｜语音输入（SenseVoice）】
+【语音】本地 SenseVoice（provider=sensevoice-local，int8/threads=2/use_itn=true）接入语音输入：点击录音、再点结束，转写插入光标；页面加载读取 /api/sa/asr/status；本地失败自动回退官方 ASR（DGTF_ASR_FALLBACK=1）。
+【实测】TTS「语音输入测试一二三」→ 本地 ASR「语音输入测试123。」；冷启动 6.9s、热推理 0.4s；证据 docs/reports/local_sensevoice_asr_20261123.json、docs/reports/ui_voice_file_e2e_20261123.json。
 【App 2.16.4（2026-11-23，TASK CONSUMPTION · 任务消费可见性+自动消费）】· 引擎 V2.4.1
 【闭环】恢复运行消费者按钮；任务队列联动结果判已消费；总守护巡检先消费任务再做安全提案修复。
 【App 2.16.3（2026-11-23，AUTOPILOT PATROL · 总守护巡检自动闭环+安全提案修复）】· 引擎 V2.4.1

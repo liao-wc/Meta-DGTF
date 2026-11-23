@@ -22500,6 +22500,9 @@ function _saHistSearchRemote(q, showTest) {
             + ' · 下一目标：' + ((((st.learning || {}).next_plan || {}).title)
               || ((((st.learning || {}).stage || {}).complete) ? '已覆盖，等待变化复核' : '寻找缺口'))
             + ' · 已运行 ' + (((st.learning || {}).runs) || 0) + ' 次',
+          '反馈学习：' + (((st.feedback || {}).runs) || 0) + ' 轮 · 自测 '
+            + ((((st.feedback || {}).last_quiz || {}).score) || 0) + '/'
+            + ((((st.feedback || {}).last_quiz || {}).total) || 0),
           '权限：' + ((st.health || {}).permissions || '?')
             + ' · 全本地：' + (((st.permissions || {}).enabled) ? '开启（用户级）' : '未开启'),
           '自主循环：' + ((st.health || {}).autonomy_state || '?'),

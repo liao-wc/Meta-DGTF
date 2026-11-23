@@ -319,6 +319,11 @@ def refresh_state() -> dict:
     except Exception:
         data.setdefault("permissions", {})
     try:
+        from . import self_feedback as _feedback
+        data["feedback"] = _feedback.status()
+    except Exception:
+        data.setdefault("feedback", {})
+    try:
         from . import learning_agenda as _agenda
         data["learning"] = _agenda.status()
     except Exception:

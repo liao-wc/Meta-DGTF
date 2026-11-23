@@ -151,6 +151,12 @@ class AutonomyLoop:
             from ..learning_agenda import ROOT as _CROOT, tick_if_due as _learn_tick
             if Path(self.root).resolve() == _CROOT:
                 self.last_learning = _learn_tick()
+                try:
+                    from ..self_feedback import tick as _feedback_tick
+                    self.last_feedback = _feedback_tick()
+                except Exception as _fe:
+                    self.last_feedback = {"ok": False,
+                                          "error": str(_fe)[:200]}
         except Exception as _le:
             self.last_learning = {"ok": False,
                                   "error": "%s: %s" % (type(_le).__name__,

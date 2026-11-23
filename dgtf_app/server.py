@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.43"
+APP_VERSION = "2.16.44"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20521,6 +20521,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "permissions": _lt.status()})
             except Exception as _exc_lp2:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_lp2)[:300]}, 500)
+        if p == "/api/self/feedback":
+            try:
+                from dgtf_super_agent.src import self_feedback as _sfb
+                return self._json(_sfb.status())
+            except Exception as _exc_fb:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_fb)[:300]}, 500)
         if p == "/api/self/knowledge":
             try:
                 from dgtf_super_agent.src import learning_recall as _lr
@@ -24660,6 +24666,19 @@ class Handler(BaseHTTPRequestHandler):
                     str(_rp.get("control_token") or "")))
             except Exception as _exc_rc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rc)[:300]}, 500)
+        if p == "/api/self/feedback":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import self_feedback as _sfb
+                _rp = self._read_json() or {}
+                _a = str(_rp.get("action") or "run").lower()
+                if _a in ("run", "run_now", "tick"):
+                    return self._json(_sfb.tick(force=True))
+                return self._json(_sfb.status())
+            except Exception as _exc_fb2:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_fb2)[:300]}, 500)
         if p == "/api/self/permissions":
             if not self._guard(mutate=True):
                 return
@@ -24738,6 +24757,19 @@ class Handler(BaseHTTPRequestHandler):
                     _scope_msg = _lag.maybe_scope(_text)
                 except Exception:
                     _scope_msg = {"handled": False}
+                _feedback_msg = {"handled": False}
+                try:
+                    import re as _re_fb
+                    if _re_fb.search(r"(操作练习|记忆自测|自测一下|反馈学习|做一次自测)", _text):
+                        from dgtf_super_agent.src import self_feedback as _sfb_c
+                        _fr = _sfb_c.tick(force=True)
+                        _feedback_msg = {"handled": True,
+                                         "answer": "我刚做了一轮本机操作+记忆自测：%s；自测 %s/%s。"
+                                         % ("操作全部成功" if (_fr.get("practice") or {}).get("ok") else "有失败",
+                                            (_fr.get("quiz") or {}).get("score"),
+                                            (_fr.get("quiz") or {}).get("total"))}
+                except Exception:
+                    _feedback_msg = {"handled": False}
                 _code_msg = {"handled": False}
                 try:
                     from dgtf_super_agent.src import learning_agenda as _lag2
@@ -24752,6 +24784,8 @@ class Handler(BaseHTTPRequestHandler):
                         _learned = {"handled": False}
                 if _scope_msg.get("handled"):
                     _reply = str(_scope_msg.get("answer") or "")
+                elif _feedback_msg.get("handled"):
+                    _reply = str(_feedback_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
                 elif _learned.get("handled"):
