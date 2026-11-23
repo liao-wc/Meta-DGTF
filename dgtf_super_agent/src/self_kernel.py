@@ -180,8 +180,20 @@ def _skills_snapshot() -> dict:
     names = []
     for r in rows[-20:]:
         names.append(str(r.get("category") or r.get("goal") or r.get("name") or "")[:100])
-    return {"count": len(rows), "recent": [x for x in names if x][:10],
-            "path": str(ROOT / "dgtf_memory" / "sa_skills.jsonl")}
+    try:
+        from . import skill_lifecycle as _sl
+        _sum = _sl.summary(50)
+        for r in (_sum.get("skills") or [])[-20:]:
+            if r.get("status") == "active":
+                names.append("active:" + str(r.get("name") or "")[:100])
+        return {"count": len(rows) + int(_sum.get("total") or 0),
+                "active": int(_sum.get("active") or 0),
+                "candidate": int(_sum.get("candidate") or 0),
+                "recent": [x for x in names if x][:12],
+                "path": str(ROOT / "dgtf_memory" / "sa_skills.jsonl")}
+    except Exception:
+        return {"count": len(rows), "recent": [x for x in names if x][:10],
+                "path": str(ROOT / "dgtf_memory" / "sa_skills.jsonl")}
 
 
 def _memory_snapshot() -> dict:
@@ -309,6 +321,12 @@ def reflect_run(run: dict, verdict: dict = None, tool_events: list = None) -> di
     append_journal({"type": "reflection", "ref": rid, "task": rec["task"],
                     "outcome": rec["status"], "backend": rec["backend"],
                     "evidence": [str(run.get("evidence_path") or "")[:300]]})
+    try:
+        from . import skill_lifecycle as _sl
+        _sl.observe_run(dict(run, status=rec["status"],
+                             evidence=tool_events or run.get("evidence") or []))
+    except Exception:
+        pass
     save_state(data)
     return {"ok": True, "id": rid}
 
@@ -352,11 +370,26 @@ def answer_query(text: str) -> dict:
                 "evidence": [str(STATE_PATH)]}
     if re.search(r"(最近学到|学习|技能|会了)", t):
         sk = data.get("skills") or {}
-        lines = ["技能库：%s 条。" % (sk.get("count") or 0),
-                 "最近：%s" % ("、".join(sk.get("recent") or []) or "暂无")]
+        try:
+            from . import skill_lifecycle as _sl
+            _sum = _sl.summary(100)
+            _active = [x for x in (_sum.get("skills") or [])
+                       if x.get("status") == "active"]
+            _cand = [x for x in (_sum.get("skills") or [])
+                     if x.get("status") == "candidate"]
+            lines = ["生命周期技能：active %d，candidate %d。" % (
+                len(_active), len(_cand)),
+                "active：%s" % ("、".join(str(x.get("name") or "") for x in _active)
+                                or "暂无"),
+                "最近类别：%s" % ("、".join(sk.get("recent") or []) or "暂无")]
+            evidence = [_sum.get("path") or str(STATE_PATH)]
+        except Exception:
+            lines = ["技能库：%s 条。" % (sk.get("count") or 0),
+                     "最近：%s" % ("、".join(sk.get("recent") or []) or "暂无")]
+            evidence = [sk.get("path") or str(STATE_PATH)]
         return {"handled": True, "kind": "skills",
                 "answer": chr(10).join(lines),
-                "evidence": [sk.get("path") or str(STATE_PATH)]}
+                "evidence": evidence}
     if re.search(r"(你现在做什么|当前目标|下一步|目标是什么|在干什么)", t):
         g = data.get("goals") or {}
         lines = ["目标统计：%s" % json.dumps(g.get("stats") or {}, ensure_ascii=False),

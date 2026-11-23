@@ -22472,7 +22472,9 @@ function _saHistSearchRemote(q, showTest) {
           '自主循环：' + ((st.health || {}).autonomy_state || '?'),
           '目标：pending ' + (gs.pending || 0) + ' / active ' + (gs.active || 0)
             + ' / done ' + (gs.done || 0) + ' / failed ' + (gs.failed || 0),
-          '技能库：' + (((st.skills || {}).count) || 0) + ' 条',
+          '技能库：' + (((st.skills || {}).count) || 0) + ' 条 · active '
+            + (((st.skills || {}).active) || 0) + ' · candidate '
+            + (((st.skills || {}).candidate) || 0),
           '最近 journal：' + (jr.length ? jr.join(' | ') : '暂无'),
         ].join('\n');
       }
