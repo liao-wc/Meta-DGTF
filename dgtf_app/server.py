@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.65"
+APP_VERSION = "2.16.66"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20519,6 +20519,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/douyin":
+            try:
+                from dgtf_super_agent.src import douyin_operator as _dy
+                return self._json(_dy.status())
+            except Exception as _exc_dy:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dy)[:300]}, 500)
         if p == "/api/self/uia":
             try:
                 from dgtf_super_agent.src import uia_ops as _uia
@@ -25008,6 +25014,28 @@ class Handler(BaseHTTPRequestHandler):
                                             (_fr.get("quiz") or {}).get("total"))}
                 except Exception:
                     _feedback_msg = {"handled": False}
+                _douyin_msg = {"handled": False}
+                try:
+                    import re as _re_dy
+                    if _re_dy.search(r"(抖音|douyin)", _text, re.I):
+                        from dgtf_super_agent.src import douyin_operator as _dyc
+                        _dst = _dyc.inspect()
+                        if _re_dy.search(r"(运营|计划|内容|方案)", _text):
+                            _dpl = _dyc.content_plan()
+                            _douyin_msg = {"handled": True,
+                                           "answer": "抖音账号检查：登录=%s，抖音号=%s，粉丝=%s，作品=%s；7 天内容计划已生成：%s"
+                                           % (_dst.get("logged_in"), (_dst.get("metrics") or {}).get("douyin_id"),
+                                              (_dst.get("metrics") or {}).get("fans"),
+                                              (_dst.get("metrics") or {}).get("works"),
+                                              _dpl.get("path"))}
+                        else:
+                            _douyin_msg = {"handled": True,
+                                           "answer": "抖音窗口已检查：登录=%s，抖音号=%s，粉丝=%s，作品=%s"
+                                           % (_dst.get("logged_in"), (_dst.get("metrics") or {}).get("douyin_id"),
+                                              (_dst.get("metrics") or {}).get("fans"),
+                                              (_dst.get("metrics") or {}).get("works"))}
+                except Exception:
+                    _douyin_msg = {"handled": False}
                 _uia_msg = {"handled": False}
                 try:
                     import re as _re_uia
@@ -25131,6 +25159,8 @@ class Handler(BaseHTTPRequestHandler):
                     _reply = str(_feedback_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
+                elif _douyin_msg.get("handled"):
+                    _reply = str(_douyin_msg.get("answer") or "")
                 elif _uia_msg.get("handled"):
                     _reply = str(_uia_msg.get("answer") or "")
                 elif _win32_msg.get("handled"):
@@ -25180,6 +25210,21 @@ class Handler(BaseHTTPRequestHandler):
                                    "message": {"role": "sa", "text": _reply}})
             except Exception as _exc_chat:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_chat)[:300]}, 500)
+        if p == "/api/self/douyin":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import douyin_operator as _dy2
+                _rp = self._read_json() or {}
+                _a = str(_rp.get("action") or "inspect").lower()
+                if _a == "plan":
+                    return self._json(_dy2.content_plan())
+                if _a == "click":
+                    return self._json(_dy2.click_text(str(_rp.get("text") or "")))
+                return self._json(_dy2.inspect())
+            except Exception as _exc_dy2:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dy2)[:300]}, 500)
         if p == "/api/self/uia":
             if not self._guard(mutate=True):
                 return

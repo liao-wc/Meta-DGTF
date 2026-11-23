@@ -305,6 +305,8 @@ def capabilities() -> list:
          "available": True, "evidence": "win32_ops.click_practice"},
         {"id": "uia_control", "label": "UIA 控件树/Invoke",
          "available": True, "evidence": "uia_ops.practice"},
+        {"id": "douyin_operator", "label": "抖音桌面账号只读检查/内容计划",
+         "available": True, "evidence": "douyin_operator.inspect/content_plan"},
     ]
     out.append({"id": "tool_registry", "label": "工具注册表",
                 "available": tool_count > 0,
