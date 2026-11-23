@@ -289,6 +289,8 @@ def capabilities() -> list:
          "available": True, "evidence": "software_manager.network"},
         {"id": "tooling_use", "label": "实际使用本机工具（jq/tabulate/humanize）",
          "available": True, "evidence": "self_tooling.exercise"},
+        {"id": "dependency_autofix", "label": "发现缺失依赖并自动安装",
+         "available": True, "evidence": "self_tooling.ensure_required"},
     ]
     out.append({"id": "tool_registry", "label": "工具注册表",
                 "available": tool_count > 0,
