@@ -1012,6 +1012,40 @@ def _direct_result(tool, ok, answer, evidence=None, stop=""):
     }
 
 
+def _reminder_result(task, c, emit=None):
+    """本地闹钟/提醒：立即返回，不经过 DSH；到点响铃 + 置顶弹窗。"""
+    import re as _re
+    t = str(task or "")
+    if not any(k in t for k in ("闹钟", "闹铃", "叫醒", "提醒我", "定时提醒",
+                                 "定个提醒", "设个提醒")):
+        return None
+    try:
+        from ..alarm import parse_when, set_alarm
+    except Exception as exc:  # noqa: BLE001
+        return _direct_result("reminder", False,
+                              "闹钟模块不可用：%s" % str(exc)[:200], [],
+                              "reminder_error")
+    target = parse_when(t)
+    if target is None:
+        return _direct_result(
+            "reminder", False,
+            "要定几点？请写成「定一个闹钟，下午6点55」或「3分钟后提醒我」。",
+            [], "need_time")
+    try:
+        rec = set_alarm(t, target)
+    except Exception as exc:  # noqa: BLE001
+        return _direct_result("reminder", False,
+                              "设置失败：%s" % str(exc)[:200], [], "reminder_error")
+    from datetime import datetime as _dt
+    _note = ("" if target.date() == _dt.now().date()
+             else "（今天该时间已过，已设为明天）")
+    ans = "已设置闹钟：%s%s" + chr(10) + "到点会响铃并弹出置顶窗口。" + chr(10) + "提醒内容：%s" + chr(10) + "（记录：%s）"
+    ans = ans % (target.strftime("%Y-%m-%d %H:%M"), _note, t[:200], rec.get("id"))
+    return _direct_result("reminder", True, ans, [{
+        "type": "alarm", "id": rec.get("id"), "target": target.isoformat(
+            timespec="seconds"), "text": t[:200]}], "ok")
+
+
 def _direct_capability_result(task, c, emit=None):
     """对话框内确定性强能力：任意 shell / URL 抓取 / 联网找证据 / 项目交付。"""
     import json as _json
@@ -1021,6 +1055,10 @@ def _direct_capability_result(task, c, emit=None):
     t = str(task or "")
     root = str(c.get("root") or ".")
     perm = str(c.get("permission") or "")
+
+    _rem = _reminder_result(t, c, emit=emit)
+    if _rem is not None:
+        return _rem
 
     # 1) 任意 shell（需全权限 + 显式确认；仍有系统毁灭级硬拦截）
     _m = _re.search(r"(?:运行\s*shell\s*命令|执行命令|运行命令|cmd)\s*[：:]\s*(.+)",

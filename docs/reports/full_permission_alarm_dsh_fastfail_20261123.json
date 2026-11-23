@@ -1,0 +1,30 @@
+{
+ "schema": "dgtf.full_permission_alarm_fastfail.v1",
+ "ts": "2026-11-23T19:00:00+08:00",
+ "app": "2.16.7",
+ "permission": {
+  "active": "danger-full-access",
+  "approval": "never",
+  "config_path": "dgtf_memory/dsh_config.json"
+ },
+ "alarm": {
+  "latency_s": 0.14,
+  "provider": "local sa_core",
+  "behavior": "到点响铃+置顶弹窗；服务重启恢复未来闹钟",
+  "fired_test": "tmp/_alarm_test.py 2s 实测 fired"
+ },
+ "dsh": {
+  "healthy": false,
+  "previous_timeout_s": 130.5,
+  "new_chat_latency_s": 8.43,
+  "task_timeout_s": 45,
+  "note": "RPC 深度健康失败时快速跳过"
+ },
+ "guard": {
+  "rule": "动作请求出现拒绝措辞 → 直接执行或交互确认；禁止原样返回没有权限",
+  "alarm_from_refusal": "已设置闹钟",
+  "url_from_refusal": "Example Domain",
+  "volume_refusal": "转为确认/执行"
+ },
+ "ok": true
+}

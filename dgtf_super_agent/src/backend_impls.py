@@ -365,14 +365,18 @@ class DSHBackend(BackendPort):
         try:
             from . import dsh_client
             ok = bool(dsh_client.available(timeout=2))
+            if ok:
+                # RPC 深度健康：DSH 界面在、RPC 挂住时必须快速跳过，
+                # 否则单次会白等 120s+ 才降级。
+                ok = bool(dsh_client.healthy(timeout=4.0))
         except Exception:
             ok = False
-        return ok, "" if ok else "DSH 未运行/余额不足"
+        return ok, "" if ok else "DSH RPC 不可用（快速跳过）"
 
     def run(self, task, ctx=None, emit=None):
         from . import dsh_client
         try:
-            r = dsh_client.submit(str(task or ""), timeout=120) or {}
+            r = dsh_client.submit(str(task or ""), timeout=45) or {}
         except Exception as exc:  # noqa: BLE001
             return BackendResult(False, note="DSH 失败：%s" % str(exc)[:200])
         ans = str(r.get("answer") or "")
