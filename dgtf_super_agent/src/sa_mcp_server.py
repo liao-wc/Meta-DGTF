@@ -38,6 +38,9 @@ TOOLS = [
     {"name": "sa_browser_click", "description": "Click a visible-DOM node_id in the claimed creator tab",
      "inputSchema": {"type": "object", "properties": {"node_id": {"type": "string"}},
                      "required": ["node_id"], "additionalProperties": False}},
+    {"name": "sa_browser_click_text", "description": "Click visible text in creator tab in one MCP session",
+     "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}},
+                     "required": ["text"], "additionalProperties": False}},
     {"name": "sa_browser_type", "description": "Insert text into the focused DOM element",
      "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}},
                      "required": ["text"], "additionalProperties": False}},
@@ -195,6 +198,14 @@ def _browser_click(node_id: str) -> dict:
         return {"ok": False, "error": str(exc)[:300]}
 
 
+def _browser_click_text(text: str) -> dict:
+    try:
+        from . import browser_mcp
+        return browser_mcp.creator_click_text(str(text))
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
 def _browser_type(text: str) -> dict:
     try:
         from . import browser_mcp
@@ -210,6 +221,7 @@ DISPATCH = {"sa_status": lambda a: _status(), "sa_facts": lambda a: _facts(),
             "sa_trust": lambda a: _trust(),
             "sa_browser_dom": lambda a: _browser_dom(),
             "sa_browser_click": lambda a: _browser_click(a.get("node_id") or ""),
+            "sa_browser_click_text": lambda a: _browser_click_text(a.get("text") or ""),
             "sa_browser_type": lambda a: _browser_type(a.get("text") or ""),
             "sa_remember": lambda a: _remember(a.get("domain") or "general",
                                                a.get("facts") or {}, a.get("evidence") or []),
