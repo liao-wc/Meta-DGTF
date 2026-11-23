@@ -268,6 +268,73 @@ def _latest_hierarchy_payload(force: bool = False) -> dict:
         return {"ok": False, "error": str(exc)}
 
 
+_BUDGET_STOP_TEXT = "__BUDGET_STOP__"
+
+
+def _display_answer_state(d: dict) -> tuple:
+    """只读展示用：返回 `(has_answer, answer_text, stop_reason)`。
+
+    ★ 历史产物可能把 `__BUDGET_STOP__` 当正文写进 answer_summary；
+      前端/接口不允许把它当答案展示，统一在这里清掉并标记「未就绪」。
+    """
+    d = d if isinstance(d, dict) else {}
+    asum = d.get("answer_summary")
+    if not isinstance(asum, dict):
+        _q = d.get("quality")
+        asum = (_q.get("answer_summary")
+                if isinstance(_q, dict) and isinstance(_q.get("answer_summary"), dict)
+                else {})
+    raw = str(asum.get("answer") or "")
+    stop = str(asum.get("stop_reason") or asum.get("answer_ready_reason") or "")
+    text = raw
+    if _BUDGET_STOP_TEXT in raw:
+        kept = []
+        for ln in raw.splitlines():
+            s = ln.strip()
+            if not s:
+                continue
+            if _BUDGET_STOP_TEXT in s:
+                s = s.replace(_BUDGET_STOP_TEXT, "").strip()
+                if not s or (s.startswith("【") and s.endswith("】")):
+                    continue
+            kept.append(s)
+        text = "\n".join(kept).strip()
+    if "has_answer" in asum:
+        has = bool(asum.get("has_answer"))
+    else:
+        has = bool(text) and _BUDGET_STOP_TEXT not in raw
+    if not text.strip():
+        has = False
+        stop = stop or "预算截断：本次运行未生成可用答案"
+    return has, text, stop
+
+
+def _display_safe_packed(d: dict) -> dict:
+    """给前端返回 packed 前，把答案出口统一成「未就绪」可读字段。"""
+    if not isinstance(d, dict):
+        return d
+    out = dict(d)
+    has, text, stop = _display_answer_state(d)
+    _as = dict(d.get("answer_summary") or {}) if isinstance(
+        d.get("answer_summary"), dict) else {}
+    _as.update({"answer": text, "has_answer": has, "no_answer": not has,
+                "stop_reason": stop})
+    if not has:
+        _as["answer_ready"] = False
+        _as["answer_status"] = "no_answer"
+    out["answer_summary"] = _as
+    _q = dict(d.get("quality") or {}) if isinstance(d.get("quality"), dict) else {}
+    _q.update({"has_answer": has, "no_answer": not has, "stop_reason": stop})
+    if not has:
+        _q["answer_ready"] = False
+    out["quality"] = _q
+    out["has_answer"] = has
+    out["no_answer"] = not has
+    if stop:
+        out["stop_reason"] = stop
+    return out
+
+
 def _pack_only_payload(limit: int = 80, query: str = "") -> dict:
     """P3-A：pack-only 只读结构化浏览；不生成/不伪造 md。"""
     try:
@@ -286,11 +353,17 @@ def _pack_only_payload(limit: int = 80, query: str = "") -> dict:
             question = str(d.get("question") or "")
             if q and q not in question.lower() and q not in p.name.lower():
                 continue
+            _has_ans, _ans_txt, _stop_reason = _display_answer_state(d)
             rows.append({"name": p.name, "run_id": str(d.get("id") or ""),
                          "question": question,
                          "route": d.get("route") or [],
                          "quality": (d.get("quality") or {}).get("answer_quality") or "-",
                          "answer_ready": bool((d.get("quality") or {}).get("answer_ready")),
+                         "has_answer": bool(_has_ans),
+                         "no_answer": not bool(_has_ans),
+                         "stop_reason": _stop_reason,
+                         "answer_ready_display": bool(_has_ans)
+                         and bool((d.get("quality") or {}).get("answer_ready")),
                          "bytes": p.stat().st_size,
                          "mtime": p.stat().st_mtime})
             if len(rows) >= max(1, min(int(limit or 80), 500)):
@@ -12607,12 +12680,14 @@ def _repair_with_acceptance(prop, model="", emit=None, max_attempts=3,
     before_fp = _git_fingerprints()
     before_head = (_git(["rev-parse", "HEAD"]).get("out") or "").strip()
     task = str(((prop.get("task") or {}).get("title")) or prop.get("id") or "")
-    sid = str(prop.get("session_id") or "")
+    # 完全访问必须建新会话：旧会话可能仍绑定 workspace-write 沙箱。
+    sid = ("" if str(permission or "") == "danger-full-access"
+           else str(prop.get("session_id") or ""))
     convs, attempts = [], []
     prompt = ("按以下已确认提案执行修复：" + plan +
               "。先读取相关项目文件核对；只修改方案涉及的文件；"
-              "不要在你的沙箱里直接运行 fast_gate.py（沙箱临时写在 Windows 上会被 ACL 拦）；"
-              "如需自检，可运行受控工具：python dgtf_app/dsh_tool.py fast_gate "
+              "权限已放开为完全访问，可直接运行仓库内命令/测试；"
+              "自检优先用 python dgtf_app/dsh_tool.py fast_gate "
               "或 python dgtf_app/dsh_tool.py acceptance 查看工作台结果；"
               "不要执行 git add / git commit / push；最终验收与提交由工作台统一执行。"
               + str(extra_context or ""))
@@ -14514,7 +14589,8 @@ def _autofix_workflow(data, write):
             res = _repair_with_acceptance(
                 prop, model=str((data or {}).get("model") or ""),
                 emit=_emit_fix, max_attempts=3, extra_context=learn,
-                permission=str((data or {}).get("permission") or ""),
+                # 用户明确授权：自动修复与 SA 会话同权，放开命令/测试执行。
+                permission="danger-full-access",
                 allow_sensitive=(str(prop.get("approver") or "") == "user"))
         except Exception as exc:
             res = {"ok": False, "gate": {}, "acceptance": {},
@@ -17330,10 +17406,13 @@ def _quality_alt(task_id):
                         and not _hard_gap0) else (
         "needs_evidence" if (_gaps0 or _card.get("status") == "answered"
                             or _hard_gap0) else "unverified")
+    _has_disp, _ans_disp, _stop_disp = _display_answer_state(d)
     _asum = d.get("answer_summary") or {}
-    _summary = (_asum.get("answer") or _card.get("answer")
+    _summary = (_ans_disp or _card.get("answer")
                 or ((_dt.get("reasoning") or {}).get("answer"))
                 or q.get("answer_summary") or "")
+    if not _has_disp and not str(_ans_disp or "").strip():
+        _answer_ready = False
     _qtext = str(t.get("question") or d.get("question") or "")
     if (re.search(r"(?:base\s*url|base_url|接口地址|访问地址|url)",
                   _qtext, re.I)
@@ -17360,6 +17439,9 @@ def _quality_alt(task_id):
             "process_fail_layers": _bad_layers,
             "standard_all": _process,
             "answer_summary": str(_summary)[:1200],
+            "has_answer": bool(_has_disp),
+            "no_answer": not bool(_has_disp),
+            "stop_reason": _stop_disp,
             "evidence_gaps": list((_dt.get("fact_card") or {}).get("gaps")
                                   or _asum.get("gaps") or []),
             "tri_alpha": q.get("tri_alpha"),
@@ -23553,6 +23635,8 @@ class Handler(BaseHTTPRequestHandler):
         if m:
             name = unquote(m.group(1))
             d = oi.read_packed(name)
+            if d:
+                d = _display_safe_packed(d)
             return (self._json({"name": Path(name).name,
                                 "readout": roc.build_readout(d)})
                     if d else self._json({"error": "not found"}, 404))
@@ -23560,7 +23644,10 @@ class Handler(BaseHTTPRequestHandler):
         if m:
             name = unquote(m.group(1))
             d = oi.read_packed(name)
-            return self._json({"name": Path(name).name, "packed": d})                 if d else self._json({"error": "not found"}, 404)
+            if d:
+                d = _display_safe_packed(d)
+            return (self._json({"name": Path(name).name, "packed": d})
+                    if d else self._json({"error": "not found"}, 404))
         m = re.match(r"^/api/outputs/(.+)$", p)
         if m:
             name = unquote(m.group(1))

@@ -1,13 +1,13 @@
 {
  "ok": false,
  "app": "https://127.0.0.1:8765",
- "ts": 1795421182.7834446,
+ "ts": 1795424791.6462927,
  "n": 57,
  "fails": [
   "_app_err_8765.log 无 Traceback: traceback found"
  ],
  "warnings": [
-  "无待处理提案（知识复评除外）: pending=4 knowledge=0",
+  "无待处理提案（知识复评除外）: pending=3 knowledge=0",
   "V2 自动策略按设计冻结：自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
  ],
  "checks": [
@@ -19,77 +19,77 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 10ms"
+   "detail": "code=200 9ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 889ms"
+   "detail": "code=200 628ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 802ms"
+   "detail": "code=200 1300ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 11ms"
+   "detail": "code=200 7ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 36ms"
+   "detail": "code=200 41ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 12ms"
+   "detail": "code=200 6ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 11ms"
+   "detail": "code=200 5ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 128ms"
+   "detail": "code=200 54ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 53ms"
+   "detail": "code=200 42ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 153ms"
+   "detail": "code=200 109ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 57ms"
+   "detail": "code=200 58ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 13ms"
+   "detail": "code=200 27ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 41ms"
+   "detail": "code=200 40ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 94ms"
+   "detail": "code=200 62ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 30ms"
+   "detail": "code=200 20ms"
   },
   {
    "name": "静态缓存版本一致",
@@ -139,7 +139,7 @@
   {
    "name": "无待处理提案（知识复评除外）",
    "ok": false,
-   "detail": "pending=4 knowledge=0"
+   "detail": "pending=3 knowledge=0"
   },
   {
    "name": "本地模型服务 /health",
@@ -269,12 +269,12 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "tic/style.css\",\n   \"ok\": true,\n   \"size\": 268568,\n   \"error\": \"\",\n   \"sha256\": \"64dfed9c6683f5ae763855382ee058d99aaa037e1e40ad1bc779abab22928cc7\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 103378,\n   \"error\": \"\",\n   \"sha256\": \"967e08ecaf7aa96da8bd9006c39962c2605cf75a"
+   "detail": "tic/style.css\",\n   \"ok\": true,\n   \"size\": 268568,\n   \"error\": \"\",\n   \"sha256\": \"64dfed9c6683f5ae763855382ee058d99aaa037e1e40ad1bc779abab22928cc7\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 103641,\n   \"error\": \"\",\n   \"sha256\": \"8bd2774a602f2bb1b47288bf73600f0e1ee0744a"
   },
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": "询串同版本\",\n   \"ok\": true,\n   \"detail\": \"['2.16.4-serialized']\"\n  },\n  {\n   \"name\": \"根 README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.16.4\"\n  },\n  {\n   \"name\": \"App README 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.16.4\"\n  },\n  {\n   \"name\": \"PROJECT_LAYOUT 当前版本\",\n   \"ok\": true,\n   \"detail\": \"2.16.4\"\n  },\n  {\n "
+   "detail": "{\n   \"name\": \"发布说明存在\",\n   \"ok\": true,\n   \"detail\": \"2.16.4\"\n  },\n  {\n   \"name\": \"CHANGELOG 含当前 App 版本\",\n   \"ok\": true,\n   \"detail\": \"2.16.4\"\n  },\n  {\n   \"name\": \"NAMING 当前 App 版本\",\n   \"ok\": true,\n   \"detail\": \"2.16.4\"\n  },\n  {\n   \"name\": \"NAMING App 发布标签\",\n   \"ok\": true,\n   \"detail\": \"2.16.4\"\n  },\n "
   },
   {
    "name": "UI 自动化回归",

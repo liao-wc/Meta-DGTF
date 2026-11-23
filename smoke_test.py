@@ -906,7 +906,7 @@ def check_p0_156_units(src):
                    ("dedup_candidate_similarity", 0.70),
                    ("dedup_amp_overlap", 0.60),
                    ("dedup_amp_similarity", 0.62),
-                   ("qc_rephrase_ratio", 0.5),
+                   ("qc_rephrase_ratio", 0.7),
                    ("qc_both_ratio", 0.6),
                    ("all_drift_threshold", 0.5),
                    ("all_selfref_threshold", 0.4)):
