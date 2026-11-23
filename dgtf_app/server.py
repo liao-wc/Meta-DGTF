@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.104"
+APP_VERSION = "2.16.109"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -2581,7 +2581,28 @@ def _list_proposals(limit=300):
                     "confirmed_ts", "approved_ts", "failed_ts", "expired_ts"))
     rows.sort(key=lambda r: (0 if str(r.get("status")) in ("pending", "confirmed") else 1,
                              -_latest(r)))
+    if limit is None:
+        return rows
     return rows[:max(1, int(limit))]
+
+
+def _proposal_status_counts(rows=None):
+    """全量提案状态计数：不受列表 limit 截断，作为 total/待处理/已关闭/已过期真值。
+
+    _list_proposals(300) 只是展示上限（真实文件可能 300+），统计口径必须走
+    全量 rows；rows 由调用方传入时复用同一批读取结果，避免二次读盘。
+    """
+    if rows is None:
+        rows = _list_proposals(None)
+    counts: dict = {}
+    for r in rows:
+        st = str(r.get("status") or "unknown")
+        counts[st] = counts.get(st, 0) + 1
+    return {"total": len(rows), "counts": counts,
+            "pending": counts.get("pending", 0),
+            "confirmed": counts.get("confirmed", 0),
+            "closed": counts.get("closed", 0),
+            "expired": counts.get("expired", 0)}
 
 
 def _reopen_proposal(pid):
@@ -20381,7 +20402,7 @@ class Handler(BaseHTTPRequestHandler):
             res = {"changed": changed, "acceptance": _targeted_acceptance(changed)}
             res["ok"] = bool(res["acceptance"].get("ok"))
         elif action == "project":
-            props = _list_proposals(300)
+            props = _list_proposals(None)
             counts = {}
             for p in props:
                 st = str(p.get("status") or "")
@@ -20395,11 +20416,21 @@ class Handler(BaseHTTPRequestHandler):
                    "head": (_git(["rev-parse", "HEAD"]).get("out") or "").strip(),
                    "branch": (_git(["rev-parse", "--abbrev-ref", "HEAD"]).get("out") or "").strip(),
                    "queue_n": _qn,
+                   "proposal_total": len(props),
                    "proposal_counts": counts, "changed": changed}
         elif action == "proposals":
-            props = [p for p in _list_proposals(300)
+            _rows = _list_proposals(None)
+            _stats = _proposal_status_counts(_rows)
+            props = [p for p in _rows
                      if str(p.get("status")) in ("pending", "confirmed")]
             res = {"ok": True, "count": len(props),
+                   "total": _stats["total"],
+                   "pending": _stats["pending"],
+                   "confirmed": _stats["confirmed"],
+                   "closed": _stats["closed"],
+                   "expired": _stats["expired"],
+                   "status_counts": _stats["counts"],
+                   "truncated": len(props) > 30,
                    "proposals": [{"id": p.get("id"),
                                   "status": p.get("status"),
                                   "plan_gap": bool(p.get("plan_gap")),
@@ -22869,12 +22900,26 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/dsh/proposals":
             _want_full = str((q.get("full") or [""])[0] or "") in (
                 "1", "true", "yes")
+
+            def _proposals_payload():
+                # 列表仍限 300 条（控响应体），但 total/状态分布走全量，避免
+                # _list_proposals(300) 把 300+ 提案的总量静默截断。
+                _rows = _list_proposals(None)
+                _stats = _proposal_status_counts(_rows)
+                _view = (_rows if _want_full
+                         else [_proposal_list_view(x) for x in _rows])
+                return {"proposals": _view[:300],
+                        "total": _stats["total"],
+                        "status_counts": _stats["counts"],
+                        "pending": _stats["pending"],
+                        "confirmed": _stats["confirmed"],
+                        "closed": _stats["closed"],
+                        "expired": _stats["expired"],
+                        "truncated": _stats["total"] > 300,
+                        "summary": _proposal_summary()}
             return self._json(_fast_cached(
                 "dsh_proposals_full" if _want_full else "dsh_proposals", 2.0,
-                lambda: {"proposals": (
-                    _list_proposals() if _want_full
-                    else [_proposal_list_view(x) for x in _list_proposals()]),
-                    "summary": _proposal_summary()}))
+                _proposals_payload))
         if p == "/api/fs/file":
             rel = unquote((q.get("path") or [""])[0] or "")
             rec = _safe_workspace_file(rel)

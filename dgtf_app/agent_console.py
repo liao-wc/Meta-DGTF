@@ -1636,6 +1636,8 @@ def agent_stats(limit: int = 50) -> dict:
             rows.append(run)
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+    meaningful = [r for r in rows
+                  if r.get("task") or r.get("status") or r.get("tokens") or r.get("calls")]
     done = [r for r in rows if r["status"] == "done"]
     tokens = sum(r["tokens"] for r in rows)
     cache = sum(r["cache_hits"] for r in rows)
@@ -1673,7 +1675,8 @@ def agent_stats(limit: int = 50) -> dict:
         _ct["hits"] += int(r.get("cache_hits") or 0)
         _ct["calls"] += int(r.get("calls") or 0)
         _review_trend[_day] = _review_trend.get(_day, 0) + int(r.get("review_repairs") or 0)
-    return {"ok": True, "runs": len(rows), "done": len(done),
+    return {"ok": True, "runs": len(rows), "meaningful_runs": len(meaningful),
+            "done": len(done),
             "blocked": sum(1 for r in rows if r["status"] == "blocked"),
             "tokens": tokens, "calls": calls, "cache_hits": cache,
             "cache_rate": round(cache / max(1, calls), 3),
