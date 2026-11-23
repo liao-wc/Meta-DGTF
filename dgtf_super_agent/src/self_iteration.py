@@ -1,0 +1,259 @@
+# -*- coding: utf-8 -*-
+"""Controlled self-iteration: worktree -> tests -> human approval -> merge/rollback.
+
+Main-branch merge is never automatic. A change lives in an isolated git
+worktree, must pass compile/tests, then creates an approval request. Only an
+explicit approval merges it; failures and rejects discard the worktree.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import uuid
+from pathlib import Path
+
+from .autonomy.safety import ApprovalStore
+from .autonomy.worktree import WorktreeManager
+
+ROOT = Path(__file__).resolve().parents[2]
+ITER_DIR = ROOT / "dgtf_memory" / "self" / "iterations"
+NO_WINDOW = 0x08000000 if sys.platform.startswith("win") else 0
+PROTECTED = ("dgtf_super_agent/src/autonomy/safety.py",
+             "dgtf_super_agent/src/autonomy/approval",
+             "dgtf_memory/.access_token", ".env")
+
+
+def _now() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%S")
+
+
+def _ensure(root: Path) -> Path:
+    d = Path(root) / "dgtf_memory" / "self" / "iterations"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _path(root: Path, iid: str) -> Path:
+    sid = re.sub(r"[^A-Za-z0-9_.-]", "_", str(iid or ""))
+    return _ensure(Path(root)) / (sid + ".json")
+
+
+def _load(root: Path, iid: str) -> dict:
+    try:
+        return json.loads(_path(Path(root), iid).read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _save(root: Path, rec: dict) -> dict:
+    rec["updated"] = _now()
+    p = _path(Path(root), str(rec.get("id") or ""))
+    tmp = p.with_name(p.name + ".tmp")
+    tmp.write_text(json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(str(tmp), str(p))
+    return rec
+
+
+def _run(root: Path, cmd: str, timeout=300) -> dict:
+    t0 = time.time()
+    try:
+        r = subprocess.run(cmd, cwd=str(root), shell=True,
+                           capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=timeout,
+                           creationflags=NO_WINDOW)
+        return {"ok": r.returncode == 0, "code": r.returncode,
+                "output": ((r.stdout or "") + chr(10) + (r.stderr or ""))[-6000:],
+                "elapsed_s": round(time.time() - t0, 1)}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "code": -1,
+                "output": "%s: %s" % (type(exc).__name__, str(exc)[:400]),
+                "elapsed_s": round(time.time() - t0, 1)}
+
+
+def _safe_rel(rel: str) -> str:
+    s = str(rel or "").replace("\\", "/").strip().lstrip("/")
+    parts = s.split("/")
+    if not s or ".." in parts or s.startswith(".git"):
+        raise ValueError("bad_path")
+    if any(s.startswith(x) for x in PROTECTED):
+        raise ValueError("protected_path:" + s)
+    return s
+
+
+def _apply_change(work: Path, ch: dict) -> dict:
+    rel = _safe_rel(str(ch.get("file") or ""))
+    target = (work / rel).resolve()
+    if work.resolve() not in target.parents and target != work.resolve():
+        raise ValueError("path_outside_worktree")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    old = ch.get("old")
+    new = ch.get("new")
+    content = ch.get("content")
+    if old is not None:
+        if not target.is_file():
+            raise ValueError("file_missing:" + rel)
+        raw = target.read_text(encoding="utf-8", errors="replace")
+        old = str(old)
+        if old not in raw:
+            raise ValueError("old_text_missing:" + rel)
+        target.write_text(raw.replace(old, str(new or ""), 1), encoding="utf-8")
+        return {"file": rel, "mode": "replace"}
+    if content is not None:
+        target.write_text(str(content), encoding="utf-8")
+        return {"file": rel, "mode": "create_or_write"}
+    raise ValueError("change_needs_old_or_content")
+
+
+def propose(root=None, hypothesis: str = "", changes=None,
+            test_cmd: str = "", label: str = "") -> dict:
+    root = Path(root or ROOT).resolve()
+    changes = list(changes or [])
+    if not changes:
+        return {"ok": False, "error": "changes_required"}
+    hypothesis = str(hypothesis or "self iteration")[:500]
+    iid = "iter-" + time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:6]
+    manager = WorktreeManager(root)
+    _paths = [str(x.get("file") or "") for x in changes if x.get("file")]
+    wt = manager.create("self-iteration:" + hypothesis[:100],
+                        sparse=bool(_paths), paths=_paths)
+    if not wt.get("ok"):
+        rec = {"id": iid, "hypothesis": hypothesis, "status": "failed",
+               "error": "worktree_failed:" + str(wt.get("error") or ""),
+               "created": _now(), "changes": changes}
+        _save(root, rec)
+        return {"ok": False, "error": rec["error"], "iteration": rec}
+    work = Path(wt["path"])
+    applied = []
+    try:
+        for ch in changes:
+            applied.append(_apply_change(work, ch))
+    except Exception as exc:  # noqa: BLE001
+        manager.discard(wt)
+        rec = {"id": iid, "hypothesis": hypothesis, "status": "failed",
+               "error": "apply_failed:%s: %s" % (type(exc).__name__, str(exc)[:300]),
+               "created": _now(), "changes": changes, "applied": applied}
+        _save(root, rec)
+        return {"ok": False, "error": rec["error"], "iteration": rec}
+    checks = []
+    py_files = [x.get("file") for x in changes
+                if str(x.get("file") or "").endswith(".py")]
+    for rel in py_files:
+        checks.append(_run(work, "%s -m py_compile %s" % (
+            sys.executable, rel), timeout=60))
+    if test_cmd:
+        checks.append(_run(work, str(test_cmd), timeout=300))
+    checks_ok = all(x.get("ok") for x in checks)
+    if not checks_ok:
+        manager.discard(wt)
+        rec = {"id": iid, "hypothesis": hypothesis, "status": "failed",
+               "error": "tests_failed", "created": _now(), "changes": changes,
+               "applied": applied, "checks": checks, "worktree": wt}
+        _save(root, rec)
+        return {"ok": False, "error": "tests_failed", "iteration": rec}
+    commit = manager.commit(wt, "self-iteration: " + hypothesis[:100])
+    if not commit.get("ok"):
+        manager.discard(wt)
+        rec = {"id": iid, "hypothesis": hypothesis, "status": "failed",
+               "error": "commit_failed", "created": _now(), "changes": changes,
+               "applied": applied, "checks": checks, "worktree": wt}
+        _save(root, rec)
+        return {"ok": False, "error": "commit_failed", "iteration": rec}
+    approval = ApprovalStore(root).request(
+        {"id": iid, "title": "自我迭代: " + hypothesis[:120]},
+        {"command": "merge worktree " + str(wt.get("branch") or ""),
+         "task": hypothesis})
+    rec = {"id": iid, "hypothesis": hypothesis, "status": "pending_approval",
+           "created": _now(), "changes": changes, "applied": applied,
+           "checks": checks, "worktree": wt, "commit": commit,
+           "approval_id": approval.get("approval_id", ""),
+           "main_head_before": manager.head(), "label": str(label or "")[:100]}
+    _save(root, rec)
+    try:
+        from . import self_kernel
+        self_kernel.append_journal({"type": "self_iteration",
+                                    "iteration_id": iid,
+                                    "status": "pending_approval",
+                                    "hypothesis": hypothesis[:300],
+                                    "approval_id": rec["approval_id"]})
+    except Exception:
+        pass
+    return {"ok": True, "iteration": rec, "approval": approval}
+
+
+def decide(root=None, iteration_id: str = "", approve: bool = False,
+           decided_by: str = "human") -> dict:
+    root = Path(root or ROOT).resolve()
+    rec = _load(root, iteration_id)
+    if not rec:
+        return {"ok": False, "error": "iteration_not_found"}
+    if rec.get("status") != "pending_approval":
+        return {"ok": False, "error": "iteration_not_pending", "status": rec.get("status")}
+    store = ApprovalStore(root)
+    ap = store.decide(rec.get("approval_id"), bool(approve), decided_by=decided_by)
+    manager = WorktreeManager(root)
+    if not approve:
+        manager.discard(rec.get("worktree") or {})
+        rec["status"] = "rejected"
+        rec["decided_at"] = _now()
+        rec["decided_by"] = str(decided_by)
+        _save(root, rec)
+        return {"ok": True, "iteration": rec, "approval": ap}
+    merged = manager.merge(rec.get("worktree") or {}, "self-iteration merge: " + str(rec.get("hypothesis") or "")[:80])
+    if not merged.get("ok"):
+        manager.discard(rec.get("worktree") or {})
+        rec["status"] = "merge_failed"
+        rec["error"] = str(merged.get("output") or "")[:1500]
+        rec["decided_at"] = _now()
+        _save(root, rec)
+        return {"ok": False, "error": "merge_failed", "iteration": rec, "merge": merged}
+    head = manager.head()
+    rec["status"] = "merged"
+    rec["merge_head"] = head
+    rec["decided_at"] = _now()
+    rec["decided_by"] = str(decided_by)
+    _save(root, rec)
+    manager.discard(rec.get("worktree") or {})
+    try:
+        from . import self_kernel
+        self_kernel.append_journal({"type": "self_iteration", "iteration_id": iteration_id,
+                                    "status": "merged", "hypothesis": str(rec.get("hypothesis") or "")[:300],
+                                    "merge_head": head})
+    except Exception:
+        pass
+    return {"ok": True, "iteration": rec, "approval": ap, "merge": merged}
+
+
+def rollback(root=None, iteration_id: str = "") -> dict:
+    root = Path(root or ROOT).resolve()
+    rec = _load(root, iteration_id)
+    if not rec or rec.get("status") != "merged":
+        return {"ok": False, "error": "not_merged"}
+    head = str(rec.get("merge_head") or "")
+    if not head:
+        return {"ok": False, "error": "merge_head_missing"}
+    r = _run(root, "git -c commit.gpgsign=false revert --no-edit -m 1 " + head, timeout=180)
+    if not r.get("ok"):
+        return {"ok": False, "error": "revert_failed", "output": r.get("output")}
+    rec["status"] = "rolled_back"
+    rec["rolled_back_at"] = _now()
+    _save(root, rec)
+    return {"ok": True, "iteration": rec, "revert": r}
+
+
+def list_iterations(root=None, limit: int = 30) -> dict:
+    root = Path(root or ROOT).resolve()
+    d = _ensure(root)
+    rows = []
+    for p in sorted(d.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True)[:max(1, int(limit or 30))]:
+        try:
+            rows.append(json.loads(p.read_text(encoding="utf-8")))
+        except Exception:
+            pass
+    return {"ok": True, "n": len(rows), "iterations": rows, "path": str(d)}
+
+
+__all__ = ["propose", "decide", "rollback", "list_iterations"]

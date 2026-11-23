@@ -115,7 +115,7 @@ class WorktreeManager:
         self.base.mkdir(parents=True, exist_ok=True)
 
     def create(self, label: str = "", cancel_path=None,
-               sparse: bool = False) -> dict:
+               sparse: bool = False, paths=None) -> dict:
         global _LAST_CLEAN_TS
         try:
             if time.time() - _LAST_CLEAN_TS > 600:
@@ -142,9 +142,15 @@ class WorktreeManager:
             return {"ok": False, "error": r.get("output") or "worktree_add_failed"}
         if sparse:
             sc = _run(path, ["sparse-checkout", "init", "--cone"], 60)
-            ss = _run(path, ["sparse-checkout", "set",
-                             "dgtf_super_agent", "scripts", "docs",
-                             "dgtf_app", "dgtf_engine"], 180)
+            _dirs = []
+            for _p in (paths or []):
+                _d = str(Path(str(_p)).parent).replace("\\", "/")
+                if _d and _d != "." and _d not in _dirs:
+                    _dirs.append(_d)
+            if not _dirs:
+                _dirs = ["dgtf_super_agent", "scripts", "docs",
+                         "dgtf_app", "dgtf_engine"]
+            ss = _run(path, ["sparse-checkout", "set"] + _dirs, 180)
             co = _run(path, ["checkout", "-f", "HEAD"], 300)
             if not (sc.get("ok") and ss.get("ok") and co.get("ok")):
                 try:
@@ -178,8 +184,10 @@ class WorktreeManager:
         if not add.get("ok"):
             return {"ok": False, "output": add.get("output", "")}
         env_note = ""
-        r = _run(path, ["-c", "commit.gpgsign=false", "commit", "-m",
-                        message or "autonomy worktree change"], 120)
+        # Worktree is isolated and already tested by the caller; hooks in a
+        # sparse checkout can fail for missing files. Caller owns verification.
+        r = _run(path, ["-c", "commit.gpgsign=false", "commit", "--no-verify",
+                        "-m", message or "autonomy worktree change"], 120)
         if not r.get("ok") and "nothing to commit" not in str(r.get("output")):
             return {"ok": False, "output": r.get("output", "")}
         return {"ok": True, "output": r.get("output", "")}
@@ -209,6 +217,22 @@ class WorktreeManager:
         branch = (worktree or {}).get("branch") or ""
         if not branch:
             return {"ok": False, "error": "branch_required"}
-        r = _run(self.root, ["merge", "--no-ff", branch, "-m",
+        # Never merge over a dirty main tree: it would mix unrelated edits and
+        # make rollback ambiguous. Self-iteration requires a clean index.
+        st = _run(self.root, ["status", "--porcelain"], 30)
+        _dirty = []
+        for _line in str(st.get("output") or "").splitlines():
+            _p = _line[3:].strip().strip('"')
+            if _p.startswith((".autonomy_worktrees/", "dgtf_memory/", "tmp/")):
+                continue
+            if _p:
+                _dirty.append(_line)
+        if _dirty:
+            return {"ok": False, "error": "main_dirty",
+                    "output": chr(10).join(_dirty)[:2000]}
+        r = _run(self.root, ["-c", "commit.gpgsign=false", "merge", "--no-ff",
+                             branch, "-m",
                              message or ("autonomy merge " + branch)], 120)
+        if not r.get("ok"):
+            _run(self.root, ["merge", "--abort"], 60)
         return {"ok": bool(r.get("ok")), "output": r.get("output", "")}

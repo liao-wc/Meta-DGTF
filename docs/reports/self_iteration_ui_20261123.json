@@ -1,0 +1,6 @@
+{
+ "schema": "dgtf.self_iteration_ui.v1",
+ "text": "[rejected] M3 API probe: add harmless evidence note[failed] M3 API probe: add harmless evidence note[failed] M3 API probe: add harmless evidence note",
+ "body": "身体：Windows computer / local App + DSH + tools\n权限：danger-full-access\n自主循环：tick\n目标：pending 0 / active 0 / done 22 / failed 100\n技能库：25 条 · active 1 · candidate 0\n最近 journal：#24 self_iteration  | #25 self_iteration  | #26 self_iteration  | #27 self_iteration  | #28 self_iteration ",
+ "ok": true
+}
