@@ -450,22 +450,43 @@ def run_case(case: dict, question: str, rounds: int, timeout: float,
     before = {p: os.path.getmtime(p)
               for p in glob.glob(str(SAVE_DIR / "*.packed.json"))}
     t0 = time.time()
+    _env = dict(os.environ)
+    # ★ [Round 77] both 层在 ascend 终点=1 时会被调度计划 skip（自然产物里
+    #   planned_skips 常含 both），case both 因此拿不到 both 层 view（实测
+    #   NOT_RUN：case both 未跑出 both 层）。探针只测"读数能否在真跑里落盘"，
+    #   所以对 both case 用 shadow 调度（off=记录 skip 但仍执行），其余 case 不变。
+    if (str(case.get("id")) == "both"
+            or str(os.environ.get("DGTF_PROBE_SHADOW") or "") == "1"):
+        _env["DGTF_LAYER_SCHEDULER"] = "off"
+    # ★ 2026-11-24：输出走临时文件而不是管道 —— 超时被 kill 后管道里的内容
+    #   全丢，会误记成「引擎非零退出（None）」，而实际可能已经调了几十次模型。
+    import tempfile as _tf
+    _lf = _tf.NamedTemporaryFile(prefix="dgtf_probe_", suffix=".log",
+                                 delete=False, mode="w+", encoding="utf-8")
+    _lf_path = _lf.name
     try:
-        _env = dict(os.environ)
-        # ★ [Round 77] both 层在 ascend 终点=1 时会被调度计划 skip（自然产物里
-        #   planned_skips 常含 both），case both 因此拿不到 both 层 view（实测
-        #   NOT_RUN：case both 未跑出 both 层）。探针只测"读数能否在真跑里落盘"，
-        #   所以对 both case 用 shadow 调度（off=记录 skip 但仍执行），其余 case 不变。
-        if (str(case.get("id")) == "both"
-                or str(os.environ.get("DGTF_PROBE_SHADOW") or "") == "1"):
-            _env["DGTF_LAYER_SCHEDULER"] = "off"
-        proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True,
+        proc = subprocess.run(cmd, cwd=str(ROOT), stdout=_lf,
+                              stderr=subprocess.STDOUT,
                               text=True, encoding="utf-8", errors="replace",
                               timeout=timeout, env=_env)
         rc = proc.returncode
-        out = (proc.stdout or "") + (proc.stderr or "")
     except subprocess.TimeoutExpired:
-        rc, out = None, "TIMEOUT %.0fs" % timeout
+        rc = None
+    finally:
+        try:
+            _lf.close()
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            out = Path(_lf_path).read_text(encoding="utf-8", errors="replace")
+        except Exception:  # noqa: BLE001
+            out = ""
+        try:
+            os.unlink(_lf_path)
+        except Exception:  # noqa: BLE001
+            pass
+    if rc is None:
+        out = ("TIMEOUT %.0fs\n" % timeout) + (out or "")
     wall = round(time.time() - t0, 1)
     print("   引擎退出码=%s 墙钟=%ss" % (rc, wall), flush=True)
     # ★ [V2.2.118] 本地链偶发失败可观测：记录失败条数与「三态无有效票」标记，
@@ -488,9 +509,23 @@ def run_case(case: dict, question: str, rounds: int, timeout: float,
            "failed_records": _fail_n, "tristate_no_vote": bool(_no_vote)}
     if rc != 0:
         rec["ok"] = False
-        rec["not_run"] = "引擎非零退出（%s）" % rc
-        note_not_run("case %s 引擎退出码 %s" % (case["id"], rc),
-                     (out or "")[-300:])
+        if rc is None:
+            # ★ 超时要分两种：通道通了但太慢 ≠ 链路坏了。两者的处置完全不同。
+            _m_calls = _re_f.search(r"calls=(\d+)", out or "")
+            _calls = int(_m_calls.group(1)) if _m_calls else 0
+            if _calls > 0:
+                rec["llm_calls_seen"] = _calls
+                rec["not_run"] = ("超时未跑完（已发生 %d 次 LLM 调用：通道通，"
+                                  "属本地档性能上限，不是断链）" % _calls)
+                note_not_run("case %s 超时但有 %d 次 LLM 调用" % (case["id"], _calls),
+                             (out or "")[-300:])
+            else:
+                rec["not_run"] = "超时且零 LLM 调用（链路故障）"
+                note_not_run("case %s 超时且零 LLM" % case["id"], (out or "")[-300:])
+        else:
+            rec["not_run"] = "引擎非零退出（%s）" % rc
+            note_not_run("case %s 引擎退出码 %s" % (case["id"], rc),
+                         (out or "")[-300:])
         return rec
     after = _new_packs(before)
     if not after:

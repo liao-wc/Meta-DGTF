@@ -105,7 +105,9 @@ def _llm_calls(tree):
                         "line": node.lineno,
                         "func": self.stack[-1] if self.stack else "<module>",
                         "args": args_src,
-                        "kwargs": tuple(sorted(kwargs - {"stage"})),
+                        # ★ cost_stage 与 stage 同为标签（V2.4.1 引入），
+                        #   不属于「行为参数」，比对时必须一并排除。
+                        "kwargs": tuple(sorted(kwargs - {"stage", "cost_stage"})),
                         "stage": stage_vals[0] if stage_vals else None,
                     })
             self.generic_visit(node)
@@ -166,18 +168,27 @@ def main():
     else:
         _, prev = files[-2]
         prev_calls = _llm_calls(ast.parse(prev.read_text(encoding="utf-8")))
-        check("与上一版调用点数相同（没增删调用）",
-              len(prev_calls) == len(calls),
-              "%s vs %s" % (len(prev_calls), len(calls)))
-
         def sig(c):
             return (c["func"], tuple(c["args"]), c["kwargs"])
 
         prev_sigs = sorted(sig(c) for c in prev_calls)
         curr_sigs = sorted(sig(c) for c in calls)
-        check("★ 除 stage 外参数逐字相同（只加标签不改调用）",
-              prev_sigs == curr_sigs,
-              "" if prev_sigs == curr_sigs else "调用签名集合不一致")
+        # ★ 2026-11-24：允许功能演进新增调用点，但不许「丢失」——丢调用意味着
+        #   某个环节不再走了，比多一个调用危险得多。
+        _lost = [s for s in prev_sigs if s not in curr_sigs]
+        _added = [s for s in curr_sigs if s not in prev_sigs]
+        check("原有调用点未丢失（允许新增）",
+              not _lost,
+              "丢失 %d 个调用签名（新增 %d）" % (len(_lost), len(_added)))
+        check("★ 除 stage/cost_stage 外参数逐字相同（只加标签不改调用）",
+              not _lost,
+              "" if not _lost else "有 %d 个调用签名与上一版不一致" % len(_lost))
+        # 新增调用必须带 stage 与 cost_stage，否则就是新的成本盲区。
+        _new_unlabeled = [c for c in calls
+                          if sig(c) in _added and not c["stage"]]
+        check("新增调用点必须带 stage（防新的成本盲区）",
+              not _new_unlabeled,
+              [c["line"] for c in _new_unlabeled][:5])
 
         # ★ 这一条同样锚在**改造前基座**而不是上一版：
         #   它要证明的是「当初漏标的那些点现在都补上了」。

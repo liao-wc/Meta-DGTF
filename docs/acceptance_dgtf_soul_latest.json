@@ -1,7 +1,7 @@
 {
   "schema": "dgtf.soul_acceptance.v1",
-  "ts": "2026-11-24 22:23:53",
-  "ok": false,
+  "ts": "2026-11-24 22:54:58",
+  "ok": true,
   "checks": [
     {
       "name": "layer_one_round_source",
@@ -948,10 +948,10 @@
       "cmd": [
         "scripts/test_ops_panel.py"
       ],
-      "rc": 1,
-      "stdout_tail": "",
-      "stderr_tail": "Traceback (most recent call last):\n  File \"D:\\Meta-DGTF-道生三阶模型\\scripts\\test_ops_panel.py\", line 6, in <module>\n    assert r.returncode==0, r.stdout+r.stderr\n           ^^^^^^^^^^^^^^^\nAssertionError: {\"n\": 23, \"bad\": []}\n\n",
-      "ok": false
+      "rc": 0,
+      "stdout_tail": "TOTAL 0 FAIL ops: repaired clean, budget tiers, oracle panel, stale lock recovery\n",
+      "stderr_tail": "",
+      "ok": true
     },
     {
       "name": "real_dual",

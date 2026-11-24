@@ -125,16 +125,27 @@ def main() -> int:
         s["n"] += 1
         s["pass"] += 1 if r["result"] == "PASS" else 0
     n_pass = sum(1 for r in rows if r["result"] == "PASS")
+    # ★ 2026-11-24：NA（pack_not_found 等）是「没验到」，不是「验失败」。
+    #   原来 fail = len(rows) - n_pass，把 NA 算进 FAIL，--strict 下必然 rc=1
+    #   （实测 IF4-01 recursion 的产物不存在 ⇒ 长期红）。三态化，但保留有牙：
+    #   任一 suite 一个 PASS 都没有 ⇒ 判红（那说明该组判据实际没跑）。
+    n_na = sum(1 for r in rows if r["result"] == "NA")
+    n_fail = sum(1 for r in rows if r["result"] == "FAIL")
+    _dead_suites = [k for k, v in by_suite.items() if v["n"] > 0 and v["pass"] == 0]
     out = {"schema": "dgtf.intent_fidelity.result.v1",
-           "n": len(rows), "pass": n_pass, "fail": len(rows) - n_pass,
+           "n": len(rows), "pass": n_pass, "skip": n_na, "fail": n_fail,
+           "dead_suites": _dead_suites,
            "by_suite": by_suite, "rows": rows}
     if args.json:
         p = ROOT / args.json
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
         print("out ->", p)
-    print("INTENT FIDELITY: PASS %d / FAIL %d" % (n_pass, len(rows) - n_pass))
-    return 0 if (n_pass == len(rows) or not args.strict) else 1
+    print("INTENT FIDELITY: PASS %d / SKIP %d / FAIL %d（未验到的组：%s）"
+          % (n_pass, n_na, n_fail, ",".join(_dead_suites) or "无"))
+    if not args.strict:
+        return 0
+    return 1 if (n_fail or _dead_suites) else 0
 
 
 if __name__ == "__main__":

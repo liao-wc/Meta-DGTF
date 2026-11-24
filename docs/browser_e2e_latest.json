@@ -20,7 +20,7 @@
     {
       "step": "signed_list",
       "ok": true,
-      "detail": "最终验收包 · human_signed_partial\n门禁：379/-　待签：3　已签：17\n私有包 sha256：33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb\n请在下方待签库选择产物；签署记录会绑定此验收包哈希。\n签署库概况\n待签署：82　已签署：92\n人类结论：solved 5　partial 71　unsolved 13　rejected 3\n最近签署：20261120_220807　结论：partial　签署人：aL　时间：2026-11-23T15:50:47\n全部结论\nsolved\npartia"
+      "detail": "最终验收包 · human_signed_partial\n门禁：379/-　待签：3　已签：17\n私有包 sha256：33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb\n请在下方待签库选择产物；签署记录会绑定此验收包哈希。\n签署库概况\n待签署：23　已签署：92\n人类结论：solved 5　partial 71　unsolved 13　rejected 3\n最近签署：20261120_220807　结论：partial　签署人：aL　时间：2026-11-23T15:50:47\n全部结论\nsolved\npartia"
     },
     {
       "step": "signed_detail",
@@ -30,22 +30,22 @@
     {
       "step": "sa_feedback_list",
       "ok": true,
-      "detail": "SA\nsa-c31b26c1ec\nanswer\nok\n回答质量\nreward=0.5\nhuman=0\n入库 11-24 00:52\n选择反馈\n打错了\nbrowser e2e SA feedback\nSA\nsa-372af9e7cf\nanswer\nok\nreward=0.8016\nhuman=-\n入库 11-24 00:52\n选择反馈\ndnlm\nSA\nsa-6ee44dda43\nanswer\nok\n"
+      "detail": "SA\nsa-ffb1c80bf5\nanswer\nok\n回答质量\nreward=0\nhuman=-1\n入库 11-24 13:53\n选择反馈\n？\nbrowser e2e SA feedback\nSA\nsa-b32164b915\nanswer\nok\n回答质量\nreward=0\nhuman=-1\n入库 11-24 13:43\n选择反馈\n都不对\nSA\nsa-5ce280eb33\nanswer\nok\n回答质"
     },
     {
       "step": "sa_feedback_form",
       "ok": true,
-      "detail": "SA\nsa-c31b26c1ec\nanswer · ok · reward=0.5\n问题\n打错了\n过程 17 步\n架构层 0 ✓ 哲学：原则/约束已应用：dgtf-arch-11-v1\n架构层 2 ✓ 交互：请求已归一化\n审计 输入前 pass 6/6\n架构层 3 ✓ 编排：路线：1,all\n架构层 4 ✓ oracle 决策：engine=backend_chain need=answer\n架构"
+      "detail": "SA\nsa-ffb1c80bf5\nanswer · ok · reward=0\n问题\n？\n过程 50 步\n架构层 0 ✓ 哲学：原则/约束已应用：dgtf-arch-11-v1\n架构层 2 ✓ 交互：请求已归一化\n审计 输入前 pass 6/6\n架构层 3 ✓ 编排：路线：1,all\n架构层 4 ✓ oracle 决策：engine=backend_chain need=answer\n架构层 1 "
     },
     {
       "step": "sa_feedback_submit",
       "ok": true,
-      "detail": "刷新全部库\nSuper Agent 配置\nSA可视化\nSuper Agent守护：开\n知识检索\n外部投递\n查询\n库去重\n实时信息屏\n读取全部库 · 任务 200 · 结果 200 · 知识 0 · 热点 0 · 会话 0 · 提案 0\n更新于 02:02:04\n任务队列\n消费者结果\n修复提案\n技术知识\nSuper Agent 会话\nSuper Agent 产物\n最近运行\nV2 调度\n自洽审计\n热门"
+      "detail": "刷新全部库\nSuper Agent 配置\n概览\nSA可视化\nSuper Agent守护：开\n知识检索\n外部投递\n查询\n库去重\n实时信息屏\n读取全部库 · 任务 200 · 结果 200 · 知识 0 · 热点 0 · 会话 0 · 提案 0\n更新于 22:53:33\n任务队列\n消费者结果\n修复提案\n技术知识\nSuper Agent 会话\nSuper Agent 产物\n最近运行\nV2 调度\n自洽审计"
     },
     {
       "step": "external_detail",
       "ok": true,
-      "detail": "外部验证 · AI 双评 明细 | AI 双评\n问题：成年人正常心率是多少次每分钟\n答案摘要：成年人安静状态下的正常心率通常为每分钟60～100次（窦性心律）。经常运动的人群静息心率可偏低，约50～60次/分也常属正常；心率低于60次/分称心动过缓，高于100次/分称心动过速，但是否异常需结合症状、心律类型和个体情况判断。 保留的张力/未判定：60～100次/分是群体参考区间，而运动员或高体能者的静息心率可低于60次/分仍属正常，区间边界与个体差异之间存在张力。 残余风险：未区分静息与活动状态、未考虑年龄、药物、甲状腺功能、发热、贫血等因素，单凭数值可能误判。 证伪条件：若出现大量健康成年人静息窦性心率持续低于60次/分或高于1"
+      "detail": "外部验证 · AI 双评 明细 | AI 双评\n问题：水的三态变化有哪些驱动因素\n答案摘要：当前账本可支持的回答（模型综合失败，仅拼接过程读数）： - ━━━ 修行 · entry=0 ━━━ > **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0 【锚点】水的三态变化有哪些驱动因素 【候选】 （无） 【ing 对撞】 （此处未生） 【& 印记】 （无） 【悬空线头】 （无） 【探针回归】 （此处无自问可回归） 【view】 （未生） 【失败记录】 ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 58s ✗ view 失败：RuntimeError: c"
     },
     {
       "step": "version_button_hidden",
