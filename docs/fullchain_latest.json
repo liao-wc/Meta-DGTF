@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.fullchain.v1",
  "ok": true,
- "wall_s": 0.401,
+ "wall_s": 0.293,
  "pack": "20261124_142454_question.packed.json",
  "stages": [
   {

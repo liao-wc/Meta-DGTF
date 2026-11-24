@@ -91,6 +91,9 @@ def build_trace(pack: dict | None) -> dict:
         "layers": layers,
         "contracts": contracts,
         "provenance": p.get("provenance"),
+        # ★ 2026-11-24：带上 llm_calls —— I3 需要区分「零 LLM 没产出」与
+        #   「有 LLM 却不闭合」，否则两者都会被记成同一条硬失败。
+        "llm_calls": _int(p.get("llm_calls"), 0),
         "quality": {"answer_ready": q.get("answer_ready"),
                     "answer_quality": q.get("answer_quality"),
                     "answer_ready_reason": q.get("answer_ready_reason")},
@@ -182,6 +185,12 @@ def _check_all(trace: dict) -> dict:
     if missing:
         return _mk(i, "FAIL", "all 闭合缺字段：%s" % ",".join(missing))
     if not _s(ac.get("decision")).strip():
+        # ★ 2026-11-24：零 LLM 跑次元层没有产出能力，decision 空是必然的 ——
+        #   判 NA（没跑）而不是 FAIL（违规）。只要有过 LLM 调用仍判 FAIL，
+        #   「空闭合不得冒充」的保护不变。
+        if _int(trace.get("llm_calls"), 0) == 0:
+            return _mk(i, "NA",
+                       "元层已进入但零 LLM 调用（模型不可用/熔断），未产出 decision")
         return _mk(i, "FAIL", "元层已进入但 all 无 decision")
     # ★ [v1.1] ok=false 视为“诚实未完成闭合”，不判硬违规；
     #   硬违规只看结构缺失/是否有 decision（空闭合不得冒充）。

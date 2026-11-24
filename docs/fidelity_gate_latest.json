@@ -1,13 +1,13 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-24 22:52:01",
+ "ts": "2026-11-24 23:18:40",
  "checks": [
   {
    "name": "trace_invariants",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/dgtf_trace_check.py --latest 20 --completed-only --strict",
-    "rc": 1,
-    "stdout_tail": "pack                                           fidelity hard_failures legit_abstain\n20261124_142454_question.packed.json             1.0000 —            yes\n20261124_135553_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            no\n20261124_133806_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            yes\n20261124_131336_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            yes\n20261124_125823_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            yes\n20261124_124321_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            yes\n20261124_065041_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            yes\n20261124_064405_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            yes\n20261123_032435_你好.packed.json                   0.8333 I3           yes\n    FAIL I3 all 只闭合不改写 :: 元层已进入但 all 无 decision\n20261118_183054_SuperAgent启动自检检查.packed.json     1.0000 —            yes\n20261115_184054_质量重试是否应从事实题扩展到推理题.packed.json    1.0000 —            yes\n20261115_183036_2026年11月中国疾控健康防护提示重点.packed.js   1.0000 —            no\n20261115_181724_HTTP201状态码表示什么.packed.json       1.0000 —            no\n20261115_175306_HTTP200状态码表示什么.packed.json       1.0000 —            no\n20261111_172748_我国天文学家提出磁制动刹车模型如何.packed.json    1.0000 —            yes\n20261111_092852_深度分析SuperAgent如何集.packed.json    1.0000 —            yes\n20261111_062906_北京团队自研Argus机器学习模型上.packed.json   1.0000 —            yes\n20261111_002922_中国在希腊首个联合考古项目取得哪些阶段性.packed.js   1.0000 —            yes\n20261110_114247_什么是心医融合请用一句话说明.packed.json       1.0000 —            yes\n20261110_053559_前三季度全国地表水ⅠⅢ类水质861.packed.json    1.0000 —            yes\nSUMMARY: n=20 hard_failures=1 legit_abstain=16\n",
+    "rc": 0,
+    "stdout_tail": "pack                                           fidelity hard_failures legit_abstain\n20261124_142454_question.packed.json             1.0000 —            yes\n20261124_135553_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            no\n20261124_133806_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            yes\n20261124_131336_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            yes\n20261124_125823_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            yes\n20261124_124321_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            yes\n20261124_065041_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            yes\n20261124_064405_本地开发时遇到依赖缺失应该先安装还是先.packed.jso   1.0000 —            yes\n20261123_032435_你好.packed.json                   1.0000 —            yes\n20261118_183054_SuperAgent启动自检检查.packed.json     1.0000 —            yes\n20261115_184054_质量重试是否应从事实题扩展到推理题.packed.json    1.0000 —            yes\n20261115_183036_2026年11月中国疾控健康防护提示重点.packed.js   1.0000 —            no\n20261115_181724_HTTP201状态码表示什么.packed.json       1.0000 —            no\n20261115_175306_HTTP200状态码表示什么.packed.json       1.0000 —            no\n20261111_172748_我国天文学家提出磁制动刹车模型如何.packed.json    1.0000 —            yes\n20261111_092852_深度分析SuperAgent如何集.packed.json    1.0000 —            yes\n20261111_062906_北京团队自研Argus机器学习模型上.packed.json   1.0000 —            yes\n20261111_002922_中国在希腊首个联合考古项目取得哪些阶段性.packed.js   1.0000 —            yes\n20261110_114247_什么是心医融合请用一句话说明.packed.json       1.0000 —            yes\n20261110_053559_前三季度全国地表水ⅠⅢ类水质861.packed.json    1.0000 —            yes\nSUMMARY: n=20 hard_failures=0 legit_abstain=16\n",
     "stderr_tail": ""
    }
   },
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"1\": 0,\n   \"0\": 0,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"0\": 0,\n   \"both\": 1,\n   \"1\": 0,\n   \"all\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -1788,9 +1788,9 @@
    "name": "external_guardian",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_external_guardian.py",
-    "rc": 1,
-    "stdout_tail": "",
-    "stderr_tail": " · 线头 0\\n\\n【锚点】水的三态变化有哪些驱动因素\\n\\n【候选】\\n  （无）\\n\\n【ing 对撞】\\n（此处未生）\\n\\n【& 印记】\\n  （无）\\n\\n【悬空线头】\\n  （无）\\n\\n【探针回归】\\n  （此处无自问可回归）\\n\\n【view】\\n  （未生）\\n\\n【失败记录】\\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 58s\\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 58s\\n\\n【质量评价】判断正常，无质量线索\\n\\n【自省】本次内容为空白，无需回看\\n\\n【各环节量化】（零成本读数；缺输入一律不给）\\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\\n  · ing 语义密度（ing_density）：ok（value=0.6667、char', 'status': 'error', 'reason': \"App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 9414cddc-e9ff-4835-b253-d062106605a2)', 'type': 'insufficient_balance_error', 'param'\", 'authority': 'dsh_agent_guardian', 'runner': 'model-fallback', 'agent_session_id': '', 'completed_at': '2026-11-24T22:21:05', 'validation_status': 'fail', 'validation_authority': 'deterministic_rubric', 'rules': 'fail', 'ai': '', 'benchmark': 'not_matched', 'self_eval': {}, 'human_signoff_required': True}\n"
+    "rc": 0,
+    "stdout_tail": "TOTAL 0 FAIL external guardian: three validations aggregate, then human signoff; App page shows guardian\n",
+    "stderr_tail": ""
    }
   },
   {
@@ -2149,7 +2149,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/gate_browser_e2e.py",
     "rc": 0,
-    "stdout_tail": "\": \"最终验收包 · human_signed_partial\\n门禁：379/-　待签：3　已签：17\\n私有包 sha256：33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb\\n请在下方待签库选择产物；签署记录会绑定此验收包哈希。\\n签署库概况\\n待签署：23　已签署：92\\n人类结论：solved 5　partial 71　unsolved 13　rejected 3\\n最近签署：20261120_220807　结论：partial　签署人：aL　时间：2026-11-23T15:50:47\\n全部结论\\nsolved\\npartia\"}, {\"step\": \"signed_detail\", \"ok\": true, \"detail\": \"已签署 · 20261106_182411 · 宇宙为什么存在 | 已签署产物\\nrun_id：20261106_182411\\n问题：宇宙为什么存在\\n答案摘要：【整体命题】保守但明确的整体判断是：宇宙为什么存在目前无法给出终极原因，只能作为可失败观测尚未挂上的悬置问题处理，不能把“未见原因”当成“已否证原因”。 不能判定“宇宙为什么存在”的终极原因；能判定的是：这个问题目前只能被拆成可操作的否定尝试与边界划分，无法给出存在原因本身。已确定的是：要区分“不能否定”与“还没试过否定”，必须做一次真否定尝试，其最小形状是先登记预期否证条件（写清“若见 X 则判为否”），再检索，最后记录“未见 X”或“未检索到 X”；否则“失败”与“未做”在现有记录上不可分。原句边界可\"}, {\"step\": \"sa_feedback_list\", \"ok\": true, \"detail\": \"SA\\nsa-ffb1c80bf5\\nanswer\\nok\\n回答质量\\nreward=0\\nhuman=-1\\n入库 11-24 13:53\\n选择反馈\\n？\\nbrowser e2e SA feedback\\nSA\\nsa-b32164b915\\nanswer\\nok\\n回答质量\\nreward=0\\nhuman=-1\\n入库 11-24 13:43\\n选择反馈\\n都不对\\nSA\\nsa-5ce280eb33\\nanswer\\nok\\n回答质\"}, {\"step\": \"sa_feedback_form\", \"ok\": true, \"detail\": \"SA\\nsa-ffb1c80bf5\\nanswer · ok · reward=0\\n问题\\n？\\n过程 50 步\\n架构层 0 ✓ 哲学：原则/约束已应用：dgtf-arch-11-v1\\n架构层 2 ✓ 交互：请求已归一化\\n审计 输入前 pass 6/6\\n架构层 3 ✓ 编排：路线：1,all\\n架构层 4 ✓ oracle 决策：engine=backend_chain need=answer\\n架构层 1 \"}, {\"step\": \"sa_feedback_submit\", \"ok\": true, \"detail\": \"刷新全部库\\nSuper Agent 配置\\n概览\\nSA可视化\\nSuper Agent守护：开\\n知识检索\\n外部投递\\n查询\\n库去重\\n实时信息屏\\n读取全部库 · 任务 200 · 结果 200 · 知识 0 · 热点 0 · 会话 0 · 提案 0\\n更新于 22:53:33\\n任务队列\\n消费者结果\\n修复提案\\n技术知识\\nSuper Agent 会话\\nSuper Agent 产物\\n最近运行\\nV2 调度\\n自洽审计\"}, {\"step\": \"external_detail\", \"ok\": true, \"detail\": \"外部验证 · AI 双评 明细 | AI 双评\\n问题：水的三态变化有哪些驱动因素\\n答案摘要：当前账本可支持的回答（模型综合失败，仅拼接过程读数）： - ━━━ 修行 · entry=0 ━━━ > **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0 【锚点】水的三态变化有哪些驱动因素 【候选】 （无） 【ing 对撞】 （此处未生） 【& 印记】 （无） 【悬空线头】 （无） 【探针回归】 （此处无自问可回归） 【view】 （未生） 【失败记录】 ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 58s ✗ view 失败：RuntimeError: c\"}, {\"step\": \"version_button_hidden\", \"ok\": true, \"detail\": \"displayed=False\"}], \"error\": \"\"}\n\n",
+    "stdout_tail": "\": \"最终验收包 · human_signed_partial\\n门禁：379/-　待签：3　已签：17\\n私有包 sha256：33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb\\n请在下方待签库选择产物；签署记录会绑定此验收包哈希。\\n签署库概况\\n待签署：23　已签署：92\\n人类结论：solved 5　partial 71　unsolved 13　rejected 3\\n最近签署：20261120_220807　结论：partial　签署人：aL　时间：2026-11-23T15:50:47\\n全部结论\\nsolved\\npartia\"}, {\"step\": \"signed_detail\", \"ok\": true, \"detail\": \"已签署 · 20261106_182411 · 宇宙为什么存在 | 已签署产物\\nrun_id：20261106_182411\\n问题：宇宙为什么存在\\n答案摘要：【整体命题】保守但明确的整体判断是：宇宙为什么存在目前无法给出终极原因，只能作为可失败观测尚未挂上的悬置问题处理，不能把“未见原因”当成“已否证原因”。 不能判定“宇宙为什么存在”的终极原因；能判定的是：这个问题目前只能被拆成可操作的否定尝试与边界划分，无法给出存在原因本身。已确定的是：要区分“不能否定”与“还没试过否定”，必须做一次真否定尝试，其最小形状是先登记预期否证条件（写清“若见 X 则判为否”），再检索，最后记录“未见 X”或“未检索到 X”；否则“失败”与“未做”在现有记录上不可分。原句边界可\"}, {\"step\": \"sa_feedback_list\", \"ok\": true, \"detail\": \"SA\\nsa-ffb1c80bf5\\nanswer\\nok\\n回答质量\\nreward=0\\nhuman=-1\\n入库 11-24 13:53\\n选择反馈\\n？\\nbrowser e2e SA feedback\\nSA\\nsa-b32164b915\\nanswer\\nok\\n回答质量\\nreward=0\\nhuman=-1\\n入库 11-24 13:43\\n选择反馈\\n都不对\\nSA\\nsa-5ce280eb33\\nanswer\\nok\\n回答质\"}, {\"step\": \"sa_feedback_form\", \"ok\": true, \"detail\": \"SA\\nsa-ffb1c80bf5\\nanswer · ok · reward=0\\n问题\\n？\\n过程 50 步\\n架构层 0 ✓ 哲学：原则/约束已应用：dgtf-arch-11-v1\\n架构层 2 ✓ 交互：请求已归一化\\n审计 输入前 pass 6/6\\n架构层 3 ✓ 编排：路线：1,all\\n架构层 4 ✓ oracle 决策：engine=backend_chain need=answer\\n架构层 1 \"}, {\"step\": \"sa_feedback_submit\", \"ok\": true, \"detail\": \"刷新全部库\\nSuper Agent 配置\\n概览\\nSA可视化\\nSuper Agent守护：开\\n知识检索\\n外部投递\\n查询\\n库去重\\n实时信息屏\\n读取全部库 · 任务 200 · 结果 200 · 知识 0 · 热点 0 · 会话 0 · 提案 0\\n更新于 23:19:55\\n任务队列\\n消费者结果\\n修复提案\\n技术知识\\nSuper Agent 会话\\nSuper Agent 产物\\n最近运行\\nV2 调度\\n自洽审计\"}, {\"step\": \"external_detail\", \"ok\": true, \"detail\": \"外部验证 · AI 双评 明细 | AI 双评\\n问题：？\\n答案摘要：当前账本可支持的回答（模型综合失败，仅拼接过程读数）： - ━━━ 对撞 · entry=both ━━━ > **本层速览**：跑了 0 圈 · 候选 9 · & 3 · 线头 2 【锚点】？ 【候选】 [0×1] 研究层宣布改口已定为「原样退回标点」并销掉配套悬案；修行层连这个选项都没有，只写了「等下一字符，没有就一句最短确认」。两个动作都指向下一轮，从没并排比过 ⚡& 属性◈阴展开 [0×0] 五条片段被判两次：修行层记成四个领域无一被选、查询读法主动悬置；研究层拿版本位密度 5/5 反推上游确有过版本语义查询。同一批材料一边当噪声一边当证据，没人裁 属性\"}, {\"step\": \"version_button_hidden\", \"ok\": true, \"detail\": \"displayed=False\"}], \"error\": \"\"}\n\n",
     "stderr_tail": ""
    }
   },
@@ -3481,7 +3481,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_zero_cloud_e2e.py",
     "rc": 0,
-    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-24 22:54:59\", \"ok\": true, \"wall_s\": 0.51, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.16.121\", \"live_name\": \"20261124_142454_question.md\", \"live_n_categories\": 15, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"hierarchy\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-24 23:21:00\", \"ok\": true, \"wall_s\": 0.45, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.16.121\", \"live_name\": \"20261124_142454_question.md\", \"live_n_categories\": 15, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"hierarchy\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
     "stderr_tail": ""
    }
   },
@@ -3583,7 +3583,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 394,
- "fail": 2,
- "ok": false
+ "pass": 396,
+ "fail": 0,
+ "ok": true
 }
