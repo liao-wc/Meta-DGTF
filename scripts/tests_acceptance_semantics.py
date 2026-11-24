@@ -186,9 +186,11 @@ def test_discovery():
                     # App 首屏静态资源预算
                     "app_static_budget",
                     # 配置页遮罩透明度锁定（用户要求：不得改背景透明度）
-                    "ui_theme_invariants"}
+                    "ui_theme_invariants",
+                    # 2026-11-24 签核请求按内容指纹去重（同题同答不重复打扰人）
+                    "signoff_dedup"}
         got_names = {n for n, _ in FG.build_checks(real)}
-        ck("A5f 检查清单完整（41 项；防重构时静默丢检查项，如 agent_daemon/engine_header_clean/"
+        ck("A5f 检查清单完整（42 项；防重构时静默丢检查项，如 agent_daemon/engine_header_clean/"
            "release_process_selftest/readme_numbers/stability_guard/dynamic_matrix/"
            "outputs_consistency/v2_quality_consistency/v2_online_contract/"
            "plan_pipeline_contract/flag_alignment/evidence_naming/config_keys/snapshot_numbers/evidence_health）",

@@ -351,6 +351,10 @@ def build_checks(engine=None) -> list:
         ("agent_repair", [child_py(), "-c", "import dgtf_v2.tests_agent_repair as t;raise SystemExit(t.main())"]),
         ("agent_daemon", [child_py(),
          str(ROOT / "dgtf_engine" / "dgtf_v2" / "tests_agent_daemon.py")]),
+        # [2026-11-24] 签核请求按内容指纹去重：
+        #   同题同答每跑一次就堆一个待签核（实测 90 个里前 5 个问题占 58%）。
+        ("signoff_dedup", [child_py(),
+         str(ROOT / "scripts" / "test_signoff_dedup.py")]),
         # task-3 判据：快速门禁自身的语义（动态发现 + 对齐 + acceptance 三态）
         ("acceptance_semantics", [child_py(),
          str(ROOT / "scripts" / "tests_acceptance_semantics.py")]),
