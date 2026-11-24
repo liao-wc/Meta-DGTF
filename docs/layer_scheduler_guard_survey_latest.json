@@ -1,20 +1,102 @@
 {
  "schema": "dgtf.layer_scheduler_guard_survey.v0",
  "n": 21,
- "planned_skips_total": 12,
+ "planned_skips_total": 6,
  "learned_total": 1,
  "guard": {
-  "boundary:all": "decision"
+  "fact:both": "threads=7,duel_suspensions=5,adjudications=3,candidates=38,amps=8"
  },
  "guard_n": 1,
  "rows": [
+  {
+   "pack": "20261124_142454_question.packed.json",
+   "source": "outputs",
+   "qtype": "fact",
+   "planned_skips": [
+    "both"
+   ],
+   "learned": {
+    "both": [
+     "threads=7",
+     "duel_suspensions=5",
+     "adjudications=3",
+     "candidates=38",
+     "amps=8"
+    ]
+   },
+   "guard_n_after": 1
+  },
+  {
+   "pack": "20261124_135553_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
+   "source": "outputs",
+   "qtype": "decision",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 1
+  },
+  {
+   "pack": "20261124_133806_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
+   "source": "outputs",
+   "qtype": "decision",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 1
+  },
+  {
+   "pack": "20261124_131336_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
+   "source": "outputs",
+   "qtype": "decision",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 1
+  },
+  {
+   "pack": "20261124_125823_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
+   "source": "outputs",
+   "qtype": "decision",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 1
+  },
+  {
+   "pack": "20261124_124321_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
+   "source": "outputs",
+   "qtype": "decision",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 1
+  },
+  {
+   "pack": "20261124_070438_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
+   "source": "outputs",
+   "qtype": "decision",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 1
+  },
+  {
+   "pack": "20261124_065041_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
+   "source": "outputs",
+   "qtype": "decision",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 1
+  },
+  {
+   "pack": "20261124_064405_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
+   "source": "outputs",
+   "qtype": "decision",
+   "planned_skips": [],
+   "learned": {},
+   "guard_n_after": 1
+  },
   {
    "pack": "20261123_175418_为什么晚上总是有星星.packed.json",
    "source": "outputs",
    "qtype": "reasoning",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 0
+   "guard_n_after": 1
   },
   {
    "pack": "20261123_171437_AccordingtoTimothy.packed.json",
@@ -25,29 +107,27 @@
     "all"
    ],
    "learned": {},
-   "guard_n_after": 0
+   "guard_n_after": 1
   },
   {
    "pack": "20261123_171025_你好.packed.json",
    "source": "outputs",
    "qtype": "fact",
    "planned_skips": [
-    "both",
     "all"
    ],
    "learned": {},
-   "guard_n_after": 0
+   "guard_n_after": 1
   },
   {
    "pack": "20261123_142825_我的简历有哪些技能.packed.json",
    "source": "outputs",
    "qtype": "fact",
    "planned_skips": [
-    "both",
     "all"
    ],
    "learned": {},
-   "guard_n_after": 0
+   "guard_n_after": 1
   },
   {
    "pack": "20261123_133111_分析一下廖威程的这份简历并给出适合他的职.packed.json",
@@ -55,18 +135,17 @@
    "qtype": "boundary",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 0
+   "guard_n_after": 1
   },
   {
    "pack": "20261123_032435_你好.packed.json",
    "source": "outputs",
    "qtype": "fact",
    "planned_skips": [
-    "both",
     "all"
    ],
    "learned": {},
-   "guard_n_after": 0
+   "guard_n_after": 1
   },
   {
    "pack": "patrol_20261119_psych.packed.json",
@@ -74,7 +153,7 @@
    "qtype": "",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 0
+   "guard_n_after": 1
   },
   {
    "pack": "run_20261119_221010_21056_be46c0f6_社交媒体与短视频使用对青少年心理健康的影.packed.json",
@@ -82,7 +161,7 @@
    "qtype": "boundary",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 0
+   "guard_n_after": 1
   },
   {
    "pack": "20261119_134232_SuperAgent启动自检检查.packed.json",
@@ -90,7 +169,7 @@
    "qtype": "boundary",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 0
+   "guard_n_after": 1
   },
   {
    "pack": "20261119_120908_SuperAgent启动自检检查.packed.json",
@@ -98,96 +177,13 @@
    "qtype": "boundary",
    "planned_skips": [],
    "learned": {},
-   "guard_n_after": 0
+   "guard_n_after": 1
   },
   {
    "pack": "20261119_114807_SuperAgent启动自检检查.packed.json",
    "source": "outputs",
    "qtype": "boundary",
    "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 0
-  },
-  {
-   "pack": "20261118_183054_SuperAgent启动自检检查.packed.json",
-   "source": "outputs",
-   "qtype": "boundary",
-   "planned_skips": [
-    "both",
-    "all"
-   ],
-   "learned": {
-    "all": [
-     "decision"
-    ]
-   },
-   "guard_n_after": 1
-  },
-  {
-   "pack": "patrol_20261118_health.packed.json",
-   "source": "outputs",
-   "qtype": "",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 1
-  },
-  {
-   "pack": "run_20261118_100433_28732_34f21fcd_2026年流感季重点人群应如何防护现在.packed.json",
-   "source": "outputs",
-   "qtype": "decision",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 1
-  },
-  {
-   "pack": "patrol_20261117_universe.packed.json",
-   "source": "outputs",
-   "qtype": "",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 1
-  },
-  {
-   "pack": "run_20261117_095434_23496_55628e51_LAMOST等联合发现超大质量中子星系统.packed.json",
-   "source": "outputs",
-   "qtype": "reasoning",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 1
-  },
-  {
-   "pack": "patrol_20261116_ai.packed.json",
-   "source": "outputs",
-   "qtype": "",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 1
-  },
-  {
-   "pack": "run_20261116_084102_18088_43df5ea0_2026年11月我国人工智能行动重点拓.packed.json",
-   "source": "outputs",
-   "qtype": "fact",
-   "planned_skips": [
-    "0"
-   ],
-   "learned": {},
-   "guard_n_after": 1
-  },
-  {
-   "pack": "patrol_20261115_future.packed.json",
-   "source": "outputs",
-   "qtype": "",
-   "planned_skips": [],
-   "learned": {},
-   "guard_n_after": 1
-  },
-  {
-   "pack": "run_20261115_203712_4708_ec70270d_十五五时期保障和改善民生有哪些重点举措.packed.json",
-   "source": "outputs",
-   "qtype": "fact",
-   "planned_skips": [
-    "0"
-   ],
    "learned": {},
    "guard_n_after": 1
   },

@@ -69,7 +69,10 @@ DEFAULT_MAX_NEW = {"self_check": 64, "self_check_min": 64,
                    "plan_resources": 224, "tool_preflight": 224,
                    "tri_test_retest": 224,
                    "contract_repair": 224, "contract_repair2": 224,
-                   "thesis_repair": 224}
+                   "thesis_repair": 224,
+                   # ★ 2026-11-24：答案装配（整合后的回答）显式要 1800 token，
+                   #   未登记会落到 64 的兜底并被静默截断。
+                   "answer_assembly": 1800}
 #: 未登记 stage 的上限（防御值：只够小 JSON 决策，逼着新 stage 去登记）。
 DEFAULT_MAX_NEW_FALLBACK = 64
 
