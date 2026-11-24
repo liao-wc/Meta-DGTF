@@ -1,13 +1,13 @@
 {
  "schema": "dgtf.fullchain.v1",
  "ok": true,
- "wall_s": 0.605,
- "pack": "20261124_131336_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
+ "wall_s": 1.136,
+ "pack": "20261124_135553_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
  "stages": [
   {
    "stage": "find_pack",
    "ok": true,
-   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261124_131336_本地开发时遇到依赖缺失应该先安装还是先.packed.json"
+   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261124_135553_本地开发时遇到依赖缺失应该先安装还是先.packed.json"
   },
   {
    "stage": "local_service",
@@ -15,7 +15,7 @@
    "detail": {
     "status": "ready",
     "model": "Qwen2.5-0.5B-Instruct",
-    "queue_depth": 0
+    "queue_depth": 6
    }
   },
   {
@@ -36,7 +36,7 @@
   {
    "stage": "app_sidecar",
    "ok": true,
-   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261124_131336_本地开发时遇到依赖缺失应该先安装还是先.ontology.json"
+   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\20261124_135553_本地开发时遇到依赖缺失应该先安装还是先.ontology.json"
   },
   {
    "stage": "dgtf_trace",
@@ -46,11 +46,11 @@
     "hard": [],
     "ontology": true,
     "budget": {
-     "used": 659294,
-     "effective_stop": 1940000,
-     "ops_stop": 1640000,
-     "stop_reason": "",
-     "stop_stage": ""
+     "used": 804003,
+     "effective_stop": 940000,
+     "ops_stop": 790000,
+     "stop_reason": "ops_budget_reserved",
+     "stop_stage": "playbook_llm_feedback"
     }
    }
   },

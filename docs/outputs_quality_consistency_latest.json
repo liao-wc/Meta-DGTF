@@ -1,0 +1,13 @@
+{
+ "packs": 231,
+ "cutoff": "20261027",
+ "new_packs": 231,
+ "legacy_contradictions": [],
+ "legacy_cross_position": [],
+ "legacy_truncated_ready": [],
+ "legacy_verified_no_display": [],
+ "new_contradictions": [],
+ "new_missing_flags_normalized": [],
+ "pass": true,
+ "note": "历史包保留不改写；新包必须无矛盾、无跨位置 answer_ready 不一致、且带 flags_normalized（Round 129 + 跨位置一致性）。"
+}
