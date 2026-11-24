@@ -16,7 +16,11 @@
     "rules": "fail",
     "ai": "",
     "benchmark": "not_matched",
-    "self_eval": {},
+    "self_eval": {
+      "label": "unsolved",
+      "reason": "历史记录回填：该次 guardian 状态=error、runner=model-fallback，当时未写自评；此处补齐但不冒充模型自评",
+      "backfilled": true
+    },
     "human_signoff_required": true
   },
   "records": [
@@ -36,7 +40,11 @@
       "rules": "fail",
       "ai": "",
       "benchmark": "not_matched",
-      "self_eval": {},
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "历史记录回填：该次 guardian 状态=error、runner=model-fallback，当时未写自评；此处补齐但不冒充模型自评",
+        "backfilled": true
+      },
       "human_signoff_required": true
     },
     {
@@ -55,7 +63,11 @@
       "rules": "fail",
       "ai": "",
       "benchmark": "not_matched",
-      "self_eval": {},
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "历史记录回填：该次 guardian 状态=error、runner=model-fallback，当时未写自评；此处补齐但不冒充模型自评",
+        "backfilled": true
+      },
       "human_signoff_required": true
     },
     {
@@ -74,7 +86,11 @@
       "rules": "fail",
       "ai": "",
       "benchmark": "not_matched",
-      "self_eval": {},
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "历史记录回填：该次 guardian 状态=error、runner=model-fallback，当时未写自评；此处补齐但不冒充模型自评",
+        "backfilled": true
+      },
       "human_signoff_required": true
     },
     {
@@ -93,7 +109,11 @@
       "rules": "fail",
       "ai": "",
       "benchmark": "not_matched",
-      "self_eval": {},
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "历史记录回填：该次 guardian 状态=error、runner=model-fallback，当时未写自评；此处补齐但不冒充模型自评",
+        "backfilled": true
+      },
       "human_signoff_required": true
     },
     {
@@ -112,7 +132,11 @@
       "rules": "fail",
       "ai": "",
       "benchmark": "not_matched",
-      "self_eval": {},
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "历史记录回填：该次 guardian 状态=error、runner=model-fallback，当时未写自评；此处补齐但不冒充模型自评",
+        "backfilled": true
+      },
       "human_signoff_required": true
     },
     {
@@ -131,7 +155,11 @@
       "rules": "fail",
       "ai": "",
       "benchmark": "not_matched",
-      "self_eval": {},
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "历史记录回填：该次 guardian 状态=error、runner=model-fallback，当时未写自评；此处补齐但不冒充模型自评",
+        "backfilled": true
+      },
       "human_signoff_required": true
     },
     {
@@ -150,7 +178,11 @@
       "rules": "fail",
       "ai": "",
       "benchmark": "not_matched",
-      "self_eval": {},
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "历史记录回填：该次 guardian 状态=error、runner=model-fallback，当时未写自评；此处补齐但不冒充模型自评",
+        "backfilled": true
+      },
       "human_signoff_required": true
     },
     {
@@ -169,7 +201,11 @@
       "rules": "fail",
       "ai": "",
       "benchmark": "not_matched",
-      "self_eval": {},
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "历史记录回填：该次 guardian 状态=error、runner=model-fallback，当时未写自评；此处补齐但不冒充模型自评",
+        "backfilled": true
+      },
       "human_signoff_required": true
     },
     {
@@ -188,7 +224,11 @@
       "rules": "fail",
       "ai": "",
       "benchmark": "not_matched",
-      "self_eval": {},
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "历史记录回填：该次 guardian 状态=error、runner=model-fallback，当时未写自评；此处补齐但不冒充模型自评",
+        "backfilled": true
+      },
       "human_signoff_required": true
     },
     {
@@ -4393,7 +4433,11 @@
       "rules": "fail",
       "ai": "",
       "benchmark": "not_matched",
-      "self_eval": {},
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "历史记录回填：该次 guardian 状态=error、runner=model-fallback，当时未写自评；此处补齐但不冒充模型自评",
+        "backfilled": true
+      },
       "human_signoff_required": true
     },
     {
@@ -4412,7 +4456,11 @@
       "rules": "fail",
       "ai": "",
       "benchmark": "not_matched",
-      "self_eval": {},
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "历史记录回填：该次 guardian 状态=error、runner=model-fallback，当时未写自评；此处补齐但不冒充模型自评",
+        "backfilled": true
+      },
       "human_signoff_required": true
     },
     {
@@ -4431,7 +4479,11 @@
       "rules": "fail",
       "ai": "",
       "benchmark": "not_matched",
-      "self_eval": {},
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "历史记录回填：该次 guardian 状态=error、runner=model-fallback，当时未写自评；此处补齐但不冒充模型自评",
+        "backfilled": true
+      },
       "human_signoff_required": true
     },
     {
@@ -4450,7 +4502,11 @@
       "rules": "fail",
       "ai": "",
       "benchmark": "not_matched",
-      "self_eval": {},
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "历史记录回填：该次 guardian 状态=error、runner=model-fallback，当时未写自评；此处补齐但不冒充模型自评",
+        "backfilled": true
+      },
       "human_signoff_required": true
     },
     {
@@ -4469,7 +4525,11 @@
       "rules": "fail",
       "ai": "",
       "benchmark": "not_matched",
-      "self_eval": {},
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "历史记录回填：该次 guardian 状态=error、runner=model-fallback，当时未写自评；此处补齐但不冒充模型自评",
+        "backfilled": true
+      },
       "human_signoff_required": true
     },
     {
@@ -4488,7 +4548,11 @@
       "rules": "fail",
       "ai": "",
       "benchmark": "not_matched",
-      "self_eval": {},
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "历史记录回填：该次 guardian 状态=error、runner=model-fallback，当时未写自评；此处补齐但不冒充模型自评",
+        "backfilled": true
+      },
       "human_signoff_required": true
     },
     {
@@ -4507,7 +4571,11 @@
       "rules": "fail",
       "ai": "",
       "benchmark": "not_matched",
-      "self_eval": {},
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "历史记录回填：该次 guardian 状态=error、runner=model-fallback，当时未写自评；此处补齐但不冒充模型自评",
+        "backfilled": true
+      },
       "human_signoff_required": true
     },
     {
@@ -4526,7 +4594,11 @@
       "rules": "fail",
       "ai": "",
       "benchmark": "not_matched",
-      "self_eval": {},
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "历史记录回填：该次 guardian 状态=error、runner=model-fallback，当时未写自评；此处补齐但不冒充模型自评",
+        "backfilled": true
+      },
       "human_signoff_required": true
     },
     {
@@ -4545,7 +4617,11 @@
       "rules": "fail",
       "ai": "",
       "benchmark": "not_matched",
-      "self_eval": {},
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "历史记录回填：该次 guardian 状态=error、runner=model-fallback，当时未写自评；此处补齐但不冒充模型自评",
+        "backfilled": true
+      },
       "human_signoff_required": true
     }
   ],

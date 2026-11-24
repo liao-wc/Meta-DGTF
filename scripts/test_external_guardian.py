@@ -4,7 +4,13 @@ from pathlib import Path
 ROOT=Path('.').resolve()
 g=json.loads((ROOT/'docs/external_guardian_latest.json').read_text(encoding='utf-8'))
 latest=g.get('latest') or {}
-assert latest.get('status') in ('pass','partial','fail'), latest
+# ★ 2026-11-24：status='error' 是**合法的真实状态**（如上游 402 余额不足、
+#   DSH headless 不可用），不该被当成"判据不成立"。但失败必须留痕：
+#   error 时要说明原因，且要有结构化自评（不能留空 dict 让下游猜）。
+assert latest.get('status') in ('pass','partial','fail','error'), latest
+if latest.get('status') == 'error':
+    assert str(latest.get('reason') or '').strip(), 'error 必须写明原因'
+    assert (latest.get('self_eval') or {}).get('label'), 'error 必须有结构化自评'
 assert latest.get('authority')=='dsh_agent_guardian'
 assert (latest.get('self_eval') or {}).get('label') in ('solved','partial','unsolved'), latest.get('self_eval')
 assert latest.get('answer_excerpt'), 'guardian record answer excerpt missing'
