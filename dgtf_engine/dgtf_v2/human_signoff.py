@@ -15,6 +15,91 @@ def _safe(x: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "_", str(x or "unknown"))[:120] or "unknown"
 
 
+def _content_sha(question, excerpt) -> str:
+    """同一问题 + 同一答案正文的稳定指纹（**不含 run_id**）。
+
+    用途：签核去重。answer_sha 里含 run_id，同题同答每跑一次都不同 ——
+    拿它去重会得到「跑 90 次 → 90 个待签核」。本指纹只认内容。
+    """
+    return hashlib.sha256(
+        (str(question or "") + "\n" + str(excerpt or "")).encode("utf-8")
+    ).hexdigest()[:16]
+
+
+_IDX_CACHE: dict = {}
+
+
+def _index_dir(d, field: str = "content_sha") -> dict:
+    """扫目录得到 {内容指纹: 最新一条记录}。历史记录无 content_sha 时现算。
+
+    以目录 mtime 作缓存签名：新增/删除文件会变；签核动作正好是
+    「删 pending + 增 signed」，所以缓存不会读到过期状态。
+    """
+    p = Path(d)
+    if not p.is_dir():
+        return {}
+    try:
+        sig = p.stat().st_mtime_ns
+    except Exception:  # noqa: BLE001
+        sig = 0
+    cached = _IDX_CACHE.get(str(p))
+    if cached and cached[0] == sig:
+        return cached[1]
+    rows = []
+    for f in p.glob("*.json"):
+        try:
+            r = json.loads(f.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            continue
+        k = r.get(field) or _content_sha(r.get("question"), r.get("answer_excerpt"))
+        try:
+            mt = f.stat().st_mtime
+        except Exception:  # noqa: BLE001
+            mt = 0.0
+        rows.append((mt, k, r))
+    out = {}
+    for _mt, k, r in sorted(rows, key=lambda x: x[0]):
+        out[k] = r
+    _IDX_CACHE[str(p)] = (sig, out)
+    return out
+
+
+def _q_sha(question) -> str:
+    """问题指纹。用于「同题只保留最新一条待签」的收敛。"""
+    return hashlib.sha256(str(question or "").encode("utf-8")).hexdigest()[:16]
+
+
+def _index_by_question(d) -> dict:
+    """{问题指纹: [记录...]}，按文件 mtime 升序。"""
+    p = Path(d)
+    out: dict = {}
+    if not p.is_dir():
+        return out
+    try:
+        sig = p.stat().st_mtime_ns
+    except Exception:  # noqa: BLE001
+        sig = 0
+    cached = _IDX_CACHE.get("q:" + str(p))
+    if cached and cached[0] == sig:
+        return cached[1]
+    rows = []
+    for f in p.glob("*.json"):
+        try:
+            r = json.loads(f.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            continue
+        try:
+            mt = f.stat().st_mtime
+        except Exception:  # noqa: BLE001
+            mt = 0.0
+        rows.append((mt, _q_sha(r.get("question")), r, f))
+    for _mt, k, r, f in sorted(rows, key=lambda x: x[0]):
+        r["_file"] = f
+        out.setdefault(k, []).append(r)
+    _IDX_CACHE["q:" + str(p)] = (sig, out)
+    return out
+
+
 def _answer(pack: dict) -> str:
     p = pack if isinstance(pack, dict) else {}
     # 依次尝试；answer_summary 可能只有空字符串，不能因此遮蔽 standalone_answer。
@@ -79,7 +164,8 @@ def _combined_modules(pack: dict) -> dict:
     return {"rules": rules, "ai": ai, "benchmark": bench}
 
 
-def make_request(pack: dict, pending_dir=PENDING_DIR, persist: bool = True) -> dict:
+def make_request(pack: dict, pending_dir=PENDING_DIR, persist: bool = True,
+                 signed_dir=SIGNED_DIR) -> dict:
     p = pack if isinstance(pack, dict) else {}
     text = _answer(p)
     h = hashlib.sha256((str(p.get("id") or "") + "\n" + text).encode("utf-8")).hexdigest()[:16]
@@ -96,9 +182,11 @@ def make_request(pack: dict, pending_dir=PENDING_DIR, persist: bool = True) -> d
             "source_url": str(_it.get("source_url") or "")[:500],
         })
     _asum = p.get("answer_summary") if isinstance(p.get("answer_summary"), dict) else {}
+    _excerpt = text[:800]
+    _csha = _content_sha(p.get("question"), _excerpt)
     req = {"schema": "dgtf.human_signoff_request.v1", "run_id": p.get("id"),
-           "answer_sha": h, "question": p.get("question"),
-           "answer_excerpt": text[:800],
+           "answer_sha": h, "content_sha": _csha, "question": p.get("question"),
+           "answer_excerpt": _excerpt,
            "answer_summary": dict(_asum),
            "answer_source": str(_asum.get("answer_source") or p.get("answer_source") or ""),
            "answer_status": str(_asum.get("answer_status") or p.get("answer_status") or ""),
@@ -115,7 +203,43 @@ def make_request(pack: dict, pending_dir=PENDING_DIR, persist: bool = True) -> d
            "allowed_labels": list(LABELS),
            "authority": "human_signoff", "status": "pending"}
     if persist and req.get("run_id"):
+        # ★ 去重：同一份答案只请求签核一次。
+        #   已签为 solved/partial ⇒ 复用结论，不再打扰人；
+        #   正在 pending ⇒ 复用同一条，不重复落盘。
+        #   rejected/unsolved 不豁免：上次被否，这次改了就该重新审。
+        _signed_hit = _index_dir(signed_dir).get(_csha)
+        if _signed_hit and str(_signed_hit.get("label") or "") in ("solved", "partial"):
+            req["skipped"] = "already_signed"
+            req["existing_run_id"] = _signed_hit.get("run_id")
+            req["existing_label"] = _signed_hit.get("label")
+            return req
+        _pend_hit = _index_dir(pending_dir).get(_csha)
+        if _pend_hit:
+            req["skipped"] = "already_pending"
+            req["existing_run_id"] = _pend_hit.get("run_id")
+            return req
         d = Path(pending_dir); d.mkdir(parents=True, exist_ok=True)
+        # ★ 同题收敛：旧版本移入 superseded/ 留痕，pending 只留最新一条。
+        #   不删 —— 历史答案仍是审计材料，只是不再占用「待办」位置。
+        _qk = _q_sha(req.get("question"))
+        _old = _index_by_question(d).get(_qk) or []
+        _superseded = []
+        if _old:
+            _sup = d / "superseded"
+            for _r in _old:
+                _f = _r.get("_file")
+                if not isinstance(_f, Path) or not _f.is_file():
+                    continue
+                try:
+                    _sup.mkdir(parents=True, exist_ok=True)
+                    _f.replace(_sup / _f.name)
+                    _superseded.append(str(_r.get("run_id") or _f.stem))
+                except Exception:  # noqa: BLE001
+                    continue
+            _IDX_CACHE.pop(str(d), None)
+            _IDX_CACHE.pop("q:" + str(d), None)
+        if _superseded:
+            req["superseded_run_ids"] = _superseded
         (d / (_safe(str(req["run_id"])) + ".json")).write_text(
             json.dumps(req, ensure_ascii=False, indent=2), encoding="utf-8")
     return req

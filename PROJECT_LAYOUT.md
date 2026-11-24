@@ -106,7 +106,7 @@
 - 历史融合：178 个版本 / 17 条能力轴 / readiness 1.00
 - 行为融合：5 个 arm / auto 调度 / outcome UCB
 - V2 命名：见 dgtf_engine/dgtf_v2/NAMING.md
-- fast_gate：41 / 41 PASS（动态选最高版引擎；managed python 与系统 python 同口径，约 45s）
+- fast_gate：42 / 42 PASS（动态选最高版引擎；managed python 与系统 python 同口径，约 50s；3 项预算判据独占测量）
 - selftest：PASS 582 / FAIL 0（证据 docs/app_selftest_latest.json，2026-11-24）
 
 
