@@ -2,17 +2,17 @@
  "schema": "dgtf.app_startup_budget.v1",
  "ok": true,
  "skipped": false,
- "startup_s": 4.67,
+ "startup_s": 4.02,
  "attempts": [
-  4.67
+  4.02
  ],
  "attempt_detail": [
   {
    "attempt": 0,
-   "startup_s": 4.67
+   "startup_s": 4.02
   }
  ],
  "interpreter": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
  "budget_s": 10.0,
- "at": "2026-11-24T21:23:05"
+ "at": "2026-11-24T21:24:24"
 }
