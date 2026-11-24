@@ -40,6 +40,9 @@ def classify(reason):
 
 def scan(items):
     ready = Counter(); quality = Counter(); cats = Counter(); reasons = Counter()
+    contract_missing = Counter(); contract_samples = []
+    contract_missing_docs = 0
+    _sample_by_type = Counter(); _sample_md = set()
     no_pack = 0; vr = 0; vnr = 0; partial = 0
     for md in items:
         pk = OUT / (md.stem + ".packed.json")
@@ -66,12 +69,38 @@ def scan(items):
         rs = str(q.get("answer_ready_reason") or "").strip()
         cats[classify(rs)] += 1
         reasons[rs[:60] or "(无原因)"] += 1
+        # ★ 表达契约缺失项细分 + 抽样：用于人工复核修复提示是否只产出套话。
+        ra = d.get("route_answer_audit") or {}
+        if ra:
+            miss = [str(x) for x in (ra.get("missing") or [])]
+        else:
+            miss = [str(x) for x in (q.get("answer_contract_missing") or [])]
+        if miss:
+            contract_missing_docs += 1
+            contract_missing.update(miss)
+            # 按缺失类型分层抽样：每类最多 2 条、总上限 12 条，避免样本全是同一类。
+            _ans = str(((q.get("answer_summary") or {}).get("answer")) or "")
+            for _m in miss:
+                if (_sample_by_type[_m] < 2 and len(contract_samples) < 12
+                        and md.name not in _sample_md):
+                    _sample_by_type[_m] += 1
+                    _sample_md.add(md.name)
+                    contract_samples.append({
+                        "md": md.name,
+                        "focus": _m,
+                        "missing": miss,
+                        "reason": rs[:160],
+                        "answer_head": _ans[:220].replace("\n", " "),
+                    })
     n = ready[True] + ready[False]
     return dict(main=len(items), with_pack=n, no_pack=no_pack,
                 ready_true=ready[True], ready_false=ready[False],
                 ready_rate=round(100.0 * ready[True] / n, 1) if n else 0.0,
                 quality=dict(quality), cats=dict(cats), partial=partial,
                 vr=vr, vnr=vnr,
+                contract_missing=dict(contract_missing),
+                contract_missing_docs=contract_missing_docs,
+                contract_samples=contract_samples,
                 top=[(k, v) for k, v in reasons.most_common(15)])
 
 
@@ -94,6 +123,11 @@ for label, d in (("最近 200 份主产物", recent), ("全部主产物", allrun
               "", "### 未就绪原因分类", "", "| 类别 | 数量 |", "|---|---|"]
     for k, v in sorted(d["cats"].items(), key=lambda x: -x[1]):
         lines.append("| %s | %d |" % (k, v))
+    if d["contract_missing"]:
+        lines += ["", "### 表达契约缺失项细分（falsifier/未知/张力）", "",
+                  "| 缺失项 | 数量 |", "|---|---|"]
+        for k, v in sorted(d["contract_missing"].items(), key=lambda x: -x[1]):
+            lines.append("| %s | %d |" % (k, v))
     lines += ["", "### 高频原因（前 15，60 字截断）", "", "| 原因 | 数量 |", "|---|---|"]
     for k, v in d["top"]:
         lines.append("| %s | %d |" % (str(k).replace("|", "\\|"), v))
@@ -104,6 +138,7 @@ _process = _c.get("过程合同未达标", 0)
 _ext = (_c.get("需外部验证/签署（设计如此）", 0)
         + _c.get("层内提前解答（待外部验证）", 0))
 _noreason = _c.get("无原因（应修）", 0)
+_cm = recent["contract_missing"]
 lines += ["## 结论（按数据自动归纳）", "",
           "1. ready=false 共 **%d** 条（有 packed %d 条）：其中**表达契约 %d 条**、"
           "**过程合同未达标 %d 条**，合计 **%d 条（%.1f%%）** —— 这是主要可修项"
@@ -117,6 +152,11 @@ lines += ["## 结论（按数据自动归纳）", "",
           % _noreason,
           "4. ready 率 **%.1f%%**（verified 且 ready %d；verified 但被表达/过程门拦下 %d）。"
           % (recent["ready_rate"], recent["vr"], recent["vnr"]),
+          "5. 表达契约缺失项细分（最近 200）：%s；缺失产物 **%d 条**（同一条产物多处"
+          "缺失只计一次，供门禁阈值使用）。抽样见 "
+          "`docs/quality_kpi_latest.json` 的 `recent.contract_samples`，"
+          "用于人工复核修复提示是否只产出机械套话。"
+          % (json.dumps(_cm, ensure_ascii=False), recent["contract_missing_docs"]),
           "",
           "## 用法", "",
           "    python -X utf8 scripts/audit_quality_kpi.py            # 刷新本报告",
@@ -135,6 +175,8 @@ if "--json-out" in sys.argv:
                    encoding="utf-8")
 print(json.dumps({"recent": {k: recent[k] for k in ("main", "with_pack", "no_pack", "ready_true", "ready_false", "ready_rate", "partial", "vr", "vnr")},
                   "recent_cats": recent["cats"], "recent_quality": recent["quality"],
+                  "recent_contract_missing": recent["contract_missing"],
+                  "recent_contract_missing_docs": recent["contract_missing_docs"],
                   "all": {k: allrun[k] for k in ("main", "with_pack", "no_pack", "ready_true", "ready_false", "ready_rate", "partial", "vr", "vnr")},
                   "all_cats": allrun["cats"], "all_quality": allrun["quality"]},
                  ensure_ascii=True, indent=1)[:2600])

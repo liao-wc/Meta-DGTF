@@ -1,0 +1,119 @@
+{
+ "schema": "dgtf.sa_win32_round14.v1",
+ "at": "2026-11-24T00:34:30+08:00",
+ "app": {
+  "version": "2.16.61"
+ },
+ "autonomy": {
+  "running": true,
+  "state": "tick",
+  "last_error": ""
+ },
+ "autopilot": {
+  "enabled": true,
+  "thread": true,
+  "daemon": "running",
+  "last_cycle": 0,
+  "last_error": ""
+ },
+ "feedback": {
+  "runs": 12,
+  "last_run": 1795451195.9012074,
+  "interval_s": 600.0,
+  "quiz": 5,
+  "quiz_total": 5
+ },
+ "win32": {
+  "ok": true,
+  "last": {
+   "ok": true,
+   "checks": [
+    {
+     "name": "enum_windows",
+     "ok": true,
+     "count": 7
+    },
+    {
+     "name": "find_by_win32",
+     "ok": true,
+     "hwnd": 10618442
+    },
+    {
+     "name": "set_foreground",
+     "ok": true
+    },
+    {
+     "name": "sendinput_unicode",
+     "ok": true,
+     "sent": 26
+    },
+    {
+     "name": "readback_clipboard",
+     "ok": true
+    },
+    {
+     "name": "set_cursor_pos",
+     "ok": true
+    },
+    {
+     "name": "verify_cursor",
+     "ok": true,
+     "pos": [
+      768,
+      432
+     ]
+    }
+   ],
+   "window": {
+    "hwnd": 10618442,
+    "title": "SA WIN32 TEST",
+    "class": "TkTopLevel",
+    "pid": 23244
+   },
+   "readback": "SA WIN32 2026",
+   "screenshot": "win32",
+   "_at_epoch": 1795451740.7685885
+  },
+  "windows": 6
+ },
+ "low_level_checks": [
+  [
+   "enum_windows",
+   true
+  ],
+  [
+   "find_by_win32",
+   true
+  ],
+  [
+   "set_foreground",
+   true
+  ],
+  [
+   "sendinput_unicode",
+   true
+  ],
+  [
+   "readback_clipboard",
+   true
+  ],
+  [
+   "set_cursor_pos",
+   true
+  ],
+  [
+   "verify_cursor",
+   true
+  ]
+ ],
+ "readback": "SA WIN32 2026",
+ "capabilities": [
+  "EnumWindows",
+  "GetWindowTextW",
+  "SetForegroundWindow",
+  "SendInput(Unicode)",
+  "SetCursorPos"
+ ],
+ "learning_flow": "底层 Win32 操作 → 检查 → 记录/技能 → 反馈循环",
+ "ok": true
+}

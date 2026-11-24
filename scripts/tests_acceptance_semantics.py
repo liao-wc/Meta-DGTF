@@ -565,6 +565,47 @@ def test_acceptance_integration():
         FA.STEPS, FA.LOCAL_SERVICE_STEP = old_steps, old_loc
 
 
+def test_gate_child_python():
+    """F 门禁子进程解释器：fast_gate 不得再用裸 sys.executable 起检查。
+
+    背景（2026-11-24）：42 处裸 sys.executable 让 fast_gate 在精简解释器
+    （managed python，无 yaml）下 6 项假红、耗时 18 分 13 秒；改正后 41/41、45 秒。
+    判据必须钉住，否则会静默改回去 —— 而且「改回去」不会有任何一次红灯提醒。
+
+    有牙自检（F5/F7）：把 child_py() 换回裸解释器、把 _child_python 的
+    launcher 排除删掉，对应断言必须不成立。
+    """
+    fg_path = ROOT / "fast_gate.py"
+    ck("F0 fast_gate.py 存在", fg_path.is_file())
+    fg = fg_path.read_text(encoding="utf-8", errors="replace")
+    ck("F1 fast_gate 定义并使用 child_py()",
+       "def child_py() -> str:" in fg and "child_py()" in fg)
+    cp_path = ROOT / "scripts" / "_child_python.py"
+    ck("F2 scripts/_child_python.py 存在", cp_path.is_file())
+    bare = fg.count("sys.executable")
+    ck("F3 裸 sys.executable 仅剩探针兜底 1 处", bare == 1, "实测 %d 处" % bare)
+    uses = fg.count("child_py()")
+    # 42 处入口中除探针 1 处外都应为 child_py()，留足余量但必须成规模
+    ck("F4 child_py() 覆盖全部检查入口", uses >= 20, "实测 %d 次" % uses)
+
+    # ── 有牙自检：变异体 ──
+    mut = fg.replace("child_py()", "sys.executable")
+    m_bare = mut.count("sys.executable")
+    ck("F5 变异体：换回裸解释器后 F3 必须不成立", m_bare != 1,
+       "变异体 %d 处（若仍为 1 说明 F3 没有牙）" % m_bare)
+
+    cp = cp_path.read_text(encoding="utf-8", errors="replace") if cp_path.is_file() else ""
+    ck("F6 _child_python 排除 py launcher", "_is_launcher" in cp and "py.exe" in cp)
+    ck("F7 _child_python 用脚本形态探测依赖（不是 -c）", "mkstemp" in cp)
+
+    # ── 有牙自检：删掉 launcher 排除，F6 必须不成立 ──
+    cp_mut = cp.replace("_is_launcher", "_never_called")
+    ck("F8 变异体：删掉 launcher 排除后 F6 必须不成立",
+       not ("_is_launcher" in cp_mut and "py.exe" in cp_mut),
+       "变异体仍含判据关键词")
+    print("  （F 组：裸解释器 %d 处 / child_py() %d 次）" % (bare, uses))
+
+
 def main() -> int:
     print("── A 同源动态选版（构造临时项目树 + 函数对象注入）──")
     test_discovery()
@@ -576,6 +617,8 @@ def main() -> int:
     test_classifier()
     print("\n── D 端到端串跑（打补丁 STEPS）──")
     test_acceptance_integration()
+    print("\n── F 门禁子进程解释器（防回退到裸 sys.executable）──")
+    test_gate_child_python()
     print("\nPASS %d / FAIL %d" % (len(P), len(F)))
     if F:
         print("FAILED:")

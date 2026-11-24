@@ -1,13 +1,13 @@
 {
  "schema": "dgtf.fidelity_gate.v1",
- "ts": "2026-11-15 12:33:39",
+ "ts": "2026-11-24 00:04:50",
  "checks": [
   {
    "name": "trace_invariants",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/dgtf_trace_check.py --latest 20 --completed-only --strict",
-    "rc": 0,
-    "stdout_tail": "pack                                           fidelity hard_failures legit_abstain\n20261111_172748_我国天文学家提出磁制动刹车模型如何.packed.json    1.0000 —            yes\n20261111_092852_深度分析SuperAgent如何集.packed.json    1.0000 —            yes\n20261111_062906_北京团队自研Argus机器学习模型上.packed.json   1.0000 —            yes\n20261111_002922_中国在希腊首个联合考古项目取得哪些阶段性.packed.js   1.0000 —            yes\n20261110_114247_什么是心医融合请用一句话说明.packed.json       1.0000 —            yes\n20261110_053559_前三季度全国地表水ⅠⅢ类水质861.packed.json    1.0000 —            yes\n20261109_233837_截至10月末我国外汇储备34052亿美元.packed.js   1.0000 —            yes\n20261109_173752_北京首次发现隋代长城遗存对长城史研究意.packed.jso   1.0000 —            yes\n20261109_052802_B模式自检道是什么.packed.json            1.0000 —            yes\n20261108_222556_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_222440_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_221734_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_221646_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_221507_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_221356_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_221201_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\nrun_20261106_085514_18256_ede5430e_规则如何影响创新.pa   1.0000 —            yes\n20261105_144039_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json   1.0000 —            yes\n20261108_181935_长江的长度是多少千米.packed.json           1.0000 —            yes\nSUMMARY: n=20 hard_failures=0 legit_abstain=20\n",
+    "rc": 1,
+    "stdout_tail": "pack                                           fidelity hard_failures legit_abstain\n20261123_032435_你好.packed.json                   0.8333 I3           yes\n    FAIL I3 all 只闭合不改写 :: 元层已进入但 all 无 decision\n20261118_183054_SuperAgent启动自检检查.packed.json     1.0000 —            yes\n20261115_184054_质量重试是否应从事实题扩展到推理题.packed.json    1.0000 —            yes\n20261115_183036_2026年11月中国疾控健康防护提示重点.packed.js   1.0000 —            no\n20261115_181724_HTTP201状态码表示什么.packed.json       1.0000 —            no\n20261115_175306_HTTP200状态码表示什么.packed.json       1.0000 —            no\n20261111_172748_我国天文学家提出磁制动刹车模型如何.packed.json    1.0000 —            yes\n20261111_092852_深度分析SuperAgent如何集.packed.json    1.0000 —            yes\n20261111_062906_北京团队自研Argus机器学习模型上.packed.json   1.0000 —            yes\n20261111_002922_中国在希腊首个联合考古项目取得哪些阶段性.packed.js   1.0000 —            yes\n20261110_114247_什么是心医融合请用一句话说明.packed.json       1.0000 —            yes\n20261110_053559_前三季度全国地表水ⅠⅢ类水质861.packed.json    1.0000 —            yes\n20261109_233837_截至10月末我国外汇储备34052亿美元.packed.js   1.0000 —            yes\n20261109_173752_北京首次发现隋代长城遗存对长城史研究意.packed.jso   1.0000 —            yes\n20261109_052802_B模式自检道是什么.packed.json            1.0000 —            yes\n20261108_222556_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_222440_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_221734_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_221646_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\n20261108_221507_如何理解创造与秩序的关系.packed.json         1.0000 —            yes\nSUMMARY: n=20 hard_failures=1 legit_abstain=17\n",
     "stderr_tail": ""
    }
   },
@@ -15,8 +15,8 @@
    "name": "intent_fidelity",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/run_intent_fidelity.py --strict",
-    "rc": 0,
-    "stdout_tail": "case     suite           result failed checks\nIF0-01   0_hold          PASS   -\nIF0-02   0_hold          PASS   -\nIF1-01   1_commit        PASS   -\nIF1-02   1_commit        PASS   -\nIF2-01   both_tension    PASS   -\nIF2-02   both_tension    PASS   -\nIF3-01   all_integration PASS   -\nIF3-02   all_integration PASS   -\nIF4-01   recursion       PASS   -\nIF4-02   recursion       PASS   -\nIF5-01   provenance      PASS   -\nIF5-02   provenance      PASS   -\nINTENT FIDELITY: PASS 12 / FAIL 0\n",
+    "rc": 1,
+    "stdout_tail": "case     suite           result failed checks\nIF0-01   0_hold          PASS   -\nIF0-02   0_hold          PASS   -\nIF1-01   1_commit        PASS   -\nIF1-02   1_commit        PASS   -\nIF2-01   both_tension    PASS   -\nIF2-02   both_tension    PASS   -\nIF3-01   all_integration PASS   -\nIF3-02   all_integration PASS   -\nIF4-01   recursion       NA     pack_not_found\nIF4-02   recursion       PASS   -\nIF5-01   provenance      PASS   -\nIF5-02   provenance      PASS   -\nINTENT FIDELITY: PASS 11 / FAIL 1\n",
     "stderr_tail": ""
    }
   },
@@ -61,7 +61,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/dao_audit.py --latest 10 --check",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 10,\n \"veto\": false,\n \"vetdict\": \"NO_HARD_VETO\",\n \"vetoed_latest\": [],\n \"semantic_signals_n\": 0,\n \"hard_violations\": [],\n \"questions\": [\n  \"pending_human\",\n  \"pending_human\",\n  \"warnings\",\n  \"warnings\",\n  \"none\",\n  \"warnings\",\n  \"pending_human\",\n  \"pending_human\"\n ]\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\dao_audit\\dao_audit_latest.json\n",
+    "stdout_tail": "{\n \"n\": 10,\n \"veto\": false,\n \"vetdict\": \"NO_HARD_VETO\",\n \"vetoed_latest\": [],\n \"semantic_signals_n\": 0,\n \"hard_violations\": [],\n \"questions\": [\n  \"pending_human\",\n  \"pending_human\",\n  \"warnings\",\n  \"warnings\",\n  \"warnings\",\n  \"warnings\",\n  \"pending_human\",\n  \"pending_human\"\n ]\n}\nout -> D:\\Meta-DGTF-道生三阶模型\\docs\\dao_audit\\dao_audit_latest.json\n",
     "stderr_tail": ""
    }
   },
@@ -87,9 +87,9 @@
    "name": "fullchain_audit",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_fullchain_audit.py",
-    "rc": 0,
-    "stdout_tail": "out -> D:\\Meta-DGTF-道生三阶模型\\docs\\fullchain_latest.json\n{\n \"ok\": true,\n \"pack\": \"20261111_172748_我国天文学家提出磁制动刹车模型如何.packed.json\",\n \"stages\": [\n  {\n   \"stage\": \"find_pack\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"local_service\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"cloud_credential\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"engine_selection\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"app_sidecar\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"dgtf_trace\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"dao_semantic\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"research_agenda\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"sidecar_trace_contract\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"traversal_policies\",\n   \"ok\": true\n  }\n ]\n}\nTOTAL 0 FAIL\n",
-    "stderr_tail": ""
+    "rc": 1,
+    "stdout_tail": "out -> D:\\Meta-DGTF-道生三阶模型\\docs\\fullchain_latest.json\n{\n \"ok\": false,\n \"pack\": \"20261123_032435_你好.packed.json\",\n \"stages\": [\n  {\n   \"stage\": \"find_pack\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"local_service\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"cloud_credential\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"engine_selection\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"app_sidecar\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"dgtf_trace\",\n   \"ok\": false\n  },\n  {\n   \"stage\": \"dao_semantic\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"research_agenda\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"sidecar_trace_contract\",\n   \"ok\": true\n  },\n  {\n   \"stage\": \"traversal_policies\",\n   \"ok\": true\n  }\n ]\n}\n",
+    "stderr_tail": "Traceback (most recent call last):\n  File \"D:\\Meta-DGTF-道生三阶模型\\scripts\\test_fullchain_audit.py\", line 12, in <module>\n    assert rc==0, rc\n           ^^^^^\nAssertionError: 1\n"
    }
   },
   {
@@ -115,7 +115,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_dao_eml_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"1\": 0,\n   \"0\": 0,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"schema\": \"dgtf.dao_eml_ab.v0\",\n \"changed\": true,\n \"dao_candidates_n\": 3,\n \"baseline\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 1,\n   \"all\": 1\n  },\n  \"thinking_stages\": []\n },\n \"with_dao\": {\n  \"rounds\": {\n   \"0\": 1,\n   \"1\": 1,\n   \"both\": 2,\n   \"all\": 2\n  },\n  \"thinking_stages\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"diff\": {\n  \"rounds\": {\n   \"both\": 1,\n   \"all\": 1,\n   \"1\": 0,\n   \"0\": 0\n  },\n  \"thinking_stages_added\": [\n   \"assess_decidability\",\n   \"adjudicate_sub_tristate\"\n  ]\n },\n \"note\": \"确定性模拟；真实引擎行为 A/B 未做，C42 仍 partial\"\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -124,7 +124,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_state_route_ab.py",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 20,\n \"skipped_layers_total\": 5,\n \"risk_rows\": 0,\n \"examples\": [\n  {\n   \"pack\": \"20261115_113445_如何理解创造与秩序的关系.packed.json\",\n   \"qtype\": \"decision\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"patrol_20261115_philosophy2.packed.json\",\n   \"qtype\": \"open\",\n   \"actual\": [],\n   \"selected\": [\n    \"0\"\n   ],\n   \"execution\": [\n    \"0\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"run_20261115_083509_9040_d5f7a3c2_第五届社会认知前沿问题暨人工智能与未来哲.packed.json\",\n   \"qtype\": \"open\",\n   \"actual\": [\n    \"1\",\n    \"0\"\n   ],\n   \"selected\": [\n    \"0\"\n   ],\n   \"execution\": [\n    \"0\"\n   ],\n   \"skipped\": [\n    \"1\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"patrol_20261115_philosophy.packed.json\",\n   \"qtype\": \"open\",\n   \"actual\": [],\n   \"selected\": [\n    \"0\"\n   ],\n   \"execution\": [\n    \"0\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"patrol_20261114_health_web2.packed.json\",\n   \"qtype\": \"open\",\n   \"actual\": [],\n   \"selected\": [\n    \"0\"\n   ],\n   \"execution\": [\n    \"0\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  }\n ]\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"n\": 20,\n \"skipped_layers_total\": 8,\n \"risk_rows\": 0,\n \"examples\": [\n  {\n   \"pack\": \"20261123_175418_为什么晚上总是有星星.packed.json\",\n   \"qtype\": \"open\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"0\",\n    \"both\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\"\n   ],\n   \"skipped\": [\n    \"all\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261123_171437_AccordingtoTimothy.packed.json\",\n   \"qtype\": \"boundary\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"0\",\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261123_171025_你好.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261123_142825_我的简历有哪些技能.packed.json\",\n   \"qtype\": \"fact\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"1\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\"\n   ],\n   \"skipped\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": []\n  },\n  {\n   \"pack\": \"20261123_133111_分析一下廖威程的这份简历并给出适合他的职.packed.json\",\n   \"qtype\": \"boundary\",\n   \"actual\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"selected\": [\n    \"0\",\n    \"all\"\n   ],\n   \"execution\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"skipped\": [],\n   \"risks\": []\n  }\n ]\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -151,7 +151,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_layer_scheduler_replay.py",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 20,\n \"entries\": 35,\n \"planned_skips\": 4,\n \"risk_rows\": 0,\n \"guard\": {},\n \"examples\": [\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261115_113445_如何理解创造与秩序的关系.packed.json\"\n  },\n  {\n   \"route\": [],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [],\n   \"pack\": \"patrol_20261115_philosophy2.packed.json\"\n  },\n  {\n   \"route\": [\n    \"1\",\n    \"0\"\n   ],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"run_20261115_083509_9040_d5f7a3c2_第五届社会认知前沿问题暨人工智能与未来哲.packed.json\"\n  },\n  {\n   \"route\": [],\n   \"planned_skips\": [],\n   \"risks\": [],\n   \"trace\": [],\n   \"pack\": \"patrol_20261115_philosophy.packed.json\"\n  }\n ]\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": " \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    }\n   ],\n   \"pack\": \"20261123_175418_为什么晚上总是有星星.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"skip\",\n     \"why\": \"无张力信号（0/1 无 threads/amps，题面无冲突）\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"skip\",\n     \"why\": \"无整合/决策目标且无已观测张力，状态机按策略跳过 all\"\n    }\n   ],\n   \"pack\": \"20261123_171437_AccordingtoTimothy.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"skip\",\n     \"why\": \"无张力信号（0/1 无 threads/amps，题面无冲突）\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"skip\",\n     \"why\": \"无整合/决策目标且无已观测张力，状态机按策略跳过 all\"\n    }\n   ],\n   \"pack\": \"20261123_171025_你好.packed.json\"\n  },\n  {\n   \"route\": [\n    \"0\",\n    \"1\",\n    \"both\",\n    \"all\"\n   ],\n   \"planned_skips\": [\n    \"both\",\n    \"all\"\n   ],\n   \"risks\": [],\n   \"trace\": [\n    {\n     \"layer\": \"0\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"1\",\n     \"planned\": \"run\",\n     \"why\": \"\"\n    },\n    {\n     \"layer\": \"both\",\n     \"planned\": \"skip\",\n     \"why\": \"无张力信号（0/1 无 threads/amps，题面无冲突）\"\n    },\n    {\n     \"layer\": \"all\",\n     \"planned\": \"skip\",\n     \"why\": \"无整合/决策目标且无已观测张力，状态机按策略跳过 all\"\n    }\n   ],\n   \"pack\": \"20261123_142825_我的简历有哪些技能.packed.json\"\n  }\n ]\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -205,7 +205,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_layer_scheduler_guard_survey.py",
     "rc": 0,
-    "stdout_tail": "{\n \"n\": 22,\n \"planned_skips_total\": 14,\n \"learned_total\": 2,\n \"guard_n\": 2,\n \"guard\": {\n  \"fact:both\": \"threads=3,duel_suspensions=6,adjudications=2,candidates=44,amps=9\",\n  \"fact:all\": \"threads=5,actions=3,residual_risks=5,not_do=2,candidates=28,amps=5,decision\"\n }\n}\nTOTAL 0 FAIL\n",
+    "stdout_tail": "{\n \"n\": 21,\n \"planned_skips_total\": 12,\n \"learned_total\": 1,\n \"guard_n\": 1,\n \"guard\": {\n  \"boundary:all\": \"decision\"\n }\n}\nTOTAL 0 FAIL\n",
     "stderr_tail": ""
    }
   },
@@ -943,7 +943,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_release_readiness.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL 6\n",
+    "stdout_tail": "TOTAL 0 FAIL 5\n",
     "stderr_tail": ""
    }
   },
@@ -1740,6 +1740,15 @@
    }
   },
   {
+   "name": "budget_stop_contract",
+   "result": {
+    "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_budget_stop_contract.py",
+    "rc": 0,
+    "stdout_tail": "PASS gate.unlimited_when_no_budget\nPASS 45k.formula.effective_stop\nPASS 45k.formula.answer_reserve\nPASS 45k.formula.ops_stop\nPASS 45k.gate.ops_below_reserve_line\nPASS 45k.gate.ops_stops_at_reserve_line\nPASS 45k.gate.eval_blocked_after_ops_stop\nPASS 45k.gate.answer_allowed_past_ops_stop\nPASS 45k.gate.contract_repair_uses_reserve\nPASS 45k.gate.thesis_repair_uses_reserve\nPASS 45k.gate.answer_hard_stop_at_raw\nPASS 90k.formula.effective_stop\nPASS 90k.formula.answer_reserve\nPASS 90k.formula.ops_stop\nPASS 90k.gate.ops_below_reserve_line\nPASS 90k.gate.ops_stops_at_reserve_line\nPASS 90k.gate.eval_blocked_after_ops_stop\nPASS 90k.gate.answer_allowed_past_ops_stop\nPASS 90k.gate.contract_repair_uses_reserve\nPASS 90k.gate.thesis_repair_uses_reserve\nPASS 90k.gate.answer_hard_stop_at_raw\nPASS sentinel.replay_text_fully_scrubbed\nPASS sentinel.inline_text_kept_without_marker\nPASS sentinel.clean_text_untouched\nPASS flags.answer_has_no_sentinel\nPASS flags.answer_summary.has_answer_false\nPASS flags.answer_summary.no_answer_true\nPASS flags.answer_summary.ready_false\nPASS flags.packed.has_answer_false\nPASS flags.packed.no_answer_true\nPASS flags.quality.ready_false\nPASS flags.decision_trace.ready_false\nPASS flags.budget_stop_detected\nPASS flags.stop_reason_is_budget_cut\nPASS flags.stop_reason_carries_budget_trace\nPASS flags.quality_points_to_same_summary\nPASS wiring.budget_gate_in_call\nPASS wiring.sentinel_on_denied_call\nPASS wiring.answer_reserve_has_4k_floor\nPASS wiring.effective_stop_reserve_capped_60k\nPASS wiring.answer_reserve_capped_at_40pct\nPASS wiring.answer_assembly_stage_wired\nPASS wiring.export_gate_scrubs_sentinel\nPASS replay.answer_has_no_sentinel\nPASS replay.has_answer_false\nPASS replay.answer_ready_false\nPASS replay.stop_reason_traceable\nTOTAL 47 PASS / 0 FAIL budget reserve + sentinel exit contract (45k/90k)\n",
+    "stderr_tail": ""
+   }
+  },
+  {
    "name": "external_module_pages",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_external_module_pages.py",
@@ -1761,8 +1770,8 @@
    "name": "release_docs_consistency",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_release_docs_consistency.py",
-    "rc": 0,
-    "stdout_tail": "PASS app_version_read\nPASS app_version_check_ok\nPASS app_version_consistent\nPASS cache_tags_prefixed\nPASS release_note_exists\nPASS changelog_mentions\nPASS naming_app_version\nPASS naming_app_tag\nTOTAL 8 PASS 8 FAIL 0 release docs consistency: release note/CHANGELOG/NAMING/cache tag\n",
+    "rc": 1,
+    "stdout_tail": "PASS app_version_read\nPASS app_version_check_ok\nPASS app_version_consistent\nFAIL cache_tags_prefixed :: ['2.16.54']\nPASS release_note_exists\nPASS changelog_mentions\nPASS naming_app_version\nPASS naming_app_tag\nPASS pending_release_auto_block\nPASS pending_release_single_source\nPASS pending_release_last_release\nPASS pending_release_render_manual_preserved\nPASS pending_release_render_single_source\nPASS pending_release_render_idempotent\nPASS pending_release_legacy_migrates\nTOTAL 15 PASS 14 FAIL 1 release docs consistency: release note/CHANGELOG/NAMING/cache tag/PENDING_RELEASE/render\n",
     "stderr_tail": ""
    }
   },
@@ -1797,9 +1806,9 @@
    "name": "ai_dual_review_auto",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_ai_dual_review_auto.py",
-    "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL external validation at run time: rules+AI+benchmark before human signoff\n",
-    "stderr_tail": ""
+    "rc": 1,
+    "stdout_tail": "",
+    "stderr_tail": "Traceback (most recent call last):\n  File \"D:\\Meta-DGTF-道生三阶模型\\scripts\\test_ai_dual_review_auto.py\", line 7, in <module>\n    assert set(cfg['ai'].get('reviewers') or [])=={'dsh','qwen'}\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
    }
   },
   {
@@ -1807,7 +1816,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_global_hotkey.py",
     "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL global hotkey: environment N/A (registered=false, reason=)\n",
+    "stdout_tail": "TOTAL 0 FAIL global hotkey: server-level Ctrl+Alt+A registered and triggered\n",
     "stderr_tail": ""
    }
   },
@@ -2140,7 +2149,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/gate_browser_e2e.py",
     "rc": 0,
-    "stdout_tail": "{\"ok\": true, \"steps\": [{\"step\": \"load_app\", \"ok\": true, \"detail\": \"Meta-DGTF · 个人工作台\"}, {\"step\": \"drawer_open\", \"ok\": true, \"detail\": \"drawer.open=True\"}, {\"step\": \"signoff_page\", \"ok\": true, \"detail\": \"已签署库（78）\"}, {\"step\": \"signed_list\", \"ok\": true, \"detail\": \"最终验收包 · human_signed_partial\\n门禁：379/-　待签：3　已签：17\\n私有包 sha256：33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb\\n请在下方待签库选择产物；签署记录会绑定此验收包哈希。\\n签署库概况\\n待签署：32　已签署：78\\n人类结论：solved 4　partial 63　unsolved 9　rejected 2\\n最近签署：20261114_000857　结论：partial　签署人：aL　时间：2026-11-14T12:38:52\\n全部结论\\nsolved\\npartial\"}, {\"step\": \"signed_detail\", \"ok\": true, \"detail\": \"已签署 · 20261106_182411 · 宇宙为什么存在 | 已签署产物\\nrun_id：20261106_182411\\n问题：宇宙为什么存在\\n答案摘要：【整体命题】保守但明确的整体判断是：宇宙为什么存在目前无法给出终极原因，只能作为可失败观测尚未挂上的悬置问题处理，不能把“未见原因”当成“已否证原因”。 不能判定“宇宙为什么存在”的终极原因；能判定的是：这个问题目前只能被拆成可操作的否定尝试与边界划分，无法给出存在原因本身。已确定的是：要区分“不能否定”与“还没试过否定”，必须做一次真否定尝试，其最小形状是先登记预期否证条件（写清“若见 X 则判为否”），再检索，最后记录“未见 X”或“未检索到 X”；否则“失败”与“未做”在现有记录上不可分。原句边界可\"}, {\"step\": \"external_detail\", \"ok\": true, \"detail\": \"外部验证 · AI 双评 明细 | AI 双评\\n问题：状态机是否在各模式生效？请给出一句结论。\\n答案摘要：【整体命题】保守判断为：状态机不能无条件判定在各模式全部生效，仅在模式清单非空时切换位生效，整体生效须由加载位、切换位、停留位组合取证确认。 0. 结论（一句）：不能无条件判定“状态机在各模式全部生效”，只能在“模式清单非空”这一前提下判定切换位生效，并通过加载位、切换位、停留位分别取证；各模式实际是否全部生效、清单是否非空及具体内容、实际复位规则与挂载点层级均未判定。 1. 对原问题的直接回答：直接回答是条件式的——若模式清单非空，则切换位生效；但不能据此判定各模式整体全部生效。 2. 已确定的部分： - 原答案构造出的取\"}, {\"step\": \"version_button_hidden\", \"ok\": true, \"detail\": \"displayed=False\"}], \"error\": \"\"}\n\n",
+    "stdout_tail": ": \"最终验收包 · human_signed_partial\\n门禁：379/-　待签：3　已签：17\\n私有包 sha256：33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb\\n请在下方待签库选择产物；签署记录会绑定此验收包哈希。\\n签署库概况\\n待签署：82　已签署：92\\n人类结论：solved 5　partial 71　unsolved 13　rejected 3\\n最近签署：20261120_220807　结论：partial　签署人：aL　时间：2026-11-23T15:50:47\\n全部结论\\nsolved\\npartia\"}, {\"step\": \"signed_detail\", \"ok\": true, \"detail\": \"已签署 · 20261106_182411 · 宇宙为什么存在 | 已签署产物\\nrun_id：20261106_182411\\n问题：宇宙为什么存在\\n答案摘要：【整体命题】保守但明确的整体判断是：宇宙为什么存在目前无法给出终极原因，只能作为可失败观测尚未挂上的悬置问题处理，不能把“未见原因”当成“已否证原因”。 不能判定“宇宙为什么存在”的终极原因；能判定的是：这个问题目前只能被拆成可操作的否定尝试与边界划分，无法给出存在原因本身。已确定的是：要区分“不能否定”与“还没试过否定”，必须做一次真否定尝试，其最小形状是先登记预期否证条件（写清“若见 X 则判为否”），再检索，最后记录“未见 X”或“未检索到 X”；否则“失败”与“未做”在现有记录上不可分。原句边界可\"}, {\"step\": \"sa_feedback_list\", \"ok\": true, \"detail\": \"SA\\nsa-6ee44dda43\\nanswer\\nok\\n回答质量\\nreward=0.5\\nhuman=0\\n入库 11-23 21:02\\n选择反馈\\n你好\\nbrowser e2e SA feedback\\nSA\\nsa-84c6ea566d\\nanswer\\nok\\nreward=0.8022\\nhuman=-\\n入库 11-23 20:53\\n选择反馈\\n你好\\nSA\\nsa-5a38056a70\\nanswer\\nok\\nrew\"}, {\"step\": \"sa_feedback_form\", \"ok\": true, \"detail\": \"SA\\nsa-6ee44dda43\\nanswer · ok · reward=0.5\\n问题\\n你好\\n过程 16 步\\n哲学：原则/约束已应用：dgtf-arch-11-v1\\n交互：请求已归一化\\n输入前\\n编排：路线：1,all\\noracle 决策：engine=backend_chain need=answer\\n符号与方法：路线=1,all 停止原因表=13\\n输入后\\n引擎：engine=sa_core b\"}, {\"step\": \"sa_feedback_submit\", \"ok\": true, \"detail\": \"刷新全部库\\nSuper Agent 配置\\nSA可视化\\nSuper Agent守护：开\\n知识检索\\n外部投递\\n查询\\n库去重\\n实时信息屏\\n读取全部库 · 任务 190 · 结果 200 · 知识 0 · 热点 0 · 会话 0 · 提案 0\\n更新于 00:06:37\\n任务队列\\n消费者结果\\n修复提案\\n技术知识\\nSuper Agent 会话\\nSuper Agent 产物\\n最近运行\\nV2 调度\\n自洽审计\\n热门\"}, {\"step\": \"external_detail\", \"ok\": true, \"detail\": \"外部验证 · AI 双评 明细 | AI 双评\\n问题：成年人正常心率是多少次每分钟\\n答案摘要：成年人安静状态下的正常心率通常为每分钟60～100次（窦性心律）。经常运动的人群静息心率可偏低，约50～60次/分也常属正常；心率低于60次/分称心动过缓，高于100次/分称心动过速，但是否异常需结合症状、心律类型和个体情况判断。 保留的张力/未判定：60～100次/分是群体参考区间，而运动员或高体能者的静息心率可低于60次/分仍属正常，区间边界与个体差异之间存在张力。 残余风险：未区分静息与活动状态、未考虑年龄、药物、甲状腺功能、发热、贫血等因素，单凭数值可能误判。 证伪条件：若出现大量健康成年人静息窦性心率持续低于60次/分或高于1\"}, {\"step\": \"version_button_hidden\", \"ok\": true, \"detail\": \"displayed=False\"}], \"error\": \"\"}\n\n",
     "stderr_tail": ""
    }
   },
@@ -3237,9 +3246,9 @@
    "name": "ops_panel",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_ops_panel.py",
-    "rc": 0,
-    "stdout_tail": "TOTAL 0 FAIL ops: repaired clean, budget tiers, oracle panel, stale lock recovery\n",
-    "stderr_tail": ""
+    "rc": 1,
+    "stdout_tail": "",
+    "stderr_tail": "Traceback (most recent call last):\n  File \"D:\\Meta-DGTF-道生三阶模型\\scripts\\test_ops_panel.py\", line 6, in <module>\n    assert r.returncode==0, r.stdout+r.stderr\n           ^^^^^^^^^^^^^^^\nAssertionError: {\"n\": 23, \"bad\": []}\n\n"
    }
   },
   {
@@ -3453,8 +3462,8 @@
    "name": "soul_acceptance",
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/acceptance_dgtf_soul.py",
-    "rc": 0,
-    "stdout_tail": "_unfinished\nPASS switch_converge_replay\nPASS minimal_engine_wiring\nPASS deferred_stop_reason\nPASS deferred_real\nPASS natural_real\nPASS multiresume_real\nPASS p6_fallback\nPASS p3_live_switch_converge\nPASS boundary_matrix\nPASS p5_package\nPASS granular_evidence\nPASS state_jump_policy\nPASS route_bandit\nPASS route_portfolio\nPASS state_jump_engine\nPASS state_explore_real\nPASS goal_directed\nPASS goal_jump_engine\nPASS goal_jump_real\nPASS goal_result_real\nPASS meta_strategy\nPASS subgoal_signal\nPASS subgoal_pack\nPASS subgoal_selector_real\nPASS dgtf_oracle\nPASS dgtf_oracle_real\nPASS dgtf_oracle_p3\nPASS dgtf_oracle_sweep\nPASS dgtf_oracle_jump\nPASS oracle_jumps_real\nPASS view_metadata\nPASS oracle_jumps_i5_pass\nPASS oracle_sources\nPASS oracle_sources_calibrated\nPASS dgtf_oracle_fused\nPASS oracle_task_state\nPASS oracle_jump_arbitrary\nPASS oracle_jump_policy\nPASS oracle_jump_consistency\nPASS oracle_fused_real\nPASS oracle_case_matrix\nPASS oracle_stats_n4\nPASS oracle_switch_rule\nPASS real_scenario_sim\nPASS historical_i5\nPASS default_fused\nPASS history_repair\nPASS concurrency\nPASS ops_panel\nPASS real_dual\nPASS real_dual_converged\nPASS paused_ui\nPASS budget_guard\nPASS paused_e2e\nPASS md_design\nPASS oracle_online\nPASS online_oracle_integration\nPASS online_guard\nPASS real_online_oracle\nPASS real_batch_low\nPASS real_n20\nPASS real_paired\nPASS real_paired_quality\nPASS real_paired_quality_proxy\nPASS confidence_gate\nPASS active_probe\nPASS real_consistency\nPASS dgtf_oracle_cli\nPASS big_spiral_selector_real\nPASS readout_repair\nPASS blind_review_repair\nPASS blind_review_direct\nPASS layer_one_round_real_evidence\nPASS app_version_entry_live\nPASS dashboard_readout_live\nPASS readout_api_evidence\nPASS route_visibility\nPASS route_matrix_dry\nPASS zero_cloud_e2e\nPASS visit_contract_dry\nPASS visit_contract_unit\nPASS state_machine_simulation\nPASS layer_instances_present\nPASS task_scenario_simulation\nPASS readout_visit_contract\nPASS answer_contract_audit\nPASS answer_contract_gate\nPASS falsifier_requirement\n",
+    "rc": 1,
+    "stdout_tail": "p5_package\nPASS granular_evidence\nPASS state_jump_policy\nPASS route_bandit\nPASS route_portfolio\nPASS state_jump_engine\nPASS state_explore_real\nPASS goal_directed\nPASS goal_jump_engine\nPASS goal_jump_real\nPASS goal_result_real\nPASS meta_strategy\nPASS subgoal_signal\nPASS subgoal_pack\nPASS subgoal_selector_real\nPASS dgtf_oracle\nPASS dgtf_oracle_real\nPASS dgtf_oracle_p3\nPASS dgtf_oracle_sweep\nPASS dgtf_oracle_jump\nPASS oracle_jumps_real\nPASS view_metadata\nPASS oracle_jumps_i5_pass\nPASS oracle_sources\nPASS oracle_sources_calibrated\nPASS dgtf_oracle_fused\nPASS oracle_task_state\nPASS oracle_jump_arbitrary\nPASS oracle_jump_policy\nPASS oracle_jump_consistency\nPASS oracle_fused_real\nPASS oracle_case_matrix\nPASS oracle_stats_n4\nPASS oracle_switch_rule\nPASS real_scenario_sim\nPASS historical_i5\nPASS default_fused\nPASS history_repair\nPASS concurrency\nFAIL ops_panel\n\nTraceback (most recent call last):\n  File \"D:\\Meta-DGTF-道生三阶模型\\scripts\\test_ops_panel.py\", line 6, in <module>\n    assert r.returncode==0, r.stdout+r.stderr\n           ^^^^^^^^^^^^^^^\nAssertionError: {\"n\": 23, \"bad\": []}\n\n\nPASS real_dual\nPASS real_dual_converged\nPASS paused_ui\nPASS budget_guard\nPASS paused_e2e\nPASS md_design\nPASS oracle_online\nPASS online_oracle_integration\nPASS online_guard\nPASS real_online_oracle\nPASS real_batch_low\nPASS real_n20\nPASS real_paired\nPASS real_paired_quality\nPASS real_paired_quality_proxy\nPASS confidence_gate\nPASS active_probe\nPASS real_consistency\nPASS dgtf_oracle_cli\nPASS big_spiral_selector_real\nPASS readout_repair\nPASS blind_review_repair\nPASS blind_review_direct\nPASS layer_one_round_real_evidence\nPASS app_version_entry_live\nPASS dashboard_readout_live\nPASS readout_api_evidence\nPASS route_visibility\nPASS route_matrix_dry\nPASS zero_cloud_e2e\nPASS visit_contract_dry\nPASS visit_contract_unit\nPASS state_machine_simulation\nPASS layer_instances_present\nPASS task_scenario_simulation\nPASS readout_visit_contract\nPASS answer_contract_audit\nPASS answer_contract_gate\nPASS falsifier_requirement\n",
     "stderr_tail": ""
    }
   },
@@ -3472,7 +3481,7 @@
    "result": {
     "cmd": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe scripts/test_zero_cloud_e2e.py",
     "rc": 0,
-    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-15 12:35:13\", \"ok\": true, \"wall_s\": 0.64, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.11.247\", \"live_name\": \"20261115_113445_如何理解创造与秩序的关系.md\", \"live_n_categories\": 15, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"hierarchy\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
+    "stdout_tail": "{\"schema\": \"dgtf.zero_cloud_e2e.v1\", \"ts\": \"2026-11-24 00:09:48\", \"ok\": true, \"wall_s\": 1.08, \"matrix_cases\": [\"descend\", \"ascend\", \"dialectic_descend\", \"dialectic_ascend\"], \"app_version\": \"2.16.55\", \"live_name\": \"20261123_175418_为什么晚上总是有星星.md\", \"live_n_categories\": 15, \"live_category_names\": [\"route\", \"process\", \"quality\", \"tension\", \"zero\", \"cost\", \"provenance\", \"evidence\", \"feedback\", \"budget\", \"timeline\", \"hierarchy\", \"diagnostics\", \"dgtf\", \"ontology\"], \"dashboard_live_ok\": true, \"api_calls_to_cloud\": 0, \"note\": \"zero-cloud: dry route matrix plus local App readout; no DeepSeek call\"}\n",
     "stderr_tail": ""
    }
   },
@@ -3574,7 +3583,7 @@
  },
  "claims_ledger": true,
  "claims_has_speculative": true,
- "pass": 395,
- "fail": 0,
- "ok": true
+ "pass": 389,
+ "fail": 7,
+ "ok": false
 }

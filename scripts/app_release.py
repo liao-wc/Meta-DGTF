@@ -75,12 +75,23 @@ def render_changelog_entry(text: str, version: str, date_str: str,
 
     最新 App 条目排在第一个「【App 」条目之前（引擎条目常驻首行）；
     文件没有 App 条目时插在首行之后，保留头部引擎声明。
+    默认「版本同步」条目同日同标题合并为一条（保留最新版本），避免自动
+    发版一天刷出几十条同名记录；自定义主题条目不做合并，保持审计粒度。
     """
     if re.search(r"【App\s*%s(?=[｜|（(】])" % re.escape(str(version)), text):
         return text
     _title = re.sub(r"[\r\n]+", " ", str(title or "")).strip() or "版本同步"
     entry = "【App %s｜%s｜%s】\n" % (version, date_str, _title)
     lines = text.splitlines(keepends=True)
+    if _title == "版本同步":
+        pat = re.compile(r"^【App [^\n｜|]*｜%s｜%s】\s*$" % (
+            re.escape(str(date_str)), re.escape(_title)))
+        hits = [i for i, line in enumerate(lines) if pat.match(line)]
+        if hits:
+            lines[hits[0]] = entry
+            for i in reversed(hits[1:]):
+                del lines[i]
+            return "".join(lines)
     for i, line in enumerate(lines):
         if line.startswith("【App "):
             return "".join(lines[:i]) + entry + "".join(lines[i:])

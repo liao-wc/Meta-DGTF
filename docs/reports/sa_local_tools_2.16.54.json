@@ -1,0 +1,206 @@
+{
+ "run": {
+  "ok": true,
+  "run": 1,
+  "inventory": {
+   "ok": true,
+   "tools": {
+    "jq": {
+     "available": true,
+     "path": "C:\\Users\\18432\\AppData\\Local\\Microsoft\\WinGet\\Packages\\jqlang.jq_Microsoft.Winget.Source_8wekyb3d8bbwe\\jq.exe"
+    },
+    "tabulate": {
+     "available": true
+    },
+    "humanize": {
+     "available": true
+    },
+    "rapidocr": {
+     "available": true
+    },
+    "mss": {
+     "available": true
+    },
+    "pyautogui": {
+     "available": true
+    },
+    "winget": {
+     "available": true
+    },
+    "jq_version": "jq-1.8.2"
+   },
+   "package_dir": "D:\\DGTF_runtime_deps\\sa_packages"
+  },
+  "exercise": {
+   "ok": true,
+   "checks": [
+    {
+     "name": "jq_parse",
+     "ok": true,
+     "stdout": "Meta-DGTF"
+    },
+    {
+     "name": "tabulate_render",
+     "ok": true,
+     "preview": "| capability   | available   |\n|--------------|-------------|\n| shell        | yes         |\n| files        | yes         |\n| http         | yes         |\n| desktop      | yes         |\n| ocr          | yes         |\n| uia          | yes         |\n| vision       | yes         |\n| browser      | yes "
+    },
+    {
+     "name": "humanize_time",
+     "ok": true,
+     "text": "2 hours ago"
+    }
+   ],
+   "evidence": {
+    "jq_path": "C:\\Users\\18432\\AppData\\Local\\Microsoft\\WinGet\\Packages\\jqlang.jq_Microsoft.Winget.Source_8wekyb3d8bbwe\\jq.exe",
+    "table": "| capability   | available   |\n|--------------|-------------|\n| shell        | yes         |\n| files        | yes         |\n| http         | yes         |\n| desktop      | yes         |\n| ocr          | yes         |\n| uia          | yes         |\n| vision       | yes         |\n| browser      | yes         |",
+    "humanize": "2 hours ago"
+   },
+   "at": "2026-11-24T00:04:19"
+  },
+  "state": {
+   "runs": 1,
+   "last_run": 1795449859.952452,
+   "last": {
+    "inventory": {
+     "ok": true,
+     "tools": {
+      "jq": {
+       "available": true,
+       "path": "C:\\Users\\18432\\AppData\\Local\\Microsoft\\WinGet\\Packages\\jqlang.jq_Microsoft.Winget.Source_8wekyb3d8bbwe\\jq.exe"
+      },
+      "tabulate": {
+       "available": true
+      },
+      "humanize": {
+       "available": true
+      },
+      "rapidocr": {
+       "available": true
+      },
+      "mss": {
+       "available": true
+      },
+      "pyautogui": {
+       "available": true
+      },
+      "winget": {
+       "available": true
+      },
+      "jq_version": "jq-1.8.2"
+     },
+     "package_dir": "D:\\DGTF_runtime_deps\\sa_packages"
+    },
+    "exercise": {
+     "ok": true,
+     "checks": [
+      {
+       "name": "jq_parse",
+       "ok": true,
+       "stdout": "Meta-DGTF"
+      },
+      {
+       "name": "tabulate_render",
+       "ok": true,
+       "preview": "| capability   | available   |\n|--------------|-------------|\n| shell        | yes         |\n| files        | yes         |\n| http         | yes         |\n| desktop      | yes         |\n| ocr          | yes         |\n| uia          | yes         |\n| vision       | yes         |\n| browser      | yes "
+      },
+      {
+       "name": "humanize_time",
+       "ok": true,
+       "text": "2 hours ago"
+      }
+     ],
+     "evidence": {
+      "jq_path": "C:\\Users\\18432\\AppData\\Local\\Microsoft\\WinGet\\Packages\\jqlang.jq_Microsoft.Winget.Source_8wekyb3d8bbwe\\jq.exe",
+      "table": "| capability   | available   |\n|--------------|-------------|\n| shell        | yes         |\n| files        | yes         |\n| http         | yes         |\n| desktop      | yes         |\n| ocr          | yes         |\n| uia          | yes         |\n| vision       | yes         |\n| browser      | yes         |",
+      "humanize": "2 hours ago"
+     },
+     "at": "2026-11-24T00:04:19"
+    }
+   },
+   "updated": "2026-11-24T00:04:19"
+  }
+ },
+ "chat": {
+  "ok": true,
+  "user": {
+   "seq": 164,
+   "id": "msg-c5fa3050f8c5",
+   "role": "user",
+   "text": "用工具做任务，实际执行本机 jq 和 tabulate。",
+   "kind": "chat",
+   "refs": [],
+   "ts": "2026-11-24T00:04:19",
+   "epoch": 1795449859.971429
+  },
+  "reply": "本机工具实测：全部通过；检查 jq_parse=ok、tabulate_render=ok、humanize_time=ok",
+  "official": {},
+  "message": {
+   "role": "sa",
+   "text": "本机工具实测：全部通过；检查 jq_parse=ok、tabulate_render=ok、humanize_time=ok"
+  }
+ },
+ "status": {
+  "ok": true,
+  "runs": 2,
+  "last_run": 1795449860.167923,
+  "last": {
+   "inventory": {
+    "ok": true,
+    "tools": {
+     "jq": {
+      "available": true,
+      "path": "C:\\Users\\18432\\AppData\\Local\\Microsoft\\WinGet\\Packages\\jqlang.jq_Microsoft.Winget.Source_8wekyb3d8bbwe\\jq.exe"
+     },
+     "tabulate": {
+      "available": true
+     },
+     "humanize": {
+      "available": true
+     },
+     "rapidocr": {
+      "available": true
+     },
+     "mss": {
+      "available": true
+     },
+     "pyautogui": {
+      "available": true
+     },
+     "winget": {
+      "available": true
+     },
+     "jq_version": "jq-1.8.2"
+    },
+    "package_dir": "D:\\DGTF_runtime_deps\\sa_packages"
+   },
+   "exercise": {
+    "ok": true,
+    "checks": [
+     {
+      "name": "jq_parse",
+      "ok": true,
+      "stdout": "Meta-DGTF"
+     },
+     {
+      "name": "tabulate_render",
+      "ok": true,
+      "preview": "| capability   | available   |\n|--------------|-------------|\n| shell        | yes         |\n| files        | yes         |\n| http         | yes         |\n| desktop      | yes         |\n| ocr          | yes         |\n| uia          | yes         |\n| vision       | yes         |\n| browser      | yes "
+     },
+     {
+      "name": "humanize_time",
+      "ok": true,
+      "text": "2 hours ago"
+     }
+    ],
+    "evidence": {
+     "jq_path": "C:\\Users\\18432\\AppData\\Local\\Microsoft\\WinGet\\Packages\\jqlang.jq_Microsoft.Winget.Source_8wekyb3d8bbwe\\jq.exe",
+     "table": "| capability   | available   |\n|--------------|-------------|\n| shell        | yes         |\n| files        | yes         |\n| http         | yes         |\n| desktop      | yes         |\n| ocr          | yes         |\n| uia          | yes         |\n| vision       | yes         |\n| browser      | yes         |",
+     "humanize": "2 hours ago"
+    },
+    "at": "2026-11-24T00:04:20"
+   }
+  },
+  "interval_s": 1800.0,
+  "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\tooling_state.json"
+ }
+}

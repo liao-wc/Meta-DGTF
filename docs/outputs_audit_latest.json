@@ -1,30 +1,30 @@
 {
  "ok": true,
- "generated_at": 1795421141.485993,
+ "generated_at": 1795523528.4346385,
  "counts": {
-  "packed": 220,
-  "md": 1434,
-  "run_json": 507,
-  "verified": 48,
+  "packed": 232,
+  "md": 1483,
+  "run_json": 521,
+  "verified": 49,
   "needs_evidence": 5,
-  "unverified": 167,
-  "answer_ready_false": 181,
+  "unverified": 178,
+  "answer_ready_false": 192,
   "missing_quality": 0,
   "stale_30d": 0
  },
  "qualities": {
-  "verified": 48,
-  "unverified": 167,
+  "verified": 49,
+  "unverified": 178,
   "needs_evidence": 5
  },
  "top_flags": [
   [
    "duty_short",
-   119
+   125
   ],
   [
    "all_closure_unavailable",
-   116
+   120
   ],
   [
    "core_audit_gaps",
@@ -32,35 +32,35 @@
   ],
   [
    "all_closure_gaps",
-   37
+   41
   ],
   [
    "probe_no_target_covered",
-   33
-  ],
-  [
-   "position_all_same_structural",
-   22
+   34
   ],
   [
    "lazy_empty",
-   20
+   25
+  ],
+  [
+   "position_all_same_structural",
+   23
   ],
   [
    "action_incomplete",
-   16
-  ],
-  [
-   "expand_imbalanced_benign",
-   15
+   20
   ],
   [
    "not_do_missing",
-   14
+   18
+  ],
+  [
+   "expand_imbalanced_benign",
+   16
   ],
   [
    "no_amp_at_all",
-   9
+   10
   ],
   [
    "no_amp_candidates",
@@ -101,38 +101,1672 @@
  ],
  "top_stops": [],
  "routes": {
-  "0,1,both,all": 115,
+  "0,1,both,all": 126,
   "1": 1,
   "0": 1,
-  "0,1": 20,
+  "0,1": 21,
   "1,0": 62,
   "0,1,0,both,all": 4,
   "1,0,1,both,all": 6
  },
  "run_status": {
-  "error": 24,
-  "done": 379,
+  "error": 25,
+  "done": 388,
   "cancelled": 55,
-  "interrupted": 45,
+  "interrupted": 49,
   "?": 1,
   "paused": 3
  },
- "duplicate_questions": 17,
+ "duplicate_questions": 19,
  "missing_md_n": 39,
- "missing_pack_n": 1253,
+ "missing_pack_n": 1290,
+ "filters": {
+  "since": "",
+  "limit": 20,
+  "first_pack_ts": "2026-10-27T06:17:18",
+  "window": {
+   "packed": 232,
+   "md": 1483,
+   "run": 521
+  }
+ },
+ "strata": {
+  "by_year": {
+   "packed": {
+    "2026": 232
+   },
+   "md": {
+    "2026": 1483
+   },
+   "run": {
+    "2026": 521
+   }
+  },
+  "by_origin": {
+   "packed": {
+    "root": 232
+   },
+   "md": {
+    "root": 1483
+   },
+   "run": {
+    "root": 521
+   }
+  },
+  "by_source": {
+   "packed": {
+    "direct": 121,
+    "other": 1,
+    "patrol": 11,
+    "run:Meta-DGTF-V2.2.120.py/daosheng": 2,
+    "run:Meta-DGTF-V2.2.123.py/daosheng": 5,
+    "run:Meta-DGTF-V2.2.124.py": 1,
+    "run:Meta-DGTF-V2.2.124.py/daosheng": 5,
+    "run:Meta-DGTF-V2.2.125.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.126.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.57.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.80.py/daosheng": 1,
+    "run:Meta-DGTF-V2.3.0.py": 19,
+    "run:Meta-DGTF-V2.3.1.py/daosheng": 4,
+    "run:Meta-DGTF-V2.4.0.py": 1,
+    "run:Meta-DGTF-V2.4.1.py": 3,
+    "run:Meta-DGTF-V2.4.1.py/daosheng": 4,
+    "run:_dev_Meta-DGTF-V2.4.0.py": 1,
+    "run_task": 50
+   },
+   "md": {
+    "direct": 1273,
+    "other": 3,
+    "run:Meta-DGTF-V2.2.120.py/daosheng": 2,
+    "run:Meta-DGTF-V2.2.123.py/daosheng": 5,
+    "run:Meta-DGTF-V2.2.124.py": 1,
+    "run:Meta-DGTF-V2.2.124.py/daosheng": 5,
+    "run:Meta-DGTF-V2.2.125.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.126.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.18.py/standard": 1,
+    "run:Meta-DGTF-V2.2.3.py/standard": 3,
+    "run:Meta-DGTF-V2.2.57.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.80.py/daosheng": 1,
+    "run:Meta-DGTF-V2.3.0.py": 20,
+    "run:Meta-DGTF-V2.3.1.py/daosheng": 8,
+    "run:Meta-DGTF-V2.4.0.py": 1,
+    "run:Meta-DGTF-V2.4.1.py": 4,
+    "run:Meta-DGTF-V2.4.1.py/daosheng": 20,
+    "run:_dev_Meta-DGTF-V2.4.0.py": 1,
+    "run:元DGTF-V1.23.22.py": 1,
+    "run:元DGTF-V1.23.58.py": 1,
+    "run:元DGTF-V1.30.0.py": 1,
+    "run:元DGTF-V1.30.4.py": 2,
+    "run_task": 127
+   },
+   "run": {
+    "direct": 1,
+    "run:Meta-DGTF-V2.2.100.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.101.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.102.py/daosheng": 3,
+    "run:Meta-DGTF-V2.2.103.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.104.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.105.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.106.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.107.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.108.py/daosheng": 2,
+    "run:Meta-DGTF-V2.2.109.py/daosheng": 3,
+    "run:Meta-DGTF-V2.2.110.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.111.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.112.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.113.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.114.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.115.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.116.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.117.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.118.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.119.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.120.py/daosheng": 4,
+    "run:Meta-DGTF-V2.2.121.py/daosheng": 2,
+    "run:Meta-DGTF-V2.2.122.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.123.py/daosheng": 12,
+    "run:Meta-DGTF-V2.2.124.py": 31,
+    "run:Meta-DGTF-V2.2.124.py/daosheng": 41,
+    "run:Meta-DGTF-V2.2.125.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.126.py/daosheng": 3,
+    "run:Meta-DGTF-V2.2.18.py/standard": 1,
+    "run:Meta-DGTF-V2.2.2.py": 26,
+    "run:Meta-DGTF-V2.2.21.py/daosheng": 3,
+    "run:Meta-DGTF-V2.2.22.py/daosheng": 6,
+    "run:Meta-DGTF-V2.2.23.py/daosheng": 3,
+    "run:Meta-DGTF-V2.2.24.py/daosheng": 5,
+    "run:Meta-DGTF-V2.2.25.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.26.py/daosheng": 3,
+    "run:Meta-DGTF-V2.2.27.py/daosheng": 4,
+    "run:Meta-DGTF-V2.2.28.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.29.py/daosheng": 4,
+    "run:Meta-DGTF-V2.2.3.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.3.py/standard": 11,
+    "run:Meta-DGTF-V2.2.30.py/daosheng": 9,
+    "run:Meta-DGTF-V2.2.31.py/daosheng": 8,
+    "run:Meta-DGTF-V2.2.32.py/daosheng": 2,
+    "run:Meta-DGTF-V2.2.33.py/daosheng": 6,
+    "run:Meta-DGTF-V2.2.34.py/daosheng": 4,
+    "run:Meta-DGTF-V2.2.35.py/daosheng": 4,
+    "run:Meta-DGTF-V2.2.36.py/daosheng": 2,
+    "run:Meta-DGTF-V2.2.37.py/daosheng": 2,
+    "run:Meta-DGTF-V2.2.38.py/daosheng": 6,
+    "run:Meta-DGTF-V2.2.39.py/daosheng": 2,
+    "run:Meta-DGTF-V2.2.40.py/daosheng": 4,
+    "run:Meta-DGTF-V2.2.41.py/daosheng": 2,
+    "run:Meta-DGTF-V2.2.42.py/daosheng": 3,
+    "run:Meta-DGTF-V2.2.43.py/daosheng": 6,
+    "run:Meta-DGTF-V2.2.44.py/daosheng": 2,
+    "run:Meta-DGTF-V2.2.45.py/daosheng": 4,
+    "run:Meta-DGTF-V2.2.46.py/daosheng": 3,
+    "run:Meta-DGTF-V2.2.47.py/daosheng": 3,
+    "run:Meta-DGTF-V2.2.48.py/daosheng": 3,
+    "run:Meta-DGTF-V2.2.49.py/daosheng": 2,
+    "run:Meta-DGTF-V2.2.49.py/daosheng_fast": 1,
+    "run:Meta-DGTF-V2.2.50.py/daosheng": 3,
+    "run:Meta-DGTF-V2.2.51.py/daosheng": 3,
+    "run:Meta-DGTF-V2.2.52.py/daosheng": 16,
+    "run:Meta-DGTF-V2.2.53.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.54.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.55.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.56.py/daosheng": 3,
+    "run:Meta-DGTF-V2.2.57.py/daosheng": 4,
+    "run:Meta-DGTF-V2.2.58.py/daosheng": 6,
+    "run:Meta-DGTF-V2.2.59.py/daosheng": 3,
+    "run:Meta-DGTF-V2.2.61.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.62.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.63.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.66.py/daosheng": 3,
+    "run:Meta-DGTF-V2.2.67.py/daosheng": 2,
+    "run:Meta-DGTF-V2.2.68.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.69.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.70.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.71.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.72.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.73.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.74.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.75.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.76.py/daosheng": 5,
+    "run:Meta-DGTF-V2.2.76.py/daosheng_fast": 2,
+    "run:Meta-DGTF-V2.2.77.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.78.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.79.py/daosheng": 3,
+    "run:Meta-DGTF-V2.2.80.py/daosheng": 5,
+    "run:Meta-DGTF-V2.2.81.py/daosheng": 2,
+    "run:Meta-DGTF-V2.2.82.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.83.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.84.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.85.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.86.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.87.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.88.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.89.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.90.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.91.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.92.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.93.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.94.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.95.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.96.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.97.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.98.py/daosheng": 1,
+    "run:Meta-DGTF-V2.2.99.py/daosheng": 1,
+    "run:Meta-DGTF-V2.3.0.py": 25,
+    "run:Meta-DGTF-V2.3.0.py/daosheng": 6,
+    "run:Meta-DGTF-V2.3.1.py/daosheng": 14,
+    "run:Meta-DGTF-V2.4.0.py": 1,
+    "run:Meta-DGTF-V2.4.0.py/daosheng": 2,
+    "run:Meta-DGTF-V2.4.1.py": 8,
+    "run:Meta-DGTF-V2.4.1.py/daosheng": 76,
+    "run:_dev_Meta-DGTF-V2.4.0.py": 2,
+    "run:元DGTF-V1.23.22.py": 9,
+    "run:元DGTF-V1.23.23.py": 1,
+    "run:元DGTF-V1.23.29.py": 1,
+    "run:元DGTF-V1.23.58.py": 1,
+    "run:元DGTF-V1.25.0.py": 1,
+    "run:元DGTF-V1.30.0.py": 8,
+    "run:元DGTF-V1.30.4.py": 4
+   }
+  },
+  "by_engine": {
+   "unknown": 183,
+   "Meta-DGTF-V2.3.0.py": 19,
+   "Meta-DGTF-V2.4.1.py": 7,
+   "Meta-DGTF-V2.2.124.py": 6,
+   "Meta-DGTF-V2.2.123.py": 5,
+   "Meta-DGTF-V2.3.1.py": 4,
+   "Meta-DGTF-V2.2.120.py": 2,
+   "Meta-DGTF-V2.2.57.py": 1,
+   "Meta-DGTF-V2.2.80.py": 1,
+   "Meta-DGTF-V2.2.125.py": 1,
+   "Meta-DGTF-V2.2.126.py": 1,
+   "_dev_Meta-DGTF-V2.4.0.py": 1,
+   "Meta-DGTF-V2.4.0.py": 1
+  },
+  "by_pairing": {
+   "both": 193,
+   "md_only": 1290,
+   "packed_only": 39
+  },
+  "gap_reasons": {
+   "packed_missing_current": 831,
+   "legacy_before_packed": 428,
+   "run_without_packed": 31,
+   "md_missing": 21,
+   "answer_not_ready": 18
+  },
+  "gap_by_year": {
+   "legacy_before_packed": {
+    "2026": 428
+   },
+   "run_without_packed": {
+    "2026": 31
+   },
+   "packed_missing_current": {
+    "2026": 831
+   },
+   "md_missing": {
+    "2026": 21
+   },
+   "answer_not_ready": {
+    "2026": 18
+   }
+  },
+  "gap_by_source": {
+   "legacy_before_packed": {
+    "direct": 427,
+    "other": 1
+   },
+   "run_without_packed": {
+    "run:Meta-DGTF-V2.2.18.py/standard": 1,
+    "run:Meta-DGTF-V2.2.3.py/standard": 3,
+    "run:Meta-DGTF-V2.3.0.py": 1,
+    "run:Meta-DGTF-V2.3.1.py/daosheng": 4,
+    "run:Meta-DGTF-V2.4.1.py": 1,
+    "run:Meta-DGTF-V2.4.1.py/daosheng": 16,
+    "run:元DGTF-V1.23.22.py": 1,
+    "run:元DGTF-V1.23.58.py": 1,
+    "run:元DGTF-V1.30.0.py": 1,
+    "run:元DGTF-V1.30.4.py": 2
+   },
+   "packed_missing_current": {
+    "direct": 753,
+    "other": 1,
+    "run_task": 77
+   },
+   "md_missing": {
+    "direct": 21
+   },
+   "answer_not_ready": {
+    "direct": 7,
+    "patrol": 11
+   }
+  },
+  "answer_ready_false_by_year": {
+   "2026": 192
+  },
+  "answer_ready_false_by_source": {
+   "direct": 96,
+   "other": 1,
+   "patrol": 11,
+   "run:Meta-DGTF-V2.2.120.py/daosheng": 2,
+   "run:Meta-DGTF-V2.2.123.py/daosheng": 3,
+   "run:Meta-DGTF-V2.2.124.py/daosheng": 2,
+   "run:Meta-DGTF-V2.2.125.py/daosheng": 1,
+   "run:Meta-DGTF-V2.2.126.py/daosheng": 1,
+   "run:Meta-DGTF-V2.2.57.py/daosheng": 1,
+   "run:Meta-DGTF-V2.2.80.py/daosheng": 1,
+   "run:Meta-DGTF-V2.3.0.py": 12,
+   "run:Meta-DGTF-V2.3.1.py/daosheng": 4,
+   "run:Meta-DGTF-V2.4.1.py": 3,
+   "run:Meta-DGTF-V2.4.1.py/daosheng": 3,
+   "run:_dev_Meta-DGTF-V2.4.0.py": 1,
+   "run_task": 50
+  },
+  "answer_ready_false_reasons": {
+   "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件": 35,
+   "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。": 27,
+   "路线回答契约缺失：整合后的回答": 18,
+   "回答契约已补齐；内容仍需外部验证": 17,
+   "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。": 16,
+   "答案未针对本题（答案为空）": 10,
+   "路线回答契约缺失：保留的张力/未判定、残余风险、证伪条件": 10,
+   "未就绪：过程合同=通过，原始就绪=否，答案质量=unverified，题型=fact": 8,
+   "体力耗尽（预算截断），不视为 ready": 7,
+   "路线回答契约缺失：整合后的回答、保留的张力/未判定、残余风险、证伪条件": 7,
+   "路线回答契约缺失：构造出的结构、证据/可检验动作、仍然空白的部分、证伪条件": 7,
+   "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=decision": 5,
+   "事实证据未覆盖题面/无官方依据": 4,
+   "V2 composer：已组装，尚未做外部事实核验": 4,
+   "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=reasoning": 3,
+   "事实未 answered 或四层不齐": 3,
+   "(无原因)": 2,
+   "尚未到终点，继续": 2,
+   "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=fact": 1,
+   "未就绪：过程合同=通过，原始就绪=否，答案质量=unverified，题型=boundary": 1
+  },
+  "answer_ready_false_flags": {
+   "all_closure_unavailable": 118,
+   "duty_short": 110,
+   "core_audit_gaps": 92,
+   "all_closure_gaps": 41,
+   "probe_no_target_covered": 25,
+   "lazy_empty": 22,
+   "position_all_same_structural": 20,
+   "action_incomplete": 19,
+   "not_do_missing": 18,
+   "expand_imbalanced_benign": 14,
+   "no_amp_at_all": 10,
+   "no_amp_candidates": 8,
+   "expand_imbalanced": 5,
+   "unsaid_overused(3)": 4,
+   "unsaid_overused(4)": 4,
+   "too_many_amp_candidates(100%)": 3,
+   "unsaid_overused(5)": 2,
+   "position_all_same": 2,
+   "unsaid_overused(7)": 2,
+   "candidates_backfilled(sc:8)": 1
+  }
+ },
+ "answer_ready_false_samples": [
+  {
+   "file": "20261027_203744_HTTP426状态码表示什么.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "(无原因)",
+   "flags": [
+    "unsaid_overused(5)"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261027_210635_HTTP428状态码表示什么.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "(无原因)",
+   "flags": [
+    "probe_no_target_covered",
+    "unsaid_overused(3)"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261029_113915_极端天气为什么越来越频繁.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=reasoning",
+   "flags": [
+    "duty_short",
+    "all_closure_unavailable"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261030_033138_HTTP404状态码表示什么.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.2.57.py/daosheng",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=fact",
+   "flags": [
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261030_192518_1+1等于几？.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.2.80.py/daosheng",
+   "engine": "unknown",
+   "quality": "verified",
+   "reason": "体力耗尽（预算截断），不视为 ready",
+   "flags": [],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261101_125659_前三季度规上工业企业利润同比增长155.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.2.120.py/daosheng",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=reasoning",
+   "flags": [
+    "duty_short"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261101_143046_生态环境部发布中国应对气候变化的政策与.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.2.120.py/daosheng",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "事实未 answered 或四层不齐",
+   "flags": [
+    "probe_no_target_covered"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261101_210941_20261101版本探针33等于几.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.2.123.py/daosheng",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "事实未 answered 或四层不齐",
+   "flags": [
+    "duty_short"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261101_211802_水的沸点在标准大气压下是多少摄氏度.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "答案未针对本题（答案为空）",
+   "flags": [
+    "duty_short",
+    "position_all_same_structural",
+    "probe_no_target_covered",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261101_232812_下一个改变生活的科技是什么.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.2.123.py/daosheng",
+   "engine": "unknown",
+   "quality": "needs_evidence",
+   "reason": "事实证据未覆盖题面/无官方依据",
+   "flags": [
+    "duty_short"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261101_233620_记忆到底存储在大脑的哪里.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.2.123.py/daosheng",
+   "engine": "unknown",
+   "quality": "needs_evidence",
+   "reason": "事实证据未覆盖题面/无官方依据",
+   "flags": [
+    "duty_short"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261102_071359_2025年全球主要经济体的GDP增速分别.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "verified",
+   "reason": "事实未 answered 或四层不齐",
+   "flags": [
+    "probe_no_target_covered",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261102_191805_考古工作“十五五”规划将重点推进哪些项目.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.2.124.py/daosheng",
+   "engine": "unknown",
+   "quality": "verified",
+   "reason": "体力耗尽（预算截断），不视为 ready",
+   "flags": [
+    "duty_short"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261103_070416_为什么城市热岛效应在夜间比白天更明显.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "未就绪：过程合同=未通过，原始就绪=否，答案质量=unverified，题型=reasoning",
+   "flags": [
+    "candidates_backfilled(sc:8)",
+    "all_closure_unavailable",
+    "core_audit_gaps"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261103_071430_11月3日火木伴月天象如何观测.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.2.124.py/daosheng",
+   "engine": "unknown",
+   "quality": "verified",
+   "reason": "体力耗尽（预算截断），不视为 ready",
+   "flags": [
+    "duty_short"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261103_130938_最具有价值的AI应用场景有哪些.packed.json",
+   "year": "2026",
+   "source": "direct",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "未就绪：过程合同=通过，原始就绪=否，答案质量=unverified，题型=fact",
+   "flags": [
+    "duty_short",
+    "ing_rephrased_direct(85%)"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261103_134214_成本字段验证22等于几.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.2.125.py/daosheng",
+   "engine": "unknown",
+   "quality": "needs_evidence",
+   "reason": "事实证据未覆盖题面/无官方依据",
+   "flags": [
+    "duty_short",
+    "ing_rephrased_direct(73%)"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261103_145610_V22126自反馈信号验证22.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.2.126.py/daosheng",
+   "engine": "unknown",
+   "quality": "needs_evidence",
+   "reason": "事实证据未覆盖题面/无官方依据",
+   "flags": [
+    "duty_short"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261104_010923_研发是否允许使用外部云API处理非敏.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.3.0.py",
+   "engine": "unknown",
+   "quality": "unverified",
+   "reason": "未就绪：过程合同=通过，原始就绪=否，答案质量=unverified，题型=boundary",
+   "flags": [
+    "duty_short"
+   ],
+   "file_ts_basis": "name"
+  },
+  {
+   "file": "20261104_012039_质量重试是否应从事实题扩展到推理题.packed.json",
+   "year": "2026",
+   "source": "run:Meta-DGTF-V2.3.0.py",
+   "engine": "unknown",
+   "quality": "verified",
+   "reason": "体力耗尽（预算截断），不视为 ready",
+   "flags": [
+    "all_candidate_drift(71%)",
+    "duty_short"
+   ],
+   "file_ts_basis": "name"
+  }
+ ],
+ "gap_samples": {
+  "legacy_before_packed": [
+   {
+    "file": "20260928_212311_人有灵魂吗.md",
+    "kind": "md_only",
+    "reason": "legacy_before_packed",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-09-28T21:23:11",
+    "mtime": "2026-09-28T21:23:11",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20260928_220606_PNP.md",
+    "kind": "md_only",
+    "reason": "legacy_before_packed",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-09-28T22:06:06",
+    "mtime": "2026-09-28T22:06:06",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20260928_223127_PNP.md",
+    "kind": "md_only",
+    "reason": "legacy_before_packed",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-09-28T22:31:27",
+    "mtime": "2026-09-28T22:31:27",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20260928_225014_PPN.md",
+    "kind": "md_only",
+    "reason": "legacy_before_packed",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-09-28T22:50:14",
+    "mtime": "2026-09-28T22:50:14",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20260928_231908_PNP.md",
+    "kind": "md_only",
+    "reason": "legacy_before_packed",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-09-28T23:19:08",
+    "mtime": "2026-09-28T23:19:08",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20260929_004855_宇宙中是否还有其他文明，人类文明在宇宙中.md",
+    "kind": "md_only",
+    "reason": "legacy_before_packed",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-09-29T00:48:55",
+    "mtime": "2026-09-29T00:48:55",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20260929_005008_宇宙中是否还有其他文明，人类文明在宇宙中.md",
+    "kind": "md_only",
+    "reason": "legacy_before_packed",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-09-29T00:50:08",
+    "mtime": "2026-09-29T00:50:08",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20260929_005201_宇宙中是否还有其他文明，人类文明在宇宙中.md",
+    "kind": "md_only",
+    "reason": "legacy_before_packed",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-09-29T00:52:01",
+    "mtime": "2026-09-29T00:52:01",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20260929_052059_AI能否独立完成数字IC设计流程.md",
+    "kind": "md_only",
+    "reason": "legacy_before_packed",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-09-29T05:20:59",
+    "mtime": "2026-09-29T05:20:59",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20260929_053006_AI能否独立完成数字IC设计流程.md",
+    "kind": "md_only",
+    "reason": "legacy_before_packed",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-09-29T05:30:06",
+    "mtime": "2026-09-29T05:30:06",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20260929_053526_AI能否独立完成数字IC设计流程.md",
+    "kind": "md_only",
+    "reason": "legacy_before_packed",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-09-29T05:35:26",
+    "mtime": "2026-09-29T05:35:26",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20260929_053711_AI能否独立完成数字IC设计.md",
+    "kind": "md_only",
+    "reason": "legacy_before_packed",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-09-29T05:37:11",
+    "mtime": "2026-09-29T05:37:11",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20260929_054500_四模式对比分析.md",
+    "kind": "md_only",
+    "reason": "legacy_before_packed",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-09-29T05:45:00",
+    "mtime": "2026-09-29T05:52:16",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20260929_113841_在AI飞速发展的当下，我们如何与之相处.md",
+    "kind": "md_only",
+    "reason": "legacy_before_packed",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-09-29T11:38:41",
+    "mtime": "2026-09-29T11:38:41",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20260929_132911_在AI飞速发展的当下，我们如何与之相处.md",
+    "kind": "md_only",
+    "reason": "legacy_before_packed",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-09-29T13:29:11",
+    "mtime": "2026-09-29T13:29:11",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20260929_230737_在AI飞速发展的当下，我们如何与之相处.md",
+    "kind": "md_only",
+    "reason": "legacy_before_packed",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-09-29T23:07:37",
+    "mtime": "2026-09-29T23:07:37",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20260929_235008_在AI飞速发展的当下，我们如何与之相处.md",
+    "kind": "md_only",
+    "reason": "legacy_before_packed",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-09-29T23:50:08",
+    "mtime": "2026-09-29T23:50:08",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20260930_002910_在AI飞速发展的当下，我们如何与之相处.md",
+    "kind": "md_only",
+    "reason": "legacy_before_packed",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-09-30T00:29:10",
+    "mtime": "2026-09-30T00:29:10",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20260930_010533_2024年欧盟AI法案对高风险AI系统的.md",
+    "kind": "md_only",
+    "reason": "legacy_before_packed",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-09-30T01:05:33",
+    "mtime": "2026-09-30T01:05:33",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20260930_022128_复杂问题被拆成几个部分分别研究之后，剩下.md",
+    "kind": "md_only",
+    "reason": "legacy_before_packed",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-09-30T02:21:28",
+    "mtime": "2026-09-30T02:21:28",
+    "file_ts_basis": "name"
+   }
+  ],
+  "run_without_packed": [
+   {
+    "file": "20261011_185224_中微子是什么，它有什么作用？.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:元DGTF-V1.23.22.py",
+    "file_ts": "2026-10-11T18:52:24",
+    "mtime": "2026-10-11T18:52:24",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261018_085927_现在做什么能够在一年内赚到100万元.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:元DGTF-V1.23.58.py",
+    "file_ts": "2026-10-18T08:59:27",
+    "mtime": "2026-10-18T08:59:27",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261022_091642_元DGTF 四层结构分别是什么？请简短回.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:元DGTF-V1.30.0.py",
+    "file_ts": "2026-10-22T09:16:42",
+    "mtime": "2026-10-22T09:16:42",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261022_193956_HTTP 404 状态码表示什么？.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:元DGTF-V1.30.4.py",
+    "file_ts": "2026-10-22T19:39:56",
+    "mtime": "2026-10-22T19:39:56",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261023_082429_Python中len函数的作用.元.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:元DGTF-V1.30.4.py",
+    "file_ts": "2026-10-23T08:24:29",
+    "mtime": "2026-10-23T08:24:30",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261026_211212_河南挖红薯窖挖出的大遗址意味着什么？.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.2.3.py/standard",
+    "file_ts": "2026-10-26T21:12:12",
+    "mtime": "2026-10-26T21:12:12",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261026_231149_前三季度工业增加值同比增长5.3%意味着.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.2.3.py/standard",
+    "file_ts": "2026-10-26T23:11:49",
+    "mtime": "2026-10-27T05:18:34",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261027_210104_1+1等于几？.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.2.3.py/standard",
+    "file_ts": "2026-10-27T21:01:04",
+    "mtime": "2026-10-27T21:01:04",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261028_195213_“中国天眼”发现的首例脉冲星三体系统意味.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.2.18.py/standard",
+    "file_ts": "2026-10-28T19:52:13",
+    "mtime": "2026-10-28T19:52:13",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261103_235911_本地推理链路应继续使用 torch，还是.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.3.0.py",
+    "file_ts": "2026-11-03T23:59:11",
+    "mtime": "2026-11-03T23:59:11",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261105_110509_考古工作“十五五”规划将重点推进哪些项目.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.3.1.py/daosheng",
+    "file_ts": "2026-11-05T11:05:09",
+    "mtime": "2026-11-05T11:05:09",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261106_092830_Paused UI E2E.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.3.1.py/daosheng",
+    "file_ts": "2026-11-06T09:28:30",
+    "mtime": "2026-11-06T09:28:30",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261106_130455_帧栈settle后E2E.legacy.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.3.1.py/daosheng",
+    "file_ts": "2026-11-06T13:04:55",
+    "mtime": "2026-11-06T13:04:55",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261106_183417_宇宙为什么存在.legacy.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.3.1.py/daosheng",
+    "file_ts": "2026-11-06T18:34:17",
+    "mtime": "2026-11-06T18:34:17",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261109_054242_你好.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.4.1.py/daosheng",
+    "file_ts": "2026-11-09T05:42:42",
+    "mtime": "2026-11-09T05:42:42",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261120_160634_HTTP 404 状态码表示什么？.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.4.1.py/daosheng",
+    "file_ts": "2026-11-20T16:06:34",
+    "mtime": "2026-11-20T16:06:34",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261120_180023_HTTP 404 状态码表示什么？.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.4.1.py/daosheng",
+    "file_ts": "2026-11-20T18:00:23",
+    "mtime": "2026-11-20T18:00:23",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261120_194521_HTTP 404 状态码表示什么？.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.4.1.py/daosheng",
+    "file_ts": "2026-11-20T19:45:21",
+    "mtime": "2026-11-20T19:45:21",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261120_220212_为什么城市热岛效应在夜间比白天更明显.legacy.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.4.1.py/daosheng",
+    "file_ts": "2026-11-20T22:02:12",
+    "mtime": "2026-11-20T22:02:43",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261123_133111_分析一下廖威程的这份简历并给出适合他的职.legacy.md",
+    "kind": "md_only",
+    "reason": "run_without_packed",
+    "year": "2026",
+    "source": "run:Meta-DGTF-V2.4.1.py/daosheng",
+    "file_ts": "2026-11-23T13:31:11",
+    "mtime": "2026-11-23T13:31:58",
+    "file_ts_basis": "name"
+   }
+  ],
+  "packed_missing_current": [
+   {
+    "file": "20261027_210104_1+1等于几？.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T21:01:04",
+    "mtime": "2026-10-27T21:01:04",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261027_210104_1+1等于几？.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T21:01:04",
+    "mtime": "2026-10-27T21:01:04",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261027_210104_1+1等于几？.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T21:01:04",
+    "mtime": "2026-10-27T21:01:04",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261027_210104_1+1等于几？.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T21:01:04",
+    "mtime": "2026-10-27T21:01:04",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261027_210635_HTTP428状态码表示什么.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T21:06:35",
+    "mtime": "2026-10-27T21:06:35",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261027_210635_HTTP428状态码表示什么.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T21:06:35",
+    "mtime": "2026-10-27T21:06:35",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261027_210635_HTTP428状态码表示什么.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T21:06:35",
+    "mtime": "2026-10-27T21:06:35",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261027_210635_HTTP428状态码表示什么.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T21:06:35",
+    "mtime": "2026-10-27T21:06:35",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261027_212315_HTTP431状态码表示什么.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T21:23:15",
+    "mtime": "2026-10-27T21:23:16",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261027_212315_HTTP431状态码表示什么.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T21:23:15",
+    "mtime": "2026-10-27T21:23:16",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261027_212315_HTTP431状态码表示什么.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T21:23:15",
+    "mtime": "2026-10-27T21:23:16",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261027_212315_HTTP431状态码表示什么.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T21:23:15",
+    "mtime": "2026-10-27T21:23:16",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261028_195213_“中国天眼”发现的首例脉冲星三体系统意味.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-28T19:52:13",
+    "mtime": "2026-10-28T19:52:13",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261028_195213_“中国天眼”发现的首例脉冲星三体系统意味.元.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-28T19:52:13",
+    "mtime": "2026-10-28T19:52:13",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261028_195213_“中国天眼”发现的首例脉冲星三体系统意味.对撞.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-28T19:52:13",
+    "mtime": "2026-10-28T19:52:13",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261028_195213_“中国天眼”发现的首例脉冲星三体系统意味.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-28T19:52:13",
+    "mtime": "2026-10-28T19:52:13",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261029_113915_极端天气为什么越来越频繁.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-29T11:39:15",
+    "mtime": "2026-10-29T11:39:15",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261029_113915_极端天气为什么越来越频繁.研究.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-29T11:39:15",
+    "mtime": "2026-10-29T11:39:15",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261029_200502_HTTP404状态码表示什么.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-29T20:05:02",
+    "mtime": "2026-10-29T20:05:03",
+    "file_ts_basis": "name"
+   },
+   {
+    "file": "20261029_200559_HTTP404状态码表示什么.修行.md",
+    "kind": "md_only",
+    "reason": "packed_missing_current",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-29T20:05:59",
+    "mtime": "2026-10-29T20:06:00",
+    "file_ts_basis": "name"
+   }
+  ],
+  "md_missing": [
+   {
+    "file": "20261027_061718_HTTP201状态码表示什么.packed.json",
+    "kind": "packed_only",
+    "reason": "md_missing",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T06:17:18",
+    "mtime": "2026-10-27T06:17:18",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261027_082757_HTTP304状态码表示什么.packed.json",
+    "kind": "packed_only",
+    "reason": "md_missing",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T08:27:57",
+    "mtime": "2026-10-27T08:27:57",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261027_084237_HTTP301状态码表示什么.packed.json",
+    "kind": "packed_only",
+    "reason": "md_missing",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T08:42:37",
+    "mtime": "2026-10-27T08:42:38",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261027_084903_HTTP302状态码表示什么.packed.json",
+    "kind": "packed_only",
+    "reason": "md_missing",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T08:49:03",
+    "mtime": "2026-10-27T08:49:03",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261027_094951_HTTP403状态码表示什么.packed.json",
+    "kind": "packed_only",
+    "reason": "md_missing",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T09:49:51",
+    "mtime": "2026-10-27T09:49:52",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261027_095519_HTTP401状态码表示什么.packed.json",
+    "kind": "packed_only",
+    "reason": "md_missing",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T09:55:19",
+    "mtime": "2026-10-27T09:55:19",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261027_100121_HTTP402状态码表示什么.packed.json",
+    "kind": "packed_only",
+    "reason": "md_missing",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T10:01:21",
+    "mtime": "2026-10-27T10:01:22",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261027_103347_HTTP206状态码表示什么.packed.json",
+    "kind": "packed_only",
+    "reason": "md_missing",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T10:33:47",
+    "mtime": "2026-10-27T10:33:48",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261027_105538_HTTP409状态码表示什么.packed.json",
+    "kind": "packed_only",
+    "reason": "md_missing",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T10:55:38",
+    "mtime": "2026-10-27T10:55:38",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261027_124913_HTTP429状态码表示什么.packed.json",
+    "kind": "packed_only",
+    "reason": "md_missing",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T12:49:13",
+    "mtime": "2026-10-27T12:49:13",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261027_130623_HTTP503状态码表示什么.packed.json",
+    "kind": "packed_only",
+    "reason": "md_missing",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T13:06:23",
+    "mtime": "2026-10-27T13:06:24",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261027_131511_HTTP504状态码表示什么.packed.json",
+    "kind": "packed_only",
+    "reason": "md_missing",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T13:15:11",
+    "mtime": "2026-10-27T13:15:11",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261027_132316_HTTP507状态码表示什么.packed.json",
+    "kind": "packed_only",
+    "reason": "md_missing",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T13:23:16",
+    "mtime": "2026-10-27T13:23:16",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261027_133142_HTTP508状态码表示什么.packed.json",
+    "kind": "packed_only",
+    "reason": "md_missing",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T13:31:42",
+    "mtime": "2026-10-27T13:31:43",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261027_133844_HTTP511状态码表示什么.packed.json",
+    "kind": "packed_only",
+    "reason": "md_missing",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T13:38:44",
+    "mtime": "2026-10-27T13:38:44",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261027_140812_HTTP451状态码表示什么.packed.json",
+    "kind": "packed_only",
+    "reason": "md_missing",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T14:08:12",
+    "mtime": "2026-10-27T14:08:12",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261027_185553_HTTP418状态码表示什么.packed.json",
+    "kind": "packed_only",
+    "reason": "md_missing",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T18:55:53",
+    "mtime": "2026-10-27T18:55:53",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261027_190218_HTTP422状态码表示什么.packed.json",
+    "kind": "packed_only",
+    "reason": "md_missing",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T19:02:18",
+    "mtime": "2026-10-27T19:02:18",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261027_191328_HTTP421状态码表示什么.packed.json",
+    "kind": "packed_only",
+    "reason": "md_missing",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T19:13:28",
+    "mtime": "2026-10-27T19:13:28",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261027_194614_HTTP425状态码表示什么.packed.json",
+    "kind": "packed_only",
+    "reason": "md_missing",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T19:46:14",
+    "mtime": "2026-10-27T19:46:14",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   }
+  ],
+  "answer_not_ready": [
+   {
+    "file": "20261027_203744_HTTP426状态码表示什么.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T20:37:44",
+    "mtime": "2026-10-27T20:37:44",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261027_210635_HTTP428状态码表示什么.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-27T21:06:35",
+    "mtime": "2026-10-27T21:06:35",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261029_113915_极端天气为什么越来越频繁.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-10-29T11:39:15",
+    "mtime": "2026-10-29T11:39:15",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261108_181812_2024年中国GDP总量是多少亿元.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-08T18:18:12",
+    "mtime": "2026-11-08T18:18:21",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261108_181935_长江的长度是多少千米.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-08T18:19:35",
+    "mtime": "2026-11-08T18:20:03",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261108_182548_AI时代教育应优先培养什么能力请给出.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-08T18:25:48",
+    "mtime": "2026-11-08T18:26:03",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "20261113_212205_2026北京公众考古季闭幕式发布了哪些.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "direct",
+    "file_ts": "2026-11-13T21:22:05",
+    "mtime": "2026-11-13T21:22:26",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "patrol_20261114_env.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "patrol",
+    "file_ts": "2026-11-14T00:00:00",
+    "mtime": "2026-11-14T21:48:25",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "patrol_20261114_env_web.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "patrol",
+    "file_ts": "2026-11-14T00:00:00",
+    "mtime": "2026-11-14T21:59:01",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "patrol_20261114_health_web.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "patrol",
+    "file_ts": "2026-11-14T00:00:00",
+    "mtime": "2026-11-14T22:15:49",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "patrol_20261114_health_web2.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "patrol",
+    "file_ts": "2026-11-14T00:00:00",
+    "mtime": "2026-11-14T22:21:26",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "patrol_20261115_future.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "patrol",
+    "file_ts": "2026-11-15T00:00:00",
+    "mtime": "2026-11-15T20:40:08",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "patrol_20261115_philosophy.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "patrol",
+    "file_ts": "2026-11-15T00:00:00",
+    "mtime": "2026-11-15T08:34:44",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "patrol_20261115_philosophy2.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "patrol",
+    "file_ts": "2026-11-15T00:00:00",
+    "mtime": "2026-11-15T08:45:36",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "patrol_20261116_ai.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "patrol",
+    "file_ts": "2026-11-16T00:00:00",
+    "mtime": "2026-11-16T08:43:56",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "patrol_20261117_universe.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "patrol",
+    "file_ts": "2026-11-17T00:00:00",
+    "mtime": "2026-11-17T09:57:20",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "patrol_20261118_health.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "patrol",
+    "file_ts": "2026-11-18T00:00:00",
+    "mtime": "2026-11-18T10:07:01",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   },
+   {
+    "file": "patrol_20261119_psych.packed.json",
+    "kind": "packed_only",
+    "reason": "answer_not_ready",
+    "year": "2026",
+    "source": "patrol",
+    "file_ts": "2026-11-19T00:00:00",
+    "mtime": "2026-11-19T22:14:12",
+    "file_ts_basis": "name",
+    "engine": "unknown"
+   }
+  ]
+ },
  "issues": [],
  "warnings": [
   "packed 无 md：39 条",
-  "md 无 packed：1253 条",
-  "异常 run 状态：error=24, interrupted=45",
-  "重复题目：17 组",
+  "md 无 packed：1290 条",
+  "异常 run 状态：error=25, interrupted=49",
+  "重复题目：19 组",
   "needs_evidence：5",
-  "answer_ready=false：181"
+  "answer_ready=false：192"
  ],
  "recommendations": [
   "优先复核 needs_evidence：按官方源/联网策略补证，不要只改分类",
+  "answer_ready=false 中 2 条缺 answer_ready_reason，先补原因再决定是否重跑",
   "重复题可走缓存/语义去重，减少无效真跑",
   "为 packed 生成/恢复对应 md，保证产物可读",
+  "md 无 packed 按原因分层：legacy 标历史豁免，packed_missing_current 才补包",
   "排查异常 run 日志与中断原因，避免重复失败"
  ]
 }

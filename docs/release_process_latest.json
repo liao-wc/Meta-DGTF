@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.release_process.v1",
- "ts": 1795456026.1994877,
- "iso": "2026-11-24T01:47:06",
+ "ts": 1795457009.557328,
+ "iso": "2026-11-24T02:03:29",
  "engine": "dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py",
  "engine_version": "2.4.1",
  "app_version": "2.16.69",
@@ -89,22 +89,22 @@
   {
    "name": "fast_gate 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-11-24T01:45:53"
+   "detail": "2026-11-24T01:59:27"
   },
   {
    "name": "v2_tests 证据新鲜",
    "status": "FAIL",
-   "detail": "过旧（75.9h > 24h）：docs/v2_tests_latest.json"
+   "detail": "过旧（76.1h > 24h）：docs/v2_tests_latest.json"
   },
   {
    "name": "app_selftest 证据新鲜",
    "status": "FAIL",
-   "detail": "过旧（75.8h > 24h）：docs/app_selftest_latest.json"
+   "detail": "过旧（76.1h > 24h）：docs/app_selftest_latest.json"
   },
   {
    "name": "acceptance 证据新鲜",
    "status": "FAIL",
-   "detail": "过旧（75.6h > 24h）：docs/acceptance_latest.json"
+   "detail": "过旧（75.9h > 24h）：docs/acceptance_latest.json"
   },
   {
    "name": "fast_gate 引擎版本",

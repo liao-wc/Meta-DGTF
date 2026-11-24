@@ -1,0 +1,821 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261124_124406",
+  "answer_sha": "276664872f15268b",
+  "question": "本地开发时遇到依赖缺失，应该先安装还是先回退？请给出明确决策、风险和一个可验证的下一步。",
+  "answer_excerpt": "0. 能直接回答的是：现在不能判定“先安装”还是“先回退”，应先钉住当前 HEAD 与工作区状态并采集三路证据；不能回答的是：在缺少这些证据前给出安装或回退的确定顺序。\n\n1. 整合后的回答（收束）：整体判断是“先钉状态，再决定安装或回退”，不是先二选一。可执行决策：第一步运行 `git rev-parse HEAD` 与 `git status --porcelain`；后者非空时读取具体变更，再取三路证据：`git status --porcelain`、`git diff HEAD -- '*lock*'`、安装树侧 `.package-lock.json` 条目集与 `npm ls <pkg>`。判据：三路皆无该包条目，回退目标收窄为代码；任一路出现增删，回退目标是代码加锁文件两处，并先定恢复哪一层（存在／版本／依赖图哈希）。当场闭合项为报错原文、manifest 与 lockfile 的 diff、`node_modules` 下的包名与状态；必须外求项为源配置、CI 版本、同事缓存。peer 的声明位在 `package.json` 的 `peerDependencies` 段，本机读得到，不必等 ERR 码。装回后跑构建或测试只验结果出现，不是回退正确；要成为判据须先有环境侧基线记录，且该记录在动手前不存在，事后补记不能用于判当时。\n\n2. 已确定的部分：已确定不能仅凭单条 `git diff --stat` 判回退目标，因为没有 commit 参照系，上次 install 若只改写安装树、未碰 lockfile 文本，其输出与“没改过”一致；可观察判据是输出中无 lockfile 文本增删。已确定判回退目标须三路并取：`git status --porcelain`、`git diff HEAD -- '*lock*'`、安装树侧 `.package-loc",
+  "answer_summary": {
+    "question_type": "decision",
+    "answer": "0. 能直接回答的是：现在不能判定“先安装”还是“先回退”，应先钉住当前 HEAD 与工作区状态并采集三路证据；不能回答的是：在缺少这些证据前给出安装或回退的确定顺序。\n\n1. 整合后的回答（收束）：整体判断是“先钉状态，再决定安装或回退”，不是先二选一。可执行决策：第一步运行 `git rev-parse HEAD` 与 `git status --porcelain`；后者非空时读取具体变更，再取三路证据：`git status --porcelain`、`git diff HEAD -- '*lock*'`、安装树侧 `.package-lock.json` 条目集与 `npm ls <pkg>`。判据：三路皆无该包条目，回退目标收窄为代码；任一路出现增删，回退目标是代码加锁文件两处，并先定恢复哪一层（存在／版本／依赖图哈希）。当场闭合项为报错原文、manifest 与 lockfile 的 diff、`node_modules` 下的包名与状态；必须外求项为源配置、CI 版本、同事缓存。peer 的声明位在 `package.json` 的 `peerDependencies` 段，本机读得到，不必等 ERR 码。装回后跑构建或测试只验结果出现，不是回退正确；要成为判据须先有环境侧基线记录，且该记录在动手前不存在，事后补记不能用于判当时。\n\n2. 已确定的部分：已确定不能仅凭单条 `git diff --stat` 判回退目标，因为没有 commit 参照系，上次 install 若只改写安装树、未碰 lockfile 文本，其输出与“没改过”一致；可观察判据是输出中无 lockfile 文本增删。已确定判回退目标须三路并取：`git status --porcelain`、`git diff HEAD -- '*lock*'`、安装树侧 `.package-lock.json` 条目集与 `npm ls <pkg>`；可观察判据是三路是否出现该包条目增删。已确定分界落在“本机有无副本、能否执行”，不落在“重不重要”；可观察判据是 `node_modules` 下包名与状态、`npm ls <pkg>` 是否可执行。已确定 peer 声明位在 `package.json` 的 `peerDependencies` 段，本机读得到，不必等 ERR 码；可观察判据是该段是否存在并含目标包。已确定没有当场动作能把“能跑”归因到当前 commit；装回后跑构建或测试验的是结果出现，不是回退正确；可观察判据是环境侧基线记录是否在动手前已存在。已确定第一步先钉：`git rev-parse HEAD` 与 `git status --porcelain`；可观察判据是两条命令的实际输出。\n\n3. 未知/未判定：未知当前 HEAD 与工作区实际状态，因为原答案截断在“后者非空时读到”，缺少 `git status --porcelain` 的具体输出；判据是命令输出是否非空及列出哪些文件。未判定 lockfile 与安装树是否有该包增删，缺少三路并取的完整结果；判据是 `git diff HEAD -- '*lock*'` 是否显示 lockfile 文本增删、`.package-lock.json` 条目集与 `npm ls <pkg>` 是否含该包。未判定回退目标应恢复到哪一层（存在／版本／依赖图哈希），缺少安装树侧条目集与版本字段；判据是 `.package-lock.json` 条目和 `npm ls <pkg>` 输出能否定位到存在、版本或依赖图哈希差异。未判定本机能否当场闭合缺失，缺少报错原文、manifest 与 lockfile 的 diff、`node_modules` 下的包名与状态；判据是这些材料能否在本机读到并复现。未知源配置、CI 版本、同事缓存，缺少这些外部材料；判据是这些材料是否已取得并与本机结果比对。\n\n4. 残余风险：残余风险之一是即使按三路取证据，安装树侧 `.package-lock.json` 与 `npm ls <pkg>` 只覆盖本机，不能覆盖源配置、CI 版本、同事缓存，可能使安装或回退决策在环境侧不成立；可观察判据是这些外部材料是否取得并比对。残余风险之二是若已动手再补记环境侧基线，事后补记不能用于判当时，归因仍失败；可观察判据是基线记录时间是否早于安装或回退动作。残余风险之三是上次 install 若只改安装树、未碰 lockfile 文本，单条 diff 看起来“没改过”，可能误判为无需回退锁文件；可观察判据是 `.package-lock.json` 条目集与 `npm ls <pkg>` 是否显示该包变化。残余风险之四是 peer 声明本机可读，但依赖图哈希层级未定，可能恢复错层级；可观察判据是恢复层级字段是否明确到存在／版本／依赖图哈希。\n\n5. 证伪条件：对“不能仅凭单条 `git diff --stat` 判回退目标”的证伪条件是：若给出明确 commit 参照系，且单条输出能显示 lockfile 文本增删并定位该包，则该具体场景出现反例；可观察判据是命令含 commit 参照系且输出含目标包 lockfile 增删。对“三路皆无该包条目则回退目标收窄为代码”的证伪条件是：若三路皆无该包条目但后续仍因锁文件相关差异失败，则出现反例；可观察判据是三路输出均为空而后续失败点指向锁文件。对“任一路出现增删则回退目标是代码加锁文件两处”的证伪条件是：若增删条目属于无关包且 `npm ls <pkg>` 显示目标包无变化，则目标包的回退目标不应扩到锁文件；可观察判据是增删包名与目标包名不同。对“没有当场动作能把能跑归因到当前 commit”的证伪条件是：若存在动手前环境侧基线记录，且记录含 HEAD、lockfile、安装树状态，装回后构建或测试结果与该基线可比对一致，则出现反例；可观察判据是记录时间早于动作且内容可逐项比对。对“分界在本机有无副本、能否执行”的证伪条件是：若本机有副本且可执行，但当场仍必须外求源配置、CI 版本或同事缓存才能闭合，则该分界出现反例；可观察判据是 `node_modules` 有包、`npm ls <pkg>` 可执行，但闭合仍缺外部材料。\n\n6. 保留的张力/悬置：张力之一是问题要求“先安装还是先回退”的二选一，而证据边界要求先钉状态与三路证据；已裁决为先钉，不先安装也不先回退，保留理由是没有 commit 参照系和安装树侧证据时，单条 diff 不能区分“只改安装树”与“没改过”；可观察判据是三路证据是否出现该包条目增删。张力之二是当场闭合与外求的边界；已裁决为本机有副本、可执行的部分当场闭合，源配置、CI 版本、同事缓存必须外求，保留理由是 peer 声明本机可读不等于依赖图完整；可观察判据是 `package.json` 的 `peerDependencies` 段是否存在，以及外部材料是否取得。张力之三是“重不重要”与“本机有无副本、能否执行”的分界；已裁决为按可执行性分界，保留理由是原答案明确不落在重不重要；可观察判据是 `node_modules` 包名状态与 `npm ls <pkg>` 是否可执行。张力之四是“装回后构建或测试通过”与“回退正确”的悬置；已裁决为结果出现不等于回退正确，保留理由是缺事前基线记录，事后补记不能判当时；可观察判据是基线记录是否在动手前存在且可逐项比对。",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": false,
+    "process_ready": false,
+    "answer_quality": "unverified",
+    "stop_reason": "预算用尽（已用 799007/940000 tokens；答案预留 150000 tokens，B 模式第 5 波），提前收尾",
+    "depth": {
+      "structured_chars": 6142,
+      "citations": 2,
+      "layers": 4,
+      "layers_standard": 3,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "回答契约已补齐；内容仍需外部验证",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "has_answer": true,
+    "no_answer": false
+  },
+  "answer_source": "",
+  "answer_status": "",
+  "answer_quality": "unverified",
+  "answer_contract": {},
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 13 · & 3 · 线头 5\n\n【锚点】当下要处理：本地开发缺依赖时，先补装还是先退回能跑的状态，并据此定取舍、说风险、留一个能验证的下一步\n\n【候选】\n  [0×0] 缺的是哪个包还没说清：直接依赖、传递依赖、peer/optional 依赖，三条路处理方式完全不同，现在按一个词在决策。（此处无据，等具体包名）  属性◈阴展开\n  [0×1] 「回退」退到哪儿没定：退代码、退锁文件、退 node_modules 和本地缓存，三者代价差一个量级，混着说会选错  ⚡& 属性◈阴展开\n  [0×0] 动手前没人看锁文件有没有被改。若上次 install 已悄悄改过 lockfile，回退点本身是脏的  属性◈阴展开\n  [0×0] 失败原因可能是网络或私有源权限，不是版本冲突。这两种情况下「再装一次」的效果正相反，报错文本还没摆出来  属性◈阴展开\n  [0×0] 这台机器和同事机器的源配置、离线缓存是否一致没进视野。别人装得上、你装不上，问题就不在依赖本身  属性◈阴展开\n  [0×0] 团队和 CI 钉的版本是否与你本地一致未知。你补装的那一版可能把 CI 弄红，而本地一切正常  属性◈阴展开\n  [0×0] 缺依赖和最近那次改动是不是同源没查。若是上一步升级带崩的，补装是在给错误的方向打补丁  属性◈阴展开\n  [1×1] 问法把选择压成二选一：先补装，还是先退回能跑的状态  属性◈阳展开\n  [1×1] 存在「能跑的状态」这件事本身已显形——否则不会提回退。说明之前有一套可用的依赖树  属性◈阳展开\n  [1×1] 场景限定在本地开发，不是 CI、不是生产。试错代价有上限，可以先做小动作再决定  属性◈阳展开\n  [1×1] 交付形状已经定死：明确决策、风险、一个可验证的下一步，三样缺一不可  属性◈阳展开\n  [1×0] 仓库里有先例：ADR-0001 先把外部提案的来源登记下来，状态「已接受」，随后才全量落地优化。先留记录再动手，这个仓认这套  ⚡& 属性◈阳展开\n  [1×0] Docs 仓 PR #172203「js文档优化」由 lixiaoying25 一天前提交，状态「已开启」，还没合并。本地与主干可能不同步，回退到主干未必回到你昨天能跑的那一版——不确定这个 PR 是否动到依赖清单  ⚡& 属性◈阳展开\n\n【ing 对撞】\n一、两端各自把话说完。\n\n0 端要说的不是「我不知道」，是「我没翻」——包里缺的是直接依赖还是 peer/optional、lockfile 有没有被上次 install 改过、报错原文长什么样、本机与同事的源配置和缓存是否一致、团队和 CI 钉的版本是否与你本地对齐、这次缺依赖是不是上一步改动带崩的。这六条都不是信息不存在，是信息在手上没打开。\n\n1 端要说的不是「我正确」，是「我已经省掉了选择」：问法被压成二选一，「能跑的状态」被当成既存事实，场景被限在本地，交付被定成决策／风险／可验证的下一步三件。它的力量在于你不用再决定要不要说风险——格式已经规定了。\n\n二、各推到极端。\n\n0 推到极端：六条全要先变成事实再动手。六步侦查，每步都可能牵出新问题，决策被无限推迟；而「能跑的状态」在这段时间里可能因别的原因坏掉。0 的极端是拖延的合法化——总还有一条没看。\n\n1 推到极端：完全按形状走，不回头补任何 0。接受二选一、假定回退点干净、假定本地即全部，交三件套。结果是格式完整、依据全空的决策书，三样都在，没有一样撑得住追问。1 的极端是合规的空壳。\n\n三、找反转点。\n\n第一个反转：0 的六条不平等，变现成本差一个量级。报错原文、lockfile diff 是几秒钟；源配置对比、CI 版本对齐是几分钟；改动溯源可能半小时。0 看似一整块未定，内部有严格价格梯度。二选一问不出来，不是因为 0 太多，是没先花十秒把最便宜那条翻成事实。\n\n第二个反转：1 的四件事有固定次序，由外往里收——交付格式最先到，场景限定其次，二选一再次，最后才隐含假定「有个能跑的状态」。所以你答这道题时是在最里层作答，外面两层已经在替你做判断。\n\n第三个反转：0 和 1 不是前后关系，是同时在场。你不是「先搜集再决策」，你是「在已被收窄的",
+        "answer_sha": "25abfc7506c020fb",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 13,
+          "amps": 3,
+          "threads": 5,
+          "suspensions": 1
+        },
+        "stop_reason": "预算用尽（已用 799007/940000 tokens；答案预留 150000 tokens，B 模式第 5 波），提前收尾\n  本轮显形：& 3 / 线头 5 / 悬置 1 / 探针 3\n  未生质量：real",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 14 · & 4 · 线头 2\n\n【锚点】当下要处理：在「先装」和「先退」之间排先后之前，先把「这个缺包是哪一种」定下来；否则先后这个问法本身排不出来。\n\n【候选】\n  [1×1] 先把缺包分类定成可执行的三分支：lockfile 有该条目但目录缺＝曾被挤掉；两处皆无＝从未装上；只在间接段出现＝传递或 peer。（落在「先装还是先退排不出来，因为缺包是哪一种没定」上）  属性◈阳展开\n  [1×0] 分类判据只能给出「曾是」或「从没有」，给不出「是 peer 仍是传递」的细分。要分这两种，得读报错的 ERR 码，本机文本里没有  ⚡& 属性◈阳展开\n  [1×0] 回退范围先定成一层：这次只恢复存在（把包装回目录），不追版本、不追依赖图哈希。理由是后两层在覆盖式 install 之前没被记录，现在追只是猜  ⚡& 属性◈阳展开\n  [1×0] 先钉 HEAD sha，再翻。顺序不是姿态问题：lockfile 哈希和三行快照要挂在同一个 sha 上才有意义，不然答回来时指向的已经不是当初那个对象  ⚡& 属性◈阳展开\n  [1×0] 第一步只有两条命令：`git rev-parse HEAD` 和 `git status --porcelain`。后者非空说明工作区已有未提交改动，先处理它，否则本机翻出的 diff 混着自己刚碰过的痕迹  ⚡& 属性◈阳展开\n  [1×0] 授权这一格可以当场判成「制度空白」而不是「待查」：翻 CODEOWNERS 与 CONTRIBUTING，没有 lockfile 评审约定，就写明「无成文约定」，不再挂着等人答  ⚡& 属性◈阳展开\n  [1×0] 外发问句要钉四样：HEAD sha、lockfile 哈希、node 与 npm 版本、缺包名。答回时用 `git cat-file -e <sha>` 验对象还在，不在就重发  ⚡& 属性◈阳展开\n  [0×1] 缺包「从未装上」和「被人删掉」在动作上分不出轻重：前者补装是加，后者补装是盖，两种风险不同，但本机只能读出现在没有  ⚡& 属性◈阴展开\n  [0×0] `.package-lock.json` 是唯一还留着上一次安装树形状的文件，而它会在覆盖式 install 那一刻被重写。它的有效期到动手为止，这个期限没有任何东西记录  属性◈阴展开\n  [0×1] 若判成 peer 依赖，补装它本身可能是错的动作——peer 缺通常是宿主 manifest 没声明，装到自己的 node_modules 里会遮住真正的问题。这条没进过任何一层的动作表  ⚡& 属性◈阴展开\n  [0×1] 复裁轮要定成 0 或 1，但「先装还是先退」这个问法本身在 peer 情形下不成立：没有可退的版本，也没该装的声明位。此处不是裁不了，是问题在被分类定下来之前就已经换了对象  ⚡& 属性◈阴展开\n  [0×0] 谁有权改 lockfile，本地翻不到答案，只能翻到「有没有成文规则」。没有规则不等于谁都能改，这一格空着，判成哪一端都会踩到它  属性◈阴展开\n  [0×0] 真实报错文本始终没出现。所有关于 404、版本冲突、缺 peer、缓存损坏的分支，到现在都是按经验排的，没有一条被现场文本确认过  属性◈阴展开\n  [0×1] 下一步可以验证的东西只有一件：装回后跑一次构建或测试，看报错是否消失。它验的是「能跑」，不是「回退对不对」——这两件事到现在还是同一件  ⚡& 属性◈阴展开\n\n【ing 对撞】\n一、先把两端的承重点摆出来：它们不是同一个东西，所以「对称二选一」这个形状先塌了。\n\n0 端（退）的承重点是「历史里有过那个包」——`git log -- '*lock*'` 能翻出一个带该条目的旧 lockfile，退才有对象。1 端（装）的承重点是「声明位写着它」——`package.json` 的 dependencies/devDependencies 里有这一行，才知道装什么版本、装到哪层。这两个承重点由不同的文件供着，缺一个就塌一端，而且塌的不是同一边。上游把两端并排放，说的是证据等级不同（可回看 vs 只有当下）；这里塌的是更前面一层：两端各自站着的柱子不是同一根。\n",
+        "answer_sha": "3a0e116d1af8b88a",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 42,
+          "amps": 12,
+          "threads": 7,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 799007/940000 tokens；答案预留 150000 tokens，B 模式第 5 波），提前收尾",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 13 · & 0 · 线头 0\n\n【锚点】本地开发时遇到依赖缺失，应该先安装还是先回退？请给出明确决策、风险和一个可验证的下一步。\n\n【候选】\n  [0×1] 证据的稀缺性来源不同：一边按耗时定价，另一边点出 `.package-lock.json` 会被覆盖式重装改写，读一次少一次。耗时刻度装不下这种消耗  ⚡& 属性◈阴展开\n  [0×1] 「能跑不可自证」两边都写了，落点不同：一边是错位（回退动 commit，判据看环境），一边是上限（本机没有 CI 那个解析器）。两种定位指向不同收尾动作  ⚡& 属性◈阴展开\n  [0×1] 缺包分类能不能当场定，两边相反：一边说 `npm ls` 的 missing 层级位置当场可判，一边说没有真实报错文本就只能等。这条冲突一直没裁  ⚡& 属性◈阴展开\n  [0×1] 「问题本身可能不成立」只有一边留了出口（optional 的平台条件依赖，本机有、CI 没有是常态）。另一边的全部推理都建立在「确实缺」上  ⚡& 属性◈阴展开\n  [0×1] 本机结论的失效边界有两个来源：一处是人（同事缓存、源配置），一处是构建拓扑（monorepo hoist）。两边各写一处，没人说这是两条边界  ⚡& 属性◈阴展开\n  [0×0] 没人被指派做判决。取证项越列越长，越需要一个说「这算恢复了」的人；两边都只写了取证和等待，没写谁签字  属性◈阴展开\n  [0×0] 三条待等的时限不同，谁先回话会决定走装还是走退。顺序由回话速度决定，不由判据决定，这一层没排过  属性◈阴展开\n  [0×0] 两边都把动作排在本机取证之后：先钉住当前 HEAD、先跑三段命令，再谈装或退。取证优先这一条已经定下来\n  [1×1] 两边都不把回退当单个动作：回退目标是由证据决定的范围——代码、锁文件、依赖图哈希层，先定恢复哪一层  属性◈阳展开\n  [0×0] 主干在动，两边都当既成条件而非待查项，处理方式因此一致：记录此刻的 HEAD，不谈追上主干\n  [0×0] 当场能闭合的是工作区状态、锁文件文本、安装树三项，其余需外求。这条分界两边都认，只是叫法不同\n  [1×0] 两边都没给「能跑」的当场判据，都停在「可比对」上没有说成「已验证」。这是共同悬置，不是遗漏  ⚡& 属性◈阳展开\n  [1×1] 外发问话两边都空着：都知道要问人，都没写问什么。这件事被一起搁下  属性◈阳展开\n\n【ing 对撞】\n一、两端各自把话说完。\n\n0 端把价格梯度执行到底，会说出一件它自己没写的事：它排的是「翻什么」，没排「什么时候翻」。六条里 `git diff --stat` 和读 `node_modules` 现状都在「几秒」这一档，可同一档里一条读多少次都不变，另一条只要 install 跑过就不再是原来那份。0 端按耗时排序，把这两条当成同价，实际上它们只在「读起来快」这一点上同价。\n\n1 端把「文本／解析」这条线切到底，会说出一件它自己也没写的事：它的四格其实是两刀切的，一刀是文本/解析，一刀是可复核/只有当下，两刀不重合。第三格（git 不可见·本机）被划成「没人认领」，理由不是它不在本机，是它不可事后复核。可第一格里也有不可复核的东西——工作区当前状态就是当下的，`status --porcelain` 一跑完，任何一次 checkout 都会让它作废。所以「可复核」不落在格子上，落在读数上。\n\n二、各推到极端。\n\n0 推到极端是「凡是秒级能读的全读一遍再动手」。这个次序在「读完再动手」上是对的，在「按价格排」上是错的：它会把 git 里的文本排在安装树快照前面，两条都便宜，可后者读晚了就没了。极端 0 交付的是一份完整、自洽、当场可复核、但漏掉了唯一会消失那一项的记录。\n\n1 推到极端是「全部按可复核性分级，不可复核的记下来就算处理完」。问题是记下来的快照没人能复核，等于把判断权交给一份谁都无法验证的笔记；而且它把「记下来」和「判完了」混成一件事——快照只能证明此刻存在什么，证明不了何时被摘掉。\n\n三、找反转点。\n\n第一个反转：耗时和失效方式是两根轴，不是一根。- `git diff --stat`：低耗时、不失效，明天再跑还是那个结",
+        "answer_sha": "9ab8f631b3402605",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 43,
+          "amps": 5,
+          "threads": 6,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 799007/940000 tokens；答案预留 150000 tokens，B 模式第 5 波），提前收尾",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 11 · & 4 · 线头 3\n\n【锚点】本地开发时遇到依赖缺失，应该先安装还是先回退？请给出明确决策、风险和一个可验证的下一步。\n\n【候选】\n  [1×0] 「缺」被拆成三种可查现场：锁文件有条目而目录没有、两处都无、只在间接段出现；三种现场配三种动作，这条拆分所有切面都认  ⚡& 属性◈阳展开\n  [1×1] 整批收敛到一个不用等任何人回话的起点：先跑三条只读命令，读出的空与非空决定后面是写还是等  属性◈阳展开\n  [1×1] 「能跑」当场判不了、只能留可复核的记录，这已是共识；剩下的分歧只在记录放哪儿，不在要不要留  属性◈阳展开\n  [1×1] 有时限的部分全在本机，没有时限的部分全要别人回话；负担分界落在「要不要等人」，不落在难易  属性◈阳展开\n  [1×0] 报错原文是唯一一处补上就能同时解开依赖类别、四支判据和装/退选择的信息，其余每条只解开一件事  ⚡& 属性◈阳展开\n  [0×0] node_modules 那一项在截断处停住，能定到包名还是只到目录存在没显形；三态判据里那一态因此还不可用  属性◈阴展开\n  [0×0] 子问题4同时挂在「已答」和「延迟」两张单上，重叠没消；整套状态只有答与未答两格，装不下「原则可答、时机另说」  属性◈阴展开\n  [0×0] 这几个切面都在「先取证再动作」这一族里，没有一条从团队授权或紧迫程度切进去；为什么恰是它们，答案在这里  属性◈阴展开\n  [0×0] 三条要外发的问题都没有收件人：人称只有「我」和「对方」，「对方」没有角色、没有回执格式，问了不算问到  属性◈阴展开\n  [0×0] 整批的确定性是纸面的：所有「可判」结论都挂在已定义、未执行的命令上，命令会跑出什么值，现在一条都不知道  属性◈阴展开\n  [0×0] 这次算不算阻塞（卡住联调，还是能挂半小时问人）没进任何一层；没有它，「等多久」没有基准，「要不要停手」也没依据  属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完。\n\n整体要说的是：我成立的机制是「后一层改前一层」，不是「局部相加」。这句元层已经说过，但它没说的是——这个机制要求整体能指出「哪一层改了哪一层」。整批里明确标出的改写只有一处（ADR 那一层被折成现场三行，接口没处理），其余改写都没标。所以整体宣称自己有修改权，实际留下痕迹的只有一次。\n\n局部要说的是：我只能答「我有什么」，答不了「我为什么是这一层」。entry=0 能列出六条成本差一个量级，说不出为什么是它而不是 entry=1 的判据单向来垫底。entry=both 能说四字段行是接口的第一个实例，说不出这行为什么该由它而不是 entry=1 的降级链来产。局部对自己被选中的理由，一句都没有。\n\n二、各推到极端。\n\n整体推到极端：如果「后层有权改前层」执行到底，最后一层的依据就是全部依据。而最后一层的依据是一条没核过的 PR 状态（#172203 一天前、已开启、未合并）。那么整批的权威挂在一件未核事实上——这条被核出来，整批可撤。整体推到极端是自我撤销的。\n\n局部推到极端：每个局部都坚持自己恰好是整体的那一块。这时暴露出局部之间有一处直接对立，被整体压平了：entry=1 明说 ADR-0001 不该接这次判定（「不是接口没定义，是这类事实不该往那个登记里塞」），entry=both 明说四字段行就是 ADR 转接处接口的第一个实例。一个说不接，一个说接上了。整体把这两句都收进「接口缺口」一个说法里，对立就被改成了并列。这是整体修改权的一次实际使用，不是覆盖，是压平。\n\n三、找反转点。\n\n整体的力量来自覆盖，局部的力量来自各自成立。但覆盖这个动作不在任何局部里——没有一条局部说过「我被改写过」。所以覆盖是整体单方面的动作。\n\n于是反转在这里：整体无法用局部证明自己覆盖得对。它能证明的只有「我有权覆盖」。而元层自己承认，最后一次覆盖的依据未核。所以整体对局部的关系，是「有权覆盖」而不是「覆盖正确」。这两件事常被当成一件。\n\n四、让对撞生成新东西。\n\n生成物：整体与局部的关系不是包含，是覆盖。包含会消灭被包含者的独立性，覆盖不会——覆盖留下旧层，只取消它的承重权。所以「all 包含了我没包含的什",
+        "answer_sha": "9f7ebdd36970a61a",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 26,
+          "amps": 8,
+          "threads": 6,
+          "suspensions": 1
+        },
+        "stop_reason": "预算用尽（已用 799007/940000 tokens；答案预留 150000 tokens，B 模式第 5 波），提前收尾",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "0. 能直接回答的是：现在不能判定“先安装”还是“先回退”，应先钉住当前 HEAD 与工作区状态并采集三路证据；不能回答的是：在缺少这些证据前给出安装或回退的确定顺序。\n\n1. 整合后的回答（收束）：整体判断是“先钉状态，再决定安装或回退”，不是先二选一。可执行决策：第一步运行 `git rev-parse HEAD` 与 `git status --porcelain`；后者非空时读取具体变更，再取三路证据：`git status --porcelain`、`git diff HEAD -- '*lock*'`、安装树侧 `.package-lock.json` 条目集与 `npm ls <pkg>`。判据：三路皆无该包条目，回退目标收窄为代码；任一路出现增删，回退目标是代码加锁文件两处，并先定恢复哪一层（存在／版本／依赖图哈希）。当场闭合项为报错原文、manifest 与 lockfile 的 diff、`node_modules` 下的包名与状态；必须外求项为源配置、CI 版本、同事缓存。peer 的声明位在 `package.json` 的 `peerDependencies` 段，本机读得到，不必等 ERR 码。装回后跑构建或测试只验结果出现，不是回退正确；要成为判据须先有环境侧基线记录，且该记录在动手前不存在，事后补记不能用于判当时。\n\n2. 已确定的部分：已确定不能仅凭单条 `git diff --stat` 判回退目标，因为没有 commit 参照系，上次 install 若只改写安装树、未碰 lockfile 文本，其输出与“没改过”一致；可观察判据是输出中无 lockfile 文本增删。已确定判回退目标须三路并取：`git status --porcelain`、`git diff HEAD -- '*lock*'`、安装树侧 `.package-lock.json` 条目集与 `npm ls <pkg>`；可观察判据是三路是否出现该包条目增删。已确定分界落在“本机有无副本、能否执行”，不落在“重不重要”；可观察判据是 `node_modules` 下包名与状态、`npm ls <pkg>` 是否可执行。已确定 peer 声明位在 `package.json` 的 `peerDependencies` 段，本机读得到，不必等 ERR 码；可观察判据是该段是否存在并含目标包。已确定没有当场动作能把“能跑”归因到当前 commit；装回后跑构建或测试验的是结果出现，不是回退正确；可观察判据是环境侧基线记录是否在动手前已存在。已确定第一步先钉：`git rev-parse HEAD` 与 `git status --porcelain`；可观察判据是两条命令的实际输出。\n\n3. 未知/未判定：未知当前 HEAD 与工作区实际状态，因为原答案截断在“后者非空时读到”，缺少 `git status --porcelain` 的具体输出；判据是命令输出是否非空及列出哪些文件。未判定 lockfile 与安装树是否有该包增删，缺少三路并取的完整结果；判据是 `git diff HEAD -- '*lock*'` 是否显示 lockfile 文本增删、`.package-lock.json` 条目集与 `npm ls <pkg>` 是否含该包。未判定回退目标应恢复到哪一层（存在／版本／依赖图哈希），缺少安装树侧条目集与版本字段；判据是 `.package-lock.json` 条目和 `npm ls <pkg>` 输出能否定位到存在、版本或依赖图哈希差异。未判定本机能否当场闭合缺失，缺少报错原文、manifest 与 lockfile 的 diff、`node_modules` 下的包名与状态；判据是这些材料能否在本机读到并复现。未知源配置、CI 版本、同事缓存，缺少这些外部材料；判据是这些材料是否已取得并与本机结果比对。\n\n4. 残余风险：残余风险之一是即使按三路取证据，安装树侧 `.package-lock.json` 与 `npm ls <pkg>` 只覆盖本机，不能覆盖源配置、CI 版本、同事缓存，可能使安装或回退决策在环境侧不成立；可观察判据是这些外部材料是否取得并比对。残余风险之二是若已动手再补记环境侧基线，事后补记不能用于判当时，归因仍失败；可观察判据是基线记录时间是否早于安装或回退动作。残余风险之三是上次 install 若只改安装树、未碰 lockfile 文本，单条 diff 看起来“没改过”，可能误判为无需回退锁文件；可观察判据是 `.package-lock.json` 条目集与 `npm ls <pkg>` 是否显示该包变化。残余风险之四是 peer 声明本机可读，但依赖图哈希层级未定，可能恢复错层级；可观察判据是恢复层级字段是否明确到存在／版本／依赖图哈希。\n\n5. 证伪条件：对“不能仅凭单条 `git diff --stat` 判回退目标”的证伪条件是：若给出明确 commit 参照系，且单条输出能显示 lockfile 文本增删并定位该包，则该具体场景出现反例；可观察判据是命令含 commit 参照系且输出含目标包 lockfile 增删。对“三路皆无该包条目则回退目标收窄为代码”的证伪条件是：若三路皆无该包条目但后续仍因锁文件相关差异失败，则出现反例；可观察判据是三路输出均为空而后续失败点指向锁文件。对“任一路出现增删则回退目标是代码加锁文件两处”的证伪条件是：若增删条目属于无关包且 `npm ls <pkg>` 显示目标包无变化，则目标包的回退目标不应扩到锁文件；可观察判据是增删包名与目标包名不同。对“没有当场动作能把能跑归因到当前 commit”的证伪条件是：若存在动手前环境侧基线记录，且记录含 HEAD、lockfile、安装树状态，装回后构建或测试结果与该基线可比对一致，则出现反例；可观察判据是记录时间早于动作且内容可逐项比对。对“分界在本机有无副本、能否执行”的证伪条件是：若本机有副本且可执行，但当场仍必须外求源配置、CI 版本或同事缓存才能闭合，则该分界出现反例；可观察判据是 `node_modules` 有包、`npm ls <pkg>` 可执行，但闭合仍缺外部材料。\n\n6. 保留的张力/悬置：张力之一是问题要求“先安装还是先回退”的二选一，而证据边界要求先钉状态与三路证据；已裁决为先钉，不先安装也不先回退，保留理由是没有 commit 参照系和安装树侧证据时，单条 diff 不能区分“只改安装树”与“没改过”；可观察判据是三路证据是否出现该包条目增删。张力之二是当场闭合与外求的边界；已裁决为本机有副本、可执行的部分当场闭合，源配置、CI 版本、同事缓存必须外求，保留理由是 peer 声明本机可读不等于依赖图完整；可观察判据是 `package.json` 的 `peerDependencies` 段是否存在，以及外部材料是否取得。张力之三是“重不重要”与“本机有无副本、能否执行”的分界；已裁决为按可执行性分界，保留理由是原答案明确不落在重不重要；可观察判据是 `node_modules` 包名状态与 `npm ls <pkg>` 是否可执行。张力之四是“装回后构建或测试通过”与“回退正确”的悬置；已裁决为结果出现不等于回退正确，保留理由是缺事前基线记录，事后补记不能判当时；可观察判据是基线记录是否在动手前存在且可逐项比对。",
+      "answer_sha": "10aa059423aa063b",
+      "answer_source": "legacy_native",
+      "answer_status": "unknown",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "route_completed",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "本地开发时遇到依赖缺失，应该先安装还是先回退？请给出明确决策、风险和一个可验证的下一步。",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": true,
+            "hit": "整合",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 3096,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-24T12:59:47",
+      "trace_id": "route"
+    },
+    "convergence_answer": {
+      "answer": "0. 能直接回答的是：现在不能判定“先安装”还是“先回退”，应先钉住当前 HEAD 与工作区状态并采集三路证据；不能回答的是：在缺少这些证据前给出安装或回退的确定顺序。\n\n1. 整合后的回答（收束）：整体判断是“先钉状态，再决定安装或回退”，不是先二选一。可执行决策：第一步运行 `git rev-parse HEAD` 与 `git status --porcelain`；后者非空时读取具体变更，再取三路证据：`git status --porcelain`、`git diff HEAD -- '*lock*'`、安装树侧 `.package-lock.json` 条目集与 `npm ls <pkg>`。判据：三路皆无该包条目，回退目标收窄为代码；任一路出现增删，回退目标是代码加锁文件两处，并先定恢复哪一层（存在／版本／依赖图哈希）。当场闭合项为报错原文、manifest 与 lockfile 的 diff、`node_modules` 下的包名与状态；必须外求项为源配置、CI 版本、同事缓存。peer 的声明位在 `package.json` 的 `peerDependencies` 段，本机读得到，不必等 ERR 码。装回后跑构建或测试只验结果出现，不是回退正确；要成为判据须先有环境侧基线记录，且该记录在动手前不存在，事后补记不能用于判当时。\n\n2. 已确定的部分：已确定不能仅凭单条 `git diff --stat` 判回退目标，因为没有 commit 参照系，上次 install 若只改写安装树、未碰 lockfile 文本，其输出与“没改过”一致；可观察判据是输出中无 lockfile 文本增删。已确定判回退目标须三路并取：`git status --porcelain`、`git diff HEAD -- '*lock*'`、安装树侧 `.package-lock.json` 条目集与 `npm ls <pkg>`；可观察判据是三路是否出现该包条目增删。已确定分界落在“本机有无副本、能否执行”，不落在“重不重要”；可观察判据是 `node_modules` 下包名与状态、`npm ls <pkg>` 是否可执行。已确定 peer 声明位在 `package.json` 的 `peerDependencies` 段，本机读得到，不必等 ERR 码；可观察判据是该段是否存在并含目标包。已确定没有当场动作能把“能跑”归因到当前 commit；装回后跑构建或测试验的是结果出现，不是回退正确；可观察判据是环境侧基线记录是否在动手前已存在。已确定第一步先钉：`git rev-parse HEAD` 与 `git status --porcelain`；可观察判据是两条命令的实际输出。\n\n3. 未知/未判定：未知当前 HEAD 与工作区实际状态，因为原答案截断在“后者非空时读到”，缺少 `git status --porcelain` 的具体输出；判据是命令输出是否非空及列出哪些文件。未判定 lockfile 与安装树是否有该包增删，缺少三路并取的完整结果；判据是 `git diff HEAD -- '*lock*'` 是否显示 lockfile 文本增删、`.package-lock.json` 条目集与 `npm ls <pkg>` 是否含该包。未判定回退目标应恢复到哪一层（存在／版本／依赖图哈希），缺少安装树侧条目集与版本字段；判据是 `.package-lock.json` 条目和 `npm ls <pkg>` 输出能否定位到存在、版本或依赖图哈希差异。未判定本机能否当场闭合缺失，缺少报错原文、manifest 与 lockfile 的 diff、`node_modules` 下的包名与状态；判据是这些材料能否在本机读到并复现。未知源配置、CI 版本、同事缓存，缺少这些外部材料；判据是这些材料是否已取得并与本机结果比对。\n\n4. 残余风险：残余风险之一是即使按三路取证据，安装树侧 `.package-lock.json` 与 `npm ls <pkg>` 只覆盖本机，不能覆盖源配置、CI 版本、同事缓存，可能使安装或回退决策在环境侧不成立；可观察判据是这些外部材料是否取得并比对。残余风险之二是若已动手再补记环境侧基线，事后补记不能用于判当时，归因仍失败；可观察判据是基线记录时间是否早于安装或回退动作。残余风险之三是上次 install 若只改安装树、未碰 lockfile 文本，单条 diff 看起来“没改过”，可能误判为无需回退锁文件；可观察判据是 `.package-lock.json` 条目集与 `npm ls <pkg>` 是否显示该包变化。残余风险之四是 peer 声明本机可读，但依赖图哈希层级未定，可能恢复错层级；可观察判据是恢复层级字段是否明确到存在／版本／依赖图哈希。\n\n5. 证伪条件：对“不能仅凭单条 `git diff --stat` 判回退目标”的证伪条件是：若给出明确 commit 参照系，且单条输出能显示 lockfile 文本增删并定位该包，则该具体场景出现反例；可观察判据是命令含 commit 参照系且输出含目标包 lockfile 增删。对“三路皆无该包条目则回退目标收窄为代码”的证伪条件是：若三路皆无该包条目但后续仍因锁文件相关差异失败，则出现反例；可观察判据是三路输出均为空而后续失败点指向锁文件。对“任一路出现增删则回退目标是代码加锁文件两处”的证伪条件是：若增删条目属于无关包且 `npm ls <pkg>` 显示目标包无变化，则目标包的回退目标不应扩到锁文件；可观察判据是增删包名与目标包名不同。对“没有当场动作能把能跑归因到当前 commit”的证伪条件是：若存在动手前环境侧基线记录，且记录含 HEAD、lockfile、安装树状态，装回后构建或测试结果与该基线可比对一致，则出现反例；可观察判据是记录时间早于动作且内容可逐项比对。对“分界在本机有无副本、能否执行”的证伪条件是：若本机有副本且可执行，但当场仍必须外求源配置、CI 版本或同事缓存才能闭合，则该分界出现反例；可观察判据是 `node_modules` 有包、`npm ls <pkg>` 可执行，但闭合仍缺外部材料。\n\n6. 保留的张力/悬置：张力之一是问题要求“先安装还是先回退”的二选一，而证据边界要求先钉状态与三路证据；已裁决为先钉，不先安装也不先回退，保留理由是没有 commit 参照系和安装树侧证据时，单条 diff 不能区分“只改安装树”与“没改过”；可观察判据是三路证据是否出现该包条目增删。张力之二是当场闭合与外求的边界；已裁决为本机有副本、可执行的部分当场闭合，源配置、CI 版本、同事缓存必须外求，保留理由是 peer 声明本机可读不等于依赖图完整；可观察判据是 `package.json` 的 `peerDependencies` 段是否存在，以及外部材料是否取得。张力之三是“重不重要”与“本机有无副本、能否执行”的分界；已裁决为按可执行性分界，保留理由是原答案明确不落在重不重要；可观察判据是 `node_modules` 包名状态与 `npm ls <pkg>` 是否可执行。张力之四是“装回后构建或测试通过”与“回退正确”的悬置；已裁决为结果出现不等于回退正确，保留理由是缺事前基线记录，事后补记不能判当时；可观察判据是基线记录是否在动手前存在且可逐项比对。",
+      "answer_sha": "10aa059423aa063b",
+      "answer_source": "legacy_native",
+      "status": "converged",
+      "solve_stop": false,
+      "converge_stop": true,
+      "thesis_converged": true,
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "命题收敛且回答契约完整",
+      "completed_at": "2026-11-24T12:59:47",
+      "trace_id": "convergence"
+    },
+    "stop_answer": {},
+    "final": {
+      "answer": "0. 能直接回答的是：现在不能判定“先安装”还是“先回退”，应先钉住当前 HEAD 与工作区状态并采集三路证据；不能回答的是：在缺少这些证据前给出安装或回退的确定顺序。\n\n1. 整合后的回答（收束）：整体判断是“先钉状态，再决定安装或回退”，不是先二选一。可执行决策：第一步运行 `git rev-parse HEAD` 与 `git status --porcelain`；后者非空时读取具体变更，再取三路证据：`git status --porcelain`、`git diff HEAD -- '*lock*'`、安装树侧 `.package-lock.json` 条目集与 `npm ls <pkg>`。判据：三路皆无该包条目，回退目标收窄为代码；任一路出现增删，回退目标是代码加锁文件两处，并先定恢复哪一层（存在／版本／依赖图哈希）。当场闭合项为报错原文、manifest 与 lockfile 的 diff、`node_modules` 下的包名与状态；必须外求项为源配置、CI 版本、同事缓存。peer 的声明位在 `package.json` 的 `peerDependencies` 段，本机读得到，不必等 ERR 码。装回后跑构建或测试只验结果出现，不是回退正确；要成为判据须先有环境侧基线记录，且该记录在动手前不存在，事后补记不能用于判当时。\n\n2. 已确定的部分：已确定不能仅凭单条 `git diff --stat` 判回退目标，因为没有 commit 参照系，上次 install 若只改写安装树、未碰 lockfile 文本，其输出与“没改过”一致；可观察判据是输出中无 lockfile 文本增删。已确定判回退目标须三路并取：`git status --porcelain`、`git diff HEAD -- '*lock*'`、安装树侧 `.package-lock.json` 条目集与 `npm ls <pkg>`；可观察判据是三路是否出现该包条目增删。已确定分界落在“本机有无副本、能否执行”，不落在“重不重要”；可观察判据是 `node_modules` 下包名与状态、`npm ls <pkg>` 是否可执行。已确定 peer 声明位在 `package.json` 的 `peerDependencies` 段，本机读得到，不必等 ERR 码；可观察判据是该段是否存在并含目标包。已确定没有当场动作能把“能跑”归因到当前 commit；装回后跑构建或测试验的是结果出现，不是回退正确；可观察判据是环境侧基线记录是否在动手前已存在。已确定第一步先钉：`git rev-parse HEAD` 与 `git status --porcelain`；可观察判据是两条命令的实际输出。\n\n3. 未知/未判定：未知当前 HEAD 与工作区实际状态，因为原答案截断在“后者非空时读到”，缺少 `git status --porcelain` 的具体输出；判据是命令输出是否非空及列出哪些文件。未判定 lockfile 与安装树是否有该包增删，缺少三路并取的完整结果；判据是 `git diff HEAD -- '*lock*'` 是否显示 lockfile 文本增删、`.package-lock.json` 条目集与 `npm ls <pkg>` 是否含该包。未判定回退目标应恢复到哪一层（存在／版本／依赖图哈希），缺少安装树侧条目集与版本字段；判据是 `.package-lock.json` 条目和 `npm ls <pkg>` 输出能否定位到存在、版本或依赖图哈希差异。未判定本机能否当场闭合缺失，缺少报错原文、manifest 与 lockfile 的 diff、`node_modules` 下的包名与状态；判据是这些材料能否在本机读到并复现。未知源配置、CI 版本、同事缓存，缺少这些外部材料；判据是这些材料是否已取得并与本机结果比对。\n\n4. 残余风险：残余风险之一是即使按三路取证据，安装树侧 `.package-lock.json` 与 `npm ls <pkg>` 只覆盖本机，不能覆盖源配置、CI 版本、同事缓存，可能使安装或回退决策在环境侧不成立；可观察判据是这些外部材料是否取得并比对。残余风险之二是若已动手再补记环境侧基线，事后补记不能用于判当时，归因仍失败；可观察判据是基线记录时间是否早于安装或回退动作。残余风险之三是上次 install 若只改安装树、未碰 lockfile 文本，单条 diff 看起来“没改过”，可能误判为无需回退锁文件；可观察判据是 `.package-lock.json` 条目集与 `npm ls <pkg>` 是否显示该包变化。残余风险之四是 peer 声明本机可读，但依赖图哈希层级未定，可能恢复错层级；可观察判据是恢复层级字段是否明确到存在／版本／依赖图哈希。\n\n5. 证伪条件：对“不能仅凭单条 `git diff --stat` 判回退目标”的证伪条件是：若给出明确 commit 参照系，且单条输出能显示 lockfile 文本增删并定位该包，则该具体场景出现反例；可观察判据是命令含 commit 参照系且输出含目标包 lockfile 增删。对“三路皆无该包条目则回退目标收窄为代码”的证伪条件是：若三路皆无该包条目但后续仍因锁文件相关差异失败，则出现反例；可观察判据是三路输出均为空而后续失败点指向锁文件。对“任一路出现增删则回退目标是代码加锁文件两处”的证伪条件是：若增删条目属于无关包且 `npm ls <pkg>` 显示目标包无变化，则目标包的回退目标不应扩到锁文件；可观察判据是增删包名与目标包名不同。对“没有当场动作能把能跑归因到当前 commit”的证伪条件是：若存在动手前环境侧基线记录，且记录含 HEAD、lockfile、安装树状态，装回后构建或测试结果与该基线可比对一致，则出现反例；可观察判据是记录时间早于动作且内容可逐项比对。对“分界在本机有无副本、能否执行”的证伪条件是：若本机有副本且可执行，但当场仍必须外求源配置、CI 版本或同事缓存才能闭合，则该分界出现反例；可观察判据是 `node_modules` 有包、`npm ls <pkg>` 可执行，但闭合仍缺外部材料。\n\n6. 保留的张力/悬置：张力之一是问题要求“先安装还是先回退”的二选一，而证据边界要求先钉状态与三路证据；已裁决为先钉，不先安装也不先回退，保留理由是没有 commit 参照系和安装树侧证据时，单条 diff 不能区分“只改安装树”与“没改过”；可观察判据是三路证据是否出现该包条目增删。张力之二是当场闭合与外求的边界；已裁决为本机有副本、可执行的部分当场闭合，源配置、CI 版本、同事缓存必须外求，保留理由是 peer 声明本机可读不等于依赖图完整；可观察判据是 `package.json` 的 `peerDependencies` 段是否存在，以及外部材料是否取得。张力之三是“重不重要”与“本机有无副本、能否执行”的分界；已裁决为按可执行性分界，保留理由是原答案明确不落在重不重要；可观察判据是 `node_modules` 包名状态与 `npm ls <pkg>` 是否可执行。张力之四是“装回后构建或测试通过”与“回退正确”的悬置；已裁决为结果出现不等于回退正确，保留理由是缺事前基线记录，事后补记不能判当时；可观察判据是基线记录是否在动手前存在且可逐项比对。",
+      "answer_sha": "10aa059423aa063b",
+      "answer_source": "legacy_native",
+      "answer_status": "unknown",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "0",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 3,
+        "layer": "both",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 5,
+        "layer": "0",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-24T12:59:47",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 6,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": "both",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 8,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 9,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-24T12:59:47",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 10,
+        "layer": "both",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-24T12:59:47",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 11,
+        "layer": "all",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-24T12:59:47",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 12,
+        "layer": "both",
+        "action": "jump_request",
+        "why": "1 后对撞线为空，回跳 both 补张力",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 13,
+        "layer": "both",
+        "action": "auto_reentry",
+        "why": "1 后对撞线为空，回跳 both 补张力",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 14,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 15,
+        "layer": "both",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 16,
+        "layer": "all",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 17,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 18,
+        "layer": "both",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 19,
+        "layer": "all",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 20,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 21,
+        "layer": "both",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 22,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 23,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-24T12:59:47",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 24,
+        "layer": "both",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-24T12:59:47",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 25,
+        "layer": "all",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-24T12:59:47",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 26,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 27,
+        "layer": "both",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 28,
+        "layer": "all",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 29,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 30,
+        "layer": "both",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 31,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-24T12:59:47",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 32,
+        "layer": "both",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-24T12:59:47",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 33,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 34,
+        "layer": "both",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 35,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-24T12:59:47",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 36,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-24T12:59:47",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 37,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-24T12:59:47",
+        "answer_sha": "25abfc7506c020fb",
+        "counts": {
+          "candidates": 13,
+          "amps": 3,
+          "threads": 5,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 38,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-24T12:59:47",
+        "answer_sha": "3a0e116d1af8b88a",
+        "counts": {
+          "candidates": 42,
+          "amps": 12,
+          "threads": 7,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 39,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-24T12:59:47",
+        "answer_sha": "9ab8f631b3402605",
+        "counts": {
+          "candidates": 43,
+          "amps": 5,
+          "threads": 6,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 40,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-24T12:59:47",
+        "answer_sha": "9f7ebdd36970a61a",
+        "counts": {
+          "candidates": 26,
+          "amps": 8,
+          "threads": 6,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 41,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-24T12:59:47",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "10aa059423aa063b"
+      },
+      {
+        "seq": 42,
+        "layer": null,
+        "action": "convergence_answer",
+        "why": "命题收敛且回答契约完整",
+        "at": "2026-11-24T12:59:47",
+        "status": "converged",
+        "answer_sha": "10aa059423aa063b"
+      }
+    ],
+    "trace_n": 42,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-24T12:59:47"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": true,
+    "solve_stop": false,
+    "converge_stop": true,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": false,
+    "action": "stop",
+    "checkpoint_only": false,
+    "route_end_reached": true,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": true,
+    "has_answer": true,
+    "reason": "命题收敛且回答契约完整",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 3096,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "unsolved",
+        "reason": "答案未给出“先安装还是先回退”的明确决策，而是以证据不足为由拒绝二选一，仅提供先钉状态再采集证据的流程，未满足问题要求的明确决策。"
+      },
+      "qwen": {
+        "label": "partial",
+        "reason": "答案给出了先钉状态再决策的流程和风险，但未明确回答“先安装还是先回退”的二选一，也未提供可验证的下一步动作。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "fail",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "fail",
+      "self_eval": {
+        "label": "partial",
+        "reason": "答案给出了先钉状态再决策的流程、残余风险与 git 命令式可验证下一步，但回避了“先安装还是先回退”的明确二选一决策，仅部分满足题意。",
+        "explicit": true
+      },
+      "reason": "规则验证因 evidence_n=0 判 fail，AI 双评 dsh=unsolved 与 qwen=partial 分歧且 qwen 回退同源 dsh-deepseek 致独立性受损，外部基准 not_matched 未覆盖本题，三项虽齐全但结论不一致，且答案未给出安装/回退的明确决策。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-84e964e9-954f-4127-afd2-aea56a42ebd6",
+      "completed_at": "2026-11-24T12:59:47"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-24T12:59:47"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261124_124406",
+    "md": "20261124_125823_本地开发时遇到依赖缺失应该先安装还是先.md",
+    "md_sha256": "e4e4b45555f0e6a37cdea6e15a28cc101884efc5c2001ee84093321dfa38257e",
+    "packed": "20261124_125823_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
+    "packed_sha256": "77bf4671c21531e3f48b7cc9375185998a80212ac2ae33c4f29e675948b06ad7",
+    "git_sha": "fec37658",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 3096,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案未给出“先安装还是先回退”的明确决策，而是以证据不足为由拒绝二选一，仅提供先钉状态再采集证据的流程，未满足问题要求的明确决策。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案给出了先钉状态再决策的流程和风险，但未明确回答“先安装还是先回退”的二选一，也未提供可验证的下一步动作。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "fail",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "fail",
+        "self_eval": {
+          "label": "partial",
+          "reason": "答案给出了先钉状态再决策的流程、残余风险与 git 命令式可验证下一步，但回避了“先安装还是先回退”的明确二选一决策，仅部分满足题意。",
+          "explicit": true
+        },
+        "reason": "规则验证因 evidence_n=0 判 fail，AI 双评 dsh=unsolved 与 qwen=partial 分歧且 qwen 回退同源 dsh-deepseek 致独立性受损，外部基准 not_matched 未覆盖本题，三项虽齐全但结论不一致，且答案未给出安装/回退的明确决策。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-84e964e9-954f-4127-afd2-aea56a42ebd6",
+        "completed_at": "2026-11-24T12:59:47"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-24T12:59:47"
+    },
+    "ai": {
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "unsolved",
+          "reason": "答案未给出“先安装还是先回退”的明确决策，而是以证据不足为由拒绝二选一，仅提供先钉状态再采集证据的流程，未满足问题要求的明确决策。"
+        },
+        "qwen": {
+          "label": "partial",
+          "reason": "答案给出了先钉状态再决策的流程和风险，但未明确回答“先安装还是先回退”的二选一，也未提供可验证的下一步动作。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}
