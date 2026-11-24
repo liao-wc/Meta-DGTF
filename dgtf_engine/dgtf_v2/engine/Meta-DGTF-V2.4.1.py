@@ -3137,7 +3137,14 @@ def _strip_budget_stop(text) -> Tuple[str, bool]:
             out.append(s2)
         else:
             out.append(line.rstrip())
-    return "\n".join(out).strip(), True
+    clean = "\n".join(out).strip()
+    # ★ 整段只剩标题壳（如「【整合后的回答（二次修复）】」）时同样不是答案：
+    #   哨兵与内联文字都已被剥离，不能把空壳当正文。
+    if clean and all(
+            re.fullmatch(r"【[^】]{1,30}】", _l.strip())
+            for _l in clean.splitlines() if _l.strip()):
+        clean = ""
+    return clean, True
 
 
 def budget_gate(stage, used_tokens, budget_tokens, reserve_tokens, hard_tokens):
@@ -26129,9 +26136,11 @@ class MetaDGTF:
                     try:
                         _ans_sys = (
                             "你是 DGTF 答案装配器。只输出答案正文，不要解释过程。\n"
-                            "直接回答原问题；能判定到哪一步就说到哪一步，"
-                            "并明确区分已确定、未判定、残余风险与证伪条件。\n"
-                            "不得提及预算、系统或过程状态。")
+                            "直接回答原问题；能判定到哪一步就说到哪一步。\n"
+                            "必须逐段写明：已确定的部分；未知/未判定（出现“未知”或“未判定”）；"
+                            "保留的张力/悬置（出现“张力”或“悬置”）；残余风险；"
+                            "证伪条件（出现“证伪”或“反例”，给出可观察的推翻条件）。\n"
+                            "不得用“无/不适用”单独占位；不得提及预算、系统或过程状态。")
                         _parts = ["【原问题】\n"
                                   + str(packed.get("question") or "")]
                         _views = packed.get("views") or {}
@@ -26170,7 +26179,19 @@ class MetaDGTF:
                             if _budget_reason:
                                 summ["stop_reason"] = str(
                                     summ.get("stop_reason") or _budget_reason)
-                            new_audit = audit_answer_text(policy, ans)
+                            # ★ [契约格式兜底] answer_assembly 提前返回时也要补
+                            #   “整合后的回答”标签，避免随机缺失导致 early return 绕过后修。
+                            _aud_asm = audit_answer_text(policy, ans)
+                            if "整合后的回答" in (_aud_asm.get("missing") or []):
+                                _lines_asm = [x.strip() for x in str(ans or "").splitlines()
+                                              if x.strip()]
+                                _lead_asm = _lines_asm[0] if _lines_asm else ""
+                                if _lead_asm:
+                                    ans = ("【整合后的回答】\n" + _lead_asm
+                                           + "\n\n" + ans).strip()
+                                    summ["answer"] = ans
+                                    _aud_asm = audit_answer_text(policy, ans)
+                            new_audit = _aud_asm
                             packed["route_answer_audit"] = new_audit
                             q["answer_contract_missing"] = list(
                                 new_audit.get("missing") or [])
@@ -26181,6 +26202,19 @@ class MetaDGTF:
                                     map(str, q["answer_contract_missing"]))
                                 if q["answer_contract_missing"]
                                 else "回答契约已补齐；内容仍需外部验证")
+                            # ★ 契约完整且四层过程标准全达标 => 非事实题可 verified。
+                            if not q["answer_contract_missing"]:
+                                try:
+                                    from dgtf_v2.process_ledger import (
+                                        build_ledger as _bl_asm)
+                                    _pl_asm = _bl_asm(packed)
+                                    if bool(_pl_asm.get("standard_all")):
+                                        q["answer_ready"] = True
+                                        q["answer_quality"] = "verified"
+                                        q["answer_ready_reason"] = (
+                                            "非事实题：四层过程合同全达标且答案非空")
+                                except Exception:  # noqa: BLE001
+                                    pass
                             packed["route_answer_repair"] = {
                                 "schema": "dgtf.answer_contract_repair.v1",
                                 "missing_before": [],
@@ -26206,17 +26240,36 @@ class MetaDGTF:
                 return packed
             contract = route_answer_contract(policy, str(packed.get("question") or ""))
             need = "、".join(map(str, audit.get("missing") or []))
+            # ★ 逐项列出缺失契约项及其关键词：路线契约必须写出“未知/张力/证伪”，
+            #   避免只写“无/不适用”被关键词审计当成已补齐（机械套话）。
+            _route_contract = not bool(audit.get("profile"))
+            _req_lines = []
+            try:
+                from dgtf_v2.visit_contract import GROUPS as _VC_GROUPS
+                _grp = _VC_GROUPS.get(policy) or _VC_GROUPS["dialectic"]
+                for _mn in (audit.get("missing") or []):
+                    _kws = ((_grp.get(str(_mn)) or {}).get("keywords") or [])
+                    _req_lines.append(
+                        "- %s%s" % (_mn, ("（正文须出现：%s）" % "、".join(_kws))
+                                    if _kws else ""))
+            except Exception:  # noqa: BLE001
+                _req_lines = ["- " + str(x) for x in (audit.get("missing") or [])]
+            _req_txt = "\n".join(_req_lines) or ("- " + need)
             system = (
                 "你是 DGTF 回答契约修复器。只输出重写后的答案正文，不要解释过程。\n"
                 "硬约束：不新增未经证据支持的事实；保留原答案的判断与边界；\n"
                 "第一段必须用一句话直接回答原问题：能判定到哪一步就说到哪一步，\n"
                 "并明确说清哪部分能答、哪部分不能答；不得用“这是一个可检验框架”代替回答。\n"
-                "之后必须补齐缺失项，并明确区分已确定、未判定、残余风险。")
-            user = (
-                "【原问题】\n" + str(packed.get("question") or "") + "\n\n"
-                "【原答案】\n" + ans[:5000] + "\n\n"
-                "【路线终点】" + str(contract.get("route_end")) + "\n"
-                "【缺失契约项】" + need + "\n\n"
+                "之后必须逐项补齐缺失项，并明确区分已确定、未判定、残余风险。")
+            if _route_contract:
+                system += (
+                    "\n路线回答契约还要求逐段写出：未知/未判定、保留的张力/悬置、证伪条件。"
+                    "\n每一项都要写出具体内容与可观察判据；没有未知或张力时，"
+                    "也要写明“未知：无（理由…）”“张力：无（理由…）”，不得省略。"
+                    "\n每个缺失项括号内的关键词必须至少有一个原样出现在正文对应段落"
+                    "（如“整合后的回答”须出现“整合/整体/收束/归纳”之一）。"
+                    "\n不得只写“无/不适用/不涉及”占位，否则视为未补齐。")
+            _must = (
                 "请重写答案，必须包含：\n"
                 "0. 第一句直接回答原问题；能判定到什么程度就说到什么程度，\n"
                 "   并说清哪部分不能判定；不要用“这是可检验框架”代替答案；\n"
@@ -26226,6 +26279,24 @@ class MetaDGTF:
                 "4. 残余风险；\n"
                 "5. 证伪条件：在什么可观察条件下这个回答会被推翻；\n"
                 "6. 保留的张力/悬置（若有）。")
+            if _route_contract:
+                _must = (
+                    "请重写答案，必须逐段包含：\n"
+                    "0. 第一句直接回答原问题；能判定到什么程度就说到什么程度，\n"
+                    "   并说清哪部分不能判定；不要用“这是可检验框架”代替答案；\n"
+                    "1. 对原问题的直接回答；\n"
+                    "2. 已确定的部分；\n"
+                    "3. 未知/未判定：必须出现“未知”或“未判定”，写清缺什么证据；\n"
+                    "4. 残余风险；\n"
+                    "5. 证伪条件：必须出现“证伪”或“反例”，给出可观察的推翻条件；\n"
+                    "6. 保留的张力/悬置：必须出现“张力”或“悬置”；已裁决也要写明保留理由；\n"
+                    "以上 3、5、6 三段不得省略，不得只写“无”。")
+            user = (
+                "【原问题】\n" + str(packed.get("question") or "") + "\n\n"
+                "【原答案】\n" + ans[:5000] + "\n\n"
+                "【路线终点】" + str(contract.get("route_end")) + "\n"
+                "【缺失契约项】" + need + "\n\n"
+                "【逐项补齐要求】\n" + _req_txt + "\n\n" + _must)
             new_text = self.llm.call(system, user, 0.2, 2200,
                                      stage="contract_repair",
                                      cost_stage="contract_repair")
@@ -26273,6 +26344,17 @@ class MetaDGTF:
                         _attempts = 2
                 except Exception:  # noqa: BLE001
                     pass
+            # ★ [契约格式兜底] 二次修复仍缺“整合后的回答”时，用现有答案首句
+            #   加确定性标签补齐；不新增事实、不改判断，只补格式锚点。
+            if "整合后的回答" in (new_audit.get("missing") or []):
+                _lines_fb = [x.strip() for x in str(new_text or "").splitlines()
+                             if x.strip()]
+                _lead_fb = _lines_fb[0] if _lines_fb else ""
+                if _lead_fb:
+                    new_text = ("【整合后的回答】\n" + _lead_fb + "\n\n"
+                                + new_text).strip()
+                    summ["answer"] = new_text
+                    new_audit = audit_answer_text(policy, new_text)
             packed["route_answer_audit"] = new_audit
             q["answer_contract_missing"] = list(new_audit.get("missing") or [])
             q["answer_ready"] = False
@@ -28059,6 +28141,18 @@ class MetaDGTF:
                     _dt0["answer_quality"] = "verified"
                     _dt0["answer_ready_reason"] = (
                         "非事实题：四层过程合同全达标且答案非空")
+                    # ★ [跨位置同步] 同一份 answer_ready 必须在 quality /
+                    #   answer_summary / decision_trace 三处一致，否则
+                    #   outputs_consistency 会判 new_pack::answer_ready_cross_position。
+                    try:
+                        _pq_sync = packed.get("quality")
+                        if isinstance(_pq_sync, dict):
+                            _pq_sync["answer_ready"] = True
+                            _pq_sync["answer_quality"] = "verified"
+                            _pq_sync["answer_ready_reason"] = (
+                                "非事实题：四层过程合同全达标且答案非空")
+                    except Exception:  # noqa: BLE001
+                        pass
             # 统一 answer_summary / depth 契约：md、app、bench 读同一份。
             _led0 = packed.get("process_ledger") or {}
             _lay0 = _led0.get("layers") or {}

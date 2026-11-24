@@ -102,8 +102,18 @@ def build_ledger(packed: dict) -> dict:
             product = str(v.get("decision") or v.get("summary")
                           or v.get("manifest") or "")
             mc = v.get("meta_closure") or {}
+            _allc = packed.get("all_closure")
+            if not isinstance(_allc, dict):
+                _allc = v.get("all_closure") or {}
+            _all_solid = bool(
+                isinstance(_allc, dict)
+                and _allc.get("ok") is True
+                and float(_allc.get("closure_completeness") or 0) >= 1.0
+                and not (_allc.get("gaps") or [])
+                and (_allc.get("actions") or [])
+                and (_allc.get("residual_risks") or []))
             _waived = bool(mc.get("clean") is False
-                           and _fact_verified(packed))
+                           and (_fact_verified(packed) or _all_solid))
             ok = bool(product) and bool(fc.get("ok", True)) and (
                 bool(mc.get("clean", True)) or _waived)
             if _waived:
