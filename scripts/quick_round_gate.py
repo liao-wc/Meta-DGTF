@@ -19,6 +19,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "quick_gate_latest.json"
+KPI_JSON = ROOT / "docs" / "quality_kpi_latest.json"
+# 质量 KPI 只告警、不阻断：阈值用于提示口径漂移，不作硬门禁。
+QUALITY_READY_MIN = 15.0
+QUALITY_CONTRACT_MISSING_MAX = 40
 
 
 def _run(name: str, cmd: list[str], timeout: int = 900) -> dict:
@@ -46,6 +50,71 @@ def _run(name: str, cmd: list[str], timeout: int = 900) -> dict:
     except Exception as exc:  # noqa: BLE001
         return {"name": name, "ok": False, "rc": -1,
                 "sec": round(time.time() - t0, 1), "tail": str(exc)[:500]}
+
+
+def _quality_kpi_check() -> dict:
+    """只读质量 KPI 巡检：刷新 docs/quality_kpi_latest.json，仅告警不阻断。
+
+    ready 率或表达契约缺失产物条数越界时返回 WARN；脚本本身失败/旧产物
+    缺字段也只告警，避免历史 outputs 让增量门禁变红或变慢。
+    """
+    t0 = time.time()
+    warnings: list[str] = []
+    rc = 0
+    tail = ""
+    recent: dict = {}
+    try:
+        p = subprocess.run(
+            [sys.executable, "-X", "utf8", "scripts/audit_quality_kpi.py",
+             "--json-out", "docs/quality_kpi_latest.json"],
+            cwd=str(ROOT), capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=300)
+        rc = p.returncode
+        tail = ((p.stdout or "") + "\n" + (p.stderr or "")).strip()[-1200:]
+        if rc != 0:
+            # 审计失败时 latest.json 可能是旧产物；不拿旧数据判断阈值，避免误报。
+            return {"name": "quality_kpi", "ok": True, "warn": True, "rc": rc,
+                    "warnings": ["audit_quality_kpi 退出码 %d，跳过阈值判断" % rc],
+                    "sec": round(time.time() - t0, 1), "tail": tail}
+    except subprocess.TimeoutExpired:
+        return {"name": "quality_kpi", "ok": True, "warn": True, "rc": -1,
+                "warnings": ["audit_quality_kpi 超时（>300s），仅告警"],
+                "sec": round(time.time() - t0, 1), "tail": "timeout"}
+    except Exception as exc:  # noqa: BLE001
+        return {"name": "quality_kpi", "ok": True, "warn": True, "rc": -1,
+                "warnings": ["audit_quality_kpi 无法运行：%s" % str(exc)[:200]],
+                "sec": round(time.time() - t0, 1), "tail": str(exc)[:500]}
+    try:
+        data = json.loads(KPI_JSON.read_text(encoding="utf-8"))
+        recent = data.get("recent") or {}
+    except Exception as exc:  # noqa: BLE001
+        warnings.append("质量 KPI 结果不可读：%s" % str(exc)[:160])
+        recent = {}
+    if recent:
+        with_pack = int(recent.get("with_pack") or 0)
+        ready_rate = float(recent.get("ready_rate") or 0.0)
+        # 口径：缺失「产物条数」（同一条产物多处缺失只计一次），不是缺失项
+        # 总数；旧 JSON 无该字段时回退到审计报告的分类计数。
+        missing_docs = recent.get("contract_missing_docs")
+        if missing_docs is None:
+            _cats = recent.get("cats") or {}
+            missing_docs = _cats.get("表达契约（缺失/修复）", 0)
+        missing_total = int(missing_docs or 0)
+        if with_pack <= 0:
+            warnings.append("最近产物无 packed 样本（主产物 %s）"
+                            % recent.get("main"))
+        else:
+            if ready_rate < QUALITY_READY_MIN:
+                warnings.append("ready 率 %.1f%% < %.1f%%"
+                                % (ready_rate, QUALITY_READY_MIN))
+            if missing_total > QUALITY_CONTRACT_MISSING_MAX:
+                warnings.append("表达契约缺失产物 %d 条 > %d"
+                                % (missing_total, QUALITY_CONTRACT_MISSING_MAX))
+    return {"name": "quality_kpi", "ok": True, "warn": bool(warnings),
+            "rc": rc, "warnings": warnings, "ready_rate": recent.get("ready_rate"),
+            "with_pack": recent.get("with_pack"),
+            "contract_missing_docs": recent.get("contract_missing_docs"),
+            "sec": round(time.time() - t0, 1), "tail": tail}
 
 
 def main() -> int:
@@ -100,6 +169,9 @@ def main() -> int:
     else:
         for n, c in tasks:
             rows.append(_run(n, c))
+    # 质量 KPI 只读巡检：独立于 tasks 执行，ok 恒为 True，仅把阈值越界写进
+    # warnings（ready<15% 或表达契约缺失>40 条），绝不参与 ok 判定。
+    rows.append(_quality_kpi_check())
     rows.sort(key=lambda x: x["name"])
     ok = all(r["ok"] for r in rows)
     out = {"schema": "dgtf.quick_gate.v1", "ok": ok,
@@ -108,10 +180,14 @@ def main() -> int:
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1),
                    encoding="utf-8")
     for r in rows:
+        state = "FAIL" if not r["ok"] else ("WARN" if r.get("warn") else "PASS")
         print("%-18s %s  %6.1fs  rc=%s" % (
-            r["name"], "PASS" if r["ok"] else "FAIL", r["sec"], r["rc"]))
+            r["name"], state, r["sec"], r["rc"]))
         if not r["ok"]:
             print((r["tail"] or "")[-800:])
+        elif r.get("warn"):
+            for _w in (r.get("warnings") or []):
+                print("  WARN  " + str(_w))
     print("QUICK GATE %s  %.1fs" % ("PASS" if ok else "FAIL", out["elapsed_s"]))
     return 0 if ok else 1
 

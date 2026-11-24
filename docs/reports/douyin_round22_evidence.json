@@ -1,0 +1,29 @@
+{
+ "schema": "dgtf.douyin_round22.v1",
+ "at": "2026-11-24T01:24:00+08:00",
+ "app": "2.16.68",
+ "account": {
+  "douyin_id": "56194174820",
+  "user": "用户688425845903"
+ },
+ "upload": {
+  "video": "docs/reports/douyin_day1_video_20261124.mp4",
+  "uploaded": true,
+  "page": "https://creator.douyin.com/creator-micro/content/post/video",
+  "title": "我电脑里有个智能体，在没人管的时候干活",
+  "declaration": "内容由AI生成",
+  "visibility": "公开",
+  "publish_clicked": true
+ },
+ "blocker": {
+  "kind": "sms_verification",
+  "phone": "132******30",
+  "message": "发布时抖音要求输入手机验证码，属于本人安全验证"
+ },
+ "published": false,
+ "human_action_required": true,
+ "evidence": {
+  "publish_page": "docs/reports/douyin_publish_sms_20261124.png"
+ },
+ "next": "用户在 SA Edge 窗口输入手机短信验证码后，SA 验证作品是否发布成功并读取数据"
+}

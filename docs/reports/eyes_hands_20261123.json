@@ -1,0 +1,222 @@
+{
+ "schema": "dgtf.eyes_hands_20261123.v1",
+ "app": "2.16.46",
+ "commit": "93c566d31215",
+ "practice": {
+  "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice\\roundtrip.txt",
+  "screen": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice\\screen.png",
+  "checks": [
+   {
+    "name": "file_roundtrip",
+    "ok": true,
+    "sha256": "fde256c23ba98498"
+   },
+   {
+    "name": "screen_observation",
+    "ok": true,
+    "bytes": 787694
+   },
+   {
+    "name": "desktop_observation",
+    "ok": true,
+    "screen": [
+     1920,
+     1080
+    ],
+    "cursor": [
+     1575,
+     622
+    ]
+   },
+   {
+    "name": "command_probe",
+    "ok": true,
+    "stdout": "sa-practice-ok"
+   },
+   {
+    "name": "local_eyes",
+    "ok": true,
+    "local_ocr": false,
+    "ocr_text": ""
+   },
+   {
+    "name": "local_hands",
+    "ok": true
+   }
+  ],
+  "eyes_hands": {
+   "schema": "meta_dgtf.eyes_hands.v1",
+   "at": "2026-11-23T23:24:01",
+   "available": {
+    "ok": true,
+    "modules": {
+     "pyautogui": true,
+     "PIL": true,
+     "mss": true,
+     "cv2": false,
+     "rapidocr_onnxruntime": false,
+     "pytesseract": false,
+     "uiautomation": true,
+     "pynput": true
+    },
+    "eyes": true,
+    "local_ocr": false,
+    "hands": true,
+    "at": "2026-11-23T23:24:01"
+   },
+   "eyes": {
+    "ok": true,
+    "screenshot": {
+     "ok": true,
+     "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice\\screen_eye.png",
+     "bytes": 663154,
+     "engine": "mss"
+    },
+    "ocr_test": {
+     "ok": false,
+     "engine": "rapidocr",
+     "text": null,
+     "error": "ModuleNotFoundError: No module named 'rapidocr_onnxruntime'"
+    },
+    "ocr_reads_sa": false
+   },
+   "hands": {
+    "ok": true,
+    "screen": [
+     1920,
+     1080
+    ],
+    "before": [
+     1575,
+     622
+    ],
+    "moved": [
+     960,
+     540
+    ]
+   },
+   "ok": true,
+   "local_ocr_ok": false,
+   "ocr_text": ""
+  },
+  "ok": true
+ },
+ "quiz": {
+  "score": 5,
+  "total": 5,
+  "ok": true,
+  "rows": [
+   {
+    "q": "本机显卡是什么",
+    "ok": true,
+    "expected": [
+     "1660",
+     "GTX"
+    ],
+    "answer": "显卡：IddDesk Device、NVIDIA GeForce GTX 1660 Ti、Honor Virtual Display Device",
+    "domain": "hardware"
+   },
+   {
+    "q": "本机内存多大",
+    "ok": true,
+    "expected": [
+     "GB"
+    ],
+    "answer": "内存：{\"total_gb\": 34.23, \"available_gb\": 16.46}",
+    "domain": "hardware"
+   },
+   {
+    "q": "本机磁盘",
+    "ok": true,
+    "expected": [
+     "D:"
+    ],
+    "answer": "磁盘：C:\\ 28.0GB 可用；D:\\ 273.2GB 可用；E:\\ 166.5GB 可用",
+    "domain": "hardware"
+   },
+   {
+    "q": "底层代码有哪些核心模块",
+    "ok": true,
+    "expected": [
+     "loop.py",
+     "self_kernel.py"
+    ],
+    "answer": "底层代码知识：359 个 Python 文件、186 个类、3332 个函数、200 个入口；核心模块 12 个。报告：D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\SA底层代码学习_20261123.md\n核心模块：loop.py、goal_store.py、safety.py、worktree.py、policy.py、action_governor.py、self_kernel.py、self_iteration.py、learning_agenda.py、host_profile.py",
+    "domain": "code_deep"
+   },
+   {
+    "q": "你学过什么",
+    "ok": true,
+    "expected": [
+     "学习事实",
+     "深度"
+    ],
+    "answer": "我已经积累了 83 条学习事实，当前阶段「开放探索」。覆盖：入口语义、应用目录、底层代码、底层原理、跨模块闭环、开发环境、磁盘占用、文档清点、环境变量、用户目录、目录清点、本机硬件、硬件细节、网络接口、网络使用、进程细节、运行进程、项目全貌、系统服务、服务细节、系统软件、启动任务、工具细节、原理验证。已深读 12 个核心模块。",
+    "domain": "memory"
+   }
+  ]
+ },
+ "vision": {
+  "schema": "meta_dgtf.eyes_hands.v1",
+  "at": "2026-11-23T23:24:03",
+  "available": {
+   "ok": true,
+   "modules": {
+    "pyautogui": true,
+    "PIL": true,
+    "mss": true,
+    "cv2": false,
+    "rapidocr_onnxruntime": false,
+    "pytesseract": false,
+    "uiautomation": true,
+    "pynput": true
+   },
+   "eyes": true,
+   "local_ocr": false,
+   "hands": true,
+   "at": "2026-11-23T23:24:03"
+  },
+  "eyes": {
+   "ok": true,
+   "screenshot": {
+    "ok": true,
+    "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice\\screen_eye.png",
+    "bytes": 691910,
+    "engine": "mss"
+   },
+   "ocr_test": {
+    "ok": false,
+    "engine": "rapidocr",
+    "text": null,
+    "error": "ModuleNotFoundError: No module named 'rapidocr_onnxruntime'"
+   },
+   "ocr_reads_sa": false
+  },
+  "hands": {
+   "ok": true,
+   "screen": [
+    1920,
+    1080
+   ],
+   "before": [
+    1575,
+    622
+   ],
+   "moved": [
+    960,
+    540
+   ]
+  },
+  "ok": true,
+  "local_ocr_ok": false,
+  "ocr_text": ""
+ },
+ "chat_reply": "我用本地眼睛/手做了一轮：截图成功，本地OCR 未就绪，鼠标动作成功。",
+ "deps_manifest": "D:/DGTF_runtime_deps/manifest.jsonl",
+ "mss_installed": true,
+ "local_ocr": {
+  "available": false,
+  "reason": "rapidocr-onnxruntime install did not complete; remote official OCR remains available"
+ },
+ "ok": true
+}

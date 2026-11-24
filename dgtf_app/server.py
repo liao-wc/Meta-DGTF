@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.120"
+APP_VERSION = "2.16.121"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -12274,6 +12274,45 @@ def _run_dsh_agent_raw(task: str, sid: str = "", timeout: int = 300,
         env["DGTF_API_KEY"] = key
         env["OPENAI_API_KEY"] = key
         env["Super_Agent_API_KEY"] = key
+    # DSH 自带沙箱会拒绝工作区内的临时目录：启动前把 TEMP/TMP 指到工作区外，
+    # 避免工具/子进程因临时路径落在工作区内被安全拦截（自审空转的根因之一）。
+    import tempfile as _tmpmod
+
+    def _outside_workspace(p):
+        try:
+            rp = Path(p).expanduser().resolve()
+            wr = root.resolve()
+            return rp != wr and wr not in rp.parents
+        except Exception:
+            return False
+
+    _cands = [str(env.get("TEMP") or ""), str(env.get("TMP") or "")]
+    _local_appdata = str(_os.getenv("LOCALAPPDATA") or "")
+    if _local_appdata:
+        _cands.append(str(Path(_local_appdata) / "Temp"))
+    _cands.append(str(_tmpmod.gettempdir()))
+    _cands.append(str(Path.home() / ".dsh" / "tmp"))
+    _tmp_ok = ""
+    for _cand in _cands:
+        if not _cand or not _outside_workspace(_cand):
+            continue
+        try:
+            _cp = Path(_cand).expanduser()
+            _cp.mkdir(parents=True, exist_ok=True)
+            _fd, _probe = _tmpmod.mkstemp(prefix=".dsh-tmp-", dir=str(_cp))
+            _os.close(_fd)
+            _os.unlink(_probe)
+            _tmp_ok = str(_cp)
+            break
+        except Exception:
+            continue
+    if not _tmp_ok:
+        # 找不到工作区外可写临时目录时不要硬启动：否则 patch/工具临时文件
+        # 会落回工作区并再次触发 DSH 沙箱拦截（自审空转）。
+        return {"ok": False,
+                "error": "找不到工作区外可写临时目录（TEMP/TMP/TMPDIR），已阻止 DSH 启动",
+                "events": [], "text": "", "session_id": sid}
+    env["TEMP"] = env["TMP"] = env["TMPDIR"] = _tmp_ok
     env.setdefault("DSH_HOME", str(Path.home() / ".dsh"))
     env["DGTF_APP_BASE"] = (("https" if _APP_HTTPS else "http")
                            + "://127.0.0.1:%d" % _APP_PORT)
@@ -12370,7 +12409,8 @@ def _run_dsh_agent_raw(task: str, sid: str = "", timeout: int = 300,
             "        mode: ptc"]
     if _pl:
         import tempfile as _tf
-        _fd, _patch = _tf.mkstemp(prefix="dgtf-dsh-", suffix=".yml")
+        _fd, _patch = _tf.mkstemp(prefix="dgtf-dsh-", suffix=".yml",
+                                  dir=_tmp_ok)
         _os.close(_fd)
         Path(_patch).write_text("\n".join(_pl) + "\n", encoding="utf-8")
         cmd = [_os.environ.get("COMSPEC", "cmd.exe"), "/d", "/c", dsh,
@@ -12753,7 +12793,8 @@ def _auto_proposal(task_text="", title="", emit=None, model=""):
         t = rows[0]
     # 同源同任务指纹的 pending 提案 6 小时内去重，避免同一问题每轮新落一条。
     _fp = _proposal_fingerprint(t)
-    for _old in _list_proposals(None):
+    _existing = _list_proposals(None)
+    for _old in _existing:
         try:
             if str(_old.get("status")) not in ("pending", "confirmed"):
                 continue
@@ -12777,6 +12818,52 @@ def _auto_proposal(task_text="", title="", emit=None, model=""):
         # 没有可执行方案就不落提案；空/过短提案只会制造确认→空转的噪声。
         return {"ok": False, "error": "DSH 未给出可执行方案（为空、过短或占位），未落提案",
                 "text": plan[:500], "session_id": res.get("session_id") or ""}
+    _blocked_extra = {}
+    if blocked:
+        # 安全拦截是环境级问题：同一轮自审每次都会撞上同一拦截。按日合并为一条
+        # 审计记录（累加次数、刷新最新任务），重复项移入 _merged/ 留痕，避免上百条
+        # expired 空提案淹没真提案；历史同日多条也在下一次拦截时一并归并。
+        _day = _tm.strftime("%Y-%m-%d", _tm.localtime())
+        _same_day = []
+        for _old in _existing:
+            try:
+                if str(_old.get("status")) != "expired":
+                    continue
+                if str(_old.get("expired_reason") or "") != "security_blocked_tool_access":
+                    continue
+                if _tm.strftime("%Y-%m-%d", _tm.localtime(
+                        float(_old.get("ts") or 0))) != _day:
+                    continue
+                _same_day.append(_old)
+            except Exception:
+                continue
+        if _same_day:
+            _same_day.sort(key=lambda r: float(r.get("ts") or 0), reverse=True)
+            _keep = _same_day[0]
+            _prev_merged = list(_keep.get("merged_ids") or [])
+            _keep["ts"] = _tm.time()
+            _keep["task"] = t
+            _keep["plan"] = plan
+            _keep["blocked_day"] = _day
+            _keep["blocked_count"] = (
+                sum(int(x.get("blocked_count") or 1) for x in _same_day) + 1)
+            _keep["merged_ids"] = _prev_merged + [
+                str(x.get("id") or "") for x in _same_day[1:]]
+            _keep["expired_ts"] = _tm.time()
+            _save_proposal(_keep)
+            _merged_dir = _proposal_dir() / "_merged" / ("security-blocked-" + _day)
+            for _dup in _same_day[1:]:
+                try:
+                    _merged_dir.mkdir(parents=True, exist_ok=True)
+                    _dup_path = _proposal_dir() / (str(_dup.get("id")) + ".json")
+                    if _dup_path.is_file():
+                        _dup_path.replace(_merged_dir / _dup_path.name)
+                except Exception:
+                    continue
+            return {"ok": False, "skipped": "security_blocked_daily",
+                    "merged": True, "proposal_id": _keep.get("id"),
+                    "count": _keep["blocked_count"]}
+        _blocked_extra = {"blocked_day": _day, "blocked_count": 1}
     prop = _save_proposal({"id": pid, "ts": _tm.time(), "task": t,
                            "plan": plan,
                            "plan_gap": False,
@@ -12785,7 +12872,8 @@ def _auto_proposal(task_text="", title="", emit=None, model=""):
                            "status": ("expired" if blocked else "pending"),
                            "approver": "",
                            "expired_reason": ("security_blocked_tool_access" if blocked else ""),
-                           "events": list(res.get("events") or [])[-50:]})
+                           "events": list(res.get("events") or [])[-50:],
+                           **_blocked_extra})
     return {"ok": bool(res.get("ok")) and not blocked, "proposal": prop}
 
 

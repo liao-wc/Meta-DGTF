@@ -1,0 +1,145 @@
+{
+ "ok": true,
+ "schema": "dgtf.self_cycle.v1",
+ "at": "2026-11-24T03:03:20",
+ "audit": {
+  "ok": true,
+  "score": 100.0,
+  "passed": 35,
+  "total": 35,
+  "missing": []
+ },
+ "facts_written": 3,
+ "facts_error": "",
+ "actions": [
+  {
+   "id": "day2_sms",
+   "priority": 0,
+   "status": "blocked",
+   "owner": "user",
+   "title": "抖音本人短信验证 Day 02",
+   "why": "平台要求本人操作，SA 不代填验证码"
+  },
+  {
+   "id": "post_data",
+   "priority": 2,
+   "status": "pending",
+   "owner": "sa",
+   "title": "读取第一条作品数据（播放/完播/互动）并写入记忆"
+  },
+  {
+   "id": "dsh_mcp_restart",
+   "priority": 3,
+   "status": "pending",
+   "owner": "user",
+   "title": "重启 DSH 后确认 sa_* MCP 工具进入工具列表"
+  },
+  {
+   "id": "day3_content",
+   "priority": 4,
+   "status": "pending",
+   "owner": "sa",
+   "title": "按真实录屏 + AI 标识 + 3秒动作准备 Day 03"
+  }
+ ],
+ "memory_summary": {
+  "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\memory_summary.json",
+  "facts": 142,
+  "domains": {
+   "project": 9,
+   "code": 7,
+   "hardware": 6,
+   "dev": 4,
+   "code_deep": 12,
+   "software": 4,
+   "files": 3,
+   "services": 2,
+   "processes": 1,
+   "network": 1,
+   "docs_inventory": 3,
+   "hardware_detail": 3,
+   "fs_inventory": 2,
+   "tools_detail": 2,
+   "apps_catalog": 1,
+   "services_detail": 1,
+   "verification": 6,
+   "cross_flow": 5,
+   "api_semantics": 2,
+   "process_detail": 2,
+   "network_use": 2,
+   "startup_tasks": 2,
+   "disk_usage": 2,
+   "env_profile": 1,
+   "tools_practice": 3,
+   "failure_repair": 3,
+   "body": 8,
+   "compute": 4,
+   "douyin": 28,
+   "mcp": 1,
+   "capability": 6,
+   "self": 6
+  },
+  "skills": [
+   {
+    "name": "桌面表单填写与提交",
+    "status": "active",
+    "success": 2
+   },
+   {
+    "name": "本机电脑资产盘点",
+    "status": "active",
+    "success": 10
+   },
+   {
+    "name": "DGTF 底层代码地图",
+    "status": "active",
+    "success": 5
+   },
+   {
+    "name": "DGTF 项目全貌地图",
+    "status": "active",
+    "success": 4
+   },
+   {
+    "name": "DGTF 底层原理深读",
+    "status": "active",
+    "success": 13
+   },
+   {
+    "name": "本机工具任务：jq 解析 / tabulate 渲染 / humanize 时间",
+    "status": "retired",
+    "success": 13
+   },
+   {
+    "name": "失败驱动依赖修复：xmltodict",
+    "status": "candidate",
+    "success": 1
+   },
+   {
+    "name": "失败驱动依赖修复：defusedxml",
+    "status": "active",
+    "success": 2
+   },
+   {
+    "name": "失败驱动依赖修复：rg",
+    "status": "candidate",
+    "success": 1
+   },
+   {
+    "name": "抖音创作者中心发布视频（Edge CDP）",
+    "status": "candidate",
+    "success": 1
+   },
+   {
+    "name": "抖音创作者中心发布视频（Edge UI 自动化）",
+    "status": "active",
+    "success": 2
+   },
+   {
+    "name": "本机工具任务：jq 解析 / tabulate 渲染 / humanize 时间",
+    "status": "active",
+    "success": 8
+   }
+  ]
+ }
+}

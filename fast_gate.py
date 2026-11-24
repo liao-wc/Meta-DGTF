@@ -46,6 +46,24 @@ APP_DIR = ROOT / "dgtf_app"
 sys.path.insert(0, str(ROOT / "scripts"))
 from _subproc_safe import run_safe  # noqa: E402
 
+from _child_python import child_python as _child_python  # noqa: E402
+
+_PY_CHILD = None
+
+
+def child_py() -> str:
+    """门禁子进程统一用它：一个真能 import 项目依赖的解释器。
+
+    历史缺陷（2026-11-24）：全部检查都用「当前解释器」起子进程。当 fast_gate 被
+    PATH 上的精简解释器拉起（managed python 无 yaml）时，6 项检查成片假红、
+    app_startup_budget 白等两轮预算窗口，整门禁 18 分 13 秒。解释器解析唯一
+    真相源见 scripts/_child_python.py（同一语义不在此处再解析一份）。
+    """
+    global _PY_CHILD
+    if _PY_CHILD is None:
+        _PY_CHILD = _child_python()
+    return _PY_CHILD
+
 _APP_MOD = None
 
 
@@ -195,7 +213,7 @@ _ALIGN_PROBE = (
 
 def _fail_cmd(msg: str) -> list:
     """一条「必然判红」的占位命令：用于应跑却没条件跑的检查（不许静默跳过）。"""
-    return [sys.executable, "-c",
+    return [child_py(), "-c",
             "import sys;print(%r);sys.exit(1)" % str(msg)]
 
 
@@ -254,7 +272,8 @@ for f in files:
 #   背景：app.js 里一个未闭合字符串（rows.join 后真实换行）让整份脚本不执行，
 #   侧边栏/读数台全空白，而当时的门禁只 py_compile App 的 3 个 py 文件。
 if checker and os.path.isfile(checker):
-    r = subprocess.run([sys.executable, checker, "--quiet"],
+    r = subprocess.run([os.environ.get("DGTF_GATE_PY") or sys.executable,
+                            checker, "--quiet"],
                        capture_output=True, text=True,
                        encoding="utf-8", errors="replace", timeout=120)
     out = ((r.stdout or "") + (r.stderr or "")).strip()
@@ -274,12 +293,12 @@ def build_checks(engine=None) -> list:
     """返回 [(name, cmd)]。engine=None ⇒ compile/audit70 用会判红的占位命令。"""
     checks = [
         # 动态发现本身也是一条判据：无候选 / 回落 / 文件不存在 ⇒ 判红
-        ("engine_discovery", [sys.executable, "-c", _DISCOVERY_PROBE]),
+        ("engine_discovery", [child_py(), "-c", _DISCOVERY_PROBE]),
         # 与 App find_engine() 对齐：函数对象同一性 + 选中文件相等
-        ("engine_alignment", [sys.executable, "-c", _ALIGN_PROBE]),
+        ("engine_alignment", [child_py(), "-c", _ALIGN_PROBE]),
         # [guard-fix 2026-11-12] App 关键源码语法。这三个文件不在引擎发现范围内，
         #   写坏了以前没有任何门会红 —— 必须单独编译。
-        ("compile_app", [sys.executable, "-c", _COMPILE_APP_PROBE,
+        ("compile_app", [child_py(), "-c", _COMPILE_APP_PROBE,
                          str(ROOT / "scripts" / "js_syntax_check.py")]
          + [str(ROOT / p) for p in
             ("dgtf_app/server.py", "dgtf_app/engine_runner.py", "dgtf_app/v2_online.py")]),
@@ -287,31 +306,31 @@ def build_checks(engine=None) -> list:
         #   背景：docs/file_integrity_latest.json 曾停在 09:18、记 size=735152，
         #   而磁盘上早已是 735701 —— 看记录会误以为「检查过了」。
         #   红了的修法就一句：python scripts/file_integrity_check.py
-        ("file_integrity_fresh", [sys.executable,
+        ("file_integrity_fresh", [child_py(),
          str(ROOT / "scripts" / "file_integrity_check.py"), "--check-fresh"]),
         # DGTF 完整架构契约：11 层 / 无引擎内核依赖 / App 接线 / 时间线
-        ("sa_architecture_contract", [sys.executable,
+        ("sa_architecture_contract", [child_py(),
          str(ROOT / "scripts" / "test_sa_architecture_contract.py")]),
         # DGTF V2 内核完整移植：133 模块 + 当前引擎快照 + 原版保真比对
-        ("sa_kernel_port", [sys.executable,
+        ("sa_kernel_port", [child_py(),
          str(ROOT / "scripts" / "test_dgtf_kernel_port.py")]),
         # M0：32 条纯对话 golden，逐字答案/11 层/审计/发布
-        ("sa_chat_parity", [sys.executable,
+        ("sa_chat_parity", [child_py(),
          str(ROOT / "scripts" / "test_sa_chat_parity.py")]),
         # M3：四层/真实审计接管：坏答案阻断，纯对话逐字
-        ("sa_engine_takeover", [sys.executable,
+        ("sa_engine_takeover", [child_py(),
          str(ROOT / "scripts" / "test_sa_engine_takeover.py")]),
         # DGTF 1:1 native：原版 LayerScheduler/JumpStack/四层契约
-        ("dgtf_native", [sys.executable,
+        ("dgtf_native", [child_py(),
          str(ROOT / "scripts" / "test_dgtf_native.py")]),
     ]
     if engine is not None:
-        checks.append(("compile", [sys.executable, "-c",
+        checks.append(("compile", [child_py(), "-c",
             "import py_compile,sys;py_compile.compile(sys.argv[1],doraise=True)",
             str(engine)]))
         probe = ROOT / "_probe_v1232_audit.py"
         if probe.is_file():
-            checks.append(("audit70", [sys.executable, str(probe), str(engine)]))
+            checks.append(("audit70", [child_py(), str(probe), str(engine)]))
         else:
             checks.append(("audit70", _fail_cmd("缺少审计探针 _probe_v1232_audit.py")))
     else:
@@ -319,80 +338,80 @@ def build_checks(engine=None) -> list:
         checks.append(("compile", _fail_cmd(_msg)))
         checks.append(("audit70", _fail_cmd(_msg)))
     checks += [
-        ("input_sanity", [sys.executable, "-c",
+        ("input_sanity", [child_py(), "-c",
          "import dgtf_v2.tests_input_sanity as t;raise SystemExit(t.main())"]),
-        ("facet", [sys.executable, "-c", "import dgtf_v2.tests_facet_ledger as t;raise SystemExit(t.main())"]),
-        ("structural_diversity", [sys.executable, "-c",
+        ("facet", [child_py(), "-c", "import dgtf_v2.tests_facet_ledger as t;raise SystemExit(t.main())"]),
+        ("structural_diversity", [child_py(), "-c",
          "import dgtf_v2.tests_structural_diversity as t;raise SystemExit(t.main())"]),
-        ("self_feedback", [sys.executable, "-c", "import dgtf_v2.tests_self_feedback as t;raise SystemExit(t.test())"]),
-        ("api_policy", [sys.executable, "-c", "import dgtf_v2.tests_api_policy as t;raise SystemExit(t.main())"]),
-        ("vision", [sys.executable, "-c", "import dgtf_v2.tests_vision_input as t;raise SystemExit(t.main())"]),
-        ("agent_bridge", [sys.executable, "-c", "import dgtf_v2.tests_agent_bridge as t;raise SystemExit(t.main())"]),
-        ("agent_worker", [sys.executable, "-c", "import dgtf_v2.tests_agent_worker as t;raise SystemExit(t.main())"]),
-        ("agent_repair", [sys.executable, "-c", "import dgtf_v2.tests_agent_repair as t;raise SystemExit(t.main())"]),
-        ("agent_daemon", [sys.executable,
+        ("self_feedback", [child_py(), "-c", "import dgtf_v2.tests_self_feedback as t;raise SystemExit(t.test())"]),
+        ("api_policy", [child_py(), "-c", "import dgtf_v2.tests_api_policy as t;raise SystemExit(t.main())"]),
+        ("vision", [child_py(), "-c", "import dgtf_v2.tests_vision_input as t;raise SystemExit(t.main())"]),
+        ("agent_bridge", [child_py(), "-c", "import dgtf_v2.tests_agent_bridge as t;raise SystemExit(t.main())"]),
+        ("agent_worker", [child_py(), "-c", "import dgtf_v2.tests_agent_worker as t;raise SystemExit(t.main())"]),
+        ("agent_repair", [child_py(), "-c", "import dgtf_v2.tests_agent_repair as t;raise SystemExit(t.main())"]),
+        ("agent_daemon", [child_py(),
          str(ROOT / "dgtf_engine" / "dgtf_v2" / "tests_agent_daemon.py")]),
         # task-3 判据：快速门禁自身的语义（动态发现 + 对齐 + acceptance 三态）
-        ("acceptance_semantics", [sys.executable,
+        ("acceptance_semantics", [child_py(),
          str(ROOT / "scripts" / "tests_acceptance_semantics.py")]),
         # [2026-11-20 §28] App 关键接口性能预算（真实 HTTP；App 未运行则 SKIP 不判红）：
         #   26 轮优化后若无预算门，任何一次改动都能把接口悄悄拖回百毫秒级而全绿。
-        ("app_perf_budget", [sys.executable,
+        ("app_perf_budget", [child_py(),
          str(ROOT / "scripts" / "app_perf_budget_check.py")]),
         # [2026-11-24] 冷启动预算：SA 全权限授权不得再同步阻塞 serve。
-        ("app_startup_budget", [sys.executable,
+        ("app_startup_budget", [child_py(),
          str(ROOT / "scripts" / "app_startup_budget_check.py")]),
         # [2026-11-24] 首屏静态资源预算：app.js/style/index 不得无限膨胀。
-        ("app_static_budget", [sys.executable,
+        ("app_static_budget", [child_py(),
          str(ROOT / "scripts" / "app_static_budget_check.py")]),
         # [2026-11-23] 用户要求：配置页遮罩透明度锁定 rgba(3,6,16,.40)，
         #   任何后续 UI 改动不得把背景改成不透明/其他 alpha。
-        ("ui_theme_invariants", [sys.executable,
+        ("ui_theme_invariants", [child_py(),
          str(ROOT / "scripts" / "ui_theme_invariants.py")]),
         # [V2.2.18] 发布流程门自检：版本/文档/证据/标签/N-A 分类的构造性判据
-        ("release_process_selftest", [sys.executable,
+        ("release_process_selftest", [child_py(),
          str(ROOT / "scripts" / "tests_release_process.py")]),
         # [V2.2.55] README 实测数字必须与证据一致（防发布门数字漂移）
-        ("readme_numbers", [sys.executable,
+        ("readme_numbers", [child_py(),
          str(ROOT / "scripts" / "sync_readme_numbers.py"), "--check"]),
         # 大模型 API 凭据统一：所有调用必须使用 Super Agent 的 KEY（.env 别名不得漂移）
-        ("llm_credentials", [sys.executable,
+        ("llm_credentials", [child_py(),
          str(ROOT / "scripts" / "llm_credentials_check.py"), "--check"]),
         # [V2.2.62] 判据稳定性护栏：串行锁模块 + 重资源脚本接线（防重构静默丢失）
-        ("stability_guard", [sys.executable, "-c", _STABILITY_PROBE, str(ROOT)]),
+        ("stability_guard", [child_py(), "-c", _STABILITY_PROBE, str(ROOT)]),
         # [V2.2.75] 动态配置决策矩阵（纯函数，零 API；防 tier/web/engine_mode 配置回归）
-        ("dynamic_matrix", [sys.executable,
+        ("dynamic_matrix", [child_py(),
          str(ROOT / "scripts" / "local_model" / "audit_dynamic_matrix.py")]),
         # [V2.2.81] 产物质量一致性（新包无矛盾/无跨位置 answer_ready 不一致）
-        ("outputs_consistency", [sys.executable,
+        ("outputs_consistency", [child_py(),
          str(ROOT / "scripts" / "outputs_quality_consistency.py")]),
         # [V2.2.82] v2_events 层质量与 packed 重算一致（动态调度读它）
-        ("v2_quality_consistency", [sys.executable,
+        ("v2_quality_consistency", [child_py(),
          str(ROOT / "scripts" / "recompute_v2_layer_quality.py"), "--check"]),
         # [V2.2.85] v2_online 契约（结构化 route/rounds 必须可无损转 CLI 串；
         #   防 V2.2.77 那类「Python repr 透传 ⇒ 四层全跳过」回归）
-        ("v2_online_contract", [sys.executable,
+        ("v2_online_contract", [child_py(),
          str(ROOT / "scripts" / "local_model" / "audit_v2_online.py")]),
         # [V2.2.86] 计划 → opts → CLI 全链路契约（route/rounds/web/profile 不丢失不变味）
-        ("plan_pipeline_contract", [sys.executable,
+        ("plan_pipeline_contract", [child_py(),
          str(ROOT / "scripts" / "local_model" / "audit_plan_pipeline.py")]),
         # [V2.2.87] App 透传 flag 必须都在当前引擎 argparse 里（否则任务当场失败）
-        ("flag_alignment", [sys.executable,
+        ("flag_alignment", [child_py(),
          str(ROOT / "scripts" / "local_model" / "audit_flag_alignment.py")]),
         # [V2.2.88] 证据文件命名 ↔ 内容一致（防 choice 写进 reasoning 文件类污染）
-        ("evidence_naming", [sys.executable,
+        ("evidence_naming", [child_py(),
          str(ROOT / "scripts" / "local_model" / "audit_evidence_naming.py")]),
         # [V2.2.95] 配置键卫生：preset/主配置里的陈旧键必须为 0（防 V1 遗留键静默堆积）
-        ("config_keys", [sys.executable,
+        ("config_keys", [child_py(),
          str(ROOT / "scripts" / "local_model" / "audit_config_keys.py")]),
         # [V2.2.100] 状态快照数字必须与各门禁最新证据一致（防「标题升版、正文旧数字」）
-        ("snapshot_numbers", [sys.executable,
+        ("snapshot_numbers", [child_py(),
          str(ROOT / "scripts" / "local_model" / "audit_snapshot_numbers.py")]),
         # [V2.2.106] 各门禁最新证据必须处于 PASS 状态（防失败证据被后续沿用）
-        ("evidence_health", [sys.executable,
+        ("evidence_health", [child_py(),
          str(ROOT / "scripts" / "local_model" / "audit_evidence_health.py")]),
         # [V2.2.125] 源码头部不得写补丁/变更日志（只留版本/用途/文档入口）
-        ("engine_header_clean", [sys.executable,
+        ("engine_header_clean", [child_py(),
          str(ROOT / "scripts" / "engine_header_check.py")]),
     ]
     return checks
@@ -415,16 +434,28 @@ def main(argv=None) -> int:
 
     checks = build_checks(engine)
     bad = []
+    child_env = dict(os.environ)
+    child_env["PYTHONUTF8"] = "1"
+    child_env["PYTHONIOENCODING"] = "utf-8"
+    child_env["DGTF_GATE_PY"] = child_py()
+    child_env["PYTHONPATH"] = (str(ROOT) + os.pathsep
+                               + str(ROOT / "dgtf_engine")
+                               + os.pathsep + child_env.get("PYTHONPATH", ""))
+
+    # ★ 2026-11-24：连真实 App 的预算判据必须**独占测量**。
+    #   它们测的是 App 响应时间，与另外 38 项同池并行时会被 CPU 竞争污染
+    #   （实测每轮都有一项要 RETRY 才过；重试也失败即假红 —— 发版后那轮
+    #   app_perf_budget RETRY FAIL，单独跑却 18/18 全过）。
+    #   与「测量前确认没有孤儿进程」同一条纪律：被测对象的测量环境要干净。
+    #   阈值一律不动，只把测量时点挪到最后串行。
+    _SERIAL_TAIL = ("app_perf_budget", "app_static_budget", "app_startup_budget")
+    par_checks = [(n, c) for n, c in checks if n not in _SERIAL_TAIL]
+    ser_checks = [(n, c) for n, c in checks if n in _SERIAL_TAIL]
+
     with ThreadPoolExecutor(max_workers=8) as ex:
-        child_env = dict(os.environ)
-        child_env["PYTHONUTF8"] = "1"
-        child_env["PYTHONIOENCODING"] = "utf-8"
-        child_env["PYTHONPATH"] = (str(ROOT) + os.pathsep
-                                   + str(ROOT / "dgtf_engine")
-                                   + os.pathsep + child_env.get("PYTHONPATH", ""))
         futs = {ex.submit(run_safe, cmd, cwd=ROOT, env=child_env,
                           timeout=900): name
-                for name, cmd in checks}
+                for name, cmd in par_checks}
         for f in as_completed(futs):
             name = futs[f]
             try:
@@ -438,6 +469,19 @@ def main(argv=None) -> int:
                 bad.append(name)
                 if out:
                     print((out or "")[-800:])
+    # ── 独占测量段：此刻其他检查已全部结束，机器空闲 ──
+    for name, cmd in ser_checks:
+        try:
+            rc, out = run_safe(cmd, cwd=ROOT, env=child_env, timeout=900)
+            ok = (rc == 0)
+        except Exception:  # noqa: BLE001
+            ok, rc, out = False, "error", ""
+        print(("PASS " if ok else "FAIL ") + name + " (独占测量)")
+        if not ok:
+            bad.append(name)
+            if out:
+                print((out or "")[-800:])
+
     # ★ 并发环境下的瞬时失败重试：文件写入竞态 / 负载抖动 / 编码环境差异
     #   会让个别检查偶发红。对失败项串行重试一次（短退避），仍失败才算真失败。
     if bad:

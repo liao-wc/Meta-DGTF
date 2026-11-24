@@ -1,13 +1,10 @@
 {
- "ok": false,
+ "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1795424791.6462927,
- "n": 57,
- "fails": [
-  "_app_err_8765.log 无 Traceback: traceback found"
- ],
+ "ts": 1795523639.3672862,
+ "n": 65,
+ "fails": [],
  "warnings": [
-  "无待处理提案（知识复评除外）: pending=3 knowledge=0",
   "V2 自动策略按设计冻结：自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
  ],
  "checks": [
@@ -19,32 +16,32 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 9ms"
+   "detail": "code=200 5ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 628ms"
+   "detail": "code=200 377ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 1300ms"
+   "detail": "code=200 661ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 7ms"
+   "detail": "code=200 6ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 41ms"
+   "detail": "code=200 29ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 6ms"
+   "detail": "code=200 12ms"
   },
   {
    "name": "GET /api/status/activity",
@@ -54,47 +51,47 @@
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 54ms"
+   "detail": "code=200 69ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 42ms"
+   "detail": "code=200 41ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 109ms"
+   "detail": "code=200 179ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 58ms"
+   "detail": "code=200 37ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 27ms"
+   "detail": "code=200 13ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 40ms"
+   "detail": "code=200 13ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 62ms"
+   "detail": "code=200 63ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 20ms"
+   "detail": "code=200 6ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.16.4-serialized"
+   "detail": "2.16.120"
   },
   {
    "name": "GET /static/index.html",
@@ -138,8 +135,8 @@
   },
   {
    "name": "无待处理提案（知识复评除外）",
-   "ok": false,
-   "detail": "pending=3 knowledge=0"
+   "ok": true,
+   "detail": "pending=0 knowledge=0"
   },
   {
    "name": "本地模型服务 /health",
@@ -269,27 +266,67 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "tic/style.css\",\n   \"ok\": true,\n   \"size\": 268568,\n   \"error\": \"\",\n   \"sha256\": \"64dfed9c6683f5ae763855382ee058d99aaa037e1e40ad1bc779abab22928cc7\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 103641,\n   \"error\": \"\",\n   \"sha256\": \"8bd2774a602f2bb1b47288bf73600f0e1ee0744a"
+   "detail": "atic/style.css\",\n   \"ok\": true,\n   \"size\": 270298,\n   \"error\": \"\",\n   \"sha256\": \"af2ee20d6c7ddaa98508dc21c5136675d5a3d0e1145f6c7539018c6b7bda1f6f\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 105990,\n   \"error\": \"\",\n   \"sha256\": \"27f74d5ee56ab0883532be071465f1cbe22b946"
   },
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": "{\n   \"name\": \"发布说明存在\",\n   \"ok\": true,\n   \"detail\": \"2.16.4\"\n  },\n  {\n   \"name\": \"CHANGELOG 含当前 App 版本\",\n   \"ok\": true,\n   \"detail\": \"2.16.4\"\n  },\n  {\n   \"name\": \"NAMING 当前 App 版本\",\n   \"ok\": true,\n   \"detail\": \"2.16.4\"\n  },\n  {\n   \"name\": \"NAMING App 发布标签\",\n   \"ok\": true,\n   \"detail\": \"2.16.4\"\n  },\n "
+   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.120\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.120\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.120\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
+  },
+  {
+   "name": "App 冷启动预算 ≤ 10s",
+   "ok": true,
+   "detail": "startup=3.19s"
+  },
+  {
+   "name": "App 启动预算检查脚本存在",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "App 静态资源预算",
+   "ok": true,
+   "detail": "app.js=1118116B/58.7ms"
+  },
+  {
+   "name": "App 静态预算检查脚本存在",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "雷达质量轴 = 真实 ready_rate",
+   "ok": true,
+   "detail": "quality=13.1 ready=13.1"
+  },
+  {
+   "name": "外部工具 ffmpeg",
+   "ok": true,
+   "detail": "C:\\Users\\18432\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-9.1-full_build\\bin\\ffmpeg.exe"
+  },
+  {
+   "name": "外部工具 ffprobe",
+   "ok": true,
+   "detail": "C:\\Users\\18432\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-9.1-full_build\\bin\\ffprobe.exe"
+  },
+  {
+   "name": "外部工具 jq",
+   "ok": true,
+   "detail": "C:\\Users\\18432\\AppData\\Local\\Microsoft\\WinGet\\Packages\\jqlang.jq_Microsoft.Winget.Source_8wekyb3d8bbwe\\jq.exe"
   },
   {
    "name": "UI 自动化回归",
    "ok": true,
-   "detail": "首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可开启\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可关闭\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 配置区已并入 SA 配置页\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash-"
+   "detail": "或首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可开启\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可关闭\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 配置区已并入 SA 配置页\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash"
   },
   {
    "name": "_app_err_8765.log 无 Traceback",
-   "ok": false,
-   "detail": "traceback found"
+   "ok": true,
+   "detail": "clean"
   },
   {
    "name": "_app_out_8765.log 无 Traceback",
    "ok": true,
-   "detail": "traceback found"
+   "detail": "clean"
   },
   {
    "name": "V2 auto-apply dry-run",

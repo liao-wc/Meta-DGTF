@@ -1,0 +1,209 @@
+{
+ "schema": "dgtf.sa_software_round7.v1",
+ "at": "2026-11-23T23:59:00+08:00",
+ "app": {
+  "version": "2.16.53"
+ },
+ "heartbeat": {
+  "ok": true,
+  "at": "2026-11-24T00:01:03",
+  "pid": 30888,
+  "app": {
+   "version": "2.16.53"
+  },
+  "autonomy": {
+   "running": true,
+   "state": "tick",
+   "last_error": ""
+  },
+  "autopilot": {
+   "enabled": true,
+   "thread": true,
+   "daemon": "running",
+   "last_cycle": 0,
+   "last_error": ""
+  },
+  "feedback": {
+   "runs": 9,
+   "last_run": 1795449295.242546,
+   "interval_s": 600.0,
+   "quiz": 5,
+   "quiz_total": 5
+  },
+  "official": {
+   "configured": true,
+   "memory": {
+    "ok": true,
+    "text": "SA 自己的长期记忆摘要：已学事实 83 条，知识域 24 个，active 技能 5 个，最近自测 5/5。 主要知识域：code_deep(12)、project(9)、code(7)、hardware(6)、verification(6)、cross_flow(5)。",
+    "facts": 83,
+    "domains": {
+     "project": 9,
+     "code": 7,
+     "hardware": 6,
+     "dev": 4,
+     "code_deep": 12,
+     "software": 4,
+     "files": 3,
+     "services": 2,
+     "processes": 1,
+     "network": 1,
+     "docs_inventory": 3,
+     "hardware_detail": 3,
+     "fs_inventory": 2,
+     "tools_detail": 2,
+     "apps_catalog": 1,
+     "services_detail": 1,
+     "verification": 6,
+     "cross_flow": 5,
+     "api_semantics": 2,
+     "process_detail": 2,
+     "network_use": 2,
+     "startup_tasks": 2,
+     "disk_usage": 2,
+     "env_profile": 1
+    },
+    "quiz": {
+     "score": 5,
+     "total": 5,
+     "ok": true,
+     "rows": [
+      {
+       "q": "本机显卡是什么",
+       "ok": true,
+       "expected": [
+        "1660",
+        "GTX"
+       ],
+       "answer": "显卡：IddDesk Device、NVIDIA GeForce GTX 1660 Ti、Honor Virtual Display Device",
+       "domain": "hardware"
+      },
+      {
+       "q": "本机内存多大",
+       "ok": true,
+       "expected": [
+        "GB"
+       ],
+       "answer": "内存：{\"total_gb\": 34.23, \"available_gb\": 16.46}",
+       "domain": "hardware"
+      },
+      {
+       "q": "本机磁盘",
+       "ok": true,
+       "expected": [
+        "D:"
+       ],
+       "answer": "磁盘：C:\\ 28.0GB 可用；D:\\ 273.2GB 可用；E:\\ 166.5GB 可用",
+       "domain": "hardware"
+      },
+      {
+       "q": "底层代码有哪些核心模块",
+       "ok": true,
+       "expected": [
+        "loop.py",
+        "self_kernel.py"
+       ],
+       "answer": "底层代码知识：359 个 Python 文件、186 个类、3332 个函数、200 个入口；核心模块 12 个。报告：D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\SA底层代码学习_20261123.md\n核心模块：loop.py、goal_store.py、safety.py、worktree.py、policy.py、action_governor.py、self_kernel.py、self_iteration.py、learning_agenda.py、host_profile.py",
+       "domain": "code_deep"
+      },
+      {
+       "q": "你学过什么",
+       "ok": true,
+       "expected": [
+        "学习事实",
+        "深度"
+       ],
+       "answer": "我已经积累了 83 条学习事实，当前阶段「开放探索」。覆盖：入口语义、应用目录、底层代码、底层原理、跨模块闭环、开发环境、磁盘占用、文档清点、环境变量、用户目录、目录清点、本机硬件、硬件细节、网络接口、网络使用、进程细节、运行进程、项目全貌、系统服务、服务细节、系统软件、启动任务、工具细节、原理验证。已深读 12 个核心模块。",
+       "domain": "memory"
+      }
+     ]
+    },
+    "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\memory_summary.json"
+   }
+  },
+  "local": {
+   "eyes": true,
+   "local_ocr": true,
+   "hands": true
+  },
+  "learning": {
+   "facts": 83
+  }
+ },
+ "software": {
+  "env": {
+   "ok": true,
+   "deps": "D:\\DGTF_runtime_deps",
+   "packages": "D:\\DGTF_runtime_deps\\sa_packages",
+   "cache": "D:\\DGTF_cache",
+   "mirror": "https://pypi.tuna.tsinghua.edu.cn/simple",
+   "python": "3.13.15",
+   "pip": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Scripts\\pip.EXE",
+   "winget": "C:\\Users\\18432\\AppData\\Local\\Microsoft\\WindowsApps\\winget.EXE",
+   "npm": "",
+   "git": "C:\\Program Files\\Git\\cmd\\git.EXE",
+   "versions": {
+    "python": "3.13.15",
+    "pip": "pip 26.2.1 from C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\pip (python 3.13)",
+    "winget": "v1.29.380",
+    "git": "git version 2.55.0.windows.5"
+   }
+  },
+  "network": {
+   "ok": true,
+   "results": [
+    {
+     "url": "https://pypi.org/simple/",
+     "ok": true,
+     "status": 200,
+     "ms": 1583
+    },
+    {
+     "url": "https://api-docs.deepseek.com/",
+     "ok": true,
+     "status": 200,
+     "ms": 344
+    }
+   ]
+  },
+  "installed": [
+   "bin",
+   "humanize",
+   "humanize-4.17.0.dist-info",
+   "tabulate",
+   "tabulate-0.10.0.dist-info"
+  ]
+ },
+ "pip_install": {
+  "ok": true,
+  "target": "D:\\DGTF_runtime_deps\\sa_packages",
+  "checks": [
+   {
+    "spec": "humanize",
+    "module": "humanize",
+    "ok": true,
+    "version": "4.17.0"
+   }
+  ],
+  "error": ""
+ },
+ "chat_network": {
+  "ok": true,
+  "reply": "网络检查：全部可达"
+ },
+ "chat_install": {
+  "ok": true,
+  "reply": "✅ 安装成功\n\n- **包**：humanize\n- **版本**：4.17.0\n- **安装位置**：`D:\\DGTF_runtime_deps\\sa_packages`（隔离目录，不污染系统 Python）\n- **导入验证**：通过（`import humanize` 正常）\n- **索引源**：清华 TUNA 镜像\n\n一点使用提示：由于该包装在本体隔离目录，调用方需要把这个目录加进 `sys.path`（或设置 `PYTHONPATH`）才能 import。常用功能示例：\n\n```python\nimport humanize, datetime\nhumanize.naturaltime(datetime.datetime.now() - datetime.timedelta(hours=3))  # \"3 hours ago\"\nhumanize.intcomma(1234567)   # \"1,234,567\"\nhumanize.naturalsize(10**9)  # \"1.0 GB\"\n```\n\n需要我接着装其他包，或者验证本机 `PYTHONPATH` 是否已包含该目录吗？"
+ },
+ "winget_install": {
+  "package": "jqlang.jq",
+  "scope": "user",
+  "ok": true,
+  "version": "jq-1.8.2",
+  "path": "C:/Users/18432/AppData/Local/Microsoft/WinGet/Packages/jqlang.jq_Microsoft.Winget.Source_8wekyb3d8bbwe/jq.exe"
+ },
+ "feedback": {
+  "runs": 9,
+  "last_run": 1795449295.242546
+ },
+ "ok": true
+}

@@ -3,7 +3,6 @@
  "sheet_pages": [
   "adv-group-page",
   "adv-panel",
-  "dash-history",
   "dash-stats",
   "sa-viz",
   "view-agent",
@@ -595,7 +594,7 @@
   }
  ],
  "counts": {
-  "sheet_pages": 16,
+  "sheet_pages": 15,
   "views": 16,
   "runtime_views_ok": 16,
   "ops_schema_ok": 29,

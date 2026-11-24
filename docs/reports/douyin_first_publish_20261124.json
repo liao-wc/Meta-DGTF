@@ -1,0 +1,44 @@
+{
+ "schema": "dgtf.douyin_first_publish.v1",
+ "at": "2026-11-24T01:25:00+08:00",
+ "account": {
+  "douyin_id": "56194174820",
+  "user": "用户688425845903",
+  "subject": "Meta-DGTF-道生三阶模型"
+ },
+ "publish": {
+  "title": "我电脑里有个智能体，在没人管的时候干活",
+  "status": "reviewing",
+  "url": "https://creator.douyin.com/creator-micro/content/manage?enter_from=publish",
+  "published_at": "2026-11-24 01:24",
+  "video": "docs/reports/douyin_day1_video_20261124.mp4",
+  "duration": "00:35",
+  "declaration": "内容由AI生成",
+  "visibility": "公开",
+  "sms_verified": true
+ },
+ "facts": {
+  "douyin.account_id": "56194174820",
+  "douyin.first_work_title": "我电脑里有个智能体，在没人管的时候干活",
+  "douyin.first_work_status": "reviewing",
+  "douyin.first_work_time": "2026-11-24 01:24",
+  "douyin.creator_center": "https://creator.douyin.com/creator-micro/content/manage?enter_from=publish"
+ },
+ "skills": [
+  {
+   "id": "skill-cd1fb27456",
+   "name": "抖音创作者中心发布视频（Edge CDP）",
+   "status": "candidate",
+   "success_count": 1,
+   "tools": [
+    "selenium-cdp",
+    "websocket",
+    "win32"
+   ]
+  }
+ ],
+ "plan": "dgtf_memory/self/douyin_plan.json",
+ "screenshot": "docs/reports/douyin_publish_after_sms.png",
+ "note": "作品已提交并进入审核中；发布成功不等于审核通过，后续继续监控",
+ "ok": true
+}

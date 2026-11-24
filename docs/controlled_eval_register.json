@@ -1,0 +1,118 @@
+{
+  "schema": "dgtf.controlled_eval_register.v1",
+  "updated_at": "2026-11-23",
+  "policy": {
+    "only_offline": true,
+    "unregistered_verdict": "needs_controlled_eval",
+    "no_online_change": "登记不等于落地；离线 A/B 完成并复核前，不得改线上主链路或默认模型。",
+    "min_sample_rule": "样本不足不得外推；未达样本量只记录方向性结论，不下切换结论。",
+    "owner": "dsh"
+  },
+  "experiments": {
+    "EXP-MODEL-UPGRADE-2026Q4": {
+      "title": "模型升级质量/成本对照（DeepSeek V4.1 Flash-1017）",
+      "design": "固定回归集上新旧模型各跑一遍；温度、工具链、提示词与预算配置保持一致；只做离线回放，不切线上默认模型。",
+      "sample_plan": "30 题固定回归集：10 题选择、10 题事实核验、10 题多步推理；含 3 道已知高风险题；每题双跑取中位数；样本不足 30 题不下结论。",
+      "cost_boundary": "单题平均 token 成本增幅 <= 10%；整批总 token <= 基线 1.5 倍；超预算立即停止并记录已用样本。",
+      "quality_boundary": "回归集通过率不低于基线；3 道高风险题 3/3 不退化；answer_ready 率不低于基线；引用可追溯率不低于基线。",
+      "failure_boundary": "任一 P0 题退化、通过率下降 >= 2 题、成本增幅 > 20% 或出现预算截断，即判定不切换；保留旧模型并登记 rejected。",
+      "status": "planned",
+      "due_at": "2026-12-31"
+    },
+    "EXP-ADAPTIVE-EVAL": {
+      "title": "模型自适应评估的成本/一致性对照",
+      "design": "同一批题上对比固定强模型评估与按难度自适应选择评估模型；金标由双人标注，分歧第三人裁决。",
+      "sample_plan": "100 题分层抽样（简单/中等/困难），金标双人标注；先跑 30 题预实验，一致率达标再扩到 100 题。",
+      "cost_boundary": "评估 token 成本较固定强模型基线下降 >= 20%；含复核的总成本 <= 基线 1.5 倍。",
+      "quality_boundary": "与金标一致率 >= 90%；Cohen's kappa >= 0.75；高风险漏判 <= 1%。",
+      "failure_boundary": "一致率 < 85% 或 kappa < 0.6 或高风险漏判 > 2% 即不采用；样本 < 100 不得外推到线上。",
+      "status": "planned",
+      "due_at": "2026-12-31"
+    },
+    "EXP-PEARL-RAG": {
+      "title": "学习式 RAG 编排离线对照",
+      "design": "在固定检索集上对比现有调度与 PEARL 式学习编排；只离线回放，不替换线上调度。",
+      "sample_plan": "150 题，单跳/多跳/无答案各 50 题；基线与实验组使用同一检索索引。",
+      "cost_boundary": "检索调用次数 <= 基线 1.2 倍；评估总 token <= 基线 1.5 倍。",
+      "quality_boundary": "答案正确率提升 >= 3 个百分点或持平；引用可追溯率不低于基线；p95 延迟 <= 基线 1.3 倍。",
+      "failure_boundary": "正确率下降、p95 延迟 > 基线 1.5 倍或调用次数 > 1.5 倍即不替换；记录失败题目分布。",
+      "status": "planned",
+      "due_at": "2026-12-31"
+    },
+    "EXP-DEEPINFER-INFRA": {
+      "title": "DeepInfer 推理框架可行性评估",
+      "design": "无离线等价生产负载，先做纸面/沙箱可行性评估；不新增 GPU、不改主链路；结论只能是 defer 或进入独立立项。",
+      "sample_plan": "不超过 1 人日的沙箱验证；若无法获得可复现负载，直接结项为 deferred。",
+      "cost_boundary": "不新增硬件采购与常驻服务；评估工时 <= 1 人日；不占用生产 API 预算。",
+      "quality_boundary": "若做沙箱对比，输出与现有推理后端一致性 >= 99%，并有可复现的吞吐/延迟基线。",
+      "failure_boundary": "无法离线复现生产负载、需要改主链路或新增常驻服务，即 deferred；不得以评估名义上线。",
+      "status": "planned",
+      "due_at": "2026-12-31"
+    }
+  },
+  "items": {
+    "prop-kn-1791d1e464187552": {
+      "proposal_id": "prop-kn-1791d1e464187552",
+      "experiment_id": "EXP-ADAPTIVE-EVAL",
+      "status": "planned",
+      "registered_at": "2026-11-23",
+      "knowledge_url": "https://export.arxiv.org/abs/2606.25191",
+      "title": "技术知识待复评：Model-Adaptive Assessment for Cost-Efficient Multi-Agent RAG",
+      "note": "评估模型自适应评估的成本与判定一致性；先离线，不接线上判定。"
+    },
+    "prop-kn-19de22a206dff88e": {
+      "proposal_id": "prop-kn-19de22a206dff88e",
+      "experiment_id": "EXP-DEEPINFER-INFRA",
+      "status": "planned",
+      "registered_at": "2026-11-23",
+      "knowledge_url": "https://www.zhiding.cn/models/2026/1022/3203200.shtml",
+      "title": "技术知识待复评：DeepSeek开源DeepInfer推理框架，支撑其生产级服务",
+      "note": "推理框架属基础设施，离线无等价负载；先做可行性评估，不直接引入。"
+    },
+    "prop-kn-6388904186a31fbf": {
+      "proposal_id": "prop-kn-6388904186a31fbf",
+      "experiment_id": "EXP-MODEL-UPGRADE-2026Q4",
+      "status": "planned",
+      "registered_at": "2026-11-23",
+      "knowledge_url": "https://hb.dzwww.com/p/p6gB9SxFxf.html",
+      "title": "技术知识待复评：DeepSeek，重大发布！",
+      "note": "模型升级类，与同批 V4.1 Flash 提案共享回归集，避免重复实验。"
+    },
+    "prop-kn-7f311ef921e1df28": {
+      "proposal_id": "prop-kn-7f311ef921e1df28",
+      "experiment_id": "EXP-PEARL-RAG",
+      "status": "planned",
+      "registered_at": "2026-11-23",
+      "knowledge_url": "https://ieeexplore.ieee.org/document/11619898",
+      "title": "技术知识待复评：PEARL: Performance-Efficient Agentic Retrieval-Augmented Generation Through Learned Orchestration",
+      "note": "学习式 RAG 编排只做离线对照，不替换线上调度。"
+    },
+    "prop-kn-8fb1fa6a2720218f": {
+      "proposal_id": "prop-kn-8fb1fa6a2720218f",
+      "experiment_id": "EXP-MODEL-UPGRADE-2026Q4",
+      "status": "planned",
+      "registered_at": "2026-11-23",
+      "knowledge_url": "https://api-docs.deepseek.com/news/news261017/?ref=aisecret.us",
+      "title": "技术知识待复评：DeepSeek-V4.1-Flash-1017: Wish-Driven Programming Made Real | DeepSeek API Docs",
+      "note": "模型升级类，与同批提案共享回归集与预算边界。"
+    },
+    "prop-kn-c482b4f65d2526a5": {
+      "proposal_id": "prop-kn-c482b4f65d2526a5",
+      "experiment_id": "EXP-MODEL-UPGRADE-2026Q4",
+      "status": "planned",
+      "registered_at": "2026-11-23",
+      "knowledge_url": "https://www.deepseek.com/news/",
+      "title": "技术知识待复评：DeepSeek | 深度求索",
+      "note": "模型升级类，与同批提案共享回归集与预算边界。"
+    },
+    "prop-kn-d72eebd3d96950d5": {
+      "proposal_id": "prop-kn-d72eebd3d96950d5",
+      "experiment_id": "EXP-MODEL-UPGRADE-2026Q4",
+      "status": "planned",
+      "registered_at": "2026-11-23",
+      "knowledge_url": "https://baike.baidu.com/item/DeepSeek%20V4.1%20Flash-1017/69444174?bst=1793141788.5f605f1722dd6f37#1",
+      "title": "技术知识待复评：DeepSeek-V4.1-Flash-1017",
+      "note": "模型升级类，与同批提案共享回归集与预算边界。"
+    }
+  }
+}

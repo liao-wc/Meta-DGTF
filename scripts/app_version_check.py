@@ -48,6 +48,18 @@ def main():
     ck("PENDING_RELEASE 最后发布=当前版本",
        bool(released) and released == version,
        "released=%s current=%s" % (released or "?", version))
+    # 发版阻断：README 的实测数字（App selftest / fast_gate / 一键验收 / 方差）
+    # 必须与证据一致，否则版本号对齐也会把旧数字带进发布说明。
+    try:
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import sync_readme_numbers as _srn  # noqa: PLC0415
+        _num_text, _num_notes = _srn._patched(
+            _read("README.md"), _srn._facts())
+        ck("README 实测数字与证据一致", not _num_notes,
+           _num_notes[:8] if _num_notes else "")
+    except Exception as exc:  # noqa: BLE001
+        ck("README 实测数字与证据一致", False,
+           "%s: %s" % (type(exc).__name__, str(exc)[:200]))
     doc = {"ok": all(x["ok"] for x in checks), "version": version,
            "cache_tags": tags, "checks": checks}
     dst = ROOT / "docs" / "app_version_latest.json"

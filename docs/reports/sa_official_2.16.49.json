@@ -1,0 +1,56 @@
+{
+ "chat": {
+  "ok": true,
+  "reply": "## 结论先说\n\n截至 2026 年 11 月，DeepSeek **官方 API 当前在售的模型只有两个**：`deepseek-flash`（DeepSeek-V4.1-Flash-1017）和 `deepseek-v4-pro`（DeepSeek-V4-Pro-0813）。其中 **V4.1 Flash 是绝对主力**，V4 Pro 已进入“被 Flash 替代”的过渡期——官方明确表示 Flash 在性能、费用、速度、总用时上全面超越 Pro，并计划有序下线 Pro。\n\n---\n\n## 一、当前官方模型对比\n\n| 项目 | `deepseek-flash` | `deepseek-v4-pro` |\n|---|---|---|\n| 模型版本 | DeepSeek-V4.1-Flash-1017 | DeepSeek-V4-Pro-0813 |\n| 参数结构 | 552B MoE，输入激活 8B / 输出激活 16B | 1.6T MoE，激活 49B |\n| 上下文 / 最大输出 | 1M / 384K | 1M / 384K |\n| 输入模态 | **文本 + 图像**（原生多模态） | 仅文本 |\n| 思考模式 | 支持非思考与思考，默认思考 | 同样支持，默认思考 |\n| 思考强度 | low / high / max，默认 high | low / high / max，默认 high |\n| 核心能力 | JSON、Tool Calls、Responses API、Anthropic API、前缀续写、FIM（仅非思考）、**视觉理解** | JSON、Tool Calls、Responses API、Anthropic API、前缀续写、FIM（仅非思考），**不支持视觉** |\n| 并发限制 | 2500 | 500 |\n| 定位 | 主力通用模型，Agent/编程/多模态/性价比 | 上一代旗舰，纯文本高难度推理 |\n\n数据来源：官方定价页与 `/models` 元数据。\n\n### 价格（人民币 / 百万 tokens，空闲时段 → 高峰时段）\n\n| | Flash | V4 Pro |\n|---|---|---|\n| 输入（缓存命中） | 0.02 → 0.04 元 | 0.15 → 0.30 元 |\n| 输入（缓存未命中） | 1 → 2 元 | 4.5 → 9.0 元 |\n| 输出 | 4 → 8 元 | 13.5 → 27.0 元 |\n\nFlash 价格约为 Pro 的 **1/4 到 1/7**，且缓存命中价极低。\n\n---\n\n## 二、各模型能力详解\n\n### 1. DeepSeek-V4.1-Flash（`deepseek-flash`）——当前首选\n\n这是 DeepSeek 新一代模型结构系列中最小尺寸的模型，但官方称其基准测试“成功超越了包括 DeepSeek V4 Pro 在内的一众旗舰模型”。主要能力：\n\n- **原生多模态视觉理解**：无需外挂视觉模块，可直接读图。\n- **Agentic Coding / 许愿式编程**：通过自反馈强化学习，能从零构建完整项目，覆盖游戏开发、3D 建模等场景（官方示例包括 3D 故宫、网页赛车游戏、Godot 引擎复刻 Portal 2）。\n- **超长上下文**：1M token，适合长文档、大型代码库、长程 Agent 任务。\n- **三档思考强度**：low 用于简单任务，high 用于日常 Agent，max 用于高难度任务。\n- **极低缓存成本**：K",
+  "official": {
+   "engine": "deepseek_official",
+   "model": "deepseek-flash",
+   "usage": {
+    "prompt_tokens": 104134,
+    "completion_tokens": 6369,
+    "total_tokens": 110503,
+    "prompt_tokens_details": {
+     "cached_tokens": 80128
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 3827
+    },
+    "prompt_cache_hit_tokens": 80128,
+    "prompt_cache_miss_tokens": 24006,
+    "server_tool_use": {
+     "tool_search": 10,
+     "tool_fetch": 0,
+     "tool_image_search": 0
+    }
+   },
+   "rounds": [],
+   "web_search": true,
+   "screenshot": null
+  }
+ },
+ "vision": {
+  "ok": true,
+  "reply": "我用本地眼睛/手做了一轮：截图成功，本地OCR 可用，鼠标动作成功。",
+  "official": {
+   "engine": "deepseek_official_vision",
+   "model": "deepseek-flash",
+   "usage": {
+    "prompt_tokens": 995,
+    "completion_tokens": 33,
+    "total_tokens": 1028,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 995
+   },
+   "rounds": null,
+   "web_search": null,
+   "screenshot": {
+    "ok": true,
+    "width": 1600,
+    "height": 900
+   }
+  }
+ }
+}

@@ -1,0 +1,190 @@
+{
+ "schema": "dgtf.sa_autonomous_tooling_round8.v1",
+ "at": "2026-11-24T00:05:20+08:00",
+ "app": {
+  "version": "2.16.54"
+ },
+ "autonomy": {
+  "running": true,
+  "state": "tick",
+  "last_error": ""
+ },
+ "autopilot": {
+  "enabled": true,
+  "thread": true,
+  "daemon": "running",
+  "last_cycle": 0,
+  "last_error": ""
+ },
+ "feedback": {
+  "runs": 10,
+  "last_run": 1795449915.934149,
+  "practice_ok": true,
+  "checks": [
+   [
+    "file_roundtrip",
+    true
+   ],
+   [
+    "screen_observation",
+    true
+   ],
+   [
+    "desktop_observation",
+    true
+   ],
+   [
+    "command_probe",
+    true
+   ],
+   [
+    "local_eyes",
+    true
+   ],
+   [
+    "local_hands",
+    true
+   ],
+   [
+    "local_tool_task",
+    true
+   ]
+  ],
+  "quiz": 5
+ },
+ "local_tools": {
+  "ok": true,
+  "run": 1,
+  "inventory": {
+   "ok": true,
+   "tools": {
+    "jq": {
+     "available": true,
+     "path": "C:\\Users\\18432\\AppData\\Local\\Microsoft\\WinGet\\Packages\\jqlang.jq_Microsoft.Winget.Source_8wekyb3d8bbwe\\jq.exe"
+    },
+    "tabulate": {
+     "available": true
+    },
+    "humanize": {
+     "available": true
+    },
+    "rapidocr": {
+     "available": true
+    },
+    "mss": {
+     "available": true
+    },
+    "pyautogui": {
+     "available": true
+    },
+    "winget": {
+     "available": true
+    },
+    "jq_version": "jq-1.8.2"
+   },
+   "package_dir": "D:\\DGTF_runtime_deps\\sa_packages"
+  },
+  "exercise": {
+   "ok": true,
+   "checks": [
+    {
+     "name": "jq_parse",
+     "ok": true,
+     "stdout": "Meta-DGTF"
+    },
+    {
+     "name": "tabulate_render",
+     "ok": true,
+     "preview": "| capability   | available   |\n|--------------|-------------|\n| shell        | yes         |\n| files        | yes         |\n| http         | yes         |\n| desktop      | yes         |\n| ocr          | yes         |\n| uia          | yes         |\n| vision       | yes         |\n| browser      | yes "
+    },
+    {
+     "name": "humanize_time",
+     "ok": true,
+     "text": "2 hours ago"
+    }
+   ],
+   "evidence": {
+    "jq_path": "C:\\Users\\18432\\AppData\\Local\\Microsoft\\WinGet\\Packages\\jqlang.jq_Microsoft.Winget.Source_8wekyb3d8bbwe\\jq.exe",
+    "table": "| capability   | available   |\n|--------------|-------------|\n| shell        | yes         |\n| files        | yes         |\n| http         | yes         |\n| desktop      | yes         |\n| ocr          | yes         |\n| uia          | yes         |\n| vision       | yes         |\n| browser      | yes         |",
+    "humanize": "2 hours ago"
+   },
+   "at": "2026-11-24T00:04:19"
+  },
+  "state": {
+   "runs": 1,
+   "last_run": 1795449859.952452,
+   "last": {
+    "inventory": {
+     "ok": true,
+     "tools": {
+      "jq": {
+       "available": true,
+       "path": "C:\\Users\\18432\\AppData\\Local\\Microsoft\\WinGet\\Packages\\jqlang.jq_Microsoft.Winget.Source_8wekyb3d8bbwe\\jq.exe"
+      },
+      "tabulate": {
+       "available": true
+      },
+      "humanize": {
+       "available": true
+      },
+      "rapidocr": {
+       "available": true
+      },
+      "mss": {
+       "available": true
+      },
+      "pyautogui": {
+       "available": true
+      },
+      "winget": {
+       "available": true
+      },
+      "jq_version": "jq-1.8.2"
+     },
+     "package_dir": "D:\\DGTF_runtime_deps\\sa_packages"
+    },
+    "exercise": {
+     "ok": true,
+     "checks": [
+      {
+       "name": "jq_parse",
+       "ok": true,
+       "stdout": "Meta-DGTF"
+      },
+      {
+       "name": "tabulate_render",
+       "ok": true,
+       "preview": "| capability   | available   |\n|--------------|-------------|\n| shell        | yes         |\n| files        | yes         |\n| http         | yes         |\n| desktop      | yes         |\n| ocr          | yes         |\n| uia          | yes         |\n| vision       | yes         |\n| browser      | yes "
+      },
+      {
+       "name": "humanize_time",
+       "ok": true,
+       "text": "2 hours ago"
+      }
+     ],
+     "evidence": {
+      "jq_path": "C:\\Users\\18432\\AppData\\Local\\Microsoft\\WinGet\\Packages\\jqlang.jq_Microsoft.Winget.Source_8wekyb3d8bbwe\\jq.exe",
+      "table": "| capability   | available   |\n|--------------|-------------|\n| shell        | yes         |\n| files        | yes         |\n| http         | yes         |\n| desktop      | yes         |\n| ocr          | yes         |\n| uia          | yes         |\n| vision       | yes         |\n| browser      | yes         |",
+      "humanize": "2 hours ago"
+     },
+     "at": "2026-11-24T00:04:19"
+    }
+   },
+   "updated": "2026-11-24T00:04:19"
+  }
+ },
+ "chat_tool_reply": "本机工具实测：全部通过；检查 jq_parse=ok、tabulate_render=ok、humanize_time=ok",
+ "installed": {
+  "jq": "1.8.2 (winget user scope)",
+  "tabulate": "0.10.0",
+  "humanize": "4.17.0"
+ },
+ "network": null,
+ "autonomous_tool_task": {
+  "manual_trigger": false,
+  "feedback_runs_before": 9,
+  "feedback_runs_after": 10,
+  "local_tool_task_check": "true"
+ },
+ "ok": true
+}

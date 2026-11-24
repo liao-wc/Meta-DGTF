@@ -1,0 +1,57 @@
+{
+ "control": {
+  "ok": true,
+  "checks": [
+   {
+    "name": "find_top_window",
+    "ok": true
+   },
+   {
+    "name": "enum_child_control",
+    "ok": true,
+    "children": 1,
+    "class": "WindowsForms10.EDIT.app.0.2b0732a_r8_ad1"
+   },
+   {
+    "name": "sendmessage_settext",
+    "ok": true
+   },
+   {
+    "name": "readback_gettext",
+    "ok": true
+   },
+   {
+    "name": "postmessage_close",
+    "ok": true
+   }
+  ],
+  "children": [
+   {
+    "hwnd": 14747656,
+    "class": "WindowsForms10.EDIT.app.0.2b0732a_r8_ad1",
+    "title": ""
+   }
+  ],
+  "readback": "SA SENDMESSAGE 2026",
+  "_at_epoch": 1795452104.152756
+ },
+ "chat": {
+  "ok": true,
+  "user": {
+   "seq": 196,
+   "id": "msg-1a9a563a757b",
+   "role": "user",
+   "text": "发窗口消息，验证 SendMessage 控件操作",
+   "kind": "chat",
+   "refs": [],
+   "ts": "2026-11-24T00:41:44",
+   "epoch": 1795452104.1744092
+  },
+  "reply": "Win32 SendMessage：通过；回读 SA SENDMESSAGE 2026",
+  "official": {},
+  "message": {
+   "role": "sa",
+   "text": "Win32 SendMessage：通过；回读 SA SENDMESSAGE 2026"
+  }
+ }
+}

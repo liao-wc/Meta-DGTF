@@ -1,0 +1,23 @@
+{
+ "install": {
+  "ok": true,
+  "target": "D:\\DGTF_runtime_deps\\sa_packages",
+  "checks": [
+   {
+    "spec": "humanize",
+    "module": "humanize",
+    "ok": true,
+    "version": "4.17.0"
+   }
+  ],
+  "error": ""
+ },
+ "chat_net": {
+  "ok": true,
+  "reply": "网络检查：全部可达"
+ },
+ "chat_install": {
+  "ok": true,
+  "reply": "✅ 安装成功\n\n- **包**：humanize\n- **版本**：4.17.0\n- **安装位置**：`D:\\DGTF_runtime_deps\\sa_packages`（隔离目录，不污染系统 Python）\n- **导入验证**：通过（`import humanize` 正常）\n- **索引源**：清华 TUNA 镜像\n\n一点使用提示：由于该包装在本体隔离目录，调用方需要把这个目录加进 `sys.path`（或设置 `PYTHONPATH`）才能 import。常用功能示例：\n\n```python\nimport humanize, datetime\nhumanize.naturaltime(datetime.datetime.now() - datetime.timedelta(hours=3))  # \"3 hours ago\"\nhumanize.intcomma(1234567)   # \"1,234,567\"\nhumanize.naturalsize(10**9)  # \"1.0 GB\"\n```\n\n需要我接着装其他包，或者验证本机 `PYTHONPATH` 是否已包含该目录吗？"
+ }
+}
