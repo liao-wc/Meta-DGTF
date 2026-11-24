@@ -26,6 +26,12 @@
 - 构造出的结构：6
 - 仍然空白的部分：6
 
+## 2026-11-24 13:14 更新
+- 2M 真实任务：ops_stop_hit=false，无预算停止。
+- 仍产出完整 all_closure：closure=1.0 / actions=5 / risks=6 / not_do=3。
+- 但 answer_ready=false，原因变成“路线回答契约缺失：整合后的回答”。
+- 说明预算已不是唯一瓶颈，回答契约仍有随机缺口。
+
 ## 2026-11-24 12:58 更新
 - 1M 真实任务首次产出完整 all_closure：
   - closure=1.0 / actions=5 / residual_risks=6 / not_do=3 / confidence=0.7571
