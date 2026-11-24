@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1795476232.0306547,
+ "ts": 1795497822.0206175,
  "n": 65,
  "fails": [],
  "warnings": [
@@ -16,77 +16,77 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 26ms"
+   "detail": "code=200 10ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 31ms"
+   "detail": "code=200 11ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 19ms"
+   "detail": "code=200 16ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 8ms"
+   "detail": "code=200 12ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 32ms"
+   "detail": "code=200 66ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 27ms"
+   "detail": "code=200 10ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 30ms"
+   "detail": "code=200 10ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 88ms"
+   "detail": "code=200 251ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 48ms"
+   "detail": "code=200 54ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 143ms"
+   "detail": "code=200 249ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 40ms"
+   "detail": "code=200 57ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 28ms"
+   "detail": "code=200 76ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 15ms"
+   "detail": "code=200 23ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 102ms"
+   "detail": "code=200 133ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 8ms"
+   "detail": "code=200 12ms"
   },
   {
    "name": "静态缓存版本一致",
@@ -136,7 +136,7 @@
   {
    "name": "无待处理提案（知识复评除外）",
    "ok": true,
-   "detail": "pending=0 knowledge=0"
+   "detail": "pending=0 knowledge=1"
   },
   {
    "name": "本地模型服务 /health",
@@ -266,7 +266,7 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "tic/style.css\",\n   \"ok\": true,\n   \"size\": 270298,\n   \"error\": \"\",\n   \"sha256\": \"af2ee20d6c7ddaa98508dc21c5136675d5a3d0e1145f6c7539018c6b7bda1f6f\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 105990,\n   \"error\": \"\",\n   \"sha256\": \"27f74d5ee56ab0883532be071465f1cbe22b9462"
+   "detail": "atic/style.css\",\n   \"ok\": true,\n   \"size\": 270298,\n   \"error\": \"\",\n   \"sha256\": \"af2ee20d6c7ddaa98508dc21c5136675d5a3d0e1145f6c7539018c6b7bda1f6f\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 105990,\n   \"error\": \"\",\n   \"sha256\": \"27f74d5ee56ab0883532be071465f1cbe22b946"
   },
   {
    "name": "App 版本一致性",
@@ -276,7 +276,7 @@
   {
    "name": "App 冷启动预算 ≤ 10s",
    "ok": true,
-   "detail": "startup=4.15s"
+   "detail": "startup=4.8s"
   },
   {
    "name": "App 启动预算检查脚本存在",
@@ -286,7 +286,7 @@
   {
    "name": "App 静态资源预算",
    "ok": true,
-   "detail": "app.js=1118116B/24.4ms"
+   "detail": "app.js=1118116B/19.3ms"
   },
   {
    "name": "App 静态预算检查脚本存在",
@@ -316,7 +316,7 @@
   {
    "name": "UI 自动化回归",
    "ok": true,
-   "detail": "或首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可开启\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可关闭\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 配置区已并入 SA 配置页\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash"
+   "detail": "首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可开启\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可关闭\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 配置区已并入 SA 配置页\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash-"
   },
   {
    "name": "_app_err_8765.log 无 Traceback",
