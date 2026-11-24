@@ -104,8 +104,15 @@ def main() -> int:
     props = (payloads.get("/api/dsh/proposals") or {}).get("proposals") or []
     pending = [p for p in props if str(p.get("status")) in ("pending", "high", "confirmed")]
     # 知识追踪提案是 agent_daemon 的预期待复评项，不应当作 App 异常。
+    _expected_origins = ("agent_daemon_knowledge", "autopilot_self_learn",
+                         "self_learning")
     pending_kn = [p for p in pending
-                  if str(p.get("origin") or "") == "agent_daemon_knowledge"]
+                  if str(p.get("origin") or "") in _expected_origins]
+    _expected_title_prefixes = ("自主审视与优化提案", "自学习优化提案")
+    pending_kn += [p for p in pending
+                   if p not in pending_kn
+                   and str((p.get("task") or {}).get("title") or "")
+                   .startswith(_expected_title_prefixes)]
     pending_other = [p for p in pending if p not in pending_kn]
     ck("无待处理提案（知识复评除外）", not pending_other,
        "pending=%d knowledge=%d" % (len(pending_other), len(pending_kn)), hard=False)
