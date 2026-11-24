@@ -44,6 +44,8 @@ def scan(items):
     contract_missing_docs = 0
     _sample_by_type = Counter(); _sample_md = set()
     no_pack = 0; vr = 0; vnr = 0; partial = 0
+    # ★ 三口径（2026-11-24）：answer_ready 混了「可用」与「已外部验证」
+    raw_true = 0; usable = 0; design_blocked = 0
     for md in items:
         pk = OUT / (md.stem + ".packed.json")
         if not pk.is_file():
@@ -67,6 +69,15 @@ def scan(items):
         if bool(q.get("partial")):
             partial += 1
         rs = str(q.get("answer_ready_reason") or "").strip()
+        # 原始就绪 / 可交付：优先看 quality 内嵌的 answer_summary，回退顶层
+        _asum = q.get("answer_summary") if isinstance(q.get("answer_summary"), dict) else {}
+        if not _asum:
+            _asum = d.get("answer_summary") if isinstance(d.get("answer_summary"), dict) else {}
+        _rawv = _asum.get("raw_answer_ready")
+        _raw_true = (_rawv is True or str(_rawv).strip().lower() == "true")
+        _ans_text = str(_asum.get("answer") or "").strip()
+        if _raw_true:
+            raw_true += 1
         cats[classify(rs)] += 1
         reasons[rs[:60] or "(无原因)"] += 1
         # ★ 表达契约缺失项细分 + 抽样：用于人工复核修复提示是否只产出套话。
@@ -75,6 +86,11 @@ def scan(items):
             miss = [str(x) for x in (ra.get("missing") or [])]
         else:
             miss = [str(x) for x in (q.get("answer_contract_missing") or [])]
+        if not r:
+            if _raw_true and _ans_text and not miss:
+                usable += 1
+            if ("外部验证" in rs) or ("人类签署" in rs):
+                design_blocked += 1
         if miss:
             contract_missing_docs += 1
             contract_missing.update(miss)
@@ -96,6 +112,10 @@ def scan(items):
     return dict(main=len(items), with_pack=n, no_pack=no_pack,
                 ready_true=ready[True], ready_false=ready[False],
                 ready_rate=round(100.0 * ready[True] / n, 1) if n else 0.0,
+                raw_true=raw_true, usable_true=usable,
+                usable_rate=round(100.0 * usable / n, 1) if n else 0.0,
+                design_blocked=design_blocked,
+                design_blocked_rate=round(100.0 * design_blocked / n, 1) if n else 0.0,
                 quality=dict(quality), cats=dict(cats), partial=partial,
                 vr=vr, vnr=vnr,
                 contract_missing=dict(contract_missing),
@@ -106,7 +126,7 @@ def scan(items):
 
 recent = scan(ALL[:200])
 allrun = scan(ALL)
-lines = ["# 质量 KPI 口径分析（2026-11-20，Round 35）", "",
+lines = ["# 质量 KPI 口径分析（2026-11-24 刷新手口径；原 2026-11-20 Round 35）", "",
          "> 数据来源：outputs/*.md 主产物 + 同名 packed.json 的 quality 字段。",
          "> 目的：确认 **verified 22.1% / answer_ready=false 82%** 口径是否虚警，",
          "> 并把未就绪原因归类，区分「设计如此」与「可修」。", ""]
@@ -120,6 +140,17 @@ for label, d in (("最近 200 份主产物", recent), ("全部主产物", allrun
               "| partial | %d |" % d["partial"],
               "| answer_quality 分布 | %s |" % json.dumps(d["quality"], ensure_ascii=False),
               "| verified 且 ready / verified 未 ready | %d / %d |" % (d["vr"], d["vnr"]),
+              "", "### 三个口径（同一批产物，别混着读）", "",
+              "| 口径 | 数量 | 比率 | 含义 |", "|---|---|---|---|",
+              "| answer_ready（严格） | %d | %.1f%% | 契约完整 **且** 外部验证/人类签署齐备 |"
+              % (d["ready_true"], d["ready_rate"]),
+              "| answer_usable（可交付） | %d | %.1f%% | 原始就绪 + 答案非空 + 契约无缺失（不要求外部验证） |"
+              % (d["usable_true"], d["usable_rate"]),
+              "| 其中「等人签核」 | %d | %.1f%% | 只因未外部验证/未人类签署而未 ready |"
+              % (d["design_blocked"], d["design_blocked_rate"]),
+              "| raw_answer_ready=True | %d | — | 原始就绪计数（分母同上） |" % d["raw_true"],
+              "", "> 读法：`usable` 才是能力读数；`design_blocked` 是流程积压。"
+              "两者差值不为 0 说明 answer_ready 单一字段承担了两种语义。",
               "", "### 未就绪原因分类", "", "| 类别 | 数量 |", "|---|---|"]
     for k, v in sorted(d["cats"].items(), key=lambda x: -x[1]):
         lines.append("| %s | %d |" % (k, v))
