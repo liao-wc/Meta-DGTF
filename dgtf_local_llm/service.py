@@ -392,23 +392,39 @@ class LocalEngine:
                 first = (stage, p)
                 break
             if first is not None:
-                self.model = PeftModel.from_pretrained(
-                    base, str(first[1]), adapter_name=first[0])
-                self.adapter_names[first[0]] = first[0]
+                # ★ 2026-11-25：首个 adapter 也要能失败降级。
+                #   原来这里没有 try/except —— 换基座模型（如 0.5B → 1.5B）时
+                #   0.5B 训的 LoRA 尺寸不匹配就必然抛异常，把整个服务打成 error。
+                #   正确行为：跳过该 adapter，以无 adapter 继续服务（通用能力仍在），
+                #   把失败明细记进 self.adapter_errors，由 /health 如实报出。
+                self.adapter_errors = {}
+                try:
+                    self.model = PeftModel.from_pretrained(
+                        base, str(first[1]), adapter_name=first[0])
+                    self.adapter_names[first[0]] = first[0]
+                except Exception as e:  # noqa: BLE001
+                    _msg = "%s: %s" % (type(e).__name__, str(e)[:200])
+                    self.adapter_errors[first[0]] = _msg
+                    print("[load] 首个 adapter %s 加载失败，降级为无 adapter 运行：%s"
+                          % (first[0], _msg), flush=True)
+                    self.model = base
                 by_path = {str(first[1]): first[0]}
                 for stage, (rel, p) in resolved.items():
                     if stage in self.adapter_names:
                         continue
                     key = str(p)
                     try:
-                        if key in by_path:
+                        if key in by_path and by_path[key] in self.adapter_names:
                             self.adapter_names[stage] = by_path[key]
                             continue
                         self.model.load_adapter(key, adapter_name=stage)
                         self.adapter_names[stage] = stage
                         by_path[key] = stage
                     except Exception as e:
-                        print(f"[load] adapter {stage} 失败: {e}", flush=True)
+                        self.adapter_errors[stage] = "%s: %s" % (
+                            type(e).__name__, str(e)[:200])
+                        print("[load] adapter %s 失败（已跳过）：%s" % (stage, e),
+                              flush=True)
             else:
                 self.model = base
             self.model.eval()
