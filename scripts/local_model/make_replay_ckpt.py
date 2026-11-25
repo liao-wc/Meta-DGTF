@@ -49,6 +49,14 @@ def main() -> int:
               % (want, list(views.keys())))
         return 2
 
+    # ★★ pools 必须一起回放 —— 这是元层能不能「有米下锅」的关键。
+    #   元层的 meta_closure.total 来自 pools["both"].duel_suspensions（活跃张力），
+    #   只回放 views 不回放 pools ⇒ 张力池为空 ⇒ total=0 ⇒ 没有决策/悬置可做
+    #   ⇒ crystallize 永远卡在 0.5。实测（2026-11-25）就是这么卡住的。
+    pools = d.get("pools") or {}
+    picked_pools = {k: pools[k] for k in picked
+                    if isinstance(pools.get(k), dict)}
+
     q = str(a.question or d.get("question") or "").strip()
     out = Path(a.out) if a.out else (
         ROOT / "outputs" / "_run_ckpt"
@@ -63,7 +71,7 @@ def main() -> int:
         "question": q,
         "mode": "serial",
         "views": picked,
-        "pools": {},
+        "pools": picked_pools,
         "layer_scheduler": {},
         "llm_calls": int(d.get("llm_calls") or 0),
         "llm_tokens": 0,
@@ -80,6 +88,9 @@ def main() -> int:
                    encoding="utf-8")
     print("写快照：%s" % out)
     print("回放层：%s（来自 %s）" % (sorted(picked), src.name))
+    _ds = ((picked_pools.get("both") or {}).get("duel_suspensions") or [])
+    print("回放张力池：%s（both 层 %d 条活跃悬置 —— 元层「决策/行动」的原料）"
+          % (sorted(picked_pools), len(_ds)))
     print("题面：%s" % q[:50])
     return 0
 

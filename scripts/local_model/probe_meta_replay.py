@@ -56,32 +56,50 @@ def newest_engine() -> Path | None:
 
 
 def pick_source(explicit: str) -> Path | None:
-    """选一份**原始真跑**、含 0/1/both 三个 view 且有 LLM 调用的产物。
+    """选一份**原始真跑**、含 0/1/both 三个 view、且**带张力池**的产物。
 
-    ★ 排除 route 含 "all" 的产物：那些是「回放上游 + 只跑元层」的二次产物，
-      它们的 0/1/both view 是被注入的。拿它当源再回放一层，元层要重新展开
-      候选（实测 600s 跑不完），而用原始真跑的源只要 16–19 次调用。
+    ★ 两个硬条件，都踩过：
+      1. 排除**回放产物**（带 `replay_meta` 字段的那些）—— 它们的上游 view 是
+         被注入的，拿它再回放一层，元层要重新展开候选（实测 600s 跑不完）。
+         ★ 注意判据是 `replay_meta`，**不是** `route` 含 all：route 含 all 的
+         正常真跑四层产物完全可用（早期版本误按 route 排除，把 13 份带张力的
+         好源全滤掉了）。
+      2. **优先选 both 层有 duel_suspensions 的源** —— 元层的 meta_closure.total
+         来自 pools["both"].duel_suspensions（活跃张力）。源里没有张力 ⇒ total=0
+         ⇒ 没有决策/悬置可做 ⇒ crystallize 永远卡在 0.5（实测就是这样卡住的）。
     """
     if explicit:
         p = Path(explicit)
         return p if p.is_absolute() else ROOT / p
     cands = []
     skipped_replay = 0
-    for p in glob.glob(str(SAVE / "*.packed.json")):
+    for p in glob.glob(str(SAVE / "*.packed.json")) + glob.glob(str(ROOT / "outputs" / "*.packed.json")):
         try:
             d = json.loads(Path(p).read_text(encoding="utf-8", errors="replace"))
         except Exception:  # noqa: BLE001
             continue
-        rt = [str(x) for x in (d.get("route") or [])]
-        if "all" in rt:
+        if d.get("replay_meta"):
             skipped_replay += 1
             continue
         v = d.get("views") or {}
-        if all(isinstance(v.get(k), dict) for k in ("0", "1", "both")) and d.get("llm_calls"):
-            cands.append((os.path.getmtime(p), Path(p)))
+        if not (all(isinstance(v.get(k), dict) for k in ("0", "1", "both"))
+                and d.get("llm_calls")):
+            continue
+        _ds = ((d.get("pools") or {}).get("both") or {}).get("duel_suspensions") or []
+        # ★ 排序：**版本兼容优先**，其次有张力，其次张力多。
+        #   反了会踩坑：V2.3.1 的 view 结构不兼容 V2.4.x 的 View.from_dict，
+        #   回放静默失效 ⇒ 全量重跑 ⇒ 超时（实测 392s 白跑）。
+        _ver = str((d.get("provenance") or {}).get("engine_version") or "")
+        _vscore = 1 if _ver.startswith("V2.4") else 0
+        cands.append((_vscore, 1 if _ds else 0, len(_ds),
+                      os.path.getmtime(p), str(p), _ver))
     if skipped_replay:
         print("（已跳过 %d 份「回放产物」，只取原始真跑的源）" % skipped_replay)
-    return max(cands)[1] if cands else None
+    if not cands:
+        return None
+    best = max(cands)
+    print("（源：引擎 %s · 张力池 %d 条 both 悬置）" % (best[5] or "?", best[2]))
+    return Path(best[4])
 
 
 def main(argv=None) -> int:
