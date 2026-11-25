@@ -156,3 +156,46 @@ prompt 措辞改写成问句，1.5B 给的是具体判据（创建时间）+ 理
 
 上次 1.5B 深验 900 s 超时、这次 837 s 完成，差别来自 V2.4.4 的末圈补刀
 省掉了重复调用；即便如此余量只有 63 s，**不能当作稳定验证档**。
+
+## 9. 1.5B 完整验收实测（2026-11-25）与最优方案
+
+在 1.5B 上跑了完整 `scripts/final_acceptance.py`（52 步，33 m 17 s）：
+
+| | 0.5B（生产） | 1.5B |
+|---|---|---|
+| 墙钟 | 18 m 58 s | **33 m 17 s** |
+| 结果 | **51 PASS / 1 SKIP / 0 FAIL** | 49 PASS / 1 SKIP / **2 FAIL** |
+| `fused_full_chain` | 167.5 s | 550.0 s |
+| `e2e_app_local` | 486.4 s | **901.9 s 超时** |
+
+两项失败都在预期内，且与模型能力无关：
+
+- `graph_decode` G7「LoRA stage 用专属 graph（adapter::dual_judge）」判红，
+  实测落 `base`。1.5B 底座 hidden size 8960 与 0.5B LoRA 的 4864 不匹配，
+  adapter 全丢是事实，**base graph 是正确降级**，不是代码缺陷。
+- `e2e_app_local` 901.9 s 超时（脚本内部 900 s 上限），0.5B 同项 486.4 s。
+  纯速度差异。
+
+### 最优方案：分层用，不把 1.5B 当通用档
+
+1. **生产 / 门禁 / 完整验收一律 0.5B fp32 + 4 adapter**。
+   这是唯一能拿到 51/1/0 且保留 self_check / dual_judge / route 的档位。
+2. **1.5B 只做「元层理由质量审计」**：单次带张力深验，拿实质理由，
+   不跑 e2e / graph 类步骤。
+   ```bash
+   python scripts/local_model/switch_model.py --to 1.5b
+   python scripts/local_model/probe_meta_replay.py --deep --timeout 1200
+   python scripts/local_model/switch_model.py --to 0.5b
+   ```
+   `--timeout` 建议 1200 而非 900：实测 837 s，余量仅 63 s，容易波动超时。
+3. **跑完必须切回并恢复证据**：1.5B 跑次会覆盖
+   `docs/acceptance_latest.json` 等证据文件，本次已在跑前备份、跑后
+   `git restore docs/` 恢复，生产基线仍是 51/1/0（19:09:18）。
+4. **若一定要在 1.5B 上跑完整验收**，需先解决两件事：把 e2e 内部 900 s
+   上限放宽到 1800 s 以上；并把 `graph_decode` G7 改成「无 adapter 时
+   base graph 合法」的口径（与 SA 调度判据同样的「锁规则不锁具体值」修法）。
+   这两项属于判据语义变更，未在本次执行。
+
+**结论**：1.5B 是「理由质量专用深验档」，不是「更强的生产档」。它提升的是
+元层交代的实质内容，代价是 10 倍深验时长、3 倍完整验收时长和全部 4 个
+LoRA adapter；用对场景才有收益。
