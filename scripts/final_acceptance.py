@@ -82,6 +82,10 @@ STEPS = [
     ("v2_tests", ["scripts/run_v2_tests.py"], POLICY_STRICT),
     # [方向 A] 可插拔质量真值源：纯函数 + 真入口链 + 变异体有牙自检（零 GPU/API）
     ("quality_judge_plugin", ["scripts/test_quality_judge_plugin.py"], POLICY_STRICT),
+    # [方向 B+C] graph 回退可观测 + 确定性短路（纯函数 + 变异体有牙，零 GPU/API）
+    ("optimization_bcd", ["scripts/test_optimization_directions.py"], POLICY_STRICT),
+    # [方向 D] bandit 影子模式（只读模拟，不启用、不改调度；陈旧状态告警）
+    ("bandit_shadow", ["scripts/test_bandit_shadow.py"], POLICY_STRICT),
     # [V2.4.4] 元层补刀收敛：真调 DGTF._probe_meta 走四条链，
     #   并用 V2.4.3 变异体证明末圈门 / text 必填 / or 优先级三项修复有牙。
     ("meta_fallback_v244", ["scripts/test_meta_fallback_v244.py"], POLICY_STRICT),

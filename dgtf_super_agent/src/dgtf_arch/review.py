@@ -38,6 +38,42 @@ def _quality_judge_rule(answer: str, quality: dict = None,
 _QUALITY_JUDGE_BUILTIN = {"rule": _quality_judge_rule}
 
 
+def deterministic_fastpath(fn, answer, quality=None, closure=None,
+                           ctx=None):
+    """[方向 C] 确定性短路包装：内置规则**已判否**时不再调外部真值源。
+
+    ★ 为什么只在「判否」方向短路：判过必须经外部真值源确认，否则会违反
+      「零 LLM 不许判达成」红线（规则判过 ≠ 质量达标）。判否是保守方向，
+      跳过昂贵的 LLM 复核不会放过一个坏答案 —— 只会更早拦下它。
+    ★ 纯增量：返回 (judge_callable, fastpath_info)。调用方 opt-in 才用；
+      默认路径不受影响。短路留痕 info["short_circuited"]。
+
+    Usage:
+        real_judge, info = deterministic_fastpath(my_llm_judge, ans, q, c)
+        out = native_contract_review(ans, q, c, judge=real_judge)
+        out["deterministic_fastpath"] = info
+    """
+    rule = _quality_judge_rule(answer, quality, closure, ctx)
+    info = {"schema": "dgtf.deterministic_fastpath.v1",
+            "short_circuited": bool(rule["negative"]),
+            "rule_reason": str(rule.get("reason") or "")[:500],
+            "external_judge_calls": 0}
+
+    if rule["negative"]:
+        def _short(a, q, c, cx):
+            return {"negative": True,
+                    "reason": "确定性短路（规则已判否，未调外部真值源）：%s"
+                              % rule.get("reason"),
+                    "score": rule.get("score")}
+        return _short, info
+
+    def _with_counter(a, q, c, cx):
+        info["external_judge_calls"] = int(info["external_judge_calls"]) + 1
+        return fn(a, q, c, cx)
+
+    return _with_counter, info
+
+
 def resolve_quality_judge(judge=None, registry=None):
     """解析质量真值源 → (fn, source, note)。纯函数，不执行 judge。
 
