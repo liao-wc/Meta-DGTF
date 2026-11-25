@@ -1,11 +1,9 @@
 {
- "ok": false,
+ "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1795532673.2908456,
+ "ts": 1795579859.38893,
  "n": 65,
- "fails": [
-  "UI 自动化回归: 数\\n跑完 / 浅跑\\n79 / 114 · 193 轮可判\\n账户余额\\n¥-0.07\\n动态后端路由\\n证据 docs/capability_pareto_n15_20261102.json · 2026-11-02 19:05 · n 15/15 · 预算档 local_last · 本地健康\"\n  },\n  {\n   \"name\": \"读数台首行未被"
- ],
+ "fails": [],
  "warnings": [
   "V2 自动策略按设计冻结：自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
  ],
@@ -18,77 +16,77 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 15ms"
+   "detail": "code=200 31ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 486ms"
+   "detail": "code=200 381ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 606ms"
+   "detail": "code=200 582ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 24ms"
+   "detail": "code=200 28ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 49ms"
+   "detail": "code=200 38ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 29ms"
+   "detail": "code=200 7ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 28ms"
+   "detail": "code=200 7ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 64ms"
+   "detail": "code=200 76ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 57ms"
+   "detail": "code=200 56ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 123ms"
+   "detail": "code=200 110ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 35ms"
+   "detail": "code=200 43ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 20ms"
+   "detail": "code=200 6ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 20ms"
+   "detail": "code=200 22ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 55ms"
+   "detail": "code=200 68ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 6ms"
+   "detail": "code=200 30ms"
   },
   {
    "name": "静态缓存版本一致",
@@ -278,7 +276,7 @@
   {
    "name": "App 冷启动预算 ≤ 10s",
    "ok": true,
-   "detail": "startup=3.29s"
+   "detail": "startup=4.12s"
   },
   {
    "name": "App 启动预算检查脚本存在",
@@ -288,7 +286,7 @@
   {
    "name": "App 静态资源预算",
    "ok": true,
-   "detail": "app.js=1118116B/35.7ms"
+   "detail": "app.js=1118116B/30.6ms"
   },
   {
    "name": "App 静态预算检查脚本存在",
@@ -317,8 +315,8 @@
   },
   {
    "name": "UI 自动化回归",
-   "ok": false,
-   "detail": "数\\n跑完 / 浅跑\\n79 / 114 · 193 轮可判\\n账户余额\\n¥-0.07\\n动态后端路由\\n证据 docs/capability_pareto_n15_20261102.json · 2026-11-02 19:05 · n 15/15 · 预算档 local_last · 本地健康\"\n  },\n  {\n   \"name\": \"读数台首行未被滚动容器裁掉\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"无浏览器 SEVERE 错误\",\n   \"ok\": false,\n   \"detail\": \"[{\\\"level\\\":"
+   "ok": true,
+   "detail": "话或首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可开启\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可关闭\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 配置区已并入 SA 配置页\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"das"
   },
   {
    "name": "_app_err_8765.log 无 Traceback",

@@ -7,17 +7,86 @@
       "question": "？",
       "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 9 · & 3 · 线头 2\n\n【锚点】？\n\n【候选】\n  [0×1] 研究层宣布改口已定为「原样退回标点」并销掉配套悬案；修行层连这个选项都没有，只写了「等下一字符，没有就一句最短确认」。两个动作都指向下一轮，从没并排比过  ⚡& 属性◈阴展开\n  [0×0] 五条片段被判两次：修行层记成四个领域无一被选、查询读法主动悬置；研究层拿版本位密度 5/5 反推上游确有过版本语义查询。同一批材料一边当噪声一边当证据，没人裁  属性◈阴展开\n  [0×1] 对照检验要的第二句是「含产品名的构造输入」，修行层要的是「后面跟上来的真实字符」。一个自造一个等来，两种「缺的下一个输入」性质不同，两边都没说出这个区别  ⚡& 属性◈阴展开\n  [0×1] 停的条件两边各有一套：研究层写「同一答复对两次不同输入即终止，与轮数无关」，自己这轮却按「第三轮」定改口；修行层压根没有轮数，只有「后面还有没有字」  ⚡& 属性◈阴展开\n  [0×1] 改口一旦",
       "status": "error",
-      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 02dd4d84-ef3f-4650-ba5a-44a23bd61c15)', 'type': 'insufficient_balance_error', 'param'",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 3acb45b0-a176-4ecb-b083-2928e859b93f)', 'type': 'insufficient_balance_error', 'param'",
       "authority": "dsh_agent_guardian",
       "runner": "model-fallback",
       "agent_session_id": "",
-      "completed_at": "2026-11-24T23:08:22",
+      "completed_at": "2026-11-25T12:52:09",
       "validation_status": "fail",
       "validation_authority": "deterministic_rubric",
       "rules": "fail",
       "ai": "",
       "benchmark": "not_matched",
-      "self_eval": {},
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 3acb45b0-a176-4ecb-b083-2928e859b93f)', 'type）"
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261125_124115",
+      "question": "水的三态变化有哪些驱动因素",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】当下要处理：水的三态变化有哪些驱动因素\n\n【候选】\n  [1×1] 当下要处理：水的三态变化有哪些驱动因素  属性◈阳展开\n\n【ing 对撞】\n我理解到了您的意图，但根据当前的对撞规则和要求，我们无法实现这一复杂问题。不过，在处理过程中如果您有新的想法或发现可以尝试进行进一步讨论。\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 物理状态的变化（anchor）\n\n【view】\n  （未生）\n\n【元反思】\n  ∘ ...\n  ∘ [SC-local] 本地模型失败（累计 1 次：URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>）⇒ 回退 llm\n  ∘ [SC-local] 收窄判定不可用 ⇒ 整段回退 llm 自省\n\n【失败记录】\n  ✗ view ",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: c949dbb6-23b2-45a9-94f9-90b75d5e47a4)', 'type': 'insufficient_balance_error', 'param'",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-11-25T12:42:23",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: c949dbb6-23b2-45a9-94f9-90b75d5e47a4)', 'type）"
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261125_123958",
+      "question": "水的三态变化有哪些驱动因素",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】当下要处理：水的三态变化有哪些驱动因素\n\n【候选】\n  [1×1] 当下要处理：水的三态变化有哪些驱动因素  属性◈阳展开\n\n【ing 对撞】\n我理解到了您的意图，但根据当前的对撞规则和要求，我们无法实现这一复杂问题。不过，在处理过程中如果您有新的想法或发现可以尝试进行进一步讨论。\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 物理状态的变化（anchor）\n\n【view】\n  （未生）\n\n【元反思】\n  ∘ ...\n  ∘ [SC-local] 本地模型失败（累计 1 次：URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>）⇒ 回退 llm\n  ∘ [SC-local] 收窄判定不可用 ⇒ 整段回退 llm 自省\n\n【失败记录】\n  ✗ view ",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: e07b0aa5-8e91-45a0-b98e-cce441534446)', 'type': 'insufficient_balance_error', 'param'",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-11-25T12:40:50",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: e07b0aa5-8e91-45a0-b98e-cce441534446)', 'type）"
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261125_122000",
+      "question": "水的三态变化有哪些驱动因素",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】当下要处理：水的三态变化有哪些驱动因素\n\n【候选】\n  [1×1] 当下要处理：水的三态变化有哪些驱动因素  属性◈阳展开\n\n【ing 对撞】\n我理解到了您的意图，但根据当前的对撞规则和要求，我们无法实现这一复杂问题。不过，在处理过程中如果您有新的想法或发现可以尝试进行进一步讨论。\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 物理状态的变化（anchor）\n\n【view】\n  （未生）\n\n【元反思】\n  ∘ ...\n  ∘ [SC-local] 本地模型失败（累计 1 次：URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>）⇒ 回退 llm\n  ∘ [SC-local] 收窄判定不可用 ⇒ 整段回退 llm 自省\n\n【失败记录】\n  ✗ view ",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: aa0b9eda-7716-4cf2-8567-5f835b65c55f)', 'type': 'insufficient_balance_error', 'param'",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-11-25T12:27:34",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: aa0b9eda-7716-4cf2-8567-5f835b65c55f)', 'type）"
+      },
       "human_signoff_required": true
     },
     {
@@ -3917,7 +3986,7 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 172,
+    "n": 175,
     "authority": "dsh_agent_guardian"
   },
   "records": []

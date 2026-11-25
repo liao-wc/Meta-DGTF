@@ -5,14 +5,14 @@
 一个**单文件四层螺旋推理引擎** + **V2 三平面核心** + **本地 Web 工作台**：
 修行 / 研究 / 对撞 / 元，跑出可审计、可回放、可融合的产物。
 
-- **当前版本**：V2.4.1（引擎 V2.4.1 / App 2.16.121；DSH 韧性（健康状态 + 熔断降级 + profile 预检）；本地语音输入（SenseVoice，本地失败回退官方 ASR）+ 本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫）
-- **生产引擎**：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py
-- **发布说明**：docs/releases/V2.4.1.md
+- **当前版本**：V2.4.2（引擎 V2.4.2 / App 2.16.121；DSH 韧性（健康状态 + 熔断降级 + profile 预检）；本地语音输入（SenseVoice，本地失败回退官方 ASR）+ 本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫）
+- **生产引擎**：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.2.py
+- **发布说明**：docs/releases/V2.4.2.md
 - **状态快照**：docs/项目状态快照_20261114.md
 - **V2 核心**：dgtf_engine/dgtf_v2/
 - **人用界面**：dgtf_app/（App 2.16.121，DSH 健康可见 + 连续失败切本地 + 自动拉起 + profile 预检 + 发送提速 + 读数台 + 本地链路两段守护 + 道生专属模式 + DSH 本对话实时镜像 + 健康读数缓存）
 - **本地链路**：dgtf_local_llm/（8772 推理服务，fp32 底座 + CUDA graph 采样/复用）+ scripts/local_model/openai_shim.py（8773 OpenAI 适配层）
-- **融合实现**：单引擎内联（Meta-DGTF-V2.4.1.py）；V2.1 外部模块仅作回滚参考
+- **融合实现**：单引擎内联（Meta-DGTF-V2.4.2.py）；V2.1 外部模块仅作回滚参考
 - **历史清单**：dgtf_engine/dgtf_v2/history_manifest.json
 - **版本规范**：dgtf_engine/dgtf_v2/NAMING.md
 - **历史归档**：元DGTF-V1历史归档-20261023.zip（V1.0 → V1.30.4）
@@ -23,7 +23,7 @@
 > 
 > 一页看全「能力 ↔ 证据 ↔ 已知限制」：[docs/能力与证据矩阵_20261030.md](docs/能力与证据矩阵_20261030.md)。：V2 **79 / 79 PASS（1248 项检查，SKIP 1）**；fast_gate **42 / 42 PASS**（动态选最高版引擎；含发布流程门自检；audit70 71/0）；
 > App selftest **582/0**（自动门）；一键验收 **PASS 49 / SKIP 1 / FAIL 0**（docs/acceptance_latest.json，2026-11-20T22:12:02 默认无服务；50 steps，1 个 SKIP 均带原因）；发布流程门 **PASS（N/A 项带原因）**；动态配置/优先成本 **132/132**、更优/route 安全门 **30/30**、全链路真跑 **25/25**、道生统一模式 **27/27**、自动模式真跑 **12/12**；服务适配器 self_check=v8b / self_check_min=v9b / dual_judge=judge_v3 / route=qwen05b_v1。
-| **四层目标探针**（route 0/1/0,1,both/0,1,all） | **64 / 64 PASS**（V2.4.1 复跑：4 case 共 476 calls，墙钟 753.5s；可复现模式 --fresh-playbook 两次逐项一致）；层0 达成（excavate=0.0，单次方差）/ **层1 valued 0.0（V2.2.90 拆解回退后首次可测；强制 3 圈口径可判定 not_achieved，3/3 复跑；V2.2.96/97/102 已补全回退路径；整跑状态稳定 valued（多轮连续复跑；main 取值随状态波动））** / both valued 0.0 / all 未达成（0.5） |
+| **四层目标探针**（route 0/1/0,1,both/0,1,all） | **64 / 64 PASS**（V2.4.2 复跑：4 case 共 476 calls，墙钟 753.5s；可复现模式 --fresh-playbook 两次逐项一致）；层0 达成（excavate=0.0，单次方差）/ **层1 valued 0.0（V2.2.90 拆解回退后首次可测；强制 3 圈口径可判定 not_achieved，3/3 复跑；V2.2.96/97/102 已补全回退路径；整跑状态稳定 valued（多轮连续复跑；main 取值随状态波动））** / both valued 0.0 / all 未达成（0.5） |
 | **四层读数方差（刷新）** | 62 次历史复跑：case0 均值 **0.332**（0–1）/ both **0.024**（0–0.37）/ all **0.573**（0.5–0.75，从未到 1.0）| docs/probe_variance_20261030.json |
 > 四层目标逐层结论（**历史 V2.2.49 复跑**；最新读数见状态快照 §4）：层0 达成（excavate=0，读数在 0/0.25/0.5/1 间波动的单次方差已多轮记录）/ 层1 未测出（settlement.total=0）/ both 受阻（读数通道全通）/ all 未达成（0.5）。
 > 完整现状见 `docs/项目状态快照_20261114.md`。
@@ -359,6 +359,6 @@ local_model\envs\dgtf_llm_env\Scripts\python.exe -m pip check
 
 - 截图快捷键：`Ctrl+Alt+A`（拖拽选区，复制到剪贴板）。
 ## 版本与快照索引
-- 当前版本**：V2.4.1（引擎）
+- 当前版本**：V2.4.2（引擎）
 - 状态快照：docs/项目状态快照_20261116.md
 

@@ -1,5 +1,5 @@
 {
- "ok": false,
+ "ok": true,
  "tests": [
   {
    "name": "页面标题",
@@ -63,9 +63,9 @@
   },
   {
    "name": "无浏览器 SEVERE 错误",
-   "ok": false,
-   "detail": "[{\"level\": \"SEVERE\", \"message\": \"https://127.0.0.1:8765/api/dsh/current/status - Failed to load resource: the server responded with a status of 500 (Internal Server Error)\", \"source\": \"network\", \"timestamp\": 1795532668636}, {\"level\": \"SEVERE\", \"message\": \"https://127.0.0.1:8765/api/dsh/current/status - Failed to load resource: the server responded with a status of 500 (Internal Server Error)\", \"source\": \"network\", \"timestamp\": 1795532668637}]"
+   "ok": true,
+   "detail": "[]"
   }
  ],
- "ts": 1795532673.1830134
+ "ts": 1795579859.258262
 }
