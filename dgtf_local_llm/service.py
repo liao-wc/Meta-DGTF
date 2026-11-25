@@ -238,6 +238,12 @@ class LocalEngine:
     def __init__(self, args, autostart: bool = True):
         self.args = args
         self.model_path = str(args.model)
+        #: 加载精度：默认 fp32（零行为差）；大模型装不下时才降精度。
+        _dt = str(getattr(args, "dtype", "fp32") or "fp32").lower()
+        self.dtype_name = _dt
+        self.torch_dtype = {"fp32": torch.float32,
+                            "fp16": torch.float16,
+                            "bf16": torch.bfloat16}.get(_dt, torch.float32)
         self.tpl = None
         self.tok = None
         self.model = None
@@ -369,7 +375,7 @@ class LocalEngine:
             #   0.5ms/次），fp32 走 gemv（0.05ms/次）。实测单 token graph
             #   replay 59ms→28ms（2.1x）；底座 1.9GB，6GB 卡可容。
             base = AutoModelForCausalLM.from_pretrained(
-                self.model_path, dtype=torch.float32, trust_remote_code=True,
+                self.model_path, dtype=self.torch_dtype, trust_remote_code=True,
                 local_files_only=True, attn_implementation="sdpa")
             base.to("cuda")
             base.eval()
@@ -1811,6 +1817,12 @@ def main() -> int:
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8772)
     ap.add_argument("--model", default=str(DEFAULT_MODEL))
+    # ★ 2026-11-25：默认 fp32（保持 V2.2.15 的实测最优：本卡无 tensor core，
+    #   fp16 走仿真核反而慢 2.1x）。1.5B 按 fp32 要 6.0GB 权重装不下，
+    #   需要显式 --dtype fp16 才能实测。
+    ap.add_argument("--dtype", default="fp32",
+                    choices=["fp32", "fp16", "bf16"],
+                    help="加载精度；fp32 为本卡实测最优，仅大模型需要降精度")
     args = ap.parse_args()
     # ★ 先在**加载模型之前**确认端口能占住。
     #   实测踩过：一台机器上留着「起来了但没抢到端口 / 模型没加载起来」的
