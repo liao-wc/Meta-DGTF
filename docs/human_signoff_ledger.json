@@ -26293,5 +26293,1845 @@
       "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
       "value": "b2ks36few2jV2ZldqR6yghbXd+HYL17/apmODyIxbh7QXap/MNTKUUuro9hx0J5BCMoVF4ik0qMDlLTgLSRACA=="
     }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "20261124_134024",
+    "answer_sha": "f8a5dadfaf44ef65",
+    "answer_excerpt": "【整体命题】遇到本地依赖缺失时，保守且明确的整体判断是：先做只读定位，依据 lockfile 与 npm ls 证据分支，只有在 npm ls 显示该包条目缺失且 lockfile 的 resolved/integrity 与 package.json/packageManager 声明一致时，才先把安装作为首选修复方向；否则不先安装也不先回退，因为解析是否正确、回退可执行性以及多 lockfile 未消歧时的静默失败仍不可判定；可验证的下一步是先完成四条不改盘的只读动作，记录退出码、npm ls 解析结果、安装日志和 node_modules 目录条目四项，先测其可读性并建立三值基线。\n\n0. 不能直接判定“应先安装还是先回退”，只能判定先做只读定位并按 lockfile/npm ls 证据分支：能答的是缺失条目在不在、回退对象的部分识别和只读下一步，不能答的是解析是否正确、回退可执行性，以及多 lockfile 未消歧或三值基线未立时的静默失败归因。\n\n1. 整合后的回答/对原问题的直接回答：默认不先安装也不先回退，先执行只读定位；若 npm ls 显示目标包条目缺失且 lockfile 的 resolved/integrity 与 package.json/packageManager 声明一致，则先安装是允许且首选的修复方向；若 npm ls 条目存在而 lockfile 条目也存在，则缺失假设被排除，只剩解析差异或本地目录不一致，此时回退对象能定但可执行性不能判，不能直接回退；多 lockfile 并存未按 package.json 的 packageManager 消歧时，读产出从一条命令降成歧义，不能据此决策。可验证下一步是四条只读动作：npm ls 目标包、只列不清 npm 缓存目录条目、记 lockfile mtime 与 git status、逐字抄报错",
+    "answer_summary": {
+      "question_type": "decision",
+      "answer": "【整体命题】遇到本地依赖缺失时，保守且明确的整体判断是：先做只读定位，依据 lockfile 与 npm ls 证据分支，只有在 npm ls 显示该包条目缺失且 lockfile 的 resolved/integrity 与 package.json/packageManager 声明一致时，才先把安装作为首选修复方向；否则不先安装也不先回退，因为解析是否正确、回退可执行性以及多 lockfile 未消歧时的静默失败仍不可判定；可验证的下一步是先完成四条不改盘的只读动作，记录退出码、npm ls 解析结果、安装日志和 node_modules 目录条目四项，先测其可读性并建立三值基线。\n\n0. 不能直接判定“应先安装还是先回退”，只能判定先做只读定位并按 lockfile/npm ls 证据分支：能答的是缺失条目在不在、回退对象的部分识别和只读下一步，不能答的是解析是否正确、回退可执行性，以及多 lockfile 未消歧或三值基线未立时的静默失败归因。\n\n1. 整合后的回答/对原问题的直接回答：默认不先安装也不先回退，先执行只读定位；若 npm ls 显示目标包条目缺失且 lockfile 的 resolved/integrity 与 package.json/packageManager 声明一致，则先安装是允许且首选的修复方向；若 npm ls 条目存在而 lockfile 条目也存在，则缺失假设被排除，只剩解析差异或本地目录不一致，此时回退对象能定但可执行性不能判，不能直接回退；多 lockfile 并存未按 package.json 的 packageManager 消歧时，读产出从一条命令降成歧义，不能据此决策。可验证下一步是四条只读动作：npm ls 目标包、只列不清 npm 缓存目录条目、记 lockfile mtime 与 git status、逐字抄报错原文，并记录退出码、npm ls 解析结果、安装日志、node_modules 目录条目四项，先测这些量当前读不读得出并建立三值基线。\n\n2. 已确定：读 lockfile 中该包的 resolved/integrity 并用 npm ls 定位它挂在哪一层，条目缺失则假设成立，条目存在则该假设被排除，剩下只能是解析差异或本地目录不一致；该判断判的是“在不在”，不是“解析对不对”；有多份 lockfile 并存时，先读 package.json 的 packageManager 字段消歧，否则读的产出从一条命令降成歧义；CI 不能替代本地判断，只能作旁证，最多对齐“目录与声明是否一致”这一层粗分类，无法区分本地 link／手工 patch 丢失这一格；备选量是退出码、npm ls 解析结果、安装日志、node_modules 目录条目四项，前提是先测这些量当前读不读得出并建立三值基线，基线不立时静默失败下备选判据与没有判据同价；只读动作有四条——npm ls 目标包、只列不清 npm 缓存目录条目、记 lockfile mtime 与 git status、逐字抄报错原文，四条都不改盘，但共用同一份易失状态，窗口是被读吃掉而不是被重装吃掉；回退对象能定，可执行性不能判，git status 与 lockfile 内容定 commit／lockfile，条目差定包版本，engine 字段相关结论在原答案中截断，未形成可保留判断。\n\n3. 未知/未判定：解析是否正确未判定，缺的是能区分“解析差异”和“本地目录不一致”的额外证据，现有 npm ls 只判“在不在”，可观察判据是 npm ls 条目存在且 lockfile 条目存在但安装日志仍报解析失败时，解析正确性仍不能由只读动作闭合；回退可执行性未判定，缺回退目标所需的 engine/实际回退执行结果，判据是 git status 与 lockfile 只能定 commit／lockfile、条目差只能定包版本，仍不能推出回退能执行；本地 link／手工 patch 丢失这一格未判定，CI 失败与本地失败不可比对，判据是 CI 只能对齐“目录与声明是否一致”粗分类；多 lockfile 未消歧时读产出有歧义，判据是同一只读命令出现两种解释；四项量当前是否可读未测、三值基线未立时静默失败归因未判定，判据是任一项读不出或歧义而仍据其分支。\n\n4. 残余风险：只读动作虽不改盘，但共用同一份易失状态，存在“窗口被读吃掉”的残余风险，可观察判据是执行四条只读动作后原报错不再复现或退出码变化；三值基线未立时继续使用备选判据，静默失败下判据与没有判据同价的残余风险仍在，可观察判据是四项量中任一项不可读/歧义却仍据其作出安装或回退分支；多 lockfile 未消歧时误读的残余风险，可观察判据是 packageManager 字段未读而直接采信某一份 lockfile；回退对象已定但可执行性未判时直接回退，残余风险是回退目标不可执行，可观察判据是缺少 engine/实际回退结果仍执行回退。\n\n5. 证伪条件：若 npm ls 目标包条目存在、lockfile 条目存在且 resolved/integrity 匹配、node_modules 目录条目也匹配，但同一报错仍指向该包缺失，则“条目缺失/存在二分足以支持先安装或先回退的分支”被反例推翻；若多 lockfile 并存且 packageManager 未消歧时同一只读命令产出两种解释，则“读产出可作一条命令判据”被证伪；若四项量均不可读但静默失败仍能靠备选判据定位，则“基线不立时备选判据与没有判据同价”被反例推翻；若回退对象由 git status/lockfile 定为某 commit／包版本但实际回退因 engine 不满足失败，则“回退对象能定即可进入回退”被证伪。\n\n6. 保留的张力/悬置：“先安装还是先回退”的先后顺序仍悬置，张力在于只读定位只能判“在不在”，不能判“解析对不对”，也不能判回退可执行性，CI 又只能作旁证且与本地失败不可比对；已裁决的是默认先只读定位、仅在条目缺失且 lockfile 与 package.json/packageManager 一致时把安装作为首选修复方向，保留理由是原答案明确判不了解析正确性和回退可执行性，不能把只读分支升级为确定修复顺序；可观察判据是补到能区分解析差异/本地目录不一致的证据或拿到实际回退执行结果后，该张力才收窄，否则继续悬置。",
+      "evidence_ids": [],
+      "official_evidence_ids": [],
+      "gaps": [],
+      "consistency": {
+        "status": "not_comp",
+        "retrieval_dates": [],
+        "reasoning_dates": []
+      },
+      "answer_ready": true,
+      "raw_answer_ready": true,
+      "process_ready": true,
+      "answer_quality": "verified",
+      "stop_reason": "question_answered_four_layers",
+      "depth": {
+        "structured_chars": 4336,
+        "citations": 4,
+        "layers": 4,
+        "layers_standard": 4,
+        "claims": 4,
+        "claim_gaps": []
+      },
+      "answer_ready_reason": "回答契约已补齐；内容仍需外部验证",
+      "verification": {
+        "answer_correctness_verified": false,
+        "process_contract_verified": true,
+        "choice_contract_verified": false,
+        "evidence_basis": "process_contract",
+        "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+      },
+      "has_answer": true,
+      "no_answer": false
+    },
+    "answer_source": "",
+    "answer_status": "",
+    "answer_quality": "verified",
+    "answer_contract": {},
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 13 · & 2 · 线头 5\n\n【锚点】当下要处理：本地开发依赖缺失时，补装与回退的取舍还没定，并要落到可验证的下一步\n\n【候选】\n  [0×0] 缺的具体是哪个包、哪一层：直接依赖还是传递依赖，lockfile 里到底有没有这条，决定补装是重装还是改版本范围  属性◈阴展开\n  [0×1] 「回退」指哪个对象还没定：回退 lockfile、回退 commit、回退 Node 版本、回退包版本，四个动作代价差很远，混着说必选错  ⚡& 属性◈阴展开\n  [0×0] 缺失是突变还是积压没显形：昨天能跑今天不能跑，变量在环境；从没跑通过，变量在依赖图本身  属性◈阴展开\n  [0×0] CI 上这条依赖装不装得起来，这个分叉锚点里没提：CI 能装说明图没问题，问题在你本地；CI 也装不上才轮到动 lockfile  属性◈阴展开\n  [0×0] 只有你缺还是全组都缺：一个人缺多半是本地缓存、架构或私有源权限；全组缺才是依赖本身出事  属性◈阴展开\n  [0×0] 时间盒没显形：三十分钟内要跑起来和今天内解决，选的动作不是同一个  属性◈阴展开\n  [0×1] 「可验证」的判据粒度没定：装完能 import、测试跑通、dev server 起来，三档严格程度不同  ⚡& 属性◈阴展开\n  [0×0] 是否有离线或内网约束：私有源不通造成的缺失，补装会变成反复失败的死循环  属性◈阴展开\n  [1×1] 本地开发被依赖缺失卡住，这是已经发生的事实，不是推测  属性◈阳展开\n  [1×1] 台面上只摆了补装和回退两个动作，二选一是任务给的范围  属性◈阳展开\n  [1×1] 交付物是三件：明确决策、风险、可验证的下一步  属性◈阳展开\n  [1×0] ADR-0001 已把外部优化提案的来源登记成制度，状态已接受（2026-09-07 随 ICODE_TWO_WEEK_USAGE_OPTIMIZATION_PROPOSAL.md 全量落地）。回退等于撤销一次已有改动，同样该留出处  ⚡& 属性◈阳展开\n  [1×0] PR #172203 是 Docs 仓 js 文档优化，由 lixiaoying25 创建、状态已开启；与本次依赖缺失不搭界，可从排查面里划掉  ⚡& 属性◈阳展开\n\n【ing 对撞】\n一、两端其实不在同一个时间点上说话。\n0 的全部六条都要等第一条有答案才问得出来：包名没定，「突变还是积压」「CI 装不装得上」「是不是全组都缺」都无从回答；而 1 的三条（卡住是事实、桌上只有两个动作、交付三件）没有一条依赖包名。所以 0 是一串有先后的问，1 是一份不依赖答案的清单。把两者并列摆着，等于用清单的形状要求一串有先后顺序的问题。\n\n二、推到极端，两端各自封死。\n0 推到尽头是自我繁殖：包名 → 哪一层 → lockfile 里有没有这条 → 哪个源 → 凭证在谁手里，每答一层长出两个新问，追的过程里开发一直停着。1 推到尽头是不看任何未知直接动手：桌上两个动作都能在三分钟内做完，不需要额外信息。\n极端处出现一个不对称——0 的极端是永远不动，1 的极端是动了但不知道动的是什么。\n\n三、反转点在「动作是不是信息」这一句上。\n1 默认动作是决策的结果，0 默认决策是动作的前提。实际是：桌上两个动作里只有一个产生信息。重装会打出新的报错，报错文本的变化直接回答 0 的第一条；回退不产生新信息，它把出错现场搬走，你回到能跑，但「为什么坏」没有变清楚。\n证据在 0 自己身上：「缺失是突变还是积压」这条只能靠重装后还在不在来分辨——突变（环境变量）重装后照旧坏，积压（依赖图）重装后可能好。这个分辨动作只有补装侧做得到。\n\n四、撞出来的第一件东西：补装和回退不在一个天平上。\n取舍这个词用错了。回退是销毁现场的动作，补装是生产信息的动作；因此顺序不是二选一，是补装必然在前——不是因为补装更可能对，是因为回退之后再补装，你已经没有出错现场可看。\n\n第二件：第一个动作应该是重装，而不只是补装。重装同时覆盖「传递依赖坏了」和「本地缓存坏了」两个假设；改版本范围预设了你知道是哪一层。代价三分钟，换来的是把两个假设砍成一个。\n\n第三件：0 的六条不是六个问题，是一条链",
+          "answer_sha": "73a5d3ab7540bee7",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 13,
+            "amps": 2,
+            "threads": 5,
+            "suspensions": 2
+          },
+          "stop_reason": "预算用尽（已用 794377/940000 tokens；答案预留 150000 tokens，B 模式第 5 波），提前收尾\n  本轮显形：& 2 / 线头 5 / 悬置 2 / 探针 2\n  未生质量：real",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 14 · & 4 · 线头 3\n\n【锚点】当下要处理的是：在出错现场还没被消耗掉之前，先落哪个动作，重装还是回退；支点在「先」字上，因为这两个动作不是并列选项，先做的那个会改掉后一个动作的读数条件。\n\n【候选】\n  [1×0] 复裁：「读 lockfile 算不算重装的一部分」定为 0（不算）。读不改盘，且它的产物决定重装读数有没有解释力；并进去等于让重装自己给自己出题  ⚡& 属性◈阳展开\n  [0×0] 复裁：「清缓存」这一步定为可删（极性 0）。先只读列缓存目录，没有目标包条目就删掉这一步；有条目才保留，且只清那一条，不整目录清\n  [1×1] 判据「报错文本变不变」现在要报两件事：判据自身成不成立（变了／没变／读不出），以及回退还开不开；第三值同时给出两个结论  属性◈阳展开\n  [1×1] 重装会抹掉、且无法从 lockfile 和 package.json 复原的只有两样：npm link 的链接、手工 patch 的改动。这两样必须先落到文件里  属性◈阳展开\n  [1×0] 只读跑一次 npm ls 目标包，看是 lockfile 有而 node_modules 无，还是两边都无——一次就能定缺在哪一层，直接喂给归因  ⚡& 属性◈阳展开\n  [1×0] 读的独立性只能由定义取得：一旦允许读走网，它和重装就共用一个失败点，两个动作塌成一个动作的两段，「先读」这个排序随之失效  ⚡& 属性◈阳展开\n  [1×0] lockfile 存在多份时，读的产出从一条命令降成歧义；消歧没有独立执行内容，只是换读法再读一次 package.json 的 packageManager 字段  ⚡& 属性◈阳展开\n  [0×1] 报错原文没有留底。「变不变」要有人比对，而动作之前的原文谁都没抄；这条判据当前不可执行，第一步是逐字抄下来，抄本身也是读  ⚡& 属性◈阴展开\n  [0×0] 故障发生到现在过了多久，没有记录。进程重启、IDE 自动跑一次 install、别人推一次 lockfile，都会让三件读同时失效，而这个时钟没有起点  属性◈阴展开\n  [0×1] 回退的起点是空的：node_modules 当前条目清单、lockfile 当前内容、commit 位置，一样都没有快照。说「退回去」的时候退回哪里，没有参照物  ⚡& 属性◈阴展开\n  [0×0] 谁执行这次重装没定。同一台机器上不同的人、不同终端、不同的全局 Node，读数不互通；执行者没定，判据的读者也没定  属性◈阴展开\n  [0×0] 私有源凭证在谁手里、有没有过期，一次没查。源不可达这一格里，凭证过期和网络不通看起来完全一样，能做的动作却不同  属性◈阴展开\n  [0×0] 「三分钟」没有测量出处。它一直在被当成排序依据——谁先花掉这三分钟——但这个数是估的；实际若是三十秒或十五分钟，先小后大的排序就翻转  属性◈阴展开\n  [0×0] 这次故障是不是只在这个 shell 会话里成立，没验证：换终端、重启 IDE 后还复现吗，未试。若不复现，「依赖缺失」这个前提本身就要重写  属性◈阴展开\n\n【ing 对撞】\n一、两端各自把话说完，靠的是同一个东西\n\n0 面要守的是一份还没被抄下来的原样；1 面要的是做完之后还能读出差异。两者都在要求动作之前的盘状态，而这个状态现在不存在。依据是候选里两条：「报错原文没有留底」——0 面的“没变”没有原件可对；「回退的起点是空的：node_modules 条目、lockfile 内容、commit 位置一样都没有快照」——1 面的“变了”没有原件可比。两端并不是在“做与不做”上对立，它们各自缺的是同一份参照。\n\n二、推到极端，两边落在同一个塌点\n\n纯 0 的产物是零，纯 1 的结果是只剩最后一次可读。纯等这一侧：上一段已记「这次故障从发生到现在，没有任何一个量被观测到变化」，等待不产出读数，“没变”与“没看”在这台机器上读起来一样。连做这一侧：同一目录上第二个改盘动作会覆盖第一个留下的全部差异，没有快照可以分离。一边塌在没有基线来证明无变化，一边塌在没有基线来区分两次改动的来源。\n\n三、反转点不在 0 和 1 之间，在它们共同的前置上\n\n0",
+          "answer_sha": "d8aed4ef1a29c159",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 41,
+            "amps": 11,
+            "threads": 6,
+            "suspensions": 0
+          },
+          "stop_reason": "预算用尽（已用 794377/940000 tokens；答案预留 150000 tokens，B 模式第 5 波），提前收尾",
+          "trace_id": "layer-1"
+        },
+        "both": {
+          "layer": "both",
+          "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 11 · & 0 · 线头 0\n\n【锚点】本地开发时遇到依赖缺失，应该先安装还是先回退？请给出明确决策、风险和一个可验证的下一步。\n\n【候选】\n  [0×0] 两面对「等」的记账位置不一样：0面把等算进现场消耗，1面把等算成没有动作、不进账；两本账凑不出一栏  属性◈阴展开\n  [0×0] 回退的四个对象在两面都缺席：整批只并排放过装与读，lockfile／commit／Node／包版本四种退法从没在同一张桌上比过代价  属性◈阴展开\n  [0×0] 「等」结束的条件谁都没写：0面说私有源不可达只能等，1面说本机没有对应动作；等到什么信号算等到，两面合起来仍是空白  属性◈阴展开\n  [0×1] 三分钟这个数两面都提到，却都不拿它裁决：0面用它排先后，1面把出处标成欠；它只出现在描述里，不出现在判据里，可以从决策里摘掉不影响结论  ⚡& 属性◈阴展开\n  [0×1] 记录落点只是1面的事：项目内文件／终端缓冲／外部笔记三种落点，会决定0面「不改盘」的前提破不破，可0面从没把落点算进它自己的条件  ⚡& 属性◈阴展开\n  [0×0] 子问题编号只在1面存在：它有1到6、并标6为空项；0面按候选与线头组织，没有这个格子。两面对「问题清单闭不闭合」不对齐  属性◈阴展开\n  [1×1] 读排在重装之前这一步两面都当已定，翻不动；剩下的分歧只是读的坐标落在哪（本地字节还是别的），不是次序  属性◈阳展开\n  [1×0] 私有源不可达判为本机无解：0面记成结构性、1面记成没有对应动作，两边都选择不碰。这是共同悬置，不是分歧  ⚡& 属性◈阳展开\n  [1×1] 重装会抹掉出错现场，两面都承认，并且都同意在它之前先把现场里的东西留成可读的东西  属性◈阳展开\n  [1×0] 回退不入当前动作序列：0面把它锁在ADR登记之后，1面把它锁在基线未定之后，两把锁不同，落点相同  ⚡& 属性◈阳展开\n  [1×1] 缺的是哪个包、直接还是传递、lockfile 里有没有这条，两面都记为现场信息未给、碰不动；共同悬置也就是共同欠  属性◈阳展开\n\n【ing 对撞】\n**一、让两端各自把话说完**\n\n装端把重装当成动作序列里唯一的信息源，回退是把现场搬走。它的完整形态是：重装在前，不是因为它更可能对，是因为它之后还有得看，回退之后没有。\n\n它没说的是信息从哪来。「报错变了」是对比，对比要两个时刻的同一段文本；而装端的动作清单里只有动作之后的那一段。\n\n坐标端把每份读数当成需要身份证的东西：哪一版 lockfile、node_modules 何时写入。它的完整形态是先记坐标，再读，再重装，再看。\n\n它没说的是：身份证不是对照物。坐标说这份读数属于哪一版，不说上一份读数是什么。贴满坐标的读数仍然是孤本。\n\n**二、各推到极端**\n\n装端推到极端：整个决策压成一个比特，动作只为了读它。压到底会发现，这个比特的读法是「和刚才比」——而「刚才」那段文本已经被重装自己几百行输出顶出屏幕。极端的装端，是要读一个自己刚刚顶走的参照。\n\n坐标端推到极端：每份读数要坐标，坐标本身是读数，也要坐标。推到尽头是无穷多个坐标、一个读数。极端的坐标端永远在准备读，从不读。\n\n两端落空的方向相反，落在同一根轴上：参与对比的项数。装端一项加记忆，坐标端无穷项加零个读数。\n\n**三、找反转点**\n\n反转点：三分钟不是这个决策的成本。\n\n装端拿三分钟给重装定价，坐标端把三分钟标成出处未核、说它若是估数排序可能反转。两边都当它是个待核的数。它不是。这个决策真正的成本是「动作前把屏幕上那段文本留下来」，按秒计，不花任何资源。三分钟买的是「没花那几秒」的罚金。所以这个数核不核实，不改变选哪个动作，只改变这次选择的代价有多难看。\n\n**四、让对撞生成新东西**\n\n生成物：判据需要恰好两项，两面各只有一项。\n\n动作前的报错原文，加动作后的报错原文。装端只有后者，靠记忆补前者；坐标端给每一项都加坐标，却不加前一项。\n\n把三种记录摆在一起，差别不在内容，在可复查性：\n\n清单（link/patch）——盘上目录的形态，事后能查；但查不出「我改过它」，所以必须人写。装端有它。\n坐标（lockfile 版本、node_",
+          "answer_sha": "51f383dbc23cc38a",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 37,
+            "amps": 5,
+            "threads": 5,
+            "suspensions": 0
+          },
+          "stop_reason": "预算用尽（已用 794377/940000 tokens；答案预留 150000 tokens，B 模式第 5 波），提前收尾",
+          "trace_id": "layer-both"
+        },
+        "all": {
+          "layer": "all",
+          "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 9 · & 3 · 线头 3\n\n【锚点】本地开发时遇到依赖缺失，应该先安装还是先回退？请给出明确决策、风险和一个可验证的下一步。\n\n【候选】\n  [1×1] 次序是四层拆下来唯一没有被推翻的东西：读 lockfile 那道缝只把它从两步变四步，没让“先动手”失效  属性◈阳展开\n  [1×0] 整批内容没有时间轴：“先／后”只表示依赖关系，不表示钟点。故障发生多久、记录多久失效、动作何时必须完成，一样都没进来  ⚡& 属性◈阳展开\n  [1×0] 全部产物是对一个尚未执行的动作的规定，不是一次排查的记录：报错文本、lockfile 条目、node_modules 清单，没有一条来自本机读数  ⚡& 属性◈阳展开\n  [1×0] 禁令表里只有 PR #172203 没有回访条件，其余每条“不碰”都写了什么情况下重启。稳定与暂缓在这批产物里是两种不同的东西，不是同一种“先放着”  ⚡& 属性◈阳展开\n  [0×1] 回退在三值判据里没有入口：变了去查源、没变继续砍假设、读不出等于窗口已经关上，三条分支没有一条通向“现在回退”  ⚡& 属性◈阴展开\n  [0×1] 两个子问题被标为已答，具体判词没有随产物到达，整体带着两格“已答但空”的内容继续推进，并且明文决定不补写  ⚡& 属性◈阴展开\n  [0×0] 行动者缺席：谁敲这条重装命令、谁有权改 node_modules、能不能重启服务，整批产物里没有一处交代，方案没有主语  属性◈阴展开\n  [0×0] “报错文本变了”这条分支只给了方向——往源与凭证走——没有任何动作清单，判据的一半出口通向空白  属性◈阴展开\n  [0×0] 重装自己失败（装不上、权限不够、网断）不属于变了／没变／读不出里的任何一值，整套没有给这个结果留位置  属性◈阴展开\n\n【ing 对撞】\n一、先让各方把话说完。\n\n整体说自己的形态：我是一根轴——动作对出错现场的影响。动作、禁令、等待、划界四种东西都投影到这条线上，只剩两个位置。这是元层给的，我认。\n\n0 说它为什么恰好凑成了整体：我只交判定位置，不交值。整体把我的空格清单当成了地图；我交的是空表，它当成有刻度的尺。\n\n1 说：我只交次序和判据，不带一条现场数据。整体吸收我，是因为我提供不含信息的决心——它缺的正是这个。\n\nboth 说：我指出有两把尺，交出的判断却是「两把尺不同」，不是尺子本身。整体可以承认有两把尺，操作时仍只有一根。\n\n转身问整体：\n\n0 问：你包含了我没有的「可执行」——三分钟的动作。可你也把「不碰」排进了序列；PR 和 ADR 该不该碰，我没说过，是我之后你加上的。\n\n1 问：你包含了「读不出」「重装自己失败」这些位置。我的判据只有变了、没变两条，这些位置不是从我这儿来的，是从 0 那儿借的。\n\nboth 问：你包含「作废」——源不可达时排序失效。但你把它做成了一个动作（先判题成不成立）。作废本来是判断，你改成了步骤，这一步我没给。\n\n二、各推到极端。\n\n0 推到尽头：位置全标出、全空着，是一张只有刻度没有读数的表。它准确地什么也没说。\n\n1 推到尽头：次序完备、判据唯一，第一次动手就是不可复现的那一次。它准确地用掉唯一一次机会。\n\nboth 推到尽头：两把尺都摆出、都承认，仍没有一把能操作。承认多元不产生维度。\n\n整体推到尽头：全部投影到一根轴上。此时它只剩一件事可做——比较两个三分钟动作。但桌上真正能比的只有一个：另一个已被这根轴判为零，排不进比较。精确，同时无用。\n\n三、找反转点。\n\n「读的消耗是零」这句话，是谁说的？\n\n0 没算过。1 没算过。both 说现场在时间里自己走——按这个说法，读花时间，花时间就在动现场。\n\n「零」是整体的记账规则，不是任何局部的观测。整体必须先假设读免费，才能把它放进第三格；不假设，读与重装同一个价，第三格就不成其为类别。\n\n所以不是三个局部凑成了整体。是整体的投影算子先摆在那儿，局部才被放上刻度。三个点上，投影与归纳给出同样的结果，分不出先后。这一层判不了。\n\n四、生成。\n\n读的属性不是「免费」，是「可重试」。\n\n免费是记账，可重试是能力。说免费，整体就在时间账户上无记录地透支；说可重试，保留了失败能再来一次，",
+          "answer_sha": "1bd6887d3281482c",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 23,
+            "amps": 6,
+            "threads": 6,
+            "suspensions": 1
+          },
+          "stop_reason": "预算用尽（已用 794377/940000 tokens；答案预留 150000 tokens，B 模式第 5 波），提前收尾",
+          "trace_id": "layer-all"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "policy": "dialectic",
+        "route_goal": "",
+        "answer": "【整体命题】遇到本地依赖缺失时，保守且明确的整体判断是：先做只读定位，依据 lockfile 与 npm ls 证据分支，只有在 npm ls 显示该包条目缺失且 lockfile 的 resolved/integrity 与 package.json/packageManager 声明一致时，才先把安装作为首选修复方向；否则不先安装也不先回退，因为解析是否正确、回退可执行性以及多 lockfile 未消歧时的静默失败仍不可判定；可验证的下一步是先完成四条不改盘的只读动作，记录退出码、npm ls 解析结果、安装日志和 node_modules 目录条目四项，先测其可读性并建立三值基线。\n\n0. 不能直接判定“应先安装还是先回退”，只能判定先做只读定位并按 lockfile/npm ls 证据分支：能答的是缺失条目在不在、回退对象的部分识别和只读下一步，不能答的是解析是否正确、回退可执行性，以及多 lockfile 未消歧或三值基线未立时的静默失败归因。\n\n1. 整合后的回答/对原问题的直接回答：默认不先安装也不先回退，先执行只读定位；若 npm ls 显示目标包条目缺失且 lockfile 的 resolved/integrity 与 package.json/packageManager 声明一致，则先安装是允许且首选的修复方向；若 npm ls 条目存在而 lockfile 条目也存在，则缺失假设被排除，只剩解析差异或本地目录不一致，此时回退对象能定但可执行性不能判，不能直接回退；多 lockfile 并存未按 package.json 的 packageManager 消歧时，读产出从一条命令降成歧义，不能据此决策。可验证下一步是四条只读动作：npm ls 目标包、只列不清 npm 缓存目录条目、记 lockfile mtime 与 git status、逐字抄报错原文，并记录退出码、npm ls 解析结果、安装日志、node_modules 目录条目四项，先测这些量当前读不读得出并建立三值基线。\n\n2. 已确定：读 lockfile 中该包的 resolved/integrity 并用 npm ls 定位它挂在哪一层，条目缺失则假设成立，条目存在则该假设被排除，剩下只能是解析差异或本地目录不一致；该判断判的是“在不在”，不是“解析对不对”；有多份 lockfile 并存时，先读 package.json 的 packageManager 字段消歧，否则读的产出从一条命令降成歧义；CI 不能替代本地判断，只能作旁证，最多对齐“目录与声明是否一致”这一层粗分类，无法区分本地 link／手工 patch 丢失这一格；备选量是退出码、npm ls 解析结果、安装日志、node_modules 目录条目四项，前提是先测这些量当前读不读得出并建立三值基线，基线不立时静默失败下备选判据与没有判据同价；只读动作有四条——npm ls 目标包、只列不清 npm 缓存目录条目、记 lockfile mtime 与 git status、逐字抄报错原文，四条都不改盘，但共用同一份易失状态，窗口是被读吃掉而不是被重装吃掉；回退对象能定，可执行性不能判，git status 与 lockfile 内容定 commit／lockfile，条目差定包版本，engine 字段相关结论在原答案中截断，未形成可保留判断。\n\n3. 未知/未判定：解析是否正确未判定，缺的是能区分“解析差异”和“本地目录不一致”的额外证据，现有 npm ls 只判“在不在”，可观察判据是 npm ls 条目存在且 lockfile 条目存在但安装日志仍报解析失败时，解析正确性仍不能由只读动作闭合；回退可执行性未判定，缺回退目标所需的 engine/实际回退执行结果，判据是 git status 与 lockfile 只能定 commit／lockfile、条目差只能定包版本，仍不能推出回退能执行；本地 link／手工 patch 丢失这一格未判定，CI 失败与本地失败不可比对，判据是 CI 只能对齐“目录与声明是否一致”粗分类；多 lockfile 未消歧时读产出有歧义，判据是同一只读命令出现两种解释；四项量当前是否可读未测、三值基线未立时静默失败归因未判定，判据是任一项读不出或歧义而仍据其分支。\n\n4. 残余风险：只读动作虽不改盘，但共用同一份易失状态，存在“窗口被读吃掉”的残余风险，可观察判据是执行四条只读动作后原报错不再复现或退出码变化；三值基线未立时继续使用备选判据，静默失败下判据与没有判据同价的残余风险仍在，可观察判据是四项量中任一项不可读/歧义却仍据其作出安装或回退分支；多 lockfile 未消歧时误读的残余风险，可观察判据是 packageManager 字段未读而直接采信某一份 lockfile；回退对象已定但可执行性未判时直接回退，残余风险是回退目标不可执行，可观察判据是缺少 engine/实际回退结果仍执行回退。\n\n5. 证伪条件：若 npm ls 目标包条目存在、lockfile 条目存在且 resolved/integrity 匹配、node_modules 目录条目也匹配，但同一报错仍指向该包缺失，则“条目缺失/存在二分足以支持先安装或先回退的分支”被反例推翻；若多 lockfile 并存且 packageManager 未消歧时同一只读命令产出两种解释，则“读产出可作一条命令判据”被证伪；若四项量均不可读但静默失败仍能靠备选判据定位，则“基线不立时备选判据与没有判据同价”被反例推翻；若回退对象由 git status/lockfile 定为某 commit／包版本但实际回退因 engine 不满足失败，则“回退对象能定即可进入回退”被证伪。\n\n6. 保留的张力/悬置：“先安装还是先回退”的先后顺序仍悬置，张力在于只读定位只能判“在不在”，不能判“解析对不对”，也不能判回退可执行性，CI 又只能作旁证且与本地失败不可比对；已裁决的是默认先只读定位、仅在条目缺失且 lockfile 与 package.json/packageManager 一致时把安装作为首选修复方向，保留理由是原答案明确判不了解析正确性和回退可执行性，不能把只读分支升级为确定修复顺序；可观察判据是补到能区分解析差异/本地目录不一致的证据或拿到实际回退执行结果后，该张力才收窄，否则继续悬置。",
+        "answer_sha": "673a64aee6b04f85",
+        "answer_source": "legacy_native",
+        "answer_status": "unknown",
+        "answer_ready": true,
+        "answer_quality": "verified",
+        "status": "route_completed",
+        "contract": {
+          "schema": "dgtf.route_answer_contract.v1",
+          "user_question": "本地开发时遇到依赖缺失，应该先安装还是先回退？请给出明确决策、风险和一个可验证的下一步。",
+          "route_policy": "dialectic",
+          "route_start": "descend|ascend",
+          "route_end": "all",
+          "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+          "answer_must_include": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "must_not": [
+            "不得只报告流程已完成",
+            "不得把质量分/门禁当作用户问题已解决",
+            "不得隐藏未判定与残余风险"
+          ],
+          "falsifier_required": true,
+          "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+          "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+        },
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "groups": {
+            "整合后的回答": {
+              "ok": true,
+              "hit": "整合",
+              "keywords": [
+                "整合",
+                "整体",
+                "收束",
+                "归纳"
+              ]
+            },
+            "保留的张力/未判定": {
+              "ok": true,
+              "hit": "张力",
+              "keywords": [
+                "张力",
+                "悬置",
+                "未判定",
+                "未知"
+              ]
+            },
+            "残余风险": {
+              "ok": true,
+              "hit": "残余",
+              "keywords": [
+                "残余",
+                "风险",
+                "未交代"
+              ]
+            },
+            "证伪条件": {
+              "ok": true,
+              "hit": "证伪",
+              "keywords": [
+                "证伪",
+                "反例",
+                "推翻"
+              ]
+            }
+          },
+          "coverage": 1.0,
+          "missing": [],
+          "checked_chars": 2669,
+          "note": "契约覆盖审计；不证明答案真实/正确"
+        },
+        "completed_at": "2026-11-24T13:56:23",
+        "trace_id": "route"
+      },
+      "convergence_answer": {
+        "answer": "【整体命题】遇到本地依赖缺失时，保守且明确的整体判断是：先做只读定位，依据 lockfile 与 npm ls 证据分支，只有在 npm ls 显示该包条目缺失且 lockfile 的 resolved/integrity 与 package.json/packageManager 声明一致时，才先把安装作为首选修复方向；否则不先安装也不先回退，因为解析是否正确、回退可执行性以及多 lockfile 未消歧时的静默失败仍不可判定；可验证的下一步是先完成四条不改盘的只读动作，记录退出码、npm ls 解析结果、安装日志和 node_modules 目录条目四项，先测其可读性并建立三值基线。\n\n0. 不能直接判定“应先安装还是先回退”，只能判定先做只读定位并按 lockfile/npm ls 证据分支：能答的是缺失条目在不在、回退对象的部分识别和只读下一步，不能答的是解析是否正确、回退可执行性，以及多 lockfile 未消歧或三值基线未立时的静默失败归因。\n\n1. 整合后的回答/对原问题的直接回答：默认不先安装也不先回退，先执行只读定位；若 npm ls 显示目标包条目缺失且 lockfile 的 resolved/integrity 与 package.json/packageManager 声明一致，则先安装是允许且首选的修复方向；若 npm ls 条目存在而 lockfile 条目也存在，则缺失假设被排除，只剩解析差异或本地目录不一致，此时回退对象能定但可执行性不能判，不能直接回退；多 lockfile 并存未按 package.json 的 packageManager 消歧时，读产出从一条命令降成歧义，不能据此决策。可验证下一步是四条只读动作：npm ls 目标包、只列不清 npm 缓存目录条目、记 lockfile mtime 与 git status、逐字抄报错原文，并记录退出码、npm ls 解析结果、安装日志、node_modules 目录条目四项，先测这些量当前读不读得出并建立三值基线。\n\n2. 已确定：读 lockfile 中该包的 resolved/integrity 并用 npm ls 定位它挂在哪一层，条目缺失则假设成立，条目存在则该假设被排除，剩下只能是解析差异或本地目录不一致；该判断判的是“在不在”，不是“解析对不对”；有多份 lockfile 并存时，先读 package.json 的 packageManager 字段消歧，否则读的产出从一条命令降成歧义；CI 不能替代本地判断，只能作旁证，最多对齐“目录与声明是否一致”这一层粗分类，无法区分本地 link／手工 patch 丢失这一格；备选量是退出码、npm ls 解析结果、安装日志、node_modules 目录条目四项，前提是先测这些量当前读不读得出并建立三值基线，基线不立时静默失败下备选判据与没有判据同价；只读动作有四条——npm ls 目标包、只列不清 npm 缓存目录条目、记 lockfile mtime 与 git status、逐字抄报错原文，四条都不改盘，但共用同一份易失状态，窗口是被读吃掉而不是被重装吃掉；回退对象能定，可执行性不能判，git status 与 lockfile 内容定 commit／lockfile，条目差定包版本，engine 字段相关结论在原答案中截断，未形成可保留判断。\n\n3. 未知/未判定：解析是否正确未判定，缺的是能区分“解析差异”和“本地目录不一致”的额外证据，现有 npm ls 只判“在不在”，可观察判据是 npm ls 条目存在且 lockfile 条目存在但安装日志仍报解析失败时，解析正确性仍不能由只读动作闭合；回退可执行性未判定，缺回退目标所需的 engine/实际回退执行结果，判据是 git status 与 lockfile 只能定 commit／lockfile、条目差只能定包版本，仍不能推出回退能执行；本地 link／手工 patch 丢失这一格未判定，CI 失败与本地失败不可比对，判据是 CI 只能对齐“目录与声明是否一致”粗分类；多 lockfile 未消歧时读产出有歧义，判据是同一只读命令出现两种解释；四项量当前是否可读未测、三值基线未立时静默失败归因未判定，判据是任一项读不出或歧义而仍据其分支。\n\n4. 残余风险：只读动作虽不改盘，但共用同一份易失状态，存在“窗口被读吃掉”的残余风险，可观察判据是执行四条只读动作后原报错不再复现或退出码变化；三值基线未立时继续使用备选判据，静默失败下判据与没有判据同价的残余风险仍在，可观察判据是四项量中任一项不可读/歧义却仍据其作出安装或回退分支；多 lockfile 未消歧时误读的残余风险，可观察判据是 packageManager 字段未读而直接采信某一份 lockfile；回退对象已定但可执行性未判时直接回退，残余风险是回退目标不可执行，可观察判据是缺少 engine/实际回退结果仍执行回退。\n\n5. 证伪条件：若 npm ls 目标包条目存在、lockfile 条目存在且 resolved/integrity 匹配、node_modules 目录条目也匹配，但同一报错仍指向该包缺失，则“条目缺失/存在二分足以支持先安装或先回退的分支”被反例推翻；若多 lockfile 并存且 packageManager 未消歧时同一只读命令产出两种解释，则“读产出可作一条命令判据”被证伪；若四项量均不可读但静默失败仍能靠备选判据定位，则“基线不立时备选判据与没有判据同价”被反例推翻；若回退对象由 git status/lockfile 定为某 commit／包版本但实际回退因 engine 不满足失败，则“回退对象能定即可进入回退”被证伪。\n\n6. 保留的张力/悬置：“先安装还是先回退”的先后顺序仍悬置，张力在于只读定位只能判“在不在”，不能判“解析对不对”，也不能判回退可执行性，CI 又只能作旁证且与本地失败不可比对；已裁决的是默认先只读定位、仅在条目缺失且 lockfile 与 package.json/packageManager 一致时把安装作为首选修复方向，保留理由是原答案明确判不了解析正确性和回退可执行性，不能把只读分支升级为确定修复顺序；可观察判据是补到能区分解析差异/本地目录不一致的证据或拿到实际回退执行结果后，该张力才收窄，否则继续悬置。",
+        "answer_sha": "673a64aee6b04f85",
+        "answer_source": "legacy_native",
+        "status": "converged",
+        "solve_stop": false,
+        "converge_stop": true,
+        "thesis_converged": true,
+        "answer_ready": true,
+        "answer_quality": "verified",
+        "reason": "命题收敛且回答契约完整",
+        "completed_at": "2026-11-24T13:56:23",
+        "trace_id": "convergence"
+      },
+      "stop_answer": {},
+      "final": {
+        "answer": "【整体命题】遇到本地依赖缺失时，保守且明确的整体判断是：先做只读定位，依据 lockfile 与 npm ls 证据分支，只有在 npm ls 显示该包条目缺失且 lockfile 的 resolved/integrity 与 package.json/packageManager 声明一致时，才先把安装作为首选修复方向；否则不先安装也不先回退，因为解析是否正确、回退可执行性以及多 lockfile 未消歧时的静默失败仍不可判定；可验证的下一步是先完成四条不改盘的只读动作，记录退出码、npm ls 解析结果、安装日志和 node_modules 目录条目四项，先测其可读性并建立三值基线。\n\n0. 不能直接判定“应先安装还是先回退”，只能判定先做只读定位并按 lockfile/npm ls 证据分支：能答的是缺失条目在不在、回退对象的部分识别和只读下一步，不能答的是解析是否正确、回退可执行性，以及多 lockfile 未消歧或三值基线未立时的静默失败归因。\n\n1. 整合后的回答/对原问题的直接回答：默认不先安装也不先回退，先执行只读定位；若 npm ls 显示目标包条目缺失且 lockfile 的 resolved/integrity 与 package.json/packageManager 声明一致，则先安装是允许且首选的修复方向；若 npm ls 条目存在而 lockfile 条目也存在，则缺失假设被排除，只剩解析差异或本地目录不一致，此时回退对象能定但可执行性不能判，不能直接回退；多 lockfile 并存未按 package.json 的 packageManager 消歧时，读产出从一条命令降成歧义，不能据此决策。可验证下一步是四条只读动作：npm ls 目标包、只列不清 npm 缓存目录条目、记 lockfile mtime 与 git status、逐字抄报错原文，并记录退出码、npm ls 解析结果、安装日志、node_modules 目录条目四项，先测这些量当前读不读得出并建立三值基线。\n\n2. 已确定：读 lockfile 中该包的 resolved/integrity 并用 npm ls 定位它挂在哪一层，条目缺失则假设成立，条目存在则该假设被排除，剩下只能是解析差异或本地目录不一致；该判断判的是“在不在”，不是“解析对不对”；有多份 lockfile 并存时，先读 package.json 的 packageManager 字段消歧，否则读的产出从一条命令降成歧义；CI 不能替代本地判断，只能作旁证，最多对齐“目录与声明是否一致”这一层粗分类，无法区分本地 link／手工 patch 丢失这一格；备选量是退出码、npm ls 解析结果、安装日志、node_modules 目录条目四项，前提是先测这些量当前读不读得出并建立三值基线，基线不立时静默失败下备选判据与没有判据同价；只读动作有四条——npm ls 目标包、只列不清 npm 缓存目录条目、记 lockfile mtime 与 git status、逐字抄报错原文，四条都不改盘，但共用同一份易失状态，窗口是被读吃掉而不是被重装吃掉；回退对象能定，可执行性不能判，git status 与 lockfile 内容定 commit／lockfile，条目差定包版本，engine 字段相关结论在原答案中截断，未形成可保留判断。\n\n3. 未知/未判定：解析是否正确未判定，缺的是能区分“解析差异”和“本地目录不一致”的额外证据，现有 npm ls 只判“在不在”，可观察判据是 npm ls 条目存在且 lockfile 条目存在但安装日志仍报解析失败时，解析正确性仍不能由只读动作闭合；回退可执行性未判定，缺回退目标所需的 engine/实际回退执行结果，判据是 git status 与 lockfile 只能定 commit／lockfile、条目差只能定包版本，仍不能推出回退能执行；本地 link／手工 patch 丢失这一格未判定，CI 失败与本地失败不可比对，判据是 CI 只能对齐“目录与声明是否一致”粗分类；多 lockfile 未消歧时读产出有歧义，判据是同一只读命令出现两种解释；四项量当前是否可读未测、三值基线未立时静默失败归因未判定，判据是任一项读不出或歧义而仍据其分支。\n\n4. 残余风险：只读动作虽不改盘，但共用同一份易失状态，存在“窗口被读吃掉”的残余风险，可观察判据是执行四条只读动作后原报错不再复现或退出码变化；三值基线未立时继续使用备选判据，静默失败下判据与没有判据同价的残余风险仍在，可观察判据是四项量中任一项不可读/歧义却仍据其作出安装或回退分支；多 lockfile 未消歧时误读的残余风险，可观察判据是 packageManager 字段未读而直接采信某一份 lockfile；回退对象已定但可执行性未判时直接回退，残余风险是回退目标不可执行，可观察判据是缺少 engine/实际回退结果仍执行回退。\n\n5. 证伪条件：若 npm ls 目标包条目存在、lockfile 条目存在且 resolved/integrity 匹配、node_modules 目录条目也匹配，但同一报错仍指向该包缺失，则“条目缺失/存在二分足以支持先安装或先回退的分支”被反例推翻；若多 lockfile 并存且 packageManager 未消歧时同一只读命令产出两种解释，则“读产出可作一条命令判据”被证伪；若四项量均不可读但静默失败仍能靠备选判据定位，则“基线不立时备选判据与没有判据同价”被反例推翻；若回退对象由 git status/lockfile 定为某 commit／包版本但实际回退因 engine 不满足失败，则“回退对象能定即可进入回退”被证伪。\n\n6. 保留的张力/悬置：“先安装还是先回退”的先后顺序仍悬置，张力在于只读定位只能判“在不在”，不能判“解析对不对”，也不能判回退可执行性，CI 又只能作旁证且与本地失败不可比对；已裁决的是默认先只读定位、仅在条目缺失且 lockfile 与 package.json/packageManager 一致时把安装作为首选修复方向，保留理由是原答案明确判不了解析正确性和回退可执行性，不能把只读分支升级为确定修复顺序；可观察判据是补到能区分解析差异/本地目录不一致的证据或拿到实际回退执行结果后，该张力才收窄，否则继续悬置。",
+        "answer_sha": "673a64aee6b04f85",
+        "answer_source": "legacy_native",
+        "answer_status": "unknown",
+        "answer_ready": true,
+        "answer_quality": "verified"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": "0",
+          "action": "run",
+          "why": "",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 2,
+          "layer": "1",
+          "action": "run",
+          "why": "",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 3,
+          "layer": "both",
+          "action": "run",
+          "why": "",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 4,
+          "layer": "all",
+          "action": "run",
+          "why": "",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 5,
+          "layer": "0",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-24T13:56:23",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 6,
+          "layer": "1",
+          "action": "run",
+          "why": "",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 7,
+          "layer": "both",
+          "action": "run",
+          "why": "",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 8,
+          "layer": "all",
+          "action": "run",
+          "why": "",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 9,
+          "layer": "1",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-24T13:56:23",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 10,
+          "layer": "both",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-24T13:56:23",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 11,
+          "layer": "all",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-24T13:56:23",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 12,
+          "layer": "both",
+          "action": "jump_request",
+          "why": "1 后对撞线为空，回跳 both 补张力",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 13,
+          "layer": "both",
+          "action": "auto_reentry",
+          "why": "1 后对撞线为空，回跳 both 补张力",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 14,
+          "layer": "1",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 15,
+          "layer": "both",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 16,
+          "layer": "all",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 17,
+          "layer": "1",
+          "action": "early_solve_check",
+          "why": "not_solved_yet",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 18,
+          "layer": "both",
+          "action": "early_solve_check",
+          "why": "not_solved_yet",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 19,
+          "layer": "all",
+          "action": "early_solve_check",
+          "why": "not_solved_yet",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 20,
+          "layer": "1",
+          "action": "run",
+          "why": "",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 21,
+          "layer": "both",
+          "action": "run",
+          "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 22,
+          "layer": "all",
+          "action": "run",
+          "why": "",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 23,
+          "layer": "1",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-24T13:56:23",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 24,
+          "layer": "both",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-24T13:56:23",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 25,
+          "layer": "all",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-24T13:56:23",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 26,
+          "layer": "1",
+          "action": "early_solve_check",
+          "why": "not_solved_yet",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 27,
+          "layer": "both",
+          "action": "early_solve_check",
+          "why": "not_solved_yet",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 28,
+          "layer": "all",
+          "action": "early_solve_check",
+          "why": "not_solved_yet",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 29,
+          "layer": "1",
+          "action": "run",
+          "why": "",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 30,
+          "layer": "both",
+          "action": "run",
+          "why": "",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 31,
+          "layer": "1",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-24T13:56:23",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 32,
+          "layer": "both",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-24T13:56:23",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 33,
+          "layer": "1",
+          "action": "early_solve_check",
+          "why": "not_solved_yet",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 34,
+          "layer": "both",
+          "action": "early_solve_check",
+          "why": "not_solved_yet",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 35,
+          "layer": "0",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-24T13:56:23",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 36,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-24T13:56:23",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 37,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-24T13:56:23",
+          "answer_sha": "73a5d3ab7540bee7",
+          "counts": {
+            "candidates": 13,
+            "amps": 2,
+            "threads": 5,
+            "suspensions": 2
+          }
+        },
+        {
+          "seq": 38,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-24T13:56:23",
+          "answer_sha": "d8aed4ef1a29c159",
+          "counts": {
+            "candidates": 41,
+            "amps": 11,
+            "threads": 6,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 39,
+          "layer": "both",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-24T13:56:23",
+          "answer_sha": "51f383dbc23cc38a",
+          "counts": {
+            "candidates": 37,
+            "amps": 5,
+            "threads": 5,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 40,
+          "layer": "all",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-24T13:56:23",
+          "answer_sha": "1bd6887d3281482c",
+          "counts": {
+            "candidates": 23,
+            "amps": 6,
+            "threads": 6,
+            "suspensions": 1
+          }
+        },
+        {
+          "seq": 41,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-24T13:56:23",
+          "route": [
+            "0",
+            "1",
+            "both",
+            "all"
+          ],
+          "answer_sha": "673a64aee6b04f85"
+        },
+        {
+          "seq": 42,
+          "layer": null,
+          "action": "convergence_answer",
+          "why": "命题收敛且回答契约完整",
+          "at": "2026-11-24T13:56:23",
+          "status": "converged",
+          "answer_sha": "673a64aee6b04f85"
+        }
+      ],
+      "trace_n": 42,
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "built_at": "2026-11-24T13:56:23"
+    },
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "solve_decision": {
+      "schema": "dgtf.solve_decision.v1",
+      "stop": true,
+      "solve_stop": false,
+      "converge_stop": true,
+      "paused": false,
+      "p6_no_ckpt_checkpoint": false,
+      "budget_hit": false,
+      "action": "stop",
+      "checkpoint_only": false,
+      "route_end_reached": true,
+      "answer_contract_coverage": 1.0,
+      "thesis_converged": true,
+      "has_answer": true,
+      "reason": "命题收敛且回答契约完整",
+      "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+    },
+    "items": [],
+    "reviewer": "aL",
+    "label": "partial",
+    "comment": "",
+    "signed_at": "2026-11-25T15:02:59",
+    "artifact_trace": {
+      "schema": "dgtf.artifact_trace.v1",
+      "run_id": "20261124_134024",
+      "md": "20261124_135553_本地开发时遇到依赖缺失应该先安装还是先.md",
+      "md_sha256": "6027e8fabdf46acd3ed2405477025ce9293319de7d8a71812fa937cc03df09d6",
+      "packed": "20261124_135553_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
+      "packed_sha256": "11fbba8d18f70c58f534e5593620589f80d1c08eeccc62e04575b9eb6f74e9de",
+      "git_sha": "037ff53e",
+      "engine_version": "V2.4.1"
+    },
+    "final_acceptance_packet_sha": "",
+    "final_acceptance_status": "",
+    "human_quality": "human_partial",
+    "human_ready": false,
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "61684132c4ac6c0e25eee996d2bf22b948202fb38c6f5775e5b36bd9633135f1",
+    "record_hash": "64d8183b27a09f7c49a0abfe4809feb89df36cf4753028c48b47a8429e96d05a",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "64d8183b27a09f7c49a0abfe4809feb89df36cf4753028c48b47a8429e96d05a",
+      "timestamp_utc": "2026-11-25T07:03:00+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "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"
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "/vLA2/dJer/9fTgJ4UH/6WvDukvGp50wiDpqJLBc5vRKbd/7/GrAP1MgT058fOBHvUA0Ecw/Pnt6vTTmNomXAA=="
+    }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "20261123_173730",
+    "answer_sha": "f1795b4b25d15792",
+    "answer_excerpt": "晚上能看到星星，核心原因是天黑后太阳落到地平线以下，天空背景光大幅减弱，原本就一直在天上的恒星、行星等发光天体才显得突出、可见。星星并不是“晚上才出现”，白天它们也在天空，只是太阳光把大气散射得很亮，星光相对太弱，肉眼分辨不出来。夜晚天空变暗，人眼瞳孔放大、视网膜对弱光更敏感，于是大量暗星也进入可见范围。此外，能否看到星星还受光污染、云量、大气透明度、月相和观测地点影响：城市灯光会抬高背景亮度，阴天会遮挡，满月也会照亮天空、压低可见星数。所以“晚上总有星星”更准确的说法是：星星一直在那里，夜晚的黑暗条件让我们更容易看见它们。\n\n保留的张力/未判定：保留的张力：严格说并非“晚上总是”有星星可见——白天恒星仍在但不可见，阴天、强光污染或极昼地区夜间也可能看不到星；问题中的“总是”是日常经验概括而非严格全称判断。\n残余风险：残余风险：若把答案简化为“星星只在晚上出现”会形成错误因果；若忽略观测条件，可能让读者误以为任何夜晚、任何地点都必然满天星。\n证伪条件：证伪条件：若在无云夜晚、远离光污染且无月光干扰的条件下仍完全看不到任何恒星，或若证明恒星只在夜间才存在/发光，则上述解释被证伪。",
+    "answer_summary": {
+      "answer": "晚上能看到星星，核心原因是天黑后太阳落到地平线以下，天空背景光大幅减弱，原本就一直在天上的恒星、行星等发光天体才显得突出、可见。星星并不是“晚上才出现”，白天它们也在天空，只是太阳光把大气散射得很亮，星光相对太弱，肉眼分辨不出来。夜晚天空变暗，人眼瞳孔放大、视网膜对弱光更敏感，于是大量暗星也进入可见范围。此外，能否看到星星还受光污染、云量、大气透明度、月相和观测地点影响：城市灯光会抬高背景亮度，阴天会遮挡，满月也会照亮天空、压低可见星数。所以“晚上总有星星”更准确的说法是：星星一直在那里，夜晚的黑暗条件让我们更容易看见它们。\n\n保留的张力/未判定：保留的张力：严格说并非“晚上总是”有星星可见——白天恒星仍在但不可见，阴天、强光污染或极昼地区夜间也可能看不到星；问题中的“总是”是日常经验概括而非严格全称判断。\n残余风险：残余风险：若把答案简化为“星星只在晚上出现”会形成错误因果；若忽略观测条件，可能让读者误以为任何夜晚、任何地点都必然满天星。\n证伪条件：证伪条件：若在无云夜晚、远离光污染且无月光干扰的条件下仍完全看不到任何恒星，或若证明恒星只在夜间才存在/发光，则上述解释被证伪。",
+      "answer_source": "early_solve",
+      "answer_status": "early_solved_unverified",
+      "answer_ready": false,
+      "raw_answer_ready": true,
+      "answer_quality": "unverified",
+      "answer_contract": {
+        "tension": "保留的张力：严格说并非“晚上总是”有星星可见——白天恒星仍在但不可见，阴天、强光污染或极昼地区夜间也可能看不到星；问题中的“总是”是日常经验概括而非严格全称判断。",
+        "residual_risk": "残余风险：若把答案简化为“星星只在晚上出现”会形成错误因果；若忽略观测条件，可能让读者误以为任何夜晚、任何地点都必然满天星。",
+        "falsifier": "证伪条件：若在无云夜晚、远离光污染且无月光干扰的条件下仍完全看不到任何恒星，或若证明恒星只在夜间才存在/发光，则上述解释被证伪。"
+      },
+      "answer_ready_reason": "路线回答契约缺失：整合后的回答",
+      "answer_generated_at": "2026-11-23T17:53:39",
+      "has_answer": true,
+      "no_answer": false
+    },
+    "answer_source": "early_solve",
+    "answer_status": "early_solved_unverified",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "保留的张力：严格说并非“晚上总是”有星星可见——白天恒星仍在但不可见，阴天、强光污染或极昼地区夜间也可能看不到星；问题中的“总是”是日常经验概括而非严格全称判断。",
+      "residual_risk": "残余风险：若把答案简化为“星星只在晚上出现”会形成错误因果；若忽略观测条件，可能让读者误以为任何夜晚、任何地点都必然满天星。",
+      "falsifier": "证伪条件：若在无云夜晚、远离光污染且无月光干扰的条件下仍完全看不到任何恒星，或若证明恒星只在夜间才存在/发光，则上述解释被证伪。"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 9 · & 3 · 线头 1\n\n【锚点】当下要处理：一句「晚上总是有星星」里，时间词、存在词、频率词各自在做什么，以及这句话到底在问机制还是在报告所见\n\n【候选】\n  [0×1] 「晚上」不是时刻而是区间，边界由太阳高度角定；把它当时刻读，就会把「总是」当成对无穷多时刻的全称量化，实际它只在幕光窗口内取样（据池[1]与悬置项：-18°可标定但选择不碰）  ⚡& 属性◈阴展开\n  [0×0] 若把「有星星」的主语从「星」换成「可见性」，句子变成「晚上可见性总是成立」——此时「总是」的否证面是「某晚看不见」，而不是「某颗星不存在」，两个否证面不重合  属性◈阴展开\n  [0×1] 「晚上」与「星星」互钉的具体形状：删任一词后剩下的问句都换了学科，说明两词不是修饰关系而是共同定义一个可观测事件（据悬空线头[0]）  ⚡& 属性◈阴展开\n  [0×1] 「总是」修饰的若是可见性，它允许例外（阴天、室内），修饰的若是星的存在，它几乎无例外可言；句子的可错性高低取决于这个归属，而文本给不出归属  ⚡& 属性◈阴展开\n  [1×1] 「晚上总是有星星」的字面结构是「时间状语＋频率副词＋存在动词＋名词」，四个成分各自承担语法功能，无须先假定它在问机制  属性◈阳展开\n  [1×0] 恒星发光与地球自转造成昼夜交替，是这句话背后的物理支撑，两者在经验科学内都有明确解释  ⚡& 属性◈阳展开\n  [1×0] 大气散射在白天抬高背景亮度、夜里散射减弱，是「白天看不见、夜里看得见」的直接原因  ⚡& 属性◈阳展开\n  [1×1] 这句话若当报告读，它只陈述一个反复出现的观察；若当问句读，它要求的是「为什么夜里而非白天」这一对比的解释  属性◈阳展开\n  [1×1] 「总是」在这里最自然的读法是频率副词，修饰「晚上有星星」这一反复出现的现象，而非修饰单颗星的存在  属性◈阳展开\n\n【ing 对撞】\n**一、让两端各自把话说完**\n\n0 这一端说的是\"没接收到\"，不是\"没有星\"。它要成立，只需列出条件：白天、阴天、室内、云下——星一直在，只是没进眼睛。这条线走到头，\"星星\"这个词几乎不出现，它不需要。\n\n1 这一端说的是\"看见过若干次\"。它没法列条件，只能列次数。\n\n依据：池里 [0×0] 那条把主语换成可见性的候选已经表明两个否证面不重合；这里补的是两端**内容的不对等**——0 交出的是一组条件，1 交出的是一份计数。一端谈状态，一端谈次数，它们从一开始就无法直接比较。\n\n**二、各推到极端**\n\n1 推到极端：任何晚上都看得见。此时\"晚上\"这个限定词无事可做，句子退成\"总有星星\"，在正午为假。1 的极端自己拆掉了自己的时间状语。\n\n0 推到极端：任何晚上都看不见。句子变成\"晚上总是没星星\"，与原文只差一个极性，骨架一字未动。\n\n依据：两端的极端都作用在同一个词\"晚上\"上，方向相反、结果相同。这说明这个词不受极性影响——把\"有\"换成\"没\"，它照样在，也照样可以被删掉。这一步是本轮推出来的，候选池里没有。\n\n**三、找反转点**\n\n\"总是\"并非把断言往上加；它是往下退。说\"总是有\"的人，此刻手上没有\"现在有\"；他退到频率上，就是因为单次担保不了。\n\n反转还带一个副作用：这句话不允许指认具体哪一晚。一旦说\"昨晚有\"，\"总是\"就被换掉了，不是被补强。两个词占同一个位置，不能共存。\n\n依据：& 里\"可错性取决于归属\"那条只把归属悬着，没说归属为什么悬着。这里补的是原因——\"总是\"本身是个让步位，说话人在这里已经把确定性让出去了。\n\n**四、让对撞生成新东西**\n\n显形的次序是：能接外部数据的词先亮，接不上的后亮。\"晚上\"能被历表换成太阳高度角序列，\"星星\"能被星表换成编号和星等——这两个词先显形，正因为它们能外接。夹在中间的\"有\"和\"总是\"最后才显形，因为它们没有表可查。句子的外壳先亮，内核后亮。\n\n由此，可以给\"问机制还是报告所见\"的不可判定定个位置：它卡在那两个不能外接的词上。把\"晚上\"和\"星星\"都查清之后，问题还在原地——这本身是个结论：它不缺数据。\n\n再进一步：判定权不在句子里，在下一次动作里。听的人去翻历表和星表，他把它当报告；去画光路、算散射相函数，他把它当问机制。",
+          "answer_sha": "00529dae4aefeedb",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 25,
+            "amps": 7,
+            "threads": 5,
+            "suspensions": 2
+          },
+          "stop_reason": "修行目标已达成（层面边际新增率 0.000 < 0.10，Heaps 饱和 ⇒ 挖到不能再挖） + 连续 2 轮无新结构维度（结构饱和度判定，不是新增停滞），螺旋停止\n  本轮显形：& 3 / 线头 1 / 悬置 1 / 探针 3\n  未生质量：real",
+          "trace_id": "layer-0"
+        },
+        "1": {
+          "layer": "1",
+          "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 10 · & 3 · 线头 1\n\n【锚点】当下要处理：夜里能看见星星这件事，到底该归到哪个可检验的环节上——是恒星发光、昼夜遮挡，还是背景亮度把可见星集筛出来\n\n【候选】\n  [1×1] 夜间可见星集由信噪比阈值筛出：星的光子到达率对天空背景光子到达率，比值低于人眼分辨门限的星就不进集合（与池里 & [1] 一致）  属性◈阳展开\n  [1×1] 恒星发光是可见性的上游条件，且它可判定：恒星核心氢核聚变持续供能，表面按有效温度辐射，夜间这些光子照样到达地面，不因地球自转停发  属性◈阳展开\n  [1×1] 昼夜交替由地球自转造成，只改变太阳光子是否进入视线与大气散射背景的量级，不改变恒星端发光；遮挡发生在观测者一侧  属性◈阳展开\n  [1×1] 大气散射把太阳光摊到全天成为背景亮度，夜间这一项掉几个量级，同一批星的信噪比随之抬过门限——这是\"晚上才有\"里可测的那一半  属性◈阳展开\n  [1×1] 复裁 0/1：可判定方向三条里，恒星发光机制判 1（可给出物理机制），昼夜遮挡判 1，背景亮度判 1；不确定的是三者权重，不是有无  属性◈阳展开\n  [0×0] 判据卡在人眼门限这一环：星等阈值随背景亮度升高而上移，具体曲线要人眼在给定背景亮度下的分辨阈值数据，本层拿不出，只能给方向\n  [0×0] 上一圈点名的\"星等阈值—背景亮度函数\"仍无定量形式，我确认这一空缺没补上：缺的是视杆细胞在给定背景下的信噪比门限数值，不是缺模型框架\n  [0×0] 恒星发光这一支只补到\"能量来源是核聚变\"，还没落到能决定可见性的量上——表面有效温度与视星等的关系、光谱能量分布落在视见函数哪一段，本层未展开\n  [0×0] 暗适应是独立于背景亮度的第二根轴：视杆细胞暗电流恢复需要时间，同一夜空下等几分钟与等半小时，阈值不同；这条与背景项能否分离尚无据  属性◈阴展开\n  [0×0] 极夜那条永真命题仍悬着：若\"晚上\"由太阳在地平线下定义，极夜里它恒真，可检验性归零，这一结构是否还算解释，未定  属性◈阴展开\n\n【ing 对撞】\n一、两端其实不在同一个“门限”上说话，这是对撞一开始就要看清的分歧点。\n0 端要的是一个判定谓词：给定背景亮度，返回“这星可见/不可见”。1 端要的是响应曲线的连续形状。候选里那条「缺的是视杆细胞在给定背景下的信噪比门限数值」把两件事压成了一个数——它要的是一个逻辑截断，而响应曲线本身不一定有截断。我不确定视杆细胞在阈值附近是否真存在一个可测的拐点；能确定的是，“给我一个数”这个要求已经预设了截断存在，这个预设没有被检验过。\n\n二、两端各推到极端，各自在哪里断掉。\n0 端推到底：可见性等于谓词返回真或假，那么“星等阈值—背景亮度函数”必须是一条有唯一交点的曲线。若实际响应是压缩型、无交点，0 端就只能造一个假截断，或退成概率——两条都与“可判定”自我矛盾。\n1 端推到底：一切皆连续、无判据，那么“看见”也不可断言，任何观测只是连续谱上的一点，连“没看见”都说不出口。这条极端的自毁点在候选里已经露头——极夜那条永真命题，正是“取消判定”之后的产物：它恒真，可检验性归零。\n\n三、反转点不在“判定 vs 连续”，在“可复算 vs 不可复算”。\n0 端撑得最硬的是恒星发光这一支：聚变供能、按有效温度辐射、光子到达率不因地球自转改变——这三个量给定后可以独立复算，不依赖谁在看。\n0 端塌的地方是门限这一环：它依赖观测者的生理状态，而生理状态随时间漂移（候选里暗适应那条就是漂移的证据）。\n1 端的支撑点恰恰是这个漂移：门限没有定值，所以有理由拒绝 0/1。1 端塌的地方是它顺手把可复算的那一支也一起取消了——恒星端本来不需要门限就能给出候选星集。\n\n四、对撞生成的是三分乘法链，不是三选一。\n给定一条响应曲线后，可见星集 = 恒星光谱能量分布 × 大气透过率 × 背景亮度 × 响应曲线，四项各自可复算，缺一项都不闭合。这是新东西：候选里三条“判 1”是并列的，这里它们不是并列，是相乘——任一项为零则整条为零，所以问“归到哪一个”本身问错了。\n由此还生成一个降级：人眼门限缺数据，这件事从“解释的缺口”降为“参数未定”。把探测器从人眼换成仪器，响应曲线就可测，链",
+          "answer_sha": "b330f08fa4a8f958",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 35,
+            "amps": 6,
+            "threads": 5,
+            "suspensions": 0
+          },
+          "stop_reason": "体力耗尽（3 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 0 / 无线头 0 / 停滞 0",
+          "trace_id": "layer-1"
+        },
+        "both": {
+          "layer": "both",
+          "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 7 · & 0 · 线头 0\n\n【锚点】为什么晚上总是有星星\n\n【候选】\n  [0×1] 修行层把「总是」读成说话人手上没有「现在有」的让步退路，研究层把同一句读成阈值连续量的取样问题——退路说的是担保强度，取样说的是判定方式，两者无法互相翻译，缺的是一句能让它们同轴的第三说法  ⚡& 属性◈阴展开\n  [0×both] 极夜永真这条，修行层说「拒 −18°」是拒边界定义权，研究层说「无回访条件」是拒命题可检验性——同一件事被两人各命名一次后，没有人再去问：如果「晚上」不由太阳高度角定义，极夜还恒真吗？这条自问在两边的池里都挂着，谁也没动  属性◈阴展开\n  [0×0] 修行层把「看见」交给听者下一次动作，研究层把它交给仪器记录——两处都把「看见」推到句子外面，等于共同承认句内不含「看见」这个词，但没人由此得出：句子在语法上根本没给「看见」留位置，所以任何读法都在补一个句内不存在的动词  属性◈阴展开\n  [0×1] 两端的悬置清单里都出现「阈值」，但一个是取样窗口（几次算总是），一个是星等门限（多暗算看见）——这两个数在句子里其实是同一根轴的两端，没人试过把它们接起来  ⚡& 属性◈阴展开\n  [0×1] 修行层说「显形的次序由能否外接决定」，研究层用「可复算还是不可复算」换轴——这两句都在讲「哪些词先亮」，但一个按查表能力排，一个按计算能力排，排序规则不同，谁也没说清两种排序冲突时听谁的  ⚡& 属性◈阴展开\n  [0×0] 背景亮度是这句话里可测的那一半：修行层把它归为「白天看不见」的直接原因，研究层把它当四项乘积里的变量项，两端对它的角色分工一致\n  [1×0] 「看见」在两端都被推到句外：修行层交给听者动作，研究层交给仪器记录——共同后果是这句话的判定权不在句内，这一点两边都默认了  ⚡& 属性◈阳展开\n\n【ing 对撞】\n**一、让两端把话说完**\n\n0 端说到「分岔发生在听的人身上」就停了。再往前一步，它必须回答：听的人能不能选错。它没这句，因为它把判定权交出去的时候，把代价也一起交了出去——在它那里，交出判定权是免费的。\n\n1 端说到「眼下唯一的变量是响应曲线」就停了。再往前一步，它必须回答：这条曲线由谁填。它也没这句，因为它把曲线当成待测对象，而选什么去测，本身就要挑观测者。\n\n两端各缺一句，缺的是同一类东西：谁付代价。依据：0 端末段把身份分岔放在听者，1 端末段把变量钉在响应曲线，两处都没有出现代价、也没有出现「由谁定」。\n\n**二、各推到极端**\n\n0 端推到极端：把能外接的两个词也撤掉——不查历表、不查星表——句子退成「总是有」。这时，按外接能力排显形次序的方法没有对象了，没有先后可言。它只剩两条路：承认这句没内容，或承认排序规则只对能外接的词有效、对内核无效。它只能选后者，于是内核永远停在「待定」；而在它的框架里，「待定」和「无内容」长得一样。\n\n1 端推到极端：四个因子全部固定，链条闭合，给出一晚的星集。但「总是」要多晚，链条一次只给一晚。要往下走就得逐晚重算，而暗适应那条 & 说观测者参数带历史，逐晚重算时参数自己在变。链条于是永远闭合不了，「总是」永远等不到那一串。\n\n两端推到头的落点相同：这句话在 0 端因为没内容而不可检验，在 1 端因为要无穷多晚而不可检验。极性不同，失效样子一样。\n\n**三、找反转点**\n\n反转不在「可复算还是不可复算」——那是 1 端占下的位置；也不在「能外接还是不能外接」——那是 0 端占下的。反转在这条：一个词先亮，是因为用错它会当场出事。查表和可算都只是这条的代理。\n\n依据：1 端说极夜永真「可检验性归零」，归零的实质就是错了看不出来；0 端说「总是」是唯一一处说得比看见的多，实质同样是错了看不出来。两端各用自己的话指到同一件事，都没把它单列成一条判据。放回这条判据，外接和可算不再冲突：星表能外接，因为查错了当场对不上；响应曲线不能外接但可算，因为算错了下一晚会告诉你。\n\n**四、让对撞生成**\n\n新东西一：这句话里两个阈值是同一个参数的两个刻度。取样窗口（几次算总是）定的是机会数，星等门限（多暗算看见）定的是每次机会里的收获数；「总是」断言的就是收获数等于机会数。所以两端悬",
+          "answer_sha": "f10c246fd6537cc5",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 33,
+            "amps": 5,
+            "threads": 6,
+            "suspensions": 0
+          },
+          "stop_reason": "体力耗尽（3 圈走满，未触发任何停止判据，是被截断不是自然停止）\n  近阈读数：末圈：无新& 1 / 无线头 1 / 停滞 0",
+          "trace_id": "layer-both"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "policy": "dialectic",
+        "route_goal": "",
+        "answer": "晚上能看到星星，核心原因是天黑后太阳落到地平线以下，天空背景光大幅减弱，原本就一直在天上的恒星、行星等发光天体才显得突出、可见。星星并不是“晚上才出现”，白天它们也在天空，只是太阳光把大气散射得很亮，星光相对太弱，肉眼分辨不出来。夜晚天空变暗，人眼瞳孔放大、视网膜对弱光更敏感，于是大量暗星也进入可见范围。此外，能否看到星星还受光污染、云量、大气透明度、月相和观测地点影响：城市灯光会抬高背景亮度，阴天会遮挡，满月也会照亮天空、压低可见星数。所以“晚上总有星星”更准确的说法是：星星一直在那里，夜晚的黑暗条件让我们更容易看见它们。\n\n保留的张力/未判定：保留的张力：严格说并非“晚上总是”有星星可见——白天恒星仍在但不可见，阴天、强光污染或极昼地区夜间也可能看不到星；问题中的“总是”是日常经验概括而非严格全称判断。\n残余风险：残余风险：若把答案简化为“星星只在晚上出现”会形成错误因果；若忽略观测条件，可能让读者误以为任何夜晚、任何地点都必然满天星。\n证伪条件：证伪条件：若在无云夜晚、远离光污染且无月光干扰的条件下仍完全看不到任何恒星，或若证明恒星只在夜间才存在/发光，则上述解释被证伪。",
+        "answer_sha": "6ed1198396e53700",
+        "answer_source": "early_solve",
+        "answer_status": "early_solved_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "has_answer": true,
+        "no_answer": false,
+        "stop_reason": "",
+        "status": "partial_route",
+        "contract": {
+          "schema": "dgtf.route_answer_contract.v1",
+          "user_question": "为什么晚上总是有星星",
+          "route_policy": "dialectic",
+          "route_start": "descend|ascend",
+          "route_end": "all",
+          "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+          "answer_must_include": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "must_not": [
+            "不得只报告流程已完成",
+            "不得把质量分/门禁当作用户问题已解决",
+            "不得隐藏未判定与残余风险"
+          ],
+          "falsifier_required": true,
+          "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+          "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+        },
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "groups": {
+            "整合后的回答": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "整合",
+                "整体",
+                "收束",
+                "归纳"
+              ]
+            },
+            "保留的张力/未判定": {
+              "ok": true,
+              "hit": "张力",
+              "keywords": [
+                "张力",
+                "悬置",
+                "未判定",
+                "未知"
+              ]
+            },
+            "残余风险": {
+              "ok": true,
+              "hit": "残余",
+              "keywords": [
+                "残余",
+                "风险",
+                "未交代"
+              ]
+            },
+            "证伪条件": {
+              "ok": true,
+              "hit": "证伪",
+              "keywords": [
+                "证伪",
+                "反例",
+                "推翻"
+              ]
+            }
+          },
+          "coverage": 0.75,
+          "missing": [
+            "整合后的回答"
+          ],
+          "checked_chars": 496,
+          "note": "契约覆盖审计；不证明答案真实/正确"
+        },
+        "completed_at": "2026-11-23T17:54:24",
+        "trace_id": "route"
+      },
+      "convergence_answer": {
+        "answer": "晚上能看到星星，核心原因是天黑后太阳落到地平线以下，天空背景光大幅减弱，原本就一直在天上的恒星、行星等发光天体才显得突出、可见。星星并不是“晚上才出现”，白天它们也在天空，只是太阳光把大气散射得很亮，星光相对太弱，肉眼分辨不出来。夜晚天空变暗，人眼瞳孔放大、视网膜对弱光更敏感，于是大量暗星也进入可见范围。此外，能否看到星星还受光污染、云量、大气透明度、月相和观测地点影响：城市灯光会抬高背景亮度，阴天会遮挡，满月也会照亮天空、压低可见星数。所以“晚上总有星星”更准确的说法是：星星一直在那里，夜晚的黑暗条件让我们更容易看见它们。\n\n保留的张力/未判定：保留的张力：严格说并非“晚上总是”有星星可见——白天恒星仍在但不可见，阴天、强光污染或极昼地区夜间也可能看不到星；问题中的“总是”是日常经验概括而非严格全称判断。\n残余风险：残余风险：若把答案简化为“星星只在晚上出现”会形成错误因果；若忽略观测条件，可能让读者误以为任何夜晚、任何地点都必然满天星。\n证伪条件：证伪条件：若在无云夜晚、远离光污染且无月光干扰的条件下仍完全看不到任何恒星，或若证明恒星只在夜间才存在/发光，则上述解释被证伪。",
+        "answer_sha": "6ed1198396e53700",
+        "answer_source": "early_solve",
+        "status": "solved",
+        "solve_stop": true,
+        "converge_stop": false,
+        "thesis_converged": true,
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "has_answer": true,
+        "no_answer": false,
+        "reason": "问题已解决",
+        "completed_at": "2026-11-23T17:54:24",
+        "trace_id": "convergence"
+      },
+      "stop_answer": {},
+      "final": {
+        "answer": "晚上能看到星星，核心原因是天黑后太阳落到地平线以下，天空背景光大幅减弱，原本就一直在天上的恒星、行星等发光天体才显得突出、可见。星星并不是“晚上才出现”，白天它们也在天空，只是太阳光把大气散射得很亮，星光相对太弱，肉眼分辨不出来。夜晚天空变暗，人眼瞳孔放大、视网膜对弱光更敏感，于是大量暗星也进入可见范围。此外，能否看到星星还受光污染、云量、大气透明度、月相和观测地点影响：城市灯光会抬高背景亮度，阴天会遮挡，满月也会照亮天空、压低可见星数。所以“晚上总有星星”更准确的说法是：星星一直在那里，夜晚的黑暗条件让我们更容易看见它们。\n\n保留的张力/未判定：保留的张力：严格说并非“晚上总是”有星星可见——白天恒星仍在但不可见，阴天、强光污染或极昼地区夜间也可能看不到星；问题中的“总是”是日常经验概括而非严格全称判断。\n残余风险：残余风险：若把答案简化为“星星只在晚上出现”会形成错误因果；若忽略观测条件，可能让读者误以为任何夜晚、任何地点都必然满天星。\n证伪条件：证伪条件：若在无云夜晚、远离光污染且无月光干扰的条件下仍完全看不到任何恒星，或若证明恒星只在夜间才存在/发光，则上述解释被证伪。",
+        "answer_sha": "6ed1198396e53700",
+        "answer_source": "early_solve",
+        "answer_status": "early_solved_unverified",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "has_answer": true,
+        "no_answer": false,
+        "stop_reason": ""
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": "1",
+          "action": "run",
+          "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+          "at": "2026-11-23T17:54:24",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 2,
+          "layer": "1",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-23T17:54:24",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-23T17:54:24",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 4,
+          "layer": "1",
+          "action": "early_solve_check",
+          "why": "not_solved_yet",
+          "at": "2026-11-23T17:54:24",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 5,
+          "layer": "0",
+          "action": "jump_request",
+          "why": "强制入口前缀：dialectic 未完，先补 0",
+          "at": "2026-11-23T17:54:24",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 6,
+          "layer": "0",
+          "action": "run",
+          "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+          "at": "2026-11-23T17:54:24",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 7,
+          "layer": "0",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-23T17:54:24",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 8,
+          "layer": "both",
+          "action": "jump_request",
+          "why": "0 后对撞线为空，回跳 both 补张力",
+          "at": "2026-11-23T17:54:24",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 9,
+          "layer": "both",
+          "action": "auto_reentry",
+          "why": "0 后对撞线为空，回跳 both 补张力",
+          "at": "2026-11-23T17:54:24",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 10,
+          "layer": "0",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-23T17:54:24",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 11,
+          "layer": "0",
+          "action": "early_solve_check",
+          "why": "not_solved_yet",
+          "at": "2026-11-23T17:54:24",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 12,
+          "layer": "both",
+          "action": "run",
+          "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+          "at": "2026-11-23T17:54:24",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 13,
+          "layer": "both",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-23T17:54:24",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 14,
+          "layer": "both",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-23T17:54:24",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 15,
+          "layer": "both",
+          "action": "early_solve_check",
+          "why": "solved_at_layer",
+          "at": "2026-11-23T17:54:24",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 16,
+          "layer": "both",
+          "action": "early_solve_stop",
+          "why": "问题在层内已解决；立即停止，不再进入后续层/回跳",
+          "at": "2026-11-23T17:54:24",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 17,
+          "layer": "1",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-23T17:54:24",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 18,
+          "layer": null,
+          "action": "jump_policy",
+          "why": "dialectic：到达 0 后转 ascend 重建",
+          "at": "2026-11-23T17:54:24",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 19,
+          "layer": "0",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-23T17:54:24",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 20,
+          "layer": "both",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-23T17:54:24",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 21,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-23T17:54:24",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 22,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-23T17:54:24",
+          "answer_sha": "00529dae4aefeedb",
+          "counts": {
+            "candidates": 25,
+            "amps": 7,
+            "threads": 5,
+            "suspensions": 2
+          }
+        },
+        {
+          "seq": 23,
+          "layer": "1",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-23T17:54:24",
+          "answer_sha": "b330f08fa4a8f958",
+          "counts": {
+            "candidates": 35,
+            "amps": 6,
+            "threads": 5,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 24,
+          "layer": "both",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-23T17:54:24",
+          "answer_sha": "f10c246fd6537cc5",
+          "counts": {
+            "candidates": 33,
+            "amps": 5,
+            "threads": 6,
+            "suspensions": 0
+          }
+        },
+        {
+          "seq": 25,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-23T17:54:24",
+          "route": [
+            "0",
+            "1",
+            "both",
+            "all"
+          ],
+          "answer_sha": "6ed1198396e53700"
+        },
+        {
+          "seq": 26,
+          "layer": null,
+          "action": "convergence_answer",
+          "why": "问题已解决",
+          "at": "2026-11-23T17:54:24",
+          "status": "solved",
+          "answer_sha": "6ed1198396e53700"
+        }
+      ],
+      "trace_n": 26,
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "built_at": "2026-11-23T17:54:24"
+    },
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "solve_decision": {
+      "schema": "dgtf.solve_decision.v1",
+      "stop": true,
+      "solve_stop": true,
+      "converge_stop": false,
+      "paused": false,
+      "p6_no_ckpt_checkpoint": false,
+      "budget_hit": false,
+      "action": "stop",
+      "checkpoint_only": false,
+      "route_end_reached": false,
+      "answer_contract_coverage": 0.75,
+      "thesis_converged": true,
+      "has_answer": true,
+      "reason": "问题已解决",
+      "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+    },
+    "items": [],
+    "reviewer": "aL",
+    "label": "solved",
+    "comment": "",
+    "signed_at": "2026-11-25T15:04:30",
+    "artifact_trace": {
+      "schema": "dgtf.artifact_trace.v1",
+      "run_id": "20261123_173730",
+      "md": "20261123_175418_为什么晚上总是有星星.md",
+      "md_sha256": "7ab3473191f4330caac3245e7cd2ef30dc74c9f1b893821de2ee24721316e45f",
+      "packed": "20261123_175418_为什么晚上总是有星星.packed.json",
+      "packed_sha256": "a8779b0e1c10f58b5d4235b09297f44f22e02abb0361603204420cd6780f90d6",
+      "git_sha": "c7e03b09",
+      "engine_version": "V2.4.1"
+    },
+    "final_acceptance_packet_sha": "",
+    "final_acceptance_status": "",
+    "human_quality": "human_verified",
+    "human_ready": true,
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "64d8183b27a09f7c49a0abfe4809feb89df36cf4753028c48b47a8429e96d05a",
+    "record_hash": "5817ec4f18717e91416a5ea3a267a57f592b00a8af6cd477ed49f80af72a0f64",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "5817ec4f18717e91416a5ea3a267a57f592b00a8af6cd477ed49f80af72a0f64",
+      "timestamp_utc": "2026-11-25T07:04:31+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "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"
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "jQQXJlu3dYV50buphbYORB9poGcm7HNDIqr1z0JY+F7q9U8+hxoJ5e79/F9d6hztaKaUMIIh8uywYjC1RwrBBQ=="
+    }
+  },
+  {
+    "schema": "dgtf.human_signoff.v1",
+    "run_id": "20261123_165400",
+    "answer_sha": "7871fa2f0ea35636",
+    "answer_excerpt": "根据 Timothy Pauketat 对卡霍基亚（Cahokia）的研究，该遗址所显示的社会分层与政治权力证据，指向一个密西西比文明的中心，其发展条件与早期国家的兴起相似。因此正确选项是 A。Pauketat 认为卡霍基亚在约公元 1050–1200 年间出现了集中的政治权威、纪念性建筑（如僧侣丘）、大规模劳动力动员、精英与平民的居住分化以及广泛的交换网络，这些特征超出了简单酋邦的范畴，更接近早期国家形成过程。B 项错误，因为卡霍基亚并非平等主义的觅食社会；C 项错误，因为其鼎盛期远早于公元 1500 年，且其复杂程度不止于酋邦；D 项文本不完整，无法构成有效选项。\n\n保留的张力/未判定：Pauketat 强调卡霍基亚接近早期国家，但学界仍有争论：部分学者认为它更像一种以仪式和意识形态为核心的“复杂酋邦”或城市型社会，而非具备完整强制机构的国家。这一“早期国家 vs. 复杂酋邦”的张力未被完全判定。\n残余风险：若题目原文的 D 项完整表述为“a center of Mississippian civilization”且与 A 项措辞高度重叠，则可能存在选项设计上的歧义；此外，Pauketat 的具体表述在不同著作中有细微差异，答案依赖对其核心论点的概括。\n证伪条件：若在 Pauketat 的原始文本中发现他明确否认卡霍基亚与早期国家兴起条件相似，或明确将其限定为“简单酋邦”，则选项 A 被证伪。",
+    "answer_summary": {
+      "question_type": "boundary",
+      "answer": "根据 Timothy Pauketat 对卡霍基亚（Cahokia）的研究，该遗址所显示的社会分层与政治权力证据，指向一个密西西比文明的中心，其发展条件与早期国家的兴起相似。因此正确选项是 A。Pauketat 认为卡霍基亚在约公元 1050–1200 年间出现了集中的政治权威、纪念性建筑（如僧侣丘）、大规模劳动力动员、精英与平民的居住分化以及广泛的交换网络，这些特征超出了简单酋邦的范畴，更接近早期国家形成过程。B 项错误，因为卡霍基亚并非平等主义的觅食社会；C 项错误，因为其鼎盛期远早于公元 1500 年，且其复杂程度不止于酋邦；D 项文本不完整，无法构成有效选项。\n\n保留的张力/未判定：Pauketat 强调卡霍基亚接近早期国家，但学界仍有争论：部分学者认为它更像一种以仪式和意识形态为核心的“复杂酋邦”或城市型社会，而非具备完整强制机构的国家。这一“早期国家 vs. 复杂酋邦”的张力未被完全判定。\n残余风险：若题目原文的 D 项完整表述为“a center of Mississippian civilization”且与 A 项措辞高度重叠，则可能存在选项设计上的歧义；此外，Pauketat 的具体表述在不同著作中有细微差异，答案依赖对其核心论点的概括。\n证伪条件：若在 Pauketat 的原始文本中发现他明确否认卡霍基亚与早期国家兴起条件相似，或明确将其限定为“简单酋邦”，则选项 A 被证伪。",
+      "evidence_ids": [],
+      "official_evidence_ids": [],
+      "gaps": [],
+      "consistency": {
+        "status": "not_comp",
+        "retrieval_dates": [],
+        "reasoning_dates": []
+      },
+      "answer_ready": false,
+      "raw_answer_ready": true,
+      "process_ready": false,
+      "answer_quality": "unverified",
+      "stop_reason": "预算截断：本次运行未生成可用答案（used=806764 / effective_stop=1940000 / raw=2000000）",
+      "depth": {
+        "structured_chars": 27,
+        "citations": 0,
+        "layers": 4,
+        "layers_standard": 1,
+        "claims": 4,
+        "claim_gaps": []
+      },
+      "answer_ready_reason": "路线回答契约缺失：整合后的回答",
+      "verification": {
+        "answer_correctness_verified": false,
+        "process_contract_verified": false,
+        "choice_contract_verified": false,
+        "evidence_basis": "none",
+        "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+      },
+      "has_answer": true,
+      "no_answer": false,
+      "answer_status": "partial_at_stop",
+      "answer_source": "native_at_stop",
+      "answer_contract": {
+        "tension": "Pauketat 强调卡霍基亚接近早期国家，但学界仍有争论：部分学者认为它更像一种以仪式和意识形态为核心的“复杂酋邦”或城市型社会，而非具备完整强制机构的国家。这一“早期国家 vs. 复杂酋邦”的张力未被完全判定。",
+        "residual_risk": "若题目原文的 D 项完整表述为“a center of Mississippian civilization”且与 A 项措辞高度重叠，则可能存在选项设计上的歧义；此外，Pauketat 的具体表述在不同著作中有细微差异，答案依赖对其核心论点的概括。",
+        "falsifier": "若在 Pauketat 的原始文本中发现他明确否认卡霍基亚与早期国家兴起条件相似，或明确将其限定为“简单酋邦”，则选项 A 被证伪。"
+      },
+      "answer_generated_at": "2026-11-23T17:14:37"
+    },
+    "answer_source": "native_at_stop",
+    "answer_status": "partial_at_stop",
+    "answer_quality": "unverified",
+    "answer_contract": {
+      "tension": "Pauketat 强调卡霍基亚接近早期国家，但学界仍有争论：部分学者认为它更像一种以仪式和意识形态为核心的“复杂酋邦”或城市型社会，而非具备完整强制机构的国家。这一“早期国家 vs. 复杂酋邦”的张力未被完全判定。",
+      "residual_risk": "若题目原文的 D 项完整表述为“a center of Mississippian civilization”且与 A 项措辞高度重叠，则可能存在选项设计上的歧义；此外，Pauketat 的具体表述在不同著作中有细微差异，答案依赖对其核心论点的概括。",
+      "falsifier": "若在 Pauketat 的原始文本中发现他明确否认卡霍基亚与早期国家兴起条件相似，或明确将其限定为“简单酋邦”，则选项 A 被证伪。"
+    },
+    "answer_hierarchy": {
+      "schema": "dgtf.answer_hierarchy.v1",
+      "levels": [
+        "sublayer",
+        "subgoal",
+        "route",
+        "convergence",
+        "stop"
+      ],
+      "sublayers": {
+        "0": {
+          "layer": "0",
+          "answer": "",
+          "answer_sha": "e3b0c44298fc1c14",
+          "source": "layer_snapshot",
+          "status": "completed",
+          "answer_ready": false,
+          "answer_quality": "process_snapshot",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 1
+          },
+          "stop_reason": "oracle跳转：元数据由已执行 trace 补全（非自然停）",
+          "trace_id": "layer-0"
+        }
+      },
+      "subgoals": [],
+      "subgoal_n": 0,
+      "subgoal_signal": "missing",
+      "route_answer": {
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "policy": "dialectic",
+        "route_goal": "",
+        "answer": "根据 Timothy Pauketat 对卡霍基亚（Cahokia）的研究，该遗址所显示的社会分层与政治权力证据，指向一个密西西比文明的中心，其发展条件与早期国家的兴起相似。因此正确选项是 A。Pauketat 认为卡霍基亚在约公元 1050–1200 年间出现了集中的政治权威、纪念性建筑（如僧侣丘）、大规模劳动力动员、精英与平民的居住分化以及广泛的交换网络，这些特征超出了简单酋邦的范畴，更接近早期国家形成过程。B 项错误，因为卡霍基亚并非平等主义的觅食社会；C 项错误，因为其鼎盛期远早于公元 1500 年，且其复杂程度不止于酋邦；D 项文本不完整，无法构成有效选项。\n\n保留的张力/未判定：Pauketat 强调卡霍基亚接近早期国家，但学界仍有争论：部分学者认为它更像一种以仪式和意识形态为核心的“复杂酋邦”或城市型社会，而非具备完整强制机构的国家。这一“早期国家 vs. 复杂酋邦”的张力未被完全判定。\n残余风险：若题目原文的 D 项完整表述为“a center of Mississippian civilization”且与 A 项措辞高度重叠，则可能存在选项设计上的歧义；此外，Pauketat 的具体表述在不同著作中有细微差异，答案依赖对其核心论点的概括。\n证伪条件：若在 Pauketat 的原始文本中发现他明确否认卡霍基亚与早期国家兴起条件相似，或明确将其限定为“简单酋邦”，则选项 A 被证伪。",
+        "answer_sha": "e14d8e12726b6d88",
+        "answer_source": "native_at_stop",
+        "answer_status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "has_answer": true,
+        "no_answer": false,
+        "stop_reason": "预算截断：本次运行未生成可用答案（used=806764 / effective_stop=1940000 / raw=2000000）",
+        "status": "partial_route",
+        "contract": {
+          "schema": "dgtf.route_answer_contract.v1",
+          "user_question": "According to Timothy Pauketat, the evidence for social stratification and political power at Cahokia suggests: A. a center of Mississippian civilization with conditions similar to the rise of early states. B. the limitations of authority in a Native American society of egalitarian foragers. C. a simple chiefdom or perhaps a complex chiefdom had evolved by A.D. 1500. D. a center of Mississippian ci",
+          "route_policy": "dialectic",
+          "route_start": "descend|ascend",
+          "route_end": "all",
+          "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+          "answer_must_include": [
+            "整合后的回答",
+            "保留的张力/未判定",
+            "残余风险",
+            "证伪条件"
+          ],
+          "must_not": [
+            "不得只报告流程已完成",
+            "不得把质量分/门禁当作用户问题已解决",
+            "不得隐藏未判定与残余风险"
+          ],
+          "falsifier_required": true,
+          "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+          "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+        },
+        "audit": {
+          "schema": "dgtf.answer_contract_audit.v1",
+          "policy": "dialectic",
+          "groups": {
+            "整合后的回答": {
+              "ok": false,
+              "hit": "",
+              "keywords": [
+                "整合",
+                "整体",
+                "收束",
+                "归纳"
+              ]
+            },
+            "保留的张力/未判定": {
+              "ok": true,
+              "hit": "张力",
+              "keywords": [
+                "张力",
+                "悬置",
+                "未判定",
+                "未知"
+              ]
+            },
+            "残余风险": {
+              "ok": true,
+              "hit": "残余",
+              "keywords": [
+                "残余",
+                "风险",
+                "未交代"
+              ]
+            },
+            "证伪条件": {
+              "ok": true,
+              "hit": "证伪",
+              "keywords": [
+                "证伪",
+                "反例",
+                "推翻"
+              ]
+            }
+          },
+          "coverage": 0.75,
+          "missing": [
+            "整合后的回答"
+          ],
+          "checked_chars": 609,
+          "note": "契约覆盖审计；不证明答案真实/正确"
+        },
+        "completed_at": "2026-11-23T17:14:56",
+        "trace_id": "route"
+      },
+      "convergence_answer": {},
+      "stop_answer": {
+        "answer": "根据 Timothy Pauketat 对卡霍基亚（Cahokia）的研究，该遗址所显示的社会分层与政治权力证据，指向一个密西西比文明的中心，其发展条件与早期国家的兴起相似。因此正确选项是 A。Pauketat 认为卡霍基亚在约公元 1050–1200 年间出现了集中的政治权威、纪念性建筑（如僧侣丘）、大规模劳动力动员、精英与平民的居住分化以及广泛的交换网络，这些特征超出了简单酋邦的范畴，更接近早期国家形成过程。B 项错误，因为卡霍基亚并非平等主义的觅食社会；C 项错误，因为其鼎盛期远早于公元 1500 年，且其复杂程度不止于酋邦；D 项文本不完整，无法构成有效选项。\n\n保留的张力/未判定：Pauketat 强调卡霍基亚接近早期国家，但学界仍有争论：部分学者认为它更像一种以仪式和意识形态为核心的“复杂酋邦”或城市型社会，而非具备完整强制机构的国家。这一“早期国家 vs. 复杂酋邦”的张力未被完全判定。\n残余风险：若题目原文的 D 项完整表述为“a center of Mississippian civilization”且与 A 项措辞高度重叠，则可能存在选项设计上的歧义；此外，Pauketat 的具体表述在不同著作中有细微差异，答案依赖对其核心论点的概括。\n证伪条件：若在 Pauketat 的原始文本中发现他明确否认卡霍基亚与早期国家兴起条件相似，或明确将其限定为“简单酋邦”，则选项 A 被证伪。",
+        "answer_sha": "e14d8e12726b6d88",
+        "answer_source": "native_at_stop",
+        "status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "has_answer": true,
+        "no_answer": false,
+        "stop_reason": "预算截断：本次运行未生成可用答案（used=806764 / effective_stop=1940000 / raw=2000000）",
+        "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "paused": true,
+        "budget_hit": false,
+        "trace_id": "stop"
+      },
+      "final": {
+        "answer": "根据 Timothy Pauketat 对卡霍基亚（Cahokia）的研究，该遗址所显示的社会分层与政治权力证据，指向一个密西西比文明的中心，其发展条件与早期国家的兴起相似。因此正确选项是 A。Pauketat 认为卡霍基亚在约公元 1050–1200 年间出现了集中的政治权威、纪念性建筑（如僧侣丘）、大规模劳动力动员、精英与平民的居住分化以及广泛的交换网络，这些特征超出了简单酋邦的范畴，更接近早期国家形成过程。B 项错误，因为卡霍基亚并非平等主义的觅食社会；C 项错误，因为其鼎盛期远早于公元 1500 年，且其复杂程度不止于酋邦；D 项文本不完整，无法构成有效选项。\n\n保留的张力/未判定：Pauketat 强调卡霍基亚接近早期国家，但学界仍有争论：部分学者认为它更像一种以仪式和意识形态为核心的“复杂酋邦”或城市型社会，而非具备完整强制机构的国家。这一“早期国家 vs. 复杂酋邦”的张力未被完全判定。\n残余风险：若题目原文的 D 项完整表述为“a center of Mississippian civilization”且与 A 项措辞高度重叠，则可能存在选项设计上的歧义；此外，Pauketat 的具体表述在不同著作中有细微差异，答案依赖对其核心论点的概括。\n证伪条件：若在 Pauketat 的原始文本中发现他明确否认卡霍基亚与早期国家兴起条件相似，或明确将其限定为“简单酋邦”，则选项 A 被证伪。",
+        "answer_sha": "e14d8e12726b6d88",
+        "answer_source": "native_at_stop",
+        "answer_status": "partial_at_stop",
+        "answer_ready": false,
+        "answer_quality": "unverified",
+        "has_answer": true,
+        "no_answer": false,
+        "stop_reason": "预算截断：本次运行未生成可用答案（used=806764 / effective_stop=1940000 / raw=2000000）"
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "layer": "1",
+          "action": "run",
+          "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+          "at": "2026-11-23T17:14:56",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 2,
+          "layer": "1",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-23T17:14:56",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 3,
+          "layer": "1",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-23T17:14:56",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 4,
+          "layer": "1",
+          "action": "early_solve_check",
+          "why": "not_solved_yet",
+          "at": "2026-11-23T17:14:56",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 5,
+          "layer": "0",
+          "action": "jump_request",
+          "why": "强制入口前缀：dialectic 未完，先补 0",
+          "at": "2026-11-23T17:14:56",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 6,
+          "layer": "0",
+          "action": "run",
+          "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+          "at": "2026-11-23T17:14:56",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 7,
+          "layer": "0",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-23T17:14:56",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 8,
+          "layer": "both",
+          "action": "jump_request",
+          "why": "0 后对撞线为空，回跳 both 补张力",
+          "at": "2026-11-23T17:14:56",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 9,
+          "layer": "both",
+          "action": "auto_reentry",
+          "why": "0 后对撞线为空，回跳 both 补张力",
+          "at": "2026-11-23T17:14:56",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 10,
+          "layer": "0",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-23T17:14:56",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 11,
+          "layer": "0",
+          "action": "early_solve_check",
+          "why": "not_solved_yet",
+          "at": "2026-11-23T17:14:56",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 12,
+          "layer": "both",
+          "action": "run",
+          "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+          "at": "2026-11-23T17:14:56",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 13,
+          "layer": "both",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-23T17:14:56",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 14,
+          "layer": "both",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-23T17:14:56",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 15,
+          "layer": "both",
+          "action": "early_solve_check",
+          "why": "not_solved_yet",
+          "at": "2026-11-23T17:14:56",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 16,
+          "layer": "1",
+          "action": "jump_request",
+          "why": "强制入口前缀：dialectic 未完，先补 1",
+          "at": "2026-11-23T17:14:56",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 17,
+          "layer": "1",
+          "action": "run",
+          "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+          "at": "2026-11-23T17:14:56",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 18,
+          "layer": "1",
+          "action": "visit_contract",
+          "why": "",
+          "at": "2026-11-23T17:14:56",
+          "policy": "dialectic",
+          "enforced": false
+        },
+        {
+          "seq": 19,
+          "layer": "1",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-23T17:14:56",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 20,
+          "layer": "1",
+          "action": "early_solve_check",
+          "why": "not_solved_yet",
+          "at": "2026-11-23T17:14:56",
+          "policy": "",
+          "enforced": false
+        },
+        {
+          "seq": 21,
+          "layer": null,
+          "action": "policy_auto_request",
+          "why": "状态选 policy：已有答案候选 39 条 → ascend",
+          "at": "2026-11-23T17:14:56",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 22,
+          "layer": null,
+          "action": "policy_queued",
+          "why": "状态选 policy：已有答案候选 39 条 → ascend",
+          "at": "2026-11-23T17:14:56",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 23,
+          "layer": "all",
+          "action": "jump_request",
+          "why": "状态任意跳：1 信号选中 all",
+          "at": "2026-11-23T17:14:56",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 24,
+          "layer": null,
+          "action": "jump_policy",
+          "why": "状态选 policy：已有答案候选 39 条 → ascend",
+          "at": "2026-11-23T17:14:56",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 25,
+          "layer": null,
+          "action": "policy_frame_push",
+          "why": "",
+          "at": "2026-11-23T17:14:56",
+          "policy": "ascend",
+          "enforced": false
+        },
+        {
+          "seq": 26,
+          "layer": "0",
+          "action": "executed",
+          "why": "",
+          "at": "2026-11-23T17:14:56",
+          "policy": "",
+          "enforced": true
+        },
+        {
+          "seq": 27,
+          "layer": null,
+          "action": "subgoal_signal",
+          "why": "oracle 未给出子目标；按当前层状态继续选择",
+          "at": "2026-11-23T17:14:56",
+          "n": 0,
+          "signal": "missing"
+        },
+        {
+          "seq": 28,
+          "layer": "0",
+          "action": "layer_answer",
+          "why": "层完成/观测时快照",
+          "at": "2026-11-23T17:14:56",
+          "answer_sha": "e3b0c44298fc1c14",
+          "counts": {
+            "candidates": 0,
+            "amps": 0,
+            "threads": 0,
+            "suspensions": 1
+          }
+        },
+        {
+          "seq": 29,
+          "layer": null,
+          "action": "route_answer",
+          "why": "最终路线答案",
+          "at": "2026-11-23T17:14:56",
+          "route": [
+            "0",
+            "1",
+            "both",
+            "all"
+          ],
+          "answer_sha": "e14d8e12726b6d88"
+        },
+        {
+          "seq": 30,
+          "layer": null,
+          "action": "stop_answer",
+          "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+          "at": "2026-11-23T17:14:56",
+          "source": "native_at_stop",
+          "answer_sha": "e14d8e12726b6d88"
+        }
+      ],
+      "trace_n": 30,
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "built_at": "2026-11-23T17:14:56"
+    },
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "solve_decision": {
+      "schema": "dgtf.solve_decision.v1",
+      "stop": false,
+      "solve_stop": false,
+      "converge_stop": false,
+      "paused": true,
+      "p6_no_ckpt_checkpoint": false,
+      "budget_hit": false,
+      "action": "resume",
+      "checkpoint_only": false,
+      "route_end_reached": false,
+      "answer_contract_coverage": 0.75,
+      "thesis_converged": false,
+      "has_answer": true,
+      "reason": "预算截断，路线尚未走完；应 resume 原路线",
+      "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+    },
+    "items": [],
+    "reviewer": "aL",
+    "label": "solved",
+    "comment": "",
+    "signed_at": "2026-11-25T15:05:07",
+    "artifact_trace": {
+      "schema": "dgtf.artifact_trace.v1",
+      "run_id": "20261123_165400",
+      "md": "20261123_171437_AccordingtoTimothy.md",
+      "md_sha256": "43d15356175789c3b197ca583661fab50ccc2ae971d7f29dd9bd294c5c30b706",
+      "packed": "20261123_171437_AccordingtoTimothy.packed.json",
+      "packed_sha256": "d5147ddf89caa152f2e4b3d4ce005329868fae4d55d5d075eb8349fc0449d369",
+      "git_sha": "7350b461",
+      "engine_version": "V2.4.1"
+    },
+    "final_acceptance_packet_sha": "",
+    "final_acceptance_status": "",
+    "human_quality": "human_verified",
+    "human_ready": true,
+    "authority": "human_signoff",
+    "status": "signed",
+    "signer_type": "human",
+    "prev_hash": "5817ec4f18717e91416a5ea3a267a57f592b00a8af6cd477ed49f80af72a0f64",
+    "record_hash": "30fa1d7af47387c952d69872fa0b2b9c9e23f8846814b75cc6e1cedc0f8b2b2a",
+    "trusted_timestamp": {
+      "status": "rfc3161_verified",
+      "trusted": true,
+      "trust_scope": "public-tsa",
+      "provider": "rfc3161",
+      "hash": "30fa1d7af47387c952d69872fa0b2b9c9e23f8846814b75cc6e1cedc0f8b2b2a",
+      "timestamp_utc": "2026-11-25T07:05:09+00:00",
+      "tsa_url": "https://freetsa.org/tsr",
+      "tsa_cert_sha256": "8bfb0305bb64e2571ca507552ef3245cb1c2fee8728e0ff8689225081ea13467",
+      "chain_ok": true,
+      "chain_reason": "ok",
+      "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验",
+      "token": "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"
+    },
+    "signature": {
+      "alg": "ed25519-human",
+      "key_id": "cdaf44bdf79f462f",
+      "reviewer_hash": "0ee102f67c209e6c",
+      "public_key": "3rvX64H4Wd4IxUu/YYxttbRvDm9yL9nEhpUG4Jw+tOM=",
+      "value": "eGoEvCtslB6pzpcgnOJpkrRcYQxqWbrfXExM9iAKgP31MZLF572BAX+bxZcMKphfo4czkbqCaGXpM5sZDChCCg=="
+    }
   }
 ]

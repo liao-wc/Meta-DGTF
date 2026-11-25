@@ -2,15 +2,15 @@
   "schema": "dgtf.external_guardian.v1",
   "latest": {
     "schema": "dgtf.external_guardian.v1",
-    "run_id": "20261125_132201",
-    "question": "本地开发时遇到依赖缺失，应该先安装还是先回退？请给出明确决策、风险和一个可验证的下一步。",
-    "answer_excerpt": "该拆，但拆的位置挪一格：『缺的是什么』有离线立足点（.npmrc给源地址、lockfile的resolved给host、文件名判包管理器），答得出；『有没有落账』的答案是账已在node_modules内隐藏lockfile（npm .package-lock.json / pnpm .modules.yaml / yarn .yarn/install-state.gz）。\n\n未知/未判定：\n- 问题是否能判断到哪一步？\n- 确定答案需要哪些证据？\n\n残余风险：\n1. 需要重新认定依赖关系。\n2. 要确保所有已安装或正在使用的依赖都已被正确配置和更新。\n\n证伪条件：\n3. 检查是否有其他解决方案可以解决当前的问题。\n\n【整合后的回答（二次修复）】\n整合后的回答：\n\n该拆，但拆的位置挪一格：『缺的是什么』有离线立足点（.npmrc给源地址、lockfile的resolved给host、文件名判包管理器），答得出；『有没有落账』的答案是账已在node_modules内隐藏lockfile。未知/未判定：\n- 问题是否能判断到哪一步？\n- 确定答案需要哪些证据？\n\n残余风险：\n1. 需要重新认",
+    "run_id": "20261124_134852",
+    "question": "？",
+    "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 9 · & 3 · 线头 2\n\n【锚点】？\n\n【候选】\n  [0×1] 研究层宣布改口已定为「原样退回标点」并销掉配套悬案；修行层连这个选项都没有，只写了「等下一字符，没有就一句最短确认」。两个动作都指向下一轮，从没并排比过  ⚡& 属性◈阴展开\n  [0×0] 五条片段被判两次：修行层记成四个领域无一被选、查询读法主动悬置；研究层拿版本位密度 5/5 反推上游确有过版本语义查询。同一批材料一边当噪声一边当证据，没人裁  属性◈阴展开\n  [0×1] 对照检验要的第二句是「含产品名的构造输入」，修行层要的是「后面跟上来的真实字符」。一个自造一个等来，两种「缺的下一个输入」性质不同，两边都没说出这个区别  ⚡& 属性◈阴展开\n  [0×1] 停的条件两边各有一套：研究层写「同一答复对两次不同输入即终止，与轮数无关」，自己这轮却按「第三轮」定改口；修行层压根没有轮数，只有「后面还有没有字」  ⚡& 属性◈阴展开\n  [0×1] 改口一旦",
     "status": "error",
-    "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 715be1e8-64dd-4ea2-8875-9361c02ddc61)', 'type': 'insufficient_balance_error', 'param'",
+    "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 07e89e34-6c1f-40af-9190-e7cae529dc55)', 'type': 'insufficient_balance_error', 'param'",
     "authority": "dsh_agent_guardian",
     "runner": "model-fallback",
     "agent_session_id": "",
-    "completed_at": "2026-11-25T13:45:02",
+    "completed_at": "2026-11-25T15:21:24",
     "validation_status": "fail",
     "validation_authority": "deterministic_rubric",
     "rules": "fail",
@@ -18,11 +18,99 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "unsolved",
-      "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 715be1e8-64dd-4ea2-8875-9361c02ddc61)', 'type）"
+      "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 07e89e34-6c1f-40af-9190-e7cae529dc55)', 'type）"
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261124_134852",
+      "question": "？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 9 · & 3 · 线头 2\n\n【锚点】？\n\n【候选】\n  [0×1] 研究层宣布改口已定为「原样退回标点」并销掉配套悬案；修行层连这个选项都没有，只写了「等下一字符，没有就一句最短确认」。两个动作都指向下一轮，从没并排比过  ⚡& 属性◈阴展开\n  [0×0] 五条片段被判两次：修行层记成四个领域无一被选、查询读法主动悬置；研究层拿版本位密度 5/5 反推上游确有过版本语义查询。同一批材料一边当噪声一边当证据，没人裁  属性◈阴展开\n  [0×1] 对照检验要的第二句是「含产品名的构造输入」，修行层要的是「后面跟上来的真实字符」。一个自造一个等来，两种「缺的下一个输入」性质不同，两边都没说出这个区别  ⚡& 属性◈阴展开\n  [0×1] 停的条件两边各有一套：研究层写「同一答复对两次不同输入即终止，与轮数无关」，自己这轮却按「第三轮」定改口；修行层压根没有轮数，只有「后面还有没有字」  ⚡& 属性◈阴展开\n  [0×1] 改口一旦",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 07e89e34-6c1f-40af-9190-e7cae529dc55)', 'type': 'insufficient_balance_error', 'param'",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-11-25T15:21:24",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 07e89e34-6c1f-40af-9190-e7cae529dc55)', 'type）"
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261124_134852",
+      "question": "？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 9 · & 3 · 线头 2\n\n【锚点】？\n\n【候选】\n  [0×1] 研究层宣布改口已定为「原样退回标点」并销掉配套悬案；修行层连这个选项都没有，只写了「等下一字符，没有就一句最短确认」。两个动作都指向下一轮，从没并排比过  ⚡& 属性◈阴展开\n  [0×0] 五条片段被判两次：修行层记成四个领域无一被选、查询读法主动悬置；研究层拿版本位密度 5/5 反推上游确有过版本语义查询。同一批材料一边当噪声一边当证据，没人裁  属性◈阴展开\n  [0×1] 对照检验要的第二句是「含产品名的构造输入」，修行层要的是「后面跟上来的真实字符」。一个自造一个等来，两种「缺的下一个输入」性质不同，两边都没说出这个区别  ⚡& 属性◈阴展开\n  [0×1] 停的条件两边各有一套：研究层写「同一答复对两次不同输入即终止，与轮数无关」，自己这轮却按「第三轮」定改口；修行层压根没有轮数，只有「后面还有没有字」  ⚡& 属性◈阴展开\n  [0×1] 改口一旦",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: d010bd55-8617-4159-a6bb-d800ce67110e)', 'type': 'insufficient_balance_error', 'param'",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-11-25T15:21:15",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: d010bd55-8617-4159-a6bb-d800ce67110e)', 'type）"
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261125_150854",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "【整体命题】文件系统读权限：统计 stat 元数据中的 EACCES 和 0 字节，并将两者分别记录在张力中。\n进程状态：仅通过 OS 进程表的唯一独立读取来判断。\n\n检查项定为四项且有序：①文件系统读权限（stat 元数据 + read 的 errno，EACCES 与 0 字节分开记）②进程状态（OS 进程表，唯一独立读数）③队列是否存事件序列（只读一次 GET state 响应体，看有无历史计数/时间戳数组）④启动前 profile 目录快照。边界两处裁掉：exit 3 不单列为检查项，其判读支点是第四项快照（目录缺失=等待配置，目录存在=配置错）。心跳阈值不列，目标机无基线，列进去即编数。\n\n【路线终点】all\n\n【可选】\n\n### 回答\n1. **整合后的回答**：\n   - 文件系统读权限：统计 stat 元数据中的 EACCES 和 0 字节，并将两者分别记录在张力中。\n   - 进程状态：仅通过 OS 进程表的唯一独立读取来判断\n\n【整合后的回答（二次修复）】\n整合后的回答：\n1. **文件系统读权限**：统计 stat 元数据中的 EACCES 和 0 字节，并将两者",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 8d779f96-7f3e-4054-bd5c-39472a7fcfc4)', 'type': 'insufficient_balance_error', 'param'",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-11-25T15:13:50",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 8d779f96-7f3e-4054-bd5c-39472a7fcfc4)', 'type）"
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261125_142032",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "检查项定为四项且有序：①文件系统读权限（stat 元数据 + read 的 errno，EACCES 与 0 字节分开记）②进程状态（OS 进程表，唯一独立读数）③队列是否存事件序列（只读一次 GET state 响应体，看有无历史计数/时间戳数组）④启动前 profile 目录快照。边界两处裁掉：exit 3 不单列为检查项，其判读支点是第四项快照（目录缺失=等待配置，目录存在=配置错）。输出格式：四行，每行先标类别（采失败/未采/基线未立/已采）再标采集人与采集时刻，末尾附启动前快照。\n\n1. 检查 App/DSH 守护、待办任务与最近错误。\n2. 已确定的部分：\n   - 文件系统读权限\n   - 进程状态\n   - 队列是否存事件\n\n【整合后的回答（二次修复）】\n整合后的回答：检查 App/DSH 守护、待办任务与最近错误。已确定的部分：\n- 文件系统读权限\n- 进程状态\n- 队列是否存事件\n\n仍缺：\n\n1. 检查项定为四项且有序。\n2. 未判定部分包括但不限于以下几点：\n   - 确认队列中是否有历史计数或时间戳数组（需通过多次 GET state 响应体操作来验证）；\n  ",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 23f2d31f-845c-41d3-97d1-bcf674dd7263)', 'type': 'insufficient_balance_error', 'param'",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-11-25T14:35:23",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 23f2d31f-845c-41d3-97d1-bcf674dd7263)', 'type）"
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261125_132201",
@@ -4522,98 +4610,6 @@
         "label": "unsolved",
         "reason": "答案只拼接了过程读数，并且显示模型综合失败，没有实际检查 App/DSH 守护、待办任务和最近错误，也没有给出处理结果。",
         "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261118_182927",
-      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
-      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 31s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 31s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度",
-      "status": "fail",
-      "reason": "规则验证 fail、AI 双评均为 unsolved、外部基准 not_matched，三项结论完整且一致，均指向该答案未完成任务。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-2ccf429d-9e40-4ede-a9a9-1ae67b98f27e",
-      "completed_at": "2026-11-18T18:56:06",
-      "validation_status": "fail",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "unsolved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "答案仅拼接空白账本过程读数与 circuit_open 失败记录，未实际检查 App/DSH 守护、待办任务和最近错误，也未给出任何处理结果。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261118_182927",
-      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
-      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 31s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 31s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度",
-      "status": "error",
-      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 6b42af77-c94a-4b49-b211-e376b3702e68)', 'type': 'insufficient_balance_error', 'param'",
-      "authority": "dsh_agent_guardian",
-      "runner": "model-fallback",
-      "agent_session_id": "",
-      "completed_at": "2026-11-18T18:31:14",
-      "validation_status": "fail",
-      "validation_authority": "deterministic_rubric",
-      "rules": "fail",
-      "ai": "",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "历史记录回填：该次 guardian 状态=error、runner=model-fallback，当时未写自评；此处补齐但不冒充模型自评",
-        "backfilled": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261118_180931",
-      "question": "为什么城市热岛效应在夜间比白天更明显？",
-      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 1\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  [0×1] [concept/event] 为什么城市热岛效应在夜间比白天更明显  ⚡& 属性◈阴展开\n  [1×1] [concept/event/person/object/startpoint/question/thread/other] $\\text{城市热岛效应}$ 与夜晚的温度差异显著  属性◈阳展开\n  [1×1] [object/description]/[idea/location]: 随着阳光照射，周围建筑物等保温材料吸收热量、导出冷气的地方会更明显。白天时，火源和植被参与了更多的辐射过程；而到了晚上，这些地区因为大量的人造光源（如汽车尾气排放）作用减弱，有利于产生更多近地表的能量  属性◈阳展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n二、各推到极端\n\n三、找反转点\n\n四、让对撞生成新东西（不是折中，是生成）\n\n五、",
-      "status": "error",
-      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 5012325b-471d-44c2-a008-ef76c6ed613d)', 'type': 'insufficient_balance_error', 'param'",
-      "authority": "dsh_agent_guardian",
-      "runner": "model-fallback",
-      "agent_session_id": "",
-      "completed_at": "2026-11-18T18:10:32",
-      "validation_status": "fail",
-      "validation_authority": "deterministic_rubric",
-      "rules": "fail",
-      "ai": "",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "历史记录回填：该次 guardian 状态=error、runner=model-fallback，当时未写自评；此处补齐但不冒充模型自评",
-        "backfilled": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261118_180426",
-      "question": "为什么城市热岛效应在夜间比白天更明显？",
-      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 0 · 线头 1\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  [0×1] [concept/event] 为什么城市热岛效应在夜间比白天更明显  ⚡& 属性◈阴展开\n  [1×1] [concept/event/person/object/startpoint/question/thread/other] $\\text{城市热岛效应}$ 与夜晚的温度差异显著  属性◈阳展开\n  [1×1] [object/description]/[idea/location]: 随着阳光照射，周围建筑物等保温材料吸收热量、导出冷气的地方会更明显。白天时，火源和植被参与了更多的辐射过程；而到了晚上，这些地区因为大量的人造光源（如汽车尾气排放）作用减弱，有利于产生更多近地表的能量  属性◈阳展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n二、各推到极端\n\n三、找反转点\n\n四、让对撞生成新东西（不是折中，是生成）\n\n五、",
-      "status": "error",
-      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 4612cc2d-3e04-4ed8-ab2e-70271401568d)', 'type': 'insufficient_balance_error', 'param'",
-      "authority": "dsh_agent_guardian",
-      "runner": "model-fallback",
-      "agent_session_id": "",
-      "completed_at": "2026-11-18T18:09:41",
-      "validation_status": "fail",
-      "validation_authority": "deterministic_rubric",
-      "rules": "fail",
-      "ai": "",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "历史记录回填：该次 guardian 状态=error、runner=model-fallback，当时未写自评；此处补齐但不冒充模型自评",
-        "backfilled": true
       },
       "human_signoff_required": true
     }
