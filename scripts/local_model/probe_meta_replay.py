@@ -153,15 +153,26 @@ def main(argv=None) -> int:
            "--rounds", str(a.rounds), "--resume-ckpt", str(ckpt)]
     print("命令：%s" % " ".join(Path(x).name if i else x for i, x in enumerate(cmd)))
     t0 = time.time()
+    # ★ 输出必须落盘：capture_output + timeout 会把引擎 stdout 吞掉，
+    #   900s 超时后只剩零星 stderr，无法判断卡在哪一层（实测两次白跑）。
+    _log = Path(ROOT / a.evidence).with_name(
+        "meta_replay_engine_%s.log" % time.strftime("%Y%m%d_%H%M%S"))
+    _log.parent.mkdir(parents=True, exist_ok=True)
+    with _log.open("w", encoding="utf-8") as _fh:
+        try:
+            proc = subprocess.run(
+                cmd, cwd=str(ROOT), stdout=_fh, stderr=subprocess.STDOUT,
+                text=True, encoding="utf-8", errors="replace",
+                timeout=a.timeout)
+            rc = proc.returncode
+        except subprocess.TimeoutExpired:
+            rc = None
     try:
-        proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True,
-                              encoding="utf-8", errors="replace", timeout=a.timeout)
-        rc, out = proc.returncode, (proc.stdout or "") + (proc.stderr or "")
-    except subprocess.TimeoutExpired as e:
-        rc = None
-        out = str(getattr(e, "output", "") or "")
+        out = _log.read_text(encoding="utf-8", errors="replace")
+    except Exception:                                  # noqa: BLE001
+        out = ""
     wall = round(time.time() - t0, 1)
-    print("退出码=%s 墙钟=%ss" % (rc, wall))
+    print("退出码=%s 墙钟=%ss 引擎日志=%s" % (rc, wall, _log.name))
 
     # 3) 断言
     after = set(glob.glob(str(SAVE / "*.packed.json"))) - before
@@ -171,7 +182,8 @@ def main(argv=None) -> int:
            "ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "wall_sec": wall,
            "engine": eng.name, "from_pack": src.name,
            "layers_replayed": [x.strip() for x in a.layers.split(",") if x.strip()],
-           "question": q, "exit": rc, "pass": 0, "fail": 0, "checks": []}
+           "question": q, "exit": rc, "pass": 0, "fail": 0, "checks": [],
+           "engine_log": _log.name}
     if not after:
         rec["not_run"] = "没有新产物"
         Path(ROOT / a.evidence).write_text(json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")

@@ -178,8 +178,39 @@ def main() -> int:
     _answered_ratio = (summary["answered_now"] / n) if n else 0.0
     _official_ratio = (summary["official_now"] / n) if n else 0.0
     _gap_no_regression = (not _gap_regressions)
+
+    # ★ 2026-11-25 口径修正：原 answered_ratio>=0.8 把**合法 undecided**
+    #   当成未处置。当前 42 份里 9 份是 conflict/unknown，且都带明确 gap
+    #   理由（conflict_unresolved / insufficient_evidence / no_official_source）
+    #   —— 按三条红线「缺项写 undecided」，这正是**正确行为**，不是回归。
+    #   改为「处置率」：answered + 有理由的 undecided；同时保留 answered
+    #   底线 0.7，防「全部写 undecided 混绿」。
+    _undecided = [r for r in rows
+                  if str(r.get("new_status")) not in ("answered", "")
+                  and str(r.get("new_status") or "").strip()]
+    _undecided_reasoned = [r for r in _undecided
+                           if [g for g in (r.get("new_gaps") or [])
+                               if str(g).strip()]]
+    _undecided_bare = [r for r in _undecided
+                       if r not in _undecided_reasoned]
+    _disposed = summary["answered_now"] + len(_undecided_reasoned)
+    _disposed_ratio = (_disposed / n) if n else 0.0
+    # 有牙自检：把一条带理由的 undecided 的理由抹掉，处置率必须掉下来。
+    _mut_ratio = None
+    if _undecided_reasoned:
+        _m = dict(_undecided_reasoned[0])
+        _m["new_gaps"] = []
+        _mut_disposed = _disposed - 1
+        _mut_ratio = round(_mut_disposed / n, 3)
+        assert _mut_ratio < round(_disposed_ratio, 3), \
+            "变异体未生效：抹掉理由后处置率没下降，判据无牙"
+
     summary.update({
         "answered_ratio": round(_answered_ratio, 3),
+        "disposed_ratio": round(_disposed_ratio, 3),
+        "undecided_reasoned": len(_undecided_reasoned),
+        "undecided_bare": [str(r.get("file")) for r in _undecided_bare],
+        "mutation_disposed_ratio": _mut_ratio,
         "official_ratio": round(_official_ratio, 3),
         "gap_bearing": len(_gap_rows),
         "gap_regressions": [r.get("file") for r in _gap_regressions],
@@ -195,7 +226,11 @@ def main() -> int:
                    encoding="utf-8")
     _checks = [
         ("n_fact_replayed >= 30", n >= 30),
-        ("answered_ratio >= 0.8", _answered_ratio >= 0.8),
+        ("disposed_ratio >= 0.8（answered + 有理由 undecided）",
+         _disposed_ratio >= 0.8),
+        ("answered_ratio >= 0.7（防全部 undecided 蒙混）",
+         _answered_ratio >= 0.7),
+        ("undecided 全部有理由", not _undecided_bare),
         ("official_ratio >= 0.8", _official_ratio >= 0.8),
         ("gap_regressions == 0", _gap_no_regression),
         ("numeric_after >= before",

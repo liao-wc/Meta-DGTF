@@ -80,6 +80,11 @@ STEPS = [
     ("guard_fix_selftest", ["_mk_guard_fix_selftest.py"], POLICY_STRICT),
     ("fresh_selftest", ["_mk_fresh_selftest.py"], POLICY_STRICT),
     ("v2_tests", ["scripts/run_v2_tests.py"], POLICY_STRICT),
+    # [V2.4.4] 元层补刀收敛：真调 DGTF._probe_meta 走四条链，
+    #   并用 V2.4.3 变异体证明末圈门 / text 必填 / or 优先级三项修复有牙。
+    ("meta_fallback_v244", ["scripts/test_meta_fallback_v244.py"], POLICY_STRICT),
+    # [V2.4.5] 零信息量链：text 复述 target 视同未交代，必须重问。
+    ("meta_fallback_v245", ["scripts/test_meta_fallback_v245.py"], POLICY_STRICT),
     ("replay_guard", ["scripts/lead_offline_fact_replay.py"], POLICY_STRICT),
     ("process_gate_guard", ["scripts/lead_process_gate_audit.py"], POLICY_STRICT),
     ("app_plan_matrix", ["scripts/app_plan_matrix_check.py"], POLICY_STRICT),

@@ -40,7 +40,7 @@
     {
       "step": "sa_feedback_submit",
       "ok": true,
-      "detail": "刷新全部库\nSuper Agent 配置\n概览\nSA可视化\nSuper Agent守护：开\n知识检索\n外部投递\n查询\n库去重\n实时信息屏\n读取全部库 · 任务 200 · 结果 200 · 知识 0 · 热点 0 · 会话 0 · 提案 0\n更新于 15:40:42\n任务队列\n消费者结果\n修复提案\n技术知识\nSuper Agent 会话\nSuper Agent 产物\n最近运行\nV2 调度\n自洽审计"
+      "detail": "刷新全部库\nSuper Agent 配置\n概览\nSA可视化\nSuper Agent守护：开\n知识检索\n外部投递\n查询\n库去重\n实时信息屏\n读取全部库 · 任务 200 · 结果 200 · 知识 0 · 热点 0 · 会话 0 · 提案 0\n更新于 18:24:54\n任务队列\n消费者结果\n修复提案\n技术知识\nSuper Agent 会话\nSuper Agent 产物\n最近运行\nV2 调度\n自洽审计"
     },
     {
       "step": "external_detail",

@@ -64,9 +64,20 @@ def test_budget_modes():
     from dgtf_super_agent.src.backend_dispatch import plan
     from dgtf_super_agent.src.backend_impls import build_registry
     r = build_registry({})
-    d = plan("你好", {}, r)["chain"]
+    pd = plan("你好", {}, r)
+    d = pd["chain"]
     f = plan("你好", {"budget_mode": "frugal"}, r)["chain"]
-    assert d[0] == "remote", "默认应质量优先：%s" % d[:2]
+    # remote 云端 402 时不可用 ⇒ 正确降级到 quality=4 的 chat/hybrid。
+    # 锁「可用后端里最高质优先」，不锁具体后端名；remote 恢复可用则必须回首。
+    unavailable = {str(x.get("name")) for x in (pd.get("unavailable") or [])}
+    cands = [b for b in r.all() if b.name not in unavailable]
+    best_q = max(int(getattr(b, "quality", 0) or 0) for b in cands)
+    first = r.get(d[0])
+    assert first is not None and int(getattr(first, "quality", 0) or 0) >= best_q, \
+        "默认未按可用最高质优先：%s best_q=%s unavailable=%s" % (
+            d[:2], best_q, sorted(unavailable))
+    if "remote" not in unavailable:
+        assert d[0] == "remote", "remote 可用却未排第一：%s" % d[:2]
     # frugal：首位必须是免费档（cost=0）
     from dgtf_super_agent.src.backend_dispatch import _cost
     first = r.get(f[0])
@@ -77,7 +88,14 @@ def test_vision_route_still_hard():
     from dgtf_super_agent.src.backend_dispatch import plan
     from dgtf_super_agent.src.backend_impls import build_registry
     p = plan("这是什么", {"images": [{"b64": "x"}]}, build_registry({}))
-    assert p["chain"] == ["remote"], "带图链被污染：%s" % p["chain"]
+    unavailable = {str(x.get("name")) for x in (p.get("unavailable") or [])}
+    if "remote" in unavailable:
+        # 唯一视觉后端不可用：必须诚实拒答，不许降级到纯文本后端假成功。
+        assert not p["chain"], "视觉后端不可用却给了链（假成功风险）：%s" % p["chain"]
+        assert any("没有支持视觉的可用后端" in str(r)
+                   for r in (p.get("reasons") or [])), p.get("reasons")
+    else:
+        assert p["chain"] == ["remote"], "带图链被污染：%s" % p["chain"]
 
 
 def test_reason_has_budget():

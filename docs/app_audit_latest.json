@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1795594365.5999484,
+ "ts": 1795601604.6612778,
  "n": 65,
  "fails": [],
  "warnings": [
@@ -21,72 +21,72 @@
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 323ms"
+   "detail": "code=200 573ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 423ms"
+   "detail": "code=200 713ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 6ms"
+   "detail": "code=200 23ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 25ms"
+   "detail": "code=200 62ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 23ms"
+   "detail": "code=200 13ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 31ms"
+   "detail": "code=200 13ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 66ms"
+   "detail": "code=200 319ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 26ms"
+   "detail": "code=200 49ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 259ms"
+   "detail": "code=200 491ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 48ms"
+   "detail": "code=200 51ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 5ms"
+   "detail": "code=200 33ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 9ms"
+   "detail": "code=200 26ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 57ms"
+   "detail": "code=200 101ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 14ms"
+   "detail": "code=200 11ms"
   },
   {
    "name": "静态缓存版本一致",
@@ -276,7 +276,7 @@
   {
    "name": "App 冷启动预算 ≤ 10s",
    "ok": true,
-   "detail": "startup=2.91s"
+   "detail": "startup=6.02s"
   },
   {
    "name": "App 启动预算检查脚本存在",
@@ -286,7 +286,7 @@
   {
    "name": "App 静态资源预算",
    "ok": true,
-   "detail": "app.js=1118116B/16.2ms"
+   "detail": "app.js=1118116B/22.6ms"
   },
   {
    "name": "App 静态预算检查脚本存在",
