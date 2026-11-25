@@ -140,13 +140,39 @@ def _env_adapter_overrides() -> list[str]:
     return [x.strip() for x in raw.split(",") if x.strip()]
 
 
-def resolve_adapter(stage: str, root: Path | None = None):
-    """返回 (rel_path, abs_path)；不存在返回 (None, None)。"""
+def _adapter_base_name(p: Path) -> str:
+    """读 adapter_config.json 里的底座名（末段），读不到返回空串。"""
+    try:
+        _c = json.loads((p / "adapter_config.json").read_text(
+            encoding="utf-8", errors="replace"))
+    except Exception:  # noqa: BLE001
+        return ""
+    _b = str(_c.get("base_model_name_or_path") or "").strip()
+    if not _b:
+        return ""
+    return Path(_b.replace("\\", "/")).name
+
+
+def resolve_adapter(stage: str, root: Path | None = None,
+                    base_name: str = ""):
+    """返回 (rel_path, abs_path)；不存在返回 (None, None)。
+
+    ★ 2026-11-25：加 base_name 校验。候选表里混着不同底座的 adapter
+      （`_05b_` 与 `_15b_`），只按「目录存在」选会硬挂错底座 —— LoRA 的
+      hidden 尺寸不同，加载必抛 size mismatch。传了 base_name 就跳过不匹配的，
+      继续找下一个候选；不传则维持旧行为（不校验）。
+    """
     base = root or ROOT
+    _want = str(base_name or "").strip().lower()
     for rel in _env_adapter_overrides() + list(ADAPTER_CANDIDATES.get(stage, [])):
         p = base / rel
-        if (p / "adapter_config.json").exists():
-            return rel, p
+        if not (p / "adapter_config.json").exists():
+            continue
+        if _want:
+            _got = _adapter_base_name(p).strip().lower()
+            if _got and _got != _want:
+                continue          # 底座不符 ⇒ 换下一个候选，不硬挂
+        return rel, p
     return None, None
 #: [Round 140] dual_judge 忙时最大排队等待（秒）；超时后 503 让引擎回退。
 DUAL_JUDGE_BUSY_WAIT_S = 25.0
@@ -382,8 +408,9 @@ class LocalEngine:
             base.config.use_cache = True
             # 先挂第一个可用适配器，其余 load_adapter
             resolved = {}
+            _base_name = Path(self.model_path).name
             for stage in STAGES:
-                rel, p = resolve_adapter(stage)
+                rel, p = resolve_adapter(stage, base_name=_base_name)
                 if p is not None:
                     resolved[stage] = (rel, p)
             self.adapter_paths = {st: r for st, (r, _) in resolved.items()}
