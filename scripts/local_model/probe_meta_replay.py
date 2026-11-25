@@ -55,7 +55,7 @@ def newest_engine() -> Path | None:
     return best[1] if best else None
 
 
-def pick_source(explicit: str) -> Path | None:
+def pick_source(explicit: str, deep: bool = False) -> Path | None:
     """选一份**原始真跑**、含 0/1/both 三个 view、且**带张力池**的产物。
 
     ★ 两个硬条件，都踩过：
@@ -86,25 +86,33 @@ def pick_source(explicit: str) -> Path | None:
                 and d.get("llm_calls")):
             continue
         _ds = ((d.get("pools") or {}).get("both") or {}).get("duel_suspensions") or []
-        # ★ 排序：**版本兼容优先**，其次有张力，其次张力多。
-        #   反了会踩坑：V2.3.1 的 view 结构不兼容 V2.4.x 的 View.from_dict，
-        #   回放静默失效 ⇒ 全量重跑 ⇒ 超时（实测 392s 白跑）。
+        # ★ 排序：**版本兼容优先**，再看模式。
+        #   · 默认（快）：优先 view 最小的源 —— 本地档「有张力」与「跑得快」是
+        #     矛盾的：6 条张力的源元层单次 ~50s、25 分钟跑不完；薄源 76 秒跑完。
+        #     探针要验的是「读数能否落盘」，能跑完才有证据。
+        #   · --deep：优先有张力、张力多的源 —— 验「四件事是否齐」，耗时长。
         _ver = str((d.get("provenance") or {}).get("engine_version") or "")
         _vscore = 1 if _ver.startswith("V2.4") else 0
-        cands.append((_vscore, 1 if _ds else 0, len(_ds),
-                      os.path.getmtime(p), str(p), _ver))
+        _sz = len(json.dumps(v, ensure_ascii=False, default=str))
+        if deep:
+            key = (_vscore, 1 if _ds else 0, len(_ds), _sz)
+        else:
+            key = (_vscore, -_sz, 1 if _ds else 0, len(_ds))
+        cands.append(key + (os.path.getmtime(p), str(p), _ver))
     if skipped_replay:
         print("（已跳过 %d 份「回放产物」，只取原始真跑的源）" % skipped_replay)
     if not cands:
         return None
     best = max(cands)
-    print("（源：引擎 %s · 张力池 %d 条 both 悬置）" % (best[5] or "?", best[2]))
-    return Path(best[4])
+    print("（源：引擎 %s · %s）" % (best[-1] or "?", "深验模式" if deep else "快模式"))
+    return Path(best[-2])
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--from", dest="src", default="")
+    ap.add_argument("--deep", action="store_true",
+                    help="深验模式：优先选带上游张力的源（能验四件事，但很慢）")
     ap.add_argument("--layers", default="0,1,both")
     ap.add_argument("--question", default="")
     ap.add_argument("--rounds", type=int, default=2)
@@ -116,7 +124,7 @@ def main(argv=None) -> int:
     if eng is None:
         print("找不到引擎文件")
         return 2
-    src = pick_source(a.src)
+    src = pick_source(a.src, deep=bool(a.deep))
     if src is None:
         print("找不到可回放的源产物（需含 0/1/both 三个 view 且有 LLM 调用）")
         return 2
