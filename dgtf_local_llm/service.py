@@ -182,6 +182,7 @@ DUAL_JUDGE_BUSY_WAIT_S = 25.0
 from dgtf_local_llm.gates import (  # noqa: E402
     DEFAULT_MAX_NEW, DEFAULT_MAX_NEW_FALLBACK as _FALLBACK_MAX_NEW,
     sanitize_stage, LORA_STAGES, graph_cache_key,
+    graph_fallback_reason as _gfr,
     json_done, json_first_token_ids)
 # ★ [V2.2.13] 唯一定义处迁到 gates.LORA_STAGES（判据可零 torch 引用）。
 STAGES = LORA_STAGES
@@ -1186,6 +1187,17 @@ class LocalEngine:
                 raise
             except Exception as _ge:  # noqa: BLE001
                 print("[graph] fallback:", type(_ge).__name__, _ge, flush=True)
+                # [方向 B] 回退原因读数（纯观测，不改控制流）
+                try:
+                    _reason = _gfr(stage, int(ids.shape[1]), int(max_new),
+                                   self._GRAPH_TOTAL, error=True)
+                    self.stats["graph_fallbacks"] = int(
+                        self.stats.get("graph_fallbacks", 0)) + 1
+                    _by = dict(self.stats.get("graph_fallback_by_reason") or {})
+                    _by[_reason] = int(_by.get(_reason, 0)) + 1
+                    self.stats["graph_fallback_by_reason"] = _by
+                except Exception:
+                    pass
                 out = None
         if out is None:
             out = self.generate(stage, ids, max_new, temp, deadline,

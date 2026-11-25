@@ -515,11 +515,20 @@ def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
                     and int(_nq.get("score") or 0) >= 70
                     and (dict(_nmeta.get("frames") or {}).get("root_done")
                          or _nclosure.get("decision"))):
+                _qj = (ctx or {}).get("quality_judge")
+                _fast_info = None
+                # [方向 C] 确定性短路（opt-in）：规则已判否时省一次外部 judge。
+                # 默认关，零行为差；判过必须经外部确认（守零 LLM 不许判达成）。
+                if _qj is not None and (ctx or {}).get("quality_judge_fastpath"):
+                    _qj, _fast_info = review.deterministic_fastpath(
+                        _qj, str(out_res.get("final") or ""), _nq, _nclosure, ctx)
                 _review = review.native_contract_review(
                     str(out_res.get("final") or ""), _nq, _nclosure,
-                    judge=(ctx or {}).get("quality_judge"),
+                    judge=_qj,
                     registry=(ctx or {}).get("quality_judge_registry"),
                     ctx=ctx)
+                if _fast_info is not None:
+                    _review["deterministic_fastpath"] = _fast_info
             else:
                 _review = review.full_power_review_and_repair(
                     req["task"], str(out_res.get("final") or ""),

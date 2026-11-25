@@ -143,6 +143,29 @@ def cap_max_new(stage: str, requested) -> int:
     return max(1, min(req, int(cap)))
 
 
+#: [方向 B] graph 快路径的**回退原因分类**（纯函数，零 torch）。
+#: 为什么需要：现有 stats 有 graph_generations（命中数），但没有「为什么没命中」
+#: 的读数 —— 慢下来时只能猜是 prompt 超长、temp 非 0 还是 graph 本身出错。
+#: 只读观测：**不改 cap、不改 graph 门槛、不改任何生成行为**。
+#: 口径与 service.py 的 _GRAPH_TOTAL / graph 快路径保持一致：
+#:   prompt + max_new + 2 > graph_total ⇒ 快路径装不下 ⇒ overlength
+#:   graph 捕获/执行抛异常 ⇒ graph_error（由调用侧传入 error=True）
+def graph_fallback_reason(stage, prompt_tokens, max_new,
+                          graph_total: int = 3072, error: bool = False) -> str:
+    """分类一条请求为何没走 graph 快路径。纯观测，零行为影响。"""
+    if error:
+        return "graph_error"
+    try:
+        p, m, total = int(prompt_tokens), int(max_new), int(graph_total)
+    except (TypeError, ValueError):
+        return "unknown"
+    if total <= 0:
+        return "unknown"
+    if p + m + 2 > total:
+        return "overlength"
+    return "temperature_or_sampling"
+
+
 def should_reclaim(allocated: int, reserved: int,
                    ratio: float = 1.5, slack_mb: int = 512) -> bool:
     """显存碎片是否多到值得回收。

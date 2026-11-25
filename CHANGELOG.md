@@ -1,3 +1,8 @@
+【SA V0.15.2（2026-11-25，方向 B/C/D · graph 回退可观测 + 确定性短路 + bandit 影子）】· 引擎 V2.4.5
+【B】gates.py 新增 graph_fallback_reason（纯函数：overlength/temperature_or_sampling/graph_error/unknown）；service.py graph 异常分支记 graph_fallbacks + by_reason 读数，走 /metrics 出口。**不改 cap、不改 graph 门槛、不改生成行为**（历史 64↔224↔640 截断教训：cap 已充分校准，不再动）。e2e 复验 86.9s（基线 486s），性能无回归。
+【C】review.py 新增 deterministic_fastpath：内置规则**已判否**时才短路、跳过外部真值源（省 LLM 调用）；判过必须经外部确认，守住「零 LLM 不许判达成」红线；短路留痕 + 外部调用计数。默认 opt-in，不改现有执行路径。
+【D】新增 scripts/test_bandit_shadow.py：AST 抠 BudgetBandit（不 import 整机），只读影子模拟「若启用会选什么档」，写影子报告；**不启用、不改 config、不写 bandit.json、不改 rounds 判据**。理由：引擎 _ALL_ON_EXEMPT 已写明 bandit 是探索型/A-B 混淆/跨跑 cap 漂移，且用户口径「不设预算上限求质量」——先影子观察取 A/B 证据，再决定是否点头启用。陈旧状态（>30 天）显式告警。
+【判据】新增 scripts/test_optimization_directions.py（B+C，20/20）+ test_bandit_shadow.py（D，8/8），均含变异体有牙自检；接入 final_acceptance STEPS（第 7/8 步）。
 【SA V0.15.1（2026-11-25，方向 A · 可插拔质量真值源：judge 注入 + 来源留痕 + 失败降级）】· 引擎 V2.4.5
 【方案】review.py 新增 resolve_quality_judge（纯函数解析 callable/内置 rule/registry 名）+ native_contract_review(judge=...)：默认 None 逐字段零行为差；外部判否与内置规则取并集（不可翻案）；quality_judge 来源/snapshot 写进 arch.review 四出口同源。异常或非 dict 返回留痕并降级规则源，绝不静默判过。
 【接线】pipeline.py 把 ctx.quality_judge / quality_judge_registry 传入 native 复核（CRLF 往返校验）；本地链路仍只判结构，更强真值源可按需注入，不改 e2e_app_local / probe_layer_goals 断言主体。
