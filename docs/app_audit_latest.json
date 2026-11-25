@@ -1,11 +1,10 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1795587127.2690117,
+ "ts": 1795594365.5999484,
  "n": 65,
  "fails": [],
  "warnings": [
-  "本地模型服务 ready: loading",
   "V2 自动策略按设计冻结：自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
  ],
  "checks": [
@@ -17,77 +16,77 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 29ms"
+   "detail": "code=200 15ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 558ms"
+   "detail": "code=200 323ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 1002ms"
+   "detail": "code=200 423ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 12ms"
+   "detail": "code=200 6ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 61ms"
+   "detail": "code=200 25ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 12ms"
+   "detail": "code=200 23ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 12ms"
+   "detail": "code=200 31ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 140ms"
+   "detail": "code=200 66ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 64ms"
+   "detail": "code=200 26ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 311ms"
+   "detail": "code=200 259ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 69ms"
+   "detail": "code=200 48ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 10ms"
+   "detail": "code=200 5ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 21ms"
+   "detail": "code=200 9ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 118ms"
+   "detail": "code=200 57ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 13ms"
+   "detail": "code=200 14ms"
   },
   {
    "name": "静态缓存版本一致",
@@ -146,8 +145,8 @@
   },
   {
    "name": "本地模型服务 ready",
-   "ok": false,
-   "detail": "loading"
+   "ok": true,
+   "detail": "ready"
   },
   {
    "name": "守护提示包含 App 全方位检查",
@@ -277,7 +276,7 @@
   {
    "name": "App 冷启动预算 ≤ 10s",
    "ok": true,
-   "detail": "startup=5.16s"
+   "detail": "startup=2.91s"
   },
   {
    "name": "App 启动预算检查脚本存在",
@@ -287,7 +286,7 @@
   {
    "name": "App 静态资源预算",
    "ok": true,
-   "detail": "app.js=1118116B/33.7ms"
+   "detail": "app.js=1118116B/16.2ms"
   },
   {
    "name": "App 静态预算检查脚本存在",

@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.fullchain.v1",
  "ok": true,
- "wall_s": 0.293,
+ "wall_s": 0.423,
  "pack": "20261124_142454_question.packed.json",
  "stages": [
   {
@@ -30,7 +30,7 @@
    "stage": "engine_selection",
    "ok": true,
    "detail": {
-    "engine": "Meta-DGTF-V2.4.1.py"
+    "engine": "Meta-DGTF-V2.4.3.py"
    }
   },
   {

@@ -15,12 +15,12 @@
     {
       "step": "signoff_page",
       "ok": true,
-      "detail": "已签署库（92）"
+      "detail": "已签署库（95）"
     },
     {
       "step": "signed_list",
       "ok": true,
-      "detail": "最终验收包 · human_signed_partial\n门禁：379/-　待签：3　已签：17\n私有包 sha256：33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb\n请在下方待签库选择产物；签署记录会绑定此验收包哈希。\n签署库概况\n待签署：23　已签署：92\n人类结论：solved 5　partial 71　unsolved 13　rejected 3\n最近签署：20261120_220807　结论：partial　签署人：aL　时间：2026-11-23T15:50:47\n全部结论\nsolved\npartia"
+      "detail": "最终验收包 · human_signed_partial\n门禁：379/-　待签：3　已签：17\n私有包 sha256：33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb\n请在下方待签库选择产物；签署记录会绑定此验收包哈希。\n签署库概况\n待签署：20　已签署：95\n人类结论：solved 7　partial 72　unsolved 13　rejected 3\n最近签署：20261123_165400　结论：solved　签署人：aL　时间：2026-11-25T15:05:07\n全部结论\nsolved\npartial"
     },
     {
       "step": "signed_detail",
@@ -40,7 +40,7 @@
     {
       "step": "sa_feedback_submit",
       "ok": true,
-      "detail": "刷新全部库\nSuper Agent 配置\n概览\nSA可视化\nSuper Agent守护：开\n知识检索\n外部投递\n查询\n库去重\n实时信息屏\n读取全部库 · 任务 200 · 结果 200 · 知识 0 · 热点 0 · 会话 0 · 提案 0\n更新于 23:19:55\n任务队列\n消费者结果\n修复提案\n技术知识\nSuper Agent 会话\nSuper Agent 产物\n最近运行\nV2 调度\n自洽审计"
+      "detail": "刷新全部库\nSuper Agent 配置\n概览\nSA可视化\nSuper Agent守护：开\n知识检索\n外部投递\n查询\n库去重\n实时信息屏\n读取全部库 · 任务 200 · 结果 200 · 知识 0 · 热点 0 · 会话 0 · 提案 0\n更新于 15:40:42\n任务队列\n消费者结果\n修复提案\n技术知识\nSuper Agent 会话\nSuper Agent 产物\n最近运行\nV2 调度\n自洽审计"
     },
     {
       "step": "external_detail",

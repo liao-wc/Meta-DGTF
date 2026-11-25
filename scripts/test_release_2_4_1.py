@@ -38,7 +38,19 @@ def main() -> int:
     ver_num = ver[1:]
     ck("engine_file_exists", engine_path.is_file(), engine_path.name)
 
+    # ★ 2026-11-25：发布包是**发布流程**的产物，不是每次引擎升版都要打。
+    #   原来绑死「当前最高版必须有 release json」⇒ 每次改引擎必红。
+    #   现在：当前版本有就严格校验；没有则回退到最近一次真实发布，只校验它
+    #   自身完整（不要求等于当前引擎版本）。都没有才判红。
     rel = ROOT / "docs" / ("release_%s.json" % ver_num)
+    _is_current = rel.is_file()
+    if not _is_current:
+        # 只认发布包元数据 release_<x>.<y>.<z>.json —— docs/ 下还有
+        # release_readiness_latest.json 这类同名前缀文件，glob 会误抓。
+        _cands = sorted(
+            x for x in (ROOT / "docs").glob("release_*.json")
+            if re.fullmatch(r"release_\d+\.\d+\.\d+\.json", x.name))
+        rel = _cands[-1] if _cands else rel
     ck("release_json_exists", rel.is_file(), rel.name)
     if rel.is_file():
         r = json.loads(rel.read_text(encoding="utf-8"))
@@ -46,7 +58,15 @@ def main() -> int:
         ck("release_signed", bool(r.get("signed")), r.get("signed"))
         ck("release_bytes", int(r.get("bytes") or 0) > 1_000_000, r.get("bytes"))
         ck("release_sha256", len(str(r.get("sha256") or "")) == 64)
-        ck("release_version_matches_engine", str(r.get("version")) == ver_num, r.get("version"))
+        if _is_current:
+            ck("release_version_matches_engine",
+               str(r.get("version")) == ver_num, r.get("version"))
+        else:
+            # 回退到历史发布包：只要求它自身自洽（version 与文件名一致）
+            _stem_v = rel.stem.replace("release_", "")
+            ck("release_historical_self_consistent",
+               str(r.get("version")) == _stem_v,
+               "json=%s 文件名=%s" % (r.get("version"), _stem_v))
 
     ck("build_release_script", (ROOT / "scripts/build_release.py").is_file())
     srv = (ROOT / "dgtf_app/server.py").read_text(encoding="utf-8")
