@@ -3,6 +3,28 @@
   "results": [
     {
       "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261125_132201",
+      "question": "本地开发时遇到依赖缺失，应该先安装还是先回退？请给出明确决策、风险和一个可验证的下一步。",
+      "answer_excerpt": "该拆，但拆的位置挪一格：『缺的是什么』有离线立足点（.npmrc给源地址、lockfile的resolved给host、文件名判包管理器），答得出；『有没有落账』的答案是账已在node_modules内隐藏lockfile（npm .package-lock.json / pnpm .modules.yaml / yarn .yarn/install-state.gz）。\n\n未知/未判定：\n- 问题是否能判断到哪一步？\n- 确定答案需要哪些证据？\n\n残余风险：\n1. 需要重新认定依赖关系。\n2. 要确保所有已安装或正在使用的依赖都已被正确配置和更新。\n\n证伪条件：\n3. 检查是否有其他解决方案可以解决当前的问题。\n\n【整合后的回答（二次修复）】\n整合后的回答：\n\n该拆，但拆的位置挪一格：『缺的是什么』有离线立足点（.npmrc给源地址、lockfile的resolved给host、文件名判包管理器），答得出；『有没有落账』的答案是账已在node_modules内隐藏lockfile。未知/未判定：\n- 问题是否能判断到哪一步？\n- 确定答案需要哪些证据？\n\n残余风险：\n1. 需要重新认",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 715be1e8-64dd-4ea2-8875-9361c02ddc61)', 'type': 'insufficient_balance_error', 'param'",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-11-25T13:45:02",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 715be1e8-64dd-4ea2-8875-9361c02ddc61)', 'type）"
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
       "run_id": "20261124_134852",
       "question": "？",
       "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 9 · & 3 · 线头 2\n\n【锚点】？\n\n【候选】\n  [0×1] 研究层宣布改口已定为「原样退回标点」并销掉配套悬案；修行层连这个选项都没有，只写了「等下一字符，没有就一句最短确认」。两个动作都指向下一轮，从没并排比过  ⚡& 属性◈阴展开\n  [0×0] 五条片段被判两次：修行层记成四个领域无一被选、查询读法主动悬置；研究层拿版本位密度 5/5 反推上游确有过版本语义查询。同一批材料一边当噪声一边当证据，没人裁  属性◈阴展开\n  [0×1] 对照检验要的第二句是「含产品名的构造输入」，修行层要的是「后面跟上来的真实字符」。一个自造一个等来，两种「缺的下一个输入」性质不同，两边都没说出这个区别  ⚡& 属性◈阴展开\n  [0×1] 停的条件两边各有一套：研究层写「同一答复对两次不同输入即终止，与轮数无关」，自己这轮却按「第三轮」定改口；修行层压根没有轮数，只有「后面还有没有字」  ⚡& 属性◈阴展开\n  [0×1] 改口一旦",
@@ -3986,7 +4008,7 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 175,
+    "n": 176,
     "authority": "dsh_agent_guardian"
   },
   "records": []
