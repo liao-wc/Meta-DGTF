@@ -2,15 +2,15 @@
   "schema": "dgtf.external_guardian.v1",
   "latest": {
     "schema": "dgtf.external_guardian.v1",
-    "run_id": "20261125_190014",
-    "question": "成年人正常心率是多少次每分钟",
-    "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】当下要处理：成年人正常心率是多少次每分钟\n\n【候选】\n  [0×0] 挑战外线 / 未知首部  属性◈阴展开\n\n【ing 对撞】\n### 一、让两端各自把话说完\n0×0 挑战外线 / 未知首部\n\n---\n\n### 二、各推到极端\n===WEB-NEED===\n{\"queries\": [\"成年人正常心率是多少次每分钟\", \"计算方法\"]}\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 成年人正常心率是多少次每分钟？（回来：<≤40字>｜增益1.0）\n\n【尚未触及的方面】\n  💭 生理学知识（anchor）\n  💭 挑战外线 / 未知首部（judge）\n\n【view】\n### 三、当前状态\n- **已知**：在进行分项工程的自检和互检。\n\n【候选】\n- 已知\n\n【元反思】\n无。\n\n【元反思】\n  ∘ ...\n\n【质量线索】position_all_same_struct",
+    "run_id": "20261125_192216",
+    "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+    "answer_excerpt": "检查项定为四项且有序：①文件系统读权限（stat 元数据 + read 的 errno，EACCES 与 0 字节分开记）②进程状态（OS 进程表，唯一独立读数）③队列是否存事件序列（只读一次 GET state 响应体，看有无历史计数/时间戳数组）④启动前 profile 目录快照。边界两处裁掉：exit 3 不单列为检查项，其判读支点是第四项快照（目录缺失=等待配置，目录存在=配置错）。输出格式：四行，每行先标类别（采失败/未采/基线未立/已采）再标采集人与采集时刻，末尾附启动前快照。\n\n1. 检查 App/DSH 守护、待办任务与最近错误。\n2. 已确定的部分：\n   - 文件系统读权限\n   - 进程状态\n   - 队列是否存事件\n\n【整合后的回答（二次修复）】\n整合后的回答：检查 App/DSH 守护、待办任务与最近错误。已确定的部分：\n- 文件系统读权限\n- 进程状态\n- 队列是否存事件\n\n仍缺：\n\n1. 检查项定为四项且有序。\n2. 未判定部分包括但不限于以下几点：\n   - 确认队列中是否有历史计数或时间戳数组（需通过多次 GET state 响应体操作来验证）；\n  ",
     "status": "error",
-    "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 4a78d213-ac84-4c1d-859b-d0fbde607922)', 'type': 'insufficient_balance_error', 'param'",
+    "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 280be5df-b697-4ed3-b94d-5eee8f0b776c)', 'type': 'insufficient_balance_error', 'param'",
     "authority": "dsh_agent_guardian",
     "runner": "model-fallback",
     "agent_session_id": "",
-    "completed_at": "2026-11-25T19:08:11",
+    "completed_at": "2026-11-25T19:36:06",
     "validation_status": "fail",
     "validation_authority": "deterministic_rubric",
     "rules": "fail",
@@ -18,11 +18,33 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "unsolved",
-      "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 4a78d213-ac84-4c1d-859b-d0fbde607922)', 'type）"
+      "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 280be5df-b697-4ed3-b94d-5eee8f0b776c)', 'type）"
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "20261125_192216",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "检查项定为四项且有序：①文件系统读权限（stat 元数据 + read 的 errno，EACCES 与 0 字节分开记）②进程状态（OS 进程表，唯一独立读数）③队列是否存事件序列（只读一次 GET state 响应体，看有无历史计数/时间戳数组）④启动前 profile 目录快照。边界两处裁掉：exit 3 不单列为检查项，其判读支点是第四项快照（目录缺失=等待配置，目录存在=配置错）。输出格式：四行，每行先标类别（采失败/未采/基线未立/已采）再标采集人与采集时刻，末尾附启动前快照。\n\n1. 检查 App/DSH 守护、待办任务与最近错误。\n2. 已确定的部分：\n   - 文件系统读权限\n   - 进程状态\n   - 队列是否存事件\n\n【整合后的回答（二次修复）】\n整合后的回答：检查 App/DSH 守护、待办任务与最近错误。已确定的部分：\n- 文件系统读权限\n- 进程状态\n- 队列是否存事件\n\n仍缺：\n\n1. 检查项定为四项且有序。\n2. 未判定部分包括但不限于以下几点：\n   - 确认队列中是否有历史计数或时间戳数组（需通过多次 GET state 响应体操作来验证）；\n  ",
+      "status": "error",
+      "reason": "App DSH headless 不可用/未返回有效 JSON；guardian_error:Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 280be5df-b697-4ed3-b94d-5eee8f0b776c)', 'type': 'insufficient_balance_error', 'param'",
+      "authority": "dsh_agent_guardian",
+      "runner": "model-fallback",
+      "agent_session_id": "",
+      "completed_at": "2026-11-25T19:36:06",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "guardian 未完成自评（error: Error code: 402 - {'error': {'message': 'Insufficient Balance (request_id: 280be5df-b697-4ed3-b94d-5eee8f0b776c)', 'type）"
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261125_190014",
@@ -4562,29 +4584,6 @@
       "self_eval": {
         "label": "unsolved",
         "reason": "答案仅拼接空白过程读数与失败记录，未实际检查 App/DSH 守护、待办任务和最近错误，也未给出处理结果。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261118_182927",
-      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
-      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 31s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 31s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度",
-      "status": "fail",
-      "reason": "规则验证没有证据且判定为失败，AI 双评均为 unsolved，外部基准未匹配；三项结果一致，都表明该产物未解决问题。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-7d282df1-c94b-4898-9863-8463fbf1e7b9",
-      "completed_at": "2026-11-19T02:06:20",
-      "validation_status": "fail",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "unsolved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "答案仅拼接过程读数，未实际检查 App/DSH 守护、待办任务与最近错误，也未给出处理结果。",
         "explicit": true
       },
       "human_signoff_required": true

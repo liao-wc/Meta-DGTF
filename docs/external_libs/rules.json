@@ -3,6 +3,29 @@
   "results": [
     {
       "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261125_192216",
+      "run_id": "20261125_192216",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "检查项定为四项且有序：①文件系统读权限（stat 元数据 + read 的 errno，EACCES 与 0 字节分开记）②进程状态（OS 进程表，唯一独立读数）③队列是否存事件序列（只读一次 GET state 响应体，看有无历史计数/时间戳数组）④启动前 profile 目录快照。边界两处裁掉：exit 3 不单列为检查项，其判读支点是第四项快照（目录缺失=等待配置，目录存在=配置错）。输出格式：四行，每行先标类别（采失败/未采/基线未立/已采）再标采集人与采集时刻，末尾附启动前快照。\n\n1. 检查 App/DSH 守护、待办任务与最近错误。\n2. 已确定的部分：\n   - 文件系统读权限\n   - 进程状态\n   - 队列是否存事件\n\n【整合后的回答（二次修复）】\n整合后的回答：检查 App/DSH 守护、待办任务与最近错误。已确定的部分：\n- 文件系统读权限\n- 进程状态\n- 队列是否存事件\n\n仍缺：\n\n1. 检查项定为四项且有序。\n2. 未判定部分包括但不限于以下几点：\n   - 确认队列中是否有历史计数或时间戳数组（需通过多次 GET state 响应体操作来验证）；\n  ",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-11-25T19:36:06"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
       "case_id": "20261125_190014",
       "run_id": "20261125_190014",
       "question": "成年人正常心率是多少次每分钟",
@@ -4976,8 +4999,8 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 210,
+    "n": 211,
     "source": "rules at generation"
   },
-  "updated_at": "2026-11-25T19:08:11"
+  "updated_at": "2026-11-25T19:36:06"
 }
