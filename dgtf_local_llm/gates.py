@@ -64,7 +64,18 @@ DEFAULT_MAX_NEW = {"self_check": 64, "self_check_min": 64,
                    "decompose_normal": 224, "decompose_hybrid": 224,
                    "decompose_koan": 224, "decompose_from_pool": 224,
                    "decide_parallel_mode": 224, "probe_research": 224,
-                   "probe_duel": 224, "probe_meta": 224, "phase_probe": 224,
+                   "probe_duel": 224, "phase_probe": 224,
+                   # ★ 2026-11-25：probe_meta（元层）从 224 提到 1024。
+                   #   元层要输出 probes + engagements + suspensions +
+                   #   reconfirmations + revocations 的完整 JSON，5-8 条张力
+                   #   就要 600+ token；224 下每跑必截断，parse_json 返回 {}，
+                   #   于是 engagements/suspensions 恒空、crystallize 卡在 0.5。
+                   #   实测：0.5B 与 1.5B 都是 3 次调用 / probes=0 / engagements=0，
+                   #   两模型耗时差 9 倍而产出完全相同 —— 是 cap 不是能力。
+                   #   实测 1024 反而把整跑拖到超时（1500s 无产物）：元层 prompt 里带 5 条张力
+                   #   时模型会写成长段自然语言而非 JSON。折中取 640（够 5-8 条张力的
+                   #   JSON，又不至于让它写到失控）。
+                   "probe_meta": 640,
                    "settle_research": 224, "plan_orientation": 224,
                    "plan_resources": 224, "tool_preflight": 224,
                    "tri_test_retest": 224,
