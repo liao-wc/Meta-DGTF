@@ -516,7 +516,10 @@ def _run_impl(task: str, ctx: dict = None, registry=None, root=None,
                     and (dict(_nmeta.get("frames") or {}).get("root_done")
                          or _nclosure.get("decision"))):
                 _review = review.native_contract_review(
-                    str(out_res.get("final") or ""), _nq, _nclosure)
+                    str(out_res.get("final") or ""), _nq, _nclosure,
+                    judge=(ctx or {}).get("quality_judge"),
+                    registry=(ctx or {}).get("quality_judge_registry"),
+                    ctx=ctx)
             else:
                 _review = review.full_power_review_and_repair(
                     req["task"], str(out_res.get("final") or ""),
