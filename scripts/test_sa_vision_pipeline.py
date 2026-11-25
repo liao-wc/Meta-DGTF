@@ -49,8 +49,16 @@ def test_dispatch_vision_route():
     from dgtf_super_agent.src.backend_impls import build_registry
     reg = build_registry({})
     p = plan("这张图是什么", {"images": [{"b64": "x"}]}, reg)
-    assert p["chain"], "视觉链为空"
-    assert p["chain"] == ["remote"], "视觉链含非视觉后端：%s" % p["chain"]
+    unavailable = {str(x.get("name")) for x in (p.get("unavailable") or [])}
+    if "remote" in unavailable:
+        # 云端不可用时「视觉链为空」是诚实拒答，不是缺陷；但必须留痕说明原因，
+        # 且绝不能降级到不支持视觉的后端假装看懂了图。
+        assert not p["chain"], \
+            "视觉后端不可用却给了链（假成功风险）：%s" % p["chain"]
+        assert any("没有支持视觉的可用后端" in str(r)
+                   for r in (p.get("reasons") or [])), p.get("reasons")
+    else:
+        assert p["chain"] == ["remote"], "视觉链含非视觉后端：%s" % p["chain"]
     # 不带图仍应有多后端降级
     p2 = plan("你好", {}, reg)
     assert len(p2["chain"]) > 1, "不带图时降级链丢了"

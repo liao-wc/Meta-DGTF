@@ -124,9 +124,13 @@ def _patched(text: str, f: dict) -> tuple[str, list[str]]:
                          % (m.group("p"), m.group("m"), m.group("c"),
                             m.group("w"), f["probe_pass"], f["probe_calls"],
                             f["probe_wall"]))
+        # ★ 版本标签必须保留证据原文，不能用「当前引擎版本」推导：
+        #   64 case 复跑是 V2.4.3 时期做的，证据文件本身不带版本字段；
+        #   拿 f["engine"] 覆盖会把历史证据冒认成新版本跑过（实测踩中）。
+        #   真换了版本跑 64 case，应由人确认后改这一处标签。
         return ("**%d / %d PASS**（V%s 复跑：4 case 共 %d calls，墙钟 %ss"
                 % (f["probe_pass"], f["probe_pass"],
-                   f["engine"] or m.group("v"), f["probe_calls"],
+                   m.group("v"), f["probe_calls"],
                    f["probe_wall"]))
 
     text2 = re.sub(pat2, _r2, text2, count=1)

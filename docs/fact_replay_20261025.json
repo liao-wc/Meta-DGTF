@@ -4,9 +4,9 @@
  "today_gaps_cleared": 0,
  "today_numeric_before": 0,
  "today_numeric_after": 0,
- "n_fact_replayed": 40,
+ "n_fact_replayed": 42,
  "n_numeric": 6,
- "answered_now": 32,
+ "answered_now": 33,
  "gaps_cleared": 0,
  "numeric_answer_before": 3,
  "numeric_answer_after": 3,
@@ -1294,11 +1294,61 @@
    "stored_answer_numeric": false,
    "new_answer_numeric": false,
    "gaps_cleared": false
+  },
+  {
+   "file": "20261123_171025_你好.packed.json",
+   "question": "你好",
+   "sparse": false,
+   "stored_status": "answered",
+   "stored_gaps": [
+    "no_official_source"
+   ],
+   "stored_official": [],
+   "stored_answer": "條目你好 你好 詞語解釋 ... ◎ 你好nǐ hǎo [how do you do;how are you;hello] 用於有禮貌的打招呼或表示與人見面時的問候 你好 網路解釋",
+   "new_status": "answered",
+   "new_gaps": [
+    "no_official_source"
+   ],
+   "new_official": [],
+   "new_answer": "條目你好 你好 詞語解釋 ... ◎ 你好nǐ hǎo [how do you do;how are you;hello] 用於有禮貌的打招呼或表示與人見面時的問候 你好 網路解釋",
+   "new_display": "條目你好 你好 詞語解釋 ... ◎ 你好nǐ hǎo [how do you do;how are you;hello] 用於有禮貌的打招呼或表示與人見面時的問候 你好 網路解釋",
+   "numeric_q": false,
+   "stored_answer_numeric": false,
+   "new_answer_numeric": false,
+   "gaps_cleared": false
+  },
+  {
+   "file": "20261124_142454_question.packed.json",
+   "question": "？",
+   "sparse": false,
+   "stored_status": "unknown",
+   "stored_gaps": [
+    "no_official_source",
+    "insufficient_evidence"
+   ],
+   "stored_official": [],
+   "stored_answer": "",
+   "new_status": "unknown",
+   "new_gaps": [
+    "no_official_source",
+    "insufficient_evidence"
+   ],
+   "new_official": [],
+   "new_answer": "",
+   "new_display": "",
+   "numeric_q": false,
+   "stored_answer_numeric": false,
+   "new_answer_numeric": false,
+   "gaps_cleared": false
   }
  ],
- "answered_ratio": 0.8,
- "official_ratio": 0.975,
- "gap_bearing": 11,
+ "answered_ratio": 0.786,
+ "disposed_ratio": 1.0,
+ "undecided_reasoned": 9,
+ "undecided_bare": [],
+ "mutation_disposed_ratio": 0.976,
+ "official_ratio": 0.929,
+ "gap_bearing": 13,
  "gap_regressions": [],
  "thresholds": {
   "n_fact_replayed_min": 30,

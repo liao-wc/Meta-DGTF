@@ -3,6 +3,106 @@
   "results": [
     {
       "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_190014",
+      "case_id": "20261125_190014",
+      "question": "成年人正常心率是多少次每分钟",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】当下要处理：成年人正常心率是多少次每分钟\n\n【候选】\n  [0×0] 挑战外线 / 未知首部  属性◈阴展开\n\n【ing 对撞】\n### 一、让两端各自把话说完\n0×0 挑战外线 / 未知首部\n\n---\n\n### 二、各推到极端\n===WEB-NEED===\n{\"queries\": [\"成年人正常心率是多少次每分钟\", \"计算方法\"]}\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 成年人正常心率是多少次每分钟？（回来：<≤40字>｜增益1.0）\n\n【尚未触及的方面】\n  💭 生理学知识（anchor）\n  💭 挑战外线 / 未知首部（judge）\n\n【view】\n### 三、当前状态\n- **已知**：在进行分项工程的自检和互检。\n\n【候选】\n- 已知\n\n【元反思】\n无。\n\n【元反思】\n  ∘ ...\n\n【质量线索】position_all_same_struct",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T19:08:11"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_185936",
+      "case_id": "20261125_185936",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】HTTP 404 状态码表示什么？\n\n【候选】\n  [0×1] [topic/beautifulscience/technology]internet/http  ⚡& 属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n二、各推到极端\n三、找反转点\n四、让对撞生成新东西（不是折中，是生成）\n五、标出撞不动的地方（用 '&' 标记）\n六、回到原始问题/处境\n\n【0层侧面清单】此前的模型版本；相对前版的改动；新功能/能力。0 层必须逐侧面扩展，不得只重复日期。\n\n### 原始问题 / 处境:\n\nHTTP 404 状态码表示什么？\n\n---\n\n**分析：**\n\n- **答案**: HTTP 404 状态码。\n  \n   - 可以直接从外部事实 \"HTTP 404 状态码\" 中获取信息来回答这个问题。\n   \n   ```\n   {\"queries\": [\"HTTP 404 状态码\"]}\n   ``",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T19:00:05"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_185850",
+      "case_id": "20261125_185850",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 为什么城市热岛效应在夜间比白天更明显？（回来：<30字>｜增益1.0）\n\n【尚未触及的方面】\n  💭 温度分布、湿度变化（anchor）\n\n【view】\n### 一、这一路看到了什么\n\n- **悬空线头**：没看清城市热岛效应在夜间比白天更明显。\n  \n二、哪些还没看清（只写类悬置，不写「决定不碰」）\n- 印记：\n   - 悬空线头\n   - 不知下一步往哪走\n   \n三、★ 我决定不碰什么，为什么 —— 这条悬置被主动悬置，并保持了多久？\n    - 背景信息：\n\n四、与问题相处的姿态 （一段话）\n\n---\n\n我决定不碰城市热岛效应。\n\n原因在于不了解相关技术细节。\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T18:59:28"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_185739",
+      "case_id": "20261125_185739",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 0 · 线头 0\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  [0×1] [concept/event/person/object/question/thread/other]  ⚡& 属性◈阴展开\n  [0×0] 城市热岛效应在夜间比白天更明显是因为夜晚的温度较高，导致地表空气吸收地下的热量和辐射损失更慢  属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n1. [0×0] 城市热岛效应在夜间比白天更明显是因为夜晚的温度较高，导致地表空气吸收地下的热量和辐射损失更慢。\n2. [concept/event/person/object/question/thread/other](来源：阴展开｜锚点直接指向城市热岛效应在夜间比白天更明显是因为夜晚的温度较高)\n3. 若本环节确实需要外部事实才能判断，可在回答最末尾另起一行写：\"请提供相关信息。\"\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T18:58:39"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_185652",
+      "case_id": "20261125_185652",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】HTTP 404 状态码表示什么？\n\n【候选】\n  [0×1] [topic/beautifulscience/technology]internet/http  ⚡& 属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n二、各推到极端\n三、找反转点\n四、让对撞生成新东西（不是折中，是生成）\n五、标出撞不动的地方（用 '&' 标记）\n六、回到原始问题/处境\n\n【0层侧面清单】此前的模型版本；相对前版的改动；新功能/能力。0 层必须逐侧面扩展，不得只重复日期。\n\n### 原始问题 / 处境:\n\nHTTP 404 状态码表示什么？\n\n---\n\n**分析：**\n\n- **答案**: HTTP 404 状态码。\n  \n   - 可以直接从外部事实 \"HTTP 404 状态码\" 中获取信息来回答这个问题。\n   \n   ```\n   {\"queries\": [\"HTTP 404 状态码\"]}\n   ``",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T18:57:27"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
       "run_id": "20261124_134852",
       "case_id": "20261124_134852",
       "question": "？",
@@ -19,7 +119,187 @@
       "authority": "deterministic_rubric",
       "human_signoff_required": true,
       "mode": "current",
-      "ingested_at": "2026-11-25T15:21:24"
+      "ingested_at": "2026-11-25T18:53:28"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_183647",
+      "case_id": "20261125_183647",
+      "question": "成年人正常心率是多少次每分钟",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】当下要处理：成年人正常心率是多少次每分钟\n\n【候选】\n  [0×0] 挑战外线 / 未知首部  属性◈阴展开\n\n【ing 对撞】\n### 一、让两端各自把话说完\n0×0 挑战外线 / 未知首部\n\n---\n\n### 二、各推到极端\n===WEB-NEED===\n{\"queries\": [\"成年人正常心率是多少次每分钟\", \"计算方法\"]}\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 成年人正常心率是多少次每分钟？（回来：<≤40字>｜增益1.0）\n\n【尚未触及的方面】\n  💭 生理学知识（anchor）\n  💭 挑战外线 / 未知首部（judge）\n\n【view】\n### 三、当前状态\n- **已知**：在进行分项工程的自检和互检。\n\n【候选】\n- 已知\n\n【元反思】\n无。\n\n【元反思】\n  ∘ ...\n\n【质量线索】position_all_same_struct",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T18:45:55"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_183613",
+      "case_id": "20261125_183613",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】HTTP 404 状态码表示什么？\n\n【候选】\n  [0×1] [topic/beautifulscience/technology]internet/http  ⚡& 属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n二、各推到极端\n三、找反转点\n四、让对撞生成新东西（不是折中，是生成）\n五、标出撞不动的地方（用 '&' 标记）\n六、回到原始问题/处境\n\n【0层侧面清单】此前的模型版本；相对前版的改动；新功能/能力。0 层必须逐侧面扩展，不得只重复日期。\n\n### 原始问题 / 处境:\n\nHTTP 404 状态码表示什么？\n\n---\n\n**分析：**\n\n- **答案**: HTTP 404 状态码。\n  \n   - 可以直接从外部事实 \"HTTP 404 状态码\" 中获取信息来回答这个问题。\n   \n   ```\n   {\"queries\": [\"HTTP 404 状态码\"]}\n   ``",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T18:36:39"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_183511",
+      "case_id": "20261125_183511",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 0 · 线头 1\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  [0×1] [concept/event/person] 城市热岛效应所导致的夜晚比白天更明显  ⚡& 属性◈阴展开\n  [0×0] 目的地：城市热岛效应；地形信息；现象描述  属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n0×1：城市热岛效应；地形信息；现象描述。\n\n二、各推到极端\n\n三、找反转点\n\n四、让对撞生成新东西（不是折中，是生成）\n\n五、标出撞不动的地方（用 '&' 标记）\n===\n六、回到原始问题/处境\n\n【反漂亮约束 · 最重要】 \n\n无。\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  💭 0×1：城市热岛效应所导致的夜晚比白天更明显\n\n【探针回归】\n  ? 为什么城市热岛效应在夜间比白天更明显？（回来：≤40字｜增益1.0）\n\n【尚未触及的方面】\n  💭 目的地：城市热岛效应；地形信息；现象描述（judge）\n\n",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T18:36:03"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_183347",
+      "case_id": "20261125_183347",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  [1×0] 宁可空，不要凑 · 展开阶段  ⚡& 属性◈阳展开\n\n【ing 对撞】\n一、让两端各自把话说完\n二、各推到极端\n\n三、找反转点\n四、让对撞生成新东西（不是折中，是生成）\n五、标出撞不动的地方（用 '&' 标记）\n\n六、回到原始问题/处境\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 温度分布、湿度变化（anchor）\n  💭 宁可空，不要凑 · 展开阶段（judge）\n\n【view】\n明白了。现在是让这一整批产物，作为一次运行的整体进行显形，并且无需对结果进行进一步的总结或分析。\n\n### 第一阶段：激活并启动\n\n1. **主动悬置**：\n   - 不碰什么\n   - 为什么是没看清还是决定不碰（需要明确原因）\n\n2. **与问题相处的姿态**：\n\n3",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T18:35:00"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_183237",
+      "case_id": "20261125_183237",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】HTTP 404 状态码表示什么？\n\n【候选】\n  [0×1] [topic/beautifulscience/technology]internet/http  ⚡& 属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n二、各推到极端\n三、找反转点\n四、让对撞生成新东西（不是折中，是生成）\n五、标出撞不动的地方（用 '&' 标记）\n六、回到原始问题/处境\n\n【0层侧面清单】此前的模型版本；相对前版的改动；新功能/能力。0 层必须逐侧面扩展，不得只重复日期。\n\n### 原始问题 / 处境:\n\nHTTP 404 状态码表示什么？\n\n---\n\n**分析：**\n\n- **答案**: HTTP 404 状态码。\n  \n   - 可以直接从外部事实 \"HTTP 404 状态码\" 中获取信息来回答这个问题。\n   \n   ```\n   {\"queries\": [\"HTTP 404 状态码\"]}\n   ``",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T18:33:36"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_181831",
+      "case_id": "20261125_181831",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "【整体命题】文件系统读权限：统计 stat 元数据中的 EACCES 和 0 字节，并将两者分别记录在张力中。\n进程状态：仅通过 OS 进程表的唯一独立读取来判断。\n\n检查项定为四项且有序：①文件系统读权限（stat 元数据 + read 的 errno，EACCES 与 0 字节分开记）②进程状态（OS 进程表，唯一独立读数）③队列是否存事件序列（只读一次 GET state 响应体，看有无历史计数/时间戳数组）④启动前 profile 目录快照。边界两处裁掉：exit 3 不单列为检查项，其判读支点是第四项快照（目录缺失=等待配置，目录存在=配置错）。心跳阈值不列，目标机无基线，列进去即编数。\n\n【路线终点】all\n\n【可选】\n\n### 回答\n1. **整合后的回答**：\n   - 文件系统读权限：统计 stat 元数据中的 EACCES 和 0 字节，并将两者分别记录在张力中。\n   - 进程状态：仅通过 OS 进程表的唯一独立读取来判断\n\n【整合后的回答（二次修复）】\n整合后的回答：\n1. **文件系统读权限**：统计 stat 元数据中的 EACCES 和 0 字节，并将两者",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T18:19:41"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_181734",
+      "case_id": "20261125_181734",
+      "question": "水的三态变化有哪些驱动因素",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】当下要处理：水的三态变化有哪些驱动因素\n\n【候选】\n  [1×1] 当下要处理：水的三态变化有哪些驱动因素  属性◈阳展开\n\n【ing 对撞】\n我理解到了您的意图，但根据当前的对撞规则和要求，我们无法实现这一复杂问题。不过，在处理过程中如果您有新的想法或发现可以尝试进行进一步讨论。\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 物理状态的变化（anchor）\n\n【view】\n  （未生）\n\n【元反思】\n  ∘ ...\n  ∘ [SC-local] 本地模型失败（累计 1 次：URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>）⇒ 回退 llm\n  ∘ [SC-local] 收窄判定不可用 ⇒ 整段回退 llm 自省\n\n【失败记录】\n  ✗ view ",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T18:18:04"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_181256",
+      "case_id": "20261125_181256",
+      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
+      "answer_excerpt": "【整体命题】文件系统读权限：统计 stat 元数据中的 EACCES 和 0 字节，并将两者分别记录在张力中。\n进程状态：仅通过 OS 进程表的唯一独立读取来判断。\n\n检查项定为四项且有序：①文件系统读权限（stat 元数据 + read 的 errno，EACCES 与 0 字节分开记）②进程状态（OS 进程表，唯一独立读数）③队列是否存事件序列（只读一次 GET state 响应体，看有无历史计数/时间戳数组）④启动前 profile 目录快照。边界两处裁掉：exit 3 不单列为检查项，其判读支点是第四项快照（目录缺失=等待配置，目录存在=配置错）。心跳阈值不列，目标机无基线，列进去即编数。\n\n【路线终点】all\n\n【可选】\n\n### 回答\n1. **整合后的回答**：\n   - 文件系统读权限：统计 stat 元数据中的 EACCES 和 0 字节，并将两者分别记录在张力中。\n   - 进程状态：仅通过 OS 进程表的唯一独立读取来判断\n\n【整合后的回答（二次修复）】\n整合后的回答：\n1. **文件系统读权限**：统计 stat 元数据中的 EACCES 和 0 字节，并将两者",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T18:15:07"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_174854",
+      "case_id": "20261125_174854",
+      "question": "水的三态变化有哪些驱动因素",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】当下要处理：水的三态变化有哪些驱动因素\n\n【候选】\n  [1×1] 当下要处理：水的三态变化有哪些驱动因素  属性◈阳展开\n\n【ing 对撞】\n我理解到了您的意图，但根据当前的对撞规则和要求，我们无法实现这一复杂问题。不过，在处理过程中如果您有新的想法或发现可以尝试进行进一步讨论。\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 物理状态的变化（anchor）\n\n【view】\n  （未生）\n\n【元反思】\n  ∘ ...\n  ∘ [SC-local] 本地模型失败（累计 1 次：URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>）⇒ 回退 llm\n  ∘ [SC-local] 收窄判定不可用 ⇒ 整段回退 llm 自省\n\n【失败记录】\n  ✗ view ",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T17:50:50"
     },
     {
       "schema": "dgtf.ai_dual_review.v1",
@@ -4238,7 +4518,7 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 202,
+    "n": 216,
     "sources": [
       "dsh:deepseek-chat",
       "qwen:qwen-plus"
