@@ -76,3 +76,41 @@ python scripts/local_model/switch_model.py --to 0.5b    # 恢复生产
 - **两档不能共存**：2815 + 3076 > 6144。切换期间 8772 约有 30 秒不可用。
 - **R1-Distill 不推荐**：参数 1.777B（比 Qwen1.5B 多 15%），fp16 权重 3389 MiB
   更紧；且它是推理模型，输出长思维链，对「严格 JSON」这种任务反而更差。
+
+## 7. 换 1.5B 能不能救元层的 crystallize？—— 实测答案：不能，且原因不在模型
+
+2026-11-25 用 1.5B 实跑元层深验（回放 0/1/both + 真跑元层），结果：
+
+| | 0.5B | 1.5B |
+|---|---|---|
+| `probe_meta` 耗时 | **141.9 s** | **15.7 s**（快 9 倍）|
+| `probe_meta` tokens | 6153 | 6155 |
+| `probes` / `engagements` / `suspensions` | 0 / 0 / 0 | **0 / 0 / 0** |
+| `meta_closure.total` | 5 | 5（数据链是通的）|
+| `crystallize` | 0.5 | **0.5** |
+
+**耗时差 9 倍、产出完全相同** —— 这一条就排除了「模型不够强」：
+如果真是能力不足，1.5B 至少该多一点产出。
+
+### 真因一：`probe_meta` 的 token cap 只有 224
+
+`gates.DEFAULT_MAX_NEW["probe_meta"] = 224`，而 cap 是 `min(请求, 表值)`。
+元层要输出的 JSON 含 probes + engagements + suspensions + reconfirmations +
+revocations，5–8 条张力就要 600+ token ⇒ **224 下每跑必截断**，
+`parse_json` 拿到残片返回 `{}`，于是三项全空。
+
+这与 `answer_assembly` 那个 64 token 截断是同一类缺陷（新 stage 没登记够长度）。
+
+已修：**224 → 640**。为什么不给 1024——实测 1024 反而把整跑拖到超时
+（1500 s 无产物），因为元层 prompt 带 5 条张力时模型会**写成长段自然语言而非 JSON**，
+引擎日志原话：「无新元决策（没裁决、没决定不消解、没探针）」「疑似 LLM 偷懒」。
+
+### 真因二（待办）：元层 prompt 对本地小模型过重
+
+system 里叠了「probes / engagements / suspensions / reconfirmations / revocations」
+五类字段 + 编号规则（t_ 与 s_ 两套不许互换）+ 至少碰一个的硬约束，
+user 里又叠了 residue / 5 条张力 / 层内悬置 / 已有探针 / 可碰的点。
+
+本地 0.5B–1.5B 会被淹没：要么输出自然语言，要么只吐前几个字段。
+**真正的下一步是拆步骤**（先只问「裁决哪几条」，再单独问「哪些悬置」），
+而不是继续换更大的模型。这属产品级改造，不在本轮范围。
