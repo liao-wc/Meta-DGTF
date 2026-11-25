@@ -1,3 +1,7 @@
+【SA V0.15.1（2026-11-25，方向 A · 可插拔质量真值源：judge 注入 + 来源留痕 + 失败降级）】· 引擎 V2.4.5
+【方案】review.py 新增 resolve_quality_judge（纯函数解析 callable/内置 rule/registry 名）+ native_contract_review(judge=...)：默认 None 逐字段零行为差；外部判否与内置规则取并集（不可翻案）；quality_judge 来源/snapshot 写进 arch.review 四出口同源。异常或非 dict 返回留痕并降级规则源，绝不静默判过。
+【接线】pipeline.py 把 ctx.quality_judge / quality_judge_registry 传入 native 复核（CRLF 往返校验）；本地链路仍只判结构，更强真值源可按需注入，不改 e2e_app_local / probe_layer_goals 断言主体。
+【判据】scripts/test_quality_judge_plugin.py：L1 纯函数 + L2 真入口链（native takeover + ReferenceExecutor，零 LLM）+ L3 变异体有牙（M1 并集 / M3 接线缺失必须判红）；接入 final_acceptance STEPS；test_dgtf_arch_review 增 8 例。
 【引擎 V2.4.5｜2026-11-25｜补刀 text 零信息量（复述 target）视同未交代，重问一次】
 【引擎 V2.4.4｜2026-11-25｜元层补刀收敛：只在末圈触发 + text 必填重问 + _thinking_stage 空配置 None 迭代修复】
 【引擎 V2.4.3｜2026-11-25｜元层补刀：主调用零产出时只问决策，crystallize 0.5→0.75】
