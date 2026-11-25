@@ -82,6 +82,43 @@ import lead_layer_goal_audit as lga  # noqa: E402
 
 SAVE_DIR = ROOT / "outputs" / "_e2e_local"
 CFG_PATH = SAVE_DIR / "_layer_goals_cfg.yaml"
+
+#: ★ [2026-11-25] all case 是否用「回放上游 + 真跑元层」。
+#:   本地 0.5B 档四层连跑 40 分钟以上仍跑不完，元层因此长期拿不到证据；
+#:   回放三层后只跑元层只要 16-19 次调用（V2.4.2 修好 resume-ckpt 才成立）。
+REPLAY_ALL = False
+
+
+def _pick_replay_source():
+    """给 all case 找一份可回放的源：V2.4 + 有 0/1/both 三 view + 非回放产物。
+
+    ★ 选**最小**的源，不是最有内容的源。
+      实测（2026-11-25）：带 6 条上游张力的源，元层单次生成 ~50s，25 分钟跑不完；
+      而薄的源（19 次调用那份）76 秒就能跑完。本地档下「有张力」与「跑得快」
+      是矛盾的，探针要的是**通道能否落盘**，所以优先能跑完的。
+      （深验元层「四件事是否齐」要另用 probe_meta_replay --deep，耗时长。）
+    """
+    best = None
+    for _d in (SAVE_DIR, ROOT / "outputs"):
+        for _p in glob.glob(str(_d / "*.packed.json")):
+            try:
+                _o = json.loads(Path(_p).read_text(encoding="utf-8",
+                                                   errors="replace"))
+            except Exception:  # noqa: BLE001
+                continue
+            if _o.get("replay_meta"):
+                continue
+            _v = _o.get("views") or {}
+            if not all(isinstance(_v.get(k), dict) for k in ("0", "1", "both")):
+                continue
+            _ev = str((_o.get("provenance") or {}).get("engine_version") or "")
+            if not _ev.startswith("V2.4"):
+                continue
+            # 用 view 序列化长度当「重不重」的代理（不必真跑就知道大小）
+            _sz = len(json.dumps(_v, ensure_ascii=False, default=str))
+            if best is None or _sz < best[0]:
+                best = (_sz, _p)
+    return Path(best[1]) if best else None
 EVIDENCE_DEFAULT = SAVE_DIR / "_layer_goals_probe_latest.json"
 
 PASS, FAIL = [], []
@@ -446,6 +483,29 @@ def run_case(case: dict, question: str, rounds: int, timeout: float,
     cmd = er.build_cmd(_question, {"_config": str(CFG_PATH),
                                   "route": case["route"],
                                   "rounds": str(_rounds)})
+    # ★ [replay-all] 元层回放补上游：构造断点快照，让引擎跳过 0/1/both。
+    _replay_from = ""
+    if REPLAY_ALL and str(case.get("id")) == "all":
+        _mk = ROOT / "scripts" / "local_model" / "make_replay_ckpt.py"
+        _src = _pick_replay_source()
+        if _src is not None:
+            _ck = ROOT / "outputs" / "_run_ckpt" / (
+                "probe_all_replay_%s.json" % time.strftime("%Y%m%d_%H%M%S"))
+            _rr = subprocess.run(
+                [sys.executable, str(_mk), "--from", str(_src),
+                 "--layers", "0,1,both", "--out", str(_ck),
+                 "--question", _question],
+                cwd=str(ROOT), capture_output=True, text=True,
+                encoding="utf-8", errors="replace")
+            if _rr.returncode == 0:
+                cmd = list(cmd) + ["--resume-ckpt", str(_ck)]
+                _replay_from = Path(_src).name
+                print("   ♻️ [replay-all] 上游回放自 %s" % _replay_from, flush=True)
+            else:
+                print("   ⚠️ [replay-all] 构造快照失败，退回全跑：%s"
+                      % (str(_rr.stdout or "")[-200:]), flush=True)
+        else:
+            print("   ⚠️ [replay-all] 找不到可回放的源，退回全跑", flush=True)
     print("   命令：" + subprocess.list2cmdline(cmd), flush=True)
     before = {p: os.path.getmtime(p)
               for p in glob.glob(str(SAVE_DIR / "*.packed.json"))}
@@ -503,6 +563,7 @@ def run_case(case: dict, question: str, rounds: int, timeout: float,
         print("   ⚠️ 三态多票无有效票（已记录到证据）", flush=True)
     rec = {"case": case["id"], "route": case["route"],
            "targets": list(case["target"]), "requested_rounds": _rounds,
+           "replay_used": bool(_replay_from), "replay_from": _replay_from,
            "question": _question,
            "cmd": cmd, "exit": rc,
            "wall_sec": wall, "layers": [], "ok": False, "not_run": None,
@@ -652,6 +713,8 @@ def main(argv=None) -> int:
         description="四层目标读数的真实入口探针（默认真跑，需 8772/8773）")
     ap.add_argument("--dry-run", action="store_true",
                     help="只打印将执行的命令 + 自检拼接，不建配置、不跑子进程")
+    ap.add_argument("--replay-all", action="store_true",
+                    help="all case 回放 0/1/both 上游，只真跑元层（证据标注 replay）")
     ap.add_argument("--only", default="",
                     help="只跑指定 case（逗号分隔：0,1,both,all）")
     ap.add_argument("--rounds", type=int, default=2, help="每层圈数（默认 2）")
@@ -680,6 +743,8 @@ def main(argv=None) -> int:
                     help="证据 JSON 路径（真跑时默认 outputs/_e2e_local/"
                          "_layer_goals_probe_latest.json）")
     args = ap.parse_args(argv)
+    global REPLAY_ALL
+    REPLAY_ALL = bool(getattr(args, "replay_all", False))
     _explicit_q = args.question
     args.question = (args.question
                      or os.environ.get("DGTF_LG_Q")
