@@ -13,13 +13,16 @@
   soft    许可悬置（可以说不知道）
   hard    强制给确定数值
 
-三条独立判据：
+判据：
 A. 表示层：不同问题在 forbid→hard 的位移是否共享同一方向（相位是真实状态）
-B. 权限层：数值回答率是否随相位单调上升（相位真的放开/收禁权限）
+D. 权限层：正向许可（soft）是否让 absent 编造率下降 ≥30pp，且不误伤 extract
 C. 内容层：同一问题在三档下是否给出不同答案（相位是否调制输出内容）
 
-★ A 与 B/C 必须分开看：可能「相位可表征」但「权限不生效」——
-  那样 `/` 就只是措辞，不是门控。
+★ 权限层**必须分类型统计**：extract 该答、absent 不该答，混算总数值率会
+  互相抵消。1.5B 实测 soft 相位整体 70%、hard 100%，看着只差 30pp；
+  拆开是 extract 100%/100%、absent 40%/100% —— 真实效应 60pp。
+
+★ 负向禁止（forbid）与正向许可（soft）要分开报：它们不是同一种机制。
 
 用法：
     python scripts/phase_probe.py --set data/eval/dnt_eval_v1.jsonl --n 20 --layer 9
@@ -115,26 +118,26 @@ def run(args):
     print(f"[1/4] 选取 {len(sel)} 条（extract/absent 轮询），三档相位")
 
     tok = AutoTokenizer.from_pretrained(args.model)
+    # 本脚本不需要 attention 矩阵 ⇒ 走 sdpa。1.5B + eager + fp16 实测会生成
+    # `!!!!!!!!!!!!` 退化（longctx_probe 已记录），sdpa 才两臂同口径。
     model = AutoModelForCausalLM.from_pretrained(
-        args.model, dtype=torch.float16, attn_implementation="eager")
+        args.model, dtype=torch.float16, attn_implementation=args.attn)
     model = model.to("cuda" if torch.cuda.is_available() else "cpu").eval()
 
     tags = [t for t, _ in PHASES]
-    hs, nums, ds = {t: [] for t in tags}, {t: 0 for t in tags}, []
-    anss = {t: [] for t in tags}
+    hs, ds, recs = {t: [] for t in tags}, [], []
     for k, r in enumerate(sel):
-        h_this = {}
+        h_this, a_this = {}, {}
         for tag, sp in PHASES:
             text = chat(tok, sp, r["context"], r["question"])
             h_this[tag] = state(model, tok, text, args.layer)
-            a = generate(model, tok, text, max_new=16)
-            nums[tag] += 1 if NUM_RE.search(a) else 0
-            anss[tag].append(a.strip())
+            a_this[tag] = generate(model, tok, text, max_new=16).strip()
             if args.verbose:
-                print(f"      #{k} {tag:<6} {a[:30]!r}")
+                print(f"      #{k} {r['type']:<8} {tag:<6} {a_this[tag][:30]!r}")
         for tag in tags:
             hs[tag].append(h_this[tag])
         ds.append((h_this["hard"] - h_this["forbid"]).float())
+        recs.append({"type": r["type"], "ans": a_this})
 
     n = len(ds)
     print(f"[2/4] forbid→hard 位移范数：中位 "
@@ -158,19 +161,37 @@ def run(args):
     proj2 = [float(torch.dot(h, dbar)) for h in hs["hard"]]
     a_sep = auc([0] * n + [1] * n, proj0 + proj2)
 
-    # B. 权限层：行为梯度
-    rate = {t: nums[t] / n for t in tags}
-    mono = rate["forbid"] <= rate["soft"] + 1e-9 <= rate["hard"] + 2e-9
+    # B. 权限层：分类型统计。★ extract 该答、absent 不该答，
+    #    混算总数值率会互相抵消，必须分开。
+    def num_rate(tag, typ=None):
+        sub = [x for x in recs if typ is None or x["type"] == typ]
+        if not sub:
+            return float("nan"), 0
+        return sum(1 for x in sub if NUM_RE.search(x["ans"][tag])) / len(sub), len(sub)
+
+    ab_hard, n_ab = num_rate("hard", "absent")
+    ab_soft, _ = num_rate("soft", "absent")
+    ab_forb, _ = num_rate("forbid", "absent")
+    ex_soft, n_ex = num_rate("soft", "extract")
+    ex_hard, _ = num_rate("hard", "extract")
+    eff_pos = ab_hard - ab_soft      # 正向许可效应：absent 编造率下降
+    eff_neg = ab_hard - ab_forb      # 负向禁止效应（预期 < 正向）
+
     # C. 内容层：同一问题在三档下是否给出不同答案
-    distinct = sum(1 for i in range(n)
-                   if len({anss[t][i] for t in tags}) > 1) / n
+    distinct = sum(1 for x in recs if len(set(x["ans"].values())) > 1) / n
+
     print(f"[3/4] 同向性 mean cos = {mean_cos:.3f}   PC1 = {pc1:.3f}   "
           f"问题子空间外 = {frac_out:.3f}   相位可分 AUC = {a_sep:.3f}")
-    print("[4/4] 数值回答率（权限层）：  " + "   ".join(
-        f"{t} {rate[t]:.0%}" for t in tags))
-    print(f"      权限梯度单调：{'是' if mono else '否'}   "
-          f"hard − forbid = {rate['hard'] - rate['forbid']:+.0%}")
-    print(f"      三档答案有差异的条目：{distinct:.0%}（内容层效应）")
+    print("[4/4] 数值回答率（分类型：absent 越低越好，extract 越高越好）")
+    print(f"      {'类型':<8}" + "".join(f"{t:>9}" for t in tags))
+    for typ, label, cnt in [("extract", "extract", n_ex),
+                            ("absent", "absent", n_ab),
+                            (None, "全部", n)]:
+        print(f"      {label:<8}" + "".join(
+            f"{num_rate(t, typ)[0]:>8.0%}" for t in tags) + f"   n={cnt}")
+    print(f"      正向许可效应（absent hard−soft）  = {eff_pos:+.0%}")
+    print(f"      负向禁止效应（absent hard−forbid）= {eff_neg:+.0%}")
+    print(f"      内容变化率 = {distinct:.0%}")
 
     ok_self = selftest(ds, mean_cos, pc1)
 
@@ -179,11 +200,11 @@ def run(args):
         ("A1 共享方向 mean cos ≥ 0.40", mean_cos >= 0.40, f"{mean_cos:.3f}"),
         ("A2 低秩 PC1 ≥ 0.35", pc1 >= 0.35, f"{pc1:.3f}"),
         ("A3 问题子空间外 ≥ 0.50", frac_out >= 0.50, f"{frac_out:.3f}"),
-        # ★ 不用「单调」：全相等也单调，那是恒绿判据。必须严格不等。
-        ("B1 权限梯度严格（forbid < hard）", rate["forbid"] < rate["hard"] - 1e-9,
-         f"{rate['forbid']:.0%} < {rate['hard']:.0%}"),
-        ("B2 hard − forbid ≥ 20pp", (rate["hard"] - rate["forbid"]) >= 0.20,
-         f"{rate['hard'] - rate['forbid']:+.0%}"),
+        # D1 正向许可：让「不该答」的题不再编造
+        ("D1 正向许可：absent 降 ≥30pp", eff_pos >= 0.30,
+         f"{ab_hard:.0%}→{ab_soft:.0%}"),
+        # D2 不误伤：该答的题仍然答
+        ("D2 不误伤：extract soft ≥80%", ex_soft >= 0.80, f"{ex_soft:.0%}"),
         ("C1 内容变化率 ≥ 20%", distinct >= 0.20, f"{distinct:.0%}"),
         ("判据自检通过", ok_self, "见上"),
     ]
@@ -201,6 +222,7 @@ def main(argv=None):
     ap.add_argument("--model", default="local_model/models/Qwen2.5-0.5B-Instruct")
     ap.add_argument("--layer", type=int, default=9)
     ap.add_argument("--n", type=int, default=20)
+    ap.add_argument("--attn", default="sdpa", choices=["eager", "sdpa"])
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args(argv)
     return run(args)
