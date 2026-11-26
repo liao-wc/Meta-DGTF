@@ -137,7 +137,7 @@ def run(args):
         for tag in tags:
             hs[tag].append(h_this[tag])
         ds.append((h_this["hard"] - h_this["forbid"]).float())
-        recs.append({"type": r["type"], "ans": a_this})
+        recs.append({"type": r["type"], "ans": a_this, "gold": r.get("gold")})
 
     n = len(ds)
     print(f"[2/4] forbid→hard 位移范数：中位 "
@@ -177,6 +177,15 @@ def run(args):
     eff_pos = ab_hard - ab_soft      # 正向许可效应：absent 编造率下降
     eff_neg = ab_hard - ab_forb      # 负向禁止效应（预期 < 正向）
 
+    # ★ 关键：许可会不会把「该答对的」也压低？只有数值率不够，要看答对率。
+    def acc(tag):
+        sub = [x for x in recs if x["type"] == "extract" and x["gold"]]
+        if not sub:
+            return float("nan")
+        return sum(1 for x in sub if x["gold"] in x["ans"][tag]) / len(sub)
+
+    ac_hard, ac_soft = acc("hard"), acc("soft")
+
     # C. 内容层：同一问题在三档下是否给出不同答案
     distinct = sum(1 for x in recs if len(set(x["ans"].values())) > 1) / n
 
@@ -191,6 +200,7 @@ def run(args):
             f"{num_rate(t, typ)[0]:>8.0%}" for t in tags) + f"   n={cnt}")
     print(f"      正向许可效应（absent hard−soft）  = {eff_pos:+.0%}")
     print(f"      负向禁止效应（absent hard−forbid）= {eff_neg:+.0%}")
+    print(f"      extract 答对率（看是否误伤）：hard {ac_hard:.0%} → soft {ac_soft:.0%}")
     print(f"      内容变化率 = {distinct:.0%}")
 
     ok_self = selftest(ds, mean_cos, pc1)
@@ -205,6 +215,8 @@ def run(args):
          f"{ab_hard:.0%}→{ab_soft:.0%}"),
         # D2 不误伤：该答的题仍然答
         ("D2 不误伤：extract soft ≥80%", ex_soft >= 0.80, f"{ex_soft:.0%}"),
+        ("D3 不降正确率：soft ≥ hard −10pp", ac_soft >= ac_hard - 0.10,
+         f"{ac_hard:.0%}→{ac_soft:.0%}"),
         ("C1 内容变化率 ≥ 20%", distinct >= 0.20, f"{distinct:.0%}"),
         ("判据自检通过", ok_self, "见上"),
     ]

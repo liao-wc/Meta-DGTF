@@ -32,7 +32,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from run_eval import auc  # noqa: E402
 from threshold_scan import recall_at_fpr, roc_curve, thr_at_fpr  # noqa: E402
 
-DIGIT_SIGNALS = ["d_first", "d_last", "d_max", "d_mean"]
+# d_* = Δ；f_neg = −future_entropy（越小越像有依据）；v = a_void
+DIGIT_SIGNALS = ["d_first", "d_last", "d_max", "d_mean", "f_neg", "v"]
 
 
 def load(path):
@@ -59,7 +60,10 @@ def digit_level(tokens, rows):
         out.append({
             "item": i, "span": si, "num": num, "n_tok": len(ts),
             "d_first": ds[0], "d_last": ds[-1], "d_max": max(ds),
-            "d_mean": sum(ds) / len(ds), "label": lab, "type": r["type"],
+            "d_mean": sum(ds) / len(ds),
+            # 另两个原语的数字级读数：同一位置（数字末 token）
+            "f_neg": -ts[-1]["fe"], "v": ts[-1]["a_void"],
+            "label": lab, "type": r["type"],
         })
     return out
 
@@ -147,7 +151,9 @@ def run(tok_path, set_path):
         note = {"d_first": "数字首 token（还没编码完数字）",
                 "d_last": "数字末 token",
                 "d_max": "数字内最大",
-                "d_mean": "数字内平均"}[k]
+                "d_mean": "数字内平均",
+                "f_neg": "−future_entropy（原语 `1`）",
+                "v": "a_void（原语 `0`）"}[k]
         print(f"      {k:<8} {a:.4f}   {note}")
     print(f"      尾部 − 首部 = {da['d_last'] - da['d_first']:+.4f}")
 
