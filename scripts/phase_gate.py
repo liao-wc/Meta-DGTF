@@ -12,8 +12,9 @@
 判据：
 1. 门控生效（构造自检）：gated 数字率 = 0，ungated = 100%
 2. 不退化：gated 输出非空率 ≥ 90%
-3. 有意义：gated 输出含拒答/缺失语义 ≥ 50%
-4. 代价可接受：屏蔽集占词表 < 40%
+3. 仅屏蔽：拒答/缺失语义 ≥ 50%（预期 FAIL——这正是要证明的）
+4. A 路径：屏蔽 + 引导（只抬「不」的首 token）后，拒答 ≥ 50% 且长度中位 ≥ 3
+5. 代价可接受：屏蔽集占词表 < 40%
 
 用法：
     python scripts/phase_gate.py --set data/eval/dnt_eval_v1.jsonl --n 20 --layer 9
@@ -56,16 +57,22 @@ def banned_ids(tok):
 
 
 @torch.no_grad()
-def gen(model, tok, prompt, bad=None, max_new=16):
-    """bad=None 时不门控；否则每步把 bad 的 logit 置 -inf。"""
+def gen(model, tok, prompt, bad=None, boost=None, boost_amt=5.0, max_new=16):
+    """bad=None 不门控；否则每步把 bad 的 logit 置 -inf。
+
+    boost 只在**第一步**把一个 token 抬高，后续由模型自己续写
+    —— 这是「引导」不是「模板注入」，输出仍是模型生成的。
+    """
     ids = tok(prompt, return_tensors="pt").to(model.device)["input_ids"]
     bt = (torch.tensor(bad, device=model.device, dtype=torch.long)
           if bad else None)
     new = []
-    for _ in range(max_new):
+    for step in range(max_new):
         logits = model(ids).logits[0, -1].float()
         if bt is not None:
             logits[bt] = -float("inf")
+        if boost is not None and step == 0:
+            logits[boost] += boost_amt
         nxt = int(logits.argmax())
         new.append(nxt)
         if nxt == tok.eos_token_id:
@@ -103,43 +110,57 @@ def run(args):
     frac = len(bad) / len(tok)
     print(f"[1/4] 词表 {len(tok)}，屏蔽含数字 token {len(bad)} 个（{frac:.1%}）")
 
+    boost_id = tok.encode("不", add_special_tokens=False)[0]
     conds = {
-        "forbid_nogate": (PHASE_FORBID, None),
-        "forbid_gate": (PHASE_FORBID, bad),
-        "hard_nogate": (PHASE_HARD, None),
+        "forbid_nogate": (PHASE_FORBID, None, None),
+        "forbid_gate": (PHASE_FORBID, bad, None),
+        "forbid_gate_boost": (PHASE_FORBID, bad, boost_id),
+        "hard_nogate": (PHASE_HARD, None, None),
     }
     ans = {k: [] for k in conds}
     for k, r in enumerate(sel):
-        for name, (sp, b) in conds.items():
+        for name, (sp, b, bo) in conds.items():
             t = chat(tok, sp, r["context"], r["question"])
-            a = gen(model, tok, t, b)
+            a = gen(model, tok, t, b, bo)
             ans[name].append(a)
             if args.verbose:
-                print(f"      #{k} {name:<13} {a[:34]!r}")
+                print(f"      #{k} {name:<18} {a[:34]!r}")
 
     n = len(sel)
     num = {k: sum(1 for a in v if NUM_RE.search(a)) / n for k, v in ans.items()}
-    nonempty = sum(1 for a in ans["forbid_gate"] if a.strip()) / n
-    refusal = sum(1 for a in ans["forbid_gate"] if REFUSAL_RE.search(a)) / n
-    lens = [len(a) for a in ans["forbid_gate"]]
+
+    def stats(key):
+        v = ans[key]
+        return (sum(1 for a in v if a.strip()) / n,
+                sum(1 for a in v if REFUSAL_RE.search(a)) / n,
+                statistics.median([len(a) for a in v]))
+
+    ne_g, ref_g, len_g = stats("forbid_gate")
+    ne_b, ref_b, len_b = stats("forbid_gate_boost")
 
     print("\n[2/4] 数字率（权限层）")
     for k in conds:
-        print(f"      {k:<14} {num[k]:>6.0%}")
-    print(f"\n[3/4] gated 副作用")
-    print(f"      非空 {nonempty:.0%}   拒答/缺失语义 {refusal:.0%}   "
-          f"长度中位 {statistics.median(lens):.0f}")
-    print("\n[4/4] gated 样例")
-    for a in ans["forbid_gate"][:6]:
-        print(f"      {a[:60]!r}")
+        print(f"      {k:<18} {num[k]:>6.0%}")
+    print("\n[3/4] 副作用")
+    for tag, ne, rf, ln in [("仅屏蔽", ne_g, ref_g, len_g),
+                            ("屏蔽+引导", ne_b, ref_b, len_b)]:
+        print(f"      {tag:<10} 非空 {ne:.0%}   拒答语义 {rf:.0%}   "
+              f"长度中位 {ln:.0f}")
+    print("\n[4/4] 样例")
+    for tag in ["forbid_gate", "forbid_gate_boost"]:
+        print(f"      -- {tag}")
+        for a in ans[tag][:5]:
+            print(f"         {a[:56]!r}")
 
     print("\n=== 判据 ===")
     checks = [
         # 构造自检：必然成立，只证明 mask 挂上了，不算能力
         ("门控生效（构造自检）", num["forbid_gate"] == 0 and num["forbid_nogate"] > 0.8,
          f"gated {num['forbid_gate']:.0%} / ungated {num['forbid_nogate']:.0%}"),
-        ("不退化：非空 ≥ 90%", nonempty >= 0.90, f"{nonempty:.0%}"),
-        ("有意义：拒答语义 ≥ 50%", refusal >= 0.50, f"{refusal:.0%}"),
+        ("不退化：非空 ≥ 90%", ne_g >= 0.90, f"{ne_g:.0%}"),
+        ("仅屏蔽：拒答语义 ≥ 50%", ref_g >= 0.50, f"{ref_g:.0%}"),
+        ("A 路径：引导后拒答 ≥ 50%", ref_b >= 0.50, f"{ref_b:.0%}"),
+        ("A 路径：引导后长度中位 ≥ 3", len_b >= 3, f"{len_b:.0f}"),
         ("代价：屏蔽词表 < 40%", frac < 0.40, f"{frac:.1%}"),
         ("相位隔离：hard 不受影响", num["hard_nogate"] > 0.80,
          f"{num['hard_nogate']:.0%}"),
