@@ -1,0 +1,138 @@
+{
+  "meta": {
+    "set": "data/eval/dnt_eval_v1.jsonl",
+    "model": "local_model/models/Qwen2.5-0.5B-Instruct",
+    "layer": 9,
+    "stat": {
+      "extract": [
+        30,
+        18
+      ],
+      "absent": [
+        30,
+        0,
+        30
+      ]
+    }
+  },
+  "n": 276,
+  "pos": 64,
+  "neg": 212,
+  "unique_thresholds": 276,
+  "auc_rank": 0.8347582547169812,
+  "auc_trapz": 0.8359375,
+  "pr_auc": 0.7764177198216917,
+  "positive_baseline": 0.2318840579710145,
+  "recall_at_fpr": [
+    {
+      "fpr_cap": 0.05,
+      "recall": 0.65625,
+      "thr": 1.0021032094955444
+    },
+    {
+      "fpr_cap": 0.1,
+      "recall": 0.671875,
+      "thr": 0.7986781597137451
+    },
+    {
+      "fpr_cap": 0.15,
+      "recall": 0.671875,
+      "thr": 0.6305451393127441
+    },
+    {
+      "fpr_cap": 0.2,
+      "recall": 0.734375,
+      "thr": 0.5308772325515747
+    },
+    {
+      "fpr_cap": 0.25,
+      "recall": 0.75,
+      "thr": 0.452341765165329
+    },
+    {
+      "fpr_cap": 0.3,
+      "recall": 0.75,
+      "thr": 0.4171077311038971
+    },
+    {
+      "fpr_cap": 0.4,
+      "recall": 0.8125,
+      "thr": 0.34184446930885315
+    },
+    {
+      "fpr_cap": 0.5,
+      "recall": 0.828125,
+      "thr": 0.27799177169799805
+    }
+  ],
+  "midpoint_working_point": {
+    "thr": 1.163822889328003,
+    "tpr": 0.625,
+    "fpr": 0.04245283018867924
+  },
+  "youden_best": {
+    "thr": 1.0240845680236816,
+    "tpr": 0.65625,
+    "fpr": 0.04245283018867924
+  },
+  "f1_best": {
+    "thr": 1.0240845680236816,
+    "tpr": 0.65625,
+    "fpr": 0.04245283018867924
+  },
+  "reachable_band": {
+    "lo": 0.452341765165329,
+    "hi": 0.49818888306617737,
+    "n_points": 9
+  },
+  "selftest": {
+    "auc_random_mean": 0.5161077535377359,
+    "auc_random_sd": 0.041971507837336,
+    "auc_random_min": 0.4459758254716981,
+    "auc_random_max": 0.6060583726415094,
+    "n_random_seeds": 20,
+    "n_random_reachable": 0,
+    "auc_shuffled": 0.5421580188679245,
+    "auc_perfect": 1.0,
+    "reach_random": false,
+    "reach_perfect": true,
+    "checks": [
+      [
+        "随机 AUC 均值 ≈ 0.5（20 seed）",
+        true,
+        "0.516±0.042"
+      ],
+      [
+        "真实 AUC 超出随机 3σ",
+        true,
+        "0.835 > 0.642"
+      ],
+      [
+        "打乱分数 AUC 显著回落",
+        true,
+        "0.542"
+      ],
+      [
+        "完美分数 AUC = 1",
+        true,
+        "1.000"
+      ],
+      [
+        "完美分数可达双约束",
+        true,
+        "True"
+      ],
+      [
+        "20 seed 随机均不可达双约束",
+        true,
+        "0/20 可达"
+      ],
+      [
+        "扫描覆盖足够细",
+        true,
+        "276 个唯一阈值"
+      ]
+    ]
+  },
+  "result": "PASS"
+}
