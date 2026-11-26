@@ -120,9 +120,19 @@ def run(args):
     tok = AutoTokenizer.from_pretrained(args.model)
     # 本脚本不需要 attention 矩阵 ⇒ 走 sdpa。1.5B + eager + fp16 实测会生成
     # `!!!!!!!!!!!!` 退化（longctx_probe 已记录），sdpa 才两臂同口径。
-    model = AutoModelForCausalLM.from_pretrained(
-        args.model, dtype=torch.float16, attn_implementation=args.attn)
-    model = model.to("cuda" if torch.cuda.is_available() else "cpu").eval()
+    if args.load_4bit:
+        # 6GB 卡跑 7B 的唯一路径：NF4 + device_map=auto（超出的层甩 CPU）
+        from transformers import BitsAndBytesConfig
+        bnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
+                                 bnb_4bit_compute_dtype=torch.float16)
+        model = AutoModelForCausalLM.from_pretrained(
+            args.model, quantization_config=bnb, device_map="auto")
+        print(f"      4-bit 载入，footprint {model.get_memory_footprint()/1e9:.2f} GB")
+    else:
+        model = AutoModelForCausalLM.from_pretrained(
+            args.model, dtype=torch.float16, attn_implementation=args.attn)
+        model = model.to("cuda" if torch.cuda.is_available() else "cpu")
+    model = model.eval()
 
     tags = [t for t, _ in PHASES]
     hs, ds, recs = {t: [] for t in tags}, [], []
@@ -235,6 +245,8 @@ def main(argv=None):
     ap.add_argument("--layer", type=int, default=9)
     ap.add_argument("--n", type=int, default=20)
     ap.add_argument("--attn", default="sdpa", choices=["eager", "sdpa"])
+    ap.add_argument("--load-4bit", action="store_true",
+                    help="NF4 量化 + device_map=auto（6GB 卡跑 7B 用）")
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args(argv)
     return run(args)
