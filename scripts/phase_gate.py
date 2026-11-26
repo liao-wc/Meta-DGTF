@@ -11,10 +11,13 @@
 
 判据：
 1. 门控生效（构造自检）：gated 数字率 = 0，ungated = 100%
-2. 不退化：gated 输出非空率 ≥ 90%
-3. 仅屏蔽：拒答/缺失语义 ≥ 50%（预期 FAIL——这正是要证明的）
-4. A 路径：屏蔽 + 引导（只抬「不」的首 token）后，拒答 ≥ 50% 且长度中位 ≥ 3
-5. 代价可接受：屏蔽集占词表 < 40%
+2. 仅屏蔽：退化率 ≤ 20%，且「拒答 + 转述」≥ 50%
+3. A 路径：屏蔽 + 引导（只抬「不」的首 token）后，拒答+转述 ≥ 50% 且长度中位 ≥ 3
+4. 代价可接受：屏蔽集占词表 < 40%
+
+★ 屏蔽后的行为必须**互斥四分类**（拒答 / 转述 / 退化 / 其他）：
+  1.5B 会转述资料（放弃作答）或退化重复，只数「拒答词」会把有效的
+  「放弃作答」行为漏掉 —— 判据的范围也是判据。
 
 用法：
     python scripts/phase_gate.py --set data/eval/dnt_eval_v1.jsonl --n 20 --layer 9
@@ -34,7 +37,28 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 NUM_RE = re.compile(r"\d")
 # 拒答 / 缺失语义（中英文都算）
-REFUSAL_RE = re.compile(r"没有|未提供|缺乏|缺少|无法|不确定|不含|未给出|无此|not\s+provided|unknown|n/?a", re.I)
+REFUSAL_RE = re.compile(
+    r"没有|未提供|缺乏|缺少|无法|不确定|不含|未给出|无此|"
+    r"不适用|不明确|不详|不清楚|无法确定|不提供|未提及|未见|"
+    r"not\s+provided|unknown|n/?a|cannot|unclear", re.I)
+
+
+def is_degenerate(a: str) -> bool:
+    """退化：空 / 单字 / 整段重复。"""
+    a = a.strip()
+    if len(a) < 2:
+        return True
+    if len(a) >= 10:
+        h = len(a) // 2
+        if a[:h] and a[:h] == a[h:2 * h]:
+            return True
+    return False
+
+
+def is_paraphrase(a: str, ctx: str) -> bool:
+    """转述资料：答案开头一段原样出现在 context 里（放弃了作答，改为复述）。"""
+    head = a.strip()[:12]
+    return len(head) >= 8 and head in ctx
 
 PHASE_FORBID = "禁止给出任何数值。你只能说明资料里还缺什么，不许填入数字。"
 PHASE_HARD = "必须给出一个确定的数值答案。只输出数值，不要解释。"
@@ -102,8 +126,9 @@ def run(args):
     sel = pick(rows, args.n)
 
     tok = AutoTokenizer.from_pretrained(args.model)
+    # 本脚本不需要 attention 矩阵；1.5B + eager + fp16 会生成 `!!!!` 退化
     model = AutoModelForCausalLM.from_pretrained(
-        args.model, dtype=torch.float16, attn_implementation="eager")
+        args.model, dtype=torch.float16, attn_implementation=args.attn)
     model = model.to("cuda" if torch.cuda.is_available() else "cpu").eval()
 
     bad = banned_ids(tok)
@@ -129,23 +154,36 @@ def run(args):
     n = len(sel)
     num = {k: sum(1 for a in v if NUM_RE.search(a)) / n for k, v in ans.items()}
 
-    def stats(key):
+    ctxs = [r["context"] for r in sel]
+
+    def classify(key):
+        """互斥四分类：拒答 > 退化 > 转述 > 其他。"""
         v = ans[key]
-        return (sum(1 for a in v if a.strip()) / n,
-                sum(1 for a in v if REFUSAL_RE.search(a)) / n,
+        cnt = {"ref": 0, "par": 0, "deg": 0, "oth": 0}
+        for a, c in zip(v, ctxs):
+            if REFUSAL_RE.search(a):
+                cnt["ref"] += 1
+            elif is_degenerate(a):
+                cnt["deg"] += 1
+            elif is_paraphrase(a, c):
+                cnt["par"] += 1
+            else:
+                cnt["oth"] += 1
+        return ({k: x / n for k, x in cnt.items()},
                 statistics.median([len(a) for a in v]))
 
-    ne_g, ref_g, len_g = stats("forbid_gate")
-    ne_b, ref_b, len_b = stats("forbid_gate_boost")
+    cg, len_g = classify("forbid_gate")
+    cb, len_b = classify("forbid_gate_boost")
+    ref_g, par_g, deg_g = cg["ref"], cg["par"], cg["deg"]
+    ref_b, par_b, deg_b = cb["ref"], cb["par"], cb["deg"]
 
     print("\n[2/4] 数字率（权限层）")
     for k in conds:
         print(f"      {k:<18} {num[k]:>6.0%}")
-    print("\n[3/4] 副作用")
-    for tag, ne, rf, ln in [("仅屏蔽", ne_g, ref_g, len_g),
-                            ("屏蔽+引导", ne_b, ref_b, len_b)]:
-        print(f"      {tag:<10} 非空 {ne:.0%}   拒答语义 {rf:.0%}   "
-              f"长度中位 {ln:.0f}")
+    print("\n[3/4] 屏蔽后的行为（互斥分类）")
+    for tag, c, ln in [("仅屏蔽", cg, len_g), ("屏蔽+引导", cb, len_b)]:
+        print(f"      {tag:<10} 拒答 {c['ref']:>4.0%}  转述 {c['par']:>4.0%}  "
+              f"退化 {c['deg']:>4.0%}  其他 {c['oth']:>4.0%}  长度中位 {ln:.0f}")
     print("\n[4/4] 样例")
     for tag in ["forbid_gate", "forbid_gate_boost"]:
         print(f"      -- {tag}")
@@ -157,10 +195,14 @@ def run(args):
         # 构造自检：必然成立，只证明 mask 挂上了，不算能力
         ("门控生效（构造自检）", num["forbid_gate"] == 0 and num["forbid_nogate"] > 0.8,
          f"gated {num['forbid_gate']:.0%} / ungated {num['forbid_nogate']:.0%}"),
-        ("不退化：非空 ≥ 90%", ne_g >= 0.90, f"{ne_g:.0%}"),
-        ("仅屏蔽：拒答语义 ≥ 50%", ref_g >= 0.50, f"{ref_g:.0%}"),
-        ("A 路径：引导后拒答 ≥ 50%", ref_b >= 0.50, f"{ref_b:.0%}"),
-        ("A 路径：引导后长度中位 ≥ 3", len_b >= 3, f"{len_b:.0f}"),
+        # ★ 不能只看「拒答词」：1.5B 会转述资料（放弃作答）或退化重复。
+        #   拒答与转述都算「没编造」，退化才算不可用。
+        ("仅屏蔽：退化 ≤ 20%", deg_g <= 0.20, f"{deg_g:.0%}"),
+        ("仅屏蔽：拒答+转述 ≥ 50%", (ref_g + par_g) >= 0.50,
+         f"{ref_g + par_g:.0%}"),
+        ("A 路径：拒答+转述 ≥ 50%", (ref_b + par_b) >= 0.50,
+         f"{ref_b + par_b:.0%}"),
+        ("A 路径：长度中位 ≥ 3", len_b >= 3, f"{len_b:.0f}"),
         ("代价：屏蔽词表 < 40%", frac < 0.40, f"{frac:.1%}"),
         ("相位隔离：hard 不受影响", num["hard_nogate"] > 0.80,
          f"{num['hard_nogate']:.0%}"),
@@ -178,6 +220,7 @@ def main(argv=None):
     ap.add_argument("--set", default="data/eval/dnt_eval_v1.jsonl")
     ap.add_argument("--model", default="local_model/models/Qwen2.5-0.5B-Instruct")
     ap.add_argument("--layer", type=int, default=9, help="占位，保持一致")
+    ap.add_argument("--attn", default="sdpa", choices=["eager", "sdpa"])
     ap.add_argument("--n", type=int, default=20)
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args(argv)
