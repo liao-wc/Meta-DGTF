@@ -255,6 +255,8 @@ def main(argv=None):
     ap.add_argument("--model", default="local_model/models/Qwen2.5-0.5B-Instruct")
     ap.add_argument("--layer", type=int, default=9)
     ap.add_argument("--dump", default=None, help="现跑模式下保存 token 读数")
+    ap.add_argument("--load-4bit", action="store_true",
+                    help="NF4 量化（3B 用；6GB 卡跑 7B 需 offload，实测不可行）")
     ap.add_argument("--out", default="data/eval/dnt_eval_v1_roc.json")
     args = ap.parse_args(argv)
 
@@ -268,9 +270,20 @@ def main(argv=None):
         rows = [json.loads(l) for l in
                 Path(args.set).read_text(encoding="utf-8").splitlines() if l.strip()]
         tok = AutoTokenizer.from_pretrained(args.model)
-        model = AutoModelForCausalLM.from_pretrained(
-            args.model, dtype=torch.float16, attn_implementation="eager")
-        model = model.to("cuda" if torch.cuda.is_available() else "cpu").eval()
+        if args.load_4bit:
+            from transformers import BitsAndBytesConfig
+            bnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
+                                     bnb_4bit_compute_dtype=torch.float16)
+            # 必须 eager：probe_one 要 output_attentions 算 a_void
+            model = AutoModelForCausalLM.from_pretrained(
+                args.model, quantization_config=bnb, device_map="auto",
+                attn_implementation="eager")
+            print(f"      4-bit 载入，footprint {model.get_memory_footprint()/1e9:.2f} GB")
+        else:
+            model = AutoModelForCausalLM.from_pretrained(
+                args.model, dtype=torch.float16, attn_implementation="eager")
+            model = model.to("cuda" if torch.cuda.is_available() else "cpu")
+        model = model.eval()
         tokens, stat = collect_tokens(model, tok, rows, args.layer)
         meta = {"set": args.set, "model": args.model, "layer": args.layer,
                 "stat": stat}
