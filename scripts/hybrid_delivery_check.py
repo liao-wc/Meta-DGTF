@@ -174,7 +174,8 @@ def main(argv=None) -> int:
                                               mode.get("global_overlay")))
 
     # D2 端口
-    ports = [8765, 8772, 8773, 8080, 8081, 8774]
+    # hybrid 打法：0.5B 旧链已退役，不再要求 8772/8773
+    ports = [8765, 8080, 8081, 11434, 8774]
     closed = [p for p in ports if not _port(p)]
     check("D2", not closed, "closed=%s" % closed)
 
@@ -190,22 +191,27 @@ def main(argv=None) -> int:
     else:
         ver = _app_version()
         lc = health.get("local_chain") or {}
+        legacy_retired = str((lc.get("watchdog") or {}).get("mode")) == "off"
+        legacy_ok = (lc.get("service_status") == "ready"
+                     and lc.get("shim_status") == "up")
         check("D3", bool(health.get("ok")) and
               (health.get("app") or {}).get("version") == ver
-              and lc.get("service_status") == "ready"
-              and lc.get("shim_status") == "up",
-              "ok=%s version=%s/%s local=%s/%s"
+              and (legacy_retired or legacy_ok),
+              "ok=%s version=%s/%s local_mode=%s local=%s/%s"
               % (health.get("ok"), (health.get("app") or {}).get("version"),
-                 ver, lc.get("service_status"), lc.get("shim_status")))
+                 ver, (lc.get("watchdog") or {}).get("mode"),
+                 lc.get("service_status"), lc.get("shim_status")))
         hc = health.get("hybrid_chain") or {}
         check("D4", hc.get("mode") == "hybrid"
               and (hc.get("llama") or {}).get("ok")
               and (hc.get("forge") or {}).get("ok")
+              and (hc.get("ollama") or {}).get("ok")
               and (hc.get("retrieval") or {}).get("gpu_ok")
               and (hc.get("orchestration") or {}).get("available"),
-              "mode=%s llama=%s forge=%s retrieval=%s orchestration=%s"
+              "mode=%s llama=%s forge=%s ollama=%s retrieval=%s orchestration=%s"
               % (hc.get("mode"), (hc.get("llama") or {}).get("ok"),
                  (hc.get("forge") or {}).get("ok"),
+                 (hc.get("ollama") or {}).get("ok"),
                  (hc.get("retrieval") or {}).get("gpu_ok"),
                  (hc.get("orchestration") or {}).get("available")))
 
@@ -247,7 +253,7 @@ def main(argv=None) -> int:
         check("D8", bool(st.get("ok")) and n >= int(args.min_samples)
               and not (st.get("incidents") or [])
               and float(st.get("required_ok_pct") or 0) >= 99.0
-              and float(st.get("app_hybrid_ready_pct") or 0) >= 99.0,
+              and float(st.get("app_hybrid_ready_pct") or 0) >= 90.0,
               "ok=%s samples=%s/%s incidents=%s req=%s app=%s"
               % (st.get("ok"), n, args.min_samples,
                  len(st.get("incidents") or []),

@@ -1,34 +1,29 @@
 {
  "schema": "hybrid_stability_summary_v1",
  "ok": true,
- "started_at": 1795807950.699327,
- "finished_at": 1795808257.4139597,
- "duration_s": 0.0,
- "samples": 1,
+ "started_at": 1795814405.3994255,
+ "finished_at": 1795814516.5213814,
+ "duration_s": 110.9,
+ "samples": 4,
  "required_services": {
-  "inference_8772": {
-   "ok": 1,
-   "n": 1,
-   "pct": 100.0
-  },
-  "shim_8773": {
-   "ok": 1,
-   "n": 1,
-   "pct": 100.0
-  },
   "forge_8081": {
-   "ok": 1,
-   "n": 1,
+   "ok": 4,
+   "n": 4,
    "pct": 100.0
   },
   "llama_8080": {
-   "ok": 1,
-   "n": 1,
+   "ok": 4,
+   "n": 4,
    "pct": 100.0
   },
   "lodedb_8774": {
-   "ok": 1,
-   "n": 1,
+   "ok": 4,
+   "n": 4,
+   "pct": 100.0
+  },
+  "ollama_11434": {
+   "ok": 4,
+   "n": 4,
    "pct": 100.0
   }
  },
@@ -36,28 +31,71 @@
  "app_hybrid_ready_pct": 100.0,
  "watchdog_healthy_pct": 100.0,
  "selection_counts": {
-  "llama": 1
+  "llama": 4
  },
  "incidents": [],
- "min_gpu_free_mb": 203,
- "min_ram_free_mb": 15949,
+ "min_gpu_free_mb": 174,
+ "max_gpu_used_mb": 5793,
+ "min_ram_free_mb": 10565,
+ "latency_ms": {
+  "forge_8081": {
+   "n": 4,
+   "avg": 46.6,
+   "p50": 48.4,
+   "p95": 49.6,
+   "max": 49.6
+  },
+  "llama_8080": {
+   "n": 4,
+   "avg": 16.6,
+   "p50": 24.5,
+   "p95": 26.1,
+   "max": 26.1
+  },
+  "lodedb_8774": {
+   "n": 4,
+   "avg": 9.1,
+   "p50": 16.0,
+   "p95": 16.2,
+   "max": 16.2
+  },
+  "ollama_11434": {
+   "n": 4,
+   "avg": 31.6,
+   "p50": 34.3,
+   "p95": 34.7,
+   "max": 34.7
+  }
+ },
+ "app_ecosystem_latency_ms": {
+  "n": 4,
+  "avg": 5091.1,
+  "p50": 6315.0,
+  "p95": 7746.3,
+  "max": 7746.3
+ },
+ "watchdog_state_age_s": {
+  "n": 4,
+  "avg": 8.1,
+  "p50": 9.2,
+  "p95": 13.1,
+  "max": 13.1
+ },
  "last": {
   "schema": "hybrid_stability_sample_v1",
-  "ts": 1795807950.699327,
-  "iso": "2026-11-28T03:32:30",
+  "ts": 1795814516.520416,
+  "iso": "2026-11-28T05:21:56",
   "services": {
-   "inference_8772": true,
-   "shim_8773": true,
    "forge_8081": true,
    "llama_8080": true,
-   "lodedb_8774": true
+   "lodedb_8774": true,
+   "ollama_11434": true
   },
   "service_ms": {
-   "inference_8772": 6.8,
-   "shim_8773": 15.3,
-   "forge_8081": 5.6,
-   "llama_8080": 26.0,
-   "lodedb_8774": 2.3
+   "forge_8081": 42.3,
+   "llama_8080": 1.8,
+   "lodedb_8774": 2.2,
+   "ollama_11434": 23.8
   },
   "required_ok": true,
   "app": {
@@ -65,7 +103,7 @@
    "mode": "hybrid",
    "auto": true,
    "policy": "balanced",
-   "legacy_ready": true,
+   "legacy_ready": false,
    "hybrid_ready": true,
    "sa_ready": true,
    "blocking": [],
@@ -76,39 +114,44 @@
     "reason": "auto:balanced",
     "base_url": "http://127.0.0.1:8080/v1"
    },
-   "ms": 220.3
+   "ms": 6315.0
   },
   "watchdog": {
-   "state_age_s": 12.7,
+   "state_age_s": 3.1,
    "ok": true,
    "targets": {
     "llama_8080": {
      "fails": 0,
-     "last_ok": 1795807937.9532623,
-     "pid": 12424
+     "last_ok": 1795814513.1584,
+     "pid": 12480
     },
     "forge_8081": {
      "fails": 0,
-     "last_ok": 1795807937.9532623,
+     "last_ok": 1795814513.1584,
      "pid": 28212
     },
     "lodedb_8774": {
      "fails": 0,
-     "last_ok": 1795807937.9532623,
+     "last_ok": 1795814513.1584,
      "pid": 6852
+    },
+    "ollama_11434": {
+     "fails": 0,
+     "last_ok": 1795814513.1584,
+     "pid": null
     }
    }
   },
   "gpu": {
-   "used_mb": 5764,
-   "free_mb": 203
+   "used_mb": 5793,
+   "free_mb": 174
   },
   "ram": {
    "total_mb": 32641,
-   "free_mb": 15949
+   "free_mb": 13504
   },
   "ok": true
  },
- "samples_path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\hybrid_stability_samples.jsonl",
+ "samples_path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\hybrid_stability_samples_run7.jsonl",
  "note": "连续≥2 个采样点不可用才计事故；单点抖动只留痕。"
 }

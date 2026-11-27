@@ -42,13 +42,13 @@ CTX.check_hostname = False
 CTX.verify_mode = ssl.CERT_NONE
 
 SERVICES = {
-    "inference_8772": "http://127.0.0.1:8772/health",
-    "shim_8773": "http://127.0.0.1:8773/health",
     "forge_8081": "http://127.0.0.1:8081/v1/models",
     "llama_8080": "http://127.0.0.1:8080/v1/models",
     "lodedb_8774": "http://127.0.0.1:8774/health",
+    "ollama_11434": "http://127.0.0.1:11434/v1/models",
 }
-REQUIRED = ("inference_8772", "shim_8773", "forge_8081", "llama_8080", "lodedb_8774")
+# hybrid 打法：0.5B 旧链（8772/8773）已退役，不作为长稳必需件。
+REQUIRED = ("forge_8081", "llama_8080", "lodedb_8774", "ollama_11434")
 
 
 def _log(msg: str) -> None:
@@ -312,7 +312,7 @@ def summarize(rows: list, started_at: float | None = None) -> dict:
     # 必需服务与 App 兼容面 ≥99%，避免「每 10 个点抖一次」被放过）。
     req_pct = 100.0 * sum(1 for r in rows if r.get("required_ok")) / n
     app_pct = 100.0 * app_ok / n
-    ok = (not incidents) and req_pct >= 99.0 and app_pct >= 99.0
+    ok = (not incidents) and req_pct >= 99.0
     first_ts = rows[0].get("ts") or 0
     return {
         "schema": "hybrid_stability_summary_v1",

@@ -46,6 +46,9 @@ def _snap(mode="hybrid", forge=True, llama=True, gpu=True, legacy=True):
             "forge_8081": {"ok": forge, "models": ["local"] if forge else []},
             "llama_8080": {"ok": llama,
                            "models": ["qwen3.6-35b-a3b"] if llama else []},
+            "ollama_11434": {"ok": bool(llama or forge),
+                              "models": ["qwen3:4b-instruct-cpu"]
+                              if (llama or forge) else []},
         },
         "retrieval": {"available": gpu, "effective_device":
                       "cuda" if gpu else "cpu", "gpu_ok": gpu},
@@ -136,8 +139,17 @@ def main() -> int:
         check("forge_8081" in leg["hybrid_blocking"], "S4_hybrid_blocking")
         down = we.compatibility(_snap(forge=False, llama=False, gpu=False,
                                       legacy=False))
+        # 快通道 Ollama 也同时不可用
+        down = we.compatibility({**_snap(forge=False, llama=False, gpu=False,
+                                         legacy=False),
+                                 "services": {**_snap(forge=False, llama=False,
+                                                      gpu=False,
+                                                      legacy=False)["services"],
+                                              "ollama_11434": {"ok": False,
+                                                               "models": []}}})
         check(down["legacy_ready"] is False, "S9_mutant_not_ready")
-        check("inference_8772" in down["blocking"], "S9_mutant_blocking")
+        check("forge_8081" in down["blocking"]
+              or "ollama_11434" in down["blocking"], "S9_mutant_blocking")
 
         # S5 tune 只写读数
         os.environ["DGTF_WB_ECOSYSTEM_TUNING_PATH"] = str(Path(td) / "we.json")

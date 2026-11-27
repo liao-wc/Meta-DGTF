@@ -44,6 +44,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_FORGE = "http://127.0.0.1:8081/v1"
 DEFAULT_SHIM = "http://127.0.0.1:8773/v1"
 DEFAULT_LLAMA = "http://127.0.0.1:8080/v1"
+DEFAULT_OLLAMA = "http://127.0.0.1:11434/v1"
 DEFAULT_KB = "dgtf_memory/hybrid_knowledge"
 
 
@@ -172,6 +173,11 @@ def llama_url() -> str:
     默认 legacy：不改变现有链路。
     """
     return os.getenv("DGTF_HYBRID_LLAMA_URL", DEFAULT_LLAMA).rstrip("/")
+
+
+def ollama_url() -> str:
+    """快通道 Ollama（Qwen3-4B instruct-cpu）地址。"""
+    return os.getenv("DGTF_HYBRID_OLLAMA_URL", DEFAULT_OLLAMA).rstrip("/")
 
 
 def upstream() -> str:
@@ -311,7 +317,7 @@ def select(force: bool = False, task: str | None = None) -> dict:
                   "base_url": llama_url()},
         "forge": {**_probe_cached(forge_url()), "quality": 2,
                   "base_url": forge_url()},
-        "shim": {**_probe_cached(shim_url()), "quality": 1,
+        "shim": {**_probe_cached(shim_url(), timeout=0.2), "quality": 1,
                  "base_url": shim_url()},
     }
     try:
@@ -468,16 +474,17 @@ def health_snapshot() -> dict:
         "orchestration": _pkg_available("microAgents"),
         "retrieval": _lodedb_reading(),
         "retrieval_service": _probe(retrieval_url() + "/health", timeout=1.5),
-        "shim": _probe(shim_url().replace("/v1", "/v1/models")),
+        "shim": _probe(shim_url().replace("/v1", "/v1/models"), timeout=0.3),
         # llama-server（Qwen3.6-35B-A3B）—— 端口 8080，OpenAI 兼容
         "llama": _probe(llama_url().replace("/v1", "/v1/models"), timeout=3.0),
+        "ollama": _probe(ollama_url().replace("/v1", "/v1/models"), timeout=2.0),
         "upstream": upstream(),
         "auto": auto_enabled(),
         "policy": policy(),
         "selection": sel,
         "paths": {"forge": forge_url(), "shim": shim_url(),
-                  "llama": llama_url(), "kb": str(kb_path()),
-                  "retrieval": retrieval_url()},
+                  "llama": llama_url(), "ollama": ollama_url(),
+                  "kb": str(kb_path()), "retrieval": retrieval_url()},
     }
 
 
@@ -493,7 +500,8 @@ def preset_overrides(task: str | None = None) -> dict:
         return {}
     sel = select(task=task)
     is_llama = str(sel.get("upstream") or "") == "llama"
-    model = "qwen3.6-35b-a3b" if is_llama else "local"
+    model = ("qwen3.6-35b-a3b" if is_llama
+             else "qwen3:4b-instruct-cpu")
     return {
         "api.base_url": primary_base_url(task=task),
         "api.key": "local-shim",

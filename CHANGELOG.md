@@ -18,6 +18,7 @@
 【引擎 V2.4.3｜2026-11-25｜元层补刀：主调用零产出时只问决策，crystallize 0.5→0.75】
 【引擎 V2.4.2｜2026-11-25｜resume-ckpt 真正生效：断点续跑不再重跑已完成层】
 【引擎 V2.4.1｜2026-11-23｜当前生产引擎】
+【App 2.16.125｜2026-11-28｜Strict playbook: retire 0.5B, Ollama 4B fast, wackMall 35B】
 【App 2.16.124｜2026-11-28｜WB hybrid self-heal + four-line smoke + headless stability】
 【App 2.16.123｜2026-11-28｜WorkBuddy hybrid deploy: full chain + dynamic routing】
 【App 2.16.122｜2026-11-27｜混合本地链路 + DNT 接入 SA】

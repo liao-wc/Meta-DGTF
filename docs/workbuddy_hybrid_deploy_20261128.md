@@ -1,5 +1,9 @@
 # WorkBuddy 纯本地生态链路 · 混合系统模式部署（2026-11-28）
 
+> **2026-11-28 04:30 严格打法迁移**：0.5B 已停，快速通道改 Qwen3-4B + Ollama（CPU pinned），
+> 主推理改 35B CUDA MoE offload；wackMall-hybrid 本地构建中。详见
+> `docs/playbook_migration_20261128.md`。下文 §1–§4 的 0.5B/纯 CPU 描述为迁移前历史记录。
+
 来源：DeepSeek 分享 `on7nux9xjc8najycqs`（语言语义层 + 外挂打法）、
 WorkBuddy 分享页 `w5StoaAcoy7L4Ga9UrMbAv`（本机生态工具面）。
 承接：`docs/hybrid_chain_20261127.md`、`docs/打法对齐_语言语义层与外挂_20261128.md`。
