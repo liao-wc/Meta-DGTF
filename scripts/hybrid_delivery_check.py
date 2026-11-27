@@ -25,6 +25,7 @@ import json
 import re
 import socket
 import ssl
+import subprocess
 import sys
 import time
 import urllib.parse
@@ -122,7 +123,7 @@ def _visible_windows_for(pids):
 
 
 def _chain_pids():
-    """读 /api/health 里已知的 App pid + watchdog state pid；不额外扫全表。"""
+    """watchdog state + 按命令行扫描链路进程，避免只查少数 PID 漏掉可见窗口。"""
     pids = set()
     try:
         st = json.loads(WATCHDOG_STATE.read_text(encoding="utf-8") or "{}")
@@ -131,7 +132,22 @@ def _chain_pids():
                 pids.add(int(v["pid"]))
     except Exception:
         pass
-    # App pid 从 health 读（服务端返回 app 段不带 pid；用 netstat 不行）
+    ps = ("Get-CimInstance Win32_Process | Where-Object { "
+          "$_.CommandLine -match 'dgtf_app[\\\\/]server.py|workbuddy_chain|"
+          "forge.proxy|lodedb_service|llama-server|hybrid_stability' } | "
+          "Select-Object -ExpandProperty ProcessId")
+    try:
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        out = subprocess.run(["powershell", "-NoProfile", "-NonInteractive",
+                              "-Command", ps], capture_output=True, text=True,
+                             encoding="utf-8", errors="replace", timeout=20,
+                             creationflags=flags)
+        for line in (out.stdout or "").splitlines():
+            line = line.strip()
+            if line.isdigit():
+                pids.add(int(line))
+    except Exception:
+        pass
     return pids
 
 
