@@ -1,0 +1,144 @@
+# -*- coding: utf-8 -*-
+"""混合本地链路 · 四通道冒烟判据（Windows 适配版）
+
+对应 DeepSeek 分享链接里的 `smoke_test.py`，但按本机实际链路改造：
+
+    legacy  App/引擎 → 8773(shim) → 8772(torch 推理)      [默认，不动]
+    hybrid  App/引擎 → 8081(Forge 护栏) → 8773 → 8772
+                                  + LodeDB(cuda 嵌入) + microAgents 编排
+
+判据（每条有牙：缺包 / 服务不在 / 嵌入回退 CPU 都必须判红）：
+  S1 8772 推理服务健康
+  S2 8773 shim 的 /v1/models 与 chat 通道
+  S3 Forge Proxy 8081 透传（模型列表 + chat）
+  S4 LodeDB effective_device == cuda，且写入/检索可用
+  S5 microAgents 可导入
+  S6 hybrid_chain 快照四通道 + 开关隔离（legacy 不产出覆盖）
+  S7 DNT 软件代理三态 + L5 开关隔离（DNT_SA=0 答案逐字不变）
+"""
+from __future__ import annotations
+
+import copy
+import json
+import os
+import sys
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+FAILS = []
+
+
+def check(name, fn):
+    try:
+        detail = fn()
+        print(f"  PASS  {name:<34} {detail or ''}")
+        return True
+    except Exception as e:
+        print(f"  FAIL  {name:<34} {type(e).__name__}: {str(e)[:120]}")
+        FAILS.append(name)
+        return False
+
+
+def get_json(url, timeout=4):
+    with urllib.request.urlopen(url, timeout=timeout) as r:
+        return json.loads(r.read())
+
+
+def post_json(url, payload, timeout=40):
+    req = urllib.request.Request(
+        url, data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read())
+
+
+def main():
+    print("=== 混合本地链路 · 四通道冒烟 ===")
+    from dgtf_app import hybrid_chain as hc
+    snap = hc.health_snapshot()
+    print(f"  mode={snap['mode']}  hybrid_ready={hc.hybrid_ready()}")
+
+    check("S1 8772 推理服务", lambda: (
+        lambda d: f"status={d.get('status')}" if d.get("ok") else (_ for _ in ()).throw(
+            AssertionError("service not ok")))(
+            get_json("http://127.0.0.1:8772/health")))
+
+    check("S2 8773 shim /v1/models", lambda: (
+        lambda d: f"models={[x['id'] for x in d.get('data', [])]}" if d.get("data") else
+        (_ for _ in ()).throw(AssertionError("no models")))(
+            get_json("http://127.0.0.1:8773/v1/models")))
+
+    def s3():
+        d = get_json("http://127.0.0.1:8081/v1/models")
+        ids = [x["id"] for x in d.get("data", [])]
+        assert ids, "Forge proxy has no models"
+        r = post_json("http://127.0.0.1:8081/v1/chat/completions",
+                      {"model": ids[0], "messages": [{"role": "user", "content": "Say OK"}],
+                       "max_tokens": 16})
+        assert r.get("choices"), "Forge chat returned no choices"
+        return f"models={ids} choices={len(r['choices'])}"
+    check("S3 Forge Proxy 8081 透传", s3)
+
+    def s4():
+        from lodedb import LodeDB
+        db_path = ROOT / "tmp" / "hybrid_kb_smoke"
+        with LodeDB(str(db_path), model="minilm") as db:
+            dev = db.embedding_resolution.effective_device
+            assert dev == "cuda", f"embedding on {dev}, expected cuda"
+            db.add("Qwen3.6-35B-A3B 是 35B 总参数、3B 激活的 MoE 模型。")
+            hits = db.search("激活参数", k=1)
+        assert hits, "LodeDB search returned nothing"
+        return f"device={dev} hits={len(hits)}"
+    check("S4 LodeDB GPU 嵌入", s4)
+
+    check("S5 microAgents 编排层", lambda: (
+        lambda m: f"version={getattr(m, '__version__', '?')}")(
+            __import__("microAgents")))
+
+    def s6():
+        old = os.environ.get("DGTF_LOCAL_CHAIN")
+        try:
+            os.environ["DGTF_LOCAL_CHAIN"] = "legacy"
+            assert hc.preset_overrides() == {}, "legacy 不应产出覆盖"
+            os.environ["DGTF_LOCAL_CHAIN"] = "hybrid"
+            ov = hc.preset_overrides()
+            assert ov.get("api.base_url", "").endswith("/v1"), "hybrid 覆盖缺失"
+            return f"hybrid_url={ov['api.base_url']}"
+        finally:
+            if old is None:
+                os.environ.pop("DGTF_LOCAL_CHAIN", None)
+            else:
+                os.environ["DGTF_LOCAL_CHAIN"] = old
+    check("S6 开关隔离（legacy 零覆盖）", s6)
+
+    def s7():
+        from dgtf_super_agent.src.dgtf_arch import dnt_phase as dp, engine
+        old = os.environ.get("DNT_SA")
+        try:
+            assert dp.decide("激活参数是多少", [])["state"] == dp.ST_UNDECIDED
+            assert dp.decide("激活参数是多少", ["3B 激活参数"])["state"] == dp.ST_COMMIT
+            r = engine.engine_result(name="dry", ok=True, answer="OK")
+            os.environ["DNT_SA"] = "0"
+            a = engine._attach_dnt(copy.deepcopy(r), {"task": "t"}, {"task": "t"})
+            os.environ["DNT_SA"] = "1"
+            b = engine._attach_dnt(copy.deepcopy(r), {"task": "t"}, {"task": "t"})
+            assert "dnt" not in a.get("meta", {}), "DNT_SA=0 不应有 trace"
+            assert b.get("meta", {}).get("dnt"), "DNT_SA=1 缺少 trace"
+            assert a["answer"] == b["answer"] == "OK", "答案被改动"
+            return "3-state OK, answer unchanged"
+        finally:
+            if old is None:
+                os.environ.pop("DNT_SA", None)
+            else:
+                os.environ["DNT_SA"] = old
+    check("S7 DNT 三态 + L5 隔离", s7)
+
+    print("\nRESULT " + ("PASS" if not FAILS else f"FAIL ({len(FAILS)}: {', '.join(FAILS)})"))
+    return 0 if not FAILS else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

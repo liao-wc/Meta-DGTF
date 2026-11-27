@@ -1,3 +1,9 @@
+【混合本地链路 + DNT 接入 SA（2026-11-27）】· 引擎 V2.4.5 · 默认 legacy 不变
+【链路】新增 dgtf_app/hybrid_chain.py：DGTF_LOCAL_CHAIN=legacy|hybrid 开关 + 四通道健康快照；hybrid 走 8081(Forge 护栏) → 8773(shim) → 8772(推理)，默认 legacy 产出零覆盖。server.py /api/health 只加 hybrid_chain 读数，不动现有字段。
+【检索】dgtf_arch/retrieval.py 在 hybrid 下优先用 LodeDB(cuda 嵌入) 作为检索源；effective_device!=cuda 直接返回空，绝不静默用 CPU 结果冒充。架构内核不 import dgtf_app（判据红线），只读环境变量。
+【DNT】新增 dgtf_arch/dnt_phase.py：五原语的软件代理（&支撑度分歧 / 0三态留白 / 1 commit三态 / ing新颖性饱和 / /正向许可）；DNT_SA=1 时只在 L5 engine_result.meta 挂 trace，不改 answer/backend/stop_reason。11 层契约与 32 chat golden case 逐字不变。
+【环境】链接（DeepSeek share vz0spvku5mwvicnn9j）是 Linux+CUDA 编译脚本，本机 Windows 无 WSL/cmake/nvcc；Ollama 安装包被 GitHub 阻断。按用户确认走 Windows 原生适配：pip 装 lodedb[torch]/forge-guardrails/microAgents（清华源），复用现有 8772 作推理后端。21GB Qwen3.6-35B-A3B 与 llama-wackMall-hybrid 未落地，边界写进 docs/hybrid_chain_20261127.md。
+【判据】新增 scripts/test_hybrid_chain.py（S1–S7 全 PASS：四通道 + 开关隔离 + DNT 三态答案不变）；SA 五判据全 PASS（architecture_contract/chat_parity/run_contract/dispatch_policy/engine_takeover）；本地链路 test_local_chain 43/43 + openai_shim 36/36 + max_new_cap 23/23。预设文件按生成源重生成（修复既有 answer_assembly 漂移），未改判据。
 【SA V0.15.2（2026-11-25，方向 B/C/D · graph 回退可观测 + 确定性短路 + bandit 影子）】· 引擎 V2.4.5
 【B】gates.py 新增 graph_fallback_reason（纯函数：overlength/temperature_or_sampling/graph_error/unknown）；service.py graph 异常分支记 graph_fallbacks + by_reason 读数，走 /metrics 出口。**不改 cap、不改 graph 门槛、不改生成行为**（历史 64↔224↔640 截断教训：cap 已充分校准，不再动）。e2e 复验 86.9s（基线 486s），性能无回归。
 【C】review.py 新增 deterministic_fastpath：内置规则**已判否**时才短路、跳过外部真值源（省 LLM 调用）；判过必须经外部确认，守住「零 LLM 不许判达成」红线；短路留痕 + 外部调用计数。默认 opt-in，不改现有执行路径。
@@ -12,6 +18,7 @@
 【引擎 V2.4.3｜2026-11-25｜元层补刀：主调用零产出时只问决策，crystallize 0.5→0.75】
 【引擎 V2.4.2｜2026-11-25｜resume-ckpt 真正生效：断点续跑不再重跑已完成层】
 【引擎 V2.4.1｜2026-11-23｜当前生产引擎】
+【App 2.16.122｜2026-11-27｜混合本地链路 + DNT 接入 SA】
 【App 2.16.121｜2026-11-24｜GATE ENV FIX 门禁解释器自选+提案合并+发版前置校验】
 【App 2.16.120｜2026-11-24｜版本同步】
 【App 2.16.68｜2026-11-24｜抖音 Day01 成片 + 精确文本点击】

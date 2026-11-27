@@ -497,6 +497,31 @@ def _make(name: str, registry):
     return DGTFNativeEngine(registry, intent="native")
 
 
+def _attach_dnt(res: dict, exec_plan: dict, ctx: dict) -> dict:
+    """DNT 五原语的 L5 执行读数，只进 meta，不改 answer/backend/stop_reason。
+
+    ★ DNT_SA 默认关：32 个 chat parity golden case 逐字不变。
+      开启后只追加 meta['dnt']，不动任何稳定出口字段。
+    """
+    try:
+        try:
+            from . import dnt_phase as dp
+        except ImportError:  # 直接 import engine 模块（无父包上下文）时兜底
+            from dgtf_super_agent.src.dgtf_arch import dnt_phase as dp
+        if not dp.enabled():
+            return res
+        task = str((ctx or {}).get("task") or (exec_plan or {}).get("task") or "")
+        ev = list((ctx or {}).get("evidence") or res.get("evidence") or [])
+        p = dp.plan(task, ev, cfg={
+            "history": (ctx or {}).get("dnt_history") or [],
+            "patience": (ctx or {}).get("dnt_patience"),
+        })
+        res.setdefault("meta", {})["dnt"] = dp.trace(p)
+    except Exception:
+        pass  # 可选层，绝不拖垮 L5
+    return res
+
+
 def run_engine(exec_plan: dict, registry, ctx: dict, emit=None) -> dict:
     """只保留 dgtf_native / kernel_engine / dry 三个适配器。
 
@@ -560,12 +585,12 @@ def run_engine(exec_plan: dict, registry, ctx: dict, emit=None) -> dict:
         pass
 
     if res.get("ok") or intent == "backend_chain":
-        return res
+        return _attach_dnt(res, exec_plan, ctx)
     chain = list((exec_plan.get("dispatch_plan") or {}).get("chain") or [])
     failed = str(res.get("backend") or "")
     fallback_chain = [x for x in chain if x and x != failed]
     if not fallback_chain:
-        return res
+        return _attach_dnt(res, exec_plan, ctx)
     fb_plan = copy.deepcopy(exec_plan)
     fb_plan["engine"] = "backend_chain"
     fb_plan["dispatch_plan"] = dict(fb_plan.get("dispatch_plan") or {})
@@ -579,4 +604,4 @@ def run_engine(exec_plan: dict, registry, ctx: dict, emit=None) -> dict:
         fb.setdefault("meta", {})["engine_intent"] = "backend_chain"
     except Exception:
         pass
-    return fb
+    return _attach_dnt(fb, exec_plan, ctx)
