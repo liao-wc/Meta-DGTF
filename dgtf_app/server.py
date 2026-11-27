@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.121"
+APP_VERSION = "2.16.122"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -15645,6 +15645,16 @@ def _local_chain_snapshot(engine=None, version="", max_age=None):
                 "reasons": {"local_chain": "读数失败"}}
 
 
+def _hybrid_chain_snapshot() -> dict:
+    """混合链路读数（/api/health 用）；缺包 / 服务不在都只报数，不拖垮 health。"""
+    try:
+        from dgtf_app import hybrid_chain as hc
+        return hc.health_snapshot()
+    except Exception as exc:  # noqa: BLE001
+        return {"mode": "legacy", "ok": None,
+                "error": "%s: %s" % (type(exc).__name__, exc)}
+
+
 def _local_llm_watchdog_ensure() -> bool:
     """确保**两段**本地服务的守护线程在跑（auto/on；off 时显式不启动）。
 
@@ -16281,6 +16291,19 @@ def _closed_loop_queue_worker_loop():
                         for r in results]
             except Exception:
                 _unify_results = results
+            # [2026-11-25 融合 P0-1] 省 Token 兄弟臂：默认关，零行为差。
+            try:
+                from dgtf_app import token_router as _tr
+                if _tr.enabled():
+                    _rr = [_tr.route(str(r.get("answer") or ""), task)
+                           for r in _unify_results]
+                    _unify_results = [dict(r, answer=x["text"])
+                                      for r, x in zip(_unify_results, _rr)]
+                    for _x in _rr:
+                        _tr.record_outcome(req.get("id"), _x["arm"],
+                                           _x["before"], _x["after"])
+            except Exception:
+                pass
             unified = _loop_unify(task, _unify_results)
             labels = "+".join(str(r.get("session_name") or "") for r in results)
             ids = ",".join(str(r.get("session_id") or "") for r in results)
@@ -16560,6 +16583,10 @@ def _app_health():
         #   endpoint_kind=local 时引擎的 api.base_url 指向本地链路；read 不到
         #   的字段给 null + reasons，不写 0、不假装有（见 local_chain.health()）。
         "local_chain": _local_chain_snapshot(eng, ver),
+        # ★ 混合链路读数（2026-11-27）：默认 legacy 不改任何行为；
+        #   DGTF_LOCAL_CHAIN=hybrid 时才把 Forge/LodeDB/microAgents 接进来。
+        #   只读快照，不写配置、不写产物。
+        "hybrid_chain": _hybrid_chain_snapshot(),
         "local_autonomy": _la or {"ok": False, "error": "status_unavailable"},
         "eml": _eml_status(),
         "mapping": {
@@ -23283,6 +23310,41 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_cadf:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_cadf)}, 500)
+        if p == "/api/super_agent/token_router":
+            try:
+                from dgtf_app import token_router as _tr
+                return self._json(_tr.status())
+            except Exception as _exc_tr:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_tr)}, 500)
+        if p == "/api/super_agent/error_correction":
+            try:
+                from dgtf_app import error_correction_capture as _ecc
+                return self._json(_ecc.status())
+            except Exception as _exc_ec:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_ec)}, 500)
+        if p == "/api/super_agent/adapter_pool":
+            try:
+                from dgtf_app import adapter_pool as _ap
+                return self._json(_ap.status())
+            except Exception as _exc_ap:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_ap)}, 500)
+        if p == "/api/self/workbuddy_skills":
+            try:
+                from dgtf_super_agent.src import workbuddy_skills as _ws
+                return self._json(_ws.status())
+            except Exception as _exc_ws:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_ws)}, 500)
+        if p == "/api/self/audit_recorder":
+            try:
+                from dgtf_super_agent.src import audit_recorder as _ar
+                return self._json(_ar.status())
+            except Exception as _exc_ar:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_ar)}, 500)
         if p == "/api/super_agent/human_confirmations":
             try:
                 # ★ 2026-11-17：前端用 POST 保存勾选/备注，但这里**只实现了 GET**

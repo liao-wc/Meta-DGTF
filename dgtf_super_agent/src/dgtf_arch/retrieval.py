@@ -8,6 +8,7 @@ This is L5/L6 input material, not an answer generator:
 """
 from __future__ import annotations
 
+import os
 import re
 import time
 from pathlib import Path
@@ -106,6 +107,39 @@ def _local_knowledge(query: str, limit: int = 3) -> list:
     return out
 
 
+def _lodedb_knowledge(query: str, limit: int = 3) -> list:
+    """hybrid 链路的 GPU 嵌入检索（LodeDB）。
+
+    ★ 只在 DGTF_LOCAL_CHAIN=hybrid 时启用；嵌入设备不是 cuda 就直接返回空，
+      绝不静默用 CPU 结果冒充（链接部署里最容易失败的环节）。
+    返回形状与 _local_knowledge 一致，调用方无需改动。
+    """
+    import os
+    if str(os.getenv("DGTF_LOCAL_CHAIN", "legacy")).strip().lower() != "hybrid":
+        return []
+    try:
+        # ★ 不 import dgtf_app：架构内核顶层禁止依赖 App（判据红线）。
+        #   这里只读环境变量与 lodedb，路径规则与 hybrid_chain.kb_path() 保持一致。
+        from lodedb import LodeDB
+        kb = Path(os.getenv("DGTF_HYBRID_LODEDb_PATH", "dgtf_memory/hybrid_knowledge"))
+        if not kb.is_absolute():
+            kb = Path(__file__).resolve().parents[3] / kb
+        with LodeDB(str(kb), model="minilm") as db:
+            if db.embedding_resolution.effective_device != "cuda":
+                return []  # 绝不静默接受 CPU 嵌入
+            hits = db.search(str(query or "")[:500], k=max(1, int(limit or 3)))
+        out = []
+        for h in hits or []:
+            doc = getattr(h, "document", None) or getattr(h, "text", None) or ""
+            score = getattr(h, "score", None)
+            out.append({"title": "LodeDB", "claim": str(doc)[:600],
+                        "content": str(doc)[:600], "score": score,
+                        "source": "lodedb"})
+        return out
+    except Exception:
+        return []
+
+
 def _refresh_http(query: str, limit: int = 3) -> list:
     try:
         from dgtf_super_agent.src.dgtf_v2_port.agent_bridge import refresh_knowledge_http
@@ -131,7 +165,11 @@ def layer_retrieval(task: str, mode: str = "auto", root=".", limit: int = 3,
     if hit is not None:
         return dict(hit)
     items, source = [], "local"
-    if mode in ("auto", "web"):
+    # ★ hybrid 模式优先走 LodeDB(cuda 嵌入)；legacy 下 _lodedb_knowledge 立即返回 []
+    items = _lodedb_knowledge(q, limit)
+    if items:
+        source = "lodedb"
+    if not items and mode in ("auto", "web"):
         items = _refresh_http(q, limit)
         source = "http" if items else "local"
     if not items:
