@@ -16,6 +16,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ENV_PY = ROOT / "local_model" / "envs" / "dgtf_llm_env" / "Scripts" / "python.exe"
+# ★ 2026-11-28：sidecar 用 pythonw 跑。python.exe 有控制台，会被同进程组的 Ctrl+C
+#   （发版门禁 / 终端退出）连带打断；pythonw 无控制台，日志仍走文件。
+ENV_PYW = ROOT / "local_model" / "envs" / "dgtf_llm_env" / "Scripts" / "pythonw.exe"
+RUN_PY = ENV_PYW if ENV_PYW.is_file() else ENV_PY
 STATE = ROOT / "dgtf_memory" / "workbuddy_chain_watchdog_state.json"
 LOG = ROOT / "dgtf_memory" / "workbuddy_chain_watchdog.log"
 BACKOFF = (60, 120, 300, 600)
@@ -28,12 +32,12 @@ TARGETS = [
      "log": ROOT / "tmp" / "llama_server.log"},
     {"id": "forge_8081", "url": "http://127.0.0.1:8081/v1/models",
      "port": 8081, "grace": 45,
-     "cmd": [str(ENV_PY), "-m", "forge.proxy", "--backend-url", "http://127.0.0.1:8773/v1",
+     "cmd": [str(RUN_PY), "-m", "forge.proxy", "--backend-url", "http://127.0.0.1:8773/v1",
              "--backend", "openai", "--model", "local", "--host", "127.0.0.1", "--port", "8081"],
      "log": ROOT / "tmp" / "forge_8081.log"},
     {"id": "lodedb_8774", "url": "http://127.0.0.1:8774/health",
      "port": 8774, "grace": 30,
-     "cmd": [str(ENV_PY), str(ROOT / "scripts" / "local_model" / "lodedb_service.py"), "--port", "8774"],
+     "cmd": [str(RUN_PY), str(ROOT / "scripts" / "local_model" / "lodedb_service.py"), "--port", "8774"],
      "log": ROOT / "tmp" / "lodedb_8774.log"},
 ]
 
