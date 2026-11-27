@@ -853,6 +853,19 @@ def start_task(question: str, opts: dict | None = None,
             _merged = None
         opts["_config"] = _merged or str(_pp)
     overrides = opts.pop("overrides", None)
+    # ★ 2026-11-28：WorkBuddy SA-本地混合链路真实接线。
+    #   DGTF_LOCAL_CHAIN=hybrid 时把 hybrid 缺省覆盖补进任务配置；显式用户覆盖优先。
+    #   legacy 模式原样返回（默认零行为差）。
+    try:
+        import hybrid_chain as _hc
+        if _hc.mode() == "hybrid":
+            overrides = _hc.engine_overrides(
+                overrides if isinstance(overrides, dict) else {},
+                task=question)
+            # 纯本地链路：不用外部联网检索（Tavily/DeepSeek Search 都可能计费）。
+            opts["web"] = "off"
+    except Exception:  # noqa: BLE001
+        pass
     if isinstance(overrides, dict) and overrides:
         import params as _P
         _cfg = _P.build_temp_config(overrides, RUNS_DIR / f"{tid}.yaml")
@@ -994,6 +1007,24 @@ def _run(tid: str) -> None:
     env.update(load_dotenv())
     env.setdefault("PYTHONIOENCODING", "utf-8")
     env.setdefault("PYTHONUTF8", "1")
+    # ★ 混合部署：引擎子进程也走本地端点（否则 .env 的云端 DGTF_BASE_URL 会盖过
+    #   temp config）。显式按任务复杂度选 llama/forge/shim，纯本地、零云花费。
+    try:
+        import hybrid_chain as _hc
+        if _hc.mode() == "hybrid":
+            _ov = _hc.engine_overrides({}, task=task.get("question") or "")
+            _base = str(_ov.get("api.base_url") or "")
+            _model = str(_ov.get("api.default_model") or "local")
+            if _base:
+                env["DGTF_BASE_URL"] = _base
+                env["Super_Agent_BASE_URL"] = _base
+            env["DGTF_MODEL"] = _model
+            env["Super_Agent_MODEL"] = _model
+            for _k in ("DGTF_API_KEY", "DEEPSEEK_API_KEY", "OPENAI_API_KEY",
+                       "Super_Agent_API_KEY"):
+                env[_k] = "local-shim"
+    except Exception:  # noqa: BLE001
+        pass
 
     task["started_at"] = time.time()
     log_path = Path(task["log"])
