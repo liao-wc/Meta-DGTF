@@ -28,13 +28,21 @@ NL = chr(10)
 TARGETS = [
     {"id": "llama_8080", "url": "http://127.0.0.1:8080/v1/models",
      "port": 8080, "grace": 150,
-     "cmd": [str(ENV_PY), str(ROOT / "scripts" / "local_model" / "start_llama_server.py"), "--port", "8080"],
-     "log": ROOT / "tmp" / "llama_server.log"},
+     "cmd": [str(ENV_PY), str(ROOT / "scripts" / "local_model" / (
+         "start_wackmall.py" if (ROOT / "tools" / "llama-wackMall-hybrid-full"
+                                  / "build-main-sm75-ninja" / "bin"
+                                  / "llama-server.exe").is_file()
+         else "start_llama_server.py")), "--port", "8080"],
+     "log": ROOT / "tmp" / "wackmall_server.log"},
     {"id": "forge_8081", "url": "http://127.0.0.1:8081/v1/models",
      "port": 8081, "grace": 45,
-     "cmd": [str(RUN_PY), "-m", "forge.proxy", "--backend-url", "http://127.0.0.1:8773/v1",
-             "--backend", "openai", "--model", "local", "--host", "127.0.0.1", "--port", "8081"],
+     "cmd": [str(RUN_PY), "-m", "forge.proxy", "--backend-url", "http://127.0.0.1:11434/v1",
+             "--backend", "openai", "--model", "qwen3:4b-instruct-cpu", "--host", "127.0.0.1", "--port", "8081"],
      "log": ROOT / "tmp" / "forge_8081.log"},
+    {"id": "ollama_11434", "url": "http://127.0.0.1:11434/v1/models",
+     "port": 11434, "grace": 30,
+     "cmd": [str(ROOT / "tools" / "ollama" / "ollama.exe"), "serve"],
+     "log": ROOT / "tmp" / "ollama_serve.log"},
     {"id": "lodedb_8774", "url": "http://127.0.0.1:8774/health",
      "port": 8774, "grace": 30,
      "cmd": [str(RUN_PY), str(ROOT / "scripts" / "local_model" / "lodedb_service.py"), "--port", "8774"],

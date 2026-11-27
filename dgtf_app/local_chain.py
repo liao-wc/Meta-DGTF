@@ -87,9 +87,23 @@ PENDING_STATUSES = ("loading",)
 
 # ── 模式 ─────────────────────────────────────────────────────────
 def resolve_mode(raw=None) -> str:
-    """把 CLI/env 的原始值归一成 auto/on/off（未知值按 auto，保持旧行为）。"""
+    """把 CLI/env 的原始值归一成 auto/on/off（未知值按 auto）。
+
+    ★ 2026-11-28：hybrid 部署下 0.5B 旧本地链（8772/8773）已退役，
+    默认不再自动拉起；显式 --local-chain-watchdog auto/on 仍可覆盖。
+    """
     if raw is None:
         raw = os.environ.get(ENV_MODE, "")
+        if not str(raw or "").strip():
+            try:
+                try:
+                    import hybrid_chain as _hc
+                except Exception:  # noqa: BLE001
+                    from dgtf_app import hybrid_chain as _hc
+                if _hc.mode() == "hybrid":
+                    return "off"
+            except Exception:  # noqa: BLE001
+                pass
     key = str(raw or "").strip().lower()
     return _MODE_ALIASES.get(key, "auto")
 

@@ -48,7 +48,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--min-samples", type=int, default=60)
     ap.add_argument("--samples", default=str(
-        ROOT / "dgtf_memory" / "hybrid_stability_samples_run3.jsonl"))
+        ROOT / "dgtf_memory" / "hybrid_stability_samples_run7.jsonl"))
     ap.add_argument("--summary", default=str(STABILITY))
     ap.add_argument("--skip-smoke", action="store_true")
     args = ap.parse_args(argv)

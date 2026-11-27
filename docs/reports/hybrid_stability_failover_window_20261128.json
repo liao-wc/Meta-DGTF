@@ -1,0 +1,182 @@
+{
+ "schema": "hybrid_stability_summary_v1",
+ "ok": false,
+ "started_at": 1795808883.4314437,
+ "finished_at": 1795809772.460259,
+ "duration_s": 861.2,
+ "samples": 29,
+ "required_services": {
+  "inference_8772": {
+   "ok": 29,
+   "n": 29,
+   "pct": 100.0
+  },
+  "shim_8773": {
+   "ok": 29,
+   "n": 29,
+   "pct": 100.0
+  },
+  "forge_8081": {
+   "ok": 29,
+   "n": 29,
+   "pct": 100.0
+  },
+  "llama_8080": {
+   "ok": 23,
+   "n": 29,
+   "pct": 79.31
+  },
+  "lodedb_8774": {
+   "ok": 29,
+   "n": 29,
+   "pct": 100.0
+  }
+ },
+ "required_ok_pct": 79.31,
+ "app_hybrid_ready_pct": 100.0,
+ "watchdog_healthy_pct": 100.0,
+ "selection_counts": {
+  "llama": 24,
+  "forge": 5
+ },
+ "incidents": [
+  {
+   "kind": "service",
+   "id": "llama_8080",
+   "start": "2026-11-28T03:57:41",
+   "end": "2026-11-28T03:58:42",
+   "samples": 2
+  },
+  {
+   "kind": "service",
+   "id": "llama_8080",
+   "start": "2026-11-28T03:59:44",
+   "end": "2026-11-28T04:01:54",
+   "samples": 4
+  }
+ ],
+ "min_gpu_free_mb": 46,
+ "max_gpu_used_mb": 5921,
+ "min_ram_free_mb": 5538,
+ "latency_ms": {
+  "inference_8772": {
+   "n": 29,
+   "avg": 11.0,
+   "p50": 5.6,
+   "p95": 26.0,
+   "max": 26.0
+  },
+  "shim_8773": {
+   "n": 29,
+   "avg": 8.0,
+   "p50": 2.6,
+   "p95": 18.9,
+   "max": 21.0
+  },
+  "forge_8081": {
+   "n": 29,
+   "avg": 10.9,
+   "p50": 7.9,
+   "p95": 20.8,
+   "max": 24.4
+  },
+  "llama_8080": {
+   "n": 29,
+   "avg": 235.2,
+   "p50": 2.3,
+   "p95": 2038.6,
+   "max": 2049.7
+  },
+  "lodedb_8774": {
+   "n": 29,
+   "avg": 5.8,
+   "p50": 3.2,
+   "p95": 15.3,
+   "max": 15.3
+  }
+ },
+ "app_ecosystem_latency_ms": {
+  "n": 29,
+  "avg": 359.9,
+  "p50": 182.3,
+  "p95": 364.2,
+  "max": 5748.7
+ },
+ "watchdog_state_age_s": {
+  "n": 29,
+  "avg": 8.4,
+  "p50": 10.0,
+  "p95": 19.3,
+  "max": 19.8
+ },
+ "last": {
+  "schema": "hybrid_stability_sample_v1",
+  "ts": 1795809744.6384983,
+  "iso": "2026-11-28T04:02:24",
+  "services": {
+   "inference_8772": true,
+   "shim_8773": true,
+   "forge_8081": true,
+   "llama_8080": true,
+   "lodedb_8774": true
+  },
+  "service_ms": {
+   "inference_8772": 3.4,
+   "shim_8773": 2.3,
+   "forge_8081": 11.9,
+   "llama_8080": 2.3,
+   "lodedb_8774": 3.4
+  },
+  "required_ok": true,
+  "app": {
+   "ok": true,
+   "mode": "hybrid",
+   "auto": true,
+   "policy": "balanced",
+   "legacy_ready": true,
+   "hybrid_ready": true,
+   "sa_ready": true,
+   "blocking": [],
+   "checklist_ok": 10,
+   "checklist_n": 10,
+   "selection": {
+    "upstream": "llama",
+    "reason": "auto:balanced",
+    "base_url": "http://127.0.0.1:8080/v1"
+   },
+   "ms": 152.3
+  },
+  "watchdog": {
+   "state_age_s": 13.0,
+   "ok": true,
+   "targets": {
+    "llama_8080": {
+     "fails": 0,
+     "last_ok": 1795809731.509091,
+     "pid": 2876
+    },
+    "forge_8081": {
+     "fails": 0,
+     "last_ok": 1795809731.509091,
+     "pid": 28212
+    },
+    "lodedb_8774": {
+     "fails": 0,
+     "last_ok": 1795809731.509091,
+     "pid": 6852
+    }
+   }
+  },
+  "gpu": {
+   "used_mb": 5843,
+   "free_mb": 124
+  },
+  "ram": {
+   "total_mb": 32641,
+   "free_mb": 9910
+  },
+  "ok": true
+ },
+ "samples_path": "dgtf_memory\\hybrid_stability_samples_run3.jsonl",
+ "note": "连续≥2 个采样点不可用才计事故；单点抖动只留痕。"
+}

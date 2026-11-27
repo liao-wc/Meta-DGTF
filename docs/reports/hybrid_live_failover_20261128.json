@@ -1,0 +1,308 @@
+{
+ "schema": "hybrid_live_failover_v1",
+ "at": 1795809569.4411132,
+ "at_iso": "2026-11-28T03:59:29",
+ "steps": [
+  {
+   "name": "before",
+   "t": 0.4,
+   "selection": {
+    "auto": true,
+    "policy": "balanced",
+    "upstream": "llama",
+    "base_url": "http://127.0.0.1:8080/v1",
+    "reason": "auto:balanced",
+    "candidates": {
+     "llama": {
+      "ok": true,
+      "ms": 1.8,
+      "models": [
+       "D:\\Meta-DGTF-道生三阶模型\\local_model\\models\\Qwen3.6-35B-A3B-GGUF\\Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"
+      ],
+      "url": "http://127.0.0.1:8080/v1/models",
+      "quality": 3,
+      "base_url": "http://127.0.0.1:8080/v1"
+     },
+     "forge": {
+      "ok": true,
+      "ms": 11.1,
+      "models": [
+       "local"
+      ],
+      "url": "http://127.0.0.1:8081/v1/models",
+      "quality": 2,
+      "base_url": "http://127.0.0.1:8081/v1"
+     },
+     "shim": {
+      "ok": true,
+      "ms": 20.8,
+      "models": [
+       "local"
+      ],
+      "url": "http://127.0.0.1:8773/v1/models",
+      "quality": 1,
+      "base_url": "http://127.0.0.1:8773/v1"
+     }
+    },
+    "at": 1795809565.7997143
+   },
+   "llama_up": true
+  },
+  {
+   "name": "kill",
+   "t": 1.4,
+   "pids": [
+    28592
+   ],
+   "detail": [
+    {
+     "pid": 28592,
+     "rc": 0,
+     "out": "�ɹ�: ����ֹ PID Ϊ 28592 �Ľ��̡�\n"
+    }
+   ]
+  },
+  {
+   "name": "fallback",
+   "t": 30.7,
+   "selection": {
+    "auto": true,
+    "policy": "balanced",
+    "upstream": "forge",
+    "base_url": "http://127.0.0.1:8081/v1",
+    "reason": "auto:balanced",
+    "candidates": {
+     "llama": {
+      "ok": false,
+      "ms": 1511.7,
+      "error": "URLError: <urlopen error timed out>",
+      "url": "http://127.0.0.1:8080/v1/models",
+      "quality": 3,
+      "base_url": "http://127.0.0.1:8080/v1"
+     },
+     "forge": {
+      "ok": true,
+      "ms": 4.6,
+      "models": [
+       "local"
+      ],
+      "url": "http://127.0.0.1:8081/v1/models",
+      "quality": 2,
+      "base_url": "http://127.0.0.1:8081/v1"
+     },
+     "shim": {
+      "ok": true,
+      "ms": 1.5,
+      "models": [
+       "local"
+      ],
+      "url": "http://127.0.0.1:8773/v1/models",
+      "quality": 1,
+      "base_url": "http://127.0.0.1:8773/v1"
+     }
+    },
+    "at": 1795809589.2639751
+   },
+   "llama_ok": false,
+   "after_s": 30.7
+  },
+  {
+   "name": "recovery",
+   "t": 120.0,
+   "llama_up": true,
+   "after_s": 120.0
+  },
+  {
+   "name": "restored",
+   "t": 130.6,
+   "selection": {
+    "auto": true,
+    "policy": "balanced",
+    "upstream": "llama",
+    "base_url": "http://127.0.0.1:8080/v1",
+    "reason": "auto:balanced",
+    "candidates": {
+     "llama": {
+      "ok": true,
+      "ms": 1.3,
+      "models": [
+       "D:\\Meta-DGTF-道生三阶模型\\local_model\\models\\Qwen3.6-35B-A3B-GGUF\\Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"
+      ],
+      "url": "http://127.0.0.1:8080/v1/models",
+      "quality": 3,
+      "base_url": "http://127.0.0.1:8080/v1"
+     },
+     "forge": {
+      "ok": true,
+      "ms": 5.7,
+      "models": [
+       "local"
+      ],
+      "url": "http://127.0.0.1:8081/v1/models",
+      "quality": 2,
+      "base_url": "http://127.0.0.1:8081/v1"
+     },
+     "shim": {
+      "ok": true,
+      "ms": 1.5,
+      "models": [
+       "local"
+      ],
+      "url": "http://127.0.0.1:8773/v1/models",
+      "quality": 1,
+      "base_url": "http://127.0.0.1:8773/v1"
+     }
+    },
+    "at": 1795809694.8048882
+   },
+   "after_s": 130.6
+  }
+ ],
+ "ok": true,
+ "before": {
+  "selection": {
+   "auto": true,
+   "policy": "balanced",
+   "upstream": "llama",
+   "base_url": "http://127.0.0.1:8080/v1",
+   "reason": "auto:balanced",
+   "candidates": {
+    "llama": {
+     "ok": true,
+     "ms": 1.8,
+     "models": [
+      "D:\\Meta-DGTF-道生三阶模型\\local_model\\models\\Qwen3.6-35B-A3B-GGUF\\Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"
+     ],
+     "url": "http://127.0.0.1:8080/v1/models",
+     "quality": 3,
+     "base_url": "http://127.0.0.1:8080/v1"
+    },
+    "forge": {
+     "ok": true,
+     "ms": 11.1,
+     "models": [
+      "local"
+     ],
+     "url": "http://127.0.0.1:8081/v1/models",
+     "quality": 2,
+     "base_url": "http://127.0.0.1:8081/v1"
+    },
+    "shim": {
+     "ok": true,
+     "ms": 20.8,
+     "models": [
+      "local"
+     ],
+     "url": "http://127.0.0.1:8773/v1/models",
+     "quality": 1,
+     "base_url": "http://127.0.0.1:8773/v1"
+    }
+   },
+   "at": 1795809565.7997143
+  },
+  "llama_up": true
+ },
+ "killed": {
+  "pids": [
+   28592
+  ],
+  "detail": [
+   {
+    "pid": 28592,
+    "rc": 0,
+    "out": "�ɹ�: ����ֹ PID Ϊ 28592 �Ľ��̡�\n"
+   }
+  ]
+ },
+ "fallback": {
+  "selection": {
+   "auto": true,
+   "policy": "balanced",
+   "upstream": "forge",
+   "base_url": "http://127.0.0.1:8081/v1",
+   "reason": "auto:balanced",
+   "candidates": {
+    "llama": {
+     "ok": false,
+     "ms": 1511.7,
+     "error": "URLError: <urlopen error timed out>",
+     "url": "http://127.0.0.1:8080/v1/models",
+     "quality": 3,
+     "base_url": "http://127.0.0.1:8080/v1"
+    },
+    "forge": {
+     "ok": true,
+     "ms": 4.6,
+     "models": [
+      "local"
+     ],
+     "url": "http://127.0.0.1:8081/v1/models",
+     "quality": 2,
+     "base_url": "http://127.0.0.1:8081/v1"
+    },
+    "shim": {
+     "ok": true,
+     "ms": 1.5,
+     "models": [
+      "local"
+     ],
+     "url": "http://127.0.0.1:8773/v1/models",
+     "quality": 1,
+     "base_url": "http://127.0.0.1:8773/v1"
+    }
+   },
+   "at": 1795809589.2639751
+  },
+  "llama_ok": false,
+  "after_s": 30.7
+ },
+ "recovered": {
+  "llama_up": true,
+  "after_s": 120.0
+ },
+ "restored": {
+  "selection": {
+   "auto": true,
+   "policy": "balanced",
+   "upstream": "llama",
+   "base_url": "http://127.0.0.1:8080/v1",
+   "reason": "auto:balanced",
+   "candidates": {
+    "llama": {
+     "ok": true,
+     "ms": 1.3,
+     "models": [
+      "D:\\Meta-DGTF-道生三阶模型\\local_model\\models\\Qwen3.6-35B-A3B-GGUF\\Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"
+     ],
+     "url": "http://127.0.0.1:8080/v1/models",
+     "quality": 3,
+     "base_url": "http://127.0.0.1:8080/v1"
+    },
+    "forge": {
+     "ok": true,
+     "ms": 5.7,
+     "models": [
+      "local"
+     ],
+     "url": "http://127.0.0.1:8081/v1/models",
+     "quality": 2,
+     "base_url": "http://127.0.0.1:8081/v1"
+    },
+    "shim": {
+     "ok": true,
+     "ms": 1.5,
+     "models": [
+      "local"
+     ],
+     "url": "http://127.0.0.1:8773/v1/models",
+     "quality": 1,
+     "base_url": "http://127.0.0.1:8773/v1"
+    }
+   },
+   "at": 1795809694.8048882
+  },
+  "after_s": 130.6
+ },
+ "fails": [],
+ "wall_s": 130.6
+}

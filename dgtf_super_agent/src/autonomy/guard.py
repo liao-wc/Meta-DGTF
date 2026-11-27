@@ -353,6 +353,20 @@ def _default_mission_launcher(root: Path) -> dict:
             type(exc).__name__, str(exc)[:200])}
 
 
+def _legacy_0_5b_retired(root: Path) -> bool:
+    """hybrid 打法下 0.5B 旧本地链退役：默认不再拉起 8772。
+
+    显式在 mode 文件写 legacy_0_5b=true 才保留旧兜底。
+    """
+    try:
+        p = root / "dgtf_memory" / "workbuddy_chain_mode.json"
+        d = json.loads(p.read_text(encoding="utf-8") or "{}")
+        return str(d.get("mode") or "").lower() == "hybrid" and not bool(
+            d.get("legacy_0_5b", False))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def _default_local_llm_launcher(root: Path) -> dict:
     """本地 LLM 8772 掉线兜底拉起（App 侧 watchdog 之外的最后一道）。"""
     py = root / "local_model" / "envs" / "dgtf_llm_env" / "Scripts" / "python.exe"
@@ -1075,7 +1089,7 @@ def supervise(root=".", sensors: dict = None, launcher=None,
         _event(r, {"ts": now, "role": ROLE,
                    "event": "autopilot_cycle", "result": _ac})
     # 本地 LLM 8772 掉线：App/local_chain watchdog 之外的安全兜底。
-    if (repair_enabled and app_ok
+    if (repair_enabled and app_ok and not _legacy_0_5b_retired(r)
             and any(a.get("kind") == "local_llm_down" for a in _proj_anoms)
             and (now - float(st.get("last_local_llm_repair") or 0))
             >= LOCAL_LLM_REPAIR_COOLDOWN_S):

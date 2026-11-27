@@ -4,8 +4,8 @@
 对应分享对话的最终交付标准：四行全 PASS 才可声称部署完成。
 这里按本机实际链路落地为：
 
-  S1 35B 主推理：llama.cpp /v1/models + chat（非空 content）
-  S2 快通道：Forge 8081 → shim 8773 → 8772（0.5B，choices 非空）
+  S1 35B 主推理：llama.cpp CUDA（-ngl 99 --n-cpu-moe 40）/v1/models + chat
+  S2 快通道：Forge 8081 -> Ollama 11434（Qwen3-4B instruct-cpu，choices 非空）
   S3 记忆/检索：LodeDB /health effective_device=cuda + /search 命中非空原文
   S4 编排/契约：microAgents 可导入 + 工具 schema 非空 + SA 11 层 + DNT 三态
 
@@ -131,7 +131,7 @@ def main(argv=None) -> int:
         print("=== 混合系统模式 · 四行冒烟 %s ==="
               % time.strftime("%Y-%m-%dT%H:%M:%S"))
         check("S1 35B 主推理 (llama.cpp)", s1_llama)
-        check("S2 快通道 (Forge→shim→0.5B)", s2_fast)
+        check("S2 快通道 (Forge→Ollama 4B)", s2_fast)
         check("S3 记忆/检索 (LodeDB CUDA)", s3_lodedb)
         check("S4 编排/契约 (microAgents/SA)", s4_orchestration)
         print("RESULT " + ("PASS 4/4" if not FAILS

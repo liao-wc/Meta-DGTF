@@ -61,15 +61,25 @@ def main():
     snap = hc.health_snapshot()
     print(f"  mode={snap['mode']}  hybrid_ready={hc.hybrid_ready()}")
 
-    check("S1 8772 推理服务", lambda: (
-        lambda d: f"status={d.get('status')}" if d.get("ok") else (_ for _ in ()).throw(
-            AssertionError("service not ok")))(
-            get_json("http://127.0.0.1:8772/health")))
+    def s1():
+        import socket
+        try:
+            socket.create_connection(("127.0.0.1", 8772), timeout=2).close()
+        except OSError:
+            return "SKIP：0.5B 旧链已退役（hybrid）"
+        d = get_json("http://127.0.0.1:8772/health")
+        assert d.get("ok"), "service not ok"
+        return f"status={d.get('status')}"
+    check("S1 8772 旧链（可选）", s1)
 
-    check("S2 8773 shim /v1/models", lambda: (
-        lambda d: f"models={[x['id'] for x in d.get('data', [])]}" if d.get("data") else
-        (_ for _ in ()).throw(AssertionError("no models")))(
-            get_json("http://127.0.0.1:8773/v1/models")))
+    def s2():
+        d = get_json("http://127.0.0.1:11434/v1/models")
+        ids = [x["id"] for x in d.get("data", [])]
+        assert ids, "Ollama no models"
+        want = [x for x in ids if "qwen3" in str(x).lower()]
+        assert want, f"no qwen3 model: {ids}"
+        return f"models={want[:2]}"
+    check("S2 Ollama Qwen3-4B /v1/models", s2)
 
     def s3():
         d = get_json("http://127.0.0.1:8081/v1/models")

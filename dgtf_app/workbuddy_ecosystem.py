@@ -31,10 +31,9 @@ TUNING_FILE = ROOT / "dgtf_memory" / "workbuddy_ecosystem_tuning.json"
 CACHE_TTL = 10.0
 _CACHE: dict = {"t": 0.0, "val": None}
 SERVICE = {
-    "inference_8772": "http://127.0.0.1:8772/health",
-    "shim_8773": "http://127.0.0.1:8773/v1/models",
     "forge_8081": "http://127.0.0.1:8081/v1/models",
     "llama_8080": "http://127.0.0.1:8080/v1/models",
+    "ollama_11434": "http://127.0.0.1:11434/v1/models",
 }
 
 
@@ -178,18 +177,6 @@ def readings() -> dict:
         "selection": sel,
         "contract": _contract(),
         "services": {
-            "inference_8772": {
-                "ok": bool(probes["inference_8772"].get("ok")
-                           and (probes["inference_8772"]["body"] or {}).get("ok")),
-                "ms": probes["inference_8772"].get("ms"),
-                "status": (probes["inference_8772"].get("body") or {}).get("status"),
-                "error": probes["inference_8772"].get("error")},
-            "shim_8773": {
-                "ok": bool(probes["shim_8773"].get("ok")
-                           and _models(probes["shim_8773"])),
-                "ms": probes["shim_8773"].get("ms"),
-                "models": _models(probes["shim_8773"]),
-                "error": probes["shim_8773"].get("error")},
             "forge_8081": {
                 "ok": bool(probes["forge_8081"].get("ok")
                            and _models(probes["forge_8081"])),
@@ -202,6 +189,12 @@ def readings() -> dict:
                 "ms": probes["llama_8080"].get("ms"),
                 "models": _models(probes["llama_8080"]),
                 "error": probes["llama_8080"].get("error")},
+            "ollama_11434": {
+                "ok": bool(probes["ollama_11434"].get("ok")
+                           and _models(probes["ollama_11434"])),
+                "ms": probes["ollama_11434"].get("ms"),
+                "models": _models(probes["ollama_11434"]),
+                "error": probes["ollama_11434"].get("error")},
         },
         "retrieval": h.get("retrieval") or {},
         "retrieval_service": h.get("retrieval_service") or {},
@@ -229,14 +222,18 @@ def compatibility(snap: dict | None = None) -> dict:
     contract = s.get("contract") or {}
 
     comps = [
-        {"id": "inference_8772", "layer": "语言语义 / 0.5B 快通道",
-         "required_for": ["legacy", "hybrid"], "status":
-         "ok" if svc.get("inference_8772", {}).get("ok") else "degraded",
+        {"id": "inference_8772", "layer": "旧本地链 / 0.5B（hybrid 已退役）",
+         "required_for": ["legacy"], "status":
+         "ok" if svc.get("inference_8772", {}).get("ok") else "off",
          "detail": svc.get("inference_8772")},
-        {"id": "shim_8773", "layer": "OpenAI 适配层",
-         "required_for": ["legacy", "hybrid"], "status":
-         "ok" if svc.get("shim_8773", {}).get("ok") else "degraded",
+        {"id": "shim_8773", "layer": "旧 OpenAI 适配层（hybrid 已退役）",
+         "required_for": ["legacy"], "status":
+         "ok" if svc.get("shim_8773", {}).get("ok") else "off",
          "detail": svc.get("shim_8773")},
+        {"id": "ollama_11434", "layer": "快通道 / Qwen3-4B（Ollama, CPU pinned）",
+         "required_for": ["hybrid"], "status":
+         "ok" if svc.get("ollama_11434", {}).get("ok") else "degraded",
+         "detail": svc.get("ollama_11434")},
         {"id": "forge_8081", "layer": "护栏代理",
          "required_for": ["hybrid"], "status":
          "ok" if svc.get("forge_8081", {}).get("ok") else "degraded",
@@ -276,14 +273,18 @@ def compatibility(snap: dict | None = None) -> dict:
                        if "legacy" in c["required_for"])
     hybrid_ready = all(c["status"] == "ok" for c in comps
                        if "hybrid" in c["required_for"]) and bool(
-        svc.get("llama_8080", {}).get("ok") or svc.get("shim_8773", {}).get("ok"))
-    sa_ready = bool(contract.get("ok")) and legacy_ready
-    want = ["legacy", "hybrid"] if s.get("mode") == "hybrid" else ["legacy"]
+        svc.get("llama_8080", {}).get("ok")
+        or svc.get("forge_8081", {}).get("ok")
+        or svc.get("ollama_11434", {}).get("ok"))
+    sa_ready = bool(contract.get("ok")) and (
+        hybrid_ready if s.get("mode") == "hybrid" else legacy_ready)
+    want = ["hybrid"] if s.get("mode") == "hybrid" else ["legacy"]
     blocking = [c["id"] for c in comps
                 if c["status"] != "ok" and any(x in c["required_for"]
                                                for x in want)]
     hybrid_blocking = [c["id"] for c in comps
-                       if c["status"] != "ok" and c["required_for"]]
+                       if c["status"] != "ok"
+                       and "hybrid" in c["required_for"]]
     return {"schema": "workbuddy_ecosystem_compat_v1",
             "mode": s.get("mode"), "at": s.get("at"),
             "legacy_ready": legacy_ready, "hybrid_ready": hybrid_ready,
@@ -303,17 +304,25 @@ def checklist(snap: dict | None = None) -> list:
     except Exception:  # noqa: BLE001
         start_svc = start_shim = ""
     py = "local_model/envs/dgtf_llm_env/Scripts/python.exe"
+    ollama = svc.get("ollama_11434", {}) or {}
+    forge = svc.get("forge_8081", {}) or {}
+    ollama_models = [str(x) for x in (ollama.get("models") or [])]
+    forge_models = [str(x) for x in (forge.get("models") or [])]
+    fast_ok = bool(forge.get("ok") and ollama.get("ok")
+                   and any("qwen3" in m.lower() for m in forge_models))
     items = [
-        {"id": "svc_8772", "ok": svc.get("inference_8772", {}).get("ok"),
-         "detail": svc.get("inference_8772"),
-         "fix": start_svc or "启动本地推理服务 8772"},
-        {"id": "shim_8773", "ok": svc.get("shim_8773", {}).get("ok"),
-         "detail": svc.get("shim_8773"),
-         "fix": start_shim or "启动 OpenAI 适配层 8773"},
-        {"id": "forge_8081", "ok": svc.get("forge_8081", {}).get("ok"),
-         "detail": svc.get("forge_8081"),
-         "fix": (py + " -m forge.proxy --backend-url http://127.0.0.1:8773/v1 "
-                 "--backend openai --model local --host 127.0.0.1 --port 8081")},
+        {"id": "forge_8081", "ok": bool(forge.get("ok")),
+         "detail": forge,
+         "fix": (py + " -m forge.proxy --backend-url http://127.0.0.1:11434/v1 "
+                 "--backend openai --model qwen3:4b-instruct-cpu "
+                 "--host 127.0.0.1 --port 8081")},
+        {"id": "ollama_11434", "ok": bool(ollama.get("ok")),
+         "detail": ollama,
+         "fix": ("tools/ollama/ollama.exe serve；"
+                 "ollama create qwen3:4b-instruct-cpu（num_gpu 0）")},
+        {"id": "fast_chain", "ok": fast_ok,
+         "detail": {"forge_models": forge_models, "ollama_models": ollama_models},
+         "fix": "重启 Forge 指向 11434/v1，model=qwen3:4b-instruct-cpu"},
         {"id": "llama_8080", "ok": svc.get("llama_8080", {}).get("ok"),
          "detail": svc.get("llama_8080"),
          "fix": py + " scripts/local_model/start_llama_server.py --port 8080"},
@@ -435,7 +444,8 @@ def status(refresh: bool = False) -> dict:
     s = readings()
     compat = compatibility(s)
     out = {
-        "ok": bool(compat["legacy_ready"]),
+        "ok": bool(compat["hybrid_ready"] if s.get("mode") == "hybrid"
+                   else compat["legacy_ready"]),
         "schema": "workbuddy_ecosystem_status_v1",
         "mode": s.get("mode"),
         "auto": s.get("auto"),
