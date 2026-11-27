@@ -157,7 +157,9 @@ App / 引擎（hybrid, auto=1, policy=balanced, global_overlay=1）
 3. **0.5B 快通道能力有限**：Forge 直连 1+1 答 3；因此任务复杂度含算术/推理线索时强制走 35B。
 4. **DNT 默认关**：`dnt_phase.available=true, enabled=false`；要开需给 App 进程 `DNT_SA=1` 并重启。
    不阻塞混合链，但「验证闸」层默认不在线，这是设计选择，不是漏接。
-5. **watchdog 是 WMI 常驻，不是开机自启**：重启机器后需跑一次
+5. **开机自启已存在（不是本次新增）**：Startup 里有 `Meta-DGTF-后台服务.lnk`
+   → `pythonw dgtf_app/launcher.py --start --no-browser` → App → `wb_chain_supervisor`
+   启动时 ensure watchdog；因此重启后随 App 自启。若 App 未自启，手动
    `scripts/workbuddy_chain_up.cmd`（或 `workbuddy_deploy.py --activate` 的 once 模式）。
    当前 watchdog PID 4784/17936；服务 8080 PID 15784、8081 PID 25264、8774 PID 24752；
    App 03:33 重启后 PID 24688（parent 27100），已加载 `wb_chain_supervisor` 自愈线程。
@@ -207,7 +209,7 @@ $PY scripts/hybrid_delivery_check.py --min-samples 60
 ## 6. 下一步（按优先级）
 
 1. ~~**App 内建 WB 链守护线程**~~ → 已完成：`wb_chain_supervisor` 启动 ensure + 每 60s 复查。
-2. **看门狗开机自启**：App 自愈线程已覆盖「App 在」的场景；机器重启后需 App 自启（待确认系统启动项）。
+2. ~~**看门狗开机自启**~~ → 已确认：Startup `Meta-DGTF-后台服务.lnk` 启动 launcher → App → `wb_chain_supervisor` ensure watchdog；无需新增计划任务。
 3. **DNT 上线决策**：`DNT_SA=1` 下跑一遍 SA 真任务，确认 meta 可审计且答案逐字不变，
    再决定是否设为混合模式默认。
 4. **长稳观测**：已启动无头观测器，连续 30–60 分钟采样 5 个必需服务 + App 兼容面 +
