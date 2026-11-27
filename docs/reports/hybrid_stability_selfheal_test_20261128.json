@@ -1,0 +1,114 @@
+{
+ "schema": "hybrid_stability_summary_v1",
+ "ok": true,
+ "started_at": 1795808421.7910542,
+ "finished_at": 1795808650.0335085,
+ "duration_s": 181.8,
+ "samples": 7,
+ "required_services": {
+  "inference_8772": {
+   "ok": 7,
+   "n": 7,
+   "pct": 100.0
+  },
+  "shim_8773": {
+   "ok": 7,
+   "n": 7,
+   "pct": 100.0
+  },
+  "forge_8081": {
+   "ok": 7,
+   "n": 7,
+   "pct": 100.0
+  },
+  "llama_8080": {
+   "ok": 7,
+   "n": 7,
+   "pct": 100.0
+  },
+  "lodedb_8774": {
+   "ok": 7,
+   "n": 7,
+   "pct": 100.0
+  }
+ },
+ "required_ok_pct": 100.0,
+ "app_hybrid_ready_pct": 100.0,
+ "watchdog_healthy_pct": 85.71,
+ "selection_counts": {
+  "llama": 7
+ },
+ "incidents": [],
+ "min_gpu_free_mb": 69,
+ "min_ram_free_mb": 11816,
+ "last": {
+  "schema": "hybrid_stability_sample_v1",
+  "ts": 1795808603.5901365,
+  "iso": "2026-11-28T03:43:23",
+  "services": {
+   "inference_8772": true,
+   "shim_8773": true,
+   "forge_8081": true,
+   "llama_8080": true,
+   "lodedb_8774": true
+  },
+  "service_ms": {
+   "inference_8772": 20.0,
+   "shim_8773": 14.8,
+   "forge_8081": 4.0,
+   "llama_8080": 12.0,
+   "lodedb_8774": 2.0
+  },
+  "required_ok": true,
+  "app": {
+   "ok": true,
+   "mode": "hybrid",
+   "auto": true,
+   "policy": "balanced",
+   "legacy_ready": true,
+   "hybrid_ready": true,
+   "sa_ready": true,
+   "blocking": [],
+   "checklist_ok": 10,
+   "checklist_n": 10,
+   "selection": {
+    "upstream": "llama",
+    "reason": "auto:balanced",
+    "base_url": "http://127.0.0.1:8080/v1"
+   },
+   "ms": 120.6
+  },
+  "watchdog": {
+   "state_age_s": 10.1,
+   "ok": true,
+   "targets": {
+    "llama_8080": {
+     "fails": 0,
+     "last_ok": 1795808593.4655104,
+     "pid": 12424
+    },
+    "forge_8081": {
+     "fails": 0,
+     "last_ok": 1795808593.4655104,
+     "pid": 28212
+    },
+    "lodedb_8774": {
+     "fails": 0,
+     "last_ok": 1795808593.4655104,
+     "pid": 6852
+    }
+   }
+  },
+  "gpu": {
+   "used_mb": 5898,
+   "free_mb": 69
+  },
+  "ram": {
+   "total_mb": 32641,
+   "free_mb": 12198
+  },
+  "ok": true
+ },
+ "samples_path": "dgtf_memory\\hybrid_stability_samples_run2.jsonl",
+ "note": "连续≥2 个采样点不可用才计事故；单点抖动只留痕。"
+}

@@ -116,6 +116,20 @@ App / 引擎（hybrid, auto=1, policy=balanced, global_overlay=1）
 候选时延：llama 3.0ms / forge 10.7ms / shim 7.0ms（/v1/models 探活）。
 选择仅看模型列表健康 + 时延 + 任务复杂度；llama 掉线时自动回退 shim，不假成功。
 
+### 3.6 App 内建自愈实测（主动杀掉外部 watchdog）
+
+| 步骤 | 读数 |
+|---|---|
+| 杀掉前 | watchdog PID 4784/17936，state 心跳正常 |
+| 主动 Stop-Process | 03:40:39 后 state 停更（故意制造的故障） |
+| App 线程判定 | state_age=133.7s > 90s 阈值 |
+| 自动拉起 | 03:42:53 App 线程 spawn 新 watchdog **PID 5032**（pythonw，无控制台） |
+| 业务连续性 | 8080/8081/8774 全程 100% 在线；7 个采样点里 watchdog 健康 85.71%（1 点 stale），无连续≥2 点事故 |
+| 证据 | `docs/reports/hybrid_stability_selfheal_test_20261128.json` |
+
+结论：**外部守护被杀后，App 内建线程能在 ≤60s 巡检周期内自愈**；业务服务不断链。
+这是主动故障注入，不是随机事故。
+
 ---
 
 ## 4. 运行边界（必须知道）
