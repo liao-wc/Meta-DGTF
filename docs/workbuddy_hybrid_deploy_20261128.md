@@ -46,6 +46,7 @@ App / 引擎（hybrid, auto=1, policy=balanced, global_overlay=1）
 | 2 | 35B 在 CPU 上先把 token 花在 thinking，1+1 也要 16s 且 `content` 为空 | 启动参数默认 `--reasoning-budget 0`（可用 `DGTF_LLAMA_REASONING_BUDGET` 覆盖）；1+1 实测 **6.7s 返回 "2"** |
 | 3 | 一次性 watchdog 拉起的 8081/8774 会随父进程退出而消失 | 新增 `scripts/workbuddy_chain_up.cmd`，用 **WMI Win32_Process.Create** 启动常驻 watchdog（父进程 WmiPrvSE，脱离 DSH/终端 job）；8080/8081/8774 已持续在线 |
 | 4 | App 进程（Python313）没有 microAgents，编排层显示 unavailable | 在 Python313 装 `microAgents 1.3.6`（仅依赖 requests/urllib3）；`orchestration.available=true` |
+| 5 | 发版门禁/终端退出时的 Ctrl+C 会连带打断 console 版 sidecar（`^C` 后 8081/8774 同时掉线） | watchdog 与 Forge/LodeDB sidecar 改用 **pythonw.exe**（无控制台，日志走文件）；WMI 重启后 10/10 清单恢复，观测量待长稳补足 |
 
 其余为既有能力的**真实接线复验**：LodeDB CUDA 检索、Forge 透传、DNT 三态、
 任务级复杂度路由、11 层契约、SA chat parity。
@@ -121,7 +122,8 @@ App / 引擎（hybrid, auto=1, policy=balanced, global_overlay=1）
    不阻塞混合链，但「验证闸」层默认不在线，这是设计选择，不是漏接。
 5. **watchdog 是 WMI 常驻，不是开机自启**：重启机器后需跑一次
    `scripts/workbuddy_chain_up.cmd`（或 `workbuddy_deploy.py --activate` 的 once 模式）。
-   当前 watchdog PID 26644/23016，服务 8080 PID 15784、8081 PID 4604、8774 PID 17292。
+   当前（03:30 重启后）watchdog PID 4784/17936；服务 8080 PID 15784、8081 PID 25264、8774 PID 24752。
+   watchdog/sidecar 均为 pythonw（无控制台），避免发版门禁或终端 Ctrl+C 连带打断。
 6. **global_overlay 指向 llama**：S5 判据锁定的语义；无任务的 SA/全局调用会走 35B，可能变慢。
    任务路径有复杂度路由，简单任务不受影响；后续若 SA 交互延迟不可接受，需要单独评估
    global_overlay 的默认上游（会改动 S5 判据，需走判据变更评审）。
