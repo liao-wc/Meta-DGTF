@@ -25,6 +25,7 @@ import os
 import ssl
 import subprocess
 import sys
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -58,6 +59,15 @@ def _log(msg: str) -> None:
             f.write(line + "\n")
     except Exception:
         pass
+
+
+_DEBUG = False
+
+
+def _dbg(msg: str) -> None:
+    if _DEBUG or str(os.getenv("DGTF_STABILITY_DEBUG", "0")).strip().lower() in (
+            "1", "true", "on", "yes"):
+        _log("DBG " + str(msg))
 
 
 def _token() -> str:
@@ -168,11 +178,22 @@ def _ram() -> dict:
 
 
 def sample() -> dict:
-    svc = {name: _probe(url) for name, url in SERVICES.items()}
+    _dbg("sample begin")
+    svc = {}
+    for name, url in SERVICES.items():
+        _dbg("probe " + name)
+        svc[name] = _probe(url)
+    _dbg("probe app")
     app = _app_reading()
+    _dbg("probe watchdog")
     wd = _watchdog()
     services_ok = {k: bool(v.get("ok")) for k, v in svc.items()}
     req_ok = all(services_ok.get(k) for k in REQUIRED)
+    _dbg("probe gpu")
+    gpu = _gpu()
+    _dbg("probe ram")
+    ram = _ram()
+    _dbg("sample done")
     return {
         "schema": "hybrid_stability_sample_v1",
         "ts": time.time(),
@@ -182,8 +203,8 @@ def sample() -> dict:
         "required_ok": req_ok,
         "app": app,
         "watchdog": wd,
-        "gpu": _gpu(),
-        "ram": _ram(),
+        "gpu": gpu,
+        "ram": ram,
         "ok": bool(req_ok and app.get("hybrid_ready") and wd.get("ok")),
     }
 
@@ -319,16 +340,39 @@ def append_sample(s: dict, path: Path | None = None) -> None:
         _log("append failed: %s: %s" % (type(exc).__name__, exc))
 
 
+def run_sample(timeout: float = 75.0) -> tuple:
+    """在一个可超时的线程里跑 sample；挂死也不拖死整个观测循环。"""
+    box = {}
+
+    def _work():
+        try:
+            box["s"] = sample()
+        except BaseException as exc:  # noqa: BLE001
+            box["e"] = exc
+
+    th = threading.Thread(target=_work, daemon=True, name="stability-sample")
+    th.start()
+    th.join(max(5.0, float(timeout)))
+    if th.is_alive():
+        return None, "timeout>%.0fs" % float(timeout)
+    if "e" in box:
+        return None, type(box["e"]).__name__ + ": " + str(box["e"])[:160]
+    return box.get("s"), ""
+
+
 def main(argv=None) -> int:
-    global SAMPLES, SUMMARY
+    global SAMPLES, SUMMARY, _DEBUG
     ap = argparse.ArgumentParser(description="hybrid chain stability monitor")
     ap.add_argument("--interval", type=float, default=30.0)
     ap.add_argument("--duration", type=float, default=3600.0)
     ap.add_argument("--once", action="store_true")
     ap.add_argument("--summary-only", action="store_true")
+    ap.add_argument("--sample-timeout", type=float, default=75.0)
+    ap.add_argument("--debug", action="store_true")
     ap.add_argument("--samples", default=str(SAMPLES))
     ap.add_argument("--summary", default=str(SUMMARY))
     args = ap.parse_args(argv)
+    _DEBUG = bool(args.debug)
     SAMPLES = Path(args.samples)
     SUMMARY = Path(args.summary)
     if args.summary_only:
@@ -347,18 +391,29 @@ def main(argv=None) -> int:
          % (args.interval, args.duration, SAMPLES))
     rows = []
     while time.time() < deadline:
-        s = sample()
+        s, err = run_sample(args.sample_timeout)
+        if s is None:
+            s = {"schema": "hybrid_stability_sample_v1",
+                 "ts": time.time(), "iso": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                 "services": {k: False for k in SERVICES},
+                 "required_ok": False, "app": {"ok": False, "hybrid_ready": False,
+                                               "error": err},
+                 "watchdog": {"ok": False, "state_age_s": None,
+                              "error": err},
+                 "gpu": {}, "ram": {}, "ok": False, "timeout": True,
+                 "error": err}
         append_sample(s)
         rows.append(s)
         try:
             write_summary(rows, started_at=started)
         except Exception as exc:  # noqa: BLE001
             _log("summary failed: %s: %s" % (type(exc).__name__, exc))
-        _log("sample ok=%s req=%s app=%s wd=%s sel=%s"
+        _log("sample ok=%s req=%s app=%s wd=%s sel=%s timeout=%s"
              % (s.get("ok"), s.get("required_ok"),
                 (s.get("app") or {}).get("hybrid_ready"),
                 (s.get("watchdog") or {}).get("ok"),
-                ((s.get("app") or {}).get("selection") or {}).get("upstream")))
+                ((s.get("app") or {}).get("selection") or {}).get("upstream"),
+                s.get("timeout")))
         remain = deadline - time.time()
         if remain <= 0:
             break
