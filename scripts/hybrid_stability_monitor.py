@@ -267,6 +267,26 @@ def summarize(rows: list, started_at: float | None = None) -> dict:
     gpu_free = [x for x in gpu_free if isinstance(x, int)]
     ram_free = [((r.get("ram") or {}).get("free_mb")) for r in rows]
     ram_free = [x for x in ram_free if isinstance(x, int)]
+    gpu_used = [((r.get("gpu") or {}).get("used_mb")) for r in rows]
+    gpu_used = [x for x in gpu_used if isinstance(x, int)]
+
+    def _stats(vals):
+        vals = sorted(float(x) for x in vals if isinstance(x, (int, float)))
+        if not vals:
+            return None
+        n2 = len(vals)
+        def _p(q):
+            idx = min(n2 - 1, max(0, int(round(q * (n2 - 1)))))
+            return round(vals[idx], 1)
+        return {"n": n2, "avg": round(sum(vals) / n2, 1),
+                "p50": _p(0.50), "p95": _p(0.95),
+                "max": round(vals[-1], 1)}
+
+    lat = {}
+    for k in SERVICES:
+        lat[k] = _stats([((r.get("service_ms") or {}).get(k)) for r in rows])
+    app_lat = _stats([((r.get("app") or {}).get("ms")) for r in rows])
+    wd_age = _stats([((r.get("watchdog") or {}).get("state_age_s")) for r in rows])
     svc_down = {k: _down_runs([{"iso": r.get("iso"),
                                 "v": (r.get("services") or {}).get(k)}
                                for r in rows], "v") for k in REQUIRED}
@@ -310,7 +330,11 @@ def summarize(rows: list, started_at: float | None = None) -> dict:
         "selection_counts": sel,
         "incidents": incidents,
         "min_gpu_free_mb": min(gpu_free) if gpu_free else None,
+        "max_gpu_used_mb": max(gpu_used) if gpu_used else None,
         "min_ram_free_mb": min(ram_free) if ram_free else None,
+        "latency_ms": lat,
+        "app_ecosystem_latency_ms": app_lat,
+        "watchdog_state_age_s": wd_age,
         "last": rows[-1],
         "samples_path": str(SAMPLES),
         "note": "连续≥2 个采样点不可用才计事故；单点抖动只留痕。",
