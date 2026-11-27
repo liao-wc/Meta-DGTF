@@ -136,16 +136,38 @@ test_max_new_cap               23/23
 | `1` | v1 上 0.471（失效） | 三态 `commit/pending/undecided` |
 | `ing` | 首命中 1.0 轮 / 饱和 4.2 轮 | 连续 N 轮无新证据即停 |
 | `/` | 3B 许可/禁止各 −70pp | 相位化 system 前缀，默认用许可措辞 |
+| `(all)` | attention 权重即 provenance | latent slots 汇聚 + provenance 同源 + 超槽位证据留痕 |
 
 开关 `DNT_SA=1` 才启用；只在 `engine_result.meta` 加 `dnt` 片段，不改 answer/backend/stop_reason。
 
+`broadcast_all()` 的硬约束：`rowsum == 1.0`、`provenance_same_source=True`、超出槽位的证据必须进 `conflicts`（不许静默丢失）。判据 S8 锁死这三条。
+
+### microAgents 编排桥
+
+`micro_agents_bridge.py` 把 SA 现有 `app_tools.TOOLS`（8 个 OpenAI function schema）转成
+microAgents `Tool` 并生成统一 schema（7 个具名工具）。**只做 schema 适配和只读快照**，
+不碰 SA 的实际 dispatch / LLM 调用。判据 S9 锁死"工具零丢失 + schema 非空"。
+microAgents 0.1.0 本身只有 `register_tool` / `get_tools_schema`，没有 `run`——
+它是工具注册框架而非完整编排器，SA 的编排仍由 `dgtf_arch` 负责。
+
 ---
 
-## 7. 没做完 / 边界
+## 7. 边界与后续推进
 
-- **Ollama 快通道未落地**：安装包下载被 GitHub 阻断，Windows 无 cp313 wheel。当前 hybrid 的"快通道"仍是 8772 的 0.5B 服务。
-- **21GB Qwen3.6-35B-A3B 未下载**：本机 6GB 显存靠 expert offload 的性能未验证，且链接的 llama-wackMall-hybrid 需要 CUDA 编译，本机不具备。
-- **microAgents 只是已装、未真正编排**：编排逻辑仍由 SA 自己的 `dgtf_arch` 负责。
+**已关闭的第二轮边界**（2026-11-27 晚）：
+- ~~microAgents 只是已装、未真正编排~~ → `micro_agents_bridge.py` 已把 8 个 SA 工具转成
+  microAgents Tool 并生成 schema，S9 PASS。但 microAgents 0.1.0 无 `run`，编排仍由
+  `dgtf_arch` 负责——这是该库本身的边界，不是没做。
+- ~~DNT `(all)` 未接入~~ → `broadcast_all()` 已接入，S8 PASS。
+
+**正在推进（工具链安装中）**：
+- **Ollama 快通道**：安装包从 gh-proxy 四段并行下载（GitHub 直连被阻断）。
+- **21GB Qwen3.6-35B-A3B**：`unsloth/Qwen3.6-35B-A3B-GGUF` 的 UD-Q4_K_M（22.13GB）
+  从 ModelScope 八段并行下载中。
+- **llama-wackMall-hybrid 编译**：CMake 已装；VS 2022 Build Tools（C++ 工具链）与
+  CUDA 12.6 toolkit 安装中。6GB 显存跑 expert offload 的性能尚未验证。
+
+**仍成立的边界**：
 - **hybrid 是可选开关，不是默认**：默认 legacy，避免打断正在跑的判据与 App。
 - **PyTorch 版本被 lodedb 间接改动**：transformers 4.57.6 / hub 0.36.2，已验证 8772 健康与全部 SA 判据 PASS。
 

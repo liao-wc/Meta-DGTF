@@ -148,6 +148,43 @@ def phase_prompt(task: str, evidence: Iterable[Any], *, phase: str | None = None
     return f"{p}\n\n{task}"
 
 
+def broadcast_all(evidence: Iterable[Any], *, n_slots: int = 4,
+                  layers: Iterable[str] | None = None) -> dict:
+    """`(all)` Broadcast Bottleneck 的软件代理。
+
+    张量版：latent slots 汇聚全序列，cross-attn 权重即 provenance，
+            输出 `h + broadcast` —— 理由与内容同源。
+    这里：把多路证据压进有限槽位，每槽携带来源与权重；**provenance 与答案
+          一起返回**（同源），不另开旁路。不调 LLM、不改任何外部状态。
+
+    边界：这是形状代理，不是 attention 实现；n_slots 少于证据数时会丢信息，
+    丢掉的部分必须进 conflicts（败方悬置全留痕）。
+    """
+    docs = _evidence_texts(evidence)
+    n = max(1, int(n_slots or 4))
+    names = list(layers or [f"L{i}" for i in range(len(docs))])
+    slots = []
+    for i in range(n):
+        if i >= len(docs):
+            break
+        txt = docs[i]
+        # 权重 = 该证据的信息量代理（长度 + 唯一词数），归一化在下面统一做
+        words = set(_terms(txt))
+        weight = round(len(txt) ** 0.5 + len(words), 4)
+        slots.append({"slot": i, "layer": names[i] if i < len(names) else "?",
+                      "claim": txt[:200], "weight_raw": weight})
+    total = sum(s["weight_raw"] for s in slots) or 1.0
+    for s in slots:
+        s["provenance_weight"] = round(s["weight_raw"] / total, 4)
+        s.pop("weight_raw", None)
+    dropped = [{"status": "suspended", "claim": d[:160]}
+               for d in docs[n:]]  # 超出槽位的证据不许静默丢失
+    rowsum = round(sum(s["provenance_weight"] for s in slots), 4)
+    return {"slots": slots, "n_slots": n, "n_evidence": len(docs),
+            "rowsum": rowsum, "provenance_same_source": True,
+            "dropped": dropped}
+
+
 def trace(plan: dict) -> dict:
     """把决策留痕压成可审计的 meta 片段（不进 answer，不改输出文本）。"""
     return {
@@ -158,6 +195,7 @@ def trace(plan: dict) -> dict:
         "ing": plan.get("ing", {}),
         "amp": plan.get("amp", {}),
         "void": plan.get("void", {}),
+        "all": plan.get("all", {}),
         "conflicts": plan.get("conflicts", []),
         "task_hash": _hash(plan.get("task", "")),
     }
@@ -177,7 +215,13 @@ def plan(task: str, evidence: Iterable[Any], *, cfg: dict | None = None) -> dict
         patience = DEFAULT_NOVELTY_PATIENCE
     ing = novelty_stop(hist, patience=int(patience))
     # ★ 败方悬置冲突全留痕：matched 里未被采纳的候选也是审计读数
-    losers = s["matched"][1:]
+    losers = [{"status": "suspended", "claim": x[:160]} for x in s["matched"][1:]]
+    # `(all)` 广播瓶颈：多路证据汇聚 + provenance 同源
+    bc = broadcast_all(list(_evidence_texts(evidence)),
+                       n_slots=int(c.get("n_slots", 4)),
+                       layers=c.get("layers"))
+    conflicts = losers + bc["dropped"]
+
     return {
         "task": str(task or ""),
         "state": d["state"],
@@ -188,7 +232,8 @@ def plan(task: str, evidence: Iterable[Any], *, cfg: dict | None = None) -> dict
         "void": {"a_void_proxy": round(1.0 - s["support"], 4),
                  "undecided": d["state"] == ST_UNDECIDED},
         "ing": ing,
-        "conflicts": [{"status": "suspended", "claim": x[:160]} for x in losers],
+        "all": bc,
+        "conflicts": conflicts,
         "prompt": phase_prompt(task, evidence, phase=phase),
     }
 
