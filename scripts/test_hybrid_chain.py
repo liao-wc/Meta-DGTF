@@ -161,6 +161,33 @@ def main():
         return f"tools={snap['n_micro_tools']} schema={len(snap['schema'])}"
     check("S9 microAgents 编排桥", s9)
 
+    def s10():
+        """真实入口：L5 engine.run_engine 必须产出 meta.dnt（不是纯函数自嗨）。"""
+        from dgtf_super_agent.src.dgtf_arch import engine
+        old = os.environ.get("DNT_SA")
+        try:
+            os.environ["DNT_SA"] = "1"
+            res = engine.run_engine(
+                {"engine": "dry", "task": "激活参数是多少"}, None,
+                {"task": "激活参数是多少", "evidence": ["3B 激活参数"]})
+            dnt = (res.get("meta") or {}).get("dnt")
+            assert dnt, "L5 真实调用没有产出 meta.dnt（定义了没人调）"
+            assert dnt["schema"] == "dnt_phase_trace_v1", "trace schema 不对"
+            assert dnt["state"] in ("commit", "pending", "undecided"), "三态非法"
+            # 关掉必须没有
+            os.environ["DNT_SA"] = "0"
+            res2 = engine.run_engine(
+                {"engine": "dry", "task": "激活参数是多少"}, None,
+                {"task": "激活参数是多少", "evidence": ["3B 激活参数"]})
+            assert not (res2.get("meta") or {}).get("dnt"), "DNT_SA=0 仍有 trace"
+            return f"state={dnt['state']} support={dnt['support']}"
+        finally:
+            if old is None:
+                os.environ.pop("DNT_SA", None)
+            else:
+                os.environ["DNT_SA"] = old
+    check("S10 L5 真实入口产出 dnt", s10)
+
     print("\nRESULT " + ("PASS" if not FAILS else f"FAIL ({len(FAILS)}: {', '.join(FAILS)})"))
     return 0 if not FAILS else 1
 
