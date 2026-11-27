@@ -1008,6 +1008,22 @@ def budget_guard(history: dict, preset: dict | None = None, *,
 
     fail-open：余额查询失败/未知时 decision=ok（继续），只写 warning。
     """
+    # ★ 混合本地部署：零云费用，预算守卫不参与（低余额也不降级/拒绝本地任务）。
+    try:
+        try:
+            from dgtf_app import hybrid_chain as _hc_bg
+        except Exception:  # noqa: BLE001
+            import hybrid_chain as _hc_bg
+        if _hc_bg.mode() == "hybrid":
+            return {"balance_cny": None, "balance_source": "hybrid-local",
+                    "est_tokens": 0, "est_cost_cny": 0.0,
+                    "raw_max_tokens": 0, "cny_per_million_tokens": 0.0,
+                    "fail_open": False, "decision": "ok",
+                    "budget_level": "local", "reserve_ratio": 0.0,
+                    "est_affordable": True,
+                    "reason": "混合本地链路：零云费用，预算守卫不参与"}
+    except Exception:  # noqa: BLE001
+        pass
     ds = preset or load_preset()
     cfg = dict(_BUILTIN_DS["budget"])
     cfg.update(ds.get("budget") or {})

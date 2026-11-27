@@ -696,6 +696,17 @@ def effective_flat() -> dict:
     user = _load_yaml_flat(USER_CFG)
     if user:
         base.update(user)
+    # ★ 2026-11-28：部署模式文件（仅 App 进程读）为 hybrid 时，全局生效配置
+    #   切到本地链路；测试/脚本仍 legacy，32 个 chat parity golden case 逐字不变。
+    try:
+        try:
+            import hybrid_chain as _hc
+        except Exception:  # noqa: BLE001
+            from dgtf_app import hybrid_chain as _hc
+        if _hc.mode() == "hybrid":
+            base.update(_hc.preset_overrides())
+    except Exception:  # noqa: BLE001
+        pass
     return base
 
 
