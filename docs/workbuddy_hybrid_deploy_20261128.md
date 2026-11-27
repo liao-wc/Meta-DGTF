@@ -200,8 +200,9 @@ $PY dgtf_app/test_local_chain.py
 # 6) 长稳观测（无头；也可用 pythonw + WMI 后台跑）
 $PY scripts/hybrid_stability_monitor.py --interval 30 --duration 3600
 $PY scripts/hybrid_stability_monitor.py --summary-only
-# 7) 最终交付自检（长稳窗口结束后）
-$PY scripts/hybrid_delivery_check.py --min-samples 60
+# 7) 最终封版（长稳窗口结束后；汇总 + 四行冒烟 + D1–D10）
+$PY scripts/hybrid_finalize.py --min-samples 60 --samples dgtf_memory/hybrid_stability_samples_run3.jsonl
+# 或分步：$PY scripts/hybrid_delivery_check.py --min-samples 60
 ```
 
 ---
