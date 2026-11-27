@@ -29,7 +29,8 @@ App / 引擎（hybrid, auto=1, policy=balanced, global_overlay=1）
 
 检索：LodeDB 8774（CUDA MiniLM）← App 通过 sidecar 桥接 / SA L5 直接使用
 编排：microAgents 1.3.6（App Python313）+ micro_agents_bridge（8 个 SA 工具）
-守护：scripts/workbuddy_chain_watchdog.py --interval 20（WMI 启动，脱离会话进程树）
+守护：scripts/workbuddy_chain_watchdog.py --interval 20（WMI pythonw 常驻）
+      + dgtf_app/wb_chain_supervisor.py（App 启动/每 60s ensure，hybrid 才动作）
 控制面：dgtf_memory/workbuddy_chain_mode.json（hybrid / auto / balanced / global_overlay）
 ```
 
@@ -46,7 +47,10 @@ App / 引擎（hybrid, auto=1, policy=balanced, global_overlay=1）
 | 2 | 35B 在 CPU 上先把 token 花在 thinking，1+1 也要 16s 且 `content` 为空 | 启动参数默认 `--reasoning-budget 0`（可用 `DGTF_LLAMA_REASONING_BUDGET` 覆盖）；1+1 实测 **6.7s 返回 "2"** |
 | 3 | 一次性 watchdog 拉起的 8081/8774 会随父进程退出而消失 | 新增 `scripts/workbuddy_chain_up.cmd`，用 **WMI Win32_Process.Create** 启动常驻 watchdog（父进程 WmiPrvSE，脱离 DSH/终端 job）；8080/8081/8774 已持续在线 |
 | 4 | App 进程（Python313）没有 microAgents，编排层显示 unavailable | 在 Python313 装 `microAgents 1.3.6`（仅依赖 requests/urllib3）；`orchestration.available=true` |
-| 5 | 发版门禁/终端退出时的 Ctrl+C 会连带打断 console 版 sidecar（`^C` 后 8081/8774 同时掉线） | watchdog 与 Forge/LodeDB sidecar 改用 **pythonw.exe**（无控制台，日志走文件）；WMI 重启后 10/10 清单恢复，观测量待长稳补足 |
+| 5 | 发版门禁/终端退出时的 Ctrl+C 会连带打断 console 版 sidecar（`^C` 后 8081/8774 同时掉线） | watchdog 与 Forge/LodeDB sidecar 改用 **pythonw.exe**（无控制台，日志走文件）；WMI 重启后 10/10 清单恢复 |
+| 6 | 外部 watchdog 被清理/机器重启后不会自愈 | App 内建 `wb_chain_supervisor`：启动即 ensure + 每 60s 复查，心跳 >90s 才用 pythonw 拉起；legacy 零副作用 |
+| 7 | 「服务在」不等于「链路通」 | 新增 `scripts/hybrid_smoke_test.py` 四行冒烟：35B / Forge→0.5B / LodeDB cuda / microAgents+SA+DNT；**PASS 4/4** |
+| 8 | 稳定性没有证据，只有一次快照 | 新增 `scripts/hybrid_stability_monitor.py`：无头 30s 采样，连续≥2 点不可用才计事故，写 JSONL + 汇总 |
 
 其余为既有能力的**真实接线复验**：LodeDB CUDA 检索、Forge 透传、DNT 三态、
 任务级复杂度路由、11 层契约、SA chat parity。
@@ -85,6 +89,9 @@ App / 引擎（hybrid, auto=1, policy=balanced, global_overlay=1）
 | `scripts/test_workbuddy_deploy_mode.py` | PASS（部署控制面 + 任务级路由） |
 | `scripts/test_workbuddy_watchdog.py` | PASS（健康/拉起/grace/加载中/目标） |
 | `test_workbuddy_skills / token_router / adapter_pool / audit_recorder / error_correction_capture / lodedb_bridge` | 6/6 PASS |
+| `scripts/test_wb_chain_supervisor.py` | PASS（legacy/hybrid/拉起/失败/冷却/线程） |
+| `scripts/hybrid_smoke_test.py` | **PASS 4/4**（35B content='2' / Forge choices=1 / LodeDB cuda+原文 / microAgents+11 层+DNT） |
+| `scripts/hybrid_stability_monitor.py --once` | PASS（5/5 必需服务 + 10/10 清单 + watchdog 心跳） |
 
 ### 3.3 任务级动态路由（真实 App 任务，不是纯函数）
 
@@ -115,14 +122,15 @@ App / 引擎（hybrid, auto=1, policy=balanced, global_overlay=1）
 
 1. **纯 CPU 跑 35B**：decode ≈ **2.8 tok/s**、prefill ≈ **3.2 tok/s**（21 token prompt + 4 token 回答 6.7s）。
    复杂任务会慢，这是 6GB 卡 + 22GB 模型的物理约束，不是链路故障。
-2. **GPU 只剩 376MiB**：8772（4.2GB）+ rag_embed（1.1GB）已占满；CUDA llama 不启用。
+2. **GPU 只剩约 200MiB**（长稳采样 min 值见证据）：8772（约 4.2GB）+ rag_embed（1.1GB）已占满；CUDA llama 不启用。
    LodeDB 用 torch CUDA 回退（onnxruntime-gpu 报 CUDA 13 缺 DLL，但不影响 `effective_device=cuda`）。
 3. **0.5B 快通道能力有限**：Forge 直连 1+1 答 3；因此任务复杂度含算术/推理线索时强制走 35B。
 4. **DNT 默认关**：`dnt_phase.available=true, enabled=false`；要开需给 App 进程 `DNT_SA=1` 并重启。
    不阻塞混合链，但「验证闸」层默认不在线，这是设计选择，不是漏接。
 5. **watchdog 是 WMI 常驻，不是开机自启**：重启机器后需跑一次
    `scripts/workbuddy_chain_up.cmd`（或 `workbuddy_deploy.py --activate` 的 once 模式）。
-   当前（03:30 重启后）watchdog PID 4784/17936；服务 8080 PID 15784、8081 PID 25264、8774 PID 24752。
+   当前 watchdog PID 4784/17936；服务 8080 PID 15784、8081 PID 25264、8774 PID 24752；
+   App 03:33 重启后 PID 24688（parent 27100），已加载 `wb_chain_supervisor` 自愈线程。
    watchdog/sidecar 均为 pythonw（无控制台），避免发版门禁或终端 Ctrl+C 连带打断。
 6. **global_overlay 指向 llama**：S5 判据锁定的语义；无任务的 SA/全局调用会走 35B，可能变慢。
    任务路径有复杂度路由，简单任务不受影响；后续若 SA 交互延迟不可接受，需要单独评估
@@ -147,23 +155,29 @@ $PY scripts/workbuddy_deploy.py --status
 $PY scripts/workbuddy_deploy.py --activate --policy balanced
 $PY scripts/workbuddy_deploy.py --deactivate
 
-# 4) 冒烟
+# 4) 四行冒烟（最终交付标准）
+$PY scripts/hybrid_smoke_test.py
+# 5) 判据
 $PY scripts/test_hybrid_chain.py
 $PY scripts/test_workbuddy_ecosystem.py
 $PY scripts/test_workbuddy_deploy_mode.py
 $PY scripts/test_workbuddy_watchdog.py
+$PY scripts/test_wb_chain_supervisor.py
 $PY dgtf_app/test_local_chain.py
+
+# 6) 长稳观测（无头；也可用 pythonw + WMI 后台跑）
+$PY scripts/hybrid_stability_monitor.py --interval 30 --duration 3600
+$PY scripts/hybrid_stability_monitor.py --summary-only
 ```
 
 ---
 
 ## 6. 下一步（按优先级）
 
-1. **App 内建 WB 链守护线程**：现在 watchdog 靠 WMI 常驻；把 `tick()` 挂到 App 的后台循环，
-   避免重启后需要人工拉起，也不依赖 WMI 生命周期。
-2. **看门狗开机自启**：注册登录计划任务（需用户确认）或由 App 启动时 ensure。
+1. ~~**App 内建 WB 链守护线程**~~ → 已完成：`wb_chain_supervisor` 启动 ensure + 每 60s 复查。
+2. **看门狗开机自启**：App 自愈线程已覆盖「App 在」的场景；机器重启后需 App 自启（待确认系统启动项）。
 3. **DNT 上线决策**：`DNT_SA=1` 下跑一遍 SA 真任务，确认 meta 可审计且答案逐字不变，
    再决定是否设为混合模式默认。
-4. **长稳观测**：连续 30–60 分钟观察 8080/8081/8774 存活、选择抖动、App 任务完成率；
-   当前证据只覆盖约 13 分钟在线。
+4. **长稳观测**：已启动无头观测器，连续 30–60 分钟采样 5 个必需服务 + App 兼容面 +
+   watchdog 心跳 + GPU/内存；汇总在 `docs/reports/hybrid_stability_latest.json`。
 5. **global_overlay 策略评估**：见边界 6，若 SA 交互延迟超预算，评审 S5 语义后再动。
