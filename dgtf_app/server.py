@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.123"
+APP_VERSION = "2.16.124"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -30644,6 +30644,21 @@ def main() -> int:
               % (_lc_mode, "" if _lc_mode != "off" else " · 只读数不重启"))
     except Exception as _e:  # noqa: BLE001
         print("  本地链路守护初始化失败（忽略）：%s" % _e)
+
+    # ★ 2026-11-28：WB 混合链 watchdog 自愈。App 启动即确保 8080/8081/8774
+    #   的常驻 watchdog 在线，并每 60s 复查；legacy 模式零副作用。
+    #   拉起用 pythonw + DETACHED_PROCESS + CREATE_BREAKAWAY_FROM_JOB（无控制台）。
+    try:
+        import wb_chain_supervisor as _wbs
+        _wb_start = _wbs.start_thread()
+        if _wb_start.get("action") == "started":
+            print("  WB 混合链守护：watchdog 自愈线程已启动（60s 复查）")
+        elif _wb_start.get("action") == "already_started":
+            print("  WB 混合链守护：watchdog 自愈线程已在运行")
+        else:
+            print("  WB 混合链守护：legacy 模式跳过")
+    except Exception as _e:  # noqa: BLE001
+        print("  WB 混合链守护初始化失败（忽略）：%s" % _e)
 
     try:
         _pol0 = _schedule_policy_load()
