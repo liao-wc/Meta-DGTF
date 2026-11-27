@@ -106,6 +106,8 @@ App / 引擎（hybrid, auto=1, policy=balanced, global_overlay=1）
 | `scripts/test_wb_chain_supervisor.py` | PASS（legacy/hybrid/拉起/失败/冷却/线程） |
 | `scripts/hybrid_smoke_test.py` | **PASS 4/4**（35B content='2' / Forge choices=1 / LodeDB cuda+原文 / microAgents+11 层+DNT） |
 | `scripts/hybrid_stability_monitor.py --once` | PASS（5/5 必需服务 + 10/10 清单 + watchdog 心跳） |
+| `scripts/test_hybrid_select_failover.py` | PASS（S1–S8：健康选 llama / llama 掉线回退 forge / 全掉线不假成功 / latency→shim / 任务级 / 预算过滤 / 显式优先 / legacy 隔离） |
+| `scripts/hybrid_delivery_check.py --min-samples 5` | 演练 **DELIVERY PASS**（D1–D10）；04:48 后按 `--min-samples 60` 跑最终版 |
 
 ### 3.3 任务级动态路由（真实 App 任务，不是纯函数）
 
@@ -196,6 +198,8 @@ $PY dgtf_app/test_local_chain.py
 # 6) 长稳观测（无头；也可用 pythonw + WMI 后台跑）
 $PY scripts/hybrid_stability_monitor.py --interval 30 --duration 3600
 $PY scripts/hybrid_stability_monitor.py --summary-only
+# 7) 最终交付自检（长稳窗口结束后）
+$PY scripts/hybrid_delivery_check.py --min-samples 60
 ```
 
 ---
