@@ -37,6 +37,20 @@ App / 引擎（hybrid, auto=1, policy=balanced, global_overlay=1）
 **默认 legacy 没动**：模式文件只被 App 进程读取（`_app_process()`），测试/脚本仍 legacy；
 显式环境变量优先于部署文件。回退：`python scripts/workbuddy_deploy.py --deactivate`。
 
+### 1.1 与分享最终部署清单的对齐
+
+| 分享清单 | 本机落地 | 状态 / 差异原因 |
+|---|---|---|
+| llama-wackMall-hybrid（1660Ti 6GB preset） | 官方 llama.cpp b12811 **CPU 版** + 40 层 MoE offload | 功能等价；GPU 仅 ~82MB free，CUDA 版会 OOM；未编译 fork（无 nvcc/VS 链接链） |
+| Qwen3.6-35B-A3B UD-Q4_K_M | 同模型 22.13GB，`qwen35moe` 架构识别正常 | ✅ |
+| Qwen3-4B + Ollama 快通道 | Qwen2.5-0.5B + 4 LoRA（8772）+ shim（8773）+ Forge（8081） | 适配本机显存：4B 放不进已被 8772/rag/LodeDB 占满的 6GB |
+| LodeDB（15MB，cuda） | LodeDB 2.3.2 + 8774 sidecar；`effective_device=cuda`，CPU 直接 503 | ✅ |
+| microAgents（<1MB） | microAgents 1.3.6 + `micro_agents_bridge`（8 工具/schema 7） | ✅ |
+| Forge Proxy / Mellea | Forge 0.10.2 proxy 8081（二选一，选 Forge） | ✅ |
+| 有界验证-修复闭环 | DNT 五原语 + 引擎质量门 + 四行冒烟；DNT 默认仅 meta | 部分：DNT 默认关（设计），不阻塞链路 |
+| 四行 smoke 全 PASS | `scripts/hybrid_smoke_test.py` PASS 4/4 | ✅ |
+| 32GB RAM + 6GB GPU | 32GB / 6144MiB；长稳采样 min free ≈69–82MB | ✅ 但显存极紧，见边界 |
+
 ---
 
 ## 2. 本轮实改（都是真问题）
