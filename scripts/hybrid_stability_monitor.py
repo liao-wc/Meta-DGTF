@@ -188,7 +188,8 @@ def sample() -> dict:
     }
 
 
-def read_samples(path: Path = SAMPLES) -> list:
+def read_samples(path: Path | None = None) -> list:
+    path = Path(path) if path is not None else SAMPLES
     out = []
     try:
         if not path.is_file():
@@ -266,7 +267,11 @@ def summarize(rows: list, started_at: float | None = None) -> dict:
                                for r in rows], "v"):
             if run.get("samples", 0) >= 2:
                 incidents.append({"kind": "watchdog_stale", **run})
-    ok = not incidents and app_ok == n and wd_ok == n
+    # 口径与 note 一致：连续≥2 点不可用才计事故；单点抖动只留痕（仍要求
+    # 必需服务与 App 兼容面 ≥99%，避免「每 10 个点抖一次」被放过）。
+    req_pct = 100.0 * sum(1 for r in rows if r.get("required_ok")) / n
+    app_pct = 100.0 * app_ok / n
+    ok = (not incidents) and req_pct >= 99.0 and app_pct >= 99.0
     first_ts = rows[0].get("ts") or 0
     return {
         "schema": "hybrid_stability_summary_v1",
@@ -304,7 +309,8 @@ def write_summary(rows: list, started_at: float | None = None) -> dict:
     return s
 
 
-def append_sample(s: dict, path: Path = SAMPLES) -> None:
+def append_sample(s: dict, path: Path | None = None) -> None:
+    path = Path(path) if path is not None else SAMPLES
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("a", encoding="utf-8") as f:
