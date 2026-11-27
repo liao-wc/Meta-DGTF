@@ -144,3 +144,12 @@ _g[0-9]*_sum.txt
 _chief*
 _goal*
 _spawn_supervisor.py
+
+# 本地推理引擎与下载产物（体积大、可重建，不入库）
+tools/bin.*
+tools/*.zip
+tools/*.tar.gz
+tools/llama-cpu/
+tools/llama-b12811/
+tools/llama-src/
+tools/llama-wackMall-hybrid/
