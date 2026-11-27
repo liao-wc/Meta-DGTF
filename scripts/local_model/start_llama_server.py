@@ -35,6 +35,8 @@ def find_bin(explicit: str | None) -> Path:
             raise SystemExit(f"找不到 llama-server: {p}")
         return p
     for cand in [DEFAULT_BIN,
+                 ROOT / "tools" / "llama-b12811" / "llama-server.exe",
+                 ROOT / "tools" / "llama-cpu" / "llama-server.exe",
                  ROOT / "tools" / "llama.cpp" / "llama-server.exe"]:
         if cand.is_file():
             return cand
