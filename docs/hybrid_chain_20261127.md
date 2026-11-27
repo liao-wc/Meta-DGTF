@@ -167,7 +167,27 @@ microAgents 0.1.0 本身只有 `register_tool` / `get_tools_schema`，没有 `ru
 - **llama-wackMall-hybrid 编译**：CMake 已装；VS 2022 Build Tools（C++ 工具链）与
   CUDA 12.6 toolkit 安装中。6GB 显存跑 expert offload 的性能尚未验证。
 
+**已跑通（2026-11-28 凌晨，CPU 版）**：
+- llama.cpp **b12811 CPU 版**（25MB）加载 Qwen3.6-35B-A3B 成功：
+  `model loaded` 52 秒，`qwen35moe` 架构识别正常，8080 提供 OpenAI 兼容接口。
+- 推理实测（6 线程 / 4-bit 22GB / 纯 CPU）：**prefill 6.7 tok/s，decode 2.2 tok/s**；
+  关 thinking 后「1+1」直接答 `2`。
+- hybrid 上游切 `DGTF_HYBRID_UPSTREAM=llama` 后 base_url→8080、model=`qwen3.6-35b-a3b`。
+
+**端到端三层联动（真跑）**：
+
+| 问题 | 检索 | DNT | 模型答案 |
+|---|---|---|---|
+| 引擎最新版本是多少 | 命中 V2.4.5 | support=1.0 → **commit/hard** | `V2.4.5` |
+| 量子隧穿阈值是多少 | 不相关 | support=0.0 → **undecided/soft** | `不知道` |
+
+**修复的真缺陷**：LodeDB 的 `search` 只返回 `(score, id, metadata)`，**不含原文**。
+原 `_lodedb_knowledge` 用 `getattr(h,"document")` 永远拿空，导致「检索命中但证据为空」、
+DNT 恒为 support=0。改为 `db.get(id)`（须在 `with` 块内）。S4 判据同步加「原文必须非空」。
+
 **仍成立的边界**：
+- **CUDA 版仍是生产配置**：370MB 的 `llama-b12811-bin-win-cuda-12.4-x64.zip` 被 gh-proxy
+  动态限流（37–230KB/s 波动），后台续传中。CPU 版 2.2 tok/s 只够验证功能与架构。
 - **hybrid 是可选开关，不是默认**：默认 legacy，避免打断正在跑的判据与 App。
 - **PyTorch 版本被 lodedb 间接改动**：transformers 4.57.6 / hub 0.36.2，已验证 8772 健康与全部 SA 判据 PASS。
 
