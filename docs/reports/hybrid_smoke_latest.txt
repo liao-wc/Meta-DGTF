@@ -1,6 +1,6 @@
-=== 混合系统模式 · 四行冒烟 2026-11-28T05:15:22 ===
-PASS  S1 35B 主推理 (llama.cpp)            3.0s  model=qwen3.6-35b-a3b content='2'
-PASS  S2 快通道 (Forge→Ollama 4B)         15.1s  models=['qwen3:4b-instruct-cpu', 'qwen3:4b-instruct', 'qwen3:4b', 'mxbai-embed-large:latest', 'deepseek-r1:8b'] choices=1
-PASS  S3 记忆/检索 (LodeDB CUDA)            0.2s  device=cuda hits=2 text='Qwen3.6-35B-A3B 是 35B 总参'
+=== 混合系统模式 · 四行冒烟 2026-11-28T06:10:53 ===
+PASS  S1 35B 主推理 (llama.cpp)            1.1s  model=qwen3.6-35b-a3b content='2'
+PASS  S2 快通道 (Forge→Ollama 4B)          4.3s  models=['qwen3:4b-instruct-cpu', 'qwen3:4b-instruct', 'qwen3:4b', 'mxbai-embed-large:latest', 'deepseek-r1:8b'] choices=1
+PASS  S3 记忆/检索 (LodeDB CUDA)            0.0s  device=cuda hits=2 text='Qwen3.6-35B-A3B 是 35B 总参'
 PASS  S4 编排/契约 (microAgents/SA)         0.3s  microAgents=0.1.0 tools=8 schema=7 layers=11 dnt=3-state
 RESULT PASS 4/4

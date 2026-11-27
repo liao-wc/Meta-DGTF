@@ -44,6 +44,15 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8080)
     ap.add_argument("--ctx", type=int, default=8192)
+    ap.add_argument("--expert-s", default="28")
+    ap.add_argument("--warm-slots", default="0")
+    ap.add_argument("--threads", default="8")
+    ap.add_argument("--spec-type", default="")
+    ap.add_argument("--spec-n-max", type=int, default=2)
+    ap.add_argument("--draft-model", default="")
+    ap.add_argument("--draft-ngl", default="all")
+    ap.add_argument("--draft-n-max", type=int, default=4)
+    ap.add_argument("--no-profile", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
     if not BIN.is_file():
@@ -62,8 +71,8 @@ def main(argv=None) -> int:
         "CUDA_VISIBLE_DEVICES": "0",
         "LLAMA_EXPERT_HOT": str(profile),
         "LLAMA_EXPERT_BW_PROFILE": str(bw),
-        "LLAMA_EXPERT_S": "28",
-        "LLAMA_EXPERT_WARM_SLOTS": "0",
+        "LLAMA_EXPERT_S": str(args.expert_s),
+        "LLAMA_EXPERT_WARM_SLOTS": str(args.warm_slots),
         "LLAMA_EXPERT_VRAM_RESERVE_MIB": "250",
         "LLAMA_EXPERT_COLD_FIRST": "1",
         "LLAMA_EXPERT_SHARED_HOT_IDS": "1",
@@ -79,18 +88,35 @@ def main(argv=None) -> int:
         "LLAMA_ARG_ALIAS": "qwen3.6-35b-a3b",
     })
     cmd = [str(BIN), "-m", str(model), "-c", str(args.ctx), "-ngl", "99",
-           "-cmoe", "-t", "8", "--host", "127.0.0.1", "--port", str(args.port),
-           "--jinja", "--reasoning-budget", "0",
+           "-cmoe", "-t", str(args.threads), "--host", "127.0.0.1",
+           "--port", str(args.port), "--jinja", "--reasoning-budget", "0",
            "--chat-template-file", str(tpl)]
+    if args.no_profile:
+        env.pop("LLAMA_EXPERT_HOT", None)
+        env.pop("LLAMA_EXPERT_BW_PROFILE", None)
+    if args.spec_type == "mtp":
+        cmd += ["--spec-type", "draft-mtp", "--spec-draft-n-max",
+                str(args.spec_n_max), "--spec-draft-ngl", "auto"]
+    if args.draft_model:
+        draft = Path(args.draft_model)
+        if not draft.is_file():
+            raise SystemExit("draft 模型缺失: %s" % draft)
+        env["LLAMA_ARG_N_GPU_LAYERS_DRAFT"] = str(args.draft_ngl)
+        cmd += ["--spec-type", "draft-dflash", "--spec-draft-model", str(draft),
+                "--spec-draft-n-max", str(args.draft_n_max),
+                "--spec-draft-n-min", "1", "--spec-draft-p-min", "0.75"]
     print("CMD:", " ".join(cmd), flush=True)
     print("model=%s profile=%s" % (model, profile), flush=True)
     if args.dry_run:
         return 0
     log = ROOT / "tmp" / "wackmall_server.log"
     log.parent.mkdir(parents=True, exist_ok=True)
+    flags = 0
+    if os.name == "nt":
+        flags = 0x08000000 | 0x00000008  # CREATE_NO_WINDOW | DETACHED_PROCESS
     with log.open("w", encoding="utf-8", errors="replace") as f:
         return subprocess.call(cmd, cwd=str(DROP), env=env, stdout=f,
-                               stderr=subprocess.STDOUT)
+                               stderr=subprocess.STDOUT, creationflags=flags)
 
 
 if __name__ == "__main__":
