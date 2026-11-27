@@ -90,8 +90,11 @@ def main():
             assert dev == "cuda", f"embedding on {dev}, expected cuda"
             db.add("Qwen3.6-35B-A3B 是 35B 总参数、3B 激活的 MoE 模型。")
             hits = db.search("激活参数", k=1)
-        assert hits, "LodeDB search returned nothing"
-        return f"device={dev} hits={len(hits)}"
+            assert hits, "LodeDB search returned nothing"
+            # ★ 命中 ≠ 有内容：search 只回 (score,id,metadata)，原文要 db.get
+            doc = db.get(hits[0].id) or ""
+            assert str(doc).strip(), "检索命中但原文为空（只有 id 没有内容）"
+        return f"device={dev} hits={len(hits)} doc_len={len(str(doc))}"
     check("S4 LodeDB GPU 嵌入", s4)
 
     check("S5 microAgents 编排层", lambda: (
@@ -187,6 +190,39 @@ def main():
             else:
                 os.environ["DNT_SA"] = old
     check("S10 L5 真实入口产出 dnt", s10)
+
+    def s11():
+        """llama-server（Qwen3.6-35B-A3B）通道 + 上游切换。"""
+        old_chain = os.environ.get("DGTF_LOCAL_CHAIN")
+        old_up = os.environ.get("DGTF_HYBRID_UPSTREAM")
+        try:
+            os.environ["DGTF_LOCAL_CHAIN"] = "hybrid"
+            os.environ["DGTF_HYBRID_UPSTREAM"] = "llama"
+            snap = hc.health_snapshot()
+            assert snap["llama"]["ok"], f"8080 不可用: {snap['llama'].get('error')}"
+            base = hc.primary_base_url()
+            assert "8080" in base, f"上游未切到 llama: {base}"
+            ov = hc.preset_overrides()
+            assert ov["api.default_model"] != "local", "模型名未切换"
+            # 真打一次，确认是 Qwen3.6 在答（不是 8772 的 0.5B）
+            r = post_json(base.rstrip("/") + "/chat/completions",
+                          {"model": ov["api.default_model"],
+                           "messages": [{"role": "user", "content": "只输出数值：1+1 等于几？"}],
+                           "chat_template_kwargs": {"enable_thinking": False},
+                           "max_tokens": 16, "temperature": 0}, timeout=300)
+            content = (r["choices"][0]["message"].get("content") or "").strip()
+            assert content, "llama-server 返回空 content"
+            os.environ["DGTF_HYBRID_UPSTREAM"] = "legacy"
+            assert "8081" in hc.primary_base_url(), "legacy 未回到 Forge"
+            return f"llama={content[:20]!r} model={ov['api.default_model']}"
+        finally:
+            for k, v in (("DGTF_LOCAL_CHAIN", old_chain),
+                         ("DGTF_HYBRID_UPSTREAM", old_up)):
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+    check("S11 llama-server Qwen3.6 通道", s11)
 
     print("\nRESULT " + ("PASS" if not FAILS else f"FAIL ({len(FAILS)}: {', '.join(FAILS)})"))
     return 0 if not FAILS else 1

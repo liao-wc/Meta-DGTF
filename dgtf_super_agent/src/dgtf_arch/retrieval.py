@@ -124,17 +124,24 @@ def _lodedb_knowledge(query: str, limit: int = 3) -> list:
         kb = Path(os.getenv("DGTF_HYBRID_LODEDb_PATH", "dgtf_memory/hybrid_knowledge"))
         if not kb.is_absolute():
             kb = Path(__file__).resolve().parents[3] / kb
+        out = []
         with LodeDB(str(kb), model="minilm") as db:
             if db.embedding_resolution.effective_device != "cuda":
                 return []  # 绝不静默接受 CPU 嵌入
-            hits = db.search(str(query or "")[:500], k=max(1, int(limit or 3)))
-        out = []
-        for h in hits or []:
-            doc = getattr(h, "document", None) or getattr(h, "text", None) or ""
-            score = getattr(h, "score", None)
-            out.append({"title": "LodeDB", "claim": str(doc)[:600],
-                        "content": str(doc)[:600], "score": score,
-                        "source": "lodedb"})
+            # ★ search 只返回 (score, id, metadata)，**不含原文**；
+            #   必须用 db.get(id) 取回内容，且要在 with 块内。
+            for h in db.search(str(query or "")[:500], k=max(1, int(limit or 3))) or []:
+                try:
+                    doc = db.get(getattr(h, "id", "")) or ""
+                except Exception:
+                    doc = ""
+                doc = str(doc).strip()
+                if not doc:
+                    continue  # 空内容不算证据
+                out.append({"title": "LodeDB", "claim": doc[:600],
+                            "content": doc[:600],
+                            "score": getattr(h, "score", None),
+                            "source": "lodedb"})
         return out
     except Exception:
         return []
