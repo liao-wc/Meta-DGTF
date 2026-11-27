@@ -65,18 +65,20 @@ def main(argv=None) -> int:
     if not model.is_file():
         raise SystemExit(f"找不到模型: {model}")
 
+    # CPU 版没有 CUDA 后端，`-ngl` / `--n-cpu-moe` 无意义；按二进制自动裁剪
+    is_cpu_build = ("cpu" in exe.parent.name.lower()
+                    or "cpu" in exe.stem.lower())
     cmd = [
         str(exe), "-m", str(model),
         "--host", args.host, "--port", str(args.port),
         "-c", str(args.ctx),
-        "-ngl", str(args.ngl),
-        "--n-cpu-moe", str(args.n_cpu_moe),
-        "-t", str(args.threads),
-        "--no-mmap",
-        "--jinja",
     ]
+    if not is_cpu_build:
+        cmd += ["-ngl", str(args.ngl), "--n-cpu-moe", str(args.n_cpu_moe)]
+    cmd += ["-t", str(args.threads), "--no-mmap", "--jinja"]
     print("CMD:", " ".join(cmd))
     print(f"model={model.stat().st_size/1e9:.2f} GB  ctx={args.ctx}  "
+          f"build={'cpu' if is_cpu_build else 'cuda'}  "
           f"n_cpu_moe={args.n_cpu_moe}")
     if args.dry_run:
         return 0
