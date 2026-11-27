@@ -136,6 +136,31 @@ def main():
                 os.environ["DNT_SA"] = old
     check("S7 DNT 三态 + L5 隔离", s7)
 
+    def s8():
+        from dgtf_super_agent.src.dgtf_arch import dnt_phase as dp
+        p = dp.plan("激活参数",
+                    ["证据A 3B 激活", "证据B 35B 总参", "证据C MoE", "证据D 多模态"],
+                    cfg={"n_slots": 2})
+        b = p["all"]
+        assert len(b["slots"]) == 2, "槽位数不对"
+        assert abs(b["rowsum"] - 1.0) < 1e-6, f"provenance 行和 {b['rowsum']} != 1"
+        assert b["provenance_same_source"] is True, "理由与内容不同源"
+        assert len(b["dropped"]) == 2, "超槽位证据未留痕（静默丢失）"
+        assert len(dp.trace(p)["conflicts"]) >= 2, "conflicts 没带上败方"
+        return f"slots={len(b['slots'])} dropped={len(b['dropped'])} rowsum={b['rowsum']}"
+    check("S8 DNT (all) 广播瓶颈", s8)
+
+    def s9():
+        from dgtf_super_agent.src.dgtf_arch import micro_agents_bridge as mab
+        snap = mab.snapshot()
+        assert snap["available"], "microAgents 不可用"
+        assert snap["n_sa_tools"] >= 1, "SA 工具清单为空"
+        assert snap["n_micro_tools"] == snap["n_sa_tools"], "工具转换丢数"
+        assert snap["schema"] and isinstance(snap["schema"], dict), "schema 为空"
+        assert "error" not in snap["schema"], f"schema 生成失败: {snap['schema']}"
+        return f"tools={snap['n_micro_tools']} schema={len(snap['schema'])}"
+    check("S9 microAgents 编排桥", s9)
+
     print("\nRESULT " + ("PASS" if not FAILS else f"FAIL ({len(FAILS)}: {', '.join(FAILS)})"))
     return 0 if not FAILS else 1
 
