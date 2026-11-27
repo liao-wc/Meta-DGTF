@@ -41,6 +41,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_FORGE = "http://127.0.0.1:8081/v1"
 DEFAULT_SHIM = "http://127.0.0.1:8773/v1"
+DEFAULT_LLAMA = "http://127.0.0.1:8080/v1"
 DEFAULT_KB = "dgtf_memory/hybrid_knowledge"
 
 
@@ -60,6 +61,28 @@ def shim_url() -> str:
 def kb_path() -> Path:
     p = Path(os.getenv("DGTF_HYBRID_LODEDb_PATH", DEFAULT_KB))
     return p if p.is_absolute() else ROOT / p
+
+
+def llama_url() -> str:
+    """llama-server 地址（Qwen3.6-35B-A3B + MoE offload）。
+
+    DGTF_HYBRID_UPSTREAM=llama 时，hybrid 的主推理走它；否则仍走 8773 shim。
+    默认 legacy：不改变现有链路。
+    """
+    return os.getenv("DGTF_HYBRID_LLAMA_URL", DEFAULT_LLAMA).rstrip("/")
+
+
+def upstream() -> str:
+    """当前 hybrid 的主推理上游：llama | legacy。"""
+    v = str(os.getenv("DGTF_HYBRID_UPSTREAM", "legacy")).strip().lower()
+    return v if v in ("llama", "legacy") else "legacy"
+
+
+def primary_base_url() -> str:
+    """hybrid 模式下 App/引擎应该连的 base_url。"""
+    if upstream() == "llama":
+        return llama_url()
+    return forge_url()
 
 
 def _probe(url: str, timeout: float = 2.0) -> dict:
@@ -107,7 +130,11 @@ def health_snapshot() -> dict:
         "orchestration": _pkg_available("microAgents"),
         "retrieval": _lodedb_reading(),
         "shim": _probe(shim_url().replace("/v1", "/v1/models")),
-        "paths": {"forge": forge_url(), "shim": shim_url(), "kb": str(kb_path())},
+        # llama-server（Qwen3.6-35B-A3B）—— 端口 8080，OpenAI 兼容
+        "llama": _probe(llama_url().replace("/v1", "/v1/models"), timeout=3.0),
+        "upstream": upstream(),
+        "paths": {"forge": forge_url(), "shim": shim_url(),
+                  "llama": llama_url(), "kb": str(kb_path())},
     }
 
 
@@ -122,10 +149,10 @@ def preset_overrides() -> dict:
     if mode() != "hybrid":
         return {}
     return {
-        "api.base_url": forge_url(),
+        "api.base_url": primary_base_url(),
         "api.key": "local-shim",
-        "api.default_model": "local",
-        "api.reasoner_model": "local",
+        "api.default_model": "local" if upstream() == "legacy" else "qwen3.6-35b-a3b",
+        "api.reasoner_model": "local" if upstream() == "legacy" else "qwen3.6-35b-a3b",
         "api.timeout": 240,
         "web_search.enabled": False,
     }
