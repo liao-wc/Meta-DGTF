@@ -78,3 +78,32 @@ MSVC C11 atomics 兼容补丁 + 静态链接后，`llama-server.exe` **构建成
 
 结论：主推理已切到 wackMall-hybrid，decode 比官方 CUDA 快约 **3.5–5x**；45 tok/s 目标仍依赖 DFlash draft + W8，本机未下载 draft 且 6GB 显存只剩 275MiB，暂不开启。
 watchdog 的 llama target 已改为 `start_wackmall.py`（二进制缺失时回退官方 `start_llama_server.py`）。
+
+## 9. SA / 引擎 / 全局接线（05:30 实测）
+
+| 入口 | 实际后端 | 证据 |
+|---|---|---|
+| SA / agent_console / dual_review / library 全局凭据 | `http://127.0.0.1:8080/v1`，model `qwen3.6-35b-a3b`（wackMall 35B 质量通道） | `/api/super_agent/llm_credentials` |
+| App 引擎简单任务 | `http://127.0.0.1:8081/v1`，model `qwen3:4b-instruct-cpu` | task yaml `20261128_043350_dcc9f4` |
+| App 引擎复杂任务 | `http://127.0.0.1:8080/v1`，model `qwen3.6-35b-a3b` | task yaml `20261128_051629_c9ffa2` |
+| SA/引擎检索 | LodeDB 8774 CUDA | four-line smoke S3 |
+| 编排 | microAgents 8 工具 + 11 层契约 | smoke S4 / hybrid S5-S10 |
+| 快通道护栏 | Forge 8081 + DNT（默认 meta） | Forge warm 279ms；DNT 三态测试 |
+
+结论：SA/全局走 35B 质量通道，引擎按任务复杂度在 4B/35B 间路由；没有第二套云/旧 0.5B 旁路。
+
+## 10. 投机解码尝试与边界（05:28）
+
+- `abhinand/Qwen3.6-35B-A3B-DFlash-GGUF` Q4_K_M（292MB）下载成功，但 GGUF **缺 `target_layers`**，wackMall 拒绝加载。
+- `aminya/Qwen3.6-35B-A3B-DFlash2-GGUF` Q4_K_M（300MB）有 `target_layers`，但张量数 69≠96，wackMall 拒绝加载。
+- 尝试目标模型自带 MTP：`--spec-type draft-mtp` 报 **model doesn't contain MTP layers**。
+- 结论：当前 `Qwen3.6-35B-A3B-UD-Q4_K_M.gguf` 不含 MTP/NextN 层，且公开 DFlash GGUF 与本 wackMall 版本格式不匹配；投机解码暂不可用。
+- 保留 S28/W0（profile 生效，seed coverage 63.3%）；baseline decode 11–16 tok/s，已是官方 CUDA 的 3.5–5x。
+- 若后续拿到 start1660 同款 DFlash GGUF（含 `target_layers`、96 张量），可按 `start_wackmall.py --draft-model ...` 直接开启。
+
+## 11. 最终验收（06:10）
+
+- run8 长稳：65 采样 / 2369.7s；required 100%、app 100%、watchdog 100%、incidents 0。
+- 四行冒烟 PASS 4/4；交付自检 D1–D10 PASS；**FINAL ACCEPTANCE PASS**。
+- 交付报告：`docs/reports/严格打法最终交付_20261128.md`。
+- 最终证据：`docs/reports/hybrid_final_acceptance_latest.json/.txt`、`hybrid_stability_latest.json`。

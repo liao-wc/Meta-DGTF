@@ -1,0 +1,61 @@
+{
+ "schema": "hybrid_delivery_check_v1",
+ "at": 1795817468.021726,
+ "at_iso": "2026-11-28T06:11:08",
+ "ok": true,
+ "fails": [],
+ "rows": [
+  {
+   "id": "D1",
+   "ok": true,
+   "detail": "mode=hybrid auto=True overlay=True"
+  },
+  {
+   "id": "D2",
+   "ok": true,
+   "detail": "closed=[]"
+  },
+  {
+   "id": "D3",
+   "ok": true,
+   "detail": "ok=True version=2.16.125/2.16.125 local_mode=off local=None/None"
+  },
+  {
+   "id": "D4",
+   "ok": true,
+   "detail": "mode=hybrid llama=True forge=True ollama=True retrieval=True orchestration=True"
+  },
+  {
+   "id": "D5",
+   "ok": true,
+   "detail": "ready=True/True blocking=[] checklist=10/10"
+  },
+  {
+   "id": "D6",
+   "ok": true,
+   "detail": "smoke=hybrid_smoke_latest.txt"
+  },
+  {
+   "id": "D7",
+   "ok": true,
+   "detail": "samples=7 watchdog=85.71"
+  },
+  {
+   "id": "D8",
+   "ok": true,
+   "detail": "ok=True samples=65/60 incidents=0 req=100.0 app=100.0"
+  },
+  {
+   "id": "D9",
+   "ok": true,
+   "detail": "state_age=7.4s"
+  },
+  {
+   "id": "D10",
+   "ok": true,
+   "detail": "pids=[6388, 6852, 9576, 10420, 11704, 12480, 15456, 23400, 24752, 25640, 28012, 28212, 28256, 28324, 29188, 29404] visible_windows=[]"
+  }
+ ],
+ "min_samples": 60,
+ "wall_ms": 8581.9
+}

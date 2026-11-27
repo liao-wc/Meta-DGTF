@@ -1,0 +1,139 @@
+=== 混合系统模式 · 最终封版 2026-11-28T06:10:52 ===
+[1/3] stability summary: PASS (rc=0, 0.4s)
+58.2,
+   "max": 61.2
+  },
+  "llama_8080": {
+   "n": 65,
+   "avg": 11.4,
+   "p50": 12.2,
+   "p95": 25.6,
+   "max": 26.8
+  },
+  "lodedb_8774": {
+   "n": 65,
+   "avg": 10.3,
+   "p50": 14.4,
+   "p95": 21.8,
+   "max": 26.2
+  },
+  "ollama_11434": {
+   "n": 65,
+   "avg": 28.9,
+   "p50": 30.3,
+   "p95": 36.1,
+   "max": 39.0
+  }
+ },
+ "app_ecosystem_latency_ms": {
+  "n": 65,
+  "avg": 6833.4,
+  "p50": 6303.4,
+  "p95": 7878.0,
+  "max": 7896.0
+ },
+ "watchdog_state_age_s": {
+  "n": 65,
+  "avg": 9.8,
+  "p50": 9.4,
+  "p95": 18.8,
+  "max": 19.7
+ },
+ "last": {
+  "schema": "hybrid_stability_sample_v1",
+  "ts": 1795817405.2850986,
+  "iso": "2026-11-28T06:10:05",
+  "services": {
+   "forge_8081": true,
+   "llama_8080": true,
+   "lodedb_8774": true,
+   "ollama_11434": true
+  },
+  "service_ms": {
+   "forge_8081": 30.9,
+   "llama_8080": 1.6,
+   "lodedb_8774": 2.4,
+   "ollama_11434": 30.2
+  },
+  "required_ok": true,
+  "app": {
+   "ok": true,
+   "mode": "hybrid",
+   "auto": true,
+   "policy": "balanced",
+   "legacy_ready": false,
+   "hybrid_ready": true,
+   "sa_ready": true,
+   "blocking": [],
+   "checklist_ok": 10,
+   "checklist_n": 10,
+   "selection": {
+    "upstream": "llama",
+    "reason": "auto:balanced",
+    "base_url": "http://127.0.0.1:8080/v1"
+   },
+   "ms": 6327.0
+  },
+  "watchdog": {
+   "state_age_s": 5.6,
+   "ok": true,
+   "targets": {
+    "llama_8080": {
+     "fails": 0,
+     "last_ok": 1795817399.439135,
+     "pid": 12480
+    },
+    "forge_8081": {
+     "fails": 0,
+     "last_ok": 1795817399.439135,
+     "pid": 28212
+    },
+    "lodedb_8774": {
+     "fails": 0,
+     "last_ok": 1795817399.439135,
+     "pid": 6852
+    },
+    "ollama_11434": {
+     "fails": 0,
+     "last_ok": 1795817399.439135,
+     "pid": null
+    }
+   }
+  },
+  "gpu": {
+   "used_mb": 5771,
+   "free_mb": 196
+  },
+  "ram": {
+   "total_mb": 32641,
+   "free_mb": 14190
+  },
+  "ok": true
+ },
+ "samples_path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\hybrid_stability_samples_run8.jsonl",
+ "note": "连续≥2 个采样点不可用才计事故；单点抖动只留痕。"
+}
+
+[2/3] four-line smoke: PASS (rc=0, 6.0s)
+=== 混合系统模式 · 四行冒烟 2026-11-28T06:10:53 ===
+PASS  S1 35B 主推理 (llama.cpp)            1.1s  model=qwen3.6-35b-a3b content='2'
+PASS  S2 快通道 (Forge→Ollama 4B)          4.3s  models=['qwen3:4b-instruct-cpu', 'qwen3:4b-instruct', 'qwen3:4b', 'mxbai-embed-large:latest', 'deepseek-r1:8b'] choices=1
+PASS  S3 记忆/检索 (LodeDB CUDA)            0.0s  device=cuda hits=2 text='Qwen3.6-35B-A3B 是 35B 总参'
+PASS  S4 编排/契约 (microAgents/SA)         0.3s  microAgents=0.1.0 tools=8 schema=7 layers=11 dnt=3-state
+RESULT PASS 4/4
+
+[3/3] delivery check: PASS (rc=0, 9.0s)
+=== 混合系统模式 · 最终交付自检 2026-11-28T06:10:59 ===
+PASS D1       mode=hybrid auto=True overlay=True
+PASS D2       closed=[]
+PASS D3       ok=True version=2.16.125/2.16.125 local_mode=off local=None/None
+PASS D4       mode=hybrid llama=True forge=True ollama=True retrieval=True orchestration=True
+PASS D5       ready=True/True blocking=[] checklist=10/10
+PASS D6       smoke=hybrid_smoke_latest.txt
+PASS D7       samples=7 watchdog=85.71
+PASS D8       ok=True samples=65/60 incidents=0 req=100.0 app=100.0
+PASS D9       state_age=7.4s
+PASS D10      pids=[6388, 6852, 9576, 10420, 11704, 12480, 15456, 23400, 24752, 25640, 28012, 28212, 28256, 28324, 29188, 29404] visible_windows=[]
+
+DELIVERY PASS
+
