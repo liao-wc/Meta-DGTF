@@ -1,0 +1,169 @@
+{
+ "schema": "hybrid_log_audit_v1",
+ "at": 1795809290.5319781,
+ "at_iso": "2026-11-28T03:54:50",
+ "files": {
+  "tmp/llama_server.log": {
+   "exists": true,
+   "size": 6641,
+   "mtime_iso": "2026-11-28T03:39:53",
+   "chars": 6629,
+   "patterns": {
+    "traceback": 0,
+    "error": 0,
+    "oom": 0,
+    "http5xx": 7,
+    "timeout": 0
+   },
+   "tail": [
+    "22.57.704.648 I slot print_timing: id  0 | task 28 |    graphs reused =          7",
+    "22.57.704.650 I slot print_timing: id  0 | task 28 |   graph reallocs =          0    /     0        (same size) / (changed size)",
+    "22.57.705.214 I slot      release: id  0 | task 28 | stop processing: n_tokens = 24, truncated = 0"
+   ]
+  },
+  "tmp/forge_8081.log": {
+   "exists": true,
+   "size": 308882,
+   "mtime_iso": "2026-11-28T03:54:45",
+   "chars": 308882,
+   "patterns": {
+    "traceback": 0,
+    "error": 0,
+    "oom": 0,
+    "http5xx": 0,
+    "timeout": 3
+   },
+   "tail": [
+    "03:54:45 [httpx] INFO: HTTP Request: GET http://127.0.0.1:8773/v1/models \"HTTP/1.1 200 OK\"",
+    "03:54:45 [forge.proxy] INFO: >> GET /v1/models",
+    "03:54:45 [httpx] INFO: HTTP Request: GET http://127.0.0.1:8773/v1/models \"HTTP/1.1 200 OK\""
+   ]
+  },
+  "tmp/lodedb_8774.log": {
+   "exists": true,
+   "size": 73061,
+   "mtime_iso": "2026-11-28T03:54:45",
+   "chars": 73041,
+   "patterns": {
+    "traceback": 2,
+    "error": 4,
+    "oom": 0,
+    "http5xx": 2,
+    "timeout": 0
+   },
+   "tail": [
+    "03:54:37 \"GET /health HTTP/1.1\" 200 -",
+    "03:54:45 \"GET /health HTTP/1.1\" 200 -",
+    "03:54:45 \"GET /health HTTP/1.1\" 200 -"
+   ]
+  },
+  "_app_err_8765.log": {
+   "exists": true,
+   "size": 2204,
+   "mtime_iso": "2026-11-28T01:03:28",
+   "chars": 2204,
+   "patterns": {
+    "traceback": 6,
+    "error": 0,
+    "oom": 0,
+    "http5xx": 0,
+    "timeout": 0
+   },
+   "tail": [
+    "~~~~~~~^^",
+    "File \"<frozen codecs>\", line 325, in decode",
+    "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xb3 in position 0: invalid start byte"
+   ]
+  },
+  "dgtf_memory/supervised_app_err.log": {
+   "exists": true,
+   "size": 22679,
+   "mtime_iso": "2026-11-18T20:17:05",
+   "chars": 22654,
+   "patterns": {
+    "traceback": 10,
+    "error": 17,
+    "oom": 0,
+    "http5xx": 0,
+    "timeout": 0
+   },
+   "tail": [
+    "[net] ignored SSLError from ('127.0.0.1', 51249)",
+    "[net] ignored SSLError from ('127.0.0.1', 51250)",
+    "[net] ignored SSLError from ('127.0.0.1', 51298)"
+   ]
+  },
+  "dgtf_memory/wb_chain_supervisor.log": {
+   "exists": true,
+   "size": 854,
+   "mtime_iso": "2026-11-28T03:42:53",
+   "chars": 818,
+   "patterns": {
+    "traceback": 0,
+    "error": 1,
+    "oom": 1,
+    "http5xx": 0,
+    "timeout": 0
+   },
+   "tail": [
+    "2026-11-28 03:38:53 thread started interval=60.0s pid=1760",
+    "2026-11-28 03:42:53 spawned watchdog pid=5032 cmd=C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\pythonw.exe D:\\Meta-DGTF-道生三阶模型\\scripts\\workbuddy_chain_watchdog.py --interval 20",
+    "2026-11-28 03:42:53 ensure: {'ok': True, 'action': 'spawned', 'pid': 5032, 'cmd': ['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\pythonw.exe', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\workbuddy_chain_watchdog.py', '--interval', '20'], 'state_age_s': 133.7}"
+   ]
+  },
+  "dgtf_memory/hybrid_stability_monitor.log": {
+   "exists": true,
+   "size": 9494,
+   "mtime_iso": "2026-11-28T03:54:37",
+   "chars": 9422,
+   "patterns": {
+    "traceback": 0,
+    "error": 0,
+    "oom": 0,
+    "http5xx": 0,
+    "timeout": 14
+   },
+   "tail": [
+    "2026-11-28 03:54:37 DBG probe ram",
+    "2026-11-28 03:54:37 DBG sample done",
+    "2026-11-28 03:54:37 sample ok=True req=True app=True wd=True sel=llama timeout=None"
+   ]
+  },
+  "dgtf_memory/workbuddy_chain_watchdog.log": {
+   "exists": true,
+   "size": 1545,
+   "mtime_iso": "2026-11-28T03:42:53",
+   "chars": 1545,
+   "patterns": {
+    "traceback": 0,
+    "error": 0,
+    "oom": 0,
+    "http5xx": 0,
+    "timeout": 0
+   },
+   "tail": [
+    "2026-11-28 03:29:57 spawned lodedb_8774 pid=6852",
+    "2026-11-28 03:29:57 [{\"id\": \"forge_8081\", \"action\": \"spawned\", \"pid\": 28212}, {\"id\": \"lodedb_8774\", \"action\": \"spawned\", \"pid\": 6852}]",
+    "2026-11-28 03:42:53 watchdog start interval=20.0s restart=True"
+   ]
+  },
+  "dgtf_memory/app_supervisor.log": {
+   "exists": true,
+   "size": 469421,
+   "mtime_iso": "2026-11-28T03:38:53",
+   "chars": 469421,
+   "patterns": {
+    "traceback": 0,
+    "error": 2200,
+    "oom": 0,
+    "http5xx": 0,
+    "timeout": 0
+   },
+   "tail": [
+    "2026-11-28 03:33:31 app down; autonomy chief online -> defer restart",
+    "2026-11-28 03:38:37 app down; autonomy chief online -> defer restart",
+    "2026-11-28 03:38:53 port 8765 open but ping failed; tick 1/12"
+   ]
+  }
+ }
+}
