@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.134"
+APP_VERSION = "2.16.136"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -15442,6 +15442,73 @@ def _app_health_refresh_async():
     return True
 
 
+def _quick_arithmetic(q: str):
+    """安全解析最简单算术表达式（仅数字/括号/+-*/）。"""
+    import ast as _ast
+    import re as _re
+    s = str(q or "").strip().replace(" ", "")
+    s = s.replace("加", "+").replace("减", "-").replace("乘", "*").replace("除以", "/").replace("除", "/")
+    s = s.replace("？", "").replace("?", "").replace("等于几", "").replace("等于多少", "").replace("=", "")
+    s = _re.sub(r"[一二两三四五六七八九十]", lambda m: str("一二两三四五六七八九十".index(m.group(0)) + 1), s)
+    if not _re.fullmatch(r"[0-9+\-*/().]{1,40}", s or ""):
+        return None
+    s2 = s.rstrip(".")
+    try:
+        node = _ast.parse(s2, mode="eval")
+    except SyntaxError:
+        return None
+    oknodes = (_ast.Expression, _ast.BinOp, _ast.UnaryOp, _ast.Constant,
+               _ast.Add, _ast.Sub, _ast.Mult, _ast.Div, _ast.USub, _ast.UAdd)
+    if any(not isinstance(n, oknodes) for n in _ast.walk(node)):
+        return None
+    try:
+        val = eval(compile(node, "<quick>", "eval"), {"__builtins__": {}}, {})
+    except Exception:
+        return None
+    if isinstance(val, (int, float)):
+        return int(val) if float(val).is_integer() else round(float(val), 8)
+    return None
+
+
+def _quick_answer(q: str) -> dict:
+    """短答案快车道：算术确定性直答；其余短问题直连本地 4B。"""
+    import json as _json
+    import time as _t
+    import urllib.request as _u
+    q = str(q or "").strip()
+    t0 = _t.time()
+    if not q:
+        return {"ok": False, "error": "empty_question"}
+    val = _quick_arithmetic(q)
+    if val is not None:
+        return {"ok": True, "answer": str(val), "source": "calculator",
+                "elapsed_ms": round((_t.time() - t0) * 1000, 1)}
+    if len(q) > 200:
+        return {"ok": False, "error": "question_too_long_for_quick_lane"}
+    try:
+        import hybrid_chain as _hc
+        base = _hc.forge_url().rstrip("/")
+    except Exception:
+        base = "http://127.0.0.1:8081/v1"
+    body = {"model": "qwen3:4b-instruct-cpu", "temperature": 0.2, "max_tokens": 160,
+            "messages": [{"role": "system", "content": "只回答用户问题，简短，不要展开过程。"},
+                         {"role": "user", "content": q}]}
+    try:
+        req = _u.Request(base + "/chat/completions", data=_json.dumps(body).encode(),
+                         headers={"Content-Type": "application/json"}, method="POST")
+        with _u.urlopen(req, timeout=45) as r:
+            d = _json.loads(r.read().decode())
+        ans = str(d["choices"][0]["message"]["content"] or "").strip()
+        if not ans:
+            raise ValueError("empty answer")
+        return {"ok": True, "answer": ans[:2000], "source": "forge_4b",
+                "model": "qwen3:4b-instruct-cpu",
+                "elapsed_ms": round((_t.time() - t0) * 1000, 1)}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (type(exc).__name__, str(exc)[:200]),
+                "elapsed_ms": round((_t.time() - t0) * 1000, 1)}
+
+
 def _app_health_fast():
     """Non-blocking health for UI polling: stale cache + background refresh."""
     import time as _t
@@ -22377,6 +22444,13 @@ class Handler(BaseHTTPRequestHandler):
                                                    "version": APP_VERSION},
                                "ts": _t_ping.time(),
                                "light": True})
+        if p == "/api/quick/answer":
+            try:
+                _qd = self._read_json() or {}
+                _qq = str(_qd.get("question") or _qd.get("q") or "")
+                return self._json(_quick_answer(_qq))
+            except Exception as _exc_q:
+                return self._json({"ok": False, "error": str(_exc_q)[:200]}, 500)
         if p == "/api/health":
             try:
                 if str((q.get("full") or ["0"])[0]) in ("1", "true", "yes"):
@@ -24737,6 +24811,15 @@ class Handler(BaseHTTPRequestHandler):
         self._post_body = b""
         u = urlparse(self.path)
         p = u.path
+        if p == "/api/quick/answer":
+            if not self._guard(mutate=False):
+                return
+            try:
+                _qd = self._read_json() or {}
+                return self._json(_quick_answer(
+                    str(_qd.get("question") or _qd.get("q") or "")))
+            except Exception as _exc_q:
+                return self._json({"ok": False, "error": str(_exc_q)[:200]}, 500)
         if p == "/api/autonomy" or p.startswith("/api/autonomy/"):
             if not self._guard(mutate=True):
                 return

@@ -42,6 +42,10 @@
 - 若 outputs/*.run.json 存在 300s 内 live=running 的任务，watchdog 只 wait_live_task，不杀控制面。
 - 单测：伪造 live trace 能被 _live_tasks 识别，清理后为空。
 
+### 3.7 韧性回归测试
+- scripts/tests_backend_resilience.py：9/0 PASS。
+- 覆盖 FastGate 锁、watchdog live 任务识别、孤儿任务写回内存。
+
 ## 4. 暴露出的后端问题
 - 本地任务执行期间观察到 App 被重启、内存任务 404 丢失。
 - 同时存在多个 fast_gate.py 进程，门禁之间没有 single-flight 锁。

@@ -1,0 +1,85 @@
+# -*- coding: utf-8 -*-
+"""Backend resilience regression: FastGate lock, watchdog live-task guard, orphan recovery."""
+from __future__ import annotations
+
+import json
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "dgtf_app"))
+
+PASS = 0
+FAIL = 0
+
+
+def ck(name, ok, detail=""):
+    global PASS, FAIL
+    if ok:
+        PASS += 1
+        print("PASS", name)
+    else:
+        FAIL += 1
+        print("FAIL", name, detail)
+
+
+def main() -> int:
+    # 1) FastGate single-flight lock
+    import fast_gate as fg
+    fg._GATE_LOCK = ROOT / "tmp" / ".test_fast_gate.lock"
+    fg._GATE_LOCK.parent.mkdir(parents=True, exist_ok=True)
+    fg._GATE_LOCK.unlink(missing_ok=True)
+    ck("gate lock acquire", fg._gate_lock_acquire(1))
+    ck("gate lock file exists", fg._GATE_LOCK.is_file())
+    fg._gate_lock_release()
+    ck("gate lock release", not fg._GATE_LOCK.exists())
+    ck("gate lock re-acquire", fg._gate_lock_acquire(1))
+    fg._gate_lock_release()
+
+    # 2) watchdog live-task guard
+    from dgtf_super_agent.src import watchdog as wd
+    p = ROOT / "outputs" / "test_backend_resilience.run.json"
+    p.write_text(json.dumps({"id": "test_backend_resilience", "question": "x",
+                             "status": "running", "live": True,
+                             "created_at": time.time()}), encoding="utf-8")
+    try:
+        ck("watchdog sees live task",
+           "test_backend_resilience" in wd._live_tasks())
+    finally:
+        p.unlink(missing_ok=True)
+    ck("watchdog clears live task", not wd._live_tasks())
+
+    # 3) orphan recovery writes back to memory
+    import engine_runner as er
+    tid = "test_orphan_resilience_%d" % int(time.time())
+    jp = er.oi.OUTPUTS_DIR / (tid + ".run.json")
+    lp = er.oi.OUTPUTS_DIR / (tid + ".run.log")
+    jp.write_text(json.dumps({"id": tid, "question": "孤儿恢复测试",
+                              "status": "running", "live": True,
+                              "app_pid": 0, "created_at": time.time() - 2,
+                              "started_at": time.time() - 1, "mock": False,
+                              "opts": {}, "mode": {}, "cmd": [], "error": ""}),
+                  encoding="utf-8")
+    lp.write_text("test log\n", encoding="utf-8")
+    try:
+        er.recover_orphans()
+        task = er._tasks.get(tid) or {}
+        ck("orphan in memory", bool(task), tid)
+        ck("orphan interrupted", str(task.get("status")) == "interrupted",
+           task.get("status"))
+        ck("orphan live false", task.get("live") is False, task.get("live"))
+    finally:
+        for f in list(er.oi.OUTPUTS_DIR.glob(tid + "*")):
+            f.unlink(missing_ok=True)
+        for f in list(er.oi.OUTPUTS_DIR.glob("*孤儿恢复测试*")):
+            f.unlink(missing_ok=True)
+        er._tasks.pop(tid, None)
+
+    print("BACKEND RESILIENCE PASS %d / FAIL %d" % (PASS, FAIL))
+    return 0 if FAIL == 0 else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
