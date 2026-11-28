@@ -61,6 +61,12 @@
 - 本地 4B 规划实测 0.8–1.2s，但负载高时超过 35s。
 - 改为 DGTF_PLANNER_TIMEOUT 可配，默认 120s（10–300s 夹取）。
 
+### 3.11 动作执行器与规划器
+- exec_failed 30 条：Windows 下 shell=True 实际是 cmd.exe，规划器产出 PowerShell 命令全部 not recognized。
+- 已改：Windows 统一 powershell -NoProfile -Command；实测 Get-ChildItem / python --version 均 ok。
+- LayerExecutionError 31 条：规划器走云端，出现 HTTP 402 / no JSON object。
+- 已改：规划器优先本地 llama 8080（qwen3.6-35b-a3b），超时可配120s；实测返回 shell/search 计划，stop_reason=ok。
+
 ## 4. 暴露出的后端问题
 - 本地任务执行期间观察到 App 被重启、内存任务 404 丢失。
 - 同时存在多个 fast_gate.py 进程，门禁之间没有 single-flight 锁。

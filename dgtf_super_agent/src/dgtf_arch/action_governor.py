@@ -423,7 +423,24 @@ def plan_action(task: str, ctx: dict):
         import os as _os
         _pt = float(_os.getenv("DGTF_PLANNER_TIMEOUT", "120") or 120)
         _pt = max(10.0, min(300.0, _pt))
-        c = OpenAICompatibleClient(timeout=_pt)
+        # ★ 规划器优先走 hybrid 本地车道，避免云端 402 / 余额依赖。
+        _pbase = _os.getenv("DGTF_PLANNER_BASE_URL", "").strip()
+        _pmodel = _os.getenv("DGTF_PLANNER_MODEL", "").strip()
+        if not _pbase:
+            try:
+                from dgtf_app import hybrid_chain as _hc
+                _pbase = _hc.llama_url().rstrip("/")
+            except Exception:
+                _pbase = ""
+        if not _pmodel:
+            _pmodel = "qwen3.6-35b-a3b"
+        if _pbase:
+            _os.environ.setdefault("DGTF_PLANNER_KEY", "local")
+            c = OpenAICompatibleClient(base_url=_pbase, model=_pmodel,
+                                       api_key_env="DGTF_PLANNER_KEY",
+                                       timeout=_pt)
+        else:
+            c = OpenAICompatibleClient(timeout=_pt)
         raw = c.complete(system, "用户请求：\n" + str(task)[:4000], json_mode=True)
         i = str(raw).find("{")
         obj, _ = json.JSONDecoder().raw_decode(str(raw)[i:])
@@ -455,9 +472,17 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
             return False, "空命令", [], [], risk
         timeout = max(1, min(300, int(args.get("timeout") or 60)))
         cwd = str(args.get("cwd") or root)
-        r = subprocess.run(cmd, cwd=cwd, shell=True, capture_output=True,
-                           text=True, encoding="utf-8", errors="replace",
-                           timeout=timeout)
+        # ★ Windows 默认 shell 是 cmd.exe，但规划器产出的多为 PowerShell 命令
+        #   （Get-ChildItem/Select-Object）。shell=True 会 30 条 exec_failed。
+        if os.name == "nt":
+            r = subprocess.run(
+                ["powershell", "-NoProfile", "-NonInteractive", "-Command", cmd],
+                cwd=cwd, capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=timeout)
+        else:
+            r = subprocess.run(cmd, cwd=cwd, shell=True, capture_output=True,
+                               text=True, encoding="utf-8", errors="replace",
+                               timeout=timeout)
         out = (r.stdout or "") + (("\n[stderr]\n" + r.stderr) if r.stderr else "")
         evidence.append({"type": "shell", "tool": "shell", "command": cmd,
                          "returncode": r.returncode, "output_head": out[:1200]})
@@ -830,7 +855,8 @@ def handle(task: str, ctx: dict):
             "截屏", "截图", "屏幕", "窗口", "点击", "单击", "双击",
             "输入文字", "输入", "键入", "打字", "按键", "快捷键", "启动应用", "列出", "控件", "按钮", "界面", "视觉", "找到", "关闭浏览器", "录制", "回放",
             "打开应用", "桌面",
-            "扫描", "盘点", "统计", "分类", "清单", "待修复")):
+            "扫描", "盘点", "统计", "分类", "清单", "待修复",
+            "恢复", "修复", "收敛", "排查", "巡检")):
         return None
     if any(k in text for k in ("源码交付", "自动项目", "长任务", "智能规划")):
         return None
