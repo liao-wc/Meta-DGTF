@@ -1,0 +1,23 @@
+[2026-11-29T05:55:26] run_once: Traceback (most recent call last):
+  File "D:\Meta-DGTF-道生三阶模型\dgtf_app\autonomy_api.py", line 195, in _run_once_bg
+    allow_self_modify=self_modify).tick()
+                                   ~~~~^^
+  File "D:\Meta-DGTF-道生三阶模型\dgtf_super_agent\src\autonomy\loop.py", line 189, in tick
+    return self._tick_locked()
+           ~~~~~~~~~~~~~~~~~^^
+  File "D:\Meta-DGTF-道生三阶模型\dgtf_super_agent\src\autonomy\loop.py", line 525, in _tick_locked
+    finished = self.store.finish(goal["id"], "done", result=result,
+                                 evidence=verified.get("evidence"))
+  File "D:\Meta-DGTF-道生三阶模型\dgtf_super_agent\src\autonomy\goal_store.py", line 230, in finish
+    self._save()
+    ~~~~~~~~~~^^
+  File "D:\Meta-DGTF-道生三阶模型\dgtf_super_agent\src\autonomy\goal_store.py", line 87, in _save
+    _atomic_write(self.path, data)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\Meta-DGTF-道生三阶模型\dgtf_super_agent\src\autonomy\goal_store.py", line 62, in _atomic_write
+    raise last
+  File "D:\Meta-DGTF-道生三阶模型\dgtf_super_agent\src\autonomy\goal_store.py", line 52, in _atomic_write
+    os.replace(str(tmp), str(path))
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] 拒绝访问。: 'D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\autonomy\\goals.json.tmp-0fccfbab' -> 'D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\autonomy\\goals.json'
+

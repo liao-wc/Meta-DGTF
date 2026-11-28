@@ -47,13 +47,21 @@ def _atomic_write(path: Path, data: dict) -> None:
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1),
                    encoding="utf-8")
     last = None
-    for _ in range(8):
+    for i in range(40):
         try:
             os.replace(str(tmp), str(path))
             return
         except PermissionError as exc:  # Windows host lock
             last = exc
-            time.sleep(0.05)
+            time.sleep(min(0.5, 0.03 * (1.25 ** min(i, 12))))
+    # 原子替换长期失败时退化为直接写（调用方通常持有跨进程锁）。
+    try:
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=1),
+                        encoding="utf-8")
+        tmp.unlink(missing_ok=True)
+        return
+    except Exception as exc:  # noqa: BLE001
+        last = last or exc
     try:
         tmp.unlink(missing_ok=True)
     except Exception:
