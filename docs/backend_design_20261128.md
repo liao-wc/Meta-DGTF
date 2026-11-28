@@ -72,6 +72,11 @@
 - fast_plan 原只匹配扫描/清单，仍落到 LLM 规划并报“拿不准 POSIX 等价写法”。
 - 已补“审查/收敛”关键词；两条目标文本现在都确定性返回 search。
 
+### 3.13 TODO 扫描真正落盘
+- 之前 fast_plan 的 search 工具实际走互联网搜索，不是仓库扫描。
+- 改为 PowerShell Get-ChildItem/Select-String 扫 dgtf_app/super_agent/scripts/engine。
+- 命令末尾 exit 0；实测 6.4s、ok=true、stop_reason=ok、returncode=0。
+
 ## 4. 暴露出的后端问题
 - 本地任务执行期间观察到 App 被重启、内存任务 404 丢失。
 - 同时存在多个 fast_gate.py 进程，门禁之间没有 single-flight 锁。

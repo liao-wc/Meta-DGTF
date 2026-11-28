@@ -378,9 +378,13 @@ def fast_plan(task: str):
     # TODO/FIXME 扫描（自主循环高频目标，必须确定性执行，不能走 LLM 规划）
     if re.search(r"TODO|FIXME", t, re.I) and re.search(
             r"(扫描|查找|盘点|统计|分类|清理|待修复|清单|审查|收敛)", t):
-        return {"tool": "search",
-                "args": {"query": "TODO|FIXME", "max_results": 500},
-                "reason": "fast:todo_scan"}
+        _ps = ("Get-ChildItem -Path .\\dgtf_app,.\\dgtf_super_agent,\\.\\scripts,"
+               ".\\dgtf_engine -Recurse -File -Include *.py,*.js,*.ts,*.md "
+               "-ErrorAction SilentlyContinue | Select-String -Pattern 'TODO|FIXME' "
+               "| Select-Object -First 300 | Format-Table -AutoSize; exit 0")
+        return {"tool": "shell",
+                "args": {"command": _ps, "timeout": 120},
+                "reason": "fast:todo_scan_repo"}
     # 文件读取
     m = re.search(r"(?:读取|查看|打开)文件\s*[：:]?\s*([^\s，,。；;]+)", t)
     if m:
