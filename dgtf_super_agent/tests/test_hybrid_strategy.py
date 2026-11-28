@@ -27,7 +27,7 @@ class TestHybridStrategy(unittest.TestCase):
     def test_cloud_last(self):
         p = hs.plan("研究方案", {"local_ready": False, "cloud_ready": False})
         arms = [x["arm"] for x in p["arms"]]
-        self.assertEqual(arms, ["engine", "deterministic"])
+        self.assertEqual(arms, ["engine", "mcp", "deterministic"])
 
     def test_env_disables_local_and_cloud(self):
         with mock.patch.dict(os.environ, {
@@ -35,7 +35,7 @@ class TestHybridStrategy(unittest.TestCase):
                 "DGTF_HYBRID_CLOUD_READY": "0"}):
             p = hs.plan("运行命令：echo A")
         self.assertEqual([x["arm"] for x in p["arms"]],
-                         ["deterministic", "engine"])
+                         ["deterministic", "engine", "mcp"])
 
     def test_auto_policy_latency_prefers_cloud(self):
         with mock.patch.dict(os.environ, {
@@ -54,6 +54,10 @@ class TestHybridStrategy(unittest.TestCase):
             p = hs.plan("运行命令：echo A")
         self.assertEqual(p["resolved_policy"], "cheap")
         self.assertEqual(p["auto_reason"], "token_budget_exceeded")
+
+    def test_mcp_arm_available(self):
+        p = hs.plan("调用 MCP 工具 sa-desktop.desktop_windows")
+        self.assertIn("mcp", [x["arm"] for x in p["arms"]])
 
     def test_cost_policy_cheap(self):
         with mock.patch.dict(os.environ, {

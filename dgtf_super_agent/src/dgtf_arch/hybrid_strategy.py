@@ -19,6 +19,7 @@ ARMS = {
     "engine": "DGTF 11层 / DNT / verifier",
     "local": "llama8080 / Forge8081 本地规划",
     "cloud": "外部 API / DSH 后手",
+    "mcp": "MCP 工具（桌面/应用/互联网）",
 }
 
 _DETERMINISTIC = re.compile(
@@ -59,6 +60,8 @@ def _enabled(ctx: dict) -> dict:
         "cloud": bool(ctx.get("cloud_ready", _cloud_configured())),
         "dsh": bool(ctx.get("dsh_ready",
                          _env_bool("DGTF_HYBRID_DSH_READY", True))),
+        "mcp": bool(ctx.get("mcp_ready",
+                          _env_bool("DGTF_HYBRID_MCP_READY", True))),
     }
 
 
@@ -97,16 +100,16 @@ def plan(task: str, ctx: dict = None, state: dict = None) -> dict:
     if (str(dnt.get("state") or "") in ("undecided", "pending")
             and not evidence):
         mode = "evidence_first"
-        arms = ["engine", "deterministic", "local", "cloud"]
+        arms = ["engine", "mcp", "deterministic", "local", "cloud"]
     elif _DETERMINISTIC.search(t):
         mode = "deterministic_first"
-        arms = ["deterministic", "engine", "local", "cloud"]
+        arms = ["deterministic", "engine", "mcp", "local", "cloud"]
     elif ctx.get("open_ended") or any(k in t for k in ("研究", "分析", "规划", "方案", "设计")):
         mode = "local_first"
-        arms = ["engine", "local", "cloud", "deterministic"]
+        arms = ["engine", "mcp", "local", "cloud", "deterministic"]
     else:
         mode = "engine_first"
-        arms = ["engine", "local", "cloud", "deterministic"]
+        arms = ["engine", "mcp", "local", "cloud", "deterministic"]
     budget = dict(ctx.get("budget") or {})
     est = estimate(t, ctx, state)
     _policy = cost_policy()
@@ -140,7 +143,7 @@ def plan(task: str, ctx: dict = None, state: dict = None) -> dict:
     for arm in arms:
         if arm == "cloud" and _cloud_blocked:
             continue
-        if arm in ("local", "cloud") and not en.get(arm):
+        if arm in ("local", "cloud", "mcp") and not en.get(arm):
             continue
         ordered.append({"arm": arm, "role": ARMS.get(arm, ""),
                         "available": True})
