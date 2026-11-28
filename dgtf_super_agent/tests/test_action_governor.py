@@ -20,7 +20,7 @@ class TestActionGovernor(unittest.TestCase):
             "browser_screenshot", "browser_eval", "browser_close",
             "click_target", "record_start", "record_stop",
             "record_replay", "record_list",
-            "write_run", "file_patch"})
+            "write_run", "file_patch", "browser_flow"})
         self.assertNotIn("python_exec", ag.TOOLS)
 
     def test_schema_rejects_wrong_type(self):
@@ -52,6 +52,13 @@ class TestActionGovernor(unittest.TestCase):
         self.assertIn("ok", v)
         self.assertIn("rows", v)
 
+
+    def test_fast_plan_browser_flow(self):
+        p = ag.fast_plan("打开 file:///tmp/x.html，填写 #name 为 SA，"
+                        "点击 #go，并返回结果")
+        self.assertEqual(p["tool"], "browser_flow")
+        self.assertEqual(p["args"]["fill_selector"], "#name")
+        self.assertEqual(p["args"]["click_selector"], "#go")
 
     def test_fast_plan_common_actions(self):
         p = ag.fast_plan("帮我创建一个文件 tmp/a.txt，内容写 OK")

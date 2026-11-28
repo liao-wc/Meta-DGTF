@@ -63,6 +63,9 @@ TOOLS = {
     "browser_fill": {"args": {"selector": "str", "text": "str"}},
     "browser_press": {"args": {"key": "str"}},
     "browser_screenshot": {"args": {"path": "str"}},
+    "browser_flow": {"args": {"url": "str", "fill_selector": "str",
+                                  "fill_text": "str", "click_selector": "str",
+                                  "snapshot": "bool"}},
     "browser_eval": {"args": {"js": "str"}},
     "browser_close": {"args": {}},
     "click_target": {"args": {"window": "str", "target": "str",
@@ -162,6 +165,8 @@ def classify(tool: str, args: dict, task: str) -> str:
                 "vision_locate", "browser_snapshot", "browser_status",
                 "browser_screenshot", "browser_open", "browser_goto"):
         return "read"
+    if tool == "browser_flow":
+        return "interactive"
     if tool in ("browser_click", "browser_fill", "browser_press"):
         _txt = str(args.get("text") or args.get("key") or "") + str(
             args.get("selector") or "")
@@ -262,6 +267,37 @@ def fast_plan(task: str):
         return {"tool": "vision_locate", "args": {"target": m.group(1).strip()},
                 "reason": "fast:vision_locate"}
     # 浏览器自动化
+    m = re.search(r"(?:用浏览器打开|浏览器打开|浏览器访问|打开)\s*[：:]?\s*"
+                  r"((?:file|https?)://[^\s，,。；;]+)", t)
+    if m:
+        _url = m.group(1).strip().rstrip("，,。；;")
+        _mf = re.search(r"(?:填写|输入)\s*([#.][A-Za-z0-9_-]+)\s*"
+                        r"(?:为|：|:)\s*([^，,。；;\s]+)", t)
+        _mc = re.search(r"(?:点击|单击)\s*([#.][A-Za-z0-9_-]+)", t)
+        if _mf and _mc:
+            return {"tool": "browser_flow",
+                    "args": {"url": _url,
+                             "fill_selector": _mf.group(1),
+                             "fill_text": _mf.group(2),
+                             "click_selector": _mc.group(1),
+                             "snapshot": True},
+                    "reason": "fast:browser_flow"}
+        return {"tool": "browser_goto",
+                "args": {"url": _url},
+                "reason": "fast:browser_goto"}
+    m = re.search(r"(?:填写|输入)\s*([#.][A-Za-z0-9_-]+)\s*"
+                  r"(?:为|：|:)\s*([^，,。；;\s]+)", t)
+    if m:
+        return {"tool": "browser_fill",
+                "args": {"selector": m.group(1), "text": m.group(2)},
+                "reason": "fast:browser_fill"}
+    m = re.search(r"(?:点击|单击)\s*([#.][A-Za-z0-9_-]+)", t)
+    if m:
+        return {"tool": "browser_click", "args": {"selector": m.group(1)},
+                "reason": "fast:browser_click"}
+    if re.search(r"(返回结果|读取结果|读取网页|网页内容|网页标题)", t):
+        return {"tool": "browser_snapshot", "args": {"max_chars": 8000},
+                "reason": "fast:browser_snapshot"}
     if re.search(r"(关闭浏览器|关掉浏览器)", t):
         return {"tool": "browser_close", "args": {}, "reason": "fast:browser_close"}
     if re.search(r"(浏览器截图|网页截图)", t):
@@ -532,7 +568,10 @@ def plan_action(task: str, ctx: dict):
         "\"reason\":\"...\"}。可用工具：shell{command,timeout,cwd}、"
         "file_read{path}、file_write{path,content,append}、"
         "file_delete{path,recursive}、http{url,method,headers,body,timeout}、"
-        "search{query,max_results}、browser{url}。"
+        "search{query,max_results}、browser{url}、"
+        "browser_open{url,headless}、browser_goto{url}、browser_snapshot{max_chars}、"
+        "browser_fill{selector,text}、browser_click{selector,text}、browser_press{key}、"
+        "browser_screenshot{path}、browser_close{}。"
         "没有可执行动作时输出 {\"tool\":\"\",\"args\":{}}。"
         "禁止编造参数；路径/命令必须具体。"
         "当前系统是 Windows 11，shell 默认 PowerShell/cmd；"
@@ -768,6 +807,38 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
         ok = 200 <= status < 400
         return ok, "HTTP %d\n%s" % (status, txt[:5000]), [
             {"type": "http", "url": url, "method": method, "status": status}], [], risk
+    if tool == "browser_flow":
+        from .. import browser_auto as _ba
+        ev = []
+        try:
+            g = _ba.goto(str(args.get("url") or ""))
+            ev.append({"type": "browser_goto", "url": str(args.get("url") or ""),
+                       "ok": bool(g.get("ok")), "title": g.get("title")})
+            if not g.get("ok"):
+                return False, "browser_goto 失败：" + str(g.get("error") or "")[:200], ev, [], risk
+            fs = str(args.get("fill_selector") or "")
+            if fs:
+                f = _ba.fill(fs, str(args.get("fill_text") or ""))
+                ev.append({"type": "browser_fill", "selector": fs,
+                           "ok": bool(f.get("ok"))})
+                if not f.get("ok"):
+                    return False, "browser_fill 失败：" + str(f.get("error") or "")[:200], ev, [], risk
+            cs = str(args.get("click_selector") or "")
+            if cs:
+                c = _ba.click(cs)
+                ev.append({"type": "browser_click", "selector": cs,
+                           "ok": bool(c.get("ok"))})
+                if not c.get("ok"):
+                    return False, "browser_click 失败：" + str(c.get("error") or "")[:200], ev, [], risk
+            snap = _ba.snapshot(8000)
+            body = ("%s\n%s" % (snap.get("title") or "",
+                                  str(snap.get("text") or "")[:4000]))
+            ev.append({"type": "browser_snapshot", "ok": bool(snap.get("ok")),
+                       "title": snap.get("title")})
+            return bool(snap.get("ok")), "浏览器流程完成：\n" + body, ev, [], risk
+        except Exception as exc:  # noqa: BLE001
+            return False, "browser_flow 异常：%s: %s" % (
+                type(exc).__name__, str(exc)[:300]), ev, [], risk
     if tool.startswith("screen_") or tool.startswith("window_") or tool.startswith("mouse_") or tool.startswith("keyboard_") or tool == "click_target" or tool.startswith("record_") or tool.startswith("ui_") or tool.startswith("vision_") or tool.startswith("browser_") or tool == "app_launch":
         from .. import desktop as _desk
         if tool == "screen_capture":
@@ -1020,15 +1091,24 @@ def verify_audit() -> dict:
 
 
 def _needs_followup(text: str, tool: str) -> bool:
-    """只读首步后，任务仍要求写/改/运行时允许第二步。"""
-    if str(tool) not in ("file_read", "search", "http"):
-        return False
+    """判断首步之后是否还有任务要求的第二步/第三步。"""
     body = str(text or "")
-    modify = any(k in body for k in (
-        "替换为", "改为", "写入", "修改", "创建", "新建", "删除",
-        "运行", "安装", "修复", "更新", "改成"))
-    follow = any(k in body for k in ("并", "然后", "再", "之后"))
-    return bool(modify and follow)
+    tool = str(tool)
+    if tool in ("file_read", "search", "http"):
+        modify = any(k in body for k in (
+            "替换为", "改为", "写入", "修改", "创建", "新建", "删除",
+            "运行", "安装", "修复", "更新", "改成"))
+        follow = any(k in body for k in ("并", "然后", "再", "之后"))
+        return bool(modify and follow)
+    if tool in ("browser_open", "browser_goto"):
+        return any(k in body for k in (
+            "填写", "输入", "点击", "提交", "按", "返回", "读取", "截图"))
+    if tool == "browser_fill":
+        return any(k in body for k in (
+            "点击", "提交", "按", "返回", "读取", "截图"))
+    if tool == "browser_click":
+        return any(k in body for k in ("返回", "读取", "快照", "截图", "结果"))
+    return False
 
 
 def handle(task: str, ctx: dict):
@@ -1197,14 +1277,17 @@ def handle(task: str, ctx: dict):
                  "ok" if ok else "exec_failed", changed)
     # ★ 两步执行：首步只读取证后，继续执行任务要求的写/改/运行。
     try:
-        if (ok and not (ctx or {}).get("_followup")
-                and _needs_followup(text, tool)):
+        _depth = int((ctx or {}).get("_followup_depth") or 0)
+        if (ok and _depth < 4 and _needs_followup(text, tool)):
             c2 = dict(ctx or {})
-            c2["_followup"] = True
-            cont = (text + "\n已完成第一步：%s（输出见上）。请继续执行剩余"
-                    "写/改/运行步骤，并留下机器证据；不要再次只读。"
+            c2["_followup_depth"] = _depth + 1
+            c2.pop("_followup", None)
+            cont = (text + "\n已完成第%d步：%s（输出见上）。请继续执行任务剩余"
+                    "写/改/运行/填写/点击/返回步骤，并留下机器证据；"
+                    "不要重复已完成步骤，也不要再次只读。"
                     "如果只是替换/修改已有文件文本，优先用 file_patch"
-                    "（old/new 精确替换）或 shell，不要用 file_write 整文件覆盖。" % tool)
+                    "（old/new 精确替换）或 shell，不要用 file_write 整文件覆盖。"
+                    % (_depth + 1, tool))
             second = handle(cont, c2)
             if isinstance(second, dict) and second.get("answer"):
                 second["answer"] = (str(first.get("answer") or "")
