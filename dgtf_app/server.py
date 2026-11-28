@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.138"
+APP_VERSION = "2.16.139"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20288,6 +20288,25 @@ def _fidelity_status():
 _DASH_BUILD_LOCK = __import__("threading").Lock()
 
 
+def _dashboard_task_view(t: dict) -> dict:
+    """读数台任务摘要：只保留首屏字段，避免 opts/cmd/mode.reason 把 payload 撑爆。"""
+    t = dict(t or {})
+    mode = t.get("mode") if isinstance(t.get("mode"), dict) else {}
+    return {
+        "id": t.get("id"), "question": str(t.get("question") or "")[:300],
+        "status": t.get("status"), "output_name": t.get("output_name"),
+        "error": str(t.get("error") or "")[:300],
+        "exit_code": t.get("exit_code"), "mock": bool(t.get("mock")),
+        "partial": bool(t.get("partial")), "cancelled": bool(t.get("cancelled")),
+        "timeout": bool(t.get("timeout")),
+        "created_at": t.get("created_at"), "started_at": t.get("started_at"),
+        "ended_at": t.get("ended_at"),
+        "tok_calls": t.get("tok_calls"), "tok_tokens": t.get("tok_tokens"),
+        "mode": {k: mode.get(k) for k in ("id", "tier", "engine_mode")
+                 if mode.get(k) is not None},
+    }
+
+
 def _dashboard_payload_build():
     """读数台整页快照（只读聚合）。★ 第十五轮：辅助函数已提到模块级，
     本函数可被启动预热与请求共用同一份 15s 缓存（首次打开不再现场聚合 2.4-3.7s）。"""
@@ -20297,7 +20316,8 @@ def _dashboard_payload_build():
         _d["engine"] = runner.find_engine().name
         _d["creds"] = runner.credential_status()
         _d["balance"] = runner.current_balance()
-        _d["tasks"] = runner.list_tasks()
+        _d["tasks"] = [_dashboard_task_view(x)
+                       for x in (runner.list_tasks() or [])[:20]]
         _d["router"] = _router_status()
         _d["real_evidence"] = _real_evidence()
         _d["fidelity"] = _fidelity_status()
