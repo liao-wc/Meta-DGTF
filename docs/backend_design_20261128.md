@@ -97,6 +97,12 @@
 - 确定性 PowerShell：查 DeepSeek Harness 进程 + 63262 监听 + exit 0。
 - 实测 handle ok=true、returncode=0，输出真实进程与端口。
 
+### 3.18 GoalStore 跨进程锁
+- 现象：App 进程新增目标偶发被 autonomy 进程覆盖丢失。
+- 根因：各进程缓存 goals.json，add 直接整份写回。
+- 修复：msvcrt 文件锁 + 写入前重读；并发两进程 add A/B 实测都保留。
+- 清理受控验证目标 8 条，备份 goals.backup_20261128.json；当前 done23/failed160。
+
 ## 4. 暴露出的后端问题
 - 本地任务执行期间观察到 App 被重启、内存任务 404 丢失。
 - 同时存在多个 fast_gate.py 进程，门禁之间没有 single-flight 锁。

@@ -6,8 +6,10 @@ the autonomy loop claims, attempts, verifies and completes.
 """
 from __future__ import annotations
 
+import contextlib
 import ctypes
 import json
+import msvcrt
 import os
 import threading
 import time
@@ -100,6 +102,44 @@ class GoalStore:
                     return dict(g)
         return {}
 
+    @contextlib.contextmanager
+    def _xlock(self):
+        """Cross-process lock for goals.json (App + autonomy + mission worker)."""
+        lock = self.path.with_name(self.path.name + ".lock")
+        lock.parent.mkdir(parents=True, exist_ok=True)
+        fh = None
+        deadline = time.time() + 10.0
+        while time.time() < deadline:
+            try:
+                fh = open(lock, "a+b")
+                fh.seek(0)
+                msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+                break
+            except OSError:
+                try:
+                    if fh:
+                        fh.close()
+                except Exception:
+                    pass
+                fh = None
+                time.sleep(0.02)
+        if fh is None:
+            # 锁拿不到也不能静默丢目标；退化为进程内串行。
+            yield
+            return
+        try:
+            yield
+        finally:
+            try:
+                fh.seek(0)
+                msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+            except Exception:
+                pass
+            try:
+                fh.close()
+            except Exception:
+                pass
+
     def add(self, title: str, objective: str = "", priority: int = 5,
             success_criteria=None, source: str = "user", parent: str = "",
             dedupe: bool = True, max_attempts: int = 3) -> dict:
@@ -107,6 +147,13 @@ class GoalStore:
         objective = str(objective or title).strip()
         if not title:
             raise ValueError("goal title required")
+        with self._xlock():
+            self._data = self._load()
+            return self._add_locked(title, objective, priority, success_criteria,
+                                    source, parent, dedupe, max_attempts)
+
+    def _add_locked(self, title, objective, priority, success_criteria, source,
+                    parent, dedupe, max_attempts) -> dict:
         with self._lock:
             if dedupe:
                 for g in self._data.get("goals", []):
