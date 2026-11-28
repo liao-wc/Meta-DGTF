@@ -104,6 +104,12 @@ function Interval-Trigger([int]$minutes) {
           "<Enabled>true</Enabled><Repetition><Interval>PT" + $minutes +
           "M</Interval><StopAtDurationEnd>false</StopAtDurationEnd></Repetition></TimeTrigger>")
 }
+function Weekly-Trigger([string]$day, [string]$time) {
+  return ("<CalendarTrigger><StartBoundary>" + $today + "T" + $time +
+          ":00</StartBoundary><Enabled>true</Enabled><ScheduleByWeek>" +
+          "<WeeksInterval>1</WeeksInterval><DaysOfWeek><" + $day +
+          "/></DaysOfWeek></ScheduleByWeek></CalendarTrigger>")
+}
 
 $e2eVbs = Write-HiddenVbs "run_e2e.vbs" `
   ('powershell -NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $Root "scripts\run_scheduled_e2e.ps1") + '"') $true
@@ -113,6 +119,8 @@ $orphanVbs = Write-HiddenVbs "run_clean_orphans.vbs" `
   ('powershell -NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $Root "scripts\cleanup_orphan_browsers.ps1") + '"') $true
 $supVbs = Write-HiddenVbs "run_supervisor.vbs" `
   ('powershell -NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $Root "scripts\start_app_supervisor_detached.ps1") + '"') $false
+$emlVbs = Write-HiddenVbs "run_eml_gc.vbs" `
+  ($py + ' "' + (Join-Path $Root "scripts\eml_gc_maintenance.py") + '"') $true
 
 # 1) 每日 09:00：确保 App 在线 + 浏览器 E2E 证据
 New-HeadlessTask "DGTF-BrowserE2E" "每日 09:00：App 探活 + 浏览器 E2E（无头）" `
@@ -126,6 +134,10 @@ New-HeadlessTask "DGTF_CleanC_Temp" "每日 03:00：清理 C 盘 Temp 项目临�
 New-HeadlessTask "DGTF-CleanOrphans" "每 30 分钟：清理自动化浏览器孤儿（无头）" `
   (Interval-Trigger 30) $orphanVbs
 
+# 3.5) 每周日 04:00：EML 热记忆归档（只归档旧 episodic，semantic 永不删）+ 备份只留 1 份
+New-HeadlessTask "DGTF-EmGC" "每周日 04:00：EML 热记忆归档 + 备份保留 1 份（无头）" `
+  (Weekly-Trigger "Sunday" "04:00") $emlVbs
+
 # 4) 登录时：拉起 App 总守护（幂等，已在跑则直接退出）。
 #    ONLOGON 计划任务需要管理员（实测 Access is denied），走启动文件夹；
 #    启动项用 VBS + 隐藏窗口，登录时**不闪黑窗**（旧的 .cmd 会闪）。
@@ -137,7 +149,7 @@ if (Test-Path -LiteralPath $oldCmd) { Remove-Item -LiteralPath $oldCmd -Force }
 Write-Host ("[ok] 启动文件夹: " + $vbsPath + "（已移除旧的 .cmd）")
 
 if ($RunNow) {
-  foreach ($n in @("DGTF-BrowserE2E", "DGTF_CleanC_Temp", "DGTF-CleanOrphans")) {
+  foreach ($n in @("DGTF-BrowserE2E", "DGTF_CleanC_Temp", "DGTF-CleanOrphans", "DGTF-EmGC")) {
     & schtasks.exe /run /tn $n | Out-Null
     Write-Host ("[run] " + $n)
   }
