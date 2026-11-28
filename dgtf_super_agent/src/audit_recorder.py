@@ -99,7 +99,8 @@ def finalize(run_id: str, frames_dir: str | None = None) -> dict:
            "-r", str(fps), "-i", str(lst),
            "-c:v", "libx264", "-pix_fmt", "yuv420p", str(out)]
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180,
+                             encoding="utf-8", errors="replace")
         ok = proc.returncode == 0 and out.is_file() and out.stat().st_size > 0
     except Exception as exc:
         return {"ok": False, "error": "ffmpeg_failed:" + type(exc).__name__}

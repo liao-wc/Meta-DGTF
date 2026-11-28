@@ -77,7 +77,8 @@ def propose(root, file_path, old, new, reason=""):
 
 def _run(cmd, cwd):
     return subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True,
-                          timeout=180, creationflags=NO_WINDOW)
+                          timeout=180, creationflags=NO_WINDOW,
+                          encoding="utf-8", errors="replace")
 
 
 def apply(root, proposal_id, run_tests=True):
