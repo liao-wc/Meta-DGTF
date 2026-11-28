@@ -1227,6 +1227,13 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
             _r = _ext[_full]["call"](args.get("arguments") or {})
             _txt = json.dumps(_r, ensure_ascii=False)[:12000]
             _ok = bool(_r.get("ok"))
+            # MCP 协议 ok 只代表调用送达；工具内部 ok=false 也算失败。
+            try:
+                _inner = json.loads(str(_r.get("output") or ""))
+                if isinstance(_inner, dict) and "ok" in _inner:
+                    _ok = _ok and bool(_inner.get("ok"))
+            except Exception:  # noqa: BLE001
+                pass
             return _ok, "MCP 调用 %s：\n%s" % (_full, _txt), \
                 [{"type": "mcp", "server": _srv, "tool": _tn,
                   "ok": _ok}], [], risk
