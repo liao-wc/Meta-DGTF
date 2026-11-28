@@ -23,6 +23,8 @@
 from __future__ import annotations
 
 import argparse
+import atexit
+import os
 import sys
 import time
 from dataclasses import dataclass
@@ -139,7 +141,7 @@ def log_event(cfg: DaemonConfig, level: str, event: str, **fields) -> None:
 
 
 def should_stop(cfg: DaemonConfig) -> bool:
-    """停止文件存在 ⇒ 该退出了。空路径 = 不启用停止文件。"""
+    """stop 文件存在 ⇒ 该退出了。空路径 = 不启用 stop 文件。"""
     s = str(cfg.stop_file or "").strip()
     if not s:
         return False
@@ -147,6 +149,31 @@ def should_stop(cfg: DaemonConfig) -> bool:
         return Path(s).exists()
     except OSError:
         return False
+
+
+# ★ 2026-11-28 运维：自登记 pid 文件。
+#   此前只有 App（server.py 拉起 daemon 时）会写 dgtf_memory/agent_daemon.app.pid；
+#   外部脚本直接重启 daemon 时 pid 文件会停在旧 pid —— 实测 6264 已死、真实进程是
+#   28008，project_health 据此一直误报 worker_down。改为 daemon 启动自写、退出自清
+#   （只清自己写的），任何启动路径都能保持 pid 文件正确。
+_PID_FILE = _ROOT / "dgtf_memory" / "agent_daemon.app.pid"
+
+
+def _write_pid() -> None:
+    try:
+        _PID_FILE.parent.mkdir(parents=True, exist_ok=True)
+        _PID_FILE.write_text(str(os.getpid()), encoding="ascii")
+    except OSError:
+        pass
+
+
+def _clear_pid() -> None:
+    try:
+        if (_PID_FILE.is_file()
+                and _PID_FILE.read_text(encoding="ascii").strip() == str(os.getpid())):
+            _PID_FILE.unlink()
+    except OSError:
+        pass
 
 
 def _sleep(seconds: float) -> None:
@@ -189,6 +216,8 @@ def run_cycle(cfg: DaemonConfig, cycle: int = 1) -> dict:
 def main(argv=None) -> int:
     """入口：返回进程退出码（正常退出恒 0；单轮异常已被 run_cycle 吞掉）。"""
     cfg = build_config(argv)
+    _write_pid()
+    atexit.register(_clear_pid)
     log_event(cfg, "INFO", "start", queue=cfg.queue,
               interval=cfg.interval, max_runs=cfg.max_runs,
               once=cfg.once, stop_file=cfg.stop_file)
