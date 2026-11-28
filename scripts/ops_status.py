@@ -219,31 +219,63 @@ def check_guard():
         add("guard 异常", "PASS", "无异常")
 
 
+CHECKS = (
+    ("App /api/health", check_health),
+    ("端口监听", check_ports),
+    ("核心进程", check_procs),
+    ("计划任务", check_tasks),
+    ("登录启动项", check_startup),
+    ("磁盘余量", check_disk),
+    ("git 状态", check_git),
+    ("guard 异常", check_guard),
+)
+
+
+def _latest():
+    """同名检查只保留最后一次结果（重试后覆盖）。"""
+    seen, order = {}, []
+    for r in rows:
+        if r["name"] not in seen:
+            order.append(r["name"])
+        seen[r["name"]] = r
+    return [seen[n] for n in order]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true", help="输出 JSON")
+    ap.add_argument("--retries", type=int, default=1,
+                    help="FAIL 项在 3s 后重测的次数（默认 1，避开重启/换版的瞬时态）")
     a = ap.parse_args()
     t0 = time.time()
-    check_health()
-    check_ports()
-    check_procs()
-    check_tasks()
-    check_startup()
-    check_disk()
-    check_git()
-    check_guard()
-    fails = [r for r in rows if r["status"] == "FAIL"]
-    warns = [r for r in rows if r["status"] == "WARN"]
+    for _, fn in CHECKS:
+        fn()
+    final = _latest()
+    retried = 0
+    # ★ 释出流程频繁重启 App：单次探测可能正好撞上 5s 重启窗口。FAIL 项隔 3s 重测一次，
+    #   避免把「换版瞬时」报成故障；重测后仍 FAIL 才真判红。
+    while a.retries > 0 and any(r["status"] == "FAIL" for r in final) and retried < a.retries:
+        retried += 1
+        time.sleep(3)
+        bad_names = {r["name"] for r in final if r["status"] == "FAIL"}
+        for name, fn in CHECKS:
+            if name in bad_names:
+                fn()
+        final = _latest()
+    fails = [r for r in final if r["status"] == "FAIL"]
+    warns = [r for r in final if r["status"] == "WARN"]
     if a.json:
         print(json.dumps({"ok": not fails, "ts": time.time(),
                           "elapsed_s": round(time.time() - t0, 1),
-                          "rows": rows}, ensure_ascii=False, indent=1))
+                          "retried": retried, "rows": final},
+                         ensure_ascii=False, indent=1))
     else:
-        for r in rows:
+        for r in final:
             print("%-4s %-16s %s" % (r["status"], r["name"], r["detail"]))
-        print("\n%d 项：PASS=%d WARN=%d FAIL=%d（%.1fs）" % (
-            len(rows), len(rows) - len(warns) - len(fails), len(warns),
-            len(fails), time.time() - t0))
+        print("\n%d 项：PASS=%d WARN=%d FAIL=%d（%.1fs%s）" % (
+            len(final), len(final) - len(warns) - len(fails), len(warns),
+            len(fails), time.time() - t0,
+            ("，重测 %d 次" % retried) if retried else ""))
     return 0 if not fails else 1
 
 
