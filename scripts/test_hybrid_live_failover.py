@@ -47,7 +47,7 @@ def _get(url, timeout=30, ctx=None):
 
 def _ecosystem(refresh=False):
     tok = _token()
-    url = ("https://127.0.0.1:8765/api/self/workbuddy_ecosystem?t="
+    url = ("https://127.0.0.1:8765/api/self/hybrid_ecosystem?t="
            + urllib.parse.quote(tok))
     if refresh:
         url += "&refresh=1"

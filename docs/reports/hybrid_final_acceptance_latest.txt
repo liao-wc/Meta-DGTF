@@ -1,5 +1,5 @@
-=== 混合系统模式 · 最终封版 2026-11-28T13:02:23 ===
-[1/4] stability summary: PASS (rc=0, 0.5s)
+=== 混合系统模式 · 最终封版 2026-11-28T13:47:10 ===
+[1/5] stability summary: PASS (rc=0, 0.5s)
 58.2,
    "max": 61.2
   },
@@ -114,30 +114,30 @@
  "note": "连续≥2 个采样点不可用才计事故；单点抖动只留痕。"
 }
 
-[2/4] four-line smoke: PASS (rc=0, 2.2s)
-=== 混合系统模式 · 四行冒烟 2026-11-28T13:02:24 ===
-PASS  S1 35B 主推理 (llama.cpp)            1.2s  model=qwen3.6-35b-a3b content='2'
+[2/5] four-line smoke: PASS (rc=0, 2.3s)
+=== 混合系统模式 · 四行冒烟 2026-11-28T13:47:10 ===
+PASS  S1 35B 主推理 (llama.cpp)            1.4s  model=qwen3.6-35b-a3b content='2'
 PASS  S2 快通道 (Forge→Ollama 4B)          0.3s  models=['qwen3:4b-instruct-cpu', 'qwen3:4b-instruct', 'qwen3:4b', 'mxbai-embed-large:latest', 'deepseek-r1:8b'] choices=1
 PASS  S3 记忆/检索 (LodeDB CUDA)            0.0s  device=cuda hits=2 text='Qwen3.6-35B-A3B 是 35B 总参'
-PASS  S4 编排/契约 (microAgents/SA)         0.4s  microAgents=0.1.0 tools=8 schema=7 layers=11 dnt=3-state
+PASS  S4 编排/契约 (microAgents/SA)         0.3s  microAgents=0.1.0 tools=8 schema=7 layers=11 dnt=3-state
 RESULT PASS 4/4
 
-[3/4] delivery check: PASS (rc=0, 2.2s)
-=== 混合系统模式 · 最终交付自检 2026-11-28T13:02:26 ===
+[3/5] delivery check: PASS (rc=0, 1.9s)
+=== 混合系统模式 · 最终交付自检 2026-11-28T13:47:13 ===
 PASS D1       mode=hybrid auto=True overlay=True
 PASS D2       closed=[]
-PASS D3       ok=True version=2.16.126/2.16.126 local_mode=off local=None/None
+PASS D3       ok=True version=2.16.128/2.16.128 local_mode=off local=None/None
 PASS D4       mode=hybrid llama=True forge=True ollama=True retrieval=True orchestration=True
 PASS D5       ready=True/True blocking=[] checklist=10/10
 PASS D6       smoke=hybrid_smoke_latest.txt
 PASS D7       samples=7 watchdog=85.71
 PASS D8       ok=True samples=65/60 incidents=0 req=100.0 app=100.0
-PASS D9       state_age=7.9s
-PASS D10      pids=[436, 6852, 8512, 11704, 15456, 15536, 23400, 24752, 25152, 28012, 28212, 29152, 29188] visible_windows=[]
+PASS D9       state_age=1.2s
+PASS D10      pids=[6852, 6948, 11704, 16012, 16116, 24752, 27976, 28012, 28212, 29092, 29132, 29188] visible_windows=[]
 
 DELIVERY PASS
 
-[4/4] global compat: PASS (rc=0, 10.7s)
+[4/5] global compat: PASS (rc=0, 10.2s)
 PASS ports_required
 PASS retired_0_5b
 PASS app_health
@@ -151,8 +151,21 @@ PASS main_wackmall_35b
 PASS lodedb_cuda
 PASS micro_agents
 PASS sa_global_lane
+PASS local_only_guard
 PASS headless
 PASS retired_ports
 GLOBAL COMPAT PASS
 report: D:\Meta-DGTF-道生三阶模型\docs\reports\hybrid_global_compat_latest.json
+
+[5/5] base model compat: PASS (rc=0, 4.2s)
+PASS main_models {'ids': ['qwen3.6-35b-a3b']}
+PASS main_chat {'content': '2', 'ms': 1042.9}
+PASS main_stream {'content': 'OK', 'ms': 690.1}
+PASS main_json {'content': '{"ok": true}'}
+PASS fast_models {'ids': ['qwen3:4b-instruct-cpu', 'qwen3:4b-instruct', 'qwen3:4b', 'mxbai-embed-large:latest', 'deepseek-r1:8b']}
+PASS fast_chat {'content': '2', 'ms': 258.1}
+PASS fast_stream {'content': 'OK', 'ms': 255.0}
+PASS fast_cpu_pinned {'size_vram': 0}
+BASE MODEL COMPAT PASS
+report: D:\Meta-DGTF-道生三阶模型\docs\reports\base_model_compat_latest.json
 

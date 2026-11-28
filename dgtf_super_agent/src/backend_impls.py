@@ -19,6 +19,15 @@ CODEBUDDY_REL = "E:/workbuddy/resources/app.asar.unpacked/cli/bin/codebuddy"
 ROOT = Path(__file__).resolve().parent.parent.parent
 
 
+def _local_only() -> bool:
+    """hybrid 部署默认纯本地：不注册/不选用云后端。"""
+    try:
+        from dgtf_app import local_only as _lo
+        return bool(_lo.enabled())
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def codebuddy_exe() -> Path:
     return Path(os.getenv("DGTF_CODEBUDDY_EXE") or CODEBUDDY_REL)
 
@@ -243,6 +252,47 @@ class LocalBackend(BackendPort):
         ans = str(llm.chat(str(task or "")) or "").strip()
         return BackendResult(bool(ans), answer=ans, progress=bool(ans),
                              note="local 模型")
+
+
+class LocalHybridBackend(BackendPort):
+    """纯本地 chat：按任务复杂度走 Forge 4B / wackMall 35B。"""
+
+    name = "local_hybrid"
+    kind = KIND_CHAT
+    capabilities = ("chat",)
+    cost = COST_LOCAL
+    quality = 3
+
+    def available(self, ctx):
+        try:
+            from dgtf_app import hybrid_chain as hc
+            if hc.mode() != "hybrid":
+                return False, "hybrid 部署未启用"
+            h = hc.health_snapshot()
+            ok = bool((h.get("llama") or {}).get("ok")
+                      or (h.get("forge") or {}).get("ok"))
+            return ok, "" if ok else "本地 4B/35B 均不可用"
+        except Exception as exc:  # noqa: BLE001
+            return False, "本地混合链路不可用：%s" % str(exc)[:120]
+
+    def run(self, task, ctx=None, emit=None):
+        from .llm import OpenAICompatibleClient
+        try:
+            from dgtf_app import hybrid_chain as hc
+            t = str(task or "")
+            ov = hc.preset_overrides(task=t) or {}
+            base = str(ov.get("api.base_url") or hc.primary_base_url(task=t))
+            model = str(ov.get("api.default_model") or "qwen3.6-35b-a3b")
+            llm = OpenAICompatibleClient(
+                base_url=base, model=model,
+                api_key_env="DGTF_LOCAL_KEY", timeout=240.0)
+            res = llm.chat([{"role": "user", "content": t}])
+            ans = str(getattr(res, "content", "") or "").strip()
+            upstream = "wackMall 35B" if "8080" in base else "Forge 4B"
+            return BackendResult(bool(ans), answer=ans, progress=bool(ans),
+                                 note="本地混合（%s）" % upstream)
+        except Exception as exc:  # noqa: BLE001
+            return BackendResult(False, note="本地混合失败：%s" % str(exc)[:160])
 
 
 class EngineBackend(BackendPort):
@@ -881,6 +931,10 @@ def build_registry(ctx: dict = None) -> BackendRegistry:
     # ★ 2026-11-17：引擎后端。SA 终于能触发 DGTF 引擎（研究/对撞/元），
     #   产物落 outputs/ 并带 .sa_link.json 旁路 ⇒ 可反查触发它的会话。
     r.register(EngineBackend())
+    if _local_only():
+        # 纯本地：只注册本地 chat/engine/actions/mission；云/DSH/WorkBuddy 一律不注册
+        r.register(LocalHybridBackend())
+        return r
     r.register(DeepSeekWebBackend(wait_s=_wait))
     r.register(LocalBackend())
     r.register(WorkBuddyChatBackend())

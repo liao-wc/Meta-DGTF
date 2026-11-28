@@ -48,11 +48,13 @@ DEFAULT_OLLAMA = "http://127.0.0.1:11434/v1"
 DEFAULT_KB = "dgtf_memory/hybrid_knowledge"
 
 
-MODE_FILE = ROOT / "dgtf_memory" / "workbuddy_chain_mode.json"
+MODE_FILE = ROOT / "dgtf_memory" / "hybrid_chain_mode.json"
 
 
 def mode_file() -> Path:
-    return Path(os.getenv("DGTF_WORKBUDDY_MODE_FILE", str(MODE_FILE)))
+    raw = (os.getenv("DGTF_HYBRID_MODE_FILE")
+           or os.getenv("DGTF_WORKBUDDY_MODE_FILE"))
+    return Path(raw or str(MODE_FILE))
 
 
 def _flag(raw) -> bool:
@@ -65,7 +67,8 @@ def _app_process() -> bool:
     这样测试/脚本仍默认 legacy（chat parity 逐字不变），而运行中的 App 可以
     在**不重启**的情况下切 hybrid —— 模式文件是部署控制面，不是全局默认。
     """
-    if _flag(os.getenv("DGTF_WORKBUDDY_DEPLOY", "0")):
+    if _flag(os.getenv("DGTF_HYBRID_DEPLOY",
+                       os.getenv("DGTF_WORKBUDDY_DEPLOY", "0"))):
         return True
     argv = " ".join(sys.argv).replace("\\", "/").lower()
     return "dgtf_app/server.py" in argv
@@ -116,7 +119,7 @@ def set_deploy(mode: str = "hybrid", auto: bool = True,
     pc = str(policy or "balanced").strip().lower()
     if pc not in ("quality", "latency", "balanced"):
         raise ValueError("policy must be quality|latency|balanced")
-    state = {"schema": "workbuddy_chain_mode_v1", "mode": m,
+    state = {"schema": "hybrid_chain_mode_v1", "mode": m,
              "auto": bool(auto), "policy": pc, "upstream": u,
              "global_overlay": bool(global_overlay),
              "note": str(note or ""), "updated_at": time.time(),

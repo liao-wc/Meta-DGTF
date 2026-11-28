@@ -1,11 +1,11 @@
 {
  "schema": "hybrid_live_failover_v1",
- "at": 1795841772.0248697,
- "at_iso": "2026-11-28T12:56:12",
+ "at": 1795844533.0925722,
+ "at_iso": "2026-11-28T13:42:13",
  "steps": [
   {
    "name": "before",
-   "t": 1.1,
+   "t": 0.8,
    "selection": {
     "auto": true,
     "policy": "balanced",
@@ -15,7 +15,7 @@
     "candidates": {
      "llama": {
       "ok": true,
-      "ms": 1.2,
+      "ms": 26.0,
       "models": [
        "qwen3.6-35b-a3b"
       ],
@@ -25,7 +25,7 @@
      },
      "forge": {
       "ok": true,
-      "ms": 56.0,
+      "ms": 51.6,
       "models": [
        "qwen3:4b-instruct-cpu",
        "qwen3:4b-instruct",
@@ -39,34 +39,34 @@
      },
      "shim": {
       "ok": false,
-      "ms": 211.4,
+      "ms": 200.7,
       "error": "URLError: <urlopen error timed out>",
       "url": "http://127.0.0.1:8773/v1/models",
       "quality": 1,
       "base_url": "http://127.0.0.1:8773/v1"
      }
     },
-    "at": 1795841772.139011
+    "at": 1795844529.7743652
    },
    "llama_up": true
   },
   {
    "name": "kill",
-   "t": 2.1,
+   "t": 2.0,
    "pids": [
-    29404
+    29152
    ],
    "detail": [
     {
-     "pid": 29404,
+     "pid": 29152,
      "rc": 0,
-     "out": "�ɹ�: ����ֹ PID Ϊ 29404 �Ľ��̡�\n"
+     "out": "�ɹ�: ����ֹ PID Ϊ 29152 �Ľ��̡�\n"
     }
    ]
   },
   {
    "name": "fallback",
-   "t": 28.8,
+   "t": 32.8,
    "selection": {
     "auto": true,
     "policy": "balanced",
@@ -76,7 +76,7 @@
     "candidates": {
      "llama": {
       "ok": false,
-      "ms": 1512.4,
+      "ms": 1506.9,
       "error": "URLError: <urlopen error timed out>",
       "url": "http://127.0.0.1:8080/v1/models",
       "quality": 3,
@@ -84,7 +84,7 @@
      },
      "forge": {
       "ok": true,
-      "ms": 39.6,
+      "ms": 47.4,
       "models": [
        "qwen3:4b-instruct-cpu",
        "qwen3:4b-instruct",
@@ -98,27 +98,27 @@
      },
      "shim": {
       "ok": false,
-      "ms": 211.6,
+      "ms": 204.8,
       "error": "URLError: <urlopen error timed out>",
       "url": "http://127.0.0.1:8773/v1/models",
       "quality": 1,
       "base_url": "http://127.0.0.1:8773/v1"
      }
     },
-    "at": 1795841793.417818
+    "at": 1795844554.4739985
    },
    "llama_ok": false,
-   "after_s": 28.8
+   "after_s": 32.8
   },
   {
    "name": "recovery",
-   "t": 43.9,
+   "t": 121.1,
    "llama_up": true,
-   "after_s": 43.9
+   "after_s": 121.1
   },
   {
    "name": "restored",
-   "t": 49.7,
+   "t": 138.1,
    "selection": {
     "auto": true,
     "policy": "balanced",
@@ -128,7 +128,7 @@
     "candidates": {
      "llama": {
       "ok": true,
-      "ms": 23.6,
+      "ms": 26.3,
       "models": [
        "qwen3.6-35b-a3b"
       ],
@@ -138,7 +138,7 @@
      },
      "forge": {
       "ok": true,
-      "ms": 28.1,
+      "ms": 43.6,
       "models": [
        "qwen3:4b-instruct-cpu",
        "qwen3:4b-instruct",
@@ -152,16 +152,16 @@
      },
      "shim": {
       "ok": false,
-      "ms": 206.7,
+      "ms": 205.9,
       "error": "URLError: <urlopen error timed out>",
       "url": "http://127.0.0.1:8773/v1/models",
       "quality": 1,
       "base_url": "http://127.0.0.1:8773/v1"
      }
     },
-    "at": 1795841820.9960225
+    "at": 1795844665.361841
    },
-   "after_s": 49.7
+   "after_s": 138.1
   }
  ],
  "ok": true,
@@ -175,7 +175,7 @@
    "candidates": {
     "llama": {
      "ok": true,
-     "ms": 1.2,
+     "ms": 26.0,
      "models": [
       "qwen3.6-35b-a3b"
      ],
@@ -185,7 +185,7 @@
     },
     "forge": {
      "ok": true,
-     "ms": 56.0,
+     "ms": 51.6,
      "models": [
       "qwen3:4b-instruct-cpu",
       "qwen3:4b-instruct",
@@ -199,26 +199,26 @@
     },
     "shim": {
      "ok": false,
-     "ms": 211.4,
+     "ms": 200.7,
      "error": "URLError: <urlopen error timed out>",
      "url": "http://127.0.0.1:8773/v1/models",
      "quality": 1,
      "base_url": "http://127.0.0.1:8773/v1"
     }
    },
-   "at": 1795841772.139011
+   "at": 1795844529.7743652
   },
   "llama_up": true
  },
  "killed": {
   "pids": [
-   29404
+   29152
   ],
   "detail": [
    {
-    "pid": 29404,
+    "pid": 29152,
     "rc": 0,
-    "out": "�ɹ�: ����ֹ PID Ϊ 29404 �Ľ��̡�\n"
+    "out": "�ɹ�: ����ֹ PID Ϊ 29152 �Ľ��̡�\n"
    }
   ]
  },
@@ -232,7 +232,7 @@
    "candidates": {
     "llama": {
      "ok": false,
-     "ms": 1512.4,
+     "ms": 1506.9,
      "error": "URLError: <urlopen error timed out>",
      "url": "http://127.0.0.1:8080/v1/models",
      "quality": 3,
@@ -240,7 +240,7 @@
     },
     "forge": {
      "ok": true,
-     "ms": 39.6,
+     "ms": 47.4,
      "models": [
       "qwen3:4b-instruct-cpu",
       "qwen3:4b-instruct",
@@ -254,21 +254,21 @@
     },
     "shim": {
      "ok": false,
-     "ms": 211.6,
+     "ms": 204.8,
      "error": "URLError: <urlopen error timed out>",
      "url": "http://127.0.0.1:8773/v1/models",
      "quality": 1,
      "base_url": "http://127.0.0.1:8773/v1"
     }
    },
-   "at": 1795841793.417818
+   "at": 1795844554.4739985
   },
   "llama_ok": false,
-  "after_s": 28.8
+  "after_s": 32.8
  },
  "recovered": {
   "llama_up": true,
-  "after_s": 43.9
+  "after_s": 121.1
  },
  "restored": {
   "selection": {
@@ -280,7 +280,7 @@
    "candidates": {
     "llama": {
      "ok": true,
-     "ms": 23.6,
+     "ms": 26.3,
      "models": [
       "qwen3.6-35b-a3b"
      ],
@@ -290,7 +290,7 @@
     },
     "forge": {
      "ok": true,
-     "ms": 28.1,
+     "ms": 43.6,
      "models": [
       "qwen3:4b-instruct-cpu",
       "qwen3:4b-instruct",
@@ -304,17 +304,17 @@
     },
     "shim": {
      "ok": false,
-     "ms": 206.7,
+     "ms": 205.9,
      "error": "URLError: <urlopen error timed out>",
      "url": "http://127.0.0.1:8773/v1/models",
      "quality": 1,
      "base_url": "http://127.0.0.1:8773/v1"
     }
    },
-   "at": 1795841820.9960225
+   "at": 1795844665.361841
   },
-  "after_s": 49.7
+  "after_s": 138.1
  },
  "fails": [],
- "wall_s": 49.7
+ "wall_s": 138.1
 }

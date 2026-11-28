@@ -112,6 +112,25 @@ def select_backend(tier: str = "quality",
                 "evidence": ev.get("evidence", ""),
                 "metrics": metrics or {}}
 
+    # 0) 纯本硬门：hybrid 部署默认禁止云回退（DGTF_ALLOW_CLOUD=1 才放行）
+    try:
+        from dgtf_app import local_only as _lo
+        _local_only_on = _lo.enabled()
+    except Exception:  # noqa: BLE001
+        _local_only_on = False
+    if _local_only_on:
+        if not local_ok or local_busy:
+            return out("local", "local", "local",
+                       "local-only：本地忙/不可用，禁止云回退（API 仅可选）",
+                       {"local_ok": local_ok, "local_busy": local_busy,
+                        "local_only": True, "tier": tier})
+        backend = "hybrid" if str(tier) == "quality" else "local"
+        return out(backend, "local", "local",
+                   "local-only：纯本地混合链路（API 仅可选）",
+                   {"local_ok": local_ok, "local_busy": local_busy,
+                    "local_only": True, "tier": tier,
+                    "deep_plan": bool(deep_plan)})
+
     # 1) 本地不可用/忙 ⇒ 云
     if not local_ok or local_busy:
         # ★ [App 2.1.18] 本地 busy fail-open 时仍保留 deep_plan 标记，
