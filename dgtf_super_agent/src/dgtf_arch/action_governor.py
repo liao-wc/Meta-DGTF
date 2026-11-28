@@ -63,6 +63,8 @@ TOOLS = {
     "browser_fill": {"args": {"selector": "str", "text": "str"}},
     "browser_press": {"args": {"key": "str"}},
     "browser_screenshot": {"args": {"path": "str"}},
+    "mcp_call": {"args": {"server": "str", "tool": "str",
+                            "arguments": "dict", "config": "str"}},
     "browser_flow": {"args": {"url": "str", "fill_selector": "str",
                                   "fill_text": "str", "click_selector": "str",
                                   "snapshot": "bool"}},
@@ -437,6 +439,22 @@ def fast_plan(task: str):
     # 桌面截屏/OCR
     if re.search(r"(识别屏幕|屏幕文字|OCR|读取屏幕)", t, re.I):
         return {"tool": "screen_ocr", "args": {}, "reason": "fast:screen_ocr"}
+    # MCP 工具直调：调用 MCP 工具 sa-desktop.desktop_windows [参数 {...}]
+    m = re.search(
+        r"(?:调用|使用|走)\s*MCP\s*工具\s*[：:]?\s*([A-Za-z0-9_.-]+?)"
+        r"\s*[./]\s*([A-Za-z0-9_-]+)\s*(?:参数\s*[：:]?\s*(\{.*\}))?",
+        t, re.S | re.I)
+    if m:
+        _args = {}
+        try:
+            if m.group(3):
+                _args = json.loads(m.group(3))
+        except Exception:
+            _args = {}
+        return {"tool": "mcp_call",
+                "args": {"server": m.group(1), "tool": m.group(2),
+                         "arguments": _args},
+                "reason": "fast:mcp_call"}
     if re.search(r"(截屏|截图|看一下屏幕|屏幕截图|看看屏幕)", t):
         return {"tool": "screen_capture", "args": {}, "reason": "fast:screen_capture"}
     if re.search(r"(列出窗口|窗口列表|有哪些窗口)", t):
@@ -1187,6 +1205,28 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
             return True, (("浏览器：%s" + chr(10) + "URL：%s") % (
                 r.get("title"), r.get("url"))), [{
                 "type": tool, "url": r.get("url"), "ok": True}], [], risk
+    if tool == "mcp_call":
+        from ..mcp_client import build_external_tools, load_mcp_servers, _safe
+        _cfg = str(args.get("config") or "configs/mcp_desktop.json")
+        _servers = load_mcp_servers(Path(_cfg))
+        _ext, _clients = build_external_tools(_servers, timeout=60)
+        try:
+            _srv = str(args.get("server") or "")
+            _tn = str(args.get("tool") or "")
+            _full = "mcp__%s__%s" % (_safe(_srv), _safe(_tn))
+            if _full not in _ext:
+                return False, "MCP 工具不存在：%s" % _full, [], [], risk
+            _r = _ext[_full]["call"](args.get("arguments") or {})
+            _txt = json.dumps(_r, ensure_ascii=False)[:12000]
+            return True, "MCP 调用 %s：\n%s" % (_full, _txt), \
+                [{"type": "mcp", "server": _srv, "tool": _tn,
+                  "ok": bool(_r.get("ok"))}], [], risk
+        finally:
+            for _c in _clients:
+                try:
+                    _c.close()
+                except Exception:
+                    pass
     if tool == "search":
         from ..web_search import search
         rows, status = search(str(args.get("query") or ""),

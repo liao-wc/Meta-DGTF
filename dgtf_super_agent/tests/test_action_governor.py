@@ -59,6 +59,12 @@ class TestActionGovernor(unittest.TestCase):
         self.assertEqual(p["args"], {"path": "tmp/a.txt", "old": "A",
                                      "new": "B"})
 
+    def test_fast_plan_mcp_call(self):
+        p = ag.fast_plan("调用 MCP 工具 sa-desktop.desktop_windows")
+        self.assertEqual(p["tool"], "mcp_call")
+        self.assertEqual(p["args"]["server"], "sa-desktop")
+        self.assertEqual(p["args"]["tool"], "desktop_windows")
+
     def test_fast_plan_browser_flow(self):
         p = ag.fast_plan("打开 file:///tmp/x.html，填写 #name 为 SA，"
                         "点击 #go，并返回结果")
