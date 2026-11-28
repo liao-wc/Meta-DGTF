@@ -175,6 +175,11 @@ def main() -> int:
        _OB._local_deterministic_answer("2加3等于几？只回答数字") == "5")
     ck("optional backend local refuses chat",
        _OB._local_deterministic_answer("你好") == "")
+    _long_task = ("你正在自主目标循环中工作。\n目标：纯回答\n"
+                  "目标说明：只回答：1+1等于几，不使用工具\n"
+                  "成功标准：实际完成\n历史经验：无")
+    ck("optional backend extracts long-task arithmetic",
+       _OB._local_deterministic_answer(_long_task) == "2")
 
     # 2e) stale goal recovery with short lease
     from dgtf_super_agent.src.autonomy.goal_store import GoalStore as _GS
