@@ -1385,6 +1385,8 @@ def handle(task: str, ctx: dict):
     proposal = fast_plan(text)
     _planner = "fast" if proposal is not None else "llm"
     _planner_arm = "deterministic" if proposal is not None else "local"
+    if proposal is not None and str(proposal.get("tool") or "") == "mcp_call":
+        _planner_arm = "mcp"
     _planner_usage = {}
     _planner_model = ""
     if proposal is not None:
@@ -1398,6 +1400,8 @@ def handle(task: str, ctx: dict):
         if proposal is not None:
             err = ""
             _planner_arm = str(proposal.get("arm") or "local")
+            if str(proposal.get("tool") or "") == "mcp_call":
+                _planner_arm = "mcp"
             _planner_usage = dict(proposal.get("usage") or {})
             _planner_model = str(proposal.get("planner_model") or "")
     else:
