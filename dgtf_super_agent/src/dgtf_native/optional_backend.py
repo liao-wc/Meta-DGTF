@@ -82,23 +82,27 @@ class OptionalBackendLayerExecutor:
         s = re.sub(r"(?:只|请)(?:回答|输出|给出).*$", "", s).strip()
         s = re.sub(r"[一二两三四五六七八九十]",
                    lambda m: str("一二两三四五六七八九十".index(m.group(0)) + 1), s)
-        if not re.fullmatch(r"[0-9+\-*/().]{1,60}", s or ""):
-            return ""
-        try:
-            node = ast.parse(s.rstrip("."), mode="eval")
-        except SyntaxError:
-            return ""
+        # 自主任务文本里混有上下文；提取其中的算术子表达式。
+        cands = re.findall(
+            r"[0-9]+(?:\.[0-9]+)?(?:\s*[+\-*/]\s*\(?\s*[0-9]+(?:\.[0-9]+)?\s*\)?)+",
+            s or "")
         ok = (ast.Expression, ast.BinOp, ast.UnaryOp, ast.Constant,
               ast.Add, ast.Sub, ast.Mult, ast.Div, ast.USub, ast.UAdd)
-        if any(not isinstance(n, ok) for n in ast.walk(node)):
-            return ""
-        try:
-            val = eval(compile(node, "<optional-local>", "eval"),
-                       {"__builtins__": {}}, {})
-        except Exception:
-            return ""
-        if isinstance(val, (int, float)):
-            return str(int(val)) if float(val).is_integer() else str(val)
+        for cand in cands:
+            expr = cand.strip()
+            try:
+                node = ast.parse(expr, mode="eval")
+            except SyntaxError:
+                continue
+            if any(not isinstance(n, ok) for n in ast.walk(node)):
+                continue
+            try:
+                val = eval(compile(node, "<optional-local>", "eval"),
+                           {"__builtins__": {}}, {})
+            except Exception:
+                continue
+            if isinstance(val, (int, float)):
+                return str(int(val)) if float(val).is_integer() else str(val)
         return ""
 
     def _answer(self, question: str) -> tuple:
