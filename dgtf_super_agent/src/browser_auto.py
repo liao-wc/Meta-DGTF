@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import os
 import threading
 import time
 from pathlib import Path
@@ -13,6 +14,13 @@ from pathlib import Path
 _LOCK = threading.RLock()
 _DRIVER = None
 _EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+_DRIVER_BUNDLED = (Path(__file__).resolve().parents[2]
+                   / "tools" / "edgedriver158" / "msedgedriver.exe")
+
+
+def _headless_default() -> bool:
+    return str(os.getenv("DGTF_BROWSER_HEADLESS", "1")).strip().lower() not in (
+        "0", "false", "no", "off")
 
 
 PROFILE_DIR = Path(__file__).resolve().parents[2] / "dgtf_memory" / "browser_profile"
@@ -39,7 +47,7 @@ def _options(headless=False):
     return o
 
 
-def _driver():
+def _driver(headless=None):
     global _DRIVER
     with _LOCK:
         if _DRIVER is not None:
@@ -53,7 +61,16 @@ def _driver():
                     pass
                 _DRIVER = None
         from selenium import webdriver
-        _DRIVER = webdriver.Edge(options=_options(False))
+        if headless is None:
+            headless = _headless_default()
+        _kw = {"options": _options(bool(headless))}
+        try:
+            if _DRIVER_BUNDLED.is_file():
+                from selenium.webdriver.edge.service import Service
+                _kw["service"] = Service(str(_DRIVER_BUNDLED))
+        except Exception:  # noqa: BLE001
+            pass
+        _DRIVER = webdriver.Edge(**_kw)
         return _DRIVER
 
 
@@ -72,12 +89,21 @@ def _info(d, extra=None):
     return out
 
 
-def open_browser(url: str = "", headless: bool = False) -> dict:
+def open_browser(url: str = "", headless=None) -> dict:
     global _DRIVER
+    if headless is None:
+        headless = _headless_default()
     with _LOCK:
         if _DRIVER is None:
             from selenium import webdriver
-            _DRIVER = webdriver.Edge(options=_options(bool(headless)))
+            _kw = {"options": _options(bool(headless))}
+            try:
+                if _DRIVER_BUNDLED.is_file():
+                    from selenium.webdriver.edge.service import Service
+                    _kw["service"] = Service(str(_DRIVER_BUNDLED))
+            except Exception:  # noqa: BLE001
+                pass
+            _DRIVER = webdriver.Edge(**_kw)
         d = _DRIVER
         if str(url or "").strip():
             d.get(str(url).strip())
