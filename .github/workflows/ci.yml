@@ -37,7 +37,8 @@ jobs:
           cache: 'pip'
           cache-dependency-path: requirements.txt
       - run: python -m pip install -r requirements.txt
-      - run: python fast_gate.py
+      # fast_gate 含本机凭据 / 记忆库 / App 运行时检查，只能在本机跑（dev.cmd check --full）；
+      # GitHub 托管 runner 上只跑可离线复现的部分。
       # 不写死引擎版本：取 engine/ 下最高版本再编译（版本升级后 CI 仍生效）
       - run: python -c "import pathlib,re,py_compile;d=pathlib.Path('dgtf_engine/dgtf_v2/engine');c=list(d.glob('Meta-DGTF*-V*.py'))+list(d.glob('元DGTF-V*.py'));c.sort(key=lambda p:tuple(int(x) for x in re.search(r'V(\d+)\.(\d+)\.(\d+)',p.name).groups()));assert c,'no engine found';py_compile.compile(str(c[-1]),doraise=True);print('compiled',c[-1])"
       # 全量 V2 测试（35 个文件）：统一运行器逐文件独立进程跑；
