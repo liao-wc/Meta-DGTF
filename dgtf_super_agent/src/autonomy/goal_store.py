@@ -173,8 +173,16 @@ class GoalStore:
             self._save()
             return dict(g)
 
+    @contextlib.contextmanager
+    def _xlocked(self):
+        """跨进程锁 + 最新数据，供写操作使用。"""
+        with self._xlock():
+            self._data = self._load()
+            with self._lock:
+                yield
+
     def next_ready(self) -> dict:
-        with self._lock:
+        with self._xlocked():
             rows = [g for g in self._data.get("goals", [])
                     if str(g.get("status")) == "pending"]
             rows.sort(key=lambda g: (int(g.get("priority")
@@ -283,7 +291,7 @@ class GoalStore:
         """
         now = time.time()
         recovered = []
-        with self._lock:
+        with self._xlocked():
             for g in self._data.get("goals", []):
                 if str(g.get("status")) != "active":
                     continue
@@ -325,7 +333,7 @@ class GoalStore:
         return recovered
 
     def stats(self) -> dict:
-        with self._lock:
+        with self._xlocked():
             rows = self._data.get("goals", [])
             out = {s: 0 for s in STATUSES}
             for g in rows:

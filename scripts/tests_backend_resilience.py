@@ -347,6 +347,12 @@ def main() -> int:
         _fin = _s2.finish(_g.get("id"), "done", {"x": 1})
         ck("goal store stale finish keeps goals",
            bool(_fin) and _fin.get("status") == "done", str(_fin)[:200])
+        _s3 = _GS(ROOT, path=_gp)
+        _g2 = _s1.add("fresh-race", "fresh-race", priority=1)
+        _nxt = _s3.next_ready()
+        ck("goal store stale next_ready reloads",
+           str((_nxt or {}).get("id")) == str(_g2.get("id")),
+           str(_nxt)[:200])
 
     # 2d2a000) hybrid evidence-first priority
     from dgtf_super_agent.src.dgtf_arch import hybrid_strategy as _hys
