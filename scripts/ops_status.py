@@ -40,7 +40,7 @@ PORTS = {
     63262: "DSH GUI",
 }
 TASKS = ("DGTF-BrowserE2E", "DGTF_CleanC_Temp", "DGTF-CleanOrphans",
-         "DGTF-EmGC")
+         "DGTF-EmGC", "DGTF-CleanEditBaks")
 PROCS = {
     "app_server": r"dgtf_app[\\/]server\.py",
     "app_supervisor": r"app_service_supervisor\.py",
@@ -159,7 +159,7 @@ def check_tasks():
             bad.append("%s(rc=%s)" % (name, rc))
     status = "FAIL" if bad else ("WARN" if warns else "PASS")
     add("计划任务", status,
-        "; ".join(bad + warns) if (bad or warns) else "四个任务均 Last Result=0")
+        "; ".join(bad + warns) if (bad or warns) else "五个任务均 Last Result=0")
 
 
 def check_startup():

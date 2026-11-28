@@ -75,6 +75,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install_scheduled_ta
 | `DGTF_CleanC_Temp` | 每日 03:00 | 清 C 盘 Temp 里本项目 2 天前的测试临时目录 |
 | `DGTF-CleanOrphans` | 每 30 分钟 | 清「父进程已死」的 msedgedriver + headless Edge 孤儿（不碰用户 Edge） |
 | `DGTF-EmGC` | 每周日 04:00 | EML 热记忆归档（只归档旧 episodic，semantic 不删）+ 备份只留 1 份 |
+| `DGTF-CleanEditBaks` | 每周日 04:30 | 清理旧「发布前快照」`edit_backups`（保留最新 20 份 + 7 天） |
 | 启动文件夹 `DGTF-后台守护.vbs` | 登录时 | 拉起 App 总守护（ONLOGON 计划任务需管理员，故走启动文件夹） |
 
 **无头约定（用户要求）**：任务动作一律是
@@ -151,7 +152,7 @@ python scripts\ops_status.py --json   # 机读：{ok, rows, elapsed_s}
 2. 端口 8765/8771/8774/8788/8080/8081/11434/63262 在线；
 3. App 总守护、agent_daemon、autonomy(guard_only)、watchdog 在跑；
 4. `fast_gate_latest` / `app_full_check_latest` 新鲜且全绿；
-5. 四个计划任务 `Last Result=0`、下次触发时间正确；
+5. 五个计划任务 `Last Result=0`、下次触发时间正确；
 6. 磁盘（C/D）、无陈旧 git 锁、无长期孤儿浏览器/驱动、HTTPS 证书未临期（<30 天 WARN）；
 7. `guard_events.jsonl` 最近事件、`alerts.jsonl` 是否有新的 high 告警。
 
