@@ -50,6 +50,12 @@
 - workbuddy_skills 新增 sa_quick_answer，SA 可直接选择快速直答。
 - 实测 2+3 → calculator 0.3ms；中国首都 → 本地 4B 文本正确。
 
+### 3.9 自主循环动作规划
+- 观测：autonomy goals 失败 159 / 总 182，active goal 报 plan_rejected + TimeoutError。
+- 根因：TODO/FIXME 扫描类目标没有确定性 fast_plan，也不在动作触发词中，走 LLM 规划超时。
+- 已补：扫描/盘点/统计/分类 触发词 + TODO/FIXME 确定性 search 计划。
+- 实测 handle 返回 stop_reason=ok，不再 plan_rejected。
+
 ## 4. 暴露出的后端问题
 - 本地任务执行期间观察到 App 被重启、内存任务 404 丢失。
 - 同时存在多个 fast_gate.py 进程，门禁之间没有 single-flight 锁。
