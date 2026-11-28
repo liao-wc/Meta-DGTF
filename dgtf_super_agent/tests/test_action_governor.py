@@ -53,6 +53,12 @@ class TestActionGovernor(unittest.TestCase):
         self.assertIn("rows", v)
 
 
+    def test_fast_plan_unquoted_patch(self):
+        p = ag.fast_plan("修改 tmp/a.txt 的内容：把 A 改成 B，并确认结果")
+        self.assertEqual(p["tool"], "file_patch")
+        self.assertEqual(p["args"], {"path": "tmp/a.txt", "old": "A",
+                                     "new": "B"})
+
     def test_fast_plan_browser_flow(self):
         p = ag.fast_plan("打开 file:///tmp/x.html，填写 #name 为 SA，"
                         "点击 #go，并返回结果")

@@ -411,6 +411,17 @@ def fast_plan(task: str):
                 "args": {"path": m.group(1).strip(),
                          "old": m.group(2), "new": m.group(3)},
                 "reason": "fast:file_patch"}
+    # 无引号补丁：修改 <path> 的内容：把 A 改成 B
+    m = re.search(
+        r"(?:修复|修改|更新)\s*([^\s，,。；;：:]+)[^\n：:]{0,24}[：:]"
+        r".*?(?:把|将)\s*[「\"']?([^\s，,。；;「」\"']+)[」\"']?\s*"
+        r"(?:改成|改为|替换为)\s*[「\"']?([^\s，,。；;「」\"']+)",
+        t, re.S)
+    if m:
+        return {"tool": "file_patch",
+                "args": {"path": m.group(1).strip(),
+                         "old": m.group(2), "new": m.group(3)},
+                "reason": "fast:file_patch_unquoted"}
     # 单步多动作：写文件 + 运行测试（一个目标内完成代码闭环）
     m = re.search(
         r"(?:创建|新建|写入)(?:一个|个)?(?:文件|文本)?\s*[：:]?\s*"
