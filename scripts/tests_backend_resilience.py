@@ -77,6 +77,14 @@ def main() -> int:
                      {"ok": True, "answer": "done"}, {"ok": True, "evidence": []})
     ck("dnt gate blocks empty evidence", _dg2.get("ok") is False,
        json.dumps(_dg2, ensure_ascii=False)[:300])
+    _bad_layer = _dnt_eval(
+        {"title": "x", "objective": "y"},
+        {"ok": False, "answer": "",
+         "result": {"lanes": {"1": {"status": "error", "tool_events": 0}}}},
+        {"ok": True, "evidence": []})
+    ck("dnt gate attributes failed layer",
+       bool((_bad_layer.get("layer_attribution") or {}).get("failed_layers"))
+       and "失败层" in str(_bad_layer.get("reason") or ""))
     from dgtf_super_agent.src.dgtf_arch.dnt_number_evidence import check as _num_check
     ck("dnt number evidence supported",
        _num_check("3B 激活，35B 总参数", ["35B 总参数、3B 激活"])["ok"] is True)

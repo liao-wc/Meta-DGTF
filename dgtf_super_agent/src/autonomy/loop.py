@@ -420,6 +420,10 @@ class AutonomyLoop:
             _dnt_sum = {k: _d.get(k) for k in ("state", "support", "phase",
                                                "substantive", "reason")
                         if _d.get(k) is not None}
+            _la = _d.get("layer_attribution") or {}
+            if _la.get("failed_layers"):
+                _dnt_sum["failed_layers"] = [
+                    str(x.get("layer")) for x in _la.get("failed_layers")][:11]
             _rr = (result or {}).get("result") or {}
             _raw_layers = _rr.get("layers") or _rr.get("lanes") or {}
             _chain = []

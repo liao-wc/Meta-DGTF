@@ -64,6 +64,11 @@
 - MemoryStore.search 索引 dnt/engine 字段，可按 sa_core / pending / layer 检索。
 - 回归：layer chain、engine 检索、dnt 检索 PASS，总 23/0。
 
+### L8 失败归因（已落地）
+- dnt_layer_attribution：归一 engine layers / SA lanes，标出 error/failed 层。
+- DNT gate 失败原因追加“失败层：X”；memory 记录 failed_layers。
+- 回归：dnt gate attributes failed layer PASS，总 24/0。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。

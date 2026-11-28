@@ -9,6 +9,7 @@ from __future__ import annotations
 from ..dgtf_arch import dnt_phase
 from ..dgtf_arch.dnt_calibration import calibrate
 from ..dgtf_arch.dnt_number_evidence import check as number_check
+from ..dgtf_arch.dnt_layer_attribution import attribute as layer_attribute
 
 
 _SUBSTANTIVE = {
@@ -101,10 +102,17 @@ def evaluate(goal: dict, result: dict, verified: dict,
         _num = number_check(str((result or {}).get("answer") or ""), texts)
     except Exception:  # noqa: BLE001
         _num = {}
+    try:
+        _layer = layer_attribute(result)
+    except Exception:  # noqa: BLE001
+        _layer = {}
+    if not ok and _layer.get("failed_layers"):
+        reason = (reason + "；" + str(_layer.get("summary") or ""))[:1200]
     return {"ok": ok, "state": state, "raw_state": cal.get("raw_state"),
             "support": plan.get("support"), "phase": plan.get("phase"),
             "reason": reason, "substantive": substantive,
             "has_output": has_output, "calibration": cal,
             "number_evidence": _num,
+            "layer_attribution": _layer,
             "trace": dnt_phase.trace(plan),
             "prompt": str(plan.get("prompt") or "")[:1200]}
