@@ -21,11 +21,23 @@ with tempfile.TemporaryDirectory() as td:
             encoding="utf-8", errors="replace"))
     outs = [p.communicate(timeout=120) for p in procs]
     store = MemoryStore(ROOT, path=path)
+    raw_lines = [ln for ln in Path(path).read_text(
+        encoding="utf-8", errors="replace").splitlines() if ln.strip()]
+    valid = 0
+    for ln in raw_lines:
+        try:
+            json.loads(ln); valid += 1
+        except Exception:
+            pass
     lessons = store.lessons(500)
     expected = {"W%d_LESSON_%03d" % (i, j) for i in range(WORKERS)
                 for j in range(EACH)}
-    out = {"ok": len(lessons) == WORKERS * EACH and expected.issubset(set(lessons)),
+    out = {"ok": (len(lessons) == WORKERS * EACH
+                   and expected.issubset(set(lessons))
+                   and len(raw_lines) == WORKERS * EACH
+                   and valid == WORKERS * EACH),
            "lessons": len(lessons), "expected": WORKERS * EACH,
+           "memory_lines": len(raw_lines), "memory_valid": valid,
            "missing": sorted(expected - set(lessons))[:10],
            "stderr": [x[1][:200] for x in outs if x[1].strip()][:2]}
     (ROOT / "docs" / "reports" / "memory_lesson_concurrency_20261129.json").write_text(

@@ -33,13 +33,47 @@ class MemoryStore:
                "cost": float(cost or 0.0)}
         line = json.dumps(rec, ensure_ascii=False, sort_keys=True)
         with self._lock:
-            with self.path.open("a", encoding="utf-8") as fh:
-                fh.write(line + "\n")
+            with self._record_guard():
+                with self.path.open("a", encoding="utf-8") as fh:
+                    fh.write(line + "\n")
             if rec["lesson"] and rec["outcome"] in ("done", "failed"):
                 self._append_lesson(rec)
         return rec
 
     _MAX_LESSONS = 2000
+
+    @contextlib.contextmanager
+    def _record_guard(self):
+        """主记忆文件跨进程追加锁。"""
+        path = self.path.with_suffix(self.path.suffix + ".lock")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fh = path.open("a+b")
+        locked = False
+        try:
+            try:
+                import msvcrt
+            except Exception:  # noqa: BLE001
+                locked = True
+            else:
+                try:
+                    fh.seek(0)
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_LOCK, 1)
+                    locked = True
+                except OSError:
+                    locked = False
+            yield locked
+        finally:
+            if locked:
+                try:
+                    import msvcrt
+                    fh.seek(0)
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+                except Exception:  # noqa: BLE001
+                    pass
+            try:
+                fh.close()
+            except Exception:  # noqa: BLE001
+                pass
 
     def _lesson_path(self) -> Path:
         return self.path.with_name("lesson_index.jsonl")
