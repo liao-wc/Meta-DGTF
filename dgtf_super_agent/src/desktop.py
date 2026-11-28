@@ -94,11 +94,26 @@ def focus_window(title: str) -> dict:
     if match is None:
         return {"ok": False, "error": "window_not_found", "title": t}
     err = ""
+
+    def _active_title() -> str:
+        try:
+            return str(getattr(_windows().getActiveWindow(), "title", "") or "")
+        except Exception:  # noqa: BLE001
+            return ""
+
+    def _is_active() -> bool:
+        cur = _active_title().lower()
+        return bool(cur and t.lower() in cur)
+
     try:
         if getattr(match, "isMinimized", False):
             match.restore()
         match.activate()
-        return {"ok": True, "title": str(match.title)[:160]}
+        for _ in range(12):
+            if _is_active():
+                return {"ok": True, "title": str(match.title)[:160],
+                        "active": True}
+            time.sleep(0.05)
     except Exception as exc:  # noqa: BLE001
         err = "%s: %s" % (type(exc).__name__, str(exc)[:160])
     # pygetwindow 在前台锁/管理员窗口上会报 "Error code 0"，改用 Win32 API。
@@ -110,9 +125,15 @@ def focus_window(title: str) -> dict:
             u.ShowWindow(hwnd, 9)       # SW_RESTORE
             u.BringWindowToTop(hwnd)
             u.SetForegroundWindow(hwnd)
-            time.sleep(0.2)
-            return {"ok": True, "title": str(match.title)[:160],
-                    "method": "win32"}
+            try:
+                u.SwitchToThisWindow(hwnd, True)
+            except Exception:  # noqa: BLE001
+                pass
+            for _ in range(12):
+                if _is_active():
+                    return {"ok": True, "title": str(match.title)[:160],
+                            "method": "win32", "active": True}
+                time.sleep(0.05)
     except Exception as exc2:  # noqa: BLE001
         err = err or "%s: %s" % (type(exc2).__name__, str(exc2)[:160])
     return {"ok": False, "error": err or "focus_failed"}
@@ -152,16 +173,15 @@ def click(x: int, y: int, button: str = "left", clicks: int = 1,
 def type_text(text: str, interval: float = 0.02) -> dict:
     pg = _pyautogui()
     txt = str(text or "")
-    # 中文/空格/换行用剪贴板粘贴，避免 pyautogui 在 Windows 输入法下丢字。
-    if any(ord(ch) > 127 for ch in txt) or any(ch.isspace() for ch in txt):
-        try:
-            import pyperclip
-            pyperclip.copy(txt)
-            pg.hotkey("ctrl", "v")
-            return {"ok": True, "chars": len(txt), "head": txt[:120],
-                    "method": "clipboard"}
-        except Exception:
-            pass
+    # 所有文本优先剪贴板粘贴：Windows 输入法/键盘布局下 typewrite 可能丢字或改字。
+    try:
+        import pyperclip
+        pyperclip.copy(txt)
+        pg.hotkey("ctrl", "v")
+        return {"ok": True, "chars": len(txt), "head": txt[:120],
+                "method": "clipboard"}
+    except Exception:
+        pass
     pg.typewrite(txt, interval=float(interval or 0.02))
     return {"ok": True, "chars": len(txt), "head": txt[:120],
             "method": "typewrite"}
