@@ -377,7 +377,7 @@ def fast_plan(task: str):
                     "reason": "fast:file_write"}
     # TODO/FIXME 扫描（自主循环高频目标，必须确定性执行，不能走 LLM 规划）
     if re.search(r"TODO|FIXME", t, re.I) and re.search(
-            r"(扫描|查找|盘点|统计|分类|清理|待修复|清单)", t):
+            r"(扫描|查找|盘点|统计|分类|清理|待修复|清单|审查|收敛)", t):
         return {"tool": "search",
                 "args": {"query": "TODO|FIXME", "max_results": 500},
                 "reason": "fast:todo_scan"}

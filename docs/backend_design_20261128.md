@@ -67,6 +67,11 @@
 - LayerExecutionError 31 条：规划器走云端，出现 HTTP 402 / no JSON object。
 - 已改：规划器优先本地 llama 8080（qwen3.6-35b-a3b），超时可配120s；实测返回 shell/search 计划，stop_reason=ok。
 
+### 3.12 TODO 目标措辞覆盖
+- active 目标实际措辞是“审查并收敛代码 TODO/FIXME”。
+- fast_plan 原只匹配扫描/清单，仍落到 LLM 规划并报“拿不准 POSIX 等价写法”。
+- 已补“审查/收敛”关键词；两条目标文本现在都确定性返回 search。
+
 ## 4. 暴露出的后端问题
 - 本地任务执行期间观察到 App 被重启、内存任务 404 丢失。
 - 同时存在多个 fast_gate.py 进程，门禁之间没有 single-flight 锁。
