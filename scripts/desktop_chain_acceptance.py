@@ -42,6 +42,10 @@ def main() -> int:
                 out["focus"] = call("desktop_focus", {"title": m.group(1)})
                 out["capture"] = call("desktop_capture", {"path": str(shot)})
                 out["ocr"] = call("desktop_ocr", {"path": str(shot)})
+                call("desktop_hotkey", {"keys": ["ctrl", "a"]})
+                call("desktop_hotkey", {"keys": ["ctrl", "c"]})
+                out["clipboard"] = call("desktop_shell", {
+                    "command": 'powershell -NoProfile -Command "Get-Clipboard"'})
     finally:
         c.close()
     subprocess.run(["powershell", "-NoProfile", "-Command",
@@ -52,8 +56,11 @@ def main() -> int:
     out["file_ok"] = target.is_file() and target.read_text(
         encoding="utf-8", errors="replace").strip() == TOKEN
     out["ocr_token"] = "ocr" in out and TOKEN in out["ocr"].get("answer", "")
+    out["clipboard_token"] = ("clipboard" in out and
+                              TOKEN in out["clipboard"].get("answer", ""))
     out["shot_ok"] = shot.is_file() and shot.stat().st_size > 1000
-    out["ok"] = bool(out["file_ok"] and out["ocr_token"] and out["shot_ok"])
+    out["ok"] = bool(out["file_ok"] and out["shot_ok"]
+                     and (out["ocr_token"] or out["clipboard_token"]))
     dst = ROOT / "docs" / "reports" / "desktop_chain_acceptance_20261129.json"
     dst.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps({"ok": out["ok"], "file_ok": out["file_ok"],

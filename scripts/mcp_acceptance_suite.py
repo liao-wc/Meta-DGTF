@@ -1,0 +1,62 @@
+# -*- coding: utf-8 -*-
+"""MCP acceptance suite: external client + App endpoints + desktop chain."""
+from __future__ import annotations
+import json, ssl, subprocess, sys, urllib.request
+from pathlib import Path
+ROOT = Path(__file__).resolve().parent.parent
+TOKEN = (ROOT / "dgtf_memory" / ".access_token").read_text(encoding="utf-8").strip()
+CTX = ssl._create_unverified_context()
+BASE = "https://127.0.0.1:8765"
+
+def endpoint(path):
+    body = {"path": str(ROOT / path)}
+    req = urllib.request.Request(
+        BASE + "/api/agent/mcp/test?t=" + TOKEN,
+        data=json.dumps(body).encode(),
+        headers={"Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, context=CTX, timeout=90) as r:
+        return json.loads(r.read().decode())
+
+def run_script(args):
+    p = subprocess.run([sys.executable, "-u", *args], cwd=str(ROOT),
+                       capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", timeout=180)
+    return p
+
+out = {}
+p = run_script([str(ROOT / "scripts" / "mcp_external_client.py"),
+                str(ROOT / "configs" / "mcp_desktop.json"),
+                "desktop_windows", "{}"])
+try:
+    d = json.loads(p.stdout)
+    out["external_client"] = {"ok": bool(d.get("ok")),
+                              "tools": len(d.get("tools") or [])}
+except Exception:  # noqa: BLE001
+    out["external_client"] = {"ok": False, "stderr": (p.stderr or "")[:300]}
+
+try:
+    a = endpoint("configs/mcp_sa.json")
+    out["app_sa"] = {"ok": bool(a.get("ok")), "count": a.get("count")}
+except Exception as exc:  # noqa: BLE001
+    out["app_sa"] = {"ok": False, "error": str(exc)[:200]}
+try:
+    b = endpoint("configs/mcp_desktop.json")
+    out["app_desktop"] = {"ok": bool(b.get("ok")), "count": b.get("count")}
+except Exception as exc:  # noqa: BLE001
+    out["app_desktop"] = {"ok": False, "error": str(exc)[:200]}
+
+p = run_script([str(ROOT / "scripts" / "desktop_chain_acceptance.py")])
+try:
+    d = json.loads((ROOT / "docs" / "reports" /
+                    "desktop_chain_acceptance_20261129.json").read_text(
+                        encoding="utf-8"))
+    out["desktop_chain"] = {"ok": bool(d.get("ok")),
+                            "ocr_token": d.get("ocr_token")}
+except Exception:  # noqa: BLE001
+    out["desktop_chain"] = {"ok": False, "stderr": (p.stderr or "")[:300]}
+
+out["ok"] = all(v.get("ok") for v in out.values() if isinstance(v, dict))
+dst = ROOT / "docs" / "reports" / "mcp_acceptance_suite_20261129.json"
+dst.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+print(json.dumps(out, ensure_ascii=False, indent=1))
+raise SystemExit(0 if out["ok"] else 1)
