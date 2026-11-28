@@ -178,6 +178,18 @@ def _worker(root: Path, name: str, pid_file: str) -> dict:
     if not ok and name == "rag_embed" and _port_open(8771):
         ok = True
         note = "port_open"
+    # ★ 2026-11-28 运维：agent_daemon 的 pid 登记会被 App 的
+    # stop_agent_daemon()（无本进程句柄时）删掉，但外部脚本拉起的 daemon 其实还活着
+    # —— 实测 28008 一直在跑、pid 文件却被删，guard 常驻误报 worker_down。
+    # 兜底：daemon 每轮都会写 agent_daemon.log（间隔 60s），日志新鲜即视为在跑。
+    if not ok and name == "agent_daemon":
+        try:
+            log = root / "dgtf_memory" / "agent_daemon.log"
+            if time.time() - log.stat().st_mtime <= 180:
+                ok = True
+                note = "log_fresh"
+        except OSError:
+            pass
     return {"name": name, "pid": pid, "ok": ok, "note": note,
             "rss_mb": _rss_mb(pid), "cpu_pct": _cpu_pct(pid)}
 
