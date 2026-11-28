@@ -492,11 +492,16 @@ class AutonomyLoop:
                     if isinstance(_e, dict) else "str"
                 _ev_types[_t] = _ev_types.get(_t, 0) + 1
             _mh = _rr.get("meta") or {}
+            _top_meta = result.get("meta") if isinstance(result, dict) else {}
+            _pol = ((_top_meta or {}).get("autonomy_policy")
+                    or (_mh.get("autonomy_policy") if isinstance(_mh, dict) else {})
+                    or {})
+            _retry_hints = list(_pol.get("retry_hints") or [])
             _eng_sum = {
                 "memory_hits": int(_mh.get("memory_hits") or 0),
                 "memory_hit_titles": list(_mh.get("memory_hit_titles") or [])[:3],
-                "retry_hints": list(_mh.get("retry_hints") or [])[:4],
-                "retry_hints_n": len(list(_mh.get("retry_hints") or [])),
+                "retry_hints": _retry_hints[:4],
+                "retry_hints_n": len(_retry_hints),
                 "backend": (result or {}).get("backend") or _rr.get("backend"),
                 "stop_reason": _rr.get("stop_reason"),
                 "n_layers": len(_raw_layers) if hasattr(_raw_layers, "__len__") else 0,
