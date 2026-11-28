@@ -621,7 +621,9 @@ def plan_action(task: str, ctx: dict):
         _usage_model = ""
         _prefer_cloud = str(_os.getenv("DGTF_PLANNER_PREFER_CLOUD", ""))
         _prefer_cloud = (_prefer_cloud.strip().lower() in ("1", "true", "yes")
-                         or bool((ctx or {}).get("prefer_cloud")))
+                         or bool((ctx or {}).get("prefer_cloud"))
+                         or str(_os.getenv("DGTF_HYBRID_COST_POLICY", "")
+                                ).strip().lower() == "speed")
         _cloud_used = False
         if not _prefer_cloud:
             for _attempt in range(2):

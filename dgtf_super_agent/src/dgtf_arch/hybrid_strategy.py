@@ -35,6 +35,12 @@ def _env_bool(name: str, default: bool = True) -> bool:
     return raw not in ("0", "false", "no", "off")
 
 
+def cost_policy() -> str:
+    import os
+    raw = str(os.getenv("DGTF_HYBRID_COST_POLICY", "balanced")).strip().lower()
+    return raw if raw in ("balanced", "cheap", "speed") else "balanced"
+
+
 def _cloud_configured() -> bool:
     import os
     raw = str(os.getenv("DGTF_HYBRID_CLOUD_READY", "")).strip().lower()
@@ -103,8 +109,9 @@ def plan(task: str, ctx: dict = None, state: dict = None) -> dict:
         arms = ["engine", "local", "cloud", "deterministic"]
     budget = dict(ctx.get("budget") or {})
     est = estimate(t, ctx, state)
+    _policy = cost_policy()
     _want_cheap = bool(ctx.get("prefer_cheap") or _env_bool(
-        "DGTF_HYBRID_PREFER_CHEAP", False))
+        "DGTF_HYBRID_PREFER_CHEAP", False) or _policy == "cheap")
     _max_tokens = int(budget.get("max_tokens") or ctx.get("max_tokens") or 0)
     _cloud_blocked = ""
     if not en.get("cloud"):
@@ -130,6 +137,7 @@ def plan(task: str, ctx: dict = None, state: dict = None) -> dict:
         stop["rule"] = "evidence_before_write"
     out = {"schema": "meta_dgtf.hybrid_strategy.v1", "mode": mode,
            "arms": ordered, "stop": stop,
+           "cost_policy": _policy,
            "budget": {"prefer_cheap": _want_cheap,
                       "max_tokens": _max_tokens,
                       "cloud_blocked": _cloud_blocked,

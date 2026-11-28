@@ -37,6 +37,23 @@ class TestHybridStrategy(unittest.TestCase):
         self.assertEqual([x["arm"] for x in p["arms"]],
                          ["deterministic", "engine"])
 
+    def test_cost_policy_cheap(self):
+        with mock.patch.dict(os.environ, {
+                "DGTF_CLOUD_BASE_URL": "http://x/v1",
+                "DGTF_HYBRID_COST_POLICY": "cheap"}):
+            p = hs.plan("运行命令：echo A")
+        self.assertEqual(p["cost_policy"], "cheap")
+        self.assertTrue(p["budget"]["prefer_cheap"])
+        self.assertNotIn("cloud", [x["arm"] for x in p["arms"]])
+
+    def test_cost_policy_speed(self):
+        with mock.patch.dict(os.environ, {
+                "DGTF_CLOUD_BASE_URL": "http://x/v1",
+                "DGTF_HYBRID_COST_POLICY": "speed"}):
+            p = hs.plan("运行命令：echo A")
+        self.assertEqual(p["cost_policy"], "speed")
+        self.assertIn("cloud", [x["arm"] for x in p["arms"]])
+
     def test_dynamic_cloud_cost(self):
         e = hs.estimate("运行命令：echo A",
                         {"hybrid_costs": {"cloud_avg_tokens": 2400}})
