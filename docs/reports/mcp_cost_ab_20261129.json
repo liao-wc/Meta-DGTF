@@ -1,0 +1,60 @@
+{
+ "ok": true,
+ "rows": [
+  {
+   "label": "normal",
+   "status": "done",
+   "attempts": 1,
+   "mode": "mcp_first",
+   "first": "mcp",
+   "arms": [
+    "mcp",
+    "deterministic",
+    "engine",
+    "local",
+    "cloud"
+   ],
+   "budget": {
+    "prefer_cheap": false,
+    "max_tokens": 160000,
+    "cloud_blocked": "",
+    "estimate": {
+     "est_tokens": 1532,
+     "cloud_avg_tokens": 1021,
+     "est_latency_ms": 1600,
+     "chars": 949
+    }
+   },
+   "planner_arm": "mcp",
+   "elapsed_ms": 708,
+   "answer": "已执行 mcp_call：\nMCP 调用 mcp__sa-desktop__desktop_windows：\n{\"ok\": true, \"output\": \"{\\\"ok\\\": true, \\\"approval_required\\\": false, \\\"answer\\\": \\\"已执行 window_list：\\\\n- a"
+  },
+  {
+   "label": "cheap",
+   "status": "done",
+   "attempts": 1,
+   "mode": "mcp_first",
+   "first": "mcp",
+   "arms": [
+    "mcp",
+    "deterministic",
+    "engine",
+    "local"
+   ],
+   "budget": {
+    "prefer_cheap": true,
+    "max_tokens": 160000,
+    "cloud_blocked": "prefer_cheap",
+    "estimate": {
+     "est_tokens": 1556,
+     "cloud_avg_tokens": 1021,
+     "est_latency_ms": 1600,
+     "chars": 985
+    }
+   },
+   "planner_arm": "mcp",
+   "elapsed_ms": 488,
+   "answer": "已执行 mcp_call：\nMCP 调用 mcp__sa-desktop__desktop_windows：\n{\"ok\": true, \"output\": \"{\\\"ok\\\": true, \\\"approval_required\\\": false, \\\"answer\\\": \\\"已执行 window_list：\\\\n- a"
+  }
+ ]
+}
