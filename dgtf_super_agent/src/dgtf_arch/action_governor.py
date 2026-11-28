@@ -609,16 +609,35 @@ def plan_action(task: str, ctx: dict):
             c = OpenAICompatibleClient(timeout=_pt)
         raw = None
         _last = None
-        for _attempt in range(2):
+        _prefer_cloud = str(_os.getenv("DGTF_PLANNER_PREFER_CLOUD", ""))
+        _prefer_cloud = _prefer_cloud.strip().lower() in ("1", "true", "yes")
+        _cloud_used = False
+        if not _prefer_cloud:
+            for _attempt in range(2):
+                try:
+                    raw = c.complete(system, "用户请求：\n" + str(task)[:4000],
+                                     json_mode=True)
+                    break
+                except Exception as exc:  # noqa: BLE001
+                    _last = exc
+                    if _attempt == 0:
+                        import time as _t
+                        _t.sleep(0.6)
+        if raw is None:
             try:
-                raw = c.complete(system, "用户请求：\n" + str(task)[:4000],
-                                 json_mode=True)
-                break
+                _cb = _os.getenv("DGTF_CLOUD_BASE_URL", "").strip() \
+                    or "https://api.deepseek.com/v1"
+                _cm = _os.getenv("DGTF_CLOUD_MODEL", "deepseek-chat").strip() \
+                    or "deepseek-chat"
+                _ck = _os.getenv("DGTF_CLOUD_KEY_ENV", "DEEPSEEK_API_KEY").strip() \
+                    or "DEEPSEEK_API_KEY"
+                cc = OpenAICompatibleClient(base_url=_cb, model=_cm,
+                                           api_key_env=_ck, timeout=_pt)
+                raw = cc.complete(system, "用户请求：\n" + str(task)[:4000],
+                                  json_mode=True)
+                _cloud_used = True
             except Exception as exc:  # noqa: BLE001
                 _last = exc
-                if _attempt == 0:
-                    import time as _t
-                    _t.sleep(0.6)
         if raw is None:
             raise _last or RuntimeError("planner_empty")
         i = str(raw).find("{")
@@ -639,7 +658,8 @@ def plan_action(task: str, ctx: dict):
     if errs:
         return None, "bad_args: " + "; ".join(errs[:4])
     return {"tool": tool, "args": args, "reason": reason,
-            "dnt": _dnt_trace}, ""
+            "dnt": _dnt_trace,
+            "arm": "cloud" if _cloud_used else "local"}, ""
 
 
 def _refresh_env_path() -> None:
@@ -1224,6 +1244,7 @@ def handle(task: str, ctx: dict):
         proposal, err = plan_action(text, ctx)
         if proposal is not None:
             err = ""
+            _planner_arm = str(proposal.get("arm") or "local")
     else:
         err = ""
     if proposal is None:
