@@ -8413,7 +8413,7 @@ html body #runlog .rl-head-r{
   padding-right:0 !important;
 }
 html body #runlog .rl-governance{margin:0 auto !important}
-@media (max-width:900px){
+@media (max-width:1000px){
   html body #runlog .runlog-head{
     grid-template-columns:minmax(0,1fr) max-content !important;
     row-gap:4px !important;
@@ -8586,4 +8586,71 @@ html body .app-logo:hover{
   html body .app-logo:hover{animation:none}
 }
 
+/* ── DNT 控制面（SA可视化页签） ─────────────────────────────── */
+.dnt-plane{gap:10px}
+.dnt-form{display:flex;flex-direction:column;gap:8px;padding:10px 11px;border:1px solid var(--hair);border-radius:10px;background:rgba(6,10,20,.94)}
+.dnt-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.dnt-field>span{font-size:10.5px;color:var(--t2);font-weight:600}
+.dnt-field>span em{font-style:normal;font-weight:400;color:var(--t3);margin-left:5px}
+.dnt-field textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:32px;max-height:180px;
+  padding:7px 9px;border:1px solid var(--hair);border-radius:8px;background:rgba(4,8,16,.86);
+  color:var(--t1);font:inherit;font-size:12px;line-height:1.55;outline:none}
+.dnt-field textarea:focus{border-color:rgba(140,190,255,.55);box-shadow:0 0 0 2px rgba(90,169,255,.12)}
+.dnt-field textarea::placeholder{color:var(--t3)}
+.dnt-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dnt-summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 2px}
+.dnt-badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.04em;border:1px solid transparent}
+.dnt-badge.commit{color:#9ff0bd;background:rgba(74,222,128,.16);border-color:rgba(74,222,128,.42)}
+.dnt-badge.pending{color:#F5D48A;background:rgba(245,196,83,.14);border-color:rgba(245,196,83,.42)}
+.dnt-badge.undecided{color:#FFB3B3;background:rgba(255,107,107,.14);border-color:rgba(255,107,107,.42)}
+.dnt-meta{font-size:10.5px;color:var(--t3);font-variant-numeric:tabular-nums}
+.dnt-meter{height:7px;border-radius:99px;background:rgba(0,0,0,.22);border:1px solid var(--hair);overflow:hidden;margin:2px 0 7px}
+.dnt-meter i{display:block;height:100%;background:linear-gradient(90deg,#4f9f74,#7CD9A0);transition:width .3s ease}
+.dnt-meter.pending i{background:linear-gradient(90deg,#b58a3e,#E8C27A)}
+.dnt-meter.undecided i{background:linear-gradient(90deg,#a85e46,#E8A27A)}
+.dnt-rows{display:flex;flex-direction:column;border-top:1px solid var(--hair)}
+.dnt-row{display:flex;gap:10px;padding:5px 1px;border-bottom:1px solid var(--hair);font-size:10.5px;line-height:1.5}
+.dnt-row b{flex:0 0 84px;color:var(--t2);font-weight:600}
+.dnt-row span{flex:1 1 auto;min-width:0;color:var(--t3);word-break:break-word}
+.dnt-row code{font-family:var(--f-mono);color:var(--t1)}
+.dnt-prompt{margin-top:8px;border:1px solid var(--hair);border-radius:8px;background:rgba(0,0,0,.10);padding:7px 9px}
+.dnt-prompt summary{cursor:pointer;font-size:10.5px;color:var(--t2);font-weight:600}
+.dnt-prompt pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;font-family:var(--f-mono);font-size:10.5px;line-height:1.6;color:var(--t2)}
+.dnt-error{color:#FFB3B3;font-size:10.5px;padding:4px 0}
 
+#dnt-result{padding:10px 11px;border:1px solid var(--hair);border-radius:10px;background:rgba(6,10,20,.94)}
+#dnt-result.sa-viz-empty{padding:9px 2px;border:0;background:transparent}
+
+/* ── 自主记忆检索（SA可视化 · 质量与治理） ─────────────────── */
+.mem-search-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 7px}
+.mem-search-bar #sa-viz-mem-q{flex:1 1 260px;min-width:180px;height:28px;font-size:11.5px}
+.mem-search-bar #sa-viz-mem-q::placeholder{color:var(--t3)}
+.mem-list{display:flex;flex-direction:column;gap:6px}
+.mem-row{padding:8px 10px;border:1px solid var(--hair);border-radius:9px;background:rgba(6,10,20,.88);cursor:pointer;outline:none;min-width:0}
+.mem-row:hover,.mem-row:focus{background:rgba(120,180,255,.08);border-color:rgba(140,190,255,.40)}
+.mem-row:focus-visible{outline:1px solid rgba(140,190,255,.55);outline-offset:1px}
+.mem-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.mem-outcome{flex:0 0 auto;padding:1px 7px;border-radius:999px;font-size:9.5px;font-weight:700;border:1px solid transparent}
+.mem-outcome.failed{color:#FFB3B3;background:rgba(255,107,107,.14);border-color:rgba(255,107,107,.38)}
+.mem-outcome.done{color:#9ff0bd;background:rgba(74,222,128,.14);border-color:rgba(74,222,128,.38)}
+.mem-outcome.other{color:#CFD5DE;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+.mem-goal{flex:1 1 auto;min-width:0;font-size:11.5px;color:var(--t1);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mem-time{flex:0 0 auto;font-size:9.5px;color:var(--t3);font-variant-numeric:tabular-nums}
+.mem-lesson{margin-top:3px;font-size:10.5px;line-height:1.55;color:var(--t2);word-break:break-word}
+.mem-meta{margin-top:3px;font-size:9.5px;color:var(--t3);font-variant-numeric:tabular-nums;word-break:break-word}
+#sa-viz-mem-detail{background:#08101d}
+#sa-viz-mem-detail:empty{display:none}
+
+/* DSH 历史会话载入状态 / 失败重试 */
+.dsh-load-state{display:flex;align-items:flex-start;gap:10px;padding:20px 6px;color:var(--t1);font-size:12.5px;line-height:1.6}
+.dsh-load-state b{font-size:13.5px;color:#fff}
+.dsh-load-sub{margin-top:4px;font-size:11px;color:var(--t3);line-height:1.55}
+.dsh-load-dot{flex:0 0 auto;width:12px;height:12px;margin-top:4px;border-radius:50%;border:2px solid rgba(126,180,255,.25);border-top-color:#7CC4E8;animation:dshLoadSpin .7s linear infinite}
+@keyframes dshLoadSpin{to{transform:rotate(360deg)}}
+.dsh-load-state.error .dsh-load-sub{color:#FFB3B3}
+.dsh-load-state.error #dsh-load-retry{margin-top:9px}
+@media (prefers-reduced-motion:reduce){.dsh-load-dot{animation:none}}
+.dnt-result-actions{display:flex;gap:8px;align-items:center;margin-top:8px}
+.mem-only-failed{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:var(--t2);white-space:nowrap;cursor:pointer;user-select:none}
+.mem-only-failed input{accent-color:#7CC4E8}
+#dnt-status.stale,#sa-viz-mem-status.stale{color:#F5D48A !important}

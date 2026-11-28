@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.142"
+APP_VERSION = "2.16.143"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -15698,6 +15698,23 @@ def _local_chain_mode() -> str:
     return lchain.resolve_mode(_LOCAL_CHAIN_MODE.get("mode"))
 
 
+def _bg_errors_snapshot():
+    """后台线程异常读数（tick 静默失败不能只靠日志文件）。"""
+    try:
+        p = (Path(__file__).resolve().parent.parent / "dgtf_memory"
+             / "autonomy" / "bg_errors.log")
+        if not p.is_file():
+            return {"ok": True, "count": 0, "last": ""}
+        txt = p.read_text(encoding="utf-8", errors="replace")
+        head = [ln for ln in txt.splitlines() if ln.startswith("[")]
+        last = head[-1][:200] if head else ""
+        return {"ok": not head, "count": len(head), "last": last,
+                "size": p.stat().st_size}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": True, "count": None,
+                "error": type(exc).__name__ + ": " + str(exc)[:200]}
+
+
 def _local_chain_snapshot(engine=None, version="", max_age=None):
     """本地链路动态读数（/api/health 用）；读数失败绝不拖垮 health。"""
     try:
@@ -16625,10 +16642,12 @@ def _app_health():
                                        "local_chain"))),
         "outputs_dir": oi.OUTPUTS_DIR.is_dir(),
     }
+    _bg = _bg_errors_snapshot()
+    checks["bg_errors"] = bool(_bg.get("ok"))
     critical = ["engine_file", "dgtf_v2_modules", "self_feedback_loop",
                 "eml_memory", "fact_flow", "scheduler", "outputs_dir"]
     warnings = [k for k in ("api_key", "dsh_headless", "agent_daemon", "dsh_web",
-                            "local_autonomy")
+                            "local_autonomy", "bg_errors")
                 if not checks[k]]
     return {
         "ok": all(bool(checks[k]) for k in critical),
@@ -16660,6 +16679,7 @@ def _app_health():
         #   只读快照，不写配置、不写产物。
         "hybrid_chain": _hybrid_chain_snapshot(),
         "local_autonomy": _la or {"ok": False, "error": "status_unavailable"},
+        "bg_errors": _bg,
         "eml": _eml_status(),
         "mapping": {
             "engine_layers": "→ /api/chats /api/tasks /api/outputs/layers",

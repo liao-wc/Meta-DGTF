@@ -23,6 +23,7 @@
 """
 from __future__ import annotations
 import argparse
+import atexit
 import json
 import os
 import subprocess
@@ -39,6 +40,72 @@ except Exception:
 
 ROOT = Path(__file__).resolve().parent
 APP_DIR = ROOT / "dgtf_app"
+_GATE_LOCK = ROOT / "dgtf_memory" / ".fast_gate.lock"
+
+
+def _gate_lock_release():
+    try:
+        if _GATE_LOCK.is_file() and _GATE_LOCK.read_text(encoding="utf-8").strip() == str(os.getpid()):
+            _GATE_LOCK.unlink()
+    except Exception:
+        pass
+
+
+def _pid_alive(pid: int) -> bool:
+    if pid <= 0:
+        return False
+    try:
+        import ctypes
+        _k = ctypes.windll.kernel32
+        _h = _k.OpenProcess(0x1000, False, int(pid))  # QUERY_LIMITED_INFORMATION
+        if _h:
+            _k.CloseHandle(_h)
+            return True
+        return int(_k.GetLastError() or 0) == 5  # ACCESS_DENIED ⇒ 进程在
+    except Exception:
+        return True
+
+
+def _gate_lock_acquire(wait_s: float = 30.0) -> bool:
+    """single-flight：同一时刻只允许一个 fast_gate。
+
+    并发门禁会同时测 App 延迟/启动预算，互相把对方拖红；更严重时
+    watchdog 看到 App 慢会重启控制面，正在跑的任务直接 404。
+    """
+    try:
+        _GATE_LOCK.parent.mkdir(parents=True, exist_ok=True)
+    except Exception:
+        return True
+    deadline = time.time() + max(1.0, float(wait_s))
+    while time.time() < deadline:
+        try:
+            fd = os.open(str(_GATE_LOCK), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            try:
+                os.write(fd, str(os.getpid()).encode("ascii"))
+            finally:
+                os.close(fd)
+            atexit.register(_gate_lock_release)
+            return True
+        except FileExistsError:
+            alive = True
+            try:
+                pid = int(_GATE_LOCK.read_text(encoding="utf-8").strip())
+                _age = time.time() - _GATE_LOCK.stat().st_mtime
+                # 新建锁先按 busy 处理（Windows 上 os.kill(pid,0) 不可靠）；
+                # 超过 120s 才查进程，避免把仍在启动的持锁者误判成僵尸。
+                alive = True if _age < 120 else _pid_alive(pid)
+            except Exception:
+                alive = False
+            if not alive:
+                try:
+                    _GATE_LOCK.unlink(missing_ok=True)
+                except Exception:
+                    pass
+                continue
+            time.sleep(0.5)
+        except Exception:
+            return True
+    return False
 
 # ★ 子进程统一用进程树安全终止：普通 subprocess.run 超时后若孙进程持有管道，
 #   收尾等待会无限阻塞（实测验收/train_guard 挂 30 分钟+）。fast_gate 是 pre-commit
@@ -435,6 +502,12 @@ def main(argv=None) -> int:
               % (engine, engine_version_str(), source))
     if args.print_engine:
         return 0 if engine is not None else 1
+
+    # single-flight：并发门禁会互相污染延迟测量，并可能触发 watchdog 重启 App。
+    _wait = float(os.getenv("DGTF_FAST_GATE_WAIT", "30") or 30)
+    if not _gate_lock_acquire(_wait):
+        print("FAST GATE BUSY：已有另一轮门禁在跑，跳过本轮（等待 %.0fs）。" % _wait)
+        return 0
 
     checks = build_checks(engine)
     bad = []

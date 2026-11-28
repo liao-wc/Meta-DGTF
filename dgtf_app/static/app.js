@@ -36,6 +36,7 @@ let agentTaskMode = false;
 let logFollow = true;   // 日志/对话是否跟随最新内容
 let _lastUserScrollAt = 0;
 let dshHistoryStatusLabel = "";
+let dshConversationError = "";
 let dgtfSessionId = 'dgtf-' + Date.now().toString(36);
 const DSH_PERM_KEY = 'dgtf_dsh_perm';
 
@@ -1316,8 +1317,8 @@ function renderMeta() {
                    _budget ? ('预算守卫 ' + _budget) : '',
                    _mode.preset ? ('预设 ' + _mode.preset) : '']
                   .filter(Boolean).join('；');
-    bits.push('<span class="rl-mode" data-mode="' + esc(_mode.id || '') + '"'
-      + ' title="' + esc(_hint) + '">模式 · ' + esc(_label) + '</span>');
+    /* 用户要求：状态信息不再展示「模式 · 道生 / serial」标签；
+       mode 数据仍保留给 quality_forecast 等只读读数。 */
     /* ★ [V2.2.48] 创建前综合预期（quality_forecast）只读展示：
        预期验证率 / 续航（safe_runs）/ 缓存省（expected_saving_pct）。 */
     const _qf = (_mode.quality_forecast && typeof _mode.quality_forecast === "object")
@@ -2156,6 +2157,16 @@ async function maybeAutoShowGoalExecution() {
   } catch (e) {}
 }
 
+let __liveStatusRefreshTimer = null;
+function scheduleAppLiveStatusRefresh(delay) {
+  clearTimeout(__liveStatusRefreshTimer);
+  __liveStatusRefreshTimer = setTimeout(function () {
+    try { loadAppLiveStatus(); } catch (_) {}
+    if (document.body.classList.contains('drawer-open')) {
+      try { refreshEnvInfoFast(); } catch (_) {}
+    }
+  }, Math.max(0, Number(delay) || 500));
+}
 async function loadAppLiveStatus() {
   const box = document.querySelector('#app-live-status');
   if (!box) return;
@@ -2192,6 +2203,8 @@ async function loadAppLiveStatus() {
       box.classList.toggle('sa-running', qrunning);
       box.classList.toggle('sa-failed', qfailed);
     } catch (_) {}
+    box.dataset.updatedAt = String(Date.now());
+    box.title = '状态同步于 ' + new Date().toLocaleTimeString('zh-CN', {hour12: false});
     box.textContent = (String(window.__saCurrentRunId || window.__saCurrentSid || '').trim()
       || 'Super Agent')
       + ' [' + qlabel + ']：' + mode
@@ -2241,7 +2254,11 @@ let dshHealthBusy = false;
 try {
   loadAppLiveStatus();
   loadGoalBar();
-  setInterval(loadAppLiveStatus, 30000);
+  setInterval(function () { if (document.visibilityState !== 'hidden') loadAppLiveStatus(); }, 10000);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'hidden') scheduleAppLiveStatusRefresh(0);
+  });
+  window.addEventListener('focus', function () { scheduleAppLiveStatusRefresh(0); });
   /* ★ 20261129：DSH 健康。只在「Super Agent 配置」面板可见时轮询，
      面板收起就完全不打请求（offsetParent 为 null 表示不可见）。 */
   refreshDshHealth(false);
@@ -2876,7 +2893,11 @@ async function copySaVizLink() {
 }
 function setSaVizStatus(text) {
   const el = $('#sa-viz-toolbar-status');
-  if (el) el.textContent = String(text || '');
+  let txt = String(text || '');
+  try {
+    if (saVizCurrentTab() === 'dnt') txt = '手动判定 · 无自动刷新';
+  } catch (_) {}
+  if (el) el.textContent = txt;
 }
 function updateSaVizAutoButton() {
   const b = $('#sa-viz-auto');
@@ -2889,26 +2910,41 @@ function updateSaVizAutoButton() {
 function scheduleSaVizRefresh() {
   clearTimeout(saVizTimer);
   if (!saVizAutoRefresh) return;
+  if (saVizCurrentTab() === 'dnt') return;
   if (document.hidden) { setSaVizStatus('后台暂停'); return; }
   saVizTimer = setTimeout(loadSaViz, 5000);
 }
-function exportSaVizSnapshot() {
-  const data = {
+function buildSaVizSnapshot() {
+  const memQ = document.getElementById('sa-viz-mem-q');
+  return {
     exported_at: new Date().toISOString(),
     page: 'SA可视化',
+    tab: saVizCurrentTab(),
     core: saVizCoreData || {},
     runtime: saVizRuntimeData || {},
     analytics: saVizAnalyticsData || {},
     global: saVizGlobalData || {},
     governance: saVizGovernanceData || {},
     delivery: saVizDeliveryData || {},
+    /* 新增页签数据同样进入快照：DNT 判定结果 + 当前记忆检索 */
+    dnt: window.__dntLast || null,
+    memory: {
+      /* 快照记录「实际执行过的查询」，不是正在编辑但未检索的输入 */
+      query: String(saMemLastQuery || ''),
+      count: (Array.isArray(saMemRows) ? saMemRows.length : 0),
+      only_failed: !!saMemOnlyFailed,
+      rows: (Array.isArray(saMemRows) ? saMemRows.slice(0, 8) : []),
+    },
   };
+}
+function exportSaVizSnapshot() {
+  const data = buildSaVizSnapshot();
   try {
     const blob = new Blob([JSON.stringify(data, null, 2)],
       {type: 'application/json;charset=utf-8'});
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'sa-viz-snapshot-'
+    a.download = 'sa-viz-' + saVizCurrentTab() + '-snapshot-'
       + new Date().toISOString().replace(/[:.]/g, '-') + '.json';
     document.body.appendChild(a);
     a.click();
@@ -3470,6 +3506,15 @@ function renderSaVizRadar() {
     + '" fill="rgba(124,217,160,.18)" stroke="#7CD9A0" stroke-width="1.6"/>'
     + dots + '</svg><div class="sa-viz-radar-legend">' + legend + '</div>';
 }
+function syncSaVizToolbar(tab) {
+  const isDnt = String(tab || '') === 'dnt';
+  const auto = document.getElementById('sa-viz-auto');
+  const refresh = document.getElementById('sa-viz-refresh');
+  if (auto) auto.classList.toggle('hidden', isDnt);
+  if (refresh) refresh.classList.toggle('hidden', isDnt);
+  if (isDnt) setSaVizStatus('手动判定 · 无自动刷新');
+  else setSaVizStatus(saVizAutoRefresh ? '实时 · 等待刷新' : '已暂停');
+}
 function switchSaVizTab(name) {
   const page = $('#sa-viz');
   if (!page) return;
@@ -3489,12 +3534,14 @@ function switchSaVizTab(name) {
   if (tab === 'overview') scheduleSaVizGlobal(false);
   if (tab === 'quality') {
     loadSaVizGovernance(false); loadSaVizLearning(false);
+    try { loadSaVizMemory(false); } catch (_) {}
     if (!(saVizGlobalData || {}).dash
         || !((saVizGlobalData || {}).dash || {}).real_evidence) {
       loadSaVizGlobal(true);
     } else renderSaVizEvidence(saVizGlobalData.dash);
   }
   if (tab === 'resources') loadSaVizDelivery(false);
+  try { syncSaVizToolbar(tab); } catch (_) {}
 }
 function renderSaVizEvidence(dash) {
   const el = $('#sa-viz-evidence');
@@ -3967,8 +4014,9 @@ function dntEvidenceList(raw) {
 }
 function dntUseCurrentTask() {
   let q = '';
-  try { q = String(window.__saLastQuestion || '').trim(); } catch (_) {}
-  if (!q) { try { q = String(_saCurrentQuestion() || '').trim(); } catch (_) {} }
+  /* 与记忆检索一致：优先当前会话，全局残留任务只作兜底。 */
+  try { q = String(_saCurrentQuestion() || '').trim(); } catch (_) {}
+  if (!q) { try { q = String(window.__saLastQuestion || '').trim(); } catch (_) {} }
   if (!q) {
     const t = String((document.getElementById('rl-question') || {}).textContent || '').trim();
     if (t && t.indexOf('sa-') !== 0) q = t;
@@ -3978,10 +4026,12 @@ function dntUseCurrentTask() {
     el.value = q;
     el.focus();
     try { el.setSelectionRange(el.value.length, el.value.length); } catch (_) {}
+    markDntStale();
   }
   if (q && window.__saToast) window.__saToast('已读取当前任务');
   return q;
 }
+let dntRunSeq = 0;
 async function runDntPlan() {
   const taskEl = document.getElementById('dnt-task');
   const evEl = document.getElementById('dnt-evidence');
@@ -3996,9 +4046,12 @@ async function runDntPlan() {
     return;
   }
   const evidence = dntEvidenceList(evEl ? evEl.value : '');
+  const evidenceRaw = String(evEl ? evEl.value : '');
+  const seq = ++dntRunSeq;
   window.__dntBusy = true;
   if (btn) btn.disabled = true;
-  if (stEl) stEl.textContent = '判定中…';
+  if (stEl) { stEl.textContent = '判定中…'; stEl.classList.remove('stale'); }
+  window.__dntHasResult = false;
   resEl.className = 'sa-viz-empty';
   resEl.textContent = '正在调用 /api/dnt/plan…';
   try {
@@ -4009,6 +4062,7 @@ async function runDntPlan() {
         tau_commit: 0.55, tau_pending: 0.20, patience: 2,
       }),
     });
+    if (seq !== dntRunSeq) return;
     if (!d || d.ok === false) throw new Error((d && d.error) || 'DNT 判定失败');
     const tr = (d && d.trace) || {};
     const st = String((d && d.state) || tr.state || 'undecided');
@@ -4034,6 +4088,9 @@ async function runDntPlan() {
         return (x && (x.claim || x.status || JSON.stringify(x))) || '';
       }).join(' | ')) : '无'],
     ];
+    window.__dntLast = {ok: true, state: st, support: sup,
+      phase: tr.phase || d.phase || 'soft', task_hash: tr.task_hash || '',
+      prompt: String(d.prompt || ''), trace: tr};
     resEl.className = '';
     resEl.innerHTML =
       '<div class="dnt-summary">'
@@ -4053,24 +4110,68 @@ async function runDntPlan() {
         return '<div class="dnt-row"><b>' + r[0] + '</b><span>' + r[1] + '</span></div>';
       }).join('') + '</div>'
       + '<details class="dnt-prompt"><summary>相位 prompt（/ 原语）</summary><pre>'
-      + esc(String(d.prompt || '')) + '</pre></details>';
-    if (stEl) stEl.textContent = '判定完成 · ' + st + ' · support ' + sup.toFixed(4);
+      + esc(String(d.prompt || '')) + '</pre></details>'
+      + '<div class="dnt-result-actions"><button type="button" class="ghost" id="dnt-copy-result">复制结果</button></div>';
+    const _cp = document.getElementById('dnt-copy-result');
+    if (_cp) _cp.onclick = async function () {
+      const txt = JSON.stringify(window.__dntLast || {}, null, 2);
+      let ok = false;
+      try { ok = window.__saCopySync ? window.__saCopySync(txt) : false; } catch (_) {}
+      if (!ok) {
+        try { await navigator.clipboard.writeText(txt); ok = true; } catch (_) {}
+      }
+      _cp.textContent = ok ? '已复制' : '复制失败';
+      setTimeout(function () { _cp.textContent = '复制结果'; }, 1500);
+    };
+    window.__dntHasResult = true;
+    const _curTask = String((document.getElementById('dnt-task') || {}).value || '');
+    const _curEv = String((document.getElementById('dnt-evidence') || {}).value || '');
+    if (_curTask !== task || _curEv !== evidenceRaw) {
+      if (stEl) { stEl.textContent = '输入已修改 · 请重新判定'; stEl.classList.add('stale'); }
+    } else if (stEl) {
+      stEl.textContent = '判定完成 · ' + st + ' · support ' + sup.toFixed(4);
+      stEl.classList.remove('stale');
+    }
   } catch (e) {
+    if (seq !== dntRunSeq) return;
     resEl.className = 'dnt-error';
     resEl.textContent = 'DNT 判定失败：' + String((e && e.message) || e);
-    if (stEl) stEl.textContent = '判定失败';
+    if (stEl) { stEl.textContent = '判定失败'; stEl.classList.remove('stale'); }
   } finally {
     window.__dntBusy = false;
     if (btn) btn.disabled = false;
   }
+}
+function dntClearAll() {
+  dntRunSeq++;
+  const task = document.getElementById('dnt-task');
+  const ev = document.getElementById('dnt-evidence');
+  const res = document.getElementById('dnt-result');
+  const st = document.getElementById('dnt-status');
+  if (task) task.value = '';
+  if (ev) ev.value = '';
+  if (res) {
+    res.className = 'sa-viz-empty';
+    res.textContent = '输入任务与机器证据后判定；缺证据将返回 undecided。';
+  }
+  if (st) { st.textContent = '就绪 · 阈值 commit≥0.55 / pending≥0.20 / patience=2'; st.classList.remove('stale'); }
+  window.__dntHasResult = false;
+  if (task) task.focus();
+}
+function markDntStale() {
+  if (!window.__dntHasResult) return;
+  const st = document.getElementById('dnt-status');
+  if (st) { st.textContent = '输入已修改 · 请重新判定'; st.classList.add('stale'); }
 }
 function bindDntPlane() {
   if (window.__dntPlaneBound) return;
   window.__dntPlaneBound = true;
   const run = document.getElementById('dnt-run');
   const use = document.getElementById('dnt-use-current');
+  const clear = document.getElementById('dnt-clear');
   if (run) run.addEventListener('click', runDntPlan);
   if (use) use.addEventListener('click', dntUseCurrentTask);
+  if (clear) clear.addEventListener('click', dntClearAll);
   ['dnt-task', 'dnt-evidence'].forEach(function (id) {
     const el = document.getElementById(id);
     if (!el) return;
@@ -4080,7 +4181,241 @@ function bindDntPlane() {
         runDntPlan();
       }
     });
+    el.addEventListener('input', markDntStale);
   });
+}
+
+
+/* ── 自主记忆检索：GET /api/autonomy/memory/search ─────────────── */
+let saMemRows = [];
+let saMemBusy = false;
+let saMemAt = 0;
+let saMemLastQuery = '';
+let saMemPending = false;
+let saMemOnlyFailed = false;
+function saMemOutcomeCls(x) {
+  return x === 'failed' ? 'failed' : (x === 'done' ? 'done' : 'other');
+}
+function markMemQueryStale() {
+  if (!saMemRows.length) return;
+  const qEl = document.getElementById('sa-viz-mem-q');
+  const stEl = document.getElementById('sa-viz-mem-status');
+  if (!qEl || !stEl) return;
+  const cur = String(qEl.value || '').trim();
+  if (cur === saMemLastQuery) return;
+  stEl.textContent = '查询已修改 · 按回车检索';
+  stEl.classList.add('stale');
+}
+function renderSaVizMemoryRows(q) {
+  const box = document.getElementById('sa-viz-mem-result');
+  const stEl = document.getElementById('sa-viz-mem-status');
+  if (!box) return;
+  q = q == null ? saMemLastQuery : q;
+  const visible = saMemRows.map(function (r, i) { return {r: r, i: i}; })
+    .filter(function (x) {
+      return !saMemOnlyFailed || String((x.r || {}).outcome || '') === 'failed';
+    });
+  const suffix = (q ? (' · ' + q) : ' · 最近') + (saMemOnlyFailed ? ' · 只看失败' : '');
+  if (!visible.length) {
+    box.className = 'sa-viz-empty';
+    box.textContent = saMemOnlyFailed ? '没有失败的记忆。'
+      : (q ? ('没有匹配「' + q + '」的记忆。') : '记忆库为空。');
+    if (stEl) { stEl.textContent = '0 条' + suffix; stEl.classList.remove('stale'); }
+    return;
+  }
+  box.className = 'mem-list';
+  box.innerHTML = visible.map(function (x) {
+    const r = x.r || {}, i = x.i;
+    const goal = String(r.goal_title || r.goal_id || '未命名目标');
+    const lesson = String(r.lesson || '');
+    const dnt = r.dnt || {};
+    const eng = r.engine || {};
+    const layers = Array.isArray(eng.layer_chain) ? eng.layer_chain.length : 0;
+    const evs = Array.isArray(r.evidence) ? r.evidence.length : 0;
+    const ts = String(r.ts || '').replace('T', ' ').replace('+08:00', '');
+    const bits = [];
+    if (dnt.state) bits.push('DNT ' + dnt.state + (dnt.support != null ? ' / ' + Number(dnt.support).toFixed(2) : ''));
+    if (eng.backend) bits.push('engine ' + eng.backend);
+    if (eng.stop_reason) bits.push('stop ' + eng.stop_reason);
+    if (layers) bits.push(layers + ' 层');
+    if (evs) bits.push(evs + ' 条证据');
+    if (r.cost) bits.push('成本 ' + Number(r.cost).toFixed(2));
+    return '<div class="mem-row" data-mem-idx="' + i + '" role="button" tabindex="0">'
+      + '<div class="mem-head"><span class="mem-outcome ' + saMemOutcomeCls(String(r.outcome || '')) + '">'
+      + esc(String(r.outcome || '记忆')) + '</span>'
+      + '<span class="mem-goal" title="' + esc(goal) + '">' + esc(goal) + '</span>'
+      + '<span class="mem-time">' + esc(ts) + '</span></div>'
+      + (lesson ? '<div class="mem-lesson">' + esc(lesson) + '</div>' : '')
+      + '<div class="mem-meta">' + esc(bits.join(' · ') || '无 DNT / engine 读数') + '</div>'
+      + '</div>';
+  }).join('');
+  if (stEl) { stEl.textContent = visible.length + ' 条' + suffix; stEl.classList.remove('stale'); }
+  box.querySelectorAll('.mem-row').forEach(function (el) {
+    const open = function () {
+      const r = saMemRows[Number(el.getAttribute('data-mem-idx') || 0)];
+      if (r) showMemoryRowDetail(r);
+    };
+    el.addEventListener('click', open);
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+    });
+  });
+}
+async function loadSaVizMemory(force) {
+  const box = document.getElementById('sa-viz-mem-result');
+  if (!box) return;
+  const now = Date.now();
+  if (!force && saMemAt && now - saMemAt < 30000 && saMemRows.length) return;
+  if (saMemBusy) {
+    /* 上一次检索未完成时，用户又发起新查询：排队一次，完成后再按最新输入检索。 */
+    saMemPending = true;
+    return;
+  }
+  saMemBusy = true;
+  const qEl = document.getElementById('sa-viz-mem-q');
+  const stEl = document.getElementById('sa-viz-mem-status');
+  const q = String((qEl && qEl.value) || '').trim();
+  if (stEl) { stEl.textContent = '检索中…'; stEl.classList.remove('stale'); }
+  /* 新检索开始即清空上一条详情，避免旧详情挂在新结果上方。 */
+  const _oldDetail = document.getElementById('sa-viz-mem-detail');
+  if (_oldDetail) _oldDetail.innerHTML = '';
+  box.className = 'sa-viz-empty';
+  box.textContent = '正在检索持久记忆…';
+  try {
+    const d = await api('/api/autonomy/memory/search?q=' + encodeURIComponent(q) + '&n=8');
+    if (!d || d.ok === false) throw new Error((d && d.error) || '记忆检索失败');
+    saMemRows = Array.isArray(d.rows) ? d.rows : [];
+    saMemAt = Date.now();
+    saMemLastQuery = q;
+    renderSaVizMemoryRows(q);
+  } catch (e) {
+    box.className = 'dnt-error';
+    box.textContent = '记忆检索失败：' + String((e && e.message) || e);
+    if (stEl) stEl.textContent = '失败';
+  } finally {
+    saMemBusy = false;
+    if (saMemPending) {
+      saMemPending = false;
+      setTimeout(function () { loadSaVizMemory(true); }, 0);
+    }
+  }
+}
+function showMemoryRowDetail(r) {
+  r = r || {};
+  const dnt = r.dnt || {};
+  const eng = r.engine || {};
+  const evs = Array.isArray(r.evidence) ? r.evidence : [];
+  const layers = Array.isArray(eng.layer_chain) ? eng.layer_chain : [];
+  const lines = [
+    '结果：' + (r.outcome || '-'),
+    '目标：' + (r.goal_title || r.goal_id || '-'),
+    '教训：' + (r.lesson || '-'),
+    'DNT：' + [dnt.state || '-', dnt.phase ? ('phase ' + dnt.phase) : '',
+               dnt.support != null ? ('support ' + Number(dnt.support).toFixed(4)) : '',
+               dnt.reason || ''].filter(Boolean).join(' · '),
+    'Engine：' + [eng.backend || '-', eng.stop_reason ? ('stop ' + eng.stop_reason) : '',
+                  layers.length ? (layers.length + ' 层') : ''].filter(Boolean).join(' · '),
+    '证据：' + (evs.length ? evs.slice(0, 6).join(' | ') : '无'),
+    '来源：' + [r.schema || '', r.ts || '', r.goal_id || '',
+                r.cost != null ? ('cost ' + r.cost) : ''].filter(Boolean).join(' · '),
+  ];
+  if (layers.length) {
+    lines.push('层级：' + layers.slice(0, 8).map(function (x) {
+      return 'L' + String(x.layer || '?') + ' ' + String(x.status || '') + ' ' + String(x.title || '');
+    }).join(' / '));
+  }
+  const box = document.getElementById('sa-viz-mem-detail');
+  if (!box) return;
+  const title = '记忆详情 · ' + String(r.goal_title || r.goal_id || '');
+  const text = lines.join('\n');
+  box.innerHTML = '';
+  const close = document.createElement('button');
+  close.className = 'sa-viz-detail-close';
+  close.type = 'button';
+  close.setAttribute('aria-label', '关闭记忆详情');
+  close.textContent = '×';
+  close.onclick = function () { box.innerHTML = ''; };
+  const copy = document.createElement('button');
+  copy.className = 'sa-viz-detail-close sa-viz-detail-copy';
+  copy.type = 'button';
+  copy.textContent = '复制';
+  copy.setAttribute('aria-label', '复制记忆详情');
+  copy.onclick = async function () {
+    let ok = false;
+    try { ok = window.__saCopySync ? window.__saCopySync(text) : false; } catch (_) {}
+    if (!ok) {
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (_) {}
+    }
+    copy.textContent = ok ? '已复制' : '复制失败';
+    setTimeout(function () { copy.textContent = '复制'; }, 1500);
+  };
+  const t = document.createElement('div');
+  t.className = 'sa-viz-detail-title';
+  t.textContent = title;
+  const body = document.createElement('div');
+  body.className = 'sa-viz-detail-body';
+  body.textContent = text;
+  box.appendChild(close);
+  box.appendChild(copy);
+  box.appendChild(t);
+  box.appendChild(body);
+  try { box.scrollIntoView({block: 'nearest'}); } catch (_) {}
+}
+function saMemUseCurrentTask() {
+  let q = '';
+  /* 优先当前正在看的会话；全局 __saLastQuestion 可能是上一轮残留。 */
+  try { q = String(_saCurrentQuestion() || '').trim(); } catch (_) {}
+  if (!q) { try { q = String(window.__saLastQuestion || '').trim(); } catch (_) {} }
+  if (!q) {
+    const t = String((document.getElementById('rl-question') || {}).textContent || '').trim();
+    if (t && t.indexOf('sa-') !== 0) q = t;
+  }
+  const input = document.getElementById('sa-viz-mem-q');
+  if (!q) {
+    if (window.__saToast) window.__saToast('当前没有可读取的任务');
+    if (input) input.focus();
+    return;
+  }
+  if (input) {
+    input.value = q;
+    input.focus();
+    try { input.setSelectionRange(input.value.length, input.value.length); } catch (_) {}
+  }
+  loadSaVizMemory(true);
+}
+function saMemClear() {
+  const input = document.getElementById('sa-viz-mem-q');
+  const det = document.getElementById('sa-viz-mem-detail');
+  const only = document.getElementById('sa-viz-mem-failed');
+  if (input) input.value = '';
+  if (det) det.innerHTML = '';
+  saMemOnlyFailed = false;
+  if (only) only.checked = false;
+  saMemAt = 0;
+  loadSaVizMemory(true);
+  if (input) input.focus();
+}
+function bindSaVizMemory() {
+  if (window.__saMemBound) return;
+  window.__saMemBound = true;
+  const run = document.getElementById('sa-viz-mem-run');
+  const use = document.getElementById('sa-viz-mem-current');
+  const clear = document.getElementById('sa-viz-mem-clear');
+  const only = document.getElementById('sa-viz-mem-failed');
+  const q = document.getElementById('sa-viz-mem-q');
+  if (run) run.addEventListener('click', function () { loadSaVizMemory(true); });
+  if (use) use.addEventListener('click', saMemUseCurrentTask);
+  if (clear) clear.addEventListener('click', saMemClear);
+  if (only) only.addEventListener('change', function () {
+    saMemOnlyFailed = !!only.checked;
+    renderSaVizMemoryRows(saMemLastQuery);
+  });
+  if (q) {
+    q.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); loadSaVizMemory(true); }
+    });
+    q.addEventListener('input', markMemQueryStale);
+  }
 }
 
 async function loadSaViz(force) {
@@ -4147,6 +4482,7 @@ async function loadSaViz(force) {
     }
   }
   try { bindDntPlane(); } catch (_) {}
+  try { bindSaVizMemory(); } catch (_) {}
   const _vizTab = page.querySelector('.sa-viz-tabs .pill.on');
   const _vizGroup = _vizTab ? _vizTab.getAttribute('data-sa-viz-tab') : 'overview';
   if (!window.__saVizHydrated) {
@@ -6657,7 +6993,6 @@ function _saCurrentQuestion() {
     const lines = document.querySelectorAll('#runlog-body .sa-user-line');
     if (lines.length) q = String(lines[lines.length - 1].textContent || '').trim();
   }
-  if (!q) q = String(window.__saLastQuestion || '').trim();
   if (!q) {
     const lines = document.querySelectorAll('#runlog-body .rl-line');
     for (let i = lines.length - 1; i >= 0; i--) {
@@ -6675,6 +7010,8 @@ function _saCurrentQuestion() {
     const t = String((document.getElementById('rl-question') || {}).textContent || '').trim();
     if (t && t.indexOf('sa-') !== 0) q = t;
   }
+  /* 最后才用全局残留任务，避免覆盖当前正在看的会话。 */
+  if (!q) q = String(window.__saLastQuestion || '').trim();
   return q;
 }
 async function _openSaJsonFiles() {
@@ -8470,6 +8807,7 @@ function insertSaUserBubble(text) {
   return bubble;
 }
 async function startUnifiedSaChat(question) {
+  scheduleAppLiveStatusRefresh(0);
   /* P2：本地 Super Agent 会话为前台，DSH 为执行后端。
      用户消息气泡已由 startRun 插入；这里只渲染执行状态和最终回复。 */
   const body = $('#runlog-body');
@@ -8961,6 +9299,7 @@ async function startUnifiedSaHome(question) {
   body.scrollTop = body.scrollHeight;
 }
 async function startDgtfAgentRun(question) {
+  scheduleAppLiveStatusRefresh(0);
   question = String(question || '').trim();
   if (!question) { alert('请先输入问题'); return; }
   /* Super Agent：本地 Super Agent 是唯一入口；按任务类型自动路由。
@@ -9636,6 +9975,20 @@ function setDgtfAgentMode(on) {
 }
 
 function toggleDshMode(on, silent) {
+  const _wasDshMode = dshMode;
+  if (on && !_wasDshMode) {
+    /* 重新进入 DSH 模式时清掉上一次历史载入错误，避免旧错误页残留。 */
+    const _hadErr = !!dshConversationError;
+    dshConversationError = '';
+    if (_hadErr && !dshConversation && !dshCurrent) {
+      const rl = document.querySelector('#runlog');
+      const body = document.querySelector('#runlog-body');
+      if (rl) rl.classList.add('hidden');
+      if (body) body.innerHTML = '';
+      document.body.classList.remove('stage-run');
+      document.body.classList.add('stage-empty');
+    }
+  }
   if (on) {
     try { window.__saUnifiedActive = false; } catch (_) {}
     try { stopUnifiedSaHomeView(); } catch (_) {}
@@ -9826,6 +10179,7 @@ async function resumeDshChat(id) {
   dshHistoryOpen = false;
   dshCurrent = null;
   dshConversation = null;
+  dshConversationError = "";
   setRunBtn('send');
   closeSheet(); closeDrawer();
   toggleDshMode(true);
@@ -10262,6 +10616,7 @@ function renderDshView() {
   dshViewActive = true;   // 显式进入 DSH 视图
   updateDshConvBar();
   if (dshConversation) { renderDshConversationView(); return; }
+  if (dshConversationError) { renderDshLoadError(dshConversationError); return; }
   const c = dshCurrent || {};
   const box = document.querySelector('#runlog');
   const body = document.querySelector('#runlog-body');
@@ -10435,18 +10790,75 @@ function applyDshResult(obj, r) {
   if (!r.ok && r.stderr) obj.events.push({type:'text', text:'Agent 退出异常：' + r.stderr});
 }
 
-async function loadDshConversation(cid) {
+async function loadDshConversation(cid, opts) {
   const want = cid || dshConversationId;
   if (!want) return;
+  opts = opts || {};
+  if (!dshConversation && !opts.quiet) renderDshLoading();
   try {
-    const r = await api('/api/dsh/chat/' + encodeURIComponent(want));
+    /* DSH 整段会话可能很大（真机 90+ 轮），默认 30s 容易先超时；给 90s。 */
+    const r = await api('/api/dsh/chat/' + encodeURIComponent(want), {timeout_ms: 90000});
     if (want !== dshConversationId) return;   // 切换会话后旧请求不能覆盖新会话
     dshConversation = (r && r.id) ? r : null;
+    dshConversationError = '';
     updateDshConvBar();
     renderDshView();
-  } catch (_) {
-    if (want === dshConversationId) { dshConversation = null; renderDshView(); }
+  } catch (e) {
+    if (want === dshConversationId) {
+      /* 已载入的会话不因一次轮询失败被清空；只有首次载入失败才进入错误态。 */
+      if (!dshConversation) {
+        dshConversationError = String((e && e.message) || e || '载入失败');
+        renderDshView();
+      }
+    }
   }
+}
+function renderDshLoading() {
+  if (!dshMode) return;
+  const box = document.querySelector('#runlog');
+  const body = document.querySelector('#runlog-body');
+  if (!box || !body) return;
+  box.classList.remove('hidden', 'fading');
+  document.body.classList.remove('stage-empty');
+  document.body.classList.add('stage-run');
+  const q = document.querySelector('#rl-question');
+  if (q) q.textContent = 'DSH 历史会话' + (dshConversationId ? (' · ' + String(dshConversationId).slice(0, 26)) : '');
+  const meta = document.querySelector('#rl-meta');
+  if (meta) meta.textContent = '整段会话载入中 · 大会话首次载入可能较慢';
+  const bd = document.querySelector('#rl-badge');
+  if (bd) { bd.className = 'badge running'; bd.textContent = '载入中'; }
+  const f = document.querySelector('#rl-files');
+  if (f) f.innerHTML = '';
+  body.innerHTML = '<div class="dsh-load-state"><span class="dsh-load-dot"></span>'
+    + '<div><b>正在载入 DSH 历史会话…</b><div class="dsh-load-sub">整段事件较多时可能需要数十秒，请稍候。</div></div></div>';
+}
+function renderDshLoadError(msg) {
+  if (!dshMode) return;
+  const box = document.querySelector('#runlog');
+  const body = document.querySelector('#runlog-body');
+  if (!box || !body) return;
+  box.classList.remove('hidden', 'fading');
+  document.body.classList.remove('stage-empty');
+  document.body.classList.add('stage-run');
+  const q = document.querySelector('#rl-question');
+  if (q) q.textContent = 'DSH 历史会话' + (dshConversationId ? (' · ' + String(dshConversationId).slice(0, 26)) : '');
+  const meta = document.querySelector('#rl-meta');
+  if (meta) meta.textContent = '历史会话载入失败';
+  const bd = document.querySelector('#rl-badge');
+  if (bd) { bd.className = 'badge error'; bd.textContent = '载入失败'; }
+  const f = document.querySelector('#rl-files');
+  if (f) f.innerHTML = '';
+  body.innerHTML = '<div class="dsh-load-state error">'
+    + '<div><b>无法载入这个 DSH 历史会话</b>'
+    + '<div class="dsh-load-sub">' + esc(String(msg || '未知错误'))
+    + '。大会话可能需要更久，或后端暂时繁忙。</div>'
+    + '<button id="dsh-load-retry" class="ghost primary" type="button">重新载入</button></div></div>';
+  const retry = document.getElementById('dsh-load-retry');
+  if (retry) retry.onclick = function () {
+    dshConversationError = '';
+    renderDshLoading();
+    loadDshConversation(dshConversationId);
+  };
 }
 function stopDshConvPoll() {
   if (dshConvTimer) { clearInterval(dshConvTimer); dshConvTimer = null; }
@@ -10618,6 +11030,7 @@ async function submitAgentTaskFromComposer(question) {
 }
 
 async function startRun() {
+  scheduleAppLiveStatusRefresh(0);
   dgtfAgentViewActive = false;
   if (!dgtfAgentMode && !dshMode) modeView.active = 'normal';
   logFollow = true;
@@ -12984,13 +13397,53 @@ let _envFastBusy = false;
 
 let _envLlmSeq = 0;
 
+let envLocalLlm = {model: '', url: '', ok: null, at: 0, busy: false};
+function _envParamValue(data, key) {
+  try {
+    const groups = (data && data.groups) || [];
+    for (let i = 0; i < groups.length; i++) {
+      const items = groups[i].items || [];
+      for (let j = 0; j < items.length; j++) {
+        if (String(items[j].key || '') === key) return items[j].value;
+      }
+    }
+  } catch (_) {}
+  return '';
+}
+async function loadEnvLocalLlm(force) {
+  if (envLocalLlm.busy) return;
+  if (!force && envLocalLlm.at && Date.now() - envLocalLlm.at < 60000) return;
+  envLocalLlm.busy = true;
+  try {
+    const [p, hl] = await Promise.all([
+      api('/api/params', {timeout_ms: 12000}).catch(function () { return null; }),
+      api('/api/health', {timeout_ms: 12000}).catch(function () { return null; })
+    ]);
+    const model = String(_envParamValue(p, 'output.local_llm.model') || '').trim();
+    const url = String(_envParamValue(p, 'output.local_llm.url') || '').trim();
+    let ok = null;
+    try { ok = !!(hl && hl.hybrid_chain && hl.hybrid_chain.forge && hl.hybrid_chain.forge.ok); } catch (_) {}
+    let changed = false;
+    if (model && model !== envLocalLlm.model) { envLocalLlm.model = model; changed = true; }
+    if (url && url !== envLocalLlm.url) { envLocalLlm.url = url; changed = true; }
+    if (ok != null && ok !== envLocalLlm.ok) { envLocalLlm.ok = ok; changed = true; }
+    envLocalLlm.at = Date.now();
+    if (changed && lastEnv.config) {
+      renderEnvInfo(lastEnv.config, lastEnv.health || {}, lastEnv.llm || {}, lastEnv.guard || {});
+    }
+  } catch (_) {
+  } finally {
+    envLocalLlm.busy = false;
+  }
+}
 function renderEnvInfo(c, h, l, g) {
   if (!c) return;
   const k = c.creds || {};
   const checks = (h && h.checks) || {};
   const backs = (l && l.backends) || [];
   const nBack = backs.filter(b => b.ok).length;
-  const localOk = !!(l && (l.watchdog_ok || nBack > 0));
+  const _legacyLocalOk = !!(l && (l.watchdog_ok || nBack > 0));
+  const localOk = envLocalLlm.ok != null ? !!envLocalLlm.ok : _legacyLocalOk;
   const dshOk = !!checks.dsh_headless;
   const guardOn = !!(g && g.thread_running);
   const agentOk = !!dshOk;  // Agent 就绪取决于 DSH 可用；守护开关只影响自治巡检
@@ -13011,8 +13464,8 @@ function renderEnvInfo(c, h, l, g) {
       meaning: '古“璇玑”用于观测推演；模型是智能核心' },
     { star: '天权', label: '联网', value: 'DeepSeek官方', short: '官方', ok: !!(k.web_search || k.api_key),
       meaning: '斗魁最暗，外部联网是可选能力' },
-    { star: '玉衡', label: '本地 LLM', value: '默认Qwen0.5B', short: 'Qwen0.5B', ok: localOk,
-      meaning: '斗柄最亮；代表本地可用的近端能力' },
+    { star: '玉衡', label: '本地 LLM', value: esc(envLocalLlm.model || '默认Qwen0.5B'), short: esc(envLocalLlm.model || 'Qwen0.5B'), ok: localOk,
+      meaning: '斗柄最亮；代表本地可用的近端能力' + (envLocalLlm.url ? '｜' + envLocalLlm.url : '') },
     { star: '开阳', label: 'Agent', value: esc(agentText.replace(/ /g, '')), short: dshOk ? (guardOn ? '守护中' : '就绪') : '未就绪', ok: agentOk,
       meaning: '开阳为双星/辅星系统；对应 Agent 协作' },
     { star: '摇光', label: '产物', value: esc((c.outputs && c.outputs.count != null ? c.outputs.count : '—') + '份'
@@ -13086,6 +13539,7 @@ async function loadConfig() {
     lastEnv = {config: c, health: h, llm: (st && st.llm) || {}, guard: g};
     renderEnvInfo(c, h, lastEnv.llm, g);
     applyEnvActivity();
+    try { loadEnvLocalLlm(false); } catch (_) {}
     const k = c.creds || {};
     /* ★ 2026-11-18：演练模式已移除，不再从 mock_default 回填勾选（也没有勾选框了）。 */
     $('#cost-warn').textContent = k.api_key
@@ -13118,6 +13572,14 @@ async function refreshEnvInfoFast() {
     lastEnv.llm = (st && st.llm) || lastEnv.llm || {};
     renderEnvInfo(c, h, lastEnv.llm, g);
     applyEnvActivity();
+    const _now = new Date();
+    const _hint = document.getElementById('env-sync-hint');
+    if (_hint) _hint.textContent = '状态同步：' + _now.toLocaleTimeString('zh-CN', {hour12: false});
+    const _env = document.getElementById('env-info');
+    if (_env) {
+      _env.dataset.updatedAt = String(_now.getTime());
+      _env.title = '侧栏状态同步于 ' + _now.toLocaleTimeString('zh-CN', {hour12: false});
+    }
   } catch (_) {
     /* 静默失败：保留上一轮读数，不把侧栏刷成错误 */
   } finally {
@@ -13524,6 +13986,7 @@ async function resolvePendingEntryServer() {
 }
 
 async function finishSaConversationHome(skipServer) {
+  scheduleAppLiveStatusRefresh(300);
   /* ★ 20261117：点「完成」徽章必须**立即**回首屏。
      旧实现第一行就 await complete；后端 complete 会对主会话 + 每个 child
      各发一次 session/rename RPC（timeout 20s/次），UI 清理排在全部慢 RPC 之后
@@ -16904,6 +17367,7 @@ function openDshCurrentLiveView() {
 
 async function newDshCurrentConversation(title, opts) {
   opts = opts || {};
+  dshConversationError = '';
   resetDshLiveEvents();
   resetDshElapsed();
   logFollow = true;
@@ -16933,6 +17397,7 @@ async function resumeDshCurrentConversation(cid) {
 }
 
 async function submitDshCurrentTask(task, mode) {
+  scheduleAppLiveStatusRefresh(0);
   /* 防止重复点击/重复回车把同一条消息提交两次。 */
   if (window.__saSendingTask) {
     return {ok: false, code: 'send_in_progress', error: '上一条消息仍在提交'};
@@ -19519,8 +19984,12 @@ function renderExternalValidation() {
   const rows = _extResultsFor(_extEditSection);
   const name = { rules: '规则验证', ai: 'AI 双评', benchmark: '外部基准', guardian: 'DSH Agent 总验证' }[_extEditSection] || _extEditSection;
   try {
+    /* 只有外部验证页仍在前台时才改标题：异步加载晚到时不得覆盖用户已打开的其它面板标题 */
+    const _extPage = document.querySelector('#view-external');
     const t = document.querySelector('#sheet-title');
-    if (t) t.textContent = '外部验证 · ' + name;
+    if (t && _extPage && _extPage.classList.contains('active')) {
+      t.textContent = '外部验证 · ' + name;
+    }
     const d = document.querySelector('#external-desc');
     if (d) d.textContent = '当前库记录：' + rows.length
       + ' · 权威顺序：human_signoff > external_benchmark > ai_dual_review > deterministic_rubric';
@@ -22574,34 +23043,59 @@ function _saHistSearchRemote(q, showTest) {
       if (seq !== __saHistSeq) return;   // 迟到的结果丢弃
       let items = (r && r.items) || [];
       if (!showTest) items = items.filter(function (x) { return !x.is_test; });
-      // 活跃在前：运行中 > 置顶 > 最近更新
-      items.sort(function (a, b) {
-        const ra = String(a.status || "") === "running" ? 1 : 0;
-        const rb = String(b.status || "") === "running" ? 1 : 0;
+      /* 后端 q 只搜 SA 会话；本地 DSH / 普通对话标题也要参与合并，
+         否则搜索一个 DSH 会话名会被后端空结果覆盖。 */
+      const remoteRows = items.map(function (x) {
+        return {kind: 'sa', id: String(x.sid || ''),
+          title: x.title || x.last_task || x.sid || '',
+          status: x.status || '', n: x.n || 0, updated_at: x.updated_at || 0,
+          is_test: !!x.is_test, pinned: !!x.pinned};
+      }).filter(function (x) { return !!x.id; });
+      const seen = {};
+      remoteRows.forEach(function (x) { seen[x.kind + ':' + x.id] = 1; });
+      let localRows = [];
+      try {
+        localRows = (typeof saHistoryAllRows === 'function' ? saHistoryAllRows() : [])
+          .filter(function (x) {
+            if (!showTest && x.is_test) return false;
+            const s = String(x.title || x.last_task || x.id || '').toLowerCase();
+            return s.indexOf(String(q).toLowerCase()) >= 0;
+          });
+      } catch (_) {}
+      const localExtra = localRows.filter(function (x) {
+        return !seen[String(x.kind || 'sa') + ':' + String(x.id || '')];
+      });
+      const merged = remoteRows.concat(localExtra);
+      merged.sort(function (a, b) {
+        const ra = (String(a.status || '') === 'running' || a.running) ? 1 : 0;
+        const rb = (String(b.status || '') === 'running' || b.running) ? 1 : 0;
         if (ra !== rb) return rb - ra;
         const pa = a.pinned ? 1 : 0, pb = b.pinned ? 1 : 0;
         if (pa !== pb) return pb - pa;
         return Number(b.updated_at || 0) - Number(a.updated_at || 0);
       });
       if (!box) return;
-      const total = Number((r && r.total) || items.length);
-      if (!items.length) {
+      const total = Number((r && r.total) || items.length) + localExtra.length;
+      if (!merged.length) {
         box.innerHTML = '<div class="sa-hist-empty">没有匹配的会话</div>';
         return;
       }
-      box.innerHTML = items.map(function (x) {
-        const running = String(x.status || "") === "running";
+      box.innerHTML = merged.map(function (x) {
+        const kind = x.kind === 'dsh' ? 'dsh' : (x.kind === 'normal' ? 'normal' : 'sa');
+        const val = kind + ':' + String(x.id || '');
+        const running = String(x.status || '') === 'running' || !!x.running;
         const n = Number(x.n || 0);
-        return '<div class="sa-hist-item" data-v="sa:' + esc(x.sid || "") + '">'
-          + '<span class="sa-hist-dot' + (running ? " run" : "") + '" title="'
-          + (running ? "进行中" : "已完成") + '"></span>'
-          + '<span class="sa-hist-kind k-sa">SA</span>'
-          + (x.is_test ? '<span class="sa-hist-test">测试</span>' : "")
-          + '<span class="sa-hist-t">' + esc(x.title || x.last_task || x.sid || "") + "</span>"
-          + '<span class="sa-hist-n">' + (n ? n + " 轮" : "") + "</span></div>";
-      }).join("")
-        + '<div class="sa-hist-more">显示前 ' + items.length + " 条（共匹配 "
-        + total + " 条），继续输入可缩小范围</div>";
+        return '<div class="sa-hist-item" data-v="' + esc(val) + '">'
+          + '<span class="sa-hist-dot' + (running ? ' run' : '') + '" title="'
+          + (running ? '进行中' : '已完成') + '"></span>'
+          + '<span class="sa-hist-kind k-' + kind + '">'
+          + (kind === 'dsh' ? 'DSH' : (kind === 'normal' ? '对话' : 'SA')) + '</span>'
+          + (x.is_test ? '<span class="sa-hist-test">测试</span>' : '')
+          + '<span class="sa-hist-t">' + esc(x.title || x.id || '') + '</span>'
+          + '<span class="sa-hist-n">' + (n ? n + ' 轮' : '') + '</span></div>';
+      }).join('')
+        + '<div class="sa-hist-more">显示前 ' + merged.length + ' 条（共匹配 '
+        + total + ' 条，含本地 DSH / 普通对话），继续输入可缩小范围</div>';
     } catch (e) {
       if (box) box.innerHTML = '<div class="sa-hist-empty">搜索失败：'
         + esc(String(e.message || e).slice(0, 60)) + "</div>";
@@ -22952,6 +23446,22 @@ function _saHistSearchRemote(q, showTest) {
         openSheet('sa-viz');
         setTimeout(function () { switchSaVizTab('resources'); }, 280);
       }});
+    out.push({label: 'SA可视化 · DNT 控制面', kind: '页面', keywords: 'sa viz dnt 控制面 三态 判定 证据',
+      run: function () {
+        openSheet('sa-viz');
+        setTimeout(function () { switchSaVizTab('dnt'); }, 280);
+      }});
+    out.push({label: 'SA可视化 · 自主记忆检索', kind: '页面', keywords: 'sa viz memory 记忆 检索 经验 失败',
+      run: function () {
+        openSheet('sa-viz');
+        setTimeout(function () {
+          switchSaVizTab('quality');
+          setTimeout(function () {
+            const q = document.getElementById('sa-viz-mem-q');
+            if (q) { q.focus(); }
+          }, 350);
+        }, 280);
+      }});
     out.push({label: '打开 Super Agent 配置', kind: '页面', keywords: 'super agent config 配置',
       run: function () { openSheet('view-agent-config'); }});
     document.querySelectorAll('#drawer .nav-btn[data-sheet]').forEach(function (b) {
@@ -23089,6 +23599,16 @@ function _saHistSearchRemote(q, showTest) {
     {cmd: '/sa', desc: '打开 SA可视化', run: function () { openSheet('sa-viz'); }},
     {cmd: '/quality', desc: 'SA可视化 · 质量与治理', run: function () {
       openSheet('sa-viz'); setTimeout(function () { switchSaVizTab('quality'); }, 260);
+    }},
+    {cmd: '/dnt', desc: 'SA可视化 · DNT 控制面', run: function () {
+      openSheet('sa-viz'); setTimeout(function () { switchSaVizTab('dnt'); }, 260);
+    }},
+    {cmd: '/memory', desc: 'SA可视化 · 自主记忆检索', run: function () {
+      openSheet('sa-viz');
+      setTimeout(function () {
+        switchSaVizTab('quality');
+        setTimeout(function () { const q = document.getElementById('sa-viz-mem-q'); if (q) q.focus(); }, 300);
+      }, 260);
     }},
     {cmd: '/palette', desc: '打开全局命令面板', run: function () {
       document.dispatchEvent(new KeyboardEvent('keydown', {key: 'k', ctrlKey: true, bubbles: true}));
@@ -23414,6 +23934,8 @@ function _saHistSearchRemote(q, showTest) {
     ['对话命令', [
       ['/sa', '打开 SA可视化'],
       ['/quality', '质量与治理'],
+      ['/dnt', 'DNT 控制面'],
+      ['/memory', '自主记忆检索'],
       ['/copy', '复制最近回复'],
       ['/stop', '停止当前运行'],
       ['/tts', '朗读最近回复'],

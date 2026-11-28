@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1795843459.3125293,
+ "ts": 1795880219.059521,
  "pending": 2,
  "pending_observations": 0,
  "total": 271,
@@ -47,7 +47,7 @@
    "auto_fix": true,
    "reason": "安全类别且方案包含验证步骤，可由自动修复工作流处理",
    "next_action": "交给 Autopilot/守卫自动修复并跑门禁",
-   "reviewed_at": 1795843459.1164536,
+   "reviewed_at": 1795880218.9778597,
    "source": "autopilot_self_learn"
   },
   {
@@ -60,11 +60,11 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1795843459.1407979,
+   "reviewed_at": 1795880218.987619,
    "source": "general"
   }
  ],
  "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\proposals_self_review_20261128_1324.md",
- "report_written": true,
+ "report_written": false,
  "report_fingerprint": "76249d32b43e354bcd6acfa9a623deff6dbc66b7"
 }

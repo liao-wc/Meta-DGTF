@@ -8,6 +8,10 @@
    "target": "ws.Run Chr(34) & \"C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\pythonw.exe\" & Chr(34) & \" \" & Chr(34) & \"D:\\Meta-DGTF-道生三阶模型\\scripts\\autonomy_daemon.py\" & Chr(34) & \" --root \" & Chr(34) & \"D:\\Meta-DGTF-道生三阶模型\" & Chr(34) & \" --forever --interval 60\", 0, False"
   },
   {
+   "name": "DGTF-后台守护.cmd",
+   "target": ""
+  },
+  {
    "name": "Meta-DGTF-后台服务.lnk",
    "target": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\pythonw.exe \"D:\\Meta-DGTF-道生三阶模型\\dgtf_app\\launcher.py\" --start --no-browser"
   }
@@ -30,7 +34,7 @@
   {
    "name": "SA 总守护（chief）",
    "ok": true,
-   "detail": "pid=6160 age_s=0.2 stopped=False",
+   "detail": "pid=27224 age_s=0.4 stopped=False",
    "hard": true
   },
   {
@@ -77,5 +81,5 @@
   }
  ],
  "recommendation": "启动项已存在且覆盖 App/守护；如链路有变请复核目标。",
- "ts": "2026-11-28T09:20:35"
+ "ts": "2026-11-28T21:34:24"
 }

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.136">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.136">
-<link rel="stylesheet" href="/static/style.css?v=2.16.136">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.143-health">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.143-health">
+<link rel="stylesheet" href="/static/style.css?v=2.16.143-health">
 </head>
 <body class="stage-empty">
 <div id="star-sparkle" aria-hidden="true"></div>
@@ -148,6 +148,7 @@
     <span class="drawer-foot-label">个人工作台</span>
     <button id="btn-new-version" class="version-btn" type="button" hidden data-tip="发现新版本后才出现；点击载入">进入新版本</button>
     <span id="app-version-hint" class="version-hint" hidden></span>
+    <span id="env-sync-hint" style="display:block;margin-top:2px;font-size:10px;color:var(--t3);font-variant-numeric:tabular-nums">状态同步：--:--:--</span>
   </div>
 </aside>
 
@@ -1054,6 +1055,7 @@
         <button id="sa-viz-tab-exec" class="pill" data-sa-viz-tab="exec" role="tab" aria-selected="false" tabindex="-1">执行</button>
         <button id="sa-viz-tab-quality" class="pill" data-sa-viz-tab="quality" role="tab" aria-selected="false" tabindex="-1">质量与治理</button>
         <button id="sa-viz-tab-resources" class="pill" data-sa-viz-tab="resources" role="tab" aria-selected="false" tabindex="-1">资源与交付</button>
+        <button id="sa-viz-tab-dnt" class="pill" data-sa-viz-tab="dnt" role="tab" aria-selected="false" tabindex="-1">DNT 控制面</button>
       </div>
       <div class="scroll" style="padding:12px 18px">
         <section class="sa-sec" data-viz-group="overview">
@@ -1142,6 +1144,22 @@
           <div id="sa-viz-learning"><div class="sa-viz-empty">载入中…</div></div>
         </section>
 
+        <section class="sa-sec" data-viz-group="quality">
+          <div class="sa-sec-h">自主记忆检索 <span class="muted" style="font-weight:400;font-size:10px">失败→修复经验 / DNT / engine / evidence</span></div>
+          <div class="sa-viz-embed">
+            <div class="mem-search-bar">
+              <input id="sa-viz-mem-q" class="pill" type="search" placeholder="检索记忆：失败原因 / 任务关键词…" aria-label="检索自主记忆">
+              <button id="sa-viz-mem-current" class="ghost" data-tip="把当前 SA/对话任务填入检索词并检索">当前任务</button>
+              <button id="sa-viz-mem-clear" class="ghost" data-tip="清空检索词并回到最近记忆">清空</button>
+              <button id="sa-viz-mem-run" class="ghost primary" data-tip="GET /api/autonomy/memory/search：检索持久记忆，不调用 LLM">检索</button>
+              <label class="mem-only-failed" data-tip="只显示失败/未通过的记忆，便于复盘失败→修复"><input type="checkbox" id="sa-viz-mem-failed"> 只看失败</label>
+              <span class="muted" id="sa-viz-mem-status" style="font-size:10.5px">就绪</span>
+            </div>
+            <div id="sa-viz-mem-detail" class="sa-viz-detail" role="region" aria-live="polite"></div>
+            <div id="sa-viz-mem-result" class="sa-viz-empty">输入关键词检索历史失败→修复经验；留空显示最近记忆。</div>
+          </div>
+        </section>
+
         <section class="sa-sec" data-viz-group="resources">
           <div class="sa-sec-h">会话 Token 分布 <span class="muted" style="font-weight:400;font-size:10px">估算</span></div>
           <div id="sa-viz-tokens" class="sa-viz-spark"></div>
@@ -1173,6 +1191,32 @@
         <section class="sa-sec" data-viz-group="resources">
           <div class="sa-sec-h">交付与外部投递</div>
           <div id="sa-viz-delivery"><div class="sa-viz-empty">载入中…</div></div>
+        </section>
+
+        <section class="sa-sec" data-viz-group="dnt">
+          <div class="sa-sec-h">DNT 控制面 <span class="muted" style="font-weight:400;font-size:10px">三态 · 支撑度 · 新颖性停机 · 相位</span></div>
+          <div class="muted" style="font-size:10.5px;line-height:1.6;margin:-2px 0 7px">
+            后端设计同步：L0 可观测 <code>/api/dnt/plan</code> · L1 验证 · L5 校准 （Commit Head 1 降级 pending） · L6 数字取证 τ=0.87；DNT 只读，不改 answer。
+          </div>
+          <div class="sa-viz-embed dnt-plane">
+            <div class="dnt-form">
+              <label class="dnt-field">
+                <span>任务</span>
+                <textarea id="dnt-task" rows="2" placeholder="输入要判定的任务/问题…"></textarea>
+              </label>
+              <label class="dnt-field">
+                <span>机器证据 <em>每行一条；没有证据时结果必须为 undecided</em></span>
+                <textarea id="dnt-evidence" rows="4" placeholder="例如：Qwen3.6-35B-A3B 是 35B 总参数、3B 激活参数的 MoE 模型。"></textarea>
+              </label>
+              <div class="dnt-actions">
+                <button id="dnt-run" class="ghost primary" data-tip="POST /api/dnt/plan：纯函数判定，不调 LLM、不写状态">DNT 判定</button>
+                <button id="dnt-use-current" class="ghost" data-tip="把当前 SA 任务/问题填入任务框">读取当前任务</button>
+                <button id="dnt-clear" class="ghost" data-tip="清空任务、证据与判定结果">清空</button>
+                <span class="muted" id="dnt-status" style="font-size:10.5px">就绪 · 阈值 commit≥0.55 / pending≥0.20 / patience=2</span>
+              </div>
+            </div>
+            <div id="dnt-result" class="sa-viz-empty">输入任务与机器证据后判定；缺证据将返回 undecided。</div>
+          </div>
         </section>
 
         <div id="sa-viz-foot" class="muted" style="font-size:10.5px;line-height:1.6"></div>
@@ -1216,8 +1260,8 @@
   <div id="runlog" class="runlog hidden">
     <!-- ★ R28：徽章贴左 · **题目与元信息同一栏、一起居中**（题目蓝色、与元信息同字号）· 链接贴右 -->
     <div id="runlog-head" class="runlog-head">
-      <span class="rl-head-l"><span id="rl-badge" class="badge"></span><button type="button" id="dgtf-agent-stop" class="rl-retry hidden" data-tip="停止当前Super Agent">停止 Agent</button><button type="button" id="rl-retry" class="rl-retry hidden" data-tip="用同一个问题新开一次跑次（新任务，不改旧任务）">重试</button></span>
-      <span class="rl-head-c"><span id="rl-question"></span><span id="rl-meta" class="rl-meta"></span><span id="rl-governance" class="rl-governance"></span></span>
+      <span class="rl-head-l"><span id="rl-badge" class="badge"></span><button type="button" id="dgtf-agent-stop" class="rl-retry hidden" data-tip="停止当前Super Agent">停止 Agent</button><button type="button" id="rl-retry" class="rl-retry hidden" data-tip="用同一个问题新开一次跑次（新任务，不改旧任务）">重试</button><span id="rl-question" class="rl-head-title"></span></span>
+      <span class="rl-head-c"><span id="rl-meta" class="rl-meta"></span><span id="rl-governance" class="rl-governance"></span></span>
       <span class="rl-head-r">
         <button type="button" id="rl-copy-all" class="ghost" data-tip="复制当前对话全部文本">复制</button>
         <button type="button" id="dsh-follow-btn" class="ghost dsh-follow-btn" data-tip="跟随最新消息：蓝灯闪烁=跟随中，点击暂停" aria-label="跟随最新消息：跟随中" aria-pressed="true"><span class="follow-led" aria-hidden="true"></span></button>
@@ -1412,7 +1456,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.16.136"></script>
+<script src="/static/app.js?v=2.16.143-health"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>

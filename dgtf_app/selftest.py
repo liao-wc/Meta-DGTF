@@ -1304,10 +1304,10 @@ def check_t3_daosheng(base: str, srv_src: str, runner_src: str,
           "def engine_capabilities(" in runner_src
           and "_GATED_FLAGS" in runner_src
           and "engine_supports_flag(" in runner_src, "")
-    check("★T3 前端：最小改动展示「模式 · 策略」（只读标签，无新按钮）",
-          "created.mode" in js and "rl-mode" in js and "模式 · " in js
-          and "data-mode=" in js and "renderMeta" in js,
-          "rl-mode=%d" % js.count("rl-mode"))
+    check("★T3 前端：状态信息不展示「模式 · 道生 / serial」标签",
+          "created.mode" in js and 'class="rl-mode"' not in js
+          and ">模式 · " not in js and "renderMeta" in js,
+          "")
     check("★V2.2.48 前端：创建前预期（quality_forecast）只读展示",
           "quality_forecast" in js and "rl-qf" in js
           and "expected_verified_pct" in js and "safe_runs" in js
@@ -2099,14 +2099,15 @@ def main() -> int:
           and ".rl-attr" in css and 'class="rl-line rl-seq"' in js
           and ".rl-susp" in css and "原悬置" in js,
           "")
-    check("日志头：题目**蓝色 + 与元信息同档字号**、与元信息**同栏居中**（`.rl-head-c`）+ 链接深绿/深蓝",
+    check("日志头：题目蓝色、标题在左栏、元信息中栏居中、右栏链接深绿/深蓝",
           "color:var(--log-blue)" in _rule(css, "#rl-question")
           and "clamp(13px,1.85vh,16.5px)" in _rule(css, "#rl-question")
           and "clamp(13px,1.85vh,16.5px)" in _rule(css, ".rl-meta")
           and "justify-content:center" in _rule(css, ".rl-head-c")
           and "gap:clamp(" in _rule(css, ".rl-head-c")
-          and 'class="rl-head-c"' in html
-          and '<span id="rl-question"></span><span id="rl-meta"' in html
+          and 'class="rl-head-l"' in html
+          and 'id="rl-question" class="rl-head-title"' in html
+          and 'class="rl-head-c"><span id="rl-meta"' in html
           and "var(--st-done-bg)" in _rule(css, ".rl-files a")
           and "var(--st-done-c)" in _rule(css, ".rl-files a"),
           "")
@@ -4069,6 +4070,169 @@ def main() -> int:
     except Exception as _dshr_exc:  # noqa: BLE001  本段异常必须显式翻红
         check("★R48-R50 DSH 韧性自检段执行未抛异常", False,
               "%s: %s" % (type(_dshr_exc).__name__, _dshr_exc))
+
+    # ★ V2.16.138：DNT 控制面（后端纯函数 + SA可视化前端同步）
+    try:
+        _dnt_code, _dnt = _post(base, "/api/dnt/plan", {
+            "task": "Qwen3.6-35B-A3B 的激活参数是多少？",
+            "evidence": ["Qwen3.6-35B-A3B 是 35B 总参数、3B 激活参数的 MoE 模型。"]})
+        _dnt_tr = (_dnt or {}).get("trace") or {}
+        check("★V2.16.138 DNT 控制面 /api/dnt/plan 返回 trace/state/support/prompt",
+              _dnt_code == 200 and (_dnt or {}).get("ok") is True
+              and _dnt_tr.get("schema") == "dnt_phase_trace_v1"
+              and (_dnt_tr.get("state") in ("commit", "pending", "undecided"))
+              and isinstance(_dnt_tr.get("support"), (int, float))
+              and bool((_dnt or {}).get("prompt")),
+              "state=%s support=%s" % (_dnt_tr.get("state"), _dnt_tr.get("support")))
+        _dnt0_code, _dnt0 = _post(base, "/api/dnt/plan", {
+            "task": "Qwen3.6-35B-A3B 的激活参数是多少？", "evidence": []})
+        check("★V2.16.138 DNT 缺证据必须 undecided（不编造）",
+              _dnt0_code == 200
+              and ((_dnt0 or {}).get("trace") or {}).get("state") == "undecided"
+              and float(((_dnt0 or {}).get("trace") or {}).get("support") or 0) == 0.0,
+              "state=%s" % (((_dnt0 or {}).get("trace") or {}).get("state")))
+        check("★V2.16.138 SA可视化 DNT 控制面前端接线",
+              'data-sa-viz-tab="dnt"' in html
+              and 'id="dnt-task"' in html and 'id="dnt-evidence"' in html
+              and "/api/dnt/plan" in js and "runDntPlan" in js
+              and "dnt-badge" in css
+              and "L5 校准" in html and "τ=0.87" in html,
+              "")
+        _mem_code, _mem = _get(base, "/api/autonomy/memory/search?q=dnt&n=3")
+        check("★V2.16.142 自主记忆检索 API 返回 rows/query",
+              _mem_code == 200 and (_mem or {}).get("ok") is True
+              and isinstance((_mem or {}).get("rows"), list)
+              and (_mem or {}).get("query") == "dnt",
+              "rows=%s" % len((_mem or {}).get("rows") or []))
+        check("★V2.16.142 SA可视化自主记忆检索前端接线",
+              'id="sa-viz-mem-q"' in html
+              and 'id="sa-viz-mem-result"' in html
+              and 'id="sa-viz-mem-detail"' in html
+              and "/api/autonomy/memory/search" in js
+              and "showMemoryRowDetail" in js and "mem-search-bar" in css,
+              "")
+        check("★ 异步外部验证晚到时不覆盖当前面板标题",
+              "_extPage.classList.contains('active')" in js
+              and "外部验证 · " in js,
+              "")
+        check("★ 命令面板/快捷命令含 DNT 与记忆检索",
+              "SA可视化 · DNT 控制面" in js
+              and "SA可视化 · 自主记忆检索" in js
+              and "{cmd: '/dnt'" in js and "{cmd: '/memory'" in js,
+              "")
+        check("★ DSH 历史大会话载入/失败重试",
+              "dsh-load-retry" in js and "dsh-load-state" in css
+              and "timeout_ms: 90000" in js
+              and "已载入的会话不因一次轮询失败被清空" in js,
+              "")
+        check("★ DSH 重进模式清除旧历史错误",
+              "重新进入 DSH 模式时清掉" in js
+              and "dshConversationError = '';" in js,
+              "")
+        check("★ 全局状态条 10s + 事件同步刷新",
+              "scheduleAppLiveStatusRefresh" in js
+              and "loadAppLiveStatus(); }, 10000)" in js
+              and "dataset.updatedAt" in js,
+              "")
+        check("★ 侧边栏状态同步时间与事件刷新",
+              'id="env-sync-hint"' in html
+              and "状态同步：" in js
+              and "drawer-open')" in js
+              and "dataset.updatedAt" in js,
+              "")
+        check("★ 侧边栏本地 LLM 同步实际默认模型",
+              "envLocalLlm" in js
+              and "output.local_llm.model" in js
+              and "hybrid_chain" in js
+              and "loadEnvLocalLlm" in js,
+              "")
+        check("★ 自主记忆检索新查询清空旧详情",
+              "_oldDetail.innerHTML = ''" in js
+              and 'id="sa-viz-mem-detail"' in html,
+              "")
+        check("★ 记忆检索支持「当前任务」带入",
+              'id="sa-viz-mem-current"' in html
+              and "saMemUseCurrentTask" in js
+              and "__saLastQuestion" in js,
+              "")
+        check("★ 记忆检索一键清空回到最近",
+              'id="sa-viz-mem-clear"' in html
+              and "saMemClear" in js
+              and "saMemAt = 0" in js,
+              "")
+        check("★ 记忆检索慢请求时排队最新查询",
+              "saMemPending" in js
+              and "上一次检索未完成时" in js
+              and "loadSaVizMemory(true); }, 0)" in js,
+              "")
+        check("★ 记忆检索只看失败过滤",
+              'id="sa-viz-mem-failed"' in html
+              and "saMemOnlyFailed" in js
+              and "只看失败" in js,
+              "")
+        check("★ DNT 判定结果可复制",
+              "dnt-copy-result" in js
+              and "window.__dntLast" in js
+              and "dnt-result-actions" in css,
+              "")
+        check("★ SA可视化快照包含 DNT / 记忆检索",
+              "buildSaVizSnapshot" in js
+              and "dnt: window.__dntLast || null" in js
+              and "memory: {" in js,
+              "")
+        check("★ 记忆检索「当前任务」优先当前会话",
+              "优先当前正在看的会话" in js
+              and "最后才用全局残留任务" in js,
+              "")
+        check("★ DNT「读取当前任务」优先当前会话",
+              "与记忆检索一致：优先当前会话" in js,
+              "")
+        check("★ DNT 输入修改后标记结果过期",
+              "markDntStale" in js
+              and "输入已修改 · 请重新判定" in js,
+              "")
+        check("★ DNT 一键清空任务/证据/结果",
+              "dntClearAll" in js
+              and 'id="dnt-clear"' in html
+              and "window.__dntHasResult = false" in js,
+              "")
+        check("★ DNT 运行中清空/修改不被旧响应覆盖",
+              "dntRunSeq" in js
+              and "seq !== dntRunSeq" in js
+              and "_curTask !== task" in js,
+              "")
+        check("★ DNT / 记忆检索过期状态高亮",
+              "#dnt-status.stale" in css
+              and "#sa-viz-mem-status.stale" in css
+              and ".classList.add('stale')" in js,
+              "")
+        check("★ DNT 页签隐藏实时刷新并显示手动判定",
+              "syncSaVizToolbar" in js
+              and "手动判定 · 无自动刷新" in js
+              and "saVizCurrentTab() === 'dnt'" in js,
+              "")
+        check("★ 历史搜索合并本地 DSH / 普通对话",
+              "const localExtra" in js
+              and "含本地 DSH / 普通对话" in js
+              and "localExtra.length" in js,
+              "")
+        check("★ 记忆检索输入修改后标记查询过期",
+              "markMemQueryStale" in js
+              and "查询已修改 · 按回车检索" in js,
+              "")
+        check("★ 快照记录实际执行过的记忆查询",
+              "query: String(saMemLastQuery || '')" in js,
+              "")
+        check("★ SA可视化快照文件名含当前页签",
+              "'sa-viz-' + saVizCurrentTab() + '-snapshot-'" in js,
+              "")
+        check("★ 对话头 1000px 以下切两栏，避免标题压操作",
+              "@media (max-width:1000px)" in css
+              and "grid-template-columns:minmax(0,1fr) max-content" in css,
+              "")
+    except Exception as _dnt_exc:  # noqa: BLE001  DNT 段异常必须显式翻红
+        check("★V2.16.138 DNT 控制面自检段执行未抛异常", False,
+              "%s: %s" % (type(_dnt_exc).__name__, _dnt_exc))
 
     print(f"\n结果：PASS {len(PASS)} / FAIL {len(FAIL)}")
     if FAIL:

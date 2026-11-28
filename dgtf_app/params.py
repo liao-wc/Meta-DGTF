@@ -309,6 +309,8 @@ _KEY_CN: dict[str, str] = {
     "spiral.soft_max": "软最大圈数（超过才查自然安住）",
     "api.local_llm.max_new_tokens": "本地 judge/self_check 生成长度上限（对齐 gates caps）",
     "api.local_llm.judge_max_new_tokens": "本地 dual_judge 生成长度上限（多候选判断）",
+    "output.local_llm.model": "本地输出 LLM 模型 ID · hybrid 本地直连",
+    "output.local_llm.url": "本地输出 LLM 接口地址 · Forge 8081 兼容",
     "api.circuit_breaker.enabled": "失败熔断开关（连续失败后冷却，避免重试空耗）",
     "api.circuit_breaker.fail_threshold": "失败熔断阈值（连续失败次数）",
     "api.circuit_breaker.cooldown_sec": "失败熔断冷却秒数",
