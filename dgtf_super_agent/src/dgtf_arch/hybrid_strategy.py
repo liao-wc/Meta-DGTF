@@ -38,7 +38,7 @@ def _env_bool(name: str, default: bool = True) -> bool:
 def cost_policy() -> str:
     import os
     raw = str(os.getenv("DGTF_HYBRID_COST_POLICY", "balanced")).strip().lower()
-    return raw if raw in ("balanced", "cheap", "speed") else "balanced"
+    return raw if raw in ("balanced", "cheap", "speed", "auto") else "balanced"
 
 
 def _cloud_configured() -> bool:
@@ -110,8 +110,23 @@ def plan(task: str, ctx: dict = None, state: dict = None) -> dict:
     budget = dict(ctx.get("budget") or {})
     est = estimate(t, ctx, state)
     _policy = cost_policy()
+    _resolved = _policy
+    _auto_reason = ""
+    if _policy == "auto":
+        import os
+        _max_lat = int(budget.get("max_latency_ms")
+                       or os.getenv("DGTF_HYBRID_MAX_LATENCY_MS", "0") or 0)
+        _max_tok = int(budget.get("max_tokens")
+                       or os.getenv("DGTF_HYBRID_MAX_TOKENS", "0") or 0)
+        if _max_tok and est["est_tokens"] > _max_tok:
+            _resolved, _auto_reason = "cheap", "token_budget_exceeded"
+        elif (_max_lat and en.get("cloud")
+              and est["est_latency_ms"] <= _max_lat):
+            _resolved, _auto_reason = "speed", "latency_target_needs_cloud"
+        else:
+            _resolved, _auto_reason = "balanced", "no_target_requires_cloud"
     _want_cheap = bool(ctx.get("prefer_cheap") or _env_bool(
-        "DGTF_HYBRID_PREFER_CHEAP", False) or _policy == "cheap")
+        "DGTF_HYBRID_PREFER_CHEAP", False) or _resolved == "cheap")
     _max_tokens = int(budget.get("max_tokens") or ctx.get("max_tokens") or 0)
     _cloud_blocked = ""
     if not en.get("cloud"):
@@ -137,7 +152,8 @@ def plan(task: str, ctx: dict = None, state: dict = None) -> dict:
         stop["rule"] = "evidence_before_write"
     out = {"schema": "meta_dgtf.hybrid_strategy.v1", "mode": mode,
            "arms": ordered, "stop": stop,
-           "cost_policy": _policy,
+           "cost_policy": _policy, "resolved_policy": _resolved,
+           "auto_reason": _auto_reason,
            "budget": {"prefer_cheap": _want_cheap,
                       "max_tokens": _max_tokens,
                       "cloud_blocked": _cloud_blocked,

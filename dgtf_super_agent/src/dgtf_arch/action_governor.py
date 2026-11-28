@@ -1265,7 +1265,10 @@ def handle(task: str, ctx: dict):
         _planner_usage = dict(proposal.get("usage") or {})
         _planner_model = str(proposal.get("planner_model") or "")
     if proposal is None:
-        proposal, err = plan_action(text, ctx)
+        _pctx = dict(ctx or {})
+        if str((_hybrid or {}).get("resolved_policy") or "") == "speed":
+            _pctx["prefer_cloud"] = True
+        proposal, err = plan_action(text, _pctx)
         if proposal is not None:
             err = ""
             _planner_arm = str(proposal.get("arm") or "local")

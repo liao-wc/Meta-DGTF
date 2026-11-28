@@ -37,6 +37,24 @@ class TestHybridStrategy(unittest.TestCase):
         self.assertEqual([x["arm"] for x in p["arms"]],
                          ["deterministic", "engine"])
 
+    def test_auto_policy_latency_prefers_cloud(self):
+        with mock.patch.dict(os.environ, {
+                "DGTF_CLOUD_BASE_URL": "http://x/v1",
+                "DGTF_HYBRID_COST_POLICY": "auto",
+                "DGTF_HYBRID_MAX_LATENCY_MS": "5000"}):
+            p = hs.plan("运行命令：echo A")
+        self.assertEqual(p["resolved_policy"], "speed")
+        self.assertEqual(p["auto_reason"], "latency_target_needs_cloud")
+
+    def test_auto_policy_token_budget_cheap(self):
+        with mock.patch.dict(os.environ, {
+                "DGTF_CLOUD_BASE_URL": "http://x/v1",
+                "DGTF_HYBRID_COST_POLICY": "auto",
+                "DGTF_HYBRID_MAX_TOKENS": "500"}):
+            p = hs.plan("运行命令：echo A")
+        self.assertEqual(p["resolved_policy"], "cheap")
+        self.assertEqual(p["auto_reason"], "token_budget_exceeded")
+
     def test_cost_policy_cheap(self):
         with mock.patch.dict(os.environ, {
                 "DGTF_CLOUD_BASE_URL": "http://x/v1",
