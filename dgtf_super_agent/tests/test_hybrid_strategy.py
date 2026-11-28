@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 import json
+import os
 import unittest
+from unittest import mock
 from dgtf_super_agent.src.dgtf_arch import hybrid_strategy as hs
 
 
@@ -26,6 +28,14 @@ class TestHybridStrategy(unittest.TestCase):
         p = hs.plan("研究方案", {"local_ready": False, "cloud_ready": False})
         arms = [x["arm"] for x in p["arms"]]
         self.assertEqual(arms, ["engine", "deterministic"])
+
+    def test_env_disables_local_and_cloud(self):
+        with mock.patch.dict(os.environ, {
+                "DGTF_HYBRID_LOCAL_READY": "0",
+                "DGTF_HYBRID_CLOUD_READY": "0"}):
+            p = hs.plan("运行命令：echo A")
+        self.assertEqual([x["arm"] for x in p["arms"]],
+                         ["deterministic", "engine"])
 
     def test_trace_hash(self):
         p = hs.plan("运行命令：echo A")

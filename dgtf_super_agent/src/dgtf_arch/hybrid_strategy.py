@@ -27,12 +27,23 @@ _DETERMINISTIC = re.compile(
     r"(?:TOdo|TODO|FIXME).*扫描|巡检|检查\s*DSH|截屏|截图)")
 
 
+def _env_bool(name: str, default: bool = True) -> bool:
+    import os
+    raw = str(os.getenv(name, "")).strip().lower()
+    if not raw:
+        return default
+    return raw not in ("0", "false", "no", "off")
+
+
 def _enabled(ctx: dict) -> dict:
     ctx = dict(ctx or {})
     return {
-        "local": bool(ctx.get("local_ready", True)),
-        "cloud": bool(ctx.get("cloud_ready", True)),
-        "dsh": bool(ctx.get("dsh_ready", True)),
+        "local": bool(ctx.get("local_ready",
+                           _env_bool("DGTF_HYBRID_LOCAL_READY", True))),
+        "cloud": bool(ctx.get("cloud_ready",
+                           _env_bool("DGTF_HYBRID_CLOUD_READY", True))),
+        "dsh": bool(ctx.get("dsh_ready",
+                         _env_bool("DGTF_HYBRID_DSH_READY", True))),
     }
 
 
