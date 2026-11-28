@@ -21,10 +21,11 @@ App Perf Budget：18 / 0 PASS
 
 ```text
 pytest dgtf_super_agent/tests -q
-→ 785 passed, 1 skipped, 32 subtests passed
+→ 788 passed, 1 skipped, 32 subtests passed
 
 Backend resilience：73 / 0
 MCP acceptance suite：4 / 4
+quick 回归：5 / 5（含 health patrol）
 ```
 
 ## 4. 本地电脑接管
@@ -35,6 +36,7 @@ MCP acceptance suite：4 / 4
 实机链路：
   终端写文件 → MCP open_path → Notepad 打开
   → 聚焦/截屏/OCR 读到 MCP_CHAIN_SCRIPT_OK_20261129
+  （Notepad 被遮挡时用剪贴板双通道兜底）
 ```
 
 ## 5. MCP 接管应用
@@ -70,15 +72,25 @@ App SA → MCP → curl.exe -I example.com：HTTP/1.1 200 OK
 混合模式：engine_first / deterministic_first /
   evidence_first / local_first / mcp_first
 mcp_first 成本：0 token，约 0.5–0.9s
+
+SA 自主安装并使用：
+  cowsay：安装 + 导入验证
+  qrcode：安装 + 生成 1150B QR PNG
+  reportlab + pypdf：生成 1356B PDF 并回读文本
+  matplotlib：安装 + 生成 20KB 图表（肉眼验收）
+受控修复闭环 2：失败 → 补丁 → pytest 通过 → goal done
 ```
 
 ## 8. 并发与长期稳定性
 
 ```text
 45 分钟 soak：154 samples / 0 errors，audit 2696 行完整
-30 分钟 soak：104 samples / 0 errors，audit 3507 行
+30 分钟 soak + 巡检：100 samples / 0 errors，audit 5174 行
+30 分钟 MCP soak：104 samples / 0 errors，audit 3507 行
 20 分钟并发 soak：67 samples / 0 errors，audit 4596 行
 15 分钟并发 + MCP：47 samples / 0 errors，audit 4770 行
+15 分钟 soak + 健康巡检：49 samples / 0 errors，audit 5393 行
+并发执行器 burst 6 run_once：3/3 done，health ok
 GoalStore 4 进程 ×25：100/100 无丢失
 并发执行器 burst 6 run_once：3/3 done，health ok
 ```
@@ -92,6 +104,11 @@ GoalStore 丢失更新 → 全写跨进程锁
 tick 并行竞态 → 跨进程 tick 互斥
 MCP 内层/审批失败被当成功 → 语义修正
 reviewer 修复类误判 → 确定性认可
+reviewer 安装/生成类误判 → 确定性认可
+fast_plan“的内容”补丁解析缺失 → 补正则
+goals.json 原子替换偶发 WinError5 → 重试+回退
+记忆主文件/教训索引并发丢写 → 跨进程锁
+健康面板存储/后台异常 → warnings 化
 ```
 
 ## 10. 证据目录
@@ -106,6 +123,15 @@ docs/reports/app_mcp_internet_acceptance_20261129.md
 docs/reports/autonomy_mcp_sequential_20261129.md
 docs/reports/goalstore_concurrency_stress_20261129.md
 docs/reports/reviewer_repair_fix_20261129.md
+docs/reports/reviewer_install_artifact_20261129.md
+docs/reports/goalstore_concurrency_stress_20261129.md
+docs/reports/memory_record_concurrency_20261129.md
+docs/reports/health_storage_consistency_20261129.md
+docs/reports/autonomy_install_dependency_20261129.md
+docs/reports/autonomy_qr_toolchain_20261129.md
+docs/reports/autonomy_pdf_toolchain_20261129.md
+docs/reports/autonomy_matplotlib_chart_20261129.md
+docs/reports/full_regression_soak_20261129.md
 docs/reports/regression_latest.json
 ```
 
@@ -115,5 +141,7 @@ docs/reports/regression_latest.json
 - “完全自主、自我意识”不作科学结论；本文只记录可复核的工程证据。
 - 云端臂需要真实 API key，离线/无 key 时会回退本地。
 - 部分 UI 流程以 API + headless 浏览器验证，不等于全 UI 手工覆盖。
+- 存储一致性读数来自 latest 报告，超过 1 小时会标 stale。
+- reviewer 已对修复/安装/生成三类做确定性认可，其余仍会走模型评审。
 - 失败/拒绝/审批暂停均保留原始记录，不伪造成功率。
 ```
