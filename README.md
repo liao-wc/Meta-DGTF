@@ -1,7 +1,5 @@
 # Meta-DGTF-道生三阶模型
 
-# Meta-DGTF-道生三阶模型
-
 [![CI](https://github.com/liao-wc/Meta-DGTF/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/liao-wc/Meta-DGTF/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.13+](https://img.shields.io/badge/Python-3.13%2B-3776AB.svg)](https://www.python.org/)
