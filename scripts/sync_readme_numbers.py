@@ -21,7 +21,8 @@ def _load(rel: str) -> dict:
 
 def _facts() -> dict:
     sel = _load("docs/app_selftest_latest.json")
-    probe = _load("outputs/_e2e_local/_layer_goals_probe_latest.json")
+    probe = _load("docs/probe_layer_goals_latest.json") or _load(
+        "outputs/_e2e_local/_layer_goals_probe_latest.json")
     v2 = _load("docs/v2_tests_latest.json")
     fg = _load("docs/fast_gate_latest.json")
     # ★ 20261118：fast_gate 的 readme_numbers 检查读的是**上一轮**写下的证据。
