@@ -1110,6 +1110,23 @@ def handle(task: str, ctx: dict):
     risk = classify(tool, args, text)
     force = "绝对强制" in text
     perm = str(ctx.get("permission") or "")
+    # 全权限自主模式下，工作区内 file_write 覆盖已有文件属于可回滚写入，
+    # 不应无限挂起审批；file_delete/窗口关闭等破坏性动作仍需审批。
+    if (tool == "file_write" and risk == "destructive"
+            and perm in ("danger-full-access", "full", "unrestricted")):
+        try:
+            _r = Path(str(ctx.get("root") or ".")).resolve()
+            _p = Path(str(args.get("path") or "")).expanduser()
+            if not _p.is_absolute():
+                _p = _r / _p
+            _p = _p.resolve()
+            if _r == _p or _r in _p.parents:
+                risk = "write"
+                _audit({"event": "risk_downgrade", "tool": tool,
+                        "path": str(_p), "from": "destructive",
+                        "to": "write"})
+        except Exception:  # noqa: BLE001
+            pass
     _audit({"event": "proposal", "task": text[:1000], "tool": tool,
             "args": args, "risk": risk, "force": force,
             "planner": _planner,

@@ -177,6 +177,12 @@
 - 写入 planner system：“上轮补证要求：...”。
 - 回归：planner extracts retry hints PASS。
 
+### L28 全权限工作区覆盖写（已落地）
+- file_write 覆盖已有文件原判 destructive。
+- danger-full-access 下，工作区内 file_write 降级为 write。
+- file_delete/窗口关闭等仍保持审批。
+- 回归：full access overwrite allowed PASS。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。

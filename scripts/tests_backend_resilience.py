@@ -255,6 +255,20 @@ def main() -> int:
     ck("no followup for pure read",
        not _nf("读取 a.txt 并解释", "file_read"))
 
+    # 2d2a00) full-access workspace overwrite is allowed
+    import tempfile as _tf
+    from dgtf_super_agent.src.dgtf_arch import action_governor as _ag2
+    with _tf.TemporaryDirectory() as _td:
+        _p = Path(_td) / "tmp" / "ow.txt"
+        _p.parent.mkdir(parents=True, exist_ok=True)
+        _p.write_text("old", encoding="utf-8")
+        _ow = _ag2.handle("创建文件 tmp/ow.txt，内容为 new",
+                          {"root": _td, "permission": "danger-full-access",
+                           "session_id": "ow-test"})
+        ck("full access overwrite allowed",
+           bool(_ow and _ow.get("ok")) and _p.read_text(encoding="utf-8") == "new",
+           json.dumps(_ow or {}, ensure_ascii=False)[:300])
+
     # 2d2a0) planner receives DNT retry hints
     from dgtf_super_agent.src.dgtf_arch.action_governor import (
         _retry_hint_lines as _rhl)
