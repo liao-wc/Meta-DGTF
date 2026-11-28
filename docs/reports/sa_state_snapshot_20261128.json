@@ -1,0 +1,104 @@
+{
+ "schema": "meta_dgtf.sa_state_snapshot.v1",
+ "at": "2026-11-28T23:26:04",
+ "goals": {
+  "pending": 0,
+  "active": 0,
+  "done": 152,
+  "blocked": 0,
+  "failed": 162,
+  "total": 314,
+  "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\autonomy\\goals.json",
+  "updated_at": "2026-11-28T23:25:39"
+ },
+ "memory": {
+  "total": 500,
+  "done": 279,
+  "failed": 221,
+  "hybrid_runs": 185,
+  "hybrid_rate": 0.8486,
+  "retry_hint_runs": 45,
+  "retry_hint_rate": 0.3333,
+  "memory_hit_runs": 320,
+  "memory_hit_rate": 0.6937
+ },
+ "hybrid_modes": {
+  "engine_first": {
+   "runs": 138,
+   "done": 132,
+   "total_ms": 1352832,
+   "avg_ms": 9803.1
+  },
+  "deterministic_first": {
+   "runs": 38,
+   "done": 25,
+   "total_ms": 56470,
+   "avg_ms": 1486.1
+  },
+  "evidence_first": {
+   "runs": 9,
+   "done": 0,
+   "total_ms": 736,
+   "avg_ms": 81.8
+  }
+ },
+ "planner_arms": {
+  "deterministic": {
+   "runs": 133,
+   "done": 123,
+   "tokens": 0,
+   "total_ms": 1082035,
+   "avg_tokens": 0.0,
+   "avg_ms": 8135.6
+  },
+  "local": {
+   "runs": 6,
+   "done": 6,
+   "tokens": 26615,
+   "total_ms": 202470,
+   "avg_tokens": 4435.8,
+   "avg_ms": 33745.0
+  },
+  "cloud": {
+   "runs": 7,
+   "done": 7,
+   "tokens": 6504,
+   "total_ms": 11833,
+   "avg_tokens": 929.1,
+   "avg_ms": 1690.4
+  }
+ },
+ "hybrid_first_arms": {
+  "engine": {
+   "runs": 147,
+   "done": 132,
+   "total_ms": 1353568,
+   "avg_ms": 9207.9
+  },
+  "deterministic": {
+   "runs": 38,
+   "done": 25,
+   "total_ms": 56470,
+   "avg_ms": 1486.1
+  }
+ },
+ "audit": {
+  "ok": true,
+  "rows": 2099,
+  "broken": []
+ },
+ "engine_coverage": {
+  "runtime_covered": 11,
+  "total_layers": 11
+ },
+ "app": {
+  "ok": true,
+  "app": {
+   "name": "Meta-DGTF",
+   "version": "2.16.142",
+   "commit": "c97367e9c54a"
+  },
+  "warnings": []
+ },
+ "ok": true
+}
