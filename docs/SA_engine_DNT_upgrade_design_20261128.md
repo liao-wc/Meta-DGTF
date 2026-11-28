@@ -75,6 +75,12 @@
 - 形成 执行→归因→反馈→重试 的闭环。
 - 回归：policy carries failure layers / last error PASS。
 
+### L10 失败层→重试策略（已落地）
+- Policy 依据 failed_layers 的 title/tool_empty 选择策略：
+  动作治理失败→换只读/不同工具；无工具事件→必须显式工具；层执行异常→单步短命令。
+- 策略写入下一次 planning context 的“重试策略”。
+- 回归：policy selects retry strategy PASS，总 27/0。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。

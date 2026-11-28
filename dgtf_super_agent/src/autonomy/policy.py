@@ -184,6 +184,23 @@ class Policy:
             _feedback.append("上轮失败层：" + ",".join(_failed_layers[:11]))
         if str(goal.get("last_error") or "").strip():
             _feedback.append("上轮错误：" + str(goal.get("last_error"))[:400])
+        # ★ 按失败层选择重试策略，而不是盲目重跑。
+        _titles = [str(x.get("title") or "") for x in
+                   (_pla.get("failed_layers") or []) if isinstance(x, dict)]
+        _empty = [x for x in (_pla.get("tool_empty_layers") or [])
+                  if isinstance(x, dict)]
+        _strategy = []
+        if _empty:
+            _strategy.append("上轮失败层没有工具事件：下轮必须显式调用具体工具并返回证据")
+        if any("动作治理" in x for x in _titles):
+            _strategy.append("动作治理失败：改用只读取证或不同工具，不要重复同一 shell")
+        elif _titles:
+            _strategy.append("失败层=" + ",".join(_titles[:4])
+                             + "：缩小动作范围，先做只读验证")
+        if str(goal.get("last_error") or "").find("LayerExecutionError") >= 0:
+            _strategy.append("层执行异常：优先单步、小命令、短超时")
+        if _strategy:
+            _feedback.append("重试策略：" + "；".join(_strategy[:3]))
         parts = [
             "你正在自主目标循环中工作，不是回答问题。",
             "目标：" + str(goal.get("title") or ""),
