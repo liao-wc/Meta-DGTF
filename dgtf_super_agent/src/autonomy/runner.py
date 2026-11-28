@@ -40,6 +40,8 @@ def run_sa_action(root=".", action: dict = None, ctx: dict = None) -> dict:
             c["dnt_state"] = dict(a.get("dnt_state") or {})
         if a.get("evidence") is not None:
             c["evidence"] = list(a.get("evidence") or [])
+        if a.get("hybrid_costs"):
+            c["hybrid_costs"] = dict(a.get("hybrid_costs") or {})
     except Exception:  # noqa: BLE001
         pass
     _hits = _memory_hits(root, _task_text, 3)

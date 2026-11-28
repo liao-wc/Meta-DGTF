@@ -37,6 +37,12 @@ class TestHybridStrategy(unittest.TestCase):
         self.assertEqual([x["arm"] for x in p["arms"]],
                          ["deterministic", "engine"])
 
+    def test_dynamic_cloud_cost(self):
+        e = hs.estimate("运行命令：echo A",
+                        {"hybrid_costs": {"cloud_avg_tokens": 2400}})
+        self.assertEqual(e["cloud_avg_tokens"], 2400)
+        self.assertGreaterEqual(e["est_tokens"], 2400)
+
     def test_budget_estimate(self):
         e = hs.estimate("运行命令：echo A")
         self.assertGreaterEqual(e["est_tokens"], 900)

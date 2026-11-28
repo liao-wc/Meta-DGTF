@@ -63,15 +63,19 @@ def estimate(task: str, ctx: dict = None, state: dict = None) -> dict:
     chars = len(t)
     # 中文约 1.5 字/token，加系统提示与 JSON 约束固定开销。
     est_tokens = int(chars / 1.5) + 900
+    _costs = dict((state or {}).get("costs") or
+                  (ctx or {}).get("hybrid_costs") or {})
     try:
-        avg = int(os.getenv("DGTF_HYBRID_CLOUD_AVG_TOKENS", "1021") or 1021)
+        avg = int(_costs.get("cloud_avg_tokens")
+                  or os.getenv("DGTF_HYBRID_CLOUD_AVG_TOKENS", "1021") or 1021)
     except Exception:  # noqa: BLE001
         avg = 1021
     try:
-        latency = int(os.getenv("DGTF_HYBRID_CLOUD_AVG_MS", "1600") or 1600)
+        latency = int(_costs.get("cloud_avg_ms")
+                      or os.getenv("DGTF_HYBRID_CLOUD_AVG_MS", "1600") or 1600)
     except Exception:  # noqa: BLE001
         latency = 1600
-    return {"est_tokens": max(est_tokens, avg if chars > 400 else est_tokens),
+    return {"est_tokens": max(est_tokens, avg),
             "cloud_avg_tokens": avg, "est_latency_ms": latency,
             "chars": chars}
 

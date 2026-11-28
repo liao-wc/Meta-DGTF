@@ -210,6 +210,17 @@ class AutonomyLoop:
                 action["dnt_state"] = _pd
         except Exception:  # noqa: BLE001
             pass
+        # ★ 历史成本回传：预算估算用真实 cloud 平均 token，而非固定常数。
+        try:
+            _stats = self.memory.stats()
+            _cloud = ((_stats.get("planner_arms") or {}).get("cloud") or {})
+            _ct = int(_cloud.get("tokens") or 0)
+            _cr = int(_cloud.get("runs") or 0)
+            if _ct and _cr:
+                action["hybrid_costs"] = {
+                    "cloud_avg_tokens": int(round(_ct / _cr))}
+        except Exception:  # noqa: BLE001
+            pass
         # ★ 人类协作门：需要问人的目标，先发起问题并挂起；收到答复才继续。
         # 与审批门独立：问人=获取信息，审批=授权动作，两者都通过才执行。
         try:
