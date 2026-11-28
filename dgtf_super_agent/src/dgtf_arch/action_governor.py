@@ -411,9 +411,9 @@ def fast_plan(task: str):
         return {"tool": "file_delete",
                 "args": {"path": m.group(1).strip(), "recursive": "目录" in t or "文件夹" in t},
                 "reason": "fast:file_delete"}
-    # 执行/运行命令
-    m = re.search(r"^(?:请|帮我|给我|麻烦)?\s*(?:执行|运行|跑)(?:一下)?\s*"
-                  r"(?:命令)?\s*[：:]?\s*(.+)$", t, re.S)
+    # 执行/运行命令（目标段内；自主任务前缀不参与匹配）
+    m = re.search(r"(?:执行|运行|跑)(?:一下)?\s*(?:命令)?\s*[：:]\s*(.+)$",
+                  _goal_part, re.S)
     if m:
         cmd = m.group(1).strip()
         cmd = re.split(r"[；;。]|并把|并返回|然后|，并|\s+并", cmd)[0].strip()
