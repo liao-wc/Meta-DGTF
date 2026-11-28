@@ -2,17 +2,21 @@
  "schema": "dgtf.app_startup_budget.v1",
  "ok": true,
  "skipped": false,
- "startup_s": 3.58,
+ "verdict": "pass",
+ "startup_s": 4.61,
  "attempts": [
-  3.58
+  4.61
  ],
  "attempt_detail": [
   {
    "attempt": 0,
-   "startup_s": 3.58
+   "startup_s": 4.61
   }
  ],
  "interpreter": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
  "budget_s": 10.0,
- "at": "2026-11-28T14:33:05"
+ "cpu_busy_before_pct": 9.9,
+ "cpu_busy_after_pct": 32.3,
+ "busy_threshold_pct": 55.0,
+ "at": "2026-11-28T20:52:23"
 }
