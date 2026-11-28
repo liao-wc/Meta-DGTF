@@ -92,6 +92,11 @@
 - fast_plan 只对目标段（环境异常/历史经验/成功标准之前）匹配 TODO。
 - 实测 DSH 目标不再命中 fast:todo_scan；TODO 目标仍命中。
 
+### 3.17 DSH 巡检确定路径
+- DSH 巡检目标不再由 LLM 猜进程名。
+- 确定性 PowerShell：查 DeepSeek Harness 进程 + 63262 监听 + exit 0。
+- 实测 handle ok=true、returncode=0，输出真实进程与端口。
+
 ## 4. 暴露出的后端问题
 - 本地任务执行期间观察到 App 被重启、内存任务 404 丢失。
 - 同时存在多个 fast_gate.py 进程，门禁之间没有 single-flight 锁。

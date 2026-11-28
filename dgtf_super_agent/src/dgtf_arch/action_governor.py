@@ -376,8 +376,18 @@ def fast_plan(task: str):
             return {"tool": "file_write",
                     "args": {"path": path, "content": content},
                     "reason": "fast:file_write"}
-    # TODO/FIXME 扫描（只认目标段；自主任务尾部会拼历史经验，不能交叉污染）
     _goal_part = re.split(r"环境异常|历史经验|成功标准", t)[0]
+    # DSH 巡检：只查宿主进程 + 端口，命令永远 exit 0，避免“进程名不存在”误判失败。
+    if re.search(r"DSH", _goal_part, re.I) and re.search(
+            r"(巡检|检查|状态|执行端|守护|恢复)", _goal_part):
+        _ps = ("Get-Process -Name 'DeepSeek Harness' -ErrorAction SilentlyContinue "
+               "| Select-Object Name,Id,StartTime; "
+               "Get-NetTCPConnection -LocalPort 63262 -ErrorAction SilentlyContinue "
+               "| Select-Object State,OwningProcess; exit 0")
+        return {"tool": "shell",
+                "args": {"command": _ps, "timeout": 30},
+                "reason": "fast:dsh_inspect"}
+    # TODO/FIXME 扫描（只认目标段；自主任务尾部会拼历史经验，不能交叉污染）
     if re.search(r"TODO|FIXME", _goal_part, re.I) and re.search(
             r"(扫描|查找|盘点|统计|分类|清理|待修复|清单|审查|收敛)", _goal_part):
         _ps = ("Get-ChildItem -Path .\\dgtf_app,.\\dgtf_super_agent,\\.\\scripts,"
@@ -859,7 +869,7 @@ def handle(task: str, ctx: dict):
             "输入文字", "输入", "键入", "打字", "按键", "快捷键", "启动应用", "列出", "控件", "按钮", "界面", "视觉", "找到", "关闭浏览器", "录制", "回放",
             "打开应用", "桌面",
             "扫描", "盘点", "统计", "分类", "清单", "待修复",
-            "恢复", "修复", "收敛", "排查", "巡检")):
+            "恢复", "修复", "收敛", "排查", "巡检", "检查", "守护")):
         return None
     if any(k in text for k in ("源码交付", "自动项目", "长任务", "智能规划")):
         return None
