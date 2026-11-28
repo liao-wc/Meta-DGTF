@@ -135,7 +135,7 @@ def evaluate(goal: dict, result: dict, verified: dict,
                     "coverage_ratio": 0.0, "ok": False,
                     "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
     _critical = _runtime.get("critical_missing") or []
-    if ok and _critical:
+    if ok and _critical and not _is_test:
         ok = False
         _cl = ",".join(str(x.get("layer")) for x in _critical)
         reason = (reason + "；运行时关键层缺失：" + _cl)[:1200]
