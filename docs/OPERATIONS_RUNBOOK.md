@@ -60,7 +60,7 @@ python scripts\app_full_check.py                           # 完整检查（62 �
 运行日志在 `dgtf_memory/`（`app_supervisor.log`、`supervised_app_out.log`、
 `autonomy/guard_events.jsonl`、`autonomy/alerts.jsonl`）。
 
-## 4. 计划任务与开机自启
+## 4. 计划任务与开机自启（全部无头）
 
 一次性安装/刷新（幂等，普通用户权限）：
 
@@ -73,13 +73,20 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install_scheduled_ta
 |---|---|---|
 | `DGTF-BrowserE2E` | 每日 09:00 | 确保 App 在线 + 跑浏览器 E2E，日志 `logs/browser_e2e_scheduled.log` |
 | `DGTF_CleanC_Temp` | 每日 03:00 | 清 C 盘 Temp 里本项目 2 天前的测试临时目录 |
-| 启动文件夹 `DGTF-后台守护.cmd` | 登录时 | 拉起 App 总守护（ONLOGON 计划任务需管理员，故走启动文件夹） |
+| `DGTF-CleanOrphans` | 每 30 分钟 | 清「父进程已死」的 msedgedriver + headless Edge 孤儿（不碰用户 Edge） |
+| 启动文件夹 `DGTF-后台守护.vbs` | 登录时 | 拉起 App 总守护（ONLOGON 计划任务需管理员，故走启动文件夹） |
+
+**无头约定（用户要求）**：任务动作一律是
+`wscript.exe scripts\hidden\run_*.vbs`，VBS 用 `WScript.Shell.Run(cmd, 0, wait)`：
+`0` = 隐藏窗口，不闪控制台；需要结果的任务 `wait=True` 并把子进程退出码回传为
+任务 `Last Result`。实测任务运行期间 powershell 进程 `MainWindowHandle=0`。
+`scripts\hidden\` 由安装脚本按本机路径生成，已加入 `.gitignore`，缺了重跑安装即可。
 
 另有既有启动项：`Meta-DGTF-后台服务.lnk`（launcher 起 App）、
 `DGTF-SuperAgent-Autonomy.vbs`（autonomy 目标循环）。
 
-`.cmd`/`.ps1` 若含中文路径，**必须** UTF-8 BOM（PS1）或 `chcp 65001` + UTF-8（CMD），
-否则 Windows PowerShell 5.1 / cmd 会按 GBK 读坏路径。
+若自己新写自动化：`.cmd`/`.ps1` 里的中文路径要 UTF-8 BOM（PS1）或 `chcp 65001`
++ UTF-8（CMD）；**更好的做法是照抄 `scripts\hidden\*.vbs` 用 wscript 隐藏窗口跑**。
 
 ## 5. 常见故障与处置
 
@@ -145,3 +152,4 @@ CPU，忙且超预算时给 `skipped=true / verdict=skipped_busy`（放行、留
 | `08cb8db2` | 计划任务固化为 `install_scheduled_tasks.ps1`；Temp 清理改每日 03:00 |
 | `996906e4` | 登录自启补上 App 总守护（启动文件夹，免管理员） |
 | `c7af23c3` | 冷启动预算检查复用真实口令，消除门禁期间的 401 窗口 |
+| `74c22372` | 所有自动化命令改无头（wscript 隐藏窗口）+ 浏览器孤儿清理任务 |
