@@ -46,6 +46,10 @@
 - scripts/tests_backend_resilience.py：9/0 PASS。
 - 覆盖 FastGate 锁、watchdog live 任务识别、孤儿任务写回内存。
 
+### 3.8 SA 快速工具
+- workbuddy_skills 新增 sa_quick_answer，SA 可直接选择快速直答。
+- 实测 2+3 → calculator 0.3ms；中国首都 → 本地 4B 文本正确。
+
 ## 4. 暴露出的后端问题
 - 本地任务执行期间观察到 App 被重启、内存任务 404 丢失。
 - 同时存在多个 fast_gate.py 进程，门禁之间没有 single-flight 锁。

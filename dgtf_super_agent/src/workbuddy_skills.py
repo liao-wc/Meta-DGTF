@@ -44,6 +44,10 @@ TOOLS = [
      "kind": "read", "requires_user_confirm": False,
      "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}},
                      "required": ["query"], "additionalProperties": False}},
+    {"name": "sa_quick_answer", "description": "SA 短答案快车道：算术确定性直答 / 本地 4B 短问答",
+     "kind": "read", "requires_user_confirm": False,
+     "inputSchema": {"type": "object", "properties": {"question": {"type": "string"}},
+                     "required": ["question"], "additionalProperties": False}},
     {"name": "wb_publish", "description": "发布为在线链接（需用户明确授权）",
      "kind": "publish", "requires_user_confirm": True,
      "inputSchema": {"type": "object", "properties": {"project": {"type": "string"}},
@@ -281,6 +285,8 @@ def execute(name: str, **kwargs) -> dict:
                 out = _browser(url)
         elif name == "wb_library":
             out = _library(str(kwargs.get("query") or ""))
+        elif name == "sa_quick_answer":
+            out = _quick_answer(str(kwargs.get("question") or ""))
         else:
             out = {"ok": False, "error": "registered_only",
                    "status": "registered_only",
@@ -290,6 +296,27 @@ def execute(name: str, **kwargs) -> dict:
     _audit(name, bool(out.get("ok")), str(out.get("error") or out.get("status")
                                           or "ok"))
     return out
+
+
+def _quick_answer(question: str) -> dict:
+    """调用 App 的 /api/quick/answer，让 SA 快速问答走本机控制面。"""
+    import ssl as _ssl
+    import urllib.request as _u
+    q = str(question or "").strip()
+    if not q:
+        return {"ok": False, "error": "empty_question"}
+    try:
+        tok = (ROOT / "dgtf_memory" / ".access_token").read_text(encoding="utf-8").strip()
+    except Exception:
+        tok = ""
+    try:
+        req = _u.Request("https://127.0.0.1:8765/api/quick/answer?t=" + tok,
+                         data=json.dumps({"question": q}).encode(),
+                         headers={"Content-Type": "application/json"}, method="POST")
+        with _u.urlopen(req, context=_ssl._create_unverified_context(), timeout=60) as r:
+            return json.loads(r.read().decode())
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__ + ": " + str(exc)[:200]}
 
 
 def _module_ok(name: str) -> bool:
@@ -308,6 +335,7 @@ def available() -> dict:
         "wb_export_docx": _module_ok("docx"),
         "wb_export_xmind": bool(shutil.which("xmind")),
         "wb_library": True,
+        "sa_quick_answer": True,
         "wb_publish": True,
         "wb_cloud_service": True,
     }
