@@ -238,7 +238,7 @@ body.stage-empty #runlog{display:none !important}
 
 /* 面板打开时背景首屏正常透出（60% 透明背景） */
 
-body.panel-open #sheet{background:rgba(3,6,16,.40) !important;backdrop-filter:none !important;
+body.panel-open #sheet{background:rgba(3,6,16,.15) !important;backdrop-filter:none !important;
 
   -webkit-backdrop-filter:none !important}
 
@@ -788,7 +788,7 @@ h1,h2,h3,.task-q,.item .t,.md p{text-wrap:pretty}
 
      内容整体改**白字 + 加粗**（--t 系列翻成浅色；正文用 500 字重、强调用 700）。 */
 
-  background:rgba(8,9,10,.40);
+  background:rgba(8,9,10,.85);
 
   animation:rise .22s var(--ease) both;
 

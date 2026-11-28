@@ -1,0 +1,27 @@
+{
+ "schema": "dgtf.full_selftest.v1",
+ "at": "2026-11-24T05:02:33+08:00",
+ "audit": {
+  "ok": true,
+  "score": 100.0,
+  "passed": 48,
+  "total": 48,
+  "missing": []
+ },
+ "memory": {
+  "facts": 173,
+  "missing_evidence": 0,
+  "duplicate_value_groups": 14
+ },
+ "outcomes": {
+  "published_works": 2,
+  "pending_publish": 0,
+  "human_verification_blocked": 0,
+  "content_gate_pass": 2,
+  "content_gate_total": 2,
+  "capability_audit": 100.0
+ },
+ "watchdog": true,
+ "mcp_tools": 23,
+ "feedback_runs": 39
+}

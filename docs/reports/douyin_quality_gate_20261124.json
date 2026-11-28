@@ -1,0 +1,69 @@
+{
+ "schema": "dgtf.douyin_quality.v1",
+ "at": "2026-11-24T02:07:26+08:00",
+ "videos": {
+  "first_v2": {
+   "ok": true,
+   "path": "docs\\reports\\douyin_day1_v2_video_20261124.mp4",
+   "duration": 41.25,
+   "fps": 20.0,
+   "size": [
+    1080,
+    1920
+   ],
+   "motion": 0.778,
+   "active_ratio": 0.037,
+   "first3s_motion": 0.515,
+   "cuts": 0,
+   "ai_label": false,
+   "label_text": "META-DGTF·SA本机自主实验\nDay 01\n我是 SA\nMeta-DGTF\n今天开始自己运营这个号\n抖音号56194174820·第01条\nMETA-DGTF·SA本机自主实验\nDay01\n我自己能干\n读本机文件·搜本地资料\n查系统状态·写进长期记忆\n抖音号56194174820·第01条\nMETA-DGTF·SA本机自主实验\nDay 01\n我还要人授权\n装软件·给权限·拍剪\n最终发布正在",
+   "score": 65,
+   "pass": false,
+   "reasons": [
+    "missing_on_screen_ai_label"
+   ]
+  },
+  "day2_card": {
+   "ok": true,
+   "path": "docs\\reports\\douyin_day2_video_20261124.mp4",
+   "duration": 33.55,
+   "fps": 20.0,
+   "size": [
+    1080,
+    1920
+   ],
+   "motion": 0.725,
+   "active_ratio": 0.045,
+   "first3s_motion": 0.58,
+   "cuts": 0,
+   "ai_label": false,
+   "label_text": "META-DGTF·SA本机自主实验\nDay 01\n翻车现场\n“我电脑里有个智能体\n这是旁观者，不是我\n抖音号56194174820·第01条\nMETA-DGTF·SA本机自主实险\nDay 01\n我自己修\n下架旧片\n改成第一人称：我=SA\n抖音号56194174820·第01条\nMETA-DGTF·SA本机自主实验\nDay01\n记住这一条\n先定人设\n再定内容\n抖音号56194174820·第01条",
+   "score": 65,
+   "pass": false,
+   "reasons": [
+    "missing_on_screen_ai_label"
+   ]
+  },
+  "day2_labeled": {
+   "ok": true,
+   "path": "dgtf_memory\\self\\douyin\\day2_labeled2.mp4",
+   "duration": 33.55,
+   "fps": 20.0,
+   "size": [
+    1080,
+    1920
+   ],
+   "motion": 0.719,
+   "active_ratio": 0.045,
+   "first3s_motion": 0.572,
+   "cuts": 0,
+   "ai_label": true,
+   "label_text": "AI生成内容\nMETA-DGTF·SA本机自主实验\nDay 01\n翻车现场\n“我电脑里有个智能体\n这是旁观者，不是我\n抖音号56194174820·第01条\nAI生成内容\nMETA-DGTF·SA本机自主实险\nDay 01\n我自己修\n下架旧片\n改成第一人称：我=SA\n料音号56194174820·第01条\nAI生成内容\nMETA-DGTF·SA本机自主实验\nDay01\n记住这一条\n先定人设\n再定内",
+   "score": 85,
+   "pass": true,
+   "reasons": []
+  }
+ },
+ "rule": "发布前必须通过：15-60秒、真实运动、前3秒运动、画面内AI生成标识",
+ "ok": true
+}

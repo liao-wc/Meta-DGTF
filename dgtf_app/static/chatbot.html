@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meta-DGTF Chatbot · DeepSeek 官方能力</title>
+<style>
+:root{--bg:#070b14;--panel:#0e1524;--line:#1d2b42;--text:#dce7f8;--muted:#8295b1;--accent:#56b6ff;--ok:#42d392;--warn:#ffbd5c;--err:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 700px at 15% 0%,#10233c 0,#070b14 58%);color:var(--text);font:14px/1.55 "Segoe UI",system-ui,"Microsoft YaHei",sans-serif;min-height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:rgba(8,13,24,.82);position:sticky;top:0;z-index:4}
+header h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.3px}header .sp{flex:1}
+.pill{border:1px solid var(--line);background:#0b1424;border-radius:999px;padding:4px 10px;color:var(--muted);font-size:12px;white-space:nowrap}
+.pill b{color:var(--text);font-weight:600}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:5px;box-shadow:0 0 8px var(--ok)}
+.wrap{display:grid;grid-template-columns:1fr 330px;gap:14px;max-width:1440px;margin:0 auto;padding:14px}
+@media(max-width:950px){.wrap{grid-template-columns:1fr}.side{order:-1}}
+.chat{background:linear-gradient(180deg,rgba(16,25,42,.92),rgba(9,15,27,.95));border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;min-height:calc(100vh - 110px);overflow:hidden}
+.log{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+.msg{max-width:88%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;white-space:pre-wrap;word-break:break-word}
+.msg.user{align-self:flex-end;background:#123052;border-color:#245587}.msg.assistant{align-self:flex-start;background:#0c1729}
+.msg .meta{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:11px;margin-bottom:5px}
+.msg .content{font-size:14px}.msg .reasoning{margin-top:8px;border-top:1px dashed var(--line);padding-top:7px;color:#a9bdd8;font-size:12px;white-space:pre-wrap}
+.msg .tools{margin-top:8px;color:#93a8c4;font-size:12px}.msg .usage{margin-top:6px;color:#6e829f;font-size:11px}
+.msg .err{color:var(--err)}.empty{color:var(--muted);text-align:center;margin:auto;padding:40px 10px}
+.composer{border-top:1px solid var(--line);padding:10px;background:#080f1d}
+.inputrow{display:flex;gap:8px;align-items:flex-end}
+textarea{flex:1;resize:vertical;min-height:46px;max-height:180px;background:#0a1322;color:var(--text);border:1px solid #20334f;border-radius:10px;padding:10px 12px;font:inherit;outline:none}
+textarea:focus{border-color:#3d7fb8;box-shadow:0 0 0 3px rgba(86,182,255,.12)}
+button{background:#12548a;color:#eaf6ff;border:1px solid #2377b8;border-radius:9px;padding:9px 14px;font:inherit;cursor:pointer;white-space:nowrap}
+button:hover{background:#17669f}button:disabled{opacity:.5;cursor:not-allowed}button.ghost{background:#0c1729;border-color:var(--line);color:#a9bdd8}
+.hint{color:#657a96;font-size:11px;margin-top:6px;display:flex;gap:12px;flex-wrap:wrap}
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:rgba(12,21,36,.9);border:1px solid var(--line);border-radius:12px;padding:12px}
+.card h2{font-size:12px;letter-spacing:.6px;color:#8ea6c6;margin:0 0 9px;text-transform:uppercase;font-weight:600}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:9px}.field label{color:#a7bad5;font-size:12px}
+select,input[type=file]{width:100%;background:#0a1322;color:var(--text);border:1px solid #20334f;border-radius:8px;padding:8px;font:inherit}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0;color:#b8c8dd;font-size:12px}
+.row input{accent-color:#56b6ff}.muted{color:var(--muted);font-size:12px}.cap{display:grid;grid-template-columns:1fr 1fr;gap:6px}.cap span{background:#0a1526;border:1px solid #172841;border-radius:7px;padding:5px 7px;color:#9fb3ce;font-size:11px}
+.bar{height:7px;background:#0a1526;border-radius:999px;overflow:hidden;border:1px solid #172841}.bar i{display:block;height:100%;background:linear-gradient(90deg,#42d392,#56b6ff);width:0}
+a{color:#7cc4ff}
+</style>
+</head>
+<body>
+<header>
+  <h1>Meta-DGTF Chatbot</h1>
+  <span class="pill" id="p-status"><span class="dot"></span>连接中…</span>
+  <span class="pill">模型 <b id="p-model">-</b></span>
+  <span class="pill">余额 <b id="p-balance">-</b></span>
+  <span class="sp"></span>
+  <span class="pill"><a href="/" id="back">返回工作台</a></span>
+</header>
+<div class="wrap">
+  <section class="chat">
+    <div class="log" id="log"><div class="empty" id="empty">DeepSeek 官方 API Chatbot<br>支持思考、工具调用、联网搜索、链接阅读、JSON、流式与图片输入</div></div>
+    <div class="composer">
+      <div class="inputrow">
+        <textarea id="input" placeholder="输入消息… Ctrl+Enter 发送"></textarea>
+        <button id="send">发送</button>
+        <button class="ghost" id="stop" disabled>停止</button>
+      </div>
+      <div class="hint"><span>Enter 换行 / Ctrl+Enter 发送</span><span id="hint-model"></span><span id="hint-image"></span></div>
+    </div>
+  </section>
+  <aside class="side">
+    <div class="card"><h2>模型能力</h2><div id="caps" class="cap"></div></div>
+    <div class="card">
+      <h2>对话设置</h2>
+      <div class="field"><label for="model">模型</label><select id="model"></select></div>
+      <div class="field"><label for="effort">思考强度</label><select id="effort"><option value="low">low</option><option value="high" selected>high</option><option value="max">max</option></select></div>
+      <div class="row"><span>思考模式</span><input type="checkbox" id="thinking" checked></div>
+      <div class="row"><span>流式输出</span><input type="checkbox" id="stream" checked></div>
+      <div class="row"><span>联网搜索（服务端）</span><input type="checkbox" id="web"></div>
+      <div class="row"><span>阅读链接（服务端）</span><input type="checkbox" id="readurl"></div>
+      <div class="row"><span>本地工具调用</span><input type="checkbox" id="localtools" checked></div>
+      <div class="row"><span>JSON 模式</span><input type="checkbox" id="jsonmode"></div>
+    </div>
+    <div class="card">
+      <h2>图片输入</h2>
+      <input type="file" id="image" accept="image/png,image/jpeg,image/webp,image/gif">
+      <div class="muted" style="margin-top:6px">将作为 base64 data URL 发给 deepseek-flash（V4.1 支持视觉）。</div>
+      <div class="bar" style="margin-top:8px"><i id="bar"></i></div>
+    </div>
+    <div class="card">
+      <h2>官方工具 API</h2>
+      <div class="muted" id="tools">加载中…</div>
+      <div style="margin-top:8px"><button class="ghost" id="clear" style="width:100%">清空对话</button></div>
+    </div>
+  </aside>
+</div>
+<script src="/static/chatbot.js?v=1.0"></script>
+</body>
+</html>

@@ -62,12 +62,45 @@ def key_source() -> str:
     return resolve_key()[1]
 
 
+_LOCAL_BASES = ("http://127.0.0.1:8080/v1", "http://127.0.0.1:8081/v1",
+                "http://127.0.0.1:8773/v1")
+
+
+def _hybrid():
+    """混合部署生效时返回 hybrid_chain；否则 None（测试/脚本 legacy）。"""
+    try:
+        try:
+            import hybrid_chain as _hc
+        except Exception:  # noqa: BLE001
+            from dgtf_app import hybrid_chain as _hc
+        return _hc if _hc.mode() == "hybrid" else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def base_url() -> str:
+    hc = _hybrid()
+    if hc is not None:
+        try:
+            from dgtf_app import local_only as _lo
+            if _lo.llm_lane() == "cloud" and _lo.cloud_enabled():
+                return _lo.cloud_base()
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            return hc.primary_base_url()
+        except Exception:  # noqa: BLE001
+            pass
     for name in ("Super_Agent_BASE_URL", "DGTF_BASE_URL",
                  "DEEPSEEK_BASE_URL"):
         val = get(name)
         if val:
-            return val.rstrip("/")
+            url = val.rstrip("/")
+            # 部署文件清掉后，环境里可能还残留 hybrid 时写入的本地地址；
+            # legacy 下跳过它，回到用户配置/云端，保证可逆。
+            if url in _LOCAL_BASES:
+                continue
+            return url
     try:
         cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8")) if CONFIG_PATH.is_file() else {}
         val = str(cfg.get("remote_base_url") or "").strip()
@@ -75,10 +108,29 @@ def base_url() -> str:
             return val.rstrip("/")
     except Exception:
         pass
+    try:
+        from dgtf_app import local_only as _lo
+        if _lo.enabled():
+            return _lo.local_base()
+    except Exception:  # noqa: BLE001
+        pass
     return "https://api.deepseek.com/v1"
 
 
 def model() -> str:
+    hc = _hybrid()
+    if hc is not None:
+        try:
+            from dgtf_app import local_only as _lo
+            if _lo.llm_lane() == "cloud" and _lo.cloud_enabled():
+                return _lo.cloud_model()
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            u = str(hc.select().get("upstream") or "legacy")
+            return "qwen3.6-35b-a3b" if u == "llama" else "local"
+        except Exception:  # noqa: BLE001
+            pass
     for name in ("Super_Agent_MODEL", "DGTF_MODEL", "DEEPSEEK_MODEL"):
         val = get(name)
         if val:
@@ -101,8 +153,18 @@ def apply_env() -> dict:
         for name in MIRROR_ENVS:
             os.environ[name] = key
         os.environ["DGTF_LLM_KEY_SOURCE"] = source
+    base = base_url()
+    mod = model()
+    # ★ 混合部署时把本地端点写进 legacy env，让仍直接读 DGTF_BASE_URL 的
+    #   SA/native 组件也走本地；legacy 下写回原解析值（正常情况下同值）。
+    if base:
+        os.environ["DGTF_BASE_URL"] = base
+        os.environ["Super_Agent_BASE_URL"] = base
+    if mod:
+        os.environ["DGTF_MODEL"] = mod
+        os.environ["Super_Agent_MODEL"] = mod
     return {"key_available": bool(key), "key_source": source,
-            "base_url": base_url(), "model": model()}
+            "base_url": base, "model": mod}
 
 
 def public_status() -> dict:

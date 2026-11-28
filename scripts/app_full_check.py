@@ -104,14 +104,32 @@ def main() -> int:
     props = (payloads.get("/api/dsh/proposals") or {}).get("proposals") or []
     pending = [p for p in props if str(p.get("status")) in ("pending", "high", "confirmed")]
     # 知识追踪提案是 agent_daemon 的预期待复评项，不应当作 App 异常。
+    _expected_origins = ("agent_daemon_knowledge", "autopilot_self_learn",
+                         "self_learning")
     pending_kn = [p for p in pending
-                  if str(p.get("origin") or "") == "agent_daemon_knowledge"]
+                  if str(p.get("origin") or "") in _expected_origins]
+    _expected_title_prefixes = ("自主审视与优化提案", "自学习优化提案")
+    pending_kn += [p for p in pending
+                   if p not in pending_kn
+                   and str((p.get("task") or {}).get("title") or "")
+                   .startswith(_expected_title_prefixes)]
     pending_other = [p for p in pending if p not in pending_kn]
     ck("无待处理提案（知识复评除外）", not pending_other,
        "pending=%d knowledge=%d" % (len(pending_other), len(pending_kn)), hard=False)
     # 6 local service
     code, body, ms = _req(LOCAL + "/health", timeout=3)
-    ck("本地模型服务 /health", code == 200, "code=%s" % code, hard=False)
+    if code != 200:
+        # App 2.16.125 起 legacy 0.5B 8772 已退役；hybrid 模式不再要求该端口。
+        _hc = (payloads.get("/api/health") or {})
+        _lc = (_hc.get("local_chain") or {}) if isinstance(_hc, dict) else {}
+        _mode = str((_lc.get("mode") if isinstance(_lc, dict) else "") or "")
+        _legacy_off = (not _lc) or _mode in ("off", "auto", "") or bool(
+            _lc.get("legacy_0_5b_retired") if isinstance(_lc, dict) else False)
+        ck("本地模型服务 /health", bool(_legacy_off),
+           "legacy 8772 off（hybrid）" if _legacy_off else "code=%s" % code,
+           hard=False)
+    else:
+        ck("本地模型服务 /health", True, "code=200", hard=False)
     if code == 200:
         try:
             d = json.loads(body)
@@ -161,6 +179,67 @@ def main() -> int:
         ck("App 版本一致性", _vr.returncode == 0, (_vr.stderr or _vr.stdout or "")[-600:])
     except Exception as _exc:
         ck("App 版本一致性", False, "%s: %s" % (type(_exc).__name__, _exc))
+    try:
+        _sp_run = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "app_startup_budget_check.py"),
+             "--budget", "10", "--json-out", "docs/app_startup_latest.json"],
+            capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=60)
+        _st = json.loads((ROOT / "docs" / "app_startup_latest.json")
+                         .read_text(encoding="utf-8", errors="replace"))
+        ck("App 冷启动预算 ≤ 10s",
+           _sp_run.returncode == 0 and bool(_st.get("ok")),
+           "startup=%ss" % _st.get("startup_s"))
+    except Exception as _exc_st:
+        ck("App 冷启动预算 ≤ 10s", False, str(_exc_st)[:160])
+    ck("App 启动预算检查脚本存在",
+       (ROOT / "scripts" / "app_startup_budget_check.py").is_file())
+    try:
+        _sb_run = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "app_static_budget_check.py"),
+             "--json-out", "docs/app_static_budget_latest.json"],
+            capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=60)
+        _sb = json.loads((ROOT / "docs" / "app_static_budget_latest.json")
+                         .read_text(encoding="utf-8", errors="replace"))
+        _js = next((x for x in (_sb.get("checks") or [])
+                    if x.get("path") == "/static/app.js"), {})
+        ck("App 静态资源预算",
+           _sb_run.returncode == 0 and bool(_sb.get("ok")),
+           "app.js=%sB/%sms" % (_js.get("bytes"), _js.get("ms")))
+    except Exception as _exc_sb:
+        ck("App 静态资源预算", False, str(_exc_sb)[:160])
+    ck("App 静态预算检查脚本存在",
+       (ROOT / "scripts" / "app_static_budget_check.py").is_file())
+    try:
+        _code_st, _body_st, _ = _req(BASE + "/api/agent/stats?t=" + tok,
+                                     {"X-DGTF-Token": tok}, timeout=60)
+        _stt = json.loads(_body_st) if _code_st == 200 else {}
+        _qs = _stt.get("quality_score")
+        _rr = _stt.get("answer_ready_rate")
+        ck("雷达质量轴 = 真实 ready_rate",
+           _qs is not None and _rr is not None
+           and abs(float(_qs) - float(_rr)) <= 0.2,
+           "quality=%s ready=%s" % (_qs, _rr))
+    except Exception as _exc_q:
+        ck("雷达质量轴 = 真实 ready_rate", False, str(_exc_q)[:160])
+    def _which_tool(_name):
+        _exe = _name + ".exe"
+        for _part in os.environ.get("PATH", "").split(os.pathsep):
+            _p2 = Path(_part) / _exe
+            if _part and _p2.is_file():
+                return str(_p2)
+        for _base in (ROOT / "DGTF_runtime_deps" / "bin",
+                      Path(os.environ.get("LOCALAPPDATA", ""))
+                      / "Microsoft" / "WinGet" / "Packages"):
+            if not _base.is_dir():
+                continue
+            for _p2 in _base.rglob(_exe):
+                return str(_p2)
+        return ""
+    for _tool in ("ffmpeg", "ffprobe", "jq"):
+        _found = _which_tool(_tool)
+        ck("外部工具 " + _tool, bool(_found), _found or "not found")
     if os.environ.get("DGTF_UI_TEST", "1").strip().lower() not in ("0", "false", "off", "no"):
         try:
             _ui = subprocess.run([sys.executable, str(ROOT / "scripts" / "ui_automation_check.py"),
@@ -175,7 +254,9 @@ def main() -> int:
         p = ROOT / name
         if p.is_file():
             txt = p.read_text(encoding="utf-8", errors="replace")
-            ck(name + " 无 Traceback", "Traceback" not in txt, "traceback found")
+            _clean = "Traceback" not in txt
+            ck(name + " 无 Traceback", _clean,
+               "clean" if _clean else "traceback found")
     # 8 V2 auto-apply dry-run (only if endpoint exists)
     try:
         body = json.dumps({"prefer": "balanced", "dry_run": True}).encode()

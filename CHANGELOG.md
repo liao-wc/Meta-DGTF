@@ -1,4 +1,62 @@
+【混合本地链路 + DNT 接入 SA（2026-11-27）】· 引擎 V2.4.5 · 默认 legacy 不变
+【链路】新增 dgtf_app/hybrid_chain.py：DGTF_LOCAL_CHAIN=legacy|hybrid 开关 + 四通道健康快照；hybrid 走 8081(Forge 护栏) → 8773(shim) → 8772(推理)，默认 legacy 产出零覆盖。server.py /api/health 只加 hybrid_chain 读数，不动现有字段。
+【检索】dgtf_arch/retrieval.py 在 hybrid 下优先用 LodeDB(cuda 嵌入) 作为检索源；effective_device!=cuda 直接返回空，绝不静默用 CPU 结果冒充。架构内核不 import dgtf_app（判据红线），只读环境变量。
+【DNT】新增 dgtf_arch/dnt_phase.py：五原语的软件代理（&支撑度分歧 / 0三态留白 / 1 commit三态 / ing新颖性饱和 / /正向许可）；DNT_SA=1 时只在 L5 engine_result.meta 挂 trace，不改 answer/backend/stop_reason。11 层契约与 32 chat golden case 逐字不变。
+【环境】链接（DeepSeek share vz0spvku5mwvicnn9j）是 Linux+CUDA 编译脚本，本机 Windows 无 WSL/cmake/nvcc；Ollama 安装包被 GitHub 阻断。按用户确认走 Windows 原生适配：pip 装 lodedb[torch]/forge-guardrails/microAgents（清华源），复用现有 8772 作推理后端。21GB Qwen3.6-35B-A3B 与 llama-wackMall-hybrid 未落地，边界写进 docs/hybrid_chain_20261127.md。
+【判据】新增 scripts/test_hybrid_chain.py（S1–S7 全 PASS：四通道 + 开关隔离 + DNT 三态答案不变）；SA 五判据全 PASS（architecture_contract/chat_parity/run_contract/dispatch_policy/engine_takeover）；本地链路 test_local_chain 43/43 + openai_shim 36/36 + max_new_cap 23/23。预设文件按生成源重生成（修复既有 answer_assembly 漂移），未改判据。
+【SA V0.15.2（2026-11-25，方向 B/C/D · graph 回退可观测 + 确定性短路 + bandit 影子）】· 引擎 V2.4.5
+【B】gates.py 新增 graph_fallback_reason（纯函数：overlength/temperature_or_sampling/graph_error/unknown）；service.py graph 异常分支记 graph_fallbacks + by_reason 读数，走 /metrics 出口。**不改 cap、不改 graph 门槛、不改生成行为**（历史 64↔224↔640 截断教训：cap 已充分校准，不再动）。e2e 复验 86.9s（基线 486s），性能无回归。
+【C】review.py 新增 deterministic_fastpath：内置规则**已判否**时才短路、跳过外部真值源（省 LLM 调用）；判过必须经外部确认，守住「零 LLM 不许判达成」红线；短路留痕 + 外部调用计数。默认 opt-in，不改现有执行路径。
+【D】新增 scripts/test_bandit_shadow.py：AST 抠 BudgetBandit（不 import 整机），只读影子模拟「若启用会选什么档」，写影子报告；**不启用、不改 config、不写 bandit.json、不改 rounds 判据**。理由：引擎 _ALL_ON_EXEMPT 已写明 bandit 是探索型/A-B 混淆/跨跑 cap 漂移，且用户口径「不设预算上限求质量」——先影子观察取 A/B 证据，再决定是否点头启用。陈旧状态（>30 天）显式告警。
+【判据】新增 scripts/test_optimization_directions.py（B+C，20/20）+ test_bandit_shadow.py（D，8/8），均含变异体有牙自检；接入 final_acceptance STEPS（第 7/8 步）。
+【SA V0.15.1（2026-11-25，方向 A · 可插拔质量真值源：judge 注入 + 来源留痕 + 失败降级）】· 引擎 V2.4.5
+【方案】review.py 新增 resolve_quality_judge（纯函数解析 callable/内置 rule/registry 名）+ native_contract_review(judge=...)：默认 None 逐字段零行为差；外部判否与内置规则取并集（不可翻案）；quality_judge 来源/snapshot 写进 arch.review 四出口同源。异常或非 dict 返回留痕并降级规则源，绝不静默判过。
+【接线】pipeline.py 把 ctx.quality_judge / quality_judge_registry 传入 native 复核（CRLF 往返校验）；本地链路仍只判结构，更强真值源可按需注入，不改 e2e_app_local / probe_layer_goals 断言主体。
+【判据】scripts/test_quality_judge_plugin.py：L1 纯函数 + L2 真入口链（native takeover + ReferenceExecutor，零 LLM）+ L3 变异体有牙（M1 并集 / M3 接线缺失必须判红）；接入 final_acceptance STEPS；test_dgtf_arch_review 增 8 例。
+【引擎 V2.4.5｜2026-11-25｜补刀 text 零信息量（复述 target）视同未交代，重问一次】
+【引擎 V2.4.4｜2026-11-25｜元层补刀收敛：只在末圈触发 + text 必填重问 + _thinking_stage 空配置 None 迭代修复】
+【引擎 V2.4.3｜2026-11-25｜元层补刀：主调用零产出时只问决策，crystallize 0.5→0.75】
+【引擎 V2.4.2｜2026-11-25｜resume-ckpt 真正生效：断点续跑不再重跑已完成层】
 【引擎 V2.4.1｜2026-11-23｜当前生产引擎】
+【App 2.16.133｜2026-11-28｜版本同步】
+【App 2.16.129｜2026-11-28｜Three-lane hybrid: local + external + cloud】
+【App 2.16.128｜2026-11-28｜Unify Meta-DGTF naming, WorkBuddy only for real tools】
+【App 2.16.127｜2026-11-28｜Local-only hybrid hard gate】
+【App 2.16.126｜2026-11-28｜Global hybrid dynamic routing + 15-item compat】
+【App 2.16.125｜2026-11-28｜Strict playbook: retire 0.5B, Ollama 4B fast, wackMall 35B】
+【App 2.16.124｜2026-11-28｜WB hybrid self-heal + four-line smoke + headless stability】
+【App 2.16.123｜2026-11-28｜WorkBuddy hybrid deploy: full chain + dynamic routing】
+【App 2.16.122｜2026-11-27｜混合本地链路 + DNT 接入 SA】
+【App 2.16.121｜2026-11-24｜GATE ENV FIX 门禁解释器自选+提案合并+发版前置校验】
+【App 2.16.120｜2026-11-24｜版本同步】
+【App 2.16.68｜2026-11-24｜抖音 Day01 成片 + 精确文本点击】
+【App 2.16.67｜2026-11-24｜抖音首次运营准备：截图/OCR/脚本/封面】
+【App 2.16.66｜2026-11-24｜抖音桌面账号只读审计 + 内容计划】
+【App 2.16.65｜2026-11-24｜UIA 控件树 + Invoke】
+【App 2.16.64｜2026-11-24｜底层点击：BM_CLICK + SendInput 鼠标点击】
+【App 2.16.63｜2026-11-24｜Win32 SendMessage 稳定性修复】
+【App 2.16.62｜2026-11-24｜Win32 SendMessage 控件级操作】
+【App 2.16.61｜2026-11-24｜底层 Win32 操作能力】
+【App 2.16.60｜2026-11-24｜硬件感知并行调度】
+【App 2.16.59｜2026-11-24｜硬件画像主 GPU 修正】
+【App 2.16.58｜2026-11-24｜硬件身体画像 + 反馈自修复】
+【App 2.16.57｜2026-11-24｜失败驱动依赖修复（pip/winget）】
+【App 2.16.56｜2026-11-24｜依赖缺口自动发现与安装】
+【App 2.16.55｜2026-11-24｜工具使用进入技能库与长期记忆】
+【App 2.16.54｜2026-11-24｜SA实际使用本机工具 jq/tabulate/humanize】
+【App 2.16.53｜2026-11-23｜SA 软件/依赖/上网能力 + 官方工具】
+【App 2.16.52｜2026-11-23｜长期记忆注入官方大脑 + SA在线心跳】
+【App 2.16.51｜2026-11-23｜去除悬浮 DeepSeek Chatbot 按钮】
+【App 2.16.50｜2026-11-23｜官方视觉优先 + SA 官方大脑回退顺序修正】
+【App 2.16.49｜2026-11-23｜官方全部能力接入 SA 本体（Chat/工具/联网/视觉）】
+【App 2.16.48｜2026-11-23｜DeepSeek 官方全能力 Chatbot + 工具 API + 模型能力】
+【App 2.16.47｜2026-11-23｜本地 OCR 真正装上 + 真实窗口打字练习】
+【App 2.16.46｜2026-11-23｜本地眼睛/手 + 反馈失败定向补学 + 长期记忆召回】
+【App 2.16.45｜2026-11-23｜反馈失败定向补学 + 长期记忆召回】
+【App 2.16.44｜2026-11-23｜深度自反馈学习闭环：本机操作+记忆自测】
+【App 2.16.43｜2026-11-23｜Autopilot 所有提案自动确认/修复，高风险留人工】
+【App 2.16.42｜2026-11-23｜GitHub Desktop 护栏测试与 human_signoff 拦截修复】
+【App 2.16.41｜2026-11-23｜SA 自我迭代接管 GitHub Desktop 暂存区】
 【App 2.16.40｜2026-11-23｜版本同步与提交门修复】
 【发布】修复 release-gate 的 APP_VERSION 未递增阻断；对齐 App 2.16.40 与静态缓存版本。
 【引擎 V2.4.1（2026-11-23，BUDGET RESERVE/SENTINEL · 预算预留+哨兵出口闸）】
@@ -6,6 +64,9 @@
 【哨兵】__BUDGET_STOP__ 不进正文/产物；answer_summary 统一 no_answer/has_answer=false/answer_ready=false，stop_reason 带 used/effective_stop/raw；前端与巡检按「未就绪」展示。
 【测试】新增 scripts/test_budget_stop_contract.py 并接入 fidelity_gate；45k 复现/90k 对照与全量门禁由工作台执行复核。
 【审计】K4 修复：`answer_assembly` 已登记进 DEFAULT_CONFIG 与 dgtf_config.yaml（disabled，= default），不再静默掉回 default；file_integrity 记录待工作台刷新。
+【App 2.16.5｜2026-11-23｜语音输入（SenseVoice）】
+【语音】本地 SenseVoice（provider=sensevoice-local，int8/threads=2/use_itn=true）接入语音输入：点击录音、再点结束，转写插入光标；页面加载读取 /api/sa/asr/status；本地失败自动回退官方 ASR（DGTF_ASR_FALLBACK=1）。
+【实测】TTS「语音输入测试一二三」→ 本地 ASR「语音输入测试123。」；冷启动 6.9s、热推理 0.4s；证据 docs/reports/local_sensevoice_asr_20261123.json、docs/reports/ui_voice_file_e2e_20261123.json。
 【App 2.16.4（2026-11-23，TASK CONSUMPTION · 任务消费可见性+自动消费）】· 引擎 V2.4.1
 【闭环】恢复运行消费者按钮；任务队列联动结果判已消费；总守护巡检先消费任务再做安全提案修复。
 【App 2.16.3（2026-11-23，AUTOPILOT PATROL · 总守护巡检自动闭环+安全提案修复）】· 引擎 V2.4.1

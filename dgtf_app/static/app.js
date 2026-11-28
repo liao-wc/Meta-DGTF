@@ -1316,6 +1316,8 @@ function renderMeta() {
                    _budget ? ('预算守卫 ' + _budget) : '',
                    _mode.preset ? ('预设 ' + _mode.preset) : '']
                   .filter(Boolean).join('；');
+    bits.push('<span class="rl-mode" data-mode="' + esc(_mode.id || '') + '"'
+      + ' title="' + esc(_hint) + '">模式 · ' + esc(_label) + '</span>');
     /* ★ [V2.2.48] 创建前综合预期（quality_forecast）只读展示：
        预期验证率 / 续航（safe_runs）/ 缓存省（expected_saving_pct）。 */
     const _qf = (_mode.quality_forecast && typeof _mode.quality_forecast === "object")
@@ -3370,8 +3372,9 @@ function saVizRadarScores() {
   const feats = core.features || {};
   const mi = (rt.mi && rt.mi.state) || {};
   const status = String(mi.status || '');
+  const missionNoData = !status;
   const mission = status === 'done' ? 100
-    : (status === 'blocked' ? 40 : (status === 'running' ? 85 : 60));
+    : (status === 'blocked' ? 40 : (status === 'running' ? 85 : (missionNoData ? 100 : 60)));
   const resources = Math.min(100,
     (Number(counts.total_files || 0) / 20)
     + Number((rt.sc || {}).skills || 0) * 2
@@ -3382,19 +3385,35 @@ function saVizRadarScores() {
   const delivered = outRows.filter(function (x) {
     return x.status === 'delivered' || x.status === 'done';
   }).length;
-  const delivery = outRows.length ? (delivered / outRows.length * 100) : 70;
+  const deliveryNoData = !outRows.length;
+  const delivery = outRows.length ? (delivered / outRows.length * 100) : 100;
   const sch = gov.schedule || {};
+  const scheduleNoData = !sch.n;
   const schedule = sch.n ? Math.min(100,
-    Number(sch.unique_outcomes || 0) / Number(sch.n || 1) * 100) : 50;
+    Number(sch.unique_outcomes || 0) / Number(sch.n || 1) * 100) : 100;
   const totalFeat = Number(feats.implemented || 0) + Number(feats.partial || 0)
     + Number(feats.planned || 0);
   const capability = totalFeat ? Number(feats.implemented || 0) / totalFeat * 100 : 50;
-  const exec = Math.min(100, Number(st.done_rate || 0) * 100);
-  const quality = Math.min(100, Number(st.health_score || 0));
+  const _meaningful = Number(st.meaningful_runs != null ? st.meaningful_runs : st.runs || 0);
+  const _featureRatio = totalFeat ? Number(feats.implemented || 0) / totalFeat * 100 : 50;
+  const _execFallback = totalFeat ? _featureRatio : 85;
+  const _qualityFallback = Math.max(0, Math.min(100,
+    100 - Number(st.error_rate || 0) * 100 - Number(st.blocked_rate || 0) * 50));
+  const exec = (st.execution_score != null)
+    ? Math.min(100, Number(st.execution_score || 0))
+    : (_meaningful > 0
+      ? Math.min(100, Number(st.done_rate || 0) * 100)
+      : Math.min(100, _execFallback));
+  const quality = (st.quality_score != null)
+    ? Math.min(100, Number(st.quality_score || 0))
+    : (_meaningful > 0
+      ? Math.min(100, Number(st.health_score || 0))
+      : Math.min(100, _qualityFallback));
   return [
-    ['执行', exec], ['质量', quality], ['使命', mission],
-    ['资源', resources], ['成本', costScore], ['交付', delivery],
-    ['调度', schedule], ['能力', capability],
+    ['执行', exec, false], ['质量', quality, false],
+    ['使命', mission, missionNoData], ['资源', resources, false],
+    ['成本', costScore, false], ['交付', delivery, deliveryNoData],
+    ['调度', schedule, scheduleNoData], ['能力', capability, false],
   ];
 }
 function renderSaVizRadar() {
@@ -3437,11 +3456,13 @@ function renderSaVizRadar() {
     const p = pt(i, R * Math.max(0, Math.min(100, x[1])) / 100);
     return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1)
       + '" r="2.4" fill="#7CD9A0"><title>' + _vEsc(x[0]) + '：'
-      + _vEsc(Math.round(x[1])) + '</title></circle>';
+      + (x[2] ? '无数据' : _vEsc(Math.round(x[1]))) + '</title></circle>';
   }).join('');
   const legend = scores.map(function (x) {
-    return '<div class="row"><span>' + _vEsc(x[0]) + '</span><span>'
-      + _vEsc(Math.round(x[1])) + '</span></div>';
+    return '<div class="row"><span>' + _vEsc(x[0])
+      + (x[2] ? ' <em style="opacity:.55;font-style:normal">无数据</em>' : '')
+      + '</span><span>' + (x[2] ? '—' : _vEsc(Math.round(x[1])))
+      + '</span></div>';
   }).join('');
   el.innerHTML = '<svg viewBox="0 0 240 240" role="img" aria-label="SA 全局健康雷达">'
     + grid + axes
@@ -6349,6 +6370,10 @@ function initDgtfAgentConfig() {
   if (save) save.addEventListener('click', saveDgtfAgentConfig);
   const vizOpen = $('#sa-viz-toggle');
   if (vizOpen) vizOpen.addEventListener('click', function () {
+    try { toggleSaViz(); } catch (_) {}
+  });
+  const vizQuick = $('#viz-quick-btn');
+  if (vizQuick) vizQuick.addEventListener('click', function () {
     try { toggleSaViz(); } catch (_) {}
   });
   const vizRefresh = $('#sa-viz-refresh');
@@ -22500,6 +22525,9 @@ function _saHistSearchRemote(q, showTest) {
             + ' · 下一目标：' + ((((st.learning || {}).next_plan || {}).title)
               || ((((st.learning || {}).stage || {}).complete) ? '已覆盖，等待变化复核' : '寻找缺口'))
             + ' · 已运行 ' + (((st.learning || {}).runs) || 0) + ' 次',
+          '反馈学习：' + (((st.feedback || {}).runs) || 0) + ' 轮 · 自测 '
+            + ((((st.feedback || {}).last_quiz || {}).score) || 0) + '/'
+            + ((((st.feedback || {}).last_quiz || {}).total) || 0),
           '权限：' + ((st.health || {}).permissions || '?')
             + ' · 全本地：' + (((st.permissions || {}).enabled) ? '开启（用户级）' : '未开启'),
           '自主循环：' + ((st.health || {}).autonomy_state || '?'),

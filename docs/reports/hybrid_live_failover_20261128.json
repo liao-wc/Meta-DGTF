@@ -1,0 +1,320 @@
+{
+ "schema": "hybrid_live_failover_v1",
+ "at": 1795844533.0925722,
+ "at_iso": "2026-11-28T13:42:13",
+ "steps": [
+  {
+   "name": "before",
+   "t": 0.8,
+   "selection": {
+    "auto": true,
+    "policy": "balanced",
+    "upstream": "llama",
+    "base_url": "http://127.0.0.1:8080/v1",
+    "reason": "auto:balanced",
+    "candidates": {
+     "llama": {
+      "ok": true,
+      "ms": 26.0,
+      "models": [
+       "qwen3.6-35b-a3b"
+      ],
+      "url": "http://127.0.0.1:8080/v1/models",
+      "quality": 3,
+      "base_url": "http://127.0.0.1:8080/v1"
+     },
+     "forge": {
+      "ok": true,
+      "ms": 51.6,
+      "models": [
+       "qwen3:4b-instruct-cpu",
+       "qwen3:4b-instruct",
+       "qwen3:4b",
+       "mxbai-embed-large:latest",
+       "deepseek-r1:8b"
+      ],
+      "url": "http://127.0.0.1:8081/v1/models",
+      "quality": 2,
+      "base_url": "http://127.0.0.1:8081/v1"
+     },
+     "shim": {
+      "ok": false,
+      "ms": 200.7,
+      "error": "URLError: <urlopen error timed out>",
+      "url": "http://127.0.0.1:8773/v1/models",
+      "quality": 1,
+      "base_url": "http://127.0.0.1:8773/v1"
+     }
+    },
+    "at": 1795844529.7743652
+   },
+   "llama_up": true
+  },
+  {
+   "name": "kill",
+   "t": 2.0,
+   "pids": [
+    29152
+   ],
+   "detail": [
+    {
+     "pid": 29152,
+     "rc": 0,
+     "out": "�ɹ�: ����ֹ PID Ϊ 29152 �Ľ��̡�\n"
+    }
+   ]
+  },
+  {
+   "name": "fallback",
+   "t": 32.8,
+   "selection": {
+    "auto": true,
+    "policy": "balanced",
+    "upstream": "forge",
+    "base_url": "http://127.0.0.1:8081/v1",
+    "reason": "auto:balanced",
+    "candidates": {
+     "llama": {
+      "ok": false,
+      "ms": 1506.9,
+      "error": "URLError: <urlopen error timed out>",
+      "url": "http://127.0.0.1:8080/v1/models",
+      "quality": 3,
+      "base_url": "http://127.0.0.1:8080/v1"
+     },
+     "forge": {
+      "ok": true,
+      "ms": 47.4,
+      "models": [
+       "qwen3:4b-instruct-cpu",
+       "qwen3:4b-instruct",
+       "qwen3:4b",
+       "mxbai-embed-large:latest",
+       "deepseek-r1:8b"
+      ],
+      "url": "http://127.0.0.1:8081/v1/models",
+      "quality": 2,
+      "base_url": "http://127.0.0.1:8081/v1"
+     },
+     "shim": {
+      "ok": false,
+      "ms": 204.8,
+      "error": "URLError: <urlopen error timed out>",
+      "url": "http://127.0.0.1:8773/v1/models",
+      "quality": 1,
+      "base_url": "http://127.0.0.1:8773/v1"
+     }
+    },
+    "at": 1795844554.4739985
+   },
+   "llama_ok": false,
+   "after_s": 32.8
+  },
+  {
+   "name": "recovery",
+   "t": 121.1,
+   "llama_up": true,
+   "after_s": 121.1
+  },
+  {
+   "name": "restored",
+   "t": 138.1,
+   "selection": {
+    "auto": true,
+    "policy": "balanced",
+    "upstream": "llama",
+    "base_url": "http://127.0.0.1:8080/v1",
+    "reason": "auto:balanced",
+    "candidates": {
+     "llama": {
+      "ok": true,
+      "ms": 26.3,
+      "models": [
+       "qwen3.6-35b-a3b"
+      ],
+      "url": "http://127.0.0.1:8080/v1/models",
+      "quality": 3,
+      "base_url": "http://127.0.0.1:8080/v1"
+     },
+     "forge": {
+      "ok": true,
+      "ms": 43.6,
+      "models": [
+       "qwen3:4b-instruct-cpu",
+       "qwen3:4b-instruct",
+       "qwen3:4b",
+       "mxbai-embed-large:latest",
+       "deepseek-r1:8b"
+      ],
+      "url": "http://127.0.0.1:8081/v1/models",
+      "quality": 2,
+      "base_url": "http://127.0.0.1:8081/v1"
+     },
+     "shim": {
+      "ok": false,
+      "ms": 205.9,
+      "error": "URLError: <urlopen error timed out>",
+      "url": "http://127.0.0.1:8773/v1/models",
+      "quality": 1,
+      "base_url": "http://127.0.0.1:8773/v1"
+     }
+    },
+    "at": 1795844665.361841
+   },
+   "after_s": 138.1
+  }
+ ],
+ "ok": true,
+ "before": {
+  "selection": {
+   "auto": true,
+   "policy": "balanced",
+   "upstream": "llama",
+   "base_url": "http://127.0.0.1:8080/v1",
+   "reason": "auto:balanced",
+   "candidates": {
+    "llama": {
+     "ok": true,
+     "ms": 26.0,
+     "models": [
+      "qwen3.6-35b-a3b"
+     ],
+     "url": "http://127.0.0.1:8080/v1/models",
+     "quality": 3,
+     "base_url": "http://127.0.0.1:8080/v1"
+    },
+    "forge": {
+     "ok": true,
+     "ms": 51.6,
+     "models": [
+      "qwen3:4b-instruct-cpu",
+      "qwen3:4b-instruct",
+      "qwen3:4b",
+      "mxbai-embed-large:latest",
+      "deepseek-r1:8b"
+     ],
+     "url": "http://127.0.0.1:8081/v1/models",
+     "quality": 2,
+     "base_url": "http://127.0.0.1:8081/v1"
+    },
+    "shim": {
+     "ok": false,
+     "ms": 200.7,
+     "error": "URLError: <urlopen error timed out>",
+     "url": "http://127.0.0.1:8773/v1/models",
+     "quality": 1,
+     "base_url": "http://127.0.0.1:8773/v1"
+    }
+   },
+   "at": 1795844529.7743652
+  },
+  "llama_up": true
+ },
+ "killed": {
+  "pids": [
+   29152
+  ],
+  "detail": [
+   {
+    "pid": 29152,
+    "rc": 0,
+    "out": "�ɹ�: ����ֹ PID Ϊ 29152 �Ľ��̡�\n"
+   }
+  ]
+ },
+ "fallback": {
+  "selection": {
+   "auto": true,
+   "policy": "balanced",
+   "upstream": "forge",
+   "base_url": "http://127.0.0.1:8081/v1",
+   "reason": "auto:balanced",
+   "candidates": {
+    "llama": {
+     "ok": false,
+     "ms": 1506.9,
+     "error": "URLError: <urlopen error timed out>",
+     "url": "http://127.0.0.1:8080/v1/models",
+     "quality": 3,
+     "base_url": "http://127.0.0.1:8080/v1"
+    },
+    "forge": {
+     "ok": true,
+     "ms": 47.4,
+     "models": [
+      "qwen3:4b-instruct-cpu",
+      "qwen3:4b-instruct",
+      "qwen3:4b",
+      "mxbai-embed-large:latest",
+      "deepseek-r1:8b"
+     ],
+     "url": "http://127.0.0.1:8081/v1/models",
+     "quality": 2,
+     "base_url": "http://127.0.0.1:8081/v1"
+    },
+    "shim": {
+     "ok": false,
+     "ms": 204.8,
+     "error": "URLError: <urlopen error timed out>",
+     "url": "http://127.0.0.1:8773/v1/models",
+     "quality": 1,
+     "base_url": "http://127.0.0.1:8773/v1"
+    }
+   },
+   "at": 1795844554.4739985
+  },
+  "llama_ok": false,
+  "after_s": 32.8
+ },
+ "recovered": {
+  "llama_up": true,
+  "after_s": 121.1
+ },
+ "restored": {
+  "selection": {
+   "auto": true,
+   "policy": "balanced",
+   "upstream": "llama",
+   "base_url": "http://127.0.0.1:8080/v1",
+   "reason": "auto:balanced",
+   "candidates": {
+    "llama": {
+     "ok": true,
+     "ms": 26.3,
+     "models": [
+      "qwen3.6-35b-a3b"
+     ],
+     "url": "http://127.0.0.1:8080/v1/models",
+     "quality": 3,
+     "base_url": "http://127.0.0.1:8080/v1"
+    },
+    "forge": {
+     "ok": true,
+     "ms": 43.6,
+     "models": [
+      "qwen3:4b-instruct-cpu",
+      "qwen3:4b-instruct",
+      "qwen3:4b",
+      "mxbai-embed-large:latest",
+      "deepseek-r1:8b"
+     ],
+     "url": "http://127.0.0.1:8081/v1/models",
+     "quality": 2,
+     "base_url": "http://127.0.0.1:8081/v1"
+    },
+    "shim": {
+     "ok": false,
+     "ms": 205.9,
+     "error": "URLError: <urlopen error timed out>",
+     "url": "http://127.0.0.1:8773/v1/models",
+     "quality": 1,
+     "base_url": "http://127.0.0.1:8773/v1"
+    }
+   },
+   "at": 1795844665.361841
+  },
+  "after_s": 138.1
+ },
+ "fails": [],
+ "wall_s": 138.1
+}

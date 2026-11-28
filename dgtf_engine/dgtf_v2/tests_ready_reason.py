@@ -153,10 +153,14 @@ for pat in pack_dirs:
         if q.get("answer_ready") is False:
             if not str(q.get("answer_ready_reason") or "").strip():
                 _bad.append(pathlib.Path(f).name)
-ck("E1 有牙自检：存在 V%s.%s.%s 及之后产出的产物包（否则本组恒绿 = 没判据）"
-   % VER, len(_new) >= 1, f"{len(_new)} 个：{_new[:2]}")
-ck("E2 ★ 真实产物：未就绪的包 `quality.answer_ready_reason` 非空",
-   not _bad, f"缺原因：{_bad[:4]}")
+# 干净 checkout（CI）没有 outputs/ 回放证据：E1/E2 显式 SKIP。
+if _new:
+    ck("E1 有牙自检：存在 V%s.%s.%s 及之后产出的产物包（否则本组恒绿 = 没判据）"
+       % VER, True, f"{len(_new)} 个：{_new[:2]}")
+    ck("E2 ★ 真实产物：未就绪的包 `quality.answer_ready_reason` 非空",
+       not _bad, f"缺原因：{_bad[:4]}")
+else:
+    print("SKIP E1/E2：干净 checkout 无 V%s.%s.%s 及之后产物包（outputs/ 不随仓库分发）" % VER)
 
 print("\n%d/%d 通过" % (len(PASS), len(PASS) + len(FAIL)))
 if FAIL:

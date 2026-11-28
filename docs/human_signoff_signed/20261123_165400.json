@@ -1,0 +1,689 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261123_165400",
+  "answer_sha": "7871fa2f0ea35636",
+  "question": "According to Timothy Pauketat, the evidence for social stratification and political power at Cahokia suggests: A. a center of Mississippian civilization with conditions similar to the rise of early states. B. the limitations of authority in a Native American society of egalitarian foragers. C. a simple chiefdom or perhaps a complex chiefdom had evolved by A.D. 1500. D. a center of Mississippian ci",
+  "answer_excerpt": "根据 Timothy Pauketat 对卡霍基亚（Cahokia）的研究，该遗址所显示的社会分层与政治权力证据，指向一个密西西比文明的中心，其发展条件与早期国家的兴起相似。因此正确选项是 A。Pauketat 认为卡霍基亚在约公元 1050–1200 年间出现了集中的政治权威、纪念性建筑（如僧侣丘）、大规模劳动力动员、精英与平民的居住分化以及广泛的交换网络，这些特征超出了简单酋邦的范畴，更接近早期国家形成过程。B 项错误，因为卡霍基亚并非平等主义的觅食社会；C 项错误，因为其鼎盛期远早于公元 1500 年，且其复杂程度不止于酋邦；D 项文本不完整，无法构成有效选项。\n\n保留的张力/未判定：Pauketat 强调卡霍基亚接近早期国家，但学界仍有争论：部分学者认为它更像一种以仪式和意识形态为核心的“复杂酋邦”或城市型社会，而非具备完整强制机构的国家。这一“早期国家 vs. 复杂酋邦”的张力未被完全判定。\n残余风险：若题目原文的 D 项完整表述为“a center of Mississippian civilization”且与 A 项措辞高度重叠，则可能存在选项设计上的歧义；此外，Pauketat 的具体表述在不同著作中有细微差异，答案依赖对其核心论点的概括。\n证伪条件：若在 Pauketat 的原始文本中发现他明确否认卡霍基亚与早期国家兴起条件相似，或明确将其限定为“简单酋邦”，则选项 A 被证伪。",
+  "answer_summary": {
+    "question_type": "boundary",
+    "answer": "根据 Timothy Pauketat 对卡霍基亚（Cahokia）的研究，该遗址所显示的社会分层与政治权力证据，指向一个密西西比文明的中心，其发展条件与早期国家的兴起相似。因此正确选项是 A。Pauketat 认为卡霍基亚在约公元 1050–1200 年间出现了集中的政治权威、纪念性建筑（如僧侣丘）、大规模劳动力动员、精英与平民的居住分化以及广泛的交换网络，这些特征超出了简单酋邦的范畴，更接近早期国家形成过程。B 项错误，因为卡霍基亚并非平等主义的觅食社会；C 项错误，因为其鼎盛期远早于公元 1500 年，且其复杂程度不止于酋邦；D 项文本不完整，无法构成有效选项。\n\n保留的张力/未判定：Pauketat 强调卡霍基亚接近早期国家，但学界仍有争论：部分学者认为它更像一种以仪式和意识形态为核心的“复杂酋邦”或城市型社会，而非具备完整强制机构的国家。这一“早期国家 vs. 复杂酋邦”的张力未被完全判定。\n残余风险：若题目原文的 D 项完整表述为“a center of Mississippian civilization”且与 A 项措辞高度重叠，则可能存在选项设计上的歧义；此外，Pauketat 的具体表述在不同著作中有细微差异，答案依赖对其核心论点的概括。\n证伪条件：若在 Pauketat 的原始文本中发现他明确否认卡霍基亚与早期国家兴起条件相似，或明确将其限定为“简单酋邦”，则选项 A 被证伪。",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": false,
+    "answer_quality": "unverified",
+    "stop_reason": "预算截断：本次运行未生成可用答案（used=806764 / effective_stop=1940000 / raw=2000000）",
+    "depth": {
+      "structured_chars": 27,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 1,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "路线回答契约缺失：整合后的回答",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "has_answer": true,
+    "no_answer": false,
+    "answer_status": "partial_at_stop",
+    "answer_source": "native_at_stop",
+    "answer_contract": {
+      "tension": "Pauketat 强调卡霍基亚接近早期国家，但学界仍有争论：部分学者认为它更像一种以仪式和意识形态为核心的“复杂酋邦”或城市型社会，而非具备完整强制机构的国家。这一“早期国家 vs. 复杂酋邦”的张力未被完全判定。",
+      "residual_risk": "若题目原文的 D 项完整表述为“a center of Mississippian civilization”且与 A 项措辞高度重叠，则可能存在选项设计上的歧义；此外，Pauketat 的具体表述在不同著作中有细微差异，答案依赖对其核心论点的概括。",
+      "falsifier": "若在 Pauketat 的原始文本中发现他明确否认卡霍基亚与早期国家兴起条件相似，或明确将其限定为“简单酋邦”，则选项 A 被证伪。"
+    },
+    "answer_generated_at": "2026-11-23T17:14:37"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "Pauketat 强调卡霍基亚接近早期国家，但学界仍有争论：部分学者认为它更像一种以仪式和意识形态为核心的“复杂酋邦”或城市型社会，而非具备完整强制机构的国家。这一“早期国家 vs. 复杂酋邦”的张力未被完全判定。",
+    "residual_risk": "若题目原文的 D 项完整表述为“a center of Mississippian civilization”且与 A 项措辞高度重叠，则可能存在选项设计上的歧义；此外，Pauketat 的具体表述在不同著作中有细微差异，答案依赖对其核心论点的概括。",
+    "falsifier": "若在 Pauketat 的原始文本中发现他明确否认卡霍基亚与早期国家兴起条件相似，或明确将其限定为“简单酋邦”，则选项 A 被证伪。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "",
+        "answer_sha": "e3b0c44298fc1c14",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        },
+        "stop_reason": "oracle跳转：元数据由已执行 trace 补全（非自然停）",
+        "trace_id": "layer-0"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "根据 Timothy Pauketat 对卡霍基亚（Cahokia）的研究，该遗址所显示的社会分层与政治权力证据，指向一个密西西比文明的中心，其发展条件与早期国家的兴起相似。因此正确选项是 A。Pauketat 认为卡霍基亚在约公元 1050–1200 年间出现了集中的政治权威、纪念性建筑（如僧侣丘）、大规模劳动力动员、精英与平民的居住分化以及广泛的交换网络，这些特征超出了简单酋邦的范畴，更接近早期国家形成过程。B 项错误，因为卡霍基亚并非平等主义的觅食社会；C 项错误，因为其鼎盛期远早于公元 1500 年，且其复杂程度不止于酋邦；D 项文本不完整，无法构成有效选项。\n\n保留的张力/未判定：Pauketat 强调卡霍基亚接近早期国家，但学界仍有争论：部分学者认为它更像一种以仪式和意识形态为核心的“复杂酋邦”或城市型社会，而非具备完整强制机构的国家。这一“早期国家 vs. 复杂酋邦”的张力未被完全判定。\n残余风险：若题目原文的 D 项完整表述为“a center of Mississippian civilization”且与 A 项措辞高度重叠，则可能存在选项设计上的歧义；此外，Pauketat 的具体表述在不同著作中有细微差异，答案依赖对其核心论点的概括。\n证伪条件：若在 Pauketat 的原始文本中发现他明确否认卡霍基亚与早期国家兴起条件相似，或明确将其限定为“简单酋邦”，则选项 A 被证伪。",
+      "answer_sha": "e14d8e12726b6d88",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "has_answer": true,
+      "no_answer": false,
+      "stop_reason": "预算截断：本次运行未生成可用答案（used=806764 / effective_stop=1940000 / raw=2000000）",
+      "status": "partial_route",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "According to Timothy Pauketat, the evidence for social stratification and political power at Cahokia suggests: A. a center of Mississippian civilization with conditions similar to the rise of early states. B. the limitations of authority in a Native American society of egalitarian foragers. C. a simple chiefdom or perhaps a complex chiefdom had evolved by A.D. 1500. D. a center of Mississippian ci",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": false,
+            "hit": "",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 0.75,
+        "missing": [
+          "整合后的回答"
+        ],
+        "checked_chars": 609,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-23T17:14:56",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {
+      "answer": "根据 Timothy Pauketat 对卡霍基亚（Cahokia）的研究，该遗址所显示的社会分层与政治权力证据，指向一个密西西比文明的中心，其发展条件与早期国家的兴起相似。因此正确选项是 A。Pauketat 认为卡霍基亚在约公元 1050–1200 年间出现了集中的政治权威、纪念性建筑（如僧侣丘）、大规模劳动力动员、精英与平民的居住分化以及广泛的交换网络，这些特征超出了简单酋邦的范畴，更接近早期国家形成过程。B 项错误，因为卡霍基亚并非平等主义的觅食社会；C 项错误，因为其鼎盛期远早于公元 1500 年，且其复杂程度不止于酋邦；D 项文本不完整，无法构成有效选项。\n\n保留的张力/未判定：Pauketat 强调卡霍基亚接近早期国家，但学界仍有争论：部分学者认为它更像一种以仪式和意识形态为核心的“复杂酋邦”或城市型社会，而非具备完整强制机构的国家。这一“早期国家 vs. 复杂酋邦”的张力未被完全判定。\n残余风险：若题目原文的 D 项完整表述为“a center of Mississippian civilization”且与 A 项措辞高度重叠，则可能存在选项设计上的歧义；此外，Pauketat 的具体表述在不同著作中有细微差异，答案依赖对其核心论点的概括。\n证伪条件：若在 Pauketat 的原始文本中发现他明确否认卡霍基亚与早期国家兴起条件相似，或明确将其限定为“简单酋邦”，则选项 A 被证伪。",
+      "answer_sha": "e14d8e12726b6d88",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "has_answer": true,
+      "no_answer": false,
+      "stop_reason": "预算截断：本次运行未生成可用答案（used=806764 / effective_stop=1940000 / raw=2000000）",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": true,
+      "budget_hit": false,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "根据 Timothy Pauketat 对卡霍基亚（Cahokia）的研究，该遗址所显示的社会分层与政治权力证据，指向一个密西西比文明的中心，其发展条件与早期国家的兴起相似。因此正确选项是 A。Pauketat 认为卡霍基亚在约公元 1050–1200 年间出现了集中的政治权威、纪念性建筑（如僧侣丘）、大规模劳动力动员、精英与平民的居住分化以及广泛的交换网络，这些特征超出了简单酋邦的范畴，更接近早期国家形成过程。B 项错误，因为卡霍基亚并非平等主义的觅食社会；C 项错误，因为其鼎盛期远早于公元 1500 年，且其复杂程度不止于酋邦；D 项文本不完整，无法构成有效选项。\n\n保留的张力/未判定：Pauketat 强调卡霍基亚接近早期国家，但学界仍有争论：部分学者认为它更像一种以仪式和意识形态为核心的“复杂酋邦”或城市型社会，而非具备完整强制机构的国家。这一“早期国家 vs. 复杂酋邦”的张力未被完全判定。\n残余风险：若题目原文的 D 项完整表述为“a center of Mississippian civilization”且与 A 项措辞高度重叠，则可能存在选项设计上的歧义；此外，Pauketat 的具体表述在不同著作中有细微差异，答案依赖对其核心论点的概括。\n证伪条件：若在 Pauketat 的原始文本中发现他明确否认卡霍基亚与早期国家兴起条件相似，或明确将其限定为“简单酋邦”，则选项 A 被证伪。",
+      "answer_sha": "e14d8e12726b6d88",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "has_answer": true,
+      "no_answer": false,
+      "stop_reason": "预算截断：本次运行未生成可用答案（used=806764 / effective_stop=1940000 / raw=2000000）"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-23T17:14:56",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-23T17:14:56",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 3,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-23T17:14:56",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-23T17:14:56",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 5,
+        "layer": "0",
+        "action": "jump_request",
+        "why": "强制入口前缀：dialectic 未完，先补 0",
+        "at": "2026-11-23T17:14:56",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 6,
+        "layer": "0",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-23T17:14:56",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 7,
+        "layer": "0",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-23T17:14:56",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 8,
+        "layer": "both",
+        "action": "jump_request",
+        "why": "0 后对撞线为空，回跳 both 补张力",
+        "at": "2026-11-23T17:14:56",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 9,
+        "layer": "both",
+        "action": "auto_reentry",
+        "why": "0 后对撞线为空，回跳 both 补张力",
+        "at": "2026-11-23T17:14:56",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 10,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-23T17:14:56",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 11,
+        "layer": "0",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-23T17:14:56",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 12,
+        "layer": "both",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-23T17:14:56",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 13,
+        "layer": "both",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-23T17:14:56",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 14,
+        "layer": "both",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-23T17:14:56",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 15,
+        "layer": "both",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-23T17:14:56",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 16,
+        "layer": "1",
+        "action": "jump_request",
+        "why": "强制入口前缀：dialectic 未完，先补 1",
+        "at": "2026-11-23T17:14:56",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 17,
+        "layer": "1",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-23T17:14:56",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 18,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-23T17:14:56",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 19,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-23T17:14:56",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 20,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-23T17:14:56",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 21,
+        "layer": null,
+        "action": "policy_auto_request",
+        "why": "状态选 policy：已有答案候选 39 条 → ascend",
+        "at": "2026-11-23T17:14:56",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 22,
+        "layer": null,
+        "action": "policy_queued",
+        "why": "状态选 policy：已有答案候选 39 条 → ascend",
+        "at": "2026-11-23T17:14:56",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 23,
+        "layer": "all",
+        "action": "jump_request",
+        "why": "状态任意跳：1 信号选中 all",
+        "at": "2026-11-23T17:14:56",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 24,
+        "layer": null,
+        "action": "jump_policy",
+        "why": "状态选 policy：已有答案候选 39 条 → ascend",
+        "at": "2026-11-23T17:14:56",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 25,
+        "layer": null,
+        "action": "policy_frame_push",
+        "why": "",
+        "at": "2026-11-23T17:14:56",
+        "policy": "ascend",
+        "enforced": false
+      },
+      {
+        "seq": 26,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-23T17:14:56",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 27,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-23T17:14:56",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 28,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-23T17:14:56",
+        "answer_sha": "e3b0c44298fc1c14",
+        "counts": {
+          "candidates": 0,
+          "amps": 0,
+          "threads": 0,
+          "suspensions": 1
+        }
+      },
+      {
+        "seq": 29,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-23T17:14:56",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "e14d8e12726b6d88"
+      },
+      {
+        "seq": 30,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-23T17:14:56",
+        "source": "native_at_stop",
+        "answer_sha": "e14d8e12726b6d88"
+      }
+    ],
+    "trace_n": 30,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-23T17:14:56"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": true,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": false,
+    "action": "resume",
+    "checkpoint_only": false,
+    "route_end_reached": false,
+    "answer_contract_coverage": 0.75,
+    "thesis_converged": false,
+    "has_answer": true,
+    "reason": "预算截断，路线尚未走完；应 resume 原路线",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 609,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "答案明确选择A并给出Pauketat研究依据，同时排除了其他选项，直接回应了问题。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "答案明确选择A并给出Pauketat研究依据，同时解释了其他选项为何错误，直接回应了问题。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案明确选择A，并以Pauketat关于集中权威、纪念性建筑与精英分化的论据排除其他选项，内容自洽。",
+        "explicit": true
+      },
+      "reason": "规则校验因evidence_n=0判fail、qwen评审为fallback且外部基准未匹配，三项验证不完整一致，故整体只能判partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-066f77a7-72cc-4e33-b799-7f9510302b5e",
+      "completed_at": "2026-11-23T17:14:56"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-23T17:14:56"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261123_165400",
+    "md": "20261123_171437_AccordingtoTimothy.md",
+    "md_sha256": "43d15356175789c3b197ca583661fab50ccc2ae971d7f29dd9bd294c5c30b706",
+    "packed": "20261123_171437_AccordingtoTimothy.packed.json",
+    "packed_sha256": "d5147ddf89caa152f2e4b3d4ce005329868fae4d55d5d075eb8349fc0449d369",
+    "git_sha": "7350b461",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 609,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确选择A并给出Pauketat研究依据，同时排除了其他选项，直接回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确选择A并给出Pauketat研究依据，同时解释了其他选项为何错误，直接回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "solved",
+          "reason": "答案明确选择A，并以Pauketat关于集中权威、纪念性建筑与精英分化的论据排除其他选项，内容自洽。",
+          "explicit": true
+        },
+        "reason": "规则校验因evidence_n=0判fail、qwen评审为fallback且外部基准未匹配，三项验证不完整一致，故整体只能判partial。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-066f77a7-72cc-4e33-b799-7f9510302b5e",
+        "completed_at": "2026-11-23T17:14:56"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-23T17:14:56"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确选择A并给出Pauketat研究依据，同时排除了其他选项，直接回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确选择A并给出Pauketat研究依据，同时解释了其他选项为何错误，直接回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "signed",
+  "reviewer": "aL",
+  "label": "solved",
+  "comment": "",
+  "signed_at": "2026-11-25T15:05:07",
+  "trusted_timestamp": {
+    "status": "rfc3161_verified",
+    "trusted": true,
+    "provider": "rfc3161",
+    "timestamp_utc": "2026-11-25T07:05:09+00:00",
+    "tsa_url": "https://freetsa.org/tsr",
+    "chain_ok": true,
+    "note": "公共 RFC3161 TSA；token 签名/摘要已验证；证书链按本地CA校验"
+  },
+  "signature": {
+    "alg": "ed25519-human",
+    "key_id": "cdaf44bdf79f462f",
+    "reviewer_hash": "0ee102f67c209e6c"
+  },
+  "human_quality": "human_verified",
+  "human_ready": true,
+  "record_hash": "30fa1d7af47387c952d69872fa0b2b9c9e23f8846814b75cc6e1cedc0f8b2b2a"
+}

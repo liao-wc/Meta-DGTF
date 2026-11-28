@@ -1,0 +1,45 @@
+# Meta-DGTF 后端设计记录 2026-11-28
+
+## 1. 分层
+- 控制面：dgtf_app/server.py（HTTPS 8765，ThreadingHTTPServer，token/cookie）
+- 执行面：engine_runner 子进程 → Meta-DGTF-V2.4.5.py
+- 混合推理面：hybrid_chain（llama 8080 / forge 8081 / ollama 11434 / LodeDB 8774）
+- 能力面：SA MCP、Browser MCP、DSH RPC、WorkBuddy 真工具
+- 证据面：outputs/*.packed.json + docs/*_latest.json + FastGate/完整检查
+
+## 2. 关键设计约束
+- HTTP 必须在 10s 内可响应；任何同步预热不得放在 serve 前。
+- health 必须区分“能力未就绪”和“预期告警”，不能用 legacy 链路否定 hybrid。
+- 任务执行与门禁/巡检必须隔离，避免并发争抢导致控制面被重启。
+- 任务状态必须同时落内存与 live trace，崩溃后能恢复为 interrupted。
+
+## 3. 本轮已落地
+### 3.1 启动路径
+- session_bridge.sync_from_history() 从 main 同步执行改为后台线程。
+- 冷启动 8.9–14.5s → 3.46s，重新低于 10s 预算。
+
+### 3.2 health / 能力语义
+- local_autonomy 识别 hybrid 三车道与模式文件；legacy 8772/8773 退役不再误报。
+- 完整检查不再把 legacy 8772 不可达当硬失败。
+- DSH profile_unsafe 仍保留为 warning（当前 DSH 运行中，不能安全关闭修复）。
+
+### 3.3 hybrid 本地判定
+- hybrid preset 覆盖主推理 api.base_url，但本地双判/自省还指向 8773。
+- 已改为 output.local_llm.url = Forge 8081 / qwen3-4B。
+- 任务配置已验证 base_url=8081、local_llm.url=8081。
+
+### 3.4 日志稳定性
+- PowerShell 截图 subprocess 补 encoding/errors=replace，消除 readerthread UnicodeDecodeError。
+- 日志轮转后完整检查 62/0，错误日志为空。
+
+## 4. 暴露出的后端问题
+- 本地任务执行期间观察到 App 被重启、内存任务 404 丢失。
+- 同时存在多个 fast_gate.py 进程，门禁之间没有 single-flight 锁。
+- 这属于执行面/控制面隔离不足，不是模型问题。
+
+## 5. 下一优先级
+1. 门禁 single-flight 文件锁。
+2. App 重启前等待运行中任务落 live trace；恢复为 interrupted。
+3. watchdog 分级：仅当 health 连续失败且无运行任务时重启。
+4. 本地任务改成独立 worker 进程，控制面只做排队/查询。
+5. 再跑完整 FastGate + 完整检查验收 2.16.133。

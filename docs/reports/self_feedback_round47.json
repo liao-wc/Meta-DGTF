@@ -1,0 +1,1154 @@
+{
+ "tick": {
+  "ok": true,
+  "run": 26,
+  "practice": {
+   "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice\\roundtrip.txt",
+   "screen": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice\\screen.png",
+   "checks": [
+    {
+     "name": "file_roundtrip",
+     "ok": true,
+     "sha256": "d716a055e908a1ea"
+    },
+    {
+     "name": "screen_observation",
+     "ok": true,
+     "bytes": 436109
+    },
+    {
+     "name": "desktop_observation",
+     "ok": true,
+     "screen": [
+      1920,
+      1080
+     ],
+     "cursor": [
+      578,
+      897
+     ]
+    },
+    {
+     "name": "command_probe",
+     "ok": true,
+     "stdout": "sa-practice-ok"
+    },
+    {
+     "name": "local_eyes",
+     "ok": true,
+     "local_ocr": true,
+     "ocr_text": "SA EYES\n2026"
+    },
+    {
+     "name": "local_hands",
+     "ok": true
+    },
+    {
+     "name": "local_tool_task",
+     "ok": true,
+     "checks": []
+    }
+   ],
+   "eyes_hands": {
+    "schema": "meta_dgtf.eyes_hands.v1",
+    "at": "2026-11-24T02:44:52",
+    "available": {
+     "ok": true,
+     "modules": {
+      "pyautogui": true,
+      "PIL": true,
+      "mss": true,
+      "cv2": true,
+      "rapidocr_onnxruntime": true,
+      "pytesseract": false,
+      "uiautomation": true,
+      "pynput": true
+     },
+     "eyes": true,
+     "local_ocr": true,
+     "hands": true,
+     "at": "2026-11-24T02:44:52"
+    },
+    "eyes": {
+     "ok": true,
+     "screenshot": {
+      "ok": true,
+      "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice\\screen_eye.png",
+      "bytes": 458333,
+      "engine": "mss"
+     },
+     "ocr_test": {
+      "ok": true,
+      "engine": "rapidocr",
+      "text": "SA EYES\n2026",
+      "error": null
+     },
+     "ocr_reads_sa": true
+    },
+    "hands": {
+     "ok": true,
+     "screen": [
+      1920,
+      1080
+     ],
+     "before": [
+      578,
+      897
+     ],
+     "moved": [
+      960,
+      540
+     ]
+    },
+    "window_typing": null,
+    "typing_at": 1795458636.1298313,
+    "ok": true,
+    "local_ocr_ok": true,
+    "ocr_text": "SA EYES\n2026"
+   },
+   "tooling": {
+    "ok": true,
+    "checks": [
+     {
+      "name": "jq_parse",
+      "ok": true,
+      "stdout": "Meta-DGTF"
+     },
+     {
+      "name": "tabulate_render",
+      "ok": true,
+      "preview": "| capability   | available   |\n|--------------|-------------|\n| shell        | yes         |\n| files        | yes         |\n| http         | yes         |\n| desktop      | yes         |\n| ocr          | yes         |\n| uia          | yes         |\n| vision       | yes         |\n| browser      | yes "
+     },
+     {
+      "name": "humanize_time",
+      "ok": true,
+      "text": "2 hours ago"
+     },
+     {
+      "name": "win32_native",
+      "ok": true,
+      "cached": true,
+      "checks": [
+       [
+        "enum_windows",
+        true
+       ],
+       [
+        "find_by_win32",
+        true
+       ],
+       [
+        "set_foreground",
+        true
+       ],
+       [
+        "sendinput_unicode",
+        true
+       ],
+       [
+        "readback_clipboard",
+        true
+       ],
+       [
+        "set_cursor_pos",
+        true
+       ],
+       [
+        "verify_cursor",
+        true
+       ]
+      ]
+     },
+     {
+      "name": "rich_render",
+      "ok": true,
+      "preview": "      SA tool check      \n┌─────────────────┬─────┐\n│ tool            │ ok  │\n├─────────────────┼─────┤\n│ jq_parse        │ yes │\n│ tabulate_render │ yes │\n│ humanize_time   │ yes │\n│ win32_native    │ yes │\n└─────────────────┴─────┘\n"
+     }
+    ],
+    "evidence": {
+     "jq_path": "C:\\Users\\18432\\AppData\\Local\\Microsoft\\WinGet\\Packages\\jqlang.jq_Microsoft.Winget.Source_8wekyb3d8bbwe\\jq.exe",
+     "table": "| capability   | available   |\n|--------------|-------------|\n| shell        | yes         |\n| files        | yes         |\n| http         | yes         |\n| desktop      | yes         |\n| ocr          | yes         |\n| uia          | yes         |\n| vision       | yes         |\n| browser      | yes         |",
+     "humanize": "2 hours ago",
+     "win32": {
+      "window": {
+       "hwnd": 13830682,
+       "title": "SA WIN32 TEST",
+       "class": "TkTopLevel",
+       "pid": 29384
+      },
+      "readback": "SA WIN32 2026"
+     },
+     "rich": "      SA tool check      \n┌─────────────────┬─────┐\n│ tool            │ ok  │\n├─────────────────┼─────┤\n│ jq_parse        │ yes │\n│ tabulate_render │ yes │\n│ humanize_time   │ yes │\n│ win32_native    │ yes │\n└─────────────────┴─────┘\n"
+    },
+    "learning": {
+     "skill": {
+      "id": "skill-ba76adf391",
+      "status": "active"
+     },
+     "facts_recorded": 3
+    },
+    "at": "2026-11-24T02:44:55"
+   },
+   "ok": true
+  },
+  "quiz": {
+   "score": 5,
+   "total": 5,
+   "ok": true,
+   "rows": [
+    {
+     "q": "本机显卡是什么",
+     "ok": true,
+     "expected": [
+      "1660",
+      "GTX"
+     ],
+     "answer": "显卡：IddDesk Device、NVIDIA GeForce GTX 1660 Ti、Honor Virtual Display Device",
+     "domain": "hardware"
+    },
+    {
+     "q": "本机内存多大",
+     "ok": true,
+     "expected": [
+      "GB"
+     ],
+     "answer": "内存：{\"total_gb\": 34.23, \"available_gb\": 16.46}",
+     "domain": "hardware"
+    },
+    {
+     "q": "本机磁盘",
+     "ok": true,
+     "expected": [
+      "D:"
+     ],
+     "answer": "磁盘：C:\\ 28.0GB 可用；D:\\ 273.2GB 可用；E:\\ 166.5GB 可用",
+     "domain": "hardware"
+    },
+    {
+     "q": "底层代码有哪些核心模块",
+     "ok": true,
+     "expected": [
+      "loop.py",
+      "self_kernel.py"
+     ],
+     "answer": "底层代码知识：359 个 Python 文件、186 个类、3332 个函数、200 个入口；核心模块 12 个。报告：D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\SA底层代码学习_20261123.md\n核心模块：loop.py、goal_store.py、safety.py、worktree.py、policy.py、action_governor.py、self_kernel.py、self_iteration.py、learning_agenda.py、host_profile.py",
+     "domain": "code_deep"
+    },
+    {
+     "q": "你学过什么",
+     "ok": true,
+     "expected": [
+      "学习事实",
+      "深度"
+     ],
+     "answer": "我已经积累了 131 条学习事实，当前阶段「开放探索」。覆盖：入口语义、应用目录、body、capability、底层代码、底层原理、compute、跨模块闭环、开发环境、磁盘占用、文档清点、douyin、环境变量、failure_repair、用户目录、目录清点、本机硬件、硬件细节、mcp、网络接口、网络使用、进程细节、运行进程、项目全貌、self、系统服务、服务细节、系统软件、启动任务、工具细节、tools_practice、原理验证。已深读 12 个核心模块。",
+     "domain": "memory"
+    }
+   ]
+  },
+  "remediation": [],
+  "memory": {
+   "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\memory_summary.json",
+   "facts": 131,
+   "domains": {
+    "project": 9,
+    "code": 7,
+    "hardware": 6,
+    "dev": 4,
+    "code_deep": 12,
+    "software": 4,
+    "files": 3,
+    "services": 2,
+    "processes": 1,
+    "network": 1,
+    "docs_inventory": 3,
+    "hardware_detail": 3,
+    "fs_inventory": 2,
+    "tools_detail": 2,
+    "apps_catalog": 1,
+    "services_detail": 1,
+    "verification": 6,
+    "cross_flow": 5,
+    "api_semantics": 2,
+    "process_detail": 2,
+    "network_use": 2,
+    "startup_tasks": 2,
+    "disk_usage": 2,
+    "env_profile": 1,
+    "tools_practice": 3,
+    "failure_repair": 3,
+    "body": 8,
+    "compute": 4,
+    "douyin": 23,
+    "mcp": 1,
+    "capability": 3,
+    "self": 3
+   },
+   "skills": [
+    {
+     "name": "桌面表单填写与提交",
+     "status": "active",
+     "success": 2
+    },
+    {
+     "name": "本机电脑资产盘点",
+     "status": "active",
+     "success": 10
+    },
+    {
+     "name": "DGTF 底层代码地图",
+     "status": "active",
+     "success": 5
+    },
+    {
+     "name": "DGTF 项目全貌地图",
+     "status": "active",
+     "success": 4
+    },
+    {
+     "name": "DGTF 底层原理深读",
+     "status": "active",
+     "success": 13
+    },
+    {
+     "name": "本机工具任务：jq 解析 / tabulate 渲染 / humanize 时间",
+     "status": "retired",
+     "success": 13
+    },
+    {
+     "name": "失败驱动依赖修复：xmltodict",
+     "status": "candidate",
+     "success": 1
+    },
+    {
+     "name": "失败驱动依赖修复：defusedxml",
+     "status": "active",
+     "success": 2
+    },
+    {
+     "name": "失败驱动依赖修复：rg",
+     "status": "candidate",
+     "success": 1
+    },
+    {
+     "name": "抖音创作者中心发布视频（Edge CDP）",
+     "status": "candidate",
+     "success": 1
+    },
+    {
+     "name": "抖音创作者中心发布视频（Edge UI 自动化）",
+     "status": "active",
+     "success": 2
+    },
+    {
+     "name": "本机工具任务：jq 解析 / tabulate 渲染 / humanize 时间",
+     "status": "active",
+     "success": 7
+    }
+   ]
+  },
+  "state": {
+   "runs": 26,
+   "last_run": 1795459488.8922305,
+   "last_quiz": {
+    "score": 5,
+    "total": 5,
+    "ok": true,
+    "rows": [
+     {
+      "q": "本机显卡是什么",
+      "ok": true,
+      "expected": [
+       "1660",
+       "GTX"
+      ],
+      "answer": "显卡：IddDesk Device、NVIDIA GeForce GTX 1660 Ti、Honor Virtual Display Device",
+      "domain": "hardware"
+     },
+     {
+      "q": "本机内存多大",
+      "ok": true,
+      "expected": [
+       "GB"
+      ],
+      "answer": "内存：{\"total_gb\": 34.23, \"available_gb\": 16.46}",
+      "domain": "hardware"
+     },
+     {
+      "q": "本机磁盘",
+      "ok": true,
+      "expected": [
+       "D:"
+      ],
+      "answer": "磁盘：C:\\ 28.0GB 可用；D:\\ 273.2GB 可用；E:\\ 166.5GB 可用",
+      "domain": "hardware"
+     },
+     {
+      "q": "底层代码有哪些核心模块",
+      "ok": true,
+      "expected": [
+       "loop.py",
+       "self_kernel.py"
+      ],
+      "answer": "底层代码知识：359 个 Python 文件、186 个类、3332 个函数、200 个入口；核心模块 12 个。报告：D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\SA底层代码学习_20261123.md\n核心模块：loop.py、goal_store.py、safety.py、worktree.py、policy.py、action_governor.py、self_kernel.py、self_iteration.py、learning_agenda.py、host_profile.py",
+      "domain": "code_deep"
+     },
+     {
+      "q": "你学过什么",
+      "ok": true,
+      "expected": [
+       "学习事实",
+       "深度"
+      ],
+      "answer": "我已经积累了 131 条学习事实，当前阶段「开放探索」。覆盖：入口语义、应用目录、body、capability、底层代码、底层原理、compute、跨模块闭环、开发环境、磁盘占用、文档清点、douyin、环境变量、failure_repair、用户目录、目录清点、本机硬件、硬件细节、mcp、网络接口、网络使用、进程细节、运行进程、项目全貌、self、系统服务、服务细节、系统软件、启动任务、工具细节、tools_practice、原理验证。已深读 12 个核心模块。",
+      "domain": "memory"
+     }
+    ]
+   },
+   "last_practice": {
+    "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice\\roundtrip.txt",
+    "screen": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice\\screen.png",
+    "checks": [
+     {
+      "name": "file_roundtrip",
+      "ok": true,
+      "sha256": "d716a055e908a1ea"
+     },
+     {
+      "name": "screen_observation",
+      "ok": true,
+      "bytes": 436109
+     },
+     {
+      "name": "desktop_observation",
+      "ok": true,
+      "screen": [
+       1920,
+       1080
+      ],
+      "cursor": [
+       578,
+       897
+      ]
+     },
+     {
+      "name": "command_probe",
+      "ok": true,
+      "stdout": "sa-practice-ok"
+     },
+     {
+      "name": "local_eyes",
+      "ok": true,
+      "local_ocr": true,
+      "ocr_text": "SA EYES\n2026"
+     },
+     {
+      "name": "local_hands",
+      "ok": true
+     },
+     {
+      "name": "local_tool_task",
+      "ok": true,
+      "checks": []
+     }
+    ],
+    "eyes_hands": {
+     "schema": "meta_dgtf.eyes_hands.v1",
+     "at": "2026-11-24T02:44:52",
+     "available": {
+      "ok": true,
+      "modules": {
+       "pyautogui": true,
+       "PIL": true,
+       "mss": true,
+       "cv2": true,
+       "rapidocr_onnxruntime": true,
+       "pytesseract": false,
+       "uiautomation": true,
+       "pynput": true
+      },
+      "eyes": true,
+      "local_ocr": true,
+      "hands": true,
+      "at": "2026-11-24T02:44:52"
+     },
+     "eyes": {
+      "ok": true,
+      "screenshot": {
+       "ok": true,
+       "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice\\screen_eye.png",
+       "bytes": 458333,
+       "engine": "mss"
+      },
+      "ocr_test": {
+       "ok": true,
+       "engine": "rapidocr",
+       "text": "SA EYES\n2026",
+       "error": null
+      },
+      "ocr_reads_sa": true
+     },
+     "hands": {
+      "ok": true,
+      "screen": [
+       1920,
+       1080
+      ],
+      "before": [
+       578,
+       897
+      ],
+      "moved": [
+       960,
+       540
+      ]
+     },
+     "window_typing": null,
+     "typing_at": 1795458636.1298313,
+     "ok": true,
+     "local_ocr_ok": true,
+     "ocr_text": "SA EYES\n2026"
+    },
+    "tooling": {
+     "ok": true,
+     "checks": [
+      {
+       "name": "jq_parse",
+       "ok": true,
+       "stdout": "Meta-DGTF"
+      },
+      {
+       "name": "tabulate_render",
+       "ok": true,
+       "preview": "| capability   | available   |\n|--------------|-------------|\n| shell        | yes         |\n| files        | yes         |\n| http         | yes         |\n| desktop      | yes         |\n| ocr          | yes         |\n| uia          | yes         |\n| vision       | yes         |\n| browser      | yes "
+      },
+      {
+       "name": "humanize_time",
+       "ok": true,
+       "text": "2 hours ago"
+      },
+      {
+       "name": "win32_native",
+       "ok": true,
+       "cached": true,
+       "checks": [
+        [
+         "enum_windows",
+         true
+        ],
+        [
+         "find_by_win32",
+         true
+        ],
+        [
+         "set_foreground",
+         true
+        ],
+        [
+         "sendinput_unicode",
+         true
+        ],
+        [
+         "readback_clipboard",
+         true
+        ],
+        [
+         "set_cursor_pos",
+         true
+        ],
+        [
+         "verify_cursor",
+         true
+        ]
+       ]
+      },
+      {
+       "name": "rich_render",
+       "ok": true,
+       "preview": "      SA tool check      \n┌─────────────────┬─────┐\n│ tool            │ ok  │\n├─────────────────┼─────┤\n│ jq_parse        │ yes │\n│ tabulate_render │ yes │\n│ humanize_time   │ yes │\n│ win32_native    │ yes │\n└─────────────────┴─────┘\n"
+      }
+     ],
+     "evidence": {
+      "jq_path": "C:\\Users\\18432\\AppData\\Local\\Microsoft\\WinGet\\Packages\\jqlang.jq_Microsoft.Winget.Source_8wekyb3d8bbwe\\jq.exe",
+      "table": "| capability   | available   |\n|--------------|-------------|\n| shell        | yes         |\n| files        | yes         |\n| http         | yes         |\n| desktop      | yes         |\n| ocr          | yes         |\n| uia          | yes         |\n| vision       | yes         |\n| browser      | yes         |",
+      "humanize": "2 hours ago",
+      "win32": {
+       "window": {
+        "hwnd": 13830682,
+        "title": "SA WIN32 TEST",
+        "class": "TkTopLevel",
+        "pid": 29384
+       },
+       "readback": "SA WIN32 2026"
+      },
+      "rich": "      SA tool check      \n┌─────────────────┬─────┐\n│ tool            │ ok  │\n├─────────────────┼─────┤\n│ jq_parse        │ yes │\n│ tabulate_render │ yes │\n│ humanize_time   │ yes │\n│ win32_native    │ yes │\n└─────────────────┴─────┘\n"
+     },
+     "learning": {
+      "skill": {
+       "id": "skill-ba76adf391",
+       "status": "active"
+      },
+      "facts_recorded": 3
+     },
+     "at": "2026-11-24T02:44:55"
+    },
+    "ok": true
+   },
+   "last_memory": {
+    "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\memory_summary.json",
+    "facts": 131,
+    "domains": {
+     "project": 9,
+     "code": 7,
+     "hardware": 6,
+     "dev": 4,
+     "code_deep": 12,
+     "software": 4,
+     "files": 3,
+     "services": 2,
+     "processes": 1,
+     "network": 1,
+     "docs_inventory": 3,
+     "hardware_detail": 3,
+     "fs_inventory": 2,
+     "tools_detail": 2,
+     "apps_catalog": 1,
+     "services_detail": 1,
+     "verification": 6,
+     "cross_flow": 5,
+     "api_semantics": 2,
+     "process_detail": 2,
+     "network_use": 2,
+     "startup_tasks": 2,
+     "disk_usage": 2,
+     "env_profile": 1,
+     "tools_practice": 3,
+     "failure_repair": 3,
+     "body": 8,
+     "compute": 4,
+     "douyin": 23,
+     "mcp": 1,
+     "capability": 3,
+     "self": 3
+    },
+    "skills": [
+     {
+      "name": "桌面表单填写与提交",
+      "status": "active",
+      "success": 2
+     },
+     {
+      "name": "本机电脑资产盘点",
+      "status": "active",
+      "success": 10
+     },
+     {
+      "name": "DGTF 底层代码地图",
+      "status": "active",
+      "success": 5
+     },
+     {
+      "name": "DGTF 项目全貌地图",
+      "status": "active",
+      "success": 4
+     },
+     {
+      "name": "DGTF 底层原理深读",
+      "status": "active",
+      "success": 13
+     },
+     {
+      "name": "本机工具任务：jq 解析 / tabulate 渲染 / humanize 时间",
+      "status": "retired",
+      "success": 13
+     },
+     {
+      "name": "失败驱动依赖修复：xmltodict",
+      "status": "candidate",
+      "success": 1
+     },
+     {
+      "name": "失败驱动依赖修复：defusedxml",
+      "status": "active",
+      "success": 2
+     },
+     {
+      "name": "失败驱动依赖修复：rg",
+      "status": "candidate",
+      "success": 1
+     },
+     {
+      "name": "抖音创作者中心发布视频（Edge CDP）",
+      "status": "candidate",
+      "success": 1
+     },
+     {
+      "name": "抖音创作者中心发布视频（Edge UI 自动化）",
+      "status": "active",
+      "success": 2
+     },
+     {
+      "name": "本机工具任务：jq 解析 / tabulate 渲染 / humanize 时间",
+      "status": "active",
+      "success": 7
+     }
+    ]
+   },
+   "updated": "2026-11-24T02:44:55",
+   "last_remediation": []
+  }
+ },
+ "consolidate": {
+  "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\memory_summary.json",
+  "facts": 131,
+  "domains": {
+   "project": 9,
+   "code": 7,
+   "hardware": 6,
+   "dev": 4,
+   "code_deep": 12,
+   "software": 4,
+   "files": 3,
+   "services": 2,
+   "processes": 1,
+   "network": 1,
+   "docs_inventory": 3,
+   "hardware_detail": 3,
+   "fs_inventory": 2,
+   "tools_detail": 2,
+   "apps_catalog": 1,
+   "services_detail": 1,
+   "verification": 6,
+   "cross_flow": 5,
+   "api_semantics": 2,
+   "process_detail": 2,
+   "network_use": 2,
+   "startup_tasks": 2,
+   "disk_usage": 2,
+   "env_profile": 1,
+   "tools_practice": 3,
+   "failure_repair": 3,
+   "body": 8,
+   "compute": 4,
+   "douyin": 23,
+   "mcp": 1,
+   "capability": 3,
+   "self": 3
+  },
+  "skills": [
+   {
+    "name": "桌面表单填写与提交",
+    "status": "active",
+    "success": 2
+   },
+   {
+    "name": "本机电脑资产盘点",
+    "status": "active",
+    "success": 10
+   },
+   {
+    "name": "DGTF 底层代码地图",
+    "status": "active",
+    "success": 5
+   },
+   {
+    "name": "DGTF 项目全貌地图",
+    "status": "active",
+    "success": 4
+   },
+   {
+    "name": "DGTF 底层原理深读",
+    "status": "active",
+    "success": 13
+   },
+   {
+    "name": "本机工具任务：jq 解析 / tabulate 渲染 / humanize 时间",
+    "status": "retired",
+    "success": 13
+   },
+   {
+    "name": "失败驱动依赖修复：xmltodict",
+    "status": "candidate",
+    "success": 1
+   },
+   {
+    "name": "失败驱动依赖修复：defusedxml",
+    "status": "active",
+    "success": 2
+   },
+   {
+    "name": "失败驱动依赖修复：rg",
+    "status": "candidate",
+    "success": 1
+   },
+   {
+    "name": "抖音创作者中心发布视频（Edge CDP）",
+    "status": "candidate",
+    "success": 1
+   },
+   {
+    "name": "抖音创作者中心发布视频（Edge UI 自动化）",
+    "status": "active",
+    "success": 2
+   },
+   {
+    "name": "本机工具任务：jq 解析 / tabulate 渲染 / humanize 时间",
+    "status": "active",
+    "success": 7
+   }
+  ]
+ },
+ "status": {
+  "ok": true,
+  "runs": 26,
+  "last_run": 1795459488.8922305,
+  "last_practice": {
+   "file": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice\\roundtrip.txt",
+   "screen": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice\\screen.png",
+   "checks": [
+    {
+     "name": "file_roundtrip",
+     "ok": true,
+     "sha256": "d716a055e908a1ea"
+    },
+    {
+     "name": "screen_observation",
+     "ok": true,
+     "bytes": 436109
+    },
+    {
+     "name": "desktop_observation",
+     "ok": true,
+     "screen": [
+      1920,
+      1080
+     ],
+     "cursor": [
+      578,
+      897
+     ]
+    },
+    {
+     "name": "command_probe",
+     "ok": true,
+     "stdout": "sa-practice-ok"
+    },
+    {
+     "name": "local_eyes",
+     "ok": true,
+     "local_ocr": true,
+     "ocr_text": "SA EYES\n2026"
+    },
+    {
+     "name": "local_hands",
+     "ok": true
+    },
+    {
+     "name": "local_tool_task",
+     "ok": true,
+     "checks": []
+    }
+   ],
+   "eyes_hands": {
+    "schema": "meta_dgtf.eyes_hands.v1",
+    "at": "2026-11-24T02:44:52",
+    "available": {
+     "ok": true,
+     "modules": {
+      "pyautogui": true,
+      "PIL": true,
+      "mss": true,
+      "cv2": true,
+      "rapidocr_onnxruntime": true,
+      "pytesseract": false,
+      "uiautomation": true,
+      "pynput": true
+     },
+     "eyes": true,
+     "local_ocr": true,
+     "hands": true,
+     "at": "2026-11-24T02:44:52"
+    },
+    "eyes": {
+     "ok": true,
+     "screenshot": {
+      "ok": true,
+      "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice\\screen_eye.png",
+      "bytes": 458333,
+      "engine": "mss"
+     },
+     "ocr_test": {
+      "ok": true,
+      "engine": "rapidocr",
+      "text": "SA EYES\n2026",
+      "error": null
+     },
+     "ocr_reads_sa": true
+    },
+    "hands": {
+     "ok": true,
+     "screen": [
+      1920,
+      1080
+     ],
+     "before": [
+      578,
+      897
+     ],
+     "moved": [
+      960,
+      540
+     ]
+    },
+    "window_typing": null,
+    "typing_at": 1795458636.1298313,
+    "ok": true,
+    "local_ocr_ok": true,
+    "ocr_text": "SA EYES\n2026"
+   },
+   "tooling": {
+    "ok": true,
+    "checks": [
+     {
+      "name": "jq_parse",
+      "ok": true,
+      "stdout": "Meta-DGTF"
+     },
+     {
+      "name": "tabulate_render",
+      "ok": true,
+      "preview": "| capability   | available   |\n|--------------|-------------|\n| shell        | yes         |\n| files        | yes         |\n| http         | yes         |\n| desktop      | yes         |\n| ocr          | yes         |\n| uia          | yes         |\n| vision       | yes         |\n| browser      | yes "
+     },
+     {
+      "name": "humanize_time",
+      "ok": true,
+      "text": "2 hours ago"
+     },
+     {
+      "name": "win32_native",
+      "ok": true,
+      "cached": true,
+      "checks": [
+       [
+        "enum_windows",
+        true
+       ],
+       [
+        "find_by_win32",
+        true
+       ],
+       [
+        "set_foreground",
+        true
+       ],
+       [
+        "sendinput_unicode",
+        true
+       ],
+       [
+        "readback_clipboard",
+        true
+       ],
+       [
+        "set_cursor_pos",
+        true
+       ],
+       [
+        "verify_cursor",
+        true
+       ]
+      ]
+     },
+     {
+      "name": "rich_render",
+      "ok": true,
+      "preview": "      SA tool check      \n┌─────────────────┬─────┐\n│ tool            │ ok  │\n├─────────────────┼─────┤\n│ jq_parse        │ yes │\n│ tabulate_render │ yes │\n│ humanize_time   │ yes │\n│ win32_native    │ yes │\n└─────────────────┴─────┘\n"
+     }
+    ],
+    "evidence": {
+     "jq_path": "C:\\Users\\18432\\AppData\\Local\\Microsoft\\WinGet\\Packages\\jqlang.jq_Microsoft.Winget.Source_8wekyb3d8bbwe\\jq.exe",
+     "table": "| capability   | available   |\n|--------------|-------------|\n| shell        | yes         |\n| files        | yes         |\n| http         | yes         |\n| desktop      | yes         |\n| ocr          | yes         |\n| uia          | yes         |\n| vision       | yes         |\n| browser      | yes         |",
+     "humanize": "2 hours ago",
+     "win32": {
+      "window": {
+       "hwnd": 13830682,
+       "title": "SA WIN32 TEST",
+       "class": "TkTopLevel",
+       "pid": 29384
+      },
+      "readback": "SA WIN32 2026"
+     },
+     "rich": "      SA tool check      \n┌─────────────────┬─────┐\n│ tool            │ ok  │\n├─────────────────┼─────┤\n│ jq_parse        │ yes │\n│ tabulate_render │ yes │\n│ humanize_time   │ yes │\n│ win32_native    │ yes │\n└─────────────────┴─────┘\n"
+    },
+    "learning": {
+     "skill": {
+      "id": "skill-ba76adf391",
+      "status": "active"
+     },
+     "facts_recorded": 3
+    },
+    "at": "2026-11-24T02:44:55"
+   },
+   "ok": true
+  },
+  "last_quiz": {
+   "score": 5,
+   "total": 5,
+   "ok": true,
+   "rows": [
+    {
+     "q": "本机显卡是什么",
+     "ok": true,
+     "expected": [
+      "1660",
+      "GTX"
+     ],
+     "answer": "显卡：IddDesk Device、NVIDIA GeForce GTX 1660 Ti、Honor Virtual Display Device",
+     "domain": "hardware"
+    },
+    {
+     "q": "本机内存多大",
+     "ok": true,
+     "expected": [
+      "GB"
+     ],
+     "answer": "内存：{\"total_gb\": 34.23, \"available_gb\": 16.46}",
+     "domain": "hardware"
+    },
+    {
+     "q": "本机磁盘",
+     "ok": true,
+     "expected": [
+      "D:"
+     ],
+     "answer": "磁盘：C:\\ 28.0GB 可用；D:\\ 273.2GB 可用；E:\\ 166.5GB 可用",
+     "domain": "hardware"
+    },
+    {
+     "q": "底层代码有哪些核心模块",
+     "ok": true,
+     "expected": [
+      "loop.py",
+      "self_kernel.py"
+     ],
+     "answer": "底层代码知识：359 个 Python 文件、186 个类、3332 个函数、200 个入口；核心模块 12 个。报告：D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\SA底层代码学习_20261123.md\n核心模块：loop.py、goal_store.py、safety.py、worktree.py、policy.py、action_governor.py、self_kernel.py、self_iteration.py、learning_agenda.py、host_profile.py",
+     "domain": "code_deep"
+    },
+    {
+     "q": "你学过什么",
+     "ok": true,
+     "expected": [
+      "学习事实",
+      "深度"
+     ],
+     "answer": "我已经积累了 131 条学习事实，当前阶段「开放探索」。覆盖：入口语义、应用目录、body、capability、底层代码、底层原理、compute、跨模块闭环、开发环境、磁盘占用、文档清点、douyin、环境变量、failure_repair、用户目录、目录清点、本机硬件、硬件细节、mcp、网络接口、网络使用、进程细节、运行进程、项目全貌、self、系统服务、服务细节、系统软件、启动任务、工具细节、tools_practice、原理验证。已深读 12 个核心模块。",
+     "domain": "memory"
+    }
+   ]
+  },
+  "last_remediation": [],
+  "last_memory": {
+   "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\memory_summary.json",
+   "facts": 131,
+   "domains": {
+    "project": 9,
+    "code": 7,
+    "hardware": 6,
+    "dev": 4,
+    "code_deep": 12,
+    "software": 4,
+    "files": 3,
+    "services": 2,
+    "processes": 1,
+    "network": 1,
+    "docs_inventory": 3,
+    "hardware_detail": 3,
+    "fs_inventory": 2,
+    "tools_detail": 2,
+    "apps_catalog": 1,
+    "services_detail": 1,
+    "verification": 6,
+    "cross_flow": 5,
+    "api_semantics": 2,
+    "process_detail": 2,
+    "network_use": 2,
+    "startup_tasks": 2,
+    "disk_usage": 2,
+    "env_profile": 1,
+    "tools_practice": 3,
+    "failure_repair": 3,
+    "body": 8,
+    "compute": 4,
+    "douyin": 23,
+    "mcp": 1,
+    "capability": 3,
+    "self": 3
+   },
+   "skills": [
+    {
+     "name": "桌面表单填写与提交",
+     "status": "active",
+     "success": 2
+    },
+    {
+     "name": "本机电脑资产盘点",
+     "status": "active",
+     "success": 10
+    },
+    {
+     "name": "DGTF 底层代码地图",
+     "status": "active",
+     "success": 5
+    },
+    {
+     "name": "DGTF 项目全貌地图",
+     "status": "active",
+     "success": 4
+    },
+    {
+     "name": "DGTF 底层原理深读",
+     "status": "active",
+     "success": 13
+    },
+    {
+     "name": "本机工具任务：jq 解析 / tabulate 渲染 / humanize 时间",
+     "status": "retired",
+     "success": 13
+    },
+    {
+     "name": "失败驱动依赖修复：xmltodict",
+     "status": "candidate",
+     "success": 1
+    },
+    {
+     "name": "失败驱动依赖修复：defusedxml",
+     "status": "active",
+     "success": 2
+    },
+    {
+     "name": "失败驱动依赖修复：rg",
+     "status": "candidate",
+     "success": 1
+    },
+    {
+     "name": "抖音创作者中心发布视频（Edge CDP）",
+     "status": "candidate",
+     "success": 1
+    },
+    {
+     "name": "抖音创作者中心发布视频（Edge UI 自动化）",
+     "status": "active",
+     "success": 2
+    },
+    {
+     "name": "本机工具任务：jq 解析 / tabulate 渲染 / humanize 时间",
+     "status": "active",
+     "success": 7
+    }
+   ]
+  },
+  "interval_s": 600.0,
+  "memory_path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\memory_summary.json",
+  "gap_path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\feedback_gaps.jsonl"
+ }
+}

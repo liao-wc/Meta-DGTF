@@ -1,0 +1,13 @@
+{
+ "schema": "dgtf.chatbot_ui.v1",
+ "status": "在线",
+ "model": "deepseek-flash",
+ "balance": "¥23.25 CNY",
+ "models": [
+  "DeepSeek-V4.1-Flash · deepseek-flash",
+  "DeepSeek-V4-Pro · deepseek-v4-pro"
+ ],
+ "message_count": 2,
+ "assistant_text": "我是 Meta-DGTF Chatbot（Meta-DGTF Super Agent v2.16.47，灵魂标识 `mate-dgtf-0-1-ing-v1`），在你授权的本机上运行，负责执行、验证、学习并受控地改进自己。\n\n需要说明的是：我只能通过自身状态确认这套 DGTF 外壳的版本信息，无法读取底层大模型的具体名称与版本号——该信息不在我可访问的状态里。若需要，我可以去查配置文件确认。",
+ "ok": true
+}

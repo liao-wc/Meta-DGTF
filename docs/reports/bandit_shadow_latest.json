@@ -1,0 +1,39 @@
+{
+ "schema": "meta_dgtf.bandit.shadow.v1",
+ "ts": 1795621537.3888063,
+ "note": "影子模式：只模拟若启用会选什么档，未执行任何调度",
+ "bandit_enabled_in_config": false,
+ "state": {
+  "exists": true,
+  "stale": true,
+  "age_days": 40.1
+ },
+ "simulation": {
+  "would_pick": {
+   "rounds": 6
+  },
+  "index": 2,
+  "explore": false,
+  "scores": [
+   -238.9644,
+   -212.4404,
+   -200.4726
+  ],
+  "state_n": [
+   7,
+   3,
+   7
+  ]
+ },
+ "arms": [
+  {
+   "rounds": 3
+  },
+  {
+   "rounds": 4
+  },
+  {
+   "rounds": 6
+  }
+ ]
+}

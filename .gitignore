@@ -109,6 +109,9 @@ docs/abrun_*.log
 # A/B 探针 JSON（数值已汇总进 docs/ab_results.jsonl）
 docs/probe_*.json
 !docs/probe_cover_audit_*.json
+# README 数字校验所依赖的探针/方差证据（可复现，随仓库分发）
+!docs/probe_layer_goals_latest.json
+!docs/probe_variance_20261030.json
 
 # ── 2026-10-25 第二轮：本地模型证据与用户上传文件 ─────────────────────
 # ① 第一轮失败适配器的留档（截断训练；权重按项目口径不入库，config/README 也不跟库）
@@ -118,6 +121,10 @@ dgtf_app/anchors/QQ截图*
 dgtf_app/anchors/image.png.txt
 dgtf_app/anchors/github-recovery-codes.txt
 dgtf_app/anchors/secret key.txt
+# · App 解析的个人 PDF 正文（简历等个人资料）：与上面同一口径，不进公开仓库。
+#   2026-11-28 实测遗留：dgtf_app/anchors/廖威程-简历.pdf.txt 未被任何规则覆盖，
+#   任何 `git add -A` 都会把正文带进公开仓库。
+dgtf_app/anchors/*.pdf.txt
 # ④ 第一轮失败适配器备份（权重不入库；metrics/eval/log 证据已单独跟库）
 llm_sft/_round1_evidence/adapter_*/
 # ③ 本地模型调试用的一次性脚本（_ 前缀 = scratch，不入库）
@@ -144,3 +151,22 @@ _g[0-9]*_sum.txt
 _chief*
 _goal*
 _spawn_supervisor.py
+
+# 本地推理引擎与下载产物（体积大、可重建，不入库）
+# ★ 2026-11-28：改为整个 tools/ 一律忽略。原先逐条列 bin/zip/tar.gz/子目录，
+#   但 llama.cpp 整棵源码树（tools/llama-wackMall-hybrid-full/，约 5136 个文件 /
+#   7.1 GB）与 tools/wackmall_build.log 都没命中，git status 长期挂着一个
+#   5 位数量级的未跟踪目录，任何 `git add -A` 都会把它扫进提交。
+tools/
+
+# ── 2026-11-28 开源整理：本地大文件 / 临时产物 / 测试数据 ──────────
+/*.zip
+/bin.b
+@AutomationLog.txt
+knowledge_test*/
+.pytest_cache/
+docs/human_signoff_pending/
+_tmp_*
+_selftest_*.out
+_fg_*.out
+

@@ -1,0 +1,32 @@
+{
+ "schema": "dgtf.douyin_round21.v1",
+ "at": "2026-11-24T01:18:00+08:00",
+ "app": "2.16.68",
+ "account": {
+  "douyin_id": "56194174820",
+  "user": "用户688425845903"
+ },
+ "video": "docs/reports/douyin_day1_video_20261124.mp4",
+ "desktop_app": "profile navigable; no publish entry observed",
+ "creator_web": {
+  "url": "https://creator.douyin.com/creator-micro/content/upload",
+  "title": "抖音创作者中心",
+  "login_page": true,
+  "verification": [
+   "手机刷脸验证",
+   "接收短信验证码",
+   "发送短信验证"
+  ],
+  "reason": "抖音要求本人身份验证；需要用户在本机 Edge 窗口完成"
+ },
+ "browser_session": {
+  "exe": "msedge",
+  "remote_debugging": "127.0.0.1:9223",
+  "profile": "D:\\DGTF_cache\\sa_edge_profile2",
+  "pid": 10464
+ },
+ "published": false,
+ "human_action_required": true,
+ "screenshot": "docs\\reports\\douyin_creator_verification_20261124.png",
+ "next": "用户完成身份验证后，SA 通过 CDP 接管同一 Edge 会话，上传视频并填写发布信息"
+}

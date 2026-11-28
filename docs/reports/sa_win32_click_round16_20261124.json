@@ -1,0 +1,64 @@
+{
+ "click": {
+  "ok": true,
+  "checks": [
+   {
+    "name": "find_click_window",
+    "ok": true
+   },
+   {
+    "name": "find_native_buttons",
+    "ok": true,
+    "count": 2
+   },
+   {
+    "name": "bm_click_message",
+    "ok": true
+   },
+   {
+    "name": "sendinput_mouse_click",
+    "ok": true
+   },
+   {
+    "name": "mouse_click_effect",
+    "ok": true
+   },
+   {
+    "name": "postmessage_close",
+    "ok": true
+   }
+  ],
+  "buttons": [
+   {
+    "hwnd": 7603784,
+    "class": "WindowsForms10.BUTTON.app.0.1224e19_r8_ad1",
+    "title": "MSG CLICK"
+   },
+   {
+    "hwnd": 4654678,
+    "class": "WindowsForms10.BUTTON.app.0.1224e19_r8_ad1",
+    "title": "MOUSE CLICK"
+   }
+  ],
+  "_at_epoch": 1795452307.649066
+ },
+ "chat": {
+  "ok": true,
+  "user": {
+   "seq": 199,
+   "id": "msg-e8846389d990",
+   "role": "user",
+   "text": "底层鼠标点击和控件点击，验证 BM_CLICK",
+   "kind": "chat",
+   "refs": [],
+   "ts": "2026-11-24T00:45:07",
+   "epoch": 1795452307.676237
+  },
+  "reply": "Win32 点击：通过；检查 find_click_window=ok、find_native_buttons=ok、bm_click_message=ok、sendinput_mouse_click=ok、mouse_click_effect=ok、postmessage_close=ok",
+  "official": {},
+  "message": {
+   "role": "sa",
+   "text": "Win32 点击：通过；检查 find_click_window=ok、find_native_buttons=ok、bm_click_message=ok、sendinput_mouse_click=ok、mouse_click_effect=ok、postmessage_close=ok"
+  }
+ }
+}

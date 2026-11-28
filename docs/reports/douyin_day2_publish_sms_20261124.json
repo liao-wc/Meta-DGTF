@@ -1,0 +1,14 @@
+{
+ "schema": "dgtf.douyin_day2_publish_sms.v1",
+ "at": "2026-11-24T02:31:08+08:00",
+ "title": "Day 02：我把第一条发错了，现在给你看真实屏幕",
+ "video": "docs/reports/douyin_day2_real_video_20261124.mp4",
+ "gate_score": 85,
+ "gate_pass": true,
+ "status": "publish_clicked_sms_verification_required",
+ "phone": "132******30",
+ "note": "已上传、填标题/描述/选择内容由AI生成；点发布后抖音要求本人短信验证码。",
+ "screenshot": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\douyin_day2_publish_sms_20261124.png",
+ "published": false,
+ "human_action_required": true
+}

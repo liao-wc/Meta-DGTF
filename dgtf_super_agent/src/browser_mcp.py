@@ -1,0 +1,210 @@
+# -*- coding: utf-8 -*-
+"""Browser MCP bridge for the already logged-in Edge.
+
+Uses the local WorkBuddy browser-use MCP server (stdio) to claim the existing
+creator-center tab, read its visible DOM and operate it without OCR clicks.
+"""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+
+from .mcp_client import MCPClient
+
+EXE = Path(os.path.expanduser(
+    "~/.workbuddy/plugins/cache/workbuddy-browser-use/browser-use/"
+    "1.2.1/bin/browser-mcp.exe"))
+
+
+def available() -> dict:
+    return {"ok": EXE.is_file(), "exe": str(EXE)}
+
+
+def _client(timeout: int = 60) -> MCPClient:
+    return MCPClient("browser", [str(EXE)], timeout=timeout)
+
+
+def _parse(r: dict):
+    try:
+        d = json.loads(r.get("output") or "{}")
+        return d.get("result", d)
+    except Exception:
+        return r.get("output")
+
+
+def call(tool: str, args=None, timeout: int = 60) -> dict:
+    c = _client(timeout)
+    try:
+        c.start()
+        r = c.call_tool(tool, args or {})
+        return {"ok": bool(r.get("ok")), "tool": tool,
+                "result": _parse(r), "raw": r.get("output", "")[:6000]}
+    finally:
+        c.close()
+
+
+def browsers() -> dict:
+    c = _client(40)
+    try:
+        tools = c.start()
+        names = [t.get("name") for t in tools]
+        r = c.call_tool("browsers_list", {})
+        return {"ok": bool(r.get("ok")), "tools": names,
+                "browsers": _parse(r)}
+    finally:
+        c.close()
+
+
+def creator_tab() -> dict:
+    """Observe user tabs, claim the creator-center tab, return it."""
+    c = _client(60)
+    try:
+        c.start()
+        r = c.call_tool("user_open_tabs", {"browser_id": 1})
+        tabs = _parse(r) or []
+        if isinstance(tabs, dict):
+            tabs = tabs.get("tabs") or []
+        tab = next((x for x in tabs
+                    if "creator.douyin.com" in str(x.get("url") or "")), None)
+        if not tab:
+            return {"ok": False, "error": "creator_tab_not_found", "tabs": tabs}
+        tid = int(tab.get("tab_id"))
+        cl = c.call_tool("tabs_claim", {"browser_id": 1, "tab_id": tid})
+        if not cl.get("ok"):
+            return {"ok": False, "error": "claim_failed", "raw": cl.get("output")}
+        return {"ok": True, "browser_id": 1, "tab_id": tid,
+                "title": tab.get("title"), "url": tab.get("url")}
+    finally:
+        c.close()
+
+
+def _claim_in(c: MCPClient) -> dict:
+    r = c.call_tool("user_open_tabs", {"browser_id": 1})
+    tabs = _parse(r) or []
+    if isinstance(tabs, dict):
+        tabs = tabs.get("tabs") or []
+    tab = next((x for x in tabs
+                if "creator.douyin.com" in str(x.get("url") or "")), None)
+    if not tab:
+        return {"ok": False, "error": "creator_tab_not_found"}
+    tid = int(tab.get("tab_id"))
+    cl = c.call_tool("tabs_claim", {"browser_id": 1, "tab_id": tid})
+    if not cl.get("ok"):
+        return {"ok": False, "error": "claim_failed", "raw": cl.get("output")}
+    return {"ok": True, "browser_id": 1, "tab_id": tid,
+            "title": tab.get("title"), "url": tab.get("url")}
+
+
+def creator_dom() -> dict:
+    c = _client(60)
+    try:
+        c.start()
+        tab = _claim_in(c)
+        if not tab.get("ok"):
+            return tab
+        r = c.call_tool("dom_cua_get_visible_dom",
+                        {"browser_id": 1, "tab_id": tab["tab_id"]})
+        return {"ok": bool(r.get("ok")), "result": _parse(r), "raw": r.get("output", "")[:12000]}
+    finally:
+        c.close()
+
+
+def creator_click(node_id: str) -> dict:
+    c = _client(60)
+    try:
+        c.start()
+        tab = _claim_in(c)
+        if not tab.get("ok"):
+            return tab
+        r = c.call_tool("dom_cua_click", {"browser_id": 1,
+                                          "tab_id": tab["tab_id"],
+                                          "node_id": str(node_id)})
+        return {"ok": bool(r.get("ok")), "result": _parse(r), "raw": r.get("output", "")[:3000]}
+    finally:
+        c.close()
+
+
+def creator_type(text: str) -> dict:
+    c = _client(60)
+    try:
+        c.start()
+        tab = _claim_in(c)
+        if not tab.get("ok"):
+            return tab
+        r = c.call_tool("dom_cua_type", {"browser_id": 1,
+                                         "tab_id": tab["tab_id"],
+                                         "text": str(text)})
+        return {"ok": bool(r.get("ok")), "result": _parse(r), "raw": r.get("output", "")[:3000]}
+    finally:
+        c.close()
+
+
+
+
+def creator_click_text(text: str, timeout: int = 60) -> dict:
+    """Capture DOM and click the node whose visible text exactly contains text, in one session."""
+    import re
+    c = _client(timeout)
+    try:
+        c.start()
+        tab = _claim_in(c)
+        if not tab.get("ok"):
+            return tab
+        r = c.call_tool("dom_cua_get_visible_dom",
+                        {"browser_id": 1, "tab_id": tab["tab_id"]})
+        d = _parse(r) or {}
+        snap = str((d or {}).get("snapshot") or "")
+        target = None
+        for m in re.finditer(r"<[^>]*node_id=(\d+)[^>]*>(.*?)</[^>]+>", snap, re.S):
+            body = re.sub(r"<[^>]+>", "", m.group(2)).strip()
+            if text and text in body:
+                target = m.group(1)
+                break
+        if not target:
+            return {"ok": False, "error": "text_not_found", "text": text,
+                    "snapshot": snap[:1600]}
+        r2 = c.call_tool("dom_cua_click", {"browser_id": 1,
+                                           "tab_id": tab["tab_id"],
+                                           "node_id": target})
+        return {"ok": bool(r2.get("ok")), "node_id": target, "text": text,
+                "result": _parse(r2), "raw": r2.get("output", "")[:3000]}
+    finally:
+        c.close()
+
+
+def goto(url: str, browser_id: int = 1, tab_id: int = 1) -> dict:
+    return call("tab_goto", {"browser_id": browser_id, "tab_id": tab_id,
+                             "url": str(url)})
+
+
+def dom(browser_id: int = 1, tab_id: int = 1) -> dict:
+    return call("dom_cua_get_visible_dom",
+                {"browser_id": browser_id, "tab_id": tab_id})
+
+
+def click(node_id: str, browser_id: int = 1, tab_id: int = 1) -> dict:
+    return call("dom_cua_click", {"browser_id": browser_id, "tab_id": tab_id,
+                                  "node_id": str(node_id)})
+
+
+def type_text(text: str, browser_id: int = 1, tab_id: int = 1) -> dict:
+    return call("dom_cua_type", {"browser_id": browser_id, "tab_id": tab_id,
+                                 "text": str(text)})
+
+
+def status() -> dict:
+    try:
+        b = browsers()
+        if not b.get("ok"):
+            return {"ok": False, "error": "mcp_browser_unavailable", "raw": b}
+        out = {"ok": True, "exe": str(EXE), "browsers": b.get("browsers"),
+               "tool_count": len(b.get("tools") or [])}
+        return out
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (type(exc).__name__, str(exc)[:300])}
+
+
+__all__ = ["available", "call", "browsers", "creator_tab", "creator_dom",
+           "creator_click", "creator_click_text", "creator_type", "goto", "dom", "click",
+           "type_text", "status", "EXE"]

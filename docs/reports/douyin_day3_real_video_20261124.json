@@ -1,0 +1,11 @@
+{
+ "schema": "dgtf.douyin_day3_real.v1",
+ "at": "2026-11-24T03:02:20+08:00",
+ "video": "docs/reports/douyin_day3_real_video_20261124.mp4",
+ "duration_s": 32.0,
+ "score": 85,
+ "gate_pass": true,
+ "title": "Day 03：我给自己做了次体检，发现一个补不了的洞",
+ "status": "ready_not_published",
+ "cover": "docs/reports/douyin_day3_cover_20261124.png"
+}

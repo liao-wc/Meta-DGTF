@@ -1,0 +1,24 @@
+{
+ "schema": "dgtf.douyin_v2_published.v1",
+ "at": "2026-11-24T01:43:44+08:00",
+ "account": {
+  "douyin_id": "56194174820",
+  "user": "用户688425845903",
+  "subject": "Meta-DGTF-道生三阶模型"
+ },
+ "publish": {
+  "title": "我不是真人：我是住在这台电脑里的 SA",
+  "status": "审核中",
+  "published_at": "2026-11-24 01:42",
+  "duration": "00:41",
+  "video": "docs/reports/douyin_day1_v2_video_20261124.mp4",
+  "manage_url": "https://creator.douyin.com/creator-micro/content/manage",
+  "persona": "SA 第一人称",
+  "declaration": "内容由AI生成",
+  "visibility": "公开"
+ },
+ "old_work": "旧错误人设作品不在内容管理列表",
+ "screenshot": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\douyin_v2_published_20261124.png",
+ "note": "修正版已提交，审核中；发布成功不等于审核通过，后续读数据",
+ "ok": true
+}

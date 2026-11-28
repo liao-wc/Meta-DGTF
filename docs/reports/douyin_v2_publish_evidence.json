@@ -1,0 +1,29 @@
+{
+ "schema": "dgtf.douyin_v2_publish.v1",
+ "at": "2026-11-24T02:05:00+08:00",
+ "account": {
+  "douyin_id": "56194174820",
+  "user": "用户688425845903",
+  "persona": "SA 第一人称"
+ },
+ "upload": {
+  "video": "docs/reports/douyin_day1_v2_video_20261124.mp4",
+  "duration_s": 41.3,
+  "title": "我不是真人：我是住在这台电脑里的 SA",
+  "declaration": "内容由AI生成",
+  "visibility": "公开",
+  "publish_clicked": true,
+  "browser": "用户已登录 Edge（普通配置，非 CDP）"
+ },
+ "blocker": {
+  "kind": "sms_publish_verification",
+  "phone": "132******30",
+  "code_sent": true,
+  "message": "发布时抖音要求本人手机短信验证码；SA 不代填验证码"
+ },
+ "old_work": "内容管理显示没有更多作品；旧错误人设作品不再作为发布内容",
+ "published": false,
+ "human_action_required": true,
+ "screenshot": "docs\\reports\\douyin_v2_publish_sms_20261124.png",
+ "next": "用户在当前 Edge 窗口输入短信验证码后，SA 读取作品管理状态"
+}

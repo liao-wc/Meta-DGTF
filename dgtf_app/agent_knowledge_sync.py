@@ -4,6 +4,7 @@
 只做本地追踪：
   读取 dgtf_memory/agent_knowledge.jsonl
   筛出 triage in (actionable, evaluate, observe)
+  再过标题长度/模板黑名单/query-title 相关性/applicability 门控，拒收项计入 sync() 的 rejected 统计
   生成 dgtf_memory/dsh_proposals/prop-kn-<fingerprint>.json
 不修改源码、不调用 LLM、不发网络请求。
 
@@ -17,6 +18,7 @@ import json
 import os
 import tempfile
 import time
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -24,14 +26,92 @@ KNOWLEDGE = ROOT / "dgtf_memory" / "agent_knowledge.jsonl"
 PROPOSAL_DIR = ROOT / "dgtf_memory" / "dsh_proposals"
 TARGET_TRIAGES = ("actionable", "evaluate", "observe")
 PRIORITY = {"actionable": 0, "evaluate": 1, "observe": 2}
+# 去噪门控：过短/过长标题、反爬/登录/备考模板页、低适用条目都不生成提案。
+# low 仍保留在知识库中，可人工复查；sync 返回 rejected 样本供抽样，避免误杀。
+MIN_TITLE_LEN = 8
+MAX_TITLE_LEN = 180
+OK_APPLICABILITY = ("high", "medium")
+TITLE_BLOCKLIST = (
+    "验证码", "访问验证", "安全验证", "人机验证", "请完成验证",
+    "javascript is disabled", "enable javascript", "just a moment",
+    "access denied", "captcha", "403 forbidden", "404 not found",
+    "page not found", "页面不存在", "微信公众平台", "扫码登录",
+    "备考", "题库", "模拟试题", "历年真题", "考试大纲", "复习资料",
+    "<table", "更新记录",
+)
+# query 是任务上下文（而非主题检索）时，标题必须带技术/工程词；否则多是检索器
+# 顺手抓来的政务/公文/生活页。正常主题 query 不做该判断，避免误杀长尾。
+GENERIC_QUERY_HINTS = (
+    "检查工作区", "总结工作区", "当前子任务", "前序结果", "失败目标",
+    "可参考历史成功经验",
+)
+TECH_TITLE_HINTS = (
+    "python", "java", "javascript", "typescript", "c#", "c++", "rust",
+    "programming", "code", "software", "developer", "database", "network",
+    "security", "cloud", "model", "agent", "api", "sdk", "json", "yaml",
+    "sql", "http", "https", "tcp", "udp", "linux", "windows", "android",
+    "ios", "docker", "kubernetes", "git", "aws", "azure", "server", "cache",
+    "queue", "token", "prompt", "rag", "gpu", "cpu",
+    "云计算", "云原生", "服务器", "数据库", "网络", "操作系统", "代码",
+    "脚本", "框架", "编译", "部署", "配置", "监控", "日志", "性能",
+    "并发", "缓存", "队列", "协议", "加密", "证书", "终端", "进程",
+    "线程", "文件", "目录", "命令行", "浏览器", "算法", "模型", "训练",
+    "推理", "微调", "向量", "检索", "知识库", "人工智能", "机器学习",
+    "深度学习", "大模型", "智能体", "内存", "磁盘", "测试", "架构",
+    "数据", "信息安全", "网络安全", "安全漏洞", "权限", "接口", "前端",
+    "后端", "编程", "开发", "运维", "软件", "硬件", "芯片", "算力",
+)
+OFFTOPIC_TITLE_HINTS = (
+    "人民政府", "政务", "政协", "人大", "委员会", "办公厅", "研究院",
+    "申遗", "遗址", "文化遗产", "非遗", "公报", "党建", "党委", "总书记",
+    "申报", "工作要点", "实施方案", "批复", "通知公告",
+)
+
+
+def _query_title_irrelevant(query: str, title: str) -> bool:
+    """query-title 相关性粗筛：拒收通用巡检 query 抓来的无关政务/生活页。"""
+    low_title = title.lower()
+    low_query = query.lower()
+    if any(k in low_title for k in OFFTOPIC_TITLE_HINTS) and not any(
+            k in low_title for k in TECH_TITLE_HINTS):
+        return True
+    if any(k in low_query for k in GENERIC_QUERY_HINTS):
+        if not any(k in low_title for k in TECH_TITLE_HINTS):
+            return True
+    return False
+
+
+def _gate(row: dict) -> str:
+    """返回空串表示通过，否则返回拒收原因。"""
+    title = " ".join(str(row.get("title") or "").split())
+    if len(title) < MIN_TITLE_LEN:
+        return "title_too_short"
+    if len(title) > MAX_TITLE_LEN:
+        return "title_too_long"
+    low = title.lower()
+    for pat in TITLE_BLOCKLIST:
+        if pat in low:
+            return "template_blocklist"
+    if _query_title_irrelevant(str(row.get("query") or ""), title):
+        return "query_title_irrelevant"
+    app = str(row.get("applicability") or "").strip().lower()
+    if app not in OK_APPLICABILITY:
+        return "applicability_%s" % (app or "missing")
+    return ""
 
 
 def _rows():
+    """读取候选项并按门控过滤。
+
+    返回 (通过门控的行, 被拒样本)。拒收只统计 triage 命中的候选，
+    避免把「本就不追踪」的条目算进去；样本供人工抽样复核是否误杀。
+    """
     out = []
+    rejected = []
     try:
         text = KNOWLEDGE.read_text(encoding="utf-8", errors="replace")
     except OSError:
-        return out
+        return out, rejected
     for ln in text.splitlines():
         ln = ln.strip()
         if not ln:
@@ -40,11 +120,23 @@ def _rows():
             rec = json.loads(ln)
         except ValueError:
             continue
-        if isinstance(rec, dict) and str(rec.get("triage") or "") in TARGET_TRIAGES:
-            out.append(rec)
+        if not isinstance(rec, dict):
+            continue
+        if str(rec.get("triage") or "") not in TARGET_TRIAGES:
+            continue
+        reason = _gate(rec)
+        if reason:
+            rejected.append({
+                "title": str(rec.get("title") or "")[:120],
+                "triage": str(rec.get("triage") or ""),
+                "applicability": str(rec.get("applicability") or ""),
+                "reason": reason,
+            })
+            continue
+        out.append(rec)
     out.sort(key=lambda r: (PRIORITY.get(str(r.get("triage")), 9),
                             str(r.get("title") or "")))
-    return out
+    return out, rejected
 
 
 def stable_key(row: dict) -> str:
@@ -148,9 +240,10 @@ def sync(limit: int = 5) -> dict:
     except (TypeError, ValueError):
         limit = 5
     existing = _scan_existing()
+    rows, rejected = _rows()
     created = skipped = superseded = 0
     made = []
-    for row in _rows():
+    for row in rows:
         key = stable_key(row)
         fp = fingerprint(row)
         pid = "prop-kn-" + fp[:16]
@@ -179,8 +272,12 @@ def sync(limit: int = 5) -> dict:
         made.append({"id": pid, "triage": rec["knowledge_triage"],
                      "title": rec["task"]["title"]})
         created += 1
-    return {"ok": True, "target": len(_rows()), "created": created,
-            "skipped": skipped, "superseded": superseded,
+    reasons = Counter(x["reason"] for x in rejected)
+    return {"ok": True, "target": len(rows), "scanned": len(rows) + len(rejected),
+            "rejected": len(rejected),
+            "rejected_by_reason": dict(reasons),
+            "rejected_samples": rejected[:8],
+            "created": created, "skipped": skipped, "superseded": superseded,
             "proposals": made, "ts": time.time()}
 
 

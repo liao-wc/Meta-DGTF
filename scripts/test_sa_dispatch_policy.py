@@ -37,10 +37,32 @@ def test_write_intent_distinguished():
 
 
 def test_chain_quality_first():
-    """无 prefer 时，最高质量后端（remote）排第一。"""
+    """无 prefer 时，**可用的**最高质后端排第一。
+
+    【为什么不再写死 remote】remote quality=5 最高，但云端余额不足（402）
+    时它 available()=False，正确行为是让 quality=4 的 workbuddy_chat / dsh
+    上位。写死 remote 会把「正确降级」误判成回归。这里锁的是排序规则本身：
+      · 链首 quality == 所有可用后端里的 maximum
+      · 本地兜底（mission/local）不得抢首
+      · remote 一旦恢复可用，必须立刻回到链首（条件断言，仍有牙）
+    """
     p = plan("你好", {}, REG)
     assert p["chain"], "调度链为空"
-    assert p["chain"][0] == "remote", "最高质后端未排第一：%s" % p["chain"][:3]
+    unavailable = {str(x.get("name")) for x in (p.get("unavailable") or [])}
+    cands = [b for b in REG.all() if b.name not in unavailable]
+    assert cands, "可用后端集合为空，判据无对象可测"
+    best_q = max(int(getattr(b, "quality", 0) or 0) for b in cands)
+    first = REG.get(p["chain"][0])
+    assert first is not None, "链首后端不在注册表：%s" % p["chain"][0]
+    assert int(getattr(first, "quality", 0) or 0) >= best_q, \
+        "最高质可用后端未排第一：chain=%s best_q=%s unavailable=%s" % (
+            p["chain"][:3], best_q, sorted(unavailable))
+    assert p["chain"][0] not in ("mission", "local"), \
+        "本地兜底后端抢首：%s" % p["chain"][:3]
+    # remote 可用时仍必须排第一（云端恢复后这一支自动生效）
+    if "remote" not in unavailable:
+        assert p["chain"][0] == "remote", \
+            "remote 可用却未排第一：%s" % p["chain"][:3]
 
 
 def test_chain_task_has_tool_backends():

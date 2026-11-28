@@ -8,6 +8,116 @@ Reusable rules:
 """
 from __future__ import annotations
 
+# ── 可插拔质量真值源（quality judge）────────────────────────────────
+# 契约：judge(answer, quality, closure, ctx) -> {"negative","reason","score"}
+# 默认 judge=None ⇒ 完全走原有规则，零行为差；注入后结论取并集并留痕来源。
+QUALITY_JUDGE_SCHEMA = "dgtf.quality_judge.v1"
+
+
+def _quality_judge_rule(answer: str, quality: dict = None,
+                        closure: dict = None, ctx: dict = None) -> dict:
+    """内置规则真值源：与 native_contract_review 原有规则同源。"""
+    a = str(answer or "")
+    q = dict(quality or {})
+    c = dict(closure or {})
+    checks = dict(q.get("checks") or {})
+    need = ("decision", "actions", "not_do", "residual_risks", "provenance")
+    reasons = []
+    if not a.strip():
+        reasons.append("答案为空")
+    if float(q.get("score") or 0) < 70:
+        reasons.append("quality<%s" % q.get("score"))
+    if not all(c.get(k) for k in need):
+        reasons.append("closure 不完整")
+    if checks and not bool(checks.get("not_process", True)):
+        reasons.append("过程性文本")
+    return {"negative": bool(reasons), "reason": "；".join(reasons),
+            "score": q.get("score")}
+
+
+_QUALITY_JUDGE_BUILTIN = {"rule": _quality_judge_rule}
+
+
+def deterministic_fastpath(fn, answer, quality=None, closure=None,
+                           ctx=None):
+    """[方向 C] 确定性短路包装：内置规则**已判否**时不再调外部真值源。
+
+    ★ 为什么只在「判否」方向短路：判过必须经外部真值源确认，否则会违反
+      「零 LLM 不许判达成」红线（规则判过 ≠ 质量达标）。判否是保守方向，
+      跳过昂贵的 LLM 复核不会放过一个坏答案 —— 只会更早拦下它。
+    ★ 纯增量：返回 (judge_callable, fastpath_info)。调用方 opt-in 才用；
+      默认路径不受影响。短路留痕 info["short_circuited"]。
+
+    Usage:
+        real_judge, info = deterministic_fastpath(my_llm_judge, ans, q, c)
+        out = native_contract_review(ans, q, c, judge=real_judge)
+        out["deterministic_fastpath"] = info
+    """
+    rule = _quality_judge_rule(answer, quality, closure, ctx)
+    info = {"schema": "dgtf.deterministic_fastpath.v1",
+            "short_circuited": bool(rule["negative"]),
+            "rule_reason": str(rule.get("reason") or "")[:500],
+            "external_judge_calls": 0}
+
+    if rule["negative"]:
+        def _short(a, q, c, cx):
+            return {"negative": True,
+                    "reason": "确定性短路（规则已判否，未调外部真值源）：%s"
+                              % rule.get("reason"),
+                    "score": rule.get("score")}
+        return _short, info
+
+    def _with_counter(a, q, c, cx):
+        info["external_judge_calls"] = int(info["external_judge_calls"]) + 1
+        return fn(a, q, c, cx)
+
+    return _with_counter, info
+
+
+def resolve_quality_judge(judge=None, registry=None):
+    """解析质量真值源 → (fn, source, note)。纯函数，不执行 judge。
+
+    None → (None, "default", "")，零行为差；
+    callable → (judge, "injected:callable", "")；
+    "rule" → 内置规则源；registry 命中 → 注入源；未知 → fn=None + note。
+    """
+    if judge is None:
+        return None, "default", ""
+    if callable(judge):
+        return judge, "injected:callable", ""
+    name = str(judge or "").strip()
+    reg = dict(_QUALITY_JUDGE_BUILTIN)
+    if isinstance(registry, dict):
+        reg.update(registry)
+    fn = reg.get(name)
+    if fn is None:
+        if not name:
+            return None, "default", ""
+        return None, "unresolved:" + name, "未登记的质量真值源：" + name
+    src = ("builtin:" if name in _QUALITY_JUDGE_BUILTIN else "injected:") + name
+    return fn, src, ""
+
+
+def _run_quality_judge(fn, answer, quality, closure, ctx, source):
+    """执行真值源；异常/非 dict 留痕并降级规则源，绝不静默判过。"""
+    row = {"schema": QUALITY_JUDGE_SCHEMA, "source": source,
+           "negative": False, "reason": "", "score": None, "error": ""}
+    try:
+        verdict = fn(answer, quality, closure, ctx)
+        if not isinstance(verdict, dict):
+            row["error"] = "真值源返回值不是 dict：%s" % type(verdict).__name__
+            verdict = _quality_judge_rule(answer, quality, closure, ctx)
+        row["negative"] = bool(verdict.get("negative"))
+        row["reason"] = str(verdict.get("reason") or "")[:1000]
+        row["score"] = verdict.get("score")
+    except Exception as exc:  # noqa: BLE001
+        row["error"] = "%s: %s" % (type(exc).__name__, str(exc)[:200])
+        verdict = _quality_judge_rule(answer, quality, closure, ctx)
+        row["negative"] = bool(verdict.get("negative"))
+        row["reason"] = "降级规则源：" + str(verdict.get("reason") or "")[:1000]
+    return row
+
+
 NEGATIVE_MARKERS = (
     "复核未通过", "不通过", "未通过", "任务未完成", "未完成关键",
     "存在关键遗漏", "关键步骤缺失", "答案不完整", "答案截断",
@@ -196,12 +306,17 @@ def full_power_review_and_repair(task: str, answer: str, max_repairs: int = 1) -
 
 
 def native_contract_review(answer: str, quality: dict = None,
-                           closure: dict = None) -> dict:
+                           closure: dict = None, judge=None,
+                           registry: dict = None, ctx: dict = None) -> dict:
     """Native-aware review: contract/quality pass is the review signal.
 
     Used for dgtf_native when its four-layer contracts, closure and quality
     rubric are complete. Avoids LLM review killing an honest "insufficient
     evidence" answer while still rejecting empty/process/placeholder output.
+
+    ★ judge 可插拔：默认 None 时本函数行为与旧版逐字段一致（零行为差）；
+      注入后外部真值源的 negative 与内置规则取并集，来源写进 quality_judge，
+      异常/非 dict 留痕并降级规则源，绝不静默判过。
     """
     a = str(answer or "")
     q = dict(quality or {})
@@ -220,8 +335,23 @@ def native_contract_review(answer: str, quality: dict = None,
     negative = bool(reasons)
     review = ("native 契约复核未通过：" + "；".join(reasons)
               if negative else "native 契约复核通过：四层契约/closure/quality 完整")
-    return {"answer": a, "reviews": [{"attempt": 0, "review": review,
-                                      "negative": negative}],
-            "repairs": [], "review_repairs": 0, "repair_deltas": [],
-            "negative": negative, "full_power": True, "native_aware": True,
-            "quality": q}
+    out = {"answer": a, "reviews": [{"attempt": 0, "review": review,
+                                     "negative": negative}],
+           "repairs": [], "review_repairs": 0, "repair_deltas": [],
+           "negative": negative, "full_power": True, "native_aware": True,
+           "quality": q}
+    if judge is None:
+        return out
+    fn, source, note = resolve_quality_judge(judge, registry)
+    row = _run_quality_judge(fn, a, q, c, dict(ctx or {}), source) if fn else {
+        "schema": QUALITY_JUDGE_SCHEMA, "source": source, "negative": False,
+        "reason": note, "score": None, "error": note}
+    row["note"] = note
+    out["quality_judge"] = row
+    if row["negative"]:
+        out["negative"] = True
+        out["reviews"].append({"attempt": 1,
+                               "review": "质量真值源未通过（%s）：%s"
+                                         % (source, row["reason"]),
+                               "negative": True})
+    return out

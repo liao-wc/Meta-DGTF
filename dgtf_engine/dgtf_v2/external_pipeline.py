@@ -188,6 +188,10 @@ def _guardian(q, ans, val):
             m["runner"] = "model-fallback"
             m["agent_session_id"] = ""
             m["reason"] = "App DSH headless 不可用/未返回有效 JSON；" + str(m.get("reason") or "")
+            # ★ 2026-11-24：降级运行也必须留结构化自评（否则下游只看到空 dict）。
+            m.setdefault("self_eval", {
+                "label": "unsolved",
+                "reason": "guardian 降级运行（model-fallback），未做模型自评"})
         return m
     return _guardian_model(q, ans, val)
 
@@ -240,6 +244,10 @@ def _guardian_model(q, ans, val):
     except Exception as e:  # noqa: BLE001
         return {"status": "error", "reason": "guardian_error:" + str(e)[:160],
                 "authority": "dsh_agent_guardian",
+                # ★ 错误也要留痕：没自评就显式说"没自评 + 为什么"，不留空。
+                "self_eval": {"label": "unsolved",
+                              "reason": "guardian 未完成自评（error: %s）"
+                                        % str(e)[:120]},
                 "completed_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
 
 

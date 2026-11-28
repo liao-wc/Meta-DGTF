@@ -1,15 +1,15 @@
 {
  "schema": "dgtf.release_process.v1",
- "ts": 1794815421.0977154,
- "iso": "2026-11-16T15:50:21",
+ "ts": 1795457009.557328,
+ "iso": "2026-11-24T02:03:29",
  "engine": "dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.1.py",
  "engine_version": "2.4.1",
- "app_version": "2.11.253",
+ "app_version": "2.16.69",
  "pre_tag": true,
  "post_tag": false,
- "passed": 30,
- "failed": 1,
- "na": 5,
+ "passed": 24,
+ "failed": 8,
+ "na": 4,
  "checks": [
   {
    "name": "引擎动态发现",
@@ -68,8 +68,8 @@
   },
   {
    "name": "CHANGELOG 含本版段落",
-   "status": "PASS",
-   "detail": ""
+   "status": "FAIL",
+   "detail": "CHANGELOG 头部 12KB 内没有 【V2.4.1（"
   },
   {
    "name": "docs 索引登记发布说明",
@@ -78,33 +78,33 @@
   },
   {
    "name": "状态快照含本版",
-   "status": "PASS",
-   "detail": "项目状态快照_20261116.md"
+   "status": "FAIL",
+   "detail": "缺 docs/项目状态快照_20261124.md 或其中无 V2.4.1"
   },
   {
    "name": "App 版本一致性",
    "status": "PASS",
-   "detail": "App 2.11.253"
+   "detail": "App 2.16.69"
   },
   {
    "name": "fast_gate 证据新鲜且全绿",
    "status": "PASS",
-   "detail": "2026-11-16T15:48:50"
+   "detail": "2026-11-24T01:59:27"
   },
   {
-   "name": "v2_tests 证据新鲜且全绿",
-   "status": "PASS",
-   "detail": "2026-11-15T19:58:44"
+   "name": "v2_tests 证据新鲜",
+   "status": "FAIL",
+   "detail": "过旧（76.1h > 24h）：docs/v2_tests_latest.json"
   },
   {
-   "name": "app_selftest 证据新鲜且全绿",
-   "status": "PASS",
-   "detail": "2026-11-15T19:50:14"
+   "name": "app_selftest 证据新鲜",
+   "status": "FAIL",
+   "detail": "过旧（76.1h > 24h）：docs/app_selftest_latest.json"
   },
   {
-   "name": "acceptance 证据新鲜且全绿",
-   "status": "PASS",
-   "detail": "2026-11-15T19:59:44"
+   "name": "acceptance 证据新鲜",
+   "status": "FAIL",
+   "detail": "过旧（75.9h > 24h）：docs/acceptance_latest.json"
   },
   {
    "name": "fast_gate 引擎版本",
@@ -113,13 +113,13 @@
   },
   {
    "name": "证据时序（不早于当前引擎构件）",
-   "status": "PASS",
-   "detail": ""
+   "status": "FAIL",
+   "detail": "V2:早 263388s；acceptance:早 262369s；app_selftest:早 263189s；probe:早 680598s"
   },
   {
    "name": "四层初衷保真门禁证据",
    "status": "FAIL",
-   "detail": "过旧（27.3h > 24h）：docs/fidelity_gate_latest.json"
+   "detail": "ok!=true"
   },
   {
    "name": "README ↔ v2_tests 数字",
@@ -149,7 +149,7 @@
   {
    "name": "git 标签可读",
    "status": "PASS",
-   "detail": "496 个标签"
+   "detail": "497 个标签"
   },
   {
    "name": "V2.4.1",
@@ -162,7 +162,7 @@
    "detail": "pre-tag 模式：尚未打（commit 后 --post-tag 复核）"
   },
   {
-   "name": "app-V2.11.253",
+   "name": "app-V2.16.69",
    "status": "N/A",
    "detail": "pre-tag 模式：App 标签待复核"
   },
@@ -179,7 +179,7 @@
   {
    "name": "dsh_loop_check PASS 项",
    "status": "PASS",
-   "detail": "4 项"
+   "detail": "3 项"
   },
   {
    "name": "dsh_loop_check C.  App 运行态 + DSH 本对话 full=1 视图  ",
@@ -187,9 +187,9 @@
    "detail": "用户 App 实例不可达/超时（8765 为人工实例，非发版门）"
   },
   {
-   "name": "dsh_loop_check 退出码",
-   "status": "N/A",
-   "detail": "FAIL 项全部归为证据/环境边界（见上），退出码 1"
+   "name": "dsh_loop_check D.  提案 pending=0 且 high 队列清零  pen",
+   "status": "FAIL",
+   "detail": "[FAIL] D.  提案 pending=0 且 high 队列清零  pending 提案=7；high 未关闭=0"
   }
  ],
  "ok": false
