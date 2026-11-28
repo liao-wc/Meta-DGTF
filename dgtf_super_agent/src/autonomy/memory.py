@@ -146,6 +146,27 @@ class MemoryStore:
                                   if cell["runs"] else None)
             cell["avg_ms"] = (round(cell["total_ms"] / cell["runs"], 1)
                               if cell["runs"] else None)
+        # ★ 滑窗：最近 100 条，避免历史长任务污染当前成本决策。
+        recent = rows[-100:]
+        recent_planner_arms = {}
+        for r in recent:
+            arm = str(((r.get("engine") or {}).get("planner_arm") or ""))
+            if not arm:
+                continue
+            cell = recent_planner_arms.setdefault(
+                arm, {"runs": 0, "done": 0, "tokens": 0, "total_ms": 0})
+            cell["runs"] += 1
+            cell["tokens"] += int(((r.get("engine") or {}).get(
+                "planner_tokens") or 0))
+            cell["total_ms"] += int(((r.get("engine") or {}).get(
+                "hybrid_elapsed_ms") or 0))
+            if r.get("outcome") == "done":
+                cell["done"] += 1
+        for cell in recent_planner_arms.values():
+            cell["avg_tokens"] = (round(cell["tokens"] / cell["runs"], 1)
+                                  if cell["runs"] else None)
+            cell["avg_ms"] = (round(cell["total_ms"] / cell["runs"], 1)
+                              if cell["runs"] else None)
         hybrid_ok = sum(1 for r in hybrid_rows if r.get("outcome") == "done")
         return {"path": str(self.path), "total": len(rows),
                 "done": ok, "failed": len(rows) - ok,
@@ -163,4 +184,5 @@ class MemoryStore:
                                 if hybrid_rows else None),
                 "hybrid_modes": hybrid_modes,
                 "hybrid_first_arms": hybrid_first_arms,
-                "planner_arms": planner_arms}
+                "planner_arms": planner_arms,
+                "recent_planner_arms": recent_planner_arms}

@@ -277,6 +277,9 @@ def main() -> int:
        (_st7.get("planner_arms") or {}).get("cloud", {}).get("tokens") == 123
        and (_st7.get("planner_arms") or {}).get("cloud", {}).get("avg_ms") is not None,
        json.dumps(_st7.get("planner_arms"), ensure_ascii=False)[:300])
+    ck("planner recent window stats",
+       bool(_st7.get("recent_planner_arms")),
+       json.dumps(_st7.get("recent_planner_arms"), ensure_ascii=False)[:300])
     _mp.unlink(missing_ok=True)
 
     # 2d2) optional backend deterministic fallback
