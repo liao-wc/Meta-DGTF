@@ -30,6 +30,8 @@ TOOLS = {
     "shell": {"args": {"command": "str", "timeout": "int", "cwd": "str"}},
     "file_read": {"args": {"path": "str", "max_chars": "int"}},
     "file_write": {"args": {"path": "str", "content": "str", "append": "bool"}},
+    "write_run": {"args": {"path": "str", "content": "str", "test": "str",
+                          "timeout": "int"}},
     "file_delete": {"args": {"path": "str", "recursive": "bool"}},
     "http": {"args": {"url": "str", "method": "str", "headers": "dict",
                       "body": "str", "timeout": "int"}},
@@ -363,6 +365,23 @@ def fast_plan(task: str):
                "任务管理器": "taskmgr"}.get(m.group(1).lower(), m.group(1))
         return {"tool": "app_launch", "args": {"app": app},
                 "reason": "fast:app_launch"}
+    # 单步多动作：写文件 + 运行测试（一个目标内完成代码闭环）
+    m = re.search(
+        r"(?:创建|新建|写入)(?:一个|个)?(?:文件|文本)?\s*[：:]?\s*"
+        r"([^\s，,。；;]+)\s*[，,]?\s*(?:内容(?:是|写|为|：|:)?\s*)"
+        r"(.+?)\s*(?:并|然后|最后)\s*(?:运行|执行)(?:命令)?\s*[：:]\s*(.+)$",
+        t, re.S)
+    if m:
+        _path = m.group(1).strip().strip('"')
+        _content = re.split(r"\n\s*(?:成功标准|环境异常|历史经验|要求)\s*[：:]",
+                            m.group(2).strip(), maxsplit=1)[0].strip()
+        _test = m.group(3).strip().splitlines()[0].strip()
+        _test = re.sub(r"^(?:并|然后|最后)\s*", "", _test)
+        if _path and _content and _test:
+            return {"tool": "write_run",
+                    "args": {"path": _path, "content": _content,
+                             "test": _test, "timeout": 120},
+                    "reason": "fast:write_run"}
     # 文件写入：创建/新建/写入/写 一个文件 <path>，内容 <text>
     m = re.search(
         r"(?:创建|新建|写入|写)(?:一个|个)?(?:文件|文本)?\s*[：:]?\s*"
@@ -513,6 +532,38 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
             return False, "读取失败：%s" % exc, [], [], risk
         return True, txt[:int(args.get("max_chars") or 12000)], [
             {"type": "file_read", "path": str(p), "chars": len(txt)}], [], risk
+    if tool == "write_run":
+        p = Path(str(args.get("path") or "")).expanduser()
+        if not p.is_absolute():
+            p = root / p
+        content = str(args.get("content") or "")
+        test = str(args.get("test") or "").strip()
+        if not test:
+            return False, "write_run 缺少 test 命令", [], [], risk
+        try:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(content, encoding="utf-8")
+            timeout = max(1, min(300, int(args.get("timeout") or 120)))
+            if os.name == "nt":
+                r = subprocess.run(
+                    ["powershell", "-NoProfile", "-NonInteractive", "-Command", test],
+                    cwd=str(root), capture_output=True, text=True,
+                    encoding="utf-8", errors="replace", timeout=timeout)
+            else:
+                r = subprocess.run(test, cwd=str(root), shell=True,
+                                   capture_output=True, text=True,
+                                   encoding="utf-8", errors="replace",
+                                   timeout=timeout)
+        except Exception as exc:  # noqa: BLE001
+            return False, "write_run 异常：%s: %s" % (
+                type(exc).__name__, str(exc)[:300]), [], [], risk
+        out = (r.stdout or "") + (("\n[stderr]\n" + r.stderr) if r.stderr else "")
+        ev = [{"type": "shell", "tool": "write_run", "command": test,
+               "returncode": r.returncode, "output_head": out[:1200]},
+              {"type": "file_write", "path": str(p), "chars": len(content)}]
+        changed = [str(p)]
+        ok = r.returncode == 0 and p.is_file()
+        return ok, ("已写入 %s（%d 字）\n" % (p, len(content)) + out), ev, changed, risk
     if tool == "file_write":
         p = Path(str(args.get("path") or "")).expanduser()
         if not p.is_absolute():

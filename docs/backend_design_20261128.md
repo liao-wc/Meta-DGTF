@@ -123,6 +123,11 @@
 - Policy.build_task 将 memory.lessons 注入“历史经验”，实测包含 Windows shell/GoalStore 经验。
 - 韧性回归新增 memory lessons in plan context，11/0 PASS。
 
+### 3.23 单目标多步动作
+- 新增 write_run：一次动作内写文件 + 运行测试，返回两个证据。
+- 实测测试文件 33 字节，python 运行输出 42，ok=true。
+- 用于单目标代码闭环，避免把写与测拆成两个目标。
+
 ## 4. 暴露出的后端问题
 - 本地任务执行期间观察到 App 被重启、内存任务 404 丢失。
 - 同时存在多个 fast_gate.py 进程，门禁之间没有 single-flight 锁。
