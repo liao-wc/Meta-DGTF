@@ -32,6 +32,11 @@
 - PowerShell 截图 subprocess 补 encoding/errors=replace，消除 readerthread UnicodeDecodeError。
 - 日志轮转后完整检查 62/0，错误日志为空。
 
+### 3.5 任务恢复
+- recover_orphans 只改磁盘 live trace / 产物，没有写回内存 _tasks。
+- /api/tasks/<id> 对中断任务仍 404。
+- 已补：回填 interrupted 任务同时写回 _tasks（含 archive_log/archive_json）。
+
 ## 4. 暴露出的后端问题
 - 本地任务执行期间观察到 App 被重启、内存任务 404 丢失。
 - 同时存在多个 fast_gate.py 进程，门禁之间没有 single-flight 锁。

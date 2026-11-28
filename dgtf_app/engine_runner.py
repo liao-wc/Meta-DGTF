@@ -560,6 +560,17 @@ def recover_orphans() -> list[dict]:
                           encoding="utf-8")
         except OSError:
             continue
+        # ★ [2026-11-28] 回填结果必须写回内存任务表，否则单任务查询仍 404：
+        #   历史/产物能看到，但 /api/tasks/<id> 找不到。
+        try:
+            _task["status"] = "interrupted"
+            _task["live"] = False
+            _task["archive_log"] = meta.get("archive_log", "")
+            _task["archive_json"] = meta.get("archive_json", "")
+            with _tasks_lock:
+                _tasks[tid] = _task
+        except Exception:
+            pass
         out.append({"id": tid, "question": meta.get("question"),
                     "status": "interrupted",
                     "output_name": meta.get("output_name") or ""})
