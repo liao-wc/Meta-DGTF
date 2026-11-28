@@ -136,6 +136,10 @@
 - 现按英文/中文词元打分，长任务文本也能命中相关 lesson。
 - 回归：memory token search on long task PASS。
 
+### L21 待审批不算完成（已落地）
+- 动作返回 approval_required / “批准 act-” 时，DNT 即使有 output 也判不通过。
+- 回归：dnt rejects pending approval PASS。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。

@@ -95,8 +95,19 @@ def evaluate(goal: dict, result: dict, verified: dict,
     # Commit Head 不再被信任，语义支撑不能单独替代证据。
     has_output = any(str(e).startswith("output:")
                      for e in ((verified or {}).get("evidence") or []))
-    ok = bool(substantive or has_output)
-    reason = ""
+    _approval = False
+    try:
+        _ans = str((result or {}).get("answer") or "")
+        _nested = ((result or {}).get("result") or {})
+        _stops = [str((result or {}).get("stop_reason") or ""),
+                  str(_nested.get("stop_reason") or "")]
+        _approval = ("approval_required" in _stops
+                     or "批准 act-" in _ans
+                     or "确认请回复" in _ans)
+    except Exception:  # noqa: BLE001
+        _approval = False
+    ok = bool((substantive or has_output) and not _approval)
+    reason = "DNT：动作待人工审批，不算完成" if _approval else ""
     # 合成测试 runner 没有真实工具产物；测试目标只保留 trace，不套生产硬门。
     _is_test = str((goal or {}).get("source") or "") == "test"
     if _is_test:

@@ -128,6 +128,12 @@ def main() -> int:
         {"title": "P0 test", "objective": "verify", "source": "test"},
         {"ok": True, "answer": "done"}, {"ok": True, "evidence": []})
     ck("dnt test source bypass works", _dg_test.get("ok") is True)
+    _dg_appr = _dnt_eval(
+        {"title": "审批动作", "objective": "写文件", "source": "app"},
+        {"ok": True, "answer": "该动作可能有破坏性，已暂停执行。确认请回复：批准 act-123"},
+        {"ok": True, "evidence": ["output:approval_required"]})
+    ck("dnt rejects pending approval", _dg_appr.get("ok") is False,
+       json.dumps(_dg_appr, ensure_ascii=False)[:300])
     _dg3 = _dnt_eval({"title": "写文件", "objective": "写文件"},
                      {"ok": True, "answer": "done",
                       "evidence": [{"type": "file_write", "path": "x",
