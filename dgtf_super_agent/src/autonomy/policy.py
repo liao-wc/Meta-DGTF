@@ -190,6 +190,10 @@ class Policy:
         _empty = [x for x in (_pla.get("tool_empty_layers") or [])
                   if isinstance(x, dict)]
         _strategy = []
+        _crit = _pdnt.get("critical_missing_layers") or []
+        if _crit:
+            _strategy.append("运行时关键层缺失：" + ",".join(str(x) for x in _crit[:6])
+                             + " → 下轮必须产生对应机器证据（shell/file/tests）")
         if _empty:
             _strategy.append("上轮失败层没有工具事件：下轮必须显式调用具体工具并返回证据")
         if any("动作治理" in x for x in _titles):

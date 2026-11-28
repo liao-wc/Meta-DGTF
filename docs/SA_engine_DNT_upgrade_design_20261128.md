@@ -97,6 +97,11 @@
 - L4/L5/L7/L9 缺任一层 → runtime critical missing。
 - 回归：file_write 证据可过；空证据仍拦。
 
+### L14 运行时缺口→重试策略（已落地）
+- Policy 读取 dnt.critical_missing_layers。
+- 写入“运行时关键层缺失：5,7 → 下轮必须产生对应机器证据”。
+- 回归：policy carries runtime missing layers PASS，总 32/0。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。

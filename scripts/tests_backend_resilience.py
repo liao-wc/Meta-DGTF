@@ -95,6 +95,12 @@ def main() -> int:
     _fb2 = str(Policy(ROOT).build_task(_gfb2, {}, _mem).get("task") or "")
     ck("policy selects retry strategy", "重试策略" in _fb2
        and "动作治理失败" in _fb2 and "没有工具事件" in _fb2, _fb2[:300])
+    _gfb3 = {"id": "gfb3", "title": "补证据", "objective": "补证据 X",
+             "success_criteria": [], "last_error": "dnt_undecided",
+             "result": {"dnt": {"critical_missing_layers": ["5", "7"]}}}
+    _fb3 = str(Policy(ROOT).build_task(_gfb3, {}, _mem).get("task") or "")
+    ck("policy carries runtime missing layers", "关键层缺失：5,7" in _fb3,
+       _fb3[:300])
     ck("memory has lessons", len(_mem.lessons(3)) > 0)
 
     # 2c) DNT gate: machine evidence passes, empty evidence blocks
