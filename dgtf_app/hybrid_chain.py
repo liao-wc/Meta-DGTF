@@ -277,9 +277,10 @@ def complexity(task: str) -> float:
         return 0.0
     score = min(1.0, len(t) / 240.0)
     score += 0.08 * sum(1 for c in _COMPLEX_CUES if c in t)
-    # 数字/算术/事实核对：0.5B 不可靠，直接按复杂任务走 35B
-    if _MATH_RE.search(t):
-        score += 0.50
+    # 4B 快通道已替换 0.5B：简单算术/短事实不再强制升级到 35B；
+    # 只有长题干（多步数学/代码/证明）才轻微加权。
+    if _MATH_RE.search(t) and len(t) > 80:
+        score += 0.10
     if t.count("?") + t.count("？") >= 2:
         score += 0.1
     if "\n" in t:
