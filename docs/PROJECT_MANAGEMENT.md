@@ -65,7 +65,12 @@
 | 聊天挂件 token | `archive/legacy_root/_t.html` | 32 位 hex，可能仍有效 | **建议轮换该挂件 token** |
 | 误报 | `archive/logs/abrun/...` 的 `dedup_key` | 业务字段，非凭据 | 无需处理 |
 
-说明：`archive/` 已不进发布包，但仍在 git 历史中；是否做历史重写（filter-repo + force push）待决策。
+**处置决定（2026-11-28，PM 自行处理）**：
+
+- 4 个含泄露内容的文件已从 HEAD 移除（本地文件保留；git 历史仍存在）。
+- **暂不做历史重写**：后台自动开发仍在活动，force push 会改写所有 SHA、影响 tag/Release 与协作者，且有被旧克隆重新推回的风险。待自动化暂停后再评估。
+- 新增每周 gitleaks 全历史扫描（`.github/workflows/gitleaks.yml`），上述 5 条已分诊指纹登记在 `.gitleaksignore`，后续只报新泄露。
+- 仍建议轮换聊天挂件 token（需服务方后台权限，PM 无法代办）。
 
 ## 7. 例行节奏
 
