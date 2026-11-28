@@ -219,6 +219,29 @@ def check_guard():
         add("guard 异常", "PASS", "无异常")
 
 
+def check_restarts():
+    """重启频率：释出流程会主动重启 App 换代码，但 1h 超过 10 次属 flapping，
+    运维要看见（>30 次判红）。每次重启还会轮换访问口令，旧页面会 401。"""
+    try:
+        d = json.loads(GUARD.read_text(encoding="utf-8"))
+    except OSError:
+        add("重启频率", "WARN", "无 guard 数据")
+        return
+    try:
+        changes = int(d.get("app_pid_changes_1h") or 0)
+        outages = int(d.get("app_outages_1h") or 0)
+    except (TypeError, ValueError):
+        add("重启频率", "WARN", "guard 字段异常")
+        return
+    if changes > 30:
+        st = "FAIL"
+    elif changes > 10:
+        st = "WARN"
+    else:
+        st = "PASS"
+    add("重启频率", st, "近 1h：%d 次重启 / %d 次中断" % (changes, outages))
+
+
 CHECKS = (
     ("App /api/health", check_health),
     ("端口监听", check_ports),
@@ -228,6 +251,7 @@ CHECKS = (
     ("磁盘余量", check_disk),
     ("git 状态", check_git),
     ("guard 异常", check_guard),
+    ("重启频率", check_restarts),
 )
 
 
