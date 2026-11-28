@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.137"
+APP_VERSION = "2.16.138"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24823,6 +24823,28 @@ class Handler(BaseHTTPRequestHandler):
                     str(_qd.get("question") or _qd.get("q") or "")))
             except Exception as _exc_q:
                 return self._json({"ok": False, "error": str(_exc_q)[:200]}, 500)
+        if p == "/api/dnt/plan":
+            if not self._guard(mutate=False):
+                return
+            try:
+                from dgtf_super_agent.src.dgtf_arch import dnt_phase as _dnt
+                _dd = self._read_json() or {}
+                _task = str(_dd.get("task") or _dd.get("question") or "")
+                _ev = _dd.get("evidence") or []
+                if not isinstance(_ev, list):
+                    _ev = [str(_ev)]
+                _pl = _dnt.plan(_task, _ev, cfg={
+                    "history": _dd.get("history") or [],
+                    "patience": _dd.get("patience"),
+                    "tau_commit": _dd.get("tau_commit", 0.55),
+                    "tau_pending": _dd.get("tau_pending", 0.20)})
+                return self._json({"ok": True, "trace": _dnt.trace(_pl),
+                                   "prompt": _pl.get("prompt") or "",
+                                   "state": _pl.get("state"),
+                                   "support": _pl.get("support")})
+            except Exception as _exc_dnt:  # noqa: BLE001
+                return self._json({"ok": False, "error": "%s: %s" % (
+                    type(_exc_dnt).__name__, str(_exc_dnt)[:200])}, 500)
         if p == "/api/autonomy" or p.startswith("/api/autonomy/"):
             if not self._guard(mutate=True):
                 return

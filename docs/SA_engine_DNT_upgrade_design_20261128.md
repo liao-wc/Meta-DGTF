@@ -1,0 +1,41 @@
+# SA × 引擎 × DNT 迭代设计（2026-11-28）
+
+## 1. 引擎侧可复用设计
+- 11 层契约：L1 输入 → L2 双流 → L3 形式化 → L4 执行 → L5 输出/验证。
+- 层间只传结构化 evidence / contract。
+- 三态：commit / pending / undecided，缺证据不编造。
+- 失败可回放：每层 trace + 证据 + stop_reason。
+
+## 2. DNT 五原语真实定位
+- &：数字级 Δ 取证，0.998（0.5B）/0.872（3B），适合弱模型数字取证。
+- 0：辅助，不单独当判据。
+- 1：真实数据失效（0.471），不能当三态置信源。
+- ing：新颖性停机，patience 2 比 3 省约 40% 采样。
+- /：3B 上许可与禁止等价，默认只写许可。
+
+## 3. SA 当前缺口
+- DNT 只挂在 engine 的 meta，DNT_SA 默认关。
+- autonomy 的规划/验证/重试没有 DNT 读数。
+- SA 还没有把 DNT 当控制面能力调用。
+
+## 4. 分层集成路线
+### L0 可观测（本轮）
+- POST /api/dnt/plan：task + evidence + history → trace/state/support/phase prompt。
+- 纯函数，无副作用，不改 answer。
+
+### L1 验证层
+- autonomy verifier 附加 DNT trace。
+- commit：可完成；pending：完成但标 pending；undecided：必须补证据。
+- 巡检类 shell rc=0 保留例外。
+
+### L2 规划层
+- action planner 使用 DNT phase prompt：有证据 hard，缺证据 soft。
+
+### L3 迭代层
+- novelty_stop(history, patience=2) 控制重试。
+- 连续 2 次无新证据 → 停止重试，标记 blocked/需要人。
+
+## 5. 红线
+- 不改 11 层契约与 chat parity 输出。
+- DNT 只读纯函数，不写外部状态、不调用 LLM。
+- 缺证据必须 undecided，不能猜。
