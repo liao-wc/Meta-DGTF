@@ -1193,6 +1193,16 @@ def handle(task: str, ctx: dict):
         return None
     if any(k in text for k in ("源码交付", "自动项目", "长任务", "智能规划")):
         return None
+    _hybrid = {}
+    try:
+        from . import hybrid_strategy as _hs
+        _hybrid = _hs.plan(text, ctx)
+        _audit({"event": "hybrid_plan", "mode": _hybrid.get("mode"),
+                "arms": [x.get("arm") for x in _hybrid.get("arms") or []],
+                "first": _hybrid.get("first_arm"),
+                "session": str(ctx.get("session_id") or "")})
+    except Exception:  # noqa: BLE001
+        _hybrid = {}
     proposal = fast_plan(text)
     _planner = "fast" if proposal is not None else "llm"
     if proposal is None:
@@ -1296,7 +1306,8 @@ def handle(task: str, ctx: dict):
             "ok": ok, "output_head": str(output)[:800],
             "force": force, "session": str(ctx.get("session_id") or "")})
     first = _res(ok, ("已执行 %s：\n" % tool) + str(output), ev,
-                 "ok" if ok else "exec_failed", changed)
+                 "ok" if ok else "exec_failed", changed,
+                 meta={"hybrid": _hybrid} if _hybrid else None)
     # ★ 两步执行：首步只读取证后，继续执行任务要求的写/改/运行。
     try:
         _depth = int((ctx or {}).get("_followup_depth") or 0)

@@ -183,6 +183,13 @@
 - file_delete/窗口关闭等仍保持审批。
 - 回归：full access overwrite allowed PASS。
 
+### L29 混合系统打法策略层（已落地）
+- deterministic / engine / local / cloud 四臂统一选路。
+- 规则：确定性优先、证据先行、本地优先、云为后手。
+- 停止：evidence_sufficient / evidence_before_write，patience2，max_rounds3。
+- action_governor 记录 hybrid_plan 审计与 result.meta.hybrid。
+- 回归：test_hybrid_strategy 5 项 PASS。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。
