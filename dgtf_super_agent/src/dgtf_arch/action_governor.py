@@ -376,9 +376,10 @@ def fast_plan(task: str):
             return {"tool": "file_write",
                     "args": {"path": path, "content": content},
                     "reason": "fast:file_write"}
-    # TODO/FIXME 扫描（自主循环高频目标，必须确定性执行，不能走 LLM 规划）
-    if re.search(r"TODO|FIXME", t, re.I) and re.search(
-            r"(扫描|查找|盘点|统计|分类|清理|待修复|清单|审查|收敛)", t):
+    # TODO/FIXME 扫描（只认目标段；自主任务尾部会拼历史经验，不能交叉污染）
+    _goal_part = re.split(r"环境异常|历史经验|成功标准", t)[0]
+    if re.search(r"TODO|FIXME", _goal_part, re.I) and re.search(
+            r"(扫描|查找|盘点|统计|分类|清理|待修复|清单|审查|收敛)", _goal_part):
         _ps = ("Get-ChildItem -Path .\\dgtf_app,.\\dgtf_super_agent,\\.\\scripts,"
                ".\\dgtf_engine -Recurse -File -Include *.py,*.js,*.ts,*.md "
                "-ErrorAction SilentlyContinue | Select-String -Pattern 'TODO|FIXME' "
