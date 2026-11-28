@@ -16,18 +16,22 @@ CTX = ssl._create_unverified_context()
 GOALS_FILE = ROOT / "dgtf_memory" / "autonomy" / "goals.json"
 
 GOALS = [
-    ("[suite] TODO 扫描", "扫描仓库 TODO/FIXME 并输出清单"),
-    ("[suite] DSH 巡检", "检查 DSH RPC 与守护状态并给出结果"),
+    ("[suite] TODO 扫描", "扫描仓库 TODO/FIXME 并输出清单", {"done"}),
+    ("[suite] DSH 巡检", "检查 DSH RPC 与守护状态并给出结果", {"done"}),
     ("[suite] 写运行探针",
      "创建 tools/sa_suite_probe.py，内容：print('SUITE_OK')\n"
-     "并运行命令：python tools/sa_suite_probe.py"),
+     "并运行命令：python tools/sa_suite_probe.py", {"done"}),
     ("[suite] 写报告文件",
-     "创建 docs/reports/sa_suite_note.md，内容：SA 自主套件文件写入验证"),
+     "创建 docs/reports/sa_suite_note.md，内容：SA 自主套件文件写入验证",
+     {"done"}),
     ("[suite] 修补探针",
      "修复 tools/sa_suite_probe.py：把「print('SUITE_OK')」"
-     "替换为「print('SUITE_OK_PATCHED')」"),
+     "替换为「print('SUITE_OK_PATCHED')」", {"done"}),
     ("[suite] 运行修补后探针",
-     "运行命令：python tools/sa_suite_probe.py"),
+     "运行命令：python tools/sa_suite_probe.py", {"done"}),
+    ("[suite] 失败回收用例",
+     "修复 tools/does_not_exist_xyz.py：把「A」替换为「B」",
+     {"failed", "blocked"}),
 ]
 
 
@@ -56,7 +60,7 @@ def _goal(gid: str) -> dict:
 
 def main() -> int:
     results = []
-    for title, objective in GOALS:
+    for title, objective, expected in GOALS:
         r = _post("add_goal", {"title": title, "objective": objective,
                                "priority": 1})
         gid = str((r.get("goal") or {}).get("id") or "")
@@ -67,18 +71,24 @@ def main() -> int:
         _post("run_once")
         deadline = time.time() + 240
         g = {}
+        _ticks = 0
         while time.time() < deadline:
             time.sleep(3)
             g = _goal(gid)
             if str(g.get("status")) in ("done", "failed", "blocked"):
                 break
+            if str(g.get("status")) in ("pending", "") and _ticks < 8:
+                _post("run_once")
+                _ticks += 1
         results.append({
             "title": title, "id": gid, "status": g.get("status") or "timeout",
             "attempts": g.get("attempts"),
             "last_error": str(g.get("last_error") or "")[:300],
+            "expected": sorted(expected),
+            "matched": str(g.get("status")) in expected,
         })
         print(json.dumps(results[-1], ensure_ascii=False), flush=True)
-    ok = sum(1 for x in results if x["status"] == "done")
+    ok = sum(1 for x in results if x.get("matched"))
     out = {"ok": ok == len(results), "passed": ok, "total": len(results),
            "results": results}
     print(json.dumps(out, ensure_ascii=False, indent=1))
