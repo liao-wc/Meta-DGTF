@@ -101,6 +101,8 @@ def main() -> int:
     _fb3 = str(Policy(ROOT).build_task(_gfb3, {}, _mem).get("task") or "")
     ck("policy carries runtime missing layers", "关键层缺失：5,7" in _fb3,
        _fb3[:300])
+    ck("policy maps missing layer actions",
+       "L5 工具执行证据" in _fb3 and "L7 审计证据行" in _fb3, _fb3[:500])
     ck("memory has lessons", len(_mem.lessons(3)) > 0)
 
     # 2c) DNT gate: machine evidence passes, empty evidence blocks

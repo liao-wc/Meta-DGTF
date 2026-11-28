@@ -115,6 +115,11 @@
 - 非算术问题仍返回空，由上层决定失败/补证据。
 - 回归：local arithmetic PASS / local refuses chat PASS。
 
+### L17 缺口→补证据动作（已落地）
+- dnt_layer_actions 把 L4/L5/L6/L7/L9/L10 缺失映射为具体补证动作。
+- Policy 重试策略追加“补证据动作：L5 工具执行证据：必须调用...”。
+- 回归：policy maps missing layer actions PASS。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。
