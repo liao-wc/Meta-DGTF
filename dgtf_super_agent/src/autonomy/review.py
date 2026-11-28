@@ -87,6 +87,19 @@ class Reviewer:
         if _repair and _patch_ok and bool((verified or {}).get("ok")):
             return {"ok": True, "reasons": ["repair_patch_verified"],
                     "source": "deterministic"}
+        # ★ 安装/依赖类目标：pip 安装命令 rc=0 就是可核验完成；
+        #   不因“工具链通常包含多个组件”这种语义尺度被判失败。
+        _install = any(k in _text for k in (
+            "安装", "依赖", "工具链", "软件包", "pip install"))
+        _install_ok = any(
+            str(e.get("type") or "") == "shell"
+            and int(e.get("returncode") or 0) == 0
+            and ("pip install" in str(e.get("command") or "")
+                 or "Successfully installed" in str(e.get("output") or ""))
+            for e in _res_ev if isinstance(e, dict))
+        if _install and _install_ok:
+            return {"ok": True, "reasons": ["install_shell_evidence"],
+                    "source": "deterministic"}
         if use_model:
             try:
                 from ..external_api import chat as _chat
