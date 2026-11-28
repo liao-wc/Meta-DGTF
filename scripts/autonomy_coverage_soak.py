@@ -27,9 +27,13 @@ def goal(gid):
     return {}
 
 GOALS = [
-    ("coverage-a", "运行命令：echo COV_A"),
-    ("coverage-b", "运行命令：python -m pip show pyfiglet; python --version"),
-    ("coverage-c", "运行命令：echo COV_C"),
+    ("cov-write-run",
+     "创建 tools/cov_probe.py，内容：print('COV_RUN_OK')\n"
+     "并运行命令：python tools/cov_probe.py"),
+    ("cov-file-patch",
+     "修复 tools/cov_probe.py：把「print('COV_RUN_OK')」"
+     "替换为「print('COV_PATCH_OK')」"),
+    ("cov-run-patched", "运行命令：python tools/cov_probe.py"),
 ]
 res = []
 for title, objective in GOALS:

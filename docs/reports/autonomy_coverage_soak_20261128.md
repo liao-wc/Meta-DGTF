@@ -32,3 +32,13 @@ passed：3 / 3
 ## 说明
 
 三个目标均为 shell 动作，均一次 done，均无关键层缺失。
+## 工具型任务复现（2026-11-28）
+
+```text
+cov-write-run：done，observed=0..10，coverage=1.0
+cov-file-patch：done，observed=0..10，coverage=1.0
+cov-run-patched：done，observed=0..10，coverage=1.0
+passed：3 / 3
+```
+
+覆盖 write_run（写代码+运行）、file_patch（精确修补）、再次运行。
