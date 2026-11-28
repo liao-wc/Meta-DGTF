@@ -234,7 +234,8 @@ class AutonomyLoop:
             if _cr and _at is not None:
                 action["hybrid_costs"] = {
                     "cloud_avg_tokens": int(round(float(_at))),
-                    "cloud_avg_ms": int(round(float(_am or 0))))
+                    "cloud_avg_ms": int(round(float(_am or 0)))
+                }
             else:
                 _ct = int(_cloud.get("tokens") or 0)
                 if _ct and _cr:

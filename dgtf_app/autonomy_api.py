@@ -98,6 +98,7 @@ def _run_loop(steps: int = 100000, interval: float = 30.0,
                      app_repair=False)
         loop.run(steps=max(1, int(steps)))
     except Exception as exc:  # noqa: BLE001
+        _log_bg_error("run_loop", exc)
         global _LAST_ERROR
         _LAST_ERROR = "%s: %s" % (type(exc).__name__, str(exc)[:300])
         try:
@@ -170,14 +171,30 @@ def post(action: str, data: dict = None) -> dict:
     return {"ok": False, "error": "unknown_action:" + a}
 
 
+def _log_bg_error(kind: str, exc: BaseException) -> None:
+    """后台线程异常落盘，避免 tick 失败被静默吞掉。"""
+    try:
+        import time as _t
+        import traceback
+        p = ROOT / "dgtf_memory" / "autonomy" / "bg_errors.log"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with p.open("a", encoding="utf-8") as f:
+            f.write("[%s] %s: %s\n" % (
+                _t.strftime("%Y-%m-%dT%H:%M:%S"), kind,
+                "".join(traceback.format_exception(type(exc), exc,
+                                                   exc.__traceback__))))
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _run_once_bg(tests: str = "", review: bool = False,
                  self_modify: bool = False) -> None:
     from dgtf_super_agent.src.autonomy.loop import AutonomyLoop
     try:
         AutonomyLoop(ROOT, tests=tests, review_required=review,
                      allow_self_modify=self_modify).tick()
-    except Exception:
-        pass
+    except Exception as exc:  # noqa: BLE001
+        _log_bg_error("run_once", exc)
 
 
 def handle(p: str, q: dict, method: str = "GET", data: dict = None) -> dict:
@@ -274,8 +291,8 @@ def ensure_autostart(interval: float = 30.0, review: bool = True,
                 if not alive:
                     autostart(interval=interval, review=review,
                               self_modify=self_modify, steps=steps)
-            except Exception:
-                pass
+            except Exception as exc:  # noqa: BLE001
+                _log_bg_error("watchdog", exc)
 
     threading.Thread(target=_watch, daemon=True,
                      name="autonomy-watchdog").start()
