@@ -286,6 +286,75 @@ def check_restarts():
     add("重启频率", st, "近 1h：%d 次重启 / %d 次中断" % (changes, outages))
 
 
+def check_secrets():
+    """深度：仓库跟踪文件里不应有密钥（scripts/secret_scan.py）。"""
+    try:
+        p = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "secret_scan.py")],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=300, creationflags=NO_WINDOW)
+    except Exception as exc:  # noqa: BLE001
+        add("密钥扫描", "WARN", "%s: %s" % (type(exc).__name__, exc))
+        return
+    out = ((p.stdout or "") + (p.stderr or "")).strip()
+    hit = "tracked_secret_hits=0" in out
+    add("密钥扫描", "PASS" if (p.returncode == 0 and hit) else "FAIL",
+        "tracked_secret_hits=0" if hit else out[-200:])
+
+
+def check_git_fsck():
+    """深度：git 对象完整性（悬空对象正常，missing/broken 才是问题）。"""
+    try:
+        p = subprocess.run(
+            ["git", "-C", str(ROOT), "fsck", "--connectivity-only", "--no-progress"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=300, creationflags=NO_WINDOW)
+    except Exception as exc:  # noqa: BLE001
+        add("git 完整性", "WARN", "%s: %s" % (type(exc).__name__, exc))
+        return
+    out = (p.stdout or "") + (p.stderr or "")
+    bad = [ln for ln in out.splitlines() if re.search(r"missing|broken", ln, re.I)]
+    dangling = len([ln for ln in out.splitlines()
+                    if "dangling" in ln.lower() or "悬空" in ln])
+    add("git 完整性", "FAIL" if bad else "PASS",
+        ("missing/broken=%d" % len(bad)) if bad
+        else ("无缺失对象（悬空 %d 条属正常）" % dangling))
+
+
+def check_data_integrity():
+    """深度：运行时 JSON/JSONL 可解析（崩溃后的半行写入会被这里发现）。"""
+    skip = {"edit_backups", "repair_mirror_250.git",
+            "security_sanitized_checkout",
+            "git_backup_pre_repair_20261116_0820", "browser_profile"}
+    mem = ROOT / "dgtf_memory"
+    checked, bad = 0, []
+    for dirpath, dirnames, filenames in os.walk(mem):
+        dirnames[:] = [d for d in dirnames if d not in skip]
+        for fn in filenames:
+            p = Path(dirpath) / fn
+            if p.suffix.lower() not in (".json", ".jsonl", ".ndjson"):
+                continue
+            try:
+                if p.stat().st_size > 120 * 1024 * 1024:
+                    continue
+                checked += 1
+                txt = p.read_text(encoding="utf-8", errors="replace")
+                if p.suffix.lower() == ".json":
+                    json.loads(txt)
+                else:
+                    for ln in txt.splitlines():
+                        if ln.strip():
+                            json.loads(ln)
+            except Exception as exc:  # noqa: BLE001
+                bad.append("%s(%s)" % (p.name, type(exc).__name__))
+        if checked >= 1500:
+            break
+    add("运行时数据完整性", "WARN" if bad else "PASS",
+        ("扫描 %d 个文件，坏 %d 个: %s" % (checked, len(bad),
+                                          ", ".join(bad[:5]))) if bad
+        else ("扫描 %d 个 JSON/JSONL，全部可解析" % checked))
+
+
 CHECKS = (
     ("App /api/health", check_health),
     ("端口监听", check_ports),
@@ -298,6 +367,13 @@ CHECKS = (
     ("HTTPS 证书", check_tls),
     ("guard 异常", check_guard),
     ("重启频率", check_restarts),
+)
+
+# 深度检查（--deep）：慢但更彻底，适合每周/发布前。
+DEEP_CHECKS = (
+    ("密钥扫描", check_secrets),
+    ("git 完整性", check_git_fsck),
+    ("运行时数据完整性", check_data_integrity),
 )
 
 
@@ -314,11 +390,14 @@ def _latest():
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true", help="输出 JSON")
+    ap.add_argument("--deep", action="store_true",
+                    help="附加深度检查：密钥扫描 / git 完整性 / 运行时数据完整性（约 1-2 分钟）")
     ap.add_argument("--retries", type=int, default=1,
                     help="FAIL 项在 3s 后重测的次数（默认 1，避开重启/换版的瞬时态）")
     a = ap.parse_args()
     t0 = time.time()
-    for _, fn in CHECKS:
+    checks = list(CHECKS) + (list(DEEP_CHECKS) if a.deep else [])
+    for _, fn in checks:
         fn()
     final = _latest()
     retried = 0
@@ -328,7 +407,7 @@ def main() -> int:
         retried += 1
         time.sleep(3)
         bad_names = {r["name"] for r in final if r["status"] == "FAIL"}
-        for name, fn in CHECKS:
+        for name, fn in checks:
             if name in bad_names:
                 fn()
         final = _latest()

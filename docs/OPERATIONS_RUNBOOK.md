@@ -167,6 +167,12 @@ python scripts\ops_status.py --json   # 机读：{ok, rows, elapsed_s}
 **深度巡检（每周 / 发布前）**：
 
 ```powershell
+python scripts\ops_status.py --deep            # 一条命令：常规 11 项 + 深度 3 项（约 30s~2min）
+```
+
+等价的手工命令（需要单独看时）：
+
+```powershell
 python scripts\secret_scan.py                 # 要求 tracked_secret_hits=0（约 1 分钟）
 git fsck --connectivity-only --no-progress    # 要求无 missing/broken（悬空对象正常）
 python scripts\file_integrity_check.py        # 关键文件 sha256 与证据一致
