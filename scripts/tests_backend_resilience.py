@@ -298,6 +298,9 @@ def main() -> int:
         _mi.path.write_text("", encoding="utf-8")
         ck("lesson index survives memory truncation",
            "LESSON_KEEP_XYZ" in _mi.lessons(5), str(_mi.lessons(5))[:200])
+        ck("lesson index search fallback",
+           bool(_mi.search("LESSON_KEEP_XYZ", 3)),
+           json.dumps(_mi.search("LESSON_KEEP_XYZ", 3), ensure_ascii=False)[:200])
         ck("memory decay stats",
            bool(_sw.get("decay_planner_arms"))
            and (_sw.get("decay_planner_arms") or {}).get("local", {}).get("runs") == 2,

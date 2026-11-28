@@ -103,6 +103,26 @@ class MemoryStore:
                     score += 3 if (_re.search(r"[a-z]", t) and len(t) >= 3) else 1
             if score:
                 scored.append((score, idx, r))
+        if not scored:
+            # 主记忆无命中时回查高价值教训索引。
+            try:
+                idxp = self._lesson_path()
+                if idxp.is_file():
+                    for pos, line in enumerate(reversed(
+                            idxp.read_text(encoding="utf-8").splitlines())):
+                        try:
+                            row = json.loads(line)
+                        except Exception:
+                            continue
+                        blob = (str(row.get("goal_title")) + " "
+                                + str(row.get("lesson"))).lower()
+                        score = sum(
+                            3 if (_re.search(r"[a-z]", t) and len(t) >= 3)
+                            else 1 for t in terms if t in blob)
+                        if score:
+                            scored.append((score, pos, row))
+            except Exception:  # noqa: BLE001
+                pass
         scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
         return [r for _, _, r in scored[:max(1, int(n))]]
 
