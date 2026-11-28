@@ -23,10 +23,11 @@
 - POST /api/dnt/plan：task + evidence + history → trace/state/support/phase prompt。
 - 纯函数，无副作用，不改 answer。
 
-### L1 验证层
-- autonomy verifier 附加 DNT trace。
-- commit：可完成；pending：完成但标 pending；undecided：必须补证据。
-- 巡检类 shell rc=0 保留例外。
+### L1 验证层（已落地）
+- dnt_gate.evaluate：DNT 三态 + 机器证据判定。
+- commit/pending 放行；undecided 仅在无 shell/file/tests 证据时硬拦。
+- autonomy loop 验证后附加 dnt trace；失败理由 dnt_undecided。
+- 韧性测试：shell 证据通过、空证据拦截，13/0 PASS。
 
 ### L2 规划层
 - action planner 使用 DNT phase prompt：有证据 hard，缺证据 soft。

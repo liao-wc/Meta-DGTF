@@ -314,6 +314,19 @@ class AutonomyLoop:
                                    tokens=int(result.get("tokens") or 0))
         tests = self.tests or str(action.get("tests") or "")
         verified = verifier.verify(goal, result, cp, tests=tests)
+        # ★ DNT L1：三态证据门。只把“无实质证据却要完成”拦下，
+        #   有 shell/file/tests 机器证据时允许 pending/undecided 继续。
+        try:
+            from .dnt_gate import evaluate as _dnt_evaluate
+            _dnt = _dnt_evaluate(goal, result, verified)
+            verified["dnt"] = _dnt
+            if verified.get("ok") and not _dnt.get("ok"):
+                verified = {"ok": False, "reason": "dnt_undecided",
+                            "error": str(_dnt.get("reason") or "")[:1000],
+                            "evidence": verified.get("evidence") or [],
+                            "dnt": _dnt}
+        except Exception:  # noqa: BLE001
+            pass
         if verified.get("ok") and not budget.get("ok"):
             verified = {"ok": False, "reason": "budget_exceeded",
                         "error": ",".join(budget.get("errors") or []),

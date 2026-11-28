@@ -63,6 +63,21 @@ def main() -> int:
     ck("memory lessons in plan context", "历史经验" in _ctx and len(_ctx) > 100)
     ck("memory has lessons", len(_mem.lessons(3)) > 0)
 
+    # 2c) DNT gate: machine evidence passes, empty evidence blocks
+    from dgtf_super_agent.src.autonomy.dnt_gate import evaluate as _dnt_eval
+    _dg = _dnt_eval({"title": "检查 DSH", "objective": "检查 DSH 状态"},
+                    {"ok": True, "answer": "done",
+                     "result": {"evidence": [{"type": "shell",
+                                               "command": "Get-Process",
+                                               "returncode": 0}]}},
+                    {"ok": True, "evidence": []})
+    ck("dnt gate accepts shell evidence", _dg.get("ok") is True,
+       json.dumps(_dg, ensure_ascii=False)[:300])
+    _dg2 = _dnt_eval({"title": "写报告", "objective": "写报告"},
+                     {"ok": True, "answer": "done"}, {"ok": True, "evidence": []})
+    ck("dnt gate blocks empty evidence", _dg2.get("ok") is False,
+       json.dumps(_dg2, ensure_ascii=False)[:300])
+
     # 3) orphan recovery writes back to memory
     import engine_runner as er
     tid = "test_orphan_resilience_%d" % int(time.time())
