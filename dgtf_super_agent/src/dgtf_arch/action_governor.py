@@ -555,7 +555,20 @@ def plan_action(task: str, ctx: dict):
                                        timeout=_pt)
         else:
             c = OpenAICompatibleClient(timeout=_pt)
-        raw = c.complete(system, "用户请求：\n" + str(task)[:4000], json_mode=True)
+        raw = None
+        _last = None
+        for _attempt in range(2):
+            try:
+                raw = c.complete(system, "用户请求：\n" + str(task)[:4000],
+                                 json_mode=True)
+                break
+            except Exception as exc:  # noqa: BLE001
+                _last = exc
+                if _attempt == 0:
+                    import time as _t
+                    _t.sleep(0.6)
+        if raw is None:
+            raise _last or RuntimeError("planner_empty")
         i = str(raw).find("{")
         obj, _ = json.JSONDecoder().raw_decode(str(raw)[i:])
     except Exception as exc:  # noqa: BLE001
