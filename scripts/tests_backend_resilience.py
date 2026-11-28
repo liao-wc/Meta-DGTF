@@ -239,6 +239,12 @@ def main() -> int:
     _st2 = _ms.stats()
     ck("retry hint stats", _st2.get("retry_hint_runs") == 1
        and _st2.get("retry_hint_done") == 1, json.dumps(_st2, ensure_ascii=False))
+    _ms.record({"id": "m4", "title": "hybrid"}, {"type": "sa"}, "done",
+               lesson="hybrid", engine={"hybrid_mode": "deterministic_first"})
+    _st3 = _ms.stats()
+    ck("hybrid mode stats",
+       (_st3.get("hybrid_modes") or {}).get("deterministic_first", {}).get("done") == 1,
+       json.dumps(_st3, ensure_ascii=False)[:400])
     _mp.unlink(missing_ok=True)
 
     # 2d2) optional backend deterministic fallback

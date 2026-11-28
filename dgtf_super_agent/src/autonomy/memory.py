@@ -97,6 +97,16 @@ class MemoryStore:
         hint_rows = [r for r in rows
                      if int(((r.get("engine") or {}).get("retry_hints_n") or 0)) > 0]
         hint_ok = sum(1 for r in hint_rows if r.get("outcome") == "done")
+        hybrid_rows = [r for r in rows
+                       if str(((r.get("engine") or {}).get("hybrid_mode") or ""))]
+        hybrid_modes = {}
+        for r in hybrid_rows:
+            mode = str(((r.get("engine") or {}).get("hybrid_mode") or ""))
+            cell = hybrid_modes.setdefault(mode, {"runs": 0, "done": 0})
+            cell["runs"] += 1
+            if r.get("outcome") == "done":
+                cell["done"] += 1
+        hybrid_ok = sum(1 for r in hybrid_rows if r.get("outcome") == "done")
         return {"path": str(self.path), "total": len(rows),
                 "done": ok, "failed": len(rows) - ok,
                 "memory_hit_runs": len(hit_rows),
@@ -106,4 +116,9 @@ class MemoryStore:
                 "retry_hint_runs": len(hint_rows),
                 "retry_hint_done": hint_ok,
                 "retry_hint_rate": (round(hint_ok / len(hint_rows), 4)
-                                    if hint_rows else None)}
+                                    if hint_rows else None),
+                "hybrid_runs": len(hybrid_rows),
+                "hybrid_done": hybrid_ok,
+                "hybrid_rate": (round(hybrid_ok / len(hybrid_rows), 4)
+                                if hybrid_rows else None),
+                "hybrid_modes": hybrid_modes}

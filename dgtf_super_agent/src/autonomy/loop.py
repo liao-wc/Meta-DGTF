@@ -497,7 +497,18 @@ class AutonomyLoop:
                     or (_mh.get("autonomy_policy") if isinstance(_mh, dict) else {})
                     or {})
             _retry_hints = list(_pol.get("retry_hints") or [])
+            _hyb = {}
+            try:
+                _hyb = ((_top_meta or {}).get("hybrid")
+                        or (_mh.get("hybrid") if isinstance(_mh, dict) else {})
+                        or {})
+            except Exception:  # noqa: BLE001
+                _hyb = {}
             _eng_sum = {
+                "hybrid_mode": str(_hyb.get("mode") or ""),
+                "hybrid_first_arm": str(_hyb.get("first_arm") or ""),
+                "hybrid_arms": [str(x.get("arm")) for x in
+                                (_hyb.get("arms") or [])][:4],
                 "memory_hits": int(_mh.get("memory_hits") or 0),
                 "memory_hit_titles": list(_mh.get("memory_hit_titles") or [])[:3],
                 "retry_hints": _retry_hints[:4],

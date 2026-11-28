@@ -190,6 +190,11 @@
 - action_governor 记录 hybrid_plan 审计与 result.meta.hybrid。
 - 回归：test_hybrid_strategy 5 项 PASS。
 
+### L30 混合臂运行统计（已落地）
+- loop 记录 engine.hybrid_mode / first_arm / arms。
+- MemoryStore.stats 增加 hybrid_runs / hybrid_done / hybrid_rate / hybrid_modes。
+- 回归：hybrid mode stats PASS。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。
