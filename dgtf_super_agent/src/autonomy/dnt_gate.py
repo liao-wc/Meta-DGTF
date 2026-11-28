@@ -125,7 +125,11 @@ def evaluate(goal: dict, result: dict, verified: dict,
     if not ok and _layer.get("failed_layers"):
         reason = (reason + "；" + str(_layer.get("summary") or ""))[:1200]
     try:
-        _runtime = layer_runtime(result, verified, plan)
+        _rt_dnt = dict(plan or {})
+        _rt_dnt["calibration"] = cal
+        _rt_dnt["trace"] = plan.get("trace") or {"plan": plan}
+        _rt_dnt["layer_attribution"] = _layer
+        _runtime = layer_runtime(result, verified, _rt_dnt)
     except Exception as exc:  # noqa: BLE001
         # fail-closed：运行时覆盖计算失败不能被当作“全部覆盖”。
         _runtime = {"schema": "sa_layer_runtime_coverage_v1",

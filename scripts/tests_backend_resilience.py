@@ -151,7 +151,8 @@ def main() -> int:
         "evidence": [{"type": "shell", "returncode": 0}],
         "meta": {"native_control": "action_governor"}}},
         {"ok": True, "evidence": []},
-        {"calibration": {}, "trace": {}, "layer_attribution": {}})
+        {"calibration": {"x": 1}, "trace": {"x": 1},
+         "layer_attribution": {"schema": "x"}})
     _obs = _lr.get("observed") or {}
     ck("layer runtime maps L0/L1/L2/L8/L10",
        all(k in _obs for k in ("0", "1", "2", "8", "10")) and not _lr.get("critical_missing"),
