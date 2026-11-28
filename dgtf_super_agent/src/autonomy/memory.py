@@ -102,10 +102,16 @@ class MemoryStore:
         hybrid_modes = {}
         for r in hybrid_rows:
             mode = str(((r.get("engine") or {}).get("hybrid_mode") or ""))
-            cell = hybrid_modes.setdefault(mode, {"runs": 0, "done": 0})
+            cell = hybrid_modes.setdefault(
+                mode, {"runs": 0, "done": 0, "total_ms": 0})
             cell["runs"] += 1
+            cell["total_ms"] += int(((r.get("engine") or {}).get(
+                "hybrid_elapsed_ms") or 0))
             if r.get("outcome") == "done":
                 cell["done"] += 1
+        for cell in hybrid_modes.values():
+            cell["avg_ms"] = (round(cell["total_ms"] / cell["runs"], 1)
+                              if cell["runs"] else None)
         hybrid_ok = sum(1 for r in hybrid_rows if r.get("outcome") == "done")
         return {"path": str(self.path), "total": len(rows),
                 "done": ok, "failed": len(rows) - ok,

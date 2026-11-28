@@ -245,6 +245,14 @@ def main() -> int:
     ck("hybrid mode stats",
        (_st3.get("hybrid_modes") or {}).get("deterministic_first", {}).get("done") == 1,
        json.dumps(_st3, ensure_ascii=False)[:400])
+    _ms.record({"id": "m5", "title": "hybrid-ms"}, {"type": "sa"}, "done",
+               lesson="hybrid-ms",
+               engine={"hybrid_mode": "deterministic_first",
+                       "hybrid_elapsed_ms": 120})
+    _st4 = _ms.stats()
+    ck("hybrid latency stats",
+       (_st4.get("hybrid_modes") or {}).get("deterministic_first", {}).get("avg_ms") is not None,
+       json.dumps(_st4.get("hybrid_modes"), ensure_ascii=False))
     _mp.unlink(missing_ok=True)
 
     # 2d2) optional backend deterministic fallback

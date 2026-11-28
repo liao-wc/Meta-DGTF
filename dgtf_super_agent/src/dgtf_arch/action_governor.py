@@ -1135,6 +1135,7 @@ def _needs_followup(text: str, tool: str) -> bool:
 
 def handle(task: str, ctx: dict):
     """返回引擎结果；None = 不接管（交回普通对话）。"""
+    _t0 = time.time()
     text = str(task or "").strip()
     m = re.match(r"^(?:批准|同意|approve)\s+([A-Za-z0-9_.-]+)\s*$", text, re.I)
     if m:
@@ -1307,9 +1308,11 @@ def handle(task: str, ctx: dict):
     _audit({"event": "execute", "tool": tool, "args": args, "risk": risk,
             "ok": ok, "output_head": str(output)[:800],
             "force": force, "session": str(ctx.get("session_id") or "")})
+    _elapsed_ms = int((time.time() - _t0) * 1000)
     first = _res(ok, ("已执行 %s：\n" % tool) + str(output), ev,
                  "ok" if ok else "exec_failed", changed,
-                 meta={"hybrid": _hybrid} if _hybrid else None)
+                 meta={"hybrid": _hybrid,
+                       "hybrid_elapsed_ms": _elapsed_ms} if _hybrid else None)
     # ★ 两步执行：首步只读取证后，继续执行任务要求的写/改/运行。
     try:
         _depth = int((ctx or {}).get("_followup_depth") or 0)
