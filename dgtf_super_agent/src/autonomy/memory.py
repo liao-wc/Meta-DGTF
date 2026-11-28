@@ -55,19 +55,25 @@ class MemoryStore:
         q = str(query or "").strip().lower()
         if not q:
             return self.tail(n)
+        import re as _re
+        terms = [t for t in _re.findall(r"[a-z0-9_]{2,}|[\u4e00-\u9fff]{2,}", q)
+                 if t]
+        terms = list(dict.fromkeys(terms))[:12]
+        if not terms:
+            terms = [q]
         rows = self.tail(500)
-        hits = []
-        for r in reversed(rows):
+        scored = []
+        for idx, r in enumerate(rows):
             blob = (str(r.get("goal_title")) + " " + str(r.get("lesson")) + " "
                     + " ".join(str(x) for x in (r.get("evidence") or []))
                     + " " + json.dumps(r.get("dnt") or {}, ensure_ascii=False)
                     + " " + json.dumps(r.get("engine") or {},
                                        ensure_ascii=False)).lower()
-            if q in blob:
-                hits.append(r)
-            if len(hits) >= n:
-                break
-        return hits
+            score = sum(1 for t in terms if t in blob)
+            if score:
+                scored.append((score, idx, r))
+        scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
+        return [r for _, _, r in scored[:max(1, int(n))]]
 
     def lessons(self, n: int = 20) -> list:
         out = []

@@ -131,6 +131,11 @@
 - action_governor.plan_action 把“历史记忆（可复用）”写入 planner system。
 - 回归：runner retrieves memory lessons PASS。
 
+### L20 记忆检索改为关键词打分（已落地）
+- 原 search 只做整串包含，自主任务整段查询命中 0。
+- 现按英文/中文词元打分，长任务文本也能命中相关 lesson。
+- 回归：memory token search on long task PASS。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。
