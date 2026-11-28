@@ -228,13 +228,19 @@ class AutonomyLoop:
                      or _stats.get("recent_planner_arms")
                      or _stats.get("planner_arms") or {})
             _cloud = ((_arms or {}).get("cloud") or {})
-            _ct = int(_cloud.get("tokens") or 0)
             _cr = int(_cloud.get("runs") or 0)
-            if _ct and _cr:
+            _at = _cloud.get("avg_tokens")
+            _am = _cloud.get("avg_ms")
+            if _cr and _at is not None:
                 action["hybrid_costs"] = {
-                    "cloud_avg_tokens": int(round(_ct / _cr)),
-                    "cloud_avg_ms": int(round(float(
-                        _cloud.get("avg_ms") or 0)))}
+                    "cloud_avg_tokens": int(round(float(_at))),
+                    "cloud_avg_ms": int(round(float(_am or 0))))
+            else:
+                _ct = int(_cloud.get("tokens") or 0)
+                if _ct and _cr:
+                    action["hybrid_costs"] = {
+                        "cloud_avg_tokens": int(round(_ct / _cr)),
+                        "cloud_avg_ms": int(round(float(_am or 0)))}
         except Exception:  # noqa: BLE001
             pass
         # ★ 人类协作门：需要问人的目标，先发起问题并挂起；收到答复才继续。
