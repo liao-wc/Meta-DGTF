@@ -129,7 +129,8 @@ class TestAutonomyP0(unittest.TestCase):
                             "commit", "-qm", "init"], cwd=str(root),
                            check=True, env=env)
             store = GoalStore(td)
-            store.add("P2 self modify test", "修改自身并合并", priority=1)
+            store.add("P2 self modify test", "修改自身并合并", priority=1,
+                      source="test")
 
             def runner(action):
                 r = Path(action["root"])

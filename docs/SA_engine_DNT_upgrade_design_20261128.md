@@ -120,6 +120,11 @@
 - Policy 重试策略追加“补证据动作：L5 工具执行证据：必须调用...”。
 - 回归：policy maps missing layer actions PASS。
 
+### L18 测试豁免收紧（已落地）
+- DNT 硬门只对 goal.source=test 的合成 runner 豁免。
+- 生产目标标题含 test/测试 不再绕过证据门。
+- 回归：test bypass requires source=test / test source bypass works PASS。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。

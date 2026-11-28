@@ -98,8 +98,7 @@ def evaluate(goal: dict, result: dict, verified: dict,
     ok = bool(substantive or has_output)
     reason = ""
     # 合成测试 runner 没有真实工具产物；测试目标只保留 trace，不套生产硬门。
-    _is_test = (str((goal or {}).get("source") or "") == "test"
-                or "test" in task.lower())
+    _is_test = str((goal or {}).get("source") or "") == "test"
     if _is_test:
         ok = True
     elif not ok:

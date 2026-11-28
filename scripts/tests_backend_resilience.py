@@ -119,6 +119,15 @@ def main() -> int:
                      {"ok": True, "answer": "done"}, {"ok": True, "evidence": []})
     ck("dnt gate blocks empty evidence", _dg2.get("ok") is False,
        json.dumps(_dg2, ensure_ascii=False)[:300])
+    _dg_prod = _dnt_eval(
+        {"title": "生产测试目标", "objective": "运行 test 验证", "source": "app"},
+        {"ok": True, "answer": "done"}, {"ok": True, "evidence": []})
+    ck("dnt test bypass requires source=test",
+       _dg_prod.get("ok") is False, json.dumps(_dg_prod, ensure_ascii=False)[:300])
+    _dg_test = _dnt_eval(
+        {"title": "P0 test", "objective": "verify", "source": "test"},
+        {"ok": True, "answer": "done"}, {"ok": True, "evidence": []})
+    ck("dnt test source bypass works", _dg_test.get("ok") is True)
     _dg3 = _dnt_eval({"title": "写文件", "objective": "写文件"},
                      {"ok": True, "answer": "done",
                       "evidence": [{"type": "file_write", "path": "x",
