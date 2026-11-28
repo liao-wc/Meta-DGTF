@@ -41,9 +41,29 @@ New-DailyTask "DGTF-BrowserE2E" `
 New-DailyTask "DGTF_CleanC_Temp" `
   ('"' + $py + '" "' + $cleanScript + '" --days 2') "03:00"
 
+# 3) 登录时：拉起 App 总守护（脚本本身幂等，已在跑则直接退出）。
+#    ★ 2026-11-28 运维：server.py 只在收到 Super Agent 请求时才
+#    _ensure_app_supervisor()，所以重启/重登后如果没人操作 App，就没有守护进程。
+#    ONLOGON 计划任务实测需要管理员权限（Access is denied），改用启动文件夹 ——
+#    普通用户即可，且与现有两个启动项同一机制。
+$supScript = Join-Path $Root "scripts\start_app_supervisor_detached.ps1"
+$startup = [Environment]::GetFolderPath("Startup")
+$cmdPath = Join-Path $startup "DGTF-后台守护.cmd"
+# ★ 编码坑（2026-11-28 实测）：登录时控制台默认 GBK(936)，普通 UTF-8/GBK 写的中文路径
+#   都会被 cmd 解析坏（报「参数不存在」）。先 `chcp 65001` 再放中文路径，cmd 逐行解析，
+#   后续行按 UTF-8 读；控制台本来就是 65001 时该行是空操作 —— 两种环境都可用。
+$cmdBody = "@echo off`r`n" +
+           "chcp 65001 >nul`r`n" +
+           "rem 登录时拉起 App 总守护（install_scheduled_tasks.ps1 生成，可重复执行）`r`n" +
+           'powershell -NoProfile -ExecutionPolicy Bypass -File "' + $supScript + '"' + "`r`n"
+[IO.File]::WriteAllText($cmdPath, $cmdBody, (New-Object System.Text.UTF8Encoding($false)))
+Write-Host ("[ok] 启动文件夹: " + $cmdPath)
+
 if ($RunNow) {
   foreach ($n in @("DGTF-BrowserE2E", "DGTF_CleanC_Temp")) {
     & schtasks.exe /run /tn $n | Out-Null
     Write-Host ("[run] " + $n)
   }
+  & powershell -NoProfile -ExecutionPolicy Bypass -File $supScript
+  Write-Host "[run] supervisor (startup 项同一脚本)"
 }
