@@ -52,6 +52,12 @@
 - 常量：novelty patience 2，delta number tau 0.87，phase 默认 soft。
 - 回归：commit head downgraded。
 
+### L6 数字取证代理（已落地）
+- dnt_number_evidence：抽取答案数字，逐数字检查是否出现在证据。
+- tau=0.87（来自 DNT 交付摘要）。
+- 仅作数字级代理，非通用正确率；接入 dnt_gate trace。
+- 回归：supported/unsupported 两条 PASS，总 20/0。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。

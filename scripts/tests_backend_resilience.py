@@ -77,6 +77,11 @@ def main() -> int:
                      {"ok": True, "answer": "done"}, {"ok": True, "evidence": []})
     ck("dnt gate blocks empty evidence", _dg2.get("ok") is False,
        json.dumps(_dg2, ensure_ascii=False)[:300])
+    from dgtf_super_agent.src.dgtf_arch.dnt_number_evidence import check as _num_check
+    ck("dnt number evidence supported",
+       _num_check("3B 激活，35B 总参数", ["35B 总参数、3B 激活"])["ok"] is True)
+    ck("dnt number evidence unsupported",
+       _num_check("答案是 7", ["2+3=5"])["ok"] is False)
     from dgtf_super_agent.src.dgtf_arch.dnt_calibration import calibrate as _cal
     _c = _cal({"state": "commit", "support": 0.9, "phase": "hard"})
     ck("dnt commit head downgraded", _c.get("effective_state") == "pending",

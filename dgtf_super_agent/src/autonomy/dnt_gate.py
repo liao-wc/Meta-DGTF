@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from ..dgtf_arch import dnt_phase
 from ..dgtf_arch.dnt_calibration import calibrate
+from ..dgtf_arch.dnt_number_evidence import check as number_check
 
 
 _SUBSTANTIVE = {
@@ -96,9 +97,14 @@ def evaluate(goal: dict, result: dict, verified: dict,
     reason = ""
     if not ok:
         reason = "DNT：缺机器可核验证据（shell/file/tests/output），不允许完成"
+    try:
+        _num = number_check(str((result or {}).get("answer") or ""), texts)
+    except Exception:  # noqa: BLE001
+        _num = {}
     return {"ok": ok, "state": state, "raw_state": cal.get("raw_state"),
             "support": plan.get("support"), "phase": plan.get("phase"),
             "reason": reason, "substantive": substantive,
             "has_output": has_output, "calibration": cal,
+            "number_evidence": _num,
             "trace": dnt_phase.trace(plan),
             "prompt": str(plan.get("prompt") or "")[:1200]}
