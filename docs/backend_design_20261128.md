@@ -82,6 +82,11 @@
 - 现在先调 action_governor.handle；命中确定性计划则直接返回。
 - 实测 TODO 扫描：6.7s，route=[action_governor]，answer 含真实 TODO 行。
 
+### 3.15 快计划长度上限
+- 自主任务会把异常/历史上下文拼入，实际长度 1200+ 字。
+- fast_plan 原来 len>800 直接放弃 → 落回 LLM 规划 → git diff 假完成。
+- 上限放宽到 4000；端到端目标 done，11s，证据为真实 TODO 扫描命令。
+
 ## 4. 暴露出的后端问题
 - 本地任务执行期间观察到 App 被重启、内存任务 404 丢失。
 - 同时存在多个 fast_gate.py 进程，门禁之间没有 single-flight 锁。

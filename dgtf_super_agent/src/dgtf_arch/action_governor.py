@@ -221,7 +221,8 @@ def classify(tool: str, args: dict, task: str) -> str:
 def fast_plan(task: str):
     """确定性快路径：常见自然语言直接映射工具，避免 LLM 误选 + 降低延迟。"""
     t = str(task or "").strip()
-    if not t or len(t) > 800:
+    if not t or len(t) > 4000:
+        # 自主循环会把环境异常/历史经验拼进任务，800 字上限会让快计划失效。
         return None
     # 操作录制/回放
     if re.search(r"(停止录制|结束录制|停止录像)", t):
