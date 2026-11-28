@@ -432,11 +432,8 @@ def plan_action(task: str, ctx: dict):
         _pbase = _os.getenv("DGTF_PLANNER_BASE_URL", "").strip()
         _pmodel = _os.getenv("DGTF_PLANNER_MODEL", "").strip()
         if not _pbase:
-            try:
-                from dgtf_app import hybrid_chain as _hc
-                _pbase = _hc.llama_url().rstrip("/")
-            except Exception:
-                _pbase = ""
+            # 纯本地默认：不 import App，保持 SA 内核与 App 解耦。
+            _pbase = "http://127.0.0.1:8080/v1"
         if not _pmodel:
             _pmodel = "qwen3.6-35b-a3b"
         if _pbase:
