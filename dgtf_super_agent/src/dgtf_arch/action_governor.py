@@ -1110,6 +1110,19 @@ def handle(task: str, ctx: dict):
     risk = classify(tool, args, text)
     force = "绝对强制" in text
     perm = str(ctx.get("permission") or "")
+    # classify 只能用进程 cwd 判断相对路径是否存在；这里按实际 root 重新判定。
+    if tool == "file_write" and not args.get("append"):
+        try:
+            _r0 = Path(str(ctx.get("root") or ".")).resolve()
+            _p0 = Path(str(args.get("path") or "")).expanduser()
+            if not _p0.is_absolute():
+                _p0 = _r0 / _p0
+            if _p0.resolve().exists():
+                risk = "destructive"
+                _audit({"event": "risk_reclass", "tool": tool,
+                        "path": str(_p0.resolve()), "risk": risk})
+        except Exception:  # noqa: BLE001
+            pass
     # 全权限自主模式下，工作区内 file_write 覆盖已有文件属于可回滚写入，
     # 不应无限挂起审批；file_delete/窗口关闭等破坏性动作仍需审批。
     if (tool == "file_write" and risk == "destructive"

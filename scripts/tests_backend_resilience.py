@@ -268,6 +268,14 @@ def main() -> int:
         ck("full access overwrite allowed",
            bool(_ow and _ow.get("ok")) and _p.read_text(encoding="utf-8") == "new",
            json.dumps(_ow or {}, ensure_ascii=False)[:300])
+        _p.write_text("old", encoding="utf-8")
+        _ow2 = _ag2.handle("创建文件 tmp/ow.txt，内容为 new",
+                           {"root": _td, "permission": "workspace-write",
+                            "session_id": "ow-test2"})
+        ck("workspace write existing needs approval",
+           (str(_ow2.get("stop_reason")) == "approval_required"
+            and _p.read_text(encoding="utf-8") == "old"),
+           json.dumps(_ow2 or {}, ensure_ascii=False)[:300])
 
     # 2d2a0) planner receives DNT retry hints
     from dgtf_super_agent.src.dgtf_arch.action_governor import (
