@@ -441,7 +441,7 @@ def fast_plan(task: str):
         return {"tool": "screen_capture", "args": {}, "reason": "fast:screen_capture"}
     if re.search(r"(列出窗口|窗口列表|有哪些窗口)", t):
         return {"tool": "window_list", "args": {}, "reason": "fast:window_list"}
-    m = re.search(r"(?:切换到|切到|激活)窗口\s*[：:]?\s*(.+)$", t)
+    m = re.search(r"(?:切换到|切到|激活|聚焦)\s*窗口\s*[：:]?\s*(.+)$", t)
     if m:
         return {"tool": "window_focus", "args": {"title": m.group(1).strip()},
                 "reason": "fast:window_focus"}

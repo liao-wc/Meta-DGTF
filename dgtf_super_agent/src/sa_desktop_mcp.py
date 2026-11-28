@@ -71,6 +71,16 @@ def _app_launch(args):
     return _sa("打开 " + app)
 
 
+def _hotkey(args):
+    keys = args.get("keys") or ""
+    if isinstance(keys, list):
+        keys = "+".join(str(x) for x in keys)
+    keys = str(keys).strip()
+    if not keys:
+        return {"ok": False, "error": "keys_required"}
+    return _sa("按键 " + keys)
+
+
 def _shell(args):
     cmd = str(args.get("command") or "").strip()
     if not cmd:
@@ -94,6 +104,9 @@ def _register():
          (), _ocr),
         ("desktop_app_launch", "启动本机应用", {"app": {"type": "string"}},
          ("app",), _app_launch),
+        ("desktop_hotkey", "键盘热键",
+         {"keys": {"type": "array", "items": {"type": "string"}}},
+         ("keys",), _hotkey),
         ("desktop_shell", "运行本机命令",
          {"command": {"type": "string"}}, ("command",), _shell),
     ]
