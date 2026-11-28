@@ -12,8 +12,40 @@ store = MemoryStore(ROOT)
 stats = store.stats()
 recent = store.tail(500)
 lessons = store.lessons(200)
+all_rows = store.tail(5000)
+
+def _is_retry_prompt(row):
+    t = str(row.get("goal_title") or "")
+    return ("重试" in t or "retry" in t.lower()
+            or "证据先行" in t)
+
+def _is_empty_action(row):
+    eng = row.get("engine") or {}
+    ev = row.get("evidence") or []
+    return (str(row.get("outcome")) != "done"
+            and not ev
+            and int(eng.get("n_layers") or 0) <= 1)
+
+real = [r for r in all_rows if not _is_retry_prompt(r)]
+prompts = [r for r in all_rows if _is_retry_prompt(r)]
+empty = [r for r in all_rows if _is_empty_action(r)]
+effective = [r for r in all_rows
+             if not _is_retry_prompt(r) and not _is_empty_action(r)]
+
+def _rate(rows, key="outcome"):
+    done = sum(1 for x in rows if str(x.get(key)) == "done")
+    return {"runs": len(rows), "done": done,
+            "rate": round(done / len(rows), 4) if rows else 0.0}
+
 out = {
     "stats": stats,
+    "real_vs_retry": {
+        "all": _rate(all_rows),
+        "real": _rate(real),
+        "retry_prompt": _rate(prompts),
+        "empty_action": _rate(empty),
+        "effective": _rate(effective),
+    },
     "recent": {
         "rows": len(recent),
         "outcomes": dict(Counter(str(r.get("outcome")) for r in recent)),

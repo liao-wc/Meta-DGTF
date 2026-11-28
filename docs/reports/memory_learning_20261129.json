@@ -136,6 +136,33 @@
   "recent_window": 100,
   "stats_decay": 0.9
  },
+ "real_vs_retry": {
+  "all": {
+   "runs": 1380,
+   "done": 754,
+   "rate": 0.5464
+  },
+  "real": {
+   "runs": 1357,
+   "done": 752,
+   "rate": 0.5542
+  },
+  "retry_prompt": {
+   "runs": 23,
+   "done": 2,
+   "rate": 0.087
+  },
+  "empty_action": {
+   "runs": 499,
+   "done": 0,
+   "rate": 0.0
+  },
+  "effective": {
+   "runs": 879,
+   "done": 752,
+   "rate": 0.8555
+  }
+ },
  "recent": {
   "rows": 500,
   "outcomes": {
