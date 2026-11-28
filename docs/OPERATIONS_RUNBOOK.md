@@ -116,6 +116,14 @@ CPU，忙且超预算时给 `skipped=true / verdict=skipped_busy`（放行、留
 - **本仓库补交规则**：先 `git add <精确路径>`，再 `git commit`（**不带** `-- <路径>`）。
   pathspec 式提交在该索引状态下会撞陈旧对象引用。ops 侧不 push。
 
+### 5.7 访问口令轮换导致 401
+`server.py` 不带 `--token` / `DGTF_ACCESS_TOKEN` 启动时**每次随机生成口令**并写入
+`dgtf_memory/.access_token`（设计内）。外部脚本重启 App 后旧页面/旧脚本的 token 立即
+失效 → 401，需重读 token 文件或重新打开带 `?t=` 的网址（本机回环刷新会自动补 cookie）。
+门禁也曾踩这个坑：冷启动预算检查给临时实例随机 token，把共享口令覆盖十几秒 —— 2026-11-28
+已改为**临时实例复用当前真实口令**（`c7af23c3`），门禁期间不再出现 401 窗口。
+排查：`Get-Item dgtf_memory\.access_token` 看 mtime 是否与 401 时间吻合。
+
 ## 6. 巡检清单（每轮/每日）
 
 1. `/api/health`：`ok=true`、`warnings=[]`、版本与 HEAD 一致；
@@ -136,3 +144,4 @@ CPU，忙且超预算时给 `skipped=true / verdict=skipped_busy`（放行、留
 | `1669a7a6` | 修复每日 09:00 E2E 计划任务（BOM/PS5.1/起始目录三处根因） |
 | `08cb8db2` | 计划任务固化为 `install_scheduled_tasks.ps1`；Temp 清理改每日 03:00 |
 | `996906e4` | 登录自启补上 App 总守护（启动文件夹，免管理员） |
+| `c7af23c3` | 冷启动预算检查复用真实口令，消除门禁期间的 401 窗口 |
