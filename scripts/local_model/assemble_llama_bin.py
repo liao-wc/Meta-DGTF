@@ -99,7 +99,7 @@ def main(argv=None) -> int:
 
     try:
         out = subprocess.run([str(exe), "--version"], capture_output=True,
-                             text=True, timeout=30, errors="replace")
+                             text=True, timeout=30, encoding="utf-8", errors="replace")
         print("VERSION", (out.stdout or out.stderr).strip()[:300])
     except Exception as e:
         print("VERSION 读取失败", type(e).__name__)
