@@ -125,7 +125,7 @@ def evaluate(goal: dict, result: dict, verified: dict,
     if not ok and _layer.get("failed_layers"):
         reason = (reason + "；" + str(_layer.get("summary") or ""))[:1200]
     try:
-        _runtime = layer_runtime(result, verified, _dnt)
+        _runtime = layer_runtime(result, verified, plan)
     except Exception as exc:  # noqa: BLE001
         # fail-closed：运行时覆盖计算失败不能被当作“全部覆盖”。
         _runtime = {"schema": "sa_layer_runtime_coverage_v1",
