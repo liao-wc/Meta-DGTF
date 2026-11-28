@@ -104,7 +104,7 @@
 
 ### L15 目标租约心跳（已落地）
 - 执行期间 goal-heartbeat 线程每 30s 刷新 heartbeat/updated_at。
-- stale 回收窗口 180s；长任务有心跳不会误回收。
+- stale 回收窗口 60s（DGTF_GOAL_STALE_S 可调）；长任务 30s 心跳不会误回收。
 - 线程/进程异常后心跳停止，180s 后目标可被 recover_stale 重排。
 - heartbeat 写入使用跨进程文件锁+重读。
 - 回归：stale active goal recovered / not active PASS。

@@ -128,8 +128,10 @@ class AutonomyLoop:
             return []
         self._last_recover = now
         try:
-            # 180s 无心跳才回收；执行中的长任务由 heartbeat 线程维持租约。
-            rows = self.store.recover_stale(max_age_s=180.0,
+            # 心跳每 30s；60s 无心跳即回收。活任务不会被误杀，
+            # 异常线程可在一个 tick 周期内重排。
+            _stale_s = float(os.getenv("DGTF_GOAL_STALE_S", "60") or 60)
+            rows = self.store.recover_stale(max_age_s=max(45.0, _stale_s),
                                             max_retry_age_s=86400.0)
         except Exception as exc:  # noqa: BLE001
             rows = [{"error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}]
