@@ -442,15 +442,17 @@ def fast_plan(task: str):
     # MCP 工具直调：调用 MCP 工具 sa-desktop.desktop_windows [参数 {...}]
     m = re.search(
         r"(?:调用|使用|走)\s*MCP\s*工具\s*[：:]?\s*([A-Za-z0-9_.-]+?)"
-        r"\s*[./]\s*([A-Za-z0-9_-]+)\s*(?:参数\s*[：:]?\s*(\{.*\}))?",
+        r"\s*[./]\s*([A-Za-z0-9_-]+)\s*(?:参数\s*[：:]?\s*(\{.*?\}))?",
         t, re.S | re.I)
     if m:
         _args = {}
         try:
             if m.group(3):
                 _args = json.loads(m.group(3))
+            elif m.group(3) is not None:
+                raise ValueError("mcp_args_empty")
         except Exception:
-            _args = {}
+            return None
         return {"tool": "mcp_call",
                 "args": {"server": m.group(1), "tool": m.group(2),
                          "arguments": _args},
@@ -1224,9 +1226,10 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
                 return False, "MCP 工具不存在：%s" % _full, [], [], risk
             _r = _ext[_full]["call"](args.get("arguments") or {})
             _txt = json.dumps(_r, ensure_ascii=False)[:12000]
-            return True, "MCP 调用 %s：\n%s" % (_full, _txt), \
+            _ok = bool(_r.get("ok"))
+            return _ok, "MCP 调用 %s：\n%s" % (_full, _txt), \
                 [{"type": "mcp", "server": _srv, "tool": _tn,
-                  "ok": bool(_r.get("ok"))}], [], risk
+                  "ok": _ok}], [], risk
         finally:
             for _c in _clients:
                 try:

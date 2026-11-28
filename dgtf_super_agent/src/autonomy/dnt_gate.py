@@ -61,6 +61,8 @@ def _substantive(rows: list) -> bool:
         t = str(e.get("type") or e.get("tool") or "")
         if t not in _SUBSTANTIVE and not t.startswith("browser_"):
             continue
+        if t in ("mcp", "mcp_call") and e.get("ok") is False:
+            continue
         if "returncode" in e and int(e.get("returncode") or 0) != 0:
             continue
         return True
