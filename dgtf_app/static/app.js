@@ -6307,7 +6307,11 @@ async function showDgtfAgentOverview() {
       '平均质量：' + ((c && c.avg_quality) || 0) + ' · 阈值：' + ((c && c.quality_threshold) || 50) + ' · 告警台账：' + ((c && c.alert_log_count) || 0) + ' 条',
       '质量分布：<60 ' + (((c && c.quality_distribution) || {}).low || 0) + ' · 60-79 ' + (((c && c.quality_distribution) || {}).mid || 0) + ' · 80+ ' + (((c && c.quality_distribution) || {}).high || 0),
       '最近告警：' + (((c && c.last_alert && c.last_alert.alerts) || []).join(',') || '无'),
-      '最近运行：' + (last.run_id || '-') + ' · ' + (last.status || '-') + ' · ' + (last.answer_chars || 0) + ' 字'
+      '最近运行：' + (last.run_id || '-') + ' · ' + (last.status || '-') + ' · ' + (last.answer_chars || 0) + ' 字',
+      '存储一致性：' + ((app && app.storage_consistency && app.storage_consistency.ok) ? 'ok' : 'warn')
+      + ' · goals ' + ((app && app.storage_consistency && app.storage_consistency.goals) || '-')
+      + ' · memory ' + ((app && app.storage_consistency && app.storage_consistency.memory) || '-')
+      + ' · audit ' + ((app && app.storage_consistency && app.storage_consistency.audit) || '-')
     ].join('\n');
   } catch (e) { box.textContent = 'Super Agent 概览失败：' + e.message; }
 }
