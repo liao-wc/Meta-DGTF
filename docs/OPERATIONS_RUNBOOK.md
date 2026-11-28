@@ -137,6 +137,14 @@ CPU，忙且超预算时给 `skipped=true / verdict=skipped_busy`（放行、留
 已改为**临时实例复用当前真实口令**（`c7af23c3`），门禁期间不再出现 401 窗口。
 排查：`Get-Item dgtf_memory\.access_token` 看 mtime 是否与 401 时间吻合。
 
+### 5.8 故障自愈与恢复时间（2026-11-28 实测）
+杀掉 `dgtf_app/server.py` 进程（模拟崩溃）后的实际行为：
+chief guardian 每 15s 巡检 → 发现 `app_down` → 自动 `restart_app` →
+新实例起好 → **实测 outage ≈ 23s**（检测 ≤15s + 冷启动 ~5s）。
+`app_service_supervisor` 在 chief 在线时只记 `defer restart`，不重复拉起。
+兜底：若 90s 仍未恢复，手工 `python dgtf_app\launcher.py --start --no-browser`。
+注意该次自动重启同样会轮换访问口令（见 5.7）。
+
 ## 6. 巡检清单（每轮/每日）
 
 一条命令跑完下面 1/2/3/5/6/7 与 guard 异常（只读、无头，3~4s）：
