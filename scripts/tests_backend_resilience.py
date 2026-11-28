@@ -280,6 +280,18 @@ def main() -> int:
     ck("planner recent window stats",
        bool(_st7.get("recent_planner_arms")),
        json.dumps(_st7.get("recent_planner_arms"), ensure_ascii=False)[:300])
+    import tempfile as _wtd
+    from dgtf_super_agent.src.autonomy.memory import MemoryStore as _MWS
+    with _wtd.TemporaryDirectory() as _wd:
+        _mw = _MWS(ROOT, path=str(Path(_wd) / "m.jsonl"))
+        for _i in range(5):
+            _mw.record({"id": "w%d" % _i}, {"type": "sa"}, "done",
+                       lesson="w", engine={"planner_arm": "local"})
+        _sw = _mw.stats(window=2)
+        ck("memory window length configurable",
+           _sw.get("recent_window") == 2
+           and (_sw.get("recent_planner_arms") or {}).get("local", {}).get("runs") == 2,
+           json.dumps(_sw.get("recent_planner_arms"), ensure_ascii=False)[:300])
     _mp.unlink(missing_ok=True)
 
     # 2d2) optional backend deterministic fallback

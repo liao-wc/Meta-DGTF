@@ -88,7 +88,10 @@ class MemoryStore:
                 break
         return out
 
-    def stats(self) -> dict:
+    def stats(self, window: int = 0) -> dict:
+        import os
+        _w = int(window or os.getenv("DGTF_STATS_WINDOW", "100") or 100)
+        _w = max(1, min(1000, _w))
         rows = self.tail(1000)
         ok = sum(1 for r in rows if r.get("outcome") == "done")
         hit_rows = [r for r in rows
@@ -147,7 +150,7 @@ class MemoryStore:
             cell["avg_ms"] = (round(cell["total_ms"] / cell["runs"], 1)
                               if cell["runs"] else None)
         # ★ 滑窗：最近 100 条，避免历史长任务污染当前成本决策。
-        recent = rows[-100:]
+        recent = rows[-_w:]
         recent_planner_arms = {}
         for r in recent:
             arm = str(((r.get("engine") or {}).get("planner_arm") or ""))
@@ -185,4 +188,5 @@ class MemoryStore:
                 "hybrid_modes": hybrid_modes,
                 "hybrid_first_arms": hybrid_first_arms,
                 "planner_arms": planner_arms,
-                "recent_planner_arms": recent_planner_arms}
+                "recent_planner_arms": recent_planner_arms,
+                "recent_window": _w}
