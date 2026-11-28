@@ -56,6 +56,26 @@ def _enabled(ctx: dict) -> dict:
     }
 
 
+def estimate(task: str, ctx: dict = None, state: dict = None) -> dict:
+    """粗略估算 cloud 臂的 token/延迟成本，用于预算决策。"""
+    import os
+    t = str(task or "")
+    chars = len(t)
+    # 中文约 1.5 字/token，加系统提示与 JSON 约束固定开销。
+    est_tokens = int(chars / 1.5) + 900
+    try:
+        avg = int(os.getenv("DGTF_HYBRID_CLOUD_AVG_TOKENS", "1021") or 1021)
+    except Exception:  # noqa: BLE001
+        avg = 1021
+    try:
+        latency = int(os.getenv("DGTF_HYBRID_CLOUD_AVG_MS", "1600") or 1600)
+    except Exception:  # noqa: BLE001
+        latency = 1600
+    return {"est_tokens": max(est_tokens, avg if chars > 400 else est_tokens),
+            "cloud_avg_tokens": avg, "est_latency_ms": latency,
+            "chars": chars}
+
+
 def plan(task: str, ctx: dict = None, state: dict = None) -> dict:
     t = str(task or "")
     ctx = dict(ctx or {})
@@ -78,6 +98,7 @@ def plan(task: str, ctx: dict = None, state: dict = None) -> dict:
         mode = "engine_first"
         arms = ["engine", "local", "cloud", "deterministic"]
     budget = dict(ctx.get("budget") or {})
+    est = estimate(t, ctx, state)
     _want_cheap = bool(ctx.get("prefer_cheap") or _env_bool(
         "DGTF_HYBRID_PREFER_CHEAP", False))
     _max_tokens = int(budget.get("max_tokens") or ctx.get("max_tokens") or 0)
@@ -86,7 +107,8 @@ def plan(task: str, ctx: dict = None, state: dict = None) -> dict:
         _cloud_blocked = "cloud_not_configured"
     elif _want_cheap:
         _cloud_blocked = "prefer_cheap"
-    elif _max_tokens and _max_tokens < 1000:
+    elif _max_tokens and (_max_tokens < 1000
+                          or est["est_tokens"] > _max_tokens):
         _cloud_blocked = "token_budget_too_low"
     ordered = []
     for arm in arms:
@@ -106,7 +128,8 @@ def plan(task: str, ctx: dict = None, state: dict = None) -> dict:
            "arms": ordered, "stop": stop,
            "budget": {"prefer_cheap": _want_cheap,
                       "max_tokens": _max_tokens,
-                      "cloud_blocked": _cloud_blocked},
+                      "cloud_blocked": _cloud_blocked,
+                      "estimate": est},
            "task_hash": hashlib.sha256(t.encode("utf-8", "replace")).hexdigest()[:16],
            "first_arm": ordered[0]["arm"],
            "fallback_policy": "local_first_cloud_last",

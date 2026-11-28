@@ -37,6 +37,18 @@ class TestHybridStrategy(unittest.TestCase):
         self.assertEqual([x["arm"] for x in p["arms"]],
                          ["deterministic", "engine"])
 
+    def test_budget_estimate(self):
+        e = hs.estimate("运行命令：echo A")
+        self.assertGreaterEqual(e["est_tokens"], 900)
+        self.assertGreaterEqual(e["est_latency_ms"], 1)
+        with mock.patch.dict(os.environ,
+                             {"DGTF_CLOUD_BASE_URL": "http://x/v1"}):
+            p = hs.plan("运行命令：echo A",
+                        {"budget": {"max_tokens": 500}})
+        self.assertEqual(p["budget"]["cloud_blocked"],
+                         "token_budget_too_low")
+        self.assertGreater(p["budget"]["estimate"]["est_tokens"], 500)
+
     def test_cheap_mode_blocks_cloud(self):
         with mock.patch.dict(os.environ,
                              {"DGTF_CLOUD_BASE_URL": "http://x/v1"}):
