@@ -557,12 +557,45 @@ def plan_action(task: str, ctx: dict):
             "dnt": _dnt_trace}, ""
 
 
+def _refresh_env_path() -> None:
+    """Windows 安装器更新的是注册表 PATH；当前进程需刷新才能按名字找到新工具。"""
+    if os.name != "nt":
+        return
+    try:
+        import winreg
+        vals = []
+        for hive, key in (
+                (winreg.HKEY_CURRENT_USER, "Environment"),
+                (winreg.HKEY_LOCAL_MACHINE,
+                 r"SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment")):
+            try:
+                with winreg.OpenKey(hive, key) as k:
+                    raw, _ = winreg.QueryValueEx(k, "Path")
+                vals.append(os.path.expandvars(str(raw or "")))
+            except Exception:  # noqa: BLE001
+                pass
+        cur = os.environ.get("PATH", "")
+        parts = [x for x in cur.split(os.pathsep) if x]
+        seen = {x.lower() for x in parts}
+        for blob in vals:
+            for x in blob.split(os.pathsep):
+                x = x.strip()
+                if x and x.lower() not in seen:
+                    parts.append(x)
+                    seen.add(x.lower())
+        if parts:
+            os.environ["PATH"] = os.pathsep.join(parts)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
     root = Path(str(ctx.get("root") or ".")).resolve()
     risk = classify(tool, args, "")
     evidence = []
     changed = []
     if tool == "shell":
+        _refresh_env_path()
         cmd = str(args.get("command") or "").strip()
         if not cmd:
             return False, "空命令", [], [], risk
@@ -615,6 +648,7 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
                "old": old[:300], "new": new[:300]}]
         return True, "已修复 %s（替换 1 处）" % p, ev, [str(p)], risk
     if tool == "write_run":
+        _refresh_env_path()
         p = Path(str(args.get("path") or "")).expanduser()
         if not p.is_absolute():
             p = root / p

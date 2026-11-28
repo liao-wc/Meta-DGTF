@@ -203,6 +203,14 @@ def main() -> int:
     ck("optional backend extracts long-task arithmetic",
        _OB._local_deterministic_answer(_long_task) == "2")
 
+    # 2d2a) Windows PATH refresh from registry
+    from dgtf_super_agent.src.dgtf_arch.action_governor import (
+        _refresh_env_path as _rpath)
+    _rpath()
+    import os as _os
+    ck("windows PATH refresh", bool(_os.environ.get("PATH")) and
+       any("Python" in x for x in _os.environ.get("PATH", "").split(_os.pathsep)))
+
     # 2d2b) multi-command fast plan keeps all steps
     from dgtf_super_agent.src.dgtf_arch import action_governor as _ag
     _mp = _ag.fast_plan("运行命令：echo A; echo B")

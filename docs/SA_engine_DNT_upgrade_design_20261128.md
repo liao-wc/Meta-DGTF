@@ -146,6 +146,13 @@
 - 破坏性关键字仍对整条命令做风险扫描。
 - 回归：multi-command plan keeps steps PASS。
 
+### L23 安装后 PATH 刷新（已落地）
+- winget/pip 安装器更新注册表 PATH，当前进程 env 不会自动刷新。
+- action_governor shell/write_run 执行前 _refresh_env_path()。
+- 合并 HKCU/HKLM Path，去重后写回 os.environ。
+- 效果：winget 装的 bat 可在当轮按名字运行。
+- 回归：windows PATH refresh PASS。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。
