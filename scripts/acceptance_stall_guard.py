@@ -41,7 +41,7 @@ def _pid_alive(pid: int) -> bool:
         if os.name == "nt":
             import subprocess
             r = subprocess.run(["tasklist", "/FI", "PID eq %d" % pid, "/NH"],
-                               capture_output=True, text=True, timeout=10)
+                               capture_output=True, text=True, timeout=10, encoding="utf-8", errors="replace")
             return str(pid) in (r.stdout or "")
         os.kill(pid, 0)
         return True
@@ -76,7 +76,8 @@ def _proc_snapshot() -> dict:
         ps = ("Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | "
               "Select-Object ProcessId,ParentProcessId,CommandLine | ConvertTo-Json -Compress")
         r = subprocess.run(["powershell", "-NoProfile", "-Command", ps],
-                           capture_output=True, text=True, timeout=30)
+                           capture_output=True, text=True, timeout=30,
+                           encoding="utf-8", errors="replace")
         data = json.loads(r.stdout or "[]")
         if isinstance(data, dict):
             data = [data]
@@ -95,7 +96,8 @@ def _proc_snapshot() -> dict:
             ["powershell", "-NoProfile", "-Command",
              "Get-Process python -ErrorAction SilentlyContinue | "
              "Select-Object Id,CPU | ConvertTo-Json -Compress"],
-            capture_output=True, text=True, timeout=30)
+            capture_output=True, text=True, timeout=30,
+                           encoding="utf-8", errors="replace")
         cpus = json.loads(r2.stdout or "[]")
         if isinstance(cpus, dict):
             cpus = [cpus]
