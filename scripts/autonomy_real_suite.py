@@ -59,6 +59,13 @@ def _goal(gid: str) -> dict:
 
 
 def main() -> int:
+    # 幂等：重置探针与报告 fixture，避免上一轮/并行状态污染。
+    for rel in ("tools/sa_suite_probe.py",
+                "docs/reports/sa_suite_note.md"):
+        try:
+            (ROOT / rel).unlink()
+        except FileNotFoundError:
+            pass
     results = []
     for title, objective, expected in GOALS:
         r = _post("add_goal", {"title": title, "objective": objective,
