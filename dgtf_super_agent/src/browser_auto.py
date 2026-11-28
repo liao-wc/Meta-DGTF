@@ -86,10 +86,10 @@ def open_browser(url: str = "", headless: bool = False) -> dict:
 
 
 def goto(url: str) -> dict:
-    d = _driver()
     u = str(url or "").strip()
     if not u:
         return {"ok": False, "error": "url_required"}
+    d = _driver()
     with _LOCK:
         d.get(u)
         time.sleep(0.5)
@@ -194,9 +194,9 @@ def click(selector: str = "", text: str = "") -> dict:
 
 def fill(selector: str, text: str) -> dict:
     from selenium.webdriver.common.by import By
-    d = _driver()
     if not selector:
         return {"ok": False, "error": "selector_required"}
+    d = _driver()
     with _LOCK:
         try:
             el = d.find_element(By.CSS_SELECTOR, selector)

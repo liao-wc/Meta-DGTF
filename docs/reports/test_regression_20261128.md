@@ -1,42 +1,37 @@
-# 真实测试集回归与修复（2026-11-28）
+# 真实测试集回归与修复（2026-11-28 · 全绿）
 
-## 首次完整跑
+## 结果
 
-`python -m pytest dgtf_super_agent/tests -q`
-
-首轮：5 failed, 435 passed（maxfail 时停止）。
+```text
+748 passed, 1 skipped, 32 subtests passed
+```
 
 ## 本轮修复
 
-1. `action_governor` fast_plan 历史 shell 语法被破坏
-   → 恢复行首匹配 + 目标段匹配双路径。
-2. TOOLS 注册表新增 `write_run/file_patch`
-   → 测试闭集断言更新。
-3. DNT 硬门误伤合成测试 runner
-   → source=test 或 title 含 test 的测试目标只留 trace，不套生产硬门。
-4. `workspace-write` 下 file_write/file_patch 被错误要求全权限
-   → 允许工作区普通写入/补丁。
-5. `test_dgtf_tool` 捕获被错误改成 utf-8
-   → 回滚测试子进程编码，恢复 GBK 工具输出。
+1. **browser_auto 真实 bug**
+   `goto("")` / `fill("",...)` 在参数校验前启动 Edge → 测试崩溃。
+   修复：先校验 url/selector，再启动 driver。
 
-## 复验
+2. **action_governor 历史 shell 语法**
+   恢复行首匹配 + 自主目标段匹配双路径。
 
-```text
-test_action_governor + test_autonomy + memory recall：
-19 passed
+3. **workspace-write 文件写入权限**
+   file_write/file_patch 在 workspace-write 下被错误要求全权限。
+   修复：允许工作区普通写入/补丁。
 
-fast_explicit_write：
-1 passed
-```
+4. **DNT 测试豁免**
+   合成测试 runner 无真实工具证据；source=test/title 含 test 时只留 trace。
 
-## 仍存在
+5. **mock 路径隔离**
+   sa_core 的 answer/refusal 测试显式 mock `_evidence_first_result`
+   与 action_governor.handle，按单元测试意图隔离前置路径。
 
-完整集中仍有 5 个既有/环境相关失败：
+6. **测试捕获编码**
+   dgtf_tool 子进程恢复 locale 解码，避免 GBK 输出被误按 UTF-8。
 
-- test_browser_auto::test_requires_url
-- test_sa_core::test_answer_class_is_fast_no_layers
-- test_sa_core::test_tools_class_uses_native_with_tool_executor
-- test_sa_core::test_good_answer_does_not_escalate
-- test_sa_core::test_refusal_escalates_to_optional_backend
+## 之前残留失败
 
-这些与 DNT gate 无关，主要受 web 实时结果、mock LLM 路径与既有 native 路径差异影响，后续继续处理。
+- test_browser_auto::test_requires_url → 已修
+- test_sa_core 五个回答/工具路径 → 已修
+
+全部清零。

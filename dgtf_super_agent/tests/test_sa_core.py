@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest import mock
 
 from dgtf_super_agent.src.dgtf_arch import sa_core
+from dgtf_super_agent.src.dgtf_arch import action_governor as _ag
 
 
 class FakeLLM:
@@ -25,6 +26,8 @@ class TestSACore(unittest.TestCase):
 
     def test_answer_class_is_fast_no_layers(self):
         with mock.patch.object(sa_core, "_llm", return_value=AnsLLM()), \
+             mock.patch.object(sa_core, "_evidence_first_result",
+                               return_value=None), \
              mock.patch.object(sa_core, "_native_run") as nr:
             out = sa_core.run_core(
                 {"capability_class": "answer",
@@ -38,6 +41,7 @@ class TestSACore(unittest.TestCase):
 
     def test_tools_class_uses_native_with_tool_executor(self):
         with mock.patch.object(sa_core, "_llm", return_value=FakeLLM()), \
+             mock.patch.object(_ag, "handle", return_value=None), \
              mock.patch.object(sa_core, "_native_run",
                                return_value=self._native("README 第一行")) as nr:
             out = sa_core.run_core(
@@ -195,7 +199,10 @@ class TestOptionalBackendsInDefaultBrain(unittest.TestCase):
             def chat(self, msgs, **kw):
                 return {"content": "我无法访问实时信息，也没有工具"}
 
-        with mock.patch.object(sa_core, "_llm", return_value=RefuseLLM()):
+        with mock.patch.object(sa_core, "_llm", return_value=RefuseLLM()), \
+             mock.patch.object(_ag, "handle", return_value=None), \
+             mock.patch.object(sa_core, "_evidence_first_result",
+                               return_value=None):
             out = sa_core.run_core(
                 {"capability_class": "answer",
                  "request": {"task": "读取 README 并回答第一行"},
@@ -210,7 +217,9 @@ class TestOptionalBackendsInDefaultBrain(unittest.TestCase):
     def test_good_answer_does_not_escalate(self):
         backend = OptionalBackend("should not use")
         reg = self._registry(backend)
-        with mock.patch.object(sa_core, "_llm", return_value=AnsLLM()):
+        with mock.patch.object(sa_core, "_llm", return_value=AnsLLM()), \
+             mock.patch.object(sa_core, "_evidence_first_result",
+                               return_value=None):
             out = sa_core.run_core(
                 {"capability_class": "answer",
                  "request": {"task": "今天日期是多少"}, "budget": {}},
