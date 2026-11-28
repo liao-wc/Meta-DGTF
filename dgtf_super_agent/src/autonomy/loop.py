@@ -210,6 +210,17 @@ class AutonomyLoop:
                 action["dnt_state"] = _pd
         except Exception:  # noqa: BLE001
             pass
+        # ★ 单目标成本策略：允许每个 goal 独立选择 prefer_cheap / 预算。
+        try:
+            if goal.get("prefer_cheap"):
+                action["prefer_cheap"] = True
+            if goal.get("prefer_cloud"):
+                action["prefer_cloud"] = True
+            _gb = goal.get("hybrid_budget")
+            if isinstance(_gb, dict) and _gb:
+                action["budget"] = dict(_gb)
+        except Exception:  # noqa: BLE001
+            pass
         # ★ 历史成本回传：预算估算用真实 cloud 平均 token，而非固定常数。
         try:
             _stats = self.memory.stats()

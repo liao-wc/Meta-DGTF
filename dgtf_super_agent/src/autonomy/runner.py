@@ -42,6 +42,12 @@ def run_sa_action(root=".", action: dict = None, ctx: dict = None) -> dict:
             c["evidence"] = list(a.get("evidence") or [])
         if a.get("hybrid_costs"):
             c["hybrid_costs"] = dict(a.get("hybrid_costs") or {})
+        if a.get("prefer_cheap"):
+            c["prefer_cheap"] = True
+        if a.get("prefer_cloud"):
+            c["prefer_cloud"] = True
+        if isinstance(a.get("budget"), dict) and a.get("budget"):
+            c["budget"] = dict(a.get("budget") or {})
     except Exception:  # noqa: BLE001
         pass
     _hits = _memory_hits(root, _task_text, 3)
