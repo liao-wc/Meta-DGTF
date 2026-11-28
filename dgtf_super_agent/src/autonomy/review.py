@@ -76,6 +76,17 @@ class Reviewer:
         if _inspect and _shell_ok:
             return {"ok": True, "reasons": ["inspection_shell_evidence"],
                     "source": "deterministic"}
+        # ★ 修复类目标：补丁/写入成功 + verifier 通过，就是可核验完成；
+        #   不因标题里出现“探针/内容”等比喻词被模型误判。
+        _repair = any(k in _text for k in ("修复", "修补", "修好"))
+        _patch_ok = any(
+            str(e.get("type") or "") in ("file_patch", "write_run",
+                                          "file_write")
+            and e.get("ok", True)
+            for e in _res_ev if isinstance(e, dict))
+        if _repair and _patch_ok and bool((verified or {}).get("ok")):
+            return {"ok": True, "reasons": ["repair_patch_verified"],
+                    "source": "deterministic"}
         if use_model:
             try:
                 from ..external_api import chat as _chat
