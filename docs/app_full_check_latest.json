@@ -1,8 +1,8 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1795499838.8991792,
- "n": 65,
+ "ts": 1795847398.2619748,
+ "n": 62,
  "fails": [],
  "warnings": [
   "V2 自动策略按设计冻结：自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
@@ -16,57 +16,57 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 10ms"
+   "detail": "code=200 26ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 945ms"
+   "detail": "code=200 44ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 1526ms"
+   "detail": "code=200 975ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 9ms"
+   "detail": "code=200 22ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 62ms"
+   "detail": "code=200 78ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 10ms"
+   "detail": "code=200 18ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 34ms"
+   "detail": "code=200 14ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 136ms"
+   "detail": "code=200 213ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 80ms"
+   "detail": "code=200 667ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 231ms"
+   "detail": "code=200 349ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 74ms"
+   "detail": "code=200 52ms"
   },
   {
    "name": "GET /api/schedule/policy",
@@ -76,22 +76,22 @@
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 27ms"
+   "detail": "code=200 26ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 152ms"
+   "detail": "code=200 211ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 10ms"
+   "detail": "code=200 11ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.16.120"
+   "detail": "2.16.130"
   },
   {
    "name": "GET /static/index.html",
@@ -136,17 +136,12 @@
   {
    "name": "无待处理提案（知识复评除外）",
    "ok": true,
-   "detail": "pending=0 knowledge=1"
+   "detail": "pending=0 knowledge=2"
   },
   {
    "name": "本地模型服务 /health",
    "ok": true,
-   "detail": "code=200"
-  },
-  {
-   "name": "本地模型服务 ready",
-   "ok": true,
-   "detail": "ready"
+   "detail": "legacy 8772 off（hybrid）"
   },
   {
    "name": "守护提示包含 App 全方位检查",
@@ -266,17 +261,17 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "tic/style.css\",\n   \"ok\": true,\n   \"size\": 270298,\n   \"error\": \"\",\n   \"sha256\": \"af2ee20d6c7ddaa98508dc21c5136675d5a3d0e1145f6c7539018c6b7bda1f6f\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 105990,\n   \"error\": \"\",\n   \"sha256\": \"27f74d5ee56ab0883532be071465f1cbe22b9462"
+   "detail": "tic/style.css\",\n   \"ok\": true,\n   \"size\": 270298,\n   \"error\": \"\",\n   \"sha256\": \"af2ee20d6c7ddaa98508dc21c5136675d5a3d0e1145f6c7539018c6b7bda1f6f\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 105990,\n   \"error\": \"\",\n   \"sha256\": \"89430bd895738d580569201aa675b1aee6faa720"
   },
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.120\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.120\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.120\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
+   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.130\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.130\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.130\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
   },
   {
    "name": "App 冷启动预算 ≤ 10s",
    "ok": true,
-   "detail": "startup=4.39s"
+   "detail": "startup=5.51s"
   },
   {
    "name": "App 启动预算检查脚本存在",
@@ -286,7 +281,7 @@
   {
    "name": "App 静态资源预算",
    "ok": true,
-   "detail": "app.js=1118116B/19.3ms"
+   "detail": "app.js=1118116B/22.8ms"
   },
   {
    "name": "App 静态预算检查脚本存在",
@@ -296,7 +291,7 @@
   {
    "name": "雷达质量轴 = 真实 ready_rate",
    "ok": true,
-   "detail": "quality=13.1 ready=13.1"
+   "detail": "quality=8.8 ready=8.8"
   },
   {
    "name": "外部工具 ffmpeg",
@@ -316,17 +311,7 @@
   {
    "name": "UI 自动化回归",
    "ok": true,
-   "detail": "或首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可开启\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可关闭\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 配置区已并入 SA 配置页\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash"
-  },
-  {
-   "name": "_app_err_8765.log 无 Traceback",
-   "ok": true,
-   "detail": "clean"
-  },
-  {
-   "name": "_app_out_8765.log 无 Traceback",
-   "ok": true,
-   "detail": "clean"
+   "detail": "首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可开启\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可关闭\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 配置区已并入 SA 配置页\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash-"
   },
   {
    "name": "V2 auto-apply dry-run",

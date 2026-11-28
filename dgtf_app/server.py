@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.130"
+APP_VERSION = "2.16.131"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -410,7 +410,8 @@ def _capture_screenshot(save=True):
         r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive",
                             "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
                             "-Command", ps],
-                           capture_output=True, text=True, timeout=25)
+                           capture_output=True, text=True, timeout=25,
+                           encoding="utf-8", errors="replace")
     except Exception as exc:  # noqa: BLE001
         raise RuntimeError("PowerShell 截图失败：%s" % exc)
     if not out.is_file() or out.stat().st_size < 1000:
@@ -462,7 +463,8 @@ def _capture_region(x, y, w, h):
         r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive",
                             "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
                             "-Command", ps],
-                           capture_output=True, text=True, timeout=20)
+                           capture_output=True, text=True, timeout=20,
+                           encoding="utf-8", errors="replace")
     except Exception as exc:  # noqa: BLE001
         raise RuntimeError("PowerShell 区域截图失败：%s" % exc)
     if not out.is_file() or out.stat().st_size < 100:
