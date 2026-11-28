@@ -172,6 +172,11 @@
 - 下一轮任务注入“运行时关键层缺失：5,9”与具体补证据动作。
 - 回归：policy reads layer_runtime critical missing PASS。
 
+### L27 补证提示进入 planner（已落地）
+- action_governor 提取任务中的“运行时关键层缺失/补证据动作/上轮失败层”。
+- 写入 planner system：“上轮补证要求：...”。
+- 回归：planner extracts retry hints PASS。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。

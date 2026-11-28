@@ -466,6 +466,16 @@ def fast_plan(task: str):
     return None
 
 
+def _retry_hint_lines(task: str) -> list:
+    out = []
+    for ln in str(task or "").splitlines():
+        s = ln.strip()
+        if s and ("运行时关键层缺失" in s or "补证据动作" in s
+                  or "上轮失败层" in s):
+            out.append(s[:500])
+    return out[:5]
+
+
 def plan_action(task: str, ctx: dict):
     """LLM 只输出严格 JSON 提议；失败返回 (None, error)。"""
     from ..llm import OpenAICompatibleClient
@@ -503,9 +513,17 @@ def plan_action(task: str, ctx: dict):
                 str(x)[:180] for x in _mem_hits[:3])
     except Exception:  # noqa: BLE001
         _mem_line = ""
+    _hint_line = ""
+    try:
+        _hints = _retry_hint_lines(task)
+        if _hints:
+            _hint_line = "上轮补证要求：" + "；".join(_hints[:4])
+    except Exception:  # noqa: BLE001
+        _hint_line = ""
     system = (
         ((_dnt_line + chr(10)) if _dnt_line else "") +
         ((_mem_line + chr(10)) if _mem_line else "") +
+        ((_hint_line + chr(10)) if _hint_line else "") +
         "你是动作规划器。只输出 JSON：{\"tool\":\"...\",\"args\":{...},"
         "\"reason\":\"...\"}。可用工具：shell{command,timeout,cwd}、"
         "file_read{path}、file_write{path,content,append}、"

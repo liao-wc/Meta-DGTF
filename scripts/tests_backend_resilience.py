@@ -247,6 +247,12 @@ def main() -> int:
     ck("optional backend extracts long-task arithmetic",
        _OB._local_deterministic_answer(_long_task) == "2")
 
+    # 2d2a0) planner receives DNT retry hints
+    from dgtf_super_agent.src.dgtf_arch.action_governor import (
+        _retry_hint_lines as _rhl)
+    _hint_task = "目标\n运行时关键层缺失：5,7\n补证据动作：L5 工具执行证据\n其他"
+    ck("planner extracts retry hints", len(_rhl(_hint_task)) == 2)
+
     # 2d2a) Windows PATH refresh from registry
     from dgtf_super_agent.src.dgtf_arch.action_governor import (
         _refresh_env_path as _rpath)
