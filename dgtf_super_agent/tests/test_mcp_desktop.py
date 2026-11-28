@@ -23,6 +23,10 @@ class TestMCPDesktop(unittest.TestCase):
             r = c.call_tool("desktop_windows", {})
             self.assertTrue(r.get("ok"), r)
             self.assertIn("window_list", json.dumps(r, ensure_ascii=False))
+            closed = c.call_tool("desktop_close", {"title": "不存在的窗口XYZ"})
+            inner = json.loads(closed.get("output") or "{}")
+            self.assertFalse(inner.get("ok"))
+            self.assertTrue(inner.get("approval_required"))
         finally:
             c.close()
 

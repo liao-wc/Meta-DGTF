@@ -30,8 +30,12 @@ def _sa(task):
                         "root": str(Path(".").resolve())})
     if not r:
         return {"ok": False, "error": "not_handled", "task": task}
-    return {"ok": bool(r.get("ok")), "answer": r.get("answer"),
-            "stop": r.get("stop_reason")}
+    ans = str(r.get("answer") or "")
+    stop = str(r.get("stop_reason") or "")
+    approval = (stop == "approval_required" or "已暂停执行" in ans
+                or "确认请回复" in ans)
+    return {"ok": bool(r.get("ok")) and not approval,
+            "approval_required": approval, "answer": ans, "stop": stop}
 
 
 def _windows(args):
