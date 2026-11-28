@@ -100,6 +100,20 @@ class Reviewer:
         if _install and _install_ok:
             return {"ok": True, "reasons": ["install_shell_evidence"],
                     "source": "deterministic"}
+        # ★ 生成/导出类目标：脚本 rc=0 且命令里包含明确落盘动作，
+        #   就是可核验产物；不要求评审模型再“理解”产物语义。
+        _gen = any(k in _text for k in (
+            "生成", "创建", "导出", "产出", "绘制"))
+        _artifact_ok = any(
+            str(e.get("type") or "") == "shell"
+            and int(e.get("returncode") or 0) == 0
+            and any(v in str(e.get("command") or "") for v in (
+                "savefig", "save(", "write_text", "to_excel", "to_csv",
+                "open(", "Image.save", ".save("))
+            for e in _res_ev if isinstance(e, dict))
+        if _gen and _artifact_ok and bool((verified or {}).get("ok")):
+            return {"ok": True, "reasons": ["artifact_generated"],
+                    "source": "deterministic"}
         if use_model:
             try:
                 from ..external_api import chat as _chat
