@@ -2,6 +2,7 @@
 """Episodic memory for autonomous goals: what worked, what failed and why."""
 from __future__ import annotations
 
+import contextlib
 import json
 import threading
 import time
@@ -43,7 +44,47 @@ class MemoryStore:
     def _lesson_path(self) -> Path:
         return self.path.with_name("lesson_index.jsonl")
 
+    @contextlib.contextmanager
+    def _lesson_guard(self):
+        """教训索引跨进程写锁（读-改-写必须原子）。"""
+        path = self._lesson_path().with_suffix(".lock")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fh = path.open("a+b")
+        locked = False
+        try:
+            try:
+                import msvcrt
+            except Exception:  # noqa: BLE001
+                locked = True
+            else:
+                try:
+                    fh.seek(0)
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_LOCK, 1)
+                    locked = True
+                except OSError:
+                    locked = False
+            yield locked
+        finally:
+            if locked:
+                try:
+                    import msvcrt
+                    fh.seek(0)
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+                except Exception:  # noqa: BLE001
+                    pass
+            try:
+                fh.close()
+            except Exception:  # noqa: BLE001
+                pass
+
     def _append_lesson(self, rec: dict) -> None:
+        try:
+            with self._lesson_guard():
+                return self._append_lesson_locked(rec)
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _append_lesson_locked(self, rec: dict) -> None:
         try:
             path = self._lesson_path()
             row = {"ts": rec.get("ts"), "lesson": rec.get("lesson")[:1000],
