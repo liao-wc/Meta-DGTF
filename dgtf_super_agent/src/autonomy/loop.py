@@ -218,7 +218,9 @@ class AutonomyLoop:
             _cr = int(_cloud.get("runs") or 0)
             if _ct and _cr:
                 action["hybrid_costs"] = {
-                    "cloud_avg_tokens": int(round(_ct / _cr))}
+                    "cloud_avg_tokens": int(round(_ct / _cr)),
+                    "cloud_avg_ms": int(round(float(
+                        _cloud.get("avg_ms") or 0)))}
         except Exception:  # noqa: BLE001
             pass
         # ★ 人类协作门：需要问人的目标，先发起问题并挂起；收到答复才继续。

@@ -270,10 +270,12 @@ def main() -> int:
        json.dumps(_st6.get("planner_arms"), ensure_ascii=False)[:300])
     _ms.record({"id": "m8", "title": "cloud-tokens"}, {"type": "sa"}, "done",
                lesson="cloud-tokens",
-               engine={"planner_arm": "cloud", "planner_tokens": 123})
+               engine={"planner_arm": "cloud", "planner_tokens": 123,
+                       "hybrid_elapsed_ms": 456})
     _st7 = _ms.stats()
     ck("planner token stats",
-       (_st7.get("planner_arms") or {}).get("cloud", {}).get("tokens") == 123,
+       (_st7.get("planner_arms") or {}).get("cloud", {}).get("tokens") == 123
+       and (_st7.get("planner_arms") or {}).get("cloud", {}).get("avg_ms") is not None,
        json.dumps(_st7.get("planner_arms"), ensure_ascii=False)[:300])
     _mp.unlink(missing_ok=True)
 
