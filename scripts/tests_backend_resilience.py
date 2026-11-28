@@ -177,6 +177,11 @@ def main() -> int:
        bool((_last.get("engine") or {}).get("layer_chain")))
     ck("memory search hits engine", bool(_ms.search("sa_core", 3)))
     ck("memory search hits dnt", bool(_ms.search("pending", 3)))
+    _ms.record({"id": "m2", "title": "hit"}, {"type": "sa"}, "done",
+               lesson="hit", engine={"memory_hits": 2})
+    _st = _ms.stats()
+    ck("memory hit stats", _st.get("memory_hit_runs") == 1
+       and _st.get("memory_hit_done") == 1, json.dumps(_st, ensure_ascii=False))
     _mp.unlink(missing_ok=True)
 
     # 2d2) optional backend deterministic fallback

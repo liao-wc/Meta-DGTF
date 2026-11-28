@@ -49,6 +49,14 @@ def run_sa_action(root=".", action: dict = None, ctx: dict = None) -> dict:
             "orchestration": {}}
     t0 = time.time()
     out = sa_core.run_core(plan, c, emit=a.get("emit"))
+    try:
+        _m = out.setdefault("meta", {})
+        if _hits:
+            _m["memory_hits"] = len(_hits)
+            _m["memory_hit_titles"] = [str(x).split("：", 1)[0][:80]
+                                       for x in _hits[:3]]
+    except Exception:  # noqa: BLE001
+        pass
     return {"ok": bool(out.get("ok")), "answer": str(out.get("answer") or ""),
             "engine": "sa_core", "meta": out.get("meta") or {},
             "result": out, "elapsed_s": round(time.time() - t0, 1),

@@ -81,5 +81,12 @@ class MemoryStore:
     def stats(self) -> dict:
         rows = self.tail(1000)
         ok = sum(1 for r in rows if r.get("outcome") == "done")
+        hit_rows = [r for r in rows
+                    if int(((r.get("engine") or {}).get("memory_hits") or 0)) > 0]
+        hit_ok = sum(1 for r in hit_rows if r.get("outcome") == "done")
         return {"path": str(self.path), "total": len(rows),
-                "done": ok, "failed": len(rows) - ok}
+                "done": ok, "failed": len(rows) - ok,
+                "memory_hit_runs": len(hit_rows),
+                "memory_hit_done": hit_ok,
+                "memory_hit_rate": (round(hit_ok / len(hit_rows), 4)
+                                    if hit_rows else None)}

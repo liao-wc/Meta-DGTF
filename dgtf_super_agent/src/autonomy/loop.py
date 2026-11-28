@@ -474,7 +474,10 @@ class AutonomyLoop:
                 _t = str(_e.get("type") or _e.get("tool") or "?") \
                     if isinstance(_e, dict) else "str"
                 _ev_types[_t] = _ev_types.get(_t, 0) + 1
+            _mh = _rr.get("meta") or {}
             _eng_sum = {
+                "memory_hits": int(_mh.get("memory_hits") or 0),
+                "memory_hit_titles": list(_mh.get("memory_hit_titles") or [])[:3],
                 "backend": (result or {}).get("backend") or _rr.get("backend"),
                 "stop_reason": _rr.get("stop_reason"),
                 "n_layers": len(_raw_layers) if hasattr(_raw_layers, "__len__") else 0,
