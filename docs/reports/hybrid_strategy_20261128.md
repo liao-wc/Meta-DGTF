@@ -35,3 +35,16 @@ stop：evidence_sufficient
 ## 测试
 
 `dgtf_super_agent/tests/test_hybrid_strategy.py`：5 项
+## 自主目标实测（2026-11-28）
+
+```text
+目标：运行命令：echo HYBRID_GOAL_OK
+status：done，attempts：1
+answer：已执行 shell：HYBRID_GOAL_OK
+result.meta.hybrid.mode：deterministic_first
+result.meta.hybrid.arms：deterministic,engine,local,cloud
+first_arm：deterministic
+stop：evidence_sufficient
+```
+
+说明：混合选路已进入真实自主目标结果，不只是单测。
