@@ -247,6 +247,14 @@ def main() -> int:
     ck("optional backend extracts long-task arithmetic",
        _OB._local_deterministic_answer(_long_task) == "2")
 
+    # 2d2a00) two-step followup predicate
+    from dgtf_super_agent.src.dgtf_arch.action_governor import (
+        _needs_followup as _nf)
+    ck("followup after read for replace",
+       _nf("将 tmp/a.txt 里的 A 替换为 B，并确认", "file_read"))
+    ck("no followup for pure read",
+       not _nf("读取 a.txt 并解释", "file_read"))
+
     # 2d2a0) planner receives DNT retry hints
     from dgtf_super_agent.src.dgtf_arch.action_governor import (
         _retry_hint_lines as _rhl)

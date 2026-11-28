@@ -1019,6 +1019,18 @@ def verify_audit() -> dict:
     return {"ok": not broken, "rows": len(rows), "broken": broken[:10]}
 
 
+def _needs_followup(text: str, tool: str) -> bool:
+    """只读首步后，任务仍要求写/改/运行时允许第二步。"""
+    if str(tool) not in ("file_read", "search", "http"):
+        return False
+    body = str(text or "")
+    modify = any(k in body for k in (
+        "替换为", "改为", "写入", "修改", "创建", "新建", "删除",
+        "运行", "安装", "修复", "更新", "改成"))
+    follow = any(k in body for k in ("并", "然后", "再", "之后"))
+    return bool(modify and follow)
+
+
 def handle(task: str, ctx: dict):
     """返回引擎结果；None = 不接管（交回普通对话）。"""
     text = str(task or "").strip()
@@ -1074,7 +1086,8 @@ def handle(task: str, ctx: dict):
             "输入文字", "输入", "键入", "打字", "按键", "快捷键", "启动应用", "列出", "控件", "按钮", "界面", "视觉", "找到", "关闭浏览器", "录制", "回放",
             "打开应用", "桌面",
             "扫描", "盘点", "统计", "分类", "清单", "待修复",
-            "恢复", "修复", "收敛", "排查", "巡检", "检查", "守护")):
+            "恢复", "修复", "收敛", "排查", "巡检", "检查", "守护",
+            "替换", "替换为", "改为", "改成")):
         return None
     if any(k in text for k in ("源码交付", "自动项目", "长任务", "智能规划")):
         return None
@@ -1150,5 +1163,28 @@ def handle(task: str, ctx: dict):
     _audit({"event": "execute", "tool": tool, "args": args, "risk": risk,
             "ok": ok, "output_head": str(output)[:800],
             "force": force, "session": str(ctx.get("session_id") or "")})
-    return _res(ok, ("已执行 %s：\n" % tool) + str(output), ev,
-                "ok" if ok else "exec_failed", changed)
+    first = _res(ok, ("已执行 %s：\n" % tool) + str(output), ev,
+                 "ok" if ok else "exec_failed", changed)
+    # ★ 两步执行：首步只读取证后，继续执行任务要求的写/改/运行。
+    try:
+        if (ok and not (ctx or {}).get("_followup")
+                and _needs_followup(text, tool)):
+            c2 = dict(ctx or {})
+            c2["_followup"] = True
+            cont = (text + "\n已完成第一步：%s（输出见上）。请继续执行剩余"
+                    "写/改/运行步骤，并留下机器证据；不要再次只读。"
+                    "如果只是替换/修改已有文件文本，优先用 file_patch"
+                    "（old/new 精确替换）或 shell，不要用 file_write 整文件覆盖。" % tool)
+            second = handle(cont, c2)
+            if isinstance(second, dict) and second.get("answer"):
+                second["answer"] = (str(first.get("answer") or "")
+                                    + "\n[继续第二步]\n"
+                                    + str(second.get("answer") or ""))[:8000]
+                second["evidence"] = (list(first.get("evidence") or [])
+                                       + list(second.get("evidence") or []))
+                second["followup"] = True
+                second["followup_tool"] = tool
+                return second
+    except Exception:  # noqa: BLE001
+        pass
+    return first
