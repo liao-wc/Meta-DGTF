@@ -175,14 +175,18 @@ class Policy:
                     "tests": "", "timeout_s": 120}
         # ★ 自反馈：把上轮失败层/错误带回下一次规划。
         _prev = goal.get("result") or {}
+        _no_hints = bool(goal.get("no_retry_hints"))
         _pdnt = (_prev.get("dnt") or {}) if isinstance(_prev, dict) else {}
         _pla = (_pdnt.get("layer_attribution") or {}) if isinstance(_pdnt, dict) else {}
         _failed_layers = [str(x.get("layer")) for x in
                           (_pla.get("failed_layers") or []) if isinstance(x, dict)]
         _feedback = []
+        if _no_hints:
+            _failed_layers = []
         if _failed_layers:
             _feedback.append("上轮失败层：" + ",".join(_failed_layers[:11]))
-        if str(goal.get("last_error") or "").strip():
+        if (not _no_hints
+                and str(goal.get("last_error") or "").strip()):
             _feedback.append("上轮错误：" + str(goal.get("last_error"))[:400])
         # ★ 按失败层选择重试策略，而不是盲目重跑。
         _titles = [str(x.get("title") or "") for x in
@@ -190,8 +194,8 @@ class Policy:
         _empty = [x for x in (_pla.get("tool_empty_layers") or [])
                   if isinstance(x, dict)]
         _strategy = []
-        _crit = _pdnt.get("critical_missing_layers") or []
-        if not _crit:
+        _crit = [] if _no_hints else (_pdnt.get("critical_missing_layers") or [])
+        if not _crit and not _no_hints:
             _rt = _pdnt.get("layer_runtime") or {}
             _crit = [str(x.get("layer")) for x in
                      (_rt.get("critical_missing") or []) if isinstance(x, dict)]
