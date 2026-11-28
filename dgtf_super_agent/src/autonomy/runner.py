@@ -35,6 +35,13 @@ def run_sa_action(root=".", action: dict = None, ctx: dict = None) -> dict:
     c.setdefault("max_calls", 32)
     c.setdefault("task_timeout_s", int(a.get("timeout_s") or 1200))
     _task_text = str(a.get("task") or "")
+    try:
+        if a.get("dnt_state"):
+            c["dnt_state"] = dict(a.get("dnt_state") or {})
+        if a.get("evidence") is not None:
+            c["evidence"] = list(a.get("evidence") or [])
+    except Exception:  # noqa: BLE001
+        pass
     _hits = _memory_hits(root, _task_text, 3)
     if _hits:
         c["memory_hits"] = _hits

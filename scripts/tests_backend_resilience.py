@@ -260,6 +260,13 @@ def main() -> int:
     ck("optional backend extracts long-task arithmetic",
        _OB._local_deterministic_answer(_long_task) == "2")
 
+    # 2d2a000) hybrid evidence-first priority
+    from dgtf_super_agent.src.dgtf_arch import hybrid_strategy as _hys
+    _hp = _hys.plan("运行命令：echo A", {},
+                    {"dnt": {"state": "undecided"}, "evidence": []})
+    ck("hybrid evidence-first priority", _hp.get("mode") == "evidence_first",
+       json.dumps(_hp, ensure_ascii=False)[:300])
+
     # 2d2a00) two-step followup predicate
     from dgtf_super_agent.src.dgtf_arch.action_governor import (
         _needs_followup as _nf)

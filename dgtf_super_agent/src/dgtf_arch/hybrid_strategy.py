@@ -44,13 +44,13 @@ def plan(task: str, ctx: dict = None, state: dict = None) -> dict:
     evidence = list(state.get("evidence") or ctx.get("evidence") or [])
     en = _enabled(ctx)
     arms = []
-    if _DETERMINISTIC.search(t):
-        mode = "deterministic_first"
-        arms = ["deterministic", "engine", "local", "cloud"]
-    elif (str(dnt.get("state") or "") in ("undecided", "pending")
-          and not evidence):
+    if (str(dnt.get("state") or "") in ("undecided", "pending")
+            and not evidence):
         mode = "evidence_first"
         arms = ["engine", "deterministic", "local", "cloud"]
+    elif _DETERMINISTIC.search(t):
+        mode = "deterministic_first"
+        arms = ["deterministic", "engine", "local", "cloud"]
     elif ctx.get("open_ended") or any(k in t for k in ("研究", "分析", "规划", "方案", "设计")):
         mode = "local_first"
         arms = ["engine", "local", "cloud", "deterministic"]

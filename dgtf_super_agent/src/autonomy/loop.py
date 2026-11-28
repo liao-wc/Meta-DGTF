@@ -330,6 +330,13 @@ class AutonomyLoop:
                       % (type(exc).__name__, str(exc)[:500])}
         finally:
             _hb_stop.set()
+        # ★ 把上轮 DNT 读数传给动作治理，供混合打法选 evidence_first。
+        try:
+            _pd = ((started.get("result") or {}).get("dnt") or {})
+            if _pd:
+                action["dnt_state"] = _pd
+        except Exception:  # noqa: BLE001
+            pass
         # ★ L3 编排证据：policy 真实构建了本轮任务。
         try:
             _policy_meta = {

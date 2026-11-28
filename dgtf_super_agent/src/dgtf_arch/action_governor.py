@@ -1196,7 +1196,9 @@ def handle(task: str, ctx: dict):
     _hybrid = {}
     try:
         from . import hybrid_strategy as _hs
-        _hybrid = _hs.plan(text, ctx)
+        _hybrid = _hs.plan(text, ctx,
+                           {"dnt": dict((ctx or {}).get("dnt_state") or {}),
+                            "evidence": list((ctx or {}).get("evidence") or [])})
         _audit({"event": "hybrid_plan", "mode": _hybrid.get("mode"),
                 "arms": [x.get("arm") for x in _hybrid.get("arms") or []],
                 "first": _hybrid.get("first_arm"),
