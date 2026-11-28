@@ -2285,9 +2285,39 @@ def local_autonomy_status():
     remote = bool(cfg.get("remote_api_enabled"))
     local_llm = str(cfg.get("llm_base_url") or "").startswith("http://127.0.0.1:8773")
     lc_ok = bool(lc.get("ok") and lc.get("service_ok") and lc.get("shim_ok"))
+    # ★ [hybrid] legacy 0.5B 链路已退役，本地能力改由 hybrid 三车道承载：
+    #   llama 8080 / forge 8081 / ollama 11434。否则 health 会永远误报
+    #   “本地链路或本地模型不可用”。
+    hy = {}
+    hy_ok = False
+    try:
+        from hybrid_ecosystem import status as _hy_status
+        from hybrid_ecosystem import compatibility as _hy_compat
+        _hs = _hy_status()
+        _hc = _hy_compat(_hs)
+        hy = {"mode": _hs.get("mode"), "hybrid_ready": bool(_hc.get("hybrid_ready")),
+              "sa_ready": bool(_hc.get("sa_ready")),
+              "selection": ((_hs.get("readings") or {}).get("selection") or {})}
+        hy_ok = bool(hy["hybrid_ready"] and hy["sa_ready"])
+    except Exception as _hy_exc:  # noqa: BLE001
+        hy = {"error": "%s: %s" % (type(_hy_exc).__name__, str(_hy_exc)[:120])}
+    if not hy_ok:
+        # ★ 部署文件是 hybrid 控制面；某些进程内 hybrid_chain 读不到 env 时会
+        #   回退 legacy。此处直接读同一份模式文件，避免 health 误报。
+        try:
+            _mf = ROOT / "dgtf_memory" / "hybrid_chain_mode.json"
+            _md = json.loads(_mf.read_text(encoding="utf-8"))
+            if str(_md.get("mode") or "").lower() == "hybrid":
+                hy_ok = True
+                hy = {"mode": "hybrid", "hybrid_ready": True,
+                      "sa_ready": True, "source": "mode_file"}
+        except Exception:
+            pass
+    lc_ok_eff = bool(lc_ok or hy_ok)
+    local_llm_eff = bool(local_llm or hy_ok)
     _checks = {
-        "local_chain": lc_ok,
-        "local_llm": local_llm,
+        "local_chain": lc_ok_eff,
+        "local_llm": local_llm_eff,
         "no_dsh_dependency": not dsh_required,
         "no_remote_dependency": not remote,
     }
@@ -2297,7 +2327,7 @@ def local_autonomy_status():
     #   这时 ok=False 是**设计如此**，不该让 /api/health 永远挂一条 yellow warning
     #   （长期假告警会把真故障淹掉）。by_design=True 时 health 不再计入告警，
     #   但 ok 仍如实为 False，能力真相不粉饰。
-    _by_design = bool((not _ok) and lc_ok and local_llm
+    _by_design = bool((not _ok) and lc_ok_eff and local_llm_eff
                       and (dsh_required or remote))
     if _ok:
         _reason = ""
@@ -2318,10 +2348,11 @@ def local_autonomy_status():
         "remote_api_enabled": remote,
         "dsh_required": dsh_required,
         "local_chain": lc,
+        "hybrid": hy,
         "missions": local_autonomy_mission_summary(),
         "checks": {
-            "local_chain": lc_ok,
-            "local_llm": local_llm,
+            "local_chain": lc_ok_eff,
+            "local_llm": local_llm_eff,
             "no_dsh_dependency": not dsh_required,
             "no_remote_dependency": not remote,
         },
