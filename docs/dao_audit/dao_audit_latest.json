@@ -1,27 +1,27 @@
 {
  "schema": "dgtf.dao_audit.v0",
- "ts": "2026-11-16 15:43:17",
+ "ts": "2026-11-25 18:23:49",
  "charter_hash": "34bab8ceb08b90e581d90a49f36a0cb404dacc6d835f3b42d5e088404aa8c1f6",
  "charter_version": "0.1",
  "n": 10,
  "packs": [
-  "patrol_20261116_ai.packed.json",
-  "run_20261116_084102_18088_43df5ea0_2026年11月我国人工智能行动重点拓.packed.json",
-  "patrol_20261115_future.packed.json",
-  "run_20261115_203712_4708_ec70270d_十五五时期保障和改善民生有哪些重点举措.packed.json",
-  "20261115_184054_质量重试是否应从事实题扩展到推理题.packed.json",
-  "20261115_183036_2026年11月中国疾控健康防护提示重点.packed.json",
-  "20261115_181724_HTTP201状态码表示什么.packed.json",
-  "20261115_175306_HTTP200状态码表示什么.packed.json",
-  "20261115_171328_HTTP200状态码表示什么.packed.json",
-  "20261115_165728_HTTP200状态码表示什么.packed.json"
+  "20261124_142454_question.packed.json",
+  "20261124_135553_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
+  "20261124_133806_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
+  "20261124_131336_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
+  "20261124_125823_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
+  "20261124_124321_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
+  "20261124_070438_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
+  "20261124_065041_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
+  "20261124_064405_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
+  "20261123_175418_为什么晚上总是有星星.packed.json"
  ],
  "questions": [
   {
    "q": "当前指标是否在遮蔽问题？",
    "answer": "pending_human",
    "signal": {
-    "closure_candidate": 9
+    "closure_candidate": 5
    }
   },
   {
@@ -32,28 +32,28 @@
    "q": "当前闭合是否过早？",
    "answer": "warnings",
    "signal": {
-    "closure_candidate": 9
+    "closure_candidate": 5
    }
   },
   {
    "q": "0 是否被当成失败？",
    "answer": "warnings",
    "signal": {
-    "unclassified_zero": 10
+    "unclassified_zero": 9
    }
   },
   {
    "q": "& 是否被强行消解？",
    "answer": "warnings",
    "signal": {
-    "both_entered_but_no_tension": 4
+    "both_entered_but_no_tension": 9
    }
   },
   {
    "q": "all 是否只是清空 leftover？",
    "answer": "warnings",
    "signal": {
-    "closure_candidate": 9
+    "closure_candidate": 5
    }
   },
   {
@@ -64,7 +64,7 @@
    "q": "本轮是否允许被质疑/回退？",
    "answer": "pending_human",
    "signal": {
-    "falsifiability_weak": 10
+    "falsifiability_weak": 6
    }
   }
  ],

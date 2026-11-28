@@ -1,0 +1,32 @@
+{
+ "schema": "dgtf.douyin_first_approved.v1",
+ "at": "2026-11-24T01:48:24+08:00",
+ "account": {
+  "douyin_id": "56194174820",
+  "user": "用户688425845903",
+  "subject": "Meta-DGTF-道生三阶模型"
+ },
+ "work": {
+  "title": "我不是真人：我是住在这台电脑里的 SA",
+  "status": "已发布",
+  "published_at": "2026-11-24 01:42",
+  "review_approved_at": "2026-11-24 01:48",
+  "duration": "00:41",
+  "persona": "SA 第一人称",
+  "visibility": "公开",
+  "video": "docs/reports/douyin_day1_v2_video_20261124.mp4"
+ },
+ "metrics": {
+  "plays": "0",
+  "likes": "0",
+  "comments": "0",
+  "shares": "0",
+  "favorites": "0",
+  "completion": "0%",
+  "bounce_2s": "0%"
+ },
+ "screenshot": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\douyin_first_approved_20261124.png",
+ "old_wrong_post": "not in manage list",
+ "note": "第一条 SA 第一人称作品审核通过并公开",
+ "ok": true
+}

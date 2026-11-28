@@ -120,13 +120,31 @@ def main():
         if not rec["ok"]:
             bad += 1
         out.append(rec)
-    now = time.time()
+    # ★ 幂等：实质内容（ok / files / bad）无变化时沿用旧时间戳。
+    #   否则每次提交都刷新 generated_at，工作区永远脏一个纯时间戳 diff。
+    old_doc = {}
+    try:
+        old_doc = json.loads(DOC.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        old_doc = {}
+    if (isinstance(old_doc, dict)
+            and old_doc.get("files") == out
+            and old_doc.get("ok") == (bad == 0)
+            and old_doc.get("bad") == bad
+            and old_doc.get("generated_at")):
+        now = float(old_doc["generated_at"])
+        unchanged = True
+    else:
+        now = time.time()
+        unchanged = False
     doc = {"ok": bad == 0, "files": out, "bad": bad,
            "generated_at": now,
            "generated_at_iso": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(now))}
     DOC.parent.mkdir(parents=True, exist_ok=True)
     DOC.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(doc, ensure_ascii=False, indent=1))
+    if unchanged:
+        print("file_integrity: 实质无变化，沿用旧时间戳（不制造纯时间戳 diff）")
     return 0 if bad == 0 else 1
 
 

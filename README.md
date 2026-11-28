@@ -1,32 +1,62 @@
-﻿# Meta-DGTF-道生三阶模型
+# Meta-DGTF-道生三阶模型
 
-> **仓库状态（2026-11-07）**：本仓库已转为私有，不再公开。App 停在 2.4.1，不再公开构建/发版/更新；未来如需公开，只公开独立的 engine-only 仓库和引擎 Release。公开 GitHub Pages / raw / Release 入口已关闭。
+[![CI](https://github.com/liao-wc/Meta-DGTF/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/liao-wc/Meta-DGTF/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Python 3.13+](https://img.shields.io/badge/Python-3.13%2B-3776AB.svg)](https://www.python.org/)
+
+> **开源状态（2026-11-28）**：本仓库已开源，许可证 Apache-2.0。源码、文档与验收证据随仓库分发；模型权重、运行记忆、密钥与用户数据不随仓库分发（边界见 [docs/OPEN_SOURCE.md](docs/OPEN_SOURCE.md)）。
 
 一个**单文件四层螺旋推理引擎** + **V2 三平面核心** + **本地 Web 工作台**：
 修行 / 研究 / 对撞 / 元，跑出可审计、可回放、可融合的产物。
 
-- **当前版本**：V2.4.1（引擎 V2.4.1 / App 2.16.40；DSH 韧性（健康状态 + 熔断降级 + profile 预检）；本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫）
-- **生产引擎**：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.1.py
-- **发布说明**：docs/releases/V2.4.1.md
+- **当前版本**：V2.4.5（引擎 V2.4.5 / App 2.16.133；元层补刀收敛（末圈触发 + text 必填重问 + 零信息量重问）；DSH 韧性（健康状态 + 熔断降级 + profile 预检）；本地语音输入（SenseVoice，本地失败回退官方 ASR）+ 本地链路全生命周期守护 + health 读数 + 本地档预设；道生专属模式 + 三体动态计划 + 预算守卫）
+- **生产引擎**：dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.5.py
+- **发布说明**：docs/releases/V2.4.5.md
 - **状态快照**：docs/项目状态快照_20261114.md
 - **V2 核心**：dgtf_engine/dgtf_v2/
-- **人用界面**：dgtf_app/（App 2.16.40，DSH 健康可见 + 连续失败切本地 + 自动拉起 + profile 预检 + 发送提速 + 读数台 + 本地链路两段守护 + 道生专属模式 + DSH 本对话实时镜像 + 健康读数缓存）
+- **人用界面**：dgtf_app/（App 2.16.133，DSH 健康可见 + 连续失败切本地 + 自动拉起 + profile 预检 + 发送提速 + 读数台 + 本地链路两段守护 + 道生专属模式 + DSH 本对话实时镜像 + 健康读数缓存）
 - **本地链路**：dgtf_local_llm/（8772 推理服务，fp32 底座 + CUDA graph 采样/复用）+ scripts/local_model/openai_shim.py（8773 OpenAI 适配层）
-- **融合实现**：单引擎内联（Meta-DGTF-V2.4.1.py）；V2.1 外部模块仅作回滚参考
+- **融合实现**：单引擎内联（Meta-DGTF-V2.4.5.py）；V2.1 外部模块仅作回滚参考
 - **历史清单**：dgtf_engine/dgtf_v2/history_manifest.json
 - **版本规范**：dgtf_engine/dgtf_v2/NAMING.md
-- **历史归档**：元DGTF-V1历史归档-20261023.zip（V1.0 → V1.30.4）
+- **历史归档**：V1 归档不随仓库分发（体积原因）；如需查阅请通过 Issue 联系维护者
 - **App 能力与设计**：docs/App能力与功能设计_20261103.md（能力/功能/配置边界同步）
 
 > 这份 README 只写能被验证的事；详细来源、能力、版本演化见 docs/history/。
 > **2026-11-12 发布同步（引擎 V2.4.1 / App 2.11.270）**
 > 
-> 一页看全「能力 ↔ 证据 ↔ 已知限制」：[docs/能力与证据矩阵_20261030.md](docs/能力与证据矩阵_20261030.md)。：V2 **79 / 79 PASS（1248 项检查，SKIP 1）**；fast_gate **39 / 39 PASS**（动态选最高版引擎；含发布流程门自检；audit70 71/0）；
-> App selftest **599/0**（自动门）；一键验收 **PASS 38 / SKIP 9 / FAIL 0**（docs/acceptance_latest.json，2026-11-18 --skip-service；47 steps，9 个 SKIP 均带原因）；发布流程门 **PASS（N/A 项带原因）**；动态配置/优先成本 **132/132**、更优/route 安全门 **30/30**、全链路真跑 **25/25**、道生统一模式 **27/27**、自动模式真跑 **12/12**；服务适配器 self_check=v8b / self_check_min=v9b / dual_judge=judge_v3 / route=qwen05b_v1。
-| **四层目标探针**（route 0/1/0,1,both/0,1,all） | **64 / 64 PASS**（V2.4.1 复跑：4 case 共 476 calls，墙钟 753.5s；可复现模式 --fresh-playbook 两次逐项一致）；层0 达成（excavate=0.0，单次方差）/ **层1 valued 0.0（V2.2.90 拆解回退后首次可测；强制 3 圈口径可判定 not_achieved，3/3 复跑；V2.2.96/97/102 已补全回退路径；整跑状态稳定 valued（多轮连续复跑；main 取值随状态波动））** / both valued 0.0 / all 未达成（0.5） |
+> 一页看全「能力 ↔ 证据 ↔ 已知限制」：[docs/能力与证据矩阵_20261030.md](docs/能力与证据矩阵_20261030.md)。：V2 **79 / 79 PASS（1248 项检查，SKIP 1）**；fast_gate **42 / 42 PASS**（动态选最高版引擎；含发布流程门自检；audit70 71/0）；
+> App selftest **582/0**（自动门）；一键验收 **PASS 59 / SKIP 1 / FAIL 0**（docs/acceptance_latest.json，2026-11-26T00:01:07 默认无服务；60 steps，1 个 SKIP 均带原因）；发布流程门 **PASS（N/A 项带原因）**；动态配置/优先成本 **132/132**、更优/route 安全门 **30/30**、全链路真跑 **25/25**、道生统一模式 **27/27**、自动模式真跑 **12/12**；服务适配器 self_check=v8b / self_check_min=v9b / dual_judge=judge_v3 / route=qwen05b_v1。
+| **四层目标探针**（route 0/1/0,1,both/0,1,all） | **64 / 64 PASS**（V2.4.3 复跑：4 case 共 476 calls，墙钟 753.5s；可复现模式 --fresh-playbook 两次逐项一致）；层0 达成（excavate=0.0，单次方差）/ **层1 valued 0.0（V2.2.90 拆解回退后首次可测；强制 3 圈口径可判定 not_achieved，3/3 复跑；V2.2.96/97/102 已补全回退路径；整跑状态稳定 valued（多轮连续复跑；main 取值随状态波动））** / both valued 0.0 / all 未达成（0.5） |
 | **四层读数方差（刷新）** | 62 次历史复跑：case0 均值 **0.332**（0–1）/ both **0.024**（0–0.37）/ all **0.573**（0.5–0.75，从未到 1.0）| docs/probe_variance_20261030.json |
 > 四层目标逐层结论（**历史 V2.2.49 复跑**；最新读数见状态快照 §4）：层0 达成（excavate=0，读数在 0/0.25/0.5/1 间波动的单次方差已多轮记录）/ 层1 未测出（settlement.total=0）/ both 受阻（读数通道全通）/ all 未达成（0.5）。
 > 完整现状见 `docs/项目状态快照_20261114.md`。
+
+## 快速开始
+
+```bash
+git clone https://github.com/liao-wc/Meta-DGTF.git
+cd Meta-DGTF
+python -m venv .venv
+# Windows: .venv\Scripts\activate    Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+./dev.cmd doctor        # Windows；Linux/macOS 用 python scripts/dev.py doctor
+python scripts/start_app.py
+```
+
+## 一键开发（减少繁琐步骤）
+
+| 命令 | 作用 |
+|---|---|
+| `./dev.cmd status` | 分支、领先/落后、改动统计 |
+| `./dev.cmd check` | 密钥扫描 + 版本一致性 + 文件完整性 |
+| `./dev.cmd check --full` | 追加 fast_gate 引擎门禁 |
+| `./dev.cmd ship -m "feat: ..."` | 检查 -> add -> commit -s -> push |
+| `./dev.cmd sync` | fetch + rebase + push |
+| `./dev.cmd hooks` | 启用 `.githooks/pre-commit` |
+| `./dev.cmd doctor` | 环境 / 远端 / 钩子自检 |
+
+Linux/macOS 把 `./dev.cmd` 换成 `python scripts/dev.py`。开源范围、发布流程与安全边界见 [docs/OPEN_SOURCE.md](docs/OPEN_SOURCE.md)。
 
 ## 一、它是什么
 
@@ -165,10 +195,10 @@ python dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py -c configs/方案Q-可判�
 
 | 门 | 结果 |
 |---|---|
-| fast_gate | **39 / 39 PASS**（动态选最高版引擎 + engine_alignment + release_process_selftest + compile_app 覆盖 App py 与 static JS 语法；audit70 71/0；app_perf_budget 接口延迟预算） |
+| fast_gate | **42 / 42 PASS**（动态选最高版引擎 + engine_alignment + release_process_selftest + compile_app 覆盖 App py 与 static JS 语法；audit70 71/0；app_perf_budget 接口延迟预算） |
 | V2 tests_*.py | **73 / 73 PASS（1243 项检查，SKIP 0）** |
-| App selftest | **PASS 599 / FAIL 0**（含本地链路 11 项） |
-| 一键验收 `scripts/final_acceptance.py --with-service` | **PASS 30 / SKIP 0 / FAIL 0**（29+1 步；含 dynamic_opt、fused_optimal、fused_full_chain、daosheng_unified、auto_mode_local） |
+| App selftest | **PASS 582 / FAIL 0**（含本地链路 11 项） |
+| 一键验收 `scripts/final_acceptance.py` | **PASS 59 / SKIP 1 / FAIL 0**（52 步；含 dynamic_opt、fused_optimal、fused_full_chain、daosheng_unified、auto_mode_local） |
 | **APP→引擎→本地模型 e2e** | **18 / 18 PASS**，冷缓存真跑 **14.7～106.7s**（本地链路验证档；V2.2.15 同判据 124.9～157.9s；热缓存不计），零 API 成本 |
 | **JSON 结构门受控 A/B**（17 条固定真实 prompt） | JSON 解析率 35%→**59%**、撞上限率 41%→**6%**、总墙钟 −**55%**（详见 docs/releases/V2.2.16.md） |
 | **本地 prompt 瘦身**（584 条真实 prompt 离线 + 16 条机制级 A/B） | 可省 **45.3%** token（schema 零丢失）；机制级 prompt 字符 −38.7%、token −15.4%（受 2048 截断上限所限）；尾部指令不再被右截断（详见 docs/releases/V2.2.17.md） |
@@ -278,7 +308,7 @@ local_model\envs\dgtf_llm_env\Scripts\python.exe -m pip check
 
 | 路径 | 是什么 |
 |---|---|
-| dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py | 当前生产引擎（App 2.16.40 冻结） |
+| dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.4.0.py | 当前生产引擎（App 2.16.133 冻结） |
 | dgtf_engine/dgtf_v2/engine/Meta-DGTF-V2.2.19.py | 上一基线（输入驱动自动模式 + 动态调整） |
 | dgtf_local_llm/ + scripts/local_model/openai_shim.py | 本地链路：8772 推理服务 / 8773 OpenAI 适配层 |
 | configs/本地模型-全链路.yaml | App 本地档预设（零 API 成本链路） |
@@ -340,18 +370,18 @@ local_model\envs\dgtf_llm_env\Scripts\python.exe -m pip check
 
 ## 九、当前收束
 
-- 版本：引擎 V2.4.1（App 2.16.40 最终冻结）
+- 版本：引擎 V2.4.1（App 2.16.133 最终冻结）
 - 历史版本：178 个快照（V1.0 → V2.0.0）
 - 能力轴：17 条，readiness=1.00
 - 行为臂：5 个（v1_spiral / v1_frontier / v2_contract / v2_pareto / fusion_full）
-- 当前状态：App 2.16.40 私有冻结；引擎 V2.4.1；门禁 395/395
+- 当前状态：App 2.16.133 私有冻结；引擎 V2.4.1；门禁 395/395
 - 历史发布说明：docs/releases/ 仅作历史归档；App 不再发版
 - **优化交付（Round 1–83）**：`docs/最终交付说明-20261026.md`、
   `docs/验收总览-20261026.md`、`docs/ab_evidence_20261025.md`（§1–§78）
 - **本地模型默认**：v8b（mixed 配方，质量持平 v6、p50/p95 更快；训练/评测/切换全链证据）
 - **事实成本档**：fast+web 20 类领域 verified，质量 0.92–0.99、tokens 570–750K、
   墙钟 190–290s；场景矩阵事实 **60 行** + App e2e **12 行**
-- **一键验收**：`python scripts/final_acceptance.py --with-service` → PASS 29 / SKIP 0 / FAIL 0（三态语义，SKIP 单列）
+- **一键验收**：`python scripts/final_acceptance.py` → PASS 59 / SKIP 1 / FAIL 0（三态语义，SKIP 单列）
 - **发布流程门**：`python scripts/release_process_check.py --pre-tag`（提交前）/ `--post-tag`（打标签后）→ 版本/文档/证据/标签/N-A 逐项核对
 - **本地全链路**：`python scripts/local_model/e2e_app_local.py`（18/18）与 `python scripts/local_model/probe_layer_goals.py`（四层目标，81/81）
 - 已知边界：检索依赖、跨片段语义（成年年龄）、多值列举；0.5B 本地底座结构化输出能力（层1/both/all 的「达成」需更强模型）；本地档非生产质量档
@@ -359,6 +389,6 @@ local_model\envs\dgtf_llm_env\Scripts\python.exe -m pip check
 
 - 截图快捷键：`Ctrl+Alt+A`（拖拽选区，复制到剪贴板）。
 ## 版本与快照索引
-- 当前版本**：V2.4.1（引擎）
+- 当前版本**：V2.4.5（引擎）
 - 状态快照：docs/项目状态快照_20261116.md
 

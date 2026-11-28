@@ -93,6 +93,14 @@ DOMAINS = {
                    "keys": ["drives", "top_dirs"]},
     "env_profile": {"label": "环境变量", "ttl": 86400,
                     "keys": ["env_names"]},
+    "memory": {"label": "长期记忆", "ttl": 3600,
+               "keys": ["facts", "search", "graph"]},
+    "mcp": {"label": "MCP 体系", "ttl": 3600,
+            "keys": ["sa_tools", "browser", "workbuddy", "dsh_entry"]},
+    "ops": {"label": "运营结果", "ttl": 1800,
+            "keys": ["account", "outcomes", "plan", "metrics"]},
+    "self": {"label": "自我状态", "ttl": 1800,
+             "keys": ["narrative", "feedback", "watchdog", "startup"]},
 }
 
 # User-required order: whole project -> source-code level -> system software/hardware.
@@ -104,6 +112,11 @@ ROADMAP = [
     {"id": "broad", "label": "全机扩展", "domains": ["apps_catalog", "fs_inventory", "docs_inventory", "tools_detail", "services_detail", "hardware_detail"]},
     {"id": "deepening", "label": "深度应用", "domains": ["cross_flow", "verification", "api_semantics"]},
     {"id": "explore", "label": "开放探索", "domains": ["process_detail", "network_use", "startup_tasks", "disk_usage", "env_profile"]},
+    {"id": "workflow", "label": "项目与工具链", "domains": ["dgtf", "tools"]},
+    {"id": "memory", "label": "长期记忆", "domains": ["memory"]},
+    {"id": "mcp", "label": "MCP 体系", "domains": ["mcp"]},
+    {"id": "ops", "label": "运营结果", "domains": ["ops"]},
+    {"id": "self", "label": "自我状态", "domains": ["self"]},
 ]
 DEFAULT_SCOPE = list(DOMAINS)
 
@@ -232,6 +245,12 @@ def _put_facts(domain: str, facts: dict, evidence=None, confidence=0.9) -> int:
         n += 1
     _save(FACTS_PATH, store)
     return n
+
+
+def record_facts(domain: str, facts: dict, evidence=None, confidence=0.9) -> int:
+    """Public, explicit fact recording used by other self modules."""
+    return _put_facts(str(domain or "tools_practice"), facts or {},
+                      evidence=evidence, confidence=confidence)
 
 
 def _stale(rec: dict, ttl: float) -> bool:
@@ -742,6 +761,102 @@ def _probe_env_profile() -> dict:
             "summary": "已读取环境变量名 %d 个（不保存值）" % len(names)}
 
 
+
+def _probe_memory() -> dict:
+    from . import memory_maintenance, memory_search, memory_graph
+    m = memory_maintenance.report(write=False)
+    s = memory_search.search("抖音", 5)
+    g = memory_graph.build(write=False)
+    return {"facts": {
+        "facts": m.get("facts"),
+        "search": s.get("count"),
+        "graph": {"nodes": g.get("nodes"), "edges": g.get("edges"),
+                  "evidence_files": g.get("evidence_files")},
+    }, "evidence": ["docs/reports/memory_health_20261124.json",
+                    "dgtf_memory/self/memory_graph.json"],
+        "summary": "已复查长期记忆：%s 条事实 / %s 个域 / 搜索 %s 命中" %
+                   (m.get("facts"), len(m.get("domains") or {}), s.get("count"))}
+
+
+
+def _probe_mcp() -> dict:
+    from . import sa_mcp_server, browser_mcp
+    import json as _json
+    from pathlib import Path as _P
+    tools = [t.get("name") for t in sa_mcp_server.TOOLS]
+    wb = _P(r"C:\Users\18432\.workbuddy\connectors\default\mcp.json")
+    dsh = _P(r"C:\Users\18432\.dsh\profiles\desktop\cordis.patch.yml")
+    try:
+        wb_has = "sa-meta-dgtf" in wb.read_text(encoding="utf-8")
+    except Exception:
+        wb_has = False
+    try:
+        dsh_has = "mcp-sa" in dsh.read_text(encoding="utf-8")
+    except Exception:
+        dsh_has = False
+    return {"facts": {
+        "sa_tools": len(tools),
+        "browser": bool(browser_mcp.available().get("ok")),
+        "workbuddy": wb_has,
+        "dsh_entry": dsh_has,
+    }, "evidence": ["dgtf_super_agent/src/sa_mcp_server.py",
+                    str(wb), str(dsh)],
+        "summary": "已复查 MCP：SA %d tools / Browser %s / WorkBuddy %s / DSH %s"
+                   % (len(tools), bool(browser_mcp.available().get("ok")), wb_has, dsh_has)}
+
+
+
+def _probe_ops() -> dict:
+    from . import outcomes, daily_brief
+    import json as _json
+    from pathlib import Path as _P
+    out = outcomes.summary()
+    plan = {}
+    try:
+        plan = _json.loads((ROOT / "dgtf_memory" / "self" / "douyin_plan.json")
+                           .read_text(encoding="utf-8"))
+    except Exception:
+        pass
+    return {"facts": {
+        "account": (out.get("first_post") or {}).get("title"),
+        "outcomes": out.get("kpi"),
+        "plan": {"day2": (plan.get("day2") or {}).get("status"),
+                 "day3": (plan.get("day3_v2") or {}).get("status")},
+        "metrics": (out.get("first_post") or {}).get("metrics"),
+    }, "evidence": ["docs/reports/douyin_day2_published_20261124.json",
+                    "docs/reports/sa_daily_brief_20261124.md"],
+        "summary": "已复查运营：发布 %s 条，待发布 %s，人工阻塞 %s"
+                   % (((out.get("kpi") or {}).get("published_works")),
+                      ((out.get("kpi") or {}).get("pending_publish")),
+                      ((out.get("kpi") or {}).get("human_verification_blocked")))}
+
+
+
+def _probe_self() -> dict:
+    from . import self_narrative, self_feedback, watchdog
+    import json as _json
+    from pathlib import Path as _P
+    n = self_narrative.build(write=False)
+    fb = self_feedback.status() or {}
+    wd = watchdog.status() or {}
+    try:
+        startup = _json.loads((ROOT / "docs" / "app_startup_latest.json")
+                              .read_text(encoding="utf-8"))
+    except Exception:
+        startup = {}
+    return {"facts": {
+        "narrative": {"facts": n.get("facts"), "feedback_runs": n.get("feedback_runs")},
+        "feedback": {"runs": fb.get("runs"),
+                     "quiz": (fb.get("last_quiz") or {}).get("score")},
+        "watchdog": bool(wd.get("online")),
+        "startup": startup.get("startup_s"),
+    }, "evidence": ["docs/reports/sa_self_narrative.md",
+                    "docs/app_startup_latest.json"],
+        "summary": "已复查自我：叙事 %s 条事实 / 反馈 %s 轮 / watchdog %s / 启动 %ss"
+                   % (n.get("facts"), fb.get("runs"), bool(wd.get("online")),
+                      startup.get("startup_s"))}
+
+
 PROBES = {
     "hardware": _probe_hardware, "software": _probe_software,
     "code": _probe_code, "project": _probe_project,
@@ -760,6 +875,10 @@ PROBES = {
     "startup_tasks": _probe_startup_tasks,
     "disk_usage": _probe_disk_usage,
     "env_profile": _probe_env_profile,
+    "memory": _probe_memory,
+    "mcp": _probe_mcp,
+    "ops": _probe_ops,
+    "self": _probe_self,
     "dev": _probe_dev, "files": _probe_files, "services": _probe_services,
     "processes": _probe_processes, "network": _probe_network,
     "dgtf": _probe_dgtf, "tools": _probe_tools,

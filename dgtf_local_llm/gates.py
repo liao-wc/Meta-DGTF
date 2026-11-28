@@ -64,12 +64,26 @@ DEFAULT_MAX_NEW = {"self_check": 64, "self_check_min": 64,
                    "decompose_normal": 224, "decompose_hybrid": 224,
                    "decompose_koan": 224, "decompose_from_pool": 224,
                    "decide_parallel_mode": 224, "probe_research": 224,
-                   "probe_duel": 224, "probe_meta": 224, "phase_probe": 224,
+                   "probe_duel": 224, "phase_probe": 224,
+                   # ★ 2026-11-25：probe_meta（元层）从 224 提到 1024。
+                   #   元层要输出 probes + engagements + suspensions +
+                   #   reconfirmations + revocations 的完整 JSON，5-8 条张力
+                   #   就要 600+ token；224 下每跑必截断，parse_json 返回 {}，
+                   #   于是 engagements/suspensions 恒空、crystallize 卡在 0.5。
+                   #   实测：0.5B 与 1.5B 都是 3 次调用 / probes=0 / engagements=0，
+                   #   两模型耗时差 9 倍而产出完全相同 —— 是 cap 不是能力。
+                   #   实测 1024 反而把整跑拖到超时（1500s 无产物）：元层 prompt 里带 5 条张力
+                   #   时模型会写成长段自然语言而非 JSON。折中取 640（够 5-8 条张力的
+                   #   JSON，又不至于让它写到失控）。
+                   "probe_meta": 640,
                    "settle_research": 224, "plan_orientation": 224,
                    "plan_resources": 224, "tool_preflight": 224,
                    "tri_test_retest": 224,
                    "contract_repair": 224, "contract_repair2": 224,
-                   "thesis_repair": 224}
+                   "thesis_repair": 224,
+                   # ★ 2026-11-24：答案装配（整合后的回答）显式要 1800 token，
+                   #   未登记会落到 64 的兜底并被静默截断。
+                   "answer_assembly": 1800}
 #: 未登记 stage 的上限（防御值：只够小 JSON 决策，逼着新 stage 去登记）。
 DEFAULT_MAX_NEW_FALLBACK = 64
 
@@ -127,6 +141,29 @@ def cap_max_new(stage: str, requested) -> int:
     except (TypeError, ValueError):
         return int(cap)
     return max(1, min(req, int(cap)))
+
+
+#: [方向 B] graph 快路径的**回退原因分类**（纯函数，零 torch）。
+#: 为什么需要：现有 stats 有 graph_generations（命中数），但没有「为什么没命中」
+#: 的读数 —— 慢下来时只能猜是 prompt 超长、temp 非 0 还是 graph 本身出错。
+#: 只读观测：**不改 cap、不改 graph 门槛、不改任何生成行为**。
+#: 口径与 service.py 的 _GRAPH_TOTAL / graph 快路径保持一致：
+#:   prompt + max_new + 2 > graph_total ⇒ 快路径装不下 ⇒ overlength
+#:   graph 捕获/执行抛异常 ⇒ graph_error（由调用侧传入 error=True）
+def graph_fallback_reason(stage, prompt_tokens, max_new,
+                          graph_total: int = 3072, error: bool = False) -> str:
+    """分类一条请求为何没走 graph 快路径。纯观测，零行为影响。"""
+    if error:
+        return "graph_error"
+    try:
+        p, m, total = int(prompt_tokens), int(max_new), int(graph_total)
+    except (TypeError, ValueError):
+        return "unknown"
+    if total <= 0:
+        return "unknown"
+    if p + m + 2 > total:
+        return "overlength"
+    return "temperature_or_sampling"
 
 
 def should_reclaim(allocated: int, reserved: int,

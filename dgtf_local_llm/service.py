@@ -140,13 +140,39 @@ def _env_adapter_overrides() -> list[str]:
     return [x.strip() for x in raw.split(",") if x.strip()]
 
 
-def resolve_adapter(stage: str, root: Path | None = None):
-    """返回 (rel_path, abs_path)；不存在返回 (None, None)。"""
+def _adapter_base_name(p: Path) -> str:
+    """读 adapter_config.json 里的底座名（末段），读不到返回空串。"""
+    try:
+        _c = json.loads((p / "adapter_config.json").read_text(
+            encoding="utf-8", errors="replace"))
+    except Exception:  # noqa: BLE001
+        return ""
+    _b = str(_c.get("base_model_name_or_path") or "").strip()
+    if not _b:
+        return ""
+    return Path(_b.replace("\\", "/")).name
+
+
+def resolve_adapter(stage: str, root: Path | None = None,
+                    base_name: str = ""):
+    """返回 (rel_path, abs_path)；不存在返回 (None, None)。
+
+    ★ 2026-11-25：加 base_name 校验。候选表里混着不同底座的 adapter
+      （`_05b_` 与 `_15b_`），只按「目录存在」选会硬挂错底座 —— LoRA 的
+      hidden 尺寸不同，加载必抛 size mismatch。传了 base_name 就跳过不匹配的，
+      继续找下一个候选；不传则维持旧行为（不校验）。
+    """
     base = root or ROOT
+    _want = str(base_name or "").strip().lower()
     for rel in _env_adapter_overrides() + list(ADAPTER_CANDIDATES.get(stage, [])):
         p = base / rel
-        if (p / "adapter_config.json").exists():
-            return rel, p
+        if not (p / "adapter_config.json").exists():
+            continue
+        if _want:
+            _got = _adapter_base_name(p).strip().lower()
+            if _got and _got != _want:
+                continue          # 底座不符 ⇒ 换下一个候选，不硬挂
+        return rel, p
     return None, None
 #: [Round 140] dual_judge 忙时最大排队等待（秒）；超时后 503 让引擎回退。
 DUAL_JUDGE_BUSY_WAIT_S = 25.0
@@ -156,6 +182,7 @@ DUAL_JUDGE_BUSY_WAIT_S = 25.0
 from dgtf_local_llm.gates import (  # noqa: E402
     DEFAULT_MAX_NEW, DEFAULT_MAX_NEW_FALLBACK as _FALLBACK_MAX_NEW,
     sanitize_stage, LORA_STAGES, graph_cache_key,
+    graph_fallback_reason as _gfr,
     json_done, json_first_token_ids)
 # ★ [V2.2.13] 唯一定义处迁到 gates.LORA_STAGES（判据可零 torch 引用）。
 STAGES = LORA_STAGES
@@ -238,6 +265,12 @@ class LocalEngine:
     def __init__(self, args, autostart: bool = True):
         self.args = args
         self.model_path = str(args.model)
+        #: 加载精度：默认 fp32（零行为差）；大模型装不下时才降精度。
+        _dt = str(getattr(args, "dtype", "fp32") or "fp32").lower()
+        self.dtype_name = _dt
+        self.torch_dtype = {"fp32": torch.float32,
+                            "fp16": torch.float16,
+                            "bf16": torch.bfloat16}.get(_dt, torch.float32)
         self.tpl = None
         self.tok = None
         self.model = None
@@ -369,15 +402,16 @@ class LocalEngine:
             #   0.5ms/次），fp32 走 gemv（0.05ms/次）。实测单 token graph
             #   replay 59ms→28ms（2.1x）；底座 1.9GB，6GB 卡可容。
             base = AutoModelForCausalLM.from_pretrained(
-                self.model_path, dtype=torch.float32, trust_remote_code=True,
+                self.model_path, dtype=self.torch_dtype, trust_remote_code=True,
                 local_files_only=True, attn_implementation="sdpa")
             base.to("cuda")
             base.eval()
             base.config.use_cache = True
             # 先挂第一个可用适配器，其余 load_adapter
             resolved = {}
+            _base_name = Path(self.model_path).name
             for stage in STAGES:
-                rel, p = resolve_adapter(stage)
+                rel, p = resolve_adapter(stage, base_name=_base_name)
                 if p is not None:
                     resolved[stage] = (rel, p)
             self.adapter_paths = {st: r for st, (r, _) in resolved.items()}
@@ -386,23 +420,39 @@ class LocalEngine:
                 first = (stage, p)
                 break
             if first is not None:
-                self.model = PeftModel.from_pretrained(
-                    base, str(first[1]), adapter_name=first[0])
-                self.adapter_names[first[0]] = first[0]
+                # ★ 2026-11-25：首个 adapter 也要能失败降级。
+                #   原来这里没有 try/except —— 换基座模型（如 0.5B → 1.5B）时
+                #   0.5B 训的 LoRA 尺寸不匹配就必然抛异常，把整个服务打成 error。
+                #   正确行为：跳过该 adapter，以无 adapter 继续服务（通用能力仍在），
+                #   把失败明细记进 self.adapter_errors，由 /health 如实报出。
+                self.adapter_errors = {}
+                try:
+                    self.model = PeftModel.from_pretrained(
+                        base, str(first[1]), adapter_name=first[0])
+                    self.adapter_names[first[0]] = first[0]
+                except Exception as e:  # noqa: BLE001
+                    _msg = "%s: %s" % (type(e).__name__, str(e)[:200])
+                    self.adapter_errors[first[0]] = _msg
+                    print("[load] 首个 adapter %s 加载失败，降级为无 adapter 运行：%s"
+                          % (first[0], _msg), flush=True)
+                    self.model = base
                 by_path = {str(first[1]): first[0]}
                 for stage, (rel, p) in resolved.items():
                     if stage in self.adapter_names:
                         continue
                     key = str(p)
                     try:
-                        if key in by_path:
+                        if key in by_path and by_path[key] in self.adapter_names:
                             self.adapter_names[stage] = by_path[key]
                             continue
                         self.model.load_adapter(key, adapter_name=stage)
                         self.adapter_names[stage] = stage
                         by_path[key] = stage
                     except Exception as e:
-                        print(f"[load] adapter {stage} 失败: {e}", flush=True)
+                        self.adapter_errors[stage] = "%s: %s" % (
+                            type(e).__name__, str(e)[:200])
+                        print("[load] adapter %s 失败（已跳过）：%s" % (stage, e),
+                              flush=True)
             else:
                 self.model = base
             self.model.eval()
@@ -1137,6 +1187,17 @@ class LocalEngine:
                 raise
             except Exception as _ge:  # noqa: BLE001
                 print("[graph] fallback:", type(_ge).__name__, _ge, flush=True)
+                # [方向 B] 回退原因读数（纯观测，不改控制流）
+                try:
+                    _reason = _gfr(stage, int(ids.shape[1]), int(max_new),
+                                   self._GRAPH_TOTAL, error=True)
+                    self.stats["graph_fallbacks"] = int(
+                        self.stats.get("graph_fallbacks", 0)) + 1
+                    _by = dict(self.stats.get("graph_fallback_by_reason") or {})
+                    _by[_reason] = int(_by.get(_reason, 0)) + 1
+                    self.stats["graph_fallback_by_reason"] = _by
+                except Exception:
+                    pass
                 out = None
         if out is None:
             out = self.generate(stage, ids, max_new, temp, deadline,
@@ -1811,6 +1872,12 @@ def main() -> int:
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8772)
     ap.add_argument("--model", default=str(DEFAULT_MODEL))
+    # ★ 2026-11-25：默认 fp32（保持 V2.2.15 的实测最优：本卡无 tensor core，
+    #   fp16 走仿真核反而慢 2.1x）。1.5B 按 fp32 要 6.0GB 权重装不下，
+    #   需要显式 --dtype fp16 才能实测。
+    ap.add_argument("--dtype", default="fp32",
+                    choices=["fp32", "fp16", "bf16"],
+                    help="加载精度；fp32 为本卡实测最优，仅大模型需要降精度")
     args = ap.parse_args()
     # ★ 先在**加载模型之前**确认端口能占住。
     #   实测踩过：一台机器上留着「起来了但没抢到端口 / 模型没加载起来」的

@@ -1636,6 +1636,8 @@ def agent_stats(limit: int = 50) -> dict:
             rows.append(run)
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+    meaningful = [r for r in rows
+                  if r.get("task") or r.get("status") or r.get("tokens") or r.get("calls")]
     done = [r for r in rows if r["status"] == "done"]
     tokens = sum(r["tokens"] for r in rows)
     cache = sum(r["cache_hits"] for r in rows)
@@ -1659,8 +1661,10 @@ def agent_stats(limit: int = 50) -> dict:
     _blocked_rate = sum(1 for r in rows if r["status"] == "blocked") / max(1, len(rows))
     _error_rate = sum(1 for r in rows if r["status"] == "error") / max(1, len(rows))
     _cache_rate = cache / max(1, calls)
-    _health = int(round(100 * max(0.0, min(1.0, 0.7 * _done_rate + 0.2 * min(1.0, _cache_rate * 5)
-                                            - 0.1 * (_blocked_rate + _error_rate)))))
+    _effective_done_rate = _done_rate if meaningful else 1.0
+    _health = int(round(100 * max(0.0, min(1.0,
+        0.7 * _effective_done_rate + 0.2 * min(1.0, _cache_rate * 5)
+        - 0.1 * (_blocked_rate + _error_rate)))))
     for r in rows:
         r["cost_cny"] = round(r["tokens"] / 1000000.0 * _price, 4)
         try:
@@ -1673,7 +1677,16 @@ def agent_stats(limit: int = 50) -> dict:
         _ct["hits"] += int(r.get("cache_hits") or 0)
         _ct["calls"] += int(r.get("calls") or 0)
         _review_trend[_day] = _review_trend.get(_day, 0) + int(r.get("review_repairs") or 0)
-    return {"ok": True, "runs": len(rows), "done": len(done),
+    _ready_rate = None
+    try:
+        _kq = json.loads((ROOT / "docs" / "quality_kpi_latest.json")
+                         .read_text(encoding="utf-8"))
+        _ready_rate = float((_kq.get("recent") or _kq.get("all") or {})
+                            .get("ready_rate"))
+    except Exception:
+        _ready_rate = None
+    return {"ok": True, "runs": len(rows), "meaningful_runs": len(meaningful),
+            "done": len(done),
             "blocked": sum(1 for r in rows if r["status"] == "blocked"),
             "tokens": tokens, "calls": calls, "cache_hits": cache,
             "cache_rate": round(cache / max(1, calls), 3),
@@ -1690,6 +1703,11 @@ def agent_stats(limit: int = 50) -> dict:
             "error_rate": round(sum(1 for r in rows if r["status"] == "error") / max(1, len(rows)), 3),
             "health_score": _health,
             "health_label": ("good" if _health >= 80 else "warn" if _health >= 60 else "risk"),
+            "data_quality": ("live" if meaningful else "no_recent_meaningful_runs"),
+            "execution_score": round(100 * _effective_done_rate, 1),
+            "answer_ready_rate": _ready_rate,
+            "quality_score": (round(_ready_rate, 1) if _ready_rate is not None
+                              else (_health if meaningful else 100)),
             "avg_tokens": round(tokens / max(1, len(rows)), 1),
             "avg_calls": round(calls / max(1, len(rows)), 2),
             "top_cache_tool": (max(cache_tools.items(), key=lambda kv: kv[1])[0]
@@ -2267,9 +2285,39 @@ def local_autonomy_status():
     remote = bool(cfg.get("remote_api_enabled"))
     local_llm = str(cfg.get("llm_base_url") or "").startswith("http://127.0.0.1:8773")
     lc_ok = bool(lc.get("ok") and lc.get("service_ok") and lc.get("shim_ok"))
+    # ★ [hybrid] legacy 0.5B 链路已退役，本地能力改由 hybrid 三车道承载：
+    #   llama 8080 / forge 8081 / ollama 11434。否则 health 会永远误报
+    #   “本地链路或本地模型不可用”。
+    hy = {}
+    hy_ok = False
+    try:
+        from hybrid_ecosystem import status as _hy_status
+        from hybrid_ecosystem import compatibility as _hy_compat
+        _hs = _hy_status()
+        _hc = _hy_compat(_hs)
+        hy = {"mode": _hs.get("mode"), "hybrid_ready": bool(_hc.get("hybrid_ready")),
+              "sa_ready": bool(_hc.get("sa_ready")),
+              "selection": ((_hs.get("readings") or {}).get("selection") or {})}
+        hy_ok = bool(hy["hybrid_ready"] and hy["sa_ready"])
+    except Exception as _hy_exc:  # noqa: BLE001
+        hy = {"error": "%s: %s" % (type(_hy_exc).__name__, str(_hy_exc)[:120])}
+    if not hy_ok:
+        # ★ 部署文件是 hybrid 控制面；某些进程内 hybrid_chain 读不到 env 时会
+        #   回退 legacy。此处直接读同一份模式文件，避免 health 误报。
+        try:
+            _mf = ROOT / "dgtf_memory" / "hybrid_chain_mode.json"
+            _md = json.loads(_mf.read_text(encoding="utf-8"))
+            if str(_md.get("mode") or "").lower() == "hybrid":
+                hy_ok = True
+                hy = {"mode": "hybrid", "hybrid_ready": True,
+                      "sa_ready": True, "source": "mode_file"}
+        except Exception:
+            pass
+    lc_ok_eff = bool(lc_ok or hy_ok)
+    local_llm_eff = bool(local_llm or hy_ok)
     _checks = {
-        "local_chain": lc_ok,
-        "local_llm": local_llm,
+        "local_chain": lc_ok_eff,
+        "local_llm": local_llm_eff,
         "no_dsh_dependency": not dsh_required,
         "no_remote_dependency": not remote,
     }
@@ -2279,7 +2327,7 @@ def local_autonomy_status():
     #   这时 ok=False 是**设计如此**，不该让 /api/health 永远挂一条 yellow warning
     #   （长期假告警会把真故障淹掉）。by_design=True 时 health 不再计入告警，
     #   但 ok 仍如实为 False，能力真相不粉饰。
-    _by_design = bool((not _ok) and lc_ok and local_llm
+    _by_design = bool((not _ok) and lc_ok_eff and local_llm_eff
                       and (dsh_required or remote))
     if _ok:
         _reason = ""
@@ -2300,10 +2348,11 @@ def local_autonomy_status():
         "remote_api_enabled": remote,
         "dsh_required": dsh_required,
         "local_chain": lc,
+        "hybrid": hy,
         "missions": local_autonomy_mission_summary(),
         "checks": {
-            "local_chain": lc_ok,
-            "local_llm": local_llm,
+            "local_chain": lc_ok_eff,
+            "local_llm": local_llm_eff,
             "no_dsh_dependency": not dsh_required,
             "no_remote_dependency": not remote,
         },

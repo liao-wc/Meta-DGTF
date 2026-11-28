@@ -1,0 +1,9 @@
+{
+ "schema": "dgtf.douyin_realscreen.v1",
+ "at": "2026-11-24T02:25:34+08:00",
+ "clip": "dgtf_memory\\self\\douyin\\day2_real_clip.mp4",
+ "frame": "dgtf_memory/self/douyin/day2_real_frame.png",
+ "content": "真实终端屏幕，非模板卡片；内容为 SA MCP/账号资料状态",
+ "note": "Day 02 真实录屏素材已抓取；下一步与 TTS/卡片合成后再发布",
+ "ok": true
+}

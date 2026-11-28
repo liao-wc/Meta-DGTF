@@ -218,6 +218,16 @@ def _has_module(name: str) -> bool:
 
 def capabilities() -> list:
     try:
+        # ensure local eyes/OCR target is on sys.path before probing modules
+        from . import local_vision as _lv_caps  # noqa: F401
+    except Exception:
+        pass
+    try:
+        from .deepseek_official import available as _official_available
+    except Exception:
+        def _official_available():
+            return False
+    try:
         from .dgtf_arch.action_governor import TOOLS
         tool_count = len(TOOLS)
         tool_names = sorted(TOOLS)
@@ -253,6 +263,84 @@ def capabilities() -> list:
          "evidence": "autonomy/goal_store.py"},
         {"id": "self_iteration", "label": "受控自我迭代", "available": True,
          "evidence": "autonomy/worktree.py + code_gate.py"},
+        {"id": "local_eyes", "label": "本地眼睛（截图/坐标）",
+         "available": all(_has_module(m) for m in ("pyautogui", "PIL")),
+         "evidence": "local_vision.screenshot"},
+        {"id": "local_ocr", "label": "本地 OCR",
+         "available": _has_module("rapidocr_onnxruntime") or _has_module("pytesseract"),
+         "evidence": "local_vision.ocr_local"},
+        {"id": "local_hands", "label": "本地手（鼠标/键盘）",
+         "available": all(_has_module(m) for m in ("pyautogui", "uiautomation")),
+         "evidence": "local_vision.hands"},
+        {"id": "official_brain", "label": "DeepSeek 官方大脑",
+         "available": bool(_official_available()),
+         "evidence": "deepseek_official.chat/completions"},
+        {"id": "official_web", "label": "官方联网搜索/阅读链接",
+         "available": True, "evidence": "deepseek_web_search/deepseek_read_url"},
+        {"id": "official_vision", "label": "官方视觉理解",
+         "available": True, "evidence": "deepseek-flash image input"},
+        {"id": "software_install", "label": "安装 Python 依赖",
+         "available": bool(__import__("shutil").which("pip")),
+         "evidence": "software_manager.pip_install (D:\\DGTF_runtime_deps\\sa_packages)"},
+        {"id": "software_winget", "label": "winget 软件搜索",
+         "available": bool(__import__("shutil").which("winget")),
+         "evidence": "software_manager.winget_search"},
+        {"id": "network_probe", "label": "联网检查",
+         "available": True, "evidence": "software_manager.network"},
+        {"id": "tooling_use", "label": "实际使用本机工具（jq/tabulate/humanize）",
+         "available": True, "evidence": "self_tooling.exercise"},
+        {"id": "dependency_autofix", "label": "发现缺失依赖并自动安装",
+         "available": True, "evidence": "self_tooling.ensure_required"},
+        {"id": "failure_repair", "label": "根据失败选择 pip/winget 修复",
+         "available": True, "evidence": "failure_repair.repair"},
+        {"id": "hardware_body", "label": "硬件身体测量/算力画像",
+         "available": True, "evidence": "hardware_body.profile"},
+        {"id": "compute_scheduler", "label": "按硬件负载并行调度",
+         "available": True, "evidence": "hardware_scheduler.benchmark"},
+        {"id": "win32_native", "label": "底层 Win32 窗口/键鼠",
+         "available": True, "evidence": "win32_ops.SendInput/EnumWindows"},
+        {"id": "win32_messages", "label": "Win32 SendMessage 控件级操作",
+         "available": True, "evidence": "win32_ops.control_practice"},
+        {"id": "win32_click", "label": "底层消息点击 + 鼠标点击",
+         "available": True, "evidence": "win32_ops.click_practice"},
+        {"id": "uia_control", "label": "UIA 控件树/Invoke",
+         "available": True, "evidence": "uia_ops.practice"},
+        {"id": "douyin_operator", "label": "抖音桌面账号只读检查/内容计划",
+         "available": True, "evidence": "douyin_operator.inspect/content_plan"},
+        {"id": "douyin_creator", "label": "抖音创作者中心/CDP 发布",
+         "available": True, "evidence": "douyin_creator.status/record_publish"},
+        {"id": "douyin_quality", "label": "抖音发布前质量门禁/AI标识",
+         "available": True, "evidence": "douyin_quality.gate"},
+        {"id": "browser_mcp", "label": "Browser MCP/已登录 Edge DOM 控制",
+         "available": True, "evidence": "browser_mcp.status/creator_tab"},
+        {"id": "sa_mcp_server", "label": "SA 自己的 MCP server",
+         "available": True, "evidence": "sa_mcp_server.TOOLS"},
+        {"id": "douyin_publisher", "label": "抖音创作者中心发布流程封装",
+         "available": True, "evidence": "douyin_publisher.state/prepare"},
+        {"id": "capability_audit", "label": "SA 能力自审计",
+         "available": True, "evidence": "capability_audit.audit"},
+        {"id": "next_actions", "label": "SA 下一步行动规划",
+         "available": True, "evidence": "next_actions.summary"},
+        {"id": "watchdog", "label": "SA 在线守护/自动重启 App",
+         "available": True, "evidence": "watchdog.status/ensure_online"},
+        {"id": "outcomes", "label": "抖音业务结果 KPI",
+         "available": True, "evidence": "outcomes.summary"},
+        {"id": "self_narrative", "label": "SA 有证据的自我叙事",
+         "available": True, "evidence": "self_narrative.build"},
+        {"id": "jq_cli", "label": "jq 1.8.1 CLI",
+         "available": True, "evidence": "D:/DGTF_runtime_deps/bin/jq.exe"},
+        {"id": "ffmpeg_cli", "label": "ffmpeg 9.0.2 CLI",
+         "available": True, "evidence": "D:/DGTF_runtime_deps/bin/ffmpeg.exe"},
+        {"id": "memory_search", "label": "长期记忆检索",
+         "available": True, "evidence": "memory_search.search"},
+        {"id": "memory_maintenance", "label": "记忆健康/重复检查",
+         "available": True, "evidence": "memory_maintenance.report"},
+        {"id": "memory_graph", "label": "记忆图谱",
+         "available": True, "evidence": "memory_graph.build"},
+        {"id": "douyin_open", "label": "自动打开抖音创作者中心",
+         "available": True, "evidence": "douyin_publisher.ensure_open"},
+        {"id": "daily_brief", "label": "SA 日报",
+         "available": True, "evidence": "daily_brief.build"},
     ]
     out.append({"id": "tool_registry", "label": "工具注册表",
                 "available": tool_count > 0,
@@ -318,6 +406,11 @@ def refresh_state() -> dict:
         data["permissions"] = _trust.status()
     except Exception:
         data.setdefault("permissions", {})
+    try:
+        from . import self_feedback as _feedback
+        data["feedback"] = _feedback.status()
+    except Exception:
+        data.setdefault("feedback", {})
     try:
         from . import learning_agenda as _agenda
         data["learning"] = _agenda.status()

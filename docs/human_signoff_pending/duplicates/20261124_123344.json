@@ -1,0 +1,786 @@
+{
+  "schema": "dgtf.human_signoff_request.v1",
+  "run_id": "20261124_123344",
+  "answer_sha": "8faafe9c7ebc4b95",
+  "question": "本地开发时遇到依赖缺失，应该先安装还是先回退？请给出明确决策、风险和一个可验证的下一步。",
+  "answer_excerpt": "先不要安装，也不要回退。先做一次零改动的取证与快照，再决定。\n\n明确决策（按顺序执行，前一步不完成不进入下一步）：\n1. 抄下报错首行原文（含错误码），并记录当前 commit、包管理器与版本、lockfile 是否存在及其哈希、该依赖是否已在 node_modules 中。这一步不联网、不改依赖树、不碰工作区。\n2. 用报错首行分类：出现 ETIMEDOUT / ECONNREFUSED / ENOTFOUND / 404 / EAI_AGAIN，说明是网络或 registry 侧问题，安装大概率无效，先查 registry 配置与网络，不要回退；出现「Cannot find module / peer dep / ERESOLVE / 版本不满足」，说明是依赖树或版本问题，进入第 3 步。\n3. 若确属依赖树问题：先做可逆快照（git stash 或开临时分支，记录 stash 名/分支名），再执行一次安装；安装后重跑同一命令，比较「缺失包名集合」是否严格缩小。缩小则继续安装；不变或扩大则停止安装，改为回退。\n4. 回退的落点优先选「与 lockfile 一致的那棵树」（例如按 lockfile 重装或 checkout 该 lockfile 对应的提交），而不是直接 reset 到上一个 commit；只有在确认工作区改动已进快照后，才允许丢弃工作区。\n\n理由：安装是开放过程（缺几次算失败没有天然终点），回退是收敛动作，两者不在同一时间线上，不能简单比较先后；而安装会碰 registry 与缓存、回退会丢未提交改动，两者都不可逆，所以记录与快照必须排在两者之前。另外「缺的是包管理器依赖还是本机要连的外部服务」尚未区分，后者根本没有安装这个动作，直接安装可能朝错方向走。\n\n主要风险：\n- 归因错误：本地缺而同事不缺，通常指向本机缓存或 registry 配置，此时安装和",
+  "answer_summary": {
+    "question_type": "decision",
+    "answer": "先不要安装，也不要回退。先做一次零改动的取证与快照，再决定。\n\n明确决策（按顺序执行，前一步不完成不进入下一步）：\n1. 抄下报错首行原文（含错误码），并记录当前 commit、包管理器与版本、lockfile 是否存在及其哈希、该依赖是否已在 node_modules 中。这一步不联网、不改依赖树、不碰工作区。\n2. 用报错首行分类：出现 ETIMEDOUT / ECONNREFUSED / ENOTFOUND / 404 / EAI_AGAIN，说明是网络或 registry 侧问题，安装大概率无效，先查 registry 配置与网络，不要回退；出现「Cannot find module / peer dep / ERESOLVE / 版本不满足」，说明是依赖树或版本问题，进入第 3 步。\n3. 若确属依赖树问题：先做可逆快照（git stash 或开临时分支，记录 stash 名/分支名），再执行一次安装；安装后重跑同一命令，比较「缺失包名集合」是否严格缩小。缩小则继续安装；不变或扩大则停止安装，改为回退。\n4. 回退的落点优先选「与 lockfile 一致的那棵树」（例如按 lockfile 重装或 checkout 该 lockfile 对应的提交），而不是直接 reset 到上一个 commit；只有在确认工作区改动已进快照后，才允许丢弃工作区。\n\n理由：安装是开放过程（缺几次算失败没有天然终点），回退是收敛动作，两者不在同一时间线上，不能简单比较先后；而安装会碰 registry 与缓存、回退会丢未提交改动，两者都不可逆，所以记录与快照必须排在两者之前。另外「缺的是包管理器依赖还是本机要连的外部服务」尚未区分，后者根本没有安装这个动作，直接安装可能朝错方向走。\n\n主要风险：\n- 归因错误：本地缺而同事不缺，通常指向本机缓存或 registry 配置，此时安装和回退都无效，还会污染缓存。\n- 回退丢改动：工作区未提交改动在回退中不可恢复，这是本地且丢不回来的损失。\n- 安装污染：一次安装同时改动缓存与 registry 解析结果，事后难以还原到「安装前」状态。\n- 静默失败：退出码非零但屏幕无字时，上述分类判据输入为空，需要退而用退出码与 lockfile 哈希变化作为输入，但这条路径尚未验证。\n- 权限边界：若 registry 地址或 .npmrc 只有平台组能改，个人走不完「安装」这条路。\n\n可验证的下一步（一条命令级判据）：在完成第 1 步记录后，执行一次安装，然后重跑原先失败的命令，比较失败点位置是否移动、缺失包名集合是否严格缩小。判据只回答「本机状态变了没有」，不回答「问题是否已解决」；若集合不变，即判定安装方向无效，转入回退分支。\n\n保留的张力/未判定：「先安装还是先回退」被压成二选一，但真正的支点是两者之前还有一步不可逆性最低的取证与快照；此外「缺的是包管理器依赖还是外部服务」「回退到 commit 还是回到与 lockfile 一致的树」两项仍未判定，本回答以条件分支保留，不强行收敛。\n残余风险：技术栈前提（npm/pnpm/yarn、.npmrc、lockfile 是否入库）未经核实，判据的引用坐标系可能整体偏移；静默失败（无文字报错）路径未验证；时间预算（马上要跑起来还是先查原因）未知，若需立即恢复服务，取证步骤的耗时可能不可接受；回退影响面仍悬置，缺失起始时点不可答。\n证伪条件：若执行第 1 步后发现报错首行含网络类错误码（ETIMEDOUT/ECONNREFUSED/404），则「先安装」方向被证伪，应转为查 registry 与网络；若安装后重跑同一命令，缺失包名集合不变或扩大，则「安装可推进」被证伪，应转入回退分支；若 lockfile 未入库且工作区有未提交改动，则「回退到与 lockfile 一致的树」不可执行，该分支被证伪。",
+    "evidence_ids": [],
+    "official_evidence_ids": [],
+    "gaps": [],
+    "consistency": {
+      "status": "not_comp",
+      "retrieval_dates": [],
+      "reasoning_dates": []
+    },
+    "answer_ready": false,
+    "raw_answer_ready": true,
+    "process_ready": false,
+    "answer_quality": "unverified",
+    "stop_reason": "预算用尽（已用 430784/440000 tokens；答案预留 75000 tokens，B 模式第 5 波），提前收尾",
+    "depth": {
+      "structured_chars": 1847,
+      "citations": 0,
+      "layers": 4,
+      "layers_standard": 3,
+      "claims": 4,
+      "claim_gaps": []
+    },
+    "answer_ready_reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+    "verification": {
+      "answer_correctness_verified": false,
+      "process_contract_verified": false,
+      "choice_contract_verified": false,
+      "evidence_basis": "none",
+      "note": "事实题 verified=官方证据+答案文本；非事实题 verified=四层过程合同（不代表事实正确性）"
+    },
+    "has_answer": true,
+    "no_answer": false,
+    "answer_status": "partial_at_stop",
+    "answer_source": "native_at_stop",
+    "answer_contract": {
+      "tension": "「先安装还是先回退」被压成二选一，但真正的支点是两者之前还有一步不可逆性最低的取证与快照；此外「缺的是包管理器依赖还是外部服务」「回退到 commit 还是回到与 lockfile 一致的树」两项仍未判定，本回答以条件分支保留，不强行收敛。",
+      "residual_risk": "技术栈前提（npm/pnpm/yarn、.npmrc、lockfile 是否入库）未经核实，判据的引用坐标系可能整体偏移；静默失败（无文字报错）路径未验证；时间预算（马上要跑起来还是先查原因）未知，若需立即恢复服务，取证步骤的耗时可能不可接受；回退影响面仍悬置，缺失起始时点不可答。",
+      "falsifier": "若执行第 1 步后发现报错首行含网络类错误码（ETIMEDOUT/ECONNREFUSED/404），则「先安装」方向被证伪，应转为查 registry 与网络；若安装后重跑同一命令，缺失包名集合不变或扩大，则「安装可推进」被证伪，应转入回退分支；若 lockfile 未入库且工作区有未提交改动，则「回退到与 lockfile 一致的树」不可执行，该分支被证伪。"
+    },
+    "answer_generated_at": "2026-11-24T12:43:21"
+  },
+  "answer_source": "native_at_stop",
+  "answer_status": "partial_at_stop",
+  "answer_quality": "unverified",
+  "answer_contract": {
+    "tension": "「先安装还是先回退」被压成二选一，但真正的支点是两者之前还有一步不可逆性最低的取证与快照；此外「缺的是包管理器依赖还是外部服务」「回退到 commit 还是回到与 lockfile 一致的树」两项仍未判定，本回答以条件分支保留，不强行收敛。",
+    "residual_risk": "技术栈前提（npm/pnpm/yarn、.npmrc、lockfile 是否入库）未经核实，判据的引用坐标系可能整体偏移；静默失败（无文字报错）路径未验证；时间预算（马上要跑起来还是先查原因）未知，若需立即恢复服务，取证步骤的耗时可能不可接受；回退影响面仍悬置，缺失起始时点不可答。",
+    "falsifier": "若执行第 1 步后发现报错首行含网络类错误码（ETIMEDOUT/ECONNREFUSED/404），则「先安装」方向被证伪，应转为查 registry 与网络；若安装后重跑同一命令，缺失包名集合不变或扩大，则「安装可推进」被证伪，应转入回退分支；若 lockfile 未入库且工作区有未提交改动，则「回退到与 lockfile 一致的树」不可执行，该分支被证伪。"
+  },
+  "answer_hierarchy": {
+    "schema": "dgtf.answer_hierarchy.v1",
+    "levels": [
+      "sublayer",
+      "subgoal",
+      "route",
+      "convergence",
+      "stop"
+    ],
+    "sublayers": {
+      "0": {
+        "layer": "0",
+        "answer": "━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 15 · & 2 · 线头 5\n\n【锚点】当下要处理：依赖缺失时是先安装还是先回退。这个问题还定不下来，因为能支撑判断的两条事实，即缺的是哪个包、缺失是从何时开始的，都还没有着落\n\n【候选】\n  [0×0] 「本地」没拆开：缺的是包管理器的依赖，还是本机要连的外部服务；后者没有「安装」这个动作，回退也没有对象  属性◈阴展开\n  [0×1] 包名被当成未定，可终端报错通常直接点名缺哪个包——是没去读报错，还是报错没给，这两件事没分开  ⚡& 属性◈阴展开\n  [0×0] 回退的目标和判据都空着：回到哪个 commit 或哪份 lockfile、「回到哪一版算对」，两个都没定  属性◈阴展开\n  [0×0] 两条路的代价不对称，没进决策：安装一般能从 lockfile 复原，回退会丢掉工作区里的当前改动  属性◈阴展开\n  [0×0] 第三种次序不在选项里：先做可逆快照（stash 或开分支）再安装，坏了退回这一步；现在选项被压成二选一  属性◈阴展开\n  [0×0] 归因可能就错了：本地缺、同事不缺，指向本机缓存或 registry 配置，这时安装和回退都朝错方向走  属性◈阴展开\n  [0×0] 时间预算没问：马上要跑起来，还是优先查明原因，决定的正是先走哪条  属性◈阴展开\n  [1×1] 决策卡在两条事实：缺哪个包、缺失从何时开始。锚点重述把这两条定为前提  属性◈阳展开\n  [1×0] [&] 判据自指：定成「那条命令跑通」，该命令当前必失败，可判定性预先借了部分环境可用  ⚡& 属性◈阳展开\n  [1×0] [&] 「换掉选项集合」不成立：修配置后装的还是同一个包，变的只是触发条件  ⚡& 属性◈阳展开\n  [1×0] 取证有代价：环境阻塞时取证同样耗时，顺序本身拉长阻塞时长  ⚡& 属性◈阳展开\n  [1×1] [&] 「何时开始缺」在通道分支下不可答：配置变更不进版本记录  属性◈阳展开\n  [1×0] 技术栈前提没核实：.npmrc、锁文件、包管理器都是从「缺依赖」推出来的，仓库里是不是这套没看  ⚡& 属性◈阳展开\n  [1×0] 判据候选已换：从「命令跑通」换成「失败点位置是否移动」，验证能在必失败的命令上做  ⚡& 属性◈阳展开\n  [1×0] 回退影响面 T2 悬置，状态 active；理由是缺失时点未定，回退依据不成立  ⚡& 属性◈阳展开\n\n【ing 对撞】\n**一、让两端各自把话说完**\n0 说的是“这里还没有分成两样东西”，1 说的是“这里缺两样东西”；这两句并不对立，它们说的是同一块空白。\n\n0 的依据在候选里就能直接读到：「本地」一个词同时指包管理器的依赖和本机要连的外部服务，而外部服务没有“安装”这个动作，所以“先安装还是先回退”这句话里有一半没有对应的动作。1 的依据是「决策卡在两条事实」，但它自己已经知道其中一条拿不到：& 里记着“何时开始缺”在通道分支下不可答。\n\n**二、各推到极端**\n0 推到极端是：什么都不切，直接动手。结果并不乱，而是事后叙述——装了、能跑了，回头说“我判断该装”。\n\n候选里“第三种次序不在选项里”说明现在的选项已被压缩过。被压缩过的选项不需要判断，只需要挑一个，再补上理由。\n\n1 推到极端是：每条都先声明清楚再动。包名要读报错，报错要对准 shell，shell 要对准环境——每一环都成立，链条却看不到尽头。候选里“判据自指”就是这条链的短版本：判据要成立，得先有一部分环境已经恢复。\n\n**三、找反转点**\n反转点在两边共有的同一个假设：“信息多一点，就离答案近一点”。0 假设切开会露出来，1 假设声明会收拢。到这个点之后，两边都不成立——每多切一刀、每多声明一条，新增的无法解决项和新增的确定项一样多。\n\n更尖锐的地方在 0 这一边：包名不是未知，终端往往已经点名。所以“没拆开”描述的不是处境的属性，而是读的人注意力的属性；世界已经切好了，只是没去看。1 那边的对应反转是：把“何时开始缺”纳进来，得到的不是一条事实，而是一个永远空着的位置。\n\n**四、让对撞生成新东西**\n这个判断生成了一条按依赖关系排序的规则，它不是按“哪个做法更对”来排的：一个动作需不需要那个坏掉的部件，才",
+        "answer_sha": "8a4c7abea33a3469",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 29,
+          "amps": 6,
+          "threads": 9,
+          "suspensions": 2
+        },
+        "stop_reason": "预算用尽（已用 430784/440000 tokens；答案预留 75000 tokens，B 模式第 5 波），提前收尾\n  本轮显形：& 2 / 线头 5 / 悬置 1 / 探针 3\n  未生质量：real",
+        "trace_id": "layer-0"
+      },
+      "1": {
+        "layer": "1",
+        "answer": "━━━ 研究 · entry=1 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 15 · & 0 · 线头 0\n\n【锚点】当下要处理：装还是退之前，那个零成本、不碰磁盘也不碰网络的起点放在哪——问题真正的支点在「先」字上：它默认了装和退可以互相比较先后，而装这一端没有终点（缺的是「几次算失败」这个数本身没处来），先后的比较在这两端之间并不成立。\n\n【候选】\n  [0×0] 「装 vs 退」这个二选一建立在一个不成立的前提上：退是收敛动作（退到某个 commit 或某棵树就完了），装是开放过程；把两端排进同一条时间线，等于给开放端强加一个终点\n  [0×0] 起点该落在「抄报错首行」：它不写依赖树、不联网、不要权限，且产物两端共用——既能把缺依赖劈成缺包或网络两类，又能把包名从屏幕搬进记录\n  [0×0] 报错原文是唯一现成的判别材料。首行里出现 ETIMEDOUT / ECONNREFUSED / 404，缺的性质当场翻面，装的排序依据随之作废；没这三个字样，装才有意义\n  [0×0] 开放端并非完全无法收束：装一次后重跑同一命令，缺的包名集合严格缩小才算推进一层，不变即停。这条给了「几次算失败」一个可数的界，界来自包名集合，不来自次数\n  [0×0] 不可逆动作的次序里，写下来排最前。装一次同时碰缓存与 registry，退丢工作区改动，这两样补不回来；基线也只能取一次，但记录不碰任何东西，成本最低而不逆性同等\n  [0×0] 锁文件在不在版本控制里，一条只读命令就能分开：在，退有第二份可依；不在，装与退碰的是同一份唯一副本，「有没有第二份」这条规则对两端同时失效\n  [0×0] 判据已经降到极限——它只回答「本机变了没有」，不再回答「问题解决了没有」。到这一步它不该被追着问好不好，只该被追问下一步取样在什么条件下做\n  [0×0] 基线写出来之后由谁、在什么时候读它，全程没定。单人开发没有第二双眼睛，比对这一步没有执行者，判据现在还只是半条\n  [0×0] 抄报错这一步预设终端有字。退出码非零而屏幕空白时，可以退而用退出码当输入，但这条路一次都没试过，也不知道退出码能不能区分缺包与网络\n  [0×0] 「零成本」这个词没有定义。抄报错要写一个文件，写文件占磁盘、可能被 git 看见；真正的意思应是「不改变依赖树」，这个区分从头到尾没写出来\n  [0×0] 退的落点其实有三处而不是两处：上个 commit、与锁文件一致的那棵树、以及先 stash 再退。工作区有未提交改动时这三者是不是同一件事，没分开看过\n  [0×0] 这台机器上跑的是 npm、pnpm 还是 yarn，锁文件由哪套工具写出，技术栈前提从最早一层推到现在都没核实。它是下游所有判据的引用坐标系，一换全要重算\n  [0×0] 时间被筛掉了。所有记录都设想带时间戳，可「何时开始缺」判为不可答之后，没有人再问「这一次和上一次差在哪」，时间维在这批产物里是空的\n  [0×0] 报错里同时出现 ETIMEDOUT 和 404 时，分流规则没有覆盖。混合情形按哪一类归，会决定后面是先修网还是先退\n  [0×0] 装成功之后的第二次取样条件没写：换目录、重开终端、还是原样重跑，三种做法的判据对象不同，结论可能相反\n\n【ing 对撞】\n__BUDGET_STOP__\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 终端上已经打出来的报错原文，问句里没有给它位置（anchor）\n  💭 「可验证」验的是什么对象：包名集合缩小、失败文字变化，还是 lockfile 哈希，未定（anchor）\n  💭 回退的目标是某个 commit 还是与锁文件一致的那棵依赖树，没有提（anchor）\n  💭 依赖名、版本约束、锁文件是否已入库，这些具体上下文都空着（anchor）\n  💭 「装 vs 退」这个二选一建立在一个不成立的前提上：退是收敛动作（退到某个 commit 或某棵树就完了），装是开放过程；把两端排进同一条时间线，等于给开放端强加一个终点（judge）\n  💭 起点该落在「抄报错首行」：它不写依赖树、不联网、不要权限，且产物两端共用——既能把缺依赖劈成缺包或网络两类，又能把包名从屏幕搬进记录（j",
+        "answer_sha": "106a37a606edcf38",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 30,
+          "amps": 4,
+          "threads": 4,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 430784/440000 tokens；答案预留 75000 tokens，B 模式第 5 波），提前收尾",
+        "trace_id": "layer-1"
+      },
+      "both": {
+        "layer": "both",
+        "answer": "━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 16 · & 0 · 线头 0\n\n【锚点】本地开发时遇到依赖缺失，应该先安装还是先回退？请给出明确决策、风险和一个可验证的下一步。\n\n【候选】\n  [0×0] 快照去哪：一边按「是否依赖坏部件」判它该靠前，另一边说它一旦靠前就把「退碰唯一副本」这条前提抽走，两句话没对上\n  [0×0] 跨人取证为什么还不问：一边的理由是包名没读出，另一边已把需求缩到只要一个错误码——理由被推翻了，状态还停在 active\n  [0×0] 锁文件有没有入库：一边把整条「有没有第二份」挂在它上面，另一边只说技术栈前提没核，没把这一项单列出来接\n  [0×0] 「规则只在一端生效」被分成两半说：一边指退那端碰无副本物，一边指排序把 git 当完好单一体；没人把两句合起来看两端是否一起失效\n  [0×0] 基线：一边仍把「怎么算同一位置」列为空，另一边已经把它定成命令加目录；载体（存哪、谁读、给谁看）两边都还空着\n  [0×0] 时间预算：一边说只有提问者能答，另一边用离线分环把「马上要跑起来」挤出判据，却没说这等于取消了这条前提\n  [0×0] 只读探测被当成无损：池里记着取证没有代价项，另一边的三步探测只论证了不写盘，耗时没算进去\n  [0×0] 回退要不要触网两边都停在未定，而拆开它只需一条不联网的本地 git 命令；这条命令本身依赖 git 可用，与判据自指同形\n  [0×0] 报错原文是整条链上唯一零前提的输入：不碰网络、不碰仓库、不碰包管理器，坏了也能读\n  [0×0] 基线只在动手之前取得到一次，装完再想补就补不到，两边都认这条不可逆\n  [0×0] 技术栈前提（.npmrc、锁文件、包管理器）从最早推到现在没有开箱核过，两边都停在这里\n  [0×0] 退成什么样此刻选不了：回到某个 commit 还是回到与锁文件一致的树，选任一方向都是把假设写成结论\n  [0×0] 两条风险落点不同：装碰 registry（外部、可能正坏），退丢工作区未提交改动（本地、丢不回来）\n  [0×0] 静默失败下判据没有可比对的对象，两边都判失效，本轮也都不处理\n  [0×0] 跨人取证本轮不问，两边决定一致，只是各自给出的依据不同\n  [0×0] 回退影响面（T2）连续悬置、状态 active，理由是缺失时点未定，退的依据不成立\n\n【ing 对撞】\n__BUDGET_STOP__\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 快照去哪：一边按「是否依赖坏部件」判它该靠前，另一边说它一旦靠前就把「退碰唯一副本」这条前提抽走，两句话没对上（judge）\n  💭 跨人取证为什么还不问：一边的理由是包名没读出，另一边已把需求缩到只要一个错误码——理由被推翻了，状态还停在 active（judge）\n  💭 锁文件有没有入库：一边把整条「有没有第二份」挂在它上面，另一边只说技术栈前提没核，没把这一项单列出来接（judge）\n  💭 「规则只在一端生效」被分成两半说：一边指退那端碰无副本物，一边指排序把 git 当完好单一体；没人把两句合起来看两端是否一起失效（judge）\n  💭 基线：一边仍把「怎么算同一位置」列为空，另一边已经把它定成命令加目录；载体（存哪、谁读、给谁看）两边都还空着（judge）\n  💭 时间预算：一边说只有提问者能答，另一边用离线分环把「马上要跑起来」挤出判据，却没说这等于取消了这条前提（judge）\n  💭 只读探测被当成无损：池里记着取证没有代价项，另一边的三步探测只论证了不写盘，耗时没算进去（judge）\n  💭 回退要不要触网两边都停在未定，而拆开它只需一条不联网的本地 git 命令；这条命令本身依赖 git 可用，与判据自指同形（judge）\n  💭 报错原文是整条链上唯一零前提的输入：不碰网络、不碰仓库、不碰包管理器，坏了也能读（judge）\n  💭 基线只在动手之前取得到一次，装完再想补就补不到，两边都认这条不可逆（judge）\n  💭 技术栈前提（.npmrc、锁文件、包管理器）从最早推到现在没有开箱核过，两边都停在这里（judge）\n  💭 退成什么样此刻",
+        "answer_sha": "f23b2fdca14c4a0a",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 29,
+          "amps": 4,
+          "threads": 3,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 430784/440000 tokens；答案预留 75000 tokens，B 模式第 5 波），提前收尾",
+        "trace_id": "layer-both"
+      },
+      "all": {
+        "layer": "all",
+        "answer": "━━━ 元 · entry=all ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 15 · & 0 · 线头 0\n\n【锚点】本地开发时遇到依赖缺失，应该先安装还是先回退？请给出明确决策、风险和一个可验证的下一步。\n\n【候选】\n  [0×0] 摊开是一张不带厚度的截面：报错首行未抄、lockfile 完整度未查、基线未取、包管理器未确认，四件并列停在同一刻\n  [0×0] 整体收一条动作的合格线是「不依赖坏掉的部件」，不是「必要」；抄报错首行排第一，只因它什么都不碰\n  [0×0] 判据的降级有方向且已到底：命令跑通→失败点位置移动→抄首行判类别→记 lockfile 哈希与该包在 node_modules 在否，尽头是变化检测器\n  [0×0] 不可逆动作里记录排最前：回退丢工作区改动，装一次同时碰缓存与 registry；写基线只要一次，装完补不回来，且不碰任何东西\n  [0×0] 「先装还是先退」已被「碰的东西有没有第二份」定死为退在后；还空着的是「退要做成什么样」，判别它的信息要等安装结果才存在\n  [0×0] 静默失败不是判据算错，是判据的输入为空集：它默认失败会留下可读文字，这条前提在本机没法被证伪\n  [0×0] 「本机可见性」筛的是此刻拿得到与拿不到，内容就在「此刻」两字上；代价是它把时间筛掉了，自己从不记下时间\n  [0×0] 图里没有「事件记录」这一格：报错首行未抄不是漏了一步，是这套按本机/别处切的分法里没有写下它的位置\n  [0×0] 「本地」一词没拆开：缺的是包管理器依赖，还是本机要连的外部服务。后者没有安装这个动作，回退也没有对象\n  [0×0] 时间维度整个不在切法里：从未按「何时开始缺／此刻」重切；按时间切会多出来的那一摞，现在没有落点\n  [0×0] .npmrc、锁文件、包管理器连续四层标「未核实」，实际被当已知条件用；两端判据的对象都建在它上面\n  [0×0] 静默失败那一支一次没试过：退出码非零、屏上无字时分类步与判据一起失效，「终端为空」算不算可读输入，没决定\n  [0×0] 谁有权改 registry 地址和 .npmrc 没问过。若只有平台组能改，「装」这条路个人走不到底，整条次序对这个人不成立\n  [0×0] 时间预算——马上要跑起来还是先查原因——只有提问者能答，它不在任何一层产物里，却直接决定先走哪条\n  [0×0] 回退影响面 T2 的悬置理由（缺失时点未定）挂在一个已被判为不可答的项上，用不可答项当依据，这层没回头看\n\n【ing 对撞】\n__BUDGET_STOP__\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 摊开是一张不带厚度的截面：报错首行未抄、lockfile 完整度未查、基线未取、包管理器未确认，四件并列停在同一刻（judge）\n  💭 整体收一条动作的合格线是「不依赖坏掉的部件」，不是「必要」；抄报错首行排第一，只因它什么都不碰（judge）\n  💭 判据的降级有方向且已到底：命令跑通→失败点位置移动→抄首行判类别→记 lockfile 哈希与该包在 node_modules 在否，尽头是变化检测器（judge）\n  💭 不可逆动作里记录排最前：回退丢工作区改动，装一次同时碰缓存与 registry；写基线只要一次，装完补不回来，且不碰任何东西（judge）\n  💭 「先装还是先退」已被「碰的东西有没有第二份」定死为退在后；还空着的是「退要做成什么样」，判别它的信息要等安装结果才存在（judge）\n  💭 静默失败不是判据算错，是判据的输入为空集：它默认失败会留下可读文字，这条前提在本机没法被证伪（judge）\n  💭 「本机可见性」筛的是此刻拿得到与拿不到，内容就在「此刻」两字上；代价是它把时间筛掉了，自己从不记下时间（judge）\n  💭 图里没有「事件记录」这一格：报错首行未抄不是漏了一步，是这套按本机/别处切的分法里没有写下它的位置（judge）\n  💭 「本地」一词没拆开：缺的是包管理器依赖，还是本机要连的外部服务。后者没有安装这个动作，回退也没有对象（judge）\n  💭 时间维度整个不在切法里：从未按「何时开始缺／此刻」重切；按时间切会多出来的那一摞，现在没有落点",
+        "answer_sha": "1e39bcae8ce0e43e",
+        "source": "layer_snapshot",
+        "status": "completed",
+        "answer_ready": false,
+        "answer_quality": "process_snapshot",
+        "counts": {
+          "candidates": 29,
+          "amps": 4,
+          "threads": 3,
+          "suspensions": 0
+        },
+        "stop_reason": "预算用尽（已用 430784/440000 tokens；答案预留 75000 tokens，B 模式第 5 波），提前收尾",
+        "trace_id": "layer-all"
+      }
+    },
+    "subgoals": [],
+    "subgoal_n": 0,
+    "subgoal_signal": "missing",
+    "route_answer": {
+      "route": [
+        "0",
+        "1",
+        "both",
+        "all"
+      ],
+      "policy": "dialectic",
+      "route_goal": "",
+      "answer": "先不要安装，也不要回退。先做一次零改动的取证与快照，再决定。\n\n明确决策（按顺序执行，前一步不完成不进入下一步）：\n1. 抄下报错首行原文（含错误码），并记录当前 commit、包管理器与版本、lockfile 是否存在及其哈希、该依赖是否已在 node_modules 中。这一步不联网、不改依赖树、不碰工作区。\n2. 用报错首行分类：出现 ETIMEDOUT / ECONNREFUSED / ENOTFOUND / 404 / EAI_AGAIN，说明是网络或 registry 侧问题，安装大概率无效，先查 registry 配置与网络，不要回退；出现「Cannot find module / peer dep / ERESOLVE / 版本不满足」，说明是依赖树或版本问题，进入第 3 步。\n3. 若确属依赖树问题：先做可逆快照（git stash 或开临时分支，记录 stash 名/分支名），再执行一次安装；安装后重跑同一命令，比较「缺失包名集合」是否严格缩小。缩小则继续安装；不变或扩大则停止安装，改为回退。\n4. 回退的落点优先选「与 lockfile 一致的那棵树」（例如按 lockfile 重装或 checkout 该 lockfile 对应的提交），而不是直接 reset 到上一个 commit；只有在确认工作区改动已进快照后，才允许丢弃工作区。\n\n理由：安装是开放过程（缺几次算失败没有天然终点），回退是收敛动作，两者不在同一时间线上，不能简单比较先后；而安装会碰 registry 与缓存、回退会丢未提交改动，两者都不可逆，所以记录与快照必须排在两者之前。另外「缺的是包管理器依赖还是本机要连的外部服务」尚未区分，后者根本没有安装这个动作，直接安装可能朝错方向走。\n\n主要风险：\n- 归因错误：本地缺而同事不缺，通常指向本机缓存或 registry 配置，此时安装和回退都无效，还会污染缓存。\n- 回退丢改动：工作区未提交改动在回退中不可恢复，这是本地且丢不回来的损失。\n- 安装污染：一次安装同时改动缓存与 registry 解析结果，事后难以还原到「安装前」状态。\n- 静默失败：退出码非零但屏幕无字时，上述分类判据输入为空，需要退而用退出码与 lockfile 哈希变化作为输入，但这条路径尚未验证。\n- 权限边界：若 registry 地址或 .npmrc 只有平台组能改，个人走不完「安装」这条路。\n\n可验证的下一步（一条命令级判据）：在完成第 1 步记录后，执行一次安装，然后重跑原先失败的命令，比较失败点位置是否移动、缺失包名集合是否严格缩小。判据只回答「本机状态变了没有」，不回答「问题是否已解决」；若集合不变，即判定安装方向无效，转入回退分支。\n\n保留的张力/未判定：「先安装还是先回退」被压成二选一，但真正的支点是两者之前还有一步不可逆性最低的取证与快照；此外「缺的是包管理器依赖还是外部服务」「回退到 commit 还是回到与 lockfile 一致的树」两项仍未判定，本回答以条件分支保留，不强行收敛。\n残余风险：技术栈前提（npm/pnpm/yarn、.npmrc、lockfile 是否入库）未经核实，判据的引用坐标系可能整体偏移；静默失败（无文字报错）路径未验证；时间预算（马上要跑起来还是先查原因）未知，若需立即恢复服务，取证步骤的耗时可能不可接受；回退影响面仍悬置，缺失起始时点不可答。\n证伪条件：若执行第 1 步后发现报错首行含网络类错误码（ETIMEDOUT/ECONNREFUSED/404），则「先安装」方向被证伪，应转为查 registry 与网络；若安装后重跑同一命令，缺失包名集合不变或扩大，则「安装可推进」被证伪，应转入回退分支；若 lockfile 未入库且工作区有未提交改动，则「回退到与 lockfile 一致的树」不可执行，该分支被证伪。",
+      "answer_sha": "3e607662b7d3cfcd",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "status": "route_completed",
+      "contract": {
+        "schema": "dgtf.route_answer_contract.v1",
+        "user_question": "本地开发时遇到依赖缺失，应该先安装还是先回退？请给出明确决策、风险和一个可验证的下一步。",
+        "route_policy": "dialectic",
+        "route_start": "descend|ascend",
+        "route_end": "all",
+        "route_goal": "让确定与未知交替生成，最后整合为 all，并保留张力与未判定",
+        "answer_must_include": [
+          "整合后的回答",
+          "保留的张力/未判定",
+          "残余风险",
+          "证伪条件"
+        ],
+        "must_not": [
+          "不得只报告流程已完成",
+          "不得把质量分/门禁当作用户问题已解决",
+          "不得隐藏未判定与残余风险"
+        ],
+        "falsifier_required": true,
+        "falsifier_question": "在什么可观察条件下，这个回答会被推翻？",
+        "end_rule": "all 是终点：整合不是清空 leftover，而是让整体重新显现"
+      },
+      "audit": {
+        "schema": "dgtf.answer_contract_audit.v1",
+        "policy": "dialectic",
+        "groups": {
+          "整合后的回答": {
+            "ok": true,
+            "hit": "整体",
+            "keywords": [
+              "整合",
+              "整体",
+              "收束",
+              "归纳"
+            ]
+          },
+          "保留的张力/未判定": {
+            "ok": true,
+            "hit": "张力",
+            "keywords": [
+              "张力",
+              "悬置",
+              "未判定",
+              "未知"
+            ]
+          },
+          "残余风险": {
+            "ok": true,
+            "hit": "残余",
+            "keywords": [
+              "残余",
+              "风险",
+              "未交代"
+            ]
+          },
+          "证伪条件": {
+            "ok": true,
+            "hit": "证伪",
+            "keywords": [
+              "证伪",
+              "反例",
+              "推翻"
+            ]
+          }
+        },
+        "coverage": 1.0,
+        "missing": [],
+        "checked_chars": 1615,
+        "note": "契约覆盖审计；不证明答案真实/正确"
+      },
+      "completed_at": "2026-11-24T12:43:33",
+      "trace_id": "route"
+    },
+    "convergence_answer": {},
+    "stop_answer": {
+      "answer": "先不要安装，也不要回退。先做一次零改动的取证与快照，再决定。\n\n明确决策（按顺序执行，前一步不完成不进入下一步）：\n1. 抄下报错首行原文（含错误码），并记录当前 commit、包管理器与版本、lockfile 是否存在及其哈希、该依赖是否已在 node_modules 中。这一步不联网、不改依赖树、不碰工作区。\n2. 用报错首行分类：出现 ETIMEDOUT / ECONNREFUSED / ENOTFOUND / 404 / EAI_AGAIN，说明是网络或 registry 侧问题，安装大概率无效，先查 registry 配置与网络，不要回退；出现「Cannot find module / peer dep / ERESOLVE / 版本不满足」，说明是依赖树或版本问题，进入第 3 步。\n3. 若确属依赖树问题：先做可逆快照（git stash 或开临时分支，记录 stash 名/分支名），再执行一次安装；安装后重跑同一命令，比较「缺失包名集合」是否严格缩小。缩小则继续安装；不变或扩大则停止安装，改为回退。\n4. 回退的落点优先选「与 lockfile 一致的那棵树」（例如按 lockfile 重装或 checkout 该 lockfile 对应的提交），而不是直接 reset 到上一个 commit；只有在确认工作区改动已进快照后，才允许丢弃工作区。\n\n理由：安装是开放过程（缺几次算失败没有天然终点），回退是收敛动作，两者不在同一时间线上，不能简单比较先后；而安装会碰 registry 与缓存、回退会丢未提交改动，两者都不可逆，所以记录与快照必须排在两者之前。另外「缺的是包管理器依赖还是本机要连的外部服务」尚未区分，后者根本没有安装这个动作，直接安装可能朝错方向走。\n\n主要风险：\n- 归因错误：本地缺而同事不缺，通常指向本机缓存或 registry 配置，此时安装和回退都无效，还会污染缓存。\n- 回退丢改动：工作区未提交改动在回退中不可恢复，这是本地且丢不回来的损失。\n- 安装污染：一次安装同时改动缓存与 registry 解析结果，事后难以还原到「安装前」状态。\n- 静默失败：退出码非零但屏幕无字时，上述分类判据输入为空，需要退而用退出码与 lockfile 哈希变化作为输入，但这条路径尚未验证。\n- 权限边界：若 registry 地址或 .npmrc 只有平台组能改，个人走不完「安装」这条路。\n\n可验证的下一步（一条命令级判据）：在完成第 1 步记录后，执行一次安装，然后重跑原先失败的命令，比较失败点位置是否移动、缺失包名集合是否严格缩小。判据只回答「本机状态变了没有」，不回答「问题是否已解决」；若集合不变，即判定安装方向无效，转入回退分支。\n\n保留的张力/未判定：「先安装还是先回退」被压成二选一，但真正的支点是两者之前还有一步不可逆性最低的取证与快照；此外「缺的是包管理器依赖还是外部服务」「回退到 commit 还是回到与 lockfile 一致的树」两项仍未判定，本回答以条件分支保留，不强行收敛。\n残余风险：技术栈前提（npm/pnpm/yarn、.npmrc、lockfile 是否入库）未经核实，判据的引用坐标系可能整体偏移；静默失败（无文字报错）路径未验证；时间预算（马上要跑起来还是先查原因）未知，若需立即恢复服务，取证步骤的耗时可能不可接受；回退影响面仍悬置，缺失起始时点不可答。\n证伪条件：若执行第 1 步后发现报错首行含网络类错误码（ETIMEDOUT/ECONNREFUSED/404），则「先安装」方向被证伪，应转为查 registry 与网络；若安装后重跑同一命令，缺失包名集合不变或扩大，则「安装可推进」被证伪，应转入回退分支；若 lockfile 未入库且工作区有未提交改动，则「回退到与 lockfile 一致的树」不可执行，该分支被证伪。",
+      "answer_sha": "3e607662b7d3cfcd",
+      "answer_source": "native_at_stop",
+      "status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified",
+      "reason": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+      "paused": false,
+      "budget_hit": false,
+      "trace_id": "stop"
+    },
+    "final": {
+      "answer": "先不要安装，也不要回退。先做一次零改动的取证与快照，再决定。\n\n明确决策（按顺序执行，前一步不完成不进入下一步）：\n1. 抄下报错首行原文（含错误码），并记录当前 commit、包管理器与版本、lockfile 是否存在及其哈希、该依赖是否已在 node_modules 中。这一步不联网、不改依赖树、不碰工作区。\n2. 用报错首行分类：出现 ETIMEDOUT / ECONNREFUSED / ENOTFOUND / 404 / EAI_AGAIN，说明是网络或 registry 侧问题，安装大概率无效，先查 registry 配置与网络，不要回退；出现「Cannot find module / peer dep / ERESOLVE / 版本不满足」，说明是依赖树或版本问题，进入第 3 步。\n3. 若确属依赖树问题：先做可逆快照（git stash 或开临时分支，记录 stash 名/分支名），再执行一次安装；安装后重跑同一命令，比较「缺失包名集合」是否严格缩小。缩小则继续安装；不变或扩大则停止安装，改为回退。\n4. 回退的落点优先选「与 lockfile 一致的那棵树」（例如按 lockfile 重装或 checkout 该 lockfile 对应的提交），而不是直接 reset 到上一个 commit；只有在确认工作区改动已进快照后，才允许丢弃工作区。\n\n理由：安装是开放过程（缺几次算失败没有天然终点），回退是收敛动作，两者不在同一时间线上，不能简单比较先后；而安装会碰 registry 与缓存、回退会丢未提交改动，两者都不可逆，所以记录与快照必须排在两者之前。另外「缺的是包管理器依赖还是本机要连的外部服务」尚未区分，后者根本没有安装这个动作，直接安装可能朝错方向走。\n\n主要风险：\n- 归因错误：本地缺而同事不缺，通常指向本机缓存或 registry 配置，此时安装和回退都无效，还会污染缓存。\n- 回退丢改动：工作区未提交改动在回退中不可恢复，这是本地且丢不回来的损失。\n- 安装污染：一次安装同时改动缓存与 registry 解析结果，事后难以还原到「安装前」状态。\n- 静默失败：退出码非零但屏幕无字时，上述分类判据输入为空，需要退而用退出码与 lockfile 哈希变化作为输入，但这条路径尚未验证。\n- 权限边界：若 registry 地址或 .npmrc 只有平台组能改，个人走不完「安装」这条路。\n\n可验证的下一步（一条命令级判据）：在完成第 1 步记录后，执行一次安装，然后重跑原先失败的命令，比较失败点位置是否移动、缺失包名集合是否严格缩小。判据只回答「本机状态变了没有」，不回答「问题是否已解决」；若集合不变，即判定安装方向无效，转入回退分支。\n\n保留的张力/未判定：「先安装还是先回退」被压成二选一，但真正的支点是两者之前还有一步不可逆性最低的取证与快照；此外「缺的是包管理器依赖还是外部服务」「回退到 commit 还是回到与 lockfile 一致的树」两项仍未判定，本回答以条件分支保留，不强行收敛。\n残余风险：技术栈前提（npm/pnpm/yarn、.npmrc、lockfile 是否入库）未经核实，判据的引用坐标系可能整体偏移；静默失败（无文字报错）路径未验证；时间预算（马上要跑起来还是先查原因）未知，若需立即恢复服务，取证步骤的耗时可能不可接受；回退影响面仍悬置，缺失起始时点不可答。\n证伪条件：若执行第 1 步后发现报错首行含网络类错误码（ETIMEDOUT/ECONNREFUSED/404），则「先安装」方向被证伪，应转为查 registry 与网络；若安装后重跑同一命令，缺失包名集合不变或扩大，则「安装可推进」被证伪，应转入回退分支；若 lockfile 未入库且工作区有未提交改动，则「回退到与 lockfile 一致的树」不可执行，该分支被证伪。",
+      "answer_sha": "3e607662b7d3cfcd",
+      "answer_source": "native_at_stop",
+      "answer_status": "partial_at_stop",
+      "answer_ready": false,
+      "answer_quality": "unverified"
+    },
+    "trace": [
+      {
+        "seq": 1,
+        "layer": "0",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-24T12:43:33",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 2,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-24T12:43:33",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 3,
+        "layer": "both",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-24T12:43:33",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 4,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-24T12:43:33",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 5,
+        "layer": "0",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-24T12:43:33",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 6,
+        "layer": "0",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-24T12:43:33",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 7,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-24T12:43:33",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 8,
+        "layer": "both",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-24T12:43:33",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 9,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-24T12:43:33",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 10,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-24T12:43:33",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 11,
+        "layer": "both",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-24T12:43:33",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 12,
+        "layer": "all",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-24T12:43:33",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 13,
+        "layer": "both",
+        "action": "jump_request",
+        "why": "1 后对撞线为空，回跳 both 补张力",
+        "at": "2026-11-24T12:43:33",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 14,
+        "layer": "both",
+        "action": "auto_reentry",
+        "why": "1 后对撞线为空，回跳 both 补张力",
+        "at": "2026-11-24T12:43:33",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 15,
+        "layer": "1",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-24T12:43:33",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 16,
+        "layer": "both",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-24T12:43:33",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 17,
+        "layer": "all",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-24T12:43:33",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 18,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-24T12:43:33",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 19,
+        "layer": "both",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-24T12:43:33",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 20,
+        "layer": "all",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-24T12:43:33",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 21,
+        "layer": "1",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-24T12:43:33",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 22,
+        "layer": "both",
+        "action": "run",
+        "why": "显式跳转强制：任意跳转目标不因启发式 skip 被拦",
+        "at": "2026-11-24T12:43:33",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 23,
+        "layer": "all",
+        "action": "run",
+        "why": "",
+        "at": "2026-11-24T12:43:33",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 24,
+        "layer": "1",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-24T12:43:33",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 25,
+        "layer": "both",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-24T12:43:33",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 26,
+        "layer": "all",
+        "action": "visit_contract",
+        "why": "",
+        "at": "2026-11-24T12:43:33",
+        "policy": "dialectic",
+        "enforced": false
+      },
+      {
+        "seq": 27,
+        "layer": "1",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-24T12:43:33",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 28,
+        "layer": "both",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-24T12:43:33",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 29,
+        "layer": "all",
+        "action": "early_solve_check",
+        "why": "not_solved_yet",
+        "at": "2026-11-24T12:43:33",
+        "policy": "",
+        "enforced": false
+      },
+      {
+        "seq": 30,
+        "layer": "0",
+        "action": "executed",
+        "why": "",
+        "at": "2026-11-24T12:43:33",
+        "policy": "",
+        "enforced": true
+      },
+      {
+        "seq": 31,
+        "layer": null,
+        "action": "subgoal_signal",
+        "why": "oracle 未给出子目标；按当前层状态继续选择",
+        "at": "2026-11-24T12:43:33",
+        "n": 0,
+        "signal": "missing"
+      },
+      {
+        "seq": 32,
+        "layer": "0",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-24T12:43:33",
+        "answer_sha": "8a4c7abea33a3469",
+        "counts": {
+          "candidates": 29,
+          "amps": 6,
+          "threads": 9,
+          "suspensions": 2
+        }
+      },
+      {
+        "seq": 33,
+        "layer": "1",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-24T12:43:33",
+        "answer_sha": "106a37a606edcf38",
+        "counts": {
+          "candidates": 30,
+          "amps": 4,
+          "threads": 4,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 34,
+        "layer": "both",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-24T12:43:33",
+        "answer_sha": "f23b2fdca14c4a0a",
+        "counts": {
+          "candidates": 29,
+          "amps": 4,
+          "threads": 3,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 35,
+        "layer": "all",
+        "action": "layer_answer",
+        "why": "层完成/观测时快照",
+        "at": "2026-11-24T12:43:33",
+        "answer_sha": "1e39bcae8ce0e43e",
+        "counts": {
+          "candidates": 29,
+          "amps": 4,
+          "threads": 3,
+          "suspensions": 0
+        }
+      },
+      {
+        "seq": 36,
+        "layer": null,
+        "action": "route_answer",
+        "why": "最终路线答案",
+        "at": "2026-11-24T12:43:33",
+        "route": [
+          "0",
+          "1",
+          "both",
+          "all"
+        ],
+        "answer_sha": "3e607662b7d3cfcd"
+      },
+      {
+        "seq": 37,
+        "layer": null,
+        "action": "stop_answer",
+        "why": "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。",
+        "at": "2026-11-24T12:43:33",
+        "source": "native_at_stop",
+        "answer_sha": "3e607662b7d3cfcd"
+      }
+    ],
+    "trace_n": 37,
+    "route": [
+      "0",
+      "1",
+      "both",
+      "all"
+    ],
+    "built_at": "2026-11-24T12:43:33"
+  },
+  "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+  ],
+  "solve_decision": {
+    "schema": "dgtf.solve_decision.v1",
+    "stop": false,
+    "solve_stop": false,
+    "converge_stop": false,
+    "paused": false,
+    "p6_no_ckpt_checkpoint": false,
+    "budget_hit": false,
+    "action": "continue",
+    "checkpoint_only": true,
+    "route_end_reached": true,
+    "answer_contract_coverage": 1.0,
+    "thesis_converged": false,
+    "has_answer": true,
+    "reason": "仅到路线终点，未收敛/未解决",
+    "note": "到终点不是硬停；截断应恢复原路线；只有解决或收敛才停"
+  },
+  "items": [],
+  "external_validation": {
+    "schema": "dgtf.external_validation.v1",
+    "deterministic": {
+      "schema": "dgtf.external.deterministic.v1",
+      "answer_present": true,
+      "answer_chars": 1615,
+      "evidence_n": 0,
+      "uncertainty_declared": true,
+      "enabled": true,
+      "status": "fail"
+    },
+    "ai": {
+      "dsh": {
+        "label": "solved",
+        "reason": "给出了先取证快照再按错误分类决策的明确流程、风险清单和可验证的下一步判据。"
+      },
+      "qwen": {
+        "label": "solved",
+        "reason": "回答给出了明确的顺序决策、风险清单和可验证的下一步判据，并保留条件分支，完整回应了问题要求。",
+        "fallback": "dsh-deepseek",
+        "fallback_reason": "review_failed"
+      }
+    },
+    "human": {},
+    "authority": "ai_dual_review",
+    "human_signoff_required": true,
+    "status": "pass",
+    "note": "AI/规则结果不是真值；人类签署最高权",
+    "benchmark": {
+      "status": "not_matched",
+      "name": "GSM8K-public-mini-v1",
+      "note": "题面未匹配外部基准条目"
+    },
+    "guardian": {
+      "status": "partial",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案给出了先取证快照、再按报错分类的明确决策，并列出风险、可验证下一步与证伪条件，完整回应了问题。",
+        "explicit": true
+      },
+      "reason": "规则验证因 evidence_n=0 判为 fail，而 AI 双评均为 solved、外部基准未匹配属于开放题常态；确定性验证与语义评审不一致，故整体为 partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-a99d97d3-e444-4ec7-ad53-7116788c10a8",
+      "completed_at": "2026-11-24T12:43:33"
+    },
+    "external_validation_completed": true,
+    "completed_at": "2026-11-24T12:43:33"
+  },
+  "artifact_trace": {
+    "schema": "dgtf.artifact_trace.v1",
+    "run_id": "20261124_123344",
+    "md": "20261124_124321_本地开发时遇到依赖缺失应该先安装还是先.md",
+    "md_sha256": "ac88ea31805cede8c88b54dd0a7c9f99b7c90b1df84ca0ab3051acf13e790abc",
+    "packed": "20261124_124321_本地开发时遇到依赖缺失应该先安装还是先.packed.json",
+    "packed_sha256": "b150527987a94d0f1c7b3505cfe1b715c572e70e48fb852ff6295356ffafaaae",
+    "git_sha": "fec37658",
+    "engine_version": "V2.4.1"
+  },
+  "external_validation_modules": {
+    "rules": {
+      "schema": "dgtf.external_validation.v1",
+      "deterministic": {
+        "schema": "dgtf.external.deterministic.v1",
+        "answer_present": true,
+        "answer_chars": 1615,
+        "evidence_n": 0,
+        "uncertainty_declared": true,
+        "enabled": true,
+        "status": "fail"
+      },
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "给出了先取证快照再按错误分类决策的明确流程、风险清单和可验证的下一步判据。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "回答给出了明确的顺序决策、风险清单和可验证的下一步判据，并保留条件分支，完整回应了问题要求。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human": {},
+      "authority": "ai_dual_review",
+      "human_signoff_required": true,
+      "status": "pass",
+      "note": "AI/规则结果不是真值；人类签署最高权",
+      "benchmark": {
+        "status": "not_matched",
+        "name": "GSM8K-public-mini-v1",
+        "note": "题面未匹配外部基准条目"
+      },
+      "guardian": {
+        "status": "partial",
+        "self_eval": {
+          "label": "solved",
+          "reason": "答案给出了先取证快照、再按报错分类的明确决策，并列出风险、可验证下一步与证伪条件，完整回应了问题。",
+          "explicit": true
+        },
+        "reason": "规则验证因 evidence_n=0 判为 fail，而 AI 双评均为 solved、外部基准未匹配属于开放题常态；确定性验证与语义评审不一致，故整体为 partial。",
+        "authority": "dsh_agent_guardian",
+        "runner": "app-dsh-headless",
+        "agent_session_id": "session-a99d97d3-e444-4ec7-ad53-7116788c10a8",
+        "completed_at": "2026-11-24T12:43:33"
+      },
+      "external_validation_completed": true,
+      "completed_at": "2026-11-24T12:43:33"
+    },
+    "ai": {
+      "status": "pass",
+      "authority": "ai_dual_review",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "给出了先取证快照再按错误分类决策的明确流程、风险清单和可验证的下一步判据。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "回答给出了明确的顺序决策、风险清单和可验证的下一步判据，并保留条件分支，完整回应了问题要求。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      }
+    },
+    "benchmark": {
+      "status": "external_reference",
+      "source": null,
+      "n": null,
+      "pass": null,
+      "strict_pass": null,
+      "note": "外部基准结果；需人类签署确认"
+    }
+  },
+  "output_mode": "hybrid",
+  "allowed_labels": [
+    "solved",
+    "partial",
+    "unsolved",
+    "rejected"
+  ],
+  "authority": "human_signoff",
+  "status": "pending"
+}

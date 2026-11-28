@@ -1,66 +1,10 @@
 {
  "schema": "dgtf.layer_scheduler_replay.v0",
  "n": 20,
- "entries": 43,
+ "entries": 72,
  "planned_skips": 9,
  "risk_rows": 1,
  "rows": [
-  {
-   "route": [],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [],
-   "pack": "patrol_20261116_ai.packed.json"
-  },
-  {
-   "route": [
-    "1",
-    "0"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "run_20261116_084102_18088_43df5ea0_2026年11月我国人工智能行动重点拓.packed.json"
-  },
-  {
-   "route": [],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [],
-   "pack": "patrol_20261115_future.packed.json"
-  },
-  {
-   "route": [
-    "1",
-    "0"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "run_20261115_203712_4708_ec70270d_十五五时期保障和改善民生有哪些重点举措.packed.json"
-  },
   {
    "route": [
     "0",
@@ -96,43 +40,7 @@
      "why": ""
     }
    ],
-   "pack": "20261115_184054_质量重试是否应从事实题扩展到推理题.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "planned_skips": [
-    "both",
-    "all"
-   ],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "both",
-     "planned": "skip",
-     "why": "无张力信号（0/1 无 threads/amps，题面无冲突）"
-    },
-    {
-     "layer": "all",
-     "planned": "skip",
-     "why": "无整合/决策目标且无已观测张力，状态机按策略跳过 all"
-    }
-   ],
-   "pack": "20261115_183036_2026年11月中国疾控健康防护提示重点.packed.json"
+   "pack": "20261124_142454_question.packed.json"
   },
   {
    "route": [
@@ -165,43 +73,7 @@
      "why": ""
     }
    ],
-   "pack": "20261115_181724_HTTP201状态码表示什么.packed.json"
-  },
-  {
-   "route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "planned_skips": [
-    "both",
-    "all"
-   ],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "both",
-     "planned": "skip",
-     "why": "无张力信号（0/1 无 threads/amps，题面无冲突）"
-    },
-    {
-     "layer": "all",
-     "planned": "skip",
-     "why": "无整合/决策目标且无已观测张力，状态机按策略跳过 all"
-    }
-   ],
-   "pack": "20261115_175306_HTTP200状态码表示什么.packed.json"
+   "pack": "20261124_135553_本地开发时遇到依赖缺失应该先安装还是先.packed.json"
   },
   {
    "route": [
@@ -234,7 +106,7 @@
      "why": ""
     }
    ],
-   "pack": "20261115_171328_HTTP200状态码表示什么.packed.json"
+   "pack": "20261124_133806_本地开发时遇到依赖缺失应该先安装还是先.packed.json"
   },
   {
    "route": [
@@ -243,10 +115,7 @@
     "both",
     "all"
    ],
-   "planned_skips": [
-    "both",
-    "all"
-   ],
+   "planned_skips": [],
    "risks": [],
    "trace": [
     {
@@ -261,16 +130,82 @@
     },
     {
      "layer": "both",
-     "planned": "skip",
-     "why": "无张力信号（0/1 无 threads/amps，题面无冲突）"
+     "planned": "run",
+     "why": ""
     },
     {
      "layer": "all",
-     "planned": "skip",
-     "why": "无整合/决策目标且无已观测张力，状态机按策略跳过 all"
+     "planned": "run",
+     "why": ""
     }
    ],
-   "pack": "20261115_165728_HTTP200状态码表示什么.packed.json"
+   "pack": "20261124_131336_本地开发时遇到依赖缺失应该先安装还是先.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "all",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261124_125823_本地开发时遇到依赖缺失应该先安装还是先.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "all",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261124_124321_本地开发时遇到依赖缺失应该先安装还是先.packed.json"
   },
   {
    "route": [
@@ -291,125 +226,111 @@
      "why": ""
     }
    ],
-   "pack": "20261115_162913_HTTP200状态码表示什么.packed.json"
-  },
-  {
-   "route": [],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [],
-   "pack": "patrol_20261115_philosophy2.packed.json"
-  },
-  {
-   "route": [
-    "1",
-    "0"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "run_20261115_083509_9040_d5f7a3c2_第五届社会认知前沿问题暨人工智能与未来哲.packed.json"
-  },
-  {
-   "route": [],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [],
-   "pack": "patrol_20261115_philosophy.packed.json"
-  },
-  {
-   "route": [],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [],
-   "pack": "patrol_20261114_health_web2.packed.json"
-  },
-  {
-   "route": [
-    "1",
-    "0"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "run_20261114_221938_16312_949d2132_2026年11月中国疾控健康防护提示重点.packed.json"
-  },
-  {
-   "route": [],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [],
-   "pack": "patrol_20261114_health_web.packed.json"
-  },
-  {
-   "route": [
-    "1",
-    "0"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "run_20261114_221409_17240_76cb7cad_2026年11月中国疾控健康防护提示重点.packed.json"
-  },
-  {
-   "route": [
-    "1",
-    "0"
-   ],
-   "planned_skips": [],
-   "risks": [],
-   "trace": [
-    {
-     "layer": "1",
-     "planned": "run",
-     "why": ""
-    },
-    {
-     "layer": "0",
-     "planned": "run",
-     "why": ""
-    }
-   ],
-   "pack": "run_20261114_220400_22776_848c931b_2026年11月中国疾控健康防护提示重点.packed.json"
+   "pack": "20261124_070438_本地开发时遇到依赖缺失应该先安装还是先.packed.json"
   },
   {
    "route": [
     "0",
     "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "all",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261124_065041_本地开发时遇到依赖缺失应该先安装还是先.packed.json"
+  },
+  {
+   "route": [
     "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "all",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261124_064405_本地开发时遇到依赖缺失应该先安装还是先.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "all",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261123_175418_为什么晚上总是有星星.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1",
     "both",
     "all"
    ],
@@ -430,7 +351,38 @@
      "why": ""
     },
     {
+     "layer": "both",
+     "planned": "skip",
+     "why": "无张力信号（0/1 无 threads/amps，题面无冲突）"
+    },
+    {
+     "layer": "all",
+     "planned": "skip",
+     "why": "无整合/决策目标且无已观测张力，状态机按策略跳过 all"
+    }
+   ],
+   "pack": "20261123_171437_AccordingtoTimothy.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [
+    "both",
+    "all"
+   ],
+   "risks": [],
+   "trace": [
+    {
      "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
      "planned": "run",
      "why": ""
     },
@@ -445,7 +397,239 @@
      "why": "无整合/决策目标且无已观测张力，状态机按策略跳过 all"
     }
    ],
-   "pack": "run_20261114_220136_10128_184113be_drysanity.packed.json"
+   "pack": "20261123_171025_你好.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [
+    "both",
+    "all"
+   ],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "skip",
+     "why": "无张力信号（0/1 无 threads/amps，题面无冲突）"
+    },
+    {
+     "layer": "all",
+     "planned": "skip",
+     "why": "无整合/决策目标且无已观测张力，状态机按策略跳过 all"
+    }
+   ],
+   "pack": "20261123_142825_我的简历有哪些技能.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "all",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261123_133111_分析一下廖威程的这份简历并给出适合他的职.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [
+    "both",
+    "all"
+   ],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "skip",
+     "why": "无张力信号（0/1 无 threads/amps，题面无冲突）"
+    },
+    {
+     "layer": "all",
+     "planned": "skip",
+     "why": "无整合/决策目标且无已观测张力，状态机按策略跳过 all"
+    }
+   ],
+   "pack": "20261123_032435_你好.packed.json"
+  },
+  {
+   "route": [],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [],
+   "pack": "patrol_20261119_psych.packed.json"
+  },
+  {
+   "route": [
+    "1",
+    "0"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "run_20261119_221010_21056_be46c0f6_社交媒体与短视频使用对青少年心理健康的影.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "all",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261119_134232_SuperAgent启动自检检查.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "all",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261119_120908_SuperAgent启动自检检查.packed.json"
+  },
+  {
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "planned_skips": [],
+   "risks": [],
+   "trace": [
+    {
+     "layer": "0",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "1",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "both",
+     "planned": "run",
+     "why": ""
+    },
+    {
+     "layer": "all",
+     "planned": "run",
+     "why": ""
+    }
+   ],
+   "pack": "20261119_114807_SuperAgent启动自检检查.packed.json"
   }
  ],
  "guard": {},

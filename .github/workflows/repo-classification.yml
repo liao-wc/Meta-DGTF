@@ -18,4 +18,4 @@ jobs:
       - name: Guard categories
         run: python scripts/dsh_repo_classify.py check
       - name: Publish summary
-        run: cat reports/repo_classification.md >> "$GITHUB_STEP_SUMMARY"
+        run: cat artifacts/reports/repo_classification.md >> "$GITHUB_STEP_SUMMARY"

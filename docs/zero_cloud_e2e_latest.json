@@ -1,16 +1,16 @@
 {
   "schema": "dgtf.zero_cloud_e2e.v1",
-  "ts": "2026-11-16 15:45:58",
+  "ts": "2026-11-25 18:25:59",
   "ok": true,
-  "wall_s": 0.7,
+  "wall_s": 0.47,
   "matrix_cases": [
     "descend",
     "ascend",
     "dialectic_descend",
     "dialectic_ascend"
   ],
-  "app_version": "2.11.252",
-  "live_name": "run_20261116_084102_18088_43df5ea0_2026年11月我国人工智能行动重点拓.md",
+  "app_version": "2.16.121",
+  "live_name": "20261124_142454_question.md",
   "live_n_categories": 15,
   "live_category_names": [
     "route",

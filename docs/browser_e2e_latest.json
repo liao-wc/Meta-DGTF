@@ -15,12 +15,12 @@
     {
       "step": "signoff_page",
       "ok": true,
-      "detail": "已签署库（87）"
+      "detail": "已签署库（95）"
     },
     {
       "step": "signed_list",
       "ok": true,
-      "detail": "最终验收包 · human_signed_partial\n门禁：379/-　待签：3　已签：17\n私有包 sha256：33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb\n请在下方待签库选择产物；签署记录会绑定此验收包哈希。\n签署库概况\n待签署：51　已签署：87\n人类结论：solved 4　partial 70　unsolved 11　rejected 2\n最近签署：20261118_182927　结论：unsolved　签署人：aL　时间：2026-11-18T22:00:41\n全部结论\nsolved\nparti"
+      "detail": "最终验收包 · human_signed_partial\n门禁：379/-　待签：3　已签：17\n私有包 sha256：33e7b63263ac8a5f8ddf41859e8b879a5019f1ae8aa032798758e73d25c82eeb\n请在下方待签库选择产物；签署记录会绑定此验收包哈希。\n签署库概况\n待签署：20　已签署：95\n人类结论：solved 7　partial 72　unsolved 13　rejected 3\n最近签署：20261123_165400　结论：solved　签署人：aL　时间：2026-11-25T15:05:07\n全部结论\nsolved\npartial"
     },
     {
       "step": "signed_detail",
@@ -30,22 +30,22 @@
     {
       "step": "sa_feedback_list",
       "ok": true,
-      "detail": "SA\nsa-71b937eb90\nanswer\nok\n回答质量\nreward=0.5\nhuman=0\n入库 11-19 09:37\n选择反馈\n你好\nbrowser e2e SA feedback\nSA\nsa-db04080e8a\nanswer\nok\nreward=0.8029\nhuman=-\n入库 11-19 09:29\n选择反馈\n你好\nSA\nsa-b0d3425f06\nanswer\nok\nrew"
+      "detail": "SA\nsa-ffb1c80bf5\nanswer\nok\n回答质量\nreward=0\nhuman=-1\n入库 11-24 13:53\n选择反馈\n？\nbrowser e2e SA feedback\nSA\nsa-b32164b915\nanswer\nok\n回答质量\nreward=0\nhuman=-1\n入库 11-24 13:43\n选择反馈\n都不对\nSA\nsa-5ce280eb33\nanswer\nok\n回答质"
     },
     {
       "step": "sa_feedback_form",
       "ok": true,
-      "detail": "SA\nsa-71b937eb90\nanswer · ok · reward=0.5\n读取问题过程与结果…\n分类\n回答质量\n工具调用\n速度/成本\n界面体验\n问题/Bug\n其他\n评级\n+1 好\n0 中性\n-1 差\n备注 browser e2e SA feedback\n提交 SA 反馈 返回反馈列表"
+      "detail": "SA\nsa-ffb1c80bf5\nanswer · ok · reward=0\n问题\n？\n过程 50 步\n架构层 0 ✓ 哲学：原则/约束已应用：dgtf-arch-11-v1\n架构层 2 ✓ 交互：请求已归一化\n审计 输入前 pass 6/6\n架构层 3 ✓ 编排：路线：1,all\n架构层 4 ✓ oracle 决策：engine=backend_chain need=answer\n架构层 1 "
     },
     {
       "step": "sa_feedback_submit",
       "ok": true,
-      "detail": "刷新全部库\nSuper Agent 配置\nDSH 接管：闭环 + 修复\nSuper Agent守护：开\n知识检索\n查询\n库去重\n实时信息屏\n读取全部库 · 任务 130 · 结果 0 · 知识 0 · 热点 0 · 会话 0 · 提案 0\n更新于 09:57:34\n任务队列\n消费者结果\n技术知识\nSuper Agent 会话\nSuper Agent 产物\n修复提案\n最近运行\nV2 调度\n自洽审计\n"
+      "detail": "刷新全部库\nSuper Agent 配置\n概览\nSA可视化\nSuper Agent守护：开\n知识检索\n外部投递\n查询\n库去重\n实时信息屏\n读取全部库 · 任务 200 · 结果 200 · 知识 0 · 热点 0 · 会话 0 · 提案 0\n更新于 18:24:54\n任务队列\n消费者结果\n修复提案\n技术知识\nSuper Agent 会话\nSuper Agent 产物\n最近运行\nV2 调度\n自洽审计"
     },
     {
       "step": "external_detail",
       "ok": true,
-      "detail": "外部验证 · AI 双评 明细 | AI 双评\n问题：Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果\n答案摘要：当前账本可支持的回答（模型综合失败，仅拼接过程读数）： - ━━━ 修行 · entry=0 ━━━ > **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0 【锚点】Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果 【候选】 （无） 【ing 对撞】 （此处未生） 【& 印记】 （无） 【悬空线头】 （无） 【探针回归】 （此处无自问可回归） 【view】 （未生） 【失败记录】 ✗ 探针回归 失败：Run"
+      "detail": "外部验证 · AI 双评 明细 | AI 双评\n问题：？\n答案摘要：当前账本可支持的回答（模型综合失败，仅拼接过程读数）： - ━━━ 对撞 · entry=both ━━━ > **本层速览**：跑了 0 圈 · 候选 9 · & 3 · 线头 2 【锚点】？ 【候选】 [0×1] 研究层宣布改口已定为「原样退回标点」并销掉配套悬案；修行层连这个选项都没有，只写了「等下一字符，没有就一句最短确认」。两个动作都指向下一轮，从没并排比过 ⚡& 属性◈阴展开 [0×0] 五条片段被判两次：修行层记成四个领域无一被选、查询读法主动悬置；研究层拿版本位密度 5/5 反推上游确有过版本语义查询。同一批材料一边当噪声一边当证据，没人裁 属性"
     },
     {
       "step": "version_button_hidden",

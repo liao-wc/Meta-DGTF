@@ -138,7 +138,11 @@ class OpenAICompatibleClient:
                 from dgtf_app import llm_credentials as _lc
                 _default_base = _lc.base_url()
             except Exception:
-                _default_base = "https://api.deepseek.com/v1"
+                try:
+                    from dgtf_app import local_only as _lo
+                    _default_base = _lo.local_base() if _lo.enabled() else                         "https://api.deepseek.com/v1"
+                except Exception:  # noqa: BLE001
+                    _default_base = "https://api.deepseek.com/v1"
         self.base_url = _default_base.rstrip("/")
         self.model = model
         self.api_key_env = api_key_env

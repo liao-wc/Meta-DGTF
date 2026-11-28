@@ -1,0 +1,125 @@
+{
+ "schema": "hybrid_global_compat_v1",
+ "ok": true,
+ "at": 1795845659.071591,
+ "at_iso": "2026-11-28T14:00:59",
+ "elapsed_s": 11.6,
+ "checks": {
+  "ports_required": {
+   "ok": true,
+   "ports": {
+    "8080": true,
+    "8081": true,
+    "11434": true,
+    "8774": true,
+    "8765": true
+   }
+  },
+  "retired_0_5b": {
+   "ok": true,
+   "p8772": false,
+   "p8773": false
+  },
+  "app_health": {
+   "ok": true,
+   "version": "2.16.129",
+   "mode": "hybrid",
+   "llama": true,
+   "forge": true,
+   "ollama": true,
+   "local_mode": "off"
+  },
+  "ecosystem": {
+   "ok": true,
+   "checklist": "10/10",
+   "blocking": [],
+   "mode": "hybrid"
+  },
+  "lane_simple": {
+   "ok": true,
+   "upstream": "forge",
+   "base": "http://127.0.0.1:8081/v1",
+   "complexity": 0.13
+  },
+  "lane_complex": {
+   "ok": true,
+   "upstream": "llama",
+   "base": "http://127.0.0.1:8080/v1",
+   "complexity": 0.979
+  },
+  "engine_simple": {
+   "ok": true,
+   "override": {
+    "api.base_url": "http://127.0.0.1:8081/v1",
+    "api.default_model": "qwen3:4b-instruct-cpu"
+   }
+  },
+  "engine_complex": {
+   "ok": true,
+   "override": {
+    "api.base_url": "http://127.0.0.1:8080/v1",
+    "api.default_model": "qwen3.6-35b-a3b"
+   }
+  },
+  "fast_forge_4b": {
+   "ok": true,
+   "content": "2",
+   "ms": 313.5
+  },
+  "main_wackmall_35b": {
+   "ok": true,
+   "content": "2",
+   "ms": 1414.5
+  },
+  "lodedb_cuda": {
+   "ok": true,
+   "device": "cuda",
+   "gpu_ok": true
+  },
+  "micro_agents": {
+   "ok": true,
+   "version": "0.1.0"
+  },
+  "sa_global_lane": {
+   "ok": true,
+   "base_url": "http://127.0.0.1:8080/v1",
+   "model": "qwen3.6-35b-a3b"
+  },
+  "three_lane_hybrid": {
+   "ok": true,
+   "local_only": false,
+   "cloud": true,
+   "external": true,
+   "llm_lane": "local",
+   "registry": [
+    "actions",
+    "deepseek_web",
+    "dry",
+    "dsh",
+    "engine",
+    "local_hybrid",
+    "mission",
+    "planned_actions",
+    "remote",
+    "workbuddy_chat",
+    "workbuddy_tools",
+    "workbuddy_web"
+   ],
+   "local_base": "http://127.0.0.1:8080/v1"
+  },
+  "headless": {
+   "ok": true,
+   "pids": {
+    "8765": 7596,
+    "8081": 28012,
+    "8774": 24752,
+    "8080": 29092,
+    "11434": 13528
+   },
+   "visible": []
+  },
+  "retired_ports": {
+   "ok": true
+  }
+ }
+}

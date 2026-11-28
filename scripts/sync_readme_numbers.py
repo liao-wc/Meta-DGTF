@@ -21,7 +21,8 @@ def _load(rel: str) -> dict:
 
 def _facts() -> dict:
     sel = _load("docs/app_selftest_latest.json")
-    probe = _load("outputs/_e2e_local/_layer_goals_probe_latest.json")
+    probe = _load("docs/probe_layer_goals_latest.json") or _load(
+        "outputs/_e2e_local/_layer_goals_probe_latest.json")
     v2 = _load("docs/v2_tests_latest.json")
     fg = _load("docs/fast_gate_latest.json")
     # ★ 20261118：fast_gate 的 readme_numbers 检查读的是**上一轮**写下的证据。
@@ -62,6 +63,17 @@ def _facts() -> dict:
             ver = "%d.%d.%d" % _vkey(files[-1])
     except Exception:  # noqa: BLE001
         pass
+    # ★ 验收口径单源化：with_service / skip_service 必须从证据读，不能让 README
+    #   自己写死某一次跑法的参数（历史曾出现同一 README 里 38/9/0、30/0/0、29/0/0
+    #   三个「一键验收」数字并存）。证据不可用（缺文件/未跑完）时不改写该行。
+    _acc_steps = len(acc.get("steps") or [])
+    _acc_ready = bool(acc.get("ok")) and _acc_steps > 0
+    if acc.get("with_service"):
+        _acc_mode = "--with-service"
+    elif acc.get("skip_service"):
+        _acc_mode = "--skip-service"
+    else:
+        _acc_mode = ""
     return {
         "engine": ver,
         "app": eng,
@@ -78,6 +90,10 @@ def _facts() -> dict:
         "acc_pass": int(acc.get("passed") or 0),
         "acc_skip": int(acc.get("skipped") or 0),
         "acc_fail": int(acc.get("failed") or 0),
+        "acc_steps": _acc_steps,
+        "acc_iso": str(acc.get("iso") or ""),
+        "acc_mode": _acc_mode,
+        "acc_ready": _acc_ready,
         "pv": (pv.get("cases") or {}),
         "pv_path": "docs/probe_variance_20261030.json",
     }
@@ -109,9 +125,13 @@ def _patched(text: str, f: dict) -> tuple[str, list[str]]:
                          % (m.group("p"), m.group("m"), m.group("c"),
                             m.group("w"), f["probe_pass"], f["probe_calls"],
                             f["probe_wall"]))
+        # ★ 版本标签必须保留证据原文，不能用「当前引擎版本」推导：
+        #   64 case 复跑是 V2.4.3 时期做的，证据文件本身不带版本字段；
+        #   拿 f["engine"] 覆盖会把历史证据冒认成新版本跑过（实测踩中）。
+        #   真换了版本跑 64 case，应由人确认后改这一处标签。
         return ("**%d / %d PASS**（V%s 复跑：4 case 共 %d calls，墙钟 %ss"
                 % (f["probe_pass"], f["probe_pass"],
-                   f["engine"] or m.group("v"), f["probe_calls"],
+                   m.group("v"), f["probe_calls"],
                    f["probe_wall"]))
 
     text2 = re.sub(pat2, _r2, text2, count=1)
@@ -125,7 +145,9 @@ def _patched(text: str, f: dict) -> tuple[str, list[str]]:
 
     text2 = re.sub(pat3, _r3, text2, count=1)
     # fast_gate 数字（顶部/摘要行：fast_gate **N/M**）
-    pat4 = r"(fast_gate \*\*)(\d+)(/)(\d+)(\*\*)"
+    # ★ 2026-11-24：`/` 两侧可能有空格（README 顶部是 `fast_gate **39 / 39**`）。
+    #   原正则不容忍空格 ⇒ 该行从不被校验，与表格里的 41/41 长期矛盾而门禁全绿。
+    pat4 = r"(fast_gate \*\*)(\d+)(\s*/\s*)(\d+)((?:\s*PASS)?)(\*\*)"
 
     def _r4(m):
         if (int(m.group(2)) != f["fg_pass"]
@@ -133,8 +155,8 @@ def _patched(text: str, f: dict) -> tuple[str, list[str]]:
             notes.append("fast_gate %s/%s -> %s/%s"
                          % (m.group(2), m.group(4), f["fg_pass"],
                             f["fg_total"]))
-        return "%s%d%s%d%s" % (m.group(1), f["fg_pass"], m.group(3),
-                               f["fg_total"], m.group(5))
+        return "%s%d%s%d%s%s" % (m.group(1), f["fg_pass"], m.group(3),
+                                 f["fg_total"], m.group(5), m.group(6))
 
     text2 = re.sub(pat4, _r4, text2, count=1)
     # 表格行：| fast_gate | **N / M PASS**
@@ -170,19 +192,72 @@ def _patched(text: str, f: dict) -> tuple[str, list[str]]:
     _row_sum = ("| 读数方差统计（刷新） | %s 次历史：case0 均值 %s / both %s / all %s |"
                 % (_c0.get("n", 0), _fm(_c0.get("mean")),
                    _fm(_cb.get("mean")), _fm(_ca.get("mean"))))
+    # 一键验收：数字、证据日期、口径（--with-service/--skip-service/默认）、
+    # steps 与 SKIP 说明全部从 acceptance_latest.json 同步；缺证据时不动该行。
+    _ACC_NUM = re.compile(r"PASS (\d+) / SKIP (\d+) / FAIL (\d+)")
+
+    def _acc_line(line: str) -> str:
+        def _r(m):
+            if (int(m.group(1)) != f["acc_pass"]
+                    or int(m.group(2)) != f["acc_skip"]
+                    or int(m.group(3)) != f["acc_fail"]):
+                notes.append("acceptance %s/%s/%s -> %s/%s/%s"
+                             % (m.group(1), m.group(2), m.group(3),
+                                f["acc_pass"], f["acc_skip"], f["acc_fail"]))
+            return "PASS %d / SKIP %d / FAIL %d" % (
+                f["acc_pass"], f["acc_skip"], f["acc_fail"])
+
+        new = _ACC_NUM.sub(_r, line, count=1)
+        # 表格行括号里的「N+M 步」同样是旧口径，必须与证据 steps 对齐。
+        new2 = re.sub(r"（\d+\+\d+ 步；", "（%d 步；" % f["acc_steps"],
+                      new, count=1)
+        if new2 != new:
+            notes.append("acceptance steps -> %d" % f["acc_steps"])
+            new = new2
+        if "docs/acceptance_latest.json" in new:
+            _skip_txt = ("%d 个 SKIP 均带原因" % f["acc_skip"]
+                         if f["acc_skip"] else "0 个 SKIP")
+            _desc = ("docs/acceptance_latest.json，%s%s；%d steps，%s"
+                     % (f["acc_iso"],
+                        (" " + f["acc_mode"]) if f["acc_mode"] else " 默认无服务",
+                        f["acc_steps"], _skip_txt))
+            new2 = re.sub(
+                r"docs/acceptance_latest\.json，[^；)]*；\d+ steps，[^）)]*",
+                _desc, new, count=1)
+            if new2 != new:
+                notes.append("acceptance evidence line updated")
+            new = new2
+        # 跑法与证据口径对齐：证据不是 --with-service 时不能保留旧参数。
+        _base = "scripts/final_acceptance.py"
+        new2 = re.sub(re.escape(_base) + r"\s+(?:--with-service|--skip-service)",
+                      _base, new)
+        if f["acc_mode"]:
+            new2 = new2.replace(_base, _base + " " + f["acc_mode"], 1)
+        if new2 != new:
+            notes.append("acceptance mode -> %s" % (f["acc_mode"] or "默认"))
+        return new2
+
     _lines = text2.splitlines()
     _changed = 0
     for _i, _ln in enumerate(_lines):
-        if _ln.startswith("| **四层读数方差"):
-            if _ln != _row_main:
+        _cur = _ln
+        if (f.get("acc_ready") and "一键验收" in _cur
+                and _ACC_NUM.search(_cur)):
+            _new = _acc_line(_cur)
+            if _new != _cur:
+                _lines[_i] = _new
+                _cur = _new
+                _changed += 1
+        if _cur.startswith("| **四层读数方差"):
+            if _cur != _row_main:
                 _lines[_i] = _row_main
                 _changed += 1
-        elif _ln.startswith("| 读数方差统计"):
-            if _ln != _row_sum:
+        elif _cur.startswith("| 读数方差统计"):
+            if _cur != _row_sum:
                 _lines[_i] = _row_sum
                 _changed += 1
     if _changed:
-        notes.append("variance rows updated x%d" % _changed)
+        notes.append("variance/acceptance rows updated x%d" % _changed)
     text2 = "\n".join(_lines) + "\n"
     return text2, notes
 

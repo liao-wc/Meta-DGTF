@@ -8,6 +8,7 @@ This is L5/L6 input material, not an answer generator:
 """
 from __future__ import annotations
 
+import os
 import re
 import time
 from pathlib import Path
@@ -106,6 +107,86 @@ def _local_knowledge(query: str, limit: int = 3) -> list:
     return out
 
 
+def _lodedb_bridge(query: str, limit: int = 3) -> list:
+    """LodeDB sidecar 客户端（App 的 stdlib 进程没有 torch/lodedb 时用）。
+
+    只接受 gpu_ok=True 的结果；sidecar 503 / 不可达一律返回空，绝不拿 CPU
+    结果冒充 GPU 语义。返回形状与 _lodedb_knowledge 一致。
+    """
+    import json
+    import os
+    import urllib.request
+    url = str(os.getenv("DGTF_HYBRID_RETRIEVAL_URL",
+                        "http://127.0.0.1:8774")).rstrip("/")
+    payload = json.dumps({"query": str(query or "")[:500],
+                          "k": max(1, int(limit or 3))}).encode("utf-8")
+    try:
+        req = urllib.request.Request(url + "/search", data=payload,
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            data = json.loads(r.read().decode("utf-8", "replace") or "{}")
+        if not data.get("ok") or not data.get("gpu_ok"):
+            return []
+        out = []
+        for h in data.get("hits") or []:
+            text = str(h.get("text") or "").strip()
+            if not text:
+                continue
+            out.append({"title": "LodeDB", "claim": text[:600],
+                        "content": text[:600], "score": h.get("score"),
+                        "source": "lodedb_bridge"})
+        return out
+    except Exception:
+        return []
+
+
+def _lodedb_knowledge(query: str, limit: int = 3) -> list:
+    """hybrid 链路的 GPU 嵌入检索（LodeDB）。
+
+    ★ 只在 DGTF_LOCAL_CHAIN=hybrid 时启用；嵌入设备不是 cuda 就直接返回空，
+      绝不静默用 CPU 结果冒充（链接部署里最容易失败的环节）。
+    返回形状与 _local_knowledge 一致，调用方无需改动。
+
+    两种入口：
+      - 进程内有 lodedb/torch（LLM 环境）⇒ 直接查；
+      - App 的 stdlib 进程 ⇒ 走 127.0.0.1:8774 sidecar（_lodedb_bridge）。
+    """
+    import os
+    if str(os.getenv("DGTF_LOCAL_CHAIN", "legacy")).strip().lower() != "hybrid":
+        return []
+    if str(os.getenv("DGTF_HYBRID_RETRIEVAL_REMOTE", "0")).strip().lower() \
+            not in ("0", "false", "off", "no", ""):
+        return _lodedb_bridge(query, limit)
+    try:
+        # ★ 不 import dgtf_app：架构内核顶层禁止依赖 App（判据红线）。
+        #   这里只读环境变量与 lodedb，路径规则与 hybrid_chain.kb_path() 保持一致。
+        from lodedb import LodeDB
+        kb = Path(os.getenv("DGTF_HYBRID_LODEDb_PATH", "dgtf_memory/hybrid_knowledge"))
+        if not kb.is_absolute():
+            kb = Path(__file__).resolve().parents[3] / kb
+        out = []
+        with LodeDB(str(kb), model="minilm") as db:
+            if db.embedding_resolution.effective_device != "cuda":
+                return _lodedb_bridge(query, limit)  # 本进程不是 GPU ⇒ 交给 sidecar
+            # ★ search 只返回 (score, id, metadata)，**不含原文**；
+            #   必须用 db.get(id) 取回内容，且要在 with 块内。
+            for h in db.search(str(query or "")[:500], k=max(1, int(limit or 3))) or []:
+                try:
+                    doc = db.get(getattr(h, "id", "")) or ""
+                except Exception:
+                    doc = ""
+                doc = str(doc).strip()
+                if not doc:
+                    continue  # 空内容不算证据
+                out.append({"title": "LodeDB", "claim": doc[:600],
+                            "content": doc[:600],
+                            "score": getattr(h, "score", None),
+                            "source": "lodedb"})
+        return out
+    except Exception:
+        return _lodedb_bridge(query, limit)
+
+
 def _refresh_http(query: str, limit: int = 3) -> list:
     try:
         from dgtf_super_agent.src.dgtf_v2_port.agent_bridge import refresh_knowledge_http
@@ -131,7 +212,11 @@ def layer_retrieval(task: str, mode: str = "auto", root=".", limit: int = 3,
     if hit is not None:
         return dict(hit)
     items, source = [], "local"
-    if mode in ("auto", "web"):
+    # ★ hybrid 模式优先走 LodeDB(cuda 嵌入)；legacy 下 _lodedb_knowledge 立即返回 []
+    items = _lodedb_knowledge(q, limit)
+    if items:
+        source = "lodedb"
+    if not items and mode in ("auto", "web"):
         items = _refresh_http(q, limit)
         source = "http" if items else "local"
     if not items:

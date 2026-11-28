@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import json
+import os
 
 from . import app_ops
 
@@ -70,6 +71,24 @@ TOOLS = [
 
 # ★ 页面全覆盖 + 受控 App 操作（参考 Tool Registry / Candidate Builder 分层）。
 TOOLS = list(TOOLS) + app_ops.openai_tools()
+
+
+def workbuddy_tools() -> list:
+    """WorkBuddy 本机只读技能 → SA 工具面（WB_SKILLS_SA=1 才注册）。
+
+    默认关：schema 与 32 个 chat parity golden case 逐字不变。
+    """
+    if str(os.getenv("WB_SKILLS_SA", "0")).strip().lower() in (
+            "0", "false", "off", "no", ""):
+        return []
+    try:
+        from .. import workbuddy_skills as _ws
+        return _ws.openai_tools()
+    except Exception:  # noqa: BLE001
+        return []
+
+
+TOOLS = list(TOOLS) + workbuddy_tools()
 
 
 def looks_like_app_control(task: str) -> bool:
@@ -144,6 +163,24 @@ def validate_tool_call(name: str, args: dict) -> dict:
             return {"ok": False, "error": why, "command": cmd}
         return {"ok": True, "action": {"name": "run_command", "command": cmd,
                                        "argv": argv, "label": "白名单命令"}}
+    if name.startswith("wb_"):
+        try:
+            from .. import workbuddy_skills as _ws
+        except Exception:  # noqa: BLE001
+            return {"ok": False, "error": "workbuddy_skills_unavailable"}
+        tool = next((t for t in _ws.TOOLS if t["name"] == name), None)
+        if tool is None:
+            return {"ok": False, "error": "unknown_tool", "name": name}
+        if tool.get("requires_user_confirm"):
+            return {"ok": False, "error": "requires_user_confirm",
+                    "name": name, "status": "registered_only"}
+        schema = tool.get("inputSchema") or {}
+        for key in schema.get("required") or []:
+            if not str((args or {}).get(key) or "").strip():
+                return {"ok": False, "error": "missing_arg", "arg": key,
+                        "name": name}
+        return {"ok": True, "action": {"name": name, "args": dict(args or {}),
+                                       "label": str(tool.get("description") or name)}}
     return {"ok": False, "error": "unknown_tool", "name": name}
 
 
@@ -201,6 +238,13 @@ def plan_with_llm(task: str, llm, *, max_actions: int = 4,
                 "errors": errors}
     results = []
     for a in actions:
+        if str(a.get("name") or "").startswith("wb_") and execute_commands:
+            try:
+                from .. import workbuddy_skills as _ws
+                results.append(_ws.execute(str(a["name"]), **dict(a.get("args") or {})))
+            except Exception as exc:  # noqa: BLE001
+                results.append({"ok": False, "error": "workbuddy_skill:" + str(exc)[:200]})
+            continue
         if a.get("name") == "run_command":
             if execute_commands:
                 from .. import executor_port

@@ -92,6 +92,7 @@ api:
       contract_repair: enabled
       contract_repair2: enabled
       thesis_repair: enabled
+      answer_assembly: disabled
   timeout: 240
   max_retries: 3
   retry_backoff: 1.8

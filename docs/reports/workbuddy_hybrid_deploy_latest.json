@@ -1,0 +1,543 @@
+{
+ "schema": "workbuddy_hybrid_deploy_evidence_v1",
+ "at": 1795807417.0723124,
+ "at_iso": "2026-11-28T03:23:37",
+ "app": {
+  "version": "2.16.122",
+  "engine": "2.4.5",
+  "ok": true
+ },
+ "deployment": {
+  "schema": "workbuddy_chain_mode_v1",
+  "mode": "hybrid",
+  "auto": true,
+  "policy": "balanced",
+  "upstream": "legacy",
+  "global_overlay": true,
+  "note": "round3 pure-local hybrid deployment",
+  "updated_at": 1795805484.9975884,
+  "updated_iso": "2026-11-28T02:51:24"
+ },
+ "services": {
+  "8772": {
+   "ok": true,
+   "status": "ready",
+   "model": "D:\\Meta-DGTF-道生三阶模型\\local_model\\models\\Qwen2.5-0.5B-Instruct",
+   "adapter": [
+    "self_check",
+    "self_check_min",
+    "dual_judge",
+    "route"
+   ],
+   "adapters": {
+    "self_check": true,
+    "self_check_min": true,
+    "dual_judge": true,
+    "route": true
+   },
+   "adapter_paths": {
+    "self_check": "llm_sft/adapter_dgtf_selfcheck_05b_v8b",
+    "self_check_min": "llm_sft/adapter_dgtf_selfcheck_05b_v9b",
+    "dual_judge": "llm_sft/adapter_dgtf_judge_05b_v3",
+    "route": "llm_sft/adapter_qwen05b_v1"
+   },
+   "gpu_mem_mb": 3187,
+   "queue_depth": 0,
+   "uptime_sec": 21908.5,
+   "load_sec": 9.0,
+   "warmup_ms": 1069.7,
+   "error": null
+  },
+  "8773": {
+   "ok": true,
+   "shim": "up",
+   "upstream": "http://127.0.0.1:8772",
+   "stage_channel": {
+    "explicit_stage": 290,
+    "mismatch_avoided": 272
+   }
+  },
+  "8081_models": {
+   "object": "list",
+   "data": [
+    {
+     "id": "local",
+     "object": "model",
+     "owned_by": "dgtf"
+    }
+   ]
+  },
+  "8080_models": {
+   "models": [
+    {
+     "name": "D:\\Meta-DGTF-道生三阶模型\\local_model\\models\\Qwen3.6-35B-A3B-GGUF\\Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+     "model": "D:\\Meta-DGTF-道生三阶模型\\local_model\\models\\Qwen3.6-35B-A3B-GGUF\\Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+     "modified_at": "",
+     "size": "",
+     "digest": "",
+     "type": "model",
+     "description": "",
+     "tags": [
+      ""
+     ],
+     "capabilities": [
+      "completion"
+     ],
+     "parameters": "",
+     "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "",
+      "families": [
+       ""
+      ],
+      "parameter_size": "",
+      "quantization_level": ""
+     }
+    }
+   ],
+   "object": "list",
+   "data": [
+    {
+     "id": "D:\\Meta-DGTF-道生三阶模型\\local_model\\models\\Qwen3.6-35B-A3B-GGUF\\Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+     "aliases": [
+      "D:\\Meta-DGTF-道生三阶模型\\local_model\\models\\Qwen3.6-35B-A3B-GGUF\\Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"
+     ],
+     "tags": [],
+     "object": "model",
+     "architecture": {
+      "input_modalities": [
+       "text"
+      ],
+      "output_modalities": [
+       "text"
+      ]
+     },
+     "created": 1795807417,
+     "owned_by": "llamacpp",
+     "meta": {
+      "vocab_type": 2,
+      "n_vocab": 248320,
+      "n_ctx": 4096,
+      "n_ctx_train": 262144,
+      "n_embd": 2048,
+      "n_params": 34660610688,
+      "size": 22123538944,
+      "ftype": "Q4_K - Medium"
+     }
+    }
+   ]
+  },
+  "8774_health": {
+   "ok": true,
+   "gpu_ok": true,
+   "effective_device": "cuda",
+   "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\hybrid_knowledge",
+   "model": "minilm",
+   "allow_cpu": false,
+   "uptime_s": 906.7
+  }
+ },
+ "hybrid_chain": {
+  "mode": "hybrid",
+  "selection": {
+   "auto": true,
+   "policy": "balanced",
+   "upstream": "llama",
+   "base_url": "http://127.0.0.1:8080/v1",
+   "reason": "auto:balanced",
+   "candidates": {
+    "llama": {
+     "ok": true,
+     "ms": 1.7,
+     "models": [
+      "D:\\Meta-DGTF-道生三阶模型\\local_model\\models\\Qwen3.6-35B-A3B-GGUF\\Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"
+     ],
+     "url": "http://127.0.0.1:8080/v1/models",
+     "quality": 3,
+     "base_url": "http://127.0.0.1:8080/v1"
+    },
+    "forge": {
+     "ok": true,
+     "ms": 7.1,
+     "models": [
+      "local"
+     ],
+     "url": "http://127.0.0.1:8081/v1/models",
+     "quality": 2,
+     "base_url": "http://127.0.0.1:8081/v1"
+    },
+    "shim": {
+     "ok": true,
+     "ms": 2.0,
+     "models": [
+      "local"
+     ],
+     "url": "http://127.0.0.1:8773/v1/models",
+     "quality": 1,
+     "base_url": "http://127.0.0.1:8773/v1"
+    }
+   },
+   "at": 1795807413.3389912
+  },
+  "llama": {
+   "ok": true,
+   "ms": 1.1,
+   "body": "{\"models\":[{\"name\":\"D:\\\\Meta-DGTF-道生三阶模型\\\\local_model\\\\models\\\\Qwen3.6-35B-A3B-GGUF\\\\Qwen3.6-35B-A3B-UD-Q4_K_M.gguf\",\"model\":\"D:\\\\Meta-DGTF-道生三阶模型\\\\local_model\\\\models\\\\Qwen3.6-35B-A3B-GGUF\\\\Qwen3.6-35B-A3B-UD-Q4_K_M.gguf\",\"modified_at\":\"\",\"size\":\"\",\"digest\":\"\",\"type\":\"model\",\"description\":\"\",\"tags\""
+  },
+  "forge": {
+   "ok": true,
+   "ms": 7.9,
+   "body": "{\"object\": \"list\", \"data\": [{\"id\": \"local\", \"object\": \"model\", \"owned_by\": \"dgtf\"}]}",
+   "available": false,
+   "error": "ModuleNotFoundError: No module named 'forge'"
+  },
+  "retrieval": {
+   "available": true,
+   "effective_device": "cuda",
+   "gpu_ok": true,
+   "via": "bridge",
+   "fallback_reason": "ModuleNotFoundError: No module named 'lodedb'",
+   "service": {
+    "ok": true,
+    "gpu_ok": true,
+    "effective_device": "cuda",
+    "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\hybrid_knowledge",
+    "model": "minilm",
+    "allow_cpu": false,
+    "uptime_s": 902.7
+   }
+  }
+ },
+ "ecosystem": {
+  "compatibility": {
+   "schema": "workbuddy_ecosystem_compat_v1",
+   "mode": "hybrid",
+   "at": 1795807417.0132194,
+   "legacy_ready": true,
+   "hybrid_ready": true,
+   "sa_ready": true,
+   "blocking": [],
+   "hybrid_blocking": [],
+   "components": [
+    {
+     "id": "inference_8772",
+     "layer": "语言语义 / 0.5B 快通道",
+     "required_for": [
+      "legacy",
+      "hybrid"
+     ],
+     "status": "ok",
+     "detail": {
+      "ok": true,
+      "ms": 22.6,
+      "status": "ready",
+      "error": null
+     }
+    },
+    {
+     "id": "shim_8773",
+     "layer": "OpenAI 适配层",
+     "required_for": [
+      "legacy",
+      "hybrid"
+     ],
+     "status": "ok",
+     "detail": {
+      "ok": true,
+      "ms": 15.0,
+      "models": [
+       "local"
+      ],
+      "error": null
+     }
+    },
+    {
+     "id": "forge_8081",
+     "layer": "护栏代理",
+     "required_for": [
+      "hybrid"
+     ],
+     "status": "ok",
+     "detail": {
+      "ok": true,
+      "ms": 4.4,
+      "models": [
+       "local"
+      ],
+      "error": null
+     }
+    },
+    {
+     "id": "lodedb",
+     "layer": "GPU 检索",
+     "required_for": [
+      "hybrid"
+     ],
+     "status": "ok",
+     "detail": {
+      "available": true,
+      "effective_device": "cuda",
+      "gpu_ok": true,
+      "via": "bridge",
+      "fallback_reason": "ModuleNotFoundError: No module named 'lodedb'",
+      "service": {
+       "ok": true,
+       "gpu_ok": true,
+       "effective_device": "cuda",
+       "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\hybrid_knowledge",
+       "model": "minilm",
+       "allow_cpu": false,
+       "uptime_s": 906.3
+      }
+     }
+    },
+    {
+     "id": "llama_8080",
+     "layer": "语言语义 / Qwen3.6-35B-A3B（可选主推理）",
+     "required_for": [],
+     "status": "ok",
+     "detail": {
+      "ok": true,
+      "ms": 11.1,
+      "models": [
+       "D:\\Meta-DGTF-道生三阶模型\\local_model\\models\\Qwen3.6-35B-A3B-GGUF\\Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"
+      ],
+      "error": null
+     }
+    },
+    {
+     "id": "microAgents",
+     "layer": "编排 schema",
+     "required_for": [],
+     "status": "ok",
+     "detail": {
+      "available": true,
+      "version": "0.1.0"
+     }
+    },
+    {
+     "id": "dnt_phase",
+     "layer": "L5 承诺闸（DNT 五原语）",
+     "required_for": [],
+     "status": "off",
+     "detail": {
+      "enabled": false,
+      "available": true
+     }
+    },
+    {
+     "id": "workbuddy_skills",
+     "layer": "本机技能工具面",
+     "required_for": [],
+     "status": "ok",
+     "detail": {
+      "ok": true,
+      "n_tools": 9,
+      "available": {
+       "wb_browser": false,
+       "wb_markitdown": true,
+       "wb_office": true,
+       "wb_pdf": true,
+       "wb_export_docx": true,
+       "wb_export_xmind": false,
+       "wb_library": true,
+       "wb_publish": true,
+       "wb_cloud_service": true
+      },
+      "publish_requires_confirm": [
+       "wb_publish",
+       "wb_cloud_service"
+      ]
+     }
+    },
+    {
+     "id": "token_router",
+     "layer": "省 token 兄弟臂",
+     "required_for": [],
+     "status": "off",
+     "detail": {
+      "ok": true,
+      "enabled": false,
+      "selected": "baseline",
+      "arm": "auto",
+      "arms": [
+       "baseline",
+       "cadf",
+       "lossless_lite",
+       "router_lite"
+      ]
+     }
+    },
+    {
+     "id": "adapter_pool",
+     "layer": "LoRA 角色选臂",
+     "required_for": [],
+     "status": "ok",
+     "detail": {
+      "ok": true,
+      "total": 23,
+      "by_role": {
+       "deepseek": 1,
+       "judge": 4,
+       "selfcheck": 16,
+       "generic": 2
+      },
+      "selected_judge": "adapter_dgtf_judge_05b_v1",
+      "selected_selfcheck": "adapter_dgtf_selfcheck_05b_v1"
+     }
+    },
+    {
+     "id": "sa_contract",
+     "layer": "SA 11 层契约",
+     "required_for": [
+      "sa"
+     ],
+     "status": "ok",
+     "detail": {
+      "ok": true,
+      "n_layers": 11
+     }
+    }
+   ]
+  },
+  "checklist": [
+   {
+    "id": "svc_8772",
+    "ok": true
+   },
+   {
+    "id": "shim_8773",
+    "ok": true
+   },
+   {
+    "id": "forge_8081",
+    "ok": true
+   },
+   {
+    "id": "llama_8080",
+    "ok": true
+   },
+   {
+    "id": "lodedb_cuda",
+    "ok": true
+   },
+   {
+    "id": "retrieval_sidecar_8774",
+    "ok": true
+   },
+   {
+    "id": "sa_contract_11",
+    "ok": true
+   },
+   {
+    "id": "engine_hybrid_wiring",
+    "ok": true
+   },
+   {
+    "id": "skills_sa_gate",
+    "ok": true
+   },
+   {
+    "id": "status_api",
+    "ok": true
+   }
+  ],
+  "orchestration": {
+   "available": true,
+   "version": "0.1.0"
+  },
+  "skills": {
+   "ok": true,
+   "n_tools": 9,
+   "available": {
+    "wb_browser": false,
+    "wb_markitdown": true,
+    "wb_office": true,
+    "wb_pdf": true,
+    "wb_export_docx": true,
+    "wb_export_xmind": false,
+    "wb_library": true,
+    "wb_publish": true,
+    "wb_cloud_service": true
+   },
+   "publish_requires_confirm": [
+    "wb_publish",
+    "wb_cloud_service"
+   ]
+  },
+  "adapters": {
+   "ok": true,
+   "total": 23,
+   "by_role": {
+    "deepseek": 1,
+    "judge": 4,
+    "selfcheck": 16,
+    "generic": 2
+   },
+   "selected_judge": "adapter_dgtf_judge_05b_v1",
+   "selected_selfcheck": "adapter_dgtf_selfcheck_05b_v1"
+  }
+ },
+ "tests": {
+  "local_chain": {
+   "pass": 43,
+   "fail": 0
+  },
+  "architecture": true,
+  "chat_parity": true,
+  "run_contract": true,
+  "dispatch": true,
+  "engine_takeover": true,
+  "hybrid_chain": {
+   "S1_S11": "PASS",
+   "note": "tmp run 03:14; S11 llama content=2"
+  },
+  "ecosystem": "PASS",
+  "deploy_mode": "PASS",
+  "watchdog": "PASS",
+  "unit_workbuddy_skills": "PASS",
+  "unit_token_router": "PASS",
+  "unit_adapter_pool": "PASS",
+  "unit_audit_recorder": "PASS",
+  "unit_error_correction": "PASS",
+  "unit_lodedb_bridge": "PASS"
+ },
+ "routing": {
+  "simple_task": {
+   "id": "20261128_030947_f03a5f",
+   "config": "dgtf_app/runs/20261128_030947_f03a5f.yaml",
+   "base_url": "http://127.0.0.1:8081/v1",
+   "model": "local",
+   "status": "done",
+   "exit_code": 0,
+   "output": "20261128_032300_只回复两个字收到.md",
+   "wall_s": 807
+  },
+  "complex_task": {
+   "id": "20261128_031236_e08ed6",
+   "config": "dgtf_app/runs/20261128_031236_e08ed6.yaml",
+   "base_url": "http://127.0.0.1:8080/v1",
+   "model": "qwen3.6-35b-a3b",
+   "cancelled_after_route_check": true
+  }
+ },
+ "llama_chat": {
+  "ok": true,
+  "ms": 1565,
+  "content": "2",
+  "usage": {
+   "completion_tokens": 4,
+   "prompt_tokens": 21,
+   "total_tokens": 25,
+   "prompt_tokens_details": {
+    "cached_tokens": 17
+   }
+  }
+ },
+ "forge_chat": {
+  "ok": true,
+  "ms": 18,
+  "content": "3"
+ }
+}

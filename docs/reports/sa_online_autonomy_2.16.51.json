@@ -1,0 +1,104 @@
+{
+ "schema": "dgtf.sa_online_autonomy.v1",
+ "at": "2026-11-23T23:49:00+08:00",
+ "app": {
+  "name": "Meta-DGTF",
+  "version": "2.16.51",
+  "commit": "a7a2b68868bb"
+ },
+ "health_ok": true,
+ "autonomy": {
+  "running": true,
+  "state": "idle",
+  "last_error": "",
+  "goals": {
+   "pending": 0,
+   "active": 0,
+   "done": 22,
+   "blocked": 0,
+   "failed": 104,
+   "total": 126,
+   "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\autonomy\\goals.json",
+   "updated_at": "2026-11-23T20:31:27"
+  }
+ },
+ "autopilot": {
+  "enabled": true,
+  "thread": true,
+  "daemon": "running",
+  "policy": "all_proposals_auto_except_high_risk",
+  "last_error": ""
+ },
+ "feedback": {
+  "runs": 8,
+  "last_run": 1795448672.088876,
+  "practice_ok": true,
+  "checks": [
+   [
+    "file_roundtrip",
+    true
+   ],
+   [
+    "screen_observation",
+    true
+   ],
+   [
+    "desktop_observation",
+    true
+   ],
+   [
+    "command_probe",
+    true
+   ],
+   [
+    "local_eyes",
+    true
+   ],
+   [
+    "local_hands",
+    true
+   ]
+  ],
+  "quiz": 5
+ },
+ "official": {
+  "configured": true,
+  "models": [
+   "deepseek-flash",
+   "deepseek-v4-pro"
+  ],
+  "balance": [
+   {
+    "currency": "CNY",
+    "total_balance": "22.61",
+    "granted_balance": "0.00",
+    "topped_up_balance": "22.61"
+   }
+  ],
+  "used_by": [
+   "self_chat",
+   "screen_vision",
+   "tool_api"
+  ]
+ },
+ "official_vision_through_self_chat": {
+  "ok": true,
+  "reply": "当前屏幕是 Meta-DGTF 的「个人工作台」页面（本地 127.0.0.1 服务），背景为星空界面并显示 Super Agent 对话区，右侧停靠的 app 后端面板展示了一次「已处理」的代码改动记录和输入框。",
+  "engine": "deepseek_official_vision",
+  "model": "deepseek-flash",
+  "screenshot": {
+   "ok": true,
+   "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice\\screen_official.png",
+   "width": 1600,
+   "height": 900,
+   "bytes": 137327
+  },
+  "has_data_url": false
+ },
+ "journal_feedback_ticks": [
+  "23:24:02",
+  "23:34:29",
+  "23:44:38"
+ ],
+ "ok": true
+}

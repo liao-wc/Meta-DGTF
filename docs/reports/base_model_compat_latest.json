@@ -1,0 +1,56 @@
+{
+ "schema": "base_model_compat_v1",
+ "ok": true,
+ "at": 1795845665.3043153,
+ "at_iso": "2026-11-28T14:01:05",
+ "elapsed_s": 5.9,
+ "checks": {
+  "main_models": {
+   "ok": true,
+   "ids": [
+    "qwen3.6-35b-a3b"
+   ]
+  },
+  "main_chat": {
+   "ok": true,
+   "content": "2",
+   "ms": 1143.3
+  },
+  "main_stream": {
+   "ok": true,
+   "content": "OK",
+   "ms": 1140.6
+  },
+  "main_json": {
+   "ok": true,
+   "content": "{\"ok\": true}"
+  },
+  "fast_models": {
+   "ok": true,
+   "ids": [
+    "qwen3:4b-instruct-cpu",
+    "qwen3:4b-instruct",
+    "qwen3:4b",
+    "mxbai-embed-large:latest",
+    "deepseek-r1:8b"
+   ]
+  },
+  "fast_chat": {
+   "ok": true,
+   "content": "2",
+   "ms": 263.4
+  },
+  "fast_stream": {
+   "ok": true,
+   "content": "OK",
+   "ms": 531.1
+  },
+  "fast_cpu_pinned": {
+   "ok": true,
+   "model_name": "qwen3:4b-instruct-cpu",
+   "size_vram": 0,
+   "size": 3186108660,
+   "processor": null
+  }
+ }
+}

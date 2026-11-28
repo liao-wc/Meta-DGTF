@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.40"
+APP_VERSION = "2.16.133"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -410,7 +410,8 @@ def _capture_screenshot(save=True):
         r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive",
                             "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
                             "-Command", ps],
-                           capture_output=True, text=True, timeout=25)
+                           capture_output=True, text=True, timeout=25,
+                           encoding="utf-8", errors="replace")
     except Exception as exc:  # noqa: BLE001
         raise RuntimeError("PowerShell 截图失败：%s" % exc)
     if not out.is_file() or out.stat().st_size < 1000:
@@ -462,7 +463,8 @@ def _capture_region(x, y, w, h):
         r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive",
                             "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
                             "-Command", ps],
-                           capture_output=True, text=True, timeout=20)
+                           capture_output=True, text=True, timeout=20,
+                           encoding="utf-8", errors="replace")
     except Exception as exc:  # noqa: BLE001
         raise RuntimeError("PowerShell 区域截图失败：%s" % exc)
     if not out.is_file() or out.stat().st_size < 100:
@@ -1221,9 +1223,15 @@ _AUTOPILOT = {
     "last_learn": 0.0, "last_scan": 0.0, "last_self": 0.0,
 }
 _AUTOPILOT_CFG_PATH = Path(__file__).resolve().parent.parent / "dgtf_memory" / "agent_autopilot.json"
-_AUTOPILOT_SAFE_CATS = {"agent_runtime", "docs", "verification", "process_gap", "quality_signal"}
-_AUTOPILOT_MANUAL_CATS = {"fact_correctness", "input_sanity", "probe_quality",
-                          "eml_experiment", "noise", "other"}
+_AUTOPILOT_SAFE_CATS = {"agent_runtime", "docs", "verification", "process_gap",
+                       "quality_signal", "fact_correctness", "input_sanity",
+                       "probe_quality", "eml_experiment", "noise", "other"}
+_AUTOPILOT_MANUAL_CATS = {"security", "credentials", "permission",
+                          "destructive", "system_config"}
+_HIGH_RISK_PLAN_WORDS = ("rm -rf", "del /f", "format ", "diskpart",
+                         "bcdedit", "reg delete", "shutdown", "reboot",
+                         "disable firewall", "密码", "凭据", "裸磁盘",
+                         "删除所有", "提权", "credential", "password")
 
 
 def _autopilot_lock():
@@ -1270,19 +1278,17 @@ def _autopilot_decision(prop):
     plan = str(prop.get("plan") or "")
     if _is_placeholder_plan(plan):
         return False, "manual_plan_placeholder"
+    # 用户策略：除高风险外，所有提案都自动确认/修复。
     if cat in _AUTOPILOT_MANUAL_CATS:
-        return False, "manual_category:" + cat
+        return False, "manual_high_risk_category:" + cat
     if prio == "P0":
-        return False, "manual_priority:P0"
-    if cat not in _AUTOPILOT_SAFE_CATS:
-        return False, "manual_unknown_category"
-    if len(plan) < 80 or not any(k in plan for k in
-                                ("文件", "验证", "测试", "fast_gate", "验收", "test")):
-        return False, "manual_plan_too_weak"
+        return False, "manual_high_risk_priority:P0"
+    if any(w.lower() in plan.lower() for w in _HIGH_RISK_PLAN_WORDS):
+        return False, "manual_high_risk_plan_keyword"
     sec = _security_review_proposal(prop)
     if not sec.get("ok"):
         return False, "security_review:" + str(sec.get("reason") or "risk")
-    return True, "safe_auto"
+    return True, "auto_all_except_high_risk"
 
 
 def _autopilot_knowledge(prop):
@@ -1359,8 +1365,9 @@ def _autopilot_spawn_proposal():
         tasks = [x for x in read_tasks(limit=80) if x.get("title")]
         if not tasks:
             return None
+        # 去重集合必须全量：300 截断会让旧标题被遗忘，重复生成同质提案。
         have = {str((p.get("task") or {}).get("title") or "").strip()
-                for p in _list_proposals(300)}
+                for p in _list_proposals(None)}
         task = next((x for x in reversed(tasks)
                      if str(x.get("title") or "").strip() not in have), None)
         if not task:
@@ -1415,19 +1422,18 @@ def _autopilot_self_propose():
     except Exception:
         learn = ""
     try:
-        props = _list_proposals(300)
-        counts = {}
-        for p in props:
-            st = str(p.get("status") or "")
-            counts[st] = counts.get(st, 0) + 1
+        # 统计口径走全量：300 只是列表展示上限，不能用于 total/状态分布。
+        _stats = _proposal_status_counts(_list_proposals(None))
+        counts = dict(_stats["counts"])
         head = (_git(["rev-parse", "HEAD"]).get("out") or "").strip()[:12]
         detail = ("项目自学习模式：当前没有待处理提案。请只读取项目现状（源码、docs、最近质量线索、"
                   "队列与产物）并结合下面学习材料，提出 1-3 条可验证的优化或修复提案；"
                   "每条写清涉及文件、步骤、风险、验证命令。不要修改源码。\n"
-                  "项目 HEAD：%s；队列数：%s；提案统计：%s。\n"
+                  "项目 HEAD：%s；队列数：%s；提案统计：total=%s %s。\n"
                   "学习材料：\n%s"
                   % (head or "—", len(_agent_queue_snapshot()),
-                     str(counts)[:300], (learn or "（本次未检索到新材料，可按项目现状提出）")[:2500]))
+                     _stats["total"], str(counts)[:300],
+                     (learn or "（本次未检索到新材料，可按项目现状提出）")[:2500]))
         title = "自学习优化提案：docs/项目自检 " + _t.strftime("%Y-%m-%d %H:%M")
         res = _auto_proposal(task_text=detail, title=title, model="deepseek-flash")
         prop = res.get("proposal") if isinstance(res, dict) else None
@@ -1472,7 +1478,18 @@ def _autopilot_cycle(force=False):
             "[SA巡检] 自动闭环 %s" % _t.strftime("%Y-%m-%d %H:%M:%S"),
             "总守护巡检触发 autopilot cycle：任务消费 + 安全提案修复。",
             ref="autopilot_cycle")
-    # 0) 先消费 Agent 任务队列（agent_worker 按结果去重，和 agent_daemon 并行安全）。
+    # 0) GitHub Desktop 暂存区护栏：自动生成的临时文件被误 stage 时清掉，
+    #    避免用户点 Commit 被 release-gate/临时产物反复卡住。
+    try:
+        from dgtf_super_agent.src import github_desktop_guard as _gdh
+        _gp = _gdh.preview()
+        if int(_gp.get("staged") or 0) > 0 and (_gp.get("gh") or {}).get("running"):
+            _gdh.unstage_junk()
+            _sa_guard_feedback("发现 GitHub Desktop 暂存区里有自动生成文件，已自动清理；"
+                               "请只勾选源码/文档后提交。", kind="GitHub Desktop 自动处理")
+    except Exception:
+        pass
+    # 0b) 先消费 Agent 任务队列（agent_worker 按结果去重，和 agent_daemon 并行安全）。
     try:
         from dgtf_v2.agent_worker import run_once as _aw_run_once
         from dgtf_v2.agent_worker import write_proposals as _aw_write
@@ -1480,7 +1497,8 @@ def _autopilot_cycle(force=False):
         _aw_write()
     except Exception:
         pass
-    props = [p for p in _list_proposals(300)
+    # 全量筛选：300 只是列表展示上限，待处理项超过 300 时会被静默截断。
+    props = [p for p in _list_proposals(None)
              if str(p.get("status")) in ("pending", "confirmed")]
     _guard_actions = []
     # 1) 安全 pending 自动确认；不确定的保留人工
@@ -1503,7 +1521,7 @@ def _autopilot_cycle(force=False):
     if _auto_n:
         _guard_actions.append("自动确认了 %d 个安全提案" % _auto_n)
     # 2) 只修 confirmed；自动修复内部仍会 fast_gate + 针对性验收
-    confirmed = [p for p in _list_proposals(300)
+    confirmed = [p for p in _list_proposals(None)
                  if str(p.get("status")) == "confirmed"]
     if confirmed:
         lk = _autopilot_lock()
@@ -1522,7 +1540,7 @@ def _autopilot_cycle(force=False):
     learn_every = float(cfg.get("learn_every") or cfg.get("knowledge_every") or 21600)
     scan_every = float(cfg.get("scan_every") or 21600)
     self_every = float(cfg.get("self_every") or 21600)
-    live = [p for p in _list_proposals(300)
+    live = [p for p in _list_proposals(None)
             if str(p.get("status")) in ("pending", "confirmed")]
     self_made = False
     if (not live and now - float(_AUTOPILOT.get("last_self") or 0) > self_every):
@@ -1579,6 +1597,7 @@ def _autopilot_status():
         "policy": {
             "auto_categories": sorted(_AUTOPILOT_SAFE_CATS),
             "human_categories": sorted(_AUTOPILOT_MANUAL_CATS),
+            "policy": "all_proposals_auto_except_high_risk",
             "high_risk_manual": True,
             "requires_fast_gate": True,
             "requires_acceptance": True,
@@ -1671,7 +1690,7 @@ def _autopilot_start(interval=None, knowledge_every=None, start_daemon=True):
         _AUTOPILOT["thread"] = th
         th.start()
     try:
-        _sa_guard_feedback("已开启 Super Agent 守护：%s 秒巡检、安全提案自动确认/修复，高风险留人工。"
+        _sa_guard_feedback("已开启 Super Agent 守护：%s 秒巡检、所有提案自动确认/修复，高风险留人工。"
                            % int(cfg.get("interval") or 120), kind="SA守护启动")
     except Exception:
         pass
@@ -2565,7 +2584,28 @@ def _list_proposals(limit=300):
                     "confirmed_ts", "approved_ts", "failed_ts", "expired_ts"))
     rows.sort(key=lambda r: (0 if str(r.get("status")) in ("pending", "confirmed") else 1,
                              -_latest(r)))
+    if limit is None:
+        return rows
     return rows[:max(1, int(limit))]
+
+
+def _proposal_status_counts(rows=None):
+    """全量提案状态计数：不受列表 limit 截断，作为 total/待处理/已关闭/已过期真值。
+
+    _list_proposals(300) 只是展示上限（真实文件可能 300+），统计口径必须走
+    全量 rows；rows 由调用方传入时复用同一批读取结果，避免二次读盘。
+    """
+    if rows is None:
+        rows = _list_proposals(None)
+    counts: dict = {}
+    for r in rows:
+        st = str(r.get("status") or "unknown")
+        counts[st] = counts.get(st, 0) + 1
+    return {"total": len(rows), "counts": counts,
+            "pending": counts.get("pending", 0),
+            "confirmed": counts.get("confirmed", 0),
+            "closed": counts.get("closed", 0),
+            "expired": counts.get("expired", 0)}
 
 
 def _reopen_proposal(pid):
@@ -11826,7 +11866,8 @@ def _guard_autofix_lock():
 
 def _guard_autofix_scan():
     """守卫联动：只统计 pending/confirmed 中 Autopilot 判为安全的提案。"""
-    props = [p for p in _list_proposals(300)
+    # 全量筛选：300 只是列表展示上限，待处理项超过 300 时会被静默截断。
+    props = [p for p in _list_proposals(None)
              if str(p.get("status")) in ("pending", "confirmed")]
     safe = []
     manual = 0
@@ -12235,6 +12276,45 @@ def _run_dsh_agent_raw(task: str, sid: str = "", timeout: int = 300,
         env["DGTF_API_KEY"] = key
         env["OPENAI_API_KEY"] = key
         env["Super_Agent_API_KEY"] = key
+    # DSH 自带沙箱会拒绝工作区内的临时目录：启动前把 TEMP/TMP 指到工作区外，
+    # 避免工具/子进程因临时路径落在工作区内被安全拦截（自审空转的根因之一）。
+    import tempfile as _tmpmod
+
+    def _outside_workspace(p):
+        try:
+            rp = Path(p).expanduser().resolve()
+            wr = root.resolve()
+            return rp != wr and wr not in rp.parents
+        except Exception:
+            return False
+
+    _cands = [str(env.get("TEMP") or ""), str(env.get("TMP") or "")]
+    _local_appdata = str(_os.getenv("LOCALAPPDATA") or "")
+    if _local_appdata:
+        _cands.append(str(Path(_local_appdata) / "Temp"))
+    _cands.append(str(_tmpmod.gettempdir()))
+    _cands.append(str(Path.home() / ".dsh" / "tmp"))
+    _tmp_ok = ""
+    for _cand in _cands:
+        if not _cand or not _outside_workspace(_cand):
+            continue
+        try:
+            _cp = Path(_cand).expanduser()
+            _cp.mkdir(parents=True, exist_ok=True)
+            _fd, _probe = _tmpmod.mkstemp(prefix=".dsh-tmp-", dir=str(_cp))
+            _os.close(_fd)
+            _os.unlink(_probe)
+            _tmp_ok = str(_cp)
+            break
+        except Exception:
+            continue
+    if not _tmp_ok:
+        # 找不到工作区外可写临时目录时不要硬启动：否则 patch/工具临时文件
+        # 会落回工作区并再次触发 DSH 沙箱拦截（自审空转）。
+        return {"ok": False,
+                "error": "找不到工作区外可写临时目录（TEMP/TMP/TMPDIR），已阻止 DSH 启动",
+                "events": [], "text": "", "session_id": sid}
+    env["TEMP"] = env["TMP"] = env["TMPDIR"] = _tmp_ok
     env.setdefault("DSH_HOME", str(Path.home() / ".dsh"))
     env["DGTF_APP_BASE"] = (("https" if _APP_HTTPS else "http")
                            + "://127.0.0.1:%d" % _APP_PORT)
@@ -12331,7 +12411,8 @@ def _run_dsh_agent_raw(task: str, sid: str = "", timeout: int = 300,
             "        mode: ptc"]
     if _pl:
         import tempfile as _tf
-        _fd, _patch = _tf.mkstemp(prefix="dgtf-dsh-", suffix=".yml")
+        _fd, _patch = _tf.mkstemp(prefix="dgtf-dsh-", suffix=".yml",
+                                  dir=_tmp_ok)
         _os.close(_fd)
         Path(_patch).write_text("\n".join(_pl) + "\n", encoding="utf-8")
         cmd = [_os.environ.get("COMSPEC", "cmd.exe"), "/d", "/c", dsh,
@@ -12685,6 +12766,16 @@ def _auto_submit_task(emit=None, model=""):
             "session_id": res.get("session_id") or ""}
 
 
+def _proposal_fingerprint(task: dict) -> str:
+    import hashlib as _hl
+    import re as _re
+    txt = (str((task or {}).get("title") or "") + "|"
+           + str((task or {}).get("detail") or ""))
+    txt = _re.sub(r"\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?", "", txt)
+    txt = _re.sub(r"\s+", " ", txt).strip().lower()[:2000]
+    return _hl.sha1(txt.encode("utf-8")).hexdigest()
+
+
 def _auto_proposal(task_text="", title="", emit=None, model=""):
     import time as _tm
     import sys as _sys
@@ -12702,6 +12793,20 @@ def _auto_proposal(task_text="", title="", emit=None, model=""):
         if not rows:
             return {"ok": False, "text": "没有可自审的任务"}
         t = rows[0]
+    # 同源同任务指纹的 pending 提案 6 小时内去重，避免同一问题每轮新落一条。
+    _fp = _proposal_fingerprint(t)
+    _existing = _list_proposals(None)
+    for _old in _existing:
+        try:
+            if str(_old.get("status")) not in ("pending", "confirmed"):
+                continue
+            if _tm.time() - float(_old.get("ts") or 0) > 6 * 3600:
+                continue
+            if _proposal_fingerprint(_old.get("task") or {}) == _fp:
+                return {"ok": False, "skipped": "duplicate_pending",
+                        "proposal_id": _old.get("id")}
+        except Exception:
+            continue
     prompt = ("提案模式：允许读取项目文件核对现状，但不要修改源码。只根据下面任务详情"
               "输出简短修复提案（≤200字）：涉及文件、步骤、风险、验证命令。"
               "任务：" + str(t.get("title") or "") + "。详情："
@@ -12715,6 +12820,52 @@ def _auto_proposal(task_text="", title="", emit=None, model=""):
         # 没有可执行方案就不落提案；空/过短提案只会制造确认→空转的噪声。
         return {"ok": False, "error": "DSH 未给出可执行方案（为空、过短或占位），未落提案",
                 "text": plan[:500], "session_id": res.get("session_id") or ""}
+    _blocked_extra = {}
+    if blocked:
+        # 安全拦截是环境级问题：同一轮自审每次都会撞上同一拦截。按日合并为一条
+        # 审计记录（累加次数、刷新最新任务），重复项移入 _merged/ 留痕，避免上百条
+        # expired 空提案淹没真提案；历史同日多条也在下一次拦截时一并归并。
+        _day = _tm.strftime("%Y-%m-%d", _tm.localtime())
+        _same_day = []
+        for _old in _existing:
+            try:
+                if str(_old.get("status")) != "expired":
+                    continue
+                if str(_old.get("expired_reason") or "") != "security_blocked_tool_access":
+                    continue
+                if _tm.strftime("%Y-%m-%d", _tm.localtime(
+                        float(_old.get("ts") or 0))) != _day:
+                    continue
+                _same_day.append(_old)
+            except Exception:
+                continue
+        if _same_day:
+            _same_day.sort(key=lambda r: float(r.get("ts") or 0), reverse=True)
+            _keep = _same_day[0]
+            _prev_merged = list(_keep.get("merged_ids") or [])
+            _keep["ts"] = _tm.time()
+            _keep["task"] = t
+            _keep["plan"] = plan
+            _keep["blocked_day"] = _day
+            _keep["blocked_count"] = (
+                sum(int(x.get("blocked_count") or 1) for x in _same_day) + 1)
+            _keep["merged_ids"] = _prev_merged + [
+                str(x.get("id") or "") for x in _same_day[1:]]
+            _keep["expired_ts"] = _tm.time()
+            _save_proposal(_keep)
+            _merged_dir = _proposal_dir() / "_merged" / ("security-blocked-" + _day)
+            for _dup in _same_day[1:]:
+                try:
+                    _merged_dir.mkdir(parents=True, exist_ok=True)
+                    _dup_path = _proposal_dir() / (str(_dup.get("id")) + ".json")
+                    if _dup_path.is_file():
+                        _dup_path.replace(_merged_dir / _dup_path.name)
+                except Exception:
+                    continue
+            return {"ok": False, "skipped": "security_blocked_daily",
+                    "merged": True, "proposal_id": _keep.get("id"),
+                    "count": _keep["blocked_count"]}
+        _blocked_extra = {"blocked_day": _day, "blocked_count": 1}
     prop = _save_proposal({"id": pid, "ts": _tm.time(), "task": t,
                            "plan": plan,
                            "plan_gap": False,
@@ -12723,7 +12874,8 @@ def _auto_proposal(task_text="", title="", emit=None, model=""):
                            "status": ("expired" if blocked else "pending"),
                            "approver": "",
                            "expired_reason": ("security_blocked_tool_access" if blocked else ""),
-                           "events": list(res.get("events") or [])[-50:]})
+                           "events": list(res.get("events") or [])[-50:],
+                           **_blocked_extra})
     return {"ok": bool(res.get("ok")) and not blocked, "proposal": prop}
 
 
@@ -13487,7 +13639,8 @@ def _auto_cycle_all(emit=None, model=""):
         all_results += list(rr.get("results") or [])
     prop_file = write_proposals()
     existing = set()
-    for p in _list_proposals(300):
+    # 去重集合必须全量，避免 300 截断后给已提案任务重复生成提案。
+    for p in _list_proposals(None):
         tid = str(((p.get("task") or {}).get("id")) or "")
         # confirmed 也算已提案；否则已确认的占位提案会被重复生成。
         if tid and p.get("status") in ("pending", "confirmed", "applied"):
@@ -14815,7 +14968,7 @@ def _demote_placeholder_confirmations():
     不调用 DSH、不删除记录；用户仍可在界面上「补充方案」后重新确认。
     """
     confs, demoted = [], []
-    for p in _list_proposals(300):
+    for p in _list_proposals(None):
         if str(p.get("status")) != "confirmed":
             continue
         plan_text = str(p.get("plan") or "").strip()
@@ -14846,7 +14999,7 @@ def _autofix_workflow(data, write):
     # ★ 自动修复前先做风险分流：
     #   拿得准的 pending 自动确认；高风险/弱计划保留 pending 等人工。
     manual = []
-    for p in _list_proposals(300):
+    for p in _list_proposals(None):
         if str(p.get("status")) != "pending":
             continue
         auto, reason = _autopilot_decision(p)
@@ -15105,7 +15258,8 @@ def _eml_status_raw():
     knowledge = _jsonl("agent_knowledge.jsonl")[1]
     proposals = []
     try:
-        proposals = [x for x in _list_proposals(300) if x]
+        # 全量统计：300 只是列表展示上限，会截断 total/状态分布。
+        proposals = [x for x in _list_proposals(None) if x]
     except Exception:
         pass
     by_kind = Counter(str(x.get("kind") or "") for x in pb)
@@ -15120,6 +15274,7 @@ def _eml_status_raw():
                       "last": v2[-1] if v2 else None},
         "agent": {"tasks": len(tasks), "results": len(results),
                   "knowledge": len(knowledge), "proposals": len(proposals)},
+        "proposal_total": len(proposals),
         "proposal_status": dict(Counter(str(x.get("status") or "") for x in proposals)),
         "self_feedback": {"engine_module": True,
                           "app_tasks": len(tasks),
@@ -15259,7 +15414,7 @@ def _app_health_refresh_async():
 
     def _worker():
         import time as _t
-        if _t.time() - _APP_STARTUP_TS < 60:
+        if not _HEALTH_FAST.get("warming") and _t.time() - _APP_STARTUP_TS < 60:
             _t.sleep(20)
         try:
             val = _app_health()
@@ -15270,6 +15425,7 @@ def _app_health_refresh_async():
             _HEALTH_FAST["val"] = val
             _HEALTH_FAST["t"] = _t.time()
             _HEALTH_FAST["refreshing"] = False
+            _HEALTH_FAST["warming"] = False
         try:
             _HEALTH_CACHE["val"] = val
             _HEALTH_CACHE["t"] = _t.time()
@@ -15300,15 +15456,29 @@ def _app_health_fast():
         out["cache_age_s"] = round(age, 1)
         out["stale"] = bool(age > _HEALTH_FAST_TTL)
         return out
-    # 首次调用没有缓存：同步计算一次，随后由后台线程保温。
-    val = _app_health_cached()
+    # 首次调用没有缓存：先返回最小可用健康，后台立即补全（冷启动不再阻塞 50s）。
+    import time as _t
+    eng_name = ""
+    try:
+        _eng_dir = Path(__file__).resolve().parent.parent / "dgtf_engine" / "dgtf_v2" / "engine"
+        _engs = sorted(_eng_dir.glob("Meta-DGTF-V*.py"))
+        _eng = _engs[-1] if _engs else None
+        eng_name = _eng.name if _eng else ""
+        _ok = bool(_eng and _eng.is_file())
+    except Exception:
+        _ok = False
+    out = {"ok": _ok, "warming": True,
+           "app": {"name": "Meta-DGTF", "version": APP_VERSION, "commit": ""},
+           "engine": {"file": eng_name, "version": ""},
+           "checks": {"engine_file": _ok},
+           "warnings": ["health_warming"],
+           "dsh": {"ok": None, "state": "warming"},
+           "cache_age_s": 0.0, "stale": False}
     with _HEALTH_FAST_LOCK:
-        _HEALTH_FAST["val"] = val
+        _HEALTH_FAST["val"] = out
         _HEALTH_FAST["t"] = _t.time()
+        _HEALTH_FAST["warming"] = True
     _app_health_refresh_async()
-    out = dict(val)
-    out["cache_age_s"] = 0.0
-    out["stale"] = False
     return out
 
 
@@ -15475,6 +15645,16 @@ def _local_chain_snapshot(engine=None, version="", max_age=None):
         return {"ok": None, "endpoint_kind": "unknown",
                 "error": "%s: %s" % (type(exc).__name__, exc),
                 "reasons": {"local_chain": "读数失败"}}
+
+
+def _hybrid_chain_snapshot() -> dict:
+    """混合链路读数（/api/health 用）；缺包 / 服务不在都只报数，不拖垮 health。"""
+    try:
+        from dgtf_app import hybrid_chain as hc
+        return hc.health_snapshot()
+    except Exception as exc:  # noqa: BLE001
+        return {"mode": "legacy", "ok": None,
+                "error": "%s: %s" % (type(exc).__name__, exc)}
 
 
 def _local_llm_watchdog_ensure() -> bool:
@@ -16113,6 +16293,19 @@ def _closed_loop_queue_worker_loop():
                         for r in results]
             except Exception:
                 _unify_results = results
+            # [2026-11-25 融合 P0-1] 省 Token 兄弟臂：默认关，零行为差。
+            try:
+                from dgtf_app import token_router as _tr
+                if _tr.enabled():
+                    _rr = [_tr.route(str(r.get("answer") or ""), task)
+                           for r in _unify_results]
+                    _unify_results = [dict(r, answer=x["text"])
+                                      for r, x in zip(_unify_results, _rr)]
+                    for _x in _rr:
+                        _tr.record_outcome(req.get("id"), _x["arm"],
+                                           _x["before"], _x["after"])
+            except Exception:
+                pass
             unified = _loop_unify(task, _unify_results)
             labels = "+".join(str(r.get("session_name") or "") for r in results)
             ids = ",".join(str(r.get("session_id") or "") for r in results)
@@ -16392,6 +16585,10 @@ def _app_health():
         #   endpoint_kind=local 时引擎的 api.base_url 指向本地链路；read 不到
         #   的字段给 null + reasons，不写 0、不假装有（见 local_chain.health()）。
         "local_chain": _local_chain_snapshot(eng, ver),
+        # ★ 混合链路读数（2026-11-27）：默认 legacy 不改任何行为；
+        #   DGTF_LOCAL_CHAIN=hybrid 时才把 Forge/LodeDB/microAgents 接进来。
+        #   只读快照，不写配置、不写产物。
+        "hybrid_chain": _hybrid_chain_snapshot(),
         "local_autonomy": _la or {"ok": False, "error": "status_unavailable"},
         "eml": _eml_status(),
         "mapping": {
@@ -20365,7 +20562,7 @@ class Handler(BaseHTTPRequestHandler):
             res = {"changed": changed, "acceptance": _targeted_acceptance(changed)}
             res["ok"] = bool(res["acceptance"].get("ok"))
         elif action == "project":
-            props = _list_proposals(300)
+            props = _list_proposals(None)
             counts = {}
             for p in props:
                 st = str(p.get("status") or "")
@@ -20379,11 +20576,21 @@ class Handler(BaseHTTPRequestHandler):
                    "head": (_git(["rev-parse", "HEAD"]).get("out") or "").strip(),
                    "branch": (_git(["rev-parse", "--abbrev-ref", "HEAD"]).get("out") or "").strip(),
                    "queue_n": _qn,
+                   "proposal_total": len(props),
                    "proposal_counts": counts, "changed": changed}
         elif action == "proposals":
-            props = [p for p in _list_proposals(300)
+            _rows = _list_proposals(None)
+            _stats = _proposal_status_counts(_rows)
+            props = [p for p in _rows
                      if str(p.get("status")) in ("pending", "confirmed")]
             res = {"ok": True, "count": len(props),
+                   "total": _stats["total"],
+                   "pending": _stats["pending"],
+                   "confirmed": _stats["confirmed"],
+                   "closed": _stats["closed"],
+                   "expired": _stats["expired"],
+                   "status_counts": _stats["counts"],
+                   "truncated": len(props) > 30,
                    "proposals": [{"id": p.get("id"),
                                   "status": p.get("status"),
                                   "plan_gap": bool(p.get("plan_gap")),
@@ -20431,6 +20638,38 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p in ("/", "/index.html"):
             return self._serve_static("index.html")
+        if p == "/chatbot":
+            return self._serve_static("chatbot.html")
+        if p == "/api/deepseek/status":
+            try:
+                from dgtf_super_agent.src import deepseek_official as _ds_st
+                return self._json(_ds_st.status())
+            except Exception as _exc_ds:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_ds)[:300]}, 500)
+        if p == "/api/deepseek/tools":
+            try:
+                from dgtf_super_agent.src import deepseek_official as _ds_tl
+                return self._json({"ok": True, "tools": _ds_tl.tools_schema(),
+                                   "server_tools": [
+                                       {"type": "deepseek_web_search", "label": "联网搜索"},
+                                       {"type": "deepseek_read_url", "label": "阅读链接"}]})
+            except Exception as _exc_dst:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dst)[:300]}, 500)
+        if p == "/api/deepseek/search":
+            try:
+                from dgtf_super_agent.src import deepseek_official as _ds_se
+                _q = str((q.get("q") or q.get("query") or [""])[0])
+                _c = int((q.get("count") or ["10"])[0])
+                return self._json(_ds_se.search(_q, count=_c,
+                                                need_content=str((q.get("need_content") or ["0"])[0]).lower() in ("1", "true", "yes")))
+            except Exception as _exc_dse:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dse)[:300]}, 500)
+        if p == "/api/deepseek/fetch":
+            try:
+                from dgtf_super_agent.src import deepseek_official as _ds_fe
+                return self._json(_ds_fe.fetch(str((q.get("url") or [""])[0])))
+            except Exception as _exc_dsf:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dsf)[:300]}, 500)
         if p == "/long_task.html":
             return self._serve_static("long_task.html")
         if p == "/api/csrf":
@@ -20471,6 +20710,217 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_rc.screenshot(_tok))
             except Exception as _exc_rp:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rp)[:300]}, 500)
+        if p == "/api/self/daily_brief":
+            try:
+                from dgtf_super_agent.src import daily_brief as _db
+                return self._json(_db.build())
+            except Exception as _exc_db:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_db)[:300]}, 500)
+        if p == "/api/self/douyin_open":
+            try:
+                from dgtf_super_agent.src import douyin_publisher as _dp_open
+                return self._json(_dp_open.ensure_open())
+            except Exception as _exc_dpo:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dpo)[:300]}, 500)
+        if p == "/api/self/memory_graph":
+            try:
+                from dgtf_super_agent.src import memory_graph as _mg
+                return self._json(_mg.build())
+            except Exception as _exc_mg:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_mg)[:300]}, 500)
+        if p == "/api/self/memory_health":
+            try:
+                from dgtf_super_agent.src import memory_maintenance as _mmh
+                return self._json(_mmh.report())
+            except Exception as _exc_mmh:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_mmh)[:300]}, 500)
+        if p == "/api/self/memory_search":
+            try:
+                from dgtf_super_agent.src import memory_search as _ms
+                _q = str((q.get("q") or q.get("query") or [""])[0] or "")
+                return self._json(_ms.search(_q))
+            except Exception as _exc_ms:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_ms)[:300]}, 500)
+        if p == "/api/self/narrative":
+            try:
+                from dgtf_super_agent.src import self_narrative as _sn
+                return self._json(_sn.build())
+            except Exception as _exc_sn:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_sn)[:300]}, 500)
+        if p == "/api/self/outcomes":
+            try:
+                from dgtf_super_agent.src import outcomes as _oc
+                return self._json(_oc.summary())
+            except Exception as _exc_oc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_oc)[:300]}, 500)
+        if p == "/api/self/watchdog":
+            try:
+                from dgtf_super_agent.src import watchdog as _wdg
+                return self._json(_wdg.status())
+            except Exception as _exc_wdg:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_wdg)[:300]}, 500)
+        if p == "/api/self/self_cycle":
+            if not self._guard(mutate=True):
+                return
+            try:
+                from dgtf_super_agent.src import self_cycle as _sc
+                self._post_body_read = False
+                _rp_sc = self._read_json() or {}
+                return self._json(_sc.run(light=bool(_rp_sc.get("light", True))))
+            except Exception as _exc_sc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_sc)[:300]}, 500)
+        if p == "/api/self/next_actions":
+            try:
+                from dgtf_super_agent.src import next_actions as _na
+                return self._json(_na.summary())
+            except Exception as _exc_na:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_na)[:300]}, 500)
+        if p == "/api/self/capability_audit":
+            try:
+                from dgtf_super_agent.src import capability_audit as _ca
+                return self._json(_ca.audit())
+            except Exception as _exc_ca:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_ca)[:300]}, 500)
+        if p == "/api/self/douyin_publisher":
+            try:
+                from dgtf_super_agent.src import douyin_publisher as _dyp
+                return self._json(_dyp.state())
+            except Exception as _exc_dyp:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dyp)[:300]}, 500)
+        if p == "/api/self/sa_mcp":
+            try:
+                from dgtf_super_agent.src import sa_mcp_server as _sams
+                return self._json({"ok": True, "name": "meta-dgtf-sa",
+                                   "entry": "scripts/sa_mcp_server.py",
+                                   "module": "dgtf_super_agent.src.sa_mcp_server",
+                                   "tools": [t.get("name") for t in _sams.TOOLS],
+                                   "dsh_profile": "~/.dsh/profiles/desktop/cordis.patch.yml"})
+            except Exception as _exc_sams:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_sams)[:300]}, 500)
+        if p == "/api/self/browser_mcp":
+            try:
+                from dgtf_super_agent.src import browser_mcp as _bmcp
+                return self._json(_bmcp.status())
+            except Exception as _exc_bmcp:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_bmcp)[:300]}, 500)
+        if p == "/api/self/douyin_quality":
+            try:
+                from dgtf_super_agent.src import douyin_quality as _dyq
+                _qp = str((q.get("path") or ["docs/reports/douyin_day2_video_labeled_20261124.mp4"])[0] or "")
+                return self._json(_dyq.gate(_qp))
+            except Exception as _exc_dyq:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dyq)[:300]}, 500)
+        if p == "/api/self/douyin_creator":
+            try:
+                from dgtf_super_agent.src import douyin_creator as _dyc
+                return self._json(_dyc.status())
+            except Exception as _exc_dyc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dyc)[:300]}, 500)
+        if p == "/api/self/douyin":
+            try:
+                from dgtf_super_agent.src import douyin_operator as _dy
+                return self._json(_dy.status())
+            except Exception as _exc_dy:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dy)[:300]}, 500)
+        if p == "/api/self/uia":
+            try:
+                from dgtf_super_agent.src import uia_ops as _uia
+                return self._json(_uia.status())
+            except Exception as _exc_uia:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_uia)[:300]}, 500)
+        if p == "/api/self/win32":
+            try:
+                from dgtf_super_agent.src import win32_ops as _w32
+                return self._json(_w32.status())
+            except Exception as _exc_w32:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_w32)[:300]}, 500)
+        if p == "/api/self/compute":
+            try:
+                from dgtf_super_agent.src import hardware_scheduler as _hcs
+                return self._json(_hcs.status())
+            except Exception as _exc_hc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_hc)[:300]}, 500)
+        if p == "/api/self/body_profile":
+            try:
+                from dgtf_super_agent.src import hardware_body as _hb
+                return self._json(_hb.status())
+            except Exception as _exc_hb:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_hb)[:300]}, 500)
+        if p == "/api/self/repair":
+            try:
+                from dgtf_super_agent.src import failure_repair as _fr_st
+                return self._json(_fr_st.status())
+            except Exception as _exc_fr:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_fr)[:300]}, 500)
+        if p == "/api/self/tooling":
+            try:
+                from dgtf_super_agent.src import self_tooling as _st_tool
+                return self._json(_st_tool.status())
+            except Exception as _exc_tool:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_tool)[:300]}, 500)
+        if p == "/api/self/software":
+            try:
+                from dgtf_super_agent.src import software_manager as _sw
+                return self._json(_sw.status())
+            except Exception as _exc_sw:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_sw)[:300]}, 500)
+        if p == "/api/self/heartbeat":
+            try:
+                import os as _os_hb
+                from dgtf_super_agent.src import self_feedback as _sfb_hb
+                from dgtf_super_agent.src import deepseek_sa as _dsa_hb
+                from dgtf_super_agent.src import local_vision as _lv_hb
+                from dgtf_super_agent.src import learning_agenda as _la_hb
+                try:
+                    from dgtf_app.autonomy_api import status as _auto_status_hb
+                    _auto = _auto_status_hb()
+                except Exception:
+                    _auto = {}
+                _ap = _autopilot_status()
+                _fb = _sfb_hb.status()
+                _lv = _lv_hb.available()
+                return self._json({
+                    "ok": True, "at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                    "pid": _os_hb.getpid(), "app": {"version": APP_VERSION},
+                    "autonomy": {"running": _auto.get("running"),
+                                 "state": _auto.get("state"),
+                                 "last_error": _auto.get("last_error")},
+                    "autopilot": {"enabled": _ap.get("enabled"),
+                                  "thread": _ap.get("thread_running"),
+                                  "daemon": (_ap.get("daemon") or {}).get("state"),
+                                  "last_cycle": _ap.get("last_cycle"),
+                                  "last_error": _ap.get("last_error")},
+                    "feedback": {"runs": _fb.get("runs"),
+                                 "last_run": _fb.get("last_run"),
+                                 "interval_s": _fb.get("interval_s"),
+                                 "quiz": (_fb.get("last_quiz") or {}).get("score"),
+                                 "quiz_total": (_fb.get("last_quiz") or {}).get("total")},
+                    "official": {"configured": _dsa_hb.available(),
+                                 "memory": _dsa_hb.memory_context()},
+                    "local": {"eyes": _lv.get("eyes"),
+                              "local_ocr": _lv.get("local_ocr"),
+                              "hands": _lv.get("hands")},
+                    "compute": (lambda _c: {"workers": _c.get("workers"),
+                                           "speedup": _c.get("speedup"),
+                                           "serial_s": _c.get("serial_s"),
+                                           "parallel_s": _c.get("parallel_s")})(
+                        (__import__("dgtf_super_agent.src.hardware_scheduler", fromlist=["status"]).status().get("last") or {})),
+                    "body": (lambda _b: {"cpu": _b.get("cpu_count"),
+                                         "memory_gb": _b.get("memory_gb"),
+                                         "recommended_workers": _b.get("recommended_workers"),
+                                         "gpu": ((_b.get("primary_gpu") or (max(_b.get("gpu") or [{}], key=lambda x: int(x.get("vram_mb") or 0)) if _b.get("gpu") else {})).get("name")),
+                                         "screen": _b.get("screen")})(
+                        (__import__("dgtf_super_agent.src.hardware_body", fromlist=["status"]).status().get("profile") or {})),
+                    "learning": {"facts": _la_hb.status().get("facts_count")},
+                })
+            except Exception as _exc_hb:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_hb)[:300]}, 500)
+        if p == "/api/self/official":
+            try:
+                from dgtf_super_agent.src import deepseek_sa as _dsa_st
+                return self._json(_dsa_st.status())
+            except Exception as _exc_os:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_os)[:300]}, 500)
         if p == "/api/self/status":
             try:
                 from dgtf_super_agent.src import self_kernel as _sk
@@ -20505,6 +20955,18 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "permissions": _lt.status()})
             except Exception as _exc_lp2:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_lp2)[:300]}, 500)
+        if p == "/api/self/feedback":
+            try:
+                from dgtf_super_agent.src import self_feedback as _sfb
+                return self._json(_sfb.status())
+            except Exception as _exc_fb:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_fb)[:300]}, 500)
+        if p == "/api/self/vision":
+            try:
+                from dgtf_super_agent.src import local_vision as _lv
+                return self._json(_lv.status())
+            except Exception as _exc_lv:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_lv)[:300]}, 500)
         if p == "/api/self/knowledge":
             try:
                 from dgtf_super_agent.src import learning_recall as _lr
@@ -22598,12 +23060,26 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/dsh/proposals":
             _want_full = str((q.get("full") or [""])[0] or "") in (
                 "1", "true", "yes")
+
+            def _proposals_payload():
+                # 列表仍限 300 条（控响应体），但 total/状态分布走全量，避免
+                # _list_proposals(300) 把 300+ 提案的总量静默截断。
+                _rows = _list_proposals(None)
+                _stats = _proposal_status_counts(_rows)
+                _view = (_rows if _want_full
+                         else [_proposal_list_view(x) for x in _rows])
+                return {"proposals": _view[:300],
+                        "total": _stats["total"],
+                        "status_counts": _stats["counts"],
+                        "pending": _stats["pending"],
+                        "confirmed": _stats["confirmed"],
+                        "closed": _stats["closed"],
+                        "expired": _stats["expired"],
+                        "truncated": _stats["total"] > 300,
+                        "summary": _proposal_summary()}
             return self._json(_fast_cached(
                 "dsh_proposals_full" if _want_full else "dsh_proposals", 2.0,
-                lambda: {"proposals": (
-                    _list_proposals() if _want_full
-                    else [_proposal_list_view(x) for x in _list_proposals()]),
-                    "summary": _proposal_summary()}))
+                _proposals_payload))
         if p == "/api/fs/file":
             rel = unquote((q.get("path") or [""])[0] or "")
             rec = _safe_workspace_file(rel)
@@ -22836,6 +23312,50 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_cadf:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_cadf)}, 500)
+        if p == "/api/super_agent/token_router":
+            try:
+                from dgtf_app import token_router as _tr
+                return self._json(_tr.status())
+            except Exception as _exc_tr:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_tr)}, 500)
+        if p == "/api/super_agent/error_correction":
+            try:
+                from dgtf_app import error_correction_capture as _ecc
+                return self._json(_ecc.status())
+            except Exception as _exc_ec:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_ec)}, 500)
+        if p == "/api/super_agent/adapter_pool":
+            try:
+                from dgtf_app import adapter_pool as _ap
+                return self._json(_ap.status())
+            except Exception as _exc_ap:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_ap)}, 500)
+        if p == "/api/self/workbuddy_skills":
+            try:
+                from dgtf_super_agent.src import workbuddy_skills as _ws
+                return self._json(_ws.status())
+            except Exception as _exc_ws:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_ws)}, 500)
+        if p == "/api/self/audit_recorder":
+            try:
+                from dgtf_super_agent.src import audit_recorder as _ar
+                return self._json(_ar.status())
+            except Exception as _exc_ar:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_ar)}, 500)
+        if p == "/api/self/hybrid_ecosystem":
+            try:
+                from dgtf_app import hybrid_ecosystem as _wbe
+                _refresh = str((q.get("refresh") or ["0"])[0]).strip().lower() \
+                    not in ("", "0", "false", "off", "no")
+                return self._json(_wbe.status(refresh=_refresh))
+            except Exception as _exc_wbe:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_wbe)}, 500)
         if p == "/api/super_agent/human_confirmations":
             try:
                 # ★ 2026-11-17：前端用 POST 保存勾选/备注，但这里**只实现了 GET**
@@ -24644,6 +25164,34 @@ class Handler(BaseHTTPRequestHandler):
                     str(_rp.get("control_token") or "")))
             except Exception as _exc_rc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_rc)[:300]}, 500)
+        if p == "/api/self/vision":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import local_vision as _lv2
+                _rp = self._read_json() or {}
+                _a = str(_rp.get("action") or "practice").lower()
+                if _a in ("practice", "look", "run"):
+                    return self._json(_lv2.practice())
+                if _a == "screenshot":
+                    return self._json(_lv2.screenshot("api"))
+                return self._json(_lv2.status())
+            except Exception as _exc_lv2:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_lv2)[:300]}, 500)
+        if p == "/api/self/feedback":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import self_feedback as _sfb
+                _rp = self._read_json() or {}
+                _a = str(_rp.get("action") or "run").lower()
+                if _a in ("run", "run_now", "tick"):
+                    return self._json(_sfb.tick(force=True))
+                return self._json(_sfb.status())
+            except Exception as _exc_fb2:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_fb2)[:300]}, 500)
         if p == "/api/self/permissions":
             if not self._guard(mutate=True):
                 return
@@ -24702,6 +25250,61 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_res)
             except Exception as _exc_push:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_push)[:300]}, 500)
+        if p == "/api/deepseek/chat" or p == "/api/deepseek/chat_stream":
+            if not self._guard(mutate=True):
+                return
+            try:
+                _d = self._read_json() or {}
+                from dgtf_super_agent.src import deepseek_official as _ds
+                _msgs = list(_d.get("messages") or [])
+                _model = str(_d.get("model") or _ds.DEFAULT_MODEL)
+                _thinking = bool(_d.get("thinking", True))
+                _effort = str(_d.get("effort") or _d.get("reasoning_effort") or "high")
+                _web = bool(_d.get("web_search"))
+                _read = bool(_d.get("read_url"))
+                _local = bool(_d.get("local_tools", True))
+                _json_mode = bool(_d.get("json_mode"))
+                _max = int(_d.get("max_tokens") or 0)
+                _image = str(_d.get("image_data_url") or "")
+                if p == "/api/deepseek/chat_stream":
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+                    self.send_header("Cache-Control", "no-cache")
+                    self.send_header("Connection", "close")
+                    self.end_headers()
+                    try:
+                        for _ev in _ds.stream_chat(
+                                _msgs, model=_model, thinking=_thinking,
+                                reasoning_effort=_effort, web_search=_web,
+                                read_url=_read, max_tokens=_max or None):
+                            self.wfile.write(("data: " + json.dumps(_ev, ensure_ascii=False) + "\n\n").encode("utf-8"))
+                            self.wfile.flush()
+                    except Exception as _exc_sse:  # noqa: BLE001
+                        try:
+                            self.wfile.write(("data: " + json.dumps({"type": "error", "error": str(_exc_sse)[:300]}, ensure_ascii=False) + "\n\n").encode("utf-8"))
+                            self.wfile.flush()
+                        except Exception:
+                            pass
+                    self.close_connection = True
+                    return
+                _res = _ds.chatbot(_msgs, model=_model, thinking=_thinking,
+                                   reasoning_effort=_effort, web_search=_web,
+                                   read_url=_read, include_local_tools=_local,
+                                   json_mode=_json_mode,
+                                   image_data_url=_image, max_tokens=_max or None)
+                return self._json(_res)
+            except Exception as _exc_dc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dc)[:500]}, 500)
+        if p == "/api/deepseek/tools/execute":
+            if not self._guard(mutate=True):
+                return
+            try:
+                _d = self._read_json() or {}
+                from dgtf_super_agent.src import deepseek_official as _ds_ex
+                return self._json(_ds_ex.run_tool(str(_d.get("name") or ""),
+                                                  _d.get("args") or {}))
+            except Exception as _exc_dx:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dx)[:300]}, 500)
         if p == "/api/self/chat":
             if not self._guard():
                 return
@@ -24722,6 +25325,349 @@ class Handler(BaseHTTPRequestHandler):
                     _scope_msg = _lag.maybe_scope(_text)
                 except Exception:
                     _scope_msg = {"handled": False}
+                _vision_msg = {"handled": False}
+                try:
+                    import re as _re_vis
+                    if _re_vis.search(r"(用眼睛|看看屏幕|本地OCR|本地视觉|眼睛看看|手动一下)", _text):
+                        from dgtf_super_agent.src import local_vision as _lv_c
+                        _vr = _lv_c.practice()
+                        _vision_msg = {"handled": True,
+                                       "answer": "我用本地眼睛/手做了一轮：截图%s，本地OCR %s，鼠标动作%s。"
+                                       % ("成功" if (_vr.get("eyes") or {}).get("ok") else "失败",
+                                          "可用" if _vr.get("local_ocr_ok") else "未就绪",
+                                          "成功" if (_vr.get("hands") or {}).get("ok") else "失败")}
+                except Exception:
+                    _vision_msg = {"handled": False}
+                _official_msg = {"handled": False, "meta": {}}
+                try:
+                    import re as _re_off
+                    if _re_off.search(r"(官方大脑|DeepSeek\s*官方|用官方能力|官方API|官方视觉)", _text):
+                        from dgtf_super_agent.src import deepseek_sa as _dsa
+                        if _re_off.search(r"(屏幕|视觉|看看)", _text):
+                            _orr = _dsa.screen_answer(_text)
+                        else:
+                            _orr = _dsa.answer(_text)
+                        _shot = _orr.get("screenshot") or {}
+                        _official_msg = {"handled": True,
+                                         "answer": str(_orr.get("reply") or _orr.get("error") or "官方 API 无回复"),
+                                         "meta": {k: _orr.get(k) for k in ("engine", "model", "usage", "rounds", "web_search")}}
+                        if _shot:
+                            _official_msg["meta"]["screenshot"] = {
+                                k: _shot.get(k) for k in ("ok", "path", "width", "height", "bytes")}
+                except Exception:
+                    _official_msg = {"handled": False, "meta": {}}
+                _feedback_msg = {"handled": False}
+                try:
+                    import re as _re_fb
+                    if _re_fb.search(r"(操作练习|记忆自测|自测一下|反馈学习|做一次自测)", _text):
+                        from dgtf_super_agent.src import self_feedback as _sfb_c
+                        _fr = _sfb_c.tick(force=True)
+                        _feedback_msg = {"handled": True,
+                                         "answer": "我刚做了一轮本机操作+记忆自测：%s；自测 %s/%s。"
+                                         % ("操作全部成功" if (_fr.get("practice") or {}).get("ok") else "有失败",
+                                            (_fr.get("quiz") or {}).get("score"),
+                                            (_fr.get("quiz") or {}).get("total"))}
+                except Exception:
+                    _feedback_msg = {"handled": False}
+                _daily_msg = {"handled": False}
+                try:
+                    import re as _re_daily
+                    if _re_daily.search(r"(日报|今天怎么样|今日简报|daily brief)", _text, _re_daily.I):
+                        from dgtf_super_agent.src import daily_brief as _db2
+                        _dbr = _db2.build()
+                        _daily_msg = {"handled": True, "answer": (_dbr.get("text") or "")[:1500]}
+                except Exception:
+                    _daily_msg = {"handled": False}
+                _douyinopen_msg = {"handled": False}
+                try:
+                    import re as _re_dpo
+                    if _re_dpo.search(r"(打开抖音创作者中心|打开创作者中心|打开抖音后台)", _text, _re_dpo.I):
+                        from dgtf_super_agent.src import douyin_publisher as _dpo2
+                        _dor = _dpo2.ensure_open()
+                        _douyinopen_msg = {"handled": True,
+                                           "answer": "抖音创作者中心：%s（%s）"
+                                           % ("已打开" if _dor.get("ok") else "打开失败", _dor.get("action") or _dor.get("error"))}
+                except Exception:
+                    _douyinopen_msg = {"handled": False}
+                _memgraph_msg = {"handled": False}
+                try:
+                    import re as _re_mg
+                    if _re_mg.search(r"(记忆图谱|知识图谱|memory graph)", _text, _re_mg.I):
+                        from dgtf_super_agent.src import memory_graph as _mg2
+                        _mgr = _mg2.build()
+                        _memgraph_msg = {"handled": True,
+                                         "answer": "记忆图谱：%s 条事实，%s 个域，%s 个证据文件，%s 节点 / %s 边。"
+                                         % (_mgr.get("facts"), len(_mgr.get("domains") or {}),
+                                            _mgr.get("evidence_files"), _mgr.get("nodes"), _mgr.get("edges"))}
+                except Exception:
+                    _memgraph_msg = {"handled": False}
+                _memhealth_msg = {"handled": False}
+                try:
+                    import re as _re_memh
+                    if _re_memh.search(r"(记忆健康|记忆体检|memory health)", _text, _re_memh.I):
+                        from dgtf_super_agent.src import memory_maintenance as _mmh2
+                        _mhr = _mmh2.report()
+                        _memhealth_msg = {"handled": True,
+                                          "answer": "记忆健康：%s 条事实，%s 个域，%s 条缺证据，%s 组重复值。"
+                                          % (_mhr.get("facts"), len(_mhr.get("domains") or {}),
+                                             _mhr.get("missing_evidence"), _mhr.get("duplicate_value_groups"))}
+                except Exception:
+                    _memhealth_msg = {"handled": False}
+                _memory_msg = {"handled": False}
+                try:
+                    import re as _re_mem
+                    _mm = _re_mem.search(r"(?:还记得|记得|搜索记忆|记忆搜索|memory\s*search)[:：\s]*(.*)", _text, _re_mem.I)
+                    if _mm:
+                        from dgtf_super_agent.src import memory_search as _ms2
+                        _mq = (_mm.group(1) or _text).strip()[:80]
+                        _mr = _ms2.search(_mq, 6)
+                        _top = _mr.get("results") or []
+                        _memory_msg = {"handled": True,
+                                       "answer": ("我记得 %s 条相关：" % _mr.get("count")) +
+                                       "；".join("[%s] %s" % (x.get("domain"), x.get("text", "")[:90]) for x in _top[:4])}
+                except Exception:
+                    _memory_msg = {"handled": False}
+                _narrative_msg = {"handled": False}
+                try:
+                    import re as _re_narr
+                    if _re_narr.search(r"(你是谁|自我介绍|自我叙事|自画像|self narrative)", _text, _re_narr.I):
+                        from dgtf_super_agent.src import self_narrative as _sn2
+                        _nr2 = _sn2.build()
+                        _narrative_msg = {"handled": True, "answer": (_nr2.get("text") or "")[:1500]}
+                except Exception:
+                    _narrative_msg = {"handled": False}
+                _outcomes_msg = {"handled": False}
+                try:
+                    import re as _re_outcome
+                    if _re_outcome.search(r"(运营结果|发布数据|业务结果|outcomes)", _text, _re_outcome.I):
+                        from dgtf_super_agent.src import outcomes as _oc3
+                        _okp = _oc3.summary()
+                        _okk = _okp.get("kpi") or {}
+                        _outcomes_msg = {"handled": True,
+                                         "answer": "运营结果：已发布 %s，待发布 %s，人工验证阻塞 %s，内容门禁 %s/%s，能力分 %s"
+                                         % (_okk.get("published_works"), _okk.get("pending_publish"),
+                                            _okk.get("human_verification_blocked"), _okk.get("content_gate_pass"),
+                                            _okk.get("content_gate_total"), _okk.get("capability_audit"))}
+                except Exception:
+                    _outcomes_msg = {"handled": False}
+                _cycle_msg = {"handled": False}
+                try:
+                    import re as _re_cycle
+                    if _re_cycle.search(r"(自迭代|自我迭代|跑一轮|self cycle)", _text, _re_cycle.I):
+                        from dgtf_super_agent.src import self_cycle as _sc2
+                        _cr = _sc2.run(light=True)
+                        _cycle_msg = {"handled": True,
+                                      "answer": "自迭代一轮完成：审计 %s/100，事实写入 %s，下一步 %s"
+                                      % ((_cr.get("audit") or {}).get("score"),
+                                         _cr.get("facts_written"),
+                                         ", ".join(a.get("id") for a in _cr.get("actions") or []))}
+                except Exception:
+                    _cycle_msg = {"handled": False}
+                _next_msg = {"handled": False}
+                try:
+                    import re as _re_next
+                    if _re_next.search(r"(下一步|接下来做什么|行动清单|next actions)", _text, _re_next.I):
+                        from dgtf_super_agent.src import next_actions as _na2
+                        _nr = _na2.summary()
+                        _next_msg = {"handled": True,
+                                     "answer": "下一步：" + "；".join(
+                                         "%s%s" % (a.get("title"), "（等人）" if a.get("owner")=="user" else "")
+                                         for a in (_nr.get("actions") or [])[:6])}
+                except Exception:
+                    _next_msg = {"handled": False}
+                _audit_msg = {"handled": False}
+                try:
+                    import re as _re_audit
+                    if _re_audit.search(r"(能力审计|缺什么补什么|能力清单|capability audit)", _text, _re_audit.I):
+                        from dgtf_super_agent.src import capability_audit as _ca2
+                        _ar = _ca2.brief()
+                        _audit_msg = {"handled": True,
+                                      "answer": "能力审计：%s/%s，得分 %s；缺口：%s"
+                                      % (_ar.get("passed"), _ar.get("total"), _ar.get("score"),
+                                         ", ".join(_ar.get("missing") or []) or "无")}
+                except Exception:
+                    _audit_msg = {"handled": False}
+                _publisher_msg = {"handled": False}
+                try:
+                    import re as _re_pub
+                    if _re_pub.search(r"(抖音发布流程|发布器|发布页面|publish_page)", _text, _re_pub.I):
+                        from dgtf_super_agent.src import douyin_publisher as _dyp2
+                        _ps = _dyp2.state()
+                        _publisher_msg = {"handled": True,
+                                          "answer": "抖音发布页：%s；短信验证：%s；作品页：%s"
+                                          % ("已打开" if _ps.get("ok") else "未打开",
+                                             _ps.get("sms"), _ps.get("post_page"))}
+                except Exception:
+                    _publisher_msg = {"handled": False}
+                _sa_mcp_msg = {"handled": False}
+                try:
+                    import re as _re_samcp
+                    if _re_samcp.search(r"(自己的MCP|SA MCP|sa_mcp|DGTF MCP)", _text, _re_samcp.I):
+                        from dgtf_super_agent.src import sa_mcp_server as _sams2
+                        _sa_mcp_msg = {"handled": True,
+                                       "answer": "SA MCP 已就绪：%s 个工具（%s）；入口 scripts/sa_mcp_server.py"
+                                       % (len(_sams2.TOOLS), ", ".join(t.get("name") for t in _sams2.TOOLS[:7]))}
+                except Exception:
+                    _sa_mcp_msg = {"handled": False}
+                _mcp_msg = {"handled": False}
+                try:
+                    import re as _re_mcp
+                    if _re_mcp.search(r"(MCP|浏览器工具|Browser MCP|网页控制)", _text, _re_mcp.I):
+                        from dgtf_super_agent.src import browser_mcp as _bm2
+                        _ms = _bm2.status()
+                        _mcp_msg = {"handled": True,
+                                    "answer": "Browser MCP：%s；浏览器 %s；工具 %s"
+                                    % ("可用" if _ms.get("ok") else "不可用",
+                                       len(_ms.get("browsers") or []), _ms.get("tool_count"))}
+                except Exception:
+                    _mcp_msg = {"handled": False}
+                _quality_msg = {"handled": False}
+                try:
+                    import re as _re_quality
+                    if _re_quality.search(r"(抖音质量|发布门禁|质量门禁|AI标识)", _text):
+                        from dgtf_super_agent.src import douyin_quality as _dq2
+                        _qr = _dq2.gate("docs/reports/douyin_day2_video_labeled_20261124.mp4")
+                        _quality_msg = {"handled": True,
+                                        "answer": "抖音质量门禁：%s；分数 %s；原因 %s"
+                                        % ("通过" if _qr.get("pass") else "不通过",
+                                           _qr.get("score"), ",".join(_qr.get("reasons") or []) or "无")}
+                except Exception:
+                    _quality_msg = {"handled": False}
+                _creator_msg = {"handled": False}
+                try:
+                    import re as _re_creator
+                    if _re_creator.search(r"(抖音发布状态|作品审核|审核状态|创作者中心)", _text):
+                        from dgtf_super_agent.src import douyin_creator as _dc
+                        _cs = _dc.status()
+                        _creator_msg = {"handled": True,
+                                        "answer": "创作者中心：%s；状态：%s；页面：%s"
+                                        % ("连接" if _cs.get("connected") else "未连接",
+                                           _cs.get("publish_status"), _cs.get("url"))}
+                except Exception:
+                    _creator_msg = {"handled": False}
+                _douyin_msg = {"handled": False}
+                try:
+                    import re as _re_dy
+                    if _re_dy.search(r"(抖音|douyin)", _text, re.I):
+                        from dgtf_super_agent.src import douyin_operator as _dyc
+                        _dst = _dyc.inspect()
+                        if _re_dy.search(r"(运营|计划|内容|方案)", _text):
+                            _dpl = _dyc.content_plan()
+                            _douyin_msg = {"handled": True,
+                                           "answer": "抖音账号检查：登录=%s，抖音号=%s，粉丝=%s，作品=%s；7 天内容计划已生成：%s"
+                                           % (_dst.get("logged_in"), (_dst.get("metrics") or {}).get("douyin_id"),
+                                              (_dst.get("metrics") or {}).get("fans"),
+                                              (_dst.get("metrics") or {}).get("works"),
+                                              _dpl.get("path"))}
+                        else:
+                            _douyin_msg = {"handled": True,
+                                           "answer": "抖音窗口已检查：登录=%s，抖音号=%s，粉丝=%s，作品=%s"
+                                           % (_dst.get("logged_in"), (_dst.get("metrics") or {}).get("douyin_id"),
+                                              (_dst.get("metrics") or {}).get("fans"),
+                                              (_dst.get("metrics") or {}).get("works"))}
+                except Exception:
+                    _douyin_msg = {"handled": False}
+                _uia_msg = {"handled": False}
+                try:
+                    import re as _re_uia
+                    if _re_uia.search(r"(UIA|控件树|控件\s*Invoke|UIAutomation)", _text, re.I):
+                        from dgtf_super_agent.src import uia_ops as _uia_c
+                        _ur = _uia_c.practice()
+                        _uia_msg = {"handled": True,
+                                    "answer": "UIA 控件级操作：%s；控件树 %s 个节点"
+                                    % ("通过" if _ur.get("ok") else "失败",
+                                       ((_ur.get("tree") or {}).get("count")))}
+                except Exception:
+                    _uia_msg = {"handled": False}
+                _win32_msg = {"handled": False}
+                try:
+                    import re as _re_w32
+                    if _re_w32.search(r"(底层代码操作|底层操作窗口|用\s*win32|Win32\s*操作|原生窗口操作)", _text):
+                        from dgtf_super_agent.src import win32_ops as _w32c
+                        _wr = _w32c.practice(force=True)
+                        _win32_msg = {"handled": True,
+                                      "answer": "底层 Win32 操作：%s；窗口 %s；回读 %s"
+                                      % ("通过" if _wr.get("ok") else "失败",
+                                         (_wr.get("window") or {}).get("title"),
+                                         str(_wr.get("readback") or "")[:60])}
+                    elif _re_w32.search(r"(发.*窗口消息|底层发送消息|SendMessage|控件消息)", _text):
+                        from dgtf_super_agent.src import win32_ops as _w32d
+                        _wr2 = _w32d.control_practice()
+                        _win32_msg = {"handled": True,
+                                      "answer": "Win32 SendMessage：%s；回读 %s"
+                                      % ("通过" if _wr2.get("ok") else "失败",
+                                         str(_wr2.get("readback") or "")[:80])}
+                    elif _re_w32.search(r"(底层.*点击|鼠标点击|控件点击|BM_CLICK)", _text):
+                        from dgtf_super_agent.src import win32_ops as _w32e
+                        _wr3 = _w32e.click_practice()
+                        _win32_msg = {"handled": True,
+                                      "answer": "Win32 点击：%s；检查 %s"
+                                      % ("通过" if _wr3.get("ok") else "失败",
+                                         "、".join("%s=%s" % (c.get("name"), "ok" if c.get("ok") else "fail")
+                                                   for c in _wr3.get("checks") or []))}
+                except Exception:
+                    _win32_msg = {"handled": False}
+                _repair_msg = {"handled": False}
+                try:
+                    import re as _re_rep
+                    if _re_rep.search(r"(修复失败|自动修复依赖|修复依赖|依赖修复)", _text):
+                        from dgtf_super_agent.src import failure_repair as _fr_c
+                        _rr = _fr_c.repair(_text)
+                        _repair_msg = {"handled": True,
+                                       "answer": "失败修复：%s；诊断 %s；安装 %s"
+                                       % ("成功" if _rr.get("ok") else "未完成",
+                                          (_rr.get("diagnosis") or {}).get("kind"),
+                                          [x.get("kind") for x in _rr.get("installed") or []])}
+                except Exception:
+                    _repair_msg = {"handled": False}
+                _tooling_msg = {"handled": False}
+                try:
+                    import re as _re_tool
+                    if _re_tool.search(r"(缺什么工具|自动补依赖|检查依赖|补齐依赖)", _text):
+                        from dgtf_super_agent.src import self_tooling as _st_dep
+                        _dr = _st_dep.ensure_required(True)
+                        _tooling_msg = {"handled": True,
+                                        "answer": "依赖检查：安装 %s；剩余缺失 %s"
+                                        % ([x.get("kind") for x in _dr.get("installed") or []],
+                                           _dr.get("after_missing") or [])}
+                    elif _re_tool.search(r"(用工具做任务|工具练习|用\s*jq|用\s*tabulate|工具实测)", _text):
+                        from dgtf_super_agent.src import self_tooling as _st_c
+                        _tr = _st_c.tick(force=True)
+                        _ex = _tr.get("exercise") or {}
+                        _tooling_msg = {"handled": True,
+                                        "answer": "本机工具实测：%s；检查 %s"
+                                        % ("全部通过" if _ex.get("ok") else "有失败",
+                                           "、".join("%s=%s" % (c.get("name"), "ok" if c.get("ok") else "fail")
+                                                     for c in _ex.get("checks") or []))}
+                except Exception:
+                    _tooling_msg = {"handled": False}
+                _software_msg = {"handled": False}
+                try:
+                    import re as _re_sw
+                    _low = _text.lower()
+                    if _re_sw.search(r"(检查网络|联网检查|网络通不通|能上网吗|测试网络)", _low):
+                        from dgtf_super_agent.src import software_manager as _sm_c
+                        _swr = _sm_c.network()
+                        _software_msg = {"handled": True,
+                                         "answer": "网络检查：%s" % ("全部可达" if _swr.get("ok") else "有失败")}
+                    elif _re_sw.search(r"(安装|装)(python|依赖|包|工具)", _low):
+                        from dgtf_super_agent.src import software_manager as _sm_c
+                        _specs = [x for x in _re_sw.findall(r"[A-Za-z][A-Za-z0-9_.\-]{1,60}", _text)
+                                  if x.lower() not in {"python", "ai", "sa", "api"}][:8]
+                        if _specs:
+                            _swr = _sm_c.pip_install(_specs, timeout=600)
+                            _software_msg = {"handled": True,
+                                             "answer": "安装 Python 依赖 %s：%s"
+                                             % (", ".join(_specs), "成功" if _swr.get("ok") else "失败")}
+                    elif _re_sw.search(r"(搜索|查找).{0,8}(软件|工具)", _low):
+                        from dgtf_super_agent.src import software_manager as _sm_c
+                        _q = _re_sw.sub(r"(搜索|查找).{0,8}(软件|工具)", "", _text).strip() or _text
+                        _swr = _sm_c.winget_search(_q[:80])
+                        _software_msg = {"handled": True,
+                                         "answer": "winget 搜索 %s：%s"
+                                         % (_q[:60], "成功" if _swr.get("ok") else "失败")}
+                except Exception:
+                    _software_msg = {"handled": False}
                 _code_msg = {"handled": False}
                 try:
                     from dgtf_super_agent.src import learning_agenda as _lag2
@@ -24736,8 +25682,56 @@ class Handler(BaseHTTPRequestHandler):
                         _learned = {"handled": False}
                 if _scope_msg.get("handled"):
                     _reply = str(_scope_msg.get("answer") or "")
+                elif _official_msg.get("handled"):
+                    _reply = str(_official_msg.get("answer") or "")
+                elif _vision_msg.get("handled"):
+                    _reply = str(_vision_msg.get("answer") or "")
+                elif _feedback_msg.get("handled"):
+                    _reply = str(_feedback_msg.get("answer") or "")
                 elif _code_msg.get("handled"):
                     _reply = str(_code_msg.get("answer") or "")
+                elif _daily_msg.get("handled"):
+                    _reply = str(_daily_msg.get("answer") or "")
+                elif _douyinopen_msg.get("handled"):
+                    _reply = str(_douyinopen_msg.get("answer") or "")
+                elif _memgraph_msg.get("handled"):
+                    _reply = str(_memgraph_msg.get("answer") or "")
+                elif _memhealth_msg.get("handled"):
+                    _reply = str(_memhealth_msg.get("answer") or "")
+                elif _memory_msg.get("handled"):
+                    _reply = str(_memory_msg.get("answer") or "")
+                elif _narrative_msg.get("handled"):
+                    _reply = str(_narrative_msg.get("answer") or "")
+                elif _outcomes_msg.get("handled"):
+                    _reply = str(_outcomes_msg.get("answer") or "")
+                elif _cycle_msg.get("handled"):
+                    _reply = str(_cycle_msg.get("answer") or "")
+                elif _next_msg.get("handled"):
+                    _reply = str(_next_msg.get("answer") or "")
+                elif _audit_msg.get("handled"):
+                    _reply = str(_audit_msg.get("answer") or "")
+                elif _publisher_msg.get("handled"):
+                    _reply = str(_publisher_msg.get("answer") or "")
+                elif _sa_mcp_msg.get("handled"):
+                    _reply = str(_sa_mcp_msg.get("answer") or "")
+                elif _mcp_msg.get("handled"):
+                    _reply = str(_mcp_msg.get("answer") or "")
+                elif _quality_msg.get("handled"):
+                    _reply = str(_quality_msg.get("answer") or "")
+                elif _creator_msg.get("handled"):
+                    _reply = str(_creator_msg.get("answer") or "")
+                elif _douyin_msg.get("handled"):
+                    _reply = str(_douyin_msg.get("answer") or "")
+                elif _uia_msg.get("handled"):
+                    _reply = str(_uia_msg.get("answer") or "")
+                elif _win32_msg.get("handled"):
+                    _reply = str(_win32_msg.get("answer") or "")
+                elif _repair_msg.get("handled"):
+                    _reply = str(_repair_msg.get("answer") or "")
+                elif _tooling_msg.get("handled"):
+                    _reply = str(_tooling_msg.get("answer") or "")
+                elif _software_msg.get("handled"):
+                    _reply = str(_software_msg.get("answer") or "")
                 elif _learned.get("handled"):
                     _reply = str(_learned.get("answer") or "")
                 else:
@@ -24745,24 +25739,217 @@ class Handler(BaseHTTPRequestHandler):
                     if _answer.get("handled"):
                         _reply = str(_answer.get("answer") or "")
                     else:
+                        # SA 自身大脑：优先用 DeepSeek 官方能力（思考/工具/联网/视觉）
                         try:
-                            _rr = _super_agent_unified_run_impl({
+                            from dgtf_super_agent.src import deepseek_sa as _dsa2
+                            _oa = _dsa2.answer(_text)
+                            if _oa.get("ok") and _oa.get("reply"):
+                                _reply = str(_oa.get("reply"))
+                                _official_msg = {"handled": True,
+                                                 "meta": {k: _oa.get(k) for k in ("engine", "model", "usage", "rounds", "web_search", "reasoning")}}
+                        except Exception:
+                            _oa = {"ok": False}
+                        if _reply:
+                            pass
+                        else:
+                            try:
+                                _rr = _super_agent_unified_run_impl({
                                 "task": _text, "mode": "auto", "async": False,
                                 "dispatch": True,
                                 "permission": str(_rp.get("permission") or "danger-full-access"),
                                 "local_session_id": "self-chat", "_skip_save": True})
-                        except Exception as _exc_chat_run:  # noqa: BLE001
-                            _rr = {"ok": False, "error": str(_exc_chat_run)[:300]}
-                        _run = (_rr or {}).get("run") or {}
-                        _reply = str(_run.get("final") or (_rr or {}).get("error") or "").strip()
+                            except Exception as _exc_chat_run:  # noqa: BLE001
+                                _rr = {"ok": False, "error": str(_exc_chat_run)[:300]}
+                            _run = (_rr or {}).get("run") or {}
+                            _reply = str(_run.get("final") or (_rr or {}).get("error") or "").strip()
                 if not _reply:
                     _reply = "我没有得到可用回复；请稍后重试。"
                 _sm.append("sa", _reply, kind="chat", refs=["self-chat"])
                 return self._json({"ok": True, "user": _um.get("message"),
                                    "reply": _reply,
+                                   "official": _official_msg.get("meta") or {},
                                    "message": {"role": "sa", "text": _reply}})
             except Exception as _exc_chat:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_chat)[:300]}, 500)
+        if p == "/api/self/watchdog":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import watchdog as _wdg2
+                return self._json(_wdg2.ensure_online())
+            except Exception as _exc_wdg2:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_wdg2)[:300]}, 500)
+        if p == "/api/self/self_cycle":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import self_cycle as _sc_p
+                _rp_p = self._read_json() or {}
+                return self._json(_sc_p.run(light=bool(_rp_p.get("light", True))))
+            except Exception as _exc_sc_p:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_sc_p)[:300]}, 500)
+        if p == "/api/self/sa_mcp":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                _rp_mcp = self._read_json() or {}
+                _tool = str(_rp_mcp.get("tool") or "sa_status")
+                _args = dict(_rp_mcp.get("args") or {})
+                import subprocess as _sp_mcp
+                from dgtf_super_agent.src.mcp_client import MCPClient as _MC
+                _root_mcp = Path(__file__).resolve().parent.parent
+                _c_mcp = _MC("sa", [sys.executable, "-m",
+                                     "dgtf_super_agent.src.sa_mcp_server"],
+                             cwd=str(_root_mcp), timeout=90,
+                             env={"PYTHONIOENCODING": "utf-8"})
+                try:
+                    _c_mcp.start()
+                    _res_mcp = _c_mcp.call_tool(_tool, _args)
+                    return self._json({"ok": bool(_res_mcp.get("ok")),
+                                       "tool": _tool,
+                                       "output": _res_mcp.get("output", "")[:12000]})
+                finally:
+                    _c_mcp.close()
+            except Exception as _exc_mcp_post:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_mcp_post)[:300]}, 500)
+        if p == "/api/self/douyin_creator":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import douyin_creator as _dyc2
+                _rp = self._read_json() or {}
+                _a = str(_rp.get("action") or "status").lower()
+                if _a in ("record", "record_publish"):
+                    return self._json(_dyc2.record_publish())
+                if _a == "manage":
+                    return self._json({"ok": True, "body": _dyc2.open_manage()})
+                return self._json(_dyc2.status())
+            except Exception as _exc_dyc2:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dyc2)[:300]}, 500)
+        if p == "/api/self/douyin":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import douyin_operator as _dy2
+                _rp = self._read_json() or {}
+                _a = str(_rp.get("action") or "inspect").lower()
+                if _a == "plan":
+                    return self._json(_dy2.content_plan())
+                if _a == "click":
+                    return self._json(_dy2.click_text(str(_rp.get("text") or "")))
+                return self._json(_dy2.inspect())
+            except Exception as _exc_dy2:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_dy2)[:300]}, 500)
+        if p == "/api/self/uia":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import uia_ops as _uia2
+                _rp = self._read_json() or {}
+                _a = str(_rp.get("action") or "practice").lower()
+                if _a == "tree":
+                    return self._json(_uia2.dump_tree(str(_rp.get("window") or "")))
+                if _a == "invoke":
+                    return self._json(_uia2.invoke_button(str(_rp.get("window") or ""),
+                                                         str(_rp.get("button") or "")))
+                return self._json(_uia2.practice())
+            except Exception as _exc_uia2:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_uia2)[:300]}, 500)
+        if p == "/api/self/win32":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import win32_ops as _w32b
+                _rp = self._read_json() or {}
+                _act = str(_rp.get("action") or "practice").lower()
+                if _act in ("run", "practice"):
+                    return self._json(_w32b.practice(force=True))
+                if _act in ("control", "message", "sendmessage"):
+                    return self._json(_w32b.control_practice())
+                if _act in ("click", "mouse_click", "clicks"):
+                    return self._json(_w32b.click_practice())
+                return self._json(_w32b.status())
+            except Exception as _exc_w32b:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_w32b)[:300]}, 500)
+        if p == "/api/self/compute":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import hardware_scheduler as _hcs2
+                _rp = self._read_json() or {}
+                _a = str(_rp.get("action") or "status").lower()
+                if _a in ("run", "benchmark", "tick"):
+                    return self._json(_hcs2.tick(force=True))
+                return self._json(_hcs2.status())
+            except Exception as _exc_hc2:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_hc2)[:300]}, 500)
+        if p == "/api/self/repair":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import failure_repair as _fr2
+                _rp = self._read_json() or {}
+                return self._json(_fr2.repair(str(_rp.get("error") or ""),
+                                              str(_rp.get("command") or ""),
+                                              bool(_rp.get("auto_install", True))))
+            except Exception as _exc_fr2:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_fr2)[:400]}, 500)
+        if p == "/api/self/tooling":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import self_tooling as _st_tool2
+                _rp = self._read_json() or {}
+                _a = str(_rp.get("action") or "run").lower()
+                if _a == "inventory":
+                    return self._json(_st_tool2.inventory())
+                if _a in ("ensure", "ensure_required", "deps"):
+                    return self._json(_st_tool2.ensure_required(True))
+                if _a in ("run", "exercise", "tick"):
+                    return self._json(_st_tool2.tick(force=True))
+                return self._json(_st_tool2.status())
+            except Exception as _exc_tool2:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_tool2)[:300]}, 500)
+        if p == "/api/self/software":
+            if not self._guard(mutate=True):
+                return
+            try:
+                self._post_body_read = False
+                from dgtf_super_agent.src import software_manager as _sw2
+                _rp = self._read_json() or {}
+                _a = str(_rp.get("action") or "status").lower()
+                if _a == "status":
+                    return self._json(_sw2.status())
+                if _a == "env":
+                    return self._json(_sw2.env())
+                if _a == "network":
+                    return self._json(_sw2.network(_rp.get("urls") or None))
+                if _a in ("install_python", "pip_install"):
+                    return self._json(_sw2.pip_install(_rp.get("specs") or [],
+                                                       int(_rp.get("timeout") or 600)))
+                if _a == "pip_list":
+                    return self._json(_sw2.pip_list())
+                if _a == "winget_search":
+                    return self._json(_sw2.winget_search(str(_rp.get("query") or "")))
+                if _a == "winget_install":
+                    return self._json(_sw2.winget_install(str(_rp.get("id") or ""),
+                                                          str(_rp.get("scope") or "user")))
+                if _a == "download":
+                    return self._json(_sw2.download(str(_rp.get("url") or ""),
+                                                    str(_rp.get("name") or "")))
+                return self._json({"ok": False, "error": "bad_action"}, 400)
+            except Exception as _exc_sw2:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_sw2)[:400]}, 500)
         if p == "/api/self/deps":
             if not self._guard():
                 return
@@ -29242,14 +30429,23 @@ def _acquire_app_leader_lock(port: int):
 
 
 def main() -> int:
-    # ★ 启动时把绑定表与 history 对齐一次（幂等，约 1-2 秒）。
-    #   否则长期运行后「会话树」会大面积显示「未关联」。
+    # ★ 启动时把绑定表与 history 对齐一次（幂等，但数据增长后可达 6s+）。
+    #   [性能] 放到后台延迟线程，HTTP 先可用；否则一键启动健康检查会超时。
+    def _warm_bindings():
+        import time as _t_bind
+        _t_bind.sleep(2.0)
+        try:
+            from dgtf_app import session_bridge as _sb0
+            _r0 = _sb0.sync_from_history()
+            if _r0.get("ok"):
+                print("[bindings] 同步完成：新增 %s / 更新 %s / 总 %s"
+                      % (_r0.get("added"), _r0.get("updated"), _r0.get("total")))
+        except Exception as _e0:  # noqa: BLE001
+            print("[bindings] 同步跳过：%s" % str(_e0)[:120])
     try:
-        from dgtf_app import session_bridge as _sb0
-        _r0 = _sb0.sync_from_history()
-        if _r0.get("ok"):
-            print("[bindings] 同步完成：新增 %s / 更新 %s / 总 %s"
-                  % (_r0.get("added"), _r0.get("updated"), _r0.get("total")))
+        import threading as _th_bind
+        _th_bind.Thread(target=_warm_bindings, daemon=True,
+                        name="session-bindings-warm").start()
     except Exception as _e0:  # noqa: BLE001
         print("[bindings] 同步跳过：%s" % str(_e0)[:120])
     ap = argparse.ArgumentParser(description="Meta-DGTF 本地 Web 应用")
@@ -29459,6 +30655,21 @@ def main() -> int:
               % (_lc_mode, "" if _lc_mode != "off" else " · 只读数不重启"))
     except Exception as _e:  # noqa: BLE001
         print("  本地链路守护初始化失败（忽略）：%s" % _e)
+
+    # ★ 2026-11-28：Meta-DGTF 混合链 watchdog 自愈。App 启动即确保 8080/8081/8774
+    #   的常驻 watchdog 在线，并每 60s 复查；legacy 模式零副作用。
+    #   拉起用 pythonw + DETACHED_PROCESS + CREATE_BREAKAWAY_FROM_JOB（无控制台）。
+    try:
+        import hybrid_chain_supervisor as _wbs
+        _wb_start = _wbs.start_thread()
+        if _wb_start.get("action") == "started":
+            print("  Meta-DGTF 混合链守护：watchdog 自愈线程已启动（60s 复查）")
+        elif _wb_start.get("action") == "already_started":
+            print("  Meta-DGTF 混合链守护：watchdog 自愈线程已在运行")
+        else:
+            print("  Meta-DGTF 混合链守护：legacy 模式跳过")
+    except Exception as _e:  # noqa: BLE001
+        print("  Meta-DGTF 混合链守护初始化失败（忽略）：%s" % _e)
 
     try:
         _pol0 = _schedule_policy_load()
@@ -29861,13 +31072,22 @@ def main() -> int:
                        name="tls-warm").start()
     except Exception:
         pass
-    # ★ 全本地权限模式：owner 已授权时，启动即对全部受管 SA 会话应用 full access。
+    # ★ 全本地权限模式：owner 已授权时应用 full access。
+    #   [性能] DSH 全量授权应用可能要 30-60s，绝不能在 serve 前阻塞；后台线程执行。
     try:
         from dgtf_super_agent.src.local_trust import status as _lt_status
         if (_lt_status() or {}).get("enabled"):
-            _spa = _sa_full_access_bootstrap(force=True)
-            print("  SA 全本地权限：已应用（%s）" %
-                  ("applied" if (_spa or {}).get("ok") else (_spa or {}).get("error", "fail")))
+            def _warm_sa_access():
+                try:
+                    _spa = _sa_full_access_bootstrap(force=True)
+                    print("  SA 全本地权限：已应用（%s）" %
+                          ("applied" if (_spa or {}).get("ok")
+                           else (_spa or {}).get("error", "fail")), flush=True)
+                except Exception as _e_trust2:  # noqa: BLE001
+                    print(f"  SA 全本地权限应用失败（忽略）：{_e_trust2}", flush=True)
+            import threading as _th_sa_access
+            _th_sa_access.Thread(target=_warm_sa_access, daemon=True,
+                                 name="sa-full-access-warm").start()
     except Exception as _e_trust:  # noqa: BLE001
         print(f"  SA 全本地权限应用失败（忽略）：{_e_trust}")
     # ★ 自主循环自启动 + 看门狗：不依赖用户进入 Super Agent 面板。

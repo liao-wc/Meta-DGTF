@@ -579,12 +579,18 @@ def zero_llm_violations(d: dict) -> list:
                 bad.append("%s 层未测出原因不可指认：%r" % (L, why[:40]))
         if _stop:
             try:
-                hit, _ = _stop(L, dict(v.get("goal_now") or {}),
-                               list(v.get("goal_trace") or []))
+                hit, _why_stop = _stop(L, dict(v.get("goal_now") or {}),
+                                       list(v.get("goal_trace") or []))
             except Exception:  # noqa: BLE001
-                hit = False
-            if hit:
-                bad.append("%s 层零 LLM 却判「达成」（没调用就没证据）" % L)
+                hit, _why_stop = False, ""
+            # ★ 2026-11-24：hit=True 有两种语义 ——「达成」与「受阻」。
+            #   受阻是诚实的负面结论（没东西可收敛 / 没有融合产物），
+            #   不是"冒充达成"。只看 hit 会把 V2.2.120 起加的受阻分支误判成违规。
+            _why_s = str(_why_stop or "")
+            _is_met = hit and ("达成" in _why_s) and ("受阻" not in _why_s)
+            if _is_met:
+                bad.append("%s 层零 LLM 却判「达成」（没调用就没证据）：%s"
+                           % (L, _why_s[:60]))
     return bad
 
 
