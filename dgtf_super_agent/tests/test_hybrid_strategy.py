@@ -88,6 +88,12 @@ class TestHybridStrategy(unittest.TestCase):
         self.assertEqual(p["cost_policy"], "speed")
         self.assertIn("cloud", [x["arm"] for x in p["arms"]])
 
+    def test_mcp_cost_in_budget_estimate(self):
+        e = hs.estimate("调用 MCP 工具 sa-desktop.desktop_windows",
+                        {"hybrid_costs": {"mcp_avg_ms": 600}})
+        self.assertEqual(e["mcp_avg_ms"], 600)
+        self.assertEqual(e["mcp_est_ms"], 600)
+
     def test_dynamic_cloud_cost(self):
         e = hs.estimate("运行命令：echo A",
                         {"hybrid_costs": {"cloud_avg_tokens": 2400}})

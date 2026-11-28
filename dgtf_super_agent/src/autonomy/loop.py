@@ -236,6 +236,10 @@ class AutonomyLoop:
                     "cloud_avg_tokens": int(round(float(_at))),
                     "cloud_avg_ms": int(round(float(_am or 0)))
                 }
+            _mcp_arm = (_arms or {}).get("mcp") or {}
+            if _mcp_arm:
+                action.setdefault("hybrid_costs", {})["mcp_avg_ms"] = int(
+                    round(float(_mcp_arm.get("avg_ms") or 0)))
             else:
                 _ct = int(_cloud.get("tokens") or 0)
                 if _ct and _cr:

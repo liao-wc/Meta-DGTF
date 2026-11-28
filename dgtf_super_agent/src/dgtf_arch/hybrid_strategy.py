@@ -84,8 +84,14 @@ def estimate(task: str, ctx: dict = None, state: dict = None) -> dict:
                       or os.getenv("DGTF_HYBRID_CLOUD_AVG_MS", "1600") or 1600)
     except Exception:  # noqa: BLE001
         latency = 1600
+    try:
+        mcp_ms = int(_costs.get("mcp_avg_ms")
+                     or os.getenv("DGTF_HYBRID_MCP_AVG_MS", "900") or 900)
+    except Exception:  # noqa: BLE001
+        mcp_ms = 900
     return {"est_tokens": max(est_tokens, avg),
             "cloud_avg_tokens": avg, "est_latency_ms": latency,
+            "mcp_avg_ms": mcp_ms, "mcp_est_ms": mcp_ms,
             "chars": chars}
 
 
