@@ -61,6 +61,13 @@ def main() -> int:
         {}, _mem)
     _ctx = str(_task.get("task") or "")
     ck("memory lessons in plan context", "历史经验" in _ctx and len(_ctx) > 100)
+    _gfb = {"id": "gfb", "title": "修复失败", "objective": "修复 X",
+            "success_criteria": [], "last_error": "LayerExecutionError: boom",
+            "result": {"dnt": {"layer_attribution": {
+                "failed_layers": [{"layer": "3"}, {"layer": "5"}]}}}}
+    _fb = str(Policy(ROOT).build_task(_gfb, {}, _mem).get("task") or "")
+    ck("policy carries failure layers", "失败层：3,5" in _fb, _fb[:300])
+    ck("policy carries last error", "LayerExecutionError" in _fb, _fb[:300])
     ck("memory has lessons", len(_mem.lessons(3)) > 0)
 
     # 2c) DNT gate: machine evidence passes, empty evidence blocks

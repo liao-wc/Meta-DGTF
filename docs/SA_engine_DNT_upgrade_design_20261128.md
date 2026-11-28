@@ -69,6 +69,12 @@
 - DNT gate 失败原因追加“失败层：X”；memory 记录 failed_layers。
 - 回归：dnt gate attributes failed layer PASS，总 24/0。
 
+### L9 失败反馈到重试（已落地）
+- Policy.build_task 读取 goal.result.dnt.layer_attribution.failed_layers。
+- 把“上轮失败层/上轮错误”注入下一次 planning context。
+- 形成 执行→归因→反馈→重试 的闭环。
+- 回归：policy carries failure layers / last error PASS。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。

@@ -173,12 +173,24 @@ class Policy:
             return {"type": "sa", "goal_id": goal.get("id"),
                     "task": task, "capability_class": "answer",
                     "tests": "", "timeout_s": 120}
+        # ★ 自反馈：把上轮失败层/错误带回下一次规划。
+        _prev = goal.get("result") or {}
+        _pdnt = (_prev.get("dnt") or {}) if isinstance(_prev, dict) else {}
+        _pla = (_pdnt.get("layer_attribution") or {}) if isinstance(_pdnt, dict) else {}
+        _failed_layers = [str(x.get("layer")) for x in
+                          (_pla.get("failed_layers") or []) if isinstance(x, dict)]
+        _feedback = []
+        if _failed_layers:
+            _feedback.append("上轮失败层：" + ",".join(_failed_layers[:11]))
+        if str(goal.get("last_error") or "").strip():
+            _feedback.append("上轮错误：" + str(goal.get("last_error"))[:400])
         parts = [
             "你正在自主目标循环中工作，不是回答问题。",
             "目标：" + str(goal.get("title") or ""),
             "目标说明：" + str(goal.get("objective") or ""),
             "成功标准：" + ("；".join(str(x) for x in criteria) or "实际完成并有证据"),
             "环境异常：" + anomaly_txt,
+            ("上轮反馈：" + "；".join(_feedback)) if _feedback else "上轮反馈：无",
             "历史经验：" + ("；".join(lessons) or "无"),
             "要求：先检查现状，再实际执行修改/命令/测试；必须给出可核验证据；"
             "无法完成时说明具体阻塞，不要谎报完成。",
