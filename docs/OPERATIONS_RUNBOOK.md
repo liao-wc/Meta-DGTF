@@ -1,0 +1,138 @@
+# Meta-DGTF 运行维护手册（Ops Runbook）
+
+> 最近更新：2026-11-28（运维班次 1–5）。适用本机单实例部署
+> （`D:\Meta-DGTF-道生三阶模型`，Windows，用户 18432）。
+> 本文只写「怎么运行、怎么查、坏了怎么办」；发布流程见 `docs/PENDING_RELEASE.md`。
+
+## 1. 拓扑与端口
+
+| 组件 | 端口 | 说明 |
+|---|---|---|
+| App 工作台（HTTPS + 口令） | 8765 | 主入口；访问口令在 `dgtf_memory/.access_token` |
+| RAG embedding 服务 | 8771 | `dgtf_app/rag_embed_service.py`，父子两进程（multiprocessing spawn，正常） |
+| lodedb 检索（CUDA） | 8774 | `scripts/local_model/lodedb_service.py`，父子两进程（正常） |
+| TSA LAN（TLS） | 8788 | `scripts/tsa_lan_server.py` |
+| llama-server | 8080 | 当前 hybrid 选中的本地模型 |
+| forge.proxy | 8081 | ollama 适配层 |
+| ollama | 11434 | 后端 |
+| DSH GUI | 63262 | App 的 DSH 能力依赖它 |
+
+已退役：**8772 推理服务 / 8773 OpenAI 适配层**。因此 `/api/health` 里
+`local_chain.ok=false`、`local_llm_down` 等读数是**设计内**，不是故障。
+
+## 2. 启动 / 停止 / 重启
+
+```powershell
+# 只启动/复用 App（不起浏览器；已有实例健康时幂等返回 0）
+pythonw dgtf_app\launcher.py --start --no-browser
+
+# 启动并打开浏览器（会轮换访问口令）
+python  dgtf_app\launcher.py --open
+
+# 只查健康（rc=0 表示 ok）
+python  dgtf_app\launcher.py --check
+python  scripts\app_health_probe.py        # 同上，任意脚本可复用
+
+# 一键（令牌轮换/HTTPS/健康等待都封装好了；-KeepToken 不轮换口令）
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start_app.ps1 -NoBrowser -KeepToken
+
+# App 总守护（幂等；已在跑则打印 pid 退出）—— 负责 App 挂了拉起、起 chief guardian
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start_app_supervisor_detached.ps1
+
+# 停止：优先 App 内「电源」按钮；必要时只杀 server.py 进程，守护会按策略处理
+```
+
+重启策略：**不要**在释出流程正在跑（`fast_gate` 正在执行 / git 正在提交）时手动重启，
+否则会与外部重启叠加成 flap。释出列车本身会在升版后重启 App，属预期行为。
+
+## 3. 健康检查与证据
+
+```powershell
+$t=(Get-Content dgtf_memory\.access_token -Raw).Trim()
+curl.exe -sk "https://127.0.0.1:8765/api/health?t=$t"     # 聚合健康
+curl.exe -sk "https://127.0.0.1:8765/api/dsh/health?t=$t" # DSH 专项
+python fast_gate.py                                        # 发布门禁（42 项，有 single-flight 锁）
+python scripts\app_full_check.py                           # 完整检查（62 项）
+```
+
+证据文件在 `docs/*_latest.json`（`fast_gate_latest` / `app_full_check_latest` /
+`app_startup_latest` / `browser_e2e_latest` / `file_integrity_latest` …）。
+运行日志在 `dgtf_memory/`（`app_supervisor.log`、`supervised_app_out.log`、
+`autonomy/guard_events.jsonl`、`autonomy/alerts.jsonl`）。
+
+## 4. 计划任务与开机自启
+
+一次性安装/刷新（幂等，普通用户权限）：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install_scheduled_tasks.ps1
+# 加 -RunNow 会立刻各跑一次
+```
+
+| 名称 | 触发 | 作用 |
+|---|---|---|
+| `DGTF-BrowserE2E` | 每日 09:00 | 确保 App 在线 + 跑浏览器 E2E，日志 `logs/browser_e2e_scheduled.log` |
+| `DGTF_CleanC_Temp` | 每日 03:00 | 清 C 盘 Temp 里本项目 2 天前的测试临时目录 |
+| 启动文件夹 `DGTF-后台守护.cmd` | 登录时 | 拉起 App 总守护（ONLOGON 计划任务需管理员，故走启动文件夹） |
+
+另有既有启动项：`Meta-DGTF-后台服务.lnk`（launcher 起 App）、
+`DGTF-SuperAgent-Autonomy.vbs`（autonomy 目标循环）。
+
+`.cmd`/`.ps1` 若含中文路径，**必须** UTF-8 BOM（PS1）或 `chcp 65001` + UTF-8（CMD），
+否则 Windows PowerShell 5.1 / cmd 会按 GBK 读坏路径。
+
+## 5. 常见故障与处置
+
+### 5.1 `profile_unsafe`（DSH profile 判据）
+症状：`/api/health` 报 `dsh.state=profile_unsafe`、`/api/dsh/governed` 直接拒收。
+判据（`dgtf_app/dsh_profile_doctor.py`）：`node_modules` 含 `@deepseek-ai/dsh-*`
+实现包，或 `node_modules` 不是插件管理器安装的（缺 `pnpm-lock.yaml` / `.modules.yaml`）
+才判红；纯工具库（cosmokit/schemastery）与合法插件安装不算。
+修复：关闭 DSH 后 `POST /api/dsh/profile/repair`（只改名 + 清 dependencies，不动 bundles）。
+
+### 5.2 冷启动门禁假红
+`app_startup_budget` 预算 10s。机器被本地推理占满时会超时：检查会在测量前采样整机
+CPU，忙且超预算时给 `skipped=true / verdict=skipped_busy`（放行、留证据），不误判红。
+若真超预算且机器空闲 → 按性能回归处理。
+
+### 5.3 每日 E2E 失败
+先看 `logs/browser_e2e_scheduled.log`：`health=False` → App 不在线/口令失效；
+`gate rc≠0` → 看同段 JSON 的失败 step（「SA 反馈列表」在负载下偶发 TimeoutException，
+脚本已内置 15s 重试一次）。手工重跑：`scripts\run_scheduled_e2e.ps1`。
+
+### 5.4 C 盘 Temp 堆积
+`python scripts\cleanup_c_temp.py --days 2 [--dry-run]`。只清固定前缀、跳过 `dsh-*`
+会话目录。大头上限可用它清理；`dsh-workspace-changes-*` 属 DSH 会话产物，不要手删。
+
+### 5.5 App 频繁重启（flapping 告警）
+`dgtf_memory/autonomy/alerts.jsonl` 里的 `app_flapping_sustained` 多由**释出流程的
+外部重启**触发（guard 记录 `external: true`，parent 是 powershell）。发布频率高时属预期。
+
+### 5.6 git 索引锁 / 对象缺失
+- 现象：`invalid object … for 'xxx'` / `无法创建树对象`。原因为并发提交、rebase 或
+  `gc` 与提交撞车。
+- 处置：确认无 git 进程后删陈旧 `.git/index.lock`；`git write-tree` / `git fsck
+  --connectivity-only` 自检（只剩悬空对象是正常的）。
+- **本仓库补交规则**：先 `git add <精确路径>`，再 `git commit`（**不带** `-- <路径>`）。
+  pathspec 式提交在该索引状态下会撞陈旧对象引用。ops 侧不 push。
+
+## 6. 巡检清单（每轮/每日）
+
+1. `/api/health`：`ok=true`、`warnings=[]`、版本与 HEAD 一致；
+2. 端口 8765/8771/8774/8788/8080/8081/11434/63262 在线；
+3. App 总守护、agent_daemon、autonomy(guard_only)、watchdog 在跑；
+4. `fast_gate_latest` / `app_full_check_latest` 新鲜且全绿；
+5. 两个计划任务 `Last Result=0`、下次触发时间正确；
+6. 磁盘（C/D）、无陈旧 git 锁、无长期孤儿浏览器/驱动；
+7. `guard_events.jsonl` 最近事件、`alerts.jsonl` 是否有新的 high 告警。
+
+## 7. 变更记录（2026-11-28 运维班次）
+
+| 提交 | 内容 |
+|---|---|
+| `a562f2fb` | `.gitignore`：`tools/` 整目录、个人 PDF 正文不入库，清 `$null` |
+| `e7d09f88` | 冷启动门禁负载感知（忙时 `skipped_busy`，不误判红） |
+| `450449bd` | DSH profile 判据收窄（插件管理器安装不再误判 `profile_unsafe`） |
+| `1669a7a6` | 修复每日 09:00 E2E 计划任务（BOM/PS5.1/起始目录三处根因） |
+| `08cb8db2` | 计划任务固化为 `install_scheduled_tasks.ps1`；Temp 清理改每日 03:00 |
+| `996906e4` | 登录自启补上 App 总守护（启动文件夹，免管理员） |
