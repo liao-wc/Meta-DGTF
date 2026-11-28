@@ -104,7 +104,8 @@ def main() -> int:
         ) % str(ROOT)
         try:
             r = subprocess.run([str(envpy), "-c", code], capture_output=True,
-                               text=True, timeout=180)
+                               text=True, timeout=180,
+                               encoding="utf-8", errors="replace")
             line = [x for x in (r.stdout or "").splitlines() if x.startswith("RESULT")]
             got = line[0].split()[1:] if line else []
             ck("E1 碎片态下真的调用 empty_cache（不是只写日志）",

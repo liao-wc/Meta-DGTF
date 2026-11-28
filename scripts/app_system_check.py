@@ -241,7 +241,7 @@ def main() -> int:
         _sec = subprocess.run([sys.executable,
                                str(ROOT / "scripts" / "secret_scan.py")],
                               cwd=str(ROOT), capture_output=True,
-                              text=True, timeout=120)
+                              text=True, timeout=120, encoding="utf-8", errors="replace")
         ck("tracked secret scan", _sec.returncode == 0,
            (_sec.stdout or _sec.stderr or "")[-200:])
     except Exception as _sec_e:  # noqa: BLE001

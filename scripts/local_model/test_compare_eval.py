@@ -27,7 +27,8 @@ def _run(cand: dict, base: dict):
         cp.write_text(json.dumps(cand), encoding="utf-8")
         bp.write_text(json.dumps(base), encoding="utf-8")
         r = subprocess.run([sys.executable, str(SCRIPT), str(cp), str(bp)],
-                           capture_output=True, text=True, timeout=60)
+                           capture_output=True, text=True, timeout=60,
+                           encoding="utf-8", errors="replace")
         return r.returncode, r.stdout
 
 
