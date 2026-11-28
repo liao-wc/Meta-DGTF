@@ -77,6 +77,12 @@ def main() -> int:
                      {"ok": True, "answer": "done"}, {"ok": True, "evidence": []})
     ck("dnt gate blocks empty evidence", _dg2.get("ok") is False,
        json.dumps(_dg2, ensure_ascii=False)[:300])
+    from dgtf_super_agent.src.autonomy.dnt_gate import novelty_stop as _nov
+    ck("dnt novelty_stop stops repeated evidence",
+       _nov([{"signature": "a"}] * 3, 2).get("stop") is True)
+    ck("dnt novelty_stop keeps fresh evidence",
+       _nov([{"signature": "a"}, {"signature": "b"}, {"signature": "c"}],
+            2).get("stop") is False)
 
     # 3) orphan recovery writes back to memory
     import engine_runner as er

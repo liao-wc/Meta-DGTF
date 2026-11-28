@@ -35,9 +35,11 @@
 - 有 ctx.evidence 时把 DNT 三态写入 planner system：commit 可执行、pending 补证、undecided 只读取证。
 - 无证据时不额外约束 planner（避免空 tool），只保留 trace。
 
-### L3 迭代层
-- novelty_stop(history, patience=2) 控制重试。
-- 连续 2 次无新证据 → 停止重试，标记 blocked/需要人。
+### L3 迭代层（已落地）
+- 每轮把 answer+evidence 哈希签名写入 goal.dnt_history。
+- novelty_stop(patience=2)：首次信号后连续 2 轮无新证据 → 停止重试。
+- 触发时 goal 标记 blocked，错误 dnt_novelty_stop，不再空转。
+- 回归：重复证据停、新证据不停。
 
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。

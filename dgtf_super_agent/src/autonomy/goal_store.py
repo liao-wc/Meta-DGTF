@@ -240,6 +240,17 @@ class GoalStore:
                         return dict(x)
         return self.finish(goal_id, "failed", result=result, error=error)
 
+    def patch(self, goal_id: str, fields: dict) -> dict:
+        """Partial update (e.g. dnt_history) under cross-process lock."""
+        with self._xlock():
+            self._data = self._load()
+            for g in self._data.get("goals", []):
+                if str(g.get("id")) == str(goal_id):
+                    g.update(dict(fields or {}))
+                    self._save()
+                    return dict(g)
+        return {}
+
     def heartbeat(self, goal_id: str) -> dict:
         """Refresh the running goal's lease without changing attempts."""
         with self._lock:

@@ -62,6 +62,15 @@ def _substantive(rows: list) -> bool:
     return False
 
 
+def novelty_stop(history: list, patience: int = 2) -> dict:
+    try:
+        return dnt_phase.novelty_stop(list(history or []),
+                                      patience=max(1, int(patience)))
+    except Exception as exc:  # noqa: BLE001
+        return {"stop": False, "error": "%s: %s" % (
+            type(exc).__name__, str(exc)[:120])}
+
+
 def evaluate(goal: dict, result: dict, verified: dict,
              history: list | None = None) -> dict:
     task = (str((goal or {}).get("title") or "") + " "

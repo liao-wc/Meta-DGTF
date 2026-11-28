@@ -7,6 +7,7 @@ verifier result.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import time
@@ -310,6 +311,24 @@ class AutonomyLoop:
         except Exception as exc:  # noqa: BLE001
             result = {"ok": False, "error": "%s: %s"
                       % (type(exc).__name__, str(exc)[:500])}
+        # ★ DNT L3：记录本轮证据签名，供 novelty_stop 判断是否空转。
+        _hist, _nov = [], {}
+        try:
+            _hist = [h for h in (started.get("dnt_history") or [])
+                     if isinstance(h, dict)]
+            _sig_src = json.dumps({
+                "answer": (result or {}).get("answer"),
+                "evidence": ((result or {}).get("evidence")
+                             or ((result or {}).get("result") or {}).get("evidence")
+                             or [])}, ensure_ascii=False, sort_keys=True, default=str)
+            _sig = hashlib.sha256(_sig_src.encode("utf-8", "replace")).hexdigest()[:16]
+            _hist.append({"signature": _sig, "at": time.time()})
+            self.store.patch(goal["id"], {"dnt_history": _hist[-6:]})
+            from .dnt_gate import novelty_stop as _nov_fn
+            _nov = _nov_fn(_hist, patience=2)
+            verified["novelty"] = _nov
+        except Exception:  # noqa: BLE001
+            _nov = {}
         budget = self.budget.check(elapsed_s=float(result.get("elapsed_s") or 0),
                                    tokens=int(result.get("tokens") or 0))
         tests = self.tests or str(action.get("tests") or "")
@@ -381,6 +400,12 @@ class AutonomyLoop:
             finished = self.store.finish(goal["id"], "done", result=result,
                                          evidence=verified.get("evidence"))
             lesson = "目标完成：%s" % (goal.get("title") or "")
+        elif _nov.get("stop"):
+            finished = self.store.finish(
+                goal["id"], "blocked", result=result,
+                error="dnt_novelty_stop：连续 %d 轮无新证据，停止重试"
+                      % int(_nov.get("patience") or 2))
+            lesson = "目标阻塞：%s；DNT novelty_stop" % (goal.get("title") or "")
         else:
             finished = self.store.retry_or_fail(
                 goal["id"], str(verified.get("error")
