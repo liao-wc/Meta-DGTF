@@ -292,6 +292,10 @@ def main() -> int:
            _sw.get("recent_window") == 2
            and (_sw.get("recent_planner_arms") or {}).get("local", {}).get("runs") == 2,
            json.dumps(_sw.get("recent_planner_arms"), ensure_ascii=False)[:300])
+        ck("memory decay stats",
+           bool(_sw.get("decay_planner_arms"))
+           and (_sw.get("decay_planner_arms") or {}).get("local", {}).get("runs") == 2,
+           json.dumps(_sw.get("decay_planner_arms"), ensure_ascii=False)[:300])
     _mp.unlink(missing_ok=True)
 
     # 2d2) optional backend deterministic fallback

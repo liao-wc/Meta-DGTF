@@ -224,7 +224,8 @@ class AutonomyLoop:
         # ★ 历史成本回传：预算估算用真实 cloud 平均 token，而非固定常数。
         try:
             _stats = self.memory.stats()
-            _arms = (_stats.get("recent_planner_arms")
+            _arms = (_stats.get("decay_planner_arms")
+                     or _stats.get("recent_planner_arms")
                      or _stats.get("planner_arms") or {})
             _cloud = ((_arms or {}).get("cloud") or {})
             _ct = int(_cloud.get("tokens") or 0)

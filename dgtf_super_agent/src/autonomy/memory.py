@@ -170,6 +170,36 @@ class MemoryStore:
                                   if cell["runs"] else None)
             cell["avg_ms"] = (round(cell["total_ms"] / cell["runs"], 1)
                               if cell["runs"] else None)
+        # ★ 100 条窗口 + 指数衰减：近期权重高，旧样本仍保留但逐渐减弱。
+        try:
+            _decay = float(os.getenv("DGTF_STATS_DECAY", "0.9") or 0.9)
+        except Exception:  # noqa: BLE001
+            _decay = 0.9
+        _decay = max(0.5, min(0.999, _decay))
+        decay_planner_arms = {}
+        _n = len(recent)
+        for _i, r in enumerate(recent):
+            arm = str(((r.get("engine") or {}).get("planner_arm") or ""))
+            if not arm:
+                continue
+            w = _decay ** (_n - 1 - _i)
+            cell = decay_planner_arms.setdefault(
+                arm, {"runs": 0, "done": 0, "weight": 0.0,
+                       "tokens_w": 0.0, "ms_w": 0.0})
+            cell["runs"] += 1
+            cell["weight"] += w
+            cell["tokens_w"] += int(((r.get("engine") or {}).get(
+                "planner_tokens") or 0)) * w
+            cell["ms_w"] += int(((r.get("engine") or {}).get(
+                "hybrid_elapsed_ms") or 0)) * w
+            if r.get("outcome") == "done":
+                cell["done"] += 1
+        for cell in decay_planner_arms.values():
+            cell["avg_tokens"] = (round(cell["tokens_w"] / cell["weight"], 1)
+                                  if cell["weight"] else None)
+            cell["avg_ms"] = (round(cell["ms_w"] / cell["weight"], 1)
+                              if cell["weight"] else None)
+            del cell["tokens_w"]; del cell["ms_w"]
         hybrid_ok = sum(1 for r in hybrid_rows if r.get("outcome") == "done")
         return {"path": str(self.path), "total": len(rows),
                 "done": ok, "failed": len(rows) - ok,
@@ -189,4 +219,6 @@ class MemoryStore:
                 "hybrid_first_arms": hybrid_first_arms,
                 "planner_arms": planner_arms,
                 "recent_planner_arms": recent_planner_arms,
-                "recent_window": _w}
+                "decay_planner_arms": decay_planner_arms,
+                "recent_window": _w,
+                "stats_decay": _decay}
