@@ -56,6 +56,11 @@
 - 已补：扫描/盘点/统计/分类 触发词 + TODO/FIXME 确定性 search 计划。
 - 实测 handle 返回 stop_reason=ok，不再 plan_rejected。
 
+### 3.10 规划器超时
+- 159 条失败中 plan_rejected 28 条；规划器固定 timeout=35s。
+- 本地 4B 规划实测 0.8–1.2s，但负载高时超过 35s。
+- 改为 DGTF_PLANNER_TIMEOUT 可配，默认 120s（10–300s 夹取）。
+
 ## 4. 暴露出的后端问题
 - 本地任务执行期间观察到 App 被重启、内存任务 404 丢失。
 - 同时存在多个 fast_gate.py 进程，门禁之间没有 single-flight 锁。

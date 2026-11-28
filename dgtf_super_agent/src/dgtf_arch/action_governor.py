@@ -420,7 +420,10 @@ def plan_action(task: str, ctx: dict):
         "不要用 which/apt/brew/ls/cat/rm/chmod 等 POSIX 命令。"
         "拿不准正确动作时 tool 输出空字符串，不要猜。")
     try:
-        c = OpenAICompatibleClient(timeout=35)
+        import os as _os
+        _pt = float(_os.getenv("DGTF_PLANNER_TIMEOUT", "120") or 120)
+        _pt = max(10.0, min(300.0, _pt))
+        c = OpenAICompatibleClient(timeout=_pt)
         raw = c.complete(system, "用户请求：\n" + str(task)[:4000], json_mode=True)
         i = str(raw).find("{")
         obj, _ = json.JSONDecoder().raw_decode(str(raw)[i:])
