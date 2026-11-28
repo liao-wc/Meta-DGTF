@@ -47,7 +47,7 @@
 |---|---|---|
 | 后台自动开发与人工操作并发，产生版本回退/部分提交 | 2 次（2.16.132、2.16.133） | 发布前跑 check；版本字段统一由 `scripts/app_release.py` 修改；CI app 任务作硬门 |
 | `fast_gate` 依赖本机凭据/记忆/App 运行时，托管 CI 无法全量 | 是 | CI 只跑离线可复现测试；发版机跑 `check --full` |
-| Dependabot PR 堆积 | 7 个 | 每周固定窗口批处理；pip 改月度/分组 |
+| Dependabot PR 堆积 | 曾 7 个 | 已改分组：Actions 周更、pip 月更；当前仅 2 个分组 PR |
 | 历史提交未做全量密钥扫描 | — | 已开 Secret Scanning + Push Protection；补 gitleaks |
 | 大文件/模型权重误入仓 | — | `.gitignore` + 发布排除 + CI 分类检查 |
 

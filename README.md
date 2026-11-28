@@ -4,6 +4,8 @@
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.13+](https://img.shields.io/badge/Python-3.13%2B-3776AB.svg)](https://www.python.org/)
 
+[English](README.en.md) | 简体中文
+
 > **开源状态（2026-11-28）**：本仓库已开源，许可证 Apache-2.0。源码、文档与验收证据随仓库分发；模型权重、运行记忆、密钥与用户数据不随仓库分发（边界见 [docs/OPEN_SOURCE.md](docs/OPEN_SOURCE.md)）。
 
 一个**单文件四层螺旋推理引擎** + **V2 三平面核心** + **本地 Web 工作台**：
