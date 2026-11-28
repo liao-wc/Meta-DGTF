@@ -4,65 +4,85 @@
  "views": [
   {
    "view": "adv-group-page",
-   "ok": true
+   "ok": true,
+   "target": "adv-group-page"
   },
   {
    "view": "adv-panel",
-   "ok": true
+   "ok": true,
+   "target": "adv-panel"
   },
   {
    "view": "dash-history",
-   "ok": true
+   "ok": true,
+   "target": "dash-stats"
   },
   {
    "view": "dash-stats",
-   "ok": true
+   "ok": true,
+   "target": "dash-stats"
+  },
+  {
+   "view": "sa-viz",
+   "ok": true,
+   "target": "sa-viz"
   },
   {
    "view": "view-agent",
-   "ok": true
+   "ok": true,
+   "target": "view-agent"
   },
   {
    "view": "view-agent-config",
-   "ok": true
+   "ok": true,
+   "target": "view-agent-config"
   },
   {
    "view": "view-agent-feedback-form",
-   "ok": true
+   "ok": true,
+   "target": "view-agent-feedback-form"
   },
   {
    "view": "view-backup",
-   "ok": true
+   "ok": true,
+   "target": "view-backup"
   },
   {
    "view": "view-chats",
-   "ok": true
+   "ok": true,
+   "target": "view-chats"
   },
   {
    "view": "view-external",
-   "ok": true
+   "ok": true,
+   "target": "view-external"
   },
   {
    "view": "view-lib",
-   "ok": true
+   "ok": true,
+   "target": "view-lib"
   },
   {
    "view": "view-local",
-   "ok": true
+   "ok": true,
+   "target": "view-local"
   },
   {
    "view": "view-outbox",
-   "ok": true
+   "ok": true,
+   "target": "view-outbox"
   },
   {
    "view": "view-signoff",
-   "ok": true
+   "ok": true,
+   "target": "view-signoff"
   },
   {
    "view": "view-web",
-   "ok": true
+   "ok": true,
+   "target": "view-web"
   }
  ],
- "count": 15,
- "pass": 15
+ "count": 16,
+ "pass": 16
 }

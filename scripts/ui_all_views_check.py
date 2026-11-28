@@ -34,12 +34,18 @@ def main() -> int:
         d.get("https://127.0.0.1:8765/?t=" + TOKEN)
         WebDriverWait(d, 20).until(EC.presence_of_element_located((By.ID, "question")))
         for vid in sorted(app_ops.VIEWS):
-            d.execute_script("openSheet(arguments[0])", vid)
+            # 用 view_action 的 target：没有独立页面的视图（如 dash-history 的
+            # 「最近跑过」）会路由到承载它内容的页面（读数台），按 vid 直查会永远红。
+            try:
+                target = app_ops.view_action(vid).get("target") or vid
+            except Exception:  # noqa: BLE001
+                target = vid
+            d.execute_script("openSheet(arguments[0])", target)
             time.sleep(0.25)
             ok = bool(d.execute_script(
                 "var e=document.querySelector(arguments[0]);"
-                "return !!(e && e.classList.contains('active'))", "#" + vid))
-            rows.append({"view": vid, "ok": ok})
+                "return !!(e && e.classList.contains('active'))", "#" + target))
+            rows.append({"view": vid, "ok": ok, "target": target})
     finally:
         d.quit()
     out = {"schema": "dgtf.app_ui.views.v1", "ok": all(r["ok"] for r in rows),

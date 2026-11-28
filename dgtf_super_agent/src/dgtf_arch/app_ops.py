@@ -28,7 +28,12 @@ VIEWS: dict[str, dict] = {
     "view-backup": {"title": "备份恢复", "aliases": ["备份恢复", "备份", "恢复", "备份页", "恢复页"]},
     "view-outbox": {"title": "外部投递", "aliases": ["外部投递", "投递箱", "outbox"]},
     "dash-stats": {"title": "读数台", "aliases": ["读数台", "统计", "运行读数"]},
-    "dash-history": {"title": "最近跑过", "aliases": ["最近跑过", "历史运行", "最近运行"]},
+    # ★ 2026-11-28 运维：「最近跑过」没有独立页面 —— 内容由同一份读数台渲染
+    #   （app.js 的 loadDash），index.html 里的 #dash-history 只是个空占位 div，
+    #   直接 openSheet('dash-history') 什么也不会发生。这里加 target 把它路由到读数台，
+    #   避免 SA 的「打开最近跑过」动作静默无效。
+    "dash-history": {"title": "最近跑过", "aliases": ["最近跑过", "历史运行", "最近运行"],
+                     "target": "dash-stats"},
     "adv-panel": {"title": "高级参数", "aliases": ["高级参数", "参数"]},
     "adv-group-page": {"title": "参数分组", "aliases": ["参数分组", "高级分组"]},
     "sa-viz": {"title": "SA 运行可视化",
@@ -105,8 +110,10 @@ def read_action(path: str) -> dict:
 def view_action(view: str) -> dict:
     if view not in VIEWS:
         raise ValueError("bad_view")
-    return {"name": "open_sheet", "target": view,
-            "label": "打开 " + VIEWS[view]["title"]}
+    meta = VIEWS[view]
+    # target 可把「没有独立页面」的视图（如 dash-history）路由到承载它内容的页面。
+    return {"name": "open_sheet", "target": meta.get("target") or view,
+            "label": "打开 " + meta["title"]}
 
 
 def op_action(op: str, args: dict | None = None) -> dict:
