@@ -51,7 +51,7 @@ def _stale_pids() -> list:
                "-and $_.CommandLine -match 'dgtf_app[\\\\/]server.py'} | "
                "ForEach-Object { $_.ProcessId }")
         r = subprocess.run(["powershell", "-NoProfile", "-Command", cmd],
-                           capture_output=True, text=True, timeout=15)
+                           capture_output=True, text=True, timeout=15, encoding="utf-8", errors="replace")
         return [int(x) for x in (r.stdout or "").split() if x.strip().isdigit()]
     except Exception:
         return []

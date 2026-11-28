@@ -32,6 +32,7 @@ TOOLS = {
     "file_write": {"args": {"path": "str", "content": "str", "append": "bool"}},
     "write_run": {"args": {"path": "str", "content": "str", "test": "str",
                           "timeout": "int"}},
+    "file_patch": {"args": {"path": "str", "old": "str", "new": "str"}},
     "file_delete": {"args": {"path": "str", "recursive": "bool"}},
     "http": {"args": {"url": "str", "method": "str", "headers": "dict",
                       "body": "str", "timeout": "int"}},
@@ -365,6 +366,15 @@ def fast_plan(task: str):
                "任务管理器": "taskmgr"}.get(m.group(1).lower(), m.group(1))
         return {"tool": "app_launch", "args": {"app": app},
                 "reason": "fast:app_launch"}
+    # 精确小补丁：修复 <path>：把「old」替换为「new」
+    m = re.search(
+        r"(?:修复|修改)\s*([^\s，,。；;]+)\s*[：:]\s*(?:把|将)\s*「(.+?)」\s*"
+        r"(?:替换为|改为)\s*「(.+?)」", t, re.S)
+    if m:
+        return {"tool": "file_patch",
+                "args": {"path": m.group(1).strip(),
+                         "old": m.group(2), "new": m.group(3)},
+                "reason": "fast:file_patch"}
     # 单步多动作：写文件 + 运行测试（一个目标内完成代码闭环）
     m = re.search(
         r"(?:创建|新建|写入)(?:一个|个)?(?:文件|文本)?\s*[：:]?\s*"
@@ -532,6 +542,25 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
             return False, "读取失败：%s" % exc, [], [], risk
         return True, txt[:int(args.get("max_chars") or 12000)], [
             {"type": "file_read", "path": str(p), "chars": len(txt)}], [], risk
+    if tool == "file_patch":
+        p = Path(str(args.get("path") or "")).expanduser()
+        if not p.is_absolute():
+            p = root / p
+        old = str(args.get("old") or "")
+        new = str(args.get("new") or "")
+        if not old:
+            return False, "file_patch 缺少 old", [], [], risk
+        try:
+            txt = p.read_text(encoding="utf-8", errors="replace")
+        except Exception as exc:  # noqa: BLE001
+            return False, "补丁读取失败：%s" % exc, [], [], risk
+        cnt = txt.count(old)
+        if cnt != 1:
+            return False, "file_patch old 匹配数=%d（必须=1）" % cnt, [], [], risk
+        p.write_text(txt.replace(old, new, 1), encoding="utf-8")
+        ev = [{"type": "file_patch", "path": str(p),
+               "old": old[:300], "new": new[:300]}]
+        return True, "已修复 %s（替换 1 处）" % p, ev, [str(p)], risk
     if tool == "write_run":
         p = Path(str(args.get("path") or "")).expanduser()
         if not p.is_absolute():

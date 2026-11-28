@@ -128,6 +128,11 @@
 - 实测测试文件 33 字节，python 运行输出 42，ok=true。
 - 用于单目标代码闭环，避免把写与测拆成两个目标。
 
+### 3.24 自主真实源码补丁
+- 新增 file_patch：精确 old→new，匹配数必须=1。
+- scan 发现 19 处 subprocess text=True 缺 encoding。
+- SA 动作层修复 dgtf_super_agent/src/watchdog.py 一处 PowerShell 解码风险，py_compile PASS。
+
 ## 4. 暴露出的后端问题
 - 本地任务执行期间观察到 App 被重启、内存任务 404 丢失。
 - 同时存在多个 fast_gate.py 进程，门禁之间没有 single-flight 锁。
