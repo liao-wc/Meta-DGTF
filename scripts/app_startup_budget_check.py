@@ -13,6 +13,14 @@ Retries once so a transient full-system load spike does not produce a false red.
 
 三态：ok=true（达标）/ ok=false（真超预算）/ skipped=true（本机找不到带依赖的解释器
 —— 显式跳过，不算失败；但证据里 skipped 必须可见，不冒充通过）。
+
+★ 2026-11-28 负载感知（真事故）：预算基于「近空载冷启动」。当天另一会话释出时
+  llama-server 持续推理把整机 CPU 压到 60~100%，同一份代码轻载 5.22s、忙时
+  24.2s / 27.8s / 10.03s，`app_startup_budget` 假红把**所有** dgtf_app/ 提交卡死
+  （`pre-commit` 会跑完整 fast_gate）。现在测量前先用 GetSystemTimes 采样整机占用：
+  忙则短等；仍忙且确实测出「超预算的耗时」⇒ `skipped=true` + `verdict=skipped_busy`
+  （rc=0：不判红，也不冒充通过，证据里写清 busy% 与实测值）；空闲时超预算照旧判红。
+  崩溃 / 等不到 health（没测到耗时）**永远不跳过** —— 那可能是真挂死。
 """
 from __future__ import annotations
 
@@ -55,11 +63,64 @@ def _write(a, out):
     print(json.dumps(out, ensure_ascii=False))
 
 
+def _cpu_busy_pct(sample_s: float = 0.25):
+    """整机 CPU 占用百分比（Windows，只用 stdlib；非 Windows 返回 None）。
+
+    用 GetSystemTimes 的 idle/kernel/user 增量算 busy = 1 - idle/(kernel+user)。
+    与 PowerShell 的 LoadPercentage 不同，这是**区间均值**，更适合判断
+    「这次冷启动测量期间机器是否被别的推理任务占住」。
+    """
+    if sys.platform != "win32":
+        return None
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class _FT(ctypes.Structure):
+            _fields_ = [("lo", wintypes.DWORD), ("hi", wintypes.DWORD)]
+
+        def _read():
+            i, k, u = _FT(), _FT(), _FT()
+            if not ctypes.windll.kernel32.GetSystemTimes(
+                    ctypes.byref(i), ctypes.byref(k), ctypes.byref(u)):
+                raise OSError("GetSystemTimes failed")
+            q = lambda f: (f.hi << 32) | f.lo  # noqa: E731
+            return q(i), q(k), q(u)
+
+        i0, k0, u0 = _read()
+        time.sleep(max(0.0, float(sample_s)))
+        i1, k1, u1 = _read()
+        di, dk, du = i1 - i0, k1 - k0, u1 - u0
+        total = dk + du
+        if total <= 0:
+            return None
+        return round(max(0.0, min(100.0, (total - di) * 100.0 / total)), 1)
+    except Exception:  # noqa: BLE001 —— 量不到负载不该让检查失败
+        return None
+
+
+def _wait_quiet(threshold: float, wait_s: float, log) -> float:
+    """测量前等机器安静（最多 wait_s 秒）；返回等待后的 busy%（量不到为 None）。"""
+    busy = _cpu_busy_pct()
+    t0 = time.time()
+    while busy is not None and busy >= threshold and time.time() - t0 < wait_s:
+        time.sleep(min(2.0, max(0.2, wait_s - (time.time() - t0))))
+        busy = _cpu_busy_pct()
+    if busy is not None and busy >= threshold:
+        log.append("机器忙 → 实测仍按忙处理（cpu=%.1f%% ≥ %.1f%%）"
+                   % (busy, threshold))
+    return busy
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--budget", type=float, default=10.0)
     ap.add_argument("--attempts", type=int, default=2)
     ap.add_argument("--json-out", default=str(OUT))
+    ap.add_argument("--busy-pct", type=float, default=55.0,
+                    help="整机 CPU 忙阈值(%%)：达到即视为本次冷启动测量不可信")
+    ap.add_argument("--busy-wait-s", type=float, default=6.0,
+                    help="测量前等机器安静的最长秒数")
     a = ap.parse_args()
     env = dict(os.environ); env.update({"PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"})
     tok_path = ROOT / "dgtf_memory" / ".access_token"
@@ -78,6 +139,9 @@ def main() -> int:
                    "interpreter": None, "interpreter_probes": probes[-6:],
                    "budget_s": a.budget, "at": time.strftime("%Y-%m-%dT%H:%M:%S")})
         return 0
+
+    busy_log = []
+    busy_before = _wait_quiet(a.busy_pct, a.busy_wait_s, busy_log)
 
     attempts = []
     detail = []
@@ -145,12 +209,31 @@ def main() -> int:
 
     good = [x for x in attempts if x is not None]
     best = min(good) if good else None
+    busy_after = _cpu_busy_pct()
     ok = best is not None and best <= a.budget
-    _write(a, {"schema": "dgtf.app_startup_budget.v1", "ok": ok, "skipped": False,
-               "startup_s": best, "attempts": attempts, "attempt_detail": detail,
-               "interpreter": server_py, "budget_s": a.budget,
-               "at": time.strftime("%Y-%m-%dT%H:%M:%S")})
-    return 0 if ok else 1
+    # 只跳过「确实测到了耗时、但测量前机器本来就忙」的情况；
+    # 崩溃 / 等不到 health（best 为空）一律不跳过 —— 那可能是真挂死。
+    over = best is not None and best > a.budget
+    skipped_busy = bool(over and busy_before is not None
+                        and busy_before >= a.busy_pct)
+    verdict = "pass" if ok else ("skipped_busy" if skipped_busy else "over_budget")
+    out = {"schema": "dgtf.app_startup_budget.v1", "ok": ok,
+           "skipped": skipped_busy, "verdict": verdict,
+           "startup_s": best, "attempts": attempts, "attempt_detail": detail,
+           "interpreter": server_py, "budget_s": a.budget,
+           "cpu_busy_before_pct": busy_before,
+           "cpu_busy_after_pct": busy_after,
+           "busy_threshold_pct": a.busy_pct,
+           "at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    if skipped_busy:
+        out["skip_reason"] = (
+            "machine_busy：测量前整机 CPU %.1f%% ≥ %.1f%%，本次冷启动 %.2fs "
+            "超预算不可信（门禁放行，需空闲重测；不冒充达标）"
+            % (busy_before, a.busy_pct, best))
+    if busy_log:
+        out["busy_log"] = busy_log[-4:]
+    _write(a, out)
+    return 0 if (ok or skipped_busy) else 1
 
 
 if __name__ == "__main__":
