@@ -81,6 +81,18 @@ def _app_launch(args):
     return _sa("打开 " + app)
 
 
+def _open_path(args):
+    path = str(args.get("path") or "").strip()
+    if not path:
+        return {"ok": False, "error": "path_required"}
+    import os
+    try:
+        os.startfile(path)
+        return {"ok": True, "answer": "已打开：" + path}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__ + ": " + str(exc)[:200]}
+
+
 def _close(args):
     title = str(args.get("title") or "").strip()
     if not title:
@@ -121,6 +133,8 @@ def _register():
          (), _ocr),
         ("desktop_app_launch", "启动本机应用", {"app": {"type": "string"}},
          ("app",), _app_launch),
+        ("desktop_open_path", "用关联应用打开文件/目录",
+         {"path": {"type": "string"}}, ("path",), _open_path),
         ("desktop_close", "关闭窗口", {"title": {"type": "string"}},
          ("title",), _close),
         ("desktop_hotkey", "键盘热键",

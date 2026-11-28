@@ -18,7 +18,7 @@ class TestMCPDesktop(unittest.TestCase):
             names = {t.get("name") for t in tools}
             for n in ("desktop_windows", "desktop_click", "desktop_type",
                       "desktop_capture", "desktop_hotkey", "desktop_close",
-                      "desktop_shell"):
+                      "desktop_open_path", "desktop_shell"):
                 self.assertIn(n, names)
             r = c.call_tool("desktop_windows", {})
             self.assertTrue(r.get("ok"), r)
