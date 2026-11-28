@@ -12,7 +12,7 @@
 |---|---|---|---|
 | 1 | ports_required | PASS | 8080/8081/11434/8774/8765 全开 |
 | 2 | retired_0_5b | PASS | 8772/8773 关闭 |
-| 3 | app_health | PASS | 2.16.128，hybrid，local off |
+| 3 | app_health | PASS | 2.16.129，hybrid，local off |
 | 4 | ecosystem | PASS | 10/10，blocking=[] |
 | 5 | lane_simple | PASS | 简单任务 → 8081/4B |
 | 6 | lane_complex | PASS | 复杂任务 → 8080/35B |
@@ -24,7 +24,7 @@
 | 12 | micro_agents | PASS | 0.1.0 / 8 tools |
 | 13 | sa_global_lane | PASS | 8080 / qwen3.6-35b-a3b |
 | 14 | headless | PASS | 全链路可见窗口=0 |
-| 15 | local_only_guard | PASS | hybrid 下 backend_router 不回 cloud；兜底 URL 本地 |
+| 15 | three_lane_hybrid | PASS | local_hybrid + remote + dsh + workbuddy 共存；cloud/external 开关生效 |
 | 16 | retired_ports | PASS | 0.5B 端口无监听 |
 
 证据：[hybrid_global_compat_latest.json](<docs/reports/hybrid_global_compat_latest.json>)
@@ -77,10 +77,15 @@
 
 - `fast_gate.py`：**PASS 42 / FAIL 0**。
 - `hybrid_smoke_test.py`：**PASS 4/4**。
-- `hybrid_finalize.py --min-samples 60`：**FINAL ACCEPTANCE PASS**，D1–D10 + 全局兼容 4/4 步全 PASS。
+- `hybrid_finalize.py --min-samples 60`：**FINAL ACCEPTANCE PASS**，长稳 + 冒烟 + D1–D10 + 全局兼容 16/16 + 基础模型 8/8 五步全 PASS。
 - 长稳 run8：65 采样、required/app/watchdog 100%、incidents=0。
 
-## 6.1 纯本地硬门
+## 6.1 三车道 hybrid 与纯本地硬门
+
+- `test_hybrid_all_lanes.py`：PASS。默认 local_hybrid + remote + dsh + workbuddy 全注册；
+  `DGTF_DISABLE_CLOUD` 只关云、`DGTF_DISABLE_EXTERNAL` 只关外部、`DGTF_LOCAL_ONLY` 只留本地。
+- `DGTF_LLM_LANE=cloud` 时 `llm_credentials.base_url()` 走云 API；默认 local。
+### 纯本地硬门（显式 `DGTF_LOCAL_ONLY=1`）
 
 - `scripts/test_local_only_guard.py`：PASS。
 - local-only registry 名称：actions/dry/engine/local_hybrid/mission/planned_actions；无 remote/dsh/deepseek_web/workbuddy。

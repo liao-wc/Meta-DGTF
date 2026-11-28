@@ -95,6 +95,12 @@ def deployment() -> dict:
             out["policy"] = pcy
         out["auto"] = _flag(raw.get("auto", "0"))
         out["global_overlay"] = _flag(raw.get("global_overlay", "0"))
+        for _k in ("cloud_enabled", "external_enabled", "local_only"):
+            if _k in raw:
+                out[_k] = _flag(raw.get(_k))
+        _lane = str(raw.get("llm_lane") or "").strip().lower()
+        if _lane in ("local", "cloud", "auto"):
+            out["llm_lane"] = _lane
         out["updated_at"] = raw.get("updated_at")
         return out
     except Exception:
@@ -108,7 +114,9 @@ def deployed() -> dict:
 
 def set_deploy(mode: str = "hybrid", auto: bool = True,
                policy: str = "balanced", upstream: str = "legacy",
-               global_overlay: bool = True, note: str = "") -> dict:
+               global_overlay: bool = True, note: str = "",
+               cloud_enabled: bool = True, external_enabled: bool = True,
+               local_only: bool = False, llm_lane: str = "local") -> dict:
     """写部署模式文件（原子替换）；下一条 App 请求即生效，无需重启。"""
     m = str(mode or "legacy").strip().lower()
     if m not in ("legacy", "hybrid"):
@@ -119,9 +127,16 @@ def set_deploy(mode: str = "hybrid", auto: bool = True,
     pc = str(policy or "balanced").strip().lower()
     if pc not in ("quality", "latency", "balanced"):
         raise ValueError("policy must be quality|latency|balanced")
+    _lane = str(llm_lane or "local").strip().lower()
+    if _lane not in ("local", "cloud", "auto"):
+        raise ValueError("llm_lane must be local|cloud|auto")
     state = {"schema": "hybrid_chain_mode_v1", "mode": m,
              "auto": bool(auto), "policy": pc, "upstream": u,
              "global_overlay": bool(global_overlay),
+             "cloud_enabled": bool(cloud_enabled),
+             "external_enabled": bool(external_enabled),
+             "local_only": bool(local_only),
+             "llm_lane": _lane,
              "note": str(note or ""), "updated_at": time.time(),
              "updated_iso": time.strftime("%Y-%m-%dT%H:%M:%S")}
     p = mode_file()

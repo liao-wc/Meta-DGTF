@@ -197,21 +197,20 @@ def main():
     except Exception as e:
         _rec("sa_global_lane", False, error=f"{type(e).__name__}: {e}")
 
-    # 纯本地硬门：hybrid 下不得回退云
+    # 三车道 hybrid：本地 + 外部工具 + 云 API 都可用；local-only 是显式模式
     try:
         from dgtf_app import local_only as _lo
-        from dgtf_app import backend_router as _br
-        _pts = {"cloud": {"quality_mean": 0.99, "n": 99, "tokens_mean": 100},
-                "hybrid": {"quality_mean": 0.10, "n": 99, "tokens_mean": 999}}
-        _br_res = _br.select_backend(tier="quality", local_ok=True, points=_pts)
-        _rec("local_only_guard", bool(_lo.enabled())
-             and _br_res.get("backend") != "cloud"
-             and "local-only" in str(_br_res.get("reason")),
-             local_only=_lo.enabled(), backend=_br_res.get("backend"),
-             reason=_br_res.get("reason"),
-             local_base=_lo.local_base())
+        from dgtf_super_agent.src.backend_impls import build_registry as _build_reg
+        _names = set(_build_reg({}).names())
+        _rec("three_lane_hybrid", (not _lo.local_only())
+             and _lo.cloud_enabled() and _lo.external_enabled()
+             and "local_hybrid" in _names and "remote" in _names
+             and "dsh" in _names,
+             local_only=_lo.local_only(), cloud=_lo.cloud_enabled(),
+             external=_lo.external_enabled(), llm_lane=_lo.llm_lane(),
+             registry=sorted(_names), local_base=_lo.local_base())
     except Exception as e:
-        _rec("local_only_guard", False, error=f"{type(e).__name__}: {e}")
+        _rec("three_lane_hybrid", False, error=f"{type(e).__name__}: {e}")
 
     # 无头：链路端口 PID 无可见窗口
     pids = _pid_ports()

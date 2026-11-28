@@ -1,4 +1,4 @@
-# Meta-DGTF 纯本地混合生态链路 · 混合系统模式部署（2026-11-28）
+# Meta-DGTF 三车道混合生态链路 · 混合系统模式部署（2026-11-28）
 
 > **2026-11-28 04:30 严格打法迁移**：0.5B 已停，快速通道改 Qwen3-4B + Ollama（CPU pinned），
 > 主推理改 35B CUDA MoE offload；wackMall-hybrid 本地构建中。详见

@@ -18,6 +18,7 @@
 【引擎 V2.4.3｜2026-11-25｜元层补刀：主调用零产出时只问决策，crystallize 0.5→0.75】
 【引擎 V2.4.2｜2026-11-25｜resume-ckpt 真正生效：断点续跑不再重跑已完成层】
 【引擎 V2.4.1｜2026-11-23｜当前生产引擎】
+【App 2.16.129｜2026-11-28｜Three-lane hybrid: local + external + cloud】
 【App 2.16.128｜2026-11-28｜Unify Meta-DGTF naming, WorkBuddy only for real tools】
 【App 2.16.127｜2026-11-28｜Local-only hybrid hard gate】
 【App 2.16.126｜2026-11-28｜Global hybrid dynamic routing + 15-item compat】

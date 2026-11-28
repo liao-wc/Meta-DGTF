@@ -109,6 +109,9 @@ docs/abrun_*.log
 # A/B 探针 JSON（数值已汇总进 docs/ab_results.jsonl）
 docs/probe_*.json
 !docs/probe_cover_audit_*.json
+# README 数字校验所依赖的探针/方差证据（可复现，随仓库分发）
+!docs/probe_layer_goals_latest.json
+!docs/probe_variance_20261030.json
 
 # ── 2026-10-25 第二轮：本地模型证据与用户上传文件 ─────────────────────
 # ① 第一轮失败适配器的留档（截断训练；权重按项目口径不入库，config/README 也不跟库）

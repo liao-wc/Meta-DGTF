@@ -44,29 +44,32 @@
 - 安全/质量：LodeDB 必须 cuda；Forge 护栏；SA 32 chat golden、11 层契约、engine takeover 不回归。
 - 无头：所有链路 PID 可见窗口为 0；D10。
 
-## 5.1 纯本地硬门（2026-11-28 新增）
+## 5.1 三车道 hybrid（2026-11-28 最新）
 
-- hybrid 部署默认 local_only 生效；仅 DGTF_ALLOW_CLOUD=1 人工放行才允许云。
-- backend_router.select_backend 在 local-only 下直接返回 hybrid/local，不再因深链路/fast/证据不足回 cloud。
-- SA build_registry 在 local-only 下只注册 actions/dry/engine/mission/planned_actions/local_hybrid；
-  remote/dsh/deepseek_web/workbuddy 云后端不注册。
-- LocalHybridBackend 按任务复杂度直连 Forge 4B / wackMall 35B；实测 answer="2"。
-- llm_credentials、SA llm.py、external_api、isolated_worker 的兜底 URL 不再落云。
+- 默认 hybrid = **本地 + 外部工具 + 云 API** 三车道全部参与，本地优先；不再默认 local-only。
+- 部署字段：`cloud_enabled` / `external_enabled` / `local_only` / `llm_lane`；
+  env：`DGTF_ALLOW_CLOUD` / `DGTF_DISABLE_CLOUD` / `DGTF_DISABLE_EXTERNAL` /
+  `DGTF_LOCAL_ONLY` / `DGTF_LLM_LANE`。
+- `LocalHybridBackend` 在 hybrid 下始终注册；SA registry 按车道开关注册
+  remote/dsh/workbuddy/deepseek_web（默认全开）。
+- 本地 LLM 默认 `llm_lane=local`；`DGTF_LLM_LANE=cloud` 显式走云 API。
+- 纯本地硬门仍保留：`DGTF_LOCAL_ONLY=1` → 只注册本地后端，云/外部禁用。
 
 ## 6. 测试矩阵（本轮实测）
 
 | 组 | 用例 | 结果 |
 |---|---|---|
 | 全局兼容 | `hybrid_global_compat_check.py` 16 项 | PASS 16/16 |
-| 纯本地硬门 | `test_local_only_guard.py` | PASS（无云后端注册；4B answer=2） |
+| 三车道 hybrid | `test_hybrid_all_lanes.py` | PASS（local_hybrid + remote + dsh + workbuddy 共存） |
+| 纯本地硬门 | `test_local_only_guard.py` | PASS（显式 LOCAL_ONLY 时只留本地；4B answer=2） |
 | 基础模型 | `base_model_compat_check.py` 8 项 | PASS（35B/4B chat/stream/JSON/4B CPU pinned） |
 | 混合/Meta-DGTF | hybrid_chain / select_failover / ecosystem / watchdog / supervisor / deploy_mode / skills / lodedb | PASS 8/8 |
 | SA/引擎 | architecture_contract / engine_takeover / dispatch / chat_parity(32) / official / all_capabilities / engine_bridge / minimal_wiring | PASS 8/8 |
 | SA 扩展 | arch_e2e / run_contract / process_view / daemon_supervisor / vision / voice_webtools / autonomy_gaps | PASS 7/7 |
-| 真实故障注入 | kill 8080 → 回退 → 44s 恢复 → 回 llama | PASS |
+| 真实故障注入 | kill 8080 → 回退 → 32.8–138s 恢复 → 回 llama | PASS |
 | 全项目 gate | `fast_gate.py` | PASS 42 / FAIL 0 |
 | 冒烟 | 四行 | PASS 4/4 |
-| 最终验收 | D1–D10 + 全局兼容 | PASS |
+| 最终验收 | 长稳 + 冒烟 + D1–D10 + 全局兼容 + 基础模型 | PASS |
 
 ## 7. 边界
 

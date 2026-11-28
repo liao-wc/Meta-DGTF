@@ -19,13 +19,27 @@ CODEBUDDY_REL = "E:/workbuddy/resources/app.asar.unpacked/cli/bin/codebuddy"
 ROOT = Path(__file__).resolve().parent.parent.parent
 
 
-def _local_only() -> bool:
-    """hybrid 部署默认纯本地：不注册/不选用云后端。"""
+def _lane_policy():
+    """返回 (local_only, cloud_enabled, external_enabled, hybrid_mode)。"""
     try:
         from dgtf_app import local_only as _lo
-        return bool(_lo.enabled())
+        lo, ce, ee = bool(_lo.local_only()), bool(_lo.cloud_enabled()), bool(_lo.external_enabled())
     except Exception:  # noqa: BLE001
-        return False
+        lo, ce, ee = False, True, True
+    try:
+        from dgtf_app import hybrid_chain as _hc
+        hm = _hc.mode() == "hybrid"
+    except Exception:  # noqa: BLE001
+        hm = False
+    return lo, ce, ee, hm
+
+
+def _local_only() -> bool:
+    return _lane_policy()[0]
+
+
+def _hybrid_mode() -> bool:
+    return _lane_policy()[3]
 
 
 def codebuddy_exe() -> Path:
@@ -261,7 +275,7 @@ class LocalHybridBackend(BackendPort):
     kind = KIND_CHAT
     capabilities = ("chat",)
     cost = COST_LOCAL
-    quality = 3
+    quality = 4
 
     def available(self, ctx):
         try:
@@ -931,15 +945,22 @@ def build_registry(ctx: dict = None) -> BackendRegistry:
     # ★ 2026-11-17：引擎后端。SA 终于能触发 DGTF 引擎（研究/对撞/元），
     #   产物落 outputs/ 并带 .sa_link.json 旁路 ⇒ 可反查触发它的会话。
     r.register(EngineBackend())
-    if _local_only():
-        # 纯本地：只注册本地 chat/engine/actions/mission；云/DSH/WorkBuddy 一律不注册
+    _lo, _ce, _ee, _hm = _lane_policy()
+    if _hm:
+        # 三车道 hybrid：本地 chat 与外部/云并存，默认本地优先
         r.register(LocalHybridBackend())
+    if _lo:
+        # 纯本地硬门：只留本地后端
         return r
-    r.register(DeepSeekWebBackend(wait_s=_wait))
-    r.register(LocalBackend())
-    r.register(WorkBuddyChatBackend())
-    r.register(WorkBuddyToolsBackend())
-    r.register(WorkBuddyWebBackend(wait_s=_wait))
-    r.register(DSHBackend())
-    r.register(RemoteBackend())
+    if _ce:
+        r.register(DeepSeekWebBackend(wait_s=_wait))
+        r.register(RemoteBackend())
+    if _ee:
+        r.register(WorkBuddyChatBackend())
+        r.register(WorkBuddyToolsBackend())
+        r.register(WorkBuddyWebBackend(wait_s=_wait))
+        r.register(DSHBackend())
+    # LocalBackend(8773) 是旧 QA 校验器，不是通用 chat；只在 legacy 注册
+    if not _hm:
+        r.register(LocalBackend())
     return r
