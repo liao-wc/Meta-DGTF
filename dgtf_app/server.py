@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.139"
+APP_VERSION = "2.16.141"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -20288,6 +20288,31 @@ def _fidelity_status():
 _DASH_BUILD_LOCK = __import__("threading").Lock()
 
 
+def _dashboard_fidelity_view(f: dict) -> dict:
+    """读数台 fidelity 摘要：保留全部主张行，但截断长文本，避免 112KB 账单。"""
+    try:
+        out = dict(f or {})
+        rows = out.get("claims_rows")
+        if isinstance(rows, list):
+            slim = []
+            for r in rows:
+                if not isinstance(r, dict):
+                    continue
+                slim.append({
+                    "id": str(r.get("id") or "")[:40],
+                    "status": str(r.get("status") or "")[:40],
+                    "claim": str(r.get("claim") or "")[:160],
+                    "op": str(r.get("op") or "")[:120],
+                    "evidence": str(r.get("evidence") or "")[:120],
+                })
+            out["claims_total"] = len(slim)
+            out["claims_truncated"] = len(slim) > 100
+            out["claims_rows"] = slim[:100]
+        return out
+    except Exception:
+        return f or {}
+
+
 def _dashboard_task_view(t: dict) -> dict:
     """读数台任务摘要：只保留首屏字段，避免 opts/cmd/mode.reason 把 payload 撑爆。"""
     t = dict(t or {})
@@ -20320,7 +20345,7 @@ def _dashboard_payload_build():
                        for x in (runner.list_tasks() or [])[:20]]
         _d["router"] = _router_status()
         _d["real_evidence"] = _real_evidence()
-        _d["fidelity"] = _fidelity_status()
+        _d["fidelity"] = _dashboard_fidelity_view(_fidelity_status())
         try:
             _d["dsh_sessions"] = _list_dsh_sessions(20)
         except Exception:

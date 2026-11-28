@@ -3946,6 +3946,143 @@ function loadSaVizApprovalDetail(key) {
 function toggleSaViz(show) {
   try { openSheet('sa-viz'); } catch (_) {}
 }
+
+/* ── DNT 控制面：POST /api/dnt/plan（纯函数，不调 LLM、不写状态）──────── */
+function dntStateText(st) {
+  return st === 'commit' ? 'commit · 证据充分'
+    : (st === 'pending' ? 'pending · 证据偏弱' : 'undecided · 缺机器证据');
+}
+function dntEvidenceList(raw) {
+  const txt = String(raw || '').trim();
+  if (!txt) return [];
+  if (txt.charAt(0) === '[') {
+    try {
+      const arr = JSON.parse(txt);
+      if (Array.isArray(arr)) return arr.map(function (x) {
+        return typeof x === 'string' ? x : JSON.stringify(x);
+      }).filter(function (x) { return String(x || '').trim(); });
+    } catch (_) {}
+  }
+  return txt.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+}
+function dntUseCurrentTask() {
+  let q = '';
+  try { q = String(window.__saLastQuestion || '').trim(); } catch (_) {}
+  if (!q) { try { q = String(_saCurrentQuestion() || '').trim(); } catch (_) {} }
+  if (!q) {
+    const t = String((document.getElementById('rl-question') || {}).textContent || '').trim();
+    if (t && t.indexOf('sa-') !== 0) q = t;
+  }
+  const el = document.getElementById('dnt-task');
+  if (el) {
+    el.value = q;
+    el.focus();
+    try { el.setSelectionRange(el.value.length, el.value.length); } catch (_) {}
+  }
+  if (q && window.__saToast) window.__saToast('已读取当前任务');
+  return q;
+}
+async function runDntPlan() {
+  const taskEl = document.getElementById('dnt-task');
+  const evEl = document.getElementById('dnt-evidence');
+  const resEl = document.getElementById('dnt-result');
+  const stEl = document.getElementById('dnt-status');
+  const btn = document.getElementById('dnt-run');
+  if (!taskEl || !resEl || window.__dntBusy) return;
+  const task = String(taskEl.value || '').trim();
+  if (!task) {
+    if (stEl) stEl.textContent = '请先填写任务';
+    taskEl.focus();
+    return;
+  }
+  const evidence = dntEvidenceList(evEl ? evEl.value : '');
+  window.__dntBusy = true;
+  if (btn) btn.disabled = true;
+  if (stEl) stEl.textContent = '判定中…';
+  resEl.className = 'sa-viz-empty';
+  resEl.textContent = '正在调用 /api/dnt/plan…';
+  try {
+    const d = await api('/api/dnt/plan', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        task: task, evidence: evidence,
+        tau_commit: 0.55, tau_pending: 0.20, patience: 2,
+      }),
+    });
+    if (!d || d.ok === false) throw new Error((d && d.error) || 'DNT 判定失败');
+    const tr = (d && d.trace) || {};
+    const st = String((d && d.state) || tr.state || 'undecided');
+    const sup = Number((d && d.support) != null ? d.support : tr.support) || 0;
+    const pct = Math.max(0, Math.min(100, Math.round(sup * 100)));
+    const amp = tr.amp || {}, vd = tr.void || {}, ing = tr.ing || {}, all = tr.all || {};
+    const conf = Array.isArray(tr.conflicts) ? tr.conflicts : [];
+    const terms = Array.isArray(amp.terms) ? amp.terms : [];
+    const slots = Array.isArray(all.slots) ? all.slots : [];
+    const meta = [
+      String(tr.schema || 'dnt_phase_trace_v1'),
+      'task_hash ' + String(tr.task_hash || ''),
+      'phase ' + String(tr.phase || d.phase || 'soft'),
+    ].join(' · ');
+    const rows = [
+      ['&amp; 双流 Δ', 'delta_proxy <code>' + esc(Number(amp.delta_proxy != null ? amp.delta_proxy : sup).toFixed(2)) + '</code> · n_docs <code>' + esc(String(amp.n_docs != null ? amp.n_docs : evidence.length)) + '</code> · terms ' + esc(terms.join(' / ') || '—')],
+      ['0 空位', 'a_void_proxy <code>' + esc(Number(vd.a_void_proxy != null ? vd.a_void_proxy : (1 - sup)).toFixed(2)) + '</code> · undecided <code>' + (vd.undecided ? 'true' : 'false') + '</code>'],
+      ['1 Commit Head', 'state <code>' + esc(st) + '</code> · support <code>' + esc(sup.toFixed(2)) + '</code>'],
+      ['ing 新颖性停机', 'stop <code>' + (ing.stop ? 'true' : 'false') + '</code> · rounds <code>' + esc(String(ing.rounds != null ? ing.rounds : 0)) + '</code> · new <code>' + esc(String(ing.new_signals != null ? ing.new_signals : 0)) + '</code> · patience <code>' + esc(String(ing.patience != null ? ing.patience : 2)) + '</code>'],
+      ['/ 相位', 'phase <code>' + esc(String(tr.phase || 'soft')) + '</code> · ' + (String(tr.phase || '') === 'hard' ? '有证据，可给确定值' : (sup > 0 ? '证据未达 commit 阈值，许可悬置' : '缺证据，许可悬置'))],
+      ['(all) 广播瓶颈', 'slots <code>' + slots.length + '/' + esc(String(all.n_evidence != null ? all.n_evidence : evidence.length)) + '</code> · rowsum <code>' + esc(Number(all.rowsum || 0).toFixed(2)) + '</code> · provenance_same_source <code>' + (all.provenance_same_source ? 'true' : 'false') + '</code>'],
+      ['冲突 / 悬置', conf.length ? esc(conf.map(function (x) {
+        return (x && (x.claim || x.status || JSON.stringify(x))) || '';
+      }).join(' | ')) : '无'],
+    ];
+    resEl.className = '';
+    resEl.innerHTML =
+      '<div class="dnt-summary">'
+      + '<span class="dnt-badge ' + esc(st) + '">' + esc(dntStateText(st)) + '</span>'
+      + '<span class="dnt-meta">support <b>' + esc(sup.toFixed(4)) + '</b></span>'
+      + '<span class="dnt-meta">' + esc(meta) + '</span>'
+      + '</div>'
+      + '<div class="sa-viz-bar-label"><span>证据支撑度</span><span>' + pct + '%</span></div>'
+      + '<div class="dnt-meter ' + esc(st) + '"><i style="width:' + pct + '%"></i></div>'
+      + '<div class="sa-viz-kpis">'
+      + '<div class="sa-viz-kpi"><b>' + esc(sup.toFixed(2)) + '</b><span>支撑度 support</span></div>'
+      + '<div class="sa-viz-kpi"><b>' + esc(Number(vd.a_void_proxy != null ? vd.a_void_proxy : (1 - sup)).toFixed(2)) + '</b><span>空位 a_void</span></div>'
+      + '<div class="sa-viz-kpi"><b>' + evidence.length + '</b><span>机器证据</span></div>'
+      + '<div class="sa-viz-kpi"><b>' + (ing.stop ? '停' : '续') + '</b><span>新颖性停机</span></div>'
+      + '</div>'
+      + '<div class="dnt-rows">' + rows.map(function (r) {
+        return '<div class="dnt-row"><b>' + r[0] + '</b><span>' + r[1] + '</span></div>';
+      }).join('') + '</div>'
+      + '<details class="dnt-prompt"><summary>相位 prompt（/ 原语）</summary><pre>'
+      + esc(String(d.prompt || '')) + '</pre></details>';
+    if (stEl) stEl.textContent = '判定完成 · ' + st + ' · support ' + sup.toFixed(4);
+  } catch (e) {
+    resEl.className = 'dnt-error';
+    resEl.textContent = 'DNT 判定失败：' + String((e && e.message) || e);
+    if (stEl) stEl.textContent = '判定失败';
+  } finally {
+    window.__dntBusy = false;
+    if (btn) btn.disabled = false;
+  }
+}
+function bindDntPlane() {
+  if (window.__dntPlaneBound) return;
+  window.__dntPlaneBound = true;
+  const run = document.getElementById('dnt-run');
+  const use = document.getElementById('dnt-use-current');
+  if (run) run.addEventListener('click', runDntPlan);
+  if (use) use.addEventListener('click', dntUseCurrentTask);
+  ['dnt-task', 'dnt-evidence'].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        runDntPlan();
+      }
+    });
+  });
+}
+
 async function loadSaViz(force) {
   const page = document.querySelector('#sa-viz');
   if (!page || !page.classList.contains('active')) return;
@@ -3973,7 +4110,7 @@ async function loadSaViz(force) {
     });
     let _savedTab = 'overview';
     try { _savedTab = localStorage.getItem('sa_viz_tab') || 'overview'; } catch (_) {}
-    if (['overview', 'exec', 'quality', 'resources'].indexOf(_savedTab) < 0) {
+    if (['overview', 'exec', 'quality', 'resources', 'dnt'].indexOf(_savedTab) < 0) {
       _savedTab = 'overview';
     }
     switchSaVizTab(_savedTab);
@@ -4009,6 +4146,7 @@ async function loadSaViz(force) {
       });
     }
   }
+  try { bindDntPlane(); } catch (_) {}
   const _vizTab = page.querySelector('.sa-viz-tabs .pill.on');
   const _vizGroup = _vizTab ? _vizTab.getAttribute('data-sa-viz-tab') : 'overview';
   if (!window.__saVizHydrated) {
@@ -10750,9 +10888,12 @@ function renderDash(d) {
     }
     let _fidRows = '';
     const _cr = _fid.claims_rows || [];
+    const _crTotal = _fid.claims_total != null ? _fid.claims_total : _cr.length;
     if (_cr.length) {
       _fidRows = '<details class="dash-fid-details"><summary>主张明细 · '
-        + esc(String(_cr.length)) + ' 条（机制/部分/思辨）</summary><div>';
+        + esc(String(_crTotal)) + ' 条（机制/部分/思辨）'
+        + (_fid.claims_truncated ? ' · 仅展示前 ' + esc(String(_cr.length)) + ' 条' : '')
+        + '</summary><div>';
       _cr.forEach(function (r) {
         _fidRows += '<div class="stat-row"><span class="stat-k">'
           + esc(String(r.id || '') + ' · ' + String(r.status || ''))
