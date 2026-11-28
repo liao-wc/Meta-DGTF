@@ -1,0 +1,66 @@
+{
+ "ok": true,
+ "samples": 20,
+ "versions": [
+  "2.16.145"
+ ],
+ "last": [
+  {
+   "at": "2026-11-29T06:43:18",
+   "ok": true,
+   "version": "2.16.145",
+   "warnings": [],
+   "storage": {
+    "ok": true,
+    "present": true,
+    "age_s": 889.9,
+    "goals": 449,
+    "memory": 1342,
+    "audit": 5174
+   },
+   "bg_errors": {
+    "ok": true,
+    "count": 0,
+    "last": ""
+   }
+  },
+  {
+   "at": "2026-11-29T06:43:33",
+   "ok": true,
+   "version": "2.16.145",
+   "warnings": [],
+   "storage": {
+    "ok": true,
+    "present": true,
+    "age_s": 889.9,
+    "goals": 449,
+    "memory": 1342,
+    "audit": 5174
+   },
+   "bg_errors": {
+    "ok": true,
+    "count": 0,
+    "last": ""
+   }
+  },
+  {
+   "at": "2026-11-29T06:43:48",
+   "ok": true,
+   "version": "2.16.145",
+   "warnings": [],
+   "storage": {
+    "ok": true,
+    "present": true,
+    "age_s": 917.9,
+    "goals": 449,
+    "memory": 1342,
+    "audit": 5174
+   },
+   "bg_errors": {
+    "ok": true,
+    "count": 0,
+    "last": ""
+   }
+  }
+ ]
+}
