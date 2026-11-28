@@ -118,7 +118,18 @@ def main() -> int:
        "pending=%d knowledge=%d" % (len(pending_other), len(pending_kn)), hard=False)
     # 6 local service
     code, body, ms = _req(LOCAL + "/health", timeout=3)
-    ck("本地模型服务 /health", code == 200, "code=%s" % code, hard=False)
+    if code != 200:
+        # App 2.16.125 起 legacy 0.5B 8772 已退役；hybrid 模式不再要求该端口。
+        _hc = (payloads.get("/api/health") or {})
+        _lc = (_hc.get("local_chain") or {}) if isinstance(_hc, dict) else {}
+        _mode = str((_lc.get("mode") if isinstance(_lc, dict) else "") or "")
+        _legacy_off = (not _lc) or _mode in ("off", "auto", "") or bool(
+            _lc.get("legacy_0_5b_retired") if isinstance(_lc, dict) else False)
+        ck("本地模型服务 /health", bool(_legacy_off),
+           "legacy 8772 off（hybrid）" if _legacy_off else "code=%s" % code,
+           hard=False)
+    else:
+        ck("本地模型服务 /health", True, "code=200", hard=False)
     if code == 200:
         try:
             d = json.loads(body)
