@@ -140,6 +140,12 @@
 - 动作返回 approval_required / “批准 act-” 时，DNT 即使有 output 也判不通过。
 - 回归：dnt rejects pending approval PASS。
 
+### L22 多命令动作保留（已落地）
+- fast_plan shell 不再静默截断分号后的命令。
+- 多段命令合并为同一条 shell，执行前记 multi_command 审计。
+- 破坏性关键字仍对整条命令做风险扫描。
+- 回归：multi-command plan keeps steps PASS。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。

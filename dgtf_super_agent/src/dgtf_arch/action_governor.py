@@ -447,9 +447,19 @@ def fast_plan(task: str):
         m = re.search(r"(?:执行|运行|跑)(?:一下)?\s*(?:命令)?\s*[：:]\s*(.+)$",
                       _goal_part, re.S)
     if m:
-        cmd = m.group(1).strip()
-        cmd = re.split(r"[；;。]|并把|并返回|然后|，并|\s+并", cmd)[0].strip()
-        cmd = re.sub(r"(?:确认执行|绝对强制|强制执行)+\s*$", "", cmd).strip()
+        raw = m.group(1).strip()
+        parts = [x.strip() for x in re.split(r"[；;]", raw) if x.strip()]
+        parts = [re.sub(r"(?:确认执行|绝对强制|强制执行)+\s*$", "", x).strip()
+                 for x in parts]
+        parts = [x for x in parts if x]
+        if len(parts) > 1:
+            try:
+                _audit({"event": "multi_command", "steps": len(parts)})
+            except Exception:  # noqa: BLE001
+                pass
+            cmd = "; ".join(parts)
+        else:
+            cmd = parts[0] if parts else ""
         if cmd:
             return {"tool": "shell", "args": {"command": cmd, "timeout": 60},
                     "reason": "fast:shell"}

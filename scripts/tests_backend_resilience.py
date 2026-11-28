@@ -203,6 +203,13 @@ def main() -> int:
     ck("optional backend extracts long-task arithmetic",
        _OB._local_deterministic_answer(_long_task) == "2")
 
+    # 2d2b) multi-command fast plan keeps all steps
+    from dgtf_super_agent.src.dgtf_arch import action_governor as _ag
+    _mp = _ag.fast_plan("运行命令：echo A; echo B")
+    ck("multi-command plan keeps steps",
+       _mp.get("tool") == "shell" and ";" in str((_mp.get("args") or {}).get("command") or ""),
+       json.dumps(_mp, ensure_ascii=False))
+
     # 2d3) autonomy runner retrieves memory hits
     from dgtf_super_agent.src.autonomy.runner import _memory_hits as _mh
     ck("runner retrieves memory lessons", bool(_mh(ROOT, "subprocess 解码", 3)))
