@@ -1,19 +1,19 @@
 {
  "ok": true,
- "samples": 20,
+ "samples": 14,
  "versions": [
   "2.16.145"
  ],
  "last": [
   {
-   "at": "2026-11-29T06:43:18",
+   "at": "2026-11-29T06:56:28",
    "ok": true,
    "version": "2.16.145",
    "warnings": [],
    "storage": {
     "ok": true,
     "present": true,
-    "age_s": 889.9,
+    "age_s": 1676.1,
     "goals": 449,
     "memory": 1342,
     "audit": 5174
@@ -25,14 +25,14 @@
    }
   },
   {
-   "at": "2026-11-29T06:43:33",
+   "at": "2026-11-29T06:57:28",
    "ok": true,
    "version": "2.16.145",
    "warnings": [],
    "storage": {
     "ok": true,
     "present": true,
-    "age_s": 889.9,
+    "age_s": 1727.8,
     "goals": 449,
     "memory": 1342,
     "audit": 5174
@@ -44,14 +44,14 @@
    }
   },
   {
-   "at": "2026-11-29T06:43:48",
+   "at": "2026-11-29T06:58:28",
    "ok": true,
    "version": "2.16.145",
    "warnings": [],
    "storage": {
     "ok": true,
     "present": true,
-    "age_s": 917.9,
+    "age_s": 1791.5,
     "goals": 449,
     "memory": 1342,
     "audit": 5174
