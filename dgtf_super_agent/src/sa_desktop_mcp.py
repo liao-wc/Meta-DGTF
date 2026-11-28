@@ -54,14 +54,24 @@ def _type(args):
     return _sa("输入文字：" + str(args.get("text") or ""))
 
 
+def _exec(tool, tool_args):
+    from .dgtf_arch import action_governor as ag
+    from pathlib import Path
+    ok, text, _ev, _a, _r = ag._exec(
+        tool, tool_args, {"permission": "danger-full-access",
+                          "session_id": "mcp-desktop",
+                          "root": str(Path(".").resolve())})
+    return {"ok": bool(ok), "answer": text}
+
+
 def _capture(args):
     path = str(args.get("path") or "").strip()
-    return _sa("截屏" + ((" 保存到：" + path) if path else ""))
+    return _exec("screen_capture", {"path": path} if path else {})
 
 
 def _ocr(args):
     path = str(args.get("path") or "").strip()
-    return _sa("OCR 截图" + (("：" + path) if path else ""))
+    return _exec("screen_ocr", {"path": path} if path else {})
 
 
 def _app_launch(args):
@@ -69,6 +79,13 @@ def _app_launch(args):
     if not app:
         return {"ok": False, "error": "app_required"}
     return _sa("打开 " + app)
+
+
+def _close(args):
+    title = str(args.get("title") or "").strip()
+    if not title:
+        return {"ok": False, "error": "title_required"}
+    return _sa("关闭窗口 " + title)
 
 
 def _hotkey(args):
@@ -104,6 +121,8 @@ def _register():
          (), _ocr),
         ("desktop_app_launch", "启动本机应用", {"app": {"type": "string"}},
          ("app",), _app_launch),
+        ("desktop_close", "关闭窗口", {"title": {"type": "string"}},
+         ("title",), _close),
         ("desktop_hotkey", "键盘热键",
          {"keys": {"type": "array", "items": {"type": "string"}}},
          ("keys",), _hotkey),
