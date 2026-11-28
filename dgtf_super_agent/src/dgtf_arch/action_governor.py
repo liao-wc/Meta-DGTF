@@ -811,6 +811,8 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
         from .. import browser_auto as _ba
         ev = []
         try:
+            if str(os.getenv("DGTF_BROWSER_SUBPROCESS", "")).strip() == "1":
+                raise RuntimeError("forced_subprocess")
             g = _ba.goto(str(args.get("url") or ""))
             ev.append({"type": "browser_goto", "url": str(args.get("url") or ""),
                        "ok": bool(g.get("ok")), "title": g.get("title")})
@@ -837,8 +839,28 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
                        "title": snap.get("title")})
             return bool(snap.get("ok")), "浏览器流程完成：\n" + body, ev, [], risk
         except Exception as exc:  # noqa: BLE001
-            return False, "browser_flow 异常：%s: %s" % (
-                type(exc).__name__, str(exc)[:300]), ev, [], risk
+            # App 进程内 Selenium 偶发 Edge 启动失败；干净子进程兜底。
+            try:
+                import subprocess as _sp
+                import sys as _sys
+                _py = _sys.executable
+                _exe = Path(_py).with_name("python.exe")
+                if _exe.is_file():
+                    _py = str(_exe)
+                _worker = Path(__file__).resolve().parents[3] / "scripts" / "browser_flow_worker.py"
+                _cp = _sp.run([_py, str(_worker), json.dumps(args, ensure_ascii=False)],
+                              capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=90)
+                _data = json.loads((_cp.stdout or "{}").strip().splitlines()[-1])
+                _ev = list(_data.get("evidence") or [])
+                _body = (str(_data.get("title") or "") + "\n"
+                         + str(_data.get("text") or "")[:4000])
+                _ok = bool(_data.get("ok"))
+                return _ok, ("浏览器流程完成：\n" + _body if _ok else
+                             "browser_flow 子进程失败：" + str(_data.get("error") or "")[:300]), _ev, [], risk
+            except Exception as exc2:  # noqa: BLE001
+                return False, "browser_flow 异常：%s: %s" % (
+                    type(exc).__name__, str(exc)[:200] + "; fallback=" + str(exc2)[:200]), ev, [], risk
     if tool.startswith("screen_") or tool.startswith("window_") or tool.startswith("mouse_") or tool.startswith("keyboard_") or tool == "click_target" or tool.startswith("record_") or tool.startswith("ui_") or tool.startswith("vision_") or tool.startswith("browser_") or tool == "app_launch":
         from .. import desktop as _desk
         if tool == "screen_capture":

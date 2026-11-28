@@ -23,7 +23,8 @@ def _headless_default() -> bool:
         "0", "false", "no", "off")
 
 
-PROFILE_DIR = Path(__file__).resolve().parents[2] / "dgtf_memory" / "browser_profile"
+PROFILE_DIR = (Path(__file__).resolve().parents[2]
+               / "dgtf_memory" / "browser_profile" / str(os.getpid()))
 
 
 def _options(headless=False):
