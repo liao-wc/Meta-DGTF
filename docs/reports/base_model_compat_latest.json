@@ -1,9 +1,9 @@
 {
  "schema": "base_model_compat_v1",
  "ok": true,
- "at": 1795844849.290007,
- "at_iso": "2026-11-28T13:47:29",
- "elapsed_s": 4.0,
+ "at": 1795845665.3043153,
+ "at_iso": "2026-11-28T14:01:05",
+ "elapsed_s": 5.9,
  "checks": {
   "main_models": {
    "ok": true,
@@ -14,12 +14,12 @@
   "main_chat": {
    "ok": true,
    "content": "2",
-   "ms": 1042.9
+   "ms": 1143.3
   },
   "main_stream": {
    "ok": true,
    "content": "OK",
-   "ms": 690.1
+   "ms": 1140.6
   },
   "main_json": {
    "ok": true,
@@ -38,12 +38,12 @@
   "fast_chat": {
    "ok": true,
    "content": "2",
-   "ms": 258.1
+   "ms": 263.4
   },
   "fast_stream": {
    "ok": true,
    "content": "OK",
-   "ms": 255.0
+   "ms": 531.1
   },
   "fast_cpu_pinned": {
    "ok": true,

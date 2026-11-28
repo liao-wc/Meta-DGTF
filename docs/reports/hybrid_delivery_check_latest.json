@@ -1,7 +1,7 @@
 {
  "schema": "hybrid_delivery_check_v1",
- "at": 1795844834.8906837,
- "at_iso": "2026-11-28T13:47:14",
+ "at": 1795845646.8761923,
+ "at_iso": "2026-11-28T14:00:46",
  "ok": true,
  "fails": [],
  "rows": [
@@ -18,7 +18,7 @@
   {
    "id": "D3",
    "ok": true,
-   "detail": "ok=True version=2.16.128/2.16.128 local_mode=off local=None/None"
+   "detail": "ok=True version=2.16.129/2.16.129 local_mode=off local=None/None"
   },
   {
    "id": "D4",
@@ -48,14 +48,14 @@
   {
    "id": "D9",
    "ok": true,
-   "detail": "state_age=1.2s"
+   "detail": "state_age=7.1s"
   },
   {
    "id": "D10",
    "ok": true,
-   "detail": "pids=[6852, 6948, 11704, 16012, 16116, 24752, 27976, 28012, 28212, 29092, 29132, 29188] visible_windows=[]"
+   "detail": "pids=[6852, 6948, 7596, 11704, 18636, 23280, 24752, 27196, 27976, 28012, 28212, 28472, 29092, 29188] visible_windows=[]"
   }
  ],
  "min_samples": 60,
- "wall_ms": 1470.6
+ "wall_ms": 2190.8
 }

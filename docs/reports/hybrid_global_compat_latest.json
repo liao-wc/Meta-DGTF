@@ -1,9 +1,9 @@
 {
  "schema": "hybrid_global_compat_v1",
  "ok": true,
- "at": 1795845403.532438,
- "at_iso": "2026-11-28T13:56:43",
- "elapsed_s": 14.8,
+ "at": 1795845659.071591,
+ "at_iso": "2026-11-28T14:00:59",
+ "elapsed_s": 11.6,
  "checks": {
   "ports_required": {
    "ok": true,
@@ -22,7 +22,7 @@
   },
   "app_health": {
    "ok": true,
-   "version": "2.16.128",
+   "version": "2.16.129",
    "mode": "hybrid",
    "llama": true,
    "forge": true,
@@ -64,12 +64,12 @@
   "fast_forge_4b": {
    "ok": true,
    "content": "2",
-   "ms": 287.3
+   "ms": 313.5
   },
   "main_wackmall_35b": {
    "ok": true,
    "content": "2",
-   "ms": 5363.1
+   "ms": 1414.5
   },
   "lodedb_cuda": {
    "ok": true,
@@ -110,11 +110,11 @@
   "headless": {
    "ok": true,
    "pids": {
-    "8765": 16116,
-    "8774": 24752,
-    "11434": 13528,
+    "8765": 7596,
     "8081": 28012,
-    "8080": 29092
+    "8774": 24752,
+    "8080": 29092,
+    "11434": 13528
    },
    "visible": []
   },

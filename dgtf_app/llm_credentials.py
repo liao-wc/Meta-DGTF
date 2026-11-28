@@ -82,6 +82,12 @@ def base_url() -> str:
     hc = _hybrid()
     if hc is not None:
         try:
+            from dgtf_app import local_only as _lo
+            if _lo.llm_lane() == "cloud" and _lo.cloud_enabled():
+                return _lo.cloud_base()
+        except Exception:  # noqa: BLE001
+            pass
+        try:
             return hc.primary_base_url()
         except Exception:  # noqa: BLE001
             pass
@@ -114,6 +120,12 @@ def base_url() -> str:
 def model() -> str:
     hc = _hybrid()
     if hc is not None:
+        try:
+            from dgtf_app import local_only as _lo
+            if _lo.llm_lane() == "cloud" and _lo.cloud_enabled():
+                return _lo.cloud_model()
+        except Exception:  # noqa: BLE001
+            pass
         try:
             u = str(hc.select().get("upstream") or "legacy")
             return "qwen3.6-35b-a3b" if u == "llama" else "local"
