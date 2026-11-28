@@ -449,6 +449,8 @@ def fast_plan(task: str):
     if m:
         raw = m.group(1).strip()
         parts = [x.strip() for x in re.split(r"[；;]", raw) if x.strip()]
+        parts = [re.split(r"并把|并返回|然后|，并|\s+并", x)[0].strip()
+                 for x in parts]
         parts = [re.sub(r"(?:确认执行|绝对强制|强制执行)+\s*$", "", x).strip()
                  for x in parts]
         parts = [x for x in parts if x]
