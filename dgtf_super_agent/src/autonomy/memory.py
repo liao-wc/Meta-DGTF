@@ -109,7 +109,22 @@ class MemoryStore:
                 "hybrid_elapsed_ms") or 0))
             if r.get("outcome") == "done":
                 cell["done"] += 1
+        hybrid_first_arms = {}
+        for r in hybrid_rows:
+            arm = str(((r.get("engine") or {}).get("hybrid_first_arm") or ""))
+            if not arm:
+                continue
+            cell = hybrid_first_arms.setdefault(
+                arm, {"runs": 0, "done": 0, "total_ms": 0})
+            cell["runs"] += 1
+            cell["total_ms"] += int(((r.get("engine") or {}).get(
+                "hybrid_elapsed_ms") or 0))
+            if r.get("outcome") == "done":
+                cell["done"] += 1
         for cell in hybrid_modes.values():
+            cell["avg_ms"] = (round(cell["total_ms"] / cell["runs"], 1)
+                              if cell["runs"] else None)
+        for cell in hybrid_first_arms.values():
             cell["avg_ms"] = (round(cell["total_ms"] / cell["runs"], 1)
                               if cell["runs"] else None)
         hybrid_ok = sum(1 for r in hybrid_rows if r.get("outcome") == "done")
@@ -127,4 +142,5 @@ class MemoryStore:
                 "hybrid_done": hybrid_ok,
                 "hybrid_rate": (round(hybrid_ok / len(hybrid_rows), 4)
                                 if hybrid_rows else None),
-                "hybrid_modes": hybrid_modes}
+                "hybrid_modes": hybrid_modes,
+                "hybrid_first_arms": hybrid_first_arms}

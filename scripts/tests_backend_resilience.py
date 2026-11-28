@@ -253,6 +253,15 @@ def main() -> int:
     ck("hybrid latency stats",
        (_st4.get("hybrid_modes") or {}).get("deterministic_first", {}).get("avg_ms") is not None,
        json.dumps(_st4.get("hybrid_modes"), ensure_ascii=False))
+    _ms.record({"id": "m6", "title": "hybrid-arm"}, {"type": "sa"}, "done",
+               lesson="hybrid-arm",
+               engine={"hybrid_mode": "engine_first",
+                       "hybrid_first_arm": "engine",
+                       "hybrid_elapsed_ms": 90})
+    _st5 = _ms.stats()
+    ck("hybrid first-arm stats",
+       (_st5.get("hybrid_first_arms") or {}).get("engine", {}).get("runs") >= 1,
+       json.dumps(_st5.get("hybrid_first_arms"), ensure_ascii=False)[:300])
     _mp.unlink(missing_ok=True)
 
     # 2d2) optional backend deterministic fallback
