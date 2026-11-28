@@ -1,0 +1,168 @@
+{
+ "stats": {
+  "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\autonomy\\memory.jsonl",
+  "total": 1380,
+  "done": 754,
+  "failed": 626,
+  "memory_hit_runs": 829,
+  "memory_hit_done": 671,
+  "memory_hit_rate": 0.8094,
+  "retry_hint_runs": 72,
+  "retry_hint_done": 17,
+  "retry_hint_rate": 0.2361,
+  "hybrid_runs": 692,
+  "hybrid_done": 606,
+  "hybrid_rate": 0.8757,
+  "hybrid_modes": {
+   "engine_first": {
+    "runs": 305,
+    "done": 291,
+    "total_ms": 2776545,
+    "avg_ms": 9103.4
+   },
+   "deterministic_first": {
+    "runs": 128,
+    "done": 99,
+    "total_ms": 317548,
+    "avg_ms": 2480.8
+   },
+   "evidence_first": {
+    "runs": 35,
+    "done": 2,
+    "total_ms": 6846,
+    "avg_ms": 195.6
+   },
+   "local_first": {
+    "runs": 8,
+    "done": 8,
+    "total_ms": 121122,
+    "avg_ms": 15140.2
+   },
+   "mcp_first": {
+    "runs": 216,
+    "done": 206,
+    "total_ms": 344555,
+    "avg_ms": 1595.2
+   }
+  },
+  "hybrid_first_arms": {
+   "engine": {
+    "runs": 348,
+    "done": 301,
+    "total_ms": 2904513,
+    "avg_ms": 8346.3
+   },
+   "deterministic": {
+    "runs": 128,
+    "done": 99,
+    "total_ms": 317548,
+    "avg_ms": 2480.8
+   },
+   "mcp": {
+    "runs": 216,
+    "done": 206,
+    "total_ms": 344555,
+    "avg_ms": 1595.2
+   }
+  },
+  "planner_arms": {
+   "deterministic": {
+    "runs": 421,
+    "done": 362,
+    "tokens": 0,
+    "total_ms": 2909229,
+    "avg_tokens": 0.0,
+    "avg_ms": 6910.3
+   },
+   "local": {
+    "runs": 6,
+    "done": 6,
+    "tokens": 26615,
+    "total_ms": 202470,
+    "avg_tokens": 4435.8,
+    "avg_ms": 33745.0
+   },
+   "cloud": {
+    "runs": 7,
+    "done": 7,
+    "tokens": 6504,
+    "total_ms": 11833,
+    "avg_tokens": 929.1,
+    "avg_ms": 1690.4
+   },
+   "mcp": {
+    "runs": 219,
+    "done": 210,
+    "tokens": 0,
+    "total_ms": 329384,
+    "avg_tokens": 0.0,
+    "avg_ms": 1504.0
+   }
+  },
+  "recent_planner_arms": {
+   "mcp": {
+    "runs": 43,
+    "done": 37,
+    "tokens": 0,
+    "total_ms": 35022,
+    "avg_tokens": 0.0,
+    "avg_ms": 814.5
+   },
+   "deterministic": {
+    "runs": 55,
+    "done": 35,
+    "tokens": 0,
+    "total_ms": 144731,
+    "avg_tokens": 0.0,
+    "avg_ms": 2631.5
+   }
+  },
+  "decay_planner_arms": {
+   "mcp": {
+    "runs": 43,
+    "done": 37,
+    "weight": 0.041239472677220286,
+    "avg_tokens": 0.0,
+    "avg_ms": 806.4
+   },
+   "deterministic": {
+    "runs": 55,
+    "done": 35,
+    "weight": 9.915690954198523,
+    "avg_tokens": 0.0,
+    "avg_ms": 2238.0
+   }
+  },
+  "recent_window": 100,
+  "stats_decay": 0.9
+ },
+ "recent": {
+  "rows": 500,
+  "outcomes": {
+   "done": 440,
+   "failed": 60
+  },
+  "planner_arms": {
+   "": 500
+  },
+  "hybrid_modes": {
+   "": 500
+  }
+ },
+ "lessons": {
+  "count": 200,
+  "latest": [
+   "目标未通过：[suite] 失败回收用例；exec_failed",
+   "目标完成：[suite] 运行修补后探针",
+   "目标完成：[suite] 修补探针",
+   "目标完成：[suite] 写报告文件",
+   "目标完成：[suite] 写运行探针",
+   "目标完成：[suite] DSH 巡检",
+   "目标完成：[suite] TODO 扫描",
+   "目标完成：验证SA图表",
+   "目标完成：生成SA图表",
+   "目标未通过：生成SA图表；证据仅显示对多个JSON文档进行了文本修改（增删行），未体现生成SA（系统架构）图表的过程或结果。; 没有证据表明生成了可视化的图表文件或相关的架构描述。; 目标与证据内容不匹配。"
+  ]
+ },
+ "arm_windows": {}
+}
