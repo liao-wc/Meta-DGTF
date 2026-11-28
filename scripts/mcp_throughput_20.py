@@ -16,16 +16,16 @@ def post(action, extra=None):
     with urllib.request.urlopen(req, context=CTX, timeout=30) as r:
         return json.loads(r.read().decode())
 
-def goal(gid):
+def goals():
     try:
-        for g in json.loads(GF.read_text(encoding="utf-8")).get("goals") or []:
-            if g.get("id") == gid:
-                return g
+        return json.loads(GF.read_text(encoding="utf-8")).get("goals") or []
     except Exception:
-        pass
-    return {}
+        return []
 
-rows = []
+def goal(gid):
+    return next((g for g in goals() if g.get("id") == gid), {})
+
+ids = []
 for i in range(1, 21):
     task = ("帮我调用 MCP 工具 sa-desktop.desktop_windows" if i % 2
             else "帮我调用 MCP 工具 sa-desktop.desktop_shell 参数 " +
@@ -40,26 +40,36 @@ for i in range(1, 21):
         r = post("add_goal", {"title": "MCP吞吐-%02d" % i,
                               "objective": task, "priority": 1})
         gid = (r.get("goal") or {}).get("id")
+    ids.append(gid)
     post("run_once")
-    end = time.time() + 90; g = {}
-    while time.time() < end:
-        time.sleep(2); g = goal(gid)
-        if str(g.get("status")) in ("done", "failed", "blocked"):
-            break
-        if str(g.get("status")) == "pending" and int(g.get("attempts") or 0) == 0:
-            post("run_once")
+
+# wait until all goals are terminal (max 6 min)
+end = time.time() + 360
+while time.time() < end:
+    time.sleep(3)
+    sts = [str(goal(x).get("status")) for x in ids]
+    if all(s in ("done", "failed", "blocked") for s in sts):
+        break
+    if any(s == "pending" for s in sts):
+        post("run_once")
+
+rows = []
+for i, gid in enumerate(ids, 1):
+    g = goal(gid)
     meta = (g.get("result") or {}).get("meta") or {}
     dnt = (g.get("result") or {}).get("dnt") or {}
-    row = {"i": i, "status": g.get("status"), "attempts": g.get("attempts"),
-           "planner_arm": meta.get("planner_arm"),
-           "elapsed_ms": meta.get("hybrid_elapsed_ms"),
-           "substantive": dnt.get("substantive")}
-    rows.append(row); print(json.dumps(row, ensure_ascii=False), flush=True)
+    rows.append({"i": i, "id": gid, "status": g.get("status"),
+                 "attempts": g.get("attempts"),
+                 "planner_arm": meta.get("planner_arm"),
+                 "elapsed_ms": meta.get("hybrid_elapsed_ms"),
+                 "substantive": dnt.get("substantive")})
+    print(json.dumps(rows[-1], ensure_ascii=False), flush=True)
 
-ok = len(rows) == 20 and all(x["status"] == "done" and x["substantive"]
-                             and x["planner_arm"] == "mcp" for x in rows)
 lat = [x["elapsed_ms"] for x in rows if x["elapsed_ms"]]
-out = {"ok": ok, "count": len(rows),
+out = {"ok": len(rows) == 20 and all(
+           x["status"] == "done" and x["substantive"] and
+           x["planner_arm"] == "mcp" for x in rows),
+       "count": len(rows),
        "done": sum(1 for x in rows if x["status"] == "done"),
        "mcp_arm": sum(1 for x in rows if x["planner_arm"] == "mcp"),
        "avg_elapsed_ms": round(sum(lat) / max(1, len(lat)), 1),
@@ -70,4 +80,4 @@ out = {"ok": ok, "count": len(rows),
 print(json.dumps({k: out[k] for k in ("ok", "count", "done", "mcp_arm",
                                      "avg_elapsed_ms", "max_elapsed_ms")},
                  ensure_ascii=False))
-raise SystemExit(0 if ok else 1)
+raise SystemExit(0 if out["ok"] else 1)

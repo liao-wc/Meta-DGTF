@@ -3,167 +3,187 @@
  "count": 20,
  "done": 20,
  "mcp_arm": 20,
- "avg_elapsed_ms": 1730.3,
- "max_elapsed_ms": 2916,
+ "avg_elapsed_ms": 838.7,
+ "max_elapsed_ms": 2121,
  "rows": [
   {
    "i": 1,
+   "id": "g-b0182bc4abd0",
    "status": "done",
-   "attempts": 2,
+   "attempts": 1,
    "planner_arm": "mcp",
-   "elapsed_ms": 2022,
+   "elapsed_ms": 2121,
    "substantive": true
   },
   {
    "i": 2,
+   "id": "g-fb730fa3d5cd",
    "status": "done",
-   "attempts": 2,
+   "attempts": 1,
    "planner_arm": "mcp",
-   "elapsed_ms": 1845,
+   "elapsed_ms": 809,
    "substantive": true
   },
   {
    "i": 3,
+   "id": "g-32706a9aa3dc",
    "status": "done",
-   "attempts": 2,
+   "attempts": 1,
    "planner_arm": "mcp",
-   "elapsed_ms": 1218,
+   "elapsed_ms": 368,
    "substantive": true
   },
   {
    "i": 4,
+   "id": "g-09886c82521c",
    "status": "done",
    "attempts": 2,
    "planner_arm": "mcp",
-   "elapsed_ms": 1324,
+   "elapsed_ms": 1123,
    "substantive": true
   },
   {
    "i": 5,
+   "id": "g-c11c86046068",
    "status": "done",
    "attempts": 1,
    "planner_arm": "mcp",
-   "elapsed_ms": 539,
+   "elapsed_ms": 442,
    "substantive": true
   },
   {
    "i": 6,
+   "id": "g-1939c3115a10",
    "status": "done",
-   "attempts": 2,
+   "attempts": 1,
    "planner_arm": "mcp",
-   "elapsed_ms": 2413,
+   "elapsed_ms": 1018,
    "substantive": true
   },
   {
    "i": 7,
+   "id": "g-c82b4a116a60",
    "status": "done",
    "attempts": 1,
    "planner_arm": "mcp",
-   "elapsed_ms": 963,
+   "elapsed_ms": 407,
    "substantive": true
   },
   {
    "i": 8,
+   "id": "g-d634808e0f44",
    "status": "done",
    "attempts": 2,
    "planner_arm": "mcp",
-   "elapsed_ms": 1780,
+   "elapsed_ms": 1378,
    "substantive": true
   },
   {
    "i": 9,
+   "id": "g-21a6ac96a22d",
    "status": "done",
-   "attempts": 2,
+   "attempts": 1,
    "planner_arm": "mcp",
-   "elapsed_ms": 1952,
+   "elapsed_ms": 450,
    "substantive": true
   },
   {
    "i": 10,
+   "id": "g-774415975b3a",
    "status": "done",
-   "attempts": 2,
+   "attempts": 1,
    "planner_arm": "mcp",
-   "elapsed_ms": 1815,
+   "elapsed_ms": 911,
    "substantive": true
   },
   {
    "i": 11,
+   "id": "g-3cd703ec2ffa",
    "status": "done",
-   "attempts": 2,
+   "attempts": 1,
    "planner_arm": "mcp",
-   "elapsed_ms": 1558,
+   "elapsed_ms": 624,
    "substantive": true
   },
   {
    "i": 12,
+   "id": "g-41c3394e0d45",
    "status": "done",
-   "attempts": 3,
+   "attempts": 1,
    "planner_arm": "mcp",
-   "elapsed_ms": 2146,
+   "elapsed_ms": 868,
    "substantive": true
   },
   {
    "i": 13,
+   "id": "g-7d45bbb10f71",
    "status": "done",
-   "attempts": 2,
+   "attempts": 1,
    "planner_arm": "mcp",
-   "elapsed_ms": 1541,
+   "elapsed_ms": 375,
    "substantive": true
   },
   {
    "i": 14,
+   "id": "g-205c9909a0ba",
    "status": "done",
    "attempts": 1,
    "planner_arm": "mcp",
-   "elapsed_ms": 1290,
+   "elapsed_ms": 1035,
    "substantive": true
   },
   {
    "i": 15,
+   "id": "g-aad656a366cb",
    "status": "done",
-   "attempts": 2,
+   "attempts": 1,
    "planner_arm": "mcp",
-   "elapsed_ms": 1868,
+   "elapsed_ms": 500,
    "substantive": true
   },
   {
    "i": 16,
+   "id": "g-d33e49d0b221",
    "status": "done",
-   "attempts": 3,
+   "attempts": 1,
    "planner_arm": "mcp",
-   "elapsed_ms": 2916,
+   "elapsed_ms": 1485,
    "substantive": true
   },
   {
    "i": 17,
+   "id": "g-a5787802a088",
    "status": "done",
-   "attempts": 2,
+   "attempts": 1,
    "planner_arm": "mcp",
-   "elapsed_ms": 2814,
+   "elapsed_ms": 441,
    "substantive": true
   },
   {
    "i": 18,
+   "id": "g-6cb2d14fb1dd",
    "status": "done",
-   "attempts": 2,
+   "attempts": 1,
    "planner_arm": "mcp",
-   "elapsed_ms": 2390,
+   "elapsed_ms": 900,
    "substantive": true
   },
   {
    "i": 19,
+   "id": "g-950003035e56",
    "status": "done",
-   "attempts": 2,
+   "attempts": 1,
    "planner_arm": "mcp",
-   "elapsed_ms": 639,
+   "elapsed_ms": 441,
    "substantive": true
   },
   {
    "i": 20,
+   "id": "g-799f188799ec",
    "status": "done",
    "attempts": 1,
    "planner_arm": "mcp",
-   "elapsed_ms": 1573,
+   "elapsed_ms": 1078,
    "substantive": true
   }
  ]
