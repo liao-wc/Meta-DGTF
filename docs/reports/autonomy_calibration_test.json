@@ -71,7 +71,7 @@
   {
    "name": "propose:ok",
    "ok": true,
-   "detail": "{'ok': True, 'source': 'model_strategy', 'model': 'mock', 'goals': [{'title': '部署生产 F', 'objective': '再次上线', 'priority': 4, 'success_criteria': ['部署成功'], 'risk': 'low', 'rationale': '', 'priority_original': 5}], 'elapsed_s': 0.01}"
+   "detail": "{'ok': True, 'source': 'model_strategy', 'model': 'mock', 'goals': [{'title': '部署生产 F', 'objective': '再次上线', 'priority': 4, 'success_criteria': ['部署成功'], 'risk': 'low', 'rationale': '', 'priority_original': 5}], 'elapsed_s': 0.0}"
   },
   {
    "name": "propose:prompt_has_calibration",

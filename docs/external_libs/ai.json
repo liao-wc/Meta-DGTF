@@ -3,6 +3,426 @@
   "results": [
     {
       "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261128_030957",
+      "case_id": "20261128_030957",
+      "question": "只回复两个字：收到",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 1 · 线头 0\n\n【锚点】当下要处理：如何提高睡眠质量\n\n【候选】\n  [0×1] 演示如何使用睡眠质量改善技巧  ⚡& 属性◈阴展开\n  [0×1] \"提高睡眠时间，减轻压力\"  ⚡& 属性◈阴展开\n  [1×1] 如何提升睡眠质量  属性◈阳展开\n\n【ing 对撞】\n一、让两端各自把话说完\n二、各推到极端\n三、找反转点  \n四、标出撞不动的地方（用 '&' 标记）\n五、回到原始问题/处境\n\n【本层侧重】\n现在，让我们一步一步来展示如何提高睡眠质量。\n\n### 1. 开始检查与设定目标\n- **判断目标**：当前的焦点在于提升睡眠时间。\n  \n#### 第一步：确定标准和目标 \n- 健康成年人每天需要睡7-9小时。但具体时长因人而异。\n\n---\n\n### 2. 独立观察并记录生活习惯\n- 继续排除使用电子设备的时间和其他可能影响睡眠的因素。\n\n---\n\n### 3. 行为调整策略制定\n- 讨论不同的方法：\n  - 合理安排",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-28T03:23:14"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_235911",
+      "case_id": "20261125_235911",
+      "question": "成年人正常心率是多少次每分钟",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 0 · 线头 0\n\n【锚点】当下要处理：成年人正常心率是多少次每分钟\n\n【候选】\n  [1×1] 成人的心率为多少？  属性◈阳展开\n  [1×0] 如何计算？  ⚡& 属性◈阳展开\n\n【ing 对撞】\n一、让两端各自把话说完  \n二、各推到极端  \n\n三、找反转点   \n四、让对撞生成新东西（不是折中，是生成）  \n五、标出撞不动的地方（用 '&' 标记）  \n六、回到原始问题/处境  \n\n【本层侧重】这次对撞更偏「显现过程」：它是怎么一步步显出来的。注意力放在显形的次序与节奏上。语气清醒克制不煽情不含糊要硬争取准确呈现本质信息\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 成年人正常心率是多少次每分钟？（回来：成人正常心率是多少次/分？｜增益0.6）\n\n【尚未触及的方面】\n  💭 测量方法（anchor）\n  💭 如何计算？（judge）\n\n【view】\n好的，我已经准备好了。以下是该段的",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T23:59:56"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_235753",
+      "case_id": "20261125_235753",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 1 · 线头 2\n\n【锚点】HTTP 404 状态码表示什么？\n\n【候选】\n  [0×1] [concept/event] HTTP 404 状态码表示什么带来的网页解析问题，并引导找到解决方法  ⚡& 属性◈阴展开\n\n【ing 对撞】\n### 一、让两端各自把话说完\n\n在对撞过程中，我们需要分别从每个端点的立场出发，逐步揭示真相。让我们开始吧。\n\n---\n\n#### 让两端各自把话说完：二、各推到极端\n**1. 阶段一：让两端相互强调**\n\n先让我来清晰地阐述一下问题的核心——什么是“HTTP/404”。简单来说，“HTTP/404”表示服务器无法找到或获取指定资源信息的状态码。\n\n这样设置后，我们就可以看得更清楚了：\n\n- **端口 A**: 我们知道 HTTP 状态码 \"404\" 表示什么？（答曰：“它是一个状态码告诉我们网页解析有问题。”）\n\n- **端口 B**: 这个状态码意味着什么？（答曰：“客户端请求的信息不存",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T23:58:59"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_235404",
+      "case_id": "20261125_235404",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 为什么城市热岛效应在夜间比白天更明显？（回来：≤40字｜增益1.0）\n\n【尚未触及的方面】\n  💭 温度分布规律（anchor）\n\n【view】\n我决定不碰城市热岛效应在夜间比白天更明显。\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · 阴阳分歧度（yin_yang_divergence）：（n_yin=None、n_yang=None、max_sim=None、divergence=None、merged=Tr",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T23:57:38"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_235229",
+      "case_id": "20261125_235229",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 白天的温度（anchor）\n\n【view】\n【这一路看到了什么】\n\n1. 未看清的线头：没有具体的选项，可以写“0条”或“无”。\n\n2. 印记：\n   - 想象中的印证（比如某个细节或者证明）。\n   - 确认事实之外的内容。\n\n3. ★ 我决定不碰什么，为什么：\n\n    A) **需要**悬置的信息\n        (例如：“我不会去完成这个任务”，“考虑到可能遇到的问题”。)\n    \n    B) **已知的事实**\n        （如，“我没有检查过这个项目是否已经完成了因为还没有开始过程。”）\n        \n4. 与问题相处的姿态\n\n   ===WEB-NEE",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T23:53:48"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_235030",
+      "case_id": "20261125_235030",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】HTTP 404 状态码表示什么？\n\n【候选】\n  [0×1] [concept/event] HTTP 404 状态码表示什么带来的网页解析问题，并引导找到解决方法  ⚡& 属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n二、各推到极端\n\n三、找反转点\n\n四、让对撞生成新东西（不是折中，是生成）\n\n五、标出撞不动的地方（用 '&' 标记）\n\n六、回到原始问题/处境\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? HTTP 404 状态码表示什么？（回来：https://i.stack.imgur.com/123456.png｜增益0.8）\n\n【view】\n好的，我已经按照你的要求完成一更。以下是最终的总结：\n\n---\n\n### 1. 我决定不碰什么，为什么\n\n#### 不碰什么：\n- 悬空线头：未预料到的问题\n- 印记（撞不动）：前几段提到过的阻碍或困难",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T23:52:14"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261124_134852",
+      "case_id": "20261124_134852",
+      "question": "？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 9 · & 3 · 线头 2\n\n【锚点】？\n\n【候选】\n  [0×1] 研究层宣布改口已定为「原样退回标点」并销掉配套悬案；修行层连这个选项都没有，只写了「等下一字符，没有就一句最短确认」。两个动作都指向下一轮，从没并排比过  ⚡& 属性◈阴展开\n  [0×0] 五条片段被判两次：修行层记成四个领域无一被选、查询读法主动悬置；研究层拿版本位密度 5/5 反推上游确有过版本语义查询。同一批材料一边当噪声一边当证据，没人裁  属性◈阴展开\n  [0×1] 对照检验要的第二句是「含产品名的构造输入」，修行层要的是「后面跟上来的真实字符」。一个自造一个等来，两种「缺的下一个输入」性质不同，两边都没说出这个区别  ⚡& 属性◈阴展开\n  [0×1] 停的条件两边各有一套：研究层写「同一答复对两次不同输入即终止，与轮数无关」，自己这轮却按「第三轮」定改口；修行层压根没有轮数，只有「后面还有没有字」  ⚡& 属性◈阴展开\n  [0×1] 改口一旦",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T23:44:27"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_233431",
+      "case_id": "20261125_233431",
+      "question": "成年人正常心率是多少次每分钟",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 0 · 线头 0\n\n【锚点】当下要处理：成年人正常心率是多少次每分钟\n\n【候选】\n  [1×1] 成人的心率为多少？  属性◈阳展开\n  [1×0] 如何计算？  ⚡& 属性◈阳展开\n\n【ing 对撞】\n一、让两端各自把话说完  \n二、各推到极端  \n\n三、找反转点   \n四、让对撞生成新东西（不是折中，是生成）  \n五、标出撞不动的地方（用 '&' 标记）  \n六、回到原始问题/处境  \n\n【本层侧重】这次对撞更偏「显现过程」：它是怎么一步步显出来的。注意力放在显形的次序与节奏上。语气清醒克制不煽情不含糊要硬争取准确呈现本质信息\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 成年人正常心率是多少次每分钟？（回来：成人正常心率是多少次/分？｜增益0.6）\n\n【尚未触及的方面】\n  💭 测量方法（anchor）\n  💭 如何计算？（judge）\n\n【view】\n好的，我已经准备好了。以下是该段的",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T23:35:17"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_233307",
+      "case_id": "20261125_233307",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 1 · 线头 2\n\n【锚点】HTTP 404 状态码表示什么？\n\n【候选】\n  [0×1] [concept/event] HTTP 404 状态码表示什么带来的网页解析问题，并引导找到解决方法  ⚡& 属性◈阴展开\n\n【ing 对撞】\n### 一、让两端各自把话说完\n\n在对撞过程中，我们需要分别从每个端点的立场出发，逐步揭示真相。让我们开始吧。\n\n---\n\n#### 让两端各自把话说完：二、各推到极端\n**1. 阶段一：让两端相互强调**\n\n先让我来清晰地阐述一下问题的核心——什么是“HTTP/404”。简单来说，“HTTP/404”表示服务器无法找到或获取指定资源信息的状态码。\n\n这样设置后，我们就可以看得更清楚了：\n\n- **端口 A**: 我们知道 HTTP 状态码 \"404\" 表示什么？（答曰：“它是一个状态码告诉我们网页解析有问题。”）\n\n- **端口 B**: 这个状态码意味着什么？（答曰：“客户端请求的信息不存",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T23:34:20"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_232553",
+      "case_id": "20261125_232553",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 白天的温度（anchor）\n\n【view】\n【这一路看到了什么】\n\n1. 未看清的线头：没有具体的选项，可以写“0条”或“无”。\n\n2. 印记：\n   - 想象中的印证（比如某个细节或者证明）。\n   - 确认事实之外的内容。\n\n3. ★ 我决定不碰什么，为什么：\n\n    A) **需要**悬置的信息\n        (例如：“我不会去完成这个任务”，“考虑到可能遇到的问题”。)\n    \n    B) **已知的事实**\n        （如，“我没有检查过这个项目是否已经完成了因为还没有开始过程。”）\n        \n4. 与问题相处的姿态\n\n   ===WEB-NEE",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T23:27:46"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_232428",
+      "case_id": "20261125_232428",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】HTTP 404 状态码表示什么？\n\n【候选】\n  [0×1] [concept/event] HTTP 404 状态码表示什么带来的网页解析问题，并引导找到解决方法  ⚡& 属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n二、各推到极端\n\n三、找反转点\n\n四、让对撞生成新东西（不是折中，是生成）\n\n五、标出撞不动的地方（用 '&' 标记）\n\n六、回到原始问题/处境\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? HTTP 404 状态码表示什么？（回来：https://i.stack.imgur.com/123456.png｜增益0.8）\n\n【view】\n好的，我已经按照你的要求完成一更。以下是最终的总结：\n\n---\n\n### 1. 我决定不碰什么，为什么\n\n#### 不碰什么：\n- 悬空线头：未预料到的问题\n- 印记（撞不动）：前几段提到过的阻碍或困难",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T23:25:37"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_230810",
+      "case_id": "20261125_230810",
+      "question": "成年人正常心率是多少次每分钟",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 0 · 线头 0\n\n【锚点】当下要处理：成年人正常心率是多少次每分钟\n\n【候选】\n  [1×1] 成人的心率为多少？  属性◈阳展开\n  [1×0] 如何计算？  ⚡& 属性◈阳展开\n\n【ing 对撞】\n一、让两端各自把话说完  \n二、各推到极端  \n\n三、找反转点   \n四、让对撞生成新东西（不是折中，是生成）  \n五、标出撞不动的地方（用 '&' 标记）  \n六、回到原始问题/处境  \n\n【本层侧重】这次对撞更偏「显现过程」：它是怎么一步步显出来的。注意力放在显形的次序与节奏上。语气清醒克制不煽情不含糊要硬争取准确呈现本质信息\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 成年人正常心率是多少次每分钟？（回来：成人正常心率是多少次/分？｜增益0.6）\n\n【尚未触及的方面】\n  💭 测量方法（anchor）\n  💭 如何计算？（judge）\n\n【view】\n好的，我已经准备好了。以下是该段的",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T23:09:04"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_230640",
+      "case_id": "20261125_230640",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 1 · 线头 2\n\n【锚点】HTTP 404 状态码表示什么？\n\n【候选】\n  [0×1] [concept/event] HTTP 404 状态码表示什么带来的网页解析问题，并引导找到解决方法  ⚡& 属性◈阴展开\n\n【ing 对撞】\n### 一、让两端各自把话说完\n\n在对撞过程中，我们需要分别从每个端点的立场出发，逐步揭示真相。让我们开始吧。\n\n---\n\n#### 让两端各自把话说完：二、各推到极端\n**1. 阶段一：让两端相互强调**\n\n先让我来清晰地阐述一下问题的核心——什么是“HTTP/404”。简单来说，“HTTP/404”表示服务器无法找到或获取指定资源信息的状态码。\n\n这样设置后，我们就可以看得更清楚了：\n\n- **端口 A**: 我们知道 HTTP 状态码 \"404\" 表示什么？（答曰：“它是一个状态码告诉我们网页解析有问题。”）\n\n- **端口 B**: 这个状态码意味着什么？（答曰：“客户端请求的信息不存",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T23:07:56"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_230013",
+      "case_id": "20261125_230013",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 白天的温度（anchor）\n\n【view】\n【这一路看到了什么】\n\n1. 未看清的线头：没有具体的选项，可以写“0条”或“无”。\n\n2. 印记：\n   - 想象中的印证（比如某个细节或者证明）。\n   - 确认事实之外的内容。\n\n3. ★ 我决定不碰什么，为什么：\n\n    A) **需要**悬置的信息\n        (例如：“我不会去完成这个任务”，“考虑到可能遇到的问题”。)\n    \n    B) **已知的事实**\n        （如，“我没有检查过这个项目是否已经完成了因为还没有开始过程。”）\n        \n4. 与问题相处的姿态\n\n   ===WEB-NEE",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T23:01:18"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_225808",
+      "case_id": "20261125_225808",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】HTTP 404 状态码表示什么？\n\n【候选】\n  [0×1] [concept/event] HTTP 404 状态码表示什么带来的网页解析问题，并引导找到解决方法  ⚡& 属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n二、各推到极端\n\n三、找反转点\n\n四、让对撞生成新东西（不是折中，是生成）\n\n五、标出撞不动的地方（用 '&' 标记）\n\n六、回到原始问题/处境\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? HTTP 404 状态码表示什么？（回来：https://i.stack.imgur.com/123456.png｜增益0.8）\n\n【view】\n好的，我已经按照你的要求完成一更。以下是最终的总结：\n\n---\n\n### 1. 我决定不碰什么，为什么\n\n#### 不碰什么：\n- 悬空线头：未预料到的问题\n- 印记（撞不动）：前几段提到过的阻碍或困难",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T22:59:50"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_223841",
+      "case_id": "20261125_223841",
+      "question": "成年人正常心率是多少次每分钟",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 0 · 线头 0\n\n【锚点】当下要处理：成年人正常心率是多少次每分钟\n\n【候选】\n  [1×1] 成人的心率为多少？  属性◈阳展开\n  [1×0] 如何计算？  ⚡& 属性◈阳展开\n\n【ing 对撞】\n一、让两端各自把话说完  \n二、各推到极端  \n\n三、找反转点   \n四、让对撞生成新东西（不是折中，是生成）  \n五、标出撞不动的地方（用 '&' 标记）  \n六、回到原始问题/处境  \n\n【本层侧重】这次对撞更偏「显现过程」：它是怎么一步步显出来的。注意力放在显形的次序与节奏上。语气清醒克制不煽情不含糊要硬争取准确呈现本质信息\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 成年人正常心率是多少次每分钟？（回来：成人正常心率是多少次/分？｜增益0.6）\n\n【尚未触及的方面】\n  💭 测量方法（anchor）\n  💭 如何计算？（judge）\n\n【view】\n好的，我已经准备好了。以下是该段的",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T22:39:58"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_222242",
+      "case_id": "20261125_222242",
+      "question": "成年人正常心率是多少次每分钟",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 2 · & 0 · 线头 0\n\n【锚点】当下要处理：成年人正常心率是多少次每分钟\n\n【候选】\n  [1×1] 成人的心率为多少？  属性◈阳展开\n  [1×0] 如何计算？  ⚡& 属性◈阳展开\n\n【ing 对撞】\n一、让两端各自把话说完  \n二、各推到极端  \n\n三、找反转点   \n四、让对撞生成新东西（不是折中，是生成）  \n五、标出撞不动的地方（用 '&' 标记）  \n六、回到原始问题/处境  \n\n【本层侧重】这次对撞更偏「显现过程」：它是怎么一步步显出来的。注意力放在显形的次序与节奏上。语气清醒克制不煽情不含糊要硬争取准确呈现本质信息\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? 成年人正常心率是多少次每分钟？（回来：成人正常心率是多少次/分？｜增益0.6）\n\n【尚未触及的方面】\n  💭 测量方法（anchor）\n  💭 如何计算？（judge）\n\n【view】\n好的，我已经准备好了。以下是该段的",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T22:33:18"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_222134",
+      "case_id": "20261125_222134",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 1 · 线头 2\n\n【锚点】HTTP 404 状态码表示什么？\n\n【候选】\n  [0×1] [concept/event] HTTP 404 状态码表示什么带来的网页解析问题，并引导找到解决方法  ⚡& 属性◈阴展开\n\n【ing 对撞】\n### 一、让两端各自把话说完\n\n在对撞过程中，我们需要分别从每个端点的立场出发，逐步揭示真相。让我们开始吧。\n\n---\n\n#### 让两端各自把话说完：二、各推到极端\n**1. 阶段一：让两端相互强调**\n\n先让我来清晰地阐述一下问题的核心——什么是“HTTP/404”。简单来说，“HTTP/404”表示服务器无法找到或获取指定资源信息的状态码。\n\n这样设置后，我们就可以看得更清楚了：\n\n- **端口 A**: 我们知道 HTTP 状态码 \"404\" 表示什么？（答曰：“它是一个状态码告诉我们网页解析有问题。”）\n\n- **端口 B**: 这个状态码意味着什么？（答曰：“客户端请求的信息不存",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T22:22:26"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_221957",
+      "case_id": "20261125_221957",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  [0×0] [idea/event/person/object,startpoint/question/thread/other] 因为城市热岛效应是由于建筑和街道的遮挡，白天城市的热量蓄积在大气中，在夜晚受阳光照射后向外散发加剧了这一现象。这是水电工通过换下窗帘来控制室内温度的方式  属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n二、各推到极端\n三、找反转点\n四、让对撞生成新东西（不是折中，是生成）\n五、标出撞不动的地方（用 '&' 标记）\n六、回到原始问题/处境\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 温度分布规律（anchor）\n  💭 [idea/event/person/object,startpoint/question/thread",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T22:21:19"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_221850",
+      "case_id": "20261125_221850",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【尚未触及的方面】\n  💭 白天的温度（anchor）\n\n【view】\n【这一路看到了什么】\n\n1. 未看清的线头：没有具体的选项，可以写“0条”或“无”。\n\n2. 印记：\n   - 想象中的印证（比如某个细节或者证明）。\n   - 确认事实之外的内容。\n\n3. ★ 我决定不碰什么，为什么：\n\n    A) **需要**悬置的信息\n        (例如：“我不会去完成这个任务”，“考虑到可能遇到的问题”。)\n    \n    B) **已知的事实**\n        （如，“我没有检查过这个项目是否已经完成了因为还没有开始过程。”）\n        \n4. 与问题相处的姿态\n\n   ===WEB-NEE",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T22:19:38"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
+      "run_id": "20261125_221407",
+      "case_id": "20261125_221407",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 1 · & 0 · 线头 0\n\n【锚点】HTTP 404 状态码表示什么？\n\n【候选】\n  [0×1] [concept/event] HTTP 404 状态码表示什么带来的网页解析问题，并引导找到解决方法  ⚡& 属性◈阴展开\n\n【ing 对撞】\n一、让两端各自把话说完\n\n二、各推到极端\n\n三、找反转点\n\n四、让对撞生成新东西（不是折中，是生成）\n\n五、标出撞不动的地方（用 '&' 标记）\n\n六、回到原始问题/处境\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  ? HTTP 404 状态码表示什么？（回来：https://i.stack.imgur.com/123456.png｜增益0.8）\n\n【view】\n好的，我已经按照你的要求完成一更。以下是最终的总结：\n\n---\n\n### 1. 我决定不碰什么，为什么\n\n#### 不碰什么：\n- 悬空线头：未预料到的问题\n- 印记（撞不动）：前几段提到过的阻碍或困难",
+      "dsh": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "qwen": {
+        "label": "",
+        "reason": "review_failed"
+      },
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "human_signoff_required": true,
+      "mode": "current",
+      "ingested_at": "2026-11-25T22:18:35"
+    },
+    {
+      "schema": "dgtf.ai_dual_review.v1",
       "run_id": "20261125_192216",
       "case_id": "20261125_192216",
       "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
@@ -120,26 +540,6 @@
       "human_signoff_required": true,
       "mode": "current",
       "ingested_at": "2026-11-25T18:57:27"
-    },
-    {
-      "schema": "dgtf.ai_dual_review.v1",
-      "run_id": "20261124_134852",
-      "case_id": "20261124_134852",
-      "question": "？",
-      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 对撞 · entry=both ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 9 · & 3 · 线头 2\n\n【锚点】？\n\n【候选】\n  [0×1] 研究层宣布改口已定为「原样退回标点」并销掉配套悬案；修行层连这个选项都没有，只写了「等下一字符，没有就一句最短确认」。两个动作都指向下一轮，从没并排比过  ⚡& 属性◈阴展开\n  [0×0] 五条片段被判两次：修行层记成四个领域无一被选、查询读法主动悬置；研究层拿版本位密度 5/5 反推上游确有过版本语义查询。同一批材料一边当噪声一边当证据，没人裁  属性◈阴展开\n  [0×1] 对照检验要的第二句是「含产品名的构造输入」，修行层要的是「后面跟上来的真实字符」。一个自造一个等来，两种「缺的下一个输入」性质不同，两边都没说出这个区别  ⚡& 属性◈阴展开\n  [0×1] 停的条件两边各有一套：研究层写「同一答复对两次不同输入即终止，与轮数无关」，自己这轮却按「第三轮」定改口；修行层压根没有轮数，只有「后面还有没有字」  ⚡& 属性◈阴展开\n  [0×1] 改口一旦",
-      "dsh": {
-        "label": "",
-        "reason": "review_failed"
-      },
-      "qwen": {
-        "label": "",
-        "reason": "review_failed"
-      },
-      "status": "fail",
-      "authority": "deterministic_rubric",
-      "human_signoff_required": true,
-      "mode": "current",
-      "ingested_at": "2026-11-25T18:53:28"
     },
     {
       "schema": "dgtf.ai_dual_review.v1",
@@ -4538,7 +4938,7 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 217,
+    "n": 237,
     "sources": [
       "dsh:deepseek-chat",
       "qwen:qwen-plus"

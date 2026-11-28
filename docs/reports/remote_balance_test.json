@@ -66,7 +66,7 @@
   {
    "name": "funded:remote_chain_first",
    "ok": true,
-   "detail": "['remote', 'dsh', 'workbuddy_chat', 'workbuddy_tools', 'deepseek_web']"
+   "detail": "['remote', 'workbuddy_chat', 'workbuddy_tools', 'deepseek_web', 'workbuddy_web']"
   },
   {
    "name": "mutation:unknown_would_be_killed",

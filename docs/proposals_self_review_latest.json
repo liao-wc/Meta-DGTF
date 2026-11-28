@@ -1,34 +1,70 @@
 {
  "ok": true,
- "ts": 1795600688.3720798,
- "pending": 0,
+ "ts": 1795843459.3125293,
+ "pending": 2,
  "pending_observations": 0,
- "total": 267,
+ "total": 271,
  "status_counts": {
-  "expired": 112,
+  "expired": 114,
   "superseded": 35,
   "applied": 14,
   "rejected": 26,
   "failed": 2,
+  "pending": 2,
   "closed": 78
  },
  "closed": 78,
- "expired": 112,
- "reviewed_total": 0,
+ "expired": 114,
+ "reviewed_total": 2,
  "include_closed": false,
  "closed_reviewed": 0,
  "closed_items": [],
  "closed_observations": 73,
  "closed_now": 0,
- "human_confirmation_required": 0,
- "statuses": {},
- "verdicts": {},
- "risks": {},
- "auto_fix_candidates": 0,
- "need_human": 0,
+ "human_confirmation_required": 1,
+ "statuses": {
+  "pending": 2
+ },
+ "verdicts": {
+  "auto_fix_candidate": 1,
+  "human_review": 1
+ },
+ "risks": {
+  "low": 1,
+  "medium": 1
+ },
+ "auto_fix_candidates": 1,
+ "need_human": 1,
  "controlled_eval_registered": 0,
- "items": [],
- "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\proposals_self_review_20261124_1553.md",
- "report_written": false,
- "report_fingerprint": "80e0ed6cbf51e1907ad03f6ba85171af196e0ab9"
+ "items": [
+  {
+   "id": "prop-1795836001537",
+   "title": "自学习优化提案：docs/项目自检 2026-11-28 11:18",
+   "origin": "autopilot_self_learn",
+   "status": "pending",
+   "verdict": "auto_fix_candidate",
+   "risk": "low",
+   "auto_fix": true,
+   "reason": "安全类别且方案包含验证步骤，可由自动修复工作流处理",
+   "next_action": "交给 Autopilot/守卫自动修复并跑门禁",
+   "reviewed_at": 1795843459.1164536,
+   "source": "autopilot_self_learn"
+  },
+  {
+   "id": "prop-1795836326928",
+   "title": "自主审视与优化提案 2026-11-28 11:23",
+   "origin": "",
+   "status": "pending",
+   "verdict": "human_review",
+   "risk": "medium",
+   "auto_fix": false,
+   "reason": "类别/优先级/方案未达到自动修复门槛",
+   "next_action": "人工确认后再执行",
+   "reviewed_at": 1795843459.1407979,
+   "source": "general"
+  }
+ ],
+ "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\proposals_self_review_20261128_1324.md",
+ "report_written": true,
+ "report_fingerprint": "76249d32b43e354bcd6acfa9a623deff6dbc66b7"
 }
