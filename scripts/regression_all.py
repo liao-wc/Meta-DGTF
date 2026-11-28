@@ -35,6 +35,8 @@ def main() -> int:
                     ["scripts/mcp_acceptance_suite.py"], 300))
     rows.append(run("storage-consistency",
                     ["scripts/storage_consistency_check.py"], 120))
+    rows.append(run("health-patrol",
+                    ["scripts/health_patrol.py", "3", "1"], 60))
     if a.full:
         rows.append(run("fast-gate", ["fast_gate.py"], 600))
         rows.append(run("pytest-all", ["-m", "pytest",
