@@ -371,6 +371,9 @@ def fast_plan(task: str):
     if m:
         path = m.group(1).strip().strip('"')
         content = m.group(2).strip()
+        # 自主任务尾部会拼成功标准/环境异常/历史经验；文件内容必须截断。
+        content = re.split(r"\n\s*(?:成功标准|环境异常|历史经验|要求)\s*[：:]",
+                           content, maxsplit=1)[0].strip()
         content = re.sub(r"[。；;]\s*(?:确认执行|确认交付)?\s*$", "", content).strip()
         if path and content:
             return {"tool": "file_write",

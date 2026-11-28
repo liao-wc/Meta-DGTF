@@ -108,6 +108,11 @@
 - 增加确定性规则：巡检/检查/验证类 + shell rc=0 + 非 git diff → approve。
 - 单测：真实 DSH shell 证据 approve；git diff 假完成仍 reject。
 
+### 3.20 自主写文件内容净化
+- 自主任务把成功标准/环境异常拼进 file_write 内容。
+- fast_plan 在上下文标记处截断 content。
+- 实测内容只剩请求正文。
+
 ## 4. 暴露出的后端问题
 - 本地任务执行期间观察到 App 被重启、内存任务 404 丢失。
 - 同时存在多个 fast_gate.py 进程，门禁之间没有 single-flight 锁。
