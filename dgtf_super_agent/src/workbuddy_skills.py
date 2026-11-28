@@ -187,7 +187,7 @@ def _markitdown(p: Path) -> dict:
         if not exe:
             return {"ok": False, "error": "markitdown_unavailable"}
         proc = subprocess.run([exe, str(p)], capture_output=True, text=True,
-                              timeout=120)
+                              timeout=120, encoding="utf-8", errors="replace")
         if proc.returncode != 0:
             return {"ok": False, "error": "markitdown_failed",
                     "stderr": proc.stderr[-400:]}
