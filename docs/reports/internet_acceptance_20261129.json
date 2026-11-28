@@ -1,0 +1,18 @@
+{
+ "schema": "meta_dgtf.internet_acceptance.v1",
+ "direct_https": {
+  "ok": true,
+  "status": 200
+ },
+ "app_sa_mcp": {
+  "ok": true,
+  "status": "done",
+  "backend": "sa_core",
+  "excerpt": "已执行 mcp_call：\nMCP 调用 mcp__sa-desktop__desktop_shell：\n{\"ok\": true, \"output\": \"{\\\"ok\\\": true, \\\"answer\\\": \\\"已执行 shell：\\\\nHTTP/1.1 200 OK\\\\nDate: Sat, 28 Nov 2026 16:50:42 GMT\\\\nContent-Type: text/html; charset=utf-8\\\\nConnection: keep-alive\\\\nServer: cloudflare\\\\nlast-modified: Thu, 26 Nov 2026 17:29:13 GMT\\\\nallow: GET, HEAD\\\\nAccept-Ranges: bytes\\\\nAge: 12078\\\\ncf-cache-status: HIT\\\\nCF-RAY: a61adf8aaf32eb28-SJC\\\\nalt-svc: h3=\\\\\\\":443\\\\\\\"; ma=86400\\\\n\\\\n\\\", \\\"stop\\\": \\\"ok\\\"}\", \"raw\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"ok\\\": true, \\\"answer\\\": \\\"已执行 shell：\\\\nHTTP/1.1 200 OK\\\\nDate: Sat, 28 Nov 2026 16:50:42 GMT\\\\nContent-Type: text/html; charset=utf-8\\\\nConnection: keep-alive\\\\nServer: cloudflare\\\\nlast-modified: Thu, 26 Nov 2026 17:29:13 GMT\\\\nallow: GET, HEAD\\\\nAccept-Ranges: bytes\\"
+ },
+ "external_mcp": {
+  "ok": true,
+  "tools": 9
+ },
+ "ok": true
+}
