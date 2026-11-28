@@ -519,7 +519,9 @@ def plan_action(task: str, ctx: dict):
     try:
         _hints = _retry_hint_lines(task)
         if _hints:
-            _hint_line = "上轮补证要求：" + "；".join(_hints[:4])
+            _hint_line = ("上轮补证要求：" + "；".join(_hints[:4])
+                          + "。必须实际执行任务要求的写/改/运行动作并留下机器证据，"
+                            "不能只读取或只解释。")
     except Exception:  # noqa: BLE001
         _hint_line = ""
     system = (
