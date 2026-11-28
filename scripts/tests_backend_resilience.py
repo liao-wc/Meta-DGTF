@@ -51,6 +51,18 @@ def main() -> int:
         p.unlink(missing_ok=True)
     ck("watchdog clears live task", not wd._live_tasks())
 
+    # 2b) autonomy policy injects episodes into planning context
+    from dgtf_super_agent.src.autonomy.memory import MemoryStore
+    from dgtf_super_agent.src.autonomy.policy import Policy
+    _mem = MemoryStore(ROOT)
+    _task = Policy(ROOT).build_task(
+        {"id": "test_ctx", "title": "检查 DSH 状态",
+         "objective": "检查 DSH RPC 与守护状态", "success_criteria": []},
+        {}, _mem)
+    _ctx = str(_task.get("task") or "")
+    ck("memory lessons in plan context", "历史经验" in _ctx and len(_ctx) > 100)
+    ck("memory has lessons", len(_mem.lessons(3)) > 0)
+
     # 3) orphan recovery writes back to memory
     import engine_runner as er
     tid = "test_orphan_resilience_%d" % int(time.time())

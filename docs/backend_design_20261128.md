@@ -118,6 +118,11 @@
 - 改为在目标段内匹配并支持“运行命令：...”。
 - 实测返回 fast:shell。
 
+### 3.22 记忆进入规划上下文
+- MemoryStore 已写入 5 条失败→修复经验，总量 493→498。
+- Policy.build_task 将 memory.lessons 注入“历史经验”，实测包含 Windows shell/GoalStore 经验。
+- 韧性回归新增 memory lessons in plan context，11/0 PASS。
+
 ## 4. 暴露出的后端问题
 - 本地任务执行期间观察到 App 被重启、内存任务 404 丢失。
 - 同时存在多个 fast_gate.py 进程，门禁之间没有 single-flight 锁。
