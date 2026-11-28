@@ -1,9 +1,9 @@
 {
  "schema": "hybrid_global_compat_v1",
  "ok": true,
- "at": 1795844845.0805,
- "at_iso": "2026-11-28T13:47:25",
- "elapsed_s": 9.8,
+ "at": 1795845403.532438,
+ "at_iso": "2026-11-28T13:56:43",
+ "elapsed_s": 14.8,
  "checks": {
   "ports_required": {
    "ok": true,
@@ -64,12 +64,12 @@
   "fast_forge_4b": {
    "ok": true,
    "content": "2",
-   "ms": 260.3
+   "ms": 287.3
   },
   "main_wackmall_35b": {
    "ok": true,
    "content": "2",
-   "ms": 995.3
+   "ms": 5363.1
   },
   "lodedb_cuda": {
    "ok": true,
@@ -85,20 +85,35 @@
    "base_url": "http://127.0.0.1:8080/v1",
    "model": "qwen3.6-35b-a3b"
   },
-  "local_only_guard": {
+  "three_lane_hybrid": {
    "ok": true,
-   "local_only": true,
-   "backend": "hybrid",
-   "reason": "local-only：纯本地混合链路（API 仅可选）",
+   "local_only": false,
+   "cloud": true,
+   "external": true,
+   "llm_lane": "local",
+   "registry": [
+    "actions",
+    "deepseek_web",
+    "dry",
+    "dsh",
+    "engine",
+    "local_hybrid",
+    "mission",
+    "planned_actions",
+    "remote",
+    "workbuddy_chat",
+    "workbuddy_tools",
+    "workbuddy_web"
+   ],
    "local_base": "http://127.0.0.1:8080/v1"
   },
   "headless": {
    "ok": true,
    "pids": {
+    "8765": 16116,
     "8774": 24752,
     "11434": 13528,
     "8081": 28012,
-    "8765": 16116,
     "8080": 29092
    },
    "visible": []

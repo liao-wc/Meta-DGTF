@@ -1,66 +1,84 @@
 {
  "schema": "dgtf.acceptance.v1",
- "ts": 1795604958.0146213,
- "iso": "2026-11-25T19:09:18",
+ "ts": 1795622467.651306,
+ "iso": "2026-11-26T00:01:07",
  "with_service": false,
  "skip_service": false,
  "require_all": false,
- "passed": 51,
+ "passed": 59,
  "skipped": 1,
  "failed": 0,
  "steps": [
   {
    "name": "fast_gate",
    "status": "PASS",
-   "sec": 42.2,
+   "sec": 63.9,
    "reason": ""
   },
   {
    "name": "app_perf_budget",
    "status": "PASS",
-   "sec": 1.9,
+   "sec": 3.1,
    "reason": ""
   },
   {
    "name": "guard_fix_selftest",
    "status": "PASS",
-   "sec": 2.1,
+   "sec": 3.5,
    "reason": ""
   },
   {
    "name": "fresh_selftest",
    "status": "PASS",
-   "sec": 0.4,
+   "sec": 0.9,
    "reason": ""
   },
   {
    "name": "v2_tests",
    "status": "PASS",
-   "sec": 191.0,
+   "sec": 245.7,
+   "reason": ""
+  },
+  {
+   "name": "quality_judge_plugin",
+   "status": "PASS",
+   "sec": 3.3,
+   "reason": ""
+  },
+  {
+   "name": "optimization_bcd",
+   "status": "PASS",
+   "sec": 0.4,
+   "reason": ""
+  },
+  {
+   "name": "bandit_shadow",
+   "status": "PASS",
+   "sec": 3.9,
    "reason": ""
   },
   {
    "name": "meta_fallback_v244",
    "status": "PASS",
-   "sec": 1.8,
+   "sec": 2.1,
    "reason": ""
   },
   {
    "name": "meta_fallback_v245",
    "status": "PASS",
-   "sec": 1.8,
+   "sec": 3.1,
    "reason": ""
   },
   {
    "name": "replay_guard",
    "status": "PASS",
-   "sec": 1.8,
+   "sec": 2.6,
    "reason": ""
   },
   {
    "name": "process_gate_guard",
    "status": "PASS",
-   "sec": 1.8,
+   "sec": 2.0,
    "reason": ""
   },
   {
@@ -72,67 +90,67 @@
   {
    "name": "app_dual_judge_guard",
    "status": "PASS",
-   "sec": 0.5,
+   "sec": 0.7,
    "reason": ""
   },
   {
    "name": "compare_eval_selftest",
    "status": "PASS",
-   "sec": 0.7,
+   "sec": 1.1,
    "reason": ""
   },
   {
    "name": "local_ranks_last",
    "status": "PASS",
-   "sec": 4.8,
+   "sec": 4.9,
    "reason": ""
   },
   {
    "name": "train_guard",
    "status": "PASS",
-   "sec": 21.6,
+   "sec": 32.2,
    "reason": ""
   },
   {
    "name": "app_cache_bypass",
    "status": "PASS",
-   "sec": 0.2,
+   "sec": 0.3,
    "reason": ""
   },
   {
    "name": "judge_fastfail",
    "status": "PASS",
-   "sec": 22.4,
+   "sec": 54.7,
    "reason": ""
   },
   {
    "name": "generate_batch",
    "status": "PASS",
-   "sec": 8.4,
+   "sec": 20.5,
    "reason": ""
   },
   {
    "name": "graph_decode",
    "status": "PASS",
-   "sec": 6.7,
+   "sec": 45.4,
    "reason": ""
   },
   {
    "name": "probe_cover_wide",
    "status": "PASS",
-   "sec": 2.9,
+   "sec": 3.7,
    "reason": ""
   },
   {
    "name": "ab_repeat_guard",
    "status": "PASS",
-   "sec": 0.1,
+   "sec": 0.2,
    "reason": ""
   },
   {
    "name": "outputs_consistency",
    "status": "PASS",
-   "sec": 1.6,
+   "sec": 1.8,
    "reason": ""
   },
   {
@@ -150,25 +168,25 @@
   {
    "name": "openai_shim",
    "status": "PASS",
-   "sec": 1.5,
+   "sec": 1.4,
    "reason": ""
   },
   {
    "name": "graph_sampling",
    "status": "PASS",
-   "sec": 0.2,
+   "sec": 0.4,
    "reason": ""
   },
   {
    "name": "json_force",
    "status": "PASS",
-   "sec": 0.1,
+   "sec": 0.3,
    "reason": ""
   },
   {
    "name": "mem_reclaim",
    "status": "PASS",
-   "sec": 10.2,
+   "sec": 15.5,
    "reason": ""
   },
   {
@@ -180,49 +198,49 @@
   {
    "name": "app_selftest",
    "status": "PASS",
-   "sec": 42.4,
+   "sec": 70.3,
    "reason": ""
   },
   {
    "name": "dynamic_opt",
    "status": "PASS",
-   "sec": 9.5,
+   "sec": 11.0,
    "reason": ""
   },
   {
    "name": "fused_optimal",
    "status": "PASS",
-   "sec": 2.4,
+   "sec": 3.5,
    "reason": ""
   },
   {
    "name": "fused_full_chain",
    "status": "PASS",
-   "sec": 167.5,
+   "sec": 445.5,
    "reason": ""
   },
   {
    "name": "daosheng_unified",
    "status": "PASS",
-   "sec": 0.5,
+   "sec": 1.0,
    "reason": ""
   },
   {
    "name": "auto_mode_local",
    "status": "PASS",
-   "sec": 33.6,
+   "sec": 76.5,
    "reason": ""
   },
   {
    "name": "e2e_app_local",
    "status": "PASS",
-   "sec": 486.4,
+   "sec": 56.6,
    "reason": ""
   },
   {
    "name": "sa_dispatch_policy",
    "status": "PASS",
-   "sec": 4.6,
+   "sec": 4.7,
    "reason": ""
   },
   {
@@ -240,25 +258,25 @@
   {
    "name": "sa_chat_parity",
    "status": "PASS",
-   "sec": 1.7,
+   "sec": 1.9,
    "reason": ""
   },
   {
    "name": "sa_engine_takeover",
    "status": "PASS",
-   "sec": 1.1,
+   "sec": 1.2,
    "reason": ""
   },
   {
    "name": "sa_perf",
    "status": "PASS",
-   "sec": 6.3,
+   "sec": 6.5,
    "reason": ""
   },
   {
    "name": "dgtf_native",
    "status": "PASS",
-   "sec": 7.2,
+   "sec": 8.6,
    "reason": ""
   },
   {
@@ -270,13 +288,13 @@
   {
    "name": "sa_full_power",
    "status": "PASS",
-   "sec": 2.2,
+   "sec": 2.0,
    "reason": ""
   },
   {
    "name": "sa_official_capability",
    "status": "PASS",
-   "sec": 0.2,
+   "sec": 0.3,
    "reason": ""
   },
   {
@@ -288,7 +306,7 @@
   {
    "name": "dsweb_flags",
    "status": "PASS",
-   "sec": 0.4,
+   "sec": 0.5,
    "reason": ""
   },
   {
@@ -300,7 +318,7 @@
   {
    "name": "sa_voice_webtools",
    "status": "PASS",
-   "sec": 1.0,
+   "sec": 0.8,
    "reason": ""
   },
   {
@@ -318,7 +336,37 @@
   {
    "name": "sa_autonomy_gaps",
    "status": "PASS",
-   "sec": 25.3,
+   "sec": 26.6,
+   "reason": ""
+  },
+  {
+   "name": "token_router",
+   "status": "PASS",
+   "sec": 0.2,
+   "reason": ""
+  },
+  {
+   "name": "error_correction",
+   "status": "PASS",
+   "sec": 0.2,
+   "reason": ""
+  },
+  {
+   "name": "adapter_pool",
+   "status": "PASS",
+   "sec": 0.2,
+   "reason": ""
+  },
+  {
+   "name": "workbuddy_skills",
+   "status": "PASS",
+   "sec": 0.3,
+   "reason": ""
+  },
+  {
+   "name": "audit_recorder",
+   "status": "PASS",
+   "sec": 0.5,
    "reason": ""
   }
  ],
