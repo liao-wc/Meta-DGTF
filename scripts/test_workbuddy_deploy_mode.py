@@ -4,7 +4,7 @@
 S1 非 App 进程不读部署文件（测试/脚本仍 legacy）
 S2 App 进程（DGTF_WORKBUDDY_DEPLOY=1）读文件 → hybrid/auto/balanced
 S3 环境变量优先级高于部署文件
-S4 简单任务 → 0.5B 快通道；复杂任务 → Qwen3.6-35B
+S4 简单任务/短算术 → 4B 快通道；复杂任务 → Qwen3.6-35B
 S5 全局生效配置（params.effective_flat）仅在 hybrid 部署时切本地
 S6 清部署文件 → 回 legacy
 S7 自带变异体：非法 mode/upstream/policy 拒绝写入
@@ -86,8 +86,9 @@ def main() -> int:
         sl = hc.select(force=True, task=long)
         check(ss["task_complexity"] < 0.45, "S4_short_complexity")
         check(ss["upstream"] in ("shim", "forge"), "S4_short_fast")
-        check(sm["task_complexity"] >= 0.45, "S4_math_complexity")
-        check(sm["upstream"] == "llama", "S4_math_llama")
+        # 4B 快通道已替换 0.5B：短算术不再强制走 35B
+        check(sm["task_complexity"] < 0.45, "S4_math_fast_complexity")
+        check(sm["upstream"] in ("shim", "forge"), "S4_math_fast")
         check(sl["task_complexity"] >= 0.45, "S4_long_complexity")
         check(sl["upstream"] == "llama", "S4_long_llama")
         ovs = hc.engine_overrides({}, task=short)

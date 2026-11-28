@@ -1,0 +1,103 @@
+{
+ "schema": "hybrid_global_compat_v1",
+ "ok": true,
+ "at": 1795842159.012437,
+ "at_iso": "2026-11-28T13:02:39",
+ "elapsed_s": 10.3,
+ "checks": {
+  "ports_required": {
+   "ok": true,
+   "ports": {
+    "8080": true,
+    "8081": true,
+    "11434": true,
+    "8774": true,
+    "8765": true
+   }
+  },
+  "retired_0_5b": {
+   "ok": true,
+   "p8772": false,
+   "p8773": false
+  },
+  "app_health": {
+   "ok": true,
+   "version": "2.16.126",
+   "mode": "hybrid",
+   "llama": true,
+   "forge": true,
+   "ollama": true,
+   "local_mode": "off"
+  },
+  "ecosystem": {
+   "ok": true,
+   "checklist": "10/10",
+   "blocking": [],
+   "mode": "hybrid"
+  },
+  "lane_simple": {
+   "ok": true,
+   "upstream": "forge",
+   "base": "http://127.0.0.1:8081/v1",
+   "complexity": 0.13
+  },
+  "lane_complex": {
+   "ok": true,
+   "upstream": "llama",
+   "base": "http://127.0.0.1:8080/v1",
+   "complexity": 0.979
+  },
+  "engine_simple": {
+   "ok": true,
+   "override": {
+    "api.base_url": "http://127.0.0.1:8081/v1",
+    "api.default_model": "qwen3:4b-instruct-cpu"
+   }
+  },
+  "engine_complex": {
+   "ok": true,
+   "override": {
+    "api.base_url": "http://127.0.0.1:8080/v1",
+    "api.default_model": "qwen3.6-35b-a3b"
+   }
+  },
+  "fast_forge_4b": {
+   "ok": true,
+   "content": "2",
+   "ms": 309.9
+  },
+  "main_wackmall_35b": {
+   "ok": true,
+   "content": "2",
+   "ms": 940.0
+  },
+  "lodedb_cuda": {
+   "ok": true,
+   "device": "cuda",
+   "gpu_ok": true
+  },
+  "micro_agents": {
+   "ok": true,
+   "version": "0.1.0"
+  },
+  "sa_global_lane": {
+   "ok": true,
+   "base_url": "http://127.0.0.1:8080/v1",
+   "model": "qwen3.6-35b-a3b"
+  },
+  "headless": {
+   "ok": true,
+   "pids": {
+    "8765": 15536,
+    "8774": 24752,
+    "8080": 29152,
+    "11434": 13528,
+    "8081": 28012
+   },
+   "visible": []
+  },
+  "retired_ports": {
+   "ok": true
+  }
+ }
+}

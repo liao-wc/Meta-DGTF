@@ -2,7 +2,7 @@
  "schema": "hybrid_stability_summary_v1",
  "ok": true,
  "started_at": 1795815035.6003354,
- "finished_at": 1795817453.036914,
+ "finished_at": 1795842143.8663907,
  "duration_s": 2369.7,
  "samples": 65,
  "required_services": {
