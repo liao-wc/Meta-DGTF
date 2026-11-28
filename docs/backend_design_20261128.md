@@ -37,6 +37,11 @@
 - /api/tasks/<id> 对中断任务仍 404。
 - 已补：回填 interrupted 任务同时写回 _tasks（含 archive_log/archive_json）。
 
+### 3.6 watchdog 分级
+- 单次 health 失败不重启；连续 3 次失败才进入重启。
+- 若 outputs/*.run.json 存在 300s 内 live=running 的任务，watchdog 只 wait_live_task，不杀控制面。
+- 单测：伪造 live trace 能被 _live_tasks 识别，清理后为空。
+
 ## 4. 暴露出的后端问题
 - 本地任务执行期间观察到 App 被重启、内存任务 404 丢失。
 - 同时存在多个 fast_gate.py 进程，门禁之间没有 single-flight 锁。
