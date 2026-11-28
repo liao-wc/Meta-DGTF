@@ -11,7 +11,8 @@ sys.path.insert(0, str(ROOT / "dgtf_engine"))
 def _ps(script):
     return subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
                            "-File", str(ROOT / "scripts" / script)],
-                          cwd=str(ROOT), capture_output=True, text=True, timeout=180)
+                          cwd=str(ROOT), capture_output=True, text=True, timeout=180,
+                          encoding="utf-8", errors="replace")
 
 
 def main():

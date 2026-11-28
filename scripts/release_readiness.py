@@ -58,7 +58,8 @@ def audit() -> dict:
     st = _selftest()
     try:
         tags = subprocess.run(["git", "tag"], cwd=str(ROOT),
-                              capture_output=True, text=True).stdout.strip()
+                              capture_output=True, text=True,
+                              encoding="utf-8", errors="replace").stdout.strip()
     except Exception:
         tags = ""
     blockers = []

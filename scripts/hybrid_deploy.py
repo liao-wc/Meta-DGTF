@@ -65,7 +65,7 @@ def main(argv=None) -> int:
         tick = subprocess.run(
             [str(PY), str(ROOT / "scripts" / "hybrid_chain_watchdog.py"),
              "--once"], cwd=str(ROOT), capture_output=True, text=True,
-            timeout=300)
+            timeout=300, encoding="utf-8", errors="replace")
         try:
             actions = json.loads(tick.stdout or "{}").get("actions", [])
         except Exception:
