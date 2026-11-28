@@ -3,19 +3,20 @@
 ## 结果
 
 ```text
-779 passed, 1 skipped, 32 subtests passed
+781 passed, 1 skipped, 32 subtests passed
 ```
 
-## 新增覆盖
+## 覆盖增量
 
-- MCPClient 字符串命令 + args 拼接
-- 桌面 MCP Server 工具/真实窗口
-- SA 原生 mcp_call fast_plan
-- 审计链/后台异常/混合成本回归
+- MCP 内层失败语义（SA 自主补测）
+- 桌面 MCP open_path / close / hotkey
+- 混合系统 MCP 臂
+- 联网搜索 / API / 下载
+- 审计链 / 后台异常 / 混合成本
 
 ## 复验
 
 ```text
 pytest dgtf_super_agent/tests -q
-→ 779 passed / 1 skipped
+→ 781 passed / 1 skipped
 ```
