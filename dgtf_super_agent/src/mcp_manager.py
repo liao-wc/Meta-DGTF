@@ -9,7 +9,7 @@ from __future__ import annotations
 import threading
 import time
 
-from .mcp_client import MCPClient, load_mcp_servers
+from .mcp_client import MCPClient, command_of, load_mcp_servers
 
 
 class MCPManager:
@@ -53,7 +53,7 @@ class MCPManager:
                 cfg = dict(cfg or {})
                 try:
                     client = MCPClient(
-                        name, cfg.get("command") or [], cwd=cfg.get("cwd"),
+                        name, command_of(cfg), cwd=cfg.get("cwd"),
                         env=cfg.get("env"),
                         timeout=cfg.get("timeout") or timeout)
                     client.start()

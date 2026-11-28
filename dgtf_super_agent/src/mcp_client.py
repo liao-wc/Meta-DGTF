@@ -201,6 +201,17 @@ class MCPClient:
                 pass
 
 
+def command_of(cfg: dict) -> list:
+    """统一解析 MCP server 启动命令：command + args 拼接。"""
+    cfg = dict(cfg or {})
+    cmd = cfg.get("command") or []
+    if isinstance(cmd, str):
+        cmd = [cmd]
+    out = [str(x) for x in cmd]
+    out += [str(x) for x in (cfg.get("args") or [])]
+    return out
+
+
 def _safe(name):
     keep = []
     for ch in str(name):
@@ -230,7 +241,7 @@ def inventory(servers, timeout=10):
         client = None
         try:
             client = MCPClient(
-                name, cfg.get("command") or [], cwd=cfg.get("cwd"),
+                name, command_of(cfg), cwd=cfg.get("cwd"),
                 env=cfg.get("env"), timeout=cfg.get("timeout") or timeout)
             client.start()
             clients.append(client)
@@ -269,7 +280,7 @@ def build_external_tools(servers, timeout=20, sampling_fn=None, elicit_fn=None):
         for name, cfg in (servers or {}).items():
             cfg = dict(cfg or {})
             client = MCPClient(
-                name, cfg.get("command") or [], cwd=cfg.get("cwd"),
+                name, command_of(cfg), cwd=cfg.get("cwd"),
                 env=cfg.get("env"), timeout=cfg.get("timeout") or timeout,
                 sampling_fn=sampling_fn, elicit_fn=elicit_fn)
             tools = client.start()
