@@ -13,3 +13,13 @@
 # `-text` 的含义：对该文件**不做任何换行符转换**（关的是 eol 转换）。
 #   它**不影响** diff —— 「当二进制」是 `-diff` / `binary`，不是这个。
 * -text
+
+# 发布源码包（git archive）排除项：历史归档、模型权重、视频与大压缩包
+# 只影响 GitHub Release 的源码包，不影响正常 clone/checkout。
+archive/ export-ignore
+*.safetensors export-ignore
+*.mp4 export-ignore
+*.zip export-ignore
+llm_sft/*/tokenizer.json export-ignore
+llm_sft/*/tokenizer_config.json export-ignore
+llm_sft/*/chat_template.jinja export-ignore
