@@ -18,6 +18,8 @@ class MCPClient:
     def __init__(self, name, command, cwd=None, env=None, timeout=20,
                  sampling_fn=None, elicit_fn=None):
         self.name = str(name or "mcp")
+        if isinstance(command, str):
+            command = [command]
         self.command = [str(x) for x in (command or [])]
         self.cwd = str(cwd or ".")
         self.extra_env = dict(env or {})
