@@ -103,6 +103,13 @@ def main() -> int:
        _fb3[:300])
     ck("policy maps missing layer actions",
        "L5 工具执行证据" in _fb3 and "L7 审计证据行" in _fb3, _fb3[:500])
+    _gfb4 = {"id": "gfb4", "title": "补证据", "objective": "补证据 Y",
+             "success_criteria": [], "last_error": "dnt_undecided",
+             "result": {"dnt": {"layer_runtime": {"critical_missing": [
+                 {"layer": "5"}, {"layer": "9"}]}}}}
+    _fb4 = str(Policy(ROOT).build_task(_gfb4, {}, _mem).get("task") or "")
+    ck("policy reads layer_runtime critical missing",
+       "关键层缺失：5,9" in _fb4 and "L5 工具执行证据" in _fb4, _fb4[:500])
     ck("memory has lessons", len(_mem.lessons(3)) > 0)
 
     # 2c) DNT gate: machine evidence passes, empty evidence blocks

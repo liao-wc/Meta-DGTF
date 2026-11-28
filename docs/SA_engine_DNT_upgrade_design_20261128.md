@@ -167,6 +167,11 @@
 - L3 仍不伪造，保持缺失。
 - 回归：layer runtime maps L0/L1/L2/L8/L10 PASS。
 
+### L26 运行时缺失→policy 重试映射（已落地）
+- policy 同时读取 critical_missing_layers 与 layer_runtime.critical_missing。
+- 下一轮任务注入“运行时关键层缺失：5,9”与具体补证据动作。
+- 回归：policy reads layer_runtime critical missing PASS。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。

@@ -191,6 +191,10 @@ class Policy:
                   if isinstance(x, dict)]
         _strategy = []
         _crit = _pdnt.get("critical_missing_layers") or []
+        if not _crit:
+            _rt = _pdnt.get("layer_runtime") or {}
+            _crit = [str(x.get("layer")) for x in
+                     (_rt.get("critical_missing") or []) if isinstance(x, dict)]
         if _crit:
             try:
                 from ..dgtf_arch.dnt_layer_actions import hints as _layer_hints

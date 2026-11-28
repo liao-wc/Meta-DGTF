@@ -337,6 +337,10 @@ class AutonomyLoop:
                 "task_chars": len(str(action.get("task") or "")),
                 "capability_class": str(action.get("capability_class") or ""),
                 "retry_strategy": bool(action.get("retry_strategy")),
+                "retry_hints": [ln[:300] for ln in
+                                str(action.get("task") or "").splitlines()
+                                if ("运行时关键层缺失" in ln
+                                    or "补证据动作" in ln)][:4],
                 "memory_lessons": len(list(action.get("memory_lessons") or [])),
             }
             if isinstance(result, dict):
