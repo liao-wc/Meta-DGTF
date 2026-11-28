@@ -71,10 +71,55 @@ def _kill_stale() -> list:
     return killed
 
 
+def _read_state() -> dict:
+    try:
+        return json.loads(STATE.read_text(encoding="utf-8")) or {}
+    except Exception:
+        return {}
+
+
+def _live_tasks(max_age_s: float = 300.0) -> list:
+    """Recent live traces = engine still has work; do not kill the control plane."""
+    out = []
+    try:
+        base = ROOT / "outputs"
+        now = time.time()
+        for jp in base.glob("*.run.json"):
+            try:
+                if now - jp.stat().st_mtime > max_age_s:
+                    continue
+                meta = json.loads(jp.read_text(encoding="utf-8", errors="replace"))
+            except Exception:
+                continue
+            if not isinstance(meta, dict) or not meta.get("live"):
+                continue
+            if str(meta.get("status") or "") in ("running", "queued"):
+                out.append(str(meta.get("id") or jp.name)) 
+    except Exception:
+        pass
+    return out
+
+
 def ensure_online(wait_s: int = 45) -> dict:
     h = health()
     if h.get("ok"):
-        out = {"ok": True, "action": "none", "health": h.get("health")}
+        out = {"ok": True, "action": "none", "health": h.get("health"),
+               "fail_streak": 0, "live_tasks": []}
+        _write_state({"at": time.strftime("%Y-%m-%dT%H:%M:%S"), **out})
+        return out
+    _state = _read_state()
+    _streak = int(_state.get("fail_streak") or 0) + 1
+    _live = _live_tasks()
+    if _live:
+        # 有引擎正在跑：health 失败优先视为控制面被任务负载压住，不杀。
+        out = {"ok": False, "action": "wait_live_task", "fail_streak": _streak,
+               "live_tasks": _live[:5], "error": h.get("error")}
+        _write_state({"at": time.strftime("%Y-%m-%dT%H:%M:%S"), **out})
+        return out
+    if _streak < 3:
+        # 单次 health 失败不重启：App 重 CPU/GIL 时可能只是短暂卡顿。
+        out = {"ok": False, "action": "degraded_wait", "fail_streak": _streak,
+               "error": h.get("error")}
         _write_state({"at": time.strftime("%Y-%m-%dT%H:%M:%S"), **out})
         return out
     killed = _kill_stale()
@@ -86,11 +131,12 @@ def ensure_online(wait_s: int = 45) -> dict:
         h = health()
         if h.get("ok"):
             out = {"ok": True, "action": "restarted", "pid": p.pid,
-                   "killed_stale": killed, "health": h.get("health")}
+                   "killed_stale": killed, "health": h.get("health"),
+                   "fail_streak": 0}
             _write_state({"at": time.strftime("%Y-%m-%dT%H:%M:%S"), **out})
             return out
     out = {"ok": False, "action": "restart_failed", "pid": p.pid,
-           "error": h.get("error")}
+           "fail_streak": _streak, "error": h.get("error")}
     _write_state({"at": time.strftime("%Y-%m-%dT%H:%M:%S"), **out})
     return out
 
