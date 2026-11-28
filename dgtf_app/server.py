@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.136"
+APP_VERSION = "2.16.137"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -15449,6 +15449,9 @@ def _quick_arithmetic(q: str):
     s = str(q or "").strip().replace(" ", "")
     s = s.replace("加", "+").replace("减", "-").replace("乘", "*").replace("除以", "/").replace("除", "/")
     s = s.replace("？", "").replace("?", "").replace("等于几", "").replace("等于多少", "").replace("=", "")
+    # ★ 剥离自然语言指令后缀，例如“只回答数字/请输出结果/不要解释”。
+    #   否则 2加3等于几？只回答数字 会落到 4B，而不是确定性计算。
+    s = _re.sub(r"(?:只|请)(?:回答|输出|给出).*$", "", s).strip()
     s = _re.sub(r"[一二两三四五六七八九十]", lambda m: str("一二两三四五六七八九十".index(m.group(0)) + 1), s)
     if not _re.fullmatch(r"[0-9+\-*/().]{1,40}", s or ""):
         return None
