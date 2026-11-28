@@ -292,6 +292,12 @@ def main() -> int:
            _sw.get("recent_window") == 2
            and (_sw.get("recent_planner_arms") or {}).get("local", {}).get("runs") == 2,
            json.dumps(_sw.get("recent_planner_arms"), ensure_ascii=False)[:300])
+        _mi = _MWS(ROOT, path=str(Path(_wd) / "lesson_mem.jsonl"))
+        _mi.record({"id": "L1", "title": "lesson"}, {"type": "sa"},
+                   "done", lesson="LESSON_KEEP_XYZ")
+        _mi.path.write_text("", encoding="utf-8")
+        ck("lesson index survives memory truncation",
+           "LESSON_KEEP_XYZ" in _mi.lessons(5), str(_mi.lessons(5))[:200])
         ck("memory decay stats",
            bool(_sw.get("decay_planner_arms"))
            and (_sw.get("decay_planner_arms") or {}).get("local", {}).get("runs") == 2,

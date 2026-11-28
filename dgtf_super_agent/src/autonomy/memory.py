@@ -34,7 +34,32 @@ class MemoryStore:
         with self._lock:
             with self.path.open("a", encoding="utf-8") as fh:
                 fh.write(line + "\n")
+            if rec["lesson"] and rec["outcome"] in ("done", "failed"):
+                self._append_lesson(rec)
         return rec
+
+    _MAX_LESSONS = 2000
+
+    def _lesson_path(self) -> Path:
+        return self.path.with_name("lesson_index.jsonl")
+
+    def _append_lesson(self, rec: dict) -> None:
+        try:
+            path = self._lesson_path()
+            row = {"ts": rec.get("ts"), "lesson": rec.get("lesson")[:1000],
+                   "goal_title": rec.get("goal_title")[:300],
+                   "outcome": rec.get("outcome")}
+            lines = []
+            if path.is_file():
+                lines = path.read_text(encoding="utf-8").splitlines()
+            lines.append(json.dumps(row, ensure_ascii=False))
+            if len(lines) > self._MAX_LESSONS:
+                lines = lines[-self._MAX_LESSONS:]
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            tmp.replace(path)
+        except Exception:  # noqa: BLE001
+            pass
 
     _MAX_TAIL = 5000
 
@@ -82,12 +107,30 @@ class MemoryStore:
         return [r for _, _, r in scored[:max(1, int(n))]]
 
     def lessons(self, n: int = 20) -> list:
-        out = []
+        out, seen = [], set()
         for r in reversed(self.tail(1000)):
-            if r.get("lesson"):
-                out.append(str(r["lesson"]))
+            lesson = str(r.get("lesson") or "")
+            if lesson and lesson not in seen:
+                seen.add(lesson)
+                out.append(lesson)
             if len(out) >= n:
-                break
+                return out
+        try:
+            idx = self._lesson_path()
+            if idx.is_file():
+                for line in reversed(idx.read_text(
+                        encoding="utf-8").splitlines()):
+                    try:
+                        lesson = str(json.loads(line).get("lesson") or "")
+                    except Exception:
+                        continue
+                    if lesson and lesson not in seen:
+                        seen.add(lesson)
+                        out.append(lesson)
+                    if len(out) >= n:
+                        break
+        except Exception:  # noqa: BLE001
+            pass
         return out
 
     def stats(self, window: int = 0) -> dict:
