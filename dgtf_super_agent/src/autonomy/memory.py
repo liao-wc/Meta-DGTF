@@ -59,7 +59,10 @@ class MemoryStore:
         hits = []
         for r in reversed(rows):
             blob = (str(r.get("goal_title")) + " " + str(r.get("lesson")) + " "
-                    + " ".join(str(x) for x in (r.get("evidence") or []))).lower()
+                    + " ".join(str(x) for x in (r.get("evidence") or []))
+                    + " " + json.dumps(r.get("dnt") or {}, ensure_ascii=False)
+                    + " " + json.dumps(r.get("engine") or {},
+                                       ensure_ascii=False)).lower()
             if q in blob:
                 hits.append(r)
             if len(hits) >= n:

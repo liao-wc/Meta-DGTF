@@ -101,10 +101,16 @@ def main() -> int:
     _ms.record({"id": "m1", "title": "t"}, {"type": "sa"}, "done",
                lesson="x", evidence=["e"],
                dnt={"state": "pending", "support": 0.5},
-               engine={"backend": "sa_core", "n_layers": 2})
+               engine={"backend": "sa_core", "n_layers": 2,
+                       "layer_chain": [{"layer": "1", "status": "done"}],
+                       "evidence_types": {"shell": 1}})
     _last = _ms.tail(1)[0]
     ck("memory stores dnt", (_last.get("dnt") or {}).get("state") == "pending")
     ck("memory stores engine", (_last.get("engine") or {}).get("backend") == "sa_core")
+    ck("memory stores layer chain",
+       bool((_last.get("engine") or {}).get("layer_chain")))
+    ck("memory search hits engine", bool(_ms.search("sa_core", 3)))
+    ck("memory search hits dnt", bool(_ms.search("pending", 3)))
     _mp.unlink(missing_ok=True)
 
     # 3) orphan recovery writes back to memory

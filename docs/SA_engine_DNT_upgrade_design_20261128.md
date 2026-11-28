@@ -58,6 +58,12 @@
 - 仅作数字级代理，非通用正确率；接入 dnt_gate trace。
 - 回归：supported/unsupported 两条 PASS，总 20/0。
 
+### L7 引擎证据链入记忆（已落地）
+- engine 摘要增加 layer_chain：layer/title/status/tool_events。
+- 增加 evidence_types 计数。
+- MemoryStore.search 索引 dnt/engine 字段，可按 sa_core / pending / layer 检索。
+- 回归：layer chain、engine 检索、dnt 检索 PASS，总 23/0。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。

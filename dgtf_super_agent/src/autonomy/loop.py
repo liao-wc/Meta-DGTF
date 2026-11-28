@@ -421,11 +421,35 @@ class AutonomyLoop:
                                                "substantive", "reason")
                         if _d.get(k) is not None}
             _rr = (result or {}).get("result") or {}
+            _raw_layers = _rr.get("layers") or _rr.get("lanes") or {}
+            _chain = []
+            if isinstance(_raw_layers, dict):
+                for _k, _v in list(_raw_layers.items())[:11]:
+                    if isinstance(_v, dict):
+                        _chain.append({
+                            "layer": str(_k),
+                            "title": str(_v.get("title") or "")[:60],
+                            "status": str(_v.get("status") or "")[:30],
+                            "tool_events": int(_v.get("tool_events") or 0)})
+                    else:
+                        _chain.append({"layer": str(_k), "status": str(_v)[:30]})
+            elif isinstance(_raw_layers, list):
+                for _i, _v in enumerate(_raw_layers[:11]):
+                    _chain.append({"layer": str(_i + 1),
+                                   "status": str(_v)[:60]})
+            _ev_all = ((result or {}).get("evidence")
+                       or _rr.get("evidence") or [])
+            _ev_types = {}
+            for _e in _ev_all:
+                _t = str(_e.get("type") or _e.get("tool") or "?") \
+                    if isinstance(_e, dict) else "str"
+                _ev_types[_t] = _ev_types.get(_t, 0) + 1
             _eng_sum = {
                 "backend": (result or {}).get("backend") or _rr.get("backend"),
                 "stop_reason": _rr.get("stop_reason"),
-                "layers": list((_rr.get("layers") or {}).keys())[:11],
-                "n_layers": len(_rr.get("layers") or {}),
+                "n_layers": len(_raw_layers) if hasattr(_raw_layers, "__len__") else 0,
+                "layer_chain": _chain,
+                "evidence_types": _ev_types,
             }
             _eng_sum = {k: v for k, v in _eng_sum.items() if v}
         except Exception:  # noqa: BLE001
