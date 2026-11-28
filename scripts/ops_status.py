@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import os
 import re
@@ -220,6 +221,23 @@ def check_guard():
         add("guard 异常", "PASS", "无异常")
 
 
+def check_tls():
+    """App 的 HTTPS 是本地自签名证书：到期浏览器会报警、自动化会 401/拒连。"""
+    p = ROOT / "dgtf_memory" / "tls" / "server-chain.pem"
+    try:
+        from cryptography import x509
+        cert = x509.load_pem_x509_certificate(p.read_bytes())
+        not_after = cert.not_valid_after_utc
+        now = datetime.datetime.now(datetime.timezone.utc)
+        days = (not_after - now).total_seconds() / 86400.0
+    except Exception as exc:  # noqa: BLE001
+        add("HTTPS 证书", "WARN", "读取失败: %s: %s" % (type(exc).__name__, exc))
+        return
+    status = "FAIL" if days < 7 else ("WARN" if days < 30 else "PASS")
+    add("HTTPS 证书", status,
+        "到期 %s（剩 %.0f 天）" % (not_after.date().isoformat(), days))
+
+
 def check_restarts():
     """重启频率：释出流程会主动重启 App 换代码，但 1h 超过 10 次属 flapping，
     运维要看见（>30 次判红）。每次重启还会轮换访问口令，旧页面会 401。"""
@@ -251,6 +269,7 @@ CHECKS = (
     ("登录启动项", check_startup),
     ("磁盘余量", check_disk),
     ("git 状态", check_git),
+    ("HTTPS 证书", check_tls),
     ("guard 异常", check_guard),
     ("重启频率", check_restarts),
 )
