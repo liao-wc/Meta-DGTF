@@ -1,19 +1,12 @@
-﻿# 注册/刷新本项目依赖的 Windows 计划任务与登录启动项（可重复执行，/f 覆盖同名任务）。
+﻿# 注册/刷新本项目依赖的 Windows 计划任务与登录启动项。
 #
-# ★ 2026-11-28 无头约束：所有被自动拉起的外部命令一律经 wscript 隐藏窗口执行，
-#   不闪控制台。计划任务动作为：
-#       wscript.exe "scripts\hidden\run_xxx.vbs"
-#   VBS 里用 WScript.Shell.Run(cmd, 0, wait) —— 0 = 隐藏窗口；
-#   需要结果的任务 wait=True 并把子进程退出码作为任务 Last Result。
-#
-# 2026-11-28 运维背景：
-#   · DGTF-BrowserE2E 原来每天 09:00 跑，但脚本无 UTF-8 BOM + 用了 PS6 才有的
-#     -SkipCertificateCheck，连续多天 Last Result=1 —— 已修脚本；这里固化任务定义。
-#   · DGTF_CleanC_Temp 原本是「一次性」任务（只在 11-25 03:00 跑过一次），
-#     之后 C 盘 Temp 累积 2 万多个本项目测试临时目录。改为每天 03:00。
-#   · DGTF-CleanOrphans：释出流程重启 App 会留下 msedgedriver + headless Edge 孤儿，
-#     每 30 分钟清一次（只认「父进程已死」，不碰用户自己的 Edge）。
-#   · 登录启动项用 VBS（不是 .cmd）—— .cmd 会在登录时闪一个黑窗。
+# ★ 无头约束（用户要求）：所有被自动拉起的外部命令一律经 wscript 隐藏窗口执行。
+#   任务动作为 wscript.exe "scripts\hidden\run_*.vbs"；VBS 用
+#   WScript.Shell.Run(cmd, 0, wait)：0=隐藏窗口；需要结果的任务 wait=True 并把
+#   子进程退出码回传为任务 Last Result。
+# ★ 任务用 XML 注册（而不是 schtasks 命令行），为了显式关掉「电池模式不启动/停止」：
+#   命令行创建的默认是 Stop On Battery / No Start On Batteries，笔记本拔电源时
+#   维护任务会被静默跳过。
 param(
   [switch]$RunNow
 )
@@ -29,10 +22,10 @@ $hiddenDir = Join-Path $Root "scripts\hidden"
 New-Item -ItemType Directory -Force -Path $hiddenDir | Out-Null
 $ansi = [Text.Encoding]::GetEncoding(
   [Globalization.CultureInfo]::CurrentCulture.TextInfo.ANSICodePage)
+$sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$today = (Get-Date).ToString("yyyy-MM-dd")
 
 function Write-HiddenVbs([string]$name, [string]$cmdLine, [bool]$wait) {
-  # 用 & Chr(34) & 包住路径，避免在 VBS 字面量里转义双引号；文件按 ANSI 写，
-  # wscript 按系统代码页读，中文路径正常。
   $cmdLit = '"' + ($cmdLine -replace '"', '" & Chr(34) & "') + '"'
   $sb = New-Object System.Text.StringBuilder
   [void]$sb.Append("' 由 scripts\install_scheduled_tasks.ps1 生成，请勿手改`r`n")
@@ -49,15 +42,67 @@ function Write-HiddenVbs([string]$name, [string]$cmdLine, [bool]$wait) {
   return $path
 }
 
-function Invoke-Schtasks([string[]]$argv) {
-  & schtasks.exe @argv | Out-Null
-  if ($LASTEXITCODE -ne 0) { throw ("schtasks " + ($argv -join ' ') + " rc=" + $LASTEXITCODE) }
+function New-HeadlessTask([string]$name, [string]$desc, [string]$triggers, [string]$vbs) {
+  $xml = @"
+<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Description>$desc</Description>
+  </RegistrationInfo>
+  <Triggers>$triggers</Triggers>
+  <Principals>
+    <Principal id="Author">
+      <UserId>$sid</UserId>
+      <LogonType>InteractiveToken</LogonType>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <AllowHardTerminate>true</AllowHardTerminate>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
+    <IdleSettings>
+      <StopOnIdleEnd>false</StopOnIdleEnd>
+      <RestartOnIdle>false</RestartOnIdle>
+    </IdleSettings>
+    <AllowStartOnDemand>true</AllowStartOnDemand>
+    <Enabled>true</Enabled>
+    <Hidden>false</Hidden>
+    <RunOnlyIfIdle>false</RunOnlyIfIdle>
+    <WakeToRun>false</WakeToRun>
+    <ExecutionTimeLimit>PT2H</ExecutionTimeLimit>
+    <Priority>7</Priority>
+  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>$wscript</Command>
+      <Arguments>$vbs</Arguments>
+    </Exec>
+  </Actions>
+</Task>
+"@
+  $tmp = Join-Path $env:TEMP ("dgtf_task_" + $name + ".xml")
+  [IO.File]::WriteAllText($tmp, $xml, [Text.Encoding]::Unicode)
+  & schtasks.exe /create /tn $name /xml $tmp /f | Out-Null
+  if ($LASTEXITCODE -ne 0) { throw ("schtasks create 失败: " + $name + " rc=" + $LASTEXITCODE) }
+  Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+  $v = schtasks.exe /query /tn $name /fo LIST /v 2>&1
+  Write-Host ("[ok] " + $name + "  " +
+    ($v | Select-String -Pattern "^Next Run Time:" | Select-Object -First 1).Line)
 }
 
-function Show-Task([string]$name, [string]$label) {
-  $v = schtasks.exe /query /tn $name /fo LIST /v 2>&1
-  $next = ($v | Select-String -Pattern "^Next Run Time:" | Select-Object -First 1).Line
-  Write-Host ("[ok] " + $label + "  " + $next)
+function Daily-Trigger([string]$time) {
+  return ("<CalendarTrigger><StartBoundary>" + $today + "T" + $time +
+          ":00</StartBoundary><Enabled>true</Enabled><ScheduleByDay>" +
+          "<DaysInterval>1</DaysInterval></ScheduleByDay></CalendarTrigger>")
+}
+function Interval-Trigger([int]$minutes) {
+  return ("<TimeTrigger><StartBoundary>" + $today + "T00:00:00</StartBoundary>" +
+          "<Enabled>true</Enabled><Repetition><Interval>PT" + $minutes +
+          "M</Interval><StopAtDurationEnd>false</StopAtDurationEnd></Repetition></TimeTrigger>")
 }
 
 $e2eVbs = Write-HiddenVbs "run_e2e.vbs" `
@@ -70,24 +115,19 @@ $supVbs = Write-HiddenVbs "run_supervisor.vbs" `
   ('powershell -NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $Root "scripts\start_app_supervisor_detached.ps1") + '"') $false
 
 # 1) 每日 09:00：确保 App 在线 + 浏览器 E2E 证据
-Invoke-Schtasks @("/create", "/tn", "DGTF-BrowserE2E",
-  "/tr", ('"' + $wscript + '" "' + $e2eVbs + '"'), "/sc", "DAILY", "/st", "09:00", "/f")
-Show-Task "DGTF-BrowserE2E" "DGTF-BrowserE2E"
+New-HeadlessTask "DGTF-BrowserE2E" "每日 09:00：App 探活 + 浏览器 E2E（无头）" `
+  (Daily-Trigger "09:00") $e2eVbs
 
 # 2) 每日 03:00：清 C 盘 Temp 里本项目 2 天前的测试临时目录
-Invoke-Schtasks @("/create", "/tn", "DGTF_CleanC_Temp",
-  "/tr", ('"' + $wscript + '" "' + $cleanVbs + '"'), "/sc", "DAILY", "/st", "03:00", "/f")
-Show-Task "DGTF_CleanC_Temp" "DGTF_CleanC_Temp"
+New-HeadlessTask "DGTF_CleanC_Temp" "每日 03:00：清理 C 盘 Temp 项目临时目录（无头）" `
+  (Daily-Trigger "03:00") $cleanVbs
 
 # 3) 每 30 分钟：清「父进程已死」的 msedgedriver + headless Edge 孤儿
-Invoke-Schtasks @("/create", "/tn", "DGTF-CleanOrphans",
-  "/tr", ('"' + $wscript + '" "' + $orphanVbs + '"'), "/sc", "MINUTE", "/mo", "30", "/f")
-Show-Task "DGTF-CleanOrphans" "DGTF-CleanOrphans"
+New-HeadlessTask "DGTF-CleanOrphans" "每 30 分钟：清理自动化浏览器孤儿（无头）" `
+  (Interval-Trigger 30) $orphanVbs
 
 # 4) 登录时：拉起 App 总守护（幂等，已在跑则直接退出）。
-#    ★ server.py 只在收到 Super Agent 请求时才 _ensure_app_supervisor()，
-#    所以重启/重登后如果没人操作 App，就没有守护进程。
-#    ONLOGON 计划任务需要管理员权限（实测 Access is denied），改用启动文件夹；
+#    ONLOGON 计划任务需要管理员（实测 Access is denied），走启动文件夹；
 #    启动项用 VBS + 隐藏窗口，登录时**不闪黑窗**（旧的 .cmd 会闪）。
 $startup = [Environment]::GetFolderPath("Startup")
 $vbsPath = Join-Path $startup "DGTF-后台守护.vbs"
@@ -101,7 +141,7 @@ if ($RunNow) {
     & schtasks.exe /run /tn $n | Out-Null
     Write-Host ("[run] " + $n)
   }
-  & (Join-Path $env:WINDIR "System32\wscript.exe") $supVbs
+  & $wscript $supVbs
   Write-Host "[run] supervisor（无窗口）"
 }
 

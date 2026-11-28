@@ -82,6 +82,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install_scheduled_ta
 任务 `Last Result`。实测任务运行期间 powershell 进程 `MainWindowHandle=0`。
 `scripts\hidden\` 由安装脚本按本机路径生成，已加入 `.gitignore`，缺了重跑安装即可。
 
+**电池容忍**：任务用 XML 注册，显式 `DisallowStartIfOnBatteries=false` /
+`StopIfGoingOnBatteries=false` —— 命令行 `schtasks /create` 的默认值会让笔记本
+拔电源时静默跳过维护任务。`StartWhenAvailable=true` 保证错过的时间点会补跑。
+
 另有既有启动项：`Meta-DGTF-后台服务.lnk`（launcher 起 App）、
 `DGTF-SuperAgent-Autonomy.vbs`（autonomy 目标循环）。
 
