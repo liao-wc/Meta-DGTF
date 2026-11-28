@@ -38,6 +38,20 @@ evidence_first：35 / 2 / avg 196ms（小样本，需继续观察）
 - deterministic 臂量大但平均 6.9s，说明不少任务仍走较长规划链。
 - local/cloud 样本少，不用于结论。
 - evidence_first 样本小且成功低，保留为待修复/待观察项，不粉饰。
+
+## evidence_first 调查
+
+```text
+抽样 35 次 evidence_first：
+- 多数目标标题是“验证证据先行重试”这类重试提示，
+  没有可执行的具体动作（无 shell/file/MCP 调用）。
+- 动作治理层 tool_events=0，返回 plan_rejected/exec_failed，
+  DNT 判 substantive=false，缺 L5/L7/L9 证据。
+- 这不是混合策略塌陷，而是 DNT 正确拒绝了“空转重试”。
+
+结论：不把这类失败计入“策略有效”分母；
+后续可把重试提示与真实任务分开统计。
+```
 ```
 
 ## 产物
