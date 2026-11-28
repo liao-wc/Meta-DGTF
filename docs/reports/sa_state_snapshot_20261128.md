@@ -60,3 +60,19 @@ health warnings：[]
 - deterministic 平均延迟被历史长任务拉高，后续可用滑窗统计。
 
 快照：`docs/reports/sa_state_snapshot_20261128.json`
+## 滑窗统计（2026-11-28）
+
+```text
+recent_planner_arms（最近100条）：
+  local：runs 3，done 3，avg_tokens 6594.3，avg_ms 24058.3
+  deterministic：见快照 JSON
+```
+
+预算估算已改用 recent_planner_arms：
+
+```text
+cloud_avg_tokens 从 lifetime 510 变为 recent 1097
+est_latency_ms 从 1618 变为 1719
+```
+
+说明历史长任务不再污染当前成本决策。

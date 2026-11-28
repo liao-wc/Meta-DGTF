@@ -40,6 +40,7 @@ def main() -> int:
                        "memory_hit_runs", "memory_hit_rate")},
            "hybrid_modes": ms.get("hybrid_modes"),
            "planner_arms": ms.get("planner_arms"),
+           "recent_planner_arms": ms.get("recent_planner_arms"),
            "hybrid_first_arms": ms.get("hybrid_first_arms"),
            "audit": {"ok": audit.get("ok"), "rows": audit.get("rows"),
                      "broken": audit.get("broken")},
