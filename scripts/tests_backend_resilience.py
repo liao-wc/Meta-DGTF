@@ -262,6 +262,12 @@ def main() -> int:
     ck("hybrid first-arm stats",
        (_st5.get("hybrid_first_arms") or {}).get("engine", {}).get("runs") >= 1,
        json.dumps(_st5.get("hybrid_first_arms"), ensure_ascii=False)[:300])
+    _ms.record({"id": "m7", "title": "planner-arm"}, {"type": "sa"}, "done",
+               lesson="planner-arm", engine={"planner_arm": "deterministic"})
+    _st6 = _ms.stats()
+    ck("planner arm stats",
+       (_st6.get("planner_arms") or {}).get("deterministic", {}).get("runs") == 1,
+       json.dumps(_st6.get("planner_arms"), ensure_ascii=False)[:300])
     _mp.unlink(missing_ok=True)
 
     # 2d2) optional backend deterministic fallback

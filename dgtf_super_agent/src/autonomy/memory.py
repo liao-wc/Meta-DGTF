@@ -127,6 +127,15 @@ class MemoryStore:
         for cell in hybrid_first_arms.values():
             cell["avg_ms"] = (round(cell["total_ms"] / cell["runs"], 1)
                               if cell["runs"] else None)
+        planner_arms = {}
+        for r in rows:
+            arm = str(((r.get("engine") or {}).get("planner_arm") or ""))
+            if not arm:
+                continue
+            cell = planner_arms.setdefault(arm, {"runs": 0, "done": 0})
+            cell["runs"] += 1
+            if r.get("outcome") == "done":
+                cell["done"] += 1
         hybrid_ok = sum(1 for r in hybrid_rows if r.get("outcome") == "done")
         return {"path": str(self.path), "total": len(rows),
                 "done": ok, "failed": len(rows) - ok,
@@ -143,4 +152,5 @@ class MemoryStore:
                 "hybrid_rate": (round(hybrid_ok / len(hybrid_rows), 4)
                                 if hybrid_rows else None),
                 "hybrid_modes": hybrid_modes,
-                "hybrid_first_arms": hybrid_first_arms}
+                "hybrid_first_arms": hybrid_first_arms,
+                "planner_arms": planner_arms}

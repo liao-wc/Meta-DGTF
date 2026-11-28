@@ -1219,6 +1219,7 @@ def handle(task: str, ctx: dict):
         _hybrid = {}
     proposal = fast_plan(text)
     _planner = "fast" if proposal is not None else "llm"
+    _planner_arm = "deterministic" if proposal is not None else "local"
     if proposal is None:
         proposal, err = plan_action(text, ctx)
         if proposal is not None:
@@ -1323,7 +1324,8 @@ def handle(task: str, ctx: dict):
     first = _res(ok, ("已执行 %s：\n" % tool) + str(output), ev,
                  "ok" if ok else "exec_failed", changed,
                  meta={"hybrid": _hybrid,
-                       "hybrid_elapsed_ms": _elapsed_ms} if _hybrid else None)
+                       "hybrid_elapsed_ms": _elapsed_ms,
+                       "planner_arm": _planner_arm} if _hybrid else None)
     # ★ 两步执行：首步只读取证后，继续执行任务要求的写/改/运行。
     try:
         _depth = int((ctx or {}).get("_followup_depth") or 0)
