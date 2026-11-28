@@ -1,0 +1,87 @@
+{
+ "schema": "dgtf.self_soak.v1",
+ "started": "2026-11-29T06:26:03",
+ "duration_s": 62.0,
+ "requested_s": 60.0,
+ "interval_s": 15.0,
+ "samples": 4,
+ "errors": 0,
+ "max_active": 0,
+ "min_pending": 0,
+ "failed_start": 163,
+ "failed_end": 163,
+ "failed_delta": 0,
+ "audit": {
+  "ok": true,
+  "rows": 5174,
+  "broken": []
+ },
+ "storage_ok": true,
+ "tail": [
+  {
+   "t": 3.7,
+   "state": "idle",
+   "running": true,
+   "pending": 0,
+   "active": 0,
+   "failed": 163,
+   "done": 286,
+   "budget": {
+    "self_iterations": 0,
+    "deps_installs": 0,
+    "tokens": 0,
+    "wall_seconds": 0
+   },
+   "journal": 20
+  },
+  {
+   "t": 21.7,
+   "state": "idle",
+   "running": true,
+   "pending": 0,
+   "active": 0,
+   "failed": 163,
+   "done": 286,
+   "budget": {
+    "self_iterations": 0,
+    "deps_installs": 0,
+    "tokens": 0,
+    "wall_seconds": 0
+   },
+   "journal": 20
+  },
+  {
+   "t": 38.5,
+   "state": "idle",
+   "running": true,
+   "pending": 0,
+   "active": 0,
+   "failed": 163,
+   "done": 286,
+   "budget": {
+    "self_iterations": 0,
+    "deps_installs": 0,
+    "tokens": 0,
+    "wall_seconds": 0
+   },
+   "journal": 20
+  },
+  {
+   "t": 58.3,
+   "state": "idle",
+   "running": true,
+   "pending": 0,
+   "active": 0,
+   "failed": 163,
+   "done": 286,
+   "budget": {
+    "self_iterations": 0,
+    "deps_installs": 0,
+    "tokens": 0,
+    "wall_seconds": 0
+   },
+   "journal": 20
+  }
+ ],
+ "ok": true
+}

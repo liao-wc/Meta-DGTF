@@ -9,6 +9,8 @@ from __future__ import annotations
 import argparse
 import json
 import ssl
+import subprocess
+import sys
 import time
 import urllib.request
 from pathlib import Path
@@ -73,6 +75,16 @@ def main() -> int:
         verify = _get("/api/super_agent/action_audit/verify")
     except Exception:
         verify = {"ok": False}
+    storage_ok = False
+    try:
+        sp = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" /
+                                  "storage_consistency_check.py")],
+            cwd=str(ROOT), capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=120)
+        storage_ok = sp.returncode == 0
+    except Exception:  # noqa: BLE001
+        storage_ok = False
     last = next((x for x in reversed(samples) if "failed" in x), {})
     first = next((x for x in samples if "failed" in x), {})
     res = {
@@ -86,10 +98,12 @@ def main() -> int:
         "failed_delta": ((last.get("failed") or 0) - (first.get("failed") or 0)
                          if first and last else None),
         "audit": verify,
+        "storage_ok": storage_ok,
         "tail": samples[-10:],
         "ok": bool(errors <= max(1, len(samples) // 20)
                    and (max_active <= 3)
-                   and verify.get("ok", False)),
+                   and verify.get("ok", False)
+                   and storage_ok),
     }
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
