@@ -101,6 +101,9 @@ def plan(task: str, ctx: dict = None, state: dict = None) -> dict:
             and not evidence):
         mode = "evidence_first"
         arms = ["engine", "mcp", "deterministic", "local", "cloud"]
+    elif re.search(r"\bMCP\b|mcp_call|调用\s*MCP", t, re.I):
+        mode = "mcp_first"
+        arms = ["mcp", "deterministic", "engine", "local", "cloud"]
     elif _DETERMINISTIC.search(t):
         mode = "deterministic_first"
         arms = ["deterministic", "engine", "mcp", "local", "cloud"]

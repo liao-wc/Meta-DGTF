@@ -57,6 +57,8 @@ class TestHybridStrategy(unittest.TestCase):
 
     def test_mcp_arm_available(self):
         p = hs.plan("调用 MCP 工具 sa-desktop.desktop_windows")
+        self.assertEqual(p["mode"], "mcp_first")
+        self.assertEqual(p["first_arm"], "mcp")
         self.assertIn("mcp", [x["arm"] for x in p["arms"]])
 
     def test_cost_policy_cheap(self):
