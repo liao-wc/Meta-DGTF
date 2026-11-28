@@ -375,6 +375,12 @@ def fast_plan(task: str):
             return {"tool": "file_write",
                     "args": {"path": path, "content": content},
                     "reason": "fast:file_write"}
+    # TODO/FIXME 扫描（自主循环高频目标，必须确定性执行，不能走 LLM 规划）
+    if re.search(r"TODO|FIXME", t, re.I) and re.search(
+            r"(扫描|查找|盘点|统计|分类|清理|待修复|清单)", t):
+        return {"tool": "search",
+                "args": {"query": "TODO|FIXME", "max_results": 500},
+                "reason": "fast:todo_scan"}
     # 文件读取
     m = re.search(r"(?:读取|查看|打开)文件\s*[：:]?\s*([^\s，,。；;]+)", t)
     if m:
@@ -820,7 +826,8 @@ def handle(task: str, ctx: dict):
             "部署", "构建", "编译", "测试", "整理", "清理", "批量", "查一下",
             "截屏", "截图", "屏幕", "窗口", "点击", "单击", "双击",
             "输入文字", "输入", "键入", "打字", "按键", "快捷键", "启动应用", "列出", "控件", "按钮", "界面", "视觉", "找到", "关闭浏览器", "录制", "回放",
-            "打开应用", "桌面")):
+            "打开应用", "桌面",
+            "扫描", "盘点", "统计", "分类", "清单", "待修复")):
         return None
     if any(k in text for k in ("源码交付", "自动项目", "长任务", "智能规划")):
         return None
