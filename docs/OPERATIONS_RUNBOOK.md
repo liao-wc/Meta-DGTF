@@ -150,9 +150,18 @@ python scripts\ops_status.py --json   # 机读：{ok, rows, elapsed_s}
 2. 端口 8765/8771/8774/8788/8080/8081/11434/63262 在线；
 3. App 总守护、agent_daemon、autonomy(guard_only)、watchdog 在跑；
 4. `fast_gate_latest` / `app_full_check_latest` 新鲜且全绿；
-5. 两个计划任务 `Last Result=0`、下次触发时间正确；
+5. 三个计划任务 `Last Result=0`、下次触发时间正确；
 6. 磁盘（C/D）、无陈旧 git 锁、无长期孤儿浏览器/驱动；
 7. `guard_events.jsonl` 最近事件、`alerts.jsonl` 是否有新的 high 告警。
+
+**深度巡检（每周 / 发布前）**：
+
+```powershell
+python scripts\secret_scan.py                 # 要求 tracked_secret_hits=0（约 1 分钟）
+git fsck --connectivity-only --no-progress    # 要求无 missing/broken（悬空对象正常）
+python scripts\file_integrity_check.py        # 关键文件 sha256 与证据一致
+python scripts\app_version_check.py           # 版本一致性
+```
 
 ## 7. 变更记录（2026-11-28 运维班次）
 
@@ -166,3 +175,8 @@ python scripts\ops_status.py --json   # 机读：{ok, rows, elapsed_s}
 | `996906e4` | 登录自启补上 App 总守护（启动文件夹，免管理员） |
 | `c7af23c3` | 冷启动预算检查复用真实口令，消除门禁期间的 401 窗口 |
 | `74c22372` | 所有自动化命令改无头（wscript 隐藏窗口）+ 浏览器孤儿清理任务 |
+| `2d46e569` | agent_daemon 自登记 pid 文件（修 worker_down 误报的根） |
+| `8ab21c97` | project_health 用日志新鲜度兜底 agent_daemon 存活 |
+| `fbb33e9e` | 新增 `scripts/ops_status.py` 一键巡检 |
+| `1439a763` | ops_status 对 FAIL 项自动重测（避开释出重启瞬时态） |
+| `fb2f5656` | 「最近跑过」路由到读数台；ui_all_views 改 target 断言（16/16） |
