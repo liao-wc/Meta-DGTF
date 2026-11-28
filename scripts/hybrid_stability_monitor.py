@@ -6,7 +6,7 @@
 + GPU/内存，写 JSONL；持续 --duration 秒后写汇总 JSON。
 
 设计红线：
-1. 只读探测，不拉起/不杀任何服务（拉起是 workbuddy_chain_watchdog 的职责）。
+1. 只读探测，不拉起/不杀任何服务（拉起是 hybrid_chain_watchdog 的职责）。
 2. App 不在线只记 down，不阻塞；采样循环不因单点异常退出。
 3. 汇总里的 ok 有牙：任一必需服务连续 2 个采样点不可用，或 watchdog 心跳
    超过 120s，则 ok=false；不把「跑过」冒充「稳过」。
@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SAMPLES = ROOT / "dgtf_memory" / "hybrid_stability_samples.jsonl"
 SUMMARY = ROOT / "docs" / "reports" / "hybrid_stability_latest.json"
 LOG = ROOT / "dgtf_memory" / "hybrid_stability_monitor.log"
-WATCHDOG_STATE = ROOT / "dgtf_memory" / "workbuddy_chain_watchdog_state.json"
+WATCHDOG_STATE = ROOT / "dgtf_memory" / "hybrid_chain_watchdog_state.json"
 TOKEN_FILE = ROOT / "dgtf_memory" / ".access_token"
 CTX = ssl.create_default_context()
 CTX.check_hostname = False
@@ -98,7 +98,7 @@ def _app_reading() -> dict:
     tok = _token()
     if not tok:
         return {"ok": False, "error": "no token"}
-    p = _probe("https://127.0.0.1:8765/api/self/workbuddy_ecosystem?t="
+    p = _probe("https://127.0.0.1:8765/api/self/hybrid_ecosystem?t="
                + urllib.parse.quote(tok), timeout=20.0)
     if not p.get("ok"):
         return {"ok": False, "error": p.get("error"), "ms": p.get("ms")}

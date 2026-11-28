@@ -31,25 +31,36 @@
 
 | 故障 | 行为 | 证据 |
 |---|---|---|
-| 8080 被杀 | 选择立即回退 forge；watchdog 约 44s 恢复 8080；选择回 llama | [hybrid_live_failover_20261128.json](<docs/reports/hybrid_live_failover_20261128.json>) |
+| 8080 被杀 | 选择立即回退 forge；watchdog 在负载下 32.8–138s 恢复 8080；选择回 llama | [hybrid_live_failover_20261128.json](<docs/reports/hybrid_live_failover_20261128.json>) |
 | 8081 不可用 | 选择回 llama；任务变慢但不假成功 | `test_hybrid_select_failover` |
 | 全部不可用 | 显式上游 + `no_healthy_candidate`，不伪造 | `hybrid_chain.select` |
-| App 崩溃 | 外部 supervisor 拉起，watchdog state 续接 | `test_wb_chain_supervisor` |
-| 0.5B 残留 | hybrid 下 local_chain off / guard 不兜底 | `test_workbuddy_ecosystem` |
+| App 崩溃 | 外部 supervisor 拉起，watchdog state 续接 | `test_hybrid_chain_supervisor` |
+| 0.5B 残留 | hybrid 下 local_chain off / guard 不兜底 | `test_hybrid_ecosystem` |
 
 ## 5. 兼容性判据
 
-- `workbuddy_ecosystem` 清单 10/10：Forge、Ollama、fast_chain、llama、LodeDB、sidecar、SA 11 层、engine wiring、skills、status。
+- `hybrid_ecosystem` 清单 10/10：Forge、Ollama、fast_chain、llama、LodeDB、sidecar、SA 11 层、engine wiring、skills、status。
 - 必需服务：8080/8081/11434/8774/8765；退役 8772/8773 必须关闭。
 - 安全/质量：LodeDB 必须 cuda；Forge 护栏；SA 32 chat golden、11 层契约、engine takeover 不回归。
 - 无头：所有链路 PID 可见窗口为 0；D10。
+
+## 5.1 纯本地硬门（2026-11-28 新增）
+
+- hybrid 部署默认 local_only 生效；仅 DGTF_ALLOW_CLOUD=1 人工放行才允许云。
+- backend_router.select_backend 在 local-only 下直接返回 hybrid/local，不再因深链路/fast/证据不足回 cloud。
+- SA build_registry 在 local-only 下只注册 actions/dry/engine/mission/planned_actions/local_hybrid；
+  remote/dsh/deepseek_web/workbuddy 云后端不注册。
+- LocalHybridBackend 按任务复杂度直连 Forge 4B / wackMall 35B；实测 answer="2"。
+- llm_credentials、SA llm.py、external_api、isolated_worker 的兜底 URL 不再落云。
 
 ## 6. 测试矩阵（本轮实测）
 
 | 组 | 用例 | 结果 |
 |---|---|---|
-| 全局兼容 | `hybrid_global_compat_check.py` 15 项 | PASS 15/15 |
-| 混合/WorkBuddy | hybrid_chain / select_failover / ecosystem / watchdog / supervisor / deploy_mode / skills / lodedb | PASS 8/8 |
+| 全局兼容 | `hybrid_global_compat_check.py` 16 项 | PASS 16/16 |
+| 纯本地硬门 | `test_local_only_guard.py` | PASS（无云后端注册；4B answer=2） |
+| 基础模型 | `base_model_compat_check.py` 8 项 | PASS（35B/4B chat/stream/JSON/4B CPU pinned） |
+| 混合/Meta-DGTF | hybrid_chain / select_failover / ecosystem / watchdog / supervisor / deploy_mode / skills / lodedb | PASS 8/8 |
 | SA/引擎 | architecture_contract / engine_takeover / dispatch / chat_parity(32) / official / all_capabilities / engine_bridge / minimal_wiring | PASS 8/8 |
 | SA 扩展 | arch_e2e / run_contract / process_view / daemon_supervisor / vision / voice_webtools / autonomy_gaps | PASS 7/7 |
 | 真实故障注入 | kill 8080 → 回退 → 44s 恢复 → 回 llama | PASS |

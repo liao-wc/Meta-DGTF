@@ -853,7 +853,7 @@ def start_task(question: str, opts: dict | None = None,
             _merged = None
         opts["_config"] = _merged or str(_pp)
     overrides = opts.pop("overrides", None)
-    # ★ 2026-11-28：WorkBuddy SA-本地混合链路真实接线。
+    # ★ 2026-11-28：Meta-DGTF SA-本地混合链路真实接线。
     #   DGTF_LOCAL_CHAIN=hybrid 时把 hybrid 缺省覆盖补进任务配置；显式用户覆盖优先。
     #   legacy 模式原样返回（默认零行为差）。
     try:

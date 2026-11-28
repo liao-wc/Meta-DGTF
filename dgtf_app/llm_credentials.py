@@ -102,6 +102,12 @@ def base_url() -> str:
             return val.rstrip("/")
     except Exception:
         pass
+    try:
+        from dgtf_app import local_only as _lo
+        if _lo.enabled():
+            return _lo.local_base()
+    except Exception:  # noqa: BLE001
+        pass
     return "https://api.deepseek.com/v1"
 
 

@@ -56,6 +56,13 @@ def run_isolated(task, root=".", timeout=180, permission="read-only",
         _model = _lc.model()
     except Exception:
         _key, _base, _model = os.getenv("DEEPSEEK_API_KEY", ""), "", ""
+        try:
+            from dgtf_app import local_only as _lo
+            if _lo.enabled():
+                _base = _lo.local_base()
+                _model = _lo.local_model()
+        except Exception:  # noqa: BLE001
+            pass
         _base = _base or "https://api.deepseek.com/v1"
         _model = _model or "deepseek-chat"
     if _key:

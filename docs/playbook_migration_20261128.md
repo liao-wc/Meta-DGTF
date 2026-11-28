@@ -14,7 +14,7 @@
 | 检索 | LodeDB 8774（CUDA MiniLM）不变 |
 | 编排 | microAgents 1.3.6 + 8 工具桥不变 |
 | 验证 | Forge 护栏 + DNT（默认 meta）+ 引擎质量门 |
-| 控制面 | `dgtf_memory/workbuddy_chain_mode.json` hybrid / auto / balanced / global_overlay |
+| 控制面 | `dgtf_memory/hybrid_chain_mode.json` hybrid / auto / balanced / global_overlay |
 
 ## 3. 真实读数
 
@@ -50,7 +50,7 @@
 
 ```powershell
 # 临时恢复旧 0.5B（不推荐）
-# 1) 在 dgtf_memory/workbuddy_chain_mode.json 加 "legacy_0_5b": true
+# 1) 在 dgtf_memory/hybrid_chain_mode.json 加 "legacy_0_5b": true
 # 2) 启动 App 时显式 --local-chain-watchdog on
 # 3) 手动启动 8772/8773（local_chain.service_start_cmd/shim_start_cmd）
 ```

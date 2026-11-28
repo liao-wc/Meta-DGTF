@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.126"
+APP_VERSION = "2.16.128"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -23345,9 +23345,9 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_ar:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_ar)}, 500)
-        if p == "/api/self/workbuddy_ecosystem":
+        if p == "/api/self/hybrid_ecosystem":
             try:
-                from dgtf_app import workbuddy_ecosystem as _wbe
+                from dgtf_app import hybrid_ecosystem as _wbe
                 _refresh = str((q.get("refresh") or ["0"])[0]).strip().lower() \
                     not in ("", "0", "false", "off", "no")
                 return self._json(_wbe.status(refresh=_refresh))
@@ -30645,20 +30645,20 @@ def main() -> int:
     except Exception as _e:  # noqa: BLE001
         print("  本地链路守护初始化失败（忽略）：%s" % _e)
 
-    # ★ 2026-11-28：WB 混合链 watchdog 自愈。App 启动即确保 8080/8081/8774
+    # ★ 2026-11-28：Meta-DGTF 混合链 watchdog 自愈。App 启动即确保 8080/8081/8774
     #   的常驻 watchdog 在线，并每 60s 复查；legacy 模式零副作用。
     #   拉起用 pythonw + DETACHED_PROCESS + CREATE_BREAKAWAY_FROM_JOB（无控制台）。
     try:
-        import wb_chain_supervisor as _wbs
+        import hybrid_chain_supervisor as _wbs
         _wb_start = _wbs.start_thread()
         if _wb_start.get("action") == "started":
-            print("  WB 混合链守护：watchdog 自愈线程已启动（60s 复查）")
+            print("  Meta-DGTF 混合链守护：watchdog 自愈线程已启动（60s 复查）")
         elif _wb_start.get("action") == "already_started":
-            print("  WB 混合链守护：watchdog 自愈线程已在运行")
+            print("  Meta-DGTF 混合链守护：watchdog 自愈线程已在运行")
         else:
-            print("  WB 混合链守护：legacy 模式跳过")
+            print("  Meta-DGTF 混合链守护：legacy 模式跳过")
     except Exception as _e:  # noqa: BLE001
-        print("  WB 混合链守护初始化失败（忽略）：%s" % _e)
+        print("  Meta-DGTF 混合链守护初始化失败（忽略）：%s" % _e)
 
     try:
         _pol0 = _schedule_policy_load()

@@ -115,7 +115,7 @@ def main():
     eco = {}
     if tok:
         try:
-            eco = _http(base + "/api/self/workbuddy_ecosystem?t=" + tok + "&refresh=1", timeout=40)
+            eco = _http(base + "/api/self/hybrid_ecosystem?t=" + tok + "&refresh=1", timeout=40)
         except Exception as e:
             eco = {"error": f"{type(e).__name__}: {e}"}
     comp = eco.get("compatibility") or {}
@@ -196,6 +196,22 @@ def main():
              base_url=cred.get("base_url"), model=cred.get("model"))
     except Exception as e:
         _rec("sa_global_lane", False, error=f"{type(e).__name__}: {e}")
+
+    # 纯本地硬门：hybrid 下不得回退云
+    try:
+        from dgtf_app import local_only as _lo
+        from dgtf_app import backend_router as _br
+        _pts = {"cloud": {"quality_mean": 0.99, "n": 99, "tokens_mean": 100},
+                "hybrid": {"quality_mean": 0.10, "n": 99, "tokens_mean": 999}}
+        _br_res = _br.select_backend(tier="quality", local_ok=True, points=_pts)
+        _rec("local_only_guard", bool(_lo.enabled())
+             and _br_res.get("backend") != "cloud"
+             and "local-only" in str(_br_res.get("reason")),
+             local_only=_lo.enabled(), backend=_br_res.get("backend"),
+             reason=_br_res.get("reason"),
+             local_base=_lo.local_base())
+    except Exception as e:
+        _rec("local_only_guard", False, error=f"{type(e).__name__}: {e}")
 
     # 无头：链路端口 PID 无可见窗口
     pids = _pid_ports()

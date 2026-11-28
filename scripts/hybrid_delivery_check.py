@@ -34,8 +34,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TOKEN_FILE = ROOT / "dgtf_memory" / ".access_token"
-MODE_FILE = ROOT / "dgtf_memory" / "workbuddy_chain_mode.json"
-WATCHDOG_STATE = ROOT / "dgtf_memory" / "workbuddy_chain_watchdog_state.json"
+MODE_FILE = ROOT / "dgtf_memory" / "hybrid_chain_mode.json"
+WATCHDOG_STATE = ROOT / "dgtf_memory" / "hybrid_chain_watchdog_state.json"
 SMOKE = ROOT / "docs" / "reports" / "hybrid_smoke_latest.txt"
 SELFHEAL = ROOT / "docs" / "reports" / "hybrid_stability_selfheal_test_20261128.json"
 STABILITY = ROOT / "docs" / "reports" / "hybrid_stability_latest.json"
@@ -133,7 +133,7 @@ def _chain_pids():
     except Exception:
         pass
     ps = ("Get-CimInstance Win32_Process | Where-Object { "
-          "$_.CommandLine -match 'dgtf_app[\\\\/]server.py|workbuddy_chain|"
+          "$_.CommandLine -match 'dgtf_app[\\\\/]server.py|hybrid_chain|"
           "forge.proxy|lodedb_service|llama-server|hybrid_stability' } | "
           "Select-Object -ExpandProperty ProcessId")
     try:
@@ -217,7 +217,7 @@ def main(argv=None) -> int:
 
     # D5 生态清单
     try:
-        eco = _get("https://127.0.0.1:8765/api/self/workbuddy_ecosystem?t="
+        eco = _get("https://127.0.0.1:8765/api/self/hybrid_ecosystem?t="
                    + urllib.parse.quote(tok), timeout=40)
         compat = eco.get("compatibility") or {}
         items = eco.get("checklist") or []

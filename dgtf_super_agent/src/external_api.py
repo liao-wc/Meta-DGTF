@@ -52,10 +52,22 @@ def _sa_key() -> str:
 def _sa_base() -> str:
     lc = _creds()
     if lc is None:
+        try:
+            from dgtf_app import local_only as _lo
+            if _lo.enabled():
+                return _lo.local_base()
+        except Exception:  # noqa: BLE001
+            pass
         return "https://api.deepseek.com/v1"
     try:
         return str(lc.base_url() or "").rstrip("/")
     except Exception:
+        try:
+            from dgtf_app import local_only as _lo
+            if _lo.enabled():
+                return _lo.local_base()
+        except Exception:  # noqa: BLE001
+            pass
         return "https://api.deepseek.com/v1"
 
 

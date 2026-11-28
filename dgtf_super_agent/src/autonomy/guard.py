@@ -359,7 +359,7 @@ def _legacy_0_5b_retired(root: Path) -> bool:
     显式在 mode 文件写 legacy_0_5b=true 才保留旧兜底。
     """
     try:
-        p = root / "dgtf_memory" / "workbuddy_chain_mode.json"
+        p = root / "dgtf_memory" / "hybrid_chain_mode.json"
         d = json.loads(p.read_text(encoding="utf-8") or "{}")
         return str(d.get("mode") or "").lower() == "hybrid" and not bool(
             d.get("legacy_0_5b", False))
