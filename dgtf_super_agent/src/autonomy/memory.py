@@ -132,10 +132,16 @@ class MemoryStore:
             arm = str(((r.get("engine") or {}).get("planner_arm") or ""))
             if not arm:
                 continue
-            cell = planner_arms.setdefault(arm, {"runs": 0, "done": 0})
+            cell = planner_arms.setdefault(
+                arm, {"runs": 0, "done": 0, "tokens": 0})
             cell["runs"] += 1
+            cell["tokens"] += int(((r.get("engine") or {}).get(
+                "planner_tokens") or 0))
             if r.get("outcome") == "done":
                 cell["done"] += 1
+        for cell in planner_arms.values():
+            cell["avg_tokens"] = (round(cell["tokens"] / cell["runs"], 1)
+                                  if cell["runs"] else None)
         hybrid_ok = sum(1 for r in hybrid_rows if r.get("outcome") == "done")
         return {"path": str(self.path), "total": len(rows),
                 "done": ok, "failed": len(rows) - ok,

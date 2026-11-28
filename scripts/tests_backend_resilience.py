@@ -268,6 +268,13 @@ def main() -> int:
     ck("planner arm stats",
        (_st6.get("planner_arms") or {}).get("deterministic", {}).get("runs") == 1,
        json.dumps(_st6.get("planner_arms"), ensure_ascii=False)[:300])
+    _ms.record({"id": "m8", "title": "cloud-tokens"}, {"type": "sa"}, "done",
+               lesson="cloud-tokens",
+               engine={"planner_arm": "cloud", "planner_tokens": 123})
+    _st7 = _ms.stats()
+    ck("planner token stats",
+       (_st7.get("planner_arms") or {}).get("cloud", {}).get("tokens") == 123,
+       json.dumps(_st7.get("planner_arms"), ensure_ascii=False)[:300])
     _mp.unlink(missing_ok=True)
 
     # 2d2) optional backend deterministic fallback

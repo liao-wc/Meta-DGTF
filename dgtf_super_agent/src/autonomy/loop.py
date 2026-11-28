@@ -522,6 +522,10 @@ class AutonomyLoop:
                 "planner_arm": str((_top_meta or {}).get("planner_arm")
                                    or (_mh.get("planner_arm")
                                        if isinstance(_mh, dict) else "") or ""),
+                "planner_tokens": int((((_top_meta or {}).get(
+                    "planner_usage") or {}).get("total_tokens"))
+                    or (((_mh or {}).get("planner_usage") or {}).get(
+                        "total_tokens") if isinstance(_mh, dict) else 0) or 0),
                 "memory_hits": int(_mh.get("memory_hits") or 0),
                 "memory_hit_titles": list(_mh.get("memory_hit_titles") or [])[:3],
                 "retry_hints": _retry_hints[:4],

@@ -609,6 +609,8 @@ def plan_action(task: str, ctx: dict):
             c = OpenAICompatibleClient(timeout=_pt)
         raw = None
         _last = None
+        _usage = {}
+        _usage_model = ""
         _prefer_cloud = str(_os.getenv("DGTF_PLANNER_PREFER_CLOUD", ""))
         _prefer_cloud = _prefer_cloud.strip().lower() in ("1", "true", "yes")
         _cloud_used = False
@@ -617,6 +619,8 @@ def plan_action(task: str, ctx: dict):
                 try:
                     raw = c.complete(system, "用户请求：\n" + str(task)[:4000],
                                      json_mode=True)
+                    _usage = dict(getattr(c, "last_usage", {}) or {})
+                    _usage_model = str(getattr(c, "model", "") or "")
                     break
                 except Exception as exc:  # noqa: BLE001
                     _last = exc
@@ -635,6 +639,8 @@ def plan_action(task: str, ctx: dict):
                                            api_key_env=_ck, timeout=_pt)
                 raw = cc.complete(system, "用户请求：\n" + str(task)[:4000],
                                   json_mode=True)
+                _usage = dict(getattr(cc, "last_usage", {}) or {})
+                _usage_model = str(getattr(cc, "model", "") or "")
                 _cloud_used = True
             except Exception as exc:  # noqa: BLE001
                 _last = exc
@@ -659,7 +665,8 @@ def plan_action(task: str, ctx: dict):
         return None, "bad_args: " + "; ".join(errs[:4])
     return {"tool": tool, "args": args, "reason": reason,
             "dnt": _dnt_trace,
-            "arm": "cloud" if _cloud_used else "local"}, ""
+            "arm": "cloud" if _cloud_used else "local",
+            "usage": _usage, "planner_model": _usage_model}, ""
 
 
 def _refresh_env_path() -> None:
@@ -1240,11 +1247,18 @@ def handle(task: str, ctx: dict):
     proposal = fast_plan(text)
     _planner = "fast" if proposal is not None else "llm"
     _planner_arm = "deterministic" if proposal is not None else "local"
+    _planner_usage = {}
+    _planner_model = ""
+    if proposal is not None:
+        _planner_usage = dict(proposal.get("usage") or {})
+        _planner_model = str(proposal.get("planner_model") or "")
     if proposal is None:
         proposal, err = plan_action(text, ctx)
         if proposal is not None:
             err = ""
             _planner_arm = str(proposal.get("arm") or "local")
+            _planner_usage = dict(proposal.get("usage") or {})
+            _planner_model = str(proposal.get("planner_model") or "")
     else:
         err = ""
     if proposal is None:
@@ -1346,7 +1360,9 @@ def handle(task: str, ctx: dict):
                  "ok" if ok else "exec_failed", changed,
                  meta={"hybrid": _hybrid,
                        "hybrid_elapsed_ms": _elapsed_ms,
-                       "planner_arm": _planner_arm} if _hybrid else None)
+                       "planner_arm": _planner_arm,
+                       "planner_model": _planner_model,
+                       "planner_usage": _planner_usage} if _hybrid else None)
     # ★ 两步执行：首步只读取证后，继续执行任务要求的写/改/运行。
     try:
         _depth = int((ctx or {}).get("_followup_depth") or 0)
