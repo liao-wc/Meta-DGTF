@@ -69,7 +69,11 @@ class MemoryStore:
                     + " " + json.dumps(r.get("dnt") or {}, ensure_ascii=False)
                     + " " + json.dumps(r.get("engine") or {},
                                        ensure_ascii=False)).lower()
-            score = sum(1 for t in terms if t in blob)
+            score = 0
+            for t in terms:
+                if t in blob:
+                    # 技术/英文词更有区分度；中文泛词权重低。
+                    score += 3 if (_re.search(r"[a-z]", t) and len(t) >= 3) else 1
             if score:
                 scored.append((score, idx, r))
         scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
