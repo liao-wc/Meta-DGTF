@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.129"
+APP_VERSION = "2.16.130"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -30427,14 +30427,23 @@ def _acquire_app_leader_lock(port: int):
 
 
 def main() -> int:
-    # ★ 启动时把绑定表与 history 对齐一次（幂等，约 1-2 秒）。
-    #   否则长期运行后「会话树」会大面积显示「未关联」。
+    # ★ 启动时把绑定表与 history 对齐一次（幂等，但数据增长后可达 6s+）。
+    #   [性能] 放到后台延迟线程，HTTP 先可用；否则一键启动健康检查会超时。
+    def _warm_bindings():
+        import time as _t_bind
+        _t_bind.sleep(2.0)
+        try:
+            from dgtf_app import session_bridge as _sb0
+            _r0 = _sb0.sync_from_history()
+            if _r0.get("ok"):
+                print("[bindings] 同步完成：新增 %s / 更新 %s / 总 %s"
+                      % (_r0.get("added"), _r0.get("updated"), _r0.get("total")))
+        except Exception as _e0:  # noqa: BLE001
+            print("[bindings] 同步跳过：%s" % str(_e0)[:120])
     try:
-        from dgtf_app import session_bridge as _sb0
-        _r0 = _sb0.sync_from_history()
-        if _r0.get("ok"):
-            print("[bindings] 同步完成：新增 %s / 更新 %s / 总 %s"
-                  % (_r0.get("added"), _r0.get("updated"), _r0.get("total")))
+        import threading as _th_bind
+        _th_bind.Thread(target=_warm_bindings, daemon=True,
+                        name="session-bindings-warm").start()
     except Exception as _e0:  # noqa: BLE001
         print("[bindings] 同步跳过：%s" % str(_e0)[:120])
     ap = argparse.ArgumentParser(description="Meta-DGTF 本地 Web 应用")
