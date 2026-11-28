@@ -30,8 +30,10 @@
 - dnt trace 随 goal result 落库，供复盘/自学习检索。
 - 韧性测试：shell 证据通过、空证据拦截，13/0 PASS。
 
-### L2 规划层
-- action planner 使用 DNT phase prompt：有证据 hard，缺证据 soft。
+### L2 规划层（已落地）
+- action_governor.plan_action 计算 DNT plan 并返回 trace。
+- 有 ctx.evidence 时把 DNT 三态写入 planner system：commit 可执行、pending 补证、undecided 只读取证。
+- 无证据时不额外约束 planner（避免空 tool），只保留 trace。
 
 ### L3 迭代层
 - novelty_stop(history, patience=2) 控制重试。

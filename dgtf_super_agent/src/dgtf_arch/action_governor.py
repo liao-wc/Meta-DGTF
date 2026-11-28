@@ -456,7 +456,34 @@ def fast_plan(task: str):
 def plan_action(task: str, ctx: dict):
     """LLM 只输出严格 JSON 提议；失败返回 (None, error)。"""
     from ..llm import OpenAICompatibleClient
+    # ★ DNT L2：把三态证据读数前置到规划器上下文。
+    #   undecided ⇒ 先只读取证，禁止猜写/删参数；commit ⇒ 可执行。
+    _dnt_line = ""
+    _dnt_trace = {}
+    try:
+        from . import dnt_phase as _dntp
+        _dnt_ev = list((ctx or {}).get("evidence") or [])
+        _dnt_plan = _dntp.plan(str(task), _dnt_ev)
+        _dnt_trace = _dntp.trace(_dnt_plan)
+        _dnt_state = str(_dnt_plan.get("state") or "undecided")
+        if not _dnt_ev:
+            # 无证据时不额外约束 planner（历史实测会返回空 tool）；trace 保留。
+            _dnt_line = ""
+        elif _dnt_state == "undecided":
+            _dnt_line = ("DNT=undecided（support=%.2f）：当前无机器证据。"
+                         "优先选择只读检查/取证工具；禁止猜测写、删、发布类参数。"
+                         % float(_dnt_plan.get("support") or 0))
+        elif _dnt_state == "pending":
+            _dnt_line = ("DNT=pending（support=%.2f）：证据弱，"
+                         "动作应补齐证据或做只读验证。"
+                         % float(_dnt_plan.get("support") or 0))
+        else:
+            _dnt_line = ("DNT=commit（support=%.2f）：证据充分，可执行具体动作。"
+                         % float(_dnt_plan.get("support") or 0))
+    except Exception:  # noqa: BLE001
+        _dnt_line = ""
     system = (
+        (_dnt_line + chr(10) if _dnt_line else "") +
         "你是动作规划器。只输出 JSON：{\"tool\":\"...\",\"args\":{...},"
         "\"reason\":\"...\"}。可用工具：shell{command,timeout,cwd}、"
         "file_read{path}、file_write{path,content,append}、"
@@ -497,13 +524,15 @@ def plan_action(task: str, ctx: dict):
     args = obj.get("args") if isinstance(obj.get("args"), dict) else {}
     reason = str(obj.get("reason") or "")[:500]
     if not tool:
-        return {"tool": "", "args": {}, "reason": reason}, ""
+        return {"tool": "", "args": {}, "reason": reason,
+                "dnt": _dnt_trace}, ""
     if tool not in TOOLS:
         return None, "tool_not_allowed: " + tool[:60]
     args, errs = _safe_args(tool, args)
     if errs:
         return None, "bad_args: " + "; ".join(errs[:4])
-    return {"tool": tool, "args": args, "reason": reason}, ""
+    return {"tool": tool, "args": args, "reason": reason,
+            "dnt": _dnt_trace}, ""
 
 
 def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
