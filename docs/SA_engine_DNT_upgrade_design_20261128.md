@@ -46,6 +46,12 @@
 - 自主目标完成/失败时记录：DNT state/support/phase、engine backend/stop_reason/layers。
 - 回归：memory stores dnt / engine PASS，总 17/0。
 
+### L5 校准层（已落地）
+- 新增 dnt_calibration：Commit Head(1) 真实数据失效 → commit 降级 pending。
+- DNT gate 不再用语义支撑替代机器证据：必须 shell/file/tests/output。
+- 常量：novelty patience 2，delta number tau 0.87，phase 默认 soft。
+- 回归：commit head downgraded。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。

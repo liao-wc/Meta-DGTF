@@ -77,6 +77,10 @@ def main() -> int:
                      {"ok": True, "answer": "done"}, {"ok": True, "evidence": []})
     ck("dnt gate blocks empty evidence", _dg2.get("ok") is False,
        json.dumps(_dg2, ensure_ascii=False)[:300])
+    from dgtf_super_agent.src.dgtf_arch.dnt_calibration import calibrate as _cal
+    _c = _cal({"state": "commit", "support": 0.9, "phase": "hard"})
+    ck("dnt commit head downgraded", _c.get("effective_state") == "pending",
+       json.dumps(_c, ensure_ascii=False)[:300])
     from dgtf_super_agent.src.autonomy.dnt_gate import novelty_stop as _nov
     ck("dnt novelty_stop stops repeated evidence",
        _nov([{"signature": "a"}] * 3, 2).get("stop") is True)

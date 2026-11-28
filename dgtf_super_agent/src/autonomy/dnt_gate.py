@@ -7,6 +7,7 @@ machine-checkable evidence; DNT trace is attached in all cases.
 from __future__ import annotations
 
 from ..dgtf_arch import dnt_phase
+from ..dgtf_arch.dnt_calibration import calibrate
 
 
 _SUBSTANTIVE = {
@@ -84,15 +85,20 @@ def evaluate(goal: dict, result: dict, verified: dict,
         return {"ok": True, "state": "unknown",
                 "reason": "%s: %s" % (type(exc).__name__, str(exc)[:200]),
                 "trace": {}, "substantive": _substantive(rows)}
-    state = str(plan.get("state") or "undecided")
+    cal = calibrate(plan)
+    state = str(cal.get("effective_state") or plan.get("state") or "undecided")
     substantive = _substantive(rows)
-    # commit/pending 有语义支撑；undecided 只在有机器可核验证据时放行。
-    ok = bool(state != dnt_phase.ST_UNDECIDED or substantive)
+    # 没有机器可核验证据（shell/file/tests/output）就不允许完成；
+    # Commit Head 不再被信任，语义支撑不能单独替代证据。
+    has_output = any(str(e).startswith("output:")
+                     for e in ((verified or {}).get("evidence") or []))
+    ok = bool(substantive or has_output)
     reason = ""
     if not ok:
-        reason = "DNT undecided：缺证据，且没有 shell/file/tests 等可核验产物"
-    return {"ok": ok, "state": state, "support": plan.get("support"),
-            "phase": plan.get("phase"), "reason": reason,
-            "substantive": substantive,
+        reason = "DNT：缺机器可核验证据（shell/file/tests/output），不允许完成"
+    return {"ok": ok, "state": state, "raw_state": cal.get("raw_state"),
+            "support": plan.get("support"), "phase": plan.get("phase"),
+            "reason": reason, "substantive": substantive,
+            "has_output": has_output, "calibration": cal,
             "trace": dnt_phase.trace(plan),
             "prompt": str(plan.get("prompt") or "")[:1200]}
