@@ -371,6 +371,12 @@ class AutonomyLoop:
                 verified["error"] = (str(verified.get("error") or "")
                                      + "; commit_rollback_failed:"
                                      + str(rb.get("error")))[:1000]
+        # DNT trace 必须随目标结果落库，供复盘/自学习检索。
+        try:
+            if isinstance(result, dict) and verified.get("dnt"):
+                result["dnt"] = verified.get("dnt")
+        except Exception:  # noqa: BLE001
+            pass
         if verified.get("ok"):
             finished = self.store.finish(goal["id"], "done", result=result,
                                          evidence=verified.get("evidence"))

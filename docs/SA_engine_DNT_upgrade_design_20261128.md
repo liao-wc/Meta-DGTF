@@ -27,6 +27,7 @@
 - dnt_gate.evaluate：DNT 三态 + 机器证据判定。
 - commit/pending 放行；undecided 仅在无 shell/file/tests 证据时硬拦。
 - autonomy loop 验证后附加 dnt trace；失败理由 dnt_undecided。
+- dnt trace 随 goal result 落库，供复盘/自学习检索。
 - 韧性测试：shell 证据通过、空证据拦截，13/0 PASS。
 
 ### L2 规划层
