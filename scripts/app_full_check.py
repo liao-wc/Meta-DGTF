@@ -187,9 +187,13 @@ def main() -> int:
             errors="replace", timeout=60)
         _st = json.loads((ROOT / "docs" / "app_startup_latest.json")
                          .read_text(encoding="utf-8", errors="replace"))
+        # 负载感知：机器忙时检查会显式 skipped（见 app_startup_budget_check.py），
+        # 那是「量不准」而不是「不达标」—— 与 fast_gate 一致放行，但证据里可见。
+        _sk = bool(_st.get("skipped"))
         ck("App 冷启动预算 ≤ 10s",
-           _sp_run.returncode == 0 and bool(_st.get("ok")),
-           "startup=%ss" % _st.get("startup_s"))
+           _sp_run.returncode == 0 and (bool(_st.get("ok")) or _sk),
+           ("skipped: %s" % (_st.get("skip_reason") or "?"))
+           if _sk else "startup=%ss" % _st.get("startup_s"))
     except Exception as _exc_st:
         ck("App 冷启动预算 ≤ 10s", False, str(_exc_st)[:160])
     ck("App 启动预算检查脚本存在",
