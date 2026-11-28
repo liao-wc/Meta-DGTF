@@ -203,6 +203,13 @@ class AutonomyLoop:
         # action 只 build 一次，human 门与 safety 门共用同一个 dict；
         # 若各自 build 会覆盖前一门写入的 human_answer（时序颠倒变体）。
         action = self.policy.build_task(goal, sensors, self.memory)
+        # ★ 把上轮 DNT 读数在“执行前”传给动作治理，供混合打法选 evidence_first。
+        try:
+            _pd = ((goal.get("result") or {}).get("dnt") or {})
+            if _pd:
+                action["dnt_state"] = _pd
+        except Exception:  # noqa: BLE001
+            pass
         # ★ 人类协作门：需要问人的目标，先发起问题并挂起；收到答复才继续。
         # 与审批门独立：问人=获取信息，审批=授权动作，两者都通过才执行。
         try:
@@ -330,13 +337,6 @@ class AutonomyLoop:
                       % (type(exc).__name__, str(exc)[:500])}
         finally:
             _hb_stop.set()
-        # ★ 把上轮 DNT 读数传给动作治理，供混合打法选 evidence_first。
-        try:
-            _pd = ((started.get("result") or {}).get("dnt") or {})
-            if _pd:
-                action["dnt_state"] = _pd
-        except Exception:  # noqa: BLE001
-            pass
         # ★ L3 编排证据：policy 真实构建了本轮任务。
         try:
             _policy_meta = {
