@@ -1,0 +1,70 @@
+{
+ "lifetime": {
+  "deterministic": {
+   "n": 140,
+   "w": 140.0,
+   "avg_tokens": 0.0,
+   "avg_ms": 8032.4
+  },
+  "local": {
+   "n": 6,
+   "w": 6.0,
+   "avg_tokens": 4435.8,
+   "avg_ms": 33745.0
+  },
+  "cloud": {
+   "n": 7,
+   "w": 7.0,
+   "avg_tokens": 929.1,
+   "avg_ms": 1690.4
+  }
+ },
+ "window100": {
+  "cloud": {
+   "n": 5,
+   "w": 5.0,
+   "avg_tokens": 1096.6,
+   "avg_ms": 1719.2
+  },
+  "deterministic": {
+   "n": 93,
+   "w": 93.0,
+   "avg_tokens": 0.0,
+   "avg_ms": 6250.1
+  },
+  "local": {
+   "n": 2,
+   "w": 2.0,
+   "avg_tokens": 7221.0,
+   "avg_ms": 26220.0
+  }
+ },
+ "window20": {
+  "deterministic": {
+   "n": 20,
+   "w": 20.0,
+   "avg_tokens": 0.0,
+   "avg_ms": 3755.8
+  }
+ },
+ "decay0.9": {
+  "cloud": {
+   "n": 5,
+   "w": 0.0006368978715157748,
+   "avg_tokens": 1099.1,
+   "avg_ms": 1591.4
+  },
+  "deterministic": {
+   "n": 93,
+   "w": 9.9987913311446,
+   "avg_tokens": 0.0,
+   "avg_ms": 5041.2
+  },
+  "local": {
+   "n": 2,
+   "w": 0.00030615699501116713,
+   "avg_tokens": 7690.4,
+   "avg_ms": 20710.1
+  }
+ }
+}
