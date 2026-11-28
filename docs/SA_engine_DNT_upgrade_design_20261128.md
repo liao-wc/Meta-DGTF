@@ -109,6 +109,12 @@
 - heartbeat 写入使用跨进程文件锁+重读。
 - 回归：stale active goal recovered / not active PASS。
 
+### L16 optional backend 空答案兜底（已落地）
+- optional_backend 拿不到云端/工具答案时，简单算术走本地安全 AST 兜底。
+- 不再直接 RuntimeError: optional_backend_empty。
+- 非算术问题仍返回空，由上层决定失败/补证据。
+- 回归：local arithmetic PASS / local refuses chat PASS。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。

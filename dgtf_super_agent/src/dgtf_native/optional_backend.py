@@ -68,11 +68,45 @@ class OptionalBackendLayerExecutor:
             return True
         return False
 
+    @staticmethod
+    def _local_deterministic_answer(question: str) -> str:
+        """简单算术的本地确定性兜底，避免可选后端空答案直接抛错。"""
+        import ast
+        import re
+        s = str(question or "").strip().replace(" ", "")
+        for a, b in (("加", "+"), ("减", "-"), ("乘", "*"),
+                     ("除以", "/"), ("除", "/")):
+            s = s.replace(a, b)
+        s = s.replace("？", "").replace("?", "").replace("等于几", "")
+        s = s.replace("等于多少", "").replace("=", "")
+        s = re.sub(r"(?:只|请)(?:回答|输出|给出).*$", "", s).strip()
+        s = re.sub(r"[一二两三四五六七八九十]",
+                   lambda m: str("一二两三四五六七八九十".index(m.group(0)) + 1), s)
+        if not re.fullmatch(r"[0-9+\-*/().]{1,60}", s or ""):
+            return ""
+        try:
+            node = ast.parse(s.rstrip("."), mode="eval")
+        except SyntaxError:
+            return ""
+        ok = (ast.Expression, ast.BinOp, ast.UnaryOp, ast.Constant,
+              ast.Add, ast.Sub, ast.Mult, ast.Div, ast.USub, ast.UAdd)
+        if any(not isinstance(n, ok) for n in ast.walk(node)):
+            return ""
+        try:
+            val = eval(compile(node, "<optional-local>", "eval"),
+                       {"__builtins__": {}}, {})
+        except Exception:
+            return ""
+        if isinstance(val, (int, float)):
+            return str(int(val)) if float(val).is_integer() else str(val)
+        return ""
+
     def _answer(self, question: str) -> tuple:
         if self._backend_answer:
             return self._backend_answer, self._backend_name
         if self.registry is None:
-            return "", ""
+            _local = self._local_deterministic_answer(question)
+            return (_local, "local-deterministic") if _local else ("", "")
         try:
             from .. import backend_dispatch as bd
             ctx = dict(self.ctx)
@@ -82,7 +116,8 @@ class OptionalBackendLayerExecutor:
         except Exception:
             return "", ""
         if not (out or {}).get("ok"):
-            return "", ""
+            _local = self._local_deterministic_answer(question)
+            return (_local, "local-deterministic") if _local else ("", "")
         answer = str((out or {}).get("answer") or "").strip()
         name = str((out or {}).get("backend") or "")
         if answer:

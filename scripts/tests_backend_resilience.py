@@ -168,6 +168,14 @@ def main() -> int:
     ck("memory search hits dnt", bool(_ms.search("pending", 3)))
     _mp.unlink(missing_ok=True)
 
+    # 2d2) optional backend deterministic fallback
+    from dgtf_super_agent.src.dgtf_native.optional_backend import (
+        OptionalBackendLayerExecutor as _OB)
+    ck("optional backend local arithmetic",
+       _OB._local_deterministic_answer("2加3等于几？只回答数字") == "5")
+    ck("optional backend local refuses chat",
+       _OB._local_deterministic_answer("你好") == "")
+
     # 2e) stale goal recovery with short lease
     from dgtf_super_agent.src.autonomy.goal_store import GoalStore as _GS
     _gp = ROOT / "tmp" / "test_goals_stale.json"
