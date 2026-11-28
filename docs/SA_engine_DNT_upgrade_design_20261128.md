@@ -41,6 +41,11 @@
 - 触发时 goal 标记 blocked，错误 dnt_novelty_stop，不再空转。
 - 回归：重复证据停、新证据不停。
 
+### L4 记忆层（已落地）
+- MemoryStore 新增 dnt / engine 字段。
+- 自主目标完成/失败时记录：DNT state/support/phase、engine backend/stop_reason/layers。
+- 回归：memory stores dnt / engine PASS，总 17/0。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。

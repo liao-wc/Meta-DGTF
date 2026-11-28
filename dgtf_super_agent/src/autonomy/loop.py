@@ -414,10 +414,27 @@ class AutonomyLoop:
             lesson = "目标未通过：%s；%s" % (
                 goal.get("title") or "",
                 str(verified.get("error") or verified.get("reason"))[:300])
+        _dnt_sum, _eng_sum = {}, {}
+        try:
+            _d = verified.get("dnt") or {}
+            _dnt_sum = {k: _d.get(k) for k in ("state", "support", "phase",
+                                               "substantive", "reason")
+                        if _d.get(k) is not None}
+            _rr = (result or {}).get("result") or {}
+            _eng_sum = {
+                "backend": (result or {}).get("backend") or _rr.get("backend"),
+                "stop_reason": _rr.get("stop_reason"),
+                "layers": list((_rr.get("layers") or {}).keys())[:11],
+                "n_layers": len(_rr.get("layers") or {}),
+            }
+            _eng_sum = {k: v for k, v in _eng_sum.items() if v}
+        except Exception:  # noqa: BLE001
+            pass
         self.memory.record(goal, action,
                            "done" if finished.get("status") == "done" else "failed",
                            lesson=lesson, evidence=verified.get("evidence"),
-                           cost=float(result.get("elapsed_s") or 0))
+                           cost=float(result.get("elapsed_s") or 0),
+                           dnt=_dnt_sum, engine=_eng_sum)
         report = {"state": "tick",
                   "goal": {"id": goal.get("id"), "title": goal.get("title"),
                            "status": finished.get("status")},

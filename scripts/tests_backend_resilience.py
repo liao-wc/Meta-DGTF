@@ -84,6 +84,20 @@ def main() -> int:
        _nov([{"signature": "a"}, {"signature": "b"}, {"signature": "c"}],
             2).get("stop") is False)
 
+    # 2d) memory stores DNT + engine summary
+    from dgtf_super_agent.src.autonomy.memory import MemoryStore as _MS
+    _mp = ROOT / "tmp" / "test_memory_dnt.jsonl"
+    _mp.unlink(missing_ok=True)
+    _ms = _MS(ROOT, path=str(_mp))
+    _ms.record({"id": "m1", "title": "t"}, {"type": "sa"}, "done",
+               lesson="x", evidence=["e"],
+               dnt={"state": "pending", "support": 0.5},
+               engine={"backend": "sa_core", "n_layers": 2})
+    _last = _ms.tail(1)[0]
+    ck("memory stores dnt", (_last.get("dnt") or {}).get("state") == "pending")
+    ck("memory stores engine", (_last.get("engine") or {}).get("backend") == "sa_core")
+    _mp.unlink(missing_ok=True)
+
     # 3) orphan recovery writes back to memory
     import engine_runner as er
     tid = "test_orphan_resilience_%d" % int(time.time())

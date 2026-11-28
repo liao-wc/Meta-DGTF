@@ -17,7 +17,8 @@ class MemoryStore:
         self._lock = threading.Lock()
 
     def record(self, goal: dict, action: dict, outcome: str,
-               lesson: str = "", evidence=None, cost: float = 0.0) -> dict:
+               lesson: str = "", evidence=None, cost: float = 0.0,
+               dnt=None, engine=None) -> dict:
         rec = {"schema": "meta_dgtf.autonomy.memory.v1",
                "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
                "goal_id": str((goal or {}).get("id") or ""),
@@ -26,6 +27,8 @@ class MemoryStore:
                "outcome": str(outcome or ""),
                "lesson": str(lesson or "")[:1000],
                "evidence": [str(x)[:500] for x in (evidence or [])][:10],
+               "dnt": dict(dnt or {}),
+               "engine": dict(engine or {}),
                "cost": float(cost or 0.0)}
         line = json.dumps(rec, ensure_ascii=False, sort_keys=True)
         with self._lock:
