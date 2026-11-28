@@ -143,11 +143,27 @@ def main() -> int:
     busy_log = []
     busy_before = _wait_quiet(a.busy_pct, a.busy_wait_s, busy_log)
 
+    # ★ 2026-11-28 运维：临时实例的 server.py 启动时会把 --token 写进**共享**的
+    #   dgtf_memory/.access_token（server.py 的「统一写入口令文件」）。
+    #   旧实现给临时实例随机 token，于是每次测冷启动都会把真实口令覆盖几秒~几十秒，
+    #   期间用户打开的页面与自动化脚本全部 401 —— 实测 ui_audit 的
+    #   「无浏览器 SEVERE 错误 401」、app_audit 的「V2 auto-apply dry-run 401」
+    #   都发生在门禁跑冷启动预算的时间窗内。
+    #   改为：临时实例复用当前真实口令（同机 loopback），写入内容不变，外部客户端
+    #   不再被打断；只有口令文件缺失/为空时才退回随机 token。
+    real_tok = ""
+    try:
+        real_tok = (ROOT / "dgtf_memory" / ".access_token").read_text(
+            encoding="utf-8").strip()
+    except OSError:
+        real_tok = ""
+
     attempts = []
     detail = []
     try:
         for _try in range(max(1, int(a.attempts))):
-            port = _free_port(); token = "startup_%d_%d" % (os.getpid(), _try)
+            port = _free_port()
+            token = real_tok or ("startup_%d_%d" % (os.getpid(), _try))
             cmd = [server_py, "-u", str(ROOT / "dgtf_app" / "server.py"),
                    "--port", str(port), "--http", "--no-agent-daemon",
                    "--local-chain-watchdog", "off", "--token", token]
