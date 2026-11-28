@@ -103,6 +103,11 @@
 - 修复：msvcrt 文件锁 + 写入前重读；并发两进程 add A/B 实测都保留。
 - 清理受控验证目标 8 条，备份 goals.backup_20261128.json；当前 done23/failed160。
 
+### 3.19 巡检类目标验证
+- Reviewer 原只靠外部模型，进程列表被误判“没有结论”。
+- 增加确定性规则：巡检/检查/验证类 + shell rc=0 + 非 git diff → approve。
+- 单测：真实 DSH shell 证据 approve；git diff 假完成仍 reject。
+
 ## 4. 暴露出的后端问题
 - 本地任务执行期间观察到 App 被重启、内存任务 404 丢失。
 - 同时存在多个 fast_gate.py 进程，门禁之间没有 single-flight 锁。

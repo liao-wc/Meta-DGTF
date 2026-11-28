@@ -60,6 +60,22 @@ class Reviewer:
         if not evidence:
             return {"ok": False, "reasons": ["no_evidence"],
                     "source": "deterministic"}
+        # ★ 只读巡检/检查类目标：shell rc=0 就是可核验结果；不要再用外部模型
+        #   把“进程列表”判成“没有结论”。排除 git diff 假完成。
+        _text = (str(goal.get("title") or "") + " "
+                 + str(goal.get("objective") or ""))
+        _inspect = any(k in _text for k in (
+            "检查", "巡检", "查看", "扫描", "盘点", "验证", "状态", "测试"))
+        _res_ev = (result.get("evidence")
+                   or (result.get("result") or {}).get("evidence") or [])
+        _shell_ok = any(
+            str(e.get("type") or "") == "shell"
+            and int(e.get("returncode") or 0) == 0
+            and "git diff" not in str(e.get("command") or "")
+            for e in _res_ev if isinstance(e, dict))
+        if _inspect and _shell_ok:
+            return {"ok": True, "reasons": ["inspection_shell_evidence"],
+                    "source": "deterministic"}
         if use_model:
             try:
                 from ..external_api import chat as _chat
