@@ -3,28 +3,31 @@
 
 背景（2026-11-12 实锤）
 -----------------------
-`~/.dsh/profiles/desktop/node_modules` 被 cordis loader 当成额外插件源加载，
+`~/.dsh/profiles/desktop/node_modules` 里装着 DSH 实现包（dsh-tools /
+dsh-llm / dsh-mcp-client …）时，cordis loader 会把它们当成额外插件源加载，
 与 bundle 自带的 tool-fs / tool-fs-search / tool-jobs / tool-skill / tool-goal
 撞成**重复注册**，报 `tool "read" is already registered`，
 导致 `session/create` 与 `session/prompt` 全失败 —— 表现为「App 里 Super Agent
 每发必失败、界面一直转圈」。
 
-修法：把该目录改名（不删）+ `package.json` 的 `dependencies` 置空，
-`bundles` 一项都不动。
-
-但 DSH 升级、装插件、`pnpm install` 都可能把它重建回来，所以要有体检：
-- App 启动时 `inspect()` 一次，坏了就写告警文件；
-- `/api/dsh/health` 暴露 `profile` 字段；
-- `/api/dsh/governed` **提交前**预检：坏了直接拒，把「必然失败的一次 25 秒提交」
-  变成「3 毫秒拒绝」。这才是真正的防复发。
-
 判据（双向，都要有牙）
----------------------
-- ok = (node_modules 不存在) and (dependencies 为空)
+----------------------
+- 危险的不是 `node_modules` 目录本身，而是**其中的 DSH 实现包**：
+  `@deepseek-ai/dsh-*` 或顶层 `dsh-*` / `cordis`。它们会注册 tool/service
+  或抢占模块解析，才是重复注册的来源；`cosmokit` / `schemastery` 这类纯工具库
+  不注册任何 tool，只是依赖，出现不算风险。
+- 但「裸 node_modules」仍判红：没有 `pnpm-lock.yaml` + `node_modules/.modules.yaml`
+  的 node_modules 不是插件管理器装的，来源未知，按风险处理。
+  ⇒ ok = (无危险包) and (无 node_modules or 是插件管理器安装的)。
 - `node_modules.off` / `node_modules.<ts>.off` 存在**不算风险** ——
   否则修好的机器会永远红，等于没判据。
 - `bundles_ok`（是否含基线 11 个）只作提示，不进 ok ——
   DSH 升级后 bundles 变更是正常的。
+
+★ 2026-11-28 起 profile 合法带 node_modules：用插件管理器装了
+  `ds-harness-remote`（声明在 dependencies + bundles 里），旧的「有 node_modules
+  就红」判据把它误判成 profile_unsafe，进而让 `/api/dsh/governed` 全量拒收。
+  本版把判据收窄到「危险包 + 非管理器安装」，既消误报也保留 11-12 事故的牙。
 
 只读为主；`repair()` 是唯一写操作，且只做「改名 + 清 dependencies」两件事。
 """
@@ -52,6 +55,9 @@ BASE_BUNDLES = (
     "@deepseek-ai/dsh-experimental-badge-skill-bundle",
 )
 
+# 非 dsh- 前缀、但同样会与宿主框架撞身份的实现包。
+_RISKY_EXACT = {"cordis"}
+
 
 def _as_path(profile_dir=None) -> Path:
     """把入参归一化成 Path；None 时按 DSH_HOME 推默认 profile 目录。"""
@@ -72,12 +78,42 @@ def _read_pkg(pd: Path) -> dict:
         return {}
 
 
+def _risky_name(name: str) -> bool:
+    return name.startswith("dsh-") or name in _RISKY_EXACT
+
+
+def _risky_packages(nm: Path, deps=None) -> list:
+    """node_modules 里（及 dependencies 里）的 DSH 实现包名。"""
+    risky = set()
+    try:
+        for p in nm.iterdir():
+            if _risky_name(p.name):
+                risky.add(p.name)
+    except OSError:
+        pass
+    try:
+        scope = nm / "@deepseek-ai"
+        if scope.is_dir():
+            for p in scope.iterdir():
+                if _risky_name(p.name):
+                    risky.add("@deepseek-ai/" + p.name)
+    except OSError:
+        pass
+    if isinstance(deps, dict):
+        for name in deps:
+            short = str(name).rsplit("/", 1)[-1]
+            if _risky_name(short):
+                risky.add(str(name))
+    return sorted(risky)
+
+
 def inspect(profile_dir=None) -> dict:
     """只读体检。返回结构与 /api/dsh/health 的 profile 字段一致。"""
     pd = _as_path(profile_dir)
     out = {
         "ok": False, "profile_dir": str(pd), "checked_at": time.time(),
         "node_modules": False, "node_modules_off": False,
+        "managed_install": False, "dangerous_packages": [],
         "deps_count": 0, "bundle_count": 0, "bundles_ok": False,
         "suspects": [], "reason": "",
     }
@@ -96,14 +132,15 @@ def inspect(profile_dir=None) -> dict:
     except OSError:
         out["node_modules_off"] = False
 
-    if out["node_modules"]:
-        try:
-            scope = nm / "@deepseek-ai"
-            if scope.is_dir():
-                out["suspects"] = sorted(p.name for p in scope.iterdir()
-                                         if p.is_dir())[:20]
-        except OSError:
-            pass
+    # 插件管理器安装的痕迹：pnpm lock + pnpm 自己的 .modules.yaml。
+    # 两者都在 ⇒ node_modules 是 `plugin_manager`/pnpm 正常装出来的，
+    # 不是 DSH 升级时顺手留下的未知来源目录。
+    try:
+        out["managed_install"] = bool(
+            (pd / "pnpm-lock.yaml").is_file()
+            and (nm / ".modules.yaml").is_file())
+    except OSError:
+        out["managed_install"] = False
 
     pkg = _read_pkg(pd)
     deps = pkg.get("dependencies") or {}
@@ -112,13 +149,20 @@ def inspect(profile_dir=None) -> dict:
     out["bundle_count"] = len(bundles) if isinstance(bundles, list) else 0
     out["bundles_ok"] = all(b in list(bundles) for b in BASE_BUNDLES)
 
+    dangerous = _risky_packages(nm, deps) if out["node_modules"] else []
+    out["dangerous_packages"] = dangerous
+    out["suspects"] = list(dangerous)
+
     reasons = []
-    if out["node_modules"]:
-        reasons.append("node_modules 存在（会被 cordis 当插件源，导致 tool 重复注册）")
-    if out["deps_count"]:
-        reasons.append("dependencies 非空（%d 项）" % out["deps_count"])
+    if dangerous:
+        reasons.append("node_modules 含 DSH 实现包（会被 cordis 当插件源/抢占解析，"
+                       "导致 tool 重复注册）：" + ", ".join(dangerous[:6]))
+    if out["node_modules"] and not out["managed_install"]:
+        reasons.append("node_modules 不是插件管理器安装的（缺 pnpm-lock.yaml 或 "
+                       ".modules.yaml），来源未知")
     out["reason"] = "；".join(reasons)
-    out["ok"] = (not out["node_modules"]) and out["deps_count"] == 0
+    out["ok"] = (not dangerous) and (not out["node_modules"]
+                                     or out["managed_install"])
     return out
 
 
