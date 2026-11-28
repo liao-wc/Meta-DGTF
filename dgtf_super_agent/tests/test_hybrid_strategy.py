@@ -37,6 +37,31 @@ class TestHybridStrategy(unittest.TestCase):
         self.assertEqual([x["arm"] for x in p["arms"]],
                          ["deterministic", "engine"])
 
+    def test_cheap_mode_blocks_cloud(self):
+        with mock.patch.dict(os.environ,
+                             {"DGTF_CLOUD_BASE_URL": "http://x/v1"}):
+            p = hs.plan("运行命令：echo A", {"prefer_cheap": True})
+        self.assertNotIn("cloud", [x["arm"] for x in p["arms"]])
+        self.assertEqual(p["budget"]["cloud_blocked"], "prefer_cheap")
+
+    def test_low_token_budget_blocks_cloud(self):
+        with mock.patch.dict(os.environ,
+                             {"DGTF_CLOUD_BASE_URL": "http://x/v1"}):
+            p = hs.plan("运行命令：echo A", {"budget": {"max_tokens": 50}})
+        self.assertEqual(p["budget"]["cloud_blocked"],
+                         "token_budget_too_low")
+
+    def test_cloud_unconfigured_is_not_available(self):
+        with mock.patch.dict(os.environ, {}, clear=True):
+            p = hs.plan("运行命令：echo A")
+        self.assertNotIn("cloud", [x["arm"] for x in p["arms"]])
+
+    def test_cloud_configured_is_available(self):
+        with mock.patch.dict(os.environ,
+                             {"DGTF_CLOUD_BASE_URL": "http://x/v1"}):
+            p = hs.plan("运行命令：echo A")
+        self.assertIn("cloud", [x["arm"] for x in p["arms"]])
+
     def test_trace_hash(self):
         p = hs.plan("运行命令：echo A")
         self.assertEqual(len(p["task_hash"]), 16)

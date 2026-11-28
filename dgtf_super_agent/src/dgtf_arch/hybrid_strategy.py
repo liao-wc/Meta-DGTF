@@ -35,13 +35,22 @@ def _env_bool(name: str, default: bool = True) -> bool:
     return raw not in ("0", "false", "no", "off")
 
 
+def _cloud_configured() -> bool:
+    import os
+    raw = str(os.getenv("DGTF_HYBRID_CLOUD_READY", "")).strip().lower()
+    if raw:
+        return raw not in ("0", "false", "no", "off")
+    keys = ("DGTF_CLOUD_BASE_URL", "DGTF_CLOUD_API_KEY",
+            "DEEPSEEK_API_KEY", "OPENAI_API_KEY", "DGTF_DSH_BASE_URL")
+    return any(str(os.getenv(k, "")).strip() for k in keys)
+
+
 def _enabled(ctx: dict) -> dict:
     ctx = dict(ctx or {})
     return {
         "local": bool(ctx.get("local_ready",
                            _env_bool("DGTF_HYBRID_LOCAL_READY", True))),
-        "cloud": bool(ctx.get("cloud_ready",
-                           _env_bool("DGTF_HYBRID_CLOUD_READY", True))),
+        "cloud": bool(ctx.get("cloud_ready", _cloud_configured())),
         "dsh": bool(ctx.get("dsh_ready",
                          _env_bool("DGTF_HYBRID_DSH_READY", True))),
     }
@@ -68,8 +77,21 @@ def plan(task: str, ctx: dict = None, state: dict = None) -> dict:
     else:
         mode = "engine_first"
         arms = ["engine", "local", "cloud", "deterministic"]
+    budget = dict(ctx.get("budget") or {})
+    _want_cheap = bool(ctx.get("prefer_cheap") or _env_bool(
+        "DGTF_HYBRID_PREFER_CHEAP", False))
+    _max_tokens = int(budget.get("max_tokens") or ctx.get("max_tokens") or 0)
+    _cloud_blocked = ""
+    if not en.get("cloud"):
+        _cloud_blocked = "cloud_not_configured"
+    elif _want_cheap:
+        _cloud_blocked = "prefer_cheap"
+    elif _max_tokens and _max_tokens < 1000:
+        _cloud_blocked = "token_budget_too_low"
     ordered = []
     for arm in arms:
+        if arm == "cloud" and _cloud_blocked:
+            continue
         if arm in ("local", "cloud") and not en.get(arm):
             continue
         ordered.append({"arm": arm, "role": ARMS.get(arm, ""),
@@ -82,6 +104,9 @@ def plan(task: str, ctx: dict = None, state: dict = None) -> dict:
         stop["rule"] = "evidence_before_write"
     out = {"schema": "meta_dgtf.hybrid_strategy.v1", "mode": mode,
            "arms": ordered, "stop": stop,
+           "budget": {"prefer_cheap": _want_cheap,
+                      "max_tokens": _max_tokens,
+                      "cloud_blocked": _cloud_blocked},
            "task_hash": hashlib.sha256(t.encode("utf-8", "replace")).hexdigest()[:16],
            "first_arm": ordered[0]["arm"],
            "fallback_policy": "local_first_cloud_last",
