@@ -83,34 +83,104 @@ _DESTRUCTIVE = re.compile(
     r"remove-item.*-recurse|rd\s+/s|taskkill\s+/f)", re.I)
 
 
+def _audit_lock_path() -> Path:
+    return AUDIT_FILE.with_suffix(".lock")
+
+
+class _AuditLock:
+    """审计链跨进程互斥：读 prev 与追加必须在同一锁内。"""
+
+    def __enter__(self):
+        _audit_lock_path().parent.mkdir(parents=True, exist_ok=True)
+        self._f = _audit_lock_path().open("a+b")
+        try:
+            import msvcrt
+            self._f.seek(0)
+            msvcrt.locking(self._f.fileno(), msvcrt.LK_LOCK, 1)
+        except Exception:  # noqa: BLE001
+            pass
+        return self
+
+    def __exit__(self, *exc):
+        try:
+            import msvcrt
+            self._f.seek(0)
+            msvcrt.locking(self._f.fileno(), msvcrt.LK_UNLCK, 1)
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            self._f.close()
+        except Exception:  # noqa: BLE001
+            pass
+        return False
+
+
 def _audit(row: dict) -> str:
     AUDIT_DIR.mkdir(parents=True, exist_ok=True)
-    prev = ""
-    try:
-        if AUDIT_FILE.is_file():
-            with AUDIT_FILE.open("rb") as f:
-                f.seek(0, 2)
-                size = f.tell()
-                f.seek(max(0, size - 8192))
-                for line in f.read().decode("utf-8", "replace").splitlines()[::-1]:
-                    try:
-                        prev = str(json.loads(line).get("hash") or "")
-                        break
-                    except Exception:
-                        continue
-    except Exception:
+    with _AuditLock():
         prev = ""
-    base = {k: v for k, v in row.items() if k != "hash"}
-    base["prev_hash"] = prev
-    base["ts"] = float(base.get("ts") or time.time())
-    raw = json.dumps(base, ensure_ascii=False, sort_keys=True)
-    base["hash"] = hashlib.sha256(raw.encode("utf-8")).hexdigest()
-    try:
-        with AUDIT_FILE.open("a", encoding="utf-8") as f:
-            f.write(json.dumps(base, ensure_ascii=False) + chr(10))
-    except Exception:
-        pass
-    return base["hash"]
+        try:
+            if AUDIT_FILE.is_file():
+                with AUDIT_FILE.open("rb") as f:
+                    f.seek(0, 2)
+                    size = f.tell()
+                    f.seek(max(0, size - 8192))
+                    for line in f.read().decode("utf-8", "replace").splitlines()[::-1]:
+                        try:
+                            prev = str(json.loads(line).get("hash") or "")
+                            break
+                        except Exception:
+                            continue
+        except Exception:
+            prev = ""
+        base = {k: v for k, v in row.items() if k != "hash"}
+        base["prev_hash"] = prev
+        base["ts"] = float(base.get("ts") or time.time())
+        raw = json.dumps(base, ensure_ascii=False, sort_keys=True)
+        base["hash"] = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+        try:
+            with AUDIT_FILE.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(base, ensure_ascii=False) + chr(10))
+        except Exception:
+            pass
+        return base["hash"]
+
+
+def repair_audit() -> dict:
+    """在锁内重算审计哈希链，保留全部行；先备份。"""
+    with _AuditLock():
+        if not AUDIT_FILE.is_file():
+            return {"ok": True, "rows": 0, "repaired": 0}
+        import shutil
+        bak = AUDIT_FILE.with_name(AUDIT_FILE.name + ".bak_" +
+                                   time.strftime("%Y%m%d_%H%M%S"))
+        shutil.copy2(AUDIT_FILE, bak)
+        rows = []
+        for line in AUDIT_FILE.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            try:
+                rows.append(json.loads(line))
+            except Exception:  # noqa: BLE001
+                continue
+        prev = ""
+        fixed = 0
+        out = []
+        for row in rows:
+            base = {k: v for k, v in row.items() if k != "hash"}
+            base["prev_hash"] = prev
+            raw = json.dumps(base, ensure_ascii=False, sort_keys=True)
+            new_hash = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+            if str(row.get("hash")) != new_hash:
+                fixed += 1
+            base["hash"] = new_hash
+            out.append(json.dumps(base, ensure_ascii=False))
+            prev = new_hash
+        tmp = AUDIT_FILE.with_suffix(".repair.tmp")
+        tmp.write_text(chr(10).join(out) + chr(10), encoding="utf-8")
+        tmp.replace(AUDIT_FILE)
+        return {"ok": True, "rows": len(out), "repaired": fixed,
+                "backup": str(bak)}
 
 
 def _res(ok, answer, evidence=None, stop="ok", changed=None, meta=None):

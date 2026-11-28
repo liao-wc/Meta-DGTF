@@ -292,6 +292,22 @@ def main() -> int:
     ck("optional backend extracts long-task arithmetic",
        _OB._local_deterministic_answer(_long_task) == "2")
 
+    # 2d2a0000) audit chain append+verify
+    import tempfile as _tf2
+    from pathlib import Path as _P2
+    from dgtf_super_agent.src.dgtf_arch import action_governor as _ag3
+    with _tf2.TemporaryDirectory() as _td2:
+        _orig = _ag3.AUDIT_FILE
+        _ag3.AUDIT_FILE = _P2(_td2) / "audit.jsonl"
+        try:
+            _ag3._audit({"event": "test", "n": 1})
+            _ag3._audit({"event": "test", "n": 2})
+            _va = _ag3.verify_audit()
+        finally:
+            _ag3.AUDIT_FILE = _orig
+    ck("audit chain append+verify", bool(_va.get("ok")) and _va.get("rows") == 2,
+       json.dumps(_va, ensure_ascii=False)[:300])
+
     # 2d2a000) hybrid evidence-first priority
     from dgtf_super_agent.src.dgtf_arch import hybrid_strategy as _hys
     _hp = _hys.plan("运行命令：echo A", {},
