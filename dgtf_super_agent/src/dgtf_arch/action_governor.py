@@ -551,13 +551,15 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
         if not old:
             return False, "file_patch 缺少 old", [], [], risk
         try:
-            txt = p.read_text(encoding="utf-8", errors="replace")
+            with p.open("r", encoding="utf-8", errors="replace", newline="") as fh:
+                txt = fh.read()
         except Exception as exc:  # noqa: BLE001
             return False, "补丁读取失败：%s" % exc, [], [], risk
         cnt = txt.count(old)
         if cnt != 1:
             return False, "file_patch old 匹配数=%d（必须=1）" % cnt, [], [], risk
-        p.write_text(txt.replace(old, new, 1), encoding="utf-8")
+        with p.open("w", encoding="utf-8", newline="") as fh:
+            fh.write(txt.replace(old, new, 1))
         ev = [{"type": "file_patch", "path": str(p),
                "old": old[:300], "new": new[:300]}]
         return True, "已修复 %s（替换 1 处）" % p, ev, [str(p)], risk
