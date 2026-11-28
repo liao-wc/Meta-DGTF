@@ -33,6 +33,8 @@ def main() -> int:
                     ["scripts/tests_backend_resilience.py"], 300))
     rows.append(run("mcp-acceptance-suite",
                     ["scripts/mcp_acceptance_suite.py"], 300))
+    rows.append(run("storage-consistency",
+                    ["scripts/storage_consistency_check.py"], 120))
     if a.full:
         rows.append(run("fast-gate", ["fast_gate.py"], 600))
         rows.append(run("pytest-all", ["-m", "pytest",
