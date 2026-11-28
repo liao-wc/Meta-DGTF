@@ -113,6 +113,11 @@ def evaluate(goal: dict, result: dict, verified: dict,
         _runtime = layer_runtime(result, verified, _dnt)
     except Exception:  # noqa: BLE001
         _runtime = {}
+    _critical = _runtime.get("critical_missing") or []
+    if ok and _critical:
+        ok = False
+        _cl = ",".join(str(x.get("layer")) for x in _critical)
+        reason = (reason + "；运行时关键层缺失：" + _cl)[:1200]
     return {"ok": ok, "state": state, "raw_state": cal.get("raw_state"),
             "support": plan.get("support"), "phase": plan.get("phase"),
             "reason": reason, "substantive": substantive,

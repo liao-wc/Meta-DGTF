@@ -111,6 +111,13 @@ def main() -> int:
                      {"ok": True, "answer": "done"}, {"ok": True, "evidence": []})
     ck("dnt gate blocks empty evidence", _dg2.get("ok") is False,
        json.dumps(_dg2, ensure_ascii=False)[:300])
+    _dg3 = _dnt_eval({"title": "写文件", "objective": "写文件"},
+                     {"ok": True, "answer": "done",
+                      "evidence": [{"type": "file_write", "path": "x",
+                                    "chars": 1}]},
+                     {"ok": True, "evidence": []})
+    ck("dnt gate accepts file_write critical layers", _dg3.get("ok") is True,
+       json.dumps(_dg3, ensure_ascii=False)[:300])
     _bad_layer = _dnt_eval(
         {"title": "x", "objective": "y"},
         {"ok": False, "answer": "",

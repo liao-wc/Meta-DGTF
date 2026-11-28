@@ -92,6 +92,11 @@
 - DNT gate trace 增加 layer_runtime；memory dnt 记录 coverage_ratio / critical_missing_layers。
 - 回归：accepts shell action / flags missing L5 PASS。
 
+### L13 运行时关键层硬门（已落地）
+- dnt_gate 在 critical_missing 非空时直接拒绝完成。
+- L4/L5/L7/L9 缺任一层 → runtime critical missing。
+- 回归：file_write 证据可过；空证据仍拦。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。
