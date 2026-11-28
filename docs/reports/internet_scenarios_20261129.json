@@ -1,0 +1,20 @@
+{
+ "search": {
+  "ok": true,
+  "status": "done",
+  "backend": "sa_core",
+  "excerpt": "找到 5 条相关证据（查询：Meta-DGTF 道生三阶模型）：\n[1] GitHub - liao-wc/Meta-DGTF: Meta-DGTF-道生三阶模型：App / Engine / Local Model 自动化仓库 · GitHub - GitHub - liao-wc/Meta-DGTF: Meta-DGTF-道生三阶模型：App / Engine / Local Model 自动化仓库 · GitHub\n    https://github.com/liao-wc/Meta-DGTF#1\n    # GitHub - liao-wc/Meta-DGTF: Meta-DGTF-道生三阶模型：App / Engine / Local Model 自动化仓库 · GitHub\n\n# Meta-DGTF-道生三阶模型\n\n一个 **单文件四层螺旋推理引擎** \\+ **V2 三平面核心** \\+ **本地 Web 工作台** ： 修行 / 研究 / 对撞 / 元，跑出可审计、可回放、可融合的产物。\n\n  * **当前版本** ：V2.2.118（probe 失败可观测） / A"
+ },
+ "api": {
+  "ok": true,
+  "status": "done",
+  "excerpt": "已执行 mcp_call：\nMCP 调用 mcp__sa-desktop__desktop_shell：\n{\"ok\": true, \"output\": \"{\\\"ok\\\": true, \\\"answer\\\": \\\"已执行 shell：\\\\n{\\\\n  \\\\\\\"args\\\\\\\": {},\\\\n  \\\\\\\"headers\\\\\\\": {\\\\n    \\\\\\\"Accept\\\\\\\": \\\\\\\"*/*\\\\\\\",\\\\n    \\\\\\\"Host\\\\\\\": \\\\\\\"httpbin.org\\\\\\\",\\\\n    \\\\\\\"User-Agent\\\\\\\": \\\\\\\"curl/8.23.0\\\\\\\"\\\\n  },\\\\n  \\\\\\\"method\\\\\\\": \\\\\\\"GET\\\\\\\",\\\\n  \\\\\\\"origin\\\\\\\": \\\\\\\"2409:8a5c:1413:be70:754b:2357:ac7a:6191\\\\\\\",\\\\n  \\\\\\\"url\\\\\\\": \\\\\\\"https://httpbin.org/get\\\\\\\"\\\\n}\\\\n\\\", \\\"stop\\\": \\\"ok\\\"}\", \"raw\": {\"content\": [{\"ty"
+ },
+ "download": {
+  "ok": true,
+  "status": "done",
+  "bytes": 577,
+  "excerpt": "已执行 mcp_call：\nMCP 调用 mcp__sa-desktop__desktop_shell：\n{\"ok\": true, \"output\": \"{\\\"ok\\\": true, \\\"answer\\\": \\\"已执行 shell：\\\\n\\\", \\\"stop\\\": \\\"ok\\\"}\", \"raw\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"ok\\\": true, \\\"answer\\\": \\\"已执行 shell：\\\\n\\\", \\\"stop\\\": \\\"ok\\\"}\"}]}}"
+ },
+ "ok": true
+}

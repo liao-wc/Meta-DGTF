@@ -455,6 +455,12 @@ def fast_plan(task: str):
                 "args": {"server": m.group(1), "tool": m.group(2),
                          "arguments": _args},
                 "reason": "fast:mcp_call"}
+    # 联网检索：搜索/查一下 <query>
+    m = re.search(r"(?:搜索|搜一下|查一下|上网查|检索)\s*[：:]?\s*(.+)$", t)
+    if m and len(m.group(1).strip()) >= 2:
+        return {"tool": "search",
+                "args": {"query": m.group(1).strip()[:200], "max_results": 5},
+                "reason": "fast:search"}
     if re.search(r"(截屏|截图|看一下屏幕|屏幕截图|看看屏幕)", t):
         return {"tool": "screen_capture", "args": {}, "reason": "fast:screen_capture"}
     if re.search(r"(列出窗口|窗口列表|有哪些窗口)", t):
