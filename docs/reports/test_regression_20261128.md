@@ -3,19 +3,19 @@
 ## 结果
 
 ```text
-768 passed, 1 skipped, 32 subtests passed
+774 passed, 1 skipped, 32 subtests passed
 ```
 
 ## 最近修复
 
-- 混合预算/成本感知测试新增。
-- 浏览器 fast_plan 恢复显式“用浏览器打开”为 browser_open，
-  同时保留 browser_goto / browser_flow。
-- 动态 token/延迟预算接入历史成本。
+- 混合窗口/decay 成本统计。
+- 审计链跨进程锁 + repair + 并发验证。
+- 后台 tick 异常不再静默：写入 bg_errors.log。
+- 修正 loop.py 语法错误导致的 tick 全面停摆。
 
 ## 复验
 
 ```text
 pytest dgtf_super_agent/tests -q
-→ 768 passed / 1 skipped
+→ 774 passed / 1 skipped
 ```
