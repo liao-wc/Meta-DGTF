@@ -37,6 +37,16 @@ class TestHybridStrategy(unittest.TestCase):
         self.assertEqual([x["arm"] for x in p["arms"]],
                          ["deterministic", "engine", "mcp"])
 
+    def test_auto_policy_mcp_task(self):
+        with mock.patch.dict(os.environ, {
+                "DGTF_CLOUD_BASE_URL": "http://x/v1",
+                "DGTF_HYBRID_COST_POLICY": "auto",
+                "DGTF_HYBRID_MAX_LATENCY_MS": "5000"}):
+            p = hs.plan("调用 MCP 工具 sa-desktop.desktop_windows")
+        self.assertEqual(p["mode"], "mcp_first")
+        self.assertEqual(p["resolved_policy"], "mcp_local")
+        self.assertEqual(p["auto_reason"], "mcp_local_fast")
+
     def test_auto_policy_latency_prefers_cloud(self):
         with mock.patch.dict(os.environ, {
                 "DGTF_CLOUD_BASE_URL": "http://x/v1",

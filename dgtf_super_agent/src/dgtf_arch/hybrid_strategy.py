@@ -126,6 +126,9 @@ def plan(task: str, ctx: dict = None, state: dict = None) -> dict:
                        or os.getenv("DGTF_HYBRID_MAX_TOKENS", "0") or 0)
         if _max_tok and est["est_tokens"] > _max_tok:
             _resolved, _auto_reason = "cheap", "token_budget_exceeded"
+        elif (re.search(r"\bMCP\b|mcp_call|调用\s*MCP", t, re.I)
+              and en.get("mcp")):
+            _resolved, _auto_reason = "mcp_local", "mcp_local_fast"
         elif (_max_lat and en.get("cloud")
               and est["est_latency_ms"] <= _max_lat):
             _resolved, _auto_reason = "speed", "latency_target_needs_cloud"
