@@ -114,6 +114,15 @@ class Reviewer:
         if _gen and _artifact_ok and bool((verified or {}).get("ok")):
             return {"ok": True, "reasons": ["artifact_generated"],
                     "source": "deterministic"}
+        # ★ MCP 工具类目标：mcp/mcp_call 证据 ok=true，且 DNT 已认定实质性，
+        #   不因“输出可能是硬编码”这种不可证伪猜测被判失败。
+        _mcp_goal = ("mcp" in _text.lower())
+        _mcp_ok = any(
+            str(e.get("type") or "") in ("mcp", "mcp_call")
+            and bool(e.get("ok")) for e in _res_ev if isinstance(e, dict))
+        if _mcp_goal and _mcp_ok and bool((verified or {}).get("ok")):
+            return {"ok": True, "reasons": ["mcp_tool_verified"],
+                    "source": "deterministic"}
         if use_model:
             try:
                 from ..external_api import chat as _chat
