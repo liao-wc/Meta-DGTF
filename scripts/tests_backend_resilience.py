@@ -227,6 +227,11 @@ def main() -> int:
     _st = _ms.stats()
     ck("memory hit stats", _st.get("memory_hit_runs") == 1
        and _st.get("memory_hit_done") == 1, json.dumps(_st, ensure_ascii=False))
+    _ms.record({"id": "m3", "title": "hint"}, {"type": "sa"}, "done",
+               lesson="hint", engine={"retry_hints_n": 2})
+    _st2 = _ms.stats()
+    ck("retry hint stats", _st2.get("retry_hint_runs") == 1
+       and _st2.get("retry_hint_done") == 1, json.dumps(_st2, ensure_ascii=False))
     _mp.unlink(missing_ok=True)
 
     # 2d2) optional backend deterministic fallback

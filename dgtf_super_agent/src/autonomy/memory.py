@@ -94,9 +94,16 @@ class MemoryStore:
         hit_rows = [r for r in rows
                     if int(((r.get("engine") or {}).get("memory_hits") or 0)) > 0]
         hit_ok = sum(1 for r in hit_rows if r.get("outcome") == "done")
+        hint_rows = [r for r in rows
+                     if int(((r.get("engine") or {}).get("retry_hints_n") or 0)) > 0]
+        hint_ok = sum(1 for r in hint_rows if r.get("outcome") == "done")
         return {"path": str(self.path), "total": len(rows),
                 "done": ok, "failed": len(rows) - ok,
                 "memory_hit_runs": len(hit_rows),
                 "memory_hit_done": hit_ok,
                 "memory_hit_rate": (round(hit_ok / len(hit_rows), 4)
-                                    if hit_rows else None)}
+                                    if hit_rows else None),
+                "retry_hint_runs": len(hint_rows),
+                "retry_hint_done": hint_ok,
+                "retry_hint_rate": (round(hint_ok / len(hint_rows), 4)
+                                    if hint_rows else None)}

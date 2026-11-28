@@ -495,6 +495,8 @@ class AutonomyLoop:
             _eng_sum = {
                 "memory_hits": int(_mh.get("memory_hits") or 0),
                 "memory_hit_titles": list(_mh.get("memory_hit_titles") or [])[:3],
+                "retry_hints": list(_mh.get("retry_hints") or [])[:4],
+                "retry_hints_n": len(list(_mh.get("retry_hints") or [])),
                 "backend": (result or {}).get("backend") or _rr.get("backend"),
                 "stop_reason": _rr.get("stop_reason"),
                 "n_layers": len(_raw_layers) if hasattr(_raw_layers, "__len__") else 0,
