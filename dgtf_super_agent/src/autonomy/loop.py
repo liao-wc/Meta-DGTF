@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import threading
 import time
 from pathlib import Path
 
@@ -127,7 +128,9 @@ class AutonomyLoop:
             return []
         self._last_recover = now
         try:
-            rows = self.store.recover_stale()
+            # 180s 无心跳才回收；执行中的长任务由 heartbeat 线程维持租约。
+            rows = self.store.recover_stale(max_age_s=180.0,
+                                            max_retry_age_s=86400.0)
         except Exception as exc:  # noqa: BLE001
             rows = [{"error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}]
         if rows:
@@ -302,6 +305,18 @@ class AutonomyLoop:
         result = {}
         _phase_goal = (str(started.get("source") or "").startswith("phase")
                        or "阶段验收" in str(started.get("title") or ""))
+        # ★ 执行期间保持租约：长任务不会被 180s stale 回收，
+        #   同时进程/线程异常后 heartbeat 停止，目标可被回收重试。
+        _hb_stop = threading.Event()
+        def _hb_loop():
+            while not _hb_stop.wait(30.0):
+                try:
+                    self.store.heartbeat(goal["id"])
+                except Exception:  # noqa: BLE001
+                    pass
+        _hb = threading.Thread(target=_hb_loop, daemon=True,
+                               name="goal-heartbeat")
+        _hb.start()
         try:
             if _phase_goal:
                 from .phase_report import build as _phase_build
@@ -311,6 +326,8 @@ class AutonomyLoop:
         except Exception as exc:  # noqa: BLE001
             result = {"ok": False, "error": "%s: %s"
                       % (type(exc).__name__, str(exc)[:500])}
+        finally:
+            _hb_stop.set()
         # ★ DNT L3：记录本轮证据签名，供 novelty_stop 判断是否空转。
         _hist, _nov = [], {}
         try:

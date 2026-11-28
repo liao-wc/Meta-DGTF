@@ -102,6 +102,13 @@
 - 写入“运行时关键层缺失：5,7 → 下轮必须产生对应机器证据”。
 - 回归：policy carries runtime missing layers PASS，总 32/0。
 
+### L15 目标租约心跳（已落地）
+- 执行期间 goal-heartbeat 线程每 30s 刷新 heartbeat/updated_at。
+- stale 回收窗口 180s；长任务有心跳不会误回收。
+- 线程/进程异常后心跳停止，180s 后目标可被 recover_stale 重排。
+- heartbeat 写入使用跨进程文件锁+重读。
+- 回归：stale active goal recovered / not active PASS。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。

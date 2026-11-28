@@ -168,6 +168,28 @@ def main() -> int:
     ck("memory search hits dnt", bool(_ms.search("pending", 3)))
     _mp.unlink(missing_ok=True)
 
+    # 2e) stale goal recovery with short lease
+    from dgtf_super_agent.src.autonomy.goal_store import GoalStore as _GS
+    _gp = ROOT / "tmp" / "test_goals_stale.json"
+    _gp.unlink(missing_ok=True)
+    _gs = _GS(ROOT, path=str(_gp))
+    _gg = _gs.add("stale-test", "stale", dedupe=False)
+    _gs.start(_gg["id"])
+    _old = time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(time.time() - 300))
+    for _x in _gs._data.get("goals", []):
+        if _x.get("id") == _gg["id"]:
+            _x["heartbeat_at"] = _old
+            _x["updated_at"] = _old
+            _x["started_at"] = _old
+            _x["owner_pid"] = 0
+    _gs._save()
+    _rows = _gs.recover_stale(max_age_s=180.0, max_retry_age_s=86400.0)
+    ck("stale active goal recovered", bool(_rows),
+       json.dumps(_rows, ensure_ascii=False)[:300])
+    ck("recovered goal not active",
+       str((_gs.get(_gg["id"]) or {}).get("status")) != "active")
+    _gp.unlink(missing_ok=True)
+
     # 3) orphan recovery writes back to memory
     import engine_runner as er
     tid = "test_orphan_resilience_%d" % int(time.time())

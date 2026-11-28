@@ -253,7 +253,8 @@ class GoalStore:
 
     def heartbeat(self, goal_id: str) -> dict:
         """Refresh the running goal's lease without changing attempts."""
-        with self._lock:
+        with self._xlock():
+            self._data = self._load()
             for g in self._data.get("goals", []):
                 if str(g.get("id")) == str(goal_id):
                     if str(g.get("status")) != "active":
