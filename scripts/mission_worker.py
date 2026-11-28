@@ -202,6 +202,21 @@ def _run_arch(task, root=None, out_dir=None, emit=None, **kw):
             ctx["permission"] = "workspace-write"
             ctx["allow_web"] = True
             ctx["allowed_tools"] = list(ctx.get("allowed_tools") or ["*"])
+        # ★ 动作类目标先过 action_governor：TODO 扫描、DSH 巡检等有确定性
+        #   快计划，不能交给 11 层管线后把 git diff 当成任务结果。
+        try:
+            from dgtf_super_agent.src.dgtf_arch.action_governor import (
+                handle as _gov_handle)
+            _gov = _gov_handle(str(task or ""), ctx)
+            if _gov is not None:
+                return {"status": "done" if _gov.get("ok") else "error",
+                        "answer": str(_gov.get("answer") or ""),
+                        "route_path": ["action_governor"],
+                        "error": "" if _gov.get("ok") else str(
+                            _gov.get("stop_reason") or ""),
+                        "result": _gov}
+        except Exception:
+            pass
         out = dgtf_arch.run(str(task or ""), ctx=ctx,
                             registry=build_registry(ctx),
                             root=Path(root or ROOT), emit=emit)

@@ -77,6 +77,11 @@
 - 改为 PowerShell Get-ChildItem/Select-String 扫 dgtf_app/super_agent/scripts/engine。
 - 命令末尾 exit 0；实测 6.4s、ok=true、stop_reason=ok、returncode=0。
 
+### 3.14 自主调度动作前置
+- mission_worker._run_arch 原来直接进 11 层管线，TODO 目标返回 git diff 假完成。
+- 现在先调 action_governor.handle；命中确定性计划则直接返回。
+- 实测 TODO 扫描：6.7s，route=[action_governor]，answer 含真实 TODO 行。
+
 ## 4. 暴露出的后端问题
 - 本地任务执行期间观察到 App 被重启、内存任务 404 丢失。
 - 同时存在多个 fast_gate.py 进程，门禁之间没有 single-flight 锁。
