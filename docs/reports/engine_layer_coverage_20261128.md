@@ -1,19 +1,20 @@
-# Engine 11 层运行时覆盖实测（2026-11-28 · 10/11）
+# Engine 11 层运行时覆盖实测（2026-11-28 · 11/11）
 
 ## 实测目标
 
 ```text
-运行命令：echo LAYER_MAP_OK
+运行命令：echo L3_COVERAGE_OK
 status：done
 ```
 
-DNT layer_runtime：
+## 运行时覆盖
 
 ```text
 observed：
 0 = DNT calibration / 红线
 1 = DNT phase trace
 2 = action proposal / native control
+3 = autonomy.policy
 4 = DNT gate trace
 5 = 工具执行证据
 6 = 输出/答案
@@ -22,38 +23,37 @@ observed：
 9 = verifier passed
 10 = 失败归因/外部验证留痕
 
-coverage_ratio：0.9091
+coverage_ratio：1.0
 critical_missing：[]
 ok：true
 ```
 
-## 缺失层
+## L3 证据来源
 
 ```text
-L3 编排：autonomy policy
-未被本次 result 直接观测到，保持缺失，不伪造。
+autonomy_policy：schema/ task_chars/ capability_class/ retry_strategy/ memory_lessons
 ```
+
+说明 policy 真实构建了本轮任务，result.meta 记录该事实后再进入 DNT 运行时覆盖。
 
 ## 跨目标统计
 
 ```text
-runtime_observed：0,1,2,4,5,6,7,8,9,10 各 1 次
-runtime_covered：10 / 11
+runtime_observed：0-10 全部 1 次
+runtime_covered：11 / 11
 runtime_critical_missing：{}
-engine.layer_chain L1：seen 52
-evidence_types：shell 36 / file_write 7 / file_patch 4 / approval 4
 ```
 
-## 关键修复回顾
+## 关键修复
 
-- layer_runtime 传参 _dnt 未定义 → 改为真实 plan/calibration/trace/attribution。
-- 异常时 fail-closed，不再空对象绕过硬门。
-- 合成测试目标跳过运行时硬门。
-- 覆盖率脚本读取 observed/missing。
+- layer_runtime 传参从未定义 `_dnt` 修正为真实 plan/calibration/trace/attribution。
+- 异常 fail-closed，不再空对象绕过硬门。
+- L0/L1/L2/L8/L10 映射到真实字段。
+- L3 由 autonomy.loop 记录 policy 元数据。
 
 ## 回归
 
 ```text
-layer runtime maps L0/L1/L2/L8/L10  PASS
-BACKEND RESILIENCE PASS 48 / 0
+layer runtime maps L3 policy  PASS
+BACKEND RESILIENCE PASS 49 / 0
 ```
