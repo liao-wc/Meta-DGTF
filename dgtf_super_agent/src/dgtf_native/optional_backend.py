@@ -120,6 +120,10 @@ class OptionalBackendLayerExecutor:
             return (_local, "local-deterministic") if _local else ("", "")
         answer = str((out or {}).get("answer") or "").strip()
         name = str((out or {}).get("backend") or "")
+        if not answer:
+            _local = self._local_deterministic_answer(question)
+            if _local:
+                answer, name = _local, "local-deterministic"
         if answer:
             self._backend_answer = answer
             self._backend_name = name
