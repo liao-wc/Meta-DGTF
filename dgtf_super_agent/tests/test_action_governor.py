@@ -53,6 +53,12 @@ class TestActionGovernor(unittest.TestCase):
         self.assertIn("rows", v)
 
 
+    def test_fast_plan_quoted_patch_with_content_word(self):
+        p = ag.fast_plan("修改 tmp/x.py 的内容：把「A = 1」替换为「A = 2」")
+        self.assertEqual(p["tool"], "file_patch")
+        self.assertEqual(p["args"], {"path": "tmp/x.py", "old": "A = 1",
+                                     "new": "A = 2"})
+
     def test_fast_plan_unquoted_patch(self):
         p = ag.fast_plan("修改 tmp/a.txt 的内容：把 A 改成 B，并确认结果")
         self.assertEqual(p["tool"], "file_patch")

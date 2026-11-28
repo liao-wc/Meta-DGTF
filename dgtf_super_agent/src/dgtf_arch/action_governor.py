@@ -508,8 +508,8 @@ def fast_plan(task: str):
                 "reason": "fast:app_launch"}
     # 精确小补丁：修复 <path>：把「old」替换为「new」
     m = re.search(
-        r"(?:修复|修改)\s*([^\s，,。；;]+)\s*[：:]\s*(?:把|将)\s*「(.+?)」\s*"
-        r"(?:替换为|改为)\s*「(.+?)」", t, re.S)
+        r"(?:修复|修改)\s*([^\s，,。；;]+)\s*(?:的)?(?:内容)?\s*[：:]\s*"
+        r"(?:把|将)\s*「(.+?)」\s*(?:替换为|改为)\s*「(.+?)」", t, re.S)
     if m:
         return {"tool": "file_patch",
                 "args": {"path": m.group(1).strip(),
