@@ -51,6 +51,13 @@ def main() -> int:
         p.unlink(missing_ok=True)
     ck("watchdog clears live task", not wd._live_tasks())
 
+    # 2a) engine 11-layer contract coverage
+    from dgtf_super_agent.src.dgtf_arch.sa_layer_map import coverage as _cov
+    _c = _cov()
+    ck("sa layer map covers 11 layers",
+       _c.get("total") == 11 and _c.get("mapped") == 11,
+       json.dumps(_c, ensure_ascii=False)[:300])
+
     # 2b) autonomy policy injects episodes into planning context
     from dgtf_super_agent.src.autonomy.memory import MemoryStore
     from dgtf_super_agent.src.autonomy.policy import Policy

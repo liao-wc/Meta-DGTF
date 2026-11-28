@@ -81,6 +81,11 @@
 - 策略写入下一次 planning context 的“重试策略”。
 - 回归：policy selects retry strategy PASS，总 27/0。
 
+### L11 11 层→SA 执行器映射（已落地）
+- dgtf_arch/sa_layer_map.py：11 层逐层映射 SA 组件与职责。
+- coverage() 返回 mapped/total/missing；当前 11/11。
+- 回归：sa layer map covers 11 layers PASS。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。
