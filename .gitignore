@@ -170,3 +170,7 @@ _tmp_*
 _selftest_*.out
 _fg_*.out
 
+# 计划任务/登录启动项的无头 launcher（.vbs）：由 scripts/install_scheduled_tasks.ps1
+# 按本机绝对路径生成（含本机目录名），不入库；缺了重跑一次安装脚本即可重建。
+scripts/hidden/
+
