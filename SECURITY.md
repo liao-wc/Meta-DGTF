@@ -4,8 +4,8 @@
 
 | Component | Supported |
 |---|---|
-| App | 1.5.x |
-| Engine | 1.30.x |
+| App | 2.16.x |
+| Engine | 2.4.x |
 | Repository tooling | current main |
 
 ## Reporting a vulnerability
@@ -19,10 +19,19 @@ Do not open a public Issue with exploit details, credentials, or user data.
 ## Never post
 
 - API keys, access tokens, passwords
-- .env or local configuration
+- `.env` or local configuration
 - TLS private keys or certificates
-- dgtf_memory/, session logs, user conversations
+- `dgtf_memory/`, session logs, user conversations
 - Local model weights or private training data
+
+## Local checks
+
+```bash
+python scripts/secret_scan.py
+python scripts/dev.py check
+```
+
+CI runs the same secret scan on every push and pull request.
 
 ## Scope
 
@@ -31,7 +40,7 @@ In scope:
 - App and Engine source in this repository
 - GitHub Actions workflows
 - Repository configuration and release tooling
-- Public Pages site
+- Public site content (when enabled)
 
 Out of scope:
 

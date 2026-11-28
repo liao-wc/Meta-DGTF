@@ -1,6 +1,12 @@
 # Meta-DGTF-道生三阶模型
 
-> **仓库状态（2026-11-07）**：本仓库已转为私有，不再公开。App 停在 2.4.1，不再公开构建/发版/更新；未来如需公开，只公开独立的 engine-only 仓库和引擎 Release。公开 GitHub Pages / raw / Release 入口已关闭。
+# Meta-DGTF-道生三阶模型
+
+[![CI](https://github.com/liao-wc/Meta-DGTF/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/liao-wc/Meta-DGTF/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Python 3.13+](https://img.shields.io/badge/Python-3.13%2B-3776AB.svg)](https://www.python.org/)
+
+> **开源状态（2026-11-28）**：本仓库已开源，许可证 Apache-2.0。源码、文档与验收证据随仓库分发；模型权重、运行记忆、密钥与用户数据不随仓库分发（边界见 [docs/OPEN_SOURCE.md](docs/OPEN_SOURCE.md)）。
 
 一个**单文件四层螺旋推理引擎** + **V2 三平面核心** + **本地 Web 工作台**：
 修行 / 研究 / 对撞 / 元，跑出可审计、可回放、可融合的产物。
@@ -15,7 +21,7 @@
 - **融合实现**：单引擎内联（Meta-DGTF-V2.4.5.py）；V2.1 外部模块仅作回滚参考
 - **历史清单**：dgtf_engine/dgtf_v2/history_manifest.json
 - **版本规范**：dgtf_engine/dgtf_v2/NAMING.md
-- **历史归档**：元DGTF-V1历史归档-20261023.zip（V1.0 → V1.30.4）
+- **历史归档**：V1 归档不随仓库分发（体积原因）；如需查阅请通过 Issue 联系维护者
 - **App 能力与设计**：docs/App能力与功能设计_20261103.md（能力/功能/配置边界同步）
 
 > 这份 README 只写能被验证的事；详细来源、能力、版本演化见 docs/history/。
@@ -27,6 +33,32 @@
 | **四层读数方差（刷新）** | 62 次历史复跑：case0 均值 **0.332**（0–1）/ both **0.024**（0–0.37）/ all **0.573**（0.5–0.75，从未到 1.0）| docs/probe_variance_20261030.json |
 > 四层目标逐层结论（**历史 V2.2.49 复跑**；最新读数见状态快照 §4）：层0 达成（excavate=0，读数在 0/0.25/0.5/1 间波动的单次方差已多轮记录）/ 层1 未测出（settlement.total=0）/ both 受阻（读数通道全通）/ all 未达成（0.5）。
 > 完整现状见 `docs/项目状态快照_20261114.md`。
+
+## 快速开始
+
+```bash
+git clone https://github.com/liao-wc/Meta-DGTF.git
+cd Meta-DGTF
+python -m venv .venv
+# Windows: .venv\Scripts\activate    Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+./dev.cmd doctor        # Windows；Linux/macOS 用 python scripts/dev.py doctor
+python scripts/start_app.py
+```
+
+## 一键开发（减少繁琐步骤）
+
+| 命令 | 作用 |
+|---|---|
+| `./dev.cmd status` | 分支、领先/落后、改动统计 |
+| `./dev.cmd check` | 密钥扫描 + 版本一致性 + 文件完整性 |
+| `./dev.cmd check --full` | 追加 fast_gate 引擎门禁 |
+| `./dev.cmd ship -m "feat: ..."` | 检查 -> add -> commit -s -> push |
+| `./dev.cmd sync` | fetch + rebase + push |
+| `./dev.cmd hooks` | 启用 `.githooks/pre-commit` |
+| `./dev.cmd doctor` | 环境 / 远端 / 钩子自检 |
+
+Linux/macOS 把 `./dev.cmd` 换成 `python scripts/dev.py`。开源范围、发布流程与安全边界见 [docs/OPEN_SOURCE.md](docs/OPEN_SOURCE.md)。
 
 ## 一、它是什么
 
