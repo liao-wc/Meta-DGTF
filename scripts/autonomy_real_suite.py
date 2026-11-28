@@ -21,6 +21,13 @@ GOALS = [
     ("[suite] 写运行探针",
      "创建 tools/sa_suite_probe.py，内容：print('SUITE_OK')\n"
      "并运行命令：python tools/sa_suite_probe.py"),
+    ("[suite] 写报告文件",
+     "创建 docs/reports/sa_suite_note.md，内容：SA 自主套件文件写入验证"),
+    ("[suite] 修补探针",
+     "修复 tools/sa_suite_probe.py：把「print('SUITE_OK')」"
+     "替换为「print('SUITE_OK_PATCHED')」"),
+    ("[suite] 运行修补后探针",
+     "运行命令：python tools/sa_suite_probe.py"),
 ]
 
 
