@@ -44,7 +44,8 @@ def check_patch(patch: str, repo: str = ".") -> dict:
         return {"ok": False, "error": "patch_missing"}
     try:
         r = subprocess.run(["git", "apply", "--check", str(p)], cwd=repo,
-                           capture_output=True, text=True, timeout=30)
+                           capture_output=True, text=True, timeout=30,
+                           encoding="utf-8", errors="replace")
         return {"ok": r.returncode == 0, "stderr": (r.stderr or "")[-800:]}
     except Exception as e:
         return {"ok": False, "error": str(e)}
@@ -61,7 +62,8 @@ def apply_patch(patch: str, approve_token: str = "", repo: str = ".") -> dict:
                "why": "git apply --check 失败", "check": chk}
         _audit(rec); return rec
     r = subprocess.run(["git", "apply", str(patch)], cwd=repo,
-                       capture_output=True, text=True, timeout=30)
+                       capture_output=True, text=True, timeout=30,
+                       encoding="utf-8", errors="replace")
     rec = {"patch": str(patch), "status": "applied" if r.returncode == 0
            else "failed", "stderr": (r.stderr or "")[-800:]}
     _audit(rec); return rec
