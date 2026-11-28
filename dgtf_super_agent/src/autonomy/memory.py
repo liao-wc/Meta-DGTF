@@ -36,8 +36,10 @@ class MemoryStore:
                 fh.write(line + "\n")
         return rec
 
+    _MAX_TAIL = 5000
+
     def tail(self, n: int = 30) -> list:
-        n = max(1, min(500, int(n or 30)))
+        n = max(1, min(self._MAX_TAIL, int(n or 30)))
         with self._lock:
             try:
                 lines = self.path.read_text(encoding="utf-8").splitlines()
@@ -61,7 +63,7 @@ class MemoryStore:
         terms = list(dict.fromkeys(terms))[:12]
         if not terms:
             terms = [q]
-        rows = self.tail(500)
+        rows = self.tail(2000)
         scored = []
         for idx, r in enumerate(rows):
             blob = (str(r.get("goal_title")) + " " + str(r.get("lesson")) + " "
@@ -81,7 +83,7 @@ class MemoryStore:
 
     def lessons(self, n: int = 20) -> list:
         out = []
-        for r in reversed(self.tail(200)):
+        for r in reversed(self.tail(1000)):
             if r.get("lesson"):
                 out.append(str(r["lesson"]))
             if len(out) >= n:
@@ -92,7 +94,7 @@ class MemoryStore:
         import os
         _w = int(window or os.getenv("DGTF_STATS_WINDOW", "100") or 100)
         _w = max(1, min(1000, _w))
-        rows = self.tail(1000)
+        rows = self.tail(5000)
         ok = sum(1 for r in rows if r.get("outcome") == "done")
         hit_rows = [r for r in rows
                     if int(((r.get("engine") or {}).get("memory_hits") or 0)) > 0]
