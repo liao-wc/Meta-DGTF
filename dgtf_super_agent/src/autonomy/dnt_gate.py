@@ -58,7 +58,7 @@ def _substantive(rows: list) -> bool:
         if not isinstance(e, dict):
             continue
         t = str(e.get("type") or e.get("tool") or "")
-        if t not in _SUBSTANTIVE:
+        if t not in _SUBSTANTIVE and not t.startswith("browser_"):
             continue
         if "returncode" in e and int(e.get("returncode") or 0) != 0:
             continue

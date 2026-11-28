@@ -122,6 +122,13 @@ def main() -> int:
                     {"ok": True, "evidence": []})
     ck("dnt gate accepts shell evidence", _dg.get("ok") is True,
        json.dumps(_dg, ensure_ascii=False)[:300])
+    _dg_b = _dnt_eval({"title": "浏览器", "objective": "打开网页并点击"},
+                      {"ok": True, "answer": "done",
+                       "result": {"evidence": [{"type": "browser_click",
+                                                "selector": "#go", "ok": True}]}},
+                      {"ok": True, "evidence": []})
+    ck("dnt gate accepts browser_* evidence", _dg_b.get("ok") is True,
+       json.dumps(_dg_b, ensure_ascii=False)[:300])
     _dg2 = _dnt_eval({"title": "写报告", "objective": "写报告"},
                      {"ok": True, "answer": "done"}, {"ok": True, "evidence": []})
     ck("dnt gate blocks empty evidence", _dg2.get("ok") is False,
