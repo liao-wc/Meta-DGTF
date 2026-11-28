@@ -7,6 +7,7 @@ verifier result.
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -20,6 +21,43 @@ from .policy import Policy
 from .review import Budget, Reviewer
 from .sensors import collect as collect_sensors
 from .verifier import Verifier
+
+
+@contextlib.contextmanager
+def _tick_guard(root):
+    """跨进程 tick 互斥：同一时刻只允许一个自主循环在跑。"""
+    path = Path(root) / "dgtf_memory" / "autonomy" / ".tick.lock"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fh = path.open("a+b")
+    locked = False
+    try:
+        try:
+            import msvcrt
+        except Exception:  # noqa: BLE001
+            locked = True  # 非 Windows 退化为进程内串行
+        else:
+            try:
+                fh.seek(0)
+                msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+                locked = True
+            except OSError:
+                locked = False
+        if not locked:
+            yield False
+            return
+        yield True
+    finally:
+        if locked:
+            try:
+                import msvcrt
+                fh.seek(0)
+                msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+            except Exception:  # noqa: BLE001
+                pass
+        try:
+            fh.close()
+        except Exception:  # noqa: BLE001
+            pass
 
 
 def _wants_self_modify(goal: dict) -> bool:
@@ -145,6 +183,12 @@ class AutonomyLoop:
         return rows
 
     def tick(self) -> dict:
+        with _tick_guard(self.root) as _got:
+            if not _got:
+                return {"ok": False, "skipped": "tick_busy"}
+            return self._tick_locked()
+
+    def _tick_locked(self) -> dict:
         if self.stopped():
             self._write_status({"state": "stopped", "goal": {}})
             return self.last_report

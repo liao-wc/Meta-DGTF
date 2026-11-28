@@ -354,6 +354,17 @@ def main() -> int:
            str((_nxt or {}).get("id")) == str(_g2.get("id")),
            str(_nxt)[:200])
 
+    # 2d29e) autonomy tick guard is exclusive
+    from dgtf_super_agent.src.autonomy.loop import _tick_guard as _tg
+    import tempfile as _ttg
+    with _ttg.TemporaryDirectory() as _tdg:
+        with _tg(_tdg) as _a:
+            with _tg(_tdg) as _b:
+                ck("autonomy tick guard exclusive",
+                   bool(_a) and not bool(_b), "%s/%s" % (_a, _b))
+        with _tg(_tdg) as _c:
+            ck("autonomy tick guard reacquire", bool(_c), str(_c))
+
     # 2d2a000) hybrid evidence-first priority
     from dgtf_super_agent.src.dgtf_arch import hybrid_strategy as _hys
     _hp = _hys.plan("运行命令：echo A", {},
