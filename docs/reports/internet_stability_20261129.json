@@ -1,0 +1,53 @@
+{
+ "schema": "meta_dgtf.internet_stability.v1",
+ "minutes": 20,
+ "samples": 29,
+ "ok_samples": 29,
+ "ok": true,
+ "avg_direct_ms": 765.2,
+ "avg_app_mcp_ms": 1998.1,
+ "tail": [
+  {
+   "at": "2026-11-29T02:30:58",
+   "direct": {
+    "ok": true,
+    "status": 200,
+    "ms": 937
+   },
+   "app_mcp": {
+    "ok": true,
+    "status": "done",
+    "backend": "sa_core",
+    "ms": 1521
+   }
+  },
+  {
+   "at": "2026-11-29T02:31:40",
+   "direct": {
+    "ok": true,
+    "status": 200,
+    "ms": 650
+   },
+   "app_mcp": {
+    "ok": true,
+    "status": "done",
+    "backend": "sa_core",
+    "ms": 1575
+   }
+  },
+  {
+   "at": "2026-11-29T02:32:23",
+   "direct": {
+    "ok": true,
+    "status": 200,
+    "ms": 653
+   },
+   "app_mcp": {
+    "ok": true,
+    "status": "done",
+    "backend": "sa_core",
+    "ms": 1584
+   }
+  }
+ ]
+}
