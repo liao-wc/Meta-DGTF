@@ -267,6 +267,14 @@ def fast_plan(task: str):
         return {"tool": "vision_locate", "args": {"target": m.group(1).strip()},
                 "reason": "fast:vision_locate"}
     # 浏览器自动化
+    # 历史语义：显式“用浏览器打开/浏览器访问”仍走 browser_open。
+    _m_open = re.search(
+        r"(?:用浏览器打开|浏览器打开|浏览器访问|打开浏览器访问)\s*[：:]?\s*"
+        r"(https?://[^\s，,。；;]+)", t)
+    if _m_open:
+        return {"tool": "browser_open",
+                "args": {"url": _m_open.group(1).strip()},
+                "reason": "fast:browser_open"}
     m = re.search(r"(?:用浏览器打开|浏览器打开|浏览器访问|打开)\s*[：:]?\s*"
                   r"((?:file|https?)://[^\s，,。；;]+)", t)
     if m:
