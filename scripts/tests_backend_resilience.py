@@ -134,6 +134,17 @@ def main() -> int:
         {"ok": True, "evidence": ["output:approval_required"]})
     ck("dnt rejects pending approval", _dg_appr.get("ok") is False,
        json.dumps(_dg_appr, ensure_ascii=False)[:300])
+    from dgtf_super_agent.src.autonomy import dnt_gate as _dgm
+    _orig_lr = _dgm.layer_runtime
+    try:
+        _dgm.layer_runtime = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom"))
+        _dg_lr = _dgm.evaluate({"title": "写文件", "objective": "写文件"},
+                               {"ok": True, "answer": "done"},
+                               {"ok": True, "evidence": [{"type": "shell"}]})
+    finally:
+        _dgm.layer_runtime = _orig_lr
+    ck("dnt layer runtime fail-closed", _dg_lr.get("ok") is False,
+       json.dumps(_dg_lr, ensure_ascii=False)[:300])
     _dg3 = _dnt_eval({"title": "写文件", "objective": "写文件"},
                      {"ok": True, "answer": "done",
                       "evidence": [{"type": "file_write", "path": "x",

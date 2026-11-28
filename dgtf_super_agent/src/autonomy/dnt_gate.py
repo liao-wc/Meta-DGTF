@@ -126,8 +126,14 @@ def evaluate(goal: dict, result: dict, verified: dict,
         reason = (reason + "；" + str(_layer.get("summary") or ""))[:1200]
     try:
         _runtime = layer_runtime(result, verified, _dnt)
-    except Exception:  # noqa: BLE001
-        _runtime = {}
+    except Exception as exc:  # noqa: BLE001
+        # fail-closed：运行时覆盖计算失败不能被当作“全部覆盖”。
+        _runtime = {"schema": "sa_layer_runtime_coverage_v1",
+                    "observed": {}, "missing": [], "required": [],
+                    "critical_missing": [{"layer": "runtime",
+                                          "reason": "layer_runtime_error"}],
+                    "coverage_ratio": 0.0, "ok": False,
+                    "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
     _critical = _runtime.get("critical_missing") or []
     if ok and _critical:
         ok = False

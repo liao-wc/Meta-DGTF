@@ -1,0 +1,73 @@
+{
+ "schema": "engine_layer_coverage_v1",
+ "goals": 747,
+ "memory_rows": 563,
+ "layers": {
+  "1": {
+   "seen": 52,
+   "done": 41,
+   "failed": 0
+  },
+  "2": {
+   "seen": 0,
+   "done": 0,
+   "failed": 0
+  },
+  "3": {
+   "seen": 0,
+   "done": 0,
+   "failed": 0
+  },
+  "4": {
+   "seen": 0,
+   "done": 0,
+   "failed": 0
+  },
+  "5": {
+   "seen": 0,
+   "done": 0,
+   "failed": 0
+  },
+  "6": {
+   "seen": 0,
+   "done": 0,
+   "failed": 0
+  },
+  "7": {
+   "seen": 0,
+   "done": 0,
+   "failed": 0
+  },
+  "8": {
+   "seen": 0,
+   "done": 0,
+   "failed": 0
+  },
+  "9": {
+   "seen": 0,
+   "done": 0,
+   "failed": 0
+  },
+  "10": {
+   "seen": 0,
+   "done": 0,
+   "failed": 0
+  },
+  "11": {
+   "seen": 0,
+   "done": 0,
+   "failed": 0
+  }
+ },
+ "evidence_types": {
+  "shell": 34,
+  "file_write": 7,
+  "file_patch": 4,
+  "approval": 4
+ },
+ "runtime_observed": {},
+ "runtime_critical_missing": {},
+ "runtime_covered": 0,
+ "covered": 1,
+ "total_layers": 11
+}

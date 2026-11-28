@@ -153,6 +153,11 @@
 - 效果：winget 装的 bat 可在当轮按名字运行。
 - 回归：windows PATH refresh PASS。
 
+### L24 layer_runtime fail-closed（已落地）
+- 运行时覆盖计算异常不再返回空对象绕过关键层硬门。
+- 异常时 critical_missing=[runtime]，DNT 直接拒绝。
+- 回归：dnt layer runtime fail-closed PASS。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。
