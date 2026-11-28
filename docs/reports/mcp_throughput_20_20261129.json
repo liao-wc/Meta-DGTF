@@ -1,0 +1,170 @@
+{
+ "ok": true,
+ "count": 20,
+ "done": 20,
+ "mcp_arm": 20,
+ "avg_elapsed_ms": 1730.3,
+ "max_elapsed_ms": 2916,
+ "rows": [
+  {
+   "i": 1,
+   "status": "done",
+   "attempts": 2,
+   "planner_arm": "mcp",
+   "elapsed_ms": 2022,
+   "substantive": true
+  },
+  {
+   "i": 2,
+   "status": "done",
+   "attempts": 2,
+   "planner_arm": "mcp",
+   "elapsed_ms": 1845,
+   "substantive": true
+  },
+  {
+   "i": 3,
+   "status": "done",
+   "attempts": 2,
+   "planner_arm": "mcp",
+   "elapsed_ms": 1218,
+   "substantive": true
+  },
+  {
+   "i": 4,
+   "status": "done",
+   "attempts": 2,
+   "planner_arm": "mcp",
+   "elapsed_ms": 1324,
+   "substantive": true
+  },
+  {
+   "i": 5,
+   "status": "done",
+   "attempts": 1,
+   "planner_arm": "mcp",
+   "elapsed_ms": 539,
+   "substantive": true
+  },
+  {
+   "i": 6,
+   "status": "done",
+   "attempts": 2,
+   "planner_arm": "mcp",
+   "elapsed_ms": 2413,
+   "substantive": true
+  },
+  {
+   "i": 7,
+   "status": "done",
+   "attempts": 1,
+   "planner_arm": "mcp",
+   "elapsed_ms": 963,
+   "substantive": true
+  },
+  {
+   "i": 8,
+   "status": "done",
+   "attempts": 2,
+   "planner_arm": "mcp",
+   "elapsed_ms": 1780,
+   "substantive": true
+  },
+  {
+   "i": 9,
+   "status": "done",
+   "attempts": 2,
+   "planner_arm": "mcp",
+   "elapsed_ms": 1952,
+   "substantive": true
+  },
+  {
+   "i": 10,
+   "status": "done",
+   "attempts": 2,
+   "planner_arm": "mcp",
+   "elapsed_ms": 1815,
+   "substantive": true
+  },
+  {
+   "i": 11,
+   "status": "done",
+   "attempts": 2,
+   "planner_arm": "mcp",
+   "elapsed_ms": 1558,
+   "substantive": true
+  },
+  {
+   "i": 12,
+   "status": "done",
+   "attempts": 3,
+   "planner_arm": "mcp",
+   "elapsed_ms": 2146,
+   "substantive": true
+  },
+  {
+   "i": 13,
+   "status": "done",
+   "attempts": 2,
+   "planner_arm": "mcp",
+   "elapsed_ms": 1541,
+   "substantive": true
+  },
+  {
+   "i": 14,
+   "status": "done",
+   "attempts": 1,
+   "planner_arm": "mcp",
+   "elapsed_ms": 1290,
+   "substantive": true
+  },
+  {
+   "i": 15,
+   "status": "done",
+   "attempts": 2,
+   "planner_arm": "mcp",
+   "elapsed_ms": 1868,
+   "substantive": true
+  },
+  {
+   "i": 16,
+   "status": "done",
+   "attempts": 3,
+   "planner_arm": "mcp",
+   "elapsed_ms": 2916,
+   "substantive": true
+  },
+  {
+   "i": 17,
+   "status": "done",
+   "attempts": 2,
+   "planner_arm": "mcp",
+   "elapsed_ms": 2814,
+   "substantive": true
+  },
+  {
+   "i": 18,
+   "status": "done",
+   "attempts": 2,
+   "planner_arm": "mcp",
+   "elapsed_ms": 2390,
+   "substantive": true
+  },
+  {
+   "i": 19,
+   "status": "done",
+   "attempts": 2,
+   "planner_arm": "mcp",
+   "elapsed_ms": 639,
+   "substantive": true
+  },
+  {
+   "i": 20,
+   "status": "done",
+   "attempts": 1,
+   "planner_arm": "mcp",
+   "elapsed_ms": 1573,
+   "substantive": true
+  }
+ ]
+}
