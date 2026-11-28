@@ -6,6 +6,21 @@ import time
 from pathlib import Path
 
 
+def _memory_hits(root, query: str, n: int = 3) -> list:
+    try:
+        from .memory import MemoryStore
+        rows = MemoryStore(root).search(str(query or "")[:160], max(1, int(n)))
+        out = []
+        for row in rows:
+            lesson = str(row.get("lesson") or "").strip()
+            title = str(row.get("goal_title") or "").strip()
+            if lesson:
+                out.append((title + "：" + lesson)[:300])
+        return out[:n]
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def run_sa_action(root=".", action: dict = None, ctx: dict = None) -> dict:
     from ..dgtf_arch import sa_core
     a = dict(action or {})
@@ -19,6 +34,11 @@ def run_sa_action(root=".", action: dict = None, ctx: dict = None) -> dict:
     c.setdefault("max_tokens", 160000)
     c.setdefault("max_calls", 32)
     c.setdefault("task_timeout_s", int(a.get("timeout_s") or 1200))
+    _task_text = str(a.get("task") or "")
+    _hits = _memory_hits(root, _task_text, 3)
+    if _hits:
+        c["memory_hits"] = _hits
+        c.setdefault("hints", []).extend(_hits)
     plan = {"schema": "meta_dgtf.autonomy.action.v1",
             "request": {"task": str(a.get("task") or "")},
             "capability_class": str(a.get("capability_class") or "tools"),

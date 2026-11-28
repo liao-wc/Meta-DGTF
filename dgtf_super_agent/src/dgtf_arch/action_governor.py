@@ -485,8 +485,17 @@ def plan_action(task: str, ctx: dict):
                          % float(_dnt_plan.get("support") or 0))
     except Exception:  # noqa: BLE001
         _dnt_line = ""
+    _mem_line = ""
+    try:
+        _mem_hits = list((ctx or {}).get("memory_hits") or [])
+        if _mem_hits:
+            _mem_line = "历史记忆（可复用）：" + "；".join(
+                str(x)[:180] for x in _mem_hits[:3])
+    except Exception:  # noqa: BLE001
+        _mem_line = ""
     system = (
-        (_dnt_line + chr(10) if _dnt_line else "") +
+        ((_dnt_line + chr(10)) if _dnt_line else "") +
+        ((_mem_line + chr(10)) if _mem_line else "") +
         "你是动作规划器。只输出 JSON：{\"tool\":\"...\",\"args\":{...},"
         "\"reason\":\"...\"}。可用工具：shell{command,timeout,cwd}、"
         "file_read{path}、file_write{path,content,append}、"

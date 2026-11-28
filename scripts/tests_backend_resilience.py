@@ -192,6 +192,10 @@ def main() -> int:
     ck("optional backend extracts long-task arithmetic",
        _OB._local_deterministic_answer(_long_task) == "2")
 
+    # 2d3) autonomy runner retrieves memory hits
+    from dgtf_super_agent.src.autonomy.runner import _memory_hits as _mh
+    ck("runner retrieves memory lessons", bool(_mh(ROOT, "subprocess 解码", 3)))
+
     # 2e) stale goal recovery with short lease
     from dgtf_super_agent.src.autonomy.goal_store import GoalStore as _GS
     _gp = ROOT / "tmp" / "test_goals_stale.json"

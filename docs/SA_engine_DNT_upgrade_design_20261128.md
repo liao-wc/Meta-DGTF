@@ -125,6 +125,12 @@
 - 生产目标标题含 test/测试 不再绕过证据门。
 - 回归：test bypass requires source=test / test source bypass works PASS。
 
+### L19 规划前主动检索记忆（已落地）
+- autonomy.runner 每次动作前 MemoryStore.search(task,3)。
+- 命中 lesson 注入 ctx.memory_hits / hints。
+- action_governor.plan_action 把“历史记忆（可复用）”写入 planner system。
+- 回归：runner retrieves memory lessons PASS。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。
