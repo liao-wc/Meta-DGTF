@@ -184,17 +184,19 @@ class GoalStore:
             return dict(rows[0]) if rows else {}
 
     def start(self, goal_id: str) -> dict:
-        with self._lock:
-            for g in self._data.get("goals", []):
-                if str(g.get("id")) == str(goal_id):
-                    g["status"] = "active"
-                    g["attempts"] = int(g.get("attempts") or 0) + 1
-                    g["started_at"] = _now()
-                    g["updated_at"] = _now()
-                    g["owner_pid"] = os.getpid()
-                    g["heartbeat_at"] = _now()
-                    self._save()
-                    return dict(g)
+        with self._xlock():
+            self._data = self._load()
+            with self._lock:
+                for g in self._data.get("goals", []):
+                    if str(g.get("id")) == str(goal_id):
+                        g["status"] = "active"
+                        g["attempts"] = int(g.get("attempts") or 0) + 1
+                        g["started_at"] = _now()
+                        g["updated_at"] = _now()
+                        g["owner_pid"] = os.getpid()
+                        g["heartbeat_at"] = _now()
+                        self._save()
+                        return dict(g)
         return {}
 
     def finish(self, goal_id: str, status: str, result: dict = None,
@@ -202,21 +204,23 @@ class GoalStore:
         status = str(status or "failed")
         if status not in STATUSES:
             status = "failed"
-        with self._lock:
-            for g in self._data.get("goals", []):
-                if str(g.get("id")) == str(goal_id):
-                    g["status"] = status
-                    g["updated_at"] = _now()
-                    g["finished_at"] = _now()
-                    g["result"] = dict(result or {})
-                    g["last_error"] = str(error or "")[:1200]
-                    for _k in ("owner_pid", "heartbeat_at", "lease_until"):
-                        g.pop(_k, None)
-                    if evidence:
-                        g.setdefault("evidence", []).extend(
-                            [str(x)[:1000] for x in (evidence or [])][:20])
-                    self._save()
-                    return dict(g)
+        with self._xlock():
+            self._data = self._load()
+            with self._lock:
+                for g in self._data.get("goals", []):
+                    if str(g.get("id")) == str(goal_id):
+                        g["status"] = status
+                        g["updated_at"] = _now()
+                        g["finished_at"] = _now()
+                        g["result"] = dict(result or {})
+                        g["last_error"] = str(error or "")[:1200]
+                        for _k in ("owner_pid", "heartbeat_at", "lease_until"):
+                            g.pop(_k, None)
+                        if evidence:
+                            g.setdefault("evidence", []).extend(
+                                [str(x)[:1000] for x in (evidence or [])][:20])
+                        self._save()
+                        return dict(g)
         return {}
 
     def retry_or_fail(self, goal_id: str, error: str,
@@ -227,17 +231,20 @@ class GoalStore:
         attempts = int(g.get("attempts") or 0)
         max_attempts = int(g.get("max_attempts") or 1)
         if attempts < max_attempts:
-            with self._lock:
-                for x in self._data.get("goals", []):
-                    if str(x.get("id")) == str(goal_id):
-                        x["status"] = "pending"
-                        x["last_error"] = str(error or "")[:1200]
-                        x["result"] = dict(result or {})
-                        x["updated_at"] = _now()
-                        for _k in ("owner_pid", "heartbeat_at", "lease_until"):
-                            x.pop(_k, None)
-                        self._save()
-                        return dict(x)
+            with self._xlock():
+                self._data = self._load()
+                with self._lock:
+                    for x in self._data.get("goals", []):
+                        if str(x.get("id")) == str(goal_id):
+                            x["status"] = "pending"
+                            x["last_error"] = str(error or "")[:1200]
+                            x["result"] = dict(result or {})
+                            x["updated_at"] = _now()
+                            for _k in ("owner_pid", "heartbeat_at",
+                                       "lease_until"):
+                                x.pop(_k, None)
+                            self._save()
+                            return dict(x)
         return self.finish(goal_id, "failed", result=result, error=error)
 
     def patch(self, goal_id: str, fields: dict) -> dict:

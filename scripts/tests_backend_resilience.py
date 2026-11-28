@@ -336,6 +336,18 @@ def main() -> int:
     ck("audit chain append+verify", bool(_va.get("ok")) and _va.get("rows") == 2,
        json.dumps(_va, ensure_ascii=False)[:300])
 
+    # 2d29f) GoalStore stale-instance finish must not lose the new goal
+    import tempfile as _gtf
+    from dgtf_super_agent.src.autonomy.goal_store import GoalStore as _GS
+    with _gtf.TemporaryDirectory() as _gtd:
+        _gp = str(Path(_gtd) / "goals.json")
+        _s1 = _GS(ROOT, path=_gp)
+        _s2 = _GS(ROOT, path=_gp)
+        _g = _s1.add("stale-race", "stale-race", priority=1)
+        _fin = _s2.finish(_g.get("id"), "done", {"x": 1})
+        ck("goal store stale finish keeps goals",
+           bool(_fin) and _fin.get("status") == "done", str(_fin)[:200])
+
     # 2d2a000) hybrid evidence-first priority
     from dgtf_super_agent.src.dgtf_arch import hybrid_strategy as _hys
     _hp = _hys.plan("运行命令：echo A", {},
