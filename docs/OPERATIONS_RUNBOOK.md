@@ -137,6 +137,15 @@ CPU，忙且超预算时给 `skipped=true / verdict=skipped_busy`（放行、留
 
 ## 6. 巡检清单（每轮/每日）
 
+一条命令跑完下面 1/2/3/5/6/7 与 guard 异常（只读、无头，3~4s）：
+
+```powershell
+python scripts\ops_status.py          # 人读：PASS/WARN/FAIL；退出码 0=无 FAIL
+python scripts\ops_status.py --json   # 机读：{ok, rows, elapsed_s}
+```
+
+以下为清单细节：
+
 1. `/api/health`：`ok=true`、`warnings=[]`、版本与 HEAD 一致；
 2. 端口 8765/8771/8774/8788/8080/8081/11434/63262 在线；
 3. App 总守护、agent_daemon、autonomy(guard_only)、watchdog 在跑；
