@@ -16,6 +16,7 @@ from ..dgtf_arch.sa_layer_runtime import evaluate as layer_runtime
 _SUBSTANTIVE = {
     "shell", "file_write", "file_patch", "write_run", "file_read",
     "search", "web_search", "http", "browser", "tests",
+    "mcp", "mcp_call",
 }
 
 

@@ -60,7 +60,8 @@ def evaluate(result: dict, verified: dict, dnt: dict) -> dict:
     if dnt.get("layer_attribution"):
         observed["10"] = "失败归因/外部验证留痕"
     if any(t in types for t in ("shell", "file_write", "file_patch",
-                                "write_run", "tests")) or any(
+                                "write_run", "tests", "mcp",
+                                "mcp_call")) or any(
             t.startswith("browser_") for t in types) or any(
             str(e).startswith("output:") for e in
             ((verified or {}).get("evidence") or [])):
