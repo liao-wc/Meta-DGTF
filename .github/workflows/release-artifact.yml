@@ -11,10 +11,13 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Package source without local model binaries
+      - name: Package source from tracked files only
+        # 用 git archive 只打包 HEAD 跟踪文件：不含 .git / outputs / 本地模型；
+        # 归档、权重、视频由 .gitattributes 的 export-ignore 排除。
         run: |
-          zip -r "Meta-DGTF-${GITHUB_REF_NAME}.zip" . \
-            -x 'local_model/models/*' 'local_model/envs/*' 'outputs/*' 'dgtf_memory/*' 'archive/*' '*.log'
+          git archive --format=zip --prefix="Meta-DGTF-${GITHUB_REF_NAME}/" \
+            -o "Meta-DGTF-${GITHUB_REF_NAME}.zip" HEAD
+          du -h "Meta-DGTF-${GITHUB_REF_NAME}.zip"
           sha256sum "Meta-DGTF-${GITHUB_REF_NAME}.zip" > SHA256SUMS
       - name: Generate SPDX SBOM
         uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
