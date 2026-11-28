@@ -1,0 +1,50 @@
+{
+ "schema": "meta_dgtf.storage_patrol.v1",
+ "samples": 6,
+ "ok_samples": 6,
+ "ok": true,
+ "rows": [
+  {
+   "at": "2026-11-29T05:50:55",
+   "ok": true,
+   "goals": 449,
+   "memory": 1333,
+   "audit": 5142
+  },
+  {
+   "at": "2026-11-29T05:51:17",
+   "ok": true,
+   "goals": 449,
+   "memory": 1333,
+   "audit": 5142
+  },
+  {
+   "at": "2026-11-29T05:51:38",
+   "ok": true,
+   "goals": 449,
+   "memory": 1333,
+   "audit": 5142
+  },
+  {
+   "at": "2026-11-29T05:52:00",
+   "ok": true,
+   "goals": 449,
+   "memory": 1333,
+   "audit": 5142
+  },
+  {
+   "at": "2026-11-29T05:52:21",
+   "ok": true,
+   "goals": 449,
+   "memory": 1333,
+   "audit": 5142
+  },
+  {
+   "at": "2026-11-29T05:52:42",
+   "ok": true,
+   "goals": 449,
+   "memory": 1333,
+   "audit": 5142
+  }
+ ]
+}
