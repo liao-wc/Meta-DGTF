@@ -424,6 +424,13 @@ class AutonomyLoop:
             if _la.get("failed_layers"):
                 _dnt_sum["failed_layers"] = [
                     str(x.get("layer")) for x in _la.get("failed_layers")][:11]
+            _lr = _d.get("layer_runtime") or {}
+            if _lr:
+                _dnt_sum["layer_coverage"] = _lr.get("coverage_ratio")
+                _cm = _lr.get("critical_missing") or []
+                if _cm:
+                    _dnt_sum["critical_missing_layers"] = [
+                        str(x.get("layer")) for x in _cm][:4]
             _rr = (result or {}).get("result") or {}
             _raw_layers = _rr.get("layers") or _rr.get("lanes") or {}
             _chain = []

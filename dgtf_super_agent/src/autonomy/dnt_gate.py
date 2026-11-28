@@ -10,6 +10,7 @@ from ..dgtf_arch import dnt_phase
 from ..dgtf_arch.dnt_calibration import calibrate
 from ..dgtf_arch.dnt_number_evidence import check as number_check
 from ..dgtf_arch.dnt_layer_attribution import attribute as layer_attribute
+from ..dgtf_arch.sa_layer_runtime import evaluate as layer_runtime
 
 
 _SUBSTANTIVE = {
@@ -108,11 +109,16 @@ def evaluate(goal: dict, result: dict, verified: dict,
         _layer = {}
     if not ok and _layer.get("failed_layers"):
         reason = (reason + "；" + str(_layer.get("summary") or ""))[:1200]
+    try:
+        _runtime = layer_runtime(result, verified, _dnt)
+    except Exception:  # noqa: BLE001
+        _runtime = {}
     return {"ok": ok, "state": state, "raw_state": cal.get("raw_state"),
             "support": plan.get("support"), "phase": plan.get("phase"),
             "reason": reason, "substantive": substantive,
             "has_output": has_output, "calibration": cal,
             "number_evidence": _num,
             "layer_attribution": _layer,
+            "layer_runtime": _runtime,
             "trace": dnt_phase.trace(plan),
             "prompt": str(plan.get("prompt") or "")[:1200]}

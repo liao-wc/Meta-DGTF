@@ -86,6 +86,12 @@
 - coverage() 返回 mapped/total/missing；当前 11/11。
 - 回归：sa layer map covers 11 layers PASS。
 
+### L12 运行时层覆盖（已落地）
+- sa_layer_runtime：按 result 实际证据标记 observed 层，缺失层写原因。
+- action 目标关键层 L4/L5/L7/L9；缺 L5 等关键层 → critical_missing。
+- DNT gate trace 增加 layer_runtime；memory dnt 记录 coverage_ratio / critical_missing_layers。
+- 回归：accepts shell action / flags missing L5 PASS。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。

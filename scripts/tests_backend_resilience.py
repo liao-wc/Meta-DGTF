@@ -51,6 +51,18 @@ def main() -> int:
         p.unlink(missing_ok=True)
     ck("watchdog clears live task", not wd._live_tasks())
 
+    # 2a0) runtime layer coverage
+    from dgtf_super_agent.src.dgtf_arch.sa_layer_runtime import evaluate as _lrt
+    _lr_ok = _lrt({"ok": True, "answer": "done",
+                   "evidence": [{"type": "shell", "returncode": 0}]},
+                  {"ok": True, "evidence": []}, {"trace": {}})
+    ck("layer runtime accepts shell action", _lr_ok.get("ok") is True)
+    _lr_bad = _lrt({"ok": True, "answer": "done", "evidence": []},
+                   {"ok": True, "evidence": []}, {"trace": {}})
+    ck("layer runtime flags missing L5",
+       any(str(x.get("layer")) == "5"
+           for x in (_lr_bad.get("critical_missing") or [])))
+
     # 2a) engine 11-layer contract coverage
     from dgtf_super_agent.src.dgtf_arch.sa_layer_map import coverage as _cov
     _c = _cov()
