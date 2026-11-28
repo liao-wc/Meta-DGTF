@@ -44,6 +44,11 @@ TOOLS = [
      "kind": "read", "requires_user_confirm": False,
      "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}},
                      "required": ["query"], "additionalProperties": False}},
+    {"name": "sa_memory_search", "description": "SA 持久记忆检索：按关键词查失败→修复经验与 DNT/引擎读数",
+     "kind": "read", "requires_user_confirm": False,
+     "inputSchema": {"type": "object", "properties": {"query": {"type": "string"},
+                                                     "n": {"type": "integer"}},
+                     "required": ["query"], "additionalProperties": False}},
     {"name": "sa_quick_answer", "description": "SA 短答案快车道：算术确定性直答 / 本地 4B 短问答",
      "kind": "read", "requires_user_confirm": False,
      "inputSchema": {"type": "object", "properties": {"question": {"type": "string"}},
@@ -287,6 +292,9 @@ def execute(name: str, **kwargs) -> dict:
             out = _library(str(kwargs.get("query") or ""))
         elif name == "sa_quick_answer":
             out = _quick_answer(str(kwargs.get("question") or ""))
+        elif name == "sa_memory_search":
+            out = _memory_search(str(kwargs.get("query") or ""),
+                                 int(kwargs.get("n") or 10))
         else:
             out = {"ok": False, "error": "registered_only",
                    "status": "registered_only",
@@ -319,6 +327,27 @@ def _quick_answer(question: str) -> dict:
         return {"ok": False, "error": type(exc).__name__ + ": " + str(exc)[:200]}
 
 
+def _memory_search(query: str, n: int = 10) -> dict:
+    import ssl as _ssl
+    import urllib.parse as _up
+    import urllib.request as _u
+    q = str(query or "").strip()
+    if not q:
+        return {"ok": False, "error": "empty_query"}
+    try:
+        tok = (ROOT / "dgtf_memory" / ".access_token").read_text(encoding="utf-8").strip()
+    except Exception:
+        tok = ""
+    url = ("https://127.0.0.1:8765/api/autonomy/memory/search?q="
+           + _up.quote(q) + "&n=" + str(max(1, min(50, int(n or 10))))
+           + "&t=" + tok)
+    try:
+        with _u.urlopen(url, context=_ssl._create_unverified_context(), timeout=20) as r:
+            return json.loads(r.read().decode())
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__ + ": " + str(exc)[:200]}
+
+
 def _module_ok(name: str) -> bool:
     try:
         return bool(importlib.util.find_spec(name))
@@ -336,6 +365,7 @@ def available() -> dict:
         "wb_export_xmind": bool(shutil.which("xmind")),
         "wb_library": True,
         "sa_quick_answer": True,
+        "sa_memory_search": True,
         "wb_publish": True,
         "wb_cloud_service": True,
     }

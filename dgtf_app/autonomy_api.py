@@ -189,6 +189,21 @@ def handle(p: str, q: dict, method: str = "GET", data: dict = None) -> dict:
         return goals(slim=_slim)
     if p == "/api/autonomy/sensors":
         return sensors()
+    if p == "/api/autonomy/memory/search":
+        try:
+            from dgtf_super_agent.src.autonomy.memory import MemoryStore
+            _q = q.get("q") or q.get("query") or [""]
+            if isinstance(_q, list):
+                _q = _q[0] if _q else ""
+            _n = q.get("n") or q.get("limit") or [10]
+            if isinstance(_n, list):
+                _n = _n[0] if _n else 10
+            rows = MemoryStore(ROOT).search(str(_q or ""), int(_n or 10))
+            return {"ok": True, "query": str(_q or ""),
+                    "rows": rows, "n": len(rows)}
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "%s: %s" % (
+                type(exc).__name__, str(exc)[:200])}
     try:
         from dgtf_app.autonomy_human_api import (
             human_pending, approvals_pending, external_tail,
