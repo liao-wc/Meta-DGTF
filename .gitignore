@@ -153,3 +153,15 @@ tools/llama-cpu/
 tools/llama-b12811/
 tools/llama-src/
 tools/llama-wackMall-hybrid/
+
+# ── 2026-11-28 开源整理：本地大文件 / 临时产物 / 测试数据 ──────────
+/*.zip
+/bin.b
+@AutomationLog.txt
+knowledge_test*/
+.pytest_cache/
+docs/human_signoff_pending/
+_tmp_*
+_selftest_*.out
+_fg_*.out
+
