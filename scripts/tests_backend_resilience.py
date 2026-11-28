@@ -157,6 +157,15 @@ def main() -> int:
     ck("layer runtime maps L0/L1/L2/L8/L10",
        all(k in _obs for k in ("0", "1", "2", "8", "10")) and not _lr.get("critical_missing"),
        json.dumps(_obs, ensure_ascii=False)[:300])
+    _lr3 = _lr_eval({"answer": "done", "meta": {
+        "native_control": "action_governor",
+        "autonomy_policy": {"schema": "autonomy_policy_v1"}},
+        "result": {"evidence": [{"type": "shell", "returncode": 0}]}},
+        {"ok": True, "evidence": []},
+        {"calibration": {"x": 1}, "trace": {"x": 1},
+         "layer_attribution": {"schema": "x"}})
+    ck("layer runtime maps L3 policy",
+       "3" in (_lr3.get("observed") or {}), json.dumps(_lr3.get("observed"), ensure_ascii=False)[:300])
     _dg3 = _dnt_eval({"title": "写文件", "objective": "写文件"},
                      {"ok": True, "answer": "done",
                       "evidence": [{"type": "file_write", "path": "x",

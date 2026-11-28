@@ -52,6 +52,9 @@ def evaluate(result: dict, verified: dict, dnt: dict) -> dict:
                                    or _meta.get("capability_class"))) \
             or (isinstance(_nmeta, dict) and _nmeta.get("native_control")):
         observed["2"] = "action proposal / native control"
+    if ((isinstance(_meta, dict) and _meta.get("autonomy_policy"))
+            or (isinstance(_nmeta, dict) and _nmeta.get("autonomy_policy"))):
+        observed["3"] = "autonomy.policy" 
     if answer and rows:
         observed["8"] = "产物发布前已有证据行"
     if dnt.get("layer_attribution"):

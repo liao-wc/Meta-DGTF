@@ -330,6 +330,19 @@ class AutonomyLoop:
                       % (type(exc).__name__, str(exc)[:500])}
         finally:
             _hb_stop.set()
+        # ★ L3 编排证据：policy 真实构建了本轮任务。
+        try:
+            _policy_meta = {
+                "schema": "autonomy_policy_v1",
+                "task_chars": len(str(action.get("task") or "")),
+                "capability_class": str(action.get("capability_class") or ""),
+                "retry_strategy": bool(action.get("retry_strategy")),
+                "memory_lessons": len(list(action.get("memory_lessons") or [])),
+            }
+            if isinstance(result, dict):
+                result.setdefault("meta", {})["autonomy_policy"] = _policy_meta
+        except Exception:  # noqa: BLE001
+            pass
         # ★ DNT L3：记录本轮证据签名，供 novelty_stop 判断是否空转。
         _hist, _nov = [], {}
         try:
