@@ -39,8 +39,23 @@ def evaluate(result: dict, verified: dict, dnt: dict) -> dict:
     observed = {}
     reasons = {}
 
+    if dnt.get("calibration"):
+        observed["0"] = "DNT calibration / 红线"
+    if dnt.get("trace"):
+        observed["1"] = "DNT phase trace"
     if dnt or dnt.get("trace"):
         observed["4"] = "DNT gate trace"
+    _meta = (result or {}).get("meta") if isinstance(result, dict) else {}
+    _nested = ((result or {}).get("result") or {})
+    _nmeta = _nested.get("meta") or {}
+    if (isinstance(_meta, dict) and (_meta.get("native_control")
+                                   or _meta.get("capability_class"))) \
+            or (isinstance(_nmeta, dict) and _nmeta.get("native_control")):
+        observed["2"] = "action proposal / native control"
+    if answer and rows:
+        observed["8"] = "产物发布前已有证据行"
+    if dnt.get("layer_attribution"):
+        observed["10"] = "失败归因/外部验证留痕"
     if any(t in types for t in ("shell", "file_write", "file_patch",
                                 "write_run", "tests")) or any(
             str(e).startswith("output:") for e in

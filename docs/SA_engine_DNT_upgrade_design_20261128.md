@@ -158,6 +158,15 @@
 - 异常时 critical_missing=[runtime]，DNT 直接拒绝。
 - 回归：dnt layer runtime fail-closed PASS。
 
+### L25 运行时层证据映射扩展（已落地）
+- L0：DNT calibration 存在即观测。
+- L1：DNT phase trace 存在即观测。
+- L2：meta.native_control / capability_class 存在即观测。
+- L8：answer + evidence rows 同时存在即观测。
+- L10：dnt.layer_attribution 存在即观测。
+- L3 仍不伪造，保持缺失。
+- 回归：layer runtime maps L0/L1/L2/L8/L10 PASS。
+
 ## 5. 红线
 - 不改 11 层契约与 chat parity 输出。
 - DNT 只读纯函数，不写外部状态、不调用 LLM。

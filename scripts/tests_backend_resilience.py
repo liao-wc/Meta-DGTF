@@ -145,6 +145,17 @@ def main() -> int:
         _dgm.layer_runtime = _orig_lr
     ck("dnt layer runtime fail-closed", _dg_lr.get("ok") is False,
        json.dumps(_dg_lr, ensure_ascii=False)[:300])
+    from dgtf_super_agent.src.dgtf_arch.sa_layer_runtime import (
+        evaluate as _lr_eval)
+    _lr = _lr_eval({"answer": "done", "result": {
+        "evidence": [{"type": "shell", "returncode": 0}],
+        "meta": {"native_control": "action_governor"}}},
+        {"ok": True, "evidence": []},
+        {"calibration": {}, "trace": {}, "layer_attribution": {}})
+    _obs = _lr.get("observed") or {}
+    ck("layer runtime maps L0/L1/L2/L8/L10",
+       all(k in _obs for k in ("0", "1", "2", "8", "10")) and not _lr.get("critical_missing"),
+       json.dumps(_obs, ensure_ascii=False)[:300])
     _dg3 = _dnt_eval({"title": "写文件", "objective": "写文件"},
                      {"ok": True, "answer": "done",
                       "evidence": [{"type": "file_write", "path": "x",
