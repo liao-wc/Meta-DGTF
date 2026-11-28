@@ -12,8 +12,7 @@ TOOL = ROOT / "scripts" / "dgtf_tool.py"
 
 def run(*args):
     p = subprocess.run([sys.executable, str(TOOL), *args],
-                       cwd=str(ROOT), capture_output=True, text=True, timeout=60,
-                       encoding="utf-8", errors="replace")
+                       cwd=str(ROOT), capture_output=True, text=True, timeout=60)
     return p.returncode, p.stdout, p.stderr
 
 

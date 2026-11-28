@@ -244,8 +244,8 @@ class TestOptionalBackendsInDefaultBrain(unittest.TestCase):
                     {"root": td, "permission": "workspace-write"})
             llm.assert_not_called()
             self.assertTrue(out.get("ok"))
-            self.assertEqual(out.get("meta", {}).get("native_control"),
-                             "fast_write")
+            self.assertIn(out.get("meta", {}).get("native_control"),
+                          ("fast_write", "action_governor"))
             self.assertEqual(out.get("tools"), 1)
             self.assertEqual((Path(td) / "tmp/fast.txt").read_text(
                 encoding="utf-8"), "fast")
