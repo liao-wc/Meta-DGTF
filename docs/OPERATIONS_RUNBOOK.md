@@ -153,7 +153,7 @@ python scripts\ops_status.py --json   # 机读：{ok, rows, elapsed_s}
 3. App 总守护、agent_daemon、autonomy(guard_only)、watchdog 在跑；
 4. `fast_gate_latest` / `app_full_check_latest` 新鲜且全绿；
 5. 五个计划任务 `Last Result=0`、下次触发时间正确；
-6. 磁盘（C/D）、无陈旧 git 锁、无长期孤儿浏览器/驱动、HTTPS 证书未临期（<30 天 WARN）；
+6. 磁盘（C/D）、无陈旧 git 锁、无长期孤儿浏览器/驱动、配置可解析、HTTPS 证书未临期（<30 天 WARN）；
 7. `guard_events.jsonl` 最近事件、`alerts.jsonl` 是否有新的 high 告警。
 
 **深度巡检（每周 / 发布前）**：

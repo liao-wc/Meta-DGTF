@@ -221,6 +221,31 @@ def check_guard():
         add("guard 异常", "PASS", "无异常")
 
 
+def check_config():
+    """配置可解析：dgtf_config.yaml 坏了 App 会静默退回默认值，没人会发现。"""
+    try:
+        import yaml
+        doc = yaml.safe_load((ROOT / "dgtf_config.yaml").read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        add("配置", "FAIL", "dgtf_config.yaml 解析失败: %s: %s"
+            % (type(exc).__name__, exc))
+        return
+    if not isinstance(doc, dict) or not doc:
+        add("配置", "FAIL", "dgtf_config.yaml 不是有效字典")
+        return
+    detail = "dgtf_config.yaml %d 键" % len(doc)
+    user = ROOT / "dgtf_config.user.yaml"
+    if user.is_file():
+        try:
+            ud = yaml.safe_load(user.read_text(encoding="utf-8"))
+            detail += "；user 覆盖 %d 键" % (len(ud) if isinstance(ud, dict) else 0)
+        except Exception as exc:  # noqa: BLE001
+            add("配置", "WARN", "user 覆盖解析失败: %s: %s"
+                % (type(exc).__name__, exc))
+            return
+    add("配置", "PASS", detail)
+
+
 def check_tls():
     """App 的 HTTPS 是本地自签名证书：到期浏览器会报警、自动化会 401/拒连。"""
     p = ROOT / "dgtf_memory" / "tls" / "server-chain.pem"
@@ -269,6 +294,7 @@ CHECKS = (
     ("登录启动项", check_startup),
     ("磁盘余量", check_disk),
     ("git 状态", check_git),
+    ("配置", check_config),
     ("HTTPS 证书", check_tls),
     ("guard 异常", check_guard),
     ("重启频率", check_restarts),
