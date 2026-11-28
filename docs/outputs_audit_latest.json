@@ -1,6 +1,6 @@
 {
  "ok": true,
- "generated_at": 1795880170.277625,
+ "generated_at": 1795901876.363414,
  "counts": {
   "packed": 234,
   "md": 1516,
@@ -10,7 +10,7 @@
   "unverified": 180,
   "answer_ready_false": 194,
   "missing_quality": 0,
-  "stale_30d": 24
+  "stale_30d": 25
  },
  "qualities": {
   "verified": 49,

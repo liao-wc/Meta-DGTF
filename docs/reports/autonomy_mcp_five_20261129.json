@@ -1,0 +1,51 @@
+{
+ "ok": true,
+ "count": 5,
+ "goals": [
+  {
+   "id": "g-62ed4c654518",
+   "status": "done",
+   "attempts": 1,
+   "hybrid": "engine_first",
+   "substantive": true,
+   "layers": 1.0,
+   "answer": "已执行 mcp_call：\nMCP 调用 mcp__sa-desktop__desktop_windows：\n{\"ok\": true, \"output\": \"{\\\"ok\\\": true, \\\"answer\\\": \\\"已执行 window_list：\\\\n- app后端设计 — DeepSeek Harness [1003,166,534,607]（当前）\\\\n- Nahimic [0,39,153"
+  },
+  {
+   "id": "g-03e17b229f51",
+   "status": "done",
+   "attempts": 2,
+   "hybrid": "engine_first",
+   "substantive": true,
+   "layers": 1.0,
+   "answer": "已执行 mcp_call：\nMCP 调用 mcp__sa-desktop__desktop_shell：\n{\"ok\": true, \"output\": \"{\\\"ok\\\": false, \\\"error\\\": \\\"command_required\\\"}\", \"raw\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"ok\\\": false, \\\"error\\\":"
+  },
+  {
+   "id": "g-e0699ddcef3b",
+   "status": "done",
+   "attempts": 1,
+   "hybrid": "engine_first",
+   "substantive": true,
+   "layers": 1.0,
+   "answer": "已执行 mcp_call：\nMCP 调用 mcp__sa-desktop__desktop_shell：\n{\"ok\": true, \"output\": \"{\\\"ok\\\": false, \\\"error\\\": \\\"command_required\\\"}\", \"raw\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"ok\\\": false, \\\"error\\\":"
+  },
+  {
+   "id": "g-0916a420c393",
+   "status": "done",
+   "attempts": 1,
+   "hybrid": "engine_first",
+   "substantive": true,
+   "layers": 1.0,
+   "answer": "已执行 mcp_call：\nMCP 调用 mcp__sa-desktop__desktop_windows：\n{\"ok\": true, \"output\": \"{\\\"ok\\\": true, \\\"answer\\\": \\\"已执行 window_list：\\\\n- app后端设计 — DeepSeek Harness [1003,166,534,607]（当前）\\\\n- Nahimic [0,39,153"
+  },
+  {
+   "id": "g-3d6bc8357906",
+   "status": "done",
+   "attempts": 1,
+   "hybrid": "engine_first",
+   "substantive": true,
+   "layers": 1.0,
+   "answer": "已执行 mcp_call：\nMCP 调用 mcp__sa-desktop__desktop_shell：\n{\"ok\": true, \"output\": \"{\\\"ok\\\": false, \\\"error\\\": \\\"command_required\\\"}\", \"raw\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"ok\\\": false, \\\"error\\\":"
+  }
+ ]
+}

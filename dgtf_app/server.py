@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.143"
+APP_VERSION = "2.16.144"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -15715,6 +15715,25 @@ def _bg_errors_snapshot():
                 "error": type(exc).__name__ + ": " + str(exc)[:200]}
 
 
+def _storage_consistency_snapshot():
+    """持久化一致性巡检读数（读 latest，超过 1 小时视为 stale）。"""
+    try:
+        p = (Path(__file__).resolve().parent.parent / "docs" / "reports"
+             / "storage_consistency_latest.json")
+        if not p.is_file():
+            return {"ok": True, "present": False}
+        d = json.loads(p.read_text(encoding="utf-8"))
+        age = max(0.0, time.time() - p.stat().st_mtime)
+        ok = bool(d.get("ok")) and age <= 3600
+        return {"ok": ok, "present": True, "age_s": round(age, 1),
+                "goals": (d.get("goals") or {}).get("count"),
+                "memory": (d.get("memory") or {}).get("lines"),
+                "audit": (d.get("audit") or {}).get("rows")}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": True, "present": False,
+                "error": type(exc).__name__ + ": " + str(exc)[:200]}
+
+
 def _local_chain_snapshot(engine=None, version="", max_age=None):
     """本地链路动态读数（/api/health 用）；读数失败绝不拖垮 health。"""
     try:
@@ -16644,10 +16663,13 @@ def _app_health():
     }
     _bg = _bg_errors_snapshot()
     checks["bg_errors"] = bool(_bg.get("ok"))
+    _stc = _storage_consistency_snapshot()
+    checks["storage_consistency"] = bool(_stc.get("ok"))
     critical = ["engine_file", "dgtf_v2_modules", "self_feedback_loop",
                 "eml_memory", "fact_flow", "scheduler", "outputs_dir"]
     warnings = [k for k in ("api_key", "dsh_headless", "agent_daemon", "dsh_web",
-                            "local_autonomy", "bg_errors")
+                            "local_autonomy", "bg_errors",
+                            "storage_consistency")
                 if not checks[k]]
     return {
         "ok": all(bool(checks[k]) for k in critical),
@@ -16680,6 +16702,7 @@ def _app_health():
         "hybrid_chain": _hybrid_chain_snapshot(),
         "local_autonomy": _la or {"ok": False, "error": "status_unavailable"},
         "bg_errors": _bg,
+        "storage_consistency": _stc,
         "eml": _eml_status(),
         "mapping": {
             "engine_layers": "→ /api/chats /api/tasks /api/outputs/layers",

@@ -13,21 +13,23 @@
  },
  "memory": {
   "ok": true,
-  "lines": 1333,
-  "valid": 1333
+  "lines": 1342,
+  "valid": 1342
  },
  "lesson_index": {
   "ok": true,
-  "count": 266
+  "count": 275
  },
  "audit": {
   "ok": true,
-  "rows": 5142,
+  "rows": 5174,
   "broken": []
  },
  "app": {
   "ok": true,
-  "warnings": []
+  "warnings": [
+   "bg_errors"
+  ]
  },
  "ok": true
 }

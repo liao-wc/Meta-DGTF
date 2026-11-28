@@ -70,5 +70,7 @@ except Exception as exc:  # noqa: BLE001
 out["ok"] = all(v.get("ok") for v in out.values())
 dst = ROOT / "docs" / "reports" / "storage_consistency_20261129.json"
 dst.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+(ROOT / "docs" / "reports" / "storage_consistency_latest.json").write_text(
+    json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print(json.dumps(out, ensure_ascii=False, indent=1)[:4000])
 raise SystemExit(0 if out["ok"] else 1)
