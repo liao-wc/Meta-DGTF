@@ -17,6 +17,16 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+
+def _safe_path(raw: str) -> Path:
+    p = Path(str(raw or "")).expanduser()
+    if not p.is_absolute():
+        p = ROOT / p
+    p = p.resolve()
+    if p != ROOT and ROOT not in p.parents:
+        raise ValueError("path_outside_workspace")
+    return p
+
 TOOLS = [
     {"name": "sa_status", "description": "SA online / autonomy / autopilot / feedback status",
      "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
@@ -91,6 +101,15 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
     {"name": "sa_self_narrative", "description": "Read SA grounded self-model/narrative",
      "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
+    {"name": "sa_file_read", "description": "Read a workspace text file",
+     "inputSchema": {"type": "object", "properties": {
+         "path": {"type": "string"}, "max_chars": {"type": "integer"}},
+         "required": ["path"], "additionalProperties": False}},
+    {"name": "sa_file_write", "description": "Write/append a workspace text file",
+     "inputSchema": {"type": "object", "properties": {
+         "path": {"type": "string"}, "content": {"type": "string"},
+         "append": {"type": "boolean"}},
+         "required": ["path", "content"], "additionalProperties": False}},
     {"name": "sa_memory_search", "description": "Search SA long-term facts/plan/journal",
      "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}},
                      "required": ["query"], "additionalProperties": False}},
@@ -228,6 +247,29 @@ def _memory_health() -> dict:
         return memory_maintenance.report()
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
+
+
+def _file_read(path: str, max_chars: int = 20000) -> dict:
+    try:
+        p = _safe_path(path)
+        text = p.read_text(encoding="utf-8", errors="replace")
+        lim = max(1, int(max_chars or 20000))
+        return {"ok": True, "path": str(p), "chars": len(text),
+                "truncated": len(text) > lim, "text": text[:lim]}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__ + ": " + str(exc)[:300]}
+
+
+def _file_write(path: str, content: str, append: bool = False) -> dict:
+    try:
+        p = _safe_path(path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with p.open("a" if append else "w", encoding="utf-8") as fh:
+            fh.write(str(content or ""))
+        return {"ok": True, "path": str(p),
+                "bytes": p.stat().st_size, "append": bool(append)}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": type(exc).__name__ + ": " + str(exc)[:300]}
 
 
 def _memory_search(query: str) -> dict:
@@ -407,6 +449,11 @@ DISPATCH = {"sa_status": lambda a: _status(), "sa_facts": lambda a: _facts(),
             "sa_self_cycle": lambda a: _self_cycle(a.get("light", True)),
             "sa_outcomes": lambda a: _outcomes(),
             "sa_self_narrative": lambda a: _self_narrative(),
+            "sa_file_read": lambda a: _file_read(a.get("path") or "",
+                                                a.get("max_chars") or 20000),
+            "sa_file_write": lambda a: _file_write(a.get("path") or "",
+                                                  a.get("content") or "",
+                                                  bool(a.get("append"))),
             "sa_memory_search": lambda a: _memory_search(a.get("query") or ""),
             "sa_memory_health": lambda a: _memory_health(),
             "sa_memory_graph": lambda a: _memory_graph(),

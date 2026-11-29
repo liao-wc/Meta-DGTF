@@ -1,0 +1,15 @@
+{
+ "ok": true,
+ "write": {
+  "ok": true,
+  "path": "D:\\Meta-DGTF-��������ģ��\\tmp\\mcp_file_test.txt",
+  "bytes": 20
+ },
+ "read": {
+  "ok": true,
+  "chars": 20,
+  "text": "MCP_FILE_OK_20261129"
+ },
+ "traversal_denied": true,
+ "traversal_error": "ValueError: path_outside_workspace"
+}
