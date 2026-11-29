@@ -30,17 +30,17 @@
     {
       "step": "sa_feedback_list",
       "ok": true,
-      "detail": "SA\nsa-e12fa05bd2\nanswer\nok\n回答质量\nreward=0.5\nhuman=0\n入库 11-28 16:40\n选择反馈\n你可以做什么啊\nbrowser e2e SA feedback\nSA\nsa-0ffdfae8f0\nanswer\nok\nreward=0.7989\nhuman=-\n入库 11-28 16:33\n选择反馈\n介绍一下自己\nSA\nsa-32ece53e39\nansw"
+      "detail": "SA\nsa-takeover-ws\nanswer\nok\n回答质量\nreward=0.732\nhuman=1\n入库 11-29 05:39\n选择反馈\n查看项目 README 和目录结构\nbrowser e2e SA feedback\nSA\nsa-5799356025dd\nanswer\nok\nreward=0.8032\nhuman=-\n入库 11-29 00:33\n选择反馈\n调用 MCP 工具 sa-"
     },
     {
       "step": "sa_feedback_form",
       "ok": true,
-      "detail": "SA\nsa-e12fa05bd2\nanswer · ok · reward=0.5\n问题\n你可以做什么啊\n过程 25 步\n架构层 0 ✓ 哲学：原则/约束已应用：dgtf-arch-11-v1\n架构层 2 ✓ 交互：请求已归一化\n审计 输入前 pass 6/6\n架构层 3 ✓ 编排：路线：1,all\n架构层 4 ✓ oracle 决策：engine=backend_chain need=answe"
+      "detail": "SA\nsa-takeover-ws\nanswer · ok · reward=0.732\n读取问题过程与结果…\n分类\n回答质量\n工具调用\n速度/成本\n界面体验\n问题/Bug\n其他\n评级\n+1 好\n0 中性\n-1 差\n备注 browser e2e SA feedback\n提交 SA 反馈 返回反馈列表"
     },
     {
       "step": "sa_feedback_submit",
       "ok": true,
-      "detail": "刷新全部库\nSuper Agent 配置\n概览\nSA可视化\nSuper Agent守护：开\n知识检索\n外部投递\n查询\n库去重\n实时信息屏\n读取全部库 · 任务 200 · 结果 200 · 知识 0 · 热点 0 · 会话 0 · 提案 0\n更新于 21:53:31\n任务队列\n消费者结果\n修复提案\n技术知识\nSuper Agent 会话\nSuper Agent 产物\n最近运行\nV2 调度\n自洽审计"
+      "detail": "刷新全部库\nSuper Agent 配置\n概览\nSA可视化\nSuper Agent守护：开\n知识检索\n外部投递\n查询\n库去重\n实时信息屏\n读取全部库 · 任务 200 · 结果 200 · 知识 0 · 热点 0 · 会话 0 · 提案 0\n更新于 09:00:28\n任务队列\n消费者结果\n修复提案\n技术知识\nSuper Agent 会话\nSuper Agent 产物\n最近运行\nV2 调度\n自洽审计"
     },
     {
       "step": "external_detail",
