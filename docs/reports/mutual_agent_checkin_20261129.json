@@ -8,16 +8,14 @@
  },
  "checks": {
   "app_health": true,
-  "warnings": [
-   "dsh_web"
-  ],
+  "warnings": [],
   "autonomy_state": "tick",
   "audit_ok": true,
-  "audit_rows": 15125,
-  "preflight_total": 1065,
+  "audit_rows": 15943,
+  "preflight_total": 1261,
   "preflight_rejected": 2,
-  "daemon_ticks": 58,
-  "daemon_age_s": 1.0,
+  "daemon_ticks": 45,
+  "daemon_age_s": 14.1,
   "daemon_ok": true
  }
 }

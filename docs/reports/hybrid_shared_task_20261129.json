@@ -1,6 +1,6 @@
 {
  "ok": true,
- "task_id": "hb-d4116d2c31",
+ "task_id": "hb-bd4e75f83c",
  "goal": "验证当前桌面前台窗口在窗口列表中且两臂一致",
  "arms": {
   "local": true,
@@ -9,23 +9,23 @@
  "deterministic": {
   "ok": true,
   "verdict": "match",
-  "foreground_title": "app前端设计 — DeepSeek Harness",
-  "windows_n": 6
+  "foreground_title": "about:blank 和另外 4 个页面 - Liao - Microsoft​ Edge",
+  "windows_n": 7
  },
  "cloud": {
   "ok": true,
   "verdict": "match",
-  "reason": "两个臂的前台窗口标题一致（app前端设计 — DeepSeek Harness），窗口数量一致（6 个），窗口列表与顺序一致，坐标换算后也一致（context 中 rect 为 [1005,170,1539,777]，windows 臂为 [1005,170,534,607]，宽高 534×607 与 1539-1005=534、777-170=607 相符）。deterministic 臂也给出 match。无实质性差异。",
+  "reason": "两个臂结果一致：前台窗口标题相同（about:blank 和另外 4 个页面 - Liao - Microsoft Edge），窗口数量均为 7，窗口列表内容一致（仅 rect 存在细微差异，不影响判定）。",
   "model": "deepseek-chat",
   "usage": {
-   "prompt_tokens": 594,
-   "completion_tokens": 116,
-   "total_tokens": 710,
+   "prompt_tokens": 613,
+   "completion_tokens": 58,
+   "total_tokens": 671,
    "prompt_tokens_details": {
     "cached_tokens": 0
    },
    "prompt_cache_hit_tokens": 0,
-   "prompt_cache_miss_tokens": 594
+   "prompt_cache_miss_tokens": 613
   }
  }
 }

@@ -22,8 +22,8 @@
   "model": "deepseek-chat",
   "usage": {
    "prompt_tokens": 1196,
-   "completion_tokens": 60,
-   "total_tokens": 1256,
+   "completion_tokens": 64,
+   "total_tokens": 1260,
    "prompt_tokens_details": {
     "cached_tokens": 1024
    },
