@@ -65,6 +65,10 @@ SA 工程代际 V6（SA 本机自主执行升级）：
   进化引擎：apply→门禁→升代，失败回滚；当前 generation=6；SA 自主 goal 运行 self_upgrade_run 完成 5→6。
   执行前提案自修复：UIA 缺 title 可从任务/前台补齐并重校验。
 
+云端臂：
+  direct deepseek-chat 59 tokens；plan arm=cloud 1235 tokens；
+  scripts/cloud_arm_verify.py ok=true。
+
 后台优先：
   UIA / 进程 / 文件 / COM / shell 优先；截图/录屏只作证据或回退
   desktop_chain 可在不 OCR/截屏的情况下用 UIA+context 验证通过

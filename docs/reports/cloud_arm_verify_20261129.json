@@ -1,0 +1,35 @@
+{
+ "schema": "meta_dgtf.cloud_arm_verify.v1",
+ "ok": true,
+ "base_url": "https://api.deepseek.com/v1",
+ "direct": {
+  "model": "deepseek-chat",
+  "usage": {
+   "prompt_tokens": 49,
+   "completion_tokens": 10,
+   "total_tokens": 59,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "prompt_cache_hit_tokens": 0,
+   "prompt_cache_miss_tokens": 49
+  },
+  "answer": "{\"status\":\"CLOUD_ARM_OK\"}"
+ },
+ "planner": {
+  "tool": "shell",
+  "arm": "cloud",
+  "model": "deepseek-chat",
+  "usage": {
+   "prompt_tokens": 1179,
+   "completion_tokens": 56,
+   "total_tokens": 1235,
+   "prompt_tokens_details": {
+    "cached_tokens": 1024
+   },
+   "prompt_cache_hit_tokens": 1024,
+   "prompt_cache_miss_tokens": 155
+  },
+  "err": ""
+ }
+}
