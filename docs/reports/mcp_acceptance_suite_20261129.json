@@ -13,7 +13,7 @@
  },
  "desktop_chain": {
   "ok": true,
-  "ocr_token": true
+  "ocr_token": false
  },
  "desktop_uia": {
   "ok": true,
@@ -27,8 +27,8 @@
  },
  "desktop_record": {
   "ok": true,
-  "clip_bytes": 803707,
-  "long_bytes": 432400
+  "clip_bytes": 338678,
+  "long_bytes": 427700
  },
  "ok": true
 }
