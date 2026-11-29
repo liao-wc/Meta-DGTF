@@ -9,7 +9,8 @@ import unittest
 from pathlib import Path
 
 from dgtf_super_agent.src.autonomy.sensors import (
-    _classify_app_checks, _classify_dsh, _dsh_guard_health)
+    _classify_app_checks, _classify_dsh, _dsh_guard_health,
+    _local_chain_degraded)
 
 
 class TestDSHGuardSensor(unittest.TestCase):
@@ -19,6 +20,19 @@ class TestDSHGuardSensor(unittest.TestCase):
         d.mkdir(parents=True, exist_ok=True)
         (d / "dsh_guard.json").write_text(json.dumps(rec), encoding="utf-8")
         return root
+
+    def test_local_chain_by_design_suppressed(self):
+        h = {"local_chain": {"ok": False},
+             "local_autonomy": {"ok": False, "by_design": True}}
+        self.assertFalse(_local_chain_degraded(h))
+        h2 = {"local_chain": {"ok": False, "by_design": True}}
+        self.assertFalse(_local_chain_degraded(h2))
+
+    def test_local_chain_real_degradation_reported(self):
+        h = {"local_chain": {"ok": False},
+             "local_autonomy": {"ok": False, "by_design": False}}
+        self.assertTrue(_local_chain_degraded(h))
+        self.assertFalse(_local_chain_degraded({"local_chain": {"ok": True}}))
 
     def test_app_checks_dsh_busy(self):
         failed, busy, flag = _classify_app_checks(

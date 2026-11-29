@@ -221,6 +221,17 @@ def _arch_health(p: Path, keep: int = 12) -> dict:
             "source": str(runs_dir)}
 
 
+def _local_chain_degraded(health: dict) -> bool:
+    """legacy local_chain 为 false 时是否算真实异常（by_design 抑制）。"""
+    h = health if isinstance(health, dict) else {}
+    lca = h.get("local_chain")
+    lca = lca if isinstance(lca, dict) else {}
+    la = h.get("local_autonomy")
+    la = la if isinstance(la, dict) else {}
+    return bool(lca.get("ok") is False
+                and not (lca.get("by_design") or la.get("by_design")))
+
+
 def collect(root=".", check_app: bool = True) -> dict:
     p = Path(root).resolve()
     out = {"schema": "meta_dgtf.autonomy.sensors.v1",
@@ -346,11 +357,7 @@ def collect(root=".", check_app: bool = True) -> dict:
                     out["anomalies"].append({
                         "kind": "app_health_check_failed", "severity": "med",
                         "detail": ",".join(_failed)[:200]})
-                _la = health.get("local_autonomy")
-                _la = _la if isinstance(_la, dict) else {}
-                _lc_by_design = bool(_lca.get("by_design")
-                                     or _la.get("by_design"))
-                if _lca.get("ok") is False and not _lc_by_design:
+                if _local_chain_degraded(health):
                     out["anomalies"].append({
                         "kind": "local_chain_degraded", "severity": "med"})
                 if health.get("stale"):
