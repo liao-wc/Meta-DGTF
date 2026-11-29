@@ -53,6 +53,7 @@ MCP 浏览器接管：
   （无标签时自动 tabs_new 新建受控标签）
   httpbin 表单：DOM → 聚焦输入 → 填 SA_MCP → 提交
   最终 URL = https://httpbin.org/post
+  APP UI 端到端：在真实浏览器发任务 → SA → MCP 窗口列表回显
   链接页：DOM 点击 → /links/5/0 → /links/5/1
   多标签：新建 2→3 个标签，关闭当前标签后回到 2
   截图：真实 example.com 页面 PNG 81775B，肉眼确认
@@ -151,6 +152,8 @@ docs/reports/autonomy_pdf_toolchain_20261129.md
 docs/reports/autonomy_matplotlib_chart_20261129.md
 docs/reports/full_regression_soak_20261129.md
 docs/reports/mcp_browser_nav_20261129.md
+docs/reports/app_ui_e2e_sa_mcp_20261129.md
+docs/reports/app_ui_storage_acceptance_20261129.md
 docs/reports/autonomy_self_mcp_20261129.md
 docs/reports/autonomy_self_mcp_write_20261129.md
 docs/reports/autonomy_mcp_self_repair_20261129.md
