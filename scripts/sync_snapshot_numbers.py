@@ -60,10 +60,16 @@ def build_replacements() -> list:
                      r"\g<1>%d / %d\g<2>" % (st.get("pass", 0), st.get("fail", 0))))
     ac = _j("acceptance_latest.json")
     if ac:
+        _acc = (ac.get("passed", 0), ac.get("skipped", 0),
+                ac.get("failed", 0))
         reps.append((r"(\| 一键验收（有服务） \| \*\*)PASS \d+ / SKIP \d+ / FAIL \d+(\*\*)",
-                     r"\g<1>PASS %d / SKIP %d / FAIL %d\g<2>"
-                     % (ac.get("passed", 0), ac.get("skipped", 0),
-                        ac.get("failed", 0))))
+                     r"\g<1>PASS %d / SKIP %d / FAIL %d\g<2>" % _acc))
+        # 快照表格短格式：| 验收 | **PASS x / SKIP y / FAIL z**
+        reps.append((r"(\| 验收 \| \*\*)PASS \d+ / SKIP \d+ / FAIL \d+(\*\*)",
+                     r"\g<1>PASS %d / SKIP %d / FAIL %d\g<2>" % _acc))
+        # 正文行：验收：**PASS x / SKIP y / FAIL z**
+        reps.append((r"(验收：\*\*)PASS \d+ / SKIP \d+ / FAIL \d+(\*\*)",
+                     r"\g<1>PASS %d / SKIP %d / FAIL %d\g<2>" % _acc))
     return reps
 
 
