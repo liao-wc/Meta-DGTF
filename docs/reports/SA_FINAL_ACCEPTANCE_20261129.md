@@ -95,6 +95,8 @@ SA 自主安装并使用：
   qrcode：安装 + 生成 1150B QR PNG
   reportlab + pypdf：生成 1356B PDF 并回读文本
   matplotlib：安装 + 生成 20KB 图表（肉眼验收）
+  jq：从 GitHub 下载原生 jq-1.7.1（985KB），
+      验证版本并处理 JSON 输出 [2,3]
 受控修复闭环 2：失败 → 补丁 → pytest 通过 → goal done
 ```
 
@@ -166,6 +168,8 @@ docs/reports/mcp_file_tools_20261129.md
 docs/reports/mcp_browser_tabs_20261129.md
 docs/reports/mcp_browser_screenshot_20261129.md
 docs/reports/soak30_reviewer_write_20261129.md
+docs/reports/autonomy_jq_native_tool_20261129.md
+docs/reports/app_ui_ro_mcp_workspace_20261129.md
 docs/reports/full_regression_mcp_20261129.md
 docs/reports/regression_latest.json
 ```
@@ -178,6 +182,7 @@ docs/reports/regression_latest.json
 - 部分 UI 流程以 API + headless 浏览器验证，不等于全 UI 手工覆盖。
 - App 概览存储一致性行已经真实无头 Edge 验证（含 goals/memory/audit 读数）。
 - 存储一致性读数来自 latest 报告，超过 1 小时会标 stale。
+当前持久化读数：goals 563（done 399 / failed 164）、memory 1579、lessons 512、audit 6676。
 - reviewer 已对修复/安装/生成/写入/MCP 五类做确定性认可，其余仍会走模型评审。
 - 只读 MCP 在 workspace-write 下可用；execute/shell 类仍要求全权限。
 - 失败/拒绝/审批暂停均保留原始记录，不伪造成功率。
