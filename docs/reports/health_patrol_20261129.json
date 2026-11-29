@@ -6,17 +6,17 @@
  ],
  "last": [
   {
-   "at": "2026-11-29T20:28:31",
+   "at": "2026-11-29T20:39:13",
    "ok": true,
    "version": "2.16.148",
    "warnings": [],
    "storage": {
     "ok": true,
     "present": true,
-    "age_s": 77.1,
+    "age_s": 376.8,
     "goals": 791,
     "memory": 1990,
-    "audit": 10763
+    "audit": 10974
    },
    "bg_errors": {
     "ok": true,
@@ -25,17 +25,17 @@
    }
   },
   {
-   "at": "2026-11-29T20:28:32",
+   "at": "2026-11-29T20:39:14",
    "ok": true,
    "version": "2.16.148",
    "warnings": [],
    "storage": {
     "ok": true,
     "present": true,
-    "age_s": 77.1,
+    "age_s": 376.8,
     "goals": 791,
     "memory": 1990,
-    "audit": 10763
+    "audit": 10974
    },
    "bg_errors": {
     "ok": true,
@@ -44,17 +44,17 @@
    }
   },
   {
-   "at": "2026-11-29T20:28:33",
+   "at": "2026-11-29T20:39:15",
    "ok": true,
    "version": "2.16.148",
    "warnings": [],
    "storage": {
     "ok": true,
     "present": true,
-    "age_s": 77.1,
+    "age_s": 376.8,
     "goals": 791,
     "memory": 1990,
-    "audit": 10763
+    "audit": 10974
    },
    "bg_errors": {
     "ok": true,

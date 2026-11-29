@@ -89,6 +89,13 @@ class TestActionGovernor(unittest.TestCase):
         self.assertEqual(p["args"]["path"],
                          "docs/reports/SA_FINAL_ACCEPTANCE_20261129.md")
 
+    def test_split_task_steps(self):
+        steps = ag.split_task_steps("运行命令：echo A，然后运行命令：echo B")
+        self.assertEqual(len(steps), 2)
+        self.assertIn("echo A", steps[0])
+        self.assertIn("echo B", steps[1])
+        self.assertEqual(ag.split_task_steps("读取 docs/a.md 并总结"), [])
+
     def test_playbook_gate_rejects_incomplete_args(self):
         ok, errs, rule = ag._playbook_validate({
             "tool": "mcp_call",

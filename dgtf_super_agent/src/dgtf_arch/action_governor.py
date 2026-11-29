@@ -325,6 +325,18 @@ def classify(tool: str, args: dict, task: str) -> str:
     return "write"
 
 
+def split_task_steps(text: str):
+    """把显式“然后/接着/随后”复合任务拆成 2–4 步；否则返回空。"""
+    t = str(text or "")
+    if not any(k in t for k in ("然后", "接着", "随后")):
+        return []
+    parts = re.split(r"[，,。;；]?\s*(?:然后|接着|随后)\s*[，,]?", t)
+    steps = [x.strip() for x in parts if len(x.strip()) >= 3]
+    if 2 <= len(steps) <= 4:
+        return steps
+    return []
+
+
 def is_air_spin_text(text: str) -> bool:
     """重试提示类空转：没有任何可执行动作词。"""
     t = str(text or "")
@@ -1268,8 +1280,27 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
         else:
             p.write_text(content, encoding="utf-8")
         changed.append(str(p))
-        return True, "已写入 %s（%d 字）" % (p, len(content)), [
-            {"type": "file_write", "path": str(p), "chars": len(content)}], changed, risk
+        try:
+            got = p.read_text(encoding="utf-8", errors="replace")
+            verified = (got.endswith(content) if args.get("append")
+                        else got == content)
+        except Exception:  # noqa: BLE001
+            got, verified = "", False
+        try:
+            _audit({"event": "closed_loop", "tool": "file_write",
+                    "path": str(p), "ok": True, "verified": bool(verified),
+                    "chars": len(got),
+                    "session": str((ctx or {}).get("session_id") or "")})
+        except Exception:  # noqa: BLE001
+            pass
+        if not verified:
+            return False, "文件写入后回读校验失败：%s" % p, [
+                {"type": "file_write", "path": str(p), "verified": False}], \
+                changed, risk
+        return True, "已写入并回读验证 %s（%d 字）" % (
+            p, len(content)), [
+            {"type": "file_write", "path": str(p), "chars": len(content),
+             "verified": True}], changed, risk
     if tool == "file_delete":
         p = Path(str(args.get("path") or "")).expanduser()
         if not p.is_absolute():
@@ -1609,6 +1640,9 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
             # MCP 协议 ok 只代表调用送达；工具内部 ok=false 也算失败。
             if "ok" in _inner:
                 _ok = _ok and bool(_inner.get("ok"))
+            _verified = _inner.get("verified")
+            if _verified is False:
+                _ok = False
             _summary = ""
             try:
                 if _tn == "desktop_ui_tree":
@@ -1639,7 +1673,16 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
                     _summary = json.dumps(_inner, ensure_ascii=False)[:800]
             except Exception:  # noqa: BLE001
                 _summary = json.dumps(_inner, ensure_ascii=False)[:800]
+            try:
+                _audit({"event": "closed_loop", "server": _srv,
+                        "tool": _tn, "ok": _ok,
+                        "verified": _verified,
+                        "summary": _summary[:500],
+                        "session": str((ctx or {}).get("session_id") or "")})
+            except Exception:  # noqa: BLE001
+                pass
             _ev = {"type": "mcp", "server": _srv, "tool": _tn, "ok": _ok,
+                   "verified": _verified,
                    "summary": _summary[:1200]}
             for _k in ("returncode", "stdout", "stderr", "text", "value",
                        "read_back", "method", "path", "cell", "count",
@@ -1648,8 +1691,11 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
                     _ev[_k] = (str(_inner.get(_k))[:4000]
                                if not isinstance(_inner.get(_k), (int, float))
                                else _inner.get(_k))
-            return _ok, "已执行 %s.%s：%s" % (_srv, _tn, _summary), \
-                [_ev], [], risk
+            _suffix = ("（闭环已回读验证）" if _verified is True
+                       else ("（闭环校验未通过）" if _verified is False
+                             else ""))
+            return _ok, "已执行 %s.%s：%s%s" % (
+                _srv, _tn, _summary, _suffix), [_ev], [], risk
         finally:
             for _c in _clients:
                 try:
@@ -1782,6 +1828,34 @@ def handle(task: str, ctx: dict):
         return None
     if any(k in text for k in ("源码交付", "自动项目", "长任务", "智能规划")):
         return None
+    # ★ 复合任务：显式“然后/接着/随后”拆成 2–4 步逐步执行。
+    if not (ctx or {}).get("_chain_depth"):
+        _steps = split_task_steps(text)
+        if _steps:
+            try:
+                _audit({"event": "smart_chain", "steps": len(_steps),
+                        "task": text[:500],
+                        "session": str((ctx or {}).get("session_id") or "")})
+            except Exception:  # noqa: BLE001
+                pass
+            _ctx2 = dict(ctx or {})
+            _ctx2["_chain_depth"] = 1
+            _ctx2.pop("memory_hits", None)
+            _outs, _evs = [], []
+            _all_ok = True
+            for _i, _st in enumerate(_steps, 1):
+                _r = handle(_st, _ctx2)
+                if _r is None:
+                    _r = _res(False, "步骤未识别，未执行：" + _st,
+                              [], "chain_step_unhandled")
+                _all_ok = _all_ok and bool(_r.get("ok"))
+                _outs.append("%d. %s" % (
+                    _i, str(_r.get("answer") or "").replace(chr(10), " ")[:500]))
+                _evs.extend(list(_r.get("evidence") or []))
+                if not _r.get("ok"):
+                    break
+            return _res(_all_ok, ("分步执行：\n" + "\n".join(_outs)),
+                        _evs, "ok" if _all_ok else "chain_partial")
     _hybrid = {}
     try:
         from . import hybrid_strategy as _hs

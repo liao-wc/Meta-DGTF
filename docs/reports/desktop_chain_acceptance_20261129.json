@@ -21,16 +21,17 @@
  },
  "capture": {
   "ok": true,
-  "answer": "截屏已保存：D:\\Meta-DGTF-道生三阶模型\\tmp\\mcp_chain_script.png（1920x1080, 347514 bytes）"
+  "answer": "截屏已保存：D:\\Meta-DGTF-道生三阶模型\\tmp\\mcp_chain_script.png（1920x1080, 347465 bytes）"
  },
  "ocr": {
   "ok": true,
-  "answer": "【第 1 页】\n此电脑\n句乐部\n荣耀猎人智控游戏中心.exe\nFlash中心\n百度网盘\nWin解压缩\n腾讯会议\nMicrosoft Edge\n荣耀电脑管家\n下载\n游戏娱乐\nVMware Workstati...\ngnirehtet\n回收站\n网络\nHHGamin...\nOffice激活指导\n新机用户手册\nNVIDIA\nCCtalk\nFirefox.exe\ni_des\nmcp_chain.txt\nmcp_chain2.1\n无标题\nmcp_ui_test.1\nr68_uia.txt\nmcp_ui_aco\nmcp_(\n文件\n编辑\n查看\nH1\nB\nI\nS\n+\n-\n口\nX\nMCP_CHAIN_SCRIPT_OK_20261129\nGitHub Copilot\nfix-github...\nfix-github...\n行 1, 列 1\n29 个字符\n纯文本\n100%\nWindows (CRLF)\nUTF-8\napp后端设计 — DeepSe\nmcp_chain_script.txt - N\n中\n拼\n97%\n20:33\n2026/11/29"
+  "answer": "【第 1 页】\n此电脑\n句乐部\n荣耀猎人智控游戏中心.exe\nFlash中心\n百度网盘\nWin解压缩\n腾讯会议\nMicrosoft Edge\n荣耀电脑管家\n下载\n游戏娱乐\nVMware Workstati...\ngnirehtet\n\n回收站\n网络\nHHGamin...\nOffice激活指导\n新机用户手册\nNVIDIA\nCCtalk\nFirefox.exe\n\ni_des\nmcp_chain.txt\nmcp_chain2.1\n无标题\nmcp_ui_test1\nr68_uia.txt\nmcp_ui_aco\nmcp_(\nFile\n编辑\n查看\nH1\nB\nI\nS\nG\n田\nA\nMCP_CHAIN_SCRIPT_OK_20261129\n\n行 1, 列 1\n29 个字符\n纯文本\n100%\nWindows (CRLF)\nUTF-8\n\napp后端设计 — DeepSe\nmcp_chain_script.txt - N\n中\n拼\n97%\n20:38\n2026/11/29"
  },
  "clipboard": {
   "ok": true,
   "answer": "已执行 shell：\n��DSH�Ĵ�����С������ôû�л�ԭ��ȥ\n"
  },
+ "restored_windows": 1,
  "file_ok": true,
  "ocr_token": true,
  "clipboard_token": false,

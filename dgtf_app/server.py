@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.148"
+APP_VERSION = "2.16.149"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -16676,6 +16676,18 @@ def _app_health():
         _pb_stats = _pb_fn()
     except Exception:  # noqa: BLE001
         _pb_stats = {}
+    _mutual = {}
+    try:
+        from dgtf_super_agent.src import mutual_watch as _mw
+        _agent_sup = _mw.verify_agent_checkin(max_age=900.0)
+        _bok, _brec, _berr = _mw.read_verified("backend")
+        _mutual = {"agent": _agent_sup,
+                   "backend_record": {"ok": bool(_bok), "error": _berr},
+                   "backend_ok": bool(
+                       (_brec.get("backend") or {}).get("ok"))}
+    except Exception as _mw_exc:  # noqa: BLE001
+        _mutual = {"error": "%s: %s" % (
+            type(_mw_exc).__name__, str(_mw_exc)[:160])}
     critical = ["engine_file", "dgtf_v2_modules", "self_feedback_loop",
                 "eml_memory", "fact_flow", "scheduler", "outputs_dir"]
     warnings = [k for k in ("api_key", "dsh_headless", "agent_daemon", "dsh_web",
@@ -16715,6 +16727,7 @@ def _app_health():
         "bg_errors": _bg,
         "storage_consistency": _stc,
         "playbook": _pb_stats,
+        "mutual": _mutual,
         "eml": _eml_status(),
         "mapping": {
             "engine_layers": "→ /api/chats /api/tasks /api/outputs/layers",

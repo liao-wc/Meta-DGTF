@@ -214,7 +214,8 @@ def _ui_tree(args):
             walk(ch, d - 1)
 
     walk(win, depth)
-    return {"ok": True, "window": str(win.Name or title)[:200],
+    return {"ok": True, "verified": True,
+            "window": str(win.Name or title)[:200],
             "count": len(rows), "controls": rows}
 
 
@@ -236,7 +237,8 @@ def _ui_get_text(args):
             text = str(ctrl.GetTextPattern().DocumentRange.GetText(20000) or "")
         except Exception:  # noqa: BLE001
             text = str(ctrl.Name or "")
-    return {"ok": True, "text": text[:20000], "control": _ctrl_info(ctrl)}
+    return {"ok": True, "verified": True, "text": text[:20000],
+            "control": _ctrl_info(ctrl)}
 
 
 def _ui_set_text(args):
@@ -253,9 +255,16 @@ def _ui_set_text(args):
                 or _ui_find(win, control_type="document"))
     if ctrl is None:
         return {"ok": False, "error": "editable_control_not_found"}
+    def _read_back():
+        try:
+            return str(ctrl.GetValuePattern().Value or "")
+        except Exception:  # noqa: BLE001
+            return ""
     try:
         ctrl.GetValuePattern().SetValue(text)
+        got = _read_back()
         return {"ok": True, "method": "ValuePattern",
+                "verified": got == text, "read_back": got,
                 "control": _ctrl_info(ctrl)}
     except Exception:  # noqa: BLE001
         pass
@@ -263,7 +272,10 @@ def _ui_set_text(args):
         ctrl.SetFocus()
         ctrl.SendKeys("{Ctrl}a", waitTime=0.05)
         ctrl.SendKeys(text, waitTime=0.03)
-        return {"ok": True, "method": "SendKeys", "control": _ctrl_info(ctrl)}
+        got = _read_back()
+        return {"ok": True, "method": "SendKeys",
+                "verified": got == text, "read_back": got,
+                "control": _ctrl_info(ctrl)}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": "%s: %s" % (
             type(exc).__name__, str(exc)[:200])}
@@ -373,7 +385,8 @@ def _office(args):
                 wb.SaveAs(path, FileFormat=51)
                 got = ws.Range(cell).Value2
                 wb.Close(SaveChanges=False)
-                return {"ok": True, "app": "excel", "method": "COM",
+                return {"ok": True, "verified": str(got) == text,
+                        "app": "excel", "method": "COM",
                         "action": "write", "path": path, "cell": cell,
                         "value": str(got), "read_back": str(got)}
             if action == "read":
@@ -382,8 +395,9 @@ def _office(args):
                 wb = obj.Workbooks.Open(path)
                 got = wb.Worksheets(1).Range(cell).Value2
                 wb.Close(SaveChanges=False)
-                return {"ok": True, "app": "excel", "action": "read",
-                        "path": path, "cell": cell, "value": str(got)}
+                return {"ok": True, "verified": True, "app": "excel",
+                        "action": "read", "path": path, "cell": cell,
+                        "value": str(got)}
         if app == "word":
             if action == "write":
                 if not path:
@@ -393,7 +407,8 @@ def _office(args):
                 doc.SaveAs2(path)
                 got = str(doc.Content.Text or "")
                 doc.Close(SaveChanges=False)
-                return {"ok": True, "app": "word", "method": "COM",
+                return {"ok": True, "verified": text in got,
+                        "app": "word", "method": "COM",
                         "action": "write", "path": path,
                         "value": got[:10000], "read_back": got[:1000]}
             if action == "read":
@@ -402,8 +417,9 @@ def _office(args):
                 doc = obj.Documents.Open(path)
                 got = str(doc.Content.Text or "")
                 doc.Close(SaveChanges=False)
-                return {"ok": True, "app": "word", "action": "read",
-                        "path": path, "value": got[:10000]}
+                return {"ok": True, "verified": True, "app": "word",
+                        "action": "read", "path": path,
+                        "value": got[:10000]}
         return {"ok": True, "app": app, "action": "status",
                 "name": str(getattr(obj, "Name", "")),
                 "version": str(getattr(obj, "Version", ""))}
@@ -439,8 +455,8 @@ def _direct_shell(args, mode: str):
         p = subprocess.run(argv, cwd=cwd, capture_output=True, text=True,
                            encoding="utf-8", errors="replace",
                            timeout=timeout, shell=False)
-        return {"ok": p.returncode == 0, "shell": mode,
-                "returncode": p.returncode,
+        return {"ok": p.returncode == 0, "verified": p.returncode == 0,
+                "shell": mode, "returncode": p.returncode,
                 "stdout": (p.stdout or "")[:12000],
                 "stderr": (p.stderr or "")[:4000]}
     except subprocess.TimeoutExpired as exc:
@@ -545,7 +561,8 @@ def _record(args):
                  "started": _t.time()}, ensure_ascii=False), encoding="utf-8")
         except Exception:  # noqa: BLE001
             pass
-        return {"ok": True, "action": "start", "pid": p.pid,
+        return {"ok": True, "verified": p.poll() is None,
+                "action": "start", "pid": p.pid,
                 "path": path, "fps": fps, "log": log_path}
     if action == "stop":
         try:
@@ -568,8 +585,8 @@ def _record(args):
                 pass
         _t.sleep(1.0)
         size = _P(path).stat().st_size if _P(path).is_file() else 0
-        return {"ok": size > 0, "action": "stop", "pid": pid,
-                "path": path, "bytes": size}
+        return {"ok": size > 0, "verified": size > 0, "action": "stop",
+                "pid": pid, "path": path, "bytes": size}
     if action in ("clip", "record"):
         cmd = [_ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-y",
                "-f", "gdigrab", "-framerate", str(fps)]
@@ -586,11 +603,122 @@ def _record(args):
                 type(exc).__name__, str(exc)[:200])}
         size = _P(path).stat().st_size if _P(path).is_file() else 0
         return {"ok": p.returncode == 0 and size > 0,
+                "verified": p.returncode == 0 and size > 0,
                 "action": "clip", "path": path, "seconds": seconds,
                 "fps": fps, "bytes": size,
                 "returncode": p.returncode,
                 "stderr": (p.stderr or "")[:1000]}
     return {"ok": False, "error": "action_must_be_clip_start_stop_status"}
+
+
+
+# ── 原生窗口生命周期：打开/关闭/最小化/最大化/还原/激活 ─────────
+def _win_find(title: str):
+    import ctypes
+    from ctypes import wintypes
+    user32 = ctypes.windll.user32
+    low = str(title or "").strip().lower()
+    found = []
+
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def _cb(hwnd, _lp):
+        n = user32.GetWindowTextLengthW(hwnd)
+        if n <= 0:
+            return True
+        buf = ctypes.create_unicode_buffer(n + 1)
+        user32.GetWindowTextW(hwnd, buf, n + 1)
+        t = buf.value or ""
+        if low and low in t.lower():
+            found.append((int(hwnd), t))
+        return True
+
+    user32.EnumWindows(_cb, 0)
+    return found[0] if found else (0, "")
+
+
+def _win_state(hwnd: int) -> dict:
+    import ctypes
+    user32 = ctypes.windll.user32
+    if not hwnd:
+        return {}
+    return {"hwnd": int(hwnd),
+            "visible": bool(user32.IsWindowVisible(hwnd)),
+            "minimized": bool(user32.IsIconic(hwnd)),
+            "maximized": bool(user32.IsZoomed(hwnd))}
+
+
+def _window(args):
+    import ctypes
+    import os
+    import subprocess
+    import time as _t
+    action = str(args.get("action") or "state").strip().lower()
+    title = str(args.get("title") or "").strip()
+    user32 = ctypes.windll.user32
+    SW_MINIMIZE, SW_MAXIMIZE, SW_RESTORE = 6, 3, 9
+    WM_CLOSE = 0x0010
+    if action == "open":
+        app = str(args.get("app") or "").strip()
+        path = str(args.get("path") or "").strip()
+        if path and os.path.isfile(path):
+            os.startfile(path)
+            return {"ok": True, "action": "open", "opened": path}
+        if not app:
+            return {"ok": False, "error": "app_or_path_required"}
+        try:
+            p = subprocess.Popen([app])
+            return {"ok": True, "action": "open", "pid": p.pid, "app": app}
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "%s: %s" % (
+                type(exc).__name__, str(exc)[:200])}
+    if action == "list":
+        return _windows({})
+    if not title:
+        return {"ok": False, "error": "title_required"}
+    hwnd, real = _win_find(title)
+    if not hwnd:
+        return {"ok": False, "error": "window_not_found", "title": title}
+    if action in ("state", "status"):
+        out = _win_state(hwnd)
+        out.update({"ok": True, "title": real})
+        return out
+    if action == "minimize":
+        user32.ShowWindow(hwnd, SW_MINIMIZE)
+    elif action == "maximize":
+        user32.ShowWindow(hwnd, SW_MAXIMIZE)
+    elif action in ("restore", "normal", "unminimize"):
+        user32.ShowWindow(hwnd, SW_RESTORE)
+    elif action in ("activate", "focus"):
+        user32.ShowWindow(hwnd, SW_RESTORE)
+        user32.SetForegroundWindow(hwnd)
+    elif action == "close":
+        user32.PostMessageW(hwnd, WM_CLOSE, 0, 0)
+        _t.sleep(2.0)
+        if user32.IsWindow(hwnd) and bool(args.get("force")):
+            import psutil
+            pid = ctypes.c_ulong()
+            user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+            try:
+                psutil.Process(int(pid.value)).terminate()
+            except Exception:  # noqa: BLE001
+                pass
+            _t.sleep(0.5)
+    else:
+        return {"ok": False, "error": "action_must_be_open_list_state_minimize_maximize_restore_activate_close"}
+    _t.sleep(0.4)
+    st = _win_state(hwnd)
+    _verified = True
+    if action == "minimize":
+        _verified = bool(st.get("minimized"))
+    elif action == "maximize":
+        _verified = bool(st.get("maximized"))
+    elif action in ("restore", "normal", "unminimize", "activate", "focus"):
+        _verified = not bool(st.get("minimized"))
+    elif action == "close":
+        _verified = not bool(user32.IsWindow(hwnd))
+    st.update({"ok": True, "verified": bool(_verified), "action": action,
+               "title": real})
+    return st
 
 
 def _register():
@@ -609,6 +737,10 @@ def _register():
         ("desktop_ui_click", "UI Automation 直接点击控件",
          {"title": {"type": "string"}, "name": {"type": "string"},
           "automation_id": {"type": "string"}}, ("title",), _ui_click),
+        ("desktop_window", "窗口生命周期：open/close/minimize/maximize/restore/activate/state/list",
+         {"action": {"type": "string"}, "title": {"type": "string"},
+          "app": {"type": "string"}, "path": {"type": "string"},
+          "force": {"type": "boolean"}}, (), _window),
         ("desktop_record", "录屏：action=clip/start/stop/status，path/seconds/fps",
          {"action": {"type": "string"}, "path": {"type": "string"},
           "seconds": {"type": "integer"}, "fps": {"type": "integer"},
