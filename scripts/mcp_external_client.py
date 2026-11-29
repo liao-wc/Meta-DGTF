@@ -18,6 +18,11 @@ def main() -> int:
     cfg_path = Path(sys.argv[1] if len(sys.argv) > 1 else "configs/mcp_desktop.json")
     tool = sys.argv[2] if len(sys.argv) > 2 else "desktop_windows"
     args = json.loads(sys.argv[3] if len(sys.argv) > 3 else "{}")
+    multi = None
+    if tool == "--multi":
+        multi = json.loads(sys.argv[3] if len(sys.argv) > 3 else "[]")
+        tool = str((multi[0] or [""])[0]) if multi else ""
+        args = dict((multi[0] or ["", {}])[1]) if multi else {}
     servers = json.loads(cfg_path.read_text(encoding="utf-8"))["servers"]
     cfg = servers.get("sa-desktop") or next(iter(servers.values()))
     cmd = [cfg["command"], *(cfg.get("args") or [])]
@@ -56,12 +61,26 @@ def main() -> int:
         p.stdin.flush()
         listed = rpc("tools/list")
         names = [t.get("name") for t in (listed.get("result") or {}).get("tools") or []]
-        called = rpc("tools/call", {"name": tool, "arguments": args})
-        print(json.dumps({"ok": bool(init.get("result")) and bool(names),
-                          "protocol": (init.get("result") or {}).get("protocolVersion"),
-                          "server": (init.get("result") or {}).get("serverInfo"),
-                          "tools": names,
-                          "call": called.get("result")}, ensure_ascii=False, indent=1))
+        calls = multi if multi else [[tool, args]]
+        results = []
+        for name, cargs in calls:
+            called = rpc("tools/call", {"name": str(name),
+                                        "arguments": dict(cargs or {})})
+            results.append({"tool": str(name),
+                            "result": called.get("result")})
+        out = {"ok": bool(init.get("result")) and bool(names),
+               "protocol": (init.get("result") or {}).get("protocolVersion"),
+               "server": (init.get("result") or {}).get("serverInfo"),
+               "tools": names}
+        if multi is not None:
+            out["calls"] = results
+            out["ok"] = bool(out["ok"]) and all(
+                "isError" not in (r.get("result") or {})
+                or not (r.get("result") or {}).get("isError")
+                for r in results)
+        else:
+            out["call"] = results[0]["result"]
+        print(json.dumps(out, ensure_ascii=False, indent=1))
         return 0
     finally:
         try:

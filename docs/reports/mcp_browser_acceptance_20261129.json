@@ -1,0 +1,16 @@
+{
+ "ok": true,
+ "protocol": "2024-11-05",
+ "tools": 27,
+ "goto": {
+  "ok": true,
+  "opened_by": "tabs_new",
+  "tab_id": 1,
+  "title": "Example Domain",
+  "url": "https://example.com/"
+ },
+ "page": {
+  "ok": true,
+  "tool": "dom_cua_get_visible_dom"
+ }
+}
