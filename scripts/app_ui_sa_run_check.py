@@ -19,6 +19,7 @@ EDGE = os.environ.get("DGTF_EDGE") or r"C:\Program Files (x86)\Microsoft\Edge\Ap
 TASK = (sys.argv[1] if len(sys.argv) > 1 else
         "帮我调用 MCP 工具 sa-desktop.desktop_windows")
 EXPECT = (sys.argv[2] if len(sys.argv) > 2 else "MCP")
+PERM = (sys.argv[3] if len(sys.argv) > 3 else "danger-full-access")
 opts = Options()
 if Path(EDGE).is_file():
     opts.binary_location = EDGE
@@ -33,10 +34,10 @@ try:
     WebDriverWait(d, 25).until(EC.presence_of_element_located((By.ID, "question")))
     try:
         d.execute_script(
-            "try{localStorage.setItem('dgtf_agent_permission',"
-            "'danger-full-access');}catch(_){}"
+            "try{localStorage.setItem('dgtf_agent_permission',arguments[0]);"
+            "}catch(_){}"
             "try{if(typeof dgtfAgentCfg==='object'&&dgtfAgentCfg)"
-            "{dgtfAgentCfg.permission='danger-full-access';}}catch(_){}")
+            "{dgtfAgentCfg.permission=arguments[0];}}catch(_){}", PERM)
     except Exception:  # noqa: BLE001
         pass
     d.execute_script(
