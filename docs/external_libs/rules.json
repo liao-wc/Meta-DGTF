@@ -14,7 +14,7 @@
       "ai": {
         "dsh": {
           "label": "unsolved",
-          "reason": "答案未按要求只回答数字，而是输出冗长过程文本，未直接给出“2”。"
+          "reason": "答案未按要求只回答数字，而是输出冗长的过程账本，未直接给出“2”。"
         },
         "qwen": {
           "label": "unsolved",
@@ -24,7 +24,7 @@
         }
       },
       "human_required": true,
-      "ingested_at": "2026-11-29T21:56:10"
+      "ingested_at": "2026-11-30T00:45:38"
     },
     {
       "schema": "dgtf.external_lib.rules.v1",
@@ -5487,5 +5487,5 @@
     "n": 232,
     "source": "rules at generation"
   },
-  "updated_at": "2026-11-29T21:56:10"
+  "updated_at": "2026-11-30T00:45:38"
 }

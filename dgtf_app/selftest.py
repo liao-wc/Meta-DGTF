@@ -1668,7 +1668,7 @@ def check_r48_dsh_health(base: str, js: str, html: str, srv_src: str) -> None:
     except Exception as _e:  # noqa: BLE001
         _d = {"error": "%s: %s" % (type(_e).__name__, _e)}
     _states = ("ok", "down", "not_dsh", "no_session", "profile_unsafe",
-               "disabled", "unknown", "busy")
+               "disabled", "unknown", "busy", "rpc_busy")
     _st = str(_d.get("state") or "") if isinstance(_d, dict) else ""
     check("★R48 /api/dsh/health 真实入口有 state 产出",
           _s == 200 and _st in _states,

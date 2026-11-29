@@ -1,16 +1,16 @@
 {
  "schema": "dgtf.app_selftest.v1",
- "ts": 1795960727.4415524,
- "iso": "2026-11-29T21:58:47",
+ "ts": 1795971313.6631157,
+ "iso": "2026-11-30T00:55:13",
  "base": "http://127.0.0.1:8799",
  "port": 8799,
- "ok": true,
- "pass": 613,
- "fail": 0,
- "status": "pass",
+ "ok": false,
+ "pass": 617,
+ "fail": 1,
+ "status": "fail",
  "reason": "",
- "rc": 0,
+ "rc": 1,
  "startup_msg": "V2 自动策略：冻结（自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准）",
  "startup_msg_ok": true,
- "tail": "  ✓ ★ 对话头 1000px 以下切两栏，避免标题压操作\n\n结果：PASS 613 / FAIL 0"
+ "tail": "\n结果：PASS 617 / FAIL 1\n失败项：★R48 /api/dsh/health 真实入口有 state 产出"
 }
