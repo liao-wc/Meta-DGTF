@@ -1975,7 +1975,10 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
         return _ef
     # ★ 总结/分析类无动作任务：没有主 LLM 时直接走 .env 云端答案，
     #   不再落入 native optional backend（否则可能空转/暂无答案）。
-    if _llm(c) is None:
+    #   只在 autonomy / 显式 cloud_answer 上下文启用，避免影响普通问答与测试。
+    _can_cloud_answer = bool(str(c.get("autonomy") or "") == "full"
+                             or c.get("cloud_answer"))
+    if _can_cloud_answer and _llm(c) is None:
         _lt = str(task or "")
         _answer_words = ("总结", "分析", "说明", "解释", "概览", "回答")
         _action_words = ("运行", "执行", "读取", "写入", "修改", "复制",
@@ -2007,9 +2010,10 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
         return _fast_w
     llm = _llm(c)
     if llm is None:
-        _ca = _cloud_answer_result(task, c)
-        if _ca is not None:
-            return _ca
+        if _can_cloud_answer:
+            _ca = _cloud_answer_result(task, c)
+            if _ca is not None:
+                return _ca
         # 有可选后端 registry 时继续走 native：层执行器会按状态回退后端。
         if _backend_registry(c) is None:
             return {

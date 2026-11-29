@@ -21,7 +21,7 @@ App Perf Budget：18 / 0 PASS
 
 ```text
 pytest dgtf_super_agent/tests -q
-→ 796 passed, 1 skipped, 32 subtests passed
+→ 797 passed, 1 skipped, 32 subtests passed
 
 Backend resilience：73 / 0
 MCP acceptance suite：4 / 4
