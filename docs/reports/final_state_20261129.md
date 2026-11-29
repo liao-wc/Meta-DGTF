@@ -13,7 +13,7 @@ warnings：[]
 goals.json：717KB（压缩后）
 goals：788
 memory：1961
-audit：9072 行
+audit：9245 行
 storage.ok：true
 ```
 
@@ -29,7 +29,5 @@ pending/active：0
 
 ```text
 quick：6/6
-storage patrol：6/6
-health patrol：20/20
 final state ok：true
 ```
