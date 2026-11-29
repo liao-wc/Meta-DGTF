@@ -115,6 +115,18 @@ except Exception:  # noqa: BLE001
     out["mutual_supervision"] = {"ok": False,
                                  "stderr": (p.stderr or "")[:300]}
 
+p = run_script([str(ROOT / "scripts" / "desktop_context_acceptance.py")])
+try:
+    d = json.loads((ROOT / "docs" / "reports" /
+                    "desktop_context_acceptance_20261129.json").read_text(
+                        encoding="utf-8"))
+    out["desktop_context"] = {"ok": bool(d.get("ok")),
+                              "foreground": (d.get("foreground") or {}).get("title"),
+                              "windows_n": d.get("windows_n")}
+except Exception:  # noqa: BLE001
+    out["desktop_context"] = {"ok": False,
+                              "stderr": (p.stderr or "")[:300]}
+
 out["ok"] = all(v.get("ok") for v in out.values() if isinstance(v, dict))
 dst = ROOT / "docs" / "reports" / "mcp_acceptance_suite_20261129.json"
 dst.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")

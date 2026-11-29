@@ -12,8 +12,8 @@
   "count": 26
  },
  "desktop_chain": {
-  "ok": true,
-  "ocr_token": true
+  "ok": false,
+  "ocr_token": false
  },
  "desktop_uia": {
   "ok": true,
@@ -27,8 +27,8 @@
  },
  "desktop_record": {
   "ok": true,
-  "clip_bytes": 302492,
-  "long_bytes": 368480
+  "clip_bytes": 544557,
+  "long_bytes": 453268
  },
  "closed_loop": {
   "ok": true,
@@ -40,5 +40,5 @@
   "agent_report_ok": true,
   "backend_record_ok": true
  },
- "ok": true
+ "ok": false
 }

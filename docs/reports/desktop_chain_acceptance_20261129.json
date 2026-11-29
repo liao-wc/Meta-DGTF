@@ -9,7 +9,7 @@
  },
  "find_window": {
   "ok": true,
-  "line": "- mcp_chain_script.txt - Notepad [296,144,979,650]（当前）"
+  "line": "- mcp_chain_script.txt - Notepad [117,106,979,650]（当前）"
  },
  "focus": {
   "ok": true,
@@ -17,24 +17,24 @@
  },
  "title_click": {
   "ok": true,
-  "answer": "已执行 mouse_click：\n已点击 (785,162) left×1"
+  "answer": "已执行 mouse_click：\n已点击 (606,124) left×1"
  },
- "capture": {
+ "context": {
   "ok": true,
-  "answer": "截屏已保存：D:\\Meta-DGTF-道生三阶模型\\tmp\\mcp_chain_script.png（1920x1080, 347465 bytes）"
+  "answer": "{\"ok\": true, \"foreground\": {\"hwnd\": 131834, \"title\": \"Program Manager\", \"pid\": 9892, \"rect\": [0, 0, 1920, 1080], \"process\": \"explorer.exe\", \"exe\": \"C:\\\\Windows\\\\explorer.exe\"}, \"cursor\": {\"x\": 585, \"y\": 259}, \"windows\": [{\"hwnd\": 48433008, \"title\": \"mcp_chain_script.txt - Notepad\", \"foreground\": false}, {\"hwnd\": 460254, \"title\": \"Nahimic\", \"foreground\": false}, {\"hwnd\": 67302, \"title\": \"Nahimic\", \"foreground\": false}, {\"hwnd\": 852856, \"title\": \"Windows 输入体验\", \"foreground\": false}, {\"hwnd\": 393654, \"title\": \"app后端设计 — DeepSeek Harness\", \"foreground\": false}, {\"hwnd\": 131834, \"title\": \"Program Manager\", \"foreground\": true}], \"clipboard_head\": \"app������\\nPTC ģʽ\\n\\n3 ����̨����\\n\\n\\n\\n\\n�Ի�\\n\\n�켣\\n\\n\\n\\n���ظ���\\n�����\\n����ɣ���ʱ 6��10��\\nRound 67���ö����滮������ѡ�� UIA/MCP ֱ�ӿ��ƣ������ǽ������ȼӹ滮��ʾ��̽��ѡ�͡�\\n\\n�ƶ˹滮����δ�г��� MCP ������ƫ���ء���ȷ���� UIA ��·�������ؼ���/���ı�/��ֵ/���������ֱ֤�ӿ������ȡ�\\n\\nUIA ��·������Ч������ App ������ʵ����Ŀ����֤��ֱ����ֵ + ֱ�Ӷ��ء���\\n\\nUIA Ŀ����ѡ mcp���� set_text ��·���Ѳ���������Ҳ�Խ����ı�������Ϊֻȡͬ�����ݡ�\\n\\n������Ч������ App ���ܡ����� + ��ȡ��Ŀ�꣬��֤�ɾ��ı���\\n\\nUIA �ѱ�����ѡ�ͣ�����/��ȡĿ��� done attempts1 arm=mcp��ValuePattern д�롢���� UIA_GOAL_OK���鵵���Ž���\\n\\nquick �ع� mcp �׼� false�����ĸ�����ʧ�ܡ�\\n\\ndesktop_uia ʧ���ǲ��� Notepad ���ڵ��� read_before ����ԭʼ���ݡ����սű��Ȱ�Ŀ���ļ�������� Notepad��\\n\\n���ԣ����������Ѿ���ֻ�ǡ����ߴ��ڡ������������滮��������ѡ��ԭ��ֱ�ӿ��ơ�\\n\\n1. �滮���Ѹ�Ϊ UIA ����\\n�����\\n\\n\\n�����滮��ʾ��\\n  Windows �ؼ����� mcp_call sa-desktop.desktop_ui_*\\n  ����ֻ��Ϊ UIA ������ʱ�Ļ���\\n\\n����ȷ���� UIA ��·����\\n  ��ȡ���� X �Ŀؼ� �� desktop_ui_tree\\n  ��ȡ���� X ���ı� �� desktop_ui_get_text\\n  ���ô��� X ���ı�Ϊ Y �� desktop_ui_set_text\\n  ������� X ��\", \"autonomy\": {\"state\": \"idle\", \"goal\": null, \"running\": null}, \"verified\": true}"
  },
- "ocr": {
+ "uia": {
   "ok": true,
-  "answer": "【第 1 页】\n此电脑\n句乐部\n荣耀猎人智控游戏中心.exe\nFlash中心\n百度网盘\nWin解压缩\n腾讯会议\nMicrosoft Edge\n荣耀电脑管家\n下载\n游戏娱乐\nVMware Workstati...\ngnirehtet\n\n回收站\n网络\nHHGamin...\nOffice激活指导\n新机用户手册\nNVIDIA\nCCtalk\nFirefox.exe\n\ni_des\nmcp_chain.txt\nmcp_chain2.1\n无标题\nmcp_ui_test1\nr68_uia.txt\nmcp_ui_aco\nmcp_(\nFile\n编辑\n查看\nH1\nB\nI\nS\nG\n田\nA\nMCP_CHAIN_SCRIPT_OK_20261129\n\n行 1, 列 1\n29 个字符\n纯文本\n100%\nWindows (CRLF)\nUTF-8\n\napp后端设计 — DeepSe\nmcp_chain_script.txt - N\n中\n拼\n97%\n20:38\n2026/11/29"
+  "answer": "{\"ok\": true, \"verified\": true, \"text\": \"MCP_CHAIN_SCRIPT_OK_20261129\\r\", \"control\": {\"name\": \"文本编辑器\", \"type\": \"DocumentControl\", \"automation_id\": \"\", \"class\": \"RichEditD2DPT\", \"rect\": [154, 226, 1362, 898]}}"
  },
- "clipboard": {
-  "ok": true,
-  "answer": "已执行 shell：\n��DSH�Ĵ�����С������ôû�л�ԭ��ȥ\n"
- },
+ "uia_token": true,
+ "context_ok": true,
+ "background_verified": true,
  "restored_windows": 1,
  "file_ok": true,
- "ocr_token": true,
+ "ocr_token": false,
  "clipboard_token": false,
  "shot_ok": true,
+ "background_ok": true,
  "ok": true
 }

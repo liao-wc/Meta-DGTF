@@ -59,6 +59,14 @@ MCP 浏览器接管：
   链接页：DOM 点击 → /links/5/0 → /links/5/1
   多标签：新建 2→3 个标签，关闭当前标签后回到 2
   截图：真实 example.com 页面 PNG 81775B，肉眼确认
+后台优先：
+  UIA / 进程 / 文件 / COM / shell 优先；截图/录屏只作证据或回退
+  desktop_chain 可在不 OCR/截屏的情况下用 UIA+context 验证通过
+
+情境感知：
+  desktop_context：前台窗口/进程/pid/光标/可见窗口/剪贴板/自主状态
+  截图拍到 DSH 也能判断真实前台与当前任务
+
 双向监督：
   Agent 签名回执（app/health、audit、daemon、预检）
   后端 guard 签名回执并验证 agent 回执

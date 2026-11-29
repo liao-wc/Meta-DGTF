@@ -721,6 +721,89 @@ def _window(args):
     return st
 
 
+
+# ── 情境感知：前台窗口/进程/光标/可见窗口/当前 Agent 状态 ─────────
+def _context(args):
+    import ctypes
+    import json as _json
+    import subprocess
+    from ctypes import wintypes
+    from pathlib import Path as _P
+    user32 = ctypes.windll.user32
+    out = {"ok": True}
+    try:
+        hwnd = int(user32.GetForegroundWindow())
+        n = user32.GetWindowTextLengthW(hwnd)
+        buf = ctypes.create_unicode_buffer(n + 1)
+        user32.GetWindowTextW(hwnd, buf, n + 1)
+        pid = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        rect = wintypes.RECT()
+        user32.GetWindowRect(hwnd, ctypes.byref(rect))
+        info = {"hwnd": hwnd, "title": buf.value or "", "pid": int(pid.value),
+                "rect": [int(rect.left), int(rect.top),
+                         int(rect.right), int(rect.bottom)]}
+        try:
+            import psutil
+            pr = psutil.Process(int(pid.value))
+            info["process"] = pr.name()
+            info["exe"] = pr.exe()
+        except Exception:  # noqa: BLE001
+            pass
+        out["foreground"] = info
+    except Exception as exc:  # noqa: BLE001
+        out["foreground"] = {"error": "%s: %s" % (
+            type(exc).__name__, str(exc)[:160])}
+    try:
+        pt = wintypes.POINT()
+        user32.GetCursorPos(ctypes.byref(pt))
+        out["cursor"] = {"x": int(pt.x), "y": int(pt.y)}
+    except Exception:  # noqa: BLE001
+        out["cursor"] = {}
+    wins = []
+
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def _enum(hwnd, _lp):
+        if not user32.IsWindowVisible(hwnd):
+            return True
+        n = user32.GetWindowTextLengthW(hwnd)
+        if n <= 0:
+            return True
+        b = ctypes.create_unicode_buffer(n + 1)
+        user32.GetWindowTextW(hwnd, b, n + 1)
+        t = b.value or ""
+        if t.strip():
+            wins.append({"hwnd": int(hwnd), "title": t[:200],
+                         "foreground": int(hwnd) == int(
+                             user32.GetForegroundWindow())})
+        return True
+
+    try:
+        user32.EnumWindows(_enum, 0)
+    except Exception:  # noqa: BLE001
+        pass
+    out["windows"] = wins[:20]
+    try:
+        r = subprocess.run(
+            ["powershell", "-NoProfile", "-Command", "Get-Clipboard -Raw"],
+            capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=4)
+        out["clipboard_head"] = (r.stdout or "").strip()[:1000]
+    except Exception:  # noqa: BLE001
+        out["clipboard_head"] = ""
+    try:
+        st = _json.loads((_P(__file__).resolve().parents[2] /
+                          "dgtf_memory" / "autonomy" / "status.json")
+                         .read_text(encoding="utf-8"))
+        out["autonomy"] = {"state": st.get("state"),
+                           "goal": (st.get("goal") or {}).get("title"),
+                           "running": st.get("running")}
+    except Exception:  # noqa: BLE001
+        out["autonomy"] = {}
+    out["verified"] = True
+    return out
+
+
 def _register():
     rows = [
         ("desktop_windows", "列出本机窗口", {}, (), _windows),
@@ -737,6 +820,8 @@ def _register():
         ("desktop_ui_click", "UI Automation 直接点击控件",
          {"title": {"type": "string"}, "name": {"type": "string"},
           "automation_id": {"type": "string"}}, ("title",), _ui_click),
+        ("desktop_context", "情境感知：前台窗口/进程/光标/可见窗口/剪贴板/自主状态",
+         {}, (), _context),
         ("desktop_window", "窗口生命周期：open/close/minimize/maximize/restore/activate/state/list",
          {"action": {"type": "string"}, "title": {"type": "string"},
           "app": {"type": "string"}, "path": {"type": "string"},

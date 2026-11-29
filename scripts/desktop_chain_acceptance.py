@@ -24,7 +24,10 @@ def main() -> int:
         r = c.call_tool(name, args or {})
         out = r.get("output", "")
         try:
-            ans = str(json.loads(out).get("answer") or "")
+            _d = json.loads(out)
+            ans = str(_d.get("answer") or "")
+            if not ans:
+                ans = str(out)
         except Exception:
             ans = str(out)
         return {"ok": bool(r.get("ok")), "answer": ans}
@@ -53,7 +56,7 @@ def main() -> int:
                             or "deepseek harness" in low
                             or low.strip() == "dsh"
                             or "deepseek" in low and "harness" in low):
-                        user32.ShowWindowAsync(hwnd, SW_MINIMIZE)
+                        user32.ShowWindow(hwnd, SW_MINIMIZE)
                         _minimized.append(int(hwnd))
             return True
 
@@ -91,21 +94,60 @@ def main() -> int:
                     time.sleep(1.2)
                 except Exception:  # noqa: BLE001
                     pass
-                out["capture"] = call("desktop_capture", {"path": str(shot)})
-                out["ocr"] = call("desktop_ocr", {"path": str(shot)})
-                # 前台竞争时首个截屏可能落到 DSH/别的窗口；再给一次机会。
-                if TOKEN not in str(out["ocr"].get("answer") or ""):
-                    time.sleep(1.2)
-                    try:
-                        out["capture2"] = call("desktop_capture", {"path": str(shot)})
-                        out["ocr2"] = call("desktop_ocr", {"path": str(shot)})
-                        out["capture"], out["ocr"] = out["capture2"], out["ocr2"]
-                    except Exception:  # noqa: BLE001
-                        pass
-                call("desktop_hotkey", {"keys": ["ctrl", "a"]})
-                call("desktop_hotkey", {"keys": ["ctrl", "c"]})
-                out["clipboard"] = call("desktop_shell", {
-                    "command": 'powershell -NoProfile -Command "Get-Clipboard"'})
+                # 再强制把 Notepad 提到前台，并把 DSH/浏览器同步最小化一次。
+                try:
+                    import ctypes as _ct
+                    _u = _ct.windll.user32
+
+                    @_ct.WINFUNCTYPE(_ct.c_bool, _ct.c_void_p, _ct.c_void_p)
+                    def _enum2(hwnd, _lp):
+                        n = _u.GetWindowTextLengthW(hwnd)
+                        if n:
+                            b = _ct.create_unicode_buffer(n + 1)
+                            _u.GetWindowTextW(hwnd, b, n + 1)
+                            t = b.value or ""
+                            low = t.lower()
+                            if ("deepseek harness" in low or "edge" in low
+                                    or "http" in low or "example.com" in low):
+                                _u.ShowWindow(hwnd, 6)
+                            if "mcp_chain_script" in low:
+                                _u.ShowWindow(hwnd, 9)
+                                _u.SetForegroundWindow(hwnd)
+                                _u.BringWindowToTop(hwnd)
+                        return True
+
+                    _u.EnumWindows(_enum2, 0)
+                    time.sleep(0.8)
+                except Exception:  # noqa: BLE001
+                    pass
+                # ★ 后台优先：先用 UIA 直接读文本 + context 判断情境；
+                #   只有 UIA 拿不到时才退回截屏/OCR。
+                out["context"] = call("desktop_context", {})
+                out["uia"] = call("desktop_ui_get_text",
+                                  {"title": m.group(1)})
+                _uia_tok = TOKEN in str(out["uia"].get("answer") or "")
+                out["uia_token"] = _uia_tok
+                out["context_ok"] = ("mcp_chain_script" in
+                                     str(out["context"].get("answer") or ""))
+                out["background_verified"] = bool(_uia_tok)
+                if not _uia_tok:
+                    out["capture"] = call("desktop_capture", {"path": str(shot)})
+                    out["ocr"] = call("desktop_ocr", {"path": str(shot)})
+                    # 前台竞争时首个截屏可能落到 DSH/别的窗口；再给一次机会。
+                    if TOKEN not in str(out["ocr"].get("answer") or ""):
+                        time.sleep(1.2)
+                        try:
+                            out["capture2"] = call("desktop_capture",
+                                                   {"path": str(shot)})
+                            out["ocr2"] = call("desktop_ocr", {"path": str(shot)})
+                            out["capture"], out["ocr"] = (
+                                out["capture2"], out["ocr2"])
+                        except Exception:  # noqa: BLE001
+                            pass
+                    call("desktop_hotkey", {"keys": ["ctrl", "a"]})
+                    call("desktop_hotkey", {"keys": ["ctrl", "c"]})
+                    out["clipboard"] = call("desktop_shell", {
+                        "command": 'powershell -NoProfile -Command "Get-Clipboard"'})
     finally:
         c.close()
         # 还原测试期间最小化的窗口（DSH/Edge），即使中途失败也执行。
@@ -128,9 +170,14 @@ def main() -> int:
     out["ocr_token"] = "ocr" in out and TOKEN in out["ocr"].get("answer", "")
     out["clipboard_token"] = ("clipboard" in out and
                               TOKEN in out["clipboard"].get("answer", ""))
+    out["uia_token"] = bool(out.get("uia_token"))
     out["shot_ok"] = shot.is_file() and shot.stat().st_size > 1000
-    out["ok"] = bool(out["file_ok"] and out["shot_ok"]
-                     and (out["ocr_token"] or out["clipboard_token"]))
+    out["background_ok"] = bool(out.get("uia_token")
+                                or out.get("context_ok"))
+    # 后台证据优先；截图只是可选证据，不强制。
+    out["ok"] = bool(out["file_ok"] and out["background_ok"]
+                     and (out["uia_token"] or out["ocr_token"]
+                          or out["clipboard_token"]))
     dst = Path(str(ROOT / "docs" / "reports")) / (
         "desktop_chain_acceptance_20261129" + ".json")
     dst.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")

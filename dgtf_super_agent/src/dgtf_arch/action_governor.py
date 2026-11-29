@@ -490,6 +490,12 @@ def fast_plan(task: str):
     # 桌面截屏/OCR
     if re.search(r"(识别屏幕|屏幕文字|OCR|读取屏幕)", t, re.I):
         return {"tool": "screen_ocr", "args": {}, "reason": "fast:screen_ocr"}
+    # 情境感知快路径：现在在做什么 / 当前窗口 / 环境上下文
+    if re.search(r"(现在在做什么|当前窗口是什么|看看我在做什么|环境上下文|当前上下文)", t):
+        return {"tool": "mcp_call",
+                "args": {"server": "sa-desktop", "tool": "desktop_context",
+                         "arguments": {}},
+                "reason": "fast:desktop_context"}
     # 录屏快路径：录屏 N 秒 / 开始录屏 / 停止录屏
     m = re.search(r"录屏\s*(\d+)\s*秒", t)
     if m:
@@ -819,6 +825,9 @@ def _tool_playbook_hint(max_tools: int = 30) -> str:
             if not _rows:
                 return ""
             _lines = ["本机操作手册（熟记并按需选择）："]
+            for _pr in list(_d.get("principles") or [])[:5]:
+                _lines.append("原则：" + str(_pr))
+            _lines.append("工具：")
             for _t in _rows[:max_tools]:
                 _ex = ""
                 try:
@@ -1027,8 +1036,9 @@ def plan_action(task: str, ctx: dict):
         "操作 Windows 桌面控件时，优先用 mcp_call："
         "server=sa-desktop，tool=desktop_ui_tree/desktop_ui_get_text/"
         "desktop_ui_set_text/desktop_ui_click/desktop_process/"
-        "desktop_cmd/desktop_pwsh/desktop_run/desktop_office；"
-        "不要先截屏，截屏只作为 UIA 不可用时的回退。"
+        "desktop_cmd/desktop_pwsh/desktop_run/desktop_office/desktop_context；"
+        "默认后台优先：能 UIA/进程/文件/COM/shell/HTTP 完成就不要前台截图或坐标点击；"
+        "截图/录屏只作为证据或后台确实做不到时的回退，不要一上来就截屏。"
         "拿不准正确动作时 tool 输出空字符串，不要猜。")
     try:
         import os as _os
@@ -1663,6 +1673,11 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
                         _inner.get("app"), _inner.get("action"),
                         _inner.get("read_back") or _inner.get("value")
                         or _inner.get("name") or ""))[:1000]
+                elif _tn == "desktop_context":
+                    _fg = _inner.get("foreground") or {}
+                    _summary = "前台 %s（%s，pid=%s）；窗口 %s 个" % (
+                        _fg.get("title") or "?", _fg.get("process") or "?",
+                        _fg.get("pid"), len(_inner.get("windows") or []))
                 elif _tn == "desktop_record":
                     _summary = "录屏 %s：%s，%s bytes" % (
                         _inner.get("action"), _inner.get("path"),
@@ -1821,6 +1836,7 @@ def handle(task: str, ctx: dict):
             "部署", "构建", "编译", "测试", "整理", "清理", "批量", "查一下",
             "截屏", "截图", "屏幕", "窗口", "点击", "单击", "双击",
             "输入文字", "输入", "键入", "打字", "按键", "快捷键", "启动应用", "列出", "控件", "按钮", "界面", "视觉", "找到", "关闭浏览器", "录制", "回放",
+            "现在在做什么", "当前窗口", "当前上下文", "环境上下文", "看看我在做什么",
             "打开应用", "桌面",
             "扫描", "盘点", "统计", "分类", "清单", "待修复",
             "恢复", "修复", "收敛", "排查", "巡检", "检查", "守护",
