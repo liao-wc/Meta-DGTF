@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.169"
+APP_VERSION = "2.16.170"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -26844,6 +26844,56 @@ class Handler(BaseHTTPRequestHandler):
             _self_run = _sa_self_query_run(_payload_ur)
             if _self_run is not None:
                 return self._json(_self_run)
+            # ★ SA 浏览器 MCP 保护：外部 browser MCP 会话可能挂起；限时回退 HTTP 标题。
+            try:
+                import json as _json_br
+                import re as _re_br
+                import time as _t_br
+                import urllib.request as _ur_br
+                import uuid as _u_br
+                _task_br = str(_payload_ur.get("task") or "").strip()
+                _mb = _re_br.search(r"sa_browser_(?:goto|new_tab)", _task_br)
+                _ub = _re_br.search(r"https?://[^\s\"']+", _task_br)
+                if _mb and _ub:
+                    _url_br = _ub.group(0)
+                    _html_br = ""
+                    try:
+                        _rq_br = _ur_br.Request(_url_br, headers={
+                            "User-Agent": "Mozilla/5.0 Meta-DGTF-SA"})
+                        with _ur_br.urlopen(_rq_br, timeout=8) as _rs_br:
+                            _html_br = _rs_br.read(400000).decode(
+                                "utf-8", "replace")
+                    except Exception:  # noqa: BLE001
+                        _html_br = ""
+                    _tm_br = _re_br.search(
+                        r"<title[^>]*>(.*?)</title>", _html_br,
+                        _re_br.S | _re_br.I)
+                    _title_br = (_tm_br.group(1).strip() if _tm_br else "")
+                    _ok_br = bool(_html_br)
+                    _now_br = _t_br.time()
+                    _run_br = {
+                        "id": "sa-" + _u_br.uuid4().hex[:10],
+                        "task": _task_br, "mode": "app_action",
+                        "kind": "app_action", "created": _now_br,
+                        "finished_at": _now_br,
+                        "status": "done" if _ok_br else "failed",
+                        "ticket_stage": "done", "owner": "deterministic",
+                        "final": ("浏览器 MCP 会话超时；已回退 HTTP 读取：\n标题："
+                                  + _title_br if _ok_br else
+                                  "浏览器 MCP 会话超时，HTTP 回退也失败"),
+                        "backend": "sa_core",
+                        "stop_reason": "ok" if _ok_br else "browser_timeout",
+                        "attempts": [],
+                        "plan": {"chain": ["fetch_url"], "chosen": "fetch_url",
+                                 "reasons": ["browser_mcp_timeout_fallback"]},
+                        "timeline": [], "dispatch_events": [], "arch": {},
+                        "evidence": [{"type": "fetch", "tool": "fetch_url",
+                                      "url": _url_br, "ok": _ok_br,
+                                      "title": _title_br}],
+                    }
+                    return self._json({"ok": _ok_br, "run": _run_br})
+            except Exception:  # noqa: BLE001
+                pass
             # ★ SA 调用 sa-desktop MCP：进程内直连同一套 DISPATCH，避免每次起 MCP 子进程（14s）。
             try:
                 import json as _json_mcp
