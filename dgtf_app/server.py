@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.145"
+APP_VERSION = "2.16.146"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -7478,6 +7478,7 @@ def _sa_direct_capability_run(payload: dict):
         return None
     _rid = "sa-" + _u.uuid4().hex[:10]
     _now = _t.time()
+    _meta = dict(r.get("meta") or {})
     _run = {
         "id": _rid, "task": task, "mode": "dispatch", "kind": "dispatch",
         "created": _now, "finished_at": _now,
@@ -7491,6 +7492,9 @@ def _sa_direct_capability_run(payload: dict):
         "arch": {}, "timeline": [], "dispatch_events": [],
         "evidence": r.get("evidence") or [],
         "session_id": c["session_id"],
+        "meta": _meta,
+        "planner_arm": _meta.get("planner_arm"),
+        "planner_model": _meta.get("planner_model"),
     }
     try:
         _sa_async_save(_normalize_sa_run(_run))

@@ -1,6 +1,6 @@
 {
  "schema": "meta_dgtf.regression.v1",
- "at": "2026-11-29T10:41:16",
+ "at": "2026-11-29T11:22:44",
  "mode": "quick",
  "ok": true,
  "runs": [
@@ -8,8 +8,8 @@
    "name": "pytest-mcp-autonomy",
    "ok": true,
    "code": 0,
-   "seconds": 4.1,
-   "tail": ".....................................                                    [100%]\n============================== warnings summary ===============================\nC:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14\n  C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.\n  The CallSpec2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n37 passed, 1 warning in 2.29s\n"
+   "seconds": 3.9,
+   "tail": ".....................................                                    [100%]\n============================== warnings summary ===============================\nC:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14\n  C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.\n  The CallSpec2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n37 passed, 1 warning in 1.92s\n"
   },
   {
    "name": "backend-resilience",
@@ -22,7 +22,7 @@
    "name": "mcp-acceptance-suite",
    "ok": true,
    "code": 0,
-   "seconds": 14.8,
+   "seconds": 14.0,
    "tail": "{\n \"external_client\": {\n  \"ok\": true,\n  \"tools\": 11\n },\n \"app_sa\": {\n  \"ok\": true,\n  \"count\": 38\n },\n \"app_desktop\": {\n  \"ok\": true,\n  \"count\": 15\n },\n \"desktop_chain\": {\n  \"ok\": true,\n  \"ocr_token\": true\n },\n \"ok\": true\n}\n"
   },
   {
@@ -30,13 +30,13 @@
    "ok": true,
    "code": 0,
    "seconds": 1.8,
-   "tail": "{\n \"goals\": {\n  \"ok\": true,\n  \"count\": 564,\n  \"unique_ids\": 564,\n  \"statuses\": {\n   \"pending\": 0,\n   \"active\": 0,\n   \"done\": 400,\n   \"failed\": 164,\n   \"blocked\": 0\n  }\n },\n \"memory\": {\n  \"ok\": true,\n  \"lines\": 1580,\n  \"valid\": 1580\n },\n \"lesson_index\": {\n  \"ok\": true,\n  \"count\": 513\n },\n \"audit\": {\n  \"ok\": true,\n  \"rows\": 6719,\n  \"broken\": []\n },\n \"app\": {\n  \"ok\": true,\n  \"warnings\": []\n },\n \"ok\": true\n}\n"
+   "tail": "{\n \"goals\": {\n  \"ok\": true,\n  \"count\": 577,\n  \"unique_ids\": 577,\n  \"statuses\": {\n   \"pending\": 2,\n   \"active\": 1,\n   \"done\": 409,\n   \"failed\": 165,\n   \"blocked\": 0\n  }\n },\n \"memory\": {\n  \"ok\": true,\n  \"lines\": 1593,\n  \"valid\": 1593\n },\n \"lesson_index\": {\n  \"ok\": true,\n  \"count\": 526\n },\n \"audit\": {\n  \"ok\": true,\n  \"rows\": 6928,\n  \"broken\": []\n },\n \"app\": {\n  \"ok\": true,\n  \"warnings\": []\n },\n \"ok\": true\n}\n"
   },
   {
    "name": "health-patrol",
    "ok": true,
    "code": 0,
-   "seconds": 3.4,
+   "seconds": 3.3,
    "tail": "{\"ok\": true, \"version\": \"2.16.145\", \"warnings\": []}\n{\"ok\": true, \"version\": \"2.16.145\", \"warnings\": []}\n{\"ok\": true, \"version\": \"2.16.145\", \"warnings\": []}\n{\"ok\": true, \"samples\": 3, \"versions\": [\"2.16.145\"]}\n"
   },
   {
@@ -44,7 +44,7 @@
    "ok": true,
    "code": 0,
    "seconds": 0.2,
-   "tail": "{\n \"ok\": true,\n \"doc\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\docs\\\\reports\\\\SA_FINAL_ACCEPTANCE_20261129.md\",\n \"refs\": 34,\n \"missing\": []\n}\n"
+   "tail": "{\n \"ok\": true,\n \"doc\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\docs\\\\reports\\\\SA_FINAL_ACCEPTANCE_20261129.md\",\n \"refs\": 35,\n \"missing\": []\n}\n"
   }
  ]
 }
