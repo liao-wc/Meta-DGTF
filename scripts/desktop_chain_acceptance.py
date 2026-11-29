@@ -29,8 +29,9 @@ def main() -> int:
             ans = str(out)
         return {"ok": bool(r.get("ok")), "answer": ans}
     out = {}
-    # 测试前置：最小化浏览器窗口，避免前台浏览器覆盖 Notepad 截屏；
-    # 只最小化，不关闭用户浏览器。
+    _minimized = []
+    # 测试前置：临时最小化浏览器/DSH，避免覆盖 Notepad 截屏；
+    # 测试结束在 finally 里恢复原窗口，不能把用户窗口留在最小化。
     try:
         import ctypes
         from ctypes import wintypes
@@ -53,6 +54,7 @@ def main() -> int:
                             or low.strip() == "dsh"
                             or "deepseek" in low and "harness" in low):
                         user32.ShowWindowAsync(hwnd, SW_MINIMIZE)
+                        _minimized.append(int(hwnd))
             return True
 
         user32.EnumWindows(_enum, 0)
@@ -106,11 +108,21 @@ def main() -> int:
                     "command": 'powershell -NoProfile -Command "Get-Clipboard"'})
     finally:
         c.close()
+        # 还原测试期间最小化的窗口（DSH/Edge），即使中途失败也执行。
+        try:
+            import ctypes
+            _u = ctypes.windll.user32
+            for _h in _minimized:
+                _u.ShowWindowAsync(_h, 9)  # SW_RESTORE
+            time.sleep(0.5)
+        except Exception:  # noqa: BLE001
+            pass
     subprocess.run(["powershell", "-NoProfile", "-Command",
                     "Get-CimInstance Win32_Process | Where-Object {$_.Name -match 'Notepad' "
                     "-and $_.CommandLine -match 'mcp_chain_script'} | "
                     "ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"],
                    capture_output=True, text=True)
+    out["restored_windows"] = len(_minimized)
     out["file_ok"] = target.is_file() and target.read_text(
         encoding="utf-8", errors="replace").strip() == TOKEN
     out["ocr_token"] = "ocr" in out and TOKEN in out["ocr"].get("answer", "")
