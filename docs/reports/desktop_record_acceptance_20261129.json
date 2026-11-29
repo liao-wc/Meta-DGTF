@@ -1,12 +1,12 @@
 {
  "ok": true,
  "clip_ok": true,
- "clip_bytes": 452478,
+ "clip_bytes": 513788,
  "region_ok": true,
  "region_bytes": 20342,
  "start_ok": true,
  "status_recording": true,
  "stop_ok": true,
  "long_path": "D:\\Meta-DGTF-道生三阶模型\\tmp\\r70_rec_long.ts",
- "long_bytes": 591072
+ "long_bytes": 886420
 }

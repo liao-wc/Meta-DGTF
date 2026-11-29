@@ -1,6 +1,6 @@
 {
  "schema": "meta_dgtf.regression.v1",
- "at": "2026-11-29T22:59:40",
+ "at": "2026-11-29T23:05:43",
  "mode": "quick",
  "ok": true,
  "runs": [
@@ -8,42 +8,42 @@
    "name": "pytest-mcp-autonomy",
    "ok": true,
    "code": 0,
-   "seconds": 6.3,
-   "tail": "............................................                             [100%]\n============================== warnings summary ===============================\nC:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14\n  C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.\n  The CallSpec2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n44 passed, 1 warning in 4.17s\n"
+   "seconds": 5.2,
+   "tail": "............................................                             [100%]\n============================== warnings summary ===============================\nC:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14\n  C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.\n  The CallSpec2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n44 passed, 1 warning in 3.51s\n"
   },
   {
    "name": "backend-resilience",
    "ok": true,
    "code": 0,
-   "seconds": 1.9,
+   "seconds": 2.5,
    "tail": " search hits dnt\nPASS memory hit stats\nPASS retry hint stats\nPASS hybrid mode stats\nPASS hybrid latency stats\nPASS hybrid first-arm stats\nPASS planner arm stats\nPASS planner token stats\nPASS planner recent window stats\nPASS memory window length configurable\nPASS lesson index survives memory truncation\nPASS lesson index search fallback\nPASS memory decay stats\nPASS optional backend local arithmetic\nPASS optional backend local refuses chat\nPASS optional backend extracts long-task arithmetic\nPASS audit chain append+verify\nPASS goal store stale finish keeps goals\nPASS goal store stale next_ready reloads\nPASS autonomy tick guard exclusive\nPASS autonomy tick guard reacquire\nPASS hybrid evidence-first priority\nPASS followup after read for replace\nPASS no followup for pure read\nPASS full access overwrite allowed\nPASS workspace write existing needs approval\nPASS planner extracts retry hints\nPASS windows PATH refresh\nPASS multi-command plan keeps steps\nPASS runner retrieves memory lessons\nPASS memory token search on long task\nPASS stale active goal recovered\nPASS recovered goal not active\nPASS orphan in memory\nPASS orphan interrupted\nPASS orphan live false\nBACKEND RESILIENCE PASS 73 / FAIL 0\n"
   },
   {
    "name": "mcp-acceptance-suite",
    "ok": true,
    "code": 0,
-   "seconds": 85.5,
-   "tail": "ePattern\"\n },\n \"desktop_office\": {\n  \"ok\": true,\n  \"excel_read\": \"R68_EXCEL_ACCEPT\",\n  \"word_read\": \"R68_WORD_ACCEPT\\r\"\n },\n \"desktop_record\": {\n  \"ok\": true,\n  \"clip_bytes\": 462706,\n  \"long_bytes\": 595772\n },\n \"closed_loop\": {\n  \"ok\": true,\n  \"file_write_verified\": true,\n  \"cmd_verified\": true\n },\n \"mutual_supervision\": {\n  \"ok\": true,\n  \"agent_report_ok\": true,\n  \"backend_record_ok\": true\n },\n \"desktop_context\": {\n  \"ok\": true,\n  \"foreground\": \"app后端设计 — DeepSeek Harness\",\n  \"windows_n\": 5\n },\n \"evolution\": {\n  \"ok\": true,\n  \"generation\": 9,\n  \"desktop_count\": 24\n },\n \"cloud_arm\": {\n  \"ok\": true,\n  \"direct_model\": \"deepseek-chat\",\n  \"direct_tokens\": 59,\n  \"plan_arm\": \"cloud\",\n  \"plan_tokens\": 1260\n },\n \"browser_internet\": {\n  \"ok\": true,\n  \"tools\": 0,\n  \"title\": \"Example Domain\",\n  \"url\": \"https://example.com/\"\n },\n \"desktop_parallel\": {\n  \"ok\": true,\n  \"count\": 3,\n  \"window_count\": 6,\n  \"process_count\": 30\n },\n \"hybrid_shared_task\": {\n  \"ok\": true,\n  \"task_id\": \"hb-79ed869d22\",\n  \"det\": \"match\",\n  \"cloud\": \"match\",\n  \"cloud_tokens\": 644\n },\n \"hybrid_file\": {\n  \"ok\": true,\n  \"task_id\": \"hb-8124f4ae8f\",\n  \"det\": \"match\",\n  \"cloud\": \"match\",\n  \"reassigned\": false\n },\n \"ok\": true\n}\n"
+   "seconds": 75.5,
+   "tail": "d\": \"R68_WORD_ACCEPT\\r\"\n },\n \"desktop_record\": {\n  \"ok\": true,\n  \"clip_bytes\": 513788,\n  \"long_bytes\": 886420\n },\n \"closed_loop\": {\n  \"ok\": true,\n  \"file_write_verified\": true,\n  \"cmd_verified\": true\n },\n \"mutual_supervision\": {\n  \"ok\": true,\n  \"agent_report_ok\": true,\n  \"backend_record_ok\": true\n },\n \"desktop_context\": {\n  \"ok\": true,\n  \"foreground\": \"app后端设计 — DeepSeek Harness\",\n  \"windows_n\": 6\n },\n \"evolution\": {\n  \"ok\": true,\n  \"generation\": 9,\n  \"desktop_count\": 24\n },\n \"cloud_arm\": {\n  \"ok\": true,\n  \"direct_model\": \"deepseek-chat\",\n  \"direct_tokens\": 59,\n  \"plan_arm\": \"cloud\",\n  \"plan_tokens\": 1251\n },\n \"browser_internet\": {\n  \"ok\": true,\n  \"tools\": 0,\n  \"title\": \"Example Domain\",\n  \"url\": \"https://example.com/\"\n },\n \"desktop_parallel\": {\n  \"ok\": true,\n  \"count\": 3,\n  \"window_count\": 6,\n  \"process_count\": 30\n },\n \"hybrid_shared_task\": {\n  \"ok\": true,\n  \"task_id\": \"hb-43c9671f13\",\n  \"det\": \"match\",\n  \"cloud\": \"match\",\n  \"cloud_tokens\": 701\n },\n \"hybrid_file\": {\n  \"ok\": true,\n  \"task_id\": \"hb-48e5595189\",\n  \"det\": \"match\",\n  \"cloud\": \"match\",\n  \"reassigned\": false\n },\n \"cleanup\": {\n  \"ok\": true,\n  \"removed_files\": 4,\n  \"closed_tabs\": 0,\n  \"closed_notepad\": 0\n },\n \"ok\": true\n}\n"
   },
   {
    "name": "storage-consistency",
    "ok": true,
    "code": 0,
-   "seconds": 1.2,
-   "tail": "{\n \"goals\": {\n  \"ok\": true,\n  \"count\": 804,\n  \"unique_ids\": 804,\n  \"statuses\": {\n   \"pending\": 0,\n   \"active\": 0,\n   \"done\": 636,\n   \"failed\": 168,\n   \"blocked\": 0\n  }\n },\n \"memory\": {\n  \"ok\": true,\n  \"lines\": 2006,\n  \"valid\": 2006\n },\n \"lesson_index\": {\n  \"ok\": true,\n  \"count\": 939\n },\n \"audit\": {\n  \"ok\": true,\n  \"rows\": 14190,\n  \"broken\": []\n },\n \"app\": {\n  \"ok\": true,\n  \"warnings\": []\n },\n \"ok\": true\n}\n"
+   "seconds": 1.3,
+   "tail": "{\n \"goals\": {\n  \"ok\": true,\n  \"count\": 804,\n  \"unique_ids\": 804,\n  \"statuses\": {\n   \"pending\": 0,\n   \"active\": 0,\n   \"done\": 636,\n   \"failed\": 168,\n   \"blocked\": 0\n  }\n },\n \"memory\": {\n  \"ok\": true,\n  \"lines\": 2006,\n  \"valid\": 2006\n },\n \"lesson_index\": {\n  \"ok\": true,\n  \"count\": 939\n },\n \"audit\": {\n  \"ok\": true,\n  \"rows\": 14335,\n  \"broken\": []\n },\n \"app\": {\n  \"ok\": true,\n  \"warnings\": []\n },\n \"ok\": true\n}\n"
   },
   {
    "name": "health-patrol",
    "ok": true,
    "code": 0,
-   "seconds": 3.4,
+   "seconds": 3.3,
    "tail": "{\"ok\": true, \"version\": \"2.16.152\", \"warnings\": []}\n{\"ok\": true, \"version\": \"2.16.152\", \"warnings\": []}\n{\"ok\": true, \"version\": \"2.16.152\", \"warnings\": []}\n{\"ok\": true, \"samples\": 3, \"versions\": [\"2.16.152\"]}\n"
   },
   {
    "name": "doc-evidence",
    "ok": true,
    "code": 0,
-   "seconds": 0.1,
+   "seconds": 0.2,
    "tail": "{\n \"ok\": true,\n \"doc\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\docs\\\\reports\\\\SA_FINAL_ACCEPTANCE_20261129.md\",\n \"refs\": 43,\n \"missing\": []\n}\n"
   }
  ]

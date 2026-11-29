@@ -1,6 +1,6 @@
 {
  "ok": true,
- "task_id": "hb-5a74212a83",
+ "task_id": "hb-43c9671f13",
  "goal": "验证当前桌面前台窗口在窗口列表中且两臂一致",
  "arms": {
   "local": true,
@@ -15,17 +15,17 @@
  "cloud": {
   "ok": true,
   "verdict": "match",
-  "reason": "两个臂的前台窗口标题一致（Meta-DGTF · 个人工作台…Microsoft Edge），窗口数量均为 6，窗口列表与顺序一致；context 与 windows 臂的矩形坐标仅有轻微取整差异（如 1543x823 与 1550x830），不影响一致性判定。",
+  "reason": "两个臂的前台窗口标题一致（Meta-DGTF · 个人工作台 和另外 3 个页面 - Liao - Microsoft Edge），窗口数量均为 6，窗口列表顺序与标题一致；仅前台窗口矩形存在 7px 级差异（[-7,-7,1543,823] 与 [-7,-7,1550,830]），属于边框或 DPI 取整差异，不影响结论。",
   "model": "deepseek-chat",
   "usage": {
-   "prompt_tokens": 600,
-   "completion_tokens": 75,
-   "total_tokens": 675,
+   "prompt_tokens": 599,
+   "completion_tokens": 102,
+   "total_tokens": 701,
    "prompt_tokens_details": {
     "cached_tokens": 0
    },
    "prompt_cache_hit_tokens": 0,
-   "prompt_cache_miss_tokens": 600
+   "prompt_cache_miss_tokens": 599
   }
  }
 }

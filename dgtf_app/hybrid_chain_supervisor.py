@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 WATCHDOG_SCRIPT = ROOT / "scripts" / "hybrid_chain_watchdog.py"
 STATE = ROOT / "dgtf_memory" / "hybrid_chain_watchdog_state.json"
 LOG = ROOT / "dgtf_memory" / "hybrid_chain_supervisor.log"
-SPAWN_LOG = ROOT / "dgtf_memory" / "hybrid_chain_watchdog_spawn.log"
+SPAWN_LOG = ROOT / "dgtf_memory" / "sa_chain_watchdog_spawn.log"
 STALE_S = 90.0
 COOLDOWN_S = 30.0
 _INTERVAL = 60.0
@@ -43,7 +43,9 @@ def _flag(name: str, default: str = "0") -> bool:
 
 
 def _state_path() -> Path:
-    return Path(os.getenv("DGTF_WB_WATCHDOG_STATE", str(STATE)))
+    return Path(os.getenv("DGTF_SA_WATCHDOG_STATE")
+                or os.getenv("DGTF_WB_WATCHDOG_STATE")
+                or str(STATE))
 
 
 def state_age(now: float | None = None) -> float | None:
@@ -59,7 +61,9 @@ def state_age(now: float | None = None) -> float | None:
 def _log(msg: str) -> None:
     line = time.strftime("%Y-%m-%d %H:%M:%S ") + str(msg)
     try:
-        path = Path(os.getenv("DGTF_WB_SUPERVISOR_LOG", str(LOG)))
+        path = Path(os.getenv("DGTF_SA_SUPERVISOR_LOG")
+                    or os.getenv("DGTF_WB_SUPERVISOR_LOG")
+                    or str(LOG))
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("a", encoding="utf-8") as f:
             f.write(line + "\n")
@@ -163,7 +167,7 @@ def start_thread(interval: float = _INTERVAL) -> dict:
                 time.sleep(_INTERVAL)
 
         t = threading.Thread(target=_loop, daemon=True,
-                             name="wb-chain-supervisor")
+                             name="sa-chain-supervisor")
         _THREAD = t
         t.start()
         _log("thread started interval=%ss pid=%s" % (_INTERVAL, os.getpid()))
