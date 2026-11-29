@@ -56,10 +56,11 @@ try:
     shot = ROOT / "docs" / "reports" / "app_ui_overview_20261129.png"
     d.save_screenshot(str(shot))
     out = {"ok": "存储一致性" in text and "goals" in text
-           and "操作预检" in text,
+           and "操作预检" in text and "双向监督" in text,
            "contains_storage": "存储一致性" in text,
            "contains_goals": "goals" in text,
            "contains_playbook": "操作预检" in text,
+           "contains_mutual": "双向监督" in text,
            "text": text[:1200],
            "screenshot": str(shot),
            "screenshot_bytes": shot.stat().st_size if shot.is_file() else 0}
