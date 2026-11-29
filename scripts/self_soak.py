@@ -42,32 +42,49 @@ def main() -> int:
     started = time.time()
     samples = []
     errors = 0
+    errors_detail = []
     max_active = 0
     min_pending = 10 ** 9
     end = started + total
+    def _take_sample():
+        a = _get("/api/autonomy/status")
+        s = _get("/api/self/status")
+        g = (a.get("goals") or {})
+        return {
+            "t": round(time.time() - started, 1),
+            "state": a.get("state"), "running": bool(a.get("running")),
+            "pending": int(g.get("pending") or 0),
+            "active": int(g.get("active") or 0),
+            "failed": int(g.get("failed") or 0),
+            "done": int(g.get("done") or 0),
+            "budget": (s.get("state") or {}).get("budget", {}).get("used"),
+            "journal": len(s.get("journal") or []),
+        }
+
     while time.time() < end:
-        try:
-            a = _get("/api/autonomy/status")
-            s = _get("/api/self/status")
-            g = (a.get("goals") or {})
-            active = int(g.get("active") or 0)
-            pending = int(g.get("pending") or 0)
-            max_active = max(max_active, active)
-            min_pending = min(min_pending, pending)
-            samples.append({
-                "t": round(time.time() - started, 1),
-                "state": a.get("state"), "running": bool(a.get("running")),
-                "pending": pending, "active": active,
-                "failed": int(g.get("failed") or 0),
-                "done": int(g.get("done") or 0),
-                "budget": (s.get("state") or {}).get("budget", {}).get("used"),
-                "journal": len(s.get("journal") or []),
-            })
-        except Exception as exc:  # noqa: BLE001
+        row = None
+        err = None
+        for _try in range(2):
+            try:
+                row = _take_sample()
+                if _try:
+                    row["retried"] = True
+                break
+            except Exception as exc:  # noqa: BLE001
+                err = exc
+                if _try == 0:
+                    time.sleep(2.0)
+        if row is not None:
+            max_active = max(max_active, int(row.get("active") or 0))
+            min_pending = min(min_pending, int(row.get("pending") or 0))
+            samples.append(row)
+        else:
             errors += 1
-            samples.append({"t": round(time.time() - started, 1),
-                            "error": "%s: %s" % (type(exc).__name__,
-                                                 str(exc)[:160])})
+            detail = {"t": round(time.time() - started, 1),
+                      "error": "%s: %s" % (type(err).__name__,
+                                           str(err)[:400])}
+            errors_detail.append(detail)
+            samples.append(detail)
         time.sleep(min(interval, max(0.1, end - time.time())))
     try:
         audit = _get("/api/self/status")
@@ -93,6 +110,7 @@ def main() -> int:
         "duration_s": round(time.time() - started, 1),
         "requested_s": total, "interval_s": interval,
         "samples": len(samples), "errors": errors,
+        "error_samples": errors_detail[-20:],
         "max_active": max_active, "min_pending": (None if min_pending == 10 ** 9 else min_pending),
         "failed_start": first.get("failed"), "failed_end": last.get("failed"),
         "failed_delta": ((last.get("failed") or 0) - (first.get("failed") or 0)
