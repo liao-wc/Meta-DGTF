@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -57,6 +58,61 @@ def _write_heartbeat(base: Path, **kw) -> None:
     rec.update(kw)
     _write_json(base / "dgtf_memory" / "autonomy" /
                 "guardian_heartbeat.json", rec)
+
+
+def _pid_alive(pid: int) -> bool:
+    if not int(pid or 0):
+        return False
+    try:
+        import psutil  # type: ignore
+        return bool(psutil.pid_exists(int(pid)))
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        if os.name == "nt":
+            import ctypes
+            h = ctypes.windll.kernel32.OpenProcess(0x1000, False, int(pid))
+            if not h:
+                return False
+            ctypes.windll.kernel32.CloseHandle(h)
+            return True
+        os.kill(int(pid), 0)
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _ensure_forever_daemon(base: Path, interval: float) -> dict:
+    """guard-only 看护真实自主 daemon：掉线时自动拉起。"""
+    auto = base / "dgtf_memory" / "autonomy"
+    hb = auto / "daemon_heartbeat.json"
+    if (auto / "STOP").exists():
+        return {"spawned": False, "reason": "stopped"}
+    try:
+        rec = json.loads(hb.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        rec = {}
+    pid = int(rec.get("pid") or 0)
+    age = time.time() - float(rec.get("ts") or 0)
+    limit = max(90.0, float(interval) * 4.0)
+    if pid and _pid_alive(pid):
+        # 进程活着但心跳旧：可能卡住，但不要起第二个 daemon 抢锁。
+        return {"spawned": False, "pid": pid, "age_s": round(age, 1),
+                "stale": bool(age > limit)}
+    try:
+        cmd = [sys.executable, str(Path(__file__).resolve()),
+               "--forever", "--interval", str(max(10.0, float(interval))),
+               "--root", str(base)]
+        flags = 0x08000000 if os.name == "nt" else 0
+        pr = subprocess.Popen(cmd, cwd=str(base), creationflags=flags,
+                              stdout=subprocess.DEVNULL,
+                              stderr=subprocess.DEVNULL,
+                              stdin=subprocess.DEVNULL)
+        return {"spawned": True, "pid": pr.pid,
+                "reason": "heartbeat_stale_or_dead", "age_s": round(age, 1)}
+    except Exception as exc:  # noqa: BLE001
+        return {"spawned": False, "error": "%s: %s" % (
+            type(exc).__name__, str(exc)[:160])}
 
 
 def main() -> int:
@@ -116,6 +172,7 @@ def main() -> int:
                 try:
                     s = _collect(str(base), check_app=True)
                     g = _sup(str(base), s)
+                    _auto_daemon = _ensure_forever_daemon(base, interval)
                     _sleep_s = _next_interval(interval, g)
                     _write_heartbeat(
                         base, ticks=n, stopped=False, interval=interval,
@@ -143,7 +200,8 @@ def main() -> int:
                         project_ok=(g.get("state") or {}).get("project_ok"),
                         project_anomalies=(g.get("state")
                                            or {}).get("project_anomalies"),
-                        lease_until=g.get("lease_until"))
+                        lease_until=g.get("lease_until"),
+                        auto_daemon=_auto_daemon)
                 except Exception as exc:  # noqa: BLE001
                     _write_heartbeat(base, ticks=n, interval=interval,
                                      error="%s: %s" % (
@@ -221,12 +279,6 @@ def main() -> int:
                         {"pid": os.getpid(), "ticks": n, "ts": time.time(),
                          "state": str(report.get("state") or "")},
                         ensure_ascii=False), encoding="utf-8")
-                except Exception:
-                    pass
-                try:
-                    _write_heartbeat(base, ticks=n, mode="loop",
-                                     stopped=False,
-                                     state=str(report.get("state") or ""))
                 except Exception:
                     pass
             time.sleep(max(1.0, a.interval or 10.0))
