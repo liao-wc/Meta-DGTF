@@ -1070,6 +1070,27 @@ def supervise(root=".", sensors: dict = None, launcher=None,
     st["project_ok"] = project.get("ok")
     _proj_anoms = project.get("anomalies") or []
     st["project_anomalies"] = [a.get("kind") for a in _proj_anoms][:12]
+    # ★ 2026-11-30 运维交接：维护任务新鲜度由总守护接管（只读检查 + 告警，6h 去重）。
+    #   检查项见 autonomy/ops_watch.py（五个维护动作最近一次落盘时间）。
+    try:
+        from . import ops_watch as _ops_watch
+        _ops = _ops_watch.collect(r)
+        st["ops_watch"] = _ops
+        _ops_seen = st.get("ops_alert_ts")
+        if not isinstance(_ops_seen, dict):
+            _ops_seen = {}
+        for _it in (_ops.get("issues") or []):
+            _okey = str(_it.get("name") or _it.get("kind") or "?")
+            if now - float(_ops_seen.get(_okey) or 0) >= 6 * 3600:
+                _alert(r, {"kind": "ops_watch", "severity": "med",
+                           "detail": _it.get("detail") or _okey})
+                actions.append({"action": "ops_watch_alert",
+                                "detail": _it.get("detail"), "ts": now})
+                _ops_seen[_okey] = now
+        st["ops_alert_ts"] = _ops_seen
+    except Exception as exc:  # noqa: BLE001
+        st["ops_watch"] = {"ok": False,
+                           "error": "%s: %s" % (type(exc).__name__, exc)}
     # 总守护巡检：安全闭环 + 提案修复（与 App autopilot 同一套安全策略）。
     _auto_cycle_client = autopilot_client
     _auto_cycle_ok = bool(
