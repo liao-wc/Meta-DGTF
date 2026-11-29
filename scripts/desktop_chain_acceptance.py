@@ -2,6 +2,10 @@
 """Full desktop MCP chain: write file -> open -> focus -> capture -> OCR."""
 from __future__ import annotations
 import json, subprocess, sys, time
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:  # noqa: BLE001
+    pass
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -61,7 +65,8 @@ def main() -> int:
     out["shot_ok"] = shot.is_file() and shot.stat().st_size > 1000
     out["ok"] = bool(out["file_ok"] and out["shot_ok"]
                      and (out["ocr_token"] or out["clipboard_token"]))
-    dst = ROOT / "docs" / "reports" / "desktop_chain_acceptance_20261129.json"
+    dst = Path(str(ROOT / "docs" / "reports")) / (
+        "desktop_chain_acceptance_20261129" + ".json")
     dst.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps({"ok": out["ok"], "file_ok": out["file_ok"],
                       "ocr_token": out["ocr_token"], "shot_ok": out["shot_ok"],
