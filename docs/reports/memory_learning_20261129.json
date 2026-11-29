@@ -1,78 +1,78 @@
 {
  "stats": {
   "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\autonomy\\memory.jsonl",
-  "total": 1380,
-  "done": 754,
-  "failed": 626,
-  "memory_hit_runs": 829,
-  "memory_hit_done": 671,
-  "memory_hit_rate": 0.8094,
-  "retry_hint_runs": 72,
-  "retry_hint_done": 17,
-  "retry_hint_rate": 0.2361,
-  "hybrid_runs": 692,
-  "hybrid_done": 606,
-  "hybrid_rate": 0.8757,
+  "total": 1839,
+  "done": 1171,
+  "failed": 668,
+  "memory_hit_runs": 1288,
+  "memory_hit_done": 1088,
+  "memory_hit_rate": 0.8447,
+  "retry_hint_runs": 94,
+  "retry_hint_done": 20,
+  "retry_hint_rate": 0.2128,
+  "hybrid_runs": 1144,
+  "hybrid_done": 1023,
+  "hybrid_rate": 0.8942,
   "hybrid_modes": {
    "engine_first": {
-    "runs": 305,
-    "done": 291,
-    "total_ms": 2776545,
-    "avg_ms": 9103.4
+    "runs": 373,
+    "done": 357,
+    "total_ms": 3651110,
+    "avg_ms": 9788.5
    },
    "deterministic_first": {
-    "runs": 128,
-    "done": 99,
-    "total_ms": 317548,
-    "avg_ms": 2480.8
+    "runs": 332,
+    "done": 290,
+    "total_ms": 2000077,
+    "avg_ms": 6024.3
    },
    "evidence_first": {
-    "runs": 35,
-    "done": 2,
-    "total_ms": 6846,
-    "avg_ms": 195.6
+    "runs": 55,
+    "done": 5,
+    "total_ms": 252758,
+    "avg_ms": 4595.6
    },
    "local_first": {
-    "runs": 8,
-    "done": 8,
-    "total_ms": 121122,
-    "avg_ms": 15140.2
+    "runs": 17,
+    "done": 17,
+    "total_ms": 229353,
+    "avg_ms": 13491.4
    },
    "mcp_first": {
-    "runs": 216,
-    "done": 206,
-    "total_ms": 344555,
-    "avg_ms": 1595.2
+    "runs": 367,
+    "done": 354,
+    "total_ms": 534323,
+    "avg_ms": 1455.9
    }
   },
   "hybrid_first_arms": {
    "engine": {
-    "runs": 348,
-    "done": 301,
-    "total_ms": 2904513,
-    "avg_ms": 8346.3
+    "runs": 445,
+    "done": 379,
+    "total_ms": 4133221,
+    "avg_ms": 9288.1
    },
    "deterministic": {
-    "runs": 128,
-    "done": 99,
-    "total_ms": 317548,
-    "avg_ms": 2480.8
+    "runs": 332,
+    "done": 290,
+    "total_ms": 2000077,
+    "avg_ms": 6024.3
    },
    "mcp": {
-    "runs": 216,
-    "done": 206,
-    "total_ms": 344555,
-    "avg_ms": 1595.2
+    "runs": 367,
+    "done": 354,
+    "total_ms": 534323,
+    "avg_ms": 1455.9
    }
   },
   "planner_arms": {
    "deterministic": {
-    "runs": 421,
-    "done": 362,
+    "runs": 709,
+    "done": 625,
     "tokens": 0,
-    "total_ms": 2909229,
+    "total_ms": 5412044,
     "avg_tokens": 0.0,
-    "avg_ms": 6910.3
+    "avg_ms": 7633.3
    },
    "local": {
     "runs": 6,
@@ -83,54 +83,69 @@
     "avg_ms": 33745.0
    },
    "cloud": {
-    "runs": 7,
-    "done": 7,
-    "tokens": 6504,
-    "total_ms": 11833,
-    "avg_tokens": 929.1,
-    "avg_ms": 1690.4
+    "runs": 19,
+    "done": 14,
+    "tokens": 22319,
+    "total_ms": 436745,
+    "avg_tokens": 1174.7,
+    "avg_ms": 22986.6
    },
    "mcp": {
-    "runs": 219,
-    "done": 210,
+    "runs": 371,
+    "done": 357,
     "tokens": 0,
-    "total_ms": 329384,
+    "total_ms": 502662,
     "avg_tokens": 0.0,
-    "avg_ms": 1504.0
+    "avg_ms": 1354.9
    }
   },
   "recent_planner_arms": {
    "mcp": {
-    "runs": 43,
-    "done": 37,
+    "runs": 71,
+    "done": 71,
     "tokens": 0,
-    "total_ms": 35022,
+    "total_ms": 81504,
     "avg_tokens": 0.0,
-    "avg_ms": 814.5
+    "avg_ms": 1147.9
    },
    "deterministic": {
-    "runs": 55,
-    "done": 35,
+    "runs": 26,
+    "done": 26,
     "tokens": 0,
-    "total_ms": 144731,
+    "total_ms": 278071,
     "avg_tokens": 0.0,
-    "avg_ms": 2631.5
+    "avg_ms": 10695.0
+   },
+   "cloud": {
+    "runs": 3,
+    "done": 0,
+    "tokens": 3553,
+    "total_ms": 203593,
+    "avg_tokens": 1184.3,
+    "avg_ms": 67864.3
    }
   },
   "decay_planner_arms": {
    "mcp": {
-    "runs": 43,
-    "done": 37,
-    "weight": 0.041239472677220286,
+    "runs": 71,
+    "done": 71,
+    "weight": 0.7077392527683588,
     "avg_tokens": 0.0,
-    "avg_ms": 806.4
+    "avg_ms": 1320.6
    },
    "deterministic": {
-    "runs": 55,
-    "done": 35,
-    "weight": 9.915690954198523,
+    "runs": 26,
+    "done": 26,
+    "weight": 8.347076560571768,
     "avg_tokens": 0.0,
-    "avg_ms": 2238.0
+    "avg_ms": 10108.7
+   },
+   "cloud": {
+    "runs": 3,
+    "done": 0,
+    "weight": 0.9449185726710003,
+    "avg_tokens": 1181.4,
+    "avg_ms": 65275.9
    }
   },
   "recent_window": 100,
@@ -138,14 +153,14 @@
  },
  "real_vs_retry": {
   "all": {
-   "runs": 1380,
-   "done": 754,
-   "rate": 0.5464
+   "runs": 1839,
+   "done": 1171,
+   "rate": 0.6368
   },
   "real": {
-   "runs": 1357,
-   "done": 752,
-   "rate": 0.5542
+   "runs": 1816,
+   "done": 1169,
+   "rate": 0.6437
   },
   "retry_prompt": {
    "runs": 23,
@@ -153,21 +168,21 @@
    "rate": 0.087
   },
   "empty_action": {
-   "runs": 499,
+   "runs": 531,
    "done": 0,
    "rate": 0.0
   },
   "effective": {
-   "runs": 879,
-   "done": 752,
-   "rate": 0.8555
+   "runs": 1306,
+   "done": 1169,
+   "rate": 0.8951
   }
  },
  "recent": {
   "rows": 500,
   "outcomes": {
-   "done": 440,
-   "failed": 60
+   "failed": 59,
+   "done": 441
   },
   "planner_arms": {
    "": 500
@@ -177,18 +192,18 @@
   }
  },
  "lessons": {
-  "count": 200,
+  "count": 133,
   "latest": [
-   "目标未通过：[suite] 失败回收用例；exec_failed",
-   "目标完成：[suite] 运行修补后探针",
-   "目标完成：[suite] 修补探针",
-   "目标完成：[suite] 写报告文件",
-   "目标完成：[suite] 写运行探针",
-   "目标完成：[suite] DSH 巡检",
-   "目标完成：[suite] TODO 扫描",
-   "目标完成：验证SA图表",
-   "目标完成：生成SA图表",
-   "目标未通过：生成SA图表；证据仅显示对多个JSON文档进行了文本修改（增删行），未体现生成SA（系统架构）图表的过程或结果。; 没有证据表明生成了可视化的图表文件或相关的架构描述。; 目标与证据内容不匹配。"
+   "目标完成：审查并收敛代码 TODO/FIXME",
+   "目标完成：周期daemon验证",
+   "目标完成：收敛工作区未提交变更并归档报告",
+   "目标未通过：建立报告一致性与证据链自动校验；exec_failed",
+   "目标完成：daemon2.16.146验证",
+   "目标完成：MCP吞吐-20",
+   "目标完成：MCP吞吐-19",
+   "目标完成：MCP吞吐-18",
+   "目标完成：MCP吞吐-17",
+   "目标完成：MCP吞吐-16"
   ]
  },
  "arm_windows": {}
