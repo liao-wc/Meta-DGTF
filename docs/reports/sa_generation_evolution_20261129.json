@@ -2,8 +2,8 @@
  "ok": true,
  "applied": true,
  "rolled_back": false,
- "generation": 6,
- "previous_generation": 5,
+ "generation": 8,
+ "previous_generation": 7,
  "steps": [
   {
    "id": "gap_snapshot",
@@ -27,12 +27,12 @@
    {
     "name": "action_governor",
     "ok": true,
-    "tail": "2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n20 passed, 1 warning in 1.21s\n"
+    "tail": "2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n20 passed, 1 warning in 1.48s\n"
    },
    {
     "name": "playbook_coverage",
     "ok": true,
-    "tail": "c2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 0.25s\n"
+    "tail": "c2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 0.32s\n"
    },
    {
     "name": "playbook_check",
@@ -42,16 +42,16 @@
    {
     "name": "mutual_watch",
     "ok": true,
-    "tail": "c2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n2 passed, 1 warning in 0.35s\n"
+    "tail": "c2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n2 passed, 1 warning in 0.47s\n"
    }
   ]
  },
  "gaps": {
   "schema": "meta_dgtf.evolution.gaps.v1",
-  "ts": 1795958239.2444506,
+  "ts": 1795960988.3376882,
   "inventory": {
    "schema": "meta_dgtf.evolution.inventory.v1",
-   "ts": 1795958239.1154273,
+   "ts": 1795960988.1771953,
    "desktop_tools": [
     "desktop_windows",
     "desktop_ui_tree",
@@ -279,12 +279,7 @@
    ],
    "count": 32
   },
-  "guard_anomalies": [
-   "selenium_automation",
-   "bge_duplicate",
-   "external_automation_unresolved",
-   "evidence_stale"
-  ],
+  "guard_anomalies": [],
   "playbook_names": [
    "desktop_app_launch",
    "desktop_capture",

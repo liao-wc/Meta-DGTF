@@ -1,22 +1,22 @@
 {
- "n_packs_with_trace": 221,
+ "n_packs_with_trace": 223,
  "n_fixture_packs": 53,
- "n_fact": 119,
- "n_four_layer": 116,
- "four_layer_standard_true": 90,
- "four_layer_standard_ratio": 0.776,
+ "n_fact": 121,
+ "n_four_layer": 117,
+ "four_layer_standard_true": 91,
+ "four_layer_standard_ratio": 0.778,
  "four_layer_audit_unrepaired_rows": 0,
- "n_fact_only": 44,
- "fact_only_ok": 44,
+ "n_fact_only": 45,
+ "fact_only_ok": 45,
  "fact_only_ok_ratio": 1.0,
- "all_standard_true": 50,
+ "all_standard_true": 51,
  "audit_repaired_rows": 44,
  "audit_unrepaired_rows": 41,
  "waived_runs": 4,
  "fact_fail_layers": {
   "1": 46,
   "both": 66,
-  "all": 69,
+  "all": 70,
   "0": 51
  },
  "rows": [
@@ -4364,6 +4364,42 @@
    "layers_fail": [
     "all"
    ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261128_032300_只回复两个字收到.packed.json",
+   "qtype": "fact",
+   "route": [
+    "0",
+    "1"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261128_150515_一加一等于几只回答数字.packed.json",
+   "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
    "audit_bad": 0,
    "audit_repaired": 0
   }

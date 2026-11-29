@@ -7,11 +7,11 @@
       "question": "一加一等于几？只回答数字。",
       "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 3 · & 1 · 线头 3\n\n【锚点】当下要处理：一加一等于几\n\n【候选】\n  [0×1] concept 一加一等于二（基础算术，小学数学课程标准，2022年版）  ⚡& 属性◈阴展开\n  [0×0] event 1+1=2 在教育体系中作为认知起点被反复验证，用于建立数感  属性◈阴展开\n  [0×0] question 一加一是否等于二，是否在所有场景下成立（例如在模运算下）  属性◈阴展开\n\n【ing 对撞】\n一、0说：一加一等于二，是孩子最先学会的算术，是教科书里第一行写出来的。\n依据：阴展开｜锚点直接问‘一加一等于几’，候选‘一加一等于二’是其直接答案。\n\n一、1说：一加一不等于二，它只在整数加法中成立，比如在模2下，1+1=0。\n依据：模运算中，1+1=0（mod 2），这是数学中明确成立的案例。\n\n二、0推到极端：如果一加一不等于二，那所有数的加法都崩溃了，数感就没了，人没法算东西。\n依据：教育体系从0岁开始建立数感，1",
       "status": "fail",
-      "reason": "App DSH headless 不可用/未返回有效 JSON；规则验证失败、AI双评均判unsolved、外部基准未匹配，三部分一致指向失败，无冲突。",
+      "reason": "规则验证为 fail，AI 双评均为 unsolved，外部基准未匹配，三项验证一致判定该答案不合格。",
       "authority": "dsh_agent_guardian",
-      "runner": "model-fallback",
-      "agent_session_id": "",
-      "completed_at": "2026-11-28T22:45:20",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-f9219838-9a3c-4495-9154-a856b883a6f1",
+      "completed_at": "2026-11-29T21:56:10",
       "validation_status": "fail",
       "validation_authority": "ai_dual_review",
       "rules": "fail",
@@ -19,7 +19,7 @@
       "benchmark": "not_matched",
       "self_eval": {
         "label": "unsolved",
-        "reason": "答案未按要求只输出数字，而是输出冗长过程账本，未直接给出“2”。",
+        "reason": "答案未按要求只回答数字，而是输出冗长的过程文本，未直接给出“2”。",
         "explicit": true
       },
       "human_signoff_required": true
