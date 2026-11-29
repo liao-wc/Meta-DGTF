@@ -17,6 +17,10 @@ TOKEN = "MCP_CHAIN_SCRIPT_OK_20261129"
 def main() -> int:
     target = ROOT / "tmp" / "mcp_chain_script.txt"
     target.write_text(TOKEN, encoding="utf-8")
+    # 测试隔离：清掉残留 Notepad 标签，避免新文件落入旧窗口导致找不到标题。
+    subprocess.run(["taskkill", "/IM", "notepad.exe", "/F"],
+                   capture_output=True, text=True)
+    time.sleep(1.0)
     shot = ROOT / "tmp" / "mcp_chain_script.png"
     c = MCPClient("desktop", [CFG["command"], *CFG["args"]],
                   cwd=CFG["cwd"], env=CFG.get("env"), timeout=120)
@@ -69,10 +73,14 @@ def main() -> int:
         out["write"] = call("desktop_shell", {
             "command": 'Set-Content -Path "%s" -Value "%s"' % (target, TOKEN)})
         out["open"] = call("desktop_open_path", {"path": str(target)})
-        time.sleep(2.5)
-        w = call("desktop_windows")
-        line = next((ln for ln in w["answer"].splitlines()
-                     if "mcp_chain_script" in ln), "")
+        line = ""
+        for _try in range(4):
+            time.sleep(1.5)
+            w = call("desktop_windows")
+            line = next((ln for ln in w["answer"].splitlines()
+                         if "mcp_chain_script" in ln), "")
+            if line:
+                break
         out["find_window"] = {"ok": bool(line), "line": line}
         if line:
             import re
