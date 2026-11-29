@@ -4151,6 +4151,17 @@ def main() -> int:
               and "Qwen3.6-35B-A3B-GGUF" in js
               and '"(?:name|model|id)"' in js,
               "")
+        check("★ 侧边栏 Agent 优先读 SA 守护状态",
+              "guardOn || dshOk" in js
+              and "Super Agent 守护运行中" in js
+              and "SA 守护线程 + DSH 可用性" in js,
+              "")
+        check("★ 侧边栏七灯读取综合状态",
+              "_aggChecks" in js
+              and "_agentState" in js
+              and "综合状态：" in js
+              and "#env-info .dot.warn" in css,
+              "")
         check("★ 自主记忆检索新查询清空旧详情",
               "_oldDetail.innerHTML = ''" in js
               and 'id="sa-viz-mem-detail"' in html,

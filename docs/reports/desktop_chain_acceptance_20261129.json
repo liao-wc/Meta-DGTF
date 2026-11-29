@@ -9,32 +9,52 @@
  },
  "find_window": {
   "ok": true,
-  "line": "- mcp_chain_script.txt - Notepad [117,106,979,650]（当前）"
+  "line": "- mcp_chain_script.txt - Notepad [35,130,979,650]"
  },
  "focus": {
   "ok": true,
-  "answer": "已执行 window_focus：\n已切换到窗口：mcp_chain_script.txt - Notepad"
+  "answer": "已执行 window_focus：\nPyGetWindowException: Error code from Windows: 0 - 操作成功完成。"
  },
  "title_click": {
   "ok": true,
-  "answer": "已执行 mouse_click：\n已点击 (606,124) left×1"
+  "answer": "已执行 mouse_click：\n已点击 (524,148) left×1"
  },
  "context": {
   "ok": true,
-  "answer": "{\"ok\": true, \"foreground\": {\"hwnd\": 132132, \"title\": \"\", \"pid\": 9892, \"rect\": [0, 1020, 1920, 1080], \"process\": \"explorer.exe\", \"exe\": \"C:\\\\Windows\\\\explorer.exe\"}, \"cursor\": {\"x\": 907, \"y\": 1071}, \"windows\": [{\"hwnd\": 44894074, \"title\": \"mcp_chain_script.txt - Notepad\", \"foreground\": false}, {\"hwnd\": 460254, \"title\": \"Nahimic\", \"foreground\": false}, {\"hwnd\": 67302, \"title\": \"Nahimic\", \"foreground\": false}, {\"hwnd\": 852856, \"title\": \"Windows 输入体验\", \"foreground\": false}, {\"hwnd\": 1444694, \"title\": \"Meta-DGTF · 个人工作台 和另外 3 个页面 - Liao - Microsoft​ Edge\", \"foreground\": false}, {\"hwnd\": 393654, \"title\": \"app前端设计 — DeepSeek Harness\", \"foreground\": false}, {\"hwnd\": 131834, \"title\": \"Program Manager\", \"foreground\": false}], \"clipboard_head\": \"Qwen3.6-35B-A3B-GGUF\", \"autonomy\": {\"state\": \"idle\", \"goal\": null, \"running\": null}, \"verified\": true}"
+  "answer": "{\"ok\": true, \"foreground\": {\"hwnd\": 15731348, \"title\": \"context_test.txt - Notepad\", \"pid\": 5980, \"rect\": [44, 163, 1268, 976], \"process\": \"Notepad.exe\", \"exe\": \"C:\\\\Program Files\\\\WindowsApps\\\\Microsoft.WindowsNotepad_11.2609.11.0_x64__8wekyb3d8bbwe\\\\Notepad\\\\Notepad.exe\"}, \"cursor\": {\"x\": 932, \"y\": 568}, \"windows\": [{\"hwnd\": 15731348, \"title\": \"context_test.txt - Notepad\", \"foreground\": true}, {\"hwnd\": 393654, \"title\": \"app前端设计 — DeepSeek Harness\", \"foreground\": false}, {\"hwnd\": 1444694, \"title\": \"Meta-DGTF · 个人工作台 和另外 3 个页面 - Liao - Microsoft​ Edge\", \"foreground\": false}, {\"hwnd\": 460254, \"title\": \"Nahimic\", \"foreground\": false}, {\"hwnd\": 67302, \"title\": \"Nahimic\", \"foreground\": false}, {\"hwnd\": 852856, \"title\": \"Windows 输入体验\", \"foreground\": false}, {\"hwnd\": 131834, \"title\": \"Program Manager\", \"foreground\": false}], \"clipboard_head\": \"Qwen3.6-35B-A3B-GGUF\", \"autonomy\": {\"state\": \"tick\", \"goal\": \"修复 fast_gate 失败\", \"running\": null}, \"verified\": true}"
  },
  "uia": {
   "ok": true,
-  "answer": "{\"ok\": true, \"verified\": true, \"text\": \"MCP_CHAIN_SCRIPT_OK_20261129\\r\", \"control\": {\"name\": \"文本编辑器\", \"type\": \"DocumentControl\", \"automation_id\": \"\", \"class\": \"RichEditD2DPT\", \"rect\": [154, 226, 1362, 898]}}"
+  "answer": "{\"ok\": false, \"error\": \"window_not_found\", \"title\": \"mcp_chain_script.txt - Notepad\"}"
  },
- "uia_token": true,
- "context_ok": true,
- "background_verified": true,
+ "uia_token": false,
+ "context_ok": false,
+ "background_verified": false,
+ "capture": {
+  "ok": true,
+  "answer": "截屏已保存：D:\\Meta-DGTF-道生三阶模型\\tmp\\mcp_chain_script.png（1920x1080, 349879 bytes）"
+ },
+ "ocr": {
+  "ok": true,
+  "answer": "【第 1 页】\n此电脑\n句乐部\n荣耀猎人智控游戏中心.exe\nFlash中心\n百度网盘\nWin解压缩\n腾讯会议\nMicrosoft Edge\n荣耀电脑管家\n下载\n游戏娱乐\nVMware Workstati...\ngnirehtet\nGitHub Copilot\n\n回收\n文件\n编辑\n查看\nH1\nB\nI\nS\n+\n\ni_des\nmcp_chain.tx\nmcp_chain2.t\n无标题\nmcp_ui_test.l\nr68_uia.txt\nmcp_u\nconte\n+\n\n文件\n编辑\n查看\n\napp 前端设计\n对话\n轨迹\n思考 · Update docs:\n运行命令 · Docs Agent SA 615\n思考 · Final answer:\n现在侧边栏「Agent」灯优先读的是 SA（Super Agent）守护状态，不是只读 DSH。\n记事本\n找不到 D:\\Meta-DGTF-道生三阶模型\\tmp\\context_test.txt 文件。\n确定\n\n当前读取逻辑\n• 首选：guard.thread_running → Super Agent 守护线程；\n• 补位：health.checks.dsh_headless → DSH 可用性；\n• 两者任一可用，Agent 灯为 ok；\n• 文案：\n发消息或创建任务，/调用指令，@ 文件或对话\n\n完全权限\nDeepSeek-V4.1-Flash Max\n行 1, 列 1\n0 个字符\n纯文本\n100%\nWindows (CRLF)\nUTF-8\n206 轮 4336 步 · 208 tok/s\n1980M tok · 缓存命中 99.8%\n67%\n\nMeta-DGTF · 个人工作台\nApp 前端设计 — DeepSe\ncontext_test.txt - Notep\n中\n拼\n97%\n23:33\n2026/11/29"
+ },
+ "capture2": {
+  "ok": true,
+  "answer": "截屏已保存：D:\\Meta-DGTF-道生三阶模型\\tmp\\mcp_chain_script.png（1920x1080, 349879 bytes）"
+ },
+ "ocr2": {
+  "ok": true,
+  "answer": "【第 1 页】\n此电脑\n句乐部\n荣耀猎人智控游戏中心.exe\nFlash中心\n百度网盘\nWin解压缩\n腾讯会议\nMicrosoft Edge\n荣耀电脑管家\n下载\n游戏娱乐\nVMware Workstati...\ngnirehtet\nGitHub Copilot\n\n回收\n文件\n编辑\n查看\nH1\nB\nI\nS\n+\n\ni_des\nmcp_chain.tx\nmcp_chain2.t\n无标题\nmcp_ui_test.l\nr68_uia.txt\nmcp_u\nconte\n+\n\n文件\n编辑\n查看\n\napp 前端设计\n对话\n轨迹\n思考 · Update docs:\n运行命令 · Docs Agent SA 615\n思考 · Final answer:\n现在侧边栏「Agent」灯优先读的是 SA（Super Agent）守护状态，不是只读 DSH。\n记事本\n找不到 D:\\Meta-DGTF-道生三阶模型\\tmp\\context_test.txt 文件。\n确定\n\n当前读取逻辑\n• 首选：guard.thread_running → Super Agent 守护线程；\n• 补位：health.checks.dsh_headless → DSH 可用性；\n• 两者任一可用，Agent 灯为 ok；\n• 文案：\n发消息或创建任务，/调用指令，@ 文件或对话\n\n完全权限\nDeepSeek-V4.1-Flash Max\n行 1, 列 1\n0 个字符\n纯文本\n100%\nWindows (CRLF)\nUTF-8\n206 轮 4336 步 · 208 tok/s\n1980M tok · 缓存命中 99.8%\n67%\n\nMeta-DGTF · 个人工作台\nApp 前端设计 — DeepSe\ncontext_test.txt - Notep\n中\n拼\n97%\n23:33\n2026/11/29"
+ },
+ "clipboard": {
+  "ok": true,
+  "answer": "已执行 shell：\nQwen3.6-35B-A3B-GGUF\n"
+ },
  "restored_windows": 2,
- "file_ok": true,
+ "file_ok": false,
  "ocr_token": false,
  "clipboard_token": false,
  "shot_ok": true,
- "background_ok": true,
- "ok": true
+ "background_ok": false,
+ "ok": false
 }

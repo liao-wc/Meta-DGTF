@@ -2,7 +2,7 @@
  "ok": true,
  "count": 3,
  "cross_check": {
-  "foreground_title": "app后端设计 — DeepSeek Harness",
+  "foreground_title": "app前端设计 — DeepSeek Harness",
   "window_count": 6,
   "process_count": 30,
   "foreground_in_windows": true

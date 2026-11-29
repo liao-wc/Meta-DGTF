@@ -13413,7 +13413,7 @@ let _envFastBusy = false;
 
 let _envLlmSeq = 0;
 
-let envLocalLlm = {model: '', url: '', ok: null, at: 0, busy: false};
+let envLocalLlm = {model: '', url: '', ok: null, at: 0, busy: false, health: null, self: null};
 function _envParamValue(data, key) {
   try {
     const groups = (data && data.groups) || [];
@@ -13464,13 +13464,16 @@ function _hybridLocalInfo(hl) {
 }
 async function loadEnvLocalLlm(force) {
   if (envLocalLlm.busy) return;
-  if (!force && envLocalLlm.at && Date.now() - envLocalLlm.at < 60000) return;
+  if (!force && envLocalLlm.at && Date.now() - envLocalLlm.at < 15000) return;
   envLocalLlm.busy = true;
   try {
-    const [p, hl] = await Promise.all([
+    const [p, hl, sc] = await Promise.all([
       api('/api/params', {timeout_ms: 12000}).catch(function () { return null; }),
-      api('/api/health', {timeout_ms: 12000}).catch(function () { return null; })
+      api('/api/health', {timeout_ms: 12000}).catch(function () { return null; }),
+      api('/api/agent/self_check', {timeout_ms: 8000}).catch(function () { return null; })
     ]);
+    if (hl) envLocalLlm.health = hl;
+    if (sc) envLocalLlm.self = sc;
     const paramModel = String(_envParamValue(p, 'output.local_llm.model') || '').trim();
     const url = String(_envParamValue(p, 'output.local_llm.url') || '').trim();
     const _hi = _hybridLocalInfo(hl);
@@ -13481,6 +13484,7 @@ async function loadEnvLocalLlm(force) {
     if (model && model !== envLocalLlm.model) { envLocalLlm.model = model; changed = true; }
     if (url && url !== envLocalLlm.url) { envLocalLlm.url = url; changed = true; }
     if (ok != null && ok !== envLocalLlm.ok) { envLocalLlm.ok = ok; changed = true; }
+    if (hl || sc) changed = true;
     envLocalLlm.at = Date.now();
     if (changed && lastEnv.config) {
       renderEnvInfo(lastEnv.config, lastEnv.health || {}, lastEnv.llm || {}, lastEnv.guard || {});
@@ -13500,30 +13504,61 @@ function renderEnvInfo(c, h, l, g) {
   const localOk = envLocalLlm.ok != null ? !!envLocalLlm.ok : _legacyLocalOk;
   const dshOk = !!checks.dsh_headless;
   const guardOn = !!(g && g.thread_running);
-  const agentOk = !!dshOk;  // Agent 就绪取决于 DSH 可用；守护开关只影响自治巡检
-  const agentText = dshOk
-    ? ('Super Agent 守护' + (guardOn ? ' 运行中' : ' 关闭'))
-    : '未就绪';
+  /* Agent 主要读 Super Agent 守护线程（SA），DSH 只作为补位。
+     原逻辑只看 dsh_headless：DSH 暂不可用时 SA 守护明明在跑也会被误判灰。 */
+  const agentOk = !!(guardOn || dshOk);
+  const agentText = guardOn
+    ? 'Super Agent 守护运行中'
+    : (dshOk ? 'DSH 就绪 · 守护关闭' : '未就绪');
   const appVer = (h && h.app && h.app.version) ? String(h.app.version) : '';
   const engineOk = !!(c.engine && (h.ok !== false) && checks.engine_file !== false);
+  /* 七灯都读综合状态：/api/status/sidebar + /api/health + /api/agent/self_check。 */
+  const _aggH = envLocalLlm.health || h || {};
+  const _aggChecks = Object.assign({}, checks, (_aggH.checks || {}));
+  const _self = envLocalLlm.self || {};
+  const _hc = (_aggH.hybrid_chain || {});
+  const _mark = function (parts) {
+    const known = parts.filter(function (v) { return v !== null && v !== undefined; });
+    if (!known.length) return 'no';
+    const good = known.filter(Boolean).length;
+    if (good === known.length) return 'ok';
+    return good > 0 ? 'warn' : 'no';
+  };
+  const _appState = _mark([!!appVer, _aggH.ok == null ? null : !!_aggH.ok]);
+  const _engineState = _mark([engineOk,
+    _aggChecks.engine_file == null ? null : !!_aggChecks.engine_file,
+    _aggChecks.dgtf_v2_modules == null ? null : !!_aggChecks.dgtf_v2_modules]);
+  const _modelState = _mark([!!k.api_key,
+    _aggChecks.api_key == null ? null : !!_aggChecks.api_key]);
+  const _webState = _mark([!!k.web_search, !!k.tavily]);
+  const _laneFlags = [_hc.llama ? !!_hc.llama.ok : null,
+    _hc.forge ? !!_hc.forge.ok : null, _hc.ollama ? !!_hc.ollama.ok : null];
+  const _knownLanes = _laneFlags.filter(function (v) { return v !== null; });
+  const _localState = _knownLanes.length
+    ? _mark(_laneFlags) : (localOk ? 'ok' : 'no');
+  const _agentState = _mark([!!guardOn, !!dshOk,
+    _aggChecks.agent_daemon == null ? null : !!_aggChecks.agent_daemon,
+    _self.ok == null ? null : !!_self.ok]);
+  const _prodState = _mark([!!(c.outputs && c.outputs.count > 0),
+    _aggChecks.outputs_dir == null ? null : !!_aggChecks.outputs_dir]);
   const env = $('#env-info');
   if (!env) return;
   /* 原貌：灯 + 标签 + 数值；按北斗七星（天枢→摇光）排成一条斜向星链。 */
   const ORDER = [
-    { star: '天枢', label: '应用', value: 'v' + esc(appVer || '—'), short: 'v' + (appVer || '—'), ok: !!appVer,
+    { star: '天枢', label: '应用', value: 'v' + esc(appVer || '—'), short: 'v' + (appVer || '—'), state: _appState, ok: _appState !== 'no',
       meaning: '斗口主星、指极星；应用是系统入口与核心' },
-    { star: '天璇', label: '引擎', value: esc(c.engine || '—'), short: 'V2.2.3', ok: engineOk,
+    { star: '天璇', label: '引擎', value: esc(c.engine || '—'), short: 'V2.2.3', state: _engineState, ok: _engineState !== 'no',
       meaning: '与天枢共同指北；引擎是驱动系统运转的枢纽' },
-    { star: '天玑', label: '模型', value: 'DeepSeek-Flash', short: 'Flash', ok: !!k.api_key,
+    { star: '天玑', label: '模型', value: 'DeepSeek-Flash', short: 'Flash', state: _modelState, ok: _modelState !== 'no',
       meaning: '古“璇玑”用于观测推演；模型是智能核心' },
-    { star: '天权', label: '联网', value: 'DeepSeek官方', short: '官方', ok: !!(k.web_search || k.api_key),
+    { star: '天权', label: '联网', value: 'DeepSeek官方', short: '官方', state: _webState, ok: _webState !== 'no',
       meaning: '斗魁最暗，外部联网是可选能力' },
-    { star: '玉衡', label: '本地 LLM', value: esc(envLocalLlm.model || '默认Qwen0.5B'), short: esc(envLocalLlm.model || 'Qwen0.5B'), ok: localOk,
+    { star: '玉衡', label: '本地 LLM', value: esc(envLocalLlm.model || '默认Qwen0.5B'), short: esc(envLocalLlm.model || 'Qwen0.5B'), state: _localState, ok: _localState !== 'no',
       meaning: '斗柄最亮；代表本地可用的近端能力' + (envLocalLlm.url ? '｜' + envLocalLlm.url : '') },
-    { star: '开阳', label: 'Agent', value: esc(agentText.replace(/ /g, '')), short: dshOk ? (guardOn ? '守护中' : '就绪') : '未就绪', ok: agentOk,
-      meaning: '开阳为双星/辅星系统；对应 Agent 协作' },
+    { star: '开阳', label: 'Agent', value: esc(agentText.replace(/ /g, '')), short: dshOk ? (guardOn ? '守护中' : '就绪') : '未就绪', state: _agentState, ok: _agentState !== 'no',
+      meaning: '开阳为双星/辅星系统；SA 守护线程 + DSH 可用性' },
     { star: '摇光', label: '产物', value: esc((c.outputs && c.outputs.count != null ? c.outputs.count : '—') + '份'
-      + (c.outputs && c.outputs.total_mb != null ? c.outputs.total_mb : '—') + 'MB'), short: (c.outputs && c.outputs.count != null ? String(c.outputs.count) : '—') + '/' + (c.outputs && c.outputs.total_mb != null ? String(c.outputs.total_mb) : '—') + 'M', ok: !!(c.outputs && c.outputs.count > 0),
+      + (c.outputs && c.outputs.total_mb != null ? c.outputs.total_mb : '—') + 'MB'), short: (c.outputs && c.outputs.count != null ? String(c.outputs.count) : '—') + '/' + (c.outputs && c.outputs.total_mb != null ? String(c.outputs.total_mb) : '—') + 'M', state: _prodState, ok: _prodState !== 'no',
       meaning: '斗柄末端；对应最终产物' }
   ];
   /* 上下压缩约 8%，连线仍连灯心 */
@@ -13549,7 +13584,13 @@ function renderEnvInfo(c, h, l, g) {
       : ('left:' + gy.left + 'px;top:' + gy.top + 'px');
     const akey = envKeyOf(it.label);
     return '<div class="bd-row' + (mirror ? ' mirror-left' : '') + '" data-env-key="' + akey + '" style="' + pos + '">'
-      + '<span class="dot ' + (it.ok ? 'ok' : 'no') + (_isEnvActive(akey) ? ' active' : '') + '" title="' + esc(it.star + ' ↔ ' + it.label + '：' + it.meaning + '｜当前 ' + it.value) + '"></span>'
+      + (function () {
+          const st = it.state || (it.ok ? 'ok' : 'no');
+          const stText = st === 'ok' ? '全部正常' : (st === 'warn' ? '部分异常' : '不可用');
+          return '<span class="dot ' + st + (_isEnvActive(akey) ? ' active' : '')
+            + '" title="' + esc(it.star + ' ↔ ' + it.label + '：' + it.meaning
+              + '｜当前 ' + it.value + '｜综合状态：' + stText) + '"></span>';
+        })()
       + '<span class="env-k' + (i === 1 ? ' val-down lab-right2 eng-right2' : '') + (i === 6 ? ' lab-left5 mv-up2' : (i === 3 ? ' lab-right2down2 net-right2' : (i === 4 || i === 5 ? ' lab-right2down2 mv-down4' : (i === 2 ? ' lab-right2down2' : '')))) + '">' + esc(it.label) + '</span>'
       + '<span class="env-v' + (i === 1 ? ' val-down' : (i === 6 ? ' mv-up2' : (i === 3 ? ' val-down2 net-right2' : ((i === 4 || i === 5) ? ' val-down2 mv-down4' : (i === 2 ? ' val-down2' : ''))))) + '">' + it.value + '</span></div>';
   }).join('');

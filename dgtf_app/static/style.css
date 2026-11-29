@@ -8654,3 +8654,4 @@ html body .app-logo:hover{
 .mem-only-failed{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:var(--t2);white-space:nowrap;cursor:pointer;user-select:none}
 .mem-only-failed input{accent-color:#7CC4E8}
 #dnt-status.stale,#sa-viz-mem-status.stale{color:#F5D48A !important}
+#env-info .dot.warn{background:#F5C453 !important;box-shadow:0 0 0 3px rgba(245,196,83,.18),0 0 8px rgba(245,196,83,.7) !important}

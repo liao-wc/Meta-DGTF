@@ -4,13 +4,13 @@
  "agent_checks": {
   "app_health": true,
   "warnings": [],
-  "autonomy_state": "idle",
+  "autonomy_state": "tick",
   "audit_ok": true,
-  "audit_rows": 14550,
-  "preflight_total": 926,
+  "audit_rows": 14775,
+  "preflight_total": 980,
   "preflight_rejected": 2,
-  "daemon_ticks": 16,
-  "daemon_age_s": 5.0,
+  "daemon_ticks": 33,
+  "daemon_age_s": 20.4,
   "daemon_ok": true
  },
  "backend_record_ok": true,
@@ -18,7 +18,7 @@
  "guard_agent_supervision": {
   "ok": true,
   "error": "",
-  "age_s": 3.0,
+  "age_s": 410.8,
   "agent_id": "lead",
   "backend_ok": true,
   "checks": {
@@ -34,5 +34,5 @@
    "daemon_ok": true
   }
  },
- "guard_ticks": 412
+ "guard_ticks": 446
 }
