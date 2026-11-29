@@ -1,0 +1,21 @@
+{
+ "ok": true,
+ "agent_id": "lead",
+ "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\mutual\\agent_checkin.json",
+ "backend_record": {
+  "ok": true,
+  "error": ""
+ },
+ "checks": {
+  "app_health": true,
+  "warnings": [],
+  "autonomy_state": "idle",
+  "audit_ok": true,
+  "audit_rows": 11128,
+  "preflight_total": 187,
+  "preflight_rejected": 1,
+  "daemon_ticks": 320,
+  "daemon_age_s": 11.4,
+  "daemon_ok": true
+ }
+}

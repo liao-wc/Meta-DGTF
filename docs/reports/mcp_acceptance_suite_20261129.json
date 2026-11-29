@@ -1,7 +1,7 @@
 {
  "external_client": {
   "ok": true,
-  "tools": 21
+  "tools": 22
  },
  "app_sa": {
   "ok": true,
@@ -9,11 +9,11 @@
  },
  "app_desktop": {
   "ok": true,
-  "count": 25
+  "count": 26
  },
  "desktop_chain": {
   "ok": true,
-  "ocr_token": false
+  "ocr_token": true
  },
  "desktop_uia": {
   "ok": true,
@@ -27,8 +27,18 @@
  },
  "desktop_record": {
   "ok": true,
-  "clip_bytes": 338678,
-  "long_bytes": 427700
+  "clip_bytes": 302492,
+  "long_bytes": 368480
+ },
+ "closed_loop": {
+  "ok": true,
+  "file_write_verified": true,
+  "cmd_verified": true
+ },
+ "mutual_supervision": {
+  "ok": true,
+  "agent_report_ok": true,
+  "backend_record_ok": true
  },
  "ok": true
 }

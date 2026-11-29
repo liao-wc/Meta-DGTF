@@ -91,6 +91,30 @@ except Exception:  # noqa: BLE001
     out["desktop_record"] = {"ok": False,
                              "stderr": (p.stderr or "")[:300]}
 
+p = run_script([str(ROOT / "scripts" / "closed_loop_acceptance.py")])
+try:
+    d = json.loads((ROOT / "docs" / "reports" /
+                    "closed_loop_acceptance_20261129.json").read_text(
+                        encoding="utf-8"))
+    out["closed_loop"] = {"ok": bool(d.get("ok")),
+                          "file_write_verified": d.get("file_write_verified"),
+                          "cmd_verified": d.get("cmd_verified")}
+except Exception:  # noqa: BLE001
+    out["closed_loop"] = {"ok": False,
+                          "stderr": (p.stderr or "")[:300]}
+
+p = run_script([str(ROOT / "scripts" / "mutual_supervision_acceptance.py")])
+try:
+    d = json.loads((ROOT / "docs" / "reports" /
+                    "mutual_supervision_acceptance_20261129.json").read_text(
+                        encoding="utf-8"))
+    out["mutual_supervision"] = {"ok": bool(d.get("ok")),
+                                 "agent_report_ok": d.get("agent_report_ok"),
+                                 "backend_record_ok": d.get("backend_record_ok")}
+except Exception:  # noqa: BLE001
+    out["mutual_supervision"] = {"ok": False,
+                                 "stderr": (p.stderr or "")[:300]}
+
 out["ok"] = all(v.get("ok") for v in out.values() if isinstance(v, dict))
 dst = ROOT / "docs" / "reports" / "mcp_acceptance_suite_20261129.json"
 dst.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")

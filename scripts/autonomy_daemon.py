@@ -157,6 +157,7 @@ def main() -> int:
         from dgtf_super_agent.src.autonomy.guard import (
             next_interval as _next_interval, supervise as _sup)
         from dgtf_super_agent.src.autonomy.sensors import collect as _collect
+        from dgtf_super_agent.src import mutual_watch as _mw
         n = 0
         interval = max(3.0, float(a.interval or 15.0))
         while True:
@@ -173,6 +174,19 @@ def main() -> int:
                     s = _collect(str(base), check_app=True)
                     g = _sup(str(base), s)
                     _auto_daemon = _ensure_forever_daemon(base, interval)
+                    # ★ 双向监督：后端写签名回执，并验证 agent 回执。
+                    _agent_sup = _mw.verify_agent_checkin(max_age=900.0)
+                    try:
+                        _mw.backend_checkin(
+                            {"ok": bool((s.get("app") or {}).get("ok"))
+                                   and not bool(g.get("degraded")),
+                             "warnings": [],
+                             "checks": {"app_ok": (s.get("app") or {}).get("ok"),
+                                        "degraded": g.get("degraded")}},
+                            extra={"guard_ticks": n,
+                                   "agent_supervision": _agent_sup})
+                    except Exception:  # noqa: BLE001
+                        pass
                     _sleep_s = _next_interval(interval, g)
                     _write_heartbeat(
                         base, ticks=n, stopped=False, interval=interval,
@@ -201,7 +215,8 @@ def main() -> int:
                         project_anomalies=(g.get("state")
                                            or {}).get("project_anomalies"),
                         lease_until=g.get("lease_until"),
-                        auto_daemon=_auto_daemon)
+                        auto_daemon=_auto_daemon,
+                        agent_supervision=_agent_sup)
                 except Exception as exc:  # noqa: BLE001
                     _write_heartbeat(base, ticks=n, interval=interval,
                                      error="%s: %s" % (

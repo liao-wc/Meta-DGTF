@@ -59,6 +59,11 @@ MCP 浏览器接管：
   链接页：DOM 点击 → /links/5/0 → /links/5/1
   多标签：新建 2→3 个标签，关闭当前标签后回到 2
   截图：真实 example.com 页面 PNG 81775B，肉眼确认
+双向监督：
+  Agent 签名回执（app/health、audit、daemon、预检）
+  后端 guard 签名回执并验证 agent 回执
+  篡改检测：bad_signature:agent → 恢复后 ok=true
+
 录屏能力：
   desktop_record：clip / start / stop / status
   ffmpeg gdigrab；长录屏 MPEG-TS 流式落盘
