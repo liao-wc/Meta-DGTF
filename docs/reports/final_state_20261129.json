@@ -28,10 +28,10 @@
  "storage": {
   "ok": true,
   "present": true,
-  "age_s": 172.9,
+  "age_s": 29.6,
   "goals": 680,
-  "memory": 1826,
-  "audit": 8093
+  "memory": 1828,
+  "audit": 8100
  },
  "autonomy": {
   "ok": false,
@@ -41,7 +41,7 @@
  },
  "audit": {
   "ok": true,
-  "rows": 8100,
+  "rows": 8103,
   "broken": []
  },
  "mcp": {
@@ -49,10 +49,10 @@
   "desktop_tools": 0
  },
  "goals": {
-  "total": 680,
+  "total": 678,
   "done": 511,
   "failed": 167,
-  "pending": 2
+  "pending": 0
  },
  "ok": true
 }

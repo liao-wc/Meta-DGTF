@@ -3,30 +3,31 @@
 ## App / health
 
 ```text
+App：2.16.146，commit 9cbaff6d
 warnings：[]
-checks：engine_file/version、dgtf_v2、self_feedback、eml、fact_flow、scheduler、api_key、dsh_headless、dsh_web、agent_daemon、local_autonomy、outputs、bg_errors、storage 全 true
+health.checks：15 项 true
 ```
 
 ## 持久化
 
 ```text
 storage.ok：true
-goals：575
-memory：1590
-audit：6810 行
+goals：680
+memory：1828
+audit：8100 行
 ```
 
-## MCP
+## 目标队列
 
 ```text
-SA MCP tools：34
-桌面 MCP：独立端点 15（snapshot 脚本对 desktop 计数为 0 是统计口径问题，不影响端点验收）
+total：678
+done：511
+failed：167
+pending/active：0
 ```
 
 ## 生命体征
-
 ```text
-audit.verify：ok，broken=[]
-health.ok：true
-storage.ok：true
+audit.verify：ok，rows 8103，broken=[]
+doc evidence：40/40 引用文件存在
 ```
