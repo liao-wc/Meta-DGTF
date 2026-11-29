@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.158"
+APP_VERSION = "2.16.159"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -3415,7 +3415,26 @@ def _dsh_current_web_base(force: bool = False) -> str:
     # 候选用尽 → 现场扫一遍（守护线程卡在锁/缓存里时的自愈路径）。
     _hit, _rows = _dsh_rediscover()
     if _hit:
+        _persist_dsh_web_base(_hit)
+        globals()["_DSH_WEB_BASE_CACHE"] = {"t": time.time(),
+                                            "base": _hit}
         return _hit
+    # 扫描阶段的 RPC 判据只有 1.2s，DSH 忙时会误判。
+    # 对 http 候选做一次长超时复验，通过就持久化。
+    for _row in (_rows or []):
+        try:
+            if not _row.get("http"):
+                continue
+            _cand = "http://127.0.0.1:%d" % int(_row.get("port"))
+            _ok2, _ms2, _e2 = _dsh_probe_rpc_detail(_cand,
+                                                   timeout=8.0)
+            if _ok2:
+                _persist_dsh_web_base(_cand)
+                globals()["_DSH_WEB_BASE_CACHE"] = {
+                    "t": time.time(), "base": _cand}
+                return _cand
+        except Exception:  # noqa: BLE001
+            continue
     # 最后兜底：持久化 URL 的端口仍在监听，但 RPC 探测超时。
     # 这不是 Web 不可达，只说明 DSH 忙；返回 base，健康层标 rpc_busy。
     try:
@@ -3505,16 +3524,28 @@ def _dsh_health_probe_once_impl():
                     base = _b
         except Exception:  # noqa: BLE001
             pass
+    def _port_ok_of(_b):
+        try:
+            _pt = int(str(_b).rsplit(":", 1)[1])
+            return bool(_pt and _dsh_probe_port(_pt))
+        except Exception:  # noqa: BLE001
+            return False
+
+    # 端口漂移自愈：持久化 base 端口不通时，强制重扫并落盘。
+    if (not base) or (not _port_ok_of(base)):
+        try:
+            _nb = _dsh_current_web_base(force=True)
+            if _nb and _port_ok_of(_nb):
+                base = _nb
+                _persist_dsh_web_base(_nb)
+        except Exception:  # noqa: BLE001
+            pass
     out["base"] = base
     out["base_source"] = "cache" if base else "none"
     if not base:
         out["state"] = "down"
         return out
-    try:
-        _port = int(base.rsplit(":", 1)[1])
-    except Exception:
-        _port = 0
-    out["port_ok"] = bool(_port and _dsh_probe_port(_port))
+    out["port_ok"] = _port_ok_of(base)
     if not out["port_ok"]:
         out["state"] = "down"
         return out
