@@ -57,13 +57,14 @@ try:
     d.save_screenshot(str(shot))
     out = {"ok": "存储一致性" in text and "goals" in text
            and "操作预检" in text and "双向监督" in text
-           and "后台" in text and "现场可见" in text,
+           and "后台" in text and "现场可见" in text and "混合分工" in text,
            "contains_storage": "存储一致性" in text,
            "contains_goals": "goals" in text,
            "contains_playbook": "操作预检" in text,
            "contains_mutual": "双向监督" in text,
            "contains_background": "后台" in text,
            "contains_activity": "现场可见" in text,
+           "contains_hybrid": "混合分工" in text,
            "text": text[:1200],
            "screenshot": str(shot),
            "screenshot_bytes": shot.stat().st_size if shot.is_file() else 0}

@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.151"
+APP_VERSION = "2.16.152"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -16662,6 +16662,28 @@ def _sa_activity_snapshot():
     return val
 
 
+def _hybrid_board_snapshot():
+    """共享任务板最新任务：执行臂/复核臂/verdict。失败不拖垮 health。"""
+    try:
+        p = (Path(__file__).resolve().parent.parent / "dgtf_memory" /
+             "hybrid_board.json")
+        d = json.loads(p.read_text(encoding="utf-8"))
+        tasks = list(d.get("tasks") or [])
+        if not tasks:
+            return {"ok": True, "tasks": 0}
+        t = tasks[-1]
+        subs = [{"arm": s.get("arm"), "role": s.get("role"),
+                 "status": s.get("status")}
+                for s in (t.get("subtasks") or [])]
+        return {"ok": True, "tasks": len(tasks), "last": {
+            "id": t.get("id"), "goal": str(t.get("goal") or "")[:200],
+            "status": t.get("status"), "verdict": t.get("verdict"),
+            "subtasks": subs}}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (
+            type(exc).__name__, str(exc)[:160])}
+
+
 def _app_health():
     import importlib.util as _iu
     _proj = Path(__file__).resolve().parent.parent
@@ -16782,6 +16804,7 @@ def _app_health():
         "playbook": _pb_stats,
         "mutual": _mutual,
         "activity": _sa_activity_snapshot(),
+        "hybrid_board": _hybrid_board_snapshot(),
         "eml": _eml_status(),
         "mapping": {
             "engine_layers": "→ /api/chats /api/tasks /api/outputs/layers",

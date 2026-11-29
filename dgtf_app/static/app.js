@@ -6322,7 +6322,8 @@ async function showDgtfAgentOverview() {
       + ' · agent age ' + ((app && app.mutual && app.mutual.agent && app.mutual.agent.age_s !== undefined) ? app.mutual.agent.age_s + 's' : '-'),
       'SA 现场可见：前台 ' + ((app && app.activity && app.activity.foreground && app.activity.foreground.title) || '-') + ' · ' + ((app && app.activity && app.activity.foreground && app.activity.foreground.process) || '-'),
       '可见窗口：' + (((app && app.activity && app.activity.windows) || []).slice(0, 5).map(function (w) { return w.title; }).join(' | ') || '-'),
-      '最近工具：' + (((app && app.activity && app.activity.recent_tools) || []).slice(0, 5).map(function (t) { return (t.tool || t.event) + ':' + (t.ok ? 'ok' : 'fail'); }).join(' · ') || '-')
+      '最近工具：' + (((app && app.activity && app.activity.recent_tools) || []).slice(0, 5).map(function (t) { return (t.tool || t.event) + ':' + (t.ok ? 'ok' : 'fail'); }).join(' · ') || '-'),
+      '混合分工：' + ((app && app.hybrid_board && app.hybrid_board.last && app.hybrid_board.last.id) || '-') + ' · ' + ((app && app.hybrid_board && app.hybrid_board.last && app.hybrid_board.last.status) || '-') + ' · det=' + ((app && app.hybrid_board && app.hybrid_board.last && app.hybrid_board.last.verdict && app.hybrid_board.last.verdict.deterministic) || '-') + ' · cloud=' + ((app && app.hybrid_board && app.hybrid_board.last && app.hybrid_board.last.verdict && app.hybrid_board.last.verdict.cloud) || '-')
     ].join('\n');
   } catch (e) { box.textContent = 'Super Agent 概览失败：' + e.message; }
 }
