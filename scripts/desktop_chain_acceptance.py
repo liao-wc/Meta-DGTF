@@ -48,7 +48,10 @@ def main() -> int:
                     title = buf.value or ""
                     low = title.lower()
                     if ("edge" in low or "http" in low
-                            or "example.com" in low):
+                            or "example.com" in low
+                            or "deepseek harness" in low
+                            or low.strip() == "dsh"
+                            or "deepseek" in low and "harness" in low):
                         user32.ShowWindowAsync(hwnd, SW_MINIMIZE)
             return True
 

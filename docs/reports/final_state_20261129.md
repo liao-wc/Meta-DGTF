@@ -3,33 +3,33 @@
 ## App / health
 
 ```text
-App：2.16.146，commit 9cbb1e47
+App：2.16.146
 warnings：[]
-health.checks：15 项 true
 ```
 
 ## 持久化
 
 ```text
+goals.json：717KB（压缩后）
+goals：788
+memory：1961
+audit：9072 行
 storage.ok：true
-goals：678
-memory：1829
-audit：8291 行
 ```
 
-## 目标队列
+## 队列
 
 ```text
-total：684
-done：517
+done：621
 failed：167
 pending/active：0
 ```
 
-## 生命体征
+## 门禁
+
 ```text
-audit.verify：ok，rows 8328，broken=[]
-doc evidence：40/40 引用文件存在
-full regression：8/8 ok
-pytest：794 passed / 1 skipped
+quick：6/6
+storage patrol：6/6
+health patrol：20/20
+final state ok：true
 ```
