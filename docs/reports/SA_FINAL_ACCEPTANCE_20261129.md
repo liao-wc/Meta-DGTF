@@ -53,6 +53,7 @@ MCP 浏览器接管：
   （无标签时自动 tabs_new 新建受控标签）
   httpbin 表单：DOM → 聚焦输入 → 填 SA_MCP → 提交
   最终 URL = https://httpbin.org/post
+  链接页：DOM 点击 → /links/5/0 → /links/5/1
 ```
 
 ## 6. 互联网外部连接
@@ -137,6 +138,7 @@ docs/reports/autonomy_qr_toolchain_20261129.md
 docs/reports/autonomy_pdf_toolchain_20261129.md
 docs/reports/autonomy_matplotlib_chart_20261129.md
 docs/reports/full_regression_soak_20261129.md
+docs/reports/mcp_browser_nav_20261129.md
 docs/reports/regression_latest.json
 ```
 
@@ -147,6 +149,6 @@ docs/reports/regression_latest.json
 - 云端臂需要真实 API key，离线/无 key 时会回退本地。
 - 部分 UI 流程以 API + headless 浏览器验证，不等于全 UI 手工覆盖。
 - 存储一致性读数来自 latest 报告，超过 1 小时会标 stale。
-- reviewer 已对修复/安装/生成三类做确定性认可，其余仍会走模型评审。
+- reviewer 已对修复/安装/生成/MCP 四类做确定性认可，其余仍会走模型评审。
 - 失败/拒绝/审批暂停均保留原始记录，不伪造成功率。
 ```

@@ -1,0 +1,13 @@
+{
+ "ok": true,
+ "goto": {
+  "ok": true,
+  "focused": true,
+  "url": "https://httpbin.org/links/5/0"
+ },
+ "links_loaded": true,
+ "click_ok": true,
+ "final_url": "https://httpbin.org/links/5/1",
+ "click_navigated": true,
+ "page_after_ok": true
+}
