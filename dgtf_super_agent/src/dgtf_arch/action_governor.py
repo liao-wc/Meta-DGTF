@@ -613,11 +613,19 @@ def fast_plan(task: str):
         return {"tool": "shell",
                 "args": {"command": _ps, "timeout": 120},
                 "reason": "fast:todo_scan_repo"}
-    # 文件读取
+    # 文件读取：优先匹配明确的“文件：<path>”，并校验路径形态。
     m = re.search(r"(?:读取|查看|打开)文件\s*[：:]?\s*([^\s，,。；;]+)", t)
     if m:
+        _p = m.group(1).strip()
+        _p = re.sub(r"^(?:目标说明|要求|成功标准)[：:]\s*", "", _p)
+        if re.search(r"[./\\]|\.(?:py|md|json|txt|yaml|yml|log|png)$", _p):
+            return {"tool": "file_read", "args": {"path": _p},
+                    "reason": "fast:file_read"}
+    # 直接带路径的读取：目标说明：读取 docs/xxx.md
+    m = re.search(r"(?:读取|查看|打开)\s+([A-Za-z0-9_./\\-]+\.(?:py|md|json|txt|yaml|yml|log|png))", t)
+    if m:
         return {"tool": "file_read", "args": {"path": m.group(1).strip()},
-                "reason": "fast:file_read"}
+                "reason": "fast:file_read_path"}
     # 删除
     m = re.search(r"(?:删除|移除)(?:文件|目录|文件夹)\s*[：:]?\s*([^\s，,。；;]+)", t)
     if m:

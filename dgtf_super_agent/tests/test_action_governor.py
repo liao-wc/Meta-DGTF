@@ -81,6 +81,14 @@ class TestActionGovernor(unittest.TestCase):
             "server": "sa-desktop", "tool": "desktop_shell",
             "arguments": {"command": "rm -rf tmp/x"}}, ""), "destructive")
 
+    def test_fast_plan_policy_prefixed_read(self):
+        task = ("目标说明：读取 docs/reports/SA_FINAL_ACCEPTANCE_20261129.md "
+                "的版本信息\n\n成功标准：实际完成并有证据")
+        p = ag.fast_plan(task)
+        self.assertEqual(p["tool"], "file_read")
+        self.assertEqual(p["args"]["path"],
+                         "docs/reports/SA_FINAL_ACCEPTANCE_20261129.md")
+
     def test_air_spin_detection(self):
         self.assertTrue(ag.is_air_spin_text("验证证据先行重试：失败层1"))
         self.assertTrue(ag.is_air_spin_text("重试提示：上轮失败"))
