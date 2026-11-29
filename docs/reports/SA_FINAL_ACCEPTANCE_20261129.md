@@ -114,6 +114,7 @@ MCP 能力后 15 分钟 soak：49 samples / 0 errors，audit 5795 行
   （同期 MCP 20 连击 20/20，avg 1356ms；套件 7/7）
 并发执行器 burst 6 run_once：3/3 done，health ok
 GoalStore 4 进程 ×25：100/100 无丢失
+并发 MCP 6 进程：6/6 成功，审计链 6740 行完整
 并发执行器 burst 6 run_once：3/3 done，health ok
 ```
 
@@ -169,6 +170,7 @@ docs/reports/mcp_browser_tabs_20261129.md
 docs/reports/mcp_browser_screenshot_20261129.md
 docs/reports/soak30_reviewer_write_20261129.md
 docs/reports/autonomy_jq_native_tool_20261129.md
+docs/reports/audit_concurrency_mcp_20261129.md
 docs/reports/app_ui_ro_mcp_workspace_20261129.md
 docs/reports/full_regression_mcp_20261129.md
 docs/reports/regression_latest.json

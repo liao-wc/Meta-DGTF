@@ -1,0 +1,8 @@
+{
+ "ok": true,
+ "workers": 6,
+ "mcp_ok": 6,
+ "audit_ok": true,
+ "audit_rows": 6740,
+ "broken": []
+}
