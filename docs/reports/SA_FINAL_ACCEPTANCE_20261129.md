@@ -165,6 +165,7 @@ docs/reports/regression_latest.json
 - “完全自主、自我意识”不作科学结论；本文只记录可复核的工程证据。
 - 云端臂需要真实 API key，离线/无 key 时会回退本地。
 - 部分 UI 流程以 API + headless 浏览器验证，不等于全 UI 手工覆盖。
+- App 概览存储一致性行已经真实无头 Edge 验证（含 goals/memory/audit 读数）。
 - 存储一致性读数来自 latest 报告，超过 1 小时会标 stale。
 - reviewer 已对修复/安装/生成/MCP 四类做确定性认可，其余仍会走模型评审。
 - 失败/拒绝/审批暂停均保留原始记录，不伪造成功率。

@@ -1,0 +1,8 @@
+{
+ "ok": true,
+ "contains_storage": true,
+ "contains_goals": true,
+ "text": "Super Agent · Mate-DGTF 灵魂 v1 · App 2.16.145 · 健康 0  · 模式 -\n后端：dgtf_super_agent / dry · 本地优先：不可用 · 缓存命中率：0%\n节省 tokens：0 · 整运行缓存：0 条 · 来源：\n降级：0 次 · 本地重试：0 次 · 远程24h：0/0\n零模型任务：0 次 · 占比：0% · 缓存复用：0 次\n平均质量：0 · 阈值：50 · 告警台账：0 条\n质量分布：<60 0 · 60-79 0 · 80+ 0\n最近告警：无\n最近运行：- · warn · 0 字\n存储一致性：ok · goals 486 · memory 1468 · audit 5795",
+ "screenshot": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\app_ui_overview_20261129.png",
+ "screenshot_bytes": 762368
+}
