@@ -4,24 +4,28 @@
 
 读取 docs/reports/SA_FINAL_ACCEPTANCE_20261129.md 并总结三条主线
 
-## 结果
+## 结果（App 2.16.146）
 
 ```text
 ok：true
 final：已执行 file_read
-返回内容：最终验收文档正文（含 App/版本/FastGate/测试/本地接管/MCP 等）
-unified run：status=done，backend=sa_core
-11 层：status=pass，全部 executed
-截图：980421 bytes
+返回内容：最终验收文档正文
+unified run：status=done
+backend=sa_core，owner=sa_core_direct
+planner_arm=cloud
+planner_model=deepseek-chat
+meta.hybrid.mode=engine_first
+截图：979728 bytes
 ```
 
-## 诚实说明
+## 修复
 
 ```text
-UI unified run 记录里没有直接字段暴露本次 planner_arm，
-所以本轮只能确认“UI 非快任务 → SA 动作执行 → file_read 结果回显”链路，
-不把本次 UI 运行单独作为云端臂证据；
-云端臂证据见 autonomy 目标：planner_arm=cloud。
+2.16.146 起，Super Agent 直连 run 记录新增：
+  meta
+  planner_arm
+  planner_model
+因此 App UI 运行可以直接看到规划归属。
 ```
 
 ## 证据
