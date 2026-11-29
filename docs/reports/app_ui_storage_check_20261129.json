@@ -6,7 +6,8 @@
  "contains_mutual": true,
  "contains_background": true,
  "contains_activity": true,
- "text": "Super Agent · Mate-DGTF 灵魂 v1 · App 2.16.151 · 健康 0  · 模式 -\n后端：dgtf_super_agent / dry · 本地优先：不可用 · 缓存命中率：0%\n节省 tokens：0 · 整运行缓存：0 条 · 来源：\n降级：0 次 · 本地重试：0 次 · 远程24h：0/0\n零模型任务：0 次 · 占比：0% · 缓存复用：0 次\n平均质量：0 · 阈值：50 · 告警台账：0 条\n质量分布：<60 0 · 60-79 0 · 80+ 0\n最近告警：无\n最近运行：- · warn · 0 字\n存储一致性：ok · goals 795 · memory 1994 · audit 12336\n操作预检：452 次 · 拒绝 2（0%） · 常用规则 desktop_run · 后台 86%\n双向监督：Agent ok · 后端签名 ok · agent age 311.2s\nSA 现场可见：前台 app后端设计 — DeepSeek Harness · DeepSeek Harness.exe\n可见窗口：app后端设计 — DeepSeek Harness | Nahimic | Nahimic | Windows 输入体验 | Program Manager\n最近工具：shell:ok · desktop_run:ok · mcp_call:ok · file_write:ok · file_write:ok",
+ "contains_hybrid": true,
+ "text": "Super Agent · Mate-DGTF 灵魂 v1 · App 2.16.152 · 健康 0  · 模式 -\n后端：dgtf_super_agent / dry · 本地优先：不可用 · 缓存命中率：0%\n节省 tokens：0 · 整运行缓存：0 条 · 来源：\n降级：0 次 · 本地重试：0 次 · 远程24h：0/0\n零模型任务：0 次 · 占比：0% · 缓存复用：0 次\n平均质量：0 · 阈值：50 · 告警台账：0 条\n质量分布：<60 0 · 60-79 0 · 80+ 0\n最近告警：无\n最近运行：- · pass · 0 字\n存储一致性：ok · goals 803 · memory 2005 · audit 13810\n操作预检：764 次 · 拒绝 2（0%） · 常用规则 core:window_list · 后台 86%\n双向监督：Agent ok · 后端签名 ok · agent age 252.6s\nSA 现场可见：前台 app后端设计 — DeepSeek Harness · DeepSeek Harness.exe\n可见窗口：app后端设计 — DeepSeek Harness | Nahimic | Nahimic | Windows 输入体验 | Program Manager\n最近工具：window_list:ok · window_list:ok · shell:ok · desktop_run:ok · mcp_call:ok\n混合分工：hb-e0db03f59c · done · det=match · cloud=match",
  "screenshot": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\app_ui_overview_20261129.png",
- "screenshot_bytes": 759564
+ "screenshot_bytes": 767066
 }
