@@ -68,6 +68,9 @@ TOOLS = [
     {"name": "sa_browser_close_tab", "description": "Close a real browser tab by tab_id",
      "inputSchema": {"type": "object", "properties": {"tab_id": {"type": "integer"}},
                      "required": ["tab_id"], "additionalProperties": False}},
+    {"name": "sa_browser_screenshot", "description": "Save a PNG screenshot of the current real browser tab",
+     "inputSchema": {"type": "object", "properties": {"path": {"type": "string"}},
+                     "required": ["path"], "additionalProperties": False}},
     {"name": "sa_remember", "description": "Write facts into SA long-term memory",
      "inputSchema": {"type": "object", "properties": {
          "domain": {"type": "string"},
@@ -363,6 +366,16 @@ def _sa_browser_close_tab(tab_id: int) -> dict:
         return {"ok": False, "error": str(exc)[:300]}
 
 
+def _sa_browser_screenshot(path: str) -> dict:
+    try:
+        if not str(path or "").strip():
+            return {"ok": False, "error": "path_required"}
+        from . import browser_mcp
+        return browser_mcp.screenshot(str(path))
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
 DISPATCH = {"sa_status": lambda a: _status(), "sa_facts": lambda a: _facts(),
             "sa_skills": lambda a: _skills(), "sa_persona": lambda a: _persona(),
             "sa_quality_gate": lambda a: _gate(a.get("path") or ""),
@@ -384,6 +397,8 @@ DISPATCH = {"sa_status": lambda a: _status(), "sa_facts": lambda a: _facts(),
                 a.get("url") or ""),
             "sa_browser_close_tab": lambda a: _sa_browser_close_tab(
                 a.get("tab_id") or 1),
+            "sa_browser_screenshot": lambda a: _sa_browser_screenshot(
+                a.get("path") or ""),
             "sa_remember": lambda a: _remember(a.get("domain") or "general",
                                                a.get("facts") or {}, a.get("evidence") or []),
             "sa_journal": lambda a: _journal(a.get("limit") or 50),

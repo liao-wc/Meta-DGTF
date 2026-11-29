@@ -143,7 +143,7 @@ class MCPClient:
             raise
         return self.tools
 
-    def call_tool(self, tool_name, arguments):
+    def call_tool(self, tool_name, arguments, max_chars: int = 12000):
         result = self.request("tools/call", {
             "name": str(tool_name), "arguments": dict(arguments or {})})
         parts = []
@@ -154,8 +154,13 @@ class MCPClient:
                 parts.append(json.dumps(item, ensure_ascii=False))
         if not parts:
             parts.append(json.dumps(result, ensure_ascii=False))
+        out = "\n".join(parts)
+        # 工具返回多段 content 时，第一段通常就是 JSON 载荷；
+        # 直接把多段拼起来会破坏 JSON（截图带 image 段时尤其明显）。
+        if len(parts) > 1 and str(parts[0]).lstrip().startswith(("{", "[")):
+            out = str(parts[0])
         return {"ok": not bool(result.get("isError")),
-                "output": "\n".join(parts)[:12000],
+                "output": out[:max(1000, int(max_chars or 12000))],
                 "raw": result}
 
     def list_resources(self):

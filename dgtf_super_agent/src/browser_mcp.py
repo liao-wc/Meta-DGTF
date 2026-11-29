@@ -6,6 +6,7 @@ creator-center tab, read its visible DOM and operate it without OCR clicks.
 """
 from __future__ import annotations
 
+import base64
 import json
 import os
 import threading
@@ -36,7 +37,8 @@ def _tab(tab_id=None) -> int:
         return 1
 
 
-def _session_call(tool: str, args=None, timeout: int = 60) -> dict:
+def _session_call(tool: str, args=None, timeout: int = 60,
+                  max_chars: int = 12000) -> dict:
     """复用同一个浏览器 MCP 连接，使受控标签在多次工具调用间保持。"""
     with _SESSION["lock"]:
         c = _SESSION.get("client")
@@ -45,7 +47,7 @@ def _session_call(tool: str, args=None, timeout: int = 60) -> dict:
                 c = _client(timeout)
                 c.start()
                 _SESSION["client"] = c
-            r = c.call_tool(tool, args or {})
+            r = c.call_tool(tool, args or {}, max_chars=max_chars)
             return {"ok": bool(r.get("ok")), "tool": tool,
                     "result": _parse(r), "raw": r.get("output", "")[:6000]}
         except Exception as exc:  # noqa: BLE001
@@ -277,6 +279,34 @@ def close_tab(tab_id: int = None, browser_id: int = 1) -> dict:
     if r.get("ok") and tid == _SESSION.get("tab_id"):
         _SESSION["tab_id"] = 1
     return r
+
+
+def screenshot(path: str, browser_id: int = 1, tab_id: int = None,
+               full_page: bool = False, fmt: str = "png") -> dict:
+    r = _session_call("tab_screenshot", {
+        "browser_id": browser_id, "tab_id": _tab(tab_id),
+        "format": fmt, "full_page": bool(full_page)}, max_chars=8_000_000)
+    if not r.get("ok"):
+        return r
+    try:
+        res = r.get("result")
+        if isinstance(res, str):
+            res = json.loads(res)
+        data = ""
+        if isinstance(res, dict):
+            data = str(res.get("data") or "")
+        if not data:
+            return {"ok": False, "tool": "tab_screenshot",
+                    "error": "no_image_data"}
+        raw = base64.b64decode(data)
+        dst = Path(path)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes(raw)
+        return {"ok": True, "tool": "tab_screenshot", "path": str(dst),
+                "bytes": len(raw)}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "tool": "tab_screenshot",
+                "error": type(exc).__name__ + ": " + str(exc)[:300]}
 
 
 def url(browser_id: int = 1, tab_id: int = None) -> dict:
