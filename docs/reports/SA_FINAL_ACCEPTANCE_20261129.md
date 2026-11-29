@@ -90,6 +90,12 @@ App SA → MCP → curl.exe -I example.com：HTTP/1.1 200 OK
   evidence_first / local_first / mcp_first
 mcp_first 成本：0 token，约 0.5–0.9s
 
+云端臂（API Key 来自 .env）：
+  speed：cloud / deepseek-chat / 1627ms / 1251 tokens
+  auto：本地失败后云端回退 / 23927ms / 1421 tokens
+  缺 key：2ms 快速失败
+  网络拒绝：2247ms 快速失败，不悬挂
+
 SA 自主安装并使用：
   cowsay：安装 + 导入验证
   qrcode：安装 + 生成 1150B QR PNG
@@ -154,6 +160,10 @@ docs/reports/autonomy_install_dependency_20261129.md
 docs/reports/autonomy_qr_toolchain_20261129.md
 docs/reports/autonomy_pdf_toolchain_20261129.md
 docs/reports/autonomy_matplotlib_chart_20261129.md
+docs/reports/cloud_arm_env_key_20261129.md
+docs/reports/cloud_speed_policy_20261129.md
+docs/reports/cloud_auto_fallback_20261129.md
+docs/reports/cloud_failure_semantics_20261129.md
 docs/reports/full_regression_soak_20261129.md
 docs/reports/mcp_browser_nav_20261129.md
 docs/reports/app_ui_e2e_sa_mcp_20261129.md
@@ -180,7 +190,7 @@ docs/reports/regression_latest.json
 
 ```text
 - “完全自主、自我意识”不作科学结论；本文只记录可复核的工程证据。
-- 云端臂需要真实 API key，离线/无 key 时会回退本地。
+- 云端臂需要真实 API key；本次 .env Key 已实测 cloud / deepseek-chat 可用。离线/无 key 时按失败语义快速返回，由上层决定是否回退本地。
 - 部分 UI 流程以 API + headless 浏览器验证，不等于全 UI 手工覆盖。
 - App 概览存储一致性行已经真实无头 Edge 验证（含 goals/memory/audit 读数）。
 - 存储一致性读数来自 latest 报告，超过 1 小时会标 stale。
