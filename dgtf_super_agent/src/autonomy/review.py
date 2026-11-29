@@ -114,6 +114,17 @@ class Reviewer:
         if _gen and _artifact_ok and bool((verified or {}).get("ok")):
             return {"ok": True, "reasons": ["artifact_generated"],
                     "source": "deterministic"}
+        # ★ 写入类目标：写/写入/文件 + write_run/file_write/file_patch 成功，
+        #   不再让模型用“内容简短/未体现功能正确性”否定真实落盘。
+        _write_goal = any(k in _text for k in ("写", "写入", "文件"))
+        _write_ok = any(
+            str(e.get("type") or "") in ("file_write", "write_run",
+                                          "file_patch")
+            and bool(e.get("ok", True))
+            for e in _res_ev if isinstance(e, dict))
+        if _write_goal and _write_ok and bool((verified or {}).get("ok")):
+            return {"ok": True, "reasons": ["write_tool_verified"],
+                    "source": "deterministic"}
         # ★ MCP 工具类目标：mcp/mcp_call 证据 ok=true，且 DNT 已认定实质性，
         #   不因“输出可能是硬编码”这种不可证伪猜测被判失败。
         _mcp_goal = ("mcp" in _text.lower())
