@@ -300,16 +300,21 @@ def classify(tool: str, args: dict, task: str) -> str:
         _inner = dict(args.get("arguments") or {})
         _read_tools = {
             "desktop_windows", "desktop_capture", "desktop_ocr",
-            "desktop_focus", "sa_browser_page", "sa_browser_url",
+            "desktop_focus", "desktop_ui_tree", "desktop_ui_get_text",
+            "sa_browser_page", "sa_browser_url",
             "sa_browser_tabs", "sa_browser_screenshot", "sa_file_read",
             "sa_status", "sa_facts", "sa_memory_search",
             "sa_memory_health", "sa_daily_brief"}
+        if _tn == "desktop_process":
+            _act = str(_inner.get("action") or "list").lower()
+            return "read" if _act == "list" else "execute"
         if _tn in _read_tools:
             return "read"
         if _tn == "desktop_shell":
             _cmd = str(_inner.get("command") or "")
             return ("destructive" if _DESTRUCTIVE.search(_cmd) else "execute")
         if _tn in ("desktop_click", "desktop_type", "desktop_hotkey",
+                   "desktop_ui_set_text", "desktop_ui_click",
                    "sa_browser_page_click", "sa_browser_page_type",
                    "sa_browser_new_tab", "sa_browser_close_tab"):
             return "interactive"
@@ -472,6 +477,33 @@ def fast_plan(task: str):
     # 桌面截屏/OCR
     if re.search(r"(识别屏幕|屏幕文字|OCR|读取屏幕)", t, re.I):
         return {"tool": "screen_ocr", "args": {}, "reason": "fast:screen_ocr"}
+    # 原生 UIA 直控快路径：读控件树 / 读文本 / 设文本 / 点控件
+    m = re.search(r"(?:读取|列出|查看)\s*窗口\s*([^\s，,。]+)\s*(?:的)?\s*控件", t)
+    if m:
+        return {"tool": "mcp_call",
+                "args": {"server": "sa-desktop", "tool": "desktop_ui_tree",
+                         "arguments": {"title": m.group(1).strip()}},
+                "reason": "fast:uia_tree"}
+    m = re.search(r"(?:读取|获取|查看)\s*窗口\s*([^\s，,。]+)\s*(?:的)?\s*(?:文本|内容)", t)
+    if m:
+        return {"tool": "mcp_call",
+                "args": {"server": "sa-desktop", "tool": "desktop_ui_get_text",
+                         "arguments": {"title": m.group(1).strip()}},
+                "reason": "fast:uia_get_text"}
+    m = re.search(r"(?:设置|写入|输入)\s*窗口\s*([^\s，,。]+)\s*(?:的)?\s*(?:文本|内容)\s*(?:为|：|:)[ \t]*([^\r\n]+)", t)
+    if m:
+        return {"tool": "mcp_call",
+                "args": {"server": "sa-desktop", "tool": "desktop_ui_set_text",
+                         "arguments": {"title": m.group(1).strip(),
+                                       "text": m.group(2).strip()}},
+                "reason": "fast:uia_set_text"}
+    m = re.search(r"点击\s*窗口\s*([^\s，,。]+)\s*(?:的)?\s*(.+)$", t, re.S)
+    if m:
+        return {"tool": "mcp_call",
+                "args": {"server": "sa-desktop", "tool": "desktop_ui_click",
+                         "arguments": {"title": m.group(1).strip(),
+                                       "name": m.group(2).strip()}},
+                "reason": "fast:uia_click"}
     # MCP 工具直调：调用 MCP 工具 sa-desktop.desktop_windows [参数 {...}]
     m = re.search(
         r"(?:调用|使用|走)\s*MCP\s*工具\s*[：:]?\s*([A-Za-z0-9_.-]+?)"
@@ -782,6 +814,10 @@ def plan_action(task: str, ctx: dict):
         "禁止编造参数；路径/命令必须具体。"
         "当前系统是 Windows 11，shell 默认 PowerShell/cmd；"
         "不要用 which/apt/brew/ls/cat/rm/chmod 等 POSIX 命令。"
+        "操作 Windows 桌面控件时，优先用 mcp_call："
+        "server=sa-desktop，tool=desktop_ui_tree/desktop_ui_get_text/"
+        "desktop_ui_set_text/desktop_ui_click/desktop_process；"
+        "不要先截屏，截屏只作为 UIA 不可用时的回退。"
         "拿不准正确动作时 tool 输出空字符串，不要猜。")
     try:
         import os as _os
