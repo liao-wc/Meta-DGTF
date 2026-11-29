@@ -71,13 +71,19 @@ def main() -> int:
             m = re.search(r"- (.+?) \[(-?\d+),(-?\d+),(-?\d+),(-?\d+)\]", line)
             if m:
                 out["focus"] = call("desktop_focus", {"title": m.group(1)})
+                time.sleep(0.5)
+                try:
+                    call("desktop_focus", {"title": m.group(1)})
+                    time.sleep(0.5)
+                except Exception:  # noqa: BLE001
+                    pass
                 # 聚焦 API 可能不改变前台；再点标题栏中部强制激活。
                 try:
                     _x, _y, _w, _h = (int(m.group(2)), int(m.group(3)),
                                       int(m.group(4)), int(m.group(5)))
                     out["title_click"] = call("desktop_click", {
                         "x": _x + max(20, _w // 2), "y": _y + 18})
-                    time.sleep(0.6)
+                    time.sleep(1.2)
                 except Exception:  # noqa: BLE001
                     pass
                 out["capture"] = call("desktop_capture", {"path": str(shot)})
