@@ -1,0 +1,14 @@
+{
+ "ok": true,
+ "server": "sa-meta-dgtf",
+ "tools": {
+  "sa_status": {
+   "ok": true
+  },
+  "sa_memory_health": {
+   "ok": true
+  }
+ },
+ "shared": true,
+ "note": "agent 与 SA 走同一 MCP 服务器，不直连内部模块"
+}
