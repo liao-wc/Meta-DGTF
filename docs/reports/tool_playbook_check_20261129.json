@@ -1,0 +1,9 @@
+{
+ "schema": "meta_dgtf.tool_playbook_check.v1",
+ "playbook_tools": 31,
+ "desktop_tools": 20,
+ "missing": [],
+ "duplicates": [],
+ "empty": [],
+ "ok": true
+}

@@ -1,0 +1,47 @@
+{
+ "schema": "meta_dgtf.playbook_stats.v1",
+ "preflight_total": 41,
+ "ok": 40,
+ "rejected": 1,
+ "reject_rate": 0.0244,
+ "top_rules": [
+  [
+   "core:keyboard_hotkey",
+   10
+  ],
+  [
+   "core:window_list",
+   8
+  ],
+  [
+   "desktop_run",
+   7
+  ],
+  [
+   "core:window_focus",
+   6
+  ],
+  [
+   "sa_file_write",
+   4
+  ],
+  [
+   "core:mouse_click",
+   3
+  ],
+  [
+   "core:window_close",
+   2
+  ],
+  [
+   "sa-desktop/desktop_ui_get_text",
+   1
+  ]
+ ],
+ "top_errors": [
+  [
+   "desktop_ui_get_text 缺少 title",
+   1
+  ]
+ ]
+}
