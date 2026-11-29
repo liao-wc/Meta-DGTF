@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.160"
+APP_VERSION = "2.16.161"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -16809,7 +16809,8 @@ def _app_health():
         #   与能不能用毫无关系）。只进 warnings，不进 critical —— App 自身
         #   的存活判据不能被 DSH 绑架（app_full_check / agent_daemon 都看 health.ok）。
         "dsh_web": bool(_dsh_health_snapshot().get("ok")
-                        or _dsh_health_snapshot().get("state") == "rpc_busy"),
+                        or _dsh_health_snapshot().get("state") in
+                        ("rpc_busy", "busy")),
         "agent_daemon": bool(daemon.get("running")),
         # 设计形态下（DSH 接管 + 统一 KEY）本地自主不适用，不计告警；
         # 能力真相仍如实保留在 payload 的 local_autonomy.ok / by_design / reason。
