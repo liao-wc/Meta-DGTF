@@ -1,7 +1,7 @@
 {
  "external_client": {
   "ok": true,
-  "tools": 22
+  "tools": 23
  },
  "app_sa": {
   "ok": true,
@@ -9,10 +9,10 @@
  },
  "app_desktop": {
   "ok": true,
-  "count": 26
+  "count": 27
  },
  "desktop_chain": {
-  "ok": false,
+  "ok": true,
   "ocr_token": false
  },
  "desktop_uia": {
@@ -27,8 +27,8 @@
  },
  "desktop_record": {
   "ok": true,
-  "clip_bytes": 544557,
-  "long_bytes": 453268
+  "clip_bytes": 304526,
+  "long_bytes": 322796
  },
  "closed_loop": {
   "ok": true,
@@ -40,5 +40,10 @@
   "agent_report_ok": true,
   "backend_record_ok": true
  },
- "ok": false
+ "desktop_context": {
+  "ok": true,
+  "foreground": "app后端设计 — DeepSeek Harness",
+  "windows_n": 5
+ },
+ "ok": true
 }
