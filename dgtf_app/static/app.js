@@ -11053,6 +11053,35 @@ async function startRun() {
   const question = $('#question').value.trim();
   if (!question) { alert('请先输入问题'); return; }
   try { localStorage.removeItem('dgtf_question_draft'); } catch (_) {}
+  /* 快答短路：简单问候/致谢/在线状态不建 DGTF 任务，直接云/本地快答。 */
+  if (!dshMode && !dgtfAgentMode && !agentTaskMode && question.length <= 80
+      && !/^\//.test(question)
+      && /^(你好|您好|hi|hello|在吗|谢谢|多谢|辛苦了|你是[谁啥]|介绍一下你自己|现在.{0,8}(状态|怎么样|如何)|当前.{0,8}(状态|怎么样|如何)|SA.{0,6}(在线|状态))[！!。.？?\s]*$/i.test(question)) {
+    $('#run-btn').disabled = true;
+    try {
+      const qa = await api('/api/quick/answer', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question }),
+      });
+      if (qa && qa.ok) {
+        const _ta = $('#question'); if (_ta) { _ta.value = ''; _ta.style.height = ''; }
+        const _lg = $('#runlog'); if (_lg) _lg.classList.remove('hidden');
+        document.body.classList.remove('stage-empty');
+        document.body.classList.add('stage-run');
+        const _q = $('#rl-question'); if (_q) _q.textContent = question;
+        const _b = $('#rl-badge'); if (_b) { _b.className = 'badge done'; _b.textContent = '快答'; }
+        const _body = $('#runlog-body');
+        if (_body) {
+          _body.innerHTML = '<div class="rl-lane"><div class="rl-lane-head">快答 · '
+            + esc((qa.source || 'quick') + ' · ' + (qa.model || ''))
+            + '</div><div class="sa-quick-answer">' + esc(qa.answer || '') + '</div></div>';
+        }
+        $('#run-btn').disabled = false;
+        return;
+      }
+    } catch (_) { /* 失败回退正常任务链 */ }
+    $('#run-btn').disabled = false;
+  }
   if (/^\/(目标停止|停止目标)$/.test(question)
       || /^\/目标(?:\s|$)/.test(question)) { return startGoalInput(question); }
   if (dgtfAgentMode) {
