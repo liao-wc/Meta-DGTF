@@ -1915,8 +1915,20 @@ def _cloud_answer_result(task: str, c: dict):
                     break
         except Exception:  # noqa: BLE001
             pass
-        _r = chat("请完成这个任务，给出可核验的简洁结论：\n" + _prompt,
-                  provider="deepseek", max_tokens=900)
+        _r = {}
+        for _i in range(3):
+            _r = chat("请完成这个任务，给出可核验的简洁结论：\n" + _prompt,
+                      provider="deepseek", max_tokens=900)
+            if _r.get("ok") and str(_r.get("content") or "").strip():
+                break
+            _err = str(_r.get("error") or _r.get("content") or "")
+            if _i < 2 and any(k in _err for k in (
+                    "402", "429", "Payment Required", "Too Many Requests",
+                    "rate limit", "temporarily unavailable")):
+                import time as _sleep_t
+                _sleep_t.sleep(1.5 * (_i + 1))
+                continue
+            return None
         _ans = str(_r.get("content") or "").strip()
         if not _r.get("ok") or not _ans:
             return None

@@ -696,6 +696,29 @@ def _ensure_dotenv_keys() -> None:
         return
 
 
+def _is_transient_cloud_error(exc) -> bool:
+    s = str(exc or "")
+    return any(k in s for k in ("402", "429", "Payment Required",
+                                "Too Many Requests", "rate limit",
+                                "temporarily unavailable"))
+
+
+def _cloud_complete_retry(cc, system: str, user: str):
+    """云端 402/429 退避重试；其他错误立即抛出。"""
+    import time as _t
+    _last = None
+    for _i in range(3):
+        try:
+            return cc.complete(system, user, json_mode=True)
+        except Exception as exc:  # noqa: BLE001
+            _last = exc
+            if _i < 2 and _is_transient_cloud_error(exc):
+                _t.sleep(1.5 * (_i + 1))
+                continue
+            raise
+    raise _last or RuntimeError("cloud_retry_empty")
+
+
 def plan_action(task: str, ctx: dict):
     """LLM 只输出严格 JSON 提议；失败返回 (None, error)。"""
     _ensure_dotenv_keys()
@@ -819,8 +842,8 @@ def plan_action(task: str, ctx: dict):
                     or "DEEPSEEK_API_KEY"
                 cc = OpenAICompatibleClient(base_url=_cb, model=_cm,
                                            api_key_env=_ck, timeout=_pt)
-                raw = cc.complete(system, "用户请求：\n" + str(task)[:4000],
-                                  json_mode=True)
+                raw = _cloud_complete_retry(
+                    cc, system, "用户请求：\n" + str(task)[:4000])
                 _usage = dict(getattr(cc, "last_usage", {}) or {})
                 _usage_model = str(getattr(cc, "model", "") or "")
                 _cloud_used = True
@@ -845,8 +868,8 @@ def plan_action(task: str, ctx: dict):
                 or "DEEPSEEK_API_KEY"
             cc = OpenAICompatibleClient(base_url=_cb, model=_cm,
                                        api_key_env=_ck, timeout=_pt)
-            raw = cc.complete(system, "用户请求：\n" + str(task)[:4000],
-                              json_mode=True)
+            raw = _cloud_complete_retry(
+                cc, system, "用户请求：\n" + str(task)[:4000])
             _usage = dict(getattr(cc, "last_usage", {}) or {})
             _usage_model = str(getattr(cc, "model", "") or "")
             _cloud_used = True

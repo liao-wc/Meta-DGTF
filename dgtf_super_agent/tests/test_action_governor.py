@@ -89,6 +89,12 @@ class TestActionGovernor(unittest.TestCase):
         self.assertEqual(p["args"]["path"],
                          "docs/reports/SA_FINAL_ACCEPTANCE_20261129.md")
 
+    def test_transient_cloud_error_detection(self):
+        self.assertTrue(ag._is_transient_cloud_error(
+            Exception("HTTP Error 402: Payment Required")))
+        self.assertTrue(ag._is_transient_cloud_error(RuntimeError("429 rate limit")))
+        self.assertFalse(ag._is_transient_cloud_error(RuntimeError("bad args")))
+
     def test_air_spin_detection(self):
         self.assertTrue(ag.is_air_spin_text("验证证据先行重试：失败层1"))
         self.assertTrue(ag.is_air_spin_text("重试提示：上轮失败"))
