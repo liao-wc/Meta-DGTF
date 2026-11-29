@@ -310,7 +310,8 @@ def classify(tool: str, args: dict, task: str) -> str:
             return "read" if _act == "list" else "execute"
         if _tn in _read_tools:
             return "read"
-        if _tn == "desktop_shell":
+        if _tn in ("desktop_shell", "desktop_cmd", "desktop_pwsh",
+                   "desktop_run"):
             _cmd = str(_inner.get("command") or "")
             return ("destructive" if _DESTRUCTIVE.search(_cmd) else "execute")
         if _tn in ("desktop_click", "desktop_type", "desktop_hotkey",
@@ -477,6 +478,27 @@ def fast_plan(task: str):
     # 桌面截屏/OCR
     if re.search(r"(识别屏幕|屏幕文字|OCR|读取屏幕)", t, re.I):
         return {"tool": "screen_ocr", "args": {}, "reason": "fast:screen_ocr"}
+    # 统一终端快路径：用终端/命令行 运行 ...
+    m = re.search(r"用\s*(?:终端|命令行)\s*(?:运行|执行)\s*[：:]?[ \t]*([^\r\n]+)", t)
+    if m:
+        return {"tool": "mcp_call",
+                "args": {"server": "sa-desktop", "tool": "desktop_run",
+                         "arguments": {"shell": "auto",
+                                       "command": m.group(1).strip()}},
+                "reason": "fast:desktop_run"}
+    # 显式 shell 快路径：用 PowerShell/cmd 运行/执行 ...
+    m = re.search(r"用\s*(?:PowerShell|powershell|pwsh|pws)\s*(?:运行|执行)\s*[：:]?[ \t]*([^\r\n]+)", t)
+    if m:
+        return {"tool": "mcp_call",
+                "args": {"server": "sa-desktop", "tool": "desktop_pwsh",
+                         "arguments": {"command": m.group(1).strip()}},
+                "reason": "fast:uia_pwsh"}
+    m = re.search(r"用\s*(?:cmd|CMD|命令提示符)\s*(?:运行|执行)\s*[：:]?[ \t]*([^\r\n]+)", t)
+    if m:
+        return {"tool": "mcp_call",
+                "args": {"server": "sa-desktop", "tool": "desktop_cmd",
+                         "arguments": {"command": m.group(1).strip()}},
+                "reason": "fast:uia_cmd"}
     # 原生 UIA 直控快路径：读控件树 / 读文本 / 设文本 / 点控件
     m = re.search(r"(?:读取|列出|查看)\s*窗口\s*([^\s，,。]+)\s*(?:的)?\s*控件", t)
     if m:
@@ -751,6 +773,122 @@ def _cloud_complete_retry(cc, system: str, user: str):
     raise _last or RuntimeError("cloud_retry_empty")
 
 
+def _tool_playbook_hint(max_tools: int = 30) -> str:
+    """把本机工具/命令手册注入规划上下文，让操作可复用、不靠临时猜。"""
+    import json as _json
+    from pathlib import Path as _P
+    _cands = [_P.cwd() / "dgtf_memory" / "tool_playbook.json",
+              _P(__file__).resolve().parents[3]
+              / "dgtf_memory" / "tool_playbook.json"]
+    for _p in _cands:
+        try:
+            if not _p.is_file():
+                continue
+            _d = _json.loads(_p.read_text(encoding="utf-8"))
+            _rows = list(_d.get("tools") or [])
+            if not _rows:
+                return ""
+            _lines = ["本机操作手册（熟记并按需选择）："]
+            for _t in _rows[:max_tools]:
+                _ex = ""
+                try:
+                    _ex = str((_t.get("examples") or [""])[0])
+                except Exception:  # noqa: BLE001
+                    _ex = ""
+                _lines.append("- %s：%s；例：%s" % (
+                    _t.get("name"), _t.get("purpose"), _ex))
+            return chr(10).join(_lines)
+        except Exception:  # noqa: BLE001
+            continue
+    return ""
+
+
+_PB_CACHE = {"mtime": 0.0, "tools": {}, "rows": []}
+
+
+def _playbook_data() -> dict:
+    import json as _json
+    from pathlib import Path as _P
+    _cands = [_P.cwd() / "dgtf_memory" / "tool_playbook.json",
+              _P(__file__).resolve().parents[3]
+              / "dgtf_memory" / "tool_playbook.json"]
+    for _p in _cands:
+        try:
+            if not _p.is_file():
+                continue
+            _mt = _p.stat().st_mtime
+            if _PB_CACHE["tools"] and _PB_CACHE["mtime"] == _mt:
+                return _PB_CACHE
+            _d = _json.loads(_p.read_text(encoding="utf-8"))
+            _rows = list(_d.get("tools") or [])
+            _map = {str(x.get("name") or ""): x for x in _rows}
+            _PB_CACHE.update({"mtime": _mt, "tools": _map, "rows": _rows})
+            return _PB_CACHE
+        except Exception:  # noqa: BLE001
+            continue
+    return _PB_CACHE
+
+
+def _playbook_validate(proposal: dict):
+    """执行前强制按命令手册校验工具/参数；返回 (ok, errors, rule)。"""
+    _p = proposal if isinstance(proposal, dict) else {}
+    _tool = str(_p.get("tool") or "")
+    _args = _p.get("args") if isinstance(_p.get("args"), dict) else {}
+    _pb = _playbook_data()
+    _tools = _pb.get("tools") or {}
+    if _tool == "mcp_call":
+        _srv = str(_args.get("server") or "")
+        _tn = str(_args.get("tool") or "")
+        _inner = _args.get("arguments") if isinstance(
+            _args.get("arguments"), dict) else {}
+        _rule = _tools.get(_tn) or _tools.get("mcp_call")
+        _spec = "/".join(x for x in (_srv, _tn) if x)
+        if _srv in ("sa-desktop", "sa-desktop-mcp") and _rule is None:
+            return False, ["未知桌面 MCP 工具：%s" % _tn], _spec
+        if _tn == "desktop_ui_tree" and not str(_inner.get("title") or "").strip():
+            return False, ["desktop_ui_tree 缺少 title"], _spec
+        if _tn == "desktop_ui_get_text":
+            if not str(_inner.get("title") or "").strip():
+                return False, ["desktop_ui_get_text 缺少 title"], _spec
+        if _tn == "desktop_ui_set_text":
+            if not str(_inner.get("title") or "").strip():
+                return False, ["desktop_ui_set_text 缺少 title"], _spec
+            if _inner.get("text") is None:
+                return False, ["desktop_ui_set_text 缺少 text"], _spec
+        if _tn == "desktop_ui_click":
+            if not (str(_inner.get("name") or "").strip()
+                    or str(_inner.get("automation_id") or "").strip()):
+                return False, ["desktop_ui_click 缺少 name/automation_id"], _spec
+        if _tn in ("desktop_run", "desktop_pwsh", "desktop_cmd"):
+            if not str(_inner.get("command") or "").strip():
+                return False, ["%s 缺少 command" % _tn], _spec
+        if _tn == "desktop_office":
+            _app = str(_inner.get("app") or "").lower()
+            _act = str(_inner.get("action") or "status").lower()
+            if _app not in ("excel", "word", "powerpoint", "xlsx", "xls",
+                            "docx", "doc", "pptx"):
+                return False, ["desktop_office app 不支持：%s" % _app], _spec
+            if _act not in ("write", "read", "write_read", "status"):
+                return False, ["desktop_office action 不支持：%s" % _act], _spec
+            if _act in ("write", "read", "write_read") \
+                    and not str(_inner.get("path") or "").strip():
+                return False, ["desktop_office 缺少 path"], _spec
+        return True, [], (_rule or {}).get("name") if _rule else _spec or "mcp_call"
+    # 核心工具映射到手册中的等价命令
+    _alias = {"shell": "desktop_run", "file_read": "sa_file_read",
+              "file_write": "sa_file_write", "screen_capture": "desktop_capture",
+              "screen_ocr": "desktop_ocr"}
+    _rule_name = _alias.get(_tool)
+    if _rule_name and _rule_name in _tools:
+        if _tool == "shell" and not str(_args.get("command") or "").strip():
+            return False, ["shell 缺少 command"], _rule_name
+        if _tool in ("file_read", "file_write") \
+                and not str(_args.get("path") or "").strip():
+            return False, ["%s 缺少 path" % _tool], _rule_name
+        return True, [], _rule_name
+    return True, [], "core:%s" % _tool
+
+
 def plan_action(task: str, ctx: dict):
     """LLM 只输出严格 JSON 提议；失败返回 (None, error)。"""
     _ensure_dotenv_keys()
@@ -802,6 +940,7 @@ def plan_action(task: str, ctx: dict):
         ((_dnt_line + chr(10)) if _dnt_line else "") +
         ((_mem_line + chr(10)) if _mem_line else "") +
         ((_hint_line + chr(10)) if _hint_line else "") +
+        ((_tool_playbook_hint() + chr(10)) if _tool_playbook_hint() else "") +
         "你是动作规划器。只输出 JSON：{\"tool\":\"...\",\"args\":{...},"
         "\"reason\":\"...\"}。可用工具：shell{command,timeout,cwd}、"
         "file_read{path}、file_write{path,content,append}、"
@@ -816,7 +955,8 @@ def plan_action(task: str, ctx: dict):
         "不要用 which/apt/brew/ls/cat/rm/chmod 等 POSIX 命令。"
         "操作 Windows 桌面控件时，优先用 mcp_call："
         "server=sa-desktop，tool=desktop_ui_tree/desktop_ui_get_text/"
-        "desktop_ui_set_text/desktop_ui_click/desktop_process；"
+        "desktop_ui_set_text/desktop_ui_click/desktop_process/"
+        "desktop_cmd/desktop_pwsh/desktop_run/desktop_office；"
         "不要先截屏，截屏只作为 UIA 不可用时的回退。"
         "拿不准正确动作时 tool 输出空字符串，不要猜。")
     try:
@@ -1399,18 +1539,54 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
             if _full not in _ext:
                 return False, "MCP 工具不存在：%s" % _full, [], [], risk
             _r = _ext[_full]["call"](args.get("arguments") or {})
-            _txt = json.dumps(_r, ensure_ascii=False)[:12000]
             _ok = bool(_r.get("ok"))
-            # MCP 协议 ok 只代表调用送达；工具内部 ok=false 也算失败。
+            _inner = {}
             try:
                 _inner = json.loads(str(_r.get("output") or ""))
-                if isinstance(_inner, dict) and "ok" in _inner:
-                    _ok = _ok and bool(_inner.get("ok"))
             except Exception:  # noqa: BLE001
-                pass
-            return _ok, "MCP 调用 %s：\n%s" % (_full, _txt), \
-                [{"type": "mcp", "server": _srv, "tool": _tn,
-                  "ok": _ok}], [], risk
+                _inner = {}
+            if not isinstance(_inner, dict):
+                _inner = {}
+            # MCP 协议 ok 只代表调用送达；工具内部 ok=false 也算失败。
+            if "ok" in _inner:
+                _ok = _ok and bool(_inner.get("ok"))
+            _summary = ""
+            try:
+                if _tn == "desktop_ui_tree":
+                    _summary = "窗口 %s：控件 %s 个" % (
+                        _inner.get("window") or "", _inner.get("count"))
+                elif _tn == "desktop_ui_get_text":
+                    _summary = "读取文本：%s" % str(
+                        _inner.get("text") or "")[:1200]
+                elif _tn == "desktop_ui_set_text":
+                    _summary = "已设置文本（%s）" % str(
+                        _inner.get("method") or "ValuePattern")
+                elif _tn in ("desktop_cmd", "desktop_pwsh", "desktop_run"):
+                    _summary = "returncode=%s；stdout=%s" % (
+                        _inner.get("returncode"),
+                        str(_inner.get("stdout") or "").strip()[:800])
+                elif _tn == "desktop_office":
+                    _summary = ("%s %s：%s" % (
+                        _inner.get("app"), _inner.get("action"),
+                        _inner.get("read_back") or _inner.get("value")
+                        or _inner.get("name") or ""))[:1000]
+                elif _tn == "desktop_process":
+                    _summary = "进程 %s 个" % _inner.get("count")
+                else:
+                    _summary = json.dumps(_inner, ensure_ascii=False)[:800]
+            except Exception:  # noqa: BLE001
+                _summary = json.dumps(_inner, ensure_ascii=False)[:800]
+            _ev = {"type": "mcp", "server": _srv, "tool": _tn, "ok": _ok,
+                   "summary": _summary[:1200]}
+            for _k in ("returncode", "stdout", "stderr", "text", "value",
+                       "read_back", "method", "path", "cell", "count",
+                       "window"):
+                if _inner.get(_k) is not None:
+                    _ev[_k] = (str(_inner.get(_k))[:4000]
+                               if not isinstance(_inner.get(_k), (int, float))
+                               else _inner.get(_k))
+            return _ok, "已执行 %s.%s：%s" % (_srv, _tn, _summary), \
+                [_ev], [], risk
         finally:
             for _c in _clients:
                 try:
@@ -1592,6 +1768,21 @@ def handle(task: str, ctx: dict):
         return _res(False, "无法安全解析该动作，未执行：" + str(err)[:300], [], "plan_rejected")
     if not proposal.get("tool"):
         return None
+    # ★ 每次执行前强制查命令手册并校验，不合格直接拒绝（留审计）。
+    _pb_ok, _pb_errs, _pb_rule = _playbook_validate(proposal)
+    try:
+        _audit({"event": "playbook_preflight",
+                "tool": str(proposal.get("tool") or ""),
+                "rule": _pb_rule, "ok": _pb_ok,
+                "errors": list(_pb_errs)[:4],
+                "task": str(text)[:300],
+                "session": str((ctx or {}).get("session_id") or "")})
+    except Exception:  # noqa: BLE001
+        pass
+    if not _pb_ok:
+        return _res(False, "命令手册校验未通过，未执行："
+                    + "；".join(str(x) for x in _pb_errs[:4]),
+                    [], "playbook_rejected")
     tool, args = proposal["tool"], proposal["args"]
     risk = classify(tool, args, text)
     force = "绝对强制" in text

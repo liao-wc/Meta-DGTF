@@ -324,6 +324,152 @@ def _process(args):
     return {"ok": False, "error": "unknown_action"}
 
 
+
+# ── 应用级直接控制：Office COM（Excel/Word/PowerPoint） ─────────
+def _office(args):
+    app = str(args.get("app") or "").strip().lower()
+    action = str(args.get("action") or "status").strip().lower()
+    if action == "write_read":
+        action = "write"
+    path = str(args.get("path") or "").strip()
+    if path:
+        from pathlib import Path as _P
+        path = str(_P(path).resolve())
+    text = str(args.get("text") or args.get("value") or "")
+    cell = str(args.get("cell") or "A1").strip() or "A1"
+    if action not in ("write", "read", "status"):
+        return {"ok": False, "error": "action_must_be_write_read_write_read_or_status"}
+    progs = {"excel": "Excel.Application",
+             "word": "Word.Application",
+             "powerpoint": "PowerPoint.Application"}
+    app = {"xlsx": "excel", "xls": "excel", "docx": "word",
+           "doc": "word", "pptx": "powerpoint"}.get(app, app)
+    prog = progs.get(app)
+    if not prog:
+        return {"ok": False, "error": "app_must_be_excel_word_powerpoint"}
+    try:
+        import comtypes.client as cc
+        obj = cc.CreateObject(prog)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "com_create: %s: %s"
+                % (type(exc).__name__, str(exc)[:200])}
+    try:
+        if app == "excel":
+            try:
+                obj.Visible = False
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                obj.DisplayAlerts = False
+            except Exception:  # noqa: BLE001
+                pass
+            if action == "write":
+                if not path:
+                    return {"ok": False, "error": "path_required"}
+                wb = obj.Workbooks.Add()
+                ws = wb.Worksheets(1)
+                ws.Range(cell).Value2 = text
+                wb.SaveAs(path, FileFormat=51)
+                got = ws.Range(cell).Value2
+                wb.Close(SaveChanges=False)
+                return {"ok": True, "app": "excel", "method": "COM",
+                        "action": "write", "path": path, "cell": cell,
+                        "value": str(got), "read_back": str(got)}
+            if action == "read":
+                if not path:
+                    return {"ok": False, "error": "path_required"}
+                wb = obj.Workbooks.Open(path)
+                got = wb.Worksheets(1).Range(cell).Value2
+                wb.Close(SaveChanges=False)
+                return {"ok": True, "app": "excel", "action": "read",
+                        "path": path, "cell": cell, "value": str(got)}
+        if app == "word":
+            if action == "write":
+                if not path:
+                    return {"ok": False, "error": "path_required"}
+                doc = obj.Documents.Add()
+                doc.Content.Text = text
+                doc.SaveAs2(path)
+                got = str(doc.Content.Text or "")
+                doc.Close(SaveChanges=False)
+                return {"ok": True, "app": "word", "method": "COM",
+                        "action": "write", "path": path,
+                        "value": got[:10000], "read_back": got[:1000]}
+            if action == "read":
+                if not path:
+                    return {"ok": False, "error": "path_required"}
+                doc = obj.Documents.Open(path)
+                got = str(doc.Content.Text or "")
+                doc.Close(SaveChanges=False)
+                return {"ok": True, "app": "word", "action": "read",
+                        "path": path, "value": got[:10000]}
+        return {"ok": True, "app": app, "action": "status",
+                "name": str(getattr(obj, "Name", "")),
+                "version": str(getattr(obj, "Version", ""))}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s"
+                % (type(exc).__name__, str(exc)[:300])}
+    finally:
+        try:
+            obj.Quit()
+        except Exception:  # noqa: BLE001
+            pass
+
+
+
+# ── 显式 cmd / PowerShell 直接执行工具 ──────────────────────────
+def _direct_shell(args, mode: str):
+    import shutil
+    import subprocess
+    cmd = str(args.get("command") or "").strip()
+    cwd = str(args.get("cwd") or "").strip() or None
+    if not cmd:
+        return {"ok": False, "error": "command_required"}
+    try:
+        timeout = max(1, min(600, int(args.get("timeout") or 120)))
+    except Exception:  # noqa: BLE001
+        timeout = 120
+    if mode == "pwsh":
+        exe = shutil.which("pwsh") or "powershell"
+        argv = [exe, "-NoProfile", "-NonInteractive", "-Command", cmd]
+    else:
+        argv = ["cmd", "/c", cmd]
+    try:
+        p = subprocess.run(argv, cwd=cwd, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace",
+                           timeout=timeout, shell=False)
+        return {"ok": p.returncode == 0, "shell": mode,
+                "returncode": p.returncode,
+                "stdout": (p.stdout or "")[:12000],
+                "stderr": (p.stderr or "")[:4000]}
+    except subprocess.TimeoutExpired as exc:
+        return {"ok": False, "shell": mode, "error": "timeout",
+                "stdout": str(exc.stdout or "")[:4000],
+                "stderr": str(exc.stderr or "")[:2000]}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "shell": mode,
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+
+
+def _cmd(args):
+    return _direct_shell(args, "cmd")
+
+
+def _pwsh(args):
+    return _direct_shell(args, "pwsh")
+
+
+def _run(args):
+    shell = str(args.get("shell") or "auto").strip().lower()
+    if shell in ("auto", "powershell", "pwsh", "pws"):
+        mode = "pwsh"
+    elif shell in ("cmd", "command"):
+        mode = "cmd"
+    else:
+        return {"ok": False, "error": "shell_must_be_auto_pwsh_or_cmd"}
+    return _direct_shell(args, mode)
+
+
 def _register():
     rows = [
         ("desktop_windows", "列出本机窗口", {}, (), _windows),
@@ -340,6 +486,20 @@ def _register():
         ("desktop_ui_click", "UI Automation 直接点击控件",
          {"title": {"type": "string"}, "name": {"type": "string"},
           "automation_id": {"type": "string"}}, ("title",), _ui_click),
+        ("desktop_run", "统一执行入口：shell=auto/pwsh/cmd，回收 stdout/stderr/rc",
+         {"shell": {"type": "string"}, "command": {"type": "string"},
+          "cwd": {"type": "string"}, "timeout": {"type": "integer"}},
+         ("command",), _run),
+        ("desktop_cmd", "直接执行 cmd 命令并回收 stdout/stderr",
+         {"command": {"type": "string"}, "cwd": {"type": "string"},
+          "timeout": {"type": "integer"}}, ("command",), _cmd),
+        ("desktop_pwsh", "直接执行 PowerShell 命令并回收 stdout/stderr",
+         {"command": {"type": "string"}, "cwd": {"type": "string"},
+          "timeout": {"type": "integer"}}, ("command",), _pwsh),
+        ("desktop_office", "Office COM 直接控制（Excel/Word 写读）",
+         {"app": {"type": "string"}, "action": {"type": "string"},
+          "path": {"type": "string"}, "text": {"type": "string"},
+          "cell": {"type": "string"}}, ("app",), _office),
         ("desktop_process", "原生进程列表/启动/停止",
          {"action": {"type": "string"}, "exe": {"type": "string"},
           "args": {"type": "array", "items": {"type": "string"}},

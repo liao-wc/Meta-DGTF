@@ -89,6 +89,26 @@ class TestActionGovernor(unittest.TestCase):
         self.assertEqual(p["args"]["path"],
                          "docs/reports/SA_FINAL_ACCEPTANCE_20261129.md")
 
+    def test_playbook_gate_rejects_incomplete_args(self):
+        ok, errs, rule = ag._playbook_validate({
+            "tool": "mcp_call",
+            "args": {"server": "sa-desktop", "tool": "desktop_ui_get_text",
+                     "arguments": {}}})
+        self.assertFalse(ok)
+        self.assertTrue(errs)
+        ok2, errs2, rule2 = ag._playbook_validate({
+            "tool": "mcp_call",
+            "args": {"server": "sa-desktop", "tool": "desktop_run",
+                     "arguments": {"command": "echo ok"}}})
+        self.assertTrue(ok2)
+        self.assertEqual(rule2, "desktop_run")
+
+    def test_tool_playbook_loaded(self):
+        hint = ag._tool_playbook_hint()
+        self.assertIn("desktop_run", hint)
+        self.assertIn("desktop_ui_tree", hint)
+        self.assertIn("desktop_office", hint)
+
     def test_transient_cloud_error_detection(self):
         self.assertTrue(ag._is_transient_cloud_error(
             Exception("HTTP Error 402: Payment Required")))

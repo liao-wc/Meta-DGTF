@@ -1,0 +1,9 @@
+{
+ "ok": true,
+ "excel_write": "R68_EXCEL_ACCEPT",
+ "excel_read": "R68_EXCEL_ACCEPT",
+ "word_write": "R68_WORD_ACCEPT\r",
+ "word_read": "R68_WORD_ACCEPT\r",
+ "xlsx_bytes": 8755,
+ "docx_bytes": 14459
+}
