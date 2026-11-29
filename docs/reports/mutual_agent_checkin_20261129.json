@@ -11,11 +11,11 @@
   "warnings": [],
   "autonomy_state": "idle",
   "audit_ok": true,
-  "audit_rows": 11861,
-  "preflight_total": 354,
+  "audit_rows": 11921,
+  "preflight_total": 367,
   "preflight_rejected": 1,
-  "daemon_ticks": 408,
-  "daemon_age_s": 7.6,
+  "daemon_ticks": 426,
+  "daemon_age_s": 10.2,
   "daemon_ok": true
  }
 }
