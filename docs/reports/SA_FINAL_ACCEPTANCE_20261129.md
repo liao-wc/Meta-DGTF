@@ -50,7 +50,7 @@ App 内 SA 原生 mcp_call：
   真实窗口列表 / 桌面命令 / 互联网调用均可
 MCP 浏览器接管：
   sa_browser_goto 在真实 Edge 打开 Example Domain
-  （无标签时自动 tabs_new 新建受控标签）
+  （无标签时自动 tabs_new；完全无 Edge 时自动拉起 Edge 再接管）
   httpbin 表单：DOM → 聚焦输入 → 填 SA_MCP → 提交
   最终 URL = https://httpbin.org/post
   APP UI 端到端：在真实浏览器发任务 → SA → MCP 窗口列表回显
