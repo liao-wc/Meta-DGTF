@@ -493,6 +493,15 @@ def _record(args):
         path = str(_P("tmp") / ("sa_rec_%s.mkv"
                                 % _t.strftime("%Y%m%d_%H%M%S")))
     path = str(_P(path).resolve())
+    _x = int(args.get("x") or 0)
+    _y = int(args.get("y") or 0)
+    _w = int(args.get("width") or 0)
+    _h = int(args.get("height") or 0)
+    _region = []
+    if _w > 0 and _h > 0:
+        _region = ["-offset_x", str(max(0, _x)),
+                   "-offset_y", str(max(0, _y)),
+                   "-video_size", "%dx%d" % (_w, _h)]
     _P(path).parent.mkdir(parents=True, exist_ok=True)
     if action == "status":
         try:
@@ -515,8 +524,9 @@ def _record(args):
             path = str(_P(path).with_suffix(".ts"))
         _P(path).parent.mkdir(parents=True, exist_ok=True)
         cmd = [_ffmpeg_exe(), "-hide_banner", "-loglevel", "error",
-               "-nostdin", "-y", "-f", "gdigrab", "-framerate", str(fps),
-               "-i", "desktop", "-c:v", "libx264", "-preset", "ultrafast",
+               "-nostdin", "-y", "-f", "gdigrab", "-framerate", str(fps)]
+        cmd += _region
+        cmd += ["-i", "desktop", "-c:v", "libx264", "-preset", "ultrafast",
                "-pix_fmt", "yuv420p", "-flush_packets", "1",
                "-muxdelay", "0", "-muxpreload", "0",
                "-f", "mpegts", path]
@@ -562,8 +572,9 @@ def _record(args):
                 "path": path, "bytes": size}
     if action in ("clip", "record"):
         cmd = [_ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-y",
-               "-f", "gdigrab", "-framerate", str(fps), "-i", "desktop",
-               "-c:v", "libx264", "-preset", "ultrafast",
+               "-f", "gdigrab", "-framerate", str(fps)]
+        cmd += _region
+        cmd += ["-i", "desktop", "-c:v", "libx264", "-preset", "ultrafast",
                "-pix_fmt", "yuv420p", "-t", str(seconds), path]
         try:
             p = subprocess.run(cmd, stdout=subprocess.PIPE,
@@ -600,7 +611,9 @@ def _register():
           "automation_id": {"type": "string"}}, ("title",), _ui_click),
         ("desktop_record", "录屏：action=clip/start/stop/status，path/seconds/fps",
          {"action": {"type": "string"}, "path": {"type": "string"},
-          "seconds": {"type": "integer"}, "fps": {"type": "integer"}},
+          "seconds": {"type": "integer"}, "fps": {"type": "integer"},
+          "x": {"type": "integer"}, "y": {"type": "integer"},
+          "width": {"type": "integer"}, "height": {"type": "integer"}},
          (), _record),
         ("desktop_run", "统一执行入口：shell=auto/pwsh/cmd，回收 stdout/stderr/rc",
          {"shell": {"type": "string"}, "command": {"type": "string"},
