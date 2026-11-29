@@ -15,8 +15,8 @@
  ],
  "interpreter": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
  "budget_s": 10.0,
- "cpu_busy_before_pct": 25.7,
- "cpu_busy_after_pct": 4.7,
+ "cpu_busy_before_pct": 48.2,
+ "cpu_busy_after_pct": 3.6,
  "busy_threshold_pct": 55.0,
- "at": "2026-11-29T18:30:14"
+ "at": "2026-11-29T19:14:27"
 }

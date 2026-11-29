@@ -13,16 +13,16 @@
  },
  "memory": {
   "ok": true,
-  "lines": 1964,
-  "valid": 1964
+  "lines": 1968,
+  "valid": 1968
  },
  "lesson_index": {
   "ok": true,
-  "count": 897
+  "count": 901
  },
  "audit": {
   "ok": true,
-  "rows": 9392,
+  "rows": 9669,
   "broken": []
  },
  "app": {
