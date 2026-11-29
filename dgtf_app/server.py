@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.170"
+APP_VERSION = "2.16.171"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -26844,6 +26844,60 @@ class Handler(BaseHTTPRequestHandler):
             _self_run = _sa_self_query_run(_payload_ur)
             if _self_run is not None:
                 return self._json(_self_run)
+            # ★ SA Excel 写/读：进程内 DISPATCH 直连，避免 planner/COM 慢链。
+            try:
+                import re as _re_xl
+                import time as _t_xl
+                import uuid as _u_xl
+                _task_xl = str(_payload_ur.get("task") or "").strip()
+                _mw = _re_xl.search(
+                    r"用\s*Excel\s*(?:在\s*)?(\S+\.xlsx)\s*"
+                    r"(?:写入|写)\s*(?:A1\s*=\s*)?(.+)$", _task_xl, _re_xl.I)
+                _mr = _re_xl.search(
+                    r"用\s*Excel\s*(?:读取|读)\s*(?:在\s*)?(\S+\.xlsx)"
+                    r"\s*(?:的)?\s*(A1)?", _task_xl, _re_xl.I)
+                if _mw or _mr:
+                    from dgtf_super_agent.src import sa_desktop_mcp as _dm_xl
+                    if _mw:
+                        _path_xl = _mw.group(1)
+                        _text_xl = _mw.group(2).strip()
+                        _res_xl = _dm_xl.DISPATCH["desktop_office"]({
+                            "app": "Excel", "action": "write",
+                            "path": _path_xl, "cell": "A1", "text": _text_xl})
+                    else:
+                        _path_xl = _mr.group(1)
+                        _res_xl = _dm_xl.DISPATCH["desktop_office"]({
+                            "app": "Excel", "action": "read",
+                            "path": _path_xl, "cell": "A1"})
+                    _ok_xl = bool(_res_xl.get("ok"))
+                    _now_xl = _t_xl.time()
+                    _run_xl = {
+                        "id": "sa-" + _u_xl.uuid4().hex[:10],
+                        "task": _task_xl, "mode": "app_action",
+                        "kind": "app_action", "created": _now_xl,
+                        "finished_at": _now_xl,
+                        "status": "done" if _ok_xl else "failed",
+                        "ticket_stage": "done", "owner": "deterministic",
+                        "final": ("Excel 写入并回读：%s" % (
+                            _res_xl.get("read_back") or "") if _mw else
+                            "Excel 读取 A1：%s" % (_res_xl.get("value") or "")),
+                        "backend": "sa_core",
+                        "stop_reason": "ok" if _ok_xl else "office_error",
+                        "attempts": [],
+                        "plan": {"chain": ["desktop_office"],
+                                 "chosen": "desktop_office",
+                                 "reasons": ["excel_inproc"]},
+                        "timeline": [], "dispatch_events": [], "arch": {},
+                        "evidence": [{"type": "office", "app": "Excel",
+                                      "action": _res_xl.get("action"),
+                                      "path": _path_xl,
+                                      "verified": _res_xl.get("verified"),
+                                      "read_back": _res_xl.get("read_back"),
+                                      "value": _res_xl.get("value")}],
+                    }
+                    return self._json({"ok": _ok_xl, "run": _run_xl})
+            except Exception:  # noqa: BLE001
+                pass
             # ★ SA 浏览器 MCP 保护：外部 browser MCP 会话可能挂起；限时回退 HTTP 标题。
             try:
                 import json as _json_br

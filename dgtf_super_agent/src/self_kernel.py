@@ -484,9 +484,12 @@ def reflect_run(run: dict, verdict: dict = None, tool_events: list = None) -> di
 def answer_query(text: str) -> dict:
     t = str(text or "").strip()
     # 动作任务不是自我问答：交给 action_governor / direct capability。
-    if re.match(r"^(写入|创建|删除|执行|运行|打开|读取|调用|修改|移动|复制|"
-                r"安装|启动|停止|关闭|列出|列出文件|查看文件)", t) \
-            and not re.search(r"(吗|怎么|如何|什么|为什么|能不能|会不会|是否)", t):
+    _action_re = (r"(Excel|Word|Office|文件|窗口|浏览器|打开|写入|读取|执行|"
+                  r"运行|调用|安装|启动|停止|关闭|创建|删除|修改|移动|"
+                  r"复制|下载|上传|点击|输入|列出|查看|截屏|录屏)")
+    _ask_re = (r"(吗|怎么|如何|什么|为什么|是否|能不能|会不会|"
+               r"状态|在线|能力|技能|限制|你是谁|介绍)")
+    if re.search(_action_re, t, re.I) and not re.search(_ask_re, t):
         return {"handled": False}
     low = t.lower()
     if not t:
