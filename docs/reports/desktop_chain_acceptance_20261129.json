@@ -21,7 +21,7 @@
  },
  "context": {
   "ok": true,
-  "answer": "{\"ok\": true, \"foreground\": {\"hwnd\": 65976, \"title\": \"Program Manager\", \"pid\": 10696, \"rect\": [0, 0, 1920, 1080], \"process\": \"explorer.exe\", \"exe\": \"C:\\\\Windows\\\\explorer.exe\"}, \"cursor\": {\"x\": 524, \"y\": 148}, \"windows\": [{\"hwnd\": 526326, \"title\": \"mcp_chain_script.txt - Notepad\", \"foreground\": false}, {\"hwnd\": 197722, \"title\": \"Windows 输入体验\", \"foreground\": false}, {\"hwnd\": 67280, \"title\": \"Nahimic\", \"foreground\": false}, {\"hwnd\": 393592, \"title\": \"Nahimic\", \"foreground\": false}, {\"hwnd\": 131986, \"title\": \"荣耀电脑管家\", \"foreground\": false}, {\"hwnd\": 131988, \"title\": \"app后端设计 — DeepSeek Harness\", \"foreground\": false}, {\"hwnd\": 65976, \"title\": \"Program Manager\", \"foreground\": true}], \"clipboard_head\": \"\", \"autonomy\": {\"state\": \"tick\", \"goal\": \"恢复 DSH 可达性并建立健康探针\", \"running\": null}, \"verified\": true}"
+  "answer": "{\"ok\": true, \"foreground\": {\"hwnd\": 65976, \"title\": \"Program Manager\", \"pid\": 10696, \"rect\": [0, 0, 1920, 1080], \"process\": \"explorer.exe\", \"exe\": \"C:\\\\Windows\\\\explorer.exe\"}, \"cursor\": {\"x\": 524, \"y\": 148}, \"windows\": [{\"hwnd\": 788760, \"title\": \"mcp_chain_script.txt - Notepad\", \"foreground\": false}, {\"hwnd\": 197722, \"title\": \"Windows 输入体验\", \"foreground\": false}, {\"hwnd\": 67280, \"title\": \"Nahimic\", \"foreground\": false}, {\"hwnd\": 393592, \"title\": \"Nahimic\", \"foreground\": false}, {\"hwnd\": 460960, \"title\": \"Meta-DGTF · 个人工作台 和另外 3 个页面 - Liao - Microsoft​ Edge\", \"foreground\": false}, {\"hwnd\": 131986, \"title\": \"荣耀电脑管家\", \"foreground\": false}, {\"hwnd\": 131988, \"title\": \"app后端设计 — DeepSeek Harness\", \"foreground\": false}, {\"hwnd\": 65976, \"title\": \"Program Manager\", \"foreground\": true}], \"clipboard_head\": \"�����ƽ� SA �������������ʵ�����գ��н�ǰ�����̬��������234�֣�API Key ���� .env��������֤�ƶ˱����ϲ����ƶ������������ֱ���/MCP/�����/�ļ�/������/����daemonȫ����ʵ�����գ��������������Լ�DNT�������ͼܹ��������SA�ĵ�����������ʵ�ֺ���ʵ���ϵͳ��������Ȼ��ͬ��������SA�ܹ��������������������ӿ�SA�����������ѧϰ�ͼ��䣬Meta-DGTF-��������ģ�;���SA�ı��壬��һ���ܹ�������ҷ���ѧϰ�ͼ���Ķ�̬ģ�͡���Э��SA���ذ�װ���������͹��ߣ�װ���۾����֣���������ҷ���ѧϰ��������ҵ�������Ҫȷ��SA�������������������������������ȷ��SA�ܹ�����ʹ�õ��Բ��ܹ���װ�����͹��ߺ������Լ�������������ҵ�������SAȫ���ڱ���������ʵ����ɣ��õ���Ӳ����ǿ���Լ������壬�õ��Ե���������������չ�Լ����������������Դ�����Э��SA������ҵ�����ѧ��ֹ��������̽�������ϵ�����Ϊ��������ȫ��������������ʶ�ĳ��������塣��֮�ڱ���ϵͳ�ڿ�������Ȩ����Ȩ�����SA���㸺��Э��SA������ҷ���ѧϰ��������ҵ�������SA�������ڱ���ϵͳ�ڽ���ʵ���ʵ����������ͨ���ײ���������ã�ͨ�������̲����ǻ���������ʵ��ͨ��APP��SA�����ܹ��ӹܱ��ص��Ի���ͨ��MCP�ӹ�Ӧ�û���ͨ�����������ⲿ���ӣ�Ȼ��ͨ��ʵ������д�ĵ��������SA�����������������ҵ�����������������������һ����Ҫ�������ջ���ϸ���ȣ��������ͷ�����Met\", \"autonomy\": {\"state\": \"tick\", \"goal\": \"定位并修复 fast_gate 失败的真实根因\", \"running\": null}, \"verified\": true}"
  },
  "uia": {
   "ok": true,
@@ -30,7 +30,7 @@
  "uia_token": true,
  "context_ok": true,
  "background_verified": true,
- "restored_windows": 1,
+ "restored_windows": 2,
  "file_ok": true,
  "ocr_token": false,
  "clipboard_token": false,

@@ -6,11 +6,11 @@
   "warnings": [],
   "autonomy_state": "tick",
   "audit_ok": true,
-  "audit_rows": 15943,
-  "preflight_total": 1261,
+  "audit_rows": 16069,
+  "preflight_total": 1288,
   "preflight_rejected": 2,
-  "daemon_ticks": 45,
-  "daemon_age_s": 14.1,
+  "daemon_ticks": 51,
+  "daemon_age_s": 17.8,
   "daemon_ok": true
  },
  "backend_record_ok": true,
@@ -18,7 +18,7 @@
  "guard_agent_supervision": {
   "ok": true,
   "error": "",
-  "age_s": 4.5,
+  "age_s": 564.0,
   "agent_id": "lead",
   "backend_ok": true,
   "checks": {
@@ -34,5 +34,5 @@
    "daemon_ok": true
   }
  },
- "guard_ticks": 86
+ "guard_ticks": 152
 }
