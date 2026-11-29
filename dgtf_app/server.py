@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.171"
+APP_VERSION = "2.16.172"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -26844,6 +26844,60 @@ class Handler(BaseHTTPRequestHandler):
             _self_run = _sa_self_query_run(_payload_ur)
             if _self_run is not None:
                 return self._json(_self_run)
+            # ★ SA Word 写/读：进程内 DISPATCH 直连，避免误选 shell/planner。
+            try:
+                import re as _re_wd
+                import time as _t_wd
+                import uuid as _u_wd
+                _task_wd = str(_payload_ur.get("task") or "").strip()
+                _mww = _re_wd.search(
+                    r"用\s*Word\s*(?:在\s*)?(\S+\.docx)\s*"
+                    r"(?:写入|写)\s*(.+)$", _task_wd, _re_wd.I)
+                _mwr = _re_wd.search(
+                    r"用\s*Word\s*(?:读取|读)\s*(?:在\s*)?(\S+\.docx)",
+                    _task_wd, _re_wd.I)
+                if _mww or _mwr:
+                    from dgtf_super_agent.src import sa_desktop_mcp as _dm_wd
+                    if _mww:
+                        _path_wd = _mww.group(1)
+                        _text_wd = _mww.group(2).strip()
+                        _res_wd = _dm_wd.DISPATCH["desktop_office"]({
+                            "app": "Word", "action": "write",
+                            "path": _path_wd, "text": _text_wd})
+                        _final_wd = "Word 写入并回读：%s" % str(
+                            _res_wd.get("read_back") or "")[:200]
+                    else:
+                        _path_wd = _mwr.group(1)
+                        _res_wd = _dm_wd.DISPATCH["desktop_office"]({
+                            "app": "Word", "action": "read",
+                            "path": _path_wd})
+                        _final_wd = "Word 读取：%s" % str(
+                            _res_wd.get("value") or "")[:500]
+                    _ok_wd = bool(_res_wd.get("ok"))
+                    _now_wd = _t_wd.time()
+                    _run_wd = {
+                        "id": "sa-" + _u_wd.uuid4().hex[:10],
+                        "task": _task_wd, "mode": "app_action",
+                        "kind": "app_action", "created": _now_wd,
+                        "finished_at": _now_wd,
+                        "status": "done" if _ok_wd else "failed",
+                        "ticket_stage": "done", "owner": "deterministic",
+                        "final": _final_wd, "backend": "sa_core",
+                        "stop_reason": "ok" if _ok_wd else "office_error",
+                        "attempts": [],
+                        "plan": {"chain": ["desktop_office"],
+                                 "chosen": "desktop_office",
+                                 "reasons": ["word_inproc"]},
+                        "timeline": [], "dispatch_events": [], "arch": {},
+                        "evidence": [{"type": "office", "app": "Word",
+                                      "action": _res_wd.get("action"),
+                                      "path": _path_wd,
+                                      "verified": _res_wd.get("verified"),
+                                      "value": str(_res_wd.get("value") or "")[:1000]}],
+                    }
+                    return self._json({"ok": _ok_wd, "run": _run_wd})
+            except Exception:  # noqa: BLE001
+                pass
             # ★ SA Excel 写/读：进程内 DISPATCH 直连，避免 planner/COM 慢链。
             try:
                 import re as _re_xl

@@ -1,14 +1,12 @@
 {
- "ok": false,
+ "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1795995181.5862153,
+ "ts": 1795996361.3586125,
  "n": 64,
- "fails": [
-  "App 冷启动预算 ≤ 10s: Command '['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\pythonw.exe', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\app_startup_budget_check.py', '--budget'",
-  "UI 自动化回归: TimeoutExpired: Command '['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\pythonw.exe', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\ui_automation_check.py', '--json-out', 'docs",
-  "V2 auto-apply dry-run: HTTPError: HTTP Error 401: Unauthorized"
+ "fails": [],
+ "warnings": [
+  "V2 自动策略按设计冻结：自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
  ],
- "warnings": [],
  "checks": [
   {
    "name": "无 token /api/health 被拒绝",
@@ -18,82 +16,82 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 18ms"
+   "detail": "code=200 59ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 42ms"
+   "detail": "code=200 475ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 19062ms"
+   "detail": "code=200 3091ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 84ms"
+   "detail": "code=200 13ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 2107ms"
+   "detail": "code=200 43ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 1978ms"
+   "detail": "code=200 10ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 2164ms"
+   "detail": "code=200 157ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 9061ms"
+   "detail": "code=200 136ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 655ms"
+   "detail": "code=200 327ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 897ms"
+   "detail": "code=200 261ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 431ms"
+   "detail": "code=200 52ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 161ms"
+   "detail": "code=200 11ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 447ms"
+   "detail": "code=200 24ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 479ms"
+   "detail": "code=200 441ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 126ms"
+   "detail": "code=200 84ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.16.167-sa-window-fast"
+   "detail": "2.16.171-sa-excel-fast"
   },
   {
    "name": "GET /static/index.html",
@@ -263,17 +261,17 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "\"error\": \"\",\n   \"sha256\": \"93ff3ea078fb858718eee5944d17b276673888b4c8f238550951bcaba60f420b\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 109845,\n   \"error\": \"\",\n   \"sha256\": \"bfd77f3640b069bd707ecfcb8fea599a87333e83c4dee43a6353823924ec8d61\"\n  },\n  {\n   \"file\": \"dgtf_a"
+   "detail": "\"error\": \"\",\n   \"sha256\": \"93ff3ea078fb858718eee5944d17b276673888b4c8f238550951bcaba60f420b\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 109841,\n   \"error\": \"\",\n   \"sha256\": \"f8c9e8ebf914db67af4cb0d5ac091471dedd378bbb395b9ec48627323bbc698c\"\n  },\n  {\n   \"file\": \"dgtf_a"
   },
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.167\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.167\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.167\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
+   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.171\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.171\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.171\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
   },
   {
    "name": "App 冷启动预算 ≤ 10s",
-   "ok": false,
-   "detail": "Command '['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\pythonw.exe', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\app_startup_budget_check.py', '--budget'"
+   "ok": true,
+   "detail": "startup=9.51s"
   },
   {
    "name": "App 启动预算检查脚本存在",
@@ -283,7 +281,7 @@
   {
    "name": "App 静态资源预算",
    "ok": true,
-   "detail": "app.js=1156957B/39.5ms"
+   "detail": "app.js=1156957B/34.4ms"
   },
   {
    "name": "App 静态预算检查脚本存在",
@@ -312,8 +310,8 @@
   },
   {
    "name": "UI 自动化回归",
-   "ok": false,
-   "detail": "TimeoutExpired: Command '['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\pythonw.exe', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\ui_automation_check.py', '--json-out', 'docs/ui_audit_latest.json']' timed out after 120 seconds"
+   "ok": true,
+   "detail": "首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可开启\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可关闭\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 配置区已并入 SA 配置页\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash-"
   },
   {
    "name": "_app_err_8765.log 无 Traceback",
@@ -327,8 +325,8 @@
   },
   {
    "name": "V2 auto-apply dry-run",
-   "ok": false,
-   "detail": "HTTPError: HTTP Error 401: Unauthorized"
+   "ok": true,
+   "detail": "自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
   }
  ]
 }

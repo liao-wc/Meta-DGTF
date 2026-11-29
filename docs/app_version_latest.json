@@ -1,54 +1,54 @@
 {
  "ok": true,
- "version": "2.16.171",
+ "version": "2.16.172",
  "cache_tags": [
-  "2.16.171-sa-excel-fast"
+  "2.16.172-sa-word-fast"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.16.171"
+   "detail": "2.16.172"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.16.171-sa-excel-fast']"
+   "detail": "['2.16.172-sa-word-fast']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.16.171"
+   "detail": "2.16.172"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.16.171"
+   "detail": "2.16.172"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.16.171"
+   "detail": "2.16.172"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.16.171"
+   "detail": "2.16.172"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.16.171"
+   "detail": "2.16.172"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.16.171"
+   "detail": "2.16.172"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.16.171"
+   "detail": "2.16.172"
   },
   {
    "name": "PENDING_RELEASE 自动区存在",
@@ -58,12 +58,12 @@
   {
    "name": "PENDING_RELEASE 发布状态仅一处",
    "ok": true,
-   "detail": "['2.16.171']"
+   "detail": "['2.16.172']"
   },
   {
    "name": "PENDING_RELEASE 最后发布=当前版本",
    "ok": true,
-   "detail": "released=2.16.171 current=2.16.171"
+   "detail": "released=2.16.172 current=2.16.172"
   },
   {
    "name": "README 实测数字与证据一致",
