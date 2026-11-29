@@ -27,8 +27,8 @@
  },
  "desktop_record": {
   "ok": true,
-  "clip_bytes": 462706,
-  "long_bytes": 595772
+  "clip_bytes": 452478,
+  "long_bytes": 591072
  },
  "closed_loop": {
   "ok": true,
@@ -43,7 +43,7 @@
  "desktop_context": {
   "ok": true,
   "foreground": "app后端设计 — DeepSeek Harness",
-  "windows_n": 5
+  "windows_n": 6
  },
  "evolution": {
   "ok": true,
@@ -55,7 +55,7 @@
   "direct_model": "deepseek-chat",
   "direct_tokens": 59,
   "plan_arm": "cloud",
-  "plan_tokens": 1260
+  "plan_tokens": 1255
  },
  "browser_internet": {
   "ok": true,
@@ -71,17 +71,23 @@
  },
  "hybrid_shared_task": {
   "ok": true,
-  "task_id": "hb-79ed869d22",
+  "task_id": "hb-5a74212a83",
   "det": "match",
   "cloud": "match",
-  "cloud_tokens": 644
+  "cloud_tokens": 675
  },
  "hybrid_file": {
   "ok": true,
-  "task_id": "hb-8124f4ae8f",
+  "task_id": "hb-ab98733619",
   "det": "match",
   "cloud": "match",
   "reassigned": false
+ },
+ "cleanup": {
+  "ok": true,
+  "removed_files": 4,
+  "closed_tabs": 0,
+  "closed_notepad": 0
  },
  "ok": true
 }

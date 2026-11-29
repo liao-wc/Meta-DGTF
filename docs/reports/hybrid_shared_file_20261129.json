@@ -1,7 +1,7 @@
 {
  "ok": true,
  "kind": "file",
- "task_id": "hb-8124f4ae8f",
+ "task_id": "hb-ab98733619",
  "goal": "文件写读：本地写入与 MCP 读取一致，双复核",
  "local": {
   "ok": true,
@@ -21,12 +21,12 @@
  "cloud": {
   "ok": true,
   "verdict": "match",
-  "reason": "两个臂均成功（ok 为 true），且内容完全一致：\"HYBRID_FILE_OK_20261129\"。臂 b 额外包含 returncode 0，这与成功结果相符，不构成差异。",
+  "reason": "两个臂均返回 ok=true，且 content 完全一致，均为 \"HYBRID_FILE_OK_20261129\"；b 臂额外的 returncode=0 不构成差异。",
   "model": "deepseek-chat",
   "usage": {
    "prompt_tokens": 122,
-   "completion_tokens": 55,
-   "total_tokens": 177,
+   "completion_tokens": 48,
+   "total_tokens": 170,
    "prompt_tokens_details": {
     "cached_tokens": 0
    },
