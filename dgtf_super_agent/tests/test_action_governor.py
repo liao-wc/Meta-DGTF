@@ -116,6 +116,22 @@ class TestActionGovernor(unittest.TestCase):
         self.assertIn("desktop_ui_tree", hint)
         self.assertIn("desktop_office", hint)
 
+    def test_planner_repair_retry(self):
+        from unittest import mock
+        first = (None, "planner_empty")
+        second = ({"tool": "shell",
+                   "args": {"command": "echo REPAIR_TEST_OK",
+                            "timeout": 10},
+                   "arm": "local"}, "")
+        with mock.patch.object(ag, "plan_action",
+                               side_effect=[first, second]) as mocked:
+            r = ag.handle("帮我整理这个复杂问题",
+                          {"permission": "danger-full-access",
+                           "root": ".", "session_id": "repair-test"})
+        self.assertIsNotNone(r)
+        self.assertTrue(r.get("ok"))
+        self.assertGreaterEqual(mocked.call_count, 2)
+
     def test_transient_cloud_error_detection(self):
         self.assertTrue(ag._is_transient_cloud_error(
             Exception("HTTP Error 402: Payment Required")))

@@ -2000,6 +2000,39 @@ def handle(task: str, ctx: dict):
             _planner_model = str(proposal.get("planner_model") or "")
     else:
         err = ""
+    # ★ 规划失败受控修复：仅对可修复的解析/参数错误重试一次。
+    if ((proposal is None) or (not proposal.get("tool"))) \
+            and not (ctx or {}).get("_planner_retried"):
+        _err0 = str(err or ("empty_tool" if proposal is not None else ""))
+        _retryable = any(k in _err0 for k in (
+            "planner_empty", "planner_no_json", "planner_not_object",
+            "bad_args", "tool_not_allowed", "empty_tool", "no_json"))
+        if _retryable:
+            try:
+                _ctx2 = dict(ctx or {})
+                _ctx2["_planner_retried"] = True
+                _task2 = (text + "\n\n[规划修复要求] 上次规划失败："
+                          + _err0[:300]
+                          + "。必须严格按命令手册输出合法 JSON，参数完整；"
+                            "拿不准时输出 {\"tool\":\"\",\"args\":{}}。")
+                _p2, _e2 = plan_action(_task2, _ctx2)
+                if _p2 is not None and str(_p2.get("tool") or ""):
+                    proposal, err = _p2, ""
+                    _planner_arm = str(_p2.get("arm") or "local")
+                    if str(_p2.get("tool") or "") == "mcp_call":
+                        _planner_arm = "mcp"
+                    _planner_usage = dict(_p2.get("usage") or {})
+                    _planner_model = str(_p2.get("planner_model") or "")
+                    _audit({"event": "planner_repair", "ok": True,
+                            "first_error": _err0[:200],
+                            "tool": str(_p2.get("tool") or ""),
+                            "session": str((ctx or {}).get("session_id") or "")})
+                else:
+                    _audit({"event": "planner_repair", "ok": False,
+                            "first_error": _err0[:200],
+                            "second_error": str(_e2 or "")[:200]})
+            except Exception:  # noqa: BLE001
+                pass
     if proposal is None:
         # 规划失败/非法：不执行任何动作（防工具选错）。
         _audit({"event": "plan_rejected", "task": text[:1000],
