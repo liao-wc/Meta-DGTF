@@ -305,7 +305,9 @@ def collect(root=".", check_app: bool = True) -> dict:
                     health = json.loads(body.decode("utf-8", "replace"))
                 except Exception:
                     health = {}
-                _lca = health.get("local_chain")
+                # ★ 健康字段是 local_autonomy；旧代码读 local_chain 恒为空。
+                _lca = (health.get("local_chain")
+                        or health.get("local_autonomy") or {})
                 _lca = _lca if isinstance(_lca, dict) else {}
                 _checks = health.get("checks")
                 _failed_raw = ([k for k, v in _checks.items()
@@ -344,7 +346,11 @@ def collect(root=".", check_app: bool = True) -> dict:
                     out["anomalies"].append({
                         "kind": "app_health_check_failed", "severity": "med",
                         "detail": ",".join(_failed)[:200]})
-                if _lca.get("ok") is False:
+                _la = health.get("local_autonomy")
+                _la = _la if isinstance(_la, dict) else {}
+                _lc_by_design = bool(_lca.get("by_design")
+                                     or _la.get("by_design"))
+                if _lca.get("ok") is False and not _lc_by_design:
                     out["anomalies"].append({
                         "kind": "local_chain_degraded", "severity": "med"})
                 if health.get("stale"):
