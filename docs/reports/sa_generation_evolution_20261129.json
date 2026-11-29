@@ -2,8 +2,8 @@
  "ok": true,
  "applied": true,
  "rolled_back": false,
- "generation": 8,
- "previous_generation": 7,
+ "generation": 9,
+ "previous_generation": 8,
  "steps": [
   {
    "id": "gap_snapshot",
@@ -27,37 +27,38 @@
    {
     "name": "action_governor",
     "ok": true,
-    "tail": "2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n20 passed, 1 warning in 1.48s\n"
+    "tail": "2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n20 passed, 1 warning in 1.95s\n"
    },
    {
     "name": "playbook_coverage",
     "ok": true,
-    "tail": "c2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 0.32s\n"
+    "tail": "c2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 0.24s\n"
    },
    {
     "name": "playbook_check",
     "ok": true,
-    "tail": "{\"ok\": true, \"playbook_tools\": 34, \"desktop_tools\": 23, \"missing\": []}\n"
+    "tail": "{\"ok\": true, \"playbook_tools\": 35, \"desktop_tools\": 24, \"missing\": []}\n"
    },
    {
     "name": "mutual_watch",
     "ok": true,
-    "tail": "c2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n2 passed, 1 warning in 0.47s\n"
+    "tail": "c2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n2 passed, 1 warning in 0.61s\n"
    }
   ]
  },
  "gaps": {
   "schema": "meta_dgtf.evolution.gaps.v1",
-  "ts": 1795960988.3376882,
+  "ts": 1795963777.1203291,
   "inventory": {
    "schema": "meta_dgtf.evolution.inventory.v1",
-   "ts": 1795960988.1771953,
+   "ts": 1795963776.9197795,
    "desktop_tools": [
     "desktop_windows",
     "desktop_ui_tree",
     "desktop_ui_get_text",
     "desktop_ui_set_text",
     "desktop_ui_click",
+    "desktop_parallel",
     "desktop_context",
     "desktop_window",
     "desktop_record",
@@ -77,9 +78,9 @@
     "desktop_hotkey",
     "desktop_shell"
    ],
-   "desktop_count": 23,
-   "playbook_tools": 34,
-   "playbook_covering_desktop": 23,
+   "desktop_count": 24,
+   "playbook_tools": 35,
+   "playbook_covering_desktop": 24,
    "missing_playbook": [],
    "capability_groups": [
     "app",
@@ -100,7 +101,7 @@
    "preflight_errors": [
     [
      "desktop_ui_get_text 缺少 title",
-     2
+     1
     ]
    ],
    "closed_loop_failed": [],
@@ -123,12 +124,16 @@
      28
     ],
     [
-     "LayerExecutionError: contract_rejected: ValueError: no JSON object",
+     "RuntimeError: optional_backend_empty",
      3
     ],
     [
-     "RuntimeError: optional_backend_empty",
-     3
+     "LayerExecutionError: contract_rejected: ValueError: no JSON object",
+     2
+    ],
+    [
+     "DNT：缺机器可核验证据（shell/file/tests/output），不允许完成",
+     2
     ],
     [
      "证据未提供变更分类清单，无法确认每个文件均标明处置动作（提交/丢弃/保留未跟踪）。; 证据未显示 human_signoff_pending 与 human_signoff_signed 的删除/修改经核对后状态一致；仅提到部分可判定，且 signed 侧对应文件仍为未跟踪。; ",
@@ -137,17 +142,9 @@
     [
      "证据中没有任何变更分类清单文件的内容或路径，核心产出缺失。; run_20261117_095434_23496_55628e51 同时存在于 pending 与 signed 目录，构成悬空签核，与成功标准直接冲突。; git log 最新提交为 b2d1bfe9，与本目标无关",
      1
-    ],
-    [
-     "证据显示 last_error 仍为 \"guard receipt timeout guard-20261118_215009\" 且未被清除，说明守护巡检的故障/超时问题尚未解决，无法支持“恢复 DSH 守护巡检”这一目标。; 证据中仅有 enabled=true、interva",
-     1
     ]
    ],
    "samples": [
-    {
-     "title": "修复 fast_gate 失败",
-     "error": "LayerExecutionError: contract_rejected: ValueError: no JSON object"
-    },
     {
      "title": "恢复 App 服务",
      "error": "recovered_stale_failed"
@@ -190,6 +187,10 @@
     },
     {
      "title": "修复 fast_gate 的 snapshot_numbers 检查失败",
+     "error": "recovered_stale_failed"
+    },
+    {
+     "title": "将工作区脏状态收敛为可审计的分类处置清单",
      "error": "recovered_stale_failed"
     }
    ]
@@ -277,7 +278,7 @@
      "lesson": "目标未通过：R24云端；目标为'云端'，但证据仅证明'本地电脑接管'和'本机实机运行'，未提供云端部署、远程访问或云端架构相关的证据。; 证据中的测试报告（pytest）和版本信息（App 2.16.146）仅验证了本地应用状态，无法支撑'云端'这一特定目标。; 缺乏关于云端连接性、云端服务状态或云端基础设施验收的直接证据。"
     }
    ],
-   "count": 32
+   "count": 34
   },
   "guard_anomalies": [],
   "playbook_names": [
@@ -292,6 +293,7 @@
    "desktop_ocr",
    "desktop_office",
    "desktop_open_path",
+   "desktop_parallel",
    "desktop_process",
    "desktop_pwsh",
    "desktop_record",
