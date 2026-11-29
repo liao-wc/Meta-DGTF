@@ -525,6 +525,40 @@ def answer_query(text: str) -> dict:
                     "evidence": _c.get("evidence") or []}
     except Exception:
         pass
+    # 在线/运行状态：先于 host_profile（否则“本机”会命中硬件盘点）。
+    if (re.search(r"(在线|运行状态|状态怎么样|是否在运行|是否在线|守护|daemon)", t)
+            and not re.search(r"(显卡|内存|磁盘|硬盘|软件清单|配置|CPU|GPU)", t)):
+        import json as _json_st
+        import time as _time_st
+        from pathlib import Path as _Path_st
+        _mem = _Path_st(__file__).resolve().parents[2] / "dgtf_memory"
+        def _hb(name):
+            try:
+                _d = _json_st.loads((_mem / "autonomy" / name)
+                                    .read_text(encoding="utf-8"))
+                _age = round(_time_st.time() - float(_d.get("ts") or 0), 1)
+                return _d, _age
+            except Exception:  # noqa: BLE001
+                return {}, None
+        _d, _age = _hb("daemon_heartbeat.json")
+        _g, _gage = _hb("guardian_heartbeat.json")
+        _ok = bool(_age is not None and _age < 180)
+        _ans = ("SA 在线状态：%s。"
+                "autonomy daemon 心跳 %s 秒前（ticks=%s），"
+                "guard 心跳 %s 秒前（ticks=%s）。"
+                "\n建议检查：打开 App /api/health 看 warnings；"
+                "或运行 python scripts/mcp_acceptance_suite.py。"
+                % ("在线" if _ok else "心跳异常/离线",
+                   _age if _age is not None else "?",
+                   _d.get("ticks"),
+                   _gage if _gage is not None else "?",
+                   _g.get("ticks")))
+        return {"handled": True, "kind": "runtime_status",
+                "answer": _ans,
+                "evidence": [str(_mem / "autonomy" /
+                                 "daemon_heartbeat.json"),
+                             str(_mem / "autonomy" /
+                                 "guardian_heartbeat.json")]}
     try:
         from . import host_profile as _host_ans
         _h = _host_ans.answer(t)
