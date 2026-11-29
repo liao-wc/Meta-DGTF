@@ -295,6 +295,27 @@ def classify(tool: str, args: dict, task: str) -> str:
         return "write"
     if tool in ("http", "browser"):
         return "network"
+    if tool == "mcp_call":
+        _tn = str(args.get("tool") or "")
+        _inner = dict(args.get("arguments") or {})
+        _read_tools = {
+            "desktop_windows", "desktop_capture", "desktop_ocr",
+            "desktop_focus", "sa_browser_page", "sa_browser_url",
+            "sa_browser_tabs", "sa_browser_screenshot", "sa_file_read",
+            "sa_status", "sa_facts", "sa_memory_search",
+            "sa_memory_health", "sa_daily_brief"}
+        if _tn in _read_tools:
+            return "read"
+        if _tn == "desktop_shell":
+            _cmd = str(_inner.get("command") or "")
+            return ("destructive" if _DESTRUCTIVE.search(_cmd) else "execute")
+        if _tn in ("desktop_click", "desktop_type", "desktop_hotkey",
+                   "sa_browser_page_click", "sa_browser_page_type",
+                   "sa_browser_new_tab", "sa_browser_close_tab"):
+            return "interactive"
+        if _tn in ("sa_file_write", "sa_file_append"):
+            return "write"
+        return "write"
     return "write"
 
 
@@ -1467,7 +1488,7 @@ def handle(task: str, ctx: dict):
             "args": args, "risk": risk, "force": force,
             "planner": _planner,
             "session": str(ctx.get("session_id") or "")})
-    if tool in ("file_read", "search"):
+    if tool in ("file_read", "search") or risk == "read":
         pass
     elif (tool in ("file_write", "file_patch")
           and perm in ("workspace-write", "workspace_write", "write")

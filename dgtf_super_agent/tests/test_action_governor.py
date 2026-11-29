@@ -66,6 +66,21 @@ class TestActionGovernor(unittest.TestCase):
         self.assertEqual(p["args"]["server"], "sa-meta-dgtf")
         self.assertEqual(p["args"]["tool"], "sa_file_read")
 
+    def test_mcp_call_risk_read_only(self):
+        self.assertEqual(ag.classify("mcp_call", {
+            "server": "sa-desktop", "tool": "desktop_windows"}, ""), "read")
+        self.assertEqual(ag.classify("mcp_call", {
+            "server": "sa-meta-dgtf", "tool": "sa_file_read"}, ""), "read")
+
+    def test_mcp_call_risk_shell(self):
+        self.assertEqual(ag.classify("mcp_call", {
+            "server": "sa-desktop", "tool": "desktop_shell",
+            "arguments": {"command": "curl.exe -I https://example.com"}},
+            ""), "execute")
+        self.assertEqual(ag.classify("mcp_call", {
+            "server": "sa-desktop", "tool": "desktop_shell",
+            "arguments": {"command": "rm -rf tmp/x"}}, ""), "destructive")
+
     def test_fast_plan_unquoted_patch(self):
         p = ag.fast_plan("修改 tmp/a.txt 的内容：把 A 改成 B，并确认结果")
         self.assertEqual(p["tool"], "file_patch")
