@@ -20,7 +20,7 @@
 
 ```text
 quick 回归：6/6
-pytest：797 passed / 1 skipped / 32 subtests
+pytest：799 passed / 1 skipped / 32 subtests
 FastGate：42 / 42 PASS
 storage.ok：true
 doc evidence：34/34 存在（含云端/UI 证据）

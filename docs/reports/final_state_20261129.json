@@ -1,8 +1,8 @@
 {
  "app": {
   "name": "Meta-DGTF",
-  "version": "2.16.146",
-  "commit": "822b75728c4e"
+  "version": "2.16.147",
+  "commit": "ad518a3e838f"
  },
  "health": {
   "ok": true,
@@ -28,10 +28,10 @@
  "storage": {
   "ok": true,
   "present": true,
-  "age_s": 3.1,
+  "age_s": 233.1,
   "goals": 788,
   "memory": 1964,
-  "audit": 9306
+  "audit": 9435
  },
  "autonomy": {
   "ok": false,
@@ -41,7 +41,7 @@
  },
  "audit": {
   "ok": true,
-  "rows": 9306,
+  "rows": 9454,
   "broken": []
  },
  "mcp": {
