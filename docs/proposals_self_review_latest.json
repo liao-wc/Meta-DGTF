@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1795930898.1908,
+ "ts": 1795945397.922229,
  "pending": 2,
  "pending_observations": 0,
  "total": 271,
@@ -47,7 +47,7 @@
    "auto_fix": true,
    "reason": "安全类别且方案包含验证步骤，可由自动修复工作流处理",
    "next_action": "交给 Autopilot/守卫自动修复并跑门禁",
-   "reviewed_at": 1795930897.8817313,
+   "reviewed_at": 1795945397.8499572,
    "source": "autopilot_self_learn"
   },
   {
@@ -60,7 +60,7 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1795930897.9276352,
+   "reviewed_at": 1795945397.8612068,
    "source": "general"
   }
  ],

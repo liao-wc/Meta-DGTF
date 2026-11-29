@@ -90,7 +90,24 @@ def _contract() -> dict:
 def _hybrid() -> dict:
     try:
         from dgtf_app import hybrid_chain as hc
-        return hc.health_snapshot()
+        snap = hc.health_snapshot()
+        # ★ 环境变量未显式覆盖时，以控制面 mode 文件为准：
+        #   否则默认回退 legacy，会与部署实际 mode=hybrid 不一致。
+        try:
+            import os as _os
+            if not str(_os.getenv("DGTF_LOCAL_CHAIN") or "").strip():
+                _mf = ROOT / "dgtf_memory" / "hybrid_chain_mode.json"
+                _md = json.loads(_mf.read_text(encoding="utf-8"))
+                snap = dict(snap or {})
+                for _k in ("mode", "auto", "policy", "upstream",
+                           "global_overlay", "cloud_enabled",
+                           "external_enabled", "local_only", "llm_lane"):
+                    if _k in _md:
+                        snap[_k] = _md.get(_k)
+                snap["mode_source"] = "mode_file"
+        except Exception:
+            pass
+        return snap
     except Exception as exc:  # noqa: BLE001
         return {"mode": "legacy", "error": type(exc).__name__ + ": "
                 + str(exc)[:120], "forge": {}, "shim": {}, "llama": {},
