@@ -13587,9 +13587,11 @@ function renderEnvInfo(c, h, l, g) {
       + (function () {
           const st = it.state || (it.ok ? 'ok' : 'no');
           const stText = st === 'ok' ? '全部正常' : (st === 'warn' ? '部分异常' : '不可用');
-          return '<span class="dot ' + st + (_isEnvActive(akey) ? ' active' : '')
+          const isActive = _isEnvActive(akey);
+          return '<span class="dot ' + st + (isActive ? ' active' : '')
             + '" title="' + esc(it.star + ' ↔ ' + it.label + '：' + it.meaning
-              + '｜当前 ' + it.value + '｜综合状态：' + stText) + '"></span>';
+              + '｜当前 ' + it.value + '｜综合状态：' + stText
+              + (isActive ? '｜活动：进行中' : '')) + '"></span>';
         })()
       + '<span class="env-k' + (i === 1 ? ' val-down lab-right2 eng-right2' : '') + (i === 6 ? ' lab-left5 mv-up2' : (i === 3 ? ' lab-right2down2 net-right2' : (i === 4 || i === 5 ? ' lab-right2down2 mv-down4' : (i === 2 ? ' lab-right2down2' : '')))) + '">' + esc(it.label) + '</span>'
       + '<span class="env-v' + (i === 1 ? ' val-down' : (i === 6 ? ' mv-up2' : (i === 3 ? ' val-down2 net-right2' : ((i === 4 || i === 5) ? ' val-down2 mv-down4' : (i === 2 ? ' val-down2' : ''))))) + '">' + it.value + '</span></div>';
@@ -17933,7 +17935,7 @@ initDgtfAgentConfig();
   setInterval(function () {
     if (!document.body.classList.contains('drawer-open')) return;
     loadActivity();
-  }, 4000);
+  }, 1000);
   setInterval(refreshV2Panel, 10000);
   setInterval(() => { if (document.visibilityState !== 'hidden') loadConfig(); }, 30000);
   /* 首屏不做重库预热：历史/产物/看板/任务列表改为打开对应面板或点击时加载。 */

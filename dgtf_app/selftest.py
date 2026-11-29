@@ -4162,6 +4162,12 @@ def main() -> int:
               and "综合状态：" in js
               and "#env-info .dot.warn" in css,
               "")
+        check("★ 侧边栏灯实时读全 App 活动",
+              "_sa_run" in server
+              and "\"sources\"" in server
+              and "}, 1000);" in js
+              and "活动：进行中" in js,
+              "")
         check("★ 自主记忆检索新查询清空旧详情",
               "_oldDetail.innerHTML = ''" in js
               and 'id="sa-viz-mem-detail"' in html,

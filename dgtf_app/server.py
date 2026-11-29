@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.155"
+APP_VERSION = "2.16.156"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -3416,6 +3416,20 @@ def _dsh_current_web_base(force: bool = False) -> str:
     _hit, _rows = _dsh_rediscover()
     if _hit:
         return _hit
+    # 最后兜底：持久化 URL 的端口仍在监听，但 RPC 探测超时。
+    # 这不是 Web 不可达，只说明 DSH 忙；返回 base，健康层标 rpc_busy。
+    try:
+        p = APP_DIR.parent / "dgtf_memory" / "dsh_web_url.txt"
+        _base = _norm(p.read_text(encoding="utf-8", errors="replace").strip()) \
+            if p.is_file() else ""
+        if _base:
+            _port = int(_base.rsplit(":", 1)[1])
+            if _dsh_probe_port(_port):
+                globals()["_DSH_WEB_BASE_CACHE"] = {
+                    "t": time.time(), "base": _base}
+                return _base
+    except Exception:  # noqa: BLE001
+        pass
     # 扫也扫不到才返回空串，让上层报「找不到 DSH」；
     # 写死一个端口只会把错误藏成 502（历史上 56632/53664 都踩过）。
     globals()["_DSH_WEB_BASE_CACHE"] = {"t": time.time(), "base": ""}
@@ -3474,6 +3488,23 @@ def _dsh_health_probe_once_impl():
         "checked_at": _t.time(),
     }
     base = _dsh_current_web_base()
+    if not base:
+        # health 探测不受 FASTFAIL 黑名单影响：持久化 URL 端口在监听就拿来用。
+        try:
+            _p = (APP_DIR.parent / "dgtf_memory" /
+                  "dsh_web_url.txt")
+            _b = _p.read_text(encoding="utf-8", errors="replace").strip()
+            _b = str(_b or "").rstrip("/")
+            if _b.startswith("ws://"):
+                _b = "http://" + _b[5:]
+            if _b.startswith("wss://"):
+                _b = "https://" + _b[6:]
+            if _b:
+                _port = int(_b.rsplit(":", 1)[1])
+                if _dsh_probe_port(_port):
+                    base = _b
+        except Exception:  # noqa: BLE001
+            pass
     out["base"] = base
     out["base_source"] = "cache" if base else "none"
     if not base:
@@ -3507,8 +3538,13 @@ def _dsh_health_probe_once_impl():
     except Exception:  # noqa: BLE001
         out["session"]["id"] = ""
     if not _ok:
-        # ★ 这条就是 8773 的照妖镜：端口通、HTTP 200，但 value.items 不是数组
-        out["state"] = "not_dsh"
+        _err_s = str(_err or "")
+        if "Timeout" in _err_s or "timed out" in _err_s:
+            # 端口通、只是 RPC 超时：DSH 忙，不等于 Web 不可达。
+            out["state"] = "rpc_busy"
+        else:
+            # ★ 8773 的照妖镜：端口通但 value.items 不是数组
+            out["state"] = "not_dsh"
         return out
     if not out["session"]["id"]:
         out["state"] = "no_session"
@@ -16730,7 +16766,8 @@ def _app_health():
         # ★ 20261129：真正的 DSH Web 可达性（原来是「dsh.cmd 文件在不在」，
         #   与能不能用毫无关系）。只进 warnings，不进 critical —— App 自身
         #   的存活判据不能被 DSH 绑架（app_full_check / agent_daemon 都看 health.ok）。
-        "dsh_web": bool(_dsh_health_snapshot().get("ok")),
+        "dsh_web": bool(_dsh_health_snapshot().get("ok")
+                        or _dsh_health_snapshot().get("state") == "rpc_busy"),
         "agent_daemon": bool(daemon.get("running")),
         # 设计形态下（DSH 接管 + 统一 KEY）本地自主不适用，不计告警；
         # 能力真相仍如实保留在 payload 的 local_autonomy.ok / by_design / reason。
@@ -22819,7 +22856,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 import time as _at
                 _ac = _ACTIVITY_CACHE
-                if _ac.get("val") is not None and _at.time() - float(_ac.get("t") or 0) < 0.8:
+                if _ac.get("val") is not None and _at.time() - float(_ac.get("t") or 0) < 0.3:
                     return self._json(_ac["val"])
                 _ts = runner.list_tasks()
                 _run = [t for t in _ts if str(t.get("status")) in ("running", "queued", "starting", "pending")]
@@ -22855,11 +22892,28 @@ class Handler(BaseHTTPRequestHandler):
                     if "local" in _lm or "qwen" in _lm:
                         _local_llm = True
                         break
+                # SA mission 也是 App 内执行活动：不能只盯 runner 任务。
+                _sa_run = False
+                try:
+                    from dgtf_super_agent.src.mission import (
+                        list_missions as _lm_act)
+                    _ms_act = _lm_act(Path(__file__).resolve().parent.parent, 100)
+                    _sa_run = any(str(m.get("status") or "") in (
+                        "running", "queued", "starting") for m in _ms_act)
+                except Exception:
+                    _sa_run = False
+                _app_run = bool(_run) or bool(_dsh_run) or bool(_sa_run)
+                _model_run = (any(not (t.get("opts") or {}).get("mock")
+                                  for t in _run)
+                              or bool(_dsh_run) or bool(_sa_run))
                 _payload = {"ok": True, "running": len(_run),
-                            "flags": {"app": bool(_run), "engine": bool(_run),
-                                      "model": any(not (t.get("opts") or {}).get("mock") for t in _run),
+                            "sources": {"tasks": len(_run),
+                                        "dsh": bool(_dsh_run),
+                                        "sa": bool(_sa_run)},
+                            "flags": {"app": _app_run, "engine": _app_run,
+                                      "model": _model_run,
                                       "web": bool(_web), "local_llm": _local_llm,
-                                      "agent": bool(_run) or bool(_dsh_run),
+                                      "agent": _app_run,
                                       "products": _product_activity_probe()},
                             "product_activity": {"last_mtime": _PRODUCT_ACTIVITY.get("last_mtime"),
                                                  "last_file": _PRODUCT_ACTIVITY.get("last_file"),
