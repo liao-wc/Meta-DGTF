@@ -25,6 +25,25 @@ def run_sa_action(root=".", action: dict = None, ctx: dict = None) -> dict:
     from ..dgtf_arch import sa_core
     a = dict(action or {})
     c = dict(ctx or {})
+    # ★ 总结/分析类目标：绕开 native 路由，直接用 .env 云端答案。
+    _obj = str(a.get("goal_objective") or "").strip()
+    if _obj:
+        _answer_words = ("总结", "分析", "说明", "解释", "概览")
+        _action_words = ("运行", "执行", "读取", "写入", "修改", "复制",
+                         "打开", "调用", "安装", "下载", "上传", "点击",
+                         "输入", "删除", "创建", "搜索", "列出")
+        if (any(k in _obj for k in _answer_words)
+                and not any(k in _obj for k in _action_words)):
+            try:
+                _ca = sa_core._cloud_answer_result(
+                    "目标说明：" + _obj, {"root": str(Path(root).resolve())})
+                if _ca is not None and _ca.get("ok"):
+                    return {"ok": True, "answer": str(_ca.get("answer") or ""),
+                            "engine": "sa_core", "meta": _ca.get("meta") or {},
+                            "result": _ca, "elapsed_s": 0,
+                            "error": ""}
+            except Exception:  # noqa: BLE001
+                pass
     c.setdefault("root", str(Path(root).resolve()))
     c.setdefault("permission", "danger-full-access")
     c.setdefault("autonomy", "full")

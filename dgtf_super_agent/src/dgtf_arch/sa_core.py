@@ -1886,6 +1886,63 @@ def _fast_write_result(task: str, c: dict, emit=None):
     }
 
 
+def _cloud_answer_result(task: str, c: dict):
+    """没有主 LLM 时，用 .env 云端 Key 回答总结/问答类任务。"""
+    try:
+        from .action_governor import _ensure_dotenv_keys
+        _ensure_dotenv_keys()
+        from ..external_api import chat
+        _task = str(task or "")
+        _obj = ""
+        for _ln in _task.splitlines():
+            if _ln.strip().startswith("目标说明："):
+                _obj = _ln.split("：", 1)[1].strip()
+                break
+        _prompt = (_obj or _task)[:4000]
+        # 任务里若带真实文件路径，把正文片段交给云端，避免“读不到文件”式拒答。
+        try:
+            import re as _re
+            from pathlib import Path as _P
+            _root = _P(str(c.get("root") or ".")).resolve()
+            _paths = _re.findall(
+                r"[A-Za-z0-9_./\\-]+\.(?:md|py|json|txt|yaml|yml|log)",
+                _prompt)
+            for _rel in _paths[:2]:
+                _fp = (_root / _rel).resolve()
+                if _fp.is_file() and str(_fp).startswith(str(_root)):
+                    _body = _fp.read_text(encoding="utf-8", errors="replace")[:12000]
+                    _prompt = (_prompt + "\n\n[文件内容 " + _rel + "]\n" + _body)
+                    break
+        except Exception:  # noqa: BLE001
+            pass
+        _r = chat("请完成这个任务，给出可核验的简洁结论：\n" + _prompt,
+                  provider="deepseek", max_tokens=900)
+        _ans = str(_r.get("content") or "").strip()
+        if not _r.get("ok") or not _ans:
+            return None
+        _usage = dict(((_r.get("raw") or {}).get("usage") or {}))
+        return {
+            "schema": contracts.ENGINE_SCHEMA, "name": "sa_core",
+            "ok": True, "answer": _ans,
+            "backend": "cloud_answer",
+            "stop_reason": "ok", "lanes": {},
+            "attempts": [{"backend": "cloud_answer", "ok": True,
+                           "note": "dotenv_cloud_answer", "ms": 0}],
+            "evidence": [], "tools": 0, "changed": [],
+            "tokens": int(_usage.get("total_tokens") or 0),
+            "plan": {}, "meta": {"engine": "sa_core",
+                                   "capability_class": "answer",
+                                   "native_control": "cloud_answer_fallback",
+                                   "planner_arm": "cloud_answer",
+                                   "planner_model": str(_r.get("model") or ""),
+                                   "planner_usage": dict(_usage)},
+            "output": _ans, "events": [], "ms": 0,
+            "fallback_from": "",
+        }
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
     from ..dgtf_native.executor import LLMLayerExecutor
     t0 = time.time()
@@ -1904,6 +1961,19 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
     _ef = _evidence_first_result(task, c, emit=emit)
     if _ef is not None:
         return _ef
+    # ★ 总结/分析类无动作任务：没有主 LLM 时直接走 .env 云端答案，
+    #   不再落入 native optional backend（否则可能空转/暂无答案）。
+    if _llm(c) is None:
+        _lt = str(task or "")
+        _answer_words = ("总结", "分析", "说明", "解释", "概览", "回答")
+        _action_words = ("运行", "执行", "读取", "写入", "修改", "复制",
+                         "打开", "调用", "安装", "下载", "上传", "点击",
+                         "输入", "删除", "创建", "搜索")
+        if (any(k in _lt for k in _answer_words)
+                and not any(k in _lt for k in _action_words)):
+            _ca = _cloud_answer_result(task, c)
+            if _ca is not None:
+                return _ca
     try:
         from .action_governor import handle as _gov_handle
         _gov = _gov_handle(task, c)
@@ -1925,6 +1995,9 @@ def run_core(exec_plan: dict, ctx: dict = None, emit=None) -> dict:
         return _fast_w
     llm = _llm(c)
     if llm is None:
+        _ca = _cloud_answer_result(task, c)
+        if _ca is not None:
+            return _ca
         # 有可选后端 registry 时继续走 native：层执行器会按状态回退后端。
         if _backend_registry(c) is None:
             return {

@@ -247,6 +247,9 @@ class AutonomyLoop:
         # action 只 build 一次，human 门与 safety 门共用同一个 dict；
         # 若各自 build 会覆盖前一门写入的 human_answer（时序颠倒变体）。
         action = self.policy.build_task(goal, sensors, self.memory)
+        # ★ 原始目标文本随 action 下传：runner 用它在 native 路由前做答案类判定。
+        action["goal_title"] = str(goal.get("title") or "")
+        action["goal_objective"] = str(goal.get("objective") or "")
         # ★ 把上轮 DNT 读数在“执行前”传给动作治理，供混合打法选 evidence_first。
         try:
             _pd = ((goal.get("result") or {}).get("dnt") or {})
