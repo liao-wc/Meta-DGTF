@@ -37,8 +37,14 @@ PORTS = {
     8080: "llama-server",
     8081: "forge.proxy",
     11434: "ollama",
-    63262: "DSH GUI",
 }
+
+
+def _dsh_gui_port() -> int:
+    """DSH Web GUI 端口是每次启动动态分配的：优先读 DSH_WEB_URL，回落老的 63262。"""
+    url = os.environ.get("DSH_WEB_URL") or ""
+    m = re.search(r":(\d{2,5})/?$", url.strip())
+    return int(m.group(1)) if m else 63262
 TASKS = ("DGTF-BrowserE2E", "DGTF_CleanC_Temp", "DGTF-CleanOrphans",
          "DGTF-EmGC", "DGTF-CleanEditBaks")
 PROCS = {
@@ -91,7 +97,9 @@ def check_health() -> dict:
 
 def check_ports():
     bad = []
-    for port, label in PORTS.items():
+    ports = dict(PORTS)
+    ports[_dsh_gui_port()] = "DSH GUI"
+    for port, label in ports.items():
         try:
             with socket.create_connection(("127.0.0.1", port), timeout=2):
                 pass
