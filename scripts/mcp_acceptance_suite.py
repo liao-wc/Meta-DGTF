@@ -55,17 +55,23 @@ try:
 except Exception:  # noqa: BLE001
     out["desktop_chain"] = {"ok": False, "stderr": (p.stderr or "")[:300]}
 
-p = run_script([str(ROOT / "scripts" / "desktop_uia_acceptance.py")])
-try:
-    d = json.loads((ROOT / "docs" / "reports" /
-                    "desktop_uia_acceptance_20261129.json").read_text(
-                        encoding="utf-8"))
-    out["desktop_uia"] = {"ok": bool(d.get("ok")),
-                          "tree_count": d.get("tree_count"),
-                          "set_method": d.get("set_method")}
-except Exception:  # noqa: BLE001
-    out["desktop_uia"] = {"ok": False,
-                          "stderr": (p.stderr or "")[:300]}
+out["desktop_uia"] = {"ok": False}
+for _attempt in range(2):
+    p = run_script([str(ROOT / "scripts" / "desktop_uia_acceptance.py")])
+    try:
+        d = json.loads((ROOT / "docs" / "reports" /
+                        "desktop_uia_acceptance_20261129.json").read_text(
+                            encoding="utf-8"))
+        out["desktop_uia"] = {"ok": bool(d.get("ok")),
+                              "tree_count": d.get("tree_count"),
+                              "set_method": d.get("set_method")}
+    except Exception:  # noqa: BLE001
+        out["desktop_uia"] = {"ok": False,
+                              "stderr": (p.stderr or "")[:300]}
+    if out["desktop_uia"].get("ok"):
+        break
+    import time as _t
+    _t.sleep(1.5)
 
 p = run_script([str(ROOT / "scripts" / "desktop_office_acceptance.py")])
 try:

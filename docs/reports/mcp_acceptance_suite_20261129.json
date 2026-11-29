@@ -27,8 +27,8 @@
  },
  "desktop_record": {
   "ok": true,
-  "clip_bytes": 634912,
-  "long_bytes": 668904
+  "clip_bytes": 611840,
+  "long_bytes": 839420
  },
  "closed_loop": {
   "ok": true,
@@ -47,7 +47,7 @@
  },
  "evolution": {
   "ok": true,
-  "generation": 3,
+  "generation": 6,
   "desktop_count": 23
  },
  "ok": true
