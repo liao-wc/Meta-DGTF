@@ -423,7 +423,9 @@ def snapshot(root=".", sensors: dict = None, force: bool = False) -> dict:
         "warnings": app.get("warnings"), "stale": app.get("stale")}
     comps["dsh"] = {"ok": dsh.get("ok"), "state": dsh.get("state")}
     comps["architecture"] = {"ok": arch.get("ok")}
-    if app.get("local_chain_ok") is False:
+    _legacy_retired = bool(app.get("local_autonomy_by_design")
+                          or app.get("hybrid_ready"))
+    if app.get("local_chain_ok") is False and not _legacy_retired:
         anomalies.append({"kind": "local_chain_degraded",
                           "severity": "med"})
     if ((app.get("health_ok") is False
@@ -458,11 +460,11 @@ def snapshot(root=".", sensors: dict = None, force: bool = False) -> dict:
     if _slow:
         anomalies.append({"kind": "service_slow", "severity": "low",
                           "detail": ",".join(_slow)})
-    if not llm["ok"]:
+    if not llm["ok"] and not _legacy_retired:
         anomalies.append({"kind": "local_llm_down", "severity": "med"})
     if not bge["ok"]:
         anomalies.append({"kind": "bge_down", "severity": "low"})
-    if not shim:
+    if not shim and not _legacy_retired:
         anomalies.append({"kind": "llm_shim_down", "severity": "low"})
     if not tsa:
         anomalies.append({"kind": "tsa_down", "severity": "low"})

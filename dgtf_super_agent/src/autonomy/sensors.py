@@ -320,6 +320,8 @@ def collect(root=".", check_app: bool = True) -> dict:
                 _lca = (health.get("local_chain")
                         or health.get("local_autonomy") or {})
                 _lca = _lca if isinstance(_lca, dict) else {}
+                _la0 = health.get("local_autonomy")
+                _la0 = _la0 if isinstance(_la0, dict) else {}
                 _checks = health.get("checks")
                 _failed_raw = ([k for k, v in _checks.items()
                                 if v is False][:10]
@@ -345,6 +347,11 @@ def collect(root=".", check_app: bool = True) -> dict:
                                             if "ok" in health else None),
                               "health_busy": _app_busy,
                               "local_chain_ok": _lca.get("ok"),
+                              "local_autonomy_by_design": bool(
+                                  _la0.get("by_design")),
+                              "hybrid_ready": bool(
+                                  ((_la0.get("hybrid") or {}).get(
+                                      "hybrid_ready"))),
                               "failed_checks": _failed,
                               "busy_checks": _busy_checks,
                               "warnings": (len(_warns)
