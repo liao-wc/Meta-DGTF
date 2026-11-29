@@ -670,8 +670,35 @@ def _retry_hint_lines(task: str) -> list:
     return out[:5]
 
 
+def _ensure_dotenv_keys() -> None:
+    """App 自主线程不一定预先加载 .env；云端回退前兜底注入（不打印值）。"""
+    import os as _os
+    if (_os.getenv("DEEPSEEK_API_KEY") or _os.getenv("DGTF_API_KEY")
+            or _os.getenv("OPENAI_API_KEY")):
+        return
+    _bases = [Path.cwd(), Path(__file__).resolve().parents[3]]
+    for _b in _bases:
+        _p = Path(_b) / ".env"
+        if not _p.is_file():
+            continue
+        try:
+            for _ln in _p.read_text(encoding="utf-8", errors="replace").splitlines():
+                _s = _ln.strip()
+                if not _s or _s.startswith("#") or "=" not in _s:
+                    continue
+                _k, _v = _s.split("=", 1)
+                _k = _k.strip()
+                _v = _v.strip().strip('"').strip("'")
+                if _k and _v and _k not in _os.environ:
+                    _os.environ[_k] = _v
+        except Exception:  # noqa: BLE001
+            pass
+        return
+
+
 def plan_action(task: str, ctx: dict):
     """LLM 只输出严格 JSON 提议；失败返回 (None, error)。"""
+    _ensure_dotenv_keys()
     from ..llm import OpenAICompatibleClient
     # ★ DNT L2：把三态证据读数前置到规划器上下文。
     #   undecided ⇒ 先只读取证，禁止猜写/删参数；commit ⇒ 可执行。
