@@ -21,7 +21,7 @@ App Perf Budget：18 / 0 PASS
 
 ```text
 pytest dgtf_super_agent/tests -q
-→ 788 passed, 1 skipped, 32 subtests passed
+→ 791 passed, 1 skipped, 32 subtests passed
 
 Backend resilience：73 / 0
 MCP acceptance suite：4 / 4
@@ -57,6 +57,12 @@ MCP 浏览器接管：
   多标签：新建 2→3 个标签，关闭当前标签后回到 2
   截图：真实 example.com 页面 PNG 81775B，肉眼确认
 文件工具：sa_file_read / sa_file_write，越界路径拒绝
+
+SA 自主 MCP：
+  自读：mcp__sa-meta-dgtf__sa_file_read 读取自身验收文档
+  自写：sa_file_write 写 dgtf_memory/autonomy/self_mcp_check.txt
+  自修复：写入 FIXED → 桌面 MCP shell 断言 VALUE==FIXED
+  代码修复：重写测试断言 1==2 → 1==1 → MCP pytest 通过
 ```
 
 ## 6. 互联网外部连接
@@ -99,6 +105,7 @@ SA 自主安装并使用：
 20 分钟并发 soak：67 samples / 0 errors，audit 4596 行
 15 分钟并发 + MCP：47 samples / 0 errors，audit 4770 行
 15 分钟 soak + 健康巡检：49 samples / 0 errors，audit 5393 行
+MCP 能力后 15 分钟 soak：49 samples / 0 errors，audit 5795 行
 并发执行器 burst 6 run_once：3/3 done，health ok
 GoalStore 4 进程 ×25：100/100 无丢失
 并发执行器 burst 6 run_once：3/3 done，health ok
@@ -142,6 +149,13 @@ docs/reports/autonomy_pdf_toolchain_20261129.md
 docs/reports/autonomy_matplotlib_chart_20261129.md
 docs/reports/full_regression_soak_20261129.md
 docs/reports/mcp_browser_nav_20261129.md
+docs/reports/autonomy_self_mcp_20261129.md
+docs/reports/autonomy_self_mcp_write_20261129.md
+docs/reports/autonomy_mcp_self_repair_20261129.md
+docs/reports/autonomy_mcp_code_repair_20261129.md
+docs/reports/mcp_file_tools_20261129.md
+docs/reports/mcp_browser_tabs_20261129.md
+docs/reports/mcp_browser_screenshot_20261129.md
 docs/reports/regression_latest.json
 ```
 
