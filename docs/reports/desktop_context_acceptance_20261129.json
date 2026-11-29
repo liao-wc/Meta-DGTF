@@ -1,11 +1,11 @@
 {
  "ok": true,
  "foreground": {
-  "title": "about:blank 和另外 3 个页面 - Liao - Microsoft​ Edge",
-  "pid": 5332,
-  "process": "msedge.exe"
+  "title": "app后端设计 — DeepSeek Harness",
+  "pid": 9812,
+  "process": "DeepSeek Harness.exe"
  },
- "windows_n": 6,
+ "windows_n": 5,
  "has_clipboard": true,
  "has_autonomy": true
 }

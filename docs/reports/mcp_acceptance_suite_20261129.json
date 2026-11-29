@@ -27,8 +27,8 @@
  },
  "desktop_record": {
   "ok": true,
-  "clip_bytes": 410556,
-  "long_bytes": 294972
+  "clip_bytes": 624614,
+  "long_bytes": 482220
  },
  "closed_loop": {
   "ok": true,
@@ -42,8 +42,8 @@
  },
  "desktop_context": {
   "ok": true,
-  "foreground": "about:blank 和另外 3 个页面 - Liao - Microsoft​ Edge",
-  "windows_n": 6
+  "foreground": "app后端设计 — DeepSeek Harness",
+  "windows_n": 5
  },
  "evolution": {
   "ok": true,
@@ -55,7 +55,7 @@
   "direct_model": "deepseek-chat",
   "direct_tokens": 59,
   "plan_arm": "cloud",
-  "plan_tokens": 1251
+  "plan_tokens": 1255
  },
  "browser_internet": {
   "ok": true,
@@ -71,7 +71,7 @@
  },
  "hybrid_shared_task": {
   "ok": true,
-  "task_id": "hb-e0db03f59c",
+  "task_id": "hb-778b208673",
   "det": "match",
   "cloud": "match",
   "cloud_tokens": 637
