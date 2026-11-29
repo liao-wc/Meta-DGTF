@@ -29,6 +29,33 @@ def main() -> int:
             ans = str(out)
         return {"ok": bool(r.get("ok")), "answer": ans}
     out = {}
+    # 测试前置：最小化浏览器窗口，避免前台浏览器覆盖 Notepad 截屏；
+    # 只最小化，不关闭用户浏览器。
+    try:
+        import ctypes
+        from ctypes import wintypes
+        user32 = ctypes.windll.user32
+        SW_MINIMIZE = 6
+
+        @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND,
+                            wintypes.LPARAM)
+        def _enum(hwnd, _lp):
+            if user32.IsWindowVisible(hwnd):
+                n = user32.GetWindowTextLengthW(hwnd)
+                if n:
+                    buf = ctypes.create_unicode_buffer(n + 1)
+                    user32.GetWindowTextW(hwnd, buf, n + 1)
+                    title = buf.value or ""
+                    low = title.lower()
+                    if ("edge" in low or "http" in low
+                            or "example.com" in low):
+                        user32.ShowWindowAsync(hwnd, SW_MINIMIZE)
+            return True
+
+        user32.EnumWindows(_enum, 0)
+        time.sleep(0.8)
+    except Exception:  # noqa: BLE001
+        pass
     try:
         c.start()
         out["write"] = call("desktop_shell", {
@@ -44,6 +71,15 @@ def main() -> int:
             m = re.search(r"- (.+?) \[(-?\d+),(-?\d+),(-?\d+),(-?\d+)\]", line)
             if m:
                 out["focus"] = call("desktop_focus", {"title": m.group(1)})
+                # 聚焦 API 可能不改变前台；再点标题栏中部强制激活。
+                try:
+                    _x, _y, _w, _h = (int(m.group(2)), int(m.group(3)),
+                                      int(m.group(4)), int(m.group(5)))
+                    out["title_click"] = call("desktop_click", {
+                        "x": _x + max(20, _w // 2), "y": _y + 18})
+                    time.sleep(0.6)
+                except Exception:  # noqa: BLE001
+                    pass
                 out["capture"] = call("desktop_capture", {"path": str(shot)})
                 out["ocr"] = call("desktop_ocr", {"path": str(shot)})
                 call("desktop_hotkey", {"keys": ["ctrl", "a"]})
