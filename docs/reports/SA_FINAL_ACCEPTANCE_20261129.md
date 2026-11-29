@@ -82,7 +82,7 @@ App SA → MCP → curl.exe -I example.com：HTTP/1.1 200 OK
 ## 7. 自主循环与 DNT
 
 ```text
-连续 MCP 目标：5/5、20/20 done；
+连续 MCP 目标：5/5、20/20 done（串行脚本 avg 1047–1419ms）；
   DNT substantive=true，11 层覆盖 1.0
 自主真实项目任务：生成项目清单报告
 受控修复闭环：失败 → 补丁 → pytest 通过
