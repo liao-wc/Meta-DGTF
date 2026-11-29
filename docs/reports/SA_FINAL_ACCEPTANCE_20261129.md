@@ -21,7 +21,7 @@ App Perf Budget：18 / 0 PASS
 
 ```text
 pytest dgtf_super_agent/tests -q
-→ 794 passed, 1 skipped, 32 subtests passed
+→ 796 passed, 1 skipped, 32 subtests passed
 
 Backend resilience：73 / 0
 MCP acceptance suite：4 / 4
@@ -136,6 +136,8 @@ MCP 内层/审批失败被当成功 → 语义修正
 reviewer 修复类误判 → 确定性认可
 reviewer 安装/生成/写入/MCP 类误判 → 确定性认可
 fast_plan“的内容”补丁解析缺失 → 补正则
+fast_plan 策略前缀“目标说明：读取”误当路径 → 路径校验+直接读取匹配
+重试提示空转被 planner 扩写成无关命令 → air_spin 快速失败 + 审计事件
 goals.json 原子替换偶发 WinError5 → 重试+回退
 记忆主文件/教训索引并发丢写 → 跨进程锁
 健康面板存储/后台异常 → warnings 化
@@ -165,6 +167,9 @@ docs/reports/cloud_arm_env_key_20261129.md
 docs/reports/cloud_speed_policy_20261129.md
 docs/reports/cloud_auto_fallback_20261129.md
 docs/reports/cloud_failure_semantics_20261129.md
+docs/reports/fastplan_policy_path_20261129.md
+docs/reports/air_spin_reject_20261129.md
+docs/reports/air_spin_audit_20261129.md
 docs/reports/full_regression_soak_20261129.md
 docs/reports/mcp_browser_nav_20261129.md
 docs/reports/app_ui_e2e_sa_mcp_20261129.md
