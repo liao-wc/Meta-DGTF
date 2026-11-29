@@ -1215,9 +1215,25 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
                 "type": tool, "url": r.get("url"), "ok": True}], [], risk
     if tool == "mcp_call":
         from ..mcp_client import build_external_tools, load_mcp_servers, _safe
-        _cfg = str(args.get("config") or "configs/mcp_desktop.json")
-        _servers = load_mcp_servers(Path(_cfg))
-        _ext, _clients = build_external_tools(_servers, timeout=60)
+        _cfgs = []
+        if args.get("config"):
+            _cfgs.append(str(args.get("config")))
+        # 始终补齐桌面 MCP 与 SA 自身 MCP，
+        # 让自主循环可以调用 mcp__sa-meta-dgtf__sa_* 工具。
+        for _def in ("configs/mcp_desktop.json", "configs/mcp_sa.json"):
+            if _def not in _cfgs:
+                _cfgs.append(_def)
+        _ext, _clients = {}, []
+        for _cfg in _cfgs:
+            try:
+                if not Path(_cfg).is_file():
+                    continue
+                _ext2, _clients2 = build_external_tools(
+                    load_mcp_servers(Path(_cfg)), timeout=60)
+                _ext.update(_ext2)
+                _clients.extend(_clients2)
+            except Exception:  # noqa: BLE001
+                continue
         try:
             _srv = str(args.get("server") or "")
             _tn = str(args.get("tool") or "")

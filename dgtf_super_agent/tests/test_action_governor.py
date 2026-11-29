@@ -59,6 +59,13 @@ class TestActionGovernor(unittest.TestCase):
         self.assertEqual(p["args"], {"path": "tmp/x.py", "old": "A = 1",
                                      "new": "A = 2"})
 
+    def test_fast_plan_self_mcp(self):
+        p = ag.fast_plan("帮我调用 MCP 工具 sa-meta-dgtf.sa_file_read 参数 "
+                         "{\"path\":\"docs/x.md\"}")
+        self.assertEqual(p["tool"], "mcp_call")
+        self.assertEqual(p["args"]["server"], "sa-meta-dgtf")
+        self.assertEqual(p["args"]["tool"], "sa_file_read")
+
     def test_fast_plan_unquoted_patch(self):
         p = ag.fast_plan("修改 tmp/a.txt 的内容：把 A 改成 B，并确认结果")
         self.assertEqual(p["tool"], "file_patch")
