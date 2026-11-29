@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.150"
+APP_VERSION = "2.16.151"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -16609,6 +16609,59 @@ def _closed_loop_queue_ensure():
     return True
 
 
+_ACT_CACHE = {"t": 0.0, "val": {}}
+
+
+def _sa_activity_snapshot():
+    """SA 现场可见性：前台窗口/可见窗口/最近工具。TTL 3s，失败不拖垮 health。"""
+    import time as _t
+    now = _t.time()
+    with _HEALTH_FAST_LOCK:
+        if _ACT_CACHE.get("val") and now - float(_ACT_CACHE.get("t") or 0) < 3.0:
+            return _ACT_CACHE["val"]
+    val = {"ok": False}
+    try:
+        from dgtf_super_agent.src import sa_desktop_mcp as _dm
+        ctx = _dm.DISPATCH["desktop_context"]({}) or {}
+        recent = []
+        try:
+            ap = (Path(__file__).resolve().parent.parent / "dgtf_memory" /
+                  "action_audit" / "audit.jsonl")
+            if ap.is_file():
+                for line in ap.read_text(encoding="utf-8",
+                                         errors="replace").splitlines()[-400:]:
+                    try:
+                        r = json.loads(line)
+                    except Exception:  # noqa: BLE001
+                        continue
+                    if r.get("event") in ("closed_loop", "playbook_preflight",
+                                          "self_upgrade_run",
+                                          "proposal_repair"):
+                        recent.append({"event": r.get("event"),
+                                       "tool": r.get("tool") or
+                                               r.get("server"),
+                                       "ok": r.get("ok"),
+                                       "verified": r.get("verified"),
+                                       "ts": r.get("ts")})
+                recent = recent[-10:][::-1]
+        except Exception:  # noqa: BLE001
+            recent = []
+        val = {"ok": bool(ctx.get("ok")),
+               "foreground": ctx.get("foreground") or {},
+               "windows": (ctx.get("windows") or [])[:10],
+               "cursor": ctx.get("cursor") or {},
+               "autonomy": ctx.get("autonomy") or {},
+               "recent_tools": recent,
+               "generated_at": now}
+    except Exception as exc:  # noqa: BLE001
+        val = {"ok": False, "error": "%s: %s" % (
+            type(exc).__name__, str(exc)[:160])}
+    with _HEALTH_FAST_LOCK:
+        _ACT_CACHE["t"] = now
+        _ACT_CACHE["val"] = val
+    return val
+
+
 def _app_health():
     import importlib.util as _iu
     _proj = Path(__file__).resolve().parent.parent
@@ -16728,6 +16781,7 @@ def _app_health():
         "storage_consistency": _stc,
         "playbook": _pb_stats,
         "mutual": _mutual,
+        "activity": _sa_activity_snapshot(),
         "eml": _eml_status(),
         "mapping": {
             "engine_layers": "→ /api/chats /api/tasks /api/outputs/layers",
@@ -22567,6 +22621,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_quick_answer(_qq))
             except Exception as _exc_q:
                 return self._json({"ok": False, "error": str(_exc_q)[:200]}, 500)
+        if p == "/api/sa/activity":
+            try:
+                return self._json(_sa_activity_snapshot())
+            except Exception as _act_exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_act_exc)[:200]})
         if p == "/api/health":
             try:
                 if str((q.get("full") or ["0"])[0]) in ("1", "true", "yes"):

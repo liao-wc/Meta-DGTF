@@ -6319,7 +6319,10 @@ async function showDgtfAgentOverview() {
       + ' · 后台 ' + Math.round(((app && app.playbook && app.playbook.background_rate) || 0) * 100) + '%',
       '双向监督：Agent ' + ((app && app.mutual && app.mutual.agent && app.mutual.agent.ok) ? 'ok' : 'warn')
       + ' · 后端签名 ' + ((app && app.mutual && app.mutual.backend_record && app.mutual.backend_record.ok) ? 'ok' : 'warn')
-      + ' · agent age ' + ((app && app.mutual && app.mutual.agent && app.mutual.agent.age_s !== undefined) ? app.mutual.agent.age_s + 's' : '-')
+      + ' · agent age ' + ((app && app.mutual && app.mutual.agent && app.mutual.agent.age_s !== undefined) ? app.mutual.agent.age_s + 's' : '-'),
+      'SA 现场可见：前台 ' + ((app && app.activity && app.activity.foreground && app.activity.foreground.title) || '-') + ' · ' + ((app && app.activity && app.activity.foreground && app.activity.foreground.process) || '-'),
+      '可见窗口：' + (((app && app.activity && app.activity.windows) || []).slice(0, 5).map(function (w) { return w.title; }).join(' | ') || '-'),
+      '最近工具：' + (((app && app.activity && app.activity.recent_tools) || []).slice(0, 5).map(function (t) { return (t.tool || t.event) + ':' + (t.ok ? 'ok' : 'fail'); }).join(' · ') || '-')
     ].join('\n');
   } catch (e) { box.textContent = 'Super Agent 概览失败：' + e.message; }
 }

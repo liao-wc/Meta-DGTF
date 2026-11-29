@@ -688,9 +688,10 @@ def _window(args):
         user32.ShowWindow(hwnd, SW_MAXIMIZE)
     elif action in ("restore", "normal", "unminimize"):
         user32.ShowWindow(hwnd, SW_RESTORE)
-    elif action in ("activate", "focus"):
+    elif action in ("activate", "focus", "show", "display"):
         user32.ShowWindow(hwnd, SW_RESTORE)
         user32.SetForegroundWindow(hwnd)
+        user32.BringWindowToTop(hwnd)
     elif action == "close":
         user32.PostMessageW(hwnd, WM_CLOSE, 0, 0)
         _t.sleep(2.0)
