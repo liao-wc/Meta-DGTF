@@ -717,6 +717,12 @@ def plan_action(task: str, ctx: dict):
         import os as _os
         _pt = float(_os.getenv("DGTF_PLANNER_TIMEOUT", "120") or 120)
         _pt = max(10.0, min(300.0, _pt))
+        # 默认本地 planner 端点不可达时，不要把 tick 卡在 2×120s；
+        # 本地只给一次较短机会，随后直接走云端回退。
+        _local_default = not str(
+            _os.getenv("DGTF_PLANNER_BASE_URL", "") or "").strip()
+        if _local_default:
+            _pt = min(_pt, 30.0)
         # ★ 规划器优先走 hybrid 本地车道，避免云端 402 / 余额依赖。
         _pbase = _os.getenv("DGTF_PLANNER_BASE_URL", "").strip()
         _pmodel = _os.getenv("DGTF_PLANNER_MODEL", "").strip()
@@ -743,7 +749,8 @@ def plan_action(task: str, ctx: dict):
                                 ).strip().lower() == "speed")
         _cloud_used = False
         if not _prefer_cloud:
-            for _attempt in range(2):
+            _local_tries = 1 if _local_default else 2
+            for _attempt in range(_local_tries):
                 try:
                     raw = c.complete(system, "用户请求：\n" + str(task)[:4000],
                                      json_mode=True)
@@ -774,8 +781,32 @@ def plan_action(task: str, ctx: dict):
                 _last = exc
         if raw is None:
             raise _last or RuntimeError("planner_empty")
-        i = str(raw).find("{")
-        obj, _ = json.JSONDecoder().raw_decode(str(raw)[i:])
+        try:
+            i = str(raw).find("{")
+            if i < 0:
+                raise ValueError("planner_no_json")
+            obj, _ = json.JSONDecoder().raw_decode(str(raw)[i:])
+        except Exception:
+            # 本地/云端返回被截断或非 JSON 时，用云端再补一次。
+            if _cloud_used:
+                raise
+            _cb = _os.getenv("DGTF_CLOUD_BASE_URL", "").strip() \
+                or "https://api.deepseek.com/v1"
+            _cm = _os.getenv("DGTF_CLOUD_MODEL", "deepseek-chat").strip() \
+                or "deepseek-chat"
+            _ck = _os.getenv("DGTF_CLOUD_KEY_ENV", "DEEPSEEK_API_KEY").strip() \
+                or "DEEPSEEK_API_KEY"
+            cc = OpenAICompatibleClient(base_url=_cb, model=_cm,
+                                       api_key_env=_ck, timeout=_pt)
+            raw = cc.complete(system, "用户请求：\n" + str(task)[:4000],
+                              json_mode=True)
+            _usage = dict(getattr(cc, "last_usage", {}) or {})
+            _usage_model = str(getattr(cc, "model", "") or "")
+            _cloud_used = True
+            i = str(raw).find("{")
+            if i < 0:
+                raise ValueError("planner_no_json")
+            obj, _ = json.JSONDecoder().raw_decode(str(raw)[i:])
     except Exception as exc:  # noqa: BLE001
         return None, "%s: %s" % (type(exc).__name__, str(exc)[:200])
     if not isinstance(obj, dict):
