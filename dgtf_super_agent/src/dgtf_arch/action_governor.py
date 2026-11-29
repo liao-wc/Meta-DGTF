@@ -943,6 +943,58 @@ def _execution_path(proposal: dict) -> str:
     return "background"
 
 
+def _foreground_title() -> str:
+    try:
+        import ctypes
+        from ctypes import wintypes
+        u = ctypes.windll.user32
+        hwnd = int(u.GetForegroundWindow())
+        n = u.GetWindowTextLengthW(hwnd)
+        if n <= 0:
+            return ""
+        b = ctypes.create_unicode_buffer(n + 1)
+        u.GetWindowTextW(hwnd, b, n + 1)
+        return str(b.value or "")
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def _extract_window_title(text: str) -> str:
+    import re as _re
+    t = str(text or "")
+    for pat in (r"窗口\s*[：:]?\s*[\"“]?([^\s，,。；;\"”]+)",
+                r"[\"“]([^\"”]{2,80})[\"”]\s*窗口"):
+        m = _re.search(pat, t)
+        if m:
+            return m.group(1).strip()
+    return ""
+
+
+def _repair_proposal(proposal: dict, task: str):
+    """执行前确定性修复常见缺口；返回 (新提案, 修复说明)。"""
+    _p = dict(proposal or {})
+    if str(_p.get("tool") or "") != "mcp_call":
+        return _p, ""
+    _a = dict(_p.get("args") or {})
+    _tn = str(_a.get("tool") or "")
+    if _tn not in ("desktop_ui_tree", "desktop_ui_get_text",
+                   "desktop_ui_set_text", "desktop_ui_click"):
+        return _p, ""
+    _inner = dict(_a.get("arguments") or {})
+    if not str(_inner.get("title") or "").strip():
+        _t = _extract_window_title(task)
+        _src = "task"
+        if not _t:
+            _t = _foreground_title()
+            _src = "foreground"
+        if _t:
+            _inner["title"] = _t
+            _a["arguments"] = _inner
+            _p["args"] = _a
+            return _p, "filled_title_from_%s" % _src
+    return _p, ""
+
+
 def _playbook_validate(proposal: dict):
     """执行前强制按命令手册校验工具/参数；返回 (ok, errors, rule)。"""
     _p = proposal if isinstance(proposal, dict) else {}
@@ -1967,6 +2019,19 @@ def handle(task: str, ctx: dict):
                 "session": str((ctx or {}).get("session_id") or "")})
     except Exception:  # noqa: BLE001
         pass
+    if not _pb_ok:
+        _rp, _why = _repair_proposal(proposal, text)
+        if _why:
+            _ok2, _err2, _rule2 = _playbook_validate(_rp)
+            try:
+                _audit({"event": "proposal_repair", "why": _why,
+                        "rule": _rule2, "ok": _ok2,
+                        "session": str((ctx or {}).get("session_id") or "")})
+            except Exception:  # noqa: BLE001
+                pass
+            if _ok2:
+                proposal = _rp
+                _pb_ok = True
     if not _pb_ok:
         return _res(False, "命令手册校验未通过，未执行："
                     + "；".join(str(x) for x in _pb_errs[:4]),

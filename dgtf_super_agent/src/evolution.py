@@ -60,6 +60,7 @@ def inventory() -> dict:
 def _audit_tail(n: int = 3000) -> dict:
     p = ROOT / "dgtf_memory" / "action_audit" / "audit.jsonl"
     pre_errors, closed_bad = Counter(), Counter()
+    repairs_ok = repairs_fail = 0
     rows = 0
     if p.is_file():
         lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -74,8 +75,15 @@ def _audit_tail(n: int = 3000) -> dict:
                     pre_errors[str(e)[:120]] += 1
             if r.get("event") == "closed_loop" and r.get("verified") is False:
                 closed_bad[str(r.get("tool") or "?")] += 1
+            if r.get("event") == "proposal_repair":
+                if r.get("ok"):
+                    repairs_ok += 1
+                else:
+                    repairs_fail += 1
     return {"rows": rows, "preflight_errors": pre_errors.most_common(8),
-            "closed_loop_failed": closed_bad.most_common(8)}
+            "closed_loop_failed": closed_bad.most_common(8),
+            "proposal_repairs_ok": repairs_ok,
+            "proposal_repairs_fail": repairs_fail}
 
 
 def _recent_failures(limit: int = 120) -> dict:
@@ -269,6 +277,10 @@ def evolve(apply: bool = False, do_research: bool = False) -> dict:
                  "gaps_summary": {
                      "preflight_errors": gaps["audit"]["preflight_errors"],
                      "closed_loop_failed": gaps["audit"]["closed_loop_failed"],
+                     "proposal_repairs_ok": gaps["audit"].get(
+                         "proposal_repairs_ok"),
+                     "proposal_repairs_fail": gaps["audit"].get(
+                         "proposal_repairs_fail"),
                      "failed_reasons": gaps["failures"]["reasons"][:6],
                      "guard_anomalies": gaps["guard_anomalies"]},
                  "steps": step_results}
