@@ -3,20 +3,20 @@
  "ok": true,
  "skipped": false,
  "verdict": "pass",
- "startup_s": 3.95,
+ "startup_s": 4.11,
  "attempts": [
-  3.95
+  4.11
  ],
  "attempt_detail": [
   {
    "attempt": 0,
-   "startup_s": 3.95
+   "startup_s": 4.11
   }
  ],
  "interpreter": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
  "budget_s": 10.0,
- "cpu_busy_before_pct": 17.2,
- "cpu_busy_after_pct": 61.5,
+ "cpu_busy_before_pct": 20.2,
+ "cpu_busy_after_pct": 28.6,
  "busy_threshold_pct": 55.0,
- "at": "2026-11-29T20:40:16"
+ "at": "2026-11-29T20:57:48"
 }

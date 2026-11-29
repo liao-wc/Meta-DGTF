@@ -6315,7 +6315,8 @@ async function showDgtfAgentOverview() {
       '操作预检：' + ((app && app.playbook && app.playbook.preflight_total) || 0) + ' 次'
       + ' · 拒绝 ' + ((app && app.playbook && app.playbook.rejected) || 0)
       + '（' + Math.round(((app && app.playbook && app.playbook.reject_rate) || 0) * 100) + '%）'
-      + ' · 常用规则 ' + (((app && app.playbook && app.playbook.top_rules && app.playbook.top_rules[0] && app.playbook.top_rules[0][0]) || '-')),
+      + ' · 常用规则 ' + (((app && app.playbook && app.playbook.top_rules && app.playbook.top_rules[0] && app.playbook.top_rules[0][0]) || '-'))
+      + ' · 后台 ' + Math.round(((app && app.playbook && app.playbook.background_rate) || 0) * 100) + '%',
       '双向监督：Agent ' + ((app && app.mutual && app.mutual.agent && app.mutual.agent.ok) ? 'ok' : 'warn')
       + ' · 后端签名 ' + ((app && app.mutual && app.mutual.backend_record && app.mutual.backend_record.ok) ? 'ok' : 'warn')
       + ' · agent age ' + ((app && app.mutual && app.mutual.agent && app.mutual.agent.age_s !== undefined) ? app.mutual.agent.age_s + 's' : '-')
