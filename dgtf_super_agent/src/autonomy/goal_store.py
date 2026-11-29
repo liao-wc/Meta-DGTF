@@ -215,6 +215,20 @@ class GoalStore:
                         return dict(g)
         return {}
 
+    def _post_goal_cleanup(self) -> None:
+        """Goal 终态收尾：只清理测试资源，失败不影响 goal 结果。"""
+        try:
+            import subprocess as _sp
+            import sys as _sys
+            script = self.root / "scripts" / "sa_cleanup.py"
+            if not script.is_file():
+                return
+            _sp.run([_sys.executable, "-u", str(script)],
+                    cwd=str(self.root), stdout=_sp.DEVNULL,
+                    stderr=_sp.DEVNULL, timeout=60)
+        except Exception:  # noqa: BLE001
+            return
+
     def finish(self, goal_id: str, status: str, result: dict = None,
                evidence=None, error: str = "") -> dict:
         status = str(status or "failed")
@@ -236,7 +250,12 @@ class GoalStore:
                             g.setdefault("evidence", []).extend(
                                 [str(x)[:1000] for x in (evidence or [])][:20])
                         self._save()
-                        return dict(g)
+                        _done = dict(g)
+                        try:
+                            self._post_goal_cleanup()
+                        except Exception:  # noqa: BLE001
+                            pass
+                        return _done
         return {}
 
     def retry_or_fail(self, goal_id: str, error: str,
