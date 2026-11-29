@@ -1,0 +1,8 @@
+{
+ "ok": true,
+ "goto": true,
+ "browser_url": "https://example.com/",
+ "write_ok": true,
+ "read_ok": true,
+ "roundtrip_equal": true
+}
