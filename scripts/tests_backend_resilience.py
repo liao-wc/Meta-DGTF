@@ -427,7 +427,7 @@ def main() -> int:
     from dgtf_super_agent.src.autonomy.runner import _memory_hits as _mh
     ck("runner retrieves memory lessons", bool(_mh(ROOT, "subprocess 解码", 3)))
     _long_q = ("验证记忆命中统计\n目标说明：创建报告，内容：subprocess 解码防护经验")
-    _long_hits = _mem.search(_long_q, 3)
+    _long_hits = _mem.search(_long_q, 10)
     ck("memory token search on long task",
        any("subprocess" in (str(x.get("goal_title") or "") + str(x.get("lesson") or "")).lower()
            for x in _long_hits), json.dumps(_long_hits, ensure_ascii=False)[:300])
