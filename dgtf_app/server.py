@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.159"
+APP_VERSION = "2.16.160"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -3643,6 +3643,17 @@ def _dsh_health_decorate(out):
         if not _prof.get("ok") and out.get("state") == "ok":
             out["state"] = "profile_unsafe"
             out["ok"] = False
+    except Exception:  # noqa: BLE001
+        pass
+    # 缓存命中也同步持久化 URL，避免 App 重启后继续探旧端口。
+    try:
+        _b = str(out.get("base") or "").strip().rstrip("/")
+        if _b:
+            _fp = APP_DIR.parent / "dgtf_memory" / "dsh_web_url.txt"
+            _old = (_fp.read_text(encoding="utf-8", errors="replace")
+                    .strip().rstrip("/") if _fp.is_file() else "")
+            if _old != _b:
+                _persist_dsh_web_base(_b)
     except Exception:  # noqa: BLE001
         pass
     return out
