@@ -9,11 +9,11 @@
  },
  "find_window": {
   "ok": true,
-  "line": "- mcp_chain_script.txt - Notepad [296,144,979,650]"
+  "line": "- mcp_chain_script.txt - Notepad [296,144,979,650]（当前）"
  },
  "focus": {
   "ok": true,
-  "answer": "已执行 window_focus：\nPyGetWindowException: Error code from Windows: 0 - 操作成功完成。"
+  "answer": "已执行 window_focus：\n已切换到窗口：mcp_chain_script.txt - Notepad"
  },
  "title_click": {
   "ok": true,
@@ -21,11 +21,11 @@
  },
  "capture": {
   "ok": true,
-  "answer": "截屏已保存：D:\\Meta-DGTF-道生三阶模型\\tmp\\mcp_chain_script.png（1920x1080, 348101 bytes）"
+  "answer": "截屏已保存：D:\\Meta-DGTF-道生三阶模型\\tmp\\mcp_chain_script.png（1920x1080, 387160 bytes）"
  },
  "ocr": {
   "ok": true,
-  "answer": "【第 1 页】\n此电脑\n句乐部\n荣耀猎人智控游戏中心.exe\nFlash中心\n百度网盘\nWin解压缩\n腾讯会议\nMicrosoft Edge\n荣耀电脑管家\n下载\n游戏娱乐\nVMware Workstati...\ngnirehtet\n回收站\n网络\nHHGamin...\nOffice激活指导\n新机用户手册\nNVIDIA\nCCtalk\nFirefox.exe\n标题\n无标题\n备份说明.txt\n无标题\nsa_des\nmcp_chain.tx\nmcp_chain2.t\nmcp_(\n文件\n编辑\n查看\nH1\nB\nI\nS\n+\n-\n口\nX\nMCP_CHAIN_SCRIPT_OK_20261129\nfix-github...\nfix-github...\n行 1, 列 29\n28 个字符\n纯文本\n100%\nWindows (CRLF)\nUTF-8\napp后端设计 — DeepSe\nmcp_chain_script.txt - N\n中\n拼\n97%\n18:31\n2026/11/29"
+  "answer": "【第 1 页】\n此电脑\n句乐部\n荣耀猎人智控游戏中心.exe\nFlash中心\n百度网盘\nWin解压缩\n腾讯会议\nMicrosoft Edge\n荣耀电脑管家\n下载\n游戏娱乐\nVMware Workstati...\ngnirehtet\n回收站\n网络\nHHGamin...\nOffice激活指导\n新机用户手册\nNVIDIA\nCCtalk\nFirefox.exe\n标题\n无标题\n备份说明.txt\n无标题\nsa_des\nmcp_chain.tx\nmcp_chain2.t\nmcp_(\n文件\n编辑\n查看\nH1\nB\nI\nS\nG\n田\nA\nMCP_CHAIN_SCRIPT_OK_20261129\n行 1, 列 29\n29 个字符\n纯文本\n100%\nWindows (CRLF)\nUTF-8\n18°C\n晴朗\nExample Domain 和另外\napp后端设计 — DeepSe\nmcp_chain_script.txt - N\n中\n拼\n97%\n19:12\n2026/11/29"
  },
  "clipboard": {
   "ok": true,

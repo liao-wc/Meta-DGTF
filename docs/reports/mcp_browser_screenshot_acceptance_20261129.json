@@ -1,9 +1,9 @@
 {
- "ok": true,
+ "ok": false,
  "shot": {
-  "ok": true,
-  "path": "D:\\Meta-DGTF-��������ģ��\\tmp\\mcp_browser_shot.png",
-  "reported_bytes": 81775
+  "ok": false,
+  "path": null,
+  "reported_bytes": null
  },
  "file": "D:\\Meta-DGTF-道生三阶模型\\tmp\\mcp_browser_shot.png",
  "file_bytes": 81775,
