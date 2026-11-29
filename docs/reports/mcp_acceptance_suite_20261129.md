@@ -6,7 +6,7 @@
 
 ```text
 external_client：ok，11 工具
-app_sa：ok，31（27 工具 + 4 资源；含通用浏览器工具）
+app_sa：ok，32（28 工具 + 4 资源；含通用浏览器工具）
 app_desktop：ok，15 工具
 desktop_chain：ok，ocr_token=true
 总 ok：true

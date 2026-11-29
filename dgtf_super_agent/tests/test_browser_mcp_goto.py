@@ -15,13 +15,17 @@ class TestBrowserGotoFallback(unittest.TestCase):
             if tool == "tabs_new":
                 return {"ok": True, "result": {"tab_id": 1,
                                                "url": args.get("url")}}
+            if tool == "tab_focus":
+                return {"ok": True, "result": {"applied": True}}
             return {"ok": False}
 
         with mock.patch.object(bm, "_session_call", side_effect=fake):
             r = bm.goto("https://example.com")
         self.assertTrue(r.get("ok"), r)
         self.assertEqual(r.get("opened_by"), "tabs_new")
-        self.assertEqual([c[0] for c in calls], ["tab_goto", "tabs_new"])
+        self.assertEqual([c[0] for c in calls],
+                         ["tab_goto", "tabs_new", "tab_focus"])
+        self.assertTrue(r.get("focused"))
 
 
 if __name__ == "__main__":

@@ -56,6 +56,9 @@ TOOLS = [
     {"name": "sa_browser_page_type", "description": "Type into the focused element on the real browser page",
      "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}},
                      "required": ["text"], "additionalProperties": False}},
+    {"name": "sa_browser_url", "description": "Read the current real browser tab URL",
+     "inputSchema": {"type": "object", "properties": {},
+                     "additionalProperties": False}},
     {"name": "sa_remember", "description": "Write facts into SA long-term memory",
      "inputSchema": {"type": "object", "properties": {
          "domain": {"type": "string"},
@@ -319,6 +322,14 @@ def _sa_browser_page_type(text: str) -> dict:
         return {"ok": False, "error": str(exc)[:300]}
 
 
+def _sa_browser_url() -> dict:
+    try:
+        from . import browser_mcp
+        return browser_mcp.url()
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
 DISPATCH = {"sa_status": lambda a: _status(), "sa_facts": lambda a: _facts(),
             "sa_skills": lambda a: _skills(), "sa_persona": lambda a: _persona(),
             "sa_quality_gate": lambda a: _gate(a.get("path") or ""),
@@ -334,6 +345,7 @@ DISPATCH = {"sa_status": lambda a: _status(), "sa_facts": lambda a: _facts(),
                 a.get("node_id") or ""),
             "sa_browser_page_type": lambda a: _sa_browser_page_type(
                 a.get("text") or ""),
+            "sa_browser_url": lambda a: _sa_browser_url(),
             "sa_remember": lambda a: _remember(a.get("domain") or "general",
                                                a.get("facts") or {}, a.get("evidence") or []),
             "sa_journal": lambda a: _journal(a.get("limit") or 50),

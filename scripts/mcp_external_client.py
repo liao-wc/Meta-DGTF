@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 
@@ -64,6 +65,9 @@ def main() -> int:
         calls = multi if multi else [[tool, args]]
         results = []
         for name, cargs in calls:
+            if str(name) == "__sleep__":
+                time.sleep(float((cargs or {}).get("seconds") or 1))
+                continue
             called = rpc("tools/call", {"name": str(name),
                                         "arguments": dict(cargs or {})})
             results.append({"tool": str(name),

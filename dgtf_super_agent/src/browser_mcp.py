@@ -214,18 +214,31 @@ def creator_click_text(text: str, timeout: int = 60) -> dict:
 def goto(url: str, browser_id: int = 1, tab_id: int = 1) -> dict:
     r = _session_call("tab_goto", {"browser_id": browser_id, "tab_id": tab_id,
                                    "url": str(url)})
+    if not r.get("ok"):
+        # 新 MCP 会话没有既有标签时，新建一个受控标签（标签作用域随会话）。
+        if "does not exist" in str(r.get("result") or r.get("raw") or ""):
+            r2 = _session_call("tabs_new", {"browser_id": browser_id,
+                                            "url": str(url)})
+            if r2.get("ok"):
+                out = dict(r2)
+                out["opened_by"] = "tabs_new"
+                r = out
+            else:
+                r = r2
     if r.get("ok"):
-        return r
-    # 新 MCP 会话没有既有标签时，新建一个受控标签（标签作用域随会话）。
-    if "does not exist" in str(r.get("result") or r.get("raw") or ""):
-        r2 = _session_call("tabs_new", {"browser_id": browser_id,
-                                        "url": str(url)})
-        if r2.get("ok"):
-            out = dict(r2)
-            out["opened_by"] = "tabs_new"
-            return out
-        r = r2
+        try:
+            f = _session_call("tab_focus", {"browser_id": browser_id,
+                                            "tab_id": tab_id})
+            r = dict(r)
+            r["focused"] = bool(f.get("ok"))
+        except Exception:  # noqa: BLE001
+            pass
     return r
+
+
+def url(browser_id: int = 1, tab_id: int = 1) -> dict:
+    return _session_call("tab_url", {"browser_id": browser_id,
+                                     "tab_id": tab_id})
 
 
 def dom(browser_id: int = 1, tab_id: int = 1) -> dict:

@@ -1,0 +1,15 @@
+{
+ "ok": true,
+ "goto": {
+  "ok": true,
+  "focused": true
+ },
+ "page1_ok": true,
+ "input_visible": true,
+ "click_input": true,
+ "typed": true,
+ "value_set": true,
+ "click_submit": true,
+ "final_url": "https://httpbin.org/post",
+ "submit_navigated": true
+}
