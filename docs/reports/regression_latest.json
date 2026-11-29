@@ -1,6 +1,6 @@
 {
  "schema": "meta_dgtf.regression.v1",
- "at": "2026-11-29T21:26:21",
+ "at": "2026-11-29T21:37:44",
  "mode": "quick",
  "ok": true,
  "runs": [
@@ -8,36 +8,36 @@
    "name": "pytest-mcp-autonomy",
    "ok": true,
    "code": 0,
-   "seconds": 4.6,
-   "tail": "............................................                             [100%]\n============================== warnings summary ===============================\nC:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14\n  C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.\n  The CallSpec2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n44 passed, 1 warning in 3.14s\n"
+   "seconds": 4.7,
+   "tail": "............................................                             [100%]\n============================== warnings summary ===============================\nC:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14\n  C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.\n  The CallSpec2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n44 passed, 1 warning in 3.41s\n"
   },
   {
    "name": "backend-resilience",
    "ok": true,
    "code": 0,
-   "seconds": 2.3,
+   "seconds": 2.2,
    "tail": " search hits dnt\nPASS memory hit stats\nPASS retry hint stats\nPASS hybrid mode stats\nPASS hybrid latency stats\nPASS hybrid first-arm stats\nPASS planner arm stats\nPASS planner token stats\nPASS planner recent window stats\nPASS memory window length configurable\nPASS lesson index survives memory truncation\nPASS lesson index search fallback\nPASS memory decay stats\nPASS optional backend local arithmetic\nPASS optional backend local refuses chat\nPASS optional backend extracts long-task arithmetic\nPASS audit chain append+verify\nPASS goal store stale finish keeps goals\nPASS goal store stale next_ready reloads\nPASS autonomy tick guard exclusive\nPASS autonomy tick guard reacquire\nPASS hybrid evidence-first priority\nPASS followup after read for replace\nPASS no followup for pure read\nPASS full access overwrite allowed\nPASS workspace write existing needs approval\nPASS planner extracts retry hints\nPASS windows PATH refresh\nPASS multi-command plan keeps steps\nPASS runner retrieves memory lessons\nPASS memory token search on long task\nPASS stale active goal recovered\nPASS recovered goal not active\nPASS orphan in memory\nPASS orphan interrupted\nPASS orphan live false\nBACKEND RESILIENCE PASS 73 / FAIL 0\n"
   },
   {
    "name": "mcp-acceptance-suite",
    "ok": true,
    "code": 0,
-   "seconds": 60.8,
-   "tail": "{\n \"external_client\": {\n  \"ok\": true,\n  \"tools\": 23\n },\n \"app_sa\": {\n  \"ok\": true,\n  \"count\": 38\n },\n \"app_desktop\": {\n  \"ok\": true,\n  \"count\": 27\n },\n \"desktop_chain\": {\n  \"ok\": true,\n  \"ocr_token\": false\n },\n \"desktop_uia\": {\n  \"ok\": true,\n  \"tree_count\": 49,\n  \"set_method\": \"ValuePattern\"\n },\n \"desktop_office\": {\n  \"ok\": true,\n  \"excel_read\": \"R68_EXCEL_ACCEPT\",\n  \"word_read\": \"R68_WORD_ACCEPT\\r\"\n },\n \"desktop_record\": {\n  \"ok\": true,\n  \"clip_bytes\": 611840,\n  \"long_bytes\": 839420\n },\n \"closed_loop\": {\n  \"ok\": true,\n  \"file_write_verified\": true,\n  \"cmd_verified\": true\n },\n \"mutual_supervision\": {\n  \"ok\": true,\n  \"agent_report_ok\": true,\n  \"backend_record_ok\": true\n },\n \"desktop_context\": {\n  \"ok\": true,\n  \"foreground\": \"app������ �� DeepSeek Harness\",\n  \"windows_n\": 5\n },\n \"evolution\": {\n  \"ok\": true,\n  \"generation\": 6,\n  \"desktop_count\": 23\n },\n \"ok\": true\n}\n"
+   "seconds": 63.1,
+   "tail": "{\n \"external_client\": {\n  \"ok\": true,\n  \"tools\": 23\n },\n \"app_sa\": {\n  \"ok\": true,\n  \"count\": 38\n },\n \"app_desktop\": {\n  \"ok\": true,\n  \"count\": 27\n },\n \"desktop_chain\": {\n  \"ok\": true,\n  \"ocr_token\": false\n },\n \"desktop_uia\": {\n  \"ok\": true,\n  \"tree_count\": 49,\n  \"set_method\": \"ValuePattern\"\n },\n \"desktop_office\": {\n  \"ok\": true,\n  \"excel_read\": \"R68_EXCEL_ACCEPT\",\n  \"word_read\": \"R68_WORD_ACCEPT\\r\"\n },\n \"desktop_record\": {\n  \"ok\": true,\n  \"clip_bytes\": 502578,\n  \"long_bytes\": 504592\n },\n \"closed_loop\": {\n  \"ok\": true,\n  \"file_write_verified\": true,\n  \"cmd_verified\": true\n },\n \"mutual_supervision\": {\n  \"ok\": true,\n  \"agent_report_ok\": true,\n  \"backend_record_ok\": true\n },\n \"desktop_context\": {\n  \"ok\": true,\n  \"foreground\": \"app������ �� DeepSeek Harness\",\n  \"windows_n\": 5\n },\n \"evolution\": {\n  \"ok\": true,\n  \"generation\": 6,\n  \"desktop_count\": 23\n },\n \"ok\": true\n}\n"
   },
   {
    "name": "storage-consistency",
    "ok": true,
    "code": 0,
-   "seconds": 0.8,
-   "tail": "{\n \"goals\": {\n  \"ok\": true,\n  \"count\": 795,\n  \"unique_ids\": 795,\n  \"statuses\": {\n   \"pending\": 0,\n   \"active\": 0,\n   \"done\": 628,\n   \"failed\": 167,\n   \"blocked\": 0\n  }\n },\n \"memory\": {\n  \"ok\": true,\n  \"lines\": 1994,\n  \"valid\": 1994\n },\n \"lesson_index\": {\n  \"ok\": true,\n  \"count\": 927\n },\n \"audit\": {\n  \"ok\": true,\n  \"rows\": 12336,\n  \"broken\": []\n },\n \"app\": {\n  \"ok\": true,\n  \"warnings\": []\n },\n \"ok\": true\n}\n"
+   "seconds": 0.9,
+   "tail": "{\n \"goals\": {\n  \"ok\": true,\n  \"count\": 795,\n  \"unique_ids\": 795,\n  \"statuses\": {\n   \"pending\": 0,\n   \"active\": 0,\n   \"done\": 628,\n   \"failed\": 167,\n   \"blocked\": 0\n  }\n },\n \"memory\": {\n  \"ok\": true,\n  \"lines\": 1994,\n  \"valid\": 1994\n },\n \"lesson_index\": {\n  \"ok\": true,\n  \"count\": 927\n },\n \"audit\": {\n  \"ok\": true,\n  \"rows\": 12624,\n  \"broken\": []\n },\n \"app\": {\n  \"ok\": true,\n  \"warnings\": []\n },\n \"ok\": true\n}\n"
   },
   {
    "name": "health-patrol",
    "ok": true,
    "code": 0,
    "seconds": 3.3,
-   "tail": "{\"ok\": true, \"version\": \"2.16.150\", \"warnings\": []}\n{\"ok\": true, \"version\": \"2.16.150\", \"warnings\": []}\n{\"ok\": true, \"version\": \"2.16.150\", \"warnings\": []}\n{\"ok\": true, \"samples\": 3, \"versions\": [\"2.16.150\"]}\n"
+   "tail": "{\"ok\": true, \"version\": \"2.16.151\", \"warnings\": []}\n{\"ok\": true, \"version\": \"2.16.151\", \"warnings\": []}\n{\"ok\": true, \"version\": \"2.16.151\", \"warnings\": []}\n{\"ok\": true, \"samples\": 3, \"versions\": [\"2.16.151\"]}\n"
   },
   {
    "name": "doc-evidence",
