@@ -229,7 +229,15 @@ def current_balance() -> float | None:
     try:
         from dgtf_app import llm_credentials as _lc
         _lc.apply_env()
+        # 余额属于云账户：hybrid 下 base_url 会指向本地主车道，
+        # 直接拼 /user/balance 会 404 → 余额显示 --。必须用云 base。
         base = _lc.base_url()
+        try:
+            from dgtf_app import local_only as _lo
+            if _lo.cloud_enabled():
+                base = _lo.cloud_base()
+        except Exception:
+            pass
         key = _lc.api_key()
     except Exception:
         base = env.get("DGTF_BASE_URL", "https://api.deepseek.com/v1")
