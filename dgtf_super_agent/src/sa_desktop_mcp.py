@@ -805,6 +805,78 @@ def _context(args):
     return out
 
 
+
+# ── 并行只读工具：context / windows / process，交叉校验 ─────────
+_PARALLEL_ALLOW = {"desktop_context", "desktop_windows",
+                   "desktop_process", "desktop_ui_tree",
+                   "desktop_ui_get_text"}
+
+
+def _parallel(args):
+    import concurrent.futures
+    from concurrent.futures import ThreadPoolExecutor
+    tasks = args.get("tasks")
+    if not isinstance(tasks, list) or not tasks:
+        return {"ok": False, "error": "tasks_required"}
+    tasks = tasks[:4]
+    def _compact(tool, res):
+        """MCP 客户端输出有 12000 字上限；并行结果必须紧凑，避免截断成非法 JSON。"""
+        if not isinstance(res, dict):
+            return {"ok": False, "error": "non_dict_result"}
+        out = dict(res)
+        if tool == "desktop_process":
+            rows = list(out.get("processes") or [])
+            out.pop("processes", None)
+            out["processes"] = rows[:30]
+            out["processes_total"] = len(rows)
+        elif tool == "desktop_ui_tree":
+            rows = list(out.get("controls") or [])
+            out.pop("controls", None)
+            out["controls"] = rows[:30]
+            out["controls_total"] = len(rows)
+        elif tool == "desktop_ui_get_text":
+            out["text"] = str(out.get("text") or "")[:2000]
+            out["text_total"] = len(str(res.get("text") or ""))
+        return out
+
+    def _one(task):
+        tool = str((task or {}).get("tool") or "")
+        targs = (task or {}).get("args") or {}
+        if tool not in _PARALLEL_ALLOW:
+            return {"tool": tool, "ok": False,
+                    "error": "tool_not_allowed_in_parallel"}
+        fn = DISPATCH.get(tool)
+        if not fn:
+            return {"tool": tool, "ok": False, "error": "unknown_tool"}
+        try:
+            return {"tool": tool, "ok": True,
+                    "result": _compact(tool, fn(targs))}
+        except Exception as exc:  # noqa: BLE001
+            return {"tool": tool, "ok": False,
+                    "error": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+    with ThreadPoolExecutor(max_workers=min(4, len(tasks))) as ex:
+        results = list(ex.map(_one, tasks))
+    by = {r["tool"]: r.get("result") or {} for r in results if r.get("ok")}
+    fg = by.get("desktop_context", {}).get("foreground") or {}
+    _win_r = by.get("desktop_windows", {}) or {}
+    wins = _win_r.get("windows") or []
+    _win_answer = str(_win_r.get("answer") or "")
+    procs = by.get("desktop_process", {}).get("processes") or []
+    _win_lines = [ln for ln in _win_answer.splitlines()
+                  if ln.strip().startswith("-")]
+    cross = {"foreground_title": fg.get("title"),
+             "window_count": len(wins) or len(_win_lines),
+             "process_count": len(procs),
+             "foreground_in_windows": bool(
+                 fg.get("title") and (
+                     any(str(w.get("title") or "") ==
+                         str(fg.get("title") or "") for w in wins)
+                     or str(fg.get("title") or "") in _win_answer))}
+    return {"ok": all(bool(r.get("ok")) for r in results),
+            "count": len(results), "results": results,
+            "cross_check": cross, "verified": True}
+
+
 def _register():
     rows = [
         ("desktop_windows", "列出本机窗口", {}, (), _windows),
@@ -821,6 +893,9 @@ def _register():
         ("desktop_ui_click", "UI Automation 直接点击控件",
          {"title": {"type": "string"}, "name": {"type": "string"},
           "automation_id": {"type": "string"}}, ("title",), _ui_click),
+        ("desktop_parallel", "并行只读工具：context/windows/process/ui_tree/get_text，最多4个",
+         {"tasks": {"type": "array", "items": {"type": "object"}}},
+         ("tasks",), _parallel),
         ("desktop_context", "情境感知：前台窗口/进程/光标/可见窗口/剪贴板/自主状态",
          {}, (), _context),
         ("desktop_window", "窗口生命周期：open/close/minimize/maximize/restore/activate/state/list",

@@ -490,6 +490,18 @@ def fast_plan(task: str):
     # 桌面截屏/OCR
     if re.search(r"(识别屏幕|屏幕文字|OCR|读取屏幕)", t, re.I):
         return {"tool": "screen_ocr", "args": {}, "reason": "fast:screen_ocr"}
+    # 并行只读快路径：同时查看上下文/窗口/进程
+    if re.search(r"(同时|并行).{0,12}(上下文|窗口|进程)", t):
+        _tasks = [{"tool": "desktop_context", "args": {}},
+                  {"tool": "desktop_windows", "args": {}}]
+        if "进程" in t:
+            _tasks.append({"tool": "desktop_process",
+                           "args": {"action": "list"}})
+        return {"tool": "mcp_call",
+                "args": {"server": "sa-desktop",
+                         "tool": "desktop_parallel",
+                         "arguments": {"tasks": _tasks}},
+                "reason": "fast:desktop_parallel"}
     # 情境感知快路径：现在在做什么 / 当前窗口 / 环境上下文
     if re.search(r"(现在在做什么|当前窗口是什么|看看我在做什么|环境上下文|当前上下文)", t):
         return {"tool": "mcp_call",
@@ -1759,6 +1771,15 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
                         _inner.get("app"), _inner.get("action"),
                         _inner.get("read_back") or _inner.get("value")
                         or _inner.get("name") or ""))[:1000]
+                elif _tn == "desktop_parallel":
+                    _tools = [str(x.get("tool") or "") for x in
+                              (_inner.get("results") or [])]
+                    _cross = _inner.get("cross_check") or {}
+                    _summary = "并行 %s 个：%s；前台=%s，窗口=%s，进程=%s" % (
+                        _inner.get("count"), "/".join(_tools),
+                        _cross.get("foreground_title") or "?",
+                        _cross.get("window_count"),
+                        _cross.get("process_count"))
                 elif _tn == "desktop_context":
                     _fg = _inner.get("foreground") or {}
                     _summary = "前台 %s（%s，pid=%s）；窗口 %s 个" % (
@@ -1784,6 +1805,7 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
                 pass
             _ev = {"type": "mcp", "server": _srv, "tool": _tn, "ok": _ok,
                    "verified": _verified,
+                   "result_keys": list(_inner)[:8],
                    "summary": _summary[:1200]}
             for _k in ("returncode", "stdout", "stderr", "text", "value",
                        "read_back", "method", "path", "cell", "count",
