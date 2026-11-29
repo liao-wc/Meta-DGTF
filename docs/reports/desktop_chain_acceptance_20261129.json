@@ -9,11 +9,11 @@
  },
  "find_window": {
   "ok": true,
-  "line": "- mcp_chain_script.txt - Notepad [35,130,979,650]（当前）"
+  "line": "- mcp_chain_script.txt - Notepad [35,130,979,650]"
  },
  "focus": {
   "ok": true,
-  "answer": "已执行 window_focus：\n已切换到窗口：mcp_chain_script.txt - Notepad"
+  "answer": "已执行 window_focus：\nPyGetWindowException: Error code from Windows: 0 - 操作成功完成。"
  },
  "title_click": {
   "ok": true,
@@ -21,7 +21,7 @@
  },
  "context": {
   "ok": true,
-  "answer": "{\"ok\": true, \"foreground\": {\"hwnd\": 131834, \"title\": \"Program Manager\", \"pid\": 9892, \"rect\": [0, 0, 1920, 1080], \"process\": \"explorer.exe\", \"exe\": \"C:\\\\Windows\\\\explorer.exe\"}, \"cursor\": {\"x\": 1022, \"y\": 486}, \"windows\": [{\"hwnd\": 6228760, \"title\": \"mcp_chain_script.txt - Notepad\", \"foreground\": false}, {\"hwnd\": 460254, \"title\": \"Nahimic\", \"foreground\": false}, {\"hwnd\": 67302, \"title\": \"Nahimic\", \"foreground\": false}, {\"hwnd\": 852856, \"title\": \"Windows 输入体验\", \"foreground\": false}, {\"hwnd\": 1444694, \"title\": \"Meta-DGTF · 个人工作台 和另外 3 个页面 - Liao - Microsoft​ Edge\", \"foreground\": false}, {\"hwnd\": 393654, \"title\": \"app前端设计 — DeepSeek Harness\", \"foreground\": false}, {\"hwnd\": 131834, \"title\": \"Program Manager\", \"foreground\": true}], \"clipboard_head\": \"Qwen3.6-35B-A3B-GGUF\", \"autonomy\": {\"state\": \"tick\", \"goal\": \"修复 fast_gate 失败\", \"running\": null}, \"verified\": true}"
+  "answer": "{\"ok\": true, \"foreground\": {\"hwnd\": 1444694, \"title\": \"Meta-DGTF · 个人工作台 和另外 3 个页面 - Liao - Microsoft​ Edge\", \"pid\": 22656, \"rect\": [-32000, -32000, -31801, -31966], \"process\": \"msedge.exe\", \"exe\": \"C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\"}, \"cursor\": {\"x\": 896, \"y\": 516}, \"windows\": [{\"hwnd\": 42993916, \"title\": \"mcp_chain_script.txt - Notepad\", \"foreground\": false}, {\"hwnd\": 460254, \"title\": \"Nahimic\", \"foreground\": false}, {\"hwnd\": 67302, \"title\": \"Nahimic\", \"foreground\": false}, {\"hwnd\": 852856, \"title\": \"Windows 输入体验\", \"foreground\": false}, {\"hwnd\": 1444694, \"title\": \"Meta-DGTF · 个人工作台 和另外 3 个页面 - Liao - Microsoft​ Edge\", \"foreground\": true}, {\"hwnd\": 393654, \"title\": \"app前端设计 — DeepSeek Harness\", \"foreground\": false}, {\"hwnd\": 131834, \"title\": \"Program Manager\", \"foreground\": false}], \"clipboard_head\": \"Qwen3.6-35B-A3B-GGUF\", \"autonomy\": {\"state\": \"tick\", \"goal\": \"修复 fast_gate 失败\", \"running\": null}, \"verified\": true}"
  },
  "uia": {
   "ok": true,

@@ -1837,6 +1837,7 @@ def main() -> int:
     runner_src = (_app / "engine_runner.py").read_text(encoding="utf-8")
     oi_src = (_app / "outputs_index.py").read_text(encoding="utf-8")
     params_src = (_app / "params.py").read_text(encoding="utf-8")
+    server_src = (_app / "server.py").read_text(encoding="utf-8")
     dash_src = (_app / "dashboard.py").read_text(encoding="utf-8")
     srv_src = (_app / "server.py").read_text(encoding="utf-8")
 
@@ -4163,8 +4164,8 @@ def main() -> int:
               and "#env-info .dot.warn" in css,
               "")
         check("★ 侧边栏灯实时读全 App 活动",
-              "_sa_run" in server
-              and "\"sources\"" in server
+              "_sa_run" in server_src
+              and "\"sources\"" in server_src
               and "}, 1000);" in js
               and "活动：进行中" in js,
               "")

@@ -2,6 +2,8 @@
  "ok": true,
  "closed_tabs": [],
  "closed_notepad": [],
- "removed_files": [],
+ "removed_files": [
+  "closed_loop_accept.txt"
+ ],
  "killed_drivers": []
 }

@@ -13588,10 +13588,11 @@ function renderEnvInfo(c, h, l, g) {
           const st = it.state || (it.ok ? 'ok' : 'no');
           const stText = st === 'ok' ? '全部正常' : (st === 'warn' ? '部分异常' : '不可用');
           const isActive = _isEnvActive(akey);
+          const baseTitle = it.star + ' ↔ ' + it.label + '：' + it.meaning
+            + '｜当前 ' + it.value + '｜综合状态：' + stText;
           return '<span class="dot ' + st + (isActive ? ' active' : '')
-            + '" title="' + esc(it.star + ' ↔ ' + it.label + '：' + it.meaning
-              + '｜当前 ' + it.value + '｜综合状态：' + stText
-              + (isActive ? '｜活动：进行中' : '')) + '"></span>';
+            + '" data-base-title="' + esc(baseTitle) + '"'
+            + ' title="' + esc(baseTitle + (isActive ? '｜活动：进行中' : '')) + '"></span>';
         })()
       + '<span class="env-k' + (i === 1 ? ' val-down lab-right2 eng-right2' : '') + (i === 6 ? ' lab-left5 mv-up2' : (i === 3 ? ' lab-right2down2 net-right2' : (i === 4 || i === 5 ? ' lab-right2down2 mv-down4' : (i === 2 ? ' lab-right2down2' : '')))) + '">' + esc(it.label) + '</span>'
       + '<span class="env-v' + (i === 1 ? ' val-down' : (i === 6 ? ' mv-up2' : (i === 3 ? ' val-down2 net-right2' : ((i === 4 || i === 5) ? ' val-down2 mv-down4' : (i === 2 ? ' val-down2' : ''))))) + '">' + it.value + '</span></div>';
@@ -13603,7 +13604,11 @@ function applyEnvActivity() {
   document.querySelectorAll('#env-info .bd-row[data-env-key]').forEach(function (row) {
     const k = row.getAttribute('data-env-key') || '';
     const dot = row.querySelector('.dot');
-    if (dot) dot.classList.toggle('active', _isEnvActive(k));
+    if (!dot) return;
+    const active = _isEnvActive(k);
+    dot.classList.toggle('active', active);
+    const base = dot.getAttribute('data-base-title') || '';
+    if (base) dot.title = base + (active ? '｜活动：进行中' : '');
   });
 }
 
