@@ -9,6 +9,17 @@ TARGET = ROOT / "tmp" / "mcp_uia_accept.txt"
 TOKEN = "UIA_ACCEPT_OK"
 TARGET.parent.mkdir(parents=True, exist_ok=True)
 TARGET.write_text("UIA_ACCEPT_ORIGINAL", encoding="utf-8")
+# 清掉上次残留、仍持有旧内容的同名 Notepad 窗口，保证 read_before 可复现。
+try:
+    subprocess.run([
+        "powershell", "-NoProfile", "-Command",
+        "Get-CimInstance Win32_Process | Where-Object {$_.Name -match 'Notepad' "
+        "-and $_.CommandLine -match 'mcp_uia_accept'} | "
+        "ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"
+    ], capture_output=True, timeout=20)
+    time.sleep(1.0)
+except Exception:
+    pass
 
 CALLS = [
     ["desktop_open_path", {"path": str(TARGET.resolve())}],
