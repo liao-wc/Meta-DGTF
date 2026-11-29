@@ -1829,11 +1829,6 @@ def main() -> int:
         print("服务不可达：", e)
         return 2
 
-    check("★ 余额查询走云 base（hybrid 本地优先不影响余额）",
-          "余额属于云账户" in runner_src
-          and "cloud_base()" in runner_src,
-          "")
-
     # ── 页面契约：四条改动必须落在真正被服务出去的静态资源上 ──────
     #（文本判据只能证「接线在」，视觉最终由浏览器实拍确认）
     css = _raw(base, "/static/style.css")
@@ -1843,6 +1838,10 @@ def main() -> int:
     oi_src = (_app / "outputs_index.py").read_text(encoding="utf-8")
     params_src = (_app / "params.py").read_text(encoding="utf-8")
     server_src = (_app / "server.py").read_text(encoding="utf-8")
+    check("★ 余额查询走云 base（hybrid 本地优先不影响余额）",
+          "余额属于云账户" in runner_src
+          and "cloud_base()" in runner_src,
+          "")
     dash_src = (_app / "dashboard.py").read_text(encoding="utf-8")
     srv_src = (_app / "server.py").read_text(encoding="utf-8")
 
