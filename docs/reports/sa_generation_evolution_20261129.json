@@ -2,64 +2,42 @@
  "ok": true,
  "applied": true,
  "rolled_back": false,
- "inventory": {
-  "schema": "meta_dgtf.evolution.inventory.v1",
-  "ts": 1795957291.898344,
-  "desktop_tools": [
-   "desktop_windows",
-   "desktop_ui_tree",
-   "desktop_ui_get_text",
-   "desktop_ui_set_text",
-   "desktop_ui_click",
-   "desktop_context",
-   "desktop_window",
-   "desktop_record",
-   "desktop_run",
-   "desktop_cmd",
-   "desktop_pwsh",
-   "desktop_office",
-   "desktop_process",
-   "desktop_focus",
-   "desktop_click",
-   "desktop_type",
-   "desktop_capture",
-   "desktop_ocr",
-   "desktop_app_launch",
-   "desktop_open_path",
-   "desktop_close",
-   "desktop_hotkey",
-   "desktop_shell"
-  ],
-  "desktop_count": 23,
-  "playbook_tools": 34,
-  "playbook_covering_desktop": 23,
-  "missing_playbook": [],
-  "capability_groups": [
-   "app",
-   "browser",
-   "com",
-   "file",
-   "input",
-   "mcp",
-   "process",
-   "shell",
-   "uia",
-   "vision",
-   "window"
-  ]
- },
+ "generation": 3,
+ "previous_generation": 2,
+ "steps": [
+  {
+   "id": "gap_snapshot",
+   "ok": true,
+   "evidence": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\evolution\\gaps.json"
+  },
+  {
+   "id": "failure_lessons",
+   "ok": true,
+   "evidence": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\evolution\\lessons_backlog.json"
+  },
+  {
+   "id": "capability_snapshot",
+   "ok": true,
+   "evidence": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\evolution\\capabilities.json"
+  },
+  {
+   "id": "research",
+   "ok": true,
+   "evidence": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\evolution\\research.json"
+  }
+ ],
  "gate": {
   "ok": true,
   "checks": [
    {
     "name": "action_governor",
     "ok": true,
-    "tail": ":14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.\n  The CallSpec2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n19 passed, 1 warning in 0.82s\n"
+    "tail": "2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n19 passed, 1 warning in 0.97s\n"
    },
    {
     "name": "playbook_coverage",
     "ok": true,
-    "tail": "y:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.\n  The CallSpec2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 0.28s\n"
+    "tail": "c2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 0.23s\n"
    },
    {
     "name": "playbook_check",
@@ -69,10 +47,277 @@
    {
     "name": "mutual_watch",
     "ok": true,
-    "tail": "y:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.\n  The CallSpec2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n2 passed, 1 warning in 0.29s\n"
+    "tail": "c2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n2 passed, 1 warning in 0.31s\n"
    }
   ]
  },
- "generation": 2,
- "previous_generation": 1
+ "gaps": {
+  "schema": "meta_dgtf.evolution.gaps.v1",
+  "ts": 1795957694.2345898,
+  "inventory": {
+   "schema": "meta_dgtf.evolution.inventory.v1",
+   "ts": 1795957694.0874867,
+   "desktop_tools": [
+    "desktop_windows",
+    "desktop_ui_tree",
+    "desktop_ui_get_text",
+    "desktop_ui_set_text",
+    "desktop_ui_click",
+    "desktop_context",
+    "desktop_window",
+    "desktop_record",
+    "desktop_run",
+    "desktop_cmd",
+    "desktop_pwsh",
+    "desktop_office",
+    "desktop_process",
+    "desktop_focus",
+    "desktop_click",
+    "desktop_type",
+    "desktop_capture",
+    "desktop_ocr",
+    "desktop_app_launch",
+    "desktop_open_path",
+    "desktop_close",
+    "desktop_hotkey",
+    "desktop_shell"
+   ],
+   "desktop_count": 23,
+   "playbook_tools": 34,
+   "playbook_covering_desktop": 23,
+   "missing_playbook": [],
+   "capability_groups": [
+    "app",
+    "browser",
+    "com",
+    "file",
+    "input",
+    "mcp",
+    "process",
+    "shell",
+    "uia",
+    "vision",
+    "window"
+   ]
+  },
+  "audit": {
+   "rows": 3000,
+   "preflight_errors": [
+    [
+     "desktop_ui_get_text 缺少 title",
+     1
+    ]
+   ],
+   "closed_loop_failed": []
+  },
+  "failures": {
+   "failed_total": 120,
+   "reasons": [
+    [
+     "exec_failed",
+     33
+    ],
+    [
+     "recovered_stale_failed",
+     32
+    ],
+    [
+     "plan_rejected",
+     28
+    ],
+    [
+     "LayerExecutionError: contract_rejected: ValueError: no JSON object",
+     3
+    ],
+    [
+     "RuntimeError: optional_backend_empty",
+     3
+    ],
+    [
+     "证据未提供变更分类清单，无法确认每个文件均标明处置动作（提交/丢弃/保留未跟踪）。; 证据未显示 human_signoff_pending 与 human_signoff_signed 的删除/修改经核对后状态一致；仅提到部分可判定，且 signed 侧对应文件仍为未跟踪。; ",
+     1
+    ],
+    [
+     "证据中没有任何变更分类清单文件的内容或路径，核心产出缺失。; run_20261117_095434_23496_55628e51 同时存在于 pending 与 signed 目录，构成悬空签核，与成功标准直接冲突。; git log 最新提交为 b2d1bfe9，与本目标无关",
+     1
+    ],
+    [
+     "证据显示 last_error 仍为 \"guard receipt timeout guard-20261118_215009\" 且未被清除，说明守护巡检的故障/超时问题尚未解决，无法支持“恢复 DSH 守护巡检”这一目标。; 证据中仅有 enabled=true、interva",
+     1
+    ]
+   ],
+   "samples": [
+    {
+     "title": "修复 fast_gate 失败",
+     "error": "LayerExecutionError: contract_rejected: ValueError: no JSON object"
+    },
+    {
+     "title": "恢复 App 服务",
+     "error": "recovered_stale_failed"
+    },
+    {
+     "title": "修复 fast_gate 失败",
+     "error": "LayerExecutionError: contract_rejected: ValueError: no JSON object"
+    },
+    {
+     "title": "修复 fast_gate 失败",
+     "error": "LayerExecutionError: contract_rejected: ValueError: no JSON object"
+    },
+    {
+     "title": "隔离 LLM 402 计费失败并建立离线降级路径",
+     "error": "recovered_stale_failed"
+    },
+    {
+     "title": "修复契约输出解析：消除 'no JSON object' 拒绝",
+     "error": "recovered_stale_failed"
+    },
+    {
+     "title": "收敛工作区脏状态并归档签核证据",
+     "error": "证据未提供变更分类清单，无法确认每个文件均标明处置动作（提交/丢弃/保留未跟踪）。; 证据未显示 human_signoff_pending 与 human_signoff_signed 的删除/修改经核对后状态一致；仅提到部分可判定，且 signed 侧对应文件仍为未跟踪。; 证据未证明 docs/human_sig"
+    },
+    {
+     "title": "修复 fast_gate 失败",
+     "error": "recovered_stale_failed"
+    },
+    {
+     "title": "修复 11 层验收失败",
+     "error": "recovered_stale_failed"
+    },
+    {
+     "title": "恢复 DSH 执行端",
+     "error": "recovered_stale_failed"
+    },
+    {
+     "title": "建立离线确定性验收路径，彻底摆脱 LLM 402 依赖",
+     "error": "recovered_stale_failed"
+    },
+    {
+     "title": "修复 fast_gate 的 snapshot_numbers 检查失败",
+     "error": "recovered_stale_failed"
+    }
+   ]
+  },
+  "lessons": {
+   "failed_lessons": [
+    {
+     "title": "[suite] 失败回收用例",
+     "lesson": "目标未通过：[suite] 失败回收用例；exec_failed"
+    },
+    {
+     "title": "SA自读MCP文件",
+     "lesson": "目标未通过：SA自读MCP文件；exec_failed"
+    },
+    {
+     "title": "[suite] 写运行探针",
+     "lesson": "目标未通过：[suite] 写运行探针；证据显示文件 `sa_suite_probe.py` 仅写入 17 字，内容极短，无法构成一个功能完整的运行探针。; git_diff 显示主要变更集中在文档（docs）和日志（logs）文件的更新，未提供探针核心逻辑实现的代码证据。; 缺乏对探针功能正确性或完整性的验证证据。"
+    },
+    {
+     "title": "[suite] 运行修补后探针",
+     "lesson": "目标未通过：[suite] 运行修补后探针；证据仅包含文件变更统计（git_diff）和一条包含'SUITE_OK_PATCHED'的日志输出，未提供探针实际运行、测试用例执行结果或系统行为验证的具体证据。; 日志中的'SUITE_OK_PATCHED'可能是硬编码字符串或脚本输出，无法证明修补后的探针在真实环境中成功运行并达到预期功能。; 缺乏对探针运行状态、性能指标、错误日志或功能正确性的直接验证数据。"
+    },
+    {
+     "title": "下载jq工具",
+     "lesson": "目标未通过：下载jq工具；exec_failed"
+    },
+    {
+     "title": "下载jq工具",
+     "lesson": "目标未通过：下载jq工具；DNT：缺机器可核验证据（shell/file/tests/output），不允许完成"
+    },
+    {
+     "title": "验证jq版本",
+     "lesson": "目标未通过：验证jq版本；exec_failed"
+    },
+    {
+     "title": "使用jq处理JSON",
+     "lesson": "目标未通过：使用jq处理JSON；exec_failed"
+    },
+    {
+     "title": "使用jq处理JSON2",
+     "lesson": "目标未通过：使用jq处理JSON2；exec_failed"
+    },
+    {
+     "title": "修复本地链路降级（local_chain_degraded）",
+     "lesson": "目标未通过：修复本地链路降级（local_chain_degraded）；RuntimeError: optional_backend_empty"
+    },
+    {
+     "title": "收敛工作区未提交变更并建立可复现基线",
+     "lesson": "目标未通过：收敛工作区未提交变更并建立可复现基线；plan_rejected"
+    },
+    {
+     "title": "为 docs 下四份最新指标 JSON 建立自动一致性校验",
+     "lesson": "目标未通过：为 docs 下四份最新指标 JSON 建立自动一致性校验；RuntimeError: optional_backend_empty"
+    },
+    {
+     "title": "定位并修复本地链路降级（local_chain_degraded）根因",
+     "lesson": "目标未通过：定位并修复本地链路降级（local_chain_degraded）根因；未提供复现脚本或命令，无法证明能稳定触发 local_chain_degraded 或证明其已不再触发。; 未明确 optional_backend_empty 对应的具体后端与空值来源（缺少日志、堆栈或配置项证据）。; 未提供修复后连续运行 3 次链路检查均无 local_chain_degraded 异常的测试报告或日志证据。; 提供的证据仅为 git diff 文档变更和简单的测试通过标记，缺乏针对目标中具体技术问题的实质性排查与修复证据。"
+    },
+    {
+     "title": "定位并修复本地链路降级（local_chain_degraded）根因",
+     "lesson": "目标未通过：定位并修复本地链路降级（local_chain_degraded）根因；RuntimeError: optional_backend_empty"
+    },
+    {
+     "title": "定位并修复本地链路降级（local_chain_degraded）根因",
+     "lesson": "目标未通过：定位并修复本地链路降级（local_chain_degraded）根因；exec_failed"
+    },
+    {
+     "title": "云端规划验证",
+     "lesson": "目标未通过：云端规划验证；plan_rejected"
+    },
+    {
+     "title": "建立报告一致性与证据链自动校验",
+     "lesson": "目标未通过：建立报告一致性与证据链自动校验；exec_failed"
+    },
+    {
+     "title": "收敛工作区未提交变更并归档报告",
+     "lesson": "目标完成：收敛工作区未提交变更并归档报告"
+    },
+    {
+     "title": "R24云端",
+     "lesson": "目标未通过：R24云端；exec_failed"
+    },
+    {
+     "title": "R24云端",
+     "lesson": "目标未通过：R24云端；目标为'云端'，但证据仅证明'本地电脑接管'和'本机实机运行'，未提供云端部署、远程访问或云端架构相关的证据。; 证据中的测试报告（pytest）和版本信息（App 2.16.146）仅验证了本地应用状态，无法支撑'云端'这一特定目标。; 缺乏关于云端连接性、云端服务状态或云端基础设施验收的直接证据。"
+    }
+   ],
+   "count": 32
+  },
+  "guard_anomalies": [],
+  "playbook_names": [
+   "desktop_app_launch",
+   "desktop_capture",
+   "desktop_click",
+   "desktop_close",
+   "desktop_cmd",
+   "desktop_context",
+   "desktop_focus",
+   "desktop_hotkey",
+   "desktop_ocr",
+   "desktop_office",
+   "desktop_open_path",
+   "desktop_process",
+   "desktop_pwsh",
+   "desktop_record",
+   "desktop_run",
+   "desktop_shell",
+   "desktop_type",
+   "desktop_ui_click",
+   "desktop_ui_get_text",
+   "desktop_ui_set_text",
+   "desktop_ui_tree",
+   "desktop_window",
+   "desktop_windows",
+   "mcp_call",
+   "sa_browser_close_tab",
+   "sa_browser_goto",
+   "sa_browser_new_tab",
+   "sa_browser_page",
+   "sa_browser_page_click",
+   "sa_browser_page_type",
+   "sa_browser_screenshot",
+   "sa_browser_tabs",
+   "sa_file_read",
+   "sa_file_write"
+  ]
+ }
 }
