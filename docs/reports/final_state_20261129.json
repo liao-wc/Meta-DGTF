@@ -1,0 +1,58 @@
+{
+ "app": {
+  "name": "Meta-DGTF",
+  "version": "2.16.145",
+  "commit": "9f2809cec850"
+ },
+ "health": {
+  "ok": true,
+  "warnings": [],
+  "checks": {
+   "engine_file": true,
+   "engine_version": "2.4.5",
+   "dgtf_v2_modules": true,
+   "self_feedback_loop": true,
+   "eml_memory": true,
+   "fact_flow": true,
+   "scheduler": true,
+   "api_key": true,
+   "dsh_headless": true,
+   "dsh_web": true,
+   "agent_daemon": true,
+   "local_autonomy": true,
+   "outputs_dir": true,
+   "bg_errors": true,
+   "storage_consistency": true
+  }
+ },
+ "storage": {
+  "ok": true,
+  "present": true,
+  "age_s": 82.4,
+  "goals": 575,
+  "memory": 1590,
+  "audit": 6807
+ },
+ "autonomy": {
+  "ok": false,
+  "state": null,
+  "stats": null,
+  "sensors": null
+ },
+ "audit": {
+  "ok": true,
+  "rows": 6810,
+  "broken": []
+ },
+ "mcp": {
+  "sa_tools": 34,
+  "desktop_tools": 0
+ },
+ "goals": {
+  "total": 575,
+  "done": 407,
+  "failed": 165,
+  "pending": 2
+ },
+ "ok": true
+}
