@@ -31,7 +31,7 @@ quick 回归：5 / 5（含 health patrol）
 ## 4. 本地电脑接管
 
 ```text
-桌面 MCP：15 工具
+桌面 MCP：16 工具（原生 UIA + 截屏兜底）
 覆盖：Notepad / 计算器 / 资源管理器 / Edge / PowerShell / IDLE
 实机链路：
   终端写文件 → MCP open_path → Notepad 打开
@@ -45,7 +45,7 @@ quick 回归：5 / 5（含 health patrol）
 外部 MCP 客户端：11 工具（独立进程、无 SA import）
 App /api/agent/mcp/test：
   SA MCP Server：34 工具 + 4 资源（App 计数 38；含通用浏览器与文件工具）
-  桌面 MCP Server：15 工具
+  桌面 MCP Server：16 工具（含 UIA 直接控制）
 App 内 SA 原生 mcp_call：
   真实窗口列表 / 桌面命令 / 互联网调用均可
 MCP 浏览器接管：
@@ -59,6 +59,10 @@ MCP 浏览器接管：
   链接页：DOM 点击 → /links/5/0 → /links/5/1
   多标签：新建 2→3 个标签，关闭当前标签后回到 2
   截图：真实 example.com 页面 PNG 81775B，肉眼确认
+UIA 直接控制（非截屏）：
+  desktop_ui_tree / ui_get_text / ui_set_text / ui_click / process
+  实机 Notepad：tree 49 控件，ValuePattern 直接设值，Ctrl+S 后磁盘校验一致
+  外部 MCP 客户端：16 工具，desktop_uia ok
 文件工具：sa_file_read / sa_file_write，越界路径拒绝
 
 SA 自主 MCP：
