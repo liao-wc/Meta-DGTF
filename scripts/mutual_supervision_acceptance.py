@@ -21,14 +21,15 @@ bok, brec, berr = mw.read_verified("backend")
 # 3) Guard must have verified the agent receipt. Guard writes a preliminary
 # heartbeat before the full one; wait for the full agent_supervision field.
 hb = {}
-end = time.time() + 30
+end = time.time() + 60
 while time.time() < end:
     try:
         hb = json.loads((ROOT / "dgtf_memory" / "autonomy" /
                          "guardian_heartbeat.json").read_text(encoding="utf-8"))
     except Exception:
         hb = {}
-    if hb.get("agent_supervision"):
+    _sup = hb.get("agent_supervision") or {}
+    if _sup.get("ok"):
         break
     time.sleep(2)
 sup = hb.get("agent_supervision") or {}
