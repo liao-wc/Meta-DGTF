@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.163"
+APP_VERSION = "2.16.164"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -15570,6 +15570,39 @@ def _quick_answer(q: str) -> dict:
                 "elapsed_ms": round((_t.time() - t0) * 1000, 1)}
     if len(q) > 200:
         return {"ok": False, "error": "question_too_long_for_quick_lane"}
+    # 先走云臂：本地 forge 4B 在 CPU 上约 38s，对"你好"这种快答不可接受。
+    try:
+        import os as _os
+        from dgtf_app import llm_credentials as _lc
+        from dgtf_app import local_only as _lo
+        _lc.apply_env()
+        _key = _lc.api_key()
+        _base = (_lo.cloud_base() if _lo.cloud_enabled()
+                 else (_os.getenv("DGTF_CLOUD_BASE_URL")
+                       or _os.getenv("DGTF_BASE_URL")
+                       or "https://api.deepseek.com/v1")).rstrip("/")
+        if _key and _base:
+            _model = _os.getenv("DGTF_CLOUD_MODEL", "deepseek-chat")
+            _cbody = {"model": _model, "temperature": 0.2,
+                      "max_tokens": 160,
+                      "messages": [
+                          {"role": "system",
+                           "content": "只回答用户问题，简短，不要展开过程。"},
+                          {"role": "user", "content": q}]}
+            _creq = _u.Request(_base + "/chat/completions",
+                               data=_json.dumps(_cbody).encode(),
+                               headers={"Content-Type": "application/json",
+                                        "Authorization": "Bearer " + _key},
+                               method="POST")
+            with _u.urlopen(_creq, timeout=12) as _cr:
+                _cd = _json.loads(_cr.read().decode("utf-8", "replace"))
+            _cans = str(_cd["choices"][0]["message"]["content"] or "").strip()
+            if _cans:
+                return {"ok": True, "answer": _cans[:2000],
+                        "source": "cloud", "model": _model,
+                        "elapsed_ms": round((_t.time() - t0) * 1000, 1)}
+    except Exception:  # noqa: BLE001
+        pass
     try:
         import hybrid_chain as _hc
         base = _hc.forge_url().rstrip("/")
