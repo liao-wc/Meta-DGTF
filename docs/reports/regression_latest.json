@@ -1,50 +1,64 @@
 {
  "schema": "meta_dgtf.regression.v1",
- "at": "2026-11-29T15:22:09",
- "mode": "quick",
+ "at": "2026-11-29T15:36:21",
+ "mode": "full",
  "ok": true,
  "runs": [
   {
    "name": "pytest-mcp-autonomy",
    "ok": true,
    "code": 0,
-   "seconds": 4.3,
-   "tail": ".....................................                                    [100%]\n============================== warnings summary ===============================\nC:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14\n  C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.\n  The CallSpec2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n37 passed, 1 warning in 2.44s\n"
+   "seconds": 4.7,
+   "tail": ".....................................                                    [100%]\n============================== warnings summary ===============================\nC:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14\n  C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.\n  The CallSpec2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n37 passed, 1 warning in 2.58s\n"
   },
   {
    "name": "backend-resilience",
    "ok": true,
    "code": 0,
-   "seconds": 2.4,
+   "seconds": 2.0,
    "tail": " search hits dnt\nPASS memory hit stats\nPASS retry hint stats\nPASS hybrid mode stats\nPASS hybrid latency stats\nPASS hybrid first-arm stats\nPASS planner arm stats\nPASS planner token stats\nPASS planner recent window stats\nPASS memory window length configurable\nPASS lesson index survives memory truncation\nPASS lesson index search fallback\nPASS memory decay stats\nPASS optional backend local arithmetic\nPASS optional backend local refuses chat\nPASS optional backend extracts long-task arithmetic\nPASS audit chain append+verify\nPASS goal store stale finish keeps goals\nPASS goal store stale next_ready reloads\nPASS autonomy tick guard exclusive\nPASS autonomy tick guard reacquire\nPASS hybrid evidence-first priority\nPASS followup after read for replace\nPASS no followup for pure read\nPASS full access overwrite allowed\nPASS workspace write existing needs approval\nPASS planner extracts retry hints\nPASS windows PATH refresh\nPASS multi-command plan keeps steps\nPASS runner retrieves memory lessons\nPASS memory token search on long task\nPASS stale active goal recovered\nPASS recovered goal not active\nPASS orphan in memory\nPASS orphan interrupted\nPASS orphan live false\nBACKEND RESILIENCE PASS 73 / FAIL 0\n"
   },
   {
    "name": "mcp-acceptance-suite",
    "ok": true,
    "code": 0,
-   "seconds": 15.4,
+   "seconds": 15.2,
    "tail": "{\n \"external_client\": {\n  \"ok\": true,\n  \"tools\": 11\n },\n \"app_sa\": {\n  \"ok\": true,\n  \"count\": 38\n },\n \"app_desktop\": {\n  \"ok\": true,\n  \"count\": 15\n },\n \"desktop_chain\": {\n  \"ok\": true,\n  \"ocr_token\": true\n },\n \"ok\": true\n}\n"
   },
   {
    "name": "storage-consistency",
    "ok": true,
    "code": 0,
-   "seconds": 2.1,
-   "tail": "{\n \"goals\": {\n  \"ok\": true,\n  \"count\": 680,\n  \"unique_ids\": 680,\n  \"statuses\": {\n   \"pending\": 2,\n   \"active\": 1,\n   \"done\": 511,\n   \"failed\": 166,\n   \"blocked\": 0\n  }\n },\n \"memory\": {\n  \"ok\": true,\n  \"lines\": 1826,\n  \"valid\": 1826\n },\n \"lesson_index\": {\n  \"ok\": true,\n  \"count\": 759\n },\n \"audit\": {\n  \"ok\": true,\n  \"rows\": 8093,\n  \"broken\": []\n },\n \"app\": {\n  \"ok\": true,\n  \"warnings\": []\n },\n \"ok\": true\n}\n"
+   "seconds": 2.0,
+   "tail": "{\n \"goals\": {\n  \"ok\": true,\n  \"count\": 678,\n  \"unique_ids\": 678,\n  \"statuses\": {\n   \"pending\": 0,\n   \"active\": 0,\n   \"done\": 511,\n   \"failed\": 167,\n   \"blocked\": 0\n  }\n },\n \"memory\": {\n  \"ok\": true,\n  \"lines\": 1829,\n  \"valid\": 1829\n },\n \"lesson_index\": {\n  \"ok\": true,\n  \"count\": 762\n },\n \"audit\": {\n  \"ok\": true,\n  \"rows\": 8291,\n  \"broken\": []\n },\n \"app\": {\n  \"ok\": true,\n  \"warnings\": []\n },\n \"ok\": true\n}\n"
   },
   {
    "name": "health-patrol",
    "ok": true,
    "code": 0,
-   "seconds": 3.3,
-   "tail": "{\"ok\": true, \"version\": \"2.16.146\", \"warnings\": []}\n{\"ok\": true, \"version\": \"2.16.146\", \"warnings\": []}\n{\"ok\": true, \"version\": \"2.16.146\", \"warnings\": []}\n{\"ok\": true, \"samples\": 3, \"versions\": [\"2.16.146\"]}\n"
+   "seconds": 3.8,
+   "tail": "{\"ok\": true, \"version\": \"2.16.146\", \"warnings\": []}\n{\"ok\": true, \"version\": \"2.16.146\", \"warnings\": []}\n{\"ok\": true, \"samples\": 2, \"versions\": [\"2.16.146\"]}\n"
   },
   {
    "name": "doc-evidence",
    "ok": true,
    "code": 0,
-   "seconds": 0.2,
+   "seconds": 0.1,
    "tail": "{\n \"ok\": true,\n \"doc\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\docs\\\\reports\\\\SA_FINAL_ACCEPTANCE_20261129.md\",\n \"refs\": 40,\n \"missing\": []\n}\n"
+  },
+  {
+   "name": "fast-gate",
+   "ok": true,
+   "code": 0,
+   "seconds": 49.6,
+   "tail": "ENGINE D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.5.py  (V2.4.5, source=glob)\nPASS file_integrity_fresh\nPASS engine_discovery\nPASS engine_alignment\nPASS sa_architecture_contract\nPASS input_sanity\nPASS sa_engine_takeover\nPASS facet\nPASS self_feedback\nPASS api_policy\nPASS compile_app\nPASS sa_chat_parity\nPASS vision\nPASS agent_bridge\nPASS agent_worker\nPASS agent_repair\nPASS signoff_dedup\nPASS ui_theme_invariants\nPASS agent_daemon\nPASS readme_numbers\nPASS llm_credentials\nPASS stability_guard\nPASS compile\nPASS structural_diversity\nPASS outputs_consistency\nPASS v2_online_contract\nPASS dynamic_matrix\nPASS flag_alignment\nPASS sa_kernel_port\nPASS v2_quality_consistency\nPASS evidence_naming\nPASS evidence_health\nPASS engine_header_clean\nPASS snapshot_numbers\nPASS plan_pipeline_contract\nPASS release_process_selftest\nPASS dgtf_native\nPASS config_keys\nPASS audit70\nPASS acceptance_semantics\nPASS app_perf_budget (独占测量)\nPASS app_startup_budget (独占测量)\nPASS app_static_budget (独占测量)\n\nFAST GATE PASS 42 / FAIL 0\n"
+  },
+  {
+   "name": "pytest-all",
+   "ok": true,
+   "code": 0,
+   "seconds": 250.4,
+   "tail": "........................................................................ [ 59%]\n........................................................................ [ 68%]\n.................................s...................................... [ 77%]\n........................................................................ [ 86%]\n........................................................................ [ 95%]\n...................................                                      [100%]\n============================== warnings summary ===============================\nC:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14\n  C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.\n  The CallSpec2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n794 passed, 1 skipped, 1 warning, 32 subtests passed in 248.76s (0:04:08)\n"
   }
  ]
 }
