@@ -4146,6 +4146,11 @@ def main() -> int:
               and "hybrid_chain" in js
               and "loadEnvLocalLlm" in js,
               "")
+        check("★ 侧边栏本地 LLM 识别 llama GGUF 主模型",
+              "_hybridLocalInfo" in js
+              and "Qwen3.6-35B-A3B-GGUF" in js
+              and '"(?:name|model|id)"' in js,
+              "")
         check("★ 自主记忆检索新查询清空旧详情",
               "_oldDetail.innerHTML = ''" in js
               and 'id="sa-viz-mem-detail"' in html,

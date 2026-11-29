@@ -13426,6 +13426,42 @@ function _envParamValue(data, key) {
   } catch (_) {}
   return '';
 }
+function _prettyLocalModel(id) {
+  const s = String(id || '').trim();
+  if (!s) return '';
+  if (/^qwen3(?:\.6)?-35b-a3b(?:-gguf)?$/i.test(s)) return 'Qwen3.6-35B-A3B-GGUF';
+  return s;
+}
+function _hybridLocalInfo(hl) {
+  const hc = (hl && hl.hybrid_chain) || {};
+  const modelFromBody = function (body) {
+    const raw = String(body || '');
+    try {
+      const b = JSON.parse(raw);
+      const arr = b.models || b.data || [];
+      const m = arr[0] || {};
+      const v = String(m.name || m.model || m.id || '');
+      if (v) return v;
+    } catch (_) {
+      /* /api/health 会把 body 截断到约 300 字符，JSON 不完整 — 用正则兜底。 */
+      const mt = raw.match(/"(?:name|model|id)"\s*:\s*"([^"]+)"/);
+      if (mt) return mt[1];
+    }
+    return '';
+  };
+  /* 本地主模型：优先 llama.cpp (8080) 的 GGUF 模型；其次 Forge/Ollama。 */
+  const lanes = [hc.llama, hc.forge, hc.ollama];
+  let anyOk = false, anyModel = '';
+  for (let i = 0; i < lanes.length; i++) {
+    const lane = lanes[i];
+    if (!lane || !lane.ok) continue;
+    anyOk = true;
+    const m = modelFromBody(lane.body);
+    if (m) return {ok: true, model: m};
+    if (!anyModel) anyModel = '';
+  }
+  return {ok: anyOk, model: anyModel};
+}
 async function loadEnvLocalLlm(force) {
   if (envLocalLlm.busy) return;
   if (!force && envLocalLlm.at && Date.now() - envLocalLlm.at < 60000) return;
@@ -13435,10 +13471,12 @@ async function loadEnvLocalLlm(force) {
       api('/api/params', {timeout_ms: 12000}).catch(function () { return null; }),
       api('/api/health', {timeout_ms: 12000}).catch(function () { return null; })
     ]);
-    const model = String(_envParamValue(p, 'output.local_llm.model') || '').trim();
+    const paramModel = String(_envParamValue(p, 'output.local_llm.model') || '').trim();
     const url = String(_envParamValue(p, 'output.local_llm.url') || '').trim();
+    const _hi = _hybridLocalInfo(hl);
+    const model = _hi.model ? _prettyLocalModel(_hi.model) : _prettyLocalModel(paramModel);
     let ok = null;
-    try { ok = !!(hl && hl.hybrid_chain && hl.hybrid_chain.forge && hl.hybrid_chain.forge.ok); } catch (_) {}
+    if (hl && hl.hybrid_chain) ok = !!_hi.ok;
     let changed = false;
     if (model && model !== envLocalLlm.model) { envLocalLlm.model = model; changed = true; }
     if (url && url !== envLocalLlm.url) { envLocalLlm.url = url; changed = true; }
