@@ -1,36 +1,36 @@
 {
  "stats": {
   "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\autonomy\\memory.jsonl",
-  "total": 1839,
-  "done": 1171,
-  "failed": 668,
-  "memory_hit_runs": 1288,
-  "memory_hit_done": 1088,
-  "memory_hit_rate": 0.8447,
-  "retry_hint_runs": 94,
+  "total": 1964,
+  "done": 1284,
+  "failed": 680,
+  "memory_hit_runs": 1412,
+  "memory_hit_done": 1200,
+  "memory_hit_rate": 0.8499,
+  "retry_hint_runs": 100,
   "retry_hint_done": 20,
-  "retry_hint_rate": 0.2128,
-  "hybrid_runs": 1144,
-  "hybrid_done": 1023,
-  "hybrid_rate": 0.8942,
+  "retry_hint_rate": 0.2,
+  "hybrid_runs": 1263,
+  "hybrid_done": 1135,
+  "hybrid_rate": 0.8987,
   "hybrid_modes": {
    "engine_first": {
-    "runs": 373,
-    "done": 357,
-    "total_ms": 3651110,
-    "avg_ms": 9788.5
+    "runs": 447,
+    "done": 430,
+    "total_ms": 4314722,
+    "avg_ms": 9652.6
    },
    "deterministic_first": {
-    "runs": 332,
-    "done": 290,
-    "total_ms": 2000077,
-    "avg_ms": 6024.3
+    "runs": 362,
+    "done": 318,
+    "total_ms": 2318177,
+    "avg_ms": 6403.8
    },
    "evidence_first": {
-    "runs": 55,
+    "runs": 59,
     "done": 5,
-    "total_ms": 252758,
-    "avg_ms": 4595.6
+    "total_ms": 327553,
+    "avg_ms": 5551.7
    },
    "local_first": {
     "runs": 17,
@@ -39,40 +39,40 @@
     "avg_ms": 13491.4
    },
    "mcp_first": {
-    "runs": 367,
-    "done": 354,
-    "total_ms": 534323,
-    "avg_ms": 1455.9
+    "runs": 378,
+    "done": 365,
+    "total_ms": 605101,
+    "avg_ms": 1600.8
    }
   },
   "hybrid_first_arms": {
    "engine": {
-    "runs": 445,
-    "done": 379,
-    "total_ms": 4133221,
-    "avg_ms": 9288.1
+    "runs": 523,
+    "done": 452,
+    "total_ms": 4871628,
+    "avg_ms": 9314.8
    },
    "deterministic": {
-    "runs": 332,
-    "done": 290,
-    "total_ms": 2000077,
-    "avg_ms": 6024.3
+    "runs": 362,
+    "done": 318,
+    "total_ms": 2318177,
+    "avg_ms": 6403.8
    },
    "mcp": {
-    "runs": 367,
-    "done": 354,
-    "total_ms": 534323,
-    "avg_ms": 1455.9
+    "runs": 378,
+    "done": 365,
+    "total_ms": 605101,
+    "avg_ms": 1600.8
    }
   },
   "planner_arms": {
    "deterministic": {
-    "runs": 709,
-    "done": 625,
+    "runs": 815,
+    "done": 728,
     "tokens": 0,
-    "total_ms": 5412044,
+    "total_ms": 6277563,
     "avg_tokens": 0.0,
-    "avg_ms": 7633.3
+    "avg_ms": 7702.5
    },
    "local": {
     "runs": 6,
@@ -83,69 +83,92 @@
     "avg_ms": 33745.0
    },
    "cloud": {
-    "runs": 19,
-    "done": 14,
-    "tokens": 22319,
-    "total_ms": 436745,
-    "avg_tokens": 1174.7,
-    "avg_ms": 22986.6
+    "runs": 29,
+    "done": 20,
+    "tokens": 40450,
+    "total_ms": 696349,
+    "avg_tokens": 1394.8,
+    "avg_ms": 24012.0
    },
    "mcp": {
-    "runs": 371,
-    "done": 357,
+    "runs": 374,
+    "done": 360,
     "tokens": 0,
-    "total_ms": 502662,
+    "total_ms": 504824,
     "avg_tokens": 0.0,
-    "avg_ms": 1354.9
+    "avg_ms": 1349.8
+   },
+   "cloud_answer": {
+    "runs": 1,
+    "done": 1,
+    "tokens": 3134,
+    "total_ms": 0,
+    "avg_tokens": 3134.0,
+    "avg_ms": 0.0
    }
   },
   "recent_planner_arms": {
-   "mcp": {
-    "runs": 71,
-    "done": 71,
-    "tokens": 0,
-    "total_ms": 81504,
-    "avg_tokens": 0.0,
-    "avg_ms": 1147.9
-   },
    "deterministic": {
-    "runs": 26,
-    "done": 26,
+    "runs": 86,
+    "done": 86,
     "tokens": 0,
-    "total_ms": 278071,
+    "total_ms": 672734,
     "avg_tokens": 0.0,
-    "avg_ms": 10695.0
+    "avg_ms": 7822.5
    },
    "cloud": {
-    "runs": 3,
-    "done": 0,
-    "tokens": 3553,
-    "total_ms": 203593,
-    "avg_tokens": 1184.3,
-    "avg_ms": 67864.3
+    "runs": 6,
+    "done": 4,
+    "tokens": 6259,
+    "total_ms": 163805,
+    "avg_tokens": 1043.2,
+    "avg_ms": 27300.8
+   },
+   "cloud_answer": {
+    "runs": 1,
+    "done": 1,
+    "tokens": 3134,
+    "total_ms": 0,
+    "avg_tokens": 3134.0,
+    "avg_ms": 0.0
+   },
+   "mcp": {
+    "runs": 2,
+    "done": 2,
+    "tokens": 0,
+    "total_ms": 1501,
+    "avg_tokens": 0.0,
+    "avg_ms": 750.5
    }
   },
   "decay_planner_arms": {
-   "mcp": {
-    "runs": 71,
-    "done": 71,
-    "weight": 0.7077392527683588,
-    "avg_tokens": 0.0,
-    "avg_ms": 1320.6
-   },
    "deterministic": {
-    "runs": 26,
-    "done": 26,
-    "weight": 8.347076560571768,
+    "runs": 86,
+    "done": 86,
+    "weight": 7.357844032253709,
     "avg_tokens": 0.0,
-    "avg_ms": 10108.7
+    "avg_ms": 7293.3
    },
    "cloud": {
-    "runs": 3,
-    "done": 0,
-    "weight": 0.9449185726710003,
-    "avg_tokens": 1181.4,
-    "avg_ms": 65275.9
+    "runs": 6,
+    "done": 4,
+    "weight": 1.3534062051002231,
+    "avg_tokens": 1026.4,
+    "avg_ms": 21738.2
+   },
+   "cloud_answer": {
+    "runs": 1,
+    "done": 1,
+    "weight": 0.00017696434542799797,
+    "avg_tokens": 3134.0,
+    "avg_ms": 0.0
+   },
+   "mcp": {
+    "runs": 2,
+    "done": 2,
+    "weight": 1.287420489,
+    "avg_tokens": 0.0,
+    "avg_ms": 717.7
    }
   },
   "recent_window": 100,
@@ -153,14 +176,14 @@
  },
  "real_vs_retry": {
   "all": {
-   "runs": 1839,
-   "done": 1171,
-   "rate": 0.6368
+   "runs": 1964,
+   "done": 1284,
+   "rate": 0.6538
   },
   "real": {
-   "runs": 1816,
-   "done": 1169,
-   "rate": 0.6437
+   "runs": 1941,
+   "done": 1282,
+   "rate": 0.6605
   },
   "retry_prompt": {
    "runs": 23,
@@ -168,21 +191,21 @@
    "rate": 0.087
   },
   "empty_action": {
-   "runs": 531,
+   "runs": 540,
    "done": 0,
    "rate": 0.0
   },
   "effective": {
-   "runs": 1306,
-   "done": 1169,
-   "rate": 0.8951
+   "runs": 1422,
+   "done": 1282,
+   "rate": 0.9015
   }
  },
  "recent": {
   "rows": 500,
   "outcomes": {
-   "failed": 59,
-   "done": 441
+   "done": 457,
+   "failed": 43
   },
   "planner_arms": {
    "": 500
@@ -192,18 +215,18 @@
   }
  },
  "lessons": {
-  "count": 133,
+  "count": 153,
   "latest": [
+   "目标完成：R37daemon",
+   "目标完成：R36 MCP",
+   "目标完成：R36云总结",
    "目标完成：审查并收敛代码 TODO/FIXME",
-   "目标完成：周期daemon验证",
-   "目标完成：收敛工作区未提交变更并归档报告",
-   "目标未通过：建立报告一致性与证据链自动校验；exec_failed",
-   "目标完成：daemon2.16.146验证",
-   "目标完成：MCP吞吐-20",
-   "目标完成：MCP吞吐-19",
-   "目标完成：MCP吞吐-18",
-   "目标完成：MCP吞吐-17",
-   "目标完成：MCP吞吐-16"
+   "目标完成：R33 MCP",
+   "目标完成：R33本地",
+   "目标完成：R33云总结",
+   "目标完成：R32云总结",
+   "目标完成：R30总结验收2",
+   "目标未通过：R30总结验收；plan_rejected"
   ]
  },
  "arm_windows": {}
