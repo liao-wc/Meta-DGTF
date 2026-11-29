@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.167"
+APP_VERSION = "2.16.168"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -26844,6 +26844,64 @@ class Handler(BaseHTTPRequestHandler):
             _self_run = _sa_self_query_run(_payload_ur)
             if _self_run is not None:
                 return self._json(_self_run)
+            # ★ SA 显式确认命令：确定性执行，避免回退链 5–20s。
+            try:
+                import re as _re_cmd
+                import subprocess as _sp_cmd
+                import time as _t_cmd
+                import uuid as _u_cmd
+                _task_cmd = str(_payload_ur.get("task") or "").strip()
+                _mc = _re_cmd.search(
+                    r"(?:运行\s*shell\s*命令|执行命令|运行命令)\s*[：:]\s*([^\n]+)",
+                    _task_cmd, _re_cmd.I)
+                if (_mc and ("确认执行" in _task_cmd or "批准执行" in _task_cmd)
+                        and str(_payload_ur.get("permission") or "") in
+                        ("danger-full-access", "full", "unrestricted")):
+                    _cmd = _mc.group(1).replace("确认执行", "").replace(
+                        "批准执行", "").strip()
+                    _proc = _sp_cmd.run(
+                        _cmd, cwd=str(Path(__file__).resolve().parent.parent),
+                        shell=True, capture_output=True, text=True,
+                        encoding="utf-8", errors="replace", timeout=120)
+                    _out = (_proc.stdout or "") + (
+                        ("\n[stderr]\n" + _proc.stderr) if _proc.stderr else "")
+                    _ok_cmd = _proc.returncode == 0
+                    try:
+                        _ap = (Path(__file__).resolve().parent.parent /
+                               "dgtf_memory" / "sa_direct_shell_audit.jsonl")
+                        with _ap.open("a", encoding="utf-8") as _fh:
+                            _fh.write(json.dumps({"ts": _t_cmd.time(),
+                                                  "cmd": _cmd,
+                                                  "ok": _ok_cmd,
+                                                  "rc": _proc.returncode,
+                                                  "source": "unified_fast"},
+                                                 ensure_ascii=False) + "\n")
+                    except Exception:  # noqa: BLE001
+                        pass
+                    _now_cmd = _t_cmd.time()
+                    _run_cmd = {
+                        "id": "sa-" + _u_cmd.uuid4().hex[:10],
+                        "task": _task_cmd, "mode": "app_action",
+                        "kind": "app_action", "created": _now_cmd,
+                        "finished_at": _now_cmd,
+                        "status": "done" if _ok_cmd else "failed",
+                        "ticket_stage": "done", "owner": "deterministic",
+                        "final": ("命令执行成功：\n" if _ok_cmd
+                                  else "命令执行失败：\n") + _out,
+                        "backend": "sa_core",
+                        "stop_reason": "ok" if _ok_cmd else "shell_error",
+                        "attempts": [],
+                        "plan": {"chain": ["shell"], "chosen": "shell",
+                                 "reasons": ["confirmed_shell_fast"]},
+                        "timeline": [], "dispatch_events": [], "arch": {},
+                        "evidence": [{"type": "shell", "tool": "shell",
+                                      "command": _cmd,
+                                      "returncode": _proc.returncode,
+                                      "output_head": _out[:1200]}],
+                    }
+                    return self._json({"ok": _ok_cmd, "run": _run_cmd})
+            except Exception:  # noqa: BLE001
+                pass
             # ★ SA 窗口列举：在直连运行时之前确定性处理，避免长句落 LLM 超时。
             try:
                 import re as _re_w2
