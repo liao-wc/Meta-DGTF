@@ -196,3 +196,21 @@ python scripts\app_version_check.py           # 版本一致性
 | `fbb33e9e` | 新增 `scripts/ops_status.py` 一键巡检 |
 | `1439a763` | ops_status 对 FAIL 项自动重测（避开释出重启瞬时态） |
 | `fb2f5656` | 「最近跑过」路由到读数台；ui_all_views 改 target 断言（16/16） |
+| `9c47bc12` | ops_status 增加 HTTPS 证书到期检查 |
+| `9a2afb8f` | edit_backups 保留策略（2.37GB→443MB）+ 第 5 个任务 `DGTF-CleanEditBaks` |
+| `aa116f41` | ops_status 增加配置可解析检查 |
+| `86db6043` | 手册补故障自愈实测（outage ≈23s） |
+| `e7de9f96` | ops_status `--deep` 一键深度巡检 |
+
+## 8. 运维交接给 SA 总守护（2026-11-30）
+
+- 总守护已接管**维护任务新鲜度守望**：`dgtf_super_agent/src/autonomy/ops_watch.py`，
+  `guard.supervise()` 每 tick 检查五个维护动作的落盘时间，结果写
+  `dgtf_memory/autonomy/guard.json` 的 `ops_watch`；过期即写 `alerts.jsonl`
+  （`kind=ops_watch`，severity=med，**6 小时去重**）。
+- 交接单：[docs/OPS_HANDOVER_TO_SA_20261130.md](OPS_HANDOVER_TO_SA_20261130.md)
+  （含监视项/阈值、工具清单、边界、待决策项）。
+- 验证：`python scripts\ops_status.py` 应 0 FAIL；
+  `guard.json.ops_watch.ok == true` 表示五个维护动作都按计划落盘。
+- 仍待用户决策：**备份口令**（动作 `ops:backup_password`）、
+  **重启风暴收敛**（动作 `guardian:restart_rate_limit`）。
