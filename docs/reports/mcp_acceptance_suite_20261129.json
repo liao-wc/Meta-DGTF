@@ -1,7 +1,7 @@
 {
  "external_client": {
   "ok": true,
-  "tools": 17
+  "tools": 20
  },
  "app_sa": {
   "ok": true,
@@ -9,14 +9,14 @@
  },
  "app_desktop": {
   "ok": true,
-  "count": 21
+  "count": 24
  },
  "desktop_chain": {
-  "ok": false,
-  "ocr_token": false
+  "ok": true,
+  "ocr_token": true
  },
  "desktop_uia": {
-  "ok": false,
+  "ok": true,
   "tree_count": 49,
   "set_method": "ValuePattern"
  },
@@ -25,5 +25,5 @@
   "excel_read": "R68_EXCEL_ACCEPT",
   "word_read": "R68_WORD_ACCEPT\r"
  },
- "ok": false
+ "ok": true
 }

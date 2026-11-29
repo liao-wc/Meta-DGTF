@@ -11,12 +11,10 @@ TARGET.parent.mkdir(parents=True, exist_ok=True)
 TARGET.write_text("UIA_ACCEPT_ORIGINAL", encoding="utf-8")
 # 清掉上次残留、仍持有旧内容的同名 Notepad 窗口，保证 read_before 可复现。
 try:
-    subprocess.run([
-        "powershell", "-NoProfile", "-Command",
-        "Get-CimInstance Win32_Process | Where-Object {$_.Name -match 'Notepad' "
-        "-and $_.CommandLine -match 'mcp_uia_accept'} | "
-        "ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"
-    ], capture_output=True, timeout=20)
+    # Windows 11 Notepad 是单进程多标签，按命令行匹配会漏；
+    # 这是受控验收环境，直接关掉全部 Notepad，保证 read_before 干净。
+    subprocess.run(["taskkill", "/IM", "notepad.exe", "/F"],
+                   capture_output=True, timeout=20)
     time.sleep(1.0)
 except Exception:
     pass
