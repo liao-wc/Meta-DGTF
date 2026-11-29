@@ -9,7 +9,9 @@ from __future__ import annotations
 import base64
 import json
 import os
+import subprocess
 import threading
+import time
 from pathlib import Path
 
 from .mcp_client import MCPClient
@@ -28,6 +30,16 @@ def _client(timeout: int = 60) -> MCPClient:
 
 
 _SESSION = {"client": None, "lock": threading.Lock(), "tab_id": 1}
+
+
+def _ensure_edge(wait: float = 4.0) -> None:
+    """浏览器 MCP 没有可接管窗口时，真实拉起 Edge 再重试。"""
+    try:
+        subprocess.Popen(["cmd", "/c", "start", "", "msedge.exe",
+                          "about:blank"], shell=False)
+    except Exception:  # noqa: BLE001
+        pass
+    time.sleep(max(1.0, float(wait)))
 
 
 def _tab(tab_id=None) -> int:
@@ -225,10 +237,22 @@ def goto(url: str, browser_id: int = 1, tab_id: int = None) -> dict:
     r = _session_call("tab_goto", {"browser_id": browser_id, "tab_id": tab_id,
                                    "url": str(url)})
     if not r.get("ok"):
-        # 新 MCP 会话没有既有标签时，新建一个受控标签（标签作用域随会话）。
-        if "does not exist" in str(r.get("result") or r.get("raw") or ""):
+        # 新 MCP 会话没有既有标签/窗口时，新建受控标签；
+        # 完全没有 Edge 窗口时先真实拉起 Edge，再重试一次。
+        _msg = str(r.get("result") or r.get("raw") or "")
+        if ("does not exist" in _msg or "No current window" in _msg
+                or "is not available" in _msg):
+            if "No current window" in _msg or "is not available" in _msg:
+                _ensure_edge()
             r2 = _session_call("tabs_new", {"browser_id": browser_id,
                                             "url": str(url)})
+            _m2 = str(r2.get("result") or r2.get("raw") or "")
+            if (not r2.get("ok")
+                    and ("No current window" in _m2
+                         or "is not available" in _m2)):
+                _ensure_edge()
+                r2 = _session_call("tabs_new", {"browser_id": browser_id,
+                                                "url": str(url)})
             if r2.get("ok"):
                 out = dict(r2)
                 out["opened_by"] = "tabs_new"

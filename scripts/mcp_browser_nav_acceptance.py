@@ -25,7 +25,10 @@ except Exception:
 
 def inner(call):
     try:
-        txt = ((call.get("result") or {}).get("content") or [{}])[0].get("text")
+        res = call.get("result")
+        if isinstance(res, str):
+            return json.loads(res or "{}")
+        txt = ((res or {}).get("content") or [{}])[0].get("text")
         return json.loads(txt or "{}")
     except Exception:
         return {}
