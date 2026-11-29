@@ -478,6 +478,24 @@ def fast_plan(task: str):
     # 桌面截屏/OCR
     if re.search(r"(识别屏幕|屏幕文字|OCR|读取屏幕)", t, re.I):
         return {"tool": "screen_ocr", "args": {}, "reason": "fast:screen_ocr"}
+    # 录屏快路径：录屏 N 秒 / 开始录屏 / 停止录屏
+    m = re.search(r"录屏\s*(\d+)\s*秒", t)
+    if m:
+        return {"tool": "mcp_call",
+                "args": {"server": "sa-desktop", "tool": "desktop_record",
+                         "arguments": {"action": "clip",
+                                       "seconds": int(m.group(1))}},
+                "reason": "fast:record_clip"}
+    if re.search(r"开始录屏", t):
+        return {"tool": "mcp_call",
+                "args": {"server": "sa-desktop", "tool": "desktop_record",
+                         "arguments": {"action": "start"}},
+                "reason": "fast:record_start"}
+    if re.search(r"停止录屏", t):
+        return {"tool": "mcp_call",
+                "args": {"server": "sa-desktop", "tool": "desktop_record",
+                         "arguments": {"action": "stop"}},
+                "reason": "fast:record_stop"}
     # 统一终端快路径：用终端/命令行 运行 ...
     m = re.search(r"用\s*(?:终端|命令行)\s*(?:运行|执行)\s*[：:]?[ \t]*([^\r\n]+)", t)
     if m:
@@ -1611,6 +1629,10 @@ def _exec(tool: str, args: dict, ctx: dict, approved: bool = False):
                         _inner.get("app"), _inner.get("action"),
                         _inner.get("read_back") or _inner.get("value")
                         or _inner.get("name") or ""))[:1000]
+                elif _tn == "desktop_record":
+                    _summary = "录屏 %s：%s，%s bytes" % (
+                        _inner.get("action"), _inner.get("path"),
+                        _inner.get("bytes") or 0)
                 elif _tn == "desktop_process":
                     _summary = "进程 %s 个" % _inner.get("count")
                 else:

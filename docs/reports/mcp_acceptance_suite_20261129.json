@@ -1,7 +1,7 @@
 {
  "external_client": {
   "ok": true,
-  "tools": 20
+  "tools": 21
  },
  "app_sa": {
   "ok": true,
@@ -9,7 +9,7 @@
  },
  "app_desktop": {
   "ok": true,
-  "count": 24
+  "count": 25
  },
  "desktop_chain": {
   "ok": true,
@@ -24,6 +24,11 @@
   "ok": true,
   "excel_read": "R68_EXCEL_ACCEPT",
   "word_read": "R68_WORD_ACCEPT\r"
+ },
+ "desktop_record": {
+  "ok": true,
+  "clip_bytes": 296245,
+  "long_bytes": 323736
  },
  "ok": true
 }

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import sys
+from pathlib import Path
 
 TOOLS = []
 DISPATCH = {}
@@ -470,6 +471,117 @@ def _run(args):
     return _direct_shell(args, mode)
 
 
+
+# ── 屏幕录制（ffmpeg gdigrab，过程证据） ──────────────────────
+REC_STATE = Path(__file__).resolve().parents[2] / "dgtf_memory" / "recorder.json"
+
+
+def _ffmpeg_exe():
+    import shutil
+    return shutil.which("ffmpeg") or "ffmpeg"
+
+
+def _record(args):
+    import subprocess
+    import time as _t
+    from pathlib import Path as _P
+    action = str(args.get("action") or "clip").strip().lower()
+    fps = max(5, min(30, int(args.get("fps") or 15)))
+    seconds = max(1, min(300, int(args.get("seconds") or 10)))
+    path = str(args.get("path") or "").strip()
+    if not path:
+        path = str(_P("tmp") / ("sa_rec_%s.mkv"
+                                % _t.strftime("%Y%m%d_%H%M%S")))
+    path = str(_P(path).resolve())
+    _P(path).parent.mkdir(parents=True, exist_ok=True)
+    if action == "status":
+        try:
+            rec = json.loads(REC_STATE.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            rec = {}
+        pid = int(rec.get("pid") or 0)
+        alive = False
+        if pid:
+            try:
+                import psutil
+                alive = psutil.pid_exists(pid)
+            except Exception:  # noqa: BLE001
+                alive = False
+        return {"ok": True, "recording": alive, "pid": pid,
+                "path": rec.get("path"), "started": rec.get("started")}
+    if action == "start":
+        # MKV 在 terminate 时可能只写 header；长录屏用 MPEG-TS 流式落盘。
+        if _P(path).suffix.lower() not in (".ts", ".mpegts"):
+            path = str(_P(path).with_suffix(".ts"))
+        _P(path).parent.mkdir(parents=True, exist_ok=True)
+        cmd = [_ffmpeg_exe(), "-hide_banner", "-loglevel", "error",
+               "-nostdin", "-y", "-f", "gdigrab", "-framerate", str(fps),
+               "-i", "desktop", "-c:v", "libx264", "-preset", "ultrafast",
+               "-pix_fmt", "yuv420p", "-flush_packets", "1",
+               "-muxdelay", "0", "-muxpreload", "0",
+               "-f", "mpegts", path]
+        log_path = path + ".log"
+        try:
+            _lf = open(log_path, "ab")
+            p = subprocess.Popen(cmd, stdout=_lf, stderr=_lf,
+                                 stdin=subprocess.DEVNULL)
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "%s: %s" % (
+                type(exc).__name__, str(exc)[:200])}
+        try:
+            REC_STATE.parent.mkdir(parents=True, exist_ok=True)
+            REC_STATE.write_text(json.dumps(
+                {"pid": p.pid, "path": path, "fps": fps,
+                 "started": _t.time()}, ensure_ascii=False), encoding="utf-8")
+        except Exception:  # noqa: BLE001
+            pass
+        return {"ok": True, "action": "start", "pid": p.pid,
+                "path": path, "fps": fps, "log": log_path}
+    if action == "stop":
+        try:
+            rec = json.loads(REC_STATE.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            rec = {}
+        if rec.get("path"):
+            path = str(rec.get("path") or "")
+        pid = int(rec.get("pid") or 0)
+        if pid:
+            try:
+                import psutil
+                proc = psutil.Process(pid)
+                proc.terminate()
+                try:
+                    proc.wait(timeout=10)
+                except Exception:  # noqa: BLE001
+                    proc.kill()
+            except Exception:  # noqa: BLE001
+                pass
+        _t.sleep(1.0)
+        size = _P(path).stat().st_size if _P(path).is_file() else 0
+        return {"ok": size > 0, "action": "stop", "pid": pid,
+                "path": path, "bytes": size}
+    if action in ("clip", "record"):
+        cmd = [_ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-y",
+               "-f", "gdigrab", "-framerate", str(fps), "-i", "desktop",
+               "-c:v", "libx264", "-preset", "ultrafast",
+               "-pix_fmt", "yuv420p", "-t", str(seconds), path]
+        try:
+            p = subprocess.run(cmd, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, text=True,
+                               encoding="utf-8", errors="replace",
+                               timeout=max(15, seconds + 20))
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "%s: %s" % (
+                type(exc).__name__, str(exc)[:200])}
+        size = _P(path).stat().st_size if _P(path).is_file() else 0
+        return {"ok": p.returncode == 0 and size > 0,
+                "action": "clip", "path": path, "seconds": seconds,
+                "fps": fps, "bytes": size,
+                "returncode": p.returncode,
+                "stderr": (p.stderr or "")[:1000]}
+    return {"ok": False, "error": "action_must_be_clip_start_stop_status"}
+
+
 def _register():
     rows = [
         ("desktop_windows", "列出本机窗口", {}, (), _windows),
@@ -486,6 +598,10 @@ def _register():
         ("desktop_ui_click", "UI Automation 直接点击控件",
          {"title": {"type": "string"}, "name": {"type": "string"},
           "automation_id": {"type": "string"}}, ("title",), _ui_click),
+        ("desktop_record", "录屏：action=clip/start/stop/status，path/seconds/fps",
+         {"action": {"type": "string"}, "path": {"type": "string"},
+          "seconds": {"type": "integer"}, "fps": {"type": "integer"}},
+         (), _record),
         ("desktop_run", "统一执行入口：shell=auto/pwsh/cmd，回收 stdout/stderr/rc",
          {"shell": {"type": "string"}, "command": {"type": "string"},
           "cwd": {"type": "string"}, "timeout": {"type": "integer"}},

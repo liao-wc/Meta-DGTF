@@ -79,6 +79,18 @@ except Exception:  # noqa: BLE001
     out["desktop_office"] = {"ok": False,
                              "stderr": (p.stderr or "")[:300]}
 
+p = run_script([str(ROOT / "scripts" / "desktop_record_acceptance.py")])
+try:
+    d = json.loads((ROOT / "docs" / "reports" /
+                    "desktop_record_acceptance_20261129.json").read_text(
+                        encoding="utf-8"))
+    out["desktop_record"] = {"ok": bool(d.get("ok")),
+                             "clip_bytes": d.get("clip_bytes"),
+                             "long_bytes": d.get("long_bytes")}
+except Exception:  # noqa: BLE001
+    out["desktop_record"] = {"ok": False,
+                             "stderr": (p.stderr or "")[:300]}
+
 out["ok"] = all(v.get("ok") for v in out.values() if isinstance(v, dict))
 dst = ROOT / "docs" / "reports" / "mcp_acceptance_suite_20261129.json"
 dst.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
