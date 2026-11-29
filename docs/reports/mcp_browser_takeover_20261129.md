@@ -30,9 +30,20 @@ browser_mcp.goto：tab_goto 返回 does not exist 时
 自动 tabs_new 新建受控标签并返回 opened_by=tabs_new。
 ```
 
+## 会话复用
+
+```text
+browser_mcp 新增 _session_call：复用同一浏览器 MCP 连接。
+同一进程内：
+  goto(https://example.com) → ok, opened_by=tabs_new
+  dom() → ok=true
+即受控标签在多次调用间保持，不再每次新建/丢失。
+```
+
 ## 测试
 
 test_new_tab_when_tab_missing PASS
+live session：goto + dom 同会话通过
 
 ## 意义
 ```text

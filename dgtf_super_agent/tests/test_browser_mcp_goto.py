@@ -17,7 +17,7 @@ class TestBrowserGotoFallback(unittest.TestCase):
                                                "url": args.get("url")}}
             return {"ok": False}
 
-        with mock.patch.object(bm, "call", side_effect=fake):
+        with mock.patch.object(bm, "_session_call", side_effect=fake):
             r = bm.goto("https://example.com")
         self.assertTrue(r.get("ok"), r)
         self.assertEqual(r.get("opened_by"), "tabs_new")

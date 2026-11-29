@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 from pathlib import Path
 
 from .mcp_client import MCPClient
@@ -23,6 +24,43 @@ def available() -> dict:
 
 def _client(timeout: int = 60) -> MCPClient:
     return MCPClient("browser", [str(EXE)], timeout=timeout)
+
+
+_SESSION = {"client": None, "lock": threading.Lock()}
+
+
+def _session_call(tool: str, args=None, timeout: int = 60) -> dict:
+    """复用同一个浏览器 MCP 连接，使受控标签在多次工具调用间保持。"""
+    with _SESSION["lock"]:
+        c = _SESSION.get("client")
+        try:
+            if c is None:
+                c = _client(timeout)
+                c.start()
+                _SESSION["client"] = c
+            r = c.call_tool(tool, args or {})
+            return {"ok": bool(r.get("ok")), "tool": tool,
+                    "result": _parse(r), "raw": r.get("output", "")[:6000]}
+        except Exception as exc:  # noqa: BLE001
+            try:
+                if c is not None:
+                    c.close()
+            except Exception:
+                pass
+            _SESSION["client"] = None
+            return {"ok": False, "tool": tool,
+                    "error": type(exc).__name__ + ": " + str(exc)[:300]}
+
+
+def close_session() -> None:
+    with _SESSION["lock"]:
+        c = _SESSION.get("client")
+        _SESSION["client"] = None
+        if c is not None:
+            try:
+                c.close()
+            except Exception:  # noqa: BLE001
+                pass
 
 
 def _parse(r: dict):
@@ -174,13 +212,14 @@ def creator_click_text(text: str, timeout: int = 60) -> dict:
 
 
 def goto(url: str, browser_id: int = 1, tab_id: int = 1) -> dict:
-    r = call("tab_goto", {"browser_id": browser_id, "tab_id": tab_id,
-                          "url": str(url)})
+    r = _session_call("tab_goto", {"browser_id": browser_id, "tab_id": tab_id,
+                                   "url": str(url)})
     if r.get("ok"):
         return r
     # 新 MCP 会话没有既有标签时，新建一个受控标签（标签作用域随会话）。
     if "does not exist" in str(r.get("result") or r.get("raw") or ""):
-        r2 = call("tabs_new", {"browser_id": browser_id, "url": str(url)})
+        r2 = _session_call("tabs_new", {"browser_id": browser_id,
+                                        "url": str(url)})
         if r2.get("ok"):
             out = dict(r2)
             out["opened_by"] = "tabs_new"
@@ -190,18 +229,20 @@ def goto(url: str, browser_id: int = 1, tab_id: int = 1) -> dict:
 
 
 def dom(browser_id: int = 1, tab_id: int = 1) -> dict:
-    return call("dom_cua_get_visible_dom",
-                {"browser_id": browser_id, "tab_id": tab_id})
+    return _session_call("dom_cua_get_visible_dom",
+                         {"browser_id": browser_id, "tab_id": tab_id})
 
 
 def click(node_id: str, browser_id: int = 1, tab_id: int = 1) -> dict:
-    return call("dom_cua_click", {"browser_id": browser_id, "tab_id": tab_id,
-                                  "node_id": str(node_id)})
+    return _session_call("dom_cua_click",
+                         {"browser_id": browser_id, "tab_id": tab_id,
+                          "node_id": str(node_id)})
 
 
 def type_text(text: str, browser_id: int = 1, tab_id: int = 1) -> dict:
-    return call("dom_cua_type", {"browser_id": browser_id, "tab_id": tab_id,
-                                 "text": str(text)})
+    return _session_call("dom_cua_type",
+                         {"browser_id": browser_id, "tab_id": tab_id,
+                          "text": str(text)})
 
 
 def status() -> dict:
