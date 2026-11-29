@@ -28,8 +28,8 @@ def inner(call):
 ctx = inner((d.get("calls") or [{}])[0]) if d.get("calls") else {}
 fg = ctx.get("foreground") or {}
 out = {"ok": bool(d.get("ok")) and bool(ctx.get("ok"))
-       and bool(str(fg.get("title") or "").strip())
        and bool(str(fg.get("pid") or ""))
+       and bool(str(fg.get("process") or ""))
        and len(ctx.get("windows") or []) > 0
        and "cursor" in ctx and "autonomy" in ctx,
        "foreground": {"title": fg.get("title"), "pid": fg.get("pid"),

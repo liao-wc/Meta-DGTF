@@ -145,6 +145,22 @@ except Exception:  # noqa: BLE001
     out["evolution"] = {"ok": False,
                         "stderr": (p.stderr or "")[:300]}
 
+p = run_script([str(ROOT / "scripts" / "cloud_arm_verify.py")])
+try:
+    d = json.loads((ROOT / "docs" / "reports" /
+                    "cloud_arm_verify_20261129.json").read_text(
+                        encoding="utf-8"))
+    out["cloud_arm"] = {"ok": bool(d.get("ok")),
+                        "direct_model": (d.get("direct") or {}).get("model"),
+                        "direct_tokens": ((d.get("direct") or {}).get(
+                            "usage") or {}).get("total_tokens"),
+                        "plan_arm": (d.get("planner") or {}).get("arm"),
+                        "plan_tokens": ((d.get("planner") or {}).get(
+                            "usage") or {}).get("total_tokens")}
+except Exception:  # noqa: BLE001
+    out["cloud_arm"] = {"ok": False,
+                        "stderr": (p.stderr or "")[:300]}
+
 out["ok"] = all(v.get("ok") for v in out.values() if isinstance(v, dict))
 dst = ROOT / "docs" / "reports" / "mcp_acceptance_suite_20261129.json"
 dst.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")

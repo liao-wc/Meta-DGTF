@@ -27,8 +27,8 @@
  },
  "desktop_record": {
   "ok": true,
-  "clip_bytes": 440747,
-  "long_bytes": 466804
+  "clip_bytes": 509131,
+  "long_bytes": 714776
  },
  "closed_loop": {
   "ok": true,
@@ -49,6 +49,13 @@
   "ok": true,
   "generation": 8,
   "desktop_count": 23
+ },
+ "cloud_arm": {
+  "ok": true,
+  "direct_model": "deepseek-chat",
+  "direct_tokens": 59,
+  "plan_arm": "cloud",
+  "plan_tokens": 1238
  },
  "ok": true
 }
