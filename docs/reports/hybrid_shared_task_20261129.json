@@ -1,6 +1,6 @@
 {
  "ok": true,
- "task_id": "hb-43c9671f13",
+ "task_id": "hb-472af8db7f",
  "goal": "验证当前桌面前台窗口在窗口列表中且两臂一致",
  "arms": {
   "local": true,
@@ -9,23 +9,23 @@
  "deterministic": {
   "ok": true,
   "verdict": "match",
-  "foreground_title": "Meta-DGTF · 个人工作台 和另外 3 个页面 - Liao - Microsoft​ Edge",
+  "foreground_title": "app后端设计 — DeepSeek Harness",
   "windows_n": 6
  },
  "cloud": {
   "ok": true,
   "verdict": "match",
-  "reason": "两个臂的前台窗口标题一致（Meta-DGTF · 个人工作台 和另外 3 个页面 - Liao - Microsoft Edge），窗口数量均为 6，窗口列表顺序与标题一致；仅前台窗口矩形存在 7px 级差异（[-7,-7,1543,823] 与 [-7,-7,1550,830]），属于边框或 DPI 取整差异，不影响结论。",
+  "reason": "两个臂结果一致：前台窗口标题均为“app后端设计 — DeepSeek Harness”，窗口数量均为 6，窗口列表及顺序一致（DeepSeek Harness、Edge、两个 Nahimic、Windows 输入体验、Program Manager），前台窗口矩形 [1005,170,534,607] 与 context 中 [1005,170,1539,777] 的宽高表示方式不同但位置一致，无实质冲突。",
   "model": "deepseek-chat",
   "usage": {
-   "prompt_tokens": 599,
-   "completion_tokens": 102,
-   "total_tokens": 701,
+   "prompt_tokens": 583,
+   "completion_tokens": 106,
+   "total_tokens": 689,
    "prompt_tokens_details": {
     "cached_tokens": 0
    },
    "prompt_cache_hit_tokens": 0,
-   "prompt_cache_miss_tokens": 599
+   "prompt_cache_miss_tokens": 583
   }
  }
 }

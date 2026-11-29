@@ -27,8 +27,8 @@
  },
  "desktop_record": {
   "ok": true,
-  "clip_bytes": 513788,
-  "long_bytes": 886420
+  "clip_bytes": 341955,
+  "long_bytes": 302304
  },
  "closed_loop": {
   "ok": true,
@@ -71,21 +71,21 @@
  },
  "hybrid_shared_task": {
   "ok": true,
-  "task_id": "hb-43c9671f13",
+  "task_id": "hb-472af8db7f",
   "det": "match",
   "cloud": "match",
-  "cloud_tokens": 701
+  "cloud_tokens": 689
  },
  "hybrid_file": {
   "ok": true,
-  "task_id": "hb-48e5595189",
+  "task_id": "hb-7163b7f085",
   "det": "match",
   "cloud": "match",
   "reassigned": false
  },
  "cleanup": {
   "ok": true,
-  "removed_files": 4,
+  "removed_files": 0,
   "closed_tabs": 0,
   "closed_notepad": 0
  },
