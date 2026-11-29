@@ -319,6 +319,18 @@ def classify(tool: str, args: dict, task: str) -> str:
     return "write"
 
 
+def is_air_spin_text(text: str) -> bool:
+    """重试提示类空转：没有任何可执行动作词。"""
+    t = str(text or "")
+    if not any(k in t for k in ("证据先行重试", "补证提示", "重试提示",
+                                "重试策略")):
+        return False
+    _action = ("运行", "执行", "读取", "写入", "修改", "创建", "删除",
+               "打开", "调用", "搜索", "查一下", "安装", "下载", "上传",
+               "启动", "关闭", "点击", "输入", "按键", "截屏", "截图")
+    return not any(k in t for k in _action)
+
+
 def fast_plan(task: str):
     """确定性快路径：常见自然语言直接映射工具，避免 LLM 误选 + 降低延迟。"""
     t = str(task or "").strip()
@@ -1450,6 +1462,11 @@ def handle(task: str, ctx: dict):
                 "session": str(ctx.get("session_id") or "")})
     except Exception:  # noqa: BLE001
         _hybrid = {}
+    if is_air_spin_text(text):
+        _audit({"event": "air_spin_rejected", "task": text[:300],
+                "session": str(ctx.get("session_id") or "")})
+        return _res(False, "该任务是重试提示，没有可执行动作；不空转。",
+                    [], "air_spin_rejected")
     proposal = fast_plan(text)
     _planner = "fast" if proposal is not None else "llm"
     _planner_arm = "deterministic" if proposal is not None else "local"

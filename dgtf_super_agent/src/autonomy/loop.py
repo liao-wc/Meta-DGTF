@@ -378,6 +378,22 @@ class AutonomyLoop:
             except Exception:
                 pass
 
+        # ★ 重试提示类空转目标：直接失败，不能交给 planner 随手执行无关命令。
+        try:
+            from ..dgtf_arch.action_governor import is_air_spin_text as _air
+            if _air(str(goal.get("title") or "") + " "
+                    + str(goal.get("objective") or "")):
+                self.store.start(goal["id"])
+                self.store.finish(goal["id"], "failed",
+                                  error="air_spin_rejected")
+                self._write_status({"state": "idle",
+                                    "goal": {"id": goal["id"],
+                                             "title": goal.get("title"),
+                                             "status": "failed"},
+                                    "air_spin_rejected": True})
+                return self.last_report
+        except Exception:  # noqa: BLE001
+            pass
         # gate 放行后才 start（目标进入 active，本轮真正执行）。
         started = self.store.start(goal["id"])
         worktree = None

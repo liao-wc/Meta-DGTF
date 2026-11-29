@@ -81,6 +81,12 @@ class TestActionGovernor(unittest.TestCase):
             "server": "sa-desktop", "tool": "desktop_shell",
             "arguments": {"command": "rm -rf tmp/x"}}, ""), "destructive")
 
+    def test_air_spin_detection(self):
+        self.assertTrue(ag.is_air_spin_text("验证证据先行重试：失败层1"))
+        self.assertTrue(ag.is_air_spin_text("重试提示：上轮失败"))
+        self.assertFalse(ag.is_air_spin_text("验证证据先行重试：运行 pytest"))
+        self.assertFalse(ag.is_air_spin_text("读取 docs/x.md"))
+
     def test_fast_plan_unquoted_patch(self):
         p = ag.fast_plan("修改 tmp/a.txt 的内容：把 A 改成 B，并确认结果")
         self.assertEqual(p["tool"], "file_patch")
