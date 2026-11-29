@@ -1,0 +1,42 @@
+{
+ "ok": true,
+ "generation": 2,
+ "previous_generation": 1,
+ "desktop_count": 23,
+ "playbook_tools": 34,
+ "missing_playbook": [],
+ "capability_groups": [
+  "app",
+  "browser",
+  "com",
+  "file",
+  "input",
+  "mcp",
+  "process",
+  "shell",
+  "uia",
+  "vision",
+  "window"
+ ],
+ "gate": {
+  "ok": true,
+  "checks": [
+   {
+    "name": "action_governor",
+    "ok": true
+   },
+   {
+    "name": "playbook_coverage",
+    "ok": true
+   },
+   {
+    "name": "playbook_check",
+    "ok": true
+   },
+   {
+    "name": "mutual_watch",
+    "ok": true
+   }
+  ]
+ }
+}

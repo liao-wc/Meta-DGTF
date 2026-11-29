@@ -825,6 +825,14 @@ def _tool_playbook_hint(max_tools: int = 30) -> str:
             if not _rows:
                 return ""
             _lines = ["本机操作手册（熟记并按需选择）："]
+            try:
+                _g = _json.loads((_P.cwd() / "dgtf_memory" / "evolution" /
+                                  "generation.json").read_text(
+                                      encoding="utf-8"))
+                _lines.insert(0, "SA 工程代际：第 %s 代（能力清单见 generation.json）"
+                              % _g.get("generation"))
+            except Exception:  # noqa: BLE001
+                pass
             for _pr in list(_d.get("principles") or [])[:5]:
                 _lines.append("原则：" + str(_pr))
             _lines.append("工具：")

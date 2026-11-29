@@ -1,0 +1,78 @@
+{
+ "ok": true,
+ "applied": true,
+ "rolled_back": false,
+ "inventory": {
+  "schema": "meta_dgtf.evolution.inventory.v1",
+  "ts": 1795957291.898344,
+  "desktop_tools": [
+   "desktop_windows",
+   "desktop_ui_tree",
+   "desktop_ui_get_text",
+   "desktop_ui_set_text",
+   "desktop_ui_click",
+   "desktop_context",
+   "desktop_window",
+   "desktop_record",
+   "desktop_run",
+   "desktop_cmd",
+   "desktop_pwsh",
+   "desktop_office",
+   "desktop_process",
+   "desktop_focus",
+   "desktop_click",
+   "desktop_type",
+   "desktop_capture",
+   "desktop_ocr",
+   "desktop_app_launch",
+   "desktop_open_path",
+   "desktop_close",
+   "desktop_hotkey",
+   "desktop_shell"
+  ],
+  "desktop_count": 23,
+  "playbook_tools": 34,
+  "playbook_covering_desktop": 23,
+  "missing_playbook": [],
+  "capability_groups": [
+   "app",
+   "browser",
+   "com",
+   "file",
+   "input",
+   "mcp",
+   "process",
+   "shell",
+   "uia",
+   "vision",
+   "window"
+  ]
+ },
+ "gate": {
+  "ok": true,
+  "checks": [
+   {
+    "name": "action_governor",
+    "ok": true,
+    "tail": ":14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.\n  The CallSpec2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n19 passed, 1 warning in 0.82s\n"
+   },
+   {
+    "name": "playbook_coverage",
+    "ok": true,
+    "tail": "y:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.\n  The CallSpec2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 0.28s\n"
+   },
+   {
+    "name": "playbook_check",
+    "ok": true,
+    "tail": "{\"ok\": true, \"playbook_tools\": 34, \"desktop_tools\": 23, \"missing\": []}\n"
+   },
+   {
+    "name": "mutual_watch",
+    "ok": true,
+    "tail": "y:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.\n  The CallSpec2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n2 passed, 1 warning in 0.29s\n"
+   }
+  ]
+ },
+ "generation": 2,
+ "previous_generation": 1
+}
