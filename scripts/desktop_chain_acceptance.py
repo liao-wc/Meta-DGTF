@@ -91,6 +91,15 @@ def main() -> int:
                     pass
                 out["capture"] = call("desktop_capture", {"path": str(shot)})
                 out["ocr"] = call("desktop_ocr", {"path": str(shot)})
+                # 前台竞争时首个截屏可能落到 DSH/别的窗口；再给一次机会。
+                if TOKEN not in str(out["ocr"].get("answer") or ""):
+                    time.sleep(1.2)
+                    try:
+                        out["capture2"] = call("desktop_capture", {"path": str(shot)})
+                        out["ocr2"] = call("desktop_ocr", {"path": str(shot)})
+                        out["capture"], out["ocr"] = out["capture2"], out["ocr2"]
+                    except Exception:  # noqa: BLE001
+                        pass
                 call("desktop_hotkey", {"keys": ["ctrl", "a"]})
                 call("desktop_hotkey", {"keys": ["ctrl", "c"]})
                 out["clipboard"] = call("desktop_shell", {

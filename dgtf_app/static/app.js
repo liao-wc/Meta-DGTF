@@ -6311,7 +6311,11 @@ async function showDgtfAgentOverview() {
       '存储一致性：' + ((app && app.storage_consistency && app.storage_consistency.ok) ? 'ok' : 'warn')
       + ' · goals ' + ((app && app.storage_consistency && app.storage_consistency.goals) || '-')
       + ' · memory ' + ((app && app.storage_consistency && app.storage_consistency.memory) || '-')
-      + ' · audit ' + ((app && app.storage_consistency && app.storage_consistency.audit) || '-')
+      + ' · audit ' + ((app && app.storage_consistency && app.storage_consistency.audit) || '-'),
+      '操作预检：' + ((app && app.playbook && app.playbook.preflight_total) || 0) + ' 次'
+      + ' · 拒绝 ' + ((app && app.playbook && app.playbook.rejected) || 0)
+      + '（' + Math.round(((app && app.playbook && app.playbook.reject_rate) || 0) * 100) + '%）'
+      + ' · 常用规则 ' + (((app && app.playbook && app.playbook.top_rules && app.playbook.top_rules[0] && app.playbook.top_rules[0][0]) || '-'))
     ].join('\n');
   } catch (e) { box.textContent = 'Super Agent 概览失败：' + e.message; }
 }

@@ -1,0 +1,10 @@
+﻿{
+    "goal":  "R68PWSH",
+    "cmd":  "Write-Output R68_PWSH_GOAL_OK",
+    "stdout":  "R68_PWSH_GOAL_OK",
+    "match":  true,
+    "ps_version":  "5.1.26100.10068",
+    "host_exe":  "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "exit_code":  0,
+    "utc":  "2026-11-29T12:03:30.4485038Z"
+}

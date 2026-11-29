@@ -829,6 +829,47 @@ def _playbook_data() -> dict:
     return _PB_CACHE
 
 
+_PB_STATS = {"mtime": 0.0, "val": {}}
+
+
+def playbook_stats() -> dict:
+    """统计 playbook_preflight：总数/通过/拒绝/拒绝率/常见规则与错误。"""
+    try:
+        _mt = AUDIT_FILE.stat().st_mtime if AUDIT_FILE.is_file() else 0.0
+        if _PB_STATS.get("val") and _PB_STATS.get("mtime") == _mt:
+            return dict(_PB_STATS["val"])
+        total = ok = rejected = 0
+        rules, errors = {}, {}
+        if AUDIT_FILE.is_file():
+            for _ln in AUDIT_FILE.read_text(encoding="utf-8",
+                                           errors="replace").splitlines():
+                try:
+                    _r = json.loads(_ln)
+                except Exception:  # noqa: BLE001
+                    continue
+                if _r.get("event") != "playbook_preflight":
+                    continue
+                total += 1
+                if _r.get("ok"):
+                    ok += 1
+                else:
+                    rejected += 1
+                _rule = str(_r.get("rule") or "?")
+                rules[_rule] = int(rules.get(_rule) or 0) + 1
+                for _e in _r.get("errors") or []:
+                    _k = str(_e)[:120]
+                    errors[_k] = int(errors.get(_k) or 0) + 1
+        _val = {"preflight_total": total, "ok": ok, "rejected": rejected,
+                "reject_rate": (round(rejected / total, 4) if total else 0.0),
+                "top_rules": sorted(rules.items(), key=lambda x: -x[1])[:10],
+                "top_errors": sorted(errors.items(), key=lambda x: -x[1])[:10]}
+        _PB_STATS.update({"mtime": _mt, "val": _val})
+        return dict(_val)
+    except Exception:  # noqa: BLE001
+        return {"preflight_total": 0, "ok": 0, "rejected": 0,
+                "reject_rate": 0.0, "top_rules": [], "top_errors": []}
+
+
 def _playbook_validate(proposal: dict):
     """执行前强制按命令手册校验工具/参数；返回 (ok, errors, rule)。"""
     _p = proposal if isinstance(proposal, dict) else {}

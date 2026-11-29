@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.147"
+APP_VERSION = "2.16.148"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -16669,6 +16669,13 @@ def _app_health():
     checks["bg_errors"] = bool(_bg.get("ok"))
     _stc = _storage_consistency_snapshot()
     checks["storage_consistency"] = bool(_stc.get("ok"))
+    _pb_stats = {}
+    try:
+        from dgtf_super_agent.src.dgtf_arch.action_governor import (
+            playbook_stats as _pb_fn)
+        _pb_stats = _pb_fn()
+    except Exception:  # noqa: BLE001
+        _pb_stats = {}
     critical = ["engine_file", "dgtf_v2_modules", "self_feedback_loop",
                 "eml_memory", "fact_flow", "scheduler", "outputs_dir"]
     warnings = [k for k in ("api_key", "dsh_headless", "agent_daemon", "dsh_web",
@@ -16707,6 +16714,7 @@ def _app_health():
         "local_autonomy": _la or {"ok": False, "error": "status_unavailable"},
         "bg_errors": _bg,
         "storage_consistency": _stc,
+        "playbook": _pb_stats,
         "eml": _eml_status(),
         "mapping": {
             "engine_layers": "→ /api/chats /api/tasks /api/outputs/layers",
