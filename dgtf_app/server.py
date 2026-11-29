@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.172"
+APP_VERSION = "2.16.173"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -26844,6 +26844,52 @@ class Handler(BaseHTTPRequestHandler):
             _self_run = _sa_self_query_run(_payload_ur)
             if _self_run is not None:
                 return self._json(_self_run)
+            # ★ SA 窗口生命周期（非破坏性）：确定性进程内快路径。
+            try:
+                import re as _re_life
+                import time as _t_life
+                import uuid as _u_life
+                _task_life = str(_payload_ur.get("task") or "").strip()
+                _ml = _re_life.match(
+                    r"(最小化|还原|恢复|激活|显示|最大化)窗口\s*[：:]?\s*(.+)$",
+                    _task_life, _re_life.I)
+                if _ml:
+                    _act_map = {"最小化": "minimize", "还原": "restore",
+                                "恢复": "restore", "激活": "activate",
+                                "显示": "activate", "最大化": "maximize"}
+                    _act_life = _act_map[_ml.group(1)]
+                    _title_life = _ml.group(2).strip().strip("“”\"")
+                    from dgtf_super_agent.src import sa_desktop_mcp as _dm_life
+                    _res_life = _dm_life.DISPATCH["desktop_window"]({
+                        "action": _act_life, "title": _title_life})
+                    _ok_life = bool(_res_life.get("ok"))
+                    _now_life = _t_life.time()
+                    _run_life = {
+                        "id": "sa-" + _u_life.uuid4().hex[:10],
+                        "task": _task_life, "mode": "app_action",
+                        "kind": "app_action", "created": _now_life,
+                        "finished_at": _now_life,
+                        "status": "done" if _ok_life else "failed",
+                        "ticket_stage": "done", "owner": "deterministic",
+                        "final": ("窗口 %s 成功：%s" % (
+                            _act_life, _title_life) if _ok_life else
+                            "窗口 %s 失败：%s" % (_act_life,
+                                                _res_life.get("error") or "")),
+                        "backend": "sa_core",
+                        "stop_reason": "ok" if _ok_life else "window_error",
+                        "attempts": [],
+                        "plan": {"chain": ["desktop_window"],
+                                 "chosen": "desktop_window",
+                                 "reasons": ["window_lifecycle_inproc"]},
+                        "timeline": [], "dispatch_events": [], "arch": {},
+                        "evidence": [{"type": "window", "action": _act_life,
+                                      "title": _title_life,
+                                      "ok": _ok_life,
+                                      "state": _res_life.get("state")}],
+                    }
+                    return self._json({"ok": _ok_life, "run": _run_life})
+            except Exception:  # noqa: BLE001
+                pass
             # ★ SA Word 写/读：进程内 DISPATCH 直连，避免误选 shell/planner。
             try:
                 import re as _re_wd
