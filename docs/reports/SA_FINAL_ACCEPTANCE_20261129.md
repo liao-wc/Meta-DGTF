@@ -21,7 +21,7 @@ App Perf Budget：18 / 0 PASS
 
 ```text
 pytest dgtf_super_agent/tests -q
-→ 791 passed, 1 skipped, 32 subtests passed
+→ 792 passed, 1 skipped, 32 subtests passed
 
 Backend resilience：73 / 0
 MCP acceptance suite：4 / 4
@@ -106,6 +106,8 @@ SA 自主安装并使用：
 15 分钟并发 + MCP：47 samples / 0 errors，audit 4770 行
 15 分钟 soak + 健康巡检：49 samples / 0 errors，audit 5393 行
 MCP 能力后 15 分钟 soak：49 samples / 0 errors，audit 5795 行
+30 分钟联合压测：90 samples / 0 errors，audit 6335 行
+  （同期 MCP 20 连击 20/20，avg 1356ms；套件 7/7）
 并发执行器 burst 6 run_once：3/3 done，health ok
 GoalStore 4 进程 ×25：100/100 无丢失
 并发执行器 burst 6 run_once：3/3 done，health ok
@@ -120,7 +122,7 @@ GoalStore 丢失更新 → 全写跨进程锁
 tick 并行竞态 → 跨进程 tick 互斥
 MCP 内层/审批失败被当成功 → 语义修正
 reviewer 修复类误判 → 确定性认可
-reviewer 安装/生成类误判 → 确定性认可
+reviewer 安装/生成/写入/MCP 类误判 → 确定性认可
 fast_plan“的内容”补丁解析缺失 → 补正则
 goals.json 原子替换偶发 WinError5 → 重试+回退
 记忆主文件/教训索引并发丢写 → 跨进程锁
@@ -156,6 +158,8 @@ docs/reports/autonomy_mcp_code_repair_20261129.md
 docs/reports/mcp_file_tools_20261129.md
 docs/reports/mcp_browser_tabs_20261129.md
 docs/reports/mcp_browser_screenshot_20261129.md
+docs/reports/soak30_reviewer_write_20261129.md
+docs/reports/full_regression_mcp_20261129.md
 docs/reports/regression_latest.json
 ```
 
