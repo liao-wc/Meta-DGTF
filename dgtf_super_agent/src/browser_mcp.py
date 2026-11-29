@@ -26,7 +26,14 @@ def _client(timeout: int = 60) -> MCPClient:
     return MCPClient("browser", [str(EXE)], timeout=timeout)
 
 
-_SESSION = {"client": None, "lock": threading.Lock()}
+_SESSION = {"client": None, "lock": threading.Lock(), "tab_id": 1}
+
+
+def _tab(tab_id=None) -> int:
+    try:
+        return int(tab_id or _SESSION.get("tab_id") or 1)
+    except Exception:  # noqa: BLE001
+        return 1
 
 
 def _session_call(tool: str, args=None, timeout: int = 60) -> dict:
@@ -211,7 +218,8 @@ def creator_click_text(text: str, timeout: int = 60) -> dict:
         c.close()
 
 
-def goto(url: str, browser_id: int = 1, tab_id: int = 1) -> dict:
+def goto(url: str, browser_id: int = 1, tab_id: int = None) -> dict:
+    tab_id = _tab(tab_id)
     r = _session_call("tab_goto", {"browser_id": browser_id, "tab_id": tab_id,
                                    "url": str(url)})
     if not r.get("ok"):
@@ -227,8 +235,14 @@ def goto(url: str, browser_id: int = 1, tab_id: int = 1) -> dict:
                 r = r2
     if r.get("ok"):
         try:
+            res = r.get("result") or {}
+            if res.get("tab_id"):
+                _SESSION["tab_id"] = int(res["tab_id"])
+        except Exception:  # noqa: BLE001
+            pass
+        try:
             f = _session_call("tab_focus", {"browser_id": browser_id,
-                                            "tab_id": tab_id})
+                                            "tab_id": _tab(None)})
             r = dict(r)
             r["focused"] = bool(f.get("ok"))
         except Exception:  # noqa: BLE001
@@ -236,25 +250,54 @@ def goto(url: str, browser_id: int = 1, tab_id: int = 1) -> dict:
     return r
 
 
-def url(browser_id: int = 1, tab_id: int = 1) -> dict:
+def tabs(browser_id: int = 1) -> dict:
+    return _session_call("tabs_list", {"browser_id": browser_id})
+
+
+def new_tab(url: str, browser_id: int = 1) -> dict:
+    r = _session_call("tabs_new", {"browser_id": browser_id, "url": str(url)})
+    if r.get("ok"):
+        try:
+            res = r.get("result") or {}
+            if res.get("tab_id"):
+                _SESSION["tab_id"] = int(res["tab_id"])
+                _session_call("tab_focus", {"browser_id": browser_id,
+                                            "tab_id": int(res["tab_id"])})
+            r = dict(r)
+            r["current_tab"] = _SESSION["tab_id"]
+        except Exception:  # noqa: BLE001
+            pass
+    return r
+
+
+def close_tab(tab_id: int = None, browser_id: int = 1) -> dict:
+    tid = _tab(tab_id)
+    r = _session_call("tabs_close", {"browser_id": browser_id,
+                                     "tab_id": tid})
+    if r.get("ok") and tid == _SESSION.get("tab_id"):
+        _SESSION["tab_id"] = 1
+    return r
+
+
+def url(browser_id: int = 1, tab_id: int = None) -> dict:
     return _session_call("tab_url", {"browser_id": browser_id,
-                                     "tab_id": tab_id})
+                                     "tab_id": _tab(tab_id)})
 
 
-def dom(browser_id: int = 1, tab_id: int = 1) -> dict:
+def dom(browser_id: int = 1, tab_id: int = None) -> dict:
     return _session_call("dom_cua_get_visible_dom",
-                         {"browser_id": browser_id, "tab_id": tab_id})
+                         {"browser_id": browser_id, "tab_id": _tab(tab_id)})
 
 
-def click(node_id: str, browser_id: int = 1, tab_id: int = 1) -> dict:
+def click(node_id: str, browser_id: int = 1, tab_id: int = None) -> dict:
     return _session_call("dom_cua_click",
-                         {"browser_id": browser_id, "tab_id": tab_id,
+                         {"browser_id": browser_id, "tab_id": _tab(tab_id),
                           "node_id": str(node_id)})
 
 
-def type_text(text: str, browser_id: int = 1, tab_id: int = 1) -> dict:
+def type_text(text: str, browser_id: int = 1, tab_id: int = None) -> dict:
     return _session_call("dom_cua_type",
-                         {"browser_id": browser_id, "tab_id": tab_id,
+                         {"browser_id": browser_id, "tab_id": _tab(tab_id),
                           "text": str(text)})
 
 

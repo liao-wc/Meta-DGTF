@@ -59,6 +59,15 @@ TOOLS = [
     {"name": "sa_browser_url", "description": "Read the current real browser tab URL",
      "inputSchema": {"type": "object", "properties": {},
                      "additionalProperties": False}},
+    {"name": "sa_browser_tabs", "description": "List real browser tabs via Browser MCP",
+     "inputSchema": {"type": "object", "properties": {},
+                     "additionalProperties": False}},
+    {"name": "sa_browser_new_tab", "description": "Open a new real browser tab and focus it",
+     "inputSchema": {"type": "object", "properties": {"url": {"type": "string"}},
+                     "required": ["url"], "additionalProperties": False}},
+    {"name": "sa_browser_close_tab", "description": "Close a real browser tab by tab_id",
+     "inputSchema": {"type": "object", "properties": {"tab_id": {"type": "integer"}},
+                     "required": ["tab_id"], "additionalProperties": False}},
     {"name": "sa_remember", "description": "Write facts into SA long-term memory",
      "inputSchema": {"type": "object", "properties": {
          "domain": {"type": "string"},
@@ -330,6 +339,30 @@ def _sa_browser_url() -> dict:
         return {"ok": False, "error": str(exc)[:300]}
 
 
+def _sa_browser_tabs() -> dict:
+    try:
+        from . import browser_mcp
+        return browser_mcp.tabs()
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
+def _sa_browser_new_tab(url: str) -> dict:
+    try:
+        from . import browser_mcp
+        return browser_mcp.new_tab(str(url))
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
+def _sa_browser_close_tab(tab_id: int) -> dict:
+    try:
+        from . import browser_mcp
+        return browser_mcp.close_tab(int(tab_id))
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
 DISPATCH = {"sa_status": lambda a: _status(), "sa_facts": lambda a: _facts(),
             "sa_skills": lambda a: _skills(), "sa_persona": lambda a: _persona(),
             "sa_quality_gate": lambda a: _gate(a.get("path") or ""),
@@ -346,6 +379,11 @@ DISPATCH = {"sa_status": lambda a: _status(), "sa_facts": lambda a: _facts(),
             "sa_browser_page_type": lambda a: _sa_browser_page_type(
                 a.get("text") or ""),
             "sa_browser_url": lambda a: _sa_browser_url(),
+            "sa_browser_tabs": lambda a: _sa_browser_tabs(),
+            "sa_browser_new_tab": lambda a: _sa_browser_new_tab(
+                a.get("url") or ""),
+            "sa_browser_close_tab": lambda a: _sa_browser_close_tab(
+                a.get("tab_id") or 1),
             "sa_remember": lambda a: _remember(a.get("domain") or "general",
                                                a.get("facts") or {}, a.get("evidence") or []),
             "sa_journal": lambda a: _journal(a.get("limit") or 50),

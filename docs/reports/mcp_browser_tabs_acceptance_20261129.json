@@ -1,0 +1,19 @@
+{
+ "ok": true,
+ "tab1": {
+  "ok": true,
+  "tab_id": 2
+ },
+ "tab2": {
+  "ok": true,
+  "tab_id": 3
+ },
+ "tabs_after_first": 2,
+ "tabs_after_second": 3,
+ "tabs_after_close": 2,
+ "titles": [
+  "Example Domain",
+  "httpbin.org/html",
+  "Links"
+ ]
+}
