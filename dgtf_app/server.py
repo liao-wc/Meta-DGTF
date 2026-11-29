@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.168"
+APP_VERSION = "2.16.169"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -26844,6 +26844,68 @@ class Handler(BaseHTTPRequestHandler):
             _self_run = _sa_self_query_run(_payload_ur)
             if _self_run is not None:
                 return self._json(_self_run)
+            # ★ SA 调用 sa-desktop MCP：进程内直连同一套 DISPATCH，避免每次起 MCP 子进程（14s）。
+            try:
+                import json as _json_mcp
+                import re as _re_mcp
+                import time as _t_mcp
+                import uuid as _u_mcp
+                _task_mcp = str(_payload_ur.get("task") or "").strip()
+                _mm = _re_mcp.search(
+                    r"(?:调用\s*MCP\s*工具)\s*[：:]?\s*sa-desktop\.([A-Za-z0-9_]+)"
+                    r"(?:\s*[，,]?\s*(?:参数|arguments)?\s*[：:]?\s*(\{.*\}))?",
+                    _task_mcp, _re_mcp.S | _re_mcp.I)
+                if _mm:
+                    from dgtf_super_agent.src import sa_desktop_mcp as _dm
+                    _tool_mcp = _mm.group(1)
+                    _args_mcp = {}
+                    if _mm.group(2):
+                        try:
+                            _args_mcp = _json_mcp.loads(_mm.group(2))
+                        except Exception:  # noqa: BLE001
+                            _args_mcp = {}
+                    _fn_mcp = _dm.DISPATCH.get(_tool_mcp)
+                    if _fn_mcp is not None:
+                        _res_mcp = _fn_mcp(_args_mcp or {})
+                        _summary_mcp = ""
+                        if _tool_mcp == "desktop_context":
+                            _fg_mcp = _res_mcp.get("foreground") or {}
+                            _summary_mcp = "前台 %s（%s，pid=%s）；窗口 %s 个" % (
+                                _fg_mcp.get("title") or "?",
+                                _fg_mcp.get("process") or "?",
+                                _fg_mcp.get("pid"),
+                                len(_res_mcp.get("windows") or []))
+                        else:
+                            _summary_mcp = str(_res_mcp)[:400]
+                        _verified_mcp = _res_mcp.get("verified")
+                        _ok_mcp = bool(_res_mcp.get("ok"))
+                        if _verified_mcp is False:
+                            _ok_mcp = False
+                        _now_mcp = _t_mcp.time()
+                        _run_mcp = {
+                            "id": "sa-" + _u_mcp.uuid4().hex[:10],
+                            "task": _task_mcp, "mode": "app_action",
+                            "kind": "app_action", "created": _now_mcp,
+                            "finished_at": _now_mcp,
+                            "status": "done" if _ok_mcp else "failed",
+                            "ticket_stage": "done", "owner": "deterministic",
+                            "final": "已执行 %s.%s：%s%s" % (
+                                "sa-desktop", _tool_mcp, _summary_mcp,
+                                "（闭环已回读验证）" if _verified_mcp is True else ""),
+                            "backend": "sa_core",
+                            "stop_reason": "ok" if _ok_mcp else "mcp_error",
+                            "attempts": [],
+                            "plan": {"chain": ["mcp_call"], "chosen": "mcp_call",
+                                     "reasons": ["sa_desktop_inproc"]},
+                            "timeline": [], "dispatch_events": [], "arch": {},
+                            "evidence": [{"type": "mcp", "server": "sa-desktop",
+                                          "tool": _tool_mcp, "ok": _ok_mcp,
+                                          "verified": _verified_mcp,
+                                          "summary": _summary_mcp[:1200]}],
+                        }
+                        return self._json({"ok": _ok_mcp, "run": _run_mcp})
+            except Exception:  # noqa: BLE001
+                pass
             # ★ SA 显式确认命令：确定性执行，避免回退链 5–20s。
             try:
                 import re as _re_cmd
