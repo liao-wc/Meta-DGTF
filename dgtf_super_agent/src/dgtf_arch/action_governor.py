@@ -878,6 +878,7 @@ def playbook_stats() -> dict:
         if _PB_STATS.get("val") and _PB_STATS.get("mtime") == _mt:
             return dict(_PB_STATS["val"])
         total = ok = rejected = 0
+        _bg = _fg = 0
         rules, errors = {}, {}
         if AUDIT_FILE.is_file():
             for _ln in AUDIT_FILE.read_text(encoding="utf-8",
@@ -893,12 +894,22 @@ def playbook_stats() -> dict:
                     ok += 1
                 else:
                     rejected += 1
+                if str(_r.get("path") or "") == "foreground":
+                    _fg += 1
+                elif str(_r.get("path") or "") == "background":
+                    _bg += 1
                 _rule = str(_r.get("rule") or "?")
                 rules[_rule] = int(rules.get(_rule) or 0) + 1
                 for _e in _r.get("errors") or []:
                     _k = str(_e)[:120]
                     errors[_k] = int(errors.get(_k) or 0) + 1
         _val = {"preflight_total": total, "ok": ok, "rejected": rejected,
+                "background": _bg, "foreground": _fg,
+                "path_classified": _bg + _fg,
+                "background_rate": (round(_bg / (_bg + _fg), 4)
+                                    if (_bg + _fg) else 0.0),
+                "foreground_rate": (round(_fg / (_bg + _fg), 4)
+                                    if (_bg + _fg) else 0.0),
                 "reject_rate": (round(rejected / total, 4) if total else 0.0),
                 "top_rules": sorted(rules.items(), key=lambda x: -x[1])[:10],
                 "top_errors": sorted(errors.items(), key=lambda x: -x[1])[:10]}
@@ -907,6 +918,21 @@ def playbook_stats() -> dict:
     except Exception:  # noqa: BLE001
         return {"preflight_total": 0, "ok": 0, "rejected": 0,
                 "reject_rate": 0.0, "top_rules": [], "top_errors": []}
+
+
+def _execution_path(proposal: dict) -> str:
+    """判断本次执行是后台原生路径还是前台截图/坐标路径。"""
+    _t = str((proposal or {}).get("tool") or "")
+    _a = ((proposal or {}).get("args") or {})
+    _fg_mcp = {"desktop_capture", "desktop_ocr", "desktop_click",
+               "desktop_type", "desktop_hotkey", "sa_browser_screenshot"}
+    if _t == "mcp_call":
+        return "foreground" if str(_a.get("tool") or "") in _fg_mcp \
+            else "background"
+    if _t in ("screen_capture", "screen_ocr", "mouse_click",
+              "keyboard_hotkey", "keyboard_type", "vision_click"):
+        return "foreground"
+    return "background"
 
 
 def _playbook_validate(proposal: dict):
@@ -1927,6 +1953,7 @@ def handle(task: str, ctx: dict):
         _audit({"event": "playbook_preflight",
                 "tool": str(proposal.get("tool") or ""),
                 "rule": _pb_rule, "ok": _pb_ok,
+                "path": _execution_path(proposal),
                 "errors": list(_pb_errs)[:4],
                 "task": str(text)[:300],
                 "session": str((ctx or {}).get("session_id") or "")})

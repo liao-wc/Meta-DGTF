@@ -1,40 +1,51 @@
 {
  "schema": "meta_dgtf.playbook_stats.v1",
- "preflight_total": 41,
- "ok": 40,
+ "preflight_total": 306,
+ "ok": 305,
  "rejected": 1,
- "reject_rate": 0.0244,
+ "reject_rate": 0.0033,
+ "background": 3,
+ "foreground": 0,
+ "background_rate": 1.0,
  "top_rules": [
   [
    "core:keyboard_hotkey",
-   10
-  ],
-  [
-   "core:window_list",
-   8
+   63
   ],
   [
    "desktop_run",
-   7
+   62
+  ],
+  [
+   "core:window_list",
+   57
   ],
   [
    "core:window_focus",
-   6
+   48
   ],
   [
    "sa_file_write",
-   4
+   36
   ],
   [
    "core:mouse_click",
-   3
+   24
   ],
   [
    "core:window_close",
+   12
+  ],
+  [
+   "desktop_context",
    2
   ],
   [
    "sa-desktop/desktop_ui_get_text",
+   1
+  ],
+  [
+   "core:ui_tree",
    1
   ]
  ],
