@@ -55,6 +55,18 @@ try:
 except Exception:  # noqa: BLE001
     out["desktop_chain"] = {"ok": False, "stderr": (p.stderr or "")[:300]}
 
+p = run_script([str(ROOT / "scripts" / "desktop_uia_acceptance.py")])
+try:
+    d = json.loads((ROOT / "docs" / "reports" /
+                    "desktop_uia_acceptance_20261129.json").read_text(
+                        encoding="utf-8"))
+    out["desktop_uia"] = {"ok": bool(d.get("ok")),
+                          "tree_count": d.get("tree_count"),
+                          "set_method": d.get("set_method")}
+except Exception:  # noqa: BLE001
+    out["desktop_uia"] = {"ok": False,
+                          "stderr": (p.stderr or "")[:300]}
+
 out["ok"] = all(v.get("ok") for v in out.values() if isinstance(v, dict))
 dst = ROOT / "docs" / "reports" / "mcp_acceptance_suite_20261129.json"
 dst.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")

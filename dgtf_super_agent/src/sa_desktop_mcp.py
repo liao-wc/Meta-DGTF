@@ -121,9 +121,229 @@ def _shell(args):
     return _sa("运行命令：" + cmd)
 
 
+# ── 原生控制：Windows UI Automation / 进程（非截屏） ──────────────
+def _uia():
+    try:
+        import uiautomation as auto
+        return auto
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _find_window(title: str):
+    auto = _uia()
+    if auto is None:
+        return None, "uiautomation_unavailable"
+    low = str(title or "").strip().lower()
+    try:
+        root = auto.GetRootControl()
+        for w in root.GetChildren():
+            try:
+                if low and low in str(w.Name or "").lower():
+                    return w, ""
+            except Exception:  # noqa: BLE001
+                continue
+    except Exception as exc:  # noqa: BLE001
+        return None, "%s: %s" % (type(exc).__name__, str(exc)[:160])
+    return None, "window_not_found"
+
+
+def _ctrl_info(c) -> dict:
+    try:
+        r = c.BoundingRectangle
+        rect = [int(r.left), int(r.top), int(r.right), int(r.bottom)]
+    except Exception:  # noqa: BLE001
+        rect = []
+    return {"name": str(c.Name or "")[:200],
+            "type": str(c.ControlTypeName or ""),
+            "automation_id": str(c.AutomationId or ""),
+            "class": str(c.ClassName or ""), "rect": rect}
+
+
+def _ui_find(win, name="", automation_id="", control_type=""):
+    want_n = str(name or "").lower()
+    want_a = str(automation_id or "").lower()
+    want_t = str(control_type or "").lower()
+
+    def walk(c, depth):
+        if depth <= 0:
+            return None
+        try:
+            children = c.GetChildren()
+        except Exception:  # noqa: BLE001
+            return None
+        for ch in children:
+            try:
+                n = str(ch.Name or "").lower()
+                a = str(ch.AutomationId or "").lower()
+                t = str(ch.ControlTypeName or "").lower()
+                if ((want_n and want_n in n) or (want_a and want_a == a)
+                        or (want_t and want_t in t and not want_n and not want_a)):
+                    return ch
+            except Exception:  # noqa: BLE001
+                pass
+            got = walk(ch, depth - 1)
+            if got is not None:
+                return got
+        return None
+
+    return walk(win, 14)
+
+
+def _ui_tree(args):
+    title = str(args.get("title") or "").strip()
+    depth = max(1, min(8, int(args.get("depth") or 4)))
+    limit = max(1, min(500, int(args.get("limit") or 200)))
+    win, err = _find_window(title)
+    if win is None:
+        return {"ok": False, "error": err, "title": title}
+    rows = []
+
+    def walk(c, d):
+        if d <= 0 or len(rows) >= limit:
+            return
+        try:
+            children = c.GetChildren()
+        except Exception:  # noqa: BLE001
+            return
+        for ch in children:
+            if len(rows) >= limit:
+                return
+            rows.append(_ctrl_info(ch))
+            walk(ch, d - 1)
+
+    walk(win, depth)
+    return {"ok": True, "window": str(win.Name or title)[:200],
+            "count": len(rows), "controls": rows}
+
+
+def _ui_get_text(args):
+    title = str(args.get("title") or "").strip()
+    win, err = _find_window(title)
+    if win is None:
+        return {"ok": False, "error": err, "title": title}
+    name = str(args.get("name") or "")
+    aid = str(args.get("automation_id") or "")
+    ctrl = _ui_find(win, name=name, automation_id=aid) if (name or aid) else None
+    if ctrl is None:
+        ctrl = (_ui_find(win, control_type="document")
+                or _ui_find(win, control_type="edit") or win)
+    try:
+        text = str(ctrl.GetValuePattern().Value or "")
+    except Exception:  # noqa: BLE001
+        try:
+            text = str(ctrl.GetTextPattern().DocumentRange.GetText(20000) or "")
+        except Exception:  # noqa: BLE001
+            text = str(ctrl.Name or "")
+    return {"ok": True, "text": text[:20000], "control": _ctrl_info(ctrl)}
+
+
+def _ui_set_text(args):
+    title = str(args.get("title") or "").strip()
+    text = str(args.get("text") or "")
+    win, err = _find_window(title)
+    if win is None:
+        return {"ok": False, "error": err, "title": title}
+    name = str(args.get("name") or "")
+    aid = str(args.get("automation_id") or "")
+    ctrl = _ui_find(win, name=name, automation_id=aid) if (name or aid) else None
+    if ctrl is None:
+        ctrl = (_ui_find(win, control_type="edit")
+                or _ui_find(win, control_type="document"))
+    if ctrl is None:
+        return {"ok": False, "error": "editable_control_not_found"}
+    try:
+        ctrl.GetValuePattern().SetValue(text)
+        return {"ok": True, "method": "ValuePattern",
+                "control": _ctrl_info(ctrl)}
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        ctrl.SetFocus()
+        ctrl.SendKeys("{Ctrl}a", waitTime=0.05)
+        ctrl.SendKeys(text, waitTime=0.03)
+        return {"ok": True, "method": "SendKeys", "control": _ctrl_info(ctrl)}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (
+            type(exc).__name__, str(exc)[:200])}
+
+
+def _ui_click(args):
+    title = str(args.get("title") or "").strip()
+    win, err = _find_window(title)
+    if win is None:
+        return {"ok": False, "error": err, "title": title}
+    ctrl = _ui_find(win, name=str(args.get("name") or ""),
+                    automation_id=str(args.get("automation_id") or ""))
+    if ctrl is None:
+        return {"ok": False, "error": "control_not_found"}
+    try:
+        ctrl.GetInvokePattern().Invoke()
+        return {"ok": True, "method": "InvokePattern", "control": _ctrl_info(ctrl)}
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        ctrl.Click()
+        return {"ok": True, "method": "Click", "control": _ctrl_info(ctrl)}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "%s: %s" % (
+            type(exc).__name__, str(exc)[:200])}
+
+
+def _process(args):
+    import psutil
+    action = str(args.get("action") or "list").strip().lower()
+    if action == "list":
+        rows = []
+        for p in psutil.process_iter(["pid", "name", "exe"]):
+            try:
+                rows.append(p.info)
+            except Exception:  # noqa: BLE001
+                pass
+        return {"ok": True, "count": len(rows), "processes": rows[:300]}
+    if action == "start":
+        import subprocess
+        exe = str(args.get("exe") or "").strip()
+        if not exe:
+            return {"ok": False, "error": "exe_required"}
+        argv = [exe]
+        if isinstance(args.get("args"), list):
+            argv += [str(x) for x in args["args"]]
+        p = subprocess.Popen(argv, shell=False)
+        return {"ok": True, "pid": p.pid, "argv": argv}
+    if action == "stop":
+        pid = int(args.get("pid") or 0)
+        if not pid:
+            return {"ok": False, "error": "pid_required"}
+        try:
+            psutil.Process(pid).terminate()
+            return {"ok": True, "pid": pid, "action": "terminate"}
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": "%s: %s" % (
+                type(exc).__name__, str(exc)[:200])}
+    return {"ok": False, "error": "unknown_action"}
+
+
 def _register():
     rows = [
         ("desktop_windows", "列出本机窗口", {}, (), _windows),
+        ("desktop_ui_tree", "UI Automation 读取窗口控件树（非截屏）",
+         {"title": {"type": "string"}, "depth": {"type": "integer"},
+          "limit": {"type": "integer"}}, ("title",), _ui_tree),
+        ("desktop_ui_get_text", "UI Automation 直接读取控件文本",
+         {"title": {"type": "string"}, "name": {"type": "string"},
+          "automation_id": {"type": "string"}}, ("title",), _ui_get_text),
+        ("desktop_ui_set_text", "UI Automation 直接设置控件文本",
+         {"title": {"type": "string"}, "name": {"type": "string"},
+          "automation_id": {"type": "string"}, "text": {"type": "string"}},
+         ("title", "text"), _ui_set_text),
+        ("desktop_ui_click", "UI Automation 直接点击控件",
+         {"title": {"type": "string"}, "name": {"type": "string"},
+          "automation_id": {"type": "string"}}, ("title",), _ui_click),
+        ("desktop_process", "原生进程列表/启动/停止",
+         {"action": {"type": "string"}, "exe": {"type": "string"},
+          "args": {"type": "array", "items": {"type": "string"}},
+          "pid": {"type": "integer"}}, ("action",), _process),
         ("desktop_focus", "聚焦/激活窗口", {"title": {"type": "string"}},
          ("title",), _focus),
         ("desktop_click", "鼠标点击屏幕坐标",
@@ -156,11 +376,25 @@ _register()
 
 
 def _reply(obj):
-    sys.stdout.write(json.dumps(obj, ensure_ascii=False) + "\n")
-    sys.stdout.flush()
+    try:
+        text = json.dumps(obj, ensure_ascii=False)
+    except Exception:  # noqa: BLE001
+        text = json.dumps(obj, ensure_ascii=True)
+    try:
+        sys.stdout.write(text + "\n")
+        sys.stdout.flush()
+    except UnicodeEncodeError:
+        sys.stdout.write(json.dumps(obj, ensure_ascii=True) + "\n")
+        sys.stdout.flush()
 
 
 def main():
+    try:
+        sys.stdin.reconfigure(encoding="utf-8", errors="replace")
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:  # noqa: BLE001
+        pass
     for line in sys.stdin:
         line = line.strip()
         if not line:

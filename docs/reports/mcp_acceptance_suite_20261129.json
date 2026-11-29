@@ -1,7 +1,7 @@
 {
  "external_client": {
   "ok": true,
-  "tools": 11
+  "tools": 16
  },
  "app_sa": {
   "ok": true,
@@ -9,11 +9,16 @@
  },
  "app_desktop": {
   "ok": true,
-  "count": 15
+  "count": 20
  },
  "desktop_chain": {
   "ok": true,
   "ocr_token": true
+ },
+ "desktop_uia": {
+  "ok": true,
+  "tree_count": 49,
+  "set_method": "ValuePattern"
  },
  "ok": true
 }
