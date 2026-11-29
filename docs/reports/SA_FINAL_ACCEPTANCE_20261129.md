@@ -21,7 +21,7 @@ App Perf Budget：18 / 0 PASS
 
 ```text
 pytest dgtf_super_agent/tests -q
-→ 792 passed, 1 skipped, 32 subtests passed
+→ 794 passed, 1 skipped, 32 subtests passed
 
 Backend resilience：73 / 0
 MCP acceptance suite：4 / 4
@@ -155,6 +155,8 @@ docs/reports/full_regression_soak_20261129.md
 docs/reports/mcp_browser_nav_20261129.md
 docs/reports/app_ui_e2e_sa_mcp_20261129.md
 docs/reports/app_ui_e2e_internet_20261129.md
+docs/reports/app_ui_ro_mcp_workspace_20261129.md
+docs/reports/mcp_read_permission_20261129.md
 docs/reports/app_ui_storage_acceptance_20261129.md
 docs/reports/autonomy_self_mcp_20261129.md
 docs/reports/autonomy_self_mcp_write_20261129.md
@@ -176,6 +178,7 @@ docs/reports/regression_latest.json
 - 部分 UI 流程以 API + headless 浏览器验证，不等于全 UI 手工覆盖。
 - App 概览存储一致性行已经真实无头 Edge 验证（含 goals/memory/audit 读数）。
 - 存储一致性读数来自 latest 报告，超过 1 小时会标 stale。
-- reviewer 已对修复/安装/生成/MCP 四类做确定性认可，其余仍会走模型评审。
+- reviewer 已对修复/安装/生成/写入/MCP 五类做确定性认可，其余仍会走模型评审。
+- 只读 MCP 在 workspace-write 下可用；execute/shell 类仍要求全权限。
 - 失败/拒绝/审批暂停均保留原始记录，不伪造成功率。
 ```
