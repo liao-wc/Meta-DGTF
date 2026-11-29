@@ -18,7 +18,8 @@ def main() -> int:
     cfg_path = Path(sys.argv[1] if len(sys.argv) > 1 else "configs/mcp_desktop.json")
     tool = sys.argv[2] if len(sys.argv) > 2 else "desktop_windows"
     args = json.loads(sys.argv[3] if len(sys.argv) > 3 else "{}")
-    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))["servers"]["sa-desktop"]
+    servers = json.loads(cfg_path.read_text(encoding="utf-8"))["servers"]
+    cfg = servers.get("sa-desktop") or next(iter(servers.values()))
     cmd = [cfg["command"], *(cfg.get("args") or [])]
     p = subprocess.Popen(cmd, cwd=cfg.get("cwd") or ".",
                          stdin=subprocess.PIPE, stdout=subprocess.PIPE,

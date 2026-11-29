@@ -44,10 +44,13 @@ quick 回归：5 / 5（含 health patrol）
 ```text
 外部 MCP 客户端：11 工具（独立进程、无 SA import）
 App /api/agent/mcp/test：
-  SA MCP Server：27 工具
+  SA MCP Server：31 工具（含通用浏览器接管）
   桌面 MCP Server：15 工具
 App 内 SA 原生 mcp_call：
   真实窗口列表 / 桌面命令 / 互联网调用均可
+MCP 浏览器接管：
+  sa_browser_goto 在真实 Edge 打开 Example Domain
+  （无标签时自动 tabs_new 新建受控标签）
 ```
 
 ## 6. 互联网外部连接

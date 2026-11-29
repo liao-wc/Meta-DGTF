@@ -174,8 +174,19 @@ def creator_click_text(text: str, timeout: int = 60) -> dict:
 
 
 def goto(url: str, browser_id: int = 1, tab_id: int = 1) -> dict:
-    return call("tab_goto", {"browser_id": browser_id, "tab_id": tab_id,
-                             "url": str(url)})
+    r = call("tab_goto", {"browser_id": browser_id, "tab_id": tab_id,
+                          "url": str(url)})
+    if r.get("ok"):
+        return r
+    # 新 MCP 会话没有既有标签时，新建一个受控标签（标签作用域随会话）。
+    if "does not exist" in str(r.get("result") or r.get("raw") or ""):
+        r2 = call("tabs_new", {"browser_id": browser_id, "url": str(url)})
+        if r2.get("ok"):
+            out = dict(r2)
+            out["opened_by"] = "tabs_new"
+            return out
+        r = r2
+    return r
 
 
 def dom(browser_id: int = 1, tab_id: int = 1) -> dict:
