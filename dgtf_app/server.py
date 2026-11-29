@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.166"
+APP_VERSION = "2.16.167"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -26844,10 +26844,94 @@ class Handler(BaseHTTPRequestHandler):
             _self_run = _sa_self_query_run(_payload_ur)
             if _self_run is not None:
                 return self._json(_self_run)
+            # ★ SA 窗口列举：在直连运行时之前确定性处理，避免长句落 LLM 超时。
+            try:
+                import re as _re_w2
+                import time as _t_w2
+                import uuid as _u_w2
+                _task_w2 = str(_payload_ur.get("task") or "").strip()
+                if _re_w2.search(r"(窗口列表|列出.{0,12}窗口|看看.{0,8}窗口|"
+                                 r"查看.{0,12}窗口|有哪些窗口|可见窗口)",
+                                 _task_w2):
+                    from dgtf_super_agent.src.dgtf_arch.action_governor import (
+                        handle as _h_w2)
+                    _rw2 = _h_w2("看看当前有哪些窗口", {
+                        "permission": str(_payload_ur.get("permission")
+                                          or "danger-full-access"),
+                        "root": str(Path(__file__).resolve().parent.parent),
+                        "session_id": str(_payload_ur.get("local_session_id")
+                                          or "current")})
+                    _now_w2 = _t_w2.time()
+                    _rid_w2 = "sa-" + _u_w2.uuid4().hex[:10]
+                    _run_w2 = {
+                        "id": _rid_w2, "task": _task_w2,
+                        "mode": "app_action", "kind": "app_action",
+                        "created": _now_w2, "finished_at": _now_w2,
+                        "status": "done" if (_rw2 or {}).get("ok") else "failed",
+                        "ticket_stage": "done", "owner": "deterministic",
+                        "final": str((_rw2 or {}).get("answer") or ""),
+                        "backend": "sa_core",
+                        "stop_reason": str((_rw2 or {}).get("stop_reason") or "ok"),
+                        "attempts": (_rw2 or {}).get("attempts") or [],
+                        "plan": {"chain": ["window_list"],
+                                 "chosen": "window_list",
+                                 "reasons": ["deterministic_window_list"]},
+                        "timeline": [], "dispatch_events": [], "arch": {},
+                        "evidence": (_rw2 or {}).get("evidence") or [],
+                    }
+                    return self._json({"ok": bool((_rw2 or {}).get("ok")),
+                                       "run": _run_w2})
+            except Exception:  # noqa: BLE001
+                pass
             # 统一行动运行时：规则/LLM/联动/fallback + trace。
             _dir_run = _sa_direct_capability_run(_payload_ur)
             if _dir_run is not None:
                 return self._json(_dir_run)
+            # 确定性窗口列举：长句/短句都不该落到 LLM 工具链等 25s。
+            try:
+                from dgtf_super_agent.src.dgtf_arch.action_governor import (
+                    fast_plan as _fp_win, handle as _h_win)
+                _task_win = str(_payload_ur.get("task") or "").strip()
+                _pl_win = _fp_win(_task_win)
+                import re as _re_win
+                _is_win = bool(_re_win.search(
+                    r"(窗口列表|列出.{0,12}窗口|看看.{0,8}窗口|查看.{0,12}窗口|"
+                    r"有哪些窗口|可见窗口)", _task_win))
+                if ((_pl_win and str(_pl_win.get("tool") or "") == "window_list")
+                        or _is_win):
+                    import time as _t_win
+                    import uuid as _u_win
+                    _exec_win = (_task_win if (_pl_win and str(
+                        _pl_win.get("tool") or "") == "window_list")
+                        else "看看当前有哪些窗口")
+                    _rw = _h_win(_exec_win, {
+                        "permission": str(_payload_ur.get("permission")
+                                          or "danger-full-access"),
+                        "root": str(Path(__file__).resolve().parent.parent),
+                        "session_id": str(_payload_ur.get("local_session_id")
+                                          or "current")})
+                    _rid_w = "sa-" + _u_win.uuid4().hex[:10]
+                    _now_w = _t_win.time()
+                    _run_w = {
+                        "id": _rid_w, "task": _task_win,
+                        "mode": "app_action", "kind": "app_action",
+                        "created": _now_w, "finished_at": _now_w,
+                        "status": "done" if (_rw or {}).get("ok") else "failed",
+                        "ticket_stage": "done", "owner": "deterministic",
+                        "final": str((_rw or {}).get("answer") or ""),
+                        "backend": "sa_core",
+                        "stop_reason": str((_rw or {}).get("stop_reason") or "ok"),
+                        "attempts": (_rw or {}).get("attempts") or [],
+                        "plan": {"chain": ["window_list"],
+                                 "chosen": "window_list",
+                                 "reasons": ["deterministic_window_list"]},
+                        "timeline": [], "dispatch_events": [], "arch": {},
+                        "evidence": (_rw or {}).get("evidence") or [],
+                    }
+                    return self._json({"ok": bool((_rw or {}).get("ok")),
+                                       "run": _run_w})
+            except Exception:  # noqa: BLE001
+                pass
             try:
                 from dgtf_super_agent.src.dgtf_arch.action_runtime import (
                     ActionRuntime as _ART_ur, looks_like_control as _looks_ctrl)

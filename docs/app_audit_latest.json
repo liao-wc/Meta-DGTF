@@ -1,99 +1,119 @@
 {
  "ok": false,
  "app": "https://127.0.0.1:8765",
- "ts": 1795990896.3991156,
+ "ts": 1795992841.3009887,
  "n": 64,
  "fails": [
-  "UI 自动化回归: \\n跑完 / 浅跑\\n86 / 127 · 213 轮可判\\n账户余额\\n¥9.63\\n动态后端路由\\n证据 docs/capability_pareto_n15_20261102.json · 2026-11-02 19:05 · n 15/15 · 预算档 quality · 本地不可用\\n深链\"\n  },\n  {\n   \"name\": \"读数台首行未被"
+  "无 token /api/health 被拒绝: code=None",
+  "GET /api/health: code=401 17872ms",
+  "GET /api/config: code=401 46ms",
+  "GET /api/dashboard: code=401 16ms",
+  "GET /api/tasks: code=401 13ms",
+  "GET /api/agent/knowledge: code=401 15ms",
+  "GET /api/agent/hot-topics: code=401 13ms",
+  "GET /api/status/activity: code=401 13ms",
+  "GET /api/status/sidebar: code=401 14ms",
+  "GET /api/schedule/v2: code=401 16ms",
+  "GET /api/schedule/v2/online: code=401 14ms",
+  "GET /api/schedule/v2/pareto: code=401 17ms",
+  "GET /api/schedule/policy: code=401 30ms",
+  "GET /api/dsh/guard: code=401 14ms",
+  "GET /api/dsh/proposals: code=401 14ms",
+  "GET /api/dsh/health: code=401 14ms",
+  "路径穿越拦截 /api/agent/knowledge/pdf: code=401",
+  "路径穿越拦截 /api/agent/knowledge/pdf: code=401",
+  "路径穿越拦截 /api/archive/..%2FREADME.md: code=401",
+  "App 冷启动预算 ≤ 10s: Command '['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\pythonw.exe', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\app_startup_budget_check.py', '--budget'",
+  "雷达质量轴 = 真实 ready_rate: quality=None ready=None",
+  "UI 自动化回归:   },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash-stats\"\n  },\n  {\n   \"name\": \"读数台内容正常\",\n   \"ok\": true,\n   \"detail\": \"深究轮次\\n558\\n近 7 天 / 30 天\\n55 / 262\\n产物文件\\n1518 份 ·",
+  "V2 auto-apply dry-run: HTTPError: HTTP Error 401: Unauthorized"
  ],
- "warnings": [
-  "V2 自动策略按设计冻结：自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
- ],
+ "warnings": [],
  "checks": [
   {
    "name": "无 token /api/health 被拒绝",
-   "ok": true,
-   "detail": "code=401"
+   "ok": false,
+   "detail": "code=None"
   },
   {
    "name": "GET /api/health",
-   "ok": true,
-   "detail": "code=200 19ms"
+   "ok": false,
+   "detail": "code=401 17872ms"
   },
   {
    "name": "GET /api/config",
-   "ok": true,
-   "detail": "code=200 1641ms"
+   "ok": false,
+   "detail": "code=401 46ms"
   },
   {
    "name": "GET /api/dashboard",
-   "ok": true,
-   "detail": "code=200 3279ms"
+   "ok": false,
+   "detail": "code=401 16ms"
   },
   {
    "name": "GET /api/tasks",
-   "ok": true,
-   "detail": "code=200 68ms"
+   "ok": false,
+   "detail": "code=401 13ms"
   },
   {
    "name": "GET /api/agent/knowledge",
-   "ok": true,
-   "detail": "code=200 77ms"
+   "ok": false,
+   "detail": "code=401 15ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
-   "ok": true,
-   "detail": "code=200 48ms"
+   "ok": false,
+   "detail": "code=401 13ms"
   },
   {
    "name": "GET /api/status/activity",
-   "ok": true,
-   "detail": "code=200 390ms"
+   "ok": false,
+   "detail": "code=401 13ms"
   },
   {
    "name": "GET /api/status/sidebar",
-   "ok": true,
-   "detail": "code=200 1966ms"
+   "ok": false,
+   "detail": "code=401 14ms"
   },
   {
    "name": "GET /api/schedule/v2",
-   "ok": true,
-   "detail": "code=200 74ms"
+   "ok": false,
+   "detail": "code=401 16ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
-   "ok": true,
-   "detail": "code=200 1272ms"
+   "ok": false,
+   "detail": "code=401 14ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
-   "ok": true,
-   "detail": "code=200 369ms"
+   "ok": false,
+   "detail": "code=401 17ms"
   },
   {
    "name": "GET /api/schedule/policy",
-   "ok": true,
-   "detail": "code=200 15ms"
+   "ok": false,
+   "detail": "code=401 30ms"
   },
   {
    "name": "GET /api/dsh/guard",
-   "ok": true,
-   "detail": "code=200 57ms"
+   "ok": false,
+   "detail": "code=401 14ms"
   },
   {
    "name": "GET /api/dsh/proposals",
-   "ok": true,
-   "detail": "code=200 247ms"
+   "ok": false,
+   "detail": "code=401 14ms"
   },
   {
    "name": "GET /api/dsh/health",
-   "ok": true,
-   "detail": "code=200 178ms"
+   "ok": false,
+   "detail": "code=401 14ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.16.164-quick-cloud"
+   "detail": "2.16.166-revert-normal"
   },
   {
    "name": "GET /static/index.html",
@@ -117,18 +137,18 @@
   },
   {
    "name": "路径穿越拦截 /api/agent/knowledge/pdf",
-   "ok": true,
-   "detail": "code=404"
+   "ok": false,
+   "detail": "code=401"
   },
   {
    "name": "路径穿越拦截 /api/agent/knowledge/pdf",
-   "ok": true,
-   "detail": "code=404"
+   "ok": false,
+   "detail": "code=401"
   },
   {
    "name": "路径穿越拦截 /api/archive/..%2FREADME.md",
-   "ok": true,
-   "detail": "code=404"
+   "ok": false,
+   "detail": "code=401"
   },
   {
    "name": "无 running/queued 任务",
@@ -138,7 +158,7 @@
   {
    "name": "无待处理提案（知识复评除外）",
    "ok": true,
-   "detail": "pending=0 knowledge=2"
+   "detail": "pending=0 knowledge=0"
   },
   {
    "name": "本地模型服务 /health",
@@ -263,17 +283,17 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "\"error\": \"\",\n   \"sha256\": \"93ff3ea078fb858718eee5944d17b276673888b4c8f238550951bcaba60f420b\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 109833,\n   \"error\": \"\",\n   \"sha256\": \"d724095ba42a040c5e42bd62215748bf655014b337e04b5c371b196070abfc63\"\n  },\n  {\n   \"file\": \"dgtf_a"
+   "detail": "\"error\": \"\",\n   \"sha256\": \"93ff3ea078fb858718eee5944d17b276673888b4c8f238550951bcaba60f420b\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 109841,\n   \"error\": \"\",\n   \"sha256\": \"f2a8d8a111cfbf9295c7f81a646c8bc94c14fba93c65926268c7a6b88bac2782\"\n  },\n  {\n   \"file\": \"dgtf_a"
   },
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.164\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.164\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.164\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
+   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.166\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.166\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.166\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
   },
   {
    "name": "App 冷启动预算 ≤ 10s",
-   "ok": true,
-   "detail": "startup=9.11s"
+   "ok": false,
+   "detail": "Command '['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\pythonw.exe', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\app_startup_budget_check.py', '--budget'"
   },
   {
    "name": "App 启动预算检查脚本存在",
@@ -283,7 +303,7 @@
   {
    "name": "App 静态资源预算",
    "ok": true,
-   "detail": "app.js=1156957B/227.3ms"
+   "detail": "app.js=1156957B/74.6ms"
   },
   {
    "name": "App 静态预算检查脚本存在",
@@ -292,8 +312,8 @@
   },
   {
    "name": "雷达质量轴 = 真实 ready_rate",
-   "ok": true,
-   "detail": "quality=8.8 ready=8.8"
+   "ok": false,
+   "detail": "quality=None ready=None"
   },
   {
    "name": "外部工具 ffmpeg",
@@ -313,7 +333,7 @@
   {
    "name": "UI 自动化回归",
    "ok": false,
-   "detail": "\\n跑完 / 浅跑\\n86 / 127 · 213 轮可判\\n账户余额\\n¥9.63\\n动态后端路由\\n证据 docs/capability_pareto_n15_20261102.json · 2026-11-02 19:05 · n 15/15 · 预算档 quality · 本地不可用\\n深链\"\n  },\n  {\n   \"name\": \"读数台首行未被滚动容器裁掉\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"无浏览器 SEVERE 错误\",\n   \"ok\": false,\n   \"detail\": \"[{\\\"level\\\":"
+   "detail": "  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash-stats\"\n  },\n  {\n   \"name\": \"读数台内容正常\",\n   \"ok\": true,\n   \"detail\": \"深究轮次\\n558\\n近 7 天 / 30 天\\n55 / 262\\n产物文件\\n1518 份 · 89.7 MB\\n累计调用\\n9,763 次\\n累计 token\\n62.45 M · 223/558 轮有读数\\n跑完 / 浅跑\\n86 / 127 · 213 轮可判\\n账户余额\\n¥9.02\\n动态后端路由\\n证据 docs/cap"
   },
   {
    "name": "_app_err_8765.log 无 Traceback",
@@ -327,8 +347,8 @@
   },
   {
    "name": "V2 auto-apply dry-run",
-   "ok": true,
-   "detail": "自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
+   "ok": false,
+   "detail": "HTTPError: HTTP Error 401: Unauthorized"
   }
  ]
 }
