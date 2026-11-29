@@ -5,7 +5,8 @@ import json, subprocess, sys, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TARGET = ROOT / "tmp" / "mcp_uia_accept.txt"
+TARGET = ROOT / "tmp" / ("mcp_uia_accept_%s.txt"
+                          % time.strftime("%H%M%S"))
 TOKEN = "UIA_ACCEPT_OK"
 TARGET.parent.mkdir(parents=True, exist_ok=True)
 TARGET.write_text("UIA_ACCEPT_ORIGINAL", encoding="utf-8")

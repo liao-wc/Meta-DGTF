@@ -27,8 +27,8 @@
  },
  "desktop_record": {
   "ok": true,
-  "clip_bytes": 624614,
-  "long_bytes": 482220
+  "clip_bytes": 462706,
+  "long_bytes": 595772
  },
  "closed_loop": {
   "ok": true,
@@ -47,7 +47,7 @@
  },
  "evolution": {
   "ok": true,
-  "generation": 8,
+  "generation": 9,
   "desktop_count": 24
  },
  "cloud_arm": {
@@ -55,7 +55,7 @@
   "direct_model": "deepseek-chat",
   "direct_tokens": 59,
   "plan_arm": "cloud",
-  "plan_tokens": 1255
+  "plan_tokens": 1260
  },
  "browser_internet": {
   "ok": true,
@@ -71,10 +71,17 @@
  },
  "hybrid_shared_task": {
   "ok": true,
-  "task_id": "hb-778b208673",
+  "task_id": "hb-79ed869d22",
   "det": "match",
   "cloud": "match",
-  "cloud_tokens": 637
+  "cloud_tokens": 644
+ },
+ "hybrid_file": {
+  "ok": true,
+  "task_id": "hb-8124f4ae8f",
+  "det": "match",
+  "cloud": "match",
+  "reassigned": false
  },
  "ok": true
 }
