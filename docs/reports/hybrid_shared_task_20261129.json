@@ -1,0 +1,31 @@
+{
+ "ok": true,
+ "task_id": "hb-e0db03f59c",
+ "goal": "验证当前桌面前台窗口在窗口列表中且两臂一致",
+ "arms": {
+  "local": true,
+  "mcp": true
+ },
+ "deterministic": {
+  "ok": true,
+  "verdict": "match",
+  "foreground_title": "about:blank 和另外 3 个页面 - Liao - Microsoft​ Edge",
+  "windows_n": 6
+ },
+ "cloud": {
+  "ok": true,
+  "verdict": "match",
+  "reason": "两个臂结果一致：前台窗口标题相同（about:blank 和另外 3 个页面 - Liao - Microsoft Edge），窗口数量均为 6，窗口列表与前台窗口 hwnd 105120246 相符，无冲突。",
+  "model": "deepseek-chat",
+  "usage": {
+   "prompt_tokens": 576,
+   "completion_tokens": 61,
+   "total_tokens": 637,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "prompt_cache_hit_tokens": 0,
+   "prompt_cache_miss_tokens": 576
+  }
+ }
+}

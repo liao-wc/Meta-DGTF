@@ -1,6 +1,6 @@
 {
  "schema": "meta_dgtf.regression.v1",
- "at": "2026-11-29T22:20:59",
+ "at": "2026-11-29T22:39:49",
  "mode": "quick",
  "ok": true,
  "runs": [
@@ -8,8 +8,8 @@
    "name": "pytest-mcp-autonomy",
    "ok": true,
    "code": 0,
-   "seconds": 4.0,
-   "tail": "............................................                             [100%]\n============================== warnings summary ===============================\nC:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14\n  C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.\n  The CallSpec2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n44 passed, 1 warning in 2.53s\n"
+   "seconds": 5.1,
+   "tail": "............................................                             [100%]\n============================== warnings summary ===============================\nC:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14\n  C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\anyio\\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.\n  The CallSpec2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n44 passed, 1 warning in 3.51s\n"
   },
   {
    "name": "backend-resilience",
@@ -22,15 +22,15 @@
    "name": "mcp-acceptance-suite",
    "ok": true,
    "code": 0,
-   "seconds": 63.4,
-   "tail": "{\n \"external_client\": {\n  \"ok\": true,\n  \"tools\": 23\n },\n \"app_sa\": {\n  \"ok\": true,\n  \"count\": 38\n },\n \"app_desktop\": {\n  \"ok\": true,\n  \"count\": 27\n },\n \"desktop_chain\": {\n  \"ok\": true,\n  \"ocr_token\": false\n },\n \"desktop_uia\": {\n  \"ok\": true,\n  \"tree_count\": 49,\n  \"set_method\": \"ValuePattern\"\n },\n \"desktop_office\": {\n  \"ok\": true,\n  \"excel_read\": \"R68_EXCEL_ACCEPT\",\n  \"word_read\": \"R68_WORD_ACCEPT\\r\"\n },\n \"desktop_record\": {\n  \"ok\": true,\n  \"clip_bytes\": 509131,\n  \"long_bytes\": 714776\n },\n \"closed_loop\": {\n  \"ok\": true,\n  \"file_write_verified\": true,\n  \"cmd_verified\": true\n },\n \"mutual_supervision\": {\n  \"ok\": true,\n  \"agent_report_ok\": true,\n  \"backend_record_ok\": true\n },\n \"desktop_context\": {\n  \"ok\": true,\n  \"foreground\": \"app������ �� DeepSeek Harness\",\n  \"windows_n\": 5\n },\n \"evolution\": {\n  \"ok\": true,\n  \"generation\": 8,\n  \"desktop_count\": 23\n },\n \"cloud_arm\": {\n  \"ok\": true,\n  \"direct_model\": \"deepseek-chat\",\n  \"direct_tokens\": 59,\n  \"plan_arm\": \"cloud\",\n  \"plan_tokens\": 1238\n },\n \"ok\": true\n}\n"
+   "seconds": 69.9,
+   "tail": ": true,\n  \"ocr_token\": false\n },\n \"desktop_uia\": {\n  \"ok\": true,\n  \"tree_count\": 49,\n  \"set_method\": \"ValuePattern\"\n },\n \"desktop_office\": {\n  \"ok\": true,\n  \"excel_read\": \"R68_EXCEL_ACCEPT\",\n  \"word_read\": \"R68_WORD_ACCEPT\\r\"\n },\n \"desktop_record\": {\n  \"ok\": true,\n  \"clip_bytes\": 410556,\n  \"long_bytes\": 294972\n },\n \"closed_loop\": {\n  \"ok\": true,\n  \"file_write_verified\": true,\n  \"cmd_verified\": true\n },\n \"mutual_supervision\": {\n  \"ok\": true,\n  \"agent_report_ok\": true,\n  \"backend_record_ok\": true\n },\n \"desktop_context\": {\n  \"ok\": true,\n  \"foreground\": \"about:blank 和另外 3 个页面 - Liao - Microsoft​ Edge\",\n  \"windows_n\": 6\n },\n \"evolution\": {\n  \"ok\": true,\n  \"generation\": 8,\n  \"desktop_count\": 24\n },\n \"cloud_arm\": {\n  \"ok\": true,\n  \"direct_model\": \"deepseek-chat\",\n  \"direct_tokens\": 59,\n  \"plan_arm\": \"cloud\",\n  \"plan_tokens\": 1251\n },\n \"browser_internet\": {\n  \"ok\": true,\n  \"tools\": 0,\n  \"title\": \"Example Domain\",\n  \"url\": \"https://example.com/\"\n },\n \"desktop_parallel\": {\n  \"ok\": true,\n  \"count\": 3,\n  \"window_count\": 6,\n  \"process_count\": 30\n },\n \"hybrid_shared_task\": {\n  \"ok\": true,\n  \"task_id\": \"hb-e0db03f59c\",\n  \"det\": \"match\",\n  \"cloud\": \"match\",\n  \"cloud_tokens\": 637\n },\n \"ok\": true\n}\n"
   },
   {
    "name": "storage-consistency",
    "ok": true,
    "code": 0,
-   "seconds": 0.9,
-   "tail": "{\n \"goals\": {\n  \"ok\": true,\n  \"count\": 803,\n  \"unique_ids\": 803,\n  \"statuses\": {\n   \"pending\": 0,\n   \"active\": 0,\n   \"done\": 635,\n   \"failed\": 168,\n   \"blocked\": 0\n  }\n },\n \"memory\": {\n  \"ok\": true,\n  \"lines\": 2005,\n  \"valid\": 2005\n },\n \"lesson_index\": {\n  \"ok\": true,\n  \"count\": 938\n },\n \"audit\": {\n  \"ok\": true,\n  \"rows\": 13189,\n  \"broken\": []\n },\n \"app\": {\n  \"ok\": true,\n  \"warnings\": []\n },\n \"ok\": true\n}\n"
+   "seconds": 1.0,
+   "tail": "{\n \"goals\": {\n  \"ok\": true,\n  \"count\": 803,\n  \"unique_ids\": 803,\n  \"statuses\": {\n   \"pending\": 0,\n   \"active\": 0,\n   \"done\": 635,\n   \"failed\": 168,\n   \"blocked\": 0\n  }\n },\n \"memory\": {\n  \"ok\": true,\n  \"lines\": 2005,\n  \"valid\": 2005\n },\n \"lesson_index\": {\n  \"ok\": true,\n  \"count\": 938\n },\n \"audit\": {\n  \"ok\": true,\n  \"rows\": 13810,\n  \"broken\": []\n },\n \"app\": {\n  \"ok\": true,\n  \"warnings\": []\n },\n \"ok\": true\n}\n"
   },
   {
    "name": "health-patrol",
@@ -43,7 +43,7 @@
    "name": "doc-evidence",
    "ok": true,
    "code": 0,
-   "seconds": 0.1,
+   "seconds": 0.2,
    "tail": "{\n \"ok\": true,\n \"doc\": \"D:\\\\Meta-DGTF-道生三阶模型\\\\docs\\\\reports\\\\SA_FINAL_ACCEPTANCE_20261129.md\",\n \"refs\": 43,\n \"missing\": []\n}\n"
   }
  ]

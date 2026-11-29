@@ -1,7 +1,7 @@
 {
  "ok": true,
- "protocol": "2024-11-05",
- "tools": 34,
+ "protocol": null,
+ "tools": 0,
  "goto": {
   "ok": true,
   "opened_by": "tabs_new",
@@ -9,6 +9,7 @@
   "title": "Example Domain",
   "url": "https://example.com/"
  },
+ "closed_own_tab": true,
  "page": {
   "ok": true,
   "tool": "dom_cua_get_visible_dom"

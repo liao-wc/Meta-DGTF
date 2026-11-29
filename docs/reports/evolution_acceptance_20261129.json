@@ -2,8 +2,8 @@
  "ok": true,
  "generation": 8,
  "previous_generation": 7,
- "desktop_count": 23,
- "playbook_tools": 34,
+ "desktop_count": 24,
+ "playbook_tools": 35,
  "missing_playbook": [],
  "capability_groups": [
   "app",

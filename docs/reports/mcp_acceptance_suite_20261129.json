@@ -1,7 +1,7 @@
 {
  "external_client": {
   "ok": true,
-  "tools": 23
+  "tools": 24
  },
  "app_sa": {
   "ok": true,
@@ -9,7 +9,7 @@
  },
  "app_desktop": {
   "ok": true,
-  "count": 27
+  "count": 28
  },
  "desktop_chain": {
   "ok": true,
@@ -27,8 +27,8 @@
  },
  "desktop_record": {
   "ok": true,
-  "clip_bytes": 509131,
-  "long_bytes": 714776
+  "clip_bytes": 410556,
+  "long_bytes": 294972
  },
  "closed_loop": {
   "ok": true,
@@ -42,20 +42,39 @@
  },
  "desktop_context": {
   "ok": true,
-  "foreground": "app后端设计 — DeepSeek Harness",
-  "windows_n": 5
+  "foreground": "about:blank 和另外 3 个页面 - Liao - Microsoft​ Edge",
+  "windows_n": 6
  },
  "evolution": {
   "ok": true,
   "generation": 8,
-  "desktop_count": 23
+  "desktop_count": 24
  },
  "cloud_arm": {
   "ok": true,
   "direct_model": "deepseek-chat",
   "direct_tokens": 59,
   "plan_arm": "cloud",
-  "plan_tokens": 1238
+  "plan_tokens": 1251
+ },
+ "browser_internet": {
+  "ok": true,
+  "tools": 0,
+  "title": "Example Domain",
+  "url": "https://example.com/"
+ },
+ "desktop_parallel": {
+  "ok": true,
+  "count": 3,
+  "window_count": 6,
+  "process_count": 30
+ },
+ "hybrid_shared_task": {
+  "ok": true,
+  "task_id": "hb-e0db03f59c",
+  "det": "match",
+  "cloud": "match",
+  "cloud_tokens": 637
  },
  "ok": true
 }

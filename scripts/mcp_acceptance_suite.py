@@ -3,6 +3,11 @@
 from __future__ import annotations
 import json, ssl, subprocess, sys, urllib.request
 from pathlib import Path
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:  # noqa: BLE001
+    pass
 ROOT = Path(__file__).resolve().parent.parent
 TOKEN = (ROOT / "dgtf_memory" / ".access_token").read_text(encoding="utf-8").strip()
 CTX = ssl._create_unverified_context()
@@ -160,6 +165,50 @@ try:
 except Exception:  # noqa: BLE001
     out["cloud_arm"] = {"ok": False,
                         "stderr": (p.stderr or "")[:300]}
+
+p = run_script([str(ROOT / "scripts" / "mcp_browser_acceptance.py")])
+try:
+    d = json.loads((ROOT / "docs" / "reports" /
+                    "mcp_browser_acceptance_20261129.json").read_text(
+                        encoding="utf-8"))
+    out["browser_internet"] = {"ok": bool(d.get("ok")),
+                               "tools": d.get("tools"),
+                               "title": (d.get("goto") or {}).get("title"),
+                               "url": (d.get("goto") or {}).get("url")}
+except Exception:  # noqa: BLE001
+    out["browser_internet"] = {"ok": False,
+                               "stderr": (p.stderr or "")[:300]}
+
+p = run_script([str(ROOT / "scripts" /
+                      "desktop_parallel_acceptance.py")])
+try:
+    d = json.loads((ROOT / "docs" / "reports" /
+                    "desktop_parallel_acceptance_20261129.json").read_text(
+                        encoding="utf-8"))
+    out["desktop_parallel"] = {"ok": bool(d.get("ok")),
+                               "count": d.get("count"),
+                               "window_count": (d.get("cross_check") or {}).get(
+                                   "window_count"),
+                               "process_count": (d.get("cross_check") or {}).get(
+                                   "process_count")}
+except Exception:  # noqa: BLE001
+    out["desktop_parallel"] = {"ok": False,
+                               "stderr": (p.stderr or "")[:300]}
+
+p = run_script([str(ROOT / "scripts" / "hybrid_shared_task.py")])
+try:
+    d = json.loads((ROOT / "docs" / "reports" /
+                    "hybrid_shared_task_20261129.json").read_text(
+                        encoding="utf-8"))
+    out["hybrid_shared_task"] = {
+        "ok": bool(d.get("ok")), "task_id": d.get("task_id"),
+        "det": (d.get("deterministic") or {}).get("verdict"),
+        "cloud": (d.get("cloud") or {}).get("verdict"),
+        "cloud_tokens": ((d.get("cloud") or {}).get("usage") or {}).get(
+            "total_tokens")}
+except Exception:  # noqa: BLE001
+    out["hybrid_shared_task"] = {"ok": False,
+                                 "stderr": (p.stderr or "")[:300]}
 
 out["ok"] = all(v.get("ok") for v in out.values() if isinstance(v, dict))
 dst = ROOT / "docs" / "reports" / "mcp_acceptance_suite_20261129.json"

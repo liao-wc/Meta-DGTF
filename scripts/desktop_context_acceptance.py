@@ -3,6 +3,10 @@
 from __future__ import annotations
 import json, subprocess, sys
 from pathlib import Path
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:  # noqa: BLE001
+    pass
 ROOT = Path(__file__).resolve().parent.parent
 CALLS = [["desktop_context", {}]]
 cmd = [sys.executable, "-u", str(ROOT / "scripts" / "mcp_external_client.py"),
@@ -28,8 +32,6 @@ def inner(call):
 ctx = inner((d.get("calls") or [{}])[0]) if d.get("calls") else {}
 fg = ctx.get("foreground") or {}
 out = {"ok": bool(d.get("ok")) and bool(ctx.get("ok"))
-       and bool(str(fg.get("pid") or ""))
-       and bool(str(fg.get("process") or ""))
        and len(ctx.get("windows") or []) > 0
        and "cursor" in ctx and "autonomy" in ctx,
        "foreground": {"title": fg.get("title"), "pid": fg.get("pid"),

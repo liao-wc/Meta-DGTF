@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1795955668.0286312,
+ "ts": 1795962945.9008715,
  "n": 62,
  "fails": [],
  "warnings": [
@@ -16,82 +16,82 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 9ms"
+   "detail": "code=200 31ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 712ms"
+   "detail": "code=200 772ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 1473ms"
+   "detail": "code=200 1440ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 11ms"
+   "detail": "code=200 9ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 62ms"
+   "detail": "code=200 42ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 27ms"
+   "detail": "code=200 23ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 28ms"
+   "detail": "code=200 9ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 112ms"
+   "detail": "code=200 100ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 44ms"
+   "detail": "code=200 82ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 190ms"
+   "detail": "code=200 160ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 176ms"
+   "detail": "code=200 48ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 10ms"
+   "detail": "code=200 28ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 18ms"
+   "detail": "code=200 9ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 412ms"
+   "detail": "code=200 58ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 7ms"
+   "detail": "code=200 21ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.16.148-playbook-preview"
+   "detail": "2.16.151-sa-activity"
   },
   {
    "name": "GET /static/index.html",
@@ -261,17 +261,17 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "76250,\n   \"error\": \"\",\n   \"sha256\": \"c1139691037daaa63ce78fc62c27259ea5e160d1068ba847cbaa6c47f0ac9328\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 109853,\n   \"error\": \"\",\n   \"sha256\": \"94d2ec40330bf7da5b04f433b2a0c5ee1ab6badce3658021c2200641cd2e4308\"\n  },\n  {\n   \"file"
+   "detail": "\"error\": \"\",\n   \"sha256\": \"c1139691037daaa63ce78fc62c27259ea5e160d1068ba847cbaa6c47f0ac9328\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 109833,\n   \"error\": \"\",\n   \"sha256\": \"5499e9b83620e9dafad1e81586d5767015aec1a44c64498695fa8faf8c6b8aa1\"\n  },\n  {\n   \"file\": \"dgtf_a"
   },
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": "ANGELOG 含当前 App 版本\",\n   \"ok\": true,\n   \"detail\": \"2.16.148\"\n  },\n  {\n   \"name\": \"NAMING 当前 App 版本\",\n   \"ok\": true,\n   \"detail\": \"2.16.148\"\n  },\n  {\n   \"name\": \"NAMING App 发布标签\",\n   \"ok\": true,\n   \"detail\": \"2.16.148\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE 自动区存在\",\n   \"ok\": true,\n   \"detail\": \"docs/PEND"
+   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.151\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.151\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.151\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
   },
   {
    "name": "App 冷启动预算 ≤ 10s",
    "ok": true,
-   "detail": "startup=5.15s"
+   "detail": "startup=5.46s"
   },
   {
    "name": "App 启动预算检查脚本存在",
@@ -281,7 +281,7 @@
   {
    "name": "App 静态资源预算",
    "ok": true,
-   "detail": "app.js=1151192B/16.0ms"
+   "detail": "app.js=1152282B/15.2ms"
   },
   {
    "name": "App 静态预算检查脚本存在",

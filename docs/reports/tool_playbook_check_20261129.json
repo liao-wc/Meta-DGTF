@@ -1,7 +1,7 @@
 {
  "schema": "meta_dgtf.tool_playbook_check.v1",
- "playbook_tools": 34,
- "desktop_tools": 23,
+ "playbook_tools": 35,
+ "desktop_tools": 24,
  "missing": [],
  "duplicates": [],
  "empty": [],

@@ -1,41 +1,64 @@
 # -*- coding: utf-8 -*-
-"""Acceptance: MCP browser goto + page in one external session."""
+"""Acceptance: browser goto + page, then close only the tab we opened."""
 from __future__ import annotations
-import json, subprocess, sys
+import json, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-CMD = [sys.executable, "-u", str(ROOT / "scripts" / "mcp_external_client.py"),
-       str(ROOT / "configs" / "mcp_sa.json"), "--multi",
-       json.dumps([["sa_browser_goto", {"url": "https://example.com"}],
-                   ["sa_browser_page", {}]])]
-p = subprocess.run(CMD, cwd=str(ROOT), capture_output=True, text=True,
-                   encoding="utf-8", errors="replace", timeout=180)
-try:
-    d = json.loads(p.stdout)
-except Exception:
-    d = {"ok": False, "raw": (p.stdout or "")[-1000:],
-         "stderr": (p.stderr or "")[-500:]}
-calls = d.get("calls") or []
-def _inner(call):
+sys.path.insert(0, str(ROOT))
+from dgtf_super_agent.src.mcp_client import MCPClient
+
+CFG = json.loads((ROOT / "configs" / "mcp_sa.json").read_text(
+    encoding="utf-8"))["servers"]["sa-meta-dgtf"]
+OUT = ROOT / "docs" / "reports" / "mcp_browser_acceptance_20261129.json"
+
+
+def _parse(res):
     try:
-        txt = ((call.get("result") or {}).get("content") or [{}])[0].get("text")
+        if isinstance(res, dict) and res.get("output"):
+            return json.loads(str(res.get("output") or "{}"))
+        txt = ((res or {}).get("content") or [{}])[0].get("text")
         return json.loads(txt or "{}")
     except Exception:
         return {}
-goto = _inner(calls[0]) if calls else {}
-page = _inner(calls[1]) if len(calls) > 1 else {}
-tab = (goto.get("result") or {}) if isinstance(goto.get("result"), dict) else {}
-out = {"ok": bool(d.get("ok")) and bool(goto.get("ok"))
-       and bool(page.get("ok"))
-       and str(tab.get("title") or "").lower().startswith("example"),
-       "protocol": d.get("protocol"),
-       "tools": len(d.get("tools") or []),
-       "goto": {"ok": goto.get("ok"), "opened_by": goto.get("opened_by"),
-                "tab_id": tab.get("tab_id"), "title": tab.get("title"),
-                "url": tab.get("url")},
-       "page": {"ok": page.get("ok"), "tool": page.get("tool")}}
-(ROOT / "docs" / "reports" /
- "mcp_browser_acceptance_20261129.json").write_text(
-    json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
-print(json.dumps(out, ensure_ascii=False, indent=1))
-raise SystemExit(0 if out["ok"] else 1)
+
+
+def main() -> int:
+    c = MCPClient("sa", [CFG["command"], *CFG["args"]],
+                  cwd=CFG.get("cwd"), env=CFG.get("env"), timeout=180)
+    goto, page, closed = {}, {}, None
+    tab_id = None
+    try:
+        c.start()
+        goto = _parse(c.call_tool("sa_browser_goto",
+                                  {"url": "https://example.com"}))
+        page = _parse(c.call_tool("sa_browser_page", {}))
+        tab = goto.get("result") if isinstance(goto.get("result"), dict) else {}
+        tab_id = tab.get("tab_id")
+        if goto.get("opened_by") == "tabs_new" and tab_id:
+            closed = bool(_parse(c.call_tool(
+                "sa_browser_close_tab", {"tab_id": int(tab_id)})).get("ok"))
+    finally:
+        try:
+            c.close()
+        except Exception:  # noqa: BLE001
+            pass
+    tab = goto.get("result") if isinstance(goto.get("result"), dict) else {}
+    out = {"ok": bool(goto.get("ok")) and bool(page.get("ok"))
+           and str(tab.get("title") or "").lower().startswith("example")
+           and closed is not False,
+           "protocol": None,
+           "tools": 0,
+           "goto": {"ok": goto.get("ok"),
+                    "opened_by": goto.get("opened_by"),
+                    "tab_id": tab_id, "title": tab.get("title"),
+                    "url": tab.get("url")},
+           "closed_own_tab": closed,
+           "page": {"ok": page.get("ok"), "tool": page.get("tool")}}
+    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1),
+                   encoding="utf-8")
+    print(json.dumps(out, ensure_ascii=False, indent=1))
+    return 0 if out["ok"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
