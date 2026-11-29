@@ -1,11 +1,11 @@
 {
  "ok": true,
  "schema": "dgtf.memory_health.v1",
- "at": "2026-11-24T05:15:45+08:00",
- "facts": 181,
+ "at": "2026-11-30T06:43:22+08:00",
+ "facts": 247,
  "domains": {
+  "self": 76,
   "douyin": 46,
-  "self": 18,
   "code_deep": 12,
   "project": 9,
   "hardware": 8,
@@ -14,9 +14,11 @@
   "verification": 6,
   "capability": 6,
   "cross_flow": 5,
+  "mcp": 5,
   "dev": 4,
   "software": 4,
   "compute": 4,
+  "ops": 4,
   "files": 3,
   "docs_inventory": 3,
   "hardware_detail": 3,
@@ -37,23 +39,42 @@
   "apps_catalog": 1,
   "services_detail": 1,
   "env_profile": 1,
-  "mcp": 1,
   "tools": 1
  },
  "missing_evidence": 0,
  "missing_evidence_keys": [],
- "duplicate_value_groups": 14,
+ "duplicate_value_groups": 19,
  "benign_duplicate_groups": 13,
- "meaningful_duplicate_groups": 1,
+ "meaningful_duplicate_groups": 6,
  "meaningful_duplicates": [
   {
    "count": 2,
    "value": "[{\"command\": \"\\\"C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Microsoft\\\\OneDrive\\\\OneDrive.exe\\\" /background\", \"name\": \"OneDrive\"}, {\"command\": \"\\\"C:\\\\Users\\\\18432\\\\AppData\\\\Roaming\\\\baidu\\\\BaiduNetdisk\\\\YunDetectService.exe\\\"\", \"name\": \"BaiduYunDetect\"}, {\"command\": \"\\\"C:\\\\Program Files (x86)\\\\Steam\\\\steam.ex"
+  },
+  {
+   "count": 2,
+   "value": "\"1.8.2\""
+  },
+  {
+   "count": 2,
+   "value": "\"我不是真人：我是住在这台电脑里的 SA\""
+  },
+  {
+   "count": 3,
+   "value": "100"
+  },
+  {
+   "count": 2,
+   "value": "10"
+  },
+  {
+   "count": 2,
+   "value": "23"
   }
  ],
  "duplicate_values": [
   {
-   "count": 2,
+   "count": 6,
    "value": "0"
   },
   {
@@ -65,12 +86,20 @@
    "value": "[{\"command\": \"\\\"C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Microsoft\\\\OneDrive\\\\OneDrive.exe\\\" /background\", \"name\": \"OneDrive\"}, {\"command\": \"\\\"C:\\\\Users\\\\18432\\\\AppData\\\\Roaming\\\\baidu\\\\BaiduNetdisk\\\\YunDetectService.exe\\\"\", \"name\": \"BaiduYunDetect\"}, {\"command\": \"\\\"C:\\\\Program Files (x86)\\\\Steam\\\\steam.ex"
   },
   {
+   "count": 2,
+   "value": "\"1.8.2\""
+  },
+  {
    "count": 3,
    "value": "\"repaired\""
   },
   {
    "count": 2,
    "value": "6"
+  },
+  {
+   "count": 2,
+   "value": "\"我不是真人：我是住在这台电脑里的 SA\""
   },
   {
    "count": 2,
@@ -105,9 +134,21 @@
    "value": "\"ready_not_published\""
   },
   {
-   "count": 6,
+   "count": 3,
+   "value": "100"
+  },
+  {
+   "count": 19,
    "value": "true"
+  },
+  {
+   "count": 2,
+   "value": "10"
+  },
+  {
+   "count": 2,
+   "value": "23"
   }
  ],
- "updated_at": "2026-11-24T05:15:30"
+ "updated_at": "2026-11-30T06:35:26"
 }

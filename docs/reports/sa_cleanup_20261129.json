@@ -2,6 +2,8 @@
  "ok": true,
  "closed_tabs": [],
  "closed_notepad": [],
- "removed_files": [],
+ "removed_files": [
+  "mcp_chain_script.txt"
+ ],
  "killed_drivers": []
 }

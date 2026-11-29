@@ -287,22 +287,6 @@ def rounds_to_text(rounds: dict) -> str:
 # ── mode 解析 ──────────────────────────────────────────────────
 
 
-_SIMPLE_QA_RE = re.compile(
-    r"^(你好|您好|hi|hello|在吗|谢谢|多谢|辛苦了|"
-    r"现在.{0,8}(状态|怎么样|如何)|当前.{0,8}(状态|怎么样|如何)|"
-    r"你是[谁啥]|介绍一下你自己|SA.{0,6}(在线|状态))[！!。.？?\s]*$",
-    re.IGNORECASE)
-
-
-def _is_simple_question(question: str) -> bool:
-    """简单问候/状态/致谢：不触发多层高质量链。"""
-    q = str(question or "").strip()
-    if not q or len(q) > 80:
-        return False
-    if any(k in q for k in ("分析", "报告", "代码", "文件", "验收", "修复",
-                            "实现", "对比", "为什么", "方案", "检查")):
-        return False
-    return bool(_SIMPLE_QA_RE.match(q))
 
 
 def resolve_mode(requested: str, question: str,
@@ -323,12 +307,6 @@ def resolve_mode(requested: str, question: str,
     #   全项目只有一条调度链路（道生 plan：预设 + M4 + 预算守卫 + MODE_CONFIGS +
     #   运行期动态调整）。project_related 只决定是否注入项目背景，不改链路。
     if req == "auto":
-        # 简单问候/状态/致谢走便宜快档；显式 daosheng 仍是质量档。
-        if _is_simple_question(question):
-            return {"id": "daosheng_fast", "requested": req,
-                    "source": "auto-simple", "project_related": _prj,
-                    "fused": False,
-                    "reason": "auto → daosheng_fast（简单问候/状态/致谢，省档快答）"}
         return {"id": "daosheng", "requested": req, "source": "auto-fused",
                 "project_related": _prj, "fused": True,
                 "reason": ("auto → 道生模式（已融合为标准模式；项目相关题注入项目背景）"
