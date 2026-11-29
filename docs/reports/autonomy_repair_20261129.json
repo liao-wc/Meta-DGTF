@@ -1,0 +1,26 @@
+{
+ "schema": "meta_dgtf.autonomy_repair.v1",
+ "apply": false,
+ "ts": 1795959765.2477324,
+ "steps": [
+  {
+   "name": "stale_automation_drivers",
+   "found": [],
+   "killed": []
+  },
+  {
+   "name": "duplicate_rag_embed",
+   "found": [],
+   "listener_pids": [],
+   "kill": [],
+   "killed": []
+  },
+  {
+   "name": "resolve_stale_guardian_actions",
+   "resolved": []
+  }
+ ],
+ "ok": true,
+ "killed_total": 0,
+ "resolved_total": 0
+}
