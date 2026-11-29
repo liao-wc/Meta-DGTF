@@ -383,6 +383,14 @@ class AutonomyLoop:
             from ..dgtf_arch.action_governor import is_air_spin_text as _air
             if _air(str(goal.get("title") or "") + " "
                     + str(goal.get("objective") or "")):
+                try:
+                    from ..dgtf_arch.action_governor import _audit as _ag_audit
+                    _ag_audit({"event": "air_spin_rejected",
+                               "goal_id": goal.get("id"),
+                               "title": str(goal.get("title") or "")[:200],
+                               "objective": str(goal.get("objective") or "")[:500]})
+                except Exception:  # noqa: BLE001
+                    pass
                 self.store.start(goal["id"])
                 self.store.finish(goal["id"], "failed",
                                   error="air_spin_rejected")
