@@ -9210,6 +9210,10 @@ async function startUnifiedSaHome(question) {
     const _saBody = {task: task, mode: "auto", async: true, dispatch: true,
                      permission: (dgtfAgentCfg && dgtfAgentCfg.permission)
                        || (localStorage.getItem('dgtf_agent_permission') || 'danger-full-access')};
+    /* 预算模式：本次派发生效（local_first/local_only 等），不写配置。 */
+    const _saBudgetEl = document.getElementById("sa-budget-mode");
+    const _saBudget = _saBudgetEl ? String(_saBudgetEl.value || "").trim() : "";
+    if (_saBudget) _saBody.budget_mode = _saBudget;
     /* ★ 带图 → 后端走官方 Vision（deepseek-flash），并把任务类型标成多模态 */
     var _saImgs = (window.__saPendingImages || []).map(function (x) {
       return {name: x.name, b64: x.b64};
