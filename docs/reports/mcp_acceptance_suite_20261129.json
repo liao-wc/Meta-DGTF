@@ -27,8 +27,8 @@
  },
  "desktop_record": {
   "ok": true,
-  "clip_bytes": 235779,
-  "long_bytes": 254552
+  "clip_bytes": 231037,
+  "long_bytes": 249852
  },
  "closed_loop": {
   "ok": true,
@@ -42,7 +42,7 @@
  },
  "desktop_context": {
   "ok": true,
-  "foreground": "",
+  "foreground": "Example Domain 和另外 4 个页面 - Liao - Microsoft​ Edge",
   "windows_n": 6
  },
  "evolution": {
@@ -55,7 +55,7 @@
   "direct_model": "deepseek-chat",
   "direct_tokens": 59,
   "plan_arm": "cloud",
-  "plan_tokens": 1259
+  "plan_tokens": 1255
  },
  "browser_internet": {
   "ok": true,
@@ -71,14 +71,14 @@
  },
  "hybrid_shared_task": {
   "ok": true,
-  "task_id": "hb-9d1afacd68",
+  "task_id": "hb-c377b376b5",
   "det": "match",
   "cloud": "match",
-  "cloud_tokens": 675
+  "cloud_tokens": 633
  },
  "hybrid_file": {
   "ok": true,
-  "task_id": "hb-71e03c26ad",
+  "task_id": "hb-d4016a71ef",
   "det": "match",
   "cloud": "match",
   "reassigned": false
