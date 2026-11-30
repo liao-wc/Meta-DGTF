@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.221"
+APP_VERSION = "2.16.225"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -16430,26 +16430,49 @@ def _app_health_fast():
     return out
 
 
-def _app_health_cached():
-    """[V2.0.2 帕累托] 健康读数 2s TTL 缓存。
+_APP_HEALTH_BG = {"busy": False}
 
-    /api/health 原先每次重算 import 探测 + git commit + 参数展平 + daemon 状态
-    （实测 p50≈475ms）；2s 缓存把高频轮询/启动检查的成本摊掉，读数最多滞后 2s。
-    """
+
+def _app_health_refresh_cache_bg():
+    """后台重算 full health，填充 _HEALTH_CACHE；同一时刻只跑一个。"""
+    import threading as _th_h
+    if _APP_HEALTH_BG.get("busy"):
+        return
+    _APP_HEALTH_BG["busy"] = True
+
+    def _run():
+        import time as _t_h
+        try:
+            _v = _app_health()
+            _HEALTH_CACHE["t"] = _t_h.time()
+            _HEALTH_CACHE["val"] = _v
+        except Exception:  # noqa: BLE001
+            pass
+        finally:
+            _APP_HEALTH_BG["busy"] = False
+
+    _th_h.Thread(target=_run, daemon=True, name="app-health-full").start()
+
+
+def _app_health_cached():
+    """full health 使用 stale-while-revalidate：永不阻塞在同步重算上。"""
     import time as _t
-    if _HEALTH_CACHE["val"] is not None and (
-            _t.time() - float(_HEALTH_CACHE["t"] or 0.0) < _HEALTH_CACHE_TTL):
-        return _HEALTH_CACHE["val"]
-    # ★ auto 模式：首次读数时才拉起守护线程（与旧 8772-only watchdog 同节奏，
-    #   不给「只跑云档的实例」强加后台进程）。off 模式下这里显式不启动。
+    _v = _HEALTH_CACHE["val"]
+    _age = _t.time() - float(_HEALTH_CACHE["t"] or 0.0)
+    if _v is not None and _age < _HEALTH_CACHE_TTL:
+        return _v
     try:
         _local_llm_watchdog_ensure()
-    except Exception:  # noqa: BLE001  守护起不来不该拖垮 health
+    except Exception:  # noqa: BLE001
         pass
-    val = _app_health()
-    _HEALTH_CACHE["t"] = _t.time()
-    _HEALTH_CACHE["val"] = val
-    return val
+    _app_health_refresh_cache_bg()
+    if _v is not None:
+        out = dict(_v)
+        out["cache_age_s"] = round(_age, 1)
+        out["stale"] = True
+        out["refreshing"] = True
+        return out
+    return _app_health_fast()
 
 
 _SIDEBAR_CACHE = {"t": 0.0, "val": None}
@@ -16634,14 +16657,38 @@ def _local_chain_snapshot(engine=None, version="", max_age=None):
                 "reasons": {"local_chain": "读数失败"}}
 
 
+_HC_HEALTH_CACHE = {"t": 0.0, "val": None, "busy": False}
+
+
 def _hybrid_chain_snapshot() -> dict:
-    """混合链路读数（/api/health 用）；缺包 / 服务不在都只报数，不拖垮 health。"""
-    try:
-        from dgtf_app import hybrid_chain as hc
-        return hc.health_snapshot()
-    except Exception as exc:  # noqa: BLE001
-        return {"mode": "legacy", "ok": None,
-                "error": "%s: %s" % (type(exc).__name__, exc)}
+    """health 专用混合链路读数：SWR 缓存，缺包/服务不在只报数且绝不阻塞。"""
+    import threading as _th_hc
+    import time as _t_hc
+    now = _t_hc.time()
+    _v = _HC_HEALTH_CACHE.get("val")
+    if _v is not None and now - float(_HC_HEALTH_CACHE.get("t") or 0) < 300.0:
+        return dict(_v)
+    if not _HC_HEALTH_CACHE.get("busy"):
+        _HC_HEALTH_CACHE["busy"] = True
+
+        def _run():
+            try:
+                from dgtf_app import hybrid_chain as hc
+                _r = hc.health_snapshot()
+                _HC_HEALTH_CACHE["val"] = dict(_r or {})
+                _HC_HEALTH_CACHE["t"] = _t_hc.time()
+            except Exception as exc:  # noqa: BLE001
+                _HC_HEALTH_CACHE["val"] = {
+                    "mode": "legacy", "ok": None,
+                    "error": "%s: %s" % (type(exc).__name__, exc)}
+                _HC_HEALTH_CACHE["t"] = _t_hc.time()
+            finally:
+                _HC_HEALTH_CACHE["busy"] = False
+
+        _th_hc.Thread(target=_run, daemon=True, name="app-health-hybrid").start()
+    if _v is not None:
+        return dict(_v)
+    return {"mode": "warming", "ok": None, "warming": True}
 
 
 def _local_llm_watchdog_ensure() -> bool:
@@ -17561,6 +17608,65 @@ def _hybrid_board_snapshot():
             type(exc).__name__, str(exc)[:160])}
 
 
+_APP_PB_HEALTH_CACHE = {"t": 0.0, "val": {}, "busy": False}
+
+
+def _app_health_playbook_stats():
+    """health 专用 playbook 统计：绝不阻塞，5 分钟缓存 + 后台刷新。"""
+    import threading as _th_pb
+    import time as _t_pb
+    now = _t_pb.time()
+    if now - float(_APP_PB_HEALTH_CACHE.get("t") or 0) < 300.0:
+        return dict(_APP_PB_HEALTH_CACHE.get("val") or {})
+    if _APP_PB_HEALTH_CACHE.get("busy"):
+        return dict(_APP_PB_HEALTH_CACHE.get("val") or {})
+    _APP_PB_HEALTH_CACHE["busy"] = True
+
+    def _run():
+        try:
+            from dgtf_super_agent.src.dgtf_arch.action_governor import (
+                playbook_stats as _pb_f)
+            _v = _pb_f() or {}
+            _APP_PB_HEALTH_CACHE["val"] = dict(_v)
+            _APP_PB_HEALTH_CACHE["t"] = _t_pb.time()
+        except Exception:  # noqa: BLE001
+            pass
+        finally:
+            _APP_PB_HEALTH_CACHE["busy"] = False
+
+    _th_pb.Thread(target=_run, daemon=True, name="app-health-pb").start()
+    return dict(_APP_PB_HEALTH_CACHE.get("val") or {})
+
+
+_APP_LA_HEALTH_CACHE = {"t": 0.0, "val": {}, "busy": False}
+
+
+def _app_health_local_autonomy():
+    """health 专用本地自主状态：缓存 + 后台刷新，避免全量读 mission。"""
+    import threading as _th_la
+    import time as _t_la
+    now = _t_la.time()
+    if now - float(_APP_LA_HEALTH_CACHE.get("t") or 0) < 300.0:
+        return dict(_APP_LA_HEALTH_CACHE.get("val") or {})
+    if _APP_LA_HEALTH_CACHE.get("busy"):
+        return dict(_APP_LA_HEALTH_CACHE.get("val") or {})
+    _APP_LA_HEALTH_CACHE["busy"] = True
+
+    def _run():
+        try:
+            from agent_console import local_autonomy_status as _la_fn
+            _v = _la_fn() or {}
+            _APP_LA_HEALTH_CACHE["val"] = dict(_v)
+            _APP_LA_HEALTH_CACHE["t"] = _t_la.time()
+        except Exception:  # noqa: BLE001
+            pass
+        finally:
+            _APP_LA_HEALTH_CACHE["busy"] = False
+
+    _th_la.Thread(target=_run, daemon=True, name="app-health-la").start()
+    return dict(_APP_LA_HEALTH_CACHE.get("val") or {})
+
+
 def _app_health():
     import importlib.util as _iu
     _proj = Path(__file__).resolve().parent.parent
@@ -17585,12 +17691,7 @@ def _app_health():
             mods[name] = False
     creds = runner.credential_status()
     daemon = agent_daemon_status()
-    _la = {}
-    try:
-        from agent_console import local_autonomy_status as _la_status
-        _la = _la_status()
-    except Exception:
-        _la = {}
+    _la = _app_health_local_autonomy()
     dsh = Path(os.getenv("DSH_BIN") or str(Path(
         os.getenv("LOCALAPPDATA", "")) /
         "Programs/DeepSeek Harness/resources/runtime/cli/bin/dsh.cmd"))
@@ -17623,13 +17724,7 @@ def _app_health():
     checks["bg_errors"] = bool(_bg.get("ok"))
     _stc = _storage_consistency_snapshot()
     checks["storage_consistency"] = bool(_stc.get("ok"))
-    _pb_stats = {}
-    try:
-        from dgtf_super_agent.src.dgtf_arch.action_governor import (
-            playbook_stats as _pb_fn)
-        _pb_stats = _pb_fn()
-    except Exception:  # noqa: BLE001
-        _pb_stats = {}
+    _pb_stats = _app_health_playbook_stats()
     _mutual = {}
     try:
         from dgtf_super_agent.src import mutual_watch as _mw
