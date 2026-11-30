@@ -232,6 +232,18 @@ App 自检：618 PASS / 0 FAIL
 Mission 快动作：状态/窗口/进程/磁盘/CPU内存/最新报告
 ```
 
+### App 2.16.177：本地优先短问答
+
+```text
+短问答跳过 11 层审计 → backend_dispatch(local_first)
+local_hybrid（Forge 4B / wackMall 35B）闲聊权重最高
+工具任务仍 engine/mission 优先
+忽略非本地 preferred
+
+实测：普通知识问答 14.2s，local_hybrid 5634ms，答案正确，无云调用
+App 自检：618 PASS / 0 FAIL
+```
+
 ## 停止条件
 
 ```text
