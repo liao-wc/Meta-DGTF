@@ -395,6 +395,15 @@ done，step=1，office_read
 修复 tmp 启发式误加 list_dir
 ```
 
+### Office 直读后完整验收
+
+```text
+MCP 套件：18/18 全绿
+desktop_office Excel/Word 全 ok
+cloud_arm / hybrid 双 match
+App 2.16.184
+```
+
 ## 停止条件
 
 ```text

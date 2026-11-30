@@ -2,8 +2,8 @@
  "ok": true,
  "foreground": {
   "title": "",
-  "pid": 10696,
-  "process": "explorer.exe"
+  "pid": 0,
+  "process": "System Idle Process"
  },
  "windows_n": 6,
  "has_clipboard": true,
