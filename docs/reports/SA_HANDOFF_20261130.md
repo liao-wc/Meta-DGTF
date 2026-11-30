@@ -412,6 +412,14 @@ done step=1，Forge 4B 正确作答
 不静默上云
 ```
 
+### 受控自迭代 e2e
+
+```text
+propose（docs 无害变更 + py 测试）→ pending_approval
+decide approve=false → rejected
+worktree 清理，主分支未改动
+```
+
 ## 停止条件
 
 ```text
