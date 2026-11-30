@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.178"
+APP_VERSION = "2.16.179"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -32060,6 +32060,25 @@ def main() -> int:
                           args=(Path(__file__).resolve().parent.parent,),
                           daemon=True, name="long-task-recover").start()
     except Exception:
+        pass
+    try:
+        def _warm_local_hybrid():
+            time.sleep(6)
+            try:
+                from dgtf_app import hybrid_chain as _hc_warm
+                if _hc_warm.mode() != "hybrid":
+                    return
+                from dgtf_super_agent.src.backend_impls import (
+                    LocalHybridBackend as _LHB_warm)
+                _r = _LHB_warm().run("你好", {})
+                print("  本地混合模型：已预热（%s）" % (
+                    getattr(_r, "note", "") or "ok"), flush=True)
+            except Exception as _e_warm_lh:  # noqa: BLE001
+                print("  本地混合模型预热失败（忽略）：%s" % _e_warm_lh,
+                      flush=True)
+        _threading.Thread(target=_warm_local_hybrid, daemon=True,
+                          name="local-hybrid-warm").start()
+    except Exception:  # noqa: BLE001
         pass
     try:
         def _warm_sa_panels():
