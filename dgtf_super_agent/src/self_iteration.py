@@ -115,6 +115,22 @@ def propose(root=None, hypothesis: str = "", changes=None,
     if not changes:
         return {"ok": False, "error": "changes_required"}
     hypothesis = str(hypothesis or "self iteration")[:500]
+    # gitignore 路径不会被 worktree commit 收录，提前明确拒绝。
+    for _ch in changes:
+        _rel = str((_ch or {}).get("file") or "").replace("\\", "/")
+        if not _rel:
+            continue
+        try:
+            _ig = subprocess.run(
+                ["git", "check-ignore", "-q", "--", _rel],
+                cwd=str(root), capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=20)
+            if _ig.returncode == 0:
+                return {"ok": False, "error": "path_ignored",
+                        "file": _rel,
+                        "hint": "自迭代只能改被 git 跟踪/可提交的路径"}
+        except Exception:  # noqa: BLE001
+            pass
     try:
         from .self_budget import consume as _budget_consume
         _b = _budget_consume("self_iterations", 1, root)
