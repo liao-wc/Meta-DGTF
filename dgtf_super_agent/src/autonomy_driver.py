@@ -417,6 +417,9 @@ def _inline_readonly_actions(goal: str) -> list:
     if __import__("re").search(r"(窗口列表|列出.{0,12}窗口|看看.{0,8}窗口|"
                                r"查看.{0,12}窗口|有哪些窗口|可见窗口)", g):
         acts.append({"op": "window_list"})
+    if __import__("re").search(r"(进程列表|列出.{0,8}进程|看看.{0,8}进程|"
+                               r"运行.{0,8}进程|有哪些进程)", g):
+        acts.append({"op": "process_list"})
     return acts
 
 

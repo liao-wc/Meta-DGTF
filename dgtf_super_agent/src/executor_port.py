@@ -139,9 +139,10 @@ class AutonomousExecutor(ExecutorPort):
 ALLOW_ROOTS = ("tmp/", "dgtf_memory/")
 MAX_CONTENT = 65536
 ACTION_OPS = ("read_file", "list_dir", "status_probe", "window_list",
-              "write_file", "append_file", "mkdir", "edit_file",
-              "copy_file", "delete_file", "run_cmd")
-READ_ONLY_OPS = ("read_file", "list_dir", "status_probe", "window_list")
+              "process_list", "write_file", "append_file", "mkdir",
+              "edit_file", "copy_file", "delete_file", "run_cmd")
+READ_ONLY_OPS = ("read_file", "list_dir", "status_probe", "window_list",
+                 "process_list")
 READ_ONLY_EXTRA_ROOTS = ("docs/",)
 READ_ONLY_CMD_PREFIXES = (
     ("git", ("status",)), ("git", ("rev-parse",)),
@@ -427,7 +428,7 @@ def validate_action(action: dict, allow_roots=ALLOW_ROOTS) -> tuple:
     op = str(action.get("op") or "").strip()
     if op not in ACTION_OPS:
         return False, "op 不在白名单：%s" % (op or "(空)")
-    if op in ("run_cmd", "status_probe", "window_list"):
+    if op in ("run_cmd", "status_probe", "window_list", "process_list"):
         # 这两类没有 path；run_cmd 另走命令白名单。
         if op == "run_cmd":
             okc, whyc, _argv = resolve_cmd(action)
@@ -508,6 +509,24 @@ def apply_action(root, action: dict, detail: dict = None,
     if str(action.get("op") or "") == "run_cmd":
         return run_cmd(root, action, detail=detail)
     base = _P(root).resolve()
+    if str(action.get("op") or "") == "process_list":
+        try:
+            from . import sa_desktop_mcp as _dm_pl
+            _pr = _dm_pl.DISPATCH["desktop_process"]({})
+            _procs = _pr.get("processes") or []
+            _lines = ["运行中进程 %d 个（前 30）：" % len(_procs)]
+            for _p in _procs[:30]:
+                _lines.append("- %s pid=%s mem=%sMB" % (
+                    _p.get("name") or _p.get("process") or "?",
+                    _p.get("pid"),
+                    round(float(_p.get("memory_mb") or _p.get("mem_mb") or 0), 1)))
+            _sum = chr(10).join(_lines)
+        except Exception as _exc_pl:  # noqa: BLE001
+            return False, "process_list 失败：%s" % str(_exc_pl)[:160]
+        if detail is not None:
+            detail["output"] = _sum
+            detail["processes"] = [p.get("name") for p in _procs[:30]]
+        return True, "process_list %d 个" % len(_procs)
     if str(action.get("op") or "") == "window_list":
         try:
             from . import sa_desktop_mcp as _dm_wl
