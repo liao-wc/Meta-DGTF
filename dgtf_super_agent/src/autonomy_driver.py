@@ -425,6 +425,9 @@ def _inline_readonly_actions(goal: str) -> list:
     if _mw:
         acts.append({"op": "write_file", "path": _mw.group(1),
                      "content": _mw.group(2).strip()})
+    if __import__("re").search(r"(磁盘|空间|存储).{0,8}(剩余|空间|占用|检查|查看)"
+                               r"|(剩余|检查|查看).{0,8}(磁盘|空间|存储)", g):
+        acts.append({"op": "disk_probe"})
     if ("读" in g
             and __import__("re").search(r"(最新|最近).{0,8}(报告|文档|验收)", g)):
         try:

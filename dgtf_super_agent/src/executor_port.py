@@ -139,10 +139,10 @@ class AutonomousExecutor(ExecutorPort):
 ALLOW_ROOTS = ("tmp/", "dgtf_memory/")
 MAX_CONTENT = 65536
 ACTION_OPS = ("read_file", "list_dir", "status_probe", "window_list",
-              "process_list", "write_file", "append_file", "mkdir",
-              "edit_file", "copy_file", "delete_file", "run_cmd")
+              "process_list", "disk_probe", "write_file", "append_file",
+              "mkdir", "edit_file", "copy_file", "delete_file", "run_cmd")
 READ_ONLY_OPS = ("read_file", "list_dir", "status_probe", "window_list",
-                 "process_list")
+                 "process_list", "disk_probe")
 READ_ONLY_EXTRA_ROOTS = ("docs/",)
 READ_ONLY_CMD_PREFIXES = (
     ("git", ("status",)), ("git", ("rev-parse",)),
@@ -428,7 +428,8 @@ def validate_action(action: dict, allow_roots=ALLOW_ROOTS) -> tuple:
     op = str(action.get("op") or "").strip()
     if op not in ACTION_OPS:
         return False, "op 不在白名单：%s" % (op or "(空)")
-    if op in ("run_cmd", "status_probe", "window_list", "process_list"):
+    if op in ("run_cmd", "status_probe", "window_list", "process_list",
+              "disk_probe"):
         # 这两类没有 path；run_cmd 另走命令白名单。
         if op == "run_cmd":
             okc, whyc, _argv = resolve_cmd(action)
@@ -509,6 +510,20 @@ def apply_action(root, action: dict, detail: dict = None,
     if str(action.get("op") or "") == "run_cmd":
         return run_cmd(root, action, detail=detail)
     base = _P(root).resolve()
+    if str(action.get("op") or "") == "disk_probe":
+        import shutil as _sh_du
+        try:
+            _u = _sh_du.disk_usage(str(base))
+        except Exception as _exc_du:  # noqa: BLE001
+            return False, "disk_probe 失败：%s" % str(_exc_du)[:160]
+        _sum = ("磁盘剩余 %.1fGB / 总 %.1fGB（已用 %.1f%%）"
+                % (_u.free / (1024 ** 3), _u.total / (1024 ** 3),
+                   (_u.used / _u.total * 100) if _u.total else 0))
+        if detail is not None:
+            detail["output"] = _sum
+            detail["free_gb"] = round(_u.free / (1024 ** 3), 2)
+            detail["total_gb"] = round(_u.total / (1024 ** 3), 2)
+        return True, _sum
     if str(action.get("op") or "") == "process_list":
         try:
             from . import sa_desktop_mcp as _dm_pl
