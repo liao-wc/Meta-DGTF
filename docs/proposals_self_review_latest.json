@@ -1,21 +1,21 @@
 {
  "ok": true,
- "ts": 1796039348.5915463,
- "pending": 2,
- "pending_observations": 0,
- "total": 271,
+ "ts": 1796046552.4835956,
+ "pending": 4,
+ "pending_observations": 2,
+ "total": 273,
  "status_counts": {
   "expired": 114,
   "superseded": 35,
   "applied": 14,
   "rejected": 26,
   "failed": 2,
-  "pending": 2,
+  "pending": 4,
   "closed": 78
  },
  "closed": 78,
  "expired": 114,
- "reviewed_total": 2,
+ "reviewed_total": 4,
  "include_closed": false,
  "closed_reviewed": 0,
  "closed_items": [],
@@ -23,15 +23,16 @@
  "closed_now": 0,
  "human_confirmation_required": 1,
  "statuses": {
-  "pending": 2
+  "pending": 4
  },
  "verdicts": {
   "auto_fix_candidate": 1,
-  "human_review": 1
+  "human_review": 1,
+  "needs_controlled_eval": 2
  },
  "risks": {
   "low": 1,
-  "medium": 1
+  "medium": 3
  },
  "auto_fix_candidates": 1,
  "need_human": 1,
@@ -47,7 +48,7 @@
    "auto_fix": true,
    "reason": "安全类别且方案包含验证步骤，可由自动修复工作流处理",
    "next_action": "交给 Autopilot/守卫自动修复并跑门禁",
-   "reviewed_at": 1796039348.539089,
+   "reviewed_at": 1796046552.3679423,
    "source": "autopilot_self_learn"
   },
   {
@@ -60,11 +61,43 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1796039348.5447154,
+   "reviewed_at": 1796046552.3818285,
    "source": "general"
+  },
+  {
+   "id": "prop-kn-5250279f5734d165",
+   "title": "技术知识待复评：luanyujia-workbench/13-公开情报/DeepSeek-更新追踪.md at main · mashanglinyu/luanyujia-workbench",
+   "origin": "agent_daemon_knowledge",
+   "status": "pending",
+   "verdict": "needs_controlled_eval",
+   "risk": "medium",
+   "auto_fix": false,
+   "reason": "评估项需要受控 A/B、样本量或外部数据；当前证据不足，直接改代码会把评估结论当成事实",
+   "next_action": "先设计离线/受控 A/B，记录成本、质量与失败边界，并登记到 docs/controlled_eval_register.json",
+   "triage": "evaluate",
+   "knowledge_url": "https://github.com/mashanglinyu/luanyujia-workbench/blob/main/13-%E5%85%AC%E5%BC%80%E6%83%85%E6%8A%A5/DeepSeek-%E6%9B%B4%E6%96%B0%E8%BF%BD%E8%B8%AA.md",
+   "action": "评估模型升级对质量/成本的影响，不在质量收口期切换",
+   "reviewed_at": 1796046552.4256175,
+   "source": "agent_daemon_knowledge"
+  },
+  {
+   "id": "prop-kn-e7a9bfed2bca6d3a",
+   "title": "技术知识待复评：翻译模型目录核对（2026-09-12）",
+   "origin": "agent_daemon_knowledge",
+   "status": "pending",
+   "verdict": "needs_controlled_eval",
+   "risk": "medium",
+   "auto_fix": false,
+   "reason": "评估项需要受控 A/B、样本量或外部数据；当前证据不足，直接改代码会把评估结论当成事实",
+   "next_action": "先设计离线/受控 A/B，记录成本、质量与失败边界，并登记到 docs/controlled_eval_register.json",
+   "triage": "evaluate",
+   "knowledge_url": "https://github.com/bistutu/fluentread/blob/36a6577be098615c19d54cfd7002c4c636eef6bc/docs/reports/model-catalog-20260912.md",
+   "action": "评估模型升级对质量/成本的影响，不在质量收口期切换",
+   "reviewed_at": 1796046552.4602609,
+   "source": "agent_daemon_knowledge"
   }
  ],
- "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\proposals_self_review_20261128_1324.md",
- "report_written": false,
- "report_fingerprint": "76249d32b43e354bcd6acfa9a623deff6dbc66b7"
+ "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\proposals_self_review_20261130_2149.md",
+ "report_written": true,
+ "report_fingerprint": "b3141a72e643b9c01588a9badd525afccd49a609"
 }

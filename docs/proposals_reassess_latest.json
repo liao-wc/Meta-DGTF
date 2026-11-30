@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1796039352.5280786,
+ "ts": 1796046577.1024916,
  "reviewed": 0,
  "updated": 0,
  "closed": 0,
@@ -8,10 +8,19 @@
  "skipped": 4,
  "details": [],
  "knowledge": {
-  "reviewed": 0,
-  "updated": 0,
+  "reviewed": 2,
+  "updated": 2,
   "closed": 0,
   "skipped": 101,
-  "details": []
+  "details": [
+   {
+    "id": "prop-kn-5250279f5734d165",
+    "triage": "evaluate"
+   },
+   {
+    "id": "prop-kn-e7a9bfed2bca6d3a",
+    "triage": "evaluate"
+   }
+  ]
  }
 }

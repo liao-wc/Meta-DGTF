@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.207"
+APP_VERSION = "2.16.208"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -3636,13 +3636,11 @@ def _dsh_health_probe_once_impl():
     _ok, _ms, _err = False, 0, ""
     # DSH 单进程同时承载 GUI / App 探针 / 执行会话，负载下 RPC 实测可达 3~5s；
     # 固定 3s 超时会把「忙」误判为「不可用」，因此按次递增超时。
-    _timeouts = (5.0, 10.0, 20.0)
-    for _attempt in range(3):
+    _timeouts = (2.5, 4.0)
+    for _attempt in range(2):
         _ok, _ms, _err = _dsh_probe_rpc_detail(base, timeout=_timeouts[_attempt])
         if _ok:
             break
-        if _attempt < 2:
-            _t.sleep(0.8)
     out["rpc"] = {"ok": bool(_ok), "ms": int(_ms), "error": str(_err or "")}
     try:
         for _attempt in range(2):
@@ -3720,6 +3718,17 @@ def _dsh_health_decorate(out):
     except Exception:  # noqa: BLE001
         pass
     try:
+        import time as _t_dx
+        _left = max(0.0, float(globals().get("_DSH_RPC_BUSY_UNTIL") or 0)
+                    - _t_dx.time())
+        out["rpc_client"] = {
+            "busy_left_s": round(_left, 1),
+            "circuit_open": bool(_left > 0),
+            "stats": dict(_DSH_RPC_STATS),
+        }
+    except Exception:  # noqa: BLE001
+        pass
+    try:
         _prof = _dsh_profile_cached()
         out["profile"] = _prof
         # profile 坏 = 必然失败（tool 重复注册）。只在「本来一切正常」时
@@ -3748,27 +3757,40 @@ def _dsh_health_snapshot(deep=False):
 
     deep=False：**永不阻塞** —— 缓存过期就起后台线程刷新，本次先返回旧值
                 （没有旧值时返回 state=unknown）。前端 15~30s 轮询靠这条。
-    deep=True ：同步真探一次（允许走 _dsh_rediscover 的 20s 预算），
-                同一时刻只允许一个，抢不到返回 state=busy。
+    deep=True ：**不阻塞** —— 有缓存立即复用并在后台刷新；没有缓存才做一次
+                短超时同步探测。绝不允许单次健康请求挂 20 秒。
     """
     import time as _t
     global _DSH_DEEP_LOCK
     now = _t.time()
 
     if deep:
+        cached = _DSH_HEALTH_CACHE.get("val") or {}
+        age = now - float(_DSH_HEALTH_CACHE.get("t") or 0)
+        if cached:
+            if age > 5.0:
+                try:
+                    import threading as _th1d
+                    _th1d.Thread(target=_dsh_health_refresh_bg, daemon=True,
+                                 name="dsh-health-deep").start()
+                except Exception:  # noqa: BLE001
+                    pass
+            out = dict(cached)
+            out["age_s"] = round(age, 1)
+            out["stale"] = age > _DSH_HEALTH_TTL
+            out["deep"] = True
+            out["note"] = "deep_cache_first"
+            return _dsh_health_decorate(out)
         if _DSH_DEEP_LOCK is None:
             import threading as _th0
             _DSH_DEEP_LOCK = _th0.Lock()
         if not _DSH_DEEP_LOCK.acquire(blocking=False):
-            _prev = dict(_DSH_HEALTH_CACHE.get("val") or {})
-            if _prev.get("ok"):
-                # 复用最近一次成功快照：抢不到深探锁只说明有人在探，不代表 DSH 坏了。
-                _prev.update({"deep": True, "stale": True,
-                              "note": "busy_reused_cache"})
-                return _prev
-            _prev.update({"ok": False, "state": "busy", "deep": True,
-                          "error": "另一个深探正在进行"})
-            return _prev
+            return _dsh_health_decorate(
+                {"ok": False, "state": "busy", "deep": True,
+                 "port_ok": False, "rpc": {"ok": False, "ms": 0,
+                                            "error": "probe_in_flight"},
+                 "session": {"id": ""}, "checked_at": now, "age_s": 0.0,
+                 "stale": True, "note": "deep_probe_in_flight"})
         try:
             val = _dsh_health_probe_once()
             _DSH_HEALTH_CACHE["t"] = now
@@ -3869,7 +3891,36 @@ def _dsh_current_cookie(base: str):
     return name, "v1." + body + "." + sig
 
 
+_DSH_RPC_CLIENT_LOCK = None
+_DSH_RPC_BUSY_UNTIL = 0.0
+_DSH_RPC_STATS = {"timeouts": 0, "busy_skips": 0, "last_timeout_at": 0.0,
+                  "last_error": ""}
+
+
+def _dsh_rpc_client_lock():
+    global _DSH_RPC_CLIENT_LOCK
+    if _DSH_RPC_CLIENT_LOCK is None:
+        import threading as _th_rpc
+        _DSH_RPC_CLIENT_LOCK = _th_rpc.Lock()
+    return _DSH_RPC_CLIENT_LOCK
+
+
+def _dsh_rpc_mark_timeout(err: str = "") -> None:
+    global _DSH_RPC_BUSY_UNTIL
+    import time as _t_rpc
+    _DSH_RPC_BUSY_UNTIL = _t_rpc.time() + 8.0
+    _DSH_RPC_STATS["timeouts"] = int(_DSH_RPC_STATS.get("timeouts") or 0) + 1
+    _DSH_RPC_STATS["last_timeout_at"] = _t_rpc.time()
+    _DSH_RPC_STATS["last_error"] = str(err or "")[:200]
+
+
 def _dsh_current_rpc(endpoint: str, args: dict, timeout: float = 25) -> dict:
+    """单飞 + 快速失败 + 熔断的 DSH RPC 客户端。
+
+    DSH Web RPC 是单通道；并发/叠加调用会互相排队，最终全部 20s 超时。
+    这里保证同一进程内只有一个 RPC 在飞；忙时直接返回 dsh_rpc_busy，
+    让上层走缓存/降级/稍后重试，而不是把请求线程堆死。
+    """
     import json as _json
     import time as _t
     import urllib.request as _url
@@ -3883,32 +3934,52 @@ def _dsh_current_rpc(endpoint: str, args: dict, timeout: float = 25) -> dict:
         if (_lc.get("items") is not None
                 and _t.time() - float(_lc.get("t") or 0) < 3.0):
             return {"items": _lc["items"]}
-    base = _dsh_current_web_base()
-    cookie_name, cookie_value = _dsh_current_cookie(base)
-    envelope = {
-        "type": "client-request",
-        "rpcId": "dgtf-" + secrets.token_hex(8),
-        "method": endpoint,
-        "payload": {"args": args},
-    }
-    req = _url.Request(
-        base + "/api/" + endpoint,
-        data=_json.dumps(envelope, ensure_ascii=False).encode("utf-8"),
-        headers={"Content-Type": "application/json",
-                 "Cookie": cookie_name + "=" + cookie_value},
-        method="POST")
-    with _url.urlopen(req, timeout=timeout) as resp:
-        outer = _json.loads(resp.read().decode("utf-8", "replace"))
-    result = outer.get("result") or {}
-    if not result.get("ok"):
-        err = result.get("error") or {}
-        raise RuntimeError("DSH %s 失败: %s %s" % (
-            endpoint, err.get("code") or "error", err.get("message") or ""))
-    value = result.get("value") or {}
-    if _list_cached:
-        globals()["_DSH_RPC_LIST_CACHE"] = {
-            "t": _t.time(), "items": value.get("items") or []}
-    return value
+    _now = _t.time()
+    _busy_until = float(globals().get("_DSH_RPC_BUSY_UNTIL") or 0)
+    if _now < _busy_until:
+        _DSH_RPC_STATS["busy_skips"] = int(_DSH_RPC_STATS.get("busy_skips") or 0) + 1
+        raise RuntimeError("dsh_rpc_busy: circuit open for %.1fs" %
+                           (_busy_until - _now))
+    _lock = _dsh_rpc_client_lock()
+    if not _lock.acquire(timeout=min(2.0, max(0.2, float(timeout or 1) * 0.1))):
+        _DSH_RPC_STATS["busy_skips"] = int(_DSH_RPC_STATS.get("busy_skips") or 0) + 1
+        raise RuntimeError("dsh_rpc_busy: client queue timeout")
+    try:
+        base = _dsh_current_web_base()
+        cookie_name, cookie_value = _dsh_current_cookie(base)
+        envelope = {
+            "type": "client-request",
+            "rpcId": "dgtf-" + secrets.token_hex(8),
+            "method": endpoint,
+            "payload": {"args": args},
+        }
+        req = _url.Request(
+            base + "/api/" + endpoint,
+            data=_json.dumps(envelope, ensure_ascii=False).encode("utf-8"),
+            headers={"Content-Type": "application/json",
+                     "Cookie": cookie_name + "=" + cookie_value},
+            method="POST")
+        with _url.urlopen(req, timeout=timeout) as resp:
+            outer = _json.loads(resp.read().decode("utf-8", "replace"))
+        result = outer.get("result") or {}
+        if not result.get("ok"):
+            err = result.get("error") or {}
+            raise RuntimeError("DSH %s 失败: %s %s" % (
+                endpoint, err.get("code") or "error", err.get("message") or ""))
+        value = result.get("value") or {}
+        if _list_cached:
+            globals()["_DSH_RPC_LIST_CACHE"] = {
+                "t": _t.time(), "items": value.get("items") or []}
+        return value
+    except Exception as _exc_rpc:
+        _et = type(_exc_rpc).__name__.lower()
+        _em = str(_exc_rpc).lower()
+        if "timeout" in _et or "timed out" in _em or "timeout" in _em:
+            _dsh_rpc_mark_timeout(str(_exc_rpc))
+            raise RuntimeError("dsh_rpc_busy: %s" % str(_exc_rpc)[:240]) from _exc_rpc
+        raise
+    finally:
+        _lock.release()
 
 
 def _dsh_session_is_subagent(item) -> bool:
@@ -12261,6 +12332,7 @@ def _dsh_guard_loop(stop_event):
                 pass
             delay = 60
             continue
+        _prev_guard_sid = str(rec.get("guard_session_id") or "")
         rec["guard_session_id"] = _guard_sid
         try:
             items = _dsh_session_list_cached()
@@ -12288,6 +12360,17 @@ def _dsh_guard_loop(stop_event):
                 pass
         _rc = _dsh_guard_receipt_load()
         _pending = str(rec.get("pending_dispatch") or "")
+        if _pending and _prev_guard_sid and _prev_guard_sid != _guard_sid:
+            rec["last_result"] = "守护会话已轮换，清除旧回执并重新排期"
+            rec["last_error"] = "guard_session_rotated:" + _pending
+            rec["pending_dispatch"] = ""
+            rec["last_dispatch_at"] = 0
+            _pending = ""
+            try:
+                _sa_guard_feedback("DSH 深度巡检旧回执已清理（守护会话轮换）。",
+                                   kind="DSH 深度巡检")
+            except Exception:
+                pass
         if _pending and str(_rc.get("dispatch_id") or "") == _pending:
             rec["last_completed_at"] = _rc.get("completed_at") or now
             rec["completion_status"] = str(_rc.get("status") or "completed")
@@ -12307,7 +12390,7 @@ def _dsh_guard_loop(stop_event):
                 _dsh_guard_save(rec)
             except Exception:
                 pass
-        if _pending and (now - float(rec.get("last_dispatch_at") or now)) > 14400:
+        if _pending and (now - float(rec.get("last_dispatch_at") or now)) > 1200:
             rec["last_result"] = "上一轮回执超时，重新派发"
             rec["last_error"] = "guard receipt timeout " + _pending
             rec["pending_dispatch"] = ""

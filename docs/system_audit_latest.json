@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1795184047.650881,
+ "ts": 1796046103.741868,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -21,27 +21,27 @@
   {
    "name": "App 总守护（SA 自主层）",
    "ok": true,
-   "detail": "online=True role=app_chief_guardian age_s=1.6 stopped=False daemon_pid=31596 app_pid=12608 uptime_s=0.0 pid_changes=259 external_pid_changes=213 pid_changes_1h=4 external_1h=3 outages=52 outages_1h=1 flapping=True last_outage_s=28.1 repairs=llm4/bge3/tsa2 automation=headless2/selenium1/bge2 version_enters=19 latest=2.16.1 busy=0"
+   "detail": "online=True role=app_chief_guardian age_s=2.9 stopped=False daemon_pid=15340 app_pid=15876 uptime_s=258.3 pid_changes=772 external_pid_changes=620 pid_changes_1h=5 external_1h=2 outages=376 outages_1h=5 flapping=True last_outage_s=82.7 repairs=llm17/bge3/tsa4 automation=headless0/selenium1/bge2 version_enters=45 latest=2.16.206 busy=24"
   },
   {
    "name": "项目全域健康（总守护视角）",
    "ok": true,
-   "detail": "project_ok=True anomalies=['headless_automation', 'selenium_automation', 'external_automation_unresolved', 'evidence_stale']"
+   "detail": "project_ok=True anomalies=['app_flapping', 'evidence_failed', 'evidence_stale', 'evidence_stale', 'evidence_stale', 'evidence_stale']"
   },
   {
    "name": "本地 LLM 8772 /health",
-   "ok": true,
-   "detail": "code=200 "
+   "ok": false,
+   "detail": "code=None URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
   },
   {
    "name": "本地 LLM ready",
-   "ok": true,
-   "detail": "status=unknown"
+   "ok": false,
+   "detail": "status=None"
   },
   {
    "name": "本地 LLM watchdog 状态",
-   "ok": true,
-   "detail": "watchdog_ok=True"
+   "ok": false,
+   "detail": "watchdog_ok=False"
   },
   {
    "name": "BGE 8771 /health",
@@ -55,13 +55,13 @@
   },
   {
    "name": "本地 LLM 8772 监听",
-   "ok": true,
+   "ok": false,
    "detail": "port closed"
   },
   {
    "name": "磁盘剩余 >= 2GB",
    "ok": true,
-   "detail": "free=261.0GB"
+   "detail": "free=190.3GB"
   },
   {
    "name": "tracked secret scan",
@@ -91,7 +91,7 @@
   {
    "name": "提案 pending <= 20",
    "ok": true,
-   "detail": "pending=6"
+   "detail": "pending=4"
   },
   {
    "name": "提案列表可读",
@@ -101,7 +101,7 @@
   {
    "name": "_app_out_8765.log < 10MB",
    "ok": true,
-   "detail": "size=0B"
+   "detail": "size=2226B"
   },
   {
    "name": "_app_err_8765.log < 10MB",
@@ -111,33 +111,49 @@
   {
    "name": "_audit_tmp 大小 < 100MB",
    "ok": true,
-   "detail": "size=30723246B"
+   "detail": "size=30945013B"
   },
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=39s"
+   "detail": "age=565s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=6818s"
+   "detail": "age=833s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=6758s"
+   "detail": "age=6725s"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.16.1"
+   "detail": "2.16.207-sa-automation"
+  },
+  {
+   "name": "本地 LLM 自动修复",
+   "ok": true,
+   "detail": "repair=D:\\Meta-DGTF-道生三阶模型\\outputs\\_lead_audit\\local_llm_system_repair.log"
   }
  ],
  "fails": [],
- "warnings": [],
- "repairs": [],
- "free_gb": 261.0,
- "outputs_size_mb": 1617.0,
- "memory_size_mb": 10815.8
+ "warnings": [
+  "本地 LLM 8772 /health: code=None URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>",
+  "本地 LLM ready: status=None",
+  "本地 LLM watchdog 状态: watchdog_ok=False",
+  "本地 LLM 8772 监听: port closed"
+ ],
+ "repairs": [
+  {
+   "action": "start_local_llm",
+   "ok": true,
+   "detail": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_lead_audit\\local_llm_system_repair.log"
+  }
+ ],
+ "free_gb": 190.3,
+ "outputs_size_mb": 1728.3,
+ "memory_size_mb": 12523.8
 }
