@@ -1,0 +1,61 @@
+{
+ "ok": true,
+ "schema": "meta_dgtf.sa.latency_guard.v1",
+ "thresholds": {
+  "health_ms": 2000,
+  "coverage_ms": 3000,
+  "action_ms": 3000
+ },
+ "max": {
+  "health_ms": 21,
+  "coverage_ms": 11,
+  "action_ms": 69
+ },
+ "rows": [
+  {
+   "i": 0,
+   "health_ms": 11,
+   "coverage_ms": 10,
+   "action_ms": 72,
+   "health_warnings": [],
+   "coverage_active": 12,
+   "action_ok": true
+  },
+  {
+   "i": 1,
+   "health_ms": 11,
+   "coverage_ms": 11,
+   "action_ms": 69,
+   "health_warnings": [],
+   "coverage_active": 12,
+   "action_ok": true
+  },
+  {
+   "i": 2,
+   "health_ms": 11,
+   "coverage_ms": 9,
+   "action_ms": 60,
+   "health_warnings": [],
+   "coverage_active": 12,
+   "action_ok": true
+  },
+  {
+   "i": 3,
+   "health_ms": 10,
+   "coverage_ms": 9,
+   "action_ms": 61,
+   "health_warnings": [],
+   "coverage_active": 12,
+   "action_ok": true
+  },
+  {
+   "i": 4,
+   "health_ms": 21,
+   "coverage_ms": 10,
+   "action_ms": 55,
+   "health_warnings": [],
+   "coverage_active": 12,
+   "action_ok": true
+  }
+ ]
+}
