@@ -287,6 +287,15 @@ App unified run budget_mode=local_only
 11.3s，local_hybrid 4339ms，仅本地 attempt，无云调用，答案正确
 ```
 
+### Mission 快动作真实 UI
+
+```text
+App 2.16.180 Agent 面板截图：
+  自主任务 → 快动作 → 状态/窗口/进程/磁盘/CPU内存/最新报告 可见
+证据：docs/reports/ui_agent_panel_20261130.png
+余额看板：¥6.61
+```
+
 ## 停止条件
 
 ```text
