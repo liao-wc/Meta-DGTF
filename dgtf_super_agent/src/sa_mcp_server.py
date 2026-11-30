@@ -18,6 +18,20 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 
+def _browser_timeout(fn, args: dict, seconds: float = 20.0) -> dict:
+    """Run a browser tool with a hard response timeout."""
+    import concurrent.futures as _cf
+    ex = _cf.ThreadPoolExecutor(max_workers=1)
+    try:
+        fut = ex.submit(fn, args)
+        return fut.result(timeout=float(seconds))
+    except _cf.TimeoutError:
+        return {"ok": False, "error": "tool_timeout",
+                "hint": "浏览器 MCP 会话无响应；可重启 Edge/browser MCP 后重试"}
+    finally:
+        ex.shutdown(wait=False, cancel_futures=True)
+
+
 def _safe_path(raw: str) -> Path:
     p = Path(str(raw or "")).expanduser()
     if not p.is_absolute():
@@ -534,7 +548,11 @@ def main():
                         "error": {"code": -32602, "message": "unknown tool: " + name}})
                 continue
             try:
-                _reply({"jsonrpc": "2.0", "id": mid, "result": _text(fn(args))})
+                _res_tool = (_browser_timeout(fn, args)
+                             if name.startswith("sa_browser_")
+                             else fn(args))
+                _reply({"jsonrpc": "2.0", "id": mid,
+                        "result": _text(_res_tool)})
             except Exception as exc:  # noqa: BLE001
                 _reply({"jsonrpc": "2.0", "id": mid,
                         "result": {"content": [{"type": "text",
