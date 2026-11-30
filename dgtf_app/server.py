@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.200"
+APP_VERSION = "2.16.201"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -23605,7 +23605,14 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)}, 500)
         if p == "/api/dsh/chats":
-            return self._json({"chats": _conv_list_cached(50)})
+            _chats = _conv_list_cached(50)
+            try:
+                from dgtf_super_agent.src import external_sessions as _es0
+                _chats = _es0.adopt_rows(_chats)
+            except Exception:  # noqa: BLE001
+                pass
+            return self._json({"ok": True, "owner": "SA",
+                               "managed_by": "sa", "chats": _chats})
         if p == "/api/agent/local/config":
             try:
                 return self._json(_agent_local_config())
@@ -24233,6 +24240,19 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _skc_exc:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_skc_exc)[:300]}, 500)
+        if p == "/api/sa/external/sessions":
+            try:
+                from dgtf_super_agent.src import external_sessions as _es
+                _rows = _es.adopt_rows(_conv_list_cached(50))
+                return self._json({"ok": True, "owner": "SA",
+                                   "managed_by": "sa",
+                                   "policy": "all_external_sessions_managed_by_sa",
+                                   "status": _es.status(),
+                                   "sessions": _rows,
+                                   "registry": _es.list_registry(300)})
+            except Exception as _es_exc:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_es_exc)[:300]}, 500)
         if p == "/api/sa/finalize/warnings":
             try:
                 _lim = int((q.get("limit") or ["50"])[0] or 50)
@@ -30225,11 +30245,25 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 mode = str(data.get("mode") or "new")
                 if mode == "resume":
-                    return self._json({"ok": True, "conversation": _resume_dsh_current_conversation(str(data.get("conversation_id") or ""))})
-                return self._json({"ok": True, "conversation": _new_dsh_current_conversation(
-                    str(data.get("title") or "新对话"),
-                    new_session=bool(data.get("new_session")),
-                    force_new=bool(data.get("force_new")))})
+                    _c = _resume_dsh_current_conversation(str(data.get("conversation_id") or ""))
+                else:
+                    _c = _new_dsh_current_conversation(
+                        str(data.get("title") or "新对话"),
+                        new_session=bool(data.get("new_session")),
+                        force_new=bool(data.get("force_new")))
+                try:
+                    from dgtf_super_agent.src import external_sessions as _es1
+                    _es1.adopt(_c.get("session_id") or "",
+                               title=str(_c.get("title") or ""),
+                               source="dsh-current",
+                               conversation_id=str(_c.get("id") or ""))
+                    _c = dict(_c)
+                    _c["owner"] = "SA"; _c["managed_by"] = "sa"
+                    _c["sa_managed"] = True
+                except Exception:  # noqa: BLE001
+                    pass
+                return self._json({"ok": True, "conversation": _c,
+                                   "owner": "SA", "managed_by": "sa"})
             except Exception as exc:
                 return self._json({"ok": False, "error": str(exc)}, 400)
         if p == "/api/dsh/current/cancel":

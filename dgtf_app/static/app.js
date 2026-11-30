@@ -15659,7 +15659,8 @@ function agentRenderDsh() {
     return '<div class="agent-item agent-dsh-item' + (it.depth ? ' is-child' : '')
       + '" data-dsh-chat="' + esc(x.id || '') + '">'
       + '<div class="agent-row"><span class="chip">' + (x.external === 'dsh-current' ? '当前对话' : 'DSH') + '</span>'
-      + (it.orphan ? '<span class="chip chip-warn" title="没有任何 Super Agent 会话绑定它；在该会话执行一次任务会自动补上绑定">未关联</span>' : '')
+      + (x.sa_managed || x.owner === 'SA' ? '<span class="chip" title="该外部 DSH 会话已纳入 SA 托管">SA托管</span>' : '')
+      + (it.orphan ? '<span class="chip chip-warn" title="已由 SA 托管，待绑定到某个小SA会话；执行一次任务会自动补上绑定">SA托管·待绑定</span>' : '')
       + (it.shared ? '<span class="chip" title="多个 Super Agent 会话共用这个执行会话">共享执行</span>' : '')
       + (x.system ? '<span class="chip" title="系统任务：自动巡检/入口包装消息，不是用户自然对话">系统任务</span>' : '')
       + '<span class="chip' + (x.running ? ' gh-bad' : '') + '">' + esc(label) + '</span>'
@@ -23349,7 +23350,7 @@ function _saHistSearchRemote(q, showTest) {
       const ib = document.getElementById('sa-self-iterations');
       if (ib) {
         if (!iter.length) {
-          ib.textContent = '自我迭代：暂无记录（worktree → 测试 → 人工批准 → 合并/回滚）';
+          ib.textContent = '小SA 自我迭代：暂无记录（worktree → 测试 → 人工批准 → 合并/回滚）';
         } else {
           ib.innerHTML = iter.map(function (x) {
             const id = esc(x.id || '');
