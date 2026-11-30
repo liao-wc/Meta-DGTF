@@ -21,6 +21,19 @@ max_steps=1，read-only
   last_output=Office 读取：Excel tmp/mission_excel.xlsx / MISSION_OFFICE_OK
 ```
 
+
+## Word 直读修复与验收
+
+```text
+问题：Word COM 读取偶发 all_failed
+修复：office_read 优先用 python-docx/openpyxl 直读，COM 仅兜底
+
+实测：
+  goal=读取Word文件 tmp/mission_word.docx
+  status=done，step=1
+  actions=[{"op":"office_read","app":"Word","path":"tmp/mission_word.docx"}]
+  last_output=Office 读取：Word tmp/mission_word.docx / MISSION_WORD_OK
+```
 ## 附带修复
 ```text
 旧启发式：任何含 tmp+文件 的目标都会加 list_dir tmp；

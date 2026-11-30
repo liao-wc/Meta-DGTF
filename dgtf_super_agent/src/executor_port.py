@@ -517,24 +517,52 @@ def apply_action(root, action: dict, detail: dict = None,
         _path_orf = str(action.get("path") or "").strip()
         if not _path_orf:
             return False, "office_read 需要 path"
+        _p_orf = base / _path_orf
+        _suf = _p_orf.suffix.lower()
+        _app_orf = str(action.get("app") or ("Word" if _suf == ".docx" else "Excel"))
+        _val = ""
+        _ok_orf = False
         try:
-            from . import sa_desktop_mcp as _dm_orf
-            _app_orf = str(action.get("app") or "")
-            if not _app_orf:
-                _app_orf = "Word" if _path_orf.lower().endswith(".docx") else "Excel"
-            _res_orf = _dm_orf.DISPATCH["desktop_office"]({
-                "app": _app_orf, "action": "read", "path": _path_orf,
-                "cell": str(action.get("cell") or "A1")})
-        except Exception as _exc_orf:  # noqa: BLE001
-            return False, "office_read 失败：%s" % str(_exc_orf)[:160]
-        _sum = ("Office 读取：%s %s\n%s" % (
-            _app_orf, _path_orf,
-            str(_res_orf.get("answer") or _res_orf.get("value") or "")[:800]))
+            if _suf == ".docx":
+                from docx import Document as _Doc_orf
+                _doc = _Doc_orf(str(_p_orf))
+                _parts = [str(x.text or "") for x in _doc.paragraphs
+                          if str(x.text or "").strip()]
+                for _t in _doc.tables:
+                    for _row in _t.rows:
+                        _parts.append("\t".join(str(c.text or "").strip()
+                                                for c in _row.cells))
+                _val = "\n".join(_parts)
+                _ok_orf = True
+            elif _suf in (".xlsx", ".xlsm"):
+                import openpyxl as _ox_orf
+                _wb = _ox_orf.load_workbook(str(_p_orf), read_only=True,
+                                           data_only=True)
+                try:
+                    _ws = _wb.active
+                    _cell = str(action.get("cell") or "A1")
+                    _val = str(_ws[_cell].value if _ws[_cell].value is not None else "")
+                finally:
+                    _wb.close()
+                _ok_orf = True
+        except Exception:  # noqa: BLE001
+            _ok_orf = False
+        if not _ok_orf:
+            try:
+                from . import sa_desktop_mcp as _dm_orf
+                _res_orf = _dm_orf.DISPATCH["desktop_office"]({
+                    "app": _app_orf, "action": "read", "path": _path_orf,
+                    "cell": str(action.get("cell") or "A1")})
+                _val = str(_res_orf.get("value") or _res_orf.get("answer") or "")
+                _ok_orf = bool(_res_orf.get("ok"))
+            except Exception as _exc_orf:  # noqa: BLE001
+                return False, "office_read 失败：%s" % str(_exc_orf)[:160]
+        _sum = "Office 读取：%s %s\n%s" % (_app_orf, _path_orf, _val[:800])
         if detail is not None:
             detail["output"] = _sum
-            detail["value"] = _res_orf.get("value")
-            detail["verified"] = _res_orf.get("verified")
-        return bool(_res_orf.get("ok")), _sum
+            detail["value"] = _val[:4000]
+            detail["verified"] = bool(_ok_orf)
+        return bool(_ok_orf), _sum
     if str(action.get("op") or "") == "web_fetch":
         _url_wf = str(action.get("url") or "").strip()
         if not _url_wf.lower().startswith(("http://", "https://")):
