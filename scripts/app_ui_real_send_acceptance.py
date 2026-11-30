@@ -76,7 +76,7 @@ def main() -> int:
             snap = str(((d.get("result") or {}) if isinstance(d.get("result"),
                                                               dict) else {}
                         ).get("snapshot") or "")
-            m = re.search(r'<textarea node_id=(\d+)[^>]*placeholder="发给Meta-DGTF',
+            m = re.search(r'<textarea node_id=(\d+)[^>]*placeholder="(?:发给Meta-DGTF|Super Agent：)',
                           snap)
             if m:
                 node = m.group(1)
@@ -95,7 +95,9 @@ def main() -> int:
         res["active_title"] = t
         browser_mcp.click(node)
         time.sleep(0.25)
-        dm.DISPATCH["desktop_hotkey"]({"keys": ["enter"]})
+        # 真实鼠标点击“开始深究/发送”箭头（SA 输入框右侧）
+        res["send_click"] = dm.DISPATCH["desktop_click"]({"x": 1430,
+                                                         "y": 630})
         time.sleep(1.2)
         if a.confirm_paid:
             # 显式 --confirm-paid 才点“确定”；默认不碰，避免真实付费运行。
