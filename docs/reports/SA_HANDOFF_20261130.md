@@ -306,6 +306,15 @@ App 自检：618 PASS / 0 FAIL
 服务端 BUDGET_HTML=True
 ```
 
+### App 2.16.182 预算模式记忆
+
+```text
+预算模式 UI + localStorage 记忆
+聊天 payload 自动带 budget_mode
+App 自检：618 PASS / 0 FAIL
+服务端 BUDGET_PERSIST=True
+```
+
 ## 停止条件
 
 ```text
