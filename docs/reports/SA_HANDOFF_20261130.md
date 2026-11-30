@@ -353,6 +353,14 @@ actions=[{"op":"disk_probe"}]
 余额 ¥6.09
 ```
 
+### App 2.16.184 截屏 Mission
+
+```text
+screenshot 只读动作 + 快动作“截屏”
+mission：12.4s done，1920x1080 PNG
+App 自检：618 PASS / 0 FAIL
+```
+
 ## 停止条件
 
 ```text
