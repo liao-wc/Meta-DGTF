@@ -33,6 +33,30 @@ App 会话查询：
     guard 心跳 2.7 秒前（ticks=1496）。
 ```
 
+## 第二次 UI 发送：窗口任务
+
+```text
+App UI：
+  Super Agent 模式
+  输入：列出当前可见窗口标题
+  点击“开始深究”
+
+页面变化：
+  出现 复制 / 跟随最新消息 / 产物 / 运行日志 / json
+  → 任务已执行并回显
+
+App 会话：
+  sid=auto-mx05j16l
+  n=4（同一会话记录多轮）
+
+服务端活动：
+  /api/sa/activity recent_tools：
+  playbook_preflight window_list ok=true
+  ts=1796005554（10:25:54）
+```
+
+结论：浏览器操作 App UI 不仅能做自我问答，
+也能触发真实桌面工具（window_list）执行。
 ## 结论
 ```text
 真实用户路径闭环：
