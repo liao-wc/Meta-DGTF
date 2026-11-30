@@ -2,7 +2,7 @@
  "ok": true,
  "version": "2.16.221",
  "cache_tags": [
-  "2.16.221-coverage-v2"
+  "2.16.221-meteors-fixed"
  ],
  "checks": [
   {
@@ -13,7 +13,7 @@
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.16.221-coverage-v2']"
+   "detail": "['2.16.221-meteors-fixed']"
   },
   {
    "name": "根 README 当前版本",
