@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.176"
+APP_VERSION = "2.16.177"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -7437,6 +7437,24 @@ def _sa_arch_enabled() -> bool:
     import os as _os_arch
     return str(_os_arch.getenv("DGTF_SA_ARCH", "1")).strip().lower() not in (
         "0", "false", "off", "no")
+
+
+def _sa_should_use_arch(task: str, ctx: dict) -> bool:
+    """Short chat Q&A can skip the 11-layer arch and use local-first dispatch.
+
+    Tool/write tasks, images/attachments and long tasks still use arch.
+    """
+    try:
+        from dgtf_super_agent.src.backend_dispatch import (
+            needs_tools as _nt_a, write_intent as _wi_a)
+        _t = str(task or "")
+        if _nt_a(_t, ctx) or _wi_a(_t, ctx):
+            return True
+        if (ctx or {}).get("images") or (ctx or {}).get("attachments"):
+            return True
+        return len(_t) > 160
+    except Exception:  # noqa: BLE001
+        return True
 
 
 def _sa_arch_run(task, ctx, registry, emit=None):
@@ -27685,7 +27703,8 @@ class Handler(BaseHTTPRequestHandler):
 
                         def _d_bg():
                             try:
-                                if _sa_arch_enabled():
+                                if (_sa_arch_enabled()
+                                        and _sa_should_use_arch(_d_task, _d_ctx)):
                                     _o = _sa_arch_run(_d_task, _d_ctx,
                                                       _d_reg, emit=_d_emit)
                                 else:
@@ -27741,7 +27760,8 @@ class Handler(BaseHTTPRequestHandler):
 
                     _d_rid = "sa-" + _d_uuid.uuid4().hex[:10]
                     _d_ctx["run_id"] = _d_rid
-                    if _sa_arch_enabled():
+                    if (_sa_arch_enabled()
+                            and _sa_should_use_arch(_d_task, _d_ctx)):
                         _d_out = _sa_arch_run(_d_task, _d_ctx, _d_reg,
                                               emit=_d_events.append)
                     else:

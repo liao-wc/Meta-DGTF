@@ -252,7 +252,8 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
             _local_bonus = 2.0
     _LOCAL_NAMES = ("actions", "planned_actions", "engine", "mission", "local")
     _BONUS_NAME = {"actions": 4.0, "planned_actions": 4.0,
-                   "engine": 2.0, "mission": 2.0, "local": 2.0}
+                   "engine": 2.0, "mission": 2.0, "local": 2.0,
+                   "local_hybrid": 2.0}
     _offpeak = None
     try:
         from .official_tools import is_offpeak as _is_off
@@ -265,6 +266,10 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     # 调用方可声明首选后端（同成本档下按字母序会埋没"用户明确要用的"后端）。
     # 这里只把首选提到链首，不改变能力匹配与降级语义。
     preferred = str(c.get("prefer_backend") or "").strip()
+    if (_mode == "local_first" and preferred
+            and preferred not in (_LOCAL_NAMES + ("local_hybrid",))):
+        reasons.append("local_first：忽略非本地首选后端 " + preferred)
+        preferred = ""
 
     def _order(b):
         # 首选后端最前；其余按模式加权：frugal 重成本、premium 重质量。
@@ -288,6 +293,8 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
         elif _mode == "local_first":
             # 本地优先：本地动作/引擎/任务/本地模型加权；显式 preferred 仍最前。
             _bonus = _BONUS_NAME.get(b.name, 0.0) * _local_bonus
+            if b.name == "local_hybrid" and want_tools:
+                _bonus = 0.0  # 纯本地 chat 后端不抢工具任务
             score = (0 if b.name == preferred else 1, -(q + _bonus),
                      cost, b.name)
         else:
