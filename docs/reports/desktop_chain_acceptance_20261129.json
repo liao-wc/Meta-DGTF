@@ -9,11 +9,11 @@
  },
  "find_window": {
   "ok": true,
-  "line": "- mcp_chain_script.txt - Notepad [35,130,979,650]（当前）"
+  "line": "- mcp_chain_script.txt - Notepad [35,130,979,650]"
  },
  "focus": {
   "ok": true,
-  "answer": "已执行 window_focus：\n已切换到窗口：mcp_chain_script.txt - Notepad"
+  "answer": "已执行 window_focus：\nPyGetWindowException: Error code from Windows: 0 - 操作成功完成。"
  },
  "title_click": {
   "ok": true,
@@ -21,7 +21,7 @@
  },
  "context": {
   "ok": true,
-  "answer": "{\"ok\": true, \"foreground\": {\"hwnd\": 65976, \"title\": \"Program Manager\", \"pid\": 10696, \"rect\": [0, 0, 1920, 1080], \"process\": \"explorer.exe\", \"exe\": \"C:\\\\Windows\\\\explorer.exe\"}, \"cursor\": {\"x\": 524, \"y\": 148}, \"windows\": [{\"hwnd\": 14287972, \"title\": \"mcp_chain_script.txt - Notepad\", \"foreground\": false}, {\"hwnd\": 197722, \"title\": \"Windows 输入体验\", \"foreground\": false}, {\"hwnd\": 67280, \"title\": \"Nahimic\", \"foreground\": false}, {\"hwnd\": 393592, \"title\": \"Nahimic\", \"foreground\": false}, {\"hwnd\": 263518, \"title\": \"Meta-DGTF · 个人工作台 和另外 2 个页面 - Liao - Microsoft​ Edge\", \"foreground\": false}, {\"hwnd\": 131988, \"title\": \"app后端设计 — DeepSeek Harness\", \"foreground\": false}, {\"hwnd\": 65976, \"title\": \"Program Manager\", \"foreground\": true}], \"clipboard_head\": \"\", \"autonomy\": {\"state\": \"idle\", \"goal\": null, \"running\": null}, \"verified\": true}"
+  "answer": "{\"ok\": true, \"foreground\": {\"hwnd\": 65976, \"title\": \"Program Manager\", \"pid\": 10696, \"rect\": [0, 0, 1920, 1080], \"process\": \"explorer.exe\", \"exe\": \"C:\\\\Windows\\\\explorer.exe\"}, \"cursor\": {\"x\": 524, \"y\": 148}, \"windows\": [{\"hwnd\": 197722, \"title\": \"Windows 输入体验\", \"foreground\": false}, {\"hwnd\": 67280, \"title\": \"Nahimic\", \"foreground\": false}, {\"hwnd\": 393592, \"title\": \"Nahimic\", \"foreground\": false}, {\"hwnd\": 263518, \"title\": \"Meta-DGTF · 个人工作台 和另外 2 个页面 - Liao - Microsoft​ Edge\", \"foreground\": false}, {\"hwnd\": 73598284, \"title\": \"mcp_chain_script.txt - Notepad\", \"foreground\": false}, {\"hwnd\": 131988, \"title\": \"app后端设计 — DeepSeek Harness\", \"foreground\": false}, {\"hwnd\": 65976, \"title\": \"Program Manager\", \"foreground\": true}], \"clipboard_head\": \"\", \"autonomy\": {\"state\": \"idle\", \"goal\": null, \"running\": null}, \"verified\": true}"
  },
  "uia": {
   "ok": true,

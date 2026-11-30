@@ -485,6 +485,15 @@ UI 日志答案未在可视区域捕获（未完全验收）
 截图：docs/reports/ui_local_answer_result_20261130.png
 ```
 
+### App 2.16.187 最终完整验收
+
+```text
+MCP 套件：18/18
+cloud_arm / hybrid / office 全 ok
+App 自检 618，warnings=[]
+本地快答 UI：1708ms
+```
+
 ## 停止条件
 
 ```text
