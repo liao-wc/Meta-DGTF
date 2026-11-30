@@ -2899,14 +2899,6 @@ function setSaVizStatus(text) {
   } catch (_) {}
   if (el) el.textContent = txt;
 }
-function updateSaVizAutoButton() {
-  const b = $('#sa-viz-auto');
-  if (!b) return;
-  b.textContent = saVizAutoRefresh ? '实时 5s · 开' : '实时 · 已暂停';
-  b.setAttribute('aria-pressed', saVizAutoRefresh ? 'true' : 'false');
-  b.classList.toggle('primary', saVizAutoRefresh);
-  setSaVizStatus(saVizAutoRefresh ? '实时 · 等待刷新' : '已暂停');
-}
 function scheduleSaVizRefresh() {
   clearTimeout(saVizTimer);
   if (!saVizAutoRefresh) return;
@@ -3508,12 +3500,10 @@ function renderSaVizRadar() {
 }
 function syncSaVizToolbar(tab) {
   const isDnt = String(tab || '') === 'dnt';
-  const auto = document.getElementById('sa-viz-auto');
   const refresh = document.getElementById('sa-viz-refresh');
-  if (auto) auto.classList.toggle('hidden', isDnt);
   if (refresh) refresh.classList.toggle('hidden', isDnt);
   if (isDnt) setSaVizStatus('手动判定 · 无自动刷新');
-  else setSaVizStatus(saVizAutoRefresh ? '实时 · 等待刷新' : '已暂停');
+  else setSaVizStatus('实时 5s · 自动刷新');
 }
 function switchSaVizTab(name) {
   const page = $('#sa-viz');
@@ -4498,12 +4488,12 @@ async function loadSaViz(force) {
   if (!window.__saVizPrefs) {
     window.__saVizPrefs = true;
     try {
-      saVizAutoRefresh = localStorage.getItem('sa_viz_auto') !== '0';
+      saVizAutoRefresh = true;  /* 实时刷新默认常开，不再提供暂停按钮 */
       saVizJobsFilter = localStorage.getItem('sa_viz_jobs_filter') || '';
     } catch (_) {}
     const _jf = $('#sa-viz-jobs-filter');
     if (_jf) _jf.value = saVizJobsFilter;
-    updateSaVizAutoButton();
+    setSaVizStatus('实时 5s · 自动刷新');
   }
   if (_vizGroup === 'overview') scheduleSaVizGlobal(force);
   else if (_vizGroup === 'quality') {
@@ -6881,14 +6871,6 @@ function initDgtfAgentConfig() {
   const vizRefresh = $('#sa-viz-refresh');
   if (vizRefresh) vizRefresh.addEventListener('click', function () {
     try { loadSaViz(true); } catch (_) {}
-  });
-  const vizAuto = $('#sa-viz-auto');
-  if (vizAuto) vizAuto.addEventListener('click', function () {
-    saVizAutoRefresh = !saVizAutoRefresh;
-    try { localStorage.setItem('sa_viz_auto', saVizAutoRefresh ? '1' : '0'); } catch (_) {}
-    updateSaVizAutoButton();
-    if (saVizAutoRefresh) { try { loadSaViz(); } catch (_) {} }
-    else clearTimeout(saVizTimer);
   });
   const vizExport = $('#sa-viz-export');
   if (vizExport) vizExport.addEventListener('click', exportSaVizSnapshot);
@@ -23724,9 +23706,6 @@ function _saHistSearchRemote(q, showTest) {
       run: function () { const b = document.querySelector('#agent-refresh'); if (b) b.click(); }});
     out.push({label: '刷新 SA可视化', kind: '操作', keywords: 'sa viz refresh 刷新',
       run: function () { openSheet('sa-viz'); setTimeout(function () { loadSaViz(true); }, 280); }});
-    out.push({label: '暂停 / 恢复 SA可视化自动刷新', kind: '操作', keywords: 'sa viz auto 暂停 恢复 刷新',
-      run: function () { openSheet('sa-viz'); setTimeout(function () {
-        const b = document.querySelector('#sa-viz-auto'); if (b) b.click(); }, 280); }});
     out.push({label: '导出 SA可视化快照', kind: '操作', keywords: 'sa viz export 导出 json',
       run: function () { exportSaVizSnapshot(); }});
     out.push({label: '复制 SA可视化深链', kind: '操作', keywords: 'sa viz link 复制 深链',

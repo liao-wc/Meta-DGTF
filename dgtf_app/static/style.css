@@ -7924,6 +7924,13 @@ html[data-theme] body .sa-process-details{
 .sa-viz-embed{display:flex;flex-direction:column;gap:8px;min-width:0}
 
 .sa-viz-page{padding-bottom:18px}
+/* 可视化为内联页时：工具栏/分区按钮默认单行排列，不换行 */
+.sa-viz-inline > .searchbar,
+.sa-viz-page > .searchbar{flex-wrap:nowrap !important;overflow-x:auto;gap:8px}
+.sa-viz-inline > .searchbar > *,
+.sa-viz-page > .searchbar > *{flex:0 0 auto !important}
+.sa-viz-inline > .sa-viz-tabs,
+.sa-viz-page > .sa-viz-tabs{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}
 
 .sa-viz-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:7px;margin:6px 0 10px}
 

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.195-inline-tabs">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.195-inline-tabs">
-<link rel="stylesheet" href="/static/style.css?v=2.16.195-inline-tabs">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.196-viz-row">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.196-viz-row">
+<link rel="stylesheet" href="/static/style.css?v=2.16.196-viz-row">
 </head>
 <body class="stage-empty">
 <div id="star-sparkle" aria-hidden="true"></div>
@@ -1068,7 +1068,6 @@
     <section id="sa-viz" class="panel sheet-page sa-viz-page">
       <div class="searchbar tight">
         <button id="sa-viz-refresh" class="ghost" data-tip="立即刷新可视化数据">刷新</button>
-        <button id="sa-viz-auto" class="ghost" data-tip="暂停或恢复 5s 自动刷新" aria-pressed="true">实时 5s · 开</button>
         <button id="sa-viz-export" class="ghost" data-tip="导出当前 SA 可视化快照 JSON">导出快照</button>
         <button id="sa-viz-link" class="ghost" data-tip="复制当前页签的 SA可视化深链">复制链接</button>
         <input id="sa-viz-search" class="pill" type="search" placeholder="筛选任务 / 计划 / 审批 / 工作流…"
@@ -1481,7 +1480,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.16.195-inline-tabs"></script>
+<script src="/static/app.js?v=2.16.196-viz-row"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>
