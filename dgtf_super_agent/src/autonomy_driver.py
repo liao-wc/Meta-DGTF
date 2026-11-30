@@ -397,6 +397,23 @@ def _loop(stop_event, step_fn, env_probe, tick_s):
 
 
 # ── 对外 API ────────────────────────────────────────────────────────
+def _inline_readonly_actions(goal: str) -> list:
+    """Deterministic fallback for common read-only goals.
+
+    Keeps simple missions from being stuck in slow generic planning.
+    """
+    g = str(goal or "")
+    acts = []
+    if ("tmp" in g.lower() and ("列" in g or "文件" in g or "目录" in g)):
+        acts.append({"op": "list_dir", "path": "tmp"})
+    m = __import__("re").search(r"(docs/[^\s，。；;]+\.(?:md|txt|json))", g)
+    if m and ("读" in g or "查看" in g):
+        acts.append({"op": "read_file", "path": m.group(1)})
+    if ("git" in g.lower() or "工作区" in g) and "状态" in g:
+        acts.append({"op": "run_cmd", "cmd": "git status --short"})
+    return acts
+
+
 def start(goal: str, max_steps: int = 3, dry_run: bool = False,
           tick_s: float = 5.0, step_timeout_s: float = 90.0,
           recurring: bool = False, interval_s: float = 0.0,
@@ -426,6 +443,8 @@ def start(goal: str, max_steps: int = 3, dry_run: bool = False,
         permission = executor_port.READ_ONLY
         allow_write = False
     _acts = list(actions or [])
+    if not _acts and not plan_only:
+        _acts = _inline_readonly_actions(goal)
     for _a in _acts:
         _ok, _why = executor_port.validate_action(_a)
         if not _ok:
