@@ -195,6 +195,22 @@ system_probe：
   disk_probe / system_probe / latest-report / write_file
 ```
 
+### 稳定性补强（2026-11-30 12:00）
+
+```text
+自主 mission 单步硬超时：
+  state.step_timeout_s（默认90s）
+  超时记录“执行超时（Ns）已放弃本次返回”
+  实测：step_fn sleep5 + timeout1 → 1.0s blocked
+
+浏览器 DOM 自动等待：
+  sa_browser_page 空快照自动重试（最多6×0.8s）
+  本地测试页 25ms 可读；
+  example.com 空因无可见交互节点，不是等待问题
+
+App API 已暴露 step_timeout_s 参数
+```
+
 ## 停止条件
 
 ```text
