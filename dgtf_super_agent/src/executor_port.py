@@ -141,11 +141,11 @@ MAX_CONTENT = 65536
 ACTION_OPS = ("read_file", "list_dir", "status_probe", "window_list",
               "process_list", "disk_probe", "system_probe", "screenshot",
               "web_fetch", "office_read", "local_answer", "app_launch",
-              "write_file", "append_file", "mkdir", "edit_file",
-              "copy_file", "delete_file", "run_cmd")
+              "context_probe", "write_file", "append_file", "mkdir",
+              "edit_file", "copy_file", "delete_file", "run_cmd")
 READ_ONLY_OPS = ("read_file", "list_dir", "status_probe", "window_list",
                  "process_list", "disk_probe", "system_probe", "screenshot",
-                 "web_fetch", "office_read", "local_answer")
+                 "web_fetch", "office_read", "local_answer", "context_probe")
 READ_ONLY_EXTRA_ROOTS = ("docs/",)
 READ_ONLY_CMD_PREFIXES = (
     ("git", ("status",)), ("git", ("rev-parse",)),
@@ -433,7 +433,7 @@ def validate_action(action: dict, allow_roots=ALLOW_ROOTS) -> tuple:
         return False, "op 不在白名单：%s" % (op or "(空)")
     if op in ("run_cmd", "status_probe", "window_list", "process_list",
               "disk_probe", "system_probe", "screenshot", "web_fetch",
-              "office_read", "local_answer", "app_launch"):
+              "office_read", "local_answer", "app_launch", "context_probe"):
         # 这两类没有 path；run_cmd 另走命令白名单。
         if op == "run_cmd":
             okc, whyc, _argv = resolve_cmd(action)
@@ -514,6 +514,27 @@ def apply_action(root, action: dict, detail: dict = None,
     if str(action.get("op") or "") == "run_cmd":
         return run_cmd(root, action, detail=detail)
     base = _P(root).resolve()
+    if str(action.get("op") or "") == "context_probe":
+        try:
+            from . import sa_desktop_mcp as _dm_cp
+            _ctx_cp = _dm_cp.DISPATCH["desktop_context"]({})
+        except Exception as _exc_cp:  # noqa: BLE001
+            return False, "context_probe 失败：%s" % str(_exc_cp)[:160]
+        _fg_cp = _ctx_cp.get("foreground") or {}
+        _cur_cp = _ctx_cp.get("cursor") or {}
+        _sum = ("前台窗口：%s（%s）\n光标：(%s,%s)\n"
+                "剪贴板头部：%s\n自主状态：%s" % (
+                    str(_fg_cp.get("title") or ""),
+                    str(_fg_cp.get("process") or ""),
+                    _cur_cp.get("x"), _cur_cp.get("y"),
+                    str(_ctx_cp.get("clipboard_head") or "")[:300],
+                    str((_ctx_cp.get("autonomy") or {}).get("state") or "")))
+        if detail is not None:
+            detail["output"] = _sum
+            detail["foreground"] = _fg_cp
+            detail["cursor"] = _cur_cp
+            detail["clipboard_head"] = _ctx_cp.get("clipboard_head")
+        return True, _sum
     if str(action.get("op") or "") == "app_launch":
         _app_al = str(action.get("app") or "").strip()
         if not _app_al:

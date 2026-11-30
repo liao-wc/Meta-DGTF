@@ -445,6 +445,13 @@ Notepad 已启动并清理
 欠费 remote 被剔除，本地兜底
 ```
 
+### context_probe Mission（情境感知）
+
+```text
+“查看当前前台窗口和剪贴板” → context_probe
+done step=1：前台窗口/进程/光标/剪贴板/自主状态
+```
+
 ## 停止条件
 
 ```text

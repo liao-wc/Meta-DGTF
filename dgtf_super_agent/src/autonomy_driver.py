@@ -427,7 +427,8 @@ def _inline_readonly_actions(goal: str) -> list:
             r"(运行状态|在线状态|健康|daemon|守护|系统状态)", g):
         acts.append({"op": "status_probe"})
     if __import__("re").search(r"(窗口列表|列出.{0,12}窗口|看看.{0,8}窗口|"
-                               r"查看.{0,12}窗口|有哪些窗口|可见窗口)", g):
+                               r"查看.{0,12}(?:可见窗口|窗口标题)|"
+                               r"有哪些窗口|可见窗口)", g):
         acts.append({"op": "window_list"})
     if __import__("re").search(r"(进程列表|列出.{0,8}进程|看看.{0,8}进程|"
                                r"运行.{0,8}进程|有哪些进程)", g):
@@ -445,6 +446,9 @@ def _inline_readonly_actions(goal: str) -> list:
         r"(https?://[^\s，。；;]+)", g)
     if _mw:
         acts.append({"op": "web_fetch", "url": _mw.group(1).rstrip("）)")})
+    if __import__("re").search(
+            r"(前台窗口|当前窗口|光标位置|剪贴板|情境|屏幕状态)", g):
+        acts.append({"op": "context_probe"})
     _ma = __import__("re").search(
         r"(?:打开|启动|运行)\s*(记事本|计算器|画图|资源管理器|notepad|calc|mspaint|explorer)", g, __import__("re").I)
     if _ma:
