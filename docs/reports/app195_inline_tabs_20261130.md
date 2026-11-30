@@ -17,3 +17,4 @@
 ## 截图
 
 ![SA可视化内联](app195_inline_viz_20261130.png)
+![自主任务内联](app195_inline_mission_20261130.png)
