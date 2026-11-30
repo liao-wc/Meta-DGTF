@@ -315,6 +315,14 @@ App 自检：618 PASS / 0 FAIL
 服务端 BUDGET_PERSIST=True
 ```
 
+### App 2.16.183 本地混合保活
+
+```text
+local_hybrid 启动预热 + 每5分钟保活
+App 自检：618 PASS / 0 FAIL
+真实点击验收仍失败（点击后面板关闭）
+```
+
 ## 停止条件
 
 ```text
