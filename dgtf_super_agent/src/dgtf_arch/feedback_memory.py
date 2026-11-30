@@ -399,6 +399,14 @@ class FeedbackMemory:
         return row
 
     # ── EML bridge ───────────────────────────────────────────────
+    def _eml_enabled_fast(self) -> bool:
+        """只检查 EML 模块可用性；不实例化 48MB MemoryLake。"""
+        try:
+            from ..dgtf_v2_port.memory import MemoryLake  # noqa: F401
+            return True
+        except Exception:
+            return False
+
     def _eml(self):
         try:
             from ..dgtf_v2_port.memory import MemoryLake
@@ -917,7 +925,7 @@ class FeedbackMemory:
                 "method": q.get("method") or "",
                 "semantic_patterns": len(
                     (self.semantic().get("patterns") or [])),
-                "eml_enabled": bool(self._eml()),
+                "eml_enabled": self._eml_enabled_fast(),
                 "human_feedback": self.human_count(),
                 "backends": len(self.backend_scores()),
                 "backend_q_states": len((self.backend_q_table().get("q") or {})),
