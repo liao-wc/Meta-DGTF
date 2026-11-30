@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.229"
+APP_VERSION = "2.16.230"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -32525,23 +32525,18 @@ def main() -> int:
     else:
         # 默认强制本机访问口令：优先复用已持久化的 token，保证重启后
         # 旧书签/旧客户端不会因口令轮换而 401；仅文件不存在时才生成。
-        token = (os.getenv("DGTF_ACCESS_TOKEN", "").strip()
-                 or "")
-        if not token:
-            try:
-                _tok_prev = (Path(__file__).resolve().parent.parent
-                             / "dgtf_memory" / ".access_token")
-                if _tok_prev.is_file():
-                    _raw_prev = _tok_prev.read_text(
-                        encoding="utf-8", errors="replace").strip()
-                    _raw_prev = re.sub(r"[^A-Za-z0-9_-]", "", _raw_prev)
-                    if len(_raw_prev) >= 6:
-                        token = _raw_prev
-            except Exception:  # noqa: BLE001
-                token = ""
-        if not token:
-            token = secrets.token_urlsafe(24)
-        token = re.sub(r"[^A-Za-z0-9_-]", "", token)
+        try:
+            from dgtf_app.access_token_store import resolve_default_token as _rdt
+        except Exception:  # noqa: BLE001
+            _rdt = None
+        if _rdt is not None:
+            token = _rdt(Path(__file__).resolve().parent.parent
+                         / "dgtf_memory" / ".access_token",
+                         env_token=os.getenv("DGTF_ACCESS_TOKEN", "").strip())
+        else:
+            token = (os.getenv("DGTF_ACCESS_TOKEN", "").strip()
+                     or secrets.token_urlsafe(24))
+            token = re.sub(r"[^A-Za-z0-9_-]", "", token)
 
     # ★ 单实例护栏：先拿跨进程 leader 锁，再探测端口。
     #   端口探测存在 TOCTOU，双进程可同时通过；leader 锁补齐该窗口。
