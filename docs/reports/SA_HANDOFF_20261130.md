@@ -323,6 +323,16 @@ App 自检：618 PASS / 0 FAIL
 真实点击验收仍失败（点击后面板关闭）
 ```
 
+### App 2.16.183 完整验收
+
+```text
+MCP 套件：18/18 全绿
+cloud_arm ok（direct 59 / planner 1255）
+hybrid_shared_task det/cloud match（624 tokens）
+hybrid_file det/cloud match
+App：2.16.183，warnings=[]
+```
+
 ## 停止条件
 
 ```text

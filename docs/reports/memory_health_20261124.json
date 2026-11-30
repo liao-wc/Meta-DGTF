@@ -1,7 +1,7 @@
 {
  "ok": true,
  "schema": "dgtf.memory_health.v1",
- "at": "2026-11-30T12:36:20+08:00",
+ "at": "2026-11-30T13:06:28+08:00",
  "facts": 247,
  "domains": {
   "self": 76,
@@ -43,9 +43,9 @@
  },
  "missing_evidence": 0,
  "missing_evidence_keys": [],
- "duplicate_value_groups": 19,
+ "duplicate_value_groups": 20,
  "benign_duplicate_groups": 13,
- "meaningful_duplicate_groups": 6,
+ "meaningful_duplicate_groups": 7,
  "meaningful_duplicates": [
   {
    "count": 2,
@@ -54,6 +54,10 @@
   {
    "count": 2,
    "value": "\"1.8.2\""
+  },
+  {
+   "count": 2,
+   "value": "5"
   },
   {
    "count": 2,
@@ -94,8 +98,12 @@
    "value": "\"repaired\""
   },
   {
-   "count": 3,
+   "count": 2,
    "value": "6"
+  },
+  {
+   "count": 2,
+   "value": "5"
   },
   {
    "count": 2,
@@ -150,5 +158,5 @@
    "value": "23"
   }
  ],
- "updated_at": "2026-11-30T12:34:10"
+ "updated_at": "2026-11-30T13:04:19"
 }

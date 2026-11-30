@@ -1,6 +1,6 @@
 {
  "ok": true,
- "task_id": "hb-67d2b2f39c",
+ "task_id": "hb-3a18cebbaa",
  "goal": "验证当前桌面前台窗口在窗口列表中且两臂一致",
  "arms": {
   "local": true,
@@ -9,24 +9,24 @@
  "deterministic": {
   "ok": true,
   "verdict": "match",
-  "foreground_title": "Meta-DGTF · 个人工作台 和另外 2 个页面 - Liao - Microsoft​ Edge",
-  "foreground_process": "msedge.exe",
+  "foreground_title": "pid:10696",
+  "foreground_process": "explorer.exe",
   "windows_n": 6
  },
  "cloud": {
   "ok": true,
   "verdict": "match",
-  "reason": "两个臂的结果一致：前台窗口标题与进程相同（Meta-DGTF · 个人工作台… / msedge.exe），窗口数量均为 6，窗口列表与前台窗口 hwnd 263518 一致；仅窗口矩形存在 1-7 像素的边界差异，属于坐标取整或边框计算差异，不影响结论。",
+  "reason": "两个臂的结果一致：context 与 windows 臂都报告了相同的 6 个窗口，标题和顺序相同；前台进程 explorer.exe（pid 10696）与 deterministic 臂的 foreground_process/foreground_title 一致；deterministic 臂的 verdict 为 match，窗口数 6 与 windows 臂列出的 6 项相符。",
   "model": "deepseek-chat",
   "usage": {
-   "prompt_tokens": 597,
+   "prompt_tokens": 537,
    "completion_tokens": 87,
-   "total_tokens": 684,
+   "total_tokens": 624,
    "prompt_tokens_details": {
-    "cached_tokens": 0
+    "cached_tokens": 384
    },
-   "prompt_cache_hit_tokens": 0,
-   "prompt_cache_miss_tokens": 597
+   "prompt_cache_hit_tokens": 384,
+   "prompt_cache_miss_tokens": 153
   }
  }
 }

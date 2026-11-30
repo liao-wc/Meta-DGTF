@@ -27,8 +27,8 @@
  },
  "desktop_record": {
   "ok": true,
-  "clip_bytes": 708234,
-  "long_bytes": 717220
+  "clip_bytes": 726189,
+  "long_bytes": 728500
  },
  "closed_loop": {
   "ok": true,
@@ -42,7 +42,7 @@
  },
  "desktop_context": {
   "ok": true,
-  "foreground": "Meta-DGTF · 个人工作台 和另外 2 个页面 - Liao - Microsoft​ Edge",
+  "foreground": "",
   "windows_n": 6
  },
  "evolution": {
@@ -71,14 +71,14 @@
  },
  "hybrid_shared_task": {
   "ok": true,
-  "task_id": "hb-67d2b2f39c",
+  "task_id": "hb-3a18cebbaa",
   "det": "match",
   "cloud": "match",
-  "cloud_tokens": 684
+  "cloud_tokens": 624
  },
  "hybrid_file": {
   "ok": true,
-  "task_id": "hb-5099dfef36",
+  "task_id": "hb-a42ecbb7ac",
   "det": "match",
   "cloud": "match",
   "reassigned": false
