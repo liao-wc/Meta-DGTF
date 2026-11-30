@@ -23416,6 +23416,10 @@ function _saHistSearchRemote(q, showTest) {
     if (k.indexOf('iter') >= 0) return '迭代反馈';
     if (k === 'self_cycle') return '自检反馈';
     if (k === 'chat') return '对话';
+    if (k.indexOf('dsh_patrol') >= 0 || k === 'guard') return 'DSH巡检反馈';
+    if (k.indexOf('hot') >= 0) return '热门话题反馈';
+    if (k.indexOf('knowledge') >= 0 || k.indexOf('learn') >= 0) return '技术知识反馈';
+    if (k.indexOf('sa_selfcheck') >= 0) return 'SA自检反馈';
     return k ? k : '反馈';
   }
   function selfChatRender(rows) {

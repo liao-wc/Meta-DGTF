@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.206"
+APP_VERSION = "2.16.207"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1246,7 +1246,7 @@ def _autopilot_cfg_load():
     import json as _json
     base = {"enabled": False, "interval": 120.0, "knowledge_every": 0,
             "spawn_every": 21600.0, "learn_every": 21600.0,
-            "scan_every": 21600.0, "self_every": 21600.0,
+            "scan_every": 21600.0, "self_every": 21600.0, "hot_every": 21600.0,
             "started_ts": 0, "last_cycle": 0, "last_learn": 0, "last_scan": 0}
     try:
         d = _json.loads(_AUTOPILOT_CFG_PATH.read_text(encoding="utf-8"))
@@ -1376,7 +1376,14 @@ def _autopilot_spawn_proposal():
         detail = str(task.get("detail") or "")[:1600]
         res = _auto_proposal(task_text=detail, title=ttl, model="deepseek-flash")
         _AUTOPILOT["last_spawn"] = _t.time()
-        return res.get("proposal") if isinstance(res, dict) else None
+        _prop = res.get("proposal") if isinstance(res, dict) else None
+        try:
+            if _prop:
+                _sa_guard_feedback("SA 已自动代理生成修复提案：" + str(_prop.get("id") or "")
+                                   + " · " + ttl[:120], kind="自动代理/修复")
+        except Exception:
+            pass
+        return _prop
     except Exception as exc:
         _AUTOPILOT["last_error"] = "spawn: %s" % exc
         return None
@@ -1386,12 +1393,23 @@ def _autopilot_learn():
     """常驻期学习：检索当前技术知识，供修复时复用。"""
     import time as _t
     try:
-        _knowledge_agent_search(
+        _r = _knowledge_agent_search(
             ["LLM agent 自我修复 代码优化 2026 官方",
              "Meta-DGTF 调度 记忆 RAG 最佳实践"],
-            mode="refresh", limit=3)
+            mode="refresh", limit=3) or {}
         _AUTOPILOT["last_learn"] = _t.time()
         _AUTOPILOT["last_error"] = ""
+        _sum = str(_r.get("answer") or _r.get("summary") or
+                   _r.get("text") or _r.get("count") or "已完成")[:240]
+        _sa_guard_feedback("SA 已完成一轮技术知识检索/学习：" + _sum,
+                           kind="技术知识检索")
+    except Exception as exc:
+        _AUTOPILOT["last_error"] = "learn: %s" % exc
+        try:
+            _sa_guard_feedback("SA 技术知识检索/学习失败：" + str(exc)[:240],
+                               kind="技术知识检索")
+        except Exception:
+            pass
     except Exception as exc:
         _AUTOPILOT["last_error"] = "learn: %s" % exc
 
@@ -1407,6 +1425,8 @@ def _autopilot_scan():
                        "必须读取项目文件核对，不要直接修改源码。"),
             title=title, model="deepseek-flash")
         _AUTOPILOT["last_scan"] = _t.time()
+        _sa_guard_feedback("SA 已完成一轮项目自主审视，优化提案已进入自动流程。",
+                           kind="自动代理/修复")
     except Exception as exc:
         _AUTOPILOT["last_error"] = "scan: %s" % exc
 
@@ -1445,6 +1465,11 @@ def _autopilot_self_propose():
                                      "head": head,
                                      "proposed_ts": _t.time()}
             _save_proposal(prop)
+            try:
+                _sa_guard_feedback("SA 已自动生成自我改进提案：" + str(prop.get("id") or "")
+                                   + " · " + title[:120], kind="自动代理/修复")
+            except Exception:
+                pass
         _AUTOPILOT["last_self"] = _t.time()
         return prop
     except Exception as exc:
@@ -1457,10 +1482,57 @@ def _sa_guard_feedback(summary, refs=None, kind="SA守护"):
     """把 SA 守护/autopilot 的活动反馈到 SA 消息窗口。"""
     try:
         from dgtf_super_agent.src import self_messages, self_voice
+        _ks = str(kind or "")
+        if "深度巡检" in _ks:
+            _mk = "dsh_patrol"
+        elif "热门" in _ks:
+            _mk = "hot_topics"
+        elif "知识" in _ks:
+            _mk = "knowledge"
+        elif "自检" in _ks:
+            _mk = "sa_selfcheck"
+        else:
+            _mk = "guard"
         msg = self_voice.guard_message(str(summary or ""), kind=kind)
-        self_messages.push_sa(msg, kind="guard", refs=refs or [])
+        self_messages.push_sa(msg, kind=_mk, refs=refs or [])
     except Exception:
         pass
+
+
+def _autopilot_hot_topics():
+    """SA 自动维护热门话题库：到点派发到专用守护会话，不打扰当前 DSH 对话。"""
+    import time as _t
+    import json as _json
+    try:
+        cfg = _autopilot_cfg_load()
+        every = float(cfg.get("hot_every") or 21600)
+        last = float(_AUTOPILOT.get("last_hot") or 0)
+        now = _t.time()
+        p = Path(__file__).resolve().parent.parent / "dgtf_memory" / "hot_topics.json"
+        age = now - p.stat().st_mtime if p.exists() else 1e12
+        if last and now - last < every and age < every:
+            return {"ok": True, "skipped": "not_due"}
+        _sid = _sa_guard_session_id()
+        if not _sid:
+            return {"ok": False, "error": "guard_session_unavailable"}
+        task = ("【SA 自动热门话题库更新】\n"
+                "请检索/核实当前 9 个领域的热门问题（官方/权威优先），"
+                "按 dgtf_memory/hot_topics.json 现有结构补足热点；"
+                "每条保留 question/domain/source/url/fetched/confidence；"
+                "使用 python scripts/write_hot_topics.py 落盘并校验 JSON；"
+                "完成后简要说明新增/更新条数。不要修改其他文件。")
+        _dsh_prompt_session(_sid, task, mode="queue")
+        _AUTOPILOT["last_hot"] = now
+        _sa_guard_feedback("SA 已派发热门话题库自动更新（专用会话 " + _sid[:18] + "）。",
+                           kind="热门话题库")
+        return {"ok": True, "session_id": _sid}
+    except Exception as exc:  # noqa: BLE001
+        try:
+            _sa_guard_feedback("SA 热门话题库自动更新失败：" + str(exc)[:240],
+                               kind="热门话题库")
+        except Exception:
+            pass
+        return {"ok": False, "error": str(exc)[:240]}
 
 
 def _autopilot_cycle(force=False):
@@ -1549,6 +1621,8 @@ def _autopilot_cycle(force=False):
         _autopilot_spawn_proposal()
     if now - float(_AUTOPILOT.get("last_learn") or 0) > learn_every:
         _autopilot_learn()
+    if now - float(_AUTOPILOT.get("last_hot") or 0) > float(cfg.get("hot_every") or 21600):
+        _autopilot_hot_topics()
     if not self_made and now - float(_AUTOPILOT.get("last_scan") or 0) > scan_every:
         _autopilot_scan()
     if self_made:
@@ -1590,6 +1664,8 @@ def _autopilot_status():
         "learn_every": cfg.get("learn_every", cfg.get("knowledge_every") or 21600),
         "scan_every": cfg.get("scan_every", 21600),
         "self_every": cfg.get("self_every", 21600),
+        "hot_every": cfg.get("hot_every", 21600),
+        "last_hot": _AUTOPILOT.get("last_hot") or 0,
         "last_self": _AUTOPILOT.get("last_self") or 0,
         "last_cycle": _AUTOPILOT.get("last_cycle") or cfg.get("last_cycle") or 0,
         "last_error": _AUTOPILOT.get("last_error", ""),
@@ -1601,6 +1677,14 @@ def _autopilot_status():
             "high_risk_manual": True,
             "requires_fast_gate": True,
             "requires_acceptance": True,
+        },
+        "automation": {
+            "repair": "SA auto: safe proposals confirm + fix + gate/acceptance",
+            "delegate": "SA auto: DSH isolated/team/local dispatch",
+            "knowledge_retrieval": "SA auto",
+            "learning": "SA auto",
+            "hot_topics": "SA auto",
+            "high_risk": "manual by policy",
         },
     }
 
@@ -1690,7 +1774,7 @@ def _autopilot_start(interval=None, knowledge_every=None, start_daemon=True):
         _AUTOPILOT["thread"] = th
         th.start()
     try:
-        _sa_guard_feedback("已开启 SA 守护自检：%s 秒本地自检（不是 DSH 深度巡检）；所有提案自动确认/修复，高风险留人工。"
+        _sa_guard_feedback("已开启 SA 守护自检：%s 秒本地自检（不是 DSH 深度巡检）；修复/代理由 SA 自动处理，技术知识检索、学习、热门话题库自动执行，高风险留人工。"
                            % int(cfg.get("interval") or 120), kind="SA守护自检")
     except Exception:
         pass

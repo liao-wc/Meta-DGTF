@@ -1,28 +1,22 @@
 {
  "schema": "dgtf.app_static_budget.v1",
- "ok": true,
- "at": "2026-11-30T19:50:31",
+ "ok": false,
+ "at": "2026-11-30T21:33:56",
  "checks": [
   {
    "path": "/static/app.js",
-   "ok": true,
-   "bytes": 1163275,
-   "max_bytes": 1400000,
-   "ms": 31.3
+   "ok": false,
+   "error": "<urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
   },
   {
    "path": "/static/style.css",
-   "ok": true,
-   "bytes": 277060,
-   "max_bytes": 400000,
-   "ms": 15.3
+   "ok": false,
+   "error": "<urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
   },
   {
    "path": "/static/index.html",
-   "ok": true,
-   "bytes": 111851,
-   "max_bytes": 160000,
-   "ms": 16.3
+   "ok": false,
+   "error": "<urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
   }
  ]
 }
