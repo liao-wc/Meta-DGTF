@@ -139,10 +139,11 @@ class AutonomousExecutor(ExecutorPort):
 ALLOW_ROOTS = ("tmp/", "dgtf_memory/")
 MAX_CONTENT = 65536
 ACTION_OPS = ("read_file", "list_dir", "status_probe", "window_list",
-              "process_list", "disk_probe", "write_file", "append_file",
-              "mkdir", "edit_file", "copy_file", "delete_file", "run_cmd")
+              "process_list", "disk_probe", "system_probe", "write_file",
+              "append_file", "mkdir", "edit_file", "copy_file",
+              "delete_file", "run_cmd")
 READ_ONLY_OPS = ("read_file", "list_dir", "status_probe", "window_list",
-                 "process_list", "disk_probe")
+                 "process_list", "disk_probe", "system_probe")
 READ_ONLY_EXTRA_ROOTS = ("docs/",)
 READ_ONLY_CMD_PREFIXES = (
     ("git", ("status",)), ("git", ("rev-parse",)),
@@ -429,7 +430,7 @@ def validate_action(action: dict, allow_roots=ALLOW_ROOTS) -> tuple:
     if op not in ACTION_OPS:
         return False, "op 不在白名单：%s" % (op or "(空)")
     if op in ("run_cmd", "status_probe", "window_list", "process_list",
-              "disk_probe"):
+              "disk_probe", "system_probe"):
         # 这两类没有 path；run_cmd 另走命令白名单。
         if op == "run_cmd":
             okc, whyc, _argv = resolve_cmd(action)
@@ -510,6 +511,21 @@ def apply_action(root, action: dict, detail: dict = None,
     if str(action.get("op") or "") == "run_cmd":
         return run_cmd(root, action, detail=detail)
     base = _P(root).resolve()
+    if str(action.get("op") or "") == "system_probe":
+        try:
+            import psutil as _ps_sp
+            _cpu_sp = float(_ps_sp.cpu_percent(interval=0.5))
+            _mem_sp = _ps_sp.virtual_memory()
+            _sum = ("CPU 使用率 %.1f%%；内存 %.2f/%.2fGB（%.1f%%）"
+                    % (_cpu_sp, _mem_sp.used / (1024 ** 3),
+                       _mem_sp.total / (1024 ** 3), float(_mem_sp.percent)))
+        except Exception as _exc_sp:  # noqa: BLE001
+            return False, "system_probe 失败：%s" % str(_exc_sp)[:160]
+        if detail is not None:
+            detail["output"] = _sum
+            detail["cpu_percent"] = round(_cpu_sp, 1)
+            detail["memory_percent"] = float(_mem_sp.percent)
+        return True, _sum
     if str(action.get("op") or "") == "disk_probe":
         import shutil as _sh_du
         try:
