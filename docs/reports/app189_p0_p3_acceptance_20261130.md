@@ -1,0 +1,44 @@
+# App 2.16.189 P0-P3 验收（2026-11-30）
+
+## P0 App UI 自动化发送（SA 模式）
+```text
+脚本：scripts/app_ui_send_acceptance.py --mode auto
+入口：?sa_autotest=1 → 先切 Super Agent 模式 → startRun
+结果：3/3 PASS（3.5s / 11.9s / 1.8s）
+判据：/api/sa/sessions 出现对应 marker session
+报告：docs/reports/app189_ui_acceptance_20261130.json
+说明：Browser MCP keyboard provider 仍会 timeout；auto 路径为可验收替代。
+```
+
+## P1 规划预算
+```text
+App mission plan_budget_s=1：
+  status=blocked，stop_reason=plan_timeout，plan_ms=1000
+确定性截屏 Mission：done
+直接 _tick_one 预算测试：1.02s blocked/plan_timeout
+```
+
+## P2 余额守卫/402
+```text
+cloud_402_drill：6/6 pass
+test_remote_balance：15/15
+test_native_balance_fallback：15/15
+health.balance_guard 可用（amount/threshold/low）
+真实 API 未调用，余额未消耗。
+```
+
+## P3 自我连续性
+```text
+GET /api/sa/self/continuity：ok=true，limits=5
+continuity：last seq 2746，daemon/guard age，last mission
+task_stats：autonomy_mission 计数与状态
+```
+
+## 回归
+```text
+App 自检：618 PASS / 0 FAIL
+executor+self_kernel：10 passed
+App：2.16.189
+warnings：[]
+UI 清理：仅保留用户 App/Bing/DeepSeek 3 页，无受控 tab。
+```

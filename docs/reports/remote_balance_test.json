@@ -56,12 +56,12 @@
   {
    "name": "owed:remote_not_in_chain",
    "ok": true,
-   "detail": "['dsh', 'workbuddy_chat', 'workbuddy_tools', 'deepseek_web', 'workbuddy_web']"
+   "detail": "['workbuddy_chat', 'workbuddy_tools', 'deepseek_web', 'workbuddy_web', 'engine']"
   },
   {
    "name": "owed:workbuddy_is_first",
    "ok": true,
-   "detail": "['dsh', 'workbuddy_chat', 'workbuddy_tools', 'deepseek_web', 'workbuddy_web']"
+   "detail": "['workbuddy_chat', 'workbuddy_tools', 'deepseek_web', 'workbuddy_web', 'engine']"
   },
   {
    "name": "funded:remote_chain_first",
