@@ -34,6 +34,27 @@ COST_EXTERNAL = 2   # 外部本地工具（DSH / WorkBuddy CLI）
 COST_PAID = 3       # 按 token 计费（远端 API）
 COSTS = (COST_FREE, COST_LOCAL, COST_EXTERNAL, COST_PAID)
 
+
+def _cfg(name: str, default: str = "") -> str:
+    """进程环境优先；没有则从工作区 .env 读取（App 启动未导出变量时兜底）。"""
+    import os as _os
+    import pathlib as _pl
+    _v = _os.getenv(name)
+    if _v:
+        return _v
+    try:
+        _p = _pl.Path(__file__).resolve().parents[2] / ".env"
+        for _line in _p.read_text(encoding="utf-8", errors="replace").splitlines():
+            _line = _line.strip()
+            if not _line or _line.startswith("#") or "=" not in _line:
+                continue
+            _k, _val = _line.split("=", 1)
+            if _k.strip() == name:
+                return _val.strip().strip('"').strip("'")
+    except Exception:  # noqa: BLE001
+        pass
+    return default
+
 # 任务里出现这些词就认为"要动手"，不是纯对话
 # 【写操作】改/删/建
 WRITE_WORDS = ("写文件", "写个文件", "写一份", "改文件", "修改", "重构", "删除",
@@ -216,7 +237,7 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     #   balanced= 质量与成本平衡（默认，remote 居首）
     #   premium = 质量优先（复杂/关键任务，可接受更贵）
     _mode = str(c.get("budget_mode")
-                or os.getenv("DGTF_BUDGET_MODE", "")
+                or _cfg("DGTF_BUDGET_MODE", "")
                 or "").strip().lower()
     if _mode not in ("frugal", "balanced", "premium", "local_first"):
         _mode = "balanced"
@@ -226,7 +247,7 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     if _mode == "local_first":
         try:
             _local_bonus = float(c.get("local_bonus")
-                                 or os.getenv("DGTF_LOCAL_BONUS", "2.0"))
+                                 or _cfg("DGTF_LOCAL_BONUS", "2.0"))
         except (TypeError, ValueError):
             _local_bonus = 2.0
     _LOCAL_NAMES = ("actions", "planned_actions", "engine", "mission", "local")
