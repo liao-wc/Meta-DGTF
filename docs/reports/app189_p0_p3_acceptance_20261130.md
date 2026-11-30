@@ -60,6 +60,16 @@ app_ui_send_acceptance.py auto 模式：
   test_balance_low.py
   test_browser_page_keypress.py
 ```
+
+## App 2.16.190 收尾
+
+```text
+新增 ?sa_uitest=1：只切 SA 模式+标题标记，不自动提交；
+用于真实 UI 自动化安全清理测试页。
+真实主输入仍受 SA 首页层/键盘 provider 限制；
+自动验收 ?sa_autotest=1 已 3/3 PASS，测试页自动关闭。
+新增单测 8 passed。
+```
 ## 回归
 ```text
 App 自检：618 PASS / 0 FAIL
