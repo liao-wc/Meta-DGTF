@@ -24247,6 +24247,16 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _skc_exc:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_skc_exc)[:300]}, 500)
+        if p == "/api/sa/backends":
+            try:
+                from dgtf_super_agent.src.backend_dispatch import (
+                    backend_ownership as _bo)
+                from dgtf_super_agent.src.backend_impls import (
+                    build_registry as _br)
+                return self._json(_bo(_br({})))
+            except Exception as _bo_exc:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_bo_exc)[:300]}, 500)
         if p == "/api/sa/external/sessions":
             try:
                 from dgtf_super_agent.src import external_sessions as _es

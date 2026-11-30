@@ -102,6 +102,9 @@ class BackendPort:
     kind = KIND_CHAT
     capabilities: tuple = ()
     cost = COST_FREE
+    # 20261130：所有执行后端统一归属 SA；后端只是 SA 的执行身份。
+    owner = "SA"
+    managed_by = "sa"
     # 质量/可靠档（越大越优先）：4=底层直返API 3=底层直返CLI 2=本地/外部文本
     # 1=网页DOM(脆弱) 0=网页shadowDOM(读不到正文)。成本只在同 quality 内比。
     quality = 0
@@ -169,6 +172,17 @@ def _cost(b) -> int:
     return int(v) if v in COSTS else COST_PAID
 
 
+def _ownership_map(registry: BackendRegistry) -> dict:
+    out = {}
+    for b in registry.all():
+        out[b.name] = {
+            "owner": str(getattr(b, "owner", "SA") or "SA"),
+            "managed_by": str(getattr(b, "managed_by", "sa") or "sa"),
+            "identity": "SA/" + b.name,
+        }
+    return out
+
+
 def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     """纯函数：算出尝试链。不执行、不探测网络、不写文件。
 
@@ -203,12 +217,14 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
                     "chosen": "", "unavailable": unavailable}
         reasons.append("显式指定：" + want)
         return {"chain": [want], "reasons": reasons, "chosen": want,
-                "unavailable": unavailable}
+                "unavailable": unavailable,
+                "ownership": _ownership_map(registry)}
 
     if c.get("dry_run") and registry.get("dry") is not None:
         reasons.append("演练模式：只跑 dry，不碰真实后端")
         return {"chain": ["dry"], "reasons": reasons, "chosen": "dry",
-                "unavailable": unavailable}
+                "unavailable": unavailable,
+                "ownership": _ownership_map(registry)}
 
     # ★ 多模态硬约束：带图时只有声明 vision 的后端能接。
     #   否则降级到纯文本后端会「看不见图却照样给答案」= 假成功。
@@ -225,7 +241,8 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
         chain = [b.name for b in primary]
         reasons.append("视觉链：" + ",".join(chain))
         return {"chain": chain, "reasons": reasons,
-                "chosen": chain[0] if chain else "", "unavailable": unavailable}
+                "chosen": chain[0] if chain else "", "unavailable": unavailable,
+                "ownership": _ownership_map(registry)}
 
     want_tools = needs_tools(task, c)
     reasons.append("任务类型：" + ("工具/任务" if want_tools else "对话"))
@@ -367,6 +384,7 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     if _must_act and "dsh" in chain and chain[0] != "dsh":
         chain = ["dsh"] + [x for x in chain if x != "dsh"]
         reasons.append("动手任务：DSH 隔离执行优先")
+    _ownership = _ownership_map(registry)
     if primary:
         reasons.append("首选：" + ",".join(b.name for b in primary))
     if backup:
@@ -374,7 +392,8 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     if not chain:
         reasons.append("没有可用后端")
     return {"chain": chain, "reasons": reasons,
-            "chosen": chain[0] if chain else "", "unavailable": unavailable}
+            "chosen": chain[0] if chain else "", "unavailable": unavailable,
+            "ownership": _ownership}
 
 
 def timeline(events) -> list:
@@ -519,6 +538,7 @@ def dispatch(task: str, ctx: dict = None, registry: BackendRegistry = None,
           "reasons": p["reasons"], "unavailable": p["unavailable"]})
     if not p["chain"]:
         return {"ok": False, "answer": "", "backend": "",
+                "owner": "SA", "managed_by": "sa",
                 "stop_reason": "no_backend", "plan": p, "attempts": []}
     attempts = []
     for name in p["chain"]:
@@ -534,7 +554,10 @@ def dispatch(task: str, ctx: dict = None, registry: BackendRegistry = None,
             r = BackendResult(False, note="%s: %s" % (type(exc).__name__, str(exc)[:200]))
         row = {"backend": name, "ok": bool(r.ok), "note": r.note,
                "ms": int((__import__("time").time() - t0) * 1000),
-               "cost": (int(r.cost) if r.cost >= 0 else _cost(b))}
+               "cost": (int(r.cost) if r.cost >= 0 else _cost(b)),
+               "owner": str(getattr(b, "owner", "SA") or "SA"),
+               "managed_by": str(getattr(b, "managed_by", "sa") or "sa"),
+               "identity": "SA/" + name}
         attempts.append(row)
         emit({"type": "dispatch_attempt", **row})
         if r.ok:
@@ -557,13 +580,39 @@ def dispatch(task: str, ctx: dict = None, registry: BackendRegistry = None,
                         emit({"type": "dispatch_relay_done",
                               "from": name, "backend": nxt})
                         return {"ok": True, "answer": nr.answer,
-                                "backend": nxt, "stop_reason": "relay",
+                                "backend": nxt, "owner": "SA",
+                                "managed_by": "sa",
+                                "backend_identity": "SA/" + nxt,
+                                "stop_reason": "relay",
                                 "plan": p, "attempts": attempts,
                                 "output": nr.output, "meta": {"relayed_from": name,
                                                               **(nr.meta or {})},
                                 "cost": row["cost"]}
             return {"ok": True, "answer": r.answer, "backend": name,
+                    "owner": "SA", "managed_by": "sa",
+                    "backend_identity": "SA/" + name,
                     "stop_reason": "ok", "plan": p, "attempts": attempts,
                     "output": r.output, "meta": r.meta, "cost": row["cost"]}
     return {"ok": False, "answer": "", "backend": "",
+            "owner": "SA", "managed_by": "sa",
             "stop_reason": "all_failed", "plan": p, "attempts": attempts}
+
+
+def backend_ownership(registry: BackendRegistry = None) -> dict:
+    """所有执行后端的统一身份归属清单（不探测可用性、不执行）。"""
+    reg = registry or BackendRegistry()
+    rows = []
+    for b in reg.all():
+        rows.append({
+            "name": b.name,
+            "owner": str(getattr(b, "owner", "SA") or "SA"),
+            "managed_by": str(getattr(b, "managed_by", "sa") or "sa"),
+            "identity": "SA/" + b.name,
+            "kind": str(getattr(b, "kind", "")),
+            "capabilities": list(getattr(b, "capabilities", ()) or ()),
+            "cost": _cost(b),
+            "quality": int(getattr(b, "quality", 0) or 0),
+        })
+    return {"ok": True, "owner": "SA", "managed_by": "sa",
+            "policy": "all_execution_backends_owned_by_sa",
+            "count": len(rows), "backends": rows}
