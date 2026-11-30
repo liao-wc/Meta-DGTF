@@ -1,9 +1,9 @@
 {
  "ok": true,
  "foreground": {
-  "title": "Example Domain 和另外 4 个页面 - Liao - Microsoft​ Edge",
-  "pid": 27480,
-  "process": "msedge.exe"
+  "title": "",
+  "pid": 10696,
+  "process": "explorer.exe"
  },
  "windows_n": 6,
  "has_clipboard": true,

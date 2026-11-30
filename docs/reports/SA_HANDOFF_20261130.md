@@ -222,6 +222,16 @@ Mission 快动作：状态/窗口/进程/磁盘/CPU内存/最新报告
 意图修复：混合系统打法 2.3s 本地概念回答
 ```
 
+## 最终复验（App 2.16.176 + local_first）
+
+```text
+MCP 验收套件：18/18 全绿
+App 自检：618 PASS / 0 FAIL
+本地优先 plan：engine → mission → remote → dsh
+本地概念问答：190ms
+Mission 快动作：状态/窗口/进程/磁盘/CPU内存/最新报告
+```
+
 ## 停止条件
 
 ```text

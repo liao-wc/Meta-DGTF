@@ -2,10 +2,10 @@
  "ok": true,
  "count": 3,
  "cross_check": {
-  "foreground_title": "Example Domain 和另外 4 个页面 - Liao - Microsoft​ Edge",
+  "foreground_title": "",
   "window_count": 6,
   "process_count": 30,
-  "foreground_in_windows": true
+  "foreground_in_windows": false
  },
  "tools": [
   {
