@@ -138,8 +138,9 @@ class AutonomousExecutor(ExecutorPort):
 
 ALLOW_ROOTS = ("tmp/", "dgtf_memory/")
 MAX_CONTENT = 65536
-ACTION_OPS = ("write_file", "append_file", "mkdir", "edit_file",
-              "copy_file", "delete_file", "run_cmd")
+ACTION_OPS = ("read_file", "write_file", "append_file", "mkdir",
+              "edit_file", "copy_file", "delete_file", "run_cmd")
+READ_ONLY_OPS = ("read_file",)
 
 
 # ── 跑命令（run_cmd）────────────────────────────────────────────────
@@ -463,7 +464,9 @@ def apply_action(root, action: dict, detail: dict = None,
     其它动作不碰它 —— 老调用点一个都不用改。
     """
     from pathlib import Path as _P
-    if str(permission or "") == "read-only" and             str((action or {}).get("op") or "") in ACTION_OPS:
+    _op_perm = str((action or {}).get("op") or "")
+    if (str(permission or "") == "read-only"
+            and _op_perm not in READ_ONLY_OPS):
         return False, "read_only_permission"
     ok, why = validate_action(action)
     if not ok:
@@ -471,6 +474,23 @@ def apply_action(root, action: dict, detail: dict = None,
     if str(action.get("op") or "") == "run_cmd":
         return run_cmd(root, action, detail=detail)
     base = _P(root).resolve()
+    if str(action.get("op") or "") == "read_file":
+        target_ro = (base / str(action["path"]).replace("\\", "/")).resolve()
+        try:
+            target_ro.relative_to(base)
+        except Exception:
+            return False, "read_file 越出工作区"
+        if not target_ro.is_file():
+            return False, "read_file 目标不存在"
+        try:
+            _txt = target_ro.read_text(encoding="utf-8", errors="replace")
+        except Exception as exc:  # noqa: BLE001
+            return False, "read_file 失败：%s" % str(exc)[:120]
+        if detail is not None:
+            detail["content_head"] = _txt[:4000]
+            detail["chars"] = len(_txt)
+        return True, "read %s (%d B)" % (action["path"],
+                                          len(_txt.encode("utf-8")))
     target = (base / str(action["path"]).replace("\\", "/")).resolve()
     try:
         target.relative_to(base)
