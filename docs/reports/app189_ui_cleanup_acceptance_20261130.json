@@ -1,0 +1,40 @@
+{
+ "schema": "meta_dgtf.app_ui_send_acceptance.v1",
+ "ok": true,
+ "mode": "auto",
+ "runs": [
+  {
+   "ok": true,
+   "mode": "auto",
+   "marker": "UI_ACCEPT_291783c0",
+   "question": "UI_ACCEPT_291783c0 请用一句话说明本机 SA 在线状态",
+   "started_at": 1796021195.5593882,
+   "stage": "done",
+   "goto": {
+    "ok": true
+   },
+   "autotest": true,
+   "session": {
+    "sid": "auto-mx2w4fq4",
+    "n": 5,
+    "updated_at": 1796021197.122823,
+    "title": "UI_ACCEPT_291783c0 请用一句话说明本机 SA 在线状态",
+    "last_task": "UI_ACCEPT_291783c0 请用一句话说明本机 SA 在线状态",
+    "preview": "SA 在线状态：在线。autonomy daemon 心跳 4.2 秒前（ticks=1800），guard 心跳 5.0 秒前（ticks=3814）。\n建议检查：打开 App /api/health 看 warnings；或运行 python scripts/mcp_acceptance_suite.py。",
+    "run_id": "sa-018c4afe84",
+    "pinned": 0,
+    "status": "done",
+    "is_test": true
+   },
+   "cleanup": {
+    "closed": true,
+    "skipped": false,
+    "reason": ""
+   },
+   "recover_ok": true,
+   "elapsed_ms": 5103,
+   "run": 1
+  }
+ ],
+ "at": 1796021201.6632154
+}

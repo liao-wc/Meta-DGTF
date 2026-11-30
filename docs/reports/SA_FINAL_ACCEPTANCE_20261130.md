@@ -204,6 +204,18 @@ guardian age=1.6s，ticks=3311，stopped=false
 文件 / 网页 / 最新报告 / 截屏 / 本地快答
 ```
 
+
+## 21. P0-P3 计划收口（App 2.16.189）
+
+```text
+P0 UI 自动化：SA 模式 auto 3/3，测试页自动关闭，用户 tab 不变
+P1 规划预算：plan_budget_s，超时 blocked/plan_timeout，plan_ms=1000
+P2 余额守卫：balance_guard，402 drill 6/6，balance 15+15
+P3 连续性：/api/sa/self/continuity，limits=5，task_stats
+新增单测：8 passed
+完整 MCP 套件：18/18
+App 自检：618 PASS / 0 FAIL
+```
 ## 8. 证据索引
 
 ```text

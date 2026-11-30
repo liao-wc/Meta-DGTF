@@ -44,6 +44,22 @@ cloud_arm / hybrid / desktop_office 全 ok
 UI 清理：仅剩用户 App / Bing / DeepSeek 3 个 tab；
          受控 tab = 0；无测试页。
 ```
+
+## 补记：测试页自动清理与新增测试（2026-11-30）
+
+```text
+app_ui_send_acceptance.py auto 模式：
+  session 命中后仅当活动 tab 标题为 SA_AUTOTEST_READY 时 Ctrl+W；
+  清理结果：closed=true；
+  用户 tab 保持 3 个：App / Bing / DeepSeek；
+  受控 tab=0。
+
+新增单测 8 passed：
+  test_mission_plan_budget.py
+  test_self_continuity.py
+  test_balance_low.py
+  test_browser_page_keypress.py
+```
 ## 回归
 ```text
 App 自检：618 PASS / 0 FAIL

@@ -68,6 +68,40 @@ def poll_session(marker: str, started: float, timeout_s: float) -> dict:
     return {}
 
 
+def _desktop_cleanup_autotest() -> dict:
+    """Close the autotest tab only if Edge's active tab is still ours.
+
+    Safety: never send Ctrl+W unless the foreground page title is the
+    autotest marker; otherwise report cleanup_skipped.
+    """
+    out = {"closed": False, "skipped": True, "reason": ""}
+    try:
+        from dgtf_super_agent.src import sa_desktop_mcp as dm
+        cx = dm.DISPATCH["desktop_context"]({})
+        wins = cx.get("windows") or []
+        edge = next((w for w in wins
+                     if "Edge" in str(w.get("title") or "")
+                     or "Meta-DGTF" in str(w.get("title") or "")), None)
+        if not edge:
+            out["reason"] = "edge_window_not_found"
+            return out
+        dm.DISPATCH["desktop_focus"]({"title": edge["title"]})
+        time.sleep(0.3)
+        title = str((dm.DISPATCH["desktop_context"]({}).get(
+            "foreground") or {}).get("title") or "")
+        if "SA_AUTOTEST_READY" not in title:
+            out["reason"] = "active_tab_not_autotest"
+            return out
+        dm.DISPATCH["desktop_hotkey"]({"keys": ["ctrl", "w"]})
+        out["closed"] = True
+        out["skipped"] = False
+        time.sleep(0.4)
+        return out
+    except Exception as exc:  # noqa: BLE001
+        out["reason"] = type(exc).__name__ + ": " + str(exc)[:160]
+        return out
+
+
 def run_once(question: str, timeout_s: float, mode: str) -> dict:
     marker = "UI_ACCEPT_" + uuid.uuid4().hex[:8]
     text = marker + " " + question
@@ -132,9 +166,11 @@ def run_once(question: str, timeout_s: float, mode: str) -> dict:
         result["error"] = type(exc).__name__ + ": " + str(exc)[:300]
         return result
     finally:
-        # auto 模式由 App 页面提交后自行收敛标签；不要在此 close_tab，
-        # 否则可能在页面跳转期阻塞 Browser MCP。
-        if mode != "auto":
+        # auto 模式用安全桌面清理（仅活动 tab 是 SA_AUTOTEST_READY 才关）；
+        # keypress 模式仍走 Browser MCP close（可能卡住，故只用于手动诊断）。
+        if mode == "auto":
+            result["cleanup"] = _desktop_cleanup_autotest()
+        else:
             try:
                 if tab_id:
                     browser_mcp.close_tab(int(tab_id))
