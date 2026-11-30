@@ -13,10 +13,10 @@
   },
   {
    "name": "Meta-DGTF-后台服务.lnk",
-   "target": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\pythonw.exe \"D:\\Meta-DGTF-道生三阶模型\\dgtf_app\\launcher.py\" --start --no-browser"
+   "target": ""
   }
  ],
- "app_boot": true,
+ "app_boot": false,
  "guard_boot": true,
  "checks": [
   {
@@ -28,13 +28,13 @@
   {
    "name": "app_service_supervisor",
    "ok": true,
-   "detail": "pid=1172",
+   "detail": "pid=6728",
    "hard": true
   },
   {
    "name": "SA 总守护（chief）",
    "ok": true,
-   "detail": "pid=8600 age_s=0.3 stopped=False",
+   "detail": "pid=15340 age_s=8.1 stopped=False",
    "hard": true
   },
   {
@@ -75,11 +75,11 @@
   },
   {
    "name": "启动链覆盖（App/守护）",
-   "ok": true,
-   "detail": "app_boot=True guard_boot=True",
+   "ok": false,
+   "detail": "app_boot=False guard_boot=True",
    "hard": false
   }
  ],
- "recommendation": "启动项已存在且覆盖 App/守护；如链路有变请复核目标。",
- "ts": "2026-11-30T12:13:52"
+ "recommendation": "当前链可在手动启动后自愈；开机自启需人工确认后补齐（App→supervisor→总守护），本脚本只读不修改系统。",
+ "ts": "2026-11-30T18:16:04"
 }

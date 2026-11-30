@@ -3991,7 +3991,13 @@ function loadSaVizApprovalDetail(key) {
   showSaVizDetail(lines.join('\n'), '审批详情');
 }
 function toggleSaViz(show) {
-  try { openSheet('sa-viz'); } catch (_) {}
+  try {
+    const b = document.getElementById('sa-viz-toggle');
+    if (b) {
+      if (!document.querySelector('#view-agent.active')) openSheet('view-agent');
+      b.click();
+    }
+  } catch (_) {}
 }
 
 /* ── DNT 控制面：POST /api/dnt/plan（纯函数，不调 LLM、不写状态）──────── */
@@ -6733,21 +6739,20 @@ function layoutSaConfigPage() {
     if (SA_CONFIG_SECTION_IDS.indexOf(sec.id) === -1) hidden.appendChild(sec);
   });
   const mission = $('#sa-mission-sec');
-  if (mission) {
-    /* 自主任务独立成页：Agent 面板只留入口按钮，不再挤占任务队列。 */
-    const host = document.querySelector('#sa-mission-page-host');
-    if (host) host.appendChild(mission);
-    else hidden.appendChild(mission);
+  const agentGrid = document.querySelector('#view-agent .agent-grid.scroll')
+    || document.querySelector('#view-agent .agent-grid');
+  if (mission && agentGrid) {
+    /* 自主任务作为 Agent 面板第 12 个同排 tab 的内容，直接显示在按钮下方。 */
+    agentGrid.appendChild(mission);
+    mission.classList.add('agent-tab-hidden');
     mission.classList.remove('collapsed');
-    const _open = document.getElementById('sa-mission-open');
-    if (_open) _open.addEventListener('click', function () { openSheet('view-agent-mission'); });
-    const _back = document.getElementById('sa-mission-back');
-    if (_back) _back.addEventListener('click', function () { openSheet('view-agent'); });
-    const _pageRefresh = document.getElementById('sa-mission-page-refresh');
-    if (_pageRefresh) _pageRefresh.addEventListener('click', function () {
-      const _r = document.getElementById('sa-mission-refresh');
-      if (_r) _r.click();
-    });
+  }
+  const viz = document.querySelector('#sa-viz');
+  if (viz && agentGrid) {
+    /* SA可视化同样内嵌为 Agent tab 13；保留原 id 和内部事件。 */
+    viz.classList.remove('panel', 'sheet-page');
+    viz.classList.add('agent-sec', 'sa-viz-inline', 'agent-tab-hidden');
+    agentGrid.appendChild(viz);
   }
   const bstat = $('#sa-backend-status');
   if (bstat) hidden.appendChild(bstat);
@@ -6873,10 +6878,6 @@ function initDgtfAgentConfig() {
   if (safbFormBack) safbFormBack.addEventListener('click', agentSafbReturnToList);
   const save = $('#dgtf-agent-config-save');
   if (save) save.addEventListener('click', saveDgtfAgentConfig);
-  const vizOpen = $('#sa-viz-toggle');
-  if (vizOpen) vizOpen.addEventListener('click', function () {
-    try { toggleSaViz(); } catch (_) {}
-  });
   const vizRefresh = $('#sa-viz-refresh');
   if (vizRefresh) vizRefresh.addEventListener('click', function () {
     try { loadSaViz(true); } catch (_) {}
@@ -16410,7 +16411,7 @@ const AGENT_GROUPS_BY_TAB = {
   0: ['tasks', 'results'], 1: ['results'], 2: ['proposals'],
   3: ['knowledge', 'hot'], 4: ['chats', 'sessions'],
   5: ['artifacts', 'outputs'], 6: [], 7: ['schedule'], 8: ['schedule'],
-  9: ['hot'], 10: [],
+  9: ['hot'], 10: [], 11: [], 12: [],
 };
 function agentTabScope(idx) {
   const g = AGENT_GROUPS_BY_TAB[Number(idx) || 0] || [];
@@ -18629,6 +18630,11 @@ initDgtfAgentConfig();
       secs.forEach(function (s, i) { s.classList.toggle('agent-tab-hidden', i !== idx); });
       if (idx === 7) refreshV2Panel();
       if (idx === 10) agentLoadSafb();
+      if (idx === 11) {
+        const _mr = document.getElementById('sa-mission-refresh');
+        if (_mr) _mr.click();
+      }
+      if (idx === 12) { try { loadSaViz(true); } catch (_) {} }
       /* 懒加载补位：该标签页需要的组如果还没被拉过，就补一次。
          agentLoadedScope === null 表示做过全量刷新，什么都不用补。 */
       (function () {

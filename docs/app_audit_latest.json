@@ -1,14 +1,15 @@
 {
  "ok": false,
  "app": "https://127.0.0.1:8765",
- "ts": 1796032180.3941557,
+ "ts": 1796034193.900681,
  "n": 64,
  "fails": [
-  "UI 自动化回归: \\n跑完 / 浅跑\\n88 / 127 · 215 轮可判\\n账户余额\\n¥5.82\\n动态后端路由\\n证据 docs/capability_pareto_n15_20261102.json · 2026-11-02 19:05 · n 15/15 · 预算档 quality · 本地不可用\\n深链\"\n  },\n  {\n   \"name\": \"读数台首行未被"
+  "GET /api/config: code=None 61700ms",
+  "GET /api/dashboard: code=None 61693ms",
+  "UI 自动化回归: e\": \"无浏览器 SEVERE 错误\",\n   \"ok\": false,\n   \"detail\": \"[{\\\"level\\\": \\\"SEVERE\\\", \\\"message\\\": \\\"https://127.0.0.1:8765/api/dsh/current/status - Failed to load resource: the server resp",
+  "V2 auto-apply dry-run: URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
  ],
- "warnings": [
-  "V2 自动策略按设计冻结：自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
- ],
+ "warnings": [],
  "checks": [
   {
    "name": "无 token /api/health 被拒绝",
@@ -18,82 +19,82 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 9ms"
+   "detail": "code=200 396ms"
   },
   {
    "name": "GET /api/config",
-   "ok": true,
-   "detail": "code=200 29ms"
+   "ok": false,
+   "detail": "code=None 61700ms"
   },
   {
    "name": "GET /api/dashboard",
-   "ok": true,
-   "detail": "code=200 7718ms"
+   "ok": false,
+   "detail": "code=None 61693ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 22ms"
+   "detail": "code=200 123ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 41ms"
+   "detail": "code=200 191ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 26ms"
+   "detail": "code=200 69ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 111ms"
+   "detail": "code=200 3988ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 76ms"
+   "detail": "code=200 1520ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 223ms"
+   "detail": "code=200 555ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 358ms"
+   "detail": "code=200 1341ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 51ms"
+   "detail": "code=200 341ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 11ms"
+   "detail": "code=200 100ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 21ms"
+   "detail": "code=200 1290ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 103ms"
+   "detail": "code=200 1342ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 9ms"
+   "detail": "code=200 104ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.16.191-ui-sa-real"
+   "detail": "2.16.194-tabs-unified"
   },
   {
    "name": "GET /static/index.html",
@@ -263,17 +264,17 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "\"error\": \"\",\n   \"sha256\": \"93ff3ea078fb858718eee5944d17b276673888b4c8f238550951bcaba60f420b\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 112063,\n   \"error\": \"\",\n   \"sha256\": \"bfab47429974fb209184a4acfffd4d7a137e2b8ad1fe9819b73f4daf20fef66a\"\n  },\n  {\n   \"file\": \"dgtf_a"
+   "detail": "tic/style.css\",\n   \"ok\": true,\n   \"size\": 276496,\n   \"error\": \"\",\n   \"sha256\": \"67ad364d355667c67224a4d35ca9fc59fe94512b82a2287c740a4d0d578d8d54\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 112138,\n   \"error\": \"\",\n   \"sha256\": \"c2a248d7e960cc2ba6f7949eee7f80d6ee23ca0f"
   },
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.191\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.191\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.191\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
+   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.194\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.194\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.194\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
   },
   {
    "name": "App 冷启动预算 ≤ 10s",
    "ok": true,
-   "detail": "startup=4.33s"
+   "detail": "startup=9.43s"
   },
   {
    "name": "App 启动预算检查脚本存在",
@@ -283,7 +284,7 @@
   {
    "name": "App 静态资源预算",
    "ok": true,
-   "detail": "app.js=1163828B/81.8ms"
+   "detail": "app.js=1164337B/28.2ms"
   },
   {
    "name": "App 静态预算检查脚本存在",
@@ -313,7 +314,7 @@
   {
    "name": "UI 自动化回归",
    "ok": false,
-   "detail": "\\n跑完 / 浅跑\\n88 / 127 · 215 轮可判\\n账户余额\\n¥5.82\\n动态后端路由\\n证据 docs/capability_pareto_n15_20261102.json · 2026-11-02 19:05 · n 15/15 · 预算档 quality · 本地不可用\\n深链\"\n  },\n  {\n   \"name\": \"读数台首行未被滚动容器裁掉\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"无浏览器 SEVERE 错误\",\n   \"ok\": false,\n   \"detail\": \"[{\\\"level\\\":"
+   "detail": "e\": \"无浏览器 SEVERE 错误\",\n   \"ok\": false,\n   \"detail\": \"[{\\\"level\\\": \\\"SEVERE\\\", \\\"message\\\": \\\"https://127.0.0.1:8765/api/dsh/current/status - Failed to load resource: the server responded with a status of 500 (Internal Server Error)\\\", \\\"source\\\": \\\"network\\\", \\\"timestamp\\\": 1796034186855}, {\\\"level\\\""
   },
   {
    "name": "_app_err_8765.log 无 Traceback",
@@ -327,8 +328,8 @@
   },
   {
    "name": "V2 auto-apply dry-run",
-   "ok": true,
-   "detail": "自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
+   "ok": false,
+   "detail": "URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
   }
  ]
 }
