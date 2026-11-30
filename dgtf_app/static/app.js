@@ -23407,6 +23407,17 @@ function _saHistSearchRemote(q, showTest) {
   }
   let selfChatLast = 0;
   let selfChatBusy = false;
+  function _selfChatKindLabel(kind) {
+    const k = String(kind || '').toLowerCase();
+    if (k.indexOf('patrol') >= 0 || k.indexOf('guard') >= 0) return '守护反馈';
+    if (k === 'feedback') return '自我反馈';
+    if (k.indexOf('learn') >= 0) return '学习反馈';
+    if (k === 'mission') return '任务反馈';
+    if (k.indexOf('iter') >= 0) return '迭代反馈';
+    if (k === 'self_cycle') return '自检反馈';
+    if (k === 'chat') return '对话';
+    return k ? k : '反馈';
+  }
   function selfChatRender(rows) {
     const box = document.getElementById('sa-self-chat-list');
     if (!box) return;
@@ -23417,16 +23428,20 @@ function _saHistSearchRemote(q, showTest) {
     rows.forEach(function (m) {
       const div = document.createElement('div');
       const mine = m.role === 'user';
+      const kind = String(m.kind || '');
       div.style.cssText = 'padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);text-align:left';
       div.innerHTML = '<span style="color:' + (mine ? 'var(--t3)' : 'var(--ok,#48d597)')
         + ';font-size:10px">' + (mine ? '我' : 'SA') + '</span>'
         + '<span class="muted" style="font-size:9px;margin-left:6px">'
-        + esc(String(m.ts || '').slice(11, 16)) + '</span><br>'
-        + '<span>' + esc(String(m.text || '')).replace(/\n/g, '<br>') + '</span>';
-      box.appendChild(div);
+        + esc(String(m.ts || '').slice(11, 16)) + '</span>'
+        + (kind && kind !== 'chat' ? '<span class="chip" style="font-size:9px;margin-left:6px;padding:0 5px">'
+          + esc(_selfChatKindLabel(kind)) + '</span>' : '')
+        + '<br><span>' + esc(String(m.text || '')).replace(/\n/g, '<br>') + '</span>';
+      // 最新反馈活跃在前：新消息插到顶部，而不是滚到底部
+      box.insertBefore(div, box.firstChild);
     });
-    while (box.children.length > 60) box.removeChild(box.firstChild);
-    box.scrollTop = box.scrollHeight;
+    while (box.children.length > 60) box.removeChild(box.lastChild);
+    box.scrollTop = 0;
   }
   async function refreshSelfChat() {
     const box = document.getElementById('sa-self-chat');
