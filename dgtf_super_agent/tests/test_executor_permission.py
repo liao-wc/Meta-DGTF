@@ -18,10 +18,20 @@ class TestExecutorPermission(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("read_only", note)
 
-    def test_read_only_blocks_run_cmd(self):
+    def test_read_only_allows_safe_run_cmd(self):
+        # 纯只读命令（版本查询）允许在 read-only 下执行。
         with tempfile.TemporaryDirectory() as td:
             ok, note = executor_port.apply_action(
                 td, {"op": "run_cmd", "cmd": "python --version"},
+                permission="read-only")
+        self.assertTrue(ok, note)
+
+    def test_read_only_blocks_mutating_run_cmd(self):
+        # py_compile 会写 __pycache__，必须被 read-only 拒绝。
+        with tempfile.TemporaryDirectory() as td:
+            ok, note = executor_port.apply_action(
+                td, {"op": "run_cmd",
+                     "cmd": "python -m py_compile dgtf_app/server.py"},
                 permission="read-only")
         self.assertFalse(ok)
         self.assertIn("read_only", note)
