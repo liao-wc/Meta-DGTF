@@ -154,6 +154,12 @@ def _chain_pids():
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--min-samples", type=int, default=60)
+    ap.add_argument("--min-duration", type=float, default=0.0,
+                    help="D8 长稳时长下限（秒）；0=不校验（默认保持旧行为）")
+    ap.add_argument("--min-gpu-free-mb", type=float, default=0.0,
+                    help="D8 显存告警阈值（MB）；0=不告警。只 WARN 不判 FAIL")
+    ap.add_argument("--max-llama-p95", type=float, default=0.0,
+                    help="D8 llama p95 告警阈值（秒）；0=不告警。只 WARN 不判 FAIL")
     ap.add_argument("--json-out", default=str(OUT))
     ap.add_argument("--skip-headless", action="store_true")
     args = ap.parse_args(argv)
@@ -250,14 +256,34 @@ def main(argv=None) -> int:
     try:
         st = json.loads(STABILITY.read_text(encoding="utf-8"))
         n = int(st.get("samples") or 0)
+        # ★ 2026-11-30 补齐「时长」维度：旧实现只看样本数与百分比，
+        #   run8 只有 2369.7s（< 45min 要求）也能 PASS。默认 --min-duration 0
+        #   保持旧行为；显式给出时才把 duration_s 纳入硬判据。
+        dur = float(st.get("duration_s") or 0.0)
+        dur_ok = (args.min_duration <= 0) or (dur >= float(args.min_duration))
         check("D8", bool(st.get("ok")) and n >= int(args.min_samples)
               and not (st.get("incidents") or [])
               and float(st.get("required_ok_pct") or 0) >= 99.0
-              and float(st.get("app_hybrid_ready_pct") or 0) >= 90.0,
-              "ok=%s samples=%s/%s incidents=%s req=%s app=%s"
+              and float(st.get("app_hybrid_ready_pct") or 0) >= 90.0
+              and dur_ok,
+              "ok=%s samples=%s/%s incidents=%s req=%s app=%s duration=%.1fs%s"
               % (st.get("ok"), n, args.min_samples,
                  len(st.get("incidents") or []),
-                 st.get("required_ok_pct"), st.get("app_hybrid_ready_pct")))
+                 st.get("required_ok_pct"), st.get("app_hybrid_ready_pct"), dur,
+                 ("" if dur_ok else "(<%ss)" % args.min_duration)))
+        # 阈值门禁：显存/延迟只告警、不判 FAIL —— 桌面占用波动会误报，
+        # 但「只记录不判」曾让 D8 看不出显存耗尽与长尾延迟，因此补 WARN 可见。
+        _gpu = float(st.get("min_gpu_free_mb") or 0.0)
+        _p95 = 0.0
+        _lat = st.get("latency_ms") or st.get("llama_latency_ms") or {}
+        if isinstance(_lat, dict):
+            _p95 = float(_lat.get("p95") or 0.0) / 1000.0
+        if args.min_gpu_free_mb > 0 and _gpu and _gpu < args.min_gpu_free_mb:
+            print("WARN D8 显存余量偏低：min_gpu_free_mb=%.0f < %.0f"
+                  % (_gpu, args.min_gpu_free_mb))
+        if args.max_llama_p95 > 0 and _p95 and _p95 > args.max_llama_p95:
+            print("WARN D8 llama p95 偏高：%.2fs > %.2fs"
+                  % (_p95, args.max_llama_p95))
     except Exception as exc:  # noqa: BLE001
         check("D8", False, "stability evidence missing: %s" % exc)
 

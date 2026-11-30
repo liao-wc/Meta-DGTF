@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.208"
+APP_VERSION = "2.16.211"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -3914,7 +3914,8 @@ def _dsh_rpc_mark_timeout(err: str = "") -> None:
     _DSH_RPC_STATS["last_error"] = str(err or "")[:200]
 
 
-def _dsh_current_rpc(endpoint: str, args: dict, timeout: float = 25) -> dict:
+def _dsh_current_rpc(endpoint: str, args: dict, timeout: float = 25,
+                    priority: bool = False) -> dict:
     """单飞 + 快速失败 + 熔断的 DSH RPC 客户端。
 
     DSH Web RPC 是单通道；并发/叠加调用会互相排队，最终全部 20s 超时。
@@ -3941,7 +3942,9 @@ def _dsh_current_rpc(endpoint: str, args: dict, timeout: float = 25) -> dict:
         raise RuntimeError("dsh_rpc_busy: circuit open for %.1fs" %
                            (_busy_until - _now))
     _lock = _dsh_rpc_client_lock()
-    if not _lock.acquire(timeout=min(2.0, max(0.2, float(timeout or 1) * 0.1))):
+    _wait = (min(12.0, max(3.0, float(timeout or 1) * 0.5))
+             if priority else min(2.0, max(0.2, float(timeout or 1) * 0.1)))
+    if not _lock.acquire(timeout=_wait):
         _DSH_RPC_STATS["busy_skips"] = int(_DSH_RPC_STATS.get("busy_skips") or 0) + 1
         raise RuntimeError("dsh_rpc_busy: client queue timeout")
     try:
@@ -4018,6 +4021,23 @@ def _dsh_pin_set(sid: str) -> None:
         pass
 
 
+def _dsh_session_title(item) -> str:
+    item = item or {}
+    vals = (item.get("projections") or {}).get("values") or {}
+    return str(vals.get("title") or item.get("title") or "")
+
+
+def _dsh_session_is_internal(item) -> bool:
+    """守护/巡检/外部验证等系统会话，不能当作“用户当前对话”。"""
+    t = _dsh_session_title(item)
+    if any(k in t for k in ("DSH守护", "DSH 深度巡检", "外部验证总守护",
+                            "SA守护", "小SA守护", "热门话题库")):
+        return True
+    if t.startswith("[DSH") or t.startswith("你是 DSH Agent"):
+        return True
+    return False
+
+
 def _dsh_pick_session(items) -> str:
     """从 session/list 里选出「DSH GUI 当前对话」的会话 id。
 
@@ -4038,15 +4058,6 @@ def _dsh_pick_session(items) -> str:
             if not _dsh_session_is_subagent(item):
                 return env
             break
-    # 固定当前会话：一旦 App 的 DSH 入口使用过某个会话，后续入口/视图都锁定它，
-    # 不再按 updatedAt 选最新，避免队友/新会话把「本对话」抢走。
-    pinned = _dsh_pin_get()
-    if pinned:
-        for item in items:
-            if str(item.get("sessionId") or "") == pinned:
-                if not _dsh_session_is_subagent(item):
-                    return pinned
-                break
     root = str(Path(__file__).resolve().parent.parent)
 
     def _newest(pred):
@@ -4054,23 +4065,101 @@ def _dsh_pick_session(items) -> str:
         cand.sort(key=lambda x: float(x.get("updatedAt") or 0), reverse=True)
         return cand
 
-    candidates = _newest(lambda x: str(x.get("cwd") or "") == root
-                         and not _dsh_session_is_subagent(x) and not x.get("blank"))
+    def _goal_active(x):
+        try:
+            g = (((x.get("projections") or {}).get("values") or {}).get("goal") or {}).get("goal") or {}
+            return str(g.get("phase") or "") == "active"
+        except Exception:  # noqa: BLE001
+            return False
+
+    def _usable(x):
+        return (str(x.get("cwd") or "") == root
+                and not _dsh_session_is_subagent(x)
+                and not _dsh_session_is_internal(x)
+                and not x.get("blank"))
+
+    candidates = _newest(_usable)
     if not candidates:
-        candidates = _newest(lambda x: not _dsh_session_is_subagent(x) and not x.get("blank"))
+        candidates = _newest(lambda x: not _dsh_session_is_subagent(x)
+                             and not _dsh_session_is_internal(x))
     if not candidates:
         candidates = _newest(lambda x: not _dsh_session_is_subagent(x))
     if not candidates:
         candidates = _newest(lambda x: True)
     if not candidates:
         raise RuntimeError("DSH 当前没有可用会话")
-    return str(candidates[0].get("sessionId") or "")
+    best = candidates[0]
+    best_sid = str(best.get("sessionId") or "")
+    pinned = _dsh_pin_get()
+    if pinned:
+        for item in items:
+            if str(item.get("sessionId") or "") != pinned:
+                continue
+            if _dsh_session_is_subagent(item):
+                break
+            _p_upd = float(item.get("updatedAt") or 0)
+            _b_upd = float(best.get("updatedAt") or 0)
+            # pin 只保留“仍是最近活跃”的会话；过旧/已归档的 pin 自动纠正。
+            if (_p_upd >= _b_upd - 300000 or str(item.get("sessionId") or "") == best_sid
+                    or _goal_active(item)):
+                return pinned
+            break
+    return best_sid
+
+
+_DSH_PIN_CHECK = {"t": 0.0, "inflight": False}
+
+
+def _dsh_pin_validate_bg():
+    """后台校验 pin：DSH 重启/会话轮换后把陈旧 pin 纠正到当前活跃会话。"""
+    import time as _t_pv
+    if _DSH_PIN_CHECK.get("inflight"):
+        return
+    _DSH_PIN_CHECK["inflight"] = True
+    try:
+        for _attempt, _to in enumerate((10.0, 15.0, 20.0)):
+            try:
+                items = _dsh_session_list_cached(ttl=0.0, timeout=_to)
+                sid = _dsh_pick_session(items)
+                if sid and sid != _dsh_pin_get():
+                    _dsh_pin_set(sid)
+                break
+            except Exception:  # noqa: BLE001
+                if _attempt < 2:
+                    _t_pv.sleep(1.5)
+    finally:
+        _DSH_PIN_CHECK["t"] = _t_pv.time()
+        _DSH_PIN_CHECK["inflight"] = False
 
 
 def _dsh_current_session_id() -> str:
-    # 发送/查询走快路径：已 pin 就直接用，避免每次都拉 session/list。
+    # 快路径：pin 先用；但最多 120 秒后台校验一次，避免永久固定到已归档旧会话。
+    import time as _t_cs
     _pinned = _dsh_pin_get()
     if _pinned:
+        _now = _t_cs.time()
+        _cache = globals().get("_DSH_SESSION_LIST_CACHE") or {}
+        try:
+            _fresh = (float(_cache.get("t") or 0) > 0
+                      and _now - float(_cache.get("t") or 0) < 30.0)
+        except Exception:  # noqa: BLE001
+            _fresh = False
+        if _fresh and _now - float(_DSH_PIN_CHECK.get("t") or 0) > 120.0:
+            try:
+                _sid = _dsh_pick_session(_cache.get("items") or [])
+                if _sid and _sid != _pinned:
+                    _dsh_pin_set(_sid)
+                _DSH_PIN_CHECK["t"] = _now
+                return _sid or _pinned
+            except Exception:  # noqa: BLE001
+                pass
+        elif _now - float(_DSH_PIN_CHECK.get("t") or 0) > 120.0:
+            try:
+                import threading as _th_pv
+                _th_pv.Thread(target=_dsh_pin_validate_bg, daemon=True,
+                              name="dsh-pin-validate").start()
+            except Exception:  # noqa: BLE001
+                pass
         return _pinned
     sid = _dsh_pick_session(_dsh_current_rpc("session/list", {"_request": {}}).get("items") or [])
     if sid and not _dsh_pin_get():
@@ -4087,14 +4176,15 @@ _DSH_PAGE_TIMEOUT = {"v": 8.0}
 _DSH_SESSION_LIST_CACHE = {"t": 0.0, "items": []}
 
 
-def _dsh_session_list_cached(ttl: float = 3.0, timeout: float = 6.0) -> list:
+def _dsh_session_list_cached(ttl: float = 3.0, timeout: float = 6.0,
+                             priority: bool = False) -> list:
     import time as _t
     _c = _DSH_SESSION_LIST_CACHE
     now = _t.time()
     if _c.get("items") and now - float(_c.get("t") or 0) < float(ttl):
         return _c["items"]
     items = _dsh_current_rpc("session/list", {"_request": {}},
-                             timeout=timeout).get("items") or []
+                             timeout=timeout, priority=priority).get("items") or []
     _DSH_SESSION_LIST_CACHE["t"] = now
     _DSH_SESSION_LIST_CACHE["items"] = items
     return items
@@ -4496,7 +4586,8 @@ _DSH_PAGE_CACHE: dict = {}
 _DSH_PAGE_TTL = 2.0
 
 
-def _dsh_session_page_cached(sid, through, max_messages=64, timeout=None):
+def _dsh_session_page_cached(sid, through, max_messages=64, timeout=None,
+                              priority: bool = False):
     key = (str(sid or ""), int(through or 0), int(max_messages or 1))
     import time as _t
     now = _t.time()
@@ -4508,7 +4599,8 @@ def _dsh_session_page_cached(sid, through, max_messages=64, timeout=None):
            "maxMessages": max(1, int(max_messages or 1))}
     recs = _dsh_current_rpc(
         "session/page", {"request": req},
-        timeout=float(timeout or _DSH_PAGE_TIMEOUT.get("v") or 8.0)
+        timeout=float(timeout or _DSH_PAGE_TIMEOUT.get("v") or 8.0),
+        priority=priority
     ).get("records") or []
     _DSH_PAGE_CACHE[key] = (now, recs)
     if len(_DSH_PAGE_CACHE) > 8:
@@ -4517,6 +4609,53 @@ def _dsh_session_page_cached(sid, through, max_messages=64, timeout=None):
 
 
 _DSH_MSG_LAST = {"key": None, "t": 0.0, "val": None, "thread": None}
+
+
+def _dsh_current_messages_archive(limit: int = 80) -> dict:
+    """读 App 本地归档的当前 DSH 对话，作为 RPC 忙时的兜底。"""
+    try:
+        active = _dsh_active_load() or {}
+        _sid = _dsh_pin_get() or str(active.get("session_id") or "")
+        cid = ""
+        if str(active.get("session_id") or "") == _sid:
+            cid = str(active.get("conversation_id") or "")
+        conv = _conv_load(cid) if cid else {}
+        if not conv and _sid:
+            try:
+                for _p in sorted(_conv_dir().glob("dsh-current-" + _sid + "*.json"),
+                                 key=lambda x: x.stat().st_mtime, reverse=True):
+                    _c = _conv_load(_p.stem)
+                    if _c and str(_c.get("session_id") or "") == _sid:
+                        conv, cid = _c, _p.stem
+                        break
+            except Exception:  # noqa: BLE001
+                pass
+        if not conv:
+            return {"ok": True, "warming": True, "degraded": "archive_missing",
+                    "source": "app_archive", "session_id": _sid, "as_of": 0,
+                    "running": False, "inbox_next_turn": 0,
+                    "inbox_next_step": 0, "updated_at": 0, "messages": []}
+        turns = list((conv or {}).get("turns") or [])
+        msgs = []
+        for i, t in enumerate(turns[-max(1, limit):]):
+            task = str((t or {}).get("task") or "").strip()
+            text = str((t or {}).get("text") or "").strip()
+            if task:
+                msgs.append({"seq": i * 2 + 1, "role": "user",
+                             "text": task[:4000], "time": 0})
+            if text:
+                msgs.append({"seq": i * 2 + 2, "role": "assistant",
+                             "text": text[:4000], "time": 0})
+        return {"ok": True, "warming": False, "degraded": "dsh_rpc_busy",
+                "source": "app_archive", "session_id": _sid,
+                "as_of": int((conv or {}).get("last_seq") or 0),
+                "running": False, "inbox_next_turn": 0, "inbox_next_step": 0,
+                "updated_at": 0, "messages": msgs[-max(1, limit):]}
+    except Exception as _exc_arc:
+        return {"ok": True, "warming": True, "degraded": "archive_error",
+                "source": "app_archive", "session_id": "", "as_of": 0,
+                "running": False, "messages": [],
+                "error": str(_exc_arc)[:200]}
 
 
 def _dsh_current_messages_swr(limit: int = 80) -> dict:
@@ -4536,8 +4675,9 @@ def _dsh_current_messages_swr(limit: int = 80) -> dict:
                     v = _dsh_current_messages(limit)
                     c["val"] = dict(v)
                     c["t"] = _t.time()
-                except Exception:  # noqa: BLE001
-                    pass
+                except Exception as _exc_mr:  # noqa: BLE001
+                    c["err"] = str(_exc_mr)[:200]
+                    c["err_t"] = _t.time()
 
             th = _th.Thread(target=_run, daemon=True, name="dsh-msg-refresh")
             c["thread"] = th
@@ -4555,12 +4695,19 @@ def _dsh_current_messages_swr(limit: int = 80) -> dict:
                 c["val"] = dict(v0)
                 c["key"] = key
                 c["t"] = _t.time()
-            except Exception:  # noqa: BLE001
-                pass
+            except Exception as _exc_m0:  # noqa: BLE001
+                c["err"] = str(_exc_m0)[:200]
+                c["err_t"] = _t.time()
 
         th0 = _th.Thread(target=_run0, daemon=True, name="dsh-msg-first")
         c["thread"] = th0
         th0.start()
+    # 首帧未到/已失败：优先用本地归档兜底，避免用户对话面板永远空白。
+    _arc = _dsh_current_messages_archive(limit)
+    if _arc.get("messages"):
+        _arc["warming"] = True
+        _arc["note"] = "live_pending_archive_shown"
+        return _arc
     return {"ok": True, "warming": True, "session_id": "", "as_of": 0,
             "running": False, "inbox_next_turn": 0, "inbox_next_step": 0,
             "updated_at": 0, "messages": []}
@@ -4574,12 +4721,13 @@ def _dsh_current_messages(limit: int = 80) -> dict:
         limit = 80
     limit = max(1, min(200, limit))
     sid = _dsh_current_session_id()
-    items = _dsh_session_list_cached()
+    items = _dsh_session_list_cached(priority=True)
     cur = next((x for x in items if str(x.get("sessionId") or "") == sid), {})
     as_of = int((cur.get("projections") or {}).get("asOfSeq") or 0)
     # maxMessages 要大于展示条数，才能跨过「当前轮只有 reasoning/tool-call」的窗口；
     # 否则最近 40 条可能一条可显示的用户/助手文本都没有。
-    records = _dsh_session_page_cached(sid, as_of, max(300, limit * 4))
+    records = _dsh_session_page_cached(sid, as_of, max(300, limit * 4),
+                                       priority=True)
 
     def _blocks_text(blocks) -> str:
         out = []
@@ -21213,7 +21361,25 @@ class Handler(BaseHTTPRequestHandler):
         ctype = _header_safe(ctype)
         if ctype.startswith("text/") or ctype in ("application/javascript", "application/json"):
             ctype += "; charset=utf-8"
-        data = target.read_bytes()
+        # ★ 2026-11-30 巡检修复：发布/自动修复用原子替换重写 app.js / style.css 的
+        #   瞬间，Windows 上 read_bytes() 会撞 PermissionError(Errno 13)。旧实现直接把
+        #   异常甩给请求（chief_app_err.log 实测 traceback），浏览器拿到断连/500。
+        #   原子替换是毫秒级窗口，这里短重试；仍不行就明确 503 + Retry-After，
+        #   不再抛 traceback 污染错误日志。
+        data = None
+        for _st_try in range(4):
+            try:
+                data = target.read_bytes()
+                break
+            except (PermissionError, FileNotFoundError, OSError):
+                if _st_try >= 3:
+                    return self._json({"error": "static temporarily unavailable",
+                                       "file": rel}, 503,
+                                      {"Retry-After": "1"})
+                time.sleep(0.03 * (_st_try + 1))
+        if data is None:
+            return self._json({"error": "static unavailable", "file": rel}, 503,
+                              {"Retry-After": "1"})
         # ★ 性能（2026-11-20 第三十二轮）：远程/局域网客户端对文本型静态资源
         #   （app.js 1.06MB / style.css 254KB / index.html 102KB）启用 gzip：
         #   首次加载 1.4MB → 约 350KB；本机回环不压缩（零本地开销）。
@@ -23671,7 +23837,20 @@ class Handler(BaseHTTPRequestHandler):
                     "updatedAt": _cur.get("updatedAt"),
                     "inbox": {k: len(v or []) for k, v in _vals.items() if isinstance(v, list)}})
             except Exception as _exc:  # noqa: BLE001
-                return self._json({"ok": False, "error": str(_exc)}, 500)
+                _msg = str(_exc)
+                # ★ 2026-11-30 巡检修复：DSH RPC 单飞/熔断属于「忙」不是「坏」。
+                #   旧实现一律 500，浏览器把轮询失败记成 console SEVERE，UI 自动化
+                #   门禁因此判红（实测 /api/dsh/current/status 500 dsh_rpc_busy）。
+                #   按「可重试降级」返回 200 + degraded，下一跳轮询自愈；
+                #   其它异常仍按 500 暴露，不掩盖真错误。
+                if "dsh_rpc_busy" in _msg:
+                    return self._json({
+                        "ok": False, "degraded": "dsh_rpc_busy",
+                        "retry_after_s": 1, "error": _msg[:240],
+                        "session_id": "", "running": False, "keys": [],
+                        "status": "busy", "lastError": "", "updatedAt": None,
+                        "inbox": {}})
+                return self._json({"ok": False, "error": _msg}, 500)
         if p == "/api/dsh/current/messages":
             try:
                 _lim = int((q.get("limit") or ["80"])[0] or 80)

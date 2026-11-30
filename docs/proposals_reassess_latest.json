@@ -1,12 +1,41 @@
 {
  "ok": true,
- "ts": 1796046577.1024916,
- "reviewed": 0,
- "updated": 0,
+ "ts": 1796046768.7805476,
+ "reviewed": 4,
+ "updated": 4,
  "closed": 0,
- "still_pending": 0,
- "skipped": 4,
- "details": [],
+ "still_pending": 4,
+ "skipped": 0,
+ "details": [
+  {
+   "id": "prop-audit-026c5489a4",
+   "category": "duplicate",
+   "previous": 17,
+   "current": 20,
+   "verdict": "unchanged"
+  },
+  {
+   "id": "prop-audit-08bec79a8c",
+   "category": "quality",
+   "previous": 171,
+   "current": 187,
+   "verdict": "unchanged"
+  },
+  {
+   "id": "prop-audit-b76c48149b",
+   "category": "run",
+   "previous": 67,
+   "current": 86,
+   "verdict": "unchanged"
+  },
+  {
+   "id": "prop-audit-ecf787090a",
+   "category": "pairing",
+   "previous": 1285,
+   "current": 1370,
+   "verdict": "unchanged"
+  }
+ ],
  "knowledge": {
   "reviewed": 2,
   "updated": 2,

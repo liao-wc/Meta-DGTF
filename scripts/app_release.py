@@ -159,6 +159,11 @@ def _doc_patterns(old: str, new: str) -> dict:
             ("__regex__", r"docs/releases/app-V\d+\.\d+\.\d+\.md",
              "docs/releases/app-V" + new + ".md")],
         "docs/index.html": [("__regex__", r"V\d+\.\d+\.\d+ \(App\)", "V" + new + " (App)")],
+        # ★ 2026-11-30：fast_gate 的 snapshot_numbers 会校验「当前面向文档」必须包含
+        #   当前 App 版本（能力矩阵/动态配置总览/项目状态快照）。旧发版只改 README，
+        #   于是每次发版都把 fast_gate 弄红，还得靠人手工补 3 个文档。这里纳入发版计划。
+        "docs/能力与证据矩阵_20261030.md": [("App " + old, "App " + new)],
+        "docs/动态配置总览_20261031.md": [("App " + old, "App " + new)],
     }
 
 
@@ -194,6 +199,16 @@ def plan_release(old: str, new: str, tag: str, date_str: str,
         text_new = _apply_pats(text, pats)
         plans.append({"rel": rel, "text": text_new,
                       "changed": text_new != text})
+    # 当前状态快照文件名带日期（项目状态快照_YYYYMMDD.md），用最新一份；
+    # 与 audit_snapshot_numbers._snapshot() 取「字典序最大」保持同源。
+    _snaps = sorted((ROOT / "docs").glob("项目状态快照_*.md"))
+    if _snaps:
+        _snap_rel = _snaps[-1].relative_to(ROOT).as_posix()
+        _snap_txt = _snaps[-1].read_text(encoding="utf-8", errors="replace")
+        _snap_new = _snap_txt.replace("App | **" + old + "**",
+                                     "App | **" + new + "**")
+        plans.append({"rel": _snap_rel, "text": _snap_new,
+                      "changed": _snap_new != _snap_txt})
     pending_p = ROOT / PENDING_REL
     text = (pending_p.read_text(encoding="utf-8", errors="replace")
             if pending_p.is_file()

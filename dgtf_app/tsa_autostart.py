@@ -23,8 +23,13 @@ def _health(url, timeout=1.0):
 def _taskkill(pid):
     try:
         if os.name == "nt":
+            # taskkill 在中文 Windows 输出 GBK；text=True 用 locale 解码，
+            # 遇到非 locale 字节会抛 UnicodeDecodeError 把「已杀进程」误判成
+            # kill_failed。这里只加 errors="replace"（保留 locale 编码，避免
+            # 中文诊断信息变成乱码），只读诊断不参与逻辑判断。
             r = subprocess.run(["taskkill", "/PID", str(int(pid)), "/F"],
-                               capture_output=True, text=True, timeout=5)
+                               capture_output=True, text=True, timeout=5,
+                               errors="replace")
             return r.returncode == 0
         os.kill(int(pid), 9)
         return True
@@ -123,8 +128,10 @@ def stop_lan_tsa(root=None):
     try:
         import subprocess as _sp
         if os.name == "nt":
+            # 同上：解码失败不能让 stop() 抛错，否则 PID 文件不会被清理。
             r = _sp.run(["taskkill", "/PID", str(pid), "/F"],
-                        capture_output=True, text=True, timeout=5)
+                        capture_output=True, text=True, timeout=5,
+                        errors="replace")
             if r.returncode != 0:
                 return {"stopped": False, "reason": "taskkill_failed",
                         "output": (r.stdout or r.stderr or "")[:200]}
