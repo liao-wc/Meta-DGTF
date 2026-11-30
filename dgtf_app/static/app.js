@@ -22336,6 +22336,31 @@ async function saveHumanConfirmations() {
         });
       }
     } catch (_) {}
+    /* 本地快答：把目标框内容交给 /api/sa/local_answer，不调云端。 */
+    const _localAnsBtn = document.querySelector('#sa-local-answer');
+    if (_localAnsBtn && !_localAnsBtn.dataset.bound) {
+      _localAnsBtn.dataset.bound = '1';
+      _localAnsBtn.addEventListener('click', async function () {
+        const goalEl = document.querySelector('#sa-mission-goal');
+        const log = document.querySelector('#sa-mission-log');
+        const q = String((goalEl && goalEl.value) || '').trim() || '你好';
+        if (log) log.textContent = '本地快答中…（不调云端）';
+        try {
+          const r = await api('/api/sa/local_answer', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({question: q}), timeout_ms: 90000});
+          if (log) {
+            log.textContent = (r && r.ok)
+              ? ('本地快答 · ' + String(r.backend || 'local_hybrid')
+                 + ' · ' + String(r.ms || '?') + 'ms\n\n'
+                 + String(r.answer || ''))
+              : ('本地快答失败：' + String((r && r.error) || 'unknown'));
+          }
+        } catch (e) {
+          if (log) log.textContent = '本地快答失败：' + String((e && e.message) || e);
+        }
+      });
+    }
     const bind = (sel, act) => {
       const el = document.querySelector(sel);
       if (el) el.addEventListener('click', () => missionAction(act));
