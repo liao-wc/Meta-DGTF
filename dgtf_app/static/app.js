@@ -23527,7 +23527,7 @@ function _saHistSearchRemote(q, showTest) {
     try {
       const r = await api('/api/self/messages?after=' + selfChatLast + '&limit=50');
       const rows = ((r && r.messages) || []).filter(function (m) {
-        return m.role === 'sa';
+        return m.role === 'sa' || m.role === 'user';
       });
       if (rows.length) {
         selfChatLast = Math.max(selfChatLast, Number(rows[rows.length - 1].seq || 0));
