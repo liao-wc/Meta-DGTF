@@ -22324,6 +22324,17 @@ async function saveHumanConfirmations() {
         if (log) log.textContent = '已载入快动作「' + btn.textContent + '」· 本地只读 · 点「开始」执行';
       });
     });
+    /* 预算模式（本次生效）：用 localStorage 记住上次选择。 */
+    try {
+      const _budgetEl = document.querySelector('#sa-budget-mode');
+      if (_budgetEl) {
+        const _savedBudget = localStorage.getItem('dgtf_sa_budget_mode') || '';
+        if (_savedBudget) _budgetEl.value = _savedBudget;
+        _budgetEl.addEventListener('change', function () {
+          try { localStorage.setItem('dgtf_sa_budget_mode', _budgetEl.value || ''); } catch (_) {}
+        });
+      }
+    } catch (_) {}
     const bind = (sel, act) => {
       const el = document.querySelector(sel);
       if (el) el.addEventListener('click', () => missionAction(act));
