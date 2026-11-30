@@ -420,6 +420,11 @@ def _inline_readonly_actions(goal: str) -> list:
     if __import__("re").search(r"(进程列表|列出.{0,8}进程|看看.{0,8}进程|"
                                r"运行.{0,8}进程|有哪些进程)", g):
         acts.append({"op": "process_list"})
+    _mw = __import__("re").search(
+        r"(?:写入|创建|写)文件\s+([^\s，。；;]+)\s*(?:内容|：|:)?\s*(.+)$", g)
+    if _mw:
+        acts.append({"op": "write_file", "path": _mw.group(1),
+                     "content": _mw.group(2).strip()})
     if ("读" in g
             and __import__("re").search(r"(最新|最近).{0,8}(报告|文档|验收)", g)):
         try:
