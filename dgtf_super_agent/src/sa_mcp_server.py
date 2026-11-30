@@ -366,8 +366,18 @@ def _sa_browser_goto(url: str) -> dict:
         return {"ok": False, "error": str(exc)[:300]}
 
 
+def _browser_select_current() -> None:
+    try:
+        from . import browser_mcp
+        browser_mcp._session_call("tabs_get", {"browser_id": 1,
+                                               "tab_id": browser_mcp._tab(None)})
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _sa_browser_page() -> dict:
     try:
+        _browser_select_current()
         from . import browser_mcp
         return browser_mcp.dom()
     except Exception as exc:  # noqa: BLE001

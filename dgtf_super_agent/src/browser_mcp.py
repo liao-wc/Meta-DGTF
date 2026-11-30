@@ -266,6 +266,12 @@ def goto(url: str, browser_id: int = 1, tab_id: int = None) -> dict:
                 _SESSION["tab_id"] = int(res["tab_id"])
         except Exception:  # noqa: BLE001
             pass
+        # ★ 让新建/受控标签成为 selected=true；否则 dom_cua 可见 DOM 为空。
+        try:
+            _session_call("tabs_get", {"browser_id": browser_id,
+                                       "tab_id": _tab(None)})
+        except Exception:  # noqa: BLE001
+            pass
         try:
             f = _session_call("tab_focus", {"browser_id": browser_id,
                                             "tab_id": _tab(None)})
