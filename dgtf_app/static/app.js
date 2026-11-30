@@ -5184,7 +5184,7 @@ async function loadDgtfAgentMissions() {
   try {
     const r = await api('/api/agent/missions');
     const rows = (r && r.missions) || [];
-    if (!rows.length) { box.textContent = '暂无自主任务'; return; }
+    if (!rows.length) { box.textContent = '暂无小SA任务'; return; }
     box.innerHTML = rows.slice(0, 8).map((x, idx) => {
       const showSteps = idx === 0 || x.status === 'queued' || x.status === 'running';
       const steps = (x.steps || []).map(function (s) {
@@ -6598,8 +6598,7 @@ function bindDgtfAgentSessions() {
    ═════════════════════════════════════════════════════════════════════ */
 const SA_CONFIG_SECTION_IDS = [
   'sa-backend-model-sec', 'sa-exec-sec', 'sa-local-config-sec',
-  'sa-instructions-sec', 'sa-dsh-config-sec', 'sa-memory-policy-sec',
-  'sa-self-sec'
+  'sa-instructions-sec', 'sa-dsh-config-sec', 'sa-memory-policy-sec'
 ];
 
 function _saMakeSection(id, title, hint) {
@@ -6732,10 +6731,16 @@ function layoutSaConfigPage() {
   const agentGrid = document.querySelector('#view-agent .agent-grid.scroll')
     || document.querySelector('#view-agent .agent-grid');
   if (mission && agentGrid) {
-    /* 自主任务作为 Agent 面板第 12 个同排 tab 的内容，直接显示在按钮下方。 */
+    /* 小SA作为 Agent 面板第 12 个同排 tab 的内容，直接显示在按钮下方。 */
     agentGrid.appendChild(mission);
     mission.classList.add('agent-tab-hidden');
     mission.classList.remove('collapsed');
+    /* 自我模型从 SA 配置移入小SA，跟目标/快动作放在同一页。 */
+    const selfSec = document.getElementById('sa-self-sec');
+    if (selfSec) {
+      selfSec.classList.add('sa-self-in-mission');
+      mission.appendChild(selfSec);
+    }
   }
   const viz = document.querySelector('#sa-viz');
   if (viz && agentGrid) {
@@ -14460,7 +14465,7 @@ const SHEET_TITLES = {
   'view-external': '外部验证',
   'view-agent': 'Super Agent 面板',
   'view-agent-config': 'Super Agent 配置',
-  'view-agent-mission': '自主任务',
+  'view-agent-mission': '小SA',
   'sa-viz': 'SA可视化',
   'view-agent-feedback-form': 'SA 反馈 · 填写',
   'view-outbox': '外部投递',

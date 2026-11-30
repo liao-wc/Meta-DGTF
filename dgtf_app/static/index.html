@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.197-viz-all-row">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.197-viz-all-row">
-<link rel="stylesheet" href="/static/style.css?v=2.16.197-viz-all-row">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.198-xiaosa-self">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.198-xiaosa-self">
+<link rel="stylesheet" href="/static/style.css?v=2.16.198-xiaosa-self">
 </head>
 <body class="stage-empty">
 <div id="star-sparkle" aria-hidden="true"></div>
@@ -353,7 +353,7 @@
         <button class="pill" data-agent-tab="8">自洽审计</button>
         <button class="pill" data-agent-tab="9">热门话题库</button>
         <button class="pill" data-agent-tab="10">SA 反馈</button>
-        <button id="sa-mission-open" class="pill" data-agent-tab="11" data-tip="自主任务：目标/步数/权限/快动作">自主任务</button>
+        <button id="sa-mission-open" class="pill" data-agent-tab="11" data-tip="小SA：目标/步数/权限/快动作 + 自我模型">小SA</button>
         <button id="sa-viz-toggle" class="pill" data-agent-tab="12" data-tip="SA可视化：运行态势 / 任务 / 计划 / 审批 / 工作流 / 复用矩阵">SA可视化</button>
         <span class="gh-inline">
           <button id="gh-open" class="ghost" data-tip="用 GitHub Desktop 打开当前仓库">GitHub Desktop</button>
@@ -453,7 +453,7 @@
       </div>
       <div class="scroll" style="padding:12px 18px">
       <div class="agent-sec sa-mission" id="sa-mission-sec">
-        <div class="sa-sec-h sa-mission-head">自主任务
+        <div class="sa-sec-h sa-mission-head">小SA
           <span class="sa-chip idle" id="sa-mission-chip">空闲</span>
           <span class="muted" id="sa-mission-meta">未开始</span>
           <button id="sa-mission-refresh" class="ghost" style="font-size:10px;padding:1px 6px;margin-left:auto">刷新</button>
@@ -748,8 +748,8 @@
             <input id="dgtf-agent-goal-input" class="pill" style="flex:1 1 240px" placeholder="输入目标，点「开始执行目标」直接切进当前主对话">
           </div>
           <div id="dgtf-agent-goal-actions" style="display:flex;gap:6px;margin:-4px 0 10px;flex-wrap:wrap">
-            <span class="muted" style="font-size:10.5px">执行入口已合并到 Agent 面板的「自主任务」</span>
-            <button id="dgtf-agent-goal-goto" class="ghost" style="font-size:11px">去自主任务 →</button>
+            <span class="muted" style="font-size:10.5px">执行入口已合并到 Agent 面板的「小SA」</span>
+            <button id="dgtf-agent-goal-goto" class="ghost" style="font-size:11px">去小SA →</button>
             <button id="dgtf-agent-goal-edit" class="ghost" style="font-size:11px">编辑目标</button>
             <button id="dgtf-agent-goal-delete" class="ghost" style="font-size:11px">删除目标</button>
           </div>
@@ -987,7 +987,7 @@
             <button id="dgtf-agent-queue-recover" class="ghost" style="font-size:10px;padding:1px 6px">恢复卡住</button>
             <button id="dgtf-agent-autonomy-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新调度决策</button>
           </div>
-          <div class="muted" style="font-size:10.5px;margin:0 0 6px">执行与入队入口都在 Agent 面板的「自主任务」；此处只读观测（可恢复卡住任务）。</div>
+          <div class="muted" style="font-size:10.5px;margin:0 0 6px">执行与入队入口都在 Agent 面板的「小SA」；此处只读观测（可恢复卡住任务）。</div>
           <div id="dgtf-agent-workers-status" style="font-size:11px;color:var(--t3);margin-top:4px">任务执行器：检查中…</div>
           <div id="dgtf-agent-mission-list" style="max-height:150px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
           <div id="dgtf-agent-queue-list" class="sa-queue" style="max-height:150px;overflow:auto;font-size:12px;margin-top:6px"></div>
@@ -1480,7 +1480,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.16.197-viz-all-row"></script>
+<script src="/static/app.js?v=2.16.198-xiaosa-self"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>

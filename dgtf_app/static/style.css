@@ -5995,6 +5995,7 @@ body.stage-empty #home-sa-card{position:relative;top:var(--home-shift,0px)}
 .sa-mission{padding:10px 12px}
 .sa-mission.collapsed > :not(.sa-mission-head){display:none!important}
 .sa-mission.collapsed{padding:6px 12px}
+.sa-self-in-mission{margin-top:10px;border-top:1px solid var(--hair);padding-top:8px}
 
 .sa-mission-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 
