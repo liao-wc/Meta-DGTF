@@ -345,6 +345,8 @@ def _browser_click(node_id: str) -> dict:
 def _browser_click_text(text: str) -> dict:
     try:
         from . import browser_mcp
+        if hasattr(browser_mcp, "page_click_text"):
+            return browser_mcp.page_click_text(str(text))
         return browser_mcp.creator_click_text(str(text))
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}

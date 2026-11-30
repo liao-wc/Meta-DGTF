@@ -232,6 +232,32 @@ def creator_click_text(text: str, timeout: int = 60) -> dict:
         c.close()
 
 
+def page_click_text(text: str, browser_id: int = 1,
+                    tab_id: int = None) -> dict:
+    """Click the current page node whose visible text contains text."""
+    import re as _re
+    _session_call("tabs_get", {"browser_id": browser_id,
+                               "tab_id": _tab(tab_id)})
+    d = dom(browser_id=browser_id, tab_id=tab_id)
+    res = d.get("result") if isinstance(d.get("result"), dict) else {}
+    snap = str(res.get("snapshot") or "")
+    target = None
+    for ln in snap.splitlines():
+        if not text or text not in ln:
+            continue
+        m = _re.search(r"node_id=(\d+)", ln)
+        if m:
+            target = m.group(1)
+            break
+    if not target:
+        return {"ok": False, "tool": "page_click_text",
+                "result": "text not found", "snapshot": snap[:800]}
+    r = click(target, browser_id=browser_id, tab_id=tab_id)
+    r = dict(r)
+    r["node_id"] = target
+    return r
+
+
 def goto(url: str, browser_id: int = 1, tab_id: int = None) -> dict:
     tab_id = _tab(tab_id)
     r = _session_call("tab_goto", {"browser_id": browser_id, "tab_id": tab_id,
