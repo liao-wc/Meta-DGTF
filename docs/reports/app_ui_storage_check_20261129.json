@@ -7,7 +7,7 @@
  "contains_background": true,
  "contains_activity": true,
  "contains_hybrid": true,
- "text": "Super Agent · Mate-DGTF 灵魂 v1 · App 2.16.156 · 健康 0  · 模式 -\n后端：dgtf_super_agent / dry · 本地优先：不可用 · 缓存命中率：0%\n节省 tokens：0 · 整运行缓存：0 条 · 来源：\n降级：0 次 · 本地重试：0 次 · 远程24h：0/0\n零模型任务：0 次 · 占比：0% · 缓存复用：0 次\n平均质量：0 · 阈值：50 · 告警台账：0 条\n质量分布：<60 0 · 60-79 0 · 80+ 0\n最近告警：无\n最近运行：- · pass · 0 字\n存储一致性：ok · goals 805 · memory 2007 · audit 14421\n操作预检：1126 次 · 拒绝 2（0%） · 常用规则 core:window_list · 后台 89%\n双向监督：Agent ok · 后端签名 ok · agent age 436.4s\nSA 现场可见：前台 app前端设计 — DeepSeek Harness · DeepSeek Harness.exe\n可见窗口：app前端设计 — DeepSeek Harness | Meta-DGTF · 个人工作台 和另外 3 个页面 - Liao - Microsoft​ Edge | Nahimic | Nahimic | Windows 输入体验\n最近工具：file_read:ok · file_read:ok · file_read:ok · file_read:ok · file_read:ok\n混合分工：hb-d4116d2c31 · done · det=match · cloud=match",
+ "text": "Super Agent · Mate-DGTF 灵魂 v1 · App 2.16.175 · 健康 0  · 模式 -\n后端：dgtf_super_agent / dry · 本地优先：不可用 · 缓存命中率：0%\n节省 tokens：0 · 整运行缓存：0 条 · 来源：\n降级：0 次 · 本地重试：0 次 · 远程24h：0/0\n零模型任务：0 次 · 占比：0% · 缓存复用：0 次\n平均质量：0 · 阈值：50 · 告警台账：0 条\n质量分布：<60 0 · 60-79 0 · 80+ 0\n最近告警：无\n最近运行：- · warn · 0 字\n存储一致性：ok · goals 874 · memory 2099 · audit 16928\n操作预检：1473 次 · 拒绝 2（0%） · 常用规则 desktop_run · 后台 91%\n双向监督：Agent warn · 后端签名 ok · agent age 29740.1s\nSA 现场可见：前台 Example Domain 和另外 4 个页面 - Liao - Microsoft​ Edge · msedge.exe\n可见窗口：Example Domain 和另外 4 个页面 - Liao - Microsoft​ Edge | app后端设计 — DeepSeek Harness | Windows 输入体验 | Nahimic | Nahimic\n最近工具：shell:ok · shell:ok · file_write:ok · file_write:ok · file_write:ok\n混合分工：hb-7f35a60739 · done · det=match · cloud=match",
  "screenshot": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\app_ui_overview_20261129.png",
- "screenshot_bytes": 759495
+ "screenshot_bytes": 760175
 }
