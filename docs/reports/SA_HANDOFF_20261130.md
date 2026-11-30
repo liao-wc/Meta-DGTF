@@ -59,7 +59,41 @@ SA 状态：POST /api/super_agent/unified/run
 审计：MCP sa_capability_audit
 ```
 
+## 最后补入能力（Round 136–141）
+
+```text
+浏览器共享 MCP：
+  browser_mcp.goto 后 tabs_get 选中
+  sa_browser_page DOM 可读
+  page_click_text 按文本点击
+  page_click/page_type 均可用
+
+受控自迭代（Python + App）：
+  POST /api/self/iterate
+  propose → pending_approval
+  decide(approve=true) → merged，merge_head 主仓可解析
+  decide(approve=false) → rejected，worktree 丢弃，HEAD 不变
+  rollback → rolled_back，文件撤销
+  gitignore 路径 → path_ignored 明确拒绝
+
+能力审计：
+  score 95.8
+  仅 Douyin day2/day3 内容缺失（按约束不操作）
+```
+
+## 最终提交
+
+```text
+15d16152 docs(sa): App self-iteration reject evidence
+ec8f6800 docs(sa): App self-iteration e2e evidence
+54b2548a docs(sa): controlled self-iteration e2e evidence
+55f16ad4 fix(sa): reject ignored paths in self iteration propose
+61fa2fd6 fix(sa): select browser tab before visible DOM reads
+05c3eb75 fix(sa): page-level click by text for browser MCP
+```
+
 ## 停止条件
+
 ```text
 按用户要求：余额不足或 09:00 后停止。
 当前时间 08:31；到点只做最终健康确认，不再改代码。
