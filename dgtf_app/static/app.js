@@ -6743,6 +6743,11 @@ function layoutSaConfigPage() {
     if (_open) _open.addEventListener('click', function () { openSheet('view-agent-mission'); });
     const _back = document.getElementById('sa-mission-back');
     if (_back) _back.addEventListener('click', function () { openSheet('view-agent'); });
+    const _pageRefresh = document.getElementById('sa-mission-page-refresh');
+    if (_pageRefresh) _pageRefresh.addEventListener('click', function () {
+      const _r = document.getElementById('sa-mission-refresh');
+      if (_r) _r.click();
+    });
   }
   const bstat = $('#sa-backend-status');
   if (bstat) hidden.appendChild(bstat);
@@ -6870,10 +6875,6 @@ function initDgtfAgentConfig() {
   if (save) save.addEventListener('click', saveDgtfAgentConfig);
   const vizOpen = $('#sa-viz-toggle');
   if (vizOpen) vizOpen.addEventListener('click', function () {
-    try { toggleSaViz(); } catch (_) {}
-  });
-  const vizQuick = $('#viz-quick-btn');
-  if (vizQuick) vizQuick.addEventListener('click', function () {
     try { toggleSaViz(); } catch (_) {}
   });
   const vizRefresh = $('#sa-viz-refresh');
