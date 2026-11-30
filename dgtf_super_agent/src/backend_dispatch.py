@@ -183,6 +183,24 @@ def _ownership_map(registry: BackendRegistry) -> dict:
     return out
 
 
+_DSH_NEED_WORDS = (
+    "dsh", "deepseek harness", "harness", "隔离会话", "外部会话",
+    "浏览器", "browser", "网页", "gui", "桌面", "截图", "点击",
+    "输入框", "子代理", "subagent", "多步", "项目分析", "分析当前项目",
+    "审视项目", "代码修复", "修复代码", "重构", "复杂任务",
+)
+
+
+def _dsh_required(task: str, ctx=None) -> bool:
+    """只有显式或确需 DSH 能力的任务才把 DSH 放链首。"""
+    c = ctx or {}
+    backend = str(c.get("backend") or c.get("prefer_backend") or "").lower()
+    if backend == "dsh":
+        return True
+    text = str(task or "").lower()
+    return any(w in text for w in _DSH_NEED_WORDS)
+
+
 def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     """纯函数：算出尝试链。不执行、不探测网络、不写文件。
 
@@ -376,14 +394,24 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
         for b in primary + backup:
             if b.name in _LOW and b.name not in chain:
                 chain.append(b.name)
-    # ★ 20261130 用户策略：所有“需要动手”的任务一律优先 DSH。
-    #   这些任务不是纯文本问答，DSH 的隔离会话是 SA 的首选执行器；
-    #   本地/云端只在 DSH 不可用或失败后兜底。
-    #   local_only 是用户显式的“仅本地”硬约束，保持不插入 DSH。
+    # ★ 20261130 用户修正：不要所有任务都交给 DSH。
+    #   简单本地动作（文件/命令/状态/测试）优先 actions/engine/mission；
+    #   只有显式 DSH、浏览器/GUI、复杂代理/项目分析/代码修复等才把 DSH 提前。
+    #   DSH 仍是兜底执行器，但不再无条件抢占所有动手任务。
     _must_act = bool(want_tools or write_intent(task, c))
-    if _must_act and "dsh" in chain and chain[0] != "dsh":
+    _dsh_need = _dsh_required(task, c)
+    if _must_act and _dsh_need and "dsh" in chain and chain[0] != "dsh":
         chain = ["dsh"] + [x for x in chain if x != "dsh"]
-        reasons.append("动手任务：DSH 隔离执行优先")
+        reasons.append("DSH 适配任务：隔离执行优先")
+    elif _must_act and not _dsh_need:
+        _local_front = [x for x in ("actions", "planned_actions", "engine",
+                                     "mission", "local_hybrid")
+                        if x in chain]
+        if _local_front:
+            _seen = set()
+            chain = [x for x in (_local_front + chain) if not (
+                x in _seen or _seen.add(x))]
+            reasons.append("本地动手任务：本地执行器优先，DSH 兜底")
     _ownership = _ownership_map(registry)
     if primary:
         reasons.append("首选：" + ",".join(b.name for b in primary))

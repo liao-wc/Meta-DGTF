@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.212"
+APP_VERSION = "2.16.213"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -3916,6 +3916,11 @@ def _dsh_rpc_client_lock():
         import threading as _th_rpc
         _DSH_RPC_CLIENT_LOCK = _th_rpc.Lock()
     return _DSH_RPC_CLIENT_LOCK
+
+
+def _dsh_rpc_is_busy() -> bool:
+    import time as _t_b
+    return _t_b.time() < float(globals().get("_DSH_RPC_BUSY_UNTIL") or 0)
 
 
 def _dsh_rpc_mark_timeout(err: str = "") -> None:
@@ -8667,24 +8672,34 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
     actions = []
     problems = []
     now = _t.time()
+    _dsh_busy = _dsh_rpc_is_busy()
+    try:
+        _h0 = _dsh_health_snapshot() or {}
+        if str(_h0.get("state") or "") in ("rpc_busy", "busy", "down"):
+            _dsh_busy = True
+    except Exception:  # noqa: BLE001
+        pass
     try:
         _ar_tick = _sa_async_recovery_tick(force=force)
         if _ar_tick.get("recovered"):
             actions.append("async_runs_recovered:%s" % _ar_tick.get("recovered"))
     except Exception as exc:  # noqa: BLE001
         problems.append("async_runs:" + str(exc)[:120])
-    try:
-        _sa_full_access_bootstrap()
-    except Exception:
-        pass
-    try:
-        _sa_goal_resume_all_if_paused()
-    except Exception:
-        pass
-    try:
-        _dsh_recovery_tick()
-    except Exception:
-        pass
+    if not _dsh_busy:
+        try:
+            _sa_full_access_bootstrap()
+        except Exception:
+            pass
+        try:
+            _sa_goal_resume_all_if_paused()
+        except Exception:
+            pass
+        try:
+            _dsh_recovery_tick()
+        except Exception:
+            pass
+    else:
+        _SA_WATCHDOG["last_dsh_busy_skip"] = now
     try:
         latest = (_super_agent_unified_status().get("latest") or {})
     except Exception as exc:  # noqa: BLE001
@@ -8900,6 +8915,8 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
         except Exception as exc:  # noqa: BLE001
             problems.append("stream_recover:" + str(exc)[:120])
     try:
+        if _dsh_busy:
+            raise RuntimeError("dsh_busy_skip")
         _dj = _dsh_jobs_snapshot(30)
         _policy_kills = []
         _policy_killed = _SA_WATCHDOG.setdefault("policy_killed_jobs", {})
@@ -8980,7 +8997,8 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
             problems.append("dsh_jobs_wall_limit:%d" % len(_overdue))
             _SA_WATCHDOG["dsh_jobs_timeout_at"] = now
     except Exception as _exc_djm:  # noqa: BLE001
-        problems.append("dsh_jobs_monitor:" + str(_exc_djm)[:120])
+        if "dsh_busy_skip" not in str(_exc_djm):
+            problems.append("dsh_jobs_monitor:" + str(_exc_djm)[:120])
     try:
         health = _dsh_health_snapshot()
     except Exception:
@@ -8988,21 +9006,30 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
     if not health.get("ok"):
         _dsh_problem = "dsh_health:" + str(health.get("state") or "down")
         problems.append(_dsh_problem)
-        try:
-            _ensure_dsh_web_base(auto_start=True)
-            _h2 = _dsh_health_snapshot(deep=True) or {}
-            actions.append("dsh_heal")
-            if _h2.get("ok"):
-                problems = [x for x in problems if not x.startswith("dsh_health:")]
-        except Exception as exc:  # noqa: BLE001
-            problems.append("dsh_heal:" + str(exc)[:120])
+        if _dsh_busy or str(health.get("state") or "") in ("rpc_busy", "busy"):
+            actions.append("dsh_health_busy_skip")
+            problems = [x for x in problems if not x.startswith("dsh_health:")]
+        else:
+            try:
+                _ensure_dsh_web_base(auto_start=True)
+                _h2 = _dsh_health_snapshot(deep=True) or {}
+                actions.append("dsh_heal")
+                if _h2.get("ok"):
+                    problems = [x for x in problems if not x.startswith("dsh_health:")]
+            except Exception as exc:  # noqa: BLE001
+                problems.append("dsh_heal:" + str(exc)[:120])
     try:
+        if _dsh_busy:
+            raise RuntimeError("dsh_busy_skip")
         _mr = _restore_main_goal_session()
         if _mr.get("restored"):
             actions.append("restore_main_session")
     except Exception as exc:  # noqa: BLE001
-        problems.append("main_goal_session:" + str(exc)[:120])
+        if "dsh_busy_skip" not in str(exc):
+            problems.append("main_goal_session:" + str(exc)[:120])
     try:
+        if _dsh_busy:
+            raise RuntimeError("dsh_busy_skip")
         goal = _dsh_current_goal_state() or {}
         if goal.get("objective"):
             # phase=active may still be disarmed; /goal resume re-arms it.
@@ -9010,7 +9037,8 @@ def _super_agent_watchdog_tick(force: bool = False) -> dict:
             if _ear.get("activation") == "armed" and _ear.get("resumed"):
                 actions.append("goal_arm")
     except Exception as exc:  # noqa: BLE001
-        problems.append("goal:" + str(exc)[:120])
+        if "dsh_busy_skip" not in str(exc):
+            problems.append("goal:" + str(exc)[:120])
     if force and not actions:
         try:
             out = _dsh_stream_recover({

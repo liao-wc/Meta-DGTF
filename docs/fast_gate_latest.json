@@ -1,16 +1,14 @@
 {
  "schema": "dgtf.fast_gate.v1",
- "ts": 1796048050.885522,
- "iso": "2026-11-30T22:14:10",
+ "ts": 1796048146.3137178,
+ "iso": "2026-11-30T22:15:46",
  "engine": "D:\\Meta-DGTF-道生三阶模型\\dgtf_engine\\dgtf_v2\\engine\\Meta-DGTF-V2.4.5.py",
  "engine_name": "Meta-DGTF-V2.4.5.py",
  "engine_version": "2.4.5",
  "engine_source": "glob",
  "total": 42,
- "passed": 41,
- "failed": 1,
- "failed_names": [
-  "app_static_budget"
- ],
- "ok": false
+ "passed": 42,
+ "failed": 0,
+ "failed_names": [],
+ "ok": true
 }

@@ -16,14 +16,24 @@ def _registry_with_dsh(monkeypatch):
     return bi.build_registry({})
 
 
-def test_action_task_prioritizes_dsh(monkeypatch):
+def test_local_action_task_prefers_local_executor(monkeypatch):
     reg = _registry_with_dsh(monkeypatch)
     task = "请读取 dgtf_memory 目录并汇总文件数量"
     assert bd.needs_tools(task, {})
     for mode in ("local_first", "balanced", "frugal", "premium"):
         p = bd.plan(task, {"budget_mode": mode}, reg)
+        assert p["chain"][0] != "dsh", (mode, p["chain"])
+        assert any(x in p["chain"] for x in ("actions", "engine")), p["chain"]
+        assert "本地动手任务：本地执行器优先，DSH 兜底" in p["reasons"]
+
+
+def test_dsh_specific_task_prioritizes_dsh(monkeypatch):
+    reg = _registry_with_dsh(monkeypatch)
+    task = "请用 DSH 隔离会话分析当前项目并给出代码修复方案"
+    for mode in ("local_first", "balanced", "frugal", "premium"):
+        p = bd.plan(task, {"budget_mode": mode}, reg)
         assert p["chain"][0] == "dsh", (mode, p["chain"])
-        assert "动手任务：DSH 隔离执行优先" in p["reasons"]
+        assert "DSH 适配任务：隔离执行优先" in p["reasons"]
 
 
 def test_chat_task_not_forced_dsh(monkeypatch):

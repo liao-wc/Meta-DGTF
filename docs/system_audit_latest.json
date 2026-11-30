@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1796046103.741868,
+ "ts": 1796048417.2712274,
  "root": "D:\\Meta-DGTF-道生三阶模型",
  "checks": [
   {
@@ -21,12 +21,12 @@
   {
    "name": "App 总守护（SA 自主层）",
    "ok": true,
-   "detail": "online=True role=app_chief_guardian age_s=2.9 stopped=False daemon_pid=15340 app_pid=15876 uptime_s=258.3 pid_changes=772 external_pid_changes=620 pid_changes_1h=5 external_1h=2 outages=376 outages_1h=5 flapping=True last_outage_s=82.7 repairs=llm17/bge3/tsa4 automation=headless0/selenium1/bge2 version_enters=45 latest=2.16.206 busy=24"
+   "detail": "online=True role=app_chief_guardian age_s=2.9 stopped=False daemon_pid=15340 app_pid=25772 uptime_s=5.9 pid_changes=785 external_pid_changes=628 pid_changes_1h=17 external_1h=10 outages=387 outages_1h=15 flapping=True last_outage_s=13.8 repairs=llm17/bge3/tsa4 automation=headless0/selenium0/bge2 version_enters=45 latest=2.16.211 busy=24"
   },
   {
    "name": "项目全域健康（总守护视角）",
-   "ok": true,
-   "detail": "project_ok=True anomalies=['app_flapping', 'evidence_failed', 'evidence_stale', 'evidence_stale', 'evidence_stale', 'evidence_stale']"
+   "ok": false,
+   "detail": "project_ok=False anomalies=['llm_shim_down', 'app_restart_hot', 'external_automation_action', 'evidence_stale', 'evidence_stale', 'evidence_stale']"
   },
   {
    "name": "本地 LLM 8772 /health",
@@ -40,8 +40,8 @@
   },
   {
    "name": "本地 LLM watchdog 状态",
-   "ok": false,
-   "detail": "watchdog_ok=False"
+   "ok": true,
+   "detail": "watchdog_ok=True"
   },
   {
    "name": "BGE 8771 /health",
@@ -91,7 +91,7 @@
   {
    "name": "提案 pending <= 20",
    "ok": true,
-   "detail": "pending=4"
+   "detail": "pending=6"
   },
   {
    "name": "提案列表可读",
@@ -111,27 +111,27 @@
   {
    "name": "_audit_tmp 大小 < 100MB",
    "ok": true,
-   "detail": "size=30945013B"
+   "detail": "size=30953406B"
   },
   {
    "name": "docs/app_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=565s"
+   "detail": "age=462s"
   },
   {
    "name": "docs/outputs_audit_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=833s"
+   "detail": "age=3140s"
   },
   {
    "name": "docs/proposals_reassess_latest.json 新鲜(<2h)",
    "ok": true,
-   "detail": "age=6725s"
+   "detail": "age=1615s"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.16.207-sa-automation"
+   "detail": "2.16.212-app-links"
   },
   {
    "name": "本地 LLM 自动修复",
@@ -141,9 +141,9 @@
  ],
  "fails": [],
  "warnings": [
+  "项目全域健康（总守护视角）: project_ok=False anomalies=['llm_shim_down', 'app_restart_hot', 'external_automation_action', 'evidence_stale', 'evidence_stale', 'evidence_stale']",
   "本地 LLM 8772 /health: code=None URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>",
   "本地 LLM ready: status=None",
-  "本地 LLM watchdog 状态: watchdog_ok=False",
   "本地 LLM 8772 监听: port closed"
  ],
  "repairs": [
@@ -154,6 +154,6 @@
   }
  ],
  "free_gb": 190.3,
- "outputs_size_mb": 1728.3,
- "memory_size_mb": 12523.8
+ "outputs_size_mb": 1729.0,
+ "memory_size_mb": 12548.6
 }
