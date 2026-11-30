@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.225"
+APP_VERSION = "2.16.227"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -10710,6 +10710,51 @@ def _sa_link_coverage() -> dict:
         "xiaosa_ok": bool((out.get("xiaosa") or {}).get("status", {}).get("ok")),
     }
     return {"ok": True, **out}
+
+
+_SA_COVERAGE_CACHE = {"t": 0.0, "val": None, "busy": False}
+
+
+def _sa_coverage_refresh_bg():
+    """后台构建 coverage；同一时刻只跑一个。"""
+    import threading as _th_cv
+    import time as _t_cv
+    rec = _SA_COVERAGE_CACHE
+    if rec.get("busy"):
+        return
+    rec["busy"] = True
+
+    def _run():
+        try:
+            _v = _sa_link_coverage()
+            rec["val"] = _v
+            rec["t"] = _t_cv.time()
+        except Exception:  # noqa: BLE001
+            pass
+        finally:
+            rec["busy"] = False
+
+    _th_cv.Thread(target=_run, daemon=True,
+                  name="sa-coverage-refresh").start()
+
+
+def _sa_link_coverage_cached() -> dict:
+    """覆盖矩阵 SWR：冷启动秒回 warming，后台构建；之后 30 秒缓存。"""
+    import time as _t_cv
+    rec = _SA_COVERAGE_CACHE
+    now = _t_cv.time()
+    if rec.get("val") is None:
+        _sa_coverage_refresh_bg()
+        return {"ok": True, "warming": True, "summary": {},
+                "backends": {}, "conversation": {}, "guard": {},
+                "xiaosa": {}, "note": "coverage_warming"}
+    age = now - float(rec.get("t") or 0)
+    if age > 30.0:
+        _sa_coverage_refresh_bg()
+    out = dict(rec["val"])
+    out["cache_age_s"] = round(age, 1)
+    out["stale"] = bool(age > 30.0)
+    return out
 
 
 def _super_agent_unified_status(run_id: str = "",
@@ -25096,7 +25141,7 @@ class Handler(BaseHTTPRequestHandler):
                                    "error": str(_bo_exc)[:300]}, 500)
         if p == "/api/sa/links/coverage":
             try:
-                return self._json(_sa_link_coverage())
+                return self._json(_sa_link_coverage_cached())
             except Exception as _cov_exc:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_cov_exc)[:300]}, 500)
