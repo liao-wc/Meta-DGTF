@@ -494,6 +494,15 @@ App 自检 618，warnings=[]
 本地快答 UI：1708ms
 ```
 
+### 显式云计算臂
+
+```text
+task=用一句话解释什么是量子纠缠
+backend=cloud
+774ms，done，答案正确
+local_first 下显式云臂仍可用
+```
+
 ## 停止条件
 
 ```text
