@@ -9465,7 +9465,8 @@ const Q_PLACEHOLDER = '发给Meta-DGTF 一起去探索吧 ...';
 /* ★ 首屏热门问题轮询：按领域分组，每次随机选一个**不同领域**的问题；
    只在首屏空闲、非 DSH 模式、非运行寄语时更新 placeholder。
    基础提示左对齐，轮询问题居中（textarea 上的 .ph-question 类）。 */
-const KIND_WEIGHT = {hot: 4, interest: 3, mystery: 2, fantasy: 1};
+const KIND_WEIGHT = {hot: 4, interest: 3, mystery: 2, fantasy: 1,
+  authority: 4, policy: 4, industry: 3, research: 3, academic: 3};
 const HOT_QUESTIONS = [
   {domain: 'AI / 科技', kind: 'hot', q: 'AI Agent 会先取代哪类工作？'},
   {domain: 'AI / 科技', kind: 'hot', q: '下一个改变生活的科技是什么？'},
@@ -9507,14 +9508,38 @@ let recentHotQuestions = [];
 const HOT_RECENT_LIMIT = 12;
 let domainStreak = 0;
 let hotDomains = [];
+let hotPoolSig = '';
 
-function _shortHotQuestion(q) {
+let _hotMeasureCtx = null;
+function _hotInputMaxWidth() {
+  const ta = $('#question');
+  if (!ta) return 0;
+  const cs = getComputedStyle(ta);
+  const padL = parseFloat(cs.paddingLeft) || 0;
+  const padR = parseFloat(cs.paddingRight) || 0;
+  return Math.max(160, ta.clientWidth - padL - padR - 24);
+}
+function _fitHotQuestionToInput(q) {
   let s = String(q || '').replace(/\s+/g, ' ').trim();
-  if (s.length <= 44) return s;
-  let cut = s.slice(0, 44);
-  const m = cut.match(/^.*[？?。！!；;，,]/);
-  if (m && m[0].length >= 16) cut = m[0];
-  return cut.replace(/[，,、；;：:]$/, '') + '…';
+  if (!s) return s;
+  const ta = $('#question');
+  if (!ta) return s;
+  try {
+    if (!_hotMeasureCtx) _hotMeasureCtx = document.createElement('canvas').getContext('2d');
+    const cs = getComputedStyle(ta);
+    _hotMeasureCtx.font = cs.font || ((cs.fontWeight || '400') + ' ' + cs.fontSize + ' ' + cs.fontFamily);
+    const max = _hotInputMaxWidth();
+    if (!max || _hotMeasureCtx.measureText(s).width <= max) return s;
+    let lo = 1, hi = s.length;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      const w = _hotMeasureCtx.measureText(s.slice(0, mid) + '…').width;
+      if (w <= max) lo = mid; else hi = mid - 1;
+    }
+    return s.slice(0, lo).replace(/[，,、；;：:]$/, '') + '…';
+  } catch (_) {
+    return s.length > 44 ? s.slice(0, 44) + '…' : s;
+  }
 }
 async function refreshHotTopics() {
   try {
@@ -9526,9 +9551,24 @@ async function refreshHotTopics() {
       x = x || {};
       return {domain: String(x.domain || '热门'),
         kind: String(x.kind || 'hot'),
-        q: _shortHotQuestion(x.q || x.title || x.question || '')};
+        q: String(x.q || x.title || x.question || '').replace(/\s+/g, ' ').trim()};
     }).filter(function (x) { return !!x.q; });
-    if (valid.length) hotQuestionPool = valid;
+    if (valid.length) {
+      /* 静态池 + 热门话题库合池：两边都参与按领域权重轮换。
+         每次库刷新都重建问题池，库中已删除的题不会残留。 */
+      const merged = HOT_QUESTIONS.map(function (x) { return Object.assign({}, x); })
+        .concat(valid);
+      const seen = {};
+      hotQuestionPool = merged.filter(function (x) {
+        if (!x.q || seen[x.q]) return false;
+        seen[x.q] = 1; return true;
+      });
+      const sig = valid.map(function (x) { return x.q; }).join('\u0001');
+      if (sig !== hotPoolSig) {
+        hotPoolSig = sig;
+        recentHotQuestions = [];
+      }
+    }
     if (r && Array.isArray(r.domains) && r.domains.length) {
       hotDomains = r.domains.slice(0, 6);
     } else {
@@ -9540,12 +9580,15 @@ async function refreshHotTopics() {
         }
       });
     }
-    /* 第一次拿到库数据时，首屏若仍空闲，直接显示一条库内话题。 */
+    /* 库更新后：空闲首屏显示一条库内话题；已在显示热门题时也换成本轮池题。 */
     const ta = $('#question');
     if (valid.length && ta && !dshMode && !whisperTimer && !ta.value.trim()
         && !placeholderShowsQuestion) {
       applyPlaceholder(pickHotQuestion(), true);
       placeholderShowsQuestion = true;
+    } else if (valid.length && ta && !dshMode && !whisperTimer
+               && !ta.value.trim() && placeholderShowsQuestion) {
+      applyPlaceholder(pickHotQuestion(), true);
     }
   } catch (_) { /* 旧服务进程没有该接口时继续用静态问题池 */ }
 }
@@ -9592,7 +9635,7 @@ function pickHotQuestion() {
 function applyPlaceholder(text, centered) {
   const ta = $('#question');
   if (!ta) return;
-  ta.placeholder = text;
+  ta.placeholder = centered ? _fitHotQuestionToInput(text) : text;
   ta.classList.toggle('ph-question', !!centered);
 }
 

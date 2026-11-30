@@ -1844,8 +1844,18 @@ def main() -> int:
           "")
     check("★ 首屏热门提示取热门话题库 items",
           "Array.isArray(r.items)" in js
-          and "_shortHotQuestion" in js
-          and "hotQuestionPool = valid" in js,
+          and "_fitHotQuestionToInput" in js
+          and "HOT_QUESTIONS.map" in js,
+          "")
+    check("★ 热门题按输入框宽度截断且静态池参与领域加权",
+          "_hotInputMaxWidth" in js
+          and "authority: 4" in js
+          and "静态池 + 热门话题库合池" in js,
+          "")
+    check("★ 热门问题池随话题库刷新重建",
+          "hotPoolSig" in js
+          and "recentHotQuestions = [];" in js
+          and "库中已删除的题不会残留" in js,
           "")
     dash_src = (_app / "dashboard.py").read_text(encoding="utf-8")
     srv_src = (_app / "server.py").read_text(encoding="utf-8")

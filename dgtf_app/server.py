@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.215"
+APP_VERSION = "2.16.216"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -4056,6 +4056,37 @@ def _dsh_session_is_internal(item) -> bool:
     return False
 
 
+def _dsh_gui_session_title() -> str:
+    """读 DSH GUI 主窗口标题，得到用户真正打开的会话标题。"""
+    try:
+        import ctypes
+        from ctypes import wintypes
+        _u = ctypes.windll.user32
+        _titles = []
+        _CB = ctypes.WINFUNCTYPE(ctypes.c_bool, wintypes.HWND,
+                                 wintypes.LPARAM)
+        def _cb(hwnd, _lparam):
+            try:
+                n = _u.GetWindowTextLengthW(hwnd)
+                if n:
+                    buf = ctypes.create_unicode_buffer(n + 1)
+                    _u.GetWindowTextW(hwnd, buf, n + 1)
+                    t = str(buf.value or "").strip()
+                    if "DeepSeek Harness" in t:
+                        _titles.append(t)
+            except Exception:
+                pass
+            return True
+        _u.EnumWindows(_CB(_cb), 0)
+        for t in _titles:
+            head = t.split(" — ", 1)[0].split(" - ", 1)[0].strip()
+            if head and head != "DeepSeek Harness":
+                return head
+    except Exception:  # noqa: BLE001
+        pass
+    return ""
+
+
 def _dsh_pick_session(items) -> str:
     """从 session/list 里选出「DSH GUI 当前对话」的会话 id。
 
@@ -4077,6 +4108,19 @@ def _dsh_pick_session(items) -> str:
                 return env
             break
     root = str(Path(__file__).resolve().parent.parent)
+    # ★ GUI 窗口标题最高优先：它代表用户眼前打开的会话，
+    #   不能被 updatedAt 更晚的内部/测试会话抢走。
+    _gui_title = _dsh_gui_session_title()
+    if _gui_title:
+        _gui_cands = [x for x in items
+                      if _dsh_session_title(x) == _gui_title
+                      and not _dsh_session_is_subagent(x)]
+        if _gui_cands:
+            _gui_cands.sort(key=lambda x: float(x.get("updatedAt") or 0),
+                            reverse=True)
+            _gui_sid = str(_gui_cands[0].get("sessionId") or "")
+            if _gui_sid:
+                return _gui_sid
 
     def _newest(pred):
         cand = [x for x in items if pred(x)]
@@ -4118,6 +4162,7 @@ def _dsh_pick_session(items) -> str:
             _p_upd = float(item.get("updatedAt") or 0)
             _b_upd = float(best.get("updatedAt") or 0)
             # pin 只保留“仍是最近活跃”的会话；过旧/已归档的 pin 自动纠正。
+            # 但 GUI 标题已明确指向别的会话时，已在上面优先返回 GUI 会话。
             if (_p_upd >= _b_upd - 300000 or str(item.get("sessionId") or "") == best_sid
                     or _goal_active(item)):
                 return pinned
