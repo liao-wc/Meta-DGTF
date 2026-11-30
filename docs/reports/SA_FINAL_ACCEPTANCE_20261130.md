@@ -91,6 +91,35 @@ browser_internet / desktop_parallel / cleanup 全 ok
 5. 余额约 ¥6.29，云端重任务需控制。
 ```
 
+## 9. 新增 Mission 能力（2026-11-30）
+
+```text
+screenshot：截屏 12.4s，1920x1080 PNG
+read_file：读取文件 step=1，正文输出
+list_dir：列出目录 9.3s
+web_fetch：读取网页 12.7s，标题/正文
+office_read：Excel/Word 直读（python-docx/openpyxl）
+动作去重：重复动作只执行一次
+```
+
+## 10. 自我反馈记忆
+
+```text
+dgtf_memory/self/journal.jsonl
+autonomy_mission 记录 31 条
+最新：读取网页 example.com，done，step=1
+```
+
+## 11. 真实 UI 点击
+
+```text
+Mission 快动作“磁盘”点击后：
+  目标=检查系统磁盘剩余空间并报告
+  步数=1
+  actions=[{"op":"disk_probe"}]
+截图：docs/reports/ui_after_disk_preset_20261130.png
+```
+
 ## 8. 证据索引
 
 ```text
