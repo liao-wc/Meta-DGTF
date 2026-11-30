@@ -333,6 +333,15 @@ hybrid_file det/cloud match
 App：2.16.183，warnings=[]
 ```
 
+### 自主 daemon 三步 Mission
+
+```text
+daemon running=true，state=idle
+3 步 mission（状态/磁盘/窗口）：
+  26.7s done，step=3，history=3，stop=budget_steps
+  last_output=可见窗口6个
+```
+
 ## 停止条件
 
 ```text
