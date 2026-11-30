@@ -272,6 +272,14 @@ App 自检：618 PASS / 0 FAIL
 本地-only 路由模式已提供（local_only）
 ```
 
+### App 2.16.180 Mission 面板可见性
+
+```text
+自主任务面板从隐藏区移到 Agent 面板顶部
+App 自检：618 PASS / 0 FAIL
+浏览器真实面板点击仍未完成（DOM 为空）
+```
+
 ## 停止条件
 
 ```text
