@@ -503,6 +503,14 @@ backend=cloud
 local_first 下显式云臂仍可用
 ```
 
+### SA 在线心跳（13:55）
+
+```text
+daemon age=6.1s ticks=456
+guardian age=1.6s ticks=3311 stopped=false
+goals done=698 / total=882
+```
+
 ## 停止条件
 
 ```text
