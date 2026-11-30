@@ -250,8 +250,26 @@ def _rearm_if_recurring(st: dict, now: float) -> dict:
 
 
 # ── 调度 ────────────────────────────────────────────────────────────
+def _record_mission_outcome(st: dict) -> None:
+    """Append terminal mission outcome to SA self journal (one-shot)."""
+    try:
+        from . import self_kernel as _sk
+        _sk.append_journal({
+            "type": "autonomy_mission",
+            "mission_id": str(st.get("mission_id") or ""),
+            "goal": str(st.get("goal") or "")[:500],
+            "status": str(st.get("status") or ""),
+            "stop_reason": str(st.get("stop_reason") or ""),
+            "steps_done": int(st.get("steps_done") or st.get("step") or 0),
+            "permission": str(st.get("permission") or ""),
+        })
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _tick_one(st: dict, step_fn, env_probe, now: float) -> dict:
     status = str(st.get("status") or "")
+    _was_terminal = status in loop.TERMINAL
     if status == loop.STATUS_WAITING:
         if float(st.get("next_run_at") or 0) <= float(now):
             st["status"] = loop.STATUS_RUNNING
@@ -323,6 +341,9 @@ def _tick_one(st: dict, step_fn, env_probe, now: float) -> dict:
         except ValueError:
             pass
     st = _rearm_if_recurring(st, now)
+    if (not _was_terminal
+            and str(st.get("status") or "") in loop.TERMINAL):
+        _record_mission_outcome(st)
     _log({"at": now, "mission_id": st.get("mission_id"), "action": act["action"],
           "reason": act["reason"], "status": st.get("status"),
           "result": {k: res.get(k) for k in ("ok", "progress", "note")}})
