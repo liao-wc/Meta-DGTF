@@ -126,6 +126,28 @@ deterministic 复核改用 pid + 窗口数确认；
 重跑 det=match，cloud=match。
 ```
 
+## 恢复后新增能力（2026-11-30 10:10–10:30）
+
+```text
+通用只读 mission 确定性动作：
+  status_probe  → SA/daemon/guard 心跳
+  window_list   → 可见窗口列表
+  process_list  → 运行进程列表
+
+实测：
+  “检查本机 SA 运行状态并报告”  12.3s done
+  “列出当前可见窗口标题”        12.3s done（6 窗口）
+  “列出当前运行的进程”           done
+
+hybrid 共享任务：
+  前台标题为空时用 pid+窗口数复核；
+  desktop：det=match，cloud=match
+  file：det=match，cloud=match
+
+完整 MCP 验收：18/18 全绿（ok=true）
+App 自检：618 PASS / 0 FAIL
+```
+
 ## 停止条件
 
 ```text
