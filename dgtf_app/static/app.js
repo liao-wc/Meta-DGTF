@@ -6734,11 +6734,30 @@ function layoutSaConfigPage() {
   });
   const mission = $('#sa-mission-sec');
   if (mission) {
-    /* 自主任务块不能在隐藏区：移到 Agent 面板顶部，保证入口可见。 */
-    const host = document.querySelector('#view-agent .scroll')
-      || document.querySelector('#view-agent');
-    if (host) host.insertBefore(mission, host.firstChild);
-    else hidden.appendChild(mission);
+    /* 自主任务块不能塞进 .agent-grid 第一格，否则会把任务队列挤出首屏。
+       放到 grid 之前，并默认折叠，只留标题/展开按钮。 */
+    const grid = document.querySelector('#view-agent .agent-grid.scroll')
+      || document.querySelector('#view-agent .agent-grid');
+    if (grid && grid.parentElement) grid.parentElement.insertBefore(mission, grid);
+    else {
+      const host = document.querySelector('#view-agent');
+      if (host) host.appendChild(mission);
+      else hidden.appendChild(mission);
+    }
+    const _mt = document.getElementById('sa-mission-toggle');
+    const _applyMissionCollapsed = function (collapsed) {
+      mission.classList.toggle('collapsed', !!collapsed);
+      if (_mt) _mt.textContent = collapsed ? '展开' : '收起';
+      try { localStorage.setItem('dgtf_sa_mission_collapsed', collapsed ? '1' : '0'); } catch (_) {}
+    };
+    if (_mt) {
+      let _saved = null;
+      try { _saved = localStorage.getItem('dgtf_sa_mission_collapsed'); } catch (_) {}
+      _applyMissionCollapsed(_saved === null ? true : _saved === '1');
+      _mt.addEventListener('click', function () {
+        _applyMissionCollapsed(!mission.classList.contains('collapsed'));
+      });
+    }
   }
   const bstat = $('#sa-backend-status');
   if (bstat) hidden.appendChild(bstat);
