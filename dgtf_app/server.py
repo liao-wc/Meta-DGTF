@@ -12086,6 +12086,73 @@ def _guard_autofix_status():
     return out
 
 
+_SA_GUARD_SESSION_PATH = None
+
+
+def _sa_guard_session_id(force: bool = False) -> str:
+    """专用守护会话：SA 巡检只在这里跑，绝不占用用户当前 DSH 对话。"""
+    global _SA_GUARD_SESSION_PATH
+    import json as _json
+    import time as _t
+    if _SA_GUARD_SESSION_PATH is None:
+        _SA_GUARD_SESSION_PATH = (Path(__file__).resolve().parent.parent
+                                  / "dgtf_memory" / "sa_guard_session.json")
+    p = _SA_GUARD_SESSION_PATH
+    try:
+        if not force and p.is_file():
+            sid = str((_json.loads(p.read_text(encoding="utf-8"))
+                       or {}).get("session_id") or "").strip()
+            if sid:
+                try:
+                    items = _dsh_session_list_cached()
+                    if any(str(x.get("sessionId") or "") == sid for x in items):
+                        return sid
+                except Exception:  # noqa: BLE001
+                    return sid
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        req, _used_ws = _dsh_session_create_request(
+            Path(__file__).resolve().parent.parent)
+        v = _dsh_current_rpc("session/create", {"request": req}, timeout=25)
+        sid = str((v or {}).get("sessionId") or "").strip()
+        if not sid:
+            return ""
+        if not _used_ws:
+            try:
+                _dsh_workspace_register(sid, Path(__file__).resolve().parent.parent)
+            except Exception:  # noqa: BLE001
+                pass
+        _sa_apply_full_access(sid, "sa_guard_session")
+        try:
+            from dgtf_super_agent.src import external_sessions as _es_g
+            _es_g.adopt(sid, title="小SA守护（系统）", source="sa-guard")
+        except Exception:  # noqa: BLE001
+            pass
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(_json.dumps({"session_id": sid,
+                                  "updated_at": _t.time(),
+                                  "owner": "SA", "purpose": "guard"},
+                                 ensure_ascii=False, indent=1),
+                     encoding="utf-8")
+        return sid
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def _dsh_prompt_session(sid: str, task: str, mode: str = "queue") -> dict:
+    """把任务投到指定 DSH 会话（不切换到当前用户会话）。"""
+    sid = str(sid or "").strip()
+    if not sid:
+        raise RuntimeError("guard_session_required")
+    req = {"requestId": "dgtf-guard-" + __import__("secrets").token_hex(10),
+           "sessionId": sid, "mode": str(mode or "queue"),
+           "content": [{"type": "text", "text": str(task or "")[:12000]}],
+           "clientTimeZone": "Asia/Shanghai"}
+    _dsh_current_rpc("session/prompt", {"request": req}, timeout=30)
+    return {"ok": True, "session_id": sid, "mode": mode}
+
+
 def _dsh_guard_loop(stop_event):
     import time as _t
     delay = 20
@@ -12100,9 +12167,20 @@ def _dsh_guard_loop(stop_event):
             pass
         busy = False
         dsh_down = False
+        _guard_sid = _sa_guard_session_id()
+        if not _guard_sid:
+            rec["last_result"] = "守护会话不可用，暂停本轮派发"
+            rec["last_error"] = "guard_session_unavailable"
+            try:
+                _dsh_guard_save(rec)
+            except Exception:
+                pass
+            delay = 60
+            continue
+        rec["guard_session_id"] = _guard_sid
         try:
             items = _dsh_session_list_cached()
-            sid = _dsh_current_session_id()
+            sid = _guard_sid
             cur = next((x for x in items if str(x.get("sessionId") or "") == sid), {})
             vals = (cur.get("projections") or {}).get("values") or {}
             inbox = vals.get("inbox") or {}
@@ -12259,8 +12337,8 @@ def _dsh_guard_loop(stop_event):
                 except Exception:
                     pass
             try:
-                res = _dsh_current_prompt(task)
-                rec["last_result"] = "已派发 " + dispatch_id + ("（排队执行）" if busy else "") + "，等待完成回执"
+                res = _dsh_prompt_session(_guard_sid, task, mode="queue")
+                rec["last_result"] = "已派发 " + dispatch_id + "（专用守护会话 " + _guard_sid[:24] + "，排队执行），等待完成回执"
                 rec["last_dispatch_at"] = now
                 rec["pending_dispatch"] = dispatch_id
                 rec["next_due_at"] = now + _interval
