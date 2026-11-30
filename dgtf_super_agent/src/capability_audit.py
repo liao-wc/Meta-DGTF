@@ -70,10 +70,13 @@ def audit(force: bool = False) -> dict:
     try:
         sys.path.insert(0, r"D:\\DGTF_runtime_deps\\sa_packages")
         import imageio_ffmpeg
-        checks["exe:ffmpeg"] = {"ok": Path(imageio_ffmpeg.get_ffmpeg_exe()).is_file(),
-                               "path": imageio_ffmpeg.get_ffmpeg_exe()}
+        _ife = Path(imageio_ffmpeg.get_ffmpeg_exe())
+        checks["exe:ffmpeg"] = {"ok": _ife.is_file(), "path": str(_ife)}
     except Exception as exc:  # noqa: BLE001
-        checks["exe:ffmpeg"] = {"ok": False, "error": str(exc)[:160]}
+        _which_ff = shutil.which("ffmpeg")
+        checks["exe:ffmpeg"] = ({"ok": True, "path": _which_ff}
+                                if _which_ff else
+                                {"ok": False, "error": str(exc)[:160]})
     try:
         import jq  # noqa: F401
         checks["module:jq"] = {"ok": True, "module": "jq"}
@@ -85,6 +88,9 @@ def audit(force: bool = False) -> dict:
     try:
         import subprocess as _sp_jq
         _jq = Path(r"D:\\DGTF_runtime_deps\\bin\\jq.exe")
+        if not _jq.is_file():
+            _wj = shutil.which("jq")
+            _jq = Path(_wj) if _wj else _jq
         _jr = _sp_jq.run([str(_jq), "--version"], capture_output=True, text=True, timeout=10) if _jq.is_file() else None
         checks["jq:cli"] = {"ok": bool(_jr and _jr.returncode == 0 and "jq-" in (_jr.stdout or "")),
                             "path": str(_jq), "version": (_jr.stdout or "").strip() if _jr else ""}
@@ -93,6 +99,9 @@ def audit(force: bool = False) -> dict:
     try:
         import subprocess as _sp_ff
         _ff = Path(r"D:\\DGTF_runtime_deps\\bin\\ffmpeg.exe")
+        if not _ff.is_file():
+            _wf = shutil.which("ffmpeg")
+            _ff = Path(_wf) if _wf else _ff
         _fr = _sp_ff.run([str(_ff), "-version"], capture_output=True, text=True, timeout=10) if _ff.is_file() else None
         checks["ffmpeg:cli"] = {"ok": bool(_fr and _fr.returncode == 0 and "ffmpeg version" in (_fr.stdout or "")),
                                 "path": str(_ff)}
