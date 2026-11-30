@@ -18021,6 +18021,11 @@ initDgtfAgentConfig();
      不改变正常点击/Enter 行为，也不用于普通模式。 */
   try {
     const _u = new URL(location.href);
+    if (_u.searchParams.get('sa_uitest') === '1') {
+      /* 真实 UI 验收：只切 SA 模式/打标题标记，不自动提交。 */
+      if (typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
+      document.title = 'SA_UITEST_READY';
+    }
     if (_u.searchParams.get('sa_autotest') === '1') {
       const _q = String(_u.searchParams.get('sa_auto_question') || '').trim();
       const _ta = document.querySelector('#question');
