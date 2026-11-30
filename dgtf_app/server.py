@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.220"
+APP_VERSION = "2.16.221"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -10665,8 +10665,7 @@ def _sa_link_coverage() -> dict:
             elif name == "dry":
                 _pctx = {"dry_run": True}
             elif name == "planned_actions":
-                _pctx = {"allow_planning": True, "actions": [{"op": "read_file",
-                         "path": "dgtf_memory/dsh_current_pin.json"}]}
+                _pctx = {"allow_planning": True}
             elif name == "dsh":
                 _pctx = {"needs_tools": True}
             try:
@@ -10693,11 +10692,15 @@ def _sa_link_coverage() -> dict:
     except Exception as exc:  # noqa: BLE001
         out["backends"] = {"error": str(exc)[:300]}
     _rows = list((out.get("backends") or {}).values())
+    _native = [x for x in _rows if x.get("available")]
     _ok = [x for x in _rows if x.get("effective_available", x.get("available"))]
     out["summary"] = {
         "backend_total": len(_rows),
+        "backend_native_available": len(_native),
+        "backend_effective_available": len(_ok),
         "backend_active": len(_ok),
         "backend_unavailable": len(_rows) - len(_ok),
+        "backend_native_unavailable": len(_rows) - len(_native),
         "all_owned_by_sa": bool(_rows) and all(
             x.get("owner") == "SA" and x.get("managed_by") == "sa" for x in _rows),
         "conversation_unified": bool((out.get("conversation") or {}).get("unified", {}).get("ok")),
