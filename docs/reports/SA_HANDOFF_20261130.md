@@ -428,6 +428,14 @@ cloud_arm / hybrid / desktop_office 全 ok
 App 2.16.184
 ```
 
+### app_launch Mission（打开应用）
+
+```text
+“打开记事本” → app_launch
+workspace-write，done step=1
+Notepad 已启动并清理
+```
+
 ## 停止条件
 
 ```text

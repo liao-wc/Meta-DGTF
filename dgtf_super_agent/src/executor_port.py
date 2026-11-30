@@ -140,9 +140,9 @@ ALLOW_ROOTS = ("tmp/", "dgtf_memory/")
 MAX_CONTENT = 65536
 ACTION_OPS = ("read_file", "list_dir", "status_probe", "window_list",
               "process_list", "disk_probe", "system_probe", "screenshot",
-              "web_fetch", "office_read", "local_answer", "write_file",
-              "append_file", "mkdir", "edit_file", "copy_file",
-              "delete_file", "run_cmd")
+              "web_fetch", "office_read", "local_answer", "app_launch",
+              "write_file", "append_file", "mkdir", "edit_file",
+              "copy_file", "delete_file", "run_cmd")
 READ_ONLY_OPS = ("read_file", "list_dir", "status_probe", "window_list",
                  "process_list", "disk_probe", "system_probe", "screenshot",
                  "web_fetch", "office_read", "local_answer")
@@ -433,7 +433,7 @@ def validate_action(action: dict, allow_roots=ALLOW_ROOTS) -> tuple:
         return False, "op 不在白名单：%s" % (op or "(空)")
     if op in ("run_cmd", "status_probe", "window_list", "process_list",
               "disk_probe", "system_probe", "screenshot", "web_fetch",
-              "office_read", "local_answer"):
+              "office_read", "local_answer", "app_launch"):
         # 这两类没有 path；run_cmd 另走命令白名单。
         if op == "run_cmd":
             okc, whyc, _argv = resolve_cmd(action)
@@ -514,6 +514,21 @@ def apply_action(root, action: dict, detail: dict = None,
     if str(action.get("op") or "") == "run_cmd":
         return run_cmd(root, action, detail=detail)
     base = _P(root).resolve()
+    if str(action.get("op") or "") == "app_launch":
+        _app_al = str(action.get("app") or "").strip()
+        if not _app_al:
+            return False, "app_launch 需要 app"
+        try:
+            from . import sa_desktop_mcp as _dm_al
+            _res_al = _dm_al.DISPATCH["desktop_app_launch"]({"app": _app_al})
+        except Exception as _exc_al:  # noqa: BLE001
+            return False, "app_launch 失败：%s" % str(_exc_al)[:160]
+        _sum = "已启动应用：%s\n%s" % (_app_al, str(_res_al)[:500])
+        if detail is not None:
+            detail["output"] = _sum
+            detail["app"] = _app_al
+            detail["ok"] = bool(_res_al.get("ok"))
+        return bool(_res_al.get("ok")), _sum
     if str(action.get("op") or "") == "local_answer":
         _q_la = str(action.get("question") or action.get("text") or "").strip()
         if not _q_la:

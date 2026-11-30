@@ -445,6 +445,13 @@ def _inline_readonly_actions(goal: str) -> list:
         r"(https?://[^\s，。；;]+)", g)
     if _mw:
         acts.append({"op": "web_fetch", "url": _mw.group(1).rstrip("）)")})
+    _ma = __import__("re").search(
+        r"(?:打开|启动|运行)\s*(记事本|计算器|画图|资源管理器|notepad|calc|mspaint|explorer)", g, __import__("re").I)
+    if _ma:
+        _app_ma = _ma.group(1).lower()
+        _app_ma = {"notepad": "记事本", "calc": "计算器",
+                   "mspaint": "画图", "explorer": "资源管理器"}.get(_app_ma, _app_ma)
+        acts.append({"op": "app_launch", "app": _app_ma})
     _ml = __import__("re").search(
         r"(?:本地回答|本地模型回答|用本地模型回答|local answer)\s*[：:]\s*(.+)$", g)
     if _ml:
