@@ -368,6 +368,22 @@ def _sa_browser_goto(url: str) -> dict:
         return {"ok": False, "error": str(exc)[:300]}
 
 
+def _browser_page_wait(snapshot_fn, tries: int = 6, delay: float = 0.8) -> dict:
+    """Wait for visible DOM to become non-empty after navigation."""
+    import time as _t
+    last = {}
+    for _i in range(max(1, int(tries))):
+        try:
+            last = snapshot_fn()
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": str(exc)[:200]}
+        _res = last.get("result") if isinstance(last.get("result"), dict) else {}
+        if str(_res.get("snapshot") or ""):
+            return last
+        _t.sleep(max(0.0, float(delay)))
+    return last
+
+
 def _browser_select_current() -> None:
     try:
         from . import browser_mcp
@@ -381,7 +397,7 @@ def _sa_browser_page() -> dict:
     try:
         _browser_select_current()
         from . import browser_mcp
-        return browser_mcp.dom()
+        return _browser_page_wait(lambda: browser_mcp.dom())
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
 
