@@ -361,6 +361,15 @@ mission：12.4s done，1920x1080 PNG
 App 自检：618 PASS / 0 FAIL
 ```
 
+### 文件 Mission 与去重
+
+```text
+读取文件 <path> → read_file
+列出目录 <path> → list_dir
+重复动作自动去重
+实测：done，step=1，actions=1，输出正文
+```
+
 ## 停止条件
 
 ```text

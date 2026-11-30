@@ -440,6 +440,14 @@ def _inline_readonly_actions(goal: str) -> list:
     if __import__("re").search(r"(磁盘|空间|存储).{0,8}(剩余|空间|占用|检查|查看)"
                                r"|(剩余|检查|查看).{0,8}(磁盘|空间|存储)", g):
         acts.append({"op": "disk_probe"})
+    _mf = __import__("re").search(
+        r"(?:读取|查看|读)文件\s+([^\s，。；;]+)", g)
+    if _mf:
+        acts.append({"op": "read_file", "path": _mf.group(1)})
+    _md = __import__("re").search(
+        r"(?:列出|查看)目录\s+([^\s，。；;]+)", g)
+    if _md:
+        acts.append({"op": "list_dir", "path": _md.group(1)})
     if __import__("re").search(r"(截屏|截图|看看屏幕|屏幕截图|看屏幕)", g):
         acts.append({"op": "screenshot"})
     if __import__("re").search(r"(CPU|cpu|内存|资源使用|性能|负载).{0,12}"
@@ -491,6 +499,12 @@ def start(goal: str, max_steps: int = 3, dry_run: bool = False,
     _acts = list(actions or [])
     if not _acts and not plan_only:
         _acts = _inline_readonly_actions(goal)
+    # 去重：规划器偶尔会为同一意图生成重复动作（实测 read_file 出现两次）。
+    _uniq_acts = []
+    for _a_u in _acts:
+        if _a_u not in _uniq_acts:
+            _uniq_acts.append(_a_u)
+    _acts = _uniq_acts
     for _a in _acts:
         _ok, _why = executor_port.validate_action(_a)
         if not _ok:
