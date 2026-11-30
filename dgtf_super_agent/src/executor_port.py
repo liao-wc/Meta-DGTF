@@ -140,10 +140,11 @@ ALLOW_ROOTS = ("tmp/", "dgtf_memory/")
 MAX_CONTENT = 65536
 ACTION_OPS = ("read_file", "list_dir", "status_probe", "window_list",
               "process_list", "disk_probe", "system_probe", "screenshot",
-              "write_file", "append_file", "mkdir", "edit_file",
-              "copy_file", "delete_file", "run_cmd")
+              "web_fetch", "write_file", "append_file", "mkdir",
+              "edit_file", "copy_file", "delete_file", "run_cmd")
 READ_ONLY_OPS = ("read_file", "list_dir", "status_probe", "window_list",
-                 "process_list", "disk_probe", "system_probe", "screenshot")
+                 "process_list", "disk_probe", "system_probe", "screenshot",
+                 "web_fetch")
 READ_ONLY_EXTRA_ROOTS = ("docs/",)
 READ_ONLY_CMD_PREFIXES = (
     ("git", ("status",)), ("git", ("rev-parse",)),
@@ -430,7 +431,7 @@ def validate_action(action: dict, allow_roots=ALLOW_ROOTS) -> tuple:
     if op not in ACTION_OPS:
         return False, "op 不在白名单：%s" % (op or "(空)")
     if op in ("run_cmd", "status_probe", "window_list", "process_list",
-              "disk_probe", "system_probe", "screenshot"):
+              "disk_probe", "system_probe", "screenshot", "web_fetch"):
         # 这两类没有 path；run_cmd 另走命令白名单。
         if op == "run_cmd":
             okc, whyc, _argv = resolve_cmd(action)
@@ -511,6 +512,34 @@ def apply_action(root, action: dict, detail: dict = None,
     if str(action.get("op") or "") == "run_cmd":
         return run_cmd(root, action, detail=detail)
     base = _P(root).resolve()
+    if str(action.get("op") or "") == "web_fetch":
+        _url_wf = str(action.get("url") or "").strip()
+        if not _url_wf.lower().startswith(("http://", "https://")):
+            return False, "web_fetch 需要 http(s) URL"
+        try:
+            import re as _re_wf
+            import urllib.request as _ur_wf
+            _rq = _ur_wf.Request(_url_wf, headers={
+                "User-Agent": "Mozilla/5.0 Meta-DGTF-SA"})
+            with _ur_wf.urlopen(_rq, timeout=12) as _rs_wf:
+                _html_wf = _rs_wf.read(300000).decode("utf-8", "replace")
+        except Exception as _exc_wf:  # noqa: BLE001
+            return False, "web_fetch 失败：%s" % str(_exc_wf)[:160]
+        _tm = _re_wf.search(r"<title[^>]*>(.*?)</title>", _html_wf,
+                            _re_wf.S | _re_wf.I)
+        _title_wf = (_tm.group(1).strip() if _tm else "")
+        _text_wf = _re_wf.sub(r"<script.*?</script>|<style.*?</style>", " ",
+                              _html_wf, flags=_re_wf.S | _re_wf.I)
+        _text_wf = _re_wf.sub(r"<[^>]+>", " ", _text_wf)
+        _text_wf = _re_wf.sub(r"\s+", " ", _text_wf).strip()
+        _sum = ("网页已读取：%s\n标题：%s\n正文：%s"
+                % (_url_wf, _title_wf or "(无)", _text_wf[:800]))
+        if detail is not None:
+            detail["output"] = _sum
+            detail["url"] = _url_wf
+            detail["title"] = _title_wf
+            detail["text"] = _text_wf[:4000]
+        return True, _sum
     if str(action.get("op") or "") == "screenshot":
         try:
             import time as _t_ss

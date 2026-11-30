@@ -440,6 +440,11 @@ def _inline_readonly_actions(goal: str) -> list:
     if __import__("re").search(r"(磁盘|空间|存储).{0,8}(剩余|空间|占用|检查|查看)"
                                r"|(剩余|检查|查看).{0,8}(磁盘|空间|存储)", g):
         acts.append({"op": "disk_probe"})
+    _mw = __import__("re").search(
+        r"(?:读取网页|抓取网页|访问网页|打开网页|抓取|fetch)\s*"
+        r"(https?://[^\s，。；;]+)", g)
+    if _mw:
+        acts.append({"op": "web_fetch", "url": _mw.group(1).rstrip("）)")})
     _mf = __import__("re").search(
         r"(?:读取|查看|读)文件\s+([^\s，。；;]+)", g)
     if _mf:

@@ -370,6 +370,14 @@ App 自检：618 PASS / 0 FAIL
 实测：done，step=1，actions=1，输出正文
 ```
 
+### web_fetch Mission（互联网）
+
+```text
+只读 web_fetch：读取网页 https://example.com
+12.7s done，step=1，标题/正文正确
+executor 测试 6 passed
+```
+
 ## 停止条件
 
 ```text
