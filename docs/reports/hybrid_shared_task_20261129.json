@@ -1,6 +1,6 @@
 {
  "ok": true,
- "task_id": "hb-bd4e75f83c",
+ "task_id": "hb-9d1afacd68",
  "goal": "验证当前桌面前台窗口在窗口列表中且两臂一致",
  "arms": {
   "local": true,
@@ -9,23 +9,24 @@
  "deterministic": {
   "ok": true,
   "verdict": "match",
-  "foreground_title": "about:blank 和另外 4 个页面 - Liao - Microsoft​ Edge",
-  "windows_n": 7
+  "foreground_title": "Example Domain 和另外 4 个页面 - Liao - Microsoft​ Edge",
+  "foreground_process": "msedge.exe",
+  "windows_n": 6
  },
  "cloud": {
   "ok": true,
   "verdict": "match",
-  "reason": "两个臂结果一致：前台窗口标题相同（about:blank 和另外 4 个页面 - Liao - Microsoft Edge），窗口数量均为 7，窗口列表内容一致（仅 rect 存在细微差异，不影响判定）。",
+  "reason": "两个臂的结果一致：前台窗口标题和进程相同（msedge.exe，Example Domain 和另外 4 个页面 - Liao - Microsoft Edge），窗口数量均为 6，窗口列表的 hwnd 与标题顺序一致；仅窗口矩形坐标存在细微差异（如 [-7,-7,1543,823] 与 [-7,-7,1550,830]），属于边界或 DPI 取整误差，不影响一致性判定。",
   "model": "deepseek-chat",
   "usage": {
-   "prompt_tokens": 613,
-   "completion_tokens": 58,
-   "total_tokens": 671,
+   "prompt_tokens": 569,
+   "completion_tokens": 106,
+   "total_tokens": 675,
    "prompt_tokens_details": {
     "cached_tokens": 0
    },
    "prompt_cache_hit_tokens": 0,
-   "prompt_cache_miss_tokens": 613
+   "prompt_cache_miss_tokens": 569
   }
  }
 }

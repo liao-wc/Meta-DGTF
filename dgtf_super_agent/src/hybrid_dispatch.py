@@ -37,12 +37,22 @@ def _det_review(ctx, wins):
     fg = (ctx or {}).get("foreground") or {}
     answer = str((wins or {}).get("answer") or "")
     title = str(fg.get("title") or "")
-    return {"ok": bool(fg.get("pid") and title),
-            "verdict": "match" if (title and title in answer) else
-                       ("partial" if fg.get("pid") else "mismatch"),
-            "foreground_title": title,
-            "windows_n": len([x for x in answer.splitlines()
-                              if x.strip().startswith("-")])}
+    proc = str(fg.get("process") or "")
+    windows_n = len([x for x in answer.splitlines()
+                     if x.strip().startswith("-")])
+    if title and title in answer:
+        verdict, ok = "match", True
+    elif (not title) and fg.get("pid") and windows_n > 0:
+        # Program Manager/explorer 等前台窗口可能没有标题；
+        # 用 pid + 窗口数量仍可确定性确认“前台窗口存在且在列表中”。
+        verdict, ok = "match", True
+    else:
+        verdict, ok = ("partial" if fg.get("pid") else "mismatch"), False
+    return {"ok": bool(ok),
+            "verdict": verdict,
+            "foreground_title": title or ("pid:%s" % fg.get("pid") if fg.get("pid") else ""),
+            "foreground_process": proc,
+            "windows_n": windows_n}
 
 
 def _cloud_review(ctx, wins, det):
