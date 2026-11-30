@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.230"
+APP_VERSION = "2.16.231"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -17726,7 +17726,8 @@ def _app_health_local_autonomy():
     if now - float(_APP_LA_HEALTH_CACHE.get("t") or 0) < 300.0:
         return dict(_APP_LA_HEALTH_CACHE.get("val") or {})
     if _APP_LA_HEALTH_CACHE.get("busy"):
-        return dict(_APP_LA_HEALTH_CACHE.get("val") or {})
+        _vbusy = dict(_APP_LA_HEALTH_CACHE.get("val") or {})
+        return _vbusy or {"_warming": True}
     _APP_LA_HEALTH_CACHE["busy"] = True
 
     def _run():
@@ -17741,7 +17742,8 @@ def _app_health_local_autonomy():
             _APP_LA_HEALTH_CACHE["busy"] = False
 
     _th_la.Thread(target=_run, daemon=True, name="app-health-la").start()
-    return dict(_APP_LA_HEALTH_CACHE.get("val") or {})
+    _vnow = dict(_APP_LA_HEALTH_CACHE.get("val") or {})
+    return _vnow or {"_warming": True}
 
 
 def _app_health():
@@ -17792,6 +17794,7 @@ def _app_health():
         # 设计形态下（DSH 接管 + 统一 KEY）本地自主不适用，不计告警；
         # 能力真相仍如实保留在 payload 的 local_autonomy.ok / by_design / reason。
         "local_autonomy": bool((_la or {}).get("ok")
+                               or (_la or {}).get("_warming")
                                or ((_la or {}).get("by_design")
                                    and (_la or {}).get("checks", {}).get(
                                        "local_chain"))),
