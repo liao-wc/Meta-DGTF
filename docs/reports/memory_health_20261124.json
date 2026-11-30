@@ -1,7 +1,7 @@
 {
  "ok": true,
  "schema": "dgtf.memory_health.v1",
- "at": "2026-12-01T01:04:03+08:00",
+ "at": "2026-12-01T01:04:37+08:00",
  "facts": 247,
  "domains": {
   "self": 76,
