@@ -511,6 +511,16 @@ guardian age=1.6s ticks=3311 stopped=false
 goals done=698 / total=882
 ```
 
+### 混合策略时延矩阵
+
+```text
+同一问题：
+  本地快答 2876ms local_hybrid
+  显式云臂 706ms cloud
+  默认 local_first 9.2s local_hybrid
+三条路径均正确
+```
+
 ## 停止条件
 
 ```text
