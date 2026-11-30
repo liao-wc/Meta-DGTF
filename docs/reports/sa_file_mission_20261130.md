@@ -23,6 +23,16 @@ max_steps=3，read-only
   last_output=文档正文
 ```
 
+
+## 追加实测：list_dir
+
+```text
+goal=列出目录 docs/reports
+9.3s
+status=done，step=1
+actions=[{"op":"list_dir","path":"docs/reports"}]
+last_output=README.md / SA_APP_CHAIN... / SA_HANDOFF...
+```
 ## 说明
 ```text
 修复前同一目标曾生成 2 条重复 read_file，执行 2 步；
