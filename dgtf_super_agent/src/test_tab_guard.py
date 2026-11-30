@@ -26,6 +26,7 @@ class TestTabGuard:
         self.label = str(label or 'sa-ui-test')
         self.session_id = 'tabtest-' + uuid.uuid4().hex[:10]
         self.owned = []
+        self.closed_ids = []
         self.receipts = []
 
     def open(self, url: str) -> int:
@@ -47,27 +48,30 @@ class TestTabGuard:
             r = self.backend.tabs_close({'browser_id': self.browser_id,
                                           'tab_id': tid})
             self.owned.remove(tid)
+            self.closed_ids.append(tid)
             return {'ok': True, 'tab_id': tid, 'raw': r}
         except Exception as exc:  # noqa: BLE001
             return {'ok': False, 'tab_id': tid,
                     'error': '%s: %s' % (type(exc).__name__, str(exc)[:200])}
 
     def close_all(self) -> dict:
-        closed = []
+        closed_now = []
         errors = []
         for tid in list(self.owned):
             r = self.close_owned(tid)
             if r.get('ok'):
-                closed.append(tid)
+                closed_now.append(tid)
             else:
                 errors.append(r)
         remaining = list(self.owned)
+        closed = list(self.closed_ids)
         receipt = {
             'schema': 'dgtf.test_tab_guard.v1',
             'session_id': self.session_id,
             'label': self.label,
             'browser_id': self.browser_id,
             'closed': closed,
+            'closed_now': closed_now,
             'remaining': remaining,
             'errors': errors,
             'ok': not remaining and not errors,

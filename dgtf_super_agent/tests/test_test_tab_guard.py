@@ -54,6 +54,19 @@ def test_refuses_to_close_unowned_tab(tmp_path, monkeypatch):
     assert f.closed == []
 
 
+def test_early_close_is_recorded_in_receipt(tmp_path, monkeypatch):
+    monkeypatch.setattr(tg, 'RECEIPT_DIR', tmp_path)
+    f = FakeTabs()
+    g = tg.TestTabGuard(f, label='early-close')
+    t1 = g.open('https://example.com/a')
+    assert g.close_owned(t1)['ok'] is True
+    r = g.close_all()
+    assert r['ok'] is True
+    assert r['closed'] == [t1]
+    rec = json.loads((tmp_path / (g.session_id + '.json')).read_text(encoding='utf-8'))
+    assert rec['closed'] == [t1]
+
+
 def test_context_manager_cleans_up(tmp_path, monkeypatch):
     monkeypatch.setattr(tg, 'RECEIPT_DIR', tmp_path)
     f = FakeTabs()
