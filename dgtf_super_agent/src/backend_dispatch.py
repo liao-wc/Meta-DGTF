@@ -359,6 +359,14 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
         for b in primary + backup:
             if b.name in _LOW and b.name not in chain:
                 chain.append(b.name)
+    # ★ 20261130 用户策略：所有“需要动手”的任务一律优先 DSH。
+    #   这些任务不是纯文本问答，DSH 的隔离会话是 SA 的首选执行器；
+    #   本地/云端只在 DSH 不可用或失败后兜底。
+    #   local_only 是用户显式的“仅本地”硬约束，保持不插入 DSH。
+    _must_act = bool(want_tools or write_intent(task, c))
+    if _must_act and "dsh" in chain and chain[0] != "dsh":
+        chain = ["dsh"] + [x for x in chain if x != "dsh"]
+        reasons.append("动手任务：DSH 隔离执行优先")
     if primary:
         reasons.append("首选：" + ",".join(b.name for b in primary))
     if backup:

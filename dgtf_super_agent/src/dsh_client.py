@@ -227,6 +227,13 @@ def submit_isolated(task, timeout=240, poll=0.8, backend="super_agent",
     if not ns.get("ok") or not ns.get("session_id"):
         raise RuntimeError("dsh_new_session_failed: " + str(ns.get("error") or ""))
     sid = str(ns.get("session_id"))
+    # 隔离会话也归 SA 托管，不因由 DSH 执行而产生独立 owner。
+    try:
+        from . import external_sessions as _es
+        _es.adopt(sid, title=text[:120], source="dsh-isolated",
+                  conversation_id=sid)
+    except Exception:  # noqa: BLE001
+        pass
     _save_trace(sid, text, "running")
     prompt = _post("/api/dsh/sessions/prompt",
                    {"session_id": sid, "task": text[:8000], "mode": "queue"},

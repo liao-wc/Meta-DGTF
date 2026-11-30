@@ -439,13 +439,23 @@ class DSHBackend(BackendPort):
 
     def run(self, task, ctx=None, emit=None):
         from . import dsh_client
+        c = dict(ctx or {})
+        # 20261130：所有 DSH 执行统一走隔离会话，不碰当前 DSH GUI 对话。
+        # permission 由 SA 上下文下传；缺省只读，避免隔离会话越权。
+        _perm = str(c.get("permission") or c.get("permission_preset") or "read-only")
         try:
-            r = dsh_client.submit(str(task or ""), timeout=45) or {}
+            r = dsh_client.submit_isolated(
+                str(task or ""), timeout=180, poll=0.8,
+                backend="dsh", permission=_perm) or {}
         except Exception as exc:  # noqa: BLE001
-            return BackendResult(False, note="DSH 失败：%s" % str(exc)[:200])
+            return BackendResult(False, note="DSH 隔离执行失败：%s" % str(exc)[:200])
         ans = str(r.get("answer") or "")
+        _sid = str(r.get("session_id") or "")
         return BackendResult(bool(r.get("ok")) and bool(ans), answer=ans,
-                             progress=bool(ans), note="dsh %s" % (r.get("mode") or "?"))
+                             progress=bool(ans),
+                             note="dsh-isolated %s%s" % (
+                                 _sid[:24], " · " + str(r.get("workspace") or "")
+                                 if r.get("workspace") else ""))
 
 
 class RemoteBackend(BackendPort):
