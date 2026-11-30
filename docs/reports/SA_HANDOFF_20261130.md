@@ -148,6 +148,41 @@ hybrid 共享任务：
 App 自检：618 PASS / 0 FAIL
 ```
 
+## 恢复后继续（2026-11-30 10:10–10:40）
+
+```text
+通用只读 Mission 确定性动作：
+  status_probe   SA/daemon/guard 心跳
+  window_list    可见窗口
+  process_list   运行进程
+  disk_probe     磁盘剩余/总容量
+  read latest docs/reports 最新报告
+  write_file     显式“写入文件 X 内容 Y”（workspace-write+allow_write）
+
+实测：
+  状态 mission        12.3s done
+  窗口 mission        12.3s done（6 窗口）
+  进程 mission        done
+  磁盘 mission        12.4s done（190.5/343.3GB）
+  最新报告 mission    12.4s done，输出正文
+  文件写入 mission    23.5s done，文件内容正确
+
+App UI 真实发送：
+  共享浏览器打开 App → Super Agent → 输入问题 → 开始深究
+  会话 auto-mx05j16l，n=4，status=done
+  activity 记录 window_list 工具调用
+
+浏览器多标签：
+  打开 example.com/example.org，tabs 2 个，关闭后 tabs=[]
+
+完整 MCP 验收：
+  二次运行仍 18/18 全绿（ok=true）
+
+清理：
+  两个 Example Domain 测试页已关闭，
+  保留 App/Bing/DeepSeek 用户页。
+```
+
 ## 停止条件
 
 ```text
