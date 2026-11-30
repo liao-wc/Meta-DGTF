@@ -281,7 +281,9 @@ KEYWORDS = {
 
 def answer(text: str) -> dict:
     t = str(text or "")
-    if not __import__("re").search(r"(底层原理|原理|机制|不变量|深读|怎么|如何|为什么|怎么办|调用链|状态机|保证|设计|写入|失败)", t):
+    if not __import__("re").search(
+            r"(底层原理|原理|机制|不变量|深读|调用链|状态机|保证|"
+            r"autonomy|self_kernel|源码|代码结构|代码地图|核心模块)", t, re.I):
         return {"handled": False}
     store = _load().get("modules") or {}
     if not store:
@@ -297,8 +299,8 @@ def answer(text: str) -> dict:
                 hits.append((mid, store[mid]))
                 break
     if not hits:
-        mid = next(iter(store))
-        hits = [(mid, store[mid])]
+        # 不把“为什么”这类普通问题硬套到第一个模块上。
+        return {"handled": False}
     lines = []
     for mid, k in hits[:3]:
         lines.append(mid + "：" + str(k.get("role")))

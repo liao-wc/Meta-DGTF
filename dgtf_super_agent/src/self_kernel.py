@@ -567,6 +567,16 @@ def answer_query(text: str) -> dict:
                                  "daemon_heartbeat.json"),
                              str(_mem / "autonomy" /
                                  "guardian_heartbeat.json")]}
+    if re.search(r"(本地优先|本地模型|本地权重)", t) and re.search(
+            r"(为什么|省钱|好处|优势|成本|意义)", t):
+        _ans_lf = (
+            "本地优先减少云端 token 费用和网络依赖：简单/高频任务先由本地确定性动作、"
+            "本地引擎或本地模型处理，失败再降级到云端复核；"
+            "本地成本主要是电费，云端按 token 计费，所以同样的短任务本地优先更省。"
+            "边界：本地模型能力有限，复杂任务仍应允许云端兜底。")
+        return {"handled": True, "kind": "local_first_concept",
+                "answer": _ans_lf,
+                "evidence": ["dgtf_super_agent/src/backend_dispatch.py"]}
     if re.search(r"(混合系统打法|混合系统|混合打法|混合分工)", t):
         _ans_hy = (
             "混合系统打法是 SA 的执行架构：先跑本地确定性/本地模型/本地引擎，"
