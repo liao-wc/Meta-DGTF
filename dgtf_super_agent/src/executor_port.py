@@ -692,7 +692,11 @@ def preview_actions(root, actions, max_stage_bytes: int = 2 * 1024 * 1024) -> li
                 src_f = (base / rel)
                 dst_f = (sim / rel)
                 try:
-                    if src_f.is_file() and not dst_f.exists():
+                    if src_f.is_dir() and not dst_f.exists():
+                        # list_dir 需要临时根里有同名目录，
+                        # 否则预览会误报“目标不是目录”。
+                        dst_f.mkdir(parents=True, exist_ok=True)
+                    elif src_f.is_file() and not dst_f.exists():
                         if src_f.stat().st_size <= max_stage_bytes:
                             dst_f.parent.mkdir(parents=True, exist_ok=True)
                             shutil.copy2(src_f, dst_f)
