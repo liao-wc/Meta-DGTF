@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.182"
+APP_VERSION = "2.16.183"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -32064,18 +32064,25 @@ def main() -> int:
     try:
         def _warm_local_hybrid():
             time.sleep(6)
-            try:
-                from dgtf_app import hybrid_chain as _hc_warm
-                if _hc_warm.mode() != "hybrid":
-                    return
-                from dgtf_super_agent.src.backend_impls import (
-                    LocalHybridBackend as _LHB_warm)
-                _r = _LHB_warm().run("你好", {})
-                print("  本地混合模型：已预热（%s）" % (
-                    getattr(_r, "note", "") or "ok"), flush=True)
-            except Exception as _e_warm_lh:  # noqa: BLE001
-                print("  本地混合模型预热失败（忽略）：%s" % _e_warm_lh,
-                      flush=True)
+            _warm_first = True
+            while True:
+                try:
+                    from dgtf_app import hybrid_chain as _hc_warm
+                    if _hc_warm.mode() != "hybrid":
+                        return
+                    from dgtf_super_agent.src.backend_impls import (
+                        LocalHybridBackend as _LHB_warm)
+                    _r = _LHB_warm().run("你好", {})
+                    if _warm_first:
+                        print("  本地混合模型：已预热（%s）" % (
+                            getattr(_r, "note", "") or "ok"), flush=True)
+                        _warm_first = False
+                except Exception as _e_warm_lh:  # noqa: BLE001
+                    if _warm_first:
+                        print("  本地混合模型预热失败（忽略）：%s"
+                              % _e_warm_lh, flush=True)
+                        _warm_first = False
+                time.sleep(300)
         _threading.Thread(target=_warm_local_hybrid, daemon=True,
                           name="local-hybrid-warm").start()
     except Exception:  # noqa: BLE001
