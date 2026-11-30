@@ -253,6 +253,15 @@ App 自检：618 PASS / 0 FAIL
 App 2.16.177，warnings=[]
 ```
 
+### App 2.16.178 本地确定性探针
+
+```text
+磁盘/CPU/窗口/进程/状态问答：58–168ms，sa_core
+普通知识问答：25.4s，local_hybrid，答案正确
+App 自检：618 PASS / 0 FAIL
+App 2.16.178，warnings=[]
+```
+
 ## 停止条件
 
 ```text
