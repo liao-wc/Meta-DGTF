@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.217"
+APP_VERSION = "2.16.218"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -10575,6 +10575,113 @@ def _mark_four_loop_acceptance(run_id="", mode=""):
         return True
     except Exception:
         return False
+
+
+def _sa_link_coverage() -> dict:
+    """SA 在 App 中的全链路覆盖快照（只读、快速、逐项给证据）。"""
+    import time as _t_cov
+    out = {"schema": "meta_dgtf.sa.link_coverage.v1",
+           "at": _t_cov.strftime("%Y-%m-%dT%H:%M:%S"),
+           "conversation": {}, "guard": {}, "xiaosa": {}, "backends": {},
+           "summary": {}}
+    # 1) user conversation paths
+    try:
+        ctrl = _unified_control_load() or {}
+        latest = ctrl.get("latest") or {}
+        out["conversation"]["unified"] = {
+            "ok": bool(latest.get("id")),
+            "latest_id": latest.get("id"),
+            "status": latest.get("status"),
+            "owner": latest.get("owner"),
+            "backend": latest.get("backend"),
+        }
+    except Exception as exc:  # noqa: BLE001
+        out["conversation"]["unified"] = {"ok": False, "error": str(exc)[:200]}
+    try:
+        msgs = _dsh_current_messages_archive(8)
+        out["conversation"]["dsh_current"] = {
+            "ok": bool(msgs.get("messages")),
+            "session_id": msgs.get("session_id"),
+            "messages": len(msgs.get("messages") or []),
+            "source": msgs.get("source"),
+            "degraded": msgs.get("degraded"),
+        }
+    except Exception as exc:  # noqa: BLE001
+        out["conversation"]["dsh_current"] = {"ok": False, "error": str(exc)[:200]}
+    try:
+        from dgtf_super_agent.src import self_messages as _sm_cov
+        _rows = (_sm_cov.listing(0, 5) or {}).get("messages") or []
+        out["xiaosa"]["messages"] = {"ok": bool(_rows), "count": len(_rows)}
+    except Exception as exc:  # noqa: BLE001
+        out["xiaosa"]["messages"] = {"ok": False, "error": str(exc)[:200]}
+    # 2) guard
+    try:
+        g = _dsh_guard_load() or {}
+        out["guard"]["dsh_guard"] = {
+            "enabled": bool(g.get("enabled")),
+            "pending": str(g.get("pending_dispatch") or ""),
+            "guard_session_id": str(g.get("guard_session_id") or ""),
+            "interval_s": int(g.get("interval") or 0),
+            "last_result": str(g.get("last_result") or "")[:160],
+        }
+    except Exception as exc:  # noqa: BLE001
+        out["guard"]["dsh_guard"] = {"ok": False, "error": str(exc)[:200]}
+    try:
+        a = _autopilot_status() if callable(globals().get("_autopilot_status")) else {}
+        out["guard"]["autopilot"] = {
+            "enabled": bool(a.get("enabled")),
+            "interval_s": a.get("interval"),
+            "automation": a.get("automation") or {},
+            "last_error": a.get("last_error") or "",
+        }
+    except Exception as exc:  # noqa: BLE001
+        out["guard"]["autopilot"] = {"ok": False, "error": str(exc)[:200]}
+    # 3) xiaosa
+    try:
+        from dgtf_super_agent.src import xiaosa as _xs_cov
+        st = _xs_cov.status() or {}
+        out["xiaosa"]["status"] = {
+            "ok": bool(st.get("ok", True)),
+            "identity": (st.get("identity") or {}).get("name"),
+            "version": (st.get("identity") or {}).get("version"),
+        }
+    except Exception as exc:  # noqa: BLE001
+        out["xiaosa"]["status"] = {"ok": False, "error": str(exc)[:200]}
+    # 4) execution backends
+    try:
+        from dgtf_super_agent.src.backend_impls import build_registry as _br_cov
+        reg = _br_cov({})
+        for b in reg.all():
+            name = str(getattr(b, "name", "") or "")
+            row = {"kind": getattr(b, "kind", ""),
+                   "owner": getattr(b, "owner", ""),
+                   "managed_by": getattr(b, "managed_by", ""),
+                   "identity": getattr(b, "identity", ""),
+                   "capabilities": list(getattr(b, "capabilities", []) or [])}
+            try:
+                ok, why = b.available({})
+            except Exception as exc:  # noqa: BLE001
+                ok, why = False, "%s: %s" % (type(exc).__name__, str(exc)[:120])
+            row["available"] = bool(ok)
+            row["reason"] = "" if ok else str(why or "")[:200]
+            out["backends"][name] = row
+    except Exception as exc:  # noqa: BLE001
+        out["backends"] = {"error": str(exc)[:300]}
+    _rows = list((out.get("backends") or {}).values())
+    _ok = [x for x in _rows if x.get("available")]
+    out["summary"] = {
+        "backend_total": len(_rows),
+        "backend_active": len(_ok),
+        "backend_unavailable": len(_rows) - len(_ok),
+        "all_owned_by_sa": bool(_rows) and all(
+            x.get("owner") == "SA" and x.get("managed_by") == "sa" for x in _rows),
+        "conversation_unified": bool((out.get("conversation") or {}).get("unified", {}).get("ok")),
+        "conversation_dsh": bool((out.get("conversation") or {}).get("dsh_current", {}).get("ok")),
+        "guard_enabled": bool((out.get("guard") or {}).get("dsh_guard", {}).get("enabled")
+                              or (out.get("guard") or {}).get("autopilot", {}).get("enabled")),
+        "xiaosa_ok": bool((out.get("xiaosa") or {}).get("status", {}).get("ok")),
+    }
+    return {"ok": True, **out}
 
 
 def _super_agent_unified_status(run_id: str = "",
@@ -24864,6 +24971,12 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _bo_exc:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_bo_exc)[:300]}, 500)
+        if p == "/api/sa/links/coverage":
+            try:
+                return self._json(_sa_link_coverage())
+            except Exception as _cov_exc:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_cov_exc)[:300]}, 500)
         if p == "/api/sa/external/sessions":
             try:
                 from dgtf_super_agent.src import external_sessions as _es
