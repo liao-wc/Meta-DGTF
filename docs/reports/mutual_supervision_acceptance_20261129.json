@@ -6,11 +6,11 @@
   "warnings": [],
   "autonomy_state": "idle",
   "audit_ok": true,
-  "audit_rows": 17460,
-  "preflight_total": 1578,
+  "audit_rows": 17528,
+  "preflight_total": 1594,
   "preflight_rejected": 2,
-  "daemon_ticks": 1299,
-  "daemon_age_s": 1.0,
+  "daemon_ticks": 1335,
+  "daemon_age_s": 5.6,
   "daemon_ok": true
  },
  "backend_record_ok": true,
@@ -18,7 +18,7 @@
  "guard_agent_supervision": {
   "ok": true,
   "error": "",
-  "age_s": 0.1,
+  "age_s": 5.5,
   "agent_id": "lead",
   "backend_ok": true,
   "checks": {
@@ -26,13 +26,13 @@
    "warnings": [],
    "autonomy_state": "idle",
    "audit_ok": true,
-   "audit_rows": 17460,
-   "preflight_total": 1578,
+   "audit_rows": 17528,
+   "preflight_total": 1594,
    "preflight_rejected": 2,
-   "daemon_ticks": 1299,
-   "daemon_age_s": 1.0,
+   "daemon_ticks": 1335,
+   "daemon_age_s": 5.6,
    "daemon_ok": true
   }
  },
- "guard_ticks": 2418
+ "guard_ticks": 2540
 }

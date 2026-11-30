@@ -244,6 +244,15 @@ local_hybrid（Forge 4B / wackMall 35B）闲聊权重最高
 App 自检：618 PASS / 0 FAIL
 ```
 
+### App 2.16.177 最终验收
+
+```text
+MCP 套件：18/18 全绿
+App 自检：618 PASS / 0 FAIL
+本地短问答：14.2s，local_hybrid 5634ms，无云调用
+App 2.16.177，warnings=[]
+```
+
 ## 停止条件
 
 ```text
