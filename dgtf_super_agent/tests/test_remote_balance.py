@@ -106,7 +106,7 @@ def t_owed_remote_out_of_chain():
         ok, why = remote.available({})
         check("owed:available_false", not ok and "余额" in why, (ok, why))
         # 把该后端注册进 registry 后 plan 不应把它排链首（它 available=False）
-        p = plan("你好", {}, reg)
+        p = plan("你好", {"budget_mode": "balanced"}, reg)
         check("owed:remote_not_in_chain", "remote" not in p["chain"],
               p["chain"][:5])
         check("owed:workbuddy_is_first",
@@ -123,7 +123,7 @@ def t_funded_remote_back_to_top():
     mod.check_balance = lambda *a, **kw: {"usable": True, "from_cache": True,
                                           "probe": {}}
     try:
-        p = plan("你好", {}, build_registry({}))
+        p = plan("你好", {"budget_mode": "balanced"}, build_registry({}))
         check("funded:remote_chain_first",
               bool(p["chain"]) and p["chain"][0] == "remote",
               p["chain"][:5])

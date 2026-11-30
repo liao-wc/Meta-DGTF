@@ -436,6 +436,15 @@ workspace-write，done step=1
 Notepad 已启动并清理
 ```
 
+### 余额兜底与云端→本地
+
+```text
+余额测试更新到 local_first 默认：
+  test_remote_balance：15/15
+  test_native_balance_fallback：15/15
+欠费 remote 被剔除，本地兜底
+```
+
 ## 停止条件
 
 ```text
