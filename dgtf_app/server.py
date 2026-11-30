@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.211"
+APP_VERSION = "2.16.212"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1510,6 +1510,12 @@ def _autopilot_hot_topics():
         now = _t.time()
         p = Path(__file__).resolve().parent.parent / "dgtf_memory" / "hot_topics.json"
         age = now - p.stat().st_mtime if p.exists() else 1e12
+        # 文件仍新鲜就直接认账，避免每小时重复派发。
+        if p.exists() and age < every:
+            _AUTOPILOT["last_hot"] = p.stat().st_mtime
+            return {"ok": True, "skipped": "file_fresh"}
+        if now < float(_AUTOPILOT.get("hot_retry_at") or 0):
+            return {"ok": True, "skipped": "retry_backoff"}
         if last and now - last < every and age < every:
             return {"ok": True, "skipped": "not_due"}
         _sid = _sa_guard_session_id()
@@ -1523,15 +1529,20 @@ def _autopilot_hot_topics():
                 "完成后简要说明新增/更新条数。不要修改其他文件。")
         _dsh_prompt_session(_sid, task, mode="queue")
         _AUTOPILOT["last_hot"] = now
+        _AUTOPILOT["hot_retry_at"] = 0
         _sa_guard_feedback("SA 已派发热门话题库自动更新（专用会话 " + _sid[:18] + "）。",
                            kind="热门话题库")
         return {"ok": True, "session_id": _sid}
     except Exception as exc:  # noqa: BLE001
-        try:
-            _sa_guard_feedback("SA 热门话题库自动更新失败：" + str(exc)[:240],
-                               kind="热门话题库")
-        except Exception:
-            pass
+        # DSH 忙时 10 分钟内不重试，避免 120 秒循环失败风暴。
+        _AUTOPILOT["hot_retry_at"] = _t.time() + 600
+        if _t.time() - float(_AUTOPILOT.get("last_hot_err_at") or 0) > 1800:
+            _AUTOPILOT["last_hot_err_at"] = _t.time()
+            try:
+                _sa_guard_feedback("SA 热门话题库自动更新暂缓（DSH 忙，10 分钟后重试）："
+                                   + str(exc)[:200], kind="热门话题库")
+            except Exception:
+                pass
         return {"ok": False, "error": str(exc)[:240]}
 
 
@@ -1621,7 +1632,8 @@ def _autopilot_cycle(force=False):
         _autopilot_spawn_proposal()
     if now - float(_AUTOPILOT.get("last_learn") or 0) > learn_every:
         _autopilot_learn()
-    if now - float(_AUTOPILOT.get("last_hot") or 0) > float(cfg.get("hot_every") or 21600):
+    if (now - float(_AUTOPILOT.get("last_hot") or 0) > float(cfg.get("hot_every") or 21600)
+            and now >= float(_AUTOPILOT.get("hot_retry_at") or 0)):
         _autopilot_hot_topics()
     if not self_made and now - float(_AUTOPILOT.get("last_scan") or 0) > scan_every:
         _autopilot_scan()
@@ -1666,6 +1678,7 @@ def _autopilot_status():
         "self_every": cfg.get("self_every", 21600),
         "hot_every": cfg.get("hot_every", 21600),
         "last_hot": _AUTOPILOT.get("last_hot") or 0,
+        "hot_retry_at": _AUTOPILOT.get("hot_retry_at") or 0,
         "last_self": _AUTOPILOT.get("last_self") or 0,
         "last_cycle": _AUTOPILOT.get("last_cycle") or cfg.get("last_cycle") or 0,
         "last_error": _AUTOPILOT.get("last_error", ""),
