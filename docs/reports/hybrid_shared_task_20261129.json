@@ -1,6 +1,6 @@
 {
  "ok": true,
- "task_id": "hb-e2b3bb3f27",
+ "task_id": "hb-7d27e7dffa",
  "goal": "验证当前桌面前台窗口在窗口列表中且两臂一致",
  "arms": {
   "local": true,
@@ -16,17 +16,17 @@
  "cloud": {
   "ok": true,
   "verdict": "match",
-  "reason": "两个臂的结果一致：前台窗口标题和进程相同（Meta-DGTF · 个人工作台… / msedge.exe），窗口数量均为 6，窗口列表顺序和标题也一致；仅窗口矩形坐标存在细微差异（如 [-7,-7,1543,823] 与 [-7,-7,1550,830]），属于同一窗口的边界测量误差，不影响结论。",
+  "reason": "两个臂一致：前台窗口标题与进程相同（Meta-DGTF · 个人工作台… / msedge.exe），窗口数量均为 6，窗口列表与顺序一致；context 的 verified 为 true，deterministic 判定为 match，无冲突项。",
   "model": "deepseek-chat",
   "usage": {
-   "prompt_tokens": 597,
-   "completion_tokens": 98,
-   "total_tokens": 695,
+   "prompt_tokens": 617,
+   "completion_tokens": 67,
+   "total_tokens": 684,
    "prompt_tokens_details": {
-    "cached_tokens": 384
+    "cached_tokens": 0
    },
-   "prompt_cache_hit_tokens": 384,
-   "prompt_cache_miss_tokens": 213
+   "prompt_cache_hit_tokens": 0,
+   "prompt_cache_miss_tokens": 617
   }
  }
 }

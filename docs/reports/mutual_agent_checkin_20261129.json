@@ -9,13 +9,13 @@
  "checks": {
   "app_health": true,
   "warnings": [],
-  "autonomy_state": "idle",
+  "autonomy_state": "tick",
   "audit_ok": true,
-  "audit_rows": 18435,
-  "preflight_total": 1817,
+  "audit_rows": 19713,
+  "preflight_total": 2130,
   "preflight_rejected": 2,
-  "daemon_ticks": 1792,
-  "daemon_age_s": 12.5,
+  "daemon_ticks": 534,
+  "daemon_age_s": 1.7,
   "daemon_ok": true
  }
 }

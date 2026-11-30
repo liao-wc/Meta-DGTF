@@ -1,119 +1,98 @@
 {
- "ok": false,
+ "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1796056264.4785943,
+ "ts": 1796056640.4106374,
  "n": 64,
- "fails": [
-  "无 token /api/health 被拒绝: code=None",
-  "GET /api/health: code=None 5085ms",
-  "GET /api/config: code=None 5049ms",
-  "GET /api/dashboard: code=None 5101ms",
-  "GET /api/tasks: code=None 5202ms",
-  "GET /api/agent/knowledge: code=None 5081ms",
-  "GET /api/agent/hot-topics: code=None 5088ms",
-  "GET /api/status/activity: code=None 5095ms",
-  "GET /api/status/sidebar: code=None 5128ms",
-  "GET /api/schedule/v2: code=None 5087ms",
-  "GET /api/schedule/v2/online: code=401 22049ms",
-  "GET /api/schedule/v2/pareto: code=401 175ms",
-  "GET /api/schedule/policy: code=401 262ms",
-  "GET /api/dsh/guard: code=401 304ms",
-  "GET /api/dsh/proposals: code=401 44ms",
-  "GET /api/dsh/health: code=401 15ms",
-  "路径穿越拦截 /api/agent/knowledge/pdf: code=401",
-  "路径穿越拦截 /api/agent/knowledge/pdf: code=401",
-  "路径穿越拦截 /api/archive/..%2FREADME.md: code=401",
-  "App 冷启动预算 ≤ 10s: Command '['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\pythonw.exe', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\app_startup_budget_check.py', '--budget'",
-  "雷达质量轴 = 真实 ready_rate: quality=None ready=None",
-  "UI 自动化回归: TimeoutExpired: Command '['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\pythonw.exe', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\ui_automation_check.py', '--json-out', 'docs",
-  "V2 auto-apply dry-run: HTTPError: HTTP Error 401: Unauthorized"
+ "fails": [],
+ "warnings": [
+  "无待处理提案（知识复评除外）: pending=4 knowledge=2",
+  "V2 自动策略按设计冻结：自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
  ],
- "warnings": [],
  "checks": [
   {
    "name": "无 token /api/health 被拒绝",
-   "ok": false,
-   "detail": "code=None"
+   "ok": true,
+   "detail": "code=401"
   },
   {
    "name": "GET /api/health",
-   "ok": false,
-   "detail": "code=None 5085ms"
+   "ok": true,
+   "detail": "code=200 69ms"
   },
   {
    "name": "GET /api/config",
-   "ok": false,
-   "detail": "code=None 5049ms"
+   "ok": true,
+   "detail": "code=200 2090ms"
   },
   {
    "name": "GET /api/dashboard",
-   "ok": false,
-   "detail": "code=None 5101ms"
+   "ok": true,
+   "detail": "code=200 1359ms"
   },
   {
    "name": "GET /api/tasks",
-   "ok": false,
-   "detail": "code=None 5202ms"
+   "ok": true,
+   "detail": "code=200 35ms"
   },
   {
    "name": "GET /api/agent/knowledge",
-   "ok": false,
-   "detail": "code=None 5081ms"
+   "ok": true,
+   "detail": "code=200 189ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
-   "ok": false,
-   "detail": "code=None 5088ms"
+   "ok": true,
+   "detail": "code=200 104ms"
   },
   {
    "name": "GET /api/status/activity",
-   "ok": false,
-   "detail": "code=None 5095ms"
+   "ok": true,
+   "detail": "code=200 704ms"
   },
   {
    "name": "GET /api/status/sidebar",
-   "ok": false,
-   "detail": "code=None 5128ms"
+   "ok": true,
+   "detail": "code=200 114ms"
   },
   {
    "name": "GET /api/schedule/v2",
-   "ok": false,
-   "detail": "code=None 5087ms"
+   "ok": true,
+   "detail": "code=200 315ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
-   "ok": false,
-   "detail": "code=401 22049ms"
+   "ok": true,
+   "detail": "code=200 211ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
-   "ok": false,
-   "detail": "code=401 175ms"
+   "ok": true,
+   "detail": "code=200 65ms"
   },
   {
    "name": "GET /api/schedule/policy",
-   "ok": false,
-   "detail": "code=401 262ms"
+   "ok": true,
+   "detail": "code=200 10ms"
   },
   {
    "name": "GET /api/dsh/guard",
-   "ok": false,
-   "detail": "code=401 304ms"
+   "ok": true,
+   "detail": "code=200 25ms"
   },
   {
    "name": "GET /api/dsh/proposals",
-   "ok": false,
-   "detail": "code=401 44ms"
+   "ok": true,
+   "detail": "code=200 408ms"
   },
   {
    "name": "GET /api/dsh/health",
-   "ok": false,
-   "detail": "code=401 15ms"
+   "ok": true,
+   "detail": "code=200 8ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.16.223-health-efficient"
+   "detail": "2.16.227-coverage-warm"
   },
   {
    "name": "GET /static/index.html",
@@ -137,18 +116,18 @@
   },
   {
    "name": "路径穿越拦截 /api/agent/knowledge/pdf",
-   "ok": false,
-   "detail": "code=401"
+   "ok": true,
+   "detail": "code=404"
   },
   {
    "name": "路径穿越拦截 /api/agent/knowledge/pdf",
-   "ok": false,
-   "detail": "code=401"
+   "ok": true,
+   "detail": "code=404"
   },
   {
    "name": "路径穿越拦截 /api/archive/..%2FREADME.md",
-   "ok": false,
-   "detail": "code=401"
+   "ok": true,
+   "detail": "code=404"
   },
   {
    "name": "无 running/queued 任务",
@@ -157,8 +136,8 @@
   },
   {
    "name": "无待处理提案（知识复评除外）",
-   "ok": true,
-   "detail": "pending=0 knowledge=0"
+   "ok": false,
+   "detail": "pending=4 knowledge=2"
   },
   {
    "name": "本地模型服务 /health",
@@ -283,17 +262,17 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "\"error\": \"\",\n   \"sha256\": \"a741998851fc133f7fe3eca8920eb5152641f0a507ba24cdfb63a5948e525a3a\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 112092,\n   \"error\": \"\",\n   \"sha256\": \"eea27bce7b56b5f6138c96828273242603ca3aeef07a31a7d6f906ad6a0b0207\"\n  },\n  {\n   \"file\": \"dgtf_a"
+   "detail": "\"error\": \"\",\n   \"sha256\": \"a741998851fc133f7fe3eca8920eb5152641f0a507ba24cdfb63a5948e525a3a\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 112080,\n   \"error\": \"\",\n   \"sha256\": \"7de4839b326532e21bdffd7d6c62513b9a30863e981097d2b58a610c72689fca\"\n  },\n  {\n   \"file\": \"dgtf_a"
   },
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.223\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.223\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.223\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
+   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.227\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.227\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.227\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
   },
   {
    "name": "App 冷启动预算 ≤ 10s",
-   "ok": false,
-   "detail": "Command '['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\pythonw.exe', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\app_startup_budget_check.py', '--budget'"
+   "ok": true,
+   "detail": "startup=7.65s"
   },
   {
    "name": "App 启动预算检查脚本存在",
@@ -303,7 +282,7 @@
   {
    "name": "App 静态资源预算",
    "ok": true,
-   "detail": "app.js=1167387B/245.6ms"
+   "detail": "app.js=1167387B/35.3ms"
   },
   {
    "name": "App 静态预算检查脚本存在",
@@ -312,8 +291,8 @@
   },
   {
    "name": "雷达质量轴 = 真实 ready_rate",
-   "ok": false,
-   "detail": "quality=None ready=None"
+   "ok": true,
+   "detail": "quality=8.8 ready=8.8"
   },
   {
    "name": "外部工具 ffmpeg",
@@ -332,8 +311,8 @@
   },
   {
    "name": "UI 自动化回归",
-   "ok": false,
-   "detail": "TimeoutExpired: Command '['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\pythonw.exe', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\ui_automation_check.py', '--json-out', 'docs/ui_audit_latest.json']' timed out after 120 seconds"
+   "ok": true,
+   "detail": "首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可开启\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可关闭\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 配置区已并入 SA 配置页\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash-"
   },
   {
    "name": "_app_err_8765.log 无 Traceback",
@@ -347,8 +326,8 @@
   },
   {
    "name": "V2 auto-apply dry-run",
-   "ok": false,
-   "detail": "HTTPError: HTTP Error 401: Unauthorized"
+   "ok": true,
+   "detail": "自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
   }
  ]
 }
