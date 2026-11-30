@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.218"
+APP_VERSION = "2.16.219"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -10658,11 +10658,23 @@ def _sa_link_coverage() -> dict:
                    "managed_by": getattr(b, "managed_by", ""),
                    "identity": getattr(b, "identity", ""),
                    "capabilities": list(getattr(b, "capabilities", []) or [])}
+            _pctx = {}
+            if name == "actions":
+                _pctx = {"actions": [{"op": "read_file",
+                                     "path": "dgtf_memory/dsh_current_pin.json"}]}
+            elif name == "dry":
+                _pctx = {"dry_run": True}
+            elif name == "planned_actions":
+                _pctx = {"allow_planning": True, "actions": [{"op": "read_file",
+                         "path": "dgtf_memory/dsh_current_pin.json"}]}
+            elif name == "dsh":
+                _pctx = {"needs_tools": True}
             try:
-                ok, why = b.available({})
+                ok, why = b.available(_pctx)
             except Exception as exc:  # noqa: BLE001
                 ok, why = False, "%s: %s" % (type(exc).__name__, str(exc)[:120])
             row["available"] = bool(ok)
+            row["contextual"] = bool(_pctx)
             row["reason"] = "" if ok else str(why or "")[:200]
             out["backends"][name] = row
     except Exception as exc:  # noqa: BLE001
