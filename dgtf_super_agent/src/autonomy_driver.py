@@ -310,11 +310,23 @@ def _tick_one(st: dict, step_fn, env_probe, now: float) -> dict:
     act = loop.decide(st, obs)
     res = {}
     if act["action"] == loop.ACTION_CONTINUE:
-        try:
-            res = step_fn(st) or {}
-        except Exception as exc:  # noqa: BLE001
+        _step_to = float(st.get("step_timeout_s") or 90.0)
+        _res_box = {}
+        def _run_step():
+            try:
+                _res_box.update(step_fn(st) or {})
+            except Exception as exc:  # noqa: BLE001
+                _res_box.update({"ok": False, "progress": False,
+                                 "note": "执行器异常：%s" % str(exc)[:160]})
+        _th_step = threading.Thread(target=_run_step, daemon=True,
+                                    name="sa-mission-step")
+        _th_step.start()
+        _th_step.join(timeout=max(1.0, _step_to))
+        if _th_step.is_alive():
             res = {"ok": False, "progress": False,
-                   "note": "执行器异常：%s" % str(exc)[:160]}
+                   "note": "执行超时（%.0fs）已放弃本次返回" % _step_to}
+        else:
+            res = dict(_res_box)
     st = loop.apply(st, act, res, now=now)
     if res.get("output"):
         st["last_output"] = str(res.get("output"))[:8000]
@@ -498,6 +510,7 @@ def start(goal: str, max_steps: int = 3, dry_run: bool = False,
         st["rounds_today"] = 0
         st["rounds_day"] = _today()
         st["permission"] = str(permission)
+        st["step_timeout_s"] = float(step_timeout_s or 90.0)
         st["plan_only"] = plan_only
         st["approval_mode"] = ("ask" if str(approval_mode or "").lower() == "ask"
                                else "never")
