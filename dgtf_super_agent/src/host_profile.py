@@ -350,7 +350,8 @@ def maybe_learn(text: str) -> dict:
 
 def answer(text: str) -> dict:
     t = str(text or "")
-    if not re.search(r"(本机|电脑|电脑配置|硬件|系统|显卡|内存|硬盘|磁盘|软件|浏览器|屏幕|开发环境|设备)", t):
+    if not re.search(r"(本机|电脑|电脑配置|硬件|操作系统|系统配置|系统信息|"
+                    r"显卡|内存|硬盘|磁盘|软件|浏览器|屏幕|开发环境|设备)", t):
         return {"handled": False}
     p = load()
     if not p:

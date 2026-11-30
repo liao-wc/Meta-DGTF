@@ -567,6 +567,15 @@ def answer_query(text: str) -> dict:
                                  "daemon_heartbeat.json"),
                              str(_mem / "autonomy" /
                                  "guardian_heartbeat.json")]}
+    if re.search(r"(混合系统打法|混合系统|混合打法|混合分工)", t):
+        _ans_hy = (
+            "混合系统打法是 SA 的执行架构：先跑本地确定性/本地模型/本地引擎，"
+            "需要动手时走 MCP/桌面工具，云端只做复核或本地不可用时的兜底；"
+            "失败会按链降级并留 attempts；当前可通过 DGTF_BUDGET_MODE=local_first "
+            "和 DGTF_LOCAL_BONUS 提高本地权重。")
+        return {"handled": True, "kind": "hybrid_concept",
+                "answer": _ans_hy,
+                "evidence": ["dgtf_super_agent/src/backend_dispatch.py"]}
     try:
         from . import host_profile as _host_ans
         _h = _host_ans.answer(t)
