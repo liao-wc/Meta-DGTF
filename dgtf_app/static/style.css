@@ -8669,9 +8669,8 @@ html body .app-logo:hover{
 /* ── 深色星空：流星（只在首屏空闲，不压内容；尊重 reduced-motion）── */
 #meteor-field{
   position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden;
-  opacity:0; transition:opacity .6s ease;
+  opacity:1;
 }
-body.stage-empty:not(.panel-open):not(.drawer-open) #meteor-field{opacity:1}
 #meteor-field .meteor{
   position:absolute; width:150px; height:1.6px; border-radius:999px;
   transform-origin:100% 50%;
