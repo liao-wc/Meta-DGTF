@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.227"
+APP_VERSION = "2.16.228"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -10736,6 +10736,38 @@ def _sa_coverage_refresh_bg():
 
     _th_cv.Thread(target=_run, daemon=True,
                   name="sa-coverage-refresh").start()
+
+
+def _sa_test_tabs_status(limit: int = 20) -> dict:
+    """测试标签闭环回执状态：只读 dgtf_memory/test_tabs，不操作任何浏览器标签。"""
+    import json as _json_t
+    try:
+        from dgtf_super_agent.src.test_tab_guard import RECEIPT_DIR as _rd
+    except Exception as _exc_imp:  # noqa: BLE001
+        return {"ok": False, "error": str(_exc_imp)[:200]}
+    rows = []
+    try:
+        for p in sorted(_rd.glob("*.json"),
+                        key=lambda x: x.stat().st_mtime,
+                        reverse=True)[:max(1, int(limit or 20))]:
+            try:
+                d = _json_t.loads(p.read_text(encoding="utf-8"))
+            except Exception:  # noqa: BLE001
+                continue
+            rows.append({"session_id": d.get("session_id"),
+                         "label": d.get("label"),
+                         "ok": bool(d.get("ok")),
+                         "remaining": d.get("remaining") or [],
+                         "errors": d.get("errors") or [],
+                         "finished_at": d.get("finished_at")})
+    except Exception as _exc_list:  # noqa: BLE001
+        return {"ok": False, "error": str(_exc_list)[:200]}
+    bad = [x for x in rows if not x.get("ok")]
+    leak = [x for x in rows if x.get("remaining")]
+    return {"ok": not bad and not leak, "total": len(rows),
+            "failed": bad, "remaining_sessions": leak,
+            "recent": rows, "policy": "only_owned_test_tabs_closed",
+            "path": str(_rd)}
 
 
 def _sa_link_coverage_cached() -> dict:
@@ -25139,6 +25171,13 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _bo_exc:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_bo_exc)[:300]}, 500)
+        if p == "/api/sa/test-tabs/status":
+            try:
+                _tt_lim = int((q.get("limit") or ["20"])[0] or 20)
+                return self._json(_sa_test_tabs_status(_tt_lim))
+            except Exception as _tt_exc:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_tt_exc)[:300]}, 500)
         if p == "/api/sa/links/coverage":
             try:
                 return self._json(_sa_link_coverage_cached())
