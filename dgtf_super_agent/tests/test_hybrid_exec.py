@@ -10,19 +10,25 @@ from dgtf_super_agent.src import hybrid_exec  # noqa: E402
 
 
 def test_parallel_stage_preserves_order():
+    import threading
     tasks = [{'id': i, 'parallel': True} for i in range(4)]
-    seen = []
+    lock = threading.Lock()
+    active = [0]
+    max_active = [0]
 
     def fn(t):
-        seen.append(t['id'])
+        with lock:
+            active[0] += 1
+            max_active[0] = max(max_active[0], active[0])
         time.sleep(0.2)
+        with lock:
+            active[0] -= 1
         return {'ok': True, 'id': t['id']}
 
-    t0 = time.time()
     rows = hybrid_exec.run_staged(tasks, fn, max_parallel=4)
-    elapsed = time.time() - t0
     assert [r['id'] for r in rows] == [0, 1, 2, 3]
-    assert elapsed < 0.55, elapsed
+    # 验证真实并发重叠，不用易受负载影响的墙钟阈值。
+    assert max_active[0] >= 2, max_active[0]
 
 
 def test_mixed_stages_are_serial_barriers():

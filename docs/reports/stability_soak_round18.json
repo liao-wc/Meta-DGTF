@@ -1,0 +1,128 @@
+{
+ "cycles": 10,
+ "errors": [],
+ "warnings": [],
+ "total_ms": 27710,
+ "rows": [
+  {
+   "cycle": 0,
+   "health_ms": 80,
+   "warnings": [],
+   "coverage_ms": 5879,
+   "active": 12,
+   "actions_ms": 124,
+   "actions_ok": true,
+   "dshmsg_ms": 256,
+   "dshmsg_n": 3,
+   "dshsrc": "app_archive"
+  },
+  {
+   "cycle": 1,
+   "health_ms": 162,
+   "warnings": [],
+   "coverage_ms": 2975,
+   "active": 12,
+   "actions_ms": 107,
+   "actions_ok": true,
+   "dshmsg_ms": 87,
+   "dshmsg_n": 3,
+   "dshsrc": "app_archive"
+  },
+  {
+   "cycle": 2,
+   "health_ms": 16,
+   "warnings": [],
+   "coverage_ms": 3923,
+   "active": 12,
+   "actions_ms": 241,
+   "actions_ok": true,
+   "dshmsg_ms": 27,
+   "dshmsg_n": 3,
+   "dshsrc": "app_archive"
+  },
+  {
+   "cycle": 3,
+   "health_ms": 16,
+   "warnings": [],
+   "coverage_ms": 5635,
+   "active": 12,
+   "actions_ms": 81,
+   "actions_ok": true,
+   "dshmsg_ms": 23,
+   "dshmsg_n": 3,
+   "dshsrc": "app_archive"
+  },
+  {
+   "cycle": 4,
+   "health_ms": 13,
+   "warnings": [],
+   "coverage_ms": 1112,
+   "active": 12,
+   "actions_ms": 84,
+   "actions_ok": true,
+   "dshmsg_ms": 27,
+   "dshmsg_n": 3,
+   "dshsrc": "app_archive"
+  },
+  {
+   "cycle": 5,
+   "health_ms": 13,
+   "warnings": [],
+   "coverage_ms": 1002,
+   "active": 12,
+   "actions_ms": 85,
+   "actions_ok": true,
+   "dshmsg_ms": 26,
+   "dshmsg_n": 3,
+   "dshsrc": "app_archive"
+  },
+  {
+   "cycle": 6,
+   "health_ms": 12,
+   "warnings": [],
+   "coverage_ms": 1239,
+   "active": 12,
+   "actions_ms": 75,
+   "actions_ok": true,
+   "dshmsg_ms": 22,
+   "dshmsg_n": 3,
+   "dshsrc": "app_archive"
+  },
+  {
+   "cycle": 7,
+   "health_ms": 12,
+   "warnings": [],
+   "coverage_ms": 926,
+   "active": 12,
+   "actions_ms": 88,
+   "actions_ok": true,
+   "dshmsg_ms": 35,
+   "dshmsg_n": 3,
+   "dshsrc": "app_archive"
+  },
+  {
+   "cycle": 8,
+   "health_ms": 32,
+   "warnings": [],
+   "coverage_ms": 980,
+   "active": 12,
+   "actions_ms": 150,
+   "actions_ok": true,
+   "dshmsg_ms": 67,
+   "dshmsg_n": 3,
+   "dshsrc": "app_archive"
+  },
+  {
+   "cycle": 9,
+   "health_ms": 30,
+   "warnings": [],
+   "coverage_ms": 1925,
+   "active": 12,
+   "actions_ms": 80,
+   "actions_ok": true,
+   "dshmsg_ms": 24,
+   "dshmsg_n": 3,
+   "dshsrc": "app_archive"
+  }
+ ]
+}
