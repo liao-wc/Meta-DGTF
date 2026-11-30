@@ -404,6 +404,14 @@ cloud_arm / hybrid 双 match
 App 2.16.184
 ```
 
+### 本地回答 Mission
+
+```text
+“本地回答：<问题>” → local_answer
+done step=1，Forge 4B 正确作答
+不静默上云
+```
+
 ## 停止条件
 
 ```text

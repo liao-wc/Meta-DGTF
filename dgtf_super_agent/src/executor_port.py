@@ -140,11 +140,12 @@ ALLOW_ROOTS = ("tmp/", "dgtf_memory/")
 MAX_CONTENT = 65536
 ACTION_OPS = ("read_file", "list_dir", "status_probe", "window_list",
               "process_list", "disk_probe", "system_probe", "screenshot",
-              "web_fetch", "office_read", "write_file", "append_file",
-              "mkdir", "edit_file", "copy_file", "delete_file", "run_cmd")
+              "web_fetch", "office_read", "local_answer", "write_file",
+              "append_file", "mkdir", "edit_file", "copy_file",
+              "delete_file", "run_cmd")
 READ_ONLY_OPS = ("read_file", "list_dir", "status_probe", "window_list",
                  "process_list", "disk_probe", "system_probe", "screenshot",
-                 "web_fetch", "office_read")
+                 "web_fetch", "office_read", "local_answer")
 READ_ONLY_EXTRA_ROOTS = ("docs/",)
 READ_ONLY_CMD_PREFIXES = (
     ("git", ("status",)), ("git", ("rev-parse",)),
@@ -432,7 +433,7 @@ def validate_action(action: dict, allow_roots=ALLOW_ROOTS) -> tuple:
         return False, "op 不在白名单：%s" % (op or "(空)")
     if op in ("run_cmd", "status_probe", "window_list", "process_list",
               "disk_probe", "system_probe", "screenshot", "web_fetch",
-              "office_read"):
+              "office_read", "local_answer"):
         # 这两类没有 path；run_cmd 另走命令白名单。
         if op == "run_cmd":
             okc, whyc, _argv = resolve_cmd(action)
@@ -513,6 +514,26 @@ def apply_action(root, action: dict, detail: dict = None,
     if str(action.get("op") or "") == "run_cmd":
         return run_cmd(root, action, detail=detail)
     base = _P(root).resolve()
+    if str(action.get("op") or "") == "local_answer":
+        _q_la = str(action.get("question") or action.get("text") or "").strip()
+        if not _q_la:
+            return False, "local_answer 需要 question"
+        try:
+            from .backend_impls import LocalHybridBackend as _LHB_la
+            _r_la = _LHB_la().run(_q_la, {})
+            _ans_la = str(getattr(_r_la, "answer", "") or "").strip()
+            _ok_la = bool(getattr(_r_la, "ok", False) and _ans_la)
+        except Exception as _exc_la:  # noqa: BLE001
+            return False, "local_answer 失败：%s" % str(_exc_la)[:160]
+        _sum = "本地回答（%s）：\n%s" % (
+            str(getattr(_r_la, "note", "") or "local_hybrid"),
+            _ans_la[:1200])
+        if detail is not None:
+            detail["output"] = _sum
+            detail["question"] = _q_la
+            detail["answer"] = _ans_la
+            detail["verified"] = bool(_ok_la)
+        return bool(_ok_la), _sum
     if str(action.get("op") or "") == "office_read":
         _path_orf = str(action.get("path") or "").strip()
         if not _path_orf:

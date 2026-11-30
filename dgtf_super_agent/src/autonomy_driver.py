@@ -445,6 +445,10 @@ def _inline_readonly_actions(goal: str) -> list:
         r"(https?://[^\s，。；;]+)", g)
     if _mw:
         acts.append({"op": "web_fetch", "url": _mw.group(1).rstrip("）)")})
+    _ml = __import__("re").search(
+        r"(?:本地回答|本地模型回答|用本地模型回答|local answer)\s*[：:]\s*(.+)$", g)
+    if _ml:
+        acts.append({"op": "local_answer", "question": _ml.group(1).strip()})
     _mo = __import__("re").search(
         r"(?:读取|查看)(Excel|excel|Word|word)(?:文件|表格)?\s+"
         r"([^\s，。；;]+\.(?:xlsx|docx))", g)
