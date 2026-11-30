@@ -416,7 +416,7 @@ def _inline_readonly_actions(goal: str) -> list:
     """
     g = str(goal or "")
     acts = []
-    if ("tmp" in g.lower() and ("列" in g or "文件" in g or "目录" in g)):
+    if "tmp" in g.lower() and ("列" in g or "目录" in g):
         acts.append({"op": "list_dir", "path": "tmp"})
     m = __import__("re").search(r"(docs/[^\s，。；;]+\.(?:md|txt|json))", g)
     if m and ("读" in g or "查看" in g):
@@ -445,6 +445,13 @@ def _inline_readonly_actions(goal: str) -> list:
         r"(https?://[^\s，。；;]+)", g)
     if _mw:
         acts.append({"op": "web_fetch", "url": _mw.group(1).rstrip("）)")})
+    _mo = __import__("re").search(
+        r"(?:读取|查看)(Excel|excel|Word|word)(?:文件|表格)?\s+"
+        r"([^\s，。；;]+\.(?:xlsx|docx))", g)
+    if _mo:
+        _app_mo = "Word" if _mo.group(1).lower() == "word" else "Excel"
+        acts.append({"op": "office_read", "app": _app_mo,
+                     "path": _mo.group(2)})
     _mf = __import__("re").search(
         r"(?:读取|查看|读)文件\s+([^\s，。；;]+)", g)
     if _mf:

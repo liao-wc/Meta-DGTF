@@ -140,11 +140,11 @@ ALLOW_ROOTS = ("tmp/", "dgtf_memory/")
 MAX_CONTENT = 65536
 ACTION_OPS = ("read_file", "list_dir", "status_probe", "window_list",
               "process_list", "disk_probe", "system_probe", "screenshot",
-              "web_fetch", "write_file", "append_file", "mkdir",
-              "edit_file", "copy_file", "delete_file", "run_cmd")
+              "web_fetch", "office_read", "write_file", "append_file",
+              "mkdir", "edit_file", "copy_file", "delete_file", "run_cmd")
 READ_ONLY_OPS = ("read_file", "list_dir", "status_probe", "window_list",
                  "process_list", "disk_probe", "system_probe", "screenshot",
-                 "web_fetch")
+                 "web_fetch", "office_read")
 READ_ONLY_EXTRA_ROOTS = ("docs/",)
 READ_ONLY_CMD_PREFIXES = (
     ("git", ("status",)), ("git", ("rev-parse",)),
@@ -431,7 +431,8 @@ def validate_action(action: dict, allow_roots=ALLOW_ROOTS) -> tuple:
     if op not in ACTION_OPS:
         return False, "op 不在白名单：%s" % (op or "(空)")
     if op in ("run_cmd", "status_probe", "window_list", "process_list",
-              "disk_probe", "system_probe", "screenshot", "web_fetch"):
+              "disk_probe", "system_probe", "screenshot", "web_fetch",
+              "office_read"):
         # 这两类没有 path；run_cmd 另走命令白名单。
         if op == "run_cmd":
             okc, whyc, _argv = resolve_cmd(action)
@@ -512,6 +513,28 @@ def apply_action(root, action: dict, detail: dict = None,
     if str(action.get("op") or "") == "run_cmd":
         return run_cmd(root, action, detail=detail)
     base = _P(root).resolve()
+    if str(action.get("op") or "") == "office_read":
+        _path_orf = str(action.get("path") or "").strip()
+        if not _path_orf:
+            return False, "office_read 需要 path"
+        try:
+            from . import sa_desktop_mcp as _dm_orf
+            _app_orf = str(action.get("app") or "")
+            if not _app_orf:
+                _app_orf = "Word" if _path_orf.lower().endswith(".docx") else "Excel"
+            _res_orf = _dm_orf.DISPATCH["desktop_office"]({
+                "app": _app_orf, "action": "read", "path": _path_orf,
+                "cell": str(action.get("cell") or "A1")})
+        except Exception as _exc_orf:  # noqa: BLE001
+            return False, "office_read 失败：%s" % str(_exc_orf)[:160]
+        _sum = ("Office 读取：%s %s\n%s" % (
+            _app_orf, _path_orf,
+            str(_res_orf.get("answer") or _res_orf.get("value") or "")[:800]))
+        if detail is not None:
+            detail["output"] = _sum
+            detail["value"] = _res_orf.get("value")
+            detail["verified"] = _res_orf.get("verified")
+        return bool(_res_orf.get("ok")), _sum
     if str(action.get("op") or "") == "web_fetch":
         _url_wf = str(action.get("url") or "").strip()
         if not _url_wf.lower().startswith(("http://", "https://")):

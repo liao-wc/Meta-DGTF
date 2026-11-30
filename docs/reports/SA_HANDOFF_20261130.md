@@ -386,6 +386,15 @@ autonomy_mission 记录 31 条
 最新：读取网页 example.com，done，step=1
 ```
 
+### Office Mission（Excel 读取）
+
+```text
+读取Excel文件 tmp/mission_excel.xlsx
+done，step=1，office_read
+输出 MISSION_OFFICE_OK
+修复 tmp 启发式误加 list_dir
+```
+
 ## 停止条件
 
 ```text
