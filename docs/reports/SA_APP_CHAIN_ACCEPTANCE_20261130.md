@@ -49,7 +49,67 @@ backend=cloud 短任务：396–729ms
 status=done，backend=cloud，model=deepseek-chat
 ```
 
+## 最终能力矩阵（App 2.16.175）
+
+```text
+本地/桌面
+  window list          193ms–1.1s
+  window minimize      528ms
+  window restore       463ms
+  file read            795ms
+  confirmed shell      997ms（审计）
+  sa-desktop MCP       1.44s（进程内）
+  Excel write+read     6.7s，verified
+  Word write+read      5.7s，verified
+
+云端/混合
+  backend=cloud 短任务  396–729ms，deepseek-chat
+  cloud_arm_verify     direct 59 / planner 1255 tokens
+
+自主循环
+  tmp_list mission     12.7s done actions:ok
+  doc_read mission     10.3s done actions:ok
+  two-step mission     16.6s done，2 步
+  note_append memory   19.5s done，记忆 +1 行
+  mission journal      autonomy_mission seq2532
+
+SA 面板
+  feedback             987ms → 19ms（5s 缓存）
+  autonomy status      923ms → 10ms（启动预热）
+  sessions history     118ms，total 10352
+  sessions search      77ms，total 835
+
+自我审计
+  capability audit     781ms，score 95.8
+  缺失仅 Douyin 内容（按约束不操作）
+```
+
+## 复现命令
+
+```text
+App 健康：
+  GET https://127.0.0.1:8765/api/health?t=TOKEN
+
+SA 自我状态：
+  POST /api/super_agent/unified/run
+  {"task":"用一句话说明当前本机 SA 在线状态","mode":"auto",
+   "async":true,"dispatch":true,"permission":"danger-full-access"}
+
+云端短任务：
+  {"task":"1+1 等于几","backend":"cloud", ...}
+
+自主只读 mission：
+  POST /api/agent/mission
+  {"action":"start","goal":"列 tmp","template":"tmp_list",
+   "permission":"read-only","allow_write":false}
+
+面板缓存：
+  GET /api/sa/feedback?limit=10
+  GET /api/autonomy/status
+```
+
 ## 已知缺口
+
 ```text
 1. 共享 browser MCP 的受控标签页 DOM 为空，
    DOM 点击/输入闭环未完成；已加 20s 超时保护。
