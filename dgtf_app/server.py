@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.177"
+APP_VERSION = "2.16.178"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -7527,6 +7527,53 @@ def _sa_direct_capability_run(payload: dict):
     import uuid as _u
     task = str((payload or {}).get("task") or "").strip()
     low = task
+    # ★ 本地确定性只读意图：App 统一入口直接本地执行，不走审计长链。
+    try:
+        import re as _re_det
+        import time as _t_det
+        import uuid as _u_det
+        from dgtf_super_agent.src import executor_port as _ep_det
+        _det_op = ""
+        if _re_det.search(r"(磁盘|空间|存储).{0,10}(剩余|容量|空间|占用|检查|查看)"
+                          r"|(剩余|检查|查看).{0,10}(磁盘|空间|存储)", low):
+            _det_op = "disk_probe"
+        elif _re_det.search(r"(CPU|cpu|内存|资源使用|性能|负载).{0,12}"
+                            r"(检查|查看|状态|使用|报告|多少)"
+                            r"|(检查|查看).{0,12}(CPU|cpu|内存|资源使用|性能|负载)", low):
+            _det_op = "system_probe"
+        elif _re_det.search(r"(窗口列表|列出.{0,12}窗口|看看.{0,8}窗口|"
+                            r"查看.{0,12}窗口|有哪些窗口|可见窗口)", low):
+            _det_op = "window_list"
+        elif _re_det.search(r"(进程列表|列出.{0,8}进程|看看.{0,8}进程|"
+                            r"运行.{0,8}进程|有哪些进程)", low):
+            _det_op = "process_list"
+        elif _re_det.search(r"(运行状态|在线状态|系统状态|健康|daemon|守护)", low):
+            _det_op = "status_probe"
+        if _det_op:
+            _det_detail = {}
+            _det_ok, _det_note = _ep_det.apply_action(
+                str(Path(__file__).resolve().parent.parent), {"op": _det_op},
+                detail=_det_detail, permission="read-only")
+            _det_now = _t_det.time()
+            _det_run = {
+                "id": "sa-" + _u_det.uuid4().hex[:10],
+                "task": task, "mode": "app_action", "kind": "app_action",
+                "created": _det_now, "finished_at": _det_now,
+                "status": "done" if _det_ok else "failed",
+                "ticket_stage": "done", "owner": "deterministic",
+                "final": str(_det_detail.get("output") or _det_note or ""),
+                "backend": "sa_core",
+                "stop_reason": "ok" if _det_ok else "probe_error",
+                "attempts": [],
+                "plan": {"chain": [_det_op], "chosen": _det_op,
+                         "reasons": ["app_local_deterministic"]},
+                "timeline": [], "dispatch_events": [], "arch": {},
+                "evidence": [{"type": "probe", "op": _det_op,
+                              "ok": _det_ok, "note": _det_note}],
+            }
+            return {"ok": _det_ok, "run": _det_run}
+    except Exception:  # noqa: BLE001
+        pass
     _markers = ("自动项目", "全自动项目", "运行 shell 命令", "执行命令",
                 "运行命令", "搜索证据", "找证据", "查一下",
                 "调用 API", "调用API", "HTTP 请求", "HTTP请求")
