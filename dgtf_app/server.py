@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.173"
+APP_VERSION = "2.16.174"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -15700,6 +15700,9 @@ _SIDEBAR_OUT = {"t": 0.0, "val": None, "busy": False}
 _FAST_CACHE: dict = {}
 
 
+_SA_FB_CACHE = {}
+
+
 def _fast_cached(key: str, ttl: float, fn):
     import time as _t
     rec = _FAST_CACHE.get(key)
@@ -24692,6 +24695,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if p == "/api/sa/feedback":
             try:
+                _fb_key = "sa_feedback:%s" % repr(sorted(
+                    (str(k), tuple(v or [])) for k, v in (q or {}).items()))
+                _fb_now = time.time()
+                _fb_hit = _SA_FB_CACHE.get(_fb_key)
+                if _fb_hit and _fb_now - _fb_hit[0] < 5.0:
+                    return self._json(_fb_hit[1])
                 from dgtf_super_agent.src.dgtf_arch.feedback_memory import (
                     FeedbackMemory as _FBM)
                 _root_fb = Path(__file__).resolve().parent.parent
@@ -24714,7 +24723,7 @@ class Handler(BaseHTTPRequestHandler):
                                       query=_query, category=_cat,
                                       include_synthetic=_inc,
                                       signed_only=_signed)
-                return self._json({
+                _out_fb = {
                     "ok": True, "stats": _fb.stats(),
                     "items": _page.get("items") or [],
                     "total": _page.get("total") or 0,
@@ -24725,7 +24734,14 @@ class Handler(BaseHTTPRequestHandler):
                     "signed_only": bool(_signed),
                     "human_feedback": _fb.human_count(),
                     "note": "SA 人工反馈与人类签署账本独立；反馈只进入 RL/Q 更新，不改签署结论",
-                })
+                }
+                try:
+                    if len(_SA_FB_CACHE) > 64:
+                        _SA_FB_CACHE.clear()
+                    _SA_FB_CACHE[_fb_key] = (time.time(), _out_fb)
+                except Exception:  # noqa: BLE001
+                    pass
+                return self._json(_out_fb)
 
             except Exception as exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(exc)}, 500)
@@ -31948,6 +31964,19 @@ def main() -> int:
                           args=(Path(__file__).resolve().parent.parent,),
                           daemon=True, name="long-task-recover").start()
     except Exception:
+        pass
+    try:
+        def _warm_sa_panels():
+            time.sleep(4)
+            try:
+                from dgtf_app.autonomy_api import handle as _ah_warm
+                _fast_cached("autonomy_get:/api/autonomy/status?[]", 5.0,
+                             lambda: _ah_warm("/api/autonomy/status", {}, "GET"))
+            except Exception:  # noqa: BLE001
+                pass
+        _threading.Thread(target=_warm_sa_panels, daemon=True,
+                          name="sa-panels-warm").start()
+    except Exception:  # noqa: BLE001
         pass
     try:
         srv.serve_forever()
