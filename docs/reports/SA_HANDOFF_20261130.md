@@ -420,6 +420,14 @@ decide approve=false → rejected
 worktree 清理，主分支未改动
 ```
 
+### 最终完整验收
+
+```text
+MCP 套件：18/18 全绿
+cloud_arm / hybrid / desktop_office 全 ok
+App 2.16.184
+```
+
 ## 停止条件
 
 ```text

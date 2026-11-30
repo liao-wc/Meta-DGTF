@@ -27,8 +27,8 @@
  },
  "desktop_record": {
   "ok": true,
-  "clip_bytes": 710885,
-  "long_bytes": 724364
+  "clip_bytes": 729879,
+  "long_bytes": 756888
  },
  "closed_loop": {
   "ok": true,
@@ -71,14 +71,14 @@
  },
  "hybrid_shared_task": {
   "ok": true,
-  "task_id": "hb-c8190e7ab2",
+  "task_id": "hb-58492b4a81",
   "det": "match",
   "cloud": "match",
-  "cloud_tokens": 690
+  "cloud_tokens": 700
  },
  "hybrid_file": {
   "ok": true,
-  "task_id": "hb-fe8abf9065",
+  "task_id": "hb-d402d261e9",
   "det": "match",
   "cloud": "match",
   "reassigned": false
