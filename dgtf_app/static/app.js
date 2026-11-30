@@ -22298,6 +22298,8 @@ async function saveHumanConfirmations() {
       process: {goal: '列出当前运行的进程', actions: [{op: 'process_list'}]},
       disk: {goal: '检查系统磁盘剩余空间并报告', actions: [{op: 'disk_probe'}]},
       system: {goal: '检查当前 CPU 和内存使用情况', actions: [{op: 'system_probe'}]},
+      file: {goal: '读取文件 docs/reports/SA_FINAL_ACCEPTANCE_20261130.md 并总结前几行', actions: [{op: 'read_file', path: 'docs/reports/SA_FINAL_ACCEPTANCE_20261130.md'}]},
+      web: {goal: '读取网页 https://example.com', actions: [{op: 'web_fetch', url: 'https://example.com'}]},
       latest: {goal: '读取最新验收文档并总结前几行', actions: []},
       shot: {goal: '截屏看看当前屏幕', actions: [{op: 'screenshot'}]}
     };
