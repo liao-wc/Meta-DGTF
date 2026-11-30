@@ -138,9 +138,10 @@ class AutonomousExecutor(ExecutorPort):
 
 ALLOW_ROOTS = ("tmp/", "dgtf_memory/")
 MAX_CONTENT = 65536
-ACTION_OPS = ("read_file", "write_file", "append_file", "mkdir",
-              "edit_file", "copy_file", "delete_file", "run_cmd")
-READ_ONLY_OPS = ("read_file",)
+ACTION_OPS = ("read_file", "list_dir", "write_file", "append_file",
+              "mkdir", "edit_file", "copy_file", "delete_file", "run_cmd")
+READ_ONLY_OPS = ("read_file", "list_dir")
+READ_ONLY_EXTRA_ROOTS = ("docs/",)
 READ_ONLY_CMD_PREFIXES = (
     ("git", ("status",)), ("git", ("rev-parse",)),
     ("git", ("ls-files",)), ("git", ("log",)), ("git", ("show",)),
@@ -436,8 +437,11 @@ def validate_action(action: dict, allow_roots=ALLOW_ROOTS) -> tuple:
         return False, "必须是仓库内相对路径"
     if ".." in path.split("/"):
         return False, "不允许 .. 越界"
-    if not any(path == r.rstrip("/") or path.startswith(r) for r in allow_roots):
-        return False, "路径不在允许范围（%s）" % ", ".join(allow_roots)
+    _roots_eff = tuple(allow_roots)
+    if op in READ_ONLY_OPS:
+        _roots_eff = tuple(allow_roots) + tuple(READ_ONLY_EXTRA_ROOTS)
+    if not any(path == r.rstrip("/") or path.startswith(r) for r in _roots_eff):
+        return False, "路径不在允许范围（%s）" % ", ".join(_roots_eff)
     if op in ("write_file", "append_file"):
         content = action.get("content")
         if not isinstance(content, str):
@@ -501,6 +505,19 @@ def apply_action(root, action: dict, detail: dict = None,
     if str(action.get("op") or "") == "run_cmd":
         return run_cmd(root, action, detail=detail)
     base = _P(root).resolve()
+    if str(action.get("op") or "") == "list_dir":
+        target_ld = (base / str(action["path"]).replace("\\", "/")).resolve()
+        try:
+            target_ld.relative_to(base)
+        except Exception:
+            return False, "list_dir 越出工作区"
+        if not target_ld.is_dir():
+            return False, "list_dir 目标不是目录"
+        _names = sorted(x.name for x in target_ld.iterdir())[:200]
+        if detail is not None:
+            detail["entries"] = _names
+            detail["count"] = len(_names)
+        return True, "list %s (%d 项)" % (action["path"], len(_names))
     if str(action.get("op") or "") == "read_file":
         target_ro = (base / str(action["path"]).replace("\\", "/")).resolve()
         try:

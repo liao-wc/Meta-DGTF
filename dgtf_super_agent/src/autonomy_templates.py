@@ -42,6 +42,21 @@ BUILTIN = {
             {"op": "run_cmd", "cmd": "git status --short"},
         ],
     },
+    "tmp_list": {
+        "title": "列 tmp 目录（只读）",
+        "desc": "列出 tmp/ 下的文件/目录名；只读、不碰模型。",
+        "permission": "read-only",
+        "allow_write": False,
+        "actions": [{"op": "list_dir", "path": "tmp"}],
+    },
+    "doc_read": {
+        "title": "读验收文档（只读）",
+        "desc": "读取 App 链路验收文档；只读、限文档目录。",
+        "permission": "read-only",
+        "allow_write": False,
+        "actions": [{"op": "read_file",
+                     "path": "docs/reports/SA_APP_CHAIN_ACCEPTANCE_20261130.md"}],
+    },
     "py_compile": {
         "title": "语法编译检查（只读校验）",
         "desc": "对 dgtf_app/server.py 做一次 py_compile；只写 __pycache__。",
