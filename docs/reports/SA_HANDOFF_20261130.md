@@ -342,6 +342,17 @@ daemon running=true，state=idle
   last_output=可见窗口6个
 ```
 
+### Mission 快动作真实点击
+
+```text
+点击“磁盘”按钮（坐标 379,674）
+目标=检查系统磁盘剩余空间并报告
+步数=1
+actions=[{"op":"disk_probe"}]
+截图：docs/reports/ui_after_disk_preset_20261130.png
+余额 ¥6.09
+```
+
 ## 停止条件
 
 ```text
