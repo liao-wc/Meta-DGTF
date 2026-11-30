@@ -262,6 +262,16 @@ App 自检：618 PASS / 0 FAIL
 App 2.16.178，warnings=[]
 ```
 
+### App 2.16.179 本地混合预热
+
+```text
+启动后台预热 local_hybrid
+首次普通问答：25.4s → 10.1s
+local_hybrid 3497ms，答案正确，无云调用
+App 自检：618 PASS / 0 FAIL
+本地-only 路由模式已提供（local_only）
+```
+
 ## 停止条件
 
 ```text
