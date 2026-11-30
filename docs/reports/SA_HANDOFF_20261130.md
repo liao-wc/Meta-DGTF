@@ -211,6 +211,17 @@ system_probe：
 App API 已暴露 step_timeout_s 参数
 ```
 
+## App 2.16.176 本地优先与 Mission 快动作
+
+```text
+App：2.16.176
+自检：618 PASS / 0 FAIL
+本地优先：DGTF_BUDGET_MODE=local_first，DGTF_LOCAL_BONUS=2.0
+route 示例：engine → mission → remote → dsh → ...
+Mission 快动作：状态/窗口/进程/磁盘/CPU内存/最新报告
+意图修复：混合系统打法 2.3s 本地概念回答
+```
+
 ## 停止条件
 
 ```text
