@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.213"
+APP_VERSION = "2.16.215"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -7610,6 +7610,66 @@ def _worker_isolation_apply(ticket_id: str) -> dict:
     return {"ok": True, "ticket_id": wid,
             "patch": str(patch.relative_to(base)),
             "worker_dir": str(wd.relative_to(base))}
+
+
+def _sa_fast_actions_run(payload: dict) -> dict:
+    """显式动作清单的本地快车道：跳过无关预检，但仍走执行器权限/校验。"""
+    import time as _t_fa
+    import uuid as _u_fa
+    from dgtf_super_agent.src.backend_impls import ActionsBackend as _AB_fa
+    p = dict(payload or {})
+    task = str(p.get("task") or "").strip()
+    acts = p.get("actions") or []
+    rid = "sa-" + _u_fa.uuid4().hex[:10]
+    t0 = _t_fa.time()
+    events = []
+    root = str(Path(__file__).resolve().parent.parent)
+    ctx = {"root": root, "actions": acts,
+           "permission": str(p.get("permission") or "workspace-write"),
+           "parallel_max": int(p.get("parallel_max") or 4),
+           "dry_run": bool(p.get("dry_run"))}
+    try:
+        res = _AB_fa().run(task, ctx, emit=lambda ev: events.append(ev))
+        ok = bool(getattr(res, "ok", False))
+        final = str(getattr(res, "answer", "") or
+                    getattr(res, "note", "") or
+                    getattr(res, "output", "") or "")
+        note = str(getattr(res, "note", "") or "")
+        output = str(getattr(res, "output", "") or "")
+        meta = dict(getattr(res, "meta", {}) or {})
+    except Exception as exc:  # noqa: BLE001
+        ok, final, note, output, meta = False, str(exc)[:300], "fast_lane_error", "", {}
+    ms = int((_t_fa.time() - t0) * 1000)
+    now = _t_fa.time()
+    run = {
+        "id": rid, "task": task, "mode": "dispatch", "kind": "tool",
+        "created": now, "finished_at": now, "status": "done" if ok else "error",
+        "ticket_stage": "done" if ok else "failed", "owner": "sa_fast_lane",
+        "final": final, "answer": final, "output": output,
+        "backend": "actions", "stop_reason": "ok" if ok else "error",
+        "attempts": [{"backend": "actions", "ok": ok, "note": note,
+                      "ms": ms, "cost": 0, "owner": "SA",
+                      "managed_by": "sa", "identity": "SA/actions"}],
+        "plan": {"chain": ["actions"], "chosen": "actions",
+                 "reasons": ["fast_lane_explicit_actions",
+                             "本地执行器直接执行，跳过无关预检"]},
+        "timeline": events[-100:], "dispatch_events": events[-100:],
+        "arch": {"schema": "meta_dgtf.super_agent.architecture.v1",
+                 "run_id": rid, "task": task, "fast_lane": True,
+                 "status": "ok" if ok else "error", "layers": []},
+        "evidence": [{"type": "actions", "ok": ok, "ms": ms,
+                      "parallel": meta.get("hybrid") or {}}],
+        "action_trace_id": "",
+    }
+    try:
+        _sa_async_save(_normalize_sa_run(run))
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        _unified_control_save({"latest": run})
+    except Exception:  # noqa: BLE001
+        pass
+    return {"ok": ok, "run": _normalize_sa_run(run)}
 
 
 def _super_agent_unified_run(payload: dict) -> dict:
@@ -27494,6 +27554,17 @@ class Handler(BaseHTTPRequestHandler):
                 _payload_ur = self._read_json() or {}
             except Exception:
                 _payload_ur = {}
+            # ★ 显式动作清单：本地快车道。动作执行器自带权限/路径校验，
+            #   不需要走 L0-L10 的模型/规划预检；避免 24ms 动作被拖到几十秒。
+            if (isinstance(_payload_ur.get("actions"), list)
+                    and _payload_ur.get("actions")
+                    and not bool(_payload_ur.get("async"))
+                    and not bool(_payload_ur.get("app_runtime"))):
+                try:
+                    return self._json(_sa_fast_actions_run(_payload_ur))
+                except Exception as _exc_fa:  # noqa: BLE001
+                    return self._json({"ok": False, "error": "fast_actions:"
+                                       + str(_exc_fa)[:300]}, 500)
             # ★ 显式云端后端：短任务直接云臂，避免落审计长链。
             try:
                 _task_cl = str(_payload_ur.get("task") or "").strip()

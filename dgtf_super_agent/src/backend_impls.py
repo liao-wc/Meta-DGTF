@@ -223,23 +223,51 @@ class ActionsBackend(BackendPort):
                 return BackendResult(True, answer="", progress=False,
                                      note="没有更多动作")
             acts = [acts[_i]]
+        # 串/并/串并智能调度：只读动作按段并行，写/命令保持串行屏障。
+        # 结果始终按原清单顺序回放，失败语义保持“遇错即停”。
+        from . import hybrid_exec as _hx
+        _tasks = []
+        for _i, _a in enumerate(acts):
+            _op = str((_a or {}).get("op") or "")
+            _par = _op in ep.READ_ONLY_OPS
+            if (_a or {}).get("parallel") is True:
+                _par = True
+            if (_a or {}).get("parallel") is False:
+                _par = False
+            _tasks.append({"index": _i, "action": _a, "parallel": _par})
+
+        def _do_one(_t):
+            _a = _t.get("action") or {}
+            _det = {}
+            _ok, _note = ep.apply_action(
+                root, _a, detail=_det,
+                permission=str(c.get("permission") or "workspace-write"))
+            return {"ok": bool(_ok), "note": _note,
+                    "output": str(_det.get("output") or ""),
+                    "op": str(_a.get("op") or "")}
+
+        _rows = _hx.run_staged(_tasks, _do_one,
+                               max_parallel=int(c.get("parallel_max") or 4))
         notes = []
         outputs = []
-        for a in acts:
-            det = {}
-            ok, note = ep.apply_action(
-                root, a, detail=det,
-                permission=str(c.get("permission") or "workspace-write"))
-            notes.append(note)
-            if det.get("output"):
-                outputs.append(str(det["output"]))
-            emit({"type": "action", "op": str(a.get("op") or ""),
-                  "ok": bool(ok), "note": note})
-            if not ok:
-                return BackendResult(False, note=note, output="\n".join(outputs))
+        _par_n = sum(1 for _t in _tasks if _t.get("parallel"))
+        for _t, _r in zip(_tasks, _rows):
+            _r = _r or {"ok": False, "note": "action_not_run"}
+            _note = str(_r.get("note") or _r.get("error") or "")
+            notes.append(_note)
+            if _r.get("output"):
+                outputs.append(str(_r.get("output")))
+            emit({"type": "action", "op": _r.get("op") or "",
+                  "ok": bool(_r.get("ok")), "note": _note,
+                  "parallel": bool(_t.get("parallel"))})
+            if not _r.get("ok"):
+                return BackendResult(False, note=_note,
+                                     output="\n".join(outputs))
+        _stage = _hx.describe(_tasks)
         return BackendResult(True, answer="\n".join(notes), progress=bool(acts),
-                             note="%d 条动作全部完成" % len(acts),
-                             output="\n".join(outputs))
+                             note="%d 条动作完成（%d 并行/串行混合）" % (
+                                 len(acts), _par_n),
+                             output="\n".join(outputs), meta={"hybrid": _stage})
 
 
 class LocalBackend(BackendPort):

@@ -9508,13 +9508,44 @@ const HOT_RECENT_LIMIT = 12;
 let domainStreak = 0;
 let hotDomains = [];
 
+function _shortHotQuestion(q) {
+  let s = String(q || '').replace(/\s+/g, ' ').trim();
+  if (s.length <= 44) return s;
+  let cut = s.slice(0, 44);
+  const m = cut.match(/^.*[？?。！!；;，,]/);
+  if (m && m[0].length >= 16) cut = m[0];
+  return cut.replace(/[，,、；;：:]$/, '') + '…';
+}
 async function refreshHotTopics() {
   try {
     const r = await api('/api/dsh/hot-topics');
-    if (r && Array.isArray(r.domains)) hotDomains = r.domains.slice(0, 6);
-    if (r && Array.isArray(r.questions) && r.questions.length) {
-      const valid = r.questions.filter(x => x && x.q && x.domain);
-      if (valid.length) hotQuestionPool = valid;
+    /* 热门话题库接口：{items:[{domain,kind,q,...}]}；兼容旧的 {domains,questions}。 */
+    const rawItems = (r && Array.isArray(r.items) && r.items) ||
+      (r && Array.isArray(r.questions) && r.questions) || [];
+    const valid = rawItems.map(function (x) {
+      x = x || {};
+      return {domain: String(x.domain || '热门'),
+        kind: String(x.kind || 'hot'),
+        q: _shortHotQuestion(x.q || x.title || x.question || '')};
+    }).filter(function (x) { return !!x.q; });
+    if (valid.length) hotQuestionPool = valid;
+    if (r && Array.isArray(r.domains) && r.domains.length) {
+      hotDomains = r.domains.slice(0, 6);
+    } else {
+      const seen = {};
+      hotDomains = [];
+      valid.forEach(function (x) {
+        if (!seen[x.domain] && hotDomains.length < 6) {
+          seen[x.domain] = 1; hotDomains.push(x.domain);
+        }
+      });
+    }
+    /* 第一次拿到库数据时，首屏若仍空闲，直接显示一条库内话题。 */
+    const ta = $('#question');
+    if (valid.length && ta && !dshMode && !whisperTimer && !ta.value.trim()
+        && !placeholderShowsQuestion) {
+      applyPlaceholder(pickHotQuestion(), true);
+      placeholderShowsQuestion = true;
     }
   } catch (_) { /* 旧服务进程没有该接口时继续用静态问题池 */ }
 }

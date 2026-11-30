@@ -1842,6 +1842,11 @@ def main() -> int:
           "余额属于云账户" in runner_src
           and "cloud_base()" in runner_src,
           "")
+    check("★ 首屏热门提示取热门话题库 items",
+          "Array.isArray(r.items)" in js
+          and "_shortHotQuestion" in js
+          and "hotQuestionPool = valid" in js,
+          "")
     dash_src = (_app / "dashboard.py").read_text(encoding="utf-8")
     srv_src = (_app / "server.py").read_text(encoding="utf-8")
 
