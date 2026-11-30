@@ -133,14 +133,17 @@ warnings：[]
 
 ```text
 propose：
-  docs/reports/self_iteration_probe_20261130.md
+  docs/reports/self_iteration_merge_probe_20261130.md
   test_cmd: python -c "print('ok')"
   status=pending_approval
-  worktree commit ok
+  iteration_id=iter-20261130-140613-b29091
 
-decide approve=false：
-  status=rejected
-  主工作区未改动
+decide approve=true：
+  status=merged
+  worktree commit=1e618128
+  merge commit=cfcd0bb1
+
+验证：主工作区文件存在，worktree 清理，git clean
 ```
 
 ## 14. 本地回答
