@@ -378,6 +378,14 @@ App 自检：618 PASS / 0 FAIL
 executor 测试 6 passed
 ```
 
+### 自我反馈记忆
+
+```text
+dgtf_memory/self/journal.jsonl
+autonomy_mission 记录 31 条
+最新：读取网页 example.com，done，step=1
+```
+
 ## 停止条件
 
 ```text
