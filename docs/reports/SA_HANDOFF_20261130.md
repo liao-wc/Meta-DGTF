@@ -1,0 +1,66 @@
+# SA App 链路最终交接（2026-11-30 · App 2.16.175）
+
+## 交付状态
+```text
+App：2.16.175（tag v2.16.175）
+warnings：[]
+自主 daemon：running=true，state=tick
+git：main clean，head=b9c8171e（本轮最终提交以最新为准）
+普通模式：未改动（App 2.16.166 已回退）
+```
+
+## 核心实测
+```text
+SA 自我状态：187–197ms，backend=sa_core
+云端短任务：396–729ms，backend=cloud/deepseek-chat
+窗口列举：193ms–1.1s
+窗口最小化/还原：528ms/463ms
+文件读取：795ms
+确认命令：997ms（审计）
+sa-desktop MCP：1.44s（进程内）
+Excel/Word 写读：6.7s/5.7s，verified
+互联网读取：880ms
+自主 mission：12.3s done（只读/模板/通用只读兜底）
+记忆写入：19.5s，notes/autonomy.md +1 行
+mission journal：autonomy_mission seq2532
+feedback：987ms→19ms；autonomy：923ms→10ms
+sessions：118ms / total=10352；search 77ms / total=835
+能力审计：95.8（仅 Douyin 内容缺失，按约束不做）
+```
+
+## 主要修复/改动
+```text
+- SA self_kernel：在线状态优先、动作任务排除
+- SA unified：窗口/文件/Excel/Word/命令/MCP/浏览器回退快路径
+- SA stdin：MCP 20s 浏览器超时
+- 自主 mission：read_file/list_dir、只读命令白名单、确定性只读规划、终态 journal
+- 面板缓存：feedback 5s、autonomy 启动预热
+- 能力审计：winget ffmpeg/jq 识别；安装 python jq
+```
+
+## 已知缺口
+```text
+1. 共享 browser MCP 受控标签页 DOM 仍为空，
+   DOM 点击/输入闭环未完成（已加 20s 超时）。
+2. 非只读/复杂通用规划仍可能慢；
+   显式 actions/模板/常见只读目标已闭环。
+3. self_iteration 的 merge_head 与主仓同步性待审计。
+4. Douyin day2/day3 真实内容按约束不操作。
+```
+
+## 复现命令
+```text
+健康：GET https://127.0.0.1:8765/api/health?t=TOKEN
+SA 状态：POST /api/super_agent/unified/run
+云端：POST 同上，body backend=cloud
+只读 mission：POST /api/agent/mission
+面板：GET /api/sa/feedback?limit=10
+       GET /api/autonomy/status
+审计：MCP sa_capability_audit
+```
+
+## 停止条件
+```text
+按用户要求：余额不足或 09:00 后停止。
+当前时间 08:31；到点只做最终健康确认，不再改代码。
+```
