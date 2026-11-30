@@ -27,8 +27,8 @@
  },
  "desktop_record": {
   "ok": true,
-  "clip_bytes": 708612,
-  "long_bytes": 756136
+  "clip_bytes": 759108,
+  "long_bytes": 789600
  },
  "closed_loop": {
   "ok": true,
@@ -42,7 +42,7 @@
  },
  "desktop_context": {
   "ok": true,
-  "foreground": "Meta-DGTF · 个人工作台 和另外 2 个页面 - Liao - Microsoft​ Edge",
+  "foreground": "app后端设计 — DeepSeek Harness",
   "windows_n": 6
  },
  "evolution": {
@@ -71,14 +71,14 @@
  },
  "hybrid_shared_task": {
   "ok": true,
-  "task_id": "hb-7d27e7dffa",
+  "task_id": "hb-fda24864fe",
   "det": "match",
   "cloud": "match",
-  "cloud_tokens": 684
+  "cloud_tokens": 702
  },
  "hybrid_file": {
   "ok": true,
-  "task_id": "hb-62cef05530",
+  "task_id": "hb-929826270b",
   "det": "match",
   "cloud": "match",
   "reassigned": false

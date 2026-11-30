@@ -1,7 +1,7 @@
 {
  "ok": true,
  "schema": "dgtf.memory_health.v1",
- "at": "2026-12-01T00:39:25+08:00",
+ "at": "2026-12-01T01:04:03+08:00",
  "facts": 247,
  "domains": {
   "self": 76,
@@ -134,7 +134,7 @@
    "value": "100"
   },
   {
-   "count": 18,
+   "count": 19,
    "value": "true"
   },
   {
@@ -146,5 +146,5 @@
    "value": "23"
   }
  ],
- "updated_at": "2026-12-01T00:39:04"
+ "updated_at": "2026-12-01T00:59:12"
 }
