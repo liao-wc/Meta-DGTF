@@ -476,6 +476,15 @@ API /api/sa/local_answer：3.58s，local_hybrid，正确
 UI 日志答案未在可视区域捕获（未完全验收）
 ```
 
+### 本地快答 UI 完整闭环
+
+```text
+点击“本地快答” → 结果框显示
+  local_hybrid · 1708ms
+  你好！有什么问题我可以帮助你吗？
+截图：docs/reports/ui_local_answer_result_20261130.png
+```
+
 ## 停止条件
 
 ```text
