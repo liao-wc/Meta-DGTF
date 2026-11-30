@@ -280,6 +280,13 @@ App 自检：618 PASS / 0 FAIL
 浏览器真实面板点击仍未完成（DOM 为空）
 ```
 
+### local_only 端到端
+
+```text
+App unified run budget_mode=local_only
+11.3s，local_hybrid 4339ms，仅本地 attempt，无云调用，答案正确
+```
+
 ## 停止条件
 
 ```text
