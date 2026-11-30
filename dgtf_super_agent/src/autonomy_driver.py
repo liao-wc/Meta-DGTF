@@ -263,6 +263,16 @@ def _record_mission_outcome(st: dict) -> None:
             "steps_done": int(st.get("steps_done") or st.get("step") or 0),
             "permission": str(st.get("permission") or ""),
         })
+        try:
+            from . import self_messages
+            self_messages.push_sa(
+                "小SA Mission 结果：" + str(st.get("goal") or "")[:160]
+                + " → " + str(st.get("status") or "")
+                + ("（" + str(st.get("stop_reason") or "") + "）"
+                   if st.get("stop_reason") else ""),
+                kind="mission", refs=[str(st.get("mission_id") or "")])
+        except Exception:  # noqa: BLE001
+            pass
     except Exception:  # noqa: BLE001
         pass
 

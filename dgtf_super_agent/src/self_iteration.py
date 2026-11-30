@@ -31,6 +31,16 @@ def _now() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%S")
 
 
+def _push_feedback(text: str, kind: str = "self_iteration", refs=None) -> None:
+    """所有自我迭代反馈统一进入 SA 发给用户的消息框。"""
+    try:
+        from . import self_messages
+        self_messages.push_sa(str(text or "")[:4000], kind=kind,
+                              refs=refs or [])
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _ensure(root: Path) -> Path:
     d = Path(root) / "dgtf_memory" / "self" / "iterations"
     d.mkdir(parents=True, exist_ok=True)
@@ -195,6 +205,9 @@ def propose(root=None, hypothesis: str = "", changes=None,
            "approval_id": approval.get("approval_id", ""),
            "main_head_before": manager.head(), "label": str(label or "")[:100]}
     _save(root, rec)
+    _push_feedback("小SA 提出了一个自我迭代候选，已通过测试并等待你批准："
+                   + hypothesis[:200] + "（" + iid + "）",
+                   refs=[iid, "pending_approval"])
     try:
         from . import self_kernel
         self_kernel.append_journal({"type": "self_iteration",
@@ -224,6 +237,9 @@ def decide(root=None, iteration_id: str = "", approve: bool = False,
         rec["decided_at"] = _now()
         rec["decided_by"] = str(decided_by)
         _save(root, rec)
+        _push_feedback("小SA 的自我迭代被拒绝，worktree 已丢弃："
+                       + str(rec.get("hypothesis") or "")[:200],
+                       refs=[iteration_id, "rejected"])
         return {"ok": True, "iteration": rec, "approval": ap}
     merged = manager.merge(rec.get("worktree") or {}, "self-iteration merge: " + str(rec.get("hypothesis") or "")[:80])
     if not merged.get("ok"):
@@ -232,6 +248,9 @@ def decide(root=None, iteration_id: str = "", approve: bool = False,
         rec["error"] = str(merged.get("output") or "")[:1500]
         rec["decided_at"] = _now()
         _save(root, rec)
+        _push_feedback("小SA 自我迭代合并失败，已保留失败信息："
+                       + str(rec.get("hypothesis") or "")[:200],
+                       refs=[iteration_id, "merge_failed"])
         return {"ok": False, "error": "merge_failed", "iteration": rec, "merge": merged}
     head = manager.head()
     rec["status"] = "merged"
@@ -240,6 +259,9 @@ def decide(root=None, iteration_id: str = "", approve: bool = False,
     rec["decided_by"] = str(decided_by)
     _save(root, rec)
     manager.discard(rec.get("worktree") or {})
+    _push_feedback("小SA 的自我迭代已合并：" + str(rec.get("hypothesis") or "")[:200]
+                   + "（merge " + str(head)[:12] + "）",
+                   refs=[iteration_id, "merged"])
     try:
         from . import self_kernel
         self_kernel.append_journal({"type": "self_iteration", "iteration_id": iteration_id,

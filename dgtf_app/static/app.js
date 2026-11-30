@@ -16213,7 +16213,7 @@ function agentRenderAutopilot() {
   const cg = (dshGuardStatus && dshGuardStatus.chief_guardian) || null;
   const chiefOn = cg ? cg.enabled !== false : true;
   const bothOn = !!dshGuardOn && chiefOn;
-  b.textContent = 'Super Agent守护：' + (bothOn ? '开' : '关');
+  b.textContent = 'SA守护自检：' + (bothOn ? '开' : '关');
   b.classList.toggle('on', bothOn);
   const iv = dshGuardStatus && dshGuardStatus.interval
     ? Math.round(Number(dshGuardStatus.interval) / 60) + ' 分钟' : '10 分钟';
@@ -16221,8 +16221,8 @@ function agentRenderAutopilot() {
     ? ('；SA 总守护：' + (cg.online ? '运行中' : (cg.enabled ? '启动中' : '已停')))
     : '';
   b.dataset.tip = bothOn
-    ? ('Super Agent守护运行中：DSH 按 ' + iv + ' 周期执行巡检；高风险留人工' + chiefTip)
-    : ('开启 Super Agent守护：同时启动 SA 总守护，DSH 自动巡检；高风险留人工' + chiefTip);
+    ? ('SA守护自检运行中：本地自检默认 120 秒；DSH 深度巡检按 ' + iv + ' 周期；高风险留人工' + chiefTip)
+    : ('开启 SA守护自检：本地 120 秒自检 + DSH 深度巡检；所有反馈进入 SA 发给我的消息' + chiefTip);
   b.setAttribute('aria-pressed', bothOn ? 'true' : 'false');
 }
 
@@ -18489,10 +18489,6 @@ initDgtfAgentConfig();
       dshGuardStatus = r || null;
       dshGuardOn = !!(r && r.enabled);
       const ivMin = Math.max(1, Math.round(Number((r && r.interval) || 600) / 60));
-      if (enable) {
-        try { await newDshCurrentConversation('Super Agent守护', {silent: true}); }
-        catch (ne) { agentLogAction('Super Agent守护会话', '创建失败：' + ne.message, false); }
-      }
       agentRenderAutopilot();
       refreshDshLibraries();
       const _cg = (r && r.chief_guardian) || null;
@@ -18501,10 +18497,10 @@ initDgtfAgentConfig();
         : '';
       const msg = $('#agent-msg');
       if (msg) msg.textContent = enable
-        ? ('Super Agent守护已开启：按 ' + ivMin + ' 分钟周期巡检，DSH 执行；安全提案自动修复，高风险留人工' + _chiefText)
-        : ('Super Agent守护已关闭' + _chiefText);
-      agentLogAction('Super Agent守护', enable
-        ? ('已开启（' + ivMin + ' 分钟巡检 + 安全提案自动修复 + SA总守护）')
+        ? ('SA守护自检已开启：本地 120 秒自检；DSH 深度巡检按 ' + ivMin + ' 分钟；所有反馈进入 SA 发给我的消息' + _chiefText)
+        : ('SA守护自检已关闭' + _chiefText);
+      agentLogAction('SA守护自检', enable
+        ? ('已开启（本地 120 秒自检 + DSH ' + ivMin + ' 分钟深度巡检 + 全部反馈入消息框）')
         : ('已关闭（含 SA总守护）' + _chiefText), true);
     } catch (e) {
       const msg = $('#agent-msg');

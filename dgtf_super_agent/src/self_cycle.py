@@ -34,6 +34,17 @@ def run(light: bool = True) -> dict:
             summary = self_feedback.consolidate()
         except Exception as exc:  # noqa: BLE001
             summary = {"ok": False, "error": str(exc)[:200]}
+    try:
+        from . import self_messages
+        _acts = [str(a.get("title") or a.get("id") or "")
+                 for a in (actions.get("actions") or [])][:5]
+        self_messages.push_sa(
+            "小SA 自检完成：审计分 " + str(audit.get("score"))
+            + "，写入事实 " + str(n) + " 条；待办 "
+            + ("、".join(_acts) if _acts else "无") + "。",
+            kind="self_cycle", refs=["self_cycle"])
+    except Exception:  # noqa: BLE001
+        pass
     return {"ok": True, "schema": "dgtf.self_cycle.v1",
             "at": time.strftime("%Y-%m-%dT%H:%M:%S"),
             "audit": audit, "facts_written": n, "facts_error": err,

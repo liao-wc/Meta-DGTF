@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.204"
+APP_VERSION = "2.16.205"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1556,10 +1556,10 @@ def _autopilot_cycle(force=False):
     _AUTOPILOT["guard_cycles"] = int(_AUTOPILOT.get("guard_cycles") or 0) + 1
     _gc = _AUTOPILOT["guard_cycles"]
     if _guard_actions:
-        _sa_guard_feedback("；".join(_guard_actions)[:1200])
+        _sa_guard_feedback("；".join(_guard_actions)[:1200], kind="SA守护自检")
     elif _gc % 5 == 0:
-        _sa_guard_feedback("守护巡检已完成 %d 轮；当前没有需要自动修复的提案。"
-                           % _gc)
+        _sa_guard_feedback("SA 守护自检已完成 %d 轮（120 秒本地自检，非 DSH 深度巡检）；当前没有需要自动修复的提案。"
+                           % _gc, kind="SA守护自检")
 
 
 def _autopilot_loop():
@@ -1690,8 +1690,8 @@ def _autopilot_start(interval=None, knowledge_every=None, start_daemon=True):
         _AUTOPILOT["thread"] = th
         th.start()
     try:
-        _sa_guard_feedback("已开启 Super Agent 守护：%s 秒巡检、所有提案自动确认/修复，高风险留人工。"
-                           % int(cfg.get("interval") or 120), kind="SA守护启动")
+        _sa_guard_feedback("已开启 SA 守护自检：%s 秒本地自检（不是 DSH 深度巡检）；所有提案自动确认/修复，高风险留人工。"
+                           % int(cfg.get("interval") or 120), kind="SA守护自检")
     except Exception:
         pass
     return _autopilot_status() | {"ok": True, "daemon_start": st}
@@ -12209,6 +12209,14 @@ def _dsh_guard_loop(stop_event):
             rec["completion_status"] = str(_rc.get("status") or "completed")
             rec["completion_report"] = str(_rc.get("report") or "")
             rec["last_result"] = "上一轮巡检已完成（回执 " + _pending + "）"
+            try:
+                _sa_guard_feedback("DSH 深度巡检完成：" + _pending
+                                   + " · " + str(_rc.get("status") or "completed")
+                                   + (" · " + str(_rc.get("report") or "")
+                                      if _rc.get("report") else ""),
+                                   kind="DSH 深度巡检")
+            except Exception:
+                pass
             rec["pending_dispatch"] = ""
             _pending = ""
             try:
@@ -12220,6 +12228,11 @@ def _dsh_guard_loop(stop_event):
             rec["last_error"] = "guard receipt timeout " + _pending
             rec["pending_dispatch"] = ""
             _pending = ""
+            try:
+                _sa_guard_feedback("DSH 深度巡检回执超时，已重新排队：" + _pending,
+                                   kind="DSH 深度巡检")
+            except Exception:
+                pass
             try:
                 _dsh_guard_save(rec)
             except Exception:
@@ -12339,6 +12352,12 @@ def _dsh_guard_loop(stop_event):
             try:
                 res = _dsh_prompt_session(_guard_sid, task, mode="queue")
                 rec["last_result"] = "已派发 " + dispatch_id + "（专用守护会话 " + _guard_sid[:24] + "，排队执行），等待完成回执"
+                try:
+                    _sa_guard_feedback("DSH 深度巡检已派发：" + dispatch_id
+                                       + "（专用会话 " + _guard_sid[:18] + "）",
+                                       kind="DSH 深度巡检")
+                except Exception:
+                    pass
                 rec["last_dispatch_at"] = now
                 rec["pending_dispatch"] = dispatch_id
                 rec["next_due_at"] = now + _interval
@@ -12349,6 +12368,11 @@ def _dsh_guard_loop(stop_event):
                 rec["last_result"] = "巡检任务提交失败"
                 rec["pending_dispatch"] = ""
                 rec["last_error"] = str(exc)
+                try:
+                    _sa_guard_feedback("DSH 深度巡检派发失败：" + str(exc)[:300],
+                                       kind="DSH 深度巡检")
+                except Exception:
+                    pass
         try:
             _dsh_guard_save(rec)
         except Exception:
