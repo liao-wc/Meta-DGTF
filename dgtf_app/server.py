@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.216"
+APP_VERSION = "2.16.217"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -24774,6 +24774,19 @@ class Handler(BaseHTTPRequestHandler):
                             _SA_UNIFIED_STATUS_CACHE.get("t") or 0) < 2):
                     return self._json(_SA_UNIFIED_STATUS_CACHE["val"])
                 if not _rid_q and not _SA_UNIFIED_STATUS_CACHE.get("val"):
+                    # 冷启动：先把控制文件里的 latest 直接返回（毫秒级），
+                    # 健康聚合由后台补全；不要给用户一个空的 warming 面板。
+                    try:
+                        _ctrl0 = _unified_control_load() or {}
+                        _lat0 = _ctrl0.get("latest") or {}
+                        if _lat0:
+                            return self._json({
+                                "ok": True, "latest": _lat0,
+                                "runs": list(_ctrl0.get("runs") or [])[-12:],
+                                "warming": True,
+                                "warming_note": "fast_control_latest"})
+                    except Exception:  # noqa: BLE001
+                        pass
                     # 冷缓存时秒回占位，避免首个轮询被全量聚合/文件锁拖到超时；
                     # 后台线程计算一次后填缓存。
                     if not _SA_STATUS_WARMING.get("v"):

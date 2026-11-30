@@ -2672,7 +2672,7 @@ def main() -> int:
           and "capability_pareto" in js,
           "")
     check("SA 可视化刷新/过滤/导出交互",
-          'id="sa-viz-auto"' in html and 'id="sa-viz-jobs-filter"' in html
+          'id="sa-viz-refresh"' in html and 'id="sa-viz-jobs-filter"' in html
           and 'id="sa-viz-export"' in html
           and "exportSaVizSnapshot" in js
           and "scheduleSaVizRefresh" in js,
@@ -2771,7 +2771,7 @@ def main() -> int:
           and "SA可视化" in html,
           "")
     check("SA 可视化主屏快捷入口",
-          'id="viz-quick-btn"' in html,
+          'id="sa-viz-toggle"' in html and 'data-agent-tab="12"' in html,
           "")
     check("SA 可视化无侧边栏入口",
           'data-sheet="sa-viz"' not in html,
