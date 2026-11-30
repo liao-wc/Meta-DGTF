@@ -22281,6 +22281,39 @@ async function saveHumanConfirmations() {
         daily_cap: rec ? cap : 0, permission: perm, allow_write: allowW,
         actions: actions});
     });
+    /* ★ 快动作：本地确定性 Mission 预设（只填参数，不自动执行）。 */
+    const _missionPresets = {
+      status: {goal: '检查本机 SA 运行状态并报告', actions: [{op: 'status_probe'}]},
+      window: {goal: '列出当前可见窗口标题', actions: [{op: 'window_list'}]},
+      process: {goal: '列出当前运行的进程', actions: [{op: 'process_list'}]},
+      disk: {goal: '检查系统磁盘剩余空间并报告', actions: [{op: 'disk_probe'}]},
+      system: {goal: '检查当前 CPU 和内存使用情况', actions: [{op: 'system_probe'}]},
+      latest: {goal: '读取最新验收文档并总结前几行', actions: []}
+    };
+    document.querySelectorAll('.sa-mission-preset').forEach(function (btn) {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', function () {
+        const key = btn.getAttribute('data-sa-mission-preset') || '';
+        const preset = _missionPresets[key];
+        if (!preset) return;
+        const goalEl = document.querySelector('#sa-mission-goal');
+        const actEl = document.querySelector('#sa-mission-actions');
+        const permEl = document.querySelector('#sa-mission-perm');
+        const awEl = document.querySelector('#sa-mission-allow-write');
+        const stepsEl = document.querySelector('#sa-mission-steps');
+        const log = document.querySelector('#sa-mission-log');
+        const out = document.querySelector('#sa-mission-preview-out');
+        if (goalEl) goalEl.value = preset.goal;
+        if (actEl) actEl.value = JSON.stringify(preset.actions || []);
+        if (permEl) permEl.value = 'read-only';
+        if (awEl) awEl.checked = false;
+        if (stepsEl) stepsEl.value = '1';
+        document.querySelectorAll('#sa-mission-dry,#sa-mission-plan,#sa-mission-approval').forEach(function (x) { x.checked = false; });
+        if (out) out.textContent = '';
+        if (log) log.textContent = '已载入快动作「' + btn.textContent + '」· 本地只读 · 点「开始」执行';
+      });
+    });
     const bind = (sel, act) => {
       const el = document.querySelector(sel);
       if (el) el.addEventListener('click', () => missionAction(act));

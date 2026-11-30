@@ -215,9 +215,23 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     #   frugal  = 能用免费/本地就不花钱（成本优先）
     #   balanced= 质量与成本平衡（默认，remote 居首）
     #   premium = 质量优先（复杂/关键任务，可接受更贵）
-    _mode = str(c.get("budget_mode") or "").strip().lower()
-    if _mode not in ("frugal", "balanced", "premium"):
+    _mode = str(c.get("budget_mode")
+                or os.getenv("DGTF_BUDGET_MODE", "")
+                or "").strip().lower()
+    if _mode not in ("frugal", "balanced", "premium", "local_first"):
         _mode = "balanced"
+    # 本地权重：local_first 下把本地动作/引擎/任务/本地模型整体提前；
+    # 显式云端/远程后端不受影响（build_plan 前面的 prefer/显式分支优先）。
+    _local_bonus = 0.0
+    if _mode == "local_first":
+        try:
+            _local_bonus = float(c.get("local_bonus")
+                                 or os.getenv("DGTF_LOCAL_BONUS", "2.0"))
+        except (TypeError, ValueError):
+            _local_bonus = 2.0
+    _LOCAL_NAMES = ("actions", "planned_actions", "engine", "mission", "local")
+    _BONUS_NAME = {"actions": 4.0, "planned_actions": 4.0,
+                   "engine": 2.0, "mission": 2.0, "local": 2.0}
     _offpeak = None
     try:
         from .official_tools import is_offpeak as _is_off
@@ -250,6 +264,11 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
             # 质量降序优先，同质量再比成本；本地同样垫底
             _low = 1 if b.name in ("mission", "local") else 0
             score = (_low, 0 if b.name == preferred else 1, -q, cost, b.name)
+        elif _mode == "local_first":
+            # 本地优先：本地动作/引擎/任务/本地模型加权；显式 preferred 仍最前。
+            _bonus = _BONUS_NAME.get(b.name, 0.0) * _local_bonus
+            score = (0 if b.name == preferred else 1, -(q + _bonus),
+                     cost, b.name)
         else:
             # balanced：本地垫底 —— 本机只有 0.5B，任何模式下都不该抢在
             # 能真正执行的执行器前面。
@@ -271,7 +290,13 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     #   原来 chain 恒按 primary + backup 合并（工具任务优先 KIND_TOOLS/HYBRID），
     #   于是 `deepseek_web`（COST_FREE，但 kind=CHAT）永远排在付费后端后面，
     #   frugal 也就省不下钱。这里在 frugal 下**按纯成本重排** primary+backup。
-    if _mode == "frugal":
+    if _mode == "local_first":
+        # 全链统一按本地加权排序；本地动作/引擎优先，云端兜底。
+        chain = []
+        for b in sorted(primary + backup, key=_order):
+            if b.name not in chain:
+                chain.append(b.name)
+    elif _mode == "frugal":
         # 注意：KIND_HYBRID 会同时落进 primary 和 backup，
         # 直接用列表推导会产生重复项（实测 `dsh → dsh`），必须去重。
         chain = []
