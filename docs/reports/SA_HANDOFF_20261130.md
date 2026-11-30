@@ -183,6 +183,18 @@ App UI 真实发送：
   保留 App/Bing/DeepSeek 用户页。
 ```
 
+### 系统资源 Mission
+
+```text
+system_probe：
+  “检查当前 CPU 和内存使用情况” → 12.3s done
+  输出 CPU 42.7%；内存 20.84/31.88GB（65.4%）
+
+已具备的确定性 Mission 动作：
+  status_probe / window_list / process_list /
+  disk_probe / system_probe / latest-report / write_file
+```
+
 ## 停止条件
 
 ```text
