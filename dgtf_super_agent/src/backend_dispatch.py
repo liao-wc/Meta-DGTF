@@ -239,7 +239,8 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     _mode = str(c.get("budget_mode")
                 or _cfg("DGTF_BUDGET_MODE", "")
                 or "").strip().lower()
-    if _mode not in ("frugal", "balanced", "premium", "local_first"):
+    if _mode not in ("frugal", "balanced", "premium", "local_first",
+                     "local_only"):
         _mode = "balanced"
     # 本地权重：local_first 下把本地动作/引擎/任务/本地模型整体提前；
     # 显式云端/远程后端不受影响（build_plan 前面的 prefer/显式分支优先）。
@@ -290,8 +291,9 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
             # 质量降序优先，同质量再比成本；本地同样垫底
             _low = 1 if b.name in ("mission", "local") else 0
             score = (_low, 0 if b.name == preferred else 1, -q, cost, b.name)
-        elif _mode == "local_first":
-            # 本地优先：本地动作/引擎/任务/本地模型加权；显式 preferred 仍最前。
+        elif _mode in ("local_first", "local_only"):
+            # 本地优先/仅本地：本地动作/引擎/任务/本地模型加权。
+            # local_only 在链组装阶段再做过滤，这里共用权重。
             _bonus = _BONUS_NAME.get(b.name, 0.0) * _local_bonus
             if b.name == "local_hybrid" and want_tools:
                 _bonus = 0.0  # 纯本地 chat 后端不抢工具任务
@@ -318,10 +320,22 @@ def plan(task: str, ctx: dict, registry: BackendRegistry) -> dict:
     #   原来 chain 恒按 primary + backup 合并（工具任务优先 KIND_TOOLS/HYBRID），
     #   于是 `deepseek_web`（COST_FREE，但 kind=CHAT）永远排在付费后端后面，
     #   frugal 也就省不下钱。这里在 frugal 下**按纯成本重排** primary+backup。
-    if _mode == "local_first":
+    if _mode == "local_only":
+        _LOCAL_ONLY = ("actions", "planned_actions", "engine", "mission",
+                       "local", "local_hybrid")
+        chain = []
+        for b in sorted(primary + backup, key=_order):
+            if b.name == "local_hybrid" and want_tools:
+                continue
+            if b.name in _LOCAL_ONLY and b.name not in chain:
+                chain.append(b.name)
+        reasons.append("local_only：仅本地后端 " + ",".join(chain))
+    elif _mode == "local_first":
         # 全链统一按本地加权排序；本地动作/引擎优先，云端兜底。
         chain = []
         for b in sorted(primary + backup, key=_order):
+            if b.name == "local_hybrid" and want_tools:
+                continue
             if b.name not in chain:
                 chain.append(b.name)
     elif _mode == "frugal":
