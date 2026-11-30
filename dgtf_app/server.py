@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.184"
+APP_VERSION = "2.16.185"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -26792,6 +26792,30 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc)[:200]}, 500)
         # ★ 语音：TTS 朗读 / ASR 录音转文字（官方 /v1/tools/tts|asr）
+        if p == "/api/sa/local_answer":
+            if not self._guard():
+                return
+            try:
+                _la = self._read_json() or {}
+                _laq = str(_la.get("question") or "").strip()
+                if not _laq:
+                    return self._json({"ok": False,
+                                       "error": "question_required"}, 400)
+                _t0_la = time.time()
+                from dgtf_super_agent.src.backend_impls import (
+                    LocalHybridBackend as _LHB_la)
+                _lr = _LHB_la().run(_laq, {})
+                _lans = str(getattr(_lr, "answer", "") or "").strip()
+                _lok = bool(getattr(_lr, "ok", False) and _lans)
+                return self._json({
+                    "ok": _lok, "answer": _lans,
+                    "backend": "local_hybrid",
+                    "note": str(getattr(_lr, "note", "") or ""),
+                    "ms": int((time.time() - _t0_la) * 1000),
+                    "question": _laq[:500]})
+            except Exception as _exc_la:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_exc_la)[:300]}, 500)
         if p == "/api/sa/tts":
             try:
                 _tp = self._read_json() or {}
