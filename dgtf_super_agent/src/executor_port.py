@@ -141,6 +141,13 @@ MAX_CONTENT = 65536
 ACTION_OPS = ("read_file", "write_file", "append_file", "mkdir",
               "edit_file", "copy_file", "delete_file", "run_cmd")
 READ_ONLY_OPS = ("read_file",)
+READ_ONLY_CMD_PREFIXES = (
+    ("git", ("status",)), ("git", ("rev-parse",)),
+    ("git", ("ls-files",)), ("git", ("log",)), ("git", ("show",)),
+    ("git", ("diff", "--stat")), ("git", ("diff", "--name-only")),
+    ("python", ("--version",)), ("py", ("--version",)),
+    ("node", ("--version",)),
+)
 
 
 # ── 跑命令（run_cmd）────────────────────────────────────────────────
@@ -456,6 +463,27 @@ def validate_action(action: dict, allow_roots=ALLOW_ROOTS) -> tuple:
     return True, ""
 
 
+def is_read_only_action(action: dict) -> bool:
+    """True only for pure-read actions (read_file / safe run_cmd)."""
+    if not isinstance(action, dict):
+        return False
+    op = str(action.get("op") or "")
+    if op in READ_ONLY_OPS:
+        return True
+    if op != "run_cmd":
+        return False
+    ok, _why, argv = resolve_cmd(action)
+    if not ok or not argv:
+        return False
+    prog = argv[0].replace("\\", "/").split("/")[-1].lower()
+    if prog.endswith(".exe"):
+        prog = prog[:-4]
+    for name, prefix in READ_ONLY_CMD_PREFIXES:
+        if prog == name and tuple(argv[1:1 + len(prefix)]) == prefix:
+            return True
+    return False
+
+
 def apply_action(root, action: dict, detail: dict = None,
                  permission: str = "workspace-write") -> tuple:
     """执行一条已校验的动作。返回 (ok, note)。
@@ -464,9 +492,8 @@ def apply_action(root, action: dict, detail: dict = None,
     其它动作不碰它 —— 老调用点一个都不用改。
     """
     from pathlib import Path as _P
-    _op_perm = str((action or {}).get("op") or "")
     if (str(permission or "") == "read-only"
-            and _op_perm not in READ_ONLY_OPS):
+            and not is_read_only_action(action or {})):
         return False, "read_only_permission"
     ok, why = validate_action(action)
     if not ok:
