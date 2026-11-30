@@ -462,7 +462,11 @@ def continuity_snapshot() -> dict:
 def refresh_state() -> dict:
     data = load_state()
     data["identity"]["version"] = _app_version() or data["identity"].get("version", "")
+    # 20261130：小SA 与自我模型合并为单一身份；旧状态迁移到新显示名/身份名。
     data["identity"].setdefault("display_name", "小SA")
+    if str(data["identity"].get("name") or "") in (
+            "", "SA", "Meta-DGTF Super Agent"):
+        data["identity"]["name"] = "小SA"
     data["capabilities"] = capabilities()
     data["goals"] = _goal_snapshot()
     data["skills"] = _skills_snapshot()
@@ -676,7 +680,7 @@ def answer_query(text: str) -> dict:
         ans = ("我是 %s。我的身体是本机 Windows 电脑上的 App + DSH + 工具层，"
                "当前版本 %s；我是一个功能性自我模型，不声称主观意识。"
                "我可以执行命令/文件/桌面/浏览器/远程控制，但破坏性动作需要批准。"
-               % (ident.get("name") or "Meta-DGTF Super Agent",
+               % (ident.get("display_name") or ident.get("name") or "小SA",
                   ident.get("version") or "unknown"))
         return {"handled": True, "kind": "identity", "answer": ans,
                 "evidence": [str(STATE_PATH)]}
