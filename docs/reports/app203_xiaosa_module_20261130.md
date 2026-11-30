@@ -18,3 +18,11 @@
 - identity.name=小SA，display_name=小SA
 - 小SA 状态同时返回 mission 与 iterations
 - 自我迭代预算剩余 12/20；最近一次状态 merged
+## 实机验证（App 2.16.203）
+
+```text
+/api/xiaosa/status：ok=true, module=xiaosa, identity=小SA, iterations=8, mission ok=true
+/api/self/status 兼容：ok=true, identity=小SA
+UI：小SA · 自我状态 身份：小SA · 版本 2.16.203 · 能力 48/49
+自我状态区块位于小SA tab 内：true
+```
