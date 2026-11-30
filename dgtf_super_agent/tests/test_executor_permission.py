@@ -36,6 +36,24 @@ class TestExecutorPermission(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("read_only", note)
 
+    def test_read_only_allows_status_probe(self):
+        import json as _json
+        import time as _time
+        with tempfile.TemporaryDirectory() as td:
+            mem = Path(td) / "dgtf_memory" / "autonomy"
+            mem.mkdir(parents=True, exist_ok=True)
+            (mem / "daemon_heartbeat.json").write_text(_json.dumps(
+                {"ts": _time.time(), "ticks": 7}), encoding="utf-8")
+            (mem / "guardian_heartbeat.json").write_text(_json.dumps(
+                {"ts": _time.time(), "ticks": 9}), encoding="utf-8")
+            det = {}
+            ok, note = executor_port.apply_action(
+                td, {"op": "status_probe"}, detail=det,
+                permission="read-only")
+        self.assertTrue(ok, note)
+        self.assertIn("daemon", note)
+        self.assertIn("SA 状态", det.get("output", ""))
+
     def test_workspace_write_allows_mkdir(self):
         with tempfile.TemporaryDirectory() as td:
             ok, note = executor_port.apply_action(

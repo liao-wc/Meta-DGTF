@@ -138,9 +138,10 @@ class AutonomousExecutor(ExecutorPort):
 
 ALLOW_ROOTS = ("tmp/", "dgtf_memory/")
 MAX_CONTENT = 65536
-ACTION_OPS = ("read_file", "list_dir", "write_file", "append_file",
-              "mkdir", "edit_file", "copy_file", "delete_file", "run_cmd")
-READ_ONLY_OPS = ("read_file", "list_dir")
+ACTION_OPS = ("read_file", "list_dir", "status_probe", "write_file",
+              "append_file", "mkdir", "edit_file", "copy_file",
+              "delete_file", "run_cmd")
+READ_ONLY_OPS = ("read_file", "list_dir", "status_probe")
 READ_ONLY_EXTRA_ROOTS = ("docs/",)
 READ_ONLY_CMD_PREFIXES = (
     ("git", ("status",)), ("git", ("rev-parse",)),
@@ -426,10 +427,12 @@ def validate_action(action: dict, allow_roots=ALLOW_ROOTS) -> tuple:
     op = str(action.get("op") or "").strip()
     if op not in ACTION_OPS:
         return False, "op 不在白名单：%s" % (op or "(空)")
-    if op == "run_cmd":
-        # 命令没有 path，规则完全不同：白名单 + 超时，不做路径检查
-        okc, whyc, _argv = resolve_cmd(action)
-        return (True, "") if okc else (False, whyc)
+    if op in ("run_cmd", "status_probe"):
+        # 这两类没有 path；run_cmd 另走命令白名单。
+        if op == "run_cmd":
+            okc, whyc, _argv = resolve_cmd(action)
+            return (True, "") if okc else (False, whyc)
+        return True, ""
     path = str(action.get("path") or "").strip().replace("\\", "/")
     if not path:
         return False, "path 为空"
@@ -505,6 +508,31 @@ def apply_action(root, action: dict, detail: dict = None,
     if str(action.get("op") or "") == "run_cmd":
         return run_cmd(root, action, detail=detail)
     base = _P(root).resolve()
+    if str(action.get("op") or "") == "status_probe":
+        import json as _json_st
+        import time as _time_st
+        _mem = base / "dgtf_memory" / "autonomy"
+        def _load_hb(_name):
+            try:
+                _d = _json_st.loads((_mem / _name).read_text(encoding="utf-8"))
+                _age = round(_time_st.time() - float(_d.get("ts") or 0), 1)
+                return _d, _age
+            except Exception:  # noqa: BLE001
+                return {}, None
+        _d, _age = _load_hb("daemon_heartbeat.json")
+        _g, _gage = _load_hb("guardian_heartbeat.json")
+        _summary = ("SA 状态：autonomy daemon 心跳 %s 秒前（ticks=%s），"
+                    "guard 心跳 %s 秒前（ticks=%s）"
+                    % (_age if _age is not None else "?",
+                       _d.get("ticks"),
+                       _gage if _gage is not None else "?",
+                       _g.get("ticks")))
+        if detail is not None:
+            detail["text"] = _summary
+            detail["output"] = _summary
+            detail["daemon_heartbeat_age"] = _age
+            detail["guard_heartbeat_age"] = _gage
+        return True, _summary
     if str(action.get("op") or "") == "list_dir":
         target_ld = (base / str(action["path"]).replace("\\", "/")).resolve()
         try:

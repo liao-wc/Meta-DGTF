@@ -411,6 +411,9 @@ def _inline_readonly_actions(goal: str) -> list:
         acts.append({"op": "read_file", "path": m.group(1)})
     if ("git" in g.lower() or "工作区" in g) and "状态" in g:
         acts.append({"op": "run_cmd", "cmd": "git status --short"})
+    if __import__("re").search(
+            r"(运行状态|在线状态|健康|daemon|守护|系统状态)", g):
+        acts.append({"op": "status_probe"})
     return acts
 
 
