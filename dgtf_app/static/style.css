@@ -8665,3 +8665,40 @@ html body .app-logo:hover{
 .mem-only-failed input{accent-color:#7CC4E8}
 #dnt-status.stale,#sa-viz-mem-status.stale{color:#F5D48A !important}
 #env-info .dot.warn{background:#F5C453 !important;box-shadow:0 0 0 3px rgba(245,196,83,.18),0 0 8px rgba(245,196,83,.7) !important}
+
+/* ── 深色星空：流星（只在首屏空闲，不压内容；尊重 reduced-motion）── */
+#meteor-field{
+  position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden;
+  opacity:0; transition:opacity .6s ease;
+}
+body.stage-empty:not(.panel-open):not(.drawer-open) #meteor-field{opacity:1}
+#meteor-field .meteor{
+  position:absolute; width:150px; height:1.6px; border-radius:999px;
+  transform-origin:100% 50%;
+  background:linear-gradient(90deg,
+    rgba(255,255,255,0) 0%,
+    rgba(178,214,255,.08) 28%,
+    rgba(198,226,255,.72) 74%,
+    rgba(255,255,255,.98) 100%);
+  filter:drop-shadow(0 0 4px rgba(160,205,255,.75));
+  opacity:0; will-change:transform,opacity;
+  animation:meteorFall 8.6s linear infinite;
+}
+#meteor-field .meteor::after{
+  content:""; position:absolute; right:-1px; top:50%; width:3.4px; height:3.4px;
+  border-radius:50%; background:#fff; transform:translateY(-50%);
+  box-shadow:0 0 8px 2px rgba(185,222,255,.92), 0 0 18px 4px rgba(110,170,255,.35);
+}
+#meteor-field .m1{top:10%; right:11%; width:170px; animation-delay:.8s;}
+#meteor-field .m2{top:27%; right:34%; width:108px; animation-duration:11.4s; animation-delay:4.2s;}
+#meteor-field .m3{top:5%; right:58%; width:210px; animation-duration:14.2s; animation-delay:8.1s;}
+@keyframes meteorFall{
+  0%{opacity:0; transform:translate3d(0,0,0) rotate(150deg) scaleX(.35);}
+  5%{opacity:.95;}
+  26%{opacity:.72; transform:translate3d(-170px,112px,0) rotate(150deg) scaleX(1);}
+  42%,100%{opacity:0; transform:translate3d(-430px,286px,0) rotate(150deg) scaleX(1);}
+}
+@media (prefers-reduced-motion: reduce){
+  #meteor-field{display:none !important}
+}
+

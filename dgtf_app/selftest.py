@@ -1857,6 +1857,11 @@ def main() -> int:
           and "recentHotQuestions = [];" in js
           and "库中已删除的题不会残留" in js,
           "")
+    check("★ 深色星空流星层",
+          'id="meteor-field"' in html
+          and "@keyframes meteorFall" in css
+          and "prefers-reduced-motion: reduce" in css,
+          "")
     dash_src = (_app / "dashboard.py").read_text(encoding="utf-8")
     srv_src = (_app / "server.py").read_text(encoding="utf-8")
 

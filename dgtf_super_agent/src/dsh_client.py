@@ -213,6 +213,30 @@ def new_session():
     return _post("/api/dsh/sessions/new", {}, timeout=30)
 
 
+def _headless_isolated(task, timeout=120, permission="read-only"):
+    """DSH Web RPC 忙时的独立执行兜底：本机 dsh headless CLI。
+
+    不占用当前 DSH GUI 会话；仍由 SA 发起、结果归 SA。
+    """
+    to = max(20, min(240, int(timeout or 120)))
+    d = _post("/api/dsh/headless/run", {
+        "task": str(task or "")[:8000], "timeout": to,
+        "permission": str(permission or "read-only"),
+        "effort": "low"}, timeout=to + 30, retries=1)
+    if not d.get("ok") or not str(d.get("text") or "").strip():
+        raise RuntimeError("dsh_headless_failed: " + str(
+            d.get("error") or "empty_answer")[:300])
+    sid = str(d.get("session_id") or "headless-" + str(int(time.time())))
+    txt = str(d.get("text") or "").strip()
+    drec = _save_trace(sid, task, "done", txt,
+                       {"answer": txt[:4000],
+                        "mode": "headless-cli-fallback"})
+    return {"ok": True, "answer": txt, "session_id": sid,
+            "isolated": True, "mode": "headless-cli-fallback",
+            "workspace": str(drec),
+            "fallback": "dsh_web_rpc_busy"}
+
+
 def submit_isolated(task, timeout=240, poll=0.8, backend="super_agent",
                     permission="read-only"):
     """Run task in an isolated session. Default: Super Agent, not DSH model."""
@@ -223,9 +247,23 @@ def submit_isolated(task, timeout=240, poll=0.8, backend="super_agent",
         from .isolated_worker import run_isolated
         return run_isolated(text, _root(), timeout=timeout,
                             permission=permission)
-    ns = new_session()
+    try:
+        ns = new_session()
+    except Exception as _exc_ns:
+        # Web RPC busy/timeout：改走本机 headless CLI，不阻塞用户当前会话。
+        try:
+            return _headless_isolated(text, timeout=timeout,
+                                      permission=permission)
+        except Exception as _exc_hl:
+            raise RuntimeError("dsh_new_session_failed: %s; %s" % (
+                str(_exc_ns)[:160], str(_exc_hl)[:160])) from _exc_ns
     if not ns.get("ok") or not ns.get("session_id"):
-        raise RuntimeError("dsh_new_session_failed: " + str(ns.get("error") or ""))
+        try:
+            return _headless_isolated(text, timeout=timeout,
+                                      permission=permission)
+        except Exception as _exc_hl2:
+            raise RuntimeError("dsh_new_session_failed: %s; %s" % (
+                str(ns.get("error") or "")[:160], str(_exc_hl2)[:160]))
     sid = str(ns.get("session_id"))
     # 隔离会话也归 SA 托管，不因由 DSH 执行而产生独立 owner。
     try:
@@ -235,11 +273,24 @@ def submit_isolated(task, timeout=240, poll=0.8, backend="super_agent",
     except Exception:  # noqa: BLE001
         pass
     _save_trace(sid, text, "running")
-    prompt = _post("/api/dsh/sessions/prompt",
-                   {"session_id": sid, "task": text[:8000], "mode": "queue"},
-                   timeout=30)
+    try:
+        prompt = _post("/api/dsh/sessions/prompt",
+                       {"session_id": sid, "task": text[:8000],
+                        "mode": "queue"}, timeout=30)
+    except Exception as _exc_pr:
+        try:
+            return _headless_isolated(text, timeout=timeout,
+                                      permission=permission)
+        except Exception as _exc_hl3:
+            raise RuntimeError("dsh_prompt_failed: %s; %s" % (
+                str(_exc_pr)[:160], str(_exc_hl3)[:160])) from _exc_pr
     if not prompt.get("ok"):
-        raise RuntimeError("dsh_prompt_failed: " + str(prompt.get("error") or ""))
+        try:
+            return _headless_isolated(text, timeout=timeout,
+                                      permission=permission)
+        except Exception as _exc_hl4:
+            raise RuntimeError("dsh_prompt_failed: %s; %s" % (
+                str(prompt.get("error") or "")[:160], str(_exc_hl4)[:160]))
     deadline = time.time() + max(15.0, float(timeout or 240))
     last = ""
     while time.time() < deadline:

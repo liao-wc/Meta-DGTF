@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.219"
+APP_VERSION = "2.16.220"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -10675,12 +10675,25 @@ def _sa_link_coverage() -> dict:
                 ok, why = False, "%s: %s" % (type(exc).__name__, str(exc)[:120])
             row["available"] = bool(ok)
             row["contextual"] = bool(_pctx)
+            row["effective_available"] = bool(ok)
             row["reason"] = "" if ok else str(why or "")[:200]
+            if name == "dsh" and not ok:
+                # Web RPC 忙不等于 DSH 链不可用：isolated 客户端会回退 headless CLI。
+                try:
+                    _dsh_bin = (Path(os.getenv("LOCALAPPDATA", ""))
+                                / "Programs" / "DeepSeek Harness" / "resources"
+                                / "runtime" / "cli" / "bin" / "dsh.cmd")
+                    if _dsh_bin.exists():
+                        row["effective_available"] = True
+                        row["fallback"] = "headless-cli"
+                        row["reason"] = (row.get("reason") or "") + "；回退 headless CLI 可用"
+                except Exception:  # noqa: BLE001
+                    pass
             out["backends"][name] = row
     except Exception as exc:  # noqa: BLE001
         out["backends"] = {"error": str(exc)[:300]}
     _rows = list((out.get("backends") or {}).values())
-    _ok = [x for x in _rows if x.get("available")]
+    _ok = [x for x in _rows if x.get("effective_available", x.get("available"))]
     out["summary"] = {
         "backend_total": len(_rows),
         "backend_active": len(_ok),
@@ -31026,6 +31039,31 @@ class Handler(BaseHTTPRequestHandler):
                                    "owner": "SA", "managed_by": "sa"})
             except Exception as exc:
                 return self._json({"ok": False, "error": str(exc)}, 400)
+        if p == "/api/dsh/headless/run":
+            if not self._guard(mutate=True):
+                return
+            try:
+                _hp_hl = self._read_json() or {}
+                _task_hl = str(_hp_hl.get("task") or "").strip()
+                if not _task_hl:
+                    return self._json({"ok": False,
+                                       "error": "task_required"}, 400)
+                _to_hl = max(20, min(240, int(
+                    _hp_hl.get("timeout") or 120)))
+                _perm_hl = str(_hp_hl.get("permission") or "read-only")
+                _eff_hl = str(_hp_hl.get("effort") or "low")
+                _out_hl = _run_dsh_agent_raw(
+                    _task_hl, timeout=_to_hl, permission=_perm_hl,
+                    effort=_eff_hl)
+                return self._json({
+                    "ok": bool(_out_hl.get("ok")),
+                    "text": str(_out_hl.get("text") or "")[:12000],
+                    "session_id": str(_out_hl.get("session_id") or ""),
+                    "error": str(_out_hl.get("error") or "")[:500],
+                    "runtime": "dsh-headless-cli"})
+            except Exception as _hl_exc:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": "dsh_headless:" + str(_hl_exc)[:300]}, 500)
         if p == "/api/dsh/current/cancel":
             try:
                 sid = _dsh_current_session_id()
