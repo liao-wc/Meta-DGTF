@@ -1,0 +1,39 @@
+{
+ "schema": "meta_dgtf.app_real_ui_send.v1",
+ "marker": "UI_REAL_54abee2c",
+ "question": "UI_REAL_54abee2c 请用一句话说明本机 SA 在线状态",
+ "stage": "done",
+ "goto_ok": true,
+ "active_title": "SA_UITEST_READY 和另外 3 个页面 - Liao - Microsoft​ Edge",
+ "send_click": {
+  "ok": true,
+  "approval_required": false,
+  "answer": "已执行 mouse_click：\n已点击 (1430,630) left×1",
+  "stop": "ok"
+ },
+ "confirm_click": {
+  "ok": true,
+  "approval_required": false,
+  "answer": "已执行 mouse_click：\n已点击 (1123,272) left×1",
+  "stop": "ok"
+ },
+ "session": {
+  "sid": "auto-mx2w4fq4",
+  "n": 6,
+  "updated_at": 1796022249.6468267,
+  "title": "UI_REAL_54abee2c 请用一句话说明本机 SA 在线状态",
+  "last_task": "UI_REAL_54abee2c 请用一句话说明本机 SA 在线状态",
+  "preview": "SA 在线状态：在线。autonomy daemon 心跳 3.1 秒前（ticks=1863），guard 心跳 3.8 秒前（ticks=3952）。\n建议检查：打开 App /api/health 看 warnings；或运行 python scripts/mcp_acceptance_suite.py。",
+  "run_id": "sa-52f5f82652",
+  "pinned": 0,
+  "status": "done",
+  "is_test": true
+ },
+ "ok": true,
+ "tab_id": 1,
+ "cleanup": {
+  "closed": true,
+  "reason": ""
+ },
+ "elapsed_ms": 13775
+}
