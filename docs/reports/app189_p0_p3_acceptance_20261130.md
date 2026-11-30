@@ -34,6 +34,16 @@ continuity：last seq 2746，daemon/guard age，last mission
 task_stats：autonomy_mission 计数与状态
 ```
 
+
+## 最终回归（补记）
+
+```text
+完整 MCP 套件：18/18 全绿（app_sa 39，新增 page_keypress 工具）
+App 自检：618 PASS / 0 FAIL
+cloud_arm / hybrid / desktop_office 全 ok
+UI 清理：仅剩用户 App / Bing / DeepSeek 3 个 tab；
+         受控 tab = 0；无测试页。
+```
 ## 回归
 ```text
 App 自检：618 PASS / 0 FAIL
