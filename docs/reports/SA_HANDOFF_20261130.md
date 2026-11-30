@@ -296,6 +296,16 @@ App 2.16.180 Agent 面板截图：
 余额看板：¥6.61
 ```
 
+### App 2.16.181 预算模式 UI
+
+```text
+Super Agent 配置页：预算模式（本次生效）
+  默认 / local_first / local_only / balanced / frugal / premium
+聊天 payload 带 budget_mode，不写配置
+App 自检：618 PASS / 0 FAIL
+服务端 BUDGET_HTML=True
+```
+
 ## 停止条件
 
 ```text
