@@ -22344,18 +22344,20 @@ async function saveHumanConfirmations() {
         const goalEl = document.querySelector('#sa-mission-goal');
         const log = document.querySelector('#sa-mission-log');
         const q = String((goalEl && goalEl.value) || '').trim() || '你好';
+        const out = document.querySelector('#sa-local-answer-out');
+        if (out) { out.style.display = 'block'; out.textContent = '本地快答中…（不调云端）'; }
         if (log) log.textContent = '本地快答中…（不调云端）';
         try {
           const r = await api('/api/sa/local_answer', {
             method: 'POST', headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({question: q}), timeout_ms: 90000});
-          if (log) {
-            log.textContent = (r && r.ok)
-              ? ('本地快答 · ' + String(r.backend || 'local_hybrid')
-                 + ' · ' + String(r.ms || '?') + 'ms\n\n'
-                 + String(r.answer || ''))
-              : ('本地快答失败：' + String((r && r.error) || 'unknown'));
-          }
+          const _outTxt = (r && r.ok)
+            ? ('本地快答 · ' + String(r.backend || 'local_hybrid')
+               + ' · ' + String(r.ms || '?') + 'ms\n\n'
+               + String(r.answer || ''))
+            : ('本地快答失败：' + String((r && r.error) || 'unknown'));
+          if (out) { out.style.display = 'block'; out.textContent = _outTxt; }
+          if (log) log.textContent = _outTxt;
         } catch (e) {
           if (log) log.textContent = '本地快答失败：' + String((e && e.message) || e);
         }
