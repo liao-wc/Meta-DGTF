@@ -6734,30 +6734,15 @@ function layoutSaConfigPage() {
   });
   const mission = $('#sa-mission-sec');
   if (mission) {
-    /* 自主任务块不能塞进 .agent-grid 第一格，否则会把任务队列挤出首屏。
-       放到 grid 之前，并默认折叠，只留标题/展开按钮。 */
-    const grid = document.querySelector('#view-agent .agent-grid.scroll')
-      || document.querySelector('#view-agent .agent-grid');
-    if (grid && grid.parentElement) grid.parentElement.insertBefore(mission, grid);
-    else {
-      const host = document.querySelector('#view-agent');
-      if (host) host.appendChild(mission);
-      else hidden.appendChild(mission);
-    }
-    const _mt = document.getElementById('sa-mission-toggle');
-    const _applyMissionCollapsed = function (collapsed) {
-      mission.classList.toggle('collapsed', !!collapsed);
-      if (_mt) _mt.textContent = collapsed ? '展开' : '收起';
-      try { localStorage.setItem('dgtf_sa_mission_collapsed', collapsed ? '1' : '0'); } catch (_) {}
-    };
-    if (_mt) {
-      let _saved = null;
-      try { _saved = localStorage.getItem('dgtf_sa_mission_collapsed'); } catch (_) {}
-      _applyMissionCollapsed(_saved === null ? true : _saved === '1');
-      _mt.addEventListener('click', function () {
-        _applyMissionCollapsed(!mission.classList.contains('collapsed'));
-      });
-    }
+    /* 自主任务独立成页：Agent 面板只留入口按钮，不再挤占任务队列。 */
+    const host = document.querySelector('#sa-mission-page-host');
+    if (host) host.appendChild(mission);
+    else hidden.appendChild(mission);
+    mission.classList.remove('collapsed');
+    const _open = document.getElementById('sa-mission-open');
+    if (_open) _open.addEventListener('click', function () { openSheet('view-agent-mission'); });
+    const _back = document.getElementById('sa-mission-back');
+    if (_back) _back.addEventListener('click', function () { openSheet('view-agent'); });
   }
   const bstat = $('#sa-backend-status');
   if (bstat) hidden.appendChild(bstat);
@@ -14490,6 +14475,7 @@ const SHEET_TITLES = {
   'view-external': '外部验证',
   'view-agent': 'Super Agent 面板',
   'view-agent-config': 'Super Agent 配置',
+  'view-agent-mission': '自主任务',
   'sa-viz': 'SA可视化',
   'view-agent-feedback-form': 'SA 反馈 · 填写',
   'view-outbox': '外部投递',

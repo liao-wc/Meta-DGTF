@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.192-mission-collapse">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.192-mission-collapse">
-<link rel="stylesheet" href="/static/style.css?v=2.16.192-mission-collapse">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.193-mission-page">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.193-mission-page">
+<link rel="stylesheet" href="/static/style.css?v=2.16.193-mission-page">
 </head>
 <body class="stage-empty">
 <div id="star-sparkle" aria-hidden="true"></div>
@@ -323,6 +323,7 @@
       <div class="searchbar tight agent-toolbar">
         <button id="agent-refresh" class="ghost" data-tip="刷新 Agent 面板全部库：队列/结果/知识/Super Agent会话/Super Agent产物/提案/运行/V2/审计/资料库/联网库">刷新全部库</button>
         <button id="dgtf-agent-config-btn" class="ghost" data-tip="Super Agent 配置：只保留真正生效的配置参数（后端/模型/执行/复核/DSH/记忆策略/本地并发）">Super Agent 配置</button>
+        <button id="sa-mission-open" class="ghost" data-tip="打开独立的自主任务页：目标/步数/权限/快动作">自主任务</button>
         <button id="viz-quick-btn" class="ghost" data-tip="SA 可视化概览">概览</button>
         <button id="sa-viz-toggle" class="ghost primary" data-tip="SA可视化：运行态势 / 任务 / 计划 / 审批 / 工作流 / 复用矩阵">SA可视化</button>
         <button id="agent-autopilot-btn" class="ghost" data-tip="Super Agent 守护：由 Super Agent 接管，DSH 执行 App/DSH 自动巡检">Super Agent守护：关</button>
@@ -455,8 +456,7 @@
         <div class="sa-sec-h sa-mission-head">自主任务
           <span class="sa-chip idle" id="sa-mission-chip">空闲</span>
           <span class="muted" id="sa-mission-meta">未开始</span>
-          <button id="sa-mission-toggle" class="ghost" style="font-size:10px;padding:1px 6px;margin-left:auto" data-tip="收起/展开自主任务；默认收起，让任务队列首屏可见">展开</button>
-          <button id="sa-mission-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新</button>
+          <button id="sa-mission-refresh" class="ghost" style="font-size:10px;padding:1px 6px;margin-left:auto">刷新</button>
         </div>
         <div class="sa-mission-row">
           <input id="sa-mission-goal" class="pill" placeholder="目标：一句话说清要它自己做完什么" autocomplete="off">
@@ -997,6 +997,16 @@
       </div>
     </section>
 
+    <section id="view-agent-mission" class="panel sheet-page">
+      <div class="searchbar tight" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span class="muted" style="font-weight:600">自主任务 · 独立页</span>
+        <div class="sa-inline" style="justify-content:flex-end">
+          <button id="sa-mission-back" class="ghost" data-tip="返回 Super Agent 面板">← 返回 Super Agent</button>
+        </div>
+      </div>
+      <div id="sa-mission-page-host" class="scroll" style="padding:12px 18px"></div>
+    </section>
+
     <section id="view-agent-feedback-form" class="panel sheet-page">
       <div class="searchbar tight" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
         <span class="muted" style="font-weight:600">SA 反馈 · 填写</span>
@@ -1481,7 +1491,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.16.192-mission-collapse"></script>
+<script src="/static/app.js?v=2.16.193-mission-page"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>
