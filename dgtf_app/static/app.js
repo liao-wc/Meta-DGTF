@@ -22298,7 +22298,8 @@ async function saveHumanConfirmations() {
       process: {goal: '列出当前运行的进程', actions: [{op: 'process_list'}]},
       disk: {goal: '检查系统磁盘剩余空间并报告', actions: [{op: 'disk_probe'}]},
       system: {goal: '检查当前 CPU 和内存使用情况', actions: [{op: 'system_probe'}]},
-      latest: {goal: '读取最新验收文档并总结前几行', actions: []}
+      latest: {goal: '读取最新验收文档并总结前几行', actions: []},
+      shot: {goal: '截屏看看当前屏幕', actions: [{op: 'screenshot'}]}
     };
     document.querySelectorAll('.sa-mission-preset').forEach(function (btn) {
       if (btn.dataset.bound) return;

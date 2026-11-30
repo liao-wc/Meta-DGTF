@@ -440,6 +440,8 @@ def _inline_readonly_actions(goal: str) -> list:
     if __import__("re").search(r"(磁盘|空间|存储).{0,8}(剩余|空间|占用|检查|查看)"
                                r"|(剩余|检查|查看).{0,8}(磁盘|空间|存储)", g):
         acts.append({"op": "disk_probe"})
+    if __import__("re").search(r"(截屏|截图|看看屏幕|屏幕截图|看屏幕)", g):
+        acts.append({"op": "screenshot"})
     if __import__("re").search(r"(CPU|cpu|内存|资源使用|性能|负载).{0,12}"
                                r"(检查|查看|状态|使用|报告)|(检查|查看).{0,12}"
                                r"(CPU|cpu|内存|资源使用|性能|负载)", g):

@@ -139,11 +139,11 @@ class AutonomousExecutor(ExecutorPort):
 ALLOW_ROOTS = ("tmp/", "dgtf_memory/")
 MAX_CONTENT = 65536
 ACTION_OPS = ("read_file", "list_dir", "status_probe", "window_list",
-              "process_list", "disk_probe", "system_probe", "write_file",
-              "append_file", "mkdir", "edit_file", "copy_file",
-              "delete_file", "run_cmd")
+              "process_list", "disk_probe", "system_probe", "screenshot",
+              "write_file", "append_file", "mkdir", "edit_file",
+              "copy_file", "delete_file", "run_cmd")
 READ_ONLY_OPS = ("read_file", "list_dir", "status_probe", "window_list",
-                 "process_list", "disk_probe", "system_probe")
+                 "process_list", "disk_probe", "system_probe", "screenshot")
 READ_ONLY_EXTRA_ROOTS = ("docs/",)
 READ_ONLY_CMD_PREFIXES = (
     ("git", ("status",)), ("git", ("rev-parse",)),
@@ -430,7 +430,7 @@ def validate_action(action: dict, allow_roots=ALLOW_ROOTS) -> tuple:
     if op not in ACTION_OPS:
         return False, "op 不在白名单：%s" % (op or "(空)")
     if op in ("run_cmd", "status_probe", "window_list", "process_list",
-              "disk_probe", "system_probe"):
+              "disk_probe", "system_probe", "screenshot"):
         # 这两类没有 path；run_cmd 另走命令白名单。
         if op == "run_cmd":
             okc, whyc, _argv = resolve_cmd(action)
@@ -511,6 +511,25 @@ def apply_action(root, action: dict, detail: dict = None,
     if str(action.get("op") or "") == "run_cmd":
         return run_cmd(root, action, detail=detail)
     base = _P(root).resolve()
+    if str(action.get("op") or "") == "screenshot":
+        try:
+            import time as _t_ss
+            from PIL import ImageGrab as _IG_ss
+            _dir_ss = base / "dgtf_memory" / "autonomy" / "screenshots"
+            _dir_ss.mkdir(parents=True, exist_ok=True)
+            _path_ss = _dir_ss / ("mission_%d.png" % int(_t_ss.time()))
+            _img_ss = _IG_ss.grab()
+            _img_ss.save(str(_path_ss))
+        except Exception as _exc_ss:  # noqa: BLE001
+            return False, "screenshot 失败：%s" % str(_exc_ss)[:160]
+        _sum = "截屏已保存：%s（%dx%d）" % (
+            _path_ss, _img_ss.size[0], _img_ss.size[1])
+        if detail is not None:
+            detail["output"] = _sum
+            detail["path"] = str(_path_ss)
+            detail["width"] = int(_img_ss.size[0])
+            detail["height"] = int(_img_ss.size[1])
+        return True, _sum
     if str(action.get("op") or "") == "system_probe":
         try:
             import psutil as _ps_sp
