@@ -460,6 +460,14 @@ POST /api/sa/local_answer
 App 自检：618 PASS / 0 FAIL
 ```
 
+### App 2.16.186 本地快答 UI
+
+```text
+SA 任务面板“本地快答”按钮
+调用 /api/sa/local_answer（3.58s）
+App 自检：618 PASS / 0 FAIL
+```
+
 ## 停止条件
 
 ```text
