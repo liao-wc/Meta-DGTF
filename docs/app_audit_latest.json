@@ -1,15 +1,12 @@
 {
- "ok": false,
+ "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1796038409.3810174,
+ "ts": 1796039441.363484,
  "n": 64,
- "fails": [
-  "GET /static/app.js: code=None",
-  "App 冷启动预算 ≤ 10s: Command '['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\pythonw.exe', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\app_startup_budget_check.py', '--budget'",
-  "UI 自动化回归: TimeoutExpired: Command '['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\pythonw.exe', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\ui_automation_check.py', '--json-out', 'docs",
-  "V2 auto-apply dry-run: URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
+ "fails": [],
+ "warnings": [
+  "V2 自动策略按设计冻结：自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
  ],
- "warnings": [],
  "checks": [
   {
    "name": "无 token /api/health 被拒绝",
@@ -19,82 +16,82 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 22ms"
+   "detail": "code=200 32ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 59ms"
+   "detail": "code=200 551ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 6001ms"
+   "detail": "code=200 1744ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 17ms"
+   "detail": "code=200 25ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 122ms"
+   "detail": "code=200 36ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 16ms"
+   "detail": "code=200 9ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 256ms"
+   "detail": "code=200 114ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 199ms"
+   "detail": "code=200 92ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 97ms"
+   "detail": "code=200 39ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 413ms"
+   "detail": "code=200 166ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 96ms"
+   "detail": "code=200 46ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 15ms"
+   "detail": "code=200 24ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 55ms"
+   "detail": "code=200 36ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 248ms"
+   "detail": "code=200 69ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 25ms"
+   "detail": "code=200 29ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.16.199-task-merge"
+   "detail": "2.16.202-xiaosa-external"
   },
   {
    "name": "GET /static/index.html",
@@ -103,8 +100,8 @@
   },
   {
    "name": "GET /static/app.js",
-   "ok": false,
-   "detail": "code=None"
+   "ok": true,
+   "detail": "code=200"
   },
   {
    "name": "GET /static/style.css",
@@ -264,17 +261,17 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "\"error\": \"\",\n   \"sha256\": \"d95775036e6512ac7e10a9f058c093c91c0a6bfe70f2f7c6be00c9b9fe935509\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 111822,\n   \"error\": \"\",\n   \"sha256\": \"c71d4c9cab2f8340a4c5220dc1a64ccb01ab90bceefa7dc7b13792d31ef6e968\"\n  },\n  {\n   \"file\": \"dgtf_a"
+   "detail": "\"error\": \"\",\n   \"sha256\": \"d95775036e6512ac7e10a9f058c093c91c0a6bfe70f2f7c6be00c9b9fe935509\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 111851,\n   \"error\": \"\",\n   \"sha256\": \"183c94cb1cb7defea71ba5c78c20e4ba2cb7ed99c64d2ff51e763df8b85dd1f6\"\n  },\n  {\n   \"file\": \"dgtf_a"
   },
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.199\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.199\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.199\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
+   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.202\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.202\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.202\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
   },
   {
    "name": "App 冷启动预算 ≤ 10s",
-   "ok": false,
-   "detail": "Command '['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\pythonw.exe', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\app_startup_budget_check.py', '--budget'"
+   "ok": true,
+   "detail": "startup=4.11s"
   },
   {
    "name": "App 启动预算检查脚本存在",
@@ -284,7 +281,7 @@
   {
    "name": "App 静态资源预算",
    "ok": true,
-   "detail": "app.js=1163113B/131.2ms"
+   "detail": "app.js=1163275B/31.3ms"
   },
   {
    "name": "App 静态预算检查脚本存在",
@@ -313,8 +310,8 @@
   },
   {
    "name": "UI 自动化回归",
-   "ok": false,
-   "detail": "TimeoutExpired: Command '['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\pythonw.exe', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\ui_automation_check.py', '--json-out', 'docs/ui_audit_latest.json']' timed out after 120 seconds"
+   "ok": true,
+   "detail": "或首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可开启\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可关闭\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 配置区已并入 SA 配置页\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash"
   },
   {
    "name": "_app_err_8765.log 无 Traceback",
@@ -328,8 +325,8 @@
   },
   {
    "name": "V2 auto-apply dry-run",
-   "ok": false,
-   "detail": "URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
+   "ok": true,
+   "detail": "自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
   }
  ]
 }

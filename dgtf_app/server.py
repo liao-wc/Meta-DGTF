@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.202"
+APP_VERSION = "2.16.203"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -21373,9 +21373,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_dsa_st.status())
             except Exception as _exc_os:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_os)[:300]}, 500)
+        if p == "/api/xiaosa/status":
+            try:
+                from dgtf_super_agent.src import xiaosa as _xs
+                return self._json(_xs.xiaosa_status())
+            except Exception as _xs_exc:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_xs_exc)[:300]}, 500)
         if p == "/api/self/status":
             try:
-                from dgtf_super_agent.src import self_kernel as _sk
+                from dgtf_super_agent.src import xiaosa as _sk
                 return self._json(_sk.status())
             except Exception as _exc_ss:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_ss)[:300]}, 500)

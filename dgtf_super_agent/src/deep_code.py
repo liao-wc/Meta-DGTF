@@ -27,7 +27,7 @@ MODULES = {
     "worktree": "dgtf_super_agent/src/autonomy/worktree.py",
     "policy": "dgtf_super_agent/src/autonomy/policy.py",
     "action_governor": "dgtf_super_agent/src/dgtf_arch/action_governor.py",
-    "self_kernel": "dgtf_super_agent/src/self_kernel.py",
+    "self_kernel": "dgtf_super_agent/src/xiaosa.py",
     "self_iteration": "dgtf_super_agent/src/self_iteration.py",
     "learning_agenda": "dgtf_super_agent/src/learning_agenda.py",
     "host_profile": "dgtf_super_agent/src/host_profile.py",

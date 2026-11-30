@@ -23329,7 +23329,7 @@ function _saHistSearchRemote(q, showTest) {
   async function refreshSelfPanel() {
     if (!$sec()) return;
     try {
-      const d = await api('/api/self/status');
+      const d = await api('/api/xiaosa/status');
       const st = (d && d.state) || {};
       const caps = st.capabilities || [];
       const avail = caps.filter(function (c) { return c.available; });
