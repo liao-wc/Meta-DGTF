@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.174"
+APP_VERSION = "2.16.175"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -26856,6 +26856,35 @@ class Handler(BaseHTTPRequestHandler):
                 _payload_ur = self._read_json() or {}
             except Exception:
                 _payload_ur = {}
+            # ★ 显式云端后端：短任务直接云臂，避免落审计长链。
+            try:
+                _task_cl = str(_payload_ur.get("task") or "").strip()
+                if (str(_payload_ur.get("backend") or "").strip().lower()
+                        == "cloud" and _task_cl and len(_task_cl) <= 300):
+                    import time as _t_cl
+                    import uuid as _u_cl
+                    _qa_cl = _quick_answer(_task_cl)
+                    if _qa_cl.get("ok"):
+                        _now_cl = _t_cl.time()
+                        _run_cl = {
+                            "id": "sa-" + _u_cl.uuid4().hex[:10],
+                            "task": _task_cl, "mode": "chat", "kind": "chat",
+                            "created": _now_cl, "finished_at": _now_cl,
+                            "status": "done", "ticket_stage": "done",
+                            "owner": "cloud_quick",
+                            "final": str(_qa_cl.get("answer") or ""),
+                            "backend": "cloud",
+                            "stop_reason": "ok", "attempts": [],
+                            "plan": {"chain": ["cloud"], "chosen": "cloud",
+                                     "reasons": ["explicit_backend_cloud"]},
+                            "timeline": [], "dispatch_events": [], "arch": {},
+                            "evidence": [{"type": "llm", "arm": "cloud",
+                                          "model": _qa_cl.get("model"),
+                                          "elapsed_ms": _qa_cl.get("elapsed_ms")}],
+                        }
+                        return self._json({"ok": True, "run": _run_cl})
+            except Exception:  # noqa: BLE001
+                pass
             # 自我模型问答：从持久状态直接回答，避免被当成普通对话编造。
             _self_run = _sa_self_query_run(_payload_ur)
             if _self_run is not None:
