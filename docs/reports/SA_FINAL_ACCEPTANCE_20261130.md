@@ -161,6 +161,46 @@ Word：MISSION_WORD_OK，done
 COM 仅兜底
 ```
 
+## 16. App 2.16.188 最终状态
+
+```text
+App：2.16.188
+自检：618 PASS / 0 FAIL
+warnings：[]
+MCP 套件：18/18
+```
+
+## 17. 本地快答 UI
+
+```text
+点击“本地快答” → 结果框：
+  local_hybrid · 1708ms
+  正确回答
+证据：docs/reports/ui_local_answer_result_20261130.png
+```
+
+## 18. 显式云臂
+
+```text
+backend=cloud
+774ms，done，答案正确
+local_first 下显式云臂仍可用
+```
+
+## 19. 在线心跳
+
+```text
+daemon age=6.1s，ticks=456
+guardian age=1.6s，ticks=3311，stopped=false
+```
+
+## 20. 快动作入口
+
+```text
+状态 / 窗口 / 进程 / 磁盘 / CPU内存
+文件 / 网页 / 最新报告 / 截屏 / 本地快答
+```
+
 ## 8. 证据索引
 
 ```text
