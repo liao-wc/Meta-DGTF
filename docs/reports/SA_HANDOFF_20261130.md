@@ -452,6 +452,14 @@ Notepad 已启动并清理
 done step=1：前台窗口/进程/光标/剪贴板/自主状态
 ```
 
+### App 2.16.185 本地快答 API
+
+```text
+POST /api/sa/local_answer
+3.58s，local_hybrid，答案正确，<5s
+App 自检：618 PASS / 0 FAIL
+```
+
 ## 停止条件
 
 ```text
