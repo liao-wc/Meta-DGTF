@@ -345,9 +345,12 @@ def _tick_one(st: dict, step_fn, env_probe, now: float) -> dict:
         if res.get("backend"):
             st["plan_backend"] = str(res.get("backend"))[:80]
     st = loop.apply(st, act, res, now=now)
-    if res.get("plan_timeout") and st.get("status") not in loop.TERMINAL:
-        st["status"] = loop.STATUS_BLOCKED
-        st["stop_reason"] = "plan_timeout"
+    if res.get("plan_timeout"):
+        # 首轮规划超时优先于 budget_steps_failed 的泛化原因。
+        if st.get("status") not in loop.TERMINAL:
+            st["status"] = loop.STATUS_BLOCKED
+        if str(st.get("stop_reason") or "") in ("", "budget_steps_failed"):
+            st["stop_reason"] = "plan_timeout"
     if res.get("output"):
         st["last_output"] = str(res.get("output"))[:8000]
     if g and act["action"] == loop.ACTION_CONTINUE:

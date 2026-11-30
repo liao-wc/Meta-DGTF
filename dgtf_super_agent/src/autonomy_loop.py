@@ -195,4 +195,7 @@ def summary(state: dict) -> dict:
         "updated_at": s.get("updated_at"),
         "last_note": (hist[-1] or {}).get("note") if hist else "",
         "steps_done": len([h for h in hist if h.get("action") == ACTION_CONTINUE]),
+        "plan_budget_s": (s.get("plan_budget_s")),
+        "plan_ms": s.get("plan_ms"),
+        "plan_backend": s.get("plan_backend"),
     }
