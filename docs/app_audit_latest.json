@@ -1,15 +1,17 @@
 {
  "ok": false,
  "app": "https://127.0.0.1:8765",
- "ts": 1796034193.900681,
+ "ts": 1796036345.8745666,
  "n": 64,
  "fails": [
-  "GET /api/config: code=None 61700ms",
-  "GET /api/dashboard: code=None 61693ms",
-  "UI 自动化回归: e\": \"无浏览器 SEVERE 错误\",\n   \"ok\": false,\n   \"detail\": \"[{\\\"level\\\": \\\"SEVERE\\\", \\\"message\\\": \\\"https://127.0.0.1:8765/api/dsh/current/status - Failed to load resource: the server resp",
-  "V2 auto-apply dry-run: URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
+  "GET /api/dashboard: code=None 61589ms",
+  "App 冷启动预算 ≤ 10s: Command '['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\pythonw.exe', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\app_startup_budget_check.py', '--budget'",
+  "App 静态资源预算: app.js=1163319B/814.1ms",
+  "UI 自动化回归: TimeoutExpired: Command '['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\pythonw.exe', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\ui_automation_check.py', '--json-out', 'docs"
  ],
- "warnings": [],
+ "warnings": [
+  "V2 自动策略按设计冻结：自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
+ ],
  "checks": [
   {
    "name": "无 token /api/health 被拒绝",
@@ -19,82 +21,82 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 396ms"
+   "detail": "code=200 603ms"
   },
   {
    "name": "GET /api/config",
-   "ok": false,
-   "detail": "code=None 61700ms"
+   "ok": true,
+   "detail": "code=200 44052ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": false,
-   "detail": "code=None 61693ms"
+   "detail": "code=None 61589ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 123ms"
+   "detail": "code=200 83ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 191ms"
+   "detail": "code=200 6493ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 69ms"
+   "detail": "code=200 294ms"
   },
   {
    "name": "GET /api/status/activity",
    "ok": true,
-   "detail": "code=200 3988ms"
+   "detail": "code=200 21267ms"
   },
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 1520ms"
+   "detail": "code=200 3903ms"
   },
   {
    "name": "GET /api/schedule/v2",
    "ok": true,
-   "detail": "code=200 555ms"
+   "detail": "code=200 2862ms"
   },
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 1341ms"
+   "detail": "code=200 1243ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 341ms"
+   "detail": "code=200 796ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 100ms"
+   "detail": "code=200 230ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 1290ms"
+   "detail": "code=200 8002ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 1342ms"
+   "detail": "code=200 433ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 104ms"
+   "detail": "code=200 111ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.16.194-tabs-unified"
+   "detail": "2.16.198-xiaosa-self"
   },
   {
    "name": "GET /static/index.html",
@@ -264,17 +266,17 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "tic/style.css\",\n   \"ok\": true,\n   \"size\": 276496,\n   \"error\": \"\",\n   \"sha256\": \"67ad364d355667c67224a4d35ca9fc59fe94512b82a2287c740a4d0d578d8d54\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 112138,\n   \"error\": \"\",\n   \"sha256\": \"c2a248d7e960cc2ba6f7949eee7f80d6ee23ca0f"
+   "detail": "\"error\": \"\",\n   \"sha256\": \"d95775036e6512ac7e10a9f058c093c91c0a6bfe70f2f7c6be00c9b9fe935509\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 111982,\n   \"error\": \"\",\n   \"sha256\": \"6f1ae6eaabb0c402fdd9830aa1a6fcfb757c2c3891e444c5dbf1294c03736d15\"\n  },\n  {\n   \"file\": \"dgtf_a"
   },
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.194\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.194\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.194\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
+   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.198\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.198\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.198\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
   },
   {
    "name": "App 冷启动预算 ≤ 10s",
-   "ok": true,
-   "detail": "startup=9.43s"
+   "ok": false,
+   "detail": "Command '['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\pythonw.exe', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\app_startup_budget_check.py', '--budget'"
   },
   {
    "name": "App 启动预算检查脚本存在",
@@ -283,8 +285,8 @@
   },
   {
    "name": "App 静态资源预算",
-   "ok": true,
-   "detail": "app.js=1164337B/28.2ms"
+   "ok": false,
+   "detail": "app.js=1163319B/814.1ms"
   },
   {
    "name": "App 静态预算检查脚本存在",
@@ -314,7 +316,7 @@
   {
    "name": "UI 自动化回归",
    "ok": false,
-   "detail": "e\": \"无浏览器 SEVERE 错误\",\n   \"ok\": false,\n   \"detail\": \"[{\\\"level\\\": \\\"SEVERE\\\", \\\"message\\\": \\\"https://127.0.0.1:8765/api/dsh/current/status - Failed to load resource: the server responded with a status of 500 (Internal Server Error)\\\", \\\"source\\\": \\\"network\\\", \\\"timestamp\\\": 1796034186855}, {\\\"level\\\""
+   "detail": "TimeoutExpired: Command '['C:\\\\Users\\\\18432\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\pythonw.exe', 'D:\\\\Meta-DGTF-道生三阶模型\\\\scripts\\\\ui_automation_check.py', '--json-out', 'docs/ui_audit_latest.json']' timed out after 120 seconds"
   },
   {
    "name": "_app_err_8765.log 无 Traceback",
@@ -328,8 +330,8 @@
   },
   {
    "name": "V2 auto-apply dry-run",
-   "ok": false,
-   "detail": "URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
+   "ok": true,
+   "detail": "自动策略冻结：层局部质量 layer_signals_v1 尚未通过整跑校准"
   }
  ]
 }

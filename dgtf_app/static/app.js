@@ -15379,17 +15379,27 @@ document.addEventListener('keydown', function (e) {
 });
 
 
+let agentAutoJobs = [];
 function agentRenderTasks() {
   const box = $('#agent-tasks');
   if (!box) return;
+  const running = (agentAutoJobs || []).filter(
+    x => ['running', 'pending'].indexOf(String(x.status)) >= 0);
   const n = $('#agent-task-n');
-  if (n) n.textContent = String(agentTasks.length);
-  if (!agentTasks.length) {
+  if (n) n.textContent = String(agentTasks.length + running.length);
+  if (!agentTasks.length && !running.length) {
     box.innerHTML = agentEmpty('队列为空。引擎跑完会自反馈入队；也可点「提交用户任务…」。');
     return;
   }
+  const runningRows = running.map(x => '<div class="agent-item">'
+    + '<div class="agent-row"><span class="chip">SA</span>'
+    + '<span class="chip">' + esc(String(x.status || 'running')) + '</span>'
+    + '<span class="agent-t">' + esc(String(x.stage || x.kind || 'job')) + '</span></div>'
+    + '<div class="agent-meta"><span>' + esc(String(x.id || '—')) + '</span>'
+    + '<span>事件 ' + esc(String(x.events || 0)) + '</span>'
+    + '<span>' + esc(x.ts ? fmtTs(x.ts) : '') + '</span></div></div>');
   const doneIds = new Set(agentResults.map(r => String(r.task_id || '')));
-  const rows = _activeFirst(agentTasks, t => !doneIds.has(String(t.id || '')), _agentTs).map(t => {
+  const taskRows = _activeFirst(agentTasks, t => !doneIds.has(String(t.id || '')), _agentTs).map(t => {
     const kind = String(t.kind || 'task');
     const sev = String(t.severity || 'med');
     const title = String(t.title || t.id || '(无标题)');
@@ -15409,7 +15419,7 @@ function agentRenderTasks() {
       + agentDetailHtml(t.detail)
       + '</div>';
   });
-  box.innerHTML = rows.join('');
+  box.innerHTML = runningRows.concat(taskRows).join('');
 }
 
 function agentRenderResults() {
@@ -16294,7 +16304,6 @@ function agentRenderHotTopics() {
   box.innerHTML = rows.join('');
 }
 
-let agentAutoJobs = [];
 async function loadAgentAutoJobs() {
   try {
     const r = await api('/api/agent/auto/jobs');
@@ -16303,24 +16312,8 @@ async function loadAgentAutoJobs() {
   agentRenderAutoJobs();
 }
 function agentRenderAutoJobs() {
-  const box = $('#agent-running');
-  const n = $('#agent-running-n');
-  const stamp = $('#agent-running-stamp');
-  if (stamp) stamp.textContent = '更新于 ' + new Date().toLocaleTimeString();
-  const rows = (agentAutoJobs || []).filter(x => ['running','pending'].indexOf(String(x.status)) >= 0);
-  if (n) n.textContent = String(rows.length);
-  if (!box) return;
-  if (!rows.length) {
-    box.innerHTML = agentEmpty('当前没有运行中的 SA 后台任务。');
-    return;
-  }
-  box.innerHTML = rows.map(x => '<div class="agent-item">'
-    + '<div class="agent-row"><span class="chip">SA</span>'
-    + '<span class="chip">' + esc(String(x.status || '')) + '</span>'
-    + '<span class="agent-t">' + esc(String(x.stage || x.kind || 'job')) + '</span></div>'
-    + '<div class="agent-meta"><span>' + esc(String(x.id || '—')) + '</span>'
-    + '<span>事件 ' + esc(String(x.events || 0)) + '</span>'
-    + '<span>' + esc(x.ts ? fmtTs(x.ts) : '') + '</span></div></div>').join('');
+  /* 运行中的后台任务直接并入任务队列，不再单独显示。 */
+  agentRenderTasks();
 }
 
 function agentRenderAll() {
