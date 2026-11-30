@@ -1,8 +1,8 @@
-# App 链路 SA 实机验收（2026-11-30 · App 2.16.174）
+# App 链路 SA 实机验收（2026-11-30 · App 2.16.175）
 
 ## 结论
 ```text
-App：2.16.174，warnings=[]
+App：2.16.175，warnings=[]
 SA：在线，unified/run 正常，backend=sa_core
 普通模式：未改动（App 2.16.166 已回退普通模式改动）
 ```
@@ -33,12 +33,29 @@ cloud_arm_verify：ok=true
 共享 MCP 验收：sa_status / sa_memory_health 均 ok
 ```
 
+## 自主 mission
+
+```text
+tmp_list：12.7s，done，actions:ok
+doc_read：10.3s，done，actions:ok
+两步骤 list_dir+read_file：16.6s，done，2 步 actions:ok
+note_append 记忆写入：19.5s，done，memory 新增 1 行
+```
+
+## 云端显式路径
+
+```text
+backend=cloud 短任务：396–729ms
+status=done，backend=cloud，model=deepseek-chat
+```
+
 ## 已知缺口
 ```text
 1. 共享 browser MCP 的受控标签页 DOM 为空，
    DOM 点击/输入闭环未完成；已加 20s 超时保护。
 2. 浏览器挂起根因未完全定位，先回退 HTTP 并明确标注。
 3. Word/Excel 首次 COM 启动 5–7s。
+4. 通用自主规划仍可能 50s+；显式 actions/模板已闭环。
 ```
 
 ## 清理
