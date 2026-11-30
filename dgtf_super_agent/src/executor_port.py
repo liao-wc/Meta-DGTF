@@ -582,6 +582,7 @@ def apply_action(root, action: dict, detail: dict = None,
         if detail is not None:
             detail["entries"] = _names
             detail["count"] = len(_names)
+            detail["output"] = chr(10).join(_names[:200])
         return True, "list %s (%d 项)" % (action["path"], len(_names))
     if str(action.get("op") or "") == "read_file":
         target_ro = (base / str(action["path"]).replace("\\", "/")).resolve()
@@ -598,6 +599,7 @@ def apply_action(root, action: dict, detail: dict = None,
         if detail is not None:
             detail["content_head"] = _txt[:4000]
             detail["chars"] = len(_txt)
+            detail["output"] = _txt[:8000]
         return True, "read %s (%d B)" % (action["path"],
                                           len(_txt.encode("utf-8")))
     target = (base / str(action["path"]).replace("\\", "/")).resolve()

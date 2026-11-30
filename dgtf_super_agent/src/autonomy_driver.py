@@ -420,6 +420,17 @@ def _inline_readonly_actions(goal: str) -> list:
     if __import__("re").search(r"(进程列表|列出.{0,8}进程|看看.{0,8}进程|"
                                r"运行.{0,8}进程|有哪些进程)", g):
         acts.append({"op": "process_list"})
+    if ("读" in g
+            and __import__("re").search(r"(最新|最近).{0,8}(报告|文档|验收)", g)):
+        try:
+            _files = sorted((ROOT / "docs" / "reports").glob("*.md"),
+                            key=lambda x: x.stat().st_mtime, reverse=True)
+            if _files:
+                acts.append({"op": "read_file",
+                             "path": str(_files[0].relative_to(ROOT))
+                             .replace("\\", "/")})
+        except Exception:  # noqa: BLE001
+            pass
     return acts
 
 
