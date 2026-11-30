@@ -138,10 +138,10 @@ class AutonomousExecutor(ExecutorPort):
 
 ALLOW_ROOTS = ("tmp/", "dgtf_memory/")
 MAX_CONTENT = 65536
-ACTION_OPS = ("read_file", "list_dir", "status_probe", "write_file",
-              "append_file", "mkdir", "edit_file", "copy_file",
-              "delete_file", "run_cmd")
-READ_ONLY_OPS = ("read_file", "list_dir", "status_probe")
+ACTION_OPS = ("read_file", "list_dir", "status_probe", "window_list",
+              "write_file", "append_file", "mkdir", "edit_file",
+              "copy_file", "delete_file", "run_cmd")
+READ_ONLY_OPS = ("read_file", "list_dir", "status_probe", "window_list")
 READ_ONLY_EXTRA_ROOTS = ("docs/",)
 READ_ONLY_CMD_PREFIXES = (
     ("git", ("status",)), ("git", ("rev-parse",)),
@@ -427,7 +427,7 @@ def validate_action(action: dict, allow_roots=ALLOW_ROOTS) -> tuple:
     op = str(action.get("op") or "").strip()
     if op not in ACTION_OPS:
         return False, "op 不在白名单：%s" % (op or "(空)")
-    if op in ("run_cmd", "status_probe"):
+    if op in ("run_cmd", "status_probe", "window_list"):
         # 这两类没有 path；run_cmd 另走命令白名单。
         if op == "run_cmd":
             okc, whyc, _argv = resolve_cmd(action)
@@ -508,6 +508,24 @@ def apply_action(root, action: dict, detail: dict = None,
     if str(action.get("op") or "") == "run_cmd":
         return run_cmd(root, action, detail=detail)
     base = _P(root).resolve()
+    if str(action.get("op") or "") == "window_list":
+        try:
+            from . import sa_desktop_mcp as _dm_wl
+            _wr = _dm_wl.DISPATCH["desktop_context"]({})
+            _wins = _wr.get("windows") or []
+            _lines = ["可见窗口 %d 个：" % len(_wins)]
+            for _w in _wins[:40]:
+                _lines.append("- %s [%s,%s,%s,%s]%s" % (
+                    _w.get("title") or "?", _w.get("x"), _w.get("y"),
+                    _w.get("width"), _w.get("height"),
+                    "（当前）" if _w.get("active") else ""))
+            _sum = chr(10).join(_lines)
+        except Exception as _exc_wl:  # noqa: BLE001
+            return False, "window_list 失败：%s" % str(_exc_wl)[:160]
+        if detail is not None:
+            detail["output"] = _sum
+            detail["windows"] = [w.get("title") for w in _wins]
+        return True, "window_list %d 个" % len(_wins)
     if str(action.get("op") or "") == "status_probe":
         import json as _json_st
         import time as _time_st

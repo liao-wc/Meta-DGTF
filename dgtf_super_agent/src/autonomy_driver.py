@@ -414,6 +414,9 @@ def _inline_readonly_actions(goal: str) -> list:
     if __import__("re").search(
             r"(运行状态|在线状态|健康|daemon|守护|系统状态)", g):
         acts.append({"op": "status_probe"})
+    if __import__("re").search(r"(窗口列表|列出.{0,12}窗口|看看.{0,8}窗口|"
+                               r"查看.{0,12}窗口|有哪些窗口|可见窗口)", g):
+        acts.append({"op": "window_list"})
     return acts
 
 
