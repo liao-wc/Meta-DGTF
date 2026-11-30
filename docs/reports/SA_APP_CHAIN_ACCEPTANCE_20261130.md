@@ -111,11 +111,13 @@ SA 自我状态：
 ## 已知缺口
 
 ```text
-1. 共享 browser MCP 的受控标签页 DOM 为空，
-   DOM 点击/输入闭环未完成；已加 20s 超时保护。
-2. 浏览器挂起根因未完全定位，先回退 HTTP 并明确标注。
-3. Word/Excel 首次 COM 启动 5–7s。
-4. 通用自主规划仍可能 50s+；显式 actions/模板已闭环。
+1. 共享 browser MCP DOM 已修复：tabs_get 选中 + page_click_text；
+   多标签/复杂页面仍未全面验证。
+2. Word/Excel 首次 COM 启动 5–7s。
+3. 非只读/复杂通用规划仍可能慢；
+   显式 actions/模板/常见只读目标已闭环。
+4. self_iteration merge_head 与主仓同步性待审计。
+5. Douyin day2/day3 内容按约束不操作。
 ```
 
 ## 清理

@@ -40,8 +40,8 @@ sessions：118ms / total=10352；search 77ms / total=835
 
 ## 已知缺口
 ```text
-1. 共享 browser MCP 受控标签页 DOM 仍为空，
-   DOM 点击/输入闭环未完成（已加 20s 超时）。
+1. 共享 browser MCP DOM/点击已修复
+   （tabs_get 选中 + page_click_text）；多标签复杂页面未全面验证。
 2. 非只读/复杂通用规划仍可能慢；
    显式 actions/模板/常见只读目标已闭环。
 3. self_iteration 的 merge_head 与主仓同步性待审计。
