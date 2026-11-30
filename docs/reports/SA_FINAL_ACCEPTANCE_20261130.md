@@ -120,6 +120,47 @@ Mission 快动作“磁盘”点击后：
 截图：docs/reports/ui_after_disk_preset_20261130.png
 ```
 
+## 12. 最终回归（2026-11-30 13:40）
+
+```text
+App 自检：618 PASS / 0 FAIL
+MCP 套件：18/18 全绿
+App：2.16.184
+warnings：[]
+```
+
+## 13. 受控自迭代
+
+```text
+propose：
+  docs/reports/self_iteration_probe_20261130.md
+  test_cmd: python -c "print('ok')"
+  status=pending_approval
+  worktree commit ok
+
+decide approve=false：
+  status=rejected
+  主工作区未改动
+```
+
+## 14. 本地回答
+
+```text
+目标：本地回答：用一句话解释什么是光合作用
+local_answer → Forge 4B
+done，step=1
+答案正确，不静默上云
+```
+
+## 15. Office 直读
+
+```text
+Excel：A1=MISSION_OFFICE_OK，done
+Word：MISSION_WORD_OK，done
+直读：openpyxl / python-docx
+COM 仅兜底
+```
+
 ## 8. 证据索引
 
 ```text
