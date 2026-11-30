@@ -18022,8 +18022,13 @@ initDgtfAgentConfig();
   try {
     const _u = new URL(location.href);
     if (_u.searchParams.get('sa_uitest') === '1') {
-      /* 真实 UI 验收：只切 SA 模式/打标题标记，不自动提交。 */
-      if (typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
+      /* 真实 UI 验收：不预切 SA，由脚本真实点击 Super Agent 进入 SA。 */
+      const _bm = String(_u.searchParams.get('sa_budget_mode') || '');
+      const _bsel = document.querySelector('#sa-budget-mode');
+      if (_bm && _bsel) {
+        _bsel.value = _bm;
+        try { localStorage.setItem('dgtf_sa_budget_mode', _bm); } catch (_) {}
+      }
       document.title = 'SA_UITEST_READY';
     }
     if (_u.searchParams.get('sa_autotest') === '1') {

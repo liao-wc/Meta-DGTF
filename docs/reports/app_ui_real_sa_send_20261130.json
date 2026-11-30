@@ -1,0 +1,13 @@
+{
+ "schema": "meta_dgtf.app_real_ui_send.v1",
+ "marker": "UI_REAL_c144cd44",
+ "question": "UI_REAL_c144cd44 请用一句话说明本机 SA 在线状态",
+ "stage": "start",
+ "goto_ok": true,
+ "error": "textarea_not_found",
+ "cleanup": {
+  "closed": true,
+  "reason": ""
+ },
+ "elapsed_ms": 29467
+}

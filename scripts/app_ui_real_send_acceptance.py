@@ -48,6 +48,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--question", default="请用一句话说明本机 SA 在线状态")
     ap.add_argument("--timeout", type=float, default=30.0)
+    ap.add_argument("--confirm-paid", action="store_true",
+                    help="显式允许点击付费确认；默认关闭，避免误花钱")
     ap.add_argument("--report", default="")
     a = ap.parse_args()
     marker = "UI_REAL_" + uuid.uuid4().hex[:8]
@@ -56,13 +58,18 @@ def main() -> int:
     res = {"schema": "meta_dgtf.app_real_ui_send.v1", "marker": marker,
            "question": q, "stage": "start"}
     try:
-        g = browser_mcp.goto(BASE + "/?t=" + TOKEN + "&sa_uitest=1")
+        g = browser_mcp.goto(BASE + "/?t=" + TOKEN
+                             + "&sa_uitest=1&sa_budget_mode=local_only")
         res["goto_ok"] = bool(g.get("ok"))
         tab = (g.get("result") or {}).get("tab_id")
         if not g.get("ok"):
             res["error"] = "goto_failed"
             return 1
         time.sleep(2.5)
+        # SA 首页先真实点击 Super Agent 展开输入区
+        focus_edge()
+        dm.DISPATCH["desktop_click"]({"x": 545, "y": 644})
+        time.sleep(1.2)
         node = ""
         for _try in range(8):
             d = browser_mcp.dom()
@@ -89,6 +96,13 @@ def main() -> int:
         browser_mcp.click(node)
         time.sleep(0.25)
         dm.DISPATCH["desktop_hotkey"]({"keys": ["enter"]})
+        time.sleep(1.2)
+        if a.confirm_paid:
+            # 显式 --confirm-paid 才点“确定”；默认不碰，避免真实付费运行。
+            res["confirm_click"] = dm.DISPATCH["desktop_click"]({"x": 1123,
+                                                                  "y": 272})
+        else:
+            res["confirm_skipped"] = "paid_confirmation_not_accepted"
         res["stage"] = "verify"
         deadline = time.time() + max(5.0, a.timeout)
         found = {}
