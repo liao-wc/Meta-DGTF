@@ -92,6 +92,40 @@ ec8f6800 docs(sa): App self-iteration e2e evidence
 05c3eb75 fix(sa): page-level click by text for browser MCP
 ```
 
+## 完整 MCP 验收套件（2026-11-30 10:21）
+
+```text
+scripts/mcp_acceptance_suite.py
+ok=true（18/18 全绿）
+
+external_client   24 tools
+app_sa            38 tools
+app_desktop       28 tools
+desktop_chain     ok
+desktop_uia       ok（tree 49，ValuePattern）
+desktop_office    ok（Excel/Word 回读）
+desktop_record    ok（clip 235KB / long 254KB）
+closed_loop       ok（file/cmd verified）
+mutual_supervision ok
+desktop_context   ok（6 windows）
+evolution         ok（generation 9）
+cloud_arm         ok（direct 59 / planner 1259 tokens）
+browser_internet  ok（Example Domain）
+desktop_parallel  ok（3 tasks，6 windows，30 processes）
+hybrid_shared_task ok（det=match，cloud=match，675 tokens）
+hybrid_file       ok（det=match，cloud=match）
+cleanup           ok（无残留）
+shared_mcp        ok（sa_status / sa_memory_health）
+```
+
+hybrid desktop 失败修复：
+
+```text
+前台标题为空（explorer.exe）时，
+deterministic 复核改用 pid + 窗口数确认；
+重跑 det=match，cloud=match。
+```
+
 ## 停止条件
 
 ```text
