@@ -521,6 +521,16 @@ goals done=698 / total=882
 三条路径均正确
 ```
 
+### 受控自迭代合并
+
+```text
+propose → test → worktree commit → approve → merge
+iteration_id=iter-20261130-140613-b29091
+status=merged
+merge commit cfcd0bb1
+主工作区文件存在，worktree 清理
+```
+
 ## 停止条件
 
 ```text
