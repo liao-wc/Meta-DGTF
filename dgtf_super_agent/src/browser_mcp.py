@@ -258,6 +258,53 @@ def page_click_text(text: str, browser_id: int = 1,
     return r
 
 
+def page_keypress(keys, browser_id: int = 1, tab_id: int = None,
+                  use_dom: bool = False) -> dict:
+    """Send keys to the current page tab without clicking/screenshotting.
+
+    Used for automation that must not depend on post-click page transitions.
+    No retry: caller decides whether a repeat is safe.
+    """
+    if isinstance(keys, str):
+        keys = [keys]
+    seq = [str(k) for k in (keys or []) if str(k).strip()]
+    if not seq:
+        return {"ok": False, "tool": "page_keypress",
+                "result": "keys_required"}
+    tid = _tab(tab_id)
+    _session_call("tabs_get", {"browser_id": browser_id, "tab_id": tid})
+    tool = "dom_cua_keypress" if use_dom else "cua_keypress"
+    r = _session_call(tool, {"browser_id": browser_id, "tab_id": tid,
+                             "keys": seq})
+    out = dict(r)
+    out.setdefault("tool", tool)
+    out["keys"] = seq
+    out["tab_id"] = tid
+    return out
+
+
+def tabs_recover(browser_id: int = 1) -> dict:
+    """Re-select the active tab and return the current tab list.
+
+    Best-effort recovery after a page-transition timeout; never sends input.
+    """
+    out = {"ok": False, "tool": "tabs_recover"}
+    try:
+        lst = _session_call("tabs_list", {"browser_id": browser_id})
+        out["tabs"] = lst
+        out["ok"] = bool(lst.get("ok"))
+    except Exception as exc:  # noqa: BLE001
+        out["error"] = "%s: %s" % (type(exc).__name__, str(exc)[:200])
+        return out
+    try:
+        _session_call("tabs_get", {"browser_id": browser_id,
+                                   "tab_id": _tab(None)})
+        out["selected"] = True
+    except Exception:  # noqa: BLE001
+        out["selected"] = False
+    return out
+
+
 def goto(url: str, browser_id: int = 1, tab_id: int = None) -> dict:
     tab_id = _tab(tab_id)
     r = _session_call("tab_goto", {"browser_id": browser_id, "tab_id": tab_id,
@@ -401,4 +448,4 @@ def status() -> dict:
 
 __all__ = ["available", "call", "browsers", "creator_tab", "creator_dom",
            "creator_click", "creator_click_text", "creator_type", "goto", "dom", "click",
-           "type_text", "status", "EXE"]
+           "type_text", "page_keypress", "tabs_recover", "status", "EXE"]

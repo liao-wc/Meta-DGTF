@@ -16,12 +16,12 @@
   {
    "name": "cache:first_not_cached",
    "ok": true,
-   "detail": "{'usable': True, 'from_cache': False, 'age_s': 0.0, 'probe': {'ok': True, 'usable': True, 'raw': {}}}"
+   "detail": "{'usable': True, 'from_cache': False, 'age_s': 0.0, 'probe': {'ok': True, 'usable': True, 'raw': {}}, 'amount_cny': None, 'low_balance': False, 'threshold_cny': 1.0}"
   },
   {
    "name": "cache:second_cached",
    "ok": true,
-   "detail": "{'usable': True, 'from_cache': True, 'age_s': 2.0, 'probe': {'ok': True, 'usable': True, 'raw': {}}}"
+   "detail": "{'usable': True, 'from_cache': True, 'age_s': 2.0, 'probe': {'ok': True, 'usable': True, 'raw': {}}, 'amount_cny': None, 'low_balance': False, 'threshold_cny': 1.0}"
   },
   {
    "name": "cache:fetch_called_once_in_ttl",
@@ -31,17 +31,17 @@
   {
    "name": "cache:expired_refetch",
    "ok": true,
-   "detail": "(2, {'usable': True, 'from_cache': False, 'age_s': 0.0, 'probe': {'ok': True, 'usable': True, 'raw': {}}})"
+   "detail": "(2, {'usable': True, 'from_cache': False, 'age_s': 0.0, 'probe': {'ok': True, 'usable': True, 'raw': {}}, 'amount_cny': None, 'low_balance': False, 'threshold_cny': 1.0})"
   },
   {
    "name": "cache:key_isolated",
    "ok": true,
-   "detail": "(3, {'usable': True, 'from_cache': False, 'age_s': 0.0, 'probe': {'ok': True, 'usable': True, 'raw': {}}})"
+   "detail": "(3, {'usable': True, 'from_cache': False, 'age_s': 0.0, 'probe': {'ok': True, 'usable': True, 'raw': {}}, 'amount_cny': None, 'low_balance': False, 'threshold_cny': 1.0})"
   },
   {
    "name": "unknown:usable_none",
    "ok": true,
-   "detail": "{'usable': None, 'from_cache': False, 'age_s': 0.0, 'probe': {'ok': False, 'usable': None, 'error': 'network_blip'}}"
+   "detail": "{'usable': None, 'from_cache': False, 'age_s': 0.0, 'probe': {'ok': False, 'usable': None, 'error': 'network_blip'}, 'amount_cny': None, 'low_balance': False, 'threshold_cny': 1.0}"
   },
   {
    "name": "unknown:remote_still_available",
@@ -56,12 +56,12 @@
   {
    "name": "owed:remote_not_in_chain",
    "ok": true,
-   "detail": "['workbuddy_chat', 'workbuddy_tools', 'deepseek_web', 'workbuddy_web', 'engine']"
+   "detail": "['dsh', 'workbuddy_chat', 'workbuddy_tools', 'deepseek_web', 'workbuddy_web']"
   },
   {
    "name": "owed:workbuddy_is_first",
    "ok": true,
-   "detail": "['workbuddy_chat', 'workbuddy_tools', 'deepseek_web', 'workbuddy_web', 'engine']"
+   "detail": "['dsh', 'workbuddy_chat', 'workbuddy_tools', 'deepseek_web', 'workbuddy_web']"
   },
   {
    "name": "funded:remote_chain_first",

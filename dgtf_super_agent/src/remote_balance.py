@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import ssl
 import threading
 import time
@@ -31,6 +32,31 @@ from pathlib import Path
 
 DEFAULT_TTL = 300.0
 BALANCE_PATH = "/user/balance"
+DEFAULT_LOW_CNY = 1.0
+
+
+def low_threshold() -> float:
+    try:
+        return max(0.0, float(os.getenv("DGTF_LOW_BALANCE_CNY")
+                              or DEFAULT_LOW_CNY))
+    except (TypeError, ValueError):
+        return DEFAULT_LOW_CNY
+
+
+def _balance_fields(probe: dict) -> dict:
+    """Amount/low flags from a probe without changing usable semantics."""
+    probe = probe if isinstance(probe, dict) else {}
+    totals = []
+    for x in (probe.get("totals") or []):
+        try:
+            totals.append(float(x))
+        except (TypeError, ValueError):
+            continue
+    amount = max(totals) if totals else None
+    th = low_threshold()
+    low = bool(amount is not None and amount <= th)
+    return {"amount_cny": amount, "low_balance": low,
+            "threshold_cny": th}
 
 _lock = threading.RLock()
 _cache = {}   # key_fingerprint -> {"at": float, "usable": bool|None, "raw": dict}
@@ -93,9 +119,10 @@ def check_balance(key: str, base_url: str = "", ttl: float = DEFAULT_TTL,
         hit = _cache.get(fp)
         if (not force and hit
                 and now - float(hit.get("at") or 0) < float(ttl)):
+            _probe = hit.get("probe") or {}
             return {"usable": hit.get("usable"), "from_cache": True,
                     "age_s": round(now - float(hit.get("at") or 0), 1),
-                    "probe": hit.get("probe") or {}}
+                    "probe": _probe, **_balance_fields(_probe)}
     fn = fetch or fetch_balance
     probe = fn(key, base_url) if key else {"ok": False, "usable": None,
                                            "error": "no_key"}
@@ -103,7 +130,7 @@ def check_balance(key: str, base_url: str = "", ttl: float = DEFAULT_TTL,
     with _lock:
         _cache[fp] = {"at": now, "usable": usable, "probe": probe}
     return {"usable": usable, "from_cache": False, "age_s": 0.0,
-            "probe": probe}
+            "probe": probe, **_balance_fields(probe)}
 
 
 def snapshot() -> dict:

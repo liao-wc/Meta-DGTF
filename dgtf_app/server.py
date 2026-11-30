@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.188"
+APP_VERSION = "2.16.189"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -16950,8 +16950,19 @@ def _app_health():
                             "local_autonomy", "bg_errors",
                             "storage_consistency")
                 if not checks[k]]
+    try:
+        from dgtf_super_agent.src.remote_balance import low_threshold as _lt
+        _bg_bal = runner.current_balance()
+        _bg_th = _lt()
+        _balance_guard = {"amount_cny": _bg_bal, "threshold_cny": _bg_th,
+                          "low": bool(_bg_bal is not None
+                                      and float(_bg_bal) <= float(_bg_th))}
+    except Exception as _bg_exc:  # noqa: BLE001
+        _balance_guard = {"error": "%s: %s" % (
+            type(_bg_exc).__name__, str(_bg_exc)[:120])}
     return {
         "ok": all(bool(checks[k]) for k in critical),
+        "balance_guard": _balance_guard,
         "app": {"name": "Meta-DGTF", "version": APP_VERSION,
                 "commit": _git(["rev-parse", "HEAD"]).get("out", "")[:12]},
         "engine": {"file": eng.name, "version": ver,
@@ -22542,6 +22553,7 @@ class Handler(BaseHTTPRequestHandler):
                         dry_run=bool(_d.get("dry_run")),
                         tick_s=float(_d.get("tick_s") or 5.0),
                         step_timeout_s=float(_d.get("step_timeout_s") or 90.0),
+                        plan_budget_s=float(_d.get("plan_budget_s") or 25.0),
                         recurring=bool(_d.get("recurring")),
                         interval_s=float(_d.get("interval_s") or 0),
                         daily_cap=int(_d.get("daily_cap") or 0),
@@ -24211,6 +24223,16 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as _exc_tl:  # noqa: BLE001
                 return self._json({"ok": False,
                                    "error": str(_exc_tl)}, 500)
+        if p == "/api/sa/self/continuity":
+            try:
+                from dgtf_super_agent.src import self_kernel as _sk_c
+                return self._json({"ok": True,
+                                   "continuity": _sk_c.continuity_snapshot(),
+                                   "task_stats": _sk_c.task_stats(1000),
+                                   "limits": _sk_c.limits_snapshot()})
+            except Exception as _skc_exc:  # noqa: BLE001
+                return self._json({"ok": False,
+                                   "error": str(_skc_exc)[:300]}, 500)
         if p == "/api/sa/finalize/warnings":
             try:
                 _lim = int((q.get("limit") or ["50"])[0] or 50)
@@ -25297,6 +25319,7 @@ class Handler(BaseHTTPRequestHandler):
                         dry_run=bool(_d.get("dry_run")),
                         tick_s=float(_d.get("tick_s") or 5.0),
                         step_timeout_s=float(_d.get("step_timeout_s") or 90.0),
+                        plan_budget_s=float(_d.get("plan_budget_s") or 25.0),
                         recurring=bool(_d.get("recurring")),
                         interval_s=float(_d.get("interval_s") or 0),
                         daily_cap=int(_d.get("daily_cap") or 0),

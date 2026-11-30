@@ -311,6 +311,12 @@ def _tick_one(st: dict, step_fn, env_probe, now: float) -> dict:
     res = {}
     if act["action"] == loop.ACTION_CONTINUE:
         _step_to = float(st.get("step_timeout_s") or 90.0)
+        _is_first_plan = (int(st.get("step") or 0) == 0
+                          and not (st.get("actions") or [])
+                          and not st.get("plan_used"))
+        _plan_budget = float(st.get("plan_budget_s") or 25.0)
+        if _is_first_plan:
+            _step_to = max(1.0, min(_step_to, _plan_budget))
         _res_box = {}
         def _run_step():
             try:
@@ -323,11 +329,25 @@ def _tick_one(st: dict, step_fn, env_probe, now: float) -> dict:
         _th_step.start()
         _th_step.join(timeout=max(1.0, _step_to))
         if _th_step.is_alive():
-            res = {"ok": False, "progress": False,
-                   "note": "执行超时（%.0fs）已放弃本次返回" % _step_to}
+            if _is_first_plan:
+                res = {"ok": False, "progress": False,
+                       "note": "规划超时（%.0fs），已放弃首轮规划" % _step_to,
+                       "plan_timeout": True, "plan_ms": int(_step_to * 1000)}
+            else:
+                res = {"ok": False, "progress": False,
+                       "note": "执行超时（%.0fs）已放弃本次返回" % _step_to,
+                       "plan_ms": int(_step_to * 1000)}
         else:
             res = dict(_res_box)
+        st["plan_used"] = True
+        if res.get("plan_ms") is not None:
+            st["plan_ms"] = int(res.get("plan_ms") or 0)
+        if res.get("backend"):
+            st["plan_backend"] = str(res.get("backend"))[:80]
     st = loop.apply(st, act, res, now=now)
+    if res.get("plan_timeout") and st.get("status") not in loop.TERMINAL:
+        st["status"] = loop.STATUS_BLOCKED
+        st["stop_reason"] = "plan_timeout"
     if res.get("output"):
         st["last_output"] = str(res.get("output"))[:8000]
     if g and act["action"] == loop.ACTION_CONTINUE:
@@ -497,6 +517,7 @@ def _inline_readonly_actions(goal: str) -> list:
 
 def start(goal: str, max_steps: int = 3, dry_run: bool = False,
           tick_s: float = 5.0, step_timeout_s: float = 90.0,
+          plan_budget_s: float = 25.0,
           recurring: bool = False, interval_s: float = 0.0,
           daily_cap: int = 0,
           permission: str = executor_port.READ_ONLY,
@@ -554,6 +575,8 @@ def start(goal: str, max_steps: int = 3, dry_run: bool = False,
         st["rounds_day"] = _today()
         st["permission"] = str(permission)
         st["step_timeout_s"] = float(step_timeout_s or 90.0)
+        st["plan_budget_s"] = float(plan_budget_s or 25.0)
+        st["plan_used"] = False
         st["plan_only"] = plan_only
         st["approval_mode"] = ("ask" if str(approval_mode or "").lower() == "ask"
                                else "never")

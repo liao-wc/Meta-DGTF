@@ -475,6 +475,9 @@ class RemoteBackend(BackendPort):
             self._balance = res
             if res.get("usable") is False:
                 return False, "远端余额不足（只读探测，5 分钟缓存）"
+            if res.get("low_balance") and not c.get("allow_low_balance"):
+                return False, "远端余额低（¥%s ≤ ¥%s，本地兜底）" % (
+                    res.get("amount_cny"), res.get("threshold_cny"))
         except Exception:
             pass
         return True, ""

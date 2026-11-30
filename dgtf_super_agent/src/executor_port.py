@@ -32,13 +32,19 @@ class StepResult:
     progress: bool = False
     note: str = ""
     output: str = ""
+    plan_ms: int = 0
+    backend: str = ""
+    attempts: list = field(default_factory=list)
     # 执行器原始结果（例如 run_autonomous 的 total/synthesis），
     # 供架构层读取四层过程；不进入 as_dict，避免污染现有 JSON 契约。
     raw: dict = field(default_factory=dict)
 
     def as_dict(self) -> dict:
         return {"ok": bool(self.ok), "progress": bool(self.progress),
-                "note": str(self.note), "output": str(self.output)[:4000]}
+                "note": str(self.note), "output": str(self.output)[:4000],
+                "plan_ms": int(self.plan_ms or 0),
+                "backend": str(self.backend or ""),
+                "attempts": list(self.attempts or [])[:6]}
 
 
 class ExecutorPort:
@@ -1359,21 +1365,28 @@ def run_step(state: dict, timeout_s: float = 90.0) -> StepResult:
     """
     from . import backend_dispatch as bd
     from .backend_impls import build_registry
+    import time as _t_step
+    _t0_step = _t_step.time()
     ctx = _state_to_ctx(state, timeout_s)
     try:
         out = bd.dispatch(str((state or {}).get("goal") or ""), ctx,
                           build_registry(ctx))
     except Exception as exc:  # noqa: BLE001
-        return StepResult(False, False, "调度层异常：%s" % str(exc)[:200])
+        return StepResult(False, False, "调度层异常：%s" % str(exc)[:200],
+                          plan_ms=int((_t_step.time() - _t0_step) * 1000))
+    _plan_ms = int((_t_step.time() - _t0_step) * 1000)
+    _atts = out.get("attempts") or []
     backend = str(out.get("backend") or "")
     note = backend + (":" + str(out.get("stop_reason") or "")
                       if not out.get("ok") else ":ok")
     if not out.get("ok"):
-        failed = [a for a in (out.get("attempts") or []) if not a.get("ok")]
+        failed = [a for a in _atts if not a.get("ok")]
         if failed:
             note += "；" + str(failed[-1].get("note") or "")[:160]
-        return StepResult(False, False, note[:300])
+        return StepResult(False, False, note[:300], plan_ms=_plan_ms,
+                          backend=backend, attempts=_atts)
     # 命令类动作的真输出在 dispatch.output，answer 只是执行摘要
     payload = out.get("output") or out.get("answer") or ""
     return StepResult(True, bool(str(out.get("answer") or "").strip()),
-                      note[:300], str(payload))
+                      note[:300], str(payload), plan_ms=_plan_ms,
+                      backend=backend, attempts=_atts)

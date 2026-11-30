@@ -392,6 +392,72 @@ def _health() -> dict:
     }
 
 
+def task_stats(limit: int = 1000) -> dict:
+    """Runnable evidence of recent mission outcomes (self journal)."""
+    rows = journal(max(1, int(limit or 1000)))
+    missions = [r for r in rows if str(r.get("type") or "") == "autonomy_mission"]
+    by = {}
+    for r in missions:
+        s = str(r.get("status") or "unknown")
+        by[s] = by.get(s, 0) + 1
+    last = missions[-1] if missions else {}
+    return {"journal_rows": len(rows), "autonomy_missions": len(missions),
+            "by_status": by,
+            "last_mission": {k: last.get(k) for k in
+                             ("mission_id", "goal", "status", "stop_reason",
+                              "steps_done", "permission", "ts", "seq")}}
+
+
+def limits_snapshot() -> dict:
+    """Known functional limits with evidence; never claims consciousness."""
+    return {
+        "functional_self_model_only": {
+            "limit": "功能性自我模型，不是意识/感受；不能声称主观体验",
+            "evidence": [str(STATE_PATH), str(JOURNAL_PATH)]},
+        "browser_automation": {
+            "limit": "Browser MCP 键盘工具偶发 provider timeout；"
+                     "App 发送采用 sa_autotest 启动参数 + sessions 判据",
+            "evidence": ["scripts/app_ui_send_acceptance.py",
+                         "docs/reports/app_ui_send_auto_20261130.json"]},
+        "complex_planning": {
+            "limit": "复杂 Mission 首轮规划有预算；超时 blocked/plan_timeout",
+            "evidence": ["dgtf_super_agent/src/autonomy_driver.py"]},
+        "balance": {
+            "limit": "余额低/欠费时远端自动降级本地；真实 402 用注入演练",
+            "evidence": ["scripts/cloud_402_drill.py",
+                         "dgtf_super_agent/src/remote_balance.py"]},
+        "douyin": {
+            "limit": "Douyin day2/day3 内容按用户约束未操作",
+            "evidence": ["docs/reports/SA_FINAL_ACCEPTANCE_20261130.md"]},
+    }
+
+
+def _heartbeat_age(name: str):
+    p = AUTONOMY_DIR / name
+    try:
+        return round(max(0.0, time.time() - p.stat().st_mtime), 1)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def continuity_snapshot() -> dict:
+    rows = journal(1)
+    last = rows[-1] if rows else {}
+    missions = [r for r in journal(1000)
+                if str(r.get("type") or "") == "autonomy_mission"]
+    return {
+        "journal_path": str(JOURNAL_PATH),
+        "last_journal_seq": last.get("seq"),
+        "last_journal_ts": last.get("ts"),
+        "journal_rows": len(journal(MAX_JOURNAL)),
+        "last_mission": ({k: missions[-1].get(k) for k in
+                          ("mission_id", "goal", "status", "stop_reason",
+                           "steps_done", "ts", "seq")} if missions else {}),
+        "daemon_age_s": _heartbeat_age("daemon_heartbeat.json"),
+        "guard_age_s": _heartbeat_age("guardian_heartbeat.json"),
+        "state_path": str(STATE_PATH),
+    }
+
 def refresh_state() -> dict:
     data = load_state()
     data["identity"]["version"] = _app_version() or data["identity"].get("version", "")
@@ -440,6 +506,14 @@ def refresh_state() -> dict:
         data["deps"] = _deps_status()
     except Exception:
         data.setdefault("deps", {})
+    try:
+        data["task_stats"] = task_stats(1000)
+        data["limits"] = limits_snapshot()
+        data["continuity"] = continuity_snapshot()
+    except Exception:
+        data.setdefault("task_stats", {})
+        data.setdefault("limits", {})
+        data.setdefault("continuity", {})
     return save_state(data)
 
 

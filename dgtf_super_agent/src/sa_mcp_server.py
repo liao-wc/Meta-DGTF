@@ -80,6 +80,11 @@ TOOLS = [
     {"name": "sa_browser_page_type", "description": "Type into the focused element on the real browser page",
      "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}},
                      "required": ["text"], "additionalProperties": False}},
+    {"name": "sa_browser_page_keypress", "description": "Send keys to the current real browser page (e.g. Enter)",
+     "inputSchema": {"type": "object", "properties": {
+         "keys": {"oneOf": [{"type": "string"},
+                             {"type": "array", "items": {"type": "string"}}]}},
+         "required": ["keys"], "additionalProperties": False}},
     {"name": "sa_browser_url", "description": "Read the current real browser tab URL",
      "inputSchema": {"type": "object", "properties": {},
                      "additionalProperties": False}},
@@ -418,6 +423,14 @@ def _sa_browser_page_type(text: str) -> dict:
         return {"ok": False, "error": str(exc)[:300]}
 
 
+def _sa_browser_page_keypress(keys) -> dict:
+    try:
+        from . import browser_mcp
+        return browser_mcp.page_keypress(keys)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
 def _sa_browser_url() -> dict:
     try:
         from . import browser_mcp
@@ -475,6 +488,8 @@ DISPATCH = {"sa_status": lambda a: _status(), "sa_facts": lambda a: _facts(),
                 a.get("node_id") or ""),
             "sa_browser_page_type": lambda a: _sa_browser_page_type(
                 a.get("text") or ""),
+            "sa_browser_page_keypress": lambda a: _sa_browser_page_keypress(
+                a.get("keys") or []),
             "sa_browser_url": lambda a: _sa_browser_url(),
             "sa_browser_tabs": lambda a: _sa_browser_tabs(),
             "sa_browser_new_tab": lambda a: _sa_browser_new_tab(

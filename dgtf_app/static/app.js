@@ -18016,6 +18016,33 @@ initDgtfAgentConfig();
   setInterval(refreshHotTopics, 30000);
   startPlaceholderRotation();        // ★ 首屏提示语/热门问题每 10s 交替
   $('#run-btn').addEventListener('click', onRunBtn);
+  window.__saUiReady = true;
+  /* 自动化验收入口：仅本地页面显式带 sa_autotest=1 时触发一次 startRun。
+     不改变正常点击/Enter 行为，也不用于普通模式。 */
+  try {
+    const _u = new URL(location.href);
+    if (_u.searchParams.get('sa_autotest') === '1') {
+      const _q = String(_u.searchParams.get('sa_auto_question') || '').trim();
+      const _ta = document.querySelector('#question');
+      if (_q && _ta && location.hostname === '127.0.0.1') {
+        _ta.value = _q;
+        _ta.classList.remove('ph-question');
+        _ta.dispatchEvent(new Event('input', {bubbles: true}));
+        setTimeout(function () {
+          try {
+            /* 用户要求：自动化必须先退出 DSH、切到 Super Agent 模式再发送。 */
+            if (typeof toggleDshMode === 'function' && typeof dshMode !== 'undefined' && dshMode) {
+              toggleDshMode(false, true);
+            }
+            if (typeof setDgtfAgentMode === 'function') setDgtfAgentMode(true);
+            document.title = 'SA_AUTOTEST_READY';
+            window.__saAutotestSubmitted = true;
+            startRun();
+          } catch (_) {}
+        }, 300);
+      }
+    }
+  } catch (_) {}
   /* 用户 10 秒没点击/滑动/查看，自动追到底部。 */
   ["pointerdown", "click", "keydown", "touchstart", "scroll"].forEach(function (ev) {
     document.addEventListener(ev, _saTouchActivityForBottom, {capture: true, passive: true});
