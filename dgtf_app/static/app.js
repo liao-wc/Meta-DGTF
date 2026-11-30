@@ -23339,7 +23339,7 @@ function _saHistSearchRemote(q, showTest) {
         return '#' + (x.seq || '?') + ' ' + (x.type || '') + ' '
           + String(x.summary || x.task || '').slice(0, 90);
       });
-      if ($st()) $st().textContent = '身份：' + ((st.identity || {}).name || '?')
+      if ($st()) $st().textContent = '身份：' + (((st.identity || {}).display_name) || '小SA')
         + ' · 版本 ' + ((st.identity || {}).version || '?')
         + ' · 能力 ' + avail.length + '/' + caps.length;
       let iter = [];

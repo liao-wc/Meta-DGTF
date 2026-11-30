@@ -45,7 +45,8 @@ def _default_state() -> dict:
         "schema": "meta_dgtf.self.v1",
         "revision": 1,
         "identity": {
-            "name": "Meta-DGTF Super Agent",
+            "name": "小SA",
+            "display_name": "小SA",
             "version": _app_version(),
             "soul": "mate-dgtf-0-1-ing-v1",
             "creator": "user",
@@ -461,6 +462,7 @@ def continuity_snapshot() -> dict:
 def refresh_state() -> dict:
     data = load_state()
     data["identity"]["version"] = _app_version() or data["identity"].get("version", "")
+    data["identity"].setdefault("display_name", "小SA")
     data["capabilities"] = capabilities()
     data["goals"] = _goal_snapshot()
     data["skills"] = _skills_snapshot()
