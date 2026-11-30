@@ -72,7 +72,9 @@ DEFAULT_CONFIG = {
     "price_cny_per_m": 0.0,
     "v2main_migrated": True,
     "remote_api_enabled": False,
-    "dsh_takeover": False,
+    # 20261130：所有权统一到 SA —— DSH 本对话入口任务默认先交给 SA 接管/分配；
+    # DSH 仅作为 SA 可调度的执行器。
+    "dsh_takeover": True,
     # 20261112：DSH 侧 agent-preset 工具重复注册（tool "read" is already
     # registered），session/create 与 session/prompt 全部失败，DSH 通道
     # 不可用。默认回落到本地 Super Agent 保证可用性；DSH 修好后在
@@ -170,10 +172,10 @@ def load_config() -> dict:
     #   ① 缺键时按「不接管」（与 DEFAULT_CONFIG、前端 === true 一致）；
     #   ② JSON 里若写成字符串 "false"，bool("false") 是 True —— 会被误判成「接管开」。
     #      字符串一律按字面量解析，别交给 bool()。
-    _dst_v = cfg.get("dsh_super_agent_takeover", False)
-    if isinstance(_dst_v, str):
-        _dst_v = _dst_v.strip().lower() in ("1", "true", "yes", "on")
-    cfg["dsh_super_agent_takeover"] = bool(_dst_v)
+    # 20261130 所有权统一：DSH 入口任务固定由 SA 接管/分配；
+    # 不再允许 DSH 反向接管 Super Agent。DSH 只作为 SA 可调度的执行器。
+    cfg["dsh_takeover"] = True
+    cfg["dsh_super_agent_takeover"] = False
     cfg["quality_threshold"] = max(0, min(100, int(cfg.get("quality_threshold") or 50)))
     cfg["outer_rounds"] = max(0, min(4, int(cfg.get("outer_rounds") or 0)))
     cfg["layer_spiral_rounds"] = max(0, min(4, int(cfg.get("layer_spiral_rounds") or 0)))
@@ -257,11 +259,11 @@ def save_config(updates: dict) -> dict:
         cfg["self_review"] = bool(updates.get("self_review"))
     if "remote_api_enabled" in updates:
         cfg["remote_api_enabled"] = bool(updates.get("remote_api_enabled"))
+    # SA 统一接管策略不可被 UI/API 反向覆盖：DSH 入口归 SA，SA 再分配执行器。
     if "dsh_takeover" in updates:
-        cfg["dsh_takeover"] = bool(updates.get("dsh_takeover"))
+        cfg["dsh_takeover"] = True
     if "dsh_super_agent_takeover" in updates:
-        cfg["dsh_super_agent_takeover"] = bool(
-            updates.get("dsh_super_agent_takeover"))
+        cfg["dsh_super_agent_takeover"] = False
     if "quality_threshold" in updates:
         try:
             cfg["quality_threshold"] = max(0, min(100, int(updates.get("quality_threshold") or 50)))

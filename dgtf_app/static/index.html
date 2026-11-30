@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.199-task-merge">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.199-task-merge">
-<link rel="stylesheet" href="/static/style.css?v=2.16.199-task-merge">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.200-sa-owner">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.200-sa-owner">
+<link rel="stylesheet" href="/static/style.css?v=2.16.200-sa-owner">
 </head>
 <body class="stage-empty">
 <div id="star-sparkle" aria-hidden="true"></div>
@@ -324,7 +324,7 @@
         <button id="agent-refresh" class="ghost" data-tip="刷新 Agent 面板全部库：队列/结果/知识/Super Agent会话/Super Agent产物/提案/运行/V2/审计/资料库/联网库">刷新全部库</button>
         <button id="dgtf-agent-config-btn" class="ghost" data-tip="Super Agent 配置：只保留真正生效的配置参数（后端/模型/执行/复核/DSH/记忆策略/本地并发）">Super Agent 配置</button>
 
-        <button id="agent-autopilot-btn" class="ghost" data-tip="Super Agent 守护：由 Super Agent 接管，DSH 执行 App/DSH 自动巡检">Super Agent守护：关</button>
+        <button id="agent-autopilot-btn" class="ghost" data-tip="Super Agent 守护：SA 统一接管，分配本地/DSH/云端/团队执行">Super Agent守护：关</button>
         <button id="agent-knowledge-btn" class="ghost" data-tip="统一知识检索：检索/爬取官方权威、最新、高置信、高相关资料，并在 DSH 会话中展示过程">知识检索</button>
         <button id="sa-autonomy-outbox" class="ghost" data-tip="查看最近外部投递结果与通道状态（本地文件 / GitHub / 飞书 / Webhook）">外部投递</button>
         <span class="search-wrap">
@@ -764,18 +764,17 @@
         </section>
 
         <section class="sa-sec" id="sa-dsh-config-sec">
-          <div class="sa-sec-h">DSH 配置（由 Super Agent 管理）</div>
-          <div class="muted" style="font-size:10.5px;margin:0 0 8px;line-height:1.5">App 内生效：用于 App 发起的 DSH 运行 / 接管 / 守护轮询。DSH GUI 当前会话的模型与权限独立，暂不自动互通。</div>
+          <div class="sa-sec-h">执行器配置（SA 统一接管）</div>
+          <div class="muted" style="font-size:10.5px;margin:0 0 8px;line-height:1.5">SA 接收任务并决定分配：本地 / DSH / 云端 / 团队 / Mission。DSH 仅作为 SA 可调度的执行器；DSH GUI 当前会话的模型与权限独立。</div>
+          <div class="muted" style="font-size:10.5px;margin:0 0 8px;line-height:1.6;padding:6px 8px;border:1px solid var(--hair);border-radius:8px">
+            <strong>SA 统一接管</strong>：任务先由 SA 接收，再由 SA 按能力/成本/余额/可用性分配执行器。
+          </div>
           <!-- ★ 20261129：DSH 可用性横幅。以前 DSH 挂掉时界面上没有任何痕迹。 -->
           <div id="dsh-health-banner" class="dsh-health-banner">
             <span id="dsh-health-text">DSH 状态：检查中…</span>
             <button id="dsh-health-rediscover" class="ghost">重新发现</button>
             <button id="dsh-health-restart" class="ghost">重启 DSH</button>
           </div>
-          <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--t2);margin:0 0 8px">
-            <input type="checkbox" id="dgtf-agent-dsh-take-super">
-            <span>由 DSH 接管 Super Agent</span>
-          </label>
           <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:10.5px;color:var(--t3)">
             <select id="dgtf-agent-sa-dsh-model" class="pill"><option value="deepseek-flash">Flash</option><option value="deepseek-reasoner">Reasoner</option></select>
             <select id="dgtf-agent-sa-dsh-effort" class="pill"><option value="default">默认推理</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="max">Max</option></select>
@@ -952,16 +951,16 @@
           <div id="dgtf-agent-learning-list" style="max-height:130px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
         </section>
         <section class="sa-sec" id="sa-dsh-actions-sec">
-          <div class="sa-sec-h" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">DSH
+          <div class="sa-sec-h" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">SA 执行入口（DSH 可选）
             <button id="dgtf-agent-dsh-current-btn" class="ghost" style="font-size:10px;padding:1px 6px">载入当前对话</button>
             <button id="dgtf-agent-dsh-iso-refresh" class="ghost" style="font-size:10px;padding:1px 6px">刷新隔离会话</button>
           </div>
           <div class="sa-row" style="gap:6px;margin-top:4px">
-            <input id="dgtf-agent-dsh-takeover-task" class="pill" style="flex:1 1 220px" placeholder="任务先交给 Super Agent，由它决定是否调用 DSH">
-            <button id="dgtf-agent-dsh-takeover-run" class="ghost" style="font-size:10px;padding:1px 6px">接管执行</button>
+            <input id="dgtf-agent-dsh-takeover-task" class="pill" style="flex:1 1 220px" placeholder="任务先交给 SA，由 SA 决定分配本地/DSH/云端/团队">
+            <button id="dgtf-agent-dsh-takeover-run" class="ghost" style="font-size:10px;padding:1px 6px">交给 SA 分配</button>
           </div>
           <label style="display:block;font-size:11px;color:var(--t2);margin-top:6px">
-            <input type="checkbox" id="dgtf-agent-dsh-takeover-toggle"> 启用接管：DSH 本对话入口任务先交给 Super Agent
+            <input type="checkbox" id="dgtf-agent-dsh-takeover-toggle"> 启用 SA 接管：DSH 本对话入口任务先交给 SA 分配
           </label>
           <div id="dgtf-agent-dsh-takeover-out" style="font-size:11px;color:var(--t2);margin-top:6px;white-space:pre-wrap"></div>
           <div id="dgtf-agent-dsh-iso-list" style="max-height:140px;overflow:auto;font-size:11px;color:var(--t2);margin-top:6px"></div>
@@ -1478,7 +1477,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.16.199-task-merge"></script>
+<script src="/static/app.js?v=2.16.200-sa-owner"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>

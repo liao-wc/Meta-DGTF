@@ -2220,7 +2220,7 @@ async function loadAppLiveStatus() {
               + ((sc.guard.app_ok && sc.guard.dsh_ok) ? 'OK' : '异常')) : '')
           + (sc.guard && sc.guard.delegation_learned
               ? (' · 委派学习 ' + sc.guard.delegation_learned) : '')
-          + (sc.dsh_takeover_super ? ' · DSH接管' : '')
+          + ' · SA接管'
           + (sc.code_patches ? (' · 补丁 ' + sc.code_patches) : '')) : '')
       + (dh ? (' · DSH ' + (dh.state === 'ok' ? '正常'
           : (dh.state === 'unknown' || dh.state === 'busy' ? '…'
@@ -3153,8 +3153,8 @@ function renderSaVizTopology(sc, mi, dh) {
   const st = (mi && mi.state) || {};
   const guard = sc.guard || {};
   const nodes = [
-    ['目标', (sc.goal_phase || '-'), (sc.mode || '-') + ' · ' + (sc.dsh_takeover_super ? 'DSH 接管' : '本地执行')],
-    ['执行器', (sc.dsh_takeover_super ? 'DSH 接管' : '本地 SA'),
+    ['目标', (sc.goal_phase || '-'), (sc.mode || '-') + ' · SA 接管'],
+    ['执行器', 'SA 分配（本地/DSH/云端/团队）',
       'DSH ' + ((dh.state || '-') === 'ok' ? 'OK' : (dh.state || '异常'))
       + ' · App ' + (guard.app_ok ? 'OK' : '异常')],
     ['Agent', (sc.workers_alive || 0) + '/' + (sc.workers_slots || 0) + ' workers', '队列 ' + (sc.queued || 0)],
@@ -3211,7 +3211,7 @@ function renderSaVizRuntime(sc, q, dh) {
   const rpc = dh.rpc || {};
   const circuit = dh.circuit || {};
   const kv = _vizRows([
-    ['执行模式', (sc.mode || '-') + ' · ' + (sc.dsh_takeover_super ? 'DSH 接管' : '本地 SA')],
+    ['执行模式', (sc.mode || '-') + ' · SA 接管 / SA 分配'],
     ['Goal Phase', sc.goal_phase || '-'],
     ['Workers', (sc.workers_alive || 0) + ' / ' + (sc.workers_slots || 0)],
     ['队列', 'queued ' + (sc.queued || 0) + ' · ' + Object.keys(stats).slice(0, 4)
@@ -4844,7 +4844,7 @@ async function loadSaArchitecture() {
     const sc = await timeout(api('/api/agent/self_check'), 4000);
     if (!sc) { box.textContent = 'Super Agent 架构：读取超时（可点刷新重试）'; return; }
     const g = (sc && sc.guard) || {};
-    const exec = sc && sc.dsh_takeover_super ? 'DSH（接管）' : '本地 Super Agent';
+    const exec = 'SA 接管 · 按能力/成本/余额分配执行器';
     const render = function (dshLine, bindLine) {
       box.textContent =
         'Super Agent 架构（控制面）\n'
@@ -8286,7 +8286,7 @@ async function startGoalInput(raw) {
 async function saDshSubmit(question, opts) {
   opts = opts || {};
   const payload = {
-    task: '来自 Super Agent（由 DSH 接管）：' + question,
+    task: '来自 Super Agent（SA 接管/分配）：' + question,
     mode: opts.mode || 'auto',
   };
   if (opts.attempt_id) payload.attempt_id = opts.attempt_id;
@@ -8373,7 +8373,7 @@ async function startDshSuperAgentTakeover(question) {
   const body = $('#runlog-body');
   const _hadBubble = !!(body && body.querySelector('.sa-msg.sa-user'));
   if (body && !_hadBubble) {
-    body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">DSH 接管 Super Agent</div>'
+    body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">SA 接管 · DSH 执行</div>'
       + '<div class="rl-line"><span class="rl-txt">任务已交给 DSH 本对话执行。</span></div></div>';
     body.dataset.html = body.innerHTML;
   }
@@ -8392,7 +8392,7 @@ async function startDshSuperAgentTakeover(question) {
     else if (_wasBusy) setSaBubbleState(_lastBubble, '排队');
     try { clearDshPasteFiles(); } catch (_) {}
     if (typeof agentLogAction === 'function') {
-      agentLogAction('DSH接管Super Agent', question.slice(0, 80), true);
+      agentLogAction('SA接管（DSH执行）', question.slice(0, 80), true);
     }
     const _staySa = !!dgtfAgentMode;
     if (!_staySa && typeof toggleDshMode === 'function') toggleDshMode(true);
@@ -8450,7 +8450,7 @@ async function startDshSuperAgentTakeover(question) {
   /* 三次都失败 → 明确告知 + 切本地继续跑（不丢问题） */
   saDshFallbackNotice(question, _last);
   if (typeof agentLogAction === 'function') {
-    agentLogAction('DSH接管失败转本地', String((_last && _last.code) || ''), false);
+    agentLogAction('SA接管失败转本地', String((_last && _last.code) || ''), false);
   }
   await new Promise(function (res) { setTimeout(res, 250); });
   return startAutonomousRun(question, dgtfAgentCfg || {}, false);
@@ -16858,10 +16858,9 @@ async function autoFixProposals() {
 }
 
 async function autoAgent(stage) {
-  // 合并后的“DSH 接管：闭环 + 修复”动作：不在 app 内起本地自动任务/headless，
-  // 直接交给当前 DeepSeek Harness 对话执行。
-  const label = 'DSH 接管：闭环 + 修复';
-  const task = '执行Meta-DGTF DSH接管自动化闭环，由你（当前 DeepSeek Harness 对话）完成：'
+  // 合并后的“SA 接管：闭环 + 修复”动作：由 SA 接收并分配执行器。
+  const label = 'SA 接管：闭环 + 修复';
+  const task = '执行Meta-DGTF SA接管自动化闭环，由 SA 统一分配执行器完成：'
     + '1) 读取任务队列、提案、知识库、项目现状与最近日志；'
     + '2) 自我反馈：定位质量/流程/测试/依赖缺口；'
     + '3) 学习：检索并筛选可复用知识，必要时更新知识库；'
@@ -17518,8 +17517,8 @@ async function submitDshCurrentTask(task, mode) {
 }
 
 async function dshDispatchAction(label, task) {
-  // Agent 面板执行动作统一入口：先交给当前 DSH 对话，再切到 DSH 视图。
-  label = String(label || 'DSH动作');
+  // Agent 面板执行动作统一入口：任务先交给 SA 接管，由 SA 分配执行器。
+  label = String(label || 'SA动作');
   try {
     if (!dshMode) toggleDshMode(true);
     closeSheet(); closeDrawer();
@@ -17534,9 +17533,9 @@ async function dshDispatchAction(label, task) {
       ]};
     renderDshView();
     startDshViewPoll();
-    agentLogAction(label, '已交给 DSH 本对话', true);
+    agentLogAction(label, '已交给 SA 接管/分配', true);
     const msg = document.querySelector('#agent-msg');
-    if (msg) msg.textContent = label + '：已交给当前 DSH 对话';
+    if (msg) msg.textContent = label + '：已交给 SA 接管，由 SA 分配执行器';
     return r;
   } catch (e) {
     agentLogAction(label, '失败：' + e.message, false);
@@ -18703,7 +18702,7 @@ initDgtfAgentConfig();
     }
     const rj = e.target.closest('[data-prop-reject]');
     if (rj) {
-      const reason = '用户选择不修复（DSH接管，Agent面板不弹输入框）';
+      const reason = '用户选择不修复（SA接管，Agent面板不弹输入框）';
       try {
         await api('/api/dsh/proposals/' + encodeURIComponent(rj.dataset.propReject) + '/resolve',
           {method:'POST',headers:{'Content-Type':'application/json'},
