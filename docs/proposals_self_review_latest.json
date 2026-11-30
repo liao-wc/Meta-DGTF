@@ -1,69 +1,41 @@
 {
  "ok": true,
- "ts": 1796046780.7194138,
- "pending": 8,
+ "ts": 1796054044.2762477,
+ "pending": 6,
  "pending_observations": 2,
  "total": 273,
  "status_counts": {
   "expired": 114,
   "superseded": 35,
-  "applied": 14,
+  "applied": 16,
   "rejected": 22,
   "failed": 2,
-  "pending": 8,
+  "pending": 6,
   "closed": 78
  },
  "closed": 78,
  "expired": 114,
- "reviewed_total": 8,
+ "reviewed_total": 6,
  "include_closed": false,
  "closed_reviewed": 0,
  "closed_items": [],
  "closed_observations": 73,
  "closed_now": 0,
- "human_confirmation_required": 5,
+ "human_confirmation_required": 4,
  "statuses": {
-  "pending": 8
+  "pending": 6
  },
  "verdicts": {
-  "auto_fix_candidate": 1,
-  "human_review": 5,
+  "human_review": 4,
   "needs_controlled_eval": 2
  },
  "risks": {
-  "low": 1,
-  "medium": 7
+  "medium": 6
  },
- "auto_fix_candidates": 1,
- "need_human": 5,
+ "auto_fix_candidates": 0,
+ "need_human": 4,
  "controlled_eval_registered": 0,
  "items": [
-  {
-   "id": "prop-1795836001537",
-   "title": "自学习优化提案：docs/项目自检 2026-11-28 11:18",
-   "origin": "autopilot_self_learn",
-   "status": "pending",
-   "verdict": "auto_fix_candidate",
-   "risk": "low",
-   "auto_fix": true,
-   "reason": "安全类别且方案包含验证步骤，可由自动修复工作流处理",
-   "next_action": "交给 Autopilot/守卫自动修复并跑门禁",
-   "reviewed_at": 1796046780.6715262,
-   "source": "autopilot_self_learn"
-  },
-  {
-   "id": "prop-1795836326928",
-   "title": "自主审视与优化提案 2026-11-28 11:23",
-   "origin": "",
-   "status": "pending",
-   "verdict": "human_review",
-   "risk": "medium",
-   "auto_fix": false,
-   "reason": "类别/优先级/方案未达到自动修复门槛",
-   "next_action": "人工确认后再执行",
-   "reviewed_at": 1796046780.6767704,
-   "source": "general"
-  },
   {
    "id": "prop-audit-026c5489a4",
    "title": "重复题目需人工确认：20 组",
@@ -74,7 +46,7 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1796046780.6801202,
+   "reviewed_at": 1796054043.7668958,
    "source": "general"
   },
   {
@@ -87,7 +59,7 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1796046780.6823068,
+   "reviewed_at": 1796054043.771782,
    "source": "general"
   },
   {
@@ -100,7 +72,7 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1796046780.684104,
+   "reviewed_at": 1796054043.835669,
    "source": "general"
   },
   {
@@ -113,7 +85,7 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1796046780.6860678,
+   "reviewed_at": 1796054043.8575513,
    "source": "general"
   },
   {
@@ -129,7 +101,7 @@
    "triage": "evaluate",
    "knowledge_url": "https://github.com/mashanglinyu/luanyujia-workbench/blob/main/13-%E5%85%AC%E5%BC%80%E6%83%85%E6%8A%A5/DeepSeek-%E6%9B%B4%E6%96%B0%E8%BF%BD%E8%B8%AA.md",
    "action": "评估模型升级对质量/成本的影响，不在质量收口期切换",
-   "reviewed_at": 1796046780.6973925,
+   "reviewed_at": 1796054043.9953094,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -145,11 +117,11 @@
    "triage": "evaluate",
    "knowledge_url": "https://github.com/bistutu/fluentread/blob/36a6577be098615c19d54cfd7002c4c636eef6bc/docs/reports/model-catalog-20260912.md",
    "action": "评估模型升级对质量/成本的影响，不在质量收口期切换",
-   "reviewed_at": 1796046780.7111096,
+   "reviewed_at": 1796054044.0285907,
    "source": "agent_daemon_knowledge"
   }
  ],
- "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\proposals_self_review_20261130_2153.md",
+ "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\proposals_self_review_20261130_2354.md",
  "report_written": true,
- "report_fingerprint": "441145ab6edc3350eed5c0b0e14a20aed8ca1f00"
+ "report_fingerprint": "802c542b106e38c6ef3d3f40e408a931cebf0253"
 }
