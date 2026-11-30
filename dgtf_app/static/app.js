@@ -6733,7 +6733,13 @@ function layoutSaConfigPage() {
     if (SA_CONFIG_SECTION_IDS.indexOf(sec.id) === -1) hidden.appendChild(sec);
   });
   const mission = $('#sa-mission-sec');
-  if (mission) hidden.appendChild(mission);
+  if (mission) {
+    /* 自主任务块不能在隐藏区：移到 Agent 面板顶部，保证入口可见。 */
+    const host = document.querySelector('#view-agent .scroll')
+      || document.querySelector('#view-agent');
+    if (host) host.insertBefore(mission, host.firstChild);
+    else hidden.appendChild(mission);
+  }
   const bstat = $('#sa-backend-status');
   if (bstat) hidden.appendChild(bstat);
   const health = $('#dsh-health-banner');
