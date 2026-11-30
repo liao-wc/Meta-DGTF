@@ -3510,7 +3510,7 @@ function switchSaVizTab(name) {
   if (!page) return;
   const tab = String(name || 'overview');
   try { localStorage.setItem('sa_viz_tab', tab); } catch (_) {}
-  page.querySelectorAll('.sa-viz-tabs .pill').forEach(function (b) {
+  page.querySelectorAll('[data-sa-viz-tab]').forEach(function (b) {
     const on = b.dataset.saVizTab === tab;
     b.classList.toggle('on', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -6741,7 +6741,8 @@ function layoutSaConfigPage() {
   if (viz && agentGrid) {
     /* SA可视化同样内嵌为 Agent tab 13；保留原 id 和内部事件。 */
     viz.classList.remove('panel', 'sheet-page');
-    viz.classList.add('agent-sec', 'sa-viz-inline', 'agent-tab-hidden');
+    /* 内联后仍需 active 供 loadSaViz 绑定分区按钮/加载数据。 */
+    viz.classList.add('agent-sec', 'sa-viz-inline', 'agent-tab-hidden', 'active');
     agentGrid.appendChild(viz);
   }
   const bstat = $('#sa-backend-status');

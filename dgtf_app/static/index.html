@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Meta-DGTF · 个人工作台</title>
-<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.196-viz-row">
-<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.196-viz-row">
-<link rel="stylesheet" href="/static/style.css?v=2.16.196-viz-row">
+<link rel="icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.197-viz-all-row">
+<link rel="shortcut icon" type="image/x-icon" href="/static/dgtf.ico?v=2.16.197-viz-all-row">
+<link rel="stylesheet" href="/static/style.css?v=2.16.197-viz-all-row">
 </head>
 <body class="stage-empty">
 <div id="star-sparkle" aria-hidden="true"></div>
@@ -1070,16 +1070,16 @@
         <button id="sa-viz-refresh" class="ghost" data-tip="立即刷新可视化数据">刷新</button>
         <button id="sa-viz-export" class="ghost" data-tip="导出当前 SA 可视化快照 JSON">导出快照</button>
         <button id="sa-viz-link" class="ghost" data-tip="复制当前页签的 SA可视化深链">复制链接</button>
+        <span class="sa-viz-tabs-inline" role="tablist" aria-label="SA可视化分区">
+          <button id="sa-viz-tab-overview" class="pill on" data-sa-viz-tab="overview" role="tab" aria-selected="true" tabindex="0">总览</button>
+          <button id="sa-viz-tab-exec" class="pill" data-sa-viz-tab="exec" role="tab" aria-selected="false" tabindex="-1">执行</button>
+          <button id="sa-viz-tab-quality" class="pill" data-sa-viz-tab="quality" role="tab" aria-selected="false" tabindex="-1">质量与治理</button>
+          <button id="sa-viz-tab-resources" class="pill" data-sa-viz-tab="resources" role="tab" aria-selected="false" tabindex="-1">资源与交付</button>
+          <button id="sa-viz-tab-dnt" class="pill" data-sa-viz-tab="dnt" role="tab" aria-selected="false" tabindex="-1">DNT 控制面</button>
+        </span>
         <input id="sa-viz-search" class="pill" type="search" placeholder="筛选任务 / 计划 / 审批 / 工作流…"
-               style="width:200px;flex:0 1 200px" aria-label="筛选 SA 可视化列表">
+               style="width:180px;flex:0 1 180px" aria-label="筛选 SA 可视化列表">
         <span class="muted" style="margin-left:auto;font-size:10.5px" id="sa-viz-toolbar-status">就绪</span>
-      </div>
-      <div class="agent-tabs sa-viz-tabs" role="tablist" aria-label="SA可视化分区">
-        <button id="sa-viz-tab-overview" class="pill on" data-sa-viz-tab="overview" role="tab" aria-selected="true" tabindex="0">总览</button>
-        <button id="sa-viz-tab-exec" class="pill" data-sa-viz-tab="exec" role="tab" aria-selected="false" tabindex="-1">执行</button>
-        <button id="sa-viz-tab-quality" class="pill" data-sa-viz-tab="quality" role="tab" aria-selected="false" tabindex="-1">质量与治理</button>
-        <button id="sa-viz-tab-resources" class="pill" data-sa-viz-tab="resources" role="tab" aria-selected="false" tabindex="-1">资源与交付</button>
-        <button id="sa-viz-tab-dnt" class="pill" data-sa-viz-tab="dnt" role="tab" aria-selected="false" tabindex="-1">DNT 控制面</button>
       </div>
       <div class="scroll" style="padding:12px 18px">
         <section class="sa-sec" data-viz-group="overview">
@@ -1480,7 +1480,7 @@
 <!-- 悬停描述的承载元素（挂 body 的 fixed 气泡，不受抽屉 overflow 裁剪）+ 发送星光动画层 -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
-<script src="/static/app.js?v=2.16.196-viz-row"></script>
+<script src="/static/app.js?v=2.16.197-viz-all-row"></script>
   <div id="sa-approval" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center">
     <div style="width:min(560px,92vw);border:1px solid rgba(96,165,250,.45);border-radius:16px;background:rgba(9,14,32,.96);padding:20px;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)">
       <div style="font-size:13px;color:#93c5fd;letter-spacing:.12em">HIGH-RISK APPROVAL</div>
