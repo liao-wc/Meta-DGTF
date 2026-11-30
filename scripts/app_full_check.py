@@ -253,6 +253,15 @@ def main() -> int:
             ck("UI 自动化回归", _ui.returncode == 0, (_ui.stderr or _ui.stdout or "")[-800:])
         except Exception as _exc:
             ck("UI 自动化回归", False, "%s: %s" % (type(_exc).__name__, _exc))
+    # 7.5 SA latency guard（持续效率门；软失败不阻塞主审计）
+    try:
+        _lat = subprocess.run([sys.executable, str(ROOT / "scripts" / "sa_latency_check.py")],
+                              capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=90)
+        ck("SA 延迟守卫", _lat.returncode == 0,
+           (_lat.stdout or _lat.stderr or "")[-800:], hard=False)
+    except Exception as _exc_lat:
+        ck("SA 延迟守卫", False, "%s: %s" % (type(_exc_lat).__name__, _exc_lat), hard=False)
     # 8 logs
     for name in ("_app_err_8765.log", "_app_out_8765.log"):
         p = ROOT / name
