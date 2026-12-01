@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.rule_skills.v1",
- "at": "2026-12-01T13:40:55",
+ "at": "2026-12-01T13:45:55",
  "active_rules": 1,
  "derived": [
   {
@@ -13,8 +13,8 @@
  ],
  "skills": {
   "ok": true,
-  "total": 25,
-  "active": 8,
+  "total": 30,
+  "active": 9,
   "candidate": 4,
   "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\skills.jsonl",
   "skills": [
@@ -1924,6 +1924,178 @@
      "note": "local tools",
      "at": "2026-12-01T13:36:56"
     }
+   },
+   {
+    "id": "skill-97becb13b9",
+    "name": "受控自迭代：项目学习生态：自迭代回滚验证（仅文档）",
+    "signature": "1d6e0c7c55bd2194",
+    "goal_pattern": "受控自迭代：worktree → 检查 → 审批 → merge → 可 rollback",
+    "preconditions": [],
+    "steps": [
+     "创建稀疏 worktree",
+     "写入 docs-only 变更",
+     "运行检查",
+     "commit + 审批",
+     "merge",
+     "需要时 rollback 并验证文件删除"
+    ],
+    "tools": [
+     "self_iteration",
+     "git"
+    ],
+    "verifier": "iteration status merged/rolled_back + revert evidence",
+    "status": "retired",
+    "success_count": 0,
+    "fail_count": 0,
+    "evidence": [
+     "iteration:iter-20261201-134348-db5cae",
+     "status:rolled_back",
+     "merge_head:359e2c47c9c994872d207fdcd877709bfd2471b6",
+     "files:docs/reports/self_iteration_round16_20261201.md"
+    ],
+    "created": 1796103874.936249,
+    "updated": "2026-12-01T13:44:56",
+    "last_used": 0,
+    "retired_at": "2026-12-01T13:44:56"
+   },
+   {
+    "id": "skill-3bb2efc00d",
+    "name": "受控自迭代：SA 自迭代回滚验证（仅文档）",
+    "signature": "66aaff0943ff4f17",
+    "goal_pattern": "受控自迭代：worktree → 检查 → 审批 → merge → 可 rollback",
+    "preconditions": [],
+    "steps": [
+     "创建稀疏 worktree",
+     "写入 docs-only 变更",
+     "运行检查",
+     "commit + 审批",
+     "merge",
+     "需要时 rollback 并验证文件删除"
+    ],
+    "tools": [
+     "self_iteration",
+     "git"
+    ],
+    "verifier": "iteration status merged/rolled_back + revert evidence",
+    "status": "retired",
+    "success_count": 0,
+    "fail_count": 0,
+    "evidence": [
+     "iteration:iter-20261201-004415-468129",
+     "status:rolled_back",
+     "merge_head:9d217f59b16c8f07e8f53b9b68f2fe571aaede62",
+     "files:docs/reports/self_iteration_rollback_probe_round25.md"
+    ],
+    "created": 1796103874.951764,
+    "updated": "2026-12-01T13:44:56",
+    "last_used": 0,
+    "retired_at": "2026-12-01T13:44:56"
+   },
+   {
+    "id": "skill-5f8fe818b7",
+    "name": "受控自迭代：SA 自迭代闭环验证：仅新增文档证据",
+    "signature": "858e8499a6023b09",
+    "goal_pattern": "受控自迭代：worktree → 检查 → 审批 → merge → 可 rollback",
+    "preconditions": [],
+    "steps": [
+     "创建稀疏 worktree",
+     "写入 docs-only 变更",
+     "运行检查",
+     "commit + 审批",
+     "merge",
+     "需要时 rollback 并验证文件删除"
+    ],
+    "tools": [
+     "self_iteration",
+     "git"
+    ],
+    "verifier": "iteration status merged/rolled_back + revert evidence",
+    "status": "retired",
+    "success_count": 0,
+    "fail_count": 0,
+    "evidence": [
+     "iteration:iter-20261201-004149-f8e449",
+     "status:merged",
+     "merge_head:ae93308b5254cfb0e931841566b5c2b3a9ee7e77",
+     "files:docs/reports/self_iteration_round23_20261201.md"
+    ],
+    "created": 1796103874.9695547,
+    "updated": "2026-12-01T13:44:56",
+    "last_used": 0,
+    "retired_at": "2026-12-01T13:44:56"
+   },
+   {
+    "id": "skill-fd98d1f9f4",
+    "name": "受控自迭代：SA self-iteration merge probe 20261130",
+    "signature": "71dda90a76c8c00b",
+    "goal_pattern": "受控自迭代：worktree → 检查 → 审批 → merge → 可 rollback",
+    "preconditions": [],
+    "steps": [
+     "创建稀疏 worktree",
+     "写入 docs-only 变更",
+     "运行检查",
+     "commit + 审批",
+     "merge",
+     "需要时 rollback 并验证文件删除"
+    ],
+    "tools": [
+     "self_iteration",
+     "git"
+    ],
+    "verifier": "iteration status merged/rolled_back + revert evidence",
+    "status": "retired",
+    "success_count": 0,
+    "fail_count": 0,
+    "evidence": [
+     "iteration:iter-20261130-140613-b29091",
+     "status:merged",
+     "merge_head:cfcd0bb1ee7876d489a6c9cc4e3ad05c08835024",
+     "files:docs/reports/self_iteration_merge_probe_20261130.md"
+    ],
+    "created": 1796103874.9856834,
+    "updated": "2026-12-01T13:44:56",
+    "last_used": 0,
+    "retired_at": "2026-12-01T13:44:56"
+   },
+   {
+    "id": "skill-cd43756c79",
+    "name": "受控自迭代：docs-only 受控 merge→rollback",
+    "signature": "a1885153386f4839",
+    "goal_pattern": "受控自迭代：worktree → 检查 → 审批 → merge → 可 rollback",
+    "preconditions": [],
+    "steps": [
+     "创建稀疏 worktree",
+     "写入 docs-only 变更",
+     "运行检查",
+     "commit + 审批",
+     "merge",
+     "需要时 rollback 并验证文件删除"
+    ],
+    "tools": [
+     "self_iteration",
+     "git"
+    ],
+    "verifier": "iteration status merged/rolled_back + revert evidence",
+    "status": "active",
+    "success_count": 2,
+    "fail_count": 0,
+    "evidence": [
+     "iteration:iter-20261201-134348-db5cae",
+     "status:rolled_back",
+     "merge_head:359e2c47c9c994872d207fdcd877709bfd2471b6",
+     "files:docs/reports/self_iteration_round16_20261201.md",
+     "{\"merged_ids\": [\"iter-20261201-004149-f8e449\", \"iter-20261130-140613-b29091\"], \"rolled_back_ids\": [\"iter-20261201-134348-db5cae\", \"iter-20261201-004415-468129\"], \"rollback_file_absent\": true}",
+     "{\"merged_ids\": [\"iter-20261201-004149-f8e449\", \"iter-20261130-140613-b29091\"], \"rolled_back_ids\": [\"iter-20261201-134348-db5cae\", \"iter-20261201-004415-468129\"], \"rollback_file_absent\": true}"
+    ],
+    "created": 1796103896.8897808,
+    "updated": "2026-12-01T13:45:04",
+    "last_used": 0,
+    "last_validation": {
+     "passed": true,
+     "note": "trajectory rollback check #2",
+     "at": "2026-12-01T13:45:04"
+    },
+    "promoted_at": "2026-12-01T13:45:04"
    }
   ]
  }

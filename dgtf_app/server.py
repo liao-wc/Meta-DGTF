@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.253"
+APP_VERSION = "2.16.254"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1741,6 +1741,29 @@ def _autopilot_validate_skills():
         return {"ok": False, "error": str(exc)[:300]}
 
 
+def _autopilot_derive_trajectory_skills():
+    """autopilot 周期从真实任务轨迹派生技能候选（去重）。"""
+    import subprocess as _sp_ts
+    import sys as _sys_ts
+    import time as _t_ts
+    root = Path(__file__).resolve().parent.parent
+    try:
+        cp = _sp_ts.run([_sys_ts.executable,
+                        str(root / "scripts" / "derive_trajectory_skills.py")],
+                       cwd=str(root), capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=90)
+        _AUTOPILOT["last_trajectory_skills"] = _t_ts.time()
+        if cp.returncode != 0:
+            _AUTOPILOT["last_error"] = "trajectory_skills: " + (
+                cp.stderr or cp.stdout or "")[-300:]
+            return {"ok": False, "exit": cp.returncode}
+        return {"ok": True, "exit": 0}
+    except Exception as exc:  # noqa: BLE001
+        _AUTOPILOT["last_error"] = "trajectory_skills: %s: %s" % (
+            type(exc).__name__, str(exc)[:200])
+        return {"ok": False, "error": str(exc)[:300]}
+
+
 def _autopilot_learning_snapshot():
     """autopilot 周期写项目学习快照（覆盖率/学习/反馈/迭代增量）。"""
     import subprocess as _sp_ls
@@ -1942,6 +1965,12 @@ def _autopilot_cycle(force=False):
         _ds_ap = _autopilot_derive_skills()
         if not _ds_ap.get("ok"):
             _guard_actions.append("规则→技能派生失败")
+    # 真实轨迹→技能候选（默认1小时）
+    if (now - float(_AUTOPILOT.get("last_trajectory_skills") or 0)
+            > float(cfg.get("trajectory_skill_every") or 3600)):
+        _ts_ap = _autopilot_derive_trajectory_skills()
+        if not _ts_ap.get("ok"):
+            _guard_actions.append("真实轨迹技能派生失败")
     # 规则技能验证（默认1小时）
     if (now - float(_AUTOPILOT.get("last_skill_validate") or 0)
             > float(cfg.get("skill_validate_every") or 3600)):
@@ -2017,6 +2046,7 @@ def _autopilot_status():
         "last_learning_snapshot": _AUTOPILOT.get("last_learning_snapshot") or 0,
         "last_skill_derive": _AUTOPILOT.get("last_skill_derive") or 0,
         "last_skill_validate": _AUTOPILOT.get("last_skill_validate") or 0,
+        "last_trajectory_skills": _AUTOPILOT.get("last_trajectory_skills") or 0,
         "last_hot": _AUTOPILOT.get("last_hot") or 0,
         "hot_retry_at": _AUTOPILOT.get("hot_retry_at") or 0,
         "last_self": _AUTOPILOT.get("last_self") or 0,
@@ -2086,6 +2116,9 @@ def _autopilot_action(action):
     if action == "validate_skills":
         return {"ok": True, "action": action,
                 "result": _autopilot_validate_skills()}
+    if action == "derive_trajectory_skills":
+        return {"ok": True, "action": action,
+                "result": _autopilot_derive_trajectory_skills()}
     if action == "apply_rules":
         return {"ok": True, "action": action,
                 "result": _autopilot_apply_rules()}

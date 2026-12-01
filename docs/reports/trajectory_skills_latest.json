@@ -1,15 +1,15 @@
 {
  "schema": "dgtf.trajectory_skills.v1",
- "at": "2026-12-01T13:44:56",
+ "at": "2026-12-01T13:45:52",
  "iterations_considered": 11,
  "derived": [
   {
    "iteration": "iter-20261201-134348-db5cae",
    "status": "rolled_back",
    "ok": true,
-   "deduplicated": false,
+   "deduplicated": true,
    "skill": "skill-cd43756c79",
-   "skill_status": "candidate"
+   "skill_status": "active"
   },
   {
    "iteration": "iter-20261201-004415-468129",
@@ -17,7 +17,7 @@
    "ok": true,
    "deduplicated": true,
    "skill": "skill-cd43756c79",
-   "skill_status": "candidate"
+   "skill_status": "active"
   },
   {
    "iteration": "iter-20261201-004149-f8e449",
@@ -25,7 +25,7 @@
    "ok": true,
    "deduplicated": true,
    "skill": "skill-cd43756c79",
-   "skill_status": "candidate"
+   "skill_status": "active"
   },
   {
    "iteration": "iter-20261130-140613-b29091",
@@ -33,14 +33,14 @@
    "ok": true,
    "deduplicated": true,
    "skill": "skill-cd43756c79",
-   "skill_status": "candidate"
+   "skill_status": "active"
   }
  ],
  "skills": {
   "ok": true,
   "total": 30,
-  "active": 8,
-  "candidate": 5,
+  "active": 9,
+  "candidate": 4,
   "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\skills.jsonl",
   "skills": [
    {
@@ -2101,18 +2101,26 @@
      "git"
     ],
     "verifier": "iteration status merged/rolled_back + revert evidence",
-    "status": "candidate",
-    "success_count": 0,
+    "status": "active",
+    "success_count": 2,
     "fail_count": 0,
     "evidence": [
      "iteration:iter-20261201-134348-db5cae",
      "status:rolled_back",
      "merge_head:359e2c47c9c994872d207fdcd877709bfd2471b6",
-     "files:docs/reports/self_iteration_round16_20261201.md"
+     "files:docs/reports/self_iteration_round16_20261201.md",
+     "{\"merged_ids\": [\"iter-20261201-004149-f8e449\", \"iter-20261130-140613-b29091\"], \"rolled_back_ids\": [\"iter-20261201-134348-db5cae\", \"iter-20261201-004415-468129\"], \"rollback_file_absent\": true}",
+     "{\"merged_ids\": [\"iter-20261201-004149-f8e449\", \"iter-20261130-140613-b29091\"], \"rolled_back_ids\": [\"iter-20261201-134348-db5cae\", \"iter-20261201-004415-468129\"], \"rollback_file_absent\": true}"
     ],
     "created": 1796103896.8897808,
-    "updated": "2026-12-01T13:44:56",
-    "last_used": 0
+    "updated": "2026-12-01T13:45:04",
+    "last_used": 0,
+    "last_validation": {
+     "passed": true,
+     "note": "trajectory rollback check #2",
+     "at": "2026-12-01T13:45:04"
+    },
+    "promoted_at": "2026-12-01T13:45:04"
    }
   ]
  }
