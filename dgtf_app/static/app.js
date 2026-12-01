@@ -17,6 +17,8 @@ let dgtfAgentRunId = '';
 let dgtfAgentLastTask = '';
 let dgtfAgentHasUI = false;
 let modeView = {active: '', sa: null, dsh: null, normal: null};
+let __saLoadSeq = 0;
+let __normalLoadSeq = 0;
 let historyView = {sa: false, dsh: false};
 let historyReturn = {sa: null, dsh: null};
 let dgtfAgentSession = '';
@@ -2062,6 +2064,10 @@ function _saShowHistoryLoading(sid) {
 function loadSaHistory(sid) {
   sid = String(sid || '').trim();
   if (!sid) return;
+  /* 点击历史会话即进入 SA 模式，后续输入直接续聊该会话。 */
+  if (!dgtfAgentMode) {
+    try { setDgtfAgentMode(true); } catch (_) {}
+  }
   _saShowHistoryLoading(sid);
   historyView.sa = true;
   try { if (typeof showHistoryBack === 'function') showHistoryBack('sa', true); } catch (_) {}
@@ -2405,7 +2411,7 @@ async function openRunningUnifiedConversation(run) {
   const body = document.getElementById("runlog-body");
   if (!body) return false;
   // 保留已有对话轮次：统一视图只追加，不再每次清空历史。
-  if (!body.querySelector(".sa-home-turn")) body.innerHTML = "";
+  if (!body.querySelector(".sa-home-turn, .sa-hist-chat")) body.innerHTML = "";
   // ★ 2026-11-18：演练模式已从 App 移除，统一会话一律切到运行视图。
   document.body.classList.remove("stage-empty");
   document.body.classList.add("stage-run");
@@ -5481,6 +5487,8 @@ async function loadDgtfAgentTrace(sidArg) {
   const msg = $('#dgtf-agent-config-msg');
   if (!sid) { if (msg) msg.textContent = '请先选择一个历史会话'; return; }
   dgtfAgentSession = sid;
+  const _saSeq = ++__saLoadSeq;
+  try { window.__saLoadingSid = sid; } catch (_) {}
   try { localStorage.setItem('dgtf_agent_session', sid); } catch (_) {}
   try { window.__saCurrentSid = sid; } catch (_) {}
   /* 视图标题优先显示 run id（取该会话最近一次运行），没有则回退会话 id。 */
@@ -5492,6 +5500,7 @@ async function loadDgtfAgentTrace(sidArg) {
       .catch(function () { return null; });
     const _traceP = api('/api/agent/sessions/' + encodeURIComponent(sid) + '/trace');
     const [_dh, d] = await Promise.all([_histP, _traceP]);
+    if (_saSeq !== __saLoadSeq) return;  // 用户已切到别的模式，旧历史不得覆盖当前视图
     const _hist = (_dh && _dh.history) || [];
     const events = (d && d.events) || [];
     const _ridHist = _hist.length
@@ -5522,6 +5531,7 @@ async function loadDgtfAgentTrace(sidArg) {
       if (_bd0) { _bd0.className = 'badge done'; _bd0.textContent = '历史'; }
       if (msg) msg.textContent = '该会话暂无运行过程';
       const mm = $('#rl-meta'); if (mm) mm.textContent = '历史会话 · 暂无运行过程';
+      try { if (window.__saLoadingSid === sid) window.__saLoadingSid = ''; } catch (_) {}
       return;
     }
     if (modeView.active === 'dsh') saveModeView();
@@ -5595,6 +5605,7 @@ async function loadDgtfAgentTrace(sidArg) {
         });
       });
       if (msg) msg.textContent = '已载入本地会话历史：' + _rows.length + ' 条';
+      try { if (window.__saLoadingSid === sid) window.__saLoadingSid = ''; } catch (_) {}
       return;
     }
     body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">RUN ' + esc(_viewId) + ' · 历史运行</div><div id="auto-events"></div></div>';
@@ -5602,7 +5613,9 @@ async function loadDgtfAgentTrace(sidArg) {
     const st = {tools: 0, tokens: 0, calls: 0, final: '', status: 'done', done: true, error: '', sessionId: sid, runId: ''};
     events.forEach(function (ev) { autoEvent(ev, evbox, st); });
     if (msg) msg.textContent = '已载入历史过程：' + events.length + ' 条事件';
+    try { if (window.__saLoadingSid === sid) window.__saLoadingSid = ''; } catch (_) {}
   } catch (e) {
+    try { if (window.__saLoadingSid === sid) window.__saLoadingSid = ''; } catch (_) {}
     if (msg) msg.textContent = '载入失败：' + e.message;
   }
 }
@@ -8870,7 +8883,7 @@ async function startUnifiedSaChat(question) {
   try { if (typeof dshCurrent !== 'undefined') dshCurrent = null; } catch (_) {}
   const show = function (html) {
     if (!body) return;
-    if (body.querySelector('.sa-msg.sa-user, .sa-home-turn')) {
+    if (body.querySelector('.sa-msg.sa-user, .sa-home-turn, .sa-hist-chat')) {
       body.insertAdjacentHTML('beforeend', html);
     } else {
       body.innerHTML = html;
@@ -9902,13 +9915,41 @@ function restoreSnapshot(mode, v) {
   return true;
 }
 
-function captureModeView(mode) {
-  if (!mode || historyView[mode]) return;
+function captureModeView(mode, force) {
+  if (!mode || (!force && historyView[mode])) return;
   const v = snapshotRlView();
   if (v) modeView[mode] = v;
 }
 
 function saveModeView() { captureModeView(modeView.active); }
+
+function currentConversationMode() {
+  if (dshMode) return 'dsh';
+  if (dgtfAgentMode || dgtfAgentViewActive || modeView.active === 'sa') return 'sa';
+  return 'normal';
+}
+
+function clearConversationView(mode) {
+  const body = document.querySelector('#runlog-body');
+  const rl = document.querySelector('#runlog');
+  if (body) { body.innerHTML = ''; delete body.dataset.html; }
+  if (rl) { rl.classList.add('hidden'); rl.classList.remove('fading'); }
+  const q = document.querySelector('#rl-question');
+  const meta = document.querySelector('#rl-meta');
+  const badge = document.querySelector('#rl-badge');
+  const files = document.querySelector('#rl-files');
+  if (q) q.textContent = '';
+  if (meta) meta.textContent = '';
+  if (badge) { badge.className = 'badge'; badge.textContent = ''; }
+  if (files) files.innerHTML = '';
+  const bar = document.querySelector('#dsh-conv-bar');
+  if (bar) bar.className = 'dsh-conv-bar hidden';
+  document.body.classList.remove('stage-run');
+  document.body.classList.add('stage-empty');
+  modeView.active = mode;
+  dgtfAgentViewActive = mode === 'sa';
+  dshViewActive = mode === 'dsh';
+}
 
 function showHistoryBack(mode, on) {
   const el = mode === 'sa' ? $('#sa-history-back') : $('#dsh-history-back');
@@ -10032,6 +10073,7 @@ function stopSaDshEmbed() {
 
 function setDgtfAgentMode(on) {
   const _was = dgtfAgentMode;
+  if (_was !== !!on) { __normalLoadSeq++; __saLoadSeq++; }
   dgtfAgentMode = !!on;
   try { document.body.classList.toggle("sa-agent-mode", dgtfAgentMode); } catch (_) {}
   if (!dgtfAgentMode || !_was) dgtfAgentHasUI = false;
@@ -10107,6 +10149,17 @@ function setDgtfAgentMode(on) {
 
 function toggleDshMode(on, silent) {
   const _wasDshMode = dshMode;
+  const _turningOn = !!on && !_wasDshMode;
+  const _turningOff = !on && _wasDshMode;
+  if (_turningOn) {
+    /* 进入 DSH 前保存当前模式（普通 / SA）的快照，DSH 不继承它的正文。 */
+    window.__modeBeforeDsh = currentConversationMode();
+    try { captureModeView(window.__modeBeforeDsh, true); } catch (_) {}
+    __normalLoadSeq++; __saLoadSeq++;
+  } else if (_turningOff) {
+    /* 退出 DSH 前保存 DSH 自己的正文，供下次进入恢复。 */
+    try { captureModeView('dsh', true); } catch (_) {}
+  }
   if (on && !_wasDshMode) {
     /* 重新进入 DSH 模式时清掉上一次历史载入错误，避免旧错误页残留。 */
     const _hadErr = !!dshConversationError;
@@ -10151,6 +10204,32 @@ function toggleDshMode(on, silent) {
   if (!dshMode) placeholderShowsQuestion = false;
   if (dshMode) agentTaskMode = false;
   updateDshConvBar();
+  if (_turningOn) {
+    if (modeView.dsh) {
+      try { restoreModeView('dsh'); } catch (_) {}
+    } else {
+      clearConversationView('dsh');
+    }
+  } else if (_turningOff) {
+    const _back = window.__modeBeforeDsh || 'normal';
+    window.__modeBeforeDsh = '';
+    if (_back === 'sa') {
+      modeView.active = 'sa';
+      if (modeView.sa) { try { restoreModeView('sa'); } catch (_) {} }
+      else clearConversationView('sa');
+      if (!dgtfAgentMode) { try { setDgtfAgentMode(true); } catch (_) {} }
+      const _pendingSa = window.__saLoadingSid || '';
+      if (_pendingSa) {
+        window.__saLoadingSid = '';
+        try { loadSaHistory(_pendingSa); } catch (_) {}
+      }
+    } else {
+      modeView.active = 'normal';
+      if (modeView.normal) { try { restoreModeView('normal'); } catch (_) {} }
+      else clearConversationView('normal');
+      if (dgtfAgentMode) { try { setDgtfAgentMode(false); } catch (_) {} }
+    }
+  }
   if (dshMode) {
     startDshHistoryPoll();
     loadDshChats();
@@ -10740,10 +10819,10 @@ async function cancelDshCurrent() {
 }
 
 function renderDshView() {
+  if (!dshMode) return;  // 普通模式不得被异步 DSH 轮询覆盖
   if (window.__saUnifiedActive) return;
   if (modeView.active === 'sa') saveModeView();
   modeView.active = 'dsh';
-  if (!dshMode) return;  // 普通模式不得被异步 DSH 轮询覆盖
   dshViewActive = true;   // 显式进入 DSH 视图
   updateDshConvBar();
   if (dshConversation) { renderDshConversationView(); return; }
@@ -11197,7 +11276,7 @@ async function startRun() {
     /* 发送时才展开统一会话；若之前是 DSH 单会话视图，先清理旧内容。 */
     try {
       const _rb = document.getElementById("runlog-body");
-      if (_rb && !_rb.querySelector(".sa-home-turn")) _rb.innerHTML = "";
+      if (_rb && !_rb.querySelector(".sa-home-turn, .sa-hist-chat")) _rb.innerHTML = "";
     } catch (_) {}
     /* 发送即插话：先把用户气泡放进会话，再交给 DSH。 */
     enterDgtfAgentConversation();
@@ -13943,13 +14022,22 @@ function renderChats(items) {
 }
 
 async function openChat(c) {
+  __saLoadSeq++;
   const _dshBar = document.querySelector('#dsh-conv-bar');
   if (_dshBar) { _dshBar.className = 'dsh-conv-bar hidden'; }
   if (!c) return;
+  /* 普通对话必须脱离 SA / DSH 模式，避免把上一模式的正文留在普通视图。 */
+  try { if (dshMode) toggleDshMode(false, true); } catch (_) {}
+  try { if (dgtfAgentMode) setDgtfAgentMode(false); } catch (_) {}
+  dgtfAgentViewActive = false;
+  dshViewActive = false;
+  modeView.active = 'normal';
+  const _openSeq = ++__normalLoadSeq;
   if (c.live) {
     if (!taskData[c.id]) {
       try { taskData[c.id] = await api('/api/tasks/' + encodeURIComponent(c.id)); } catch (_) {}
     }
+    if (_openSeq !== __normalLoadSeq) return;
     chatMode = 'live'; archivedTask = null; activeChat = c.id; followLatest = false;
     logFollow = true;
     lanes.tid = null; lanes.text = {}; lanes.stats = {}; lanes.meta = {};
@@ -13959,6 +14047,7 @@ async function openChat(c) {
       const r = await api('/api/archive/' + encodeURIComponent(c.archive_log || ''));
       raw = r.body || '';
     } catch (_) { raw = ''; }
+    if (_openSeq !== __normalLoadSeq) return;
     chatMode = 'archive'; activeChat = null; followLatest = false;
     archivedTask = { id: c.id, question: c.question, status: c.status,
                      quality_expected: c.quality_expected,
@@ -13977,6 +14066,8 @@ async function openChat(c) {
   renderTasks();
   renderMeta();
   if (c.live) pollLanes();
+  modeView.active = 'normal';
+  try { captureModeView('normal'); } catch (_) {}
 }
 
 

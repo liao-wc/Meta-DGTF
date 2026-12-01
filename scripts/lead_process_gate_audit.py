@@ -62,8 +62,15 @@ def main() -> int:
             _calls_n = None
         # 干跑/冒烟（llm_calls<=1）不是生产跑次：实测两份「零成本验证 / dry sanity」
         # 包 1 次调用、四层空产物，会把 unrepaired 行钉在 1-2 上。
-        fixture = bool(_re.search(r"(验收|自检|drysanity|patrol_|_probe|probe_|零成本验证)",
-                                   _name)) or (_calls_n is not None and _calls_n <= 1)
+        # 诊断/验收/探针产物不是生产跑次。除明确命名外，还覆盖本地
+        # 自测常用短探针（队列恢复/只回答数字/统计项目根目录/版本探针等）；
+        # 这些包四层产物为空或自指，计入会让 standard_all 比率被夹具污染。
+        _fixture_hints = (
+            r"(验收|自检|drysanity|patrol_|_probe|probe_|零成本验证|"
+            r"队列恢复|只回答数字|统计项目根目录|版本探针|"
+            r"成本字段验证|自反馈信号验证|一加一等于几只回答数字)")
+        fixture = bool(_re.search(_fixture_hints, _name)) or (
+            _calls_n is not None and _calls_n <= 1)
         layers = led.get("layers") or {}
         fact_ok = bool((layers.get("0") or {}).get("fact_ok")
                        and (layers.get("1") or {}).get("fact_ok"))

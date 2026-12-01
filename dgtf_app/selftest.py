@@ -1857,6 +1857,22 @@ def main() -> int:
           and "recentHotQuestions = [];" in js
           and "库中已删除的题不会残留" in js,
           "")
+    check("★ SA 续聊读取所选会话历史记忆",
+          "agent_console 中该会话的历史为准" in server_src
+          and "_ac_ctx" in server_src
+          and "history_turns" in server_src,
+          "")
+    check("★ 历史会话默认进模式并保留历史续聊",
+          "点击历史会话即进入 SA 模式" in js
+          and "sa-hist-chat" in js
+          and "body.querySelector('.sa-msg.sa-user, .sa-home-turn, .sa-hist-chat')" in js,
+          "")
+    check("★ SA / DSH / 普通三模式正文隔离",
+          "currentConversationMode" in js
+          and "clearConversationView" in js
+          and "captureModeView('dsh', true)" in js
+          and "__normalLoadSeq" in js,
+          "")
     check("★ SA 历史会话气泡布局与历史时间",
           "sa-hist-chat" in js
           and "_fmtSaHistTime" in js

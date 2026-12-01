@@ -24,7 +24,7 @@
         }
       },
       "human_required": true,
-      "ingested_at": "2026-12-01T20:38:35"
+      "ingested_at": "2026-12-01T21:32:47"
     },
     {
       "schema": "dgtf.external_lib.rules.v1",
@@ -5771,5 +5771,5 @@
     "n": 244,
     "source": "rules at generation"
   },
-  "updated_at": "2026-12-01T20:38:35"
+  "updated_at": "2026-12-01T21:32:47"
 }

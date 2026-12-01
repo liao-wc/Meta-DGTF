@@ -1,23 +1,23 @@
 {
- "n_packs_with_trace": 223,
- "n_fixture_packs": 53,
- "n_fact": 121,
+ "n_packs_with_trace": 235,
+ "n_fixture_packs": 61,
+ "n_fact": 127,
  "n_four_layer": 117,
- "four_layer_standard_true": 91,
- "four_layer_standard_ratio": 0.778,
+ "four_layer_standard_true": 88,
+ "four_layer_standard_ratio": 0.752,
  "four_layer_audit_unrepaired_rows": 0,
  "n_fact_only": 45,
  "fact_only_ok": 45,
  "fact_only_ok_ratio": 1.0,
- "all_standard_true": 51,
- "audit_repaired_rows": 44,
+ "all_standard_true": 52,
+ "audit_repaired_rows": 63,
  "audit_unrepaired_rows": 41,
  "waived_runs": 4,
  "fact_fail_layers": {
   "1": 46,
-  "both": 66,
+  "both": 71,
   "all": 70,
-  "0": 51
+  "0": 56
  },
  "rows": [
   {
@@ -551,7 +551,7 @@
     "all"
    ],
    "four_layer": true,
-   "fixture": false,
+   "fixture": true,
    "fact_ok": true,
    "standard_all": true,
    "notes": {},
@@ -842,7 +842,7 @@
     "all"
    ],
    "four_layer": true,
-   "fixture": false,
+   "fixture": true,
    "fact_ok": true,
    "standard_all": true,
    "notes": {},
@@ -860,7 +860,7 @@
     "all"
    ],
    "four_layer": true,
-   "fixture": false,
+   "fixture": true,
    "fact_ok": true,
    "standard_all": true,
    "notes": {},
@@ -4395,11 +4395,254 @@
     "all"
    ],
    "four_layer": true,
+   "fixture": true,
+   "fact_ok": true,
+   "standard_all": true,
+   "notes": {},
+   "layers_fail": [],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261130_074259_你好.packed.json",
+   "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
    "fixture": false,
    "fact_ok": true,
    "standard_all": true,
    "notes": {},
    "layers_fail": [],
+   "audit_bad": 5,
+   "audit_repaired": 5
+  },
+  {
+   "file": "20261130_193804_为什么晚上总是有星星.packed.json",
+   "qtype": "reasoning",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both"
+   ],
+   "audit_bad": 3,
+   "audit_repaired": 3
+  },
+  {
+   "file": "20261130_213636_分析一下当前项目.packed.json",
+   "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both"
+   ],
+   "audit_bad": 4,
+   "audit_repaired": 4
+  },
+  {
+   "file": "run_20261130_215523_2784_3532416a_长江文明溯源等中国考古新证据如何在多元.packed.json",
+   "qtype": "decision",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "20261201_003215_并行读取状态文件.packed.json",
+   "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261201_092554_21472_2d152c7c_2026年11月中国制造业PMI49.packed.json",
+   "qtype": "decision",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261201_094135_27804_51b898f8_2026年11月中国制造业PMI49.packed.json",
+   "qtype": "decision",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both",
+    "all"
+   ],
+   "audit_bad": 0,
+   "audit_repaired": 0
+  },
+  {
+   "file": "run_20261201_122827_25800_3e8706f6_长江的长度是多少千米请给出官方或权威来.packed.json",
+   "qtype": "decision",
+   "route": [
+    "1",
+    "0"
+   ],
+   "four_layer": false,
+   "fixture": false,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "both",
+    "all"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 1
+  },
+  {
+   "file": "20261201_153850_队列恢复验证只回答数字456.packed.json",
+   "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": true,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both"
+   ],
+   "audit_bad": 1,
+   "audit_repaired": 1
+  },
+  {
+   "file": "20261201_153857_队列恢复验证二只回答数字789.packed.json",
+   "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": true,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both"
+   ],
+   "audit_bad": 5,
+   "audit_repaired": 5
+  },
+  {
+   "file": "20261201_154141_队列恢复测试只回答数字123.packed.json",
+   "qtype": "fact",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": true,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "0",
+    "both"
+   ],
+   "audit_bad": 4,
+   "audit_repaired": 4
+  },
+  {
+   "file": "20261201_183558_统计项目根目录含子目录排除git.packed.json",
+   "qtype": "boundary",
+   "route": [
+    "0",
+    "1",
+    "both",
+    "all"
+   ],
+   "four_layer": true,
+   "fixture": true,
+   "fact_ok": true,
+   "standard_all": false,
+   "notes": {},
+   "layers_fail": [
+    "all"
+   ],
    "audit_bad": 0,
    "audit_repaired": 0
   }

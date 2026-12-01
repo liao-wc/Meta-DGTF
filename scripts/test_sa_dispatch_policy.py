@@ -46,7 +46,9 @@ def test_chain_quality_first():
       · 本地兜底（mission/local）不得抢首
       · remote 一旦恢复可用，必须立刻回到链首（条件断言，仍有牙）
     """
-    p = plan("你好", {}, REG)
+    # 显式 balanced：本判据锁「最高质优先」规则；生产 local_first 是
+    # 用户预算策略，不应让测试随 .env 漂移。
+    p = plan("你好", {"budget_mode": "balanced"}, REG)
     assert p["chain"], "调度链为空"
     unavailable = {str(x.get("name")) for x in (p.get("unavailable") or [])}
     cands = [b for b in REG.all() if b.name not in unavailable]

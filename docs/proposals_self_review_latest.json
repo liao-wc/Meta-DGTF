@@ -1,35 +1,55 @@
 {
  "ok": true,
- "ts": 1796128108.9083562,
- "pending": 0,
+ "ts": 1796132283.7229533,
+ "pending": 1,
  "pending_observations": 0,
  "total": 278,
  "status_counts": {
   "expired": 116,
-  "superseded": 38,
+  "superseded": 37,
   "applied": 18,
   "rejected": 25,
-  "confirmed": 2,
-  "failed": 1,
+  "failed": 3,
+  "pending": 1,
   "closed": 78
  },
  "closed": 78,
  "expired": 116,
- "reviewed_total": 0,
+ "reviewed_total": 1,
  "include_closed": false,
  "closed_reviewed": 0,
  "closed_items": [],
  "closed_observations": 73,
  "closed_now": 0,
- "human_confirmation_required": 0,
- "statuses": {},
- "verdicts": {},
- "risks": {},
+ "human_confirmation_required": 1,
+ "statuses": {
+  "pending": 1
+ },
+ "verdicts": {
+  "human_review": 1
+ },
+ "risks": {
+  "medium": 1
+ },
  "auto_fix_candidates": 0,
- "need_human": 0,
+ "need_human": 1,
  "controlled_eval_registered": 0,
- "items": [],
- "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\proposals_self_review_20261201_1432.md",
- "report_written": false,
- "report_fingerprint": "0828311cf1df1441bc464be313e9a767d21f2bd9"
+ "items": [
+  {
+   "id": "prop-audit-ecf787090a",
+   "title": "产物配对缺口需人工确认：md 无 packed=1358，packed 无 md=7",
+   "origin": "",
+   "status": "pending",
+   "verdict": "human_review",
+   "risk": "medium",
+   "auto_fix": false,
+   "reason": "类别/优先级/方案未达到自动修复门槛",
+   "next_action": "人工确认后再执行",
+   "reviewed_at": 1796132283.5365138,
+   "source": "general"
+  }
+ ],
+ "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\proposals_self_review_20261201_2138.md",
+ "report_written": true,
+ "report_fingerprint": "12bb8bd28ace4a224da7bd06921c8bfb8914d7aa"
 }

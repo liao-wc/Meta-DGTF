@@ -13,13 +13,15 @@
 现在统一挂 ROOT。
 """
 from __future__ import annotations
-import hashlib, json, sys, time
+import hashlib, json, os, sys, time
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from safe_file_ops import verify  # noqa: E402
 
-DOC = ROOT / "docs" / "file_integrity_latest.json"
+# 可被自测覆盖到临时副本，避免 fresh_selftest 改生产证据时与守护并发写冲突。
+DOC = Path(os.getenv("DGTF_FILE_INTEGRITY_DOC")
+           or (ROOT / "docs" / "file_integrity_latest.json"))
 
 MARKERS = {
     "dgtf_app/server.py": [

@@ -1416,8 +1416,14 @@ def read_log(tid: str, offset: int = 0, mode: str = "filtered",
     if task is None:
         return None
     done = task["status"] not in ("running", "queued")
-    path = Path(task["log"])
-    if not path.exists():
+    # ★ 2026-12-01 巡检修复：task["log"] 可能为空（新建/恢复的任务还没落日志路径），
+    #   Path("") == "."，exists() 为真但 stat/read_bytes 会抛
+    #   PermissionError: [Errno 13] Permission denied: '.'，
+    #   而该异常直接穿透 HTTP 处理线程（chief_app_err.log 实测整段 traceback）。
+    #   这里同时要求「非空路径 + 确实是文件」，目录/空值一律当作「暂无日志」。
+    _log = str(task.get("log") or "").strip()
+    path = Path(_log) if _log else None
+    if path is None or not path.is_file():
         return {"text": "", "offset": 0, "size": 0, "done": done,
                 "hidden": 0, "mode": mode}
     size = path.stat().st_size

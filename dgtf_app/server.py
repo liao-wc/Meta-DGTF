@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.299"
+APP_VERSION = "2.16.300"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -8792,6 +8792,25 @@ def _super_agent_unified_run_impl(payload: dict) -> dict:
             _sa_hist.clear(_sid)
         else:
             _ctx["history"] = _sa_hist.history(session_id=_sid, limit=12)
+    except Exception:
+        pass
+    # ★ 续聊记忆桥：历史会话正文存在 agent_console，而 unified 旧链只读
+    #   sa_dispatch_history。以 agent_console 中该会话的历史为准，喂给后端。
+    try:
+        from agent_console import load_session as _ac_hist_load
+        _ac_rows = _ac_hist_load(_sid) or []
+        _ac_ctx = []
+        for _h in _ac_rows[-12:]:
+            if not isinstance(_h, dict):
+                continue
+            _u = str(_h.get("task") or _h.get("u") or "").strip()
+            _a = str(_h.get("final") or _h.get("a") or "").strip()
+            if _u:
+                _ac_ctx.append({"role": "user", "content": _u[:4000]})
+            if _a:
+                _ac_ctx.append({"role": "assistant", "content": _a[:4000]})
+        if _ac_ctx:
+            _ctx["history"] = _ac_ctx
     except Exception:
         pass
     _ctx["session_id"] = _sid
@@ -29475,6 +29494,25 @@ class Handler(BaseHTTPRequestHandler):
                         else:
                             _d_ctx["history"] = _sa_hist.history(
                                 session_id=_d_sid, limit=12)
+                    # ★ 续聊记忆桥（完整调度路径同样生效）：历史正文在
+                    #   agent_console；优先用该会话最近 12 轮作为上下文。
+                    try:
+                        from agent_console import load_session as _d_ac_load
+                        _d_ac_rows = _d_ac_load(_d_sid) or []
+                        _d_ac_ctx = []
+                        for _dh in _d_ac_rows[-12:]:
+                            if not isinstance(_dh, dict):
+                                continue
+                            _du = str(_dh.get("task") or _dh.get("u") or "").strip()
+                            _da = str(_dh.get("final") or _dh.get("a") or "").strip()
+                            if _du:
+                                _d_ac_ctx.append({"role": "user", "content": _du[:4000]})
+                            if _da:
+                                _d_ac_ctx.append({"role": "assistant", "content": _da[:4000]})
+                        if _d_ac_ctx:
+                            _d_ctx["history"] = _d_ac_ctx
+                    except Exception:
+                        pass
                     _d_ctx["session_id"] = _d_sid
                     _d_events = []
                     _d_reg = _build_reg(_d_ctx)

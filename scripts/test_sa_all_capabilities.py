@@ -64,7 +64,9 @@ def test_budget_modes():
     from dgtf_super_agent.src.backend_dispatch import plan
     from dgtf_super_agent.src.backend_impls import build_registry
     r = build_registry({})
-    pd = plan("你好", {}, r)
+    # 显式 balanced：锁默认质量优先规则；local_first 由 .env 配置，
+    # 属于用户预算策略，另测。
+    pd = plan("你好", {"budget_mode": "balanced"}, r)
     d = pd["chain"]
     f = plan("你好", {"budget_mode": "frugal"}, r)["chain"]
     # remote 云端 402 时不可用 ⇒ 正确降级到 quality=4 的 chat/hybrid。
