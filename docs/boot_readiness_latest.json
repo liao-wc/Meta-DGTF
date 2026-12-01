@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.boot_readiness.v1",
- "ok": false,
+ "ok": true,
  "boot_persistence": true,
  "startup_entries": [
   {
@@ -13,16 +13,16 @@
   },
   {
    "name": "Meta-DGTF-后台服务.lnk",
-   "target": ""
+   "target": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\pythonw.exe \"D:\\Meta-DGTF-道生三阶模型\\dgtf_app\\launcher.py\" --start --no-browser"
   }
  ],
- "app_boot": false,
+ "app_boot": true,
  "guard_boot": true,
  "checks": [
   {
    "name": "App 8765 /api/health",
-   "ok": false,
-   "detail": "code=0 URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>",
+   "ok": true,
+   "detail": "code=200 ",
    "hard": true
   },
   {
@@ -34,7 +34,7 @@
   {
    "name": "SA 总守护（chief）",
    "ok": true,
-   "detail": "pid=15340 age_s=7.1 stopped=False",
+   "detail": "pid=15340 age_s=0.2 stopped=False",
    "hard": true
   },
   {
@@ -75,11 +75,11 @@
   },
   {
    "name": "启动链覆盖（App/守护）",
-   "ok": false,
-   "detail": "app_boot=False guard_boot=True",
+   "ok": true,
+   "detail": "app_boot=True guard_boot=True",
    "hard": false
   }
  ],
- "recommendation": "当前链可在手动启动后自愈；开机自启需人工确认后补齐（App→supervisor→总守护），本脚本只读不修改系统。",
- "ts": "2026-12-01T00:17:57"
+ "recommendation": "启动项已存在且覆盖 App/守护；如链路有变请复核目标。",
+ "ts": "2026-12-01T12:18:38"
 }

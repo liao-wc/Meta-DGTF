@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse, json, os, re, shutil, socket, ssl, subprocess, sys, time
 from pathlib import Path
 from urllib import request, error
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 TOKEN = (ROOT / "dgtf_memory" / ".access_token")
@@ -128,7 +129,7 @@ def _repair_local():
     py = ROOT / "local_model" / "envs" / "dgtf_llm_env" / "Scripts" / "python.exe"
     svc = ROOT / "dgtf_local_llm" / "service.py"
     if not py.is_file() or not svc.is_file():
-        return False, "local env/service missing"
+        return False, "local env/service missing", None
     log = ROOT / "outputs" / "_lead_audit" / "local_llm_system_repair.log"
     log.parent.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ)
@@ -138,13 +139,197 @@ def _repair_local():
         f = log.open("a", encoding="utf-8", errors="replace")
         f.write(chr(10) + "[system-check] start " + time.strftime("%Y-%m-%d %H:%M:%S") + chr(10))
         f.flush()
-        subprocess.Popen([str(py), str(svc), "--port", "8772"], cwd=str(ROOT),
-                         env=env, stdout=f, stderr=subprocess.STDOUT,
-                         creationflags=0x08000000 if os.name == "nt" else 0,
-                         close_fds=False)
-        return True, str(log)
+        proc = subprocess.Popen([str(py), str(svc), "--port", "8772"], cwd=str(ROOT),
+                                env=env, stdout=f, stderr=subprocess.STDOUT,
+                                creationflags=0x08000000 if os.name == "nt" else 0,
+                                close_fds=False)
+        _write_repair_meta(proc.pid, log)
+        return True, str(log), proc
     except Exception as e:
-        return False, "%s: %s" % (type(e).__name__, e)
+        return False, "%s: %s" % (type(e).__name__, e), None
+
+
+# ── 8772 修复单飞锁 + 就绪判定 ────────────────────────────────
+# 旧实现每次系统检查都可能 spawn 一个 8772，然后死等固定 45s：并发检查会重复
+# 启动互相抢显存；进程崩溃也要等满 45s 才发现。这里改成：
+#   1) OS 文件锁单飞（进程退出自动释放，不留死锁）；
+#   2) 连续 2 次 ready + 进程 PID 不变才算就绪（区分「加载慢」与「崩溃重启」）；
+#   3) 崩溃证据只看「自己 spawn 的进程已退出 / 已知 PID 死亡」，端口暂时没开
+#      不算崩溃（service.py 是先加载引擎、后监听端口）；仍保留 --wait 硬超时。
+_REPAIR_LOCK = ROOT / "outputs" / "_lead_audit" / "local_llm_repair.lock"
+_REPAIR_META = ROOT / "outputs" / "_lead_audit" / "local_llm_repair_meta.json"
+
+
+def _acquire_repair_lock():
+    """拿 8772 修复单飞锁；拿不到返回 None（调用方只观察，不重复启动）。"""
+    try:
+        _REPAIR_LOCK.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(str(_REPAIR_LOCK), os.O_CREAT | os.O_RDWR)
+    except OSError:
+        return None
+    try:
+        if os.fstat(fd).st_size == 0:
+            os.write(fd, b"0")
+        os.lseek(fd, 0, os.SEEK_SET)
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return fd
+    except OSError:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+        return None
+
+
+def _release_repair_lock(fd):
+    if fd is None:
+        return
+    try:
+        os.lseek(fd, 0, os.SEEK_SET)
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(fd, fcntl.LOCK_UN)
+    except OSError:
+        pass
+    finally:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+
+
+def _write_repair_meta(pid, log=""):
+    try:
+        _REPAIR_META.parent.mkdir(parents=True, exist_ok=True)
+        _REPAIR_META.write_text(json.dumps(
+            {"pid": int(pid or 0), "ts": time.time(), "log": str(log)},
+            ensure_ascii=False), encoding="utf-8")
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _repair_meta_pid() -> int:
+    """读上一次修复启动的服务 PID；已退出则返回 0（不拿死 PID 当真）。"""
+    try:
+        d = json.loads(_REPAIR_META.read_text(encoding="utf-8"))
+        pid = int(d.get("pid") or 0)
+    except Exception:  # noqa: BLE001
+        return 0
+    return pid if pid > 0 and _pid_alive(pid) else 0
+
+
+def _json_obj(body) -> dict:
+    try:
+        d = json.loads(body)
+        return d if isinstance(d, dict) else {}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def _url_port(url: str) -> int:
+    try:
+        p = urlsplit(url).port
+        return int(p) if p else 0
+    except Exception:  # noqa: BLE001
+        return 0
+
+
+def _wait_local_ready(proc=None, timeout=45.0, url=None, poll_s=2.0,
+                      need=2):
+    """等 8772 就绪，区分「加载慢」与「崩溃」。
+
+    判就绪：连续 `need` 次 `status=ready`，且进程身份不变（spawn 的 Popen
+    还活着 / meta 里的 PID 还活着 / uptime 不回退）。
+    判崩溃：自己 spawn 的进程已退出，或已知 PID 已死亡；端口暂时没开只算
+    「启动中」（service.py 先加载引擎后监听），不据此误杀加载慢的进程。
+    硬超时：`timeout` 秒后仍未就绪 ⇒ False（不会无限等）。
+    返回 (ready, detail_dict)。
+    """
+    base = (url or LOCAL).rstrip("/")
+    health = base + "/health"
+    port = _url_port(base)
+    t0 = time.time()
+    deadline = t0 + max(5.0, float(timeout))
+    pid = int(getattr(proc, "pid", 0) or 0) if proc is not None else 0
+    pid_source = "spawn" if pid else "none"
+    if not pid:
+        pid = _repair_meta_pid()
+        pid_source = "meta" if pid else "none"
+    streak = restarts = 0
+    last_status = "unknown"
+    last_uptime = None
+
+    def _detail(outcome, **kw):
+        d = {"outcome": outcome, "pid": pid, "pid_source": pid_source,
+             "ready_streak": streak, "restarts": restarts,
+             "last_status": last_status,
+             "elapsed_s": round(time.time() - t0, 1)}
+        d.update(kw)
+        return d
+
+    while True:
+        remain = deadline - time.time()
+        if remain <= 0:
+            return False, _detail("timeout",
+                                  detail="硬超时 %.0fs 内未取得连续 %d 次 ready"
+                                         % (max(5.0, float(timeout)), need))
+        if proc is not None:
+            rc = proc.poll()
+            if rc is not None:
+                code, body, _err = _req(health, timeout=3)
+                data = _json_obj(body)
+                if code == 200 and data.get("status") == "ready":
+                    return True, _detail("recovered_by_other", exit_code=rc,
+                                         detail="启动进程已退出，但 8772 已由其它守护拉起")
+                return False, _detail("crashed", exit_code=rc,
+                                      detail="修复进程已退出（崩溃）")
+        elif pid and not _pid_alive(pid):
+            return False, _detail("crashed",
+                                  detail="修复进程 PID %d 已退出" % pid)
+        if port and not _port_open(port):
+            streak = 0
+            last_status = "port_closed"
+            time.sleep(min(poll_s, max(0.2, remain)))
+            continue
+        code, body, _err = _req(health, timeout=3)
+        data = _json_obj(body)
+        status = str(data.get("status") or "")
+        last_status = status or ("http_%s" % code)
+        if code == 200 and status == "ready":
+            try:
+                uptime = float(data.get("uptime_sec"))
+            except (TypeError, ValueError):
+                uptime = None
+            if (last_uptime is not None and uptime is not None
+                    and uptime + 1.0 < last_uptime):
+                restarts += 1          # uptime 回退 = 进程重启过
+                streak = 0
+                pid, pid_source = 0, "none"
+            last_uptime = uptime
+            alive = True
+            if proc is not None:
+                alive = proc.poll() is None
+            elif pid:
+                alive = _pid_alive(pid)
+            if not alive:
+                restarts += 1          # PID 变了 = 崩溃后被重新拉起
+                streak = 0
+                pid, pid_source = 0, "none"
+            else:
+                streak += 1
+            if streak >= need:
+                return True, _detail("ready")
+        else:
+            streak = 0
+        time.sleep(min(poll_s, max(0.2, remain)))
 
 
 def main() -> int:
@@ -311,20 +496,34 @@ def main() -> int:
         chief = _chief_state()
         ck("App 总守护自动修复", chief.get("online"),
            "online=%s pid=%s" % (chief.get("online"), chief.get("pid")))
-    if args.repair and not local_ready and not _port_open(8772):
-        ok, info = _repair_local()
-        repairs.append({"action": "start_local_llm", "ok": bool(ok), "detail": str(info)})
-        deadline = time.time() + max(5.0, float(args.wait))
-        while time.time() < deadline:
-            time.sleep(3)
-            c2, b2, _ = _req(LOCAL + "/health", timeout=3)
-            try:
-                if c2 == 200 and json.loads(b2).get("status") == "ready":
-                    local_ready = True
-                    break
-            except Exception:
-                pass
-        ck("本地 LLM 自动修复", local_ready, "repair=%s" % info)
+    if args.repair and not local_ready:
+        _port_up = _port_open(8772)
+        _lock = _acquire_repair_lock()
+        _proc = None
+        try:
+            if _lock is None:
+                repairs.append({"action": "start_local_llm", "ok": True,
+                                "detail": "另一个修复流程持锁运行；本流程只观察，不重复启动"})
+                _observe = True
+            elif _port_up:
+                repairs.append({"action": "start_local_llm", "ok": True,
+                                "detail": "8772 端口已开但未 ready（加载中）；不重复启动，只观察"})
+                _observe = True
+            else:
+                ok, info, _proc = _repair_local()
+                repairs.append({"action": "start_local_llm", "ok": bool(ok),
+                                "detail": str(info)})
+                _observe = bool(ok)
+            if _observe:
+                local_ready, _wd = _wait_local_ready(
+                    _proc, timeout=max(5.0, float(args.wait)))
+                repairs.append({"action": "wait_local_ready", "ok": bool(local_ready),
+                                "detail": json.dumps(_wd, ensure_ascii=False)})
+        finally:
+            _release_repair_lock(_lock)
+        _rlast = repairs[-1] if repairs else {}
+        ck("本地 LLM 自动修复", local_ready,
+           "repair=%s" % str(_rlast.get("detail") or "")[:300])
 
     out = {"ok": not fails, "ts": time.time(), "root": str(ROOT),
            "checks": checks, "fails": fails, "warnings": warns,

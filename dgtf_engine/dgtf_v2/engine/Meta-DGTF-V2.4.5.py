@@ -28370,6 +28370,9 @@ class MetaDGTF:
                                    _q0.get("tri_alpha"),
                                    str(_dt0.get("question_type") or ""))
                     _q0["answer_gates"] = _ag
+                    # ★ 登记打包阶段的 block 开关：最终答案定型后出口据此
+                    #   决定是否再降级（save_result 拿不到 output 配置）。
+                    _q0["answer_gates_block"] = bool(_agc.get("block", False))
                     if bool(_agc.get("block", False)) and _ag_block(_ag):
                         _dt0["answer_ready"] = False
                         _dt0["answer_ready_reason"] = _ag_why(_ag)
@@ -33284,6 +33287,14 @@ def save_result(result: dict, save_dir: str = "outputs") -> Path:
         _ah_build(result)
     except Exception as _ah_e:  # noqa: BLE001
         logger.warning("分层答案构建失败（不阻断）：%s", _ah_e)
+    # ★ [答案门·最终对齐] 此时 answer_summary 已定型（早停恢复 / 停止点答案 /
+    #   契约修复都已落完）。重算门禁并落盘「被评估文本 / 最终文本」指纹，
+    #   避免门禁读数停留在答案改写之前；判定规则与阈值不变。
+    try:
+        from dgtf_v2.answer_gates import align_final_answer as _ag_align
+        _ag_align(result, at="final_answer_frozen", logger=logger)
+    except Exception as _ag_fge:  # noqa: BLE001
+        logger.warning("答案门最终对齐失败（不阻断）：%s", _ag_fge)
     ts = str(__import__("os").environ.get("DGTF_RUN_ID")
              or datetime.now().strftime("%Y%m%d_%H%M%S"))
     # [B4] 原来允许「，。？」和空格进文件名 —— 中文标点在部分文件系统

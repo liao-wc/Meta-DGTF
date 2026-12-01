@@ -75,6 +75,20 @@ def main():
        g["agreement"]["verdict"] == "low" and g["verdict"] == "caveat", g["verdict"])
 
     # ── 4. 边界 ──
+    #   ★ 数字锚按数值比，不按子串比（旧实现 `30` 会命中 `300`）。
+    ck("数字锚归一：30 不命中 300（裸子串会误命中）",
+       G.relevance("HTTP 30 表示什么？", "HTTP 300 状态码")["verdict"] == "suspect")
+    ck("数字锚归一：30 不命中 三十万（数值不同）",
+       G.relevance("HTTP 30 表示什么？", "三十万")["verdict"] == "suspect")
+    ck("数字锚归一：30 命中 三十（中文数字）",
+       G.relevance("HTTP 30 表示什么？", "三十")["verdict"] == "ok")
+    ck("数字锚归一：30万 命中 三十万（万/亿单位）",
+       G.relevance("30万 表示什么？", "三十万")["verdict"] == "ok")
+    ck("数字锚归一：全角与空格写法可命中",
+       G.relevance("HTTP 301 表示什么？", "３０１")["verdict"] == "ok"
+       and G.relevance("HTTP 301 表示什么？", "3 0 1")["verdict"] == "ok")
+    ck("数字锚归一：301 不命中 1301（不再子串误命中）",
+       G.relevance("HTTP 301 表示什么？", "1301")["verdict"] == "suspect")
     ck("空答案判 empty", G.relevance("黄河多长？", "   ")["verdict"] == "empty")
     ck("年份不作答案锚（GDP 题不因缺 2024 被判 suspect）",
        G.relevance("2024年中国GDP增速是多少？", "5.0%")["verdict"] == "ok")
@@ -87,6 +101,60 @@ def main():
     ck("「表示什么」优先于「多少」（混合问法走实体判据）",
        G.question_kind("HTTP 431 表示什么，最多几个头？") == "entity")
 
+    # ── 4b. 答案指纹 + 最终对齐（2026-12-01 经济真跑事故回归）──
+    #   事故：产物 answer 正文首段含「制造业PMI 49.4%」，门禁却记
+    #   「数字锚 '49.4' 未命中答案」。同一文本直接调 relevance 返回 ok
+    #   ⇒ 评估时刻/文本与最终产物没对齐。修复：出口按最终文本重算并落指纹。
+    ck("answer_digest 稳定、16 位、空文本为空",
+       len(G.answer_digest("abc")) == 16
+       and G.answer_digest("abc") == G.answer_digest("abc")
+       and G.answer_digest("") == "")
+    _g = G.evaluate("黄河的长度是多少千米？", "5464千米")
+    ck("evaluate 携带被评估文本指纹",
+       _g.get("answer_sha") == G.answer_digest("5464千米")
+       and _g.get("answer_chars") == len("5464千米"), _g.get("answer_sha"))
+    _out = V2.parent.parent / "outputs"
+    _patrol = _out / "patrol_20261201_economy.packed.json"
+    if _patrol.is_file():
+        _d = json.loads(_patrol.read_text(encoding="utf-8"))
+        _pq = str(_d.get("question") or "")
+        _pa = str((((_d.get("quality") or {}).get("answer_summary") or {})
+                   .get("answer")) or "")
+        _rel = G.relevance(_pq, _pa)
+        ck("★ 经济真跑回归：答案含 49.4% ⇒ relevance 必须是 ok",
+           _rel["verdict"] == "ok" and _rel["anchor"] == "49.4", _rel["reason"])
+        _runs = sorted(_out.glob("run_20261201_092554_*.packed.json"))
+        if _runs:
+            _res = json.loads(_runs[0].read_text(encoding="utf-8"))
+            _prev = json.dumps((_res.get("quality") or {}).get("answer_gates") or {},
+                               ensure_ascii=False)
+            _al = G.align_final_answer(_res, at="test_final_answer_frozen")
+            _qt = _res.get("quality") or {}
+            _new = _qt.get("answer_gates") or {}
+            ck("★ 出口对齐：按最终文本重算后 relevance=ok、不再 blocked",
+               (_new.get("relevance") or {}).get("verdict") == "ok"
+               and _new.get("verdict") != "blocked",
+               "%s / %s" % (_new.get("verdict"), _new.get("relevance")))
+            ck("★ 出口对齐：两枚指纹相等（评估文本=最终文本）",
+               bool(_al.get("aligned")) and _al.get("final_sha") == _new.get("answer_sha"),
+               "%s/%s" % (_al.get("evaluated_sha"), _al.get("final_sha")))
+            ck("出口对齐：α 低只降为 caveat，不把 blocked 改 pass",
+               _new.get("verdict") == "caveat", _new.get("verdict"))
+            ck("出口对齐：不撤销既有 answer_ready=False 与 block 开关缺失语义",
+               _qt.get("answer_ready") is False
+               and not _al.get("blocked_at_final")
+               and str(_qt.get("answer_gates_recomputed_at")) == "test_final_answer_frozen",
+               "%s / %s" % (_qt.get("answer_ready"), _qt.get("answer_gates_recomputed_at")))
+            ck("出口对齐：旧读数仍可追溯（previous_verdict 非空）",
+               bool(_al.get("previous_verdict")) and str(_prev) != "{}",
+               _al.get("previous_verdict"))
+            ck("出口对齐：alignment 同时落进 quality（CLI 包装可见）",
+               isinstance(_qt.get("answer_gates_alignment"), dict)
+               and (_qt.get("answer_gates_alignment") or {}).get("final_sha")
+               == _al.get("final_sha"))
+    else:
+        print("  · SKIP 经济真跑回归（无 patrol_20261201_economy.packed.json）")
+
     # ── 5. 引擎接线（静态 + 默认零行为差）──
     engs = sorted(V2.glob("engine/Meta-DGTF-V*.py"),
                   key=lambda p: [int(x) for x in re.findall(r"\d+", p.stem)[:3]])
@@ -98,6 +166,17 @@ def main():
        '"answer_gates": {"enabled": True, "block": False}' in src)
     ck("产物出口含 quality.answer_gates",
        '_q0["answer_gates"] = _ag' in src)
+    ck("最新版引擎在最终答案定型后重算门禁（时序修复）",
+       "align_final_answer" in src and "_ag_align(result" in src
+       and src.find("_ah_build(result)") < src.find("_ag_align(result"))
+    ck("最新版引擎登记 answer_gates_block（出口沿用打包开关）",
+       '_q0["answer_gates_block"]' in src)
+    _rt_eng = V2 / "engine" / "Meta-DGTF-V2.4.1.py"
+    if _rt_eng.is_file():
+        _rsrc = _rt_eng.read_text(encoding="utf-8")
+        ck("运行时引擎（V2.4.1）同样在出口对齐",
+           "align_final_answer" in _rsrc and "_ag_align(result" in _rsrc
+           and '_q0["answer_gates_block"]' in _rsrc)
 
     # ── 6. ★ 真实产物回归：不许大批误杀 ──
     #   ★ 路径必须相对**仓库根**：本判据由 run_v2_tests 在任意 cwd 下起子进程，

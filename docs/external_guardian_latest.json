@@ -2,15 +2,15 @@
   "schema": "dgtf.external_guardian.v1",
   "latest": {
     "schema": "dgtf.external_guardian.v1",
-    "run_id": "20261130_223606",
-    "question": "并行读取状态文件",
-    "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】并行读取状态文件\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 34s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 34s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度（ing_density）：ok（value=0.6667、chars=6）\n",
+    "run_id": "run_20261201_094135_27804_51b898f8",
+    "question": "2026年11月中国制造业PMI 49.4%、非制造业商务活动指数49.7%、综合PMI产出指数50.x。在“景气水平略有回升”与“新动能持续领跑”并存的读数下，如何判断经济是处在弱复苏的拐点，还是长期低速均衡？价格、就业、出口与地产四个分项各自指向什么，政策该在需求侧还是供给侧加力？",
+    "answer_excerpt": "【整体命题】仅凭三个总体读数无法裁决2026年11月经济是弱复苏拐点还是长期低速均衡；更保守的判断是单月读数只显示制造业与非制造业环比收缩、综合产出环比微扩张，价格、就业、出口、地产分项均因缺连续证据而不能定向，因而政策不宜据此在需求侧或供给侧明确加力，而应等待至少一至两个季度的分项连续同号证据再定。\n\n0. 仅凭49.4、49.7和50.x这三个总体读数，不能判定经济是弱复苏拐点还是长期低速均衡；能判定的是这些读数是环比扩散读数、三者口径不可互读且单月读数不足以裁决，价格、就业、出口、地产的具体指向因缺分项数据也不能判定。\n\n1. 整合后的回答（对原问题的直接回答与收束）：把题中读数放在原答案口径下归纳，49.4与49.7低于50只说明制造业与非制造业环比扩散处在收缩区间，50.x在线上只说明合成后的产出总量环比扩张，不说明制造业扩张；若综合PMI产出指数确由制造业生产指数与非制造业商务活动指数加权合成，则50.x隐含制造业生产分项≥50，而订单、就业、库存、配送仍可能向下拖。据此，短期“景气略有回升”与“新动能持续领跑”可以并存，但不能从单月总体读数推出弱复苏拐点，也不能推出长期低",
     "status": "fail",
-    "reason": "规则验证 fail、AI 双评均 review_failed、外部基准 not_matched，三项全不通过且彼此一致指向失败，故判定 fail。",
+    "reason": "规则验证因证据数为0判为fail、AI双评均为review_failed且无有效结论、外部基准GSM8K-public-mini-v1与宏观题面不匹配，三项验证不完整且没有一致通过的依据。",
     "authority": "dsh_agent_guardian",
     "runner": "app-dsh-headless",
-    "agent_session_id": "session-a86d230e-e415-43d3-a888-481a9009efd9",
-    "completed_at": "2026-12-01T00:32:55",
+    "agent_session_id": "session-7c5725a8-7957-4dd8-b5dd-679a6f81a5a7",
+    "completed_at": "2026-12-01T09:48:38",
     "validation_status": "fail",
     "validation_authority": "deterministic_rubric",
     "rules": "fail",
@@ -18,12 +18,58 @@
     "benchmark": "not_matched",
     "self_eval": {
       "label": "unsolved",
-      "reason": "账本只有过程读数与电路熔断失败记录，没有对“并行读取状态文件”给出实质结论，属于模型综合失败后的空白回退。",
+      "reason": "答案以缺少分项数据为由回避实质判断，四类分项对应指向与政策方向均未给出，并且综合PMI与制造业生产分项之间关系的推理自相矛盾。",
       "explicit": true
     },
     "human_signoff_required": true
   },
   "records": [
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "run_20261201_094135_27804_51b898f8",
+      "question": "2026年11月中国制造业PMI 49.4%、非制造业商务活动指数49.7%、综合PMI产出指数50.x。在“景气水平略有回升”与“新动能持续领跑”并存的读数下，如何判断经济是处在弱复苏的拐点，还是长期低速均衡？价格、就业、出口与地产四个分项各自指向什么，政策该在需求侧还是供给侧加力？",
+      "answer_excerpt": "【整体命题】仅凭三个总体读数无法裁决2026年11月经济是弱复苏拐点还是长期低速均衡；更保守的判断是单月读数只显示制造业与非制造业环比收缩、综合产出环比微扩张，价格、就业、出口、地产分项均因缺连续证据而不能定向，因而政策不宜据此在需求侧或供给侧明确加力，而应等待至少一至两个季度的分项连续同号证据再定。\n\n0. 仅凭49.4、49.7和50.x这三个总体读数，不能判定经济是弱复苏拐点还是长期低速均衡；能判定的是这些读数是环比扩散读数、三者口径不可互读且单月读数不足以裁决，价格、就业、出口、地产的具体指向因缺分项数据也不能判定。\n\n1. 整合后的回答（对原问题的直接回答与收束）：把题中读数放在原答案口径下归纳，49.4与49.7低于50只说明制造业与非制造业环比扩散处在收缩区间，50.x在线上只说明合成后的产出总量环比扩张，不说明制造业扩张；若综合PMI产出指数确由制造业生产指数与非制造业商务活动指数加权合成，则50.x隐含制造业生产分项≥50，而订单、就业、库存、配送仍可能向下拖。据此，短期“景气略有回升”与“新动能持续领跑”可以并存，但不能从单月总体读数推出弱复苏拐点，也不能推出长期低",
+      "status": "fail",
+      "reason": "规则验证因证据数为0判为fail、AI双评均为review_failed且无有效结论、外部基准GSM8K-public-mini-v1与宏观题面不匹配，三项验证不完整且没有一致通过的依据。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-7c5725a8-7957-4dd8-b5dd-679a6f81a5a7",
+      "completed_at": "2026-12-01T09:48:38",
+      "validation_status": "fail",
+      "validation_authority": "deterministic_rubric",
+      "rules": "fail",
+      "ai": "",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "unsolved",
+        "reason": "答案以缺少分项数据为由回避实质判断，四类分项对应指向与政策方向均未给出，并且综合PMI与制造业生产分项之间关系的推理自相矛盾。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
+    {
+      "schema": "dgtf.external_guardian.v1",
+      "run_id": "run_20261201_092554_21472_2d152c7c",
+      "question": "2026年11月中国制造业PMI 49.4%、非制造业商务活动指数49.7%、综合PMI产出指数50.x。在“景气水平略有回升”与“新动能持续领跑”并存的读数下，如何判断经济是处在弱复苏的拐点，还是长期低速均衡？价格、就业、出口与地产四个分项各自指向什么，政策该在需求侧还是供给侧加力？",
+      "answer_excerpt": "在给定读数下，更稳妥的判断是：经济处在“弱复苏的边际改善”与“长期低速均衡的黏性”之间，尚不能确认拐点。制造业PMI 49.4%仍低于荣枯线，非制造业49.7%同样偏弱，综合产出指数50.x仅说明总量勉强扩张，结构上靠新动能（高技术制造、装备制造、数字服务）支撑，传统部门拖累。四个分项：价格端PPI与出厂价分项偏弱、购进价与出厂价剪刀差收窄但需求不足型价格低迷仍在，指向通缩压力未解、企业盈利修复受限；就业分项制造业与非制造业从业人员指数多在收缩区间，指向就业滞后于产出、居民收入预期偏弱，制约消费内生动能；出口新订单分项若仍处收缩或弱扩张，叠加外部需求与贸易政策不确定性，指向外需对增长的边际贡献下降、出口从“量稳”转向“价与结构承压”；地产相关建筑活动、房屋建筑新订单与建材价格偏弱，指向地产投资仍在寻底、对地方财政与信用扩张形成拖累。政策上，单靠供给侧加力（新动能、产业升级）能维持结构性亮点但难以扭转总量价格与就业，单靠需求侧大水漫灌又受地产与地方债务约束；更合理的组合是需求侧加力为主、供给侧改革配套：财政端加快落地超长期特别国债与设备更新、以旧换新，向居民端倾斜（社保、育儿、低收入补贴",
+      "status": "partial",
+      "reason": "规则验证因证据数为0判fail、Qwen评审失败由DeepSeek顶替致AI双评不独立、GSM8K数学基准与宏观题面不匹配，三项验证不完整且与AI判solved冲突，故仅partial。",
+      "authority": "dsh_agent_guardian",
+      "runner": "app-dsh-headless",
+      "agent_session_id": "session-609853a6-2f71-430f-8270-2f794053907d",
+      "completed_at": "2026-12-01T09:31:44",
+      "validation_status": "pass",
+      "validation_authority": "ai_dual_review",
+      "rules": "fail",
+      "ai": "solved",
+      "benchmark": "not_matched",
+      "self_eval": {
+        "label": "solved",
+        "reason": "答案明确判断经济处于弱复苏边际改善与长期低速均衡之间、尚不能确认拐点，逐一分析价格、就业、出口、地产四类分项，并给出需求侧为主、供给侧配套的政策组合及拐点观察与证伪条件，结构完整。",
+        "explicit": true
+      },
+      "human_signoff_required": true
+    },
     {
       "schema": "dgtf.external_guardian.v1",
       "run_id": "20261130_223606",
@@ -4506,52 +4552,6 @@
       "self_eval": {
         "label": "unsolved",
         "reason": "答案未取得守护状态、待办队列或错误日志的任何实际数据，只说明数据缺失并给出建议，因此未完成启动自检。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261119_120034",
-      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
-      "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
-      "status": "fail",
-      "reason": "三项验证完整且结论一致：规则验证 fail（evidence_n=0）、AI 双评均为 unsolved、外部基准 not_matched，均不支持通过，产物未完成启动自检，故整体判 fail。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-9d278e5c-91c4-4d24-afb2-bb3ab1df5b82",
-      "completed_at": "2026-11-19T17:02:51",
-      "validation_status": "fail",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "unsolved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "答案承认未获取任何实时数据，守护状态、待办队列与错误日志三项检查均未实际完成，仅建议重新执行，未解决启动自检请求。",
-        "explicit": true
-      },
-      "human_signoff_required": true
-    },
-    {
-      "schema": "dgtf.external_guardian.v1",
-      "run_id": "20261119_120034",
-      "question": "Super Agent 启动自检：检查 App/DSH 守护、待办任务与最近错误，给出处理结果",
-      "answer_excerpt": "启动自检结果：App/DSH 守护状态未获取到实时数据，无法确认进程存活与端口监听；待办任务队列未读取到条目，无法给出待办清单与优先级；最近错误日志未取到记录，无法定位异常。处理结果：本次自检未完成有效检查，建议在具备运行时访问权限的环境中重新执行守护进程状态查询、待办队列拉取与错误日志检索，并核对 App/DSH 服务名、日志路径与队列接口配置是否正确。\n\n保留的张力/未判定：自检请求要求给出确定性的守护、待办与错误结论，但当前无任何可观测数据支撑，结论的确定性与数据缺失之间存在张力。\n残余风险：若实际存在守护进程异常、积压待办或未处理错误，本次自检未能发现，可能导致故障延续或任务延误。\n证伪条件：若在可访问运行时的环境中查询到 App/DSH 守护进程正常运行、待办队列为空且最近错误日志无异常记录，则本回答中“无法确认/未获取”的判断被证伪。",
-      "status": "fail",
-      "reason": "规则验证为 fail（evidence_n=0，无证据支撑），AI 双评均为 unsolved，外部基准 not_matched，三项完整且一致指向自检任务未完成。",
-      "authority": "dsh_agent_guardian",
-      "runner": "app-dsh-headless",
-      "agent_session_id": "session-fbc13517-fe87-4949-be26-35b62695dcff",
-      "completed_at": "2026-11-19T17:01:31",
-      "validation_status": "fail",
-      "validation_authority": "ai_dual_review",
-      "rules": "fail",
-      "ai": "unsolved",
-      "benchmark": "not_matched",
-      "self_eval": {
-        "label": "unsolved",
-        "reason": "答案未取得任何运行时数据，因此未完成守护状态、待办队列与错误日志检查，只建议重新执行该检查。",
         "explicit": true
       },
       "human_signoff_required": true
