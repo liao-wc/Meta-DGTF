@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 REMEDIATIONS = ROOT / 'dgtf_memory' / 'learning' / 'lesson_remediations.jsonl'
+RECEIPTS = ROOT / 'dgtf_memory' / 'learning' / 'repair_receipts.jsonl'
 
 
 def _rows(path=None):
@@ -91,6 +92,38 @@ def _compact_skills():
             'exit': cp.returncode, 'duplicate_groups': data.get('duplicate_groups')}
 
 
+def _write_receipt(rem, result):
+    rec = {'schema': 'dgtf.repair_receipt.v1',
+           'at': time.strftime('%Y-%m-%dT%H:%M:%S'),
+           'remediation': rem.get('id'), 'lesson': rem.get('lesson'),
+           'handler': rem.get('handler'), 'status': rem.get('status'),
+           'attempts': rem.get('attempts'),
+           'evidence': rem.get('evidence'), 'result': result,
+           'verified': bool((result or {}).get('ok'))}
+    p = Path(RECEIPTS)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with p.open('a', encoding='utf-8') as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + chr(10))
+    return rec
+
+
+def receipts(limit: int = 200) -> list:
+    p = Path(RECEIPTS)
+    rows = []
+    try:
+        if p.is_file():
+            for line in p.read_text(encoding='utf-8', errors='replace').splitlines():
+                try:
+                    r = json.loads(line)
+                except Exception:  # noqa: BLE001
+                    continue
+                if isinstance(r, dict):
+                    rows.append(r)
+    except Exception:  # noqa: BLE001
+        pass
+    return rows[-max(1, int(limit)):]
+
+
 HANDLERS = {'verify_unknown_backend': _verify_unknown_backend,
             'compact_skills': _compact_skills}
 
@@ -126,9 +159,10 @@ def run_pending(path=None):
             r['status'] = 'failed'
         results.append({'id': r.get('id'), 'handler': h,
                         'status': r['status'], 'result': out})
+        _write_receipt(r, out)
     _save(rows, path)
     return {'ok': all(x.get('status') in ('resolved', 'needs_human') for x in results),
             'n': len(results), 'results': results}
 
 
-__all__ = ['open_remediation', 'run_pending', 'REMEDIATIONS']
+__all__ = ['open_remediation', 'run_pending', 'receipts', 'REMEDIATIONS', 'RECEIPTS']

@@ -12,6 +12,7 @@ def test_recurrence_remediation_roundtrip(tmp_path, monkeypatch):
     monkeypatch.setattr(fr, 'LESSONS', tmp_path / 'lessons.jsonl')
     monkeypatch.setattr(fr, 'RECURRENCES', tmp_path / 'recs.jsonl')
     monkeypatch.setattr(lr, 'REMEDIATIONS', tmp_path / 'rems.jsonl')
+    monkeypatch.setattr(lr, 'RECEIPTS', tmp_path / 'receipts.jsonl')
     monkeypatch.setattr(sl, 'SKILLS_DIR', tmp_path)
     monkeypatch.setattr(sl, 'SKILLS_PATH', tmp_path / 'skills.jsonl')
     monkeypatch.setattr(lr, 'HANDLERS', {'verify_unknown_backend': lambda: {'ok': True}})
@@ -30,3 +31,5 @@ def test_recurrence_remediation_roundtrip(tmp_path, monkeypatch):
     assert row['status'] == 'observing' and row['recurrence'] == 0
     skill = next(r for r in sl._load() if r['id'] == prop['skill']['id'])
     assert skill['status'] == 'candidate'
+    assert (tmp_path / 'receipts.jsonl').is_file()
+    assert lr.receipts(10)[0]['verified'] is True
