@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.234"
+APP_VERSION = "2.16.235"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -2856,7 +2856,8 @@ def _update_proposal_plan(pid, plan):
     return prop, ""
 
 
-def _resolve_proposal(pid, action, reason="", conversation_id=""):
+def _resolve_proposal(pid, action, reason="", conversation_id="",
+                      resolved_by="user"):
     """用户决定不修复或已另行处理时，关闭原提案，保留可追溯记录。"""
     import time as _t
     prop = _get_proposal(pid)
@@ -2870,7 +2871,7 @@ def _resolve_proposal(pid, action, reason="", conversation_id=""):
     prop["previous_status"] = str(prop.get("status"))
     prop["status"] = "rejected" if action == "reject" else "superseded"
     prop["resolution"] = action
-    prop["resolved_by"] = "user"
+    prop["resolved_by"] = str(resolved_by or "user")[:80]
     prop["resolved_ts"] = _t.time()
     prop["resolution_reason"] = str(reason or "")[:1000]
     if conversation_id:
@@ -30681,7 +30682,8 @@ class Handler(BaseHTTPRequestHandler):
             pid = p.split("/")[4]
             prop, err = _resolve_proposal(
                 pid, data.get("action"), data.get("reason"),
-                data.get("conversation_id"))
+                data.get("conversation_id"),
+                resolved_by=str(data.get("resolved_by") or "user"))
             if not prop:
                 return self._json({"error": err or "关闭失败"},
                                   404 if err == "proposal not found" else 400)
