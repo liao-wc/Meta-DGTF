@@ -35,6 +35,7 @@ def ask(sid, text, wait_s=35):
         return {"ok": False, "final": "", "executor": "", "backend": "",
                 "elapsed": round(time.time() - t0, 2), "error": str(r.get("error"))[:120]}
     entry = {}
+    _progress = []
     while time.time() - t0 < wait_s:
         time.sleep(0.3)
         try:
@@ -42,9 +43,15 @@ def ask(sid, text, wait_s=35):
         except Exception:
             continue
         entry = st.get("entry") or {}
+        _pr = entry.get("progress") or {}
+        if isinstance(_pr, dict) and _pr.get("elapsed_s") is not None:
+            _v = (str(_pr.get("phase") or ""), float(_pr.get("elapsed_s") or 0))
+            if not _progress or _progress[-1] != _v:
+                _progress.append(_v)
         if str(entry.get("status") or "") in ("done", "error", "timeout", "interrupted"):
             break
     return {"ok": str(entry.get("status") or "") == "done",
+            "progress": _progress,
             "final": str(entry.get("final") or ""),
             "executor": str(entry.get("executor") or ""),
             "backend": str(entry.get("backend") or ""),
@@ -304,8 +311,10 @@ def main() -> int:
     _lq = ('请详细解释递归的概念、终止条件、常见应用场景、与迭代的区别、'
            '适用边界、性能代价和工程实践注意事项。（验证码 %s）' % _nonce)
     _rlq = ask(sid, _lq, wait_s=120)
+    _lq_hb = any(p == "direct" and s >= 1 for (p, s) in (_rlq.get("progress") or []))
     _lq_ok = bool(_rlq.get("ok")
-                  and len(str(_rlq.get("final") or "")) >= 60)
+                  and len(str(_rlq.get("final") or "")) >= 60
+                  and (_rlq.get("elapsed", 0) <= 6 or _lq_hb))
     rows.append({"case": "long_qa", "pass": _lq_ok,
                  "expect": "direct long answer", **(_rlq or {})})
     print(("PASS " if _lq_ok else "FAIL ") + "long_qa %.2fs %s/%s" % (
@@ -317,6 +326,16 @@ def main() -> int:
                  "expect": "english answered", **(_ren or {})})
     print(("PASS " if _en_ok else "FAIL ") + "english_answer %.2fs %s/%s" % (
         _ren.get("elapsed", 0), _ren.get("executor"), _ren.get("backend")), flush=True)
+    _cq = '请用一句话说明重复问题缓存的作用。（验证码 %s）' % _nonce
+    _c1 = ask(sid, _cq, wait_s=40)
+    _c2 = ask(sid, _cq, wait_s=20)
+    _c_ok = bool(_c1.get("ok") and _c2.get("ok")
+                 and _c2.get("backend") == "cache"
+                 and float(_c2.get("elapsed") or 99) < 3.0)
+    rows.append({"case": "cache_hit", "pass": _c_ok, "expect": "second hit cache",
+                 **( _c2 or {})})
+    print(("PASS " if _c_ok else "FAIL ") + "cache_hit %.2fs %s/%s" % (
+        _c2.get("elapsed", 0), _c2.get("executor"), _c2.get("backend")), flush=True)
 
     passed = sum(1 for x in rows if x.get("pass"))
     out = {"schema": "sa.dialogue_eval.v1", "ts": time.time(),
