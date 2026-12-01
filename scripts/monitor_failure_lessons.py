@@ -71,11 +71,15 @@ def main() -> int:
             if len(lt & fr._tokens(f.get('text') or '')) >= 2:
                 recurring = True
                 break
-        res = fr.mark_check(str(r.get('id') or ''), recurring=recurring)
+        if recurring:
+            res = fr.on_recurrence(str(r.get('id') or ''), evidence='monitor detected recurrence')
+        else:
+            res = fr.mark_check(str(r.get('id') or ''))
         out.append({'id': r.get('id'), 'recurring': recurring,
                     'status': (res.get('lesson') or {}).get('status'),
                     'checks': (res.get('lesson') or {}).get('checks'),
-                    'recurrence': (res.get('lesson') or {}).get('recurrence')})
+                    'recurrence': (res.get('lesson') or {}).get('recurrence'),
+                    'skill_downgraded': bool(res.get('downgraded'))})
     rep = {'schema': 'dgtf.failure_lesson_monitor.v1',
            'at': time.strftime('%Y-%m-%dT%H:%M:%S'),
            'current_failures': len(fails), 'lessons': len(rows),

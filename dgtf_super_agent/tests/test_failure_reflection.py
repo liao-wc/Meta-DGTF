@@ -35,6 +35,30 @@ def test_mark_check_validates_after_two_clean(tmp_path, monkeypatch):
     assert fr._rows()[0]['status'] == 'recurring'
 
 
+def test_recurrence_reopens_and_downgrades(tmp_path, monkeypatch):
+    monkeypatch.setattr(fr, 'LESSONS', tmp_path / 'lessons.jsonl')
+    monkeypatch.setattr(fr, 'RECURRENCES', tmp_path / 'recurrences.jsonl')
+    rec = fr.record('复发测试', 'err', '修复', '验证')['lesson']
+    fr.link_skill(rec['id'], 'skill-test')
+    orig = fr.mark_check
+    def fake_mark(lid, recurring=False):
+        r = fr._rows()
+        for x in r:
+            if x['id'] == lid:
+                x['status'] = 'recurring'
+                x['recurrence'] = int(x.get('recurrence') or 0) + 1
+                fr._save_rows(r)
+                return {'ok': True, 'lesson': x}
+        return {'ok': False}
+    monkeypatch.setattr(fr, 'mark_check', fake_mark)
+    try:
+        res = fr.on_recurrence(rec['id'], 'boom')
+    finally:
+        monkeypatch.setattr(fr, 'mark_check', orig)
+    assert res['ok'] and res['lesson']['status'] == 'recurring'
+    assert (tmp_path / 'recurrences.jsonl').is_file()
+
+
 def test_no_relevant_lesson_returns_empty(tmp_path, monkeypatch):
     monkeypatch.setattr(fr, 'LESSONS', tmp_path / 'lessons.jsonl')
     fr.record('缓存击穿导致超时', 'cache miss', '加锁', '命中缓存', tags=['cache'])

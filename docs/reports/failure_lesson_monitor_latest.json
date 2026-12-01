@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.failure_lesson_monitor.v1",
- "at": "2026-12-01T15:17:57",
+ "at": "2026-12-01T15:19:51",
  "current_failures": 7,
  "lessons": 7,
  "results": [
@@ -8,50 +8,57 @@
    "id": "lesson-7cd4a980f53ae8dc",
    "recurring": false,
    "status": "validated",
-   "checks": 6,
-   "recurrence": 0
+   "checks": 7,
+   "recurrence": 0,
+   "skill_downgraded": false
   },
   {
    "id": "lesson-d03b826da0dcd85c",
    "recurring": false,
    "status": "validated",
-   "checks": 6,
-   "recurrence": 0
+   "checks": 7,
+   "recurrence": 0,
+   "skill_downgraded": false
   },
   {
    "id": "lesson-8c50d5b06191b2fa",
    "recurring": false,
    "status": "validated",
-   "checks": 6,
-   "recurrence": 0
+   "checks": 7,
+   "recurrence": 0,
+   "skill_downgraded": false
   },
   {
    "id": "lesson-d2286db8e434c0d1",
    "recurring": false,
    "status": "validated",
-   "checks": 6,
-   "recurrence": 0
+   "checks": 7,
+   "recurrence": 0,
+   "skill_downgraded": false
   },
   {
    "id": "lesson-a897118597e36095",
    "recurring": false,
    "status": "validated",
-   "checks": 6,
-   "recurrence": 0
+   "checks": 7,
+   "recurrence": 0,
+   "skill_downgraded": false
   },
   {
    "id": "lesson-ddba53ef37164b4f",
    "recurring": false,
    "status": "validated",
-   "checks": 6,
-   "recurrence": 0
+   "checks": 7,
+   "recurrence": 0,
+   "skill_downgraded": false
   },
   {
    "id": "lesson-328a6ba20395eff7",
    "recurring": false,
    "status": "validated",
-   "checks": 6,
-   "recurrence": 0
+   "checks": 7,
+   "recurrence": 0,
+   "skill_downgraded": false
   }
  ]
 }

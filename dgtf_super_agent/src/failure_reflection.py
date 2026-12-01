@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 LESSONS = ROOT / 'dgtf_memory' / 'learning' / 'failure_lessons.jsonl'
+RECURRENCES = ROOT / 'dgtf_memory' / 'learning' / 'failure_recurrences.jsonl'
 
 
 def _now():
@@ -64,6 +65,37 @@ def _save_rows(rows: list) -> None:
     tmp.write_text(''.join(json.dumps(r, ensure_ascii=False) + chr(10)
                            for r in rows[-1000:]), encoding='utf-8')
     tmp.replace(LESSONS)
+
+
+def on_recurrence(lesson_id: str, evidence: str = '') -> dict:
+    """Reopen a lesson: status recurring, downgrade its active skill to candidate."""
+    res = mark_check(lesson_id, recurring=True)
+    lesson = res.get('lesson') or {}
+    if not res.get('ok'):
+        return res
+    sid = str(lesson.get('skill_id') or '')
+    downgraded = False
+    if sid:
+        try:
+            from . import skill_lifecycle as _sl
+            _cur = next((x for x in (_sl.summary(500).get('skills') or [])
+                         if str(x.get('id')) == sid), {})
+            if str(_cur.get('status')) == 'active':
+                _sl.set_status(sid, 'candidate')
+                downgraded = True
+        except Exception:  # noqa: BLE001
+            downgraded = False
+    ev = {'at': _now(), 'lesson': str(lesson_id),
+          'symptom': str(lesson.get('symptom') or '')[:300],
+          'evidence': str(evidence or '')[:500], 'skill': sid,
+          'skill_downgraded': downgraded}
+    try:
+        RECURRENCES.parent.mkdir(parents=True, exist_ok=True)
+        with RECURRENCES.open('a', encoding='utf-8') as f:
+            f.write(json.dumps(ev, ensure_ascii=False) + chr(10))
+    except Exception:  # noqa: BLE001
+        pass
+    return {'ok': True, 'lesson': lesson, 'downgraded': downgraded, 'event': ev}
 
 
 def link_skill(lesson_id: str, skill_id: str) -> dict:
@@ -146,4 +178,4 @@ def summary(limit: int = 200) -> dict:
     return {'total': len(rows), 'lessons': rows[-max(1, int(limit)):]}
 
 
-__all__ = ['record', 'mark_check', 'link_skill', 'lessons', 'prompt_block', 'summary', 'LESSONS']
+__all__ = ['record', 'mark_check', 'on_recurrence', 'link_skill', 'lessons', 'prompt_block', 'summary', 'LESSONS', 'RECURRENCES']
