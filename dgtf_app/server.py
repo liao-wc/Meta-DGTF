@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.246"
+APP_VERSION = "2.16.247"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1643,6 +1643,30 @@ def _autopilot_knowledge_housekeeping(max_age_days=7):
     return {"ok": True, "closed": closed, "count": len(closed)}
 
 
+def _autopilot_learning_snapshot():
+    """autopilot 周期写项目学习快照（覆盖率/学习/反馈/迭代增量）。"""
+    import subprocess as _sp_ls
+    import sys as _sys_ls
+    import time as _t_ls
+    root = Path(__file__).resolve().parent.parent
+    try:
+        cp = _sp_ls.run([_sys_ls.executable,
+                        str(root / "scripts" / "project_learning_snapshot.py")],
+                       cwd=str(root), capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=90)
+        _AUTOPILOT["last_learning_snapshot"] = _t_ls.time()
+        if cp.returncode != 0:
+            _AUTOPILOT["last_error"] = "learning_snapshot: " + (
+                cp.stderr or cp.stdout or "")[-300:]
+            return {"ok": False, "exit": cp.returncode,
+                    "detail": (cp.stderr or cp.stdout or "")[-400:]}
+        return {"ok": True, "exit": 0}
+    except Exception as exc:  # noqa: BLE001
+        _AUTOPILOT["last_error"] = "learning_snapshot: %s: %s" % (
+            type(exc).__name__, str(exc)[:200])
+        return {"ok": False, "error": str(exc)[:300]}
+
+
 def _autopilot_dsh_mcp_gate():
     """批准后检测 DSH 是否已重启，并验证 sa_* MCP；成功自动关单。"""
     import subprocess as _sp_g
@@ -1807,6 +1831,12 @@ def _autopilot_cycle(force=False):
         _dg = _autopilot_dsh_mcp_gate()
         if not _dg.get("ok"):
             _guard_actions.append("DSH MCP 门验证失败")
+    # 项目学习快照：周期评估学习/反馈/迭代增量（默认30分钟）
+    if (now - float(_AUTOPILOT.get("last_learning_snapshot") or 0)
+            > float(cfg.get("learning_snapshot_every") or 1800)):
+        _ls = _autopilot_learning_snapshot()
+        if not _ls.get("ok"):
+            _guard_actions.append("项目学习快照写入失败")
     # storage 快照自治维护：过期自动重跑，避免 health 因 stale 报 warning
     if (force or (now - float(_AUTOPILOT.get("last_storage") or 0)
                   > float(cfg.get("storage_every") or 3600))):
@@ -1860,6 +1890,7 @@ def _autopilot_status():
         "last_run": _AUTOPILOT.get("last_run") or 0,
         "last_self_cycle_score": _AUTOPILOT.get("last_self_cycle_score"),
         "last_storage": _AUTOPILOT.get("last_storage") or 0,
+        "last_learning_snapshot": _AUTOPILOT.get("last_learning_snapshot") or 0,
         "last_hot": _AUTOPILOT.get("last_hot") or 0,
         "hot_retry_at": _AUTOPILOT.get("hot_retry_at") or 0,
         "last_self": _AUTOPILOT.get("last_self") or 0,
@@ -1920,6 +1951,9 @@ def _autopilot_action(action):
     if action == "knowledge_housekeeping":
         return {"ok": True, "action": action,
                 "result": _autopilot_knowledge_housekeeping()}
+    if action == "learning_snapshot":
+        return {"ok": True, "action": action,
+                "result": _autopilot_learning_snapshot()}
     if action == "cycle":
         # 手动/总守护触发放到后台线程，HTTP 立即返回，避免长修复阻塞巡检。
         import threading as _th
