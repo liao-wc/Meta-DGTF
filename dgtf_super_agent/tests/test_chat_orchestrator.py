@@ -645,3 +645,21 @@ def test_direct_answer_cache(monkeypatch):
     assert r2.get('backend') == 'cache' and r2.get('cached') is True
     assert calls['n'] == 1
     co._DIRECT_CACHE.clear()
+
+def test_direct_cache_ttl_and_capacity(monkeypatch):
+    co._DIRECT_CACHE.clear()
+    monkeypatch.setattr(co, '_DIRECT_CACHE_TTL', 0.01)
+    co._cache_put('q1', {'answer': 'a1'})
+    assert co._cache_get('q1') is not None
+    import time as _t
+    _t.sleep(0.05)
+    assert co._cache_get('q1') is None
+    monkeypatch.setattr(co, '_DIRECT_CACHE_TTL', 600.0)
+    monkeypatch.setattr(co, '_DIRECT_CACHE_MAX', 2)
+    co._DIRECT_CACHE.clear()
+    co._cache_put('a', {'answer': '1'})
+    co._cache_put('b', {'answer': '2'})
+    co._cache_put('c', {'answer': '3'})
+    assert len(co._DIRECT_CACHE) <= 2
+    assert co._cache_key('  Hello \n World  ') == co._cache_key('hello world')
+    co._DIRECT_CACHE.clear()

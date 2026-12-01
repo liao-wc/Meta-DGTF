@@ -810,15 +810,30 @@ def _code_search_task(text: str):
     target = _safe_path(mp.group(1)) if mp else _root()
     if target is None or not target.exists():
         target = _root()
+    def _run_rg(targets):
+        try:
+            return subprocess.run(
+                [rg, "-n", "--no-heading", "--color", "never", "-F",
+                 "--max-count", "20", kw] + [str(x) for x in targets],
+                cwd=str(_root()), capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=20)
+        except Exception as exc:  # noqa: BLE001
+            return exc
+
+    # 先在核心目录内检索（更快、更稳定），未命中再退回整体根目录。
+    _scoped = []
     try:
-        cp = subprocess.run(
-            [rg, "-n", "--no-heading", "--color", "never", "-F",
-             "--max-count", "20", kw, str(target)],
-            cwd=str(_root()), capture_output=True, text=True,
-            encoding="utf-8", errors="replace", timeout=12)
-    except Exception as exc:  # noqa: BLE001
+        _scoped = [x for x in (_root() / "dgtf_app",
+                               _root() / "dgtf_super_agent",
+                               _root() / "scripts") if x.exists()]
+    except Exception:
+        _scoped = []
+    cp = _run_rg(_scoped) if (target == _root() and _scoped) else None
+    if cp is None or isinstance(cp, Exception) or not (cp.stdout or "").strip():
+        cp = _run_rg([target])
+    if isinstance(cp, Exception):
         return {"ok": False, "backend": "local_grep",
-                "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
+                "error": "%s: %s" % (type(cp).__name__, str(cp)[:120])}
     lines = [x for x in (cp.stdout or "").splitlines() if x.strip()][:40]
     if not lines:
         return {"ok": True, "answer": "未找到匹配：" + kw,
