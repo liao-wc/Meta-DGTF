@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.284"
+APP_VERSION = "2.16.285"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1806,9 +1806,14 @@ def _autopilot_failure_lessons():
                           str(root / "scripts" / "promote_validated_lessons.py")],
                          cwd=str(root), capture_output=True, text=True,
                          encoding="utf-8", errors="replace", timeout=120)
+        _lrp = _sp_fl.run([_sys_fl.executable,
+                          str(root / "scripts" / "run_lesson_remediations.py")],
+                         cwd=str(root), capture_output=True, text=True,
+                         encoding="utf-8", errors="replace", timeout=120)
         _AUTOPILOT["last_failure_lessons"] = _t_fl.time()
         _AUTOPILOT["last_failure_monitor"] = _t_fl.time()
         _AUTOPILOT["last_lesson_promote"] = _t_fl.time()
+        _AUTOPILOT["last_lesson_remediation"] = _t_fl.time()
         if cp.returncode != 0 or _mp.returncode != 0 or _lpp.returncode != 0:
             _AUTOPILOT["last_error"] = "failure_lessons: " + (
                 (cp.stderr or cp.stdout or "") + (_mp.stderr or _mp.stdout or ""))[-300:]
@@ -2134,6 +2139,7 @@ def _autopilot_status():
         "last_failure_lessons": _AUTOPILOT.get("last_failure_lessons") or 0,
         "last_failure_monitor": _AUTOPILOT.get("last_failure_monitor") or 0,
         "last_lesson_promote": _AUTOPILOT.get("last_lesson_promote") or 0,
+        "last_lesson_remediation": _AUTOPILOT.get("last_lesson_remediation") or 0,
         "low_balance_warn": bool(_AUTOPILOT.get("low_balance_warn")),
         "low_balance_stop": bool(_AUTOPILOT.get("low_balance_stop")),
         "balance_cny": _AUTOPILOT.get("balance_cny"),

@@ -67,6 +67,22 @@ def _save_rows(rows: list) -> None:
     tmp.replace(LESSONS)
 
 
+def reset_observing(lesson_id: str) -> dict:
+    rows = _rows()
+    for r in rows:
+        if str(r.get('id')) != str(lesson_id):
+            continue
+        r['status'] = 'observing'
+        r['checks'] = 0
+        r['recurrence_total'] = int(r.get('recurrence_total') or 0) + int(r.get('recurrence') or 0)
+        r['recurrence'] = 0
+        r['last_checked'] = ''
+        r['last_remediated'] = _now()
+        _save_rows(rows)
+        return {'ok': True, 'lesson': r}
+    return {'ok': False, 'error': 'lesson_not_found'}
+
+
 def on_recurrence(lesson_id: str, evidence: str = '') -> dict:
     """Reopen a lesson: status recurring, downgrade its active skill to candidate."""
     res = mark_check(lesson_id, recurring=True)
@@ -95,7 +111,13 @@ def on_recurrence(lesson_id: str, evidence: str = '') -> dict:
             f.write(json.dumps(ev, ensure_ascii=False) + chr(10))
     except Exception:  # noqa: BLE001
         pass
-    return {'ok': True, 'lesson': lesson, 'downgraded': downgraded, 'event': ev}
+    try:
+        from . import lesson_remediation as _lr
+        _rem = _lr.open_remediation(lesson, evidence)
+    except Exception:  # noqa: BLE001
+        _rem = {}
+    return {'ok': True, 'lesson': lesson, 'downgraded': downgraded,
+            'event': ev, 'remediation': _rem}
 
 
 def link_skill(lesson_id: str, skill_id: str) -> dict:
@@ -178,4 +200,4 @@ def summary(limit: int = 200) -> dict:
     return {'total': len(rows), 'lessons': rows[-max(1, int(limit)):]}
 
 
-__all__ = ['record', 'mark_check', 'on_recurrence', 'link_skill', 'lessons', 'prompt_block', 'summary', 'LESSONS', 'RECURRENCES']
+__all__ = ['record', 'mark_check', 'reset_observing', 'on_recurrence', 'link_skill', 'lessons', 'prompt_block', 'summary', 'LESSONS', 'RECURRENCES']
