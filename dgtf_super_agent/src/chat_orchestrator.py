@@ -314,6 +314,9 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _rng = _safe_read_range_task(t)
+    if _rng is not None:
+        return _rng
     _ast = _code_outline_task(t)
     if _ast is not None:
         return _ast
@@ -586,6 +589,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|(?:目录树|树状|结构|多大|大小|修改时间|更新时间)"
     r"|(?:介绍|简介|概况).*(?:项目|架构)"
     r"|\.py.*(?:函数|类|方法|结构|大纲|接口|定义)"
+    r"|第\s*\d+\s*行?\s*(?:到|至|-|~)\s*第?\s*\d+\s*行?"
     r"|[\w./\-]+\.(?:md|py|json|txt|yaml|yml).*(?:改成|改为|替换为|替换成)",
     re.S)
 
@@ -1760,3 +1764,35 @@ def _code_outline_task(text: str):
             "backend": "local_ast", "detail": "code_outline",
             "path": str(p.relative_to(_root())),
             "count": len(out) - 1}
+
+
+def _safe_read_range_task(text: str):
+    """Read a line range from a workspace text file (with line numbers)."""
+    import re
+    t = str(text or "").strip()
+    mf = re.search(
+        r"([\w./\\-]+\.(?:md|py|json|txt|yaml|yml|toml|cfg|log|js|ts|css|html|csv))", t)
+    if not mf:
+        return None
+    mr = re.search(r"第\s*(\d+)\s*(?:行)?\s*(?:到|至|-|~)\s*(?:第)?\s*(\d+)\s*行?", t)
+    if not mr:
+        return None
+    p = _safe_path(mf.group(1))
+    if p is None or not p.is_file():
+        return {"ok": False, "backend": "local_fs",
+                "error": "file_not_found:" + mf.group(1)}
+    try:
+        lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "backend": "local_fs",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
+    a = max(1, int(mr.group(1)))
+    b = min(len(lines), int(mr.group(2)))
+    if a > len(lines) or b < a:
+        return {"ok": False, "backend": "local_fs",
+                "error": "line_out_of_range:%d-%d/%d" % (a, b, len(lines))}
+    body = "\n".join("%d\t%s" % (i, lines[i - 1]) for i in range(a, b + 1))
+    return {"ok": True, "answer": body[:4000],
+            "backend": "local_fs", "detail": "read_range",
+            "path": str(p.relative_to(_root())),
+            "start": a, "end": b, "total": len(lines)}

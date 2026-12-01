@@ -691,3 +691,17 @@ def test_code_outline_ast():
     finally:
         try: dst.unlink()
         except Exception: pass
+
+def test_read_range():
+    import uuid
+    name = '_range_%s.md' % uuid.uuid4().hex[:8]
+    dst = co._root() / 'dgtf_memory' / name
+    dst.write_text('L1\nL2\nL3\nL4\nL5\n', encoding='utf-8')
+    try:
+        r = co.try_local_task('读取 dgtf_memory/%s 第 2 到 4 行' % name)
+        assert r and r['ok'] and r['detail'] == 'read_range'
+        assert '2\tL2' in r['answer'] and '4\tL4' in r['answer']
+        assert 'L1' not in r['answer'] and 'L5' not in r['answer']
+    finally:
+        try: dst.unlink()
+        except Exception: pass
