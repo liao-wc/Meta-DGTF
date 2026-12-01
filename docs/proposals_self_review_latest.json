@@ -1,54 +1,40 @@
 {
  "ok": true,
- "ts": 1796099215.126945,
- "pending": 6,
- "pending_observations": 2,
+ "ts": 1796099526.83937,
+ "pending": 1,
+ "pending_observations": 0,
  "total": 278,
  "status_counts": {
   "expired": 116,
-  "superseded": 35,
+  "superseded": 38,
   "applied": 18,
-  "rejected": 22,
+  "rejected": 24,
   "failed": 3,
-  "pending": 6,
+  "pending": 1,
   "closed": 78
  },
  "closed": 78,
  "expired": 116,
- "reviewed_total": 6,
+ "reviewed_total": 1,
  "include_closed": false,
  "closed_reviewed": 0,
  "closed_items": [],
  "closed_observations": 73,
  "closed_now": 0,
- "human_confirmation_required": 4,
+ "human_confirmation_required": 1,
  "statuses": {
-  "pending": 6
+  "pending": 1
  },
  "verdicts": {
-  "human_review": 4,
-  "controlled_eval_registered": 2
+  "human_review": 1
  },
  "risks": {
-  "medium": 6
+  "medium": 1
  },
  "auto_fix_candidates": 0,
- "need_human": 4,
- "controlled_eval_registered": 2,
+ "need_human": 1,
+ "controlled_eval_registered": 0,
  "items": [
-  {
-   "id": "prop-audit-026c5489a4",
-   "title": "重复题目需人工确认：22 组",
-   "origin": "",
-   "status": "pending",
-   "verdict": "human_review",
-   "risk": "medium",
-   "auto_fix": false,
-   "reason": "类别/优先级/方案未达到自动修复门槛",
-   "next_action": "人工确认后再执行",
-   "reviewed_at": 1796099215.0122063,
-   "source": "general"
-  },
   {
    "id": "prop-audit-08bec79a8c",
    "title": "产物库质量问题需人工确认：needs_evidence=5，unverified=190，answer_ready_false=204，missing_quality=0",
@@ -59,75 +45,11 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1796099215.0187194,
+   "reviewed_at": 1796099526.6112359,
    "source": "general"
-  },
-  {
-   "id": "prop-audit-b76c48149b",
-   "title": "异常 run 需人工确认：error=27，interrupted=61",
-   "origin": "",
-   "status": "pending",
-   "verdict": "human_review",
-   "risk": "medium",
-   "auto_fix": false,
-   "reason": "类别/优先级/方案未达到自动修复门槛",
-   "next_action": "人工确认后再执行",
-   "reviewed_at": 1796099215.0236285,
-   "source": "general"
-  },
-  {
-   "id": "prop-audit-ecf787090a",
-   "title": "产物配对缺口需人工确认：md 无 packed=1338，packed 无 md=42",
-   "origin": "",
-   "status": "pending",
-   "verdict": "human_review",
-   "risk": "medium",
-   "auto_fix": false,
-   "reason": "类别/优先级/方案未达到自动修复门槛",
-   "next_action": "人工确认后再执行",
-   "reviewed_at": 1796099215.0281084,
-   "source": "general"
-  },
-  {
-   "id": "prop-kn-5250279f5734d165",
-   "title": "技术知识待复评：luanyujia-workbench/13-公开情报/DeepSeek-更新追踪.md at main · mashanglinyu/luanyujia-workbench",
-   "origin": "agent_daemon_knowledge",
-   "status": "pending",
-   "verdict": "controlled_eval_registered",
-   "risk": "medium",
-   "auto_fix": false,
-   "reason": "评估项已登记离线 A/B（EXP-MODEL-UPGRADE-2026Q4，planned）；未完成前不改线上，样本不足不得外推",
-   "next_action": "按登记执行离线 A/B（成本/质量/失败边界见 EXP-MODEL-UPGRADE-2026Q4），截止 2026-12-31；完成后复核结论再决定是否落地",
-   "triage": "evaluate",
-   "knowledge_url": "https://github.com/mashanglinyu/luanyujia-workbench/blob/main/13-%E5%85%AC%E5%BC%80%E6%83%85%E6%8A%A5/DeepSeek-%E6%9B%B4%E6%96%B0%E8%BF%BD%E8%B8%AA.md",
-   "action": "评估模型升级对质量/成本的影响，不在质量收口期切换",
-   "eval_experiment_id": "EXP-MODEL-UPGRADE-2026Q4",
-   "eval_status": "planned",
-   "eval_due_at": "2026-12-31",
-   "reviewed_at": 1796099215.0601308,
-   "source": "agent_daemon_knowledge"
-  },
-  {
-   "id": "prop-kn-e7a9bfed2bca6d3a",
-   "title": "技术知识待复评：翻译模型目录核对（2026-09-12）",
-   "origin": "agent_daemon_knowledge",
-   "status": "pending",
-   "verdict": "controlled_eval_registered",
-   "risk": "medium",
-   "auto_fix": false,
-   "reason": "评估项已登记离线 A/B（EXP-MODEL-UPGRADE-2026Q4，planned）；未完成前不改线上，样本不足不得外推",
-   "next_action": "按登记执行离线 A/B（成本/质量/失败边界见 EXP-MODEL-UPGRADE-2026Q4），截止 2026-12-31；完成后复核结论再决定是否落地",
-   "triage": "evaluate",
-   "knowledge_url": "https://github.com/bistutu/fluentread/blob/36a6577be098615c19d54cfd7002c4c636eef6bc/docs/reports/model-catalog-20260912.md",
-   "action": "评估模型升级对质量/成本的影响，不在质量收口期切换",
-   "eval_experiment_id": "EXP-MODEL-UPGRADE-2026Q4",
-   "eval_status": "planned",
-   "eval_due_at": "2026-12-31",
-   "reviewed_at": 1796099215.0980957,
-   "source": "agent_daemon_knowledge"
   }
  ],
- "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\proposals_self_review_20261201_1226.md",
+ "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\proposals_self_review_20261201_1232.md",
  "report_written": true,
- "report_fingerprint": "c9af78031afcb98206b7009c17189a3c9cce9902"
+ "report_fingerprint": "28ca95b7b511d544b3b503a3b1589b43905e422c"
 }

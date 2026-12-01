@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.236"
+APP_VERSION = "2.16.237"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1779,6 +1779,10 @@ def _autopilot_status():
         "scan_every": cfg.get("scan_every", 21600),
         "self_every": cfg.get("self_every", 21600),
         "hot_every": cfg.get("hot_every", 21600),
+        "self_cycle_every": cfg.get("self_cycle_every", 1800),
+        "last_self_cycle": _AUTOPILOT.get("last_self_cycle") or 0,
+        "last_self_cycle_score": _AUTOPILOT.get("last_self_cycle_score"),
+        "last_storage": _AUTOPILOT.get("last_storage") or 0,
         "last_hot": _AUTOPILOT.get("last_hot") or 0,
         "hot_retry_at": _AUTOPILOT.get("hot_retry_at") or 0,
         "last_self": _AUTOPILOT.get("last_self") or 0,
