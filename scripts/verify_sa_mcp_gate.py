@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """DSH restart gate verifier: after approval, verify new DSH process and sa_* MCP."""
 from __future__ import annotations
-import json, ssl, time, urllib.request
+import json, os, ssl, time, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,6 +45,15 @@ def main() -> int:
     if not newest:
         print(json.dumps(_app('dsh_not_running', 'restart DSH to load MCP'), ensure_ascii=False))
         return 3
+    dsh_cfg = Path(os.environ.get('USERPROFILE', '')) / '.dsh' / 'profiles' / 'desktop' / 'cordis.patch.yml'
+    try:
+        _cfg_txt = dsh_cfg.read_text(encoding='utf-8', errors='replace')
+    except Exception as exc:  # noqa: BLE001
+        print(json.dumps(_app('config_unreadable', str(exc)[:200]), ensure_ascii=False))
+        return 6
+    if 'mcp-sa' not in _cfg_txt:
+        print(json.dumps(_app('config_missing_mcp_sa', str(dsh_cfg)), ensure_ascii=False))
+        return 6
     if newest < approved_at:
         print(json.dumps(_app('pending_restart', 'DSH process predates approval',
                              {'dsh_started_at': newest, 'approved_at': approved_at}),
