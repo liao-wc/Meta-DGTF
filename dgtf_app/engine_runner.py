@@ -836,6 +836,14 @@ def start_local_answer_task(question: str, opts: dict | None = None,
     try:
         oi.OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
         (oi.OUTPUTS_DIR / name).write_text(body, encoding="utf-8")
+        # 任务级元数据：让产物库能反查 question/mode/source，而不是靠文件名猜。
+        _meta_name = name[:-3] + ".run.json" if name.endswith(".md") else name
+        (oi.OUTPUTS_DIR / _meta_name).write_text(json.dumps({
+            "schema": "dgtf.task.run.v1", "status": "done",
+            "question": question, "output_name": name,
+            "mode": lane, "source": "task_fast_lane", "answer": answer,
+            "created_at": time.time(), "partial": False,
+        }, ensure_ascii=False, indent=1), encoding="utf-8")
     except Exception:  # noqa: BLE001
         name = None
     now = time.time()

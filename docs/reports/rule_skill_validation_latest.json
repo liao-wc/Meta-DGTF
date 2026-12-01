@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.rule_skill_validation.v1",
- "at": "2026-12-01T14:07:01",
+ "at": "2026-12-01T14:08:50",
  "candidates": 0,
  "results": [],
  "skills": {
@@ -1901,22 +1901,23 @@
     ],
     "verifier": "self_tooling.exercise checks",
     "status": "candidate",
-    "success_count": 1,
+    "success_count": 2,
     "fail_count": 2,
     "evidence": [
      "dgtf_memory/self/practice/tool_task.json",
      "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice",
      "self_tooling.exercise",
      "self_tooling.exercise",
+     "self_tooling.exercise",
      "self_tooling.exercise"
     ],
     "created": 1796103416.955607,
-    "updated": "2026-12-01T13:57:14",
+    "updated": "2026-12-01T14:07:39",
     "last_used": 0,
     "last_validation": {
      "passed": true,
      "note": "local tools",
-     "at": "2026-12-01T13:57:14"
+     "at": "2026-12-01T14:07:39"
     }
    },
    {
