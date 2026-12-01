@@ -1,15 +1,15 @@
 {
  "ok": true,
- "ts": 1796096128.2285485,
+ "ts": 1796098677.8555658,
  "pending": 6,
  "pending_observations": 2,
  "total": 278,
  "status_counts": {
   "expired": 116,
   "superseded": 35,
-  "applied": 17,
+  "applied": 18,
   "rejected": 22,
-  "failed": 4,
+  "failed": 3,
   "pending": 6,
   "closed": 78
  },
@@ -46,7 +46,7 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1796096128.0765696,
+   "reviewed_at": 1796098677.7887921,
    "source": "general"
   },
   {
@@ -59,7 +59,7 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1796096128.079174,
+   "reviewed_at": 1796098677.7927308,
    "source": "general"
   },
   {
@@ -72,7 +72,7 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1796096128.0812776,
+   "reviewed_at": 1796098677.7964282,
    "source": "general"
   },
   {
@@ -85,7 +85,7 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1796096128.0835528,
+   "reviewed_at": 1796098677.8002408,
    "source": "general"
   },
   {
@@ -101,7 +101,7 @@
    "triage": "evaluate",
    "knowledge_url": "https://github.com/mashanglinyu/luanyujia-workbench/blob/main/13-%E5%85%AC%E5%BC%80%E6%83%85%E6%8A%A5/DeepSeek-%E6%9B%B4%E6%96%B0%E8%BF%BD%E8%B8%AA.md",
    "action": "评估模型升级对质量/成本的影响，不在质量收口期切换",
-   "reviewed_at": 1796096128.1040437,
+   "reviewed_at": 1796098677.8190775,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -117,11 +117,11 @@
    "triage": "evaluate",
    "knowledge_url": "https://github.com/bistutu/fluentread/blob/36a6577be098615c19d54cfd7002c4c636eef6bc/docs/reports/model-catalog-20260912.md",
    "action": "评估模型升级对质量/成本的影响，不在质量收口期切换",
-   "reviewed_at": 1796096128.1205428,
+   "reviewed_at": 1796098677.840679,
    "source": "agent_daemon_knowledge"
   }
  ],
  "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\proposals_self_review_20261201_1135.md",
- "report_written": true,
+ "report_written": false,
  "report_fingerprint": "968613e747daa81249f477eb12ed14098f9e86e4"
 }
