@@ -49,16 +49,27 @@ def main() -> int:
             if any(k.lower() in txt for k in kws):
                 hits.append({'title': str(r.get('title') or '')[:120],
                              'triage': r.get('triage')})
+        _tc = {t: sum(1 for x in hits if x.get('triage') == t)
+               for t in set(x.get('triage') for x in hits)}
+        _applied = int(_tc.get('already_applied') or 0)
+        _evaluate = int(_tc.get('evaluate') or 0)
+        _strong = (_applied + _evaluate) >= 2
         domains[name] = {'count': len(hits), 'ok': len(hits) > 0,
-                         'triage_counts': {t: sum(1 for x in hits if x.get('triage') == t)
-                                           for t in set(x.get('triage') for x in hits)}}
+                         'triage_counts': _tc,
+                         'applied': _applied, 'evaluate': _evaluate,
+                         'observe': int(_tc.get('observe') or 0),
+                         'depth_ok': bool(_strong)}
     missing = [d for d, v in domains.items() if not v['ok']]
+    depth_missing = [d for d, v in domains.items() if not v['depth_ok']]
     out = {'schema': 'dgtf.project_knowledge_coverage.v1',
            'at': time.strftime('%Y-%m-%dT%H:%M:%S'),
            'knowledge_rows': len(rows), 'domains': domains,
            'covered': len(domains) - len(missing), 'total': len(domains),
            'missing': missing,
-           'coverage_ratio': round((len(domains) - len(missing)) / max(1, len(domains)), 3)}
+           'depth_covered': len(domains) - len(depth_missing),
+           'depth_missing': depth_missing,
+           'coverage_ratio': round((len(domains) - len(missing)) / max(1, len(domains)), 3),
+           'depth_ratio': round((len(domains) - len(depth_missing)) / max(1, len(domains)), 3)}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')
     print(json.dumps(out, ensure_ascii=False, indent=1)[:5000])

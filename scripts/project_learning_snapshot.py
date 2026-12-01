@@ -33,6 +33,16 @@ def main() -> int:
     except Exception:  # noqa: BLE001
         pass
     try:
+        kcov_p = ROOT / 'docs' / 'reports' / 'project_knowledge_coverage_latest.json'
+        if kcov_p.is_file():
+            _kc = json.loads(kcov_p.read_text(encoding='utf-8'))
+            row.update({'knowledge_covered': _kc.get('covered'),
+                        'knowledge_total': _kc.get('total'),
+                        'knowledge_depth_covered': _kc.get('depth_covered'),
+                        'knowledge_depth_ratio': _kc.get('depth_ratio')})
+    except Exception:  # noqa: BLE001
+        pass
+    try:
         st = (get('/api/self/status').get('state') or {})
         learn = st.get('learning') or {}
         feed = st.get('feedback') or {}
