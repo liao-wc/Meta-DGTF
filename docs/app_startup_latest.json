@@ -3,23 +3,20 @@
  "ok": true,
  "skipped": false,
  "verdict": "pass",
- "startup_s": 6.63,
+ "startup_s": 5.4,
  "attempts": [
-  6.63
+  5.4
  ],
  "attempt_detail": [
   {
    "attempt": 0,
-   "startup_s": 6.63
+   "startup_s": 5.4
   }
  ],
  "interpreter": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
  "budget_s": 10.0,
- "cpu_busy_before_pct": 80.7,
- "cpu_busy_after_pct": 65.1,
+ "cpu_busy_before_pct": 38.5,
+ "cpu_busy_after_pct": 50.0,
  "busy_threshold_pct": 55.0,
- "at": "2026-12-01T13:05:24",
- "busy_log": [
-  "机器忙 → 实测仍按忙处理（cpu=80.7% ≥ 55.0%）"
- ]
+ "at": "2026-12-01T13:48:00"
 }
