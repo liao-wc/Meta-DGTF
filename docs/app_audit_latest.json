@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "https://127.0.0.1:8765",
- "ts": 1796104095.4992187,
+ "ts": 1796104295.2039394,
  "n": 65,
  "fails": [],
  "warnings": [
@@ -16,32 +16,32 @@
   {
    "name": "GET /api/health",
    "ok": true,
-   "detail": "code=200 10ms"
+   "detail": "code=200 11ms"
   },
   {
    "name": "GET /api/config",
    "ok": true,
-   "detail": "code=200 926ms"
+   "detail": "code=200 928ms"
   },
   {
    "name": "GET /api/dashboard",
    "ok": true,
-   "detail": "code=200 1174ms"
+   "detail": "code=200 1199ms"
   },
   {
    "name": "GET /api/tasks",
    "ok": true,
-   "detail": "code=200 11ms"
+   "detail": "code=200 12ms"
   },
   {
    "name": "GET /api/agent/knowledge",
    "ok": true,
-   "detail": "code=200 52ms"
+   "detail": "code=200 47ms"
   },
   {
    "name": "GET /api/agent/hot-topics",
    "ok": true,
-   "detail": "code=200 12ms"
+   "detail": "code=200 46ms"
   },
   {
    "name": "GET /api/status/activity",
@@ -51,7 +51,7 @@
   {
    "name": "GET /api/status/sidebar",
    "ok": true,
-   "detail": "code=200 633ms"
+   "detail": "code=200 532ms"
   },
   {
    "name": "GET /api/schedule/v2",
@@ -61,37 +61,37 @@
   {
    "name": "GET /api/schedule/v2/online",
    "ok": true,
-   "detail": "code=200 192ms"
+   "detail": "code=200 188ms"
   },
   {
    "name": "GET /api/schedule/v2/pareto",
    "ok": true,
-   "detail": "code=200 39ms"
+   "detail": "code=200 63ms"
   },
   {
    "name": "GET /api/schedule/policy",
    "ok": true,
-   "detail": "code=200 22ms"
+   "detail": "code=200 29ms"
   },
   {
    "name": "GET /api/dsh/guard",
    "ok": true,
-   "detail": "code=200 19ms"
+   "detail": "code=200 13ms"
   },
   {
    "name": "GET /api/dsh/proposals",
    "ok": true,
-   "detail": "code=200 83ms"
+   "detail": "code=200 84ms"
   },
   {
    "name": "GET /api/dsh/health",
    "ok": true,
-   "detail": "code=200 30ms"
+   "detail": "code=200 8ms"
   },
   {
    "name": "静态缓存版本一致",
    "ok": true,
-   "detail": "2.16.254-trajectory-skills"
+   "detail": "2.16.255-project-coverage"
   },
   {
    "name": "GET /static/index.html",
@@ -261,17 +261,17 @@
   {
    "name": "关键文件完整性",
    "ok": true,
-   "detail": "\"error\": \"\",\n   \"sha256\": \"a741998851fc133f7fe3eca8920eb5152641f0a507ba24cdfb63a5948e525a3a\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 112221,\n   \"error\": \"\",\n   \"sha256\": \"9d39d957caada46357dad368f362b849ab977807509b7b80abb8cf8ca7da009c\"\n  },\n  {\n   \"file\": \"dgtf_a"
+   "detail": "  \"error\": \"\",\n   \"sha256\": \"a741998851fc133f7fe3eca8920eb5152641f0a507ba24cdfb63a5948e525a3a\"\n  },\n  {\n   \"file\": \"dgtf_app/static/index.html\",\n   \"ok\": true,\n   \"size\": 112217,\n   \"error\": \"\",\n   \"sha256\": \"06b8217c050b26891c6807d15bfd8e14db4b47afc8709319a3853ba28e1e9994\"\n  },\n  {\n   \"file\": \"dgtf"
   },
   {
    "name": "App 版本一致性",
    "ok": true,
-   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.254\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.254\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.254\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
+   "detail": ",\n   \"ok\": true,\n   \"detail\": \"2.16.255\"\n  },\n  {\n   \"name\": \"NAMING ��ǰ App �汾\",\n   \"ok\": true,\n   \"detail\": \"2.16.255\"\n  },\n  {\n   \"name\": \"NAMING App ������ǩ\",\n   \"ok\": true,\n   \"detail\": \"2.16.255\"\n  },\n  {\n   \"name\": \"PENDING_RELEASE �Զ�������\",\n   \"ok\": true,\n   \"detail\": \"docs/PENDING_RELEASE"
   },
   {
    "name": "App 冷启动预算 ≤ 10s",
    "ok": true,
-   "detail": "startup=5.4s"
+   "detail": "startup=5.7s"
   },
   {
    "name": "App 启动预算检查脚本存在",
@@ -281,7 +281,7 @@
   {
    "name": "App 静态资源预算",
    "ok": true,
-   "detail": "app.js=1168622B/20.8ms"
+   "detail": "app.js=1168622B/30.8ms"
   },
   {
    "name": "App 静态预算检查脚本存在",
@@ -311,12 +311,12 @@
   {
    "name": "UI 自动化回归",
    "ok": true,
-   "detail": "首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可开启\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可关闭\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 配置区已并入 SA 配置页\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash-"
+   "detail": "或首屏\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可开启\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 模式可关闭\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"DSH 配置区已并入 SA 配置页\",\n   \"ok\": true,\n   \"detail\": \"\"\n  },\n  {\n   \"name\": \"读数台可打开\",\n   \"ok\": true,\n   \"detail\": \"dash"
   },
   {
    "name": "SA 延迟守卫",
    "ok": true,
-   "detail": "atency_guard.v1\", \"thresholds\": {\"health_ms\": 2000, \"coverage_ms\": 3000, \"action_ms\": 3000}, \"max\": {\"health_ms\": 12, \"coverage_ms\": 10, \"action_ms\": 57}, \"rows\": [{\"i\": 0, \"health_ms\": 292, \"coverage_ms\": 9, \"action_ms\": 66, \"health_warnings\": [], \"coverage_active\": 12, \"action_ok\": true}, {\"i\": 1,"
+   "detail": "guard.v1\", \"thresholds\": {\"health_ms\": 2000, \"coverage_ms\": 3000, \"action_ms\": 3000}, \"max\": {\"health_ms\": 95, \"coverage_ms\": 22, \"action_ms\": 117}, \"rows\": [{\"i\": 0, \"health_ms\": 46, \"coverage_ms\": 13, \"action_ms\": 81, \"health_warnings\": [], \"coverage_active\": 12, \"action_ok\": true}, {\"i\": 1, \"heal"
   },
   {
    "name": "_app_err_8765.log 无 Traceback",

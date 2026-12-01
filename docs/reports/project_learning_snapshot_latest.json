@@ -1,6 +1,6 @@
 {
- "at": "2026-12-01T13:50:42",
- "ts": 1796104242.9316483,
+ "at": "2026-12-01T13:51:37",
+ "ts": 1796104297.0857723,
  "coverage_ratio": 0.952,
  "coverage_passed": 20,
  "coverage_total": 21,
@@ -24,7 +24,7 @@
  "policy_holds": 4,
  "human_gates": 1,
  "external_gates": 2,
- "autopilot_cycles": 1,
+ "autopilot_cycles": 2,
  "self_cycle_score": 95.8,
  "skills_total": 30,
  "skills_active": 9,
@@ -40,7 +40,7 @@
   "learning_runs": 0.0,
   "feedback_runs": 0.0,
   "journal_seq": 0.0,
-  "coverage_ratio": 0.238,
+  "coverage_ratio": 0.0,
   "pending": 0.0,
   "autopilot_cycles": 1.0
  }
