@@ -47,10 +47,17 @@ def build_replacements() -> list:
         print("WARN fast_gate 计数失败：%s" % e)
     v2 = _j("v2_tests_latest.json")
     if v2:
-        reps.append((r"(\| V2 全量 \| \*\*)\d+/\d+ 文件 · \d+ checks · SKIP \d+(\*\*)",
-                     r"\g<1>%d/%d 文件 · %d checks · SKIP %d\g<2>"
-                     % (v2.get("passed", 0), v2.get("files", 0),
-                        v2.get("checks", 0), v2.get("skip", 0))))
+        _v2_txt = "%d/%d 文件 · %d checks" % (
+            v2.get("passed", 0), v2.get("files", 0), v2.get("checks", 0))
+        if v2.get("skips"):
+            _v2_txt += " · SKIP %d" % v2.get("skips")
+        # 快照实际标签是「V2 测试」；兼容历史「V2 全量」标签。
+        reps.append((r"(\| V2 测试 \| \*\*)[^*]+(\*\*)",
+                     r"\g<1>" + _v2_txt + r"\g<2>"))
+        reps.append((r"(\| V2 全量 \| \*\*)[^*]+(\*\*)",
+                     r"\g<1>" + _v2_txt + r"\g<2>"))
+        reps.append((r"(V2 测试：\*\*)[^*]+(\*\*)",
+                     r"\g<1>" + _v2_txt + r"\g<2>"))
     st = _j("app_selftest_latest.json")
     if st:
         reps.append((r"(\| App selftest \| \*\*)\d+ / \d+(\*\*)",

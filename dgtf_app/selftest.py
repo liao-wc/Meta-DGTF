@@ -1857,6 +1857,12 @@ def main() -> int:
           and "recentHotQuestions = [];" in js
           and "库中已删除的题不会残留" in js,
           "")
+    check("★ SA 历史会话气泡布局与历史时间",
+          "sa-hist-chat" in js
+          and "_fmtSaHistTime" in js
+          and 'class="dsh-msg user"' in js
+          and ".sa-hist-time" in css,
+          "")
     check("★ 深色星空流星固定显示",
           'id="meteor-field"' in html
           and "@keyframes meteorFall" in css

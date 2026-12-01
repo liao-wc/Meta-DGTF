@@ -2,7 +2,7 @@
  "ok": true,
  "version": "2.16.299",
  "cache_tags": [
-  "2.16.299-mode-contract"
+  "2.16.299-sa-history-chat"
  ],
  "checks": [
   {
@@ -13,7 +13,7 @@
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.16.299-mode-contract']"
+   "detail": "['2.16.299-sa-history-chat']"
   },
   {
    "name": "根 README 当前版本",

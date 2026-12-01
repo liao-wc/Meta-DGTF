@@ -91,9 +91,10 @@ def _gate_lock_acquire(wait_s: float = 30.0) -> bool:
             try:
                 pid = int(_GATE_LOCK.read_text(encoding="utf-8").strip())
                 _age = time.time() - _GATE_LOCK.stat().st_mtime
-                # 新建锁先按 busy 处理（Windows 上 os.kill(pid,0) 不可靠）；
-                # 超过 120s 才查进程，避免把仍在启动的持锁者误判成僵尸。
-                alive = True if _age < 120 else _pid_alive(pid)
+                # 直接校验持锁 PID：进程已死就立即清锁，避免“被杀进程
+                # 留下的锁文件”在 120s 窗口内把后续门禁全部判 BUSY。
+                # 持锁者一定已存在（锁由它自己创建），不存在启动窗口。
+                alive = _pid_alive(pid) if _age >= 1.0 else True
             except Exception:
                 alive = False
             if not alive:

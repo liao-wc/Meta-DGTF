@@ -8701,3 +8701,14 @@ html body .app-logo:hover{
   #meteor-field{display:none !important}
 }
 
+/* Super Agent 历史会话：用户右 / 回答左，气泡后标注历史日期时间 */
+#runlog-body .sa-hist-chat{display:flex;flex-direction:column;gap:6px;padding:4px 0 10px}
+#runlog-body .sa-hist-turn{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+#runlog-body .sa-hist-chat .dsh-msg{max-width:82%;margin:0}
+#runlog-body .sa-hist-chat .dsh-msg.user{margin-left:auto}
+#runlog-body .sa-hist-chat .dsh-msg.assistant{margin-right:auto}
+#runlog-body .sa-hist-time{display:block;margin-top:5px;font-size:10px;line-height:1.4;
+  color:rgba(210,225,245,.62);text-align:right;font-weight:400;letter-spacing:.02em;
+  font-variant-numeric:tabular-nums}
+#runlog-body .sa-hist-chat .dsh-msg.assistant .sa-hist-time{text-align:left}
+

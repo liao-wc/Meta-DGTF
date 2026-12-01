@@ -5466,6 +5466,14 @@ async function loadDgtfAgentSessions() {
 }
 
 
+function _fmtSaHistTime(ts) {
+  const n = Number(ts || 0);
+  if (!n) return '';
+  const d = new Date(n > 1e12 ? n : n * 1000);
+  if (isNaN(d.getTime())) return '';
+  return d.toLocaleString('zh-CN', {year:'numeric', month:'2-digit', day:'2-digit',
+    hour:'2-digit', minute:'2-digit', hour12:false}).replace(/\//g, '/');
+}
 async function loadDgtfAgentTrace(sidArg) {
   window.__saProcessUserOpen = false;
   const sel = $('#dgtf-agent-session');
@@ -5539,10 +5547,13 @@ async function loadDgtfAgentTrace(sidArg) {
     const bd = $('#rl-badge'); if (bd) { bd.className = 'badge done'; bd.textContent = '历史'; }
     if (_hist.length) {
       const _rows = _hist.slice(-12);
-      body.innerHTML = _rows.map(function (h) {
+      body.innerHTML = '<div class="rl-lane-head">RUN ' + esc(_viewId) + ' · 历史会话</div>'
+        + '<div class="sa-hist-chat">' + _rows.map(function (h) {
         const _task = String((h && h.task) || '');
         const _final = String((h && h.final) || '');
         const _steps = (h && Array.isArray(h.steps)) ? h.steps : [];
+        const _time = _fmtSaHistTime(h && h.ts);
+        const _timeHtml = _time ? ('<span class="sa-hist-time">' + esc(_time) + '</span>') : '';
         let _stepsHtml = '';
         if (_steps.length) {
           _stepsHtml = '<details class="rl-fold"><summary>执行步骤 · '
@@ -5559,11 +5570,11 @@ async function loadDgtfAgentTrace(sidArg) {
              + esc(encodeURIComponent(_task)) + '">重试</button> '
              + '<button class="ghost sa-hist-retry-fresh" data-task="'
              + esc(encodeURIComponent(_task)) + '">新会话重试</button></div>') : '';
-        return '<div class="rl-lane rl-boot"><div class="rl-lane-head">RUN ' + esc(_viewId) + ' · 历史会话</div>'
-          + '<div class="rl-line"><span class="rl-lab">用户</span><span class="rl-txt">' + esc(_task) + '</span></div>'
-          + (_final ? ('<div class="sa-main-reply"><div class="sa-main-body">' + esc(_final) + '</div></div>') : '')
+        return '<div class="sa-hist-turn">'
+          + '<div class="dsh-msg user">' + esc(_task) + _timeHtml + '</div>'
+          + (_final ? ('<div class="dsh-msg assistant">' + esc(_final) + _timeHtml + '</div>') : '')
           + _stepsHtml + _retry + '</div>';
-      }).join('');
+      }).join('') + '</div>';
       document.querySelectorAll('.sa-hist-retry').forEach(function (b) {
         b.addEventListener('click', function () {
           try { startUnifiedSaChat(decodeURIComponent(b.dataset.task || '')); } catch (_) {}

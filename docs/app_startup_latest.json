@@ -1,31 +1,22 @@
 {
  "schema": "dgtf.app_startup_budget.v1",
- "ok": false,
- "skipped": true,
- "verdict": "skipped_busy",
- "startup_s": 13.29,
+ "ok": true,
+ "skipped": false,
+ "verdict": "pass",
+ "startup_s": 7.68,
  "attempts": [
-  13.29,
-  20.46
+  7.68
  ],
  "attempt_detail": [
   {
    "attempt": 0,
-   "startup_s": 13.29
-  },
-  {
-   "attempt": 1,
-   "startup_s": 20.46
+   "startup_s": 7.68
   }
  ],
- "interpreter": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\pythonw.exe",
+ "interpreter": "C:\\Users\\18432\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
  "budget_s": 10.0,
- "cpu_busy_before_pct": 100.0,
- "cpu_busy_after_pct": 100.0,
+ "cpu_busy_before_pct": 49.5,
+ "cpu_busy_after_pct": 60.4,
  "busy_threshold_pct": 55.0,
- "at": "2026-12-01T20:44:04",
- "skip_reason": "machine_busy：测量前整机 CPU 100.0% ≥ 55.0%，本次冷启动 13.29s 超预算不可信（门禁放行，需空闲重测；不冒充达标）",
- "busy_log": [
-  "机器忙 → 实测仍按忙处理（cpu=100.0% ≥ 55.0%）"
- ]
+ "at": "2026-12-01T21:00:17"
 }
