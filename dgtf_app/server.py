@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.358"
+APP_VERSION = "2.16.362"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -6252,6 +6252,8 @@ _LOCAL_CHAT_SLOTS = __import__("threading").BoundedSemaphore(_LOCAL_CHAT_MAX_CON
 _LOCAL_CHAT_JOB_LOCAL = {}
 _LOCAL_CHAT_JOB_DSH = {}
 _LOCAL_HISTORY_LOCK = __import__("threading").RLock()
+# 直连心跳的进程内覆盖表：状态端点优先合并，避免频繁写历史。
+_DIRECT_HEARTBEAT = {}
 try:
     _LOCAL_CHAT_MAX_WALL_SECONDS = max(
         60.0, float(os.getenv("DGTF_LOCAL_MAX_WALL_SECONDS", "1800")))
@@ -6629,7 +6631,44 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
                     if _h.get("final"):
                         _msgs.append({"role": "assistant",
                                       "content": str(_h.get("final"))[:4000]})
-                _direct = _co_chat.run_direct_chat(text, _msgs, timeout=25)
+                _set_phase("direct")
+                _hb_stop = _threading.Event()
+                _hb_thread = None
+                try:
+                    def _direct_heartbeat():
+                        _hbmod = __import__("time")
+                        _hbt0 = _hbmod.time()
+                        while not _hb_stop.wait(2.0):
+                            try:
+                                _sec = round(_hbmod.time() - _hbt0, 1)
+                                _DIRECT_HEARTBEAT[local_sid] = {
+                                    "phase": "direct", "elapsed_s": _sec}
+                                try:
+                                    _acl_trace("chat_direct_beat",
+                                               sid=local_sid, sec=_sec)
+                                except Exception:
+                                    pass
+                                _local_history_update(
+                                    local_sid,
+                                    matcher=lambda e: (
+                                        str(e.get("status") or "") == "running"
+                                        and _entry_match(e)),
+                                    mutator=lambda e: e.update(
+                                        {"progress": {"phase": "direct",
+                                                      "elapsed_s": _sec}}))
+                            except Exception:
+                                pass
+                    _hb_thread = _threading.Thread(
+                        target=_direct_heartbeat, daemon=True)
+                    _hb_thread.start()
+                    _direct = _co_chat.run_direct_chat(
+                        text, _msgs, timeout=25)
+                finally:
+                    try:
+                        _hb_stop.set()
+                        _DIRECT_HEARTBEAT.pop(local_sid, None)
+                    except Exception:
+                        pass
                 try:
                     _acl_trace("chat_direct_result", sid=local_sid,
                                ok=_direct.get("ok"),
@@ -12805,6 +12844,13 @@ def _agent_local_chat_status(local_session_id: str,
             except Exception:
                 pass
             status = "interrupted"
+    if status == "running":
+        try:
+            _hb = _DIRECT_HEARTBEAT.get(sid)
+            if _hb:
+                entry["progress"] = dict(_hb)
+        except Exception:
+            pass
     return {"ok": True, "local_session_id": sid, "status": status,
             "entry": entry, "pending": status == "running"}
 
