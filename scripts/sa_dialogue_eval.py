@@ -54,6 +54,7 @@ def ask(sid, text, wait_s=35):
 
 def main() -> int:
     sid = "local-eval-" + secrets.token_hex(4)
+    _nonce = secrets.token_hex(3)
     rows = []
 
     def run(case, text, check, expect=""):
@@ -66,11 +67,12 @@ def main() -> int:
             print("  final:", str(r.get("final"))[:180], flush=True)
         return r
 
-    run("pure_chat", "用一句话说明你能帮我做什么。", lambda f: len(f) >= 5,
-        "非空回答")
-    ok1 = run("memory_store", "请记住：我的代号是蓝鲸七号。只回复收到。", lambda f: True)
-    run("multi_turn_memory", "我的代号是什么？只回答代号。", lambda f: "蓝鲸七号" in f,
-        "蓝鲸七号")
+    run("pure_chat", "用一句话说明你能帮我做什么。（验证码 %s）" % _nonce,
+        lambda f: len(f) >= 5, "非空回答")
+    ok1 = run("memory_store", "请记住：我的代号是蓝鲸七号。只回复收到。（验证码 %s）" % _nonce,
+              lambda f: True)
+    run("multi_turn_memory", "我的代号是什么？只回答代号。（验证码 %s）" % _nonce,
+        lambda f: "蓝鲸七号" in f, "蓝鲸七号")
     run("local_file_title", "读取 README.md 第一行标题，只回答标题。",
         lambda f: "Meta-DGTF" in f, "Meta-DGTF-道生三阶模型")
     run("followup_line_count", "它的行数是多少？只回答数字。",
@@ -298,6 +300,23 @@ def main() -> int:
         except Exception: pass
     try: _fm_d.rmdir()
     except Exception: pass
+
+    _lq = ('请详细解释递归的概念、终止条件、常见应用场景、与迭代的区别、'
+           '适用边界、性能代价和工程实践注意事项。（验证码 %s）' % _nonce)
+    _rlq = ask(sid, _lq, wait_s=120)
+    _lq_ok = bool(_rlq.get("ok")
+                  and len(str(_rlq.get("final") or "")) >= 60)
+    rows.append({"case": "long_qa", "pass": _lq_ok,
+                 "expect": "direct long answer", **(_rlq or {})})
+    print(("PASS " if _lq_ok else "FAIL ") + "long_qa %.2fs %s/%s" % (
+        _rlq.get("elapsed", 0), _rlq.get("executor"), _rlq.get("backend")), flush=True)
+    _ren = ask(sid, 'What is a Python decorator? Answer briefly. (id %s)' % _nonce,
+               wait_s=60)
+    _en_ok = bool(_ren.get("ok") and len(str(_ren.get("final") or "")) >= 20)
+    rows.append({"case": "english_answer", "pass": _en_ok,
+                 "expect": "english answered", **(_ren or {})})
+    print(("PASS " if _en_ok else "FAIL ") + "english_answer %.2fs %s/%s" % (
+        _ren.get("elapsed", 0), _ren.get("executor"), _ren.get("backend")), flush=True)
 
     passed = sum(1 for x in rows if x.get("pass"))
     out = {"schema": "sa.dialogue_eval.v1", "ts": time.time(),

@@ -118,6 +118,7 @@ def run_direct_chat(text: str, history=None, timeout: float = 25.0) -> dict:
     _long_q = len(t) >= 80
     if _long_q:
         timeout = max(timeout, 45.0)
+    _deadline = time.time() + timeout
     _backend_timeout = 40.0 if _long_q else min(20.0, timeout)
     reg = build_registry({})
     # 长期记忆注入：只做背景，不作为答案；无命中不注入。带 TTL 缓存。
@@ -178,7 +179,7 @@ def run_direct_chat(text: str, history=None, timeout: float = 25.0) -> dict:
                 _sc_ok = True
             workers.append({"worker": "self_check", "ok": bool(_sc_ok),
                             "backend": "remote"})
-            if not _sc_ok:
+            if not _sc_ok and time.time() < _deadline - 8:
                 try:
                     rr2 = _remote()
                 except Exception:  # noqa: BLE001
@@ -204,7 +205,7 @@ def run_direct_chat(text: str, history=None, timeout: float = 25.0) -> dict:
             pass
         return _result
     # remote 有响应但质量不合格：立即重试一次（空答/跑题/错误串通常可恢复）。
-    if rr.get("ok"):
+    if rr.get("ok") and time.time() < _deadline - 5:
         try:
             rr2 = _remote()
         except Exception:  # noqa: BLE001
@@ -229,7 +230,10 @@ def run_direct_chat(text: str, history=None, timeout: float = 25.0) -> dict:
             fl = None
     if fl is not None:
         try:
-            lr = fl.result(timeout=max(1.0, timeout - 2.0))
+            # 本地兜底只给短窗口；remote 失败时尽快进入 DSH，
+            # 避免“等本地 worker 43s 再回退”造成无响应体验。
+            _lwait = min(10.0, max(3.0, timeout * 0.2))
+            lr = fl.result(timeout=_lwait)
         except Exception as exc:  # noqa: BLE001
             lr = {"ok": False, "error": "%s: %s" % (
                 type(exc).__name__, str(exc)[:160])}

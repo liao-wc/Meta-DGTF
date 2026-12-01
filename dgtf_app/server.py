@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.362"
+APP_VERSION = "2.16.367"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -5837,15 +5837,20 @@ def _agent_local_resolve_dsh(local_sid: str, allow_main: bool = False) -> dict:
     except Exception:
         pass
     root = Path(__file__).resolve().parent.parent
-    for _ in range(2):
+    _last_err = ""
+    for _ in range(3):
         try:
             created = _dsh_current_rpc(
                 "session/create",
                 {"request": _dsh_session_create_request(str(root))[0]},
-                timeout=45, priority=True)
-        except Exception:
+                timeout=30, priority=True)
+        except Exception as _exc:
+            _last_err = "%s: %s" % (type(_exc).__name__, str(_exc)[:120])
             created = {}
         dsh = str((created or {}).get("sessionId") or "")
+        if not dsh and _ < 2:
+            import time as _t_bind
+            _t_bind.sleep(2.0)
         if dsh:
             try:
                 _dsh_make_session_full_access(dsh, timeout=10)
@@ -5875,7 +5880,8 @@ def _agent_local_resolve_dsh(local_sid: str, allow_main: bool = False) -> dict:
             return {"ok": True, "local_session_id": sid,
                     "dsh_session_id": main, "auto_executor": "main"}
     return {"ok": False, "local_session_id": sid,
-            "error": "dedicated_session_unavailable"}
+            "error": "dedicated_session_unavailable",
+            "detail": _last_err}
 
 def _new_dedicated_dsh_session() -> str:
     """Create a fresh full-access DSH session for isolated local work."""
@@ -6663,6 +6669,17 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
                     _hb_thread.start()
                     _direct = _co_chat.run_direct_chat(
                         text, _msgs, timeout=25)
+                    # 纯对话失败时再试一次“短答案”remote，
+                    # 避免远程长文本超时后直接落到不可靠的 DSH。
+                    if not _direct.get("ok"):
+                        try:
+                            _d_short = _co_chat.run_direct_chat(
+                                text + "\n请用不超过200字直接回答。", [],
+                                timeout=25)
+                            if _d_short.get("ok"):
+                                _direct = _d_short
+                        except Exception:
+                            pass
                 finally:
                     try:
                         _hb_stop.set()
@@ -6882,7 +6899,7 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
         # ★ DSH client 是单队列：偶发 dsh_rpc_busy 不能直接判任务失败。
         #   退避重试 3 次；仍失败才进入错误分支。
         _prompt_err = None
-        for _pi in range(3):
+        for _pi in range(5):
             try:
                 _dsh_current_rpc("session/prompt", {"request": req},
                                  timeout=60, priority=True)
@@ -6892,7 +6909,12 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
                 _prompt_err = _pe
                 _msg = str(_pe)
                 if ("dsh_rpc_busy" in _msg or "client queue timeout" in _msg):
-                    _time.sleep(1.0 + _pi * 1.5)
+                    import re as _re_busy
+                    _mb = _re_busy.search(
+                        r"circuit open for ([0-9.]+)\s*s", _msg)
+                    _wait = (float(_mb.group(1)) + 0.8) if _mb else (
+                        1.0 + _pi * 1.5)
+                    _time.sleep(min(20.0, max(0.5, _wait)))
                     continue
                 break
         if _prompt_err is not None:

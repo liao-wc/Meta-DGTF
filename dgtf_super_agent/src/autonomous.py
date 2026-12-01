@@ -117,7 +117,7 @@ def _guess_mime(path):
         mt, _ = mimetypes.guess_type(str(path))
     except Exception:
         mt = None
-    if mt:
+    if mt and mt != "application/octet-stream":
         return mt
     try:
         head = Path(path).read_bytes()[:8]
@@ -133,6 +133,17 @@ def _guess_mime(path):
         return "application/zip"
     if head.startswith(b"\x1f\x8b"):
         return "application/gzip"
+    # 下载临时文件常无扩展名/为 .tmp：用内容嗅探补 text/plain。
+    try:
+        data = Path(path).read_bytes()[:4096]
+        if data:
+            txt = data.decode("utf-8")
+            printable = sum(1 for ch in txt
+                            if ch.isprintable() or ch in "\r\n\t")
+            if printable >= max(1, int(len(txt) * 0.9)):
+                return "text/plain"
+    except Exception:
+        pass
     return "application/octet-stream"
 
 
