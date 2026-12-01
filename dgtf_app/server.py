@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.268"
+APP_VERSION = "2.16.269"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -28512,7 +28512,10 @@ class Handler(BaseHTTPRequestHandler):
                                               or "current"),
                         }
                         try:
-                            _sa_async_save(_normalize_sa_run(_run_rt))
+                            import threading as _th_rt
+                            _th_rt.Thread(target=_sa_async_save,
+                                          args=(_normalize_sa_run(_run_rt),),
+                                          daemon=True, name="sa-fast-save").start()
                         except Exception:  # noqa: BLE001
                             pass
                         return self._json({"ok": True, "run": _run_rt,
