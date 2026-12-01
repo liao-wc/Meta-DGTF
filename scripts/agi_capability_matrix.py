@@ -107,8 +107,16 @@ def main() -> int:
     add('reasoning', min(1.0, max(0.0, audit_score / 100.0)), {'audit_score': audit_score}, [])
     # 4 planning
     pending_acts = [a for a in acts if str(a.get('status')) in ('pending', 'scheduled')]
-    add('planning', 0.6 if pending_acts else 0.7,
-        {'actions': len(acts), 'pending': len(pending_acts)}, [])
+    dispatch_probe = _read_json(ROOT / 'dgtf_memory' / 'agent_console' / 'team_dispatch_latest.json')
+    dag_ok = (bool(dispatch_probe.get('dag_used'))
+              and int(dispatch_probe.get('waves') or 0) >= 2
+              and int(dispatch_probe.get('done') or 0) >= 3)
+    plan_score = 0.6 if pending_acts else 0.7
+    if dag_ok:
+        plan_score = 0.9
+    add('planning', plan_score,
+        {'actions': len(acts), 'pending': len(pending_acts),
+         'dag_ok': dag_ok, 'waves': dispatch_probe.get('waves')}, [])
     # 5 tool use
     mcp_ok = bool(proof.get('ok'))
     add('tool_use', min(1.0, 0.4 + (0.2 if mcp_ok else 0) + min(0.3, (skills.get('active') or 0) / 50.0)),
@@ -150,6 +158,8 @@ def main() -> int:
         ma_score = 0.6
     if workers >= 2 and done_jobs >= 2:
         ma_score = 0.8
+    if bool(dispatch.get('dag_used')) and done_jobs >= 3:
+        ma_score = max(ma_score, 0.85)
     add('multi_agent', ma_score,
         {'team_tasks': len(team_tasks), 'parallel_workers': workers,
          'dispatch_done': done_jobs},

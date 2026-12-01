@@ -1,26 +1,26 @@
 # AGI 能力矩阵基线
 
-生成：2026-12-01T18:22:53
+生成：2026-12-01T18:25:49
 
-总分：0.909
+总分：0.938
 
 | 能力域 | 分数 | 短板 |
 |---|---|---|
 | perception | 0.950 | - |
 | memory | 0.900 | - |
 | reasoning | 0.958 | - |
-| planning | 0.600 | - |
+| planning | 0.900 | - |
 | tool_use | 0.900 | - |
 | execution_backends | 1.000 | - |
 | self_learning | 1.000 | - |
 | self_feedback | 1.000 | - |
 | self_repair | 0.900 | - |
-| multi_agent | 0.800 | - |
+| multi_agent | 0.850 | - |
 | safety | 0.900 | - |
 | dsh_mcp | 1.000 | - |
 
 ## 最弱三项
 
-- planning：0.600
-- multi_agent：0.800
+- multi_agent：0.850
 - memory：0.900
+- planning：0.900

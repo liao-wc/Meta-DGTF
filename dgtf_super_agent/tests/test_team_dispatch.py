@@ -28,3 +28,19 @@ def test_dispatch_parallel(tmp_path, monkeypatch):
     assert m['done'] == 2 and m['blocked'] == 0
     assert m['parallel_workers'] == 2
     assert (tmp_path / 'dispatch.json').is_file()
+
+
+def test_dispatch_dag_waves(tmp_path, monkeypatch):
+    monkeypatch.setattr(td, 'MANIFEST', tmp_path / 'dag.json')
+    (tmp_path / 'a.py').write_text('x', encoding='utf-8')
+    specs = [
+        {'key': 'A', 'title': 'A', 'worker': 'count_files',
+         'args': {'path': str(tmp_path), 'pattern': '*.py', 'skip': []}},
+        {'key': 'B', 'title': 'B', 'blocked_by_keys': ['A'],
+         'worker': 'count_files',
+         'args': {'path': str(tmp_path), 'pattern': '*.md', 'skip': []}},
+    ]
+    m = td.dispatch(specs, max_workers=2, root=tmp_path)
+    assert m['done'] == 2 and m['blocked'] == 0
+    assert m['dag_used'] is True
+    assert m['waves'] >= 2
