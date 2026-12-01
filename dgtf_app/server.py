@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.339"
+APP_VERSION = "2.16.340"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -31432,8 +31432,42 @@ class Handler(BaseHTTPRequestHandler):
             _LAST_CANCEL_TS = _tm_cancel.monotonic()
             _SHUTDOWN_EVENT.clear()
             return self._json({"ok": True, "cancelled": True})
+        _DGTF_RESTART_LIMIT = {"window_s": 3600, "max": 3}
+        _RESTART_RATE_FILE = Path(__file__).resolve().parent.parent / "dgtf_memory" / "app_restart_rate.json"
+
+
+        def _app_restart_rate_check():
+            """DGTF_RESTART_LIMIT: max 3 /api/app/restart per hour (persist across execv)."""
+            import json as _json_rl
+            import time as _t_rl
+            now = _t_rl.time()
+            times = []
+            try:
+                d = _json_rl.loads(_RESTART_RATE_FILE.read_text(encoding="utf-8"))
+                times = [float(x) for x in (d.get("times") or [])]
+            except Exception:
+                times = []
+            times = [x for x in times if now - x < _DGTF_RESTART_LIMIT["window_s"]]
+            if len(times) >= _DGTF_RESTART_LIMIT["max"]:
+                return {"ok": False, "rate_limited": True,
+                        "retry_after_s": int(_DGTF_RESTART_LIMIT["window_s"] - (now - min(times))),
+                        "limit": _DGTF_RESTART_LIMIT["max"], "window_s": _DGTF_RESTART_LIMIT["window_s"]}
+            times.append(now)
+            try:
+                _RESTART_RATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+                _RESTART_RATE_FILE.write_text(_json_rl.dumps({"times": times}),
+                                              encoding="utf-8")
+            except Exception:
+                pass
+            return {"ok": True, "used": len(times), "limit": _DGTF_RESTART_LIMIT["max"]}
+
         if p == "/api/app/restart":
             _SHUTDOWN_EVENT.clear()
+            _rl = _app_restart_rate_check()
+            if not _rl.get("ok"):
+                return self._json({"ok": False, "code": "rate_limited",
+                                   "error": "DGTF_RESTART_LIMIT: 1h 内最多 3 次重启",
+                                   **_rl}, 429)
             _rc_body = {}
             try:
                 _rc_body = self._read_json() or {}
