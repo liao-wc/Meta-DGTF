@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.agi_capability_matrix.v1",
- "at": "2026-12-02T04:54:08",
+ "at": "2026-12-02T05:31:18",
  "total_score": 1.0,
  "domains": [
   {
@@ -30,7 +30,7 @@
    "score": 1.0,
    "evidence": {
     "knowledge_rows": 171,
-    "feedback_runs": 983,
+    "feedback_runs": 987,
     "memory_answer_accuracy": 1.0,
     "memory_recall_at_1": 1.0
    },
@@ -90,8 +90,8 @@
    "domain": "self_feedback",
    "score": 1.0,
    "evidence": {
-    "runs": 983,
-    "practice_checks": 7
+    "runs": 987,
+    "practice_checks": 8
    },
    "gaps": []
   },
@@ -164,7 +164,7 @@
    "score": 1.0,
    "evidence": {
     "knowledge_rows": 171,
-    "feedback_runs": 983,
+    "feedback_runs": 987,
     "memory_answer_accuracy": 1.0,
     "memory_recall_at_1": 1.0
    },
