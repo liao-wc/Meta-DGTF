@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.293"
+APP_VERSION = "2.16.295"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -22998,6 +22998,8 @@ class Handler(BaseHTTPRequestHandler):
                         "repair_verified": sum(1 for r in _receipts if r.get("verified")),
                         "open_remediations": sum(1 for r in _rems if r.get("status") == "open"),
                         "resolved_remediations": sum(1 for r in _rems if r.get("status") == "resolved"),
+                        "needs_human_remediations": sum(1 for r in _rems if r.get("status") == "needs_human"),
+                        "failed_remediations": sum(1 for r in _rems if r.get("status") == "failed"),
                     },
                     "lessons_recent": _lessons[-_lim_ll:],
                     "active_skills": [{"id": r.get("id"), "name": r.get("name"),

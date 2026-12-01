@@ -36,3 +36,17 @@ def test_recurrence_remediation_roundtrip(tmp_path, monkeypatch):
     # 同教训再次复用时复用单行，不追加重复 ID
     fr.on_recurrence(lesson['id'], 'again')
     assert len(lr._rows()) == 1
+
+
+def test_unknown_handler_requires_human(tmp_path, monkeypatch):
+    monkeypatch.setattr(fr, 'LESSONS', tmp_path / 'lessons.jsonl')
+    monkeypatch.setattr(fr, 'RECURRENCES', tmp_path / 'recs.jsonl')
+    monkeypatch.setattr(lr, 'REMEDIATIONS', tmp_path / 'rems.jsonl')
+    monkeypatch.setattr(lr, 'RECEIPTS', tmp_path / 'receipts.jsonl')
+    lesson = fr.record('无法安全自动修复的问题', 'unknown', '需人工', '人工确认', tags=['other'])['lesson']
+    fr.on_recurrence(lesson['id'], 'need human')
+    out = lr.run_pending()
+    assert out['ok'] is True
+    assert out['results'][0]['status'] == 'needs_human'
+    receipt = lr.receipts(10)[0]
+    assert receipt['verified'] is False

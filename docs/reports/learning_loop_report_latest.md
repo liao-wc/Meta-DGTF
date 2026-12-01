@@ -1,6 +1,6 @@
 # 学习闭环报告
 
-生成：2026-12-01T17:59:24
+生成：2026-12-01T18:01:27
 
 ## 汇总
 
@@ -19,19 +19,21 @@ repair_receipts = 1
 repair_verified = 1
 open_remediations = 0
 resolved_remediations = 1
+needs_human_remediations = 0
+failed_remediations = 0
 ```
 
 ## 最近教训
 
-- [validated] rejected：App184 self-iteration probe 20261130 (harmless)（checks=35, rec=0）
-- [validated] failed：App184 self-iteration probe 20261130（checks=35, rec=0）
-- [validated] failed：App184 self-iteration probe 20261130（checks=35, rec=0）
-- [validated] rejected：reject path e2e（checks=35, rec=0）
-- [validated] rejected：M3 API probe: add harmless evidence note（checks=35, rec=0）
-- [validated] failed：M3 API probe: add harmless evidence note（checks=35, rec=0）
-- [validated] failed：M3 API probe: add harmless evidence note（checks=35, rec=0）
-- [validated] dispatch 未知后端触发 AttributeError（checks=10, rec=0）
-- [validated] 答案门数字锚用子串比较导致数值误判（checks=5, rec=0）
+- [validated] rejected：App184 self-iteration probe 20261130 (harmless)（checks=37, rec=0）
+- [validated] failed：App184 self-iteration probe 20261130（checks=37, rec=0）
+- [validated] failed：App184 self-iteration probe 20261130（checks=37, rec=0）
+- [validated] rejected：reject path e2e（checks=37, rec=0）
+- [validated] rejected：M3 API probe: add harmless evidence note（checks=37, rec=0）
+- [validated] failed：M3 API probe: add harmless evidence note（checks=37, rec=0）
+- [validated] failed：M3 API probe: add harmless evidence note（checks=37, rec=0）
+- [validated] dispatch 未知后端触发 AttributeError（checks=12, rec=0）
+- [validated] 答案门数字锚用子串比较导致数值误判（checks=7, rec=0）
 
 ## 修复回执
 

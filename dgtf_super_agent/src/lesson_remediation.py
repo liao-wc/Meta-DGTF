@@ -149,6 +149,8 @@ def run_pending(path=None):
         if h == 'manual_review':
             r['status'] = 'needs_human'
             r['last_result'] = 'no_safe_handler'
+            _write_receipt(r, {'ok': False, 'error': 'no_safe_handler',
+                               'needs_human': True})
             results.append({'id': r.get('id'), 'handler': h,
                             'status': r['status']})
             continue

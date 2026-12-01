@@ -34,6 +34,8 @@ def main() -> int:
         'repair_verified': sum(1 for r in receipts if r.get('verified')),
         'open_remediations': sum(1 for r in rems if r.get('status') == 'open'),
         'resolved_remediations': sum(1 for r in rems if r.get('status') == 'resolved'),
+        'needs_human_remediations': sum(1 for r in rems if r.get('status') == 'needs_human'),
+        'failed_remediations': sum(1 for r in rems if r.get('status') == 'failed'),
     }
     fence = chr(96) * 3
     lines = ['# 学习闭环报告', '',
