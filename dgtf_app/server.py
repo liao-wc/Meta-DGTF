@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.232"
+APP_VERSION = "2.16.233"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1546,6 +1546,35 @@ def _autopilot_hot_topics():
         return {"ok": False, "error": str(exc)[:240]}
 
 
+def _sa_recent_task(kind, ref, window_s):
+    """队列里是否已有「窗口内」的同类 SA 任务；用于限频，避免刷队列。
+
+    只读 dgtf_memory/agent_tasks.jsonl 的最后 400 行，不引入额外状态文件，
+    进程重启后限频依然有效。
+    """
+    try:
+        import json as _json
+        p = Path(__file__).resolve().parent.parent / "dgtf_memory" / "agent_tasks.jsonl"
+        if not p.is_file():
+            return False
+        now = __import__("time").time()
+        for ln in p.read_text(encoding="utf-8", errors="replace").splitlines()[-400:][::-1]:
+            try:
+                t = _json.loads(ln)
+            except Exception:
+                continue
+            if str(t.get("kind") or "") != kind:
+                continue
+            if ref and str(t.get("sa_ref") or "") != ref:
+                continue
+            ts = float(t.get("sa_ts") or t.get("ts") or 0)
+            if ts and (now - ts) < float(window_s):
+                return True
+        return False
+    except Exception:
+        return False
+
+
 def _autopilot_cycle(force=False):
     """一轮常驻：安全提案自动确认并修复；不确定项留人工。
 
@@ -1556,11 +1585,16 @@ def _autopilot_cycle(force=False):
         return
     import time as _t
     if force:
-        _sa_enqueue_task(
-            "sa_patrol",
-            "[SA巡检] 自动闭环 %s" % _t.strftime("%Y-%m-%d %H:%M:%S"),
-            "总守护巡检触发 autopilot cycle：任务消费 + 安全提案修复。",
-            ref="autopilot_cycle")
+        # ★ 2026-12-01 巡检修复：force 每轮入队一条 sa_patrol，标题带秒级时间戳
+        #   使 append_task 的按标题去重失效；而 agent_worker 没有该 kind 分支，
+        #   结果全记「未识别」，累计 1100+ 条把 agent_repair_proposals.md 的最近
+        #   200 条窗口占满。这里按 sa_ref=autopilot_cycle 限频 ≥6h。
+        if not _sa_recent_task("sa_patrol", "autopilot_cycle", 6 * 3600):
+            _sa_enqueue_task(
+                "sa_patrol",
+                "[SA巡检] 自动闭环 %s" % _t.strftime("%Y-%m-%d %H:%M:%S"),
+                "总守护巡检触发 autopilot cycle：任务消费 + 安全提案修复。",
+                ref="autopilot_cycle")
     # 0) GitHub Desktop 暂存区护栏：自动生成的临时文件被误 stage 时清掉，
     #    避免用户点 Commit 被 release-gate/临时产物反复卡住。
     try:

@@ -1,20 +1,20 @@
 {
  "ok": true,
- "ts": 1796054044.2762477,
+ "ts": 1796096128.2285485,
  "pending": 6,
  "pending_observations": 2,
- "total": 273,
+ "total": 278,
  "status_counts": {
-  "expired": 114,
+  "expired": 116,
   "superseded": 35,
-  "applied": 16,
+  "applied": 17,
   "rejected": 22,
-  "failed": 2,
+  "failed": 4,
   "pending": 6,
   "closed": 78
  },
  "closed": 78,
- "expired": 114,
+ "expired": 116,
  "reviewed_total": 6,
  "include_closed": false,
  "closed_reviewed": 0,
@@ -38,7 +38,7 @@
  "items": [
   {
    "id": "prop-audit-026c5489a4",
-   "title": "重复题目需人工确认：20 组",
+   "title": "重复题目需人工确认：22 组",
    "origin": "",
    "status": "pending",
    "verdict": "human_review",
@@ -46,12 +46,12 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1796054043.7668958,
+   "reviewed_at": 1796096128.0765696,
    "source": "general"
   },
   {
    "id": "prop-audit-08bec79a8c",
-   "title": "产物库质量问题需人工确认：needs_evidence=5，unverified=182，answer_ready_false=196，missing_quality=0",
+   "title": "产物库质量问题需人工确认：needs_evidence=5，unverified=190，answer_ready_false=204，missing_quality=0",
    "origin": "",
    "status": "pending",
    "verdict": "human_review",
@@ -59,12 +59,12 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1796054043.771782,
+   "reviewed_at": 1796096128.079174,
    "source": "general"
   },
   {
    "id": "prop-audit-b76c48149b",
-   "title": "异常 run 需人工确认：error=27，interrupted=59",
+   "title": "异常 run 需人工确认：error=27，interrupted=61",
    "origin": "",
    "status": "pending",
    "verdict": "human_review",
@@ -72,12 +72,12 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1796054043.835669,
+   "reviewed_at": 1796096128.0812776,
    "source": "general"
   },
   {
    "id": "prop-audit-ecf787090a",
-   "title": "产物配对缺口需人工确认：md 无 packed=1331，packed 无 md=39",
+   "title": "产物配对缺口需人工确认：md 无 packed=1338，packed 无 md=42",
    "origin": "",
    "status": "pending",
    "verdict": "human_review",
@@ -85,7 +85,7 @@
    "auto_fix": false,
    "reason": "类别/优先级/方案未达到自动修复门槛",
    "next_action": "人工确认后再执行",
-   "reviewed_at": 1796054043.8575513,
+   "reviewed_at": 1796096128.0835528,
    "source": "general"
   },
   {
@@ -101,7 +101,7 @@
    "triage": "evaluate",
    "knowledge_url": "https://github.com/mashanglinyu/luanyujia-workbench/blob/main/13-%E5%85%AC%E5%BC%80%E6%83%85%E6%8A%A5/DeepSeek-%E6%9B%B4%E6%96%B0%E8%BF%BD%E8%B8%AA.md",
    "action": "评估模型升级对质量/成本的影响，不在质量收口期切换",
-   "reviewed_at": 1796054043.9953094,
+   "reviewed_at": 1796096128.1040437,
    "source": "agent_daemon_knowledge"
   },
   {
@@ -117,11 +117,11 @@
    "triage": "evaluate",
    "knowledge_url": "https://github.com/bistutu/fluentread/blob/36a6577be098615c19d54cfd7002c4c636eef6bc/docs/reports/model-catalog-20260912.md",
    "action": "评估模型升级对质量/成本的影响，不在质量收口期切换",
-   "reviewed_at": 1796054044.0285907,
+   "reviewed_at": 1796096128.1205428,
    "source": "agent_daemon_knowledge"
   }
  ],
- "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\proposals_self_review_20261130_2354.md",
+ "report": "D:\\Meta-DGTF-道生三阶模型\\docs\\reports\\proposals_self_review_20261201_1135.md",
  "report_written": true,
- "report_fingerprint": "802c542b106e38c6ef3d3f40e408a931cebf0253"
+ "report_fingerprint": "968613e747daa81249f477eb12ed14098f9e86e4"
 }

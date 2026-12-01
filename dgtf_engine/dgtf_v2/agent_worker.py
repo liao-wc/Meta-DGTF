@@ -41,6 +41,9 @@ def run_once(queue: str = DEFAULT_QUEUE, results: str = DEFAULT_RESULTS,
             action = "检查 API 配置/触发条件，不直接改源码"
         elif kind == "quality_flag":
             action = "生成诊断报告，交人工/下一跑观察"
+        elif kind == "sa_patrol":
+            # 巡检留痕不是修复任务：显式分支，避免落入「未识别」噪音。
+            action = "巡检留痕：autopilot 自动闭环（不生成提案）"
         elif kind == "user_task":
             action = "用户任务：待 DSH Agent 开发/映射落地"
         else:
@@ -87,7 +90,10 @@ def repair_results(path: str = DEFAULT_RESULTS) -> dict:
 
 def write_proposals(queue: str = DEFAULT_QUEUE,
                     path: str = DEFAULT_PROPOSALS) -> dict:
-    tasks = read_tasks(queue, 200)
+    # ★ 2026-12-01：sa_patrol 是巡检留痕，不是修复提案；混进最近 200 条窗口会
+    #   把真正的修复项挤掉（实测 1100+ 条「未识别」占满列表）。
+    tasks = [t for t in read_tasks(queue, 200)
+             if str(t.get("kind") or "") != "sa_patrol"]
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
     lines = ["# Agent 修复提案（只提案，不自动 apply）", ""]

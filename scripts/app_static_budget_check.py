@@ -26,18 +26,39 @@ def main():
                "/static/index.html": 160_000}
     results = []
     ok = True
+    # ★ 2026-12-01 巡检修复：旧实现只测「一次」抓取。巡检/构建等并发负载下同一条
+    #   app.js 实测会从 18ms 抖到 507ms（>500ms 判红），把「机器忙」误判成
+    #   「静态资源超预算」。改为最多测 3 次取最小值（达标即止），字节数仍按首次
+    #   成功结果判定；真实变慢（每次都超）依然会 FAIL，不会掩盖回归。
+    tries = 3
     for path, max_bytes in budgets.items():
-        t0 = time.time()
-        try:
-            with urllib.request.urlopen(base + path + "?t=" + t, context=ctx, timeout=30) as r:
-                data = r.read(); ms = round((time.time() - t0) * 1000, 1)
-            good = len(data) <= max_bytes and ms <= 500
-            ok = ok and good
-            results.append({"path": path, "ok": good, "bytes": len(data),
-                            "max_bytes": max_bytes, "ms": ms})
-        except Exception as exc:  # noqa: BLE001
+        best = None
+        size = None
+        err = ""
+        attempts = 0
+        for _i in range(tries):
+            attempts += 1
+            t0 = time.time()
+            try:
+                with urllib.request.urlopen(base + path + "?t=" + t, context=ctx, timeout=30) as r:
+                    data = r.read()
+                ms = round((time.time() - t0) * 1000, 1)
+                size = len(data)
+                best = ms if best is None else min(best, ms)
+            except Exception as exc:  # noqa: BLE001
+                err = str(exc)[:160]
+            if size is not None and best is not None and best <= 500:
+                break
+        if size is None:
             ok = False
-            results.append({"path": path, "ok": False, "error": str(exc)[:160]})
+            results.append({"path": path, "ok": False,
+                            "error": err or "unreachable", "attempts": attempts})
+            continue
+        good = size <= max_bytes and best <= 500
+        ok = ok and good
+        results.append({"path": path, "ok": good, "bytes": size,
+                        "max_bytes": max_bytes, "ms": best,
+                        "attempts": attempts, "ms_min_of": tries})
     out = {"schema": "dgtf.app_static_budget.v1", "ok": ok,
            "at": time.strftime("%Y-%m-%dT%H:%M:%S"), "checks": results}
     Path(a.json_out).parent.mkdir(parents=True, exist_ok=True)
