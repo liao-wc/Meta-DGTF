@@ -461,6 +461,13 @@ def scan(force: bool = False) -> dict:
         d = _load_packed(n)
         if d:
             packed_recs.append(d)
+    _packed = sum_packed(packed_recs)
+    # 覆盖率不能超过主轮次总数（层产物/历史归档后尤其要封顶）。
+    try:
+        _packed["covered"] = min(int(_packed.get("covered") or 0),
+                                 len(main))
+    except Exception:
+        pass
 
     hist = []
     for n in runs:
@@ -496,7 +503,7 @@ def scan(force: bool = False) -> dict:
             "d7": d7,
             "d30": d30,
         },
-        "packed": sum_packed(packed_recs),
+        "packed": _packed,
         "stop": {
             "known": stop_known,
             "shallow": stop_shallow,

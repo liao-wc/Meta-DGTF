@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.369"
+APP_VERSION = "2.16.370"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -17947,6 +17947,30 @@ def _fast_cache_clear(*keys):
 def _outputs_search_payload(query="", with_body=False, filters=None):
     """产物检索 + SA 会话旁路关联（结果可整体缓存；返回新 dict，不共享内部状态）。"""
     recs = oi.search(query, with_body=with_body, filters=filters or {})
+    if query and not recs:
+        # 历史产物已归档到 outputs/archive：检索回退，避免“搜不到”。
+        try:
+            _ar = Path(oi.OUTPUTS_DIR) / "archive"
+            _q = str(query).lower()
+            for _sub in ("md_only", "packed_only"):
+                for _fp in sorted((_ar / _sub).glob("*" if _sub == "md_only" else "*.packed.json")):
+                    if len(recs) >= 50:
+                        break
+                    try:
+                        _txt = _fp.read_text(encoding="utf-8", errors="replace")
+                    except Exception:
+                        continue
+                    if _q in _txt.lower() or _q in _fp.name.lower():
+                        recs.append({
+                            "name": _fp.name,
+                            "stamp": _fp.name,
+                            "archived": True,
+                            "size": _fp.stat().st_size,
+                            "mtime": _fp.stat().st_mtime,
+                            "title": _fp.name,
+                        })
+        except Exception:
+            pass
     try:
         _od = Path(oi.OUTPUTS_DIR)
         for _r in recs:
