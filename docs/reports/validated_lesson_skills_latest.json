@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.validated_lesson_skills.v1",
- "at": "2026-12-02T05:01:06",
+ "at": "2026-12-02T05:18:58",
  "results": [
   {
    "lesson": "lesson-7cd4a980f53ae8dc",
@@ -728,7 +728,7 @@
     "verifier": "self_tooling.exercise checks",
     "status": "retired",
     "success_count": 91,
-    "fail_count": 12,
+    "fail_count": 13,
     "evidence": [
      "dgtf_memory/self/practice/tool_task.json",
      "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\practice",
@@ -834,15 +834,16 @@
      "self_tooling.exercise",
      "self_tooling.exercise",
      "self_tooling.exercise",
+     "self_tooling.exercise",
      "self_tooling.exercise"
     ],
     "created": 1796107152.8554544,
-    "updated": "2026-12-02T04:59:08",
+    "updated": "2026-12-02T05:09:13",
     "last_used": 1796110230.1493614,
     "last_validation": {
-     "passed": true,
+     "passed": false,
      "note": "local tools",
-     "at": "2026-12-02T04:59:08"
+     "at": "2026-12-02T05:09:13"
     },
     "promoted_at": "2026-12-01T15:21:33",
     "use_count": 8,

@@ -308,6 +308,30 @@ def main() -> int:
     try: _fm_d.rmdir()
     except Exception: pass
 
+    _rg_file = ROOT / "dgtf_memory" / "_sa_range_eval.md"
+    _rg_file.parent.mkdir(parents=True, exist_ok=True)
+    _rg_file.write_text("L1\nL2\nL3\nL4\nL5\n", encoding="utf-8")
+    _rrg = ask(sid, '读取 dgtf_memory/_sa_range_eval.md 第 2 到 4 行。')
+    _rg_ok = bool(_rrg.get("ok") and "L2" in (_rrg.get("final") or "")
+                  and "L4" in (_rrg.get("final") or ""))
+    rows.append({"case": "read_range", "pass": _rg_ok, "expect": "lines 2-4",
+                 **(_rrg or {})})
+    print(("PASS " if _rg_ok else "FAIL ") + "read_range %.2fs %s/%s" % (
+        _rrg.get("elapsed", 0), _rrg.get("executor"), _rrg.get("backend")), flush=True)
+    try: _rg_file.unlink()
+    except Exception: pass
+    _tl_file = ROOT / "dgtf_memory" / "_sa_tail_eval.log"
+    _tl_file.write_text("\n".join("L%d" % i for i in range(1, 11)) + "\n",
+                        encoding="utf-8")
+    _rtl = ask(sid, '查看 dgtf_memory/_sa_tail_eval.log 最后3行。')
+    _tl_ok = bool(_rtl.get("ok") and "L10" in (_rtl.get("final") or ""))
+    rows.append({"case": "tail_log", "pass": _tl_ok, "expect": "last 3 lines",
+                 **(_rtl or {})})
+    print(("PASS " if _tl_ok else "FAIL ") + "tail_log %.2fs %s/%s" % (
+        _rtl.get("elapsed", 0), _rtl.get("executor"), _rtl.get("backend")), flush=True)
+    try: _tl_file.unlink()
+    except Exception: pass
+
     _rp = ask(sid, '请介绍一下这个项目。')
     _p_ok = bool(_rp.get("ok") and "Meta-DGTF" in str(_rp.get("final") or ""))
     rows.append({"case": "project_overview", "pass": _p_ok,
