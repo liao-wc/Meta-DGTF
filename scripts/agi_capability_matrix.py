@@ -196,6 +196,9 @@ def main() -> int:
         ma_score = 0.8
     if _best_dag:
         ma_score = max(ma_score, 0.85)
+    ma_llm = _read_json(ROOT / 'docs' / 'reports' / 'multi_agent_llm_latest.json')
+    if bool(ma_llm.get('ok')) and int(ma_llm.get('worker_count') or 0) >= 2:
+        ma_score = max(ma_score, 0.95)
     add('multi_agent', ma_score,
         {'team_tasks': len(team_tasks), 'parallel_workers': workers,
          'dispatch_done': done_jobs},

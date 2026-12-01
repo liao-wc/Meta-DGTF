@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.agi_capability_matrix.v1",
- "at": "2026-12-01T18:51:46",
- "total_score": 0.961,
+ "at": "2026-12-01T18:52:44",
+ "total_score": 0.969,
  "domains": [
   {
    "domain": "perception",
@@ -105,7 +105,7 @@
   },
   {
    "domain": "multi_agent",
-   "score": 0.85,
+   "score": 0.95,
    "evidence": {
     "team_tasks": 18,
     "parallel_workers": 2,
@@ -134,16 +134,6 @@
  ],
  "weakest": [
   {
-   "domain": "multi_agent",
-   "score": 0.85,
-   "evidence": {
-    "team_tasks": 18,
-    "parallel_workers": 2,
-    "dispatch_done": 3
-   },
-   "gaps": []
-  },
-  {
    "domain": "planning",
    "score": 0.9,
    "evidence": {
@@ -160,6 +150,27 @@
    "evidence": {
     "policy_holds": 4,
     "next_actions_ok": true
+   },
+   "gaps": []
+  },
+  {
+   "domain": "perception",
+   "score": 0.95,
+   "evidence": {
+    "capabilities": 8,
+    "eyes": true,
+    "local_ocr": true,
+    "modules": {
+     "pyautogui": true,
+     "PIL": true,
+     "mss": false,
+     "cv2": false,
+     "rapidocr_onnxruntime": false,
+     "pytesseract": false,
+     "winocr": true,
+     "uiautomation": true,
+     "pynput": true
+    }
    },
    "gaps": []
   }

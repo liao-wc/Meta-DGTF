@@ -1,0 +1,29 @@
+{
+ "schema": "dgtf.multi_agent_llm.v1",
+ "at": "2026-12-01T18:52:37",
+ "task": "一个项目有 12 个逻辑 CPU、6 个物理核心。现在增加 2 个物理核心，每个物理核心开启 2 个逻辑线程；最终逻辑 CPU 总数是多少？",
+ "expected": "16",
+ "workers": [
+  {
+   "role": "solver_a",
+   "ok": true,
+   "answer": "16",
+   "ms": 1460,
+   "tokens": 80
+  },
+  {
+   "role": "solver_b",
+   "ok": true,
+   "answer": "16",
+   "ms": 1514,
+   "tokens": 79
+  }
+ ],
+ "worker_count": 2,
+ "consensus": "16",
+ "consensus_ok": true,
+ "expected_ok": true,
+ "total_ms": 1514,
+ "total_tokens": 159,
+ "ok": true
+}
