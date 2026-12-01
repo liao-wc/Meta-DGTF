@@ -1706,6 +1706,15 @@ def _project_overview_task(text: str):
         pass
     if not parts:
         return None
-    return {"ok": True, "answer": "\n\n".join(parts)[:3000],
+    body = "\n\n".join(parts)[:3000]
+    if any(k in t for k in ("架构", "模块", "技术栈", "详细", "原理", "组成")):
+        _ans = _direct_remote_answer(
+            "请基于以下真实项目事实回答用户问题，不要编造未提供的事实。\n"
+            "用户问题：" + t + "\n---项目事实---\n" + body)
+        if _ans:
+            return {"ok": True, "answer": _ans,
+                    "backend": "local_project_remote",
+                    "detail": "project_overview_remote", "path": "."}
+    return {"ok": True, "answer": body,
             "backend": "local_project", "detail": "project_overview",
             "path": "."}

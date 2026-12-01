@@ -669,3 +669,10 @@ def test_project_overview():
     assert r and r['ok'] and r['backend'] == 'local_project'
     assert 'Meta-DGTF' in r['answer']
     assert '最新发布' in r['answer'] or '顶层目录' in r['answer']
+
+def test_project_overview_remote_detail(monkeypatch):
+    monkeypatch.setattr(co, '_direct_remote_answer',
+                        lambda prompt, **k: '架构解释：本地事实 + 模型说明。')
+    r = co.try_local_task('请介绍一下这个项目的架构')
+    assert r and r['ok'] and r['backend'] == 'local_project_remote'
+    assert '架构解释' in r['answer']
