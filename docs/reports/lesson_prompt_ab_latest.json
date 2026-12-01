@@ -1,0 +1,91 @@
+{
+ "schema": "dgtf.lesson_prompt_ab.v1",
+ "at": "2026-12-01T15:43:07",
+ "lessons": 7,
+ "results": [
+  {
+   "lesson": "lesson-7cd4a980f53ae8dc",
+   "task": "rejected：App184 self-iteration probe 20261130 (harmless) 怎么修复",
+   "on_chars": 1757,
+   "off_chars": 1278,
+   "delta_chars": 479,
+   "on_has_lessons": true,
+   "off_has_lessons": false,
+   "on_has_fix": true,
+   "memory_hits_on": 2,
+   "memory_hits_off": 1
+  },
+  {
+   "lesson": "lesson-d03b826da0dcd85c",
+   "task": "failed：App184 self-iteration probe 20261130 怎么修复",
+   "on_chars": 1750,
+   "off_chars": 1270,
+   "delta_chars": 480,
+   "on_has_lessons": true,
+   "off_has_lessons": false,
+   "on_has_fix": true,
+   "memory_hits_on": 2,
+   "memory_hits_off": 1
+  },
+  {
+   "lesson": "lesson-8c50d5b06191b2fa",
+   "task": "failed：App184 self-iteration probe 20261130 怎么修复",
+   "on_chars": 1750,
+   "off_chars": 1270,
+   "delta_chars": 480,
+   "on_has_lessons": true,
+   "off_has_lessons": false,
+   "on_has_fix": true,
+   "memory_hits_on": 2,
+   "memory_hits_off": 1
+  },
+  {
+   "lesson": "lesson-d2286db8e434c0d1",
+   "task": "rejected：reject path e2e 怎么修复",
+   "on_chars": 1556,
+   "off_chars": 1218,
+   "delta_chars": 338,
+   "on_has_lessons": true,
+   "off_has_lessons": false,
+   "on_has_fix": true,
+   "memory_hits_on": 2,
+   "memory_hits_off": 1
+  },
+  {
+   "lesson": "lesson-a897118597e36095",
+   "task": "rejected：M3 API probe: add harmless evidence note 怎么修复",
+   "on_chars": 1951,
+   "off_chars": 1275,
+   "delta_chars": 676,
+   "on_has_lessons": true,
+   "off_has_lessons": false,
+   "on_has_fix": true,
+   "memory_hits_on": 2,
+   "memory_hits_off": 1
+  },
+  {
+   "lesson": "lesson-ddba53ef37164b4f",
+   "task": "failed：M3 API probe: add harmless evidence note 怎么修复",
+   "on_chars": 1944,
+   "off_chars": 1267,
+   "delta_chars": 677,
+   "on_has_lessons": true,
+   "off_has_lessons": false,
+   "on_has_fix": true,
+   "memory_hits_on": 2,
+   "memory_hits_off": 1
+  },
+  {
+   "lesson": "lesson-328a6ba20395eff7",
+   "task": "failed：M3 API probe: add harmless evidence note 怎么修复",
+   "on_chars": 1944,
+   "off_chars": 1267,
+   "delta_chars": 677,
+   "on_has_lessons": true,
+   "off_has_lessons": false,
+   "on_has_fix": true,
+   "memory_hits_on": 2,
+   "memory_hits_off": 1
+  }
+ ]
+}

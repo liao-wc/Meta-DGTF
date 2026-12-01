@@ -1,12 +1,12 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-01T15:33:19",
+ "at": "2026-12-01T15:42:41",
  "domains": [
   {
    "domain": "app_health",
    "ok": true,
    "evidence": {
-    "version": "2.16.279",
+    "version": "2.16.280",
     "warnings": []
    },
    "gap": "health warnings"
@@ -33,7 +33,7 @@
    "domain": "autopilot",
    "ok": true,
    "evidence": {
-    "cycles": 1,
+    "cycles": 0,
     "last_error": ""
    },
    "gap": "autopilot not running"
@@ -86,7 +86,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 905
+    "runs": 906
    },
    "gap": "no feedback runs"
   },
@@ -153,7 +153,7 @@
     "health_ok": true,
     "warnings": [],
     "storage_ok": true,
-    "storage_age_s": 209.5
+    "storage_age_s": 764.6
    },
    "gap": "health/storage recovery not current"
   },
@@ -162,7 +162,7 @@
    "ok": true,
    "evidence": {
     "balance": {
-     "amount_cny": 1.74,
+     "amount_cny": 1.56,
      "threshold_cny": 1.0,
      "low": false
     }
@@ -209,7 +209,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 2826
+    "docs_md": 2829
    },
    "gap": "no docs"
   },
@@ -217,8 +217,8 @@
    "domain": "artifacts",
    "ok": true,
    "evidence": {
-    "packed": 246,
-    "md": 1584
+    "packed": 249,
+    "md": 1590
    },
    "gap": "no packed artifacts"
   },
