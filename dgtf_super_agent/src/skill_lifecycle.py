@@ -56,8 +56,13 @@ def _sig(name: str, steps: list) -> str:
 
 
 def _tokens(text: str) -> set:
-    return set(re.findall(r"[A-Za-z0-9_]+|[\u4e00-\u9fff]{2,4}",
-                          str(text or "").lower()))
+    low = str(text or "").lower()
+    toks = set(re.findall(r"[A-Za-z0-9_]+", low))
+    # 中文按 2/3-gram 展开，避免不重叠分块导致“覆盖缺口/直证门”匹配不上。
+    for seq in re.findall(r"[\u4e00-\u9fff]+", low):
+        for n in (2, 3):
+            toks.update(seq[i:i + n] for i in range(max(0, len(seq) - n + 1)))
+    return toks
 
 
 def propose(name: str, goal_pattern: str = "", steps=None, tools=None,
