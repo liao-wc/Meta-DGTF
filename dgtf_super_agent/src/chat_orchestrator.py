@@ -314,6 +314,9 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _py = _safe_python_print(t)
     if _py is not None:
         return _py
+    _proj = _project_overview_task(t)
+    if _proj is not None:
+        return _proj
     _fsmeta = _safe_fs_meta_task(t)
     if _fsmeta is not None:
         return _fsmeta
@@ -578,6 +581,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|(?:读取|查看|查询).*\.json.*(?:的|字段|键)"
     r"|(?:设置|设为|赋值|改成|改为).*\.json.*(?:的|字段|键)"
     r"|(?:目录树|树状|结构|多大|大小|修改时间|更新时间)"
+    r"|(?:介绍|简介|概况).*(?:项目|架构)"
     r"|[\w./\-]+\.(?:md|py|json|txt|yaml|yml).*(?:改成|改为|替换为|替换成)",
     re.S)
 
@@ -1657,3 +1661,51 @@ def _cache_put(text: str, payload: dict) -> None:
         except Exception:
             _DIRECT_CACHE.clear()
     _DIRECT_CACHE[key] = (_t.time(), payload)
+
+
+def _project_overview_task(text: str):
+    """Deterministic project overview from README / top dirs / releases."""
+    import re
+    import time as _t
+    t = str(text or "").strip()
+    keys = ("介绍这个项目", "项目概况", "项目简介", "这个项目是做什么",
+            "项目是做什么", "项目架构", "项目结构", "介绍项目")
+    if not t:
+        return None
+    if not (any(k in t for k in keys) or ("介绍" in t and "项目" in t)):
+        return None
+    root = _root()
+    parts = []
+    readme = root / "README.md"
+    if readme.is_file():
+        raw = readme.read_text(encoding="utf-8", errors="replace")
+        lines = [x.strip() for x in raw.splitlines() if x.strip()]
+        title = lines[0].lstrip("# ").strip() if lines else readme.name
+        intro = " ".join(lines[1:6])[:500]
+        parts.append("## 项目\n%s\n%s" % (title, intro))
+    try:
+        dirs = sorted([d.name for d in root.iterdir()
+                       if d.is_dir() and not d.name.startswith(".")
+                       and d.name not in ("dgtf_memory", "outputs", "node_modules")])
+        parts.append("## 顶层目录\n" + "、".join(dirs[:25]))
+    except Exception:
+        pass
+    try:
+        rel_dir = root / "docs" / "releases"
+        rels = sorted([x.name for x in rel_dir.glob("app-V*.md")])
+        if rels:
+            parts.append("## 最新发布\n" + rels[-1])
+    except Exception:
+        pass
+    try:
+        rep_dir = root / "docs" / "reports"
+        reps = sorted([x.name for x in rep_dir.glob("stability_round*.md")])
+        if reps:
+            parts.append("## 最新稳定性报告\n" + reps[-1])
+    except Exception:
+        pass
+    if not parts:
+        return None
+    return {"ok": True, "answer": "\n\n".join(parts)[:3000],
+            "backend": "local_project", "detail": "project_overview",
+            "path": "."}

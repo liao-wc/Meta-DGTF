@@ -663,3 +663,9 @@ def test_direct_cache_ttl_and_capacity(monkeypatch):
     assert len(co._DIRECT_CACHE) <= 2
     assert co._cache_key('  Hello \n World  ') == co._cache_key('hello world')
     co._DIRECT_CACHE.clear()
+
+def test_project_overview():
+    r = co.try_local_task('请介绍一下这个项目')
+    assert r and r['ok'] and r['backend'] == 'local_project'
+    assert 'Meta-DGTF' in r['answer']
+    assert '最新发布' in r['answer'] or '顶层目录' in r['answer']
