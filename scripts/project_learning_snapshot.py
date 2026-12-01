@@ -45,6 +45,14 @@ def main() -> int:
     except Exception:  # noqa: BLE001
         pass
     try:
+        _sr_p = ROOT / 'docs' / 'reports' / 'skill_retrieval_stats_latest.json'
+        if _sr_p.is_file():
+            _sr = json.loads(_sr_p.read_text(encoding='utf-8'))
+            row.update({'skill_retrieval_total': _sr.get('total'),
+                        'skill_retrieval_relevant_ratio': _sr.get('relevant_ratio')})
+    except Exception:  # noqa: BLE001
+        pass
+    try:
         st = (get('/api/self/status').get('state') or {})
         learn = st.get('learning') or {}
         feed = st.get('feedback') or {}

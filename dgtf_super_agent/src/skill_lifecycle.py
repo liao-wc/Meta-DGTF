@@ -19,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SKILLS_DIR = ROOT / "dgtf_memory" / "self"
 SKILLS_PATH = SKILLS_DIR / "skills.jsonl"
+RETRIEVALS = ROOT / "dgtf_memory" / "learning" / "skill_retrievals.jsonl"
 _LOCK = threading.RLock()
 REQUIRED_SUCCESS = 2
 
@@ -190,8 +191,57 @@ def mark_used(skill_id: str) -> None:
                 return
 
 
+def log_retrieval(goal: str, rows: list, relevant_n: int = 0) -> dict:
+    rec = {"at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+           "goal": str(goal or "")[:300],
+           "n": len(rows or []),
+           "relevant_n": int(relevant_n or 0),
+           "relevant": bool(int(relevant_n or 0) > 0),
+           "ids": [str(r.get("id") or "") for r in (rows or [])][:5],
+           "names": [str(r.get("name") or "")[:120] for r in (rows or [])][:5]}
+    try:
+        RETRIEVALS.parent.mkdir(parents=True, exist_ok=True)
+        with RETRIEVALS.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + chr(10))
+    except Exception:  # noqa: BLE001
+        pass
+    return rec
+
+
+def retrieval_stats(limit: int = 500) -> dict:
+    rows = []
+    try:
+        if RETRIEVALS.is_file():
+            for line in RETRIEVALS.read_text(encoding="utf-8", errors="replace").splitlines():
+                try:
+                    r = json.loads(line)
+                except Exception:  # noqa: BLE001
+                    continue
+                if isinstance(r, dict):
+                    rows.append(r)
+    except Exception:  # noqa: BLE001
+        pass
+    total = len(rows)
+    hits = sum(1 for r in rows if int(r.get("n") or 0) > 0)
+    rel = sum(1 for r in rows if r.get("relevant"))
+    return {"total": total, "hits": hits,
+            "hit_ratio": round(hits / total, 3) if total else 0.0,
+            "relevant_hits": rel,
+            "relevant_ratio": round(rel / total, 3) if total else 0.0,
+            "recent": rows[-max(1, int(limit)):]}
+
+
 def prompt_block(goal: str) -> str:
     rows = retrieve(goal, 3)
+    try:
+        _gt = _tokens(goal)
+        _rel = sum(1 for r in rows
+                   if _gt & _tokens(str(r.get("name") or "") + " "
+                                    + str(r.get("goal_pattern") or "") + " "
+                                    + " ".join(r.get("steps") or [])))
+        log_retrieval(goal, rows, _rel)
+    except Exception:  # noqa: BLE001
+        pass
     if not rows:
         return ""
     lines = ["【可复用技能参考（必须重新验证，不得盲信）】"]
@@ -221,4 +271,5 @@ def summary(limit: int = 50) -> dict:
 
 
 __all__ = ["propose", "observe_run", "validate", "set_status", "retrieve",
-           "prompt_block", "summary", "mark_used", "SKILLS_PATH"]
+           "prompt_block", "summary", "mark_used", "SKILLS_PATH",
+           "log_retrieval", "retrieval_stats", "RETRIEVALS"]

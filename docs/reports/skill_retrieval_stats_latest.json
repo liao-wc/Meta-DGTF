@@ -1,0 +1,181 @@
+{
+ "schema": "dgtf.skill_retrieval_stats.v1",
+ "at": "2026-12-01T15:28:19",
+ "total": 10,
+ "hits": 10,
+ "hit_ratio": 1.0,
+ "relevant_hits": 9,
+ "relevant_ratio": 0.9,
+ "recent": [
+  {
+   "at": "2026-12-01T15:26:19",
+   "goal": "任务取消后状态悬挂怎么处理",
+   "n": 3,
+   "relevant_n": 2,
+   "relevant": true,
+   "ids": [
+    "skill-d399bae8b1",
+    "skill-0c8f02803b",
+    "skill-5942114588"
+   ],
+   "names": [
+    "本机工具任务：jq 解析 / tabulate 渲染 / humanize 时间",
+    "DGTF 底层原理深读",
+    "DGTF 底层代码地图"
+   ]
+  },
+  {
+   "at": "2026-12-01T15:26:20",
+   "goal": "DGTF 底层代码结构梳理",
+   "n": 3,
+   "relevant_n": 3,
+   "relevant": true,
+   "ids": [
+    "skill-5942114588",
+    "skill-0c8f02803b",
+    "skill-e79448ffc4"
+   ],
+   "names": [
+    "DGTF 底层代码地图",
+    "DGTF 底层原理深读",
+    "DGTF 项目全貌地图"
+   ]
+  },
+  {
+   "at": "2026-12-01T15:26:20",
+   "goal": "本机电脑资产盘点",
+   "n": 3,
+   "relevant_n": 3,
+   "relevant": true,
+   "ids": [
+    "skill-06b870ea6d",
+    "skill-d399bae8b1",
+    "skill-e79448ffc4"
+   ],
+   "names": [
+    "本机电脑资产盘点",
+    "本机工具任务：jq 解析 / tabulate 渲染 / humanize 时间",
+    "DGTF 项目全貌地图"
+   ]
+  },
+  {
+   "at": "2026-12-01T15:26:21",
+   "goal": "M3 API probe failed 修复",
+   "n": 3,
+   "relevant_n": 3,
+   "relevant": true,
+   "ids": [
+    "skill-066ec9861b",
+    "skill-6161331239",
+    "skill-7b3572ed9c"
+   ],
+   "names": [
+    "失败教训：failed：M3 API probe: add harmless evidence note",
+    "失败教训：rejected：M3 API probe: add harmless evidence note",
+    "失败教训：failed：App184 self-iteration probe 20261130"
+   ]
+  },
+  {
+   "at": "2026-12-01T15:26:21",
+   "goal": "项目覆盖缺口如何处理",
+   "n": 3,
+   "relevant_n": 2,
+   "relevant": true,
+   "ids": [
+    "skill-4e8e00b4a8",
+    "skill-e79448ffc4",
+    "skill-7b3572ed9c"
+   ],
+   "names": [
+    "规则执行：覆盖缺口保持直证门",
+    "DGTF 项目全貌地图",
+    "失败教训：failed：App184 self-iteration probe 20261130"
+   ]
+  },
+  {
+   "at": "2026-12-01T15:26:21",
+   "goal": "自迭代 tests_failed 如何修",
+   "n": 3,
+   "relevant_n": 1,
+   "relevant": true,
+   "ids": [
+    "skill-cd43756c79",
+    "skill-7b3572ed9c",
+    "skill-e79448ffc4"
+   ],
+   "names": [
+    "受控自迭代：docs-only 受控 merge→rollback",
+    "失败教训：failed：App184 self-iteration probe 20261130",
+    "DGTF 项目全貌地图"
+   ]
+  },
+  {
+   "at": "2026-12-01T15:26:22",
+   "goal": "把 App 健康检查改成只读",
+   "n": 3,
+   "relevant_n": 3,
+   "relevant": true,
+   "ids": [
+    "skill-7b3572ed9c",
+    "skill-cd43756c79",
+    "skill-066ec9861b"
+   ],
+   "names": [
+    "失败教训：failed：App184 self-iteration probe 20261130",
+    "受控自迭代：docs-only 受控 merge→rollback",
+    "失败教训：failed：M3 API probe: add harmless evidence note"
+   ]
+  },
+  {
+   "at": "2026-12-01T15:26:22",
+   "goal": "用 markdown 输出学习快照",
+   "n": 3,
+   "relevant_n": 0,
+   "relevant": false,
+   "ids": [
+    "skill-066ec9861b",
+    "skill-7b3572ed9c",
+    "skill-e79448ffc4"
+   ],
+   "names": [
+    "失败教训：failed：M3 API probe: add harmless evidence note",
+    "失败教训：failed：App184 self-iteration probe 20261130",
+    "DGTF 项目全貌地图"
+   ]
+  },
+  {
+   "at": "2026-12-01T15:26:23",
+   "goal": "检查本机显卡与内存",
+   "n": 3,
+   "relevant_n": 3,
+   "relevant": true,
+   "ids": [
+    "skill-06b870ea6d",
+    "skill-d399bae8b1",
+    "skill-5942114588"
+   ],
+   "names": [
+    "本机电脑资产盘点",
+    "本机工具任务：jq 解析 / tabulate 渲染 / humanize 时间",
+    "DGTF 底层代码地图"
+   ]
+  },
+  {
+   "at": "2026-12-01T15:26:23",
+   "goal": "解释混合系统打法",
+   "n": 3,
+   "relevant_n": 1,
+   "relevant": true,
+   "ids": [
+    "skill-06b870ea6d",
+    "skill-5942114588",
+    "skill-d399bae8b1"
+   ],
+   "names": [
+    "本机电脑资产盘点",
+    "DGTF 底层代码地图",
+    "本机工具任务：jq 解析 / tabulate 渲染 / humanize 时间"
+   ]
+  }
+ ]
+}
