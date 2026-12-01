@@ -1,33 +1,35 @@
 {
  "goals": {
   "ok": true,
-  "count": 1040,
-  "unique_ids": 1040,
+  "count": 1046,
+  "unique_ids": 1046,
   "statuses": {
    "pending": 0,
    "active": 0,
-   "done": 842,
+   "done": 848,
    "failed": 198,
    "blocked": 0
   }
  },
  "memory": {
   "ok": true,
-  "lines": 2304,
-  "valid": 2304
+  "lines": 2310,
+  "valid": 2310
  },
  "lesson_index": {
   "ok": true,
-  "count": 1237
+  "count": 1243
  },
  "audit": {
   "ok": true,
-  "rows": 20716,
+  "rows": 20740,
   "broken": []
  },
  "app": {
   "ok": true,
-  "warnings": []
+  "warnings": [
+   "storage_consistency"
+  ]
  },
  "ok": true
 }

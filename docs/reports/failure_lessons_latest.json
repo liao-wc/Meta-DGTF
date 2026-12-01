@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.failure_lessons.v1",
- "at": "2026-12-01T15:46:05",
+ "at": "2026-12-01T17:40:02",
  "derived": [
   {
    "kind": "iteration",
@@ -97,7 +97,7 @@
   }
  ],
  "summary": {
-  "total": 7,
+  "total": 8,
   "lessons": [
    {
     "id": "lesson-7cd4a980f53ae8dc",
@@ -116,8 +116,8 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T15:45:29",
-    "checks": 13,
+    "last_checked": "2026-12-01T17:37:06",
+    "checks": 19,
     "skill_id": "skill-06ef5b4039"
    },
    {
@@ -137,8 +137,8 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T15:45:29",
-    "checks": 13,
+    "last_checked": "2026-12-01T17:37:06",
+    "checks": 19,
     "skill_id": "skill-7b3572ed9c"
    },
    {
@@ -158,8 +158,8 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T15:45:29",
-    "checks": 13,
+    "last_checked": "2026-12-01T17:37:06",
+    "checks": 19,
     "skill_id": "skill-7b3572ed9c"
    },
    {
@@ -179,8 +179,8 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T15:45:29",
-    "checks": 13,
+    "last_checked": "2026-12-01T17:37:06",
+    "checks": 19,
     "skill_id": "skill-e1e9b8ef5a"
    },
    {
@@ -200,8 +200,8 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T15:45:29",
-    "checks": 13,
+    "last_checked": "2026-12-01T17:37:06",
+    "checks": 19,
     "skill_id": "skill-6161331239"
    },
    {
@@ -221,8 +221,8 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T15:45:29",
-    "checks": 13,
+    "last_checked": "2026-12-01T17:37:06",
+    "checks": 19,
     "skill_id": "skill-066ec9861b"
    },
    {
@@ -242,9 +242,30 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T15:45:29",
-    "checks": 13,
+    "last_checked": "2026-12-01T17:37:06",
+    "checks": 19,
     "skill_id": "skill-066ec9861b"
+   },
+   {
+    "id": "lesson-bb1c2ac024f96967",
+    "signature": "bb1c2ac024f96967",
+    "symptom": "dispatch 未知后端触发 AttributeError",
+    "cause": "registry.get(name) 返回 None 时直接调用 b.run",
+    "fix": "未知后端记录 backend_not_found 并跳过，继续降级链",
+    "verify": "未知后端 chain 返回 all_failed，attempts 无 AttributeError",
+    "source": "repair_loop",
+    "source_id": "probe-unknown-backend",
+    "tags": [
+     "dispatch",
+     "unknown_backend"
+    ],
+    "at": "2026-12-01T17:39:42",
+    "uses": 0,
+    "status": "validated",
+    "checks": 3,
+    "recurrence": 0,
+    "last_checked": "2026-12-01T17:39:42",
+    "skill_id": "skill-605e0b4d50"
    }
   ]
  }

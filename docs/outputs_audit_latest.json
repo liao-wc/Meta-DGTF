@@ -1,26 +1,26 @@
 {
  "ok": true,
- "generated_at": 1796106535.8188503,
+ "generated_at": 1796113756.7857924,
  "counts": {
-  "packed": 246,
-  "md": 1584,
+  "packed": 249,
+  "md": 1590,
   "run_json": 574,
   "verified": 49,
   "needs_evidence": 5,
-  "unverified": 192,
-  "answer_ready_false": 206,
+  "unverified": 195,
+  "answer_ready_false": 209,
   "missing_quality": 0,
-  "stale_30d": 27
+  "stale_30d": 28
  },
  "qualities": {
   "verified": 49,
-  "unverified": 192,
+  "unverified": 195,
   "needs_evidence": 5
  },
  "top_flags": [
   [
    "duty_short",
-   133
+   136
   ],
   [
    "all_closure_unavailable",
@@ -32,7 +32,7 @@
   ],
   [
    "all_closure_gaps",
-   46
+   49
   ],
   [
    "probe_no_target_covered",
@@ -101,7 +101,7 @@
  ],
  "top_stops": [],
  "routes": {
-  "0,1,both,all": 131,
+  "0,1,both,all": 134,
   "1": 1,
   "0": 1,
   "0,1": 22,
@@ -119,24 +119,24 @@
  },
  "duplicate_questions": 23,
  "missing_md_n": 7,
- "missing_pack_n": 1345,
+ "missing_pack_n": 1348,
  "filters": {
   "since": "",
   "limit": 20,
   "first_pack_ts": "2026-10-27T06:17:18",
   "window": {
-   "packed": 246,
-   "md": 1584,
+   "packed": 249,
+   "md": 1590,
    "run": 574
   }
  },
  "strata": {
   "by_year": {
    "packed": {
-    "2026": 246
+    "2026": 249
    },
    "md": {
-    "2026": 1584
+    "2026": 1590
    },
    "run": {
     "2026": 574
@@ -144,10 +144,10 @@
   },
   "by_origin": {
    "packed": {
-    "root": 246
+    "root": 249
    },
    "md": {
-    "root": 1584
+    "root": 1590
    },
    "run": {
     "root": 574
@@ -155,7 +155,7 @@
   },
   "by_source": {
    "packed": {
-    "direct": 126,
+    "direct": 129,
     "other": 1,
     "patrol": 15,
     "run:Meta-DGTF-V2.2.120.py/daosheng": 2,
@@ -176,7 +176,7 @@
     "run_task": 54
    },
    "md": {
-    "direct": 1334,
+    "direct": 1340,
     "other": 3,
     "patrol": 12,
     "run:Meta-DGTF-V2.2.120.py/daosheng": 2,
@@ -336,7 +336,7 @@
    }
   },
   "by_engine": {
-   "unknown": 196,
+   "unknown": 199,
    "Meta-DGTF-V2.3.0.py": 19,
    "Meta-DGTF-V2.4.1.py": 7,
    "Meta-DGTF-V2.2.124.py": 6,
@@ -352,12 +352,12 @@
    "Meta-DGTF-V2.4.5.py": 1
   },
   "by_pairing": {
-   "both": 239,
-   "md_only": 1345,
+   "both": 242,
+   "md_only": 1348,
    "packed_only": 7
   },
   "gap_reasons": {
-   "packed_missing_current": 866,
+   "packed_missing_current": 869,
    "legacy_before_packed": 428,
    "run_without_packed": 51,
    "answer_not_ready": 5,
@@ -371,7 +371,7 @@
     "2026": 51
    },
    "packed_missing_current": {
-    "2026": 866
+    "2026": 869
    },
    "md_missing": {
     "2026": 2
@@ -401,7 +401,7 @@
     "run:元DGTF-V1.30.4.py": 2
    },
    "packed_missing_current": {
-    "direct": 784,
+    "direct": 787,
     "other": 1,
     "run_task": 81
    },
@@ -414,10 +414,10 @@
    }
   },
   "answer_ready_false_by_year": {
-   "2026": 206
+   "2026": 209
   },
   "answer_ready_false_by_source": {
-   "direct": 101,
+   "direct": 104,
    "other": 1,
    "patrol": 15,
    "run:Meta-DGTF-V2.2.120.py/daosheng": 2,
@@ -436,8 +436,8 @@
    "run_task": 54
   },
   "answer_ready_false_reasons": {
+   "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。": 36,
    "路线回答契约缺失：确定的部分、被打破/失效的部分、退回 0 的残余、证伪条件": 35,
-   "过程在停止点已生成可用答案；未完成外部验证/人类签署，不能标 verified。": 33,
    "路线回答契约缺失：整合后的回答": 22,
    "回答契约已补齐；内容仍需外部验证": 19,
    "逐层 solve gate 命中：契约覆盖=1.0；仍需外部验证/人类签署，不能标 verified。": 18,
@@ -459,9 +459,9 @@
   },
   "answer_ready_false_flags": {
    "all_closure_unavailable": 127,
-   "duty_short": 118,
+   "duty_short": 121,
    "core_audit_gaps": 92,
-   "all_closure_gaps": 46,
+   "all_closure_gaps": 49,
    "probe_no_target_covered": 31,
    "position_all_same_structural": 23,
    "lazy_empty": 23,
@@ -1426,11 +1426,11 @@
  "issues": [],
  "warnings": [
   "packed 无 md：7 条",
-  "md 无 packed：1345 条",
+  "md 无 packed：1348 条",
   "异常 run 状态：error=27, interrupted=66",
   "重复题目：23 组",
   "needs_evidence：5",
-  "answer_ready=false：206"
+  "answer_ready=false：209"
  ],
  "recommendations": [
   "优先复核 needs_evidence：按官方源/联网策略补证，不要只改分类",

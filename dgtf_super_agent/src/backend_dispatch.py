@@ -609,6 +609,13 @@ def dispatch(task: str, ctx: dict = None, registry: BackendRegistry = None,
         b = reg.get(name)
         t0 = __import__("time").time()
         _timed_out = False
+        if b is None:
+            attempts.append({"backend": name, "ok": False,
+                             "note": "backend_not_found", "ms": 0,
+                             "cost": 0, "owner": "SA", "managed_by": "sa",
+                             "identity": "SA/" + name, "timeout": False})
+            emit({"type": "dispatch_attempt", **attempts[-1]})
+            continue
         try:
             r, _to_note = _run_backend_with_timeout(b, task, ctx or {}, emit, _bt)
             if _to_note:
