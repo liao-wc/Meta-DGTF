@@ -315,6 +315,19 @@ def main() -> int:
     print(("PASS " if _p_ok else "FAIL ") + "project_overview %.2fs %s/%s" % (
         _rp.get("elapsed", 0), _rp.get("executor"), _rp.get("backend")), flush=True)
 
+    _rco = ask(sid, '列出 dgtf_super_agent/src/tool_audit.py 的函数和类结构。')
+    _co_ok = bool(_rco.get("ok") and "def " in str(_rco.get("final") or ""))
+    rows.append({"case": "code_outline", "pass": _co_ok,
+                 "expect": "ast outline", **(_rco or {})})
+    print(("PASS " if _co_ok else "FAIL ") + "code_outline %.2fs %s/%s" % (
+        _rco.get("elapsed", 0), _rco.get("executor"), _rco.get("backend")), flush=True)
+    _rpd = ask(sid, '请介绍一下这个项目的架构。', wait_s=50)
+    _pd_ok = bool(_rpd.get("ok") and len(str(_rpd.get("final") or "")) >= 20)
+    rows.append({"case": "project_detail", "pass": _pd_ok,
+                 "expect": "grounded project detail", **(_rpd or {})})
+    print(("PASS " if _pd_ok else "FAIL ") + "project_detail %.2fs %s/%s" % (
+        _rpd.get("elapsed", 0), _rpd.get("executor"), _rpd.get("backend")), flush=True)
+
     _lq = ('请详细解释递归的概念、终止条件、常见应用场景、与迭代的区别、'
            '适用边界、性能代价和工程实践注意事项。（验证码 %s）' % _nonce)
     _rlq = ask(sid, _lq, wait_s=120)
