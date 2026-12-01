@@ -1,0 +1,233 @@
+{
+ "schema": "dgtf.learning_loop_report.v1",
+ "at": "2026-12-01T17:58:22",
+ "summary": {
+  "lessons": 9,
+  "validated": 9,
+  "recurring": 0,
+  "observing": 0,
+  "skills": 25,
+  "skills_active": 17,
+  "skills_candidate": 3,
+  "retrieval_total": 24,
+  "retrieval_hit_ratio": 1.0,
+  "retrieval_relevant_ratio": 1.0,
+  "repair_receipts": 1,
+  "repair_verified": 1,
+  "open_remediations": 0,
+  "resolved_remediations": 1
+ },
+ "lessons_recent": [
+  {
+   "id": "lesson-7cd4a980f53ae8dc",
+   "signature": "7cd4a980f53ae8dc",
+   "symptom": "rejected：App184 self-iteration probe 20261130 (harmless)",
+   "cause": "",
+   "fix": "记录拒绝理由；调整方案或降级为只读观察，不重复同一提案。",
+   "verify": "新提案有明确差异与验收",
+   "source": "iteration",
+   "source_id": "iter-20261130-133039-c11ec7",
+   "tags": [
+    "iteration",
+    "rejected"
+   ],
+   "at": "2026-12-01T15:04:08",
+   "uses": 0,
+   "recurrence": 0,
+   "status": "validated",
+   "last_checked": "2026-12-01T17:54:07",
+   "checks": 34,
+   "skill_id": "skill-06ef5b4039"
+  },
+  {
+   "id": "lesson-d03b826da0dcd85c",
+   "signature": "d03b826da0dcd85c",
+   "symptom": "failed：App184 self-iteration probe 20261130",
+   "cause": "tests_failed",
+   "fix": "回滚/清理 worktree；检查测试命令与 diff；缩小改动面重试。",
+   "verify": "iteration 终态 failed/rolled_back 且主分支干净",
+   "source": "iteration",
+   "source_id": "iter-20261130-133021-089eef",
+   "tags": [
+    "iteration",
+    "failed"
+   ],
+   "at": "2026-12-01T15:04:08",
+   "uses": 0,
+   "recurrence": 0,
+   "status": "validated",
+   "last_checked": "2026-12-01T17:54:07",
+   "checks": 34,
+   "skill_id": "skill-7b3572ed9c"
+  },
+  {
+   "id": "lesson-8c50d5b06191b2fa",
+   "signature": "8c50d5b06191b2fa",
+   "symptom": "failed：App184 self-iteration probe 20261130",
+   "cause": "apply_failed:ValueError: bad_path",
+   "fix": "回滚/清理 worktree；检查测试命令与 diff；缩小改动面重试。",
+   "verify": "iteration 终态 failed/rolled_back 且主分支干净",
+   "source": "iteration",
+   "source_id": "iter-20261130-132947-4489e8",
+   "tags": [
+    "iteration",
+    "failed"
+   ],
+   "at": "2026-12-01T15:04:08",
+   "uses": 0,
+   "recurrence": 0,
+   "status": "validated",
+   "last_checked": "2026-12-01T17:54:07",
+   "checks": 34,
+   "skill_id": "skill-7b3572ed9c"
+  },
+  {
+   "id": "lesson-d2286db8e434c0d1",
+   "signature": "d2286db8e434c0d1",
+   "symptom": "rejected：reject path e2e",
+   "cause": "",
+   "fix": "记录拒绝理由；调整方案或降级为只读观察，不重复同一提案。",
+   "verify": "新提案有明确差异与验收",
+   "source": "iteration",
+   "source_id": "iter-20261130-083544-a69a71",
+   "tags": [
+    "iteration",
+    "rejected"
+   ],
+   "at": "2026-12-01T15:04:08",
+   "uses": 0,
+   "recurrence": 0,
+   "status": "validated",
+   "last_checked": "2026-12-01T17:54:07",
+   "checks": 34,
+   "skill_id": "skill-e1e9b8ef5a"
+  },
+  {
+   "id": "lesson-a897118597e36095",
+   "signature": "a897118597e36095",
+   "symptom": "rejected：M3 API probe: add harmless evidence note",
+   "cause": "",
+   "fix": "记录拒绝理由；调整方案或降级为只读观察，不重复同一提案。",
+   "verify": "新提案有明确差异与验收",
+   "source": "iteration",
+   "source_id": "iter-20261123-202344-6a7384",
+   "tags": [
+    "iteration",
+    "rejected"
+   ],
+   "at": "2026-12-01T15:04:08",
+   "uses": 0,
+   "recurrence": 0,
+   "status": "validated",
+   "last_checked": "2026-12-01T17:54:07",
+   "checks": 34,
+   "skill_id": "skill-6161331239"
+  },
+  {
+   "id": "lesson-ddba53ef37164b4f",
+   "signature": "ddba53ef37164b4f",
+   "symptom": "failed：M3 API probe: add harmless evidence note",
+   "cause": "commit_failed",
+   "fix": "回滚/清理 worktree；检查测试命令与 diff；缩小改动面重试。",
+   "verify": "iteration 终态 failed/rolled_back 且主分支干净",
+   "source": "iteration",
+   "source_id": "iter-20261123-202219-4c7780",
+   "tags": [
+    "iteration",
+    "failed"
+   ],
+   "at": "2026-12-01T15:04:08",
+   "uses": 0,
+   "recurrence": 0,
+   "status": "validated",
+   "last_checked": "2026-12-01T17:54:07",
+   "checks": 34,
+   "skill_id": "skill-066ec9861b"
+  },
+  {
+   "id": "lesson-328a6ba20395eff7",
+   "signature": "328a6ba20395eff7",
+   "symptom": "failed：M3 API probe: add harmless evidence note",
+   "cause": "worktree_failed:\n准备工作区（新分支 'autonomy/20261123-201911-5b0e3e'）\n正在更新文件:  10% (1195/11538)\n正在更新文件:  11% (1270/11538)\n正在更新文件:  12% (1385/11538)\n正在更新文件:  13% (1500/11538)\n正在更新文件:  14% (1616/11538)\n正在更新文件:  15% (1731/11538)\n正在更新文件:  16% (1847/11538)\n正在更新文件:  17% (1962/11538)\n正在更新文件:  18% (2077/11538)\n正在更新",
+   "fix": "回滚/清理 worktree；检查测试命令与 diff；缩小改动面重试。",
+   "verify": "iteration 终态 failed/rolled_back 且主分支干净",
+   "source": "iteration",
+   "source_id": "iter-20261123-201911-e5d880",
+   "tags": [
+    "iteration",
+    "failed"
+   ],
+   "at": "2026-12-01T15:04:08",
+   "uses": 0,
+   "recurrence": 0,
+   "status": "validated",
+   "last_checked": "2026-12-01T17:54:07",
+   "checks": 34,
+   "skill_id": "skill-066ec9861b"
+  },
+  {
+   "id": "lesson-bb1c2ac024f96967",
+   "signature": "bb1c2ac024f96967",
+   "symptom": "dispatch 未知后端触发 AttributeError",
+   "cause": "registry.get(name) 返回 None 时直接调用 b.run",
+   "fix": "未知后端记录 backend_not_found 并跳过，继续降级链",
+   "verify": "未知后端 chain 返回 all_failed，attempts 无 AttributeError",
+   "source": "repair_loop",
+   "source_id": "probe-unknown-backend",
+   "tags": [
+    "dispatch",
+    "unknown_backend"
+   ],
+   "at": "2026-12-01T17:39:42",
+   "uses": 0,
+   "status": "validated",
+   "checks": 9,
+   "recurrence": 0,
+   "last_checked": "2026-12-01T17:54:07",
+   "skill_id": "skill-605e0b4d50",
+   "last_remediated": "2026-12-01T17:43:08",
+   "recurrence_total": 2
+  },
+  {
+   "id": "lesson-faf11fd5864ac52b",
+   "signature": "faf11fd5864ac52b",
+   "symptom": "答案门数字锚用子串比较导致数值误判",
+   "cause": "port answer_gates.relevance 使用 anchor in answer",
+   "fix": "同步数值归一 _numeric_hit：中文/万/亿/全角/小数/千分位",
+   "verify": "30不命中300；30万命中三十万/300000；49.4命中",
+   "source": "repair_loop",
+   "source_id": "answer-gate-numeric-anchor",
+   "tags": [
+    "answer_gate",
+    "numeric_anchor"
+   ],
+   "at": "2026-12-01T17:53:44",
+   "uses": 0,
+   "status": "validated",
+   "checks": 4,
+   "recurrence": 0,
+   "last_checked": "2026-12-01T17:54:07",
+   "skill_id": "skill-ac0164e5b7"
+  }
+ ],
+ "receipts_recent": [
+  {
+   "schema": "dgtf.repair_receipt.v1",
+   "at": "2026-12-01T17:43:08",
+   "remediation": "rem-lesson-bb1c2ac024f96967",
+   "lesson": "lesson-bb1c2ac024f96967",
+   "handler": "verify_unknown_backend",
+   "status": "resolved",
+   "attempts": 1,
+   "evidence": "controlled recurrence #2: receipt audit",
+   "result": {
+    "ok": true,
+    "stop_reason": "all_failed",
+    "notes": [
+     "backend_not_found"
+    ]
+   },
+   "verified": true
+  }
+ ]
+}

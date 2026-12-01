@@ -1,0 +1,38 @@
+# 学习闭环报告
+
+生成：2026-12-01T17:58:22
+
+## 汇总
+
+```text
+lessons = 9
+validated = 9
+recurring = 0
+observing = 0
+skills = 25
+skills_active = 17
+skills_candidate = 3
+retrieval_total = 24
+retrieval_hit_ratio = 1.0
+retrieval_relevant_ratio = 1.0
+repair_receipts = 1
+repair_verified = 1
+open_remediations = 0
+resolved_remediations = 1
+```
+
+## 最近教训
+
+- [validated] rejected：App184 self-iteration probe 20261130 (harmless)（checks=34, rec=0）
+- [validated] failed：App184 self-iteration probe 20261130（checks=34, rec=0）
+- [validated] failed：App184 self-iteration probe 20261130（checks=34, rec=0）
+- [validated] rejected：reject path e2e（checks=34, rec=0）
+- [validated] rejected：M3 API probe: add harmless evidence note（checks=34, rec=0）
+- [validated] failed：M3 API probe: add harmless evidence note（checks=34, rec=0）
+- [validated] failed：M3 API probe: add harmless evidence note（checks=34, rec=0）
+- [validated] dispatch 未知后端触发 AttributeError（checks=9, rec=0）
+- [validated] 答案门数字锚用子串比较导致数值误判（checks=4, rec=0）
+
+## 修复回执
+
+- resolved → lesson-bb1c2ac024f96967（verified=True, handler=verify_unknown_backend）

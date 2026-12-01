@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.291"
+APP_VERSION = "2.16.292"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -22935,6 +22935,47 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_sk.status())
             except Exception as _exc_ss:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(_exc_ss)[:300]}, 500)
+        if p == "/api/self/learning_loop":
+            try:
+                from dgtf_super_agent.src import failure_reflection as _fr_ll
+                from dgtf_super_agent.src import skill_lifecycle as _sl_ll
+                from dgtf_super_agent.src import lesson_remediation as _lr_ll
+                _lim_ll = int((q.get("limit") or ["20"])[0] or 20)
+                _lessons = _fr_ll.summary(2000).get("lessons") or []
+                _skills = _sl_ll.summary(500)
+                _active = [r for r in (_skills.get("skills") or [])
+                           if r.get("status") == "active"]
+                _retr = _sl_ll.retrieval_stats(5000)
+                _receipts = _lr_ll.receipts(500)
+                _rems = _lr_ll._rows()
+                return self._json({
+                    "ok": True, "schema": "dgtf.learning_loop.v1",
+                    "summary": {
+                        "lessons": len(_lessons),
+                        "validated": sum(1 for r in _lessons if r.get("status") == "validated"),
+                        "recurring": sum(1 for r in _lessons if r.get("status") == "recurring"),
+                        "observing": sum(1 for r in _lessons if r.get("status") == "observing"),
+                        "skills": _skills.get("total"),
+                        "skills_active": _skills.get("active"),
+                        "skills_candidate": _skills.get("candidate"),
+                        "retrieval_total": _retr.get("total"),
+                        "retrieval_hit_ratio": _retr.get("hit_ratio"),
+                        "retrieval_relevant_ratio": _retr.get("relevant_ratio"),
+                        "repair_receipts": len(_receipts),
+                        "repair_verified": sum(1 for r in _receipts if r.get("verified")),
+                        "open_remediations": sum(1 for r in _rems if r.get("status") == "open"),
+                        "resolved_remediations": sum(1 for r in _rems if r.get("status") == "resolved"),
+                    },
+                    "lessons_recent": _lessons[-_lim_ll:],
+                    "active_skills": [{"id": r.get("id"), "name": r.get("name"),
+                                       "use_count": r.get("use_count"),
+                                       "success_count": r.get("success_count")}
+                                      for r in _active[:40]],
+                    "recent_receipts": _receipts[-_lim_ll:],
+                    "remediations": _rems[-_lim_ll:],
+                })
+            except Exception as _exc_ll:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(_exc_ll)[:300]}, 500)
         if p == "/api/self/journal":
             try:
                 from dgtf_super_agent.src import self_kernel as _sk
