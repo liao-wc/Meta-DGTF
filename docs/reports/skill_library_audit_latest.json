@@ -1,0 +1,14 @@
+{
+ "schema": "dgtf.skill_library_audit.v1",
+ "at": "2026-12-01T15:22:45",
+ "rows_before": 22,
+ "rows_after": 22,
+ "removed": [],
+ "duplicate_groups": 0,
+ "status_counts": {
+  "active": 15,
+  "candidate": 3,
+  "retired": 4
+ },
+ "backup": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\skills.bak_20261201_152245"
+}

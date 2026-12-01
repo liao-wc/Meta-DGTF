@@ -76,8 +76,9 @@ def propose(name: str, goal_pattern: str = "", steps=None, tools=None,
     with _LOCK:
         rows = _load()
         for r in rows:
-            if r.get("signature") == sig and r.get("status") != "retired":
-                return {"ok": True, "skill": r, "deduplicated": True}
+            if r.get("signature") == sig:
+                return {"ok": True, "skill": r, "deduplicated": True,
+                        "retired_duplicate": r.get("status") == "retired"}
         sid = "skill-" + uuid.uuid4().hex[:10]
         rec = {"id": sid, "name": name, "signature": sig,
                "goal_pattern": str(goal_pattern or name)[:300],
