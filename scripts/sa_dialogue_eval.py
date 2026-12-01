@@ -173,6 +173,18 @@ def main() -> int:
         try: _f.unlink()
         except Exception: pass
 
+    _ln_file = ROOT / "docs" / "reports" / "_sa_line_eval.md"
+    _ln_file.parent.mkdir(parents=True, exist_ok=True)
+    _ln_file.write_text("L1\nL2\nL3\n", encoding="utf-8")
+    _rln = ask(sid, '把 docs/reports/_sa_line_eval.md 第 2 行改成 "L2-new"')
+    _ln_ok = bool(_rln.get("ok") and "L2-new" in _ln_file.read_text(encoding="utf-8"))
+    rows.append({"case": "line_edit", "pass": _ln_ok, "expect": "line 2 replaced",
+                 **(_rln or {})})
+    print(("PASS " if _ln_ok else "FAIL ") + "line_edit %.2fs %s/%s" % (
+        _rln.get("elapsed", 0), _rln.get("executor"), _rln.get("backend")), flush=True)
+    try: _ln_file.unlink()
+    except Exception: pass
+
     passed = sum(1 for x in rows if x.get("pass"))
     out = {"schema": "sa.dialogue_eval.v1", "ts": time.time(),
            "iso": time.strftime("%Y-%m-%dT%H:%M:%S"), "total": len(rows),

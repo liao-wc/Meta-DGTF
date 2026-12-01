@@ -272,6 +272,9 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _cmd = _safe_command_task(t)
     if _cmd is not None:
         return _cmd
+    _ln = _safe_line_edit_task(t)
+    if _ln is not None:
+        return _ln
     _fw = _safe_file_write_task(t)
     if _fw is not None:
         return _fw
@@ -485,6 +488,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|(?:回滚|撤销|恢复).*[\w./\-]+\.(?:md|py|json|txt|yaml|yml|js|ts|css|html)"
     r"|(?:内存|CPU|处理器|磁盘|硬盘|进程数|多少进程|现在几点|当前时间|今天几号)"
     r"|(?:新建|创建|追加).*[\w./\-]+\.(?:md|txt|json|py|yaml|yml|toml|cfg|log|csv)"
+    r"|第\s*\d+\s*行.*(?:改成|改为|替换|插入|添加).*\.(?:md|py|json|txt|yaml|yml|js|ts|css|html)"
     r"|[\w./\-]+\.(?:md|py|json|txt|yaml|yml).*(?:改成|改为|替换为|替换成)",
     re.S)
 
@@ -1054,3 +1058,58 @@ def _multi_file_edit_task(text: str):
             "backend": "local_edit", "detail": "multi_file_edit",
             "files": [str(p.relative_to(_root())) for p, _ in done],
             "backups": [str(b.relative_to(_root())) for _, b in done]}
+
+def _safe_line_edit_task(text: str):
+    """Replace or insert at a specific 1-based line, with backup."""
+    import re
+    import time as _t
+    t = str(text or "").strip()
+    if not t or "行" not in t:
+        return None
+    if not any(k in t for k in ("改成", "改为", "替换为", "插入", "添加")):
+        return None
+    mf = re.search(r"([\w./\\-]+\.(?:md|py|json|txt|yaml|yml|toml|cfg|log|js|ts|css|html))", t)
+    ml = re.search(r"第\s*(\d+)\s*行", t)
+    if not mf or not ml:
+        return None
+    p = _safe_path(mf.group(1))
+    if p is None or not p.is_file():
+        return {"ok": False, "backend": "local_edit",
+                "error": "file_not_found:" + mf.group(1)}
+    quoted = re.findall(r"[\"“'']([^\"“”'']{1,500})[\"“”'']", t)
+    if not quoted:
+        return {"ok": False, "backend": "local_edit", "error": "content_required"}
+    new_line = quoted[-1]
+    n = int(ml.group(1))
+    try:
+        raw = p.read_text(encoding="utf-8", errors="replace")
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "backend": "local_edit",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
+    lines = raw.splitlines()
+    insert = any(k in t for k in ("插入", "添加"))
+    if insert:
+        if not (0 <= n <= len(lines)):
+            return {"ok": False, "backend": "local_edit", "error": "line_out_of_range"}
+        lines.insert(n, new_line)
+        action = "插入"
+    else:
+        if not (1 <= n <= len(lines)):
+            return {"ok": False, "backend": "local_edit", "error": "line_out_of_range"}
+        lines[n - 1] = new_line
+        action = "替换"
+    bdir = _root() / "dgtf_memory" / "backups" / "file_edit"
+    bdir.mkdir(parents=True, exist_ok=True)
+    bak = bdir / ("%s_%s" % (_t.strftime("%Y%m%d_%H%M%S"), p.name))
+    try:
+        bak.write_text(raw, encoding="utf-8")
+        p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "backend": "local_edit",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
+    return {"ok": True,
+            "answer": "已%s %s 第 %d 行；备份 %s" % (
+                action, p.name, n, str(bak.relative_to(_root()))),
+            "backend": "local_edit", "detail": "line_edit",
+            "path": str(p.relative_to(_root())),
+            "backup": str(bak.relative_to(_root()))}

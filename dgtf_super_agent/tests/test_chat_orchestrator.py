@@ -324,3 +324,18 @@ def test_multi_file_edit_all_or_nothing():
         for f in (a, b):
             try: f.unlink()
             except Exception: pass
+
+def test_line_edit_replace_and_insert():
+    import uuid
+    name = '_line_test_%s.md' % uuid.uuid4().hex[:8]
+    dst = co._root() / 'dgtf_memory' / name
+    dst.write_text('L1\nL2\nL3\n', encoding='utf-8')
+    try:
+        r = co.try_local_task('把 dgtf_memory/%s 第 2 行改成 "L2-new"' % name)
+        assert r and r['ok'] and 'L2-new' in dst.read_text(encoding='utf-8')
+        r2 = co.try_local_task('在 dgtf_memory/%s 第 1 行后插入 "L1-insert"' % name)
+        assert r2 and r2['ok'] and 'L1-insert' in dst.read_text(encoding='utf-8')
+        assert r2.get('backup')
+    finally:
+        try: dst.unlink()
+        except Exception: pass
