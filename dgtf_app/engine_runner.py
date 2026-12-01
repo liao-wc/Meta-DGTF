@@ -1250,6 +1250,8 @@ def _finalize(task: dict, final: str) -> None:
       其他保留原保存的值」）—— 见 `_clear_cli_after_run`。放在最后，
       归档里已经用掉了这一次的值，清不清都不影响本次结果。
     """
+    if final == "cancelled" and task.get("_cancel_finalized"):
+        return
     sync_live_log(task)
     _archive(task, final)
     # ★ 归档之后再写旁路（归档会确定 output_name）
@@ -1285,6 +1287,30 @@ def _clear_cli_after_run(task: dict) -> None:
         traceback.print_exc()
 
 
+def _cancel_watchdog(tid: str, wait_s: float = 4.0) -> None:
+    """If the run thread does not settle after kill, force cancelled state."""
+    import threading as _th
+    import time as _t
+
+    def _watch():
+        _t.sleep(max(0.5, float(wait_s)))
+        with _tasks_lock:
+            task = _tasks.get(tid)
+            if not task or str(task.get("status") or "") not in ("running", "queued"):
+                return
+            task["status"] = "cancelled"
+            task["cancelled"] = True
+            task["ended_at"] = _t.time()
+            task["error"] = task.get("error") or "已手动终止"
+            task["_cancel_finalized"] = True
+        try:
+            _finalize(task, "cancelled")
+        except Exception:  # noqa: BLE001
+            pass
+
+    _th.Thread(target=_watch, daemon=True, name="task-cancel-watch").start()
+
+
 def cancel_task(tid: str) -> bool:
     """手动终止：杀进程树，并把「已跑到的部分」落成部分产物（由 _run 收尾完成）。"""
     pid = None
@@ -1310,6 +1336,7 @@ def cancel_task(tid: str) -> bool:
                 os.kill(pid, 15)
         except Exception:  # noqa: BLE001
             pass
+    _cancel_watchdog(tid)
     return True
 
 
