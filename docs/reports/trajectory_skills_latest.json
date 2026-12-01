@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.trajectory_skills.v1",
- "at": "2026-12-01T15:28:49",
+ "at": "2026-12-01T15:31:16",
  "iterations_considered": 11,
  "derived": [
   {
@@ -70,14 +70,14 @@
     ],
     "created": 1795436037.605285,
     "updated": "2026-11-23T20:13:57",
-    "last_used": 1795436043.025669,
+    "last_used": 1796110231.0594707,
     "last_validation": {
      "passed": true,
      "note": "live E2E evidence",
      "at": "2026-11-23T20:13:57"
     },
     "promoted_at": "2026-11-23T20:13:57",
-    "use_count": 1
+    "use_count": 2
    },
    {
     "id": "skill-06b870ea6d",
@@ -117,14 +117,14 @@
     ],
     "created": 1795439803.6248045,
     "updated": "2026-11-23T23:14:50",
-    "last_used": 1796109983.3174171,
+    "last_used": 1796110231.3889313,
     "last_validation": {
      "passed": true,
      "note": "host scan completed",
      "at": "2026-11-23T23:14:50"
     },
     "promoted_at": "2026-11-23T21:16:45",
-    "use_count": 168
+    "use_count": 171
    },
    {
     "id": "skill-5942114588",
@@ -159,14 +159,14 @@
     ],
     "created": 1795441354.5170383,
     "updated": "2026-11-23T21:48:52",
-    "last_used": 1796109983.3920827,
+    "last_used": 1796110231.2228625,
     "last_validation": {
      "passed": true,
      "note": "code map scan",
      "at": "2026-11-23T21:48:52"
     },
     "promoted_at": "2026-11-23T21:42:42",
-    "use_count": 172
+    "use_count": 176
    },
    {
     "id": "skill-e79448ffc4",
@@ -200,14 +200,14 @@
     ],
     "created": 1795441715.7145226,
     "updated": "2026-11-23T21:48:44",
-    "last_used": 1796109982.9379525,
+    "last_used": 1796110230.7215707,
     "last_validation": {
      "passed": true,
      "note": "project map scan",
      "at": "2026-11-23T21:48:44"
     },
     "promoted_at": "2026-11-23T21:48:35",
-    "use_count": 170
+    "use_count": 173
    },
    {
     "id": "skill-0c8f02803b",
@@ -249,14 +249,14 @@
     ],
     "created": 1795442012.4282951,
     "updated": "2026-11-23T21:54:08",
-    "last_used": 1796109980.1941524,
+    "last_used": 1796110230.3268237,
     "last_validation": {
      "passed": true,
      "note": "deep module governor",
      "at": "2026-11-23T21:54:08"
     },
     "promoted_at": "2026-11-23T21:53:47",
-    "use_count": 5
+    "use_count": 7
    },
    {
     "id": "skill-9b19d5921c",
@@ -314,13 +314,14 @@
     ],
     "created": 1795450784.8009088,
     "updated": "2026-11-24T00:19:49",
-    "last_used": 0,
+    "last_used": 1796110230.198972,
     "last_validation": {
      "passed": true,
      "note": "real repair",
      "at": "2026-11-24T00:19:49"
     },
-    "promoted_at": "2026-11-24T00:19:49"
+    "promoted_at": "2026-11-24T00:19:49",
+    "use_count": 1
    },
    {
     "id": "skill-e3650c7c5d",
@@ -461,14 +462,14 @@
     ],
     "created": 1796103156.9129357,
     "updated": "2026-12-01T13:34:07",
-    "last_used": 1796109981.4521992,
+    "last_used": 1796110230.7011235,
     "last_validation": {
      "passed": true,
      "note": "rule skill real-project check #2",
      "at": "2026-12-01T13:34:07"
     },
     "promoted_at": "2026-12-01T13:34:07",
-    "use_count": 3
+    "use_count": 4
    },
    {
     "id": "skill-97becb13b9",
@@ -634,14 +635,14 @@
     ],
     "created": 1796103896.8897808,
     "updated": "2026-12-01T13:45:04",
-    "last_used": 1796109982.4320247,
+    "last_used": 1796110230.7991025,
     "last_validation": {
      "passed": true,
      "note": "trajectory rollback check #2",
      "at": "2026-12-01T13:45:04"
     },
     "promoted_at": "2026-12-01T13:45:04",
-    "use_count": 4
+    "use_count": 5
    },
    {
     "id": "skill-d399bae8b1",
@@ -674,14 +675,14 @@
     ],
     "created": 1796107152.8554544,
     "updated": "2026-12-01T15:21:33",
-    "last_used": 1796109983.4452198,
+    "last_used": 1796110230.1493614,
     "last_validation": {
      "passed": true,
      "note": "local tools",
      "at": "2026-12-01T15:21:33"
     },
     "promoted_at": "2026-12-01T15:21:33",
-    "use_count": 7
+    "use_count": 8
    },
    {
     "id": "skill-06ef5b4039",
@@ -743,14 +744,14 @@
     ],
     "created": 1796108673.3068013,
     "updated": "2026-12-01T15:16:54",
-    "last_used": 1796109982.8416436,
+    "last_used": 1796110230.8714507,
     "last_validation": {
      "passed": true,
      "note": "validated lesson clean check #2",
      "at": "2026-12-01T15:16:54"
     },
     "promoted_at": "2026-12-01T15:16:54",
-    "use_count": 10
+    "use_count": 12
    },
    {
     "id": "skill-e1e9b8ef5a",
@@ -810,14 +811,14 @@
     ],
     "created": 1796108673.4162798,
     "updated": "2026-12-01T15:16:54",
-    "last_used": 1796109981.1150622,
+    "last_used": 1796110230.60098,
     "last_validation": {
      "passed": true,
      "note": "validated lesson clean check #2",
      "at": "2026-12-01T15:16:54"
     },
     "promoted_at": "2026-12-01T15:16:54",
-    "use_count": 2
+    "use_count": 3
    },
    {
     "id": "skill-066ec9861b",
@@ -846,8 +847,8 @@
     ],
     "created": 1796108673.5520034,
     "updated": "2026-12-01T15:16:54",
-    "last_used": 1796109982.7217338,
-    "use_count": 7,
+    "last_used": 1796110231.2691858,
+    "use_count": 10,
     "last_validation": {
      "passed": true,
      "note": "validated lesson clean check #2",

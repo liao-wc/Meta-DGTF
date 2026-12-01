@@ -168,16 +168,22 @@ def retrieve(goal: str, limit: int = 3) -> list:
     toks = _tokens(goal)
     scored = []
     for r in rows:
+        rel = len(toks & _tokens(
+            str(r.get("name") or "") + " "
+            + str(r.get("goal_pattern") or "") + " "
+            + " ".join(r.get("steps") or [])))
         score = 4 if r.get("status") == "active" else 1
-        score += len(toks & _tokens(r.get("name")))
-        score += len(toks & _tokens(r.get("goal_pattern")))
-        score += len(toks & _tokens(" ".join(r.get("steps") or []))) * 0.5
+        score += rel * 2
         score += min(3, int(r.get("success_count") or 0))
-        if score > 0:
-            scored.append((score, r))
-    scored.sort(key=lambda x: (-x[0], -float(x[1].get("last_used") or 0)))
-    out = [r for _, r in scored[:max(1, int(limit or 3))]]
-    return out
+        scored.append((rel, score, r))
+    if toks:
+        # 只返回与目标真实相关的技能；没有就直接返回空，避免 active 状态污染提示。
+        scored = [x for x in scored if x[0] > 0]
+        if not scored:
+            return []
+    scored.sort(key=lambda x: (-x[0], -x[1],
+                               -float(x[2].get("last_used") or 0)))
+    return [r for _, _, r in scored[:max(1, int(limit or 3))]]
 
 
 def mark_used(skill_id: str) -> None:

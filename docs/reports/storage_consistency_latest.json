@@ -27,9 +27,7 @@
  },
  "app": {
   "ok": true,
-  "warnings": [
-   "storage_consistency"
-  ]
+  "warnings": []
  },
  "ok": true
 }
