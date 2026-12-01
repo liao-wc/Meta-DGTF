@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.297"
+APP_VERSION = "2.16.299"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1833,6 +1833,20 @@ def _autopilot_failure_lessons():
         return {"ok": False, "error": str(exc)[:300]}
 
 
+def _autopilot_team_reap():
+    """周期清算长期无进展的团队任务，防止 stale 任务污染守护健康。"""
+    import time as _t_tr
+    try:
+        from dgtf_super_agent.src import team_tasks as _tt_tr
+        out = _tt_tr.reap_stale(None, max_age_s=1800.0)
+        _AUTOPILOT["last_team_reap"] = _t_tr.time()
+        return out
+    except Exception as exc:  # noqa: BLE001
+        _AUTOPILOT["last_error"] = "team_reap: %s: %s" % (
+            type(exc).__name__, str(exc)[:200])
+        return {"ok": False, "error": str(exc)[:300]}
+
+
 def _autopilot_learning_report():
     """autopilot 周期生成本地学习闭环报告产物。"""
     import subprocess as _sp_lrep
@@ -2102,6 +2116,12 @@ def _autopilot_cycle(force=False):
         _pc_ap = _autopilot_project_coverage()
         if not _pc_ap.get("ok"):
             _guard_actions.append("项目覆盖刷新失败")
+    # 团队任务 stale 清理：周期执行（默认30分钟）
+    if (now - float(_AUTOPILOT.get("last_team_reap") or 0)
+            > float(cfg.get("team_reap_every") or 1800)):
+        _tr = _autopilot_team_reap()
+        if not _tr.get("ok"):
+            _guard_actions.append("团队任务 stale 清理失败")
     # 学习闭环报告：周期生成（默认1小时）
     if (now - float(_AUTOPILOT.get("last_learning_report") or 0)
             > float(cfg.get("learning_report_every") or 3600)):
@@ -2177,6 +2197,7 @@ def _autopilot_status():
         "last_lesson_promote": _AUTOPILOT.get("last_lesson_promote") or 0,
         "last_lesson_remediation": _AUTOPILOT.get("last_lesson_remediation") or 0,
         "last_learning_report": _AUTOPILOT.get("last_learning_report") or 0,
+        "last_team_reap": _AUTOPILOT.get("last_team_reap") or 0,
         "low_balance_warn": bool(_AUTOPILOT.get("low_balance_warn")),
         "low_balance_stop": bool(_AUTOPILOT.get("low_balance_stop")),
         "balance_cny": _AUTOPILOT.get("balance_cny"),
@@ -2260,6 +2281,8 @@ def _autopilot_action(action, data=None):
     if action == "project_coverage":
         return {"ok": True, "action": action,
                 "result": _autopilot_project_coverage()}
+    if action == "team_reap":
+        return {"ok": True, "action": action, "result": _autopilot_team_reap()}
     if action == "learning_report":
         return {"ok": True, "action": action,
                 "result": _autopilot_learning_report()}
@@ -32852,6 +32875,10 @@ _VERIFIED_CACHE_TTL_H = 168.0
 
 def _task_fast_lane_start(question: str, opts: dict):
     """Try deterministic fast lane; return response payload or None."""
+    # mock 任务用于结构/模式契约自测，必须走完整 mode 解析；
+    # 否则 fast_lane 会短路掉 T3「auto→道生」链路，造成假失败。
+    if (opts or {}).get("mock"):
+        return None
     try:
         from dgtf_app.task_fast_lane import answer as _fast_ans
         _fa = _fast_ans(question)

@@ -264,13 +264,14 @@ def _wait_local_ready(proc=None, timeout=45.0, url=None, poll_s=2.0,
         pid = _repair_meta_pid()
         pid_source = "meta" if pid else "none"
     streak = restarts = 0
+    streak_pid = 0          # 连续 ready 期间的进程身份（PID 变了就重新计数）
     last_status = "unknown"
     last_uptime = None
 
     def _detail(outcome, **kw):
         d = {"outcome": outcome, "pid": pid, "pid_source": pid_source,
-             "ready_streak": streak, "restarts": restarts,
-             "last_status": last_status,
+             "ready_streak": streak, "streak_pid": streak_pid,
+             "restarts": restarts, "last_status": last_status,
              "elapsed_s": round(time.time() - t0, 1)}
         d.update(kw)
         return d
@@ -292,10 +293,20 @@ def _wait_local_ready(proc=None, timeout=45.0, url=None, poll_s=2.0,
                 return False, _detail("crashed", exit_code=rc,
                                       detail="修复进程已退出（崩溃）")
         elif pid and not _pid_alive(pid):
-            return False, _detail("crashed",
-                                  detail="修复进程 PID %d 已退出" % pid)
+            # 观察模式下 meta 可能已被另一个修复流程更新：先看新 PID，
+            # 只有确实没有存活的新进程才判崩溃。
+            fresh = _repair_meta_pid()
+            if fresh and fresh != pid and _pid_alive(fresh):
+                restarts += 1
+                pid, pid_source = fresh, "meta"
+                streak = 0
+                streak_pid = 0
+            else:
+                return False, _detail("crashed",
+                                      detail="修复进程 PID %d 已退出" % pid)
         if port and not _port_open(port):
             streak = 0
+            streak_pid = 0
             last_status = "port_closed"
             time.sleep(min(poll_s, max(0.2, remain)))
             continue
@@ -308,27 +319,50 @@ def _wait_local_ready(proc=None, timeout=45.0, url=None, poll_s=2.0,
                 uptime = float(data.get("uptime_sec"))
             except (TypeError, ValueError):
                 uptime = None
+            # 当前服务进程身份：spawn 的进程用 Popen.pid（不会变）；观察模式
+            # 每次都重读 meta，运行中 PID 变了才能被发现。
+            if proc is not None:
+                cur_pid = int(getattr(proc, "pid", 0) or 0)
+            else:
+                cur_pid = _repair_meta_pid() or pid
+                if cur_pid:
+                    pid, pid_source = cur_pid, "meta"
+            if not cur_pid:
+                cur_pid = _repair_meta_pid()
+                if cur_pid:
+                    pid, pid_source = cur_pid, "meta"
+            restarted = False
             if (last_uptime is not None and uptime is not None
                     and uptime + 1.0 < last_uptime):
                 restarts += 1          # uptime 回退 = 进程重启过
-                streak = 0
-                pid, pid_source = 0, "none"
+                restarted = True
             last_uptime = uptime
             alive = True
             if proc is not None:
                 alive = proc.poll() is None
-            elif pid:
-                alive = _pid_alive(pid)
+            elif cur_pid:
+                alive = _pid_alive(cur_pid)
             if not alive:
-                restarts += 1          # PID 变了 = 崩溃后被重新拉起
+                restarts += 1          # 进程已退出 = 崩溃
                 streak = 0
+                streak_pid = 0
                 pid, pid_source = 0, "none"
+            elif restarted:
+                # 重启后的第一次 ready 不能续接旧进程的连续计数。
+                streak = 1
+                streak_pid = cur_pid
             else:
-                streak += 1
+                if streak_pid and cur_pid and streak_pid != cur_pid:
+                    restarts += 1      # PID 变了 = 崩溃后被重新拉起
+                    streak = 1
+                else:
+                    streak += 1
+                streak_pid = cur_pid
             if streak >= need:
                 return True, _detail("ready")
         else:
             streak = 0
+            streak_pid = 0
         time.sleep(min(poll_s, max(0.2, remain)))
 
 

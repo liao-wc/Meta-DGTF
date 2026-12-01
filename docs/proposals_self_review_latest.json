@@ -1,6 +1,6 @@
 {
  "ok": true,
- "ts": 1796121161.7464952,
+ "ts": 1796128108.9083562,
  "pending": 0,
  "pending_observations": 0,
  "total": 278,
@@ -9,7 +9,8 @@
   "superseded": 38,
   "applied": 18,
   "rejected": 25,
-  "failed": 3,
+  "confirmed": 2,
+  "failed": 1,
   "closed": 78
  },
  "closed": 78,

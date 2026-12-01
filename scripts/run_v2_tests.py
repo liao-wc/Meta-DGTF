@@ -66,6 +66,28 @@ def _child_env(require_replay: bool) -> dict:
     return env
 
 
+def _run_capture(argv, cwd, env, timeout):
+    """Capture output through a temp file, not a pipe.
+
+    Subprocesses that spawn daemon children can keep a pipe open after the
+    direct child exits; subprocess.run(timeout)'s post-kill communicate() then
+    waits forever. A file handle has no such EOF dependency.
+    """
+    import tempfile
+    timed_out = False
+    cp = None
+    with tempfile.TemporaryFile(mode="w+b") as f:
+        try:
+            cp = subprocess.run(
+                argv, cwd=cwd, env=env, stdout=f,
+                stderr=subprocess.STDOUT, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+        f.seek(0)
+        out = f.read().decode("utf-8", "replace")
+    return cp, out, timed_out
+
+
 def _classify(rc: int, out: str):
     """返回 (ok, checks, skips, fail_lines, reason)。"""
     fail_lines = [ln.strip() for ln in out.splitlines() if FAIL_LINE_RE.match(ln)]
@@ -114,16 +136,13 @@ def main(argv=None) -> int:
     t_all = time.time()
     for f in files:
         t0 = time.time()
-        try:
-            cp = subprocess.run(
-                [sys.executable, str(f)], cwd=str(ROOT), env=env,
-                capture_output=True, text=True, encoding="utf-8",
-                errors="replace", timeout=args.timeout)
-            out = (cp.stdout or "") + "\n" + (cp.stderr or "")
-            ok, checks, skips, fail_lines, reason = _classify(cp.returncode, out)
-        except subprocess.TimeoutExpired:
+        cp, out, timed_out = _run_capture(
+            [sys.executable, str(f)], ROOT, env, args.timeout)
+        if timed_out:
             ok, checks, skips, fail_lines, reason = False, 0, 0, [], "timeout %.0fs" % args.timeout
-            out = ""
+        else:
+            ok, checks, skips, fail_lines, reason = _classify(
+                cp.returncode if cp is not None else -1, out)
         total_checks += checks
         total_skips += skips
         tag = "PASS" if ok else "FAIL"

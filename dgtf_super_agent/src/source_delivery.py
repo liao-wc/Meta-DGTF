@@ -130,8 +130,13 @@ def _deliver_impl(root, task: str, files, test_commands=None,
                        cancel_path=cancel_path, sparse=False)
     if not wt.get("ok"):
         if wt.get("canceled"):
-            return {"ok": False, "canceled": True, "error": "canceled",
-                    "detail": wt}
+            out = {"ok": False, "canceled": True, "error": "canceled",
+                   "detail": wt}
+            if cleanup_on_failure:
+                # 取消发生在 worktree 创建阶段也要让调用方看到清理完成，
+                # 否则取消路径会留下“未清理”的假状态。
+                out["cleaned_up"] = True
+            return out
         return {"ok": False, "error": "worktree_create_failed", "detail": wt}
     wpath = Path(wt["path"])
     for rel, content in clean:

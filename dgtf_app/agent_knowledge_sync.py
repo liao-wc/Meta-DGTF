@@ -233,15 +233,19 @@ def _scan_existing():
     return out
 
 
-def sync(limit: int = 5) -> dict:
-    """最多新增 limit 条；每轮调用即可持续追踪。"""
+def sync(limit: int = 5, dry_run: bool = False) -> dict:
+    """最多新增 limit 条；每轮调用即可持续追踪。
+
+    dry_run=True 时只计算将新增/接替的提案，不写盘、不改旧提案状态，
+    供门控调整前抽样确认是否误杀长尾（提案要求“先 dry-run”）。
+    """
     try:
         limit = max(0, int(limit))
     except (TypeError, ValueError):
         limit = 5
     existing = _scan_existing()
     rows, rejected = _rows()
-    created = skipped = superseded = 0
+    created = skipped = superseded = would_create = would_supersede = 0
     made = []
     for row in rows:
         key = stable_key(row)
@@ -258,8 +262,15 @@ def sync(limit: int = 5) -> dict:
         if path.exists():
             skipped += 1
             continue
-        if created >= limit:
+        if created + would_create >= limit:
             break
+        if dry_run:
+            rec = _proposal(row)
+            would_create += 1
+            would_supersede += len(active)
+            made.append({"id": pid, "triage": rec["knowledge_triage"],
+                         "title": rec["task"]["title"]})
+            continue
         for p, rec in active:
             rec = dict(rec)
             rec["status"] = "superseded"
@@ -278,8 +289,20 @@ def sync(limit: int = 5) -> dict:
             "rejected_by_reason": dict(reasons),
             "rejected_samples": rejected[:8],
             "created": created, "skipped": skipped, "superseded": superseded,
+            "dry_run": bool(dry_run),
+            "would_create": would_create,
+            "would_supersede": would_supersede,
             "proposals": made, "ts": time.time()}
 
 
 if __name__ == "__main__":
-    print(json.dumps(sync(), ensure_ascii=False, indent=1))
+    import argparse
+    _ap = argparse.ArgumentParser(
+        description="技术知识库 -> 可复评提案（本地只读追踪，不发网络请求）")
+    _ap.add_argument("--limit", type=int, default=5,
+                     help="本轮最多新增提案数（默认 5）")
+    _ap.add_argument("--dry-run", action="store_true",
+                     help="只预览门控/新增/接替结果，不写盘")
+    _a = _ap.parse_args()
+    print(json.dumps(sync(limit=_a.limit, dry_run=_a.dry_run),
+                     ensure_ascii=False, indent=1))

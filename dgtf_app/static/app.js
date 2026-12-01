@@ -2034,9 +2034,35 @@ function showSaHistoryOptions() {
 }
 
 
+function _saShowHistoryLoading(sid) {
+  try {
+    const _all = (saHistoryRows || []).concat(saHistoryDshRows || []);
+    const _row = _all.find(function (x) { return String((x || {}).id || '') === String(sid); }) || {};
+    const _title = String(_row.title || _row.last_task || sid || '历史会话');
+    if (typeof dshMode !== 'undefined' && dshMode) {
+      try { toggleDshMode(false, true); } catch (_) {}
+    }
+    const rl = document.querySelector('#runlog');
+    const body = document.querySelector('#runlog-body');
+    if (rl) rl.classList.remove('hidden', 'fading');
+    document.body.classList.remove('stage-empty');
+    document.body.classList.add('stage-run');
+    const q = document.querySelector('#rl-question');
+    if (q) q.textContent = _title;
+    const meta = document.querySelector('#rl-meta');
+    if (meta) meta.textContent = '历史会话载入中…';
+    const bd = document.querySelector('#rl-badge');
+    if (bd) { bd.className = 'badge running'; bd.textContent = '载入中'; }
+    if (body) {
+      body.innerHTML = '<div class="rl-lane rl-boot"><div class="rl-lane-head">正在载入历史会话…</div>'
+        + '<div class="rl-line"><span class="rl-txt">' + esc(_title) + '</span></div></div>';
+    }
+  } catch (_) {}
+}
 function loadSaHistory(sid) {
   sid = String(sid || '').trim();
   if (!sid) return;
+  _saShowHistoryLoading(sid);
   historyView.sa = true;
   try { if (typeof showHistoryBack === 'function') showHistoryBack('sa', true); } catch (_) {}
   dgtfAgentSession = sid;
@@ -5451,14 +5477,14 @@ async function loadDgtfAgentTrace(sidArg) {
   try { window.__saCurrentSid = sid; } catch (_) {}
   /* 视图标题优先显示 run id（取该会话最近一次运行），没有则回退会话 id。 */
   const _sidTitle = document.getElementById('rl-question');
-  if (_sidTitle) _sidTitle.textContent = sid;
+  if (_sidTitle && !String(_sidTitle.textContent || '').trim()) _sidTitle.textContent = sid;
   try {
-    let _hist = [];
-    try {
-      const _dh = await api('/api/agent/sessions/' + encodeURIComponent(sid));
-      _hist = (_dh && _dh.history) || [];
-    } catch (_) {}
-    const d = await api('/api/agent/sessions/' + encodeURIComponent(sid) + '/trace');
+    /* 历史与 trace 并行拉取：两者互不依赖，串行会让点击后多等一轮往返。 */
+    const _histP = api('/api/agent/sessions/' + encodeURIComponent(sid))
+      .catch(function () { return null; });
+    const _traceP = api('/api/agent/sessions/' + encodeURIComponent(sid) + '/trace');
+    const [_dh, d] = await Promise.all([_histP, _traceP]);
+    const _hist = (_dh && _dh.history) || [];
     const events = (d && d.events) || [];
     const _ridHist = _hist.length
       ? String((_hist[_hist.length - 1] || {}).run_id || '') : '';

@@ -161,3 +161,31 @@ def block(root, task_id, owner, error="", expected_revision=None) -> dict:
     t["revision"] = int(t.get("revision") or 0) + 1
     _save(root, obj)
     return {"ok": True, "task": dict(t)}
+
+def reap_stale(root=None, max_age_s: float = 1800.0) -> dict:
+    """Mark stale pending/claimed tasks blocked so they stop poisoning health.
+
+    Completed tasks are kept as audit history. Reaped tasks keep error evidence
+    instead of being deleted.
+    """
+    now = time.time()
+    limit = max(60.0, float(max_age_s or 1800.0))
+    reaped = []
+    with _LOCK:
+        obj = _load(root)
+        for t in obj.get("tasks") or []:
+            st = str(t.get("status") or "")
+            if st not in ("pending", "claimed"):
+                continue
+            ts = float(t.get("updated") or t.get("created") or 0)
+            if ts and now - ts <= limit:
+                continue
+            t["status"] = "blocked"
+            t["error"] = "stale_reaped: no progress > %ss" % int(limit)
+            t["updated"] = now
+            t["revision"] = int(t.get("revision") or 0) + 1
+            reaped.append({"id": t.get("id"), "title": t.get("title"),
+                           "owner": t.get("owner"), "age_s": round(now - ts, 1)})
+        if reaped:
+            _save(root, obj)
+    return {"ok": True, "reaped": len(reaped), "items": reaped[:20]}
