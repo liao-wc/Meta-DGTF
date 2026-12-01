@@ -83,6 +83,9 @@ def answer_relevance(question: str, answer: str) -> tuple:
     if len(ens) >= 2:
         hits = sum(1 for w in set(ens) if w in a.lower())
         if hits == 0:
+            # 中文翻译式回答可以合理覆盖英文问题，不因缺英文原词误杀。
+            if re.search(r"[\u4e00-\u9fff]", a):
+                return True, "translated_ok"
             return False, "missing_en_terms:" + ",".join(sorted(set(ens))[:4])
     return True, "ok"
 
@@ -318,6 +321,9 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _cs = _code_search_task(t)
     if _cs is not None:
         return _cs
+    _jsonr = _safe_json_read_task(t)
+    if _jsonr is not None:
+        return _jsonr
     _fops = _safe_file_ops_task(t)
     if _fops is not None:
         return _fops
@@ -540,6 +546,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|(?:写|生成|起草|撰写|整理).*(?:保存|写入|写到|保存到|新建|输出到).*\.(?:md|txt|json|py|yaml|yml|csv)"
     r"|(?:比较|对比|差异|区别|diff).*\.(?:md|py|json|txt|yaml|yml|js|ts|css|html|csv).*\.(?:md|py|json|txt|yaml|yml|js|ts|css|html|csv)"
     r"|(?:复制|拷贝|copy|重命名|改名|rename|新建目录|创建目录|mkdir)"
+    r"|(?:读取|查看|查询).*\.json.*(?:的|字段|键)"
     r"|[\w./\-]+\.(?:md|py|json|txt|yaml|yml).*(?:改成|改为|替换为|替换成)",
     re.S)
 
@@ -1398,3 +1405,46 @@ def _answer_self_check(question: str, answer: str, timeout: float = 8.0) -> bool
         + "\nCandidate: " + str(answer)[:1200])
     raw = _direct_remote_answer(prompt, max_tokens=6, timeout=timeout).lower()
     return "bad" not in raw
+
+
+def _safe_json_read_task(text: str):
+    """Read a nested field from a workspace JSON file."""
+    import json as _json
+    import re
+    t = str(text or "").strip()
+    if not t or ".json" not in t:
+        return None
+    if not any(k in t for k in ("读取", "查看", "查询", "取", "的字段")):
+        return None
+    mf = re.search(r"([\w./\\-]+\.json)", t)
+    if not mf:
+        return None
+    p = _safe_path(mf.group(1))
+    if p is None or not p.is_file():
+        return {"ok": False, "backend": "local_json",
+                "error": "file_not_found:" + mf.group(1)}
+    mkey = re.search(r"(?:的|字段|键|key)\s*[\"“'']?([A-Za-z0-9_./\\-]{1,120})[\"”'']?", t)
+    if not mkey:
+        return None
+    key = mkey.group(1).strip().strip(".")
+    try:
+        data = _json.loads(p.read_text(encoding="utf-8", errors="replace"))
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "backend": "local_json",
+                "error": "bad_json: %s" % str(exc)[:120]}
+    cur = data
+    for part in key.split("."):
+        if isinstance(cur, dict) and part in cur:
+            cur = cur[part]
+        elif isinstance(cur, list) and part.isdigit() and int(part) < len(cur):
+            cur = cur[int(part)]
+        else:
+            return {"ok": False, "backend": "local_json",
+                    "error": "field_not_found:" + key}
+    try:
+        shown = _json.dumps(cur, ensure_ascii=False)
+    except Exception:
+        shown = str(cur)
+    return {"ok": True, "answer": "%s = %s" % (key, shown[:3000]),
+            "backend": "local_json", "detail": "json_field",
+            "path": str(p.relative_to(_root())), "key": key}

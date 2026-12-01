@@ -70,7 +70,8 @@ def test_answer_relevance_guards():
     assert co.answer_relevance('"量子纠缠"是什么', '我不知道') [0] is False
     assert co.answer_relevance('1+1等于几', '二') [0] is False
     assert co.answer_relevance('1+1等于几', '2') [0] is True
-    assert co.answer_relevance('Python decorator 怎么用', '用 @ 语法') [0] is False
+    assert co.answer_relevance('Python decorator 怎么用', 'xyz')[0] is False
+    assert co.answer_relevance('Python decorator 怎么用', '用 @ 语法')[0] is True
 
 def test_local_task_readme_title():
     r = co.try_local_task('读取 README.md 第一行标题')
@@ -504,3 +505,36 @@ def test_self_check_retry(monkeypatch):
     assert r['ok']
     assert '递归' in r['answer']
     assert calls['n'] == 2
+
+def test_json_field_read():
+    import json, uuid
+    name = '_jsonread_%s.json' % uuid.uuid4().hex[:8]
+    dst = co._root() / 'dgtf_memory' / name
+    dst.write_text(json.dumps({'a': {'b': 42}}, ensure_ascii=False), encoding='utf-8')
+    try:
+        r = co.try_local_task('读取 dgtf_memory/%s 的 a.b' % name)
+        assert r and r['ok'] and r['backend'] == 'local_json'
+        assert '42' in r['answer']
+    finally:
+        try: dst.unlink()
+        except Exception: pass
+
+
+def test_json_field_missing():
+    import json, uuid
+    name = '_jsonread_%s.json' % uuid.uuid4().hex[:8]
+    dst = co._root() / 'dgtf_memory' / name
+    dst.write_text('{"a": 1}', encoding='utf-8')
+    try:
+        r = co.try_local_task('读取 dgtf_memory/%s 的 no.such' % name)
+        assert r and r['ok'] is False
+        assert 'field_not_found' in str(r.get('error'))
+    finally:
+        try: dst.unlink()
+        except Exception: pass
+
+def test_answer_relevance_accepts_chinese_translation():
+    ok, why = co.answer_relevance(
+        'Please explain recursion base case and caveats.',
+        '递归需要明确终止条件，并注意调用栈深度与性能代价。')
+    assert ok is True and why == 'translated_ok'
