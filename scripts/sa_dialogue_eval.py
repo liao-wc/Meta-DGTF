@@ -91,6 +91,21 @@ def main() -> int:
     run("code_search", '搜索 "_agent_local_chat_async_worker" 并说明它做什么。',
         lambda f: len(f.strip()) >= 8, "代码解释")
 
+    _edit_file = ROOT / "docs" / "reports" / "_sa_edit_eval.md"
+    _edit_file.parent.mkdir(parents=True, exist_ok=True)
+    _edit_file.write_text("alpha 原值\n", encoding="utf-8")
+    _r = ask(sid, '把 docs/reports/_sa_edit_eval.md 中的 "alpha" 改成 "beta"')
+    _ok = bool(_r.get("ok") and "已修改" in _r.get("final", "")
+               and "beta" in _edit_file.read_text(encoding="utf-8"))
+    rows.append({"case": "file_edit", "pass": _ok, "expect": "alpha→beta",
+                 **_r})
+    print(("PASS " if _ok else "FAIL ") + "file_edit %.2fs %s/%s" % (
+        _r.get("elapsed", 0), _r.get("executor"), _r.get("backend")), flush=True)
+    try:
+        _edit_file.unlink()
+    except Exception:
+        pass
+
     passed = sum(1 for x in rows if x.get("pass"))
     out = {"schema": "sa.dialogue_eval.v1", "ts": time.time(),
            "iso": time.strftime("%Y-%m-%dT%H:%M:%S"), "total": len(rows),

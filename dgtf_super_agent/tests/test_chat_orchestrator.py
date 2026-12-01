@@ -188,3 +188,30 @@ def test_code_search_remote_explain(monkeypatch):
                         lambda prompt, **k: '该函数负责本地对话 worker。')
     r = co.try_local_task('搜索 "_agent_local_chat_async_worker" 并说明它做什么')
     assert r and r['ok'] and r['backend'] == 'local_code_remote'
+
+def test_file_edit_exact_replace(tmp_path):
+    p = tmp_path / 'edit_test.md'
+    p.write_text('alpha 旧值\n', encoding='utf-8')
+    import shutil, uuid
+    dst = co._root() / 'dgtf_memory' / ('_edit_test_%s.md' % uuid.uuid4().hex[:8])
+    dst.write_text(p.read_text(encoding='utf-8'), encoding='utf-8')
+    try:
+        r = co.try_local_task('把 dgtf_memory/%s 中的 "alpha" 改成 "beta"' % dst.name)
+        assert r and r['ok'] and r['backend'] == 'local_edit'
+        assert dst.read_text(encoding='utf-8').startswith('beta')
+        assert r.get('backup')
+    finally:
+        try: dst.unlink()
+        except Exception: pass
+
+
+def test_file_edit_rejects_nonunique(tmp_path):
+    import uuid
+    dst = co._root() / 'dgtf_memory' / ('_edit_test_%s.md' % uuid.uuid4().hex[:8])
+    dst.write_text('x x\n', encoding='utf-8')
+    try:
+        r = co.try_local_task('把 dgtf_memory/%s 中的 "x" 改成 "y"' % dst.name)
+        assert r and r['ok'] is False
+    finally:
+        try: dst.unlink()
+        except Exception: pass

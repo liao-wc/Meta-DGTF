@@ -1,9 +1,9 @@
 {
  "schema": "sa.dialogue_eval.v1",
- "ts": 1796144648.4475806,
- "iso": "2026-12-02T01:04:08",
- "total": 11,
- "passed": 11,
+ "ts": 1796144821.9316008,
+ "iso": "2026-12-02T01:07:01",
+ "total": 12,
+ "passed": 12,
  "failed": 0,
  "ok": true,
  "rows": [
@@ -12,11 +12,11 @@
    "pass": true,
    "expect": "非空回答",
    "ok": true,
-   "final": "我能结合上下文连续对话，帮你解答问题、分析信息、处理文字任务，并在需要时调用工具完成具体操作。",
+   "final": "我可以帮你解答问题、分析信息、处理文本与代码、协助写作和决策，并结合上下文连续对话。",
    "executor": "sa_direct",
    "backend": "remote",
    "status": "done",
-   "elapsed": 1.83
+   "elapsed": 4.17
   },
   {
    "case": "memory_store",
@@ -27,7 +27,7 @@
    "executor": "sa_direct",
    "backend": "local_memory",
    "status": "done",
-   "elapsed": 0.49
+   "elapsed": 0.35
   },
   {
    "case": "multi_turn_memory",
@@ -38,7 +38,7 @@
    "executor": "sa_direct",
    "backend": "remote",
    "status": "done",
-   "elapsed": 1.63
+   "elapsed": 1.33
   },
   {
    "case": "local_file_title",
@@ -49,7 +49,7 @@
    "executor": "sa_tool",
    "backend": "local_fs",
    "status": "done",
-   "elapsed": 0.36
+   "elapsed": 0.72
   },
   {
    "case": "local_python_exec",
@@ -60,18 +60,18 @@
    "executor": "sa_tool",
    "backend": "local_exec",
    "status": "done",
-   "elapsed": 1.05
+   "elapsed": 0.79
   },
   {
    "case": "local_git",
    "pass": true,
    "expect": "git 输出",
    "ok": true,
-   "final": "位于分支 main\n您的分支领先 'origin/main' 共 867 个提交。\n  （使用 \"git push\" 来发布您的本地提交）\n\n尚未暂存以备提交的变更：\n  （使用 \"git add <文件>...\" 更新要提交的内容）\n  （使用 \"git restore <文件>...\" 丢弃工作区的改动）\n\t修改：     CHANGELOG.md\n\t修改：     PROJECT_LAYOUT.md\n\t修改：     README.md\n\t修改：     dgtf_app/README.md\n\t修改：     dgtf_app/server.py\n\t修改：     dgtf_app/static/app.js\n\t修改：     dgtf_app/static/index.html\n\t修改：     dgtf_engine/dgtf_v2/NAMING.md\n\t修改：     docs/PENDING_RELEASE.md\n\t修改：     docs/app_version_latest.json\n\t修改：     docs/file_integrity_latest.json\n\t修改：     docs/reports/failure_lesson_monitor_latest.json\n\t修改：     docs/reports/failure_lessons_latest.json\n\t修改：     docs/reports/learning_loop_report_latest.json\n\t修改：     docs/reports/learning_loop_report_latest.md\n\t修改：     docs/reports/lesson_remediation_latest.json\n\t修改：     docs/reports/project_learning_coverage_latest.json\n\t修改：     docs/reports/project_learning_snapshot_latest.json\n\t修改：     docs/reports/rule_skill_validation_latest.json\n\t修改：     docs/reports/rule_skills_latest.json\n\t修改：     docs/reports/trajectory_skills_latest.json\n\t修改：     docs/reports/validated_lesson_skills_latest.json\n\t修改：     docs/动态配置总览_20261031.md\n\t修改：     docs/能力与证据矩阵_20261030.md\n\t修改：     docs/项目状态快照_20261116.md\n\n未跟踪的文件:\n  （使用 \"git add <文件>...\" 以包含要提交的内容）\n\tdocs/releases/app-V2.16.333.md\n\tdocs/releases/app-V2.16.334.md\n\n修改尚未加入提交（使用 \"git add\" 和/或 \"git commit -a\"）",
+   "final": "位于分支 main\n您的分支领先 'origin/main' 共 868 个提交。\n  （使用 \"git push\" 来发布您的本地提交）\n\n尚未暂存以备提交的变更：\n  （使用 \"git add <文件>...\" 更新要提交的内容）\n  （使用 \"git restore <文件>...\" 丢弃工作区的改动）\n\t修改：     CHANGELOG.md\n\t修改：     PROJECT_LAYOUT.md\n\t修改：     README.md\n\t修改：     dgtf_app/README.md\n\t修改：     dgtf_app/server.py\n\t修改：     dgtf_app/static/index.html\n\t修改：     dgtf_engine/dgtf_v2/NAMING.md\n\t修改：     dgtf_super_agent/src/chat_orchestrator.py\n\t修改：     dgtf_super_agent/tests/test_chat_orchestrator.py\n\t修改：     docs/PENDING_RELEASE.md\n\t修改：     docs/app_version_latest.json\n\t修改：     docs/file_integrity_latest.json\n\t修改：     docs/reports/failure_lesson_monitor_latest.json\n\t修改：     docs/reports/failure_lessons_latest.json\n\t修改：     docs/reports/lesson_remediation_latest.json\n\t修改：     docs/reports/rule_skill_validation_latest.json\n\t修改：     docs/reports/rule_skills_latest.json\n\t修改：     docs/reports/trajectory_skills_latest.json\n\t修改：     docs/reports/validated_lesson_skills_latest.json\n\t修改：     docs/动态配置总览_20261031.md\n\t修改：     docs/能力与证据矩阵_20261030.md\n\t修改：     docs/项目状态快照_20261116.md\n\t修改：     scripts/sa_dialogue_eval.py\n\n未跟踪的文件:\n  （使用 \"git add <文件>...\" 以包含要提交的内容）\n\tdocs/releases/app-V2.16.335.md\n\n修改尚未加入提交（使用 \"git add\" 和/或 \"git commit -a\"）",
    "executor": "sa_tool",
    "backend": "local_exec",
    "status": "done",
-   "elapsed": 1.31
+   "elapsed": 1.0
   },
   {
    "case": "local_file_count",
@@ -82,7 +82,7 @@
    "executor": "sa_tool",
    "backend": "local_fs",
    "status": "done",
-   "elapsed": 0.34
+   "elapsed": 3.0
   },
   {
    "case": "local_find_file",
@@ -93,7 +93,7 @@
    "executor": "sa_tool",
    "backend": "local_fs",
    "status": "done",
-   "elapsed": 1.05
+   "elapsed": 1.23
   },
   {
    "case": "local_latest_file",
@@ -104,29 +104,40 @@
    "executor": "sa_tool",
    "backend": "local_fs",
    "status": "done",
-   "elapsed": 4.62
+   "elapsed": 3.94
   },
   {
    "case": "file_summary",
    "pass": true,
    "expect": "文件总结",
    "ok": true,
-   "final": "Meta-DGTF-道生三阶模型是一个开源（Apache-2.0）的单文件四层螺旋推理引擎（修行/研究/对撞/元）加 V2 三平面核心与本地 Web 工作台，当前版本 V2.4.5，强调可审计、可回放、可融合的产物，并附带完整的测试与验收证据。",
+   "final": "Meta-DGTF-道生三阶模型是一个单文件四层螺旋推理引擎（修行/研究/对撞/元）加 V2 三平面核心与本地 Web 工作台，当前版本 V2.4.5，采用 Apache-2.0 开源，可跑出可审计、可回放、可融合的产物。",
    "executor": "sa_tool",
    "backend": "local_file_remote",
    "status": "done",
-   "elapsed": 0.97
+   "elapsed": 1.46
   },
   {
    "case": "code_search",
    "pass": true,
    "expect": "代码解释",
    "ok": true,
-   "final": "根据搜索结果，`_agent_local_chat_async_worker` 是定义在 `dgtf_app/server.py` 第 6428 行的一个异步 worker 函数，主要用途如下：\n\n1. **作为线程/异步任务的目标函数**：在 `server.py` 第 6389 行和第 6984 行，它被作为 `target=` 参数传入（创建线程或异步任务时使用），说明它是后台执行聊天处理逻辑的入口函数。\n\n2. **处理本地 Agent 聊天**：从函数签名 `_agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id=\"\", ...)` 可以看出，它接收本地会话 ID（local_sid）、DSH 会话 ID（dsh_sid）、聊天文本（text）以及工单 ID（ticket_id）等参数，负责在后台异步处理一次本地 Agent 聊天请求。\n\n3. **入口打点用于可观测性**：根据 CHANGELOG（版本 2.11.243）和 `docs/releases/app-V2.11.243.md` 的记录，该函数入口会写入 `worker_start` 打点（包含 sid/job/dsh 信息），用于确认请求被受理后 worker 是否真正启动，便于排查和监控。\n\n4. **被测试与评估脚本引用**：在 `test_chat_orchestrator.py` 和 `sa_dialogue_eval.py` 中，它作为搜索/评估的目标关键词出现，用于验证本地任务编排（`try_local_task`）能否正确检索到该符号。\n\n综上，它是一个后台异步 worker 入口函数，负责执行本地 Agent 的聊天处理任务，并在启动时写入 `worker_start` 打点以便追踪任务是否真正开始运行。",
+   "final": "根据搜索结果，`_agent_local_chat_async_worker` 是定义在 `dgtf_app/server.py` 第 6428 行的一个**后台异步 worker 入口函数**，主要作用如下：\n\n1. **作为线程/异步任务的目标函数**\n   在 `server.py` 第 6389 行和第 6984 行，它被作为 `target=` 参数传入（创建线程或异步任务时使用），说明它是后台执行聊天处理逻辑的入口。\n\n2. **处理本地 Agent 聊天**\n   从函数签名 `_agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id=\"\", ...)` 可以看出，它接收本地会话 ID（local_sid）、DSH 会话 ID（dsh_sid）、聊天文本（text）以及工单 ID（ticket_id）等参数，负责在后台异步处理一次本地 Agent 聊天请求。\n\n3. **入口打点用于可观测性**\n   根据 CHANGELOG（版本 2.11.243）和 `docs/releases/app-V2.11.243.md` 的记录，该函数入口会写入 `worker_start` 打点（包含 sid/job/dsh 信息），用于确认请求被受理后 worker 是否真正启动，便于排查和监控。\n\n4. **被测试与评估脚本引用**\n   在 `test_chat_orchestrator.py` 和 `sa_dialogue_eval.py` 中，它作为搜索/评估的目标关键词出现，用于验证本地任务编排（`try_local_task`）能否正确检索到该符号。\n\n**综上**：它是一个后台异步 worker 入口函数，负责执行本地 Agent 的聊天处理任务，并在启动时写入 `worker_start` 打点以便追踪任务是否真正开始运行。",
    "executor": "sa_tool",
    "backend": "local_code_remote",
    "status": "done",
-   "elapsed": 3.95
+   "elapsed": 4.55
+  },
+  {
+   "case": "file_edit",
+   "pass": true,
+   "expect": "alpha→beta",
+   "ok": true,
+   "final": "已修改 _sa_edit_eval.md：alpha → beta（1 处）；备份 dgtf_memory\\backups\\file_edit\\20261202_010701__sa_edit_eval.md",
+   "executor": "sa_tool",
+   "backend": "local_edit",
+   "status": "done",
+   "elapsed": 1.83
   }
  ]
 }

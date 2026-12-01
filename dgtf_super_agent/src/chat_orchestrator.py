@@ -240,6 +240,9 @@ def try_local_task(text: str) -> dict:
     _cmd = _safe_command_task(t)
     if _cmd is not None:
         return _cmd
+    _edit = _safe_file_edit_task(t)
+    if _edit is not None:
+        return _edit
     _fs = _safe_fs_stats_task(t)
     if _fs is not None:
         return _fs
@@ -433,7 +436,9 @@ _LOCAL_EXEC_RE = re.compile(
     r"|(?:统计|数一下|计算|有多少).*(?:文件|个数|数量)"
     r"|最新.*(?:文件|md|json|py|txt)"
     r"|(?:查找|找出|搜索)\s*[：:]?\s*[\"']?[\w./\-]+\.(?:md|py|json|txt|yaml|yml)"
-    r"|(?:搜索|查找|找出|定位|grep)\s*[：:]?\s*[\"']?[A-Za-z_][\w\.]{2,80}",
+    r"|(?:搜索|查找|找出|定位|grep)\s*[：:]?\s*[\"']?[A-Za-z_][\w\.]{2,80}"
+    r"|(?:改成|改为|替换为|替换成).*[\w./\-]+\.(?:md|py|json|txt|yaml|yml|js|ts|css|html)"
+    r"|[\w./\-]+\.(?:md|py|json|txt|yaml|yml).*(?:改成|改为|替换为|替换成)",
     re.S)
 
 
@@ -692,3 +697,48 @@ def _code_search_task(text: str):
     return {"ok": True, "answer": snippet[:3000],
             "backend": "local_grep", "detail": "code_search",
             "keyword": kw, "matches": len(lines)}
+
+def _safe_file_edit_task(text: str):
+    """Exact replace with unique-match guard + timestamped backup (rollback)."""
+    import re
+    import time as _t
+    from pathlib import Path as _P
+    t = str(text or "").strip()
+    mf = re.search(r"([\w./\\-]+\.(?:md|py|json|txt|yaml|yml|toml|cfg|log|js|ts|css|html))", t)
+    if not mf:
+        return None
+    if not any(k in t for k in ("改成", "改为", "替换为", "替换成")):
+        return None
+    p = _safe_path(mf.group(1))
+    if p is None or not p.is_file():
+        return None
+    quoted = re.findall(r"[\"“'']([^\"“”'']{1,200})[\"“”'']", t)
+    if len(quoted) < 2:
+        return None
+    old, new = quoted[0], quoted[1]
+    if not old or old == new:
+        return {"ok": False, "backend": "local_edit", "error": "invalid_oldnew"}
+    try:
+        raw = p.read_text(encoding="utf-8", errors="replace")
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "backend": "local_edit",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
+    n = raw.count(old)
+    if n != 1:
+        return {"ok": False, "backend": "local_edit",
+                "error": "old_not_unique:%d" % n}
+    backup_dir = _root() / "dgtf_memory" / "backups" / "file_edit"
+    backup_dir.mkdir(parents=True, exist_ok=True)
+    backup = backup_dir / ("%s_%s" % (_t.strftime("%Y%m%d_%H%M%S"), p.name))
+    try:
+        backup.write_text(raw, encoding="utf-8")
+        p.write_text(raw.replace(old, new, 1), encoding="utf-8")
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "backend": "local_edit",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
+    return {"ok": True,
+            "answer": "已修改 %s：%s → %s（1 处）；备份 %s" % (
+                p.name, old, new, str(backup.relative_to(_root()))),
+            "backend": "local_edit", "detail": "exact_replace",
+            "path": str(p.relative_to(_root())),
+            "backup": str(backup.relative_to(_root()))}
