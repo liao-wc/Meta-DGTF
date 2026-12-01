@@ -66,6 +66,17 @@ def _save_rows(rows: list) -> None:
     tmp.replace(LESSONS)
 
 
+def link_skill(lesson_id: str, skill_id: str) -> dict:
+    rows = _rows()
+    for r in rows:
+        if str(r.get('id')) != str(lesson_id):
+            continue
+        r['skill_id'] = str(skill_id or '')
+        _save_rows(rows)
+        return {'ok': True, 'lesson': r}
+    return {'ok': False, 'error': 'lesson_not_found'}
+
+
 def mark_check(lesson_id: str, recurring: bool = False) -> dict:
     rows = _rows()
     for r in rows:
@@ -135,4 +146,4 @@ def summary(limit: int = 200) -> dict:
     return {'total': len(rows), 'lessons': rows[-max(1, int(limit)):]}
 
 
-__all__ = ['record', 'mark_check', 'lessons', 'prompt_block', 'summary', 'LESSONS']
+__all__ = ['record', 'mark_check', 'link_skill', 'lessons', 'prompt_block', 'summary', 'LESSONS']

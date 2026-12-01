@@ -104,7 +104,10 @@ def _propose_skills(made):
                          tools=['task_queue', 'self_iteration'],
                          verifier=str(row.get('verify') or ''),
                          provenance=['lesson:' + lid, str(row.get('source_id') or '')])
-        out.append({'lesson': lid, 'skill': (res.get('skill') or {}).get('id'),
+        _sid = (res.get('skill') or {}).get('id')
+        if _sid:
+            fr.link_skill(lid, _sid)
+        out.append({'lesson': lid, 'skill': _sid,
                     'deduplicated': bool(res.get('deduplicated')),
                     'status': (res.get('skill') or {}).get('status')})
     return out

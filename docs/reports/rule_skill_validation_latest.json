@@ -1,13 +1,13 @@
 {
  "schema": "dgtf.rule_skill_validation.v1",
- "at": "2026-12-01T15:15:48",
+ "at": "2026-12-01T15:18:03",
  "candidates": 0,
  "results": [],
  "skills": {
   "ok": true,
   "total": 36,
-  "active": 9,
-  "candidate": 9,
+  "active": 14,
+  "candidate": 4,
   "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\skills.jsonl",
   "skills": [
    {
@@ -2148,16 +2148,24 @@
      "self_iteration"
     ],
     "verifier": "新提案有明确差异与验收",
-    "status": "candidate",
-    "success_count": 0,
+    "status": "active",
+    "success_count": 2,
     "fail_count": 0,
     "evidence": [
      "lesson:lesson-7cd4a980f53ae8dc",
-     "iter-20261130-133039-c11ec7"
+     "iter-20261130-133039-c11ec7",
+     "{\"lesson\": \"lesson-7cd4a980f53ae8dc\", \"status\": \"validated\", \"checks\": 5, \"recurrence\": 0}",
+     "{\"lesson\": \"lesson-7cd4a980f53ae8dc\", \"status\": \"validated\", \"checks\": 5, \"recurrence\": 0}"
     ],
     "created": 1796108673.2694411,
-    "updated": "2026-12-01T15:04:33",
-    "last_used": 0
+    "updated": "2026-12-01T15:16:54",
+    "last_used": 0,
+    "last_validation": {
+     "passed": true,
+     "note": "validated lesson clean check #2",
+     "at": "2026-12-01T15:16:54"
+    },
+    "promoted_at": "2026-12-01T15:16:54"
    },
    {
     "id": "skill-7b3572ed9c",
@@ -2173,16 +2181,26 @@
      "self_iteration"
     ],
     "verifier": "iteration 终态 failed/rolled_back 且主分支干净",
-    "status": "candidate",
-    "success_count": 0,
+    "status": "active",
+    "success_count": 4,
     "fail_count": 0,
     "evidence": [
      "lesson:lesson-d03b826da0dcd85c",
-     "iter-20261130-133021-089eef"
+     "iter-20261130-133021-089eef",
+     "{\"lesson\": \"lesson-d03b826da0dcd85c\", \"status\": \"validated\", \"checks\": 5, \"recurrence\": 0}",
+     "{\"lesson\": \"lesson-d03b826da0dcd85c\", \"status\": \"validated\", \"checks\": 5, \"recurrence\": 0}",
+     "{\"lesson\": \"lesson-8c50d5b06191b2fa\", \"status\": \"validated\", \"checks\": 5, \"recurrence\": 0}",
+     "{\"lesson\": \"lesson-8c50d5b06191b2fa\", \"status\": \"validated\", \"checks\": 5, \"recurrence\": 0}"
     ],
     "created": 1796108673.3068013,
-    "updated": "2026-12-01T15:04:33",
-    "last_used": 0
+    "updated": "2026-12-01T15:16:54",
+    "last_used": 0,
+    "last_validation": {
+     "passed": true,
+     "note": "validated lesson clean check #2",
+     "at": "2026-12-01T15:16:54"
+    },
+    "promoted_at": "2026-12-01T15:16:54"
    },
    {
     "id": "skill-e1e9b8ef5a",
@@ -2198,16 +2216,24 @@
      "self_iteration"
     ],
     "verifier": "新提案有明确差异与验收",
-    "status": "candidate",
-    "success_count": 0,
+    "status": "active",
+    "success_count": 2,
     "fail_count": 0,
     "evidence": [
      "lesson:lesson-d2286db8e434c0d1",
-     "iter-20261130-083544-a69a71"
+     "iter-20261130-083544-a69a71",
+     "{\"lesson\": \"lesson-d2286db8e434c0d1\", \"status\": \"validated\", \"checks\": 5, \"recurrence\": 0}",
+     "{\"lesson\": \"lesson-d2286db8e434c0d1\", \"status\": \"validated\", \"checks\": 5, \"recurrence\": 0}"
     ],
     "created": 1796108673.370929,
-    "updated": "2026-12-01T15:04:33",
-    "last_used": 0
+    "updated": "2026-12-01T15:16:54",
+    "last_used": 0,
+    "last_validation": {
+     "passed": true,
+     "note": "validated lesson clean check #2",
+     "at": "2026-12-01T15:16:54"
+    },
+    "promoted_at": "2026-12-01T15:16:54"
    },
    {
     "id": "skill-6161331239",
@@ -2223,16 +2249,24 @@
      "self_iteration"
     ],
     "verifier": "新提案有明确差异与验收",
-    "status": "candidate",
-    "success_count": 0,
+    "status": "active",
+    "success_count": 2,
     "fail_count": 0,
     "evidence": [
      "lesson:lesson-a897118597e36095",
-     "iter-20261123-202344-6a7384"
+     "iter-20261123-202344-6a7384",
+     "{\"lesson\": \"lesson-a897118597e36095\", \"status\": \"validated\", \"checks\": 5, \"recurrence\": 0}",
+     "{\"lesson\": \"lesson-a897118597e36095\", \"status\": \"validated\", \"checks\": 5, \"recurrence\": 0}"
     ],
     "created": 1796108673.4162798,
-    "updated": "2026-12-01T15:04:33",
-    "last_used": 0
+    "updated": "2026-12-01T15:16:54",
+    "last_used": 0,
+    "last_validation": {
+     "passed": true,
+     "note": "validated lesson clean check #2",
+     "at": "2026-12-01T15:16:54"
+    },
+    "promoted_at": "2026-12-01T15:16:54"
    },
    {
     "id": "skill-066ec9861b",
@@ -2248,17 +2282,27 @@
      "self_iteration"
     ],
     "verifier": "iteration 终态 failed/rolled_back 且主分支干净",
-    "status": "candidate",
-    "success_count": 0,
+    "status": "active",
+    "success_count": 4,
     "fail_count": 0,
     "evidence": [
      "lesson:lesson-ddba53ef37164b4f",
-     "iter-20261123-202219-4c7780"
+     "iter-20261123-202219-4c7780",
+     "{\"lesson\": \"lesson-ddba53ef37164b4f\", \"status\": \"validated\", \"checks\": 5, \"recurrence\": 0}",
+     "{\"lesson\": \"lesson-ddba53ef37164b4f\", \"status\": \"validated\", \"checks\": 5, \"recurrence\": 0}",
+     "{\"lesson\": \"lesson-328a6ba20395eff7\", \"status\": \"validated\", \"checks\": 5, \"recurrence\": 0}",
+     "{\"lesson\": \"lesson-328a6ba20395eff7\", \"status\": \"validated\", \"checks\": 5, \"recurrence\": 0}"
     ],
     "created": 1796108673.5520034,
-    "updated": "2026-12-01T15:04:33",
+    "updated": "2026-12-01T15:16:54",
     "last_used": 1796108833.9217198,
-    "use_count": 1
+    "use_count": 1,
+    "last_validation": {
+     "passed": true,
+     "note": "validated lesson clean check #2",
+     "at": "2026-12-01T15:16:54"
+    },
+    "promoted_at": "2026-12-01T15:16:54"
    }
   ]
  }

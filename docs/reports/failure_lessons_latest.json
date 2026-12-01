@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.failure_lessons.v1",
- "at": "2026-12-01T15:15:38",
+ "at": "2026-12-01T15:17:55",
  "derived": [
   {
    "kind": "iteration",
@@ -57,43 +57,43 @@
    "lesson": "lesson-7cd4a980f53ae8dc",
    "skill": "skill-06ef5b4039",
    "deduplicated": true,
-   "status": "candidate"
+   "status": "active"
   },
   {
    "lesson": "lesson-d03b826da0dcd85c",
    "skill": "skill-7b3572ed9c",
    "deduplicated": true,
-   "status": "candidate"
+   "status": "active"
   },
   {
    "lesson": "lesson-8c50d5b06191b2fa",
    "skill": "skill-7b3572ed9c",
    "deduplicated": true,
-   "status": "candidate"
+   "status": "active"
   },
   {
    "lesson": "lesson-d2286db8e434c0d1",
    "skill": "skill-e1e9b8ef5a",
    "deduplicated": true,
-   "status": "candidate"
+   "status": "active"
   },
   {
    "lesson": "lesson-a897118597e36095",
    "skill": "skill-6161331239",
    "deduplicated": true,
-   "status": "candidate"
+   "status": "active"
   },
   {
    "lesson": "lesson-ddba53ef37164b4f",
    "skill": "skill-066ec9861b",
    "deduplicated": true,
-   "status": "candidate"
+   "status": "active"
   },
   {
    "lesson": "lesson-328a6ba20395eff7",
    "skill": "skill-066ec9861b",
    "deduplicated": true,
-   "status": "candidate"
+   "status": "active"
   }
  ],
  "summary": {
@@ -116,8 +116,9 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T15:14:14",
-    "checks": 4
+    "last_checked": "2026-12-01T15:15:41",
+    "checks": 5,
+    "skill_id": "skill-06ef5b4039"
    },
    {
     "id": "lesson-d03b826da0dcd85c",
@@ -136,8 +137,9 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T15:14:14",
-    "checks": 4
+    "last_checked": "2026-12-01T15:15:41",
+    "checks": 5,
+    "skill_id": "skill-7b3572ed9c"
    },
    {
     "id": "lesson-8c50d5b06191b2fa",
@@ -156,8 +158,9 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T15:14:14",
-    "checks": 4
+    "last_checked": "2026-12-01T15:15:41",
+    "checks": 5,
+    "skill_id": "skill-7b3572ed9c"
    },
    {
     "id": "lesson-d2286db8e434c0d1",
@@ -176,8 +179,9 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T15:14:14",
-    "checks": 4
+    "last_checked": "2026-12-01T15:15:41",
+    "checks": 5,
+    "skill_id": "skill-e1e9b8ef5a"
    },
    {
     "id": "lesson-a897118597e36095",
@@ -196,8 +200,9 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T15:14:14",
-    "checks": 4
+    "last_checked": "2026-12-01T15:15:41",
+    "checks": 5,
+    "skill_id": "skill-6161331239"
    },
    {
     "id": "lesson-ddba53ef37164b4f",
@@ -216,8 +221,9 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T15:14:15",
-    "checks": 4
+    "last_checked": "2026-12-01T15:15:41",
+    "checks": 5,
+    "skill_id": "skill-066ec9861b"
    },
    {
     "id": "lesson-328a6ba20395eff7",
@@ -236,8 +242,9 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T15:14:15",
-    "checks": 4
+    "last_checked": "2026-12-01T15:15:41",
+    "checks": 5,
+    "skill_id": "skill-066ec9861b"
    }
   ]
  }
