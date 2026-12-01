@@ -255,6 +255,16 @@ def try_local_task(text: str) -> dict:
             return {"ok": False, "backend": "local_fs",
                     "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
         lines = data.splitlines()
+        # 工具增强 remote：读文件后总结/解释，由 remote 基于真实内容作答。
+        if any(k in t for k in ("总结", "概括", "说明", "解释", "分析", "介绍")):
+            _ans = _direct_remote_answer(
+                "请基于以下文件内容回答用户问题。\n用户问题：" + t
+                + "\n\n文件：" + str(p.name) + "\n---文件内容开始---\n"
+                + data[:9000] + "\n---文件内容结束---")
+            if _ans:
+                return {"ok": True, "answer": _ans,
+                        "backend": "local_file_remote",
+                        "path": str(p.name), "detail": "file_summary"}
         if ("标题" in t or "第一行" in t or "第1行" in t):
             first = next((x.strip() for x in lines if x.strip()), "")
             first = first.lstrip("#").strip() if first.startswith("#") else first
@@ -613,3 +623,19 @@ def maybe_remember(text: str):
     return {"ok": True, "answer": "已记住：" + val,
             "backend": "local_memory", "detail": "memory_write",
             "key": key, "quality": "ok", "workers": []}
+
+def _direct_remote_answer(prompt: str, max_tokens: int = 700,
+                          timeout: float = 20.0) -> str:
+    """Fast direct remote call (no agent loop) for tool-augmented Q&A."""
+    try:
+        from .llm import OpenAICompatibleClient
+        llm = OpenAICompatibleClient(
+            base_url="https://api.deepseek.com/v1",
+            model="deepseek-flash",
+            api_key_env="Super_Agent_API_KEY", timeout=timeout)
+        resp = llm.chat([{"role": "user", "content": str(prompt)[:12000]}],
+                        temperature=0.2, max_tokens=max_tokens,
+                        thinking="disabled", reasoning_effort="low")
+        return str(getattr(resp, "content", "") or "").strip()
+    except Exception:
+        return ""

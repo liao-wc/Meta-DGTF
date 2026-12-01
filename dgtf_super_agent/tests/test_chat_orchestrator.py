@@ -169,3 +169,10 @@ def test_memory_write_and_recall(tmp_path, monkeypatch):
 
 def test_norm_fact_strips_instruction():
     assert co._norm_fact('我的项目代号是蓝鲸七号。只回复收到') == '我的项目代号是蓝鲸七号'
+
+def test_file_summary_uses_remote(monkeypatch):
+    monkeypatch.setattr(co, '_direct_remote_answer',
+                        lambda prompt, **k: '这是一段针对文件的总结')
+    r = co.try_local_task('读取 README.md 并总结一句话')
+    assert r and r['ok'] and r['backend'] == 'local_file_remote'
+    assert '总结' in r['answer']

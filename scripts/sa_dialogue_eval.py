@@ -85,6 +85,9 @@ def main() -> int:
     run("local_latest_file", "最新 docs/reports 下的 md 文件是哪个？只回答文件名。",
         lambda f: bool(f.strip()) and f.strip().endswith(".md"), "latest md 文件名")
 
+    run("file_summary", "读取 README.md 并总结一句话。",
+        lambda f: len(f.strip()) >= 10, "文件总结")
+
     passed = sum(1 for x in rows if x.get("pass"))
     out = {"schema": "sa.dialogue_eval.v1", "ts": time.time(),
            "iso": time.strftime("%Y-%m-%dT%H:%M:%S"), "total": len(rows),
