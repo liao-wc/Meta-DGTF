@@ -1,0 +1,30 @@
+# -*- coding: utf-8 -*-
+import json
+import sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from dgtf_super_agent.src import team_dispatch as td  # noqa: E402
+
+
+def test_count_files_worker(tmp_path):
+    (tmp_path / 'a.py').write_text('x', encoding='utf-8')
+    (tmp_path / 'b.md').write_text('x', encoding='utf-8')
+    r = td._count_files({'path': str(tmp_path), 'pattern': '*.py', 'skip': []})
+    assert r['ok'] is True and r['count'] == 1
+
+
+def test_dispatch_parallel(tmp_path, monkeypatch):
+    monkeypatch.setattr(td, 'MANIFEST', tmp_path / 'dispatch.json')
+    specs = [
+        {'title': 'count py', 'worker': 'count_files',
+         'args': {'path': str(tmp_path), 'pattern': '*.py', 'skip': []}},
+        {'title': 'count md', 'worker': 'count_files',
+         'args': {'path': str(tmp_path), 'pattern': '*.md', 'skip': []}},
+    ]
+    (tmp_path / 'a.py').write_text('x', encoding='utf-8')
+    (tmp_path / 'b.md').write_text('x', encoding='utf-8')
+    m = td.dispatch(specs, max_workers=2, root=tmp_path)
+    assert m['done'] == 2 and m['blocked'] == 0
+    assert m['parallel_workers'] == 2
+    assert (tmp_path / 'dispatch.json').is_file()

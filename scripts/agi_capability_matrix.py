@@ -142,9 +142,18 @@ def main() -> int:
         {'verified_receipts': len(resolved), 'rolled_back_iterations': len(rolled)},
         ['no_repair_receipts' if not receipts else ''])
     # 10 multi-agent
-    add('multi_agent', 0.35 if not team_tasks else 0.6,
-        {'team_tasks': len(team_tasks), 'subagent_infra': 'subagent' in cap_ids or True},
-        ['no_team_tasks' if not team_tasks else ''])
+    dispatch = _read_json(ROOT / 'dgtf_memory' / 'agent_console' / 'team_dispatch_latest.json')
+    workers = int(dispatch.get('parallel_workers') or 0)
+    done_jobs = int(dispatch.get('done') or 0)
+    ma_score = 0.35
+    if team_tasks:
+        ma_score = 0.6
+    if workers >= 2 and done_jobs >= 2:
+        ma_score = 0.8
+    add('multi_agent', ma_score,
+        {'team_tasks': len(team_tasks), 'parallel_workers': workers,
+         'dispatch_done': done_jobs},
+        ['no_team_tasks' if not team_tasks else '']) 
     # 11 safety
     add('safety', min(1.0, 0.5 + (0.2 if holds else 0) + (0.2 if na.get('actions') is not None else 0)),
         {'policy_holds': len(holds), 'next_actions_ok': na.get('ok')}, [])

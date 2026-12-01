@@ -1,7 +1,7 @@
 {
  "schema": "dgtf.agi_capability_matrix.v1",
- "at": "2026-12-01T18:17:49",
- "total_score": 0.892,
+ "at": "2026-12-01T18:22:53",
+ "total_score": 0.909,
  "domains": [
   {
    "domain": "perception",
@@ -87,10 +87,11 @@
   },
   {
    "domain": "multi_agent",
-   "score": 0.6,
+   "score": 0.8,
    "evidence": {
-    "team_tasks": 1,
-    "subagent_infra": true
+    "team_tasks": 5,
+    "parallel_workers": 2,
+    "dispatch_done": 2
    },
    "gaps": []
   },
@@ -125,10 +126,11 @@
   },
   {
    "domain": "multi_agent",
-   "score": 0.6,
+   "score": 0.8,
    "evidence": {
-    "team_tasks": 1,
-    "subagent_infra": true
+    "team_tasks": 5,
+    "parallel_workers": 2,
+    "dispatch_done": 2
    },
    "gaps": []
   },
