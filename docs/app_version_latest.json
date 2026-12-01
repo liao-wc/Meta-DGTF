@@ -1,54 +1,54 @@
 {
  "ok": true,
- "version": "2.16.250",
+ "version": "2.16.251",
  "cache_tags": [
-  "2.16.250-skill-derive"
+  "2.16.251-skill-validate"
  ],
  "checks": [
   {
    "name": "APP_VERSION 可读",
    "ok": true,
-   "detail": "2.16.250"
+   "detail": "2.16.251"
   },
   {
    "name": "静态查询串同版本",
    "ok": true,
-   "detail": "['2.16.250-skill-derive']"
+   "detail": "['2.16.251-skill-validate']"
   },
   {
    "name": "根 README 当前版本",
    "ok": true,
-   "detail": "2.16.250"
+   "detail": "2.16.251"
   },
   {
    "name": "App README 当前版本",
    "ok": true,
-   "detail": "2.16.250"
+   "detail": "2.16.251"
   },
   {
    "name": "PROJECT_LAYOUT 当前版本",
    "ok": true,
-   "detail": "2.16.250"
+   "detail": "2.16.251"
   },
   {
    "name": "发布说明存在",
    "ok": true,
-   "detail": "2.16.250"
+   "detail": "2.16.251"
   },
   {
    "name": "CHANGELOG 含当前 App 版本",
    "ok": true,
-   "detail": "2.16.250"
+   "detail": "2.16.251"
   },
   {
    "name": "NAMING 当前 App 版本",
    "ok": true,
-   "detail": "2.16.250"
+   "detail": "2.16.251"
   },
   {
    "name": "NAMING App 发布标签",
    "ok": true,
-   "detail": "2.16.250"
+   "detail": "2.16.251"
   },
   {
    "name": "PENDING_RELEASE 自动区存在",
@@ -58,12 +58,12 @@
   {
    "name": "PENDING_RELEASE 发布状态仅一处",
    "ok": true,
-   "detail": "['2.16.250']"
+   "detail": "['2.16.251']"
   },
   {
    "name": "PENDING_RELEASE 最后发布=当前版本",
    "ok": true,
-   "detail": "released=2.16.250 current=2.16.250"
+   "detail": "released=2.16.251 current=2.16.251"
   },
   {
    "name": "README 实测数字与证据一致",

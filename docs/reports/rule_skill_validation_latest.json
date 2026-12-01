@@ -1,24 +1,8 @@
 {
  "schema": "dgtf.rule_skill_validation.v1",
- "at": "2026-12-01T13:34:07",
- "candidates": 1,
- "results": [
-  {
-   "skill": "skill-4e8e00b4a8",
-   "name": "规则执行：覆盖缺口保持直证门",
-   "ok": true,
-   "evidence": {
-    "coverage_gaps": [
-     "dsh_mcp"
-    ],
-    "active_rules": [
-     "rule-coverage-gap-5d9fe133"
-    ],
-    "coverage_ratio": 0.929
-   },
-   "final_status": "active"
-  }
- ],
+ "at": "2026-12-01T13:34:55",
+ "candidates": 0,
+ "results": [],
  "skills": {
   "ok": true,
   "total": 24,

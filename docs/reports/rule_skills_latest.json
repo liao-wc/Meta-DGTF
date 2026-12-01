@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.rule_skills.v1",
- "at": "2026-12-01T13:33:25",
+ "at": "2026-12-01T13:34:55",
  "active_rules": 1,
  "derived": [
   {
@@ -8,14 +8,14 @@
    "ok": true,
    "deduplicated": true,
    "skill": "skill-4e8e00b4a8",
-   "status": "candidate"
+   "status": "active"
   }
  ],
  "skills": {
   "ok": true,
   "total": 24,
-  "active": 7,
-  "candidate": 4,
+  "active": 8,
+  "candidate": 3,
   "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\skills.jsonl",
   "skills": [
    {
@@ -1870,17 +1870,25 @@
      "autonomy_status"
     ],
     "verifier": "rule consumer + learning snapshot evidence",
-    "status": "candidate",
-    "success_count": 0,
+    "status": "active",
+    "success_count": 2,
     "fail_count": 0,
     "evidence": [
      "rule:rule-coverage-gap-5d9fe133",
      "覆盖缺口 dsh_mcp 连续出现≥3次：标记为待直接验证门，不在常规链路重复重试。",
-     "at:2026-12-01T13:24:37"
+     "at:2026-12-01T13:24:37",
+     "{\"coverage_gaps\": [\"dsh_mcp\"], \"active_rules\": [\"rule-coverage-gap-5d9fe133\"], \"coverage_ratio\": 0.929}",
+     "{\"coverage_gaps\": [\"dsh_mcp\"], \"active_rules\": [\"rule-coverage-gap-5d9fe133\"], \"coverage_ratio\": 0.929}"
     ],
     "created": 1796103156.9129357,
-    "updated": "2026-12-01T13:32:36",
-    "last_used": 0
+    "updated": "2026-12-01T13:34:07",
+    "last_used": 0,
+    "last_validation": {
+     "passed": true,
+     "note": "rule skill real-project check #2",
+     "at": "2026-12-01T13:34:07"
+    },
+    "promoted_at": "2026-12-01T13:34:07"
    }
   ]
  }

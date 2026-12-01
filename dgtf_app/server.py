@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.250"
+APP_VERSION = "2.16.251"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1718,6 +1718,29 @@ def _autopilot_derive_skills():
         return {"ok": False, "error": str(exc)[:300]}
 
 
+def _autopilot_validate_skills():
+    """autopilot 周期验证规则技能候选，通过则晋升 active。"""
+    import subprocess as _sp_vs
+    import sys as _sys_vs
+    import time as _t_vs
+    root = Path(__file__).resolve().parent.parent
+    try:
+        cp = _sp_vs.run([_sys_vs.executable,
+                        str(root / "scripts" / "validate_rule_skills.py")],
+                       cwd=str(root), capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=90)
+        _AUTOPILOT["last_skill_validate"] = _t_vs.time()
+        if cp.returncode not in (0, 2):
+            _AUTOPILOT["last_error"] = "validate_skills: " + (
+                cp.stderr or cp.stdout or "")[-300:]
+        return {"ok": cp.returncode in (0, 2), "exit": cp.returncode,
+                "detail": (cp.stdout or cp.stderr or "")[-600:]}
+    except Exception as exc:  # noqa: BLE001
+        _AUTOPILOT["last_error"] = "validate_skills: %s: %s" % (
+            type(exc).__name__, str(exc)[:200])
+        return {"ok": False, "error": str(exc)[:300]}
+
+
 def _autopilot_learning_snapshot():
     """autopilot 周期写项目学习快照（覆盖率/学习/反馈/迭代增量）。"""
     import subprocess as _sp_ls
@@ -1912,6 +1935,12 @@ def _autopilot_cycle(force=False):
         _ds_ap = _autopilot_derive_skills()
         if not _ds_ap.get("ok"):
             _guard_actions.append("规则→技能派生失败")
+    # 规则技能验证（默认1小时）
+    if (now - float(_AUTOPILOT.get("last_skill_validate") or 0)
+            > float(cfg.get("skill_validate_every") or 3600)):
+        _vs_ap = _autopilot_validate_skills()
+        if not _vs_ap.get("ok"):
+            _guard_actions.append("规则技能验证失败")
     # 消费项目规则库（6h节流）
     try:
         _rl_ap = _autopilot_apply_rules()
@@ -1980,6 +2009,7 @@ def _autopilot_status():
         "last_storage": _AUTOPILOT.get("last_storage") or 0,
         "last_learning_snapshot": _AUTOPILOT.get("last_learning_snapshot") or 0,
         "last_skill_derive": _AUTOPILOT.get("last_skill_derive") or 0,
+        "last_skill_validate": _AUTOPILOT.get("last_skill_validate") or 0,
         "last_hot": _AUTOPILOT.get("last_hot") or 0,
         "hot_retry_at": _AUTOPILOT.get("hot_retry_at") or 0,
         "last_self": _AUTOPILOT.get("last_self") or 0,
@@ -2046,6 +2076,9 @@ def _autopilot_action(action):
     if action == "derive_skills":
         return {"ok": True, "action": action,
                 "result": _autopilot_derive_skills()}
+    if action == "validate_skills":
+        return {"ok": True, "action": action,
+                "result": _autopilot_validate_skills()}
     if action == "apply_rules":
         return {"ok": True, "action": action,
                 "result": _autopilot_apply_rules()}
