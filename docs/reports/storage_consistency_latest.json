@@ -1,28 +1,28 @@
 {
  "goals": {
   "ok": true,
-  "count": 1239,
-  "unique_ids": 1239,
+  "count": 1244,
+  "unique_ids": 1244,
   "statuses": {
    "pending": 0,
    "active": 0,
-   "done": 1034,
+   "done": 1039,
    "failed": 205,
    "blocked": 0
   }
  },
  "memory": {
   "ok": true,
-  "lines": 2521,
-  "valid": 2521
+  "lines": 2526,
+  "valid": 2526
  },
  "lesson_index": {
   "ok": true,
-  "count": 1454
+  "count": 1459
  },
  "audit": {
   "ok": true,
-  "rows": 23890,
+  "rows": 24011,
   "broken": []
  },
  "app": {

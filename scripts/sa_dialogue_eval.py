@@ -268,6 +268,37 @@ def main() -> int:
     try: _ar_file.unlink()
     except Exception: pass
 
+    _j_file = ROOT / "docs" / "reports" / "_sa_json_eval.json"
+    _j_file.parent.mkdir(parents=True, exist_ok=True)
+    _j_file.write_text('{"a": {"b": 1}}', encoding="utf-8")
+    _jr = ask(sid, '读取 docs/reports/_sa_json_eval.json 的 a.b')
+    _jw = ask(sid, '把 docs/reports/_sa_json_eval.json 的 a.b 设为 42')
+    import json as _json_eval
+    _jdata = _json_eval.loads(_j_file.read_text(encoding="utf-8")) if _j_file.exists() else {}
+    _j_ok = bool(_jr.get("ok") and _jw.get("ok") and _jdata.get("a", {}).get("b") == 42)
+    rows.append({"case": "json_read_write", "pass": _j_ok, "expect": "read 1 + write 42",
+                 **(_jw or {})})
+    print(("PASS " if _j_ok else "FAIL ") + "json_read_write %.2fs %s/%s" % (
+        _jw.get("elapsed", 0), _jw.get("executor"), _jw.get("backend")), flush=True)
+    try: _j_file.unlink()
+    except Exception: pass
+    _fm_d = ROOT / "docs" / "reports" / "_sa_fsmeta_eval"
+    _fm_d.mkdir(parents=True, exist_ok=True)
+    _fm_f = _fm_d / "a.txt"
+    _fm_f.write_text("hello meta\n", encoding="utf-8")
+    _fm1 = ask(sid, 'docs/reports/_sa_fsmeta_eval/a.txt 多大')
+    _fm2 = ask(sid, 'docs/reports/_sa_fsmeta_eval/a.txt 修改时间')
+    _fm_ok = bool(_fm1.get("ok") and _fm2.get("ok"))
+    rows.append({"case": "fs_meta", "pass": _fm_ok, "expect": "size+mtime",
+                 **(_fm2 or {})})
+    print(("PASS " if _fm_ok else "FAIL ") + "fs_meta %.2fs %s/%s" % (
+        _fm2.get("elapsed", 0), _fm2.get("executor"), _fm2.get("backend")), flush=True)
+    for _f in (_fm_f,):
+        try: _f.unlink()
+        except Exception: pass
+    try: _fm_d.rmdir()
+    except Exception: pass
+
     passed = sum(1 for x in rows if x.get("pass"))
     out = {"schema": "sa.dialogue_eval.v1", "ts": time.time(),
            "iso": time.strftime("%Y-%m-%dT%H:%M:%S"), "total": len(rows),

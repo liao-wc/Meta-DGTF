@@ -1,6 +1,6 @@
 # 学习闭环报告
 
-生成：2026-12-02T02:26:35
+生成：2026-12-02T02:48:47
 
 ## 汇总
 
@@ -12,10 +12,10 @@ observing = 0
 skills = 31
 skills_active = 23
 skills_candidate = 3
-retrieval_total = 108
-retrieval_hit_ratio = 0.981
-retrieval_relevant_ratio = 0.981
-repair_receipts = 17
+retrieval_total = 114
+retrieval_hit_ratio = 0.982
+retrieval_relevant_ratio = 0.982
+repair_receipts = 19
 repair_verified = 1
 open_remediations = 0
 resolved_remediations = 1
@@ -25,16 +25,16 @@ failed_remediations = 0
 
 ## 最近教训
 
-- [validated] rejected：M3 API probe: add harmless evidence note（checks=122, rec=0）
-- [validated] failed：M3 API probe: add harmless evidence note（checks=121, rec=0）
-- [validated] failed：M3 API probe: add harmless evidence note（checks=121, rec=0）
-- [validated] dispatch 未知后端触发 AttributeError（checks=96, rec=0）
-- [validated] 答案门数字锚用子串比较导致数值误判（checks=91, rec=0）
-- [validated] LLM DAG 计划引用不存在脚本且忽略先后依赖（checks=84, rec=0）
-- [validated] MCP stdio 中文参数与回复乱码（checks=80, rec=0）
-- [validated] cancelled：Meta-DGTF 道生三阶模型的项目当前状态如何？（重试档位验证）（checks=63, rec=0）
-- [validated] cancelled：Meta-DGTF 道生三阶模型的项目当前状态如何？（checks=63, rec=0）
-- [validated] cancelled：1+1等于几？（checks=63, rec=0）
+- [validated] rejected：M3 API probe: add harmless evidence note（checks=123, rec=0）
+- [validated] failed：M3 API probe: add harmless evidence note（checks=122, rec=0）
+- [validated] failed：M3 API probe: add harmless evidence note（checks=122, rec=0）
+- [validated] dispatch 未知后端触发 AttributeError（checks=97, rec=0）
+- [validated] 答案门数字锚用子串比较导致数值误判（checks=92, rec=0）
+- [validated] LLM DAG 计划引用不存在脚本且忽略先后依赖（checks=85, rec=0）
+- [validated] MCP stdio 中文参数与回复乱码（checks=81, rec=0）
+- [validated] cancelled：Meta-DGTF 道生三阶模型的项目当前状态如何？（重试档位验证）（checks=64, rec=0）
+- [validated] cancelled：Meta-DGTF 道生三阶模型的项目当前状态如何？（checks=64, rec=0）
+- [validated] cancelled：1+1等于几？（checks=64, rec=0）
 
 ## 修复回执
 
