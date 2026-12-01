@@ -243,6 +243,9 @@ def try_local_task(text: str) -> dict:
     _fs = _safe_fs_stats_task(t)
     if _fs is not None:
         return _fs
+    _cs = _code_search_task(t)
+    if _cs is not None:
+        return _cs
     m = re.search(_READ_VERB + r"\s*" + _FILE_RE, t)
     if m:
         p = _safe_path(m.group(2))
@@ -429,7 +432,8 @@ _LOCAL_EXEC_RE = re.compile(
     r"|(?:运行|执行|跑一下).*[\w./-]+\.py"
     r"|(?:统计|数一下|计算|有多少).*(?:文件|个数|数量)"
     r"|最新.*(?:文件|md|json|py|txt)"
-    r"|(?:查找|找出|搜索)\s*[：:]?\s*[\"']?[\w./\-]+\.(?:md|py|json|txt|yaml|yml)",
+    r"|(?:查找|找出|搜索)\s*[：:]?\s*[\"']?[\w./\-]+\.(?:md|py|json|txt|yaml|yml)"
+    r"|(?:搜索|查找|找出|定位|grep)\s*[：:]?\s*[\"']?[A-Za-z_][\w\.]{2,80}",
     re.S)
 
 
@@ -639,3 +643,52 @@ def _direct_remote_answer(prompt: str, max_tokens: int = 700,
         return str(getattr(resp, "content", "") or "").strip()
     except Exception:
         return ""
+
+def _code_search_task(text: str):
+    """Search real code with ripgrep; remote explains when asked."""
+    import re
+    import shutil
+    import subprocess
+    t = str(text or "").strip()
+    if not t:
+        return None
+    mq = re.search(r"(?:搜索|查找|找出|定位|grep)\s*[：:]?\s*[\"']([^\"']{2,80})[\"']", t)
+    mi = re.search(r"(?:搜索|查找|找出|定位|grep)\s*[：:]?\s*([A-Za-z_][\w\.]{2,80})", t)
+    kw = (mq.group(1) if mq else (mi.group(1) if mi else ""))
+    kw = str(kw or "").strip()
+    if not kw or any(ch in kw for ch in (";", "&", "|", ">", "<", "$", "\n")):
+        return None
+    rg = shutil.which("rg")
+    if not rg:
+        return None
+    mp = re.search(r"(?:在|于)\s*([\w./\\-]{2,120})", t)
+    target = _safe_path(mp.group(1)) if mp else _root()
+    if target is None or not target.exists():
+        target = _root()
+    try:
+        cp = subprocess.run(
+            [rg, "-n", "--no-heading", "--color", "never", "-F",
+             "--max-count", "20", kw, str(target)],
+            cwd=str(_root()), capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=12)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "backend": "local_grep",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
+    lines = [x for x in (cp.stdout or "").splitlines() if x.strip()][:40]
+    if not lines:
+        return {"ok": True, "answer": "未找到匹配：" + kw,
+                "backend": "local_grep", "detail": "code_search_empty",
+                "keyword": kw}
+    snippet = "\n".join(lines)
+    if any(k in t for k in ("解释", "说明", "作用", "是什么", "做什么", "分析")):
+        _ans = _direct_remote_answer(
+            "请基于以下代码搜索的真实片段回答用户问题。\n用户问题：" + t
+            + "\n关键词：" + kw + "\n---搜索结果开始---\n" + snippet
+            + "\n---搜索结果结束---")
+        if _ans:
+            return {"ok": True, "answer": _ans,
+                    "backend": "local_code_remote", "detail": "code_search",
+                    "keyword": kw}
+    return {"ok": True, "answer": snippet[:3000],
+            "backend": "local_grep", "detail": "code_search",
+            "keyword": kw, "matches": len(lines)}

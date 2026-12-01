@@ -88,6 +88,9 @@ def main() -> int:
     run("file_summary", "读取 README.md 并总结一句话。",
         lambda f: len(f.strip()) >= 10, "文件总结")
 
+    run("code_search", '搜索 "_agent_local_chat_async_worker" 并说明它做什么。',
+        lambda f: len(f.strip()) >= 8, "代码解释")
+
     passed = sum(1 for x in rows if x.get("pass"))
     out = {"schema": "sa.dialogue_eval.v1", "ts": time.time(),
            "iso": time.strftime("%Y-%m-%dT%H:%M:%S"), "total": len(rows),

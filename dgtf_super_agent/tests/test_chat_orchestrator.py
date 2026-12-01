@@ -176,3 +176,15 @@ def test_file_summary_uses_remote(monkeypatch):
     r = co.try_local_task('读取 README.md 并总结一句话')
     assert r and r['ok'] and r['backend'] == 'local_file_remote'
     assert '总结' in r['answer']
+
+def test_code_search_real_rg():
+    r = co.try_local_task('搜索 "_agent_local_chat_async_worker"')
+    assert r and r['ok'] and r['backend'] == 'local_grep'
+    assert 'server.py' in r['answer']
+
+
+def test_code_search_remote_explain(monkeypatch):
+    monkeypatch.setattr(co, '_direct_remote_answer',
+                        lambda prompt, **k: '该函数负责本地对话 worker。')
+    r = co.try_local_task('搜索 "_agent_local_chat_async_worker" 并说明它做什么')
+    assert r and r['ok'] and r['backend'] == 'local_code_remote'
