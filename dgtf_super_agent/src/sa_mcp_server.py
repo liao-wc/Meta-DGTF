@@ -597,7 +597,10 @@ def _prompt(name: str, args: dict) -> dict:
 
 
 def _reply(obj):
-    sys.stdout.write(json.dumps(obj, ensure_ascii=False) + "\n")
+    # Protocol layer stays pure ASCII: JSON-RPC allows \uXXXX escapes, and
+    # this survives any client codepage (GBK consoles) without relying on
+    # stdout reconfigure having happened.
+    sys.stdout.write(json.dumps(obj, ensure_ascii=True) + "\n")
     sys.stdout.flush()
 
 

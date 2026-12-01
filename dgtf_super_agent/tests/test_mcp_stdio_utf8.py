@@ -38,3 +38,11 @@ def test_mcp_stdio_utf8_roundtrip():
     assert body.get('query') == q, body.get('query')
     assert '内存' in (body.get('tokens') or []), body.get('tokens')
     assert body.get('results')
+
+def test_mcp_protocol_is_ascii_safe():
+    q, out, err = _call()
+    text = out.decode('utf-8', 'replace')
+    assert text.isascii(), 'protocol should be ASCII-safe for any codepage'
+    lines = [x for x in text.splitlines() if x.strip()]
+    assert len(lines) >= 2
+    assert json.loads(lines[1]).get('id') == 2
