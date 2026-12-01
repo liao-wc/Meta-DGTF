@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.269"
+APP_VERSION = "2.16.270"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -2029,6 +2029,7 @@ def _autopilot_cycle(force=False):
         _guard_actions.append("生成了一个自我改进提案")
     _AUTOPILOT["guard_cycles"] = int(_AUTOPILOT.get("guard_cycles") or 0) + 1
     _AUTOPILOT["last_run"] = now
+    _AUTOPILOT["last_cycle"] = now
     _gc = _AUTOPILOT["guard_cycles"]
     if _guard_actions:
         _sa_guard_feedback("；".join(_guard_actions)[:1200], kind="SA守护自检")
