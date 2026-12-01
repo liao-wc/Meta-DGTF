@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.failure_lessons.v1",
- "at": "2026-12-01T19:00:45",
+ "at": "2026-12-01T19:27:27",
  "derived": [
   {
    "kind": "iteration",
@@ -97,7 +97,7 @@
   }
  ],
  "summary": {
-  "total": 9,
+  "total": 10,
   "lessons": [
    {
     "id": "lesson-7cd4a980f53ae8dc",
@@ -116,8 +116,8 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T18:29:53",
-    "checks": 38,
+    "last_checked": "2026-12-01T19:22:20",
+    "checks": 42,
     "skill_id": "skill-06ef5b4039"
    },
    {
@@ -137,8 +137,8 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T18:29:53",
-    "checks": 38,
+    "last_checked": "2026-12-01T19:22:20",
+    "checks": 42,
     "skill_id": "skill-7b3572ed9c"
    },
    {
@@ -158,8 +158,8 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T18:29:53",
-    "checks": 38,
+    "last_checked": "2026-12-01T19:22:20",
+    "checks": 42,
     "skill_id": "skill-7b3572ed9c"
    },
    {
@@ -179,8 +179,8 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T18:29:53",
-    "checks": 38,
+    "last_checked": "2026-12-01T19:22:20",
+    "checks": 42,
     "skill_id": "skill-e1e9b8ef5a"
    },
    {
@@ -200,8 +200,8 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T18:29:53",
-    "checks": 38,
+    "last_checked": "2026-12-01T19:22:20",
+    "checks": 42,
     "skill_id": "skill-6161331239"
    },
    {
@@ -221,8 +221,8 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T18:29:53",
-    "checks": 38,
+    "last_checked": "2026-12-01T19:22:20",
+    "checks": 42,
     "skill_id": "skill-066ec9861b"
    },
    {
@@ -242,8 +242,8 @@
     "uses": 0,
     "recurrence": 0,
     "status": "validated",
-    "last_checked": "2026-12-01T18:29:53",
-    "checks": 38,
+    "last_checked": "2026-12-01T19:22:20",
+    "checks": 42,
     "skill_id": "skill-066ec9861b"
    },
    {
@@ -262,9 +262,9 @@
     "at": "2026-12-01T17:39:42",
     "uses": 0,
     "status": "validated",
-    "checks": 13,
+    "checks": 17,
     "recurrence": 0,
-    "last_checked": "2026-12-01T18:29:53",
+    "last_checked": "2026-12-01T19:22:20",
     "skill_id": "skill-605e0b4d50",
     "last_remediated": "2026-12-01T17:43:08",
     "recurrence_total": 2
@@ -285,10 +285,31 @@
     "at": "2026-12-01T17:53:44",
     "uses": 0,
     "status": "validated",
-    "checks": 8,
+    "checks": 12,
     "recurrence": 0,
-    "last_checked": "2026-12-01T18:29:53",
+    "last_checked": "2026-12-01T19:22:20",
     "skill_id": "skill-ac0164e5b7"
+   },
+   {
+    "id": "lesson-241d8f13453eb2ae",
+    "signature": "241d8f13453eb2ae",
+    "symptom": "LLM DAG 计划引用不存在脚本且忽略先后依赖",
+    "cause": "规划校验只检查结构，未校验脚本存在性与依赖语义",
+    "fix": "增加 run_script 脚本存在性校验；提示强制 blocked_by_keys 表达先后依赖；失败回退确定性计划",
+    "verify": "plan_execute 第三次运行：3/3 完成，waves=2，dag_used=true，expected_ok=true",
+    "source": "repair_loop",
+    "source_id": "plan-execute-validation",
+    "tags": [
+     "planning",
+     "validation"
+    ],
+    "at": "2026-12-01T19:04:27",
+    "uses": 0,
+    "status": "validated",
+    "checks": 5,
+    "recurrence": 0,
+    "last_checked": "2026-12-01T19:22:20",
+    "skill_id": "skill-305704c371"
    }
   ]
  }

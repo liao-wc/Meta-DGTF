@@ -1,12 +1,14 @@
 {
- "at": "2026-12-01T19:00:46",
- "ts": 1796122846.6814106,
- "coverage_ratio": 1.0,
- "coverage_passed": 21,
+ "at": "2026-12-01T19:27:39",
+ "ts": 1796124459.3476017,
+ "coverage_ratio": 0.952,
+ "coverage_passed": 20,
  "coverage_total": 21,
- "coverage_gaps": [],
+ "coverage_gaps": [
+  "health_recovery"
+ ],
  "external_blocked": [],
- "actionable_ratio": 1.0,
+ "actionable_ratio": 0.952,
  "knowledge_covered": 16,
  "knowledge_total": 16,
  "knowledge_depth_covered": 16,
@@ -15,17 +17,17 @@
  "skill_retrieval_relevant_ratio": 1.0,
  "learning_runs": 370,
  "learning_last": "2026-12-01T18:58:43",
- "feedback_runs": 927,
- "journal_seq": 3409,
- "journal_rows": 3409,
+ "feedback_runs": 929,
+ "journal_seq": 3425,
+ "journal_rows": 3425,
  "pending": 0,
  "policy_holds": 4,
  "human_gates": 1,
  "external_gates": 2,
- "autopilot_cycles": 18,
+ "autopilot_cycles": 0,
  "self_cycle_score": 95.8,
- "skills_total": 25,
- "skills_active": 17,
+ "skills_total": 27,
+ "skills_active": 19,
  "skills_candidate": 3,
  "iterations_recent": 11,
  "iterations_status": {
@@ -35,11 +37,11 @@
   "failed": 4
  },
  "delta": {
-  "learning_runs": 1.0,
-  "feedback_runs": 3.0,
-  "journal_seq": 24.0,
-  "coverage_ratio": 0.0,
+  "learning_runs": 0.0,
+  "feedback_runs": 0.0,
+  "journal_seq": 2.0,
+  "coverage_ratio": 0.047,
   "pending": 0.0,
-  "autopilot_cycles": 18.0
+  "autopilot_cycles": 0.0
  }
 }

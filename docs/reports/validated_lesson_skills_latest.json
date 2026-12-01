@@ -1,6 +1,6 @@
 {
  "schema": "dgtf.validated_lesson_skills.v1",
- "at": "2026-12-01T19:04:27",
+ "at": "2026-12-01T19:33:52",
  "results": [
   {
    "lesson": "lesson-7cd4a980f53ae8dc",
@@ -70,13 +70,20 @@
    "skill": "skill-305704c371",
    "ok": true,
    "final_status": "active",
+   "already_active": true
+  },
+  {
+   "lesson": "lesson-968cf4afc83d40e0",
+   "skill": "skill-7f157d4d9c",
+   "ok": true,
+   "final_status": "active",
    "success_count": 2
   }
  ],
  "skills": {
   "ok": true,
-  "total": 26,
-  "active": 18,
+  "total": 28,
+  "active": 20,
   "candidate": 3,
   "path": "D:\\Meta-DGTF-道生三阶模型\\dgtf_memory\\self\\skills.jsonl",
   "skills": [
@@ -196,14 +203,14 @@
     ],
     "created": 1795441354.5170383,
     "updated": "2026-11-23T21:48:52",
-    "last_used": 1796122266.9748864,
+    "last_used": 1796123400.5435913,
     "last_validation": {
      "passed": true,
      "note": "code map scan",
      "at": "2026-11-23T21:48:52"
     },
     "promoted_at": "2026-11-23T21:42:42",
-    "use_count": 178
+    "use_count": 179
    },
    {
     "id": "skill-e79448ffc4",
@@ -699,7 +706,7 @@
     ],
     "verifier": "self_tooling.exercise checks",
     "status": "retired",
-    "success_count": 8,
+    "success_count": 11,
     "fail_count": 3,
     "evidence": [
      "dgtf_memory/self/practice/tool_task.json",
@@ -714,15 +721,18 @@
      "self_tooling.exercise",
      "self_tooling.exercise",
      "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
+     "self_tooling.exercise",
      "self_tooling.exercise"
     ],
     "created": 1796107152.8554544,
-    "updated": "2026-12-01T18:50:02",
+    "updated": "2026-12-01T19:31:19",
     "last_used": 1796110230.1493614,
     "last_validation": {
      "passed": true,
      "note": "local tools",
-     "at": "2026-12-01T18:50:02"
+     "at": "2026-12-01T19:31:19"
     },
     "promoted_at": "2026-12-01T15:21:33",
     "use_count": 8,
@@ -789,14 +799,14 @@
     ],
     "created": 1796108673.3068013,
     "updated": "2026-12-01T15:16:54",
-    "last_used": 1796122267.0153642,
+    "last_used": 1796123400.5130615,
     "last_validation": {
      "passed": true,
      "note": "validated lesson clean check #2",
      "at": "2026-12-01T15:16:54"
     },
     "promoted_at": "2026-12-01T15:16:54",
-    "use_count": 24
+    "use_count": 25
    },
    {
     "id": "skill-e1e9b8ef5a",
@@ -893,8 +903,8 @@
     ],
     "created": 1796108673.5520034,
     "updated": "2026-12-01T15:16:54",
-    "last_used": 1796122266.9947257,
-    "use_count": 22,
+    "last_used": 1796123400.5286064,
+    "use_count": 23,
     "last_validation": {
      "passed": true,
      "note": "validated lesson clean check #2",
@@ -920,7 +930,7 @@
     ],
     "verifier": "self_tooling.exercise checks",
     "status": "active",
-    "success_count": 17,
+    "success_count": 18,
     "fail_count": 2,
     "evidence": [
      "dgtf_memory/self/practice/tool_task.json",
@@ -943,15 +953,16 @@
      "self_tooling.exercise",
      "self_tooling.exercise",
      "self_tooling.exercise",
+     "self_tooling.exercise",
      "self_tooling.exercise"
     ],
     "created": 1796110958.6676035,
-    "updated": "2026-12-01T19:00:09",
+    "updated": "2026-12-01T19:10:11",
     "last_used": 0,
     "last_validation": {
      "passed": true,
      "note": "local tools",
-     "at": "2026-12-01T19:00:09"
+     "at": "2026-12-01T19:10:11"
     },
     "promoted_at": "2026-12-01T16:22:57"
    },
@@ -1054,13 +1065,87 @@
     ],
     "created": 1796123067.1433544,
     "updated": "2026-12-01T19:04:27",
-    "last_used": 0,
+    "last_used": 1796123400.5997393,
     "last_validation": {
      "passed": true,
      "note": "validated lesson clean check #2",
      "at": "2026-12-01T19:04:27"
     },
-    "promoted_at": "2026-12-01T19:04:27"
+    "promoted_at": "2026-12-01T19:04:27",
+    "use_count": 1
+   },
+   {
+    "id": "skill-2da85312dc",
+    "name": "安全部署脚本（App release + health 验证）",
+    "signature": "93c28a3d588ac05d",
+    "goal_pattern": "部署 发布 release 脚本 app_release 上线",
+    "preconditions": [],
+    "steps": [
+     "python scripts/app_release.py --version <ver>",
+     "重启 App",
+     "/api/health?full=1 验证 warnings=[]",
+     "git commit/tag 留证"
+    ],
+    "tools": [
+     "scripts/app_release.py",
+     "/api/health"
+    ],
+    "verifier": "RELEASE READY + health warnings=[]",
+    "status": "active",
+    "success_count": 2,
+    "fail_count": 0,
+    "evidence": [
+     "scripts/app_release.py",
+     "docs/releases/app-V2.16.295.md",
+     "AGI round13",
+     "RELEASE READY / health []",
+     "health [] after release"
+    ],
+    "created": 1796123121.2993474,
+    "updated": "2026-12-01T19:05:21",
+    "last_used": 1796123400.580712,
+    "last_validation": {
+     "passed": true,
+     "note": "second release evidence",
+     "at": "2026-12-01T19:05:21"
+    },
+    "promoted_at": "2026-12-01T19:05:21",
+    "use_count": 1
+   },
+   {
+    "id": "skill-7f157d4d9c",
+    "name": "修复教训：MCP stdio 必须强制 UTF-8",
+    "signature": "df4dedfc955b4c38",
+    "goal_pattern": "MCP stdio 编码 UTF-8 中文乱码",
+    "preconditions": [],
+    "steps": [
+     "启动时 reconfigure stdin/stdout/stderr",
+     "子进程协议测试中文往返",
+     "验证 query/tokens/result"
+    ],
+    "tools": [
+     "sa_mcp_server",
+     "pytest"
+    ],
+    "verifier": "unicode roundtrip + top key correct",
+    "status": "active",
+    "success_count": 2,
+    "fail_count": 0,
+    "evidence": [
+     "lesson:lesson-968cf4afc83d40e0",
+     "dgtf_super_agent/tests/test_mcp_stdio_utf8.py",
+     "{\"lesson\": \"lesson-968cf4afc83d40e0\", \"status\": \"validated\", \"checks\": 2, \"recurrence\": 0}",
+     "{\"lesson\": \"lesson-968cf4afc83d40e0\", \"status\": \"validated\", \"checks\": 2, \"recurrence\": 0}"
+    ],
+    "created": 1796124831.5070953,
+    "updated": "2026-12-01T19:33:52",
+    "last_used": 0,
+    "last_validation": {
+     "passed": true,
+     "note": "validated lesson clean check #2",
+     "at": "2026-12-01T19:33:52"
+    },
+    "promoted_at": "2026-12-01T19:33:52"
    }
   ]
  }

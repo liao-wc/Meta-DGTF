@@ -583,6 +583,15 @@ def _reply(obj):
 
 
 def main():
+    # MCP stdio JSON-RPC MUST be UTF-8. Windows Python defaults stdin/stdout
+    # to the system codepage, which corrupts non-ASCII payloads (CJK args,
+    # Chinese tool replies). Force UTF-8 before reading any message.
+    for _stream in (sys.stdin, sys.stdout, sys.stderr):
+        try:
+            if hasattr(_stream, "reconfigure"):
+                _stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:  # noqa: BLE001
+            pass
     for line in sys.stdin:
         line = line.strip()
         if not line:
