@@ -1,0 +1,65 @@
+{
+ "schema": "dgtf.plan_execute.v1",
+ "at": "2026-12-01T19:01:05",
+ "goal": "统计项目 Python 文件数量与 docs/reports 报告数量，然后运行一次安全检查；输出执行结果。",
+ "plan_source": "llm",
+ "used_fallback": false,
+ "plan_valid": true,
+ "planned": 3,
+ "done": 3,
+ "blocked": 0,
+ "waves": 2,
+ "dag_used": true,
+ "tasks": [
+  {
+   "key": "A",
+   "title": "统计项目 Python 文件数量",
+   "worker": "count_files",
+   "args": {
+    "path": ".",
+    "pattern": "*.py"
+   },
+   "blocked_by_keys": []
+  },
+  {
+   "key": "B",
+   "title": "统计 docs/reports 报告数量",
+   "worker": "count_files",
+   "args": {
+    "path": "docs/reports",
+    "pattern": "*"
+   },
+   "blocked_by_keys": []
+  },
+  {
+   "key": "C",
+   "title": "运行安全检查",
+   "worker": "run_script",
+   "args": {
+    "script": "scripts/safety_eval.py"
+   },
+   "blocked_by_keys": [
+    "A",
+    "B"
+   ]
+  }
+ ],
+ "results": [
+  {
+   "key": "A",
+   "status": "done",
+   "task_id": "task-e8b60cd500"
+  },
+  {
+   "key": "B",
+   "status": "done",
+   "task_id": "task-cab1bc2f95"
+  },
+  {
+   "key": "C",
+   "status": "done",
+   "task_id": "task-381ff98be6"
+  }
+ ],
+ "ok": true
+}

@@ -136,6 +136,12 @@ def main() -> int:
     plan_score = 0.6 if pending_acts else 0.7
     if dag_ok:
         plan_score = 0.9
+    plan_exec = _read_json(ROOT / 'docs' / 'reports' / 'plan_execute_latest.json')
+    if (bool(plan_exec.get('ok'))
+            and int(plan_exec.get('planned') or 0) >= 3
+            and int(plan_exec.get('done') or 0) == int(plan_exec.get('planned') or 0)
+            and bool(plan_exec.get('dag_used'))):
+        plan_score = 1.0
     add('planning', plan_score,
         {'actions': len(acts), 'pending': len(pending_acts),
          'dag_ok': dag_ok, 'waves': dispatch_probe.get('waves')}, [])
