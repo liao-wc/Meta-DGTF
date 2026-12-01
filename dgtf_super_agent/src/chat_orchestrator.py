@@ -321,6 +321,9 @@ def try_local_task(text: str, _depth: int = 0) -> dict:
     _cs = _code_search_task(t)
     if _cs is not None:
         return _cs
+    _jsonw = _safe_json_write_task(t)
+    if _jsonw is not None:
+        return _jsonw
     _jsonr = _safe_json_read_task(t)
     if _jsonr is not None:
         return _jsonr
@@ -547,6 +550,7 @@ _LOCAL_EXEC_RE = re.compile(
     r"|(?:比较|对比|差异|区别|diff).*\.(?:md|py|json|txt|yaml|yml|js|ts|css|html|csv).*\.(?:md|py|json|txt|yaml|yml|js|ts|css|html|csv)"
     r"|(?:复制|拷贝|copy|重命名|改名|rename|新建目录|创建目录|mkdir)"
     r"|(?:读取|查看|查询).*\.json.*(?:的|字段|键)"
+    r"|(?:设置|设为|赋值|改成|改为).*\.json.*(?:的|字段|键)"
     r"|[\w./\-]+\.(?:md|py|json|txt|yaml|yml).*(?:改成|改为|替换为|替换成)",
     re.S)
 
@@ -1448,3 +1452,74 @@ def _safe_json_read_task(text: str):
     return {"ok": True, "answer": "%s = %s" % (key, shown[:3000]),
             "backend": "local_json", "detail": "json_field",
             "path": str(p.relative_to(_root())), "key": key}
+
+
+def _safe_json_write_task(text: str):
+    """Set a nested JSON field (backup + validation)."""
+    import json as _json
+    import re
+    import time as _t
+    t = str(text or "").strip()
+    if not t or ".json" not in t:
+        return None
+    if not any(k in t for k in ("设为", "设置为", "改成", "改为", "写入", "赋值")):
+        return None
+    mf = re.search(r"([\w./\\-]+\.json)", t)
+    if not mf:
+        return None
+    p = _safe_path(mf.group(1))
+    if p is None or not p.is_file():
+        return {"ok": False, "backend": "local_json",
+                "error": "file_not_found:" + mf.group(1)}
+    mk = re.search(r"(?:的|字段|键|key)\s*[\"“'']?([A-Za-z0-9_./\\-]{1,120})[\"”'']?", t)
+    mv = re.search(r"(?:设为|设置为|改成|改为|写入|赋值)\s*[\"“'']?(.{1,500}?)[\"”'']?\s*$", t)
+    if not mk or not mv:
+        return None
+    key = mk.group(1).strip().strip(".")
+    rawval = mv.group(1).strip().strip('"“”\'')
+    try:
+        val = _json.loads(rawval)
+    except Exception:
+        val = rawval
+    try:
+        data = _json.loads(p.read_text(encoding="utf-8", errors="replace"))
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "backend": "local_json",
+                "error": "bad_json: %s" % str(exc)[:120]}
+    parts = key.split(".")
+    cur = data
+    for part in parts[:-1]:
+        if not isinstance(cur, dict):
+            return {"ok": False, "backend": "local_json",
+                    "error": "parent_not_object:" + key}
+        if part not in cur:
+            cur[part] = {}
+        cur = cur[part]
+    if not isinstance(cur, dict):
+        return {"ok": False, "backend": "local_json",
+                "error": "parent_not_object:" + key}
+    cur[parts[-1]] = val
+    bdir = _root() / "dgtf_memory" / "backups" / "file_edit"
+    bdir.mkdir(parents=True, exist_ok=True)
+    bak = bdir / ("%s_%s" % (_t.strftime("%Y%m%d_%H%M%S"), p.name))
+    try:
+        bak.write_text(p.read_text(encoding="utf-8", errors="replace"),
+                       encoding="utf-8")
+        p.write_text(_json.dumps(data, ensure_ascii=False, indent=1),
+                     encoding="utf-8")
+        _vok, _verr = _validate_artifact(p)
+        if not _vok:
+            p.write_text(bak.read_text(encoding="utf-8", errors="replace"),
+                         encoding="utf-8")
+            return {"ok": False, "backend": "local_json",
+                    "error": "syntax_invalid_rolled_back: " + _verr}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "backend": "local_json",
+                "error": "%s: %s" % (type(exc).__name__, str(exc)[:120])}
+    return {"ok": True,
+            "answer": "已设置 %s = %s（备份 %s）" % (
+                key, _json.dumps(val, ensure_ascii=False)[:200],
+                str(bak.relative_to(_root()))),
+            "backend": "local_json", "detail": "json_set",
+            "path": str(p.relative_to(_root())), "key": key,
+            "backup": str(bak.relative_to(_root()))}

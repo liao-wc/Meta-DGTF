@@ -538,3 +538,31 @@ def test_answer_relevance_accepts_chinese_translation():
         'Please explain recursion base case and caveats.',
         '递归需要明确终止条件，并注意调用栈深度与性能代价。')
     assert ok is True and why == 'translated_ok'
+
+def test_json_field_write():
+    import json, uuid
+    name = '_jsonwrite_%s.json' % uuid.uuid4().hex[:8]
+    dst = co._root() / 'dgtf_memory' / name
+    dst.write_text('{"a": {"b": 1}}', encoding='utf-8')
+    try:
+        r = co.try_local_task('把 dgtf_memory/%s 的 a.b 设为 42' % name)
+        assert r and r['ok'] and r['backend'] == 'local_json'
+        assert json.loads(dst.read_text(encoding='utf-8'))['a']['b'] == 42
+        assert r.get('backup')
+    finally:
+        try: dst.unlink()
+        except Exception: pass
+
+
+def test_json_field_write_new_key():
+    import json, uuid
+    name = '_jsonwrite_%s.json' % uuid.uuid4().hex[:8]
+    dst = co._root() / 'dgtf_memory' / name
+    dst.write_text('{}', encoding='utf-8')
+    try:
+        r = co.try_local_task('把 dgtf_memory/%s 的 x.y 设为 "hello"' % name)
+        assert r and r['ok']
+        assert json.loads(dst.read_text(encoding='utf-8'))['x']['y'] == 'hello'
+    finally:
+        try: dst.unlink()
+        except Exception: pass
