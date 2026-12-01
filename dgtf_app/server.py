@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.235"
+APP_VERSION = "2.16.236"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1613,6 +1613,24 @@ def _autopilot_storage_consistency(force=False):
                 "error": type(exc).__name__ + ": " + str(exc)[:300]}
 
 
+def _autopilot_self_cycle():
+    """autopilot 周期运行一轮 self_cycle（light），形成自审计/记忆闭环。"""
+    import time as _t_sc
+    try:
+        from dgtf_super_agent.src import self_cycle as _sc_auto
+        r = _sc_auto.run(light=True) or {}
+        _AUTOPILOT["last_self_cycle"] = _t_sc.time()
+        _AUTOPILOT["last_self_cycle_score"] = (r.get("audit") or {}).get("score")
+        if not r.get("ok"):
+            _AUTOPILOT["last_error"] = "self_cycle: " + str(
+                r.get("error") or "not_ok")[:300]
+        return r
+    except Exception as exc:  # noqa: BLE001
+        _AUTOPILOT["last_error"] = "self_cycle: %s: %s" % (
+            type(exc).__name__, str(exc)[:200])
+        return {"ok": False, "error": str(exc)[:300]}
+
+
 def _autopilot_cycle(force=False):
     """一轮常驻：安全提案自动确认并修复；不确定项留人工。
 
@@ -1709,6 +1727,12 @@ def _autopilot_cycle(force=False):
         _autopilot_hot_topics()
     if not self_made and now - float(_AUTOPILOT.get("last_scan") or 0) > scan_every:
         _autopilot_scan()
+    # self_cycle：autopilot 周期自审计/记忆闭环（默认30分钟）
+    if (now - float(_AUTOPILOT.get("last_self_cycle") or 0)
+            > float(cfg.get("self_cycle_every") or 1800)):
+        _sc_auto = _autopilot_self_cycle()
+        if not _sc_auto.get("ok"):
+            _guard_actions.append("self_cycle 自审计失败")
     # storage 快照自治维护：过期自动重跑，避免 health 因 stale 报 warning
     if (force or (now - float(_AUTOPILOT.get("last_storage") or 0)
                   > float(cfg.get("storage_every") or 3600))):
@@ -1806,6 +1830,9 @@ def _autopilot_action(action):
     if action == "storage":
         return {"ok": True, "action": action,
                 "result": _autopilot_storage_consistency(force=True)}
+    if action == "self_cycle":
+        return {"ok": True, "action": action,
+                "result": _autopilot_self_cycle()}
     if action == "cycle":
         # 手动/总守护触发放到后台线程，HTTP 立即返回，避免长修复阻塞巡检。
         import threading as _th
