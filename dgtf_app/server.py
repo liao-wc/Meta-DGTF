@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.292"
+APP_VERSION = "2.16.293"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1826,6 +1826,29 @@ def _autopilot_failure_lessons():
         return {"ok": False, "error": str(exc)[:300]}
 
 
+def _autopilot_learning_report():
+    """autopilot 周期生成本地学习闭环报告产物。"""
+    import subprocess as _sp_lrep
+    import sys as _sys_lrep
+    import time as _t_lrep
+    root = Path(__file__).resolve().parent.parent
+    try:
+        cp = _sp_lrep.run([_sys_lrep.executable,
+                          str(root / "scripts" / "learning_loop_report.py")],
+                         cwd=str(root), capture_output=True, text=True,
+                         encoding="utf-8", errors="replace", timeout=90)
+        _AUTOPILOT["last_learning_report"] = _t_lrep.time()
+        if cp.returncode != 0:
+            _AUTOPILOT["last_error"] = "learning_report: " + (
+                cp.stderr or cp.stdout or "")[-300:]
+        return {"ok": cp.returncode == 0, "exit": cp.returncode,
+                "detail": (cp.stdout or cp.stderr or "")[-600:]}
+    except Exception as exc:  # noqa: BLE001
+        _AUTOPILOT["last_error"] = "learning_report: %s: %s" % (
+            type(exc).__name__, str(exc)[:200])
+        return {"ok": False, "error": str(exc)[:300]}
+
+
 def _autopilot_learning_snapshot():
     """autopilot 周期写项目学习快照（覆盖率/学习/反馈/迭代增量）。"""
     import subprocess as _sp_ls
@@ -2072,6 +2095,12 @@ def _autopilot_cycle(force=False):
         _pc_ap = _autopilot_project_coverage()
         if not _pc_ap.get("ok"):
             _guard_actions.append("项目覆盖刷新失败")
+    # 学习闭环报告：周期生成（默认1小时）
+    if (now - float(_AUTOPILOT.get("last_learning_report") or 0)
+            > float(cfg.get("learning_report_every") or 3600)):
+        _lrep = _autopilot_learning_report()
+        if not _lrep.get("ok"):
+            _guard_actions.append("学习闭环报告生成失败")
     # 项目学习快照：周期评估学习/反馈/迭代增量（默认30分钟）
     if (now - float(_AUTOPILOT.get("last_learning_snapshot") or 0)
             > float(cfg.get("learning_snapshot_every") or 1800)):
@@ -2140,6 +2169,7 @@ def _autopilot_status():
         "last_failure_monitor": _AUTOPILOT.get("last_failure_monitor") or 0,
         "last_lesson_promote": _AUTOPILOT.get("last_lesson_promote") or 0,
         "last_lesson_remediation": _AUTOPILOT.get("last_lesson_remediation") or 0,
+        "last_learning_report": _AUTOPILOT.get("last_learning_report") or 0,
         "low_balance_warn": bool(_AUTOPILOT.get("low_balance_warn")),
         "low_balance_stop": bool(_AUTOPILOT.get("low_balance_stop")),
         "balance_cny": _AUTOPILOT.get("balance_cny"),
@@ -2223,6 +2253,9 @@ def _autopilot_action(action, data=None):
     if action == "project_coverage":
         return {"ok": True, "action": action,
                 "result": _autopilot_project_coverage()}
+    if action == "learning_report":
+        return {"ok": True, "action": action,
+                "result": _autopilot_learning_report()}
     if action == "balance_policy":
         try:
             from dgtf_app import balance_policy as _bp_diag

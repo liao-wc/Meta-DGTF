@@ -1,28 +1,27 @@
 {
- "at": "2026-12-01T17:54:21",
- "ts": 1796118861.2092135,
- "coverage_ratio": 0.905,
- "coverage_passed": 19,
+ "at": "2026-12-01T17:59:40",
+ "ts": 1796119180.1852143,
+ "coverage_ratio": 0.952,
+ "coverage_passed": 20,
  "coverage_total": 21,
  "coverage_gaps": [
-  "health_recovery",
   "dsh_mcp"
  ],
  "external_blocked": [
   "dsh_mcp"
  ],
- "actionable_ratio": 0.95,
+ "actionable_ratio": 1.0,
  "knowledge_covered": 16,
  "knowledge_total": 16,
  "knowledge_depth_covered": 16,
  "knowledge_depth_ratio": 1.0,
  "skill_retrieval_total": 10,
  "skill_retrieval_relevant_ratio": 1.0,
- "learning_runs": 367,
- "learning_last": "2026-12-01T17:28:25",
+ "learning_runs": 368,
+ "learning_last": "2026-12-01T17:58:38",
  "feedback_runs": 919,
- "journal_seq": 3367,
- "journal_rows": 3367,
+ "journal_seq": 3370,
+ "journal_rows": 3370,
  "pending": 0,
  "policy_holds": 4,
  "human_gates": 1,
@@ -41,9 +40,9 @@
  },
  "delta": {
   "learning_runs": 0.0,
-  "feedback_runs": 1.0,
-  "journal_seq": 3.0,
-  "coverage_ratio": -0.047,
+  "feedback_runs": 0.0,
+  "journal_seq": 1.0,
+  "coverage_ratio": 0.0,
   "pending": 0.0,
   "autopilot_cycles": 0.0
  }
