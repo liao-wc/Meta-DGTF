@@ -3,6 +3,150 @@
   "results": [
     {
       "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261202_055747",
+      "run_id": "20261202_055747",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "HTTP 404 状态码表示“未找到”（Not Found）。它说明服务器能够接收并处理该请求，但找不到与请求目标相匹配的资源；这通常是因为 URL 写错、资源已被删除或从未存在，也可能是服务器出于安全等原因不愿公开该资源是否存在。404 属于客户端错误类（4xx）状态码，与表示服务器自身故障的 5xx 不同。实践中，404 页面常被自定义为友好提示页；而“软 404”指服务器返回 200 却展示未找到内容，不利于搜索引擎与缓存判断。\n\n保留的张力/未判定：404 的规范语义是“服务器未找到匹配资源”，但实际部署中常被用于掩盖权限拒绝（本应为 403/401）或通过软 404 伪装，规范意图与运维实践之间存在未消解的张力。\n残余风险：回答未区分“资源暂时不可用”与“永久不存在”，也未说明 404 与 410（Gone）的取舍；若读者据此设计 API，可能误用 404 掩盖本应明确的错误类型。\n证伪条件：若 HTTP 规范（RFC 9110 第 15.5.5 节）将 404 定义为其他含义，或权威资料表明 404 不表示“未找到”，则本回答被证伪。",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案准确解释了HTTP 404表示未找到，并补充了原因、类别和常见实践，完整回答了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案准确解释了404表示未找到及其原因、类别和常见实践，完整回答了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-02T05:59:16"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261202_055615",
+      "run_id": "20261202_055615",
+      "question": "成年人正常心率是多少次每分钟",
+      "answer_excerpt": "成年人安静状态下的正常心率通常为每分钟60～100次。该范围是临床常用的静息心率参考区间；经常运动的人群静息心率可能偏低（如50～60次/分）且仍属正常，而心率持续低于60次/分称为心动过缓、持续高于100次/分称为心动过速，需结合症状、活动状态和个体情况判断。测量应在安静休息至少5～10分钟后进行。\n\n保留的张力/未判定：60～100次/分是人群参考区间，但“正常”对个体存在差异：耐力运动员的静息心率可低于60次/分而无异常，因此单次测量值落在区间外并不自动等于病理状态。\n残余风险：未区分测量条件（静息/活动后、情绪、发热、药物、咖啡因等）与年龄、基础疾病的影响；若用户实际关心的是运动心率或特定人群（儿童、孕妇、心血管病患者），该区间不适用。\n证伪条件：若权威临床指南或大样本健康人群研究一致表明成年人静息心率正常上限或下限显著偏离60～100次/分（例如上限改为90次/分），或证明该区间在特定人群中不具参考价值，则本回答需修正。",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案明确给出成年人静息正常心率60～100次/分，并补充测量条件与个体差异，完整回应了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案明确给出成年人静息心率正常范围60～100次/分，并补充了运动员偏低、测量条件等必要说明，直接回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-02T05:57:41"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261202_055410",
+      "run_id": "20261202_055410",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 59s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 59s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度（ing_density）：ok（value=0.666",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-02T05:55:57"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261202_055205",
+      "run_id": "20261202_055205",
+      "question": "为什么城市热岛效应在夜间比白天更明显？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】为什么城市热岛效应在夜间比白天更明显？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 53s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 53s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度（ing_density）：ok（value=0.666",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-02T05:53:57"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261202_055008",
+      "run_id": "20261202_055008",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "当前账本可支持的回答（模型综合失败，仅拼接过程读数）：\n- ━━━ 修行 · entry=0 ━━━\n\n> **本层速览**：跑了 0 圈 · 候选 0 · & 0 · 线头 0\n\n【锚点】HTTP 404 状态码表示什么？\n\n【候选】\n  （无）\n\n【ing 对撞】\n（此处未生）\n\n【& 印记】\n  （无）\n\n【悬空线头】\n  （无）\n\n【探针回归】\n  （此处无自问可回归）\n\n【view】\n  （未生）\n\n【失败记录】\n  ✗ 探针回归 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 54s\n  ✗ view 失败：RuntimeError: circuit_open: 连续 3 次失败，冷却剩余 54s\n\n【质量评价】判断正常，无质量线索\n\n【自省】本次内容为空白，无需回看\n\n【各环节量化】（零成本读数；缺输入一律不给）\n  · 锚点保真度（restate_fidelity）：ok（coverage=1.0、ratio=1.0、fidelity=1.0）\n  · ing 语义密度（ing_density）：ok（value=0.6667、",
+      "mode": "current",
+      "status": "fail",
+      "authority": "deterministic_rubric",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "",
+          "reason": "review_failed"
+        },
+        "qwen": {
+          "label": "",
+          "reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-02T05:51:49"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
+      "case_id": "20261202_054551",
+      "run_id": "20261202_054551",
+      "question": "HTTP 404 状态码表示什么？",
+      "answer_excerpt": "HTTP 404 状态码表示“未找到”（Not Found）。它说明服务器已收到请求，但找不到与请求 URL 对应的资源，或者出于安全等原因不愿公开该资源是否存在。常见原因包括：URL 拼写错误、页面已被删除或移动、链接失效、资源尚未发布。404 属于客户端错误（4xx 类），通常不应期待客户端重试同一请求就能成功；服务器返回 404 时一般可附带说明页面，但不应把它与 410 Gone（资源曾存在且已永久移除）或 500 系列服务器错误混淆。\n\n保留的张力/未判定：404 的语义边界：服务器“找不到”既可能意味着资源确实不存在，也可能意味着服务器选择不披露资源存在性，二者在协议层面不可区分。\n残余风险：若将 404 一律解释为“资源从未存在”，可能误判被隐藏或临时不可用的资源；若将 404 当作可重试错误，可能导致无效重试。\n证伪条件：若某服务器对确实存在且可公开访问的资源稳定返回 404，或对已永久删除的资源返回 200，则上述对 404 的标准语义描述在该实现中不成立。",
+      "mode": "current",
+      "status": "fail",
+      "authority": "ai_dual_review",
+      "deterministic_status": "fail",
+      "ai": {
+        "dsh": {
+          "label": "solved",
+          "reason": "答案准确解释了404表示未找到、属于客户端错误，并说明了常见原因和语义边界，完整回答了问题。"
+        },
+        "qwen": {
+          "label": "solved",
+          "reason": "答案准确解释了404表示未找到，并涵盖原因、类别及与410/5xx的区别，完整回应了问题。",
+          "fallback": "dsh-deepseek",
+          "fallback_reason": "review_failed"
+        }
+      },
+      "human_required": true,
+      "ingested_at": "2026-12-02T05:47:12"
+    },
+    {
+      "schema": "dgtf.external_lib.rules.v1",
       "case_id": "run_20261201_213816_19064_6d2e4dbd",
       "run_id": "run_20261201_213816_19064_6d2e4dbd",
       "question": "2026年9—10月形成了有监测记录以来最强的厄尔尼诺事件，叠加秋冬季逆温与北方供暖，为什么“极端气候”与“污染治理”在因果上难以分离？在“精准发现—差异管控—闭环整改”的执法框架下，如何设计既公平又可执行的重污染应急响应？区域传输与本地排放的责任应如何分配才不流于口号？",
@@ -18,13 +162,13 @@
         },
         "qwen": {
           "label": "solved",
-          "reason": "答案系统解释了气候与污染因果难分离的机制，并给出了公平可执行的重污染应急响应设计及可量化的区域与本地责任分配方案。",
+          "reason": "答案系统解释了气候与污染因果难分离的三类机制，并给出了精准发现、差异管控、闭环整改及公平保障的可执行设计，同时提出可量化、可复核、可追偿的区域与本地责任分配方案，完整回应了问题。",
           "fallback": "dsh-deepseek",
           "fallback_reason": "review_failed"
         }
       },
       "human_required": true,
-      "ingested_at": "2026-12-01T22:33:42"
+      "ingested_at": "2026-12-02T05:37:59"
     },
     {
       "schema": "dgtf.external_lib.rules.v1",
@@ -5793,8 +5937,8 @@
   ],
   "summary": {
     "status": "ready",
-    "n": 245,
+    "n": 251,
     "source": "rules at generation"
   },
-  "updated_at": "2026-12-01T22:33:42"
+  "updated_at": "2026-12-02T05:59:16"
 }

@@ -4,40 +4,14 @@
  "today_gaps_cleared": 0,
  "today_numeric_before": 0,
  "today_numeric_after": 0,
- "n_fact_replayed": 42,
+ "n_fact_replayed": 40,
  "n_numeric": 6,
- "answered_now": 33,
+ "answered_now": 31,
  "gaps_cleared": 0,
  "numeric_answer_before": 3,
  "numeric_answer_after": 3,
- "official_now": 39,
+ "official_now": 37,
  "rows": [
-  {
-   "file": "20261027_061718_HTTP201状态码表示什么.packed.json",
-   "question": "HTTP 201状态码表示什么？",
-   "sparse": false,
-   "stored_status": "answered",
-   "stored_gaps": [],
-   "stored_official": [
-    "E1",
-    "E2",
-    "E3"
-   ],
-   "stored_answer": "201 Created HTTP201 Created 成功回應狀態碼表示 HTTP 請求成功並導致資源的建立",
-   "new_status": "answered",
-   "new_gaps": [],
-   "new_official": [
-    "E1",
-    "E2",
-    "E3"
-   ],
-   "new_answer": "201 Created HTTP201 Created 成功回應狀態碼表示 HTTP 請求成功並導致資源的建立",
-   "new_display": "201 Created HTTP201 Created 成功回應狀態碼表示 HTTP 請求成功並導致資源的建立",
-   "numeric_q": false,
-   "stored_answer_numeric": false,
-   "new_answer_numeric": false,
-   "gaps_cleared": false
-  },
   {
    "file": "20261027_082757_HTTP304状态码表示什么.packed.json",
    "question": "HTTP 304状态码表示什么？",
@@ -69,40 +43,6 @@
    ],
    "new_answer": "304 Not Modified HTTP304 Not Modified 重新導向回應狀態碼表示不需要重新傳送請求的資源",
    "new_display": "304 Not Modified HTTP304 Not Modified 重新導向回應狀態碼表示不需要重新傳送請求的資源",
-   "numeric_q": false,
-   "stored_answer_numeric": false,
-   "new_answer_numeric": false,
-   "gaps_cleared": false
-  },
-  {
-   "file": "20261027_084237_HTTP301状态码表示什么.packed.json",
-   "question": "HTTP 301状态码表示什么？",
-   "sparse": false,
-   "stored_status": "answered",
-   "stored_gaps": [],
-   "stored_official": [
-    "E1",
-    "E2",
-    "E3",
-    "E16",
-    "E17",
-    "E18",
-    "E28"
-   ],
-   "stored_answer": "下面有不同的方式来指定哪个网址是规范的",
-   "new_status": "answered",
-   "new_gaps": [],
-   "new_official": [
-    "E1",
-    "E2",
-    "E3",
-    "E16",
-    "E17",
-    "E18",
-    "E28"
-   ],
-   "new_answer": "2024-08-24 20:10: ... - 301——删除请求数据 ... - 306——前一版本HTTP中使用的代码，现行版本中不再使用",
-   "new_display": "2024-08-24 20:10: ... - 301——删除请求数据 ... - 306——前一版本HTTP中使用的代码，现行版本中不再使用",
    "numeric_q": false,
    "stored_answer_numeric": false,
    "new_answer_numeric": false,
@@ -1342,12 +1282,12 @@
    "gaps_cleared": false
   }
  ],
- "answered_ratio": 0.786,
+ "answered_ratio": 0.775,
  "disposed_ratio": 1.0,
  "undecided_reasoned": 9,
  "undecided_bare": [],
- "mutation_disposed_ratio": 0.976,
- "official_ratio": 0.929,
+ "mutation_disposed_ratio": 0.975,
+ "official_ratio": 0.925,
  "gap_bearing": 13,
  "gap_regressions": [],
  "thresholds": {

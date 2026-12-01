@@ -1,14 +1,16 @@
 {
-  "ok": true,
+  "ok": false,
   "question": "成年人正常心率是多少次每分钟",
-  "wall_sec": 54.9,
+  "wall_sec": 100.0,
   "exit": 0,
-  "packed": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261125_235947_成年人正常心率是多少次每分钟.packed.json",
+  "packed": "D:\\Meta-DGTF-道生三阶模型\\outputs\\_e2e_local\\20261202_055648_成年人正常心率是多少次每分钟.packed.json",
   "quality_keys": [
     "alert",
     "answer_contract",
     "answer_contract_missing",
     "answer_gates",
+    "answer_gates_alignment",
+    "answer_gates_block",
     "answer_gates_recomputed_at",
     "answer_quality",
     "answer_ready",
@@ -70,101 +72,15 @@
       "verdict": "n/a",
       "reason": "非关系类问题"
     },
-    "qtype": "fact"
+    "qtype": "",
+    "answer_sha": "74918f122e9cc306",
+    "answer_chars": 421
   },
-  "llm_by_stage": [
-    {
-      "stage": "expand_pair_merged",
-      "calls": 15,
-      "tokens": 26935,
-      "ms": 263
-    },
-    {
-      "stage": "he_amps",
-      "calls": 13,
-      "tokens": 25057,
-      "ms": 159
-    },
-    {
-      "stage": "dual_judge",
-      "calls": 14,
-      "tokens": 24659,
-      "ms": 2723
-    },
-    {
-      "stage": "expand_pair_merged_fixup",
-      "calls": 13,
-      "tokens": 22551,
-      "ms": 185
-    },
-    {
-      "stage": "ing",
-      "calls": 13,
-      "tokens": 22134,
-      "ms": 233
-    },
-    {
-      "stage": "manifest",
-      "calls": 15,
-      "tokens": 22026,
-      "ms": 260
-    },
-    {
-      "stage": "re_anchor",
-      "calls": 15,
-      "tokens": 17116,
-      "ms": 222
-    },
-    {
-      "stage": "self_check",
-      "calls": 13,
-      "tokens": 12892,
-      "ms": 0
-    },
-    {
-      "stage": "phase_probe",
-      "calls": 3,
-      "tokens": 5727,
-      "ms": 65
-    },
-    {
-      "stage": "json_repair",
-      "calls": 9,
-      "tokens": 3355,
-      "ms": 0
-    },
-    {
-      "stage": "adjudicate_sub_tristate_multi",
-      "calls": 3,
-      "tokens": 1512,
-      "ms": 37
-    },
-    {
-      "stage": "check_input_sanity",
-      "calls": 1,
-      "tokens": 671,
-      "ms": 1181
-    },
-    {
-      "stage": "assess_decidability",
-      "calls": 1,
-      "tokens": 599,
-      "ms": 6
-    },
-    {
-      "stage": "re_evaluate_pool",
-      "calls": 1,
-      "tokens": 400,
-      "ms": 14
-    },
-    {
-      "stage": "decompose_koan",
-      "calls": 1,
-      "tokens": 362,
-      "ms": 23
-    }
-  ],
-  "llm_calls": 130,
+  "llm_by_stage": [],
+  "llm_calls": null,
   "checks": 18,
-  "fails": []
+  "fails": [
+    "✗ E12 成本归因桶非空（本地模型确实被调用了） — 桶 = []",
+    "✗ E14 调用计数 > 0（本地模型真的被调了，不是空跑） — llm_calls = None"
+  ]
 }

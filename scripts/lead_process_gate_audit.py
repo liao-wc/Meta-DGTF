@@ -68,7 +68,8 @@ def main() -> int:
         _fixture_hints = (
             r"(验收|自检|drysanity|patrol_|_probe|probe_|零成本验证|"
             r"队列恢复|只回答数字|统计项目根目录|版本探针|"
-            r"成本字段验证|自反馈信号验证|一加一等于几只回答数字)")
+            r"成本字段验证|自反馈信号验证|一加一等于几只回答数字|"
+            r"(?i:E2E|e2e))")
         fixture = bool(_re.search(_fixture_hints, _name)) or (
             _calls_n is not None and _calls_n <= 1)
         layers = led.get("layers") or {}

@@ -1,18 +1,18 @@
 {
- "n_packs_with_trace": 236,
- "n_fixture_packs": 61,
- "n_fact": 127,
- "n_four_layer": 117,
- "four_layer_standard_true": 88,
- "four_layer_standard_ratio": 0.752,
+ "n_packs_with_trace": 232,
+ "n_fixture_packs": 65,
+ "n_fact": 123,
+ "n_four_layer": 109,
+ "four_layer_standard_true": 84,
+ "four_layer_standard_ratio": 0.771,
  "four_layer_audit_unrepaired_rows": 0,
  "n_fact_only": 45,
  "fact_only_ok": 45,
  "fact_only_ok_ratio": 1.0,
- "all_standard_true": 52,
- "audit_repaired_rows": 63,
+ "all_standard_true": 48,
+ "audit_repaired_rows": 62,
  "audit_unrepaired_rows": 41,
- "waived_runs": 4,
+ "waived_runs": 2,
  "fact_fail_layers": {
   "1": 46,
   "both": 71,
@@ -21,46 +21,7 @@
  },
  "rows": [
   {
-   "file": "20261027_061718_HTTP201状态码表示什么.packed.json",
-   "qtype": "fact",
-   "route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "four_layer": true,
-   "fixture": false,
-   "fact_ok": true,
-   "standard_all": true,
-   "notes": {
-    "closure_waived": true,
-    "closure_unsettled": 1
-   },
-   "layers_fail": [],
-   "audit_bad": 1,
-   "audit_repaired": 1
-  },
-  {
    "file": "20261027_082757_HTTP304状态码表示什么.packed.json",
-   "qtype": "fact",
-   "route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "four_layer": true,
-   "fixture": false,
-   "fact_ok": true,
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261027_084237_HTTP301状态码表示什么.packed.json",
    "qtype": "fact",
    "route": [
     "0",
@@ -388,45 +349,6 @@
    "layers_fail": [],
    "audit_bad": 1,
    "audit_repaired": 1
-  },
-  {
-   "file": "20261027_203744_HTTP426状态码表示什么.packed.json",
-   "qtype": "fact",
-   "route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "four_layer": true,
-   "fixture": false,
-   "fact_ok": true,
-   "standard_all": true,
-   "notes": {},
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
-  },
-  {
-   "file": "20261027_210635_HTTP428状态码表示什么.packed.json",
-   "qtype": "fact",
-   "route": [
-    "0",
-    "1",
-    "both",
-    "all"
-   ],
-   "four_layer": true,
-   "fixture": false,
-   "fact_ok": true,
-   "standard_all": true,
-   "notes": {
-    "closure_waived": true,
-    "closure_unsettled": 2
-   },
-   "layers_fail": [],
-   "audit_bad": 0,
-   "audit_repaired": 0
   },
   {
    "file": "20261027_212315_HTTP431状态码表示什么.packed.json",
@@ -2398,7 +2320,7 @@
     "all"
    ],
    "four_layer": true,
-   "fixture": false,
+   "fixture": true,
    "fact_ok": true,
    "standard_all": false,
    "notes": {},
@@ -2599,7 +2521,7 @@
     "all"
    ],
    "four_layer": true,
-   "fixture": false,
+   "fixture": true,
    "fact_ok": true,
    "standard_all": false,
    "notes": {},
@@ -2620,7 +2542,7 @@
     "all"
    ],
    "four_layer": true,
-   "fixture": false,
+   "fixture": true,
    "fact_ok": true,
    "standard_all": false,
    "notes": {},
@@ -2641,7 +2563,7 @@
     "all"
    ],
    "four_layer": true,
-   "fixture": false,
+   "fixture": true,
    "fact_ok": true,
    "standard_all": false,
    "notes": {},
