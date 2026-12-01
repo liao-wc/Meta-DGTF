@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.300"
+APP_VERSION = "2.16.307"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -5778,6 +5778,64 @@ def _agent_local_bind(payload: dict, allow_main: bool = True) -> dict:
         raise RuntimeError("dedicated_session_unavailable")
     raise RuntimeError("no_executable_dsh_session")
 
+def _agent_local_resolve_dsh(local_sid: str, allow_main: bool = True) -> dict:
+    """Ensure a usable DSH session for local chat (dedicated → main fallback).
+
+    session/create 在 DSH 忙时可能失败；空 sid 绝不能进入 worker，否则
+    prompt 会发到空会话并直接报错（实测 gateway/internal resume failed）。
+    """
+    import secrets as _sec
+    from dgtf_app import session_bridge as _bridge
+    sid = str(local_sid or "").strip() or ("local-" + _sec.token_hex(8))
+    try:
+        rec = _bridge.get(sid) or {}
+        if rec.get("dsh_session_id"):
+            return {"ok": True, "local_session_id": sid,
+                    "dsh_session_id": str(rec["dsh_session_id"]),
+                    "auto_executor": "existing"}
+    except Exception:
+        pass
+    root = Path(__file__).resolve().parent.parent
+    for _ in range(2):
+        try:
+            created = _dsh_current_rpc(
+                "session/create",
+                {"request": _dsh_session_create_request(str(root))[0]},
+                timeout=45, priority=True)
+        except Exception:
+            created = {}
+        dsh = str((created or {}).get("sessionId") or "")
+        if dsh:
+            try:
+                _dsh_make_session_full_access(dsh, timeout=10)
+            except Exception:
+                pass
+            try:
+                _bridge.bind(sid, dsh, "dedicated")
+            except Exception:
+                pass
+            return {"ok": True, "local_session_id": sid,
+                    "dsh_session_id": dsh, "auto_executor": "dedicated"}
+    if allow_main:
+        try:
+            main = str(_dsh_current_session_id() or "")
+        except Exception:
+            main = ""
+        if not main:
+            try:
+                main = str((_app_state_ensure() or {}).get("main_session_id") or "")
+            except Exception:
+                main = ""
+        if main:
+            try:
+                _bridge.bind(sid, main, "main")
+            except Exception:
+                pass
+            return {"ok": True, "local_session_id": sid,
+                    "dsh_session_id": main, "auto_executor": "main"}
+    return {"ok": False, "local_session_id": sid,
+            "error": "dedicated_session_unavailable"}
+
 def _new_dedicated_dsh_session() -> str:
     """Create a fresh full-access DSH session for isolated local work."""
     root = Path(__file__).resolve().parent.parent
@@ -6391,6 +6449,75 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
             raise RuntimeError("local_concurrency_timeout")
         if not _job_active():
             return
+        # ── 纯对话直连：remote 主 worker + 本地备份并行 ──────────────
+        # 工具/写任务仍交给 DSH（只有它能真正执行工具）；纯问答不再
+        # 依赖单一 DSH 会话，remote 参与且失败自动落回 DSH。
+        try:
+            from dgtf_super_agent.src import backend_dispatch as _bd_chat
+            from dgtf_super_agent.src import chat_orchestrator as _co_chat
+            if (not _bd_chat.needs_tools(text)
+                    and not _bd_chat.write_intent(text)):
+                try:
+                    _acl_trace("chat_direct_enter", sid=local_sid)
+                except Exception:
+                    pass
+                _hist_rows = _load_local(local_sid) or []
+                _msgs = []
+                for _h in _hist_rows[-6:]:
+                    if not isinstance(_h, dict):
+                        continue
+                    if _h.get("task"):
+                        _msgs.append({"role": "user",
+                                      "content": str(_h.get("task"))[:4000]})
+                    if _h.get("final"):
+                        _msgs.append({"role": "assistant",
+                                      "content": str(_h.get("final"))[:4000]})
+                _direct = _co_chat.run_direct_chat(text, _msgs, timeout=25)
+                try:
+                    _acl_trace("chat_direct_result", sid=local_sid,
+                               ok=_direct.get("ok"),
+                               backend=_direct.get("backend"),
+                               err=_direct.get("error") or "")
+                except Exception:
+                    pass
+                if _direct.get("ok"):
+                    final = str(_direct.get("answer") or "")
+                    status = "done"
+                    last = 0
+                    steps = [{"type": "chat_direct",
+                              "backend": _direct.get("backend"),
+                              "workers": _direct.get("workers") or [],
+                              "plan_chain": _direct.get("plan_chain") or [],
+                              "elapsed_ms": _direct.get("elapsed_ms")}]
+                    try:
+                        def _direct_mut(_e):
+                            _e.update({"final": final, "ts": _time.time(),
+                                       "executor": "sa_direct",
+                                       "backend": _direct.get("backend"),
+                                       "workers": _direct.get("workers") or [],
+                                       "steps": steps, "status": status})
+                            _e.pop("progress", None)
+                        _local_history_update(
+                            local_sid,
+                            matcher=lambda e: (str(e.get("status") or "") == "running"
+                                               and _entry_match(e)),
+                            mutator=_direct_mut,
+                            append={"task": text, "final": final,
+                                    "ts": _time.time(), "session_id": local_sid,
+                                    "executor": "sa_direct",
+                                    "backend": _direct.get("backend"),
+                                    "steps": steps, "ticket_id": ticket_id,
+                                    "status": status})
+                    except Exception:
+                        pass
+                    return
+        except Exception as _exc_direct:  # noqa: BLE001
+            try:
+                _acl_trace("chat_direct_error", sid=local_sid,
+                           err="%s: %s" % (type(_exc_direct).__name__,
+                                           str(_exc_direct)[:180]))
+            except Exception:
+                pass
         _pre_running = False
         try:
             pre = _dsh_session_messages(dsh_sid, 100)
@@ -6413,7 +6540,24 @@ def _agent_local_chat_async_worker(local_sid, dsh_sid, text, ticket_id="",
                "mode": ("steer" if _pre_running else "queue"),
                "content": [{"type": "text", "text": text}],
                "clientTimeZone": "Asia/Shanghai"}
-        _dsh_current_rpc("session/prompt", {"request": req})
+        # ★ DSH client 是单队列：偶发 dsh_rpc_busy 不能直接判任务失败。
+        #   退避重试 3 次；仍失败才进入错误分支。
+        _prompt_err = None
+        for _pi in range(3):
+            try:
+                _dsh_current_rpc("session/prompt", {"request": req},
+                                 timeout=60, priority=True)
+                _prompt_err = None
+                break
+            except Exception as _pe:  # noqa: BLE001
+                _prompt_err = _pe
+                _msg = str(_pe)
+                if ("dsh_rpc_busy" in _msg or "client queue timeout" in _msg):
+                    _time.sleep(1.0 + _pi * 1.5)
+                    continue
+                break
+        if _prompt_err is not None:
+            raise _prompt_err
         try:
             _ensure_goal_active()
         except Exception:
@@ -6576,6 +6720,27 @@ def _agent_local_chat_async(payload: dict) -> dict:
                    error=str((bound or {}).get("error") or ""))
     local_sid = str(bound.get("local_session_id") or local_sid)
     dsh_sid = str(bound.get("dsh_session_id") or "")
+    if not dsh_sid:
+        _resolved = _agent_local_resolve_dsh(local_sid, allow_main=True)
+        _acl_trace("resolve_dsh", sid=local_sid,
+                   ok=bool(_resolved.get("ok")),
+                   dsh=str(_resolved.get("dsh_session_id") or ""),
+                   how=str(_resolved.get("auto_executor") or ""),
+                   error=str(_resolved.get("error") or ""))
+        if not _resolved.get("ok"):
+            try:
+                _local_history_update(local_sid, append={
+                    "task": text, "final": "", "ts": _time.time(),
+                    "session_id": local_sid, "executor": "dsh",
+                    "dsh_session_id": "", "steps": [],
+                    "status": "error",
+                    "error": "dsh_session_unavailable"})
+            except Exception:
+                pass
+            return {"ok": False, "error": "dsh_session_unavailable",
+                    "local_session_id": local_sid}
+        dsh_sid = str(_resolved.get("dsh_session_id") or "")
+        local_sid = str(_resolved.get("local_session_id") or local_sid)
     try:
         _priority = max(0, min(9, int((payload or {}).get("priority"))))
     except (TypeError, ValueError):

@@ -8980,6 +8980,9 @@ async function startUnifiedSaChat(question) {
         ok: true,
         local_session_id: dgtfAgentSession,
         dsh_session_id: _entry.dsh_session_id || _unifiedDshSid,
+        executor: String(_entry.executor || 'dsh'),
+        backend: String(_entry.backend || ''),
+        workers: Array.isArray(_entry.workers) ? _entry.workers : [],
         reply: String(_entry.final || ''),
         steps: Array.isArray(_entry.steps) ? _entry.steps : []
       };
@@ -8990,18 +8993,35 @@ async function startUnifiedSaChat(question) {
     const reply = String(r.reply || '');
     const _steps = Array.isArray(r.steps) ? r.steps : [];
     let _stepsHtml = '';
+    const _isDirect = String(r.executor || '') === 'sa_direct';
+    const _head = _isDirect
+      ? ('SA 对话直连 · ' + (r.backend || 'remote'))
+      : '本地 Super Agent · DSH 执行';
     if (_steps.length) {
       _stepsHtml = '<details class="rl-fold"><summary>执行步骤 · '
         + _steps.length + '</summary><div class="rl-fold-body">'
         + _steps.map(function (s) {
+            let _line;
+            if (s.type === 'chat_direct') {
+              _line = '直连后端：' + (s.backend || r.backend || '?')
+                + (s.workers && s.workers.length
+                    ? (' · workers=' + s.workers.map(function (w) {
+                        return (w.worker || '?') + ':' + (w.ok ? 'ok' : 'fail');
+                      }).join(',')) : '');
+            } else if (s.type === 'tool') {
+              _line = '工具：' + (s.name || '?');
+            } else {
+              _line = '结果：' + (s.ok ? '成功' : '失败');
+            }
             return '<div class="rl-line"><span class="rl-txt">'
-              + esc(s.type === 'tool' ? ('工具：' + (s.name || '?'))
-                  : ('结果：' + (s.ok ? '成功' : '失败'))) + '</span></div>';
+              + esc(_line) + '</span></div>';
           }).join('') + '</div></details>';
     }
-    show('<div class="rl-lane rl-boot"><div class="rl-lane-head">本地 Super Agent · DSH 执行</div>'
+    show('<div class="rl-lane rl-boot"><div class="rl-lane-head">' + esc(_head) + '</div>'
       + '<div class="rl-line"><span class="rl-txt">本地会话：' + esc(dgtfAgentSession)
-      + ' · DSH 会话：' + esc(String(r.dsh_session_id || '')) + '</span></div>'
+      + (_isDirect ? (' · 后端：' + esc(r.backend || 'remote'))
+                   : (' · DSH 会话：' + esc(String(r.dsh_session_id || ''))))
+      + '</span></div>'
       + '<div class="sa-main-reply"><div class="sa-main-body">'
       + esc(reply) + '</div></div>' + _stepsHtml + '</div>');
     const bd = $('#rl-badge');
@@ -9011,9 +9031,12 @@ async function startUnifiedSaChat(question) {
       if (_bd) { _bd.className = 'badge ok'; _bd.textContent = '已完成'; }
     }, 800);
     const meta = $('#rl-meta');
-    if (meta) meta.textContent = '本地会话 · DSH 执行 · seq ' + String(r.reply_seq || '');
+    if (meta) meta.textContent = '本地会话 · '
+      + (_isDirect ? ('直连 ' + (r.backend || 'remote')) : 'DSH 执行')
+      + ' · seq ' + String(r.reply_seq || '');
     if (typeof agentLogAction === 'function') {
-      agentLogAction('本地Super Agent→DSH', question.slice(0, 80), true);
+      agentLogAction(_isDirect ? ('SA直连→' + (r.backend || 'remote'))
+                               : '本地Super Agent→DSH', question.slice(0, 80), true);
     }
   } catch (e) {
     show('<div class="rl-lane rl-boot"><div class="rl-lane-head">本地 Super Agent · DSH 执行失败</div>'
