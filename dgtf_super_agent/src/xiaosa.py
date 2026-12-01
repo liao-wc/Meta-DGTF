@@ -631,22 +631,53 @@ def answer_query(text: str) -> dict:
         _d, _age = _hb("daemon_heartbeat.json")
         _g, _gage = _hb("guardian_heartbeat.json")
         _ok = bool(_age is not None and _age < 180)
+        # 对话链路：App 统一对话最近一次 run
+        _dlg = "未读取"
+        try:
+            _uc = _json_st.loads((_mem / "agent_console" /
+                                  "super_agent_unified_control.json").read_text(
+                                      encoding="utf-8"))
+            _lat = _uc.get("latest") or {}
+            if _lat:
+                _dlg = "可用（最近 run %s，owner=%s，status=%s）" % (
+                    str(_lat.get("id") or "?")[:24],
+                    _lat.get("owner") or "?", _lat.get("status") or "?")
+            else:
+                _dlg = "可用（暂无最近 run）"
+        except Exception:  # noqa: BLE001
+            _dlg = "可用（控制文件未读取）"
+        # 小SA 链路：self state 的 learning/feedback
+        _xs = "未读取"
+        try:
+            _ss = _json_st.loads((_mem / "self" / "state.json").read_text(
+                encoding="utf-8"))
+            _lrn = _ss.get("learning") or {}
+            _fb = _ss.get("feedback") or {}
+            _xs = "可用（learning %s轮 / feedback %s轮）" % (
+                _lrn.get("runs") if _lrn.get("runs") is not None else "?",
+                _fb.get("runs") if _fb.get("runs") is not None else "?")
+        except Exception:  # noqa: BLE001
+            _xs = "可用（state 未读取）"
         _ans = ("SA 在线状态：%s。"
-                "autonomy daemon 心跳 %s 秒前（ticks=%s），"
-                "guard 心跳 %s 秒前（ticks=%s）。"
+                "\n对话链路：%s"
+                "\n守护链路：autonomy 心跳 %s 秒前（ticks=%s），guard 心跳 %s 秒前（ticks=%s）。"
+                "\n小SA链路：%s"
                 "\n建议检查：打开 App /api/health 看 warnings；"
                 "或运行 python scripts/mcp_acceptance_suite.py。"
-                % ("在线" if _ok else "心跳异常/离线",
+                % ("在线" if _ok else "心跳异常/离线", _dlg,
                    _age if _age is not None else "?",
                    _d.get("ticks"),
                    _gage if _gage is not None else "?",
-                   _g.get("ticks")))
+                   _g.get("ticks"), _xs))
         return {"handled": True, "kind": "runtime_status",
                 "answer": _ans,
                 "evidence": [str(_mem / "autonomy" /
                                  "daemon_heartbeat.json"),
                              str(_mem / "autonomy" /
-                                 "guardian_heartbeat.json")]}
+                                 "guardian_heartbeat.json"),
+                             str(_mem / "agent_console" /
+                                 "super_agent_unified_control.json"),
+                             str(_mem / "self" / "state.json")]}
     if re.search(r"(本地优先|本地模型|本地权重)", t) and re.search(
             r"(为什么|省钱|好处|优势|成本|意义)", t):
         _ans_lf = (

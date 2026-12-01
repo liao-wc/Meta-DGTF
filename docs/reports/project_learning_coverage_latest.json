@@ -1,13 +1,15 @@
 {
  "schema": "dgtf.project_learning_coverage.v1",
- "at": "2026-12-01T13:51:36",
+ "at": "2026-12-01T13:58:07",
  "domains": [
   {
    "domain": "app_health",
    "ok": true,
    "evidence": {
-    "version": "2.16.255",
-    "warnings": []
+    "version": "2.16.256",
+    "warnings": [
+     "health_warming"
+    ]
    },
    "gap": "health warnings"
   },
@@ -33,7 +35,7 @@
    "domain": "autopilot",
    "ok": true,
    "evidence": {
-    "cycles": 2,
+    "cycles": 0,
     "last_error": ""
    },
    "gap": "autopilot not running"
@@ -77,8 +79,8 @@
    "domain": "self_learning",
    "ok": true,
    "evidence": {
-    "runs": 359,
-    "last_run": "2026-12-01T13:26:53"
+    "runs": 360,
+    "last_run": "2026-12-01T13:57:02"
    },
    "gap": "learning not active"
   },
@@ -86,7 +88,7 @@
    "domain": "self_feedback",
    "ok": true,
    "evidence": {
-    "runs": 895
+    "runs": 896
    },
    "gap": "no feedback runs"
   },
@@ -140,20 +142,22 @@
    "domain": "routing",
    "ok": true,
    "evidence": {
-    "latest_id": "sa-21fb839441",
-    "owner": "sa_fast_lane",
+    "latest_id": "sa-ed9fb48a9c",
+    "owner": "sa_self_kernel",
     "status": "done"
    },
    "gap": "no recent successful dispatched route"
   },
   {
    "domain": "health_recovery",
-   "ok": true,
+   "ok": false,
    "evidence": {
     "health_ok": true,
-    "warnings": [],
-    "storage_ok": true,
-    "storage_age_s": 1472.4
+    "warnings": [
+     "health_warming"
+    ],
+    "storage_ok": null,
+    "storage_age_s": null
    },
    "gap": "health/storage recovery not current"
   },
@@ -161,11 +165,7 @@
    "domain": "external_links",
    "ok": true,
    "evidence": {
-    "balance": {
-     "amount_cny": 9.4,
-     "threshold_cny": 1.0,
-     "low": false
-    }
+    "balance": {}
    },
    "gap": "balance/external link issue"
   },
@@ -209,7 +209,7 @@
    "domain": "docs",
    "ok": true,
    "evidence": {
-    "docs_md": 2779
+    "docs_md": 2782
    },
    "gap": "no docs"
   },
@@ -244,13 +244,13 @@
    "gap": "latency/health failed"
   }
  ],
- "passed": 20,
+ "passed": 19,
  "total": 21,
- "coverage_ratio": 0.952,
+ "coverage_ratio": 0.905,
  "external_blocked": [
   "dsh_mcp"
  ],
  "actionable_total": 20,
- "actionable_ratio": 1.0,
- "ok": true
+ "actionable_ratio": 0.95,
+ "ok": false
 }
