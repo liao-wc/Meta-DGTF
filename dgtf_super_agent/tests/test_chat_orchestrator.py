@@ -4,6 +4,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from dgtf_super_agent.src import chat_orchestrator as co  # noqa: E402
+import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _clear_direct_cache():
+    try:
+        co._DIRECT_CACHE.clear()
+    except Exception:
+        pass
+    yield
+    try:
+        co._DIRECT_CACHE.clear()
+    except Exception:
+        pass
 
 
 def test_tool_task_not_direct(monkeypatch):
@@ -608,3 +622,26 @@ def test_long_question_timeout_budget(monkeypatch):
     r = co.run_direct_chat(q, timeout=25)
     assert r['ok']
     assert seen['bt'] >= 35
+
+def test_direct_answer_cache(monkeypatch):
+    co._DIRECT_CACHE.clear()
+    calls = {'n': 0}
+    def fake(task, ctx, reg, planned=None):
+        chain = (planned or {}).get('chain') or []
+        if 'remote' in chain:
+            calls['n'] += 1
+            return {'ok': True,
+                    'answer': '缓存测试答案：这是一个足够长且不重复的中文回答内容。',
+                    'backend': 'remote', 'attempts': []}
+        return {'ok': False, 'backend': 'mission', 'attempts': []}
+    monkeypatch.setattr(co.bd, 'dispatch', fake)
+    monkeypatch.setattr(co.bd, 'needs_tools', lambda *a, **k: False)
+    monkeypatch.setattr(co.bd, 'write_intent', lambda *a, **k: False)
+    monkeypatch.setattr(co, '_answer_self_check', lambda *a, **k: True)
+    q = '缓存测试问题：请说明缓存命中与回退的关系。'
+    r1 = co.run_direct_chat(q, timeout=10)
+    r2 = co.run_direct_chat(q, timeout=10)
+    assert r1['ok'] and r2['ok']
+    assert r2.get('backend') == 'cache' and r2.get('cached') is True
+    assert calls['n'] == 1
+    co._DIRECT_CACHE.clear()

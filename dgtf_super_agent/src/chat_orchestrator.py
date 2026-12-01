@@ -104,6 +104,14 @@ def run_direct_chat(text: str, history=None, timeout: float = 25.0) -> dict:
         return _mem
     if bd.needs_tools(t) or bd.write_intent(t):
         return {"ok": False, "reason": "tool_task", "backend": ""}
+    _cached = _cache_get(t)
+    if _cached:
+        return {"ok": True, "answer": _cached.get("answer"),
+                "backend": "cache", "cached": True,
+                "workers": [{"worker": "cache", "ok": True,
+                             "backend": "cache", "ms": 0}],
+                "attempts": [], "plan_chain": ["cache"],
+                "elapsed_ms": 0, "quality": "cache_hit"}
     timeout = max(5.0, min(60.0, float(timeout or 25.0)))
     # 长问题常需要更长的生成时间；否则 remote 恰好在 20s 超时，
     # 用户会看到 DSH 兜底后的错误。动态放宽预算。
@@ -185,11 +193,16 @@ def run_direct_chat(text: str, history=None, timeout: float = 25.0) -> dict:
                     rr = rr2
                     _ans0 = str(rr2.get("answer") or "")
         ex.shutdown(wait=False, cancel_futures=True)
-        return {"ok": True, "answer": _ans0,
-                "backend": "remote", "workers": workers,
-                "attempts": rr.get("attempts") or [],
-                "plan_chain": chain, "elapsed_ms": rr.get("ms"),
-                "quality": _rwhy}
+        _result = {"ok": True, "answer": _ans0,
+                   "backend": "remote", "workers": workers,
+                   "attempts": rr.get("attempts") or [],
+                   "plan_chain": chain, "elapsed_ms": rr.get("ms"),
+                   "quality": _rwhy}
+        try:
+            _cache_put(t, _result)
+        except Exception:
+            pass
+        return _result
     # remote 有响应但质量不合格：立即重试一次（空答/跑题/错误串通常可恢复）。
     if rr.get("ok"):
         try:
@@ -1588,3 +1601,40 @@ def _safe_fs_meta_task(text: str):
                 "backend": "local_fs", "detail": "file_mtime",
                 "path": str(mpath.relative_to(_root()))}
     return None
+
+
+_DIRECT_CACHE = {}
+_DIRECT_CACHE_TTL = 600.0
+_DIRECT_CACHE_MAX = 120
+
+
+def _cache_key(text: str) -> str:
+    import re as _re
+    return _re.sub(r"\s+", "", str(text or "").strip().lower())[:300]
+
+
+def _cache_get(text: str):
+    import time as _t
+    key = _cache_key(text)
+    hit = _DIRECT_CACHE.get(key)
+    if not hit:
+        return None
+    ts, payload = hit
+    if _t.time() - ts > _DIRECT_CACHE_TTL:
+        _DIRECT_CACHE.pop(key, None)
+        return None
+    return payload
+
+
+def _cache_put(text: str, payload: dict) -> None:
+    import time as _t
+    key = _cache_key(text)
+    if not key:
+        return
+    if len(_DIRECT_CACHE) >= _DIRECT_CACHE_MAX:
+        try:
+            oldest = min(_DIRECT_CACHE, key=lambda k: _DIRECT_CACHE[k][0])
+            _DIRECT_CACHE.pop(oldest, None)
+        except Exception:
+            _DIRECT_CACHE.clear()
+    _DIRECT_CACHE[key] = (_t.time(), payload)
