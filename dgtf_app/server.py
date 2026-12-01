@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.241"
+APP_VERSION = "2.16.242"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -1613,6 +1613,37 @@ def _autopilot_storage_consistency(force=False):
                 "error": type(exc).__name__ + ": " + str(exc)[:300]}
 
 
+def _autopilot_dsh_mcp_gate():
+    """批准后检测 DSH 是否已重启，并验证 sa_* MCP；成功自动关单。"""
+    import subprocess as _sp_g
+    import sys as _sys_g
+    import time as _t_g
+    root = Path(__file__).resolve().parent.parent
+    mem = root / "dgtf_memory"
+    verified = mem / "dsh_mcp_restart_verified.json"
+    approval = mem / "dsh_mcp_restart_approval.json"
+    if verified.is_file():
+        return {"ok": True, "verified": True, "already": True}
+    if not approval.is_file():
+        return {"ok": True, "skipped": True, "reason": "no_approval"}
+    try:
+        cp = _sp_g.run([_sys_g.executable,
+                       str(root / "scripts" / "verify_sa_mcp_gate.py")],
+                      cwd=str(root), capture_output=True, text=True,
+                      encoding="utf-8", errors="replace", timeout=60)
+        _AUTOPILOT["last_dsh_gate"] = _t_g.time()
+        if verified.is_file():
+            _sa_guard_feedback("DSH 已重启，sa_* MCP 工具验证通过；高风险门 1 自动关闭。",
+                               kind="DSH MCP 验证")
+            return {"ok": True, "verified": True, "exit": cp.returncode}
+        return {"ok": True, "verified": False, "exit": cp.returncode,
+                "detail": (cp.stdout or cp.stderr or "")[-400:]}
+    except Exception as exc:  # noqa: BLE001
+        _AUTOPILOT["last_error"] = "dsh_gate: %s: %s" % (
+            type(exc).__name__, str(exc)[:200])
+        return {"ok": False, "error": str(exc)[:300]}
+
+
 def _autopilot_self_cycle():
     """autopilot 周期运行一轮 self_cycle（light），形成自审计/记忆闭环。"""
     import time as _t_sc
@@ -1733,6 +1764,12 @@ def _autopilot_cycle(force=False):
         _sc_auto = _autopilot_self_cycle()
         if not _sc_auto.get("ok"):
             _guard_actions.append("self_cycle 自审计失败")
+    # 已批准的 DSH MCP 门：检测重启并自动验证（10分钟节流）
+    if (now - float(_AUTOPILOT.get("last_dsh_gate") or 0)
+            > float(cfg.get("dsh_gate_every") or 600)):
+        _dg = _autopilot_dsh_mcp_gate()
+        if not _dg.get("ok"):
+            _guard_actions.append("DSH MCP 门验证失败")
     # storage 快照自治维护：过期自动重跑，避免 health 因 stale 报 warning
     if (force or (now - float(_AUTOPILOT.get("last_storage") or 0)
                   > float(cfg.get("storage_every") or 3600))):
@@ -1840,6 +1877,9 @@ def _autopilot_action(action):
     if action == "self_cycle":
         return {"ok": True, "action": action,
                 "result": _autopilot_self_cycle()}
+    if action == "dsh_gate":
+        return {"ok": True, "action": action,
+                "result": _autopilot_dsh_mcp_gate()}
     if action == "cycle":
         # 手动/总守护触发放到后台线程，HTTP 立即返回，避免长修复阻塞巡检。
         import threading as _th

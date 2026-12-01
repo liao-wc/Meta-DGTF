@@ -10,6 +10,31 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "dgtf_memory" / "self" / "next_actions.json"
 
 
+def _dsh_mcp_gate():
+    """DSH MCP 重启门状态：批准记录 + 重启后验证回执。"""
+    import json as _j
+    base = ROOT / "dgtf_memory"
+    approved = (base / "dsh_mcp_restart_approval.json").is_file()
+    verified_p = base / "dsh_mcp_restart_verified.json"
+    if verified_p.is_file():
+        try:
+            _v = _j.loads(verified_p.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            _v = {}
+        return {"id": "dsh_mcp_restart", "priority": 3, "status": "done",
+                "owner": "sa",
+                "title": "已重启并验证 sa_* MCP 工具进入工具列表",
+                "verified_at": _v.get("verified_at_iso") or ""}
+    if approved:
+        return {"id": "dsh_mcp_restart", "priority": 3,
+                "status": "approved_waiting_restart", "owner": "user",
+                "title": "已批准：等待外部关闭/重开 DSH 后自动验证 sa_* MCP",
+                "why": "重启运行中的 DSH 会中断当前会话，需外部窗口操作"}
+    return {"id": "dsh_mcp_restart", "priority": 3, "status": "pending",
+            "owner": "user",
+            "title": "重启 DSH 后确认 sa_* MCP 工具进入工具列表"}
+
+
 def build(write: bool = True) -> dict:
     from . import capability_audit, douyin_publisher, self_kernel, learning_agenda
     audit = capability_audit.brief()
@@ -52,8 +77,7 @@ def build(write: bool = True) -> dict:
         actions += [
             {"id": "post_data", "priority": 2, "status": "done", "owner": "sa",
              "title": "已读取第一条作品数据：播放 0 / 点赞 0 / 评论 0"},
-            {"id": "dsh_mcp_restart", "priority": 3, "status": "pending", "owner": "user",
-             "title": "重启 DSH 后确认 sa_* MCP 工具进入工具列表"},
+            _dsh_mcp_gate(),
             {"id": "day3_content", "priority": 4, "status": d3_status, "owner": "sa",
              "title": d3_title},
         ]
@@ -71,8 +95,7 @@ def build(write: bool = True) -> dict:
              "status": "blocked" if day2_block else "pending", "owner": "sa",
              "blocked_by": ("day2_sms" if day2_block else ""),
              "title": "读取第一条作品数据（播放/完播/互动）并写入记忆"},
-            {"id": "dsh_mcp_restart", "priority": 3, "status": "pending", "owner": "user",
-             "title": "重启 DSH 后确认 sa_* MCP 工具进入工具列表"},
+            _dsh_mcp_gate(),
             {"id": "day3_content", "priority": 4,
              "status": ("waiting_day2" if day2_block else ("ready" if day3_ready else "pending")),
              "owner": "sa", "blocked_by": ("day2_sms" if day2_block else ""),
