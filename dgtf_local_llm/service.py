@@ -1893,7 +1893,9 @@ def main() -> int:
     try:
         import socket as _sock
         _probe = _sock.socket(_sock.AF_INET, _sock.SOCK_STREAM)
-        _probe.setsockopt(_sock.SOL_SOCKET, _sock.SO_REUSEADDR, 0)
+        # TIME_WAIT 是上一个服务正常退出的残留，不是「已有实例」；
+        # 允许 reuse，否则重启会被 10048 卡住。
+        _probe.setsockopt(_sock.SOL_SOCKET, _sock.SO_REUSEADDR, 1)
         try:
             _probe.bind((args.host, int(args.port)))
         finally:
