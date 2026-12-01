@@ -71,7 +71,7 @@ ing代表进行态、过程、生成、变化；
 
 from __future__ import annotations
 
-APP_VERSION = "2.16.289"
+APP_VERSION = "2.16.290"
 _APP_STARTUP_TS = __import__("time").time()
 
 import threading as _threading
@@ -11344,6 +11344,29 @@ def _sa_autonomy_status():
                     _rules.append(_r)
     except Exception:  # noqa: BLE001
         _rules = []
+    _learning_loop = {}
+    try:
+        from dgtf_super_agent.src import failure_reflection as _fr_as
+        from dgtf_super_agent.src import skill_lifecycle as _sl_as
+        from dgtf_super_agent.src import lesson_remediation as _lr_as
+        _lls = _fr_as.summary(1000).get('lessons') or []
+        _ss = _sl_as.summary(300)
+        _rs = _sl_as.retrieval_stats(2000)
+        _rcpts = _lr_as.receipts(500)
+        _learning_loop = {
+            "lessons": len(_lls),
+            "validated": sum(1 for r in _lls if r.get('status') == 'validated'),
+            "recurring": sum(1 for r in _lls if r.get('status') == 'recurring'),
+            "skills": _ss.get('total'),
+            "skills_active": _ss.get('active'),
+            "skills_candidate": _ss.get('candidate'),
+            "retrieval_total": _rs.get('total'),
+            "retrieval_relevant_ratio": _rs.get('relevant_ratio'),
+            "repair_receipts": len(_rcpts),
+            "repair_verified": sum(1 for r in _rcpts if r.get('verified')),
+        }
+    except Exception:  # noqa: BLE001
+        _learning_loop = {"error": "learning_loop_unavailable"}
     _ap = _autopilot_status()
     _self = {}
     try:
@@ -11389,6 +11412,7 @@ def _sa_autonomy_status():
             "learning_rules": {"total": len(_rules),
                                 "active": sum(1 for _r in _rules
                                               if _r.get("status") == "active")},
+            "learning_loop": _learning_loop,
             "last_apply_rules": _AUTOPILOT.get("last_apply_rules") or 0,
             "autopilot": {"enabled": _ap.get("enabled"),
                           "thread_running": _ap.get("thread_running"),
